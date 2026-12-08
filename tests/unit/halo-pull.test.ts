@@ -1,7 +1,9 @@
 /**
- * What the test stars' rigid halo leaves out (`orbitAuto`, ADR 0124): they feel the live halo's
- * strength (the share still bound to its core), not its particles, so its offset from the core and
- * its shape are missing. This measures the error that leaves, on the live tracers, after a pass.
+ * What the test stars' halo leaves out (`orbitAuto`, ADR 0124). The live tracers feel their halos as
+ * the test stars do: the smooth sphere h d / (d² + rc²) of the share still bound (`tracerHalo`),
+ * plus the uniform tide of the halo particles at the core. The particles' own shot noise at each
+ * tracer (about 100 particles a galaxy: 4.8, 5.3, 4.9 and 8.6% of a tracer's pull at steps 0, 300,
+ * 500 and 700, measured before this) is gone, so what the kernels' model lacks is the tide alone.
  */
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -40,149 +42,91 @@ function pass(v: number, steps: number) {
   return S;
 }
 
-/** the pull of every halo particle on `x`, and the rigid-with-share model of it */
-function pulls(S: LiveSystem, x: readonly number[]) {
-  let lx = 0;
-  let ly = 0;
-  let lz = 0;
-  let mx = 0;
-  let my = 0;
-  let mz = 0;
+/** the accelerations with the halo particles as they are, and with them weightless */
+function withAndWithout(S: LiveSystem) {
+  S.accel();
+  const full = Float64Array.from(S.a);
+  const masses = Float64Array.from(S.m);
   for (let g = 0; g < S.ng; g++) {
-    const G = S.gals[g] as LiveGalaxy;
     const f0 = (S.first[g] as number) + nl;
-    for (let i = 0; i < nh; i++) {
-      const p = f0 + i;
-      const dx = (S.x[3 * p] as number) - (x[0] as number);
-      const dy = (S.x[3 * p + 1] as number) - (x[1] as number);
-      const dz = (S.x[3 * p + 2] as number) - (x[2] as number);
-      const q = dx * dx + dy * dy + dz * dz + RC2;
-      const w = (S.m[p] as number) / (q * Math.sqrt(q));
-      lx += dx * w;
-      ly += dy * w;
-      lz += dz * w;
-    }
-    const dx = (S.x[3 * g] as number) - (x[0] as number);
-    const dy = (S.x[3 * g + 1] as number) - (x[1] as number);
-    const dz = (S.x[3 * g + 2] as number) - (x[2] as number);
-    const j = (G.halo * G.mass * S.haloBound(g)) / (dx * dx + dy * dy + dz * dz + RC2);
-    mx += dx * j;
-    my += dy * j;
-    mz += dz * j;
+    for (let i = 0; i < nh; i++) S.m[f0 + i] = 0;
   }
-  return { live: [lx, ly, lz] as const, model: [mx, my, mz] as const };
+  S.accel();
+  const bare = Float64Array.from(S.a);
+  S.m.set(masses);
+  return { full, bare };
 }
 
-describe('the halo the test stars feel', () => {
-  it('leaves a bounded error on the tracers after a pass', () => {
-    const rows: string[] = [];
-    let worst = 0;
-    for (const steps of [300, 500, 700]) {
-      const S = pass(1.2, steps);
-      S.accel();
-      let err = 0;
-      let errNo = 0;
-      let k = 0;
-      for (let g = 0; g < S.ng; g++) {
-        const f0 = S.first[g] as number;
-        for (let i = 0; i < nl; i++) {
-          const p = f0 + i;
-          const x = [
-            S.x[3 * p] as number,
-            S.x[3 * p + 1] as number,
-            S.x[3 * p + 2] as number,
-          ] as const;
-          const tot = Math.hypot(
-            S.a[3 * p] as number,
-            S.a[3 * p + 1] as number,
-            S.a[3 * p + 2] as number,
-          );
-          const { live, model } = pulls(S, x);
-          err += Math.hypot(live[0] - model[0], live[1] - model[1], live[2] - model[2]) / tot;
-          // the same, with the halo's strength left at 1 (a rigid halo that never answers)
-          let rigid: readonly [number, number, number] = [0, 0, 0];
-          for (let h = 0; h < S.ng; h++) {
-            const G = S.gals[h] as LiveGalaxy;
-            const dx = (S.x[3 * h] as number) - x[0];
-            const dy = (S.x[3 * h + 1] as number) - x[1];
-            const dz = (S.x[3 * h + 2] as number) - x[2];
-            const j = (G.halo * G.mass) / (dx * dx + dy * dy + dz * dz + RC2);
-            rigid = [rigid[0] + dx * j, rigid[1] + dy * j, rigid[2] + dz * j];
-          }
-          errNo += Math.hypot(live[0] - rigid[0], live[1] - rigid[1], live[2] - rigid[2]) / tot;
-          k++;
-        }
-      }
-      rows.push(
-        `steps ${String(steps)}: share-scaled ${(err / k).toFixed(3)}, unscaled ${(errNo / k).toFixed(3)}`,
-      );
-      worst = Math.max(worst, err / k);
-      expect(err).toBeLessThanOrEqual(errNo * 1.05);
-    }
-    if (process.env.HALO_OUT) writeFileSync(process.env.HALO_OUT, rows.join('\n') + '\n');
-    expect(worst).toBeLessThan(0.12);
-  });
+const at = (a: Float64Array, p: number) =>
+  [a[3 * p] as number, a[3 * p + 1] as number, a[3 * p + 2] as number] as const;
 
-  it('is not made better by centring the halo on where its particles are (so none is carried)', () => {
-    // The error is the halo's shot noise (about 100 particles a galaxy), already 4–5% before the
-    // galaxies have met, not an offset of the halo from its core: moving the model's centre to the
-    // mean of the particles within one disc extent changes it by under a percentage point.
-    const rel = (steps: number, centred: boolean) => {
+describe('the halo the test stars feel', () => {
+  it('leaves 2% of a tracer’s pull out of the kernels’ model at the start, and the halo’s wake after a pass', () => {
+    const rows: string[] = [];
+    let atStart = 0;
+    let worst = 0;
+    for (const steps of [0, 300, 500, 700]) {
       const S = pass(1.2, steps);
-      S.accel();
-      let err = 0;
+      const { full, bare } = withAndWithout(S);
+      let tide = 0;
       let k = 0;
       for (let g = 0; g < S.ng; g++)
         for (let i = 0; i < nl; i++) {
           const p = (S.first[g] as number) + i;
-          const x = [S.x[3 * p] as number, S.x[3 * p + 1] as number, S.x[3 * p + 2] as number];
-          const tot = Math.hypot(
-            S.a[3 * p] as number,
-            S.a[3 * p + 1] as number,
-            S.a[3 * p + 2] as number,
-          );
-          const { live } = pulls(S, x);
-          let mx = 0;
-          let my = 0;
-          let mz = 0;
-          for (let h = 0; h < S.ng; h++) {
-            const G = S.gals[h] as LiveGalaxy;
-            const f0 = (S.first[h] as number) + nl;
-            let ox = 0;
-            let oy = 0;
-            let oz = 0;
-            let kk = 0;
-            for (let j = 0; j < nh && centred; j++) {
-              const q = f0 + j;
-              const dx = (S.x[3 * q] as number) - (S.x[3 * h] as number);
-              const dy = (S.x[3 * q + 1] as number) - (S.x[3 * h + 1] as number);
-              const dz = (S.x[3 * q + 2] as number) - (S.x[3 * h + 2] as number);
-              if (Math.hypot(dx, dy, dz) > G.rmax) continue;
-              ox += dx;
-              oy += dy;
-              oz += dz;
-              kk++;
-            }
-            const dx = (S.x[3 * h] as number) + (kk ? ox / kk : 0) - (x[0] as number);
-            const dy = (S.x[3 * h + 1] as number) + (kk ? oy / kk : 0) - (x[1] as number);
-            const dz = (S.x[3 * h + 2] as number) + (kk ? oz / kk : 0) - (x[2] as number);
-            const j2 = (G.halo * G.mass * S.haloBound(h)) / (dx * dx + dy * dy + dz * dz + RC2);
-            mx += dx * j2;
-            my += dy * j2;
-            mz += dz * j2;
-          }
-          err += Math.hypot(live[0] - mx, live[1] - my, live[2] - mz) / tot;
+          const f = at(full, p);
+          const b = at(bare, p);
+          // the particles' field at the core (full − bare) against the model's there: the halo's
+          // offset, wake and shape, which the kernels' model leaves out
+          const th = S.tracerHalo(g);
+          tide +=
+            Math.hypot(f[0] - b[0] - th[0], f[1] - b[1] - th[1], f[2] - b[2] - th[2]) /
+            Math.hypot(f[0], f[1], f[2]);
           k++;
         }
-      return err / k;
-    };
-    const before = rel(0, false);
-    expect(before).toBeGreaterThan(0.03);
-    expect(before).toBeLessThan(0.06);
-    for (const steps of [300, 500]) {
-      const plain = rel(steps, false);
-      const centred = rel(steps, true);
-      expect(Math.abs(plain - centred)).toBeLessThan(0.01);
+      rows.push(`steps ${String(steps)}: left out ${(tide / k).toFixed(4)} of a tracer's pull`);
+      if (steps === 0) atStart = tide / k;
+      worst = Math.max(worst, tide / k);
     }
+    if (process.env.HALO_OUT) writeFileSync(process.env.HALO_OUT, rows.join('\n') + '\n');
+    // the shot noise of the particles is gone (it was 4.8% here before); what the model lacks after
+    // the pass is the halo's own offset, wake and stripping: measured 10, 23 and 20% of a tracer's
+    // pull at steps 300, 500 and 700 (ADR 0124), carried by the live tracers, not by the kernels
+    expect(atStart).toBeLessThan(0.025);
+    expect(worst).toBeLessThan(0.3);
+  });
+
+  it('shows a disc the same tide over its whole extent', () => {
+    const S = pass(1.2, 300);
+    const { full, bare } = withAndWithout(S);
+    for (let g = 0; g < S.ng; g++) {
+      const p0 = S.first[g] as number;
+      const a = at(full, p0);
+      const b = at(bare, p0);
+      const c = at(full, p0 + nl - 1);
+      const d = at(bare, p0 + nl - 1);
+      for (let k = 0; k < 3; k++)
+        expect((c[k] as number) - (d[k] as number)).toBeCloseTo(
+          (a[k] as number) - (b[k] as number),
+          9,
+        );
+    }
+  });
+
+  it('gives the tracers the smooth pull the kernels evaluate', () => {
+    const S = pass(1.2, 300);
+    const th = S.tracerHalo(S.first[0] as number);
+    expect(Math.hypot(th[0], th[1], th[2])).toBeGreaterThan(0);
+    // the share that scales it is the same one the track hands the kernels
+    expect(S.haloBound(0)).toBeLessThanOrEqual(1);
+  });
+
+  it('keeps the halo particles’ own pull on the cores', () => {
+    const S = pass(1.2, 300);
+    const { full, bare } = withAndWithout(S);
+    const f = at(full, 0);
+    const b = at(bare, 0);
+    expect(
+      Math.hypot(f[0] - b[0], f[1] - b[1], f[2] - b[2]) / Math.hypot(b[0], b[1], b[2]),
+    ).toBeGreaterThan(0.01);
   });
 });

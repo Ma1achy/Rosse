@@ -26,6 +26,7 @@ describe('dwarfs per tail', () => {
     const hist = [0, 0, 0, 0, 0, 0, 0, 0, 0];
     const rows: string[] = [];
     let tails = 0;
+    const small = { n: [0, 0, 0], has: [0, 0, 0] };
     for (const name of PRESETS)
       for (const seed of [1, 2, 3])
         for (const t of [0.5, 0.7, 0.9]) {
@@ -62,6 +63,11 @@ describe('dwarfs per tail', () => {
                   break;
                 }
             }
+            if (tail >= 1 && G.type !== 'elliptical') {
+              const b = tail < 20 ? 0 : tail < 100 ? 1 : 2;
+              small.n[b] = (small.n[b] ?? 0) + 1;
+              if (dw > 0) small.has[b] = (small.has[b] ?? 0) + 1;
+            }
             if (tail < 100 || G.type === 'elliptical') continue;
             tails++;
             hist[Math.min(dw, 8)] = (hist[Math.min(dw, 8)] ?? 0) + 1;
@@ -72,6 +78,16 @@ describe('dwarfs per tail', () => {
         }
     if (process.env.DWARF_OUT)
       writeFileSync(process.env.DWARF_OUT, rows.join('\n') + '\n' + hist.join(',') + '\n');
+    // tails of 1–19 stars, 20–99 and 100+: how many have a dwarf. A star cannot know whether it is
+    // the only one a tail has, so a tail with no seed in it (a handful of stars, just stripped)
+    // has none: the seeds that are in a tail are what the kernels can see
+    if (process.env.DWARF_OUT)
+      writeFileSync(
+        process.env.DWARF_OUT + '.small',
+        `tails by size [1-19, 20-99, 100+]: ${small.n.join(',')}; with a dwarf: ${small.has.join(',')}\n`,
+      );
+    expect(small.has[1]).toBe(small.n[1]);
+    expect(small.has[2]).toBe(small.n[2]);
     expect(tails).toBeGreaterThan(40);
     expect(hist[0]).toBe(0);
     expect(hist.slice(4).every((x) => x === 0)).toBe(true);

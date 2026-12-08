@@ -109,6 +109,8 @@ export class LiveSystem {
   readonly nh: number;
   /** the halo particles within the disc extent at the start, per galaxy */
   private readonly halo0: number[] = [];
+  /** 1 for a halo particle, 0 for a core or a disc tracer */
+  private readonly isHalo: Uint8Array;
 
   constructor(
     readonly gals: readonly LiveGalaxy[],
@@ -124,6 +126,7 @@ export class LiveSystem {
     this.a = new Float64Array(3 * this.n);
     this.m = new Float64Array(this.n);
     this.gal = new Uint8Array(this.n);
+    this.isHalo = new Uint8Array(this.n);
     // a live halo replaces the rigid one
     this.h = gals.map((G) => (this.nh > 0 ? 0 : G.halo * G.mass));
     this.mc = gals.map((G) => G.mass * (1 - LIVE_DISC));
@@ -154,6 +157,7 @@ export class LiveSystem {
       for (let i = 0; i < this.nh; i++) {
         const p = this.first[g] + nl + i;
         this.gal[p] = g;
+        this.isHalo[p] = 1;
         this.m[p] = (G.halo * G.mass * Rh) / this.nh;
         this.s2[p] = o.haloRc2;
         if (i % 2 === 1) {
@@ -281,6 +285,15 @@ export class LiveSystem {
     a.fill(0);
     const lo = only >= 0;
     const live = (i: number) => !lo || gal[i] === only;
+    // ADR 0124: a disc tracer feels its halos as the test stars do: the smooth sphere of the share
+    // still bound, not the shot noise of about a hundred halo particles (which still pull the cores,
+    // each other and feel the disc); so a disc tracer takes no force from a halo particle
+    const split = this.nh > 0;
+    if (split)
+      for (let c = 0; c < ng; c++) {
+        const G = this.gals[c] as LiveGalaxy;
+        this.h[c] = G.halo * G.mass * this.haloBound(c);
+      }
     // core–core, with v21's softening and (optionally) its friction on the relative velocity
     if (!lo && ng === 2) {
       const dx = (x[3] as number) - (x[0] as number);
@@ -324,8 +337,11 @@ export class LiveSystem {
         const dz = (x[3 * j + 2] as number) - (x[3 * i + 2] as number);
         const d2 = dx * dx + dy * dy + dz * dz + 0.5 * (ti + (this.s2[j] as number));
         const inv = 1 / (d2 * Math.sqrt(d2));
-        const fi = (m[j] as number) * inv;
-        const fj = (m[i] as number) * inv;
+        // a disc tracer and a halo particle do not pull each other (the disc binds the halo through
+        // its core, below; the tracer feels the halo as the smooth sphere)
+        const skip = split && this.isHalo[i] !== this.isHalo[j];
+        const fi = skip ? 0 : (m[j] as number) * inv;
+        const fj = skip ? 0 : (m[i] as number) * inv;
         add(a, 3 * i, dx * fi);
         add(a, 3 * i + 1, dy * fi);
         add(a, 3 * i + 2, dz * fi);
@@ -335,6 +351,8 @@ export class LiveSystem {
       }
     }
     // core–tracer, either galaxy's: the core's own softening
+    const tide = new Float64Array(3 * ng);
+    const back = new Float64Array(3 * ng);
     for (let c = 0; c < ng; c++) {
       if (!live(c)) continue;
       for (let j = ng; j < n; j++) {
@@ -344,7 +362,12 @@ export class LiveSystem {
         const dz = (x[3 * c + 2] as number) - (x[3 * j + 2] as number);
         const d2 = dx * dx + dy * dy + dz * dz + (this.A2[c] as number);
         const inv = 1 / (d2 * Math.sqrt(d2));
-        const fj = (m[c] as number) * inv;
+        // a halo particle is bound by the whole galaxy, whose disc rides with the core: the core
+        // pulls it with the galaxy's mass, and the galaxy (the core, its disc following) is pulled
+        // back as a whole, as the disc tracers used to share it
+        const mEff =
+          split && this.isHalo[j] === 1 ? (this.gals[c] as LiveGalaxy).mass : (m[c] as number);
+        const fj = mEff * inv;
         const fc = (m[j] as number) * inv;
         add(a, 3 * j, dx * fj);
         add(a, 3 * j + 1, dy * fj);
@@ -352,15 +375,54 @@ export class LiveSystem {
         add(a, 3 * c, -(dx * fc));
         add(a, 3 * c + 1, -(dy * fc));
         add(a, 3 * c + 2, -(dz * fc));
+        if (split && this.isHalo[j] === 1) {
+          tide[3 * c] = (tide[3 * c] as number) - dx * fc;
+          tide[3 * c + 1] = (tide[3 * c + 1] as number) - dy * fc;
+          tide[3 * c + 2] = (tide[3 * c + 2] as number) - dz * fc;
+        }
       }
     }
+    // the halo particles' pull on a galaxy is felt by its whole disc, not only its core: the
+    // field at the core, uniform over the disc (the particles' shot noise at each tracer is left
+    // out), so every pull on a halo particle has its equal and opposite on the galaxy
+    if (split) {
+      // the tracers already feel each halo as the smooth model, at their own positions: what the
+      // particles add is their field at the core beyond the model's there (the halo's offset, wake
+      // and shape), so the model's field at the core is taken out of the tide
+      for (let c = 0; c < ng; c++)
+        for (let o = 0; o < ng; o++) {
+          if (o === c || !live(c) || !live(o)) continue;
+          const dx = (x[3 * o] as number) - (x[3 * c] as number);
+          const dy = (x[3 * o + 1] as number) - (x[3 * c + 1] as number);
+          const dz = (x[3 * o + 2] as number) - (x[3 * c + 2] as number);
+          const k = (this.h[o] as number) / (dx * dx + dy * dy + dz * dz + this.o.haloRc2);
+          tide[3 * c] = (tide[3 * c] as number) - dx * k;
+          tide[3 * c + 1] = (tide[3 * c + 1] as number) - dy * k;
+          tide[3 * c + 2] = (tide[3 * c + 2] as number) - dz * k;
+          // the disc's share of that field, withheld from its tracers, is withheld from the other
+          // halo's core too (every force has its equal and opposite)
+          const disc = LIVE_DISC * (this.gals[c] as LiveGalaxy).mass;
+          const mo = this.mc[o] as number;
+          add(a, 3 * o, (disc * dx * k) / mo);
+          add(a, 3 * o + 1, (disc * dy * k) / mo);
+          add(a, 3 * o + 2, (disc * dz * k) / mo);
+        }
+    }
+    if (split)
+      for (let i = ng; i < n; i++) {
+        if (!live(i) || this.isHalo[i] === 1) continue;
+        const c = gal[i] as number;
+        add(a, 3 * i, tide[3 * c] as number);
+        add(a, 3 * i + 1, tide[3 * c + 1] as number);
+        add(a, 3 * i + 2, tide[3 * c + 2] as number);
+      }
     // the dark halos: rigid, riding on their cores, pulling the tracers; the cores take the reaction
     for (let c = 0; c < ng; c++) {
       const h = this.h[c] as number;
       if (!(h > 0) || !live(c)) continue;
       const rc2 = this.o.haloRc2;
       for (let j = ng; j < n; j++) {
-        if (!live(j)) continue;
+        if (!live(j) || this.isHalo[j] === 1) continue;
         const dx = (x[3 * c] as number) - (x[3 * j] as number);
         const dy = (x[3 * c + 1] as number) - (x[3 * j + 1] as number);
         const dz = (x[3 * c + 2] as number) - (x[3 * j + 2] as number);
@@ -368,12 +430,53 @@ export class LiveSystem {
         add(a, 3 * j, dx * k);
         add(a, 3 * j + 1, dy * k);
         add(a, 3 * j + 2, dz * k);
+        if (split) {
+          // the reaction goes to the halo's own particles (it has the mass to take it), spread
+          // over them, not onto the core, which would feel a halo's worth of force on its own mass
+          const q = m[j] as number;
+          back[3 * c] = (back[3 * c] as number) - dx * k * q;
+          back[3 * c + 1] = (back[3 * c + 1] as number) - dy * k * q;
+          back[3 * c + 2] = (back[3 * c + 2] as number) - dz * k * q;
+          continue;
+        }
         const r = ((m[j] as number) * k) / (this.mc[c] as number);
         add(a, 3 * c, -(dx * r));
         add(a, 3 * c + 1, -(dy * r));
         add(a, 3 * c + 2, -(dz * r));
       }
     }
+    if (split)
+      for (let c = 0; c < ng; c++) {
+        if (!live(c)) continue;
+        const f0 = (this.first[c] as number) + (this.count[c] as number);
+        const mh = (m[f0] as number) * this.nh;
+        if (!(mh > 0)) continue;
+        for (let i = 0; i < this.nh; i++) {
+          add(a, 3 * (f0 + i), (back[3 * c] as number) / mh);
+          add(a, 3 * (f0 + i) + 1, (back[3 * c + 1] as number) / mh);
+          add(a, 3 * (f0 + i) + 2, (back[3 * c + 2] as number) / mh);
+        }
+      }
+  }
+
+  /**
+   * The pull of both galaxies' halos on disc tracer `p`: the smooth sphere `h d / (d² + rc²)` of the
+   * share still bound (ADR 0124), the same function the test stars' kernels evaluate.
+   */
+  tracerHalo(p: number): [number, number, number] {
+    const out: [number, number, number] = [0, 0, 0];
+    for (let c = 0; c < this.ng; c++) {
+      const G = this.gals[c] as LiveGalaxy;
+      const h = G.halo * G.mass * (this.nh > 0 ? this.haloBound(c) : 1);
+      const dx = (this.x[3 * c] as number) - (this.x[3 * p] as number);
+      const dy = (this.x[3 * c + 1] as number) - (this.x[3 * p + 1] as number);
+      const dz = (this.x[3 * c + 2] as number) - (this.x[3 * p + 2] as number);
+      const k = h / (dx * dx + dy * dy + dz * dz + this.o.haloRc2);
+      out[0] += dx * k;
+      out[1] += dy * k;
+      out[2] += dz * k;
+    }
+    return out;
   }
 
   /** the halo particles of galaxy `g` within its disc extent of its core */
