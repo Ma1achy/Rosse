@@ -93,6 +93,9 @@ The CPU turns parameters into a **scene description**: a few kilobytes of number
 | [0106](adr/0106-the-arms-wind-alike.md) | _Proposed:_ with `armsAuto` the arms of a galaxy share a pitch, so two arms stay on opposite sides |
 | [0107](adr/0107-the-lens-is-applied-once-and-to-what-lies-behind-it.md) | _Proposed:_ with `lensField` the weak shear is not added to the lens, foreground stars and companions are not lensed, and magnified dots are copied |
 | [0112](adr/0112-natural-streams-and-jets.md) | _Proposed:_ with `dynAuto` a stream has a constant width and two arms, and a jet is as long as its host allows |
+| [0108](adr/0108-a-natural-disc.md) | _Proposed:_ with `discAuto` the arms run to 3–3.8 scale lengths, the radial profile has no step at their end, and the disc truncates smoothly |
+| [0109](adr/0109-a-natural-bar.md) | _Proposed:_ with `barAuto` the bar is 1–1.7 scale lengths with 10–20% of the light |
+| [0110](adr/0110-thickness-and-bulge-by-type.md) | _Proposed:_ with `typeAuto` the disc's thickness and the bulge's size follow the galaxy's type |
 
 ## Modules
 
