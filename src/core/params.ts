@@ -140,6 +140,7 @@ export const DEF = {
   lens2Z: 80,
   armsAuto: 0,
   dynAuto: 0,
+  orbitAuto: 0,
   discAuto: 0,
   barAuto: 0,
   typeAuto: 0,
