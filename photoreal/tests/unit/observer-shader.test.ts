@@ -8,7 +8,9 @@ import { defaultCamera, type CameraState } from '../../src/rosse-core/camera';
 const camera: CameraState = { ...defaultCamera(800, 500), mode: 'fly', flyPos: [1, 0, 0], flyQuat: [0, 0, 0, 1] };
 const block = (o: Partial<ObserverState>) => observerFrame({ ...OBSERVER_OFF, ...o }, camera, () => [1, 1, 1]).f32;
 const hole = (D: number, more: Partial<ObserverState> = {}) => block({ ...more, hole: { at: [1, 0, -D * 1e-9], mass: 1e-9 } });
-const parsed = new WgslParser().parse(`${observer}
+const parsed = new WgslParser().parse(`struct Obs { reserved0: vec4f }
+@group(0) @binding(3) var<uniform> obs: Obs;               // focal length in pixels: fine enough that the rim does not show
+${observer}
 @group(0) @binding(0) var<uniform> ob: Observer;
 @group(0) @binding(1) var<storage, read> dirs: array<vec4f>;
 @group(0) @binding(2) var<storage, read_write> found: array<vec4f>;
@@ -24,7 +26,7 @@ const parsed = new WgslParser().parse(`${observer}
 }`);
 function run(entry: 'look' | 'image', f32: Float32Array, dirs: number[][]) {
   const found = new Float32Array(8 * dirs.length);
-  new WgslExec(parsed).dispatchWorkgroups(entry, dirs.length, { 0: [f32, Float32Array.from(dirs.flatMap(d => [d[0]!, d[1]!, d[2]!, d[3] ?? 0])), found] });
+  new WgslExec(parsed).dispatchWorkgroups(entry, dirs.length, { 0: [f32, Float32Array.from(dirs.flatMap(d => [d[0]!, d[1]!, d[2]!, d[3] ?? 0])), found,  Float32Array.of(0, 3e6, 0, 0)] });
   return dirs.map((_, i) => ({ dir: Array.from(found.subarray(8 * i, 8 * i + 3)), g: found[8 * i + 3]!, area: found[8 * i + 4]! }));
 }
 const at = (deg: number, phi = 0) => { const a = deg * Math.PI / 180; return [Math.sin(a) * Math.cos(phi), Math.sin(a) * Math.sin(phi), -Math.cos(a)]; };

@@ -18,7 +18,12 @@ struct Observer {
   k: array<vec4f, 64>,         // opacities per node
   bend: array<vec4f, 512>,     // two entries (bend, slope) each, evenly spaced in -ln((x - dark) / (pi - dark))
 }
-struct ObLook { dir: vec3f, g: f32, sky: f32 }   // g = 0: dark
+// sky: solid angle of sky per solid angle of view; wide: the longer side of a pixel's patch of sky, against a pixel;
+// past: pixels outside the edge of the dark (negative inside).
+struct ObLook { dir: vec3f, g: f32, sky: f32, wide: f32, past: f32 }
+// A direction this many pixels inside the edge still looks at the light next to it, so that passes at half resolution
+// know nothing of the edge; the scene pass then cuts it at full resolution (ob_cover).
+const OB_RIM: f32 = 6.0;
 const OB_BEND_N: f32 = 1024.0;
 const OB_PI: f32 = 3.14159265;
 
@@ -48,7 +53,7 @@ fn ob_look(d: vec3f) -> ObLook {
     let n = (d + ((ob.boost.y - 1.0) * (1.0 - h) - ob.boost.z) * ob.axis.xyz) * g;
     // The true motion's g in the direction shown: equal to g above when the directions are fully shifted.
     let s = n + ob.axis.xyz;
-    return ObLook(n, ob.own.y * (ob.own.x + ob.own.z * 0.5 * dot(s, s)), g * g);
+    return ObLook(n, ob.own.y * (ob.own.x + ob.own.z * 0.5 * dot(s, s)), g * g, g, 1e6);
   }
   let E = ob.e.w + dot(ob.e.xyz, d);
   let q = vec3f(ob.x.w + dot(ob.x.xyz, d), ob.y.w + dot(ob.y.xyz, d), ob.z.w + dot(ob.z.xyz, d)) / E;
@@ -56,14 +61,18 @@ fn ob_look(d: vec3f) -> ObLook {
   let side = q - mu * ob.hole.xyz;
   let sn = length(side);
   let x = atan2(sn, mu);
-  let past = x - ob.hole.w;
-  if (past <= 0.0) { return ObLook(q, 0.0, 1.0); }
+  let edge = (x - ob.hole.w) * E * obs.reserved0.y;            // pixels: a ship angle is a rain angle times E
+  if (edge <= -OB_RIM) { return ObLook(q, 0.0, 1.0, 1.0, edge); }
+  let past = max(x - ob.hole.w, 0.25 / (E * obs.reserved0.y));
   let b = ob_bend(past);
-  let y = x - b.x;
+  let y = ob.hole.w + past - b.x;
   let dir = cos(y) * ob.hole.xyz + sin(y) * side / max(sn, 1e-12);
   let g = (ob.true_e.w + dot(ob.true_e.xyz, d)) / (E * (1.0 - ob.lens.x * mu));
-  return ObLook(dir, g, max(abs(sin(y) * (1.0 - b.y)) / max(sn, 1e-9), 1e-6) / (E * E));
+  let along = abs(1.0 - b.y); let across = abs(sin(y)) / max(sn, 1e-9);
+  return ObLook(dir, g, max(along * across, 1e-6) / (E * E), max(along, across) / E, edge);
 }
+// Share of a pixel outside the dark.
+fn ob_cover(l: ObLook) -> f32 { return clamp(0.5 + l.past, 0.0, 1.0); }
 
 // Colour: the spectrum is read at (observed wavelength) x g^colour. `n` is where that lies on the nodes.
 struct ObSlide { i: u32, f: f32, gain: f32 }

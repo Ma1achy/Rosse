@@ -48,15 +48,17 @@ page.on('console', m => console.log(m.type(), m.text().slice(0, 3000)));
 await page.exposeFunction('__put', (n, x) => writeFileSync(join(DIR, n), Buffer.from(x, 'base64')));
 await page.goto(`${server.resolvedUrls.local[0]}headless.html${process.env.QUERY ?? ''}`);
 await page.waitForFunction(() => window.__live?.renderer);
+let turn = Promise.resolve();     // one script at a time
 const http = createServer((q, r) => {
   let t = '';
-  q.on('data', x => t += x).on('end', async () => {
+  const stop = q.url === '/stop';
+  q.on('data', x => t += x).on('end', () => { turn = turn.then(async () => {
     const t0 = Date.now(), out = (o) => r.end(`${JSON.stringify({ s: (Date.now() - t0) / 1000, ...o })}\n`);
-    if (q.url === '/stop') { out({}); await browser.close(); await server.close(); rmSync(dist, { recursive: true, force: true }); process.exit(0); }
+    if (stop) { out({}); await browser.close(); await server.close(); rmSync(dist, { recursive: true, force: true }); process.exit(0); }
     try {
       const { src, args } = JSON.parse(t);
       out({ v: await page.evaluate(({ src, args }) => new Function('args', `return (async () => {${src}\n})()`)(args), { src: readFileSync(join(here, 'page.js'), 'utf8') + src, args }) });
     } catch (e) { out({ error: e.message.slice(0, 3000) }); }
-  });
+  }); });
 }).listen(PORT, '127.0.0.1', () => console.log('ready', dist));
 http.requestTimeout = http.headersTimeout = http.timeout = 0;

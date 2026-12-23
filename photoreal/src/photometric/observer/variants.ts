@@ -53,9 +53,11 @@ fn ob_ir(row: u32) -> vec3f { return ob_node(${NODE.ir}u + 4u * row); }
 // Turn a ship ray (length d_len, so that t keeps meaning view depth) into the star frame and set what the ray carries.
 fn ob_turn(d: vec3f, d_len: f32) -> vec3f {
   let l = ob_look(d / d_len);
-  ob_dark = l.g <= 0.0;
+  // With the way to the hole marched apart, light from in front must stay: there the dark is cut in the march.
+  ob_dark = l.g <= 0.0 || (ob.lens.w > 1.5 && l.past <= 0.0);
   ob_s = ob_slide(select(l.g, 1.0, ob_dark));
-  ob_fp = sqrt(l.sky);
+  // One round footprint for a patch that is long and thin near the ring: between its area and its length.
+  ob_fp = max(sqrt(l.sky), 0.6 * l.wide);
   let young = 8u + 15u; let inner = 8u + 21u;
   ob_bright = (ob_node(young) + ob_node(inner)) / max(ob_at(OB_UNITY + young) + ob_at(OB_UNITY + inner), vec3f(1e-30));
   ob_first = d;
@@ -201,15 +203,18 @@ ${uniform(OB_BINDING)}
 @group(0) @binding(${OB_BINDING + 1}) var<uniform> ob_far: array<vec4f, 64>;
 var<private> ob_px: ObSlide;
 var<private> ob_sky_gain: vec3f = vec3f(1.0);
+var<private> ob_edge: f32 = 1.0;
 fn ob_pixel(d: vec3f) -> vec3f {
   let l = ob_look(d);
   ob_px = ob_slide(select(l.g, 1.0, l.g <= 0.0));
   ob_sky_gain = select(ob_px.gain * mix(ob_far[ob_px.i].xyz, ob_far[ob_px.i + 1u].xyz, ob_px.f) / max(ob_far[u32(ob.nodes.w)].xyz, vec3f(1e-30)), vec3f(0.0), l.g <= 0.0);
+  ob_edge = select(1.0, ob_cover(l), ob.lens.w == 1.0);
   return l.dir;
 }`],
     [/fn pixel_to_world_dir\(p_px: vec2<f32>\) -> vec3<f32> \{([\s\S]*?)return normalize\(([\s\S]*?)\);\n\}/, 'fn pixel_to_world_dir(p_px: vec2<f32>) -> vec3<f32> {$1return ob_pixel(normalize($2));\n}'],
     ['let t_fg = clamp(exp(-obs.k_ext_flags.xyz * tau_v)', 'let ob_dir = pixel_to_world_dir(pos);\n  let t_fg = clamp(exp(-ob_kext(ob_px) * tau_v)'],
     ['i_total = i_fg + t_fg * (i_bg + i_cluster_members) * omega;', 'i_total = i_fg + t_fg * (i_bg + i_cluster_members) * ob_sky_gain * omega;'],
+    ['    if (u_sky.artefact_cfg.x == 1.0) {', '    i_total *= ob_edge;\n    if (u_sky.artefact_cfg.x == 1.0) {'],
     ['pitch,t_fg)*omega*smoothstep', 'pitch,t_fg)*ob_sky_gain*omega*smoothstep'],
     // The far-galaxy lists are binned on the plain camera's screen: with the observer on, only their mean is drawn.
     ['if (header.w==0. || any(cell<vec2f(0))', 'if (true || any(cell<vec2f(0))'],

@@ -388,7 +388,7 @@ export class DustVolume {
     this.lastDeposit = '';
   }
   /** Once the star map and the light groups exist, the spectra can be tabled. */
-  get lit(): boolean { return this.radiationValid && !!this.vt?.settled; }
+  get lit(): boolean { return this.radiationValid && !!this.vt?.lightRows && this.vt.lightsFrozen; }
 
   /** Packet or residual buffers were written, or LOD children spawned. */
   markInputsChanged(): void {

@@ -658,6 +658,12 @@ export class RenderResources {
       if (this.images > 1) e.clearBuffer(this.lodWeightsBuf!, 4 * stars, 4 * stars);
       cullCountPass.encode(e, { ...ctx, tsOn: false });
     });
+    // The first frames of a scene have no light groups to table yet: they are drawn plain, and the march goes on refining.
+    if (!passes.ready) {
+      if (this.images > 1) enc.clearBuffer(this.lodWeightsBuf!, 4 * stars, 4 * stars);
+      this.dustVolume.setObserver(null);
+      return;
+    }
     this.dustVolume.setObserver({ key, block: passes.block, table: passes.table, legs: passes.frame.legs });
     const bgs = passes.bind(this.observerEntries!), b = ctx.b;
     b.cullCountPipe = passes.pipelines.cull; b.cullBg = bgs.cull;
