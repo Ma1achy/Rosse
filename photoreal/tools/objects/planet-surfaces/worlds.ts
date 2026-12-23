@@ -12,7 +12,7 @@ export interface World {
   craters: CraterLaw | null; age: number;                  // oldest surface, Gyr
   top: number; bottom: number;                             // height bounds, m
   climate?: ClimateIn; zonal?: Climate; rain?: Float32Array[]; plates?: Plate[]; shift?: number;
-  geo?: GeoHook; body?: [number, number, number, number];     // small bodies: three axes and depth of the waist
+  geo?: GeoHook; body?: number[];     // small bodies: three axes, depth of the waist, roughness of the figure
   axis: V3;                                                // Mars: low pole of the dichotomy; lava: toward the star
 }
 /** Fields of `macro`, by index. */
@@ -22,6 +22,7 @@ export const FIELDS = 8;
 export interface GeoHook {
   /** Large-scale fields; if absent the kind's own are used. */ macro?: (w: World, d: V3, o: Float64Array, i: number) => void;
   /** Craters dig through layers and lava fills low ground: `aux` of macro is the lava level, `rain` its exposure. */ strata?: boolean;
+  /** Bright rays reach this many radii from young large craters. */ rays?: number;
   comps: unknown[];
 }
 interface Plate { c: V3; w: V3; land: number }
@@ -191,8 +192,8 @@ export function macro(w: World, d: V3, o: Float64Array, i = 0): void {
     case 'ocean': h = -12000; T = zonalT(w.zonal!, d[2]) + 2.5 * noise(d[0] * 4, d[1] * 4, d[2] * 4, s + 90); rain = zonalRain(d[2], 0.8); break;
     case 'rock': {
       // long ellipsoid with a waist, as a height over the mean sphere
-      const [a, b, c, cut] = w.body ?? [1.75, 0.92, 0.8, 0.2], r = 1 / Math.hypot(d[0] / a, d[1] / b, d[2] / c);
-      const waist = 1 - cut * Math.exp(-(((d[0] * r - 0.12) / 0.42) ** 2)), l = r * waist * (1 + 0.075 * fbm(d, 1.1, 1, 0.9, 0.05, s + 5));
+      const [a, b, c, cut, lump] = [...(w.body ?? [1.75, 0.92, 0.8, 0.2]), 0.075] as [number, number, number, number, number], r = 1 / Math.hypot(d[0] / a, d[1] / b, d[2] / c);
+      const waist = 1 - cut * Math.exp(-(((d[0] * r - 0.12) / 0.42) ** 2)), l = r * waist * (1 + lump * fbm(d, 1.1, 1, 0.9, 0.05, s + 5));
       h = w.R * 0.82 * l - w.R; rel = 1; T = 250; break;
     }
   }

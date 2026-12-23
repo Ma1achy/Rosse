@@ -47,7 +47,7 @@ export const MINERALS = {
   niningerite: M('Mg S', 2.68, 'sulphide', 0.7, 4, 2300, 0, { n: 2.1, grey: 90, uv: [900, 0.11] }),
   // iron oxides
   haematite: M('Fe2 O3', 5.26, 'haematite', 0.25, 6, 1840, 0, { n: 2.9, grey: 60, edge: [[0.565, 0.022, 26000]], band: [[0.86, 0.07, 1500], [0.65, 0.05, 700]] }),
-  rust: M('Fe2 O3', 4.3, 'rust', 0.02, 3, 1800, 0, { n: 2.2, grey: 12, edge: [[0.53, 0.032, 5200]], uv: [16000, 0.055], band: [[0.86, 0.12, 55]] }),   // poorly crystalline, in grains far below a micron: coats everything
+  rust: M('Fe2 O3', 4.3, 'rust', 0.02, 3, 1800, 0, { n: 2.2, grey: 12, edge: [[0.545, 0.028, 2600]], uv: [5200, 0.07], band: [[0.86, 0.12, 150]] }),   // poorly crystalline, in grains far below a micron: coats everything
   // water-made
   nontronite: M('Fe2 Si4 O12 H2', 2.3, 'clay', 0.6, 1.8, 1300, 8.0, { n: 1.6, grey: 25, uv: [1500, 0.06], band: [[0.95, 0.12, 70], [0.65, 0.05, 25], [1.41, 0.03, 60], [1.91, 0.05, 160], [2.29, 0.03, 120]] }),
   saponite: M('Mg3 Si4 O12 H2', 2.3, 'clay', 0.6, 1.5, 1600, 8.1, { n: 1.54, grey: 14, uv: [120, 0.08], band: [[1.4, 0.03, 60], [1.91, 0.05, 160], [2.31, 0.03, 120]] }),
@@ -68,8 +68,8 @@ export const MINERALS = {
   ch4Ice: M('C H4', 0.5, 'ch4Ice', 1, 1, 91, 0, { n: 1.33, grey: 0.08, uv: [0.4, 0.06], band: [[0.89, 0.01, 0.6], [1.17, 0.03, 4], [1.38, 0.05, 12], [1.7, 0.08, 25], [2.3, 0.15, 60]] }),
   n2Ice: M('N2', 1.0, 'n2Ice', 1, 1, 63, 0, { n: 1.23, grey: 0.01 }),
   // sulphur and carbon chemistry
-  sulphur: M('S', 2.07, 'sulphur', 1, 2, 388, 0, { n: 1.95, grey: 2.5, edge: [[0.452, 0.0125, 9000]] }),
-  redSulphur: M('S', 2.05, 'redSulphur', 0.6, 2, 388, 0, { n: 1.95, grey: 12, edge: [[0.56, 0.022, 9000]], uv: [1500, 0.09] }),    // short chains, S3 and S4, trapped cold
+  sulphur: M('S', 2.07, 'sulphur', 1, 2, 388, 0, { n: 1.95, grey: 2.5, edge: [[0.427, 0.016, 9000]] }),
+  redSulphur: M('S', 2.05, 'redSulphur', 0.6, 2, 388, 0, { n: 1.95, grey: 12, edge: [[0.518, 0.021, 9000]], uv: [500, 0.09] }),    // short chains, S3 and S4, trapped cold
   tar: M('C100 H75 N3 O20 S3', 1.35, 'tar', 0.1, 1.5, 700, 0, { n: 1.75, grey: 1200, uv: [36000, 0.13] }),               // insoluble organic matter of meteorites
   tholin: M('C10 H14 N4 O', 1.35, 'tholin', 0.35, 1.5, 700, 0, { n: 1.6, grey: 15, uv: [9500, 0.066] }),
   // carriers of the heat-producing metals, always traces

@@ -8,7 +8,7 @@ import { NODES, type Soil, type Table, reflectance, table } from './optics.ts';
 export interface Component { name: string; mix: Mix; soil: Soil; /** Lies on top in patches instead of mixing grain by grain. */ areal?: boolean }
 export interface Place { p: V3; u: V3; alt: number; tan: number; ch: Float64Array; fp: number; mot: number }
 export interface Geo {
-  comps: Component[]; strata?: boolean; macro?: (w: World, d: V3, o: Float64Array, i: number) => void;
+  comps: Component[]; strata?: boolean; rays?: number; macro?: (w: World, d: V3, o: Float64Array, i: number) => void;
   /** Fills the shares (any scale) of each component; returns exposure state 0..1. */
   shares: (w: World, q: Place, s: Float64Array) => number;
   /** The same in the top metre, for gamma rays and neutrons. */ deep?: (w: World, q: Place, s: Float64Array) => void;

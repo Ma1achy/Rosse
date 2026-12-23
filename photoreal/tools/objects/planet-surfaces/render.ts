@@ -220,7 +220,7 @@ export class Scene {
     if (t > 0) this.shade(mad(o, d, t), d, Math.max(alpha * t * (this.v.detail ?? 1), 0.004), L, rnd); else this.behind(d, alpha, L);
     const end = t > 0 ? t : 1e12, sun = this.lights[0]!, E = sun.E; let tc = -1, tau = 0;
     if (this.v.clouds) { const R = w.R + 4500, b = dot(o, d), c = dot(o, o) - R * R, q = b * b - c; if (q > 0) { const s = Math.sqrt(q), a = c > 0 ? -b - s : -b + s; if (a > 0 && a < end) { tc = a; tau = this.cloud(unit(mad(o, d, a)), alpha * a); } } }
-    if (!this.air) { for (let i = 0; i < n; i++) out[i] = L[i]!; return t; }
+    if (!this.air || this.v.probe) { for (let i = 0; i < n; i++) out[i] = L[i]!; return t; }
     const hazeOver = (t0: number, t1: number) => { AC.fill(0); TC.fill(1); let first = true; for (const l of this.lights) { this.air!.segment(o, d, t0, t1, l.dir, HZ, HT, 24); for (let i = 0; i < n; i++) { AC[i]! += HZ[i]! * l.E[i]!; if (first) TC[i] = HT[i]!; } first = false; } for (let i = 0; i < n; i++) L[i] = AC[i]! + TC[i]! * L[i]!; };
     if (tc > 0 && tau > 0.01) {
       hazeOver(tc, end); const p = mad(o, d, tc), u = unit(p), mu = dot(u, sun.dir), below = len(o) < w.R + 4500, g = tau * 0.15; let refl = g / (1.6 + g); const cov = 1 - Math.exp(-tau * 1.2 / Math.max(Math.abs(dot(u, d)), 0.25));

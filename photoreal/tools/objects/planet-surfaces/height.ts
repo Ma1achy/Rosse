@@ -1,8 +1,9 @@
 // The height function: large-scale maps plus every finer layer, for one page (or one point) at a time.
 // `open` collects the craters, cracks, rivers and rocks that can touch a patch; `at` evaluates a point of it.
 import { type V3, NOISE_G2, Rand, cell, cells, clamp, cross, dot, fbm, hash4, len, lost, mad, mix, ng, noise, sat, scale, shown, smooth, sub, unit } from './core.ts';
-import { type Crater, type Ground, basins, exposure, gather, lostCraterSlope, stamp } from './craters.ts';
+import { type Crater, type Ground, TOP, basins, exposure, gather, lostCraterSlope, stamp } from './craters.ts';
 import { Rivers, toSegment, type Node } from './network.ts';
+import { longRays } from '../planet-elements/rays.ts';
 import { type Column, column, dig } from '../planet-elements/strata.ts';
 import { F, FIELDS, type World, macro, prepare, relief } from './worlds.ts';
 
@@ -138,16 +139,19 @@ export class Patch {
   strata(d: V3, p: V3, m: Float64Array, out: Out): void {
     const { w, texel } = this, c = out.c, s = w.seed, nf = m[F.rain]!, level = m[F.aux]!, l = w.craters!, rock = w.kind === 'rock';
     const col: Column = column(m[F.h]!, 0), S = [0, 0, 0], g: Ground = { h: 0, n1: m[F.n1]!, fresh: 0, cover: [] }, y: Ground = { h: 0, n1: 0, fresh: 0, cover: [] };
-    const run = (young: boolean, G: Ground, base: number) => { for (const k of this.craters) {
+    let wideH = 0; const run = (young: boolean, G: Ground, base: number) => { for (const k of this.craters) {
       if (k.n1 <= nf !== young) continue; const dx = p[0] - k.c[0], dy = p[1] - k.c[1], dz = p[2] - k.c[2], q = dx * dx + dy * dy + dz * dz; if (q >= 9 * k.R * k.R) continue;
-      stamp(k, Math.sqrt(q), [dx, dy, dz], texel, G, base); if (G.w! > 0) dig(k, G.r!, G.w!, col, l, S);
+      const was = G.h; stamp(k, Math.sqrt(q), [dx, dy, dz], texel, G, base); if (k.R > 0.055 * w.R) wideH += G.h - was; if (G.w! > 0) dig(k, G.r!, G.w!, col, l, S);
     } };
     run(false, g, m[F.n1]!);
     let h = m[F.h]! + g.h + fbm(p, rock ? w.R / 10 : 9000, rock ? w.R / 650 : 60, 0.92, texel, s + 100, 1);
-    const over = level - h, f = smooth(-0.5, 0.5, over / Math.max(16, 0.012 * texel)); col.lava = Math.max(0, over);
+    // lava rises only where the crust is thin: in the great basins, and where the maps say so
+    let open = m[F.sand]!; if (open < 1) for (const k of this.craters) { if (k.R < TOP / 2 || k.n1 <= nf) continue; const r = Math.hypot(p[0] - k.c[0], p[1] - k.c[1], p[2] - k.c[2]) / k.R; if (r < 1.5) open = Math.max(open, smooth(1.5, 0.85, r) * smooth(1.1e5, 2.6e5, k.R) ** 0.5); }
+    // and only where the whole region lies low: single craters do not reach the melt
+    open *= smooth(-1100, 100, level - m[F.h]! - wideH); const top = level - 3800 * (1 - open), over = top - h, f = smooth(-0.5, 0.5, over / Math.max(16, 0.012 * texel)); col.lava = Math.max(0, over);
     y.n1 = mix(g.n1, Math.min(g.n1, nf), f); S[0] = mix(S[0]!, 1, f); S[1]! *= 1 - f; S[2]! *= 1 - f;
-    if (f > 0) h = mix(h, level + 90 * smooth(0.5, 0, Math.abs(noise(p[0] / 1.6e5, p[1] / 1.6e5, p[2] / 1.6e5, s + 70)) * 4) * shown(2e4, texel) + fbm(p, 9000, 7, 0.92, texel, s + 100, 1), f);
-    run(true, y, 1e9); h += y.h + fbm(p, 1, 0.012, 0.75, texel, s + 130, 0.004);
+    if (f > 0) h = mix(h, top + 90 * smooth(0.5, 0, Math.abs(noise(p[0] / 1.6e5, p[1] / 1.6e5, p[2] / 1.6e5, s + 70)) * 4) * shown(2e4, texel) + fbm(p, 9000, 7, 0.92, texel, s + 100, 1), f);
+    run(true, y, 1e9); if (w.geo.rays) y.fresh += longRays(w, p, texel); h += y.h + fbm(p, 1, 0.012, 0.75, texel, s + 130, 0.004);
     lost.v += lostCraterSlope(texel, y.n1, l);
     c[C.a] = S[0]!; c[C.lower] = S[1]!; c[C.deep] = S[2]!; c[C.b] = sat(g.fresh * (1 - f) + y.fresh); c[C.e] = y.n1; c[C.slope] = Math.min(lost.v, 0.6); this.rocks(p, rock ? 1 : 0.25 + 3 * c[C.b]!, out, h);
   }

@@ -56,6 +56,6 @@ export function differentiate(b: Bulk, o: { lowF?: number; highF?: number } = {}
   const low = melt(sil, o.lowF ?? 0.07), high = melt(sil, o.highF ?? 0.16), late = melt(sil, 0.22);
   const mafic = norm({ ...late, Al2O3: 1.2, Na2O: 0, K2O: 0 }), Th = (sil.Th ?? 0);
   const layer = (p: number, th: number): Mix => { const m = blend([plag, p], [mafic, 1 - p]); return { ...m, thoria: th * 1.138e-6, urania: th * 0.27 * 1.134e-6 }; };
-  const upper = floats ? layer(0.815, Th * 3.2) : norm(melt(sil, 0.1)), lower = floats ? layer(0.61, Th * 8) : norm(melt(sil, 0.18));   // 85 and 65 % plagioclase by volume
+  const upper = floats ? layer(0.77, Th * 3.2) : norm(melt(sil, 0.1)), lower = floats ? layer(0.61, Th * 8) : norm(melt(sil, 0.18));   // 85 and 65 % plagioclase by volume
   return { basaltLow: norm(low), basaltHigh: norm(high), first: floats ? 'plagioclase' : graphite ? 'graphite' : 'none', upper, lower, mantle: norm(sil), residue: normal({ ...norm(sil), anorthite: 0, albite: 0 }), anorthite: A };
 }
