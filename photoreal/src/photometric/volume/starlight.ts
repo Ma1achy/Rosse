@@ -22,6 +22,7 @@ import fieldSrc from '../../shaders/photometric/dust-field.wgsl?raw';
 import { VT_SAMPLER_WGSL } from './fill';
 import type { VtGasMaps } from './gas';
 import type { VtPlace } from './placement';
+import { half, youngClass, youngPolar, youngSources } from './young-map';
 import { RADIATIVE_SPLAT_3D_FLOATS, SplatArchetype, SplatComponent, Word, metaArchetype, metaComponent } from '../generated/abi';
 import { VolumeKind } from '../types';
 import { grainOptics } from '../physics/dust/grain';
@@ -39,21 +40,17 @@ export const SF_WORDS = 72;
 export const SF_LAYERS = 8;
 export const SFE_DIM = [96, 64, 32] as const;
 const SF_RADIUS = 8.4;
-const BAKE = [256, 128, 64] as const;
+const BAKE = [256, 128, 64] as const, BAKE_R0 = .0106, BAKE_LN = 7.2154;
 const CELLS = SF_DIM[0] * SF_DIM[1] * SF_DIM[2];
 /** GPU time one slice of the fill aims for (ms). Frames run between slices, and other programs share the screen even when none does yet. */
 const SLICE_MS = 5;
 
-/** Age groups: young clusters, field stars, thick disc, bulge with bar and halo. */
+/** Age groups: young clusters, thin disc over 100 Myr, thick disc, bulge with bar and halo. */
 export const SF_GROUPS = 4;
 export const SF_POP_GROUP = [3, 3, 3, 1, 2, 0, 1, 0] as const;
 /** Opacities (over V's) the absorbed power is summed at. */
 export const SF_HEAT_K = [.03, .1, .3, .6, 1, 1.7, 2.6, 4.2] as const;
 
-const half = (h: number) => {
-  const e = (h >> 10) & 31, m = h & 1023, s = h & 32768 ? -1 : 1;
-  return e ? s * 2 ** (e - 15) * (1 + m / 1024) : s * 2 ** -14 * m / 1024;
-};
 /** Solar r-band AB luminosity density (erg/s/Hz; M = 4.65) over the solar luminosity: star_cont x this is L_sun/Hz per L_sun,r. */
 const LNU = 4 * Math.PI * 3.0857e19 ** 2 * 3631e-23 * 10 ** (-.4 * 4.65) / 3.828e33;
 
@@ -98,6 +95,7 @@ export function starlightBudget(splats: Float32Array, count: number, galaxies: n
     }
     if (pop < 0) continue;
     const spec = words[o + Word.spec01]!, [ia, fa] = axis(ages, half(spec & 0xffff)), [iz, fz] = axis(zs, half(spec >>> 16));
+    pop = youngClass(pop, id, half(spec & 0xffff));
     const lr = amp > 20 ? amp : Math.log1p(Math.exp(amp));
     const g = light[Math.min(seed >>> 24, galaxies - 1)]!;
     if (pop === 8) compact.push({ i, ia, fa, iz, fz, lr });
@@ -106,11 +104,7 @@ export function starlightBudget(splats: Float32Array, count: number, galaxies: n
       t[a]! += l * (1 - fa) * (1 - fz); t[a + 1]! += l * fa * (1 - fz);
       t[b]! += l * (1 - fa) * fz; t[b + 1]! += l * fa * fz;
     };
-    if (pop === 3 || pop === 5) {
-      const t = Math.min(1, Math.max(0, (Math.hypot(splats[o]!, splats[o + 1]!) - .33) / .4)), inner = 1 - t * t * (3 - 2 * t);
-      add(pop, lr * (1 - inner));
-      add(pop === 5 ? 7 : 6, lr * inner);
-    } else add(pop, lr);
+    add(pop, lr);
   }
   // Per spectral node: light, and light times the dust's absorption shared between the opacities.
   const bins = lam.map((l, i) => {
@@ -206,7 +200,7 @@ export class Starlight {
   }
 
   /** Fill the tables of a scene version. Null when `stale` turns true: a newer version is wanted. */
-  async fill(galaxies: { ctx: GalaxyStructureContext; place: VtPlace }[], gas: VtGasMaps, budget: StarlightBudget,
+  async fill(galaxies: { ctx: GalaxyStructureContext; place: VtPlace }[], catalogue: { splats: Float32Array; count: number } | undefined, gas: VtGasMaps, budget: StarlightBudget,
     regions: StarlightRegion[], stale: () => boolean): Promise<StarlightScene | null> {
     await this.ready;
     const dev = this.device, n = galaxies.length, U = GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST;
@@ -248,7 +242,10 @@ export class Starlight {
     const source = [0, 1].map(k => volume(`starlight source ${k}`, SF_DIM, 4 * n));
     const moments = dev.createBuffer({ label: 'starlight moments', size: n * CELLS * SF_WORDS * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
     const jobs: GPUBuffer[] = [];
-    const temporary = () => { for (const x of [clips, sf, dust, stars, ...source, ...jobs]) x.destroy(); };
+    const young = dev.createBuffer({ label: 'starlight associations', size: n * BAKE[0] * BAKE[1] * 8, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    if (catalogue) galaxies.forEach((g, s) => dev.queue.writeBuffer(young, s * BAKE[0] * BAKE[1] * 8,
+      youngPolar(g.ctx.young ?? youngSources(catalogue.splats, catalogue.count, s, n, g.place), BAKE[0], BAKE[1], BAKE_R0, BAKE_LN)));
+    const temporary = () => { for (const x of [clips, young, sf, dust, stars, ...source, ...jobs]) x.destroy(); };
     const began = performance.now(), stats = { ms: 0, slices: 0, longest: 0 };
     const run = async (pipe: GPUComputePipeline, bg: GPUBindGroup, count: [number, number, number]) => {
       const enc = dev.createCommandEncoder({ label: 'starlight fill' });
@@ -280,7 +277,7 @@ export class Starlight {
       const bakeBg = dev.createBindGroup({ layout: this.bake.getBindGroupLayout(0), entries: [
         { binding: 0, resource: { buffer: clips } }, { binding: 2, resource: { buffer: sf } }, { binding: 3, resource: job(first, s, 0, 0) }, { binding: 4, resource: { buffer: gas.params } },
         { binding: 5, resource: gas.maps.createView({ dimension: '2d-array' }) }, { binding: 6, resource: this.wrapV },
-        { binding: 7, resource: dust.createView() }, { binding: 8, resource: stars.createView() }] });
+        { binding: 7, resource: dust.createView() }, { binding: 8, resource: stars.createView() }, { binding: 15, resource: { buffer: young } }] });
       rings.took(count, await run(this.bake, bakeBg, [BAKE[0] / 8, Math.ceil(count / 8), 1]));
       first += count;
     }

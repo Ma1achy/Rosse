@@ -1,3 +1,4 @@
+import { BAR_Q, barPoint } from '../physics/stellar-bar';
 import { VolumeKind } from '../types';
 import { YOUNG_LIFE, stellarML, discAge, youngParts, youngPlace } from '../physics/galaxy-model';
 import { stellarLight } from '../scene/populations';
@@ -10,7 +11,6 @@ import {
   barHook,
   barTipRadius,
   spiralArmAngleAtR,
-  barHookDeriv,
   boxMullerF32,
   evalBarSweptGap,
   evalDiscWarpZ,
@@ -588,26 +588,23 @@ export function emitDiffuseStellarSubsystem(
       const coords = new Float32Array(nBarActive * 5);
       // The phase-mixed bar is smooth. Independent Poisson draws leave
       // bright groups of old orbits, especially above the midplane. Use
-      // a randomly translated R3 lattice for position along the bar and
-      // both normal variates. Its prefix is independent of the live pool.
-      const shifts = [0,1,2].map(j => randF32(seed, STREAM_PHOTO_STELLAR, ID_BAR, j));
-      const alpha = 1 / 1.2207440846057596; // reciprocal root of x^4 = x+1
+      // a randomly translated R4 lattice for the place in the bar's plane
+      // and the normal variates. Its prefix is independent of the live pool.
+      const shifts = [0,1,2,3].map(j => randF32(seed, STREAM_PHOTO_STELLAR, ID_BAR, j));
+      const alpha = 1 / 1.1673039782614187; // reciprocal root of x^5 = x+1
+      const axisRatio = Math.max(.15, Math.min(.8, p.barWidth ?? BAR_Q));
 
       for (let i = 0; i < nBarActive; i++) {
         const id = ID_BAR + i;
         const uMode = randF32(seed, STREAM_PHOTO_STELLAR, id, 6);
         const isX2Nuc = !exactBudgetMode && uMode < .09;
-        const u = 2 * ((shifts[0]! + i*alpha) % 1) - 1;
+        const along = (shifts[0]! + i*alpha) % 1;
+        const [u, v] = isX2Nuc ? [2 * along - 1, 0] : barPoint(along, (shifts[3]! + i*alpha**4) % 1, axisRatio);
         const au = Math.abs(u);
-        // Flat inner profile, steep outer taper and apocentre crowding at the ansae.
-        // Uniform steps in x undersample the long curved apocentre.
-        // Convert line density to dx with the hook arc-length Jacobian.
-        const hookDerivative = barHookDeriv(au);
-        const arcLength = Math.hypot(1, hookDerivative);
+        // Stars crowd at the ends of their orbits (ansae), on top of the smooth profile.
         const wItem = isX2Nuc
           ? (p.nuclearBar ?? 0) * (0.35 + 0.65 * x2Unquenched)
-          : (arcLength * (1 - mix(.48, .55) * au ** 6) +
-            fAnsae * Math.exp(-Math.pow((au - 0.90) / 0.075, 2))) *
+          : (1 + fAnsae * Math.exp(-Math.pow((au - 0.90) / 0.075, 2))) *
             (1 + imbalance * u * smoothstep01(.62, .90, au));
         const entrance = exactBudgetMode ? 1.0 : Math.min(Math.max(nBarEff - i, 0.0), 1.0);
         wMaxSum += entrance * wItem;
@@ -633,11 +630,7 @@ export function emitDiffuseStellarSubsystem(
         } else {
           const hookLocal = chi * Math.sign(u || 1) * barHook(au) * bLen;
           const lx = u * bLen;
-          // A broad, boxy inner orbital family gives way to a thinner
-          // outer bar. Compress the Gaussian wings only inside the lens.
-          const lens = 1 - smoothstep01(.34, .68, au);
-          const barHalfWidth = bLen * (Math.max(.04, Math.min(.25, p.barWidth ?? .066)) + .016 * lens);
-          const ly = barHalfWidth * (gLat + lens * (1.6 * Math.tanh(.85 * gLat) - gLat)) + hookLocal + bLen * bend * u * u;
+          const ly = bLen * v + hookLocal + bLen * bend * u * u;
 
           const xBuckle = au / 0.46;
           const peanutLobe = bp * xBuckle * xBuckle * Math.exp(-0.68 * xBuckle * xBuckle);
@@ -800,7 +793,7 @@ export function emitDiffuseStellarSubsystem(
     // Reserve a fixed thin-disc lane for the unresolved field. Keep the
     // thick (0) and spiral segment (1) lanes in the mass solve.
     const isField = (i: number) => field + dispersed > 0 && i % 5 === 3;
-    // One in three of its slots holds the stars of the last 126 Myr that have
+    // One in three of its slots holds the stars of the last 100 Myr that have
     // left their associations.
     const isYoung = (i: number) => dispersed > 0 && i % 15 === 3;
     let youngSum = 0, youngMass = 0;
@@ -972,8 +965,9 @@ export function emitDiffuseStellarSubsystem(
       // Zero [0.04..0.06] thickness clamp deadzone!
       // Cold associations are compact vertically too. Otherwise a
       // projected knot becomes a streak along the minor axis.
-      const zThick = isThick ? Math.max(p.thick * mix(2.15, 1.58), 0.045)
-        : Math.max(p.thick * mix(.68, .55) * (1 - mix(.8, .69) * knot), .015);
+      // Heights are drawn from a Gaussian: 1.2533 gives it the mean height of an exponential of that scale.
+      const zThick = 1.2533 * (isThick ? Math.max(p.thick * mix(2.15, 1.58), 0.045)
+        : Math.max(p.thick * mix(.68, .55) * (1 - mix(.8, .69) * knot), .015));
       const flare = 1 + mix(.16 * Math.max(r - 1.5, 0), .38 * smoothstep01(1.45, 2.65, r));
       let x = r * Math.cos(phi);
       let y = r * Math.sin(phi);
@@ -1110,10 +1104,6 @@ export function emitDiffuseStellarSubsystem(
         // Recently dispersed stars form over a longer radial scale
         // than the mass-bearing disc. Their birth abundance follows
         // the midplane. Suppress the youngest tail inside the bar.
-        const inner = 1 - smoothstep01(1, breakRadius, r / SCENE_RD);
-        // A spread in dissolution ages keeps the bright tail of the
-        // luminosity function even when the mean approaches 1 Gyr.
-        logAge = light.fieldAge + light.activity * (.32 * inner + .72 * (uPop - .5));
         logZ = Math.max(-1.45, Math.min(.25, .08 + massMetallicity - .35 * Math.min(r, 2) - outer));
         if (isYoung(i)) {
           // Steady births: even in age, each slot weighted by its light then.
@@ -1124,7 +1114,10 @@ export function emitDiffuseStellarSubsystem(
           youngSum += normW;
           youngMass += normW * ml;
         } else {
+          const a = YOUNG_LIFE + (1000 - YOUNG_LIFE) * randF32(seed, STREAM_PHOTO_VARIATION, 58, i);
+          logAge = 6 + Math.log10(a);
           ml = stellarML(logAge, logZ);
+          normW /= stellarML(logAge, 0);
           fieldSum += normW;
           fieldMass += normW * ml;
         }

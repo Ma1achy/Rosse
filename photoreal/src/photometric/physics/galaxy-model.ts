@@ -60,11 +60,12 @@ export function discAge(ml: number, z: number) {
 
 /** r light (L_sun) per M_sun formed at an age in Myr, solar metallicity. The
  * table's young stars are per mass formed on the Kroupa scale of measured
- * rates: its 0.1-0.2 um light over 100 Myr is Kennicutt & Evans (2012)'s. */
+ * rates: its 0.1-0.2 um light over 100 Myr is Kennicutt & Evans (2012)'s. Under
+ * 12 Myr it is 12-24 % below FSPS (MIST, Kroupa); see DESIGN.md section 16. */
 export const lightPerFormed = (ageMyr: number) => MASS_NORMALIZATION / stellarML(6 + Math.log10(Math.max(1, ageMyr)), 0);
 
-/** Oldest star, Myr, the star formation rate's light counts; associations are gone by `ASSOCIATION_LIFE`. */
-export const YOUNG_LIFE = 126, ASSOCIATION_LIFE = 72;
+/** Oldest star, Myr, followed as a group of its birth place (stellar-ages.ts); associations are gone by `ASSOCIATION_LIFE`. */
+export const YOUNG_LIFE = 100, ASSOCIATION_LIFE = 72;
 /** Where the stars of one age are drawn, shares that add to 1: in their H II
  * region, in their association, and dispersed in the thin disc. Clusters leave
  * their gas by about 5 Myr (Corbelli+2017, M33). A fifth of a younger complex
@@ -85,6 +86,12 @@ const YOUNG = (['region', 'association', 'dispersed'] as const).map(part => {
   return { light, ml: mass / light };
 });
 export const youngParts = () => YOUNG;
+/** Light and mass-to-light ratio per M_sun/yr of births held from `YOUNG_LIFE` to 1 Gyr. */
+export const MIDDLE = (() => {
+  let light = 0;
+  for (let i = 0; i < 900; i++) light += 1e6 * lightPerFormed(YOUNG_LIFE + i + .5);
+  return { light, ml: 900e6 * MASS_NORMALIZATION / light };
+})();
 
 const old = solarML(10), disc = stellarML(9.76, 0), young = solarML(8.1);
 

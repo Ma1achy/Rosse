@@ -633,16 +633,17 @@ the 64-bin mesh, the clouds and the young stars, so they stay together:
   336 + 36 (R - 8.15) pc, the scatter of Milky Way masers about their arms
   (Reid+2019, measured). 95 pc of it at the Sun is the thickness of the lane
   (assumed), which the molecular and the cold atomic front share.
-- **Patches.** Ridged noise with periods 8, 4, 2 and 1 kpc (none longer than the
+- **Patches.** Ridged noise with periods 8, 4, 2, 1 and .5 kpc (none longer than the
   orbit round the centre), wound by the strain of one epicycle (derived), with a
   power slope between the LMC's and M31's (measured). Every ring keeps its mass, so the radial profiles do not move.
-- Within 0.8 kpc of the Sun both fade out: that dust is measured.
+- Within about 0.3 kpc of the Sun both fade out: named clouds stand there, at
+  .12 to .4 kpc. The fade was .8 kpc and left the Sun too smooth.
 
 | Face-on dust column, now | 3-7 kpc | 7-12 kpc | measured |
 |---|---|---|---|
-| spread at 167 pc, ring means removed | 0.31 dex | 0.28 dex | M31 0.26 (160 um), 0.20 (A_V) |
-| spread below 167 pc | 0.14 dex | 0.11 dex | LMC 0.19 |
-| slope of the power, 0.15-1.5 kpc | 2.40 | 2.43 | LMC 2.18, M31 2.46, M33 1.11 |
+| spread at 167 pc, ring means removed | 0.31 dex | 0.25 dex | M31 0.26 (160 um), 0.20 (A_V) |
+| spread below 167 pc | 0.18 dex | 0.11 dex | LMC 0.19 |
+| slope of the power, 0.15-1.5 kpc | 2.14 | 2.27 | LMC 2.18, M31 2.46, M33 1.11 |
 
 Before this section's work the slope was 1.55 and the spread 0.18 dex, over 4 to
 12 kpc. Sources: Koch+2020 (1912.09459), Utomo+2019, Berkhuijsen & Fletcher
@@ -718,6 +719,51 @@ had no warp; it now has the Cepheids' (Skowron+2019, z = 0.0152 (R - 8)^2 kpc
 about nodes at -28 degrees), bent over beyond 20 kpc to stay near the atomic
 warp's 1-2 kpc (Levine+2006; the bend is assumed).
 
+**Small dust pattern** (`dust/gamer.ts`, `shaders/dust-field.wgsl`). Real clouds are
+threads; the old noise drew sheets, seen as round cells.
+
+- *Lines.* Each band of four octaves makes two sums (octaves 1 and 4, 2 and 3).
+  The density peaks where both are near zero, on a line. One sum gives a
+  surface. Same number of texture reads.
+- *Strands follow strands.* A finer band is read at a place shifted by the
+  coarser band's sums, so thin threads run along thick ones. The shift (.1 of a
+  period) is assumed. It lengthens the strands but not the count of small closed
+  loops: in a CPU preview .24 with it and .20 without, per ten smoothing lengths
+  squared at 5 pixels. Planck and Herschel clouds have .00-.16.
+- *Path.* A named cloud is read once for its whole depth, so each octave keeps
+  amplitude x (path / period)^-.1. The value is set on Planck's Ophiuchus: rms of
+  ln column .09, .11, .14 at 1-2, 2-4, 4-8 pc; ours .08, .12, .15. An earlier
+  power of .5 wiped the clouds smooth.
+- *Which gas is stirred.* Diffuse molecular gas is cold and takes the full
+  turbulence of its own temperature. Only warm gas is calm.
+
+- *Shear by size.* An eddy is wound by the disc only for its own turnover,
+  size^(2/3), so small strands are not all drawn out one way. The clouds near the
+  Sun showed combs of parallel stripes before (taken from `exp/nebulae`).
+
+**Against the measured 3D dust near the Sun** (Edenhofer+2024). Our copy of that
+map is partial: 69 to 422 pc from the Sun. Ring 100-320 pc, spread of ln density
+at 30, 60, 120, 240 pc: map .20, .33, .45, .47; ours, mean of 12 places on the
+Sun's circle, .21, .28, .29, .27. Ours lacks strength at 100-250 pc. A bent layer
+is not the reason: the map's midplane moves by 34 pc rms, and setting each
+column straight takes away only 5 % of the spread. Neither does M31 forbid more:
+seen with its own beam (170 x 785 pc; Berkhuijsen & Fletcher 2015) our column
+spreads .23 dex in the ring and .28 inside, against M31's .18-.26 and .25, and that
+beam cannot see 100-250 pc. With a round 167 pc beam the map gives .23, ours .15
+with a scatter of .08 from place to place.
+
+**Stellar bars** (`physics/stellar-bar.ts`). They were needles with straight
+sides. Now Sersic light (n .72) on boxy ellipses (c 2.7) with axis ratio .37,
+ending in nothing: medians of 291 galaxies (Gadotti 2011, 1003.1719). Half the
+light lies inside .41 of the length, read from his histograms. The Milky Way
+takes .28 (Wegg+2015, thin component).
+
+**Height of the stars.** The smooth disc was drawn at half to two thirds of its
+height: a measured scale height, 300 pc in the Milky Way, was used as the z0 of
+sech^2(z / z0), whose mean height is only z0 ln 2. Now z0 = scale height / ln 2, as
+the gravity on the gas layers already had it. The same for the thick disc and the
+bar; the bulge was right.
+
 ## 15. Gas in mergers (proposed, not built)
 
 **What is known now.** `TidalMap` (scene/deformation.ts) moves any point of a
@@ -736,35 +782,53 @@ only the rigid core. Counted for the Antennae preset (gas of both discs):
 A sheet is counted per half-kpc cell, two if the gas in it came from places more
 than 2 kpc apart.
 
-**Reading the pattern where the gas came from.** The march needs the map
-backwards. Each octree node that a moved sheet crosses gets a small brick (8^3
-and a halo, rgba16float): the node's own affine row plus the residual to the
-original place (x, y), the height above the sheet, and the log of the column's
-gain. The sample is `q = A p + brick(p)`; from there on it is today's code: the
-same gas maps, noise and layers, read at q.
+**The backward map was tried on the CPU and dropped.** Bricks that hold, for each
+texel, where its gas came from need the map inverted. At 10 Myr and .5 kpc nodes:
 
-- The column is divided by the area stretch, so mass is kept.
-- Neighbouring bricks sample the same map at shared points, so they meet.
-- Up to two sheets a brick are drawn with their patterns. The rest add to the
-  gain: gas cannot pass through gas, so a pattern for each would be wrong too.
-- **Which sheet is which.** A sheet is named by where its gas came from: the
-  disc, and the piece of that disc's own (ring, azimuth) surface that is
-  connected inside the brick without crossing a fold. Two neighbouring bricks
-  share their face texels and find the same pieces there, from the same map, so
-  what they draw on the face is the same sum whatever slot each piece has.
-  Inside a brick one slot never mixes two pieces, because q is only
-  interpolated between texels of the same piece.
-- **No swap that shows.** A sheet's pattern counts by how far its column stands
-  above the third strongest: contrast = smoothstep(1, 1.5, own / third). When
-  the third overtakes the second, both are at contrast 0, plain mean gas, so
-  the exchange of slots changes nothing. The same holds between time steps and
-  along a face. The columns themselves are always all added.
-- Kiloparsec structure stretches in full. Eddies are remade each turnover, so
-  each noise octave stretches only by the strain of one turnover, as its shear
-  already does; otherwise tails turn to threads.
-- The footprint is scaled by the brick's larger stretch, for the right mip.
-- Height: the layer keeps its thickness along the sheet's normal. A tail's own
-  thickening is left out until there is a measured rule.
+- 869 and 647 bricks take 2.0 and 1.5 million map calls, 7.5 and 5.8 s of
+  JavaScript; at .25 kpc four times the bricks and 23 and 18 s.
+- Half of the texels come back within one gas-map cell. A tenth miss by more than
+  .4 kpc, and a quarter find no origin at all (16 % at .25 kpc).
+- 42 to 47 % of the texels move by more than half a cell each frame, so nearly all
+  of it is refilled at every step.
+
+Torn gas has no smooth inverse to find. At 3 Myr, before tearing, 98 % was right.
+
+**Parcels go forward instead** (CPU test in `tools/spectrum/merger/`). The disc is cut
+into parcels no wider than .7 texel where they land. Each goes through `TidalMap` once and leaves, on
+the texels round its new place, its mass and its mass times the linearised place
+of origin, with the square of that place. A texel then holds the gas that is
+there, and where it came from as a mean and a spread. Gas is never lost: what is
+laid down is the parcels' own mass.
+
+- The pattern is read at the mean origin and fades to plain gas as the spread
+  nears the pattern's size. Where strands from many places meet there is no
+  pattern to inherit; local turbulence makes a new one within a turnover.
+- 10 Myr, .5 kpc: 404,000 and 285,000 map calls, 886 and 671 bricks, no texel with
+  gas and no value. 30 % of the gas has a single origin (spread under .5 kpc), and
+  there the origin is right to .04-.08 of a map cell at the median. At 3 Myr all
+  of it has, with 59,000 calls.
+- Mass drawn over mass of the parcels at 3 Myr: .991, the same within 8 kpc, from
+  8 to 20 and beyond. The missing .9 % is not traced yet.
+
+**On the GPU** (on paper; no shader yet). Portable WGSL has no atomic floats. Two
+ways: add in fixed point with atomic integers, or sort the parcels into bricks and
+let each brick sum its own in floats. The first is chosen. The sort needs three
+more passes, and each texel would then test every parcel of its brick, about ten
+times the arithmetic.
+
+- *Numbers.* Six `atomic<i32>` a texel: mass, mass x origin (three, from the
+  parent node's own origin, over its reach, so within -1 to 1), mass x origin squared,
+  and column. A weight of one parcel is 2^20. A texel overflows at 2,000 whole
+  parcels on it; a first pass that only counts sets the scale lower for
+  such a scene. The origin of a texel with a hundredth of a parcel is still good
+  to a few parsecs.
+- *Memory.* 1,557 bricks of 8^3 with a halo are 1.6 million texels: 37 MB while
+  filling, then 12 MB as rgba16float. The fixed-point buffer is freed.
+- *Passes.* Count and list the touched nodes; lay the parcels down, 27 texels
+  each (about 110 million integer adds); turn sums into means. The second is cut
+  into slices of 5 ms like the light fill. Its time is not measured and decides
+  how smoothly the timeline plays.
 
 **Same tree.** The bricks hang on the octree's own nodes as the existing
 "preimage components" (vt_tables rows 145-168, up to four a system, summed by
@@ -789,16 +853,56 @@ are rebuilt as for any edit.
 own place, as stars do; their size takes its local stretch only up to the age of
 the region. Same call, so they stay on their gas.
 
-**Cost.** Undisturbed: no brick, no read, and the shader branch is on a flag the
-system row already has. Disturbed: one more texture read a sample for a sheet,
-and the maps and noise again for a second one (about a third of the gas).
-Memory: about 2,000 bricks a disc at the preset time, 16 MB each disc, estimated
-from the cells above. Refill on a time step: about 2 million texels a disc,
-sliced at 5 ms; the time is not measured, and it decides how smoothly the
-timeline plays. If it is too slow, only bricks whose map moved by more than half
-a map cell are refilled.
+**Cost of the march.** Undisturbed: no brick, no read, and the shader branch is on a
+flag the system row already has. Disturbed: one more texture read a sample.
 
 **Tests.** Zero companion mass gives today's digests. Mass in tails and discs
-against the map's own. Round trip q -> world -> q under a quarter of a map cell.
-No step across brick faces. The stars' forward map and the dust's backward map
-agree at the star packets. Pictures: the Antennae only.
+against the parcels' own. No step across brick faces. No flicker over 20 time
+steps at playing speed. Pictures: the Antennae only.
+
+## 16. Light of young stars against a published population
+
+Stars younger than 126 Myr are born once, from the galaxy's star formation rate,
+and each age is drawn in one place: its H II region, its association, or the thin
+disc (`youngPlace`). Before, regions, associations and disc each had their own
+light, and the galaxy held about a fifth of what its rate makes.
+
+r light in L_sun per M_sun **formed** (Kroupa 0.08-120 M_sun, solar, no dust),
+averaged over star formation that has been steady for the time given:
+
+| steady for | 1 Myr | 3 | 5 | 8 | 12 |
+|---|---|---|---|---|---|
+| FSPS (python-fsps 0.5.0, MIST, C3K) | 32.2 | 32.9 | 55.6 | 70.6 | 59.7 |
+| the same, read at our eight ages only | 27.1 | 31.8 | 54.3 | 66.0 | 56.2 |
+| our table | 26.2 | 28.9 | 42.0 | 59.6 | 50.0 |
+| drawn: Milky Way / spiral | | | | | 52.6 / 45.7 |
+
+Per surviving mass FSPS is about 10 % higher at 12 Myr. In the far ultraviolet
+FSPS gives 136, 159, 162, 129 and 99; the scenes draw 92 and 88 over 12 Myr.
+
+- **Coarse ages** cost 2-7 % beyond the first Myr, 16 % in it. The rest of the
+  12-24 % gap is in the table itself, mostly near 3.5 Myr where FSPS turns its
+  massive stars red (45 against about 90). The table's own build is not recorded, so the
+  gap is left and not scaled away.
+- **Same stars.** At 1, 2 and 3 Myr the regions' lines need .62, .65 and .91 of
+  what the drawn stars give off, so no nebula outshines its own cluster.
+- **Total light** against before: far ultraviolet 1.97 (Milky Way) and 1.87
+  (spiral), B 1.07 and 1.05, V 1.01, r .99. The total in r is an input, so the old
+  disc gives way by what the young stars add.
+- **Where, by age** (`physics/young-stars.ts`). One law of births gives every age
+  its place. Groups form at the clouds' sites, in proportion to molecular gas, with
+  masses M^-2 from 1e3 to 1e5 M_sun (the top is assumed), so 20,000 to 40,000 of them in
+  our scenes. Each is then moved for its own age: rotation past the arm, and the
+  epicycle of its cloud's random speed (7.8 km/s, Stark & Brand 1989).
+  - *Knots*, under 20 Myr: still beside the gas.
+  - *Skirt*, 20-126 Myr: its stars leave at 3 km/s and shear into short streams,
+    a smooth blue band downstream of the lane.
+  - *Older*: the disc, with broad arms at the measured depth. Arm to interarm at
+    2 um is 1.32 in the Milky Way (Drimmel & Spergel 2001) and 1.8-3 in M51 (Rix &
+    Rieke 1993). It was 7 with a cusp, for all ages alike, plus a noise texture
+    that old stars do not have. The rule between the two galaxies is assumed.
+  The two young ages have their own spectra (populations 5 and 7; before: outer and
+  inner). Light per age is unchanged. The catalogue's 1,100 association rows, seen as
+  single objects from near, still stand for more mass each than real ones.
+- **Assumed:** a fifth of a young complex lies outside its gas; half of an
+  association is gone by 36 Myr (this decides which rows can be seen as objects).
