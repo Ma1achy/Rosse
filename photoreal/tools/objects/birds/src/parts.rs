@@ -2,8 +2,8 @@
 use crate::{body::*, genome::*, m::*, pigment::*, pose::*};
 #[derive(Clone, Copy, Debug, PartialEq)] pub enum Kind { Feather, /** Horn sheath: uv = round, along. */ Horn, /** Bare soft skin. */ Skin, /** Scaled leg. */ Leg, Web, Eye, /** Water, by surfaces facing outward. */ Drop, /** Soil, mud, sand: tone from place. */ Ground, /** Bark. */ Bark, /** Bedded rock, streaked below ledges where birds stand. */ Rock, /** Anything else that is matt: ground, bark. */ Matt, /** Bubble in water. */ Bubble }
 /// What one feather or bare part is: amounts and lengths, never a colour.
-#[derive(Clone, Copy, Debug)] pub struct Rec { pub kind: Kind, pub look: Look, pub len: f32, pub wid: f32, /** Share of the vane near the edge where barbs stand apart. */ pub fray: f32, /** Narrow vane on side u > 0. */ pub lead: f32, pub shaft: f32, pub seed: f32, pub sheen: f32, pub wet: f32, /** Outer temperature, C. */ pub warm: f32 }
-impl Rec { pub fn stuff(kind: Kind, a: Pig, b: Pig, sheen: f32) -> Rec { Rec { kind, look: two(a, b, Pat::Plain), len: 1.0, wid: 1.0, fray: 0.0, lead: 1.0, shaft: 0.0, seed: 0.0, sheen, wet: 0.0, warm: 30.0 } } }
+#[derive(Clone, Copy, Debug)] pub struct Rec { pub kind: Kind, pub look: Look, /** Coat beyond a border that crosses this feather, and the line a + b u + c v = 0 it runs on. */ pub next: Option<(Look, [f32; 3])>, pub len: f32, pub wid: f32, /** Share of the vane near the edge where barbs stand apart. */ pub fray: f32, /** Narrow vane on side u > 0. */ pub lead: f32, pub shaft: f32, pub seed: f32, pub sheen: f32, pub wet: f32, /** Outer temperature, C. */ pub warm: f32 }
+impl Rec { pub fn stuff(kind: Kind, a: Pig, b: Pig, sheen: f32) -> Rec { Rec { kind, look: two(a, b, Pat::Plain), next: None, len: 1.0, wid: 1.0, fray: 0.0, lead: 1.0, shaft: 0.0, seed: 0.0, sheen, wet: 0.0, warm: 30.0 } } }
 #[derive(Clone, Default)] pub struct Mesh { pub p: Vec<V>, pub n: Vec<V>, pub t: Vec<V>, pub uv: Vec<[f32; 2]>, pub f: Vec<[u32; 3]>, pub r: Vec<u32>, pub rec: Vec<Rec> }
 impl Mesh {
     pub fn vert(&mut self, p: V, n: V, t: V, uv: [f32; 2]) -> u32 { self.p.push(p); self.n.push(n); self.t.push(t); self.uv.push(uv); self.p.len() as u32 - 1 }
@@ -19,7 +19,7 @@ impl Mesh {
 }
 /// Both halves of the bill in head axes (x ahead, y left, z up) from its root, then moved to the head. `gape` opens it.
 pub fn bill(g: &Genome, b: &Body, q: &Pose, m: &mut Mesh, fine: usize) {
-    let t = &g.t; let (l, d, w) = (t.bill, t.bdeep, t.bwide); let nv = 14 * fine; let nu = 6 * fine; let (hf, hs, hu) = (b.hf, b.hs, b.hu); let warm = 33.0 - 8.0 * smooth(0.02, 0.15, l);
+    let t = &g.t; let (l, d, w) = (t.bill, t.bdeep, t.bwide); let nv = (14 * fine).max(5); let nu = (6 * fine).max(3); let (hf, hs, hu) = (b.hf, b.hs, b.hu); let warm = 33.0 - 8.0 * smooth(0.02, 0.15, l);
     let rec = m.add_rec(Rec { len: l, wid: w, shaft: g.bare.at, lead: g.bare.ridge, seed: g.t.nail, fray: d, warm, ..Rec::stuff(Kind::Horn, g.bare.bill, g.bare.tip, 0.5) });
     // centre line: bends down past bstart, hooks at the end
     let ang = |v: f32| -> f32 { let e = ((v - t.bstart) / (1.0 - t.bstart)).max(0.0); -t.bend * e.powf(1.25) }; let mut mid = vec![V::all(0.0)]; let mut tan = vec![ang(0.0)]; for i in 1..=nv { let v = i as f32 / nv as f32; let a = ang(v - 0.5 / nv as f32); let s = l / nv as f32; let p = mid[i - 1]; mid.push(p + V(a.cos() * s, 0.0, a.sin() * s)); tan.push(ang(v)); }
