@@ -13,7 +13,7 @@ Read `COMMON.md` and `LOOK.md` first. The owner liked the first surfaces and wan
 - Same record and seed give the same maps on every machine; say how that is guaranteed (fixed step counts, no thread-order effects).
 - Weather keeps moving: store climate, statistics and a set of flow fields, and let the time-dependent weather follow them. Do not store endless frames.
 - Report CPU seconds per stage on one core, map sizes, memory and disk cache per planet, and what happens with twenty planets near.
-- `cloud/planet-land` owns the land maps, `cloud/planet-clouds` the climate and weather maps, `cloud/planet-giants` the banded flow, `cloud/planet-ocean` the sea and the shared wind field (`photoreal/tools/objects/planet-wind/`) that everything moving reads, `cloud/planet-plants` all vegetation, `cloud/planet-kinds` the record and the worker's stage order. Compare the climate maps with real ones for Earth (temperature, rain, wind, cloud cover) and Mars.
+- `cloud/planet-land` owns the land maps, `cloud/planet-clouds` the climate and weather maps, `cloud/planet-giants` the banded flow, `cloud/planet-ocean` the sea and the shared wind field (`photoreal/tools/objects/planet-wind/`) that everything moving reads, `cloud/planet-plants` all vegetation, `cloud/planet-aurora` magnetic fields, aurora and airglow, `cloud/planet-kinds` the record and the worker's stage order. Compare the climate maps with real ones for Earth (temperature, rain, wind, cloud cover) and Mars.
 
 **Truth.** The range matches measurements, spacecraft pictures and published simulations. For worlds nobody has seen, stay inside published theory and label them theoretical. Name sources.
 
