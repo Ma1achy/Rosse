@@ -5,13 +5,14 @@ use std::sync::{atomic::{AtomicUsize, Ordering}, Mutex};
 pub struct Buf { pub w: usize, pub h: usize, pub a: Vec<V>, pub b: Vec<V>, pub alb: Vec<V>, pub nrm: Vec<V>, pub dep: Vec<f32> }
 fn rows<F: Fn(usize) -> Vec<V> + Sync>(h: usize, f: F) -> Vec<V> { let out = Mutex::new(vec![vec![]; h]); let next = AtomicUsize::new(0); std::thread::scope(|s| { for _ in 0..4 { s.spawn(|| loop { let y = next.fetch_add(1, Ordering::Relaxed); if y >= h { break; } let r = f(y); out.lock().unwrap()[y] = r; }); } }); out.into_inner().unwrap().concat() }
 /// rad: half width of the search window. Returns light with the surface colour put back.
-pub fn calm(q: &Buf, rad: i32, k: f32) -> Vec<V> {
+/// feat: how much surface colour, tilt and depth hold the filter back; less when a lens has blurred them.
+pub fn calm(q: &Buf, rad: i32, k: f32, feat: f32) -> Vec<V> {
     let (w, h) = (q.w as i32, q.h as i32); let at = |x: i32, y: i32| (y.max(0).min(h - 1) * w + x.max(0).min(w - 1)) as usize; let dv = |v: V, a: V| V(v.0 / (a.0 + 0.01), v.1 / (a.1 + 0.01), v.2 / (a.2 + 0.01));
     let a: Vec<V> = q.a.iter().zip(&q.alb).map(|(v, a)| dv(*v, *a)).collect(); let b: Vec<V> = q.b.iter().zip(&q.alb).map(|(v, a)| dv(*v, *a)).collect();
     // spread of the mean from the two halves, evened over 5 x 5
     let raw: Vec<V> = a.iter().zip(&b).map(|(x, y)| { let d = *x - *y; d * d * 0.5 }).collect(); let var = rows(q.h, |y| (0..w).map(|x| { let mut s = V::all(0.0); for j in -2..3 { for i in -2..3 { s += raw[at(x + i, y as i32 + j)]; } } s * (1.0 / 25.0) }).collect());
     let one = |from: &Vec<V>, guide: &Vec<V>| rows(q.h, |y| { let y = y as i32; (0..w).map(|x| { let p = at(x, y); let (np, dp, ap) = (q.nrm[p], q.dep[p], q.alb[p]); let mut s = V::all(0.0); let mut n = 0.0; let mut top = 0.0f32;
-        for j in -rad..=rad { for i in -rad..=rad { if i == 0 && j == 0 { continue; } let (x2, y2) = (x + i, y + j); if x2 < 0 || y2 < 0 || x2 >= w || y2 >= h { continue; } let r = at(x2, y2); let dn = np - q.nrm[r]; let dd = (dp - q.dep[r]).abs() / (0.03 * dp.min(q.dep[r]) + 0.02); let da = ap - q.alb[r]; let f = dn.dot(dn) * 1.6 + dd.min(4.0) * 0.45 + da.dot(da) * 12.0; if f > 7.0 { continue; }
+        for j in -rad..=rad { for i in -rad..=rad { if i == 0 && j == 0 { continue; } let (x2, y2) = (x + i, y + j); if x2 < 0 || y2 < 0 || x2 >= w || y2 >= h { continue; } let r = at(x2, y2); let dn = np - q.nrm[r]; let dd = (dp - q.dep[r]).abs() / (0.03 * dp.min(q.dep[r]) + 0.02); let da = ap - q.alb[r]; let f = dn.dot(dn) * 1.6 + dd.min(4.0) * 0.45 + da.dot(da) * 12.0; let f = f * feat; if f > 7.0 { continue; }
             let mut d = 0.0; for v in -1..2 { for u in -1..2 { let (e, g) = (at(x + u, y + v), at(x2 + u, y2 + v)); let z = guide[e] - guide[g]; let (ve, vg) = (var[e], var[g]); for c in 0..3 { d += (z[c] * z[c] - (ve[c] + ve[c].min(vg[c]))) / (1e-7 + k * k * (ve[c] + vg[c])); } } } let t = (-(d / 27.0).max(0.0) - f).exp(); if t > top { top = t; } s += from[r] * t; n += t; } }
         let c = top.max(0.02); (s + from[p] * c) * (1.0 / (n + c)) }).collect() });
     let (fa, fb) = (one(&a, &b), one(&b, &a)); fa.iter().zip(&fb).zip(&q.alb).map(|((x, y), a)| (*x + *y) * 0.5 * (*a + V::all(0.01))).collect()

@@ -7,7 +7,7 @@
 - There are now **66 known trees and shrubs** (18 before) and **110 small plants** (32 before), from rainforest to tundra and the sea floor. All come from numbers and a seed.
 - A new herb is one line of traits. A new tree is a known build with its own numbers. A third way, `invent.ts`, makes a species from its climate and star, for places nobody has listed.
 - The grain is gone, crowns are dense, petals are bent sheets, and woods are lit by green light with sun beams in mist.
-- Trees far off now match near ones to about 1 to 5 % in cover and brightness for most kinds (30 % too bright before). Levels blend, they do not switch.
+- Trees far off now match near ones to about 1 to 5 % in cover and brightness for the kinds measured, fir 10 to 14 % (oak was 30 % too bright before). Levels blend, they do not switch.
 - **The 4 ms target is not shown to be met.** Nothing has run on a graphics card. Trees come to 1.1 to 3.1 M triangles a frame. A dense meadow as the reference draws it is 39 M, which is far too many; section 7 says what the engine must do instead.
 - **No paper or photograph could be opened.** The network refused all 18 sites tried. The research below rests on search summaries. The judgements "like a photograph" are by eye and memory, not beside a real picture.
 
@@ -17,10 +17,10 @@
 
 | Fault named by the reviewer | Now | What changed |
 |---|---|---|
-| Grain over leaves and trunks | gone at 20 samples a pixel | light from bounces is filtered apart from surface colour (`draw/src/calm.rs`) |
+| Grain over leaves and trunks | mostly gone at 20 samples a pixel; bright specks stay on far crowns and in lens blur | light from bounces is filtered apart from surface colour (`draw/src/calm.rs`) |
 | Wood almost black inside | gone | 8 bounces, bark cracks no longer painted dark, a light meter, a shadow lift like a camera's |
 | Oak and maple sparse, leaves like stuck-on paper | gone | half the twigs fill the whole crown and not only clumps; about twice as many twigs |
-| Willow a few strings | gone | leaves run the whole strand; 2.7 times the twigs |
+| Willow a few strings | gone | leaves run the whole strand; 2.3 times the twigs |
 | Baobab a bag | gone | folds, taper, foot that swells into its roots, normals from the real surface |
 | Poppies and buttercups flat | gone | `bloom.ts`: petals as bent, dished, ruffled sheets with veins |
 | Bark cracks like pen lines | gone near, some left at middle distance | cracks take 30 % of the bark's own colour; relief and shade do the rest |
@@ -100,12 +100,12 @@ Mosses, fungi, cacti, corals, epiphytes and the like have makers of their own in
 | Rainforest, cloud forest | kapok, mahogany, strangler fig, cecropia, acai, fan palm, tree fern, banana, bamboo, laurel, kinds from climate | philodendron, heliconia, ginger, begonia, bromeliad, nest fern, tree orchid, beard lichen |
 | Mangrove, swamp | mangrove, swamp cypress | samphire, sedge |
 | Savanna, scrub, desert | acacia, baobab, olive, cork oak, dragon tree, quiver tree, joshua, saguaro, ocotillo, creosote, tamarisk, lavender, rosemary | feather grass, prickly pear, hedgehog and barrel cactus, sand verbena, desert lupin, desert marigold, agave |
-| Temperate wood, hedge | oak, beech, ash, linden, maple, birch, aspen, rowan, plane, ginkgo, yew, holly, hawthorn, blackthorn, elder, dog rose, hazel | bluebell, anemone, primrose, ramsons, ferns, three mosses, six fungi |
-| Meadow, steppe | apple, poplar | 24 flowers, 8 grasses and the like |
+| Temperate wood, hedge | oak, beech, ash, linden, maple, birch, aspen, rowan, plane, ginkgo, yew, holly, hawthorn, blackthorn, elder, dog rose, hazel | bluebell, anemone, primrose, ramsons, ferns, mosses, five fungi |
+| Meadow, steppe | apple, poplar | some 20 flowers, grasses |
 | Bog, heath, tundra | bog spruce, dwarf birch, arctic willow, gorse, juniper | sphagnum, cotton grass, sundew, pitcher plant, reindeer lichen, cloudberry, bilberry |
 | Taiga, high ground | spruce, fir, larch, pine, dwarf pine, monkey puzzle | gentian, edelweiss, aster, saxifrage, arctic poppy |
 | River, lake, shore, dune | willow, alder, palm, sea buckthorn | reed, cattail, iris, water lily, marsh marigold, marram, sea holly, thrift |
-| Under water | - | kelp, seagrass, wrack, sea lettuce, four corals, sea fan, sponge, anemone |
+| Under water | - | kelp, seagrass, wrack, sea lettuce, three corals, sea fan, sponge, anemone |
 
 **No two alike.** `life()` in `place.ts` gives each tree its past from its climate and its own number:
 
@@ -136,7 +136,7 @@ The bladder's size against its lift has not been worked out. Treat it as a pictu
 ## 5. How places are put together
 
 - **Layers.** Canopy, middle and young trees, bushes, herbs, moss and litter, each placed by what the larger ones leave over.
-- **Meadow.** 17 kinds of flower in drifts of 3 to 6 m over four grasses and the mat. MG5 has 12 to 38 kinds in 4 square metres; our count in one such square has not been tested.
+- **Meadow.** 18 kinds of flower in drifts of 3 to 6 m over four grasses and the mat. MG5 has 12 to 38 kinds in 4 square metres; our count in one such square has not been tested.
 - **Woods.** Old or grazed woods have few young trees: `young` and `bushy` say how few. 3 to 7 % of larger trees stand dead (OURS).
 - **Spring wood.** Bluebells need the light before the leaves open, so that wood is drawn with leaves half open.
 - **Hedge.** Two rows, 0.85 m apart, kinds in runs of about 5 m, a grown tree every 20 m.
@@ -168,7 +168,7 @@ What this says:
 
 **Memory** (COUNTED, packed as in `living-ground.md` section 4): 29 to 86 MB for 32 grown trees of each kind in view, 13 to 25 MB for ground plants' shapes, 0.1 to 0.3 MB for the draw list.
 
-**Growing a tree** takes GROWMS on one core here, in the background worker.
+**Growing a tree** takes about 0.17 s (middle of 66 kinds; palms 1 ms, cork oak 0.94 s). This was measured while pictures were drawing on the same machine, so it is an upper guide. All 110 ground plants in 4 seeds and 3 thinnings would take 220 MB, so load only the kinds that live nearby.
 
 **What far plants turn into**
 
@@ -182,7 +182,20 @@ What this says:
 
 Levels against the whole tree, cover and brightness, after `calibrate.py` (COUNTED, 300 x 300):
 
-LEVELTABLE
+| Kind | 64 cells: cover / brightness | 20 cells |
+|---|---|---|
+| oak | 1.00 / 1.00 | 1.00 / 1.01 |
+| beech | 1.01 / 1.03 | 1.00 / 1.02 |
+| maple | 1.01 / 1.03 | 1.00 / 1.02 |
+| mahogany | 1.00 / 1.02 | 1.00 / 1.03 |
+| kapok | 1.00 / 1.01 | 1.00 / 1.01 |
+| willow, birch, olive | 1.00 / 0.98 to 1.00 | same |
+| pine | 1.00 / 1.02 | 1.00 / 1.03 |
+| spruce | 1.00 / 1.05 | 1.00 / 1.05 |
+| acacia | 1.03 / 1.05 | 1.02 / 1.05 |
+| **fir** | 1.00 / **1.10** | 1.00 / **1.14** |
+
+Only these 12 kinds were measured. The other 54 use the mean correction and have not been checked. Oak's middle levels (fewer, larger leaves) stand at 1.02 to 1.04 in cover and 0.97 to 0.98 in green light, before this pass's last changes.
 
 Two levels of one tree blend by letting each sample see one or the other. The shares add up to one, so nothing is drawn twice and nothing jumps. The engine should do the same with a dither.
 
@@ -210,15 +223,30 @@ Two levels of one tree blend by letting each sample see one or the other. The sh
 | 2 | brown cones in the forest from above; hedge in its own shade; camera deep in grass | they were the test land's small bumps made 26 m high: broad hills instead; sun side; higher eye |
 | 3 | bare tundra; thin kelp; dark lumpy snow; bare ground round the dead tree | denser mats; wider blades that stream one way; exposure and smooth snow; litter |
 | 4 | ferns like strings of beads; crumpled shelf fungi; pointed caps; bare oak wood | leaflets joined along the rib; new shapes; litter and wide bluebell drifts |
-| 5 | full-size pictures and close-ups | ROUND5 |
+| 5 | full-size pictures and close-ups | leaf spots that had never been drawn (a failed edit) now are; birch marks no longer repeat; whole litter leaves; closed mushroom caps; filter for lens blur |
 
 ## 10. What still gives it away
 
-GIVEAWAY
+1. **White flashes on leaves.** Maple and beech leaves near the lens mirror the sun too strongly.
+2. **Specks.** Single bright points on far crowns and in lens blur.
+3. **Bare soil** between plants in tundra, savanna and the oak wood is smooth clay, with no crumbs, roots or stones.
+4. **Apple in blossom** is a solid pink cloud. Real ones are whiter and thinner.
+5. **Oaks in autumn** are too even and too yellow.
+6. **Grass far off** stops looking like grass past about 40 m.
+7. **Snow** has no thickness. Boughs do not bend under it.
+8. **Mountains** behind the alpine meadow are fluted cliffs from a stand-in; `planet-land` should supply them.
+9. **Pine and oak bark** at arm's length look a little like clay: too rounded, no thin flakes.
+10. **Coral reef** looks like a set of models: too tidy, no rubble, no fish or light ripples.
+11. **Saguaros** stand too close and are too alike.
+12. **Birch in the gust clip** is thin, and only gently moved.
+13. **Trees** still pass through each other's branches.
+14. The gale world has no finished picture: its mats were too slow to draw (over 45 minutes).
+
+**Next pass should try:** a leaf gloss measured by angle, thinning steps by size on screen, ground from `ground-close` under the plants, and real photographs beside every view.
 
 ## 11. Tests and tools
 
-`node --test tests/`: TESTCOUNT. New ones hold the number and difference of kinds, finite shapes at each thinning, colours no petal exceeds, that damage only takes away, that climbers need warmth and sitters damp, and that made-up kinds follow their world.
+`node --test tests/*.test.ts`: 31 tests, 8 of them new, all pass (the folder form given in `living-ground.md` runs nothing on Node 22). New ones hold the number and difference of kinds, finite shapes at each thinning, colours no petal exceeds, that damage only takes away, that climbers need warmth and sitters damp, and that made-up kinds follow their world.
 
 `python3 calibrate.py OUT kinds...` matches far cells to whole trees and writes `gains.json`. `node check-shapes.ts` lists the triangles of every small plant.
 
