@@ -1,10 +1,15 @@
-//! planet-weather alone: tables and tests. The pictures come from one-world, which uses these modules where they stand.
-#![allow(dead_code)]
-mod drops; mod wet; #[cfg(test)] mod tests;
+//! planet-weather: weather on real places.
+//!   planet-weather draw NAME OUT.raw [scale] [samples]      one picture of shots.rs
+//!   planet-weather film NAME DIR frames scale samples [first] [step]
+//!   planet-weather grid PLACE          heights for plants.ts
+//!   planet-weather tables | list
+#![allow(dead_code, non_snake_case, clippy::all)]
+mod air; mod bands; mod bolt; mod climate; mod drops; mod fields; mod flow; mod optics; mod places; mod shots; mod skin; mod stage; mod streak; mod wet; #[cfg(test)] mod tests; #[cfg(test)] mod tests2;
 fn main() {
-    use drops::*; println!("{:28} {:>8} {:>8} {:>8} {:>8} {:>8} {:>8}", "liquid", "max mm", "its m/s", "1 mm m/s", "bow", "second", "ext/km");
-    for f in FLUIDS { let s = f.sum(10., 0.); println!("{:28} {:8.1} {:8.2} {:8.2} {:8.1} {:8.1} {:8.2}", f.name, f.largest() * 1e3, f.fall(f.largest()), f.fall(1e-3), f.bow(1, f.n[1]), f.bow(2, f.n[1]), s.ext * 1e3) }
-    // how many drops cross a 3024 x 1890 frame (66 degrees wide) strongly enough to be drawn, and how many pixels they touch
-    let focal = 1512. / 33f64.to_radians().tan(); let side = 33f64.to_radians().tan(); let tall = side * 1890. / 3024.;
-    for (r, shutter, least) in [(10., 0.008, 0.02), (10., 0.008, 0.04), (20., 0.008, 0.04), (50., 0.008, 0.04), (50., 0.008, 0.06), (50., 0.002, 0.06)] { let (n0, l) = EARTH.sizes(r); let (mut n, mut px) = (0., 0.); for i in 0..120 { let d = (i as f64 + 0.5) * 5e-5; let c = n0 * (-l * d).exp() * 5e-5; let v = EARTH.fall(d); for j in 0..200 { let z = 0.3 + (j as f64 + 0.5) * 0.1; let own = d / z * focal; let wide = (own * own + (0.0045 * (z - 7f64).abs() / (z * 7.) * focal).powi(2) + 0.9).sqrt(); let len = v * shutter / z * focal; let mark = wide * len + 0.785 * wide * wide; if 0.785 * own * own / mark < least { continue } let q = c * 4. * side * tall * z * z * 0.1; n += q; px += q * (wide + 2.) * (len + wide) } } println!("{r:3.0} mm/h, 1/{:.0} s, stronger than {least}: {n:.0} drops, {:.2} M pixels", 1. / shutter, px * 1e-6) }
+    let a: Vec<String> = std::env::args().collect(); let num = |i: usize, d: f32| a.get(i).and_then(|x| x.parse().ok()).unwrap_or(d);
+    match a.get(1).map(|s| s.as_str()).unwrap_or("") {
+        "draw" => { let sc = num(4, 1.0); let (h, s) = shots::shot(&a[2], 0.0, sc); let mut st = stage::Stage::new(h, &s.state); println!("{}: {}", a[2], st.note); let n = st.draw(s, num(5, 16.0) as usize, &a[3]); println!("{}: {n}", a[2]); }
+        "film" => { let (n, sc, spp, first, step) = (num(4, 96.0) as usize, num(5, 0.5), num(6, 6.0) as usize, num(7, 0.0) as usize, num(8, 1.0) as usize); std::fs::create_dir_all(&a[3]).unwrap(); let (h, s) = shots::shot(&a[2], 0.0, sc); let mut st = stage::Stage::new(h, &s.state); drop(s); let mut k = first; while k < n { let f = format!("{}/{k:04}.raw", a[3]); if !std::path::Path::new(&f).exists() && !std::path::Path::new(&f.replace(".raw", ".png")).exists() { let mut s = shots::shot_only(&a[2], k as f32 / (n - 1) as f32); s.seed = 1; println!("{k}: {}", st.draw(s, spp, &f)); } k += step; } }
+        "pools" => { let (h, s) = shots::shot(&a[2], 0.0, 0.2); stage::Stage::new(h, &s.state).pools(num(3, 20.0), &a[4]); } "grid" => places::grid(&a[2]), "tables" => shots::tables(), "land" => places::stats(), "bands" => bands::sheet(&a[2]), "list" => println!("{}", shots::NAMES.join(" ")), _ => eprintln!("draw | film | grid | tables | list"),
+    }
 }

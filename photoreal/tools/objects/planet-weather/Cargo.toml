@@ -1,8 +1,12 @@
 [package]
 name = "planet-weather"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
+[dependencies]
+ground-close = { path = "../ground-close" }
+planet-clouds = { path = "../planet-clouds" }
 [profile.release]
 debug = false
+opt-level = 3
 [profile.test]
 opt-level = 3

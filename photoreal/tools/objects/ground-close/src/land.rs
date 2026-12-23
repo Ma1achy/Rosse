@@ -8,7 +8,7 @@ pub struct Sheet { nu: usize, nv: usize, pub pos: Vec<V>, nrm: Vec<V>, pub look:
 /// The four boxes under one node, side by side.
 #[repr(align(32))] #[derive(Clone, Copy)] struct Four { lo: [[f32; 4]; 3], hi: [[f32; 4]; 3] }
 /// Where the samples of the sheet lie.
-pub enum Web { /** rings round the foot of the eye: height of the eye, bearing and half angle seen, angle of a pixel, nearest and farthest ground seen */ Rings { foot: (f32, f32), high: f32, az: f32, half: f32, px: f32, near: f32, far: f32 }, /** a square patch, fine inside, wide outside */ Patch { at: (f32, f32), half: f32, n: usize, far: f32 } }
+#[derive(Clone)] pub enum Web { /** rings round the foot of the eye: height of the eye, bearing and half angle seen, angle of a pixel, nearest and farthest ground seen */ Rings { foot: (f32, f32), high: f32, az: f32, half: f32, px: f32, near: f32, far: f32 }, /** a square patch, fine inside, wide outside */ Patch { at: (f32, f32), half: f32, n: usize, far: f32 } }
 impl Web {
     /// Sample places and the size of a sample at each.
     pub fn lines(&self) -> (Vec<f32>, Vec<f32>) { match *self {
