@@ -4,7 +4,7 @@
  *  File, little-endian: 8 float64 (n, texel m, level, centre x y m, -, -, -), n*n float32 height, n*n*16 uint8 reflectance (255 q^0.5), n*n*4 uint8 (slope spread, fresh water, wood, wet or beach). */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
-import { type V3, scale, sat, smooth, shown } from '../../planet-surfaces/core.ts';
+import { type V3, noise, scale, sat, smooth, shown } from '../../planet-surfaces/core.ts';
 import { C, CHANNELS } from '../../planet-surfaces/height.ts';
 import { Scene, type View } from '../../planet-surfaces/render.ts';
 import { prepare } from '../../planet-surfaces/worlds.ts';
@@ -40,8 +40,8 @@ if (!isMainThread) {
     for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const [x, y] = at(bx + i - 1, by + j - 1), p = scale(place(c, e, n, R, x, y), R); P.push(p); hh[j * W + i] = sc.surf.read(p, q.level); }
     for (let j = 0; j < BL; j++) for (let i = 0; i < BL; i++) {
       const o = (by + j) * N + bx + i, k = (j + 1) * W + i + 1, p = P[k]!, h0 = hh[k]!, gx = (hh[k + 1]! - hh[k - 1]!) / (2 * T), gy = (hh[k + W]! - hh[k - W]!) / (2 * T), tan = Math.hypot(gx, gy), u = scale(p, 1 / R), [x, y] = at(bx + i, by + j); let h = h0;
-      sc.surf.channels(p, T, ch); const g = sc.ground(p, u, h0, tan, ch, T, alb); let rough = Math.min(ch[C.slope]! + g.rough, 0.5), wood_ = 0, wet = 0, occ = 1; const river = w.kind === 'earth' ? sat(ch[C.c]!) : 0;
-      if (dark) for (let z = 0; z < 16; z++) alb[z] = alb[z]! + (sample(SPECTRA.basalt, LAM[z]!) - alb[z]!) * dark;
+      sc.surf.channels(p, T, ch); if (bare && w.kind === 'earth') { ch[C.b] = 0; ch[C.d] = 0; } const g = sc.ground(p, u, h0, tan, ch, T, alb); let rough = Math.min(ch[C.slope]! + g.rough, 0.5), wood_ = 0, wet = 0, occ = 1; const river = w.kind === 'earth' ? sat(ch[C.c]!) : 0;
+      if (dark) for (let z = 0; z < 16; z++) alb[z] = alb[z]! + (sample(SPECTRA.basalt, LAM[z]!) * (1 + 0.35 * noise(p[0] / 900, p[1] / 900, p[2] / 900, 71) + 0.25 * noise(p[0] / 140, p[1] / 140, p[2] / 140, 72)) - alb[z]!) * dark * (1 - smooth(0.45, 0.8, alb[12]!));
       if (w.kind === 'earth' && h0 > 0.5 && T < 60 && !bare) {
         // woods: how much forest colour the land gave this place says how dense they are; its paint is then swapped for real crowns
         const T0 = ch[C.a]! - 273.15 - 0.0065 * h0, damp = sat(ch[C.damp]!), rain = ch[C.b]! * (0.72 + 0.9 * damp), want = smooth(1, 7, T0) * smooth(0.42, 0.85, rain) * smooth(1.05, 0.62, tan) * smooth(3, 14, h0) * (1 - river) * (1 - sat(ch[C.ice]!)), d = stand(want, x, y, tan, 5, T); wood_ = d;

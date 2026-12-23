@@ -4,7 +4,7 @@
  *  Waves, foam and surf are planet-ocean's; the wind is planet-wind's, over the winds planet-clouds simulated; the bed is shore.ts's. Nothing is drawn here. */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { type V3, clamp, sat, smooth } from '../../planet-surfaces/core.ts';
+import { type V3, clamp, noise, sat, smooth } from '../../planet-surfaces/core.ts';
 import { waterOptics } from '../../planet-surfaces/sea.ts';
 import { BODIES, Wind, windOut } from '../../planet-wind/wind.ts';
 import { MapWeather } from '../../planet-wind/weather.ts';
@@ -14,11 +14,11 @@ import { done, parfor, shared } from '../../planet-ocean/pool.ts';
 import { WATER } from '../../planet-ocean/spectrum.ts';
 import { type Beach, surf, surfOut } from '../../planet-ocean/surf.ts';
 import type { Winds } from '../../planet-ocean/winds.ts';
-import { along, beachOf } from './shore.ts';
+import { along, beachOf, surfTo } from './shore.ts';
 import { eastNorth, lonlat, num, place, readRec } from './record.ts';
 export const ASK = 6, SEA = 15;
 interface Grid { n: number; t: number; cx: number; cy: number; d: Float32Array }
-interface Job { q: Float32Array; o: Float32Array; sea: Sea; winds: Winds; foam: Foam; beach: Beach; t: number; sd: Grid[]; h: Grid[]; b: { n: number; t: number; cx: number; cy: number; d: Uint8Array }[]; R: number; chop: number }
+interface Job { q: Float32Array; o: Float32Array; sea: Sea; winds: Winds; foam: Foam; beach: Beach; t: number; sd: Grid[]; h: Grid[]; b: { n: number; t: number; cx: number; cy: number; d: Uint8Array }[]; to: [number, number] }
 const M = (f: string) => new URL(f, import.meta.url).href;
 /** Pool task: the shared wind over this sea, level by level. */
 export function windPages(a: { w: Winds; u: Float32Array; v: Float32Array; gustless?: boolean }, i0: number, i1: number): void {
@@ -35,21 +35,25 @@ export function answer(a: Job, i0: number, i1: number): void {
     for (let e = 0; e < n; e++) { const u = ((e + 0.5) / n - 0.5) * long; slopes(sea, W, x + ex * u, y + ey * u, f); sx += L.sx / n; sy += L.sy / n; qx += L.sx * L.sx / n; qxy += L.sx * L.sy / n; qy += L.sy * L.sy / n; xx += L.vxx / n; xy += L.vxy / n; yy += L.vyy / n; U += L.G / n; }
     xx += Math.max(qx - sx * sx, 0); yy += Math.max(qy - sy * sy, 0); xy += qxy - sx * sy; const sd = rd(a.sd, x, y, fp, 1e6), depth0 = -rd(a.h, x, y, fp, -4000); let cover = 1, wet = 0, dep = Math.max(depth0, 0.02), hs = 0, bf = 0, bo = 0;
     if (fp < 0.4 * sea.Hs + 1) { geometry(sea, W, x, y, fp); hs = geoOut.h / Math.max(sea.Hs, 0.05); }
-    // sheltered and shoaling water: short waves die in the last metres, long ones are the surf's
-    const calm = 0.25 + 0.75 * smooth(0.15, 5, depth0); if (sd < 1200) { sx *= calm; sy *= calm; xx *= calm * calm; xy *= calm * calm; yy *= calm * calm; }
+    // sheltered and shoaling water: short waves die in the last metres, long ones are the surf's. Behind land that stands in the swell's way the sea is quieter
+    let open = 1; if (sd < 5000 && fp < 40) { open = 0; for (const [L, w] of [[250, 0.2], [700, 0.25], [1800, 0.3], [4500, 0.25]] as const) open += w * smooth(-60, 160, rd(a.sd, x - a.to[0] * L, y - a.to[1] * L, Math.max(fp, 0.05 * L), 1e6)); open = Math.max(open, smooth(3500, 5000, sd)); }
+    const calm = (0.25 + 0.75 * smooth(0.15, 5, depth0)) * (0.35 + 0.65 * open); sx *= calm; sy *= calm; xx *= calm * calm; xy *= calm * calm; yy *= calm * calm;
     foam(a.foam, x, y, U, Math.max(fp, Math.min(long, 3 * fp))); out[w + 5] = foamOut.cover * (sd < 400 ? smooth(0, 3, depth0) : 1); out[w + 6] = foamOut.fresh; out[w + 7] = foamOut.deep; out[w + 8] = foamOut.tex; out[w + 9] = foamOut.lit;
     if (sd < 420 && fp < 25) {
-      const be = rd(a.b, x, y, fp, 255) / 255, l = along(x, y), at = (s: number, m: number) => { surf(B, s, m, a.t); return Math.max(S.h, -S.depth); }, e = Math.max(0.6 * fp, 0.12), h1 = at(sd + e, l), h2 = at(sd - e, l), h0 = at(sd, l), far = smooth(25, 6, fp), g = Math.max(2 * fp, 3), nx = (rd(a.sd, x + g, y, fp, sd) - rd(a.sd, x - g, y, fp, sd)) / (2 * g), ny = (rd(a.sd, x, y + g, fp, sd) - rd(a.sd, x, y - g, fp, sd)) / (2 * g), nl = Math.hypot(nx, ny) || 1, gs = clamp((h1 - h2) / (2 * e), -0.9, 0.9) * far * smooth(420, 260, sd);
-      sx += gs * nx / nl; sy += gs * ny / nl; bf = S.foam; bo = S.old; const bare = S.h <= -S.depth + 1e-3; wet = S.wet * be; if (sd < 0.5 || depth0 < 0.05) cover = bare ? 0 : 1; if (cover > 0) dep = Math.max(S.depth + S.h, 0.02) * be + dep * (1 - be); if (be < 0.5 && sd < 0) { cover = 0; wet = smooth(-7, -1, sd); }
+      const be = rd(a.b, x, y, fp, 255) / 255, l = along(x, y, a.to), at = (s: number, m: number) => { surf(B, s, m, a.t); return Math.max(S.h, -S.depth); }, e = Math.max(0.6 * fp, 0.12), g = Math.max(2 * fp, 3), nx = (rd(a.sd, x + g, y, fp, sd) - rd(a.sd, x - g, y, fp, sd)) / (2 * g), ny = (rd(a.sd, x, y + g, fp, sd) - rd(a.sd, x, y - g, fp, sd)) / (2 * g), nl = Math.hypot(nx, ny) || 1;
+      // how much swell this piece of shore gets, and where along it a wave stands up: no wave breaks along a whole coast at once
+      const face = sat(0.25 - (nx * a.to[0] + ny * a.to[1]) / nl), E = open * open * (0.2 + 0.8 * face), some = smooth(-0.55, 0.5, noise(l / 70, sd / 60, a.t / 14, 611) + 0.6 * noise(l / 23, sd / 35, a.t / 9, 612) + 1.3 * E - 0.7);
+      const h1 = at(sd + e, l), h2 = at(sd - e, l), gs = clamp((h1 - h2) / (2 * e), -0.9, 0.9) * smooth(25, 6, fp) * smooth(230, 90, sd) * E * (0.25 + 0.75 * some); at(sd, l); sx += gs * nx / nl; sy += gs * ny / nl; bf = S.foam * E ** 0.5 * some; bo = S.old * E ** 0.5 * (0.4 + 0.6 * some);
+      const bare = S.h <= -S.depth + 1e-3; wet = S.wet * be; if (sd < 0.5 || depth0 < 0.05) cover = bare ? 0 : 1; if (cover > 0) dep = Math.max(S.depth + S.h, 0.02) * be + dep * (1 - be); if (be < 0.5 && sd < 0) { cover = 0; wet = smooth(-7, -1, sd); }
       // foam of the breakers; on rock it hugs the shore in a ragged band. Beyond a few metres of footprint its share alone is kept
-      const no = fp < 1.2 ? lace(x, y, Math.max(fp, 0.05), 5) : 0.62, rag = smooth(16, 3, sd + 5 * Math.sin(l / 17) + 4 * no) * (1 - be) * (0.5 + 0.5 * Math.sin(a.t * 0.7 + l / 31)); bf = Math.max(bf * (0.35 + 0.65 * be), 0.8 * rag); bo = Math.max(bo * be, 0.6 * rag); const F1 = smooth(0.25, 0.75, bf + 0.35 * (no - 0.6) * (1 - bf)), F2 = bo * smooth(0.95 - 0.8 * bo, 1.35 - 0.8 * bo, no) * 0.9; void h0;
+      const no = fp < 1.2 ? lace(x, y, Math.max(fp, 0.05), 5) : 0.62, rag = smooth(16, 3, sd + 7 * noise(x / 19, y / 19, a.t / 8, 613) + 4 * no) * (1 - be) * E * (0.6 + 0.4 * noise(x / 30, y / 30, a.t / 5, 614)); bf = Math.max(bf * (0.35 + 0.65 * be), 0.8 * rag); bo = Math.max(bo * be, 0.6 * rag); const F1 = smooth(0.25, 0.75, bf + 0.35 * (no - 0.6) * (1 - bf)), F2 = bo * smooth(0.95 - 0.8 * bo, 1.35 - 0.8 * bo, no) * 0.9;
       out[w + 5] = Math.max(out[w + 5]!, F1, F2); out[w + 6] = Math.max(out[w + 6]!, F1, 0.55 * F2); out[w + 7] = Math.max(out[w + 7]!, 0.9 * bo);
     } else if (sd < 0) cover = 0; else if (sd < 90) { const s = smooth(90, 20, sd) * Math.min(1, 45 / fp) * 0.22; out[w + 5] = Math.max(out[w + 5]!, s); out[w + 7] = Math.max(out[w + 7]!, s); }
     out[w] = sx; out[w + 1] = sy; out[w + 2] = xx; out[w + 3] = xy; out[w + 4] = yy; out[w + 10] = dep; out[w + 11] = sd; out[w + 12] = cover; out[w + 13] = sat(wet); out[w + 14] = hs;
   }
 }
 if (process.argv[1]?.endsWith('sea.ts') && process.argv[2]) {
-  const r = readRec(process.argv[2]), c = lonlat(num(r, 'lon'), num(r, 'lat')), [e, n] = eastNorth(c), seed = num(r, 'seaseed', 7), R = num(r, 'R', 6.371e6), dir = r.pages!, w0 = r.weather ? readFileSync(`${r.weather}/wind10.f32`) : null, uv = w0 ? new Float32Array(w0.buffer.slice(w0.byteOffset, w0.byteOffset + w0.byteLength)) : new Float32Array(2 * 64800), u = shared(64800), v = shared(64800); if (w0) { u.set(uv.subarray(0, 64800)); v.set(uv.subarray(64800)); } else { u.fill(num(r, 'U', 6) * Math.sin(num(r, 'Uto', 90) / 57.2958)); v.fill(num(r, 'U', 6) * Math.cos(num(r, 'Uto', 90) / 57.2958)); }
+  const r = readRec(process.argv[2]), c = lonlat(num(r, 'lon'), num(r, 'lat')), [e, n] = eastNorth(c), seed = num(r, 'seaseed', 7) , dir = r.pages!, w0 = r.weather ? readFileSync(`${r.weather}/${r.wind ?? "wind10.f32"}`) : null, uv = w0 ? new Float32Array(w0.buffer.slice(w0.byteOffset, w0.byteOffset + w0.byteLength)) : new Float32Array(2 * 64800), u = shared(64800), v = shared(64800); if (w0) { u.set(uv.subarray(0, 64800)); v.set(uv.subarray(64800)); } else { u.fill(num(r, 'U', 6) * Math.sin(num(r, 'Uto', 90) / 57.2958)); v.fill(num(r, 'U', 6) * Math.cos(num(r, 'Uto', 90) / 57.2958)); }
   const fx = num(r, 'seax', num(r, 'ax', 0)), fy = num(r, 'seay', num(r, 'ay', 0)), t0 = num(r, 'time', 0), winds: Winds = { src: { body: BODIES.earth!, seed, film: 0 }, c, ax: e, ay: n, t: 5e5 + t0, lv: [4000, 40000, 5e5, 6e6].map((half, i) => ({ cx: i < 2 ? fx : 0, cy: i < 2 ? fy : 0, half, n: 192, d: shared(6 * 192 * 192) })) };
   await parfor(M('sea.ts'), 'windPages', { w: winds, u, v }, 4 * 192, 8);
   // the sea state follows the simulated wind at the place looked at
@@ -63,7 +67,7 @@ if (process.argv[1]?.endsWith('sea.ts') && process.argv[2]) {
     const [ts, a, b] = line.trim().split(' ') as [string, string, string]; if (!b) continue; const t = +ts, f = readFileSync(a), q = shared(f.length / 4); q.set(new Float32Array(f.buffer.slice(f.byteOffset, f.byteOffset + f.length))); const N = q.length / ASK, o = shared(N * SEA);
     await fill(sea, t); measure(sea); { let s = 0; for (const b2 of past.bands) { const k = sea.bands.find(c2 => c2.seed === b2.seed)!; b2.up = k.up; b2.cross = k.cross; if (2 * Math.PI / b2.k0 > 2) s += b2.up + b2.cross; } fo.sg = Math.sqrt(s); }
     if (fo.on) { const step = async (at: number, dt: number, first: boolean) => { await fill(past, at); await parfor(new URL('../../planet-ocean/foam.ts', import.meta.url).href, 'stepFoam', { f: fo, s: past, w: winds, dt, first }, rows, 16); }; if (t > foamT && t - foamT < 1) await step(t, t - foamT, false); else for (let k = STEPS - 1; k >= 0; k--) await step(t - k * WINDOW / STEPS, WINDOW / STEPS, k === STEPS - 1); rank(fo); foamT = t; }
-    await parfor(M('sea.ts'), 'answer', { q, o, sea, winds, foam: fo, beach: beachOf(r), t, sd, h, b: be, R, chop: 1 } satisfies Job, N, 4096); writeFileSync(b, new Uint8Array(o.buffer)); console.log('ok');
+    await parfor(M('sea.ts'), 'answer', { q, o, sea, winds, foam: fo, beach: beachOf(r), t, sd, h, b: be, to: surfTo(r) } satisfies Job, N, 4096); writeFileSync(b, new Uint8Array(o.buffer)); console.log('ok');
   }
   done();
 }

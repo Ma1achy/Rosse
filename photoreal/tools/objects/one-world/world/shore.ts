@@ -6,10 +6,12 @@ import { clamp, noise, sat, smooth } from '../../planet-surfaces/core.ts';
 import { SPECTRA, sample } from '../../planet-surfaces/materials.ts';
 import { type Beach, bed } from '../../planet-ocean/surf.ts';
 import { type Rec, num } from './record.ts';
-/** The beach every part means. Waves come in square to the shore: they turn as they slow, and the coast here bends more than they do. */
-export const beachOf = (r: Rec): Beach => ({ at: 0, out: 0, slope: num(r, 'bedslope', 0.026), H: num(r, 'surfH', 1.2), T: num(r, 'surfT', 9), ang: 0, g: 9.81, seed: 21 });
-/** Along-shore coordinate for surf.ts, which uses it only to vary its crests. */
-export const along = (x: number, y: number) => 0.8 * x - 0.6 * y;
+/** The beach every part means. Waves come in a little aslant, turning toward the shore as they slow. */
+export const beachOf = (r: Rec): Beach => ({ at: 0, out: 0, slope: num(r, 'bedslope', 0.026), H: num(r, 'surfH', 1.2), T: num(r, 'surfT', 9), ang: num(r, 'surfang', 0.24), g: 9.81, seed: 21 });
+/** Direction the surf's swell runs to, unit; and the coordinate across it, which surf.ts takes for the way along the shore: so crests cross a bending
+ *  coast at changing angles instead of repeating its outline. */
+export const surfTo = (r: Rec): [number, number] => { const a = num(r, 'surfto', 60) / 57.2958; return [Math.sin(a), Math.cos(a)]; };
+export const along = (x: number, y: number, to: readonly [number, number] = [0.866, 0.5]) => x * to[1] - y * to[0];
 const INF = 1e12;
 function edt(f: Float32Array, n: number): Float32Array { // exact squared distance to the nearest zero, in cells (Felzenszwalb and Huttenlocher)
   const d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1), g = new Float64Array(n), pass = (o: number, s: number) => {
