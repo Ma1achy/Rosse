@@ -197,7 +197,7 @@ export class Patch {
         } else { h += fbm(p, 9000, 40, 0.8, Math.max(texel, 50), s + 100, 100) * smooth(0, -200, h); lost.v = 0; }
         stone = (0.16 * smooth(0.25, 0.7, slope) + 0.02 + 0.3 * sat(c[C.fresh]!) + talus * (0.35 + 0.65 * smooth(0.72, 0.6, slope))) * (1 - sat(3 * sand)) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!));
         if (h > 0 && texel < 0.6) h += (1 - sand) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!)) * (0.045 * noise(p[0] / 0.42, p[1] / 0.42, p[2] / 0.42, s + 861) * shown(0.42, texel) + 0.02 * noise(p[0] / 0.13, p[1] / 0.13, p[2] / 0.13, s + 862) * shown(0.13, texel) + 0.09 * noise(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, s + 863));      // tussocks and clods
-        c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = sand; break;
+        c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = smooth(0.02, 0.3, sand); break;
       }
       case 'mars': {
         const cap = m[F.flood]!, sand = m[F.sand]!, cut = m[F.aux]!;

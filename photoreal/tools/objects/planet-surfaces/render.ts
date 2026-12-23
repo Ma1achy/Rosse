@@ -41,7 +41,7 @@ export class Scene {
     if (this.w.kind === 'moon' || this.w.kind === 'ice') this.day = dayTable(star.flux, this.w.kind === 'moon' ? 0.11 : 0.62, v.day ?? 2.55e6);
     this.hot = this.um.some(x => x > 2.5) || this.w.kind === 'lava'; this.shell = this.w.sea ? Math.max(this.w.top, 40) : this.w.top;
     this.w = v.world; const wk = v.world.kind; this.solid = wk === 'earth' || wk === 'mars' || wk === 'lava'; if (wk !== 'earth') this.rock = wk === 'mars' ? ROCKS.mars! : ROCKS.lava!; if (wk === 'lava') this.fine = 0.12; this.reach = most(wk === 'earth' ? ROCKS.massive! : this.rock); this.wallAt = Math.round(Math.log2(2 * v.world.R / (64 * (wk === 'lava' ? 0.6 : 5))));
-    if (v.world.kind !== 'ocean' && len(v.eye) - v.world.R - this.surf.height(v.eye, 1) < 60) { const D = new Float64Array(CHANNELS); this.rocks = new Rocks(v.world.kind, v.world.R, v.world.seed, v.eye, 2 * Math.tan(v.fov / 2) / v.height, (p, t) => this.surf.height(p, t), p => { this.surf.channels(p, 1.5, D); return D[C.stone]!; }); }
+    if (v.world.kind !== 'ocean' && len(v.eye) - v.world.R - this.surf.height(v.eye, 1) < 300) { const D = new Float64Array(CHANNELS); this.rocks = new Rocks(v.world.kind, v.world.R, v.world.seed, v.eye, 2 * Math.tan(v.fov / 2) / v.height, (p, t) => this.surf.height(p, t), p => { this.surf.channels(p, 1.5, D); return D[C.stone]!; }); }
   }
   rocks: Rocks | null = null;
   /** Drawn height: land, or sea where land is lower. Sets `wet`. */
@@ -80,7 +80,7 @@ export class Scene {
    *  One level of page for a step, the one whose texel fits the pixel there; the last texel is solved on the blended height. */
   quick(o: V3, d: V3, tmin: number, tmax: number, rate: number): number {
     const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1; const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
-    const lad = this.surf, sea = this.sea ? 6 : -1e9; let k = 5, x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, r = Math.sqrt(x * x + y * y + z * z);
+    const lad = this.surf, sea = this.sea ? 6 : -1e9; let k = 11, x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, r = Math.sqrt(x * x + y * y + z * z);
     for (let i = 0; i < 700 && t < end; i++) {
       STATS.steps++; const fp = rate * t, L = Math.min(24, Math.max(0, Math.round(levelFor(this.w, fp)))), top = lad.block([x, y, z], r, d, L, k), H = r - R; let go = lad.span; const max = Math.max(top, sea) + (this.solid && fp < this.fine ? 0.35 * this.reach : 0);
       const fall = -(x * d[0] + y * d[1] + z * d[2]) / r; let t1 = t + go; const X = o[0] + d[0] * t1, Y = o[1] + d[1] * t1, Z = o[2] + d[2] * t1, r1 = Math.sqrt(X * X + Y * Y + Z * Z), low = Math.min(H, r1 - R) - (fall > 0 && r1 > r ? go * go / (2 * R) : 0);
@@ -88,8 +88,8 @@ export class Scene {
         if (low <= max) {      // one texel left: is the ground itself crossed here?
           const at = (u: number) => { STATS.steps++; const p = mad(o, d, u), rr = len(p), f = rate * u; return this.clear(p, rr, rr - R - this.h(p, f), f); }; const e = at(t1 = t + go); if (e <= 0) { let a = Math.max(tmin, t - 0.5 * go), z2 = t1; for (let n = 0; n < 5; n++) { const m = (a + z2) / 2; if (at(m) > 0) a = m; else z2 = m; } return z2; }
           go = Math.max(go, 0.6 * e / Math.max(fall, 0.55)); }
-        t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] * t; r = Math.sqrt(x * x + y * y + z * z); if (k < 6) k++;
-      } else k = Math.max(0, k - (low < max - 4 * go ? 2 : 1));
+t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] * t; r = Math.sqrt(x * x + y * y + z * z); k = Math.min(16, k + Math.max(1, Math.min(4, Math.round(Math.log2(Math.max(low - max, 1e-3) / (fp * (1 << Math.min(k, 20)) * Math.max(fall, 0.1)))))));
+      } else k = Math.max(0, k - (k > 7 ? 2 : 1));
     }
     return -1;
   }

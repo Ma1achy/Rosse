@@ -33,6 +33,16 @@
 | Galin et al. 2019, review (ABSTRACT) | - | compares procedural, simulated and example-based ground by variety, realism, scale and speed | - | choice in section 3 |
 | Benyoub and Dupuy 2024 (ABSTRACT; time SECONDHAND) | planet-wide triangles | bisector tree updated in under 0.2 ms on console-class hardware | second hierarchy | ray start only, if marching is too slow |
 | Karis 2021, Nanite (ABSTRACT) | film-density stones | clusters picked by pixel error | baked meshes; displacement cannot change topology | stones as solids near, statistics far |
+| Tevs, Ihrke and Seidel 2008 (SEARCH) | exact height fields at speed | ray walks a pyramid of maxima, level chosen per pixel | first touch only; no overhangs | the quicker tracer |
+| Cone step maps; Ban and others 2022 (SEARCH) | few steps | widest empty cone stored per texel | many steps at narrow cones; relaxed forms miss thin things | not taken: cones must be rebuilt for every page |
+| Paris et al. 2019, implicit 3D features (SEARCH) | overhangs, strata | implicit solids set on a height field | authoring tool | rock as a solid beside the height field |
+| World Machine on vector displacement (SEARCH) | cliffs that lean | sideways shifts stored in a map | one sheet: stretches again at strong shifts; they add separate cliff meshes | shift asked for at the ray, nothing stored |
+| Cliff detail by tessellation, Eurographics short paper 2020 (SEARCH) | detail on faces | tessellate, then displace | needs a mesh | - |
+| Journey: GDC 2013 talk, Zucconi's write-up (SEARCH) | sand that reads as sand | ripples as normals, chosen by the dune's steepness | ripples also on steep faces, by eye | the choice by slope, with the physical sign: none on slip faces |
+| Benes and Roa 2004; GPU dune models 2023, 2024 (SEARCH) | moving sand | grains hopped between cells | patch sized, needs history | - |
+| Peytavie et al. 2009, rock piles (SEARCH) | touching stones | aperiodic tiles of carved cells | same stones again and again | rubble as many solids at the measured cover |
+| Terrain library, arXiv 2506.19751, 2025 (SEARCH) | rock fields for robot tests | sizes from a list, thinned by a mask | even spacing in a mask | a mask by cause: craters, ledges, drifts |
+| Vanek et al. 2011; Stava et al. 2008 (SEARCH) | large eroded ground in tiles | tiles of several resolutions eroded apart | nothing said about water across tile edges | the gap that the four colours fill |
 | Losasso and Hoppe 2004 (SECONDHAND) | no pops | nested grids round the viewer | height only | blend between two levels |
 
 **What gives procedural land away** (PRIOR, and what the old pictures here showed): one size of bump everywhere; valleys that do not join or run uphill; no valley floors; ridges that ignore the rivers; snow by height alone; beaches of one width; rocks that are domes standing on the ground; craters with drawn outlines, smooth walls and bare floors; a sea of lava with a cut edge.
