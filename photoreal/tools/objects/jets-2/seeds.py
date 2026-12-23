@@ -19,7 +19,7 @@ def one(kind, path, i):
     if kind == 'young': c = im[..., :1] * D.HA + im[..., 1:2] * D.S2 + im[..., 2:3] * D.O3; return D.glare(c * 1.3 / np.percentile(c.max(-1), 99.), reach=200) + yso.field(W, h, i)
     c = radio.colour(im); q = (nx / 2, h / 2); bg = D.sky(W, h, .9, i + 40, stars=900, faint=24, bright=13, gal=50000); bg = bg / np.percentile(bg.max(-1), 99.7) * .3
     if kind != 'tail': bg = bg + radio.host(W, h, (W / 2, h / 2), 22, .25)
-    return D.glare(c * 1.1 / np.percentile(c.max(-1), 95.5 if kind == 'plume' else 97.8), core=1.5, wing=.08, reach=200) + bg
+    return D.glare(c * 1.1 / np.percentile(c.max(-1), 97. if kind == 'plume' else 97.8), core=1.5, wing=.08, reach=200) + bg
 
 
 if __name__ == '__main__':

@@ -109,7 +109,7 @@ First column of each pair: young star; second: bent tail. `cost-settings.png` sh
 | 11 | colour by age | yes |
 | 12 | shocked shell in X-rays | yes; the sides of the shell leave the box |
 | 13 | two jets to one ribbon | partly: tears into strands, rarely joins inside the box |
-| 14 | flaring, meandering plume | see round 9 |
+| 14 | flaring, meandering plume | yes, `plume-1`; three of ten seeds still end in a cap |
 | 15 | visible jet narrower than radio | yes, `m87-1`, `-2` |
 | 16 | cones of strands, half-shade | yes, `litcone-2` |
 | 17 | ten seeds, ten objects | yes |
@@ -127,7 +127,7 @@ No photograph could be opened here, so this is against memory (PRIOR) and publis
 | Bent tail | no | – |
 | M87-like | perhaps | gaps between knots too empty; first knot too large |
 | Lit gas | lines: no; with starlight: **yes** | starlight is smooth grey fog, no star clusters or arms |
-| Slow plumes | **yes, before round 9** | bright caps where nature fades |
+| Slow plumes | no for `plume-1`; **some seeds yes** | bright caps where nature fades: the head must stay barely faster than sound, and a beam under 2.4 cells is widened by the grid, which raises its power |
 
 ## 9. Weakest points
 
