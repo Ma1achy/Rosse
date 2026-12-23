@@ -37,6 +37,10 @@ export function exportGalaxy(g: Galaxy, out: string): Tables {
   const s = SURVEY_PRESETS.alexa65_rgb, obs = { ...makeDefaultObs(), presentMode: 1, surveyPreset: 'alexa65_rgb', cameraPreset: 'alexa65', bandIds: s.bandIds } as ObsState;
   const neb = nebularGroupLight(obs), grain = s.bandIds.map(b => bandGrainOptics(b));
   for (let row = 0; row < 4; row++) for (let c = 0; c < 3; c++) tables[4 * (8 + row) + c] = neb[4 * row + c]! / SUN_NU[c]!;
+  // Lines are pure colours, which wide filters blur into yellow. Each group keeps its band energy but goes where the CIE observer
+  // puts its lines in linear sRGB: [O III] 501 nm teal, H-alpha with H-beta rose, [N II] and [S II] deep red (hand-set, within 15 % of energy).
+  { const t = (row: number, f: (r: number, g: number, b: number) => number[]) => { const o = 4 * (8 + row); tables.set(f(tables[o]!, tables[o + 1]!, tables[o + 2]!), o); };
+    t(0, (r, g, b) => [0.1 * r, 0.8 * g, 0.33 * g + b]); t(1, (r, g, b) => [r + 0.1 * g, 0.42 * g, b + 0.2 * g]); t(2, (r, g, b) => [r, 0.02 * r, 0.5 * b]); }
   f32('tables.f32', tables);
   const tex = new Float32Array(8 * n * n);
   [maps.map, maps.aux].forEach((m, l) => { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let c = 0; c < 4; c++) tex[4 * (l * n * n + j * n + i) + c] = m[4 * (i * n + j) + c]!; });

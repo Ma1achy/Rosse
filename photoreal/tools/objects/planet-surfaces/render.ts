@@ -14,7 +14,7 @@ export interface View {
   sun: V3; width: number; height: number; spp: number; time: number; seed: number;
   um?: number[]; clouds: boolean; stars: boolean;
   extra?: { dir: V3; radius: number; lux: number; T: number }[];         // moons, parent planet: share of starlight, colour temperature
-  day?: number; subsolar?: boolean; detail?: number; airless?: boolean; seaSeed?: number; heatOnly?: boolean;
+  day?: number; subsolar?: boolean; detail?: number; airless?: boolean; seaSeed?: number; heatOnly?: boolean; /** Night sky light on level ground, share of starlight. */ night?: number;
 }
 export const STATS = { steps: 0, rays: 0, shadow: 0, hits: 0 };
 const PIXEL = { fp: 0 };
@@ -116,7 +116,7 @@ export class Scene {
     }
     void bounce; var_ = 0;
     // starlight and airglow, so that night ground is not black (3e-10 of sunlight on level ground; OURS)
-    if (this.v.stars) for (let i = 0; i < n; i++) out[i]! += alb[i]! * this.lights[0]!.E[i]! * 3e-10 * vis / Math.PI;
+    if (this.v.stars) for (let i = 0; i < n; i++) out[i]! += alb[i]! * this.lights[0]!.E[i]! * (this.v.night ?? 3e-10) * vis / Math.PI;
     if (this.hot) this.glow(p, u, ch, k, out);
   }
   cloudShade(p: V3, l: V3, fp: number): number {

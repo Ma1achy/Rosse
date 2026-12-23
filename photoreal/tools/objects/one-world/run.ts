@@ -20,4 +20,11 @@ else if (cmd === 'scout') {                     // scout GAL OUT: small pictures
     writeShot(g, tables, regions, { name: `s_${r.i}_${k}`, eye: at(galaxyFrame(g), eye), ...lookAt(f, [0, 0, 1]), fov: 12 * Math.PI / 180, size: [160, 160], sub: 2, spp: 2, mag: 7, tau: true }, a[1]!);
   }
 }
+else if (cmd === 'pick') {                      // pick REGION x y z(pc) [n]: Sun-like stars near a place, and sites where a mountain stands under the nebula at night
+  const { ladder, starsFrom, lumOf } = await import('./ladder'), { system } = await import('./address'), { findSite } = await import('./site');
+  const g = galaxy(4711), eye = [a[1], a[2], a[3]].map(x => +x! / g.pc) as V3, dist = (p: V3) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) * g.pc; void ladder;
+  const region = g.ctx.hii!.clusters[+a[0]!]!, near = starsFrom(g, eye, lumOf(5.6) / (14 / g.pc) ** 2).filter(q => q.M > 4 && q.M < 5.5 && dist(q.at) < 14).sort((x, y) => dist(x.at) - dist(y.at)).slice(0, +(a[4] ?? 4));
+  for (const q of near) { const s = system(g, q); console.log(q.id, 'M', q.M.toFixed(2), 'T', q.T.toFixed(0), 'pc', dist(q.at).toFixed(1), 'R', s.world.R.toFixed(0), 'flux', s.world.star.flux.toFixed(0), 'planets', s.planets.map(p => p.kind).join(',')); for (const f of findSite(g, s, region.centre)) console.log('   ', JSON.stringify(f)); }
+}
+else if (cmd === 'views') { const { stills } = await import('./journey'); stills(load(a[0]!), a[1]!, a[2], +(a[3] ?? 1)); }     // views GAL OUT [name,name] [scale]
 else throw new Error(`no command ${cmd}`);
