@@ -29,3 +29,5 @@ A landform is four small functions, not a stamp.
 Each landform's entry in the job's document states: cause, size law with source, cost, faults.
 
 **Two versions of these files.** `landforms-fire` follows this page. `landforms-water` pushed its own `interface.md`, `draw.ts` and viewer in the same folder shortly after. When the branches are joined, keep one viewer; the other's forms need only `height` and `look` wrapped. Forms with overhangs need `solid` from `scene.ts` here.
+
+**The shared material** (added by `terrain-shared`). Rock faces, open ground, trees, map edges and exposure come from `../terrain/`. Give your landform a `dress` (`Dress` in `scene.ts`) with a `Rock` and a `Floor`, and a share of loose ground by slope; do not paint detail on a wall as a function of x and y. A landform that knows its own solid shape may give `gap(x, y, z, fp)`. Past a map's edge use `past` from `terrain/edge.ts`, never the clamped last row. Set `barren` on worlds without life.
