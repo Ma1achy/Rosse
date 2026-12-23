@@ -115,3 +115,69 @@ Counts are from the reference code. "Screen" is 3024 x 1890. **No GPU version ex
 5. Craters and stones as page bumps, then stones as solids.
 6. Glaciers, meanders, deltas, coast; water handed to the ocean job.
 7. Rust port of `solve.ts` and `shape.ts`; this is what makes a fast first visit possible.
+
+## 7. Costs of the maps
+
+One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work running (`stages.ts`).
+
+| Stage | Globe, 6 x 384^2 | Map at 3.5 km | 440 m | 55 m | 7 m |
+|---|---|---|---|---|---|
+| Inputs and start surface | in total | 1.2 s | 1.5 | 1.3 | 1.9 |
+| Erosion, coarse to fine in the map | in total | 2.7 | 4.1 | 5.6 | 5.6 |
+| Ice | - | - | 1.6 | 2.0 | from the 55 m map |
+| Rivers, mouths, dams, lakes | - | 0.01 | 1.5 | 1.5 | 1.0 |
+| Shelf | - | 0.07 | 0.04 | 0 | 0 |
+| **Total** | **13 s** | **4.0** | **8.8** | **10.6** | **8.6** |
+
+- **Disk:** 15.9 MB a map as stored here (8 planes of 32 bits); 4.5 MB packed as in section 6. A view from the ground uses 50 to 80 maps.
+- **Fast descent, 1000 km to 2 m in 60 s, 3024 x 1890, one texel a pixel** (`descent.ts stream`, geometry only): 6,300 pages in view with two levels blended, about 500 new pages a second (8 a frame) after the first view, 3,100 in the worst second. At 1.5 pixels a texel both fall by about 2.2. At 16 bytes a texel one-to-one sharpness is 450 MB of pages; **1.5 pixels a texel and 8 packed bytes, 100 MB, is the sane target.**
+- The same descent asks for 401 land maps, 111 in one second. At 8 s each that is close to an hour of one core. **This does not keep up.** Until a finer map is ready the coarser one carries on (with its slope variance), so nothing is missing or wrong, only smoother. Three remedies, in order: start on the likely landing place early; make a first visit use one level fewer; port the solver to Rust.
+- **Twenty planets near:** each needs only its globe map: 20 x 13 s and 220 MB at full size, or 20 x 1.4 s and 24 MB at 6 x 128^2. Nested maps are made for the one being approached.
+
+## 8. Results
+
+`node --test tests/*.test.ts` in `planet-land` (10 tests) and `planet-surfaces` (27) pass.
+
+| Quantity (`measure.ts`, four places) | 440 m map | 55 m map | Measured on Earth | |
+|---|---|---|---|---|
+| Hack exponent, length against area | 0.53-0.56 | 0.43-0.46 | 0.5-0.7, or 0.45-0.7 (ABSTRACT) | good; low side at 55 m, where basins are cut by the map |
+| Concavity, slope against area | 0.29-0.44 | 0.26-0.35 | median 0.425 (ABSTRACT) | **low**: the ground is still adjusting, and is held to the coarser map |
+| Drainage density | 0.15-0.17 km/km2 for channels over 20 km2 | 1.0-1.15 for channels over 0.5 km2 | 1-10 by map scale (PRIOR) | plausible; set mostly by the threshold |
+| Hypsometric integral | 0.21-0.29 | 0.28-0.47 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
+| Slope, median and 95 %, wet range | 13, 29 degrees | 22, 43 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
+| River links that run uphill | 0.3-1.6 % | 0-3.5 % | 0 | over ice-carved hollows and lakes; none on the plain |
+| Difference between neighbours at a join, before blending | 24-300 m | 14-120 m | 0 | 6 to 50 % of the relief along the join; **the weakest point** |
+| Height change between page levels, rms | - | - | 0 | under 0.2 texel everywhere on Moon, Mars and ice, 1.0 on Earth at the 24 to 12 m step |
+| Slope variance kept between levels | - | - | same | within 8 % (Moon), 5 % (Mars), 20 % at worst (ice at 95 m, Earth at 97 m) |
+
+**Exact:** the balance profile of a lone river (0.1 %), the water balance, the order of drainage, the lower envelope behind troughs and floodplains, the same map from the same input. **Approximate:** everything in section 4 marked OURS; ice (no flow solved); sediment (balance value, not followed in time); time itself (the maps show ground near balance, not a dated history).
+
+**Targets, from photographs as remembered:**
+
+| Must show | Shown |
+|---|---|
+| Main valleys, side valleys and spurs that agree | yes |
+| Flat valley floors, fans, salt flats | yes |
+| Trough valleys with joining ice streams | yes |
+| Ledges of one bed along a slope | faint |
+| Cliffs with scree below | faint: slopes fail, but no separate scree |
+| Meanders with cut-off lakes | yes, on plains |
+| Delta with splitting channels | yes, small |
+| Drowned coast, beaches only in places | yes |
+| Dunes with crest, slip face and smaller dunes riding | yes |
+| Half-buried, dusted, angular stones | yes |
+| Crater terraces, bites, peak cluster, hummocks, secondaries | yes |
+| Flooded plains with drowned craters and ridges | yes |
+| Double ridges that cut each other | yes |
+| Yardangs, pedestal and rampart craters, volcano chains | **not built** |
+
+## 9. Weakest points and next pass
+
+1. Neighbouring maps can disagree by tens of metres on ridges between their rivers. Blending hides it as a soft band. Better: fix the divides as well as the rivers from the coarser map.
+2. Speed (section 7).
+3. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
+4. Rock is one colour family per bed; `planet-elements` should supply minerals and weathering.
+5. Plants are colour only, until `planet-plants`.
+6. Not built: yardangs, scree as its own layer, rampart and pedestal craters, volcano chains and hot-spot tracks, plateaus of flood lava on Earth.
+
+**Downloads to ask for:** one Copernicus DEM tile each of a wet range, a dry range and a plain (30 m; about 25 MB each), to run `measure.ts` on real ground; the papers in section 2.
