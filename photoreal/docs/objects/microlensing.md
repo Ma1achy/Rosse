@@ -50,7 +50,7 @@ Position, images and light: `black-holes.md` 6.1. Added here:
 - Why flooding and not the usual contour method: limb darkening and all bands come at no extra cost, and there are no curves to link. It costs more cells.
 - MEASURED error with 24 cells across the star's radius: up to 0.03% for a uniform disc and 0.04 to 0.08% for full limb darkening. It agrees with blind ray shooting to 0.2%.
 - In 54 complex events sampled at 6,534 moments, flooding was needed 13 times, at about 30,000 cells each. Those stars were Sun-size; giants will need it more often.
-- **Orbits:** closed form in time, apart from Kepler's equation. Lens orbit, binary sources (add each star's own light) and variable sources (multiply the star's light at that moment) need no new machinery.
+- **Orbits:** closed form in time, apart from Kepler's equation. Lens orbit, binary sources (add each star's own light) and variable sources (multiply the star's light at that moment) need no new machinery: `single.sources`.
 - **Blending is free.** Only the lensed star's light is multiplied, and the raster adds its neighbours as usual. Observers call the result blending.
 - The delay between images is about 4GM/c³, or 20 microseconds per solar mass. Ignore it.
 
@@ -104,7 +104,7 @@ Lenses too faint to draw are nearly all of them, about 10¹⁰ on the way to the
 ### 3.2 Lenses that are real objects
 Named holes, remnants in resolved cells, and any star near the camera are explicit. Each lens's strip across the sky is walked through a hash of star directions (`pairs`). It finds exactly the pairs that testing everything finds.
 
-Ownership passes by distance. The crowd's lens masses fade out inside radius R of the camera, where stars are drawn one by one, and explicit ones fade in. `Field(explicit=R)` has the crowd's half of this, not yet tested. The explicit half is not built.
+Ownership passes by distance. The crowd's lens masses fade out inside radius R of the camera, where stars are drawn one by one, and explicit ones fade in, with shares that sum to one (`near_share`, used by both `Field(explicit=R)` and `pairs(near=R)`). In the border one real lens is replaced by two lighter ones, as at patch edges.
 
 When the user picks an event, its hidden lens becomes a real object with its own id, and its light is taken from the unresolved stars of its cell.
 
@@ -272,7 +272,7 @@ Operation counts, not timings.
 | `view.py` | Schwarzschild sweep, total light | thin lens near a hole |
 | `maps.py` | near stars | far-star interpolation (0.4% rms), finite star field |
 
-Run the tests with `runtests.sh` (28 tests, several processes). Needs numpy, scipy, numba and mpmath; pictures also need matplotlib and Pillow. Pictures: `python3 pictures.py <name>`; the numbers above: `python3 measure.py <part>`.
+Run the tests with `runtests.sh` (30 tests, several processes). Needs numpy, scipy, numba and mpmath; pictures also need matplotlib and Pillow. Pictures: `python3 pictures.py <name>`; the numbers above: `python3 measure.py <part>`.
 
 ## 9. Weak points
 
@@ -281,7 +281,7 @@ Run the tests with `runtests.sh` (28 tests, several processes). Needs numpy, sci
 3. Kicks, remnant masses, stellar speeds and Cloud shapes are from memory.
 4. The engine join is a design read from the code. It has not been run.
 5. Black-hole events come out at half the published share.
-6. The explicit-lens fade (3.2) and binary or variable sources (2.2) are designed but not built.
+6. Turning a picked event's hidden lens into a drawn object, and debiting its light, is designed but not built.
 
 **Downloads to ask for:** OGLE-IV bulge tables 5 to 7 (event list and efficiencies), to compare full histograms and not only means; OGLE LMC and SMC event tables; the MOA-II planet table.
 

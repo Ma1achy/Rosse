@@ -52,6 +52,14 @@ class T(unittest.TestCase):
         p, t, u, tests = F.pairs(lens, st, G.SUN, 0., 20 * YR); q = np.stack(np.meshgrid(np.arange(60), np.arange(n), indexing='ij'), -1).reshape(-1, 2)
         t2, u2 = F.closest(lens, st, q, G.SUN, 0., 20 * YR); s = u2 < F.UMAX; self.assertGreater(s.sum(), 50); self.assertEqual({tuple(a) for a in p}, {tuple(a) for a in q[s]}); self.assertLess(tests, 60 * n / 4)
 
+    def test_drawn_and_hidden_share(self):
+        """Every lens belongs wholly to the drawn objects near the camera, wholly to the crowd far away, and to both in shares that
+        sum to one between; hidden lenses inside the radius have no effect."""
+        d = np.linspace(.01, 4, 500); s = F.near_share(d, 2.); np.testing.assert_allclose(s[d < 1.6], 1); np.testing.assert_allclose(s[d > 2.4], 0); self.assertLess(np.abs(np.diff(s)).max(), .02)
+        st = {k: v[:30000] for k, v in ST.items()}; a, b = F.Field(), F.Field(explicit=3.); c = a.candidates(st, G.SUN, 0., 0.); _, m, dl, _, ok = a.state(c, st, G.SUN, 0.); _, n, *_ = b.state(c, st, G.SUN, 0.)
+        o = ok & (m > 0); np.testing.assert_allclose((n[o] / m[o])**2, 1 - F.near_share(dl[o], 3.), atol=1e-9)
+        lens = dict(x=G.SUN + np.array([[-1., 0, -.02], [-3., 0, -.02]]), v=np.zeros((2, 3)), m=np.full(2, 1e9)); p, *_ = F.pairs(lens, st, G.SUN, 0., YR, near=2.); self.assertEqual(set(p[:, 0]) - {0}, set())
+
     def test_wide_pairs(self):
         """Stars of a wide pair each have their own event: with the companion in place, the light still
         peaks when the list says, and equals one point lens to the companion's shear."""

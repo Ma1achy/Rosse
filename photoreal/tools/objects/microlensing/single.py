@@ -91,6 +91,14 @@ def near_table(n=64, zmax=8.):
     return z, b0, b1
 
 
+def sources(paths, light, blend=0.):
+    """Several stars behind one lens. paths: (stars, times) complex places in theta_E (orbiting pairs: add each star's own offset);
+    light: (stars, times) each star's own light then, so spots, pulsation and eclipses are included; blend: unlensed neighbours.
+    Returns (total light, light centre). EXACT for point stars."""
+    u = np.abs(paths); f = np.asarray(light) * amp(u); tot = f.sum(0) + blend
+    return tot, (f * (paths + paths / (u * u + 2))).sum(0) / f.sum(0)
+
+
 # --- wave optics ----------------------------------------------------------------------------------
 def wave_w(m, lam_nm):
     """w = 4 pi r_s / lambda = 8 pi G M / (c^2 lambda), M in solar masses."""

@@ -26,6 +26,12 @@ class T(unittest.TestCase):
         z, b0, b1 = near_table(256); r = .02; u = np.linspace(.001, .15, 60); a = amp(u) * (np.interp(u / r, z, b0) - .5 * np.interp(u / r, z, b1))
         self.assertLess(np.abs(a / disc_limb(u, r, .5) - 1).max(), 2e-3)
 
+    def test_several_sources(self):
+        """A pair of stars is the sum of two; a pulsing star keeps its beat; far away the light centre is the plain one."""
+        t = np.linspace(-2, 2, 400); w = .2 * np.exp(1j * 9 * t); p = np.stack([t + .1j + w, t + .1j - 2 * w]); f = np.stack([1 + .2 * np.sin(20 * t), .5 + 0 * t])
+        L, c = sources(p, f, .3); np.testing.assert_allclose(L, f[0] * amp(abs(p[0])) + .5 * amp(abs(p[1])) + .3); L, c = sources(p + 1e4, f); np.testing.assert_allclose(L, f.sum(0), rtol=1e-6)
+        np.testing.assert_allclose(c, (p * f).sum(0) / f.sum(0) + 1e4, atol=2e-4)
+
     def test_wave(self):
         for w, u in ((200, .3), (60, 1.)):              # fringes average to the ray answer; fringe phase from the two images
             uu = np.linspace(u - .12, u + .12, 241); self.assertAlmostEqual(np.mean([wave_amp(w, v) for v in uu]) / np.mean(amp(uu)), 1, 1)

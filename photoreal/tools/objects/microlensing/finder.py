@@ -207,7 +207,7 @@ class Field:
             d = np.where(one, -q, 1.) / (1 + q) * w / KPC_AU; Y[h] += d.real[:, None] * c['e1'][h] + d.imag[:, None] * c['e2'][h]
         r = cam - S; D = np.linalg.norm(r, axis=1); n = r / D[:, None]; a = Y - S; s = (a * n).sum(1); off = a - s[:, None] * n; dl = D - s
         ok = (s > 0) & (dl > 0); m = c['m'] * self.share(c, cam, t)
-        if self.explicit > 0: m = m * step((dl / self.explicit - .8) / .4)
+        if self.explicit > 0: m = m * (1 - near_share(dl, self.explicit))
         re = np.sqrt(np.maximum(4 * RG * m * np.where(ok, s * dl / D, 0) * KPC_AU, 1e-30))
         off = off * KPC_AU
         if pull and len(h): d = np.where(one, q, -1 / q) / np.conj(w) * re[h]**2; off[h] += d.real[:, None] * c['e1'][h] + d.imag[:, None] * c['e2'][h]
@@ -240,10 +240,17 @@ class Field:
         return -((off * one['e1']).sum(1) + 1j * (off * one['e2']).sum(1)) / r, r
 
 
+def near_share(dl, R):
+    """Mass share of a lens at distance dl from the camera that belongs to the drawn objects; the hidden crowd has the rest."""
+    return 1 - step((dl / R - .8) / .4)
+
+
 # --- explicit lenses -------------------------------------------------------------------------------
-def pairs(lens, stars, cam, t0, t1, vcam=G.VSUN, umax=UMAX):
+def pairs(lens, stars, cam, t0, t1, vcam=G.VSUN, umax=UMAX, near=0.):
     """Every (lens, star, t of closest approach, least u) with u < umax in [t0, t1], by a hash of star directions.
-    lens: dict(x, v, m) at t = 0. Each lens's strip across the sky is walked in steps of one hash cell."""
+    lens: dict(x, v, m) at t = 0. Each lens's strip across the sky is walked in steps of one hash cell.
+    near: radius (kpc) inside which lenses are drawn objects; their mass fades to zero across it, as the crowd's fades in."""
+    if near > 0: lens = dict(lens, m=lens['m'] * near_share(np.linalg.norm(lens['x'] - cam, axis=1), near)); keep = np.where(lens['m'] > 0)[0]; lens = {k: v[keep] for k, v in lens.items()}
     k = KMS / KPC_AU; at = lambda o, t: o['x'] + o['v'] * (t * k); c0, c1 = cam, cam + np.asarray(vcam) * k * (t1 - t0)
     def dirs(o, t, c): d = at(o, t) - c; r = np.linalg.norm(d, axis=1); return d / r[:, None], r
     s0, D0 = dirs(stars, t0, c0); s1, _ = dirs(stars, t1, c1); l0, d0 = dirs(lens, t0, c0); l1, _ = dirs(lens, t1, c1)
@@ -254,11 +261,11 @@ def pairs(lens, stars, cam, t0, t1, vcam=G.VSUN, umax=UMAX):
     f = (np.arange(len(L)) - np.repeat(np.cumsum(nst) - nst, nst) + .5) / nst[L]; P = l0[L] + (l1[L] - l0[L]) * f[:, None]; R = int(np.ceil((pad.max() + .87 * h) / h)); cells = set()
     g = np.arange(-R, R + 1); O = np.stack(np.meshgrid(g, g, g, indexing='ij'), -1).reshape(-1, 3)
     for a in O:
-        q = np.floor(P / h).astype(np.int64) + a; near = np.linalg.norm((q + .5) * h - P, axis=1) < (pad[L] + 1.4 * h); kk = key(q[near]); LL = L[near]
+        q = np.floor(P / h).astype(np.int64) + a; hit = np.linalg.norm((q + .5) * h - P, axis=1) < (pad[L] + 1.4 * h); kk = key(q[hit]); LL = L[hit]
         lo, hi = np.searchsorted(ks, kk), np.searchsorted(ks, kk, 'right'); n = hi - lo; tests += int(n.sum())
         if n.sum(): j = np.repeat(lo, n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n); found.append(np.stack([np.repeat(LL, n), o[j]], -1))
     if not found: return np.zeros((0, 2), int), np.zeros(0), np.zeros(0), tests
-    p = np.unique(np.concatenate(found), axis=0); t, u = closest(lens, stars, p, cam, t0, t1, vcam); s = u < umax; return p[s], t[s], u[s], tests
+    p = np.unique(np.concatenate(found), axis=0); t, u = closest(lens, stars, p, cam, t0, t1, vcam); s = u < umax; p = np.stack([keep[p[:, 0]], p[:, 1]], -1) if near > 0 else p; return p[s], t[s], u[s], tests
 
 
 def closest(lens, stars, p, cam, t0, t1, vcam=G.VSUN):
