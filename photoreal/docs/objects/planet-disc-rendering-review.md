@@ -105,7 +105,7 @@ Counts are arithmetic operations, **not timings**. References checked on this br
 | 2. Disc primitive | 96 B primitives, kinds 1-4 (`src/photometric/volume/layout.ts:59-62`) | kind 5 pointing to a 36-number record (`volume.py`, `NAMES`) | disc record, key | 96 + 144 B | | over 1 px | system record | |
 | 3. Star-centred table | froxel light for the galaxy, far too coarse here (`src/shaders/photometric/dust-volume-march.wgsl`) | compute pass that fills density and column along each ray from the star; one 3D texture per near disc | 1, 2 | 300 x 96 x 256 x 2 channels at 16 bit = 28 MB; far discs 96 x 48 x 64 = 1 MB | built in slices of azimuth over frames: 7.4e6 cells x about 900 operations = 7e9 once, then only as the disc turns | over 30 px | 1, 2 | the cheap grid / 600 x 144 x 512 (170 MB, too big for default) |
 | 4. Sheared lumps | hash (`volume/lattice.ts:62`), blue-noise jitter (`dust-volume-march.wgsl:57`) | bands and ages as in `lumps()` | key, ticks | 0 | in the table: 5 octaves x 4 copies; in the march only when a cell is wider than a pixel: 2 octaves x 4 | table: always; march: inside about 200 au | 3 | table only / plus 2 octaves near the eye |
-| 5. March | sheet step by layer height (`dust-volume-march.wgsl:444`) | step tied to cell size in ln r, longer in thin air, stop at 0.3 % | 3 | 0 | 90-150 samples x about 120 (one 3D read, two phase lobes, three exponentials) | over 1 px | 3 | setting "cheap" / default |
+| 5. March | sheet step by layer height (`dust-volume-march.wgsl:444`) | step tied to cell size in ln r, longer in thin air, stop at 0.3 % | 3 | 0 | measured: 62-77 samples (cheap), 166-193 (default) x about 120 (one 3D read, two phase lobes, three exponentials) | over 1 px | 3 | setting "cheap" / default |
 | 6. Many-scatterings table | one factor (`layout.ts:80`) | small solve per disc: 100 x 36-48 x 32-48 | 3 | 4 numbers at 16 bit: 1.4 MB; colour is a six-number law of depth per band | light passes over the coarse grid, about 6 rounds x 16 directions: 2e7, spread over frames | over 30 px | 3 | a table shared by all discs, keyed by depth and H/r / own solve |
 | 7. Inner shade map | none | dust column by direction | key, ticks | 128 x 64 | 5 octaves x 8e3 | whenever 3 is used | 2 | |
 | 8. Sand sheet | none | thin layer read from map 1 | 1 | 0 | 24 samples x 40 | radio views | 1 | one plane crossing / march |
@@ -118,4 +118,59 @@ Counts are arithmetic operations, **not timings**. References checked on this br
 
 **New resource, said plainly:** the star-centred table is a cache like the galaxy's light froxel, bound to a primitive in the one octree and marched by the one march. It is not a second tree. Its 3D textures need `rgba16float` or `rg16float` with filtering, both in WebGPU's base set.
 
-**Load.** At 100 samples and 120 operations, 5.7 million rays need 7e10 operations: over budget at full resolution on an M3 by this count. Half-resolution rays with the engine's jitter and running mean bring it to 1.7e10. Nothing here has run on a graphics card.
+**Load.** At 70 samples and 120 operations, 5.7 million rays need 5e10 operations: over budget at full resolution on an M3 by this count. Half-resolution rays with the engine's jitter and running mean bring it to 1.2e10. Nothing here has run on a graphics card.
+
+## 6. What was drawn, and how it compares
+
+**Rounds.** Ten passes on the main disc (`rounds/` in the pictures branch). What each one found and what fixed it:
+
+| Round | Worst faults | Fix |
+|---|---|---|
+| 1 | rainbow noise in the lane; fog; the disc ends in a cylinder | bands share packet noise; softer outer edge |
+| 2 | glow along the pole; cut at 205 au | average round the pole; fade the flow map before its rim |
+| 3 | jet 200 times too bright; planets like lamps | physical line and planet light |
+| 4 | jet a plain cone; planets still too bright | narrow knotted jet; smaller accretion spot |
+| 5 | haze fills the bowl; weak gaps | less dust in the upper air; steeper tone curve |
+| 6 | ringed walls stand as pillars | rings lean and blur with height |
+| 7 | that blur wiped out the wakes: **worse face-on** | a third of the lean |
+| 8 | green lane, grey veil, rings round planets | band ratios from wide sums; thinner cloud |
+| 9 | lane still green; surface 26 au high at 100 au | fitted colour law of depth; thinner, flatter disc |
+| (first full sheet) | **the owner's fault came back: clean ruled edges** | swells of the layer height, rougher surface, better mixed medium grains |
+| 10 | accepted; later: towers of gas over planets, beaded streamers, shadow lanes too wide | each fixed at its cause |
+
+**Numbers against measurements** (`measure.py`)
+
+| | Ours | Published |
+|---|---|---|
+| Scattering surface at 100 au, 1.65 um | 18.6 au | 16.2 au, average of several discs (SECONDHAND) |
+| Its flare | **1.08** | 1.22 +- 0.03; single discs 1.12-1.61 (SECONDHAND) |
+| Lane, edge-on: 0.45-0.66 / 1.2-2.2 / 7.7-12.8 / 21 um | 33-35 / 30 / 26-27 / 24 au | "does not vary significantly" from 2 to 21 um (rows 3, 5). **Ours thins by a fifth** |
+| Sand height at 100 au | 0.8 au (an input) | 0.5 au or less in Oph 163131 |
+| Gap by a planet of 0.2 % of the star | 0.86 of the gas left after 4 orbits, 0.58 after 12 | only checked for direction |
+
+**Targets of section 3.** Shown: 1, 2, 3, 5, 6, 8, 9, 10, 11, 12, 13, 14, 16. Partly: 4 (thins by a fifth), 7 (long shadows from the tilted inner disc and streamers are clear, small bump shadows are faint), 15 (rings can be followed in to about 15 au; inside that it is white in visible light).
+
+**Settings** (`speed.py`, 800 x 500 views, brightness smoothed by 1.5 px)
+
+| | Steps a pixel, 52 / 87 deg | Table, 4 channels at 16 bit | Error, median / worst 5 % |
+|---|---|---|---|
+| Reference | 312 / 352, three passes | 338 MB | |
+| Default | 166 / 193 | 338 MB | 1.0 / 3 % and 0.5 / 2 % |
+| Cheap | 62 / 77 | 56 MB | 4.4 / 17 % and 4.1 / 15 %; fine detail softer, some grain |
+
+These are counts and processor renders; **no graphics-card timing exists**. The default table is too large for a laptop game budget: ship the cheap one with two octaves added near the eye. The cheap setting was not tested in motion.
+
+**What still gives it away**
+1. Close to the surface the air is too smooth: detail below the table's cell size is only texture and throws no shadow.
+2. In massive discs the arms still have rather upright walls (62 degree view). A real 3D flow would curl them over.
+3. The view from inside the gap outward was not good enough and was left out.
+4. Class I visible views are one amber colour; the infrared view is much better.
+5. Lumps, corrugation, swells and wind are statistics with chosen strengths, not solved flow. Planets other than the main one keep their places on the map while the clip runs, so their motion is only right for the main planet.
+6. Tone: the bright centre is held back by local exposure (power 0.38 above middle grey) and the star is dimmed 50 to 200 times, as an occulting disc would. Both are written on the pictures or in the README. The shared `cloud/glow` tool was not pushed when this was done, so `develop.py` is our own.
+7. No photograph could be opened here, so nothing was compared picture against picture.
+
+**Next pass:** bump shadows from near-eye detail (short secondary march toward the star), a 3D flow tile for arm crests, a third grain size to hold the lane at 21 um, then the compute pass for the table.
+
+**Downloads to ask for:** network access to arxiv.org, esawebb.org, eso.org and hubblesite.org, to read the papers in full and put real pictures beside ours.
+
+**Differences at 30 times contrast** (`speed-difference.png`): default against reference is fine noise only, which jitter and a running mean remove. The cheap setting also has a real offset along the bright lower edge and in the lane, from its coarser latitude cells; cells packed closer to the surface would cure it.
