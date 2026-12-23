@@ -96,7 +96,7 @@ fn om_done(o: ptr<function, OmSum>) -> bool { return max((*o).tr.x, max((*o).tr.
 //   9 mass (0: straight rays), whether there is a third size of eddies; since the last frame: angle turned at the rim, turn of the axes
 //   14 round a hole: powers of the shift with which red, green and blue grow
 //   13 how far the rim has turned since each of the two flow maps was made
-//   12 light paths: angle of the path that winds for ever, how the rows crowd towards it, rows
+//   12 light paths: angle of the path that winds for ever (0: seen from too far to bend visibly), how the rows crowd towards it, rows
 //   10 where the stream lands: angle, radius over the rim's, whether it does      11 third eddies' rings, see om_ring
 // Heights of a layer above which its gas is not looked at; longest step in heights; optical depth of a step near the surface.
 const OM_TOP: f32 = 5.2;
@@ -383,7 +383,7 @@ fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let top = OM_RIM * A.x;
   let steep = om_rec[b + 7u].w;
   let M = G.x;
-  om_bent = M > 0.0;
+  om_bent = M > 0.0 && om_rec[b + 12u].x > 0.0;
   if (!om_bent) {
     // Straight ray: the piece inside the rim's cylinder and under the steepest height.
     let a = dot(d0.xy, d0.xy);

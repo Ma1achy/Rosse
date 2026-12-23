@@ -116,7 +116,8 @@ export class Objects {
     let next = 4 * Math.max(1, jobs.length); const a = new Uint32Array(next + jobs.reduce((n, j) => n + j[1].length, 0)); jobs.forEach(([at, l], q) => { a.set([at, next, l.length], 4 * q); a.set(l, next); next += l.length; });
     // `extra`: records that only plan() uses, kept behind the marched ones.
     records = [...records, ...extra]; const all = new Float32Array(4 * ROWS * Math.max(1, records.length)); records.forEach((r, i) => all.set(r, 4 * ROWS * i));
-    records.forEach((r, i) => { if (r[3] === 1 && r[36] > 0) { this.paths(Math.hypot(...[0, 1, 2].map(k => cam.eye[k] / r[7] - r[k])) / r[36]); all[4 * ROWS * i + 48] = this.edgeAngle; } });
+    // Light bends visibly only while the hole's shadow (5.2 M in radius) covers a third of a pixel; further off its disc is an ordinary one.
+    records.forEach((r, i) => { if (r[3] !== 1 || !(r[36] > 0)) return; const r0 = Math.hypot(...[0, 1, 2].map(k => cam.eye[k] / r[7] - r[k])) / r[36]; if (5.2 > .3 * r0 * pix) { this.paths(r0); all[4 * ROWS * i + 48] = this.edgeAngle; } });
     const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, jobs.length, step, cut, cubic, dither);
     this.last = this.now; this.now = { cam, all, block };
     if (block[0] * block[1] === 1 && !this.few_) if (!this.out || this.outN !== w * h) { this.out?.destroy(); this.out = d.createBuffer({ size: 32 * w * h, usage: F.STORAGE | F.COPY_SRC | F.COPY_DST }); this.outN = w * h; this.bind = null; }

@@ -6,12 +6,12 @@ Code in `src/shaders/photometric/volume/`: `object-march.wgsl` (the march), `obj
 
 ## 1. Results
 
-1. **The old march was timed: a disc that fills the view takes 14.5 ms, a jet 15.9, a remnant 15.5, the view beside a black hole 35.7 + 1.8.** The target is 4, 8 at most. My estimate had called the disc nearly affordable; it was wrong by about five times (section 3).
-2. **One ray now serves 8 pixels by default** (4 at `quality`, 16 at `cheap`). Pixels of a block take turns, and the last frame is fetched from where the gas was then. A view at rest becomes *exactly* the picture of one ray a pixel. In motion it keeps @SHARP8@ of the finest detail, where a plain picture of as many rays keeps @PLAIN8@.
+1. **The old march was timed: a disc that fills the view takes 14.5 ms, a jet 15.9, a remnant 15.5, the view beside a black hole 35.7 + 1.8.** The target is 4, 8 at most. The estimates had been about half the true time, and had called the disc nearly affordable (section 3).
+2. **One ray now serves 8 pixels by default** (4 at `quality`, 16 at `cheap`). Pixels of a block take turns, and the last frame is fetched from where the gas was then. A view at rest becomes *exactly* the picture of one ray a pixel. In motion it keeps 81 to 104 % of the finest detail, where a plain picture of as many rays keeps 41 to 53 %. Its error is lower than the plain one except for the jet (both under 1 %) and the hole with a fast camera (equal).
 3. **Round a black hole the light path is one read of a table.** Heights over the disc are crossed in closed form, because a path without spin is a plane curve. The 25 small legs a ray are gone, and the light matches the original to 1 %.
 4. **Leaping was already done.** Only 4 reads a ray of a jet fall in empty bricks. What helped was longer steps in *faint* bricks: a fifth fewer reads at the same error.
 5. **300 small objects are one draw of 300 cards**, each showing a portrait made by the march from the direction it is seen. Together they hold 99.5 % of the marched light.
-6. **The lit disc's darkness had two causes**, both cured: a halved flow loop, and steps that put an eddy's edge too far out. 0.90 of the original's light became 0.95; the finest steps give 0.97.
+6. **The lit disc's darkness had two causes**, both cured: a halved flow loop, and steps that put an eddy's edge too far out. 0.90 of the original's light became 0.94; the finest steps give 0.97.
 7. **It is still not wired into the engine** (section 9).
 
 ## 2. What others report
@@ -43,7 +43,7 @@ Code in `src/shaders/photometric/volume/`: `object-march.wgsl` (the march), `obj
 
 | Object | Reference | Default | Cheap | Estimated verdict then | What was true |
 |---|---|---|---|---|---|
-| Feeding disc, fills the view | 17.1 | 14.5 | 13.8 | "reads fit; operations a tenth over" | nearly 2 times over 8 ms, 4 times over 4 ms |
+| Feeding disc, fills the view | 17.1 | 14.5 | 13.8 | "reads fit; operations a tenth over" | 2 times over 8 ms, nearly 4 times over 4 ms |
 | at 300 px | 0.41 | 0.29 | 0.34 | - | fits |
 | at 30 px | 0.90 | 0.68 | 0.40 | 238 reads "on some 600 pixels" | dearer than ten times the size |
 | Jet, fills the view | 26.1 | 15.9 | 12.5 | "over" | right |
@@ -56,14 +56,30 @@ Code in `src/shaders/photometric/volume/`: `object-march.wgsl` (the march), `obj
 
 **Where the estimates failed** (DERIVED from these times and our counts):
 
-1. **I assumed 40 % of the card's peak rate.** The disc covers about 1.7 million pixels. At 2,500 operations each, 14.5 ms is 0.3 x 10^12 operations a second: **some 8 % of the peak, not 40 %**. The jet reaches about 12 %. The remnant covers three times as many pixels and does reach about half: its rays all do the same thing, and a disc's do not. Plan discs and jets at a tenth of the peak.
+1. **I assumed 40 % of the card's peak rate.** Pixels covered in the timed view, counted afterwards: disc 5.3 million (its gas shows in 2.8), jet 2.2, remnant 5.5, hole 5.7.
+
+   | | Operations a pixel, old count | Rate reached, of 4 x 10^12 a second | Time that 40 % would give | Timed |
+   |---|---|---|---|---|
+   | Disc | 2,500 | 23 % | 8.3 ms | 14.5 |
+   | Jet | 6,000 | 20 % | 8.0 | 15.9 |
+   | Remnant | 7,000 | 62 % | 24.1 | 15.5 |
+   | Hole | 6,800 | 27 % | 24.3 | 35.7 |
+
+   So plan discs, jets and holes at **a fifth to a quarter of the peak**, not 40 %. The remnant does better: its rays all do the same few things. (Another program shared the card, so the true rates are a little higher.)
 2. **Steps are not what a disc's ray costs.** Reads fall by half from reference to cheap (44 to 23), the time by a fifth. A straight line through the three points leaves about 10 of the 14.5 ms that do not depend on the steps at all. So only fewer rays could help, not a better step rule. What those 10 ms are is not known; the new page's setting `one` against `before` shows how much of it was the 183 MB result buffer.
-3. **I averaged small objects over the whole frame.** Reads a pixel of the *frame* looked tiny. Per covered pixel, 300 small ones cost 80 ns, ten times a large disc's, because a small disc sent up to 49 rays a pixel.
+3. **I averaged small objects over the whole frame.** Reads a pixel of the *frame* looked tiny. Per covered pixel, 300 small ones cost 80 ns, some 30 times a large disc's, because a small disc sent up to 49 rays a pixel.
 4. **The flow map was left out of the sum.**
 
 **Counts now** (DERIVED by `count.py` and `ops.py`; operations good to 30 %):
 
-@COUNTS@
+| Object, one ray | Reads a covered ray: reference / default / cheap | before |
+|---|---|---|
+| Feeding disc, fills the view | 62 / 35 / 22 | 44 / 29 / 23 |
+| Jet, fills the view | 108 / 60 / 42 | 131 / 69 / 48 |
+| Remnant, fills the view | 64 / 40 / 36 | 64 / 40 / 36 |
+| Disc round a black hole | 145 / 87 / 67 | - / 73 / - |
+
+A disc's and a hole's rays cost *more* reads than before: that is the price of the right light at eddy edges and rims, and the path's own read. A place in a disc is some 400 operations, an empty one 120; in a jet 260 and 55; in a remnant 320, and 300 for a piece between two.
 
 Three settings for the march, times how many pixels a ray serves:
 
@@ -95,7 +111,7 @@ Time is kept per ring in double precision on the processor, so any moment works.
 | Against the owner's renderer, default | Whole light | Median a pixel | 90 % of pixels under | Exact or approximate |
 |---|---|---|---|---|
 | Disc | 0.97 | 5 % | 18 % | approximate |
-| Disc lit from the centre | 0.95 | 5 % | 25 % | approximate (section 10) |
+| Disc lit from the centre | 0.94 | 5 % | 25 % | approximate (section 10) |
 | Disc beside a hole | 1.01 | 10 % | 38 % | path exact to the table's grid, sums approximate |
 | Jet, whole / one lobe | 0.99 / 1.00 | 5 % / 4 % | 17 % / 13 % | approximate |
 | Remnant (small even steps) | 0.99 | 1.3 % | 6 % | approximate |
@@ -112,11 +128,28 @@ All three with the whole flow loop, one ray for 2 x 2 pixels against the origina
 
 **Error against rays**, 800 x 450, after 13 frames, against one ray a pixel at the same moment (DERIVED, `few.py`, picture `curves.png`). *Error*: rms, as a share of the bright level after a film curve. *Detail*: strength of the finest detail over the truth's; above 1 is grain. *Crawl*: change from frame to frame that the truth does not have. *Ghost*: how much of the error looks like an older frame. "Turning": a rim orbit in 20 s; round the hole one turn at 8 GM/c2 in 4 s. "Slow" and "fast": camera going round at 6 and 60 degrees a second as well.
 
-@CURVES@
+| View | Error, reuse: 4 / 8 / 16 pixels a ray | one frame only: 4 / 8 / 16 | plain: 4 / 8 / 16 | Detail at 8: reuse / plain | Crawl at 8: reuse / plain | Ghost at 8 |
+|---|---|---|---|---|---|---|
+| Black hole, turning | 0.022 / 0.029 / 0.039 | 0.025 / 0.032 / 0.040 | 0.026 / 0.032 / 0.039 | 1.00 / 0.53 | 0.028 / 0.016 | -0.05 |
+| Black hole, slow | 0.022 / 0.028 / 0.039 | 0.025 / 0.032 / 0.040 | 0.026 / 0.032 / 0.039 | 0.98 / 0.53 | 0.027 / 0.015 | -0.04 |
+| Black hole, fast | 0.024 / 0.032 / 0.041 | 0.026 / 0.032 / 0.040 | 0.027 / 0.032 / 0.039 | 1.04 / 0.53 | 0.030 / 0.012 | 0.10 |
+| Lit disc, turning | 0.023 / 0.028 / 0.034 | 0.026 / 0.032 / 0.039 | 0.025 / 0.029 / 0.037 | 0.81 / 0.41 | 0.027 / 0.022 | 0.05 |
+| Lit disc, fast | 0.022 / 0.028 / 0.034 | 0.026 / 0.032 / 0.038 | 0.024 / 0.029 / 0.036 | 0.82 / 0.42 | 0.029 / 0.026 | 0.22 |
+| Disc, turning | 0.017 / 0.024 / 0.033 | 0.030 / 0.036 / 0.047 | 0.027 / 0.034 / 0.044 | 0.82 / 0.44 | 0.018 / 0.015 | 0.08 |
+| Disc, slow | 0.016 / 0.023 / 0.032 | 0.030 / 0.036 / 0.048 | 0.028 / 0.034 / 0.043 | 0.84 / 0.44 | 0.017 / 0.014 | 0.12 |
+| Disc, fast | 0.018 / 0.024 / 0.032 | 0.030 / 0.035 / 0.048 | 0.027 / 0.034 / 0.043 | 0.84 / 0.45 | 0.021 / 0.020 | 0.28 |
+| Jet, slow | 0.002 / 0.004 / 0.005 | 0.004 / 0.006 / 0.009 | 0.002 / 0.004 / 0.013 | 1.10 / 0.88 | 0.003 / 0.001 | 0.33 |
+| Jet, fast | 0.004 / 0.006 / 0.008 | 0.004 / 0.006 / 0.009 | 0.002 / 0.004 / 0.013 | 1.74 / 0.88 | 0.008 / 0.002 | 0.04 |
+| Remnant, slow | 0.021 / 0.034 / 0.052 | 0.043 / 0.059 / 0.074 | 0.057 / 0.078 / 0.107 | 0.81 / 0.41 | 0.022 / 0.011 | -0.04 |
+| Remnant, fast | 0.039 / 0.055 / 0.069 | 0.045 / 0.061 / 0.077 | 0.060 / 0.082 / 0.112 | 0.85 / 0.42 | 0.073 / 0.069 | 0.03 |
 
 **At rest** all three block sizes end at the full picture, to the last bit of the half floats (tested). The first frame alone has the right light to 6 %.
 
 **What the numbers do not show.** Looked at frame by frame and as clips (`turning_*.webp`): the disc and the jet at the default pass for the full picture. Beside the hole some grain stays along the inner edge. The remnant is softer while the camera swings fast; once it rests, every pixel has had its own ray within 8 frames.
+
+At full size (`few_*.png`) the remnant's thin bright limb shows a slight beading at 8 pixels a ray; use `quality` there.
+
+Plain low resolution crawls *less*, because a blurred picture has nothing fine that could. Reuse beats one frame alone except for the hole with a fast camera, where they are equal.
 
 **Tried and dropped.** A tight limit on old values (softens a still view); letting the limit go altogether (grain round the hole); slopes from one side at an edge of the lensed disc (error 0.037 against 0.029); plain Catmull-Rom (a tenth less detail than the crisper cubic used).
 
@@ -128,7 +161,7 @@ All three with the whole flow loop, one ray for 2 x 2 pixels against the origina
 
 | Part | Reads | Operations |
 |---|---|---|
-| Finding the path (once a ray) | 2 | about @ORBITOPS@ |
+| Finding the path (once a ray) | 2 | about 120 |
 | Place on the path (16.6 a ray) | 17 | about 600 |
 | Gas (16.2 places) | 68 | about 6,500 |
 
@@ -137,6 +170,8 @@ So the path was a third of the work and is now a tenth. The gas is the rest, and
 **Why a table is enough.** Without spin a path lies in a plane through the hole. Its height angle is therefore a pure sine of the angle swept round the hole: every height is crossed where an arcsine says. The radius depends only on that swept angle, on the angle between the pixel and the hole, and on the camera's distance. So for one camera distance there is one table (512 x 512, 2 MB, half floats): one row a viewing angle, crowded towards the path that winds for ever. It is made on the card, and only when the distance changes. Rays that go round more than once cost nothing extra: up to six crossings.
 
 Checked: the shadow's edge and the far side's inner edge fall where a separate integration puts them (`PathT`). Whole light 1.01 of the original's, median 10 % a pixel (12 % before).
+
+Bending is used only while the hole's shadow covers at least a third of a pixel. Further off, a disc round a hole is an ordinary disc (the table would be far too coarse there: it was tried by accident, and reuse of the lit disc suffered).
 
 **What spin needs.** The path leaves its plane, so two numbers a ray (angular momentum about the axis, Carter's constant) take the place of one, and the table gets a dimension: radius and azimuth against height angle for each pair, some 64 x 64 x 256 for one spin and distance, 8 MB at two half floats. Radius and height angle still separate, so height stays a closed form (an elliptic sine instead of a sine) once the number of turns is known. What is lost: one table serves only one spin. The alternative is no table at all but a map at the rays' size, one path for 8 x 8 pixels, joined smoothly, with single rays only near the shadow's edge; that costs about 90 paths where there were 6,000, and suits `lensing-system`. I would try the map first. Neither is built.
 
@@ -192,7 +227,7 @@ The galaxy's march already uses 15 to 16 sampled textures, the most WebGPU promi
 |---|---|---|---|
 | Before: half-size flow loop, default step | 0.903 | 13 % | 50 % |
 | Whole loop only | 0.924 | 6.7 % | 34 % |
-| Now, default step | 0.945 | 5.1 % | 25 % |
+| Now, default step | 0.943 | 5.1 % | 25 % |
 | Now, `step` 0.15 | 0.971 | 2.6 % | 11 % |
 
 1. **The stored flow had been halved** in all three directions to save 5.7 MB. That moved every eddy and flattened its slopes, and slopes are what catches the centre's light. The whole loop (6.6 MB, one for all discs) is back.
@@ -200,7 +235,7 @@ The galaxy's march already uses 15 to 16 sampled textures, the most WebGPU promi
 3. **The torn rim** was cut off at 1.2 rim radii, though blobs reach 1.3, and was searched with steps four times its thickness. The blobs are back.
 4. How fast gas thickens along a ray left out the disc's flare; and grazing rays stepped up to 16 heights sideways.
 
-The last 3 % between our own finest steps and the original, and 2.6 % between fine and default steps, remain. The plain disc went from 0.945 to 0.968, its median from 17 % to 5 %.
+The last 3 % between our own finest steps and the original, and 2.6 % between fine and default steps, remain. The plain disc went from 0.945 to 0.972, its median from 17 % to 5 %.
 
 ## 11. What we must build
 
@@ -245,10 +280,11 @@ The page moves the camera by 6 degrees a second, so that reuse has to work for i
 2. **A disc's fine detail in motion** is a sixth weaker at the default than with one ray a pixel. Side by side it shows; alone it does not.
 3. **Specks smaller than a block** at a torn rim flicker when the disc turns: four rays miss them and nothing says how they moved.
 4. **A see-through shell in a fast turn** has two motions and gets one. It goes soft rather than doubling.
-5. **The first frames after a cut** are soft: 4, 8 or 16 of them, by setting.
-6. **The lit disc** is still 5 % darker than the original at the default step.
-7. **A portrait of a disc** is up to a second old, so near 20 pixels its inner gas moves in fades, not smoothly.
-8. **The rim's dither**: fine dots in thin gas at one ray a pixel, which the reuse hands on faithfully.
+5. **A remnant's bright limb** beads slightly at 8 pixels a ray, seen at full size.
+6. **The first frames after a cut** are soft: 4, 8 or 16 of them, by setting.
+7. **The lit disc** is still 6 % darker than the original at the default step.
+8. **A portrait of a disc** is up to a second old, so near 20 pixels its inner gas moves in fades, not smoothly.
+9. **The rim's dither**: fine dots in thin gas at one ray a pixel, which the reuse hands on faithfully.
 
 ## 14. Weakest points
 

@@ -53,7 +53,7 @@ fn moved(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3
   let Z = cross(X.xyz, Y.xyz);
   var p = vec3f(dot(rel, X.xyz), dot(rel, Y.xyz), dot(rel, Z));
   let kind = u32(c.w);
-  let bent = kind == 1u && om_rec[b + 9u].x > 0.0;
+  let bent = kind == 1u && om_rec[b + 12u].x > 0.0;
   if (kind == 1u && !bent) { p = vec3f(of_back(b, p.xy, min(abs(p.z) / max(length(p.xy), 1e-6), 0.3)), p.z); }
   if (kind == 3u) { p *= 1.0 - om_rec[b + 7u].w; }        // a shell grows
   let c1 = om_was[b];
