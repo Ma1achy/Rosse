@@ -18,6 +18,13 @@ pub struct Rec {
     /** sulphur volcanism coats: share of the ground under it */ pub sulphur: f32,
     /** iron in the soil that has rusted, 0..1 */ pub rust: f32,
     /** impact rate against the Moon's */ pub impacts: f32,
+    /** maps from planet-climate, if it has run; else the stand-ins below */ pub climate: Option<std::sync::Arc<Clim>>,
+}
+/// Yearly rain (m) and ground warmth brought down to height 0 (K), on n x n cells a sector.
+#[derive(Debug)] pub struct Clim { pub n: usize, pub rain: Vec<f32>, pub t0: Vec<f32> }
+impl Clim {
+    /// Reads planet-climate's output folder: rain.f32 (kg m-2 s-1) and t.f32 (K), twelve months each, and h.f32 (m).
+    pub fn read(dir: &str, lapse: f32) -> Clim { let f = |k: &str| -> Vec<f32> { std::fs::read(format!("{dir}/{k}.f32")).unwrap_or_else(|e| panic!("{dir}/{k}.f32: {e}")).chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() }; let (r, t, h) = (f("rain"), f("t"), f("h")); let c = h.len(); let year = |a: &Vec<f32>| -> Vec<f32> { let mut o = vec![0f32; c]; for (i, x) in a.iter().enumerate() { o[i % c] += x * c as f32 / a.len() as f32 } o }; Clim { n: ((c / 6) as f64).sqrt().round() as usize, rain: year(&r).iter().map(|x| x * 3.156e7 * 1e-3).collect(), t0: year(&t).iter().zip(&h).map(|(t, h)| t + lapse * h.max(0.0)).collect() } }
 }
 
 /// What the numbers imply about how the inside gets rid of its heat.
@@ -50,13 +57,13 @@ impl Rec {
     }
     pub fn melt(&self) -> f32 { if self.ice > 0.5 { 273.0 } else { 1350.0 } }
     /// Mean ground temperature at a place and height, K. A stand-in for planet-climate's map.
-    pub fn t_at(&self, d: [f32; 3], h: f32) -> f32 { let s = d[2]; let a = self.temp + self.swing * (1.0 / 3.0 - s * s); let b = self.temp + self.swing * (d[0].max(0.0).sqrt().sqrt() * 1.6 - 0.75); let lapse = 0.0065 * self.gr() * (self.air.min(1.0)); mix(a, b, self.locked) - lapse * h.max(0.0) }
+    pub fn t_at(&self, d: [f32; 3], h: f32) -> f32 { if let Some(c) = &self.climate { return crate::globe::cubic(&c.t0, c.n, d) - 0.0065 * self.gr() * self.air.min(1.0) * h.max(0.0) } let s = d[2]; let a = self.temp + self.swing * (1.0 / 3.0 - s * s); let b = self.temp + self.swing * (d[0].max(0.0).sqrt().sqrt() * 1.6 - 0.75); let lapse = 0.0065 * self.gr() * (self.air.min(1.0)); mix(a, b, self.locked) - lapse * h.max(0.0) }
     /// Rain against the mean, by latitude: wet at the equator, dry near 25 degrees, wet again near 50. A stand-in for planet-climate's map.
-    pub fn rain_at(&self, d: [f32; 3]) -> f32 { let l = d[2].abs(); let b = |c: f32, w: f32| exp(-((l - c) / w) * ((l - c) / w)); self.rain * (0.30 + 1.7 * b(0.0, 0.16) + 0.95 * b(0.74, 0.18)) }
+    pub fn rain_at(&self, d: [f32; 3]) -> f32 { if let Some(c) = &self.climate { return crate::globe::cubic(&c.rain, c.n, d).max(0.0) } let l = d[2].abs(); let b = |c: f32, w: f32| exp(-((l - c) / w) * ((l - c) / w)); self.rain * (0.30 + 1.7 * b(0.0, 0.16) + 0.95 * b(0.74, 0.18)) }
 }
 
 pub fn world(name: &str) -> Rec {
-    let e = Rec { name: name.into(), seed: 21, radius: 6.371e6, g: 9.81, age: 4.4, heat: 0.09, temp: 288.0, swing: 45.0, locked: 0.0, sea: 0.70, rain: 1.0, air: 1.0, ice: 0.0, land: 0.40, sulphur: 0.0, rust: 0.12, impacts: 1.0 };
+    let e = Rec { name: name.into(), seed: 21, radius: 6.371e6, g: 9.81, age: 4.4, heat: 0.09, temp: 288.0, swing: 45.0, locked: 0.0, sea: 0.70, rain: 1.0, air: 1.0, ice: 0.0, land: 0.40, sulphur: 0.0, rust: 0.12, impacts: 1.0, climate: None };
     match name {
         // Earth's numbers, another history
         "terra" => e,
