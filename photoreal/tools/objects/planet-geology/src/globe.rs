@@ -82,7 +82,7 @@ impl Struct {
     /// Volcanoes over sinking plates: a line some 230 km behind the trench, 30 to 90 km apart, 30 to 400 km3 each.
     fn arcs(&mut self, nt: &Net, st: &[u32]) {
         let mut cand: Vec<(u32, u32)> = (0..nt.n).filter(|&i| st[i] != u32::MAX && self.speed[i] > 14.0 && { let a = 2.15e5 + 4.5e4 * swell(self.dir[i], 500.0, self.rc.seed + 320); let w = nt.len[i][0] * 0.75; (self.trench[i] - a).abs() < w }).map(|i| (hash(i as i32, 3, 9, self.rc.seed), i as u32)).collect(); cand.sort(); let mut kept: Vec<(D3, f64)> = vec![]; let mut q = Rng(self.rc.seed + 4242);
-        for (h, i) in cand { let gap = (3.2e4 + 6.0e4 * ((h >> 3 & 255) as f64 / 255.0)) / self.rc.radius; let d = d3(self.dir[i as usize]); if kept.iter().any(|(e, g)| ddot(*e, d) > cos(gap.min(*g))) { continue } kept.push((d, gap)); let j = q.dir(); let r = 5e3 / self.rc.radius; self.vents.push(Vent { d: dunit([d[0] + j[0] * r, d[1] + j[1] * r, d[2] + j[2] * r]), age: 0.05 + 1.6 * q.u() * q.u(), vol: exp(3.3 + 2.4 * q.u()) * if self.thick[i as usize] < 14.0 { 7.0 } else { 1.0 }, kind: 1 }); }
+        for (h, i) in cand { let gap = (3.2e4 + 6.0e4 * ((h >> 3 & 255) as f64 / 255.0)) / self.rc.radius; let d = d3(self.dir[i as usize]); if kept.iter().any(|(e, g)| ddot(*e, d) > cos(gap.min(*g))) { continue } kept.push((d, gap)); let j = q.dir(); let r = 5e3 / self.rc.radius; self.vents.push(Vent { d: dunit([d[0] + j[0] * r, d[1] + j[1] * r, d[2] + j[2] * r]), age: 0.05 + 1.6 * q.u() * q.u(), vol: exp(3.3 + 2.4 * q.u()) * if self.thick[i as usize] < 14.0 { 12.0 } else { 1.6 }, kind: 1 }); }
         // rift volcanoes
         for i in 0..nt.n { if self.open[i] > 2.0 && self.rift[i].abs() < nt.len[i][0] * 1.4 && hash(i as i32, 5, 9, self.rc.seed) & 255 < 9 { self.vents.push(Vent { d: d3(self.dir[i]), age: 0.1 + 6.0 * q.u() * q.u(), vol: exp(4.0 + 3.5 * q.u()), kind: 1 }) } }
     }
@@ -114,7 +114,7 @@ impl Struct {
         let x = self.rd(&self.trench, d); let v = self.rd(&self.speed, d); let s = smooth(4.0, 40.0, v);
         if x < 6e5 && x > -4e5 { let k = x * 1e-3; let wob = 1.0 + 0.3 * swell(d, 400.0, rc.seed + 330);
             // trench 2 to 4 km below the floor, outer rise some 400 m, forearc climbing for about 150 km
-            h += s * if k < 0.0 { -3100.0 * wob * bell(k / 38.0) + 420.0 * bell((k + 135.0) / 55.0) } else { -3100.0 * wob * exp(-k / 26.0) - 500.0 * bell((k - 90.0) / 50.0) * (1.0 - land) + (1.0 - land) * 2200.0 * bell((k - 222.0) / 42.0) - (1.0 - land) * 500.0 * bell((k - 420.0) / 90.0) } }
+            h += s * if k < 0.0 { -3100.0 * wob * bell(k / 38.0) + 420.0 * bell((k + 135.0) / 55.0) } else { -3100.0 * wob * exp(-k / 26.0) - 500.0 * bell((k - 90.0) / 50.0) * (1.0 - land) + (1.0 - land) * (2700.0 + 700.0 * swell(d, 300.0, rc.seed + 331)) * bell((k - 222.0) / 42.0) - (1.0 - land) * 500.0 * bell((k - 420.0) / 90.0) } }
         // rift: a sunk floor some 50 km wide with its main fault on one side then the other, shoulders lifted beyond it
         let r = self.rd(&self.rift, d); let o = self.rd(&self.open, d); if r.abs() < 3.5e5 && o > 0.2 { h += self.graben(d, r, o) * smooth(10.0, 24.0, t) }
         // long gentle swells from the flow below and old sags

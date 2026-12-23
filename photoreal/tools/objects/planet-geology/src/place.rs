@@ -1,6 +1,6 @@
 //! Finds places by what made them, and the table of views.
 /// Bump to choose places anew.
-pub const MARK: u32 = 3;
+pub const MARK: u32 = 4;
 use crate::{globe::*, grid::*, m::*, noise::hash, plates::*};
 /// The best place on the round for a wanted thing: a score from the maps, highest wins, ties by cell number.
 pub fn find(g: &Globe, what: &str) -> D3 {
@@ -29,12 +29,14 @@ pub struct View { pub name: &'static str, pub world: &'static str, pub what: &'s
 const fn v(name: &'static str, world: &'static str, what: &'static str, half: &'static [f64], back: f64, look: f64, alt: f64, aim: f64, fov: f64, az: f64, el: f64) -> View { View { name, world, what, half, back, look, alt, aim, fov, az, el } }
 pub const VIEWS: &[View] = &[
     v("belt-100km", "terra", "belt", &[620.0, 140.0], 1.9e5, 20.0, 1.0e5, 0.0, 52.0, 285.0, 24.0), v("belt-10km", "terra", "belt", &[620.0, 140.0, 32.0], 1.8e4, 20.0, 9.0e3, 0.0, 55.0, 285.0, 24.0), v("belt-1km", "terra", "belt", &[620.0, 140.0, 32.0, 6.5], 3.0e3, 20.0, 1.0e3, 0.0, 58.0, 285.0, 24.0), v("belt-stand", "terra", "belt", &[620.0, 140.0, 32.0, 6.5, 1.3], 420.0, 20.0, 1.8, 30.0, 62.0, 285.0, 24.0),
-    v("arc", "terra", "arc", &[420.0, 90.0], 9.0e4, 60.0, 3.2e4, 0.0, 55.0, 130.0, 22.0), v("rift", "terra", "rift", &[420.0, 110.0, 34.0], 6.0e4, 10.0, 1.4e4, 0.0, 58.0, 275.0, 26.0), v("folds", "terra", "folds", &[420.0, 100.0, 26.0], 3.0e4, 40.0, 1.1e4, 0.0, 58.0, 300.0, 28.0), v("canyon", "terra", "canyon", &[420.0, 90.0, 20.0, 4.6], 3.4e3, 70.0, 700.0, -150.0, 60.0, 200.0, 32.0), v("canyon-stand", "terra", "canyon", &[420.0, 90.0, 20.0, 4.6, 1.0], 500.0, 70.0, 1.8, -60.0, 64.0, 200.0, 32.0),
-    v("chain", "terra", "chain", &[420.0, 90.0, 24.0], 5.0e4, 0.0, 8.0e3, 0.0, 50.0, 110.0, 20.0), v("coast", "terra", "coast", &[420.0, 90.0, 22.0], 2.4e4, 30.0, 7.0e3, 0.0, 58.0, 250.0, 24.0),
+    v("arc", "terra", "arc", &[420.0, 90.0, 24.0], 5.2e4, 60.0, 1.0e4, 0.0, 55.0, 130.0, 22.0), v("rift", "terra", "rift", &[420.0, 110.0, 34.0], 6.0e4, 10.0, 1.4e4, 0.0, 58.0, 275.0, 26.0), v("folds", "terra", "folds", &[420.0, 100.0, 26.0], 3.0e4, 40.0, 1.1e4, 0.0, 58.0, 300.0, 28.0), v("canyon", "terra", "canyon", &[420.0, 90.0, 20.0, 4.6], 3.4e3, 70.0, 700.0, -150.0, 60.0, 200.0, 32.0), v("canyon-stand", "terra", "canyon", &[420.0, 90.0, 20.0, 4.6, 1.0], 500.0, 70.0, 1.8, -60.0, 64.0, 200.0, 32.0),
+    v("chain", "terra", "chain", &[420.0, 90.0, 24.0], 3.0e4, 0.0, 6.0e3, 600.0, 50.0, 110.0, 20.0), v("coast", "terra", "coast", &[420.0, 90.0, 22.0], 2.4e4, 30.0, 7.0e3, 0.0, 58.0, 250.0, 24.0),
     v("ice", "rime", "ridge", &[260.0, 60.0, 14.0], 1.7e4, 30.0, 4.5e3, 0.0, 55.0, 140.0, 18.0), v("ice-low", "rime", "ridge", &[260.0, 60.0, 14.0, 3.0], 1.9e3, 30.0, 260.0, 0.0, 60.0, 140.0, 18.0), v("craters", "anvil", "plain", &[400.0, 90.0, 20.0], 3.0e4, 30.0, 7.0e3, 0.0, 58.0, 100.0, 14.0), v("craters-stand", "anvil", "plain", &[400.0, 90.0, 20.0, 4.5, 1.0], 300.0, 30.0, 1.8, 0.0, 62.0, 100.0, 14.0),
     v("forge-mountain", "forge", "block", &[400.0, 120.0, 30.0], 9.0e4, 30.0, 2.4e4, 2000.0, 58.0, 110.0, 16.0), v("rust-shield", "rust", "shield", &[900.0, 220.0], 7.0e5, 10.0, 2.6e5, 0.0, 55.0, 280.0, 14.0),
 ];
 
+/// Bearing along a row of volcanoes: toward the most company.
+pub fn along(g: &Globe, d: D3) -> f64 { let e = dunit(dcross([0.0, 0.0, 1.0], d)); let n = dcross(d, e); let v: Vec<f64> = g.s.vents.iter().filter(|v| v.kind == 1 && v.age < 1.7).filter_map(|v| { let w = ddot(v.d, d); if w > cos(3.2e5 / g.s.rc.radius) && w < cos(1.5e4 / g.s.rc.radius) { Some(ddot(v.d, e).atan2(ddot(v.d, n))) } else { None } }).collect(); let mut b = (0, 0.0); for a in &v { let c = v.iter().filter(|x| (*x - a).cos() > 0.9).count(); if c > b.0 { b = (c, *a) } } b.1 }
 /// Moves from a 20 km cell to the thing itself: the best spot on the second square, by relief close round it.
 pub fn closer(st: &crate::patch::Site, what: &str) -> D3 {
     let p = st.p.last().unwrap(); let w = p.w; let r = ((if what == "canyon" { 1400.0 } else { 3000.0 }) / p.dx).ceil().max(2.0) as i64; let mut b = (-1e9f32, st.f.d); let lim = w as i64 / 5;
