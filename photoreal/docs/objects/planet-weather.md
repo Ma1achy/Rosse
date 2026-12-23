@@ -150,3 +150,59 @@ That is 3 reads and 63 operations a pixel. We believe it can fit 1.5 ms on an M3
 The CPU reference draws far more: every drop within 22 m, several hundred thousand. Most are under a tenth of a pixel wide; the march already holds their light.
 
 **Build order.** 1 weather map and its filters. 2 wet reflectance and film. 3 rain and bow in the froxels. 4 pool levels and rings. 5 streaks and splashes. 6 snow cover. 7 dust wall. 8 what section 11 lists.
+
+## 10. Rounds
+
+Small pictures of every round are in `rounds/` on the images branch, numbered by round.
+
+| Round | Worst faults seen | Cause, and what was done |
+|---|---|---|
+| 1, made-up ground | wet ground shines like foil; dust white and smooth; no storm where one was asked for | rough films now hide low mirror rays behind their neighbours; dust absorbs, and its billows are sharper; a finder prints where shafts stand |
+| 2, real land | storm lit from the wrong side with a cut edge; stones and grass drawn as spikes; film full of grain | star behind the viewer; near ground made from a smooth base with loose stones; eight facets a sample |
+| 3 | rain cannot be seen; white glints like paint; black shrubs | true: drops are 2 to 4 % strong at 1/125 s. Heavier rain and shorter exposure where rain is the subject; wider glints |
+| 4 | pale shards beside pools; hard shadows under thick cloud; hill seen through a blizzard; a seam across the snow | water was spread over the brim; cloud light now loses its direction with depth; more lifted snow; fine snow pages take their shape from wide ones |
+| 5 | snow like corduroy; dotted rings on the ground; blizzard darker than its snow, and endless to compute | cubic instead of straight reading between pages; **a fault in one-world's ground**: a page share under 0.001 was dropped from the height, worth over a metre at 2300 m; even light in white air; a negative step below coarse ground |
+| 6, full size | gravel's grit seen through the snow; grit runs down stones like hair; a stroke 100 times too bright | grit ends under snow and is asked for in space; light of a stroke set from megajoules over the exposure |
+
+It got worse twice: smoothing the snow first made straight stripes, and the first true whiteout showed nothing at all. The whiteout is kept as `whiteout.rec`; the picture is a ground blizzard.
+
+**Target list, judged in our own pictures**
+
+| Feature | Shown |
+|---|---|
+| Curtain of rain under a far storm, brighter than the cloud behind it when lit | yes |
+| Bow: red outside, sky brighter inside, dark band outside | yes, never asked for by position |
+| Second bow | in the table; too faint to see here |
+| Hills fading by layers in rain | yes |
+| Streaks near the eye | yes in the cloudburst; honest but faint elsewhere |
+| Ground darker, colour deeper, stones shining | yes |
+| Puddles in true hollows with stones standing in them, mirrored | yes |
+| Rings spreading and crossing | yes, still and moving |
+| Splash crowns | drawn, hardly seen |
+| Mist after rain | yes |
+| Snow in hollows, bare on steep rock | yes |
+| Snow blowing along the ground | yes |
+| Dust wall with lobes, rolls and shadows | yes |
+| Streaks drying before they land | tested in numbers; no picture |
+| Lightning in the cloud | one picture |
+| Running water, mud, dew, ice | no |
+
+## 11. What still gives it away
+
+1. **No photograph was set beside ours.** The network refused every photograph site. "Looks real" rests on memory.
+2. **No plants stand in the wet.** `cloud/living-ground` had not been pushed. The brief's forest path became bare ground; wet leaves and bark exist only as numbers. From the bow's hill, near trees are lumps of a height map.
+3. **Ground is one height map.** Stones have no undersides, no gaps between them; steep sides stretch.
+4. **Water does not run.** No streams in gullies, no trickles, no drips. Pools fill all at once. Mud has no softness, only a colour.
+5. **Dew, ice glaze, hail and dust devils are not built.** Frost has a rule and no picture. Venus, Jupiter and the hot giants have drops, speeds and bow angles, and no pictures.
+6. **Rings ignore the shore**, and rain does not calm the sea as real rain does.
+7. **Cloud walls** in the storm have smooth, straight parts close up; they belong to `planet-clouds`.
+8. **Mist, gust and dust amounts are set by hand.** The brief wants them from the climate. Rain rate, soak map and storm come from the weather; `rained=`, `mist=`, `lifts=`, `snow=` and `dust=` are given in the shot.
+9. **Storms drift as fixed patterns**, without growing or dying. In the shower clip the clouds keep their shape.
+10. Lightning's decay in cloud is unchecked. It should be set against the path tracer of `planet-atmospheres`.
+11. No GPU version, so no timing. The 1.5 ms is a count.
+
+**Next pass:** photographs; plants when they arrive; flow along the tree of hollows, which already knows every brim; snow, lifted snow and mist from temperature, wind and soil; virga and Venus pictures; hail and dust devils.
+
+## 12. Downloads to ask for
+
+Hosts that refused: seblagarde.wordpress.com, arxiv.org, scielo.org.mx, advances.realtimerendering.com, gdcvault.com, journals.ametsoc.org, en.wikipedia.org, developer.nvidia.com. Wanted most: Lagarde's "Water drop" 1 to 4; Bauer 2019 (slides); Loftus and Wordsworth 2021 (arXiv 2102.09570); Garg and Nayar 2007; Sadeghi et al. 2012; Montero-Martinez and Garcia-Garcia 2024 on extinction in rain; Barnes et al. 2021; photographs of rain shafts, haboobs, wet gravel and ground blizzards.

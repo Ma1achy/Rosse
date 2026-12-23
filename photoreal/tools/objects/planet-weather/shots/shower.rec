@@ -1,0 +1,7 @@
+# the bow's place while the storm drifts over it: ten minutes of weather in four seconds. Clip: world film shower.rec
+use=bow.rec
+fps=18
+carry=150
+path=0:48000:24000:1329.8:318:9:80;4:48000:24000:1329.8:318:9:80
+shade=30:300:44:25,150:160
+q=0.7
