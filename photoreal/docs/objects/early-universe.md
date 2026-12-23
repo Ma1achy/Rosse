@@ -1,6 +1,6 @@
 # Early universe: fly outward, back in time (23 Dec 2026)
 
-**In one paragraph.** There is now one seeded universe in code. Any place, at any cosmic time, can be asked for directly: no box edges, no repeats, no stored history. Matter, haloes, mergers, galaxies, gas and light all follow from the seed. The same galaxy is a smudge in the deep field, a point in the web and a marched disc close up. Without tuning to them, its galaxy counts match Hubble's within about 10% between magnitudes 23 and 26. The weakest parts are halo clustering (10 to 25% low in bias), faint counts (half the measured number at magnitude 28 and beyond, a mass limit) and everything before the first galaxies, which nobody has seen.
+**In one paragraph.** There is now one seeded universe in code. Any place, at any cosmic time, can be asked for directly: no box edges, no repeats, no stored history. Matter, haloes, mergers, galaxies, gas and light all follow from the seed. The same galaxy is a smudge in the deep field, a point in the web and a marched disc close up. Without tuning to them, its galaxy counts match Hubble's within about 10% between magnitudes 23 and 26. The weakest parts are halo clustering (10 to 35% low in bias), faint counts (half the measured number at magnitude 28 and beyond, a mass limit) and everything before the first galaxies, which nobody has seen.
 
 **Labels.** READ = full text. ABSTRACT = abstract or an excerpt of the paper returned by a search. SECONDHAND = quoted by another paper or page. DERIVED = my own calculation. PRIOR = from memory. **This machine could not open arXiv or any paper site, only a search tool. So no paper here is READ, and every formula typed from memory is PRIOR**, tested numerically where a known answer exists. The first job for a later pass is to check the PRIOR formulas against their papers.
 
@@ -149,9 +149,9 @@ It stops at z = 8.8, has one 29.8 magnitude limit, and fits one patch. Plan:
 | Free electrons at z = 1100, 200 | 0.144; 3.4×10⁻⁴ |
 | Correlation function of the field, 0 to 32 Mpc | within 1% to 16 Mpc, 7% low at 32 (one box) |
 | Seams between boxes | under 2×10⁻⁵ |
-| Halo counts, 10^10 to 10^13.3 M☉, z = 0 to 10, against Sheth & Tormen | mean about 0.95, single bins 0.6 to 1.4. The pattern repeats per lattice level |
-| Halo speeds | 277, 265, 159 km/s at z = 0, 1, 4; linear theory 297, 269, 180 |
-| Halo bias | right at 4×10¹⁴ M☉ (3.18 against 3.11); 10 to 28% low below that and at z = 1 and 4. **A real shortfall** |
+| Halo counts, 10^10 to 10^13.3 M☉, z = 0 to 10, against Sheth & Tormen | mean about 1.0, single bins mostly 0.6 to 1.6; 2 to 2.5 times too many at z = 6 to 10 in the smallest box (`results/halo_counts_*.txt`). The pattern repeats per lattice level |
+| Halo speeds | 277, 265, 159 km/s at z = 0, 1, 4; linear theory 297, 269, 180 (before the last change to the trees, which does not touch speeds) |
+| Halo bias | 9% low at 4×10¹⁴ M☉ today, 15 to 35% low at smaller masses and at z = 1 and 4 (`results/bias.txt`). **A real shortfall** |
 | Ultraviolet luminosity function | within about 0.3 dex of Bouwens+ (PRIOR) from M = −17 to −21 at z = 4 to 8; bright end too rich at −22 by 0.5 to 0.9 dex |
 | Star formation density, log M☉/yr/cMpc³ | −1.5, −1.3, −1.4, −1.8, −2.3, −2.8 at z = 0, 2, 4, 6, 8, 10 |
 | Counts at 0.6 μm per arcmin² | ratio to measured 1.30, 1.09, 0.90, 0.97, 0.79, 0.63, 0.50 from magnitude 22 to 29 (`results/counts.txt`). The first bin holds only 7 galaxies |

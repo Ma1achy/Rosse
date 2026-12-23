@@ -1,0 +1,10 @@
+z=0.0 logM=13.58 n=1026 b=0.89+-0.04 published=1.37
+z=0.0 logM=13.88 n=797 b=1.28+-0.04 published=1.66
+z=0.0 logM=14.18 n=516 b=1.75+-0.05 published=2.07
+z=0.0 logM=14.63 n=270 b=2.84+-0.07 published=3.11
+z=1.0 logM=12.67 n=705 b=1.07+-0.07 published=1.65
+z=1.0 logM=12.97 n=537 b=1.43+-0.08 published=1.96
+z=1.0 logM=13.28 n=285 b=1.88+-0.11 published=2.39
+z=1.0 logM=13.73 n=156 b=2.70+-0.15 published=3.39
+z=4.0 logM=11.77 n=392 b=3.05+-0.20 published=4.38
+z=4.0 logM=12.07 n=247 b=4.27+-0.26 published=5.32

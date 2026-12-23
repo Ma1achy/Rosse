@@ -107,6 +107,9 @@ def _fields(x, y, z, p, c, octv, seed, out):
     dg = np.exp(-R / (1.5 * Rd)) * vg * (1 - 0.8 * np.exp(-((R / (0.45 * Rd)) ** 2)) * (settled if bulge > 0.1 else 0.0))
     if R > 3.2 * Rd:
         dg *= np.exp(-0.8 * (R / Rd - 3.2) ** 2)
+    if settled < 0.75:
+        cav = perlin(xs * k * 0.55 + 11.0, ys * k * 0.55, z * k * 0.55, seed + 77)
+        dg *= 1 - (1 - settled / 0.75) * 0.97 / (1 + np.exp(-(cav - 0.02) * 16))
     gas = dg * np.exp(sg * n - 0.5 * sg * sg) * (0.35 + 0.5 * bury + 2.6 * r * r) * armg
     young = dg * np.exp(1.4 * (sg * n - 0.7 * sg * sg)) * armg**1.4 * (0.25 + 2.2 * r) * np.exp(-R / (3 * Rd))
     cl, ne, hole = 0.0, 0.0, 1.0
@@ -239,7 +242,7 @@ def setup(g):
     h = lambda l: float(ga.hash01(np.array([g["id"]], np.uint64), l)[0])
     bulge = np.clip(0.04 + 0.28 * g["settled"] * np.clip(np.log10(g["Ms"]) - 9.6, 0, 1.2) + 0.75 * g["quiet"], 0, 0.9)
     arms = (2 if h(70) < 0.7 else 3) if g["arms"] else 0
-    sg = (0.95 + 0.35 * g["clumpy"])
+    sg = 0.95 + 0.35 * g["clumpy"] + 0.75 * (1 - g["settled"])
     Mgas = g["mu"] * g["Ms"]
     # A_V per gas column: 1.9e21 H/cm2 per mag at solar metals, He included
     col = 1.36 * 1.6726e-24 * 1.9e21 / 1.989e33 * (3.0857e21) ** 2     # Msun/kpc2 per mag
@@ -248,7 +251,9 @@ def setup(g):
     krgb = np.interp(RGB_LAM / (1 + float(g.get('shift', 0.0))), light.WAVE, light.K_EXT) / KRGB[1]
     kap = 0.4 * np.log(10) * Mgas / col * 10**logz * krgb
     av0 = 0.4 * np.log(10) * Mgas / col * 10**logz / (4 * np.pi * Rd * Rd)
-    bury = av0 / (av0 + 25)
+    # a closed blanket of dust needs a settled disc; winds and fast turbulence
+    # tear the gas of unsettled ones open
+    bury = av0 / (av0 + 25) * g["settled"] ** 2
     p = np.array([Rd, g["thick"], g["settled"], arms, np.tan(np.radians(12 + 14 * h(71))), 0.5 * float(g["bar"]), bulge,
                   max(0.35 * Rd, 0.15), 0.55 + 0.4 * h(72), g["clumpy"], sg * (1 - 0.4 * bury), 2 * np.pi * h(73), bury], float)
     nrm = _norm(p, c, seed, 96, 5.5 * Rd)

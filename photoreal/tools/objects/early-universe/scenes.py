@@ -171,15 +171,17 @@ def _first_near(dead=False):
     if dead:
         # 25,000 years after a pair-instability explosion: ejecta in free flight
         # plow into the thin gas; the first oxygen glows green, hydrogen red
-        rs = 0.105
-        shell = np.array([1e-6, 1.0, 1.0, rs, 9.0])
         d2 = np.array([1.5, 16.0])
         one = np.full((128, 256), 0.9)
-        eo = 0.7 * gl.nebula_rgb(1.5e4, 28.0, 0.5, metals=6.0) / 28 + 0.55 * gl.nebula_rgb(1e4)
-        thin = np.full((8, 8, 8), 0.0, np.float32)
-        a, _ = gl._march(thin, W, H, eye, R, tanx, src, shell, d2, 23, one, eo * 0.24, zero, zero, zero, steps(420), 1.4, np.array([0, 0, 1.0]), 1.0, 0.02, 0.0)
-        img = img * 0.30 + a
-        title = ["The first explosion", "25,000 years after a star of 200 Msun tore itself apart: the first oxygen (green) and hydrogen (red); the old nebula fades behind"]
+        thin = np.zeros((8, 8, 8), np.float32)
+        a = 0.0
+        # heavy elements inside, hydrogen swept up outside: two torn shells
+        for rs, seed, col in ((0.088, 23, gl.nebula_rgb(1.5e4, 28.0, 0.0, metals=4.0) / 28 * 0.42), (0.112, 41, gl.nebula_rgb(0.8e4) * 0.30)):
+            shell = np.array([1e-6, 1.0, 1.0, rs, 9.0])
+            q, _ = gl._march(thin, W, H, eye, R, tanx, src, shell, d2, seed, one, col, zero, zero, zero, steps(300), 1.4, np.array([0, 0, 1.0]), 1.0, 0.02, 0.0)
+            a = a + q
+        img = img * 0.22 + a
+        title = ["The first explosion", "25,000 years after a star of 200 Msun tore itself apart: oxygen inside (blue-green), swept-up hydrogen outside (red); the old nebula fades behind"]
     else:
         rng = np.random.default_rng(3)
         n = 14
@@ -274,7 +276,7 @@ def _quasar():
     wv._stamps(img, (d[:, 0] / d[:, 2] / tanx + 1) * W / 2, (1 - d[:, 1] / d[:, 2] / tanx * W / H) * H / 2,
                col / col.max() / (d[:, 2] / 0.5)[:, None] ** 2 * 300, np.maximum(r["re"][ok][s] / Lp / d[:, 2] / tanx * W / 2, 0.7), np.full(len(d), 0.7), r["roll"][ok][s])
     img = background(img, np.ones_like(img), 4, 3.1, 0.12)
-    u, _ = film.develop(img, exposure=1.7, share=0.03, sat=0.9)
+    u, _ = film.develop(img, exposure=1.1, share=0.03, sat=0.9)
     u = film.label(u, ["A quasar lights its halo", f"z = 3.1, {age_text(3.1)} after the start, colours as they reach us: Lyman-alpha arrives as blue-green light",
                        f"halo of {M:.1e} Msun, radius {rv:.0f} kpc; two cones are lit, the rest lies in the shadow of the torus"],
                    bar=(int(W / 2 / tanx / 0.5 / Lp * 50), "50 kpc"))
