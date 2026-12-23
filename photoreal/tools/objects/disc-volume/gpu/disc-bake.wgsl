@@ -44,7 +44,7 @@ fn bake(@builtin(global_invocation_id) id0: vec3u) {
   let lr = P.m0.x + (P.m0.y - P.m0.x) * (f32(id.y) + 0.5) / f32(n.y); let ph = (f32(id.x) + 0.5) / f32(n.x) * TP - P.m0.z * (lr - P.m0.x); let q = REACH * (2.0 * (f32(id.z) + 0.5) / f32(n.z) - 1.0); let a = abs(q);
   let w = row(lr); let r = exp(lr); let z = q * exp(w.a.y); let cell = max(max(TP / f32(n.x), (P.m0.y - P.m0.x) / f32(n.y)), 2.0 * REACH / f32(n.z) * exp(w.a.y) / r / P.f0.z);
   let o = fields(lr, ph, z / r, P.bx.w, P.eye.w * max(P.bx.w - r, 0.2 * P.bx.w) / r, cell); let x = (P.f3.x - lr) / P.f3.y + P.f3.z * (o.z + 0.6 * o.x) - 0.25 * max(a - 0.8, 0.0);
-  let k = select(1.0, exp(-14.0 * sq(1.0 - x)), x < 1.0); let h = P.f2.z * (1.8 - 0.8 * k) * o.z + 0.07 * o.x + log(0.55 + 0.45 * k); let s = P.f1.x + (w.a.w * (1.6 - 0.6 * k) - P.f1.x) * clamp(a / exp(h) / 0.9 - 0.2 + (1.0 - k), 0.0, 1.0);
+  let k = select(1.0, exp(-P.x0.w * sq(1.0 - x)), x < 1.0); let h = P.f2.z * (1.8 - 0.8 * k) * o.z + 0.07 * o.x + log(0.55 + 0.45 * k); let s = P.f1.x + (w.a.w * (1.6 - 0.6 * k) - P.f1.x) * clamp(a / exp(h) / 0.9 - 0.2 + (1.0 - k), 0.0, 1.0);
   let c = s * (o.x * sqrt(1.0 - P.f0.w) - o.y * sqrt(P.f0.w)) - 0.5 * s * s * (1.0 - o.w) + log(max(k, 1e-6)); if (c < -13.0) { textureStore(vol, id, vec4f(0.0)); return; }
   let e = source(lr, ph, q, z / sqrt(r * r + z * z), 1.0, w, gas_at(lr, z, w, o)); textureStore(vol, id, pack_gas(h, c, e.x - w.a.x, e.y, id));
 }

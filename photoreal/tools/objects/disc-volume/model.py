@@ -44,7 +44,7 @@ def channel(kind):
 
 class Disc:
     def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=None, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
-                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0.):
+                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., soft=14.):      # soft: how fast gas thins past the start of the rim, e^(-soft (1-x)^2)
         if h is None: h = .095 * (max(lam, .003) / .01)**.3       # photosphere height over radius 0.11 at 1% of Eddington, 0.19 at 3%, 0.55 at 100% (Schnittman 2013), a slow law through them
         s.m, s.lam, s.a, s.rout, s.feed, s.wind = m, lam, a, rout, feed, wind; ri = s.ri = float(RY.isco(a)); s.rh = 1 + math.sqrt(1 - a * a)
         s.lr0, s.lr1 = math.log(s.rh * 1.005), math.log(rout * 1.6); lr = s.lr = np.linspace(s.lr0, s.lr1, NR); r = np.exp(lr)
@@ -60,7 +60,7 @@ class Disc:
         k = np.clip((r - 2.5 * ri) / (.9 * rout), 0, 1); sk = skin[0] + (skin[1] - skin[0]) * k * k * (3 - 2 * k)
         s.Z = H; H = s.H = H / (1 + sk * np.log(np.maximum(.24 * sk * s.tau, 1)))   # Z: where a smooth disc turns opaque; H: where its dense body ends
         s.R = np.stack([np.log(t), np.log(H), np.log(np.maximum(s.tau, 1e-12)), np.where(r < ri, .7, 1.) * sig[1], np.full(NR, sig_t), sk], 1)
-        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99], float); s.R = np.column_stack([s.R, SW.heat_norm(s.F, s.R[:, 4])]); s.law(feed)      # column 6: what keeps the mean of T^4
+        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99, 0, soft], float); s.R = np.column_stack([s.R, SW.heat_norm(s.F, s.R[:, 4]), np.where(r < ri, 0., 1 / (4 * np.maximum(tau_r, 1e-3)))]); s.law(feed)      # column 6: what keeps the mean of T^4. 7: extra heat of thin gas (march.grey), by the column before the rim takes mass away, for heat goes with mass; none is made inside the last orbit
 
     def law(s, feed):
         """[radius, ln T] -> ln w, ln f, u of the surface law I = w B(fT) (1-u+u mu)/(1-u/2) (disc-elements table). None: plain blackbody, u = 0.

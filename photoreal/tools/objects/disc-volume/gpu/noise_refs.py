@@ -1,11 +1,11 @@
-"""The plain noise march (no stored pattern) of the same views: the truth the baked volume is judged by. python gpu/noise_refs.py OUT views. Run after export.py."""
+"""The plain noise march (no stored pattern) of the same views: the truth the baked volume is judged by. python gpu/noise_refs.py OUT views [json of disc settings]. Run after export.py."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 import link, shots as S, model as M, march as X
 
 if __name__ == '__main__':
-    out = sys.argv[1]; sc = X.Scene(M.Disc(**S.HERO), nr=224, npn=640, nq=56)
+    out = sys.argv[1]; sc = X.Scene(M.Disc(**{**S.HERO, **json.loads(sys.argv[3] if len(sys.argv) > 3 else '{}')}), nr=224, npn=640, nq=56)
     for name in sys.argv[2].split(','):
         m = json.load(open(f'{out}/{name}/meta.json')); m['refs'] = [r for r in m['refs'] if not r['tag'].startswith('noise')]; v = dict(S.VIEWS[name]); eye = X.orbit_eye(v['dist'], v['inc'])
         for r in [r for r in m['refs'] if r['tag'] in ('whole', 'crop')]:

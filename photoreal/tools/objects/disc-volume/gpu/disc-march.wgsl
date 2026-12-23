@@ -16,7 +16,7 @@ struct Params {
   f2: vec4f,                                         // F: 14 born, 15 rough, 16 hump, 17 haze
   f3: vec4f,                                         // F: 18 ln rout, 19 rim, 20 tear, 21 slope of the ridge field
   f4: vec4f,                                         // F: 2 cells, 3 octaves, 4 slope, 22 first fine octave
-  x0: vec4f,                                         // -, 1 = every octave live, nothing stored (the truth to compare with; needs disc-bake.wgsl)
+  x0: vec4f,                                         // -, 1 = every octave live, nothing stored (the truth to compare with; needs disc-bake.wgsl), time since the volume was baked, softness of the rim (F 25)
 };
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read> R: array<vec4f>;      // by radius: ln T, ln H, ln tau, contrast | heat contrast, skin, what keeps the mean of T^4
@@ -148,14 +148,19 @@ struct Gas { rho: f32, above: f32, o: vec4f };
 fn density(lr: f32, phi: f32, z: f32, back: f32, foot: f32, w: Row) -> Gas {
   let q = z / exp(w.a.y); if (abs(q) > LID) { return Gas(0.0, 0.0, vec4f(0.0)); } var o: vec4f; if (P.x0.y > 0.0) { o = fields(lr, phi, z * exp(-lr), back, foot, 0.0); } else { o = stored(lr, phi, q, z * exp(-lr), back, foot); } return gas_at(lr, z, w, o);
 }
+// gas above height p over the density at p (march.py, over)
+fn over(p: f32, sk: f32) -> f32 {
+  let g = 1.0 / (1.0 / sk + 0.2 + 0.5 * sk + 1.1 * max(p - 2.0, 0.0)); if (p >= 2.0) { return g; } let t = sk - (sk - g) * exp(-(2.0 - max(p, 1.0)) / sk); if (p >= 1.0) { return t; }
+  let q = p * p; return (0.7468 - p * (1.0 - q * (1.0 / 3.0 - q * (0.1 - q * 0.0199))) + 0.3679 * t) * exp(q);
+}
 fn gas_at(lr: f32, z: f32, w: Row, o: vec4f) -> Gas {
   let H = exp(w.a.y); let q = z / H; let a = abs(q); var g = Gas(0.0, 0.0, o); let top_ = w.a.w; let sk = w.b.y;
-  let x = (P.f3.x - lr) / P.f3.y + P.f3.z * (o.z + 0.6 * o.x) - 0.25 * max(a - 0.8, 0.0); if (x <= -0.25) { return g; }
-  let k = select(1.0, exp(-14.0 * sq(1.0 - x)), x < 1.0);
+  let x = (P.f3.x - lr) / P.f3.y + P.f3.z * (o.z + 0.6 * o.x) - 0.25 * max(a - 0.8, 0.0); if (x <= 1.0 - sqrt(21.9 / P.x0.w)) { return g; }
+  let k = select(1.0, exp(-P.x0.w * sq(1.0 - x)), x < 1.0);
   let h = exp(P.f2.z * (1.8 - 0.8 * k) * o.z + 0.07 * o.x) * (0.55 + 0.45 * k); let s = P.f1.x + (top_ * (1.6 - 0.6 * k) - P.f1.x) * clamp(a / h / 0.9 - 0.2 + (1.0 - k), 0.0, 1.0);
   let e_ = s * (o.x * sqrt(1.0 - P.f0.w) - o.y * sqrt(P.f0.w)) - 0.5 * s * s * (1.0 - o.w); let p = a / h; if (p >= 5.0) { return g; }
   let ln = select(-1.0 - (p - 1.0) / sk - select(0.0, 0.6 * sq(p - 2.0), p > 2.0), -p * p, p < 1.0);
-  let body = exp(ln + e_) / h; var above = body * h * select(sk + 1.5 * (1.0 - p), select(sk, 1.0 / (1.0 / sk + 1.2 * (p - 2.0)), p >= 2.0), p > 1.0); var e = 0.0;
+  let body = exp(ln + e_) / h; var above = body * h * over(p, sk); var e = 0.0;
   if (P.f2.w > 0.0 && p > 0.8) {
     let w2 = P.f1.w * P.f1.w; let m = (1.0 - P.f1.z) + P.f1.z * exp(-o.x * o.x / w2) * sqrt(1.0 + 2.0 / w2);
     e = P.f2.w * exp(-3.0 * (p - 1.0) - select(0.0, 1.5 * sq(p - 2.0), p > 2.0)) * m * min((p - 0.8) * 5.0, 1.0) * sq(max(1.0 - sq(p / 4.0), 0.0)); above += e / 3.0;
@@ -182,9 +187,11 @@ fn source(lR: f32, phi: f32, q: f32, nz: f32, gg: f32, w: Row, g: Gas) -> vec4f 
     lT = 0.25 * log(exp(4.0 * lT) + (1.0 - al) * 4.0 * m0 * exp(J.z) * (0.5 * ex + 0.5 * exp(-sh2.y) + 0.5 * m0)); wi = exp(J.x) * al * (ex + 2.0 * m0 + 3.0 * m0 * m0 * (1.0 - ex));
   }
   lT += (0.35 * sT * n - 0.1225 * hn) * clamp((lT - lT0) * 4.0, 0.0, 1.0); let L = law(lR, lT); let ul = L.z;
-  return vec4f(lT + L.y + (L.x + log(max(1.0 - exp(-1.5 * tmid), 1e-6))) / max(slope(lT + L.y), 1.0), ul, wi, tc);
+  return vec4f(lT + L.y + L.x / max(slope(lT + L.y), 1.0), ul, wi, tc);
 }
-fn glow(lR: f32, phi: f32, q: f32, nz: f32, gg: f32, w: Row, g: Gas) -> vec3f { let s = source(lR, phi, q, nz, gg, w, g); let tmid = exp(w.a.z); var c = lut(s.x + log(gg)) * ((1.0 - s.y) + s.y * min(g.above, min(tmid, 6.0))) / (1.0 - 0.5 * s.y); if (s.z > 1e-12) { c += s.z * lut(s.w + log(gg)); } return c; }
+// heat balance of a grey layer shining from both faces: source over the surface blackbody, and ln T to add. Thin gas is hotter, not dimmer (march.py, grey)
+fn grey(tu: f32, tm: f32, u: f32, ext: f32) -> vec2f { let t = min(tu, min(tm, 6.0)); let b = ((1.0 - u) + u * t * (1.0 - 0.5 * t / max(tm, 1e-9))) / (1.0 - 0.5 * u); return vec2f(b, 0.25 * log(1.0 + ext * (1.0 - u / 3.0) / (1.0 - 0.5 * u) / b)); }
+fn glow(lR: f32, phi: f32, q: f32, nz: f32, gg: f32, w: Row, g: Gas) -> vec3f { let s = source(lR, phi, q, nz, gg, w, g); let e = grey(g.above, exp(w.a.z), s.y, w.b.w); var c = lut(s.x + e.y + log(gg)) * e.x; if (s.z > 1e-12) { c += s.z * lut(s.w + log(gg)); } return c; }
 
 // one cubic piece: value of u, n, psi at x in 0..1, and slopes of u and nz
 struct Pt { r: f32, n: vec3f, psi: f32, du: f32, dnz: f32 };

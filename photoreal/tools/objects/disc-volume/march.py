@@ -21,6 +21,16 @@ FM = dict(cache=True, fastmath={'contract', 'arcp', 'nsz', 'reassoc'})
 
 
 @njit(**FM)
+def over(p, sk):
+    """Gas above height p over the density at p, for the profile of lnprof: the exact sum to 1% (tests), in closed form."""
+    g = 1 / (1 / sk + .2 + .5 * sk + 1.1 * max(p - 2, 0.0))
+    if p >= 2: return g
+    t = sk - (sk - g) * math.exp(-(2 - max(p, 1.0)) / sk)
+    if p >= 1: return t
+    q = p * p; return (.7468 - p * (1 - q * (1 / 3 - q * (.1 - q * .0199))) + .3679 * t) * math.exp(q)
+
+
+@njit(**FM)
 def lnprof(p, skin):
     """Gas held up by radiation is nearly even in height and ends sharply at Z (Shakura & Sunyaev 1973). Its skin, held by gas and
     magnetic pressure, falls off over `skin` Z: thin near the hole, deep in the cooler outer disc, and steeper again high up as gravity grows with height."""
@@ -105,14 +115,15 @@ def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK):
             else: SW.fields(lr, phi, z * math.exp(-lr), t, F, foot, W, o)
             x = (F[18] - lr) / F[19] + F[20] * (o[2] + .6 * o[0]) - .25 * max(a - .8, 0.0)      # the rim is torn, not cut: gas thins, sinks and ends in lumps
         o[9] = o[3]
-        if x > -.25:
-            if x < 1: k = math.exp(-14 * (1 - x)**2)
+        end = 1 - math.sqrt(21.9 / F[25])                                      # where e^-22 is left
+        if x > end:
+            if x < 1: k = math.exp(-F[25] * (1 - x)**2)
             if top > 0:
                 h = math.exp(F[16] * (1.8 - .8 * k) * o[2] + .07 * o[0]) * (.55 + .45 * k); s = F[10] + (top * (1.6 - .6 * k) - F[10]) * min(max(a / h / .9 - .2 + (1 - k), 0.0), 1.0)
                 w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - 0.5 * s * s * (1 - o[3])
             p = a / h
-        if x > -.25 and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
-            body = math.exp(lnprof(p, sk) + w) / h; above = body * h * ((sk if p < 2 else 1 / (1 / sk + 1.2 * (p - 2))) if p > 1 else sk + 1.5 * (1 - p))
+        if x > end and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
+            body = math.exp(lnprof(p, sk) + w) / h; above = body * h * over(p, sk)
             if F[17] > 0 and p > .8:                                           # over it a thin magnetised gas, hung in folded sheets
                 m = 1.0
                 if top > 0: w2 = F[13] * F[13]; m = (1 - F[12]) + F[12] * math.exp(-o[0] * o[0] / w2) * math.sqrt(1 + 2 / w2)
@@ -279,7 +290,7 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
             elif K[12] == 1: gg = Efac * V[0] / nu
             elif K[12] == 2: gg = Efac / V[0]
             else: gg = Efac / nu
-            lut(C, lT + f + math.log(gg), c); e = math.exp(w) * ((1 - ul) + ul * min(tu, 6.0)) / (1 - .5 * ul) * (1 - math.exp(-1.5 * tmid))
+            bg, dl = grey(tu, tmid, ul, row(R, lR, lr0, dlr, 7)); lut(C, lT + dl + f + math.log(gg), c); e = math.exp(w) * bg
             for b in range(3): c[b] *= e * (1 - o[6] - o[8])
             if o[6] > 1e-4:
                 lut(C, math.log(o[7] * gg), c2)
@@ -294,6 +305,14 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
             if ts_ > K[15]: ST[2] = ts_; return
         tdel += dtm
     ST[0] = run; ST[1] = tdel; ST[2] = ts_
+
+
+@njit(**FM)
+def grey(tu, tm, u, ext):
+    """Heat balance of a grey layer that is heated through its bulk and shines from both faces. tu, tm: depth to here and to the mid-plane.
+    Returns the source over the surface blackbody, and what to add to ln T: a thin layer hides little and radiates badly, so it must be HOTTER to
+    lose the same heat (ext = 1/(4 tm), from T^4 = 3/4 Teff^4 (t - t^2/2tm + 1/sqrt3 + 1/3tm)). ext is a row of R: 0 where no heat is made."""
+    t = min(tu, tm, 6.0); b = ((1 - u) + u * t * (1 - .5 * t / max(tm, 1e-9))) / (1 - .5 * u); return b, .25 * math.log(1 + ext * (1 - u / 3) / (1 - .5 * u) / b)      # ext in units of the same surface law
 
 
 @njit(**FM)

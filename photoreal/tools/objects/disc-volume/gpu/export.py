@@ -1,4 +1,4 @@
-"""Everything the WGSL march reads, and Python pictures to match it against. python gpu/export.py OUT [views]
+"""Everything the WGSL march reads, and Python pictures to match it against. python gpu/export.py OUT [views] [json of disc settings laid over the hero record]
 Writes OUT/VIEW/{meta.json, *.bin} and ref-*.bin (linear light, rgb f32)."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -17,11 +17,18 @@ def bands(F, t, a, lo=-2, n=14):
     return o
 
 
-def main(out, views='hero,near'):
-    sc = X.Scene(M.Disc(**S.HERO), nr=224, npn=640, nq=56); sc.store(nz=9, nr=512, npn=512, fine=4); d = sc.d; MP, MK = sc.map
+def thin(d, C):
+    """By radius, for disc-thin.wgsl: ln T of the source with its strength folded in, ln H, ln of kappa rho in the mid-plane, limb darkening | ln depth, skin, extra heat of thin gas, -"""
+    o = np.zeros((M.NR, 8)); q = np.zeros(3); lr1 = d.lr0 + (d.lr[1] - d.lr[0]) * (M.NR - 1)
+    for i, lr in enumerate(d.lr): X.law(d.S, lr, d.lr0, lr1, d.R[i, 0], q); sk = d.R[i, 5]; o[i] = d.R[i, 0] + q[1] + q[0] / max(X.slope(C, d.R[i, 0] + q[1]), 1), d.R[i, 1], d.R[i, 2] - d.R[i, 1] - math.log(.7468 + .3679 * sk), q[2], d.R[i, 2], sk, d.R[i, 7], 0
+    return o
+
+
+def main(out, views='hero,near', disc='{}'):
+    sc = X.Scene(M.Disc(**{**S.HERO, **json.loads(disc)}), nr=224, npn=640, nq=56); sc.store(nz=9, nr=512, npn=512, fine=4); d = sc.d; MP, MK = sc.map
     for name in views.split(','):
         o = f'{out}/{name}'; os.makedirs(o, exist_ok=True); v = dict(S.VIEWS[name]); eye = X.orbit_eye(v['dist'], v['inc']); sv = lambda n, x: np.asarray(x).astype('<f4').tofile(f'{o}/{n}.bin')
-        sv('R', np.pad(d.R, ((0, 0), (0, 1)))); sv('C', np.pad(np.maximum(sc.C, -200), ((0, 0), (0, 1)))); sv('S', np.pad(d.S, ((0, 0), (0, 0), (0, 1)))); sv('JT', np.pad(np.maximum(sc.JT, -80), ((0, 0), (0, 0), (0, 1)))); sv('bands', bands(d.F, MK[2] + np.linalg.norm(eye), d.a))
+        sv('R', d.R); sv('T', thin(d, sc.C)); sv('C', np.pad(np.maximum(sc.C, -200), ((0, 0), (0, 1)))); sv('S', np.pad(d.S, ((0, 0), (0, 0), (0, 1)))); sv('JT', np.pad(np.maximum(sc.JT, -80), ((0, 0), (0, 0), (0, 1)))); sv('bands', bands(d.F, MK[2] + np.linalg.norm(eye), d.a))
         for l in range(MP.shape[0]): MP[l][:, :MP.shape[2] >> l, :MP.shape[3] >> l].astype('<f2').tofile(f'{o}/map{l}.bin')
         np.stack([sc.O, sc.O2], -1).astype('<f2').tofile(f'{o}/light.bin'); sv('top', sc.TOP)
         meta = dict(eye=eye.tolist(), dist=float(np.linalg.norm(eye)), F=sc.F2.tolist(), MK=MK.tolist(), map=list(MP.shape), light=list(sc.O.shape), top=list(sc.TOP.shape), JT=list(sc.JT.shape), S=list(d.S.shape), C=len(sc.C), NR=M.NR, band=SW.BAND, bandlo=-2, scale=SW.SCALE,

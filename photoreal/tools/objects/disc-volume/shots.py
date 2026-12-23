@@ -4,9 +4,11 @@ import numpy as np
 from PIL import Image
 import link, model as M, march as X, sky as K, develop as V
 
-HERO = dict(h=.1, m=6.6e10, lam=.006, a=.7, rout=66., slope=.33, sig=(.12, 1.25), sig_t=.62, life=.6, born=1.6, tau=700., skin=(.1, .42), flare=0., hump=.12, tall=1.8, cells=10, ridge=.6, seed=1, tear=.27)
+# thin glowing gas: temperature by radius only, depth about 0.1 to 3, no shadows
+HERO = dict(a=0., rout=26., sig_t=.02, sig=(1.0, 1.35), slope=.40, irr=0., deta=.02, tear=.6, soft=.8, rim=.9, ridge=.45, haze=3e-3, seed=5, cells=22, life=.9, born=2.6, warp=.3, tall=1.2, h=.045, skin=(.35, .5), tau=.9, m=4.5e10, lam=.0012, flare=0., hump=.12)
+DEEP = dict(h=.1, m=6.6e10, lam=.006, a=.7, rout=66., slope=.33, sig=(.12, 1.25), sig_t=.62, life=.6, born=1.6, tau=700., skin=(.1, .42), flare=0., hump=.12, tall=1.8, cells=10, ridge=.6, seed=1, tear=.27)      # an opaque one, lit from its centre
 # azimuth 90 unless given
-VIEWS = dict(arc=dict(dist=60, inc=84, fov=36), arc2=dict(dist=60, inc=78, fov=30), ring=dict(dist=60, inc=80, fov=26), under=dict(dist=190, inc=88.6, fov=13), hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=225, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
+VIEWS = dict(thin=dict(dist=75, inc=62, fov=44), arc=dict(dist=60, inc=84, fov=36), arc2=dict(dist=60, inc=78, fov=30), ring=dict(dist=60, inc=80, fov=26), under=dict(dist=190, inc=88.6, fov=13), hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=225, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
              near=dict(dist=24, inc=68, fov=74), far=dict(dist=500, inc=70, fov=36))
 _stars = None
 

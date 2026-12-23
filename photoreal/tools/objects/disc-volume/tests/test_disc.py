@@ -93,10 +93,31 @@ class Turbulence(unittest.TestCase):
 
 
 class Law(unittest.TestCase):
+    def test_any_depth_gives_off_its_heat(self):
+        """Light of one face over all angles is sigma Teff^4 for a layer of any depth, clear or deep; and the march shows the same, straight down."""
+        mu, wm = np.polynomial.legendre.leggauss(24); mu = (mu + 1) / 2; wm = wm / 2; u = .6; full = (1 - u / 3) / (1 - u / 2)
+        def beam(t0, m): t = np.concatenate([[0], np.geomspace(1e-5, 1, 1500)]) * min(2 * t0, 60.); c = (t[1:] + t[:-1]) / 2; s = [np.multiply(*(lambda b, l: (b, math.exp(4 * l)))(*X.grey(min(x, 2 * t0 - x), t0, u, .25 / t0))) for x in c]; return float((np.array(s) * (np.exp(-t[:-1] / m) - np.exp(-t[1:] / m))).sum())
+        F = {t0: sum(2 * m * w * beam(t0, m) for m, w in zip(mu, wm)) / full for t0 in (.03, .1, .3, 1., 3., 10., 30.)}; print('flux over the law by depth of the mid-plane', {k: round(v, 3) for k, v in F.items()})
+        for v in F.values(): self.assertAlmostEqual(v, 1, delta=.15)
+        P = np.linspace(0, 3.6, 25)
+        for sk in (.05, .1, .2, .35, .5):
+            for p in P:
+                z = np.linspace(p, 9, 20001); e = M.trap(np.exp([X.lnprof(x, sk) for x in z]), z) / math.exp(X.lnprof(p, sk)); self.assertAlmostEqual(X.over(p, sk) / e, 1, delta=.02)
+            self.assertAlmostEqual(X.over(1 - 1e-9, sk) / X.over(1., sk), 1, delta=.015); self.assertAlmostEqual(X.over(2 - 1e-9, sk) / X.over(2., sk), 1, delta=.005); self.assertTrue(np.all(np.diff([X.over(p, sk) for p in P]) < 1e-9))
+        bad = []                                                                 # far from the hole, whole rings: shifts cancel to first order, bending is small
+        for sk in (.05, .42):
+            for tau in (.03, .1, .3, 1., 1.7, 3., 10., 30.):
+                d = smooth(h=.01, a=0., feed=None, deta=0., rout=1500., flare=0., skin=(sk, sk), tau=tau * 25); d.S[..., 2] = u; s = X.Scene(d, band='total', nr=64, npn=4, nq=64, light=False)
+                for inc in (1., 60.):
+                    cam, (im, tr, dr, rec, cn) = s.shoot(X.orbit_eye(40000., inc), fov=2.2, w=80, h=60, step=.15, dtau=.05); m = math.cos(math.radians(inc)); y, x = np.mgrid[0:60, 0:80]; r = np.hypot(x - 39.5, (y - 29.5) / m) * cam[2] * 40000 - 1; k = (r > 430) & (r < 520)
+                    T = np.interp(r[k], np.exp(d.lr), d.T); q = np.interp(r[k], np.exp(d.lr), d.tau); law = np.interp(q, *(lambda g: (g, [beam(z, m) for z in g]))(np.geomspace(q.min(), q.max(), 5))); v = (im[..., 0][k] / (U.SIGMA * T**4 / np.pi) / law).mean()
+                    print(f'march against the layer: skin {sk} depth {q.mean():.3g} tilt {inc:.0f}: {v:.3f}'); bad += [] if abs(v - 1) < .08 else [(sk, tau, inc, round(float(v), 3))]
+        self.assertFalse(bad)
+
     def test_hero_keeps_its_light(self):
         """Heat pattern moves light about and makes none: each ring of the real hero record, not of an easy one."""
         import shots as S, rings as Q, swirl as SW
-        d = M.Disc(**S.HERO); v = SW._heats(d.F, d.a, 60000); s = d.R[200, 4]; m = np.mean(np.exp(4 * (s * v - d.R[200, 6]))); L = Q.over_law(d); print('mean of T^4', m, 'rings over the law', L)
+        d = M.Disc(**S.DEEP); v = SW._heats(d.F, d.a, 60000); s = d.R[200, 4]; m = np.mean(np.exp(4 * (s * v - d.R[200, 6]))); L = Q.over_law(d); print('mean of T^4', m, 'rings over the law', L)
         self.assertAlmostEqual(m, 1, delta=.05); self.assertGreater(L.mean(), .7); self.assertLess(L.mean(), 1.25)
 
 

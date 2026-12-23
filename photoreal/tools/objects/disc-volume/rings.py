@@ -15,7 +15,7 @@ def ring(lr, npn, dq, t, R, lr0, dlr, F, foot, MP, MK, E, PT):
         W = np.empty((4, 4)); o = np.empty(10); tau = 0.0; q = 6.0; I = 0.0; ph = 2 * math.pi * j / npn
         while q > 0 and tau < 12:
             q -= dq; rho = math.exp(X.density(lr, ph, (q + .5 * dq) * H, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK)[0]); d = rho * dq * H; n = SW.heat(o)
-            s = math.exp(4 * (sT * n - hn + hn * o[9])); src = s * (.4 + .6 * min(o[3], tm)) / .7      # u = 0.6
+            s = math.exp(4 * (sT * n - hn + hn * o[9])); bg, dl = X.grey(o[3], tm, .6, X.row(R, lr, lr0, dlr, 7)); src = s * bg * math.exp(4 * dl)      # u = 0.6
             I += math.exp(-tau) * (1 - math.exp(-d)) * src; tau += d
             if .3 < tau < 3: out[j, 2] += rho * s; out[j, 3] += s; out[j, 4] += rho; out[j, 5] += 1
         X.density(lr, ph, H, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK); out[j, 0] = I; out[j, 1] = tau; out[j, 6] = o[0]; out[j, 7] = o[1]; out[j, 8] = o[2]; out[j, 9] = o[9]
@@ -28,8 +28,8 @@ def over_law(d, times=8, radii=(4, 5, 7, 10, 15, 20, 30), npn=256, dq=.03):
 
 
 def main():
-    print('light over the law, mean of 8 moments, r = 4 5 7 10 15 20 30:', over_law(M.Disc(**S.HERO)).round(2), flush=True)
-    sc = X.Scene(M.Disc(**S.HERO), nr=32, npn=64, nq=16, light=False); d = sc.d; ways = [('noise', None), ('noise, steps 5x', None), ('9 heights, 4 + 4 octaves', dict(nz=9, nr=512, npn=512, fine=4)), ('9 heights, 8 octaves', dict(nz=9, nr=1024, npn=1024, fine=99)), ('33 heights, 8 octaves', dict(nz=33, nr=1024, npn=1024, fine=99))]
+    print('light over the law, mean of 8 moments, r = 4 5 7 10 15 20 30:', over_law(M.Disc(**S.DEEP)).round(2), flush=True)
+    sc = X.Scene(M.Disc(**S.DEEP), nr=32, npn=64, nq=16, light=False); d = sc.d; ways = [('noise', None), ('noise, steps 5x', None), ('9 heights, 4 + 4 octaves', dict(nz=9, nr=512, npn=512, fine=4)), ('9 heights, 8 octaves', dict(nz=9, nr=1024, npn=1024, fine=99)), ('33 heights, 8 octaves', dict(nz=33, nr=1024, npn=1024, fine=99))]
     keep = {}
     for name, w in ways:
         if w: sc.store(**w)
