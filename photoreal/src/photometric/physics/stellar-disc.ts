@@ -23,6 +23,17 @@ export function armGains(ctx: GalaxyStructureContext, n = Math.min(8, Math.ceil(
   return out;
 }
 
+/** One system's block of stellar-source.wgsl `look`: twist, offset, kpc per unit, then the arms' strength. */
+export const LOOK_FLOATS = 4 + 8 * 256;
+export function discLook(ctx?: GalaxyStructureContext): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(LOOK_FLOATS).fill(1);
+  if (!ctx) { out.set([0, 0, 0, 1]); return out; }
+  const s = discStructure(ctx);
+  out.set([s.twist, ...s.offset, ctx.units.kpcPerUnit]);
+  out.set(armGains(ctx), 4);
+  return out;
+}
+
 export function discSurface(ctx: GalaxyStructureContext, pattern: Float32Array, n: number, half: number): Float32Array {
   const out = new Float32Array(2 * n * n), gains = armGains(ctx), s0 = discStructure(ctx), k = ctx.units.kpcPerUnit, cell = 2 * half / n * k;
   const s = { ...s0, offset: [s0.offset[0] + MOTTLE_OFFSET[0], s0.offset[1] + MOTTLE_OFFSET[1]] as const, sun: 0 };

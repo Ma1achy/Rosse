@@ -1,6 +1,7 @@
 // GPU rasteriser for the dust-density.wgsl host contract. Only radial
 // solves and sparse descriptors cross the bus. No readback in production.
-import source from '../../../shaders/photometric/gas-maps.wgsl?raw';
+import maps from '../../../shaders/photometric/gas-maps.wgsl?raw';
+import structure from '../../../shaders/photometric/disc-structure.wgsl?raw';
 import { params as p } from '../data/params';
 import { ARM_SHARE, armPatterns, barCalm, barFront, barSense, coldNormalisation, ringParameters, type AnalyticDiscGas } from '../gas/gas-field';
 import { LOG_SIGMA } from '../gas/disc-structure';
@@ -10,6 +11,8 @@ import { evalYoungMidplaneZ, LOCAL_DISC_KPC, smoothstep01, type GalaxyStructureC
 import { buildGasMaps, DIG_GRID, DIG_HEIGHT_KPC, GAS_MAP_R, prepareGasMaps } from './gas-maps';
 
 const turn = Math.PI * 2;
+/** The rasteriser with the shared structure in place of its import. */
+export const source = maps.replace('// #import ./disc-structure.wgsl', structure);
 
 function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: number) {
   const { rows, ...header } = prepareGasMaps(gas, ctx, n, n, true);
@@ -21,10 +24,10 @@ function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: numbe
   list.push(...ctx.corrugation.waves);
   for (const pattern of patterns) for (const row of rows) {
     const { r, offset } = row, c = pattern.ctx;
-    const { sceneR, arms, sin, response, drift, activity, ring, oval, barGate, local, centres,
+    const { sceneR, arms, sin, response, drift, activity, ring, oval, barGate, local, centres, states,
       compression, capture, direction, structure, lane, wander, cell, holes, feathers } = ringParameters(c, model, g, r, n, bar);
     const profile = list.length;
-    list.push(...response.profile, ...centres);
+    list.push(...response.profile, ...centres, ...states.map((s) => s.gain), ...states.map((s) => s.width));
     const fleece = list.length;
     if ((c.wFlocc || activity) && sceneR >= .14 && sceneR <= 3.85) {
       for (const w of local.flocWavelets)

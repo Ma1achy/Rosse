@@ -8,7 +8,7 @@ import { armResponse } from './arm-response';
 import { barDensity, barFlow, orbitPoint, type BarFlow } from './bar-flow';
 import { dustToGas, KAPPA_D, oh12 } from './metallicity';
 import { leroyPressure } from './pressure';
-import { atomicColumn, molecularColumn, type GasProfiles } from './profiles';
+import { atomicColumn, molecularColumn, NUCLEAR_RING, type GasProfiles } from './profiles';
 import { dispersionHI, solveVertical, verticalPair } from './vertical';
 import { complexesAt, discStructure, holesAt, holeSetting, LANE_SIGMA, laneWidth, LOG_SIGMA, patchGain, STRUCTURE_RMS, SUN_COLUMN, structureAt, wanderWidth } from './disc-structure';
 import { featherSum, feathersAt, type Crossing } from './feathers';
@@ -163,7 +163,7 @@ export function barFront(ctx: GalaxyStructureContext, flow: BarFlow | null, scen
   // The Milky Way's nuclear ring is measured, about 150 pc (Molinari+2011 arXiv:1105.5486: 100 pc);
   // others get the x2 ring of the scene.
   const scale = flow.length / length, at = sceneR * scale;
-  const { r, theta } = barCourse(flow, ringed ? .15 : (ctx.rings?.x2 ?? .17 * length) * scale);
+  const { r, theta } = barCourse(flow, ringed ? .15 : (ctx.rings?.x2 ?? NUCLEAR_RING.radius * length) * scale);
   if (at <= r[0]! || at >= r[r.length - 1]!) return [none, none];
   let k = 1;
   while (r[k]! < at) k++;

@@ -33,63 +33,10 @@ fn barWeight(q: Row, theta: f32) -> f32 {
   return mix(1., d, q.bar.x);
 }
 
-// Gradient noise on the integer lattice: gamer_noise of dust-field.wgsl, gamerNoise of gamer.ts.
-fn lattice(c: vec3i, d: vec3f) -> f32 {
-  let u = vec3u(c);
-  var h = u.x * 0x8da6b343u + u.y * 0xd8163841u + u.z * 0xcb1ab31fu;
-  h = (h ^ (h >> 16u)) * 0x7feb352du;
-  h = (h ^ (h >> 15u)) * 0x846ca68bu;
-  h ^= h >> 16u;
-  let r = (h >> 2u) * 0x55555556u;
-  let a = select(d.x, d.y, r >= 0x80000000u);
-  let b = select(d.z, d.y, r < 0x40000000u);
-  return select(a, -a, (h & 1u) != 0u) + select(b, -b, (h & 2u) != 0u);
-}
-fn noise(p: vec3f) -> f32 {
-  let cell = floor(p); let i = vec3i(cell); let f = p - cell;
-  let u = f * f * f * (f * (f * 6. - 15.) + 10.);
-  var v: array<f32, 8>;
-  for (var k = 0; k < 8; k++) {
-    let o = vec3i(k & 1, (k >> 1u) & 1, (k >> 2u) & 1);
-    v[k] = lattice(i + o, f - vec3f(o));
-  }
-  let a = mix(mix(v[0], v[1], u.x), mix(v[2], v[3], u.x), u.y);
-  let b = mix(mix(v[4], v[5], u.x), mix(v[6], v[7], u.x), u.y);
-  return mix(a, b, u.z);
-}
+// #import ./disc-structure.wgsl
 // Displacement normal to the arm (x, unit rms) and log density (y, unit
 // rms) of the kiloparsec structure. Twin: structureAt in disc-structure.ts.
-const PERIOD = array<f32, 5>(8.000000, 4.000000, 2.000000, 1.000000, 0.500000);
-const LOG_GAIN = array<f32, 5>(1.882346, 1.696465, 1.528940, 1.377958, 1.241885);
-const SHIFT_GAIN = array<f32, 5>(2.530381, 1.771267, 1.239887, 0.867921, 0.607544);
-const LOG_TOTAL = 3.492840;
-const RIDGE_GAIN = 1.510021;
-fn structure(q: Row, phi: f32) -> vec3f {
-  let r = q.geom.x;
-  let angle = phi + q.wander.y * log(r);
-  let xy = r * vec2f(cos(angle), sin(angle));
-  var sum = vec2f(0.);
-  for (var k = 0u; k < 5u; k++) {
-    let w = 1. - smoothstep(.25, .5, .5 * q.wander.w * length(vec2f(1., q.wander.y)) / PERIOD[k]);
-    if (w <= 0.) { continue; }
-    let p = xy / PERIOD[k] + q.patches.xy + f32(k) * vec2f(17., 29.);
-    let within = smoothstep(.4, 1., r / PERIOD[k]) * LOG_GAIN[k];
-    // Ridged: long lanes with hollows between them, same mean and rms as the noise.
-    sum.y += w * within * (.2645 - abs(noise(vec3f(p, f32(k) + .5)) + .15)) * RIDGE_GAIN;
-    sum.x += w * SHIFT_GAIN[k] * noise(vec3f(p, f32(k) + 16.5));
-  }
-  // Patches wider than the orbit are only a gradient; the rest take their share of the spread.
-  var kept = 0.;
-  for (var k = 0u; k < 5u; k++) {
-    if (1. - smoothstep(.25, .5, .5 * q.wander.w * length(vec2f(1., q.wander.y)) / PERIOD[k]) <= 0.) { continue; }
-    let within = smoothstep(.4, 1., r / PERIOD[k]) * LOG_GAIN[k];
-    kept += within * within;
-  }
-  if (kept > 0.) { sum.y *= LOG_TOTAL / sqrt(kept); }
-  let d2 = r * r + 8.2 * 8.2 - 2. * r * 8.2 * cos(phi);
-  let gate = 1. - q.wander.z * exp(-.5 * d2 / (.3 * .3));
-  return vec3f(sum * gate, gate);
-}
+fn structure(q: Row, phi: f32) -> vec3f { return structure_at(q.geom.x, phi, q.wander.y, q.patches.xy, q.wander.w, q.wander.z); }
 
 // Superbubble holes: gas left at a place, mean 1. Twin: holesAt in disc-structure.ts.
 const HOLE_SIZE = array<f32, 3>(1., .5, .25);
@@ -176,13 +123,14 @@ fn response(q: Row, angle: f32, j: u32) -> vec4f {
   var norm = 0.; var shock = 0.; var lane = 0.; var born = 0.;
   for (var k = 0u; k < u32(q.arms.y); k++) {
     let d = wrap(arm - data[base + 64u + k]);
+    let gain = data[base + 64u + u32(q.arms.y) + k];  // of this arm here (arm-state.ts); its width follows
     let u = fract(d * q.arms.w / 64.) * 64.;
     let j = u32(u) % 64u;
     let w = gaussian(d * q.arms.z / 1.35);
     norm += w;
-    shock += w * mix(data[base + j], data[base + (j + 1u) % 64u], fract(u));
-    lane += gaussian(q.geom.x * q.spiral.x * d / q.sheet.y);
-    born += gaussian(q.geom.x * q.spiral.x * wrap(d - .5 * q.spurs.w) / (2.5 * q.sheet.y));
+    shock += w * (1. + gain * (mix(data[base + j], data[base + (j + 1u) % 64u], fract(u)) - 1.));
+    lane += gain * gaussian(q.geom.x * q.spiral.x * d / (q.sheet.y * data[base + 64u + 2u * u32(q.arms.y) + k]));
+    born += gain * gaussian(q.geom.x * q.spiral.x * wrap(d - .5 * q.spurs.w) / (2.5 * q.sheet.y));
   }
   shock /= max(norm, 1e-30);
   let patchy = exp(LANE_SIGMA * field.y - .5 * pow(LANE_SIGMA * field.z, 2.));

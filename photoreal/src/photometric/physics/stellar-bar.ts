@@ -26,7 +26,7 @@ export const BAR_AREA = .65276;
 
 const part = (u: number, v: number, q: number, c: number) => {
   const s = Math.abs(u) ** c + Math.abs(v / q) ** c;
-  return s < 1 ? (Math.exp(-BAR_K * s ** (1 / (c * BAR_N))) - Math.exp(-BAR_K)) / (1 - Math.exp(-BAR_K)) : 0;
+  return s < 1 ? Math.exp(-BAR_K * s ** (1 / (c * BAR_N))) - Math.exp(-BAR_K) : 0;
 };
 /** Area of |x|^c + |y|^c < 1 over that for BAR_C. */
 const LENS_AREA = (() => {

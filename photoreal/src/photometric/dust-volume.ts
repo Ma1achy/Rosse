@@ -10,6 +10,7 @@ import { cameraEye, cameraFrame, type CameraState } from '../rosse-core/camera';
 import { LUT_N, LUT_NA } from './physics/dust/gamer';
 import { blueNoiseRanks } from './generated/blue-noise';
 import gamerLutUrl from './physics/data/gamer-lut.r16f?url';
+import { discLook, LOOK_FLOATS } from './physics/stellar-disc';
 import { youngFace, youngSources } from './volume/young-map';
 import { LAYER_MAP, starLayerFace } from './physics/stellar-layers';
 import { stellarPattern, NEAR_ROWS, STELLAR_PATTERN_FLOATS } from './stellar-volume';
@@ -101,8 +102,10 @@ function defaultKernelSplit(): boolean {
 }
 /** ?closure=1 or 0 sets closure pages; a JSON object sets their options. */
 const closureQuery = () => closureOptions(typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('closure'));
-/** Star map texels a side (stellar-source.wgsl SS_MAP). */
-export const SS_MAP = 1024;
+/** Star map texels a side and layers: one galaxy has the whole memory to itself, several share it. */
+export const starMapSize = (systems: number) => systems > 1 ? { side: 1024, layers: 4 } : { side: 2048, layers: 1 };
+/** Half-size of the star map over the starlight's (stellar-source.wgsl SS_SPAN). */
+export const STAR_MAP_SPAN = .6;
 /** Catalogue slices of the spectra pass (stellar-spectra.wgsl SLICES). */
 export const SPECTRA_SLICES = 32;
 /**
@@ -154,9 +157,10 @@ export class DustVolume {
   private device: GPUDevice | null = null;
   /**
    * Face-on star map (stellar-source.wgsl): the disc's in-plane modulation
-   * over the galaxy box, SS_MAP texels a side, box-filtered mips.
+   * over the galaxy box, starMapSize texels a side, box-filtered mips.
    */
   private starMap: GPUTexture | null = null;
+  private lookBuf: GPUBuffer | null = null;
   /** Where the disc's stars stand over the same box (physics/stellar-layers.ts). */
   private starLayers: GPUTexture | null = null;
   private mapSampler: GPUSampler | null = null;
@@ -427,35 +431,15 @@ export class DustVolume {
     this.spectraMergePipe = spectraPipe('spectra_merge');
     this.partialSums = device.createBuffer({ size: 4 * SPECTRA_SLICES * 10 * 16, usage: GPUBufferUsage.STORAGE });
     // The star map (stellar-source.wgsl).
-    const mips = Math.log2(SS_MAP) + 1;
-    this.starMap = device.createTexture({ label: 'star map', size: [SS_MAP, SS_MAP, 4], format: 'rgba16float', mipLevelCount: mips,
-      usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
     this.starLayers = device.createTexture({ label: 'star layers', size: [LAYER_MAP, LAYER_MAP, 4], format: 'rgba16float',
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     this.mapSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear',
       addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
     const src = device.createShaderModule({ code: shaders.source, label: 'stellar source' });
     const sp = (entryPoint: string) => device.createComputePipeline({ layout: 'auto', compute: { module: src, entryPoint } });
-    const pipes = this.sourcePipes = { map: sp('star_map'), mip: sp('star_mip') };
-    const level = (m: number) => this.starMap!.createView({ baseMipLevel: m, mipLevelCount: 1 });
-    this.sourceBgs = {
-      map: () => {
-        const size = this.starCount * SS_MAP * SS_MAP * 8;
-        if (this.youngBuf?.size !== size) {
-          this.youngBuf?.destroy();
-          this.youngBuf = device.createBuffer({ label: 'associations', size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
-        }
-        for (let i = 0; i < this.starCount; i++) device.queue.writeBuffer(this.youngBuf, i * SS_MAP * SS_MAP * 8,
-          youngFace(this.young[i] ?? new Float32Array(0), SS_MAP, this.starCount > 1 ? 8 : this.mapHalf));
-        const systems = this.pendingScene?.galaxies.filter(g => g.ctx.gas) ?? [];
-        for (let i = 0; i < this.starCount; i++) device.queue.writeTexture({ texture: this.starLayers!, origin: [0, 0, i] },
-          starLayerFace(systems[i]?.ctx ?? this.armContext, this.starCount > 1 ? 8 : this.mapHalf), { bytesPerRow: LAYER_MAP * 8 }, [LAYER_MAP, LAYER_MAP]);
-        return device.createBindGroup({ layout: pipes.map.getBindGroupLayout(0), entries: [
-          { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 2, resource: { buffer: this.youngBuf } }, { binding: 3, resource: level(0) }] });
-      },
-      mips: Array.from({ length: mips - 1 }, (_, m) => device.createBindGroup({ layout: pipes.mip.getBindGroupLayout(0), entries: [
-        { binding: 3, resource: level(m + 1) }, { binding: 4, resource: level(m) }] })),
-    };
+    this.sourcePipes = { map: sp('star_map'), mip: sp('star_mip') };
+    this.lookBuf = device.createBuffer({ label: 'disc look', size: 4 * 4 * LOOK_FLOATS, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.makeStarMap(1);
     this.marchCode = shaders.march;
     this.frontCode = shaders.front;
     this.closureCode = { march: `${shaders.march}\n${shaders.closureMarch}`, read: shaders.closureRead };
@@ -527,6 +511,39 @@ export class DustVolume {
     }).catch(() => { /* keep the flat field */ });
   }
 
+  /** The star map for so many systems, and what bakes it. Bind groups that read it must be made again. */
+  private makeStarMap(systems: number): boolean {
+    const device = this.device!, { side, layers } = starMapSize(systems), pipes = this.sourcePipes!;
+    if (this.starMap?.width === side && this.starMap.depthOrArrayLayers === layers) return false;
+    this.starMap?.destroy();
+    const mips = Math.log2(side) + 1;
+    this.starMap = device.createTexture({ label: 'star map', size: [side, side, layers], format: 'rgba16float', mipLevelCount: mips,
+      usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
+    this.mapDirty = true;
+    const level = (m: number) => this.starMap!.createView({ dimension: '2d-array', baseMipLevel: m, mipLevelCount: 1 });
+    this.sourceBgs = {
+      map: () => {
+        const size = this.starCount * side * side * 8;
+        if (this.youngBuf?.size !== size) {
+          this.youngBuf?.destroy();
+          this.youngBuf = device.createBuffer({ label: 'associations', size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+        }
+        for (let i = 0; i < this.starCount; i++) device.queue.writeBuffer(this.youngBuf, i * side * side * 8,
+          youngFace(this.young[i] ?? new Float32Array(0), side, STAR_MAP_SPAN * (this.starCount > 1 ? 8 : this.mapHalf)));
+        const systems = this.pendingScene?.galaxies.filter(g => g.ctx.gas) ?? [];
+        for (let i = 0; i < this.starCount; i++) device.queue.writeTexture({ texture: this.starLayers!, origin: [0, 0, i] },
+          starLayerFace(systems[i]?.ctx ?? this.armContext, this.starCount > 1 ? 8 : this.mapHalf), { bytesPerRow: LAYER_MAP * 8 }, [LAYER_MAP, LAYER_MAP]);
+        for (let i = 0; i < 4; i++) device.queue.writeBuffer(this.lookBuf!, 4 * LOOK_FLOATS * i, discLook(systems[i]?.ctx ?? (i ? undefined : this.armContext)));
+        return device.createBindGroup({ layout: pipes.map.getBindGroupLayout(0), entries: [
+          { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 2, resource: { buffer: this.youngBuf } }, { binding: 3, resource: level(0) },
+          { binding: 5, resource: { buffer: this.lookBuf! } }] });
+      },
+      mips: Array.from({ length: mips - 1 }, (_, m) => device.createBindGroup({ layout: pipes.mip.getBindGroupLayout(0), entries: [
+        { binding: 3, resource: level(m + 1) }, { binding: 4, resource: level(m) }] })),
+    };
+    return true;
+  }
+
   /** Resolves once the tree's current scene is built (its gas maps), so the next frame marches it. */
   async whenBuilt(): Promise<void> {
     await this.vt?.whenBuilt();
@@ -538,6 +555,8 @@ export class DustVolume {
       const c = inp.catalogue, systems = inp.galaxies.filter(g => g.ctx.gas).slice(0, 4);
       this.young = c ? (systems.length ? systems : inp.galaxies.slice(0, 1)).map((g, i, all) => g.ctx.young ?? youngSources(c.splats, c.count, i, all.length, g.place)) : [];
       this.mapDirty = true;
+      // The bind groups of the march name the map: bind() makes them again.
+      if (this.device && this.sourcePipes && this.makeStarMap(systems.length)) this.marchBgs = [];
     }
     this.pendingScene = inp;
     this.vt?.setScene(inp);
@@ -765,7 +784,7 @@ export class DustVolume {
       ...out.map((view, i) => ({ binding: 12 + i, resource: view })),
       { binding: 6, resource: { buffer: emit } },
       { binding: 10, resource: { buffer: peak } },
-      { binding: 20, resource: this.starMap!.createView() },
+      { binding: 20, resource: this.starMap!.createView({ dimension: '2d-array' }) },
       { binding: 33, resource: this.starLayers!.createView() },
       { binding: 21, resource: this.mapSampler! },
       { binding: 26, resource: { buffer: acc } },
@@ -967,10 +986,11 @@ export class DustVolume {
         this.mapDirty = false;
         d.setPipeline(P.map);
         d.setBindGroup(0, B.map());
-        d.dispatchWorkgroups(SS_MAP / 8, SS_MAP / 8,this.starCount);
+        const side = this.starMap!.width;
+        d.dispatchWorkgroups(side / 8, side / 8, this.starCount);
         d.setPipeline(P.mip);
         B.mips.forEach((bg, m) => {
-          const n = Math.max(1, SS_MAP >> (m + 1));
+          const n = Math.max(1, side >> (m + 1));
           d.setBindGroup(0, bg);
           d.dispatchWorkgroups(Math.ceil(n / 8), Math.ceil(n / 8),this.starCount);
         });

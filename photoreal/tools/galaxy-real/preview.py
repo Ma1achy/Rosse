@@ -2,7 +2,7 @@
 
     python3 tools/galaxy-real/preview.py DIR ID OUT.npy [--incl 20] [--az 18] [--width 1600] [--height 1000] [--fov 34] [--bands opt] [--nodust]
 
---fov: picture width in kpc. Writes linear light (4, h, w: three bands and H-alpha alone through F658N) in nMgy per pixel, before any telescope. Same laws as stellar-field.wgsl,
+--fov: picture width in kpc. Writes linear light (7, h, w): three bands of the older stars and gas, three of stars under 100 Myr, and H-alpha alone through F658N, in nMgy per pixel, before any telescope. Same laws as stellar-field.wgsl,
 dust-density.wgsl, vt-sample.wgsl and dust-field.wgsl for one undistorted galaxy: absorption only (no scattered light), no named clouds,
 no bubble. Young groups and ionised regions are drawn one by one at the picture's own resolution, each behind the dust above it.
 """
@@ -199,7 +199,7 @@ def spheroid(P, barmap, x, y, z, voxel, dz):
 
 @njit(parallel=True, fastmath=True)
 def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, loss, layers, smap, half, skirt, box, cam, w, h, pix, incl, dust, sheets, hii, dig):
-    img = np.zeros((3, h, w)); front = np.zeros((h, w)); total = np.zeros((h, w))
+    img = np.zeros((6, h, w)); front = np.zeros((h, w)); total = np.zeros((h, w))
     ex, ey, ed = cam[0], cam[1], cam[2]
     r0, ln = gp[0], gp[1]; hthin = max(.01, P[11]); cosi = abs(ed[2]); reach = 5.2
     for j in prange(h):
@@ -227,17 +227,19 @@ def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, 
                 j0 = light[0, 0] * bu + light[1, 0] * ha + light[2, 0] * ba
                 j1 = light[0, 1] * bu + light[1, 1] * ha + light[2, 1] * ba
                 j2 = light[0, 2] * bu + light[1, 2] * ha + light[2, 2] * ba
-                rho = 0.
+                rho = 0.; yg = 0.
                 if abs(z) < 1.2 and r < box * .98:
                     thick = math.exp(-r / .423) * sheet(z, 2.15 * SECH2 * hthin, dz) / (6.283185 * .423**2)
                     s2[:] = 0.
                     if abs(x) < half and abs(y) < half: plane(smap, x, y, half, s2)
                     plane(layers, x, y, box, lay)
                     old = s2[0] * sheet(z - lay[1], .68 * SECH2 * hthin, dz); mid = s2[1] * sheet(z - lay[1], lay[3], dz)
-                    plane(skirt, x, y, box, sk); yg = sk[0] * sheet(z - lay[0], lay[2], dz)
-                    j0 += light[4, 0] * thick + light[3, 0] * old + light[6, 0] * mid + light[7, 0] * yg
-                    j1 += light[4, 1] * thick + light[3, 1] * old + light[6, 1] * mid + light[7, 1] * yg
-                    j2 += light[4, 2] * thick + light[3, 2] * old + light[6, 2] * mid + light[7, 2] * yg
+                    sk[0] = 0.
+                    if abs(x) < half and abs(y) < half: plane(skirt, x, y, half, sk)
+                    yg = sk[0] * sheet(z - lay[0], lay[2], dz)
+                    j0 += light[4, 0] * thick + light[3, 0] * old + light[6, 0] * mid 
+                    j1 += light[4, 1] * thick + light[3, 1] * old + light[6, 1] * mid
+                    j2 += light[4, 2] * thick + light[3, 2] * old + light[6, 2] * mid
                     if dust and r > r0:
                         u = math.log(r / r0) / ln
                         if u < 1:
@@ -260,7 +262,9 @@ def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, 
                 for c in range(3):
                     e = kext[c] * dt
                     src = j0 if c == 0 else (j1 if c == 1 else j2)
-                    img[c, j, i] += src * step * math.exp(-kext[c] * tau) * ((1 - math.exp(-e)) / e if e > 1e-6 else 1.)
+                    seen = step * math.exp(-kext[c] * tau) * ((1 - math.exp(-e)) / e if e > 1e-6 else 1.)
+                    img[c, j, i] += src * seen
+                    img[3 + c, j, i] += light[7, c] * yg * seen
                 if not passed and (pz + (t + step) * ed[2]) * zq <= 0: front[j, i] = tau + .5 * dt; passed = True
                 tau += dt; t += step
                 if tau * min(kext[0], kext[1], kext[2]) > 9: break
@@ -300,10 +304,10 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
     young = g.get('young'); at = list(M['bands']).index(bands)
     smap = g.get('disc').copy()
     # the skirt (10 to 100 Myr) as a map; knots one by one
-    n = 2048; t = 2 * box / n; skirt = np.zeros((n, n))
+    n = 2048; half = M['discHalf']; t = 2 * half / n; skirt = np.zeros((n, n))
     old = young[young[:, 4] > 0]
     ones = np.zeros((n, n))
-    blobs = np.column_stack([(old[:, 0] + box) / t, (old[:, 1] + box) / t, np.maximum(old[:, 2] / t, .7), np.zeros(len(old))])
+    blobs = np.column_stack([(old[:, 0] + half) / t, (old[:, 1] + half) / t, np.maximum(old[:, 2] / t, .7), np.zeros(len(old))])
     skirt = lay_blobs(blobs, np.column_stack([old[:, 4]] * 3), n, n, ones, ones, np.zeros(3))[0] / t**2
     gas = g.has('gasMap')
     empty = np.zeros((2, 2, 4))
@@ -318,20 +322,21 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
         side = np.where(p[:, 2] * -cam[2][2] > 0, .15, .85)
         return np.column_stack([w / 2 + p @ cam[0] / pix, h / 2 - p @ cam[1] / pix, s / pix, side])
     knots = young[young[:, 3] > 0]; kp = np.column_stack([knots[:, 0], knots[:, 1], np.zeros(len(knots))])
-    img += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext)
+    img[3:] += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext)
     line = np.zeros((h, w))
     if len(region):
         at3 = project(region[:, :3], np.cbrt(np.prod(region[:, 3:6], 1)))
-        img += lay_blobs(at3, rl.sum(1), w, h, front, total, kext)
+        img[:3] += lay_blobs(at3, rl.sum(1), w, h, front, total, kext)
         n = list(M['bands']).index('line') if 'line' in M['bands'] else None
         # The line alone through F658N, as after taking the continuum off.
         if n is not None: line = lay_blobs(at3, g.get('regionLight')[:, n, 1], w, h, front, total, np.array(M['kExt']['line']))[0]
-    return img, line, total
+    # Old and young stars apart: their light comes from very different numbers of stars (develop.py grain).
+    return np.concatenate([img, line[None]]), total
 
 
 if __name__ == '__main__':
     q = argparse.ArgumentParser(); q.add_argument('folder'); q.add_argument('id'); q.add_argument('out')
     for name, d in dict(incl=20., az=18., width=1600, height=1000, fov=34., bands='opt').items(): q.add_argument('--' + name, type=type(d), default=d)
     q.add_argument('--nodust', action='store_true'); o = q.parse_args(); t = time.time()
-    img, line, total = draw(Galaxy(o.folder, o.id), o.incl, o.az, o.width, o.height, o.fov, o.bands, not o.nodust)
-    np.save(o.out, np.concatenate([img, line[None]]).astype(np.float32)); print(o.out, img.shape, 'sum', img.sum((1, 2)), 'mid tau', float(np.median(total)), f'{time.time() - t:.1f} s')
+    img, total = draw(Galaxy(o.folder, o.id), o.incl, o.az, o.width, o.height, o.fov, o.bands, not o.nodust)
+    np.save(o.out, img.astype(np.float32)); print(o.out, img.shape, 'sum', img.sum((1, 2)), 'mid tau', float(np.median(total)), f'{time.time() - t:.1f} s')

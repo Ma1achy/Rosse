@@ -1,6 +1,7 @@
 // #import ./splat-types.wgsl
 // #import ./dust-volume-common.wgsl
 // #import ./stellar-field.wgsl
+// #import ./disc-structure.wgsl
 
 // The unresolved stars' source, once per system version (S3-lite):
 //  - star_map / star_mip: the disc's in-plane modulation (arms,
@@ -11,23 +12,44 @@
 
 @group(0) @binding(0) var<uniform> clips: array<DustClip,4>;
 @group(0) @binding(1) var<storage, read> peak: array<u32, 256>;
-// The young stars' light per unit area (volume/young-map.ts), SS_MAP a side, by system.
+// The young stars' light per unit area (volume/young-map.ts), a map's side squared, by system.
 @group(0) @binding(2) var<storage, read> young: array<vec2f>;
 @group(0) @binding(3) var out_map: texture_storage_2d_array<rgba16float, write>;
 @group(0) @binding(4) var t_map: texture_2d_array<f32>;
 
-// Map texels per side at mip 0.
-const SS_MAP: u32 = 1024u;
+// Per system: twist, offset (2), kpc per unit, then the arms' strength, 8 for each of the 256 rows (physics/stellar-disc.ts armGains).
+struct DiscLook { at: vec4f, gain: array<array<vec4f, 2>, 256> }
+@group(0) @binding(5) var<storage, read> look: array<DiscLook>;
 
-fn ss_half() -> f32 { return clips[stellar_sys].cfg.w; }
+// Half-size of the map over the starlight's: the disc's light ends well inside (dust-volume-march.wgsl STAR_MAP_SPAN).
+const SS_SPAN: f32 = 0.6;
+fn ss_half() -> f32 { return SS_SPAN * clips[stellar_sys].cfg.w; }
+
+// Patches the stars keep from the gas they were born in: spread of ln light over 1 Gyr (x) and of 100 Myr to 1 Gyr (y).
+// Twin: physics/stellar-disc.ts discSurface.
+const MOTTLE = vec2f(.07, .3);
+const MOTTLE_OFFSET = vec2f(23.7, 41.3);
+fn mottle(p: vec2f, texel: f32) -> vec2f {
+  let q = look[stellar_sys].at;
+  let r = length(p);
+  let s = MOTTLE * smoothstep(.15, .6, r);
+  let log = structure_at(max(r * q.w, .05), atan2(p.y, p.x), q.x, q.yz + MOTTLE_OFFSET, texel * q.w, 0.).y;
+  return exp(s * log - .5 * s * s);
+}
 
 @compute @workgroup_size(8, 8)
 fn star_map(@builtin(global_invocation_id) gid: vec3u) {
+  let SS_MAP = textureDimensions(out_map).x;
   stellar_sys=gid.z; if (gid.x >= SS_MAP || gid.y >= SS_MAP) { return; }
   let r = ss_half();
   let texel = 2.0 * r / f32(SS_MAP);
   let p = vec2f(-r) + (vec2f(gid.xy) + 0.5) * texel;
-  let disc = stellar_disc_surface(p);
+  let u = min(254.999, length(p) * 64.);
+  let i = u32(u);
+  let a = look[gid.z].gain[i];
+  let b = look[gid.z].gain[i + 1u];
+  for (var k = 0u; k < 8u; k++) { arm_gain[k] = mix(a[k / 4u][k % 4u], b[k / 4u][k % 4u], fract(u)); }
+  let disc = stellar_disc_surface(p) * mottle(p, texel);
   textureStore(out_map, vec2i(gid.xy), i32(gid.z), vec4f(disc.x, young[(gid.z*SS_MAP + gid.y)*SS_MAP + gid.x], disc.y));
 }
 

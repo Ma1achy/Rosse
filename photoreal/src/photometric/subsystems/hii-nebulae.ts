@@ -45,7 +45,7 @@ function emitBirthRegions(writer: SplatBufferWriter, ctx: GalaxyStructureContext
   const DIFFUSE = .3, glows = Math.min(48, Math.floor(count / 12), all.length), room = count - glows;
   // Packets by rank until the room is used; the faintest regions share the light of those left out.
   const parts: number[] = [];
-  for (let i = 0, used = 0; i < all.length && used < room; i++) { const n = Math.min(room - used, i < .04 * room ? 9 : i < .14 * room ? 3 : 1); parts.push(n); used += n; }
+  for (let i = 0, used = 0; i < all.length && used < room; i++) { const n = Math.min(room - used, i < .018 * room ? 18 : i < .06 * room ? 7 : i < .14 * room ? 3 : 1); parts.push(n); used += n; }
   const drawn = all.slice(0, parts.length).reduce((s, b) => s + b.w, 0), bubbles: GalaxyStructureContext['superbubbles'] = [];
   const emit = (b: Birth, x: number, y: number, z: number, pcSize: number, stretch: number, angle: number, share: number, dig: boolean, id: number) => {
     const age = Math.min(b.ageMyr, 4), logAge = 6 + Math.log10(Math.max(1, age)), lum = light * share, q = rate * share, density = dig ? .2 : 20;
@@ -62,11 +62,11 @@ function emitBirthRegions(writer: SplatBufferWriter, ctx: GalaxyStructureContext
     if (i < 160) bubbles.push({ parentRank: b.id, x: b.x, y: b.y, z: b.z, radius: .9 * r / pc, aspect: 1.2, angleRad: turn, harmA2: .15, harmP2: 7 * v(1), harmA3: .12, harmP3: 7 * v(2) });
     if (ctx.anchors.length < 1600) ctx.anchors.push({ x: b.x, y: b.y, z: b.z, radius: r / pc, lum1e6Lsun: light * share, logAge: 6 + Math.log10(Math.max(1, b.ageMyr)), logZ: 0, kind: 2 });
     // Uneven parts: each takes a share that spans a factor of ten.
-    const w = Array.from({ length: n }, (_, k) => 10 ** v(10 + k)), sum = w.reduce((a, c) => a + c, 0);
+    const w = Array.from({ length: n }, (_, k) => 10 ** (1.2 * v(10 + k))), sum = w.reduce((a, c) => a + c, 0);
     for (let k = 0; k < n; k++) {
-      const a = turn + 2 * Math.PI * (k + .7 * (v(30 + k) - .5)) / n, far = n === 1 ? 0 : shell ? r * (.75 + .35 * v(50 + k)) : r * .8 * Math.sqrt(v(50 + k)) * (k ? 1 : .2);
-      const size = n === 1 ? .42 * r : shell ? r * (.13 + .12 * v(70 + k)) : r * (.16 + .3 * v(70 + k));
-      emit(b, b.x + far * Math.cos(a) / pc, b.y + far * Math.sin(a) / pc, b.z, size, 1 + (shell ? .9 : .5) * v(90 + k), shell ? a + Math.PI / 2 : Math.PI * v(110 + k), share * w[k]! / sum, false, slot++);
+      const a = turn + 2 * Math.PI * (k + .7 * (v(150 + k) - .5)) / n, far = n === 1 ? 0 : shell ? r * (.75 + .35 * v(170 + k)) : r * .9 * v(170 + k) ** .8 * (k ? 1 : .2);
+      const size = n === 1 ? .42 * r : shell ? r * (.07 + .11 * v(230 + k)) : r * (.08 + .28 * v(230 + k) ** 2);
+      emit(b, b.x + far * Math.cos(a) / pc, b.y + far * Math.sin(a) / pc, b.z, size, 1 + (shell ? .9 : .7) * v(190 + k), shell ? a + Math.PI / 2 : Math.PI * v(210 + k), share * w[k]! / sum, false, slot++);
     }
   });
   const near = all.slice(0, glows), glow = near.reduce((s, b) => s + Math.sqrt(b.w), 0);

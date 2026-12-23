@@ -40,6 +40,7 @@
 @group(0) @binding(14) var out_t: texture_storage_2d<rgba32float, write>;
 // The star map: the disc's in-plane modulation (stellar_disc_surface) over
 // the galaxy box (half-size clips[0].cfg.w), box-filtered mips.
+const STAR_MAP_SPAN: f32 = 0.6; // stellar-source.wgsl SS_SPAN
 @group(0) @binding(20) var t_star: texture_2d_array<f32>;
 @group(0) @binding(21) var s_star: sampler;
 @group(0) @binding(33) var t_star_layers: texture_2d_array<f32>; // physics/stellar-layers.ts
@@ -235,7 +236,7 @@ fn star_emis(p: vec3f, fp: f32) -> Light {
 // The eye as an offset from the camera origin: ahead of it by the axial shift (camera_eye_world_3d less the origin).
 fn dv_eye() -> vec3f { return u_acc.at.xyz + obs.screen_cfg.z * obs.cam_r2.xyz; }
 fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
-  let r = clips[stellar_sys].cfg.w;
+  let r = STAR_MAP_SPAN * clips[stellar_sys].cfg.w;
   var surf = vec4f(0.0);
   let h = max(0.01, clips[stellar_sys].disc.w);
   var lay = vec4f(0.0, 0.0, 1.0, 1.0);

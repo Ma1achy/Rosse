@@ -53,6 +53,7 @@ import dustVolumeJitterWgsl from '../shaders/photometric/dust-volume-jitter.wgsl
 import dustVolumeIntegrateWgsl from '../shaders/photometric/dust-volume-integrate.wgsl?raw';
 import stellarFieldWgsl from '../shaders/photometric/stellar-field.wgsl?raw';
 import stellarSpectraWgsl from '../shaders/photometric/stellar-spectra.wgsl?raw';
+import discStructureWgsl from '../shaders/photometric/disc-structure.wgsl?raw';
 import stellarSourceWgsl from '../shaders/photometric/stellar-source.wgsl?raw';
 import dustVolumeMarchWgsl from '../shaders/photometric/dust-volume-march.wgsl?raw';
 import dustVolumeSpatialWgsl from '../shaders/photometric/dust-volume-spatial.wgsl?raw';
@@ -182,6 +183,7 @@ function resolveShaderImports(src: string): string {
     'dust-closure.wgsl': dustClosureWgsl,
     'dust-volume-integrate.wgsl': dustVolumeIntegrateWgsl,
     'stellar-field.wgsl': stellarFieldWgsl,
+    'disc-structure.wgsl': discStructureWgsl,
     'dust-field.wgsl': dustFieldWgsl,
     '../../rosse-core/rng.wgsl': rngWgsl,
     '../../rosse-core/noise.wgsl': noiseWgsl,
