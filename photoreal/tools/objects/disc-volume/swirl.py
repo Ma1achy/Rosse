@@ -81,6 +81,7 @@ def heat(o):
 # f row: 0 spin, 1 life (orbits), 2 cells round the disc in the first octave, 3 octaves, 4 amplitude ~ 2^(-slope*octave),
 #        5 warp, 6 rise (height/r per orbit), 7 cells stretched in height by, 14 mean shear a patch is born with (an eddy is never seen round); it differs from patch to patch,
 #        22, 23 first octave and the one after the last (to store the coarse ones and add the fine ones later),
+#        29 lean of the sheets: shift in radius over height,
 #        21 slope of the ridge field, 15 how much calm and torn lanes differ
 @njit(**FM)
 def fields(lr, phi, zr, t, F, foot, W, o):
@@ -92,6 +93,7 @@ def fields(lr, phi, zr, t, F, foot, W, o):
     for p in range(m):
         w, age, sd = W[p, 0], W[p, 1], int(W[p, 2]); born = F[14] * (0.4 + 1.2 * ((sd * 7919 & 1023) / 1023.0)); y0 = (phi - Om * age + born * lr) / TP; y0 -= math.floor(y0)
         sh = born + TP * 1.5 * W[p, 3]; st = math.sqrt(1 + sh * sh); x0 = lr / TP; z0 = (zr - F[6] * W[p, 3]) / (TP * F[7])
+        if F[29] > 0: x0 += F[29] * zr / TP * (.6 + .5 * noise(x0 * n0 * 1.7 + 41.3, y0 * n0, 7.7, n0, sd + 55)) * (1.0 if sd & 1 else -1.0)     # sheets lean, some in, some out: upright ones show as teeth from the side
         dx = dy = 0.0; c = f = big = 0.0; rough = 1.0
         for e in range(e0, e1):
             N = n0 << e; am = 2.0 ** (-slope * e); fd = 1.0
