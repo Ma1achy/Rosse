@@ -97,7 +97,7 @@ fn wing(b: &Bird, s: &Shape, q: &BirdPose, side: usize, mt: &BirdMats, detail: f
     let (la, lu, lh) = (0.048 * b.arm, 0.056 * b.arm, 0.060 * b.arm); let sw = w.sweep; let (th, tu, tm) = (l(-1.62, -0.62) + sw * 0.4, l(1.38, 0.50) + sw * 0.6, l(-1.52, -0.12) - sw * 1.6);
     let up = w.up; let arm = |a: f32| V(a.sin(), a.cos(), 0.0); let r1 = dot3(&turn_x(up), &turn_y(w.twist)); let r2 = dot3(&turn_x(up + w.hand), &turn_y(w.twist * 1.7)); let f3 = |m: &[V; 3], v: V| { let p = app(m, v); V(p.0, p.1 * sg, p.2) }; let tuck = 1.0 - e; let sh = V(s.shoulder.0 + 0.010 * tuck, (s.shoulder.1 + 0.010 * tuck) * sg, s.shoulder.2 + 0.006 * tuck);
     let el = sh + f3(&r1, arm(th)) * la; let wr = el + f3(&r1, arm(tu)) * lu; let hd = wr + f3(&r2, arm(tm)) * lh; let (n1, n2) = (f3(&r1, V(0.0, 0.0, 1.0)), f3(&r2, V(0.0, 0.0, 1.0)));
-    let skin = shade(lk.wing) * 0.8; rodm(g, &[sh - f3(&r1, arm(th)) * 0.008, el, wr, hd], &[0.0095, 0.0068, 0.0050, 0.0022], mt.body, skin);
+    let skin = shade(lk.wing) * 0.8; rodm(g, &[sh - f3(&r1, arm(th)) * 0.008, el, wr, hd], &[0.0095, 0.0068, 0.0050, 0.0022].map(|r| r * (1.0 - 0.75 * tuck)), mt.body, skin);
     let nq = (12.0 * detail.sqrt()).max(6.0) as usize; let flight = shade(lk.flight); let pale = shade(g_(0.02, 0.02)); let under = shade(lk.under); let _ = under;
     let mut put = |a: V, t: V, n: V, len: f32, wd: f32, lead: f32, hook: f32, tip: f32, col: &dyn Fn(f32, f32) -> V, r: &mut Dice, nv: usize| blade(g, &Blade { a, t, n, l: len, w: wd, lead, side: sg, hook, cup: 0.06, tip }, mt.feather, nv, 4, col, None, r);
     // ten primaries fan from the hand, the outermost leads
