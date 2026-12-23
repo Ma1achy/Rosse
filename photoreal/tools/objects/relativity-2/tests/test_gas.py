@@ -16,6 +16,14 @@ class Gas(unittest.TestCase):
                 for d in dirs(5):
                     p = s[1] - np.einsum('i,ij->j', d, s[2:]); f = H.ks(*s[0, 1:], a); e = H.begin(s, d, a, f[1], f[2], f[5], r); El, Ll, td, rr = e[:4]; K = td**2 + (a * El - Ll)**2; Al = El * (r * r + a * a) - a * Ll - rr
                     if Al > 1e-3 * r * r: self.assertAlmostEqual(((Al * ((a * E - L)**2 + r * r) / A + K / Al * A) / 2 - (Ll - a * El) * (L - a * E)) / r / r, 1., 6)
+    def test_gas_light_crosses_the_horizon(self):
+        """The picture of the gas does not jump as the camera goes through, with spin or without."""
+        for a in (0., .9):
+            g = G.Gas(a, tau=.4); rp = H.rplus(a); P = H.Path(H.start(30., 1.2, a), a, .9 * rp); d = dirs(20000); c = [G.look(P.at(P.time_of(rp * k)), d, g, 60, 2e-3)[4][:, 1] for k in (1.002, 1.001, .999, .998)]
+            step = lambda x, y: np.abs(x - y).sum() / x.sum(); self.assertLess(step(c[1], c[2]), 3 * max(step(c[0], c[1]), step(c[2], c[3])) + .02, f'spin {a}')
+            if a:                                             # light with energy <= 0 far away: from gas dragged round just outside a spinning hole
+                s = P.at(P.time_of(rp)); p = s[1] - np.einsum('ni,ij->nj', d, s[2:]); f, l = H.ks(*s[0, 1:], a)[1:3]; neg = p[:, 0] - f * (p @ l) <= 0; self.assertGreater(c[1][neg].sum(), 0); self.assertLess(abs(c[2][neg].sum() / c[1][neg].sum() - 1), .05)
+
     def test_ring_seen_from_the_pole(self):
         """Light leaving a ring straight up the axis: g = 1/(u^t) = sqrt(1 - 3/r) without spin; with spin 1/u^t = q/(1 + a/r^1.5)."""
         for a in (0., .9):

@@ -142,12 +142,12 @@ def gasnu(r, c, v, k, E, pc, L, p):
 def march(s, d, a, geo, N, o, C, p, X, tab, M, pix, sw, jit, ref):
     """hole.trace with gas on the way. o: sky direction, E, steps, light let through; C: XYZ of the gas.
     sw = (colour, beaming) switches of the observer's own motion; ref: 0 use the far-away frequency, 1 the falling one."""
-    r, f, l, dr, uh = geo; E, L, td, rr, c, sn, cp, sp = H.begin(s, d, a, f, l, dr, r); o[:4] = 0.; o[4] = 0.; o[5] = 1.; C[:] = 0.; dark = False
+    r, f, l, dr, uh = geo; E, L, td, rr, c, sn, cp, sp = H.begin(s, d, a, f, l, dr, r); o[:4] = 0.; o[4] = 0.; o[5] = 1.; C[:] = 0.; dark = False; stuck = False
     A2 = a * a
     if E <= 0: dark = True
     # a ray with E <= 0 still crosses gas inside: march with E kept as it is, everything below is written for any E
     K = td * td + (a * E * sn - L / sn)**2; q = K + 2 * a * E * L - A2 * E * E; eta = K - (L - a * E)**2; c1 = A2 * E * E - q; pc = E * A2 - a * L
-    if r < 1 / uh and E + pc * uh * uh <= 0: dark = True
+    if r < 1 / uh and E + pc * uh * uh <= 0: dark = True; stuck = True      # can not have come through the horizon at all. Light with E <= 0 can: it left gas just outside a spinning hole
     u = 1 / r; u0_ = u; v = rr / (r * r); x, y, z = sn * cp, sn * sp, c; f1 = L / sn; mx, my, mz = -(td * c * cp - f1 * sp), -(td * c * sp + f1 * cp), td * sn; ph = 0.; t = s[0, 0]; Tr = 1.; path = 0.; ui, uo = 1 / (p[1] * 1.0), 1 / (p[4] * 1.35)
     for n in range(4000):
         h = 2 / N / math.sqrt(E * E / (1 + u * u) + q / 4 + 4.5 * K * u + 1e-12)
@@ -173,7 +173,7 @@ def march(s, d, a, geo, N, o, C, p, X, tab, M, pix, sw, jit, ref):
                 fa, fb = 0., 1.
                 if abs(z) > hz: fa = (abs(z) - hz) / max(abs(z) - (nz if z > 0 else -nz), 1e-12)
                 if abs(nz) > hz: fb = 1 - (abs(nz) - hz) / max(abs(nz) - (z if nz > 0 else -z), 1e-12)
-                if dark and u > uh and u1 < uh: fb = min(fb, (u - uh) / (u - u1) * .999)
+                if stuck and u > uh and u1 < uh: fb = min(fb, (u - uh) / (u - u1) * .999)
                 if fb <= fa: fb = fa
                 m = 1 + int(min(abs(nz - z) * (fb - fa) / (p[5] * .22) + abs(u1 - u) / max(u, u1) * 9 * (fb - fa) + math.sqrt(q) * h * (fb - fa) * 5, 40.)); dw = (fb - fa) / m
                 for j in range(m):
@@ -196,7 +196,7 @@ def march(s, d, a, geo, N, o, C, p, X, tab, M, pix, sw, jit, ref):
             if not dark: o[0] = (cp * x - sp * y) * w; o[1] = (sp * x + cp * y) * w; o[2] = z * w; o[3] = E
             return
         u, v, x, y, z, mx, my, mz = u1, v1, nx, ny, nz, px, py, pz
-        if (v > 0 and u >= uh) or (dark and u0_ > uh and u < uh * (1 + 2e-4)) or u > 1e5 or Tr < 1e-4: o[4] = n + 1; o[5] = 0. if Tr < 1e-4 else Tr; o[3] = 0.; return
+        if (v > 0 and u >= uh) or (stuck and u0_ > uh and u < uh * (1 + 2e-4)) or u > 1e5 or Tr < 1e-4: o[4] = n + 1; o[5] = 0. if Tr < 1e-4 else Tr; o[3] = 0.; return
 
 
 @njit(inline='always', **J)
