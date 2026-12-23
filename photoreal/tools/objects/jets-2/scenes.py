@@ -68,7 +68,7 @@ class RadioJets:
     tmax = 0.; dim = .06  # electrons shining in a beam no shock has touched (PRIOR)
     PRE = dict(double=dict(shape=(.5, .5), length=36., v=24., rho=.009, rj=.75, core=14., beta=.5, wob=.13, bj=.3),
                plume=dict(shape=(.5, .5), length=60., v=9., rho=.03, rj=1.1, core=9., beta=.42, wob=.10, bj=.35),
-               kpc=dict(shape=(.105, .105), length=110., v=16., rho=.04, rj=1.05, core=26., beta=.4, wob=.04, bj=.6, thin=.15, uneven=.2, dim=.2, tmax=19.))  # runs inside the hot hollow its own lobes left
+               kpc=dict(shape=(.115, .115), length=85., v=16., rho=.04, rj=1.05, core=26., beta=.4, wob=.04, bj=.6, thin=.15, uneven=.2, dim=.2, tmax=12.))  # runs inside the hot hollow its own lobes left
     def __init__(s, n=256, seed=1, kind='double', loss0=.0014, over=1.4, **kw):
         p = dict(s.PRE[kind]); p.update(kw); g = s.g = np.random.default_rng(seed + 100); s.p, s.kind = p, kind; nx = n; ny, nz = [int(round(n * a / 16)) * 16 for a in p['shape']]; dx = p['length'] / nx
         f = s.f = Flow((nz, ny, nx), ns=3, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3. * p['v'], rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.rj = max(p['rj'], 2.4 * dx); s.v = p['v']
