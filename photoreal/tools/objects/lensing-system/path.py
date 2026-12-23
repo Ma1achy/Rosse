@@ -340,7 +340,10 @@ def medium_knots(x, d, H, c, R, eta, KN, nk):
         y = K.medium_step(y, h, H, 0, t, e)
         p = math.sqrt(y[3] ** 2 + y[4] ** 2 + y[5] ** 2)
         for i in range(H.shape[0]):
-            if (y[0] - H[i, 0]) ** 2 + (y[1] - H[i, 1]) ** 2 + (y[2] - H[i, 2]) ** 2 < (0.52 * H[i, 3]) ** 2:
+            q0, q1, q2 = y[0] - H[i, 0], y[1] - H[i, 1], y[2] - H[i, 2]
+            r2 = q0 * q0 + q1 * q1 + q2 * q2
+            # well inside the photon sphere (1.87 m) and still going in: it never comes back
+            if r2 < (0.52 * H[i, 3]) ** 2 or (r2 < H[i, 3] ** 2 and q0 * y[3] + q1 * y[4] + q2 * y[5] < 0):
                 return 1, y[:3].copy(), y[3:] / p, k + 1, nk
         if last: return 0, y[:3].copy(), y[3:] / p, k + 1, nk
     return 1, y[:3].copy(), y[3:] / p, 4000, nk

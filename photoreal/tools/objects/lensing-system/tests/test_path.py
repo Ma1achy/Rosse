@@ -178,3 +178,16 @@ def test_light_time():
     want = t_true(a, X) - t_true(b, X)
     got = P.light_time(a, X, 1.0, (0, 0, 0)) - P.light_time(b, X, 1.0, (0, 0, 0))
     assert np.isclose(got, want, rtol=2e-3), (got, want)
+
+
+def test_shadows_of_a_pair_are_black():
+    """No light leaks inside either shadow at the loose steps used for pictures: the escaping part of the view
+    is one connected region."""
+    import points as Q, scene as S
+    from scipy.ndimage import label
+    G = P.group([P.hole((0, -8.4, 0), 0.6), P.hole((0, 5.6, 0), 0.4)], 300.0)
+    cam = S.camera((-70, 0, 0), (1, 0, 0), fov=24, w=240, h=120)
+    me = Q.mesh(*cam[:2], *cam[2:], 1, np.array(G), NT, P.DENSE, 0.0)
+    out, n = label(me[..., 8] == 0)
+    sizes = np.sort(np.bincount(out.ravel())[1:])[::-1]
+    assert (me[..., 8] == 1).sum() > 1500 and n == 1, sizes[:5]

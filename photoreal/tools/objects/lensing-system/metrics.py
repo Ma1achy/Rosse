@@ -358,8 +358,10 @@ def medium_ray(x, d, H, law, terms, ext, eta, centre, rout, far, maxn):
         if last: h = left
         y = medium_step(y, h, H, law, terms, ext)
         for i in range(H.shape[0]):
-            r = math.sqrt((y[0] - H[i, 0]) ** 2 + (y[1] - H[i, 1]) ** 2 + (y[2] - H[i, 2]) ** 2)
-            if r < (0.52 if law == 0 else 0.02) * H[i, 3]:
+            q0, q1, q2 = y[0] - H[i, 0], y[1] - H[i, 1], y[2] - H[i, 2]
+            r = math.sqrt(q0 * q0 + q1 * q1 + q2 * q2)
+            inward = q0 * y[3] + q1 * y[4] + q2 * y[5] < 0
+            if r < (0.52 if law == 0 else 0.02) * H[i, 3] or (law == 0 and r < H[i, 3] and inward):
                 return 1, y[:3].copy(), y[3:] / p, k + 1
         if last:
             p = math.sqrt(y[3] ** 2 + y[4] ** 2 + y[5] ** 2)

@@ -399,7 +399,7 @@ State on 23 Dec 2026: `cloud/compact-objects` has a document and code; **`cloud/
 
 ## 15. Reference code
 
-`python3 -m pytest tests` in the folder (30 tests, about 90 s on 4 cores). Clear `__pycache__` after editing a kernel: compiled copies do not notice changes in other files.
+`python3 -m pytest tests` in the folder (31 tests, about 90 s on 4 cores). Clear `__pycache__` after editing a kernel: compiled copies do not notice changes in other files.
 
 | File | Holds | Exact or approximate |
 |---|---|---|
