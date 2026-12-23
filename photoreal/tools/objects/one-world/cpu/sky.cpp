@@ -97,6 +97,8 @@ int main(int c,char**v){
   auto an=rf(N+".anchor.f32");memcpy((void*)(T+12+(int)g("anchorRow")),an.data(),an.size()*4);
   float3 eye{g("eye"),g("eye",1),g("eye",2)},rt{g("right"),g("right",1),g("right",2)},up{g("up"),g("up",1),g("up",2)},fw{g("fwd"),g("fwd",1),g("fwd",2)};
   sy->local_from_view[3]=eye;
+  // FIELD=points.f32 (offsets from the eye, x y z width): the dust field there, for the check against the TypeScript twin
+  if(getenv("FIELD")){auto P=rf(getenv("FIELD"));vt_loaded=0xffffffffu;vt_load(0);vector<float>o;for(size_t i=0;i+3<P.size();i+=4)o.push_back(dust_pair(float3{P[i],P[i+1],P[i+2]},float2{P[i+3],P[i+3]}).x);std::ofstream(N+".field.f32",std::ios::binary).write((char*)o.data(),o.size()*4);continue;}
   for(int i=0;i<NREG;i++){int row=HROW+6*i;T[row+1].z=0;memcpy((void*)&T[row],&tb[4*row],16);}
   for(auto&m:maps)buildMap(v[1],m);double t1=now();
   int W=g("size"),H=g("size",1),sub=std::max(1,(int)g("sub")),spp=std::max(1,(int)g("spp"));float k=2*tanf(g("fov")/2)/H,limit=g("limit"),fine=q.count("fine")?g("fine"):1;int w=(W+sub-1)/sub,h=(H+sub-1)/sub;float kl=k*sub;

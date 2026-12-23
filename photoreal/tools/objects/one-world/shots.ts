@@ -24,11 +24,11 @@ export function writeShot(g: Galaxy, tables: Float32Array, regions: Region[], s:
   const eye = convert(s.eye, galaxyFrame(g)).offset, [W, H] = s.size, px = 2 * Math.tan(s.fov / 2) / H, limit = lumOf(s.mag) / (10 / g.pc) ** 2;
   const f = 4 * VT_FRAME_ROWS; writeFileSync(`${dir}/${s.name}.anchor.f32`, Buffer.from(systemAnchor(tables.subarray(f, f + 4 * VT_SYSTEM_ROWS), eye).buffer));
   // stars in a cone round the picture
-  const half = Math.atan(Math.hypot(W, H) / 2 * px) + 0.01, c = Math.cos(half), sn = Math.sin(half);
+  const half = Math.atan(Math.hypot(W, H) / 2 * px) + Math.min(0.01, 2 * s.fov), c = Math.cos(half), sn = Math.sin(half);
   const keep = (d: V3, dist: number, r: number) => { if (dist < 1.2 * r) return true; const a = d[0] * s.fwd[0] + d[1] * s.fwd[1] + d[2] * s.fwd[2], b = Math.sqrt(Math.max(0, dist * dist - a * a)); return half > 1.5 ? true : b * c - a * sn < r; };
   const out: number[] = [];
   const add = (at: V3, lum: number, col: V3, id: number) => { const d: V3 = [at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]], e = lum / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2); out.push(...d, e * col[0], e * col[1], e * col[2], id); };
-  let n = 0; for (const q of starsFrom(g, eye, limit, keep)) { n++; if (q.id === s.skip) continue; const d2 = (q.at[0] - eye[0]) ** 2 + (q.at[1] - eye[1]) ** 2 + (q.at[2] - eye[2]) ** 2; add(q.at, q.lum * shownAt(q.lum / (limit * d2)), bandColour(q.T), 1); }
+  let n = 0; for (const q of starsFrom(g, eye, limit, keep, { axis: s.fwd, half })) { n++; if (q.id === s.skip) continue; const d2 = (q.at[0] - eye[0]) ** 2 + (q.at[1] - eye[1]) ** 2 + (q.at[2] - eye[2]) ** 2; add(q.at, q.lum * shownAt(q.lum / (limit * d2)), bandColour(q.T), 1); }
   g.bright.forEach((b, i) => { const d: V3 = [b.at[0] - eye[0], b.at[1] - eye[1], b.at[2] - eye[2]]; if (keep(d, Math.hypot(...d), 0)) add(b.at, b.lum, bandColour(brightT(b.age, i)), 2); });
   writeFileSync(`${dir}/${s.name}.stars.f32`, Buffer.from(Float32Array.from(out).buffer));
   // maps, by size on the screen (VtHii.encode)

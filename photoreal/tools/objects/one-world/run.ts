@@ -68,4 +68,11 @@ else if (cmd === 'peek') {                      // peek GAL OUT NAME REGION x y 
   const g = galaxy(4711), { tables, regions } = load(a[0]!), eye = [a[4], a[5], a[6]].map(x => +x! / g.pc) as V3, n = +(a[8] ?? 640); mkdirSync(a[1]!, { recursive: true });
   console.log(writeShot(g, tables, regions, { name: a[2]!, eye: at(galaxyFrame(g), eye), ...lookAt(regions[+a[3]!]!.centre.map((x, i) => x - eye[i]!) as V3, [0, 0, 1]), fov: +a[7]! * Math.PI / 180, size: [n, Math.round(n * 0.625)], sub: 1, spp: 2, mag: 9 }, a[1]!));
 }
+else if (cmd === 'field') {                     // field DIR SHOT [write|check]: the shader's dust field against dustField, along lines from the eye
+  const { readFileSync: rd, writeFileSync } = await import('node:fs'), { dustField } = await import('../../../src/photometric/physics/dust/field'), { sceneDust } = await import('../../../src/photometric/physics/gas/birthplace');
+  const g = galaxy(4711), eye = rd(`${a[0]}/${a[1]}.txt`, 'utf8').split('\n')[0]!.split(' ').slice(1).map(Number) as V3, pts: number[] = [];
+  for (let i = 0; i < 4000; i++) { const z = 0.4 * Math.sin(i * 12.9898), q = i * 2.399963, d = 3 * 500 ** ((i * 0.61803) % 1) / g.pc; pts.push(d * Math.cos(q), d * Math.sin(q), d * z, (i % 2 ? 4 : 0.5) / g.pc); }
+  const F = Float32Array.from(pts); if (a[2] === 'write') writeFileSync(`${a[0]}/points.f32`, Buffer.from(F.buffer));
+  else { const b = rd(`${a[0]}/${a[1]}.field.f32`), o = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), D = sceneDust(g.ctx), sh = g.ctx.gas!.tables.shear!, kpc = g.ctx.gas!.tables.kpcPerUnit, turn = (r: number): readonly [number, number] => { const u = Math.min(15, 15 * Math.sqrt(r * kpc / sh.maxR)), i = Math.min(14, Math.floor(u)), q = sh.turn[i + 1]! - sh.turn[i]!; return [g.ctx.winding * (sh.turn[i]! + q * (u - i)), 0.5 * u * Math.abs(q)]; }; const err: number[] = []; for (let i = 0; i < 4000; i++) { const t = dustField(D, null, [eye[0] + F[4 * i]!, eye[1] + F[4 * i + 1]!, eye[2] + F[4 * i + 2]!], F[4 * i + 3]!, turn); err.push(Math.abs(Math.log(o[i]! / t))); if (i < 8) console.log(o[i], t); } err.sort((x, y) => x - y); console.log('ln ratio: median', err[2000], '99 %', err[3960], 'max', err[3999]); }
+}
 else throw new Error(`no command ${cmd}`);

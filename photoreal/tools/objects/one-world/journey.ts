@@ -75,7 +75,7 @@ export function nebulaViews(k: Kit): Record<string, () => Camera> {
 }
 export function stills(d: { tables: Float32Array; regions: Region[] }, dir: string, names?: string, scale = 1) {
   const k = kit(d, dir), C = { ...cameras(k), ...nebulaViews(k) };
-  for (const n of names ? names.split(',') : Object.keys(C)) { const c = C[n]!(); c.size = c.size.map(x => Math.round(x * scale)) as [number, number]; if (scale < 1) c.spp = 1; console.log(n, JSON.stringify(writeView(k, c))); }
+  for (const n of names ? names.split(',') : Object.keys(C)) { const c = C[n]!(); c.size = c.size.map(x => Math.round(x * scale)) as [number, number]; if (scale < 1) c.spp = 1; else { c.spp = 4; c.fine = 0.6; } console.log(n, JSON.stringify(writeView(k, c))); }
 }
 
 /** Frames a..b of n of the clip. */

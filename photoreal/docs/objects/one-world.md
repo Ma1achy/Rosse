@@ -6,7 +6,7 @@
 
 ## 1. In short
 
-- One address, `OW1:4711/13.467.-227.-9.13/2@-27.3121,14.7540`, gives a galaxy, a star in it, a planet made for that star, and a place on the planet. The same text gives the same ground to the bit.
+- One address, `OW1:4711/15.467.-227.-9.9/2@-28.0753,85.9366`, gives a galaxy, a star in it, a planet made for that star, and a place on the planet. The same text gives the same ground to the bit.
 - From that place, at night, the sky is the galaxy: the renderer's own dust, gas and H II shaders, run on the CPU, plus the galaxy's own stars. Nothing is painted. The nebula over the mountain is region 284 of that galaxy, 445 pc away, and the flight ends inside it.
 - Everything is in one unit of light. The sky's surface brightness comes out at about 3e-4 cd/m2 in the band against sunlight of 1.3e5 lux on the same planet (DERIVED), which is what a real dark sky gives (2 to 4e-4, PRIOR).
 - Making it one world exposed faults that single pictures had hidden. Three are fixed here (section 6): a nebula that shone 300 times too bright, ground whose roughness depended on who asked first, and a twilight that never ended.
@@ -98,6 +98,10 @@ Approximate or absent: mean light for dust scattering is a coarse table by radiu
 3. `planet-surfaces/air.ts`: sky light tables never reached zero, so night cloud glowed blue at night exposure. Now bounded by measured twilight.
 4. `vt_hii_glow` and `hii-build.wgsl` read the dust field at galaxy coordinates after the merge with nested frames. Fixed.
 5. Plate edges in the first terrain made 2.5 km walls; `planet-land` has replaced them.
+
+Reported, not changed, because the change moves every cluster of every galaxy: `birthplace.ts` and `hii-gpu.ts` call `dustField` without the galaxy's rotation table, the march reads it with the table. At 4000 points the two fields differ by a median factor of 25, so clusters are born in, and regions carved from, clumps that are not where the march draws them. With the table, the twin and the shader agree (median 0.3 %, largest 1.1 %, `run.ts field`).
+
+Also seen: long straight edges in the dust at a few hundred parsecs, in every variant of the march (step, regions, clouds). The shader equals its twin there, so they belong to the lattice noise of the field, not to this code.
 
 Still open: a region's far glow (from its catalogue values) and its map differ in light by up to a factor of 2 until the map has been built once. `cloud/planet-surfaces` brings seven failing catalogue snapshots (`abi-v2`, `galaxy-scene`, `ism-continuity`) that also fail on that branch alone.
 

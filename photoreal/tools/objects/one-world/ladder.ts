@@ -84,11 +84,22 @@ export function starAt(g: Galaxy, id: string): Star {
   if (!s) throw new Error(`no star ${id}`); return s;
 }
 /** Every ladder star above the flux limit (1e6 Lsun per scene unit squared) from `eye`. `keep`: a cone test (direction, half angle of the cell). */
-export function starsFrom(g: Galaxy, eye: V3, limit: number, keep?: (d: V3, dist: number, half: number) => boolean): Star[] {
+export function starsFrom(g: Galaxy, eye: V3, limit: number, keep?: (d: V3, dist: number, half: number) => boolean, cone?: { axis: V3; half: number }): Star[] {
   const out: Star[] = [];
   ladder(g).forEach((r, k) => {
     const reach = Math.sqrt(r.lum * 10 ** (0.2 * STEP) / limit), s = r.size, half = 0.8661 * s;
     if (reach < 1e-9) return; const lo = eye.map(e => Math.floor((e - reach) / s)), hi = eye.map(e => Math.floor((e + reach) / s));
+    if (cone && cone.half < 0.12) {          // a telescope: walk its axis, not the ball it looks out of
+      const seen = new Set<string>(), t = Math.tan(cone.half);
+      for (let d = 0; d < reach + s; d += 0.5 * s) {
+        const w = Math.ceil((d * t + half) / s), m = eye.map((e, i) => Math.floor((e + cone.axis[i]! * d) / s)); if (Math.abs(m[2]! * s) > 0.55 || Math.hypot(m[0]! * s, m[1]! * s) > 5.2) break;
+        for (let z = m[2]! - w; z <= m[2]! + w; z++) for (let y = m[1]! - w; y <= m[1]! + w; y++) for (let x = m[0]! - w; x <= m[0]! + w; x++) {
+          const key = `${x}.${y}.${z}`; if (seen.has(key)) continue; seen.add(key); const c: V3 = [(x + 0.5) * s - eye[0], (y + 0.5) * s - eye[1], (z + 0.5) * s - eye[2]]; if (keep && !keep(c, Math.hypot(...c), half)) continue;
+          for (const q of cellStars(g, k, x, y, z)) { const e2 = (q.at[0] - eye[0]) ** 2 + (q.at[1] - eye[1]) ** 2 + (q.at[2] - eye[2]) ** 2; if (q.lum > limit * e2) out.push(q); }
+        }
+      }
+      return;
+    }
     const zMax = 0.55, z0 = Math.max(lo[2]!, Math.floor(-zMax / s)), z1 = Math.min(hi[2]!, Math.floor(zMax / s));   // nothing is lost above: bulge and disc end there
     for (let z = z0; z <= z1; z++) for (let y = lo[1]!; y <= hi[1]!; y++) for (let x = lo[0]!; x <= hi[0]!; x++) {
       const c: V3 = [(x + 0.5) * s - eye[0], (y + 0.5) * s - eye[1], (z + 0.5) * s - eye[2]], d = Math.hypot(...c);

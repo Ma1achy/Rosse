@@ -9,7 +9,7 @@ def compose(base, sky_file=None):
     d = json.load(open(base + '.discs.json')); w, h = d['size']
     sky = np.fromfile((sky_file or base) + '.sky.f32', 'f4').reshape(h, w, 4)[..., :3].astype('f8') / d['unit']
     k = np.tan(d['fov'] / 2) / (h / 2); f, r, u = (np.array(d[a]) for a in ('fwd', 'right', 'up'))
-    for q in d['discs']:
+    for q in ([] if d.get('away') else d['discs']):
         D, S = np.array(q['dir']), np.array(q['sun']); z = D @ f
         if z <= 0: continue
         x, y = D @ r / z / k + w / 2, h / 2 - D @ u / z / k; R = q['radius'] / k; rgb = np.array(q['rgb'])

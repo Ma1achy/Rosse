@@ -36,12 +36,13 @@ export function discs(k: Kit, cam: Camera): Disc[] {
 export function writeView(k: Kit, cam: Camera) {
   const p = k.place, s = p.system, g = p.galaxy, G = galaxyFrame(g), b = bodyFrame(s, cam.t), sky = skyAt(g, s, cam.t, k.regions[k.target]!.centre), L = lookAt(cam.fwd, cam.up);
   const turn = (v: V3) => unit(convertVector(v, b, G) as V3), f = turn(L.fwd), r = turn(L.right), eyeB = convert(cam.eye, b).offset, dist = Math.hypot(...eyeB), ground = cam.ground ?? dist < 400 * s.world.R;
-  const shot: Shot = { name: cam.name, eye: cam.eye, fwd: f, right: r, up: cross(r, f), fov: cam.fov, size: cam.size, sub: cam.sub ?? 2, spp: cam.spp ?? 2, mag: cam.mag ?? 9, skip: s.star.id, list: cam.list, psf: cam.psf, fine: cam.fine };
+  // past a tenth of a parsec the home star is one of the galaxy's stars, behind its dust like the others
+  const away = dist * b.unitPc > 0.1, shot: Shot = { name: cam.name, eye: cam.eye, fwd: f, right: r, up: cross(r, f), fov: cam.fov, size: cam.size, sub: cam.sub ?? 2, spp: cam.spp ?? 2, mag: cam.mag ?? 9, skip: away ? undefined : s.star.id, list: cam.list, psf: cam.psf, fine: cam.fine };
   const n = writeShot(g, k.tables, k.regions, shot, k.dir), D = discs(k, { ...cam, ground }), moon = D[D.length - 1]!, u = unit(eyeB);
   // moonlight on the ground: the moon's lit share as a matt ball
   const phase = Math.acos(Math.max(-1, Math.min(1, -(moon.sun[0] * sky.sun[0] + moon.sun[1] * sky.sun[1] + moon.sun[2] * sky.sun[2])))); void phase;
   const cosPh = -(moon.dir[0] * moon.sun[0] + moon.dir[1] * moon.sun[1] + moon.dir[2] * moon.sun[2]), ph = Math.acos(Math.max(-1, Math.min(1, cosPh))), lit = 2 / 3 * s.moon.albedo * (Math.sin(ph) + (Math.PI - ph) * Math.cos(ph)) / Math.PI, lux = lit * moon.radius ** 2;
   if (ground) writeFileSync(`${k.dir}/${cam.name}.json`, JSON.stringify({ out: `${k.dir}/${cam.name}`, world: { ...s.world, rain: undefined, zonal: undefined, plates: undefined, shift: undefined }, eye: eyeB, fwd: L.fwd, up: cam.up, fov: cam.fov, size: cam.size, spp: cam.spp ?? 4, sun: sky.sun, time: cam.t % 1e6, night: cam.night ?? 8e-9, airglow: cam.airglow ?? 3.5e-10, clouds: cam.clouds ?? true, clear: latlon(p.lat, p.lon), extra: lux > 1e-9 ? [{ dir: moon.dir, radius: moon.radius, lux, T: 4600 }] : [] }));
-  writeFileSync(`${k.dir}/${cam.name}.discs.json`, JSON.stringify({ unit: homeLight(p), fwd: L.fwd, right: L.right, up: L.up, fov: cam.fov, size: cam.size, ground, discs: D, target: (() => { const v = k.regions[k.target]!.centre.map((x, i) => x - convert(cam.eye, G).offset[i]!) as V3, d = Math.hypot(...v), w = unit(convertVector(v, G, b) as V3); return { dir: w, pc: d * g.pc }; })(), up0: u, moonLux: lux }));
+  writeFileSync(`${k.dir}/${cam.name}.discs.json`, JSON.stringify({ unit: homeLight(p), fwd: L.fwd, right: L.right, up: L.up, fov: cam.fov, size: cam.size, ground, away, discs: D, target: (() => { const v = k.regions[k.target]!.centre.map((x, i) => x - convert(cam.eye, G).offset[i]!) as V3, d = Math.hypot(...v), w = unit(convertVector(v, G, b) as V3); return { dir: w, pc: d * g.pc }; })(), up0: u, moonLux: lux }));
   return n;
 }
