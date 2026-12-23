@@ -50,8 +50,8 @@ Counts a covered pixel (reads / operations, DERIVED by `count.py` and `ops.py`; 
 
 | Object | Point | 30 px across | 300 px | Fills the view | Before | Verdict |
 |---|---|---|---|---|---|---|
-| Feeding disc | 0 reads, one Gaussian | 238 / 21,000 on some 600 pixels | 28 / 2,500 | 29 / 2,500 | 26,000 operations at the cheapest | fits |
-| Disc lit from the centre | same | same way | - | 68 / 4,500 | 40 noise octaves a place | reads slightly over |
+| Feeding disc | 0 reads, one Gaussian | 238 / 21,000 on some 600 pixels | 28 / 2,500 | 29 / 2,500 | 26,000 operations at the cheapest | reads fit; operations a tenth over, and a disc rarely covers every pixel |
+| Disc lit from the centre | same | same way | - | 42 / 2,900 | 40 noise octaves a place | operations a third over |
 | Disc beside a black hole | - | - | - | 73 / 6,800, of it 2,200 for bending | 15 places in gas x 9 rays | 3 times over in operations |
 | Jet, one ray a pixel | 0 | 83 | 51 / 5,000 | 63 / 6,000 | 8 cubic reads a step on a dense volume | over |
 | Jet, rays matched to cells | 0 | - | - | 12 to 16 / 1,500 | - | fits |
@@ -144,7 +144,7 @@ Faults this test found, all fixed: one ray a pixel missed a small disc's hot cen
 4. Remnants and the view beside a hole are about three times over in operations.
 5. The jet's 14 MB is for one jet. Ten different ones in view would need shared shapes or smaller grids.
 6. Small discs cost up to 1,150 reads a pixel at 5 pixels across the radius. It is few pixels, but a thousand such discs would add up.
-7. The disc's first two sizes of eddies come from the half-size loop; torn blobs at the rim are softer than in the original.
+7. The disc's first two sizes of eddies come from the half-size loop; torn blobs at the rim are fewer and softer than in the original, and faint steps show at the rim of the lit disc.
 8. Difference pictures at 30 times are mostly saturated for discs: single eddies differ by several per cent.
 
 **Settings to open next time:** arxiv.org, research.nvidia.com, advances.realtimerendering.com, ebruneton.github.io.

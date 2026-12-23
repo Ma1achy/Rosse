@@ -2,7 +2,7 @@
 shell). Below: the shared march at its default. Then their difference in exposed
 light (1 = white before the film curve), 3 and 30 times, grey where they agree.
 Developed like a camera: true light, the eye's glare, a film curve (stars-look's develop.py)."""
-import json, os, subprocess, sys, tempfile
+import json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from run import run
@@ -60,9 +60,7 @@ def sizes():
 def clip(n=36):
     r = json.load(open('data/disc.json')); c = dict(r['cam'], w=960, h=540); P = r['P']; T = 2 * np.pi / (P['gm'] * P['rd']**-1.5); f = -np.array(c['eye']); f /= np.linalg.norm(f); q = np.cross(f, [0, 0, 1.]); q /= np.linalg.norm(q); c.update(f=f.tolist(), r=q.tolist(), u=np.cross(q, f).tolist(), pix=c['pix'] * .9)
     a = run([dict(cam=c, t=1e5 + T * k / 240, objects=[dict(kind='layer')]) for k in range(n)], dict(discs=['disc'], jet=False, shells=[])); b = stars(960, 540)
-    with tempfile.TemporaryDirectory() as t:
-        for k, z in enumerate(a): Image.fromarray(rgb8(show(z['light'], z['shows'], 1., r['stops'], c['pix'], r['wb'], b))).save('%s/%03d.jpg' % (t, k), quality=96)
-        ff = '/opt/pw-browsers/ffmpeg-1011/ffmpeg-linux'; subprocess.run('cat %s/*.jpg | %s -y -loglevel error -f image2pipe -c:v mjpeg -r 24 -i - -c:v vp8 -b:v 8M %s/disc_turning.webm' % (t, ff, O), shell=True, check=True)
+    f = [Image.fromarray(rgb8(show(z['light'], z['shows'], 1., r['stops'], c['pix'], r['wb'], b))) for z in a]; f[0].save(O + '/disc_turning.webp', save_all=True, append_images=f[1:], duration=42, loop=0, quality=92, method=4)
 
 
 a = sys.argv[2]
