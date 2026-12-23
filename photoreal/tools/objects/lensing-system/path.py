@@ -268,7 +268,7 @@ def kerr_knots(x, d, l, opt, KN, nk):
     y, lam, eta, E = K.kerr_start(X * (r / rho), D, a)
     ro = bl_from_iso(l[4] / m, a)
     uo = 1 / ro
-    uh = 1 / (1 + math.sqrt(1 - a * a))
+    uh = 1 / (1 + math.sqrt(1 - a * a)); up = K.u_photon(a) * (1 + 1e-9)
     st = 2; tau = 0.0; ns = 0
     if nk < KN.shape[0]: _knot(KN, nk, tau, y, a, lam, eta); nk += 1
     while ns < 600:
@@ -281,7 +281,7 @@ def kerr_knots(x, d, l, opt, KN, nk):
             o = y.copy(); K.horner(C, h, o)
             while o[0] > uh * 1.02 and y[0] < uh * 0.9:
                 h *= 0.6; K.horner(C, h, o)
-        cap = o[0] >= uh * 0.985
+        cap = (o[0] >= up and o[1] > 0) or o[0] >= uh * 0.9999
         out = (not cap) and o[0] <= uo and o[1] < 0
         if out:
             hh = h * min(1.0, (y[0] - uo) / max(y[0] - o[0], 1e-300))

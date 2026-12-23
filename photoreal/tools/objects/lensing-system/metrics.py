@@ -26,7 +26,7 @@ def kerr_start(x, d, a):
     r = math.sqrt(x[0] ** 2 + x[1] ** 2 + x[2] ** 2)
     n = x / r
     ct = n[2]
-    st2 = max(1 - ct * ct, 1e-28)
+    st2 = max(n[0] * n[0] + n[1] * n[1], 1e-28)      # not 1 - ct^2: that loses every digit near the spin axis
     st = math.sqrt(st2)
     ph = np.array([-n[1] / st, n[0] / st, 0.0]) if st > 1e-13 else np.array([0.0, 1.0, 0.0])
     th = np.array([ph[1] * ct, -ph[0] * ct, -st])
@@ -172,7 +172,7 @@ def kerr_place(y, a, lam, eta, ur):
     n = np.array([c * y[2] - s * y[3], s * y[2] + c * y[3], y[4]])
     n /= math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
     w = np.array([c * y[5] - s * y[6], s * y[5] + c * y[6], y[7]])
-    ct = n[2]; st2 = max(1 - ct * ct, 1e-28)
+    ct = n[2]; st2 = max(n[0] * n[0] + n[1] * n[1], 1e-28)
     S = r * r + a * a * ct * ct
     D = max(r * r - 2 * r + a * a, 1e-12)
     A = (r * r + a * a) ** 2 - D * a * a * st2
@@ -186,12 +186,19 @@ def kerr_place(y, a, lam, eta, ur):
 
 
 @njit(**FM)
+def u_photon(a):
+    """1/r of the innermost photon orbit. A ray going inward past it never turns, so it is captured: exact, and
+    earlier than waiting for the horizon (which at spin 0.998 lies only 1% further in)."""
+    return 0.5 / (1 + math.cos(2 / 3 * math.acos(-min(abs(a), 1.0))))
+
+
+@njit(**FM)
 def kerr_ray(x, d, a, N, rout, method, tol, maxn):
     """Trace to r = rout outward, or capture. Returns status(0 out, 1 captured, 2 gave up), x, d,
     evaluations (steps), E at start, lam, eta."""
     y, lam, eta, E = kerr_start(x, d, a)
     uh = 1 / (1 + math.sqrt(1 - a * a))
-    uo = 1 / rout
+    uo = 1 / rout; up = u_photon(a) * (1 + 1e-9)
     steps = 0
     st = 2
     while steps < maxn:
@@ -204,7 +211,7 @@ def kerr_ray(x, d, a, N, rout, method, tol, maxn):
             while o[0] > uh * 1.02 and y[0] < uh * 0.9:
                 h *= 0.6; horner(C, h, o)
         steps += 1
-        if o[0] >= uh * (0.998 if method == 0 else 0.98):
+        if o[0] >= up and o[1] > 0 or o[0] >= uh * 0.9999:
             st = 1; break
         if o[0] <= uo and o[1] < 0:
             # Newton onto u = 1/rout using the step's own polynomial
