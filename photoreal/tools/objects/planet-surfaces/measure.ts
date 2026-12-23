@@ -68,3 +68,11 @@ if (process.argv[1]?.endsWith('measure.ts')) {
     for (const [n, f] of T[k]!) console.log(k, n, [1, 5, 17, 100, 1000].map(b => { const r = slopes(k, b, f, 24, 30); return `${b} m: ${r.slope.toFixed(1)} (95%: ${r.p95.toFixed(0)}, rms ${r.dev.toPrecision(2)} m)`; }).join('  '));
   }
 }
+if (process.argv[1]?.endsWith('measure.ts') && process.argv[2] === 'charts') {
+  // everything charts.py draws, as JSON
+  const { dayCurve } = await import('./heat.ts'), sizes = [100, 200, 500, 1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5], bases = [2, 5, 17, 50, 170, 500, 1500];
+  const T = dayCurve({ flux: 1361, albedo: 0.11, day: 2.55e6, lat: 0, steps: 4000, days: 5 }), e = prepare(WORLDS.earth);
+  console.log(JSON.stringify({ sizes, moon: counts('moon', sizes), mars: counts('mars', sizes), bases,
+    highland: bases.map(b => slopes('moon', b, m => m[F.flood]! < 0.05, 24, 30).slope), mare: bases.map(b => slopes('moon', b, m => m[F.flood]! > 0.98, 24, 30).slope),
+    day: Array.from({ length: 200 }, (_, i) => T[i * 20]!), earthT: [...e.zonal!.T], oceanT: [...prepare(WORLDS.ocean).zonal!.T] }));
+}

@@ -83,11 +83,11 @@ export class Scene {
   }
   cloud(d: V3, fp: number): number {
     const w = this.w, T = w.zonal ? 0 : 0, s = w.seed + 500; void T; const lat = Math.asin(clamp(d[2], -1, 1)) * 57.3, tm = this.v.time * 1e-6;
-    const sw: V3 = [d[0] + 0.035 * noise(d[0] * 5, d[1] * 5, d[2] * 5 + tm, s) + 0.012 * noise(d[0] * 17, d[1] * 17, d[2] * 17, s + 1), d[1] + 0.035 * noise(d[0] * 5 + 7, d[1] * 5, d[2] * 5 + tm, s + 2) + 0.012 * noise(d[0] * 17, d[1] * 17 + 5, d[2] * 17, s + 3), d[2]];
+    const sw: V3 = [d[0] + 0.035 * noise(d[0] * 5, d[1] * 5, d[2] * 5 + tm, s) + 0.006 * noise(d[0] * 17, d[1] * 17, d[2] * 17, s + 1), d[1] + 0.035 * noise(d[0] * 5 + 7, d[1] * 5, d[2] * 5 + tm, s + 2) + 0.006 * noise(d[0] * 17, d[1] * 17 + 5, d[2] * 17, s + 3), d[2]];
     let v = 0.75 * noise(sw[0] * 4, sw[1] * 4, sw[2] * 8, s + 4) + 0.55 * noise(sw[0] * 11, sw[1] * 11, sw[2] * 15, s + 5), l = 1 / 26, a = 0.42;
     for (let o = 0; o < 9; o++, l *= 0.47, a *= 0.76) { const k = shown(l * w.R, fp); if (k <= 0) break; v += k * a * noise(sw[0] / l, sw[1] / l, sw[2] / l, s + 10 + o); }
     const belt = 0.55 * Math.exp(-(((lat - 6) / 9) ** 2)) + 0.75 * Math.exp(-(((Math.abs(lat) - 55) / 17) ** 2)) - 0.75 * Math.exp(-(((Math.abs(lat) - 24) / 10) ** 2));
-    const c = Math.max(0, v + belt - 0.3); return 1.1 * c + 5.5 * c ** 3;
+    const c = Math.max(0, v + belt - 0.16); return 1.1 * c + 5.5 * c ** 3;
   }
   /** Light leaving the ground at p toward -d. */
   shade(p: V3, d: V3, fp: number, out: Float64Array, rnd: Rand): void {
@@ -138,7 +138,7 @@ export class Scene {
   /** Reflectance of the ground at this place, and how rough and soil-like it is. */
   ground(p: V3, u: V3, alt: number, tan: number, ch: Float64Array, fp: number, alb: Float64Array): Ground {
     const w = this.w, m = this.mats, n = this.n, k = GROUND, s = w.seed + 800; k.soil = false; k.rough = 0.02; k.surge = 1.6; k.width = 0.06;
-    let mot = 0; { let l = 40000, a = 0.5; for (let o = 0; o < 9; o++, l /= 6, a *= 0.93) { const q = shown(l, fp); if (q <= 0) break; mot += q * a * noise(p[0] / l, p[1] / l, p[2] / l, s + o); } }
+    let mot = 0; { let l = 1.44e6, a = 0.55; for (let o = 0; o < 14; o++, l /= 3.1, a *= 0.92) { const q = shown(l, fp); if (q <= 0) break; mot += q * a * noise(p[0] / l, p[1] / l, p[2] / l, s + o); } }
     const put = (x: Float64Array, q: number) => { for (let i = 0; i < n; i++) alb[i] = alb[i]! + (x[i]! - alb[i]!) * q; }, set = (x: Float64Array) => { for (let i = 0; i < n; i++) alb[i] = x[i]!; }, mul = (q: number) => { for (let i = 0; i < n; i++) alb[i]! *= q; };
     switch (w.kind) {
       case 'earth': {
@@ -219,7 +219,7 @@ export class Scene {
     const hazeOver = (t0: number, t1: number) => { AC.fill(0); TC.fill(1); let first = true; for (const l of this.lights) { this.air!.segment(o, d, t0, t1, l.dir, HZ, HT, 24); for (let i = 0; i < n; i++) { AC[i]! += HZ[i]! * l.E[i]!; if (first) TC[i] = HT[i]!; } first = false; } for (let i = 0; i < n; i++) L[i] = AC[i]! + TC[i]! * L[i]!; };
     if (tc > 0 && tau > 0.01) {
       hazeOver(tc, end); const p = mad(o, d, tc), u = unit(p), mu = dot(u, sun.dir), below = len(o) < w.R + 4500, g = tau * 0.15; let refl = g / (1.6 + g); const cov = 1 - Math.exp(-tau * 1.2 / Math.max(Math.abs(dot(u, d)), 0.25));
-      const slope = tau - this.cloud(unit(mad(p, sun.dir, 9000 + 2 * alpha * tc)), Math.max(alpha * tc, 1500)); refl *= clamp(1 + 0.05 * slope, 0.72, 1.2); if (below) refl = Math.max(0.12, 1 - refl) * 0.55;
+      const slope = tau - this.cloud(unit(mad(p, sun.dir, 9000 + 2 * alpha * tc)), Math.max(alpha * tc, 1500)); refl *= clamp(1 + 0.018 * slope, 0.8, 1.12); if (below) refl = Math.max(0.12, 1 - refl) * 0.55;
       this.air.sun(w.R + 6000, mu, TS, sun.radius); this.air.skyE(mu, SK); for (let i = 0; i < n; i++) L[i] = L[i]! * (1 - cov) + cov * E[i]! / Math.PI * (Math.max(mu, 0) * TS[i]! * refl * 1.6 + SK[i]! * 0.6); hazeOver(0, tc);
     } else hazeOver(0, end);
     for (let i = 0; i < n; i++) out[i] = L[i]!; return t;
