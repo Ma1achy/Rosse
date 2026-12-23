@@ -3,7 +3,7 @@ use crate::{kinds::*, life::Cover, m::*, pattern::gather, place::*, rule::*, sha
 /// The strongest three kinds of a layer in a cell, with their shares.
 pub type Top = [(u16, f32); 3];
 #[derive(Clone)] pub struct Cell { pub p: Place, pub cov: Cover, pub top: [Top; 9], pub floor: f32, pub under: [f32; 3], pub coat: f32, pub bloom: f32, pub sit: f32, pub fungi: f32, pub best: [f32; 9] }
-pub struct Field { pub shape: Shape, pub cells: Vec<Cell>, /** bog: 1 on hummocks, 0 in pools */ pub back: Vec<Back> }
+pub struct Field { pub shape: Shape, pub cells: Vec<Cell>, pub back: Vec<Back>, /** bog: how much the moss has raised (+) or drowned (-) the ground, m; empty where there is none */ pub lift: Vec<f32>, /** level of the water in its pools, m */ pub level: Vec<f32> }
 /// What a land says of a point besides its shape. `s` comes filled from the maps.
 pub type Fill<'a> = dyn Fn(&mut Spot, f64, f64, f32) + Sync + 'a;
 pub fn tops(m: &Mix) -> [Top; 9] { let ks = all(); let mut t = [[(u16::MAX, 0f32); 3]; 9]; for i in 0..ks.len() { let s = m.share[i]; if s <= 0.0 { continue } let q = &mut t[ks[i].layer as usize]; if s > q[2].1 { q[2] = (i as u16, s); if q[2].1 > q[1].1 { q.swap(1, 2) } if q[1].1 > q[0].1 { q.swap(0, 1) } } } t }
@@ -31,7 +31,8 @@ impl Field {
             }
             let near = tree.blur(3.0f32.max(dx)); let round = tree.blur(9.0f32.max(dx)); let nl = need.blur(6.0f32.max(dx)); let nu = any.blur(2.2f32.max(dx)); for k in 0..nn { let t = if let Some(c) = crowns { let (x, y) = shape.h.xy(k); c.at(x, y) } else { near.v[k] }; back[k] = Back { shade: t, wood: round.v[k].max(t * 0.7), needle: nl.v[k], nurse: nu.v[k], sponge: soft.v[k] } }
         }
-        Field { shape, cells, back }
+        let (mut raise, mut level) = (vec![], vec![]); if hum.iter().any(|h| h.abs() > 0.02) { let mean = shape.h.blur(5.0f32.max(dx)); let b = shape.h.like(hum.clone()).blur(0.16f32.max(dx * 0.8)); raise = (0..nn).map(|k| { let h = b.v[k]; (mean.v[k] - shape.h.v[k]) * h.abs().min(1.0) + if h > 0.0 { 0.24 * h.powf(0.6) } else { 0.42 * h } }).collect(); level = (0..nn).map(|k| if hum[k] < 0.35 && hum[k] != 0.0 { mean.v[k] - 0.07 } else { f32::NAN }).collect() }
+        Field { shape, cells, back, lift: raise, level }
     }
     /// The cell a point lies in.
     pub fn near(&self, x: f64, y: f64) -> &Cell { let h = &self.shape.h; let q = |t: f64| ((t / h.dx as f64) as isize).clamp(0, h.n as isize - 1) as usize; &self.cells[q(y - h.y0) * h.n + q(x - h.x0)] }

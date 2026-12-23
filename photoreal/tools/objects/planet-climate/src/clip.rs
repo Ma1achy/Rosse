@@ -15,9 +15,6 @@ impl Clip {
 pub fn blend(a: &[&Look], w: &[f32]) -> Look { let mut o = Look::default(); let mut n = [0f32; 3]; for (l, &k) in a.iter().zip(w) { o.h += l.h * k as f64; n = mad(n, l.n, k); o.refl = ca(o.refl, l.refl, k); o.bed = ca(o.bed, l.bed, k * l.water); o.water += l.water * k; o.temp += l.temp * k; o.tree += l.tree * k; o.tall += l.tall * k; o.rough += l.rough * k; o.open += l.open * k; o.foam += l.foam * k; } if o.water > 0.0 { o.bed = cs(o.bed, 1.0 / o.water) } o.n = unit(n); o }
 
 fn four(s: optics::S) -> C { [s[0], s[1], s[2], s[4]] }
-impl Site {
-    pub fn read(p: &str) -> Site { let b = std::fs::read(p).unwrap_or_else(|e| panic!("{p}: {e}")); assert_eq!(&b[..4], b"SITE"); let i = |o: usize| i32::from_le_bytes(b[o..o + 4].try_into().unwrap()) as usize; let f = |o: usize| f64::from_le_bytes(b[o..o + 8].try_into().unwrap()); let n = i(4); let d = [f(16), f(24), f(32)]; let r = (d[0] * d[0] + d[1] * d[1]).sqrt(); let e = [-d[1] / r, d[0] / r, 0.0]; let mut o = 48; let mut v = vec![]; for _ in 0..i(40) { let half = f(o); o += 8; let mut take = || { let a: Vec<f32> = b[o..o + 4 * n * n].chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect(); o += 4 * n * n; a }; let (h, a, water, ice) = (take(), take(), take(), take()); let a = corridor(&h, &a, &water, n, half); v.push(Patch { n, half, h, a, water, ice }) } Site { d, e, n: dcross(d, e), p: v } }
-}
 impl Clip {
     /// Makes all squares round a place. `near`: within this many metres of the middle, trees are left to the real plants. The heights and tree places depend on nothing but the place; month only on the shares.
     pub fn bake(pl: &Planet, d: D3, size: usize, first: f64, grow: f64, last: f64, month: f32, near: f64, burnt: f32, domes: bool, low: f64) -> Clip {
@@ -51,11 +48,3 @@ pub fn look_at2(pl: &Planet, d: D3, fp: f64, month: f32, g: Ground, burnt: f32) 
     for k in 0..2 { let mut t = c; t.needle = k as f32; if k == 1 { t.leaf = 1.0; t.turn = 0.0 } else { let b = (1.0 - c.needle).max(0.05); t.leaf = (1.0 - (1.0 - c.leaf) / b).clamp(0.0, 1.0); t.turn = (c.turn / b).min(1.0) } let mut w = optics::wood(&t, red); let hold = c.snow * (0.62 * smooth(273.5, 268.0, c.temp) * k as f32 + 0.13); w = optics::mixs(w, optics::white(&c), hold); w = optics::mixs(w, optics::soot(), c.char_ * 0.3); x.crown[k] = four(w); } x.snowdeep = 0.0; let _ = cl; (l, x)
 }
 
-/// How much of a cell lies in the wet strip beside a stream, 0..1, with standing water near the bank. The strip is as wide as the stream is big: 25 m to each side where it drains
-/// 1 km2, growing with the 0.35 power (OURS; from 25 m on brooks to some km on great flood plains), and ends where the ground stands higher than a few metres above the stream.
-/// A cell wider than the strip gets only its share, so coarse and fine squares hold the same riverside land.
-fn corridor(h: &[f32], a: &[f32], water: &[f32], n: usize, half: f64) -> Vec<f32> {
-    let dx = (2.0 * half / n as f64) as f32; let floor = ln(dx * dx * 6.0) * 1.442695; let mut o = vec![0f32; n * n];
-    for y in 0..n { for x in 0..n { let i = y * n + x; let k = a[i]; if k < 20.0 || k < floor { continue } let w = 25.0 * exp((k - 19.93) * 0.35 * 0.6931); if 2.0 * w <= dx { o[i] = o[i].max(2.0 * w / dx); continue } let r = ((w / dx).ceil() as i32).min(260); let skip = (r / 7).max(1); if (x as i32 + y as i32) % skip != 0 { continue } let rise = 2.5 + 0.030 * w; for b in -r..=r { let q = y as i32 + b; if q < 0 || q >= n as i32 { continue } for c in -r..=r { let p = x as i32 + c; if p < 0 || p >= n as i32 { continue } let d = ((b * b + c * c) as f32).sqrt() * dx / w; if d >= 1.0 { continue } let j = q as usize * n + p as usize; let up = (h[j] - h[i]).max(0.0) / rise; let f = (1.0 - d * d) * exp(-up * up); if f > o[j] { o[j] = f } } } } }
-    for i in 0..n * n { if water[i] > 0.5 { o[i] = 1.0 } } o
-}
