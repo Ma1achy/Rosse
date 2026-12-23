@@ -101,3 +101,16 @@ it('fills the meter itself when a detector-only frame meters the image again', (
   autoExposurePass.encode(enc, ctx);      // the reduction emptied those bins
   expect(log).toEqual(['adapt', 'histogram', 'adapt']);
 });
+
+it('frees every buffer of a pyramid with filter layers and uploads no unread kernel', () => {
+  const { device: d, live } = device();
+  const { camera, survey } = TELESCOPE_PRESETS.jwst;
+  const pass = new TelescopePass(d, 512, 512);
+  const supplements = [{ wavelengths: [1.5, 1.5, 1.5], narrow: false }] as unknown as Parameters<TelescopePass['prepare']>[0]['supplements'];
+  pass.prepare({ ...TELESCOPE_PRESETS.jwst, camera, survey, supplements });
+  expect(pass.activePyramid).toBeDefined();
+  const { hfRadius } = pass.activePyramid!;
+  expect([...live].filter(b => b.size === 12 * (2 * hfRadius + 1) ** 2)).toHaveLength(0);
+  pass.destroy();
+  expect(live.size).toBe(0);
+});

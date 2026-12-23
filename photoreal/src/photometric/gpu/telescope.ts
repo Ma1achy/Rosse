@@ -446,7 +446,8 @@ export class TelescopePass {
     const kept = new Map<string, GPUBuffer>();
     const work = (role: string, size: number, fill?: () => Float32Array<ArrayBuffer>) => {
       const key = role + ':' + size;
-      let buffer = this.pool.get(key);
+      // Layers of one plan run in turn and share their planes.
+      let buffer = kept.get(key) ?? this.pool.get(key);
       if (!buffer) {
         buffer = create(size);
         if (fill) device.queue.writeBuffer(buffer, 0, fill());
@@ -927,8 +928,11 @@ export class TelescopePass {
       const { levels, rcCoarsest, useStockhamCoarsest, coreRadii, hfRadius, sumsRadius, sumsStride, interiorMassAA } = pyr;
       const otfBufs = pyr.otfs64.map((a) => upload(a));
       const sumsBuf = upload(pyr.sumsAA);
-      const exactKBuf = upload(pyr.exactKernel);
-      if (isPrimary) {
+      // Bright stars leave the raster only without filter layers
+      // (extractBrightStarsPass), and nothing else reads the exact kernel.
+      const gather = isPrimary && !this.layers;
+      const exactKBuf = gather ? upload(pyr.exactKernel) : dummy;
+      if (gather) {
         this.pyrSumsExactBuf = upload(pyr.sumsExact);
         this.pyrEnvKBuf = upload(pyr.envK);
       }
@@ -1060,7 +1064,7 @@ export class TelescopePass {
       }
 
       // 4. Dedicated high-occupancy bright-star exact-kernel gather on primary native level
-      if (isPrimary) {
+      if (gather) {
         addPyr('brightGather', Math.ceil(width / 32), Math.ceil(height / 32), this.input, this.result, otfBufs[0]!, dummy, {
           srcW: width, srcH: height, dstW: width, dstH: height,
           srcStride: this.stride, dstStride: width, padCells: 0, coarsePadCells: 0,
