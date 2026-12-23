@@ -115,7 +115,7 @@ What procedural versions usually get wrong: a painted ball with a hard edge; fal
 Each S(k, time) is split over a band into a few products U(k) V(time) (1 to 9 terms, 0.4% cut). Each U gives one lattice volume; V weights samples along the ray. Three scalars hold the sky:
 
 - **T**, the full line-of-sight source (temperature, gravity, Doppler, changing gravity);
-- **psi_E**, whose second spin derivative is Q + iU, so polarisation is local and has no seams;
+- **psi_E**, whose second spin derivative is -(Q + iU), so polarisation is local and has no seams;
 - **phi**, whose gradient bends the view.
 
 **How far the link goes.**
@@ -187,7 +187,7 @@ Memory is computed from sizes. Costs are operation counts, not timings.
 
 **Build order.** 1. mean background and dust floor; 2. tables; 3. sky map from the shared field; 4. dipole and instrument channels; 5. cluster shadow; 6. foreground emission; 7. layer pages and flight; 8. finer pages and polarisation.
 
-**Settings.** Reference, default and cheap are in `layer.view(quality=)`. Steps per ray from 300 Mpc: 127, 62, 31. `quality.png` shows them with differences raised 30 times. Two things did the work: because time depends on place in the frozen world, all the time terms and noise bands collapse into three baked numbers; and steps follow the mean free path.
+**Settings.** Reference, default and cheap are in `layer.view(quality=)`. Steps per ray from 300 Mpc: 127, 62, 31. `quality.png` shows them with differences raised 30 times: the default differs from the reference by 0.7% of white on average and looks the same; the cheap one differs by 1.9% and **shows faint contour rings**, so it needs a per-pixel start offset (blue noise, already in the engine) before use. Motion was judged only on the default setting. Two things did the work: because time depends on place in the frozen world, all the time terms and noise bands collapse into three baked numbers; and steps follow the mean free path.
 
 ## 7. What is exact and what is not
 
@@ -203,7 +203,11 @@ Memory is computed from sizes. Costs are operation counts, not timings.
 | Whole-sky detail above l about 600 to 1000 | partly, then wholly, random |
 | Galaxy in front, merger shapes | stand-ins |
 
-Tests: `pytest test_cmb.py`, 12 checks, all pass, 46 s.
+Tests: `pytest test_cmb.py`, 14 checks. They run apart (`-k`), each under a minute.
+
+Bugs the checks caught, worth guarding against in the GPU version: rays lying exactly in a page face lost their light (a one-pixel seam down a meridian); the polarisation operator had the wrong sign, which turns every direction by 90 degrees and is invisible except in the T-E correlation; mirrored patch edges made the polarisation 2.5 times too strong; an underflow guard in the harmonic check hid 10% of the power.
+
+Close patch, measured: rms temperature 102 uK (theory 101 above l = 30), rms polarisation 6.3 uK (theory 6.4), B under 2.5% of E in power. Kernel power across band overlaps is right to 4%; the ripple comes from cutting kernels at 28 cells.
 
 ## 8. Passes
 
@@ -214,6 +218,7 @@ See `rounds/` on the images branch.
 3. Sampling at the middle of each step removed the arcs; colour still tan.
 4. Film curve given the slope of a real print: ember to yellow to white. Kept.
 5. Finer pages for the middle distance; softer limit on ripples inside the fog.
+6. The view along the layer, five rounds: page edges showed as a flat-topped horizon, then pale colour from too much gain; fixed with wider pages, less gain and a stated 2500 K mean.
 
 What still gives it away: close to the wall there is nothing small to focus on, so stills look like an out-of-focus photograph. That is the truth of the gas. Motion helps, because near clouds slide over far ones. A next pass could try polarised light seen through a filter, or the slow swelling of sound waves as the clock runs.
 

@@ -84,15 +84,17 @@ def patch_dirs(center, w, h, deg):
 
 
 def polarise(psi, pix):
-    """Q, U on a small flat patch from the potential (x right, y up; Q > 0 along x)."""
-    k = 2 * np.pi * np.fft.fftfreq(2 * psi.shape[0], pix)[:, None], 2 * np.pi * np.fft.rfftfreq(2 * psi.shape[1], pix)[None]
-    a = np.concatenate([psi, psi[::-1]], 0)
-    a = np.concatenate([a, a[:, ::-1]], 1)            # mirror: no jump at the edges
-    f = sf.rfft2(a)
-    ky, kx = k
-    s = tuple(slice(0, n) for n in psi.shape)
-    xx, yy, xy = (sf.irfft2(-f * g, a.shape)[s] for g in (kx * kx, ky * ky, -kx * ky))
-    return xx - yy, 2 * xy
+    """Q, U on a small patch from the potential (x right, y up; Q > 0 along x).
+
+    Sixth-order local differences: nothing crosses the border but four cells of edge."""
+    from scipy.ndimage import correlate1d
+    d1 = np.array([-1, 9, -45, 0, 45, -9, 1]) / 60 / pix
+    d2 = np.array([2, -27, 270, -490, 270, -27, 2]) / 180 / pix**2
+    f = lambda a, k, ax: correlate1d(a, k, ax, mode="nearest")
+    xx, yy = f(psi, d2, 1), f(psi, d2, 0)
+    xy = -f(f(psi, d1, 1), d1, 0)               # rows run down
+    # minus: a wave with a positive source is polarised along its own direction
+    return yy - xx, -2 * xy
 
 
 @njit(parallel=True, fastmath=True)

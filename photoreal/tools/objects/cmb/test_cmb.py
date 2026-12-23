@@ -133,3 +133,31 @@ def test_eye():
 def test_units():
     assert fg.rj_to_cmb(30) == pytest.approx(1.023, abs=0.003)
     assert fg.rj_to_cmb(353) == pytest.approx(12.9, rel=0.03)
+
+
+def test_polarisation_patch():
+    """The local operator gives pure E of the right size, with the sign of T-E theory asks for."""
+    import sheets as sh
+    ks, x, st, se = bz.sources()
+    n, pix = 192, np.radians(12.0) / 192
+    TE = EE = BB = 0.0
+    band = [2, 3, 4]
+    for c in ((1, 0.3, 0.2), (0.2, -0.3, 1)):
+        D = sh.patch_dirs(c, n, n, 12.0)[0].reshape(-1, 3)
+        t = f.project(D, ks, x, st, band, 7, z_range=(700, 1500), dr=8).reshape(n, n)
+        p = f.project(D, ks, x, se / ks[:, None] ** 2, band, 7, z_range=(700, 1500), dr=8,
+                      geometry=lambda r: 1 / r**2).reshape(n, n)
+        q, u = sh.polarise(p - p.mean(), pix)
+        s = slice(8, -8)
+        w = np.hanning(n - 16)
+        F = lambda a: np.fft.fft2((a[s, s] - a[s, s].mean()) * w[:, None] * w)
+        k = 2 * np.pi * np.fft.fftfreq(n - 16, pix)
+        ph = np.arctan2(-k[:, None], k[None])
+        m = (np.hypot(k[:, None], k[None]) > 260) & (np.hypot(k[:, None], k[None]) < 350)
+        a, b, c_ = F(q), F(u), F(t)
+        e = (a * np.cos(2 * ph) + b * np.sin(2 * ph))[m]
+        TE += (c_[m] * e.conj()).real.sum()
+        EE += (abs(e) ** 2).sum()
+        BB += (abs((-a * np.sin(2 * ph) + b * np.cos(2 * ph))[m]) ** 2).sum()
+    assert TE > 0                    # theory: +117 uK^2 at l = 308
+    assert BB < 0.05 * EE

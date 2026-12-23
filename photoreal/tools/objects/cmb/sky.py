@@ -1,7 +1,7 @@
 """The seeded sky: temperature, polarisation potential and lensing potential.
 
-Three scalars hold everything. T is dT/T. Q + iU is the second spin derivative
-of psiE, so polarisation is local and seamless. Deflection is grad phi.
+Three scalars hold everything. T is dT/T. Q + iU is minus the second spin
+derivative of psiE, so polarisation is local and seamless. Deflection is grad phi.
 Scales of noise bands 0..top come from the shared field; the rest, when asked
 for, is drawn at random from the missing part of the spectrum.
 """
@@ -24,7 +24,7 @@ def temperature(D, top, seed=SEED, obs=(0, 0, 0), say=None, bottom=0):
 
 
 def psi_e(D, top, seed=SEED, obs=(0, 0, 0), say=None):
-    """Scalar whose spin-raised second derivative is Q + iU (as dT/T)."""
+    """Scalar whose spin-raised second derivative is -(Q + iU), as dT/T."""
     ks, x, _, se = bz.sources()
     s = se / ks[:, None] ** 2
     g = lambda r: 1 / r**2

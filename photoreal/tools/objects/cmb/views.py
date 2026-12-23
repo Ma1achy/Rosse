@@ -308,13 +308,21 @@ def bands():
     rng = np.random.default_rng(4)
     for f, beam, noise in fg.CHANNELS:
         s = cmb + sum(fg.emission(col, f).values()) * 1e6
-        s = sh.smooth(s, max(beam, 14.0), 767)
+        if beam > 15:                     # narrower beams are lost in this map's 14 arcmin cells
+            s = sh.smooth(s, beam, 767)
         # white noise of the survey on this pixel, deg^2 from the ring spacing
         px = np.degrees(np.pi / n) * np.degrees(2 * np.pi / g.nlon) * np.sqrt(1 - g.mu**2)[:, None]
         s = s + rng.normal(size=s.shape) * noise / np.sqrt(np.maximum(px, 1e-4))
-        im = sh.wide_scale(sh.lookup(s, D, 1)) * a + bk * (1 - a)
-        im = np.concatenate([im, np.broadcast_to(bk, (56, w, 3))])
-        tiles.append(eye.label(im, [(w // 2, w // 2 + 8, f"{f} GHz   beam {beam:.0f}'   noise {noise:.2g} uK deg", 24, INK, "ma")]))
+        s = sh.lookup(s, D, 1)
+        note = f"noise {noise:.2g} uK deg"
+        if f > 400:                       # dust channels in intensity, as surveys give them
+            k = {545: 58.04, 857: 2.27}[f]
+            im = sh.wide_scale(s * k * 1e-6, lin=0.6, top=400.0)
+            note = f"noise {noise * k * 1e-3:.2g} kJy/sr deg, scale 0 to 400 MJy/sr"
+        else:
+            im = sh.wide_scale(s)
+        im = np.concatenate([im * a + bk * (1 - a), np.broadcast_to(bk, (56, w, 3))])
+        tiles.append(eye.label(im, [(w // 2, w // 2 + 8, f"{f} GHz   beam {beam:.0f}'   {note}", 24, INK, "ma")]))
     eye.save(f"{OUT}/bands.png", np.concatenate([np.concatenate(tiles[i:i + 3], 1) for i in (0, 3, 6)]))
 
 
@@ -326,11 +334,14 @@ def patch_maps(w=1920, h=1080):
     pix = np.radians(P.DEG) / P.W
     q, u = sh.polarise(e - e.mean(), pix)
     gy, gx = np.gradient(l, pix)                # rows run down
-    j, i = np.mgrid[0:h, 0:w] / (w / P.W) - 0.25
+    m = 10                                      # cells trimmed from each side
+    s = (P.W - 2 * m) / w
+    j, i = np.mgrid[0:h, 0:w] * s
+    j, i = j + (P.H - h * s) / 2, i + m
     at = lambda a: map_coordinates(a, [j, i], order=3, mode="nearest")
     dx, dy = at(gx) / pix, at(gy) / pix
     lens = lambda a: map_coordinates(a, [j + dy, i + dx], order=3, mode="nearest") * sh.UK
-    return lens(t), lens(q), lens(u), at(l), np.degrees(P.DEG and np.radians(P.DEG)) / w
+    return lens(t), lens(q), lens(u), at(l), P.DEG * s / P.W
 
 
 def patch_sheet():
@@ -348,9 +359,9 @@ def patch_sheet():
     noise = gaussian_filter(noise, 0.8)
     tx = sh.lic(noise, ang, 26)
     tx = (tx - tx.mean()) / tx.std()
-    s = np.clip(P / 9.0, 0, 1)
+    s = np.clip(P / 11.0, 0, 1)
     im = sh.scale(t - t.mean(), 300)
-    im = np.clip(im * (1 + 0.26 * s * tx)[..., None] + 0.03 * (s * tx)[..., None], 0, 1)
+    im = np.clip(im * (1 + 0.16 * s * tx)[..., None] + 0.02 * (s * tx)[..., None], 0, 1)
     im[h - 50:h - 44, 40:40 + bar] = 0.05
     eye.save(f"{OUT}/patch-polarised.png", eye.label(im, [(40, h - 92, "1 degree", 26, INK, "la")]))
     print("rms T, P uK", t.std(), np.sqrt((P**2).mean()))
