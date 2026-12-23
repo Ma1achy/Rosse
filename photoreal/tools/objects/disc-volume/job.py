@@ -7,7 +7,7 @@ import link, shots as S, march as X, model as M, sky as K, develop as V, feed as
 
 
 def scene(p):
-    d = M.Disc(**{**({} if p.get('own') else S.HERO), **p.get('disc', {})}); k = dict(p.get('scene', {})); f = p.get('feed')
+    d = M.Disc(**{**({} if p.get('own') else S.STATES[p.get('state', 'thin')]), **p.get('disc', {})}); k = dict(p.get('scene', {})); f = p.get('feed')
     if f: k['feed'] = (FD.companion if f['kind'] == 'star' else FD.debris)(d, **f['args'])
     return X.Scene(d, **k)
 
@@ -17,7 +17,7 @@ def main(out, job, limit=1e9):
     for p in json.load(open(job)):
         n, w, ss, N = p['name'], p.get('w', 1600), p.get('ss', 2), p.get('strips', 12); h = p.get('h', w * 9 // 16)
         if os.path.exists(f'{out}/{n}.npz'): continue
-        v = dict(S.VIEWS[p['view']] if isinstance(p['view'], str) else p['view']); eye = X.orbit_eye(v.pop('dist'), v.pop('inc'), v.pop('az', 90.)); at = np.array(v.pop('look', (0, 0, 0)), float); key = json.dumps([p.get(k) for k in ('own', 'disc', 'scene', 'feed')], sort_keys=True); F = [f'{out}/st/{n}-{k}.npz' for k in range(N)]
+        v = dict(S.VIEWS[p['view']] if isinstance(p['view'], str) else p['view']); eye = X.orbit_eye(v.pop('dist'), v.pop('inc'), v.pop('az', 90.)); at = np.array(v.pop('look', (0, 0, 0)), float); key = json.dumps([p.get(k) for k in ('own', 'state', 'disc', 'scene', 'feed')], sort_keys=True); F = [f'{out}/st/{n}-{k}.npz' for k in range(N)]
         for k, f in enumerate(F):
             if os.path.exists(f): continue
             if time.time() - t0 > float(limit): sys.exit(7)
@@ -29,9 +29,9 @@ def main(out, job, limit=1e9):
             if not os.path.exists(f):
                 if time.time() - t0 > float(limit): sys.exit(7)
                 if old[0] != key: old = key, scene(p)
-                q = X.edges(im, V.meter(im, p.get('dev', {}).get('ev', 2.4))); e = old[1].shoot(eye + at, look=-eye, w=w, h=h, ss=more, todo=q, **v, **p.get('shoot', {}))[1]; np.savez(f, q=q, im=e[0], tr=e[1], cn=e[4])
+                q = X.edges(im, S.tone(im, p)['exposure']); e = old[1].shoot(eye + at, look=-eye, w=w, h=h, ss=more, todo=q, **v, **p.get('shoot', {}))[1]; np.savez(f, q=q, im=e[0], tr=e[1], cn=e[4])
             e = np.load(f); q = e['q']; im[q] = e['im'][q]; tr[q] = e['tr'][q]; F.append(f); print(n, f'edge pixels {q.mean():.3f}, {more * more} rays each')
-        np.savez(f'{out}/{n}.npz', im=im, sky=K.sky(D.astype(float), tr, float(z[0]['p']), stars), tr=tr.astype(np.float16), rec=rec); S.dev(out, n, **p.get('dev', {}))
+        np.savez(f'{out}/{n}.npz', im=im, sky=K.sky(D.astype(float), tr, float(z[0]['p']), stars), tr=tr.astype(np.float16), rec=rec); S.dev(out, n, **S.tone(im, p))
         for f in F: os.remove(f)
         print(n, f'{time.time() - t0:.0f} s, samples and knots a ray', (cn.sum(0)[:2] / (w * h * ss * ss)).round(), flush=True)
 

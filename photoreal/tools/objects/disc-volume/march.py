@@ -141,7 +141,7 @@ def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK):
                 w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - s * s * (F[26] + F[27] * s) * (1 - o[3])
             p = a / h
         if x > end and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
-            body = math.exp(lnprof(p, sk) + w) / h; above = body * h * column(p, sk) / math.exp(lnprof(p, sk))
+            body = math.exp(lnprof(p, sk)) * (F[28] + (1 - F[28]) * math.exp(w)) / h; above = body * h * column(p, sk) / math.exp(lnprof(p, sk))
             if F[17] > 0 and p > .8:                                           # over it a thin magnetised gas, hung in folded sheets
                 m = 1.0
                 if top > 0: w2 = F[13] * F[13]; m = (1 - F[12]) + F[12] * math.exp(-o[0] * o[0] / w2) * math.sqrt(1 + 2 / w2)

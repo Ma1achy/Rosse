@@ -56,10 +56,11 @@ def leaves(t0):
 
 class Disc:
     def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=None, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
-                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14., thin=1., balance=True):
+                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14., thin=1., floor=0., balance=True):
         """balance: lumps hide part of their own light, so lumpy gas must be hotter to lose its heat; measured ring by ring and given back as temperature.
         loss: a wind takes gas off on the way in, so the inflow outside rloss is lam (r/rloss)^loss and T falls as r^-(3-loss)/4, not r^-3/4.
         gap: opacity left, as a share, where gas is too cool for free electrons and too hot for dust (0: opacity does not follow temperature).
+        floor: share of the gas that is spread evenly between the lumps, so that lanes are darker streaks and not holes.
         soft: how fast gas thins past the start of the rim, e^(-soft (1-x)^2); small is a long soft end.
         thin: column falls as r^-thin outside 20 GM/c^2; a disc 1e5 GM/c^2 wide needs about .25 to stay opaque to its edge, as real ones are.
         sig_t: spread of ln T, one number or (inside 10, outside 40 GM/c^2)."""
@@ -79,7 +80,7 @@ class Disc:
         k = np.clip((r - 2.5 * ri) / (.9 * rout), 0, 1); sk = skin[0] + (skin[1] - skin[0]) * k * k * (3 - 2 * k)
         s.Z = H; H = s.H = H / (1 + sk * np.log(np.maximum(.24 * sk * s.tau, 1)))   # Z: where a smooth disc turns opaque; H: where its dense body ends
         s.R = np.stack([np.log(t), np.log(H), np.log(np.maximum(s.tau, 1e-12)), np.where(r < ri, .7, 1.) * sig[1], np.full(NR, st) if np.ndim(st) == 0 else st, sk], 1)
-        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99, gap, soft, 0, 0], float); s.F[26:] = SW.mass_norm(s.F)
+        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99, gap, soft, 0, 0, floor], float); s.F[26:28] = SW.mass_norm(s.F)
         # column 6: what keeps the mean of T^4. Column 7: T^4 added, over Teff^4, because thin gas radiates badly and must be hotter to lose the heat made in it (Hubeny 1990);
         # the depth before the rim taper; gas that falls inside the last stable orbit makes no heat and loses the excess over a tenth of that radius (a choice)
         t0 = np.maximum(tau_r, 1e-4); ex = 1 / (4 * t0); ex = np.where(r < ri, np.interp(ri * 1.001, r, ex) * np.exp(-np.clip((ri - r) / (.1 * ri), 0, 50)), ex)

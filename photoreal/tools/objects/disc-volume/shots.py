@@ -4,11 +4,18 @@ import numpy as np
 from PIL import Image
 import link, model as M, march as X, sky as K, develop as V
 
-HERO = dict(a=0., rout=26., loss=0., gap=0., sig_t=(.02, .02), sig=(.8, .95), slope=.40, irr=0., deta=.02, tear=.35, soft=.8, rim=.9, ridge=.25, haze=3e-3, cells=22, life=.9, born=2.6, warp=.3, tall=1.2, h=.045, skin=(.35, .5), tau=.75, m=4.5e10, lam=.0003, flare=0., hump=.12, seed=1)
-STATES = dict(thin=HERO)
+# Three states of a disc, each from published physics (docs/objects/disc-volume.md, "Three states"). Everything else is the same code.
+HERO = dict(m=4.5e10, lam=.0001, a=0., rout=26., tau=.4, h=.035, skin=(.35, .5), deta=.02, sig=(1.75, 1.55), sig_t=(.02, .02), floor=.06, cells=18, slope=.15, born=7., life=.9, warp=.3, tall=2., ridge=.45, hump=.02, tear=.35, soft=.8, rim=.9, haze=1e-3, irr=0., loss=0., gap=0., flare=0., seed=1)
+STATES = dict(thin=HERO,                                                                    # drained disc: little gas, seen through
+              opaque={**HERO, **dict(lam=.0006, tau=1500., h=.03, deta=.008, sig=(.2, 1.4), sig_t=(.04, .04), haze=8e-3, wisps=.85, fold=.45, slope=.35, cells=14, tear=.2, floor=0., skin=(.2, .45))},    # standard thin disc: smooth bright surface, glowing gas above
+              thick={**HERO, **dict(m=9e10, lam=.7, tau=300., h=.24, flare=-.25, rout=34., taper=.35, deta=.008, sig=(.5, .5), sig_t=(.16, .16), haze=1e-3, hump=.05, cells=9, slope=.6, born=4., tall=.4, skin=(.15, .2), rim=.9, soft=4., tear=.15)})     # near the Eddington limit: held up by its own light
+TONE = dict(a=.08, core=.006, near=.6, toe=0, film=1., deep=1.6)
+TONES = dict(thin=dict(at=8), opaque=dict(at=8), thick=dict(at=3.5, white=14000, contrast=1.6))      # `at`: how far over white the 99th percentile of the light sits; white: the kelvin the film calls white
+# how the film is set, the same for every visible-light picture
 OLD = dict(h=.1, m=6.6e10, lam=.0009, a=.7, rout=66., loss=.6, gap=.1, soft=3., slope=.42, sig=(.12, 1.05), sig_t=(.5, .22), life=.6, born=1.6, tau=700., skin=(.1, .42), flare=0., haze=5e-4, hump=.12, tall=1.8, cells=10, ridge=.6, seed=1, tear=.1)
 # azimuth 90 unless given
-VIEWS = dict(arc=dict(dist=60, inc=84, fov=36), arc2=dict(dist=60, inc=78, fov=30), ring=dict(dist=60, inc=80, fov=26), under=dict(dist=190, inc=88.6, fov=13), hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=225, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
+VIEWS = dict(v5=dict(dist=60, inc=85, fov=48), v30=dict(dist=75, inc=60, fov=44), v0=dict(dist=75, inc=4, fov=46), v_in=dict(dist=8.5, inc=80, fov=95), v_far=dict(dist=900, inc=72, fov=24),
+             arc=dict(dist=60, inc=84, fov=36), arc2=dict(dist=60, inc=78, fov=30), ring=dict(dist=60, inc=80, fov=26), under=dict(dist=190, inc=88.6, fov=13), hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=225, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
              near=dict(dist=24, inc=68, fov=74), far=dict(dist=500, inc=70, fov=24))
 _stars = None
 
@@ -26,6 +33,11 @@ def take(out, name, view, disc=None, w=480, h=None, ss=1, strips=1, stars=True, 
 
 def dev(out, name, tag='', **k):
     z = np.load(f'{out}/{name}.npz'); b, e = V.develop(z['im'], z['sky'] if z['sky'].ndim == 3 else None, **k); Image.fromarray(b).save(f'{out}/{name}{tag}.png'); return b
+
+
+def tone(im, p):
+    """How a picture is developed: the state's own film setting, then the job's. X-rays get neutral film."""
+    k = {**TONE, **TONES[p.get('state', 'thin')], **(dict(film=0., deep=1., white=0.) if p.get('scene', {}).get('band') == 'xeye' else {}), **p.get('dev', {})}; at = k.pop('at'); k.setdefault('exposure', V.high(im, at)); return k
 
 
 def grid(out, name, ims, cols=2):

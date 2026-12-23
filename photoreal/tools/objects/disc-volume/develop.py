@@ -37,9 +37,10 @@ def curve(x, contrast=1.2, sat=1., top=1., toe=.02, deep=1.5, film=0.):
     `deep`: ratios between the channels are raised to this power, as the colour couplers of film do (1 = as computed; a choice of look). Neutral light stays
     neutral and orange goes redder, where a lift in Oklab turned every orange into one amber. It eases off in the highlights."""
     x = np.maximum(x, 1e-9); l = (x @ LUMA)[..., None]; n0 = .6 * x.max(-1, keepdims=True) + .4 * l; n = n0 * n0 / (n0 + toe); p = n**contrast; y = p / (p + .18**contrast * (1 / .18 - 1))
+    warm = x[..., :1] >= x[..., 2:]; deep = np.where(warm, deep, 1.)       # couplers deepen warm light only: blue-white heat stays near white
     if film:                                             # each dye layer has its own curve, as in film: red fills first, then green, then blue, so growing light runs red, orange, yellow, white
         f = lambda v: v**contrast / (v**contrast + .18**contrast * (1 / .18 - 1)); m = x.max(-1, keepdims=True); z = f(m * (x / m)**deep * (n / n0))
-    if deep != 1: m = x.max(-1, keepdims=True); q = m * (x / m)**(deep * (1 - y**4) + y**4); x = q; n0 = .6 * m + .4 * (q @ LUMA)[..., None]
+    if np.any(deep != 1): m = x.max(-1, keepdims=True); q = m * (x / m)**(deep * (1 - y**4) + y**4); x = q; n0 = .6 * m + .4 * (q @ LUMA)[..., None]
     o = x / n0 * y; o = np.clip(o + .3 * np.maximum(o.max(-1, keepdims=True) - 1, 0), 0, 1)
     if film: o = (1 - film) * o + film * z
     return o if sat == 1 == top else lift(o, sat * (1 - y**5) + top * y**5)
@@ -73,9 +74,9 @@ def kelvin(t):
     c = U.rgb_of(U.blackbody_xyz(np.array([float(t)])))[0]; return balance((c / c.max())[None, None], 1.)
 
 
-def develop(im, sky=None, sky_ev=-7.6, ev=2.4, a=.01, exposure=None, soft=.5, white=0., gains=None, core=.0012, near=.8, **k):
+def develop(im, sky=None, sky_ev=-7.6, ev=2.4, a=.01, exposure=None, at=None, soft=.5, white=0., gains=None, core=.0012, near=.8, **k):
     """soft: spread (pixels, sigma) of the sharpest point the lens can make, put on before the film sees the light, so that very bright edges do not show stairs. sky_ev: where the mean sky sits, in stops from middle grey (free choice, always stated). Returns bytes, exposure."""
-    e = meter(im, ev) if exposure is None else exposure
+    e = exposure if exposure is not None else high(im, at) if at else meter(im, ev)
     if gains is None and white: gains = kelvin(white) if white > 100 else balance(im, white, e)      # over 100: kelvin
     if gains is not None: im = np.maximum(im @ gains.T, 0)
     x = im * e
