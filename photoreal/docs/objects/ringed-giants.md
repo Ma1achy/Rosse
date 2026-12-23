@@ -121,7 +121,7 @@ Paths under `photoreal/src/`. No second tree, no new renderer: a ring is one clo
 
 - **Weather maps.** Tracing was the biggest cost. Parcels are now traced on a grid half as fine and the noise made at full detail: 15 s became 3 s at 384 rows on four cores (measured, CPU). The change is 11 % of the map's own spread at that coarse size (`tests/compare_bake.py`); it was not measured at 2048 rows.
 - **One map serves every camera.** Earlier each picture traced its own pixels.
-- **Boulders.** Drawn from one pixel wide instead of a third of one. Later: height tested before crowding, thinner search slab, and planet light kept between frames. One 600 x 338 frame (4 rays a pixel) with all three went from 9.7 s to 6.4 s high up and from 17 s to 9.8 s among the boulders (measured, CPU, one run each).
+- **Boulders.** Drawn from one pixel wide instead of a third of one. Later a thinner search slab (gain not measured alone), then crowding read only for seats the ray can meet, and planet light kept between frames. With those last two, one 600 x 338 frame (4 rays a pixel) went from 9.7 s to 6.4 s high up and from 17 s to 9.8 s among the boulders (measured, CPU, one run each).
 - **Picture time** on four shared CPU cores at 2400 x 1500, nine rays a pixel: 20 to 60 s. This says nothing about a GPU.
 - **Not done:** the side-by-side of full and cheap settings with contrast raised 30 times, still and moving, that LOOK.md asks for.
 
@@ -134,6 +134,7 @@ Paths under `photoreal/src/`. No second tree, no new renderer: a ring is one clo
 5. `gain` and `sat` in `views.py` are small colour corrections made by eye on top of the solved columns, towards measured albedos.
 6. The dusk ground is a stand-in for `planet-land`.
 7. The boulder field ignores collisions, so some boulders overlap.
+8. **Boulders and fog are brighter than the sheet they replace**, by 14 % at 100 m, 16 % at 400 m, 6 % at 1.5 km, 0 % at 6 km and 24 % at 30 km (`tests/compare_handover.py`, one place, one straight-down view). The blend is spread from 90 to 25 km, so this shows as a slow drift and not a jump. Part of it is that the patch uses one depth while the real sheet has waves 10-30 km long. Next: read the depth at each radius inside the patch, and solve the crowding so that its mean light is kept, not only its mean depth.
 
 **Next pass should try:** edge waves and propellers with shadows at equinox; spokes; a bright patchy A ring at 1-10 km; solved hexagon; the arcs as they are today; the cheap-against-full comparison.
 
