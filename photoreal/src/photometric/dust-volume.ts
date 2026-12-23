@@ -199,7 +199,7 @@ export class DustVolume {
    * step. Off until its table has arrived.
    */
   private matched: {
-    table: GPUBuffer; places: GPUBuffer; params: GPUBuffer[]; rebuild: GPUComputePipeline; expand: GPUComputePipeline;
+    table: GPUBuffer; params: GPUBuffer[]; rebuild: GPUComputePipeline; expand: GPUComputePipeline;
     sum?: GPUBuffer; out?: GPUTexture; bgs: GPUBindGroup[]; expandBg?: GPUBindGroup; fresh: boolean;
     /** Pixels between rays, step length scale, rays across the repeating tile. */
     spacing: MatchedSpacing; step: number; across: number;
@@ -484,8 +484,9 @@ export class DustVolume {
     });
     // Blue-noise ranks that rotate the march's step offset per texel
     // (dv_jitter). A uniform: the march has no sampled-texture slot left.
+    // The solved places of matched rays follow the ranks (2 KiB).
     const ranks = blueNoiseRanks();
-    this.blue = device.createBuffer({ size: ranks.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.blue = device.createBuffer({ size: ranks.byteLength + 2048, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.blue, 0, ranks);
     const wanted = matchedRaysWanted();
     if (wanted) void this.loadMatched(shaders.matched, wanted.spacing, wanted.step);
@@ -525,9 +526,7 @@ export class DustVolume {
     const words = data.byteLength - 2048;
     const table = device.createBuffer({ label: 'matched rays weights', size: words, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(table, 0, data, 0, words);
-    // Same binding and size as the blue-noise ranks it stands in for.
-    const places = device.createBuffer({ label: 'matched rays places', size: this.blue!.size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    device.queue.writeBuffer(places, 0, data, words, 2048);
+    device.queue.writeBuffer(this.blue!, blueNoiseRanks().byteLength, data, words, 2048);
     const params = Array.from({ length: DV_ACC_FRAMES }, (_, j) => {
       const b = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       const v = new DataView(new ArrayBuffer(16));
@@ -539,7 +538,7 @@ export class DustVolume {
     const constants = { MR_GAP: spacing, MR_TILE: across * spacing };
     const module = device.createShaderModule({ label: 'matched rays', code });
     const pipe = (entryPoint: string) => device.createComputePipeline({ label: 'matched rays ' + entryPoint, layout: 'auto', compute: { module, entryPoint, constants: entryPoint === 'main' ? constants : { MR_GAP: spacing } } });
-    this.matched = { table, places, params, rebuild: pipe('main'), expand: pipe('expand'), bgs: [], fresh: false, spacing, step, across };
+    this.matched = { table, params, rebuild: pipe('main'), expand: pipe('expand'), bgs: [], fresh: false, spacing, step, across };
     this.ensureHalf(this.halfW, this.halfH, ...this.wide);
     this.onMatched?.();
   }
@@ -798,7 +797,7 @@ export class DustVolume {
       { binding: 21, resource: this.mapSampler! },
       { binding: 26, resource: { buffer: acc } },
       ...prev.map((t, i) => ({ binding: 27 + i, resource: t.createView() })),
-      { binding: 31, resource: { buffer: this.solved?.places ?? this.blue! } },
+      { binding: 31, resource: { buffer: this.blue! } },
       { binding: 30, resource: this.depth!.createView() },
       { binding: 32, resource: froxel.createView() },
     ] });

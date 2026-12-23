@@ -138,7 +138,10 @@ class G:
     def __init__(s,P,sp,table,B,**k): s.sp=sp; s.t=table; s.B=B
     def rays(s,lib,j,off):
         t=s.t; m=t['x'].shape[1]; sp=s.sp; ch,cw=-(-lib.h//sp),-(-lib.w//sp); R=t['reach']; cy,cx=np.mgrid[-R:ch+R,-R:cw+R]; j%=t['x'].shape[0]
-        return lib.take(2*sp*cy+t['y'][j][cy%m,cx%m],2*sp*cx+t['x'][j][cy%m,cx%m],t['ph'][j][cy%m,cx%m]/64,off,f"{t.get('name','G')}{sp}-{j}")
+        # the step: the renderer's own 64 x 64 blue-noise mask turned by the frame's Halton point. A phase solved on the small tile repeats every tile, which shows on smooth light.
+        from scene import halton
+        old=t.get('phases')=='tile'; ph=t['ph'][j][cy%m,cx%m]/64 if old else (halton(j+1,5)+(BLUE[cy%64,cx%64]+.5)/4096)%1
+        return lib.take(2*sp*cy+t['y'][j][cy%m,cx%m],2*sp*cx+t['x'][j][cy%m,cx%m],ph,off,f"{t.get('name','G' if old else 'M')}{sp}-{j}")
     def px(s,lib,j,off):
         V=s.rays(lib,j,off); t=s.t; F=t['x'].shape[0]; j%=F; m=t['x'].shape[1]; sp=s.sp; R=t['reach']; T=m*sp; py,px=np.mgrid[:lib.h,:lib.w]; o=2*R+1; c=V.shape[-1]; out=np.zeros((lib.h,lib.w,2*c+1))
         for k,w,z in ((t['k'][j],t['w'][j],0),(t['kr'][j],t['wr'][j]*F,c)):                 # rebuilt from this frame alone; and this frame's share of a sum over kept rays

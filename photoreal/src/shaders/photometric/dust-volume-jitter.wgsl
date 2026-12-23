@@ -31,21 +31,23 @@ fn dv_texel_jitter(frame: vec3<f32>, ranks: vec3<u32>) -> vec3<f32> {
 
 // This frame's jitter for one texel: (step offset, pixel offset x, pixel
 // offset y), each in [0, 1).
-// With matched rays (u_acc.grid.y = frame + 1) u_blue holds the solved places
-// instead: 16 bits a ray, grid.z x grid.z rays a frame; bits 0..3 x and 4..7 y
-// in half pixels of the ray's block, 8..13 the step in sixty-fourths
-// (tools/matched-rays/export.py).
+// With matched rays (u_acc.grid.y = frame + 1) the place in the block is the
+// solved one, which u_blue holds after the ranks: 16 bits a ray, grid.z x grid.z
+// rays a frame, bits 0..3 x and 4..7 y in half pixels (tools/matched-rays/
+// export.py). The step stays with the mask: solved on the small tile it would
+// repeat with it, and show on smooth light.
 fn dv_jitter(g: vec2<u32>) -> vec3<f32> {
-  if (u_acc.grid.y > 0.0) {
-    let m = u32(u_acc.grid.z);
-    let k = ((u32(u_acc.grid.y) - 1u) * m + g.y % m) * m + g.x % m;
-    let e = (u_blue[k / 8u][(k / 2u) % 4u] >> (16u * (k % 2u))) & 0xffffu;
-    return vec3<f32>(f32((e >> 8u) & 63u) / 64.0, vec2<f32>(vec2<u32>(e & 15u, (e >> 4u) & 15u)) * 0.5 / u_acc.grid.x);
-  }
   var r: vec3<u32>;
   for (var d = 0u; d < 3u; d++) {
     let k = dv_blue_index(g, d);
     r[d] = (u_blue[k / 8u][(k / 2u) % 4u] >> (16u * (k % 2u))) & 0xffffu;
   }
-  return dv_texel_jitter(u_acc.jit.xyz, r);
+  let jit = dv_texel_jitter(u_acc.jit.xyz, r);
+  if (u_acc.grid.y > 0.0) {
+    let m = u32(u_acc.grid.z);
+    let k = DV_BLUE * DV_BLUE + ((u32(u_acc.grid.y) - 1u) * m + g.y % m) * m + g.x % m;
+    let e = (u_blue[k / 8u][(k / 2u) % 4u] >> (16u * (k % 2u))) & 0xffffu;
+    return vec3<f32>(jit.x, vec2<f32>(vec2<u32>(e & 15u, (e >> 4u) & 15u)) * 0.5 / u_acc.grid.x);
+  }
+  return jit;
 }

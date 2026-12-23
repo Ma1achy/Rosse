@@ -52,16 +52,14 @@ describe.each([[2, 8], [4, 4], [8, 4]])('solved table, a ray per %i pixels', (sp
     expect(worst).toBeLessThan(0.005);
     expect(window).toBeLessThan(25);
   });
-  it('keeps each ray in its block and spreads the steps of a frame', () => {
-    const n = across * across;
-    for (let f = 0; f < 16; f++) {
-      const seen = new Set<number>();
-      for (let i = 0; i < n; i++) {
-        const e = places[n * f + i]!;
-        expect(Math.max(e & 15, (e >> 4) & 15)).toBeLessThan(2 * spacing);
-        seen.add(e >> 11);
-      }
-      expect(seen.size).toBeGreaterThanOrEqual(6);
+  it('keeps each ray in its block and moves it between frames', () => {
+    const n = across * across, first = new Set<number>();
+    for (let i = 0; i < 16 * n; i++) {
+      const e = places[i]!;
+      expect(e).toBeLessThan(256);
+      expect(Math.max(e & 15, e >> 4)).toBeLessThan(2 * spacing);
+      if (i % n === 0) first.add(e);
     }
+    expect(first.size).toBeGreaterThanOrEqual(6);
   });
 });

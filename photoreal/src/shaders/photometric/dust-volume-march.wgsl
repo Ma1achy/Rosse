@@ -60,7 +60,7 @@ struct DvAcc {
 @group(0) @binding(29) var prev_t: texture_2d<f32>;
 // 64 x 64 tiled blue-noise ranks, two u16 per word, row-major
 // (tools/bake-blue-noise.py).
-@group(0) @binding(31) var<uniform> u_blue: array<vec4<u32>, 512>;
+@group(0) @binding(31) var<uniform> u_blue: array<vec4<u32>, 640>; // ranks, then solved places
 // Reprojection depth for the reconstruction (docs/volume-reconstruction.md
 // on perf/reconstruct): x = radiance-weighted mean axial depth of the
 // emission (relative to the rebased origin, as the knots), y = its standard

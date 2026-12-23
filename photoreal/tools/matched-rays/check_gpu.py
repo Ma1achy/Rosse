@@ -2,7 +2,7 @@
 import sys; from scene import *; import methods as M; from compare import table
 v=sys.argv[1]; s=int(sys.argv[2]); early=int(sys.argv[3]); G=sys.argv[4] if len(sys.argv)>4 else 'gpu'; t=table(s,.577); m=t['m']; T_=m*s; n=256//s; cy,cx=np.mgrid[:n,:n]; py,px=np.mgrid[:256,:256]; first=None; A={}; acc=0; den=0; q=tiles(n,n)
 for j in range(16):
-    r=np.stack([s*cx+.5*t['x'][j][cy%m,cx%m],s*cy+.5*t['y'][j][cy%m,cx%m],t['ph'][j][cy%m,cx%m]/64],-1).reshape(-1,3)[q]; a=rays(v,256,256,r,x=.12 if j==0 else .03,y=4/s**2); V=np.empty_like(a); V[q]=a; V=V.reshape(n,n,5)[...,:4].astype('f8')
+    r=np.stack([s*cx+.5*t['x'][j][cy%m,cx%m],s*cy+.5*t['y'][j][cy%m,cx%m],(halton(j+1,5)+(blue(v)[cy%64,cx%64]+.5)/4096)%1],-1).reshape(-1,3)[q]; a=rays(v,256,256,r,y=4/s**2); V=np.empty_like(a); V[q]=a; V=V.reshape(n,n,5)[...,:4].astype('f8')
     def add(k,w):
         o=0
         for i in range(k.shape[-1]): e=k[py%T_,px%T_,i]; o=o+w[py%T_,px%T_,i][...,None]*V[np.clip(py//s+e//5-2,0,n-1),np.clip(px//s+e%5-2,0,n-1)]
