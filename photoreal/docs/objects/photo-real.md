@@ -117,9 +117,11 @@ A verdict is a fresh judge's answer to "photograph or rendering, and how sure". 
 | 9, 10 | The headwall's foot straightened (its sheet had folded: that was the hole); fans measured in plan, with a test for steps | - |
 | 11 | All of these at 48 rays | rendering, 93 % |
 | 12, 13 | Speckle below the pixel, turf with edges, tufts, drainage lines, snow lip and dirt, thin cloud | rendering, 93 % |
-| 14 | Rubble hides the bed colours of soft benches; gullies no deeper than twice their width; deeper lost blocks; brighter cloud | @@A14@@ |
+| 14 | Rubble hides the bed colours of soft benches; gullies no deeper than twice their width; deeper lost blocks; brighter cloud | - |
+| 13b | Round 13 developed again with the second camera curve, nothing drawn anew | rendering, 90 %; 55 % at thumbnail size |
+| Final | Round 14 with the second camera curve, 3024 x 1890, 64 samples (194 rays) a pixel | rendering, **85 %; 60 % at a glance.** "First second: very little" |
 
-The percentage hardly moves, but what is named does. At first it was the light, the rock and the whole back wall. By round 11 the judge called the back wall "the strongest part" and the faults were ground cover; by round 13 it said the back wall at normal size was "convincing, close to the Chinese Wall".
+For long the percentage hardly moved, but what was named did. At first it was the light, the rock and the whole back wall. By round 11 the judge called the back wall "the strongest part" and the faults were ground cover; by round 13 it said the back wall at normal size was "convincing, close to the Chinese Wall".
 
 **B, the wood floor**
 
