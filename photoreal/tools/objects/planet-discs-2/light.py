@@ -57,7 +57,7 @@ def glow(E, x, y, z, r, t, sd, out):
         if E[e, 0] == 1:
             wb = 0.7 * math.sin(az / 700.0 + side) * az * 0.03; w = E[e, 4] + E[e, 5] * az; d2 = ((x - wb)**2 + y * y) / (w * w)
             if d2 > 9 or az < 4: continue
-            q = (az + 0.9 * w * d2) / E[e, 6] - t; kn = 0.05 + 3.4 * max(gnoise(q, 3.7 + side * 11, 0.5, 0, sd + 700) + 0.25 * gnoise(q * 3.3, side * 5.1, d2, 0, sd + 701), 0.0)**1.3
+            q = (az + 0.9 * w * d2) / E[e, 6] - t; kn = 0.22 + 2.3 * max(gnoise(q * 0.6, 3.7 + side * 11, 0.5, 0, sd + 700) + 0.55 * gnoise(q * 3.3, side * 5.1, d2, 0, sd + 701), 0.0)**1.3
             a = math.exp(-d2) * kn / (w * w) * math.exp(-az / E[e, 7]) * (0.45 if side else 1.0)
         else:
             if az < 3: continue
