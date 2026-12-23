@@ -1,6 +1,6 @@
 # disc-volume: an accretion disc that is a real glowing body, marched
 
-Read `COMMON.md`, `../objects/black-holes.md`, then on branch `cloud/compact-objects` `photoreal/docs/objects/compact-objects.md` and `photoreal/tools/objects/compact-objects/{rays,disc,hotflow,sheets}.py`. Start your branch from `cloud/compact-objects` and reuse its tested rays. The spacetime itself belongs to `cloud/metrics`: take gas velocity and frequency ratio through one small interface so any metric can supply them.
+Read `COMMON.md`, `LOOK.md`, `../objects/black-holes.md`, then on branch `cloud/compact-objects` `photoreal/docs/objects/compact-objects.md` and `photoreal/tools/objects/compact-objects/{rays,disc,hotflow,sheets}.py`. Start your branch from `cloud/compact-objects` and reuse its tested rays. The spacetime itself belongs to `cloud/metrics`: take gas velocity and frequency ratio through one small interface so any metric can supply them.
 
 **Why.** The present pictures have exact shifts on a sheet of zero thickness: opaque, hard edged, with a painted-on pattern. The owner wants it far better looking: properly volumetric, ray marched, glowing. Reach that through physics and honest exposure, not tints or painted bloom.
 
