@@ -8,7 +8,7 @@ const base = { dip: [0.07, -0.04] as const, strike: 0.6 };
 /** Bedded country rock, massive crystalline rock, ice, and lava whose joints stand upright. */
 export const ROCKS: Record<string, Rock> = {
   bedded: { ...base, bed: 7, joint: 5, massive: 0.25, relief: 0.4, stain: 0.3, seed: 611 }, massive: { ...base, bed: 16, joint: 9, massive: 0.85, relief: 0.24, stain: 0.35, seed: 612 },
-  ice: { ...base, bed: 12, joint: 11, massive: 0.9, relief: 0.2, dip: [0.02, 0.03], stain: 0, seed: 613 }, mars: { ...base, bed: 6, joint: 4.5, massive: 0.35, relief: 0.38, stain: 0, seed: 614 }, lava: { ...base, bed: 2.6, joint: 0.9, massive: 0.7, relief: 0.2, dip: [0, 0], stain: 0, seed: 615 },
+  ice: { ...base, bed: 12, joint: 11, massive: 0.9, relief: 0.2, dip: [0.02, 0.03], stain: 0, seed: 613 }, mars: { ...base, bed: 6, joint: 4.5, massive: 0.35, relief: 0.38, stain: 0, seed: 614 }, lava: { ...base, bed: 0.5, joint: 0.34, massive: 0.8, relief: 0.22, dip: [0, 0], stain: 0, seed: 615 },
 };
 export const SLOPE: readonly [number, number] = [0.66, 1.05];
 /** How much of a wall a slope is, times the slope: how far a sideways shift counts as height. */

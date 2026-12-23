@@ -83,7 +83,7 @@ function dunes(p: V3, wind: V3, l: number, texel: number, seed: number, lee = 0.
 const wind = { x: 0, y: 0 };
 const downwind = (d: V3, R: number, east: number) => { const lat = Math.asin(clamp(d[2], -1, 1)); wind.x = R * east * Math.atan2(d[1], d[0]) * Math.cos(lat); wind.y = R * lat; };
 /** Small stones of a dry plain, below what is drawn as solids: the shared floor. */
-const PEBBLES: Record<string, Floor> = { mars: { stone: 0.07, cover: 0.3, sharp: 0.75, wash: 0, shrub: 0, shrubs: 0, tuft: 0, rough: 0.035, seed: 40 }, earth: { stone: 0.09, cover: 0.3, sharp: 0.5, wash: 0, shrub: 0, shrubs: 0, tuft: 0, rough: 0.05, seed: 41 } };
+const PEBBLES: Record<string, Floor> = { mars: { stone: 0.07, cover: 0.3, sharp: 0.75, wash: 0, shrub: 0, shrubs: 0, tuft: 0, rough: 0.012, seed: 40 }, earth: { stone: 0.09, cover: 0.3, sharp: 0.5, wash: 0, shrub: 0, shrubs: 0, tuft: 0, rough: 0.05, seed: 41 } };
 export class Patch {
   w: World; texel: number; craters: Crater[] = []; links: Node[][] = []; arcs: Arc[] = []; bumps: Bump[] = [];
   constructor(w: World, centre: V3, rad: number, texel: number) {
@@ -176,10 +176,10 @@ export class Patch {
     };
     switch (w.kind) {
       case 'earth': {
-        const land = landOf(w), g = ground(land, d, texel, MG), slope = len(g.g), sand = m[F.sand]!; h = g.h;
+        const land = landOf(w), g = ground(land, d, texel, MG), slope = len(g.g), sand = m[F.sand]!; let talus = 0; h = g.h;
         const inp = land.inputs(d);
         if (h > 0) {
-          const icy = smooth(2, 25, g.ice), talus = smooth(0.25, 0.6, g.fresh) * smooth(0.35, 0.5, slope) * (1 - icy), sharp = (1 - 0.85 * sand) * (1 - icy) * (1 - 0.93 * talus), wet = g.water;
+          const icy = smooth(2, 25, g.ice); talus = smooth(0.25, 0.6, g.fresh) * smooth(0.35, 0.5, slope) * (1 - icy); const sharp = (1 - 0.85 * sand) * (1 - icy) * (1 - 0.93 * talus), wet = g.water;
           h += gullies(p, d, g.g, Math.min(4.5 * g.dx, 260), texel, 1.2, s + 100, sharp * (1 - wet) * (1 + 0.9 * inp.arid) * smooth(0.06, 0.3, g.broad)); lost.v += lostSlope;
           // beds: hard ones stand out of steep ground
           const col = column(s), y = h - fold(p, inp.along, inp.strain, s), b = col.beds[bedAt(col, y)]!, soft = 1 - inp.crystal, on = shown(30, texel) * smooth(0.45, 0.8, slope) * smooth(0.12, 0.4, g.broad) * soft * (1 - icy); if (on > 0) h += on * 9 * (b.hard - 0.6) * smooth(0, 3, Math.min(b.top - ((y % 3072) + 3072) % 3072, ((y % 3072) + 3072) % 3072 - b.top + b.thick));
@@ -212,12 +212,14 @@ downwind(d, w.R, 1); let drift = 0, bare = 0; const X = wind.x, Y = wind.y, erg 
           // bedrock laid bare in patches: flat plates between joints, a hand or two above the soil; and drifts, in the lows and where wind drops them
           const n1 = flat(X / 71, Y / 63, s + 151), n2 = flat(X / 19, Y / 15, s + 152), n3 = shown(4, texel) * flat(X / 4.7, Y / 4.1, s + 153);
           bare = Math.max(bare, plainly * smooth(0.62, 0.8, 0.75 * n1 + 0.5 * n2 + 0.16 * n3)); drift = Math.max(drift, plainly * (1 - bare) * smooth(0.5, 1.05, -0.45 * n1 + 0.7 * flat(X / 27, Y / 9.5, s + 154) + 0.2 * n3));
-          if (bare > 0) { const v = shown(1.1, texel); if (v > 0) { const j2 = 0.16 * flat(X / 0.9, Y / 0.9, s + 156); cells2(X / 1.25 + j2, Y / 0.95 - j2, s + 155); const id = cell2.id, u = (id & 255) / 255, wall = Math.max(0.035, 1.8 * texel), e = smooth(0, wall, (cell2.edge - 0.02) * 1.1), z = 0.05 + 0.1 * u * u + 0.1 * (((id >>> 8) & 255) / 255 - 0.5) * cell2.x + 0.1 * (((id >>> 16) & 255) / 255 - 0.5) * cell2.y; h += v * bare * (z * e + 0.012 * flat(X / 0.21, Y / 0.21, s + 157) * shown(0.21, texel)); bare *= 0.35 + 0.65 * mix(1, e, v); } }
+          if (bare > 0) {      // two sizes of plate, flat on top, a few cm thick, sand in the joints
+            for (const [S, k] of [[1.5, 0], [0.42, 1]] as const) { const v = shown(S * 0.6, texel) * bare * (k ? smooth(0.1, 0.5, n2) : 1); if (v <= 0) continue; const j2 = 0.05 * flat(X / S * 0.8, Y / S * 0.8, s + 156 + k); cells2(X / S + j2, Y / (0.75 * S) - j2, s + 155 + k * 9); const id = cell2.id, u = (id & 255) / 255, e = smooth(0.006 * S, 0.006 * S + Math.max(0.016, 1.6 * texel), cell2.edge * 0.8 * S), gone = !k && u < 0.16 ? 0.25 : 1, z = S * (0.012 + 0.03 * u * u) * gone + 0.035 * S * ((((id >>> 8) & 255) / 255 - 0.5) * cell2.x + (((id >>> 16) & 255) / 255 - 0.5) * cell2.y); h += v * (z * e - 0.006 * S * (1 - e)); if (!k) bare *= mix(1, (0.25 + 0.75 * e) * (gone < 1 ? 0.35 : 1), shown(S * 0.6, texel)); else bare *= mix(1, 0.6 + 0.4 * e, v); }
+            h += bare * (0.004 * flat(X / 0.16, Y / 0.16, s + 157) * shown(0.16, texel) + 0.05 * smooth(0.0, 0.5, bare)); }
           if (drift > 0) { h += 0.16 * drift; const Q = X + 1.2 * h + 0.6 * flat(X / 2.2, Y / 1.1, s + 158), v = shown(0.16, texel), v2 = shown(1.4, texel); if (v2 > 0) { const t = Q / 2.7 + 0.3 * flat(X / 9, Y / 4, s + 159), q = t - Math.floor(t); h += v2 * drift * 0.085 * (q < 0.66 ? smooth(0, 0.7, q) : smooth(1, 0.64, q)); } if (v > 0) { const t = Q / 0.17, q = t - Math.floor(t); h += v * drift * 0.008 * (q < 0.68 ? smooth(0, 0.72, q) : smooth(1, 0.66, q)); } }
           // how stony: the usual few per cent, far more in clusters, about young craters, and below ledges
-          let k = 0.035 * Math.exp(0.75 * n1 + 0.65 * n2 + 0.75 * n3 - 0.55); for (const q of this.craters) if (q.R < 900 && q.R > 1.5 && q.left > 0.12) { const r = len(sub(p, q.c)) / q.R; if (r < 2.6) k += 0.3 * q.left * smooth(0.55, 0.95, r) * Math.exp(-Math.max(0, r - 1) / 0.42) * Math.min(1, q.R / 12) * (0.35 + 0.65 * sat(0.6 + n3)); }
+          let k = 0.075 * Math.exp(0.7 * n1 + 0.7 * n2 + 0.8 * n3 - 0.6); for (const q of this.craters) if (q.R < 900 && q.R > 1.5 && q.left > 0.12) { const r = len(sub(p, q.c)) / q.R; if (r < 2.6) k += 0.3 * q.left * smooth(0.55, 0.95, r) * Math.exp(-Math.max(0, r - 1) / 0.42) * Math.min(1, q.R / 12) * (0.35 + 0.65 * sat(0.6 + n3)); }
           k = (k + 0.1 * slope2 * smooth(0.2, 0.8, n2)) * (1 - 0.96 * drift) * (1 - 0.6 * bare) * plainly; stone = Math.min(1, k / COVER.mars!);
-          if (texel < 0.05) { floorAt({ ...PEBBLES.mars!, cover: Math.min(0.55, 0.12 + 2.2 * k) }, X, Y, 0, 0, texel); const f = (1 - drift) * (1 - 0.8 * bare) * (1 - erg) * (1 - cap); h += f * FLOOR.h; c[C.c] = f * FLOOR.stone; } else c[C.c] = 0.12 * (1 - drift) * (1 - erg);
+          if (texel < 0.05) { floorAt({ ...PEBBLES.mars!, cover: Math.min(0.6, 0.16 + 2.4 * k) }, X, Y, 0, 0, texel); const f = (1 - drift) * (1 - 0.8 * bare) * (1 - erg) * (1 - cap); h += f * FLOOR.h; c[C.c] = f * FLOOR.stone; } else c[C.c] = Math.min(0.6, 0.16 + 2.4 * k) * 0.8 * (1 - drift) * (1 - 0.8 * bare) * (1 - erg);
         } else stone = 0.1 * (1 - erg);
         c[C.tint] = bare; c[C.damp] = Math.max(drift, 0);
         c[C.a] = cap; c[C.b] = sat(g.fresh); c[C.d] = Math.max(erg, 0.3 * sand); c[C.e] = g.n1; break;

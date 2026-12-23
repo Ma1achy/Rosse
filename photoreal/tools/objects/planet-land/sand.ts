@@ -13,7 +13,8 @@ import { flat } from '../terrain/noise.ts';
 /** Share of the height that a dune's spacing gives. */ const RISE = 1 / 12.5;
 /** What the last call found. lee: 1 on a slip face; up: way up the long side, 0..1; trough: 1 between dunes; coarse: share of coarse sand. */
 export const sand = { h: 0, lee: 0, up: 0, trough: 0, coarse: 0, lost: 0 };
-const one = { z: 0, lee: 0, up: 0, H: 0 };
+/** Height, slip face, way up and full height of the last dune asked for. */
+export const one = { z: 0, lee: 0, up: 0, H: 0 };
 const phase = (X: number, Y: number, L: number, s: number) => X / L + 0.75 * flat(X / (8 * L), Y / (4.2 * L), s) + 0.2 * flat(X / (2.6 * L), Y / (1.5 * L), s + 1);
 /** One train of dunes, crests across X. Sets `one`. tall: height over the usual. */
 export function train(X: number, Y: number, L: number, tall: number, s: number): void {

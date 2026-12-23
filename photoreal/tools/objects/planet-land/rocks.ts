@@ -13,7 +13,7 @@ export const stands = (kind: string, s: Stone, f: number): boolean => { const k 
 export interface Look { kind: number; tall: number; wide: number; deep: number; edge: number }
 const L0: Look = { kind: 0, tall: 0, wide: 0, deep: 0, edge: 0 };
 /** What a stone is: 0 slab off a bed, 1 block, 2 worn round, 3 keeled by the wind. Height and width over length; share of the height below ground. OURS. */
-export function lookOf(id: number, world = ''): Look { const u = (id & 255) / 255, v = ((id >>> 5) & 255) / 255, w = ((id >>> 21) & 255) / 255, o = L0, a = ((id >>> 13) & 255) / 255; o.kind = world === 'lava' ? (u < 0.25 ? 0 : 1) : u < 0.34 ? 0 : u < 0.72 ? 1 : u < 0.86 ? 2 : 3; o.tall = [0.2, 0.5, 0.55, 0.42][o.kind]! + [0.2, 0.4, 0.25, 0.25][o.kind]! * v; o.wide = 0.5 + 0.45 * w; o.deep = 0.08 + 0.62 * a * a + 0.12 * v; o.edge = [34, 30, 8, 26][o.kind]!; return o; }
+export function lookOf(id: number, world = ''): Look { const u = (id & 255) / 255, v = ((id >>> 5) & 255) / 255, w = ((id >>> 21) & 255) / 255, o = L0, a = ((id >>> 13) & 255) / 255; o.kind = world === 'lava' ? (u < 0.25 ? 0 : 1) : u < 0.34 ? 0 : u < 0.72 ? 1 : u < 0.86 ? 2 : 3; o.tall = [0.18, 0.36, 0.5, 0.38][o.kind]! + [0.18, 0.42, 0.25, 0.25][o.kind]! * v * v; o.wide = 0.5 + 0.45 * w; o.deep = 0.08 + 0.62 * a * a + 0.12 * v; o.edge = [34, 30, 8, 26][o.kind]!; return o; }
 /** Calls back for the stones of one octave (widths D/2 to D) whose cells touch a ball at c, on a sphere of radius R.
  *  Larger stones often lie among pieces broken off them. */
 export function lattice(kind: string, R: number, seed: number, D: number, c: V3, reach: number, put: (s: Stone) => void): void {
