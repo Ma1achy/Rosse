@@ -15,12 +15,14 @@ impl Pig {
     /// Share of light sent back by a thick coat at a wavelength in nm: Kubelka and Munk's closed form. Melanin falls off as an exponential (SEARCH: measured shape; slopes PRIOR), carotenoids stop at an edge (PRIOR).
     pub fn refl(&self, nm: f32) -> f32 {
         let step = |e: f32, w: f32| 1.0 / (1.0 + ((nm - e) / w).exp()); let x = nm - 550.0;
-        let k = 0.022 + 0.05 * step(395.0, 14.0) + self.eu * (-x * 0.0036).exp() + self.ph * (-x * 0.0098).exp().min(9.0) + self.ye * step(512.0, 11.0) + self.re * step(584.0, 9.0) + 0.10 * (-((nm - 1450.0) / 60.0).powi(2)).exp() + 0.25 * (-((nm - 1940.0) / 60.0).powi(2)).exp();
-        let s = 1.0 + self.blue * 6.0 * (-((nm - self.peak) / 52.0).powi(2)).exp(); let a = k / s; 1.0 + a - (a * a + 2.0 * a).sqrt() }
+        let k = 0.022 + 0.05 * step(395.0, 14.0) + self.eu * (-x * 0.0036).exp() + self.ph * (-x * 0.0145).exp().min(12.0) + self.ye * step(512.0, 11.0) + self.re * step(584.0, 9.0) + 0.10 * (-((nm - 1450.0) / 60.0).powi(2)).exp() + 0.25 * (-((nm - 1940.0) / 60.0).powi(2)).exp();
+        let s = 1.0 + if self.film > 0.0 { 0.0 } else { self.blue } * 6.0 * (-((nm - self.peak) / 52.0).powi(2)).exp(); let a = k / s; 1.0 + a - (a * a + 2.0 * a).sqrt() }
     /// Mirror share of the layer over the barbules at cosine c to its normal: a film of keratin (1.56) on melanin (2.0), two beams plus their crossing. 0 where there is no film.
     pub fn gloss(&self, nm: f32, c: f32) -> f32 { if self.film <= 0.0 { return 0.0; } let n = 1.56f32; let s2 = (1.0 - c * c) / (n * n); let ph = 12.5664 * self.film * (1.0 - s2).sqrt() / nm; let (a, b) = (0.22f32, 0.28f32); // a stack, not one film: stronger and narrower than two beams alone (OURS, after the multilayer account of mallard feathers, SEARCH)
-        let two = (a * a + b * b + 2.0 * a * b * ph.cos()) / ((a + b) * (a + b)); two.powi(5) * 0.42 }
+        let two = (a * a + b * b + 2.0 * a * b * ph.cos()) / ((a + b) * (a + b)); two.powi(5) * 0.42 * if self.blue > 0.0 { self.blue } else { 1.0 } }
 }
+/// Black feathers with a faint gloss: `k` is the share of barbules that hold the layer (1 in `film`).
+pub const fn gloss(eu: f32, nm: f32, k: f32) -> Pig { Pig { film: nm, blue: k, ..p(eu, 0.0) } }
 /// Three screen channels as short lists of wavelengths. The same feathers are asked again when the band changes; nothing is grown again.
 #[derive(Clone, Copy, Debug)] pub struct Bands { pub nm: [[f32; 3]; 3], /** Channels in the heat band show the thing's own glow. */ pub heat: bool, pub name: &'static str }
 pub const VISIBLE: Bands = Bands { nm: [[592.0, 612.0, 640.0], [522.0, 545.0, 568.0], [440.0, 458.0, 478.0]], heat: false, name: "visible" };

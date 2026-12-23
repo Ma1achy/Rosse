@@ -18,3 +18,4 @@ pub mod water;
 pub mod draw;
 pub mod live;
 pub mod stage;
+pub mod scenes;
