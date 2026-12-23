@@ -21,15 +21,17 @@ def flat(at, along, up, width, back=5000.):
 
 
 def blocks(v, eps=0.):
-    a = np.abs(v).max(-1) > eps; n = [(k + 7) // 8 for k in a.shape]; a = np.pad(a, [(0, m * 8 - k) for m, k in zip(n, a.shape)]); a = a.reshape(n[0], 8, n[1], 8, n[2], 8).any((1, 3, 5)); b = a.copy()
+    a = np.any(v > eps, -1); n = [(k + 7) // 8 for k in a.shape]; a = np.pad(a, [(0, m * 8 - k) for m, k in zip(n, a.shape)]); a = a.reshape(n[0], 8, n[1], 8, n[2], 8).any((1, 3, 5)); b = a.copy()
     for ax in range(3): b = b | np.roll(b, 1, ax) | np.roll(b, -1, ax)
     return np.ascontiguousarray(b.astype(np.uint8))
 
 
 def render(vol, ext, cam, w=1600, h=900, spp=2, step=.6, cubic=False, half=0., mask=None):
     """vol [z][y][x][channels], last channel extinction. ext: factor on it for each channel. Returns [h][w][channels]; the last is the column."""
+    n0 = vol.shape[3]; ext = list(ext)[:n0 - 1] + [0] * (8 - n0) + [0]
+    if n0 < 8: vol = np.concatenate([vol[..., :-1], np.zeros(vol.shape[:3] + (8 - n0,), np.float32), vol[..., -1:]], -1)
     vol = np.ascontiguousarray(vol, np.float32); nz, ny, nx, nc = vol.shape; out = np.zeros((h, w, nc), np.float32); m = blocks(vol) if mask is None else mask
-    lib().march(ptr(vol), I(nx), I(ny), I(nz), nc, ptr(m, PB), ptr(np.asarray(list(ext) + [0], np.float32)), ptr(cam), w, h, spp, F(step), int(cubic), ptr(out), os.cpu_count(), F(half)); return out
+    lib().march(ptr(vol), I(nx), I(ny), I(nz), nc, ptr(m, PB), ptr(np.asarray(ext, np.float32)), ptr(cam), w, h, spp, F(step), int(cubic), ptr(out), os.cpu_count(), F(half)); return out if n0 == 8 else np.concatenate([out[..., :n0 - 1], out[..., 7:]], -1)
 
 
 def column(rho, at, step=1.):
