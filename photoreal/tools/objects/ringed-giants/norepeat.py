@@ -5,7 +5,8 @@ from numpy.fft import fft2, fftshift, ifft2
 AT = dict(A=(.5, 128e6), B=(2.4, 107e6), C=(.09, 83.2e6), CD=(.12, 119.5e6), uranus=(1.35, 51149e3), rock=(.9, 12e6), young=(.7, 1.217e8))
 # classes under some 12 cm are left out: they number millions and follow the same rule
 def field(kind, half=256., t=0., steps=112, seed=7, at=(0., 0.)):
-    k = dict(W.KIND[kind]); tau, r = AT[kind]; k['ncl'] = min(k['ncl'], 5); s = kind if kind in W.GM else 'saturn'; om, ka, nu = W.rates(s, r, {'uranus': 25559e3, 'rock': 6900e3}.get(s, 60268e3)); K = W.pack(k, tau, om, ka, nu, 1, seed, W.eta(kind)); b = W.pieces(K, W.want((at[0], at[1], 500.), near=half * 1.42, half=.0001, pix=1e-9, far=half * 1.42), t, steps); return K, b
+    k = dict(W.KIND[kind]); tau, r = AT[kind]; k['ncl'] = min(k['ncl'], 5); s = kind if kind in W.GM else 'saturn'; om, ka, nu = W.rates(s, r, {'uranus': 25559e3, 'rock': 6900e3}.get(s, 60268e3)); K = W.pack(k, tau, om, ka, nu, 1, seed, W.eta(kind)); b = W.pieces(K, W.want((at[0], at[1], 500.), near=half * 1.42, half=.0001, pix=1e-9, far=half * 1.42 * 1.85), t, steps); b = b[(abs(b['p'][:, 0]) < half + 9) & (abs(b['p'][:, 1]) < half + 9)]      # the outer 45 % is a hand-over: cut it off
+    return K, b
 def raster(x, y, r, half, n):
     """Share of each cell under pieces (soft discs; overlaps capped): the view from above, no light."""
     o = np.zeros((n, n)); h = 2 * half / n; m = (abs(x) < half + 8) & (abs(y) < half + 8); x, y, r = x[m], y[m], r[m]; R = np.ceil(r / h + 1).astype(int); i, j = np.floor((x + half) / h).astype(int), np.floor((y + half) / h).astype(int); u, v = (x + half) / h - i - .5, (y + half) / h - j - .5

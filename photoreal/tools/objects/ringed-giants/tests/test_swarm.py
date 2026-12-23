@@ -3,7 +3,8 @@ import os, sys, numpy as np, pytest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import swarm as W, norepeat as N, ringrecord as R
 def kind(k='A', tau=.5, r=128e6, d=1, **o): om, ka, nu = W.rates('saturn', r, 60268e3); return W.pack(dict(W.KIND[k], **o), tau, om, ka, nu, d, 7, W.eta(k)), om
-def disc(K, half, t=0., at=(0., 0.), steps=112): return W.pieces(K, W.want((*at, 50.), near=half, half=.0001, pix=1e-9, far=half), t, steps)
+def disc(K, half, t=0., at=(0., 0.), steps=112):
+    b = W.pieces(K, W.want((*at, 50.), near=half, half=.0001, pix=1e-9, far=half * 1.85), t, steps); return b[np.hypot(b['p'][:, 0], b['p'][:, 1]) < half + 5]      # the outer 45 % is a hand-over: cut it off
 def mains(b): b = b[b['main'] == 1]; return {(int(c), int(i)): p for c, i, p in zip(b['cl'], b['id'], b['p'].astype(float))}
 
 @pytest.mark.parametrize('k,tau', [('A', .5), ('C', .09)])
@@ -15,7 +16,7 @@ def test_same_place_same_pieces_for_every_viewer():
     K, _ = kind(ncl=4); a, b = mains(disc(K, 90.)), mains(disc(K, 90., at=(35., -20.))); q = [(p, b[i] + [35., -20., 0]) for i, p in a.items() if i in b and np.hypot(*p[:2]) < 45]; near = [i for i, p in a.items() if np.hypot(*p[:2]) < 30]; assert all(i in b for i in near); d = np.linalg.norm(np.array([x - y for x, y in q]), axis=1); assert len(q) > 200 and np.percentile(d, 99) < .02
 def test_far_away_only_drops_small_ones():
     """A coarse view must keep the large pieces where a fine view has them."""
-    K, _ = kind(ncl=5); f = mains(disc(K, 60.)); w = W.want((0, 0, 50.), near=60., half=.0001, pix=6e-3, far=60.); c = mains(W.pieces(K, w)); big = [i for i in c if i[0] == 0 and np.hypot(*c[i][:2]) < 40]; assert len(big) > 10; assert max(np.linalg.norm(c[i] - f[i]) for i in big) < .02
+    K, _ = kind(ncl=5); f = mains(disc(K, 60.)); w = W.want((0, 0, 50.), near=60., half=.0001, pix=6e-3, far=111.); c = mains(W.pieces(K, w)); big = [i for i in c if i[0] == 0 and np.hypot(*c[i][:2]) < 40]; assert len(big) > 10; assert max(np.linalg.norm(c[i] - f[i]) for i in big) < .02
 def test_motion_has_no_hop_and_no_reset():
     K, om = kind(ncl=4)
     for T in (1000., 4.5e4 * 50000):
@@ -41,3 +42,10 @@ def test_streams():
     s = R.SATURN; t1, v = R.stream_life(s, 2., 1e-6, 60.); t2, _ = R.stream_life(s, 2., 1e-5, 60.); assert abs(t1 / t2 - 10) < .01; assert R.stream_life(s, 2., 1., 180.)[0] < 1.; assert abs(v / (2 * 17.74e3 * np.sin(np.radians(30))) - 1) < .02
 def test_nodes_turn_back_and_reverse_with_direction():
     s = R.SATURN; assert R.turning(s, 2., 10.)[0] < 0 < R.turning(s, 2., 170.)[0]
+def test_ropes_do_not_change_the_sheets_mean_light():
+    """Guards the hand-over: the far sheet with ropes must send on average what the plain sheet sends."""
+    K, _ = kind(tau=.46); r = np.ones((60, 96, 4), np.float32); r[..., 3] = .46
+    for eye in ((0, 0, 6000.), (2e4, -1e4, 6000.)): a = W.render(K, W.look(eye, 150, -40, 4.), [dict(dir=W.sun_at(24, -76), rad=5e-4, rgb=(1e-9,) * 3)], W.stuff((.7,) * 3, W.KIND['A'], .46), 96, 60, 2, ring=r, smooth=0, steps=0, fade=(50., 100.), near=1.)[0]; assert abs(a.mean() - 1) < .04 and a.std() > .05
+def test_nothing_ends_at_a_line():
+    """Share still drawn as pieces falls to nothing before the outer limit, for every size."""
+    K, _ = kind(ncl=2); w = W.want((0, 0, 50.), near=400., half=.0001, pix=1e-9, far=400.); b = W.pieces(K, w, 0., 0); d = np.hypot(*b['p'][b['main'] == 1][:, :2].T); n = np.histogram(d, [200, 240, 320, 360, 400])[0] / np.pi / np.diff(np.array([200, 240, 320, 360, 400.])**2); assert n[0] > n[1] > n[2] > n[3] and n[3] < .15 * n[0]
