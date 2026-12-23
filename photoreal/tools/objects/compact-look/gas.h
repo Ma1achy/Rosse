@@ -5,7 +5,7 @@
 #include <omp.h>
 #include <cstring>
 struct Sys { // read by name from feed2.py: keep one `float` list
-    float q, t, rd, hr, tau, tex, heat, shock, bulge, phi_i, r_i, spot_T, spray, warp, warp_ph, wind, wL0, wL1, wL2, st_w, st_tau, st_T, over, rin, rwd, Twd, pot0, xl1, lit, t2, M, grav, shutter, dtex, levels, prom, bh, gm, line, mag, mag_x, mag_y, mag_z, mag_w, mag_a, mag_T, mag_s, mag_i0, mag_i1;
+    float q, t, rd, hr, tau, tex, heat, shock, bulge, phi_i, r_i, spot_T, spray, warp, warp_ph, wind, wL0, wL1, wL2, st_w, st_tau, st_T, over, rin, rwd, Twd, pot0, xl1, lit, t2, M, grav, shutter, dtex, levels, prom, bh, gm, line, mag, mag_x, mag_y, mag_z, mag_w, mag_a, mag_T, mag_s, mag_i0, mag_i1, step_k;
 };
 struct Maps { const uint8_t *flow; int nf, nu, np; float span; const float *Tr; int nr; const float *path; int npath; const float *near_; int ng; const float *tab; int nt; float lt0, lt1; const float *heat; int hv, hu; const Star *star; const float *gal; float sky; int seed; float star_unit; };
 struct Cam2 { f32 eye[3], f[3], r[3], u[3], pix; int w, h, ss; };
@@ -55,7 +55,7 @@ static f32 curtain(const Sys &P, const Maps &m, V p, double t, f32 r, f32 &near_
     V a = v3(P.mag_x, P.mag_y, P.mag_z); f32 mu = dot(p, a) / r, s2 = max(1 - mu * mu, 1e-6f), L = r / s2; near_ = 9; if (L > 1.7f * P.mag || L < .25f * P.mag) return 0; V e = unit(cross(v3(0, 0, 1), a)), f = cross(a, e); f32 ph = atan2f(dot(p, f), dot(p, e)), best = 1e9f, at = 0; int i0 = P.mag_i0, i1 = P.mag_i1;
     for (int i = i0; i <= i1; i += 3) { const f32 *q = m.path + 6 * i; V s = v3(q[0], q[1], 0); f32 rs = len(s), ms = dot(s, a) / rs, Ls = rs / max(1 - ms * ms, 1e-6f), ps = atan2f(dot(s, f), dot(s, e)); f32 u = (L - Ls) / P.mag, v = wrap(ph - ps) * .8f, D = u * u + v * v; if (D < best) { best = D; at = (i - i0) / (f32)(i1 - i0); } }
     f32 w = P.mag_w * (1 + .5f * at); near_ = sqrtf(best) / w; if (near_ > 3.5f) return 0; f32 T = (f32)fmod(t, 4000.0), lr = logf(r / P.mag);
-    f32 thread = fbm(v3(at * 11, L / P.mag * 9, 2.2f), 661, 5, .66f), knot = fbm(v3(at * 14, lr * 3.f + T * 5, ph * 4), 662, 4, .6f); f32 pole = mu > 0 ? 1.f : P.mag_s;
+    f32 thread = fbm(v3(at * 11, L / P.mag * 9, 2.2f), 661, 5, .66f), knot = fbm(v3(at * 14, lr * 3.f + T * 5, ph * 4), 662, 4, .6f); f32 pole = mix(P.mag_s, 1.f, smooth(-.55f, .45f, mu));
     return pole * expf(-sq(near_ * (1 + .3f * noise(v3(at * 5, ph * 3, .5f), 663)))) * expf(1.0f * thread + (.35f + .5f * smooth(-2.5f, 0, lr)) * knot - .6f) * (.35f + 1.1f * sinf(PI * clamp(at * .9f + .08f, 0, 1)));
 }
 struct Gas { f32 a; V s; V j; f32 e; };                                             // opacity, opacity-weighted source, scattered light, last eddy value
@@ -100,7 +100,7 @@ static Gas gas(const Sys &P, const Maps &m, V p, double t, V k, f32 px) {
 }
 static f32 step_length(const Sys &P, V p, V d) {
     f32 r = sqrtf(p.x * p.x + p.y * p.y), rd = P.rd, x = r / rd; f32 H = P.hr * max(r, P.rin) * powf(min(max(x, 1e-7f), 1.2f), .125f), top = 5.2f * H * (1 + 1.1f * P.bulge * smooth(.6f, .95f, x)) + fabsf(P.warp) * r * powf(min(x, 1.3f), 1.5f), h = .2f, az = fabsf(p.z), dz = fabsf(d.z);
-    if (x > 1.32f) h = min(h, max(.6f * (r - 1.31f * rd), .010f)); else if (P.tau > 0 && r > P.rin * .8f) { if (az > top) h = min(h, max((az - top) / (dz + .12f), .4f * H)); else h = min(h, .26f * H / (dz + .20f)); } else h = min(h, max(.35f * P.rin, .5f * az));
+    if (x > 1.32f) h = min(h, max(.6f * (r - 1.31f * rd), .010f)); else if (P.tau > 0 && r > P.rin * .8f) { if (az > top) h = min(h, max((az - top) / (dz + .12f), .4f * H)); else h = min(h, .26f * P.step_k * H / (dz + .20f)); } else h = min(h, max(.35f * P.rin, .5f * az));
     if (P.st_tau > 0 && p.x > -.25f && p.x < 1 && p.y > -.35f && p.y < .3f && az < .13f) h = min(h, az > 5 * P.st_w ? max((az - 4.5f * P.st_w) / (dz + .1f), .006f) : .45f * P.st_w + (x < .8f ? .01f : 0));
     if (P.mag > 0) { f32 R = len(p); if (R < 1.8f * P.mag) h = min(h, max(.045f * R, .10f * P.rwd)); else h = min(h, .6f * (R - 1.75f * P.mag)); }
     if (P.wind > 0) h = min(h, .03f + .08f * len(p)); if (P.spray > 0 && x > .7f && x < 1.35f && az < .3f && fabsf(wrap(atan2f(p.y, p.x) - P.phi_i) - .8f) < 1.15f) h = min(h, .013f);

@@ -53,11 +53,12 @@ class System:
 
     def __init__(self, m1, m2, p_hr, mdot, lx=0., kind='wd', t2=None, rdisc=1., t=0., albedo=.5, mdot_tr=None, flat=None, seed=1, rin=None, spot=None, star_seed=5, star_age=1500., star_period=None, disc=True, **k):
         self.a = a = B.separation(m1, m2, p_hr); q = m2 / m1; self.q, self.kind, self.lx, self.seed = q, kind, lx, seed; P = self.P = CSys()
-        d = dict(hr=.035, tau=30., tex=.55, heat=.12, shock=.8, bulge=.9, spray=5., warp=0., warp_ph=.6, wind=0., st_w=.0085, st_tau=.9, over=.15, Twd=16000., dtex=1., levels=2, line=.12, mag=0., mag_w=.10, mag_a=1.3, mag_T=11000., mag_s=.35, mag_x=0., mag_y=0., mag_z=1., mag_i0=0., mag_i1=1., shutter=0., prom=0., bh=1. if kind == 'bh' else 0., gm=float(1 / np.sqrt(1 + q))); d.update(k)
+        d = dict(hr=.035, tau=30., tex=.55, heat=.12, shock=.8, bulge=.9, spray=5., warp=0., warp_ph=.6, wind=0., st_w=.0085, st_tau=.9, over=.15, Twd=16000., dtex=1., levels=2, line=.12, mag=0., mag_w=.10, mag_a=.032, mag_T=12500., mag_s=.35, mag_x=0., mag_y=0., mag_z=1., mag_i0=0., mag_i1=1., step_k=1., shutter=0., prom=0., bh=1. if kind == 'bh' else 0., gm=float(1 / np.sqrt(1 + q))); d.update(k)
         xl = B.l1(q); rd = rdisc * B.tidal_radius(q); path = B.stream(q, .05 * rd); r = np.hypot(path[:, 0], path[:, 1]); far = np.argmax(np.diff(r) > 0) if (np.diff(r) > 0).any() else len(r); path, r = path[:far], r[:far]; i = np.argmax(r < 1.0 * rd)
         sp = np.hypot(path[:, 2], path[:, 3]); ds = np.hypot(*np.diff(path[:, :2], axis=0).T); tf = np.concatenate([[0], np.cumsum(2 * ds / np.maximum(sp[1:] + sp[:-1], .05))]); L = np.concatenate([[0], np.cumsum(ds)])
         g = np.linspace(0, L[-1], 420); wid = np.interp(g, L, np.clip(1.1 - .8 * (xl - r) / xl, .45, 1.1) * (1 + .5 * np.exp(-L / .02)))
         self.path = np.stack([np.interp(g, L, path[:, 0]), np.interp(g, L, path[:, 1]), np.interp(g, L, path[:, 2]), np.interp(g, L, path[:, 3]), np.interp(g, L, tf), wid], 1)
+        back = np.linspace(.07, .004, 14); pre = np.zeros((14, 6)); pre[:, 0] = self.path[0, 0] + back; pre[:, 1] = self.path[0, 1]; pre[:, 2] = -.15; pre[:, 4] = self.path[0, 4] - back / .15; pre[:, 5] = self.path[0, 5]; self.path = np.concatenate([pre, self.path])      # the thread starts under the star's surface, so it has no loose end
         ng = 160; X, Y = np.meshgrid(-.3 + (np.arange(ng) + .5) / ng * 1.3, -.4 + (np.arange(ng) + .5) / ng * .7); D = (X[..., None] - self.path[:, 0])**2 + (Y[..., None] - self.path[:, 1])**2; self.near = np.where(D.min(-1) < (.05 + .009)**2, D.argmin(-1), -1).astype(np.float32); self.ng = ng
         self.r1 = 6.9e8 * (m1 / .8)**-.6 if kind == 'wd' else 1.2e6 if kind == 'ns' else 6 * U.rg(m1); rin = rin or self.r1 / a
         d.update(q=q, t=t, rd=rd, phi_i=np.arctan2(path[i, 1], path[i, 0]), r_i=.97 * rd, rin=rin, xl1=xl, pot0=B.potential(xl, 0, 0, q) - 2e-3, rwd=self.r1 / a if kind == 'wd' else 0, M=U.rg(m1) / a)
@@ -66,7 +67,7 @@ class System:
         if flat: v = U.SIGMA * (flat * x**-.35)**4
         d['lit'] = float(np.clip((irr / (v + irr))[0], 0, 1)); k4 = 1 + 6 * d['heat']**2
         if d['mag']: rs = np.hypot(self.path[:, 0], self.path[:, 1]); d['mag_i0'] = float(np.argmax(rs < 1.12 * d['mag'])); d['mag_i1'] = float(np.argmax(rs < .56 * d['mag']) or len(rs) - 2)
-         self.Tr = ((v + irr) / U.SIGMA / k4)**.25; self.Tr0 = ((v + irr) / U.SIGMA)**.25
+        self.Tr = ((v + irr) / U.SIGMA / k4)**.25; self.Tr0 = ((v + irr) / U.SIGMA)**.25
         out = rc >= max(self.r1, rin * a) * .999; self.lit_r = out       # only radii where there is a disc give light
         mt = mdot if mdot_tr is None else mdot_tr; self.spot = U.G * U.MSUN * m1 * mt / (2 * rd * a); ts = spot or np.clip((self.spot / (U.SIGMA * 2 * (.30 * rd * a) * (.10 * rd * a)))**.25, 6500, 22000); d.update(spot_T=ts); d.setdefault('st_T', min(max(.52 * ts, 4300), 9000))
         lv = np.stack([[light(EYE, T)[c] for T in self.Tr] for c in range(3)], 1) * out[:, None]; d.update({'wL%d' % c: float(np.pi * np.trapezoid(lv[::-1, c] * 2 * np.pi * (rc[::-1] / a), rc[::-1] / a)) for c in range(3)})
