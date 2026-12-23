@@ -12,7 +12,7 @@ struct Params {
   work: vec4u,                                            // cells traced a picture, rays of each (squared side), steps of a cell ray, passes done by smooth
   look: vec4u,                                            // steps: short ray, screen, stored distances for a reflection; 1: short ray on
   cell: vec4f,                                            // pixels to a cell side, -, -, -
-  grid: array<vec4f, 5>,                                  // corner of each nested grid, and its step
+  grid: array<vec4f, 6>,                                  // corner of each nested grid, and its step
 }
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read> G: array<u32>;             // 8 words a pixel: distance; broad facing; facing; colour and open; f0 and gloss roughness; direct light x3 (f32)
@@ -23,7 +23,7 @@ struct Params {
 @group(0) @binding(6) var<storage, read_write> L: array<vec4f>;          // 4 a pixel: soft light, its other buffer, reflection, result
 @group(0) @binding(7) var<storage, read_write> N: array<atomic<u32>>;    // counters: 0 rays, 1 steps, 2 cells traced, 3 misses, 4 screen steps, 5 screen answers, 6 grid answers, 7 sky answers, 8 reads of cells
 
-const PI = 3.14159265; const SIDE = 64u; const LEVELS = 5u; const RAYS = 64u; const SKY = 40u;
+const PI = 3.14159265; const SIDE = 64u; const LEVELS = 6u; const RAYS = 64u; const SKY = 40u;
 
 fn hash(a: u32, b: u32, c: u32) -> u32 { var h = a * 0x8da6b343u + b * 0xd8163841u + c * 0x165667b1u; h = (h ^ (h >> 15u)) * 0x2c1b3c6du; h = (h ^ (h >> 12u)) * 0x297a2d39u; return h ^ (h >> 15u); }
 fn unit(h: u32) -> f32 { return f32(h >> 8u) / 16777216.0; }
@@ -41,6 +41,7 @@ fn skyAt(d: vec3f) -> vec3f { let h = max(length(d.xy), 1e-6); let s = max(lengt
 fn skyRead(i: u32, j: u32) -> vec3f { let o = LEVELS * SIDE * SIDE * SIDE * 2u + (i * SKY + j) * 4u; return vec3f(bitcast<f32>(W[o]), bitcast<f32>(W[o + 1u]), bitcast<f32>(W[o + 2u])); }
 
 // ---- stored distances
+/** The finest grid that holds p. */
 fn levelOf(p: vec3f) -> u32 { for (var l = 0u; l < LEVELS; l++) { let q = (p - P.grid[l].xyz) / P.grid[l].w; if (all(q > vec3f(1.0)) && all(q < vec3f(f32(SIDE) - 2.0))) { return l; } } return LEVELS; }
 fn at(l: u32, q: vec3u) -> u32 { return l * SIDE * SIDE * SIDE * 2u + (q.z * SIDE + q.y) * SIDE + q.x; }
 fn clear(p: vec3f, l: u32) -> f32 { let g = (p - P.grid[l].xyz) / P.grid[l].w; let i = vec3u(g); let f = g - vec3f(i); var v: array<f32, 8>; for (var k = 0u; k < 8u; k++) { v[k] = bitcast<f32>(W[at(l, i + vec3u(k & 1u, (k >> 1u) & 1u, k >> 2u))]); } let a = mix(vec4f(v[0], v[2], v[4], v[6]), vec4f(v[1], v[3], v[5], v[7]), f.x); let b = mix(a.xz, a.yw, f.y); return mix(b.x, b.y, f.z); }
@@ -68,21 +69,23 @@ fn pixel(i: vec2u) -> Pixel { let o = (i.y * P.size.x + i.x) * 8u; var q: Pixel;
   let s = side(q.fp, unit(hash(h, 1u, 2u)) - 0.5); let p = q.p + q.g * 0.05 * s; claim(p, q.g, s, q.fp); claim(p, q.g, s * 2.0, q.fp * 2.0);
 }
 
-/** A share of all cells, chosen by turn: never more than P.work.x of them do any work. */
+/** Only cells in sight name the cells their rays meet (kept with a negative pixel size); those name none, so the store stays bounded.
+    A share of all cells, chosen by turn: never more than P.work.x of them do any work. */
 @compute @workgroup_size(64) fn trace(@builtin(global_invocation_id) id: vec3u) {
   let c = id.x; if (c >= cap() || atomicLoad(&K[c]) == 0u) { return; } let seen = atomicLoad(&K[cap() + c]);
-  if (seen > 0u && (hash(c, P.size.z, 9u) % 1024u) > P.cell.y * 1024.0) { return; }                             // new cells first; old ones by turn
+  if (seen > 0u && unit(hash(c, P.size.z, 9u)) > P.cell.y) { return; }                             // new cells first; old ones by turn
   if (atomicAdd(&N[2], 1u) >= P.work.x) { return; }
   let a = C[c * 3u]; let g = C[c * 3u + 1u]; let n = g.xyz; let B = basis(n); let n2 = P.work.y * P.work.y; let step = 8u / P.work.y; var sum = vec3f(0.0); var w = 0.0; let keep = 1.0 / f32(min(seen + 1u, 8u));
+  let l0 = levelOf(a.xyz); var step0 = 0.0; if (l0 < LEVELS) { step0 = P.grid[l0].w; } var start = a.xyz; for (var q = 0u; q < 3u && l0 < LEVELS; q++) { let away = 0.9 * step0 - clear(start, l0); if (away <= 0.0) { break; } start += n * min(away, step0); }   // the stored shape is blunter than the picture's: stand clear of it
   for (var i = 0u; i < n2; i++) { let h = hash(i, c, P.size.z); let cellUv = vec2f(f32(i % P.work.y), f32(i / P.work.y)); let uv = (cellUv + vec2f(unit(h), unit(hash(h, 3u, 1u)))) / f32(P.work.y); let l = mapDir(uv); let mid = mapDir((cellUv + 0.5) / f32(P.work.y)).z; let d = B * l; var r = vec3f(0.0);
-    let hit = march(a.xyz, d, 0.5 * g.w, 1e4, P.work.z); if (hit.t < 0.0) { if (d.z > 0.0) { r = skyAt(d); } } else { let p = a.xyz + d * hit.t; let m = facing(p, hit.level); let rho = colourAt(p, hit.level); r = rho / PI * P.sunlight.xyz * sunny(p, m, hit.level, P.work.z); let s = side(max(a.w, 0.16 * hit.t / P.cell.x), 0.0); var k = ask(p, m, s); if (k < 0) { k = claim(p + m * 0.5 * P.grid[hit.level].w, m, s, s / P.cell.x); } if (k >= 0) { r += C[u32(k) * 3u + 2u].xyz; } }
+    let hit = march(start, d, max(0.5 * g.w, step0), 1e4, P.work.z); if (hit.t < 0.0) { if (d.z > 0.0) { r = skyAt(d); } } else { let p = start + d * hit.t; let m = facing(p, hit.level); let rho = colourAt(p, hit.level); r = rho / PI * P.sunlight.xyz * sunny(p, m, hit.level, P.work.z); let s = side(max(abs(a.w), 0.4 * hit.t / P.cell.x), 0.0); var k = ask(p, m, s); if (k < 0 && a.w > 0.0) { k = claim(p, m, s, -s / P.cell.x); } if (k >= 0) { r += C[u32(k) * 3u + 2u].xyz; } }
     r *= l.z / mid; sum += r * mid; w += mid; let tx = (i % P.work.y) * step; let ty = (i / P.work.y) * step; for (var y = 0u; y < step; y++) { for (var x = 0u; x < step; x++) { let o = c * RAYS + (ty + y) * 8u + tx + x; M[o] = pack9(mix(unpack9(M[o]), r, keep)); } } }
   let l = levelOf(a.xyz); var rho = vec3f(0.3); if (l < LEVELS) { rho = colourAt(a.xyz, l); } C[c * 3u + 2u] = vec4f(mix(C[c * 3u + 2u].xyz, rho * sum / w, keep), 1.0); atomicAdd(&K[cap() + c], 1u);   // bounced light only: a ray that lands here finds the sun for itself
 }
 
 /** Light on a face turned to n, over pi, from cell c. */
 fn arriving(c: u32, n: vec3f) -> vec3f { let g = C[c * 3u + 1u].xyz; let m = transpose(basis(g)) * n; var e = vec3f(0.0); var w = 0.0; for (var i = 0u; i < RAYS; i += 1u) { let d = mapDir((vec2f(f32(i & 7u), f32(i >> 3u)) + 0.5) / 8.0); let k = max(dot(d, m), 0.0); w += k; e += k * unpack9(M[c * RAYS + i]); } let low = 0.5 * (1.0 - m.z); return e / max(w, 1e-4) * (1.0 - low) + low * C[c * 3u + 2u].xyz; }
-fn from(c: u32, d: vec3f) -> vec3f { let l = transpose(basis(C[c * 3u + 1u].xyz)) * d; if (l.z <= 0.0) { return C[c * 3u + 2u].xyz; } return unpack9(M[c * RAYS + texel(l)]); }
+fn lightFrom(c: u32, d: vec3f) -> vec3f { let l = transpose(basis(C[c * 3u + 1u].xyz)) * d; if (l.z <= 0.0) { return C[c * 3u + 2u].xyz; } return unpack9(M[c * RAYS + texel(l)]); }
 /** Everything a lit place sends out: the sun there, and the cell's bounced light. */
 fn sent(p: vec3f, n: vec3f, l: u32, fp: f32) -> vec3f { var r = colourAt(p, l) / PI * P.sunlight.xyz * sunny(p, n, l, P.look.z); let c = ask(p, n, side(fp, 0.0)); if (c >= 0) { r += C[u32(c) * 3u + 2u].xyz; } else { atomicAdd(&N[3], 1u); } return r; }
 
@@ -96,12 +99,12 @@ fn albedoGloss(f0: vec3f, a: f32, m: f32) -> vec3f { let q = 1.0 - m; let f = po
   let h = hash(id.x, id.y, P.size.z * 7u + 3u); let j = vec4f(unit(h), unit(hash(h, 1u, 1u)), unit(hash(h, 2u, 1u)), unit(hash(h, 3u, 1u))); let s = side(q.fp, j.x - 0.5); var jit = (j.yzw - 0.5) * s; jit -= q.g * dot(jit, q.g); var c = ask(q.p + q.g * 0.05 * s + jit, q.g, s); if (c < 0) { c = ask(q.p + q.g * 0.05 * s, q.g, s); }
   var e = vec3f(0.0); var told = 0.0; let lift = q.p + q.g * 1.5 * q.fp;
   if (c >= 0) { e = arriving(u32(c), q.n); told = 1.0;
-    if (P.look.w == 1u) { let z = 2.0 * j.y - 1.0; let a = 2.0 * PI * j.z; let d = normalize(q.n + vec3f(sqrt(1.0 - z * z) * vec2f(cos(a), sin(a)), z) * 0.999); let near = screenNear(lift, d, s); if (near.x >= 0.0) { let p = u32(near.y); let r = L[p * 4u + 3u].xyz; e += r - from(u32(c), d); } } } else { atomicAdd(&N[3], 1u); }
+    if (P.look.w == 1u) { let z = 2.0 * j.y - 1.0; let a = 2.0 * PI * j.z; let d = normalize(q.n + vec3f(sqrt(1.0 - z * z) * vec2f(cos(a), sin(a)), z) * 0.999); let near = screenNear(lift, d, s); if (near.x >= 0.0) { let p = u32(near.y); let r = L[p * 4u + 3u].xyz; e += r - lightFrom(u32(c), d); } } } else { atomicAdd(&N[3], 1u); }
   L[at0] = vec4f(e, told);
   // one reflection ray
   let o = -q.d; let mo = max(dot(q.n, o), 0.02); let F = albedoGloss(q.f0, q.a, mo); var g = vec3f(0.0);
   if (max(F.x, max(F.y, F.z)) > 0.004) { let B = basis(q.n); let v = transpose(B) * o; let hv = facet(v, q.a, j.zw); let r = B * reflect(-v, hv); var d = r; let b = dot(d, q.g); if (b < 0.02) { d = normalize(d + (0.03 - b) * q.g); }
-    if (q.a > 0.55) { if (c >= 0) { g = from(u32(c), d); } } else {
+    if (q.a > 0.55) { if (c >= 0) { g = lightFrom(u32(c), d); } } else {
       let see = screen(lift, d, 3.0 * q.fp + 0.01, j.x); if (see.hit) { atomicAdd(&N[5], 1u); g = see.light * see.sure; }
       if (see.sure < 0.999) { let l0 = levelOf(lift); var v0 = 0.0; if (l0 < LEVELS) { v0 = P.grid[l0].w; } let m = march(lift + q.g * v0, d, v0, 1e4, P.look.z); var x: vec3f; if (m.t >= 0.0) { atomicAdd(&N[6], 1u); let p = lift + d * m.t; x = sent(p, facing(p, m.level), m.level, q.fp + m.t * (P.ahead.w + 0.7 * q.a * q.a)); } else { atomicAdd(&N[7], 1u); x = skyAt(vec3f(d.xy, max(d.z, 0.001))); } g += (1.0 - see.sure) * x; } }
     g *= F * q.open; }
@@ -111,7 +114,7 @@ fn albedoGloss(f0: vec3f, a: f32, m: f32) -> vec3f { let q = 1.0 - m; let f = po
 fn screenNear(o: vec3f, d: vec3f, far: f32) -> vec2f { for (var i = 1u; i <= P.look.x; i++) { atomicAdd(&N[4], 1u); let k = f32(i) / f32(P.look.x); let t = far * k * k; let v = o + d * t - P.eye.xyz; let z = dot(v, P.ahead.xyz); if (z <= 0.01) { return vec2f(-1.0); } let x = vec2f(dot(v, P.right.xyz), -dot(v, P.up.xyz)) / (z * P.ahead.w) + 0.5 * vec2f(P.size.xy); if (any(x < vec2f(0.0)) || any(x >= vec2f(P.size.xy))) { return vec2f(-1.0); } let p = u32(x.y) * P.size.x + u32(x.x); let s = bitcast<f32>(G[p * 8u]); let b = length(v) - s; if (s > 0.0 && b > 0.0 && b < 0.5 * far) { return vec2f(t, f32(p)); } } return vec2f(-1.0); }
 fn facet(v: vec3f, a: f32, u: vec2f) -> vec3f { let s = normalize(vec3f(a * v.xy, v.z)); let q = length(s.xy); var t = vec3f(1.0, 0.0, 0.0); if (q > 1e-6) { t = vec3f(-s.y, s.x, 0.0) / q; } let b = cross(s, t); let r = sqrt(u.x); let p = 2.0 * PI * u.y; let c = r * cos(p); let k = 0.5 * (1.0 + s.z); let e = (1.0 - k) * sqrt(max(0.0, 1.0 - c * c)) + k * r * sin(p); let n = c * t + e * b + sqrt(max(0.0, 1.0 - c * c - e * e)) * s; return normalize(vec3f(a * n.xy, max(1e-5, n.z))); }
 
-fn blur(id: vec2u, hole: i32, from0: u32, to: u32) { if (any(id >= P.size.xy)) { return; } let q = pixel(id); let o = (id.y * P.size.x + id.x) * 4u; if (q.t <= 0.0) { return; } var e = vec4f(0.0); var w = 0.0; for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let i = vec2i(id) + vec2i(x, y) * hole; if (any(i < vec2i(0)) || any(i >= vec2i(P.size.xy))) { continue; } let p = (u32(i.y) * P.size.x + u32(i.x)); let t = bitcast<f32>(G[p * 8u]); let v = L[p * 4u + from0]; if (t <= 0.0 || v.w <= 0.0) { continue; } let c = max(dot(q.g, unpackDir(G[p * 8u + 1u])), 0.0); let k = f32((2 - abs(x)) * (2 - abs(y))) * pow(c, 16.0) * exp(-abs(t - q.t) / q.t * 60.0 / f32(hole + 1)); w += k; e += k * vec4f(v.xyz, 1.0); } } if (w > 0.0) { L[o + to] = vec4f(e.xyz / w, 1.0); } else { L[o + to] = L[o + from0]; } }
+fn blur(id: vec2u, hole: i32, src: u32, dst: u32) { if (any(id >= P.size.xy)) { return; } let q = pixel(id); let o = (id.y * P.size.x + id.x) * 4u; if (q.t <= 0.0) { return; } var e = vec4f(0.0); var w = 0.0; for (var y = -1; y <= 1; y++) { for (var x = -1; x <= 1; x++) { let i = vec2i(id) + vec2i(x, y) * hole; if (any(i < vec2i(0)) || any(i >= vec2i(P.size.xy))) { continue; } let p = (u32(i.y) * P.size.x + u32(i.x)); let t = bitcast<f32>(G[p * 8u]); let v = L[p * 4u + src]; if (t <= 0.0 || v.w <= 0.0) { continue; } let c = max(dot(q.g, unpackDir(G[p * 8u + 1u])), 0.0); let k = f32((2 - abs(x)) * (2 - abs(y))) * pow(c, 16.0) * exp(-abs(t - q.t) / q.t * 60.0 / f32(hole + 1)); w += k; e += k * vec4f(v.xyz, 1.0); } } if (w > 0.0) { L[o + dst] = vec4f(e.xyz / w, 1.0); } else { L[o + dst] = L[o + src]; } }
 @compute @workgroup_size(8, 8) fn smooth0(@builtin(global_invocation_id) id: vec3u) { blur(id.xy, 1, 0u, 1u); }
 @compute @workgroup_size(8, 8) fn smooth1(@builtin(global_invocation_id) id: vec3u) { blur(id.xy, 2, 1u, 0u); }
 @compute @workgroup_size(8, 8) fn smooth2(@builtin(global_invocation_id) id: vec3u) { blur(id.xy, 4, 0u, 1u); }
