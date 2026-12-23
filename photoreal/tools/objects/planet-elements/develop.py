@@ -76,13 +76,13 @@ def lucey(v, r, i):
     fe = 17.427 * -np.arctan2(i / r - 1.19, r - 0.08) - 7.565; t = np.arctan2(v / r - 0.42, r); return fe, 3.708 * np.maximum(t, 0) ** 5.979
 def lucey_map(d, n, which, lo, hi):
     a, b, _ = bands(d, n); fe, ti = lucey(a[..., 0], np.maximum(a[..., 1], 1e-6), a[..., 2]); x = fe * .7773 if which == "Fe" else ti * .5995
-    return bar(Image.fromarray(srgb(paint(x, b, lo, hi, SCALE[which], a[..., -1]))), lo, hi, SCALE[which], "%", NAME[which] + " as Clementine would find it", "from light at 415, 750 and 950 nm")
+    return bar(Image.fromarray(srgb(paint(x, b, lo, hi, SCALE[which], a[..., -1]))), lo, hi, SCALE[which], "%", NAME[which] + " by Clementine’s rule", "from three bands of light")
 def infrared(d, n):
     """Red: depth of the 1 um band; green: depth of the 2 um band; blue: 1.55 um brightness. Pyroxene yellow, olivine red, feldspar blue."""
     a, b, um = bands(d, n); R = {u: a[..., k] for k, u in enumerate(um[:-1])}; c1 = R[.75] + (R[1.55] - R[.75]) * (.95 - .75) / .8; c2 = R[1.55] * (R[1.55] / np.maximum(R[1.25], 1e-6)) ** 0.9; o = [1 - np.minimum(R[.95], R[1.05]) / np.maximum(c1, 1e-6), 1 - R[2.0] / np.maximum(c2, 1e-6), R[1.55]]; f = lambda x: np.clip((x - np.percentile(x[b], 1)) / np.ptp(np.percentile(x[b], [1, 99.7])), 0, 1); im = np.stack([f(x) for x in o], 2) ** 1.7 * .85 + .008
     return title(Image.fromarray(srgb(np.where(b[..., None], im * np.clip(a[..., -1:], .5, 1.4), .0025))), "Iron bands, near infrared", "red 1 µm depth, green 2 µm depth, blue 1.55 µm brightness")
 def heat(d, n, lo=7.9, hi=8.5):
-    a, b, _ = shares(d, n); return bar(Image.fromarray(srgb(paint(a[..., CF], b, lo, hi, "magnesium", a[..., RELIEF]))), lo, hi, "magnesium", "µm", "Silicate feature, thermal infrared", "wavelength of highest emission: short is feldspar")
+    a, b, _ = shares(d, n); return bar(Image.fromarray(srgb(paint(a[..., CF], b, lo, hi, "magnesium", a[..., RELIEF]))), lo, hi, "magnesium", "µm", "Silicate feature, thermal infrared", "short: feldspar")
 # K-shell lines: energy keV, edge keV, absorption just above the edge cm2/g, light yield (PRIOR, rounded)
 XL = dict(O=(.525, .543, 2.0e4, .008), Na=(1.041, 1.073, 7.0e3, .023), Mg=(1.254, 1.305, 5.3e3, .030), Al=(1.487, 1.560, 3.95e3, .040), Si=(1.740, 1.839, 3.19e3, .050), S=(2.307, 2.472, 2.07e3, .080), K=(3.313, 3.608, 1.24e3, .14), Ca=(3.691, 4.038, 1.02e3, .16), Ti=(4.510, 4.966, 6.9e2, .22), Fe=(6.403, 7.112, 4.08e2, .34))
 def absorb(e, E): _, k, t, _y = XL[e]; return t * (k / E) ** 2.9 * (1.0 if E >= k else 0.11)
@@ -99,9 +99,9 @@ def radar(d, n):
     """70 cm echo with the sender behind the camera: iron and titanium soak it up; young blocky ground sends it back."""
     a, b, f = shares(d, n); C = (f[..., EL.index("Fe")] * 1.2865 + f[..., EL.index("Ti")] * 1.6683) * 100; loss = (.00053 + .00025 * C) * 1.8; mu = a[..., MU]; r = np.random.default_rng(3).gamma(12, 1 / 12, b.shape); x = (mu ** 1.4 * .0045 / loss * (.55 + 2.4 * np.minimum(a[..., FRESH], 1)) + .5 * np.exp(-((1 - mu) / .012))) * r; x = np.where(b, x, 0); return title(Image.fromarray(srgb(np.repeat((x / np.percentile(x[b], 97) * .7)[..., None], 3, 2))), "Radar echo at 70 cm", "dark: iron and titanium; bright: young blocks")
 def gamma(d, n, e, lo, hi, km):
-    a, _ = load(d, n); b = a[..., RELIEF] > 0; ppm = e in ("Th", "K", "U"); x = a[..., EL.index(e)] / np.maximum(a[..., :17].sum(2), 1e-9) * (1e6 if ppm else 100); return bar(Image.fromarray(srgb(paint(x, b, lo, hi, SCALE[e]))), lo, hi, SCALE[e], "ppm" if ppm else "%", NAME[e] + " from gamma rays", f"top half metre, blurred to {km} km")
+    a, _ = load(d, n); b = a[..., RELIEF] > 0; ppm = e in ("Th", "K", "U"); x = a[..., EL.index(e)] / np.maximum(a[..., :17].sum(2), 1e-9) * (1e6 if ppm else 100); return bar(Image.fromarray(srgb(paint(x, b, lo, hi, SCALE[e]))), lo, hi, SCALE[e], "ppm" if ppm else "%", NAME[e] + " from gamma rays", f"top half metre, {km} km blur")
 def neutron(d, n, km, which="absorb"):
-    a, _ = load(d, n); b = a[..., RELIEF] > 0; x = a[..., AGE] * 1e3 if which == "absorb" else a[..., CF]; lo, hi = np.percentile(x[b], [1, 99]); return bar(Image.fromarray(srgb(paint(x, b, lo, hi, "silicon"))), lo, hi, "silicon", "cm²/kg" if which == "absorb" else "", "Thermal neutrons soaked up" if which == "absorb" else "Neutrons just above thermal", f"{'iron, titanium, rare earths' if which == 'absorb' else 'dark where hydrogen brakes them'}; {km} km")
+    a, _ = load(d, n); b = a[..., RELIEF] > 0; x = a[..., AGE] * 1e3 if which == "absorb" else a[..., CF]; lo, hi = np.percentile(x[b], [1, 99]); return bar(Image.fromarray(srgb(paint(x, b, lo, hi, "silicon"))), lo, hi, "silicon", "cm²/kg" if which == "absorb" else "", "Thermal neutrons soaked up" if which == "absorb" else "Neutrons just above thermal", f"{km} km blur" if which == "absorb" else f"dark: hydrogen; {km} km")
 def grid(ims, w, gap=10, size=None):
     if size: ims = [i.resize((size, round(i.size[1] * size / i.size[0])), Image.LANCZOS) for i in ims]
     W, H = ims[0].size; h = -(-len(ims) // w); o = Image.new("RGB", (W * w + gap * (w - 1), H * h + gap * (h - 1)), (6, 6, 8))

@@ -58,7 +58,7 @@ test('craters: crowding settles at a few per cent to 20 per cent of D^-2 (Gault 
   for (const D of [64, 256, 1024]) { let s = 0; for (let d = D; d < 1e6; d *= 2) s += K.density(d, K.exposure(4.05), MOON); const q = s * D * D; assert.ok(q > 0.04 && q < 0.2, `N D^2 = ${q} at ${D} m`); }
 });
 test('craters: a fresh 1 km crater put on flat ground is 0.2 deep and has a rim', () => {
-  const k: K.Crater = { c: [1e6, 0, 0], R: 500, n1: 0, ...K.shape(1000, MOON), left: 1, fresh: 0, id: 1, ph: 0 }; let lo = 0, hi = 0;
+  const k: K.Crater = { size: 1, c: [1e6, 0, 0], R: 500, n1: 0, ...K.shape(1000, MOON), left: 1, fresh: 0, id: 1, ph: 0 }; let lo = 0, hi = 0;
   for (let x = 0; x < 1500; x += 5) { const g: K.Ground = { h: 0, n1: 1, fresh: 0, cover: [] }; K.stamp(k, x, [0, x + 1e-6, 0], 1, g, 1); lo = Math.min(lo, g.h); hi = Math.max(hi, g.h); } near(hi - lo, 196, 8); near(hi, 38, 6);
 });
 
