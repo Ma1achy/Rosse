@@ -51,7 +51,7 @@ export class Solver {
     const n = net.n; this.net = net; this.f = f; this.salt = salt; this.G = G;
     this.order = new Int32Array(n); this.pos = new Int32Array(n); this.rec = new Int32Array(n); this.len = new Float32Array(n); this.fill = new Float64Array(n); this.A = new Float64Array(n); this.Q = new Float64Array(n); this.heap = new Heap(n); this.pit = new Int32Array(n);
   }
-  count = 0;
+  count = 0; /** area where channels begin, m2 */ head: Float64Array | null = null;
   /** Water level of the sea, or far below everything. Rivers cut down to it and no further. */ base = -1e9;
   /** Height the crust can hold: uplift dies away toward it. */ roof = 8200;
   /** Flood from the outlets: order, filled height and receiver of every cell. */
@@ -89,13 +89,14 @@ export class Solver {
   }
   /** One step of length dt. Below the area where creep wins, water does not cut (channel heads). `silt`: share of a lake filled with sediment. */
   erode(dt: number, silt = 0.3): void {
+    if (!this.head && this.f.kappa) { const k = this.f.kappa, K = this.f.K; this.head = Float64Array.from(k, (v, i) => 0.25 * dpow(v / K[i]!, 1.0526)); }
     const { f, order, rec, len, fill, A, Q, G } = this, { h, U, K, limit, fix, bed, kappa } = f, wd = this.net.W, cell = 1 / (this.net.dist[0]! * this.net.dist[2]!);
     for (let k = 0; k < this.count; k++) {
       const i = order[k]!; if (fix[i]) continue;
       const r = rec[i]!, L = len[i]!, z = h[i]!, level = fill[i]!, hr = h[r]! > fill[r]! ? h[r]! : fill[r]!;
       const lift = z <= 0 ? 1 : Math.max(0, 1 - (z / this.roof) * (z / this.roof)), zu = z + dt * U[i]! * lift;
       if (level > zu + 0.01) { h[i] = zu + (level - zu) * silt; fill[i] = Math.max(h[i]!, hr, h[i]! > hr ? 0 : level); continue; }
-      const a = A[i]!, start = kappa ? 0.25 * dpow(kappa[i]! / K[i]!, 1.0526) : 0, s = K[i]! * (bed ? bed(i, z) : 1) * dt * dpow(a, M) / L * (a / (a + start)), top = hr + limit[i]! * dpow(1 + A[i]! * 1e-3, HOLLOW) * L;
+      const a = A[i]!, start = this.head ? this.head[i]! : 0, s = K[i]! * (bed ? bed(i, z) : 1) * dt * dpow(a, M) / L * (a / (a + start)), top = hr + limit[i]! * dpow(1 + A[i]! * 1e-3, HOLLOW) * L;
       // soil creep acts in the same step, or each cut would run ahead of the filling; big channels clear what falls in
       const c = kappa ? 4 * kappa[i]! * dt * cell * (start / (a + start)) : 0;
       let x = (z + dt * lift * (U[i]! + G * Q[i]! / a) + s * hr + (c > 0 ? c * 0.25 * (h[i - 1]! + h[i + 1]! + h[i - wd]! + h[i + wd]!) : 0)) / (1 + s + c);

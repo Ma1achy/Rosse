@@ -72,3 +72,46 @@
 | Ice moon | nine families of long double ridges, each cutting the earlier; plates in rubble | ridges to 300 m high with 1.5 km between crests; rafts over 2 km, 100 m proud, peaks to 250 m (NASA captions and Open University text, ABSTRACT) |
 
 **Same planet, same maps, everywhere.** The solver uses only + - x / and square root, which IEEE arithmetic fixes, with our own powers (`det.ts`); step counts are fixed; ties in the flood break by cell number; no result depends on which worker ran first. What remains: the plate and climate inputs still call the engine's `exp`, `acos` and `sin`. They must move to `det.ts` before two machines can be promised equal rivers.
+
+## 5. Levels of detail
+
+One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest page levels are blended by the fraction, so a change of level is a slow morph over a factor of two in distance.
+
+| Distance between samples | Height comes from | Lost detail goes to |
+|---|---|---|
+| over 26 km | globe map | slope variance; a rise in the mean, below |
+| 26 km to 6 m | the finest map whose cells are finer than the texel | same |
+| 6 m to 5 mm | gullies, beds, dunes, ripples, lava toes, broken rock as closed functions | slope variance, octave by octave |
+| stones | under 3.5 texels wide: nothing drawn; 3.5 to 6.5: bump on the page; over 7 to 10 pixels: a solid of its own | colour share on the page |
+
+- **Mean height.** A coarse cell holds the river, not the ground between the streams, so finer maps would stand higher. Each level therefore adds the height its children will gain, min(3.2 U, 0.12 cell) (fitted to free runs, OURS), and children are held to it.
+- **Same bent coordinates.** A finer map reads its parent slightly beside the place, so square river steps become curves. The renderer must read the coarser map the same way; before it did, ground moved by 4.3 texels rms at the 24 to 12 m step, now 1.0 (DERIVED).
+- **Edges.** Maps carry 96 spare cells on each side; neighbours blend over 36.
+
+## 6. What we must build
+
+Counts are from the reference code. "Screen" is 3024 x 1890. **No GPU version exists and no time here is a GPU time.**
+
+| Piece | In our code already | Missing | Inputs, seed | Memory | Cost | Distance | Needs | Cheapest that looks right; better |
+|---|---|---|---|---|---|---|---|---|
+| Land worker | none; host for workers not started | queue by need, levels in order, cancel, disk cache | record, plates, climate, seed | 25 MB of working arrays a map | section 7 | under 100 radii | `planet-kinds`, `planet-clouds` for rain | TypeScript as here; Rust to WASM |
+| Globe map | reference `Globe`, `planet-land/land.ts` | none | same | 6 x 384^2 x 6 values, 16 bit: 11 MB | once | globe | worker | 6 x 128^2 |
+| Nested maps | reference `Land.map` | GPU upload, 16-bit packing | coarser map | 704^2 x (height 32 bit; water, ice, silt 8 bit; area 16 bit) = 4.5 MB; 60 in use = 270 MB, or 512^2 without margins after use: 140 MB | none per frame | under 30 radii | globe map | one level fewer |
+| Page baking from maps | pages of `planet-surfaces.md`; slots `photometric/volume/pool.ts:55`, residency `residency.ts:65` | read map with cubic, bent coordinates, slope vector | map, cell key | as pages | about 16 reads and 8 noise calls for the map, 9 stripe cells x 8 per gully octave: 3 to 6 k operations a texel | pages | maps | two gully octaves |
+| Beds | reference `beds.ts` | table upload | region seed | 3 kB a region | 1 read, 4 noise calls | texels under 30 m | - | no folds |
+| Stones as solids | reference `rocks.ts`; no such pass | grid of instances, ray test in the `solid` pass or instanced hulls | same lattice as pages | 32 B a stone; 20 to 60 thousand near = 2 MB | about 12 facets x 4 operations a step, 8 to 15 steps, only where a grid cell holds one | under 400 m | solid pass | hulls of 24 triangles; then marched skin near |
+| Dunes, lava toes, ice ridges | reference `height.ts` | port | place, seed, wind | none | 4 to 9 noise or cell calls an octave | texels under 100 m | shared wind field | - |
+| Crater relief | reference `craters.ts` | per-page lists | place, seed, age | 64 B a crater, 200 to 600 a page | about 20 noise calls inside one large crater | all | - | drop hummocks beyond 40 texels |
+| Water, ice and silt masks | in maps | hand to the ocean, plant and lava jobs | - | in maps | 1 read | all | - | - |
+
+**Needed from others:** rain and temperature maps (`planet-clouds`), wind (`planet-ocean`), the record (`planet-kinds`), plants (`planet-plants`), rock kinds and their spectra (`planet-elements`). **Given to them:** height, drainage area, water, ice, silt, slope, rock hardness and kind, sea depth.
+
+### Build order
+
+1. Move plate and climate functions onto `det.ts`; freeze globe map and seed tests across machines.
+2. Worker with queue and disk cache; globe map on a sphere.
+3. Page baker reading maps, with the slope vector; level 6 and 9 maps. This alone gives ranges and rivers from orbit to 100 m.
+4. Gullies, beds, soil and rock colour by slope.
+5. Craters and stones as page bumps, then stones as solids.
+6. Glaciers, meanders, deltas, coast; water handed to the ocean job.
+7. Rust port of `solve.ts` and `shape.ts`; this is what makes a fast first visit possible.

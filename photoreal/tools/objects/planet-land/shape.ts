@@ -101,13 +101,15 @@ export function rivers(s: Site, S: Solver, wmin: number, wmax: number): void {
 
 /** New land at river mouths: spreads over the shallowest sea first until the river's share of area is used, then
  *  channels run to the shore along the cheapest paths, which split as they go because all start at the apex. */
-export function deltas(s: Site, S: Solver, share: number, amin: number): void {
+export function deltas(s: Site, S: Solver, share: number, amin: number, inflow: Float64Array): void {
+  // land drained, not water: silt comes from the ground
+  const area = new Float64Array(s.h.length), run = S.f.run; for (let i = 0; i < area.length; i++) area[i] = s.cell + inflow[i]! / Math.max(run[i]!, 1e-9) * s.cell; for (let k = S.count - 1; k >= 0; k--) { const i = S.order[k]!; if (!S.f.fix[i]) area[S.rec[i]!]! += area[i]!; }
   const { W, H, h } = s, n = h.length, { A, rec, f } = S, ends: number[] = [];
-  for (let k = 0; k < S.count; k++) { const i = S.order[k]!, r = rec[i]!; if (!f.fix[i] && f.fix[r] && h[r]! <= 0 && A[i]! > amin) ends.push(i); }
-  ends.sort((a, b) => A[b]! - A[a]! || a - b);
+  for (let k = 0; k < S.count; k++) { const i = S.order[k]!, r = rec[i]!; if (!f.fix[i] && f.fix[r] && h[r]! <= 0 && area[i]! > amin) ends.push(i); }
+  ends.sort((a, b) => area[b]! - area[a]! || a - b);
   for (const m of ends.slice(0, 12)) {
     const x0 = m % W, y0 = (m / W) | 0; if (x0 < 6 || y0 < 6 || x0 > W - 7 || y0 > H - 7) continue;
-    const want = Math.min(0.12 * n, share * A[m]! / s.cell * (0.6 + 0.8 * (hash4(x0, y0, 3, s.seed) & 255) / 255)); if (want < 25) continue;
+    const want = Math.min(0.12 * n, share * area[m]! / s.cell * (0.6 + 0.8 * (hash4(x0, y0, 3, s.seed) & 255) / 255)); if (want < 25) continue;
     const cost = new Float64Array(n).fill(1e30), back = new Int32Array(n).fill(-1), seq: number[] = [], heap: [number, number][] = []; cost[m] = 0; heap.push([0, m]);
     const up = (k: number, v: number) => { let i = heap.length; heap.push([k, v]); while (i) { const p = (i - 1) >> 1; if (heap[p]![0] <= k) break; heap[i] = heap[p]!; i = p; } heap[i] = [k, v]; }, pop = () => { const o = heap[0]!, l = heap.pop()!; if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[c]![0] >= l[0]) break; heap[i] = heap[c]!; i = c; } heap[i] = l; } return o; };
     while (heap.length && seq.length < want) {

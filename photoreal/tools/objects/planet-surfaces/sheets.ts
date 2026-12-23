@@ -1,7 +1,8 @@
 // Every picture of the image branch.
-import { type V3, cross, unit } from './core.ts';
+import { type V3, cross, fromSector, sector, su, sv, unit } from './core.ts';
 import { type View } from './render.ts';
-import { C, CHANNELS } from './height.ts';
+import { C, CHANNELS, landOf } from './height.ts';
+import { type Map2, SIDE } from '../planet-land/land.ts';
 import { Surface } from './pages.ts';
 import { WORLDS } from './worlds.ts';
 import { at, F, facing, find, globe, heading, stand } from './views.ts';
@@ -27,15 +28,25 @@ const heatMap = (T0: number, T1: number, um: number) => (light: Float32Array, n:
   const ramp: V3[] = [[0.001, 0, 0.01], [0.06, 0.01, 0.16], [0.35, 0.03, 0.14], [0.8, 0.16, 0.03], [1, 0.55, 0.05], [1, 0.95, 0.6]];
   for (let p = 0; p < light.length / n; p++) { const L = light[p * n]!; if (L <= 0) continue; const T = 14387.77 / (um * Math.log1p(1.191043e8 / (um ** 5 * L))), x = Math.min(Math.max((T - T0) / (T1 - T0), 0), 0.9999) * 5, i = Math.floor(x), f = x - i; for (let j = 0; j < 3; j++) rgb[p * 3 + j] = ramp[i]![j]! * (1 - f) + ramp[i + 1]![j]! * f; }
 };
+/** Over the largest river of the maps near a place: `back` cells upstream of its middle, and the way it runs. */
+const byRiver = (lon: number, lat: number, back = 45, L = 9): { u: V3; az: number } => {
+  const l = landOf(WORLDS.earth), put = (m: Map2, i: number) => fromSector(m.f, m.u0 + (i % SIDE) * m.step, m.v0 + ((i / SIDE) | 0) * m.step), trunk = (m: Map2, d: V3, r: number) => { sector(d); const X = Math.round((su - m.u0) / m.step), Y = Math.round((sv - m.v0) / m.step); let b = Y * SIDE + X; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const xx = X + x, yy = Y + y, i = yy * SIDE + xx; if (xx > 100 && yy > 100 && xx < SIDE - 100 && yy < SIDE - 100 && m.h[i]! > 3 && m.A[i]! > m.A[b]!) b = i; } return b; };
+  const of = (d: V3, q: number): Map2 => { const f = sector(d), k = 2 ** q / 2; return l.map(q, f, Math.floor((su + 1) * k), Math.floor((sv + 1) * k)); };
+  let d = at(lon, lat), m = of(d, 6), i = trunk(m, d, 80); if (L === 9) { d = put(m, i); m = of(d, 9); i = trunk(m, d, 170); }
+  const up = new Map<number, number>(); for (let c = 0; c < m.rec.length; c++) { const r = m.rec[c]!; if (r !== c && (up.get(r) === undefined || m.A[c]! > m.A[up.get(r)!]!)) up.set(r, c); }
+  let a = i, z = i; for (let k = 0; k < back; k++) a = up.get(a) ?? a; for (let k = 0; k < back; k++) z = m.rec[z]!; const p = put(m, a), q = put(m, z), n = heading(p, 0, 0), e = heading(p, 90, 0), v: V3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], dt = (x: V3) => v[0] * x[0] + v[1] * x[1] + v[2] * x[2];
+  return { u: p, az: Math.atan2(dt(e), dt(n)) * 57.29578 };
+};
 export const SHEETS: Record<string, Sheet> = {
-  'land-river': { view: () => stand('earth', at(175.93, -21.27), 3200, 128, -17, 50, 30, 26), pct: 0.9, note: '' },
-  'land-meanders': { view: () => stand('earth', at(143.0, 8.3), 9000, 250, -34, 50, 330, 30), pct: 0.9, note: '' },
+  'land-river': { view: () => { const q = byRiver(175.9, -21.16); return stand('earth', q.u, 1100, q.az, -15, 55, q.az + 105, 27); }, pct: 0.9, note: '' },
+  'land-meanders': { view: () => { const q = byRiver(143.0, 8.3); return stand('earth', q.u, 5000, q.az, -28, 50, q.az + 120, 30); }, pct: 0.9, note: '' },
   'land-glacier': { view: () => stand('earth', at(-4.43, -37.395), 900, 309, -11, 55, 30, 28), note: '' },
   'land-coast': { view: () => stand('earth', at(-52.5, 4.1), 60000, 30, -38, 50, 290, 28), note: '' },
   'land-range': { view: () => stand('earth', at(-4.35, -37.3), 7000, 35, -16, 50, 300, 24), note: '' },
   'land-dunes': { view: () => { const u = erg(); return stand('earth', u, 190, 35, -9, 50, 285, 15); }, note: '' },
   'lava-field': { view: () => stand('lava', find('lava', m => (m[F.T]! > 1230 && m[F.T]! < 1290 && m[F.flood]! < 0.02 ? 1 : -2) - 2 * m[F.relief]!, 6000), 3.2, 160, -11, 58, 0, 0), pct: 0.97, note: '' },
-  'land-delta': { view: () => stand('earth', at(-89.7, 42.35), 70000, 300, -52, 50, 200, 38), pct: 0.9, note: '' },
+  'land-delta': { view: () => stand('earth', at(170.50, 48.03), 27000, 5, -42, 50, 120, 40), pct: 0.9, note: '' },
+  'land-valley': { view: () => { const q = byRiver(-4.35, -37.0, 30); return stand('earth', q.u, 60, q.az + 180, 3, 60, q.az + 90, 34); }, pct: 0.9, note: '' },
   'ice-ridges': { view: () => stand('ice', chaosEdge(), 26e3, 250, -30, 50, 150, 13), note: '' },
   'moon-mare': { view: () => stand('moon', shore(), 24e3, 200, -16, 50, 110, 9), note: '' },
   'land-canyon': { view: () => stand('earth', at(101.2, 23.45), 4000, 25, -20, 50, 290, 26), note: '' },

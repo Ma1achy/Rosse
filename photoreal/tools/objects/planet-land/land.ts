@@ -22,6 +22,10 @@ const BLANK = (): Inputs => ({ base: 0, ksn: 0, strain: 0, along: 0, run: 1, T: 
 
 const KEYS = Object.keys(BLANK()) as (keyof Inputs)[];
 
+/** Where a map of cell size d is read: a little beside the place, by a smooth amount, so its square river steps become
+ *  curves. The finer map starts from this reading and the renderer uses it too, so the two agree. m, along u (k = 0) or v. */
+export const bend = (p: V3, k: number, d: number, seed: number) => 0.62 * d * noise(p[0] / (9 * d), p[1] / (9 * d), p[2] / (9 * d), seed + 50 + k) + 0.4 * d * noise(p[0] / (3.7 * d), p[1] / (3.7 * d), p[2] / (3.7 * d), seed + 52 + k);
+
 /** Uplift structure inside a belt: thrust sheets side by side, cut into blocks. Mean about 1. */
 export function structure(p: V3, q: Inputs, seed: number, dx: number): number {
   let v = 1; const s = q.strain, on = (l: number) => smooth(1.5, 4, l / dx);
@@ -76,7 +80,7 @@ export class Land {
     const G = 16, m = n / G + 1, inp: Inputs[] = []; for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const o = BLANK(); s.at(dir(a * G, b * G), o); inp.push(o); }
     const o = BLANK(), keys = Object.keys(o) as (keyof Inputs)[], read = (x: number, y: number) => { const a = Math.min(x / G, m - 1.001), b = Math.min(y / G, m - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, A = inp[ib * m + ia]!, B = inp[ib * m + ia + 1]!, C = inp[ib * m + m + ia]!, D = inp[ib * m + m + ia + 1]!; for (const k of keys) o[k] = (A[k] * (1 - p) + B[k] * p) * (1 - q) + (C[k] * (1 - p) + D[k] * p) * q; };
     // bent coordinates into the coarser map, so its square river steps become curves
-    const pdx = dx * 8, wob = (p: V3, k: number) => 0.62 * pdx * noise(p[0] / (9 * pdx), p[1] / (9 * pdx), p[2] / (9 * pdx), sd + 50 + k) + 0.4 * pdx * noise(p[0] / (3.7 * pdx), p[1] / (3.7 * pdx), p[2] / (3.7 * pdx), sd + 52 + k);
+    const pdx = dx0 * 8, wob = (p: V3, k: number) => bend(p, k, pdx, sd);
     const from = (x: number, y: number, d: V3): number => {
       const p: V3 = [d[0] * R, d[1] * R, d[2] * R], a = wob(p, 0) / dx0, b = wob(p, 1) / dx0;
       return parent ? spline(parent.h, SIDE, (u0 + (x + a) * step - parent.u0) / parent.step, (v0 + (y + b) * step - parent.v0) / parent.step) : this.globe.height(dir(x + a, y + b));
@@ -143,7 +147,7 @@ export class Land {
     const again = () => { S.route(); S.gather(inflow, load); };
     if (parent && L <= 9) { again(); glaciers(site, S, s.cooling); tick('ice'); again(); for (let c = 0; c < N; c++) if (h[c]! > 0 && S.fill[c]! > h[c]! + 40) h[c] = S.fill[c]! - 40; }
     else if (L > 9) for (let c = 0; c < N; c++) { const x = (u0 + (c % n) * step - parent!.u0) / parent!.step, y = (v0 + ((c / n) | 0) * step - parent!.v0) / parent!.step, t = bilinear(parent!.ice, SIDE, x, y); if (t > 1) ice[c] = Math.max(0, bilinear(parent!.h, SIDE, x, y) + t - h[c]!); }
-    if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.006, L === 6 ? 8e9 : 4e8); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; }
+    if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.008, L === 6 ? 8e9 : 4e8, inflow); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; }
     tick('rivers and mouths'); if (s.sea) shelf(site); tick('shelf');
     const out: Map2 = { level: L, f, i, j, dx, n, step, u0, v0, h: Float32Array.from(h), A: Float32Array.from(S.A), rec: S.rec, U: Float32Array.from(S.Q, (x, c) => x / S.A[c]!), water, soil: new Float32Array(N), ice, fresh, seconds: 0 };
     out.seconds = (performance.now() - t0) / 1000; this.log(`map ${L} ${f} ${i} ${j}: ${dx.toFixed(1)} m, ${out.seconds.toFixed(1)} s`); return out;

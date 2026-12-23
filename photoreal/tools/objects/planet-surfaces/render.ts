@@ -153,12 +153,12 @@ export class Scene {
     const put = (x: Float64Array, q: number) => { for (let i = 0; i < n; i++) alb[i] = alb[i]! + (x[i]! - alb[i]!) * q; }, set = (x: Float64Array) => { for (let i = 0; i < n; i++) alb[i] = x[i]!; }, mul = (q: number) => { for (let i = 0; i < n; i++) alb[i]! *= q; };
     switch (w.kind) {
       case 'earth': {
-        const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, r = ch[C.b]! * (1 + 0.12 * mot), steep = smooth(0.62, 1.0, tan + 0.09 * mot), soft = 1 - steep;
+        const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, damp = sat(ch[C.damp]!), r = ch[C.b]! * (1 + 0.05 * mot) * (0.72 + 0.9 * damp), steep = smooth(0.62, 1.0, tan + 0.09 * mot), soft = 1 - steep;
         const tint = sat(ch[C.tint]!), crys = sat(ch[C.crystal]!);
         set(m.limestone!); put(m.redRock!, smooth(0.25, 0.8, tint)); put(m.shale!, 0.75 * smooth(0.35, 0.55, tint) * smooth(0.72, 0.58, tint)); put(m.granite!, crys); put(m.basalt!, crys * sat(0.3 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.85 + 0.1 * mot); put(m.soil!, 0.12 + 0.4 * soft * smooth(0.5, 0.15, tan));
-        const dry = smooth(0.5, 0.15, r), grow = smooth(-3, 5, T);
+        const clump = noise(p[0] / 420, p[1] / 420, p[2] / 420, s + 43) * shown(420, fp) + 0.6 * noise(p[0] / 95, p[1] / 95, p[2] / 95, s + 44) * shown(95, fp), dry = smooth(0.5, 0.15, r), grow = smooth(-3, 5, T);
         const bare = smooth(0.12, 0.42, tan + 0.06 * mot); put(m.sand!, soft * dry * (0.5 - 0.42 * bare)); put(m.dryGrass!, soft * grow * smooth(0.12, 0.3, r) * 0.85); put(m.grass!, soft * grow * smooth(0.26, 0.55, r + 0.04 * mot) * 0.9);
-        const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.18 * mot) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
+        const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.05 * mot + 0.1 * clump) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
         put(m.sand!, Math.max(sat(ch[C.d]!) * dry, 0.9 * smooth(3.4, 1.2, alt + 0.5 * mot) * smooth(0.09, 0.03, tan) * smooth(-0.1, 0.7, noise(p[0] / 7000, p[1] / 7000, p[2] / 7000, s + 41) + 0.4 * noise(p[0] / 1500, p[1] / 1500, p[2] / 1500, s + 42)) * Math.min(1, 60 / fp))); const stone = sat(ch[C.e]!); put(m.granite!, stone * 0.9);
         const riv = sat(ch[C.c]!); if (riv > 0) { for (let i = 0; i < n; i++) alb[i] = mix(alb[i]!, 0.03 + 0.6 * this.water[2]![i]!, riv); k.rough *= 1 - riv; }
         const bar = sat(ch[C.fresh]!) * (1 - sat(ch[C.c]!)); put(m.gravel!, bar * 0.85); const ice = sat(ch[C.ice]!); if (ice > 0) { put(m.oldSnow!, ice * 0.9); put(m.blueIce!, ice * smooth(-3, 1, T) * 0.35); put(m.shale!, ice * 0.55 * smooth(0.2, 1.4, noise(p[0] / 160, p[1] / 160, p[2] / 160, s + 40) + 0.6 * smooth(-4, 2, T)) * smooth(-6, -1, T)); } const snow = smooth(-3.5, -8.5, T + 2.5 * tan) * smooth(1.05, 0.6, tan) * smooth(0.02, 0.12, r + 0.1); put(m.snow!, snow * 0.97); k.rough = mix(k.rough, 0.015, snow); void ice; break;
@@ -255,6 +255,16 @@ void crustT;
 /** Render columns x0..x1 of a view into linear light, one row of n values per pixel. */
 export function strip(sc: Scene, x0: number, x1: number, out: Float32Array, depth?: Float32Array): void {
   const v = sc.v, W = v.width, H = v.height, n = sc.n, f = unit(v.fwd), r = unit(cross(f, v.up)), up = cross(r, f), k = Math.tan(v.fov / 2) / (H / 2), alpha = k * Math.max(0.6, 1 / Math.sqrt(1)), g = Math.max(1, Math.round(Math.sqrt(v.spp))), one = new Float64Array(32);
+  const cast = (x: number, y: number, s: number, m: number, rnd: Rand) => { const a = (x + (s % m + 0.3 + 0.4 * rnd.u()) / m - W / 2) * k, b = (H / 2 - y - ((s / m | 0) + 0.3 + 0.4 * rnd.u()) / m) * k, d = unit([f[0] + a * r[0] + b * up[0], f[1] + a * r[1] + b * up[1], f[2] + a * r[2] + b * up[2]]); return sc.ray(v.eye, d, alpha, one, rnd); };
+  if (g > 1 && v.spp < 100) {                                              // one ray a pixel, then g x g where the picture changes
+    const w = x1 - x0, Y = new Float32Array(w * H);
+    for (let x = x0; x < x1; x++) for (let y = 0; y < H; y++) { const o = ((x - x0) * H + y) * n, t = cast(x, y, 0, 1, new Rand((x * 7919) ^ (y * 104729) ^ v.seed)); let z = 0; for (let i = 0; i < n; i++) { out[o + i] = one[i]!; z += one[i]!; } Y[(x - x0) * H + y] = z; if (depth) depth[(x - x0) * H + y] = t; }
+    for (let x = 0; x < w; x++) for (let y = 0; y < H; y++) {
+      const q = Y[x * H + y]!; let hi = q, lo = q; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const X = x + a, Z = y + b; if (X < 0 || Z < 0 || X >= w || Z >= H) continue; const z = Y[X * H + Z]!; hi = Math.max(hi, z); lo = Math.min(lo, z); }
+      if (hi - lo < 0.16 * (hi + lo) / 2 || hi <= 0) continue; const rnd = new Rand(((x + x0) * 6101) ^ (y * 88969) ^ v.seed), o = (x * H + y) * n; for (let i = 0; i < n; i++) out[o + i]! /= g * g + 1; for (let s = 0; s < g * g; s++) { cast(x + x0, y, s, g, rnd); for (let i = 0; i < n; i++) out[o + i]! += one[i]! / (g * g + 1); }
+    }
+    return;
+  }
   for (let x = x0; x < x1; x++) for (let y = 0; y < H; y++) {
     const rnd = new Rand((x * 7919) ^ (y * 104729) ^ v.seed), o = ((x - x0) * H + y) * n;
     for (let s = 0; s < g * g; s++) { const a = (x + (s % g + 0.3 + 0.4 * rnd.u()) / g - W / 2) * k, b = (H / 2 - y - ((s / g | 0) + 0.3 + 0.4 * rnd.u()) / g) * k, d = unit([f[0] + a * r[0] + b * up[0], f[1] + a * r[1] + b * up[1], f[2] + a * r[2] + b * up[2]]), t = sc.ray(v.eye, d, alpha, one, rnd); for (let i = 0; i < n; i++) out[o + i]! += one[i]! / (g * g); if (depth && !s) depth[(x - x0) * H + y] = t; }
