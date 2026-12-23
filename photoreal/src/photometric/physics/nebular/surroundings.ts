@@ -4,7 +4,7 @@
  * without the gas field's own clumps, which enter the light as a spread of densities.
  * pc, kyr, km/s, H per cm^3; positions from the explosion.
  */
-import { balmerHalpha, blastSpeed, blastRadius, HA_PER_HB } from './remnant';
+import { balmerHalpha, blastSpeed, blastRadius, HA_PER_HB, shockO3 } from './remnant';
 
 export type V3 = [number, number, number];
 export interface Surroundings {
@@ -116,7 +116,11 @@ export function paces(e: Surroundings, R: number, steps: number, stretch = 0, ax
   return { paces: out, r, v, ln, column: col };
 }
 
-/** H-alpha and [O III] 5007 (erg/s) and the share of directions that have cooled, for a front of mean speed V in gas n. */
+/**
+ * A direction lights up as it nears its own cooling age (x = 0; nebula-physics.md row 2): dense sides first. Then its shock
+ * slows and it fades, so later the thin sides are the bright ones.
+ *
+ * H-alpha and [O III] 5007 (erg/s) and the share of directions that have cooled, for a front of mean speed V in gas n. */
 export function sectorLight(e: Surroundings, R: number, V: number, n: number, soft: number, steps = 32, dirs = SECTORS) {
   const s = paces(e, R, steps, 0, [0, 0, 1], dirs), k = dirs.length, mean = s.v.reduce((a, x) => a + x, 0) / k, area = 4 * PI * 3.0857e18 ** 2;
   let ha = 0, o3 = 0, share = 0, fast = 0;
@@ -124,10 +128,10 @@ export function sectorLight(e: Surroundings, R: number, V: number, n: number, so
   for (const [z, w] of [[-1.732, 1 / 6], [0, 2 / 3], [1.732, 1 / 6]] as const) for (let i = 0; i < k; i++) {
     const g = min(6, s.ln[i]! + 1.1 * soft * z), v = V / mean * s.v[i]! * exp(-0.55 * soft * z), v7 = v / 100, N = n * exp(g), a = w / k * area * s.r[i]! ** 2;
     const x = cooled(n * s.column[i]! * exp(1.1 * soft * z), v), hb = 7.44e-6 * v7 ** 2.41 * N * step(0.5, 0.85, v7);   // slower shocks no longer show [A]
-    ha += a * HA_PER_HB * hb * step(-0.1, 0.7, x);
-    o3 += a * 5 * hb * step(-0.2, 0.5, x) * step(0.8, 1.2, v7) * (1 - 0.7 * step(1, 1.9, x));
+    ha += a * HA_PER_HB * hb * step(-0.4, 0.2, x);
+    o3 += a * hb * step(-0.5, 0, x) * shockO3(v, 1 - step(-0.2, 0.5, x));
     fast += a * balmerHalpha(v, 0.15 * N) * step(1.5, 2.5, v7);
-    share += w / k * step(-0.1, 0.7, x) * step(0.4, 0.7, v7);
+    share += w / k * step(-0.4, 0.2, x) * step(0.4, 0.7, v7);
   }
   return { ha: ha + fast, o3, fast, share };
 }

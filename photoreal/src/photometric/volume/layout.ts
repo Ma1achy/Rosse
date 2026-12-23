@@ -87,7 +87,7 @@ export const VtPrimSlot = {
  */
 export const VT_FRAME_ROWS = 12;
 /** Rows of one H II region (hii-march.wgsl), after the gas blocks. */
-export const VT_HII_ROWS = 6;
+export const VT_HII_ROWS = 7;
 /** Rows of one shell (remnant-march.wgsl), after the H II regions. */
 export const VT_SHELL_ROWS = 5;
 /** Rows of one planetary nebula (pn-march.wgsl), after the H II regions. */

@@ -37,8 +37,12 @@ export function opticalUntil(n: number, E = 1) {
 /** H-beta of a cooling shock into gas of density n at v km/s, erg/s/cm^2 (Dopita & Sutherland 1996). */
 export const shockHbeta = (v: number, n: number) => (7.44e-6 * (v / 100) ** 2.41 + (v > 150 ? 9.86e-6 * (v / 100) ** 2.28 : 0)) * n;
 export const HA_PER_HB = 3;
-/** [O III] 5007 over H-beta: none below about 80 km/s, about 5 once the shock ionises O+ (100-200 km/s) [A]. */
-export const shockO3 = (v: number) => { const x = Math.min(1, Math.max(0, (v - 80) / 40)); return 5 * x * x * (3 - 2 * x); };
+const ramp = (a: number, b: number, v: number) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x); };
+/**
+ * [O III] 5007 over H-beta of a shock that has cooled: from 60-70 km/s, about 1.5, a little more past 150 (nebula-physics.md
+ * row 3). open: share of the cooling still to come (0-1); fronts that have not finished it give up to five times that.
+ */
+export const shockO3 = (v: number, open = 0) => (1.5 + ramp(120, 170, v)) * ramp(55, 85, v) * (1 + 4 * open);
 /** H-alpha of a shock too fast to cool: one photon per five to ten neutral atoms (Heng 2010), 3.03e-12 erg each. */
 export const balmerHalpha = (v: number, neutral: number) => 0.15 * neutral * v * 1e5 * 3.03e-12;
 const area = (R: number) => 4 * Math.PI * (R * PC_CM) ** 2;
@@ -52,5 +56,5 @@ export function shellLight(R: number, v: number, n: number, cover: number) {
   return { ha: HA_PER_HB * hb, o3: shockO3(slow) * hb };
 }
 export const balmerLight = (R: number, v: number, neutral: number, cover: number) => cover * area(R) * balmerHalpha(v, neutral);
-/** Pulsar nebula: radius grows as t^(6/5) from 1.1 pc at 1 kyr (Gaensler & Slane 2006), here to 3 kyr. */
-export const pulsarRadius = (t: number) => 1.1 * Math.min(t, 3) ** 1.2;
+/** Pulsar nebula: radius grows as t^(6/5) from 1.7 pc at 1 kyr, the Crab's own size (nebula-physics.md row 9), here to 3 kyr. */
+export const pulsarRadius = (t: number) => 1.7 * Math.min(t, 3) ** 1.2;

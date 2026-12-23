@@ -11,10 +11,12 @@
 //   5  giant cloud peak (V optical depth per pc, before the field), radius (pc) where it ends and, for the view
 //      from afar, V optical depth through its middle, before the field (all 0 but for one region of each complex),
 //      radius (pc) the region stays within
+//   6  layers of its lines (hii-gpu.ts layerRow): share of light left where O++ ends, set by its hottest star,
+//      reach of the low ions, and the means of both over the light
 // Their atlas t_hii, t_stir and hii_oct: pn-march.wgsl.
 // Frame rows 8..11: band light of the three line groups and of the young stars, per 1e6 Lsun r.
 
-const HII_ROWS: u32 = 6u;
+const HII_ROWS: u32 = 7u;
 const HII_COLOUR: u32 = 8u;
 const HII_MAX: u32 = 12u;
 // alphaB x (cm per pc)^3 / 1e49.
@@ -127,10 +129,10 @@ fn hii_left(k: f32, w: f32, x0: f32, v: f32) -> f32 {
 }
 // Which lines shine at a share s of photons left. Each group's mean over s is 1,
 // so a direction gives its full Byler+17 total whatever the layering.
-fn hii_layers(s: f32) -> vec3f {
-  let hi = 1.0 / (1.0 + exp((0.35 - s) / 0.08));
-  let lo = exp(-s / 0.18);
-  return vec3f(hi / 0.6490, 1.0, lo / 0.1793);
+fn hii_layers(s: f32, lay: vec4f) -> vec3f {
+  let hi = 1.0 / (1.0 + exp((lay.x - s) / 0.08));
+  let lo = exp(-s / lay.y);
+  return vec3f(hi / lay.z, 1.0, lo / lay.w);
 }
 
 // No front of a mapped region goes beyond this radius (pc; hii-build's cap with room for the stirring).
@@ -282,7 +284,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let glow = window * max(glow0, 0.0) * J * vt_ion_clumps(vt_phi, vt_phi_fp * (*h).pc);
     if (glow > 0.0) {
       let s = 0.5 * (hii_left(K, w, 1.0 - d0 / R, V) + hii_left(K, w, 1.0 - d1 / R, V));
-      let L = hii_layers(s);
+      let L = hii_layers(s, vt_tables[row + 6u]);
       let c = l_nebula(0u) * L.x + l_nebula(1u) * L.y + l_nebula(2u) * L.z;
       o.add += c * ((*h).show * lum.z * glow * ds * per_world * per_world);
     }

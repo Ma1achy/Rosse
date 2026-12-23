@@ -77,6 +77,7 @@ struct Nebula {
   double warp, clump, threads, stretch, freq, fold;   // turbulence: displacement, log-density scatter, thread contrast, radial stretching, first frequency
   double lump;                                   // largest-scale density differences
   V ism; double ismPush;                         // direction of motion through the gas around, and how strongly it is felt
+  double kelvin, o3Edge, o3;                      // star, K; share of its light left where O++ ends; [O III] 5007+4959 over H-beta there
   double q, qHe, uLow, nitrogen, dust;           // photons over what the gas can use; those above 54 eV; where low ions take over
   double halo, ringAmp, ringStep, ringPhase, haloR;
   V lop;                                         // one-sided wind: ln density toward this side, which also stays closer in
@@ -92,7 +93,7 @@ static double p8(double x) { x *= x; x *= x; return x * x; }
 static double surface(const Shell& s, V n) {
   double c = dot(n, s.axis);
   double g = 1 - s.a * (1 - std::exp(-2 * s.b * c * c)) / (1 - std::exp(-2 * s.b));
-  double r = s.core * std::pow(g, -0.2);
+  double r = s.core * std::pow(g, -0.47);
   if (s.lobes.empty()) return s.scale * r;
   double sum = p8(r);
   for (auto& l : s.lobes) {
@@ -147,6 +148,7 @@ static double gas(const Nebula& N, V n, double r) {
 }
 
 // ---- draws
+static double line(std::initializer_list<std::pair<double, double>> rows, double x) { auto a = *rows.begin(); for (auto& b : rows) { if (x <= b.first) return b.first == a.first ? a.second : a.second + (b.second - a.second) * (x - a.first) / (b.first - a.first); a = b; } return a.second; }
 static Nebula draw(uint32_t seed) {
   Nebula N; N.seed = mix(seed * 2654435761U + 77); uint32_t S = N.seed; auto u = [&](int k) { return rnd(S, k); };
   auto lin = [&](int k, double a, double b) { return a + (b - a) * u(k); };
@@ -157,7 +159,7 @@ static Nebula draw(uint32_t seed) {
   Shell m{}; m.axis = axis; m.scale = 1; m.twist = 0;
   // Shares: 17% round, 37% elliptical, 24% bipolar (Gaia, 2 kpc), the rest split between multipolar and irregular elliptical.
   N.kind = c < 0.19 ? "round" : c < 0.60 ? "elliptical" : c < 0.86 ? "bipolar" : "multipolar";
-  m.a = N.kind == "round" ? lin(3, 0, 0.25) : N.kind == "elliptical" ? lin(3, 0.45, 0.93) : N.kind == "bipolar" ? 1 - std::pow(10, -lin(3, 1.6, 3.4)) : lin(3, 0.2, 0.8);
+  m.a = N.kind == "round" ? lin(3, 0, 0.12) : N.kind == "elliptical" ? lin(3, 0.22, 0.68) : N.kind == "bipolar" ? 1 - std::pow(10, -lin(3, 0.5, 1.7)) : lin(3, 0.09, 0.5);
   m.b = N.kind == "bipolar" ? std::pow(10, lin(4, 0.0, 0.9)) : lin(4, 0.3, 1.5);
   if (N.kind == "multipolar" || (N.kind == "bipolar" && u(5) < 0.4)) {
     int pairs = N.kind == "bipolar" ? 1 : 2 + int(u(6) * 2.2);
@@ -166,7 +168,7 @@ static Nebula draw(uint32_t seed) {
       double L = N.kind == "bipolar" ? lin(33, 1.6, 2.6) : lin(33 + i, 1.5, 2.8), W = L * lin(36 + i, 0.15, 0.36);
       m.lobes.push_back({a, L, W}); if (N.kind != "multipolar" || i == 0 || u(160 + i) < 0.7) m.lobes.push_back({unit(a * -1 + randDir(S, 40 + i) * 0.05), L * lin(43 + i, 0.88, 1.1), W * lin(46 + i, 0.9, 1.1)});
     }
-    if (N.kind == "bipolar") m.a = 0.5;
+    if (N.kind == "bipolar") m.a = 0.25;
     m.core = N.kind == "bipolar" ? lin(7, 0.28, 0.55) : lin(7, 0.5, 0.95);
   }
   bool point = u(50) < 0.45 * (1 - 0.6 * old);
@@ -179,13 +181,13 @@ static Nebula draw(uint32_t seed) {
   if (N.kind != "bipolar" && N.kind != "multipolar" && u(164) < 0.28) { m.body = lin(165, 0.02, 0.14); m.rimH = lin(166, 0.035, 0.09); m.thick = 1 + lin(167, 0.12, 0.35); m.fill = std::pow(10, lin(168, -2.5, -1.2)); }
   double unitR = 1; // the main surface's pole-free scale
   if (u(60) < 0.45) { // an inner, younger bubble with its own axis
-    Shell i{}; i.axis = unit(axis + randDir(S, 61) * 0.35); i.scale = lin(63, 0.35, 0.62); i.a = lin(64, 0.3, 0.95); i.b = lin(65, 0.4, 2);
+    Shell i{}; i.axis = unit(axis + randDir(S, 61) * 0.35); i.scale = lin(63, 0.35, 0.62); i.a = lin(64, 0.14, 0.72); i.b = lin(65, 0.4, 2);
     i.rim = lin(66, 1.4, 3.2); i.rimH = lin(67, 0.03, 0.09); i.body = 0.3; i.thick = 1 + lin(68, 0.1, 0.3); i.lean = 1; i.fill = m.fill * 0.5; i.twist = m.twist * 0.6;
     m.fill = max(m.fill, 0.14); N.shells.push_back(i);
   }
   N.shells.push_back(m);
   if (N.kind != "bipolar" && u(70) < 0.4) { // the ionised older envelope, rounder and fainter
-    Shell o{}; o.axis = axis; o.scale = m.thick * lin(71, 0.9, 1.05) * std::pow(1 - min(m.a, 0.9), -0.12); o.a = m.a * 0.5; o.b = m.b;
+    Shell o{}; o.axis = axis; o.scale = m.thick * lin(71, 0.9, 1.05) * std::pow(1 - min(m.a, 0.9), -0.28); o.a = m.a * 0.5; o.b = m.b;
     o.rim = 0; o.rimH = 1; o.body = lin(72, 0.1, 0.28); o.thick = lin(73, 1.15, 1.6); o.lean = 0.6; o.fill = 0.8 * o.body; N.shells.push_back(o);
   }
   N.freq = lin(80, 1.6, 3.2) / unitR; N.warp = lin(81, 0.03, 0.14) * (0.6 + 0.6 * old); N.clump = lin(82, 0.12, 0.6) + 0.3 * old * u(78); N.stretch = u(79) < 0.6 ? lin(83, 0.6, 1.1) : lin(83, 0.12, 0.6);
@@ -196,7 +198,11 @@ static Nebula draw(uint32_t seed) {
   N.lop = randDir(S, 170) * (0.26 * std::exp(0.8 * max(-2.0, min(2.0, gaussr(S, 172)))));
   // One nebula in five has a close pair inside; most strong waists and some others keep the ring they threw off.
   N.torus = u(173) < (N.kind == "bipolar" ? 0.45 : N.kind == "multipolar" ? 0.3 : 0.12) ? lin(174, 1.5, 5) : 0; N.torusR = (N.kind == "bipolar" ? m.core : 1) * lin(175, 0.45, 0.95); N.torusW = lin(176, 0.1, 0.3); N.torusAxis = unit(axis + randDir(S, 177) * 0.15);
-  N.q = std::pow(10, lin(90, -0.35, 0.5)); N.qHe = std::pow(10, lin(91, -1.5, -0.25)); N.uLow = std::pow(10, lin(92, -0.9, 0.15));
+  N.q = std::pow(10, lin(90, -0.35, 0.5)); N.kelvin = std::pow(10, lin(178, 4.7, 5.25)); { double T = N.kelvin, logU = lin(92, -3.4, -2.3);
+    N.o3Edge = min(0.7, max(0.04, 0.1 * std::pow(10, -0.62 * (logU + 2.4)))) * (1 + 2.5 * std::exp((40000 - T) / 9000));
+    N.o3 = 1.335 * line({{40000, 1.9}, {60000, 6.6}, {90000, 11.5}, {130000, 14.8}, {180000, 16.6}}, T) * line({{-3.45, 0.42}, {-2.8, 0.77}, {-2.4, 1}}, logU);
+    N.qHe = line({{55000, 0}, {60000, 0.011}, {90000, 0.09}, {130000, 0.285}, {180000, 0.54}}, T) / 0.9 + 1e-3; }
+  N.uLow = std::pow(10, lin(92, -0.9, 0.15));
   N.nitrogen = N.kind == "bipolar" ? lin(93, 1.2, 3.5) : lin(93, 0.6, 1.6); N.dust = N.kind == "bipolar" ? lin(94, 0.8, 3) : lin(94, 0.1, 0.8);
   N.halo = 0.035 * std::pow(10, lin(95, -0.4, 0.4)); N.ringAmp = u(96) < 0.35 ? lin(97, 0.5, 1.4) : 0; N.ringStep = lin(98, 0.12, 0.25); N.ringPhase = u(99);
   double top = 0, reach = 0; // reach: with the tail that the gas streaming past draws out
@@ -243,9 +249,9 @@ struct Lines { double he, o3, hb, n2, s2, dust, use, useHe; };
 // Light of gas of density rho at r, with shares s and sHe of the star's photons left.
 static Lines shine(const Nebula& N, double rho, double r, double s, double sHe, double unitU) {
   double U = s * unitU / (max(rho, 1e-6) * r * r);
-  double ion = U / (U + 0.012 * N.uLow), low = 1 / (1 + std::pow(U / (0.25 * N.uLow), 1.3)), he = sHe / (sHe + 0.05);
+  double ion = U / (U + 0.012 * N.uLow), low = 1 / (1 + std::pow(s / N.o3Edge, 3)), he = sHe / (sHe + 0.05);
   double em = rho * rho * ion;
-  Lines L; L.he = em * he * 0.9; L.hb = em; L.o3 = em * 13 * (1 - low) * (1 - 0.62 * he); L.n2 = em * 5.5 * N.nitrogen * low * ion; L.s2 = em * 1.6 * low * low * ion;
+  Lines L; L.he = em * he * 0.9; L.hb = em; L.o3 = em * N.o3 * (1 - low) * (1 - 0.62 * he); L.n2 = em * 5.5 * N.nitrogen * low * ion; L.s2 = em * 1.6 * low * low * ion;
   L.dust = N.dust * rho * (0.06 + 0.94 * (1 - ion)); return L;
 }
 static Grid fill(const Nebula& N, int n, int m) {

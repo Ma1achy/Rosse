@@ -55,8 +55,8 @@ export interface Census {
   clouds: { complex: number; msun: number; radiusPc: number; active: boolean; reflects: boolean }[];
   /** Holes blown by clusters, pc. */
   holes: { complex: number; radiusPc: number }[];
-  /** Wolf-Rayet stars. */
-  wolfRayet: { complex: number; at: V3; msun: number }[];
+  /** Wolf-Rayet stars, and how long each has been one. */
+  wolfRayet: { complex: number; at: V3; msun: number; sinceMyr: number }[];
   /** Msun/yr; photons/s of all stars drawn; the factor that brings them to the galaxy's own rate; share leaving the regions. */
   sfr: number; q: number; scale: number; leaked: number;
   /** Photons/s of regions below Q_LIMIT, kept as a mean only. */
@@ -81,6 +81,11 @@ export function birthChance(ctx: GalaxyStructureContext, column: number, radius:
   return (.00001 + .99999 * formation) * column / (column + 5) * quench * (1 - .86 * shear * (1 - ctx.wEllip)) * (1 - .94 * edge * (1 - stir));
 }
 
+/**
+ * Height of young stars over that of the molecular gas. Stars form where gas is densest (n^1.5 alone gives 0.82); set to
+ * 0.5 by the Milky Way's regions, whose scale height is 30 pc (Anderson+2019 ABS) in gas of 54 pc rms.
+ */
+export const BIRTH_HEIGHT = 0.5;
 /** This many of the heaviest complexes are placed in a clump found coarse to fine [A]. */
 const DENSE = 1200;
 
@@ -110,8 +115,7 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
     const phase = w * L.CYCLE + now, generation = Math.floor(phase / L.CYCLE), ageMyr = phase - generation * L.CYCLE;
     const cloudMsun = L.cloudMass(msun, efficiency, L.cloudTop(column)), cloudPc = L.cloudRadius(cloudMsun), radius = site.r / k;
     const [a, b, c, d] = four(seed, slot, 2 + 8 * generation), layer = verticalAt(t.vertical, site.r);
-    // Stars form where the gas is densest, and n^1.5 of a Gaussian layer is thinner by 1.5^(1/2).
-    const zPc = gauss(a, b) * layer.H2.rms / Math.sqrt(1.5);
+    const zPc = gauss(a, b) * layer.H2.rms * BIRTH_HEIGHT;
     // They stay with the cloud while it lives, then drift downstream and apart.
     const free = ageMyr * smoothstep01(3, L.CLOUD_ALL, ageMyr), turn = evalSpiralKinematics(ctx, radius).driftPerUnitTime * free / 20;
     const [e, f, g, h] = four(seed, slot, 3 + 8 * generation), speed = (.007 + .014 * x) * free / k;
@@ -127,7 +131,7 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
   list.forEach((c, i) => {
     const old: V3 = [c.at[0] - c.moved[0], c.at[1] - c.moved[1], c.at[2] - c.moved[2]];
     if (i >= DENSE && (c.msun < 300 || c.ageMyr > 12)) return;
-    const born = i < DENSE ? birthplace(ctx, gas, dust, c.slot, c.generation, c.r, c.phi) : clump(dust, seed, 65536 * (c.generation & 4095) + c.slot, old, pc, [{ n: 6, scatter: 40, width: 16, height: 10 }]);
+    const born = i < DENSE ? birthplace(ctx, gas, dust, c.slot, c.generation, c.r, c.phi, BIRTH_HEIGHT) : clump(dust, seed, 65536 * (c.generation & 4095) + c.slot, old, pc, [{ n: 6, scatter: 40, width: 16, height: 10 }]);
     c.at = [born[0] + c.moved[0], born[1] + c.moved[1], born[2] + c.moved[2]];
     c.zPc = (born[2] - evalYoungMidplaneZ(ctx, c.r / k, c.phi)) / pc;
   });
@@ -194,7 +198,7 @@ export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, ac
       eachHeavyStar(seed, c, k, m, (M, j) => {
         const life = L.starLife(M);
         out.stars++;
-        if (age < life) { q += L.starQ(M) * L.starFade(age / life); if (M > star) star = M; if (M > L.wrFrom(c.logZ) && age > life - L.WR_MYR) out.wolfRayet.push({ complex: index, at, msun: M }); }
+        if (age < life) { q += L.starQ(M) * L.starFade(age / life); if (M > star) star = M; if (M > L.wrFrom(c.logZ) && age > life - L.WR_MYR) out.wolfRayet.push({ complex: index, at, msun: M, sinceMyr: age - life + L.WR_MYR }); }
         else {
           if (age - life < 5) dying++;
           if (1e3 * (age - life) < BLAST_WINDOW) {

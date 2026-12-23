@@ -55,6 +55,8 @@ export interface Nebula {
   seed: number; kind: NebulaKind; radiusPc: number; shells: Shell[];
   warp: number; clump: number; threads: number; stretch: number; freq: number; fold: number; lump: number;
   ism: V3; ismPush: number; q: number; qHe: number; uLow: number; nitrogen: number;
+  /** Star, K; share of its light left where O++ ends; [O III] 5007+4959 over H-beta where oxygen is O++. */
+  kelvin: number; o3Edge: number; o3: number;
   halo: number; ringAmp: number; ringStep: number; ringPhase: number; haloR: number; ansae: Knot[];
   /** One-sided wind (ln density toward this side); ring thrown off by a partner: peak density, radius, opening (cosine), axis. */
   lop: V3; torus: number; torusR: number; torusW: number; torusAxis: V3;
@@ -67,7 +69,7 @@ const p8 = (x: number) => { x *= x; x *= x; return x * x; };
 
 function windLaw(s: Shell, c: number) { return 1 - s.a * (1 - exp(-2 * s.b * c * c)) / (1 - exp(-2 * s.b)); }
 function surface(s: Shell, n: V3) {
-  const r = s.core * windLaw(s, dot(n, s.axis)) ** -0.2;
+  const r = s.core * windLaw(s, dot(n, s.axis)) ** -0.47;
   if (!s.lobes.length) return s.scale * r;
   let sum = p8(r);
   for (const l of s.lobes) {
@@ -108,6 +110,16 @@ export function nebulaGas(N: Nebula, n: V3, r: number): number {
   return rr > 0.6 * outer ? rho + wind(N, d, rr, outer, 0.25 * w[0], exp(0.5 * c * N.clump)) : rho;
 }
 
+const line = (rows: readonly (readonly [number, number])[], x: number) => {
+  let a = rows[0]!;
+  for (const b of rows) { if (x <= b[0]) return b === a ? a[1] : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); a = b; }
+  return a[1];
+};
+/** Light tables of nebula-physics.md, rows 5 and 6: one star temperature decides the layers, [O III] and He II together. */
+export const o3Edge = (T: number, logU: number) => min(0.7, max(0.04, 0.1 * 10 ** (-0.62 * (logU + 2.4)))) * (1 + 2.5 * exp((40000 - T) / 9000));
+export const pnO3 = (T: number, logU: number) => line([[40000, 1.9], [60000, 6.6], [90000, 11.5], [130000, 14.8], [180000, 16.6]], T) * line([[-3.45, 0.42], [-2.8, 0.77], [-2.4, 1]], logU);
+export const pnHe2 = (T: number) => line([[55000, 0], [60000, 0.011], [90000, 0.09], [130000, 0.285], [180000, 0.54]], T);
+
 const seedOf = (id: number) => mix((Math.imul(id, 2654435761) + 77) >>> 0);
 /** Final radius of the ionised gas, pc: a steady 42 km/s for 21 kyr spreads radii evenly up to this. */
 export const PN_MAX_PC = 0.9;
@@ -124,7 +136,7 @@ export function drawNebula(id: number): Nebula {
   const gauss = (k: number) => max(-2, min(2, sqrt(-2 * Math.log(u(k))) * cos(2 * PI * u(k + 5000))));
   const { radiusPc, kind } = nebulaClass(id), old = min(1, max(0, (radiusPc - 0.1) / 0.6)), axis = randDir(S, 10);
   const bi = kind === 'bipolar', shells: Shell[] = [];
-  const m: Shell = { scale: 1, a: kind === 'round' ? lin(3, 0, 0.25) : kind === 'elliptical' ? lin(3, 0.45, 0.93) : bi ? 1 - 10 ** -lin(3, 1.6, 3.4) : lin(3, 0.2, 0.8),
+  const m: Shell = { scale: 1, a: kind === 'round' ? lin(3, 0, 0.12) : kind === 'elliptical' ? lin(3, 0.22, 0.68) : bi ? 1 - 10 ** -lin(3, 0.5, 1.7) : lin(3, 0.09, 0.5),
     b: bi ? 10 ** lin(4, 0, 0.9) : lin(4, 0.3, 1.5), twist: 0, core: 1, axis, lobes: [], rim: 0, rimH: 0, body: 0, thick: 1, lean: 0, fill: 0 };
   if (kind === 'multipolar' || (bi && u(5) < 0.4)) {
     const pairs = bi ? 1 : 2 + floor(u(6) * 2.2);
@@ -134,7 +146,7 @@ export function drawNebula(id: number): Nebula {
       m.lobes.push({ axis: a, len: L, wide: W });
       if (bi || i === 0 || u(160 + i) < 0.7) m.lobes.push({ axis: unit(mad([-a[0], -a[1], -a[2]], randDir(S, 40 + i), 0.05)), len: L * lin(43 + i, 0.88, 1.1), wide: W * lin(46 + i, 0.9, 1.1) });
     }
-    if (bi) m.a = 0.5;
+    if (bi) m.a = 0.25;
     m.core = bi ? lin(7, 0.28, 0.55) : lin(7, 0.5, 0.95);
   }
   if (u(50) < 0.45 * (1 - 0.6 * old)) m.twist = lin(51, 0.15, 0.6) * (u(52) < 0.5 ? -1 : 1);
@@ -143,18 +155,19 @@ export function drawNebula(id: number): Nebula {
   // A steady fast wind sweeps the slow one into a thin clean shell with little behind it.
   if (!bi && kind !== 'multipolar' && u(164) < 0.28) { m.body = lin(165, 0.02, 0.14); m.rimH = lin(166, 0.035, 0.09); m.thick = 1 + lin(167, 0.12, 0.35); m.fill = 10 ** lin(168, -2.5, -1.2); }
   if (u(60) < 0.45) {
-    shells.push({ axis: unit(mad(axis, randDir(S, 61), 0.35)), scale: lin(63, 0.35, 0.62), a: lin(64, 0.3, 0.95), b: lin(65, 0.4, 2), rim: lin(66, 1.4, 3.2), rimH: lin(67, 0.03, 0.09),
+    shells.push({ axis: unit(mad(axis, randDir(S, 61), 0.35)), scale: lin(63, 0.35, 0.62), a: lin(64, 0.14, 0.72), b: lin(65, 0.4, 2), rim: lin(66, 1.4, 3.2), rimH: lin(67, 0.03, 0.09),
       body: 0.3, thick: 1 + lin(68, 0.1, 0.3), lean: 1, fill: m.fill * 0.5, twist: m.twist * 0.6, core: 1, lobes: [] });
     m.fill = max(m.fill, 0.14);
   }
   shells.push(m);
   if (!bi && u(70) < 0.4) {
     const body = lin(72, 0.1, 0.28);
-    shells.push({ axis, scale: m.thick * lin(71, 0.9, 1.05) * (1 - min(m.a, 0.9)) ** -0.12, a: m.a * 0.5, b: m.b, rim: 0, rimH: 1, body, thick: lin(73, 1.15, 1.6), lean: 0.6, fill: 0.8 * body, twist: 0, core: 1, lobes: [] });
+    shells.push({ axis, scale: m.thick * lin(71, 0.9, 1.05) * (1 - min(m.a, 0.9)) ** -0.28, a: m.a * 0.5, b: m.b, rim: 0, rimH: 1, body, thick: lin(73, 1.15, 1.6), lean: 0.6, fill: 0.8 * body, twist: 0, core: 1, lobes: [] });
   }
-  const N: Nebula = { seed: S, kind, radiusPc, shells, freq: lin(80, 1.6, 3.2), warp: lin(81, 0.03, 0.14) * (0.6 + 0.6 * old), clump: lin(82, 0.12, 0.6) + 0.3 * old * u(78),
+  const kelvin = 10 ** lin(178, 4.7, 5.25), logU = lin(92, -3.4, -2.3);
+  const N: Nebula = { seed: S, kelvin, o3Edge: o3Edge(kelvin, logU), o3: 1.335 * pnO3(kelvin, logU), kind, radiusPc, shells, freq: lin(80, 1.6, 3.2), warp: lin(81, 0.03, 0.14) * (0.6 + 0.6 * old), clump: lin(82, 0.12, 0.6) + 0.3 * old * u(78),
     stretch: u(79) < 0.6 ? lin(83, 0.6, 1.1) : lin(83, 0.12, 0.6), threads: u(84) < 0.5 ? lin(85, 0.2, 0.9) : 0, lump: lin(86, 0.15, 0.6), fold: lin(77, 0.2, 1.2),
-    ism: randDir(S, 87), ismPush: min(1.15, (radiusPc / 0.9) ** 1.5 * 0.42 * exp(gauss(89))), q: 10 ** lin(90, -0.35, 0.5), qHe: 10 ** lin(91, -1.5, -0.25), uLow: 10 ** lin(92, -0.9, 0.15),
+    ism: randDir(S, 87), ismPush: min(1.15, (radiusPc / 0.9) ** 1.5 * 0.42 * exp(gauss(89))), q: 10 ** lin(90, -0.35, 0.5), qHe: pnHe2(kelvin) / 0.9 + 1e-3, uLow: 10 ** lin(92, -0.9, 0.15),
     nitrogen: bi ? lin(93, 1.2, 3.5) : lin(93, 0.6, 1.6), halo: 0.035 * 10 ** lin(95, -0.4, 0.4), ringAmp: u(96) < 0.35 ? lin(97, 0.5, 1.4) : 0, ringStep: lin(98, 0.12, 0.25), ringPhase: u(99),
     lop: mad([0, 0, 0], randDir(S, 170), 0.26 * exp(0.8 * gauss(172))),
     // One nebula in five has a close pair inside; most strong waists and some others keep the ring they threw off.
@@ -251,9 +264,9 @@ export function nebulaMap(N: Nebula, n: number, m: number): NebulaMap {
     for (let k = 0; k < m; k++) {
       const o = c * m + k, r = mid[k]!, d = rho[o]!;
       const s = 0.88 * S[o]! + 0.03 * (S[near[0]! * m + k]! + S[near[1]! * m + k]! + S[near[2]! * m + k]! + S[near[3]! * m + k]!);
-      const U = s * N.q / (max(d, 1e-6) * r * r), ion = U / (U + 0.012 * N.uLow), low = 1 / (1 + (U / (0.25 * N.uLow)) ** 1.3), he = H[o]! / (H[o]! + 0.05), em = d * d * ion;
+      const U = s * N.q / (max(d, 1e-6) * r * r), ion = U / (U + 0.012 * N.uLow), low = 1 / (1 + (s / N.o3Edge) ** 3), he = H[o]! / (H[o]! + 0.05), em = d * d * ion;
       const vol = share[c]! / whole * holds[k]!, q = 4 * (k * nn + c);
-      const out = [em * 13 * (1 - low) * (1 - 0.62 * he), em, em * ion * low * (5.5 * N.nitrogen + 1.6 * low), em * he * 0.9];
+      const out = [em * N.o3 * (1 - low) * (1 - 0.62 * he), em, em * ion * low * (5.5 * N.nitrogen + 1.6 * low), em * he * 0.9];
       for (let a = 0; a < 4; a++) { light[q + a] = out[a]!; totals[a]! += out[a]! * vol; }
       rms += em * vol * (r / R) ** 2;
     }

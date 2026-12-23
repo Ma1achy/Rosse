@@ -6,10 +6,10 @@
 import { dustField, type DustFieldParams } from '../physics/dust/field';
 import { random } from '../physics/gas/clouds';
 import type { AnalyticDiscGas } from '../physics/gas/gas-field';
-import { blastRadius, blastSpeed, FADED, HA_PER_HB, opticalUntil, pulsarRadius, shellBrightness, WR_RINGS } from '../physics/nebular/remnant';
+import { blastRadius, blastSpeed, FADED, HA_PER_HB, opticalUntil, pulsarRadius, shellBrightness, shellTime, WR_RINGS } from '../physics/nebular/remnant';
 import { carryFront, FEW, sectorLight, type Surroundings } from '../physics/nebular/surroundings';
 import type { Census } from '../physics/nebular/census';
-import { bubbleRadius } from '../physics/nebular/chain';
+import { bubbleRadius, windBubble, windStage } from '../physics/nebular/chain';
 import { stellarBudget } from '../physics/galaxy-model';
 import { SCENE_RD } from '../physics/units';
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
@@ -110,7 +110,9 @@ export function remnants(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, dust
     if (age > 1.6 * opticalUntil(n, E)) return blastRadius(age, n, E, M);
     // Young ones are found by their X-rays, ejecta or hydrogen light; old ones only while they outshine the diffuse gas.
     if (age > 20 && shellBrightness(blastSpeed(age, n, E, M), n) < FADED) { out.hidden++; return blastRadius(age, n, E, M); }
-    const b = base(key, centre), e = causes(key, centre, n, mass, blastRadius(age, n, E, M)), soft = 0.55 + 0.4 * random(seed, key, 11);
+    const b = base(key, centre), e = causes(key, centre, n, mass, blastRadius(age, n, E, M)), x = Math.min(1, Math.max(0, age / shellTime(n, E) - 0.1)),
+      // Radius ~ (density met)^-0.17 while hot, -0.32 once cooled (runs of nebula-physics.md row 10): half as strong an answer to clumps before.
+      soft = (0.5 + 0.45 * x * x * (3 - 2 * x)) * (0.9 + 0.2 * random(seed, key, 11));
     // The nearest older remnant of the group: this front meets its wall, then its empty inside.
     const beside = older.map(o => ({ radius: o.radius, at: o.at.map((x, i) => (x - centre[i]!) / pc) as V3 })).sort((a, b) => Math.hypot(...a.at) - a.radius - Math.hypot(...b.at) + b.radius)[0];
     if (beside) e.neighbour = { at: beside.at, radius: Math.min(beside.radius, 0.85 * Math.hypot(...beside.at)) };
@@ -172,9 +174,9 @@ export function remnants(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, dust
     const key = 0x8000000 + next(w.complex);
     if (random(seed, key, 47) >= WR_RINGS) return;
     const at = w.at.map((x, a) => x + 15 * pc * normal(seed, key, 22 + 2 * a)) as V3, b = base(key, at);
-      // Radii 1.5-12 pc, log-normal about 5.5 (mean diameter 12 pc); shapes 29 % clean, 39 % broken, 32 % mixed. The star's
+      // Radius from the star's own time in this phase, 1.2-12 pc; clean while inside its slow wind, broken past it. The star's
       // light, about 1e49 photons/s, is what makes them shine; a thin shell takes some 5 % of it [A].
-      const L = (l: number) => random(seed, key, l), n = around(at), u = L(7), ha = logn(key, 12, 7e35, 0.6), kind = u < 0.29 ? 0 : u < 0.68 ? 1 : 2, soft = [0.3, 0.95, 0.65][kind]!;
+      const L = (l: number) => random(seed, key, l), n = around(at), ha = logn(key, 12, 7e35, 0.6);
       const e = b.around, way = unit(seed, key, 14);
       e.grain = 0.6 + 1.1 * L(46);
       if (L(13) < 0.08) {
@@ -182,7 +184,7 @@ export function remnants(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, dust
         shells.push({ ...b, id: `w${key}`, kind: ShellKind.BOW, axis: way, radiusPc: 2.2 * 0.2 * 7.5 ** L(6), ageKyr: 100, speed: 60, n, ha: 0.1 * ha, o3: 0.03 * ha, cover: 1, soft: 0.3, slope: 0.05 });
         out.windBubbles++; return;
       }
-      const R = Math.min(12, Math.max(1.5, logn(key, 6, 5.5, 0.4)));
+      const R = windBubble(w.sinceMyr) * (0.8 + 0.4 * L(6)), stage = windStage(R / logn(key, 48, 8, 0.35)), soft = 0.2 + stage.clumped;
       // Stars closer than their bubbles share one hole, and the ring round them belongs to the first.
       if (blown.some(o => Math.hypot(...at.map((x, i) => x - o.at[i]!)) / pc < 0.8 * (o.radius + R))) return;
       blown.push({ at, radius: R });
@@ -191,7 +193,7 @@ export function remnants(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, dust
       if (L(18) < 0.2) { const r = R * (0.6 + 1.2 * L(19)); e.cloud = { at: times(unit(seed, key, 20), r + R * (0.5 + 0.4 * L(26))), radius: r, ln: 1.5 + 2 * L(27) }; }
       const stretch = L(28) < 0.25 ? 0.4 + 0.5 * L(8) : 0.25 * L(8);
       const shell = { ...b, ageKyr: 30, speed: 80, n, stretch, soft }, o = L(29) ** 1.5;
-      shells.push({ ...shell, id: `w${key}`, kind: ShellKind.WIND, radiusPc: R, ha, o3: 0.4 * o * HA_PER_HB * ha, cover: [0.95, 0.35 + 0.2 * L(31), 0.65][kind]!, slope: 0.03 + 0.05 * L(32) },
+      shells.push({ ...shell, id: `w${key}`, kind: ShellKind.WIND, radiusPc: R, ha, o3: 0.4 * o * HA_PER_HB * ha, cover: 1 - stage.holes, slope: 0.03 + 0.12 * stage.spread },
         { ...shell, id: `o${key}`, kind: ShellKind.SKIN, radiusPc: R * (1.03 + 0.17 * L(9)), ha: 0, o3: (0.1 + 0.6 * o) * ha, cover: 0.5, soft: 0.7 * soft, slope: 0.04 });
       out.windBubbles++;
   });

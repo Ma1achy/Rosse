@@ -4,7 +4,7 @@
 import type { AnalyticDiscGas } from '../physics/gas/gas-field';
 import { ABSORBED_PER_SFR } from '../physics/gas/ionisation';
 import { eachHeavyStar, memberRandom, type Census, type Member } from '../physics/nebular/census';
-import { starLife } from '../physics/nebular/chain';
+import { ionParameter, o3Edge, starKelvin, starLife } from '../physics/nebular/chain';
 import { MSUN_PC3_PER_H, Q_PER_SFR, type GasDensity } from '../physics/nebular/front';
 import { verticalAt } from '../physics/gas/vertical';
 import { evalYoungMidplaneZ, type GalaxyStructureContext } from '../subsystems/galaxy-field';
@@ -46,6 +46,8 @@ export interface HiiCluster {
   held: number; leak: number;
   /** Heaviest living star, Msun. */
   star: number;
+  /** Share of its light left where O++ ends. */
+  o3Edge: number;
   logZ: number;
   /** Birth cloud: peak density (cm^-3) and Gaussian sigma (pc). */
   nPeak: number; sigmaPc: number;
@@ -92,7 +94,7 @@ export function hiiClusters(gas: AnalyticDiscGas, census: Census): HiiPopulation
     const nPeak = BIRTH_N * Math.exp(BIRTH_SIGMA * Math.min(2.5, Math.max(-2.5, Math.sqrt(-2 * Math.log(a)) * Math.cos(2 * Math.PI * b))));
     const sigmaPc = Math.cbrt(first.msun / CLUMP_EFFICIENCY / (nPeak * MSUN_PC3_PER_H)) / Math.sqrt(2 * Math.PI);
     const c: HiiCluster = { id: `${x.slot}.${x.generation}.${first.k}`, slot: x.slot, generation: x.generation, centre: r.at, massMsun: r.msun, ageMyr: r.ageMyr, q: photonsFor(held, r.ageMyr), held,
-      leak: (r.q - r.held) * census.scale, star: r.star, logZ: x.logZ, nPeak, sigmaPc, members: r.members,
+      leak: (r.q - r.held) * census.scale, star: r.star, o3Edge: o3Edge(starKelvin(r.star), ionParameter(r.held, r.radiusPc, r.n)), logZ: x.logZ, nPeak, sigmaPc, members: r.members,
       cloudAt: x.at, cloudPc: Math.cbrt(x.cloudMsun / (CLOUD_N * MSUN_PC3_PER_H * 14.6)) };
     clusters.push(c); mapped += r.q * whole; usedQ += held; mass += r.msun;
     const clumpGas = (2 * Math.PI) ** 1.5 * nPeak * sigmaPc ** 3, w = widest.get(r.complex);

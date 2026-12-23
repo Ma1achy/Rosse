@@ -303,9 +303,9 @@ fn rb_shine(d: vec3f) -> RbShine {
     let x = x0 + 0.3 * rb_fbm(1.6 * st + ph, 4u, 0.5);
     let y = x0 + 0.3 * rb_fbm(1.7 * st + ph + vec3f(0.0, 30.0, 0.0), 4u, 0.5);
     let hb = 7.44 * pow(v7, 2.41) * n * R * R * smoothstep(0.5, 0.85, v7);
-    let ha = 3.0 * hb * (0.12 + 0.88 * w.y) * exp(0.45 * rb_fbm(2.5 * st + ph + vec3f(0.0, 60.0, 0.0), 4u, 0.55)) * smoothstep(-0.1, 0.7, x);
-    let o3 = 6.7 * hb * (0.25 + 0.75 * w.y) * exp(0.45 * rb_fbm(2.5 * st + ph + vec3f(0.0, 90.0, 0.0), 4u, 0.55)) * smoothstep(-0.2, 0.5, y)
-      * smoothstep(0.8, 1.2, v7) * (1.0 - 0.7 * smoothstep(1.0, 1.9, y));
+    let ha = 3.0 * hb * (0.12 + 0.88 * w.y) * exp(0.45 * rb_fbm(2.5 * st + ph + vec3f(0.0, 60.0, 0.0), 4u, 0.55)) * smoothstep(-0.4, 0.2, x);
+    let o3 = 1.34 * (1.5 + smoothstep(1.2, 1.7, v7)) * hb * (0.25 + 0.75 * w.y) * exp(0.45 * rb_fbm(2.5 * st + ph + vec3f(0.0, 90.0, 0.0), 4u, 0.55)) * smoothstep(-0.5, 0.0, y)
+      * smoothstep(0.55, 0.85, v7) * (5.0 - 4.0 * smoothstep(-0.2, 0.5, y));
     // Too fast to cool: hydrogen alone, faint, all round where the gas ahead is partly neutral.
     let fast = 0.14 * v7 * n * R * R * smoothstep(1.5, 2.5, v7) * smoothstep(-0.8, 0.8, rb_neutral(d, gas));
     return RbShine(R * (1.0 + w.x), ha + fast, o3 + 1e-4 * hb);

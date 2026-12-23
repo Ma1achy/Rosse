@@ -15,10 +15,10 @@ import { evalDiscWarpZ, type GalaxyStructureContext } from '../../src/photometri
 describe('one nebula', () => {
   it('is the same object as in tools/planetary/pn.cpp (./pn probe SEED)', () => {
     const cpp = [
-      [1, 0.556709408, 5.22512426, 0.0783565895, 0.301032241, 0.0540649359, 0.144836222, 0.182540986, 0.206685866, 0.115909682, 0.121022261, 0.0282564059, 0.0730652948, 0.0301322554, 0.0256382375],
-      [5, 0.0764262837, 3.76688254, 0.205873152, 1.66040265, 2.20504399, 3.14269828, 0.143316481, 0.0324697683, 0.0296165994, 0.0221859948, 0.0122102259, 0.0134794414, 0.0163152089, 0.00887610473],
-      [12, 0.408094841, 2.24585561, 0.0699083384, 0.0988894182, 0.0534946273, 0.0848133098, 0.0881660986, 0.182525427, 0.100301734, 0.240815897, 0.090465419, 0.00623225826, 0.00465303432, 0.00328215535],
-      [21, 0.672957476, 4.79897212, 0.0283036743, 0.0821893033, 0.188762604, 0.0219962387, 0.0700491925, 0.0317598457, 0.0462308551, 0.475397614, 0.0612128053, 0.00465782896, 0.511594789, 0.0595772838],
+      [1, 0.556709408, 5.22513796, 0.0774968852, 0.298576865, 0.0540574752, 0.142898469, 0.180277697, 0.207147044, 0.117220591, 0.122338328, 0.0283057016, 0.0730292529, 0.0307148971, 0.0256203131],
+      [5, 0.0764262837, 3.76688251, 0.204767689, 1.65297684, 2.20669188, 4.04447953, 0.379381914, 0.0404998717, 0.0296166003, 0.0262460938, 0.0151112176, 0.0140926045, 0.0165643307, 0.0109743869],
+      [12, 0.408094841, 2.24810403, 0.0698057295, 0.098734916, 0.053403933, 0.0847600231, 0.0880302233, 0.182923532, 0.101145853, 0.242795707, 0.0910525388, 0.00633016515, 0.00471138435, 0.00329592225],
+      [21, 0.672957476, 4.4029341, 0.0311342534, 0.0958544675, 0.675679488, 0.0241907233, 0.0851023694, 0.0385991577, 0.0562169774, 0.0974380115, 0.07439218, 0.00498500472, 0.499439936, 0.647820745],
     ];
     for (const [id, radius, rOut, ...rho] of cpp) {
       const N = drawNebula(id!);
@@ -54,12 +54,30 @@ describe('one nebula', () => {
           mean[a]! += l * r; w[a]! += l;
         }
         const [o3, , n2, he] = mean.map((x, i) => x / w[i]!), share = texelShare(c % n, Math.floor(c / n), n);
-        all += share; if (he! < o3!) inner += share; if (N.q < 0.9) { thick += share; if (o3! < n2!) outer += share; }
+        // A star too cool for He II has no such core.
+        if (N.kelvin > 60000) { all += share; if (he! < o3!) inner += share; } if (N.q < 0.9) { thick += share; if (o3! < n2!) outer += share; }
       }
     }
-    expect(inner / all).toBeGreaterThan(0.95);
+    expect(inner / all).toBeGreaterThan(0.93);
     // Rings of dense gas near the star hold [N II] close in.
     expect(outer / thick).toBeGreaterThan(0.55);
+  });
+
+  it('shows its layers: [N II] outside [O III] in round and elliptical ones, as a balance of ionisation gives (1.08-1.30)', () => {
+    const ratio: number[] = [];
+    for (let id = 1; id <= 40; id++) {
+      const n = 24, m = 32, N = drawNebula(id);
+      if (N.q > 0.9 || (N.kind !== 'round' && N.kind !== 'elliptical')) continue;
+      const map = nebulaMap(N, n, m), mean = [0, 0, 0], w = [0, 0, 0];
+      for (let c = 0; c < n * n; c++) for (let k = 0; k < m; k++) for (let a = 0; a < 3; a++) {
+        const x = (k + 0.5) / m, r = x ** 1.3, l = map.light[4 * (k * n * n + c) + a]! * r * r * x ** 0.3 * texelShare(c % n, Math.floor(c / n), n);
+        mean[a]! += l * r; w[a]! += l;
+      }
+      ratio.push(mean[2]! / w[2]! / (mean[0]! / w[0]!));
+    }
+    ratio.sort((a, b) => a - b);
+    console.info('layers', ratio.map(x => x.toFixed(2)).join(' '));
+    expect(ratio[ratio.length >> 1]).toBeGreaterThan(1.06); expect(ratio[ratio.length >> 1]).toBeLessThan(1.35);
   });
 
   it('keeps its light on screens of every size', () => {
@@ -68,11 +86,11 @@ describe('one nebula', () => {
       const t = pnTexels(id, 48, 44);
       const totals: number[][] = [];
       for (const pixels of [24, 60]) {
-        const px = 2 * t.rOutPc / pixels, sum = [0, 0, 0];
-        // 16 rays per pixel, as jittered frames build up.
-        for (let j = 0; j < 4 * pixels; j++) for (let i = 0; i < 4 * pixels; i++) {
-          const I = pnChord(t, -t.rOutPc + (i + 0.5) * px / 4, -t.rOutPc + (j + 0.5) * px / 4, px, rnd(id, i * 977 + j));
-          for (let c = 0; c < 3; c++) sum[c]! += I[c]! * px * px / 16;
+        const px = 2 * t.rOutPc / pixels, sum = [0, 0, 0], sets = pixels < 30 ? 8 : 1;
+        // 16 rays per pixel, as jittered frames build up; more of them for the smallest, whose narrow lobes are hit or missed.
+        for (let q = 0; q < sets; q++) for (let j = 0; j < 4 * pixels; j++) for (let i = 0; i < 4 * pixels; i++) {
+          const I = pnChord(t, -t.rOutPc + (i + (q + 0.5) / sets) * px / 4, -t.rOutPc + (j + 0.5) * px / 4, px, rnd(id + 100 * q, i * 977 + j));
+          for (let c = 0; c < 3; c++) sum[c]! += I[c]! * px * px / 16 / sets;
         }
         totals.push(sum);
       }

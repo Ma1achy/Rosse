@@ -32,6 +32,12 @@ interface Slot { x: number; y: number; n: number; region: Region | null }
 
 const rMaxOf = (c: HiiCluster) => Math.max(8 * c.sigmaPc, 2.5 * c.cloudPc, 30);
 
+/** Layers of a region's lines: share of light left at the O++ edge, reach of the low ions, and the means that keep every line's total. */
+export function layerRow(edge: number): [number, number, number, number] {
+  const s = Math.min(0.75, Math.max(0.05, edge)), w = 0.18 * s / 0.35, soft = 0.08;
+  return [s, w, soft * Math.log((1 + Math.exp((1 - s) / soft)) / (1 + Math.exp(-s / soft))), w * -Math.expm1(-1 / w)];
+}
+
 /** Prims and first table rows of a galaxy's regions (system-local coordinates are the galaxy's own). */
 export function hiiScene(galaxies: { ctx: GalaxyStructureContext; kept: number }[], firstRow: number): HiiScene {
   const regions: Region[] = [], prims: VtPrimSource[] = [];
@@ -51,6 +57,7 @@ export function hiiScene(galaxies: { ctx: GalaxyStructureContext; kept: number }
     rows.set([0, 0, 0, r.core, ...b.at, b.sigma, b.peak * tau, tau, line, r.stars, ...b.giantAt, r.c.cloudPc], o + 4);
     // From afar one column through the field holds the complex's whole gas.
     rows.set(r.c.cloudGas ? [b.giantPeak * tau, b.wide, b.giantPeak * tau * r.c.cloudGas / (2 * Math.PI * CLOUD_N * r.c.cloudPc ** 2), reach] : [0, 0, 0, reach], o + 20);
+    rows.set(layerRow(r.c.o3Edge), o + 24);
     prims.push({ kind: VtPrimKind.HII, centre: c, params: [firstRow + VT_HII_ROWS * i, r.pc, e, r.system],
       lo: c.map(x => x - e) as V3, hi: c.map(x => x + e) as V3 });
   });

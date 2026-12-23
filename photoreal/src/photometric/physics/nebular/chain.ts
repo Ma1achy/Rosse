@@ -87,6 +87,14 @@ export const wrFrom = (logZ: number) => 25 * 10 ** (-0.35 * Math.min(0, logZ));
 export const starFade = (x: number) => x < 0.3 ? 1 : x < 1 ? 10 ** (-(x - 0.3) / 0.7) : 0;
 const FADE_MEAN = 0.3 + 0.7 * 0.9 / Math.LN10;
 
+/**
+ * A Wolf-Rayet star's bubble as it crosses the slow wind the star threw off before (runs of nebula-physics.md row 4).
+ * x: its radius over the slow wind's. holes: share of the sphere left open; clumped: how far the shell follows clumps.
+ */
+export const windStage = (x: number) => ({ holes: 0.12 + 0.45 * smooth(0.25, 1.05, x), clumped: 0.21 + 0.56 * smooth(0.25, 0.95, x), spread: 0.02 + 0.4 * smooth(0.2, 1.05, x) });
+/** Radius of that bubble (pc) by age (Myr), and of the slow wind round it [A: 12 pc at the end of the phase; 5-10 pc of slow wind]. */
+export const windBubble = (myr: number) => Math.max(1.2, 12 * Math.min(1, myr / WR_MYR) ** 0.8);
+
 /** Photons/s times Myr that a Msun of new stars gives over its life, by the tables above [D]. */
 export const PHOTON_MYR_PER_MSUN = (() => {
   let sum = 0;
@@ -102,21 +110,46 @@ export const stromgren = (q: number, n: number) => Math.cbrt(3 * q / (4 * Math.P
 /** Mean density (cm^-3) of ionised gas that uses q photons/s inside r pc. */
 export const ionisedN = (q: number, r: number) => Math.sqrt(3 * q / (4 * Math.PI * ALPHA_B * (r * PC_CM) ** 3));
 
+/** Pressure that holds a cloud up against its own weight, (pi/2) G column^2 [D], dyn/cm^2: 4.6e-11 for 100 Msun/pc^2. */
+const G_CGS = 6.674e-8, GRAM_CM2 = 1.98847e33 / PC_CM ** 2;
+export const CLOUD_PRESSURE = Math.PI / 2 * G_CGS * (CLOUD_COLUMN * GRAM_CM2) ** 2;
+/** Push of a cluster's light and winds, dyn per photon/s: twice the light's own momentum; a star of 40,000 K gives 6e-11 erg per ionising photon [D]. */
+const PUSH_PER_Q = 2 * 6e-11 / 2.998e10;
 /**
  * Radius of a region's front after t Myr. The gas round a cluster thins as 1/r inside its cloud (constant column, so
- * n x r is the same for small and large regions), and is the disc's own outside. Inside, warm gas pushes the front:
- * dR/dt = c sqrt(nII / n), which integrates to R^(5/4) = R0^(5/4) + (5/4) c q'^(1/4) K^(-1/2) t. Past the cloud's edge
- * the gas streams out at twice the sound speed until the light runs out (Stromgren's radius in the disc's gas).
+ * n x r is the same for small and large regions), and is the disc's own outside.
+ *  - Warm gas pushes the front: dR/dt = c sqrt(nII / n), so R^(5/4) = R0^(5/4) + (5/4) c q'^(1/4) K^(-1/2) t, until its
+ *    pressure 2 nII k T has fallen to the cloud's own.
+ *  - Light and winds push the shell of a big cluster: R^3 = 3 p t^2 / (2 pi column), until p / 4 pi R^2 has.
+ * Past the cloud's edge the gas streams out at twice the sound speed until the light runs out (Stromgren's radius in the
+ * disc's gas).
  */
 export function regionRadius(q: number, t: number, cloudPc: number, nCloud: number, nDisc: number) {
   if (!(q > 0) || t <= 0) return 0;
   const K = nCloud * cloudPc, g = Math.sqrt(3 * q / (4 * Math.PI * ALPHA_B * PC_CM ** 3));   // nII = g R^-1.5
-  const r0 = Math.min((g / K) ** 2, cloudPc);
-  const a = 1.25 * C_II * Math.sqrt(g / K), r = (Math.max(r0, 1e-3) ** 1.25 + a * t) ** 0.8;
+  const r0 = Math.max(1e-3, Math.min((g / K) ** 2, cloudPc)), a = 1.25 * C_II * Math.sqrt(g / K);
+  const push = PUSH_PER_Q * q, sec = 3.156e13;
+  const warmEnd = (g * 2.2 * 1.38e-16 * 1e4 / CLOUD_PRESSURE) ** (2 / 3), pushEnd = Math.sqrt(push / (4 * Math.PI * CLOUD_PRESSURE)) / PC_CM;
+  const at = (x: number) => {
+    const warm = Math.min((r0 ** 1.25 + a * x) ** 0.8, Math.max(r0, warmEnd));
+    const pushed = Math.min(Math.cbrt(3 * push * (x * sec) ** 2 / (2 * Math.PI * CLOUD_COLUMN * GRAM_CM2)) / PC_CM, pushEnd);
+    return Math.cbrt(warm ** 3 + pushed ** 3);
+  };
+  const r = at(t);
   if (r <= cloudPc) return r;
-  const out = Math.max(0, t - (cloudPc ** 1.25 - Math.max(r0, 1e-3) ** 1.25) / a);
-  return Math.max(cloudPc, Math.min(cloudPc + 2 * C_II * out, stromgren(q, nDisc)));
+  let lo = 0, hi = t;
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (at(m) < cloudPc) lo = m; else hi = m; }
+  return Math.max(cloudPc, Math.min(cloudPc + 2 * C_II * (t - hi), stromgren(q, nDisc)));
 }
+
+/** Temperature of a massive star, K (Martins+2005 calibration, P). */
+export const starKelvin = (m: number) => table([[8, 21000], [12, 27000], [15, 30500], [20, 34000], [26, 37000], [37, 41000], [58, 44600], [120, 48000]], m);
+/** log10 of the photons over atoms at the front. */
+export const ionParameter = (q: number, rPc: number, n: number) => Math.log10(q / (4 * Math.PI * (rPc * PC_CM) ** 2 * n * 2.998e10));
+/** Share of the ionising light left where O++ gives way to O+, by the hottest living star (light tables of nebula-physics.md row 8). */
+export const o3Edge = (kelvin: number, logU: number) =>
+  Math.min(1, Math.max(0.03, table([[30000, 1], [32000, 0.62], [36000, 0.42], [40000, 0.24], [45000, 0.11], [50000, 0.05]], kelvin) * 10 ** (-0.45 * (logU + 2.3))));
+
 /** Share of a region's photons that its own gas uses; the rest leaves for the diffuse gas. A quarter slips through gaps in the cloud from the start, three quarters once it is open [A, set on the diffuse share]. */
 export const heldShare = (r: number, cloudPc: number) => 0.75 - 0.5 * smooth(-1.6, 0.2, Math.log(Math.max(r, 1e-3) / cloudPc));
 

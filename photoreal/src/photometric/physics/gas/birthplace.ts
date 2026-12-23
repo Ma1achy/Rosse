@@ -48,15 +48,15 @@ export function clump(dust: DustFieldParams, seed: number, id: number, from: V3,
 interface Births { dust: string; at: Map<string, V3> }
 const cache = new WeakMap<AnalyticDiscGas, Births>();
 
-/** Scene position of the birth clump. r in kpc, phi in the disc plane. Fixed per slot and generation. */
-export function birthplace(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, dust: DustFieldParams, slot: number, generation: number, r: number, phi: number): V3 {
-  const field = JSON.stringify(dust), key = `${slot}.${generation}.${r}.${phi}`;
+/** Scene position of the birth clump. r in kpc, phi in the disc plane, share: height of births over that of the H2. Fixed per slot and generation. */
+export function birthplace(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, dust: DustFieldParams, slot: number, generation: number, r: number, phi: number, share = 1): V3 {
+  const field = JSON.stringify(dust), key = `${slot}.${generation}.${r}.${phi}.${share}`;
   let births = cache.get(gas);
   if (births?.dust !== field) cache.set(gas, births = { dust: field, at: new Map() });
   const known = births.at.get(key);
   if (known) return known;
   const seed = gas.frame.params.seed >>> 0, pc = 1 / (1000 * gas.kpcPerUnit), id = 65536 * (generation + 16) + slot;
-  const height = verticalAt(gas.tables.vertical, r).H2.rms, radius = r / gas.kpcPerUnit;
+  const height = share * verticalAt(gas.tables.vertical, r).H2.rms, radius = r / gas.kpcPerUnit;
   const p = clump(dust, seed, id, [radius * Math.cos(phi), radius * Math.sin(phi), evalYoungMidplaneZ(ctx, radius, phi)], pc,
     LEVELS.map((l, k) => k ? l : { ...l, height: Math.min(l.scatter, height) }));
   births.at.set(key, p);
