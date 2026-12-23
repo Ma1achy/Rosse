@@ -29,7 +29,7 @@ impl Bvh {
             let at = out.len(); out.push(Node { lo: [[1e30; 8]; 3], hi: [[-1e30; 8]; 3], kid: [u32::MAX; 8], num: [0; 8] }); let mut k: Vec<u32> = if two[i as usize].n > 0 { vec![i] } else { vec![two[i as usize].l, two[i as usize].r] };
             while k.len() < 8 { let mut b = usize::MAX; let mut a = -1.0; for (q, &c) in k.iter().enumerate() { let t = &two[c as usize]; if t.n == 0 && t.b.area() > a { a = t.b.area(); b = q; } } if b == usize::MAX { break; } let c = k.swap_remove(b) as usize; k.push(two[c].l); k.push(two[c].r); }
             for (q, &c) in k.iter().enumerate() { let t = &two[c as usize]; for ax in 0..3 { out[at].lo[ax][q] = t.b.a[ax]; out[at].hi[ax][q] = t.b.b[ax]; } if t.n > 0 { out[at].kid[q] = t.first; out[at].num[q] = t.n; } else { let w = wide(two, c, out); out[at].kid[q] = w; } } at as u32 }
-        wide(&two, 0, &mut nodes); Bvh { nodes, order, all }
+        wide(&two, 0, &mut nodes); nodes.shrink_to_fit(); Bvh { nodes, order, all }
     }
     /// Calls f(item position in order, count) for leaves near first; f lowers tmax. f returns true to stop at once.
     #[inline(always)] pub fn walk<F: FnMut(usize, usize, &mut f32) -> bool>(&self, o: V, d: V, tmin: f32, tmax: &mut f32, mut f: F) -> bool {

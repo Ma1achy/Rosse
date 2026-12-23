@@ -10,7 +10,7 @@ node clip.ts OUT wind 96                              # or flyin
 python3 measure.py OUT oak spruce birch               # after drawing the level-* views
 node budget.ts wood spruces redwoods                  # triangles in a frame
 node sizes.ts                                         # memory and making time
-node --test tests/
+node --test tests/*.test.ts
 ```
 
 Draw at most two large scenes at once: each can take 5 GB.
