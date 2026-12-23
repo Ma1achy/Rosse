@@ -24,7 +24,7 @@ export const HISTORIES: Record<string, H> = {
   desert: { world: { ...E, T: 299, dT: 15, yT: 8, rain: 0.05 }, sky: SKY.clear!, sun: [21, 200], more: { sand: some(0.55) } },
   mountain: { world: { ...E, T: 271.5, dT: 6, yT: 9, rain: 1.6 }, sky: SKY.clear!, sun: [26, 200] },
   coast: { world: { ...E, T: 284, rain: 0.8 }, sky: SKY.clear!, sun: [24, 200], more: { sea: -1.0, h: (x, y) => tableland(x, y) - 2.4 * smooth(-3, -20, x + 0.1 * y) }, far: { h: (x, y) => farland(x, y) * smooth(-120, -30, x) - 2.4 * smooth(-3, -20, x) - 0.02 * Math.max(0, -x) }, land: { water: { milk: 0.05, fine: 1, tea: 0.05, rough: 0, wave: 0.012, flat: -1.0, level: () => -1.0 } } },
-  mars: { world: WORLDS.mars!, sky: SKY.mars!, sun: [22, 200], more: { sand: some(0.35), sandOf: { augite: 0.6, albite: 0.25, magnetite: 0.08, haematite: 0.05 } }, land: { R: 3.39e6 } },
+  mars: { world: WORLDS.mars!, sky: SKY.mars!, sun: [22, 200], more: { sand: some(0.35), sandOf: { augite: 0.6, albite: 0.25, magnetite: 0.08, haematite: 0.05 } }, land: { R: 3.39e6, exposure: 0.8 } },
   airless: { world: WORLDS.airless!, sky: SKY.none!, sun: [18, 200], land: { R: 1.737e6 } },
   dense: { world: WORLDS.dense!, sky: SKY.dense!, sun: [35, 200], more: { sand: some(0.25), sandOf: { augite: 0.6, albite: 0.3, magnetite: 0.1 } } },
   locked: { world: WORLDS.locked!, sky: SKY.red!, sun: [11, 178], more: { sand: some(0.1), local: () => ({ dT: 0, sun: 0.12 }) }, land: { exposure: 1.4 } },
