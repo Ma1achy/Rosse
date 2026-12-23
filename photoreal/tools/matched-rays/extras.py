@@ -10,11 +10,11 @@ def stars(v,n=4000):
             for b in range(-2,3):
                 py,px=y//2+a,x//2+b; sp=lambda d:np.where(np.abs(d)<1,4-d*d*(6-3*np.abs(d)),np.maximum(2-np.abs(d),0)**3)/6; w=sp(py+.5-.5*y)*sp(px+.5-.5*x); got+=w[:,None]*np.exp(-k[None]*T[py,px]); w0=w0+w
         return got/w0[:,None]
-    for s in (2,4):
-        a=M.A(P,s); t=table(s,.577); g=M.G(P,s,t,None)
+    for s,step in ((2,1),(4,.25),(8,.0625)):
+        lib=scene_lib(v,opts=dict(y=step),tag=f'-y{round(1/step)}' if step<1 else ''); lib.ch=slice(0,1); a=M.A(P,s); g=M.G(P,s,table(s,.577),None)
         V={'A one frame':M.up(M.tent(a.rays(lib,0,(0,0))),s,lib.h,lib.w),'A held':M.up(np.mean([a.rays(lib,j,(0,0)) for j in range(16)],0),s,lib.h,lib.w)}
         q=[g.px(lib,j,(0,0)) for j in range(16)]; V['G one frame']=q[0][...,:1]; V['G held']=g_merge(g,np.mean(q,0),q[0][...,:1])
-        for n_,T in V.items(): e=100*(seen(T)/want-1); R.append(dict(s=s,y=y,version=n_,median=float(np.median(np.abs(e[:,1]))),p90=float(np.percentile(np.abs(e[:,1]),90)),bias=float(e[:,1].mean()))); print(v,'stars',len(y),R[-1],flush=True)
+        for n_,T in V.items(): e=100*(seen(T)/want-1); R.append(dict(s=s,step=step,version=n_,median=float(np.median(np.abs(e[:,1]))),p90=float(np.percentile(np.abs(e[:,1]),90)),bias=float(e[:,1].mean()))); print(v,'stars',len(y),R[-1],flush=True)
     json.dump(R,open(f'{D}/stars-{v}.json','w'))
 def g_merge(g,a,first): g_=g.prior/16; return (a[...,1:2]+g_*first)/(a[...,-1:]+g_)
 def fly(v,step,frames=12,keep=.1):

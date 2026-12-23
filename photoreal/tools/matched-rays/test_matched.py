@@ -2,6 +2,7 @@
 import unittest,numpy as np,solve as S,methods as M
 from table import solve_table
 from export import pack
+M.BLUE=np.random.default_rng(0).permutation(4096).reshape(64,64)
 G=lambda s:np.stack([S.gaussian(s,40)]*3)
 class T(unittest.TestCase):
     @classmethod
