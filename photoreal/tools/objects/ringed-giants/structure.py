@@ -51,7 +51,7 @@ def form(r, phi, w, t):
     x = EDGE_B - r
     if -400 < x < 1200:                                               # outer edge of the B ring: two broad lobes, and tall heaps along part of it
         k = np.exp(-max(x, 0.) / 500.); r1 += -(38. * np.cos(2 * (phi - .55)) + 9 * vn2(phi * 40, 1.5, 611)) * k; e = EDGE_B - r1; L = phi * EDGE_B; on = min(max(1.5 * vn2(L / 9000., .5, 612) + .75, 0.), 1.)
-        if -4 < e < 60 and w < 40: v = max(vn2(L / 34., .5, 613) * .7 + vn2(L / 11., .5, 614) * .6 + .12, 0.); z += 3.1 * on * v**1.25 * (1 + .3 * vn2(L / 4., e / 6., 615)) * np.exp(-max(e, 0.) / 9.); q += on * (.9 * v - .1) * np.exp(-max(e, 0.) / 14.)
+        if -4 < e < 60 and w < 40: v = max(vn2(L / 34., .5, 613) * .7 + vn2(L / 11., .5, 614) * .6 + .12, 0.); f = min(max((e + 1.5) / 4., 0.), 1.); f = f * f * (3 - 2 * f); on *= f; z += 3.1 * on * v**1.25 * (1 + .3 * vn2(L / 4., e / 6., 615)) * np.exp(-max(e, 0.) / 9.); q += on * (.9 * v - .1) * np.exp(-max(e, 0.) / 14.)
     if w < 6 and 122100 < r < 136700:                                 # straw: loose bunches, km wide, drawn out and leaning; strong in the troughs of the great waves
         s = .22
         for m in range(3):

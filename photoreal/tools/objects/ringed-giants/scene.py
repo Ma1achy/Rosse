@@ -285,7 +285,7 @@ def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, 
                         Tm, X, Y, Z = ring_light(sh, mus, cn, power, surge, kind, par, x, y, v[0], v[1], v[2], s, w, t)
                         if S < 0: S = planet_shadow(x, y, 0., s, inv, theta, H) * moon_shadow(x, y, 0., s, moons, theta)
                         if m == 0:                                      # light from the globe on this face
-                            pa, pb = (r - prin) / (prout - prin) * (Ep.shape[1] - 1), np.arctan2(y, x) / 6.283185307 * Ep.shape[2]; fc = 0 if v[2] > 0 else 1; p = sh[8]; i0, i1 = _span(r, max(w, sh[1]), sh[0], sh[1], sh[2])
+                            pa, pb = (r - prin) / (prout - prin) * (Ep.shape[1] - 1), np.arctan2(y, x) / 6.283185307 * Ep.shape[2]; fc = 0 if v[2] > 0 else 1; p = sh[8]; rp = ST.form(r * ST.R_S, np.arctan2(y, x), w * ST.R_S, t)[0] / ST.R_S if kind == 1 and w < 3e-3 and ST.tall(r * ST.R_S) else r; i0, i1 = _span(rp, max(w, sh[1]), sh[0], sh[1], sh[2])
                             if i1 > i0:
                                 ww = .45 / max(w, sh[1])
                                 for c in range(3): g = ww * (_at(p[:, c], i1) - _at(p[:, c], i0)) * grid2(Ep[fc, :, :, c], pa, pb); X += g / max(S, 1e-9) if c == 0 else 0.; Y += g / max(S, 1e-9) if c == 1 else 0.; Z += g / max(S, 1e-9) if c == 2 else 0.
