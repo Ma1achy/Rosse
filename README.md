@@ -17,6 +17,7 @@ Drawn by `photoreal/tools/objects/planet-surfaces/draw.ts` on `cloud/planet-surf
 | [mars-down](mars-down.jpg) | One place on the Mars-like body from 12,000 km down to 2 m. Same functions and seed at every step. |
 | [moon-globe](moon-globe.jpg) | Moon-like globe: old highland, younger flooded plains. |
 | [moon-orbit](moon-orbit.jpg) | Moon-like, 70 km up at low sun: terraces, central peaks, overlapping rims. |
+| [moon-ground](moon-ground.jpg) | Moon-like, standing height, sun 14 degrees up. No air, so shadows are black but for light off the ground. |
 | [moon-heat](moon-heat.jpg) | Moon-like at 10 micron, by brightness temperature (90 to 400 K), half lit. |
 | [ice-globe](ice-globe.jpg) | Icy moon: cracks across the globe, stained broken ground. |
 | [ice-orbit](ice-orbit.jpg) | Icy moon, 60 km up: double ridges running into broken rafts. |
