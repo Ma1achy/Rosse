@@ -1,8 +1,8 @@
 // The scene's dust field without allocations: dust-field.wgsl gamer_sum / gamer_phi as the shader reads them, for whole pictures.
-import type { DustFieldParams } from '../../../src/photometric/physics/dust/field';
+import type { DustFieldParams, ShearFn } from '../../../src/photometric/physics/dust/field';
 import { GAMER_BAND, GAMER_BANDS, GAMER_DEFAULTS, GAMER_K, GAMER_LACUNARITY, GAMER_OCTAVE_RMS, GAMER_OFFSETS, GAMER_ROTATIONS, gamerLut, gamerNoise, gamerSpectrum, LUT_N, LUT_ZMAX } from '../../../src/photometric/physics/dust/gamer';
 
-export function fastField(p: DustFieldParams) {
+export function fastField(p: DustFieldParams, shear?: ShearFn) {
   const { f, band } = gamerSpectrum(GAMER_DEFAULTS, p.ratio), lut4 = gamerLut(GAMER_DEFAULTS, p.ratio), lut = new Float64Array(lut4.length / 4);
   for (let i = 0; i < lut.length; i++) lut[i] = lut4[4 * i]!;
   const M = new Float64Array(12 * GAMER_K);
@@ -13,7 +13,8 @@ export function fastField(p: DustFieldParams) {
   void GAMER_LACUNARITY;
   const c2 = p.core * p.core;
   return (wx: number, wy: number, wz: number, footprint: number) => {
-    const r2 = wx * wx + wy * wy, theta = 0.5 * Math.log((r2 + c2) / c2) * p.shear, g = r2 / (r2 + c2) * p.shear;
+    const r2 = wx * wx + wy * wy, own = shear?.(Math.sqrt(r2));
+    const theta = (own ? own[0] : 0.5 * Math.log((r2 + c2) / c2)) * p.shear, g = (own ? own[1] : r2 / (r2 + c2)) * p.shear;
     const cs = Math.cos(theta), sn = Math.sin(theta), stretch = Math.max(0.5 * (Math.abs(g) + Math.sqrt(4 + g * g)), p.vertical);
     const x = cs * wx - sn * wy, y = sn * wx + cs * wy, z = wz * p.vertical, fp = footprint / p.topPeriod * stretch;
     let log = 0;

@@ -5,6 +5,7 @@
  */
 import { dustField } from '../physics/dust/field';
 import { TAU_PER_H } from '../physics/dust/gas-maps';
+import { sceneShear } from '../physics/dust/scene-shear';
 import { sceneDust } from '../physics/gas/birthplace';
 import { HA_PER_PHOTON } from '../physics/gas/ionisation';
 import { shellVolume, spitzer, type GasDensity } from '../physics/nebular/front';
@@ -38,10 +39,10 @@ export function hiiScene(galaxies: { ctx: GalaxyStructureContext; kept: number }
   const line = HA_PER_PHOTON * 1e49 / haPerMillionLsunR(NEBULA_LOG_AGE, 0);
   galaxies.forEach(({ ctx, kept }, system) => {
     if (!ctx.hii || !ctx.gas) return;
-    const pc = 1000 * ctx.gas.kpcPerUnit, dust = sceneDust(ctx), mean = discMean(ctx, ctx.gas);
+    const pc = 1000 * ctx.gas.kpcPerUnit, dust = sceneDust(ctx), turn = sceneShear(ctx), mean = discMean(ctx, ctx.gas);
     for (const c of ctx.hii.clusters) if (regions.length < VT_HII_MAX)
       regions.push({ c, cloud: birthCloud(c, pc, (p, w) => dustField(dust, null, p, w), mean, kept), stars: ctx.gas.ionised.mappedStars * c.massMsun / ctx.hii.mass, core: ctx.params.enableCameraStars === false ? 1 : 1 - clusterStars(c, ctx.params.seed >>> 0, pc).share, kept, system, rMax: rMaxOf(c), radius: spitzer(c.q, 100, c.ageMyr), pc, slot: null,
-        gas: () => birthGas(c, pc, (p, w) => dustField(dust, null, p, w), mean).density, seed: ctx.params.seed >>> 0 });
+        gas: () => birthGas(c, pc, (p, w) => dustField(dust, null, p, w, turn), mean, kept).density, seed: ctx.params.seed >>> 0 });
   });
   const rows = new Float32Array(4 * VT_HII_ROWS * regions.length);
   regions.forEach((r, i) => {

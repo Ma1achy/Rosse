@@ -21,23 +21,42 @@ try {
   const page = await browser.newPage({ viewport: { width: size, height: size } });
   page.setDefaultTimeout(1500000);
   page.on('console', c => { if (c.type() === 'error' || c.type() === 'warning') say(`[page] ${c.text().slice(0, 600)}`); });
+  await page.addInitScript(() => { const f = GPUQueue.prototype.submit; GPUQueue.prototype.submit = function (...a) { window.lastQueue = this; return f.apply(this, a); };
+    const make = GPUDevice.prototype.createBuffer; window.kept = {}; GPUDevice.prototype.createBuffer = function (d) { const b = make.call(this, d); if (d.label === 'vt tables') window.kept = { device: this, tables: b }; return b; }; });
   await page.goto(`${server.url}headless.html`);
   await page.waitForFunction(() => window.__galaxySession, undefined, { timeout: 1500000 }); say('session');
   // A left-handed camera flips the scene's x: its rows carry the flip, and the picture comes out mirrored.
   const winding = await page.evaluate(() => window.__galaxySession.state().camera.winding), back = d.map(x => -x);
   const rows = winding < 0 ? [right.map(x => -x), up, back].map(r => [-r[0], r[1], r[2]]) : [right, up, back];
   await page.evaluate(({ eye, q, fov, size }) => { const s = window.__galaxySession; s.setCameraMode('fly'); s.setCamera({ flyPos: eye, flyQuat: q, fovYDeg: fov, width: size, height: size, flyBankRad: 0, nearClip: 1e-5 }); }, { eye, q: quat(rows), fov, size });
-  const t = await page.evaluate(async () => {
-    const s = window.__galaxySession; let still = 0;
-    for (let i = 0; i < 4000 && still < 4; i++) { await new Promise(requestAnimationFrame); const l = s.telemetry(); still = l && !l.dustAccumulating ? still + 1 : 0; }
-    return { winding: s.state().camera.winding, mode: s.state().camera.mode, eye: s.state().camera.flyPos };
-  });
-  say(`settled ${JSON.stringify(t)}`);
-  const r = await page.evaluate(({ size }) => window.__galaxySession.readback({ width: size, height: size }), { size });
-  const planar = new Float32Array(Uint8Array.from(Buffer.from(r.b64, 'base64')).buffer), n = size * size, rgb = new Float32Array(3 * n);
-  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) rgb[3 * i + c] = planar[c * n + i];
-  fs.writeFileSync(out, Buffer.from(rgb.buffer));
-  fs.writeFileSync(out.replace(/f32$/, 'json'), JSON.stringify({ size, half: m.half / zoom, ageMyr: m.ageMyr, stars: [] }));
+  // A frame counts once the queue has drawn it; stop when the dust has settled or after `most` frames.
+  const most = Number(process.env.FRAMES ?? 40);
+  let still = 0;
+  for (let i = 0, waits = 0; i < most && still < 3 && waits < 60000; i++) {
+    const t = await page.evaluate(async () => {
+      const s = window.__galaxySession; await new Promise(requestAnimationFrame); await window.lastQueue?.onSubmittedWorkDone();
+      const l = s.telemetry(); return { drawn: !!l, busy: !l || !!l.dustAccumulating, mode: s.state().camera.mode, winding: s.state().camera.winding };
+    });
+    if (!t.drawn) { i--; waits++; await new Promise(ok => setTimeout(ok, 20)); continue; }
+    still = t.busy ? 0 : still + 1;
+    if (i < 5 || i % 5 === 0) say(`frame ${i} ${JSON.stringify(t)}`);
+  }
+  if (process.env.ROWS) {
+    // The colour rows and every region that holds a map, as the march reads them (hii-march.wgsl).
+    const words = await page.evaluate(async () => { const { device, tables } = window.kept, r = device.createBuffer({ size: tables.size, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }), e = device.createCommandEncoder(); e.copyBufferToBuffer(tables, 0, r, 0, tables.size); device.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ); const b = new Uint8Array(r.getMappedRange()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); });
+    fs.writeFileSync(process.env.ROWS, Buffer.from(words, 'base64')); say('tables read');
+    if (process.env.ONLY_ROWS) process.exit(0);
+  }
+  for (const [wide, name] of process.env.WIDE ? [[1, out], [Number(process.env.WIDE), out.replace(/f32$/, 'wide.f32')]] : [[1, out]]) {
+    if (wide !== 1) await page.evaluate(({ eye }) => window.__galaxySession.setCamera({ flyPos: eye }), { eye: m.centre.map((x, a) => x - d[a] * D * wide) });
+    const r = await page.evaluate(({ size }) => window.__galaxySession.readback({ width: size, height: size }), { size });
+    // The readback counts rows from the bottom.
+    const planar = new Float32Array(Uint8Array.from(Buffer.from(r.b64, 'base64')).buffer), n = size * size, rgb = new Float32Array(3 * n);
+    for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) rgb[3 * i + c] = planar[c * n + (size - 1 - Math.floor(i / size)) * size + i % size];
+    fs.writeFileSync(name, Buffer.from(rgb.buffer));
+    fs.writeFileSync(name.replace(/f32$/, 'json'), JSON.stringify({ size, half: m.half / zoom * wide, ageMyr: m.ageMyr, stars: [] }));
+    say(`read ${name}`);
+  }
   await page.screenshot({ path: out.replace(/f32$/, 'screen.png') });
   say('done');
 } finally { await browser.close(); await server.close(); }

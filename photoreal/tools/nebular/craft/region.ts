@@ -4,7 +4,7 @@ import path from 'node:path';
 import { generateProceduralSplats } from '../../../src/photometric/procedural';
 import { defaultSessionState } from '../../../src/session/renderer-session';
 import { sceneDust } from '../../../src/photometric/physics/gas/birthplace';
-import { TAU_PER_H } from '../../../src/photometric/physics/dust/gas-maps';
+import { GAS_MAP_PHI, GAS_MAP_R, prepareGasMaps, TAU_PER_H } from '../../../src/photometric/physics/dust/gas-maps';
 import { HA_PER_PHOTON } from '../../../src/photometric/physics/gas/ionisation';
 import { buildFrontMap, octEncode, type FrontMap } from '../../../src/photometric/physics/nebular/front';
 import { channelGrainOptics, haPerMillionLsunR, NEBULA_LOG_AGE, nebularGroupLight, resolveBandWavelengthsUm } from '../../../src/photometric/spectra';
@@ -13,6 +13,7 @@ import { stirTile, STIR_N } from '../../../src/photometric/physics/nebular/stir'
 import { craftGas, sweptGas, type CraftedGas, type TileRead } from '../../../src/photometric/physics/nebular/crafted';
 import { buildCraftMap, type CraftMap } from '../../../src/photometric/physics/nebular/crafted-front';
 import { youngBodies, type YoungBodies } from '../../../src/photometric/physics/nebular/young';
+import type { ShearFn } from '../../../src/photometric/physics/dust/field';
 import { fastField } from './field';
 
 export type V3 = [number, number, number];
@@ -38,8 +39,12 @@ export function tileReader(): TileRead {
 export function scene(seed?: number) {
   const st = defaultSessionState(256, 256), params = seed === undefined ? st.params : { ...st.params, seed };
   const ctx = generateProceduralSplats(params).structureCtx, gas = ctx.gas!, pc = 1000 * gas.kpcPerUnit;
-  const obs = { ...st.obs, redshiftZ: 0 }, dust = sceneDust(ctx), field = fastField(dust);
-  return { ctx, gas, pc, field, mean: discMean(ctx, gas), seed: params.seed >>> 0, clusters: ctx.hii!.clusters,
+  const obs = { ...st.obs, redshiftZ: 0 },
+    // Clusters are born by this field, so the pictures use it too (docs/objects/crafted-gas.md, "Shear").
+    dust = sceneDust(ctx), field = fastField(dust, (dust as { turn?: ShearFn }).turn);
+  // The share of their gas the disc can give the clouds, as the renderer finds it.
+  const { kept } = prepareGasMaps(gas, ctx, GAS_MAP_R, GAS_MAP_PHI, true);
+  return { ctx, gas, pc, kept, field, mean: discMean(ctx, gas), seed: params.seed >>> 0, clusters: ctx.hii!.clusters,
     colour: nebularGroupLight(obs), grain: channelGrainOptics(obs, resolveBandWavelengthsUm(obs)),
     line: HA_PER_PHOTON * 1e49 / haPerMillionLsunR(NEBULA_LOG_AGE, 0), stars: gas.ionised.mappedStars / ctx.hii!.mass, tile: tileReader() };
 }
@@ -66,7 +71,7 @@ export function region(s: Scene, c: HiiCluster, crafted: boolean, n = 512, cache
     return (1 - r) * ((1 - q) * ((1 - p) * g(0, 0, 0) + p * g(1, 0, 0)) + q * ((1 - p) * g(0, 1, 0) + p * g(1, 1, 0))) + r * ((1 - q) * ((1 - p) * g(0, 0, 1) + p * g(1, 0, 1)) + q * ((1 - p) * g(0, 1, 1) + p * g(1, 1, 1)));
   };
   const local = (p: V3) => mean((p[0] - c.centre[0]) * s.pc, (p[1] - c.centre[1]) * s.pc, (p[2] - c.centre[2]) * s.pc);
-  const cloud = birthGas(c, s.pc, (p, w) => s.field(p[0], p[1], p[2], w), local);
+  const cloud = birthGas(c, s.pc, (p, w) => s.field(p[0], p[1], p[2], w), local, s.kept);
   const src = { q: c.q, ageMyr: Math.max(c.ageMyr, 0.02), rMax, dustToGas: 10 ** c.logZ };
   const small = buildFrontMap(src, cloud.density, 24, 48, 0.05);
   const site = { seed: s.seed, key: c.key, ageMyr: c.ageMyr, meanR: small.meanR, front: (d: V3) => { const [u, v] = octEncode(d); return small.R[Math.min(23, Math.floor(u * 24)) + 24 * Math.min(23, Math.floor(v * 24))]!; } };

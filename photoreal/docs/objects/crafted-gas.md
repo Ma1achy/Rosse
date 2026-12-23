@@ -40,3 +40,15 @@ behind small pieces, because the cluster is about 1 pc across. Nothing paints a 
 
 `tools/nebular/craft`: `node run.mjs sheet.ts OUT` draws pairs on the CPU, `tone.py` makes the sheets, `parity.mjs` checks
 the shaders against the CPU in a browser, `frame.mjs` draws the same region with the real renderer.
+
+## Shear: why real frames show empty nebulae today
+
+Seen on the base commit (51401fd1), before any of this: `birthplace.ts` and `hiiScene` read the dust field with its default
+shear, while the shader bends the field by the galaxy's own table (`dust_shear`). The two fields agree nowhere. At 20 unpicked
+clusters the CPU read 0.1 to 26 times the mean gas (mostly above 2), and the drawn field mostly below 0.3. Young clusters are
+born in clumps that are not drawn, their fronts run out into thin gas, and little glows.
+
+`birth-shear.patch` (apply from the repository root) makes both use `physics/dust/scene-shear.ts`. It moves every young
+cluster, so it is left for the owner to decide. With it a software-rendered frame of one region shows the bright walls the
+CPU picture has. Crafted pieces are placed by the drawn field either way. The CPU sheets use the default shear for both
+the births and the gas, so they show what the renderer would with the patch, not what it shows now.
