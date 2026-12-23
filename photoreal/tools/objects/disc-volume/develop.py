@@ -66,5 +66,5 @@ def develop(im, sky=None, sky_ev=-7.6, ev=2.4, a=.02, exposure=None, white=0., g
     if gains is None and white: gains = kelvin(white) if white > 100 else balance(im, white, e)      # over 100: kelvin
     if gains is not None: im = np.maximum(im @ gains.T, 0)
     x = glare(im * e, a) if a else im * e
-    if sky is not None: x = x + glare(sky * .18 * 2**sky_ev, .05)
+    if sky is not None: x = x + glare(sky * .18 * 2**sky_ev, .02)
     return srgb8(curve(x, **k)), e

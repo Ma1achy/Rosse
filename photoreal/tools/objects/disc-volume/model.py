@@ -58,9 +58,9 @@ class Disc:
         st = sig_t if np.ndim(sig_t) == 0 else sig_t[0] + (sig_t[1] - sig_t[0]) * np.clip(np.log(r / 10) / math.log(4), 0, 1)
         hr = h * (np.maximum(r, ri) / 20)**flare; hr = np.where(r < ri, hr * (r / ri)**.5, hr); sink = np.clip((r / rout - .25) / .9, 0, 1); H = s.H = hr * r * hin * (1 - .72 * sink * sink * (3 - 2 * sink))
         # column: slow drift outside, stretched by the fall itself inside, so mass flows in at one rate
-        tau_r = tau * (np.maximum(r, ri) / 20)**np.where(r > 20, -1., -.25) * (1 - .7 * np.exp(-np.clip((r - ri) / ri, 0, None) / .35)); vin = .004
+        tau_r = tau * (np.maximum(r, ri) / 20)**np.where(r > 20, -1., -.25) * (1 - .7 * np.exp(-np.clip((r - ri) / ri, 0, None) / .35)); tri = np.interp(ri, r, tau_r); fall = 2 * lam / (D.efficiency(a) + deta)     # mass flow: electron-scattering depth = 2 (lam/eta) / (r u^r), DERIVED. At low rates the falling gas is clear
         ur = np.array([max(-G.velocity(q, 0., a, ri, 0., 0., 0.)[1], 0.) if q < ri else 0. for q in r])
-        tau_r = np.where(r < ri, np.interp(ri, r, tau_r) * vin / (ur + vin) * ri / r, tau_r)
+        tau_r = np.where(r < ri, fall / (r * ur + fall / tri), tau_r)
         edge = 1 / (1 + np.exp(np.clip((r - rout * 1.25) / (taper * rout) * 4, -50, 50))); s.tau = tau_r * edge
         k = np.clip((r - 2.5 * ri) / (.9 * rout), 0, 1); sk = skin[0] + (skin[1] - skin[0]) * k * k * (3 - 2 * k)
         s.Z = H; H = s.H = H / (1 + sk * np.log(np.maximum(.24 * sk * s.tau, 1)))   # Z: where a smooth disc turns opaque; H: where its dense body ends

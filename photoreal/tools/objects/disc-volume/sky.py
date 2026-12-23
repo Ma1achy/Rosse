@@ -20,7 +20,7 @@ class Stars:
         g = np.random.default_rng(seed); d = g.normal(size=(n, 3)); ax = np.array(axis) / np.linalg.norm(axis); m = g.random(n) < flat
         d[m] -= (d[m] @ ax)[:, None] * ax * g.uniform(.55, .97, m.sum())[:, None]; s.d = d / np.linalg.norm(d, axis=1)[:, None]
         f = (1 - g.random(n) * .999999)**(-1 / 1.15); t = np.where(g.random(n) < .22, g.uniform(8000, 22000, n), g.normal(4900, 900, n).clip(3000, 7500)); c = U.rgb_of(U.blackbody_xyz(t)); c /= (c @ [.2126, .7152, .0722])[:, None]
-        s.c = c * np.minimum(f, 4000)[:, None] / n * 4 * np.pi; s.ax = ax
+        s.c = c * np.minimum(f, 1200)[:, None] / n * 4 * np.pi; s.ax = ax
         k = np.array([(lambda q: (q[0] * NCELL + q[1]) * NCELL + q[2])(cell(x)) for x in s.d]); o = np.argsort(k, kind='stable'); s.d, s.c = s.d[o], s.c[o]; s.i = np.searchsorted(k[o], np.arange(6 * NCELL * NCELL + 1))
 
 

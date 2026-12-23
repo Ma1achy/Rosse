@@ -44,6 +44,19 @@ class Light(unittest.TestCase):
                 q = 3000.; cam, (im, tr, dr, rec, cn) = s.shoot(X.orbit_eye(q, math.degrees(math.acos(c))), fov=8.5, w=300, h=300, step=.3, dtau=.15, stop=6.); p = cam[2] * q; L += k * 4 * np.pi * im[..., 0].sum() * p * p * U.rg(d.m)**2
             r = np.exp(d.lr); f = U.SIGMA * d.T**4 * D.energy(np.maximum(r, d.ri), a) * (r > d.ri) * (r < d.rout * 1.2); given = M.trap(4 * np.pi * r * r * f, d.lr) * U.rg(d.m)**2; print('spin', a, 'light that gets away', L / given); self.assertLess(L / given, 1.005); self.assertGreater(L / given, lo)
 
+    def test_falling_gas_keeps_the_mass_flow(self):
+        """Well inside the last stable orbit the depth is 2 (lam/eta) / (r u^r): clear at 0.1% of Eddington, ten times deeper at 1%."""
+        import gas as G
+        t = [np.interp(math.log(3.), d.lr, d.tau) for d in (M.Disc(m=1e10, lam=l, a=0., deta=0.) for l in (.001, .01))]; u = -G.velocity(3., 0., 0., 6., 0., 0., 0.)[1]
+        self.assertLess(abs(t[0] / (2 * .001 / D.efficiency(0.) / (3 * u)) - 1), .01); self.assertLess(abs(t[1] / t[0] / 10 - 1), .01)
+
+    def test_photon_ring_is_where_it_should_be(self):
+        """Through the clear falling gas two bright lines stand: the disc seen by light bent half way round, and, inside it and far
+        thinner, by light that went once more past the hole, at the critical impact parameter sqrt(27) of a still hole."""
+        d = smooth(a=0., lam=.001, h=.03, feed=None, deta=0., rout=22.); s = X.Scene(d, band='total', nr=64, npn=4, nq=64); q = 1000.; cam, (im, tr, dr, rec, cn) = s.shoot(X.orbit_eye(q, 80.), look=np.array([0., 0., 5.2 / math.sin(math.radians(80.))]) - X.orbit_eye(q, 80.), fov=5.73e-4, w=4, h=400, ss=2, step=.2, dtau=.2)
+        up = 5.2 + (199.5 - np.arange(400)) * cam[2] * q; l = im[..., 0].mean(1); bright = up[l > .05 * l.max()]; gap = np.where(np.diff(bright) < -.01)[0]
+        print('rings', [(q[-1].round(3), q[0].round(3)) for q in np.split(bright, gap + 1)], 'critical', 27**.5); self.assertEqual(len(gap), 1); self.assertLess(abs(bright[gap[0] + 1:] - 27**.5).max(), .012); self.assertGreater(bright[gap[0]], 27**.5 + .03)
+
     def test_moving_camera(self):
         """A fast camera sees the hole pushed forwards and the light ahead raised by the exact factor 1/(gamma (1 - beta cos))."""
         d = smooth(h=.01, feed=None, deta=0.); s = X.Scene(d, band='total', nr=64, npn=4, nq=64); e = X.orbit_eye(400., 40.); n = -e / 400.; b = .3
