@@ -29,7 +29,7 @@
 
 | Rule | Value | Basis |
 |---|---|---|
-| Ionisation by electrons of one energy, 100 eV to 1 MeV | Fang et al. 2010 fit in (E, column mass, scale height) [11] | ABSTRACT; the 8 x 4 table is PRIOR, checked by our energy test (within 5 %) |
+| Ionisation by electrons of one energy, 100 eV to 1 MeV | Fang et al. 2010 fit in (E, column mass, scale height) [11] | ABSTRACT; the 8 x 4 table is PRIOR, checked by our energy test (closes within 9 %, 0.2-60 keV) |
 | Green 557.7 nm | peak 110-120 km; life 0.7 s; quenched below about 95 km | [12] ABSTRACT |
 | Red 630.0 nm | above 200 km; life 110 s; quenched by N2, O2, O and electrons | [12] ABSTRACT |
 | N2+ 427.8 nm | life 70 ns: shows the electrons as they are | [12] ABSTRACT |
