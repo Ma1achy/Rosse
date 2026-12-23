@@ -50,7 +50,7 @@ export class Scene {
   instances(f: (obj: number, m: Affine) => void): void { for (let i = 0; i < this.ni; i++) f(this.ins[18 * i]!, Array.from(this.ins.subarray(18 * i + 1, 18 * i + 13))); }
   write(path: string): void {
     const fd = openSync(path, 'w'), U = (...v: number[]) => writeSync(fd, new Uint8Array(new Uint32Array(v).buffer)), F = (v: ArrayLike<number>) => { const a = Float32Array.from(v); writeAll(fd, new Uint8Array(a.buffer)); }, B = (b: Uint8Array) => { writeAll(fd, b); const r = b.length % 4; if (r) writeSync(fd, new Uint8Array(4 - r)); };
-    writeSync(fd, 'LIV1'); U(this.tex.length); for (const t of this.tex) { U(t.w, t.h); B(t.d); }
+    writeSync(fd, 'LIV2'); U(this.tex.length); for (const t of this.tex) { U(t.w, t.h); B(t.d); }
     U(this.mat.length); for (const m of this.mat) F([m.kind, ...m.refl, ...(m.tran ?? [0, 0, 0]), m.rough ?? 0.6, m.f0 ?? 0.04, m.vein ?? 0, m.nv ?? 8, m.tex ?? 0, m.bump ?? 0, m.moss ?? 0, m.spot ?? 0, m.lichen ?? 0]);
     U(this.mesh.length); for (const m of this.mesh) { U(m.nv, m.nt); F(m.p.get()); F(m.q.get()); const uv = new Float32Array(2 * m.nv), c = new Uint8Array(4 * m.nv); for (let i = 0; i < m.nv; i++) { uv[2 * i] = m.t.a[3 * i]!; uv[2 * i + 1] = m.t.a[3 * i + 1]!; for (let k = 0; k < 3; k++) c[4 * i + k] = Math.min(255, Math.max(0, m.c.a[3 * i + k]! * 128)); c[4 * i + 3] = m.t.a[3 * i + 2]! * 128; } F(uv); B(c); writeAll(fd, new Uint8Array(Uint32Array.from(m.f.get()).buffer)); writeAll(fd, new Uint8Array(Uint32Array.from(m.m).buffer)); }
     U(this.vol.length); for (const v of this.vol) { U(...v.n, v.leaf, v.wood); F(v.lo); F(v.hi); F(v.dens); B(v.col); }
