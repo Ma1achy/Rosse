@@ -6,8 +6,11 @@ use crate::m::*;
 /// A bell-shaped number, mean 0, spread 1.
 #[inline(always)] pub fn bell(h: u32, k: u32) -> f32 { (bit(h, k) + bit(h, k + 101) + bit(h, k + 202) + bit(h, k + 303) - 2.0) * 1.732 }
 #[inline(always)] fn grad(h: u32, x: f32, y: f32, z: f32) -> f32 { match h & 15 { 0 => x + y, 1 => y - x, 2 => x - y, 3 => -x - y, 4 => x + z, 5 => z - x, 6 => x - z, 7 => -x - z, 8 => y + z, 9 => z - y, 10 => y - z, 11 => -y - z, 12 => x + y, 13 => y - x, 14 => z - y, _ => -y - z } }
+#[cfg(test)] thread_local! { pub static WORK: std::cell::Cell<[u64; 2]> = const { std::cell::Cell::new([0; 2]) }; }
+#[cfg(test)] fn count(i: usize) { WORK.with(|w| { let mut v = w.get(); v[i] += 1; w.set(v); }); }
 /// Gradient noise, about -1..1, mean 0.
 pub fn gn(p: V, s: u32) -> f32 {
+    #[cfg(test)] count(0);
     let (i, j, k) = (p.0.floor(), p.1.floor(), p.2.floor()); let (x, y, z) = (p.0 - i, p.1 - j, p.2 - k); let q = |t: f32| t * t * t * (t * (t * 6.0 - 15.0) + 10.0); let (u, v, w) = (q(x), q(y), q(z)); let (i, j, k) = (i as i32, j as i32, k as i32);
     let g = |a: i32, b: i32, c: i32| grad(hash(i + a, j + b, k + c, s) >> 7, x - a as f32, y - b as f32, z - c as f32); let l = |a: f32, b: f32, t: f32| a + (b - a) * t;
     l(l(l(g(0, 0, 0), g(1, 0, 0), u), l(g(0, 1, 0), g(1, 1, 0), u), v), l(l(g(0, 0, 1), g(1, 0, 1), u), l(g(0, 1, 1), g(1, 1, 1), u), v), w)
@@ -26,6 +29,7 @@ pub fn cell2(x: f32, y: f32, jit: f32, s: u32) -> (f32, f32, u32, f32, f32) {
 }
 /// Broken in flat facets: each cell of space has its own tilt and set-back, so faces are plane and meet in edges, as breaks in rock do. About -1..1.
 pub fn facet(p: V, tilt: f32, s: u32) -> f32 {
+    #[cfg(test)] count(1);
     let (i, j, k) = (p.0.floor() as i32, p.1.floor() as i32, p.2.floor() as i32); let (mut b, mut o) = (9.0f32, 0.0f32);
     for c in -1..=1 { for q in -1..=1 { for a in -1..=1 { let h = hash(i + a, j + q, k + c, s); let d = V(p.0 - (i + a) as f32 - 0.1 - 0.8 * bit(h, 1), p.1 - (j + q) as f32 - 0.1 - 0.8 * bit(h, 2), p.2 - (k + c) as f32 - 0.1 - 0.8 * bit(h, 3)); let l = d.dot(d); if l < b { b = l; o = (bit(h, 4) - 0.5) + tilt * (d.0 * (bit(h, 5) - 0.5) + d.1 * (bit(h, 6) - 0.5) + d.2 * (bit(h, 7) - 0.5)) * 2.0; } } } } o
 }
