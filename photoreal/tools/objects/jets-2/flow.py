@@ -2,7 +2,7 @@
 Arrays are [variable][z][y][x], float32; variables RHO U V W P BX BY BZ PSI then scalars. Works in code units; `Units` gives the physical ones."""
 import ctypes, hashlib, os, pathlib, platform, subprocess, tempfile
 import numpy as np
-RHO, U, V, W, P, BX, BY, BZ, PSI, TR, LOSS, L0, L1, L2 = range(14)
+RHO, U, V, W, P, BX, BY, BZ, PSI, TR, LOSS, L0, L1, L2 = range(14); YLD = L0  # YLD: share of shining gas, in radio scenes only
 HERE = os.path.dirname(os.path.abspath(__file__)); I = ctypes.c_int64; F = ctypes.c_float; PF = ctypes.POINTER(F); PB = ctypes.POINTER(ctypes.c_uint8)
 
 

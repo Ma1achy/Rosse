@@ -65,12 +65,13 @@ class RadioJets:
     """Light jets into hot gas. Units: jet radius-like length 1 = `kpc` kpc, density 1 = gas at the galaxy's core, sound speed of that gas = 1.
     kind 'double': fast, light, straight; 'plume': slow, wide shear layer, growing bends; 'tail': two jets bent by a wind; 'kpc': a jet inside its galaxy.
     Newtonian flow; the beam's speed stands for its momentum, and beaming is applied afterwards."""
+    dim = .06  # electrons shining in a beam no shock has touched (PRIOR)
     PRE = dict(double=dict(shape=(.5, .5), length=36., v=24., rho=.009, rj=.75, core=14., beta=.5, wob=.13, bj=.3),
                plume=dict(shape=(.5, .5), length=60., v=9., rho=.03, rj=1.1, core=9., beta=.42, wob=.10, bj=.35),
                kpc=dict(shape=(.3, .3), length=40., v=16., rho=.03, rj=1.5, core=30., beta=.4, wob=.05, bj=.7))
     def __init__(s, n=256, seed=1, kind='double', loss0=.0014, over=1.4, **kw):
         p = dict(s.PRE[kind]); p.update(kw); g = s.g = np.random.default_rng(seed + 100); s.p, s.kind = p, kind; nx = n; ny, nz = [int(round(n * a / 16)) * 16 for a in p['shape']]; dx = p['length'] / nx
-        f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3. * p['v'], rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.rj = max(p['rj'], 2.4 * dx); s.v = p['v']
+        f = s.f = Flow((nz, ny, nx), ns=3, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3. * p['v'], rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.rj = max(p['rj'], 2.4 * dx); s.v = p['v']
         z, y, x = np.meshgrid(*[(np.arange(m) + .5 - o) * dx for m, o in ((nz, nz / 2), (ny, ny / 2), (nx, 0))], indexing='ij', sparse=True); R2 = x * x + y * y + z * z; c = p['core']; b = p['beta']; rho = (1 + R2 / c**2)**(-1.5 * b)
         q[P] = .6 * rho; q[RHO] = rho * np.exp(.12 * noise3((nz, ny, nx), seed + 9, kmin=2.)); f.src = Src(Tu=1, Tfl=1, kc=0, gc=.6 * 3 * b, grc=c, cx=0, cy=ny * dx / 2, cz=nz * dx / 2, loss0=loss0, reacc=.35); f.local = True
         A = [noise3((nz, ny, nx), seed + 20 + i, kmin=3.) for i in range(3)]; d = lambda a, ax: np.gradient(a, dx, axis=ax); B = [d(A[2], 1) - d(A[1], 0), d(A[0], 0) - d(A[2], 2), d(A[1], 2) - d(A[0], 1)]; rm = np.sqrt(sum((a * a).mean() for a in B)); 
@@ -87,18 +88,18 @@ class RadioJets:
         f = s.f; i = min(int(f.t / s.dt), len(s.ay) - 1); pl = f.plane[0]; pl[:] = f.q[..., 0]; pl[U] *= -1; pl[BX] *= -1; r = np.sqrt(s.y**2 + s.z**2); u = r / s.rj;  # behind the inlet lies the other lobe, so the plane is a mirror
         w = 1 / (1 + np.exp(np.clip((u - 1) * 2.5 * s.rj / f.dx, -50, 50))); v = s.v * s.vt[i]; p = s.p
         n = s.n3[int(f.t * s.v / s.rj * 6) % 256][(s.z / s.rj * 10).astype(int) % 64, (s.y / s.rj * 10).astype(int) % 64]
-        pl[RHO] = pl[RHO] * (1 - w) + w * p['rho']; sh = 1 - .35 * np.minimum(u, 1)**2; pl[U] = pl[U] * (1 - w) + v * w * sh; pl[V] = v * w * (s.ay[i] + .03 * n + .05 * s.y / s.rj); pl[W] = v * w * (s.az[i] + .05 * s.z / s.rj); pj = s.over * s.amb[P]; pl[P] = pl[P] * (1 - w) + w * pj; b = p['bj'] * np.sqrt(2 * .6 * s.over) * w; k = np.minimum(u, 1) / np.maximum(r, 1e-6); pl[BY] = -b * s.z * k; pl[BZ] = b * s.y * k; pl[BX] = .7 * b; pl[TR] = w; pl[LOSS] = 0
+        pl[RHO] = pl[RHO] * (1 - w) + w * p['rho']; sh = 1 - .35 * np.minimum(u, 1)**2; pl[U] = pl[U] * (1 - w) + v * w * sh; pl[V] = v * w * (s.ay[i] + .03 * n + .05 * s.y / s.rj); pl[W] = v * w * (s.az[i] + .05 * s.z / s.rj); pj = s.over * s.amb[P]; pl[P] = pl[P] * (1 - w) + w * pj; b = p['bj'] * np.sqrt(2 * .6 * s.over) * w; k = np.minimum(u, 1) / np.maximum(r, 1e-6); pl[BY] = -b * s.z * k; pl[BZ] = b * s.y * k; pl[BX] = .7 * b; pl[TR] = w; pl[LOSS] = 0; pl[YLD] = s.dim * w
 
     def step(s): s.inlet(); return s.f.step()
     def head(s): m = np.nonzero((s.f.q[TR] > .02).any((0, 1)))[0]; return m.max() / s.f.nx if len(m) else 0.
     def done(s, stop=None): return s.f.n % 20 == 0 and s.head() > (stop or .92)
-    def keep(s): q = s.f.q; return dict(rho=q[RHO], p=q[P], tr=q[TR], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ], u=q[U], v=q[V], w=q[W], vref=s.v)
+    def keep(s): q = s.f.q; return dict(rho=q[RHO], p=q[P], tr=q[TR], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ], u=q[U], v=q[V], w=q[W], yld=q[YLD], vref=s.v)
 
 
 class BentTail(RadioJets):
     """Two opposite jets from a galaxy that moves through hot gas: in its own frame a wind blows along +x. Source at (cx, middle)."""
     def __init__(s, n=256, seed=1, wind=1.4, v=22., rho=.04, rj=.55, length=60., wide=(.5, .5), cx=5., loss0=.0014, over=1.3, wob=.12, bj=.35, tilt=.25, gust=.45):
-        g = s.g = np.random.default_rng(seed + 100); nx = n; ny, nz = [int(round(n * a / 16)) * 16 for a in wide]; dx = length / nx; f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3 * v, rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.p = dict(rho=rho, bj=bj); s.v, s.rj, s.over, s.wind, s.cx, s.tilt = v, rj, over, wind, cx, tilt
+        g = s.g = np.random.default_rng(seed + 100); nx = n; ny, nz = [int(round(n * a / 16)) * 16 for a in wide]; dx = length / nx; f = s.f = Flow((nz, ny, nx), ns=3, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3 * v, rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.p = dict(rho=rho, bj=bj); s.v, s.rj, s.over, s.wind, s.cx, s.tilt = v, rj, over, wind, cx, tilt
         a = [noise3((nz, ny, nx), seed + 30 + i, kmin=1.6, slope=-4.2) for i in range(3)]; q[RHO] = np.exp(.15 * noise3((nz, ny, nx), seed + 9, kmin=2.)); q[P] = .6; q[U] = wind + .5 * gust * a[0]; q[V] = gust * a[1]; q[W] = gust * a[2]; B = [np.gradient(a[2], axis=1) - np.gradient(a[1], axis=0), np.gradient(a[0], axis=0) - np.gradient(a[2], axis=2), np.gradient(a[1], axis=2) - np.gradient(a[0], axis=1)]; rm = np.sqrt(sum((b * b).mean() for b in B))
         for i in range(3): q[BX + i] = B[i] / rm * np.sqrt(2 * .02 * .6)
         f.src = Src(Tu=1, Tfl=1, kc=0, gc=0, grc=1, loss0=loss0, reacc=.35); f.local = True; s.dt = .02; N = 1 << 15; s.ay, s.az = [wob * wander(g, N, 1.5, s.dt) for _ in (0, 1)]; s.vt = np.exp(.10 * wander(g, N, .4, s.dt)); s.far = q[:, :, :, :64 if n >= 64 else n].copy(); s.turb = q[:, :, :, ::1].mean(-1); s.face()
@@ -111,7 +112,7 @@ class BentTail(RadioJets):
 
     def step(s):
         f = s.f; i = min(int(f.t / s.dt), len(s.ay) - 1); d, h, r, px, py, pz, m, rj = s.n; q = f.q[(slice(None),) + s.win]; sg = np.where(h > 0, 1., -1.); v = s.v * s.vt[i] * np.where(h > 0, 1., s.vt[(i + 999) % len(s.vt)]) * (1 - .3 * (r / rj)**2) * np.clip(np.abs(h) / (.4 * rj), 0, 1); w = s.ay[i], s.az[i]; b = s.p['bj'] * np.sqrt(2 * .6 * s.over) * np.minimum(r / rj, 1) / np.maximum(r, 1e-6)
-        S = {RHO: s.p['rho'], P: .6 * s.over, U: v * (sg * d[0] + w[0] * .5), V: v * sg * d[1], W: v * (sg * d[2] + w[1]), BX: b * (d[1] * pz - d[2] * py), BY: b * (d[2] * px - d[0] * pz), BZ: b * (d[0] * py - d[1] * px), PSI: 0., TR: 1., LOSS: 0.}
+        S = {RHO: s.p['rho'], P: .6 * s.over, U: v * (sg * d[0] + w[0] * .5), V: v * sg * d[1], W: v * (sg * d[2] + w[1]), BX: b * (d[1] * pz - d[2] * py), BY: b * (d[2] * px - d[0] * pz), BZ: b * (d[0] * py - d[1] * px), PSI: 0., TR: 1., LOSS: 0., YLD: s.dim}
         for k, a in S.items(): q[k][m] = np.broadcast_to(a, m.shape)[m]
         return f.step(cmin=s.v * 1.3)
 
@@ -164,7 +165,7 @@ def vary(kind, seed):
     """What differs between two objects of one kind, drawn from the seed. Ranges are PRIOR, set to cover the observed spread."""
     g = np.random.default_rng(seed * 7919 + 13); L = lambda a, b: float(np.exp(g.uniform(np.log(a), np.log(b)))); Un = lambda a, b: float(g.uniform(a, b))
     if kind == 'YoungStar': return dict(v=Un(2.2, 4.), amp=L(.09, .32), period=L(4.5, 18.), fast=L(1.3, 3.6), turn=L(.012, .13), amb=L(.03, .22), clump=Un(.45, 1.15), contrast=Un(.4, 1.7), rj=L(.8, 1.7), cav=L(.5, 1.7))
-    if kind == 'double': return dict(v=Un(18, 28), rho=L(.005, .03), wob=L(.02, .16), core=L(8, 30), beta=Un(.4, .7), rj=Un(.8, 1.3), bj=Un(.3, .8))
+    if kind == 'double': return dict(v=Un(18, 28), rho=L(.005, .03), wob=L(.03, .22), core=L(8, 30), beta=Un(.4, .7), rj=Un(.8, 1.3), bj=Un(.3, .8))
     if kind == 'plume': return dict(v=Un(6, 11), rho=L(.02, .08), wob=L(.05, .22), core=L(5, 16), beta=Un(.35, .55), rj=Un(.9, 1.5), over=Un(1., 2.2))
     if kind == 'tail': return dict(wind=Un(.9, 2.6), tilt=Un(-.7, .7), gust=Un(.2, .8), v=Un(12, 20), rho=L(.012, .04), wob=L(.05, .2))
     return {}

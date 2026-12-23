@@ -191,7 +191,7 @@ float speed(I nx, I ny, I nz, const float *q, float gam, int threads, uint8_t *a
   return *std::max_element(m.begin(), m.end());
 }
 
-// Local terms. Scalars used: s0 share of jet gas, s1 loss integral of its electrons. light: 3 arrays that receive the energy
+// Local terms. Scalars used: s0 share of jet gas, s1 loss integral of its electrons; with exactly three scalars, s2 is the share of gas whose electrons shine: little in the untouched beam, all of it after a shock. light: 3 arrays that receive the energy
 // radiated per volume and time this step, split by the temperature at which it left: above 6e4 K, 1.2e4-6e4 K, below. May be null.
 void sources(I nx, I ny, I nz, int ns, float *q, float dt, float dx, float gam, const Src *s, float *light, uint8_t *act, int threads) {
   const I N = nx * ny * nz, bx = (nx + BL - 1) / BL, by = (ny + BL - 1) / BL; const float ig = 1 / (gam - 1);
@@ -202,7 +202,7 @@ void sources(I nx, I ny, I nz, int ns, float *q, float dt, float dx, float gam, 
         if (T > s->Tfl * 1.001f) { const int sub = T > 2e4f ? 4 : 2; for (int k = 0; k < sub; k++) { float e = p * ig, tc = mx(e / (s->kc * r * r * lam(T) + 1e-30f), s->tmin * (T > 2e4f ? 1.f : 2.5f)), ef = r * s->Tfl / s->Tu * ig; float en = ef + (e - ef) * std::exp(-dt / sub / tc), de = (e - en) / dt; if (T > 6e4f) q0 += de; else if (T > 1.2e4f) q1 += de; else q2 += de; p = en * (gam - 1); T = p / r * s->Tu; } }
         (void)e0; if (light) { light[i] = q0; light[N + i] = q1; light[2 * N + i] = q2; } }
       if (ns > 1) { float b2 = q[5 * N + i] * q[5 * N + i] + q[6 * N + i] * q[6 * N + i] + q[7 * N + i] * q[7 * N + i]; float &a = q[10 * N + i]; a += dt * (b2 + s->loss0);
-        if (s->reacc > 0 && x > 0 && x < nx - 1 && y > 0 && y < ny - 1 && z > 0 && z < nz - 1) { const I sy = nx, sz = nx * ny; float dv = .5f * (q[N + i + 1] - q[N + i - 1] + q[2 * N + i + sy] - q[2 * N + i - sy] + q[3 * N + i + sz] - q[3 * N + i - sz]), cs = std::sqrt(gam * p / r); if (dv < -s->reacc * cs) a *= .5f; } }
+        if (s->reacc > 0 && x > 0 && x < nx - 1 && y > 0 && y < ny - 1 && z > 0 && z < nz - 1) { const I sy = nx, sz = nx * ny; float dv = .5f * (q[N + i + 1] - q[N + i - 1] + q[2 * N + i + sy] - q[2 * N + i - sy] + q[3 * N + i + sz] - q[3 * N + i - sz]), cs = std::sqrt(gam * p / r); if (dv < -s->reacc * cs) { a *= .5f; if (ns == 3) { float &y = q[11 * N + i]; const float j = q[9 * N + i]; if (y < j) y += .5f * (j - y); } } } }
     } });
 }
 }

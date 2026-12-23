@@ -12,7 +12,7 @@ def young(s, W, H, look={}):
 
 
 def tail(s, W, H, look={}):
-    q = s.f.q; S = dict(p=q[P], tr=q[TR], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ]); n = np.array([.17, .25, .95]); v = np.concatenate([radio.light(S, n, 1.5), np.zeros(q.shape[1:] + (1,), np.float32)], -1); nx, ny, nz = s.f.nx, s.f.ny, s.f.nz
+    q = s.f.q; S = dict(p=q[P], yld=q[YLD], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ]); n = np.array([.17, .25, .95]); v = np.concatenate([radio.light(S, n, 1.5), np.zeros(q.shape[1:] + (1,), np.float32)], -1); nx, ny, nz = s.f.nx, s.f.ny, s.f.nz
     cam, half = flat([nx / 2, ny / 2, nz / 2], n, [0, 1, 0], nx * 1.); im = render(v, (0, 0, 0), cam, W, H, 1, .8, True, half); c = radio.colour(im); look.setdefault('e', 1.1 / np.percentile(c.max(-1), 98.5)); look.setdefault('bg', yso.field(W, H, 3) * .4); return D.glare(c * look['e'], core=1.6, wing=.08, reach=240) + look['bg']
 
 

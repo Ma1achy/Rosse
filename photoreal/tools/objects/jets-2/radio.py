@@ -11,13 +11,13 @@ _x, _y = [np.asarray(a) for a in age_table(2 * ALPHA + 1)][:2]
 
 
 def load(path):
-    z = np.load(path); d = {k: z[k].astype(np.float32) for k in ('rho', 'p', 'tr', 'loss', 'bx', 'by', 'bz', 'u', 'v', 'w')}; d['dx'] = float(z['dx']); d['vref'] = float(z['vref']) if 'vref' in z.files else float(np.percentile(np.abs(d['u'][..., :8]), 99.8)); return d
+    z = np.load(path); d = {k: z[k].astype(np.float32) for k in ('rho', 'p', 'tr', 'loss', 'bx', 'by', 'bz', 'u', 'v', 'w')}; d['yld'] = z['yld'].astype(np.float32) if 'yld' in z.files else d['tr']; d['dx'] = float(z['dx']); d['vref'] = float(z['vref']) if 'vref' in z.files else float(np.percentile(np.abs(d['u'][..., :8]), 99.8)); return d
 
 
-def light(S, view, kpc=1., pad=.02, beam=0., gmax=6.):
+def light(S, view, kpc=1., pad=.004, beam=0., gmax=6.):
     """Emissivity in each band per cell for direction of view (unit vector from the camera). Field across the line of sight; electrons
     share the pressure of the jet's own gas and have aged by their own history. beam = speed (in c) that U = the inlet's speed stands for: 0 for no beaming."""
-    n = np.asarray(view, float) / np.linalg.norm(view); b = [S['bx'], S['by'], S['bz']]; bn = sum(a * k for a, k in zip(b, n)); bp2 = sum(a * a for a in b) - bn * bn; tr = np.clip((S['tr'] - pad) / (1 - pad), 0, 1); e = tr * S['p'] * np.maximum(bp2, 0)**((1 + ALPHA) / 2)
+    n = np.asarray(view, float) / np.linalg.norm(view); b = [S['bx'], S['by'], S['bz']]; bn = sum(a * k for a, k in zip(b, n)); bp2 = sum(a * a for a in b) - bn * bn; tr = np.clip((S['yld'] - pad) / (1 - pad), 0, 1); e = tr * S['p'] * np.maximum(bp2, 0)**((1 + ALPHA) / 2)
     nb = KB / kpc**2 * np.sqrt(np.maximum(bp2, 1e-8)) / np.maximum(S['loss'], 1e-3)**2; o = np.stack([e * np.interp(np.log10(f / nb), _x, _y).astype(np.float32) for f in BANDS], -1)
     if beam: v = beam * np.clip(np.stack([S['u'], S['v'], S['w']], -1) / S['vref'], -1, 1); g = 1 / np.sqrt(1 - np.minimum((v**2).sum(-1), .995)); dl = 1 / (g * (1 + (v @ n))); o *= np.minimum(dl, gmax)[..., None]**(2 + ALPHA)
     return o.astype(np.float32)
