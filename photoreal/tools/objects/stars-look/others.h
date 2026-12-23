@@ -1,7 +1,7 @@
 // Stars whose look is their gas: giants, hot winds, Wolf-Rayet stars, dusty shells, feeding pairs, eclipse corona and ejections.
 #pragma once
 #include "corona.h"
-#include "spots.h"
+#include "donor.h"
 struct Bb { const f32 *t; };                                   // log linear-sRGB of a black body, 256 steps in log T from 500 K to 200,000 K
 static V bb(const f32 *t, f32 T) { f32 u = clamp((logf(max(501.f, T)) - 6.214608f) / 5.991465f * 255, 0, 254.99f); int i = (int)u; f32 f = u - i; const f32 *a = t + 3 * i; return {expf(mix(a[0], a[3], f)), expf(mix(a[1], a[4], f)), expf(mix(a[2], a[5], f))}; }
 static inline f32 dilute(f32 r) { return .5f * (1 - sqrtf(max(1 - 1 / (r * r), 0.f))); }
@@ -105,17 +105,16 @@ static void pair_gas(const Pair2 &P, V p, f32 &den, f32 &T, f32 &haze, f32 &lift
         dT *= 1 + .10f * smooth(.6f, 2.2f, fabsf(zz)); tot += dd * P.taud; Ts += dd * P.taud * dT; haze += .06f * edge * expf(-fabsf(p.z) / (3.2f * H)) * expf(.8f * tb);
     }
     if (p.x > .3f && p.x < 1.5f && fabsf(p.z) < .2f) { f32 s, side; f32 ds = path_near(P, p, s, side); f32 u = s / imp_s; if (ds < .16f) {
-        f32 fl = s - P.t * .9f; f32 cy = side, tn = fbm(v3(fl * 16, cy * 42, p.z * 42), P.seed + 301, 5, .62f), tb = noise(v3(fl * 7, .5f, .5f), P.seed + 302), tm = noise(v3(fl * 20, cy * 30, p.z * 30), P.seed + 304); f32 wv = .010f * u * noise(v3(fl * 9, 3.5f, .5f), P.seed + 303); f32 w = mix(.036f, .017f, smooth(0, .6f, u)) * max(1 + .30f * tb * u + .22f * tm, .3f); f32 rr = sqrtf(sq(cy - wv) + p.z * p.z * 1.2f) / w; f32 core = expf(-rr * rr * 1.4f), sheath = .0035f * expf(-rr * 1.0f);
-        f32 dd = (core * expf(1.1f * tn - .5f) + sheath * expf(.8f * tn)) * mix(1.5f, .75f, u) * smooth(-.03f, .03f, s); f32 Tq = mix(P.T1 * 1.02f, 7600.f, smooth(.1f, .95f, u)) * (1 + .05f * tn); tot += dd * P.mdot; Ts += dd * P.mdot * Tq; haze += 6.f * sheath * expf(.6f * tn); } }
+        f32 tn, sheath, dd = stream_gas(s - P.t * .9f, side, p.z, u, 1, P.seed, tn, sheath) * mix(1.5f, .75f, u) * smooth(-.03f, .03f, s); f32 Tq = mix(P.T1 * 1.02f, 7600.f, smooth(.1f, .95f, u)) * (1 + .05f * tn); tot += dd * P.mdot; Ts += dd * P.mdot * Tq; haze += 6.f * sheath * expf(.6f * tn); } }
     { V y = p - hit; f32 l = len(y); if (l < .20f) { f32 tb = fbm(y * 26 + v3(-P.t * 6, 0, 0), P.seed + 401, 4, .5f); f32 az = expf(-sq(l / (.040f * max(1 + .15f * tb, .3f))) * 1.f); f32 spray = expf(-l / .024f) * expf(.9f * tb - .5f) * .05f; f32 dd = az * .9f * expf(.35f * tb) + spray; dd *= .22f; tot += dd * P.mdot; Ts += dd * P.mdot * (P.T2 * .50f + P.T2 * .24f * az); lift = az; } }
     { f32 RR = sqrtf(sq(p.x - .5f) + p.y * p.y); if (RR < 2.6f) { f32 az = atan2f(p.y, p.x - .75f); f32 arm = powf(sat(.5f + .5f * cosf(az - 2.4f * logf(max(RR, .2f)) + 2.2f)), 2.5f); V w = noise3(p * 2.1f + v3(0, 0, P.t * .1f), P.seed + 501) * .16f; f32 tb = fbm((p + w) * v3(3.4f, 3.4f, 5), P.seed + 502, 6, .62f); f32 H = .07f + .14f * RR; f32 h = expf(-.5f * sq(p.z / H)) * expf(-RR / .75f) * (.10f + arm) * expf(1.25f * tb - .75f) * smooth(2.6f, 1.6f, RR); haze += .055f * h; } }
     den = tot; T = tot > 1e-6f ? Ts / tot : 6000;
 }
 static void pair_ray(const Pair2 &P, const f32 *tab, V o, V d, f32 jit, f32 pix, f32 *q) {
     f32 t1 = 1e9, a, b; bool h1 = rhit(P.R, o, d, t1); V c2 = v3(1, 0, 0); f32 t2 = 1e9; bool h2 = sphere_hit(o - c2, d, P.r2, a, b) && a > 0; if (h2) t2 = a; f32 e = min(t1, t2); V st = {0, 0, 0}; V Lh = bb(tab, P.T2); f32 ha = 0;
-    if (h1 && t1 < t2) { V p = o + d * t1; V g = rgrad(P.R, p); f32 gm = len(g); V n = g * (-1 / gm); f32 mu = sat(-dot(n, d)); V u = unit(p); f32 tb = 0; Cell c = cells(u * 26 + noise3(u * 14, P.seed + 1) * .3f, P.seed + 2, P.t * .3f); f32 gr = (1 - expf(-sq(max(c.e, 0.f) / .62f))) * (.55f + .8f * c.id) - .50f + .22f * noise(u * 41, P.seed + 4); tb = fbm(u * 7, P.seed + 3, 4, .6f);
-        f32 F = powf(gm / P.g1, .32f) * (1 + .20f * gr + .07f * tb); if (P.spots) { Spot sp = spot_at(*P.spots, u, t1 * pix / max(len(p), .1f)); F *= sp.T4 * (1 + .05f * sp.plage); } V l = c2 - p; f32 dl = len(l); l = l * (1 / dl); f32 ci = dot(n, l);
-        f32 shade = 1 - .85f * expf(-sq((p.z) / (.040f + .02f * noise(v3(p.y * 30, p.z * 30, P.t), P.seed + 7)))); f32 irr = P.alb * sq(sq(P.T2 / P.T1)) * sq(P.r2 / dl) * smooth(-.06f, .5f, ci) * max(ci + .06f, 0.f) * shade * (1 + .35f * tb + .30f * gr); f32 T = P.T1 * powf(max(F + irr, .05f), .25f); st = bb(tab, T) * (.30f + .70f * mu); ha = .10f * (1 + 6 * irr) * (1 + .5f * tb) * (1 + 2.5f * powf(1 - mu, 4)); }
+    if (h1 && t1 < t2) { V p = o + d * t1; V g = rgrad(P.R, p); f32 gm = len(g); V n = g * (-1 / gm); f32 mu = sat(-dot(n, d)); V u = unit(p); DonorSkin K = donor_skin(u, gm / P.g1, P.spots, t1 * pix / max(len(p), .1f), P.t, P.seed); f32 F = K.F, tb = K.tb;
+        V l = c2 - p; f32 dl = len(l); l = l * (1 / dl); f32 ci = dot(n, l);
+        f32 shade = 1 - .85f * expf(-sq((p.z) / (.040f + .02f * noise(v3(p.y * 30, p.z * 30, P.t), P.seed + 7)))); f32 irr = P.alb * sq(sq(P.T2 / P.T1)) * sq(P.r2 / dl) * smooth(-.06f, .5f, ci) * max(ci + .06f, 0.f) * shade * donor_mottle(K); f32 T = P.T1 * powf(max(F + irr, .05f), .25f); st = bb(tab, T) * (.30f + .70f * mu); ha = .10f * (1 + 6 * irr) * (1 + .5f * tb) * (1 + 2.5f * powf(1 - mu, 4)); }
     else if (h2) { V n = (o + d * t2 - c2) * (1 / P.r2); f32 mu = sat(-dot(n, d)); f32 bl = expf(-sq(n.z / .16f)); st = bb(tab, P.T2 * (1 + .16f * bl)) * ((.62f + .38f * mu) / .87f); }
     V I = {0, 0, 0}, tr = {1, 1, 1}; f32 hz = 0; f32 a0, a1; if (sphere_hit(o - v3(.55f, 0, 0), d, 2.4f, a0, a1)) { a0 = max(a0, 0.f); a1 = min(a1, e); f32 t = a0; int g = 0;
         while (t < a1 && g++ < 700) { V p = o + d * t; f32 z = fabsf(p.z); V x = p - c2; f32 R = sqrtf(x.x * x.x + x.y * x.y); f32 far = max(z - .10f, 0.f) + max(R - .75f, 0.f) * .6f; f32 ds = clamp(.0042f + .20f * far, .0042f, .09f); if (R < P.rd * 1.3f && z < .05f) ds = .0032f; ds /= Q; ds = min(ds, a1 - t + 1e-5f); p = o + d * (t + jit * ds); f32 dn, T, h, lf; pair_gas(P, p, dn, T, h, lf);

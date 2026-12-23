@@ -11,6 +11,27 @@ static f32 donor_grain(const Star &S, V n, f32 F, f32 swell) {
         g += w * v; }
     return g;
 }
+// The companion's surface is the shared one of stars-look (donor.h). What does not change while the system is looked at (gas relief, spots, gravity) is baked once per system;
+// a pixel finer than the map takes the function itself, with this star's true granules on top. Heat arrives from the shadowed map made in Python.
+static const f32 *cell(const f32 *a, int nv, int nu, V n, int nc, f32 *o) {
+    f32 v = clamp((asinf(clamp(n.z, -1, 1)) / PI + .5f) * nv - .5f, 0, nv - 1.001f), u = (atan2f(n.y, n.x) / (2 * PI) + .5f) * nu - .5f; u -= nu * floorf(u / nu); int iv = (int)v, iu = min((int)u, nu - 1), i2 = (iu + 1) % nu; f32 fv = v - iv, fu = u - iu; const f32 *p = a + (size_t)iv * nu * nc, *q = p + (size_t)nu * nc;
+    for (int c = 0; c < nc; c++) o[c] = (p[iu * nc + c] * (1 - fu) + p[i2 * nc + c] * fu) * (1 - fv) + (q[iu * nc + c] * (1 - fu) + q[i2 * nc + c] * fu) * fv; return o; }
+static V skin_light(const Sys &P, const Maps &m, V p, V d, f32 dist, f32 pix, f32 &mu, f32 *dbg = 0) {
+    V g = grad(p, P.q); f32 gl = len(g); mu = max(-dot(g, d) / gl, 0.f); V X = p - v3(1, 0, 0), n = unit(X); f32 rr = len(X), foot = dist * pix / rr, k[3], texel = PI / max(m.sv, 1); f32 far_ = P.skin > 1 && m.skin_map ? smooth(.35f * texel, .8f * texel, foot) : 0;
+    if (far_ > 0) cell(m.skin_map, m.sv, m.su, n, 3, k); if (far_ < 1) { DonorSkin s = donor_skin(n, gl / P.grav, m.spots, foot, P.t * .3f, m.seed); f32 F = s.F, gr = m.star->gran, w = smooth(3.f * gr, .7f * gr, foot); if (w > 0) F *= max(1 + w * m.star->gran_rms * donor_grain(*m.star, n, foot, P.grav / max(gl, 1e-4f)) * (1 - s.pen), .3f); f32 q[3] = {F, donor_mottle(s), s.pen}; for (int c = 0; c < 3; c++) k[c] = far_ > 0 ? mix(q[c], k[c], far_) : q[c]; }
+    f32 hv = clamp((n.z * .5f + .5f) * m.hv - .5f, 0, m.hv - 1.001f), hu = (atan2f(n.y, n.x) / (2 * PI) + .5f) * m.hu - .5f; hu -= m.hu * floorf(hu / m.hu); int iv = (int)hv, iu = min((int)hu, m.hu - 1), i2 = (iu + 1) % m.hu; f32 fv = hv - iv, fu = hu - iu; const f32 *a = m.heat + iv * m.hu, *b = a + m.hu; f32 fx = ((a[iu] * (1 - fu) + a[i2] * fu) * (1 - fv) + (b[iu] * (1 - fu) + b[i2] * fu) * fv) * max(k[1], .15f);
+    f32 own = sq(sq(P.t2)) * max(k[0], .02f), T4 = own + fx, lit = fx / T4, T = powf(T4, .25f); if (dbg) { dbg[0] = T; dbg[1] = lit; dbg[2] = k[2]; } f32 ld = mix(.70f, .45f, sq(lit)); return light(m, T) * ((1 - ld * (1 - mu)) / (1 - ld / 3));
+}
+extern "C" void bake_skin(const Sys *Pp, const Maps *mp, const f32 *lobe, int lv, int lu, int nv, int nu, f32 *out) {      // lobe: distance from the star's centre by z and longitude, as the heat map's grid
+    const Sys &P = *Pp; const Maps &m = *mp; auto at = [&](int j, int i) { f32 la = ((j + .5f) / nv - .5f) * PI, lo = ((i + .5f) / nu - .5f) * 2 * PI; return v3(cosf(la) * cosf(lo), cosf(la) * sinf(lo), sinf(la)); };
+    SpotMap sm = *m.spots; std::vector<f32> B((size_t)nv * nu * 3);      // the poles' field first, so that combed threads read a map at each step instead of summing every pole
+#pragma omp parallel for schedule(dynamic, 8)
+    for (int j = 0; j < nv; j++) for (int i = 0; i < nu; i++) { V b = pole_field(*m.spots, at(j, i)); f32 *o = &B[3 * ((size_t)j * nu + i)]; o[0] = b.x; o[1] = b.y; o[2] = b.z; }
+    sm.bmap = B.data(); sm.bv = nv; sm.bu = nu;
+#pragma omp parallel for schedule(dynamic, 8)
+    for (int j = 0; j < nv; j++) for (int i = 0; i < nu; i++) { f32 la = ((j + .5f) / nv - .5f) * PI, lo = ((i + .5f) / nu - .5f) * 2 * PI; V n = v3(cosf(la) * cosf(lo), cosf(la) * sinf(lo), sinf(la)); f32 v = clamp((n.z * .5f + .5f) * lv - .5f, 0, lv - 1.001f), u = (i + .5f) / nu * lu - .5f; if (u < 0) u += lu; int iv = v, iu = min((int)u, lu - 1), i2 = (iu + 1) % lu; f32 fv = v - iv, fu = u - iu; const f32 *a = lobe + iv * lu, *b = a + lu; f32 R = (a[iu] * (1 - fu) + a[i2] * fu) * (1 - fv) + (b[iu] * (1 - fu) + b[i2] * fu) * fv;
+        DonorSkin s = donor_skin(n, len(grad(v3(1, 0, 0) + n * R, P.q)) / P.grav, &sm, PI / nv, P.t * .3f, m.seed); f32 *o = out + 3 * ((size_t)j * nu + i); o[0] = s.F; o[1] = donor_mottle(s); o[2] = s.pen; }
+}
 static V donor_light(const Sys &P, const Maps &m, V p, V d, f32 dist, f32 pix, f32 &mu, f32 *dbg = 0) {
     const Star &S = *m.star; V g = grad(p, P.q); f32 gl = len(g); mu = max(-dot(g, d) / gl, 0.f); V X = p - v3(1, 0, 0); V n = unit(X); f32 rr = len(X), F = 1.3f * dist * pix / rr * powf(max(mu, .12f), -.5f);
     // Spots: the shared generator's field and thresholds. Where its penumbral threads are finer than a pixel they are replaced by their mean, which widens the edge; before, they were sampled raw and gave a saw-toothed speckle.
@@ -44,7 +65,7 @@ extern "C" void render(const Sys *Pp, const Maps *mp, const Cam2 *C, f32 *img, f
             }
             nray++; if (tr > .004f && !fell) {
                 if (deep) v = unit(v);
-                if (what == 1 && td < 1e8f) { V q = deep || bend ? p + v * (td - run) : o + d * td; f32 mu; c += donor_light(P, m, q, v, td, C->pix / C->ss, mu) * tr; }
+                if (what == 1 && td < 1e8f) { V q = deep || bend ? p + v * (td - run) : o + d * td; f32 mu; c += (P.skin > 0 ? skin_light(P, m, q, v, td, C->pix / C->ss, mu) : donor_light(P, m, q, v, td, C->pix / C->ss, mu)) * tr; }
                 else if (what == 2) { V q = o + d * td; f32 mu = max(-dot(q, d) / P.rwd, 0.f); f32 Tw = P.Twd, nr; if (P.mag > 0) { f32 k_ = curtain(P, m, q, t, P.rwd, nr); Tw = powf(sq(sq(Tw)) + sq(sq(P.mag_T * 6.f)) * min(k_, 2.f) + sq(sq(P.mag_T * 2.2f)) * expf(-max(nr - 1, 0.f) * .35f) * (nr < 8.9f), .25f); } c += light(m, Tw) * (tr * (1 - .3f * (1 - mu)) / .9f); }
                 else { c += milky(m.gal, unit(v)) * (tr * m.sky); seen += tr; } }
             sum += c; }

@@ -2,9 +2,11 @@
 // (buried poles) decides everything: where |Br| is strong is umbra, around it threads combed along the horizontal field, outside it plage.
 #pragma once
 #include "solar.h"
-struct SpotMap { int np; const f32 *px, *py, *pz, *pq; f32 bpeak, tu, tp, width; u32 seed; };                // tu, tp: umbra and penumbra over the quiet temperature; width: penumbral thread in radii
+struct SpotMap { int np; const f32 *px, *py, *pz, *pq; f32 bpeak, tu, tp, width; u32 seed; const f32 *bmap = 0; int bv = 0, bu = 0; };                // tu, tp: umbra and penumbra over the quiet temperature; width: penumbral thread in radii
 struct Spot { f32 T4, um, pen, plage, bz; };                                                                 // T4: flux over the quiet surface's
-static V pole_field(const SpotMap &M, V p) { f32 bx = 0, by = 0, bz = 0; 
+static V pole_field(const SpotMap &M, V p) {
+    if (M.bmap) { V n = unit(p); f32 v = clamp((asinf(clamp(n.z, -1, 1)) / PI + .5f) * M.bv - .5f, 0, M.bv - 1.001f), u = (atan2f(n.y, n.x) / (2 * PI) + .5f) * M.bu - .5f; if (u < 0) u += M.bu; int i = v, j = min((int)u, M.bu - 1), k = (j + 1) % M.bu; f32 a = u - j, b = v - i; const f32 *q = M.bmap + (size_t)3 * i * M.bu, *w = q + 3 * M.bu; j *= 3; k *= 3; f32 o[3]; for (int c = 0; c < 3; c++) o[c] = (q[j + c] * (1 - a) + q[k + c] * a) * (1 - b) + (w[j + c] * (1 - a) + w[k + c] * a) * b; return v3(o[0], o[1], o[2]); }      // field on a latitude-longitude map, made by the caller
+    f32 bx = 0, by = 0, bz = 0; 
 #pragma omp simd reduction(+ : bx, by, bz)
     for (int i = 0; i < M.np; i++) { f32 x = p.x - M.px[i], y = p.y - M.py[i], z = p.z - M.pz[i], d = x * x + y * y + z * z, k = M.pq[i] / (d * sqrtf(d)); bx += k * x; by += k * y; bz += k * z; } return v3(bx, by, bz); }
 static Spot spot_at(const SpotMap &M, V n, f32 foot) {   // n: direction from the star's centre, turning with it; foot: pixel size in radii

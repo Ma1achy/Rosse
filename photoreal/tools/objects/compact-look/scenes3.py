@@ -5,9 +5,9 @@ import scenes2 as S2
 DAY = 6500.      # white of the print: daylight, as on a real camera. The second pass balanced on the disc itself, which is why every disc looked grey.
 
 
-def nova(mdot=3.2e17, **k): return System(.81, .55, 6.6, mdot, **{**dict(kind='wd', t2=4500., Twd=30000., mdot_tr=2e16, hr=.024, tex=.20, dtex=.35, heat=.05, bulge=.45, spray=2., shock=1., wave=.42, soft=1., over=0., wind=.006, layer=1., levels=3, line=.05), **k})
-def quiet(**k): return S2.quiet(**{**dict(hr=.018, tau=2.6, tex=.26, dtex=.4, heat=.06, bulge=.35, shock=.12, soft=1., spray=1.2, levels=3, line=.10), **k})
-def polar(**k): return S2.polar_wd(**{**dict(lx=1.3e32), **k})
+def nova(mdot=3.2e17, **k): return System(.81, .55, 6.6, mdot, **{**dict(kind='wd', t2=4100., Twd=30000., mdot_tr=2e16, skin=2., fine=1., st_w=.030, st_tau=3.5, hr=.024, tex=.20, dtex=.35, heat=.05, bulge=.45, spray=2., shock=1., wave=.42, soft=1., over=0., wind=.006, layer=1., levels=3, line=.05), **k})
+def quiet(**k): return S2.quiet(**{**dict(spot=9000., t2=4100., skin=2., fine=1., st_w=.026, st_tau=3., hr=.018, tau=2.6, tex=.26, dtex=.4, heat=.06, bulge=.35, shock=.12, soft=1., spray=1.2, levels=3, line=.10), **k})
+def polar(**k): return S2.polar_wd(**{**dict(lx=1.3e32, skin=2., fine=1., st_w=.022, st_tau=1.6), **k})
 
 
 def film3(x, keep=.62, dye=1.5):
@@ -25,9 +25,9 @@ def show3(im, w, stops, wb, c, glare=1., keep=.62):
 
 #        system, camera, reference temperature, stops, caption
 VIEWS3 = dict(
-    nova_mid=(nova, lambda: view(3.0, 62, -62, 38), 6000, 1.1, 'Dwarf nova in outburst, by eye, daylight white: white dwarf 0.81, companion 0.55 solar masses, 6.6 hour orbit'),
+    nova_mid=(nova, lambda: view(3.0, 62, -62, 38), 6000, 2.2, 'Dwarf nova in outburst, by eye, daylight white: white dwarf 0.81, companion 0.55 solar masses, 6.6 hour orbit'),
     nova_near=(nova, lambda: view(1.05, 58, 62, 52, (.12, .06, 0)), 6000, .4, 'The same disc from above: two spiral waves raised by the companion, hot blue centre, cooler rim'),
-    nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 5200, 1.7, 'The companion: K dwarf of 4500 K, spun up to a 6.6 hour turn, its near face heated by the disc'),
+    nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 4600, 1.5, 'The companion: K dwarf of 4500 K, spun up to a 6.6 hour turn, its near face heated by the disc'),
     donor_near=(nova, lambda: view(.30, 78, -104, 50, (.72, 0, -.10)), 5200, .8, 'Above the nose of the companion: weak gravity there swells the granules'),
     quiet_mid=(quiet, lambda: view(3.0, 62, -62, 38), 5200, 1.8, 'The same system between outbursts: a cool, thin disc and the bright spot where the stream lands'),
     polar_mid=(polar, lambda: view(2.1, 72, -70, 42, (.42, 0, 0)), 4300, 1.6, 'Magnetic white dwarf with no disc: the field catches the stream and leads it to the poles'),

@@ -2,12 +2,13 @@
 // Inputs are the fields of Sys (one binary), the flow maps of flow.cpp, a temperature table T(r) and, for the stream, its path.
 #pragma once
 #include "../stars-look/solar.h"
+#include "../stars-look/donor.h"
 #include <omp.h>
 #include <cstring>
 struct Sys { // read by name from feed2.py: keep one `float` list
-    float q, t, rd, hr, tau, tex, heat, shock, bulge, phi_i, r_i, spot_T, spray, warp, warp_ph, wind, wL0, wL1, wL2, st_w, st_tau, st_T, over, rin, rwd, Twd, pot0, xl1, lit, t2, M, grav, shutter, dtex, levels, prom, bh, gm, line, mag, mag_x, mag_y, mag_z, mag_w, mag_a, mag_T, mag_s, mag_i0, mag_i1, step_k, soft, wave;
+    float q, t, rd, hr, tau, tex, heat, shock, bulge, phi_i, r_i, spot_T, spray, warp, warp_ph, wind, wL0, wL1, wL2, st_w, st_tau, st_T, over, rin, rwd, Twd, pot0, xl1, lit, t2, M, grav, shutter, dtex, levels, prom, bh, gm, line, mag, mag_x, mag_y, mag_z, mag_w, mag_a, mag_T, mag_s, mag_i0, mag_i1, step_k, soft, wave, skin, st_lit, fine;
 };
-struct Maps { const uint8_t *flow; int nf, nu, np; float span; const float *Tr; int nr; const float *path; int npath; const float *near_; int ng; const float *tab; int nt; float lt0, lt1; const float *heat; int hv, hu; const Star *star; const float *gal; float sky; int seed; float star_unit; };
+struct Maps { const uint8_t *flow; int nf, nu, np; float span; const float *Tr; int nr; const float *path; int npath; const float *near_; int ng; const float *tab; int nt; float lt0, lt1; const float *heat; int hv, hu; const Star *star; const float *gal; float sky; int seed; float star_unit; const SpotMap *spots; const float *skin_map; int sv, su; };      // skin_map: own flux, mottle, spot share, on latitude and longitude
 struct Cam2 { f32 eye[3], f[3], r[3], u[3], pix; int w, h, ss; };
 static inline V vv(const f32 *a) { return {a[0], a[1], a[2]}; }
 static inline V light(const Maps &m, f32 T) { f32 l = (log10f(max(T, 502.f)) - m.lt0) * ((m.nt - 1) / (m.lt1 - m.lt0)); int i = clamp(floorf(l), 0, m.nt - 2); f32 f = min(l - i, 1.f); const f32 *a = m.tab + 3 * i; return {expf(a[0] * (1 - f) + a[3] * f), expf(a[1] * (1 - f) + a[4] * f), expf(a[2] * (1 - f) + a[5] * f)}; }
@@ -32,7 +33,10 @@ static void ring(const Maps &m, f32 lr, f32 ph, double t, f32 om1, int mul, int 
 }
 struct Eddy { f32 d, s, fine; };
 static Eddy eddies(const Sys &P, const Maps &m, f32 lr, f32 ph, double t, int lev) {
-    f32 om = P.gm * powf(P.rd, -1.5f); f32 d, s, D, S; ring(m, lr, ph, t, om, 1, 0, D, S); f32 fine = 0; if (lev > 1) { ring(m, lr, ph, t, om, 4, 50, d, s); D += .30f * d; S += .34f * s; fine = d; } if (lev > 2) { ring(m, lr, ph, t, om, 17, 90, d, s); D += .17f * d; S += .20f * s; fine += .55f * d; }
+    f32 om = P.gm * powf(P.rd, -1.5f); f32 d, s, D, S; if (P.fine > 0) {      // a thin disc's eddies are no wider than it is thick: start finer and let the small ones carry as much as the large, so no size stands out
+        ring(m, lr, ph, t, om, 2, 0, D, S); f32 f = 0; D *= .50f; S *= .50f; if (lev > 1) { ring(m, lr, ph, t, om, 7, 50, d, s); D += .56f * d; S += .56f * s; f = d; } if (lev > 2) { ring(m, lr, ph, t, om, 29, 90, d, s); D += .42f * d; S += .42f * s; f += .6f * d; }
+        f32 sk = lev > 2 ? 1.06f : 1.2f; return {D * sk, S * sk, f}; }
+    ring(m, lr, ph, t, om, 1, 0, D, S); f32 fine = 0; if (lev > 1) { ring(m, lr, ph, t, om, 4, 50, d, s); D += .30f * d; S += .34f * s; fine = d; } if (lev > 2) { ring(m, lr, ph, t, om, 17, 90, d, s); D += .17f * d; S += .20f * s; fine += .55f * d; }
     f32 n = lev > 2 ? .94f : lev > 1 ? .955f : 1.f; return {D * n, S * n, fine};
 }
 // ---- the binary's shape ----------------------------------------------------------------------------------------------------
@@ -87,7 +91,12 @@ static Gas gas(const Sys &P, const Maps &m, V p, double t, V k, f32 px) {
         f32 d = wrap(ph - P.phi_i); if (d > -.10f && d < 1.9f && fabsf(p.z) < .40f * r) { f32 sd = sinf(max(d, .0f) + .16f), A = fabsf(p.z) / (r * sd), reach = .075f; f32 k0 = expf(-A / reach - d * 1.05f - sq((r - P.r_i * (1 - .05f * d)) / (.075f * rd * (1 + .7f * d)))) * smooth(-.07f, .01f, d); if (k0 > .003f) {
                 f32 om = P.gm * powf(r, -1.5f) - 1; f32 born = (f32)fmod(t * om, 4000.0) - d; V c = v3(born * 6, p.z / rd * 15 + born * 1.7f, r / rd * 13); V cw = c + noise3(c * .6f, 433) * .55f; f32 n = fbm(cw, 431, 4, .66f), big = noise(v3(born * 2.2f, p.z / rd * 5, 3.3f), 436); f32 a = P.spray * k0 * expf(1.5f * n + .8f * big - .9f); f32 T = P.spot_T * (.80f + .07f * n) * expf(-.42f * d - .5f * A); add(g, a, balmer(light(m, T), 1.6f * P.line)); } } }
     // The stream: strands and beads are functions of (flight time - t), so they ride along with no stored history.
-    if (P.st_tau > 0 && fabsf(p.z) < .10f && p.x > -.3f && p.x < 1 && p.y > -.4f && p.y < .3f) {
+    if (P.st_tau > 0 && P.skin > 0 && fabsf(p.z) < .16f && p.x > -.3f && p.x < 1.02f && p.y > -.4f && p.y < .3f) {      // the shared stream (donor.h): one torn body in a thin haze, wide where it lifts off the star
+        int i = clamp((p.x + .3f) / 1.3f * m.ng, 0, m.ng - 1), j = clamp((p.y + .4f) / .7f * m.ng, 0, m.ng - 1); int n = (int)m.near_[j * m.ng + i]; if (n >= 0) { f32 best = 1e9f; int kb = n; for (int q = max(n - 5, 0); q <= min(n + 5, m.npath - 1); q++) { const f32 *a = m.path + 6 * q; f32 D = sq(p.x - a[0]) + sq(p.y - a[1]); if (D < best) { best = D; kb = q; } }
+            const f32 *a = m.path + 6 * kb; f32 v = hypotf(a[2], a[3]) + 1e-6f, side = ((p.x - a[0]) * -a[3] + (p.y - a[1]) * a[2]) / v, along = ((p.x - a[0]) * a[2] + (p.y - a[1]) * a[3]) / v; if (kb > 0 && kb < m.npath - 1) {
+                f32 L = kb / (f32)(m.npath - 1), tf = a[4] + along / max(v, .25f) - (f32)fmod(t, 4000.0), amp = P.mag > 0 ? smooth(.52f * P.mag, 1.05f * P.mag, r) : smooth(.70f, .93f, x), zc = 0;      /* it ploughs into the rim and is lost there */
+                f32 tn, sh, sc = P.st_w / .036f; f32 d = amp > 0 ? stream_gas(tf * .55f / sc, side, p.z - zc, min(L * 1.15f, 1.f), sc, m.seed, tn, sh) : 0; f32 al = amp * P.st_tau / P.st_w * d * mix(1.5f, .75f, L) * min(1.4f, .3f / v + .3f); if (al > 1e-4f) { f32 T = mix(P.t2 * 1.02f, P.st_T, smooth(.05f, .9f, L)) * (1 + .05f * tn); T = powf(sq(sq(T)) + P.st_lit / (r * r) * expf(-1.4f * max(1 + .5f * tn, 0.f)), .25f);      /* the disc's light, deeper in the lumps weaker */ add(g, al, balmer(light(m, T), 1.2f * P.line * smooth(.0f, .4f, L))); } } }
+    } else if (P.st_tau > 0 && fabsf(p.z) < .10f && p.x > -.3f && p.x < 1 && p.y > -.4f && p.y < .3f) {
         int i = clamp((p.x + .3f) / 1.3f * m.ng, 0, m.ng - 1), j = clamp((p.y + .4f) / .7f * m.ng, 0, m.ng - 1); int n = (int)m.near_[j * m.ng + i]; if (n >= 0) { f32 best = 1e9f; int kb = n; for (int q = max(n - 5, 0); q <= min(n + 5, m.npath - 1); q++) { const f32 *a = m.path + 6 * q; f32 D = sq(p.x - a[0]) + sq(p.y - a[1]); if (D < best) { best = D; kb = q; } }
             const f32 *a = m.path + 6 * kb; f32 v = hypotf(a[2], a[3]) + 1e-6f, side = ((p.x - a[0]) * -a[3] + (p.y - a[1]) * a[2]) / v, along = ((p.x - a[0]) * a[2] + (p.y - a[1]) * a[3]) / v, w = P.st_w * a[5]; if (best < 26 * w * w && fabsf(along) < 1.2f * w && kb > 0 && kb < m.npath - 1) {
                 f32 L = kb / (f32)(m.npath - 1), tf = a[4] + along / max(v, .25f) - (f32)fmod(t, 4000.0); f32 brk = smooth(.12f, .75f, L); f32 zc = 0, amp = 1; if (r < P.r_i * .98f) { Shape S = shape(P, r, ph); zc = (p.z > 0 ? 2.9f : -2.9f) * S.H; amp = P.over * smooth(.10f, .40f, x); } if (P.mag > 0) amp = smooth(.52f * P.mag, 1.05f * P.mag, r), zc = 0;
@@ -101,7 +110,8 @@ static Gas gas(const Sys &P, const Maps &m, V p, double t, V k, f32 px) {
 static f32 step_length(const Sys &P, V p, V d) {
     f32 r = sqrtf(p.x * p.x + p.y * p.y), rd = P.rd, x = r / rd; f32 H = P.hr * max(r, P.rin) * powf(min(max(x, 1e-7f), 1.2f), .125f), top = 5.2f * H * (1 + 1.1f * P.bulge * smooth(.6f, .95f, x)) + fabsf(P.warp) * r * powf(min(x, 1.3f), 1.5f), h = .2f, az = fabsf(p.z), dz = fabsf(d.z);
     if (x > 1.32f) h = min(h, max(.6f * (r - 1.31f * rd), .010f)); else if (P.tau > 0 && r > P.rin * .8f) { if (az > top) h = min(h, max((az - top) / (dz + .12f), .4f * H)); else h = min(h, .26f * P.step_k * H * (1 - .55f * smooth(.78f, .98f, x)) / (dz + .20f)); } else h = min(h, max(.35f * P.rin, .5f * az));
-    if (P.st_tau > 0 && p.x > -.25f && p.x < 1 && p.y > -.35f && p.y < .3f && az < .13f) h = min(h, az > 5 * P.st_w ? max((az - 4.5f * P.st_w) / (dz + .1f), .006f) : .45f * P.st_w + (x < .8f ? .01f : 0));
+    if (P.skin > 0 && P.st_tau > 0 && p.x > -.25f && p.x < 1 && p.y > -.35f && p.y < .3f) h = min(h, az > 3.2f * P.st_w ? max((az - 3.f * P.st_w) / (dz + .1f), .008f) : max(.13f * P.st_w, .0022f) + (x < .8f ? .006f : 0));
+    else if (P.st_tau > 0 && p.x > -.25f && p.x < 1 && p.y > -.35f && p.y < .3f && az < .13f) h = min(h, az > 5 * P.st_w ? max((az - 4.5f * P.st_w) / (dz + .1f), .006f) : .45f * P.st_w + (x < .8f ? .01f : 0));
     if (P.mag > 0) { f32 R = len(p); if (R < 1.8f * P.mag) h = min(h, max(.045f * R, .10f * P.rwd)); else h = min(h, .6f * (R - 1.75f * P.mag)); }
     if (P.wind > 0) h = min(h, .03f + .08f * len(p)); if (P.spray > 0 && x > .7f && x < 1.35f && az < .3f && fabsf(wrap(atan2f(p.y, p.x) - P.phi_i) - .8f) < 1.15f) h = min(h, .013f);
     return h;

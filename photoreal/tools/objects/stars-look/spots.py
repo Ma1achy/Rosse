@@ -17,7 +17,7 @@ import numpy as np
 from look import LIB, arr, fp, f32, unit
 
 
-class CSpots(ct.Structure): _fields_ = [('np_', ct.c_int), ('px', fp), ('py', fp), ('pz', fp), ('pq', fp), ('bpeak', f32), ('tu', f32), ('tp', f32), ('width', f32), ('seed', ct.c_uint32)]
+class CSpots(ct.Structure): _fields_ = [('np_', ct.c_int), ('px', fp), ('py', fp), ('pz', fp), ('pq', fp), ('bpeak', f32), ('tu', f32), ('tp', f32), ('width', f32), ('seed', ct.c_uint32), ('bmap', fp), ('bv', ct.c_int), ('bu', ct.c_int)]
 
 
 def contrast(t):
