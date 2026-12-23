@@ -33,6 +33,16 @@
 | Galin et al. 2019, review (ABSTRACT) | - | compares procedural, simulated and example-based ground by variety, realism, scale and speed | - | choice in section 3 |
 | Benyoub and Dupuy 2024 (ABSTRACT; time SECONDHAND) | planet-wide triangles | bisector tree updated in under 0.2 ms on console-class hardware | second hierarchy | ray start only, if marching is too slow |
 | Karis 2021, Nanite (ABSTRACT) | film-density stones | clusters picked by pixel error | baked meshes; displacement cannot change topology | stones as solids near, statistics far |
+| Tevs, Ihrke and Seidel 2008 (SEARCH) | exact height fields at speed | ray walks a pyramid of maxima, level chosen per pixel | first touch only; no overhangs | the quicker tracer |
+| Cone step maps; Ban and others 2022 (SEARCH) | few steps | widest empty cone stored per texel | many steps at narrow cones; relaxed forms miss thin things | not taken: cones must be rebuilt for every page |
+| Paris et al. 2019, implicit 3D features (SEARCH) | overhangs, strata | implicit solids set on a height field | authoring tool | rock as a solid beside the height field |
+| World Machine on vector displacement (SEARCH) | cliffs that lean | sideways shifts stored in a map | one sheet: stretches again at strong shifts; they add separate cliff meshes | shift asked for at the ray, nothing stored |
+| Cliff detail by tessellation, Eurographics short paper 2020 (SEARCH) | detail on faces | tessellate, then displace | needs a mesh | - |
+| Journey: GDC 2013 talk, Zucconi's write-up (SEARCH) | sand that reads as sand | ripples as normals, chosen by the dune's steepness | ripples also on steep faces, by eye | the choice by slope, with the physical sign: none on slip faces |
+| Benes and Roa 2004; GPU dune models 2023, 2024 (SEARCH) | moving sand | grains hopped between cells | patch sized, needs history | - |
+| Peytavie et al. 2009, rock piles (SEARCH) | touching stones | aperiodic tiles of carved cells | same stones again and again | rubble as many solids at the measured cover |
+| Terrain library, arXiv 2506.19751, 2025 (SEARCH) | rock fields for robot tests | sizes from a list, thinned by a mask | even spacing in a mask | a mask by cause: craters, ledges, drifts |
+| Vanek et al. 2011; Stava et al. 2008 (SEARCH) | large eroded ground in tiles | tiles of several resolutions eroded apart | nothing said about water across tile edges | the gap that the four colours fill |
 | Losasso and Hoppe 2004 (SECONDHAND) | no pops | nested grids round the viewer | height only | blend between two levels |
 
 **What gives procedural land away** (PRIOR, and what the old pictures here showed): one size of bump everywhere; valleys that do not join or run uphill; no valley floors; ridges that ignore the rivers; snow by height alone; beaches of one width; rocks that are domes standing on the ground; craters with drawn outlines, smooth walls and bare floors; a sea of lava with a cut edge.
@@ -106,6 +116,43 @@ One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest p
   What failed first, so that nobody tries it again: treating the given cells as outlets and inlets. A river that weaves over the join then drains into given ground that sends it back upstream, and its water is lost; rivers carried fell from 81 to 42 %.
   Along the edges of the six cube sectors each level still fades into its parent; the four colours do not reach across.
 
+**Near the camera: solids beside the height map.** One height for a place cannot hold a wall, so nothing that stands upright is asked of it.
+
+| What | How | File |
+|---|---|---|
+| Rock and ice faces | where the slope over 5 m passes 0.8 (1.35 on ice) and a pixel is under 3.2 m, a ray that enters the ground goes on until it meets the face, asked for at the point in space (`terrain/face.ts`). Beds, joints and blocks are cut sideways into the ground and never stand out of it, so none can float over a crest; the normal is the solid's own gradient. Nothing is read from above, so nothing is drawn out | `walls.ts` |
+| Stones, slabs, rubble | solids of 6 to 16 faces in a grid, down to 7 pixels wide; below that a bump on the page, then a share of its colour | `rocks.ts` |
+| Pebbles under 7 cm | the shared floor | `terrain/floor.ts` |
+| Lava crust | heights without a step anywhere: a face is as wide as its height needs; what must be upright is a stone | `lavafield.ts` |
+
+Two walls in the first pictures were not a limit of heights at all but steps in the maps: the finest map took a glacier's edge from the coarser one at full thickness (the stretched white wall), and each lobe of lava carried an offset that changed at its border (the saw-tooth rows). A test now walks the crust at a tenth of a millimetre and finds no step.
+
+### 5b. Steps against error, and what a pixel costs
+
+`cost.ts`, rays spread over a 3024 x 1890 frame. Error is the distance between the point found and the one found by a walk ten times finer on the same heights, across the ray, in pixels. Counts, not times: **nothing here has run on a graphics card.** A page read is one bilinear read of one page level; a height is two.
+
+| View | Walk, steps and reads a ray: pace 0.4 | 0.9 | 1.1 | 1.4 | Ladder of maxima | Error at 1.1, 97 % of rays |
+|---|---|---|---|---|---|---|
+| Mars-like crater from 24 km | 26.7, 53 | 11.3, 22 | 9.4, 19 | 8.2, 16 | 30.4, 33 | 0.02 px |
+| Lava plain from 75 m | 61.0, 126 | 29.1, 60 | 24.6, 51 | 20.6, 43 | 49.5, 60 | 0.08 px |
+| Mars-like plain, standing | 90.5, 217 | 42.4, 102 | 35.3, 85 | 28.5, 69 | 105, 153 | 0.02 px |
+@@RANGEROW@@
+The first version walked at 0.72 with nine halvings: 44.6 reads on the first view. No ray ended on the wrong side of the horizon.
+
+| View | Reads a pixel: reference | default | cheap | Split of the default | Reads a frame at 3024 x 1890, default |
+|---|---|---|---|---|---|
+| Crater from 24 km | 146 (first version 168) | 93 | 88 | finding the ground 24 %, shadow 38, sky light 27, slope and colour 11 | 0.53 G |
+| Lava plain from 75 m | 165 | 117 | 112 | 41, 29, 21, 9 | 0.67 G |
+| Mars-like plain, standing | 200 | 166 | 164 | 61, 28, 8, 3 | 0.95 G |
+@@RANGECOST@@
+
+- **What was slow was not the walk but its end.** Nine halvings (18 reads) followed every hit. The two last clearances say where the ground is; three or four secant looks find it to 0.03 pixel. On a hilly test view (`trace.test.ts`): 55 reads a ray before, 33 after.
+- **Longer steps cost nothing in accuracy** up to 1.4 times the clearance over the fall, once the end is found that way. Default 1.2.
+- **A second tracer** walks the page's pyramid of maxima (Tevs and others 2008) and climbs to coarser pages while it is high up. It cannot step over a thin crest, but needs as many reads or more. It stays as the check on the walk.
+- **Three settings** (`Scene.care`). *Reference* blends both page levels everywhere. *Default* reads the nearer level for shadow beyond the first three steps and for sky light: a sixth to a third fewer reads, light off by under 0.1 % rms. *Cheap* also takes longer shadow steps and looks four ways for the sky.
+- **Next cuts,** by size: start the walk from last frame's depth (most of a standing view's steps lie in the first metres and the skim to the horizon); keep sky light in the page, since it does not change with the view; one shadow ray for four pixels where the ground is smooth.
+- At 60 frames a second the default asks for some 30 to 60 G page reads a second at full resolution. That is more than a laptop card can spend on land alone (PRIOR). With shared shadow, stored sky light and a start from the last frame, about a third is left (DERIVED from the split; to be measured).
+
 ## 6. What we must build
 
 Counts are from the reference code. "Screen" is 3024 x 1890. **No GPU version exists and no time here is a GPU time.**
@@ -164,8 +211,9 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 | Hypsometric integral | 0.22-0.29 | 0.29-0.49 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
 | Slope, median and 95 %, wet range | 13, 29 degrees | 20, 42 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
 | River links that run uphill | 0-2.2 % | 0.1-3.3 % | 0 | over ice-carved hollows and lakes; few on the plain |
-| Difference between neighbours at a join, before blending, median and worst | 210, 340 m (11 joins) | 28, 124 m (5 joins; 7 m maps before the river fix: 1.5, 9 m) | 0 | blended over 26 km at 440 m |
-| Large-river cells found again one level finer, 440 to 55 m (`carry.ts`, 12 maps, 544 cells) | - | 86 % present; 48 % within 14 cells (0.8 km) | 100 % | **weak**: parents disagree where a river crosses their join |
+| Difference between neighbours across the blend (`join.ts`, 12 joins at six places) | before: median 98 m, 95 % 632 m, worst 1,911 m. **Now 0.0, 0.0, 0.0** | same rule | 0 | equal by construction; no step has moved into the later map either (mean step across the line where given ground ends is that of its surroundings) |
+| Large-river cells at a join that are missing in the neighbour | before 34 of 94. **Now 0 of 84** | - | 0 | |
+| Large-river cells found again one level finer within 14 cells, 0.8 km (`carry.ts 9 12`, the four maps about one mountain corner) | - | before 81 % of 779, worst 13 km. **Now 92 % of 629, worst 2.1 km** | 100 % | the rest are shifted, not lost |
 | Height change between page levels, rms | - | - | 0 | under 0.2 texel everywhere on Moon, Mars and ice, 1.0 on Earth at the 24 to 12 m step |
 | Slope variance kept between levels | - | - | same | within 8 % (Moon), 5 % (Mars), 20 % at worst (ice at 95 m, Earth at 97 m) |
 
@@ -179,28 +227,45 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 | Flat valley floors, fans, salt flats | yes |
 | Trough valleys with joining ice streams | yes |
 | Ledges of one bed along a slope | faint |
-| Cliffs with scree below | faint: slopes fail, but no separate scree |
+| Cliffs with scree below | yes, cones at chute mouths; seen only from within some 5 km, where the finest maps are read |
 | Meanders with cut-off lakes | yes, on plains |
 | Delta with splitting channels | yes, small |
 | Drowned coast, beaches only in places | yes |
 | Dunes with crest, slip face and smaller dunes riding | yes |
-| Half-buried, dusted, angular stones | yes |
+| Half-buried, dusted, angular stones of many sizes, in clusters, with sand tails | yes |
+| Bedrock showing through soil | yes |
+| Ripples that keep to wind and slope, none on slip faces | yes |
+| Ropy, slabby and blocky lava side by side, ridges with clefts, fallen roofs | yes |
 | Crater terraces, bites, peak cluster, hummocks, secondaries | yes |
 | Flooded plains with drowned craters and ridges | yes |
 | Double ridges that cut each other | yes |
-| Yardangs, pedestal and rampart craters, volcano chains | **not built** |
+| Yardangs, rampart craters, volcano chains | yes |
+| Pedestal craters, plateaus of flood lava on Earth | **not built** |
 
 ## 9. Weakest points and next pass
 
-0. **Rivers across joins.** One large-river cell in seven is not in the finer map, because two parent maps put the crossing in different places. Cure: solve the maps of a level in a fixed order of four colours, each taking its neighbours' finished crossings and divides as given. That stays the same on every machine, and also cures point 1.
-1. Neighbouring 440 m maps disagree by hundreds of metres on ridges between their rivers. Blending over 26 km hides it, at the price of softer ridges in that band. Better: fix the divides as well as the rivers from the coarser map.
-2. Speed (section 7).
-3. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
-4. Rock is one colour family per bed; `planet-elements` should supply minerals and weathering.
-5. Plants are colour only, until `planet-plants`.
-6. Not built: yardangs, scree as its own layer, rampart and pedestal craters, volcano chains and hot-spot tracks, plateaus of flood lava on Earth.
+What still gives it away, worst first:
 
-7. Faults visible in the pictures: saw-tooth rows on the steepest faces of the lava field, where one height per place cannot hold a wall; river and lake surfaces from nearby are tinted ground, not water (for `planet-ocean`); grass at a kilometre is an even speckle; a few bright dashes sit on the Martian horizon where grazing rays slip past the ground; shallow water shows as pale patches; the curves on terraces inside some craters look like contour lines.
-8. The cost-against-error curve asked for was **not obtained**: `descent.ts error <world> cost` traces fine pages far too slowly to finish here. Section 5 gives the error between levels, section 7 the streaming, but not steps against error.
+1. **Mars-like ground:** soil between the stones is one smooth skin; real soil has crusts, clods, and lag gravel sorted by wind. Stones all carry the same rock.
+2. **Lava:** seen standing, shadows between the ropes are beaded: the last of the saw-tooth rows, from relief as fine as a few texels read bilinearly (cubic reads, or ropes as a shape at the ray, would end it). Sides of some slabs are smooth and streaked, since rock faces are too coarse for them. Rubble between the drawn stones is one even lumpiness; it needs many more small solids.
+3. **Snow and ice from the air:** snow is one white with soft noise; no wind crust, avalanche tracks or dirty bands, and glaciers lack moraine lines where streams join.
+4. **Range from 7 km:** crags are bumps of one family; faces need the beds and gullies that only show from nearer than 2 km now.
+5. **Dunes at standing height:** ripples are even over tens of metres; real ones break up near footslopes and stones.
+6. **Rampart crater:** the plain round it is bare and evenly coloured; real ones are streaked and cratered.
+7. **Water** seen from near is tinted ground, for `planet-ocean`; grass at a kilometre is an even speckle, for `planet-plants`.
+
+What the model still lacks, in the order to do it:
+
+1. **A first visit is slower than before.** Four colours mean a map waits for up to four neighbours and they for theirs: views now rest on about three times as many maps (glacier view 174 against 59, range 277). Each map costs the same. Cures: ask for whole blocks of 2 x 2 (a block of four needs few more than its own four), solve one level fewer on a first visit, port the solver to Rust.
+2. Joins along the edges of the six cube sectors still fade into the coarser level. Colours could reach across once the frame of a map can hold cells of another sector.
+3. Eight per cent of large-river cells still lie more than 0.8 km from the coarser map's course, on plains where the bends are free.
+4. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
+5. Scree exists only in the finest maps, so cones appear as one comes within some 5 km.
+6. Sky light and shadow are still a third to two thirds of all reads. Shadow could be kept from the last frame, sky light kept in the page (section 5b).
+7. Plate and climate inputs, and the places of volcanoes, still use the engine's `exp`, `acos` and `sin`; they must move to `det.ts` before two machines can be promised equal rivers.
+8. Wind is plain zonal wind. Dunes, ripples, sand tails and yardangs should all read `planet-ocean`'s shared wind field.
+9. Not built: pedestal craters, plateaus of flood lava on Earth, star dunes, sorted stone rings.
+
+Older faults still there: shallow water shows as pale patches; the curves on terraces inside some craters look like contour lines.
 
 **Downloads to ask for:** one Copernicus DEM tile each of a wet range, a dry range and a plain (30 m; about 25 MB each), to run `measure.ts` on real ground; the papers in section 2.

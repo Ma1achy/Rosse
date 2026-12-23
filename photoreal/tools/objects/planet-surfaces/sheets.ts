@@ -7,10 +7,13 @@ import { Surface } from './pages.ts';
 import { FIELDS, WORLDS, macro, prepare } from './worlds.ts';
 import { crust, plain as lavaPlain } from '../planet-land/lavafield.ts';
 import { type Crater, exposure, gather } from './craters.ts';
+import { whiteCard } from '../terrain/exposure.ts';
 import { volcanoes } from '../planet-land/forms.ts';
 import { at, F, facing, find, globe, heading, stand } from './views.ts';
 
 export interface Sheet { view: () => View; exposure?: number; pct?: number; colour?: (light: Float32Array, n: number, rgb: Float32Array) => void; note: string }
+/** Exposure for bare dark ground under a sun some 27 degrees high: the light that falls is metered (terrain/exposure.ts), a stop and a half up, as one would for black rock. Starlight on a facing surface is 1 here. */
+const DARK = 2.6 / whiteCard(1, 0.45, 0);
 const coast = () => find('earth', (m, u, near) => { if (m[F.h]! < 40 || m[F.h]! > 900 || m[F.T]! < 284 || m[F.rain]! < 0.6) return -9; let sea = 0; for (const a of [0, 90, 180, 270]) sea = Math.max(sea, (near(9e3, a)[F.h]! < -5 ? 1 : 0) + (near(5e4, a)[F.h]! < -200 ? 1 : 0)); return sea + 3 * m[F.relief]!; }, 12000);
 const seaward = (u: V3) => facing('earth', u, near => -Math.max(-150, near(9e3)[F.h]!) - Math.max(-900, near(4e4)[F.h]!) * 0.3) + 35;
 const range = () => find('earth', (m, u, near) => m[F.h]! < 0 || m[F.T]! < 290 || m[F.rain]! < 0.5 ? -9 : 2 * m[F.relief]! + near(1e5, 90)[F.relief]! + near(1e5, 0)[F.relief]!, 6000);
@@ -59,13 +62,14 @@ export const SHEETS: Record<string, Sheet> = {
   'land-coast': { view: () => stand('earth', at(-52.5, 4.1), 60000, 30, -38, 50, 290, 28), note: '' },
   'land-range': { view: () => stand('earth', at(-4.35, -37.3), 7000, 35, -16, 50, 300, 24), note: '' },
   'land-dunes': { view: () => { const u = erg(); return stand('earth', u, 190, 35, -9, 50, 285, 15); }, note: '' },
-  'lava-field': { view: () => { const q = onCrust(); return stand('lava', q.u, 2.6, q.az, -9, 58, 0, 0); }, pct: 0.97, note: '' },
-  'lava-air': { view: () => { const q = onCrust(); return stand('lava', q.u, 75, q.az, -24, 52, 0, 0); }, pct: 0.97, note: '' },
-  'mars-rampart': { view: () => { const q = rampart(), b = heading(q.u, 200, 0), t = 5.2 * q.R / WORLDS.mars.R; return stand('mars', unit([q.u[0] + b[0] * t, q.u[1] + b[1] * t, q.u[2] + b[2] * t]), 4.4 * q.R, 20, -42, 48, 285, 24); }, note: '' },
+  'lava-field': { view: () => { const q = onCrust(); return stand('lava', q.u, 2.6, q.az, -9, 58, 0, 0); }, exposure: DARK, note: '' },
+  'lava-air': { view: () => { const q = onCrust(); return stand('lava', q.u, 75, q.az, -24, 52, 0, 0); }, exposure: DARK, note: '' },
+  'mars-rampart': { view: () => { const q = rampart(), b = heading(q.u, 200, 0), t = 5.2 * q.R / WORLDS.mars.R; return stand('mars', unit([q.u[0] + b[0] * t, q.u[1] + b[1] * t, q.u[2] + b[2] * t]), 3.4 * q.R, 20, -36, 48, 285, 17); }, note: '' },
   'mars-yardangs': { view: () => stand('mars', hulls(), 60, 62, -13, 55, 330, 20), note: '' },
   'mars-yardangs-ground': { view: () => stand('mars', hulls(), 2.2, 75, -2, 60, 330, 20), note: '' },
   'land-chain': { view: () => { const q = chain(false); return stand('earth', q.u, 26000, q.az, -17, 50, q.az + 95, 24); }, note: '' },
   'land-islands': { view: () => { const q = chain(true); return stand('earth', q.u, 60000, q.az, -28, 50, q.az + 100, 26); }, note: '' },
+  'land-scree': { view: () => { const m = landOf(WORLDS.earth).map(12, 0, 1929, 810); return stand('earth', fromSector(0, m.u0 + 455 * m.step, m.v0 + 440 * m.step), 60, 350, 9, 55, 235, 33); }, note: '' },
   'land-dunes-ground': { view: () => { const u = erg(); return stand('earth', u, 1.8, 35, -6, 60, 285, 17); }, note: '' },
   'land-delta': { view: () => stand('earth', at(-89.825, 42.735), 12500, 180, -46, 50, 95, 36), exposure: 7.5, note: '' },
   'land-valley': { view: () => { const q = byRiver(-4.35, -37.0, 30); return stand('earth', q.u, 24, q.az + 180, 7, 55, q.az + 100, 26); }, pct: 0.9, note: '' },

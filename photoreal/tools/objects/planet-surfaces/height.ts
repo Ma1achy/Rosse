@@ -178,7 +178,7 @@ export class Patch {
     switch (w.kind) {
       case 'earth': {
         // Making a map runs the same noise, which counts into `lost`: only this place's own share may stay.
-        const kept = lost.v, land = landOf(w), g = ground(land, d, texel, MG), sand = m[F.sand]!; let talus = 0; h = g.h;
+        const kept = lost.v, land = landOf(w), g = ground(land, d, texel, MG), sand = m[F.sand]!; let talus = 0; const buried = smooth(0.02, 0.3, sand); h = g.h;
         if (sand > 0.03 && h > 0 && texel < 200) { const { water, ice } = g, low = ground(land, d, 420, MG2); if (low.h > 0) { const k = smooth(0.03, 0.3, sand) * (1 - sat(water)) * (1 - smooth(2, 25, ice)); h = mix(h, low.h, k); for (let q = 0; q < 3; q++) g.g[q] = mix(g.g[q]!, low.g[q]!, k); g.broad = mix(g.broad, low.broad, k); g.A = mix(g.A, 0, k); } }      // a sand sea buries the valleys beneath it
         const inp = land.inputs(d), slope = len(g.g); lost.v = kept;
         if (h > 0) {
@@ -187,7 +187,7 @@ export class Patch {
           // beds: hard ones stand out of steep ground
           const col = column(s), y = h - fold(p, inp.along, inp.strain, s), b = col.beds[bedAt(col, y)]!, soft = 1 - inp.crystal, on = shown(30, texel) * smooth(0.45, 0.8, slope) * smooth(0.12, 0.4, g.broad) * soft * (1 - icy); if (on > 0) h += on * 9 * (b.hard - 0.6) * smooth(0, 3, Math.min(b.top - ((y % 3072) + 3072) % 3072, ((y % 3072) + 3072) % 3072 - b.top + b.thick));
           const vol = this.cones.length ? coneShare(this.cones, p) : 0; c[C.tint] = b.tint + 2 * vol * smooth(0.1, 0.3, vol); c[C.crystal] = Math.max(inp.crystal, smooth(0.1, 0.3, vol));
-          h += fbm(p, 22, 0.06 + 1.9 * smooth(0.35, 1.0, slope) * smooth(0.05, 0.3, g.broad) * sharp, 0.8, texel, s + 130, 0.01);
+          h += fbm(p, 22, 0.06 * (1 - 0.97 * buried) + 1.9 * smooth(0.35, 1.0, slope) * smooth(0.05, 0.3, g.broad) * sharp, 0.8, texel, s + 130, 0.01);
           { const rocky = smooth(0.3, 0.7, g.broad) * smooth(0.2, 0.5, slope) * sharp * (1 - 0.7 * wet) * (0.35 + 0.65 * Math.max(inp.crystal, 0.6 * inp.arid)); if (rocky > 0.02) h += rocky * ridges(p, 210, 15, 0.82, texel, s + 170, 3); }      // buttresses and chutes of bare rock
           downwind(d, w.R, windEast(d[2], 1) >= 0 ? 1 : -1);
           if (sand > 0) { const on = smooth(0.03, 0.35, sand); sandSea(wind.x, wind.y, 1150, smooth(0.5, 0.9, noise(p[0] / 1.3e5, p[1] / 1.3e5, p[2] / 1.3e5, s + 147)), texel, s + 140); h += on * SAND.h; lost.v += on * SAND.lost; c[C.fresh] = 0; c[C.tint] = b.tint; g.fresh = 0; c[C.damp] = 0; }
@@ -197,28 +197,30 @@ export class Patch {
           c[C.c] = wet; c[C.ice] = icy; c[C.fresh] = g.fresh; c[C.damp] = g.A > 0 ? smooth(6.5, 15, 0.35 * g.A + 0.65 * g.Aw - Math.log2(g.dx) - Math.log2(Math.max(slope, 0.03))) : 0.35;      // topographic wetness: water gathered per width over slope
         } else { h += fbm(p, 9000, 40, 0.8, Math.max(texel, 50), s + 100, 100) * smooth(0, -200, h); lost.v = 0; }
         stone = (0.16 * smooth(0.25, 0.7, slope) + 0.02 + 0.3 * sat(c[C.fresh]!) + talus * (0.35 + 0.65 * smooth(0.72, 0.6, slope))) * (1 - sat(3 * sand)) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!));
-        if (h > 0 && texel < 0.6) h += (1 - sand) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!)) * (0.045 * noise(p[0] / 0.42, p[1] / 0.42, p[2] / 0.42, s + 861) * shown(0.42, texel) + 0.02 * noise(p[0] / 0.13, p[1] / 0.13, p[2] / 0.13, s + 862) * shown(0.13, texel) + 0.09 * noise(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, s + 863));      // tussocks and clods
-        c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = sand; break;
+        if (h > 0 && texel < 0.6) h += (1 - buried) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!)) * (0.045 * noise(p[0] / 0.42, p[1] / 0.42, p[2] / 0.42, s + 861) * shown(0.42, texel) + 0.02 * noise(p[0] / 0.13, p[1] / 0.13, p[2] / 0.13, s + 862) * shown(0.13, texel) + 0.09 * noise(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, s + 863));      // tussocks and clods
+        c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = smooth(0.02, 0.3, sand); break;
       }
       case 'mars': {
         const cap = m[F.flood]!, sand = m[F.sand]!, cut = m[F.aux]!;
         h += g.h;
         if (this.links.length && rel > 0.05) h += 0.55 * valley(rel * 0.16 * (1 - cut) + 0.8 * cut * smooth(1, 0.8, cut), 4, false);
         h += (this.known ?? ridges(p, 12000, 260 * Math.max(rel, 0.03), 0.9, texel, s + 100, 40)) + fbm(p, 40, 0.5 * (0.35 + rel), 0.8, texel, s + 130, 0.01);
-downwind(d, w.R, 1); let drift = 0, bare = 0; const X = wind.x, Y = wind.y, erg = smooth(0.62, 0.86, sand); if (erg > 0) { sandSea(X, Y, 520, 0, texel, s + 140); h += erg * SAND.h; lost.v += erg * SAND.lost; }
+downwind(d, w.R, 1); let drift = 0, bare = 0, body = 0; const X = wind.x, Y = wind.y, erg = smooth(0.62, 0.86, sand); if (erg > 0) { sandSea(X, Y, 520, 0, texel, s + 140); h += erg * SAND.h; lost.v += erg * SAND.lost; }
         if (cap > 0) { const L = 260; h += cap * (L * 0.12 * Math.sin((h + 300 * noise(p[0] / 9e4, p[1] / 9e4, p[2] / 9e4, s + 61)) / L * 6.283)); }
         lost.v += lostCraterSlope(texel, g.n1, w.craters!) * (1 - cap);
         if (texel < 30) {
           const plainly = (1 - cap) * (1 - erg), slope2 = Math.min(1, rel * 2);
           // old hulls of soft rock in some plains
-          { const y = smooth(0.7, 1.1, noise(p[0] / 5.5e4, p[1] / 5.5e4, p[2] / 5.5e4, s + 148)) * plainly * smooth(0.3, 0.1, rel); if (y > 0) { const v = shown(20, texel); yardangs(X, Y, 24, s + 149); h += v * y * hull.h; bare = Math.max(bare, y * v * smooth(0.4, 2.5, hull.h)); drift = Math.max(drift, 0.5 * y * hull.foot); } }
+          { const y = smooth(0.7, 1.1, noise(p[0] / 5.5e4, p[1] / 5.5e4, p[2] / 5.5e4, s + 148)) * plainly * smooth(0.3, 0.1, rel); if (y > 0) { const v = shown(20, texel); yardangs(X, Y, 24, s + 149); h += v * y * hull.h; body = y * v * smooth(0.3, 2, hull.h); drift = Math.max(drift, 0.5 * y * hull.foot); } }
           // bedrock laid bare in patches: flat plates between joints, a hand or two above the soil; and drifts, in the lows and where wind drops them
           const n1 = flat(X / 71, Y / 63, s + 151), n2 = flat(X / 19, Y / 15, s + 152), n3 = shown(4, texel) * flat(X / 4.7, Y / 4.1, s + 153);
-          bare = Math.max(bare, plainly * smooth(0.62, 0.8, 0.75 * n1 + 0.5 * n2 + 0.16 * n3)); drift = Math.max(drift, plainly * (1 - bare) * smooth(0.5, 1.05, -0.45 * n1 + 0.7 * flat(X / 27, Y / 9.5, s + 154) + 0.2 * n3));
+          bare = Math.max(bare, plainly * (1 - body) * smooth(0.62, 0.8, 0.75 * n1 + 0.5 * n2 + 0.16 * n3)); drift = Math.max(drift * (1 - body), plainly * (1 - bare) * (1 - body) * smooth(0.5, 1.05, -0.45 * n1 + 0.7 * flat(X / 27, Y / 9.5, s + 154) + 0.2 * n3));
           if (bare > 0) {      // two sizes of plate, flat on top, a few cm thick, sand in the joints
-            for (const [S, k] of [[1.5, 0], [0.42, 1]] as const) { const v = shown(S * 0.6, texel) * bare * (k ? smooth(0.1, 0.5, n2) : 1); if (v <= 0) continue; const j2 = 0.05 * flat(X / S * 0.8, Y / S * 0.8, s + 156 + k); cells2(X / S + j2, Y / (0.75 * S) - j2, s + 155 + k * 9); const id = cell2.id, u = (id & 255) / 255, e = smooth(0.006 * S, 0.006 * S + Math.max(0.016, 1.6 * texel), cell2.edge * 0.8 * S), gone = !k && u < 0.16 ? 0.25 : 1, z = S * (0.012 + 0.03 * u * u) * gone + 0.035 * S * ((((id >>> 8) & 255) / 255 - 0.5) * cell2.x + (((id >>> 16) & 255) / 255 - 0.5) * cell2.y); h += v * (z * e - 0.006 * S * (1 - e)); if (!k) bare *= mix(1, (0.25 + 0.75 * e) * (gone < 1 ? 0.35 : 1), shown(S * 0.6, texel)); else bare *= mix(1, 0.6 + 0.4 * e, v); }
+            for (const [S, k] of [[1.5, 0], [0.42, 1]] as const) { const v = shown(S * 0.6, texel) * bare * (k ? smooth(0.1, 0.5, n2) : 1); if (v <= 0) continue; const j2 = 0.05 * flat(X / S * 0.8, Y / S * 0.8, s + 156 + k); cells2(X / S + j2, Y / (0.75 * S) - j2, s + 155 + k * 9); const id = cell2.id, u = (id & 255) / 255, e = smooth(0.006 * S, 0.006 * S + Math.max(0.016, 1.6 * texel), cell2.edge * 0.8 * S + S * (0.013 * shown(0.16 * S, texel) * flat(X / (0.16 * S), Y / (0.16 * S), s + 161) + 0.008 * shown(0.05 * S, texel) * flat(X / (0.05 * S), Y / (0.05 * S), s + 162) - 0.008)), gone = !k && u < 0.16 ? 0.25 : 1, z = S * (0.012 + 0.03 * u * u) * gone + 0.035 * S * ((((id >>> 8) & 255) / 255 - 0.5) * cell2.x + (((id >>> 16) & 255) / 255 - 0.5) * cell2.y); h += v * (z * e - 0.006 * S * (1 - e)); if (!k) bare *= mix(1, (0.25 + 0.75 * e) * (gone < 1 ? 0.35 : 1), shown(S * 0.6, texel)); else bare *= mix(1, 0.6 + 0.4 * e, v); }
             h += bare * (0.004 * flat(X / 0.16, Y / 0.16, s + 157) * shown(0.16, texel) + 0.05 * smooth(0.0, 0.5, bare)); }
           if (drift > 0) { h += 0.16 * drift; const Q = X + 1.2 * h + 0.6 * flat(X / 2.2, Y / 1.1, s + 158), v = shown(0.16, texel), v2 = shown(1.4, texel); if (v2 > 0) { const t = Q / 2.7 + 0.3 * flat(X / 9, Y / 4, s + 159), q = t - Math.floor(t); h += v2 * drift * 0.085 * (q < 0.66 ? smooth(0, 0.7, q) : smooth(1, 0.64, q)); } if (v > 0) { const t = Q / 0.17, q = t - Math.floor(t); h += v * drift * 0.008 * (q < 0.68 ? smooth(0, 0.72, q) : smooth(1, 0.66, q)); } }
+          // the hulls: beds that wind has fluted, no plates
+          if (body > 0) { h += body * (0.32 * shown(3.4, texel) * flat(X / 15, Y / 1.7, s + 163) + 0.12 * shown(1.2, texel) * flat(X / 4.5, Y / 0.6, s + 164) + 0.03 * shown(0.4, texel) * flat(X / 0.5, Y / 0.3, s + 165)); bare = Math.max(bare, 0.75 * body); }
           // how stony: the usual few per cent, far more in clusters, about young craters, and below ledges
           let k = 0.075 * Math.exp(0.7 * n1 + 0.7 * n2 + 0.8 * n3 - 0.6); for (const q of this.craters) if (q.R < 900 && q.R > 1.5 && q.left > 0.12) { const r = len(sub(p, q.c)) / q.R; if (r < 2.6) k += 0.3 * q.left * smooth(0.55, 0.95, r) * Math.exp(-Math.max(0, r - 1) / 0.42) * Math.min(1, q.R / 12) * (0.35 + 0.65 * sat(0.6 + n3)); }
           k = (k + 0.1 * slope2 * smooth(0.2, 0.8, n2)) * (1 - 0.96 * drift) * (1 - 0.6 * bare) * plainly; stone = Math.min(1, k / COVER.mars!);
