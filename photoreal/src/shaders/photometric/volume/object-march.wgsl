@@ -13,7 +13,7 @@ struct OmFrame {
   eye: vec3f, pix: f32,
   right: vec3f, width: f32,
   up: vec3f, height: f32,
-  fwd: vec3f, objects: f32,
+  fwd: vec3f, objects: f32,                       // tiles that hold an object
   step_k: f32, cut: f32, cubic: f32, dither: f32,   // step factor, light not worth a step, smooth reads, uneven start for discs (0 to 1)
 }
 @group(0) @binding(0) var<uniform> om: OmFrame;
@@ -42,6 +42,7 @@ var<private> om_reads: f32;
 var<private> om_places: f32;
 // 0 to 1, different in neighbouring pixels: turns the faint contours that equal steps leave on a disc into fine grain.
 var<private> om_dither: f32;
+var<private> om_pix: f32;     // angle between rays; smaller while a pixel sends several
 fn om_note(reads: f32) { if (OM_COUNT) { om_reads += reads; } }
 fn om_place() { if (OM_COUNT) { om_places += 1.0; } }
 
@@ -276,7 +277,7 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f
       t += max(h, 1e-5 * len);
       continue;
     }
-    let g = om_layer_gas(b, p, -d, om.pix * (t0 + t), top);
+    let g = om_layer_gas(b, p, -d, om_pix * (t0 + t), top);
     if (g.a <= 0.0) {
       om_from = -1.0;
       om_entered = true;
@@ -381,7 +382,7 @@ fn om_pull(K: f32, p: vec3f) -> f32 { let r2 = dot(p, p); return K / (r2 * r2 * 
 //   4 cells along x y z (finest), levels      5 colour of channel 0, opacity's share in red
 //   6 colour of channel 1, in green           7 colour of channel 2, in blue
 //   8 opacity, tint of the second page (rgb gains)
-//   10.. per table: first index cell x y z, -
+//   10.. per table: first index cell x y z, -        15 light packed round the star at the centre, its radius
 // A table's entry is a skip distance, or: brick number (24 bits), whether a second page follows (bit 24), the brick's level (bits 26-28), OM_FULL.
 // Sample places lie on spheres round the eye, the same for every pixel, and each sphere reads the volume with its own small offset. The offsets
 // follow a tent, so the mean of the linear reads is the cubic B-spline: smooth pictures for one read a place, with no grain and nothing to settle.
@@ -410,7 +411,7 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let kap = vec3f(c0.w, c1.w, c2.w);
   let tint = om_rec[b + 8u];
   // Level whose cell is as wide as the pixel where the ray enters; between two levels, each sphere picks one, in proportion.
-  let want = clamp(log2(max(om.pix * max(ta, 1e-3) * 1.2, 1.0)), 0.0, N.w - 1.0);
+  let want = clamp(log2(max(om_pix * max(ta, 1e-3) * 1.2, 1.0)), 0.0, N.w - 1.0);
   let base = u32(want);
   let part = want - f32(base);
   let cell = exp2(want);
@@ -418,8 +419,15 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   var i = u32(ceil(ta / ds - 0.5));
   let texels = vec3f(textureDimensions(om_atlas));
   let across = vec3u(textureDimensions(om_atlas)) / 10u;
+  // The peak round the star is a small Gaussian, one event at its own depth.
+  let star = om_rec[b + 15u];
+  let ts = -dot(o0, d0);
+  let off = o0 + ts * d0;
+  let s2 = star.w * star.w + 0.25 * om_pix * om_pix * ts * ts;
+  var peak = select(0.0, exp(-min(0.5 * dot(off, off) / s2, 60.0)) / (OM_TAU * s2), ts > 0.0 && star.w > 0.0);
   for (var n = 0u; n < 400u; n++) {
     let t = (f32(i) + 0.5) * ds;
+    if (peak > 0.0 && t > ts) { o.c += o.tr * star.xyz * tint.yzw * peak; peak = 0.0; }
     if (t >= tb) { break; }
     let coarse = part > 0.0 && fract(f32(i) * 0.7548777) < part;
     let level = base + select(0u, 1u, coarse);
@@ -458,11 +466,11 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
     let v = e * om_scale[2u * num];
     var j = v.x * c0.xyz + v.y * c1.xyz + v.z * c2.xyz;
     if ((slot & 0x1000000u) != 0u) {
-      // The second page, light scattered by dust, sits in the next brick, times the square of the distance to the star at the centre.
+      // The second page, light scattered by dust, sits in the next brick; the finest level keeps it times the square of the distance to the star.
       let f = textureSampleLevel(om_atlas, om_lin, (om_home(num + 1u, across) + local) / texels, 0.0);
       om_note(1.0);
       let from_star = o0 + (t + mid) * d0;
-      j += (f * om_scale[2u * num + 2u]).xyz * tint.yzw / (dot(from_star, from_star) + 2.25);
+      j += (f * om_scale[2u * num + 2u]).xyz * tint.yzw / select(1.0, dot(from_star, from_star) + 2.25, level + up == 0u);
     }
     om_thin(&o, j, kap * (v.w * tint.x), len, t + mid);
     if (om_done(&o)) { break; }
@@ -566,18 +574,18 @@ fn om_sheet_side(b: u32, o: ptr<function, OmSum>, o0: vec3f, d0: vec3f, ta: f32,
       let to = select(-1.0, 1.0, tq - at > at - tp) * min(1.2 * (thin + lag), 0.3 * (tq - tp));
       let m = clamp(at + to, mix(tp, tq, 0.05), mix(tp, tq, 0.95));
       let C = om_sheet_knot(b, o0 + m * d0, px, true);
-      if (C.f * P.f > 0.0) { om_sheet_piece(o, P, C, m - tp, 0.5 * (m + tp), px, lag, c0, c1); P = C; tp = m; }
-      else { om_sheet_piece(o, C, Q, tq - m, 0.5 * (m + tq), px, lag, c0, c1); Q = C; tq = m; }
+      if (C.f * P.f > 0.0) { om_sheet_piece(o, P, C, m - tp, 0.5 * (m + tp), px, lag, c0, c1, A.y); P = C; tp = m; }
+      else { om_sheet_piece(o, C, Q, tq - m, 0.5 * (m + tq), px, lag, c0, c1, A.y); Q = C; tq = m; }
     }
-    om_sheet_piece(o, P, Q, tq - tp, 0.5 * (tp + tq), px, lag, c0, c1);
+    om_sheet_piece(o, P, Q, tq - tp, 0.5 * (tp + tq), px, lag, c0, c1, A.y);
     t = u;
     K = next;
   }
 }
-fn om_sheet_piece(o: ptr<function, OmSum>, P: OmKnot, Q: OmKnot, len: f32, t: f32, px: f32, lag: f32, c0: vec3f, c1: vec3f) {
+fn om_sheet_piece(o: ptr<function, OmSum>, P: OmKnot, Q: OmKnot, len: f32, t: f32, px: f32, lag: f32, c0: vec3f, c1: vec3f, inner: f32) {
   let w = sqrt(0.16 * px * px + 0.5 * (P.wide + Q.wide));
   if (min(abs(P.f), abs(Q.f)) > 5.0 * w + lag && P.f * Q.f > 0.0) { return; }
-  let e = len / (P.r * Q.r) * 0.0397887358;
+  let e = len / max(P.r * Q.r, 0.25 * inner * inner) * 0.0397887358;     // the floor only guards rays through the very centre
   om_thin(o, (c0 * (om_layer_mean(P.f + lag, Q.f + lag, w) * (P.ha + Q.ha)) + c1 * (om_layer_mean(P.f, Q.f, w) * (P.o3 + Q.o3))) * e, vec3f(0.0), 1.0, t);
 }
 fn om_sheet(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
@@ -586,7 +594,7 @@ fn om_sheet(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let ts = -dot(o0, d0);
   let near = o0 + ts * d0;
   let nn = dot(near, near);
-  let room = 2.0 * om.pix * max(ts, 0.0) + 0.02 * A.x;
+  let room = 2.0 * om_pix * max(ts, 0.0) + 0.02 * A.x;
   let hi = A.z + room;
   if (nn >= hi * hi) { return o; }
   let lo = max(A.y - room, 0.0);
@@ -601,7 +609,9 @@ fn om_sheet(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
 // Light, what still shows behind, and the depth of the light (scene units). Below six pixels across the radius the object turns into a
 // Gaussian that holds the same light, and at three it is only that; smaller still, it belongs to the pass that draws points.
 struct OmHit { c: vec3f, t: f32, tr: vec3f, w: f32 }
+const OM_SMALL: f32 = 40.0;
 fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
+  om_pix = om.pix;
   let b = id * OM_ROWS;
   let c = om_rec[b];
   let X = om_rec[b + 1u];
@@ -611,7 +621,7 @@ fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
   let mid = -dot(rel, dir);
   let miss = rel + mid * dir;
   let nn = dot(miss, miss);
-  let px = om.pix * max(mid, 1e-9);
+  let px = om_pix * max(mid, 1e-9);
   var hit = OmHit(vec3f(0.0), max(mid, 0.0) * X.w, vec3f(1.0), 0.0);
   let inside = dot(rel, rel) < Y.w * Y.w;
   if (!inside && (mid <= 0.0 || nn > (Y.w + 4.0 * px) * (Y.w + 4.0 * px))) { return hit; }
@@ -624,10 +634,34 @@ fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
   let Z = cross(X.xyz, Y.xyz);
   let o0 = vec3f(dot(rel, X.xyz), dot(rel, Y.xyz), dot(rel, Z));
   let d0 = vec3f(dot(dir, X.xyz), dot(dir, Y.xyz), dot(dir, Z));
+  // A small disc gets more rays a pixel, about forty across its radius, since its light crowds to the centre. A small volume gets as many
+  // as keep the rays no wider apart than its coarsest cells. Shells smooth themselves.
+  let kind = u32(c.w);
+  var need = 1.0;
+  if (kind == OM_LAYER) { need = OM_SMALL * px / Y.w; } else if (kind == OM_BRICKS) { need = px * exp2(1.0 - om_rec[b + 4u].w); }
+  let many = select(u32(clamp(ceil(need), 1.0, 7.0)), 1u, inside);
+  if (many > 1u) {
+    let n = f32(many);
+    om_pix = om.pix / n;
+    var sum = OmSum(vec3f(0.0), vec3f(0.0), vec2f(0.0));
+    for (var k = 0u; k < many * many; k++) {
+      let q = ((vec2f(f32(k % many), f32(k / many)) + 0.5) / n - 0.5) * om.pix;
+      let e = normalize(dir + q.x * om.right + q.y * om.up);
+      let l = vec3f(dot(e, X.xyz), dot(e, Y.xyz), dot(e, Z));
+      var s: OmSum;
+      if (kind == OM_LAYER) { s = om_layer(b, o0, l); } else { s = om_bricks(b, o0, l); }
+      sum.c += s.c;
+      sum.tr += s.tr;
+      sum.at += s.at;
+    }
+    let w = 1.0 / (n * n);
+    om_pix = om.pix;
+    return OmHit(hit.c + show * w * sum.c, select(hit.t, sum.at.x / max(sum.at.y, 1e-30) * X.w, sum.at.y > 0.0), mix(vec3f(1.0), w * sum.tr, show), w * sum.at.y);
+  }
   var s: OmSum;
-  switch (u32(c.w)) {
-    case 1u: { s = om_layer(b, o0, d0); }
-    case 2u: { s = om_bricks(b, o0, d0); }
+  switch kind {
+    case OM_LAYER: { s = om_layer(b, o0, d0); }
+    case OM_BRICKS: { s = om_bricks(b, o0, d0); }
     default: { s = om_sheet(b, o0, d0); }
   }
   hit.c += show * s.c;

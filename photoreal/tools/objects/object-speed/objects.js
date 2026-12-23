@@ -30,7 +30,7 @@ export class Objects {
     // Bricks
     if (jet) {
       const h = o.jet = await get(base + 'data/jet.json'); o.index = texture(d, h.index, 'r32uint', 0, '3d'); d.queue.writeTexture({ texture: o.index }, await buf('data/jet-index.bin'), { bytesPerRow: 4 * h.index[0], rowsPerImage: h.index[1] }, h.index);
-      o.atlas = texture(d, h.atlas, 'rgba8unorm', 0, '3d'); d.queue.writeTexture({ texture: o.atlas }, await buf('data/jet-atlas.bin'), { bytesPerRow: 4 * h.atlas[0], rowsPerImage: h.atlas[1] }, h.atlas); o.scale = buffer(d, await buf('data/jet-scale.bin'), F.STORAGE);
+      o.atlas = texture(d, h.atlas, 'rgba8unorm', 0, '3d'); d.queue.writeTexture({ texture: o.atlas }, new Uint8Array(await new Response((await fetch(base + 'data/jet-atlas.gz')).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), { bytesPerRow: 4 * h.atlas[0], rowsPerImage: h.atlas[1] }, h.atlas); o.scale = buffer(d, await buf('data/jet-scale.bin'), F.STORAGE);
     } else { o.index = texture(d, [1, 1, 1], 'r32uint', 0, '3d'); o.atlas = texture(d, [1, 1, 1], 'rgba8unorm', 0, '3d'); o.scale = buffer(d, new Float32Array(8), F.STORAGE); }
     // Shells
     const sj = await get(base + 'data/shell.json'); o.shells = shells.map(f => sj.find(s => f.endsWith(s.file))); const S = o.shells[0] ?? { width: 1, height: 1 };
@@ -81,13 +81,13 @@ export class Objects {
     const { P, unit: u } = x, r = new Float32Array(4 * ROWS);
     r.set([...at.map(v => v / size), 1, ...X, size, ...Y, 1.25 * P.rd / u, ...total, spread, P.rd / u, P.rin / u, P.hr, P.tau, P.tex, P.heat, P.dtex, .26, P.lit, P.spot_T, P.line, x.t % TAU, x.i, 2 * x.i, 2 * x.i, x.steep, x.low, 1 / x.span, TAU / this.cols, 0, P.bh > 0 ? P.M / u : 0, P.levels > 2 ? 1 : 0, 0, 0, P.phi_i, P.r_i / P.rd, P.spot_T > 0 && P.bulge > 0 ? 1 : 0, 0, x.fine0 ?? 0, x.fineRow ?? 0, x.j.span / this.loopDims[0], .5 / this.loopDims[2] + dimsShift(this)]); return r;
   }
-  bricks({ at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
+  bricks({ total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
     const h = this.jet, r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => h.total[0] * colours[0][c] + h.total[1] * colours[1][c] + h.total[2] * colours[2][c] + h.total[3 + c] * tint[c]);
-    r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...g, Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); return r;
+    r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...(total ?? g), spread ?? Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); r.set([...h.core, h.core_radius], 60); return r;
   }
-  sheet(i, { at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours }) {
+  sheet(i, { total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours }) {
     const s = this.shells[i], r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => colours[0][c] + colours[1][c]);
-    r.set([...at.map(v => v / size), 3, ...X, size, ...Y, 1.04 * s.most, ...g, s.mean / Math.sqrt(3), s.mean, s.least, s.most, .002, ...colours[0], 0, ...colours[1], 0, i, s.n, 0, 0]); return r;
+    r.set([...at.map(v => v / size), 3, ...X, size, ...Y, 1.04 * s.most, ...(total ?? g), spread ?? s.mean / Math.sqrt(3), s.mean, s.least, s.most, .002, ...colours[0], 0, ...colours[1], 0, i, s.n, 0, 0]); return r;
   }
   /** cam: eye f r u pix w h. Which objects each tile of 16 pixels must look at is found here, nearest first. */
   view(cam, records, { step = 1, cut = .004, cubic = 1, dither = 1, every = 1, steps = {} } = {}) {
@@ -99,16 +99,17 @@ export class Objects {
       else if (z < -R) continue;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lists[y * tw + x].push(i);
     }
-    const jobs = []; lists.forEach((l, t) => { for (let k = 0; k < l.length || k === 0 && false; k += 6) jobs.push([t % tw, Math.floor(t / tw), l.slice(k, k + 6), k]); });
-    const a = new Uint32Array(8 * Math.max(1, jobs.length)); jobs.forEach(([x, y, l, k], q) => { a.set([x | y << 12 | (k ? 1 << 31 : 0), l.length, ...l], 8 * q); });
+    // Words: four a tile (place, where its list starts, how many), then the lists.
+    const jobs = []; lists.forEach((l, t) => { if (l.length) jobs.push([t % tw | Math.floor(t / tw) << 12, l]); });
+    let next = 4 * Math.max(1, jobs.length); const a = new Uint32Array(next + jobs.reduce((n, j) => n + j[1].length, 0)); jobs.forEach(([at, l], q) => { a.set([at, next, l.length], 4 * q); a.set(l, next); next += l.length; });
     const all = new Float32Array(4 * ROWS * records.length); records.forEach((r, i) => all.set(r, 4 * ROWS * i));
-    const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, records.length, step, cut, cubic, dither);
+    const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, jobs.length, step, cut, cubic, dither);
     if (!this.out || this.outN !== w * h) { this.out?.destroy(); this.out = d.createBuffer({ size: 32 * w * h, usage: F.STORAGE | F.COPY_SRC | F.COPY_DST }); this.outN = w * h; this.bind = null; }
     for (const [k, v] of [['rec', all], ['tiles', a]]) if (!this[k] || this[k].size < v.byteLength) { this[k] = buffer(d, v, F.STORAGE); this.bind = null; } else d.queue.writeBuffer(this[k], 0, v);
     d.queue.writeBuffer(this.frame, 0, f); this.jobs = jobs.length; this.size = [w, h];
     this.bind ??= d.createBindGroup({ layout: this.pMarch.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), { buffer: this.tiles }, { buffer: this.out }, this.loop.createView({ dimension: '2d-array' }), { buffer: this.fine }].map((resource, binding) => ({ binding, resource })) });
   }
-  march(p) { p.setPipeline(this.pMarch); p.setBindGroup(0, this.bind); for (let j = 0; j < this.jobs; j += 65535) p.dispatchWorkgroups(Math.min(65535, this.jobs - j), 1); }
+  march(p) { p.setPipeline(this.pMarch); p.setBindGroup(0, this.bind); if (this.jobs) p.dispatchWorkgroups(Math.min(256, this.jobs), Math.ceil(this.jobs / 256)); }
   async read() { const { d } = this, r = d.createBuffer({ size: this.out.size, usage: F.MAP_READ | F.COPY_DST }), e = d.createCommandEncoder(); e.copyBufferToBuffer(this.out, 0, r, 0, r.size); d.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ); const a = new Float32Array(r.getMappedRange().slice(0)); r.destroy(); return a; }
 }
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

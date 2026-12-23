@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Object march timing</title>
+<style>body{font:15px/1.5 system-ui;margin:2rem auto;max-width:62rem;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{padding:.25rem .6rem;text-align:right;border-bottom:1px solid #8884}td:first-child,th:first-child{text-align:left}pre{white-space:pre-wrap;user-select:all}</style>
+<h1>Object march: time on this graphics card</h1><p id="say">Loading.</p><table id="t"></table><h2>To paste back</h2><pre id="out"></pre>
+<script type="module">
+import * as O from './objects.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') ?? 3024), H = +(q.get('h') ?? 1890), N = +(q.get('n') ?? 24), say = s => { document.querySelector('#say').textContent = s; console.log('say ' + s); }, rows = [];
+const C = O.LINES, SHELL = [[.8, .05, .1], [.03, .5, .3]];
+try {
+  const d = await O.device(), info = d.name_ || 'unnamed card'; say(info);
+  const make = o => O.Objects.make(d, './', { shells: ['data/shell0.bin'], ...o }), S = await make({ discs: ['disc'] }), Q = await make({ discs: ['hole'], jet: false, shells: [] });
+  const qs = d.time && d.createQuerySet({ type: 'timestamp', count: 4 }), rb = qs && d.createBuffer({ size: 64, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
+  // One frame: the flow maps where a disc moves, then the march. Two passes, each with its own clock.
+  const frame = async (o, disc, t) => {
+    const e = d.createCommandEncoder(), at = k => qs ? { timestampWrites: { querySet: qs, beginningOfPassWriteIndex: k, endOfPassWriteIndex: k + 1 } } : {}; if (disc) for (const x of o.discs) o.turn(x, t);
+    let p = e.beginComputePass(at(0)); if (disc) for (const x of o.discs) o.bakeFlow(p, x); p.end(); p = e.beginComputePass(at(2)); o.march(p); p.end(); let r;
+    if (qs) { r = d.createBuffer({ size: 32, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }); e.resolveQuerySet(qs, 0, 4, rb, 0); e.copyBufferToBuffer(rb, 0, r, 0, 32); }
+    const t0 = performance.now(); d.queue.submit([e.finish()]); await d.queue.onSubmittedWorkDone(); const wall = performance.now() - t0; if (!qs) return [NaN, wall];
+    await r.mapAsync(GPUMapMode.READ); const v = new BigInt64Array(r.getMappedRange().slice(0)); r.destroy(); return [Number(v[1] - v[0]) / 1e6, Number(v[3] - v[2]) / 1e6];
+  };
+  const mid = a => a.sort((x, y) => x - y)[a.length >> 1], cost = async (name, o, cam, recs, disc) => {
+    const row = [name]; for (const [set, s] of Object.entries({ reference: { step: .5 }, default: {}, cheap: { step: 1.5, cut: .01 } })) { o.view(cam, recs, s); const a = [], b = []; for (let i = 0; i < N + 4; i++) { const [x, y] = await frame(o, disc, .02 * i); if (i > 3) { a.push(x); b.push(y); } } row.push(mid(b)); if (set === 'default') row.bake = disc ? mid(a) : 0; }
+    rows.push(row); document.querySelector('#t').innerHTML = '<tr><th>Object<th>Reference, ms<th>Default, ms<th>Cheap, ms<th>Flow maps, ms' + rows.map(r => `<tr><td>${r[0]}` + [...r.slice(1), r.bake].map(v => `<td>${v.toFixed(2)}`).join('')).join('');
+    document.querySelector('#out').textContent = JSON.stringify({ card: info, clock: qs ? 'timestamps' : 'wall', size: [W, H], frames: N, rows: rows.map(r => ({ name: r[0], reference: +r[1].toFixed(3), default: +r[2].toFixed(3), cheap: +r[3].toFixed(3), flow: +r.bake.toFixed(3) })) }); say(`${info}: ${name} done`);
+  };
+  const D = S.discs[0], dir = [.55, -.75, .35], L = Math.hypot(...dir), cam = (R, px, at = [0, 0, 0]) => { const fov = 40, pix = 2 * Math.tan(fov * Math.PI / 360) / W, z = R / pix / px; return O.camera(dir.map((v, i) => at[i] + v / L * z), at, fov, W, H); };
+  const jet = Math.hypot(...S.jet.cells) / 2, sh = 1.04 * S.shells[0].most, kinds = [['Feeding disc', 1.25 * D.P.rd, () => S.layer(D), true], ['Jet', jet, () => S.bricks({ colours: C }), false], ['Remnant', sh, () => S.sheet(0, { colours: SHELL }), false]];
+  for (const [n, R, rec, disc] of kinds) for (const [w, px] of [['fills the view', W * .5], ['300 px', 150], ['30 px', 15], ['point', 1]]) await cost(`${n}, ${w}`, S, cam(R, px), [rec()], disc);
+  // The view from beside a hole, bent light included, at the full size.
+  { const c = Q.discs[0].cam; await cost('Disc round a black hole, near', Q, { ...c, eye: c.eye, w: W, h: H, pix: c.pix * c.w / W }, [Q.layer(Q.discs[0])], true); }
+  // Hundreds at once: 100 of each kind, 6 to 40 pixels across.
+  { let k = 7; const u = () => (k = k * 16807 % 2147483647) / 2147483647, c = cam(1, 400), pix = c.pix, z = Math.hypot(...c.eye), recs = [];
+    for (let i = 0; i < 300; i++) { const px = 3 + 17 * u() ** 2, R = px * pix * z, x = (u() - .5) * W * .95 * pix * z, y = (u() - .5) * H * .95 * pix * z, at = [0, 1, 2].map(a => x * c.r[a] + y * c.u[a]); recs.push(i % 3 === 0 ? S.layer(D, { at, size: R / 1.25, total: [1, 1, 1], spread: .5 }) : i % 3 === 1 ? S.bricks({ at, size: R / jet, colours: C }) : S.sheet(0, { at, size: R / sh, colours: SHELL })); }
+    await cost('300 small ones together', S, c, recs, true); }
+  say(`${info}: finished`); window.done = true;
+} catch (e) { say('Stopped: ' + (e.stack ?? e)); window.done = true; }
+</script>
