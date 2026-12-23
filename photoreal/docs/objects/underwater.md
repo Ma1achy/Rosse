@@ -64,7 +64,7 @@ A place is numbers: depth, waves over it, grain, gravity, temperature, kind of r
 
 ## 4. Bands
 
-Nothing is stored as a colour. `--band nir` (700 to 900 nm) and `--band uv` (300 to 400 nm) redo only the light; shape, waves and nets stay. Expected and seen: in near infrared the water is black beyond a metre or two and reef algae are bright; in ultraviolet clear water carries far and the bottom is dull. Screen mapping: the long third of the band is red, the middle green, the short blue. **Thermal infrared:** water is opaque within a tenth of a millimetre, so a picture there is one even glow at the temperature of the water touching the lens; no picture is drawn. **Radio:** the same within millimetres to centimetres in salt water. **Missing:** reflectance outside 350 to 900 nm; the curves in `matter.rs` are PRIOR in shape and level.
+Nothing is stored as a colour. `--band nir` (700 to 900 nm) and `--band uv` (300 to 400 nm) redo only the light; shape, waves and nets stay. Seen in `bands.png` (300 to 400 nm above, visible in the middle, 700 to 900 nm below): in ultraviolet the water is pale with its own scattered light, sand and nets still show, corals are dark; in near infrared light is gone within a few metres, only the shortest part of the band is left, and the near flakes outshine the reef. Screen mapping: the long third of the band is red, the middle green, the short blue. **Thermal infrared:** water is opaque within a tenth of a millimetre, so a picture there is one even glow at the temperature of the water touching the lens; no picture is drawn. **Radio:** the same within millimetres to centimetres in salt water. **Missing:** reflectance outside 350 to 900 nm; the curves in `matter.rs` are PRIOR in shape and level.
 
 ## 5. Cost at 3024 x 1890, as counts
 
@@ -146,7 +146,7 @@ Each round: draw, look at size, write the worst faults, fix the cause.
 | 5 | rows and contour lines on rock, sand like cloth, a line where nets change | lattice turned off the axes; relief between 1 mm and 5 cm added; larger near net |
 | 6 | black slits under lamps, stones hovering, outlines | rays stopped 3 to 4 cm inside the rock; stones did not know of the scour round rocks; bumps changed sign from cell to cell. Found with `--probe`, held by the test `a_ray_stops_at_the_skin` |
 | 7 | bare reef, empty green water | corals, kelp and small life of `cloud/reef-life` on this floor |
-| 8 | sweet-shop mixture, flat plates of sponge, straight step in the sand, river as olive soup | kinds clump; that sponge left out; stored rock made exact within 1.75 m; brown matter instead of silt |
+| 8 | sweet-shop mixture, flat coloured discs, straight step in the sand, river as olive soup | kinds clump; sun-cup corals never grown so coarsely that they lose their cups; stored rock made exact within 1.75 m; brown matter instead of silt |
 
 ## 8. What still gives each picture away
 
