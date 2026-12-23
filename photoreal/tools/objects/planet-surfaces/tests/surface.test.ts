@@ -1,4 +1,4 @@
-// node --test tests/        Known limits and measured numbers. Each test says what it leans on.
+// node --test "tests/*.test.ts"        Known limits and measured numbers. Each test says what it leans on.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { type V3, NOISE_G2, Rand, basis, fbm, lost, mad, ng, noise, noiseAt, normalCdf, normalQuantile, scale, sector, su, sv, fromSector, unit, len } from '../core.ts';
