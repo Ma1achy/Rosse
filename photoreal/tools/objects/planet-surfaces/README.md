@@ -14,7 +14,7 @@ Design, sources and results: `photoreal/docs/objects/planet-surfaces.md`. Pictur
 | `measure.ts`, `charts.py`, `tests/` | numbers beside real bodies, charts, tests |
 
 ```sh
-node --test tests/
+node --test "tests/*.test.ts"
 node draw.ts mars-ground --scale 0.25 --spp 1 --out out    # draft; leave the options off for full size
 node measure.ts slopes moon                                # also counts, heights, albedo, zoom
 ```

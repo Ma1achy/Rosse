@@ -148,7 +148,7 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 
 ## 9. Results of the reference code
 
-`node --test tests/` runs 26 tests; all pass. `node measure.ts ...` prints the table.
+`node --test "tests/*.test.ts"` runs 26 tests; all pass. `node measure.ts ...` prints the table.
 
 | Quantity | Generated | Measured | |
 |---|---|---|---|
@@ -156,16 +156,38 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 | Mars craters over 1 km | 514,000 | 384,343 (Robbins and Hynek 2012, ABSTRACT) | same |
 | Median slope at 17 m, lunar highland and mare | 7.4, 2.4 degrees | 7.5, 2.0 (Rosenburg et al. 2011, ABSTRACT) | not tuned to |
 | Mars northern plains at 1 km | 0.2 degrees | under 0.5 (Aharonson et al. 2001, ABSTRACT) | |
-| Growth of height difference with distance, 30-300 km | exponent 0.64 Earth, 0.65 Mars | 0.5 (Landais et al. 2018, ABSTRACT) | too smooth at the small end |
+| Growth of height difference with distance, 30-300 km | exponent 0.66 Earth, 0.65 Mars | 0.5 (Landais et al. 2018, ABSTRACT) | too smooth at the small end |
 | Earth: land share, mean land, mean sea floor | 0.27, 630 m, -4000 m | 0.29, 840 m, -3000 to -4000 (SECONDHAND) | land share is set, the rest is not |
 | Mountain slopes, Earth, median at 17 m | 22 degrees, 95 % under 37 | threshold 30-40 (SECONDHAND) | |
 | Geometric albedo 0.55 micron: Moon, Mars, icy | 0.155, 0.16, 0.57 | 0.12, 0.17, 0.67 (SECONDHAND; Europa PRIOR) | material scale set to land near |
 | Bond albedo: Moon, Mars, icy, Earth | 0.09, 0.20, 0.60, 0.28 | 0.11, 0.25, 0.68 or 0.42, 0.306 | rough mean of four bands |
 | Earth geometric albedo | 0.18 | 0.434 | **miss**: our stand-in clouds send light out evenly, not back |
 | Lunar noon, end of night | 387, 95 K | about 400, under 100 (ABSTRACT) | |
-| Ground brightness as pixels grow from 20 to 600 m | Moon 0.5-1.5 %, Mars 0.4-1 %, ice 4-8 %, Earth mountains 5-11 % | 0 | change of the mean |
+| Ground brightness as pixels grow from 20 to 600 m | largest change: Mars 0.6 %, Moon 2 %, ice 8 %, Earth mountains 10 % | 0 | two sun and view angles each |
+| Sea with sun glitter, one ray a pixel against 64 rays with eight times finer waves | total light within 2.5 %, blocks of 40 x 16 pixels within 6 % rms | 0 | compared after the display curve was undone roughly; sheet `glint-check` |
 | 32-bit noise at 1.7 cm on an Earth-sized body | error under 0.002 with cell and remainder apart; over 0.5 without | - | of a unit-size wave |
 
 **Exact in the reference:** crater draw, order of overlap, page keys, conservation of slope variance, Planck light, glint for normally distributed slopes, wave slope split. **Approximate:** every shape profile; river valleys carved by distance, not by water balance, so a valley floor can run uphill between two link points; ambient light from five horizon directions; one bounce of light off nearby ground; ground is one height per direction (no overhangs or caves).
 
 **A result worth keeping:** on the day side of a lava world the melt looks like dark rock to the eye. At noon under this star its glow is 4 % of the light it reflects at 0.55 micron and 25 % at 0.65; it passes the reflected light near 0.8 micron and is over 200 times brighter at 2.2 (DERIVED, crust and cracks as generated). It shines to the eye at night and near the terminator.
+
+**Steps counted while drawing** (1600 x 1000, no reuse of the last frame): camera march 2-6 steps a ray for globes, 7-14 from orbit, 18-30 from 25 m to 1500 m, 50-56 at standing height; shadow march 1-12, 11-30, 23-59 and about 45-60 steps a point. Lava near the terminator needs 75. These are the reason for the last-frame start and for baked sun visibility.
+
+## 10. Weakest points
+
+1. **Nothing was READ.** Every outside number is from search text or memory. First to check: the crater polynomials, the lunar soil numbers, the reflectance spectra, the wave spectrum constants.
+2. **Page demand at the ground is the main risk.** See the page counts below. The pool, the bake rate and the parent-reuse trick must be tried on the GPU first.
+3. **Earth from space.** Clouds are flat stand-ins; geometric albedo is less than half the measured one. The atmosphere job must replace them.
+4. **Land forms.** Rivers have no water balance, lakes do not fill, plates do not drift, coasts have no cliffs or deltas, forests are colour and not trees. Mars's volcanoes and rift are placed by hand in the maps, not drawn from a population.
+5. **One height per direction.** Rock sides are stretched (visible in `mars-down` at 2 m); no arches, caves or overhanging ice. A distance field in a node is the next addition if wanted.
+6. **Crater counts between 2 and 10 km** on the Moon are about half the mapped ones; secondary craters are not modelled.
+7. **Lava light on nearby ground** is missing. Level ground beside a level lake gets none directly, but walls and plumes would.
+8. **Costs are counts, not timings.**
+
+## 11. Downloads to ask for
+
+Sizes and licences not checked. USGS spectral library (selected spectra), RELAB lunar soils, Pope and Fry water table, LOLA and MOLA height grids at low resolution and one high-resolution strip each, Robbins crater tables, LROC soil-law maps, ETOPO at 1 degree, a Europa height strip. Papers: Dick et al. 2009, Benyoub and Dupuy 2024, Bruneton et al. 2010, Elfouhaily et al. 1997, Rosenburg et al. 2011, Fassett and Thomson 2014, Hayne et al. 2017.
+
+## 12. Sources
+
+arXiv: 1805.11249, 2201.05636, 2303.17736, 2309.03861, 1902.07746, 1711.00977, 2407.02215 (Benyoub and Dupuy), 2608.17390, 2410.18026, 2210.05456, 1904.00120, 2308.05717. Others by name and year in the tables; all through search text on 23 Dec 2026.
