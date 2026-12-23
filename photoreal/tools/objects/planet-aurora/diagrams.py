@@ -1,6 +1,6 @@
 """Checks: field lines of every preset, and Earth's oval in other bands. usage: python diagrams.py outdir"""
 import sys, numpy as np, field as F, wind as W, globe as Q
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+import matplotlib; matplotlib.use('Agg'); import matplotlib.colors, matplotlib.pyplot as plt
 def lines(o):
     cases = [('Earth', 'earth', 2., 11), ('Mercury', 'mercury', 14., 3), ('Jupiter', 'jupiter', .08, 9), ('Saturn', 'saturn', .025, 9), ('Uranus', 'uranus', .006, 9), ('Neptune', 'neptune', .0024, 9), ('Ganymede', 'ganymede', None, 3), ('Mars (crust only)', None, 1., 1.7)]
     fig, ax = plt.subplots(2, 4, figsize=(20, 10.6), facecolor='#0b0d12')
@@ -19,11 +19,11 @@ def lines(o):
     fig.suptitle('Field lines in the plane of the spin axis (white) and the magnetic axis. Blue lines close, amber lines go far out. Planet radius = grey disc.', color='#c9ced8', fontsize=13, x=.01, ha='left'); fig.tight_layout(); fig.savefig(f'{o}/field-lines.png', dpi=100, facecolor=fig.get_facecolor()); plt.close(fig)
 def bands(o):
     """One storm oval from above the pole in five bands. Radio starts high above: f = 28 B kHz (B in microtesla), so each height sings one note."""
-    g, h = F.PRESETS['earth']; b = dict(g=g, h=h, R=6371.); st = np.array([.3, .9, -.4]); st /= np.linalg.norm(st); M, _, _ = Q.oval_map(b, st, W.substorm(1500., 0.), 7, colat=24., width=8., flux=60., energy=6., t=1500.); n = 1000; y, x = np.mgrid[1:-1:n*1j, -1:1:n*1j] * .72; z = np.sqrt(np.maximum(1 - x*x - y*y, 0)); lon, lat = np.arctan2(x, -y) % (2*np.pi) - np.radians(75), np.arcsin(z); f, E = Q.bil(M[..., 0], lon % (2*np.pi), lat), 2**Q.bil(M[..., 1], lon % (2*np.pi), lat)
+    g, h = F.PRESETS['earth']; b = dict(g=g, h=h, R=6371.); st = np.array([.3, .9, -.4]); st /= np.linalg.norm(st); M, _, _ = Q.oval_map(b, st, W.substorm(1500., 0.), 7, colat=24., width=8., flux=60., energy=6., t=1500.); n = 1000; y, x = np.mgrid[1:-1:n*1j, -1:1:n*1j] * .56; z = np.sqrt(np.maximum(1 - x*x - y*y, 0)); lon, lat = np.arctan2(x, -y) % (2*np.pi) - np.radians(75), np.arcsin(z); f, E = Q.bil(M[..., 0], lon % (2*np.pi), lat), 2**Q.bil(M[..., 1], lon % (2*np.pi), lat)
     Eg = np.array([1., 2, 4, 8, 16, 32]); import light as L; P, _ = L.profile_table(Eg); gR = np.interp(E, Eg, L.rayleighs(P[:, 0]) * 1e-3); rR = np.interp(E, Eg, L.rayleighs(P[:, 1]) * 1e-3)
     lbh = f * .11 * np.exp(-E / 25); ox = f * .30 / (1 + E / 2.5); xr = f * 1.0 * E**1.0 * 1.6e-5 * 1e3                                       # LBH and 135.6 nm: about 0.1-0.3 kR per mW/m^2; X-ray efficiency 0.8e-5 E(keV) (PRIOR)
     from scipy.ndimage import gaussian_filter as gf
     P5 = [('Green 557.7 nm (kR)', f * gR, 100), ('Red 630.0 nm (kR)', gf(f * rR, 3), 10), ('Far ultraviolet, O 135.6 nm (kR)', ox, 12), ('Far ultraviolet, N2 LBH (kR)', lbh, 6), ('X-ray (uW/m2 emitted)', gf(xr, 4), 8)]; fig, ax = plt.subplots(1, 5, figsize=(25, 5.9), facecolor='#0b0d12')
-    for a, (t, v, top) in zip(ax, P5): im = a.imshow(np.where(z > 0, v, np.nan), cmap='magma', vmin=0, vmax=top); a.set_title(t, color='w', fontsize=13, loc='left'); a.axis('off'); c = fig.colorbar(im, ax=a, fraction=.045, pad=.02); c.ax.tick_params(colors='#c9ced8')
-    fig.tight_layout(); fig.savefig(f'{o}/bands.png', dpi=100, facecolor=fig.get_facecolor()); r = np.linspace(1.3, 4, 5); print('radio notes (kHz) at', r.round(1), 'radii on an auroral line:', (28 * 58. * (1 / r)**3).round())
+    for a, (t, v, top) in zip(ax, P5): im = a.imshow(np.where(z > 0, v, np.nan), cmap='magma', norm=matplotlib.colors.PowerNorm(.5, 0, np.percentile(v[v > .02 * v.max()], 97))); a.set_title(t, color='w', fontsize=13, loc='left'); a.axis('off'); c = fig.colorbar(im, ax=a, fraction=.045, pad=.02); c.ax.tick_params(colors='#c9ced8')
+    fig.tight_layout(); fig.text(.5, .01, 'square-root colour scales', color='#c9ced8', ha='center'); fig.savefig(f'{o}/bands.png', dpi=100, facecolor=fig.get_facecolor()); r = np.linspace(1.3, 4, 5); print('radio notes (kHz) at', r.round(1), 'radii on an auroral line:', (28 * 58. * (1 / r)**3).round())
 if __name__ == '__main__': lines(sys.argv[1]); bands(sys.argv[1])
