@@ -66,7 +66,7 @@ class Model:
         s.decks = s._decks(); d0 = s.decks[0]
         # dye: a thin sheet of absorbers lying on the first deck (Sromovsky's 'creme brulee'); unit amount is planet-giants' dye 1
         zt = d0.z + .75 * d0.h; s.dyez = np.exp(-.5 * ((z - zt) / (.35 * d0.h))**2); s.dyez /= -np.trapezoid(s.dyez, z)
-        s.dye = np.interp(LAM, [.35, .40, .44, .48, .52, .56, .60, .64, .69], [.30, .26, .212, .160, .112, .070, .040, .023, .015]) * .42 * 1.8 * w.dye
+        s.dye = np.interp(LAM, [.35, .40, .44, .48, .52, .56, .60, .64, .69], [.30, .26, .212, .160, .112, .070, .040, .023, .015]) * .42 * 2.5 * w.dye
     def _decks(s):
         r, w = s.rec, s.w; out = []; mu = r.mu * 1e-3; x = {k: min(v * r.metals * (r.ratios or {}).get(k, 1.), .3) for k, v in decks.SOLAR.items()}; left = min(x['NH3'], x['H2S']); x['NH4SH'] = left; x['NH3'] -= left; x['H2S'] -= left; x.update({k: v * r.metals for k, v in ROCKX.items()})
         for n, p, T, _ in s.bases:

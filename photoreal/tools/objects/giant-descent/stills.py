@@ -6,8 +6,10 @@ import scene as SC
 SITE = dict(wake=('jupiter', -92.55, -17.2), tower=('jupiter', -92.587, -17.498), gold=('saturn', 20., 22.), blue=('neptune', -34., -29.), furnace=('hot', 100., 12.))
 # name: site, star, blocks, camera x y z yaw pitch fov, level, flashes [(x, y, z, seed, strength)], scale bar (x, y, foot, head) or None
 SHOTS = {
-    'jupiter-orbit': ('wake', (25, 100), 'FULL', (0, -420, 330, 25, -20, 62), .24, [], None),
-    'jupiter-tops-low-star': ('wake', (7, 75), 'NEAR', (-60, -110, 33, 28, -7, 62), .24, [], None),
+    'jupiter-from-space': ('wake', (25, 100), 'FULL', (0, -7000, 40000, -8, -72, 62), .26, [], None),
+    'jupiter-orbit': ('wake', (25, 100), 'FULL', (-300, -900, 1000, 60, -20, 58), .24, [], None),
+    'jupiter-storm-below': ('wake', (25, 100), 'FULL', (0, -420, 330, 25, -20, 62), .24, [], None),
+    'jupiter-tops-low-star': ('wake', (7, 75), 'NEAR', (60, -110, 45, 10, -12, 65), .22, [], None),
     'jupiter-in-first-deck': ('wake', (25, 100), 'FULL', (44, -38, 14.5, 92, 12, 75), .24, [], None),
     'jupiter-between-decks': ('wake', (25, 100), 'FULL', (51, -93, -3, 70, 4, 78), .22, [], None),
     'jupiter-between-low-star': ('wake', (7, 75), 'NEAR', (100, -60, 4, -50, 4, 70), .22, [], None),
