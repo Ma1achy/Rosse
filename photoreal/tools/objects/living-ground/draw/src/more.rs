@@ -19,9 +19,9 @@ impl More {
         for (k, l) in lamps.iter().enumerate() { let g = |x: f32| (x / cell).floor() as i32; for a in -1..2 { for b in -1..2 { for c in -1..2 { grid.entry((g(l.p.0) + a, g(l.p.1) + b, g(l.p.2) + c)).or_default().push(k as u32); } } } s += l.i.lum(); sum.push(s); }
         let full = lamps.iter().map(|l| l.i).collect(); Some(More { emit, lamps, fog, cell, grid, sum, full, rest: 1.0, touch: vec![] })
     }
-    /// One lamp picked for a point, and the weight that makes the pick fair: ten candidates, half from the cells about the point, half by strength, one kept by its true share of light (resampled importance sampling, Talbot 2005; PRIOR).
+    /// One lamp picked for a point, and the weight that makes the pick fair: up to twenty-five candidates, most from the cells about the point, the rest by strength, one kept by its true share of light (resampled importance sampling, Talbot 2005; PRIOR).
     pub fn pick(&self, p: V, r: &mut Rng, worth: impl Fn(&Lamp) -> f32) -> Option<(usize, f32)> {
-        if self.lamps.is_empty() { return None; } let g = |x: f32| (x / self.cell).floor() as i32; let near = self.grid.get(&(g(p.0), g(p.1), g(p.2))); let nl = near.map_or(0, |v| v.len()); let tot = *self.sum.last().unwrap(); let (a, b) = if nl > 0 { (6, 4) } else { (0, 10) };
+        if self.lamps.is_empty() { return None; } let g = |x: f32| (x / self.cell).floor() as i32; let near = self.grid.get(&(g(p.0), g(p.1), g(p.2))); let nl = near.map_or(0, |v| v.len()); let tot = *self.sum.last().unwrap(); let (a, b) = if nl > 60 { (20, 5) } else if nl > 0 { (8, 4) } else { (0, 12) };
         let inside = |l: &Lamp| (g(l.p.0) - g(p.0)).abs() <= 1 && (g(l.p.1) - g(p.1)).abs() <= 1 && (g(l.p.2) - g(p.2)).abs() <= 1; let mut w = 0.0; let mut best = 0usize; let mut bt = 0.0;
         for k in 0..a + b { let j = if k < a { near.unwrap()[((r.u() * nl as f32) as usize).min(nl - 1)] as usize } else { let x = r.u() * tot; self.sum.partition_point(|s| *s < x).min(self.lamps.len() - 1) }; let l = &self.lamps[j]; let t = worth(l); if t <= 0.0 { continue; }
             let pdf = b as f32 * l.i.lum() / tot + if nl > 0 && inside(l) { a as f32 / nl as f32 } else { 0.0 }; let q = t / pdf; w += q; if r.u() * w < q { best = j; bt = t; } }

@@ -45,10 +45,10 @@ export function shine(q: Glow): V3 { const x: V3 = [0, 0, 0], s = q.width / 1.17
   const c: V3 = [3.2406 * x[0] - 1.5372 * x[1] - 0.4986 * x[2], -0.9689 * x[0] + 1.8758 * x[1] + 0.0415 * x[2], 0.0557 * x[0] - 0.2040 * x[1] + 1.0570 * x[2]], y = x[1], low = Math.min(...c), t = low < 0 ? y / (y - low) : 1; return c.map(v => (y + (v - y) * t * 0.94) / LUX) as V3; }
 /** Brightness to the eye, candela per square metre. */
 export const candela = (q: Glow): number => { const c = shine(q); return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) * LUX; };
-/** Lamps in use. Real foxfire peaks at 520 to 530 nm (READ: Oliveira and others 2015); sea life mostly near 475 nm. Strengths are OURS, some hundred times real fungi. */
+/** Lamps in use. Real foxfire peaks at 520 to 530 nm (SEARCH: Oliveira and others 2015); sea life mostly near 475 nm. Strengths are OURS, some hundred times real fungi. */
 export const GLOWS = { fungus: { photons: 1.6e14, peak: 526, width: 36 }, moss: { photons: 5e13, peak: 497, width: 30 }, vein: { photons: 1.1e14, peak: 478, width: 26 }, lure: { photons: 2.2e14, peak: 562, width: 34 }, ember: { photons: 1.4e14, peak: 598, width: 32 } } satisfies Record<string, Glow>;
 /** Answer of a cell to a touch t seconds ago: quick rise, slow fall, tired after (flash of dinoflagellates about a tenth of a second; these are slower, OURS). */
 export const flash = (t: number, rise = 0.12, fall = 1.6): number => (t < 0 ? 0 : (1 - Math.exp(-t / rise)) * Math.exp(-t / fall));
-/** Clock of the glow: fungi shine more at night (READ: Oliveira and others 2015). h: hours after sunset over the length of night, 0..1. */
+/** Clock of the glow: fungi shine more at night (SEARCH: Oliveira and others 2015). h: hours after sunset over the length of night, 0..1. */
 export const nightly = (h: number): number => 0.15 + 0.85 * smooth(0, 0.18, h) * smooth(1, 0.82, h);
 export { sat };
