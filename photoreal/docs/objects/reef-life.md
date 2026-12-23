@@ -205,6 +205,8 @@ Checked by eye at full size, not beside photographs. Most telling first in each 
 
 22 tests: `node --test tests/*.test.ts` in `reef-life/` (Node 22.18 or later, no packages), and 3 in Rust: `cargo test --release` in `living-ground/draw/`.
 
+**On this branch two test files of `living-ground` cannot start** (`kinds`, `place`): they import `planet-land`, which `cloud/ocean-2` does not hold. The other 17 plant tests pass. `living-ground` is a copy of `cloud/plant-kinds` with four changes in `draw/`: `sea.rs`, a hook in `main.rs`, a tail in `scene.rs`, and the link to `planet-water`. Land scenes take the old path as before; none was redrawn to prove it.
+
 ```
 (cd ../living-ground/draw && cargo build --release)
 node run.ts OUT garden-2m                      # any view of views.ts and scenes.ts; key=value overrides
