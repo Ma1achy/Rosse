@@ -30,10 +30,11 @@ export const ROCK: Record<string, Rock> = {
   dolerite: { of: { augite: 0.45, albite: 0.35, magnetite: 0.08, goethite: 0.06 }, grain: 0.0015, show: [['augite', 0.55], ['albite', 0.45]], rough: 0.012, a: 0.5, crack: { kind: 'column', L: 1.3, open: 0.03, step: 0.2 }, rust: 0.7, dark: 0.2, mottle: 0.08 },
 };
 interface Made { c: RGB; g: { c: RGB; upto: number }[]; k: RGB }
+/** Kept by record: a record must be a constant, never built anew at each call. */
 const made = new Map<Rock, Made>(), RUST = coat('goethite'), RED = coat('haematite'), DARK = coat('manganese');
 export const COATS = { RUST, RED, DARK };
 export const LICHEN = [blend({ lichenGrey: 1 }), blend({ lichenBlack: 1 }), blend({ lichenOrange: 1 }), blend({ lichenGreen: 1 })];
-function make(R: Rock): Made { let m = made.get(R); if (!m) { let u = 0; const t = (R.show ?? []).reduce((a, b) => a + b[1], 0); m = { c: blend(R.of), g: (R.show ?? []).map(([n, w]) => ({ c: blend({ [n]: 1 }), upto: (u += w / t) })), k: [0, 0, 0] }; if (m.g.length) { const a: RGB = [0, 0, 0]; let p = 0; for (const g of m.g) { for (let i = 0; i < 3; i++) a[i]! += g.c[i]! * (g.upto - p); p = g.upto; } for (const g of m.g) for (let i = 0; i < 3; i++) g.c[i]! *= m.c[i]! / a[i]!; } made.set(R, m); } return m; }
+function make(R: Rock): Made { let m = made.get(R); if (!m) { let u = 0; const t = (R.show ?? []).reduce((a, b) => a + b[1], 0); m = { c: blend(R.of), g: (R.show ?? []).map(([n, w]) => ({ c: blend({ [n]: 1 }), upto: (u += w / t) })), k: [0, 0, 0] }; if (m.g.length) { const a: RGB = [0, 0, 0]; let p = 0; for (const g of m.g) { for (let i = 0; i < 3; i++) a[i]! += g.c[i]! * (g.upto - p); p = g.upto; } for (const g of m.g) for (let i = 0; i < 3; i++) g.c[i]! *= m.c[i]! / a[i]!; } made.set(R, m); if (made.size > 400) throw new Error('rock records are being built at every call'); } return m; }
 export const bodyColour = (R: Rock): RGB => make(R).c;
 /** Break of rock with the measured exponent, asked in space so that walls are not streaked. */
 const broken = (Q: Site, L: number, fp: number, s: number, n = 8) => (Q.slope > 0.8 ? f3(Q.x, Q.y, Q.z, L, 0.8, fp, s, n) : f2(Q.x, Q.y, L, 0.8, fp, s, n));
