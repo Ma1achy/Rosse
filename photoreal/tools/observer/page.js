@@ -44,7 +44,8 @@ const lookRows = (eye, to, up = [0, 0, 1]) => { const z = V.n(V.s(eye, to)), y =
 const lookAt = (eye, to, fov = 55, up = [0, 0, 1]) =>
   ({ mode: 'fly', flyPos: eye, flyQuat: quat(lookRows(eye, to, up).flat()), fovYDeg: fov, flyBankRad: 0, freeZeroGFly: true });
 /** View: size, scenario (once), camera, the hole `D` masses off along the line of sight and `off` = (x, down) masses aside. */
-const view = async ({ size, eye, to, fov, up, D, off = [0, 0], M = 1e-9, seen = {}, sun, params, obs }) => {
+// fall: { r, from: 'far' | 'here' | 'orbit', start: masses, hole: direction of the hole from the camera }: carried down to r.
+const view = async ({ size, eye, to, fov, up, D, off = [0, 0], M = 1e-9, seen = {}, params, obs, fall }) => {
   await ready();
   if (size) session.setCamera({ width: size[0], height: size[1] });
   if (params) session.setParams(params);
@@ -53,6 +54,11 @@ const view = async ({ size, eye, to, fov, up, D, off = [0, 0], M = 1e-9, seen = 
   if (eye) { session.setCamera({ ...lookAt(eye, to, fov, up) }); R = lookRows(eye, to, up); }
   const o = { beta: 0, direction: 0, colour: 0, brightness: 0, delay: 0, hole: null, ...seen };
   if (D) o.hole = { mass: M, at: [0, 1, 2].map(i => eye[i] + M * (-D * R[2][i] + off[0] * R[0][i] + off[1] * R[1][i])), ...(seen.hole ?? {}) };
+  if (fall) {
+    const h = V.n(fall.hole), start = fall.start ?? fall.r, x = h.map(v => -v * start), f = new window.__fall.Fall(window.__fall.startFall(x, fall.from ?? 'far'), M, fall.r);
+    if (start !== fall.r) f.step(1e9);
+    o.hole = f.hole(eye);
+  }
   session.setObs({ observer: o });
   return { R, o };
 };

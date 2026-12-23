@@ -29,7 +29,7 @@ const cfg = {
     // Software start-up is slow; the scripts need the session itself and draw frames when they want.
     if (id.endsWith('/gpu/context.ts')) return swap(id, 'resolve(); }, 15000)', 'resolve(); }, 900000)');
     if (process.env.SAMPLES && id.endsWith('/photometric/dust-volume.ts')) return swap(id, 'export const DV_ACC_FRAMES = 16;', `export const DV_ACC_FRAMES = ${+process.env.SAMPLES};`);
-    if (id.endsWith('/src/headless.ts')) return swap(id, "session.renderer.setProfiling('headless', true);", '(window as any).__live = session; session.scriptedRafActive = true;');
+    if (id.endsWith('/src/headless.ts')) return `import * as liveFall from './photometric/observer/fall';\n${swap(id, "session.renderer.setProfiling('headless', true);", '(window as any).__live = session; (window as any).__fall = liveFall; session.scriptedRafActive = true;')}`;
   } }],
 };
 await build(cfg);

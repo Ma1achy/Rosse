@@ -23,7 +23,8 @@ export interface NodeTables { lut: Float32Array<ArrayBuffer>; kExt: number[]; al
  * fades out as it slides past; above 1000 um likewise.
  */
 export function nodeTables(obs: ObsState, g: number, rest: { exact: Float32Array; grid: Float32Array; kExact: ArrayLike<number>; kGrid: ArrayLike<number> }): NodeTables {
-  const slid = { ...obs, slide: g };
+  // The preset's own H-alpha layer is a filter 1% wide: any shift worth a node carries the line out of it.
+  const slid = { ...obs, slide: g, ...(g === 1 ? {} : { halphaNarrowbandWeight: 0 }) };
   const { lut, kExt } = compileBandLut(slid), waves = resolveBandWavelengthsUm({ ...obs, presentMode: 2 }).map(w => w * g / (1 + obs.redshiftZ));
   const cover = waves.map(w => ramp(w, 0.093, 0.107) * (1 - ramp(w, 900, 1100)));
   // The table at rest integrates each filter at the spectra's native resolution, the slid ones on the common grid. Carry
