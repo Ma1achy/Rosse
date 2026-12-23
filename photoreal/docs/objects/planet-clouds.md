@@ -183,7 +183,8 @@ Small copies in `rounds/` on the images branch.
 | 2 | cumulus smooth as balloons; speckled decks; small storms like clams | heaps carved from all sides; softer decks; storms scale smoothly |
 | 3 | trade cumulus a lace of one size; hurricane veil ended in a circle; levels differed in light by up to 18 % | shower rims; bands shape the veil; a light test for each kind |
 | 4 | dark grooves in the ice; tropics veiled | weak storms no longer press the ice down; thinner veil |
-| 5 | flat grey cells; ring ripples too regular | cells thin toward the rim; ripples halved |
+| 5 | flat grey cells; ring ripples too regular; Martian dust grey | cells thin toward the rim; ripples halved; dust in its own colour |
+| 6 | sheets from orbit still grey, speckled and cut out at full size | sheets are no longer hardened into billows from afar, their tops are domed, and near and far methods change over ray by ray |
 
 It got worse once: in round 3 stronger noise made the lace, and that was undone.
 
