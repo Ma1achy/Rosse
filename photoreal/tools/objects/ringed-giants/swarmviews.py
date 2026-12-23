@@ -23,11 +23,11 @@ class Place:
     def stuff(p, planet=(.46, .41, .31), **k): return W.stuff(p.alb, p.k, p.tau, planet=(p.r, p.Rm, *planet), lit=p.lit, dark=p.dark, **k)
     def match(p, d, lamps, alt_sign=1., span=110., n=72, **k):
         """Light of a wide patch of pieces against the sheet along direction d. Used only far away, where one hands over to the other."""
-        d = np.asarray(d, float).copy(); s = np.hypot(d[0], d[1]); e = max(abs(d[2]), .12); d = np.array([d[0] / s * np.sqrt(1 - e * e), d[1] / s * np.sqrt(1 - e * e), -alt_sign * e]); dist = 420.; key = hashlib.md5(repr((W.LIB._name, p.K.round(9).tolist(), d.round(4).tolist(), p.alb.round(4).tolist(), p.sun.round(4).tolist(), k)).encode()).hexdigest()[:14]; fn = os.path.join(W.CACHE, f'match-{key}.txt'); eye = -d * dist
+        d = np.asarray(d, float).copy(); s = np.hypot(d[0], d[1]); e = max(abs(d[2]), .12); d = np.array([d[0] / s * np.sqrt(1 - e * e), d[1] / s * np.sqrt(1 - e * e), -alt_sign * e]); dist = 300.; key = hashlib.md5(repr((W.LIB._name, dist, span, n, p.K.round(9).tolist(), d.round(4).tolist(), p.alb.round(4).tolist(), p.sun.round(4).tolist(), k)).encode()).hexdigest()[:14]; fn = os.path.join(W.CACHE, f'match-{key}.txt'); eye = -d * dist
         if os.path.exists(fn): return float(open(fn).read()), None
         d = d; cam = W.look(eye, np.degrees(np.arctan2(d[1], d[0])), np.degrees(np.arcsin(d[2])), np.degrees(2 * np.arctan(span / 2 / dist)))
         r = 0.
-        for q in range(3): cam['eye'] = np.array([eye[0] + 7001. * q, eye[1] - 4003. * q, eye[2]]); r = r + W.render(p.K, cam, lamps, p.stuff(**k), n, n // 2, 2, fade=(1e-7, 2e-7), near=1., far=540., bounces=3, smooth=0, half=.02, steps=10)[0].mean((0, 1)) / 3
+        for q in range(3): cam['eye'] = np.array([eye[0] + 7001. * q, eye[1] - 4003. * q, eye[2]]); r = r + W.render(p.K, cam, lamps, p.stuff(**k), n, n // 2, 2, fade=(1e-7, 2e-7), near=1., far=640., bounces=3, smooth=0, half=.02, steps=10)[0].mean((0, 1)) / 3
         y = np.array([.2126, .7152, .0722]); g = float((p.sheet(d[None])[0] * getattr(p, 'tone', 1.) @ y) / max(r @ y, 1e-6)); open(fn, 'w').write(str(g)); return g, r
 def shot(system, planet, r_m, kind, lon, alt, heading, pitch, sun, w=1600, ss=3, fov=60., roll=0., drift=(0., 0.), t=0., theta=SUN, flat=.098, H=1e-3, gain=(1., 1., 1.), moons=(), dirn=1, seed=7, lamps=None, g=None, place=None, gp=(.46, .41, .31), bounces=3, bg=None, smooth=2, shadow=True, fade=(.25, .8), suns=None, band=None, **kw):
     """suns: more stars, list of (direction in the planet's frame, angular radius, rgb); each lights planet, sheet and pieces. band: a row of BANDS, for bands other than the eye's."""
@@ -47,7 +47,7 @@ def shot(system, planet, r_m, kind, lon, alt, heading, pitch, sun, w=1600, ss=3,
     if band: gp = tuple(np.array(gp) * band['planet'])
     tan = np.tan(np.radians(fov / 2)); el = np.radians(pitch); d = cam['F']
     if g is None: far = -np.sign(alt) * max(np.sin(min(np.arctan(abs(alt) / 2500.) , 1.2)), abs(d[2]) if abs(pitch) > 30 else 0.); dd = np.array([d[0], d[1], 0.]) / np.hypot(d[0], d[1]) * np.sqrt(1 - far * far) + np.array([0, 0, far]); g, _ = p.match(dd, [dict(l, rgb=(1., 1., 1.)) for l in lamps[:1]], np.sign(alt), planet=(0, 0, 0)); g = float(np.clip(g, .3, 3.))
-    L, op, info = W.render(p.K, cam, lamps, p.stuff(planet=gp, gain=g, night=(.012, .0105, .0075) if not band else (0, 0, 0), **hk), w, h, ss, back=bg[0], ring=bg[1], t=t, bounces=bounces, smooth=smooth, fade=fade, **kw); return toxyz(np.maximum(L, 0)), op * bg[2], v, dict(info, gain=round(g, 3)), p, bg
+    L, op, info = W.render(p.K, cam, lamps, p.stuff(planet=gp, gain=g, night=(.012, .0105, .0075) if not band else (0, 0, 0), **hk), w, h, ss, back=bg[0], ring=bg[1], t=t, bounces=bounces, smooth=smooth, fade=fade, far=float(np.clip(2.6 * abs(alt), 1.2e4, 3e4)), **kw); return toxyz(np.maximum(L, 0)), op * bg[2], v, dict(info, gain=round(g, 3)), p, bg
 def cam_dz(v):
     F, R, U = v.frame(); t = np.tan(np.radians(v.fov) / 2); x, y = np.meshgrid(((np.arange(v.w) + .5) / v.w * 2 - 1) * t, (v.h / 2 - np.arange(v.h) - .5) * 2 / v.w * t); return (F[2] + x * R[2] + y * U[2]) / np.sqrt(1 + x * x + y * y)
 def planck(b, T): return np.array([np.expm1(14388 / (u * b['ref'])) / np.expm1(14388 / (u * T)) for u in b['um']])
@@ -65,7 +65,7 @@ def finish(fn, L, cov, v, ev, scatter=.010, stars=12., star=False, knee=.45, au=
     DV.save(fn, DV.picture(L, cov, v, au, ev, scatter, sky=False, extra=DV.stars(v) * cov[..., None] * stars, knee=knee)[0])
 def N_(ring, alt, heading, pitch, ev, sun=(24, 74), **k): return dict(ring=ring, alt=alt, heading=heading, pitch=pitch, ev=ev, sun=sun, **k)
 V = {  # the first pass's views, same places and cameras
- 'h10km': N_('A', 1e4, 150, -52, 2.2, lon=150., fade=(.12, .4)), 'h1km': N_('A', 1e3, 150, -42, 2.1, lon=150., fade=(.12, .4)), 'h100m': N_('A', 100, 158, -24, 1.9, lon=150.), 'h100m-b': N_('B', 100, 158, -24, 1.6, lon=150.), 'h10m': N_('A', 13, 165, -9, 1.5, lon=150.), 'h10m-b': N_('B', 14, 165, -9, 1.35, lon=150.),
+ 'h10km': N_('A', 1e4, 150, -52, 2.2, lon=150., fade=(.35, 1.)), 'h1km': N_('A', 1e3, 150, -42, 2.1, lon=150., fade=(.12, .4)), 'h100m': N_('A', 100, 158, -24, 1.9, lon=150.), 'h100m-b': N_('B', 100, 158, -24, 1.6, lon=150.), 'h10m': N_('A', 13, 165, -9, 1.5, lon=150.), 'h10m-b': N_('B', 14, 165, -9, 1.35, lon=150.),
  'sun-behind': N_('B', 10, 205, -9, 1.2), 'sun-side': N_('A', 7, 118, -4, 1.9, roll=5, drift=(140., -75.)), 'sun-ahead': N_('A', 6, 30, 4, 1.35, star=True, fov=66, scatter=.0022, drift=(140., -75.)),
  'planet-from-among': N_('A', 5, 172, 6, 1.4, fov=72, drift=(140., -75.)), 'c-ring': N_('C', 5, 160, -7, 1.8), 'division': N_('CD', 6, 130, -10, 7.), 'a-unlit': N_('A', -11, 140, 8, 6., drift=(140., -75.)), 'close-frost': N_('B', 9.5, 130, -30, 1.6, fov=40), 'c-wide': N_('C', 60, 165, -20, 1.8),
  'sun-ahead-dark': N_('A', 6, -92, 5, 1.5, star=True, fov=66, scatter=.0022, lon=170., drift=(140., -75.)), 'in-shadow': N_('B', 9, 178, 1, 60., lon=250., sun=(10, 74), fov=72, scatter=.004),

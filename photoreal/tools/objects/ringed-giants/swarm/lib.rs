@@ -9,7 +9,7 @@ use place::*;
 pub fn want_of(p: *const f64) -> Want { let v = unsafe { std::slice::from_raw_parts(p, 11) }; Want { eye: [v[0], v[1], v[2]], f: [v[3], v[4]], cosh: v[5], near: v[6], pix: v[7], far: v[8], fade: [v[9], v[10]] } }
 #[no_mangle] pub extern "C" fn rings_crowd(kind: *const f64, t: f64, x: *const f64, y: *const f64, n: i64, out: *mut f64) {
     let k = Kind::read(kind); let (x, y, n) = unsafe { (std::slice::from_raw_parts(x, n as usize), std::slice::from_raw_parts(y, n as usize), n as usize) }; let f = |a: &[f64], s: f64| a.iter().fold(f64::INFINITY, |m, v| m.min(v * s)) * s; let ys: Vec<f64> = y.iter().map(|v| v * k.dir).collect();
-    let w = Wakes::new(&k, [f(x, 1.0), f(x, -1.0), f(&ys, 1.0), f(&ys, -1.0)], t); let o = par(n.div_ceil(4096), |q| (q * 4096..((q + 1) * 4096).min(n)).map(|i| w.crowd(x[i], ys[i])).collect::<Vec<_>>()); let mut i = 0; for v in o { for a in v { unsafe { *out.add(i) = a; } i += 1; } }
+    let w = Wakes::new(&k, [f(x, 1.0), f(x, -1.0), f(&ys, 1.0), f(&ys, -1.0)], t, None); let o = par(n.div_ceil(4096), |q| (q * 4096..((q + 1) * 4096).min(n)).map(|i| w.crowd(x[i], ys[i])).collect::<Vec<_>>()); let mut i = 0; for v in o { for a in v { unsafe { *out.add(i) = a; } i += 1; } }
 }
 #[no_mangle] pub extern "C" fn rings_shape(kind: *const f64, id: u32, r: f64, n: i64) -> f64 {   // mean silhouette area over the ball's, by rays
     let k = Kind::read(kind); let s = shape::Shape::new(&k, id, r as f32); let mut g = Rng(id as u64 + 5); let mut hit = 0; let lim = 1.0f64;

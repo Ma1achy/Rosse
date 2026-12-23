@@ -42,18 +42,18 @@ impl Kind {
 #[derive(Clone, Copy)] pub struct Packet { x: f64, y: f64, kx: f64, ky: f64, a: f64, ph: f64, s1: f64, s2: f64, reach: f64 }
 /// All packets alive at t that can touch a box, in bins. A packet is a wave whose crests are turned by the shear: kx/ky = 1.5 n (t - t0).
 /// It is born weak and leading, peaks trailing at about 18 degrees, and dies wound up: amplitude and slope are zero at both ends.
-pub struct Wakes { x0: f64, y0: f64, s: f64, nx: i64, ny: i64, bins: Vec<Vec<Packet>>, pub on: bool }
+pub struct Wakes { x0: f64, y0: f64, s: f64, nx: i64, ny: i64, all: Vec<Packet>, bins: Vec<Vec<u32>>, pub on: bool }
 const TA: f64 = -1.0; const TB: f64 = 7.0; const SLOT: f64 = 2.0;
 impl Wakes {
-    pub fn new(k: &Kind, bx: [f64; 4], t: f64) -> Wakes {
+    pub fn new(k: &Kind, bx: [f64; 4], t: f64, view: Option<&Want>) -> Wakes {
         let s = 1.5 * k.lam; let pad = 5.0 * k.lam; let (x0, y0) = (bx[0] - pad, bx[2] - pad); let nx = ((bx[1] + pad - x0) / s).ceil() as i64 + 1; let ny = ((bx[3] + pad - y0) / s).ceil() as i64 + 1;
-        if k.wake <= 0.0 { return Wakes { x0, y0, s, nx: 0, ny: 0, bins: vec![], on: false }; }
-        let mut w = Wakes { x0, y0, s, nx, ny, bins: vec![Vec::new(); (nx * ny) as usize], on: true };
+        if k.wake <= 0.0 { return Wakes { x0, y0, s, nx: 0, ny: 0, all: vec![], bins: vec![], on: false }; }
+        let mut w = Wakes { x0, y0, s, nx, ny, all: vec![], bins: vec![Vec::new(); (nx * ny) as usize], on: true };
         let (lx, ly) = (0.93 * k.lam, 1.71 * k.lam); let sh = 1.5 * k.om * t; let seed = k.seed() ^ 0x5a5a;
         for i in (x0 / lx).floor() as i64 - 1..=((bx[1] + pad) / lx).ceil() as i64 {
             let xl = (i as f64 + 0.5) * lx; let off = -xl * sh;
             for j in ((y0 - off) / ly).floor() as i64 - 1..=((bx[3] + pad - off) / ly).ceil() as i64 {
-                let phase = Rng(key(seed, 1, i, j)).u(); let s0 = ((sh - TB) / SLOT - phase).floor() as i64;                       // slots of one seat overlap: four alive at any time
+                if let Some(v) = view { if !v.inside(xl, k.dir * ((j as f64 + 0.5) * ly + off), 9.0 * k.lam) { continue; } } let phase = Rng(key(seed, 1, i, j)).u(); let s0 = ((sh - TB) / SLOT - phase).floor() as i64;                       // slots of one seat overlap: four alive at any time
                 for q in s0..=((sh - TA) / SLOT - phase).ceil() as i64 {
                     let tau = sh - (q as f64 + phase) * SLOT; if tau <= TA || tau >= TB { continue; }
                     let mut g = Rng(key(seed, 2 + (q as u64 & 0xffffffff), i, j)); let u = (tau - TA) / (TB - TA); let env = 256.0 * (u * (1.0 - u)).powi(4);
@@ -63,7 +63,8 @@ impl Wakes {
                     let a = k.wake * env * (0.35 + 1.3 * g.u()); let ph = 2.0 * PI * g.u(); let s1 = (0.75 + 0.5 * g.u()) * lam; let s2 = (1.3 + 1.6 * g.u()) * lam;
                     let p = Packet { x, y, kx, ky, a, ph, s1, s2, reach: s1.max(s2) };
                     let c = |v: f64, o: f64, n: i64| (((v - o) / s).floor() as i64).clamp(-1, n);
-                    for a in c(x - p.reach, x0, nx).max(0)..=c(x + p.reach, x0, nx).min(nx - 1) { for b in c(y - p.reach, y0, ny).max(0)..=c(y + p.reach, y0, ny).min(ny - 1) { w.bins[(a * ny + b) as usize].push(p); } }
+                    for a in c(x - p.reach, x0, nx).max(0)..=c(x + p.reach, x0, nx).min(nx - 1) { for b in c(y - p.reach, y0, ny).max(0)..=c(y + p.reach, y0, ny).min(ny - 1) { w.bins[(a * ny + b) as usize].push(w.all.len() as u32); } }
+                    w.all.push(p);
                 }
             }
         }
@@ -74,7 +75,7 @@ impl Wakes {
         if !self.on { return [0.0; 2]; }
         let (i, j) = (((x - self.x0) / self.s).floor() as i64, ((y - self.y0) / self.s).floor() as i64); if i < 0 || j < 0 || i >= self.nx || j >= self.ny { return [0.0; 2]; }
         let mut u = [0.0; 2];
-        for p in &self.bins[(i * self.ny + j) as usize] {
+        for &p in &self.bins[(i * self.ny + j) as usize] { let p = &self.all[p as usize];
             let (dx, dy) = (x - p.x, y - p.y); let k = (p.kx * p.kx + p.ky * p.ky).sqrt(); let (cx, cy) = (p.kx / k, p.ky / k); let (a, b) = (dx * cx + dy * cy, dy * cx - dx * cy); let q = (a / p.s1).powi(2) + (b / p.s2).powi(2);
             if q >= 1.0 { continue; }
             let e = (1.0 - q).powi(2) * p.a / k * (a * k + p.ph).sin(); u[0] -= e * cx; u[1] -= e * cy;
@@ -101,8 +102,8 @@ fn qrand(g: &mut Rng) -> [f32; 4] { let (a, b, c) = (g.u(), 2.0 * PI * g.u(), 2.
 #[derive(Clone, Copy)] pub struct Want { pub eye: [f64; 3], pub f: [f64; 2], pub cosh: f64, pub near: f64, pub pix: f64, pub far: f64, pub fade: [f64; 2] }
 impl Want {
     /// Share of a piece of radius r at distance d that is still drawn as itself; the rest belongs to the sheet. 1 while large on screen.
-    #[inline] pub fn keep(&self, r: f64, d: f64) -> f64 { let p = r / (self.pix * d).max(1e-9); let u = ((p - self.fade[0]) / (self.fade[1] - self.fade[0])).clamp(0.0, 1.0); u * u * (3.0 - 2.0 * u) }
-    #[inline] fn inside(&self, x: f64, y: f64, pad: f64) -> bool { let (dx, dy) = (x - self.eye[0], y - self.eye[1]); let d = (dx * dx + dy * dy).sqrt(); d < self.near + pad || dx * self.f[0] + dy * self.f[1] > d * self.cosh - pad * 1.2 }
+    #[inline] pub fn keep(&self, r: f64, d: f64) -> f64 { let p = r / (self.pix * d).max(1e-9); let u = ((p - self.fade[0]) / (self.fade[1] - self.fade[0])).clamp(0.0, 1.0); let v = ((self.far - d) / (0.45 * self.far)).clamp(0.0, 1.0); u * u * (3.0 - 2.0 * u) * v * v * (3.0 - 2.0 * v) }      // and nothing ends at a line: the last 45 % of the way out is a hand-over too
+    #[inline] pub fn inside(&self, x: f64, y: f64, pad: f64) -> bool { let (dx, dy) = (x - self.eye[0], y - self.eye[1]); let d = (dx * dx + dy * dy).sqrt(); d < self.near + pad || dx * self.f[0] + dy * self.f[1] > d * self.cosh - pad * 1.2 }
 }
 struct Unit { p: [f64; 3], m: f64, first: u32, n: u32 }
 
@@ -144,7 +145,7 @@ pub type Shifts = std::collections::HashMap<(u32, u32), [f32; 3]>;
 fn once(k: &Kind, w: &Want, t: f64, steps: usize) -> (Vec<Body>, Shifts) {
     let mut moved = Shifts::new();
     let cls = k.classes(); let nc = cls.len(); let far = |c: usize| (cls[c].b / (w.fade[0] * w.pix)).min(w.far); let fmax = (0..nc).map(far).fold(0.0, f64::max) + 60.0; let d = k.dir;
-    let wk = Wakes::new(k, [w.eye[0] - fmax, w.eye[0] + fmax, d * w.eye[1] - fmax, d * w.eye[1] + fmax], t);
+    let wk = Wakes::new(k, [w.eye[0] - fmax, w.eye[0] + fmax, d * w.eye[1] - fmax, d * w.eye[1] + fmax], t, Some(w));
     let mut bod: Vec<Body> = Vec::new(); let mut lev: Vec<Vec<u32>> = vec![Vec::new(); nc]; let mut fixed: Vec<Level> = Vec::new();
     let prof = std::env::var("RINGS_PROF").is_ok(); let t0 = std::time::Instant::now(); if prof { eprintln!("wakes made"); }
     for c in 0..nc {
