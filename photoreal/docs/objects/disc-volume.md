@@ -211,3 +211,36 @@ Portable WGSL only: no 64-bit, no subgroups needed. Time must be wrapped by patc
 - Gas off the midplane turns at the rate of the plane below it. Turbulent speeds do not enter the shift.
 - The corona is a thin scattering haze. Its X-rays are not modelled.
 - Companion discs: opacity is grey, and shocks, bulge, spray and wind are shapes, not solutions.
+- The disc fed by a star keeps its column falling only as r^-0.25 (`thin`), a round number that keeps it opaque to its edge as such discs are, not a solved structure.
+
+## 8. The ten target features, judged on the 1600 px pictures
+
+| Feature | arc | mid | near | far |
+|---|---|---|---|---|
+| Relief | yes | yes | yes | hardly, as it should |
+| Short arcs at many scales | yes, drawn out into lines at the top by the lens | yes | yes, soft along the streaks | yes |
+| Dark lanes | yes | yes | yes | yes |
+| Light from inside | yes | yes | yes | yes |
+| Colour change | white, gold, orange | white to deep orange | white, gold, brown | white to dark red |
+| One side brighter | yes | yes | yes | yes |
+| Lit outer gas | small disc, little of it | yes | - | yes |
+| Soft ends | yes | yes | - | yes |
+| Glare | slight, by choice | slight | slight | slight |
+| Haze and loops | haze only | haze only | haze only | no |
+
+Checked besides: the hole is at display level 0 to 2; two photon rings where theory puts them; stars bent, with their crowd between the ring and the disc; raised 30 times no
+cells, seams or false rings (`sheets.py OUT raise`). That test found saw teeth on the near rim: steps outside the disc overshot into it. Cured, and tested.
+
+Compared with published work: pictures could not be opened, since the sites of NASA, arXiv and others are outside this machine's network. The comparison rests on
+the text of the review, on measured statistics (section 3) and on the exact values in the tests.
+
+## 9. What still gives it away
+
+1. **Streaks are soft along their length.** Shear draws every patch out, and nothing breaks the long strands. Real turbulence would cut them. Most visible in the near view. Next: a second, short-lived fine field born unsheared on top.
+2. **The top of the arch looks like the grooves of a record.** The lens squeezes the far side, and strands all run along the orbit. More tilt between strands, or eddies that cross them, would break it.
+3. **Pale grey mist with fine speckle** where thin gas scatters the white centre (near view, right side; low view of the full disc). True in kind, but it looks like cloud. More rays or a denoiser; perhaps less haze.
+4. **The rim ends in a few long arms.** Better than before, but on the right of the far view one arm stands alone.
+5. **Hot discs look like cloud decks**, in X-rays and round 1e8 solar masses: light scattered by free electrons really is white and shadowless, and the pattern has no shocks or hot spots to break it.
+6. **No loops, plumes, corona flares or wind in the main disc.** Simulations show them; here there is only haze.
+7. **The torn star's disc is round and flatly lit**; simulations give a lopsided one. Its stream and the spray of the companion disc look like smoke, without inner structure.
+8. **The hero is a stretch**: 0.09% of Eddington for the colour. Real flows that faint should lose their bright centre.
