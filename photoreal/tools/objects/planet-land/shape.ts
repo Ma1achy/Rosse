@@ -21,7 +21,7 @@ export function envelope(z: Float64Array, W: number, H: number, a: number, dx: n
 export function distance(on: (i: number) => boolean, W: number, H: number, dx: number, dy: number): Float64Array { const z = new Float64Array(W * H); for (let i = 0; i < z.length; i++) z[i] = on(i) ? 0 : 1e16; const d = envelope(z, W, H, 1, dx, dy); for (let i = 0; i < d.length; i++) d[i] = Math.sqrt(d[i]!); return d; }
 
 export interface Site { W: number; H: number; dx: number; dy: number; cell: number; seed: number; h: Float64Array; place: (i: number) => V3; T0: (i: number) => number; water: Float32Array; ice: Float32Array; fresh: Float32Array; arm: Float32Array; lapse: number; /** place of the map among its neighbours, in cells */ gx: number; gy: number;
-  /** cells to ground that a finished neighbour owns */ away: Float32Array; /** cell where a neighbour's river enters -> the neighbour's cell above it */ feeder: Map<number, number>;
+  /** cells to ground that a finished neighbour owns */ away: Float32Array;
   /** ice carried, m3 a year: filled for the neighbours' cells, completed by `glaciers`; and what enters from outside */ past: Float64Array; now: Float64Array; icePast: Float64Array; iceNow: Float64Array }
 
 /** Glaciers. Ice gathers above the snow line and melts below it, flowing down the drainage tree. The colder past carves:
@@ -30,7 +30,7 @@ export interface Site { W: number; H: number; dx: number; dy: number; cell: numb
  *  Width 1.25 Q^0.4 and thickness 4 Q^0.25 (Q in m3 a year): OURS, set by the Aletsch glacier. */
 export function glaciers(s: Site, S: Solver, cooling: number): void {
   const { W, H, h, dx, dy, cell } = s, n = h.length;
-  const flow = (cold: number, Q: Float64Array, more: Float64Array): Float64Array | null => { let any = false; for (let i = 0; i < n; i++) { if (S.f.fix[i] !== 0 && Q[i]! > 0) any = true; else if (!S.f.fix[i]) Q[i] = more[i]!; } for (let k = S.count - 1; k >= 0; k--) { const i = S.order[k]!; if (S.f.fix[i]) continue; const T = s.T0(i) - cold - s.lapse * h[i]!, b = clamp((-5.5 - T) * 0.55, -9, Math.min(1.4, 0.75 * S.f.run[i]! / cell)); Q[i] = Math.max(0, Q[i]! + cell * b * (b < 0 ? Math.max(1, 1.25 * dpow(Q[i]!, 0.4) / dx) : 1)); if (Q[i]! > 0) { any = true; const r = S.rec[i]!; if (!S.f.fix[r]) Q[r]! += Q[i]!; } } return any ? Q : null; };
+  const flow = (cold: number, Q: Float64Array, more: Float64Array): Float64Array | null => { let any = false; for (let i = 0; i < n; i++) { if (S.f.fix[i] !== 0 && Q[i]! > 0) any = true; else if (!S.f.fix[i]) Q[i] = more[i]!; } for (let k = S.count - 1; k >= 0; k--) { const i = S.order[k]!; if (S.f.fix[i] === 3 && !S.f.fix[S.rec[i]!]) Q[S.rec[i]!]! += Q[i]!; if (S.f.fix[i]) continue; const T = s.T0(i) - cold - s.lapse * h[i]!, b = clamp((-5.5 - T) * 0.55, -9, Math.min(1.4, 0.75 * S.f.run[i]! / cell)); Q[i] = Math.max(0, Q[i]! + cell * b * (b < 0 ? Math.max(1, 1.25 * dpow(Q[i]!, 0.4) / dx) : 1)); if (Q[i]! > 0) { any = true; const r = S.rec[i]!; if (!S.f.fix[r]) Q[r]! += Q[i]!; } } return any ? Q : null; };
   const past = flow(cooling, s.past, s.icePast); if (!past) return; const lo = Math.max(2e4, dpow(1.6 * dx / 1.25, 2.5));
   const run = (Q: Float64Array, up: boolean): Float64Array => {
     let best = new Float64Array(n).fill(up ? -1e15 : 1e15);
@@ -52,8 +52,7 @@ interface Path { x: Float64Array; y: Float64Array; z: Float64Array; w: Float64Ar
 /** Rivers wide enough to draw: paths from the tree, bends grown by the flow, floodplain, bars, cut-off lakes. */
 export function rivers(s: Site, S: Solver, wmin: number, wmax: number): void {
   const { W, H, h, dx, dy } = s, n = h.length, { A, rec, f } = S, step = Math.sqrt(dx * dy), Amin = (wmin / 4) ** 2 * 3.156e7, taken = new Uint8Array(n), from = new Int32Array(n).fill(-1);
-  for (let k = 0; k < S.count; k++) { const i = S.order[k]!; if (f.fix[i] || A[i]! < Amin) continue; const r = rec[i]!; if (from[r]! < 0 || A[from[r]!]! < A[i]!) from[r] = i; }
-  for (const [r, c] of s.feeder) if (from[r]! < 0 || A[from[r]!]! < A[c]!) from[r] = c;                    // a neighbour's river comes in as one line
+  for (let k = 0; k < S.count; k++) { const i = S.order[k]!; if (A[i]! < Amin || f.fix[i] && f.fix[i] !== 3) continue; const r = rec[i]!; if (f.fix[r]) continue; if (from[r]! < 0 || A[from[r]!]! < A[i]!) from[r] = i; }
   const mouths: number[] = []; for (let k = 0; k < S.count; k++) { const i = S.order[k]!; if (f.fix[i] || A[i]! < Amin) continue; const r = rec[i]!; if (f.fix[r] || from[r] !== i) mouths.push(i); }
   mouths.sort((a, b) => A[b]! - A[a]! || a - b);
   const sweep = new Float32Array(n).fill(-1), level = new Float64Array(n), wide = new Float32Array(n), paths: Path[] = [];
@@ -146,5 +145,21 @@ export function breach(s: Site, S: Solver, keep: (i: number) => number): void {
 /** Standing water where the solved ground still has hollows. Dry climates leave a salt flat instead. */
 export function lakes(s: Site, S: Solver, wet: (i: number) => number): void {
   for (let i = 0; i < s.h.length; i++) { if (S.f.fix[i]) continue; const d = S.fill[i]! - s.h[i]!; if (d < 2.5) { if (d > 0) s.h[i] = S.fill[i]!; } else { const w = wet(i); if (w > 0.4) s.water[i] = 1; else { s.h[i] = s.h[i]! + d * 0.9; s.fresh[i] = 0.8; } } }
+}
+/** Slope of loose stone at rest: about 35 degrees (SEARCH). */ const TALUS = 0.68;
+/** Scree. Rock that falls from a cliff runs down the chutes water has cut and heaps up where they end, as cones that lean against the wall and
+ *  grow into each other. Every chute's foot is lifted by what its cliff has shed; the ground becomes the highest of all cones standing on those feet. */
+export function scree(s: Site, S: Solver): void {
+  const { W, H, h } = s, n = h.length, st = Math.sqrt(s.cell), cliff = new Float64Array(n), z = new Float64Array(n).fill(-1e9); let any = false;
+  for (let k = S.count - 1; k >= 0; k--) {
+    const i = S.order[k]!; if (S.f.fix[i]) continue; const r = S.rec[i]!, steep = (h[i]! - h[r]!) / S.len[i]!; if (steep > 0.8) cliff[i]! += s.cell; if (cliff[i]! <= 0) continue;
+    if (steep > 0.6) { if (!S.f.fix[r]) cliff[r]! += cliff[i]!; continue; }
+    if (cliff[i]! > 900 && S.A[i]! < 2.5e6 && s.water[i]! < 0.2 && s.ice[i]! < 3) { z[i] = h[i]! + Math.min(34, 0.2 * Math.sqrt(cliff[i]!)); any = true; }
+  }
+  if (!any) return; const drop = new Float64Array(n), ax = TALUS * st, di = ax * Math.SQRT2, kn = ax * Math.sqrt(5); for (let i = 0; i < n; i++) drop[i] = 1 + 0.07 * noise((i % W + s.gx) * st / 90, ((i / W | 0) + s.gy) * st / 90, 0.5, s.seed + 21);
+  // two sweeps with sixteen neighbours: distances right to 3 %, so cones are round
+  const N: [number, number, number][] = [[-1, 0, ax], [0, -1, ax], [-1, -1, di], [1, -1, di], [-2, -1, kn], [-1, -2, kn], [1, -2, kn], [2, -1, kn]];
+  for (const g of [1, -1]) for (let q = 0; q < n; q++) { const i = g > 0 ? q : n - 1 - q, x = i % W, y = (i / W) | 0; if (x < 2 || y < 2 || x > W - 3 || y > H - 3) continue; let v = z[i]!; for (const [a, b, d] of N) { const t = z[i + g * (b * W + a)]! - d * drop[i]!; if (t > v) v = t; } z[i] = v; }
+  for (let i = 0; i < n; i++) if (!S.f.fix[i] && z[i]! > h[i]! + 0.3 && s.water[i]! < 0.2 && s.ice[i]! < 3) { const up = z[i]! - h[i]!; h[i] = z[i]!; s.fresh[i] = Math.max(s.fresh[i]!, 0.9 * smooth(0.3, 2.5, up)); }
 }
 void sat;

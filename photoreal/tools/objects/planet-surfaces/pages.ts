@@ -5,7 +5,7 @@ import { FIELDS, type World, macro, prepare } from './worlds.ts';
 
 export const SIZE = 64, STORE = SIZE + 3;                      // texels a side; one apron before, two after, for cubic reads
 export const HMAX = 0;
-export interface Page { h: Float32Array; c: Float32Array; hi: number; lo: number; step: number; u0: number; v0: number }
+export interface Page { h: Float32Array; c: Float32Array; hi: number; lo: number; step: number; u0: number; v0: number; /** highest point of blocks of 1, 2, 4 .. 64 texels, made when first asked for */ max?: Float32Array[] }
 export const texelAt = (w: World, level: number) => 2 * w.R / (2 ** level * SIZE);
 export const levelFor = (w: World, texel: number) => Math.log2(2 * w.R / (SIZE * texel));
 
@@ -23,6 +23,8 @@ export function bake(w: World, f: number, level: number, i: number, j: number): 
   // large-scale fields: on every texel for coarse pages, else a 9 x 9 grid read with cubics
   const coarse = texel * SIZE > w.R / 160, M = 8, K = M + 3, grid = new Float64Array(K * K * FIELDS), m = new Float64Array(FIELDS);
   if (!coarse) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) macro(w, at((a - 1) * SIZE / M, (b - 1) * SIZE / M), grid, (b * K + a) * FIELDS);
+  // layers whose shortest wave is many texels long are asked for on the same grid
+  const slow = !coarse && patch.broad(at(0, 0), m, true) !== null ? new Float64Array(K * K) : null; if (slow) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) { for (let k = 0; k < FIELDS; k++) m[k] = grid[(b * K + a) * FIELDS + k]!; slow[b * K + a] = patch.broad(at((a - 1) * SIZE / M, (b - 1) * SIZE / M), m)!; }
   let hi = -1e30, lo = 1e30;
   const BL = 9;                                                  // work in blocks, each with its own short lists
   for (let by = 0; by < STORE; by += BL) for (let bx = 0; bx < STORE; bx += BL) {
@@ -35,6 +37,7 @@ export function bake(w: World, f: number, level: number, i: number, j: number): 
       const gx = (x - 1) * M / SIZE + 1, gy = (y - 1) * M / SIZE + 1, a = clamp(Math.floor(gx), 1, K - 3), b = clamp(Math.floor(gy), 1, K - 3), wx = cubic(gx - a), wy = cubic(gy - b);
       m.fill(0);
       for (let q = 0; q < 4; q++) for (let p = 0; p < 4; p++) { const z = wx[p]! * wy[q]!, o = ((b + q - 1) * K + a + p - 1) * FIELDS; for (let k = 0; k < FIELDS; k++) m[k]! += z * grid[o + k]!; }
+      if (slow) { let v = 0; for (let q = 0; q < 4; q++) for (let p = 0; p < 4; p++) v += wx[p]! * wy[q]! * slow[(b + q - 1) * K + a + p - 1]!; patch.known = v; }
       for (let k = 1; k < FIELDS; k++) if (k !== 2 && !(k === 5 && w.kind === 'moon') && m[k]! < 0) m[k] = 0;
       if (m[6]! > 1) m[6] = 1; if (m[7]! > 1) m[7] = 1; if (m[5]! > 1) m[5] = 1;
     }
@@ -75,6 +78,21 @@ export class Surface {
     const r = len(p), d: V3 = [p[0] / r, p[1] / r, p[2] / r], f = sector(d), s = 2 ** level * SIZE / 2, x = (su + 1) * s, y = (sv + 1) * s, i = Math.floor(x / SIZE), j = Math.floor(y / SIZE);
     const g = this.page(f, level, i, j), a = x - i * SIZE, b = y - j * SIZE, ia = Math.min(a | 0, SIZE - 1), ib = Math.min(b | 0, SIZE - 1), fa = a - ia, fb = b - ib, o = (ib + 1) * STORE + ia + 1, h = g.h;
     return (h[o]! * (1 - fa) + h[o + 1]! * fa) * (1 - fb) + (h[o + STORE]! * (1 - fa) + h[o + STORE + 1]! * fa) * fb;
+  }
+  /** Highest ground in the block of 2^k texels that holds a point, and in `span` how far the ray stays in it. */
+  span = 0;
+  block(p: V3, r: number, dir: V3, level: number, k: number): number {
+    const d: V3 = [p[0] / r, p[1] / r, p[2] / r], f = sector(d), s = 2 ** level * SIZE / 2, U = su, V = sv, x = (U + 1) * s, y = (V + 1) * s, i = Math.floor(x / SIZE), j = Math.floor(y / SIZE), g = this.page(f, level, i, j), a = x - i * SIZE, b = y - j * SIZE; this.reads++;
+    let M = g.max; if (!M) { const m0 = new Float32Array(SIZE * SIZE); for (let q = 0; q < SIZE; q++) for (let e = 0; e < SIZE; e++) { const o = (q + 1) * STORE + e + 1, h = g.h; m0[q * SIZE + e] = Math.max(h[o]!, h[o + 1]!, h[o + STORE]!, h[o + STORE + 1]!); } M = g.max = [m0]; for (let n = SIZE >> 1; n >= 1; n >>= 1) { const l = M[M.length - 1]!, m = new Float32Array(n * n), w = 2 * n; for (let q = 0; q < n; q++) for (let e = 0; e < n; e++) { const o = 2 * q * w + 2 * e; m[q * n + e] = Math.max(l[o]!, l[o + 1]!, l[o + w]!, l[o + w + 1]!); } M.push(m); } }
+    const S = 1 << k, n = SIZE >> k, A = Math.min((a / S) | 0, n - 1), B = Math.min((b / S) | 0, n - 1);
+    // speed of the ray over the page, texels a metre: the change of its direction from the middle
+    const w = dir[0] * d[0] + dir[1] * d[1] + dir[2] * d[2], iu = f < 2 ? 1 : f < 4 ? 2 : 0, iv = f < 2 ? 2 : f < 4 ? 0 : 1, va = (dir[iu]! - w * U) * s / r, vb = (dir[iv]! - w * V) * s / r, ta = va > 0 ? ((A + 1) * S - a) / va : va < 0 ? (A * S - a) / va : 1e30, tb = vb > 0 ? ((B + 1) * S - b) / vb : vb < 0 ? (B * S - b) / vb : 1e30;
+    this.span = Math.max(Math.min(ta, tb, r * 0.02), 0) + 0.02 / Math.max(Math.hypot(va, vb), 1e-9); return M[k]![B * n + A]!;
+  }
+  /** Slope of the ground over one texel of a level. */
+  slope(p: V3, level: number): number {
+    const r = len(p), d: V3 = [p[0] / r, p[1] / r, p[2] / r], f = sector(d), s = 2 ** level * SIZE / 2, x = (su + 1) * s, y = (sv + 1) * s, i = Math.floor(x / SIZE), j = Math.floor(y / SIZE), g = this.page(f, level, i, j), a = Math.min((x - i * SIZE) | 0, SIZE - 1), b = Math.min((y - j * SIZE) | 0, SIZE - 1), o = (b + 1) * STORE + a + 1, h = g.h, t = 2 * texelAt(this.w, level); this.reads++;
+    return Math.hypot(h[o + 1]! + h[o + STORE + 1]! - h[o]! - h[o + STORE]!, h[o + STORE]! + h[o + STORE + 1]! - h[o]! - h[o + 1]!) / t;
   }
   /** Channels, blended over both levels, into out. */
   channels(p: V3, texel: number, out: Float64Array): void {

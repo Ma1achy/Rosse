@@ -17,7 +17,7 @@ export interface World {
 /** Fields of `macro`, by index. */
 export const F = { h: 0, relief: 1, T: 2, rain: 3, n1: 4, sand: 5, flood: 6, aux: 7 } as const;
 export const FIELDS = 8;
-interface Plate { c: V3; w: V3; land: number }
+export interface Plate { c: V3; w: V3; land: number }
 
 const SUN = { T: 5772, flux: 1361, radius: 0.00465 };
 const base = { sea: false, wind: 0, axis: [0, 0, 1] as V3 };
@@ -72,6 +72,8 @@ function tectonics(w: World, d: V3): void {
   tect.sure = top > 0 ? smooth(0.05, 0.4, (top - next) / top) : 0;
   tect.land = land / ws; tect.age = age; tect.belt = Math.min(belt, 1.2); tect.trench = trench; tect.rift = rift; tect.along = along;
 }
+/** The plate under a place, near enough: the one whose middle is closest. */
+export const plateAt = (w: World, d: V3): Plate => { let b = w.plates![0]!; for (const p of w.plates!) if (dot(p.c, d) > dot(b.c, d)) b = p; return b; };
 const continent = (w: World, d: V3) => {
   tectonics(w, d);
   return 0.9 * (tect.land - 0.45) + 0.55 * fbm(d, 1.1, 1, 0.72, 0.002, w.seed + 60);

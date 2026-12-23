@@ -10,6 +10,7 @@ import { fromSector, type V3 } from '../planet-surfaces/core.ts';
 import { WORLDS } from '../planet-surfaces/worlds.ts';
 const L = +(process.argv[2] ?? 9), most = +(process.argv[3] ?? 6), only = process.argv[4]?.split(','), root = fileURLToPath(new URL('.cache', import.meta.url)), store = new Store(root, 'earth-like'), land = new Land(earthSource(WORLDS.earth), 384, () => {}, store), R = land.s.R;
 // children under the largest rivers of the stored parents, not picked by hand
+if (only) await ahead('earth', closure(only.map(k => [L - 3, ...k.split('-').map(Number)] as Key)));
 const cand: { a: number; k: Key }[] = [];
 for (const n of readdirSync(`${root}/earth-like-${VERSION}`)) { const q = n.match(new RegExp(`^${L - 3}-(\\d)-(\\d+)-(\\d+)\\.bin`)); if (!q || only && !only.includes(`${q[1]}-${q[2]}-${q[3]}`)) continue; const P = land.map(L - 3, +q[1]!, +q[2]!, +q[3]!), best = new Map<string, number>(); for (let y = APRON; y < APRON + CORE; y++) for (let x = APRON; x < APRON + CORE; x++) { const c = y * SIDE + x; if (P.h[c]! <= 5) continue; const k = `${P.i * 8 + ((x - APRON) >> 6)}-${P.j * 8 + ((y - APRON) >> 6)}`; if (P.A[c]! > (best.get(k) ?? 0)) best.set(k, P.A[c]!); } for (const [k, a] of best) { const [i, j] = k.split('-').map(Number); cand.push({ a, k: [L, P.f, i!, j!] }); } }
 cand.sort((a, b) => b.a - a.a); const step = Math.max(1, Math.floor(Math.min(cand.length, 60) / most));

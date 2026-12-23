@@ -42,7 +42,9 @@ export interface Fields {
   run: Float32Array;            // water shed per cell: cell area times runoff (1 = 1 m a year)
   kappa: Float32Array | null;   // soil creep over softness, m^(2m+1)
   limit: Float32Array;          // steepest slope that holds
-  fix: Uint8Array;              // 1: outlet or sea, held as it is. 2: wall, no water crosses (the outer frame)
+  fix: Uint8Array;              // 1: outlet or sea, held as it is. 2: wall, no water crosses (the outer frame).
+                                // 3: ground of a finished neighbour: its height and its way down (`held`) are given, water runs through it
+  /** For cells marked 3: the cell each drains to. */ held?: Int32Array | undefined;
   /** Ground on either side of a main divide: water never passes between two different numbers. 0: free. */ side?: Int32Array | undefined;
   bed?: ((i: number, h: number) => number) | undefined;   // softness of the bed met at this height, times K
 }
@@ -59,13 +61,13 @@ export class Solver {
   route(): void {
     const { net, order, pos, rec, len, fill, heap, pit, f } = this, { off, table, distAt, dist } = net, h = f.h, fix = f.fix, n = net.n; let c = 0, a = 0, b = 0; heap.n = 0;
     const shut = pos; shut.fill(-2);                         // -2 not seen, -1 seen, >= 0 its place in the order
-    for (let i = 0; i < n; i++) if (fix[i]) { shut[i] = -1; fill[i] = Math.max(h[i]!, this.base); rec[i] = i; }
+    for (let i = 0; i < n; i++) if (fix[i] && fix[i] !== 3) { shut[i] = -1; fill[i] = Math.max(h[i]!, this.base); rec[i] = i; }
     for (let i = 0; i < n; i++) if (fix[i] === 1) {
       let edge = false; for (let k = 0; k < 8; k++) { const q = table ? table[i * 8 + k]! : i + off[k]!; if (q >= 0 && q < n && shut[q] === -2) { edge = true; break; } }
       if (edge) heap.push(fill[i]!, i); else { pos[i] = c; order[c++] = i; }
     }
     // a main divide is crossed only where the ground's own way out would drown it deeper than the toll
-    const side = f.side, toll = 0.12 * net.dist[0]!;
+    const held = f.held, side = f.side, toll = 0.12 * net.dist[0]!;
     while (a < b || heap.n) {
       let i = a < b ? pit[a++]! : heap.pop(); if (i >= n) { i -= n; if (shut[i] !== -2) continue; shut[i] = -1; fill[i] = Math.max(h[i]!, heap.key - toll); }      // over a divide after all
       const z = fill[i]!; if (a === b) a = b = 0; pos[i] = c; order[c++] = i;
@@ -80,9 +82,9 @@ export class Solver {
         }
         if (best <= 0 && best2 > best) { r = r2; L = L2; }
         rec[i] = r; len[i] = L;
-      }
+      } else if (fix[i] === 3) { rec[i] = held![i]!; len[i] = dist[0]!; }
       for (let k = 0; k < 8; k++) {
-        const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || q >= n || shut[q] !== -2) continue; if (side && !fix[i] && side[i] && side[q] && side[q] !== side[i]) { heap.push(Math.max(h[q]!, z + 1e-5) + toll, q + n); continue; }
+        const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || q >= n || shut[q] !== -2 || fix[q] === 3 && held![q] !== i) continue; if (side && !fix[q] && !fix[i] && side[i] && side[q] && side[q] !== side[i]) { heap.push(Math.max(h[q]!, z + 1e-5) + toll, q + n); continue; }
         shut[q] = -1;
         const hq = h[q]!; if (hq <= z) { fill[q] = z + 1e-5; pit[b++] = q; } else { fill[q] = hq; heap.push(hq, q); }
       }
@@ -93,7 +95,7 @@ export class Solver {
   gather(inflow: Float64Array | null, load: Float64Array | null): void {
     const { A, Q, order, rec, f } = this, U = f.U, run = f.run, fix = f.fix;
     for (let i = 0; i < A.length; i++) { const w = run[i]!; A[i] = w + (inflow ? inflow[i]! : 0); Q[i] = w * U[i]! + (load ? load[i]! : 0); }
-    for (let k = this.count - 1; k >= 0; k--) { const i = order[k]!; if (fix[i]) continue; const r = rec[i]!; A[r]! += A[i]!; Q[r]! += Q[i]!; }
+    for (let k = this.count - 1; k >= 0; k--) { const i = order[k]!; if (fix[i] && fix[i] !== 3) continue; const r = rec[i]!; A[r]! += A[i]!; Q[r]! += Q[i]!; }
   }
   /** One step of length dt. Below the area where creep wins, water does not cut (channel heads). `silt`: share of a lake filled with sediment. */
   erode(dt: number, silt = 0.3): void {
