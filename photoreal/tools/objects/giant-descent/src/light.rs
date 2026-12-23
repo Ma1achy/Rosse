@@ -42,7 +42,7 @@ fn cycle(gs: &mut [Grid]) {
 /// Ratio of what is left unbalanced to what goes in, worst colour.
 fn solve(mut g: Grid, rounds: usize) -> (Vec<V>, f32) {
     let mut gs = vec![]; while g.nx >= 8 && g.nx % 2 == 0 { let c = g.coarse(); gs.push(g); g = c } gs.push(g); let tot: f64 = gs[0].rhs.iter().map(|v| v[3].abs() as f64).sum(); let mut e = 1.;
-    for _ in 0..rounds { cycle(&mut gs); let r = gs[0].residual(); e = (r.iter().map(|v| v[3].abs() as f64).sum::<f64>() / tot.max(1e-30)) as f32; if e < 2e-3 { break } } (std::mem::take(&mut gs[0].phi), e)
+    for _ in 0..rounds { cycle(&mut gs); let r = gs[0].residual(); e = (r.iter().map(|v| v[3].abs() as f64).sum::<f64>() / tot.max(1e-30)) as f32; if e < 3e-4 { break } } (std::mem::take(&mut gs[0].phi), e)
 }
 impl Lamp {
     pub fn new(n: usize, cell: f32, zs: Vec<f32>) -> Lamp { let nz = zs.len(); let (inv, z0, dzi) = crate::inverse(&zs); let m = n * n * nz; Lamp { n, cell, nz, zs, inv, z0, dzi, beam: vec![[1.; 8]; m], phi: vec![Z; m], fl: vec![[0.; 3]; m], flash: vec![] } }
@@ -53,6 +53,9 @@ impl Lamp {
         ([o, o + 1, o + sx, o + sx + 1, o + sy, o + sy + 1, o + sy + sx, o + sy + sx + 1], [(1. - a) * (1. - b) * (1. - c), (1. - a) * (1. - b) * c, a * (1. - b) * (1. - c), a * (1. - b) * c, (1. - a) * b * (1. - c), (1. - a) * b * c, a * b * (1. - c), a * b * c])
     }
     #[inline(always)] pub fn mix(a: &[V], c: &([usize; 8], [f32; 8])) -> V { let mut o = Z; for q in 0..8 { let v = &a[c.0[q]]; let w = c.1[q]; for b in 0..8 { o[b] += w * v[b] } } o }
+    /// Star light the beam loses in a cell, per km, as the fall of the stored beam along its own way: sums to exactly what came in, however ragged the cloud.
+    /// (Mean light times mean cloud gives too much: light is strongest where cloud is thin.)
+    pub fn shed(&self, i: usize, j: usize, k: usize, sl: &[f32; 3]) -> V { let (x, y, z) = (self.xy(i), self.xy(j), self.zs[k]); let up = sl[2].abs().max(0.05); let h = 0.5 * self.thick(k); let d = (h / up).min(3. * self.cell).max(0.25 * h); let g = |t: f32| Lamp::mix(&self.beam, &self.corners(x + sl[0] * t, y + sl[1] * t, z + sl[2] * t)); let (a, b) = (g(d), g(-d)); let mut o = Z; for q in 0..8 { o[q] = (a[q] - b[q]) / (2. * d) } o }
     pub fn thick(&self, k: usize) -> f32 { let z = &self.zs; if k == 0 { z[1] - z[0] } else if k + 1 == self.nz { z[k] - z[k - 1] } else { 0.5 * (z[k + 1] - z[k - 1]) } }
 }
 pub struct Cell { pub sa: V, pub ss: V, pub gs: V }          // absorbed, scattered, scattered times leftover asymmetry
@@ -72,9 +75,12 @@ pub enum Source<'a> { Star, Flash(&'a [([f32; 3], f32)]) }
 pub fn diffuse(s: &mut Scene, l: usize, src: Source, rounds: usize) -> (Vec<V>, f32) {
     let lm = &s.lm[l]; let (n, nz) = (lm.n, lm.nz); let st = n * nz; let cell = lm.cell; let sr = &*s; let mut g = Grid::new(n, nz); let mut d = vec![Z; n * st]; let mut du = vec![Z; n * st]; let mut dip = vec![Z; n * st]; let star = matches!(src, Source::Star); let dmax = 20. * s.u;
     { let (dr, pr, ur) = (Raw(d.as_mut_ptr()), Raw(dip.as_mut_ptr()), Raw(du.as_mut_ptr())); let (dr, pr, ur) = (&dr, &pr, &ur); let rr = Raw(g.rhs.as_mut_ptr()); let rr = &rr;
-      par(g.ab.chunks_mut(st), |j, a| for i in 0..n { for k in 0..nz { let q = (j * n + i) * nz + k; let m = cellmed(sr, l, lm, i, j, k); let dz = lm.thick(k); let w = sr.row(lm.zs[k]); let mut r = Z; let (mut dv, mut dp, mut dw) = (Z, Z, Z);
-        for b in 0..8 { let tr = m.sa[b] + m.ss[b] - m.gs[b]; dv[b] = 1. / (3. * tr + 1. / dmax); dw[b] = 1. / (3. * tr + UP / dmax); a[i * nz + k][b] = m.sa[b] * dz; if star { let e = sr.e[b] * lm.beam[q][b]; r[b] = (m.ss[b] * e + 12.566371 * m.sa[b] * w.pl[b]) * dz; dp[b] = m.gs[b] * 3. * dw[b] * e } }
+      par(g.ab.chunks_mut(st), |j, a| for i in 0..n { let sl = sr.sunat(lm.xy(i) as f64, lm.xy(j) as f64); for k in 0..nz { let lost = if star { lm.shed(i, j, k, &sl) } else { Z }; let q = (j * n + i) * nz + k; let m = cellmed(sr, l, lm, i, j, k); let dz = lm.thick(k); let w = sr.row(lm.zs[k]); let mut r = Z; let (mut dv, mut dp, mut dw) = (Z, Z, Z);
+        for b in 0..8 { let tr = m.sa[b] + m.ss[b] - m.gs[b]; dv[b] = 1. / (3. * tr + 1. / dmax); dw[b] = 1. / (3. * tr + UP / dmax); a[i * nz + k][b] = m.sa[b] * dz; if star { let e = sr.e[b] * lost[b] / (m.ss[b] + m.sa[b]).max(1e-12); r[b] = (m.ss[b] * e + 12.566371 * m.sa[b] * w.pl[b]) * dz; dp[b] = m.gs[b] * 3. * dw[b] * e } }
         unsafe { *dr.0.add(q) = dv; *ur.0.add(q) = dw; *pr.0.add(q) = dp; *rr.0.add(q) = r } } }); }
+    // A thick cell spends the beam in its sunlit skin, not at its middle: hand the cell above its share, weighed by the resistance between skin and middle.
+    if star { let rr = Raw(g.rhs.as_mut_ptr()); let rr = &rr; let dw = &du; par(g.gz.chunks_mut(st), |j, _| for i in 0..n { let up = sr.sunat(lm.xy(i) as f64, lm.xy(j) as f64)[2]; if up < 0.05 { continue } for k in (0..nz - 1).rev() { let q = (j * n + i) * nz + k; let m = cellmed(sr, l, lm, i, j, k); let (dz, dn) = (lm.thick(k), lm.thick(k + 1)); let pl = sr.row(lm.zs[k]); for b in 0..8 {
+        let t = (m.ss[b] + m.sa[b]) * dz / up; if t < 0.05 { continue } let c = 1. / t - 1. / (t.min(60.).exp() - 1.); let r1 = (0.5 - c) * dz / dw[q][b]; let all = 0.5 * dz / dw[q][b] + 0.5 * dn / dw[q + 1][b]; let w = (r1 / all).clamp(0., 1.); unsafe { let a = &mut (*rr.0.add(q))[b]; let hot = 12.566371 * m.sa[b] * pl.pl[b] * dz; let mv = w * (*a - hot); *a -= mv; (*rr.0.add(q + 1))[b] += mv } } } }) }
     if let Source::Flash(list) = &src { for (p, w) in list.iter() { let (c, wt) = lm.corners(p[0], p[1], p[2]); for q in 0..8 { let k = c[q] % nz; for b in 0..8 { g.rhs[c[q]][b] += w * wt[q] * dz_norm(cell, lm.thick(k)) * s.bolt[b] } } } }
     let (dd, dv, dw) = (&dip, &d, &du); let har = |a: f32, b: f32| 2. * a * b / (a + b);
     let outer = l + 1 == s.lm.len(); let up = if outer { None } else { Some(&s.lm[l + 1]) }; let fl = match src { Source::Flash(_) => true, _ => false };
@@ -87,8 +93,8 @@ pub fn diffuse(s: &mut Scene, l: usize, src: Source, rounds: usize) -> (Vec<V>, 
         // edges: held to the next wider grid; the widest one is closed
         if i == 0 || j == 0 || i + 1 == n || j + 1 == n { let e = 0.5 * cell; for (on, dx, dy) in [(i == 0, -e, 0.), (i + 1 == n, e, 0.), (j == 0, 0., -e), (j + 1 == n, 0., e)] { if on { if let Some(u) = up { let v = if fl { Z } else { Lamp::mix(&u.phi, &u.corners(lm.xy(i) + dx, lm.xy(j) + dy, lm.zs[k])) }; for b in 0..8 { let c = 2. * dv[q][b] * dz / (cell * cell); a[b] += c; r[b] += c * v[b] } } } } } } } }) }
     if let Some(u) = up { if !fl { par(g.phi.chunks_mut(st), |j, c| for i in 0..n { for k in 0..nz { c[i * nz + k] = Lamp::mix(&u.phi, &u.corners(lm.xy(i), lm.xy(j), lm.zs[k])) } }) } }
-    drop(dip); let (phi, e) = solve(g, rounds);
-    if star { let lm = &s.lm[l]; let mut f = vec![[0f32; 3]; phi.len()]; let (ph, dv, dw) = (&phi, &d, &du); par(f.chunks_mut(st), |j, c| for i in 0..n { let sl = sr.sunat(lm.xy(i) as f64, lm.xy(j) as f64); for k in 0..nz { let q = (j * n + i) * nz + k; let m = cellmed(sr, l, lm, i, j, k); let mut o = [0f32; 3]; for b in 3..6 { let p = ph[q][b].max(1e-30); let (t, tz) = (dv[q][b], dw[q][b]); let e = -m.gs[b] * 3. * tz * sr.e[b] * lm.beam[q][b];
+    let (mut phi, e) = solve(g, rounds); par(phi.chunks_mut(4096), |_, c| for v in c.iter_mut() { for b in 0..8 { v[b] = v[b].max(0.) } });
+    if star { let mut f = vec![[0f32; 3]; phi.len()]; let (ph, dv, dw, dd) = (&phi, &d, &du, &dip); par(f.chunks_mut(st), |j, c| for i in 0..n { let sl = sr.sunat(lm.xy(i) as f64, lm.xy(j) as f64); for k in 0..nz { let q = (j * n + i) * nz + k; let mut o = [0f32; 3]; for b in 3..6 { let p = ph[q][b].max(1e-30); let (t, tz) = (dv[q][b], dw[q][b]); let e = -dd[q][b];
         let gr = |a: usize, c: usize, d: f32| (ph[c][b] - ph[a][b]) / d; let gx = gr(if i > 0 { q - nz } else { q }, if i + 1 < n { q + nz } else { q }, cell * if i > 0 && i + 1 < n { 2. } else { 1. }); let gy = gr(if j > 0 { q - st } else { q }, if j + 1 < n { q + st } else { q }, cell * if j > 0 && j + 1 < n { 2. } else { 1. });
         let (k0, k1) = (k.saturating_sub(1), (k + 1).min(nz - 1)); let gz = gr(q - k + k0, q - k + k1, lm.zs[k1] - lm.zs[k0]); let v = [-t * gx + sl[0] * e, -t * gy + sl[1] * e, -tz * gz + sl[2] * e]; for a in 0..3 { o[a] += v[a] / p / 3. } }
         let m = (o[0] * o[0] + o[1] * o[1] + o[2] * o[2]).sqrt(); let lim = if m > 0.33 { 0.33 / m } else { 1. }; c[i * nz + k] = [o[0] * lim, o[1] * lim, o[2] * lim] } }); s.lm[l].fl = f }
