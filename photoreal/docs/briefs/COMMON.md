@@ -71,3 +71,13 @@ The owner: "remember everything needs to work in the different wavelength / view
 - *Pictures:* from now on every finished object has a sheet of the same view in at least visible, near infrared and thermal infrared, plus ultraviolet, radio or X-ray where it matters there. State the mapping from band to screen colour.
 - *Cost:* keep what does not depend on band (shape, state, visibility) apart from what does, so that a change of band only redoes the light. Say what a band switch redoes.
 - *Tests:* the visible band gives the same picture whether it is reached alone or as part of the full range; reflected plus absorbed light equals what arrives; emission follows temperature.
+
+## One universe, one path
+
+The owner has decided: the live engine is rebuilt around one seeded universe, and the single-galaxy path is deleted, with no alternative code paths. Read `photoreal/docs/universe-architecture.md` before you write anything that is meant for the live renderer. In short:
+
+- A frame is camera, clock, seed and edits. Presets, mergers, the Milky Way and studio views are entries in that one universe or edits of it.
+- Every object belongs to a frame (body, star system, galaxy, universe) and is found by its address. Nothing assumes there is one galaxy, one scale in kpc, one set of bands, or one sun.
+- Properties are stored with the object that owns them, in its rest frame, never as finished colours.
+- Detail follows the error left on screen, set by one knob, for galaxies and pebbles alike. A coarser answer is always there, so late detail is softer, never a hole or a jump.
+- The job universe-catalogue makes the interface in section 15 of that document. Where its own brief differs, section 15 wins.
