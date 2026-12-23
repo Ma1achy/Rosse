@@ -108,13 +108,13 @@ fn albedoMatte(rho: vec3f, r: f32, m: f32) -> vec3f { let q = 1.0 - clamp(m, 0.0
     if (P.look.w == 1u) { let z = 2.0 * j.y - 1.0; let a = 2.0 * PI * j.z; let d = normalize(q.n + vec3f(sqrt(1.0 - z * z) * vec2f(cos(a), sin(a)), z) * 0.999); let near = screenNear(lift, d, s); if (near.x >= 0.0) { let p = u32(near.y); let r = L[p * 4u + 3u].xyz; e += r - lightFrom(u32(c), d); } } } else { atomicAdd(&N[3], 1u); }
   L[at0] = vec4f(e, told);
   // one reflection ray
-  let o = -q.d; let mo = max(dot(q.n, o), 0.02); let F = albedoGloss(q.f0, q.a, mo); var g = vec3f(0.0);
+  let o = -q.d; let mo = max(dot(q.n, o), 0.02); let F = albedoGloss(q.f0, q.a, mo); var g = vec3f(0.0); var who = -1.0;   // who answered: -1 no ray, 0 stored distances or sky, up to 1 the picture
   if (max(F.x, max(F.y, F.z)) > 0.004) { let B = basis(q.n); let v = transpose(B) * o; let hv = facet(v, q.a, j.zw); let r = B * reflect(-v, hv); var d = r; let b = dot(d, q.g); if (b < 0.02) { d = normalize(d + (0.03 - b) * q.g); }
     if (q.a > 0.55) { if (c >= 0) { g = lightFrom(u32(c), d); } } else {
-      let see = screen(lift, d, 3.0 * q.fp + 0.01, j.x); if (see.hit) { atomicAdd(&N[5], 1u); g = see.light * see.sure; }
+      let see = screen(lift, d, 3.0 * q.fp + 0.01, j.x); if (see.hit) { atomicAdd(&N[5], 1u); g = see.light * see.sure; } who = see.sure;
       if (see.sure < 0.999) { let l0 = levelOf(lift); var v0 = 0.0; if (l0 < LEVELS) { v0 = P.grid[l0].w; } let m = march(lift + q.g * v0, d, v0, 1e4, P.look.z); var x: vec3f; if (m.t >= 0.0) { atomicAdd(&N[6], 1u); let p = lift + d * m.t; x = sent(p, facing(p, m.level), m.level, q.fp + m.t * (P.ahead.w + 0.7 * q.a * q.a)); } else { atomicAdd(&N[7], 1u); x = skyAt(vec3f(d.xy, max(d.z, 0.001))); } g += (1.0 - see.sure) * x; } }
     g *= F * q.open; }
-  L[at0 + 2u] = vec4f(g, 1.0);
+  L[at0 + 2u] = vec4f(g, who);
 }
 /** The short ray, on the picture: x the distance or -1, y the pixel met. */
 fn screenNear(o: vec3f, d: vec3f, far: f32) -> vec2f { for (var i = 1u; i <= P.look.x; i++) { atomicAdd(&N[4], 1u); let k = f32(i) / f32(P.look.x); let t = far * k * k; let v = o + d * t - P.eye.xyz; let z = dot(v, P.ahead.xyz); if (z <= 0.01) { return vec2f(-1.0); } let x = vec2f(dot(v, P.right.xyz), -dot(v, P.up.xyz)) / (z * P.ahead.w) + 0.5 * vec2f(P.size.xy); if (any(x < vec2f(0.0)) || any(x >= vec2f(P.size.xy))) { return vec2f(-1.0); } let p = u32(x.y) * P.size.x + u32(x.x); let s = bitcast<f32>(G[p * 8u]); let b = length(v) - s; if (s > 0.0 && b > 0.0 && b < 0.5 * far) { return vec2f(t, f32(p)); } } return vec2f(-1.0); }
