@@ -6,6 +6,7 @@ import { SaltPan, Yardangs } from './wear.ts';
 import { IceGround } from './ice.ts';
 import { Slide } from './slide.ts';
 import { Crust } from './crust.ts';
+import { Fins, Hoodoos } from './towers.ts';
 import { SandSea } from './dunes.ts';
 export interface Site { world: Kind; ground: () => Ground; cam: Cam | ((g: Ground) => Cam); note: string; exposure?: number; pct?: number }
 const memo = new Map<string, Ground>(); const once = (k: string, f: () => Ground) => () => { let g = memo.get(k); if (!g) memo.set(k, g = f()); return g; };
@@ -21,7 +22,10 @@ const para = once('para', () => new SandSea({ regime: 'parabolic', ...gold, floo
 const canyon = once('canyon', () => new Cliffs({ seed: 21, age: 20, relief: 620, column: 3, area: 2.4e6, dx: 10 })), mesas = once('mesas', () => new Cliffs({ seed: 21, age: 330, relief: 300, column: 5, area: 5e5, dx: 8 })), buttes = once('buttes', () => new Cliffs({ seed: 21, age: 560, relief: 260, column: 10, area: 5e5, dx: 8, plant: 0.35 }));
 const yard = once('yard', () => new Yardangs({ H: 45, W: 150, seed: 4, age: 0.35 })), salt = once('salt', () => new SaltPan({ seed: 6 })), chaos = once('chaos', () => new IceGround({ seed: 12, chaos: 1 })), slideE = once('slideE', () => new Slide({ seed: 8, n: 384, dx: 8, H: 420, g: 9.81, mu: 0.2, world: 'earth' })), slideM = once('slideM', () => new Slide({ seed: 15, n: 384, dx: 120, H: 6000, g: 3.71, mu: 0.12, world: 'mars' }));
 const riftG = once('rift', () => new Crust({ kind: 'rift', seed: 5, time: 14, column: 10 })), foldG = once('folds', () => new Crust({ kind: 'folds', seed: 9, time: 60, column: 5 }));
+const hood = once('hood', () => new Hoodoos(3)), fins = once('fins', () => new Fins(14));
 export const SITES: Record<string, Site> = {
+  'hoodoos': { world: 'earth', ground: hood, cam: { x: 60, y: 165, up: 30, az: 20, el: 3, fov: 55, sunAz: 142, sunEl: 34 }, note: '' },
+  'arch': { world: 'earth', ground: fins, cam: { x: -20, y: -58, up: 1.7, az: 20, el: 8, fov: 58, sunAz: 232, sunEl: 22 }, note: '' },
   'rift-air': { world: 'earth', ground: riftG, cam: { x: 20500, y: 7000, up: 2300, az: -42, el: -10, fov: 55, sunAz: 100, sunEl: 21 }, note: '' },
   'folds-air': { world: 'earth', ground: foldG, cam: { x: 19000, y: 4500, up: 5200, az: 14, el: -23, fov: 50, sunAz: 282, sunEl: 19 }, note: '' },
   'yardangs-air': { world: 'earth', ground: yard, cam: { x: 1500, y: 900, up: 210, az: 52, el: -13, fov: 50, sunAz: 330, sunEl: 21 }, note: '' },
