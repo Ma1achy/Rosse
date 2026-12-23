@@ -42,7 +42,20 @@ def _streaks(X, idx, w, freq, octaves, seed, zs):
             out[q] += w[h] * fbm(X[q, h, 0] * freq, X[q, h, 1] * freq, X[q, h, 2] * freq * zs, seed + 5003 * idx[h], octaves, .62)
     return out
 
-def field(kind='jupiter', w=2048, t=0., seed=5, lonlat=None, window=None, dt=None):
+@njit(parallel=True, cache=True, fastmath=True)
+def _lift(D, y, x, P):
+    """Origins at fine points from coarsely traced displacements D[row, column, age, 3]."""
+    H, W = D.shape[:2]; out = np.empty((x.size,) + D.shape[2:], np.float32)
+    for q in prange(x.size):
+        j = min(max(int(y[q]), 0), H - 2); i = min(max(int(x[q]), 0), W - 2); b = min(max(y[q] - j, 0.), 1.); a = min(max(x[q] - i, 0.), 1.)
+        for k in range(D.shape[2]):
+            m = 0.
+            for c in range(3): out[q, k, c] = P[q, c] + (D[j, i, k, c] * (1 - a) + D[j, i + 1, k, c] * a) * (1 - b) + (D[j + 1, i, k, c] * (1 - a) + D[j + 1, i + 1, k, c] * a) * b; m += out[q, k, c]**2
+            m = 1 / np.sqrt(m)
+            for c in range(3): out[q, k, c] *= m
+    return out
+
+def field(kind='jupiter', w=2048, t=0., seed=5, lonlat=None, window=None, dt=None, coarse=None):
     """Maps on a longitude-latitude grid (or on points): belt dye 0-1, streak noise, spot dye, vortex shade."""
     P, Lo, La = lonlat_grid(w, w // 2) if lonlat is None else (lonlat, None, None)
     R, pts, sc = {'jupiter': (7.0e7, JUP, 1.), 'saturn': (5.8e7, SAT, 1.), 'neptune': (2.46e7, NEP, 1.)}[kind]
@@ -55,12 +68,18 @@ def field(kind='jupiter', w=2048, t=0., seed=5, lonlat=None, window=None, dt=Non
     km = lambda s: R / (s * 1e3)
     eddy = np.array([[km(9000.), 16., 14 * DAY, 0.], [km(3800.), 15., 6 * DAY, 0.], [km(1700.), 11., 3 * DAY, 0.]])
     # Saturn's hexagon: six waves on the 76 N jet, nearly at rest in the interior's frame
-    wave = np.array([np.radians(76.), np.radians(3.5), np.radians(1.05), 6., 0.]) if kind == 'saturn' else np.zeros(5)
+    wave = np.array([np.radians(76.), np.radians(3.5), np.radians(.68), 6., 0.]) if kind == 'saturn' else np.zeros(5)
     life = [W * .9, W * .35]; g = [generations(t, l) for l in life]; ages = sorted({W, *(q[1] for G in g for q in G)}); ia = {a: i for i, a in enumerate(ages)}
-    X = trace(P, t, np.array(ages), dt or W / 110, R, jet, vort, drift, eddy, wave, seed); get = lambda G: X[:, [ia[q[1]] for q in G]]
+    run = lambda Q: trace(Q, t, np.array(ages), dt or W / 110, R, jet, vort, drift, eddy, wave, seed)
+    if coarse is None: X = run(P)
+    else: Q, shape, y, x = coarse; X = _lift((run(Q) - Q[:, None]).astype(np.float32).reshape(*shape, len(ages), 3), y, x, P)
+    get = lambda G: X[:, [ia[q[1]] for q in G]]
     idx = [np.array([q[0] for q in G]) for G in g]; wt = [np.array([q[2] for q in G]) for G in g]
     s1 = _streaks(get(g[0]), idx[0], wt[0], km(14000.), 5, seed + 900, 2.2); s2 = _streaks(get(g[1]), idx[1], wt[1], km(3500.), 5, seed + 1700, 1.6)
-    la0 = np.degrees(np.arcsin(np.clip(X[:, ia[W], 2], -1, 1))); out = dict(lat0=la0, s1=s1, s2=s2, P=P, vort=vort, jet=jet, wave=wave)
+    la0 = np.degrees(np.arcsin(np.clip(X[:, ia[W], 2], -1, 1))); 
+    def wavy(Q):                                          # latitude measured along the meandering jet
+        L = np.arcsin(np.clip(Q[:, 2], -1, 1)); return np.degrees(L - wave[2] * np.cos(wave[3] * (np.arctan2(Q[:, 1], Q[:, 0]) - wave[4] * t)) * np.exp(-.5 * ((L - wave[0]) / wave[1])**2)) if wave[2] else np.degrees(L)
+    la0 = wavy(X[:, ia[W]]) if wave[2] else la0; out = dict(lat0=la0, lat=wavy(P), s1=s1, s2=s2, P=P, vort=vort, jet=jet, wave=wave)
     # dye of each vortex: how deep inside it the parcel lives now
     dye = np.zeros(len(P), np.float32); white = np.zeros(len(P), np.float32); ring = np.zeros(len(P), np.float32)
     for k, v in enumerate(vort):
