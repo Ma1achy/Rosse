@@ -14,7 +14,7 @@ def mp_trace(x, v, holes, r_far, eps=.02, nmax=40000):
         return U, 2 * U[:, None]**3 * g, near
     x = x.copy(); U, a, nr = field(x); v = v / np.linalg.norm(v, axis=1)[:, None] * U[:, None]**2; cap = np.zeros(len(x), bool); live = np.arange(len(x))
     for _ in range(nmax):
-        X, V = x[live], v[live]; U, a1, nr = field(X); h = eps * np.minimum(nr, 200) * min(m for _, m in holes) / U**2; h = h[:, None]
+        X, V = x[live], v[live]; U, a1, nr = field(X); h = eps * nr * min(m for _, m in holes) / U**2; h = h[:, None]
         a2 = field(X + h / 2 * V + h * h / 8 * a1)[1]; a3 = field(X + h * V + h * h / 2 * a2)[1]
         x[live] = X + h * V + h * h / 6 * (a1 + 2 * a2); v[live] = V + h / 6 * (a1 + 4 * a2 + a3); nr = field(x[live])[2]
         c = nr < .02; cap[live[c]] = True; out = (np.linalg.norm(x[live], axis=1) > r_far) & ((x[live] * v[live]).sum(1) > 0); live = live[~(c | out)]
@@ -25,17 +25,17 @@ def mp_trace(x, v, holes, r_far, eps=.02, nmax=40000):
 def add_rule(x, v, holes, r_far, eps=.03, charged=True, nmax=40000):
     """The engine rule for close holes: one ray, and at each step the sum of every hole's own exact single-hole pull
     x'' = -h^2 (3m/r^5 - 2 m^2/r^6) d, h = |d x v| taken about that hole. Without the charge term this is Schwarzschild.
-    Exact for one hole; APPROXIMATE for more."""
+    Exact for one hole, in
+    which case x is the areal position; APPROXIMATE for more."""
     def acc(x, v):
         a = np.zeros_like(x); near = np.full(len(x), np.inf)
         for c, m in holes:
             d = x - c; r = np.linalg.norm(d, axis=1)
-            if charged: d = d * (1 + m / r)[:, None]; r = r + m  # areal radius
             h2 = (np.cross(d, v)**2).sum(1); a -= (h2 * (3 * m / r**5 - (2 * m * m / r**6 if charged else 0)))[:, None] * d; near = np.minimum(near, r / m)
         return a, near
     x, v = x.copy(), v / np.linalg.norm(v, axis=1)[:, None]; cap = np.zeros(len(x), bool); live = np.arange(len(x)); steps = np.zeros(len(x), int); ms = min(m for _, m in holes)
     for _ in range(nmax):
-        X, V = x[live], v[live]; a1, nr = acc(X, V); h = (eps * np.minimum(nr, 400) * ms / np.maximum(np.linalg.norm(V, axis=1), 1))[:, None]
+        X, V = x[live], v[live]; a1, nr = acc(X, V); h = (eps * nr * ms / np.maximum(np.linalg.norm(V, axis=1), 1))[:, None]
         a2, _n = acc(X + h / 2 * V, V + h / 2 * a1); a3, _n = acc(X + h / 2 * V + h * h / 4 * a1, V + h / 2 * a2); a4, _n = acc(X + h * V + h * h / 2 * a2, V + h * a3)
         x[live] = X + h * V + h * h / 6 * (a1 + a2 + a3); v[live] = V + h / 6 * (a1 + 2 * a2 + 2 * a3 + a4); steps[live] += 1
         nr = acc(x[live], v[live])[1]; c = nr < (1.02 if charged else 2.02); cap[live[c]] = True
@@ -44,12 +44,41 @@ def add_rule(x, v, holes, r_far, eps=.03, charged=True, nmax=40000):
     return x, v / np.linalg.norm(v, axis=1)[:, None], cap, steps
 
 
-def thin_rule(x, v, holes, deflect):
-    """The engine rule for well separated holes: straight flight, and one exact single-hole turn at each closest approach."""
+def index_rule(x, v, holes, r_far, eps=.03, charged=True, nmax=40000):
+    """Engine rule for a close pair without spin: x'' = grad(n^2/2) with n the PRODUCT of the single-hole indices,
+    (1 + m/r)^2 for the charged test, (1 + m/2r)^3/(1 - m/2r) for Schwarzschild. Exact for one hole in isotropic
+    coordinates; for more it leaves out terms of order m1 m2/(r1 r2)."""
+    def field(x):
+        n = np.ones(len(x)); g = np.zeros_like(x); near = np.full(len(x), np.inf)
+        for c, m in holes:
+            d = x - c; r = np.linalg.norm(d, axis=1); near = np.minimum(near, r / m)
+            if charged: n = n * (1 + m / r)**2; dl = 2 * (-m / r**2) / (1 + m / r)
+            else: q = m / (2 * r); n = n * (1 + q)**3 / (1 - q); dl = -(q / r) * (3 / (1 + q) + 1 / (1 - q))
+            g += (dl / r)[:, None] * d
+        return n, (n * n)[:, None] * g, near
+    x = x.copy(); n, a, _r = field(x); v = v / np.linalg.norm(v, axis=1)[:, None] * n[:, None]; cap = np.zeros(len(x), bool); live = np.arange(len(x)); ms = min(m for _, m in holes); edge = .02 if charged else .505
+    for _ in range(nmax):
+        X, V = x[live], v[live]; n, a1, nr = field(X); h = (eps * nr * ms / n)[:, None]; a2 = field(X + h / 2 * V + h * h / 8 * a1)[1]; a3 = field(X + h * V + h * h / 2 * a2)[1]
+        x[live] = X + h * V + h * h / 6 * (a1 + 2 * a2); v[live] = V + h / 6 * (a1 + 4 * a2 + a3); nr = field(x[live])[2]; c = nr < edge; cap[live[c]] = True
+        live = live[~(c | ((np.linalg.norm(x[live], axis=1) > r_far) & ((x[live] * v[live]).sum(1) > 0)))]
+        if not live.size: break
+    return x, v / np.linalg.norm(v, axis=1)[:, None], cap
+
+
+def thin_rule(x, v, holes, deflect, spread=True):
+    """The engine rule for well separated holes (any spin, through `deflect`): straight flight and one exact single-hole
+    turn at each closest approach. `spread` adds the sideways shift, up to 2m, that comes from a far hole pulling all
+    along the path and not at one point: (2m/B)(sqrt(s^2 + B^2) - |s|), s measured from that hole's closest approach."""
     x, v = x.copy(), v / np.linalg.norm(v, axis=1)[:, None]; cap = np.zeros(len(x), bool)
-    for c, m in sorted(holes, key=lambda q: np.dot(q[0] - x.mean(0), v.mean(0))):
-        d = x - c; t = -(d * v).sum(1); p = d + t[:, None] * v; b = np.linalg.norm(p, axis=1); al, k = deflect(b / m); cap |= k
-        e = -p / b[:, None]; x = c + p; v = np.cos(al)[:, None] * v + np.sin(al)[:, None] * e  # turn about the closest point
+    # each ray meets the holes in its own order; loop over rank
+    key = np.stack([((c - x) * v).sum(1) for c, _ in holes], 1); order = np.argsort(key, 1); C = np.array([c for c, _ in holes]); M = np.array([m for _, m in holes])
+    for rank in range(len(holes)):
+        j = order[:, rank]; c, m = C[j], M[j]; d = x - c; t = -(d * v).sum(1); p = d + t[:, None] * v
+        if spread:
+            for k in range(len(holes)):
+                o = c + p - C[k]; s = (o * v).sum(1); q = o - s[:, None] * v; B = np.linalg.norm(q, axis=1); w = np.where(j == k, 0, 2 * M[k] / np.maximum(B, 1e-9)**2 * (np.sqrt(s * s + B * B) - np.abs(s))); p = p - w[:, None] * q
+        b = np.linalg.norm(p, axis=1); al, k = deflect(b / m); cap |= k; e = -p / b[:, None]; ca, sa = np.cos(al)[:, None], np.sin(al)[:, None]
+        x = c + ca * p + sa * b[:, None] * v; v = ca * v + sa * e  # the outgoing line keeps the impact b
     return x, v, cap
 
 
