@@ -69,7 +69,20 @@ def block(k, fast):
     return _blocks[key]
 
 
-def frame(x, v, W, H):
+def veil_share(V, lead=14):
+    """How far the gas has melted into its mean: complete before a fast stretch
+    starts, so that the picture never jumps."""
+    raw = np.clip((V - 1.5) / 4.0, 0, 1)
+    out = raw.copy()
+    for s in range(1, lead + 1):
+        k = 1 - s / (lead + 1)
+        k = k * k * (3 - 2 * k)
+        out[:-s] = np.maximum(out[:-s], raw[s:] * k)
+        out[s:] = np.maximum(out[s:], raw[:-s] * k)
+    return out
+
+
+def frame(x, v, W, H, w=0.0):
     """One picture from camera distance x, moving v Mpc in the frame time."""
     fast = v > 9
     far = 55.0
@@ -86,7 +99,7 @@ def frame(x, v, W, H):
     z_here = float(co.z_at_comoving(x))
     for k in range(k0, k1 + 1):
         r, z, m, rec = block(k, fast)
-        for s in range(subs):
+        for s in range(subs if v < 9 else 0):
             eye = eye0 + np.array([shut * (s + 0.5) / subs if subs > 1 else 0.0, 0, 0])
             C += r.matter(z, eye, R, W, H, TAN, near=2.5, far=far, fade=34, sub=1, chunks=1, soft=1.0 if fast or z_here > 4 else 0.75, knots=v < 6) / subs
         unit = 1.0e-25 * (W / 1600) ** 2
@@ -94,6 +107,10 @@ def frame(x, v, W, H):
             n += wv.draw_galaxies(G, m, rec, z, eye0, R, TAN, unit, near=1.2, far=far, fade=34, grow=6)
         else:
             wv.draw_streaks(G, m, rec, z, eye0, eye0 + np.array([shut, 0, 0]), R, TAN, unit * 4, far=far, fade=34)
+    # at speed the gas of tens of Mpc blurs together: ease into its even mean,
+    # which also keeps the picture from flashing
+    veil = np.array([20.0, 20.0 * 0.03])
+    C = C * (1 - w) + veil * w if v < 9 else np.broadcast_to(veil, C.shape).copy()
     return C, G, n, float(co.z_at_comoving(x))
 
 
@@ -161,7 +178,9 @@ def words(z, v, n, dark=None):
     t = float(co.age(z))
     age = f"{t:.1f} billion years" if t >= 1 else (f"{t * 1e3:.0f} million years" if t > 0.0015 else f"{t * 1e6:,.0f} years")
     a = [f"{age} after the start    z = {z:.2f}" if z < 20 else f"{age} after the start    z = {z:.0f}"]
-    if dark is None:
+    if dark is None and v > 6:
+        a.append("at speed: galaxies as streaks, gas blurred to its mean")
+    elif dark is None:
         a.append("gas: labelled view    galaxies: their own light, sizes enlarged" + ("    gas contrast raised" if z > 5 else ""))
     elif z < 250:
         a.append(f"dark ages: an eye sees nothing. Blue-green: hydrogen at 21 cm, {dark:.0f} mK (labelled view)")
@@ -175,6 +194,7 @@ def words(z, v, n, dark=None):
 def frames(out, part, parts, W, H):
     X, nlit = path()
     V = np.gradient(X)
+    melt = veil_share(V[:nlit])
     pathlib.Path(out).mkdir(parents=True, exist_ok=True)
     N = len(X)
     # whole runs of frames per worker, so that blocks are reused
@@ -183,7 +203,7 @@ def frames(out, part, parts, W, H):
         if f.exists():
             continue
         if i < nlit:
-            C, G, n, z = frame(X[i], V[i], W, H)
+            C, G, n, z = frame(X[i], V[i], W, H, melt[i])
             img = picture(C, G, z)
             # cross into the dark over the last second
             w = np.clip((nlit - i) / 30, 0, 1)
@@ -207,11 +227,15 @@ def opening(out, W, H, n=84):
     import galaxy_view as gv
     import scenes
     from PIL import Image
+    from scipy import sparse
     H_, ks = scenes.life()
     z, r = scenes.life_records(H_, ks[0])[-1]
     g = gv.pick(r, 0)
-    w0 = 46.0
+    w0 = 100.0
     img, tr, _ = gv.render(g, 2 * W, 2 * H, incl=52, az=30, ss=1, steps=150, width_kpc=w0)
+    # fade the frame of the still to nothing, so that no edge shows as it shrinks
+    ey, ex_ = np.linspace(-1, 1, 2 * H)[:, None], np.linspace(-1, 1, 2 * W)[None, :]
+    img = img * (np.clip((1 - abs(ey)) / 0.25, 0, 1) * np.clip((1 - abs(ex_)) / 0.25, 0, 1))[..., None]
     _, ex = film.develop(img, key=0.9, pct=99.4)
     img = img * ex / 1.35
     np.save(pathlib.Path(out) / "home.npy", img.astype(np.float32))
@@ -225,12 +249,17 @@ def opening(out, W, H, n=84):
     pos = rng.random((m, 2))
     dist = 8 + 60 * rng.random(m) ** (1 / 3)
     for i in range(n):
-        s = np.exp(np.log(130.0) * (i / (n - 1)) ** 1.5)            # field of view in units of w0
+        s = 0.55 * np.exp(np.log(110.0) * (i / (n - 1)) ** 1.5)            # field of view in units of w0
         fr = np.zeros((H, W, 3), np.float32)
-        w, h = max(int(round(W / s)), 2), max(int(round(H / s)), 2)
-        lay = [np.asarray(Image.fromarray(img[..., k].astype(np.float32)).resize((w, h), Image.BOX if s > 1 else Image.BICUBIC)) for k in range(3)]
-        x0, y0 = (W - w) // 2, (H - h) // 2
-        fr[y0:y0 + h, x0:x0 + w] = np.stack(lay, -1)
+        # sample the still at the pixel centres of this frame, area-averaged
+        k = max(int(np.ceil(2 * s)), 1)
+        t = (np.arange(k) + 0.5) / k - 0.5
+        px = W + 2 * s * ((np.arange(W)[:, None] + 0.5 + t) - W / 2).ravel()
+        py = H + 2 * s * ((np.arange(H)[:, None] + 0.5 + t) - H / 2).ravel()
+        ok_x, ok_y = (px >= 0) & (px < 2 * W - 1), (py >= 0) & (py < 2 * H - 1)
+        fx = sparse.csr_matrix((np.full(ok_x.sum(), 1 / k), (np.repeat(np.arange(W), k)[ok_x], px[ok_x].astype(int))), shape=(W, 2 * W))
+        fy = sparse.csr_matrix((np.full(ok_y.sum(), 1 / k), (np.repeat(np.arange(H), k)[ok_y], py[ok_y].astype(int))), shape=(H, 2 * H))
+        fr = np.stack([(fx @ (fy @ img[..., c_]).T).T for c_ in range(3)], -1)
         b = np.zeros((H, W, 3))
         wv._stamps(b, pos[:, 0] * W, pos[:, 1] * H, c / c.mean() / (dist / 40)[:, None] ** 2 * 0.8,
                    np.clip(9 * q["re"] / dist * 0.12, 0.55, 5), np.maximum(abs(q["face"]), 0.25), q["roll"])
