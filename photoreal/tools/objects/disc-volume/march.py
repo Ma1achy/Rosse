@@ -51,10 +51,19 @@ def tops(U, Q, dr, tau=1e-4):
     return np.array(o, np.float32)
 
 
-NOMAP = np.zeros((1, 1, 1, 1, 4), np.float32), np.zeros(12)
+NOMAP = np.zeros((1, 1, 1, 1, 4), np.float32), np.zeros(16)
 
 
-# MK: 0 ln r of the first row, 1 of the last, 2 time of the map, 3 shear of its columns, 4 heights reach from -this to +this H, 5 azimuth cell, 6 turns the gas on for the light delay, 8-10 likeness of neighbouring heights
+# MK: 0 ln r of the first row, 1 of the last, 2 time of the map, 3 shear of its columns, 4 heights reach from -this to +this H, 5 azimuth cell, 6 turns the gas on for the light delay, 8-10 likeness of neighbouring heights,
+# 11-13 the eye, 14 its clock (0: no eye, the whole map is of the moment MK[2])
+@njit(**FM)
+def when(MK, lr, phi):
+    """The moment at which light seen now left this place of the midplane: flat path plus the usual logarithm for the hole's own delay.
+    Near the hole gas is remade within a few tens of GM/c^3, as long as light takes to cross it, so one moment for the whole map shows other gas."""
+    if MK[14] == 0: return MK[2]
+    r = math.exp(lr); d = math.sqrt((MK[11] - r * math.cos(phi))**2 + (MK[12] - r * math.sin(phi))**2 + MK[13]**2); e = math.sqrt(MK[11]**2 + MK[12]**2 + MK[13]**2); return MK[14] - d - 2 * math.log((e + r + d) / max(e + r - d, .5))
+
+
 @njit(parallel=True, cache=True)
 def lay(R, lr0, dlr, F, MK, nz, nr, npn):
     """The pattern of the present moment, stored: [height, ln r, azimuth sheared to lie along the mean arm]. o0, o1, o2 and the variance too fine to store."""
@@ -64,7 +73,7 @@ def lay(R, lr0, dlr, F, MK, nz, nr, npn):
         for k in range(nz):
             q = 0.0 if nz == 1 else MK[4] * (2 * k / (nz - 1) - 1)
             for j in range(npn):
-                SW.fields(lr, (j + .5) * 2 * math.pi / npn - MK[3] * (lr - MK[0]), q * H, MK[2], F, max(.45 * dr, 1e-9), W, o)
+                ph = (j + .5) * 2 * math.pi / npn - MK[3] * (lr - MK[0]); SW.fields(lr, ph, q * H, when(MK, lr, ph), F, max(.45 * dr, 1e-9), W, o)
                 for b in range(4): M[k, i, j, b] = o[b]
     return M
 
@@ -83,7 +92,7 @@ def levels(M, n=5):
 @njit(**FM)
 def stored(MP, MK, lr, phi, q, zr, t, F, foot, W, o):
     """One filtered read of the stored pattern in place of all its noise. Earlier light: the pattern is turned back at the gas's own rate."""
-    n, nz, nr, npn, _ = MP.shape; ph = phi + MK[6] * (MK[2] - t) / (math.exp(1.5 * lr) + F[0]) + MK[3] * (lr - MK[0]); dr = (MK[1] - MK[0]) / nr
+    n, nz, nr, npn, _ = MP.shape; om = 1 / (math.exp(1.5 * lr) + F[0]); ph = MK[6] * (when(MK, lr, phi) - t) * om; ph = phi + MK[6] * (when(MK, lr, phi + ph) - t) * om + MK[3] * (lr - MK[0]); dr = (MK[1] - MK[0]) / nr
     lv = min(max(math.log(max(foot * 2.2 / dr, 1.0)) / math.log(2.0), 0.0), n - 1.001); l0 = int(lv); fl = lv - l0; zz = 0.0 if nz == 1 else min(max((q / MK[4] + 1) * .5 * (nz - 1), 0.0), nz - 1.001); k0 = int(zz); fz = zz - k0
     for b in range(4): o[b] = 0.0
     for l in range(2):
@@ -428,9 +437,10 @@ class Scene:
             s.JT, a, b = KEPT[key]; s.j = (a, b)
         else: F[11] = 0; s.O = s.O2 = s.A
 
-    def store(s, nz=4, nr=1024, npn=1024, reach=2.5, shear=5., delay=0., turn=1., fine=5, reads=99):
-        """Store the pattern as it is `delay` after the scene's time; the march then reads it instead of the noise."""
-        MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
+    def store(s, nz=4, nr=1024, npn=1024, reach=2.5, shear=5., delay=0., turn=1., fine=5, eye=None):
+        """Store the pattern as it is `delay` after the scene's time; the march then reads it instead of the noise.
+        eye: where it is seen from; each cell is then laid as it was when its light left (use this near the hole)."""
+        MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., *((0., 0., 0., 0.) if eye is None else (*eye, s.t + np.linalg.norm(eye))), 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
 
     def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False, touch=.05, todo=None):
         import scene as SC
