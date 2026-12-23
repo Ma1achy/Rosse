@@ -330,7 +330,7 @@ It got worse twice, in rounds 2 and 6, and both were undone.
 
 ## 11. Fourth pass: shape, placement, motion, fog
 
-Light inside clouds belongs to `cloud/sky-light`. Late in this pass it pushed a light grid that is plainly better: the shaded side of a tower is modelled, with colour from sky, sea and neighbours, where ours is one flat blue-grey. **It is merged here** (commit 79b68e4b, unfinished: its document still has gaps), with three one-line changes so that it builds with the newest shapes; its 10 tests pass on them. It draws these clouds, fog and ground through its own viewer (`sky-light pic`), and `storm-sky-light` and `field-sky-light` show the two jobs together. **All other pictures of this pass still use the older light of `render.rs`**, since the grid is not yet built into that march, which owns the pages, orbit views and the storms of the simulated weather. That is the first thing to do next.
+Light inside clouds belongs to `cloud/sky-light`. Late in this pass it pushed a light grid that is plainly better: the shaded side of a tower is modelled, with colour from sky, sea and neighbours, where ours is one flat blue-grey. **It is merged here** (commit 79b68e4b, unfinished: its document still has gaps), with three one-line changes so that it builds with the newest shapes; its 10 tests pass on them. It draws these clouds, fog and ground through its own viewer (`sky-light pic`), and `storm-sky-light`, `field-sky-light` and `valley-fog-sky-light` show the two jobs together. **All other pictures of this pass still use the older light of `render.rs`**, since the grid is not yet built into that march, which owns the pages, orbit views and the storms of the simulated weather. That is the first thing to do next.
 
 ### 11.1 Compared with real pictures, for the first time
 
@@ -469,7 +469,7 @@ Light kept between texels of 1.5, 6 and 24 km: 14 % at worst for a breaking shee
 
 1. **No ground or aircraft photograph has been held beside these.** Only satellite pictures could be opened.
 2. The globe: edges of sheets are still a little torn, and fronts lack the long smooth veils of real ones. The hurricane still looks like a small bright sticker; `cyclone.rs` was not touched.
-3. Shade inside storms is one flat blue-grey in all pictures but the two drawn with the light of `cloud/sky-light`, which cures it. One limit was mended here: thin cloud that absorbs nothing must show the brightness around it, and our sky term gave .65 of it.
+3. Shade inside storms is one flat blue-grey in all pictures but the three drawn with the light of `cloud/sky-light`, which cures it; its viewer still shows less of our fine lobes. One limit was mended here: thin cloud that absorbs nothing must show the brightness around it, and our sky term gave .65 of it.
 4. The anvil seen from the side: its plume downwind is a soft band; pouches hardly show; beside the core a smooth lobe of page ice stands behind the grown, knuckled part.
 5. The cumulus of the clip grows top-heavy, like a mushroom: its later thermals widen too much for the stem they leave.
 6. Shelf and wall cloud are in the shape but do not read as such in any picture. The plume above the anvil is not drawn.
