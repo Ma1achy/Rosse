@@ -230,10 +230,10 @@ def light(path, rho, gam, z, e, cells=24, near=3., stats=None):
     out = np.stack([A0 + A2 / 2 * (1 - g / 5) + A4 / 3 * (1 - 11 * g / 35) for g in gs])
     if mov: dist = np.array([np.abs(critical(q, e, 180)[1].ravel() - p).min() for p, q in zip(path, z)])
     else: X, Y = critical(z[0], e, 4000); dist = _nearest(path, Y, rho)
-    todo = np.where((dist < near * rho) | (np.abs(A4) > 2e-3 * A0))[0]; used = 0
+    far = np.clip(np.minimum(dist / rho - near, 2 - 1e3 * np.abs(A4) / A0), 0, 1); far = far * far * (3 - 2 * far); todo = np.where(far < 1)[0]; used = 0   # smooth change-over
     for i in todo:
         if mov: X, Y = critical(z[i], e, 4000)
-        for b, g in enumerate(gs): out[b, i], c = fill(path[i], rho, g, z[i if mov else 0], e, rho / cells * 1., X, Y); used += c if b == 0 else 0
+        for b, g in enumerate(gs): v, c = fill(path[i], rho, g, z[i if mov else 0], e, rho / cells, X, Y); out[b, i] = far[i] * out[b, i] + (1 - far[i]) * v; used += c if b == 0 else 0
     if stats is not None: stats.update(filled=len(todo), cells=used, points=len(path))
     return out
 

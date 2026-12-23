@@ -1,5 +1,5 @@
 import path, unittest, numpy as np
-import galaxy as G, finder as F, single
+import galaxy as G, finder as F, single, multi, systems
 from units import *
 
 ST = F.star_field(1.087, -2.389, .5, 200000); FD = F.Field()
@@ -51,6 +51,16 @@ class T(unittest.TestCase):
         lens = dict(x=G.SUN + d[:, None] * G.direction(L, B), v=G.VSUN + rng.normal(0, 40, (60, 3)), m=rng.uniform(1e4, 1e7, 60)); st = dict(x=ST['x'][:n], v=ST['v'][:n])
         p, t, u, tests = F.pairs(lens, st, G.SUN, 0., 20 * YR); q = np.stack(np.meshgrid(np.arange(60), np.arange(n), indexing='ij'), -1).reshape(-1, 2)
         t2, u2 = F.closest(lens, st, q, G.SUN, 0., 20 * YR); s = u2 < F.UMAX; self.assertGreater(s.sum(), 50); self.assertEqual({tuple(a) for a in p}, {tuple(a) for a in q[s]}); self.assertLess(tests, 60 * n / 4)
+
+    def test_wide_pairs(self):
+        """Stars of a wide pair each have their own event: with the companion in place, the light still
+        peaks when the list says, and equals one point lens to the companion's shear."""
+        T = 30 * YR; st = {k: v[:100000] for k, v in ST.items()}; c = FD.candidates(st, G.SUN + G.VSUN * T / 2 * KMS / KPC_AU, 0., T, G.VSUN); e = FD.events(st, G.SUN, 0., T, umax=.7, c=c); n = 0
+        for i in np.where(e['part'] > 0)[0]:
+            s = systems.System(e['id'][i], e['m1'][i], e['q'][i], e['re'][i], e['part'][i]); t = np.linspace(-1, 1, 401) * e['te'][i]; p, _ = FD.path(c, st, G.SUN, e['cand'][i], e['t0'][i] + t)
+            z, w = s.at(e['t0'][i] + t); g = w[1] / abs(z[200, 1])**2; q = np.abs(p - w[1] / np.conj(z[:, 1])); self.assertLess(abs(q[200] - e['u0'][i]), .02 * e['u0'][i] + 1e-3)
+            if g < .03: A = multi.magnify(p, z, w)[0]; self.assertLess(abs(t[np.argmax(A)]) / e['te'][i], .06); self.assertLess(np.abs(A / single.amp(q) - 1).max(), .003 + 4 * g); n += 1
+        self.assertGreater(n, 2)
 
     def test_primordial_default_off(self):
         self.assertEqual(FD.pbh, 0); st = {k: v[:50000] for k, v in ST.items()}

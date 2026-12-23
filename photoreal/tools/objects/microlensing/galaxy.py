@@ -105,11 +105,14 @@ def sightline(l, b, n=400000, seed=1, beta=1., pbh=0., mpbh=10., source=None, ex
         # half the draws in proportion to number, half to mass, so both short and long events are sampled
         pr = .3 * w / w.sum() + .4 * w * np.sqrt(m) / (w * np.sqrt(m)).sum() + .3 * w * m / (w * m).sum(); j = rng.choice(len(m), s.sum(), p=pr); M[s] = m[j]; num[s] = w[j] / pr[j]; k[s] = kk[j]
     kick = np.where(k == NS, 190., np.where(k == BH, 50., 0)); vl = vl + kick[:, None] * rng.normal(size=(n, 3))      # PRIOR
-    st = k == STAR; two = st & (rng.random(n) < multiplicity(np.maximum(M, .08))); M = np.where(two, M * (1 + rng.uniform(.1, 1, n)), M)
+    st = k == STAR; two = st & (rng.random(n) < multiplicity(np.maximum(M, .08))); q2 = np.where(two, rng.uniform(.1, 1, n), 0.)
+    # pairs wider than two rings are two lenses (as in finder.py); projection takes pi/4 off the separation on average
+    a = 10**(np.where(M > .5, np.log10(40.), np.log10(25.)) + np.where(M > .5, 1.5, 1.3) * rng.normal(size=n)) * np.sqrt(1 - rng.uniform(-1, 1, n)**2 * rng.random(n))
+    wide = two & (a > 2 * einstein(M * (1 + q2), np.maximum(dl, 1e-6), D)[1]); M = np.where(wide, np.where(rng.random(n) < .5, M, M * q2), M * (1 + q2)); num = np.where(wide, 2 * num, num)
     v = vl - (vs * x[:, None] + vobs * (1 - x[:, None])); v = v - (v @ u)[:, None] * u; v = np.linalg.norm(v, axis=1)
     _, re = einstein(M, np.maximum(dl, 1e-6), D)
     dens = q * num / KPC_AU**3; L = D * KPC_AU; tau = dens * np.pi * re**2 * L; gam = dens * 2 * re * v * KMS * YR * L; te = re / (v * KMS)
-    ok = te < tmax; return dict(tau=(tau * ok).mean(), gamma=(gam * ok).mean(), te=te, w=gam * ok / n, kind=k, m=M, dl=dl, ds=D, two=two, te_mean=np.sum((gam * te * ok)) / np.sum(gam * ok),
+    ok = te < tmax; return dict(tau=(tau * ok).mean(), gamma=(gam * ok).mean(), te=te, w=gam * ok / n, kind=k, m=M, dl=dl, ds=D, two=two, wide=wide, te_mean=np.sum((gam * te * ok)) / np.sum(gam * ok),
                                 tau_err=(tau * ok).std() / n**.5, gamma_err=(gam * ok).std() / n**.5)
 
 

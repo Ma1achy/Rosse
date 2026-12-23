@@ -11,7 +11,7 @@ rate is unchanged, every light curve is still that of a real lens, and nothing j
 
 Lenses near the camera, or named, are explicit objects: pairs() sweeps them through a hash of star directions."""
 import numpy as np
-import galaxy as G
+import galaxy as G, multi
 from galaxy import KINDS
 from units import *
 
@@ -44,6 +44,19 @@ def poisson(lam, u):
 
 def step(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 def tent(x, e): return step((x + e) / (2 * e)) * step((1 + e - x) / (2 * e))    # 1 on [0, 1], neighbours sum to 1
+
+
+def companion(ident, m1):
+    """Orbit of a companion star from the lens's id: (semi-major axis in AU, three angles, eccentricity). Log-normal separations,
+    40 au and 1.5 dex above half a solar mass, 25 au and 1.3 dex below (star-planet-formation.md)."""
+    k = fold(ident & 0xffffffff, 0, 11); a, b, c, d = unit(k, 0, 0, 0); i, j, l, _ = unit(k, 1, 0, 0); big = m1 > .5
+    s = np.maximum(10**(np.where(big, np.log10(40.), np.log10(25.)) + np.where(big, 1.5, 1.3) * np.sqrt(-2 * np.log(a)) * np.cos(2 * np.pi * b)), .02)
+    return s, i, j, l, .6 * c
+
+
+def separation(ident, m1, m, t):
+    """Companion minus primary on the sky at time t (days), AU, complex."""
+    a, i, j, l, e = companion(ident, m1); return multi.orbit(t, a, a**1.5 / np.sqrt(m) * YR, np.arccos(2 * i - 1), 2 * np.pi * j, 2 * np.pi * l, e)
 
 
 GROUPS = [(1e-6, 1e-4), (1e-4, 1e-2), (1e-2, .1), (.1, .5), (.5, 2.), (2., 40.)]   # solar masses
@@ -158,9 +171,17 @@ class Field:
         t1 = vr / np.maximum(sp, 1e-9)[:, None]; t2 = np.cross(n, t1); off = (2 * ub - 1) * np.sqrt(2) * L * x
         Y = Y + (off / KPC_AU)[:, None] * t2                      # closest approach to the patch's middle, at tm
         two = (kind == G.STAR) & (u5 < G.multiplicity(np.maximum(M, .08))); q = np.where(two, .1 + .9 * u6, 0.)
-        o = dict(star=i, y=Y, v=vl, tm=tm, m=M * (1 + q), kind=kind, q=q, id=k3.astype(np.int64), x=x, n=n, e1=e1, e2=e2, Dc=Ds, L=np.full(len(i), L), i1=idx[0][on], i2=idx[1][on],
+        # A pair wider than twice its ring is two lenses, each on its own track; a closer one is one lens at the centre of mass.
+        # The ring used for this choice is the patch observer's, so the choice never changes with the camera
+        idn = k3.astype(np.int64); w = np.zeros(len(i), complex); s = np.where(two)[0]; w[s] = separation(idn[s], M[s], (M * (1 + q))[s], tm[s])
+        wide = two & (np.abs(w) > 2 * np.sqrt(4 * RG * M * (1 + q) * x * (1 - x) * Ds * KPC_AU)); part = wide.astype(int)
+        o = dict(star=i, y=Y, v=vl, tm=tm, m=np.where(wide, M, M * (1 + q)), m1=M, part=part, kind=kind, q=q, id=idn, x=x, n=n, e1=e1, e2=e2, Dc=Ds, L=np.full(len(i), L), i1=idx[0][on], i2=idx[1][on],
                  o1=org[0][on], o2=org[1][on], c=np.tile(c, (len(i), 1)), vC=np.tile(vC, (len(i), 1)))
-        self.stats['kept'] += int(keep.sum()); return {k: v[keep] for k, v in o.items()}
+        self.stats['kept'] += int(keep.sum()); o = {k: v[keep] for k, v in o.items()}; h = np.where(o['part'] == 1)[0]
+        if len(h):
+            b = {k: v[h].copy() for k, v in o.items()}; b['m'] = b['m1'] * b['q']; b['part'][:] = 2; b['id'] = b['id'] + (1 << 33)   # y stays the pair's centre of mass
+            o = {k: np.concatenate([o[k], b[k]]) for k in o}
+        return o
 
     def _lattice(self, cam, t, C, vC, vs, n, e1, e2, Ds, L, o1, o2):
         """Camera's place on the patch lattice: projected through the star onto the plane at the observer cell's centre."""
@@ -173,17 +194,24 @@ class Field:
         """Mass factor of each lens: 1 inside its patch, s^2 in the borders. Depends on camera and time only."""
         C = (c['c'] + .13) * CELL; vs = self._vs[c['star']]
         g1, g2 = self._lattice(cam, t, C, c['vC'], vs, c['n'], c['e1'], c['e2'], c['Dc'], c['L'], c['o1'], c['o2'])
-        return (tent(g1 - c['i1'], self.edge) * tent(g2 - c['i2'], self.edge) * np.prod(tent(np.broadcast_to(cam, C.shape) / CELL + .37 - c['c'], CEDGE), -1))**2
+        return (tent(g1 - c['i1'], self.edge) * tent(g2 - c['i2'], self.edge) * np.prod(tent(np.broadcast_to(np.asarray(cam, float), C.shape) / CELL + .37 - c['c'], CEDGE), -1))**2
 
     # --- evaluation
-    def state(self, c, stars, cam, t):
-        """u (vector, AU at the lens over R_E), R_E and distances of every candidate at time t. Exact geometry."""
+    def state(self, c, stars, cam, t, pull=True):
+        """Lens minus sight line (vector, AU at the lens), R_E and distances of every candidate at time t. Exact geometry.
+        pull: count the steady bend by the other star of a wide pair, which moves the point of best alignment."""
         self._vs = stars['v']; i = c['star']; T = np.asarray(t * KMS / KPC_AU)[..., None]; S = stars['x'][i] + stars['v'][i] * T; Y = c['y'] + c['v'] * ((t - c['tm']) * KMS / KPC_AU)[:, None]
+        h = np.where(c['part'] > 0)[0]
+        if len(h):                                                # stars of wide pairs move on their orbits about the track
+            q = c['q'][h]; w = separation(c['id'][h], c['m1'][h], c['m1'][h] * (1 + q), np.broadcast_to(t, len(Y))[h]); one = c['part'][h] == 1
+            d = np.where(one, -q, 1.) / (1 + q) * w / KPC_AU; Y[h] += d.real[:, None] * c['e1'][h] + d.imag[:, None] * c['e2'][h]
         r = cam - S; D = np.linalg.norm(r, axis=1); n = r / D[:, None]; a = Y - S; s = (a * n).sum(1); off = a - s[:, None] * n; dl = D - s
         ok = (s > 0) & (dl > 0); m = c['m'] * self.share(c, cam, t)
         if self.explicit > 0: m = m * step((dl / self.explicit - .8) / .4)
         re = np.sqrt(np.maximum(4 * RG * m * np.where(ok, s * dl / D, 0) * KPC_AU, 1e-30))
-        return off * KPC_AU, re, dl, D, ok & (re > 1e-14)
+        off = off * KPC_AU
+        if pull and len(h): d = np.where(one, q, -1 / q) / np.conj(w) * re[h]**2; off[h] += d.real[:, None] * c['e1'][h] + d.imag[:, None] * c['e2'][h]
+        return off, re, dl, D, ok & (re > 1e-14)
 
     def active(self, stars, cam, t, cand=None, umax=UMAX):
         """Lenses acting now: list of (star, u, candidate)."""
@@ -202,7 +230,14 @@ class Field:
             a, re, *_ = f(t - h); b, *_ = f(t + h); v = (b - a) / (2 * h); t = t - ((a + b) / 2 * v).sum(1) / np.maximum((v * v).sum(1), 1e-300); t = np.clip(t, t0 - 1e6, t1 + 1e6)
         off, re, dl, D, ok = f(t); u0 = np.linalg.norm(off, axis=1) / re; s = np.where(ok & (u0 < umax) & (t >= t0) & (t < t1))[0]; s = s[np.argsort(t[s])]
         sp = np.linalg.norm(v, axis=1)
-        return dict(star=c['star'][s], t0=t[s], u0=u0[s], te=(re / sp)[s], kind=c['kind'][s], m=c['m'][s], dl=dl[s], ds=D[s], q=c['q'][s], id=c['id'][s], cand=s, re=re[s])
+        return dict(star=c['star'][s], t0=t[s], u0=u0[s], te=(re / sp)[s], kind=c['kind'][s], m=c['m'][s], dl=dl[s], ds=D[s], q=c['q'][s], m1=c['m1'][s], part=c['part'][s], id=c['id'][s], cand=s, re=re[s])
+
+    def path(self, c, stars, cam, k, t, vcam=G.VSUN, tcam=0.):
+        """Source place relative to lens k (its own star, or the pair's centre of mass), in Einstein radii at the peak, axes e1, e2.
+        Plain geometry, for use with systems.System, which holds the companion itself."""
+        t = np.atleast_1d(np.asarray(t, float)); one = {q: np.repeat(v[k:k + 1], len(t), 0) for q, v in c.items()}
+        off, re, *_ = self.state(one, stars, cam + np.asarray(vcam) * ((t - tcam) * KMS / KPC_AU)[:, None], t, pull=False); r = re[len(t) // 2]
+        return -((off * one['e1']).sum(1) + 1j * (off * one['e2']).sum(1)) / r, r
 
 
 # --- explicit lenses -------------------------------------------------------------------------------

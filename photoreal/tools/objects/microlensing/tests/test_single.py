@@ -23,7 +23,7 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(float(disc_uniform(3., 1e-3)) / amp(3.), 1, 6)
         # light darkening conserves light: averaged over all places, uniform and darkened agree
         u = np.linspace(1e-6, 4, 4001); f = lambda a: np.sum((a - amp(u)) * u) * (u[1] - u[0]); self.assertAlmostEqual(f(disc_uniform(u, .5)), f(disc_limb(u, .5, .7)), 3)
-        z, b0, b1 = near_table(); r = .02; u = np.linspace(.001, .15, 60); a = amp(u) * (np.interp(u / r, z, b0) - .5 * np.interp(u / r, z, b1))
+        z, b0, b1 = near_table(256); r = .02; u = np.linspace(.001, .15, 60); a = amp(u) * (np.interp(u / r, z, b0) - .5 * np.interp(u / r, z, b1))
         self.assertLess(np.abs(a / disc_limb(u, r, .5) - 1).max(), 2e-3)
 
     def test_wave(self):

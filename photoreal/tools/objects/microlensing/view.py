@@ -9,12 +9,13 @@ import single, multi
 from units import *
 
 
-def spots(u, thE, kind):
-    """(positions, fluxes) on the sky, lens at the origin, for a unit star at vector u (complex, in theta_E)."""
+def spots(u, thE, kind, A=None):
+    """(positions, fluxes) on the sky, lens at the origin, for a unit star at vector u (complex, in theta_E).
+    A: magnification with the star's size included; shared between the images as for a point."""
     r = abs(u)
     if kind == 'plain': return np.array([u * thE]), np.array([1.])
-    if kind == 'point': return np.array([(u + u / (r * r + 2)) * thE]), np.array([single.amp(r)])
-    a, b, m, n = single.images(r); d = u / r if r > 0 else 1; return np.array([a * d, b * d]) * thE, np.array([m, n])
+    if kind == 'point': return np.array([(u + u / (r * r + 2)) * thE]), np.array([single.amp(r) if A is None else A])
+    a, b, m, n = single.images(r); d = u / r if r > 0 else 1; return np.array([a * d, b * d]) * thE, np.array([m, n]) * (1 if A is None else A / (m + n))
 
 
 def share_images(sep_px, lo=.15, hi=.3):

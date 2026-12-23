@@ -83,9 +83,10 @@ def disc_limb(u, rho, gamma, n=24, m=200):
     return (1 - gamma) * disc_uniform(u, rho, m) + 1.5 * gamma * np.sum(w * r * r * A, -1)
 
 
-def near_table(n=512, zmax=8.):
-    """B0(z), B1(z), z = u/rho, for rho << 1: A = A(u) (B0 - Gamma B1). APPROXIMATE, error of order rho^2."""
-    z = np.linspace(0, zmax, n); z[0] = 1e-6; r = 1e-4
+def near_table(n=64, zmax=8.):
+    """B0(z), B1(z), z = u/rho, for rho << 1: A = A(u) (B0 - Gamma B1). APPROXIMATE, error of order rho^2 and the table step.
+    Knots crowd towards the star's edge, z = 1, where the slope is infinite: s = sign(z-1) |z-1|^0.4, evenly spaced in s."""
+    s = np.linspace(-1, (zmax - 1)**.4, n); z = 1 + np.sign(s) * np.abs(s)**2.5; z[0] = 1e-6; r = 1e-4
     b0 = disc_uniform(z * r, r) * z * r; b1 = b0 - disc_limb(z * r, r, 1.) * z * r
     return z, b0, b1
 
