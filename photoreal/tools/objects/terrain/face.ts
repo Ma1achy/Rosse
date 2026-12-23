@@ -72,7 +72,8 @@ export function faceNormal(R: Rock, x: number, y: number, z: number, fp: number,
 /** Clearance of a point over a height map whose steep parts are solid rock: `c` is the plain clearance (z less height), `slope` the map's own slope there.
  *  The face is tested where the ray is, so ledges, blocks and small overhangs are true shapes and cost one read of the face, only close to it. */
 export function solidGap(R: Rock, c: number, slope: number, x: number, y: number, z: number, fp: number): number {
-  const s = Math.min(slope, 4) * smooth(0.62, 1.1, slope); if (s <= 0 || Math.abs(c) > s * faceMost(R)) return c > 0 ? Math.max(c - s * faceMost(R), 0.25 * c) : c; return c - s * faceOut(R, x, y, z, fp);
+  const s = Math.min(slope, 4) * smooth(0.62, 1.1, slope); if (s <= 0 || Math.abs(c) > s * faceMost(R)) return c > 0 ? Math.max(c - s * faceMost(R), 0.25 * c) : c; if (R.bed * 0.75 < 2 * fp) return c;      // beds finer than a pixel change no shape
+  const o = faceOut(R, x, y, z, fp); return c - s * (o > 0 ? 0.35 * o : o);      // rock breaks back from the slope more than it stands out: this keeps blocks from hanging free above a crest
 }
 /** Most that faceOut can reach, for ray bounds. */
 export const faceMost = (R: Rock) => 2.2 * R.relief * R.bed + 0.6;
