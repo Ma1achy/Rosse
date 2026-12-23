@@ -28,3 +28,5 @@ Literature and reference implementations are a complete result. Do not start a G
 - Commit messages end with the line `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
 - `photoreal/docs/cloud-render.md` explains running the tests and the software WebGPU here. Existing object notes are in `photoreal/docs/objects/`.
 - End with a report under 500 words: what is found, what is built, what we must build, weakest points.
+
+**If your job is psf-sampling:** also read `psf-split.md` in this folder (`git show origin/cloud/research-base:photoreal/docs/briefs/psf-split.md`) and include its version (F).
