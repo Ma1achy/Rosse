@@ -15,13 +15,13 @@ def make(kind, jets=None, **over):
     """Scene of a kind. jets: (volume, numbers) from light.jet, or None."""
     kw = {k: over.pop(k) for k in ('shape', 'octaves', 'verbose') if k in over}; j = dict(jet=jets) if jets is not None else {}
     if kind == 'main':                                               # three planets of unequal mass: two gaps that differ, one wake that carries
-        p = {**EDGE, **dict(rmap=52, contrast=2.0, billow=0.36, seed=3, inner_tilt=0.05, inner_node=1.0), **over}; return Scene(p, flow='trio', planets=bodies('trio', p['rmap'], p.get('rot', 0)), lum=1.2, teff=4400, **j, **kw)
+        p = {**EDGE, **dict(rmap=52, contrast=1.6, billow=0.27, seed=3, inner_tilt=0.05, inner_node=1.0), **over}; return Scene(p, flow='trio', planets=bodies('trio', p['rmap'], p.get('rot', 0)), lum=1.2, teff=4400, **j, **kw)
     if kind == 'giants':                                             # two heavy planets share one wide gap
-        p = {**dict(sig_s=4e-3, sig_m=1.2e-2, rs=60, rd=120, h100=5.4, flare=0.2, rmap=64, contrast=3.2, gapmin=0.05, hin=0.05, tau_in=3e-5, dcrop=34.0, rag=0.9, seed=33), **over}; return Scene(p, flow='giants', planets=bodies('giants', p['rmap'], p.get('rot', 0)), lum=1.0, teff=4300, **j, **kw)
+        p = {**dict(sig_s=4e-3, sig_m=1.2e-2, rs=60, rd=120, h100=5.4, flare=0.2, rmap=64, contrast=3.2, gapmin=0.05, hin=0.05, tau_in=3e-5, dcrop=34.0, rag=0.9, billow=0.36, seed=33), **over}; return Scene(p, flow='giants', planets=bodies('giants', p['rmap'], p.get('rot', 0)), lum=1.0, teff=4300, **j, **kw)
     if kind == 'vortex':                                             # an edge that rolled up: sand in one crescent
-        p = {**dict(sig_s=5e-3, sig_m=1.2e-2, rs=70, rd=130, h100=6.0, rmap=78, contrast=1.0, gapmin=0.003, seed=12, hin=0.05, tau_in=8e-4), **over}; return Scene(p, flow='vortex', planets=[], lum=14.0, teff=8800, rim=0.15, **j, **kw)
+        p = {**dict(sig_s=5e-3, sig_m=1.2e-2, rs=70, rd=130, h100=6.0, rmap=78, contrast=1.0, gapmin=0.003, billow=0.17, seed=12, hin=0.05, tau_in=8e-4), **over}; return Scene(p, flow='vortex', planets=[], lum=14.0, teff=8800, rim=0.15, **j, **kw)
     if kind == 'snow':                                               # a calm old disc: water, CO and N2 fronts
-        p = {**dict(sig_s=1.6e-3, sig_m=6e-3, rs=50, rd=75, h100=4.2, flare=0.12, contrast=0, snow1=17.0, snow2=42.0, snow3=68.0, snowd=0.97, billow=0.30, corr=0.08, seed=8, inner_tilt=0.05, inner_node=2.2, hin=0.07, tau_in=3e-3, inner_rag=0.15, edgew=0.08, turb=0.4), **over}; return Scene(p, lum=0.6, teff=4000, **j, **kw)
+        p = {**dict(sig_s=1.6e-3, sig_m=6e-3, rs=50, rd=75, h100=4.2, flare=0.12, contrast=0, snow1=17.0, snow2=42.0, snow3=68.0, snowd=0.97, billow=0.22, corr=0.08, seed=8, inner_tilt=0.05, inner_node=2.2, hin=0.07, tau_in=3e-3, inner_rag=0.15, edgew=0.08, turb=0.4), **over}; return Scene(p, lum=0.6, teff=4000, **j, **kw)
     if kind == 'companion':                                          # a second star pulls two arms and cuts the edge
         p = {**dict(sig_s=6e-3, sig_m=1.2e-2, rs=40, rd=95, h100=6.0, rmap=46, contrast=2.0, gapmin=0.05, seed=17, hin=0.05, corr=0.05, cutr=88.0, cutw=0.10, tau_in=8e-4), **over}; pos = bodies('companion', p['rmap'], p.get('rot', 0))[0]['pos']; return Scene(p, flow='companion', others=[dict(pos=pos, flux=star(0.05, 3300.))], lum=8.0, teff=7200, rim=0.15, **j, **kw)
     if kind == 'infall':                                             # tails of gas land on it and stir it

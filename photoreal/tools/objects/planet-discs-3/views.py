@@ -52,7 +52,7 @@ KINDS = dict(giants=(24, 20, 420, 'two young giants share one gap'), vortex=(20,
 
 
 def one(k):
-    inc, az, wd, t = KINDS[k]; s = scenes.make(k, J() if k in ('main', 'infall') else None, **FULL); c = Camera.orbit(20000, inc, az, wd, w=W, h=H); shoot(s, f'kind-{k}', c, dist=20000, text=t, sub='visible light, star dimmed 50 times', pct=93 if k == 'companion' else 84); mm(s, c, 20000, t + ', 1.25 mm', name=f'kind-{k}-mm')
+    inc, az, wd, t = KINDS[k]; s = scenes.make(k, J() if k in ('main', 'infall') else None, **({**FULL, 'shape': (504, 320, 768)} if k == 'broken' and BIG else FULL)); c = Camera.orbit(20000, inc, az, wd, w=W, h=H); shoot(s, f'kind-{k}', c, dist=20000, text=t, sub='visible light, star dimmed 50 times', pct=89 if k == 'companion' else 84); mm(s, c, 20000, t + ', 1.25 mm', name=f'kind-{k}-mm')
 
 
 def kinds(): ks = 'giants vortex snow companion infall heavy broken main'.split(); save_(tile([Image.open(f'out/kind-{k}.png') for k in ks], 2), 'kinds'); save_(tile([Image.open(f'out/kind-{k}-mm.png').resize((W // 2, H // 2)) for k in ks], 4), 'kinds-mm')

@@ -12,20 +12,21 @@ import volume as V2
 from volume import gnoise, fbm, hsh, map_at, tilted, inner_column, surroundings, lat_of, u_fast, LATK, streamer, coarsen
 from volume import (SIG_S, SIG_M, RS, GAM, RD, RIN, H100, FLARE, RMAP, CONTRAST, TURB, CORR, WIND, EDGEW, SEED, TIME, HM, HALO, GAPMIN, ROT, TAIL)
 
-NAMES = V2.NAMES + 'billow bsize snow1 snow2 snow3 snowd dcrop cutr cutw rag'.split(); ID = {n: i for i, n in enumerate(NAMES)}
-BILLOW, BSIZE, SNOW1, SNOW2, SNOW3, SNOWD, DCROP, CUTR, CUTW, RAG = range(len(V2.NAMES), len(NAMES))
-BASE = dict(sig_s=4e-4, sig_m=3.5e-3, rs=50, gam=1.0, rd=110, rin=0.1, h100=7.5, flare=0.2, rmap=50, contrast=1, turb=0.8, corr=0.10, wind=0.0, cavw=0.9, cavp=0.62, edgew=0.22, seed=1,
-            time=0, hm_ratio=0.8, tau_in=1.5e-3, hin=0.06, inner_rag=0.5, env_rag=0.8, halo=0.0008, gapmin=0.02, tail=4.4, fallr=250, billow=0.42, bsize=1.0)
+NAMES = V2.NAMES + 'billow bsize snow1 snow2 snow3 snowd dcrop cutr cutw rag cell'.split(); ID = {n: i for i, n in enumerate(NAMES)}
+BILLOW, BSIZE, SNOW1, SNOW2, SNOW3, SNOWD, DCROP, CUTR, CUTW, RAG, CELL = range(len(V2.NAMES), len(NAMES))
+BASE = dict(sig_s=4e-4, sig_m=3.5e-3, rs=50, gam=1.0, rd=110, rin=0.1, h100=7.5, flare=0.2, rmap=50, contrast=1, turb=0.6, corr=0.10, wind=0.0, cavw=0.9, cavp=0.62, edgew=0.22, seed=1,
+            time=0, hm_ratio=0.8, tau_in=1.5e-3, hin=0.06, inner_rag=0.5, env_rag=0.8, halo=0.0008, gapmin=0.02, tail=4.4, fallr=250, billow=0.24, bsize=1.0)
 
 
 def record(**k): P = np.zeros(len(NAMES)); [P.__setitem__(ID[a], b) for a, b in {**BASE, **k}.items()]; return P
 
 
 @njit(cache=True, fastmath=True)
-def puffs(lr, phi, ze, h, t, o0, o1, seed):
+def puffs(lr, phi, ze, h, t, o0, o1, seed, oc=99.0):
     """Billows on billows. Patches are born round, sheared by the true rotation for 1.1 radians, replaced; two radial bands and two ages overlap,
     so nothing winds up and nothing pops. The noise lives in a turned 3D space through which the disc runs as a tube (circle x ln r), so its cells
-    line up with neither radius nor azimuth and there is no seam. Mean near 0, spread near 0.35. Octaves o0..o1-1, the first about 1.6 gas heights across."""
+    line up with neither radius nor azimuth and there is no seam. Mean near 0, spread near 0.35. Octaves o0..o1-1, the first about 1.6 gas heights across; `oc`: octaves the
+    grid can hold, the last one fading in, so nothing finer than a cell is ever stored."""
     D = 0.5; b = lr / D; ib = math.floor(b); LIFE = 1.1; out = 0.0; w1 = 0.0
     for q in range(2):
         B = ib + q; wb = 1 - abs(b - B); wb = wb * wb * (3 - 2 * wb)
@@ -37,7 +38,8 @@ def puffs(lr, phi, ze, h, t, o0, o1, seed):
             X, Y, Z = k * 0.72 * math.cos(f), k * 0.72 * math.sin(f), k * lr; X, Y, Z = 0.36 * X + 0.48 * Y - 0.80 * Z, -0.80 * X + 0.60 * Y, 0.48 * X + 0.64 * Y + 0.60 * Z                # a fixed turn; a cell is 1.4 times longer along the orbit
             X += 0.31 * ze; Y += 0.42 * ze; Z -= 0.27 * ze; wx = 0.55 * gnoise(0.55 * X, 0.55 * Y, 0.55 * Z, 0, sd + 91); wy = 0.55 * gnoise(0.55 * X + 40, 0.55 * Y, 0.55 * Z, 0, sd + 92); X += wx; Y += wy; Z -= wx; amp = 1.0; a = 0.0
             for o in range(o1):
-                if o >= o0: g = gnoise(X, Y, Z, 0, sd + o); a += amp * (0.75 * g + 1.15 * abs(g) - 0.24)         # rounded tops, creased valleys
+                if o >= oc: break
+                if o >= o0: g = gnoise(X, Y, Z, 0, sd + o); a += amp * min(oc - o, 1.0) * (0.75 * g + 1.15 * abs(g) - 0.24)         # rounded tops, creased valleys
                 X, Y, Z = 2.03 * (0.60 * X - 0.80 * Y) + 3.7, 2.03 * (0.64 * X + 0.48 * Y + 0.60 * Z) + 1.9, 2.03 * (-0.48 * X - 0.36 * Y + 0.80 * Z) + 5.3; amp *= 0.55                                  # turned again at every octave
             out += w * a; w1 += w
     return out / max(w1, 1e-6)
@@ -59,9 +61,9 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     if az > 6.6: return 0.0, 0.0                                              # under 1e-9 of the middle layer
     phi = math.atan2(y, x); lr = math.log(R); lm = lr - math.log(P[RMAP]); ph = phi - P[ROT]; sd = int(P[SEED]); tp = 6.2831853
     hi = min(az / 4.5, 1.0)
-    nw = 0.0
+    nw = 0.0; oc = 99.0 if P[CELL] <= 0 else 1 + math.log(0.42 * h * P[BSIZE] / (0.60 * P[CELL])) * 1.4427
     if P[RAG] > 0 and lm > -1.3 and lm < 0.55 and az < 4.0:                                # walls of gaps are eaten into by the same billows, at every height
-        nw = puffs(lr, phi, ze * 0.8 + 90.0, h, P[TIME], o0, o1, sd + 5)
+        nw = puffs(lr, phi, ze * 0.8 + 90.0, h, P[TIME], o0, o1, sd + 5, oc)
     if P[CONTRAST] > 0:
         q = map_at(M, max(lm - 0.10 * h * az + P[RAG] * 1.5 * h * nw, -1.58), ph + P[RAG] * 0.8 * h * nw); u = min(max((lm + 1.75) / 0.40, 0.0), 1.0); u = u * u * (3 - 2 * u); q = 1 - u + u * q
     else: q = 1.0
@@ -84,7 +86,7 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     if up > 0 and P[BILLOW] > 0:
         side = 40.0 if ze > 0 else 0.0
         act = min(max(0.7 + 1.8 * gnoise(lr * 2.4, ph / tp * 6 + lr * 1.1, side, 6, sd + 57), 0.08), 1.7) * min(max(R / 38.0 - 0.15, 0.06), 1.0)      # stirred and calm regions; close in the gas cools too slowly to be stirred (PRIOR)
-        n = puffs(lr, phi, az + side, h * P[BSIZE], P[TIME], o0, o1, sd) * act; az = max(az - P[BILLOW] * n * up, 0.0)
+        n = puffs(lr, phi, az + side, h * P[BSIZE], P[TIME], o0, o1, sd, oc) * act; az = max(az - P[BILLOW] * n * up, 0.0)
     top = min(max((az - 2.6) / 1.4, 0.0), 1.0); lum = math.exp(P[TURB] * n * (0.5 + up + 3.0 * top)) if P[TURB] > 0 else 1.0; lum *= math.exp(1.6 * P[RAG] * nw * (1 - up))     # near sonic at the top: contrasts of several times
     xt = P[TAIL]; g = -0.5 * az * az if az < xt else -0.5 * xt * xt - 0.9 * xt * (az - xt)
     k = s * lum / (2.5066 * H); zm = az / P[HM]

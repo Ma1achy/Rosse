@@ -205,12 +205,12 @@ class Scene:
             lr = np.log(.2) + np.log(25) * (np.arange(320) + .5) / 320; ph = (np.arange(512) + .5) / 512 * 2 * math.pi; R = np.exp(lr) * base['rmap']
             self.D = np.array([[np.prod([D_front(r, p, base[f'snow{i + 1}'], i, .97, int(base['seed']))**2.2 for i in range(3)]) for p in ph] for r in R], 'f4')
         self.ST = np.array(streams) if len(streams) else np.zeros((0, 4, 4)); around = base.get('env', 0) + base.get('cloud', 0) > 0 or len(streams) > 0
-        self.G = np.empty(shape + (4,), np.float32); build(self.p, self.M, self.HT, self.ST, self.G, r0, self.dl, octaves, base['rd'] * 5, bool(around)); self.crs = coarsen(self.G, *((9, 4, 16) if shape[2] >= 512 else (6, 3, 8))); self.W, self.w0 = np.zeros((1, 1, 1, 4), 'f4'), np.zeros(5)
+        self.G = np.empty(shape + (4,), np.float32); self.p[CELL] = max(self.dl, 2 * math.pi / shape[2]); build(self.p, self.M, self.HT, self.ST, self.G, r0, self.dl, octaves, base['rd'] * 5, bool(around)); self.crs = coarsen(self.G, *((9, 4, 16) if shape[2] >= 512 else (6, 3, 8))); self.W, self.w0 = np.zeros((1, 1, 1, 4), 'f4'), np.zeros(5)
         if verbose: print(f'grid {time.time() - t:.0f} s', flush=True)
 
     def zoom(self, r1, r2, phi, half, lat=0.42, shape=(560, 260, 700), octaves=6):
         """Build the fine wedge: radii r1..r2, azimuth phi +- half."""
-        t = time.time(); self.w0 = np.array([r1, math.log(r2 / r1) / shape[0], lat, phi, half]); self.W = np.empty(shape + (4,), np.float32); build_wedge(self.p, self.M, self.HT, self.G, self.r0, self.dl, self.W, self.w0, octaves)
+        t = time.time(); self.w0 = np.array([r1, math.log(r2 / r1) / shape[0], lat, phi, half]); self.W = np.empty(shape + (4,), np.float32); self.p[CELL] = max(self.w0[1], 2 * half / shape[2]); build_wedge(self.p, self.M, self.HT, self.G, self.r0, self.dl, self.W, self.w0, octaves)
         if self.verbose: print(f'wedge {time.time() - t:.0f} s, cell {100 * self.w0[1]:.2f} au at 100 au', flush=True)
 
     @property
@@ -257,7 +257,7 @@ class Scene:
         t = time.time(); opt = np.array([optics(u) for u in um]); nu = np.array([C * 1e6 / u for u in um]); white = np.array([planck(n, 5772.0) for n in nu]); J = self.many(um, packets); star = self.star_spec(um); thermal = max(um) > 2.5 if thermal is None else thermal
         KV = np.array([sum(dust.small(.55)[:2]), sum(optics(.55)[1, :2])]); L = (self.lum * (1 + self.rim))**0.25; TT = np.array([285 * L, 88 * L, 11.0])
         PL = np.array([(*p['pos'], p.get('soft', 0.05), *(self.planet_light(p, um) / (4 * math.pi)), p.get('disc', 0.0)) for p in self.planets]).reshape(-1, 8); JM = lines if lines is not None else EYELINES if um[0] < 1 else IRLINES if um[0] < 5 else MIDLINES
-        wd = self.windk * (np.array([9e-16, 6e-17, 1.6e-16]) if um[0] < 1 else np.array([6e-14, 1.5e-14, 5e-15]) if um[0] < 5 else np.array([0, 2e-12, 1e-12])); wd = wd * (self.jet[1][3] > 0); acc = cl = 0
+        wd = self.windk * (np.array([2.2e-16, 1.6e-17, 4e-17]) if um[0] < 1 else np.array([6e-14, 1.5e-14, 5e-15]) if um[0] < 5 else np.array([0, 2e-12, 1e-12])); wd = wd * (self.jet[1][3] > 0); acc = cl = 0
         for k in range(passes): a, c, n = march(self.G, self.r0, self.dl, self.W, self.w0, self.p, J, self.dl * self.fr, opt, HK * nu, 1.4745e-47 * nu**3, white, star, KV, TT, PL, *self.jet, JM, wd, cam.pos, cam.f, cam.r, cam.u, cam.t, cam.w, cam.h, q, fine, seed + k, cam.pix, thermal, 0); acc = acc + a; cl = cl + c
         img, cl = (acc / passes).astype(float), cl / passes; self.steps, self.clear, self.points = n, cl, []
         if bg is not None: img += bg * cl
