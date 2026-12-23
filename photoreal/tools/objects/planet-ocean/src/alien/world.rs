@@ -52,7 +52,7 @@ pub fn world(name: &str) -> World {
     match name {
         "earth" => e,
         // all sea, an orange star, two moons near enough to matter
-        "anadyne" => World { seed: 4417, radius: 6.9e6, g: 9.0, stars: vec![Star { flux: 1240.0, teff: 4900.0 }], day: 1.35 * 86400.0, p0: 1.4e5, warmth: 294.0, deep: 5200.0, salt: 28.0, moons: vec![Moon { radius: 2.3e6, mass: 9.2e22, far: 1.7e8, at: 0.45, albedo: 0.14 }, Moon { radius: 7.4e5, mass: 5.0e21, far: 7.9e7, at: 1.02, albedo: 0.32 }], bloom: 0.10, ..e },
+        "anadyne" => World { seed: 4417, radius: 6.9e6, g: 9.0, stars: vec![Star { flux: 1240.0, teff: 4900.0 }], day: 1.35 * 86400.0, p0: 1.4e5, warmth: 294.0, deep: 5200.0, salt: 28.0, moons: vec![Moon { radius: 2.9e6, mass: 1.5e23, far: 1.6e8, at: 0.45, albedo: 0.20 }, Moon { radius: 7.4e5, mass: 5.0e21, far: 7.9e7, at: 1.02, albedo: 0.32 }], bloom: 0.10, ..e },
         // no free oxygen: light is taken by purple bacteria, sulphide reaches the sunlit water
         "murex" => World { seed: 903, radius: 6.1e6, g: 9.4, stars: vec![Star { flux: 1180.0, teff: 5300.0 }], warmth: 303.0, deep: 2600.0, salt: 41.0, ph: 7.4, bloom: 2.0, ..e },
         // a moon-like world under a shell of ice, lit through a thin place

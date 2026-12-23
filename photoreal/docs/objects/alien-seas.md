@@ -39,7 +39,7 @@ Water worlds with imagined life, from sunlit shallows to the dark. Code: `photor
 | natron | warm, pH 10, rich in carbonate: springs of hard water build towers | soda sea |
 | gaze | one face to a red dwarf; open sea under it | red-dwarf shallows |
 
-Moons raise tides by `3/2 (m/M) (R/d)^3 R` each. For Earth's Moon this gives .54 m, as it should (tested). For anadyne the two moons give some 10 m and 5 m at equilibrium (DERIVED): slow swells of depth in open sea, with no shore to flood.
+Moons raise tides by `3/2 (m/M) (R/d)^3 R` each. For Earth's Moon this gives .54 m, as it should (tested). For anadyne the two moons give some 19 m and 5 m at equilibrium (DERIVED): slow swells of depth in open sea, with no shore to flood.
 
 Depth zones follow light (share left by wavelength), not a table: which pigments pay, whether leaves pay at all, and when own light is the brightest thing in view.
 
