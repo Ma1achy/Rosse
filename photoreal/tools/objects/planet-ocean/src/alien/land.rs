@@ -22,7 +22,10 @@ impl Ground {
             let taper = if soda { (1.0 - 0.50 * kk.powf(1.6)) * (1.0 + 0.32 * (0.5 + grad2(h / 1.3, 0.2, w))) } else { 1.0 - 0.70 * kk.powf(0.7) }; let mut r = v.r * taper * (1.0 + 0.32 * grad3(ca * 1.2, sa_ * 1.2, h / 1.1, w ^ 1) + 0.18 * grad3(ca * 2.8, sa_ * 2.8, h / 0.5, w ^ 2)); let u = h / 1.15 + 0.4 * grad2(ca, sa_, w ^ 3); let i = floor(u); let e = frac(hash(i, 2, 0, w)); let t = u - i as f32 - 0.5; if e > 0.55 && k < 0.92 { r += (if soda { 0.20 } else { 0.42 }) * e * v.r.min(0.7) * (1.0 - (t / 0.09).powi(2)).max(0.0) * smooth(-0.35, 0.45, grad2(ca * 0.8 + 9.0 * e, sa_ * 0.8, w ^ 4)) * 2.0; }
             let cap = h - v.h + 0.5 * v.r * (ro / v.r.max(0.05)).powi(2); let mut d = smax(ro - r, cap, 0.25 * v.r); let (a, _) = lumps(p, if soda { 0.42 } else { 0.30 }, s ^ 70 ^ w, 0.12, 0.46); d = smin(d, a.max(d - if soda { 0.17 } else { 0.12 }), 0.05); let (b, _) = lumps(p, 0.85, s ^ 71 ^ w, 0.05, 0.36); d = smin(d, b.max(d - 0.26), 0.10); if v.runs && !soda { d = d.max(-(ro - 0.05 - 0.10 * v.r).max(v.h - 0.6 - h)); } m = smin(m, d * 0.62, 0.22); } m }
 }
+/// Raised by one whenever a shape here changes, so that stored rock is made again.
+const SHAPE: u32 = 1;
 impl Land for Ground {
+    fn name(&self) -> String { format!("{:?}-{}-{}-{SHAPE}", self.form, self.seed, self.depth) }
     fn sand(&self, x: f32, y: f32) -> f32 { let s = self.seed; let g = |l: f32, q: u32| grad2(x / l, y / l, s ^ q); let d = -self.depth; match self.form {
         Form::Ledges => d + 0.45 * g(13.0, 1) + 0.12 * g(3.7, 2) + 0.03 * g(1.1, 3) - 0.03 * x, Form::Blocks => d + 0.6 * g(15.0, 1) + 0.15 * g(4.0, 2) - 0.03 * x, Form::Slope => d - 0.62 * x + 1.2 * g(12.0, 1) + 0.4 * g(4.0, 2) - 2.0 * smooth(0.25, 0.0, (g(23.0, 5) + 0.05).abs()), Form::Cave => d + 0.8 * g(9.0, 1) + 0.2 * g(2.5, 2),
         Form::Basin => { let e = (x - 15.0).hypot(1.15 * y) + 3.2 * g(9.0, 1) + 1.1 * g(3.1, 2) + 0.4 * g(1.2, 4); let bowl = self.lake + 0.05; let t = e - 9.5; bowl + if t > 0.0 { 0.16 * t.min(3.0) + 1.5 * smooth(1.0, 16.0, t) } else { 0.22 * t.max(-9.0) } + 0.10 * g(2.4, 3) * smooth(-0.5, 2.0, t) + 0.02 * g(0.7, 6) }
