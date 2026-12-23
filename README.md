@@ -1,0 +1,5 @@
+# Star-forming regions with and without crafted gas
+
+CPU renders of Rosse's own galaxy (photoreal/tools/nebular/craft on branch cloud/pillars). Every pair is the same region, seed and view: `a` natural, `b` with crafted pieces. Regions are taken by a fixed stride through the scene's list, not picked by looks.
+
+- `01-first-regions.png`: first four pairs, early version, 500 pixels each.
