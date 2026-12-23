@@ -29,7 +29,7 @@ const heatMap = (T0: number, T1: number, um: number) => (light: Float32Array, n:
 };
 export const SHEETS: Record<string, Sheet> = {
   'earth-globe': { view: () => globe('earth', 22, 185, 32, { clouds: true }), note: '' },
-  'mars-globe': { view: () => globe('mars', -2, 262, 48), note: '' },
+  'mars-globe': { view: () => globe('mars', 2, 252, 62), note: '' },
   'moon-globe': { view: () => globe('moon', 8, -35, 55), note: '' },
   'ice-globe': { view: () => globe('ice', 10, 20, 40), note: '' },
   'lava-globe': { view: () => globe('lava', 12, 62, 0), pct: 0.95, note: '' },

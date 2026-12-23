@@ -171,8 +171,8 @@ export class Scene {
   /** Dark plains and bright dust, streaked along the wind (east-west). */
   albedoMap(u: V3, fp: number): number {
     const s = this.w.seed + 821, x = u[0] + 0.12 * noise(u[0] * 4, u[1] * 4, u[2] * 9, s + 1), y = u[1] + 0.12 * noise(u[0] * 4, u[1] * 4 + 5, u[2] * 9, s + 2), z = u[2] + 0.03 * noise(u[0] * 6, u[1] * 6, u[2] * 6, s + 3);
-    let v = 0.30 * noise(x * 1.7, y * 1.7, z * 3.2, s + 4), a = 0.15, f = 5; for (let o = 0; o < 6; o++, f *= 2.6, a *= 0.62) { const q = shown(this.w.R / f, fp); if (q <= 0) break; v += q * a * noise(x * f, y * f, z * f * 2, s + 5 + o); }
-    return smooth(-0.55, 0.35, v) * 0.75 - 0.55;
+    let v = 0.34 * noise(x * 1.4, y * 1.4, z * 2.6, s + 4), a = 0.085, f = 5; for (let o = 0; o < 6; o++, f *= 2.6, a *= 0.62) { const q = shown(this.w.R / f, fp); if (q <= 0) break; v += q * a * noise(x * f, y * f, z * f * 2, s + 5 + o); }
+    return smooth(-0.6, 0.3, v) * 0.62 - 0.42;
   }
   shadeSea(p: V3, u: V3, d: V3, fp: number, out: Float64Array, rnd: Rand): void {
     const sea = this.sea!, n = this.n, w = this.w, q = sub(p, this.anchor), far = fp > 60, v = scale(d, -1), mv = Math.max(dot(u, v), 0.01);

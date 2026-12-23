@@ -156,7 +156,7 @@ export function macro(w: World, d: V3, o: Float64Array, i = 0): void {
       const bite = half > 0.001 ? 0.0032 * noise(d[0] * 90, d[1] * 90, d[2] * 90, s + 65) + 0.0016 * Math.abs(noise(d[0] * 260, d[1] * 260, d[2] * 260, s + 66)) : 0, cut = half > 0.001 ? smooth(half + 0.0035, half - 0.0055, Math.abs(off) + bite) : 0;
       h -= 6800 * cut * smooth(0.3, 0.6, along); aux = cut; n1 = mix(n1, exposure(0.7), cut); rel = Math.max(rel, 0.55 * smooth(0, 0.2, cut) * smooth(1, 0.7, cut));
       T = 215 - 55 * d[2] * d[2]; const cap = smooth(0.965, 0.985, Math.abs(d[2]) + 0.006 * noise(d[0] * 25, d[1] * 25, d[2] * 25, s + 58)); h += 2200 * cap; n1 *= 1 - 0.999 * cap; flood = cap; rel *= 1 - cap;
-      sand = smooth(0.5, 1.4, noise(d[0] * 11, d[1] * 11, d[2] * 11, s + 59) + 1.2 * cut) * (1 - cap) * 0.9; rain = 0; break;
+      sand = smooth(1.1, 2.1, 0.8 * noise(d[0] * 9, d[1] * 9, d[2] * 9, s + 59) + 0.75 * noise(d[0] * 34, d[1] * 34, d[2] * 34, s + 60) + 1.2 * cut) * (1 - cap) * 0.9; rain = 0; break;
     }
     case 'moon': {
       const q = warpV(d, 2.6, 0.1, s), side = dot(q, w.axis), m = fbm(q, 0.9, 1, 0.8, 0.03, s + 3) + 1.5 * side;
