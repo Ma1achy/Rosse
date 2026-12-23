@@ -34,7 +34,7 @@ export function quilt(x: number, y: number, size: number, seed: number, sharp = 
     const a = c === 0 ? (up ? 0 : 1) : c === 1 ? 1 : 0, b = c === 0 ? (up ? 0 : 1) : c === 1 ? 0 : 1, wt = c === 0 ? (up ? 1 - f - g : f + g - 1) : c === 1 ? (up ? f : 1 - g) : (up ? g : 1 - f), p = wt ** sharp; if (p < 1e-9) continue;
     const h = i + a === 0 && j + b === 0 ? 0 : hash4(i + a, j + b, 17, seed), q = own.k++; own.x[q] = (h & 0xffff) / 65536; own.y[q] = (h >>> 16) / 65536; own.w[q] = p; s += p;
   }
-  let k = 0; for (let q = 0; q < own.k; q++) { const w = own.w[q]! / s; if (w > 0.01) { own.x[k] = own.x[q]!; own.y[k] = own.y[q]!; own.w[k++] = w; } } own.k = k; let t = 0; for (let q = 0; q < k; q++) t += own.w[q]!; for (let q = 0; q < k; q++) own.w[q]! /= t;
+  let k = 0; for (let q = 0; q < own.k; q++) { const w = own.w[q]! / s - 0.01; if (w > 0) { own.x[k] = own.x[q]!; own.y[k] = own.y[q]!; own.w[k++] = w; } } own.k = k; let t = 0; for (let q = 0; q < k; q++) t += own.w[q]!; for (let q = 0; q < k; q++) own.w[q]! /= t;
 }
 export function quilted(t: Tile, x: number, y: number, fp: number, seed: number): number {
   const L = t.n * t.dx; quilt(x, y, L * 0.8, seed); let s = 0; for (let q = 0; q < own.k; q++) s += own.w[q]! * t.at(x + own.x[q]! * L, y + own.y[q]! * L, fp); return s;
