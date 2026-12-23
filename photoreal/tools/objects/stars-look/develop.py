@@ -42,11 +42,14 @@ def meter(img, share):
 LAST = {}
 
 
-def develop(img, stops, white, deg, strength=1., contrast=1., wb=None):
+def develop(img, stops, white, deg, strength=1., contrast=1., wb=None, fill=False):
     """img: linear light. white: the light level called 1. stops: how many stops above mid grey that level is printed.
-    wb: linear RGB of the light that should print neutral (the camera's white balance); None is daylight, 6500 K."""
+    fill: the scene goes on past the frame, so glare also arrives from outside. wb: linear RGB of the light that should print neutral (the camera's white balance); None is daylight, 6500 K."""
     if wb is not None: wb = np.asarray(wb, float); img = img / (wb / (wb @ LUM))
-    LAST.update(img=np.asarray(img, np.float32), white=white, deg=deg); x = img / white * .18 * 2.0**stops; return film(glare(x.astype(np.float64), deg, strength) if strength else x, contrast)
+    LAST.update(img=np.asarray(img, np.float32), white=white, deg=deg); x = img / white * .18 * 2.0**stops; 
+    if fill: p = max(x.shape[:2]) // 5; x = glare(np.pad(x.astype(np.float64), ((p, p), (p, p), (0, 0)), 'reflect'), deg, strength)[p:-p, p:-p]
+    elif strength: x = glare(x.astype(np.float64), deg, strength)
+    return film(x, contrast)
 
 
 def save(path, rgb, note=None):

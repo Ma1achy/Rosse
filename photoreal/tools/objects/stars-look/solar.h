@@ -83,7 +83,7 @@ static f32 granules(const Star &S, V n, f32 foot, f32 *height = 0) {
     V p = n * (1 / g); u32 s = S.seed + 11; V w = noise3(p * .55f, s + 1) * .20f; V q = p + w + noise3(p * 2.1f + w, s + 2) * .085f;
     f32 fine = expf(-sq(foot / (.12f * g))); if (fine > .02f) q += noise3(p * 6.3f, s + 3) * (.022f * fine);
     Cell c = cells(q * .80f, s + 4, S.t / S.gran_life * .5f);
-    f32 lane = .15f + .17f * (.5f + .5f * clamp(noise(p * .7f, s + 5), -1, 1));                              // lanes open and close
+    f32 lane = .20f + .20f * (.5f + .5f * clamp(noise(p * .7f, s + 5), -1, 1));                              // lanes open and close
     f32 up = 1 - expf(-sq(max(c.e, 0.f) / lane)); f32 split = smooth(.55f, .85f, c.phase) * (c.id > .45f) * expf(-sq(c.d / .17f)) * .75f;   // old large cells darken in the middle and break
     f32 body = .70f + .62f * c.id + .16f * noise(p * 2.7f + w * 3, s + 6) + .06f * fine * noise(p * 7.1f, s + 7); f32 rim = .10f * expf(-sq((c.e - 1.7f * lane) / (.8f * lane)));
     f32 v = up * (body - split + rim) + (1 - up) * (.12f + .16f * noise(p * 1.7f, s + 8)); f32 meso = .10f * noise(p * .23f, s + 9);
@@ -102,7 +102,7 @@ static Surf surface(const Star &S, V n, f32 foot, f32 mu, f32 *relief = 0) {
         auto dir = [&](V p) { V q = Bfield(S, p); return unit(q - p * dot(q, p)); };
         fil = comb(n, w, w * 13, S.seed + 33, S.t * .22f, dir); f32 fil2 = comb(n, w * 2.6f, w * 26, S.seed + 34, 0, dir);
         f32 e = ab * (1 + .20f * lump) + .016f * fil + .028f * fil2; pen = smooth(.215f, .275f, e);
-        f32 bridge = ridge(n * (kd * .62f), S.seed + 36, 2, .5f, 1.6f); f32 u = ab * (1 + .16f * lump) - .30f * smooth(.45f, .8f, bridge) + .03f * fil + .025f * fil2; um = smooth(.50f, .66f, u);
+        f32 bridge = ridge(n * (kd * .62f), S.seed + 36, 2, .5f, 1.0f); f32 u = ab * (1 + .16f * lump) - .34f * smooth(.60f, .88f, bridge) + .03f * fil + .025f * fil2; um = smooth(.50f, .66f, u);
         fil = .72f * fil + .5f * fil2;
     }
     f32 quiet = 1 - pen; f32 T4 = sq(sq(S.t0)) * max(1 + S.gran_rms * g * quiet, .25f);

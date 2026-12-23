@@ -46,12 +46,12 @@ void halpha(const Star *Sp, const Cam *C, int nprom, const Prom *P, f32 *out) {
             f32 e = on ? t0 : p1; p0 = max(p0, 0.f); for (int i = 0; i < nprom; i++) {
                 const Prom &R = P[i]; V c = R.mid * (1 + .4f * R.H); f32 rad = .62f * R.L + R.H, b0, b1; V oc = o - c; if (!sphere(oc, d, rad, b0, b1)) continue; b0 = max(b0, p0); b1 = min(b1, e); if (b1 <= b0) continue; if (dot(o + d * b0, R.mid) < 0 && dot(o + d * b1, R.mid) < 0) continue;
                 f32 ds = clamp(R.W * .20f, .0004f, .01f); int N = min((int)((b1 - b0) / ds) + 1, 420); ds = (b1 - b0) / N;
-                for (int k = 0; k < N; k++) { V p = o + d * (b0 + (k + jit) * ds); f32 sd = 0, den = prom_density(S, R, p, px, sd); if (den <= 0) continue; f32 dt = den * ds * S.mm * .16f; f32 r = len(p); f32 dil = .5f * (1 - sqrtf(max(1 - 1 / (r * r), 0.f))); f32 src = on ? .055f + .0f * sd : .30f * dil * 1.25f; I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } }
+                for (int k = 0; k < N; k++) { V p = o + d * (b0 + (k + jit) * ds); f32 sd = 0, den = prom_density(S, R, p, px, sd); if (den <= 0) continue; f32 dt = den * ds * S.mm * .16f; f32 r = len(p); f32 dil = .5f * (1 - sqrtf(max(1 - 1 / (r * r), 0.f))); f32 src = .20f * dil;                                                           /* scattered starlight: one value on and off the disc */ I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } }
         }
         if (sh) { // the thin hairy shell; only marched where the line of sight is slanted enough to see it
             f32 b = max(a0, 0.f); V nm = unit(o + d * (on ? end : -dot(o, d))); f32 mu = on ? -dot(nm, d) : 0; if (mu < .45f) {
-                V ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); f32 ds0 = max(.30f * S.spic / S.mm, .8f * px); int N = clamp((end - b) / ds0, 8, 620); f32 ds = (end - b) / N; f32 fade = smooth(.45f, .22f, mu);
-                for (int k = 0; k < N; k++) { V p = o + d * (b + (k + jit) * ds); f32 den = spicule_density(S, p, px, ln); if (den <= 0) continue; f32 dt = den * ds * S.mm / S.spic * .16f * fade; f32 h = (len(p) - 1) * S.mm; f32 src = .085f + .035f * expf(-h / (3 * S.spic)); I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } } }
+                V ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); f32 ds0 = max(.30f * S.spic / S.mm, .8f * px); int N = clamp((end - b) / ds0, 8, 620); f32 ds = (end - b) / N; f32 fade = smooth(.40f, .10f, mu);
+                for (int k = 0; k < N; k++) { V p = o + d * (b + (k + jit) * ds); f32 den = spicule_density(S, p, px, ln); if (den <= 0) continue; f32 dt = den * ds * S.mm / S.spic * (on ? .030f : .16f) * fade; f32 h = (len(p) - 1) * S.mm; f32 src = .085f + .035f * expf(-h / (3 * S.spic)); I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } } }
         q[0] = I + tr * base; q[1] = on ? 1 : 0; });
 }
 // Extreme ultraviolet and X-ray bands (and cool rain): emission summed along the ray, through loops found by following field lines.
