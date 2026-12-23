@@ -5,27 +5,36 @@ import hole as H, gas as G, fly as F, camera as C
 FPS = 24; NF = int(os.environ.get('FRAMES', 0)); STILLS = bool(os.environ.get('STILLS')); TM = 4.3e6 * 4.9255e-6      # seconds per GM/c3 for the hole in the middle of the Milky Way
 
 
+WORK, OF = (int(q) for q in os.environ.get('WORK', '0/1').split('/'))      # this process's share of the frames
+
+
+def _develop(job):
+    """One finished frame from its stored light. All pictures of a frame lie in a row, or two by two."""
+    from PIL import Image, ImageDraw, ImageFont
+    raw, out, keys, i = job; z = np.load(raw + '.npy'); m = json.load(open(raw + '.json')); im = [C.develop(x.astype(float) * k, px, 0, q, m['glare'])[0] for x, k, px, q in zip(z, m['scale'], m['pix'], keys)]
+    im = np.concatenate([np.concatenate(im[:2], 1), np.concatenate(im[2:], 1)]) if m['quad'] else np.concatenate(im, 1); im = Image.fromarray((im * 255 + np.random.default_rng(i).random(im.shape[:2])[..., None]).clip(0, 255).astype(np.uint8)); w, h = im.size; dr = ImageDraw.Draw(im); fo = ImageFont.load_default(size=h // 40)
+    for t, xy, an in m['note']: dr.text((xy[0] * w, xy[1] * h), t, fill=(205, 210, 216), font=fo, anchor=an, stroke_width=1, stroke_fill=(0, 0, 0))
+    im.save(out, quality=95, subsampling=0); os.remove(raw + '.npy')
+
+
 class Reel:
-    """Frames on disc, exposure that follows with a lag of about a second."""
-    def __init__(self, out, name, n): self.d = os.path.join(out, name + '.frames'); self.o, self.name, self.n = out, name, n; os.makedirs(self.d, exist_ok=True); f = self.f = os.path.join(self.d, 'keys.json'); self.k = json.load(open(f)) if os.path.exists(f) else {}
-    def todo(self): return [i for i in range(self.n) if not os.path.exists(self.path(i))]
+    """Frames are first kept as linear light, in any order and by several processes; then developed in order with an exposure that follows
+    the scene with a lag of about ten frames."""
+    def __init__(self, out, name, n): self.d = os.path.join(out, name + '.frames'); self.o, self.name, self.n = out, name, n; os.makedirs(self.d, exist_ok=True)
+    def raw(self, i): return os.path.join(self.d, f'r{i:05d}')
     def path(self, i): return os.path.join(self.d, f'{i:05d}.jpg')
-    def put(self, i, parts, note, floor=0., **m):
-        """parts: (xyz, pixel size) side by side. Each is metered; none is lifted above the first by more than 1/floor."""
-        from PIL import Image, ImageDraw, ImageFont
-        keys = [F.meter(x, **m) for x, _ in parts]; keys = [max(q, floor * keys[0]) for q in keys]; p = self.k.get(str(i - 1)); a = .10 if p and not STILLS else 1.; keys = [float(np.exp((1 - a) * math.log(p[j]) + a * math.log(q))) if p else q for j, q in enumerate(keys)]; self.k[str(i)] = keys
-        im = np.concatenate([C.develop(x, px, 0, q, .6)[0] for (x, px), q in zip(parts, keys)], 1); im = Image.fromarray((im * 255 + np.random.default_rng(i).random(im.shape[:2])[..., None]).clip(0, 255).astype(np.uint8)); w, h = im.size; dr = ImageDraw.Draw(im); fo = ImageFont.load_default(size=h // 40)
-        for t, xy, an in note: dr.text((xy[0] * w, xy[1] * h), t, fill=(205, 210, 216), font=fo, anchor=an, stroke_width=1, stroke_fill=(0, 0, 0))
-        im.save(self.path(i), quality=95, subsampling=0); json.dump(self.k, open(self.f, 'w'))
-    def put4(self, i, parts, names, note, meter):
-        """One or four pictures, each with its own exposure."""
-        from PIL import Image, ImageDraw, ImageFont
-        keys = [meter(x) for x, _ in parts]; p = self.k.get(str(i - 1)); a = .10 if p and not STILLS else 1.; keys = [float(np.exp((1 - a) * math.log(p[j]) + a * math.log(q))) if p else q for j, q in enumerate(keys)]; self.k[str(i)] = keys
-        im = [C.develop(x, px, 0, q, .5)[0] for (x, px), q in zip(parts, keys)]; h, w = im[0].shape[:2]; im = im[0] if len(im) == 1 else np.concatenate([np.concatenate(im[:2], 1), np.concatenate(im[2:], 1)]); im = Image.fromarray((im * 255 + np.random.default_rng(i).random(im.shape[:2])[..., None]).clip(0, 255).astype(np.uint8)); dr = ImageDraw.Draw(im); fo = ImageFont.load_default(size=im.height // 40)
-        for j, t in enumerate(names): dr.text(((j % 2) * w + 18, (j // 2) * h + 14), t, fill=(205, 210, 216), font=fo, stroke_width=1, stroke_fill=(0, 0, 0))
-        for t, xy, an in note: dr.text((xy[0] * im.width, xy[1] * im.height), t, fill=(205, 210, 216), font=fo, anchor=an, stroke_width=1, stroke_fill=(0, 0, 0))
-        im.save(self.path(i), quality=95, subsampling=0); json.dump(self.k, open(self.f, 'w'))
+    def todo(self): return [i for i in range(WORK, self.n, OF) if not os.path.exists(self.raw(i) + '.json')]
+    def put(self, i, parts, note, floor=0., meter=F.meter, quad=False, glare=.6, **m):
+        """parts: (xyz, pixel size). Each is metered; none is lifted above the first by more than 1/floor."""
+        keys = [meter(x, **m) for x, _ in parts]; keys = [max(q, floor * keys[0]) for q in keys]; sc = [max(float(x.max()), 1e-30) / 6e4 for x, _ in parts]
+        np.save(self.raw(i) + '.npy', np.stack([(x / k).astype(np.float16) for (x, _), k in zip(parts, sc)])); json.dump(dict(keys=keys, scale=sc, pix=[p for _, p in parts], note=note, quad=quad, glare=glare), open(self.raw(i) + '.tmp', 'w')); os.replace(self.raw(i) + '.tmp', self.raw(i) + '.json')
     def end(self):
+        if WORK: return
+        while any(not os.path.exists(self.raw(i) + '.json') for i in range(self.n)): time.sleep(2)
+        from concurrent.futures import ProcessPoolExecutor
+        k = np.log([json.load(open(self.raw(i) + '.json'))['keys'] for i in range(self.n)]); a = 1. if STILLS else .10
+        for i in range(1, self.n): k[i] = (1 - a) * k[i - 1] + a * k[i]
+        with ProcessPoolExecutor(3) as p: list(p.map(_develop, [(self.raw(i), self.path(i), np.exp(k[i]).tolist(), i) for i in range(self.n) if os.path.exists(self.raw(i) + '.npy')], chunksize=4))
         if not STILLS: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(self.d, '%05d.jpg'), '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(self.o, self.name + '.mp4')], check=True)
 
 
@@ -64,7 +73,7 @@ def pass_view(kind, v, tau, on, w, h, ss=2, own_sky=True, fov=None, sky=True):
 
 def meter_thing(x, head=9.):
     """Reads the thing in the middle of the view."""
-    h, w = x.shape[:2]; y = x[h // 5:-h // 5, w // 5:-w // 5, 1]; y = y[y > 0]; return float(max(np.percentile(y, 80), np.percentile(y, 98) / head))
+    h, w = x.shape[:2]; y = x[h // 5:-h // 5, w // 5:-w // 5, 1]; y = y[y > 0]; b = np.sort(y)[-max(len(y) // 1500, 4):].mean(); return float(max(np.percentile(y, 80), np.percentile(y, 98) / head, b / 70))
 
 
 def clocks(v, n, kind):
@@ -75,7 +84,7 @@ def clocks(v, n, kind):
 def passing(o, name, kind, v, sec, four=False, w=1600, h=900):
     n = NF or int(sec * FPS); R = Reel(o, name, n); T = clocks(v, n, kind); sets = [((1, 0, 0), 'shape only'), ((1, 1, 0), 'shape and colour'), ((1, 0, 1), 'shape and beaming'), ((1, 1, 1), 'all together')] if four else [((1, 1, 1), '')]
     for i in R.todo():
-        x = [pass_view(kind, v, T[i], on, w, h, 1 if four else 2) for on, _ in sets]; R.put4(i, [(a, c.pix) for a, c in x], [t for _, t in sets], [(f'{v:g} c', (.02, .965), 'ls')], meter_thing)
+        x = [pass_view(kind, v, T[i], on, w, h, 1 if four else 2) for on, _ in sets]; R.put(i, [(a, c.pix) for a, c in x], [(f'{v:g} c', (.02, .965), 'ls')] + [(t, (.012 + .5 * (j % 2), .018 + .5 * (j // 2)), 'lt') for j, (_, t) in enumerate(sets)], meter=meter_thing, quad=four, glare=.5)
         if i % 20 == 0: print(name, i, 'of', n, flush=True)
     R.end(); print(name, 'done', flush=True)
 
@@ -102,7 +111,7 @@ def ftl_view(cam, beta, v):
 def ftl(o, sec=32):
     n = NF or int(sec * FPS); R = Reel(o, 'rocket-bubble-travel', n); side = np.cross([0, 0, 1], CEN); cams = [C.Camera(q, (0, 0, 1), fov=84, w=640, h=720) for q in (CEN, side, -CEN)]
     for i in R.todo():
-        b, v, t = ftl_plan(i / (n - 1)); R.put(i, [(ftl_view(c, b, v), c.pix) for c in cams], [(t, (.5, .965), 'ms'), ('ahead', (.17, .03), 'mt'), ('sideways', (.5, .03), 'mt'), ('behind', (.83, .03), 'mt')], pc=90, floor=1 / 400)
+        b, v, t = ftl_plan(i / (n - 1)); R.put(i, [(ftl_view(c, b, v), c.pix) for c in cams], [(t, (.5, .965), 'ms'), ('ahead', (.17, .03), 'mt'), ('sideways', (.5, .03), 'mt'), ('behind', (.83, .03), 'mt')], pc=90, floor=1 / 3e4)
         if i % 20 == 0: print('ftl', i, 'of', n, flush=True)
     R.end(); print('ftl done', flush=True)
 

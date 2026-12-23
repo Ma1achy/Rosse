@@ -73,22 +73,22 @@ def _bil(M, u, v):
 
 @njit(**J)
 def _add(pyr, foot, u, v, wt, x0, lin, I, n, res):
-    """Adds log-blended bands at 8 wavelengths; x0 = place among the bands of each. lin: the map holds light, not
+    """Adds log-blended bands at 8 wavelengths, each standing for a slice of colour, so the ultraviolet end of the table fades in without steps; x0 = place among the bands of each. lin: the map holds light, not
     its logarithm. The star map must: blending logarithms of a map full of single stars loses nearly half of their light."""
     lev = min(max(math.log2(max(foot, 1e-9) / (math.pi / res)), 0.), len(pyr) - 1.001); k = int(lev); fr = lev - k
     for up in range(2):
         q = wt * (fr if up else 1 - fr)
         if q <= 0: continue
         M = pyr[k + up]; j, a, b, x, y = _bil(M, u, v); p, r, s, t = (1 - x) * (1 - y), x * (1 - y), (1 - x) * y, x * y; ia = int(math.floor(min(x0[0], x0[7]))); ib = int(math.floor(max(x0[0], x0[7]))) + 1
-        if ib < 0 or ia >= n: continue
-        ia = max(ia, 0); ib = min(ib, n - 1); B = np.empty(ib - ia + 1)
+        if ib < 0 or ia >= n - 1: continue
+        ia = max(ia, 0); ib = min(max(ib, 1), n - 1); B = np.empty(ib - ia + 1)
         for c in range(ia, ib + 1): B[c - ia] = p * M[j, a, c] + r * M[j, b, c] + s * M[j + 1, a, c] + t * M[j + 1, b, c]
         if lin:
             for c in range(ib - ia + 1): B[c] = math.log(max(B[c], 1e-38))
         for c in range(8):
             z = x0[c]
-            if z < 0 or z >= n - 1: continue
-            i = int(z); f = z - i; I[c] += q * math.exp(B[i - ia] * (1 - f) + B[i + 1 - ia] * f)
+            if z <= -.23 or z >= n - 1: continue
+            e = min((z + .23) / .46, 1.); z = max(z, 0.); i = int(z); f = z - i; I[c] += e * q * math.exp(B[i - ia] * (1 - f) + B[i + 1 - ia] * f)
 
 
 @njit(parallel=True, **J)

@@ -156,6 +156,13 @@ def shade(kind, o, d, L, px, lam, spin, E, I):
             R = min(Rg[k, m] * tex, 1.); B = planck(lam[k], 5772.); I[k] = B * def_ * (R * (max(mu, 0.) * s + .05 * ao * (1 + g[0] * L[0])) + spec * (R if m == 5 else .6)) + (1 - R) * planck(lam[k], T) * (.6 + .4 * ao)
             if m == 8: I[k] += planck(lam[k], 2400.) * 1e-9 * E * 3e4 * (Rg[k, 8] > .3)
         return 0.
+    if kind == 2:                                             # a star: cells of hot gas, spots, darker edge; its own light only
+        t = _ball(o, d, 0., 0., 0., 1.)
+        if t < 0: return 1.
+        g = o + t * d; mv = max(-(g * d).sum(), .02); oc = min(max(math.log2(.05 / max(t * px / mv**.5, 1e-5)), 1.), 6.); c = fbm(g[0] * 42, g[1] * 42, g[2] * 42, 70, oc, .55); la = abs(math.asin(min(max(g[2], -1.), 1.))); w = fbm(g[0] * 5, g[1] * 5, g[2] * 5, 77, min(oc + 2, 6.), .62); sp = 1 / (1 + math.exp(-(w - 2.05 - 14 * (la - .38)**2 * 1.) / .10)); pen = 1 / (1 + math.exp(-(w - 1.75 - 14 * (la - .38)**2) / .08)); net = ridge(g[0] * 9, g[1] * 9, g[2] * 9, 90, 5, .7)
+        T = 5150 * (.52 + .48 * mv)**.27 * (1 + .022 * c) * (1 - .12 * pen) * (1 - .22 * sp) * (1 + .03 * max(net - .6, 0.) * (1.5 - mv) * 3)
+        for k in range(n): I[k] = planck(lam[k], T) + (lam[k] < .16) * planck(lam[k], 9000.) * 3e-3 * (.3 + 3 * net**3) * (1.6 - mv)
+        return 0.
     # planet, body axes (z the pole)
     tb = _ball(o, d, 0., 0., 0., 1.); hit = 1e30; who = -1
     if tb > 0: hit = tb; who = 0
