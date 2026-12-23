@@ -87,7 +87,7 @@ Approximate or absent: mean light for dust scattering is a coarse table by radiu
 |---|---|---|
 | a | same ground from orbit, plane, standing | one height function. Height differs by less than 1.05 x texel. The summit (4.1 km high, 16 km from the place) stays within two cells of the map each texel size reads. At an earlier site it moved 605 m between the 390 m and the 49 m map, which a careful eye can see: finer maps run the erosion law again |
 | b | nebula's direction and light | direction from the turning ground equals the galaxy's to 2e-9 rad. Its line light, summed over the picture and times distance squared, stays the same with distance: 0.765, 0.753, 0.749 at 600, 1250, 5000 pc (an older region: 0.506, 0.511, 0.518). But that is only 31 % of what its photons give (77 % for the older one): 40 % goes in the clump factor `vt_ion_clumps`, whose mean is taken as one although the gas round this region is thin, the rest mostly where the map's own directions use fewer photons than its mean says |
-| c | nothing jumps | planet as ground against planet as disc at 299 radii: within 3 % in three bands at phases 30, 80, 120 (`hand.py`; a guessed albedo had been 1.9 times too bright); frame changes agree to 1e-9 of the distance; largest camera turn under 6 degrees a frame at 480 frames; stars move by their parallax only |
+| c | nothing jumps | planet as ground against planet as disc at 299 radii: within 3 % in three bands at phases 30, 80, 120 (`hand.py`; a guessed albedo had been 1.9 times too bright); frame changes agree to 1e-9 of the distance; largest camera turn under 6 degrees a frame at 480 frames; stars move by their parallax only. In the rendered clip (360 frames) the median sky changes by at most 0.11 stops a frame from the star field to the end; the exposure by at most 1.5 stops a frame, once, as the lit planet leaves the picture |
 | d | out and back | same height and all channels, to the bit |
 | e | 1 cm and 10 kpc in one frame | 1 cm held to 1e-8 m beside a point 1e4 pc away |
 
@@ -132,6 +132,8 @@ CPU time of this reference, 4 cores: sky at 800 x 500 rays 25 to 60 s; ground 16
 - Time stands still during the flight.
 - Real photographs could not be opened here, so the pictures were compared with memory only.
 - The nebula's light sits in a smooth core plus 24 stars per cluster; from inside the core is a visible ball.
+
+**Next pass:** births on the field the march draws (section 6), then look again at every nebula; the cluster's smooth heart as stars once it is wide on the screen; neighbour galaxies and zodiacal light; weather from `planet-clouds`; a slower exposure from planet to stars; the clip at 1600 x 1000.
 
 ## 9. Downloads to ask for
 
