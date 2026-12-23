@@ -96,7 +96,7 @@ def bands(out, name):
     s = sun(); T = maximum(s); cam = Camera([0, -20, 3], fov=0.135, width=1000); v = View(s, cam, T)
     b = name.split('-')[-1]
     if b in ('171', '193', 'xray'):
-        x = v.loops(b, n=130) + v.hot(b)
+        x = v.loops(b, n=160) + v.hot(b)
         save(f'{out}/{name}.jpg', tint(x, np.percentile(x, 99.85), b, 3.0), {'171': '17.1 nm, gas near 0.8 million K', '193': '19.3 nm, 1.5 million K', 'xray': 'soft X-rays, over 3 million K'}[b])
     if b == 'halpha': save(f'{out}/{name}.jpg', tint(v.h_alpha(), 0.55, 'ha'), 'H-alpha line core: plage, dark filaments, prominences and spicules at the limb')
     if b == 'uv': i = v.surface('NUV'); save(f'{out}/{name}.jpg', tint(i, np.percentile(i, 99.8), 'uv'), 'near ultraviolet, 0.18-0.28 micron')

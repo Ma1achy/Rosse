@@ -121,7 +121,8 @@ def loops(star, o, d, t_hit, t_days, band, n=120, detail=True, footprint=0.0):
                 def strand(slot):
                     return value_noise(q, star.seed + pair.uid + int(slot) * 31) + 0.6 * value_noise(q * 2.7, star.seed + pair.uid + int(slot) * 31)
                 v = strand(j) * np.sqrt(1 - f) + strand(j + 1) * np.sqrt(f)
-                blur = np.exp(-(footprint / (0.04 * sep))**2)
+                step = np.maximum(footprint, 0.6 * np.broadcast_to(dt[:, None], live.shape)[live])
+                blur = np.exp(-(step / (0.07 * (height[live] + 0.12 * sep)))**2)          # strands finer than the ray step fade to their mean
                 heat = np.exp(1.5 * v - 0.4)**blur; fill = blur * smoothstep(-0.15, 0.65, v) + (1 - blur) * 0.33
                 patch = value_noise(np.stack([la * 0.16, lb * 0.12, 0 * la + 0.5], -1), star.seed + pair.uid + 5)      # uneven arcades
                 fill = fill * np.exp(1.6 * patch)
