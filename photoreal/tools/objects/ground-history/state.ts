@@ -21,6 +21,8 @@ export const NAMES = [
   'pock', 'pockMin', 'ripe',
   // steps built by minerals, and rills
   'terrace', 'rill',
+  // how far lying snow or ice has thawed
+  'melt',
 ] as const;
 export type Key = (typeof NAMES)[number];
 export const G = Object.fromEntries(NAMES.map((n, i) => [n, i])) as Record<Key, number>, NG = NAMES.length;
