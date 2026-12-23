@@ -232,8 +232,25 @@ def _axis(rng, *addr):
     return 2 * math.pi * rng.u(*addr)
 
 
-def mature(m, feh, key):
-    """The settled system: what it becomes. Ages enter only in `at`."""
+def binary_limits(ab, eb, mu):
+    """(largest stable orbit round one star, smallest round both), au. Holman & Wiegert 1999 fits, coefficients PRIOR. mu = m2/(m1+m2)."""
+    s = (0.464 - 0.380 * mu - 0.631 * eb + 0.586 * mu * eb + 0.150 * eb**2 - 0.198 * mu * eb**2) * ab
+    p = (1.60 + 5.10 * eb - 2.22 * eb**2 + 4.12 * mu - 4.27 * eb * mu - 5.09 * mu**2 + 4.61 * eb**2 * mu**2) * ab
+    return max(s, 0.0), p
+
+
+def _companion(rng, bodies, companion):
+    """Planets a second star leaves alone. Closer than 1 au they circle both; wider, one star, and are rarer: 15 % of the usual
+    number at 10 au, all of it beyond 200 au (Moe & Kratter 2021, SECONDHAND)."""
+    ab, eb, mu = companion; s, p = binary_limits(ab, eb, mu)
+    if ab < 1: return [b for b in bodies if b['a'] * (1 - b['e']) > 1.1 * p]
+    keep = clamp(0.15 + 0.85 * math.log10(ab / 10) / math.log10(20), 0.0 if ab < 3 else 0.15, 1)
+    if rng.u(S.ARCH, 0, 7) > keep: return []
+    return [b for b in bodies if b['a'] * (1 + b['e']) < 0.85 * s]
+
+
+def mature(m, feh, key, companion=None):
+    """The settled system: what it becomes. Ages enter only in `at`. companion = (au, eccentricity, m2/(m1+m2)); m is then the mass orbited."""
     rng = Rand(key)
     giants = _giants(rng, m, feh)
     hot = [g for g in giants if g[0] < 0.11 * m**(1 / 3)]
@@ -267,6 +284,7 @@ def mature(m, feh, key):
             if b['a'] < 0.05: b['e'] *= 0.2                                  # tides
     bodies = _settle_down(bodies, m)
     if giants: bodies = _calm(rng, bodies, m)
+    if companion: bodies = _companion(rng, bodies, companion)
     sig_i = clamp(math.radians(1.8) * (max(n, 1) / 5)**-1.9, math.radians(0.5), math.radians(18))
     chain = compact and rng.u(S.ARCH, 0, 5) < 0.85                           # born in a resonant chain
     keeps = chain and rng.u(S.ARCH, 0, 6) < 0.06                             # and still in it
@@ -280,7 +298,7 @@ def mature(m, feh, key):
         for p in planets:
             if p.index in shift:
                 f, p.resonance = shift[p.index]; p.a *= f; p.period = kepler_days(p.a, m); p.rate = orbits.rate_word(p.period * DAY)
-    sysm = dict(planets=planets, arch=arch, chain=chain, keeps=keeps, shift=shift)
+    sysm = dict(planets=planets, arch=arch, chain=chain, keeps=keeps, shift=shift, companion=companion)
     sysm['heavy'] = sum(p.mass * (1 - p.gas) + p.mass * p.gas * p.metals for p in planets)
     return sysm
 
@@ -316,7 +334,7 @@ def _planet(rng, b, j, m, feh):
         # Dry inside, a few per cent of water-rich migrants among the larger ones.
         water = 0.0003 * 10**(0.8 * pre[1]) if rng.u(S.PLANET, j, 4) > (0.15 if kind == COMPACT else 0.03) else 0.05 + 0.4 * rng.u(S.PLANET, j, 5)
         if mass > 1.2:
-            gas = clamp(0.012 * (mass / 4)**0.35 * 10**(0.32 * pre[2]), 0.001, 0.15)
+            gas = clamp(0.0062 * (mass / 4)**0.4 * 10**(0.36 * pre[2]), 0.001, 0.15)
             mass = mass / (1 - gas)
     elif kind == ICY:
         water = 0.35 + 0.3 * rng.u(S.PLANET, j, 5)
@@ -326,8 +344,9 @@ def _planet(rng, b, j, m, feh):
         water = 0.45 if a > 0.6 * snow or kind == HOT else 0.2
         # Heavy elements: 57.9 Mearth (M/MJ)^0.61, scatter 0.25 dex (Thorngren et al. 2016, SECONDHAND), scaled with the star.
         z = 57.9 * (mass / MJUP)**0.61 * 10**(0.17 * pre[1] + 0.3 * feh) * 0.62
-        core = min(z, clamp(12 * 10**(0.15 * pre[2]), 4, 0.7 * mass))
-        z = min(max(z, core), 0.75 * mass)
+        # Mostly solid at 30 Mearth, a fifth at Saturn's mass, a twentieth at Jupiter's (OURS, set on those two).
+        core = mass * clamp(0.8 * (mass / 30)**-1.1 * 10**(0.12 * pre[2]), 0.003, 0.85)
+        z = clamp(z, core, 0.9 * mass)
         gas = 1 - core / mass
         metals = (z - core) / (gas * mass)
     water = min(water, 0.95 - iron) if kind in (COMPACT, ROCKY) else water
@@ -603,8 +622,8 @@ def _moons(rng, p, m, age, life):
 # ---------------------------------------------------------------- disc and belts at one age
 
 def gas_scale(r, lum, mnow):
-    """Gas scale height, au: midplane T = 150 K r^-1/2 L^1/4 (PRIOR), floor 8 K."""
-    t = max(150 * max(lum, 1e-3)**0.25 * r**-0.5, 8)
+    """Gas scale height, au: midplane T = 88 K r^-0.41 L^1/4 (fitted to our Monte Carlo), floor 8 K."""
+    t = max(88 * max(lum, 1e-3)**0.25 * r**-0.41, 8)
     return math.sqrt(KB * t / MU / (G * mnow * MSUN / (r * AU))) * r
 
 
@@ -651,6 +670,10 @@ def _disc(rng, sysm, planets, m, feh, age, life, budget, lum):
         d.warp_r, d.warp_tilt, d.warp_az = 0.06 * rc * (0.5 + rng.u(S.DISC, 2, 1)), rayleigh(rng.u(S.DISC, 2, 2), math.radians(9)), _axis(rng, S.DISC, 2, 3)
     if phase == 'transition': d.cavity = rc * (0.25 + 0.4 * smoothstep(0.93, 1.0, left))
     if phase in ('0',): return d
+    if sysm.get('companion'):                                                 # tidal truncation: outside at 0.8 of the stable limit, or a hole inside
+        ab, eb, mu = sysm['companion']; s_, p_ = binary_limits(ab, eb, mu)
+        if ab < 1: d.cavity = max(d.cavity, 1.05 * p_)
+        elif 0.8 * s_ < 3 * rc: d.rc, d.r_mm = min(d.rc, max(0.3 * s_, 0.5)), min(d.r_mm, 0.5 * s_)
     # Gaps from planets: depth 1/(1 + 0.04 K), width 0.41 (q)^1/2 h^-3/4 alpha^-1/4 (Kanagawa et al. 2015, 2016).
     for p in planets:
         if p.a > 1.8 * rc or p.a < 3 * r_in or p.kind == 'embryo': continue
@@ -691,7 +714,7 @@ def _belts(rng, sysm, planets, m, feh, age, life, budget, lum):
     def belt(r, width, m0, ice, parent, k, planet=None):
         # Collisional grinding: M = M0 / (1 + t/tc). The dust share is set so 17 % of old Sun-like stars pass 5e-6 (OURS).
         tc = 250 * 10**(0.6 * rng.n(S.BELT, k, 5)) * (r / 40)**3.5 * (m0 / 1.0)**-1 * m**-1.2 if parent == 'icy' else 60 * (r / 3)**3.5 * (m0 / 1e-3)**-1
-        dust = 3.2e-4 * m0 / (1 + (age - life) / max(tc, 1.0)) if parent == 'icy' else 2e-3 * m0 / (1 + (age - life) / max(tc, 1))
+        dust = 2.2e-4 * m0 / (1 + (age - life) / max(tc, 1.0)) if parent == 'icy' else 2e-3 * m0 / (1 + (age - life) / max(tc, 1))
         kappa = 9.0                                                          # m2/kg of dust up to 1 cm, slope -3.5, smallest 1 um (DERIVED)
         sigma = kappa * dust * MEARTH / (2 * math.pi * r * width * AU * AU)
         frac = sigma * width / (2 * r) / 1.0                                 # light caught: covered part of the sky seen from the star
@@ -707,7 +730,8 @@ def _belts(rng, sysm, planets, m, feh, age, life, budget, lum):
     left = max(budget - sysm['heavy'], 0.02 * budget)
     r = max(last * 1.45, 28 * m**0.3 * 10**(0.22 * z(0))) * (1 + 0.5 * rng.u(S.BELT, 0, 8))
     m0 = clamp(left * 0.06 * 10**(1.0 * z(1)), 1e-4, 100)
-    belt(r, r * clamp(0.45 * 10**(0.22 * z(2)), 0.08, 1.2), m0, 0.5, 'icy', 1, max((p for p in planets if p.a > 1), key=lambda p: p.a, default=None))
+    # Its inner edge stays 10 % outside the last planet.
+    belt(r, min(r * clamp(0.45 * 10**(0.22 * z(2)), 0.08, 1.2), 2 * (r - 1.10 * last) if last > 1 else 1e9), m0, 0.5, 'icy', 1, max((p for p in planets if p.a > 1), key=lambda p: p.a, default=None))
     first = min(big, key=lambda p: p.a, default=None)
     if first is not None and first.a > 1.5:
         inner = max([p.a for p in planets if p.a < first.a], default=0.1 * first.a)
@@ -717,9 +741,9 @@ def _belts(rng, sysm, planets, m, feh, age, life, budget, lum):
     return out
 
 
-def generate(m, feh, age, key):
+def generate(m, feh, age, key, companion=None):
     """The whole job: System for one star."""
-    return at(mature(m, feh, key), m, feh, key, age)
+    return at(mature(m, feh, key, companion), m, feh, key, age)
 
 
 # ---------------------------------------------------------------- positions at a time

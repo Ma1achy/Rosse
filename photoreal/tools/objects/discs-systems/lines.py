@@ -11,7 +11,7 @@ NU0, A21, E1, E2, BROT = 230.538e9, 6.910e-7, 5.53, 16.60, 2.766              # 
 
 
 @njit(cache=True, parallel=True)
-def channels(P, GAP, SPI, ARC, CPD, eye, dirs, mstar, opt, tr, tth, T, ctop, crt, ctt, vels, turb, fine, g2d):
+def channels(P, GAP, SPI, ARC, CPD, eye, dirs, mstar, opt, tr, tth, T, ctop, crt, ctt, vels, turb, fine, g2d, chan):
     """Brightness temperature-like I_nu in each velocity channel (km/s, positive receding), continuum and optical depth.
     ctop: H2 column to the star (per cm2) as log, for the photodissociation edge."""
     n, nv = dirs.shape[0], len(vels); I = np.zeros((n, nv)); Icont = np.zeros(n); nu = NU0
@@ -41,7 +41,7 @@ def channels(P, GAP, SPI, ARC, CPD, eye, dirs, mstar, opt, tr, tth, T, ctop, crt
             a0 = 2.998e10**2 * A21 * n2 / (8 * math.pi * nu * nu) * (math.exp((E2 - E1) / te) - 1) * 2.998e5 / (nu * w * 1.77245) * path
             # A step can span several line widths of velocity: average the profile over it.
             r2 = math.sqrt((px + .5*ds*dx)**2 + (py + .5*ds*dy)**2) + 1e-9; qx, qy = px + .5*ds*dx, py + .5*ds*dy
-            v2 = 29.785 * math.sqrt(mstar / math.sqrt(r2*r2 + (pz + .5*ds*dz)**2)) * (-qy * dx + qx * dy) / r2; dv = 2 * abs(v2 - vl)
+            v2 = 29.785 * math.sqrt(mstar / math.sqrt(r2*r2 + (pz + .5*ds*dz)**2)) * (-qy * dx + qx * dy) / r2; dv = 2 * abs(v2 - vl) + chan
             Icont[q] += math.exp(-tc) * B * -math.expm1(-kd); tc += kd
             for k in range(nv):
                 if dv < 0.5 * w: p = math.exp(-((vels[k] - vl) / w)**2)
@@ -55,7 +55,7 @@ def cube(scene, cam, mstar, vels, turb=0.05, fine=0.3, g2d=10000.0):
     """[h, w, channel] and the continuum. g2d: gas over small-grain mass (100 over their 1 % share)."""
     import dust
     ref = scene.col + 0.0                                                     # log g/cm2 of (small, large) from the star
-    I, c = channels(*scene.F, cam.eye, cam.dirs(), mstar, dust.optics(1300.4), scene.tr, scene.tt, scene.T, ref, scene.cr, scene.cth, np.array(vels, float), turb, fine, g2d)
+    I, c = channels(*scene.F, cam.eye, cam.dirs(), mstar, dust.optics(1300.4), scene.tr, scene.tt, scene.T, ref, scene.cr, scene.cth, np.array(vels, float), turb, fine, g2d, abs(vels[1] - vels[0]))
     return cam.down(I), cam.down(c[:, None])[..., 0]
 
 

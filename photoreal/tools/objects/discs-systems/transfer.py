@@ -289,9 +289,10 @@ class Thermal:
 
 
 def slab_t(r, z, h, lum, floor=8.0):
-    """The cheap version: a midplane at 150 L^1/4 r^-1/2 K under a warmer skin (Dartois-style blend). PRIOR; test against Thermal."""
-    mid = np.maximum(150 * lum**0.25 * r**-0.5, floor); top = np.maximum(260 * lum**0.25 * r**-0.47, floor)
-    q = np.clip(np.abs(z) / (3.2 * h), 0, 1)
+    """The cheap version: midplane 88 L^1/4 r^-0.41 K under a skin at 300 L^1/4 r^-0.37 K. Fitted to `Thermal` (see cost.py for the
+    error left). The common 150 r^-1/2 midplane runs 27 to 54 % hotter than the Monte Carlo result."""
+    mid = np.maximum(88 * lum**0.25 * r**-0.41, floor); top = np.maximum(300 * lum**0.25 * r**-0.37, floor)
+    q = np.clip((np.abs(z) / h - 1.2) / 3.2, 0, 1)
     return mid + (top - mid) * np.sin(0.5 * np.pi * q)**2
 
 
@@ -395,7 +396,7 @@ def march(P, GAP, SPI, ARC, CPD, eye, dirs, opt, nus, star, cr, cth, col, mr, mt
                     else: src += B * (s * o[0, 0] + l * o[1, 0])
                 g = -math.expm1(-kt) / kt if kt > 1e-8 else 1.0
                 I[q, a] += math.exp(-tau[a]) * src * path * g; tau[a] += kt
-                if tau[a] < 14: done = False
+                if tau[a] < (14.0 if scat or thermal else 80.0): done = False
             if done: break
         for a in range(nb): Tr[q, a] = math.exp(-tau[a])
         steps[q] = ns
@@ -459,6 +460,9 @@ class Scene:
             # The track-length sum gives 4 pi au^2 J for unit luminosity; star[] already carries 1/(4 pi au^2).
             # Kept as log J and flux over J: the field falls exponentially into opaque layers, which linear reading would overfill.
             out = np.array(out); j = np.maximum(out[..., :1], 1e-30); self.ms = np.concatenate([np.log(j), out[..., 1:] / j], -1)
+            if nf > 1:                                                        # few packets per cell in 3D: smooth over neighbours
+                from scipy.ndimage import gaussian_filter
+                self.ms = gaussian_filter(self.ms, (0, 1.0, 1.0, 1.2, 0), mode=('nearest', 'nearest', 'nearest', 'wrap', 'nearest'))
         else:
             self.cr, self.cth, self.col = np.array([1., 2.]), np.array([0., 3.]), np.zeros((2, 2, 1, 2), np.float32)
             self.mr, self.mt, self.ms = np.array([1., 2.]), np.array([0., 3.]), np.full((len(bands), 2, 2, 1, 4), -99.0)

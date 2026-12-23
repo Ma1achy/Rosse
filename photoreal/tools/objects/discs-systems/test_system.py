@@ -187,3 +187,13 @@ def test_the_solar_system_is_an_ordinary_draw(draws):
     for s in np.unique(d['star'][(d['mass'] > 150) & (d['a'] > 3) & (d['a'] < 8)]):
         q = d['star'] == s; a, r = d['a'][q], d['radius'][q]; inn = a < 2; hit += inn.sum() >= 3 and a[inn].min() > .25 and r[inn].max() < 1.6
     assert hit / N > 0.002, hit
+
+
+def test_second_stars():
+    """Kepler-16-like pair: nothing inside the critical orbit, 0.64 au. A pair at 20 au: planets kept close, and fewer of them."""
+    s, p = sy.binary_limits(0.224, 0.16, 0.23); assert abs(p / 0.64 - 1) < 0.05
+    for k in range(200):
+        for q in sy.generate(0.9, 0.0, 4000, k, (0.224, 0.16, 0.23)).planets: assert q.a * (1 - q.e) > p
+    lim = sy.binary_limits(20, 0.4, 0.4)[0]; c = [sy.generate(1.0, 0.0, 4000, k, (20, 0.4, 0.4)).planets for k in range(400)]
+    assert all(q.a < lim for x in c for q in x) and np.mean([len(x) > 0 for x in c]) < 0.5
+    assert sy.generate(1.0, 0.0, 1.0, 5, (20, 0.4, 0.4)).disc.r_mm <= 0.5 * lim

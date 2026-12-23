@@ -123,7 +123,7 @@ def infall(P, r, mu):
     v = P[RHOENV] * x**-1.5 / math.sqrt(1 + min(mu / m0, 1.0)) / max(den, 0.08)
     R = r * math.sqrt(max(1 - mu * mu, 0.0)); z = r * mu
     c = z / (P[CAVK] * R**1.5 + 1e-9)                                          # above 1 inside the cavity
-    return v * (1 / (1 + c**10) + 2e-3) * math.exp(-(r / P[RENV])**4)
+    return v * (1 / (1 + c**10) + 2e-3) * math.exp(-(r / P[RENV])**2)
 
 
 @njit(cache=True)
@@ -131,18 +131,20 @@ def dens(P, GAP, SPI, ARC, CPD, x, y, z):
     r = math.sqrt(x*x + y*y + z*z)
     if r < P[RIN] * 0.75 or r > P[ROUT]: return 0.0, 0.0
     env = infall(P, r, z / r) if P[RHOENV] > 0 else 0.0
-    t = tilt_at(P, r)
+    t = tilt_at(P, r); torn = 1.0
     if t > 1e-5:                                                              # warp: turn about the line of nodes by a tilt that depends on r
         ca, sa = math.cos(P[WAZ]), math.sin(P[WAZ]); ct, st = math.cos(t), math.sin(t)
         u, v = x * ca + y * sa, -x * sa + y * ca
         v, z = v * ct + z * st, -v * st + z * ct
         x, y = u * ca - v * sa, u * sa + v * ca
+        f = abs(2 * t / P[WT] - 1)
+        if P[WT] > 0.15: torn = f**10 + 1e-7                                  # a strongly tilted centre tears free: the join is empty
     R = math.sqrt(x*x + y*y)
     h = P[H100] * (R / 100)**P[FLARE]
     if abs(z) > 7 * h: return env, 0.0
     phi = math.atan2(y, x)
     s, l, hh = surface(P, GAP, SPI, ARC, R, phi)
-    h *= hh
+    h *= hh; s *= torn; l *= torn
     zz = z / h
     q = math.exp(-0.5 * zz * zz)
     if P[NOISE] > 0 and s > 0:
