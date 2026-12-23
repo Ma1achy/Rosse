@@ -6,7 +6,7 @@
 
 - Trees are now grown, not modelled: trunk, limbs, twigs and every leaf are real shapes, made from a species record, age, seed, light, wind history and gravity. There are 15 kinds of tree, 5 kinds for other worlds, 3 bushes and 32 ground plants, plus logs, leaf litter and stones.
 - A grown tree is small to keep because it is a skeleton plus a list of places for shared shoots. Most kinds take 0.3 to 0.8 MB; the shoot shapes of all kinds together take 8.7 MB (DERIVED).
-- One frame of a dense wood at 3024 x 1890 comes to **2.1 to 3.2 million triangles** (COUNTED on the CPU, section 7). Whether that is 3 ms has **not been measured**: nothing here has run on a graphics card.
+- One frame of a dense wood at 3024 x 1890 comes to **2.1 to 3.2 million triangles** (COUNTED on the CPU, section 5). Whether that is 3 ms has **not been measured**: nothing here has run on a graphics card.
 - The pictures come from our own small path tracer. They show the shapes, colours and light we want. They are the reference for the engine, not a view of the engine.
 - **No paper could be opened.** The network rules refused every site tried (algorithmicbotany.org, arXiv, gpuopen.com, GDC Vault, Epic, Guerrilla, Wikipedia). The brief's "read in full" is still owed. The method below rests on search summaries and memory.
 
@@ -84,7 +84,17 @@
 | 5 | cells, 20 along the tree | to about 2.5 km |
 | 6 | colour, height and openness of the ground itself | beyond |
 
-@@LEVELS@@
+The same tree at every level in the same light, over level 0 (`measure.py`, 400 x 400, tree about 280 pixels tall; COUNTED):
+
+| Level | Oak cover / green | Spruce | Birch |
+|---|---|---|---|
+| 1 | 0.99 / 1.00 | 0.99 / 1.01 | 0.97 / 0.99 |
+| 2 | 1.06 / 1.04 | 1.05 / 1.07 | 1.03 / 0.98 |
+| 3 | **1.17 / 1.31** | 1.11 / 1.10 | 0.97 / 1.03 |
+| 4 | 1.05 / 1.12 | 1.09 / 1.05 | 0.98 / 1.01 |
+| 5 | 1.06 / **1.31** | 1.07 / 1.08 | 0.95 / 0.99 |
+
+**Not met:** a dense crown such as the oak is about 30 % too bright at levels 3 and 5. Few large leaves, or even cells, shade each other less than thousands of small ones in bunches. The levels share fixed factors now. The cure is a factor per species, measured when its shapes are baked. Levels 3 and 6 were not seen in motion: the reference clips go from level 2 to 4.
 
 Each tree changes level at its own distance, spread over 28 %, so no line of change crosses the ground. There is no cross-fade in the reference; the engine should dither over that same band.
 
@@ -149,15 +159,54 @@ Three settings: *reference* as counted; *default* leaf sizes one step coarser, c
 
 ## 7. Target list
 
-@@TARGETS@@
+Judged by eye against memory of photographs. No photograph could be opened beside them.
+
+| Feature | Shown in our views |
+|---|---|
+| Limbs seen through gaps in the crown | yes |
+| Foliage in clumps, sky between | yes |
+| Leaves lit from behind glow yellow-green | yes |
+| Gloss on leaves turned to the sun | yes |
+| Dark inside of the crown, dappled ground | yes |
+| Each bark known at arm's length | mostly; pine and joshua a little like stone |
+| Dead limbs, logs, litter of the trees overhead | yes |
+| Edge of a wood: bushes, saplings, tall herbs | yes |
+| Flowers in drifts, grass of mixed kinds and heights | yes |
+| No even spacing, no repeats seen | yes at eye level; not proved from the air |
+| Two seasons in one place | yes |
+| Gusts crossing grass, stems with their own beat | in the clip; a gust front crossing a field is weak |
+| Far woods with the same tone as near ones | yes beyond 2 km; see the table above between |
+| Dew, insects, damage, disease, moss on one side | only moss |
 
 ## 8. Rounds
 
-@@ROUNDS@@
+| Round | Worst faults | Fix |
+|---|---|---|
+| 0 | stems like snakes; crowns narrow; conifers thin | wander returns to its line; growth no longer stalls; more side shoots |
+| 1 | bark in rows like paving; oak leaf like ivy; shade metered as sun | cracks from zero lines of noise; new outlines; meter in the shade |
+| 2 | wood everywhere, no open land; flat planet site; desert too full | broad pattern of wood and open land; site chosen for relief |
+| 3 | far trees black (a comment had swallowed a line); seeds afloat; paper petals; wire-like hazel | fixed with a test; stalks; curved petals; stems fan from the base |
+| 4 | crowns folded inward by sag; ruler-straight twigs | only thin wood sags; growth wanders |
+| 5 | far canopy smooth and bright; grey blotches; large leaves too near; redwood bark checkered | canopy shaded as rough as crowns; deeper soil; level 2 from 66 m; new furrows |
+| 6 | levels 3 and 5 too bright | calibrated; oak still off |
+
+Pictures of each round are in `rounds/` of the images branch.
 
 ## 9. What still gives it away
 
-@@FAULTS@@
+1. Leaves are perfect: no holes, spots, tears or half-dead twigs. Every leaf of a kind has the same outline.
+2. Roots enter the trunk with a hard seam. Branch forks have no collar or bark ridge.
+3. Open-grown broad trees have odd lone arms, and bare thin wood shows between tufts.
+4. The autumn oak is too orange. Real ones are duller, browner and more mixed.
+5. Grass tufts stand on bare soil too cleanly. The turf between them is missing.
+6. Far crowns at 150 to 500 m look soft, like a slight blur, where real ones are crisp.
+7. Streams and bare rock on the planet site are painted, with no banks, water or scree.
+8. Clouds are a painted sheet; `planet-clouds` is not joined.
+9. Trees do not know each other's branches. Neighbours can pass through one another.
+10. Haze between trees is not shaded, so there are no true shafts of light.
+11. Bark has no climbers, scars or water marks; stones are all of one kind.
+
+**Next pass should try:** one turf mesh under the tufts, leaf damage in the leaf coordinates, a branch collar, the per-species level factor, and the raster pass on a real card, since the 3 ms is still only an estimate.
 
 ## 10. Costs of the reference itself
 

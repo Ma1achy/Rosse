@@ -71,12 +71,12 @@ export function shoot(S: ShootSpec, l: LeafSpec, seed: number): Shoot {
   };
   stem([0, 0, 0], [0, 0, 1], S.len, S.r, 0); return out;
 }
-/** The shoot as triangles. Levels: 0 every leaf whole; 1 every leaf, few triangles; 2 a quarter of the leaves, four times the area (needles: a fourteenth); 3 a fourteenth (needles: a seventieth). Area is kept, so cover and colour are too.
+/** The shoot as triangles. Levels: 0 every leaf whole; 1 every leaf, few triangles; 2 a quarter of the leaves, four times the area (needles: a fourteenth); 3 a fourteenth (needles: a seventieth). Area is kept; at level 3 a fifth is taken off, since few large leaves hide each other less than many small ones (measured: measure.py).
  *  `bare`: share of leaves already fallen. `inner`: how open the shoot's leaves are to the sky at its base. */
 export function drawShoot(s: Shoot, mat: { leaf: number; wood: number; extra?: number }, level: number, bare = 0, M = new Mesh()): Mesh {
-  const keep = (s.leaf.shape === 'needle' ? [1, 1, 0.07, 0.014] : [1, 1, 0.25, 0.07])[level]!, L = s.spec.len, full = s.leaves.filter(l => l.rank * 0.999 >= bare), want = Math.max(Math.min(3, full.length), Math.round(full.length * keep)), left = keep === 1 ? full : Array.from({ length: want }, (_, i) => full[Math.floor((i + 0.5) / want * full.length)]!), sq = (a: LeafAt[]) => a.reduce((q, l) => q + l.k * l.k, 0), grow = Math.sqrt(sq(s.leaves) * (1 - bare) / Math.max(1e-6, sq(left)));
+  const keep = (s.leaf.shape === 'needle' ? [1, 1, 0.07, 0.014] : [1, 1, 0.25, 0.07])[level]!, L = s.spec.len, full = s.leaves.filter(l => l.rank * 0.999 >= bare), want = Math.max(Math.min(3, full.length), Math.round(full.length * keep)), left = keep === 1 ? full : Array.from({ length: want }, (_, i) => full[Math.floor((i + 0.5) / want * full.length)]!), sq = (a: LeafAt[]) => a.reduce((q, l) => q + l.k * l.k, 0), few = level === 3 && s.leaf.shape !== 'needle' ? 0.89 : 1, grow = few * Math.sqrt(sq(s.leaves) * (1 - bare) / Math.max(1e-6, sq(left)));
   s.stems.forEach((t, i) => { if (level === 3 || (level === 2 && i > 1)) return; tube(M, level ? [t.p[0]!, t.p[t.p.length >> 1]!, t.p[t.p.length - 1]!] : t.p, level ? [t.r[0]!, t.r[t.r.length >> 1]!, t.r[t.r.length - 1]!] : t.r, level ? 3 : 5, mat.wood, { per: 0.3, open: 0.8 }); });
-  for (const l of left) { const z = sat(l.m[11]! / L); leaf(M, s.leaf, l.m, mat.leaf, l.k * grow, l.col, level === 0 ? 0 : level === 1 ? 1 : 2, mat.wood, 0.6 + 0.4 * z); }
+  for (const l of left) { const z = sat(l.m[11]! / L); leaf(M, s.leaf, l.m, mat.leaf, l.k * grow, level === 3 ? scale(l.col, 0.9) : l.col, level === 0 ? 0 : level === 1 ? 1 : 2, mat.wood, 0.6 + 0.4 * z); }
   const e = s.spec.extra; if (e && level < 3) { const R = new Rand(99); for (const t of s.ends) { if (R.u() > e.share) continue; tip(M, e.kind, t.p, t.d, e.size, mat.extra ?? mat.wood, mat.leaf, level, R); } } return M;
 }
 function tip(M: Mesh, kind: string, p: V3, d: V3, size: number, mat: number, green: number, level: number, R: Rand): void {
