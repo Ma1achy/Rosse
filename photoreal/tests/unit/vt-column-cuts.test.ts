@@ -1,4 +1,4 @@
-// A closed-form column must not depend on where the tree cuts the ray. The
+// A closed-form column must equal the marched one wherever the tree cuts the ray. The
 // sheets' vertical integral is exact, but the maps vary along a slanted step:
 // reading them at the middle of the step, away from a thin sheet it crosses,
 // drew every node face as a straight dark line or a step in the outer disc.
@@ -75,24 +75,28 @@ fn total(ol: vec3f, dl: vec3f, t0: ptr<function, array<f32, 32>>, t1: ptr<functi
 // Slanted 32 degrees, as the triple view, crossing the sheet at several radii.
 const rays = [0.5, 1, 1.6, 2.2].map(x => ({ o: [x - 0.5, 0.1, 0.8], d: [1, 0, -1.6] }));
 const even = Array.from({ length: 33 }, (_, i) => i / 32);
+/** The marched step's sample: a share of the density at one jittered point. */
+const marched = (field: string) => `world_direction = ray.d; var pc: VtPageCache; pc.level_ok = 0x7FFFFFFF;
+      tau += vt_sample_dense1(0u, s.node[0], ray.o + ray.d * mix(ta, tb, ray.jitter), 0.001, VT_DUST | VT_NEB, pc).${field} * length(ray.d) * (tb - ta);`;
 // One step; faces at the sheet, just off it, and far from it.
-const cutSets = [even, [0, 1], [0, 0.5, 1], [0, 0.47, 1], [0, 0.2, 1], [0, 0.45, 0.8, 1]];
+const cutSets = [[0, 1], [0, 0.5, 1], [0, 0.47, 1], [0, 0.2, 1], [0, 0.45, 0.8, 1]];
 
 describe('closed-form columns do not see node faces', () => {
-  test.each<[string, string, number?]>([
-    ['vt_sheet_column', 'let c = vt_sheet_column(s, ray, ta, tb); tau += c.x + c.y + c.z + c.w;'],
-    ['vt_block_column_dense', `tau += vt_block_column_dense(s, ray, ta, tb, false${/want_neb/.test(source) ? ', false).x' : ')'};`],
-    ['vt_sheet_column_dense1', `tau += vt_sheet_column_dense1(0u, s.node[0], ray.o, ray.d, ray.fp0, ray.fp_rate, ta, tb${/fn vt_sheet_column_dense1\([^)]*jitter/.test(source) ? ', ray.jitter' : ''});`],
+  const block = `vt_block_column_dense(s, ray, ta, tb, false${/want_neb/.test(source) ? ', false).x' : ')'}`;
+  test.each([
+    ['kd', 0.03, 'let c = vt_sheet_column(s, ray, ta, tb); tau += c.x + c.y + c.z + c.w;', `tau += ${block};`,
+      `tau += vt_sheet_column_dense1(0u, s.node[0], ray.o, ray.d, ray.fp0, ray.fp_rate, ta, tb${/fn vt_sheet_column_dense1\([^)]*jitter/.test(source) ? ', ray.jitter' : ''});`],
     // The gas's own light over the same steps (the march's thin steps left it out).
-    ['H II light', 'vt_block_column_dense(s, ray, ta, tb, false); tau += vt_col.hii;'],
-    ['diffuse gas light', 'vt_block_column_dense(s, ray, ta, tb, false); tau += vt_col.dig;', 0.05],  // thicker than the layer its reading point is drawn from
-  ])('%s', (_name, call, tolerance = 0.03) => {
-    columns(call, rays, cutSets).forEach(([truth, ...cut], i) => {
-      expect(truth).toBeGreaterThan(0);
-      cut.forEach((c, k) => expect(Math.abs(c / truth! - 1), `ray ${i} cuts ${cutSets[k + 1]}: ${c} against ${truth}`).toBeLessThan(tolerance));
-    });
+    ['neb.x', 0.03, `tau += 0.0 * ${block} + vt_col.hii;`],
+    // Thicker than the layer its reading point is drawn from.
+    ['neb.y', 0.05, `tau += 0.0 * ${block} + vt_col.dig;`],
+  ] as [string, number, ...string[]][])('%s of a step is what marching it gives', (field, tolerance, ...calls) => {
+    const truth = columns(marched(field), rays, [even]);
+    for (const call of calls) columns(call, rays, cutSets).forEach((cut, i) => cut.forEach((c, k) => {
+      expect(truth[i]![0]).toBeGreaterThan(0);
+      expect(Math.abs(c / truth[i]![0]! - 1), `${call} ray ${i} cuts ${cutSets[k]}: ${c} against ${truth[i]![0]}`).toBeLessThan(tolerance);
+    }));
   });
-
   test('no piece of a visible disc is taken for bare halo', () => {
     // The bound under which the march's certified steps skip the disc.
     const skip = Number(/const DV_NO_DISC: f32 = ([\d.e-]+);/.exec(march)?.[1] ?? /tau_disc \* d_scale < ([\d.e-]+)/.exec(march)![1]);
