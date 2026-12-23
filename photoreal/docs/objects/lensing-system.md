@@ -190,6 +190,7 @@ Tested: positions and both images' brightness against the exact lens (total with
 - **Refresh without a seam.** Rebuild tiles in the background at the *predicted* camera, coarse level first. Swap a whole shell only when all its visible tiles are ready, and cross-fade over 8 frames. Both maps are then within the error above, so the fade moves nothing visible. Never mix ages inside a shell.
 - **Rate.** A full rebuild is about two ordinary march frames. At 1 ms a frame it takes about 20 frames. Round a hole the camera moves under 10⁻⁸ of the allowed distance in that time. The limit appears only in fast flight: above about 0.045 × (nearest distance) a second, march instead.
 - **Flicker along a path** (6 frames, 0.23° a frame): error 1.1–1.2% each frame, and it changes by the same 1.1% from frame to frame. So the error is grain, not a slow drift. The path was compared with one unfiltered ray a pixel, whose own grain is included.
+- **Where the error sits** (picture sheet 09): in fine nearby gas away from the hole, locally up to 10%, as grain. One thin straight line of error at the lower right is unexplained; it may be a cube-face edge.
 - **Memory** (DERIVED): 1.5 texels a picture pixel over all levels. At the march's half resolution on 3024 × 1890 that is 2.2 million texels, **26 MB a shell** at 12 bytes; two shells plus one being rebuilt about 80 MB. Eight bands instead of three about doubles the light part.
 - **Near a star or planet** the same map serves unchanged; the ray is just straight.
 
