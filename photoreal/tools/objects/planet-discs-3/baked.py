@@ -68,8 +68,8 @@ def run(w=480):
         c = cams[i]; dl = math.log(2500 / s.r0) / A.shape[0]; o = 0
         for q in range(k): a, u = short(A, s.r0, dl, J, jd or s.dl * s.fr, opt, star_, c.pos, c.f, c.r, c.u, c.t, w, h, n, hr, 5.2, .1, 320., mode, 1 + q * 999); o = o + a / k
         return o, u
-    def err(a, i):
-        r = V.lum(gf(ref[i], (.7, .7, 0))); e = np.abs(V.lum(gf(a, (.7, .7, 0))) - r) / np.maximum(r, np.percentile(r, 55)); return 100 * float(np.sqrt((e**2).mean())), 100 * float(np.percentile(e, 95))
+    def err(a, i):                                                                         # relative, with a floor at 2 % of the bright disc: near-black sky must not count
+        r = V.lum(gf(ref[i], (.7, .7, 0))); e = np.abs(V.lum(gf(a, (.7, .7, 0))) - r) / np.maximum(r, 0.02 * np.percentile(r, 99)); return 100 * float(np.sqrt((e**2).mean())), 100 * float(np.percentile(e, 95))
     A0 = bake(s.G, 576, 144, 512)
     for i in cams: ref[i] = shot(A0, i, 640, 1, k=2)[0]
     for mode in (0, 1, 2):
@@ -88,4 +88,16 @@ def run(w=480):
         for r in v: print('  ', *[f'{q:.2f}' if isinstance(q, float) else q for q in r])
 
 
-if __name__ == '__main__': run(int(sys.argv[1]) if len(sys.argv) > 1 else 480)
+def plot():
+    import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
+    d = json.load(open('out/cost.json')); f, ax = plt.subplots(1, 2, figsize=(12, 4.6), constrained_layout=True); col = ('#8a8a8a', '#2a78d6', '#c2571a'); nm = ('even steps', 'steps matched to the layer', 'the same, stepping back at the surface')
+    for m in range(3):
+        for j, i in enumerate((20, 60, 86)): r = [x for x in d['steps'] if x[0] == m and x[2] == i]; ax[0].plot([x[3] for x in r], [x[4] for x in r], ['-', '--', ':'][j], marker='o', ms=4, color=col[m], label=nm[m] if j == 0 else None)
+    ax[0].set(xscale='log', yscale='log', xlabel='texture samples a pixel (measured mean)', ylabel='error, % rms', title='March: solid 20, dashed 60, dotted 86 degrees'); ax[0].legend(frameon=False, fontsize=9)
+    for j, i in enumerate((20, 60, 86)): r = [x for x in d['grid'] if x[2] == i]; ax[1].plot([x[1] for x in r], [x[3] for x in r], ['-', '--', ':'][j], marker='o', ms=4, color=col[1], label=f'{i} degrees')
+    ax[1].set(xscale='log', yscale='log', xlabel='baked texture, MB', ylabel='error, % rms', title='Size of the baked texture'); ax[1].legend(frameon=False, fontsize=9)
+    for a in ax: a.grid(alpha=.25); a.spines[['top', 'right']].set_visible(False)
+    f.savefig('out/cost.png', dpi=140)
+
+
+if __name__ == '__main__': run(int(sys.argv[1]) if len(sys.argv) > 1 else 480); plot()

@@ -1,6 +1,6 @@
 # Discs and planetary systems: what they look like, one record per system, and what to build (23 Dec 2026)
 
-Builds on [star-planet-formation.md](star-planet-formation.md) ("the notes"). Code: `photoreal/tools/objects/discs-systems/`. Pictures: branch `cloud/discs-systems-images`.
+Builds on [star-planet-formation.md](star-planet-formation.md) ("the notes"). Code: `photoreal/tools/objects/discs-systems/`. Pictures: branch `cloud/discs-systems-images`. **Newest pictures, costs and faults: section 9.**
 
 **Labels.** READ in full text; ABSTRACT; SECONDHAND (a search extract, or a paper quoting another); DERIVED or measured here; OURS (a choice we made); PRIOR (memory). **No paper could be opened in this session**: arxiv.org is blocked by the environment. New numbers are therefore ABSTRACT or SECONDHAND at best; "READ in the notes" means the earlier job read them.
 
@@ -279,6 +279,155 @@ Counts are arithmetic operations, estimated from the formulas, **not timings**. 
 | `dsharp_opac` optical constants | replace our mixture table (`dust.py`) |
 | REASONS and ARKS belt tables | belt sizes and thickness |
 | DSHARP radial profiles | gap depths |
+
+## 9. Third pass: `planet-discs-3` (23 Dec 2026)
+
+Code: `photoreal/tools/objects/planet-discs-3/`. Pictures: branch `cloud/planet-discs-3-images`. The second pass and its sources are in [planet-disc-rendering-review.md](planet-disc-rendering-review.md). **No paper page or photograph could be opened** (arXiv and journal hosts are blocked in this environment), so everything new here is SECONDHAND, from search extracts. Comparisons with photographs are from memory (PRIOR), not side by side.
+
+### What was wrong, and the cause
+
+| Fault | Cause | Cure |
+|---|---|---|
+| Jet like a light tube | a painted Gaussian column with noise along it | the solved flow of `../jets-2`, unchanged and shared (below) |
+| Grooves of a gramophone record | sheared noise wound for 2.6 radians, plus ring noise at a fixed spacing | billows sheared for 1.1 radians at most; no ring noise at all. Rings, arms and crescents now come only from a solved flow or from ice fronts |
+| Then: bricks in the outer disc | noise cells lying along radius and azimuth | the noise lives in a turned 3D space, so cells follow neither; turned again at every octave |
+| Gap like a white bowl | the gap was full of dust (0.1-0.9 optical depths per au), and the inner disc kept its light off the wall | dust held back at the wall, so star and wall see each other; wall eaten into by the billows; streams kept from the flow |
+| Brown fog over the surface | far too little dust (a few optical depths through the disc), so there was no surface to see | about 10 times more dust in a thinner layer: the light now stops where the gas is steep, in 1-2 au instead of 3-4 |
+
+The numbers in section 6 for grid sizes are replaced by the ones below.
+
+### What the search gave
+
+| Fact | Value | Source | Used for |
+|---|---|---|---|
+| Rings | gaps from a few to tens of au wide, at any radius; gap to ring from nearly equal to a few percent; spirals in 3 of 18, crescents in few | DSHARP II (1812.04041) | unequal gaps, few of them |
+| PDS 70 | planets at 22 and 34 au, sand ring at 74 au, thin inner disc inside 18 au; stream-like arm to planet c | 2108.07123, 2506.11709, 2403.04855 | the `giants` system, scaled by 1.3 |
+| Two shadows | inner disc of HD 143006 tilted by 39 +- 4 degrees; narrow lanes | 1809.01082 and a later interferometry paper | `broken` |
+| Companion | HD 100453: M dwarf at about 120 au, disc cut at 42-48 au, two nearly equal arms | 1510.02212, 1512.04949 | `companion` |
+| Dust trap | gas varies by about 2 round the ring, sand by more than 100 | 1306.1768 and follow-ups | `vortex` |
+| Late infall | makes both two-armed and ragged spirals | 2603.03442, 2102.08781 | `infall` |
+| Gaps by wavelength | shallower in scattered light than in heat; the wall's puffed top makes a narrow bright ring | 1411.6063, 1608.05123 | check of `bands` |
+| HH 30 | sand no higher than about 1 au at 100 au; grains to 3 um fully mixed; knots at 121 km/s | 2412.07523 | layers, jet speed |
+| HH 30 jet | knots form near 100 au, move at 100-300 km/s, path wiggles | astro-ph/0701587 | jet set-up |
+| Evaporating discs | front a few disc radii out, round on the lit side, tail straight away from the hot star | astro-ph/9908018, astro-ph/9704256 | `proplyd.py` |
+| Cloud passes in games | 2-3 ms for a whole pass, quarter of the pixels each frame | 1609.05344; two theses, 2024 and 2026 | speed goal is reasonable |
+
+### Systems by cause
+
+| Name | Cause | In starlight | In sand |
+|---|---|---|---|
+| `giants` | two planets of 1.8 and 2.5 Jupiters | one wide gap crossed by streams, ragged lit wall | broken ring |
+| `vortex` | a gap edge that rolled up | nearly even ring | one bright crescent |
+| `snow` | ice fronts at three radii (shapes OURS) | three unequal rings, smooth | the same rings, sharper |
+| `companion` | star of 0.22 of the mass, solved flow | cut, lopsided disc with a pulled-out arm | two arms |
+| `infall` | clumps landing, tails from outside | open ragged spiral, tail crossing it | faint arms |
+| `heavy` | own weight, solved flow | several thick arms | the same arms |
+| `broken` | inner disc tipped by 68 degrees | two shadows, each half lit differently | ring, untouched by shadow |
+| `main` | three light planets | two unequal gaps, wakes | several rings |
+
+New flows: `flows.py` (`giants` 36 orbits, `companion` 9, `vortex` 60; 320 x 640 cells; 10-50 minutes each on one busy core). They are on the images branch under `flow/`; copy them to `cache/`.
+
+### The jet, shared
+
+`jetrun.sh` runs the young-star scene of `../jets-2` as it stands. That flow keeps its shape while length x density is constant, so one unit is read as 10 au and 1e4 per cm3 instead of 100 au and 1e3. This is exact for the flow and its cooling. `light.jet` joins the two sides and sets the total line light (3e-4 Lsun inside 300 au, PRIOR). It carries hydrogen, [S II] with [O I], and [O III]. **Approximate:** the column is squeezed near the star, because the solver cannot hold a throat narrower than about 8 au; light is kept (tested). The wide slow wind is a separate faint hollow cone, not solved.
+
+### One disc in every band
+
+Visible, near-infrared and warm-dust pictures are the same march through the same grid; only opacities, star colour and heat change. The sand is drawn from the sand map of the *same* flow or the same ice fronts. So a gap seen in one band is the same gap in the other, and where they differ the physics differs.
+
+### Surroundings
+
+- **Young system:** falling envelope, cavity cut by the outflow, streamers, parent cloud in front of the star field (`views.py young`).
+- **Evaporating disc (`proplyd.py`):** front at 2.4 disc radii, tail straight away from the hot star, hydrogen and oxygen light outside the front, dark dusty flow and opaque disc inside, neighbours whose tails all point away from the same star, glowing wall behind. **Approximate:** closed-form shape, n ~ r^-2 outside the front, colours of lines PRIOR.
+
+### Speed: where the time goes, what is baked
+
+**No graphics card was used. Everything below is counted, or an estimate and marked so.**
+
+`baked.py` does on the processor what a shader would do. The whole disc is baked once into two star-centred 3D textures: (A) density of two grain sizes and their columns to the star; (B) light scattered many times, on a coarse grid. Marching then evaluates no noise, no flow map and no shadow ray. Error is rms over the frame against the same march with 640 steps and the full texture, so it does not include the error of the grid or of the coarse light table against the truth.
+
+| Steps matched to the layer: setting | Samples a pixel at 20 / 60 / 86 degrees | Error, % rms | Worst 5 % of pixels |
+|---|---|---|---|
+| 20 | 4 / 7 / 7 | 12 / 4.5 / 4.5 | 26 / 9 / 7 % |
+| 32 | 7 / 12 / 11 | 5.3 / 1.9 / 3.2 | 11 / 3 / 4 % |
+| **48 (default)** | 10 / 18 / 16 | 2.5 / 0.9 / 2.9 | 4 / 1 / 2 % |
+| 80 | 17 / 30 / 27 | 1.0 / 0.4 / 2.8 | 1.5 / 0.5 / 2 % |
+| even steps, 48 | 28 / 31 / 42 | **40 / 21 / 5** | 76 / 38 / 6 % |
+
+| Texture A | Memory (4 x 16 bit) | Error at 20 / 60 / 86 degrees, % rms |
+|---|---|---|
+| 288 x 144 x 512 | 162 MB | 0.9 / 0.5 / 3.0 |
+| **288 x 72 x 256** | 40 MB | 4.7 / 3.7 / 4.2 |
+| 192 x 72 x 256 | 27 MB | 5.2 / 3.9 / 4.2 |
+| 192 x 48 x 128 | 9 MB | 13 / 10 / 8 |
+
+| Texture B | Error at 20 / 60 / 86 degrees, % rms |
+|---|---|
+| 64 x 36 x 32 (the full table; edge-on this is the floor of the test) | 0.1 / 0.05 / 3.0 |
+| 32 x 18 x 16 | 7 / 5 / 4 |
+| left out | **33 / 21 / 23** |
+
+- Curves: `cost.png`. Edge-on the error stops at about 2.8 % in a small share of pixels; more steps do not cure it. Runs with different jitter disagree there too, so it is noise, but its cause was not found.
+- Stepping back at the surface wins a little per step but costs 20-60 % more samples. Matched steps with a slightly higher setting are the better buy.
+- **Steps matched to the height of the layer matter most:** at about 30 samples the error is more than ten times smaller than with even steps seen from above, and half as large edge-on.
+
+**One sample** is two 3D reads and about 120 operations: 3 exponentials for the reddened starlight, 4 to read back stored logarithms, 6 scattering lobes, 3 for the ray. By this count (by hand) the lobes and exponentials are about two thirds of the arithmetic.
+
+**Estimate for a full view, 3024 x 1890 (not a timing):** 5.7 million rays x 18 samples x 120 operations = 1.2e10 operations and 2e8 filtered 3D reads a frame. If a laptop chip of about 3.5e12 operations a second reaches a third of its peak, that is about 10 ms at full resolution: **over the 3 to 5 ms goal**. Half-size rays with the engine's jitter and running mean bring it to about 3 ms, inside it. Texture reads may be the real limit and must be measured first.
+
+**What is baked, and when**
+
+| Thing | Changes when | Cost |
+|---|---|---|
+| Flow maps, jet volume | never: shipped as data | none at run time |
+| Texture A, 5.3 million cells | the disc turns, or the eye comes close | about 900 operations a cell, 5e9 once; spread over 60 frames, 8e7 a frame |
+| Texture B | with A | 7e4 cells, a small solve spread over frames |
+| Fine wedge near the eye | the eye moves by a tenth of its distance | our pictures use 9e7 to 1.3e8 cells, far too many for a game; 192 x 96 x 256 (5e6 cells, 36 MB) is a guess, **not tried** |
+| Jet | knots move about 1 au a week at 200 km/s: at normal play still | one more 3D read, only inside its box |
+
+### What we must build: changes to section 6
+
+| Piece | In our code already | New here | Memory | Needed at |
+|---|---|---|---|---|
+| Two-level star-centred texture (rows 7, 8) | none on this branch | whole disc plus fine wedge, same layout, blended at the edge (`disc.py`, `build_wedge`, `read_wedge`) | 40 MB, and about 36 MB near only (untried size) | wedge inside about 200 au |
+| Billows (row 4 of the review) | none | `puffs`: turned noise, faded at the cell size | 0 | in the bake only |
+| Ice fronts | none | `front`: three radii, the same for dust and sand | 0 | everywhere |
+| Shared jet | `../jets-2` | one volume for all young stars, scaled by one number; mirrored and turned by seed | 45 MB at rgba8, or its smaller setting | disc over 100 px |
+| Planet's own disc | none | closed form, with its shadow | 0 | within about 100 au |
+| Evaporating disc | none | closed form, thin glowing skin | 0 | cluster scale; one ellipse when under 20 px |
+
+**Build order:** matched steps and texture A with a round disc; texture B; flow maps; billows; wedge; jet; planet's disc; evaporating disc.
+
+### Checks
+
+`python -m pytest -q test_discs.py` (9 tests): columns only grow outward; billows do not wind up, jump, or make rings; wedge agrees with the whole grid within 8 %; jet light equals what it was given and survives the squeeze; thin dust scatters the light it should within 6 %; a planet's disc is flat and a third of its Hill radius; the front closes and points away from the hot star.
+
+### Rounds
+
+| Round | Worst faults | Change |
+|---|---|---|
+| 1 | noise cells visible as chequers; planets too bright by about 40 | domes instead of plain noise; accretion light about 1.5e-5 Lsun |
+| 2 | surface and gap are fog | more dust, thinner layer |
+| 3 | gap view still fog, wall unlit | measured the depth on a probe grid, cleared the inside, ragged wall |
+| 4 | bricks in the outer disc | turned 3D noise |
+| 5 | radial streaks like a zoom blur; speckle | half the billow height; octaves end at the cell size |
+| 6 | light planets still make fine grooves; young system flat | wakes smoothed; denser envelope; larger jet for it |
+
+### What still gives it away
+
+1. **Radial streaks from above.** Real discs show a few broad shadows; ours still has many thin ones, worst in `vortex` and `main`.
+2. **Speckle on the tipped inner disc** (`broken`): the grid is coarse near the poles. Finer latitudes did not cure it.
+3. **The shadow edge in `broken` is ruled.** Real ones are soft: the star has size and the inner disc is ragged.
+4. **The companion's second arm hardly shows in starlight**, though it is clear in sand. HD 100453 has two nearly equal arms.
+5. **Hydrogen pink is one flat colour** over the slow outflow; real ones change along their length.
+6. **Close views have nothing finer than about 0.15 au**, so the nearest cloud looks soft. Drawing finer noise while marching was stopped after ten minutes on one picture, so its look was never judged.
+7. **Thin arcs** in the outer disc of `giants` are wakes from the flow solver, too even.
+8. **The nebula behind the evaporating disc** is flat paper, and its neighbours look like copies of one shape.
+9. **Everything stands still.** Knots, billows and shadows can move in the code, but no moving system was drawn in this pass.
+10. **No side-by-side with a photograph**, for want of network access.
+
+**Next pass:** fewer and broader shadows (tie them to the inner rim, not the billows); a soft-edged shadow; a WGSL kernel of `short` timed on a real laptop; a clip with time running.
+**Network access that would help:** arxiv.org, ar5iv.labs.arxiv.org, aanda.org, and the picture sites of ESA, ESO and NASA.
 
 ## Sources
 
