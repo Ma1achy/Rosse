@@ -40,6 +40,9 @@ impl Loft {
 #[inline] fn radius(s: &Sec, y: f32, z: f32, r: f32) -> f32 { let (c, q) = (y.abs() / r, z.abs() / r); let (h, e) = if z >= 0.0 { (s.up, s.eu) } else { (s.dn, s.ed) }; if (e - 2.0).abs() < 1e-3 { 1.0 / ((c / s.w).powi(2) + (q / h).powi(2)).sqrt() } else { ((c / s.w).powf(e) + (q / h).powf(e)).powf(-1.0 / e) } }
 pub struct Near { pub d: f32, pub k: f32, pub at: f32 }
 impl Posed {
+    pub fn count(&self) -> usize { self.p.len() }
+    /// Point on the skin of this loft at axis point i and angle a, moved out by `more`.
+    pub fn ring(&self, i: usize, a: f32, wide: f32, more: f32) -> V { let (c, s) = (a.cos(), a.sin()); let r = radius(&self.s[i], c, s, 1.0) * wide + more; self.p[i] + self.side[i] * (c * r) + self.up[i] * (s * r) }
     pub fn span(&self) -> (V, V) { (self.lo, self.hi) }
     #[inline] pub fn far(&self, q: V) -> f32 { let d = (self.lo - q).max(q - self.hi).max(V::all(0.0)); d.len() }
     /// Distance to the skin of this loft (close to true near the skin), softness there, and place along the axis 0..1.
