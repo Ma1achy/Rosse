@@ -14,7 +14,7 @@ def view(r, inc, lon, fov, target=(.4, 0, 0)):
     a, b = np.radians(inc), np.radians(lon); return Camera(np.array(target) + r * np.array([np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a)]), target, fov, W_, W_ * 9 // 16)
 
 
-def shot(s, c, white, gain=6e-5): w = light(EYE, white)[1]; return s.render(c, SPP, sky(), w * gain), w
+def shot(s, c, white, gain=6e-5): w = light(EYE, white)[1]; return s.render(c, SPP, sky().turned(s.t), w * gain), w
 
 
 def nova(t=0.): return System(.8, .32, 4., 2.5e17, kind='wd', t=t, hr=.035, shock=1., wind=.03, twd=30000., spray=5., mdot_tr=2e16)

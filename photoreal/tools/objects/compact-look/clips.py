@@ -4,14 +4,14 @@ import subprocess
 os_env = __import__('os').environ; os_env.setdefault('W', '960'); os_env.setdefault('SPP', '1')
 import ns_scenes as N, feed_scenes as F
 from common import *
-COUNT = dict(burst=72, pulsar=72, binary=72)
+_one = {}; COUNT = dict(burst=72, pulsar=72, binary=72)
 
 
 def frame(name, i):
     if name == 'burst':                              # 2.4 s of burst at true speed; the 300 Hz spin is averaged out, only the front moves
         im, w = N.burst(.08 + i / 30., N.cam(N.polar(6.4, 70, 28), 40)); return im, w
     if name == 'pulsar': return N.pulsar_wind(2 * np.pi * i / 72)       # one turn: 33 ms shown in 2.4 s, 73 times slower than real
-    s = F.hole(2 * np.pi * i / 72 * .5) ; return F.shot(s, F.view(3.4, 66, -118 + 180 * i / 72., 36), 23000)     # half an orbit in 2.4 s; camera at rest in space
+    s = _one.setdefault(0, None) or F.hole(); _one[0] = s; s.t = np.pi * i / 72; s.set(t=s.t); return F.shot(s, F.view(3.6, 62, -118 - 180 * i / 72., 38, (0, 0, 0)), 23000)      # half an orbit in 2.4 s; the frame turns, so a camera at rest in space turns backward in it
 
 
 if __name__ == '__main__':

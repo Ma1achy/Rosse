@@ -233,5 +233,5 @@ class System:
         r = self.r_cm[::-1]; return 2 * np.trapezoid(U.SIGMA * self.Tr0[::-1]**4 * 2 * np.pi * r, r) if self.kind == 'wd' else 0.
 
     def render(self, cam, spp=2, sky=None, gain=0., tab=None):
-        tab = eye_table() if tab is None else tab; im, see = trace(cam.pack(), cam.w, cam.h, spp, self.P, self.Tr, self.path, tab, self.map, GAL, gain if sky is not None else 0.)
+        tab = eye_table() if tab is None else tab; im, see = trace(cam.pack(), cam.w, cam.h, spp, self.P, self.Tr, self.path, tab, self.map, GAL if sky is None else sky.gal, gain if sky is not None else 0.)
         return im if sky is None else im + sky.project(cam) / cam.pix**2 * see[..., None] * gain

@@ -148,6 +148,10 @@ class Sky:
         lt = np.clip(g.normal(3.74, .11, n) + .09 * (g.random(n) < .12) * g.random(n) * 6, 3.5, 4.45)
         rgb = U.rgb_of(U.blackbody_xyz(10**lt)); self.rgb = rgb / (rgb @ [.2126, .7152, .0722])[:, None]
 
+    def turned(self, a):
+        """The same sky seen from a frame that has turned by angle a about +z."""
+        c, n = np.cos(a), np.sin(a); R = np.array([[c, -n, 0], [n, c, 0], [0, 0, 1]]); o = object.__new__(Sky); o.gal, o.dir, o.flux, o.rgb = self.gal @ R, self.dir @ R, self.flux, self.rgb; return o
+
     def project(self, cam, lens=None):
         """Sum of star images on the pixel grid, light per pixel. lens(beta) -> list of (theta, gain) or None."""
         out = np.zeros((cam.h, cam.w, 3)); d = self.dir
