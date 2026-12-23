@@ -188,3 +188,15 @@ Learn what makes that world hold, on land and in the air as well as in water, an
 - A day and a night that are different places.
 
 Then go further than any game: at least half the ideas in your job must be your own, starting from a physical or living cause and followed to where it leads. Write each idea down in a line, with its cause, and say which ones you kept.
+
+## Life that is not like ours
+
+The owner: "Could even do stuff like silicon based aliens and other weird and whacky stuff."
+
+- `imaginedLife` may use other chemistries: silicon and silicone bodies, life in molten salt, sulphur, ammonia, methane or supercritical carbon dioxide, metal-gathering life, crystal-like growth, plasma or charged dust, very slow and very fast life, one body made of many, life that is a whole landscape.
+- Each chemistry is a set of numbers: solvent, working temperature and pressure, energy source, building stuff (stiffness, strength, density, how it bends light), speed of living. Fitness asks whether THIS chemistry can live here, so a world too hot for us may suit another. A dead world for every chemistry stays dead.
+- Form and look follow: silicon life breathes out solid silica, so it sheds glass, builds with it, and lives hot; metal life conducts and may use fields; cold life is slow, large and thin.
+- It must still read as alive: it grows, feeds, moves, wears, breeds and leaves waste. Not a statue, not a cut gem with legs.
+- Say in one line for each what is known, what is a published guess and what is ours.
+
+**If your job is other-life:** this is your job. Others may use your chemistries but do not write a second set.
