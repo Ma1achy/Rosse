@@ -2,7 +2,7 @@
  {
   "name": "thick-v5",
   "view": {
-   "dist": 75.0,
+   "dist": 110,
    "inc": 85,
    "fov": 48
   },
@@ -18,7 +18,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -28,7 +28,7 @@
  {
   "name": "thick-v30",
   "view": {
-   "dist": 93.75,
+   "dist": 110,
    "inc": 60,
    "fov": 44
   },
@@ -44,7 +44,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -54,7 +54,7 @@
  {
   "name": "thick-v0",
   "view": {
-   "dist": 93.75,
+   "dist": 130,
    "inc": 4,
    "fov": 46
   },
@@ -70,7 +70,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -96,7 +96,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -122,7 +122,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true

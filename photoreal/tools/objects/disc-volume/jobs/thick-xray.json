@@ -2,7 +2,7 @@
  {
   "name": "thick-v5-xray",
   "view": {
-   "dist": 75.0,
+   "dist": 110,
    "inc": 85,
    "fov": 48
   },
@@ -18,7 +18,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -26,13 +26,13 @@
   "edge": 4,
   "disc": {
    "m": 10.0,
-   "lam": 0.7
+   "lam": 0.4
   }
  },
  {
   "name": "thick-v30-xray",
   "view": {
-   "dist": 93.75,
+   "dist": 110,
    "inc": 60,
    "fov": 44
   },
@@ -48,7 +48,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -56,13 +56,13 @@
   "edge": 4,
   "disc": {
    "m": 10.0,
-   "lam": 0.7
+   "lam": 0.4
   }
  },
  {
   "name": "thick-v0-xray",
   "view": {
-   "dist": 93.75,
+   "dist": 130,
    "inc": 4,
    "fov": 46
   },
@@ -78,7 +78,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -86,7 +86,7 @@
   "edge": 4,
   "disc": {
    "m": 10.0,
-   "lam": 0.7
+   "lam": 0.4
   }
  },
  {
@@ -108,7 +108,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -116,7 +116,7 @@
   "edge": 4,
   "disc": {
    "m": 10.0,
-   "lam": 0.7
+   "lam": 0.4
   }
  },
  {
@@ -138,7 +138,7 @@
    "nq": 48
   },
   "shoot": {
-   "step": 1.2,
+   "step": 0.8,
    "dtau": 0.6,
    "stop": 4.5,
    "leap": true
@@ -146,7 +146,7 @@
   "edge": 4,
   "disc": {
    "m": 10.0,
-   "lam": 0.7
+   "lam": 0.4
   }
  }
 ]

@@ -8,9 +8,9 @@ import link, model as M, march as X, sky as K, develop as V
 HERO = dict(m=4.5e10, lam=.0001, a=0., rout=26., tau=.4, h=.035, skin=(.35, .5), deta=.02, sig=(1.75, 1.55), sig_t=(.02, .02), floor=.06, cells=18, slope=.15, born=7., life=.9, warp=.3, tall=1.2, lean=2.5, ridge=.45, hump=.02, tear=.35, soft=.8, rim=.9, haze=1e-3, irr=0., loss=0., gap=0., flare=0., seed=1)
 STATES = dict(thin=HERO,                                                                    # drained disc: little gas, seen through
               opaque={**HERO, **dict(lam=.0006, tau=1500., h=.03, deta=.008, sig=(.2, 1.4), sig_t=(.04, .04), haze=8e-3, wisps=.85, fold=.45, slope=.35, cells=14, lean=1.5, tear=.2, floor=0., skin=(.2, .45))},    # standard thin disc: smooth bright surface, glowing gas above
-              thick={**HERO, **dict(m=9e10, lam=.7, tau=300., h=.24, flare=-.25, rout=34., taper=.35, deta=.008, sig=(.5, .5), sig_t=(.16, .16), haze=1e-3, hump=.05, cells=9, slope=.6, born=4., tall=.4, lean=1., skin=(.15, .2), rim=.9, soft=4., tear=.15)})     # near the Eddington limit: held up by its own light
+              thick={**HERO, **dict(m=9e10, lam=.4, tau=300., h=.2, flare=-.3, rout=60., taper=.35, deta=.008, sig=(.3, .7), sig_t=(.2, .2), haze=1e-2, hump=.03, cells=14, slope=.4, born=4., tall=.4, lean=1., skin=(.25, .35), rim=.9, soft=1., tear=.05)})     # near the Eddington limit: held up by its own light
 TONE = dict(a=.065, core=.006, near=.6, toe=0, film=1., deep=1.6)
-TONES = dict(thin=dict(at=8), opaque=dict(at=8), thick=dict(at=3.5, white=14000, contrast=1.6))      # `at`: how far over white the 99th percentile of the light sits; white: the kelvin the film calls white
+TONES = dict(thin=dict(at=8), opaque=dict(at=8), thick=dict(at=3.5, white=13000, contrast=1.9, deep=2.6, a=.1))      # `at`: how far over white the 99th percentile of the light sits; white: the kelvin the film calls white
 # how the film is set, the same for every visible-light picture
 OLD = dict(h=.1, m=6.6e10, lam=.0009, a=.7, rout=66., loss=.6, gap=.1, soft=3., slope=.42, sig=(.12, 1.05), sig_t=(.5, .22), life=.6, born=1.6, tau=700., skin=(.1, .42), flare=0., haze=5e-4, hump=.12, tall=1.8, cells=10, ridge=.6, seed=1, tear=.1)
 # azimuth 90 unless given
