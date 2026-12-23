@@ -49,7 +49,8 @@ pub fn act(p: &Plan, a: &Actor, g: &Ground, h: f32, t: f32, grav: f32) -> (Pose,
         q.tail = 0.05; q.tail_side = 0.8 * now_and_then(t, a.seed, 30, 4.0, 0.7) * (t * 22.0).sin();
         for i in 0..2 { let f = now_and_then(t, a.seed, 31 + i as i32, 2.6, 0.32); let w = 0.5 + 0.5 * hold(t, a.seed, 35 + i as i32, 2.9); q.ear[i] = if a.doing == Doing::Alert { (0.10 * w + 0.5 * f, 0.0) } else { (0.15 + 0.65 * w + 0.4 * f, 0.10 + 0.35 * f) }; }
     }
-    for _ in 0..4 { let sh = bones(p, &q).1; let f = sh[0].max(sh[1]); let r = sh[2].max(sh[3]); if f.max(r) < 0.002 { break; } q.root.2 -= 1.1 * (r + 0.25 * f); q.pitch -= 0.9 * (f - r) / 0.84; } // a leg that falls short lets the trunk down on its side
+    let (z0, p0) = (q.root.2, q.pitch); let most = if let Doing::Go(v) = a.doing { if v / (grav * h).sqrt() > 1.4 { 0.025 } else { 0.06 } } else { 0.14 };
+    for _ in 0..4 { let sh = bones(p, &q).1; let f = sh[0].max(sh[1]); let r = sh[2].max(sh[3]); if f.max(r) < 0.002 { break; } q.root.2 -= 1.1 * (r + 0.25 * f); q.pitch -= 0.9 * (f - r) / 0.84; q.root.2 = q.root.2.max(z0 - most); q.pitch = q.pitch.max(p0 - most * 0.9).min(p0 + most * 0.9); } // a leg that falls short lets the trunk down on its side
     (q, m)
 }
 /// One animal as triangles and hair. px: size of a picture point at the animal, metres. e: error allowed on screen (1 = one point).
