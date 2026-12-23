@@ -2,10 +2,11 @@
 #pragma once
 #include "others.h"
 // Flux of convection cells of width `cell` (radii): zero mean, unit variance, no outlines. Used by every cool star seen whole.
-static f32 cell_flux(V n, f32 cell, u32 s, f32 t, f32 foot) {
-    f32 fade = expf(-sq(foot / (.50f * cell))); if (fade < .02f) return 0; V p = n * (1 / cell); V w = noise3(p * .5f, s + 1) * .22f; V q = p + w + noise3(p * 1.9f + w, s + 2) * .10f; if (foot < .12f * cell) q += noise3(p * 5.7f, s + 3) * .028f;
-    Cell c = cells(q * .80f, s + 4, t * .5f); f32 lane = .24f + .22f * (.5f + .5f * clamp(noise(p * .6f, s + 5), -1, 1)); f32 up = 1 - expf(-sq(max(c.e, 0.f) / lane)); f32 old = smooth(.55f, .85f, c.phase) * (c.id > .4f) * expf(-sq(c.d / .18f)) * .6f;
-    f32 v = up * (.66f + .60f * c.id - old + .15f * noise(p * 2.5f + w * 3, s + 6)) + (1 - up) * (.14f + .16f * noise(p * 1.6f, s + 8)); return fade * ((v - .3935f) / .30f);
+static const f32 CELL_MEAN = 0.5989f, CELL_RMS = 0.3122f;
+static f32 cell_flux(V n, f32 cell, u32 s, f32 t, f32 foot) {   // as in a real surface frame (DKIST): even bright plateaus, thin dark lanes that open and close, brighter rims, a few old cells splitting
+    f32 fade = expf(-sq(foot / (.50f * cell))); if (fade < .02f) return 0; V p = n * (1 / cell); V w = noise3(p * .5f, s + 1) * .16f; V q = p + w + noise3(p * 1.7f + w, s + 2) * .055f; if (foot < .12f * cell) q += noise3(p * 6.1f, s + 3) * .012f;
+    Cell c = cells(q * .80f, s + 4, t * .5f); f32 lane = .115f + .13f * sq(.5f + .5f * clamp(noise(p * .8f, s + 5), -1, 1)); f32 e = max(c.e, 0.f); f32 up = 1 - expf(-sq(e / lane)); f32 old = smooth(.60f, .85f, c.phase) * (c.id > .5f) * expf(-sq(c.d / .13f)) * .45f;
+    f32 v = up * (.78f + .24f * c.id - old + .10f * noise(p * 2.3f + w * 3, s + 6) + .07f * expf(-sq((e - 1.6f * lane) / (.7f * lane)))) + (1 - up) * (.16f + .10f * noise(p * 1.6f, s + 8)); return fade * ((v - CELL_MEAN) / CELL_RMS);
 }
 // ---- brown dwarf ----------------------------------------------------------------------------------------------------------------
 struct Brown { f32 tdeep, ttop, bands, t, tilt, az, oval, glow; u32 seed; };

@@ -199,7 +199,7 @@ def pair_setup(t=0., q=3.6, T1=3900., T2=13500., r2=.105, rd=.27, **k):
     a = Pair2(R, T1, float(g1), T2, r2, rd, .10, 42., 120., t, .95, 36, path[1], 13); m = SpotSet(seed=13, cover=.13, t_star=T1, companion=(1, 0, 0), size=.085, belts=(10, 50)); a.spots = ct.addressof(m.c); a.keep = (path, m); return a
 
 
-def v_donor(z): return v_pair(z, eye=((.02, -.03, -.03), 12, 1500, 1500, 1.9))
+def v_donor(z): return v_pair(z, eye=((.02, -.03, -.03), 12, 1600, 1600, 1.9))
 def v_pair(z, t=0., eye=((.56, -.03, -.03), 31, 1800, 1125, .7)):
     P = pair_setup(t); at, fov, w, h, st = eye; c = Camera((1.75, -3.1, 1.35), at, fov=fov, w=int(w * z), h=int(h * z), ss=2 if z > .5 else 1); o = half(c, lambda q: run('pair', P, q, 5, COOL)) if DIV > 2 else run('pair', P, c, 5, COOL); W = cool(3900).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, st, W, c.deg, 1.4, 1.1, wb=light(7500)), 'mass transfer'
 class Front(ct.Structure): _fields_ = [('k', f32 * 3), ('a', f32 * 3)] + [(k, f32) for k in 'nose wa wb mass shock'.split()] + [('seed', ct.c_uint32)]
@@ -244,7 +244,7 @@ class Neb(ct.Structure): _fields_ = [(k, f32) for k in 'star tau t'.split()] + [
 
 def v_brown(z):
     """Brown dwarf of 1300 K in near visible light. Hue: a black body with the yellow taken out by the broad sodium and potassium lines (from memory), so it is a dull magenta-red."""
-    c = Camera((0, -7, 1.9), fov=22, w=int(1500 * z), h=int(1500 * z), ss=3 if z > .5 else 2); o = run('brown', Brown(1550, 1285, 8., 9., .24, -1.75, .33, 1., 12), c, 5); y = (o[..., :3] @ D.LUM)[..., None]; W = float(np.quantile(y[y > 0], .97)); hue = np.array([1., .24, .27]); hue = hue / (hue @ D.LUM); hot = np.array([1., .36, .24]); hot = hot / (hot @ D.LUM); k = np.clip(y / W, 0, 1); img = y * (hue * (1 - k) + hot * k); H = np.array([1., .13, .34]) / (np.array([1., .13, .34]) @ D.LUM)
+    c = Camera((0, -7, 1.9), fov=22, w=int(1600 * z), h=int(1600 * z), ss=3 if z > .5 else 2); o = run('brown', Brown(1550, 1285, 8., 9., .24, -1.75, .33, 1., 12), c, 5); y = (o[..., :3] @ D.LUM)[..., None]; W = float(np.quantile(y[y > 0], .97)); hue = np.array([1., .24, .27]); hue = hue / (hue @ D.LUM); hot = np.array([1., .36, .24]); hot = hot / (hot @ D.LUM); k = np.clip(y / W, 0, 1); img = y * (hue * (1 - k) + hot * k); H = np.array([1., .13, .34]) / (np.array([1., .13, .34]) @ D.LUM)
     return D.develop(img + W * .5 * o[..., 3:4] * H + sky(c, 21) * o[..., 4:5] * W * .10, 1.2, W, c.deg, .8, 1.1), 'brown dwarf'
 def v_whitedwarf(z):
     """White dwarf of 17,000 K with a ring of torn asteroids. The ring is ten thousand times fainter than the star, so the star is printed far over white, as a camera would see it."""
@@ -283,10 +283,10 @@ def kind(name, w, ss=2, h=None, zoom=1., t=0.):
     if name == 'young star':
         c = cam((3.5, -23, 9.5), 32); m = SpotSet(seed=26, cover=.15, t_star=4100, size=.13, belts=(15, 60)); v, land, a = TH.funnels(tilt=.32, azimuth=-1.1, n=6000, rin=4.6); hot = [[*unit(p), .040, 7600, 1.6, .055 * k, 0] for p, k in zip(land[::25], a[::25])]; o = ball(c, 4100, .02, .06, spots=m, hot=hot, disc=(5., 17., 1500., 5.), seed=6, tab=COOL); g = TH.draw(c, v); W = cool(4100); x = 1 - np.exp(-g * 3.4); return o[..., :3] * (1 - .35 * x) + W.max() * x * np.array([1., .30, .34]) * .42, W, 3.4, o[..., 4:], .9
     if name == 'pulsating star': r, T = cepheid(t); o = ball(cam((0, -7 / r, 1 / r), np.degrees(2 * np.arctan(np.tan(np.radians(15)) * r / 1.0)) if 0 else 30), T, .030, .10, life=.4, t=t, seed=9); return o[..., :3], light(T), 2.8, o[..., 4:], 1.
-    if name == 'red giant': o = ball(cam((0, -7, .9), 24), 4300, .046, .17, life=1., t=1.3, seed=5, tab=COOL); return o[..., :3], cool(4300), .85, o[..., 4:], 1.      # 13 solar masses of light at log g 1.6: granules follow T / g, so a twentieth of the radius
+    if name == 'red giant': o = ball(cam((0, -7, .9), 24), 3900, .056, .13, life=1., t=1.3, seed=5, tab=COOL); return o[..., :3], cool(3900), 1.3, o[..., 4:], 1.      # one solar mass, 49 solar radii, log g 1.1: granules go as T / g, so a twentieth of the radius
     if name == 'supergiant': g = Giant(3600, .045, .85, .62, .016, 6.5, 2.4, .16, 1., 3.3, 21, .55); k = cam((0, -7.4, 1.), 30); o = half(k, lambda q: run('giant', g, q, 5, COOL)) if DIV > 2 else run('giant', g, k, 5, COOL); return o[..., :3], cool(3600), 3.0, o[..., 4:], 1.5
     if name == 'fast hot star': R, g = fast(.955); W_ = Wind(15500, .0010, 0, .0, 0, 0, 9, .32, 2.3, .8, 0, 9., R, g, 12); o = run('wind', W_, cam((-1.6, -9.0, 3.1), 38), 6); W = light(15500); return o[..., :3] + W.max() * o[..., 3:4] * HAL * .26, W, 2.7, o[..., 5:6], .8
-    if name == 'O star': R, g = fast(.5); W_ = Wind(36000, .035, .010, .02, .85, 2.6, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', W_, cam((-3, -13, 2.7), 30), 6); W = light(36000); return o[..., :3] + W.max() * (o[..., 3:4] * np.array([1., .12, .28]) * .5 + o[..., 4:5] * np.array([.25, .45, 1.]) * .6), W, 4.6, o[..., 5:6], 1.2
+    if name == 'O star': R, g = fast(.5); W_ = Wind(36000, .035, .010, .02, .80, 5.0, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', W_, cam((-3, -13, 2.7), 30), 6); W = light(36000); return o[..., :3] + W.max() * o[..., 3:4] * (np.array([1., .10, .07]) * .10 + np.array([.10, .22, 1.]) * .05), W, 4.6, o[..., 5:6], 1.2
     if name == 'white dwarf': o = ball(cam((0, -7, .9), 30), 24000, 0, 0); return o[..., :3], light(24000), 3.0, o[..., 4:], 1.
 
 

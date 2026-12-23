@@ -16,7 +16,7 @@
 | Even comb of streamers | two noises of fixed width | width and strength vary from place to place, as in the LASCO frame: a few rays, long gaps |
 | Red dwarf: loops with no feet, yellow wires, beach ball | drained loops and open fans drawn in a band that shows only part of a loop | `warm_loops`: only closed lines with feet of opposite sign; temperature runs as in a static loop, so the light dies towards both feet; no open wires; the spots seen are the star's own buried poles, so loops stand on them |
 | Whole Sun evenly mottled | one noise | `quiet_corona`: areas of differing brightness, wisps drawn out across dark channels, thin filaments, holes, bright points; fans and links between regions as threads; an even corona whose height was fitted to a real frame |
-| Red giant white and marbled | wrong cells, too much light | cells 0.046 radii wide (granules scale as T / g), limb darkening by a power law, 1.9 stops less |
+| Red giant white and marbled | wrong cells, too much light | 3,900 K; cells 0.056 radii wide (granules scale as T / g), drawn after the real DKIST patch: even bright plateaus, thin dark lanes; limb darkening by a power law; 1.4 stops less |
 | Spotted dwarf | as above | granules are far below a pixel, so none are drawn; more and smaller spot groups |
 | Fast star plastic | nothing but shading | disc of thrown-off gas with a one-armed wave, seen partly in front; weak pulsation waves |
 | O-star wind pink fur | noise 10 times longer along the ray than across | clumps as long as they are wide, three streams with a sharp leading edge, colour mostly blue scattered starlight, H-alpha and He II 468.6 as density squared |
@@ -33,7 +33,7 @@ New: `whitedwarf`, `wrneb`, `carbon`, `brown`.
 
 Above the limb both fall by a factor of e over about 0.05 radii, but the real limb ring is about 1.6 times brighter than ours.
 
-**Rounds, third pass** (`rounds/` on the images branch). 1: everything rebuilt once; prominence as croquet hoops first, then right; nebula boxy, wind invisible, bands too hard. 2: quiet corona fitted to the real frame, Be disc, thin shells. 3: full size: dwarf's umbra looked like cheese, front too faint against its core, aurora like lightning. 4: those fixed.
+**Rounds, third pass** (`rounds/` on the images branch). 1: everything rebuilt once; prominence as croquet hoops first, then right; nebula boxy, wind invisible, bands too hard. 2: quiet corona fitted to the real frame, Be disc, thin shells. 3: full size: dwarf's umbra looked like cheese, front too faint against its core, aurora like lightning. 4: those fixed, and the stretched pair's spots restored after a change had blurred them. 5: red giant's cells, a stray hot pixel on the Sun.
 
 **Honest notes.** Coronal holes away from the poles, dark channels and the aurora's shape are placed by smooth random fields, not solved from the magnetic field. The brown dwarf's hue, limb-darkening numbers and the rubble ring's reflectance are PRIOR. The white dwarf's ring is a real kind of object (rubble inside the tidal limit) but its fine grooves are borrowed from planetary rings. In that picture the star is capped at 5,000 times the ring's light. The nebula's shape follows text about M1-67 (clumps, arcs, one brighter side), not a picture.
 
@@ -109,7 +109,7 @@ Above the limb both fall by a factor of e over about 0.05 radii, but the real li
 | Prominence threads | 430-660 km (ABSTRACT, 0801-0911 series) | median 340 km, 200-900 km |
 | Prominence plumes | 2-6 Mm wide, rise 15 Mm, 13-17 km/s, 5-15 min (ABSTRACT) | 2-5 Mm, 17 Mm, 8-15 min |
 | Dust arcs of a carbon star | 1.6 arcsec thick, 5-20 apart, 40-200 degrees long (ABSTRACT) | thickness a tenth of the spacing, caps of 60-200 degrees, own centres |
-| Granule size on a giant | 27 % of the diameter at log g about -0.4 (ABSTRACT) | 2.3 % at log g 1.6, by T / g |
+| Granule size on a giant | 27 % of the diameter at log g about -0.4 (ABSTRACT) | 2.8 % at log g 1.1, by T / g |
 | Rain clumps | 500 +- 200 km (ABSTRACT) | as wide as their thread, about 2-4 Mm long |
 | Flare ribbons | beads 300-470 km (ABSTRACT) | kernels about 1 Mm |
 | Spicules | 5.5 Mm greatest height, 304 km, 108 s, 13 degrees (ABSTRACT) | 3.4 +- 2.1 Mm over all ages at one moment, 205 km, median 160 s, 17 degrees (tested) |
@@ -226,7 +226,7 @@ Full-screen counts were made at 1,900-2,900 pixels wide for the thread views and
 
 **Maps.** Six faces of 1,024 texels: 6.3 million texels, 13 MB a channel at half precision. Baking the fast setting's 512 maps costs 0.4 to 11 thousand million operations, that is 0.3 to 8 ms (DERIVED), once for minutes to months of star time, and can be spread over frames. The tile is 4 MB with two channels of 8 bits. Threads are followed along the field about once an hour of star time.
 
-**Fast against reference** at about 500 pixels, the same noise in both, so that only the sampling differs, rms of 255: carbon star 2.0, ejection 2.3, O star 2.5, red giant 2.6, brown dwarf 2.7, whole Sun 5.3, loops 6.5, prominence 6.9, nebula 9.6. Mean shift at most 1.6. Side by side most look the same; the gas between loops and in the O star's streams shows speckle, and the nebula is softer. `cheap-*.png` show pairs and the difference 30 times over. Stills only: not compared in motion.
+**Fast against reference** at about 500 pixels, the same noise in both, so that only the sampling differs, rms of 255: red giant 1.2, carbon star 2.0, brown dwarf 2.1, ejection 2.3, O star 2.5, whole Sun 5.2, loops 6.5, prominence 7.1, nebula 8.8. Mean shift at most 1.6. Side by side most look the same; the gas between loops and in the O star's streams shows speckle, and the nebula is softer. `cheap-*.png` show pairs and the difference 30 times over. Stills only: not compared in motion.
 
 | Distance (star diameter) | Needed |
 |---|---|
@@ -276,7 +276,7 @@ Plain list, picture by picture.
 - **Flare:** arcs are now fine, but too parallel; ribbons half hidden; the cooled outer loops too faint.
 - **Red dwarf with corona:** at the limb the feet merge into a white rope; the surface is plain, as it should be, and so dull. The loops' colours are bands mapped to light.
 - **Spotted dwarf:** umbrae are flat; no faculae.
-- **Red giant:** cells of about one brightness with sharp corners, like gravel; no soft edge to the star.
+- **Red giant:** lanes a little too sharp, like cracked mud at first look; no soft edge to the star.
 - **Fast star:** the surface is still very smooth, and nobody has seen one closer than a few pixels.
 - **O star:** some swirl still looks like brushed hair. The real wind has never been resolved.
 - **White dwarf:** rings too much like a planet's; no larger bodies, no shadow, no hot gas at the inner edge that can be seen.
