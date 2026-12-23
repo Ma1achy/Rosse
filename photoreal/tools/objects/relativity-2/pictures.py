@@ -54,13 +54,13 @@ def switches():
     sheet('switches-near-a-hole', ims, 2, nt)
 
 
-def strip():
+def strip(kinds=((0, 'planet'), (1, 'station'), (2, 'star'))):
     """The pass at three speeds: rows are speeds, columns even steps of the seen angle."""
-    for kind, nm in ((0, 'planet'), (1, 'station'), (2, 'star')):
+    for kind, nm in kinds:
         ims, nt = [], []
         for v in (.5, .9, .99):
             T = M.clocks(v, 9, min(kind, 1) if kind != 2 else 0)
-            for t in T[2:7]: x, cam = M.pass_view(kind, v, t, (1, 1, 1), 640, 420, 2 if SMALL else 5, fov=(30 if v < .9 else 22 if v < .99 else 16) if kind == 2 else {(0, .9): 56, (0, .99): 36, (1, .99): 52}.get((kind, v))); ims.append(C.develop(x, cam.pix, 0, M.meter_thing(x))[0]); nt.append(f'{v:g} c')
+            for t in T[2:7]: x, cam = M.pass_view(kind, v, t, (1, 1, 1), 640, 420, 2 if SMALL else 5, fov=(30 if v < .9 else 22 if v < .99 else 16) if kind == 2 else {(0, .9): 56, (0, .99): 36, (1, .99): 52}.get((kind, v))); ims.append(F.develop(x, cam.pix, M.meter_thing(x) if kind < 2 else float(np.percentile(x[..., 1], 99.5)) / 2.2)); nt.append(f'{v:g} c')
         sheet('pass-' + nm, ims, 5, nt, 2560)
 
 

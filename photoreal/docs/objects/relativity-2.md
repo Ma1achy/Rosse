@@ -125,6 +125,8 @@ Full-screen hole at 3024×1890, measured in 64 bits with random pixels (`results
 
 **Estimates only:** 5.7 million pixels × 1,000 operations is 6×10⁹ a frame. If a laptop chip sustains 1–1.5×10¹² a second on this, the default is about 4–6 ms and the cheap one 2–4 ms. So **the 4 ms aim is likely met by "cheap", not surely by "default"**. The flight map, 24 + 10 operations, should be near 0.2 ms. Gas costs extra and is not in these numbers: the CPU version takes 5 to 15 samples per crossing of the disc, each two layers × 8–16 tile reads.
 
+**Live test page:** `gpu/live/` builds one HTML file (`live.html` on the images branch) that flies both falls with these functions, the coarse grid, a 27-band sky and stars drawn as screen dots through the inverse map. It ran correctly in software WebGPU; opened on the real machine it reads out the graphics time.
+
 **Star light in the engine:** two stores. Points where a cell of the direction mesh sees little sky; a star map, read along the squeezed direction (up to 16 reads), where it sees much; one weight fixed on the mesh shares them. **Blend the star map as light, never as logarithms:** log blending lost 45% of it here before a test caught it.
 
 ## 7. How others draw it, and what we take
@@ -182,6 +184,7 @@ See the README on the images branch.
 5. Hydrogen clouds shifted by the camera give green and violet patches. That is right for line light, but their number and size are made up; the largest were dimmed towards real levels.
 6. Gas light is grey and unpolarised, without scattering or magnetic structure from a simulation.
 7. Glare strengths are from memory.
+8. The passing star is too plain to show its turning, and the gas is grainy at its thin edge.
 
 **Downloads to ask for:** the papers above, first [1], [2], [3], [6], [13]; a soft X-ray sky and a far-infrared sky; a deeper star list.
 
