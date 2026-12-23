@@ -13,7 +13,7 @@ CACHE = os.environ.get('ROSSE_AIR_CACHE', os.path.join(os.environ.get('TMPDIR', 
 class Saved(cheap.Sky):
     """A solved sky kept on disc."""
     def __init__(self, key, make, lam):
-        f = f'{CACHE}/{key}-{lam:.4f}.npz'
+        f = f'{CACHE}/{key}-{lam:.4f}.npz'; self.key = f
         if os.path.exists(f):
             z = np.load(f); self.__dict__.update({k: (float(z[k]) if z[k].ndim == 0 else z[k]) for k in z.files}); return
         super().__init__(make(), lam, n_mu=40, up=6, around=4)
@@ -27,9 +27,16 @@ def cloudy(tau, high, lam):
         return w
     return Saved(f'earth-{tau}-{int(high)}', make, lam)
 
+_discs = {}
+def disc_of(sky, sun):
+    """One table per solved sky and phase angle, kept for the run."""
+    k = (sky.key, tuple(np.round(sun, 9)))
+    if k not in _discs: _discs[k] = Disc(sky, sun)
+    return _discs[k]
+
 class Disc:
     """Radiance per unit star irradiance across a sphere seen from far away, one table per sky, for one phase angle."""
-    def __init__(self, sky, sun, n=128):
+    def __init__(self, sky, sun, n=224):
         self.n = n; q = np.linspace(-1, 1, n); u, v = np.meshgrid(q, q); r = np.hypot(u, v); k = np.minimum(1, .9995 / np.maximum(r, 1e-9)); u, v = u * k, v * k
         top = sky.r[-1]; o = np.stack([u * sky.r[0], v * sky.r[0], np.full(u.shape, 3 * top)], -1).reshape(-1, 3)
         I, _ = sky.radiance(o, np.array([0., 0., -1.]), sun); self.I = (I / sky.E).reshape(n, n)
@@ -80,7 +87,7 @@ def earth_globe(px=1100, lon=0., lat=15., phase=35., tilt=12., t=20 * DAY, seed=
     tau = np.minimum(c[:, 0], 129); q = np.interp(np.log1p(tau * 4), X, np.arange(len(TAUS))); qc = np.interp(np.log1p(c[:, 2] * 4), X, np.arange(len(TAUS)))
     ice = smooth(np.abs(P[:, 2]) + .06 * np.clip(height, -.5, .8) , .90, .945); dry = np.exp(-((np.abs(P[:, 2]) - .4) / .17)**2); snow = np.clip(np.maximum(ice, smooth(height - 3.6 * (1 - P[:, 2]**2), .3, 1.1)), 0, 1)
     for k, lam in enumerate(lams):
-        T = [[cloudy(a, h, lam) for a in TAUS] for h in (False, True)]; E = T[0][0].E; D = [[Disc(x, s) for x in y] for y in T]
+        T = [[cloudy(a, h, lam) for a in TAUS] for h in (False, True)]; E = T[0][0].E; D = [[disc_of(x, s) for x in y] for y in T]
         I = np.stack([[d(N[:, 0], N[:, 1]) for d in y] for y in D]); below = np.stack([[np.add(*x.irradiance(mu0)) / x.E for x in y] for y in T]); up = np.stack([[np.add(*x.irradiance(mu)) / x.E / np.maximum(mu, .02) for x in y] for y in T])
         pick = lambda A, h, q: _pick(A[h], q)
         low = pick(I, 0, q) * (1 - hi) + pick(I, 1, q) * hi; clear = I[0, 0]; cir = pick(I, 1, qc) - I[1, 0]
@@ -112,7 +119,11 @@ def giant_globe(kind='jupiter', px=1100, lon=0., lat=0., phase=20., tilt=8., t=4
     pole = C @ np.array([0, 0, 1.]); o = np.stack([u, v, 0 * u], -1); op = o @ pole; dp = pole[2]; sc = 1 / (1 - FLAT[kind])**2 - 1
     a = 1 + sc * dp * dp; b = sc * op * dp; c = u * u + v * v + sc * op * op - 1; disc = b * b - a * c; on = disc > 0; z = (-b + np.sqrt(np.maximum(disc, 0))) / a
     X = np.stack([u, v, z], -1)[on]; N = X + sc * (X @ pole)[:, None] * pole; N /= np.linalg.norm(N, axis=1, keepdims=True); P = np.ascontiguousarray(N @ C)
-    f = f or giant.field(kind, lonlat=P, t=t, seed=seed, **kw); mu0 = N @ s; img = np.zeros((n, n, len(lams)), np.float32); la = f['lat0']
+    if f is None:                                         # trace one parcel per final pixel, read the noise at every sample
+        m = px; cu, cv = grid(m, half); cu = cu + center[0]; cv = cv + center[1]; k = np.minimum(1, .997 * (1 - FLAT[kind] * (cv / np.maximum(np.hypot(cu, cv), 1e-9))**2) / np.maximum(np.hypot(cu, cv), 1e-9)); cu, cv = cu * k, cv * k
+        co = np.stack([cu, cv, 0 * cu], -1).reshape(-1, 3); op = co @ pole; bb = sc * op * dp; cc = (co**2).sum(1) + sc * op * op - 1; cz = (-bb + np.sqrt(np.maximum(bb * bb - a * cc, 0))) / a; CX = co + np.stack([0 * cz, 0 * cz, cz], -1); CN = CX + sc * (CX @ pole)[:, None] * pole; CN /= np.linalg.norm(CN, axis=1, keepdims=True)
+        jj, ii = np.nonzero(on); f = giant.field(kind, lonlat=P, t=t, seed=seed, coarse=(np.ascontiguousarray(CN @ C), (m, m), (jj + .5) / ss - .5, (ii + .5) / ss - .5), **kw)
+    mu0 = N @ s; img = np.zeros((n, n, len(lams)), np.float32); la = f['lat0']
     if kind == 'jupiter':
         belt = np.interp(la, giant.BELT[:, 0], giant.BELT[:, 1]); d = belt + .13 * f['s1'] + .10 * f['s2']; hot = smooth(f['s1'] - 1.1 * np.abs(np.degrees(np.arcsin(P[:, 2])) - 7.6) / 1.6, .1, .9)
         d = d * (1 - .85 * f['white']) * (1 - .8 * f['ring']) * (1 - f['spot']) + f['spot'] * (.62 + .1 * f['s2']); names = ('zone', 'belt', 'spot', 'polar'); d = np.clip(d, 0, 1.25); po = smooth(np.abs(P[:, 2]), .72, .93)
@@ -122,12 +133,12 @@ def giant_globe(kind='jupiter', px=1100, lon=0., lat=0., phase=20., tilt=8., t=4
         from dataclasses import replace
         def sat(red, tau, k):
             w = worlds.saturn(); w.particles[0].tau = tau; w.particles[1].table = worlds.CHROMO(red); return w
-        d = .5 + .5 * np.sin(np.radians(la) * 13.) * .8 + .10 * f['s1'] + .07 * f['s2']; po = smooth(P[:, 2], .90, .985); d = np.clip(d + .5 * po, 0, 1.3)
+        d = .5 + .5 * np.sin(np.radians(la) * 13.) * .8 + .28 * np.sin(np.radians(la) * 95.) * smooth(la, 66, 72) + .10 * f['s1'] + .07 * f['s2']; po = smooth(f['lat'], 66, 80); d = np.clip(d + .5 * po, 0, 1.3)
         w = {'pale': 1 - d, 'tan': d}; mk = {'pale': lambda: sat(.6, 16., 0), 'tan': lambda: sat(1.25, 9., 1)}
-        blue = smooth(P[:, 2], .955, .975); w = {k: x * (1 - .55 * blue) for k, x in w.items()}
+        blue = smooth(f['lat'], 75.2, 76.6) * (1 - .8 * smooth(f['lat'], 87.2, 88.6)); w = {k: x * (1 - .7 * blue) for k, x in w.items()}
         def deep():
             w = worlds.saturn(); w.particles[0].tau = 4.; w.particles[1].tau = 1.; return w
-        w['deep'] = .55 * blue; mk['deep'] = deep
+        w['deep'] = .7 * blue; mk['deep'] = deep
     else:
         def nep(tau, haze, white):
             w = worlds.neptune(); w.particles[1].tau = tau; w.particles[0].tau = haze
@@ -140,7 +151,7 @@ def giant_globe(kind='jupiter', px=1100, lon=0., lat=0., phase=20., tilt=8., t=4
     for k, lam in enumerate(lams):
         L = 0
         for m in names:
-            sky = Saved(f'{kind}-{m}', mk[m], lam); L = L + w[m] * Disc(sky, s)(N[:, 0], N[:, 1]) * sky.E
+            sky = Saved(f'{kind}-{m}', mk[m], lam); L = L + w[m] * disc_of(sky, s)(N[:, 0], N[:, 1]) * sky.E
         img[..., k][on] = np.maximum(L, 0)
     return img.reshape(px, ss, px, ss, -1).mean((1, 3)), f
 
