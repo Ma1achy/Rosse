@@ -148,7 +148,21 @@ The same code reads star, gravity, air and liquid from the record. The rows were
 | No made-up life by default | nothing grows under a red sun until `imaginedLife` is on |
 | Pattern keeps the mean | .300 before and after |
 
-@@SHARES@@
+**Shares of land** (COUNTED, one generated world, 1440 x 720 squares). Biome names are read off the answer afterwards; no rule uses them.
+
+| | climate alone | with rock and kinds |
+|---|---|---|
+| ice, bare cold ground | 3.6 % | 4.8 % |
+| tundra, alpine meadow | 12.6 | 11.4 |
+| northern forest | 7.1 | **2.4** |
+| leaf-shedding forest | 5.1 | **14.4** |
+| warm wet forest | 6.5 | **1.3** |
+| rain forest | .4 | .4 |
+| dry forest, savanna | 28.0 | 27.9 |
+| grassland | 11.0 | 11.6 |
+| scrub, desert | 25.6 | 25.7 |
+
+Forests outside the dry tropics add up to 19.1 and 18.5. **How they are split is a fault:** oak still takes ground that on Earth belongs to spruce on its cold side and to evergreen broad leaves on its warm side. The table has only a few evergreen trees for mild wet winters. Winter chill as a need helped a little. This world also has little land in the far north and next to none on the wet equator, so Earth's shares are not its own.
 
 ## 9. Cost
 
@@ -169,6 +183,10 @@ The same code reads star, gravity, air and liquid from the record. The rows were
 
 No GPU timing was made. The shader was run in software only, for right answers.
 
+## 9b. Every wavelength
+
+`tint.rs` gives each plant, coat and rock a near-infrared share as well as red, green, blue (all PRIOR). `v4-line`, `v4-band1`, `v4-band2` on the images branch are one view in visible light, near infrared and heat.
+
 ## 10. What the engine takes over
 
 | Stays as it is | Build new | Leave behind |
@@ -181,11 +199,41 @@ Knobs: `imaginedLife` (off), the error knob, `pool` (which kinds ever arrived in
 
 ## 11. Rounds
 
-@@ROUNDS@@
+Each round: pictures of the made-up lands at 800 x 500, faults written down, rules or views changed. Rounds 1 to 4 were put in this table afterwards from notes; a fault may stand one round off.
+
+| Round | Seen | Changed |
+|---|---|---|
+| 1 | trees in the desert; pools brimming under a dry sky; springs without bands; pavement and hanging garden already right | young trees follow old ones; lake balance; water sheets that cool |
+| 2 | contour lines in the ground; spiked boulders; bog without pools | numbers stored plainly, not packed; softer boulders; peat laws, neighbour rule for bogs |
+| 3 | pasture had turned to wood; clumps flickered with the size of cells | grazing limit; clumps fade out below what a cell can show |
+| 4 | far and near disagreed on steep ground; all coats one flat tint | twelve typical squares; coats as patches |
+| 5 | domes green all over; a sinkhole with no wood on its floor; pasture bare between tufts; varnish and lichen on the same faces; no snow in snow beds | grit washes off bare rock; old plateau keeps its clay; turf closes; dew on shaded stone; drifts |
+| 6 | bog, boulders and turf hold up; gorge hidden by its own trees; warm pools half dry | views from above; still warm water stays |
+| 7 | six spots in the valley; snow far too red; tree line hidden by trees | red cut by half and kept to patches; look back down the slope |
+| 8 | the final set | listed below as faults |
 
 ## 12. What still gives it away
 
-@@FAULTS@@
+Judged by eye; no photograph could be opened to compare with.
+
+1. **Cliffs hang like curtains.** All ground is one height for each point, so gorge and sinkhole walls are drawn folds: no overhang, no fallen block, beds too soft. It is the first thing one sees.
+2. **Middle distance goes smooth.** Past some 200 m herbs are a colour in the ground, and slopes look like felt, with brown ripples (lime meadow, wet flush).
+3. **Too few kinds for a planet.** 228 rows stand for some 300 000 plant species. The same foxglove, spruce and cypress turn up on every continent, and monkey-puzzle beside linden.
+4. **Biomes are split wrongly on the cool side:** too much oak, too little needle forest and evergreen wet forest (section 8).
+5. **All plants of a kind are in the same week.** Everything flowers at once, so meadows look sown. Flowering month is not in the table.
+6. **No dead plants, few old ones.** Little fallen wood, no browsing marks, no paths, no gaps from storms.
+7. **Snow is paint on the ground,** with soft edges and no thickness; plants stand clean out of it. Red snow is a little too pink.
+8. **Tree islands are weak in the picture** though the numbers show the pattern; from above they read as open wood.
+9. **Hot springs:** the colour bands are thin next to the grey water; steam is missing; reeds stand taller and nearer the hot pool than they should.
+10. **Fog oasis without fog.** The rule knows the fog, the picture does not draw it.
+11. **Lava is a rough brown field,** not ropes and clinker.
+12. **Moss sits in mats of one height** with cut edges, clearest on pavement and tufa.
+13. **Rings of mushrooms** are right in the numbers but hard to find in the picture of the pasture.
+14. **Salt pan:** the crust is one flat white; no polygons.
+15. **Grain** in the cave and in deep shade: too few light samples.
+16. **A straight seam** crosses the valley in the land tool's finest height patch (7.8 m); the valley sheets use the next patch (30 m) so that it does not show. To be mended in planet-land.
+17. **Heat picture:** the haze below the horizon ends in a straight line.
+18. **Numbers from memory.** The 97 rows marked E have not been checked against a table.
 
 ## 13. To be fetched by someone with access
 
