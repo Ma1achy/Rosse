@@ -93,15 +93,16 @@ fn dust_shear(r: f32) -> vec2f {
 }
 
 // ------------------------------------------------------------ reconstruction kernels (4.2)
-// exp(-x) for x >= 0 as a square: the root is a Half, its square and
-// every width and density are f32. The root keeps a tail down to 4e-9 of the
+// exp(-x) for x >= 0 is the square of vt_root, a Half. The square and every
+// width and density are f32, and so is the scaling to exp2 (gamer_phi). The root keeps a tail down to 4e-9 of the
 // peak where a Half itself stops at 6e-5 (WGSL may flush smaller values).
 // VT_TAIL bounds x before it narrows; the profile is zero long before it.
 const VT_TAIL: f32 = 1000.0;
-fn vt_tail(x: f32) -> f32 { let q = f32(exp(Half(-0.5 * min(x, VT_TAIL)))); return q * q; }
+fn vt_root(x: f32) -> Half { return exp2(Half(-0.5 * LOG2_E * min(x, VT_TAIL))); }
+fn vt_tail(x: f32) -> f32 { let q = f32(vt_root(x)); return q * q; }
 fn vt_sech2(d: f32, h: f32) -> f32 {
   let rate = 1.813799364 / h;
-  let q = exp(Half(-0.5 * min(abs(d) * rate, VT_TAIL)));
+  let q = vt_root(abs(d) * rate);
   let s = f32(q / (1.0 + q * q));
   return rate * (s * s);
 }

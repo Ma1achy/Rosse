@@ -229,6 +229,7 @@ fn gamer_sum(world: vec3f, footprint: f32, b: u32) -> vec2f {
 // Unit-mean filtered density from (z_r, sigma_u) for a filament power
 // alpha: exp of the LUT's ln(G / M). Texel centres are clamped because the
 // host sampler repeats.
+const LOG2_E: f32 = 1.4426950409;
 const GAMER_LUT_N: f32 = 64.0;
 const GAMER_LUT_NA: f32 = 4.0;
 // One LUT slice per band, baked at that band's filament power.
@@ -239,7 +240,9 @@ fn gamer_phi(zs: Half2, band: u32) -> Half {
   let v = (f32(clamp(zs.y, 0.0, 1.0)) * (GAMER_LUT_N - 1.0) + 0.5) / GAMER_LUT_N;
   let lo = vec3f(0.5 / GAMER_LUT_N, 0.5 / GAMER_LUT_N, 0.5 / GAMER_LUT_NA);
   let uvw = clamp(vec3f(u, v, w), lo, vec3f(1.0) - lo);
-  return exp(Half(dust_tile(uvw, 0.0).x));
+  // exp2, scaled in f32: a 16-bit exp scales by a rounded log2(e) inside the
+  // driver, which biases every density the same way.
+  return exp2(Half(LOG2_E * dust_tile(uvw, 0.0).x));
 }
 
 // world in scene units (galaxy frame, z up); footprint = pixel size at the
