@@ -8,6 +8,7 @@ import { type Kit, type Look, type Tree, ready, tree } from './tree.ts';
 import { volume } from './levels.ts';
 import { type WindAt, pose, shear } from './sway.ts';
 import { litter, plant, stone } from './plants.ts';
+import { HERB_WANTS } from './herbs.ts';
 
 export interface Spot { z: number; gx: number; gy: number; /** Year's mean, C. */ T: number; /** 0 dry .. 1 standing water */ wet: number; /** Depth of soil, 0 bare rock .. 1 deep. */ soil: number }
 export interface Site { at(x: number, y: number): Spot; /** How much wood the climate can bear, 0..1. */ cover: number; /** Broad pattern of wood and open land, 0..1. */ land?: (x: number, y: number) => number; seed: number; /** Level of open water, if any. */ water?: number }
@@ -50,6 +51,7 @@ const WANTS: Record<string, { n: number; wet: [number, number]; light: [number, 
   'dusk-fern': { n: 0.5, wet: [0.58, 0.18], light: [0.6, 0.5], T: [12, 9], patch: 7 }, lichen: { n: 3, wet: [0.45, 0.3], light: [0.9, 0.5], T: [8, 10], patch: 3 },
   bramble: { n: 0.35, wet: [0.5, 0.18], light: [0.5, 0.25], T: [11, 5], patch: 8 }, nettle: { n: 0.9, wet: [0.62, 0.12], light: [0.55, 0.3], T: [11, 5], patch: 5 }, agave: { n: 0.035, wet: [0.13, 0.05], light: [1, 0.25], T: [20, 6], patch: 12 }, stonecrop: { n: 0.12, wet: [0.18, 0.08], light: [1, 0.3], T: [16, 8], patch: 4 }, barrel: { n: 0.018, wet: [0.10, 0.05], light: [1, 0.25], T: [21, 5], patch: 15 }, toadstool: { n: 0.10, wet: [0.68, 0.15], light: [0.05, 0.25], T: [9, 5], patch: 3 }, seedling: { n: 0.7, wet: [0.55, 0.2], light: [0.35, 0.3], T: [11, 7], patch: 4 }, twigs: { n: 1.3, wet: [0.5, 0.5], light: [0.0, 0.32], T: [12, 14], patch: 3 },
 };
+Object.assign(WANTS, HERB_WANTS);
 /** Share of the sky the trees leave open over a square, one cell a metre. */
 export function shade(stems: Stem[], x0: number, y0: number, n: number): (x: number, y: number) => number { const g = new Float32Array(n * n).fill(1); for (const s of stems) { const R = s.R * 1.02, t = s.bush ? 0.5 : 0.30; for (let j = Math.floor(s.y - R - y0); j <= s.y + R - y0; j++) for (let i = Math.floor(s.x - R - x0); i <= s.x + R - x0; i++) { if (i < 0 || j < 0 || i >= n || j >= n) continue; const d = Math.hypot(i + 0.5 + x0 - s.x, j + 0.5 + y0 - s.y) / R; if (d < 1) g[j * n + i]! *= mix(1, t, smooth(1, 0.6, d) * sat(s.S.lai / 4)); } } return (x, y) => { const i = Math.floor(x - x0), j = Math.floor(y - y0); return i < 0 || j < 0 || i >= n || j >= n ? 1 : g[j * n + i]!; }; }
 export interface Floor { eye: V3; /** Outer edge of drawn plants, m. */ reach?: number; kinds: string[]; light: (x: number, y: number) => number; look?: Look; more?: number; /** Moves a plant by the wind: gives a sideways lean (m per m of height) at a place. */ sway?: (x: number, y: number, h: number) => [number, number]; cone?: { dir: V3; cos: number } }

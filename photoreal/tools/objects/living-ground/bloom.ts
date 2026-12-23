@@ -1,5 +1,6 @@
 // Flowers as bent sheets. A petal is a grid: a line that leaves the axis at `open` and turns by `curl`, widened by an outline, dished across and ruffled at the rim. Normals come from the sheet itself.
-import { GOLD, Mesh, Rand, TAU, type V3, basis, cross, dot, mad, mix, noise, rot, sat, scale, sub, tube, unit } from './kit.ts';
+import { GOLD, Mesh, Rand, TAU, type V3, basis, cross, dot, mad, mix, noise as noise4, rot, sat, scale, sub, tube, unit } from './kit.ts';
+const noise = (x: number, y: number, z = 0, s = 1): number => noise4(x, y, z, s);
 export interface Petal { /** Length and half width, m. */ L: number; W: number; /** Angle from the flower's axis at the foot, and how much it turns outward along its length, rad. */ open: number; curl: number;
   /** Where it is widest, 0..1; width at the foot as a share; end: 0.5 round, 1 pointed. */ wide?: number; claw?: number; end?: number; /** Edges raised; ripple; notch in the tip; fringe. */ dish?: number; ruff?: number; notch?: number;
   /** Colour factors at foot and tip. */ foot?: V3; tip?: V3 }
