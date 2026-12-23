@@ -215,7 +215,7 @@ What failed, so that nobody tries it again: pushing a height sheet sideways to g
 
 Worst first. Nobody outside has judged any picture.
 
-1. **The crag** (`scree-middle`, `scree-far`) still reads as a built wall: blocks too alike in colour, joints too straight, no stains, no overhang worn round.
+1. **The crag** (`scree-middle`, `scree-far`) stands as separate towers of stacked blocks, not as one cliff: a block that is not carried is left out, and nothing fills the gap. It still looks piled by hand. It wants closed joints, stains and rock behind the blocks.
 2. **Ice walls** in the crevasses are smooth curtains with streaks; no layers of old snow, no icicles. Crevasses are closer together than in calm ice. The ice surface lacks the light cracks and rotten crust of real glaciers.
 3. **Snow** has one trail that shows as two round pits; rims of the scoop at rocks tear in the nearest view. Sparkle is weak.
 4. **White stones** (vein quartz, pumice) are too clean and too bright beside slate and obsidian.
