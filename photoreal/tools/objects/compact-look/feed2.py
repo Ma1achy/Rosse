@@ -75,7 +75,7 @@ class System:
         mt = mdot if mdot_tr is None else mdot_tr; self.spot = U.G * U.MSUN * m1 * mt / (2 * rd * a); ts = spot or np.clip((self.spot / (U.SIGMA * 2 * (.30 * rd * a) * (.10 * rd * a)))**.25, 6500, 22000); d.update(spot_T=ts); d.setdefault('st_T', min(max(.52 * ts, 4300), 9000))
         lv = np.stack([[light(EYE, T)[c] for T in self.Tr] for c in range(3)], 1) * out[:, None]; d.update({'wL%d' % c: float(np.pi * np.trapezoid(lv[::-1, c] * 2 * np.pi * (rc[::-1] / a), rc[::-1] / a)) for c in range(3)})
         self.t2 = d['t2'] = t2 or T_MS(m2); g = [B.gradient(self._lobe_points(xl, d['pot0'], q), q)]; d['grav'] = float(np.linalg.norm(g[0], axis=-1).mean()); self.set(**d); self.m2, self.p_hr = m2, p_hr
-        s = (Donor if self.t2 < 6900 else LK.CloseStar)(min(m2, 3.), star_age, period_days=(star_period or p_hr / 24), seed=star_seed, teff=float(self.t2)); self.rs = rs = .5 * (1 - xl) * 1.5; self.look = LK.Look(s, t_hours=0., mm=rs * a / 1e8); self.star = s; self.look.c.tp = s.t0 - .22 * (s.t0 - s.t_umbra)      # a penumbra lies nearer the quiet surface than the umbra (Sun: 5770, 5400, 4000 K)
+        s = (Donor if self.t2 < 6900 else LK.CloseStar)(min(m2, 3.), star_age, period_days=(star_period or p_hr / 24), seed=star_seed, teff=float(self.t2)); self.rs = rs = .5 * (1 - xl) * 1.5; self.look = LK.Look(s, t_hours=0., mm=rs * a / 1e8); self.star = s; self.look.c.tp, self.look.c.tu = .935 * s.t0, .83 * s.t0      # penumbra and umbra of simulated spots on a K2 dwarf, against the quiet surface (arXiv 2412.16921)
         self._heat(albedo)
 
     def _lobe_points(self, xl, p0, q, nv=64):

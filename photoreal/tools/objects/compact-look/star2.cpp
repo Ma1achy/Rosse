@@ -34,7 +34,7 @@ static void feed_star(const Neutron &N, const Maps &m, V p, f32 r, V k, V &s, f3
     }
     if (h > Hs * .8f) {      // free fall: thin, fast, split into sheets by the way it left the disc
         f32 v = min(sqrtf(2 * N.M * max(1 / r - 1 / N.rin, .003f)), .75f); f32 str = fbm(v3(c * 7, sn * 7, id + .25f * logf(r)), 621, 5, .66f), knot = fbm(v3(c * 9, sn * 9, logf(r) * 3.5f + t * 2.4f / max(sqrtf(r), 1.f) + id), 622, 4, .6f);
-        f32 den = powf(N.rin / r, 2.5f) / powf(N.rin, 2.5f) * 1.f / (v / .5f + .05f) * wall * expf(.95f * str + .55f * knot - .5f) * smooth(Hs * .8f, Hs * 1.1f, h) * (N.thin > 0 ? smooth(.95f, .50f, r / N.rin) : smooth(1.02f, .80f, r / N.rin));
+        f32 den = powf(N.rin / r, 2.5f) / powf(N.rin, 2.5f) * 1.f / (v / .5f + .05f) * wall * expf((N.thin > 0 ? .40f : .95f) * str + (N.thin > 0 ? .25f : .55f) * knot - .5f) * smooth(Hs * .8f, Hs * 1.1f, h) * (N.thin > 0 ? smooth(.95f, .50f, r / N.rin) : smooth(1.02f, .80f, r / N.rin));
         f32 al = N.fun_a * den; f32 cb = sqrtf(1 + 3 * mu * mu); V er = p * (1 / r), mv = v3(st, 0, ct); V et = unit(mv * -1.f + er * mu); V dir = er * (-2 * fabsf(mu) / cb) + et * (-side * sqrtf(s2) / cb); f32 D = shift(N.M, p, r, k, dir * v);
         // it scatters the column's light: two poles, falling off with distance, plus its own faint heat
         V c1 = mv * (1 + .4f * Hs) * side; V dv = p - c1; f32 g = sq(N.col_w * 1.4f) / (dot(dv, dv) + sq(N.col_w)); V lc = light(m, N.col_T * .92f * D); a += al; j += lc * (al * g * .55f) ; s += light(m, N.fun_T * D * powf(r, -.35f)) * (al * .12f);
