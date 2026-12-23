@@ -142,3 +142,44 @@ A full moon on a white card gives about .08 cd/m2, so these are far below moonli
 | `pane` | glass desert with shade-plants | an old impact melted the sand; at noon bare glass kills, so each plant is first a roof, with its young beneath it |
 | `keel` | the forest that let go | twice the pull keeps the ground low; three times the air lifts gas bags on cords |
 | `umbra` | meadow of the daily eclipse | a moon facing its giant: at noon the star goes behind it for two hours, and flowers open then |
+
+## 8. What was added to the shared system
+
+| Place | Added | When absent |
+|---|---|---|
+| `living-ground/kit.ts` | materials that give off light; lamps; fog; a frame for things that stand on a floating piece | the scene file has no tail |
+| `living-ground/draw/src/more.rs` | lamps by resampling, marched fog and falls, rock in space, melt glass, soft tissue, night sky with stars and other bodies | never called |
+| `living-ground/draw/src/main.rs` | several pictures from one scene; clear crystal | - |
+| `living-ground/store.ts` | grown trees, skins and far cells kept on disk | off unless a folder is named |
+| `living-ground/place.ts` | smallest tree worth setting out; skip ground out of view; one library for many calls; store bounded by content | as before |
+| `planet-surfaces/render.ts` | other plant spectra for a planet from orbit | the usual spectra |
+
+This branch holds `living-ground` and `plant-kinds` merged. Two late fixes of `living-ground` that `plant-kinds` lacked were kept.
+
+**For the engine.** Following `planet-architecture.md`:
+- *A floating piece is a hard surface with sides.* The solid pass marches a height field and cannot hold it. Smallest addition: the raster pass that `living-ground` already asks for plants also takes rock meshes, made on the CPU from `body()` and kept as pages. Far pieces share 24 shapes.
+- *Falls and cloud* are primitives of the present march.
+- *Living light* needs what alien-seas also asked for: a field of small lights in cells beside the `LightList`, read by `light_at`.
+- *Life* is instances in the row "Plants, scatter". Near animals need a pose each frame; far ones are still shapes.
+
+## 9. Detail and cost
+
+**One knob**, `err`: the error allowed on screen in pixels. Rock cells, plant levels, how far plants are set out, animal levels, strands and lamps all follow from size on screen. No rule names a distance in metres, except the tree levels of `living-ground`, which this job uses as they are.
+
+| Size on screen | Rock | Plants of `life-core` | Animals | Lamps |
+|---|---|---|---|---|
+| very near | cell to 12 cm | level -1: 220 x 44 faces a cap | body in 105 cells | each organ |
+| near | cell of 1.5 pixels | 0: whole | 48 | nine a plant |
+| middle | same | 1: a tenth of the faces | 22 | one a plant |
+| far | under 40 pixels: 24 shared shapes | 2: few faces, to 2 pixels | 11, no eyes or crest | one for 4 to 12 plants, light added up |
+| from orbit | too small to see | mean colour of the crown from the same pigments | - | - |
+
+COST_TABLE
+
+## 10. Rounds
+
+| Round | Worst faults | Cause that was changed |
+|---|---|---|
+| 1 | island like coral; falls in scraps; small pieces like evenly spread birds; clouds like pancakes; animals all one tan maze; fat clay plants | rock cut by joints and beds, not by noise; falls followed by birth time with drag; splinters hang beside the piece they broke from; softer edges of cloud; posture, pigments and marking added to the record; stems as thin as the weight allows |
+| 2 | camera under ground; checks in the falls; caps with facets and no skin; glow like neon; heavy world with tall trees; canyon like clay | heights counted from the ore below; noise turned a different way for each size; soft tissue with fibres, scales and bruises; fewer, joined lamps and a darker exposure; wind load of thick air; canyon in joints |
+| 3 | one lonely mountain at dawn; forest hiding the view from the rim; drifters like potatoes; mats like one hedge; stray shelf over the lens | hilltops searched for six pieces in frame; a gap where the rim slipped; bags as thin ribbed film; higher eye and wider water; a log without shelves |
