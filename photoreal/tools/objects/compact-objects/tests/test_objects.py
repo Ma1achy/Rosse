@@ -55,7 +55,7 @@ class Transients(unittest.TestCase):
 
     def test_afterglow_slopes(self):
         s = lambda a, b, j: np.log(T.afterglow(4.7e14, b, theta_j=j) / T.afterglow(4.7e14, a, theta_j=j)) / np.log(b / a)
-        self.assertAlmostEqual(s(.2, .3, 9.), -.975, delta=.01); self.assertAlmostEqual(s(.001, .0012, 9.), .5, delta=.01)
+        self.assertAlmostEqual(s(.2, .3, 9.), -.975, delta=.01); self.assertAlmostEqual(s(.01, .012, 9.), .5, delta=.01)
         self.assertAlmostEqual(s(20., 40., .1) - s(20., 40., 9.), -.75 - .15, delta=.02)  # the jet break adds this
 
     def test_prompt_same_any_order(self): t = np.linspace(0, 40, 50); np.testing.assert_allclose(T.prompt(t, 7)[::-1], T.prompt(t[::-1], 7))

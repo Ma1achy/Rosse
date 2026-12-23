@@ -31,9 +31,9 @@ def transmission(w, l, s, h=.04):
 @lru_cache(None)
 def spectrum(s=1, n=260, wmax=1.4, lmax=9):
     """omega (1/M), dE/dt/domega. Both helicities summed."""
-    w = np.linspace(.004, wmax, n); out = np.zeros(n)
+    w = np.concatenate([np.geomspace(.004, .1, 40), np.linspace(.105, wmax, n - 40)]); out = np.zeros(n)
     for l in range(s, lmax + 1):
-        on = w > .05 * l if l > s else w > 0
+        on = w > .03 * l if l > s else w > 0
         if on.any(): out[on] += 2 * (2 * l + 1) * transmission(w[on], l, s) * w[on] / (2 * np.pi) / np.expm1(8 * np.pi * w[on])
     return w, out
 
@@ -69,7 +69,7 @@ def lifetime_yr(m_g):
 def photon_spectrum(m_g, nu):
     """Direct photons, erg/s/Hz. Far below the peak the l = 1 law (power ~ omega^4) continues the table."""
     w, e = spectrum(1); unit = C**3 / (G * m_g); x = 2 * np.pi * np.asarray(nu, float) / unit
-    y = np.interp(x, w, e, right=0.); y = np.where(x < w[0], e[0] * (np.maximum(x, 1e-300) / w[0])**4, y)
+    y = np.where(x < w[-1], np.exp(np.interp(np.log(np.maximum(x, 1e-300)), np.log(w), np.log(e))), 0.); y = np.where(x < w[0], e[0] * (np.maximum(x, 1e-300) / w[0])**4, y)
     return y * POWER / m_g**2 / unit * 2 * np.pi
 
 

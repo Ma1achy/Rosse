@@ -13,7 +13,7 @@ def nova_mv(t_d, t2):
     """V magnitude: rise in a day, free-free decline as t^-1.75, then t^-3.5 once the wind stops."""
     t = np.asarray(t_d, float); t0 = t2 / (10**(2 / (2.5 * 1.75)) - 1); tb = 8 * t2
     f = (1 + np.maximum(t, 0) / t0)**-1.75; fb = (1 + tb / t0)**-1.75; f = np.where(t > tb, fb * ((t + t0) / (tb + t0))**-3.5, f)
-    return nova_peak_mv(t2) - 2.5 * np.log10(np.where(t < 0, np.exp(t / .4), f) + 1e-9)
+    return nova_peak_mv(t2) - 2.5 * np.log10(np.where(t < 0, np.exp(np.minimum(t, 0) / .4), f) + 1e-9)
 
 
 def nova_radius(t_d, t2): return nova_speed(t2) * 1e5 * np.asarray(t_d) * DAY
