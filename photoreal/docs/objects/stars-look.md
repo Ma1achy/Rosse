@@ -79,7 +79,9 @@
 | Spotted share of a donor star | 18-25 % of a hemisphere (ABSTRACT) | asked 13 %, got 16 % of the whole star |
 | Umbra share of a spot | about a fifth (PRIOR) | 0.26 (tested) |
 
-**Rounds, second pass** (`rounds/` on the images branch). 1: threads for loops, flare, spicules and ejection; first big cells. 2: spot groups on the donor; softer lanes. 3: young star, pulsating star, fast star, gallery; several looked like the Moon or like plastic. 4: whole Sun and M dwarf; coronal holes came out bright, which was worse than before and was corrected. 5: dark holes, exposures, O-star wind five times fainter in H-alpha. 6: full size.
+**Rounds, second pass** (`rounds/` on the images branch). 1: threads for loops, flare, spicules and ejection; first big cells. 2: spot groups on the donor; softer lanes. 3: young star, pulsating star, fast star, gallery; several looked like the Moon or like plastic. 4: whole Sun and M dwarf; coronal holes came out bright, which was worse than before and was corrected. 5: dark holes, exposures, O-star wind five times fainter in H-alpha. 6: full size, which showed jagged dashes in the ejection's core that small sheets had hidden; the rope's path had a corner. Cured.
+
+**Motion.** Two clips of 48 frames at 630 x 420: loops over 2 hours, a flare over 2.4 hours. No frame changes more than 1.4 times as much as the usual one, so nothing pops. The cheap setting has not been compared in motion.
 
 ## 4. What is drawn, and how
 
@@ -162,7 +164,7 @@ Counted by instrumented builds (`count.py`, `count_threads.py`), averaged over t
 | Whole star, eight regions: reference, cheap | 10286 | 3.7, 1.1 | 0.06, 0.02 | 15.8 MB |
 | Spicules | 4926 | 9 | 0.11 | 1.1 MB |
 | Flare arcade | 1027 | 8 | 0.10 | 1.3 MB |
-| Ejection core | 1500 | 31 | 0.4 | 3.6 MB |
+| Ejection core | 1500 | 31 | 0.4 | 6.2 MB |
 | Accretion streams | 6000 | 101 | 1.3 | 6.7 MB |
 
 **Everything, thousand operations a pixel.** Views marked * march the smooth gas at half width and height, which is how the full-size pictures are made; the figure is the full march divided by four.
@@ -222,7 +224,7 @@ Build order: glare and metering; surface pass; hair and spots; giant and wind fi
 - Loops: the shortest, lowest ones still pile up into a burnt core. Real cores are mossy and broken. Threads run a little too smoothly and evenly from foot to foot.
 - Flare: ribbons lie half hidden, and flare loops are six times wider than the finest seen.
 - Spicules: single tall ones still read as blades. Real ones blur, split and sway; ours have no Doppler sway in motion.
-- Ejection: the folds of the front are too regular; it drives no shock and does not bend the streamers beside it.
+- Ejection: the folds of the front are too regular, faint seams remain near the legs; it drives no shock and does not bend the streamers beside it.
 - Giants: the cells are a pattern, not a flow. Lanes do not sink and no shock lifts the limb. The envelope's streaks are too radial at long exposure.
 - Spots on far stars: threads are cut off at the penumbra's edge in some places; no light bridges at that size; the pointed end of a donor uses the sphere's field.
 - The plain stars (white dwarf, pulsating star) are correct and dull: a bright disc is all there is to see. The pulsating star has no shock or line glow at its smallest size.
