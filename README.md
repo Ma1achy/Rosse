@@ -17,6 +17,7 @@ Drawn by `photoreal/tools/objects/planet-clouds/` on the branch `cloud/planet-cl
 | `venus.png`, `venus-violet.png` | as the eye sees it; and in **false colour** (red, green, violet) with **contrast doubled** |
 | `titan.png`, `titan-ir.png` | a crescent with its detached haze; and the ground through the window at 0.94 um, **contrast raised eleven times** |
 | `hot-giant.png`, `hot-giant-heat.png` | **theoretical**: silicate cloud by day; and its own heat in **false colour** (4.5, 2.2, 1.25 um), where the night side shows |
+| `linear/` | linear light, cd/m2, gzipped Radiance RGBE. `night` there holds lightning and airglow only; the moonlight is not in it |
 | `rounds/` | small copies from the rounds, faults included |
 
 **Development.** Linear light, 3.5 % lens glare, white balance on the planet's star, exposure, a film-like curve. No survey stretch except where the table says so.
@@ -31,4 +32,5 @@ Drawn by `photoreal/tools/objects/planet-clouds/` on the branch `cloud/planet-cl
 6. Venus and Titan have no simulated weather; their patterns follow published descriptions. The dust storm on Mars is hard to see.
 7. No fog, no rain curtains, and no clear lee waves. The land map is plain, and the sea has no waves.
 8. The descent used one set of pages. Loading finer pages in flight was not tested.
-9. GPU times are estimates from counts, not measurements.
+9. The cheap setting is 8 to 13 % too bright and grainier. By estimate it fits a real-time budget from orbit, but not yet from inside the cloud layer.
+10. GPU times are estimates from counts, not measurements.
