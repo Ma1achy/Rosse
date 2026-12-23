@@ -16,7 +16,7 @@ export interface Cut {
 /** What the last question found: the block nearest to the point. */
 /** Set while stored distances are made: look two blocks further each way, so that the number holds over metres. */
 export const ASK = { wide: false };
-export const HIT = { id: 0, bed: 0, hard: 0, /** 0..1 up through the bed */ up: 0, /** m to the nearest joint or parting */ edge: 9, /** thickness of the bed, m */ thick: 1 };
+export const HIT = { id: 0, bed: 0, hard: 0, /** 0..1 up through the bed */ up: 0, /** m along the face to the nearest joint or parting */ edge: 9, /** thickness of the bed, m */ thick: 1 };
 const M = 1 << 15;
 interface Frame { ax: number; ay: number; az: number; bx: number; by: number; bz: number; cx: number; cy: number; cz: number; keys: Float64Array; on: Int8Array }
 const frames = new WeakMap<Cut, Frame>();
@@ -56,7 +56,7 @@ export function blocks(C: Cut, x: number, y: number, z: number, fp: number): num
           const A = 0.5 * (a0 + a1), B = 0.5 * (b0 + b1), D = 0.5 * (lo + hi), p = (A - B * ca) / (sn * sn), r = (B - A * ca) / (sn * sn), mx = p * F.ax + r * F.bx + D * F.cx, my = p * F.ay + r * F.by + D * F.cy, mz = p * F.az + r * F.bz + D * F.cz;
           const o = C.outline(mx, my, mz) + C.back * (1 - hard) + C.ragged * (0.42 * n3(mx / (3.1 * L), my / (3.1 * L), mz / (2.2 * L), s + 95) + 0.14 * (bit(id, 0) - 0.5)), under = C.outline(mx, my, mz - L); on = o < (C.keep ?? 0) && (under < 0.25 * L + (C.keep ?? 0) || bit(id, 10) < 0.3) ? 1 : 0; F.keys[slot] = key; F.on[slot] = on; }
         // box in the frame of the joints; corners rounded
-        const near = (id2: number) => slit * (bit(id2, 5) < 0.62 ? 0.12 : 0.5 + 1.6 * bit(id2, 15)), u = Math.max(a0 - a + near(hash(i, sa, 1)), a - a1 + near(hash(i + 1, sa, 1))), v = Math.max(b0 - b + near(hash(j, sb, 1)), b - b1 + near(hash(j + 1, sb, 1))), t = Math.max(lo - c, c - hi) + slit * 0.6, soft = wearing * (1.5 - hard); if (!kk && !ii && !jj) { hId = id; hBed = k; hHard = hard; hUp = (c - lo) / T; hThick = T; hEdge = -Math.max(u, v, t); inside = !!on; }
+        const near = (id2: number) => slit * (bit(id2, 5) < 0.62 ? 0.12 : 0.5 + 1.6 * bit(id2, 15)), u = Math.max(a0 - a + near(hash(i, sa, 1)), a - a1 + near(hash(i + 1, sa, 1))), v = Math.max(b0 - b + near(hash(j, sb, 1)), b - b1 + near(hash(j + 1, sb, 1))), t = Math.max(lo - c, c - hi) + slit * 0.6, soft = wearing * (1.5 - hard); if (!kk && !ii && !jj) { hId = id; hBed = k; hHard = hard; hUp = (c - lo) / T; hThick = T; { const near1 = -Math.max(u, v, t), near2 = -Math.max(Math.min(u, v), Math.min(Math.max(u, v), t)); hEdge = near1 < 3 * C.rough + 0.02 ? near2 : near1; } /* on an outer face the nearest joint plane is the face itself: what counts is the next one */  inside = !!on; }
         if (!on) continue; const cut = O + C.back * (1 - hard) * 0.8 - L * (0.05 + 0.4 * bit(id, 20) ** 2) + parted, P = u + soft, Q = v + soft, R = t + soft, d = Math.hypot(Math.max(P, 0), Math.max(Q, 0), Math.max(R, 0)) + Math.min(Math.max(P, Q, R), 0) - soft, dd = Math.max(d, cut); if (dd < best) { best = dd; if ((kk || ii || jj) && !inside) { hId = id; hBed = k; hHard = hard; hUp = Math.min(1, Math.max(0, (c - lo) / T)); hThick = T; } } } } }
   HIT.id = hId; HIT.bed = hBed; HIT.hard = hHard; HIT.up = hUp; HIT.thick = hThick; HIT.edge = hEdge;   // written last: an outline may itself be a cut body
   let d = Math.min(best, Math.max(O - reach, (wide ? 1.5 : 0.3) * L * Math.min(1, C.wide, C.long)));

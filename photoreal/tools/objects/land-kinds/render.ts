@@ -122,8 +122,8 @@ export class Renderer {
   private F1 = point();
   /** Write a candidate: where, facing, colour and the sunlight there. */
   private record(p: readonly number[], d: readonly number[], fp: number, t: number, R: Float32Array, o: number, wide = fp): void {
-    const F = this.F1, u = this.U; this.face(p, d[0]!, d[1]!, d[2]!, fp, t, F, true, 1); R[o] = F.p[0]!; R[o + 1] = F.p[1]!; R[o + 2] = F.p[2]!; for (let i = 0; i < 3; i++) { R[o + 3 + i] = F.g[i]!; const v = returns(F.rho[i]!, F.r, F.f0[i]!, F.a); R[o + 6 + i] = v * F.open / (1 - v * (1 - F.open)); u[i] = 0; }
-    for (const s of this.S.suns) { const m = F.n[0]! * s.dir[0]! + F.n[1]! * s.dir[1]! + F.n[2]! * s.dir[2]!; if (m > 0 && this.sunny(F.p as unknown as number[], s, 0.4 * F.lift, 3 * this.px, fp)) for (let i = 0; i < 3; i++) u[i]! += m * s.light[i]!; } for (let i = 0; i < 3; i++) R[o + 9 + i] = u[i]! + (F.glow[i]! > 0 ? F.glow[i]! * Math.PI / Math.max(R[o + 6 + i]!, 0.02) : 0); R[o + 12] = wide;
+    const F = this.F1, u = this.U, whole = this.H3; /* pores hold back soft light, never the sun */ this.face(p, d[0]!, d[1]!, d[2]!, fp, t, F, true, 1); R[o] = F.p[0]!; R[o + 1] = F.p[1]!; R[o + 2] = F.p[2]!; for (let i = 0; i < 3; i++) { R[o + 3 + i] = F.g[i]!; const v = whole[i] = returns(F.rho[i]!, F.r, F.f0[i]!, F.a); R[o + 6 + i] = v * F.open / (1 - v * (1 - F.open)); u[i] = 0; }
+    for (const s of this.S.suns) { const m = F.n[0]! * s.dir[0]! + F.n[1]! * s.dir[1]! + F.n[2]! * s.dir[2]!; if (m > 0 && this.sunny(F.p as unknown as number[], s, 0.4 * F.lift, 3 * this.px, fp)) for (let i = 0; i < 3; i++) u[i]! += m * s.light[i]!; } for (let i = 0; i < 3; i++) R[o + 9 + i] = u[i]! * whole[i]! / Math.max(R[o + 6 + i]!, 1e-4) + (F.glow[i]! > 0 ? F.glow[i]! * Math.PI / Math.max(R[o + 6 + i]!, 0.02) : 0); R[o + 12] = wide;
   }
   private U = new Float64Array(3);
   /** Candidates of picture row j of a thin first look: the ground seen, and the ground mirrored in water. */
