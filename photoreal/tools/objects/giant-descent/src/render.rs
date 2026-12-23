@@ -9,7 +9,7 @@ impl Scene {
     #[inline(always)] fn cloud(&self, l: usize, mix: f32, x: f32, y: f32, z: f32, fp: f32, reads: &mut u32) -> [f32; 4] {
         *reads += 1; let mut c = if mix < 1. { self.code(l, x, y, z) } else { [0.; 4] }; if mix > 0. { *reads += 1; let o = self.code(l + 1, x, y, z); for q in 0..4 { c[q] += mix * (o[q] - c[q]) } } let m = c[0].max(c[1]).max(c[2]).max(c[3]); if m < 0.012 { return [0.; 4] } let u = self.u; let cell = self.lv[l].cell;
         if fp < 26. * u && cell < 45. * u && m < 0.995 { let mut n = 0.; let mut var = 0.;
-            for (p, a, lo) in [(150. * u, 0.15 * st(12. * u, 30. * u, cell), 26. * u), (34. * u, 0.20 * st(2. * u, 6. * u, cell), 6. * u), (8.3 * u, 0.135, 1.7 * u), (1.31 * u, 0.085, 0.13 * u), (0.23 * u, 0.055, 0.022 * u)] { let k = 1. - st(0.35 * lo, lo, fp); if k * a > 0.001 { *reads += 1; n += k * a * self.tile.at(x / p, y / p, z / (0.86 * p)); var += k * k * a * a } }
+            for (p, a, lo) in [(150. * u, 0.07 * st(12. * u, 30. * u, cell), 26. * u), (34. * u, 0.20 * st(2. * u, 6. * u, cell), 6. * u), (8.3 * u, 0.135, 1.7 * u), (1.31 * u, 0.085, 0.13 * u), (0.23 * u, 0.055, 0.022 * u)] { let k = 1. - st(0.35 * lo, lo, fp); if k * a > 0.001 { *reads += 1; n += k * a * self.tile.at(x / p, y / p, z / (0.86 * p)); var += k * k * a * a } }
             for q in 0..4 { let v = c[q]; if v > 0.012 { let e = if q == 3 { 0.4 } else { 1. } * (3.2 * v * (1.12 - v)).max(0.); let t = (v + e * n).max(0.); let f = e * e * var; c[q] = t * t * t * v * v / (v * v + 3. * f) } else { c[q] = 0. } } }
         else { for q in 0..4 { c[q] = c[q] * c[q] * c[q] } } c }
 }
