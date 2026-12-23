@@ -9,7 +9,7 @@ const latlon = (a: number, b: number): V3 => [Math.cos(a * deg) * Math.cos(b * d
 export const east = (u: V3): V3 => unit([-u[1], u[0], 1e-9]);
 /** Direction from local azimuth (from north, clockwise) and height, degrees. */
 export const heading = (u: V3, az: number, el: number): V3 => { const e = east(u), n = cross(u, e); return unit(add(add(scale(e, Math.sin(az * deg) * Math.cos(el * deg)), scale(n, Math.cos(az * deg) * Math.cos(el * deg))), scale(u, Math.sin(el * deg)))); };
-const base = { width: 1600, height: 1000, spp: 4, time: 0, seed: 1, clouds: false, stars: false, detail: 0.8 };
+const base = { width: 1600, height: 1000, spp: 4, time: 0, seed: 1, clouds: false, stars: false, detail: 1.15 };
 
 export function globe(k: Kind, lat: number, lon: number, phase: number, o: Partial<View> = {}): View {
   const w = prepare(WORLDS[k]), u = latlon(lat, lon), fov = 24 * deg, fill = 0.88, dist = w.R * (k === 'rock' ? 1.75 : 1) / Math.sin(fov / 2 * fill), e = scale(u, dist), f = scale(u, -1), r = unit(cross(f, [0, 0, 1])), up = cross(r, f);

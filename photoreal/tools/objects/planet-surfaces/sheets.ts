@@ -51,7 +51,7 @@ export const SHEETS: Record<string, Sheet> = {
   'ocean-storm': { view: () => stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 14, 200, -5, 55, 260, 35, { world: { ...WORLDS.ocean, wind: 20 } }), note: '' },
   'glint-far': { view: () => stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 3000, 75, -12, 60, 78, 25), note: '' },
   'glint-1ray': { view: () => ({ ...stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 300, 78, -12, 40, 78, 22), width: 640, height: 480, spp: 1 }), exposure: 1.6, note: '' },
-  'glint-truth': { view: () => ({ ...stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 300, 78, -12, 40, 78, 22), width: 640, height: 480, spp: 100, detail: 0.1 }), exposure: 1.6, note: '' },
+  'glint-truth': { view: () => ({ ...stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 300, 78, -12, 40, 78, 22), width: 640, height: 480, spp: 64, detail: 0.12 }), exposure: 1.6, note: '' },
   'moon-heat': { view: () => ({ ...globe('moon', 5, -40, 95), um: [10] }), exposure: 1, colour: heatMap(90, 400, 10), note: '' },
   'lava-heat': { view: () => ({ ...globe('lava', 12, 118, 0), um: [4] }), exposure: 1, colour: heatMap(120, 1500, 4), note: '' },
   ...Object.fromEntries([1.2e7, 1.2e6, 1.2e5, 1.2e4, 1200, 120, 12, 2].map((h, i) => ['mars-down-' + i, { view: () => ({ ...stand('mars', plain(), h, 40, h > 1e6 ? -89.9 : h > 1e5 ? -70 : h > 5e3 ? -45 : h > 500 ? -25 : h > 50 ? -14 : -8, 50, 320, 26), width: 800, height: 500 }), note: '' } satisfies Sheet])),
@@ -59,6 +59,6 @@ export const SHEETS: Record<string, Sheet> = {
   'mars-ground': { view: () => stand('mars', plain(), 2.2, 40, -7, 60, 320, 20), note: '' },
   'moon-ground': { view: () => stand('moon', highland(), 2.2, 0, -7, 60, 285, 14), note: '' },
   'ice-ground': { view: () => stand('ice', chaosEdge(), 25, 0, -6, 60, 285, 14), note: '' },
-  'lava-ground': { view: () => { const q = byLake(); return stand('lava', q.u, 1300, q.az, -17, 55, 270, -4, { stars: true }); }, pct: 0.99, note: '' },
+  'lava-ground': { view: () => { const q = byLake(); return stand('lava', q.u, 1100, q.az + 6, -14, 38, 270, -4, { stars: true }); }, pct: 0.99, note: '' },
   'ocean-ground': { view: () => stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 9, 75, -4, 60, 78, 12), note: '' },
 };

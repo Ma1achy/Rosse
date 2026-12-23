@@ -174,6 +174,15 @@ function angle(k: Crater, v: V3): number {
 
 /** Mean square slope of craters too small for the texel, on ground of this exposure. */
 export function lostCraterSlope(texel: number, n1: number, l: CraterLaw): number {
+  // it changes slowly with exposure: kept at steps of 3 %, read between them
+  if (n1 <= 1e-9) return 0;
+  let memo = slopeMemo.get(l); if (!memo) slopeMemo.set(l, memo = new Map());
+  let row = memo.get(texel); if (!row) memo.set(texel, row = new Map());
+  const x = Math.log(n1) / 0.03, i = Math.floor(x), at = (k: number) => { let v = row!.get(k); if (v === undefined) row!.set(k, v = lostSlope(texel, Math.exp(k * 0.03), l)); return v; };
+  return mix(at(i), at(i + 1), x - i);
+}
+const slopeMemo = new Map<CraterLaw, Map<number, Map<number, number>>>();
+function lostSlope(texel: number, n1: number, l: CraterLaw): number {
   let s = 0;
   for (let D = 2 ** Math.floor(Math.log2(texel * 4)); D >= Math.max(l.dmin, 0.02); D /= 2) {
     const w = shown(1.35 * D, texel), n = density(D, n1, l);
