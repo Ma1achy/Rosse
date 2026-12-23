@@ -135,7 +135,7 @@ It stops at z = 8.8, has one 29.8 magnitude limit, and fits one patch. Plan:
 4. On approach, replace a baked entry by the same named galaxy. Its flux is identical because both call one record.
 
 ### 4.6 The flight (`flight.py`)
-730 frames from home to z about 11, then 190 through the dark ages to z = 1150, in one unbroken line. Speed: about 1 Mpc a frame at six stops, up to 141 Mpc a frame between them, with motion blur from real sub-frames. At a constant speed the whole trip at 24 frames a second would need 13,800 Mpc / 1 Mpc = 9.6 minutes, or structures would flash past in under half a second.
+730 frames from home to z about 11, then 190 through the dark ages to z = 1150, in one unbroken line. Speed: about 1 Mpc a frame at six stops, up to 141 Mpc a frame between them, with galaxies drawn as true streaks. At speed the gas is shown as its even mean, because separate frames of it flash (20% of full brightness, unsafe to watch); it melts in and out over half a second. The clip opens by pulling back from the present-day galaxy of the ten-ages sheet; that opening is one still, scaled, then a dissolve, not a true turn of the camera. At a constant speed the whole trip at 24 frames a second would need 13,800 Mpc / 1 Mpc = 9.6 minutes, or structures would flash past in under half a second.
 
 **Eye and camera.** In the stopped clock mode a traveller at rest with local space sees nearby galaxies almost unshifted, so eye and shifting camera agree nearby. They differ for the view *from home*: `eye_and_camera.png`. By eye, z = 3 is dim yellow-green (hydrogen eats the blue), z = 5 is deep red, and z = 8 is black. Beyond the first stars an eye sees nothing until the sky itself glows, near z = 300 (800 K, dull red). There the view shows hydrogen at 21 cm, labelled as such.
 
@@ -221,6 +221,12 @@ That is about 700 tiles. Keeping ψ₁ for all would take 1.1 GB, too much, so k
 - Access to `arxiv.org` and `ar5iv.labs.arxiv.org`, to turn ABSTRACT into READ.
 - Fit tables of sources 1, 3, 8, 14 and 25.
 - One small halo catalogue with merger trees (any public 100 Mpc box) to test trees and group sizes.
+
+## 9b. Asked for and not done
+- Close view of a compact red source. Pictures outside visible light and near infrared, except the 21 cm view.
+- `LOOK.md`'s three settings (reference, default, cheap) shown side by side: only the reference exists, with a step switch for previews. Nothing here has been timed on a graphics card.
+- Clock setting 2 (light takes time, clock running) is designed in §4.1 but has no picture or test.
+- Group sizes, quasar counts and bar shares against measurements.
 
 ## 10. What still gives it away, and what to try next
 See the end of `README.md` on the images branch for the pass-by-pass list. Largest: halo bias at low mass (try third-order displacement and a barrier that knows the tide); disc surfaces too even in texture (needs flow, not only noise); thick dust reads as stone at first glance; no close view of a compact red source; the last glow is a placeholder.
