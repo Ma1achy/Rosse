@@ -3,6 +3,7 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import { type V3, cross, dot, len, mad, scale, sector, su, sv, unit } from '../planet-surfaces/core.ts';
 import { CORE, LEVELS, closure, colour } from './land.ts';
 import { levelOf } from './sample.ts';
+import type { World } from '../planet-surfaces/worlds.ts';
 
 export interface Cam { eye: V3; fwd: V3; up: V3; fov: number; width: number; height: number; detail: number }
 /** Keys [L, f, i, j] seen by a camera, from rays against spheres at a few heights. */
@@ -13,12 +14,12 @@ export function needed(R: number, v: Cam, heights: number[]): [number, number, n
   add(v.eye, len(v.eye) * 0 + 5); void scale; return closure([...out.values()]);
 }
 /** One colour of one level is independent work: that is what the threads share. */
-export async function ahead(world: string, keys: [number, number, number, number][], threads = 4): Promise<number> {
+export async function ahead(world: string | World, keys: [number, number, number, number][], threads = 4): Promise<number> {
   const t0 = performance.now(), ws = Array.from({ length: threads }, () => new Worker(new URL(import.meta.url), { workerData: { ahead: world } }));
   for (const L of LEVELS) for (let c = 0; c < 4; c++) { const todo = keys.filter(k => k[0] === L && colour(k[2], k[3]) === c); if (!todo.length) continue; await Promise.all(ws.map(w => new Promise<void>((ok, bad) => { const next = () => { const k = todo.shift(); if (k) w.postMessage(k); else { w.removeAllListeners('message'); ok(); } }; w.once('error', bad); w.on('message', next); next(); }))); }
   for (const w of ws) await w.terminate(); return (performance.now() - t0) / 1000;
 }
 if (!isMainThread && workerData?.ahead) {
-  const { landOf } = await import('../planet-surfaces/height.ts'), { WORLDS } = await import('../planet-surfaces/worlds.ts'), l = landOf(WORLDS[workerData.ahead as 'earth']);
+  const { landOf } = await import('../planet-surfaces/height.ts'), { WORLDS } = await import('../planet-surfaces/worlds.ts'), q = workerData.ahead as string | World, l = landOf(typeof q === 'string' ? WORLDS[q as 'earth'] : q);
   parentPort!.on('message', (k: [number, number, number, number]) => { l.map(...k); parentPort!.postMessage(1); });
 }

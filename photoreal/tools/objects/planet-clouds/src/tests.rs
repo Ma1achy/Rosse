@@ -14,7 +14,7 @@ fn mass(g: &Gcm) -> f64 { let mut s = 0.0; let mut a = 0.0; for j in 0..g.ny { l
 /// The same weather everywhere, drawn with texels of 1.5 to 24 km: mean albedo must agree, or the planet would change brightness on the way down.
 fn keeps_light(name: &str, set: &[(usize, f32)], tol: f32) {
     let mut f = [0f32; C]; for &(k, v) in &[(ch::RH, 0.85), (ch::RH + 1, 0.6), (ch::RH + 2, 0.4), (ch::RH + 3, 0.4), (ch::LTS, 14.0), (ch::TS, 299.0), (ch::UL, 5.0), (ch::UH, 25.0), (ch::SEA, 1.0)] { f[k] = v } for &(k, v) in set { f[k] = v }
-    let sky = Sky { fine: Fine { w: 2, d: vec![0.0; 2 * C] }, model: Model::empty(earth()), r: 6371.0, land: Land { w: 4, d: vec![-3000.0; 4 * 2 * 6] }, pages: vec![], kind: 0, top: 19.0, hours: 48.0 }; let mut al = vec![];
+    let sky = Sky { fine: Fine { w: 2, d: vec![0.0; 2 * C] }, model: Model::empty(earth()), r: 6371.0, land: Land { w: 4, d: vec![-3000.0; 4 * 2 * 6] }, pages: vec![], kind: 0, top: 19.0, hours: 48.0, ground: None }; let mut al = vec![];
     for tx in [1.5f64, 6.0, 24.0] { let n = 170; let mut s = 0.0; for j in 0..n { for i in 0..n { let d = lonlat(20.0 + i as f64 * 0.17, -14.0 + j as f64 * 0.17); let mut g = f; for k in 0..3 { g[ch::XL + k] = d[k] as f32; g[ch::XH + k] = d[k] as f32; } let c = sky.column(d, tx, &g); let t: f32 = LAY.iter().map(|&l| c[l + 2] * (c[l + 1] - c[l])).sum(); s += t / (t + 7.7); } } al.push(s / (n * n) as f32); }
     println!("{name}: mean cloud albedo at 1.5, 6, 24 km: {al:?}"); for a in &al { assert!((a / al[0] - 1.0).abs() < tol, "{name} {al:?}"); }
 }

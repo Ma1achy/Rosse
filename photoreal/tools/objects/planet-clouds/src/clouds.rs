@@ -6,7 +6,10 @@ pub const K: usize = 16;
 /// Where each layer's base, top and extinction stand: low, deep, middle, ice.
 pub const LAY: [usize; 4] = [0, 3, 12, 6];
 pub type Col = [f32; K];
-pub struct Sky { pub fine: Fine, pub model: Model, pub r: f64, pub land: Land, pub pages: Vec<Page>, pub kind: u32, pub top: f64, /** Hours into the stored history. */ pub hours: f64 }
+pub struct Sky { pub fine: Fine, pub model: Model, pub r: f64, pub land: Land, pub pages: Vec<Page>, pub kind: u32, pub top: f64, /** Hours into the stored history. */ pub hours: f64, /** What the land says to the clouds; None: a smooth ball. */ pub ground: Option<Box<dyn Says>> }
+/// The land's word to the clouds, given by whoever joins the two (one-world). `lift` changes the weather a column starts from: air pushed up a
+/// slope is damper. `seat` moves the finished column: bases keep off high ground.
+pub trait Says: Sync + Send { fn lift(&self, d: V, tx: f64, f: &mut [f32; C]); fn seat(&self, d: V, tx: f64, c: &mut Col); }
 pub struct Land { pub w: usize, pub d: Vec<f32> }
 impl Land {
     /// The rain map of planet-surfaces has 100 km texels: smoothed here, so that plants do not end along its squares.
@@ -43,7 +46,7 @@ fn streak(p: V, along: V, aspect: f64, long: f64, cut: f64, h: f64, s: u32) -> f
 impl Sky {
     pub fn add_page(&mut self, c: V, half: f64, size: usize, cache: &str) { let key = if cache.is_empty() { String::new() } else { format!("{cache}/page_{:.5}_{:.5}_{:.5}_{half}_{size}_{}.f32", c[0], c[1], c[2], self.hours) }; let (e, n) = frame(c); let mut p = Page { c, e, n, texel: 2.0 * half / size as f64, size, r: self.r, d: vec![0f32; size * size * K], span: vec![] }; let out = P(p.d.as_mut_ptr()); let h = size as f64 * 0.5; let me = &*self; let tx = p.texel;
         let old = if key.is_empty() { None } else { std::fs::read(&key).ok() }; if let Some(b) = old { for (x, y) in p.d.iter_mut().zip(b.chunks_exact(4)) { *x = f32::from_le_bytes(y.try_into().unwrap()) } } else {
-        par(size, |j| { let row = out.slice(j * size * K, size * K); let mut f = [0f32; C]; for i in 0..size { let (x, y) = ((i as f64 + 0.5 - h) * tx / me.r, (j as f64 + 0.5 - h) * tx / me.r); let t = (x * x + y * y).sqrt(); if t > 1.75 { continue } let k = if t < 1e-12 { 1.0 } else { t.sin() / t }; let d = add(add([c[0] * t.cos(), c[1] * t.cos(), c[2] * t.cos()], e, x * k), n, y * k); me.fine.read(d, &mut f); row[i * K..(i + 1) * K].copy_from_slice(&me.column(d, tx, &f)); } }); if !key.is_empty() { crate::writef(&key, &p.d) } }
+        par(size, |j| { let row = out.slice(j * size * K, size * K); let mut f = [0f32; C]; for i in 0..size { let (x, y) = ((i as f64 + 0.5 - h) * tx / me.r, (j as f64 + 0.5 - h) * tx / me.r); let t = (x * x + y * y).sqrt(); if t > 1.75 { continue } let k = if t < 1e-12 { 1.0 } else { t.sin() / t }; let d = add(add([c[0] * t.cos(), c[1] * t.cos(), c[2] * t.cos()], e, x * k), n, y * k); me.fine.read(d, &mut f); if let Some(g) = &me.ground { g.lift(d, tx, &mut f) } let mut c = me.column(d, tx, &f); if let Some(g) = &me.ground { g.seat(d, tx, &mut c) } row[i * K..(i + 1) * K].copy_from_slice(&c); } }); if !key.is_empty() { crate::writef(&key, &p.d) } }
         p.bound(); self.pages.push(p); self.pages.sort_by(|a, b| a.texel.partial_cmp(&b.texel).unwrap()); }
     /// How far a ray may go from height z over d without meeting cloud: sideways distance and heights that are clear, km.
     pub fn clear(&self, d: V, z: f32) -> Option<(f64, f64)> { for p in &self.pages { if let Some((u, v)) = p.at(d) { let h = p.size as f64 * 0.5; if ((u - h).abs().max((v - h).abs())) / h > 0.85 { continue } let m = p.size / BL + 1; let q = p.span[v as usize / BL * m + u as usize / BL]; let g = if z > q[1] + 1.0 { z - q[1] - 1.0 } else if z < q[0] - 0.4 { q[0] - 0.4 - z } else { return None }; return Some((p.texel * BL as f64, g as f64)) } } None }
