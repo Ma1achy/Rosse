@@ -12,6 +12,7 @@ struct Star {
     f32 t0, tu, tp, bpeak, qnet;           // K: quiet, umbra, penumbra; spot peak field; quiet network field
     const f32 *tab; int nT, nM; f32 x0, dx; // rgb table [T][mu][3], 1/T spacing
     f32 heat, tcor;                        // coronal heating scale, quiet corona temperature
+    f32 spic;                              // spicule scale against the Sun
     f32 flare[8];                          // position xyz (unit), start time (h), size (radii), strength, -, -
 };
 static inline V table(const Star &S, f32 T, f32 mu) {
@@ -60,7 +61,7 @@ static Line trace(const Star &S, V p) {
 // Horizontal field of the low canopy: the regions' own field plus the quiet network, whose potential is a smooth noise.
 static V canopy(const Star &S, V n, f32 h) {
     V b = Bfield(S, n * (1 + h)); f32 k = 1 / (S.super_ * 1.15f); f32 e = .06f / k; V a, c; frame(n, a, c); u32 s = S.seed + 211; V N = n * k + noise3(n * (k * .45f), s + 9) * .35f;
-    f32 f0 = fbm(N, s, 2), fa = fbm(N + a * (e * k), s, 2), fc = fbm(N + c * (e * k), s, 2); V g = (a * (fa - f0) + c * (fc - f0)) * (1 / (e * k));
+    f32 f0 = fbm(N, s, 2, .3f), fa = fbm(N + a * (e * k), s, 2, .3f), fc = fbm(N + c * (e * k), s, 2, .3f); V g = (a * (fa - f0) + c * (fc - f0)) * (1 / (e * k));
     return b - n * dot(b, n) - g * (S.qnet);
 }
 // Threads combed along a tangent field: average isotropic noise along the stream line (line integral convolution). Unit variance.
@@ -106,7 +107,7 @@ static Surf surface(const Star &S, V n, f32 foot, f32 mu, f32 *relief = 0) {
     }
     f32 quiet = 1 - pen; f32 T4 = sq(sq(S.t0)) * max(1 + S.gran_rms * g * quiet, .25f);
     f32 inner = smooth(.28f, .6f, ab); f32 tp4 = sq(sq(S.tp)) * max(.92f + .30f * clamp(fil, -1.6f, 1.6f) * (.8f + .5f * inner), .30f);
-    f32 dots = max(0.f, noise(n * (1 / (.00055f * 696 / S.mm)), S.seed + 37) - .9f); f32 tu4 = sq(sq(S.tu)) * (1 + .55f * dots + .22f * lump);
+    f32 dots = max(0.f, noise(n * (1 / (.00055f * 696 / S.mm)), S.seed + 37) - 1.2f); f32 tu4 = sq(sq(S.tu)) * (1 + .55f * dots + .22f * lump);
     T4 = T4 * (1 - pen) + pen * (tp4 * (1 - um) + um * max(tu4, .3f * sq(sq(S.tu)))); o.T = powf(T4, .25f);
     // Faculae: small flux tubes in the lanes around spots and along the network, bright toward the limb.
     f32 web = network(S, n, .16f); f32 plage = smooth(.006f, .10f, ab) * (1 - pen); f32 clump = sat(.5f + .5f * fbm(n * (1 / (.35f * S.super_)), S.seed + 38, 3));

@@ -28,7 +28,7 @@ void photosphere(const Star *Sp, const Cam *C, f32 relief_mm, f32 *out) {
 void halpha(const Star *Sp, const Cam *C, int nprom, const Prom *P, f32 *out) {
     const Star &S = *Sp; pixels(*C, 2, out, [&](V o, V d, f32 jit, f32 *q) {
         f32 t0, t1, a0, a1; bool on = sphere(o, d, 1, t0, t1) && t0 > 0; f32 I = 0, tr = 1, px = 0;
-        f32 top = 14.f / S.mm; bool sh = sphere(o, d, 1 + top, a0, a1); f32 end = on ? t0 : a1;
+        f32 top = 14.f * S.spic / S.mm; bool sh = sphere(o, d, 1 + top, a0, a1); f32 end = on ? t0 : a1;
         // Prominences first need their own, higher shell.
         f32 Hm = 0; for (int i = 0; i < nprom; i++) Hm = max(Hm, P[i].H * 1.7f); f32 p0, p1; f32 base = 0;
         px = (on ? t0 : -dot(o, d)) * C->pix / C->ss;
@@ -49,8 +49,8 @@ void halpha(const Star *Sp, const Cam *C, int nprom, const Prom *P, f32 *out) {
         }
         if (sh) { // the thin hairy shell; only marched where the line of sight is slanted enough to see it
             f32 b = max(a0, 0.f); V nm = unit(o + d * (on ? end : -dot(o, d))); f32 mu = on ? -dot(nm, d) : 0; if (mu < .45f) {
-                V ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); f32 ds0 = .55f / S.mm; int N = clamp((end - b) / ds0, 8, 260); f32 ds = (end - b) / N; f32 fade = smooth(.45f, .22f, mu);
-                for (int k = 0; k < N; k++) { V p = o + d * (b + (k + jit) * ds); f32 den = spicule_density(S, p, px, ln); if (den <= 0) continue; f32 dt = den * ds * S.mm * .045f * fade; f32 h = (len(p) - 1) * S.mm; f32 src = .085f + .035f * expf(-h / 3); I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } } }
+                V ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); f32 ds0 = max(.30f * S.spic / S.mm, .8f * px); int N = clamp((end - b) / ds0, 8, 620); f32 ds = (end - b) / N; f32 fade = smooth(.45f, .22f, mu);
+                for (int k = 0; k < N; k++) { V p = o + d * (b + (k + jit) * ds); f32 den = spicule_density(S, p, px, ln); if (den <= 0) continue; f32 dt = den * ds * S.mm / S.spic * .16f * fade; f32 h = (len(p) - 1) * S.mm; f32 src = .085f + .035f * expf(-h / (3 * S.spic)); I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } } }
         q[0] = I + tr * base; q[1] = on ? 1 : 0; });
 }
 // Extreme ultraviolet and X-ray bands (and cool rain): emission summed along the ray, through loops found by following field lines.
@@ -70,9 +70,9 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
         if (on) { // the chromosphere and low quiet corona, thinner than a step
             V n = unit(o + d * t0); f32 mu = max(-dot(n, d), .12f); auto dir = [&](V p) { return unit(canopy(S, p, .008f * 696 / S.mm)); }; f32 w = max(.9f / S.mm, 1.3f * px); f32 f1 = comb(n, w, w * 9, S.seed + 61, S.t * .8f, dir), f2 = comb(n, w * 3.2f, w * 22, S.seed + 62, S.t * .4f, dir); f32 big = fbm(n * (1 / (1.6f * S.super_)), S.seed + 63, 3);
             f32 web = network(S, n, .26f), bz = fabsf(dot(Bfield(S, n), n)); f32 pl = smooth(25, 300, bz) * smooth(S.bpeak * .8f, S.bpeak * .4f, bz); Line l = trace(S, n * 1.004f); f32 hole = l.open ? .30f : 1;
-            f32 g = expf(.45f * f1 + .40f * f2 + .25f * big - .25f); f32 lim = 1 / (mu + .15f);
+            f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); f32 lim = 1 / (mu + .15f);
             f32 fl = 0, k = 0; if (S.flare[5] > 0) fl = ribbon(S, n, px, k) + 2 * k;
-            q[B304] += (.020f * g * (1 + 2.2f * web) + .16f * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * (1 + .8f * web) * lim * .7f + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
+            q[B304] += (.020f * g * (1 + 3.0f * web) + .16f * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * (1 + .8f * web) * lim * .7f + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
         }
     });
 }

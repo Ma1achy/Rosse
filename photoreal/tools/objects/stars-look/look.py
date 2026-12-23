@@ -28,7 +28,7 @@ LIB = build()
 class CStar(ct.Structure):
     _fields_ = [('np_', ct.c_int), ('px', fp), ('py', fp), ('pz', fp), ('pq', fp), ('m', f32 * 3), ('rss', f32), ('nt', ct.c_int), ('tw', fp), ('seed', ct.c_uint32), ('t', f32), ('mm', f32),
                 ('gran', f32), ('gran_rms', f32), ('gran_life', f32), ('super_', f32), ('fib', f32), ('t0', f32), ('tu', f32), ('tp', f32), ('bpeak', f32), ('qnet', f32),
-                ('tab', fp), ('nT', ct.c_int), ('nM', ct.c_int), ('x0', f32), ('dx', f32), ('heat', f32), ('tcor', f32), ('flare', f32 * 8)]
+                ('tab', fp), ('nT', ct.c_int), ('nM', ct.c_int), ('x0', f32), ('dx', f32), ('heat', f32), ('tcor', f32), ('spic', f32), ('flare', f32 * 8)]
 
 
 class CCam(ct.Structure):
@@ -84,7 +84,7 @@ class Look:
         tab = np.stack([np.stack([np.interp(mu, MU, tab[i, :, c]) for c in range(3)], -1) for i in range(tab.shape[0])]); tab[..., :] -= np.log(1e6); self.tab = arr(tab); self.unit = 1e6
         mm = mm or star.radius * 695.7; c = CStar(); c.np_ = len(q); c.px, c.py, c.pz, c.pq = (k[i][1] for i in range(4)); c.m = (f32 * 3)(*now['field'].m); c.rss = rss; c.nt = len(self.tw); c.tw = k[4][1]; c.seed = star.seed; c.t = t_hours; c.mm = mm
         c.gran, c.gran_rms, c.gran_life = star.gran, star.gran_rms, star.gran_life * 24; c.super_ = star.super; c.fib = .18 / mm if star.radius < 3 else .16 * star.gran; c.t0 = star.t0 * now['quiet']; c.tu, c.tp, c.bpeak = star.t_umbra, star.t_pen, 3000.
-        c.qnet = 14. if star.convective > .5 and star.logg > 2 else 0.; c.tab = self.tab[1]; c.nT, c.nM = tab.shape[:2]; c.x0, c.dx = T.x[0], T.x[1] - T.x[0]; c.heat = star.heat if heat is None else heat; c.tcor = star.t_corona; c.flare = (f32 * 8)(*(flare or [0] * 8))
+        c.qnet = 14. if star.convective > .5 and star.logg > 2 else 0.; c.tab = self.tab[1]; c.nT, c.nM = tab.shape[:2]; c.x0, c.dx = T.x[0], T.x[1] - T.x[0]; c.heat = star.heat if heat is None else heat; c.tcor = star.t_corona; c.spic = float(np.clip((10**(4.44 - star.logg)) * star.teff / 5772, .05, 50)); c.flare = (f32 * 8)(*(flare or [0] * 8))
         for a, b in over.items(): setattr(c, a, b)
         self.c = c; self.white = self.center()
 

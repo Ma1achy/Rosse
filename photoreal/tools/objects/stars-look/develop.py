@@ -24,7 +24,7 @@ def glare(img, deg, strength=1., pad=.5, veil=.012):
 
 
 # Dye layers overlap: strong red light also reaches the green layer, then the blue one. Rows sum to 1, so grey stays grey.
-MIX = np.array([[.90, .08, .02], [.075, .86, .065], [.030, .095, .875]]); UN = np.linalg.inv(MIX * .6 + np.eye(3) * .4)
+MIX = np.array([[.90, .08, .02], [.075, .86, .065], [.030, .095, .875]]); UN = np.linalg.inv(MIX * 1.15 - np.eye(3) * .15)              # the couplers in the film put the colour back, a little more than fully
 
 
 def film(x, contrast=1.):
