@@ -134,7 +134,7 @@ Measured in a 60 m circle: middle speed 5 mm/s, 99 % under 17 mm/s, most of it s
 
 **Price.** 2.5 % of pieces in A, 3.9 % in B and 0.1 % in C sit clearly inside a neighbour (centres closer than 0.6 of the summed ball radii), usually in the thick of a rope. Pieces are allowed to touch at 0.76.
 
-Clips run faster than life; at true speed nothing would seem to move. `drift.mp4`: 700 times (pieces near by, 9 m up). `shear.mp4`: 3,000 times (from 300 m).
+Clips run faster than life; at true speed nothing would seem to move. `drift.mp4`: 700 times (pieces near by, 9 m up). `shear.mp4`: 3,000 times (from 300 m). Both are 6 s at 960 x 600. Checked frame by frame: mean brightness steps by at most 0.4 of 255 levels a frame, and in `shear` the two sides move opposite ways while the middle stands still. Neighbouring frames match at 0.73 to 0.91 once shifted, so the change is motion and not flicker.
 
 ## 5. Directions, tilt, warp
 
