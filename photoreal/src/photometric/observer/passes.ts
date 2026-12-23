@@ -10,7 +10,7 @@ import { dustIrTable } from '../volume/dust-ir';
 import type { DustVolume } from '../dust-volume';
 import type { ObsState } from '../types';
 import type { CameraState } from '../../rosse-core/camera';
-import { cullVariant, NODE, OB_BINDING, rasterVariant, sceneVariant, sceneTilesVariant, TABLE_WORDS } from './variants';
+import { cullVariant, NODE, SCALE_WGSL, OB_BINDING, rasterVariant, sceneVariant, sceneTilesVariant, TABLE_WORDS } from './variants';
 import { G_NODES, G_STEP, G_UNITY, gNode, observerFrame, OB_ROWS, type ObserverFrame, type ObserverState } from './state';
 
 const LUT_BYTES = BAND_LUT_TOTAL_VEC4S * 16;
@@ -50,6 +50,8 @@ export class ObserverPasses {
   private readonly far: GPUBuffer;
   private readonly luts: GPUBuffer;
   private readonly pipes: { cull: GPUComputePipeline; raster: GPUComputePipeline; spill: GPUComputePipeline; scene: GPUComputePipeline };
+  private readonly scalePipe: GPUComputePipeline;
+  private readonly scaleBg: GPUBindGroup;
   private linear?: GPURenderPipeline;
   private bgs?: { cull: GPUBindGroup; raster: GPUBindGroup[]; spill: GPUBindGroup; scene: GPUBindGroup; linear?: GPUBindGroup };
   private boundTo?: Entries;
@@ -66,6 +68,8 @@ export class ObserverPasses {
     this.luts = buf('observer band tables', G_NODES * LUT_BYTES, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
     const pipe = (label: string, code: string, entryPoint: string, constants?: Record<string, number>) => device.createComputePipeline({
       label, layout: 'auto', compute: { module: device.createShaderModule({ label, code }), entryPoint, constants } });
+    this.scalePipe = pipe('observer spectra now', SCALE_WGSL, 'scale');
+    this.scaleBg = device.createBindGroup({ layout: this.scalePipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.table } }] });
     const raster = rasterVariant(src.raster);
     this.pipes = {
       cull: pipe('points, observer', cullVariant(src.cull), 'main'),
@@ -128,6 +132,14 @@ export class ObserverPasses {
     }
     enc.copyBufferToBuffer(this.luts, G_UNITY * LUT_BYTES, lut, 0, LUT_BYTES);
   }
+  /** Scale the tabled spectra to the diffuse light as it is now (after the frame's own deposit left it in the table). */
+  readonly scale = (enc: GPUCommandEncoder): void => {
+    const p = enc.beginComputePass({ label: 'observer spectra now' });
+    p.setPipeline(this.scalePipe);
+    p.setBindGroup(0, this.scaleBg);
+    p.dispatchWorkgroups(Math.ceil(10 * G_NODES / 8), 4);
+    p.end();
+  };
   get ready() { return this.wanted().every(k => this.have.has(k)); }
 
   bind(e: Entries) {

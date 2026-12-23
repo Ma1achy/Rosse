@@ -331,7 +331,7 @@ export class DustVolume {
   private lastDeposit = '';
   private lastMarch = '';
   // ---- the observer (observer/passes.ts): the same march aimed along turned or bent rays, or nothing at all
-  private observer: { key: string; block: GPUBuffer; table: GPUBuffer; legs: boolean } | null = null;
+  private observer: { key: string; block: GPUBuffer; table: GPUBuffer; legs: boolean; scale(enc: GPUCommandEncoder): void } | null = null;
   private obGpu: { layout: GPUBindGroupLayout; froxelLayout: GPUBindGroupLayout; module: GPUShaderModule;
     kernels?: MarchKernels; main?: GPUComputePipeline; froxel: GPUComputePipeline } | null = null;
   private obBgs: { marches: GPUBindGroup[]; froxelBg: GPUBindGroup } | null = null;
@@ -1132,7 +1132,10 @@ export class DustVolume {
     this.lastDeposit = keyed ? depKey : '';
     this.lastMarch = cacheable ? marchKey : '';
     const deposited = this.prepare(enc, layer, deposit, depositTimestamps);
-    if (this.observer) enc.copyBufferToBuffer(this.starPeak!, 0, this.observer.table, 4 * LIVE_WORD, 512);
+    if (this.observer) {
+      enc.copyBufferToBuffer(this.starPeak!, 0, this.observer.table, 4 * LIVE_WORD, 512);
+      this.observer.scale(enc);
+    }
     if (this.pages && !this.observer && this.camera && this.enabled && cacheable && layer < 0 && !this.converge) {
       this.pages.discs = this.pendingScene?.galaxies.map(g => g.place) ?? [];
       const key = this.closureKey = `${String(this.lutKey)}|${this.pendingScene?.key}|${this.tileReady}|${this.dustKey()}`;

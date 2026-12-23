@@ -10,7 +10,26 @@ import { G_NODES, G_UNITY } from './state';
 /** Words of the node table (march binding 10): per node the band spectra (as `peak`), the light groups' band flux, grain
  * albedo and asymmetry, and the dust infrared table; then the live spectra. */
 export const NODE = { peak: 0, lum: 128, optics: 256, ir: 264, words: 264 + 256 } as const;
-export const LIVE_WORD = G_NODES * NODE.words, TABLE_WORDS = LIVE_WORD + 128;
+export const LIVE_WORD = G_NODES * NODE.words;
+/** The band spectra again, scaled to the light the diffuse field holds now (SCALE_WGSL): 128 words a node. */
+export const NOW_WORD = LIVE_WORD + 128, TABLE_WORDS = NOW_WORD + 128 * G_NODES;
+
+/**
+ * The spectra were summed once, over the catalogue as it stood; the share left to the diffuse field changes as stars
+ * resolve. Scale every node by (light now) / (light then) at rest, per population. Once a frame, a few thousand words.
+ */
+export const SCALE_WGSL = /* wgsl */`
+@group(0) @binding(0) var<storage, read_write> t: array<u32>;
+fn at(i: u32) -> vec3f { return bitcast<vec3f>(vec3u(t[i], t[i + 1u], t[i + 2u])); }
+@compute @workgroup_size(8) fn scale(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= ${10 * G_NODES}u) { return; }
+  let p = id.x % 10u; let g = (id.x - p) / 10u;
+  let i = 32u * id.y + select(8u + 3u * (p - 2u), 3u * p, p < 2u);
+  let then = dot(at(${G_UNITY * NODE.words}u + i), vec3f(1.0));
+  let v = bitcast<vec3u>(at(g * ${NODE.words}u + i) * (dot(at(${LIVE_WORD}u + i), vec3f(1.0)) / max(then, 1e-30)));
+  let o = ${NOW_WORD}u + 128u * g + i;
+  t[o] = v.x; t[o + 1u] = v.y; t[o + 2u] = v.z;
+}`;
 
 type Patch = [from: string | RegExp, to: string, times?: number];
 export function patch(code: string, patches: readonly Patch[]): string {
@@ -32,17 +51,20 @@ var<private> ob_fp: f32 = 1.0;        // footprint on the sky against the plain 
 var<private> ob_dark: bool = false;
 var<private> ob_bright: vec3f;        // young stars' spectrum at this slide over the same at rest
 var<private> ob_first: vec3f;         // ship ray before the bend (legs)
+var<private> ob_ext: vec3f;           // opacities at this slide
+// Spectra at this slide, mixed once a ray: two gas, eight populations a system.
+var<private> ob_sed: array<vec3f, 40>;
 const OB_NODE: u32 = ${NODE.words}u;
 const OB_UNITY: u32 = ${G_UNITY * NODE.words}u;
-const OB_LIVE: u32 = ${LIVE_WORD}u;
 fn ob_at(i: u32) -> vec3f { return bitcast<vec3f>(vec3u(peak[i], peak[i + 1u], peak[i + 2u])); }
 fn ob_node(i: u32) -> vec3f {
   let n = ob_s.i * OB_NODE + i;
   return select(mix(ob_at(n), ob_at(n + OB_NODE), ob_s.f), ob_at(n), ob_s.f == 0.0);
 }
-// The spectra were tabled once; the light left to the diffuse field changes as stars resolve. Scale to it.
+// A population's or a gas's spectrum at this slide, as much of it as the diffuse field holds now.
 fn ob_peak(i: u32) -> vec3f {
-  return ob_node(i) * (dot(ob_at(OB_LIVE + i), vec3f(1.0)) / max(dot(ob_at(OB_UNITY + i), vec3f(1.0)), 1e-30));
+  let n = ${NOW_WORD}u + 128u * ob_s.i + i;
+  return mix(ob_at(n), ob_at(n + 128u), ob_s.f);
 }
 fn ob_lum(sys: u32, g: u32, live: vec3f) -> vec3f {
   let i = ${NODE.lum}u + (8u * min(sys, 3u) + g) * 4u;
@@ -61,7 +83,16 @@ fn ob_turn(d: vec3f, d_len: f32) -> vec3f {
   let young = 8u + 15u; let inner = 8u + 21u;
   ob_bright = (ob_node(young) + ob_node(inner)) / max(ob_at(OB_UNITY + young) + ob_at(OB_UNITY + inner), vec3f(1e-30));
   ob_first = d;
+  ob_ext = ob_kext(ob_s);
   return l.dir * d_len;
+}
+// The ray's starlight and gas light. Apart, because the light froxel's cells need neither (nor bind what they need).
+fn ob_spectra() {
+  for (var s = 0u; s < min(u32(clips[0].cfg.z), 4u); s++) {
+    ob_sed[10u * s] = ob_peak(32u * s);
+    ob_sed[10u * s + 1u] = ob_peak(32u * s + 3u);
+    for (var p = 0u; p < 8u; p++) { ob_sed[10u * s + 2u + p] = ob_peak(32u * s + 8u + 3u * p); }
+  }
 }
 const OB_BLACK: f32 = 20.0;          // tau_V of the dark
 `;
@@ -73,9 +104,10 @@ export function marchVariant(march: string): string {
     ['@group(0) @binding(10) var<storage, read> peak: array<u32, 128>;', `@group(0) @binding(10) var<storage, read> peak: array<u32>;\n${uniform(OB_BINDING)}${MARCH}`],
     // Aim: the march, the split kernels and the light froxel.
     ['m_eye = pan + vec3<f32>(dot(obs.inv_cam_r0.xyz, o_v), dot(obs.inv_cam_r1.xyz, o_v), dot(obs.inv_cam_r2.xyz, o_v));',
-      'm_dir = ob_turn(m_dir, m_dlen);\n  m_eye = camera_eye_world_3d(obs) + m_dir * obs.screen_cfg.z;'],
+      'm_dir = ob_turn(m_dir, m_dlen);\n  ob_spectra();\n  m_eye = camera_eye_world_3d(obs) + m_dir * obs.screen_cfg.z;'],
     [dirLine, dirLine.replace('let dir', 'let ship'), 2],
     [eyeLine, 'let dir = ob_turn(ship, d_len);\n  let eye = camera_eye_world_3d(obs) + dir * shift;', 2],
+    ['  let g = ks_ray_geom_basic(gid);\n  let jit', '  let g = ks_ray_geom_basic(gid);\n  ob_spectra();\n  let jit'],
     // Footprint: half-resolution pixels times the bundle's spread on the sky.
     ['let fp_rate = 2. * d_len / obs.reserved0.y;', 'let fp_rate = 2. * ob_fp * d_len / obs.reserved0.y;'],
     ['let fp_rate = 2.0 * d_len / obs.reserved0.y;', 'let fp_rate = 2.0 * ob_fp * d_len / obs.reserved0.y;'],
@@ -83,11 +115,12 @@ export function marchVariant(march: string): string {
     ['let pix = 2.0 / focal;', 'let pix = 2.0 * ob_fp / focal;'],
     ['let fp = a * d_len * 2.0 / focal;', 'let fp = a * d_len * 2.0 * ob_fp / focal;'],
     // Light and opacity at the slid wavelength.
-    ['fn l_peak(i: u32) -> Light { return bitcast<vec3f>(vec3u(peak[i], peak[i+1u], peak[i+2u])); }', 'fn l_peak(i: u32) -> Light { return ob_peak(i); }'],
-    ['fn l_ext() -> Light { return obs.k_ext_flags.xyz; }', 'fn l_ext() -> Light { return ob_kext(ob_s); }'],
+    ['fn l_peak(i: u32) -> Light { return bitcast<vec3f>(vec3u(peak[i], peak[i+1u], peak[i+2u])); }', 'fn l_peak(i: u32) -> Light { return ob_sed[10u * (i / 32u) + select(2u + (i % 32u - 8u) / 3u, i % 32u / 3u, i % 32u < 8u)]; }'],
+    ['fn spectrum(pop: u32) -> Light { return l_peak(32u*stellar_sys + 8u+3u*pop); }', 'fn spectrum(pop: u32) -> Light { return ob_sed[10u * stellar_sys + 2u + pop]; }'],
+    ['fn l_ext() -> Light { return obs.k_ext_flags.xyz; }', 'fn l_ext() -> Light { return ob_ext; }'],
     ['fn l_cluster(tag: u32) -> Light { return cluster_sed[2u * tag].xyz; }', 'fn l_cluster(tag: u32) -> Light { return cluster_sed[2u * tag].xyz * ob_bright; }'],
     ['let fr = vt_tables[0];\n  let alb = vt_tables[1];\n  let gg = vt_tables[2];',
-      'let fr = vec4f(ob_kext(ob_s), vt_tables[0].w);\n  let alb = vec4f(ob_optics(0u, vt_tables[1].xyz), vt_tables[1].w);\n  let gg = vec4f(ob_optics(4u, vt_tables[2].xyz), vt_tables[2].w);'],
+      'let fr = vec4f(ob_ext, vt_tables[0].w);\n  let alb = vec4f(ob_optics(0u, vt_tables[1].xyz), vt_tables[1].w);\n  let gg = vec4f(ob_optics(4u, vt_tables[2].xyz), vt_tables[2].w);'],
     ['let lum = vt_tables[row + 2u * g + 1u];', 'let lum0 = vt_tables[row + 2u * g + 1u];\n    let lum = vec4f(ob_lum(sys, g, lum0.xyz), lum0.w);'],
     [/vt_dust_ir\[(\(?u\.i[^\]]*)\]\.xyz/g, 'ob_ir($1)', 4],
     // Brightness.

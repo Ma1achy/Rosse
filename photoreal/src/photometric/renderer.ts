@@ -664,7 +664,7 @@ export class RenderResources {
       this.dustVolume.setObserver(null);
       return;
     }
-    this.dustVolume.setObserver({ key, block: passes.block, table: passes.table, legs: passes.frame.legs });
+    this.dustVolume.setObserver({ key, block: passes.block, table: passes.table, legs: passes.frame.legs, scale: passes.scale });
     const bgs = passes.bind(this.observerEntries!), b = ctx.b;
     b.cullCountPipe = passes.pipelines.cull; b.cullBg = bgs.cull;
     b.rasterTilesPipe = passes.pipelines.raster; b.rasterBg = bgs.raster;
