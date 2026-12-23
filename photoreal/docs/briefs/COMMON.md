@@ -30,3 +30,16 @@ Literature and reference implementations are a complete result. Do not start a G
 - End with a report under 500 words: what is found, what is built, what we must build, weakest points.
 
 **If your job is psf-sampling:** also read `psf-split.md` in this folder (`git show origin/cloud/research-base:photoreal/docs/briefs/psf-split.md`) and include its version (F).
+
+**If your job is disc-volume-4:** thin gas needs one more correction to the light law in march.py. The last factor of the source strength, `* (1 - math.exp(-1.5 * tmid))`, dims thin gas where physics makes it hotter: gas that radiates badly must be hotter to lose the same heat. Use the two-sided grey layer (Hubeny 1990):
+
+    T^4 = 3/4 Teff^4 [t - t^2/(2 t0) + 1/sqrt(3) + 1/(3 t0)],  t0 = optical depth from surface to mid-plane
+
+In the thin limit this gives T^4 = Teff^4/(4 t0), which balances heat made against heat radiated. One way to write it:
+
+    t = min(tu, tmid, 6); b = ((1-ul) + ul*t*(1 - .5*t/tmid)) / (1 - .5*ul)
+    ext = 1/(4 * column before the rim taper), and 0 inside the last stable orbit
+    dl = .25*log(1 + ext*(1-ul/3)/(1-.5*ul)/b)
+    lut(C, lT + dl + f + log(gg), c);  e = exp(w) * b      (the old last factor goes)
+
+Checked as a formula over all angles: .87 to 1.00 of the heat made for t0 from .03 to 30. NOT yet checked inside the march: derive it again yourself and add a test that the light leaving a flat layer matches the heat made, with shift and bending off. It makes thin outer gas brighter and bluer, so choose mass, accretion rate and exposure again after it is in. A hot thin flow whose electrons do not radiate as a black body is a different law: if you build that state, say which law it uses.
