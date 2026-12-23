@@ -152,7 +152,9 @@ So: **right to 5-9 % from space, to about 16 % in the first gap, and up to 2 tim
 
 Exposure per picture, lens glare, a film slope of 1.45 in the mid tones, white balance on the planet's star, 8 % less colour (all OURS, `scene.py: develop`). Linear light is kept beside each. In the film the exposure follows the scene with a lag of a second and falls behind below 20 cd/m2, so dusk looks like dusk.
 
-**The film stands still.** The fall is thousands of times faster than weather, so clouds do not move; only lightning does.
+**The film stands still.** The fall is thousands of times faster than weather, so clouds do not move; only lightning does. Drawn at 1024 x 576 with one or two samples a pixel, joined at 1280 x 720; 709 frames.
+
+**Pops** (`pops.py`, each frame against the mean of its neighbours at 128 x 72, lightning frames left out): none stood out over 2.5 times the frames around it. Change is largest from 4 to 9 s, up to 1.9 %, where the belt's fine texture comes up quickly, and at 18-20 s, up to 2.5 %, which looks like grain in cloud near the star's glow. Slow swimming would not be caught by this test; none was seen on contact sheets, and the film was not watched in motion.
 
 ## 7. The pictures
 
@@ -267,7 +269,7 @@ It got worse twice: a flux limit in the light solver, and strong detail in the w
 5. Below the water cloud there is nothing to see but colour. True, perhaps, but empty for a film.
 6. Between decks the picture is nearly one hue. The gas and decks filter light that way; real decks surely vary more.
 7. Seen from 2,000-6,000 km there is still a change of texture where one block hands over to the next.
-8. Grain near the star's glow, from few samples a pixel.
+8. Grain near the star's glow, from few samples a pixel, seen in the film at 18-20 s. The belt's lumps come up a little fast at 4-6 s.
 9. Anvils are thick domes. None is drawn out for hundreds of kilometres, as on Saturn in 2010.
 10. The hot giant's day side is a very pure blue-violet. It rests on sodium from memory.
 11. Neptune's second deck is too deep, and Uranus and a brown dwarf were only run through the model, not drawn.
