@@ -167,7 +167,7 @@ impl Sky {
     pub fn column(&self, d: V, tx: f64, f: &[f32; C]) -> Col {
         if self.kind > 0 { return self.other(d, tx, f) }
         let r = self.r; let p = sc(d, r); let land = self.land.read(d); let hgt = (land[0] * 1e-3).max(0.0); let sea = mix(f[ch::SEA].clamp(0.0, 1.0), if land[0] < 0.0 { 1.0f32 } else { 0.0 }, 0.25); let mut c = [0f32; K];
-        let v3 = |k: usize| sc([f[k] as f64, f[k + 1] as f64, f[k + 2] as f64], r); let (e, n) = frame(d); let dir = |u: f32, v: f32| { let s = ((u * u + v * v) as f64).sqrt().max(0.5); add(sc(e, u as f64 / s), n, v as f64 / s) };
+        let v3 = |k: usize| sc([f[k] as f64, f[k + 1] as f64, f[k + 2] as f64], r); let (e, n) = frame(d); let dir = |u: f32, v: f32| { let s = ((u * u + v * v) as f64).sqrt(); if s < 1e-3 { return e } add(sc(e, u as f64 / s), n, v as f64 / s) }; /* dead calm still needs a direction */
         let (ul, vl, uh, vh) = (f[ch::UL], f[ch::UL + 1], f[ch::UH], f[ch::UH + 1]); let (wl, wh) = (dir(ul, vl), dir(uh, vh)); let spl = (ul * ul + vl * vl).sqrt();
         let (rh0, rh1, rh2, rh3) = (f[ch::RH], f[ch::RH + 1], f[ch::RH + 2], f[ch::RH + 3]); let w = [f[ch::W], f[ch::W + 1], f[ch::W + 2], f[ch::W + 3]]; let ts = f[ch::TS];
         // Patterns are born, drift with the wind and fade: day-long ones carried by the simulated flow, six-hour ones by the local wind
