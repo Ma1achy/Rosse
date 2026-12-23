@@ -43,12 +43,12 @@ VIEWS = dict(
     wide_mid=(wide, lambda: view(3.0, 66, -118, 38), 12000, 2.7, 10000, 'Black hole (7 solar masses) feeding on a subgiant (2.3 solar masses), 2.6 day orbit'),
     nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 5200, 1.5, 6000, 'The same system with the spotted companion near: K dwarf, 4500 K, spun up to a 6.6 hour turn'),
     polar_mid=(polar_wd, lambda: view(2.1, 72, -70, 42, (.42, 0, 0)), 4300, 1.9, 6000, 'Magnetic white dwarf with no disc: the field catches the stream and leads it to the poles'),
-    polar_near=(polar_wd, lambda: view(.62, 74, -50, 52, (.07, 0, .03)), 5200, 1.7, 7500, 'The curtain of falling gas and its landing arcs'),
+    polar_near=(polar_wd, lambda: view(.62, 74, -50, 52, (.07, 0, .03)), 5200, 1.7, 7500, 'The curtain of falling gas'),
     hole_mid=(hole, lambda: view(3.2, 66, -118, 36), 17000, 1.0, 9000, 'Black hole (8 solar masses) feeding on a 0.7 solar mass star, in outburst'),
 )
 
 
-HOLE = dict(hole_near='Round the hole, from 38 GM/c2: X-rays 0.3-1.2, 1.2-4, 4-12 keV as red, green, blue. The far side of the disc is bent up over the hole; the left side comes toward us.', hole_eye='The same by eye: blue-white, and the one-sidedness is milder', hole_ring='From farther and higher', hole_skim='Skimming the disc')
+HOLE = dict(hole_near='Round the hole, from 46 GM/c2: X-rays 0.3-1.2, 1.2-4, 4-12 keV as red, green, blue. The far side of the disc is bent up over the hole; the left side comes toward us.', hole_eye='The same by eye: blue-white, and the one-sidedness is milder', hole_ring='From farther and higher', hole_skim='Skimming the disc')
 
 
 def shot(name, **k):
