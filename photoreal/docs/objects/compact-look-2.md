@@ -113,9 +113,9 @@ Measured on four CPU cores at 960×540, 4 rays a pixel, the disc filling the vie
 
 | Setting | Steps a ray | Time | Mean difference from reference |
 |---|---|---|---|
-| Reference: 3 sizes of eddies, steps × 0.45 | 142 | 44 s | – |
-| Default: 2 sizes | 87 | 27 s | 0.3% of full scale |
-| Cheap: steps × 2.4, no wind, no torn atmosphere | 52 | 8 s | 0.6% |
+| Reference: 3 sizes of eddies, steps × 0.45 | 142 | 47 s | – |
+| Default: 2 sizes | 87 | 24 s | 0.3% of full scale |
+| Cheap: steps × 2.4, no wind, no torn atmosphere | 52 | 7 s | 0.6% |
 
 At normal contrast the three look the same. At 30 times the contrast the cheap one lacks the wind haze and is a little brighter in the middle. **Checked still only, not in motion.**
 

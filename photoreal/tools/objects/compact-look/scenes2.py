@@ -37,7 +37,7 @@ def hole_view(name, spp=None, t=0., cam=None, shutter=0.):
 
 #        system, camera, white temperature, stops, white balance, sky, caption
 VIEWS = dict(
-    nova_mid=(nova, lambda: view(3.0, 66, -62, 38), 9000, 3.0, 9500, 'Dwarf nova late in outburst, by eye: white dwarf 0.8, companion 0.55 solar masses, 6.6 hour orbit'),
+    nova_mid=(nova, lambda: view(3.0, 66, -62, 38), 9000, 3.5, 9500, 'Dwarf nova late in outburst, by eye: white dwarf 0.8, companion 0.55 solar masses, 6.6 hour orbit'),
     nova_near=(nova, lambda: view(1.05, 68, 62, 52, (.12, .06, 0)), 9000, 3.0, 8800, 'The same disc from above the rim, where the stream lands'),
     quiet_mid=(quiet, lambda: view(3.0, 66, -62, 38), 5200, 1.9, 6200, 'The same system between outbursts'),
     wide_mid=(wide, lambda: view(3.0, 66, -118, 38), 12000, 2.7, 10000, 'Black hole (7 solar masses) feeding on a subgiant (2.3 solar masses), 2.6 day orbit'),
