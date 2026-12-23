@@ -1,0 +1,90 @@
+//! From the coarse simulated weather to a fine page. Air at each fine point is followed back through the stored winds
+//! ("reverse domain filling"): the drawn-out filaments, comma clouds and dry slots of real satellite pictures come from
+//! the coarse winds alone. Along the path the parcel takes up the model's condensation and keeps the water it had.
+use crate::gcm::{Rec, L}; use crate::m::*; use crate::noise::*;
+pub type V = [f64; 3];
+#[inline] pub fn dot(a: V, b: V) -> f64 { a[0] * b[0] + a[1] * b[1] + a[2] * b[2] }
+#[inline] pub fn add(a: V, b: V, k: f64) -> V { [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k] }
+#[inline] pub fn unit(a: V) -> V { let n = dot(a, a).sqrt(); [a[0] / n, a[1] / n, a[2] / n] }
+#[inline] pub fn cross(a: V, b: V) -> V { [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]] }
+pub fn lonlat(lo: f64, la: f64) -> V { let (o, a) = (lo.to_radians(), la.to_radians()); [a.cos() * o.cos(), a.cos() * o.sin(), a.sin()] }
+/// East and north at a direction.
+#[inline] pub fn frame(d: V) -> (V, V) { let r = (d[0] * d[0] + d[1] * d[1]).sqrt().max(1e-9); let e = [-d[1] / r, d[0] / r, 0.0]; (e, cross(d, e)) }
+
+pub struct Storm { pub c: V, pub rm: f64, pub vmax: f64, pub sign: f64, pub size: f64, pub seed: u32 }
+pub const DT: f64 = 10800.0;
+pub struct Model { pub r: Rec, pub nx: usize, pub ny: usize, pub nt: usize, h: Vec<f32>, now: Vec<f32>, sf: [f32; L], pub storms: Vec<Storm> }
+/// Smooth (cubic B-spline) weights: no kinks from the coarse grid in the fine picture.
+#[inline] fn bs(t: f32) -> [f32; 4] { let u = 1.0 - t; [u * u * u / 6.0, (4.0 - 6.0 * t * t + 3.0 * t * t * t) / 6.0, (4.0 - 6.0 * u * u + 3.0 * u * u * u) / 6.0, t * t * t / 6.0] }
+#[derive(Clone, Copy)] struct Tap { x: [usize; 4], y: [usize; 4], wx: [f32; 4], wy: [f32; 4] }
+impl Model {
+    pub fn load(dir: &str, r: Rec) -> Model {
+        let rd = |p: &str| -> Vec<f32> { std::fs::read(format!("{dir}/{p}")).unwrap().chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() };
+        let mut h = rd("hist.f32"); let now = rd("now.f32"); let nx = now[0] as usize; let ny = nx / 2; let n2 = nx * ny; let nt = h.len() / (6 * L * n2);
+        // winds to cell centres
+        for t in 0..nt { for k in 0..L { let o = (t * 6 * L + k) * n2; for j in 0..ny { let r: Vec<f32> = h[o + j * nx..o + (j + 1) * nx].to_vec(); for i in 0..nx { h[o + j * nx + i] = 0.5 * (r[i] + r[(i + nx - 1) % nx]); } }
+            let o = (t * 6 * L + L + k) * n2; for j in (0..ny).rev() { for i in 0..nx { let s = if j > 0 { h[o + (j - 1) * nx + i] } else { 0.0 }; h[o + j * nx + i] = 0.5 * (h[o + j * nx + i] + s); } } } }
+        let sh = [0.0f32, 0.10, 0.20, 0.32, 0.45, 0.58, 0.71, 0.83, 0.93, 1.0]; let mut sf = [0f32; L]; for k in 0..L { sf[k] = 0.5 * (sh[k] + sh[k + 1]); }
+        let mut m = Model { r, nx, ny, nt, h, now, sf, storms: vec![] }; m.find_storms(); m
+    }
+    fn tap(&self, d: V) -> Tap {
+        let x = (d[1].atan2(d[0]) / (2.0 * std::f64::consts::PI)).rem_euclid(1.0) * self.nx as f64 + if self.r.name == "land" { 0.0 } else { 0.0 } ; let x = x + self.nx as f64 * 0.5 - 0.5; let y = (d[2].clamp(-1.0, 1.0).asin() / std::f64::consts::PI + 0.5) * self.ny as f64 - 0.5;
+        let (i, j) = (x.floor(), y.floor()); let mut t = Tap { x: [0; 4], y: [0; 4], wx: bs((x - i) as f32), wy: bs((y - j) as f32) };
+        for k in 0..4 { t.x[k] = (i as i64 + k as i64 - 1).rem_euclid(self.nx as i64) as usize; t.y[k] = (j as i64 + k as i64 - 1).clamp(0, self.ny as i64 - 1) as usize; } t
+    }
+    #[inline] fn at(&self, a: &[f32], t: &Tap) -> f32 { let mut s = 0.0; for q in 0..4 { let r = &a[t.y[q] * self.nx..(t.y[q] + 1) * self.nx]; s += t.wy[q] * (t.wx[0] * r[t.x[0]] + t.wx[1] * r[t.x[1]] + t.wx[2] * r[t.x[2]] + t.wx[3] * r[t.x[3]]); } s }
+    fn field(&self, t: usize, f: usize, k: usize) -> &[f32] { let n2 = self.nx * self.ny; let o = (t * 6 + f) * L * n2 + k * n2; &self.h[o..o + n2] }
+    /// ps, convective rain, other rain, convective depth, sea, surface geopotential, surface temperature: 0..6.
+    pub fn now(&self, f: usize, d: V) -> f32 { let n2 = self.nx * self.ny; self.at(&self.now[1 + f * n2..1 + (f + 1) * n2], &self.tap(d)) }
+    /// Field f at sigma s and time (in snapshots).
+    fn read(&self, fs: &[usize], tm: f64, s: f32, tp: &Tap, out: &mut [f32]) {
+        let t0 = (tm.floor() as usize).min(self.nt - 2); let ft = (tm - t0 as f64) as f32; let mut k = 0; while k < L - 2 && self.sf[k + 1] < s { k += 1 } let fk = ((s - self.sf[k]) / (self.sf[k + 1] - self.sf[k])).clamp(0.0, 1.0);
+        for (i, &f) in fs.iter().enumerate() { let g = |t: usize| mix(self.at(self.field(t, f, k), tp), self.at(self.field(t, f, k + 1), tp), fk); out[i] = if ft < 0.01 { g(t0) } else if ft > 0.99 { g(t0 + 1) } else { mix(g(t0), g(t0 + 1), ft) }; }
+    }
+    pub fn state(&self, d: V, s: f32) -> [f32; 6] { let mut o = [0f32; 6]; self.read(&[0, 1, 2, 3, 4, 5], (self.nt - 1) as f64, s, &self.tap(d), &mut o); o }
+    pub fn qsat(&self, t: f32, p: f32) -> f32 { let r = &self.r; let e = r.e0 * exp(r.lat / r.rv * (1.0 / r.t0 - 1.0 / t.max(40.0))); r.rgas / r.rv * e / (p - 0.38 * e).max(0.3 * p) }
+    /// Hurricanes stand where the simulated climate allows them: warm sea, turning Earth, moist middle air, little shear.
+    /// The grid is too coarse to make them itself; their vortex is added (Holland profile).
+    fn find_storms(&mut self) {
+        let mut c: Vec<(f32, V)> = vec![]; if self.r.name != "earth" { return }
+        for j in 0..self.ny / 2 { for i in 0..self.nx / 2 { let (lo, la) = (-180.0 + (i as f64 + 0.5) * 720.0 / self.nx as f64, -90.0 + (j as f64 + 0.5) * 360.0 / self.ny as f64); if la.abs() < 9.0 || la.abs() > 26.0 { continue } let d = lonlat(lo, la);
+            let sea = (0..9).map(|q| { let a = q as f64 * 0.785; let (e, n) = frame(d); self.now(4, if q == 8 { d } else { unit(add(add(d, e, 0.07 * a.cos()), n, 0.07 * a.sin())) }) }).fold(1f32, f32::min); let ts = self.now(6, d); let (a, b) = (self.state(d, 0.25), self.state(d, 0.85)); let sh = ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt(); let rh = { let m = self.state(d, 0.6); m[4] / self.qsat(m[3], 6e4) };
+            c.push((smooth(0.75, 0.98, sea) * smooth(297.0, 300.5, ts) * exp(-sh / 14.0) * (0.3 + rh), d)); } }
+        c.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap()); let mut n = 0; for (s, d) in c { if n >= 3 || s < 0.04 { break } if self.storms.iter().any(|q| dot(q.c, d) > 0.75) { continue } let k = [1.0, 0.6, 0.8][n]; self.storms.push(Storm { c: d, rm: 32e3 + 14e3 * n as f64, vmax: 62.0 * k, sign: d[2].signum(), size: 1.0 + 0.15 * n as f64, seed: 77 + n as u32 }); n += 1; eprintln!("storm at lon {:.1} lat {:.1} score {s:.2}", d[1].atan2(d[0]).to_degrees(), d[2].asin().to_degrees()); }
+    }
+    /// Velocity of the air, m/s as a tangent vector, with the storms' own winds; `up` turns them round (outflow).
+    fn wind(&self, d: V, u: f32, v: f32, s: f32) -> V {
+        let (e, n) = frame(d); let mut w = add([0.0; 3], e, u as f64); w = add(w, n, v as f64);
+        for q in &self.storms { let c = dot(d, q.c); if c < 0.965 { continue } let r = c.acos() * self.r.radius as f64; let b = 1.31; let x = (q.rm / r.max(q.rm * 0.8)).powf(b); let sp = q.vmax * (x * (1.0 - x).exp()).sqrt() * (-(r / 9e5).powi(2)).exp() * q.sign; let t = unit(cross(q.c, d)); let h = smooth(0.25, 0.75, s) as f64; let out = add(d, q.c, -c); let out = unit(out);
+            w = add(w, t, sp * (1.25 * h - 0.25)); w = add(w, out, sp.abs() * (0.30 * (1.0 - h) - 0.12 * h)); }
+        w
+    }
+}
+/// Fine page channels.
+pub const C: usize = 27;
+pub mod ch { pub const W: usize = 0; /* condensate path at four levels, kg/m2 */ pub const RH: usize = 4; /* same levels */ pub const CR: usize = 8; pub const CT: usize = 9; pub const LTS: usize = 10; pub const UL: usize = 11; pub const UH: usize = 13; pub const DT: usize = 15; pub const TS: usize = 16; pub const OM: usize = 17; pub const XL: usize = 18; pub const XH: usize = 21; pub const LR: usize = 24; pub const T: usize = 25; pub const SEA: usize = 26; }
+pub const SIG: [f32; 4] = [0.88, 0.70, 0.48, 0.27];
+pub struct Fine { pub w: usize, pub d: Vec<f32> }
+impl Fine {
+    pub fn build(m: &Model, w: usize) -> Fine {
+        let hgt = w / 2; let mut d = vec![0f32; w * hgt * C]; let p = P(d.as_mut_ptr()); let a = m.r.radius as f64; let step = 5400.0; let n = 24; let last = (m.nt - 1) as f64;
+        par(hgt, |y| { let row = p.slice(y * w * C, w * C); let la = 90.0 - (y as f64 + 0.5) * 180.0 / hgt as f64;
+            for x in 0..w { let d0 = lonlat((x as f64 + 0.5) * 360.0 / w as f64 - 180.0, la); let o = &mut row[x * C..(x + 1) * C]; let ps = m.now(0, d0);
+                for l in 0..4 { let mut q = d0; let mut s = SIG[l]; let tau = [4.0, 4.5, 6.0, 10.0][l] * 3600.0; let mut wc = 0f64; let mut keep = 1f64; let mut b = [0f32; 6]; let mut path = [[0f32; 3]; 32];
+                    for i in 0..n { let tm = last - i as f64 * step / DT; m.read(&[0, 1, 2, 3, 4, 5], tm, s, &m.tap(q), &mut b); path[i] = [b[4], m.qsat(b[3], ps.max(6e4) * s), 0.0]; if i == 0 { o[ch::T] = if l == 0 { b[3] } else { o[ch::T] }; } wc += keep * b[5] as f64 * step; keep *= (-step / tau).exp();
+                        if i * 5400 == 12 * 3600 { let c = if l == 0 { ch::XL } else { ch::XH }; if l == 0 || l == 3 { for k in 0..3 { o[c + k] = q[k] as f32; } } }
+                        let v = m.wind(q, b[0], b[1], s); q = unit(add(q, v, -step / a)); s = (s - b[2] * step as f32 / 1.0).clamp(0.12, 0.965); }
+                    // water kept from the start of the path, slowly drawn to what the model has there, and never above saturation
+                    let mut wv = path[n - 1][0]; let relax = [9.0f32, 30.0, 40.0, 40.0][l]; for i in (0..n).rev() { wv += (path[i][0] - wv) * (1.5 / relax); wv = wv.min(path[i][1] * 1.02); }
+                    let mass = m.r.p0 / m.r.g * [0.22, 0.22, 0.24, 0.22][l]; o[ch::W + l] = (wc as f32 * [0.16, 0.16, 0.14, 0.16][l] * mass).max(0.0); o[ch::RH + l] = (wv / path[0][1]).clamp(0.0, 1.2); }
+                let lo = m.state(d0, 0.93); let mi = m.state(d0, 0.70); let hi = m.state(d0, 0.27); let ts = m.now(6, d0); let kap = m.r.rgas / m.r.cp;
+                o[ch::CR] = m.now(1, d0).max(0.0); o[ch::LR] = m.now(2, d0).max(0.0); o[ch::CT] = m.now(3, d0); o[ch::LTS] = mi[3] * pow(1.0 / 0.70, kap) - ts; o[ch::UL] = lo[0]; o[ch::UL + 1] = lo[1]; o[ch::UH] = hi[0]; o[ch::UH + 1] = hi[1]; o[ch::DT] = ts - lo[3]; o[ch::TS] = ts; o[ch::OM] = m.state(d0, 0.6)[2] * 1e5; o[ch::SEA] = m.now(4, d0); } });
+        Fine { w, d }
+    }
+    /// Smooth read: Catmull-Rom would ring at fronts, so bilinear on a smoothed parameter is not used either; plain bilinear, the page is fine enough.
+    pub fn read(&self, d: V, o: &mut [f32; C]) {
+        let (w, h) = (self.w, self.w / 2); let x = (d[1].atan2(d[0]).to_degrees() + 180.0) / 360.0 * w as f64 - 0.5; let y = (90.0 - d[2].clamp(-1.0, 1.0).asin().to_degrees()) / 180.0 * h as f64 - 0.5; let (i, j) = (x.floor(), y.floor()); let (fx, fy) = ((x - i) as f32, (y - j) as f32);
+        let (i0, i1) = ((i as i64).rem_euclid(w as i64) as usize, (i as i64 + 1).rem_euclid(w as i64) as usize); let (j0, j1) = ((j as i64).clamp(0, h as i64 - 1) as usize, (j as i64 + 1).clamp(0, h as i64 - 1) as usize); let g = |x: usize, y: usize| &self.d[(y * w + x) * C..(y * w + x + 1) * C]; let (a, b, c, e) = (g(i0, j0), g(i1, j0), g(i0, j1), g(i1, j1));
+        for k in 0..C { o[k] = (a[k] * (1.0 - fx) + b[k] * fx) * (1.0 - fy) + (c[k] * (1.0 - fx) + e[k] * fx) * fy; }
+    }
+}
