@@ -36,7 +36,7 @@ fn barWeight(q: Row, theta: f32) -> f32 {
 // #import ./disc-structure.wgsl
 // Displacement normal to the arm (x, unit rms) and log density (y, unit
 // rms) of the kiloparsec structure. Twin: structureAt in disc-structure.ts.
-fn structure(q: Row, phi: f32) -> vec3f { return structure_at(q.geom.x, phi, q.wander.y, q.patches.xy, q.wander.w, q.wander.z); }
+fn structure(q: Row, phi: f32) -> vec3f { return structure_at(q.geom.x, phi, q.wander.y, q.patches.xy, q.wander.w, q.wander.z, 1. - q.wander.z); }
 
 // Superbubble holes: gas left at a place, mean 1. Twin: holesAt in disc-structure.ts.
 const HOLE_SIZE = array<f32, 3>(1., .5, .25);

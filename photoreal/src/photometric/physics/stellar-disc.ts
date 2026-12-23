@@ -4,7 +4,7 @@
  * stellar-source.wgsl bakes into the star map. Nothing here costs the march anything.
  *
  * Mottling: stars of 100 Myr to 1 Gyr were born in gas as patchy as today's, and their nests have
- * since spread along the disc's shear, so their light keeps the gas's long patches at less contrast. A spread of
+ * since spread along the disc's shear, so their light is the gas's plain noise, without its ridges and bends: no star keeps to a thread for that long. A spread of
  * .30 in ln is assumed for them and .07 for the old stars (which answer to the clouds' pull only).
  */
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
@@ -13,9 +13,9 @@ import { discStructure, structureAt } from './gas/disc-structure';
 
 export const MOTTLE = { old: .07, middle: .3 } as const;
 /** Strain of the mottling over the gas's: star clouds are rounder than lanes. Assumed. */
-export const MOTTLE_TWIST = .35;
+export const MOTTLE_TWIST = .5;
 /** Star clouds are this much smaller than the gas's patches: single complexes, not whole spurs. Assumed. */
-export const MOTTLE_FINE = 1.8;
+export const MOTTLE_FINE = 3;
 /** Where in the noise the older births lie: another place of the same law. */
 export const MOTTLE_OFFSET = [23.7, 41.3] as const;
 const K = 1.5, MEAN = .367425;
@@ -32,7 +32,7 @@ const ROWS = 256;
 /** What stands for one place: the arms' old and middle-aged light over the ring's mean, and the mottling. Before the ring is levelled. */
 function reader(ctx: GalaxyStructureContext, pattern: Float32Array) {
   const gains = armGains(ctx), s0 = discStructure(ctx), k = ctx.units.kpcPerUnit;
-  const s = { ...s0, twist: MOTTLE_TWIST * s0.twist, offset: [s0.offset[0] + MOTTLE_OFFSET[0], s0.offset[1] + MOTTLE_OFFSET[1]] as const, sun: 0 };
+  const s = { ...s0, twist: MOTTLE_TWIST * s0.twist, offset: [s0.offset[0] + MOTTLE_OFFSET[0], s0.offset[1] + MOTTLE_OFFSET[1]] as const, sun: 0, bend: 0 };
   const arms = pattern[8]!, count = Math.ceil(arms), m = Math.max(arms, 1), start = .12 + (pattern[2]! - .12) * pattern[12]!;
   return (r: number, angle: number, cell: number): [number, number] => {
     const u = Math.min(254.999, 64 * r), q = Math.floor(u), f = u - q, row = 20 + 12 * q; let ridge = 0;
@@ -42,7 +42,7 @@ function reader(ctx: GalaxyStructureContext, pattern: Float32Array) {
       ridge = Math.max(ridge, g * Math.exp(K * (Math.cos(2 * Math.PI * e) - 1)) * smooth(a, a + 1, arms));
     }
     const v = Math.min(Math.max(64 * r - .5, 0), 254.999), p = Math.floor(v), h = v - p, at = 20 + 12 * p + 10;
-    const live = Math.min(1, arms) * smooth(.7 * start, start + .22, r), { log } = structureAt(s, MOTTLE_FINE * Math.max(r * k, .05), angle, MOTTLE_FINE * cell);
+    const live = Math.min(1, arms) * smooth(.7 * start, start + .22, r), { shift: log } = structureAt(s, MOTTLE_FINE * Math.max(r * k, .05), angle, MOTTLE_FINE * cell);
     return [MOTTLE.old, MOTTLE.middle].map((spread, c) => {
       const depth = pattern[at + c]! + h * (pattern[at + 12 + c]! - pattern[at + c]!), sigma = spread * smooth(.15, .6, r);
       return Math.max(.1, 1 + (ridge / MEAN - 1) * depth * live) * Math.exp(sigma * log - .5 * sigma * sigma);

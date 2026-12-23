@@ -33,12 +33,12 @@ const BEND_PERIOD = 2.6;
 const BEND_REACH = .75;
 // x displacement normal to the arm and y log density, both of unit rms, z how far the random field counts here.
 // r and cell in kpc.
-fn structure_at(r: f32, phi: f32, twist: f32, offset: vec2f, cell: f32, sun: f32) -> vec3f {
+fn structure_at(r: f32, phi: f32, twist: f32, offset: vec2f, cell: f32, sun: f32, bent: f32) -> vec3f {
   let angle = phi + twist * log(r);
   let xy0 = r * vec2f(cos(angle), sin(angle));
   // Streaming bends the pattern over a few kpc.
   let bend = xy0 / BEND_PERIOD + offset;
-  let xy = xy0 + (1. - sun) * BEND_REACH * smoothstep(.5, 3., r) / .2863 * vec2f(noise(vec3f(bend, 60.5)), noise(vec3f(bend, 61.5)));
+  let xy = xy0 + bent * BEND_REACH * smoothstep(.5, 3., r) / .2863 * vec2f(noise(vec3f(bend, 60.5)), noise(vec3f(bend, 61.5)));
   var sum = vec2f(0.);
   var kept = 0.;
   for (var k = 0u; k < 5u; k++) {

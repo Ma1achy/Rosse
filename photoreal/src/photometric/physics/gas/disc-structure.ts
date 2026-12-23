@@ -62,14 +62,14 @@ export const RIPPLE = .6;
 /** Bending of the pattern, kpc: over what length and how far (rms). Assumed. */
 export const STRUCTURE_BEND = { period: 2.6, reach: .75 } as const;
 
-export interface DiscStructure { twist: number; offset: readonly [number, number]; sun: number }
+export interface DiscStructure { twist: number; offset: readonly [number, number]; sun: number; /** Share of the bending: 1 for the gas of any disc but ours, none for stars. */ bend: number }
 export function discStructure(ctx: GalaxyStructureContext): DiscStructure {
   const seed = ctx.params.seed >>> 0;
   // Trailing like the arms, phi = winding ln(r) / tan(pitch).
   return { twist: -ctx.winding * STRUCTURE_TWIST,
     offset: [61 * randF32(seed, STREAM_PHOTO_DUST, 0, 62), 61 * randF32(seed, STREAM_PHOTO_DUST, 1, 62)],
     // The disc round the Sun is measured (named-clouds.ts, local-ism.ts).
-    sun: (ctx.params.localBubble ?? 0) > 0 ? 1 : 0 };
+    sun: (ctx.params.localBubble ?? 0) > 0 ? 1 : 0, bend: (ctx.params.localBubble ?? 0) > 0 ? 0 : 1 };
 }
 
 /** Radius (Gaussian) of the neighbourhood of the Sun where the random field fades out, kpc: the named clouds that stand in for it lie at .12-.4 kpc. */
@@ -94,7 +94,7 @@ const ridge = (n: number) => (RIDGE.mean - Math.abs(n + RIDGE.off)) * (STRUCTURE
 export function structureAt(s: DiscStructure, r: number, phi: number, cell: number) {
   const angle = phi + s.twist * Math.log(r), x0 = r * Math.cos(angle), y0 = r * Math.sin(angle);
   // Streaming bends the pattern over a few kpc, or its long lanes would run side by side like grooves.
-  const wx = x0 / STRUCTURE_BEND.period + s.offset[0], wy = y0 / STRUCTURE_BEND.period + s.offset[1], reach = (1 - s.sun) * STRUCTURE_BEND.reach * step(.5, 3, r) / STRUCTURE_RMS;
+  const wx = x0 / STRUCTURE_BEND.period + s.offset[0], wy = y0 / STRUCTURE_BEND.period + s.offset[1], reach = s.bend * STRUCTURE_BEND.reach * step(.5, 3, r) / STRUCTURE_RMS;
   const x = x0 + reach * gamerNoise(wx, wy, 60.5), y = y0 + reach * gamerNoise(wx, wy, 61.5);
   let shift = 0, log = 0, kept = 0;
   for (const [k, period] of STRUCTURE_PERIODS.entries()) {

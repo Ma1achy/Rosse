@@ -47,7 +47,7 @@ const POOR_COLUMN = 5;
 /** Spread (kpc, 1 sigma) of the stars that have left their group for good: a blue haze along the arms under the clumps. Assumed. */
 const HAZE = .22;
 /** Places weighed for one complex. */
-const PLACES = 6;
+const PLACES = 4;
 /** The brightest groups are drawn as this many uneven parts, nested like the stars of one (subsystems/near-groups.ts memberPlace): a round spot has no such group. */
 const SPLIT = 1500, PARTS = 12;
 /** Length over breadth of a nest along the arm, on the largest scale. Assumed. */
@@ -85,14 +85,14 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
   const mean = GROUP_MIN * Math.log(GROUP_MAX / GROUP_MIN) / (1 - GROUP_MIN / GROUP_MAX);
   const n = Math.min(MOST, Math.ceil(formed / mean)), rows: number[] = [], stars: number[] = [], births: Birth[] = [], total = [0, 0];
   const normal = (id: number, j: number) => Math.sqrt(-2 * Math.log(Math.max(1e-9, random(seed, id, j)))) * Math.cos(2 * Math.PI * random(seed, id, j + 1));
-  const height = youngHeight(ctx), sinPitch = ctx.tanPitch / Math.hypot(1, ctx.tanPitch), cosPitch = 1 / Math.hypot(1, ctx.tanPitch);
+  const home = (ctx.params.localBubble ?? 0) > 0, height = youngHeight(ctx), sinPitch = ctx.tanPitch / Math.hypot(1, ctx.tanPitch), cosPitch = 1 / Math.hypot(1, ctx.tanPitch);
   let site = { r: 0, phi: 0 }, wealth = 1, nest = COMPLEX;
   // The kinematics' clock runs in steps of 20 Myr; without a rotation table its rates are per step already.
   const rate = ctx.potential?.table ? 20 / MYR_PER_KPC_PER_KMS : 1, speed = 20 / MYR_PER_KPC_PER_KMS / k;
   for (let i = 0; i < n; i++) {
     // Ids past the clouds' and the associations' own, so no draw is shared.
     const id = 200000 + i;
-    if (i % COMPLEX === 0) { const q = random(seed, 200000 + i, 61); nest = q < .16 ? COMPLEX : q < .42 ? COMPLEX / 3 : q < .74 ? COMPLEX / 9 : COMPLEX / 27; }
+    if (i % COMPLEX === 0) { const q = random(seed, 200000 + i, 61); nest = q < .08 ? COMPLEX : q < .3 ? COMPLEX / 3 : q < .65 ? COMPLEX / 9 : COMPLEX / 27; }
     if (i % nest === 0) {
       // The law knows the gas in 64 steps round a ring: among a few of its places, the finer map's gas decides.
       let sum = 0;
@@ -105,7 +105,7 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
       const column = gas.sigma('H2', site.r, site.phi) / FULL_COLUMN;
       while (nest > 3 && nest / COMPLEX > 2 * column) nest /= 3;
       // Few rich complexes, many poor ones.
-      wealth = Math.exp(.7 * normal(id, 60)) * Math.min(1, gas.sigma('H2', site.r, site.phi) / POOR_COLUMN);
+      wealth = Math.exp(.5 * normal(id, 60)) * Math.min(1, gas.sigma('H2', site.r, site.phi) / POOR_COLUMN);
     }
     // Radial and forward steps down the nests; the larger ones are drawn out along the arm.
     let dx = 0, dy = 0;
@@ -118,7 +118,8 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
     const bornR = Math.hypot(site.r + dx, dy), bornPhi = site.phi + Math.atan2(dy, site.r + dx), r0 = bornR / k, kin = evalSpiralKinematics(ctx, r0);
     const age = (YOUNG_LIFE * random(seed, 200000 + Math.floor(i / nest), 10 + nest) + 20 * random(seed, 200000 + Math.floor(i / 9), 16) + 7 * random(seed, id, 10)) % YOUNG_LIFE, t = age / 20;
     // The largest cluster falls with the gas's column: no giants in the thin outer disc. The column of full size is assumed.
-    const most = Math.max(10 * GROUP_MIN, GROUP_MAX * Math.min(1, gas.sigma('H2', bornR, bornPhi) / FULL_COLUMN));
+    // The Milky Way's near stars are tabled for full clusters everywhere (subsystems/near-groups.ts SHARE).
+    const most = home ? GROUP_MAX : Math.max(10 * GROUP_MIN, GROUP_MAX * Math.min(1, gas.sigma('H2', bornR, bornPhi) / FULL_COLUMN));
     const mass = 1 / (1 - (1 - GROUP_MIN / most) * random(seed, id, 11));
     const fast = CLOUD_SPEED * speed * Math.sqrt(-2 * Math.log(Math.max(1e-9, random(seed, id, 12)))), way = 2 * Math.PI * random(seed, id, 13);
     const om = kin.omega * rate, ka = kin.kappa * rate, old = age >= KNOT_LIFE, parts = old ? STREAMS : 1;
