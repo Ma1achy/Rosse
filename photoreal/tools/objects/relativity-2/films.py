@@ -78,7 +78,7 @@ def pass_view(kind, v, tau, on, w, h, ss=2, own_sky=True, fov=None, sky=True):
 
 def meter_thing(x, head=9.):
     """Reads the thing in the middle of the view."""
-    h, w = x.shape[:2]; y = x[h // 5:-h // 5, w // 5:-w // 5, 1]; y = y[y > 0]; b = np.sort(y)[-max(len(y) // 1500, 4):].mean(); return float(max(np.percentile(y, 80), np.percentile(y, 98) / head, b / 70))
+    h, w = x.shape[:2]; y = x[h // 5:-h // 5, w // 5:-w // 5, 1]; y = y[y > 0]; b = np.sort(y)[-max(len(y) // 1500, 4):].mean(); return float(max(np.percentile(y, 80), np.percentile(y, 98) / head, b / 250))
 
 
 def clocks(v, n, kind):
