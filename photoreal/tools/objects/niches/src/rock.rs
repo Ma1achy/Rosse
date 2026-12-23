@@ -24,3 +24,9 @@ impl Rock {
     pub fn mix(a: &Rock, b: &Rock, t: f32) -> Rock { let f = |x: f32, y: f32| x + (y - x) * t; Rock { ph: f(a.ph, b.ph), lime: f(a.lime, b.lime), metal: f(a.metal, b.metal), gyps: f(a.gyps, b.gyps), salt: f(a.salt, b.salt), food: f(a.food, b.food), sinks: f(a.sinks, b.sinks), soil: f(a.soil, b.soil), refl: [0, 1, 2].map(|k| f(a.refl[k], b.refl[k])) } }
     pub fn named(n: &str) -> Rock { Rock::of(&STONES[id(n)]) }
 }
+/// The country rock at a point of a planet, from slow seeded fields: each rock's share follows how far its own field stands above the rest, so one gives way to the next over some kilometres.
+/// Rough shares of land aimed at: loose silt and sand a third, sandstone and slate a third, granite and gneiss a fifth, lime a tenth to a seventh, basalt a sixteenth, serpentine and gypsum about a hundredth each (after the global map of rocks, from memory: PRIOR).
+pub fn country(p: [f64; 3], seed: u32, fp: f64) -> (Rock, usize) {
+    const T: [(&str, f64, f32); 9] = [("silt", 1.4e6, 0.10), ("sandstone", 9e5, 0.10), ("granite", 1.1e6, 0.06), ("slate", 7e5, 0.02), ("limestone", 6e5, -0.02), ("basalt", 8e5, -0.17), ("till", 1e6, 0.0), ("gypsum", 2.2e5, -0.62), ("serpentine", 1.6e5, -0.60)];
+    let mut w = [0f32; 9]; let mut top = -9f32; for (i, (_, l, o)) in T.iter().enumerate() { let (a, _) = crate::noise::fbm(p, *l, 4e3, fp, 0.62, seed + 700 + 13 * i as u32); w[i] = a * 0.62 + o; top = top.max(w[i]) } let mut r = Rock::default(); let mut s = 0.0; let mut lead = (0, 0.0); for i in 0..9 { let k = exp((w[i] - top) * 26.0); if k < 1e-3 { continue } let q = Rock::named(T[i].0); s += k; r = Rock::mix(&r, &q, k / s); if k > lead.1 { lead = (i, k) } } (r, id(T[lead.0].0))
+}
