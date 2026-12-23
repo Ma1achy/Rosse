@@ -126,7 +126,7 @@ def _sample(B, u, v, w, o):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_max, lut, l0, dl, tcam, jit):
+def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_max, lut, l0, dl, tcam):
     """Front to back. Returns light (3), and per pixel tau-weighted ripple and depth."""
     n = len(D)
     out = np.zeros((n, 5))
@@ -141,20 +141,27 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
             s = 0.0
             if c2 < rlo * rlo:
                 s = -bb + np.sqrt(disc)
-            T, last, ulast = 1.0, 0.0, 0.0
+            T, ulast = 1.0, 0.0
             have = False
             r = g = bl = dt = dep = 0.0
-            step = ds_max
-            s += jit[p] * step
-            for it in range(4000):
+            smid, k = s, 0.0
+            for it in range(6000):
                 x, y, z = cam[0] + s * d[0], cam[1] + s * d[1], cam[2] + s * d[2]
                 rho = np.sqrt(x * x + y * y + z * z)
-                if rho < rlo - 1 and x * d[0] + y * d[1] + z * d[2] <= 0:
+                q = x * d[0] + y * d[1] + z * d[2]
+                if rho < rlo - 1 and q <= 0:
                     # looking home: cross the empty inside in one stride
-                    q = x * d[0] + y * d[1] + z * d[2]
                     s += -q + np.sqrt(max(q * q - rho * rho + rlo * rlo, 0.0)) + 1e-3
                     have = False
                     continue
+                # step from the mean opacity here, then sample in the middle of the step
+                e = min(max((rho - kr0) / kdr, 0.0), len(kap) - 1.001)
+                i = int(e)
+                k0 = np.exp(kap[i] * (1 - (e - i)) + kap[i + 1] * (e - i))
+                step = min(ds_max, 0.12 / k0 + 0.02)
+                m = s + 0.5 * step
+                x, y, z = cam[0] + m * d[0], cam[1] + m * d[1], cam[2] + m * d[2]
+                rho = np.sqrt(x * x + y * y + z * z)
                 e = min(max((rho - kr0) / kdr, 0.0), len(kap) - 1.001)
                 i = int(e)
                 k0 = np.exp(kap[i] * (1 - (e - i)) + kap[i + 1] * (e - i))
@@ -165,11 +172,10 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
                     o[0] = o[1] = o[2] = 0
                 k = k0 * np.exp(min(gain * rough * o[1], 8.0) - 0.5 * (gain * rough) ** 2 * sig2)
                 # Doppler: gradient of the velocity potential along the ray
-                dop = (o[2] - ulast) / last if have and last > 0 else 0.0
-                ulast, have = o[2], True
+                dop = (o[2] - ulast) / (m - smid) if have else 0.0
+                ulast, smid, have = o[2], m, True
                 th = gain * (o[0] + dop)
                 th = th / np.sqrt(1 + (th / 0.6) ** 2)       # keeps a gained temperature positive
-                step = min(ds_max, 0.35 / k + 0.05)
                 a = 1 - np.exp(-k * step)
                 q = min(max((np.log(tcam * (1 + th)) - l0) / dl, 0.0), lut.shape[0] - 1.001)
                 i = int(q)
@@ -179,11 +185,10 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
                 g += w * np.exp(lut[i, 1] * (1 - fr) + lut[i + 1, 1] * fr)
                 bl += w * np.exp(lut[i, 2] * (1 - fr) + lut[i + 1, 2] * fr)
                 dt += w * o[0]
-                dep += w * s
+                dep += w * m
                 T *= 1 - a
                 s += step
-                last = step
-                if T < 2e-3 or rho > rhi + 400:
+                if T < 1e-3 or rho > rhi + 400:
                     break
             q = max(1 - T, 1e-6)
             out[p, 0], out[p, 1], out[p, 2], out[p, 3], out[p, 4] = r / q, g / q, bl / q, dt / q, dep / q
@@ -209,12 +214,13 @@ def rays(w, h, fov, yaw=0.0, pitch=0.0):
     return (d @ R.T).reshape(-1, 3)
 
 
-def view(baked, depth, w, h, fov, gain, matched=None, yaw=0.0, pitch=0.0, step=3.0, xy=(0.0, 0.0), rough=1.0):
+def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0, pitch=0.0, step=3.0, xy=(0.0, 0.0), rough=1.0):
     """Look outward from `depth` cMpc short of the layer's middle (negative: past it).
 
     matched: None shows visible light at the camera's own epoch; a temperature T
     shows the light with wavelengths scaled so that the mean sky looks like T.
-    Returns linear light (h, w, 3) in cd/m^2 and the auxiliary (dT/T, distance)."""
+    contrast: rms ripple wanted; the gain that gives it is returned and must be shown.
+    Returns linear light (h, w, 3) in cd/m^2, (dT/T, distance), camera redshift, gain."""
     import eye
     cam = np.array([xy[0], xy[1], RS - depth])
     zc = float(bg.z_at_chi(np.linalg.norm(cam)))
@@ -223,7 +229,14 @@ def view(baked, depth, w, h, fov, gain, matched=None, yaw=0.0, pitch=0.0, step=3
     B = baked["v"]
     i = int((RS - baked["r0"]) / baked["dr"])
     sig2 = float(B[:, :, i, 1].var())
-    jit = np.full(w * h, 0.5)
+    if contrast is not None:            # pick the gain that gives this rms ripple in brightness temperature
+        small = rays(96, 54, fov, yaw, pitch)
+        a = _march(small, cam, B, np.array(baked["x0"], float), baked["du"], baked["r0"], baked["dr"], RS, kap, kr0, kdr,
+                   1.0, 0.0, 0.0, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], 3000.0)
+        Y = np.log(a[:, 1])             # green light is a thermometer near 3000 K
+        slope = (np.log(eye.rgb(3003.0)[0, 1]) - np.log(eye.rgb(2997.0)[0, 1])) / 0.002
+        gain = min(contrast / max((Y / slope).std(), 1e-9), 12000.0)
+    rough = rough * min(1.0, 1.0 / (gain * np.sqrt(sig2)))     # opacity ripple held to rms 1 in ln
     o = _march(rays(w, h, fov, yaw, pitch), cam, B, np.array(baked["x0"], float), baked["du"], baked["r0"], baked["dr"],
-               RS, kap, kr0, kdr, float(gain), float(rough), sig2, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], t, jit)
-    return o[:, :3].reshape(h, w, 3), o[:, 3:].reshape(h, w, 2), zc
+               RS, kap, kr0, kdr, float(gain), float(rough), sig2, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], t)
+    return o[:, :3].reshape(h, w, 3), o[:, 3:].reshape(h, w, 2), zc, gain

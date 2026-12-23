@@ -79,16 +79,14 @@ def glare(img, core=1.2, share=0.10, wide=1 / 60, wrap=False):
 
 
 def film(img, exposure):
-    """Camera-like curve: straight in the shadows, a long shoulder, and highlights
-    that lose colour only as they near white. Input linear, output sRGB 0..1."""
+    """Camera-like curve per colour layer: a soft toe, a straight middle, a long
+    shoulder. Orange light burns through yellow to white as its layers fill in turn;
+    a few per cent of crosstalk stops pure colours from clipping. Linear in, sRGB out."""
     v = np.maximum(img * exposure, 0)
     Y = v @ np.array([0.2126, 0.7152, 0.0722])
-    f = lambda q: 1 - np.exp(-q * (1 + 0.18 * q) / (1 + 0.55 * q))
-    a = f(v)                                                 # each layer of film by itself
-    b = v / np.maximum(Y, 1e-30)[..., None] * f(Y)[..., None]   # keeps the hue
-    m = np.clip(Y / 6, 0, 1)[..., None]
-    o = np.clip(0.75 * a + 0.25 * np.minimum(b, 1), 0, 1)
-    o = o * (1 - 0.6 * m**2) + 0.6 * m**2 * np.maximum(o, f(Y * 0.8)[..., None])
+    v = 0.985 * v + 0.015 * Y[..., None]
+    p = v**1.65                       # mid-slope of negative and print together
+    o = p / (p + 0.32)
     return np.where(o <= 0.0031308, 12.92 * o, 1.055 * o ** (1 / 2.4) - 0.055)
 
 
@@ -109,9 +107,14 @@ def font(size):
 
 def label(img, items):
     """items: (x, y, text, size, colour 0..1, anchor). img 0..1, returns the same."""
-    im = Image.fromarray(np.clip(img * 255 + 0.5, 0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(im)
-    for x, y, t, s, c, a in items:
-        d.text((x, y), t, font=font(s), fill=tuple(int(255 * v) for v in c), anchor=a,
-               stroke_width=max(1, s // 12), stroke_fill=(0, 0, 0))
-    return np.asarray(im) / 255.0
+    h, w = img.shape[:2]
+    out = np.array(img, float)
+    for edge in (True, False):
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for x, y, t, s, c, a in items:
+            col = ((0, 0, 0, 170) if sum(c) > 1 else (255, 255, 255, 60)) if edge else (*(int(255 * v) for v in c), 255)
+            d.text((x, y), t, font=font(s), fill=col, anchor=a, stroke_width=max(1, s // 12) if edge else 0, stroke_fill=col)
+        m = np.asarray(im) / 255.0
+        out = out * (1 - m[..., 3:]) + m[..., :3] * m[..., 3:]
+    return out
