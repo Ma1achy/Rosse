@@ -44,7 +44,7 @@ pub fn stride(v: f32) -> Stride {
     let hip = 0.80f32; let fr = v * v / hip; let length = 2.4 * hip * fr.max(1e-4).powf(0.34);
     if fr < 0.5 { let duty = (0.52 * fr.max(0.02).powf(-0.14)).min(0.74); Stride { speed: v, length: length.min(1.55), duty, lag: [0.23, 0.73, 0.0, 0.5], lift: 0.055, fold: 1.05, flight: 0.0, kind: 0 } }
     else if fr < 2.5 { Stride { speed: v, length, duty: 0.40, lag: [0.5, 0.0, 0.0, 0.5], lift: 0.10, fold: 1.35, flight: 0.018, kind: 1 } }
-    else { Stride { speed: v, length: length * 1.12, duty: (0.33 * (fr / 2.5).powf(-0.22)).max(0.17), lag: [0.60, 0.50, 0.0, 0.10], lift: 0.16, fold: 1.75, flight: 0.075, kind: 2 } }
+    else { let length = length * 1.12; Stride { speed: v, length, duty: (0.33 * (fr / 2.5).powf(-0.22)).min(0.80 / length).max(0.10), /* a foot stays down no longer than the leg can follow it */ lag: [0.60, 0.50, 0.0, 0.10], lift: 0.16, fold: 1.75, flight: 0.075, kind: 2 } }
 }
 fn ease(t: f32) -> f32 { let t = sat(t); t * t * (3.0 - 2.0 * t) }
 fn bell(u: f32, c: f32, w: f32) -> f32 { let x = (u - c) / w; if x.abs() >= 1.0 { 0.0 } else { let q = 1.0 - x * x; q * q } }
