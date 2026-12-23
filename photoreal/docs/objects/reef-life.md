@@ -118,7 +118,30 @@ A surface is a base, two pigments, a protein and a glow, each in 16 bands of 20 
 
 ## 8. Cost
 
-BUDGET
+All COUNTED by `budget.ts` for 3024 x 1890, except where marked. **These are counts, not timings.** Nothing hidden is taken out: every colony in the view cone out to 42 m is counted, seen or not. Fish and the bed are not in the table.
+
+| View | Knob | Colonies placed | Triangles | of which cups as shapes (levels 0 and 1) | Levels 2 to 5 | Shared shapes | Their memory |
+|---|---|---|---|---|---|---|---|
+| Garden from 10 m | 5 | 35 600 | 67 M | 29 M | 38 M | 314 | 100 MB |
+| | 8 | 28 000 | 42 M | 20 M | 22 M | 306 | 83 MB |
+| Garden from 2 m | 5 | 28 800 | 497 M | 456 M | 42 M | 374 | 221 MB |
+| | 8 | 23 000 | 316 M | 292 M | 24 M | 360 | 178 MB |
+| Reef flat, eye 1 m up | 5 | 29 300 | 345 M | 312 M | 33 M | 370 | 191 MB |
+| | 8 | 23 500 | 239 M | 219 M | 20 M | 362 | 161 MB |
+
+The knob is how many pixels wide a thing must be to be a shape. Level 0 is taken as three times level 1 (an estimate). The list of what stands where is under 1 MB.
+
+**What this says**
+
+1. **It is far over what a frame can carry.** `plant-kinds.md` works with 2 to 3 M triangles for all plants.
+2. **Cups as shapes are the trouble**, not the number of colonies. Close up they are over nine tenths of the count. The engine should draw them as relief (level 2) and keep shapes for the one or two colonies within arm's length.
+3. **Far colonies are nearly solved.** 24 000 of them at level 5 are 4 M triangles. Before the merged levels existed the garden from 10 m came to 688 M.
+4. **Hiding is needed.** A reef covers itself many times over. How much a depth test would save has not been measured.
+5. Other pieces: the bed near the eye is 1 to 2.7 M triangles as drawn here (7.5 M at 20 cm); the engine's own ground replaces it. A far fish is under 260 triangles.
+
+**Per pixel in the reference:** 12 to 20 samples, up to 6 bounces, one shadow ray and one ray inside tissue at each hit, 16 bands. A cup relief looks at 27 cells, a pigment is one `exp` a band. For the engine we expect one relief read, one pigment read and one glow term a pixel (DERIVED, not tried).
+
+**Switching bands** redoes light only. Shapes and places stay.
 
 ## 9. What we must build
 
