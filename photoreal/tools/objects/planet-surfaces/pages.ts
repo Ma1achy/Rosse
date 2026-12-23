@@ -91,10 +91,11 @@ export class Surface {
     const w = dir[0] * d[0] + dir[1] * d[1] + dir[2] * d[2], iu = f < 2 ? 1 : f < 4 ? 2 : 0, iv = f < 2 ? 2 : f < 4 ? 0 : 1, va = (dir[iu]! - w * U) * s / r, vb = (dir[iv]! - w * V) * s / r, ta = va > 0 ? ((A + 1) * S - a) / va : va < 0 ? (A * S - a) / va : 1e30, tb = vb > 0 ? ((B + 1) * S - b) / vb : vb < 0 ? (B * S - b) / vb : 1e30;
     this.span = Math.max(Math.min(ta, tb, r * 0.08), 0) + 0.02 / Math.max(Math.hypot(va, vb), 1e-9); return M[k]![B * n + A]! + spare;
   }
-  /** Slope of the ground over one texel of a level. */
+  /** Slope of the ground over one texel of a level, without jumps from texel to texel. */
   slope(p: V3, level: number): number {
-    const r = len(p), d: V3 = [p[0] / r, p[1] / r, p[2] / r], f = sector(d), s = 2 ** level * SIZE / 2, x = (su + 1) * s, y = (sv + 1) * s, i = Math.floor(x / SIZE), j = Math.floor(y / SIZE), g = this.page(f, level, i, j), a = Math.min((x - i * SIZE) | 0, SIZE - 1), b = Math.min((y - j * SIZE) | 0, SIZE - 1), o = (b + 1) * STORE + a + 1, h = g.h, t = 2 * texelAt(this.w, level); this.reads++;
-    return Math.hypot(h[o + 1]! + h[o + STORE + 1]! - h[o]! - h[o + STORE]!, h[o + STORE]! + h[o + STORE + 1]! - h[o]! - h[o + 1]!) / t;
+    const r = len(p), d: V3 = [p[0] / r, p[1] / r, p[2] / r], f = sector(d), s = 2 ** level * SIZE / 2, x = (su + 1) * s, y = (sv + 1) * s, i = Math.floor(x / SIZE), j = Math.floor(y / SIZE), g = this.page(f, level, i, j), h = g.h, X = x - i * SIZE + 1, Y = y - j * SIZE + 1; this.reads += 4;
+    const at = (a: number, b: number) => { const q = clamp(a | 0, 0, STORE - 2), e = clamp(b | 0, 0, STORE - 2), u = a - q, v = b - e, o = e * STORE + q; return (h[o]! * (1 - u) + h[o + 1]! * u) * (1 - v) + (h[o + STORE]! * (1 - u) + h[o + STORE + 1]! * u) * v; };
+    return Math.hypot(at(X + 0.5, Y) - at(X - 0.5, Y), at(X, Y + 0.5) - at(X, Y - 0.5)) / texelAt(this.w, level);
   }
   /** Channels, blended over both levels, into out. */
   channels(p: V3, texel: number, out: Float64Array): void {
