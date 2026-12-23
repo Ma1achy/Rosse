@@ -1,23 +1,27 @@
 # planet-ocean: CPU reference of the sea
 
-Design, numbers and faults: `photoreal/docs/objects/planet-ocean.md`. Sources: `ocean-rendering-review.md` there. Pictures: branch `cloud/planet-ocean-images`. Node 22.18 or later, no packages; `ffmpeg` for clips, Python with Pillow for contact sheets.
+Design, numbers and faults: `photoreal/docs/objects/planet-ocean.md`. Pictures: branch `cloud/ocean-2-images`. Rust without outside crates; Node 22 for the shared wind; Python with NumPy and Pillow for the camera; `ffmpeg` for clips.
 
 | File | What | State |
 |---|---|---|
-| `spectrum.ts` | waves by wind, fetch, time, depth, gravity, liquid; swell; whitecap law | published forms, tested |
-| `fft.ts`, `field.ts` | Fourier tiles, mips, patches without repeat, reading heights and slopes | exact for Gaussian waves, but for the weights' gradient |
-| `winds.ts` | the shared wind as pages around the camera, surface film | film is ours |
-| `foam.ts` | birth, fading, cover and texture of foam | approximate |
-| `surf.ts`, `ice.ts`, `isles.ts` | beach waves, pack ice, stand-in islands | approximate |
-| `sky.ts` | stand-in sky, cloud, haze, water colour | approximate |
-| `render.ts` | mesh or direct rays, light, spray | approximate |
-| `develop.ts` | glare, exposure, white balance, film curve | camera only |
-| `scene.ts`, `views.ts`, `draw.ts`, `finals.sh` | setting up, named views, drawing | - |
-| `repeat.ts`, `distance.ts`, `measure-foam.ts` | the repeat test, light at every distance, foam cover | - |
+| `../planet-water/` | light in any liquid, lace of foam, noise; for sea, lake and river | mirror and share exact, tables fitted |
+| `src/spectrum.rs`, `src/tiles.rs` | waves by wind, liquid, gravity, gas; Fourier tiles, patches, short waves riding on long | published forms, tested |
+| `src/foam.rs` | breakers, their trail, streaks | share exact, the rest approximate |
+| `src/shore.rs` | swell over a bed, surf, wash, stand-in coasts | linear theory; the curl by hand |
+| `src/under.rs` | nets of light, bed, view from below | energy exact |
+| `src/ice.rs`, `src/flow.rs` | ice; eddies, slicks, blooms, wave trains | approximate |
+| `src/sky.rs`, `src/air.rs` | stored sky of planet-clouds, or clear air of any planet; haze | approximate |
+| `src/render.rs`, `src/camera.rs` | mesh, light, spray | approximate |
+| `src/views.rs` | named views, checks | - |
+| `wind-pages.ts`, `winds.ts`, `isles.ts` | the shared wind as pages | - |
+| `develop.py`, `develop.sh`, `cloud.py` | exposure, glare, film; cloud laid over orbit views | camera only |
 
 ```sh
-node --test tests/sea.test.ts tests/field.test.ts
-node draw.ts gale-boat --k 0.4 --out out                    # draft; --tier 1 or 2 for the cheaper settings
-node draw.ts orbit --set '{"sunEl":25}' --out out            # change any value of a view
-sh finals.sh out                                             # everything, about an hour on 4 threads
+cargo test --release; (cd ../planet-water && cargo test --release)
+cargo build --release; B=target/release/planet-ocean
+# skies: needs planet-clouds (branch cloud/planet-clouds-4), its maps in $W and its program in $B; see skies.sh
+$B lagoon --skies $W/dome --out out && sh develop.sh out out lagoon      # --tier 1 or 2 is cheaper, --k 0.4 a draft
+$B titan --out out && sh develop.sh out out titan                         # needs no stored sky
+$B gale-boat --k 0.6 --tier 1 --frames 96 --skies $W/dome --out out      # numbered frames of a clip
+$B check                                                                  # does it repeat, is the light the same from every height
 ```

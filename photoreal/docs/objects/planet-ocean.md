@@ -1,175 +1,179 @@
 # The sea and the wind
 
-23 Dec 2026. Sources: `ocean-rendering-review.md`. Code: `photoreal/tools/objects/planet-ocean/` and `planet-wind/`. Pictures: branch `cloud/planet-ocean-images`. Labels as in `COMMON.md`; OURS marks a choice of our own.
-
-**Limit of this round.** The network refused every paper host and every photograph site. No photograph was opened, so the pictures were judged against written descriptions and memory only. Someone must put them beside real photographs.
+Second pass, 23 Dec 2026. Code: `photoreal/tools/objects/planet-ocean/` (Rust), `planet-water/` (light in any liquid, shared), `planet-wind/` (unchanged). Pictures: branch `cloud/ocean-2-images`. Earlier sources: `ocean-rendering-review.md`. Labels as in `COMMON.md`; OURS marks a choice of our own.
 
 ## 1. In short
 
-1. **One wind** for the planet: a function of place, height and time that sea, cloud, dust, snow and plants all read.
-2. **Waves from a spectrum.** Five Fourier tiles hold about 160,000 waves in all, each tile its own range of sizes. The old sea had 90. At the cheaper 256² size it is about 40,000.
-3. **No repeat.** Every place reads three patches of the tile, each with its own offset, mirror and turn toward the local wind.
-4. **Foam** is born where the surface folds and fades while it stays on its water. A nine-second window is enough to rebuild it at any time.
-5. **Light** is the same from a boat to orbit within 6 %: what a pixel cannot show becomes roughness, not a loss.
+1. **One renderer, one record.** Calm, hurricane, surf, reef, ice, methane, melt: gravity, density, surface tension, viscosity, absorption, star and air are numbers in a record. No sea has its own path.
+2. **A breaker has a hard front and leaves its swept path behind it as lace.** The white share follows the measured law: 0.81 to 0.96 of it, near and far (it was 0.6 to 1.7).
+3. **Any coast.** One wave solve on the bed gives turning, bending round headlands, crossing behind islands, where waves break and for how long. Curl, bore, foam and wash follow in closed form.
+4. **Below the surface:** the bed through moving water, nets of light, shafts, the bright window overhead, colour lost with depth.
+5. **Cheaper.** 23 map reads a pixel at the default setting and 8 at the cheap one, against 127 for the reference. The cuts add no visible repeat.
+6. **Light is the same from 60 m to 15 km** within 2 % in the glitter and 5 % beside it.
 
-## 2. Why the old sea repeated, and proof that it is gone
+## 2. Compared with photographs
 
-`waves()` in `planet-surfaces/sea.ts` adds 90 endless plane waves, one per slice of wavelength. At any one size only a few straight crests cross, so they form a lattice, and sums of few waves come back nearly in step.
+The network refused every photograph site (list in section 12). But package registries open, and web-page themes on npm carry real photographs. About 240 pictures were looked through; these show sea. None is committed or used as a texture.
 
-A strip 8.2 km long and 0.5 km wide, seen from straight above at 1 m a pixel, was compared with itself shifted along (`repeat.ts`). Shifts from 500 m to 6.1 km count.
-
-| Sea | Highest match | At | Rms of all matches |
-|---|---|---|---|
-| Old, 90 waves | **0.46** | 2362 m | 0.125 |
-| Old recipe with 900 waves | 0.22 | 5128 m | 0.049 |
-| New tiles laid side by side, no patches | **0.58** | 3118 m | 0.059 |
-| New, with patches | **0.025** | noise | 0.005 |
-
-So more plane waves alone does not cure it, and neither do odd tile sizes alone: from a plane only the longest band is left, and it shows its own tile. The patches cure it. The 900-wave row was drawn at a 4 m footprint.
-
-## 3. The wind (`planet-wind`)
-
-| Scale | How | State |
+| Photograph (npm package) | What it taught | What we changed |
 |---|---|---|
-| Belts, lows, highs, cold fronts, hurricanes | seeded systems with fixed lives over a moving stream function at four sizes; or stored climate maps (`MapWeather`) | statistical |
-| Gust fronts | cold pools under showers: a ring with a sharp, lobed edge | OURS |
-| Gusts, 4 octaves and finer | curl of seeded noise, strength from Kaimal's spectrum, carried by the wind | tested |
-| Near land | one-layer solve that keeps mass, wakes, faster crests, sea breeze | approximate |
-| Height | logarithmic with stability, flat above a tenth of the mixed layer | standard |
+| Open sea in haze (`startbootstrap-landing-page`) | long smooth bands, not ripples everywhere; the sea fades into the sky with no line | haze takes its colour from the sky just over the horizon in the same direction |
+| Choppy lake or sea beside a pier (`vue-parallaxy`) | at a low angle the water is *sky coloured*, broken by few, short, dark near faces. Ours was the reverse: dark, with bright wires | short waves grouped by the long ones; less drawn short wave in strong wind; mirror slopes weighted by how much the eye sees of them |
+| Reef break from the air (`universal-parallax`) | a thin, hard, white front; solid white for some metres behind it; then dots and lace that open toward the back; older foam in front of the next wave | section 5 |
+| Rocks from the air (`luna-one`) | white threads that follow the flow, milky water, boulders seen through it | clear water over a real bed, plume milk, hem of foam at the rock |
+| Lagoon from the air (`universal-parallax`) | sand almost white, turquoise from depth alone | absorption by spectrum along the bent path |
+| Beach after rain, black and white (`now-ui-react-native`) | wet sand is a mirror; thick foam is lumpy, with shade | wet sand mirrors; foam has lumps |
+| Cliff coast at low sun (`jquery-backstretch`) | crisp small slopes; white only at the rock's foot | - |
 
-Each gust patch keeps one direction and one speed for its whole life, so nothing is sheared without end and no history is needed. Two generations overlap with squared weights that sum to one.
+**No photograph of a gale, a hurricane, a wave from inside the surf, ice, or from under water could be found.** Those views were judged against written descriptions and memory only.
 
-**Beside Earth** (`measure.ts`; measured values PRIOR)
+## 3. Sources
 
-| | Ours | Measured |
-|---|---|---|
-| Mean 10 m wind over sea | 6.75 m/s | 6.6 |
-| Weibull shape | 1.8 | about 2 |
-| Trades at 15 degrees, eastward | -6.9 m/s | -6 |
-| Westerlies at 45 degrees | 6.7 m/s | 5 to 7 |
-| Gust rms along the wind over friction speed | 3.2, with the slow rolls | 2.2 to 2.5 near neutral, more when heated |
-| Slope of the gust spectrum, 500 to 50 m | -1.79 | -1.67 |
-| Power-law exponent, 10 to 100 m | 0.08 | 0.10 to 0.11 |
+No paper host opened (section 12), so nothing here was read in full; ABSTRACT means the abstract or a search extract. "Not given" means the extract gave no cost.
 
-Divergence: none along the ground from gusts; with vertical motion switched on, none in three dimensions (tests). Weather does converge into lows and showers near the ground, as air there rises.
-
-Weak: north and south alike; no seasons; monsoons only through climate maps; islands' wakes are straight.
+| # | Source | Gives | Cost | We take | Read |
+|---|---|---|---|---|---|
+| 1 | Tessendorf, Simulating Ocean Water (course notes) | Fourier sea, sideways shift, fold as the sign of a break | not given | the method; smallest stretch as the sign of folding | ABSTRACT, PRIOR |
+| 2 | Horvath 2015, Empirical directional wave spectra | TMA with measured spreadings; swell parameter | offline | Donelan-Banner spreading | ABSTRACT |
+| 3 | [Arc Blanc 2025](https://arxiv.org/pdf/2503.03326) | Donelan below 1.6 of the peak, Banner above, swell | height step 0.376 ms, GPU not named | the same split of the spreading | ABSTRACT |
+| 4 | [Bruneton, Neyret, Holzschuch 2010](https://hal.archives-ouvertes.fr/inria-00443630v3) | waves pass from shape to slope to roughness with distance | real time, not given | that idea, for the mean square left out by each blur level | ABSTRACT |
+| 5 | [Dupuy, Bruneton 2012](https://liris.cnrs.fr/Documents/Liris-5812.pdf) | foam share over a footprint from the fold's mean and spread | not given | the goal that share must be right at every footprint; our way is a measured level | ABSTRACT |
+| 6 | [Heitz, Neyret 2018](https://hal.archives-ouvertes.fr/LJK/hal-01824773v1) | endless texture from three patches; exact for Gaussian input | three patches a read | patches; we add sharp borders | ABSTRACT |
+| 7 | [Mikkelsen 2022](https://jcgt.org/published/0011/03/05/paper.pdf) | hexagon tiling without preparation | not given | sharpened weights to skip reads | ABSTRACT |
+| 8 | [Sea of Thieves, 2018 talk](https://history.siggraph.org/wp-content/uploads/2022/09/2018-Talks-Ang_The-Technical-Art-of-Sea-of-Thieves.pdf) | crest light from view, star and a peak mask; foam buffer that spreads | not given | closed form for crest light at the default setting | ABSTRACT |
+| 9 | [web-ocean](https://github.com/noniv/web-ocean) README | WebGPU sea, six 256² bands | 6 to 8 ms a whole frame at 2560 x 1440, RTX 5070 Ti | proof that this size of sea fits a frame | ABSTRACT |
+| 10 | [Callaghan et al. 2012](https://data-ww3.ifremer.fr/BIB/Callaghan_etal_JGR2012.pdf) | 552 whitecaps decay in 0.2 to 10.4 s; area-weighted 1.4 to 4.8 s | - | foam lives 7 s, half of it gone by 3 | ABSTRACT |
+| 11 | Monahan and O'Muircheartaigh 1980 | white share against wind | - | the law, held at 16 % | PRIOR |
+| 12 | [Holthuijsen, Powell, Pietrzak 2012](https://data-ww3.ifremer.fr/BIB/Holthuijsen_etal_JGR2012.pdf) | whitecaps stop growing; streaks from 25 to 30 m/s; white-out near 40 | - | streaks as a second kind of foam | ABSTRACT |
+| 13 | [Koepke 1984 by way of NASA](https://oceancolor.gsfc.nasa.gov/data/reprocessing/r2009/whitecap) | fresh foam reflects about 55 %, a life's mean 22 % | - | 0.32 old to 0.68 fresh and thick: brighter than measured | SECONDHAND |
+| 14 | [Benbow 2015, foam in the surf zone](https://apps.dtic.mil/sti/pdfs/AD1009085.pdf) | a foam sheet opens by holes that grow and stretch; rings at its sea edge | - | foam as a sheet with holes, not a sum of dots | ABSTRACT |
+| 15 | [Chickadel et al. 2003](https://data-ww3.ifremer.fr/BIB/Chickadel_etal_JGR2003.pdf) | foam patches 1 to 10 m | - | sizes of the lace and its patches | ABSTRACT |
+| 16 | [Leibovich 1983](https://ftp.soest.hawaii.edu/kelvin/OCN665/OCN665_full/papers/leibovich_arfm_1983.pdf) | rows from 1 to hundreds of m apart, several at once | - | three spacings together, 4, 11, 34 m | ABSTRACT |
+| 17 | [Andreas et al. 2010](https://downloads.psl.noaa.gov/BLO/Air-Sea/onr_droplet/recent_papers/andreas_PRodVel_JGR_2010JC006458.pdf) | spray grows with the cube of the wind, thins upward | - | power 3.4, fall with height | ABSTRACT |
+| 18 | [Miller, Shemdin 1991](https://data-ww3.ifremer.fr/BIB/Miller_etal_JFM1991.pdf); [Kudryavtsev, Makin 2002](https://data-ww3.ifremer.fr/BIB/Kudryavtsev_MakinJGR2002.pdf) | short waves are strongest near long crests | - | short waves scaled by the squeeze of the long ones | ABSTRACT |
+| 19 | [Thürey et al. 2007](https://matthias-research.github.io/pages/publications/breakingWaves.pdf) | breaking front as a sheet laid on a height field | real time | the curl as a sheet over the solve, not a fluid | ABSTRACT |
+| 20 | [Smith and Sprinks by way of Kirby 1992](https://www1.udel.edu/kirby/papers/kirby-etal-icce92.pdf) | mild-slope waves in time; good for a narrow band of periods | - | the wave solve | ABSTRACT |
+| 21 | [Jeschke, Wojtan 2017](https://research-explorer.ista.ac.at/record/470), and wavelets 2018 | wave packets that bend round obstacles | real time | not used: needs history; noted for moving obstacles | ABSTRACT |
+| 22 | [Ray-traced water caustics, NVIDIA](https://developer.nvidia.com/blog/generating-ray-traced-caustic-effects-in-unreal-engine-4-part-2/) | light dropped as a mesh on the bed | 0.5 to 2 ms, RTX | light dropped on level sheets, no ray tracing | ABSTRACT |
+| 23 | [Hayes et al. 2013](https://lamb.caltech.edu/documents/19631/Hayes_et_al_2013.pdf); PlanetWaves 2026 | Titan's waves start at 0.4 to 0.7 m/s; about 0.2 m at 1 m/s | - | tests | ABSTRACT |
+| 24 | [Bioluminescence in breaking waves 2024](https://today.ucsd.edu/story/new-study-uses-simulations-to-reveal-bioluminescent-light-intensity-in-breaking-waves) | light follows the overturning crest and bubbles; peak near 475 nm | - | light from fresh foam and plume | ABSTRACT |
+| 25 | [Internal waves off the Amazon 2023](https://os.copernicus.org/articles/19/1357/2023/os-19-1357-2023.pdf) | 3 to 10 waves a packet, spacing shrinks backward | - | wave trains | ABSTRACT |
+| 26 | [Wētā's water, Unity 2022](https://unity.com/blog/industry/technology-behind-avatar-the-way-of-water); [The Good Dinosaur 2016](https://history.siggraph.org/wp-content/uploads/2022/09/2016-Talks-Reisch_Simulating-Rivers-in-The-Good-Dinosaur.pdf) | each state of water has its own model; foam lit as a scattering volume | offline | split into sheet, lace, plume, spray | ABSTRACT |
 
 ## 4. Waves
 
-**Spectrum** (`spectrum.ts`). Elfouhaily's form, made dimensionless so gravity and surface tension can change; TMA factor for depth; fetch and duration set the age of the sea; no growth below about 1 to 2 m/s. Swell is a separate narrow band with its own direction. Tests: grown height 0.19 to 0.29 U²/g; slope variance within 28 % of Cox and Munk from 4 to 14 m/s; height at short fetch within 30 % of the JONSWAP growth law. We use cos²ˢ spreading, never wider than Cox and Munk's ratio asks. Donelan-Banner is the review's advice for later.
+- **Spectrum** (`spectrum.rs`): as before, with Donelan-Banner spreading, growth pushed by the weight of the gas and held back by the liquid's viscosity. Measured slopes level off in gales, so the short waves do too.
+- **Short waves ride on long ones** (`tiles.rs`): scaled by `exp(a x squeeze)`, with the mean square kept. Above 9 m/s part of the short waves is counted as roughness and not drawn (OURS).
+- **Crests may not run through themselves:** beyond an rms stretch of 0.17 the sideways shift is held back.
+- **Mesh** starts at the rest place of the water that now stands under the camera. This removes the blank strip near the eye (fault 11).
 
-**Tiles** (`field.ts`). Each holds one range of wavelengths, cut sharply, 16 of its longest waves across (8 at 256²), lengths scaled to the peak. Stored: height, two shifts, two slopes, three stretches, three slope products, with mip levels.
+**Repeat test** (`planet-ocean check`; strip 8.2 x 0.5 km, highest match with itself beyond 500 m)
 
-**Patches.** A triangle lattice, 3.6 of the band's longest waves apart. Weights are divided by the root of their summed squares; for Gaussian waves that keeps both histogram and variance exactly. The turn follows the local wind at each corner, swell follows its own direction.
-- *Left out:* the gradient of the weights in the slopes. For the longest waves it is about 1 / (2 pi x 3.6), 4 to 5 % of their slope (DERIVED).
+| Reading | Highest match | Rms |
+|---|---|---|
+| Full patches on every band | 0.021 | 0.0058 |
+| Full on two bands, sharp borders on the rest (default) | 0.020 | 0.0058 |
+| Sharp borders on all (cheap) | 0.018 | 0.0057 |
+| One tile side by side | **0.395** at 2972 m | 0.0219 |
 
-**Local strength.** Each band has a table of strength against wind. Short bands follow every gust, long ones only the slow wind. This makes cat's paws, gust fronts and island shadows with no extra pattern.
-- *Approximate:* the peak wavelength is set once per region. Across a hurricane, tiles for two or three sea states with the same random numbers should be mixed.
+## 5. Foam (`foam.rs`, `planet-water/src/foam.rs`)
 
-**Slicks.** Natural film damps short waves in streaks while the wind is under 6 m/s. OURS, seeded.
+- **Birth.** A page keeps the strongest fold of the last 11 s and its age. Where the fold passed a level, that place broke.
+- **Life** falls from 0.96 to 0 in 7 s from the moment of breaking, whatever the strength. So the whole path of a crest stays white and opens toward the back.
+- **Lace.** Every place of one 1024² map has a number u spread evenly over 0 to 1: the life at which it goes bare. Cell walls last longest. Sheet, holes, lace, threads and dots are one map at falling life.
+- **Right share by construction.** The level for breaking is solved from a wide sample of the same sea, with the tearing noise in it. The level for the lace is a table of 27 footprints x 33 shares. Test: asked for 0.4, 5, 30, 60 and 90 %, at footprints from 1 cm to 8 m, it gives them within 1.1 points.
+- **Beyond the pages** breakers are lumps of moving noise with the same share.
+- **Hurricane:** streaks of old foam from 18 m/s, drawn out along the wind, over the whitecaps.
+- **Plume:** bubbles 1 to 2 m deep; pale green round the foam.
 
-## 5. Foam and spray
+## 6. Coast (`shore.rs`)
 
-- One number per place, `G = max over ages of (-J - age x rate)`, where J is the stretch of the surface by waves over about 1 m. Stepping frame by frame and rebuilding from the last 9 s give the same number.
-- Foam lies where G passes a level read from G's own distribution, so the cover follows Monahan and O'Muircheartaigh's law for the local wind. Near the eye, cover comes out between 0.6 and 1.7 times the law (`measure-foam.ts`), mostly too much at middle distances.
-- That law passes 100 % near 39 m/s. We bend it so it never passes 60 % (OURS); the review suggests 4 % with streaks and spray on top. In strong wind foam gathers in rows along the wind.
-- Reflectance 0.25 for old foam to 0.60 for fresh, before texture. Measured life average is 0.22, fresh about 0.5 (SECONDHAND), so ours is on the bright side.
-- Spray above 14 m/s: a scattering layer, thicker behind breaking crests, streaked along the wind. Density is tuned by eye.
+The mild-slope equation is stepped on a map of 420² to 1040² texels for some 750 to 3000 steps (1 to 8 s on 4 threads, once, on a worker). It leaves 8 numbers a texel: strength and phase, way of travel, wavenumber, metres run since breaking, height, averaged depth. A place then needs **one map read** and closed forms:
 
-## 6. Surf, ice, islands
+| Stage | How |
+|---|---|
+| Steepening, leaning | height over depth; exact inputs, shape by hand |
+| Curl | the top runs ahead, its tip is thrown out and falls; a sheet with two sides. Drawn by hand |
+| Bore | rough roller, height held to the depth |
+| Foam | life by time since the front passed; three waves remembered |
+| Wash | thin sheet up the sand with a white hem; level water between rocks |
 
-- **Surf** (`surf.ts`). Speed, turning and height come from linear theory; breaking starts where height reaches 0.86 of the depth. The curling front is a drawn curve, the bore and the wash on the sand follow the same clock. Each wave has its own height and its own breaking place along the shore. Sand darkens and shines while wet.
-- **Ice** (`ice.ts`). Floes in three sizes, ridges, leads; short waves die between them.
-- **Islands** (`isles.ts`) are stand-ins for `planet-land`, enough to throw a wind shadow.
+Beds are stand-ins for `planet-land`: beach with bars and rips, cove with reefs, islands, rocks, lagoon.
 
 ## 7. Light
 
-Fresnel over the slopes too fine to draw (three nodes along the view), glitter from the exact slope spread plus the drawn slopes, light out of the water from absorption and scattering by pigment and silt, light through back-lit crests (approximate), foam, then haze.
+- `planet-water` has the record and tables: 31 bands from 400 to 700 nm, folded to colour for the star at hand. Depth takes red first; pigment, silt, dissolved matter and chalk are amounts. **Rivers and lakes should use it as it is** (`RIVER`, `LAKE`). `cloud/rivers-lakes` was not pushed when this was written.
+- **Light through crests:** single scattering along the bent line of sight, with the true way in from the lit side (reference), or a closed form (default).
+- **Nets of light:** star rays bent by the surface and dropped on level sheets at growing depths; energy is kept. They light the bed and the shafts.
+- **Sky:** `planet-clouds` fourth pass, drawn once as five square faces with clearness (`skies.sh`). The same cloud gives picture, mirror image and shadow on the sea. Three views from orbit have its cloud laid over (`cloud.py`). `cloud/sky-light` is a truth tracer and not yet a source of skies.
 
-**Same light at every distance** (`distance.ts`, wind 8 m/s, no air in front, over the 60 m value)
+**Same light at every height** (default setting, no air; over the 60 m value)
 
-| Height | 240 m | 1 km | 4 km | 64 km |
+| | 240 m | 1 km | 4 km | 15 km |
 |---|---|---|---|---|
-| In the glitter | 0.97 | 1.02 | 1.00 | 0.99 |
-| Beside it | 0.96 | 1.01 | 1.02 | 1.06 |
+| In the glitter | 1.00 | 1.01 | 1.02 | 1.02 |
+| Beside it | 0.98 | 0.96 | 0.95 | 0.95 |
 
-**Sky and cloud here are stand-ins** (`sky.ts`). `planet-air` and `planet-clouds` own them. The sea needs from them: a dome of sky light with blur levels, the sun's share through cloud by place, and haze by distance.
+## 8. Other seas
 
-Not done: seeing from under water, internal waves, ship wakes, waves bending round islands, lava as a liquid, tides and currents.
-
-## 8. Target list, judged in our own pictures
-
-| Feature | Shown |
-|---|---|
-| Cloud images drawn out in calm water; swell under glass | yes, `calm-boat` |
-| Slicks with sharp edges beside ruffled water | yes, `calm-cliff`, `orbit` |
-| Gust front as a dark edge | yes, `gust-front` |
-| Short crests in groups, no lattice | yes, `breeze-*`, `strip` |
-| Swell seen through a crossing wind sea | faint, `cross` |
-| Fresh white patch, duller lace behind | partly; lace is too even |
-| Foam streaks along the wind | yes in the hurricane, hinted at in the gale |
-| Spindrift from crests | weak: drifting haze behind crests, not torn sheets |
-| White-out in a hurricane | no: too clear, too dark |
-| Green light through crests | yes in `surf`, weak elsewhere |
-| Glitter: sparks near, smooth band far | yes, `sunset`, `breeze-plane` |
-| Surf: turning crests, bores, wash, wet sand | yes, `surf`; the curl is hardly visible |
-| Glint from orbit with island shadows | yes, `orbit` |
-| Rows of foam, internal waves, ship wakes | no |
+| View | Numbers changed | State |
+|---|---|---|
+| `titan` | methane, g 1.35, gas 5.4 kg/m³, haze | waves start near 0.45 m/s, inside the 0.4 to 0.7 published; 0.2 m at 1.1 m/s; theoretical |
+| `heavy` | g 25 | short, low waves for the wind |
+| `red-dwarf` | star 3050 K | clear sky; water goes nearly black |
+| `thick` | dense air, cloud lid | theoretical |
+| `lava` | density, viscosity, 1420 K, crust from the lace map | falls out of the same code, but the crust is plain; `planet-lava` owns it |
+| `floes`, `pancakes` | ice cover | short waves die, swell passes; shapes approximate |
+| `glow` | plankton that lights when stirred | strength OURS |
+| `bloom`, `orbit`, `trains` | chalk and pigment, film, wave trains | carried by eddies: water followed backward on a worker |
 
 ## 9. What we must build
 
-Paths under `photoreal/src/`. Costs are operation counts, not timings.
+Paths under `photoreal/src/`. Costs are counts, not timings. No GPU version exists.
 
-| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
-|---|---|---|---|---|---|---|---|---|
-| Wind maps | `planet-wind`, CPU | upload; globe and nested pages | record, seed, climate | globe 6 x 128² x 8 B = 0.8 MB; 3 pages of 256² x 8 B = 1.6 MB | CPU worker: some 30 systems and up to 64 noise reads a texel; refresh a page every few seconds | always | land heights | globe only / pages |
-| Spectrum tiles | none | compute passes for start values, time step, Fourier transform, mips | wind, fetch, depth, seed | 5 x 512² x 24 B x 1.33 = 42 MB; 256²: 10 MB | 5 bands x 4 transforms of 512²: about 470 M flops a frame; 256²: 105 M | under some 50 km | wind | 5 at 256² / 5 at 512² |
-| Patch reading | none | WGSL function | tiles, wind | - | a band: 3 patches x 2 maps = 6 filtered reads; 5 bands: 30 reads a sample | wherever a band is wider than a pixel | tiles | patches on the two longest bands only, 18 reads / all |
-| Surface | the hard surface chosen in `planet-surfaces.md` | the sea as a height page near the camera that is redrawn each frame; the ray meets it like land | tiles, surf, bed | 3 pages of 512² x 8 B = 6 MB | 0.8 M texels x 30 reads = 24 M reads a frame | under some 5 km; beyond it a smooth sphere with slopes | surface pages | 256² pages / 512² |
-| Foam pages | none | one pass a frame on 3 nested pages that follow the camera; rebuild after a jump from 11 steps | tiles | 3 x 512² x 2 B = 1.6 MB | 0.8 M texels x 18 reads | under some 6 km, wind above 3.5 m/s | tiles | law as a mean only / pages |
-| Sea light | none | mirror over fine slopes, glitter, water colour, crest light, foam | dome, sun share, haze | tables 4 kB | one sample: 30 tile reads, 1 to 3 dome reads, about 400 operations | every sea pixel | sky | one node / three |
-| Surf | none | closed form in the surface and light passes; per-shore record | bed, swell | 512 x 4 floats a shore | 4 waves x about 60 operations + 12 noise reads | under some 2 km from a beach | `planet-land` coasts | foam lines only / curl |
-| Spray | one march, volume primitives | a layer primitive with foam below as its source | wind, foam | - | 9 steps a pixel | wind above 14 m/s | foam pages | even haze / streaked |
-| Point and phase curve | none | mean colour with glint against phase | record | 256 B | 1 read | under 20 px | light | table |
+| Piece | Exists | Missing | Memory | Cost | Needed at | Cheapest / better |
+|---|---|---|---|---|---|---|
+| Wind pages | `planet-wind`, CPU | upload | 2.4 MB | worker | always | globe / pages |
+| Tiles | none | start values, time step, Fourier transform, mips | long bands: height and shift, slopes and stretch, squares; short bands: slopes and squares. 5 x 512², about 42 MB; 256²: 10 MB | 470 M flops a frame at 512², 105 M at 256² | below 50 km | 256² / 512² |
+| Patch reading | none | WGSL; full weights on 2 bands, weights to the 6th power with a cut on the rest | - | 7.9 reads a look, all in | bands wider than a pixel | sharp borders / full |
+| Height page | the hard surface of `planet-surfaces.md` | redrawn each frame, laid out from the foot point | 6 MB | 0.8 M texels x 6 reads | below 5 km | 256² / 512² |
+| Foam pages | none | one step a frame, two numbers; level solved from a 128² sample every half second; 27 x 33 table; lace map | 3.1 MB + 5.6 MB | 0.8 M texels x 12 reads | wind above 4.5 m/s, below 6 km | law and noise / pages |
+| Sea light | none | mirror (1 to 3 dome reads), glitter, crest, foam (2 lace, 1 page) | tables 5 kB | about 450 operations a look | every sea pixel | one node / three |
+| Coast | none | solve on a worker (Rust to WASM); closed forms in surface and light | 32 B a texel: 5 to 17 MB a coast | 1 to 2 reads and 150 to 400 operations | below 2 km from land | foam lines / curl |
+| Bed through water | land pages | bent path, one land read more | - | 1 land read, 1 table read | depth under 25 m | tint by depth / bed |
+| Nets of light | none | 512² rays dropped on 6 to 9 sheets by additive points | 512² x 8 x 2 B = 4 MB | 2 M points a frame | under water, clear shallows | 3 sheets / 8 |
+| Under water | the march | shafts as 12 to 20 steps through the sheets | - | 20 to 40 reads a pixel | camera below the surface | haze / shafts |
+| Spray, fog | one march | layer whose source is the foam below | - | 14 steps with noise | wind above 14 m/s | even / torn |
+| Ice | none | cells in height and light | - | 4 to 6 cell looks | cold seas | floes / all |
+| Eddies | none | worker page: plankton, film | 1400² x 4 B = 8 MB | seconds, once | above 10 km | 512² / 1400² |
 
-No second tree and no separate renderer. The only new thing on the surface is a page that is redrawn each frame.
+**Reads a lit pixel, tile maps only** (measured by counting; four samples a pixel share them in our pictures)
 
-**One frame at 3024 x 1890, sea over 60 % of it** (3.4 M pixels, one sample each): 103 M filtered tile reads, 3.4 to 10 M dome reads, plus 24 M for the height pages, 15 M for foam and 470 M flops for the transforms. The biggest item is patch reading. Cuts, in order: patches on two bands only (minus 40 %); skip bands finer than a pixel (at 1 km only two are left); light at half rate beyond 2 km.
-
-**Settings** (`--tier`), breeze from a boat, `tiers.png`:
-
-| Setting | Tiles | Light samples a pixel, up to | Mirror nodes | Mesh points | Beside the reference |
+| Setting | Tiles | Looks at the sea | Mirror nodes | Reads, breeze from a boat | Reads, gale from a cliff |
 |---|---|---|---|---|---|
-| 0 reference | 512² | 6 | 3 | 1 | - |
-| 1 default | 512² | 3 | 3 | 0.4 | same waves; mean difference 0.3 of 255 after a 16 px blur, nothing to see even raised 30 times |
-| 2 cheap | 256² | 1 | 2 | 0.17 | other waves from the same spectrum; 4 % brighter, 6 % more contrast, less fine texture near the eye |
+| 0 reference | 512² | 7.3 | 3 | 127 | 117 |
+| 1 default, full patches everywhere | 512² | 2.5 | 3 | 35 | 41 |
+| 1 default | 512² | 2.5 | 3 | **23** | GALE1 |
+| 2 cheap | 256² | 1.0 | 1 | **7.9** | GALE2 |
 
-The comparison is of stills. The clips show motion at the default setting only.
+**One frame at 3024 x 1890, sea over 60 %** (3.4 M pixels, one sample each, the rest left to the frame before): default 80 M tile reads, cheap 27 M; the first pass needed 103 M at a single look. With light at half rate beyond 2 km the default falls to about 50 M. Whether that is 4 ms on a laptop is **not known**: nothing ran on a real GPU. 4 ms over 3.4 M pixels is 1.2 ns a pixel, which few reads fit into. Try the cheap setting first and keep the default for stills.
 
-**CPU cost here** (4 threads of a shared server, 1600 x 900 with 4 samples a pixel): waves 0.6 s, foam 1 s a step, mesh 12 s, light 28 s; wind pages 1.2 s.
+**Cheapest setting that still looks right:** 2, beyond some 20 m from the eye. Nearer, its waves are softer and the mirror is flatter (`tiers.png`).
 
-**Twenty planets near.** Tiles are needed only for the sea below 50 km; the others use the wind globe and slope spread, 0.8 MB each.
-
-**Build order.** 1. Wind globe and slope-only sea from orbit. 2. Tiles, patches and light without shape. 3. Height pages, so crests hide troughs. 4. Foam pages. 5. Surf with real coasts. 6. Spray, ice, other liquids.
+**Build order.** 1. Slope-only sea from orbit with eddies. 2. Tiles, sharp patches, light. 3. Height page from the foot point. 4. Foam pages, lace, table. 5. Coast solve on the worker. 6. Bed through water, nets. 7. Under water, spray, ice.
 
 ## 10. Exact and approximate
 
-Exact: dispersion, Fourier sum, variance kept by patches, Fresnel, glitter for Gaussian slopes. Approximate: everything about foam, spray, the breaking curve, ice, light through crests, facets hidden behind others at grazing angles. RGB is used after the spectral tables for sky and water.
+Exact: dispersion, Fourier sum, variance kept by patches, mirror and bending, glitter for Gaussian slopes, white share, energy of the nets. Published fits typed from memory: absorption, pigment, spectrum. Approximate: loss by breaking, crest light at the default setting, spray, ice, facets hidden behind others. By hand: the curl, foam's reflectance, spray's density, beds.
 
-## 11. What still gives it away, and the next pass
+## 11. What still gives it away
 
-1. **Nothing was compared with a photograph.** Do that first.
-2. The stand-in clouds look like flat scraps. Use `planet-clouds`.
-3. Hurricane: sea and air should turn white; spray needs torn sheets, foam should be brighter against the water.
-4. Fine ripples near the eye look a little like wire in strong wind. Try Donelan-Banner spreading and let long waves modulate short ones.
-5. Whitecaps start as patches on the crest. A real breaker has a sharp, spilling front that leaves its foam behind.
-6. Surf: the curl can hardly be seen, and old foam on the shallows is too soft up close.
-7. Slicks from orbit end at a page edge outside the finest wind page, and their shapes are noise, not eddies.
-8. A frame of the reference still needs too many tile reads for its share of 60 frames a second (section 9); the cuts there are not built.
+Judged in our own pictures at full size.
 
-Order: photographs, clouds, breaking fronts, spray, then real coasts from `planet-land`, wakes, tides and the view from under water.
+WEAK
 
-## Downloads to ask for
+## 12. What could not be opened
 
-Access to NASA, ESA and NOAA photograph pages, and the papers listed in section 10 of the review. Without them the picture check is incomplete.
+Refused by this session's network settings on 23 Dec 2026: Wikimedia Commons and Wikipedia, NASA (Earth Observatory, image library, astronaut photographs, Visible Earth), NOAA (photo library, weather.gov, ocean service), Library of Congress, Internet Archive, Flickr, Unsplash, Pexels, Pixabay, Openverse, arXiv, HAL, JCGT, Copernicus journals, AMS journals, Semantic Scholar, GDC Vault, Crytek, TU Wien, Clemson (Tessendorf). Web search answered with extracts only.
+
+**To ask for:** NOAA's sea state photographs (`weather.gov/media/marine/SeaState.pdf`), Commons categories for whitecaps, breaking waves, pancake ice and sun glint, and sources 5, 10, 12 and 14 above in full.
