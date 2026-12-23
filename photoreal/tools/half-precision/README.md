@@ -74,12 +74,14 @@ unless marked. "Half" means the 16-bit type.
 
 ## Measured error
 
-Production march kernels on captured scenes, one frame, 16-bit build against
+Production march kernels on captured scenes, one frame unless stated, 16-bit build against
 32-bit build. Levels are 8-bit display values without any smoothing.
 
 | View (half-resolution texels) | Rays | Tiles, by kernel | p99 | Max | Over 1 level | 8x8 mean | Total light | Total column |
 |---|---|---|---|---|---|---|---|---|
 | `sun`: inside, toward the centre (384 x 240) | 92,160 | all `ks_prim` | 0.40 | 1.68 | 0.016% | 0.095 | -0.009% | +0.008% |
+| `sun` at 3024 x 1890, whole frame (1512 x 945) | 1,428,840 | all `ks_prim` | 0.41 | 6.51 | 0.020% | 0.254 | -0.010% | +0.003% |
+| the same, 16 frames averaged, 32 rows | 48,384 | all `ks_prim` | 0.15 | 0.55 | 0 | 0.058 | -0.031% | +0.001% |
 | `i60`: outside, inclined (240 x 150) | 36,000 | 701 `ks_dense1`, 424 `ks_prim` | 0.017 | 0.12 | 0 | 0.004 | -0.001% | +0.005% |
 | `edge`: outside, edge-on (384 x 240) | 92,160 | 1829 `ks_light`, 914 `ks_dense1`, 137 `ks_prim` | 0.003 | 0.03 | 0 | 0.002 | -0.001% | +0.000% |
 | `antennae`: two galaxies (384 x 240) | 92,160 | 2106 `ks_denseN`, 774 `ks_prim` | 0.007 | 0.03 | 0 | 0.003 | +0.001% | -0.003% |
@@ -88,6 +90,10 @@ Production march kernels on captured scenes, one frame, 16-bit build against
   averages away there; a band or an offset would stay.
 - The 32-bit fallback against the shader before this change: relative light
   error at most 4.3e-6 (`i60`).
+- In the native frame 290 rays differ by more than 1 level and 14 by more than
+  2. Of those 14, 11 are single texels in dark clouds at the march's cut, where
+  neighbouring rays already differ by several optical depths. The app averages
+  16 frames, which brings the worst down to 0.55.
 - Levels depend on the exposure; relative light does not. From the Sun, rays
   with at least a tenth of the median light differ by p99.9 2.0% and at most
   5.8%, with a mean of -0.007%: grain behind dense clouds, not an offset. Rays
@@ -97,7 +103,6 @@ Production march kernels on captured scenes, one frame, 16-bit build against
   49,152 at an optical depth of 8 or more. They straddle the march's own cut at
   0.1% transmittance: one build stops there and extends the column as a screen,
   the other goes on.
-- Averaging 16 frames from the Sun (24,576 rays): p99 0.18 level, max 0.53, mean -0.009.
 - Flushing 16-bit subnormals to zero, which WGSL allows, gave the same scores
   in `i60` and `sun`.
 
@@ -162,4 +167,5 @@ bit on 262,144 inputs, and a separate numpy version of the noise gave the same e
 
 A dump is what `tools/transport-split/dump.js` on `cloud/transport-split`
 writes. The dumps are not in git. These were captured in headless Chromium on
-SwiftShader, at the sizes above.
+SwiftShader, at the sizes above. That capture skipped the march, raster and
+telescope passes, whose output the replay does not read.
