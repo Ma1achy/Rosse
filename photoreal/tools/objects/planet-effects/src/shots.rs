@@ -1,6 +1,6 @@
 //! Pictures: planet-effects shot NAME OUT.raw [new=0|1] [pass=N] [key=value ...]. A name is a place, a sky and a state; the state decides which effects there are and how strong.
 use crate::{blow::{self, *}, draw::{*, frame::*, light::*, screen::*}, heaven::*, m::*, optics::*, pat::*, places, scenes2::Args, state::*}; use std::f32::consts::PI;
-pub fn rule(a: &Args) -> Rule { Rule { least: a.f("least", 0.25), grow: a.f("grow", 0.06), rays: a.f("rays", 128.0) as usize, grid: 0, guard: true } }
+pub fn rule(a: &Args) -> Rule { Rule { least: a.f("least", 0.25), grow: a.f("grow", 0.06), rays: a.f("rays", 128.0) as usize, grid: 0, guard: false } }
 fn with(a: &Args, d: &[(&str, &str)]) -> Args { let mut m = a.0.clone(); for (k, v) in d { m.entry(k.to_string()).or_insert(v.to_string()); } Args(m) }
 /// The names: place, keys, state.
 fn name(n: &str) -> (&'static str, Vec<(&'static str, &'static str)>, State) { let s = MILD; match n {
