@@ -36,11 +36,13 @@ Light is traced backward from the eye by chance, with null collisions, in spheri
 
 The I3RC's own tables could not be opened, so only one of its four step-cloud experiments is checked against numbers from outside, and those came through a search engine's text.
 
-**Two faults the tests found in the truth itself**, both worth knowing. The solver's table of sunlight leaves the haze's forward peak in the beam; the tracer, which scatters that peak itself, counted it twice and was 2 % too bright. And carrying four bands on one path multiplies slightly unlike weights: after some hundred scatterings nearly all light sits in a few huge ones. In a storm this hid the light of a flash almost completely.
+**Faults the tests found in the truth itself**, both worth knowing. The solver's table of sunlight leaves the haze's forward peak in the beam; the tracer, which scatters that peak itself, counted it twice and was 2 % too bright. And carrying four bands on one path multiplies slightly unlike weights: after some hundred scatterings nearly all light sits in a few huge ones. In a storm this hid the light of a flash almost completely.
 
 ## 4. The method (`grid.rs`, `phase.rs`, `look.rs`)
 
 **The beam.** Starlight reaching a point has been bent many times by a little. Its spread by angle after depth t is known exactly in the small-angle limit: each moment falls as exp(-t (1 - chi_l)). So light turned once more toward the eye is one table, S(angle, depth), 256 x 24. Silver linings, coronas, glories and halos are in it, and fade with depth as they should. Its two lowest moments are left to the grid.
+
+**Haze** has the same table, one for each kind in the air record. planet-air's solution holds its light up to the fourth moment; what is finer is bent by the law above. Its depth toward the star needs no march: it is the ratio of two sunlight tables, one with the haze's peak kept in the beam and one without.
 
 **The grid.** The rest of the light is even enough for four numbers: its mean and its flow. The medium is first scaled (a share g^2 of each particle's peak counts as not scattered), then light is carried along 24 directions, plane of cells after plane.
 - *Which directions.* (+-.296, +-.296, +-.908) and turns. Two conditions fix them: the averages of the squares are exact, and so is the light through a face in even light.
