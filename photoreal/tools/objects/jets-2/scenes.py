@@ -65,7 +65,7 @@ class RadioJets:
     """Light jets into hot gas. Units: jet radius-like length 1 = `kpc` kpc, density 1 = gas at the galaxy's core, sound speed of that gas = 1.
     kind 'double': fast, light, straight; 'plume': slow, wide shear layer, growing bends; 'tail': two jets bent by a wind; 'kpc': a jet inside its galaxy.
     Newtonian flow; the beam's speed stands for its momentum, and beaming is applied afterwards."""
-    PRE = dict(double=dict(shape=(.5, .5), length=60., v=24., rho=.0085, rj=.9, core=16., beta=.55, wob=.05, bj=.5),
+    PRE = dict(double=dict(shape=(.5, .5), length=36., v=24., rho=.009, rj=.75, core=14., beta=.5, wob=.13, bj=.3),
                plume=dict(shape=(.5, .5), length=60., v=9., rho=.03, rj=1.1, core=9., beta=.42, wob=.10, bj=.35),
                kpc=dict(shape=(.3, .3), length=40., v=16., rho=.03, rj=1.5, core=30., beta=.4, wob=.05, bj=.7))
     def __init__(s, n=256, seed=1, kind='double', loss0=.0014, over=1.4, **kw):
@@ -84,7 +84,8 @@ class RadioJets:
     def refine(s): s.f.refine(); s.face()
 
     def inlet(s):
-        f = s.f; i = min(int(f.t / s.dt), len(s.ay) - 1); pl = f.plane[0]; pl[:] = s.amb; pl[U:W + 1] = np.minimum(f.q[U:W + 1, :, :, 0], 0) * np.array([1, 0, 0])[:, None, None]; r = np.sqrt(s.y**2 + s.z**2); u = r / s.rj; w = 1 / (1 + np.exp(np.clip((u - 1) * 2.5 * s.rj / f.dx, -50, 50))); v = s.v * s.vt[i]; p = s.p
+        f = s.f; i = min(int(f.t / s.dt), len(s.ay) - 1); pl = f.plane[0]; pl[:] = f.q[..., 0]; pl[U] *= -1; pl[BX] *= -1; r = np.sqrt(s.y**2 + s.z**2); u = r / s.rj;  # behind the inlet lies the other lobe, so the plane is a mirror
+        w = 1 / (1 + np.exp(np.clip((u - 1) * 2.5 * s.rj / f.dx, -50, 50))); v = s.v * s.vt[i]; p = s.p
         n = s.n3[int(f.t * s.v / s.rj * 6) % 256][(s.z / s.rj * 10).astype(int) % 64, (s.y / s.rj * 10).astype(int) % 64]
         pl[RHO] = pl[RHO] * (1 - w) + w * p['rho']; sh = 1 - .35 * np.minimum(u, 1)**2; pl[U] = pl[U] * (1 - w) + v * w * sh; pl[V] = v * w * (s.ay[i] + .03 * n + .05 * s.y / s.rj); pl[W] = v * w * (s.az[i] + .05 * s.z / s.rj); pj = s.over * s.amb[P]; pl[P] = pl[P] * (1 - w) + w * pj; b = p['bj'] * np.sqrt(2 * .6 * s.over) * w; k = np.minimum(u, 1) / np.maximum(r, 1e-6); pl[BY] = -b * s.z * k; pl[BZ] = b * s.y * k; pl[BX] = .7 * b; pl[TR] = w; pl[LOSS] = 0
 
@@ -96,7 +97,7 @@ class RadioJets:
 
 class BentTail(RadioJets):
     """Two opposite jets from a galaxy that moves through hot gas: in its own frame a wind blows along +x. Source at (cx, middle)."""
-    def __init__(s, n=256, seed=1, wind=1.5, v=16., rho=.02, rj=.55, length=60., wide=(.5, .5), cx=5., loss0=.0014, over=1.6, wob=.10, bj=.4, tilt=.25, gust=.45):
+    def __init__(s, n=256, seed=1, wind=1.4, v=22., rho=.04, rj=.55, length=60., wide=(.5, .5), cx=5., loss0=.0014, over=1.3, wob=.12, bj=.35, tilt=.25, gust=.45):
         g = s.g = np.random.default_rng(seed + 100); nx = n; ny, nz = [int(round(n * a / 16)) * 16 for a in wide]; dx = length / nx; f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3 * v, rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.p = dict(rho=rho, bj=bj); s.v, s.rj, s.over, s.wind, s.cx, s.tilt = v, rj, over, wind, cx, tilt
         a = [noise3((nz, ny, nx), seed + 30 + i, kmin=1.6, slope=-4.2) for i in range(3)]; q[RHO] = np.exp(.15 * noise3((nz, ny, nx), seed + 9, kmin=2.)); q[P] = .6; q[U] = wind + .5 * gust * a[0]; q[V] = gust * a[1]; q[W] = gust * a[2]; B = [np.gradient(a[2], axis=1) - np.gradient(a[1], axis=0), np.gradient(a[0], axis=0) - np.gradient(a[2], axis=2), np.gradient(a[1], axis=2) - np.gradient(a[0], axis=1)]; rm = np.sqrt(sum((b * b).mean() for b in B))
         for i in range(3): q[BX + i] = B[i] / rm * np.sqrt(2 * .02 * .6)
