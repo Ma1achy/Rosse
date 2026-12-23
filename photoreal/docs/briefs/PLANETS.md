@@ -217,3 +217,22 @@ The owner: "add more microbiomes, microclimates and weird niche stuff, and have 
 4. **Life changes the place back.** Trees shade and damp the ground, moss holds water, roots hold slopes, litter turns soil acid, dead wood feeds fungi. Two or three passes are enough.
 5. **Small climates come from shape.** Cold air pools in hollows, sunny and shaded slopes differ, gorges stay damp, cave mouths are cool and dim, spray zones are wet, stones hold heat, dark rock warms, fog lies under a ridge. Never placed by hand.
 6. **At every size.** From a crack in a stone to a continent, by the same rule; the coarse answer is the mean of the fine ones.
+
+## Past the uncanny (owner's verdict, 23 December)
+
+The owner: "keep improving everything to do with planets until it looks photorealistic, right now it's a bit uncanny." This comes before new kinds and new places. A picture that shows something new but fails here is not finished.
+
+The same faults run through nearly all our planet pictures. Check every picture for each, against real photographs of the same subject, light and lens:
+
+1. **Missing middle sizes.** Big shapes and fine grain, nothing between. Real ground has form at every size from the hill to the grain. Measure it: brightness and slope variation by size, beside photographs.
+2. **One colour per material.** Real rock, bark, snow and soil shift in hue and value over metres and centimetres, by water, age, dust, wear and life. Variation has a cause and a place, never plain noise.
+3. **Too even.** Sizes, gaps, tilts and ages alike; knots in a line, stones like bubbles, leaves all square. Take spreads from published counts, with clumps, gaps and rare big ones.
+4. **Things sit on the ground, not in it.** Stones need burial, soil banked against them, contact shadow, litter caught in the lee, wet rims, roots that enter.
+5. **Light too flat or too hard.** Shadows are filled by the whole sky and by light bounced from lit ground, with colour. Hollows go dark by distance to their opening. Sun and sky keep their true ratio for that sun height.
+6. **Edges and faces without depth.** Steep faces drawn from a height map stretch and drip. Steep rock is real 3D form with broken edges, ledges and overhangs.
+7. **Smear and sparks.** Denoising that leaves cloth or paint patterns, and stray white dots. Fix the sampling first; average glints over the pixel; never hide it by blur. State rays per pixel, and show the raw picture beside the finished one.
+8. **Everything equally sharp and clean.** Air takes contrast with distance even on clear days. A real lens has a stated focal length, depth of field where it applies, slight glare, a soft shoulder in the highlights. The camera stands where a person would stand.
+9. **Far parts from another world.** Trees as lozenges, painted hills, smooth globes. The far form keeps the mean colour, roughness, shadow and speckle of the near one.
+10. **Nothing has happened here.** No tracks, falls, stains, drift, broken pieces, dead growth. A place shows its history.
+
+**Test before calling a picture done:** put it in a sheet with five real photographs of the same subject at the same size (photographs linked in your document, never committed). Write which is ours and what gives it away in the first second. Fix that, and look again. Repeat until the give-away needs a long look. Report the last give-away honestly.
