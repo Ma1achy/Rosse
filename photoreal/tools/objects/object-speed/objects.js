@@ -1,0 +1,119 @@
+// Records, stored maps and passes for the shared object march. Runs in a browser without a build step; the checks and the timing page both use it.
+const F = GPUBufferUsage, T = GPUTextureUsage, TAU = 2 * Math.PI, ROWS = 16;
+const f32b = s => new Float32Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
+export const get = async (u, as = 'json') => { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return r[as](); };
+const half = v => { const f = new Float32Array([v]), x = new Uint32Array(f.buffer)[0], s = x >>> 16 & 0x8000, e = (x >>> 23 & 255) - 112, m = x >>> 13 & 1023; return e <= 0 ? s : e >= 31 ? s | 0x7bff : s | e << 10 | m; };
+// The hash of compact-look-2, so that the same seed gives the same disc.
+export const rnd = (i, j, k, s) => { let h = Math.imul(i, 0x8da6b343) ^ Math.imul(j, 0xd8163841) ^ Math.imul(k, 0xcb1ab31f) ^ Math.imul(s, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return (h >>> 8) / 16777216; };
+
+export async function device(stats) {
+  const ad = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); if (!ad) throw Error('no WebGPU');
+  const time = ad.features.has('timestamp-query'), d = await ad.requestDevice({ requiredFeatures: time ? ['timestamp-query'] : [], requiredLimits: stats ? { maxStorageBufferBindingSize: ad.limits.maxStorageBufferBindingSize, maxBufferSize: ad.limits.maxBufferSize } : { maxBufferSize: Math.min(ad.limits.maxBufferSize, 1 << 28), maxStorageBufferBindingSize: Math.min(ad.limits.maxStorageBufferBindingSize, 1 << 28) } });
+  d.addEventListener('uncapturederror', e => console.log('GPU ' + e.error.message.slice(0, 900))); d.time = time; d.name_ = `${ad.info?.vendor ?? ''} ${ad.info?.architecture ?? ''} ${ad.info?.description ?? ''}`.trim(); return d;
+}
+export const buffer = (d, data, usage) => { const b = d.createBuffer({ size: Math.max(16, data.byteLength + 3 & ~3), usage: usage | F.COPY_DST }); d.queue.writeBuffer(b, 0, data); return b; };
+const texture = (d, size, format, usage, dimension = '2d', mipLevelCount = 1) => d.createTexture({ size, format, usage: usage | T.TEXTURE_BINDING | T.COPY_DST, dimension, mipLevelCount });
+async function module(d, code) { const m = d.createShaderModule({ code }); for (const x of (await m.getCompilationInfo()).messages) if (x.type === 'error') console.log(`WGSL ${x.lineNum}: ${x.message} | ${code.split('\n')[x.lineNum - 1]}`); return m; }
+
+/** Everything the march binds, and the passes that fill it. `kinds` are the objects' stored parts, `place` puts records into the scene. */
+export class Objects {
+  static async make(d, base, { count = false, flow = 'data/flow', flowRows = 1024, cols = 512, shells = ['data/shell0.bin'], discs = ['disc'], jet = true, tool } = {}) {
+    const o = Object.assign(new Objects(), { d, count, cols, flowRows }), src = p => get(base + p, 'text'), buf = async p => new Uint8Array(await get(base + p, 'arrayBuffer'));
+    const march = await src('march.wgsl'), bake = await src('bake.wgsl'), pass = await src(tool ?? 'pass.wgsl');
+    o.rep = d.createSampler({ addressModeU: 'repeat', magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear' }); o.lin = d.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+    // Discs
+    const fj = await get(base + 'data/flow.json'), dims = flow === 'data/flow' ? [fj.frames, fj.rows, fj.cols] : fj.full; o.loopDims = dims;
+    o.loop = texture(d, [dims[2], dims[1], dims[0]], 'rg8unorm', 0); d.queue.writeTexture({ texture: o.loop }, await buf(flow + '.bin'), { bytesPerRow: 2 * dims[2], rowsPerImage: dims[1] }, [dims[2], dims[1], dims[0]]);
+    const nd = Math.max(1, discs.length), mips = 6; o.mips = mips;
+    o.flow = texture(d, [cols, flowRows, 2 * nd], 'rgba8unorm', T.STORAGE_BINDING, '2d', mips); o.shape = texture(d, [512, 256, nd], 'rgba16float', T.STORAGE_BINDING); o.table = texture(d, [1024, 2 * nd], 'rgba16float', 0);
+    o.discs = []; for (const [i, n] of discs.entries()) o.discs.push(await o.disc(i, await get(base + `data/${n}.json`)));
+    // Bricks
+    if (jet) {
+      const h = o.jet = await get(base + 'data/jet.json'); o.index = texture(d, h.index, 'r32uint', 0, '3d'); d.queue.writeTexture({ texture: o.index }, await buf('data/jet-index.bin'), { bytesPerRow: 4 * h.index[0], rowsPerImage: h.index[1] }, h.index);
+      o.atlas = texture(d, h.atlas, 'rgba8unorm', 0, '3d'); d.queue.writeTexture({ texture: o.atlas }, await buf('data/jet-atlas.bin'), { bytesPerRow: 4 * h.atlas[0], rowsPerImage: h.atlas[1] }, h.atlas); o.scale = buffer(d, await buf('data/jet-scale.bin'), F.STORAGE);
+    } else { o.index = texture(d, [1, 1, 1], 'r32uint', 0, '3d'); o.atlas = texture(d, [1, 1, 1], 'rgba8unorm', 0, '3d'); o.scale = buffer(d, new Float32Array(8), F.STORAGE); }
+    // Shells
+    const sj = await get(base + 'data/shell.json'); o.shells = shells.map(f => sj.find(s => f.endsWith(s.file))); const S = o.shells[0] ?? { width: 1, height: 1 };
+    o.shell = texture(d, [S.width, S.height, Math.max(1, shells.length)], 'rgba16float', 0); for (const [i, f] of shells.entries()) d.queue.writeTexture({ texture: o.shell, origin: [0, 0, i] }, await buf(f), { bytesPerRow: 8 * S.width, rowsPerImage: S.height }, [S.width, S.height, 1]);
+    // Pipelines
+    const bm = await module(d, bake), code = march + pass; const pipe = (m, entryPoint, constants) => d.createComputePipelineAsync({ layout: 'auto', compute: { module: m, entryPoint, constants } });
+    [o.pFlow, o.pHalve, o.pShape, o.pMarch] = await Promise.all([pipe(bm, 'flow'), pipe(bm, 'halve'), pipe(bm, 'shape'), pipe(await module(d, code), 'main', { OM_COUNT: count ? 1 : 0 })]);
+    o.frame = d.createBuffer({ size: 256, usage: F.UNIFORM | F.COPY_DST });
+    const e = d.createCommandEncoder(); for (const x of o.discs) o.bakeShape(e, x); d.queue.submit([e.finish()]); for (const x of o.discs) o.turn(x, 0); return o;
+  }
+  /** One disc's fixed part: tables, ring slots, parameters. Lengths are divided by `unit` so that a hole's mass can be 1. */
+  async disc(i, j) {
+    const { d } = this, P = j.P, unit = P.bh > 0 ? P.M : P.rd, colour = f32b(j.colour), temp = f32b(j.temperature), row = new Uint16Array(4 * 1024 * 2);
+    for (let k = 0; k < 1024; k++) { for (let c = 0; c < 3; c++) row[4 * k + c] = half(colour[3 * k + c]); const t = k < 512 ? temp[511 - k] : temp[0]; row[4 * (1024 + k)] = half(t); }
+    d.queue.writeTexture({ texture: this.table, origin: [0, 2 * i] }, row, { bytesPerRow: 8192, rowsPerImage: 2 }, [1024, 2]);
+    // Rows of the flow maps: from the inner edge, but no further in than five powers of e (nearer views move the window).
+    const top = Math.log(1.32), low = Math.max(Math.log(P.rin * .9 / P.rd), j.low ?? -99), span = top - low;
+    return { i, j, P, unit, low, span, uni: [0, 1, 2].map(() => d.createBuffer({ size: 64, usage: F.UNIFORM | F.COPY_DST })), rings: [1, 4].map(() => null), steep: 0, cam: j.cam };
+  }
+  uniforms(x, k, first) { const { P } = x, mul = k ? 4 : 1; return Float32Array.of(x.low, x.span, this.cols, this.flowRows, mul, first, x.j.seed, k, P.rd, P.shock, P.bulge, P.phi_i, P.r_i, P.warp, P.warp_ph, x.j.span / this.loopDims[0]); }
+  bakeShape(e, x) {
+    const { d } = this; d.queue.writeBuffer(x.uni[2], 0, this.uniforms(x, 0, 0)); const p = e.beginComputePass(); p.setPipeline(this.pShape);
+    p.setBindGroup(0, d.createBindGroup({ layout: this.pShape.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: x.uni[2] } }, { binding: 5, resource: this.shape.createView({ dimension: '2d', baseArrayLayer: x.i, arrayLayerCount: 1 }) }] })); p.dispatchWorkgroups(64, 32); p.end();
+    // Steepest height over radius the march must look below: five heights of the thickest place, eddies and warp included.
+    const { P: Q } = x; x.steep = 5.2 * Q.hr * 1.02 * (1 + 1.15 * Q.bulge * (Q.bulge > 0 ? 1 : 0) + .45 * Q.shock * .3) + 1.2 * Math.abs(Q.warp);
+  }
+  /** The disc's clock. Ring phases are kept in double precision here, so any time works. Returns the table for one page. */
+  rings(x, t, k) {
+    const mul = k ? 4 : 1, w = .5 / mul, nf = this.loopDims[0], first = Math.floor((x.low - .04) / w) - 1, n = Math.ceil((x.low + x.span) / w) + 2 - first, a = new Float32Array(4 * n), om = x.P.gm * x.P.rd ** -1.5, sd = k ? 50 : 0;
+    for (let q = 0; q < n; q++) {
+      const id = first + q, turns = om * Math.exp(-1.5 * id * w) * t / TAU + 32 * rnd(id, mul, 7, x.j.seed + sd), c = turns / x.j.span, f = (c - Math.floor(c)) * nf, i = Math.min(Math.floor(f), nf - 1), off = rnd(id, mul, 9, x.j.seed + sd) - ((mul - 1) * turns) % 1;
+      a.set([i, (i + 1) % nf, f - i, off + (dimsShift(this) )], 4 * q);
+    }
+    return { a, first };
+  }
+  turn(x, t) { x.t = t; for (const k of [0, 1]) { const { a, first } = this.rings(x, t, k); if (!x.rings[k] || x.rings[k].size < a.byteLength) x.rings[k] = buffer(this.d, a, F.STORAGE); else this.d.queue.writeBuffer(x.rings[k], 0, a); this.d.queue.writeBuffer(x.uni[k], 0, this.uniforms(x, k, first)); } x.groups = null; }
+  /** Fill both pages of a disc's flow for its present time, with coarser levels. */
+  bakeFlow(p, x) {
+    const { d } = this, view = (page, m) => this.flow.createView({ dimension: '2d', baseArrayLayer: page, arrayLayerCount: 1, baseMipLevel: m, mipLevelCount: 1 });
+    x.groups ??= [0, 1].map(k => [d.createBindGroup({ layout: this.pFlow.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: x.uni[k] } }, { binding: 1, resource: this.loop.createView({ dimension: '2d-array' }) }, { binding: 2, resource: this.rep }, { binding: 3, resource: { buffer: x.rings[k] } }, { binding: 4, resource: view(2 * x.i + k, 0) }] }),
+      ...Array.from({ length: this.mips - 1 }, (_, m) => d.createBindGroup({ layout: this.pHalve.getBindGroupLayout(0), entries: [{ binding: 2, resource: this.rep }, { binding: 4, resource: view(2 * x.i + k, m + 1) }, { binding: 6, resource: view(2 * x.i + k, m) }] }))]);
+    for (const g of x.groups) { p.setPipeline(this.pFlow); p.setBindGroup(0, g[0]); p.dispatchWorkgroups(Math.ceil(this.cols / 8), Math.ceil(this.flowRows / 8)); p.setPipeline(this.pHalve); for (let m = 1; m < this.mips; m++) { p.setBindGroup(0, g[m]); p.dispatchWorkgroups(Math.max(1, Math.ceil((this.cols >> m) / 8)), Math.max(1, Math.ceil((this.flowRows >> m) / 8))); } }
+  }
+
+  /** Records. at: centre in scene units from the scene's origin; size: scene units a unit of the object. */
+  layer(x, { at = [0, 0, 0], size = x.unit, X = [1, 0, 0], Y = [0, 1, 0], total = [0, 0, 0], spread = 0 } = {}) {
+    const { P, unit: u } = x, r = new Float32Array(4 * ROWS), w = TAU * 5.2 / 1;
+    r.set([...at.map(v => v / size), 1, ...X, size, ...Y, 1.25 * P.rd / u, ...total, spread, P.rd / u, P.rin / u, P.hr, P.tau, P.tex, P.heat, P.dtex, .26, P.lit, P.spot_T, P.line, x.t % TAU, x.i, 2 * x.i, 2 * x.i, x.steep, x.low, 1 / x.span, TAU / this.cols, 0, P.bh > 0 ? P.M / u : 0]); void w; return r;
+  }
+  bricks({ at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
+    const h = this.jet, r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => h.total[0] * colours[0][c] + h.total[1] * colours[1][c] + h.total[2] * colours[2][c] + h.total[3 + c] * tint[c]);
+    r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...g, Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); return r;
+  }
+  sheet(i, { at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours }) {
+    const s = this.shells[i], r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => colours[0][c] + colours[1][c]);
+    r.set([...at.map(v => v / size), 3, ...X, size, ...Y, 1.04 * s.most, ...g, s.mean / Math.sqrt(3), s.mean, s.least, s.most, .002, ...colours[0], 0, ...colours[1], 0, i, s.n, 0, 0]); return r;
+  }
+  /** cam: eye f r u pix w h. Which objects each tile of 16 pixels must look at is found here, nearest first. */
+  view(cam, records, { step = 1, cut = .004, cubic = 1, every = 1, steps = {} } = {}) {
+    const { d } = this, w = Math.ceil(cam.w / every), h = Math.ceil(cam.h / every), pix = cam.pix * every, tw = Math.ceil(w / 16), th = Math.ceil(h / 16), lists = Array.from({ length: tw * th }, () => []); void steps;
+    const order = records.map((r, i) => { const rel = [0, 1, 2].map(k => r[k] * r[7] - cam.eye[k]), z = dot(rel, cam.f); return { i, z, rel, R: r[11] * r[7] }; }).sort((a, b) => a.z - b.z);
+    for (const { i, z, rel, R } of order) {
+      let x0 = 0, x1 = tw - 1, y0 = 0, y1 = th - 1;
+      if (z > 1.05 * R) { const q = R / Math.sqrt(z * z - R * R) * 1.15 + 5 * pix, x = dot(rel, cam.r) / z, y = -dot(rel, cam.u) / z; x0 = Math.max(0, Math.floor(((x - q) / pix + w / 2) / 16)); x1 = Math.min(tw - 1, Math.floor(((x + q) / pix + w / 2) / 16)); y0 = Math.max(0, Math.floor(((y - q) / pix + h / 2) / 16)); y1 = Math.min(th - 1, Math.floor(((y + q) / pix + h / 2) / 16)); }
+      else if (z < -R) continue;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lists[y * tw + x].push(i);
+    }
+    const jobs = []; lists.forEach((l, t) => { for (let k = 0; k < l.length || k === 0 && false; k += 6) jobs.push([t % tw, Math.floor(t / tw), l.slice(k, k + 6), k]); });
+    const a = new Uint32Array(8 * Math.max(1, jobs.length)); jobs.forEach(([x, y, l, k], q) => { a.set([x | y << 12 | (k ? 1 << 31 : 0), l.length, ...l], 8 * q); });
+    const all = new Float32Array(4 * ROWS * records.length); records.forEach((r, i) => all.set(r, 4 * ROWS * i));
+    const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, records.length, step, cut, cubic, 1);
+    if (!this.out || this.outN !== w * h) { this.out?.destroy(); this.out = d.createBuffer({ size: 32 * w * h, usage: F.STORAGE | F.COPY_SRC | F.COPY_DST }); this.outN = w * h; this.bind = null; }
+    for (const [k, v] of [['rec', all], ['tiles', a]]) if (!this[k] || this[k].size < v.byteLength) { this[k] = buffer(d, v, F.STORAGE); this.bind = null; } else d.queue.writeBuffer(this[k], 0, v);
+    d.queue.writeBuffer(this.frame, 0, f); this.jobs = jobs.length; this.size = [w, h];
+    this.bind ??= d.createBindGroup({ layout: this.pMarch.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), { buffer: this.tiles }, { buffer: this.out }].map((resource, binding) => ({ binding, resource })) });
+  }
+  march(p) { p.setPipeline(this.pMarch); p.setBindGroup(0, this.bind); for (let j = 0; j < this.jobs; j += 65535) p.dispatchWorkgroups(Math.min(65535, this.jobs - j), 1); }
+  async read() { const { d } = this, r = d.createBuffer({ size: this.out.size, usage: F.MAP_READ | F.COPY_DST }), e = d.createCommandEncoder(); e.copyBufferToBuffer(this.out, 0, r, 0, r.size); d.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ); const a = new Float32Array(r.getMappedRange().slice(0)); r.destroy(); return a; }
+}
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+// The half-size loop keeps means of texel pairs, whose middle lies half a full texel further round.
+const dimsShift = o => o.loopDims[2] === 512 ? -.5 / 1024 : 0;
+export const camera = (eye, at, fov, w, h, up = [0, 0, 1]) => {
+  const n = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], f = n(at.map((v, i) => v - eye[i])), r = n(X(f, up)); return { eye, f, r, u: X(r, f), pix: 2 * Math.tan(fov * Math.PI / 360) / w, w, h };
+};
+export const LINES = [[1, .035, .16], [1, .09, .02], [.1, 1, .62]];

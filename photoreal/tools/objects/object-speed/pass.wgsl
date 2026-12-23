@@ -1,0 +1,26 @@
+// The object pass: one workgroup a tile of 16 x 16 rays, only tiles that hold an object. Objects in a tile are met nearest first.
+// Out, eight floats a ray: light r g b, depth of the light; what still shows behind r g b, and for the checks reads + places / 4096.
+@group(0) @binding(11) var<storage, read> tiles: array<array<u32, 8>>;
+@group(0) @binding(12) var<storage, read_write> result: array<vec4f>;
+@compute @workgroup_size(16, 16)
+fn main(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u) {
+  let job = tiles[wg.x];
+  let at = 16u * vec2u(job[0] & 0xfffu, (job[0] >> 12u) & 0xfffu) + l.xy;
+  if (f32(at.x) >= om.width || f32(at.y) >= om.height) { return; }
+  let i = 2u * (at.x + at.y * u32(om.width));
+  let dir = om_ray(vec2f(at) + 0.5);
+  var c = vec3f(0.0);
+  var tr = vec3f(1.0);
+  var t = vec2f(0.0);
+  for (var k = 0u; k < job[1]; k++) {
+    let hit = om_object(job[2u + k], om.eye, dir);
+    let add = tr * hit.c;
+    let w = om_lum(add);
+    c += add;
+    t += vec2f(w * hit.t, w);
+    tr *= hit.tr;
+    if (max(tr.x, max(tr.y, tr.z)) < om.cut) { break; }
+  }
+  result[i] = vec4f(c, select(0.0, t.x / max(t.y, 1e-30), t.y > 0.0));
+  result[i + 1u] = vec4f(tr, om_reads + om_places / 4096.0);
+}

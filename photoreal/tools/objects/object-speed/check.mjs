@@ -1,0 +1,21 @@
+// node check.mjs DIR: reads DIR/jobs.json, draws each job in software WebGPU, writes DIR/<i>.f32 and <i>.json. Called by run.py.
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module';
+export const HERE = path.dirname(new URL(import.meta.url).pathname), SH = path.join(HERE, '../../../src/shaders/photometric/volume');
+const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wgsl': 'text/plain', '.bin': 'application/octet-stream' };
+export const serve = port => new Promise(ok => { const s = http.createServer((q, r) => { const u = path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^\/+/, ''), f = u === 'march.wgsl' ? SH + '/object-march.wgsl' : u === 'bake.wgsl' ? SH + '/object-bake.wgsl' : path.join(HERE, u || 'timing.html'); if (!f.startsWith(HERE) && !f.startsWith(SH) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPE[path.extname(f)] ?? 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(port, '127.0.0.1', () => ok(s)); });
+if (process.argv[1] === new URL(import.meta.url).pathname) {
+  const { chromium } = createRequire(import.meta.url)('playwright'), dir = process.argv[2], { make, jobs } = JSON.parse(fs.readFileSync(dir + '/jobs.json')), s = await serve(0);
+  const b = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium', args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--use-vulkan=swiftshader'] }), p = await b.newPage(); p.setDefaultTimeout(600000); let bad = 0;
+  p.on('console', m => { const t = m.text(); console.log(t.slice(0, 600)); if (/^(GPU|WGSL)/.test(t)) bad++; }); p.on('pageerror', e => { console.log(String(e.stack ?? e).slice(0, 800)); bad++; });
+  await p.goto(`http://127.0.0.1:${s.address().port}/check.html`); await p.evaluate(() => window.ready);
+  await p.evaluate(async m => { window.S = await O.Objects.make(dev, './', { count: true, ...m }); }, make);
+  for (const [i, j] of jobs.entries()) {
+    const r = await p.evaluate(async j => {
+      const t0 = performance.now(), d = dev; for (const x of S.discs) S.turn(x, j.t ?? 0);
+      const recs = j.objects.map(o => o.kind === 'layer' ? S.layer(S.discs[o.i ?? 0], o) : o.kind === 'bricks' ? S.bricks(o) : S.sheet(o.i ?? 0, o)); S.view(j.cam, recs, j.set ?? {});
+      const e = d.createCommandEncoder(); e.clearBuffer(S.out); const p = e.beginComputePass(); if (j.objects.some(o => o.kind === 'layer')) for (const x of S.discs) S.bakeFlow(p, x); S.march(p); p.end(); d.queue.submit([e.finish()]);
+      const a = await S.read(), b = new Uint8Array(a.buffer); let q = ''; for (let k = 0; k < b.length; k += 32768) q += String.fromCharCode(...b.subarray(k, k + 32768)); return { data: btoa(q), w: S.size[0], h: S.size[1], ms: Math.round(performance.now() - t0) };
+    }, j); fs.writeFileSync(`${dir}/${i}.f32`, Buffer.from(r.data, 'base64')); fs.writeFileSync(`${dir}/${i}.json`, JSON.stringify({ w: r.w, h: r.h, ms: r.ms })); if (bad) break;
+  }
+  await b.close(); s.close(); process.exit(bad ? 1 : 0);
+}
