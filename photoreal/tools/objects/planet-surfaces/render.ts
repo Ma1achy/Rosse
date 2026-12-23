@@ -53,7 +53,7 @@ export class Scene {
     this.wet = g <= s; return Math.max(g, s);
   }
   /** Slope, over some metres, of ground near enough for its walls to have a shape of their own; 0 elsewhere. Sets `rock`. */
-  rock: Rock = ROCKS.bedded!; wallAt = -1; solid: boolean; /** pixel size, m, above which walls are plain */ fine = 2.4;
+  rock: Rock = ROCKS.bedded!; wallAt = -1; solid: boolean; /** pixel size, m, above which walls are plain */ fine = 3.2;
   wall(p: V3, fp: number): number {
     if (!this.solid || fp > this.fine) return 0; let s = this.surf.slope(p, this.wallAt); if (s <= 0.66) return 0; if (this.w.kind === 'lava') s = Math.min(s - 0.25, 1.1);
     if (this.w.kind === 'earth') { this.surf.channels(p, 8, WC); this.rock = WC[C.ice]! > 0.5 ? ROCKS.ice! : WC[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!; if (WC[C.d]! > 0.3) return 0; } return s;

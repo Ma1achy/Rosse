@@ -67,7 +67,7 @@ export function blur(a: Float64Array, w: number, r: number): Float64Array {
 export const stage: Record<string, number> = {};
 let clock = 0; const tick = (k: string) => { const t = performance.now(); if (k) stage[k] = (stage[k] ?? 0) + t - clock; clock = t; };
 export class Land {
-  keep = 45; s: Source; maps = new Map<string, Map2>(); globe: Globe; log: (t: string) => void;
+  keep = 80; s: Source; maps = new Map<string, Map2>(); globe: Globe; log: (t: string) => void;
   store: Keep | null;
   constructor(s: Source, N = 384, log: (t: string) => void = () => {}, store: Keep | null = null) { this.s = s; this.log = log; this.store = store; this.globe = new Globe(s, N, log, store); }
 
@@ -221,7 +221,7 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
     if (s.sea) { S.base = 0.1; for (let c = 0; c < N; c++) if (h[c]! <= 0 && S.f.fix[c] !== 2) S.f.fix[c] = 1; }      // the sea is up
     const again = () => { S.route(); S.gather(inflow, load); };
     if (parent && L <= 9) { again(); glaciers(site, S, s.cooling); tick('ice'); again(); for (let c = 0; c < N; c++) if (h[c]! > 0 && S.fill[c]! > h[c]! + 40) h[c] = S.fill[c]! - 40; }
-    else if (L > 9) for (let c = 0; c < N; c++) { const u = u0 + (c % n) * step, v = v0 + ((c / n) | 0) * step, q = this.hold(L - 3, f, u, v); let t = 0, g = 0; for (let k = 0; k < q.n; k++) { t += q.w[k]! * bilinear(q.m[k]!.ice, SIDE, q.x[k]!, q.y[k]!); g += q.w[k]! * bilinear(q.m[k]!.h, SIDE, q.x[k]!, q.y[k]!); } if (t > 1) ice[c] = Math.max(0, g + t - h[c]!); }
+    else if (L > 9) for (let c = 0; c < N; c++) { const u = u0 + (c % n) * step, v = v0 + ((c / n) | 0) * step, q = this.hold(L - 3, f, u, v); let t = 0, g = 0; for (let k = 0; k < q.n; k++) { t += q.w[k]! * bilinear(q.m[k]!.ice, SIDE, q.x[k]!, q.y[k]!); g += q.w[k]! * bilinear(q.m[k]!.h, SIDE, q.x[k]!, q.y[k]!); } ice[c] = Math.max(0, Math.min(g + t - h[c]!, 2.2 * t)); }      // thins to nothing where the coarser map's ice does: no wall at its edge
     if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.008, L === 6 ? 8e9 : 4e8, inflow); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; if (L >= 12) scree(site, S); }
     tick('rivers and mouths'); if (s.sea) shelf(site); tick('shelf');
     const out: Map2 = { level: L, f, i, j, dx, n, step, u0, v0, h: Float32Array.from(h), A: Float32Array.from(S.A), rec: S.rec, U: Float32Array.from(S.Q, (x, c) => x / S.A[c]!), water, arm, ice, fresh, past: Float32Array.from(site.past), now: Float32Array.from(site.now), seconds: 0 };

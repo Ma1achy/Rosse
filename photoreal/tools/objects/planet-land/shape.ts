@@ -154,12 +154,14 @@ export function scree(s: Site, S: Solver): void {
   for (let k = S.count - 1; k >= 0; k--) {
     const i = S.order[k]!; if (S.f.fix[i]) continue; const r = S.rec[i]!, steep = (h[i]! - h[r]!) / S.len[i]!; if (steep > 0.8) cliff[i]! += s.cell; if (cliff[i]! <= 0) continue;
     if (steep > 0.6) { if (!S.f.fix[r]) cliff[r]! += cliff[i]!; continue; }
-    if (cliff[i]! > 900 && S.A[i]! < 2.5e6 && s.water[i]! < 0.2 && s.ice[i]! < 3) { z[i] = h[i]! + Math.min(34, 0.2 * Math.sqrt(cliff[i]!)); any = true; }
+    if (cliff[i]! > 900 && S.A[i]! < 2.5e6 && s.water[i]! < 0.2 && s.ice[i]! < 1) { z[i] = h[i]! + Math.min(34, 0.2 * Math.sqrt(cliff[i]!)); any = true; }
   }
   if (!any) return; const drop = new Float64Array(n), ax = TALUS * st, di = ax * Math.SQRT2, kn = ax * Math.sqrt(5); for (let i = 0; i < n; i++) drop[i] = 1 + 0.07 * noise((i % W + s.gx) * st / 90, ((i / W | 0) + s.gy) * st / 90, 0.5, s.seed + 21);
   // two sweeps with sixteen neighbours: distances right to 3 %, so cones are round
   const N: [number, number, number][] = [[-1, 0, ax], [0, -1, ax], [-1, -1, di], [1, -1, di], [-2, -1, kn], [-1, -2, kn], [1, -2, kn], [2, -1, kn]];
   for (const g of [1, -1]) for (let q = 0; q < n; q++) { const i = g > 0 ? q : n - 1 - q, x = i % W, y = (i / W) | 0; if (x < 2 || y < 2 || x > W - 3 || y > H - 3) continue; let v = z[i]!; for (const [a, b, d] of N) { const t = z[i + g * (b * W + a)]! - d * drop[i]!; if (t > v) v = t; } z[i] = v; }
-  for (let i = 0; i < n; i++) if (!S.f.fix[i] && z[i]! > h[i]! + 0.3 && s.water[i]! < 0.2 && s.ice[i]! < 3) { const up = z[i]! - h[i]!; h[i] = z[i]!; s.fresh[i] = Math.max(s.fresh[i]!, 0.9 * smooth(0.3, 2.5, up)); }
+  // The heap thins to nothing on ground too steep to hold it, and is never thicker than its cliff can fill; over the edge of a glacier it runs on as cover on the ice.
+  const rest = new Float32Array(n); for (let i = W + 1; i < n - W - 1; i++) rest[i] = smooth(1.3, 0.8, Math.hypot(h[i + 1]! - h[i - 1]!, h[i + W]! - h[i - W]!) / (2 * st));
+  for (let i = 0; i < n; i++) { if (S.f.fix[i]) continue; const over = z[i]! - h[i]! - s.ice[i]!; if (over <= 0.05) continue; const up = 80 * (1 - Math.exp(-over / 80)) * rest[i]! * (1 - sat(s.water[i]!)); h[i] = h[i]! + up; s.fresh[i] = Math.max(s.fresh[i]!, 0.9 * smooth(0.3, 2.5, up)); }
 }
 void sat;

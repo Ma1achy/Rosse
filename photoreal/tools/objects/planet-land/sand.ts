@@ -15,11 +15,12 @@ import { flat } from '../terrain/noise.ts';
 export const sand = { h: 0, lee: 0, up: 0, trough: 0, coarse: 0, lost: 0 };
 /** Height, slip face, way up and full height of the last dune asked for. */
 export const one = { z: 0, lee: 0, up: 0, H: 0 };
-const phase = (X: number, Y: number, L: number, s: number) => X / L + 0.75 * flat(X / (8 * L), Y / (4.2 * L), s) + 0.2 * flat(X / (2.6 * L), Y / (1.5 * L), s + 1);
+const phase = (X: number, Y: number, L: number, s: number) => X / L + 0.75 * flat(X / (8 * L), Y / (4.2 * L), s) + 0.27 * flat(X / (2.7 * L), Y / (1.25 * L), s + 1);
 /** One train of dunes, crests across X. Sets `one`. tall: height over the usual. */
 export function train(X: number, Y: number, L: number, tall: number, s: number): void {
   const e = 0.03 * L, p = phase(X, Y, L, s), gx = (phase(X + e, Y, L, s) - p) / e, gy = (phase(X, Y + e, L, s) - p) / e, span = 1 / Math.max(Math.hypot(gx, gy), 0.35 / L), t = p - Math.floor(p);
-  const A = sat(0.74 + 0.3 * flat(X / (2.9 * L), Y / (1.9 * L), s + 2)), H = L * RISE * tall * A, lee = Math.min(0.5, H / (REPOSE * span) + 1e-6); one.H = H;
+  const A = sat(0.62 + 0.42 * flat(X / (2.2 * L), Y / (1.6 * L), s + 2)),      // crests rise, sink and end: linked crescents, not lines
+     H = L * RISE * tall * A, lee = Math.min(0.5, H / (REPOSE * span) + 1e-6); one.H = H;
   if (t < 1 - lee) { const u = t / (1 - lee); one.up = u; one.lee = 0; one.z = H * (0.5 * u * u * (3 - 2 * u) + 0.5 * u * u); }
   else { one.up = 1; one.lee = 1; one.z = H * (1 - (t - 1 + lee) / lee); }
 }

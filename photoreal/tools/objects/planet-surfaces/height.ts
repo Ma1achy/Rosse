@@ -11,7 +11,7 @@ import { windEast } from './climate.ts';
 import { gullies, lostSlope } from '../planet-land/detail.ts';
 import { COVER, lattice, stands } from '../planet-land/rocks.ts';
 import { sand as SAND, sea as sandSea } from '../planet-land/sand.ts';
-import { coneShare, hull, yardangs } from '../planet-land/forms.ts';
+import { type Cone, coneShare, hull, volcanoes, yardangs } from '../planet-land/forms.ts';
 import { cell2, cells2, crust, plain } from '../planet-land/lavafield.ts';
 import { type Floor, floorAt, top as FLOOR } from '../terrain/floor.ts';
 import { flat } from '../terrain/noise.ts';
@@ -42,7 +42,7 @@ const lands = new Map<World, Land>();
 export const landOf = (w: World): Land => {
   let l = lands.get(w); if (!l) { l = new Land(earthSource(w), 384, () => {}, new Store(new URL('../planet-land/.cache', import.meta.url).pathname, w.name.toLowerCase().replace(/\W+/g, '-'))); lands.set(w, l); } return l;
 };
-const MG: MapGround = { h: 0, A: 0, water: 0, arm: 0, ice: 0, fresh: 0, Aw: 0, broad: 0, dx: 1, slope: 0, g: [0, 0, 0] };
+const MG: MapGround = { h: 0, A: 0, water: 0, arm: 0, ice: 0, fresh: 0, Aw: 0, broad: 0, dx: 1, slope: 0, g: [0, 0, 0] }, MG2: MapGround = { ...MG, g: [0, 0, 0] };
 const LEVELS = 6;
 const RELIEF = [1500, 1300, 850, 520, 300, 170];                       // m of valley depth per level on full mountains at 1 g (ours)
 
@@ -85,7 +85,7 @@ const downwind = (d: V3, R: number, east: number) => { const lat = Math.asin(cla
 /** Small stones of a dry plain, below what is drawn as solids: the shared floor. */
 const PEBBLES: Record<string, Floor> = { mars: { stone: 0.07, cover: 0.3, sharp: 0.75, wash: 0, shrub: 0, shrubs: 0, tuft: 0, rough: 0.012, seed: 40 }, earth: { stone: 0.09, cover: 0.3, sharp: 0.5, wash: 0, shrub: 0, shrubs: 0, tuft: 0, rough: 0.05, seed: 41 } };
 export class Patch {
-  w: World; texel: number; craters: Crater[] = []; links: Node[][] = []; arcs: Arc[] = []; bumps: Bump[] = [];
+  w: World; texel: number; cones: Cone[] = []; craters: Crater[] = []; links: Node[][] = []; arcs: Arc[] = []; bumps: Bump[] = [];
   constructor(w: World, centre: V3, rad: number, texel: number) {
     prepare(w); this.w = w; this.texel = texel;
     const c = scale(centre, w.R / len(centre));
@@ -101,6 +101,7 @@ export class Patch {
       for (let n = 0; n < top; n++) this.links.push(r.spacing(n) > 2.5 * texel ? r.near(n, c, rad * 1.1 + r.spacing(n) * 0.3) : []);
     }
     if (w.kind === 'ice') this.cracks(c, rad);
+    if (w.kind === 'earth') this.cones = volcanoes(w).filter(k => len(sub(k.c, c)) < rad + 1.2 * k.r);
     const o = new Float64Array(FIELDS); macro(w, unit(c), o);
     this.stones(c, rad, o);
   }
@@ -176,14 +177,15 @@ export class Patch {
     };
     switch (w.kind) {
       case 'earth': {
-        const land = landOf(w), g = ground(land, d, texel, MG), slope = len(g.g), sand = m[F.sand]!; let talus = 0; h = g.h;
-        const inp = land.inputs(d);
+        const land = landOf(w), g = ground(land, d, texel, MG), sand = m[F.sand]!; let talus = 0; h = g.h;
+        if (sand > 0.03 && h > 0 && texel < 200) { const { water, ice } = g, low = ground(land, d, 420, MG2); if (low.h > 0) { const k = smooth(0.03, 0.3, sand) * (1 - sat(water)) * (1 - smooth(2, 25, ice)); h = mix(h, low.h, k); for (let q = 0; q < 3; q++) g.g[q] = mix(g.g[q]!, low.g[q]!, k); g.broad = mix(g.broad, low.broad, k); g.A = mix(g.A, 0, k); } }      // a sand sea buries the valleys beneath it
+        const inp = land.inputs(d), slope = len(g.g);
         if (h > 0) {
           const icy = smooth(2, 25, g.ice); talus = smooth(0.25, 0.6, g.fresh) * smooth(0.35, 0.5, slope) * (1 - icy); const sharp = (1 - 0.85 * sand) * (1 - icy) * (1 - 0.93 * talus), wet = g.water;
           h += gullies(p, d, g.g, Math.min(4.5 * g.dx, 260), texel, 1.2, s + 100, sharp * (1 - wet) * (1 + 0.9 * inp.arid) * smooth(0.06, 0.3, g.broad)); lost.v += lostSlope;
           // beds: hard ones stand out of steep ground
           const col = column(s), y = h - fold(p, inp.along, inp.strain, s), b = col.beds[bedAt(col, y)]!, soft = 1 - inp.crystal, on = shown(30, texel) * smooth(0.45, 0.8, slope) * smooth(0.12, 0.4, g.broad) * soft * (1 - icy); if (on > 0) h += on * 9 * (b.hard - 0.6) * smooth(0, 3, Math.min(b.top - ((y % 3072) + 3072) % 3072, ((y % 3072) + 3072) % 3072 - b.top + b.thick));
-          const vol = land.s.cones.length && texel < 2e4 ? coneShare(land.s.cones, p) : 0; c[C.tint] = b.tint + 2 * vol * smooth(0.1, 0.3, vol); c[C.crystal] = Math.max(inp.crystal, smooth(0.1, 0.3, vol));
+          const vol = this.cones.length ? coneShare(this.cones, p) : 0; c[C.tint] = b.tint + 2 * vol * smooth(0.1, 0.3, vol); c[C.crystal] = Math.max(inp.crystal, smooth(0.1, 0.3, vol));
           h += fbm(p, 22, 0.06 + 1.9 * smooth(0.35, 1.0, slope) * smooth(0.05, 0.3, g.broad) * sharp, 0.8, texel, s + 130, 0.01);
           { const rocky = smooth(0.3, 0.7, g.broad) * smooth(0.2, 0.5, slope) * sharp * (1 - 0.7 * wet) * (0.35 + 0.65 * Math.max(inp.crystal, 0.6 * inp.arid)); if (rocky > 0.02) h += rocky * ridges(p, 210, 15, 0.82, texel, s + 170, 3); }      // buttresses and chutes of bare rock
           downwind(d, w.R, windEast(d[2], 1) >= 0 ? 1 : -1);
