@@ -5,7 +5,8 @@ APPROXIMATE: ring particles by a power-law phase curve plus the slab solution fo
 import numpy as np
 from dataclasses import dataclass, field
 from numba import njit, prange
-import slab
+import slab, structure as ST
+from scene_noise import _h, vn2, vn3
 from globe import xyz, screen, LAM, PHASES, NU, NV
 RS = .004652                                                          # solar radius in au
 
@@ -54,22 +55,6 @@ def _at(c, x):
 def box(c0, r, w, r0, dr, n, outside):
     """Mean over [r - w/2, r + w/2] of a table stored as a running sum."""
     w = max(w, dr); a, b = _span(r, w, r0, dr, n); q = (b - a) * dr / w; return (_at(c0, b) - _at(c0, a)) / w + outside * (1 - q)
-
-@njit(cache=True, fastmath=True)
-def _h(i, j, s): n = (i * 374761393 + j * 668265263 + s * 1442695041) & 0xffffffff; n = ((n ^ (n >> 13)) * 1274126177) & 0xffffffff; return (n ^ (n >> 16)) / 4294967295.
-@njit(cache=True, fastmath=True)
-def vn2(x, y, s, wrap=0):
-    """Smooth value noise, -1 to 1. wrap: period along x."""
-    i, j = int(np.floor(x)), int(np.floor(y)); f, g = x - i, y - j; f = f * f * f * (f * (6 * f - 15) + 10); g = g * g * g * (g * (6 * g - 15) + 10); a, b = (i % wrap, (i + 1) % wrap) if wrap else (i, i + 1)
-    return ((_h(a, j, s) * (1 - f) + _h(b, j, s) * f) * (1 - g) + (_h(a, j + 1, s) * (1 - f) + _h(b, j + 1, s) * f) * g) * 2 - 1
-@njit(cache=True, fastmath=True)
-def vn3(x, y, z, s, oc):
-    o = 0.; a = 1.
-    for k in range(oc):
-        i, j, l = int(np.floor(x)), int(np.floor(y)), int(np.floor(z)); f, g, h = x - i, y - j, z - l; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); h = h * h * (3 - 2 * h); v = 0.
-        for q in range(8): e, m, n = q & 1, q >> 1 & 1, q >> 2; v += (f if e else 1 - f) * (g if m else 1 - g) * (h if n else 1 - h) * _h(i + e, (j + m) * 57 + (l + n) * 7919, s + k)
-        o += a * (2 * v - 1); a *= .55; x *= 2.07; y *= 2.07; z *= 2.07
-    return o
 
 @njit(cache=True, fastmath=True)
 def pits(x, y, z, seed, px):
@@ -193,14 +178,21 @@ def eval_sheet(sh, mus, mu, r, w, face):
 def ring_light(sh, mus, cn, power, surge, kind, par, x, y, vx, vy, vz, s, w, t):
     """At a crossing: transmission toward the eye and light sent to it (star only, without shadows). v: unit vector to the eye."""
     r = np.sqrt(x * x + y * y); phi = np.arctan2(y, x); mu = max(abs(vz), 1e-4); face = 0 if vz * s[2] > 0 else 1; ca = vx * s[0] + vy * s[1] + vz * s[2]
-    r1, g = modulate(kind, r, phi, w, par); o = eval_sheet(sh, mus, mu, r1, w, face); wd = sh[7]; B = pbig(ca, cn, power, surge); D = pdust(ca)
+    r1, g = modulate(kind, r, phi, w, par); spoke = 0.; up = 1.
+    if kind == 1 and w < 3e-3:                                          # Saturn's structure at middle distance (km inside)
+        a_, b_, c_, spoke = ST.form(r * ST.R_S, phi, w * ST.R_S, t); r1 += a_ / ST.R_S - r; g *= np.exp(b_)
+        if c_ != 0. or (abs(s[2]) < .12 and ST.tall(r * ST.R_S)): up = ST.relief(r * ST.R_S, phi, w * ST.R_S, s, c_, t)
+    o = eval_sheet(sh, mus, mu, r1, w, face); wd = sh[7]; B = pbig(ca, cn, power, surge); D = pdust(ca)
     T = o[0]; X = o[1] * B + o[4] * D * wd[0] + o[5]; Y = o[2] * B + o[4] * D * wd[1] + o[6]; Z = o[3] * B + o[4] * D * wd[2] + o[7]
+    if up != 1.: X *= up; Y *= up; Z *= up
     if g != 1.: T = max(T, 1e-9)**g; k = (1 - T) / max(1 - o[0], 1e-9) if o[0] < 1 - 1e-9 else g; X *= k; Y *= k; Z *= k
     if kind == 4:                                                       # sheared clumps act on depth: scale by how light saturates
         q = 1.25 * clumps(r, phi, w, t) - 1.0; g = np.exp(q); T1 = max(T, 1e-6)**g; k = (1 - T1) / max(1 - T, 1e-6) if face == 0 else g * T1 / max(T, 1e-6); k = min(k, 6.); X *= k; Y *= k; Z *= k; T = T1
     i = int((r - sh[0]) / sh[1])
     if 0 <= i < sh[2] and sh[6][i] > 0:                                 # leaning wakes: two-fold change round the ring, fading as the eye climbs
         along = (-y * vx + x * vy) / r; out = (x * vx + y * vy) / r; h = np.sqrt(along * along + out * out) + 1e-9; a = np.arctan2(along, out) - np.radians(68); m = sh[6][i] * np.cos(2 * a) * min(1., .45 / max(mu, .2)); k = 1 + .22 * m * (1 if face == 0 else -1); X *= k; Y *= k; Z *= k; T = max(T, 1e-9)**(1 + .3 * m)
+    if spoke > 0:                                                       # spokes: dust over the lit face darkens it from behind the Sun's side and shines against the light
+        m0 = max(abs(s[2]), .02); e = np.exp(-spoke * (1 / mu + 1 / m0)); a = spoke / mu * D / 4 * .9; f = 1. if face == 0 else .5; X = X * e + a * f; Y = Y * e + a * f; Z = Z * e + a * f; T *= np.exp(-spoke / mu)
     return T, X, Y, Z
 
 @njit(cache=True, fastmath=True)
@@ -246,7 +238,7 @@ def ringshine(a_, c0_, c1_, b0_, b1_, w0_, w1_, d_, p0_, p1_, mus, cn, power, su
                     if m <= 0 or abs(c) < 1e-6: continue
                     S = planet_shadow(x, y, 0., s, inv, theta, H)
                     if S < 1e-4: continue
-                    T, p0, p1, p2 = ring_light(sh, mus, cn, power, surge, kind, par, x, y, -a / d, -b / d, -c / d, s, dr, t); w = S * m * abs(c) / d / d2 * r * dr * da / np.pi; E[q, h, 0] += w * p0; E[q, h, 1] += w * p1; E[q, h, 2] += w * p2
+                    T, p0, p1, p2 = ring_light(sh, mus, cn, power, surge, kind, par, x, y, -a / d, -b / d, -c / d, s, max(dr, 3.1e-3), t); w = S * m * abs(c) / d / d2 * r * dr * da / np.pi; E[q, h, 0] += w * p0; E[q, h, 1] += w * p1; E[q, h, 2] += w * p2
     return E
 @njit(parallel=True, cache=True, fastmath=True)
 def planetshine(M, TB, ph, s, inv, gain, warm, nr, na, rin, rout, nl, nh):

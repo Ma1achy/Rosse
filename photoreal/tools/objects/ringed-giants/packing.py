@@ -7,7 +7,7 @@ EXACT: no two bounding balls overlap by more than the stated contact depth. APPR
 import numpy as np, os, hashlib
 from numba import njit
 from scene import vn3
-CONTACT = .93                                                         # two pieces touch when centres are this share of the summed radii apart: lumps reach .86 to 1 of the ball
+CONTACT = .88                                                         # two pieces touch when centres are this share of the summed radii apart: lumps reach .7 to 1 of the ball
 def radii(rng, area, a, b, q):
     """Radii from n(r) ~ r^-q between a and b until their cross-sections add to `area`, largest first."""
     m2 = (b**(3 - q) - a**(3 - q)) / (3 - q) / ((b**(1 - q) - a**(1 - q)) / (1 - q)) if abs(q - 3) > 1e-6 else np.log(b / a) / ((b**-2. - a**-2.) / -2.)
@@ -60,7 +60,7 @@ def trim(P, L, st, it, cs, nz, contact):
 class Tile:
     """pack: arrays for the tracer. tau: depth of the full block; its pieces are thinned to the depth asked for."""
     def __init__(s, seed, L, a, b, q, tau, sig, cs, grow=.6, steps=50):
-        s.L, s.cs, s.tau = L, cs, tau; key = hashlib.md5(repr((seed, L, a, b, q, tau, sig, cs, grow, steps, CONTACT, 5)).encode()).hexdigest()[:12]; fn = os.path.join(os.environ.get('ROSSE_GIANT_CACHE', '/tmp'), f'tile-{key}.npz')
+        s.L, s.cs, s.tau = L, cs, tau; key = hashlib.md5(repr((seed, L, a, b, q, tau, sig, cs, grow, steps, CONTACT, 6)).encode()).hexdigest()[:12]; fn = os.path.join(os.environ.get('ROSSE_GIANT_CACHE', '/tmp'), f'tile-{key}.npz')
         if os.path.exists(fn): z = np.load(fn); s.P, s.rank, s.st, s.it, s.nz, s.z0, s.worst = z['P'], z['rank'], z['st'], z['it'], int(z['nz']), float(z['z0']), float(z['worst']); return
         g = np.random.default_rng(seed); r = radii(g, tau * L * L, a, b, q); n = r.size; P = np.zeros((n, 4)); P[:, 3] = r; P[:, :2] = g.uniform(0, L, (n, 2)); P[:, 2] = np.clip(g.normal(0, 1, n), -2, 2) * sig
         for i in range(1, n):                                          # most small pieces start on the skin of a larger one: loose heaps
