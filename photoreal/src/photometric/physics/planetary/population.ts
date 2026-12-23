@@ -8,6 +8,10 @@ import { mix, nebulaClass, rnd, PN_MAX_PC, type NebulaKind } from './shape';
 
 /** Nebulae per solar mass of stars: 3.4-4.8e-7 [M], the local density over the local surface density. */
 export const PN_PER_MSUN = 4.1e-7;
+/** Red ellipticals have 5-7 times fewer per unit of light than spirals (Buzzoni+2006 ABS). Share left in a pure spheroid. */
+export const PN_IN_SPHEROIDS = 1 / 6;
+/** Nebulae per solar mass for a bulge share: the spiral's rate up to 0.6, the elliptical's from 0.9 [A: where between]. */
+export const pnPerMsun = (bulge: number) => { const x = Math.min(1, Math.max(0, (bulge - 0.6) / 0.3)); return PN_PER_MSUN * (1 - (1 - PN_IN_SPHEROIDS) * x * x * (3 - 2 * x)); };
 /** Exponential heights, kpc: bipolar nebulae come from heavier, younger stars [R]. */
 export const PN_HEIGHT: Record<NebulaKind, number> = { bipolar: 0.285, round: 0.424, elliptical: 0.424, multipolar: 0.424 };
 /**
@@ -50,7 +54,7 @@ export interface PnPopulation { count: number; data: Float32Array; ids: Uint32Ar
 
 export function planetaryNebulae(ctx: GalaxyStructureContext): PnPopulation {
   const { stellarMass, bulgeFraction } = stellarBudget(ctx.params), kpc = ctx.gas?.kpcPerUnit ?? ctx.units.kpcPerUnit;
-  const count = Math.min(200000, Math.round(stellarMass * PN_PER_MSUN)), seed = mix((ctx.params.seed >>> 0) ^ 0x504e);
+  const count = Math.min(200000, Math.round(stellarMass * pnPerMsun(bulgeFraction))), seed = mix((ctx.params.seed >>> 0) ^ 0x504e);
   const data = new Float32Array(count * PN_FLOATS), ids = new Uint32Array(count), rank = new Float64Array(count);
   for (let i = 0; i < count; i++) {
     const id = ids[i] = mix(seed + i), s = mix(id ^ 0x51), u = (k: number) => rnd(s, k), { radiusPc, kind } = nebulaClass(id), o = i * PN_FLOATS;
