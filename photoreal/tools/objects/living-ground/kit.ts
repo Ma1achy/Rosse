@@ -59,13 +59,15 @@ export class Scene {
 }
 function writeAll(fd: number, b: Uint8Array): void { for (let o = 0; o < b.length;) o += writeSync(fd, b, o, Math.min(b.length - o, 1 << 28)); }
 /** Round tube through points. `u` turns of the skin, `v` metres of it per repeat; `end` closes it. `tone` per point. */
-export function tube(M: Mesh, pts: V3[], rad: number[], sides: number, mat: number, o: { reps?: number; per?: number; v0?: number; cap?: boolean; col?: V3; tone?: (i: number) => V3; bulge?: (i: number, a: number, r: number) => number; open?: number } = {}): number {
+export function tube(M: Mesh, pts: V3[], rad: number[], sides: number, mat: number, o: { reps?: number; per?: number; v0?: number; cap?: boolean; col?: V3; tone?: (i: number) => V3; bulge?: (i: number, a: number, r: number, n: V3) => number; open?: number } = {}): number {
   const n = pts.length, reps = o.reps ?? 1, per = o.per ?? 1; let x: V3 = [0, 0, 0], v = o.v0 ?? 0, prev = -1;
   for (let i = 0; i < n; i++) {
     const d = unit(sub(pts[Math.min(i + 1, n - 1)]!, pts[Math.max(i - 1, 0)]!)); if (i === 0) x = basis(d)[0]; else { x = unit(mad(x, d, -dot(x, d))); v += Math.hypot(...sub(pts[i]!, pts[i - 1]!)) / per; } const y = cross(d, x), base = M.nv, col = o.tone ? o.tone(i) : o.col ?? [1, 1, 1];
-    for (let k = 0; k <= sides; k++) { const a = TAU * (k % sides) / sides, c = Math.cos(a), s = Math.sin(a), nn: V3 = [x[0] * c + y[0] * s, x[1] * c + y[1] * s, x[2] * c + y[2] * s], r = o.bulge ? o.bulge(i, a, rad[i]!) : rad[i]!; M.vert(mad(pts[i]!, nn, r), nn, reps * k / sides, v, col, o.open ?? 1); }
+    for (let k = 0; k <= sides; k++) { const a = TAU * (k % sides) / sides, c = Math.cos(a), s = Math.sin(a), nn: V3 = [x[0] * c + y[0] * s, x[1] * c + y[1] * s, x[2] * c + y[2] * s], r = o.bulge ? o.bulge(i, a, rad[i]!, nn) : rad[i]!; M.vert(mad(pts[i]!, nn, r), nn, reps * k / sides, v, col, o.open ?? 1); }
     if (prev >= 0) for (let k = 0; k < sides; k++) { M.tri(prev + k, prev + k + 1, base + k + 1, mat); M.tri(prev + k, base + k + 1, base + k, mat); } prev = base;
   }
+  if (o.bulge && n > 2) { // a swollen or folded tube: normals from its own surface, not from a round one
+    const w = sides + 1, b0 = M.nv - n * w; for (let i = 0; i < n; i++) for (let k = 0; k <= sides; k++) { const j = k % sides, P = (a: number, b: number) => M.at(b0 + Math.min(n - 1, Math.max(0, a)) * w + (b + sides) % sides), q = b0 + i * w + k, m = cross(sub(P(i, j + 1), P(i, j - 1)), sub(P(i + 1, j), P(i - 1, j))), l = Math.hypot(m[0], m[1], m[2]); if (l > 1e-12) { const f = m[0] * M.q.a[3 * q]! + m[1] * M.q.a[3 * q + 1]! + m[2] * M.q.a[3 * q + 2]! < 0 ? -l : l; M.q.a[3 * q] = m[0] / f; M.q.a[3 * q + 1] = m[1] / f; M.q.a[3 * q + 2] = m[2] / f; } } }
   if (o.cap) { const d = unit(sub(pts[n - 1]!, pts[n - 2]!)), c = M.vert(mad(pts[n - 1]!, d, rad[n - 1]! * 0.5), d, 0.5, v, o.tone ? o.tone(n - 1) : o.col, o.open ?? 1); for (let k = 0; k < sides; k++) M.tri(prev + k, prev + k + 1, c, mat); } return v;
 }
 /** Normals again from the triangles, weighted by area; vertices at one place share theirs. */

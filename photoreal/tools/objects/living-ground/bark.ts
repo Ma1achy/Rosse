@@ -1,7 +1,7 @@
 // Skins of trunks: relief and colour in one square that repeats both ways, made once per species. The same relief moves the near trunk's surface and tilts the light further off.
 import { type V3, mix, sat, smooth } from './kit.ts';
 import type { Skin } from './kit.ts';
-export interface BarkSpec { kind: 'ridge' | 'plate' | 'paper' | 'flake' | 'fibre' | 'peel' | 'ring' | 'hide' | 'rib'; /** Side of the square, m; depth of the relief, m. */ cell: number; depth: number; /** High ground, cracks, and a third tone for patches; reflectance. */ top: V3; low: V3; odd: V3; moss?: number; rough?: number }
+export interface BarkSpec { kind: 'ridge' | 'plate' | 'paper' | 'flake' | 'fibre' | 'peel' | 'ring' | 'hide' | 'rib'; /** Side of the square, m; depth of the relief, m. */ cell: number; depth: number; /** High ground, cracks, and a third tone for patches; reflectance. */ top: V3; low: V3; odd: V3; moss?: number; /** Crusts of lichen, 0..1. */ lichen?: number; rough?: number }
 const h2 = (x: number, y: number, s: number) => { let h = (Math.imul(x, 0x8da6b343) ^ Math.imul(y, 0xd8163841) ^ Math.imul(s, 0x165667b1)) | 0; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }, md = (a: number, n: number) => ((a % n) + n) % n;
 /** Smooth noise that repeats after nx, ny cells; -1..1. */
 function per(x: number, y: number, nx: number, ny: number, s: number): number { x *= nx; y *= ny; const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), H = (a: number, b: number) => h2(md(a, nx), md(b, ny), s); return 2 * mix(mix(H(i, j), H(i + 1, j), u), mix(H(i, j + 1), H(i + 1, j + 1), u), v) - 1; }
@@ -26,7 +26,7 @@ export function relief(b: BarkSpec, u: number, v: number): { h: number; c: V3 } 
     case 'hide': { const f = fb(u, v, 3, 9, 11, 5), g = fb(u, v, 5, 3, 21, 4); h = 0.5 + 0.35 * f + 0.25 * g + 0.10 * fine; w = 0.6 * smooth(-0.1, -0.45, f); t = 0.95 + 0.25 * g + 0.2 * fine; odd = smooth(0.12, 0.35, fb(u, v, 5, 5, 50, 5)); break; }
     case 'rib': { const d = Math.min(u, 1 - u), k = v * 3, z = Math.abs(k - Math.floor(k) - 0.5), a = Math.hypot(d * 2.2, z * 0.75); h = 0.5 + 0.03 * fine + 0.3 * smooth(0.12, 0.05, a); odd = smooth(0.13, 0.08, a); w = 0.7 * smooth(0.25, 0.5, d); t = 0.95 + 0.14 * fine; break; }
   }
-  const c: V3 = [0, 0, 0]; for (let i = 0; i < 3; i++) c[i] = Math.max(0.004, mix(mix(b.top[i]!, b.odd[i]!, sat(odd)), b.low[i]!, sat(w)) * Math.max(0.25, t)); return { h: sat(h), c };
+  const c: V3 = [0, 0, 0]; for (let i = 0; i < 3; i++) c[i] = Math.max(0.004, mix(mix(b.top[i]!, b.odd[i]!, sat(odd)), b.kind === 'paper' || b.kind === 'rib' ? b.low[i]! : mix(b.low[i]!, b.top[i]!, 0.30), sat(w)) * Math.max(0.25, t)); return { h: sat(h), c };
 }
 /** The square as bytes: colour as square roots, relief in the fourth. */
 const made = new Map<string, Skin>();

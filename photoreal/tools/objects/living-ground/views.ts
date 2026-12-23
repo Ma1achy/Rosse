@@ -1,5 +1,6 @@
 // The pictures. Each view returns a scene and camera lines.
 import { Mesh, Scene, UNIT, type V3, noise } from './kit.ts';
+import './flora.ts';
 import { SPECIES } from './species.ts';
 import { ready, tree } from './tree.ts';
 export interface View { scene: Scene; view: Record<string, number | number[]> }

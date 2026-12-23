@@ -2,6 +2,7 @@
 import { Scene, type V3, clamp, mix, noise, sat, scale, smooth, unit, cross } from './kit.ts';
 import { type Draw, type Site, type Spot, type Stem, draw, floor, ground, thick, lying, shade, water, wood } from './place.ts';
 import { leafColour, season, starColour } from './light.ts';
+import './flora.ts';
 import { SPECIES } from './species.ts';
 import { gentle } from './sites.ts';
 import { stand } from '../terrain/forest.ts';
