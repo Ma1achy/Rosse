@@ -57,6 +57,7 @@ export interface Hit { x: number; y: number; z: number; t: number; fp: number; n
 export interface View {
   W: number; H: number; eye: number[]; f: number[]; r: number[]; u: number[]; tan: number; gs: Grid[]; add: number; far: number; planetR: number;
   /** Height with fine detail for a footprint, m. */ height: (x: number, y: number, fp: number) => number;
+  /** Optional cheap upper bound of `height`, to step over open ground without reading its detail. */ cap?: (x: number, y: number, fp: number) => number;
   /** Outgoing light at a hit. */ shade: (h: Hit, out: Float32Array) => void;
   sky: (d: number[], out: Float32Array) => void; vols: Vol[]; haze?: { beta: number[]; H: number }; volStep?: number;
 }
@@ -79,7 +80,8 @@ export function march(v: View, o: number[], dx: number, dy: number, dz: number, 
     for (; k < gs.length; k++) { g = gs[k]!; if (Math.abs(x - g.cx) < g.size / 2 && Math.abs(y - g.cy) < g.size / 2) break; } if (k === gs.length) return 1e9;
     const c = g.size / g.n * BLOCK, u = (x - g.cx + g.size / 2) / c, w = (y - g.cy + g.size / 2) / c, bi = Math.min(g.b - 1, u | 0), bj = Math.min(g.b - 1, w | 0), M = g.max[bj * g.b + bi]! + v.add, a = z - M;
     if (a > 0) { const ex = dx > 1e-9 ? (bi + 1 - u) * c / dx : dx < -1e-9 ? (bi - u) * c / dx : 1e9, ey = dy > 1e-9 ? (bj + 1 - w) * c / dy : dy < -1e-9 ? (bj - w) * c / dy : 1e9, ez = dz < -1e-9 ? a / -dz : 1e9; tp = t; t += Math.min(ex, ey, ez) + c * 0.002 + t * 1e-6; if (t > v.far) return 1e9; continue; }
-    const fp = px * t, d = z - v.height(x, y, fp);
+    const fp = px * t; if (v.cap) { const a = z - v.cap(x, y, fp); if (a > 0.5 + 0.02 * t * px * 100) { tp = t; t += a * 0.6; if (t > v.far) return 1e9; continue; } }
+    const d = z - v.height(x, y, fp);
     if (d < 0) { let lo = tp, hi = t; for (let q = 0; q < 9; q++) { const m = (lo + hi) / 2; if (o[2]! + dz * m + m * m * inv < v.height(o[0]! + dx * m, o[1]! + dy * m, fp)) hi = m; else lo = m; } return hi; }
     tp = t; t += Math.max(d * 0.42, fp * 0.7, 0.004); if (t > v.far) return 1e9;
   } return t;
@@ -98,10 +100,11 @@ export function rows(v: View, F: Frame, j0: number, j1: number, seed = 1): void 
     // gas in front, nearest box last so the blend order holds for separate boxes
     const kn = !(i & 3) && !(j & 3) && (i >> 2) < W4 && (j >> 2) < H4 ? ((j >> 2) * W4 + (i >> 2)) * KN : -1; if (kn >= 0) for (let k = 0; k < KN; k++) F.knots[kn + k] = 1;
     for (const V of v.vols) {
-      let t0 = 0, t1 = t; for (const [p, w, lo, hi] of [[v.eye[0]!, X, V.x0, V.x0 + V.nx * V.dx], [v.eye[1]!, Y, V.y0, V.y0 + V.ny * V.dx], [v.eye[2]!, Z, V.z0, V.z0 + V.nz * V.dz]] as [number, number, number, number][]) { const A = (lo - p) / (w || 1e-12), B = (hi - p) / (w || 1e-12); t0 = Math.max(t0, Math.min(A, B)); t1 = Math.min(t1, Math.max(A, B)); } if (t1 <= t0) continue;
+      const inv = 1 / (2 * v.planetR), sag = Math.min(V.nz * V.dz * 4, (Math.hypot(V.x0 + V.nx * V.dx / 2 - v.eye[0]!, V.y0 + V.ny * V.dx / 2 - v.eye[1]!) + 0.71 * Math.max(V.nx, V.ny) * V.dx) ** 2 * inv);      // the box bends with the globe, like the ground
+      let t0 = 0, t1 = t; for (const [p, w, lo, hi] of [[v.eye[0]!, X, V.x0, V.x0 + V.nx * V.dx], [v.eye[1]!, Y, V.y0, V.y0 + V.ny * V.dx], [v.eye[2]!, Z, V.z0 - sag, V.z0 + V.nz * V.dz]] as [number, number, number, number][]) { const A = (lo - p) / (w || 1e-12), B = (hi - p) / (w || 1e-12); t0 = Math.max(t0, Math.min(A, B)); t1 = Math.min(t1, Math.max(A, B)); } if (t1 <= t0) continue;
       const n = Math.min(260, Math.max(4, Math.ceil((t1 - t0) / (V.dx * (v.volStep ?? 1)))), 260), dt = (t1 - t0) / n, ph = V.sun[1]! > 0 ? 0.75 * hg(V.sunG, X * V.sunDir[0]! + Y * V.sunDir[1]! + Z * V.sunDir[2]!) + 0.25 * hg(-0.1, 0) : 0, jit = rnd(i, j, seed + 5); let T = 1, r = 0, g = 0, bb = 0, kd = 0;
       for (let s = 0; s < n; s++) {
-        const tt = t0 + (s + jit) * dt, x = v.eye[0]! + X * tt, y = v.eye[1]! + Y * tt, z = v.eye[2]! + Z * tt; let R = rhoAt(V, x, y, z); COST.vol++; if (kn >= 0) while (kd < KN && F.kd * (kd + 1) / KN <= tt) F.knots[kn + kd++]! *= T; if (R <= 1e-9) continue;
+        const tt = t0 + (s + jit) * dt, x = v.eye[0]! + X * tt, y = v.eye[1]! + Y * tt, z = v.eye[2]! + Z * tt + tt * tt * inv; let R = rhoAt(V, x, y, z); COST.vol++; if (kn >= 0) while (kd < KN && F.kd * (kd + 1) / KN <= tt) F.knots[kn + kd++]! *= T; if (R <= 1e-9) continue;
         const k = 1 - Math.exp(-R * dt); litAt(V, x, y, z); const w = T * k; r += w * V.alb[0]! * (lit5[0]! + V.sun[0]! * lit5[3]! * ph + V.amb[0]! * lit5[4]!); g += w * V.alb[1]! * (lit5[1]! + V.sun[1]! * lit5[3]! * ph + V.amb[1]! * lit5[4]!); bb += w * V.alb[2]! * (lit5[2]! + V.sun[2]! * lit5[3]! * ph + V.amb[2]! * lit5[4]!); T *= 1 - k; if (T < 0.002) { T = 0; break; }
       }
       if (kn >= 0) while (kd < KN) F.knots[kn + kd++]! *= T; col[0] = col[0]! * T + r; col[1] = col[1]! * T + g; col[2] = col[2]! * T + bb;

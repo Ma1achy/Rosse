@@ -1,0 +1,113 @@
+// The pictures: which landform, where the camera stands, which light.
+import { fbm, shared, smooth } from '../planet-lava/fast.ts';
+import { type Grid, blockMax, frame, grid, ground, look, slabs, volume } from '../planet-lava/trace.ts';
+import { dome, stars } from '../planet-lava/sky.ts';
+import { type AirKind } from '../planet-surfaces/air.ts';
+import { cool, glowTable } from '../planet-lava/thermal.ts';
+import { level, putStars, reduce, save } from '../planet-lava/develop.ts';
+import type { Vent } from '../planet-lava/scene-land.ts';
+import { MAT, type Patch } from '../landforms/patch.ts';
+import { clothe } from './grow.ts';
+import { type Clim, EARTHLOOK, type Look, type SceneArgs, make } from './scene.ts';
+import * as F from './forms.ts';
+import * as R from './forms-rock.ts';
+import * as H from './forms-hot.ts';
+import * as O from './forms-worlds.ts';
+import { type Throw, jets } from './gas.ts';
+import { AIR } from '../planet-surfaces/air.ts';
+import type { Disc } from './scene.ts';
+import type { Ctx } from './draw.ts';
+
+const GAS = new URL('./gas.ts', import.meta.url).href, SCENE = new URL('./scene.ts', import.meta.url).href, TRACE = new URL('../planet-lava/trace.ts', import.meta.url).href, LAVA = new URL('../planet-lava/scene-land.ts', import.meta.url).href;
+const unit = (a: number[]) => { const l = Math.hypot(...a); return a.map(x => x / l); };
+type Draw = (c: Ctx, name: string) => Promise<void>;
+export interface Shot {
+  page: (c: Ctx) => Promise<Patch>; far: (x: number, y: number) => number; farSize?: number; clim: Clim; bare?: number; years?: number; look?: Partial<Look>;
+  /** Metres above the ground at that point. */ eye: number[]; at: number[]; fov: number; sun: number; az: number; ev?: number; W?: number; H?: number;
+  haze?: number; air?: AirKind; flux?: number; steam?: Vent[]; wind?: number[]; steamBox?: number; steamTop?: number; night?: number; planetR?: number; mid?: number; after?: (p: Patch) => void; black?: boolean; abs?: boolean; clear?: number; /** Stand on the highest spot within this radius of `eye`. */ perch?: number;
+  tstar?: number; add?: number; disc?: Disc; stars?: number;
+  /** Thrown gas, ice or water: a box in m around a centre, and the throws (z is added to the ground there). */ gas?: { box: [number, number, number, number, number, number]; dx: number; throws: Throw[]; g: number; o?: Parameters<typeof jets>[3]; curl: number; l: number; alb?: number[]; sunG?: number };
+}
+/** Solve or load the page, light it, draw it. */
+export async function shoot(c: Ctx, name: string, o: Shot): Promise<void> {
+  const p = await o.page(c); c.log('page'); clothe(p, { ...o.clim, ...(o.bare ? { bare: o.bare } : {}), ...(o.years ? { years: o.years } : {}) }); o.after?.(p);
+  const inner = grid(p.n, p.size, p.h), fs = o.farSize ?? Math.max(9e4, p.size * 5), outer = grid(1024, fs, shared(1024 ** 2)); for (let j = 0; j < 1024; j++) for (let i = 0; i < 1024; i++) outer.h[j * 1024 + i] = o.far((i + 0.5) * fs / 1024 - fs / 2, (j + 0.5) * fs / 1024 - fs / 2); blockMax(inner); blockMax(outer);
+  const gs: Grid[] = [inner, outer], D = dome(o.sun, o.az, o.air, o.flux, o.tstar), W = Math.round((o.W ?? 1600) * c.scale) * c.ss, H = Math.round((o.H ?? 900) * c.scale) * c.ss, fr = frame(W, H, p.size), up = (v: number[]) => (o.abs ? v : [v[0]!, v[1]!, ground(gs, v[0]!, v[1]!) + v[2]!]); let top = -1e9; for (const z of p.h) if (z > top) top = z; for (const z of outer.h) if (z > top) top = z;
+  if (o.perch) { let b = -1e9, e = o.eye; for (let k = 0; k < 900; k++) { const r = o.perch * Math.sqrt(k / 900), a = k * 2.399963, x = o.eye[0]! + r * Math.cos(a), y = o.eye[1]! + r * Math.sin(a), z = ground(gs, x, y); if (z > b) { b = z; e = [x, y, o.eye[2]!]; } } o = { ...o, eye: e }; }
+  const hz = o.haze ?? 0.45, A: SceneArgs = { key: name + W, p, gs, look: { ...EARTHLOOK, ...o.look }, dome: D, night: o.night ?? 0, lights: new Float32Array(0), vols: [], cam: look(up(o.eye), up(o.at), o.fov), F: fr, seed: 1, top: top + 20, clim: o.clim, cool: cool(), glow: glowTable(), ...(hz > 0 ? { haze: { beta: [2.1e-5 * hz, 2.6e-5 * hz, 3.8e-5 * hz], H: 3000 } } : {}), ...(o.planetR ? { planetR: o.planetR } : {}), ...(o.clear ? { clear: o.clear } : {}), ...(o.black ? { black: true } : {}), ...(o.disc ? { disc: o.disc } : {}), ...(o.add ? { add: o.add } : {}), far: Math.max(1.6e5, p.size * 4) };
+  if (o.steam) { const b = o.steamBox ?? 1500, z = Math.min(...o.steam.map(v => v.z)), x = o.steam.reduce((s, v) => s + v.x, 0) / o.steam.length, y = o.steam.reduce((s, v) => s + v.y, 0) / o.steam.length, w = o.wind ?? [5, 1], wl = Math.hypot(...w) || 1, v = volume(x - b / 2 + w[0]! / wl * b * 0.32, y - b / 2 + w[1]! / wl * b * 0.32, z - 0.03 * b, b, b, o.steamTop ?? b * 0.7, b / 170, 2, { alb: [0.97, 0.97, 0.97], sunG: 0.55, sun: D.sun, sunDir: D.dir, amb: D.amb }); await c.par(LAVA, 'fume', { v, vents: o.steam, t: 30, wind: w, rise: 7, gs, low: 0 }, v.nz); await c.par(TRACE, 'lightSlab', { v, L: A.lights, gs }, slabs(v)); A.vols.push(v); }
+  if (o.gas) { const G = o.gas, [x0, y0, z0, sx, sy, sz] = G.box, zb = ground(gs, G.throws[0]!.x, G.throws[0]!.y), v = volume(x0, y0, zb + z0, sx, sy, sz, G.dx, 2, { alb: G.alb ?? [0.99, 0.99, 0.99], sunG: G.sunG ?? 0.6, sun: D.sun, sunDir: D.dir, amb: o.black ? [0, 0, 0] : D.amb }); jets(v, G.throws.map(t => ({ ...t, z: t.z + ground(gs, t.x, t.y) })), G.g, { ...G.o, ...(o.black ? {} : { ground: (x: number, y: number) => ground(gs, x, y) }) }); const src = shared(v.rho.length); src.set(v.rho); await c.par(GAS, 'churn', { v, src, curl: G.curl, l: G.l, t: 0 }, v.nz, 4); src.set(v.rho); await c.par(GAS, 'churn', { v, src, curl: 0, l: 1, t: 0 }, v.nz, 4); await c.par(TRACE, 'lightSlab', { v, L: A.lights, gs }, slabs(v)); A.vols.push(v); let m = 0; for (const z of v.rho) m = Math.max(m, z); c.log(`gas ${v.nx}x${v.ny}x${v.nz}, densest ${m.toPrecision(3)} per m`); }
+  await c.par(SCENE, 'strip', A, H, 8); c.log('light'); if (o.night) putStars(make(A), fr, stars(), o.stars ?? 1); const I = reduce(fr, c.ss), mid = o.mid ?? Math.max(1, (D.sun[1]! * Math.max(0.05, D.dir[2]!) + D.amb[1]! * 3.14) * 0.036) / 2 ** (o.ev ?? 0); save(`${c.out}/${name}`, I, mid, { linear: false, glare: 0.035 }); c.log(`mid ${mid.toPrecision(3)}, median ${level(I, 0.5).toPrecision(3)}`);
+}
+// ---- the solved pages: name, version (raise it when the recipe changes), recipe
+const S1: F.Strato = { seed: 4, size: 24000, epochs: 12, ash: 230, reach: 2400, rest: 0.05, wind: [5, 2], end: 0.05, young: 5, crater: 260 };
+const pg = (name: string, v: number, make: () => Patch) => (c: Ctx) => c.page(name, v, make);
+const strato = pg('strato', 3, () => F.strato(S1));
+const cinder = pg('cinder', 4, () => F.cinder({ seed: 11, size: 6000 }));
+const lake = pg('caldera-lake', 3, () => F.lakeCaldera({ ...S1, seed: 9, ash: 210, r: 3900, drop: 1250, years: 7000 }));
+const helens = pg('helens', 3, () => F.helens({ ...S1, seed: 21, ash: 250, dir: 1.9 }));
+const shield = pg('shield', 2, () => F.shield({ seed: 5, size: 60000, H: 2300, R: 26000, rift: 0.5, flows: 46, g: 9.81 }));
+const maar = pg('maar', 2, () => F.maar({ seed: 14, size: 9000, r: 620 }));
+const causeway = pg('causeway', 1, () => R.causeway({ seed: 3, size: 140 }));
+const neck = pg('neck', 1, () => R.neck({ seed: 6, size: 7000, H: 480 }));
+const granite = pg('granite', 3, () => R.domes({ seed: 8, size: 9000, H: 900 }));
+const traps = pg('traps', 3, () => R.traps({ seed: 5, size: 26000, H: 900, time: 1.2 }));
+const spring = pg('spring', 2, () => H.spring({ seed: 2, size: 420, R: 48 }));
+const terrace = pg('terraces', 4, () => H.terraces({ seed: 7, size: 90, H: 22 }));
+const olympus = pg('olympus', 2, () => O.olympus({ seed: 12, size: 840000, H: 21500, R: 300000 }));
+const pancakes = pg('pancakes', 2, () => O.pancakes({ seed: 4, size: 110000 }));
+const patera = pg('patera', 2, () => O.patera({ seed: 6, size: 170000, R: 21000 }));
+const iceMount = pg('ice-mount', 1, () => O.iceMount({ seed: 3, size: 400000, R: 76000, H: 4300 }));
+const stripes = pg('stripes', 1, () => O.stripes({ seed: 5, size: 170000 }));
+const TV: [number, number][] = [[-9000, 3000], [14000, 17000]], triton = pg('triton', 2, () => O.triton({ seed: 8, size: 120000, vents: TV, wind: 0.5 }));
+const VACUUM: AirKind = { top: 1000, ray: 0, hr: 100, mie: 0, hm: 100, mieSlope: 0, ssa: () => 1, g: 0, ozone: 0, ground: 0 };
+const none: Clim = { tree: -1e6, snow: 1e9, lush: 0 }, same = (c: number[]) => Object.fromEntries(Object.keys(EARTHLOOK.col).map(k => [k, c])) as Record<number, number[]>;
+const MARSLOOK: Partial<Look> = { col: { ...same([0.20, 0.13, 0.082]), [MAT.lava]: [0.17, 0.112, 0.073], [MAT.soil]: [0.225, 0.145, 0.09], [MAT.tuff]: [0.13, 0.078, 0.05] }, beds: [[0.13, 0.08, 0.05], [0.10, 0.063, 0.042], [0.17, 0.10, 0.06]], bed: 180, block: 6, ropy: 0, red: [0.2, 0.125, 0.077] };
+const VENUSLOOK: Partial<Look> = { col: { ...same([0.10, 0.092, 0.082]), [MAT.lava]: [0.11, 0.1, 0.088] }, block: 4, ropy: 0, red: [0.12, 0.09, 0.07] };
+const IOLOOK: Partial<Look> = { col: { ...same([0.56, 0.49, 0.24]), [MAT.sulphur]: [0.55, 0.485, 0.255], [MAT.frost]: [0.74, 0.70, 0.56], [MAT.lava]: [0.035, 0.028, 0.02], [MAT.tuff]: [0.33, 0.24, 0.09], [MAT.rock]: [0.50, 0.42, 0.20] }, beds: [[0.38, 0.28, 0.10], [0.24, 0.17, 0.07], [0.52, 0.42, 0.18]], bed: 260, red: [0.36, 0.15, 0.065], block: 5, ropy: 0 };
+const PLUTOLOOK: Partial<Look> = { col: { ...same([0.42, 0.44, 0.45]), [MAT.ice]: [0.40, 0.41, 0.41], [MAT.frost]: [0.66, 0.65, 0.61] }, red: [0.27, 0.15, 0.085], block: 6 };
+const ENCELOOK: Partial<Look> = { col: { ...same([0.86, 0.88, 0.90]), [MAT.frost]: [0.86, 0.88, 0.90] }, red: [0.52, 0.66, 0.70], block: 5 };
+const TRITONLOOK: Partial<Look> = { col: { ...same([0.74, 0.68, 0.62]), [MAT.frost]: [0.76, 0.69, 0.63] }, red: [0.27, 0.20, 0.165], block: 5 };
+const slot = (i: number, y: number, len: number, v: number, k: number): Throw => ({ x: O.stripeX(i, y, 5), y, z: 0, v, dv: 0.35, cone: 0.13, r: 250, k, line: [(O.stripeX(i, y + len / 2, 5) - O.stripeX(i, y - len / 2, 5)), len], tilt: [0.10 * Math.sin(y * 0.0007 + i), 0.14 * Math.cos(y * 0.0004 + 2 * i)] });
+// Country rock of dark basalt: cut faces are stacked flows and red cinder, not pale beds.
+const BASALT: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.tuff]: [0.098, 0.088, 0.078], [MAT.gravel]: [0.10, 0.092, 0.082], [MAT.soil]: [0.105, 0.078, 0.054], [MAT.rock]: [0.09, 0.08, 0.07] }, beds: [[0.082, 0.075, 0.068], [0.105, 0.094, 0.083], [0.07, 0.064, 0.058], [0.125, 0.085, 0.064], [0.092, 0.083, 0.074]], bed: 14, ropy: 0.55 };
+const DESERT: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.soil]: [0.33, 0.215, 0.125], [MAT.gravel]: [0.22, 0.155, 0.105], [MAT.dike]: [0.105, 0.078, 0.058] }, grass: [0.17, 0.155, 0.085], rocks: 0.25 };
+const STEPS: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.dike]: [0.10, 0.082, 0.066], [MAT.soil]: [0.14, 0.095, 0.06] }, red: [0.2, 0.075, 0.045], grass: [0.12, 0.115, 0.05] };
+const POOL: Partial<Look> = { water: { deep: [0.012, 0.075, 0.16], clear: [0.42, 0.055, 0.02], rough: 0.012 } };
+const SILICA: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.sinter]: [0.74, 0.71, 0.65] }, red: [0.5, 0.33, 0.2], water: { deep: [0.14, 0.42, 0.5], clear: [0.6, 0.14, 0.10], rough: 0.006 } };
+// ---- the shots
+const green: Clim = { tree: 820, snow: 1800, lush: 1 }, dry: Clim = { tree: 300, snow: 9000, lush: 0.42 }, wet: Clim = { tree: 900, snow: 9000, lush: 1 };
+const SHOTS: Record<string, Shot> = {
+  'strato-air': { page: strato, far: F.country(4), clim: green, eye: [-5200, -8200, 1500], at: [0, 0, -700], fov: 44, sun: 24, az: 4.6 },
+  'strato-ground': { page: strato, far: F.country(4), clim: green, eye: [2600, -8200, 2.5], perch: 900, clear: 170, at: [0, 0, -750], fov: 46, sun: 21, az: 4.4 },
+  'cinder-air': { page: cinder, far: F.country(11, 0.6), clim: dry, eye: [-900, -2500, 800], at: [0, -200, -60], fov: 44, sun: 26, az: 4.5 },
+  'cinder-ground': { page: cinder, far: F.country(11, 0.6), clim: dry, eye: [650, -1050, 2], perch: 120, at: [20, 150, 40], fov: 48, sun: 23, az: 4.3 },
+  'caldera-lake-air': { page: lake, far: F.country(9), clim: { tree: 1500, snow: 1500, lush: 1 }, eye: [2600, -6600, 2100], at: [-200, 0, -300], fov: 50, sun: 34, az: 4.4 },
+  'caldera-lake-ground': { page: lake, far: F.country(9), clim: { tree: 1500, snow: 1500, lush: 1 }, eye: [500, -4000, 20], perch: 260, clear: 300, at: [-900, 900, 0], fov: 60, sun: 30, az: 4.6 },
+  'helens-air': { page: helens, far: F.country(21), clim: { tree: 900, snow: 1700, lush: 1 }, years: 60, eye: [-3300, 8600, 1500], at: [0, 600, -300], fov: 46, sun: 28, az: 5.2 },
+  'helens-ground': { page: helens, far: F.country(21), clim: { tree: 900, snow: 1700, lush: 1 }, years: 60, eye: [-1900, 6200, 14], perch: 700, clear: 80, at: [0, 300, -100], fov: 40, sun: 26, az: 5.0 },
+  'shield-air': { page: shield, look: BASALT, far: F.country(5, 0.4), clim: wet, years: 9000, eye: [-9000, -24000, 6500], at: [500, 0, -500], fov: 48, sun: 30, az: 4.4 },
+  'shield-summit': { page: shield, look: BASALT, far: F.country(5, 0.4), clim: wet, years: 9000, eye: [-3800, -3600, 1300], at: [300, 200, -300], fov: 50, sun: 26, az: 4.4 },
+  'maar-air': { page: maar, far: F.country(14, 0.45), clim: { ...wet, tree: 700 }, eye: [700, -2300, 850], at: [-150, 150, -60], fov: 52, sun: 32, az: 4.4 },
+  'maar-ground': { page: maar, far: F.country(14, 0.45), clim: { ...wet, tree: 700 }, eye: [250, -660, 2.5], perch: 90, clear: 60, at: [-60, 300, -20], fov: 62, sun: 30, az: 4.4 },
+  'causeway-ground': { page: causeway, far: (x, y) => (y < 60 ? -30 : 60 + 0.05 * y), farSize: 60000, clim: { tree: -500, snow: 9000, lush: 1 }, look: { grain: 0.5, water: { deep: [0.008, 0.03, 0.045], clear: [0.55, 0.16, 0.15], rough: 0.09 } }, eye: [9, -34, 3.2], at: [2, 6, 2], fov: 58, sun: 27, az: 3.75 },
+  'causeway-air': { page: causeway, far: (x, y) => (y < 60 ? -30 : 60 + 0.05 * y), farSize: 60000, clim: { tree: -500, snow: 9000, lush: 1 }, look: { grain: 0.5, water: { deep: [0.008, 0.03, 0.045], clear: [0.55, 0.16, 0.15], rough: 0.09 } }, eye: [30, -62, 34], at: [0, 6, 0], fov: 50, sun: 34, az: 3.7 },
+  'neck-air': { page: neck, far: F.country(6, 0.3), clim: { tree: -900, snow: 9000, lush: 0.35 }, look: DESERT, eye: [1100, -1900, 420], at: [100, 0, 60], fov: 46, sun: 20, az: 4.3 },
+  'neck-ground': { page: neck, far: F.country(6, 0.3), clim: { tree: -900, snow: 9000, lush: 0.35 }, look: DESERT, eye: [-500, -1900, 2], at: [0, 0, 60], fov: 46, sun: 16, az: 4.5 },
+  'granite-air': { page: granite, far: F.country(8), clim: { tree: 2600, snow: 9000, lush: 1 }, look: { treeH: 16 }, eye: [-1900, -4200, 900], at: [0, 200, -300], fov: 50, sun: 34, az: 4.5 },
+  'traps-air': { page: traps, look: STEPS, far: (x, y) => 900 + 0.012 * y + 200 * fbm(x, y, 5, 9000, 5, 0.5, 60), clim: { tree: 300, snow: 9000, lush: 0.75 }, eye: [600, -11000, 450], at: [0, -3000, -300], fov: 55, sun: 28, az: 4.2 },
+  'spring-air': { page: spring, far: () => -1.5, farSize: 20000, clim: { tree: 0, snow: 9000, lush: 0.6 }, look: POOL, eye: [35, -150, 85], at: [0, 6, 0], fov: 52, sun: 48, az: 4.6 },
+  'spring-ground': { page: spring, far: () => -1.5, farSize: 20000, clim: { tree: 0, snow: 9000, lush: 0.6 }, look: POOL, eye: [16, -64, 6], at: [0, -8, 0], fov: 62, sun: 40, az: 4.5 },
+  'terraces-ground': { page: terrace, far: (x, y) => (y > 0 ? 22 : 0) + 0.02 * y, farSize: 20000, clim: { tree: 0, snow: 9000, lush: 0.6 }, look: SILICA, eye: [-14, -34, 24], at: [2, 6, -4], fov: 52, sun: 36, az: 4.3 },
+  'olympus-air': { page: olympus, far: (x, y) => 120 * fbm(x, y, 12, 60000, 5, 0.5, 2000), farSize: 4.2e6, clim: none, look: MARSLOOK, air: AIR.mars!, flux: 590, haze: 0, black: true, night: 1, stars: 0.3, planetR: 3.39e6, abs: true, eye: [-220000, -520000, 230000], at: [10000, -20000, 4000], fov: 48, sun: 13, az: 4.4, add: 60 },
+  'olympus-scarp': { page: olympus, far: (x, y) => 120 * fbm(x, y, 12, 60000, 5, 0.5, 2000), farSize: 4.2e6, clim: none, look: MARSLOOK, air: AIR.mars!, flux: 590, haze: 0.12, planetR: 3.39e6, eye: [-90000, -345000, 6500], at: [40000, -250000, 0], fov: 55, sun: 18, az: 3.9, add: 60 },
+  'pancakes-air': { page: pancakes, far: (x, y) => 90 * fbm(x, y, 4, 24000, 4, 0.5, 600), farSize: 8e5, clim: none, look: VENUSLOOK, tstar: 3000, flux: 200, haze: 0.5, planetR: 6.05e6, eye: [2000, -46000, 15000], at: [5000, 2000, -2500], fov: 50, sun: 12, az: 4.6, add: 40 },
+  'patera-air': { page: patera, far: (x, y) => 260 * smooth(0.0, 0.05, 0.2 * fbm(x, y, 8, 5e4, 4, 0.5, 600)), farSize: 1.2e6, clim: none, look: IOLOOK, air: VACUUM, flux: 50, black: true, haze: 0, night: 1, planetR: 1.82e6, eye: [-26000, -76000, 36000], at: [4000, 16000, 0], fov: 58, sun: 25, az: 4.6, add: 60, stars: 0.5, disc: { dir: unit([0.62, 0.90, -0.02]), r: 0.17, seed: 1, cols: [[0.62, 0.52, 0.40], [0.42, 0.28, 0.18], [0.70, 0.62, 0.50], [0.50, 0.36, 0.25], [0.66, 0.57, 0.46]] },
+    gas: { box: [-95000, 20000, -1000, 190000, 190000, 100000], dx: 1500, throws: [{ x: -28000, y: 105000, z: 0, v: 520, dv: 0.06, cone: 0.95, r: 2500, k: 5.5e6 }], g: 1.8, o: { n: 160000 }, curl: 0.12, l: 20000, alb: [0.86, 0.92, 0.99], sunG: 0.25 } },
+  'ice-mount-air': { page: iceMount, far: (x, y) => 420 * fbm(x, y, 3, 70000, 5, 0.5, 1500), farSize: 2.2e6, clim: none, look: PLUTOLOOK, air: VACUUM, flux: 0.9, black: true, haze: 0, night: 1, stars: 1, disc: { dir: unit([-0.45, 0.88, 0.05]), r: 0.032, seed: 2, cols: [[0.24, 0.23, 0.22], [0.2, 0.185, 0.17], [0.27, 0.26, 0.25]] }, planetR: 1.188e6, eye: [-60000, -190000, 70000], at: [6000, 0, -6000], fov: 48, sun: 13, az: 4.9, add: 70 },
+  'stripes-air': { page: stripes, far: (x, y) => 160 * fbm(x, y, 5, 14000, 3, 0.5, 600), farSize: 4e5, clim: none, look: ENCELOOK, air: VACUUM, flux: 15, black: true, haze: 0, night: 1, stars: 1, planetR: 2.52e5, eye: [-35000, -82000, 30000], at: [4000, 10000, 3000], fov: 56, sun: 16, az: 0.75, ev: -0.6, add: 40,
+    gas: { box: [-85000, -70000, -500, 170000, 140000, 90000], dx: 1000, throws: [0, 1, 2, 3].flatMap(i => [-44000, -26000, -9000, 8000, 24000, 41000].map((y, j) => slot(i, y + 3000 * Math.sin(i * 7 + j * 3), 5000 + 7000 * ((i * 3 + j * 5) % 4) / 3, 105 + 22 * ((i + j) % 3), 4.5e3 * (0.3 + ((i * 5 + j * 7) % 5) / 3)))), g: 0.113, o: { n: 45000 }, curl: 0.25, l: 9000, sunG: 0.72 } },
+  'triton-air': { page: triton, far: (x, y) => 150 * fbm(x, y, 8, 26000, 3, 0.5, 600), farSize: 1e6, clim: none, look: TRITONLOOK, air: VACUUM, flux: 1.5, black: true, haze: 0, night: 1, stars: 1, ev: -0.5, planetR: 1.353e6, eye: [-26000, -26000, 7000], at: [6000, 8000, 1800], fov: 50, sun: 17, az: 5.0, add: 40, disc: { dir: unit([-0.18, 0.95, 0.17]), r: 0.066, seed: 4, cols: [[0.13, 0.26, 0.5], [0.17, 0.32, 0.56], [0.11, 0.22, 0.46]] },
+    gas: { box: [-14000, -3000, -200, 66000, 52000, 11500], dx: 330, throws: TV.map(([x, y]) => ({ x, y, z: 0, v: 170, dv: 0.03, cone: 0.02, r: 160, k: 2.6e4 })), g: 0.78, o: { n: 14000, steps: 900, wind: [13, 7], stop: 8000, life: 5200, seed: 3 }, curl: 0.35, l: 3500, alb: [0.55, 0.47, 0.40], sunG: 0.4 } },
+};
+export const VIEWS: Record<string, Draw> = Object.fromEntries(Object.entries(SHOTS).map(([k, s]) => [k, (c: Ctx, n: string) => shoot(c, n, s)]));
