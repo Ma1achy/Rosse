@@ -183,4 +183,7 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 5. Plants are colour only, until `planet-plants`.
 6. Not built: yardangs, scree as its own layer, rampart and pedestal craters, volcano chains and hot-spot tracks, plateaus of flood lava on Earth.
 
+7. Faults visible in the pictures: river and lake surfaces from nearby are tinted ground, not water (for `planet-ocean`); grass at a kilometre is an even speckle; a few bright dashes sit on the Martian horizon where grazing rays slip past the ground; shallow water shows as pale patches; the curves on terraces inside some craters look like contour lines.
+8. The cost-against-error curve asked for was **not obtained**: `descent.ts error <world> cost` traces fine pages far too slowly to finish here. Section 5 gives the error between levels, section 7 the streaming, but not steps against error.
+
 **Downloads to ask for:** one Copernicus DEM tile each of a wet range, a dry range and a plain (30 m; about 25 MB each), to run `measure.ts` on real ground; the papers in section 2.
