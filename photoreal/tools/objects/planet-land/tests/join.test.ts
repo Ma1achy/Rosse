@@ -29,3 +29,4 @@ test('neighbours agree to the last bit across their blend, rivers too, and no st
   // mean step across each column of the later map: the column where given ground ends is like the rest
   const step = (x: number) => { let s = 0, n = 0; for (let y = APRON; y < APRON + CORE; y++) { const c = y * SIDE + x, z = b.h[c]!; if (z > 0 && b.h[c - 1]! > 0) { s += Math.abs(z - b.h[c - 1]!); n++; } } return s / Math.max(n, 1); }; let mean = 0; for (let x = 150; x < 250; x++) mean += step(x) / 100; for (let x = APRON + 30; x < APRON + 60; x++) assert.ok(step(x) < 1.6 * mean, `${x}: ${step(x)} beside ${mean}`); void BLEND; void (0 as unknown as V3);
 });
+test('open sea carries no land ice', () => { const land = new Land(earthSource(WORLDS.earth), 96), m = land.map(6, 1, 11, 41); let sea = 0, ice = 0; for (let c = 0; c < m.h.length; c++) if (m.h[c]! < -5) { sea++; if (m.ice[c]! > 1) ice++; } assert.ok(sea > 5e4, `${sea}`); assert.ok(ice < 0.01 * sea, `${ice} of ${sea}`); });
