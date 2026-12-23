@@ -42,12 +42,12 @@ def flow(x, y, a, t):
     return u, v
 @njit(cache=True, fastmath=True)
 def rays(s, t, seed, scale):
-    """Pencil of ray strengths along the arc, mean 1: two overlapping lives of fresh noise, narrow bright peaks."""
+    """Pencil of ray strengths along the arc, mean 1: two overlapping lives of fresh noise, narrow bright peaks, spacing warped so no comb shows."""
     out = 0.; 
     for k in range(3):
         L = scale * (9., 2.4, .7)[k]; T = (14., 5., 1.8)[k]; p = 0.
         for g in range(2):
-            c = t / T + .5 * g; i = int(np.floor(c)); f = c - i; p += np.sin(np.pi * f)**1 * n2(s / L, .37 * i, seed + 31 + 7*k + g + 2 * (i % 9973))
+            c = t / T + .5 * g; i = int(np.floor(c)); f = c - i; u = s / L; u += .55 * n2(u / 2.7, .61 * i, seed + 90 + k) + .9 * n2(u / 9.1, .43 * i, seed + 95 + k); p += np.sin(np.pi * f) * n2(u, .37 * i, seed + 31 + 7*k + g + 2 * (i % 9973))
         out += p * (.75, .62, .42)[k]
     return np.exp(1.35 * out - .62)
 
