@@ -13,12 +13,12 @@ pub fn lonlat(lo: f64, la: f64) -> V { let (o, a) = (lo.to_radians(), la.to_radi
 
 pub struct Storm { pub c: V, pub rm: f64, pub vmax: f64, pub sign: f64, pub size: f64, pub seed: u32 }
 pub const DT: f64 = 10800.0;
-pub struct Model { pub r: Rec, pub nx: usize, pub ny: usize, pub nt: usize, h: Vec<f32>, now: Vec<f32>, sf: [f32; L], pub storms: Vec<Storm> }
+pub struct Model { pub r: Rec, pub nx: usize, pub ny: usize, pub nt: usize, h: Vec<f32>, now: Vec<f32>, sf: [f32; L], pub storms: Vec<Storm>, /** Strength of the small eddies, 1 for Earth. */ pub eddy: f64 }
 /// Smooth (cubic B-spline) weights: no kinks from the coarse grid in the fine picture.
 #[inline] fn bs(t: f32) -> [f32; 4] { let u = 1.0 - t; [u * u * u / 6.0, (4.0 - 6.0 * t * t + 3.0 * t * t * t) / 6.0, (4.0 - 6.0 * u * u + 3.0 * u * u * u) / 6.0, t * t * t / 6.0] }
 #[derive(Clone, Copy)] struct Tap { x: [usize; 4], y: [usize; 4], wx: [f32; 4], wy: [f32; 4] }
 impl Model {
-    #[cfg(test)] pub fn empty(r: Rec) -> Model { Model { r, nx: 4, ny: 2, nt: 2, h: vec![], now: vec![], sf: [0.0; L], storms: vec![] } }
+    #[cfg(test)] pub fn empty(r: Rec) -> Model { Model { r, nx: 4, ny: 2, nt: 2, h: vec![], now: vec![], sf: [0.0; L], storms: vec![], eddy: 1.0 } }
     pub fn load(dir: &str, r: Rec) -> Model {
         let rd = |p: &str| -> Vec<f32> { std::fs::read(format!("{dir}/{p}")).unwrap().chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() };
         let mut h = rd("hist.f32"); let now = rd("now.f32"); let nx = now[0] as usize; let ny = nx / 2; let n2 = nx * ny; let nt = h.len() / (6 * L * n2);
@@ -26,7 +26,7 @@ impl Model {
         for t in 0..nt { for k in 0..L { let o = (t * 6 * L + k) * n2; for j in 0..ny { let r: Vec<f32> = h[o + j * nx..o + (j + 1) * nx].to_vec(); for i in 0..nx { h[o + j * nx + i] = 0.5 * (r[i] + r[(i + nx - 1) % nx]); } }
             let o = (t * 6 * L + L + k) * n2; for j in (0..ny).rev() { for i in 0..nx { let s = if j > 0 { h[o + (j - 1) * nx + i] } else { 0.0 }; h[o + j * nx + i] = 0.5 * (h[o + j * nx + i] + s); } } } }
         let sh = [0.0f32, 0.10, 0.20, 0.32, 0.45, 0.58, 0.71, 0.83, 0.93, 1.0]; let mut sf = [0f32; L]; for k in 0..L { sf[k] = 0.5 * (sh[k] + sh[k + 1]); }
-        let mut m = Model { r, nx, ny, nt, h, now, sf, storms: vec![] }; m.find_storms(); m
+        let mut m = Model { r, nx, ny, nt, h, now, sf, storms: vec![], eddy: 1.0 }; m.find_storms(); m
     }
     fn tap(&self, d: V) -> Tap {
         let x = (d[1].atan2(d[0]) / (2.0 * std::f64::consts::PI)).rem_euclid(1.0) * self.nx as f64 + if self.r.name == "land" { 0.0 } else { 0.0 } ; let x = x + self.nx as f64 * 0.5 - 0.5; let y = (d[2].clamp(-1.0, 1.0).asin() / std::f64::consts::PI + 0.5) * self.ny as f64 - 0.5;
@@ -63,14 +63,32 @@ impl Model {
     }
 }
 /// Fine page channels.
-pub const C: usize = 33;
-pub mod ch { pub const W: usize = 0; /* condensate path at four levels, kg/m2 */ pub const RH: usize = 4; /* same levels */ pub const CR: usize = 8; pub const CT: usize = 9; pub const LTS: usize = 10; pub const UL: usize = 11; pub const UH: usize = 13; pub const DT: usize = 15; pub const TS: usize = 16; pub const OM: usize = 17; pub const XL: usize = 18; pub const XH: usize = 21; pub const LR: usize = 24; pub const T: usize = 25; pub const SEA: usize = 26; pub const XL2: usize = 27; pub const XH2: usize = 30; }
+pub const C: usize = 37;
+pub mod ch { pub const W: usize = 0; /* condensate path at four levels, kg/m2 */ pub const RH: usize = 4; /* same levels */ pub const CR: usize = 8; pub const CT: usize = 9; pub const LTS: usize = 10; pub const UL: usize = 11; pub const UH: usize = 13; pub const DT: usize = 15; pub const TS: usize = 16; pub const OM: usize = 17; pub const XL: usize = 18; pub const XH: usize = 21; pub const LR: usize = 24; pub const T: usize = 25; pub const SEA: usize = 26; pub const XL2: usize = 27; pub const XH2: usize = 30; /* how much the flow has squeezed the low and high patterns: a wavelength of the pattern is 1/S of itself here */ pub const SL: usize = 33; pub const SH: usize = 34; /* threads along the low and high wind */ pub const TL: usize = 35; pub const TH: usize = 36; }
 pub const SIG: [f32; 4] = [0.88, 0.70, 0.48, 0.27];
 /// Pattern generations. A pattern is born every half life, carried by the wind for one life, and drawn with weight sin(pi age / life):
 /// two are alive at any time, the squares of their weights sum to one, so contrast and cover never pulse, and shear stops growing.
 /// `hours` counts from the start of the stored history; at a multiple of the half life one generation stands alone.
 #[derive(Clone, Copy)] pub struct Gen { pub age: f64, pub w: f32, pub id: i32 }
 pub fn generations(hours: f64, life: f64) -> [Gen; 2] { let h = life * 0.5; let k = (hours / h + 1e-9).floor(); let g = |i: f64| { let age = (hours - i * h).max(0.0); Gen { age, w: (std::f64::consts::PI * age / life).sin() as f32, id: i as i32 } }; [g(k - 1.0), g(k)] }
+/// Eddies smaller than the simulation's grid: a swirling flow without sources, speed growing as the cube root of size (as in measured
+/// winds below about 500 km), strongest where the simulated wind is. A point is carried back through it for some hours before the
+/// large flow takes over, so patterns are rolled up and drawn out at every size down to 60 km.
+fn eddies(m: &Model, d: V, s: f32, hours: f64, seed: u32) -> V {
+    let r = m.r.radius as f64; let n = 8; let dt = hours * 3600.0 / n as f64; let mut q = d; let st = m.state(d, 0.4); let st2 = m.state(d, s);
+    let shear = ((st[0] - st2[0]).powi(2) + (st[1] - st2[1]).powi(2)).sqrt() as f64; let amp = (0.30 + 0.70 * smooth(5.0, 28.0, shear as f32) as f64) * m.eddy;
+    let near = m.storms.iter().map(|q| smooth(0.970, 0.995, dot(d, q.c) as f32)).fold(0f32, f32::max) as f64; let amp = amp * (1.0 - 0.8 * near);
+    for _ in 0..n { let mut v = [0f64; 3]; for (o, l) in [620e3, 290e3, 135e3].into_iter().enumerate() { let l = l * r / 6.371e6; let g = sc(q, r / l); let e = 0.02; let f = |p: V| noise(p, seed + 7 * o as u32) as f64; let f0 = f(g); let grad = [(f([g[0] + e, g[1], g[2]]) - f0) / e, (f([g[0], g[1] + e, g[2]]) - f0) / e, (f([g[0], g[1], g[2] + e]) - f0) / e]; v = add(v, cross(q, grad), 1.5 * (l / 620e3).cbrt() * amp); }
+        q = unit(add(q, v, -dt / r)); } q
+}
+/// Threads: noise averaged along the streamline through a point, each size over about five of its own lengths, so the texture is drawn
+/// out along every bend of the wind (line integral convolution). Spread about 1. `start` turns with the pattern's generation.
+fn threads(m: &Model, d: V, s: f32, tm: f64, gens: &[Gen; 2], seed: u32) -> f32 {
+    let r = m.r.radius as f64; let h = 55e3 * r / 6.371e6; const N: usize = 13; let mut p = [[0f64; 3]; 2 * N + 1]; p[N] = d; let mut b = [0f32; 2];
+    for sg in [1i32, -1] { let mut q = d; let mut last = [0f64; 3]; for i in 1..=N { m.read(&[0, 1], tm, s, &m.tap(q), &mut b); let v = m.wind(q, b[0], b[1], s); let l = dot(v, v).sqrt(); if l > 0.3 { last = sc(v, sg as f64 / l) } q = unit(add(q, last, h / r)); p[(N as i32 + sg * i as i32) as usize] = q; } }
+    let k = 6371.0; let mut o = 0f64; for g in gens { if g.w < 0.01 { continue } for (j, (l, half, every, a)) in [(330.0, 12usize, 2usize, 0.62), (150.0, 7, 1, 0.58), (70.0, 4, 1, 0.52)].into_iter().enumerate() { let (mut t, mut w2) = (0f64, 0f64); let mut i = 0; while i <= 2 * half { let x = (i as f64 - half as f64) / (half as f64 + 0.7); let w = (1.0 - x * x).powi(2); t += w * noise(sc(p[N + i - half], k / l), seed.wrapping_add(j as u32 * 77 + ((g.id - 3) * 1009) as u32)) as f64; w2 += w; i += every; }
+        o += g.w as f64 * a * t / w2 * [2.75, 2.75, 2.6][j]; } } o as f32
+}
 pub struct Fine { pub w: usize, pub d: Vec<f32> }
 impl Fine {
     /// `only`: a centre and the least cosine from it that is needed; the rest of the planet is left empty.
@@ -78,21 +96,25 @@ impl Fine {
         let hgt = w / 2; let mut d = vec![0f32; w * hgt * C]; let p = P(d.as_mut_ptr()); let a = m.r.radius as f64; let step = 5400.0; let n = 24; let last = (hours / 3.0).min((m.nt - 1) as f64); let gens = generations(hours, 24.0);
         par(hgt, |y| { let row = p.slice(y * w * C, w * C); let la = 90.0 - (y as f64 + 0.5) * 180.0 / hgt as f64;
             for x in 0..w { let d0 = lonlat((x as f64 + 0.5) * 360.0 / w as f64 - 180.0, la); if let Some((c, k)) = only { if dot(c, d0) < k { continue } } let o = &mut row[x * C..(x + 1) * C]; let ps = m.now(0, d0);
-                for l in 0..4 { let mut q = d0; let mut s = SIG[l]; let tau = [4.0, 4.5, 6.0, 10.0][l] * 3600.0; let mut wc = 0f64; let mut keep = 1f64; let mut b = [0f32; 6]; let mut path = [[0f32; 3]; 32];
+                let (el, eh) = if m.eddy > 0.0 { (eddies(m, d0, 0.88, 11.0, 401), eddies(m, d0, 0.27, 9.0, 501)) } else { (d0, d0) };
+                for l in 0..4 { let mut q = if l < 2 { el } else { eh }; let mut s = SIG[l]; let tau = [4.0, 4.5, 6.0, 10.0][l] * 3600.0; let mut wc = 0f64; let mut keep = 1f64; let mut b = [0f32; 6]; let mut path = [[0f32; 3]; 32];
                     for i in 0..n { let tm = last - i as f64 * step / DT; m.read(&[0, 1, 2, 3, 4, 5], tm, s, &m.tap(q), &mut b); path[i] = [b[4], m.qsat(b[3], ps.max(6e4) * s), 0.0]; if i == 0 { o[ch::T] = if l == 0 { b[3] } else { o[ch::T] }; } wc += keep * b[5] as f64 * step; keep *= (-step / tau).exp();
                         let v = m.wind(q, b[0], b[1], s); if l == 0 || l == 3 { for (g, c) in [(0, if l == 0 { ch::XL } else { ch::XH }), (1, if l == 0 { ch::XL2 } else { ch::XH2 })] { let left = gens[g].age * 3600.0 - i as f64 * step; if left >= 0.0 && left < step { let e = unit(add(q, v, -left / a)); for k in 0..3 { o[c + k] = e[k] as f32; } } } }
                         q = unit(add(q, v, -step / a)); s = (s - b[2] * step as f32 / 1.0).clamp(0.12, 0.965); }
                     // water kept from the start of the path, slowly drawn to what the model has there, and never above saturation
                     let mut wv = path[n - 1][0]; let relax = [9.0f32, 30.0, 40.0, 40.0][l]; for i in (0..n).rev() { wv += (path[i][0] - wv) * (1.5 / relax); wv = wv.min(path[i][1] * 1.02); }
                     let mass = m.r.p0 / m.r.g * [0.22, 0.22, 0.24, 0.22][l]; o[ch::W + l] = (wc as f32 * [0.16, 0.16, 0.14, 0.16][l] * mass).max(0.0); o[ch::RH + l] = (wv / path[0][1]).clamp(0.0, 1.2); }
+                o[ch::TL] = threads(m, d0, 0.80, last, &gens, 611); o[ch::TH] = threads(m, d0, 0.32, last, &gens, 711);
                 let lo = m.state_at(d0, 0.93, last); let mi = m.state_at(d0, 0.70, last); let hi = m.state_at(d0, 0.27, last); let ts = m.now(6, d0); let kap = m.r.rgas / m.r.cp;
                 o[ch::CR] = m.now(1, d0).max(0.0); o[ch::LR] = m.now(2, d0).max(0.0); o[ch::CT] = m.now(3, d0); o[ch::LTS] = mi[3] * pow(1.0 / 0.70, kap) - ts; o[ch::UL] = lo[0]; o[ch::UL + 1] = lo[1]; o[ch::UH] = hi[0]; o[ch::UH + 1] = hi[1]; o[ch::DT] = ts - lo[3]; o[ch::TS] = ts; o[ch::OM] = m.state_at(d0, 0.6, last)[2] * 1e5; o[ch::SEA] = m.now(4, d0); } });
+        // squeeze of the patterns, from neighbouring points
+        let c = d.clone(); par(hgt, |y| { if y == 0 || y + 1 == hgt { return } let row = p.slice(y * w * C, w * C); let la = (90.0 - (y as f64 + 0.5) * 180.0 / hgt as f64).to_radians(); let ds = std::f64::consts::PI / hgt as f64; for x in 0..w { let at = |x: usize, y: usize, k: usize| -> V { let o = (y * w + x) * C + k; [c[o] as f64, c[o + 1] as f64, c[o + 2] as f64] };
+            for (k, o) in [(ch::XL, ch::SL), (ch::XH, ch::SH)] { let e = add(at((x + 1) % w, y, k), at((x + w - 1) % w, y, k), -1.0); let n = add(at(x, y - 1, k), at(x, y + 1, k), -1.0); let (a, b) = (dot(e, e) / (2.0 * ds * la.cos().max(0.02)).powi(2), dot(n, n) / (2.0 * ds).powi(2)); row[x * C + o] = (a + b).sqrt().clamp(1.0, 30.0) as f32; } } });
         Fine { w, d }
     }
-    /// Smooth read: Catmull-Rom would ring at fronts, so bilinear on a smoothed parameter is not used either; plain bilinear, the page is fine enough.
+    /// Cubic B-spline read: patterns are drawn at positions stored here, and a straight-line read would show the page's own texels as kinks.
     pub fn read(&self, d: V, o: &mut [f32; C]) {
-        let (w, h) = (self.w, self.w / 2); let x = (d[1].atan2(d[0]).to_degrees() + 180.0) / 360.0 * w as f64 - 0.5; let y = (90.0 - d[2].clamp(-1.0, 1.0).asin().to_degrees()) / 180.0 * h as f64 - 0.5; let (i, j) = (x.floor(), y.floor()); let (fx, fy) = ((x - i) as f32, (y - j) as f32);
-        let (i0, i1) = ((i as i64).rem_euclid(w as i64) as usize, (i as i64 + 1).rem_euclid(w as i64) as usize); let (j0, j1) = ((j as i64).clamp(0, h as i64 - 1) as usize, (j as i64 + 1).clamp(0, h as i64 - 1) as usize); let g = |x: usize, y: usize| &self.d[(y * w + x) * C..(y * w + x + 1) * C]; let (a, b, c, e) = (g(i0, j0), g(i1, j0), g(i0, j1), g(i1, j1));
-        for k in 0..C { o[k] = (a[k] * (1.0 - fx) + b[k] * fx) * (1.0 - fy) + (c[k] * (1.0 - fx) + e[k] * fx) * fy; }
+        let (w, h) = (self.w as i64, self.w as i64 / 2); let x = (d[1].atan2(d[0]).to_degrees() + 180.0) / 360.0 * w as f64 - 0.5; let y = (90.0 - d[2].clamp(-1.0, 1.0).asin().to_degrees()) / 180.0 * h as f64 - 0.5; let (i, j) = (x.floor(), y.floor()); let (wx, wy) = (bs((x - i) as f32), bs((y - j) as f32));
+        o.fill(0.0); for b in 0..4 { let v = (j as i64 + b as i64 - 1).clamp(0, h - 1); for a in 0..4 { let u = (i as i64 + a as i64 - 1).rem_euclid(w); let k = wx[a] * wy[b]; let r = &self.d[((v * w + u) as usize) * C..][..C]; for q in 0..C { o[q] += k * r[q]; } } }
     }
 }

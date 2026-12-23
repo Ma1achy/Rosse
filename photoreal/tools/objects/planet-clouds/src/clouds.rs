@@ -1,8 +1,10 @@
 //! Clouds by cause. `column` turns the weather at a place into three layers (low, deep or frontal, ice), with the patterns
 //! each kind of air makes; pages store columns at several sizes; `ext` adds the solid detail at a point of space.
 use crate::m::{mix, smooth, par, P}; use crate::noise::*; use crate::weather::*;
-/// low base, top, extinction; deep base, top, extinction; ice base, top, extinction (km, 1/km); heaped share deep, heaped share low, rain.
-pub const K: usize = 12;
+/// low base, top, extinction; deep base, top, extinction; ice base, top, extinction (km, 1/km); heaped share deep, heaped share low, rain; middle base, top, extinction; one spare.
+pub const K: usize = 16;
+/// Where each layer's base, top and extinction stand: low, deep, middle, ice.
+pub const LAY: [usize; 4] = [0, 3, 12, 6];
 pub type Col = [f32; K];
 pub struct Sky { pub fine: Fine, pub model: Model, pub r: f64, pub land: Land, pub pages: Vec<Page>, pub kind: u32, pub top: f64, /** Hours into the stored history. */ pub hours: f64 }
 pub struct Land { pub w: usize, pub d: Vec<f32> }
@@ -17,7 +19,7 @@ impl Land {
 pub struct Page { pub c: V, e: V, n: V, pub texel: f64, pub size: usize, r: f64, d: Vec<f32>, /** Lowest base and highest top in and around each block of BL texels: rays leap over clear air. */ span: Vec<[f32; 2]> }
 const BL: usize = 16;
 impl Page {
-    fn bound(&mut self) { let m = self.size / BL + 1; let mut a = vec![[1e9f32, -1e9f32]; m * m]; for j in 0..self.size { for i in 0..self.size { let c = &self.d[(j * self.size + i) * K..]; let q = &mut a[j / BL * m + i / BL]; for l in 0..3 { if c[l * 3 + 2] > 0.0 { q[0] = q[0].min(c[l * 3]); q[1] = q[1].max(c[l * 3 + 1]); } } } }
+    fn bound(&mut self) { let m = self.size / BL + 1; let mut a = vec![[1e9f32, -1e9f32]; m * m]; for j in 0..self.size { for i in 0..self.size { let c = &self.d[(j * self.size + i) * K..]; let q = &mut a[j / BL * m + i / BL]; for l in LAY { if c[l + 2] > 0.0 { q[0] = q[0].min(c[l]); q[1] = q[1].max(c[l + 1]); } } } }
         self.span = (0..m * m).map(|q| { let (x, y) = (q % m, q / m); let mut o = [1e9f32, -1e9f32]; for v in y.saturating_sub(1)..(y + 2).min(m) { for u in x.saturating_sub(1)..(x + 2).min(m) { let b = a[v * m + u]; o[0] = o[0].min(b[0]); o[1] = o[1].max(b[1]); } } o }).collect(); }
     #[inline] pub fn at(&self, d: V) -> Option<(f64, f64)> {
         let (x, y, z) = (dot(d, self.e), dot(d, self.n), dot(d, self.c)); let s = (x * x + y * y).sqrt(); if z < -0.2 { return None } let k = if s < 1e-9 { 1.0 } else { s.atan2(z) / s } * self.r / self.texel; let h = self.size as f64 * 0.5; let (u, v) = (x * k + h - 0.5, y * k + h - 0.5);
@@ -65,72 +67,126 @@ impl Sky {
                 let wl = al(f[ch::UH], f[ch::UH + 1]); let xl = sc([f[ch::XH] as f64, f[ch::XH + 1] as f64, f[ch::XH + 2] as f64], r); let g = 0.5 * fbm(xl, 26000.0, 2500.0, cut, 0.5, 41).0 + 0.5 * streak(p, wl, 5.0, 9000.0, cut, 0.5, 42) + 0.25 * fbm(p, 3500.0, 100.0, cut, 0.4, 43).0; let t = 7.0 * soft((1560.0 - f[ch::T]) / 170.0 + 0.55 * g, 0.03).min(2.2); let z = 1050.0 + 90.0 * g; c[6] = z - 260.0; c[7] = z + 260.0; c[8] = t / 520.0; }
         } c
     }
-    pub fn column(&self, d: V, tx: f64, f: &[f32; C]) -> Col {
-        if self.kind > 0 { return self.other(d, tx, f) }
-        let r = self.r; let p = sc(d, r); let land = self.land.read(d); let hgt = (land[0] * 1e-3).max(0.0); let sea = if land[0] < 0.0 { 1.0f32 } else { 0.0 };
-        let xl = sc([f[ch::XL] as f64, f[ch::XL + 1] as f64, f[ch::XL + 2] as f64], r); let xh = sc([f[ch::XH] as f64, f[ch::XH + 1] as f64, f[ch::XH + 2] as f64], r); let cut = tx * 1.0;
-        let (e, n) = frame(d); let al = |u: f32, v: f32| { let s = ((u * u + v * v) as f64).sqrt().max(0.5); add(sc(e, u as f64 / s), n, v as f64 / s) }; let (wl, wh) = (al(f[ch::UL], f[ch::UL + 1]), al(f[ch::UH], f[ch::UH + 1])); let spl = (f[ch::UL].powi(2) + f[ch::UL + 1].powi(2)).sqrt();
-        // Nearly Gaussian fields, variance 0.45: carried by the low air, by the high air, and standing where the eddies are young.
-        // Large patterns live a day, small ones three hours; between births they drift with the wind
-        let (ga, gb) = (generations(self.hours, 24.0), generations(self.hours, 3.0)); let xl2 = sc([f[ch::XL2] as f64, f[ch::XL2 + 1] as f64, f[ch::XL2 + 2] as f64], r); let xh2 = sc([f[ch::XH2] as f64, f[ch::XH2 + 1] as f64, f[ch::XH2 + 2] as f64], r);
-        let drift = |u: f32, v: f32, h: f64| -> V { add(add(p, e, -(u as f64) * 3.6 * h), n, -(v as f64) * 3.6 * h) }; let sd_ = |g: &Gen| ((g.id - if g.id > 20 { 31 } else { 3 }) * 1009) as u32; let (ul, vl, uh, vh) = (f[ch::UL], f[ch::UL + 1], f[ch::UH], f[ch::UH + 1]);
-        let big = |k: &dyn Fn(V, u32) -> f32, u: f32, v: f32| -> f32 { let mut s = 0.0; for g in &ga { if g.w > 0.01 { s += g.w * k(drift(u, v, g.age - 12.0), ((g.id - 3) * 1009) as u32); } } s }; let tiny = |k: &dyn Fn(V, u32) -> f32, u: f32, v: f32| -> f32 { let mut s = 0.0; for g in &gb { if g.w > 0.01 { s += g.w * k(drift(u, v, g.age - 1.5), ((g.id - 31) * 1013) as u32); } } s }; let _ = sd_;
-        let trace = |a: V, b: V, l: f64, sh: f64, h: f64, s: u32| -> f32 { let mut o = 0.0; if ga[0].w > 0.01 { o += ga[0].w * fbm(a, l, sh, cut, h, s.wrapping_add(((ga[0].id - 3) * 1009) as u32)).0 } if ga[1].w > 0.01 { o += ga[1].w * fbm(b, l, sh, cut, h, s.wrapping_add(((ga[1].id - 3) * 1009) as u32)).0 } o };
-        let gl = trace(xl, xl2, 700.0, 24.0, 0.42, 11); let gh = trace(xh, xh2, 800.0, 50.0, 0.45, 12); let vm = fbm_rest(170.0, 0.35, cut, 0.52); let gm = tiny(&|q, s| fbm(q, 170.0, 0.35, cut, 0.52, 13u32.wrapping_add(s)).0, ul, vl); let (gd, vd) = if tx < 1.6 { (tiny(&|q, s| fbm(q, 170.0, 0.35, 1.7, 0.46, 13u32.wrapping_add(s)).0, ul, vl), fbm_rest(170.0, 0.35, 1.7, 0.46)) } else { (gm, vm) }; let (gc_, vc) = if tx < 0.55 { (tiny(&|q, s| fbm(q, 170.0, 0.35, 0.55, 0.46, 13u32.wrapping_add(s)).0, ul, vl), fbm_rest(170.0, 0.35, 0.55, 0.46)) } else { (gm, vm) };
-        let warp = |p: V, a: f64, l: f64, s: u32| -> V { [p[0] + a * noise(sc(p, 1.0 / l), s) as f64, p[1] + a * noise(sc(p, 1.0 / l), s + 1) as f64, p[2] + a * noise(sc(p, 1.0 / l), s + 2) as f64] };
-        let (rh0, rh1, rh2, rh3) = (f[ch::RH], f[ch::RH + 1], f[ch::RH + 2], f[ch::RH + 3]); let mut c = [0f32; K];
-        // ---- hurricane, in its own polar frame
-        let mut hur = 0f32; let (mut ht, mut hi_, mut htop) = (0f32, 0f32, 0f32);
-        for s in &self.model.storms { let q = dot(d, s.c); if q < 0.985 { continue } let rr = q.acos() * r; let x = (rr / (s.rm * 1e-3 * s.size)) as f32; if x > 26.0 { continue } let (ce, cn) = frame(s.c); let th = dot(d, cn).atan2(dot(d, ce)) as f32 * s.sign as f32 - ((self.hours - 48.0) * std::f64::consts::TAU / 11.0) as f32; let g = gm;
-            // bands wind inward as logarithmic spirals of 10 to 20 degrees; rough at every scale; more to the front right
-            let ph = th + (x + 0.35).ln() / 0.27 + 0.35 * gl; let b1 = (0.5 + 0.5 * (ph * 1.0).cos()).powf(1.4); let b2 = 0.5 + 0.5 * (ph * 3.0 + 1.3 * gl + 0.5 * g).cos(); let band = (0.62 * b1 + 0.38 * b2) as f32;
-            let eye = smooth(0.40, 0.95, x + 0.10 * g * smooth(0.0, 0.8, x)); let wall = (-((x - 1.35) / 0.75).powi(2)).exp(); let cdo = 1.0 - smooth(3.6, 7.8, x + 1.0 * (band - 0.5) + 0.75 * g + 0.8 * gl);
-            let out = smooth(1.5, 4.0, x) * (1.0 - smooth(9.0, 21.0, x)); let a = (band - 0.60) * 2.6 + 0.62 * g - 0.055 * (x - 5.0); let rb = soft(a, vm * 0.89) * out;
-            ht += eye * (70.0 * wall + 30.0 * cdo * (0.45 * g).exp()) + 45.0 * rb; hi_ += eye * (9.0 * cdo + 3.2 * smooth(0.15, 0.95, 0.5 * band + 0.45 + 0.22 * streak(p, unit(add(cross(s.c, d), d, 0.0)), 4.5, 70.0, cut, 0.45, 91)) * (1.0 - smooth(6.0, 17.0, x + 2.0 * gl)));
-            htop = htop.max(16.2 * cdo.max(wall) - 1.6 * smooth(0.0, 1.6, 1.8 - x) * (1.0 - wall) + 0.5 * g * (1.0 - cdo * 0.5)).max(rb.min(1.0) * 12.5); hur = hur.max(1.0 - smooth(9.0, 22.0, x)); }
-        let calm = 1.0 - 0.9 * hur;
-        // ---- low cloud. Sheets under a strong inversion in sinking air, closed cells; broken by cold air over warm water into open cells
-        let lts = f[ch::LTS]; let sink = smooth(-0.03, 0.05, f[ch::OM]) * (1.0 - smooth(0.55, 0.9, rh1)); let cold = smooth(6.5, 11.0, f[ch::DT]) * smooth(5.0, 10.0, spl) * sea; let sheet = smooth(18.0, 24.0, lts) * sink * (0.35 + 0.65 * sea) * smooth(0.6, 0.9, rh0);
-        let polar = smooth(0.80, 1.0, rh0) * (1.0 - smooth(268.0, 283.0, f[ch::TS])) * 0.30 * (0.3 + 0.7 * smooth(0.3, 0.8, rh1)); let warm = smooth(283.0, 296.0, f[ch::TS]);
-        let cover = (0.86 * sheet * (1.0 - 0.45 * cold) + 0.52 * cold * (1.0 - sheet) + 0.7 * polar + 0.16 * (1.0 - warm) * smooth(0.6, 0.95, rh0) + (0.30 * sea + 0.20 * (1.0 - sea) * smooth(0.45, 0.8, rh0)) * mix(0.75, 1.0, warm) + 0.40 * smooth(0.6, 0.95, rh1) * (1.0 - warm) + 0.22 * smooth(0.02, 0.3, f[ch::W]) * (1.0 - 0.7 * warm) + 0.05).clamp(0.0, 0.95) * calm;
-        let closed = smooth(-0.35, 0.35, sheet * 1.6 - cold * 0.8 - 0.4 + 0.25 * gl) ; let size = mix(26.0, 38.0, cold) as f64; let far = smooth(0.05, 0.17, (tx / size) as f32); let (mut cell_c, mut cell_o) = (0f32, 0f32);
-        if far < 1.0 { for g in &ga { if g.w < 0.01 { continue } let p = drift(ul, vl, g.age - 12.0); let q = warp(p, size * 0.33, size * 1.3, 31); let w = fbm(p, size * 0.45, size * 0.05, cut, 0.4, 37).0 as f64 * size * 0.07; let (f1, f2, _) = worley(sc([q[0] + w, q[1] - w, q[2] + w], 1.0 / size), 5u32.wrapping_add(((g.id - 3) * 1009) as u32)); let edge = f2 - f1; let k = g.w * g.w * (1.0 - far); cell_c += k * (smooth(0.0, 0.42, edge) - 0.66) * 1.25; cell_o += k * (1.0 - smooth(0.05, 0.42, edge) - 0.42) * 2.4; } }
-        // small cumulus: clusters, and lines along the wind when it blows
-        let street = smooth(6.0, 12.0, spl) * (1.0 - closed); let gs = if street > 0.02 && tx < 9.0 { mix(gc_, tiny(&|q, s| streak(q, wl, 6.0, 14.0, cut.max(0.5), 0.4, 41u32.wrapping_add(s)), ul, vl), street * 0.55) } else { gc_ }; let heap = 1.0 - closed;
-        let g = mix(0.34 * gs + 0.66 * gl + cell_o * mix(0.13, 1.0, cold), 0.22 * gm + 0.46 * gl + cell_c, closed); let sd = mix(0.85, 0.9, closed); let a = g / sd + quantile(cover); let vlo = mix(vc * 0.78, vm * 0.78, closed); let am = soft(a, vlo); let share = cdf(a / vlo.max(1e-4).sqrt()).max(1e-3); let ai = am / share;
-        let base = mix(0.45 + 1.5 * (1.0 - rh0).clamp(0.0, 0.6), 0.55, closed).max(0.25) + hgt; let deep_ = mix(0.35 + 0.95 * ai.min(1.6) * mix(1.0, 1.5, cold), 0.16 + 0.24 * ai.min(1.5), closed); let ti = mix(16.0 * ai.powf(1.1) * mix(1.0, 1.5, cold), 15.0 * ai.powf(0.9), closed) * (0.35 * gm - 0.06).exp();
-        let tl = blend(ti, share); c[0] = base; c[1] = base + deep_; c[2] = tl / deep_; c[10] = heap;
-        // ---- fronts and lifted air: water the simulation condensed along each parcel's path
-        let w = [f[ch::W], f[ch::W + 1], f[ch::W + 2], f[ch::W + 3]]; let lw = (w[0] * 0.5 + w[1] + w[2]) * calm * (1.0 - 0.9 * smooth(289.0, 297.0, f[ch::TS])); let tex = 0.34 * gm + 0.56 * gl + 0.25 * gh; let rh = 0.55 * smooth(0.80, 1.0, rh1) + 0.45 * smooth(0.78, 1.0, rh2);
-        let af = 0.12 + 1.05 * (lw.max(1e-5) * 9.0).ln().clamp(-5.0, 2.2) * 0.62 + 0.95 * (rh - 0.36) + tex * 1.05; let fr = soft(af, vm * 0.62); let tf = (13.0 * fr * (0.55 * fr.min(2.4)).exp()).min(140.0);
-        let topf = (3.2 * w[1] + 6.2 * w[2] + 9.6 * w[3] + 0.02 * 5.0) / (w[1] + w[2] + w[3] + 0.02) + 0.9 * (fr - 0.6).clamp(-1.0, 1.4) + 0.5 * gm; let trop = 8.6 + 6.6 * smooth(278.0, 300.0, f[ch::TS]);
-        // ---- deep convection: clusters of towers under spreading ice
-        let cr = 1.2 * f[ch::CR] + (22.0 * w[2] + 14.0 * w[1] + 10.0 * w[3]) * smooth(291.0, 298.0, f[ch::TS]); let conv = 0.46 * (1.0 - (-(cr / 13.0).powf(1.2)).exp()) * smooth(0.45, 0.9, rh1) * calm; let mut td = 0f32; let mut ad = 0f32; let mut dtop = 0f32; let mut lump = 0f32;
-        if conv > 0.01 { let gc = big(&|q, s| fbm(warp(q, 22.0, 90.0, 51), 330.0, 40.0, cut, 0.55, 52u32.wrapping_add(s)).0, ul, vl); let z = -quantile(conv); let core = gc * 0.86 + 0.50 * gd - z; lump = tiny(&|q, s| (0.62 - worley(sc(warp(q, 3.0, 14.0, 57), 1.0 / 17.0), 58u32.wrapping_add(s)).0).max(-0.3), ul, vl) * (1.0 - smooth(4.0, 9.0, tx as f32)); let co = soft(core + 0.55 * lump, vd * if tx < 1.6 { 0.13 } else { 0.40 }); td = 260.0 * if tx < 1.6 { (2.2 * co).min(1.0).max(co).min(1.4) } else { co.min(1.4) } * (1.0 + 0.5 * lump);
-            let anv = gc * 0.92 + 0.38 * gh + 0.13 * tiny(&|q, s| streak(q, wh, 4.0, 60.0, cut, 0.45, 61u32.wrapping_add(s)), uh, vh) - z + 0.42; ad = 7.5 * soft(anv, 0.02 + vm * 0.044).powf(1.3); dtop = trop * (0.74 + 0.26 * smooth(0.0, 0.6, co)) + 2.2 * lump * smooth(0.0, 0.5, co); if tx < 1.6 { dtop = dtop.min(trop * (0.30 + 0.70 * smooth(-0.35, 0.50, core)) + 1.6 * lump) } else if co < 0.25 { dtop = dtop.min(2.0 + 48.0 * co) } }
-        let tm = tf + td + ht; if tm > 0.02 { let wa = [tf / tm, td / tm, ht / tm]; let b = mix(mix(1.4, 0.8, warm), 2.6, smooth(0.0, 0.7, (w[2] + w[3]) / (w[0] + w[1] + w[2] + w[3] + 1e-4) - 0.5)); c[3] = wa[0] * b + (wa[1] + wa[2]) * 0.7 + hgt; let t = wa[0] * topf.clamp(b + 0.7, trop) + wa[1] * dtop + wa[2] * htop.max(3.0); c[4] = t.max(c[3] + 0.5); c[5] = tm / (c[4] - c[3]); c[9] = (wa[0] * 0.35 + smooth(0.0, 0.15, wa[1]) + wa[2] * 0.6).min(1.0); }
-        // ---- ice streaks: moist upper air, ahead of fronts, off the anvils, combed by the jet
-        let st = big(&|q, s| streak(q, wh, 5.0, 90.0, cut, 0.45, 71u32.wrapping_add(s)), uh, vh); let ic = 1.25 * (rh3 - 0.86) * 5.0 + 0.8 * (w[3].max(1e-5) * 22.0).ln().clamp(-3.0, 1.6) * 0.8 + 0.55 * gh + 0.62 * st + 0.18 * gm - 0.05; let ti = 1.15 * soft(ic, 0.02 + vm * 0.22) * calm;
-        let hi = ti.min(4.0) + ad + hi_; if hi > 0.004 { let top = (ti * (trop - 1.4 + 0.5 * gh) + ad * (trop + 0.1) + hi_ * htop.max(13.0)) / hi.max(1e-4); let top = if ad + hi_ > 0.3 { top.max(c[4] * smooth(4.0, 12.0, c[4]) + 0.15 * smooth(4.0, 12.0, c[4])) } else { top }; let th = 0.5 + 1.6 * (hi / (hi + 2.0)); c[6] = top - th; c[7] = top; c[8] = hi / th; }
-        c[11] = td + 0.6 * ht; c
-    }
     /// Extinction at a point, 1/km: droplets and crystals. `foot` is the size being resolved there, km.
     #[inline] pub fn ext(&self, p: V, foot: f64) -> (f32, f32, Col, f64) {
         let rr = dot(p, p).sqrt(); let z = (rr - self.r) as f32; let d = sc(p, 1.0 / rr); let (mut c, mut tx) = self.read(d); if tx > 1e8 { return (0.0, 0.0, c, tx) }
-        if z > c[1].max(c[4]).max(c[7]) + 1.0 { return (0.0, 0.0, c, tx) } let blk = Block::get(); let near = self.kind == 0 && foot < 1.2 && (z < c[1].max(c[4]) + 0.9 && (c[2] > 0.0 || c[5] > 0.0)); let mut zz = z;
-        let mut u = 0f32; let mut wd = 1f32; let big = smooth(2.5, 7.0, c[4] - c[3]) * smooth(0.5, 6.0, c[5] * (c[4] - c[3]));
-        if near { // solid billows. First the place of reading moves, so walls bulge and overhang; then see `fill`
-            let l0 = mix(0.85, 3.4, big) as f64; let mut l = l0; let (mut am, mut tot, mut lost) = (0f32, 0f32, 0f32); let mut a = 1.0f64; let mut v = [0f64; 3];
-            for o in 0..6 { let fade = ((l / foot - 2.2) / 2.6).clamp(0.0, 1.0); tot += (a * a) as f32; lost += (a * a * (1.0 - fade * fade)) as f32; if fade > 0.0 { let g = 1.0 / l; let q = [(0.8 * p[0] + 0.6 * p[1]) * g + 5.1 * o as f64, (0.8 * p[1] - 0.6 * p[0]) * g, p[2] * g - 3.3 * o as f64]; let b = blk.read(q); let k = fade * a; am += b[0] * k as f32; if o < 4 { for i in 0..3 { v[i] += b[1 + i] as f64 * k; } } } a *= 0.58; l /= 2.17; }
-            if big > 0.05 { let b = blk.read(sc(p, 1.0 / 9.7)); for i in 0..3 { v[i] += b[1 + i] as f64 * 1.15 * big as f64; } }
-            u = 1.0 - cdf(am / (0.165 * tot.sqrt())); wd = 0.09 + 0.6 * (lost / tot).sqrt(); let hs = c[10].max(big) as f64; let s = l0 * 0.30 * hs * (1.0 - 0.75 * smooth(0.30, 1.0, foot as f32)) as f64; let q = [p[0] + v[0] * s, p[1] + v[1] * s, p[2] + v[2] * s]; let rq = dot(q, q).sqrt(); if hs > 0.05 { let (c2, t2) = self.read(sc(q, 1.0 / rq)); if t2 < 1e8 { c = c2; tx = t2; zz = z + ((rq - rr) * 0.8) as f32; } } }
+        if z > c[1].max(c[4]).max(c[7]).max(c[13]) + 1.0 { return (0.0, 0.0, c, tx) } let blk = Block::get(); let near = self.kind == 0 && foot < 1.2 && (z < c[1].max(c[4]) + 0.9 && (c[2] > 0.0 || c[5] > 0.0)); let mut zz = z;
+        let mut u = 0f32; let mut wd = 1f32; let depth = if z < c[1] + 0.3 { c[1] - c[0] } else { c[4] - c[3] }; let big = smooth(2.5, 7.0, c[4] - c[3]) * smooth(0.5, 6.0, c[5] * (c[4] - c[3]));
+        if near { // solid billows, sizes halving from 3.4 km; a cloud carries only those that fit it. The place of reading moves, so walls bulge and overhang; then see `fill`
+            let (mut am, mut tot, mut lost) = (0f32, 1e-6f32, 0f32); let mut l = 3.4f64; let mut v = [0f64; 3]; let hs = c[10].max(big) as f64;
+            for o in 0..8 { let fit = (1.0 - smooth(0.45, 1.1, l as f32 / depth.max(0.25))) as f64; let fade = ((l / foot - 2.2) / 2.6).clamp(0.0, 1.0); let a = fit * (l / 3.4).powf(0.55); tot += (a * a) as f32; lost += (a * a * (1.0 - fade * fade)) as f32; if fade * fit > 0.0 { let g = 1.0 / l; let q = [(0.8 * p[0] + 0.6 * p[1]) * g + 5.1 * o as f64, (0.8 * p[1] - 0.6 * p[0]) * g, p[2] * g - 3.3 * o as f64]; let b = blk.read(q); am += b[0] * (fade * a) as f32; if o < 5 { for i in 0..3 { v[i] += b[1 + i] as f64 * fade * fit * l * 0.21; } } } l /= 2.05; }
+            u = 1.0 - cdf(am / (0.165 * tot.sqrt())); wd = 0.07 + 0.6 * (lost / tot).sqrt(); if hs > 0.05 { // the flat base stays flat: moves grow with height in the cloud
+                let lift = smooth(0.0, 0.35, (z - c[0].min(if c[5] > 0.0 { c[3] } else { 1e9 })) / depth.max(0.2)) as f64; let s = hs * (0.35 + 0.65 * lift); let q = [p[0] + v[0] * s, p[1] + v[1] * s, p[2] + v[2] * s]; let rq = dot(q, q).sqrt(); let (c2, t2) = self.read(sc(q, 1.0 / rq)); if t2 < 1e8 { c = c2; tx = t2; zz = z + ((rq - rr) * 0.8 * lift) as f32; } } }
         // Mean extinction k times a profile becomes cloud of a natural density in a matching share of the space: the mean stays, the edge turns hard
-        let nw = 1.0 - smooth(0.30, 0.95, foot as f32); // one size of lump at the edge of sight would look like cobbles
-        let fill = |k: f32, prof: f32, heap: f32, solid: f32| -> f32 { let m = k * prof; let heap = heap.min(1.0) * nw; if !near || heap < 0.02 || m <= 0.0 { return m } let ks = solid.max(1.25 * k); let f = ((m / ks - 0.13) * 3.4 + 0.10).clamp(0.0, 1.15); let e = ks * smooth(-wd, wd, f - u) * smooth(0.0, 0.12, f); mix(m, e, heap.min(1.0)) };
+        let nw = 1.0 - smooth(0.45, 1.1, foot as f32); // one size of lump at the edge of sight would look like cobbles
+        let fill = |k: f32, prof: f32, heap: f32, solid: f32| -> f32 { let m = k * prof; let heap = heap.min(1.0) * nw; if !near || heap < 0.02 || m <= 0.0 { return m } let ks = solid.max(1.25 * k); let f = ((m / ks - 0.13) * 3.4 + 0.10).clamp(0.0, 1.15); let e = ks * smooth(-wd, wd, f - u) * smooth(0.0, 0.12, f); mix(m, e, heap) };
         let prof = |b: f32, t: f32, rb: f32, rt: f32| -> f32 { if zz <= b || zz >= t { return 0.0 } ((zz - b) / rb).min(1.0) * ((t - zz) / rt).min(1.0) }; let (h1, h2) = (c[1] - c[0], c[4] - c[3]);
-        let lo = if c[2] > 0.0 && h1 > 0.0 { let (rb, rt) = (0.12 * h1, mix(0.20, 0.34, c[10]) * h1); fill(c[2], prof(c[0], c[1], rb, rt) * h1 / (h1 - 0.5 * (rb + rt)), c[10] * 1.3, 32.0) } else { 0.0 };
-        let de = if c[5] > 0.0 && h2 > 0.0 { let (rb, rt) = ((0.10 * h2).min(0.5), (0.14 * h2).min(1.1)); fill(c[5], prof(c[3], c[4], rb, rt) * h2 / (h2 - 0.5 * (rb + rt)), smooth(0.36, 0.6, c[9]), 17.0) } else { 0.0 };
+        let lo = if c[2] > 0.0 && h1 > 0.01 { let (rb, rt) = (0.12 * h1, mix(0.22, 0.42, c[10]) * h1); let rb = if near { rb.min(0.06) } else { rb }; fill(c[2], prof(c[0], c[1], rb, rt) * h1 / (h1 - 0.5 * (rb + rt)), c[10] * 1.3, 30.0) } else { 0.0 };
+        let de = if c[5] > 0.0 && h2 > 0.0 { let (rb, rt) = ((0.10 * h2).min(0.25), (0.14 * h2).min(1.1)); fill(c[5], prof(c[3], c[4], rb, rt) * h2 / (h2 - 0.5 * (rb + rt)), smooth(0.36, 0.6, c[9]), 17.0) } else { 0.0 };
+        let mi = if c[14] > 0.0 && z > c[12] && z < c[13] { let x = (z - c[12]) / (c[13] - c[12]); c[14] * 6.0 * x * (1.0 - x) } else { 0.0 };
         let hi = if c[8] > 0.0 && z > c[6] && z < c[7] { let x = (z - c[6]) / (c[7] - c[6]); c[8] * 6.0 * x * (1.0 - x) } else { 0.0 };
-        let ice = if self.kind > 0 { 0.0 } else { smooth(6.0, 10.0, z) }; (lo + de * (1.0 - ice), hi + de * ice, c, tx)
+        let ice = if self.kind > 0 { 0.0 } else { smooth(6.0, 10.0, z) }; (lo + mi + de * (1.0 - ice), hi + de * ice, c, tx)
     }
+}
+/// Columns for an Earth-like world: five causes, four layers.
+///
+/// | layer | kinds |
+/// |---|---|
+/// | low | closed cells, open cells, streets, trade cumulus, polar and frontal scud |
+/// | deep | fronts drawn out by the wind, towers |
+/// | middle | altocumulus and altostratus, rippled by waves |
+/// | ice | cirrus drawn out by the high wind, anvils |
+impl Sky {
+    pub fn column(&self, d: V, tx: f64, f: &[f32; C]) -> Col {
+        if self.kind > 0 { return self.other(d, tx, f) }
+        let r = self.r; let p = sc(d, r); let land = self.land.read(d); let hgt = (land[0] * 1e-3).max(0.0); let sea = mix(f[ch::SEA].clamp(0.0, 1.0), if land[0] < 0.0 { 1.0f32 } else { 0.0 }, 0.25); let mut c = [0f32; K];
+        let v3 = |k: usize| sc([f[k] as f64, f[k + 1] as f64, f[k + 2] as f64], r); let (e, n) = frame(d); let dir = |u: f32, v: f32| { let s = ((u * u + v * v) as f64).sqrt().max(0.5); add(sc(e, u as f64 / s), n, v as f64 / s) };
+        let (ul, vl, uh, vh) = (f[ch::UL], f[ch::UL + 1], f[ch::UH], f[ch::UH + 1]); let (wl, wh) = (dir(ul, vl), dir(uh, vh)); let spl = (ul * ul + vl * vl).sqrt();
+        let (rh0, rh1, rh2, rh3) = (f[ch::RH], f[ch::RH + 1], f[ch::RH + 2], f[ch::RH + 3]); let w = [f[ch::W], f[ch::W + 1], f[ch::W + 2], f[ch::W + 3]]; let ts = f[ch::TS];
+        // Patterns are born, drift with the wind and fade: day-long ones carried by the simulated flow, six-hour ones by the local wind
+        let (ga, gb) = (generations(self.hours, 24.0), generations(self.hours, 6.0)); let drift = |u: f32, v: f32, h: f64| -> V { let q = add(add(p, e, -(u as f64) * 3.6 * h), n, -(v as f64) * 3.6 * h); let l = dot(q, q).sqrt(); sc(q, r / l) };
+        let day = |k: &dyn Fn(V, u32) -> f32, a: usize, b: usize| -> f32 { let mut s = 0.0; for (g, x) in [(ga[0], a), (ga[1], b)] { if g.w > 0.01 { s += g.w * k(v3(x), ((g.id - 3) * 1009) as u32) } } s };
+        let hour = |k: &dyn Fn(V, u32) -> f32, u: f32, v: f32| -> f32 { let mut s = 0.0; for g in &gb { if g.w > 0.01 { s += g.w * k(drift(u, v, g.age - 3.0), ((g.id - 15) * 1013) as u32) } } s };
+        let (cl, ch_) = (tx * f[ch::SL].max(1.0) as f64, tx * f[ch::SH].max(1.0) as f64);
+        // carried by the flow: drawn into threads wherever the wind has sheared it. Spread 1 (the noise has 0.67)
+        let gl = 1.49 * day(&|q, s| fbm(q, 900.0, 9.0, cl, 0.36, 11u32.wrapping_add(s)).0, ch::XL, ch::XL2); let gh = 1.49 * day(&|q, s| fbm(q, 900.0, 9.0, ch_, 0.36, 12u32.wrapping_add(s)).0, ch::XH, ch::XH2);
+        let warp = |p: V, a: f64, l: f64, s: u32| -> V { [p[0] + a * noise(sc(p, 1.0 / l), s) as f64, p[1] + a * noise(sc(p, 1.0 / l), s + 1) as f64, p[2] + a * noise(sc(p, 1.0 / l), s + 2) as f64] };
+        // small threads go on where the page's own end, along the local wind
+        let fl = 1.49 * hour(&|q, s| streak(warp(q, 6.0, 70.0, 24), wl, 5.0, 34.0, tx, 0.36, 21u32.wrapping_add(s)), ul, vl) * 1.5; let fh = 1.49 * hour(&|q, s| streak(warp(q, 6.0, 70.0, 27), wh, 6.0, 34.0, tx, 0.36, 22u32.wrapping_add(s)), uh, vh) * 1.5;
+        let (gl, gh) = (0.45 * gl + 0.78 * f[ch::TL] + 0.28 * fl, 0.40 * gh + 0.80 * f[ch::TH] + 0.32 * fh);
+        let gx = 0.55 * f[ch::TH] + 0.25 * fh + 0.55 * 1.49 * day(&|q, s| fbm(q, 420.0, 9.0, ch_.min(cl), 0.32, 14u32.wrapping_add(s)).0, ch::XH, ch::XH2);
+        // young texture, standing in the local wind
+        let gm = 1.49 * hour(&|q, s| fbm(q, 60.0, 0.35, tx, 0.40, 13u32.wrapping_add(s)).0, ul, vl); let vm = 2.2 * fbm_rest(60.0, 0.35, tx, 0.40);
+        // ---- hurricanes, in their own polar frame
+        let mut hur = 0f32; let (mut ht, mut hi_, mut htop, mut core_) = (0f32, 0f32, 0f32, 0f32);
+        for s in &self.model.storms { let q = dot(d, s.c); if q < 0.985 { continue } let rr = q.acos() * r; let x = (rr / (s.rm * 1e-3 * s.size)) as f32; if x > 26.0 { continue } let (ce, cn) = frame(s.c); let th = dot(d, cn).atan2(dot(d, ce)) as f32 * s.sign as f32 - ((self.hours - 48.0) * std::f64::consts::TAU / 11.0) as f32; let g = 0.6 * gm; let gl = 0.5 * gl;
+            // bands wind inward as logarithmic spirals of 10 to 20 degrees; rough at every scale; more to the front right
+            let ph = th + (x + 0.35).ln() / 0.27 + 0.35 * gl; let b1 = (0.5 + 0.5 * ph.cos()).powf(1.4); let b2 = 0.5 + 0.5 * (ph * 3.0 + 1.3 * gl + 0.5 * g).cos(); let band = 0.62 * b1 + 0.38 * b2;
+            let eye = smooth(0.40, 0.95, x + 0.13 * g * smooth(0.0, 0.8, x) + 0.05 * (th * 3.0 + 1.0).sin()); let wall = (-((x - 1.35) / 0.75).powi(2)).exp(); let cdo = 1.0 - smooth(3.6, 7.8, x + (band - 0.5) + 0.75 * g + 0.8 * gl);
+            let out = smooth(1.5, 4.0, x) * (1.0 - smooth(9.0, 21.0, x)); let a = (band - 0.60) * 2.6 + 0.62 * g - 0.055 * (x - 5.0); let rb = soft(a, vm * 0.35) * out; let around = unit(cross(s.c, d));
+            let fib = streak(p, unit(add(around, add(d, s.c, -q), 0.35 / rr.max(1.0) * r)), 5.0, 70.0, tx, 0.45, 91);
+            ht += eye * (70.0 * wall + 30.0 * cdo * (0.45 * g).exp()) + 45.0 * rb; hi_ += eye * (9.0 * cdo + 3.2 * smooth(0.15, 0.95, 0.5 * band + 0.45 + 0.24 * fib) * (1.0 - smooth(6.0, 17.0, x + 2.0 * gl)));
+            htop = htop.max(16.2 * cdo.max(wall) - 1.6 * smooth(0.0, 1.6, 1.8 - x) * (1.0 - wall) + 0.5 * g * (1.0 - cdo * 0.5)).max(rb.min(1.0) * 12.5); hur = hur.max(1.0 - smooth(9.0, 22.0, x)); core_ = core_.max((1.0 - eye) * smooth(-0.5, 0.6, gm + 0.4)); }
+        let calm = 1.0 - 0.9 * hur;
+        // ---- low cloud
+        let warm = smooth(283.0, 296.0, ts); let sink = smooth(-0.05, 0.05, f[ch::OM]) * (1.0 - smooth(0.50, 0.85, rh1)); let cold = smooth(5.0, 9.5, f[ch::DT]) * smooth(5.0, 11.0, spl) * sea * (1.0 - smooth(0.7, 0.95, rh1));
+        let sheet = (smooth(16.5, 23.0, f[ch::LTS]) * sink * (0.25 + 0.75 * sea) * smooth(0.55, 0.85, rh0)).max(0.75 * smooth(0.82, 1.0, rh0) * (1.0 - smooth(270.0, 285.0, ts)) * smooth(0.25, 0.7, rh1)).max(0.42 * smooth(0.60, 0.92, rh0) * (1.0 - smooth(276.0, 290.0, ts)) * (0.45 + 0.55 * sea)) * (1.0 - cold);
+        let front = smooth(0.02, 0.25, w[0] + w[1]) * (1.0 - warm);
+        // how full the sheet is: thick in its heart, thinning over hundreds of km to scattered cells
+        let full = (2.1 * sheet + 0.55 * front + 0.62 * gl * (0.35 + 0.65 * smooth(0.02, 0.35, sheet + front)) - 0.66) * calm; let mut tl = 0f32; let mut hl = 0f32; let mut heap = 0f32; let base0 = 0.45 + 1.4 * (1.0 - rh0).clamp(0.0, 0.7);
+        let cells = |q: V, size: f64, s: u32| -> f32 { let q = warp(warp(q, size * 0.30, size * 1.6, 31), size * 0.10, size * 0.4, 34); let (a, b, _) = worley(sc(q, 1.0 / size), 5u32.wrapping_add(s)); b - a };
+        // unresolved cells keep their mean and lose their contrast
+        let seen = |size: f64| 1.0 - smooth(0.10, 0.30, (tx / size) as f32);
+        if full > -0.9 { let coarse = smooth(-0.4, 0.4, gx + 0.4 * gl); let mut e = 0f32; let mut sn = 0f32; for (sz, k) in [(17.0f64, 1.0 - coarse), (34.0, coarse)] { if k < 0.01 { continue } let v = seen(sz); sn += k * v; if v > 0.0 { e += k * v * hour(&|q, s| cells(q, sz, s) * 1.0, ul, vl).max(0.0) } }
+            let dome = smooth(0.0, 0.50, e); let x = dome - 0.55; let fine = 0.22 * gm; let m = full + 0.75 * x * sn + fine; let t = soft(m, 0.03 + 0.05 * vm + 0.10 * (1.0 - sn)); tl += 9.0 * t.min(2.2).powf(1.35) * (0.30 * gm).exp(); hl = hl.max(0.10 + 0.34 * t.min(1.4).sqrt() * (0.5 + 0.5 * mix(0.6, dome, sn))); heap = heap.max(0.55 * smooth(0.0, 0.1, t)); }
+        if cold > 0.02 { // cold air over warm water: streets first, then open cells that grow downwind
+            let old = smooth(-0.6, 0.5, gl + 1.2 * (cold - 0.5)); let v = seen(32.0); let e = if v > 0.0 { hour(&|q, s| cells(q, 32.0, s), ul, vl).max(0.0) } else { 0.2 }; let wall = (1.0 - smooth(0.03, 0.24, e)) - 0.36; let vs = seen(7.0); let st = if vs > 0.0 { 1.49 * hour(&|q, s| streak(warp(q, 1.2, 14.0, 44), wl, 9.0, 9.0, tx, 0.35, 41u32.wrapping_add(s)), ul, vl) } else { 0.0 };
+            let m = cold * 1.0 - 0.55 + 0.30 * gl + mix(0.55 * st * vs, 1.25 * wall * v, old) + 0.32 * gm; let t = soft(m, 0.02 + 0.06 * vm + 0.12 * (1.0 - mix(vs, v, old))); tl += 26.0 * t.min(1.5).powf(1.2); hl = hl.max(0.4 + 2.0 * t.min(1.2) * mix(0.6, 1.2, old)); heap = heap.max(smooth(0.0, 0.1, t)); }
+        // cumulus one by one: families of sizes, each a heap of domes on one flat base; too small for the texel, they enter as an even veil of the same light
+        let damp = smooth(0.42, 0.80, rh0); let cu = ((0.30 * sea * (0.35 + 0.65 * warm) + 0.24 * (1.0 - sea) * warm) * damp * (1.0 - 0.8 * smooth(0.05, 0.5, sheet)) * (1.0 - 0.7 * cold) * calm + 0.04 * damp).clamp(0.0, 0.5) * (1.15 * gl + 0.70 * gx + 0.75 * gm.clamp(-1.8, 1.8) - 1.45).exp().min(2.6); let mut cu_top = 0f32; let mut cu_t = 0f32; let mut veil = 0f32;
+        if cu > 0.004 { let deepn = mix(0.75, 1.25, smooth(0.35, 0.75, rh1)); for (o, (sz, share)) in [(11.0f64, 0.16f32), (5.2, 0.26), (2.5, 0.30), (1.2, 0.28)].into_iter().enumerate() { let v = 1.0 - smooth(0.10, 0.22, (tx / sz) as f32); let pr = (cu * share / 0.13).min(0.95); let depth = [2.3f32, 1.35, 0.75, 0.36][o] * deepn; let tn = 34.0 * depth * 0.6;
+                if v < 1.0 { let cov = 0.13 * pr * (1.0 + 0.3 * gm).max(0.1); veil += (1.0 - v) * blend(tn, cov) }
+                if v > 0.0 { for g in &gb { if g.w < 0.05 { continue } let q0 = drift(ul, vl, g.age - 3.0); let q = warp(q0, sz * 0.05, sz * 0.22, 47); spots(q, r, sz, 700 + 13 * o as u32 + ((g.id - 15) * 1013) as u32, 1, |dv, h| { let a = (h & 255) as f32 / 255.0; let k = smooth(0.0, 0.25, pr - a) * g.w; if k <= 0.0 { return } let b = (h >> 8 & 255) as f32 / 255.0; let rad = sz as f32 * (0.17 + 0.11 * b) * k.sqrt();
+                    // a main heap and four lesser ones round it
+                    let mut hh = 0f32; for i in 0..5u32 { let u = h.wrapping_mul(2654435761).rotate_left(5 * i); let (an, l, s) = if i == 0 { (0.0, 0.0, 1.0) } else { ((u & 255) as f32 * 0.02454, rad * (0.55 + 0.35 * (u >> 8 & 255) as f32 / 255.0), 0.42 + 0.30 * (u >> 16 & 255) as f32 / 255.0) }; let x = dot(dv, e) as f32 - l * an.cos(); let y = dot(dv, n) as f32 - l * an.sin(); let z = 1.0 - (x * x + y * y) / (rad * s).powi(2); if z > 0.0 { hh = hh.max(z.powf(0.42) * s.powf(0.8)); } }
+                    cu_top = cu_top.max(v * k * hh * depth * (0.65 + 0.7 * b)); }); } } }
+            if cu_top > 0.0 { cu_t = 34.0 * cu_top; } }
+        // the two low families share a layer: the sheet where there is one, otherwise the heaps
+        let solid = smooth(0.0, 0.25, cu_top); if tl > 0.0 || cu_top > 0.0 || veil > 0.0 { let base = (base0 * mix(1.0, 0.85, smooth(0.1, 0.6, sheet))).max(0.25) + hgt; let deep_ = hl.max(cu_top).max(if veil > 0.0 { 0.35 } else { 0.0 }).max(0.05); c[0] = base; c[1] = base + deep_; c[2] = (tl + cu_t + veil) / deep_; c[10] = heap.max(solid); }
+        else { c[0] = base0.max(0.25) + hgt; c[1] = c[0]; c[2] = 0.0; }
+        if core_ > 0.0 { let t = 9.0 * core_ * core_; c[0] = 0.4; c[1] = 1.3; c[2] = (t / 0.9).max(c[2] * 0.2); c[10] = 0.8; }
+        // ---- fronts and lifted air: water the simulation condensed along each parcel's path, drawn out by the flow
+        let trop = 8.6 + 6.8 * smooth(278.0, 300.0, ts); let lw = (w[0] * 0.4 + w[1] + w[2]) * calm * (1.0 - 0.75 * smooth(290.0, 298.0, ts)); let rh = 0.55 * smooth(0.72, 1.0, rh1) + 0.45 * smooth(0.70, 1.0, rh2);
+        let af = 0.40 * (lw.max(1e-5) * 9.0).ln().clamp(-5.0, 2.4) + 0.85 * (rh - 0.45) + 0.42 * gx + 0.36 * gl + 0.16 * gm + 0.02; let fr = soft(af, 0.012 + vm * 0.026); let mut tf = (5.5 * fr.powf(1.25) * (0.95 * fr.min(2.4)).exp()).min(130.0);
+        let sq = if tf > 1.0 && w[1] + w[2] > 0.12 { let v = seen(13.0); if v > 0.0 { v * (smooth(0.0, 0.4, hour(&|q, s| cells(q, 13.0, s), ul, vl)) - 0.55) } else { 0.0 } } else { 0.0 }; let burst = smooth(0.12, 0.6, w[1] + w[2]) * smooth(0.8, 1.6, fr); tf *= (0.9 * sq * burst).exp();
+        let topf = (3.0 * w[1] + 6.0 * w[2] + 9.4 * w[3] + 0.08) / (w[1] + w[2] + w[3] + 0.02) + 1.1 * (fr - 0.7).clamp(-1.0, 1.4) + 0.45 * gm + 1.8 * sq * burst + 0.5 * gx;
+        // ---- storms one by one: towers under ice that spreads downwind. They crowd where the simulation rains and leave gaps between
+        let cr = 1.15 * f[ch::CR] + (20.0 * w[2] + 12.0 * w[1] + 9.0 * w[3]) * smooth(291.0, 298.0, ts); let conv = (1.0 - (-(cr / 12.0).powf(1.15)).exp()) * smooth(0.42, 0.88, rh1) * calm * smooth(286.0, 294.0, ts); let (mut td, mut dtop, mut an, mut atop, mut acl) = (0f32, 0f32, 0f32, 0f32, 0f32);
+        if conv > 0.006 { let crowd = (1.05 * gl + 0.45 * gx - 0.55).exp().min(2.6); let sh = [uh - ul, vh - vl]; let ss = (sh[0] * sh[0] + sh[1] * sh[1]).sqrt().max(1.0); let (sx, sy) = (sh[0] / ss, sh[1] / ss); let fib = 1.49 * hour(&|q, s| streak(q, wh, 5.0, 34.0, tx, 0.42, 61u32.wrapping_add(s)), uh, vh);
+            for (o, (sz, act)) in [(170.0f64, 0.50f32), (72.0, 0.75), (30.0, 0.9)].into_iter().enumerate() { let pr = (conv * crowd * act).min(0.97); let v = 1.0 - smooth(0.10, 0.25, (tx / sz) as f32); if v < 1.0 { an += (1.0 - v) * blend(9.0, 0.22 * pr) } if v <= 0.0 { continue }
+                for g in &gb { if g.w < 0.05 { continue } let q0 = drift(0.6 * ul + 0.4 * uh, 0.6 * vl + 0.4 * vh, g.age - 3.0); let q = warp(q0, sz * 0.055, sz * 0.24, 57); spots(q, r, sz, 800 + 17 * o as u32 + ((g.id - 15) * 1013) as u32, 1, |dv, h| { let a = (h & 255) as f32 / 255.0; let k = smooth(0.0, 0.30, pr - a) * g.w; if k <= 0.0 { return } let b = (h >> 8 & 255) as f32 / 255.0; let (x, y) = (dot(dv, e) as f32, dot(dv, n) as f32); let rad = sz as f32 * (0.22 + 0.16 * b) * k.sqrt(); let (al, ac) = (x * sx + y * sy, x * sy - y * sx); let lean = (ss / 22.0).min(2.2);
+                    let al2 = if al > 0.0 { al / (1.0 + lean) } else { al * (1.0 + 0.3 * lean) }; let far = (al2 * al2 + ac * ac).sqrt() / rad * (1.0 + 0.10 * gm + 0.13 * gx); let (hot, tall) = ((x * x + y * y).sqrt(), [1.0f32, 0.96, 0.62][o] * (0.90 + 0.12 * b)); let zt = trop * tall * (0.55 + 0.45 * k);
+                    if o < 2 && far < 1.35 { // the ice: thick over the updraught, thin and combed at the rim
+                        let rim = 1.0 - smooth(0.62, 1.22, far + 0.17 * fib * smooth(0.35, 0.9, far)); let t = v * k * rim * (1.4 + 34.0 * (-(far * 2.3).powf(1.6)).exp()); an += t; let ring = 0.10 * (hot * 0.9 - 2.0).sin() * (-(hot / 26.0)).exp() * seen(7.0); atop = atop.max(zt + ring - 0.9 * far * far * smooth(0.3, 1.0, far)); acl = acl.max(rim * k); }
+                    // the towers under it: a cluster, the strongest pushing through the ice
+                    let nt = [5u32, 3, 2][o]; for i in 0..nt { let u = h.wrapping_mul(2654435761 + 2 * i).rotate_left(7 * i + 3); let l = rad * [0.42, 0.34, 0.5][o] * if i == 0 { 0.25 } else { 1.0 }; let ang = (u & 255) as f32 * 0.02454; let rt = [8.5f32, 6.5, 4.0][o] * (0.6 + 0.6 * (u >> 8 & 255) as f32 / 255.0) * k.sqrt(); let (tx_, ty_) = (x - l * ang.cos(), y - l * ang.sin()); let m = 1.0 - (tx_ * tx_ + ty_ * ty_).sqrt() / rt * (1.0 + 0.16 * gm); if m > 0.0 { let m = m.min(1.0); let prof = m.powf(0.45); let peak = zt * if i == 0 { 1.03 } else { 0.70 + 0.34 * (u >> 16 & 255) as f32 / 255.0 }; let z = 1.0 + (peak - 1.0) * prof * (0.8 + 0.2 * k); if z > dtop { dtop = z } td = td.max(v * k * 210.0 * smooth(0.0, 0.35, m)); } } }); } }
+            // mid-size heaps between the storms come from the cumulus above
+        }
+        let tm = tf + td + ht; if tm > 0.02 { let wa = [tf / tm, td / tm, ht / tm]; let ns = smooth(0.0, 0.7, (w[2] + w[3]) / (w[0] + w[1] + w[2] + w[3] + 1e-4) - 0.5); let b = mix(mix(1.4, 0.9, warm), 2.8, ns); c[3] = wa[0] * b + wa[1] * base0.max(0.5) + wa[2] * 0.7 + hgt; let t = wa[0] * topf.clamp(b + 0.7, trop) + wa[1] * dtop + wa[2] * htop.max(3.0); c[4] = t.max(c[3] + 0.4); c[5] = tm / (c[4] - c[3]); c[9] = (wa[0] * (0.30 + 0.5 * burst) + smooth(0.0, 0.15, wa[1]) + wa[2] * 0.6).min(1.0); }
+        // ---- middle cloud: moist sheets near fronts and storms, broken into rows by waves in the sheared air, and lee waves behind ranges
+        let up = |k: f64| self.land.read(unit(add(d, wl, -k / r))); let lee = if tx < 6.0 && spl > 4.0 { let q = up(45.0); smooth(0.7, 2.2, (q[0] * 1e-3).max(0.0) - hgt + 0.5 * q[1].min(1.0)) * smooth(0.35, 0.7, rh1) } else { 0.0 };
+        let vs = seen(8.0); let shear = unit(add(add([0.0; 3], wh, ((uh * uh + vh * vh) as f64).sqrt()), wl, -spl as f64)); let across = unit(cross(d, if lee > 0.3 { wl } else { shear })); let rip = if vs > 0.0 { 1.49 * hour(&|q, s| streak(warp(q, 2.0, 40.0, 84), across, 7.0, 7.5, tx, 0.2, 81u32.wrapping_add(s)), 0.6 * ul, 0.6 * vl) } else { 0.0 };
+        let am = 1.9 * (0.5 * rh1 + 0.5 * rh2 - 0.70) + 0.20 * (w[1].max(w[2]).max(1e-5) * 14.0).ln().clamp(-3.0, 1.0) + 0.50 * gx + 0.22 * gl + 0.95 * lee - 0.12; let patch = smooth(-0.8, 0.9, gh - 0.3 * gl + 1.5 * lee); let ta = soft(am + (0.42 * rip * vs * patch) + 0.20 * gm * (1.0 - 0.5 * patch), 0.02 + 0.03 * vm + 0.08 * (1.0 - vs)) * calm;
+        if ta > 0.004 { let z = 3.4 + 2.4 * warm + 0.5 * gl + 0.12 * rip * patch * vs + hgt * 0.6; let th = 0.25 + 0.35 * ta.min(1.6); c[12] = z; c[13] = z + th; c[14] = (6.5 * ta.powf(1.3)).min(22.0) / th; }
+        // ---- ice: moist upper air, ahead of fronts, off the storms, combed by the jet
+        let st = 1.49 * day(&|q, s| streak(q, wh, 6.0, 60.0, ch_, 0.38, 71u32.wrapping_add(s)), ch::XH, ch::XH2) * 0.6 + 0.8 * 1.49 * hour(&|q, s| streak(warp(q, 5.0, 60.0, 74), wh, 7.0, 26.0, tx, 0.36, 72u32.wrapping_add(s)), uh, vh) * smooth(-1.2, 0.8, gh);
+        let ic = 3.6 * (rh3 - 0.84) + 0.40 * (w[3].max(1e-5) * 22.0).ln().clamp(-3.0, 1.8) + 0.50 * gh + 0.30 * gx + 0.36 * st + 0.10 * gm - 0.22; let ti = (1.25 * soft(ic, 0.03 + vm * 0.02).powf(1.35)).min(5.0) * calm;
+        let hi = ti + an + hi_; if hi > 0.004 { let ta_ = trop - 1.6 + 0.35 * gh; let s = smooth(0.0, 0.55, acl); let mut top = mix(ta_, atop.max(ta_ - 1.0), s); if hi_ > 0.02 { top = mix(top, htop.max(13.0), hi_ / hi) } let th = 0.45 + 2.6 * (an / (an + 7.0)) + 1.2 * (hi_ + ti) / (hi_ + ti + 3.0); c[6] = top - th; c[7] = top; c[8] = hi / th; }
+        c[11] = td + 0.6 * ht; c
+    }
+}
+/// Scattered points on the sphere near p (km), about one in every square of `size`, with their hash; those within `n` cells are visited.
+#[inline] fn spots(p: V, r: f64, size: f64, s: u32, n: i32, mut f: impl FnMut(V, u32)) {
+    let g = sc(p, 1.0 / size); let c = [g[0].floor() as i32, g[1].floor() as i32, g[2].floor() as i32]; let rg = r / size;
+    for k in -n..=n { for j in -n..=n { for i in -n..=n { let (x, y, z) = (c[0] + i, c[1] + j, c[2] + k); let near = [x as f64 + 0.5, y as f64 + 0.5, z as f64 + 0.5]; if (dot(near, near).sqrt() - rg).abs() > 1.4 { continue } let h = hash(x, y, z, s); let q = [x as f64 + (h & 1023) as f64 / 1023.0, y as f64 + ((h >> 10) & 1023) as f64 / 1023.0, z as f64 + ((h >> 20) & 1023) as f64 / 1023.0]; let l = dot(q, q).sqrt(); if (l - rg).abs() > 0.5 { continue } f(add(sc(p, 1.0), q, -r / l), hash(x, y, z, s ^ 0x5bd1e995)); } } }
 }
