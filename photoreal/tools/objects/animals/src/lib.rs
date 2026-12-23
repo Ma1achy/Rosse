@@ -9,3 +9,7 @@ pub mod skin;
 pub mod coat;
 pub mod gait;
 pub mod out;
+pub mod cast;
+pub mod bird;
+pub mod flock;
+pub mod fish;
