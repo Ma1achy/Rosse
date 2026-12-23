@@ -1,6 +1,6 @@
 # Planet clouds and weather: CPU reference
 
-Design, numbers and faults: `../../../docs/objects/planet-clouds.md`. Sources: `cloud-rendering-review.md` there. Pictures: branch `cloud/planet-clouds-images`.
+Design, numbers and faults: `../../../docs/objects/planet-clouds.md`. Sources: `cloud-rendering-review.md` there. Pictures: branch `cloud/planet-clouds-2-images`.
 Rust without crates (the worker language allowed in `PLANETS.md`), Node 22 for the land map, Python 3 with NumPy, SciPy, Numba, Pillow, Matplotlib for air tables and pictures.
 
 | File | What | Exact or approximate |
@@ -8,7 +8,7 @@ Rust without crates (the worker language allowed in `PLANETS.md`), Node 22 for t
 | `src/m.rs` | own exp, ln, sin; threads | exact to 3e-6 relative; same bits everywhere by design |
 | `src/gcm.rs` | climate and weather simulation; records of Earth, Mars, hot giant | approximate |
 | `src/weather.rs` | fine page by following air backward; hurricanes; pattern generations | approximate |
-| `src/clouds.rs` | cloud kinds, column pages, density at a point, decks of other worlds | approximate; light kept between levels within 7 % |
+| `src/clouds.rs` | cloud kinds, column pages, density at a point, decks of other worlds | approximate; light kept between levels within 7 %, tested for five kinds of weather |
 | `src/noise.rs` | seeded noise, the billow block | exact statistics, tested |
 | `src/render.rs` | the march: air, cloud, ground, lightning | approximate; air tables and cloud source from `../planet-atmospheres` |
 | `src/views.rs` | cameras, maps, the approach | - |
@@ -17,6 +17,8 @@ Rust without crates (the worker language allowed in `PLANETS.md`), Node 22 for t
 | `export_air.py` | air tables from `../planet-atmospheres` | - |
 | `develop.py`, `hdr.py` | camera: glare, exposure, film, stars; linear files | - |
 | `climate.py`, `mapview.py`, `measure.py`, `scout.sh` | charts, cover by latitude, albedo, finding places | - |
+
+Second pass: `sheets.sh` (Earth views), `worlds.sh SCALE SPP [name]` (other worlds), `descent.sh`, `steady.py` (does the descent pop or swim), `spectrum.py` (pattern against a real cloud map, not included), `gray.py`, `zoom.sh`, `tune.sh`, `sheet.py` (looking at maps). `--cheap 1 --q 0.5` is the cheap setting; `--bands violet` and `--bands heat` are false colour. `air_titan-ir.bin` comes from `python3 export_air.py titan $W/air_titan-ir.bin ir`.
 
 ```sh
 cargo build --release && cargo test --release
