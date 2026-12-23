@@ -1,4 +1,10 @@
 """A picture from close to the ring plane: scene.py for planet, sky and far ring; pieces.py near by; one light level for both."""
+import os, glob
+_d = os.path.dirname(os.path.abspath(__file__)); _t = max(os.path.getmtime(q) for q in glob.glob(os.path.join(_d, '*.py')))
+for _f in glob.glob(os.path.join(_d, '__pycache__', '*.nb?')):        # Numba does not notice changes in functions called from another file
+    try:
+        if os.path.getmtime(_f) < _t: os.remove(_f)
+    except FileNotFoundError: pass                                    # another run was quicker
 import numpy as np, scene as S, pieces as PC, packing, develop as DV, structure as ST
 from numba import njit, prange
 from globe import xyz, screen, LAM
@@ -11,12 +17,12 @@ FINE = (4, 8., .012, .12, 3.1, .22, 1.3, .125)
 # dirt: unevenness of the dirt; ell: how far light creeps, m; trans: share of light let through a thin edge; glint: rate against settled frost
 KIND = {
  'A': dict(block=(1, 64., .16, 5., 2.9, 2.6, 3.4, 1.), wake=.92, thin=False, sty=0, dirt=.35, ell=.05, trans=.55, glint=1.),
- 'B': dict(block=(2, 64., .16, 3.5, 2.9, 6.5, 5.6, 1.), wake=.40, thin=False, sty=0, dirt=.30, ell=.06, trans=.60, glint=1.),
+ 'B': dict(block=(2, 96., .16, 3.5, 2.9, 6.5, 5.6, 1.), top=11., wake=.45, thin=False, sty=0, dirt=.30, ell=.06, trans=.60, glint=1.),
  'C': dict(block=(3, 64., .12, 3., 3.1, .60, 1.8, 1.), wake=0., thin=True, sty=0, dirt=.45, ell=.015, trans=.30, glint=.3),
  'CD': dict(block=(5, 64., .12, 4., 2.8, .60, 2.2, 1.), wake=0., thin=True, sty=0, dirt=.45, ell=.02, trans=.35, glint=.4),
- 'uranus': dict(block=(6, 64., .20, 5., 2.9, 3.2, 3.4, 1.), wake=.5, thin=False, sty=0, dirt=.25, ell=.002, trans=0., glint=.02),
- 'rock': dict(block=(7, 64., .14, 4., 2.9, 2.6, 3.0, 1.), wake=.6, thin=False, sty=1, dirt=.35, ell=.001, trans=0., glint=.05),
- 'young': dict(block=(8, 64., .14, 6., 2.7, 2.6, 4.0, 1.), wake=.7, thin=True, sty=2, dirt=.12, ell=.16, trans=.8, glint=12.),
+ 'uranus': dict(block=(6, 64., .20, 5., 2.9, 3.2, 3.4, 1.), wake=.5, thin=False, sty=0, dirt=.05, ell=.002, trans=0., glint=.02),
+ 'rock': dict(block=(7, 64., .14, 4., 2.9, 2.6, 3.0, 1.), wake=.6, thin=False, sty=1, dirt=.11, ell=.001, trans=0., glint=.05),
+ 'young': dict(block=(8, 64., .14, 6., 2.7, 2.6, 4.0, 1.), wake=.7, thin=True, sty=2, dirt=.10, ell=.16, trans=.8, glint=4.),
 }
 _T = {}
 def tile(a):
@@ -42,10 +48,10 @@ class Place:
     """Everything the tracer needs at one radius: size law, colour, depth table, depth factor, and the light balance."""
     def __init__(p, system, r_m, kind, sun_local, planet=(.5, .43, .30), cheap=False, npos=1500, quiet=False, shine=None, lon=40.):
         k = KIND[kind]; sh = system.sheets[0]; Rm = system.R_km * 1e3; r = r_m / Rm; p.k, p.s, p.system, p.r = k, sun_local, system, r; p.B, p.F, p.thin, p.cheap = tile(k['block']).pack, tile(FINE).pack, k['thin'], cheap
-        i0 = int((r - sh.r0) / sh.dr); q = np.clip(np.arange(i0 - 40, i0 + 41), 0, sh.tau.size - 1); p.R = (depth_map(system, r_m, lon, sh.tau), -8e3, -8e3, 80., float(k['wake'])); here = float(p.R[0].mean()); p.tau = here
+        i0 = int((r - sh.r0) / sh.dr); q = np.clip(np.arange(i0 - 40, i0 + 41), 0, sh.tau.size - 1); p.R = (depth_map(system, r_m, lon, sh.tau), -8e3, -8e3, 80., float(k['wake']), float(k.get('top', 0.))); here = float(p.R[0].mean()); p.tau = here
         w = sh.w[np.clip(np.arange(i0 - 1, i0 + 3), 0, sh.tau.size - 1)].mean(0); A = np.clip(rgb(xyz(w)), .003, .97); p.colour = A; cn = S.ring_phase(system.power); p.M = np.array([k['sty'], k['dirt'], *A, k['ell'], k['trans'], k['glint'], cn, system.power, .22, 1.]); p.shine = shine; p.G = (float(r_m), Rm, *map(float, sun_local), *map(float, planet))
         g = np.random.default_rng(3).uniform(-4e3, 4e3, (20000, 2)); p.gq = np.sort([PC.wake(a, b, .3, p.R[4]) for a, b in g])[500::1000]
-        flat = (np.full((3, 3), here), -1e3, -1e3, 1e3, p.R[4]); p.flat = flat
+        flat = (np.full((3, 3), here), -1e3, -1e3, 1e3, p.R[4], p.R[5]); p.flat = flat
         # depth factor: open share seen straight through equals exp(-tau) of the sheet
         full = (p.B[9] + p.F[9] if p.thin else p.B[9]); lo, hi = .3, max(full / here * 1.5, 1.)
         for _ in range(9):
@@ -57,9 +63,12 @@ class Place:
     def balance(p, npos):
         """Mean light of the pieces against the sheet, per pixel size and direction; the pieces are then scaled to it. `raw` keeps the factors.
         Sunlight and planet light apart: the planet's strength is one number, set so that the pieces send back what the sheet does."""
-        D = p.dirs(); mus = np.geomspace(.01, 1, 14); T = S.RingTab(p.system, max(abs(p.s[2]), 1e-4), mus); L, o = sheet_dir(p.system, T, mus, p.r, D, p.s); Y = np.array([.2126, .7152, .0722]); G0 = p.G[:5] + (0., 0., 0.); feet = np.array([.01, .08, .4, 1.5, 5.]); g = []; p.feet = np.log(feet)
+        npos = int(npos * min(1 / -np.expm1(-p.tau / .35), 5.)); D = p.dirs(); mus = np.geomspace(.01, 1, 14); T = S.RingTab(p.system, max(abs(p.s[2]), 1e-4), mus); L, o = sheet_dir(p.system, T, mus, p.r, D, p.s); Y = np.array([.2126, .7152, .0722]); G0 = p.G[:5] + (0., 0., 0.); feet = np.array([.01, .08, .4, 1.6, 8.]); g = []; p.feet = np.log(feet)
         for f in feet: q = PC.probe(D, npos, 0., f, p.s, p.B, p.F, p.thin, p.flat, p.sc, p.M, G0, 3000., 5, p.cheap); x = ((L @ Y) / np.maximum(q[:, :3] @ Y, 1e-6)).reshape(2, 7, 16); x[:, -1] = x[:, -1].mean(1, keepdims=True); g.append(x)
         p.raw = np.array(g); p.K = np.repeat(np.clip(p.raw, .1, 6)[..., None], 3, -1); p.probe_open = q[:, 3], o
+        # reading between table rows leaves the pieces a few per cent bright: measure that at 48 directions off the rows and take it out
+        a = np.arange(48); z = -(.12 + .85 * ((a * .618034) % 1)) * (1 if p.s[2] > 0 else -1); b = 2 * np.pi * ((a * .754878 + .3) % 1); D = np.stack([np.sqrt(1 - z * z) * np.cos(b), np.sqrt(1 - z * z) * np.sin(b), z], 1); L, _ = sheet_dir(p.system, T, mus, p.r, D, p.s); p.fix = []
+        for i, f in enumerate(feet): q = PC.probe(D, npos * 2, 0., f, p.s, p.B, p.F, p.thin, p.flat, p.sc, p.M, G0, 5000., 9, p.cheap)[:, :3] @ Y; k = np.array([PC._gain(p.K[i], d[2], np.arctan2(d[1], d[0]), 1. if p.s[2] > 0 else 0.) for d in D]); c = (L @ Y).mean() / (q * k).mean(); p.K[i] *= c; p.fix.append(float(c))
         if p.shine is not None:                                       # [face, rgb] of planet light on the ring here
             M = p.M.copy(); M[11] = 0.; E = 0 if p.s[2] > 0 else 1; k = [(0 if E == 0 else 112) + 32 + i for i in range(48)]; q = PC.probe(D[k], npos * 2, 0., .08, p.s, p.B, p.F, p.thin, p.flat, p.sc, M, p.G, 3000., 6, p.cheap); u = p.K[1].reshape(-1, 3)[k]; want = .45 * p.shine[E] * p.colour * -np.expm1(-2 * p.tau); have = (q[:, :3] * u).mean(0); c = np.clip(want / np.maximum(have, 1e-9), 0, 4); p.planet_factor = c; p.G = p.G[:5] + tuple(float(a * b) for a, b in zip(p.G[5:], c))
 @njit(parallel=True, cache=True, fastmath=True)
@@ -68,7 +77,7 @@ def _open_(n, B, F, thin, R, sc, seed):
     for i in prange(n): o = np.zeros(3); o[0] = (S._h(i, 1, seed) - .5) * 3e3; o[1] = (S._h(i, 2, seed) - .5) * 3e3; o[2] = 30.; out[i] = PC.meet(o, d, 100., B, F, thin, R, sc, .05, 0., far, 0., 0, 0., -1, np.zeros(4))[5] < 0
     return out.mean()
 def _open(p, sc, R, n): return _open_(n, p.B, p.F, p.thin, R, sc, 7)
-def shot(system, planet, r_m, kind, lon, alt, heading, pitch, sun, w=1600, h=None, ss=3, fov=60., theta=S.RS / 9.58, flat=.098, H=1e-3, moons=(), roll=0., drift=(0., 0.), near=800., far=3000., clear=1.2, seed=1, gain=(1., 1., 1.), relief=.8, warm=(0., 0., 0.), place=None, cheap=False, stats=False, wet=True):
+def shot(system, planet, r_m, kind, lon, alt, heading, pitch, sun, w=1600, h=None, ss=3, fov=60., theta=S.RS / 9.58, flat=.098, H=1e-3, moons=(), roll=0., drift=(0., 0.), near=3000., far=11000., clear=1.2, seed=1, gain=(1., 1., 1.), relief=.8, warm=(0., 0., 0.), place=None, cheap=False, stats=False, wet=True):
     """alt: metres over the plane; heading: degrees from outward toward the orbit's way. near, far: metres (at 1600 px and 60 degrees) between which pieces give way to the sheet. Returns XYZ picture, open sky, camera, place."""
     h = h or w * 9 // 16; R = system.R_km * 1e3; c, q = np.cos(np.radians(lon)), np.sin(np.radians(lon)); er, ep = np.array([c, q, 0]), np.array([-q, c, 0]); ez = np.array([0, 0, 1.]); a, b = np.radians(heading), np.radians(pitch); d = np.cos(b) * (np.cos(a) * er + np.sin(a) * ep) + np.sin(b) * ez
     e = ((r_m + drift[0]) * er + alt * ez) / R; v = View(eye=e, look=e + d, fov=fov, sun=norm(sun), theta=theta, w=w, h=h, ss=ss, roll=np.radians(roll), up=ez if abs(pitch) < 89 else er)

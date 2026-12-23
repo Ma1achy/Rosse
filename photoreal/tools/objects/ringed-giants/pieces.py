@@ -18,12 +18,12 @@ def wake(x, y, foot, s):
     f = min(max(1.6 - foot / 26., 0.), 1.)
     if f <= 0: return 1.
     c, q = .927, .375; w = 5. * vn2(x / 70., y / 110., 61); a = x * c + y * q + w; b = -x * q + y * c                # crests lean 22 degrees back from the orbit
-    n = .95 * vn2(a / 31., b / 150., 90) + .55 * vn2(a / 15., b / 70., 91) + .28 * vn2(a / 6.5, b / 22., 92); t = min(max((n + .75) / 1.5, 0.), 1.); t = t * t * (3 - 2 * t)
+    n = .95 * vn2(a / 31., b / 150., 90) + .55 * vn2(a / 15., b / 70., 91) + .28 * vn2(a / 6.5, b / 22., 92); n += .20 * vn2(a / 2.6, b / 5., 93) if foot < 3 else 0.; t = min(max((n + .9) / 1.8, 0.), 1.); t = t * t * (3 - 2 * t)
     return 1 + f * s * (t * 2. - 1.)                                  # 2: makes the mean one (test_wake_mean)
 @njit(cache=True, fastmath=True)
 def depth_at(x, y, foot, R):
     """The sheet's own depth here (a small map cut from its radius table with its straw, waves and propellers), times the wakes."""
-    tab, x0, y0, dx, s = R; u = min(max((x - x0) / dx, 0.), tab.shape[1] - 1.001); i = int(u); u -= i; v = min(max((y - y0) / dx, 0.), tab.shape[0] - 1.001); j = int(v); v -= j
+    tab, x0, y0, dx, s, top = R; u = min(max((x - x0) / dx, 0.), tab.shape[1] - 1.001); i = int(u); u -= i; v = min(max((y - y0) / dx, 0.), tab.shape[0] - 1.001); j = int(v); v -= j
     return ((tab[j, i] * (1 - u) + tab[j, i + 1] * u) * (1 - v) + (tab[j + 1, i] * (1 - u) + tab[j + 1, i + 1] * u) * v) * wake(x, y, foot, s)
 
 # ---------- one piece: distance to its skin in units of its ball
@@ -44,9 +44,12 @@ def skin(x, y, z, id_, sty, oc):
     for k in range(m):
         u = 2 * _h(id_, 10 + k, 7) - 1; a = 6.2831853 * _h(id_, 20 + k, 7); w = np.sqrt(1 - u * u); c = (.50 if hard else .55) + .32 * _h(id_, 30 + k, 7); q = x * w * np.cos(a) + y * w * np.sin(a) + z * u - c + .13 * vn3(x * 2.9 + o, y * 2.9, z * 2.9 - o, sd + 9, 3); h = max(.035 - abs(d - q), 0.); d = max(d, q) + h * h / .14
     if oc > 0: d -= (.018 if hard else .065) * (_bul(x * 3.7 + o, y * 3.7 - o, z * 3.7 + 3 * o, sd + 5) - .6)
-    if oc > 1: d -= (.010 if hard else .019) * (_bul(x * 10.5 + o, y * 10.5 - o, z * 10.5 + o, sd + 7) - .5)
-    if oc > 2: d -= (.011 if hard else .011) * vn3(x * 17 + o, y * 17, z * 17 - o, sd + 8, oc - 2)
-    return max(d, rr - 1.)
+    if oc > 0: d -= .030 * vn3(x * 5.3 + o, y * 5.3 - o, z * 5.3, sd + 12, 1)
+    d = max(d, rr - .975)                                             # stay in the ball; finer grit goes on after, so no cut looks polished
+    if oc > 1: d -= (.010 if hard else .017) * (_bul(x * 10.5 + o, y * 10.5 - o, z * 10.5 + o, sd + 7) - .3)
+    if oc > 2: d -= (.012 if hard else .0075) * vn3(x * 17 + o, y * 17, z * 17 - o, sd + 8, min(oc - 1, 7))
+    if oc > 3 and not hard: a = vn3(x * 5 - o, y * 5, z * 5 + o, sd + 10, 2); d -= .0052 * max(a + .7, 0.) * (_bul(x * 34 + o, y * 34 - o, z * 34 + o, sd + 11) + .2)      # crumbs of frost, in patches
+    return d
 @njit(cache=True, fastmath=True)
 def walk(ox, oy, oz, d, t0, t1, id_, sty, oc, fine):
     """Along a ray inside the ball (unit ball) from t0 to the skin. 1e30 if it slips past."""
@@ -83,6 +86,7 @@ def trace(o, d, tmax, B, R, sc, foot0, pix, eye, clear, sty, smin, skip, cnt, an
             id_ = (p + int(gx) * 7919 + int(gy) * 104729) & 0xfffff
             if id_ == skip: continue
             if rank[p] * full >= sc * depth_at(cx, cy, .6 * r, R): continue
+            if R[5] > 0 and abs(cz) > R[5] * max(.62 + .5 * vn2(cx / 21., cy / 34., 63) + .25 * vn2(cx / 8., cy / 11., 64), .36): continue      # crowded rings: an uneven top
             if clear > 0 and (cx - eye[0])**2 + (cy - eye[1])**2 + (cz - eye[2])**2 < (r + clear)**2: continue
             f = foot0 + pix * max(h, 0.)
             if r > 2.2 * f:
@@ -131,10 +135,10 @@ def shade(o, d, H, s, foot, pix, B, F, thin, R, sc, eye, clear, M, G, u, cnt, ch
     v = -(n0 * d[0] + n1 * d[1] + n2 * d[2])
     if v < .02: w = .02 - v; n0 -= w * d[0]; n1 -= w * d[1]; n2 -= w * d[2]; w = 1 / np.sqrt(n0 * n0 + n1 * n1 + n2 * n2); n0 *= w; n1 *= w; n2 *= w
     # colour: grey-tan dirt on ice, uneven from piece to piece and over each piece; broken faces cleaner
-    dirt = 1 + M[1] * (1.6 * _h(id_, 5, 11) - .8 + (1.1 * vn3(lx * 1.9 + id_ % 31, ly * 1.9, lz * 1.9, 77, 3) if big > 3 else 0.)); dirt = max(dirt * (.35 if _h(id_, 6, 11) > .82 else 1.), .12); A0, A1, A2 = M[2]**dirt, M[3]**dirt, M[4]**dirt
+    dirt = 1 + M[1] * (3.6 * _h(id_, 5, 11) - 1.8 + (.7 * vn3(lx * 1.9 + id_ % 31, ly * 1.9, lz * 1.9, 77, 3) if big > 3 else 0.)); dirt = max(dirt, .10); A0, A1, A2 = M[2]**dirt, M[3]**dirt, M[4]**dirt
     m0 = n0 * s[0] + n1 * s[1] + n2 * s[2]; ca = -(d[0] * s[0] + d[1] * s[1] + d[2] * s[2]); E = 0.; ps = np.array([x + n0 * .6 * f, y + n1 * .6 * f, z + n2 * .6 * f]); cnt[3] += 1
-    lit = 0.
-    if m0 > 0 and M[11] > 0:
+    lit = 0.; wr = .32 * min(1., M[5] / (3 * f))                       # light creeping sideways in frost fills slopes finer than it travels
+    if m0 > -wr and M[11] > 0:
         lit = 1.
         if big > 5:                                                   # own shadow: the pits
             k = 1.2 * max(.35 / big, .003); q = 0.
@@ -144,7 +148,7 @@ def shade(o, d, H, s, foot, pix, B, F, thin, R, sc, eye, clear, M, G, u, cnt, ch
                 k += max(g * .8, .012)
                 if k > 1.6: break
         if lit > 0 and meet(ps, s, 400., B, F, thin, R, sc, f, 0., eye, clear, sty, .5 * f, id_, cnt, True)[5] >= 0: lit = 0.
-        E = m0 * lit * rough(ca, M[8], M[9])
+        E = (m0 + wr) / (1 + wr) * lit * rough(ca, M[8], M[9])
     D0, D1, D2 = A0 * E, A1 * E, A2 * E
     ell = M[5]                                                        # how far red light creeps in the frost, m; blue is eaten sooner
     if big > 6 and f < 1.5 * ell and not cheap and M[11] > 0:                       # light through edges and thin fins: way still to go to the sunlit side
@@ -154,7 +158,8 @@ def shade(o, d, H, s, foot, pix, B, F, thin, R, sc, eye, clear, M, G, u, cnt, ch
             if skin(lx - n0 * .01 + s[0] * k, ly - n1 * .01 + s[1] * k, lz - n2 * .01 + s[2] * k, id_, sty, 0 if big < 14 else 1) > 0: break
             if k > 5 * e: k = 1e3; break
         g = .02; b = skin(lx + s[0] * k, ly + s[1] * k, lz + s[2] * k, id_, sty, 0); cin = min(max((skin(lx + s[0] * (k + g), ly + s[1] * (k + g), lz + s[2] * (k + g), id_, sty, 0) - b) / g, 0.), 1.); k /= e
-        if k < 6 and (lit == 0.) and meet(np.array([x + s[0] * (k * ell + .02), y + s[1] * (k * ell + .02), z + s[2] * (k * ell + .02)]), s, 400., B, F, thin, R, sc, f, 0., eye, clear, sty, .5 * f, id_, cnt, True)[5] < 0: w = M[6] * cin * min(1., 1.5 * ell / f); D0 += w * A0 * np.exp(-k); D1 += w * A1 * np.exp(-1.3 * k); D2 += w * A2 * np.exp(-1.9 * k)
+        if k < 6 and (lit == 0.) and meet(np.array([x + s[0] * (k * ell + .02), y + s[1] * (k * ell + .02), z + s[2] * (k * ell + .02)]), s, 400., B, F, thin, R, sc, f, 0., eye, clear, sty, .5 * f, id_, cnt, True)[5] < 0: w = M[6] * cin * min(1., 1.5 * ell / f); D0 += w * A0 * np.exp(-k); D1 += w * A1 * np.exp(-(1 + 2.4 * (M[2] - M[3])) * k); D2 += w * A2 * np.exp(-(1 + 2.4 * (M[2] - M[4])) * k)
+    if big > 8: w = 1 + .20 * vn3(lx * 9 + id_ % 37, ly * 9, lz * 9, 78, min(max(int(np.log2(big / 6.)), 1), 5)); A0 *= w; A1 *= w; A2 *= w; D0 *= w; D1 *= w; D2 *= w      # grain
     if lit > 0 and M[7] > 0 and big > 2:                              # glints: counted chance that a clean face in this pixel mirrors the Sun
         h0, h1, h2 = s[0] - d[0], s[1] - d[1], s[2] - d[2]; w = np.sqrt(h0 * h0 + h1 * h1 + h2 * h2); ci = min(w * .5, 1.); fr = .018 + .982 * (1 - ci)**5; g = 2.**np.floor(np.log2(f)); key = int(np.floor(x / g)) * 73 + int(np.floor(y / g)) * 9176 + int(np.floor(z / g)) * 35317; k2 = int(h0 / w * 300) * 131 + int(h1 / w * 300) * 719 + int(h2 / w * 300) * 3; q = _h(key & 0xffffff, k2 & 0xffffff, id_ & 255); area = g * g / max(v, .15)
         for c in range(3):                                            # faces 0.1, 0.25 and 0.6 mm wide: (count per m2 that mirror at once, share of sunlight per face)
@@ -239,7 +244,7 @@ def render(W, Hh, ss, eye, Fw, Ri, U, tanx, s, B, F, thin, R, sc, M, G, K, feet,
                         if g0 != 1.:
                             same = d[2] * s[2] < 0; fade = min(max(1.6 - q / 26., 0.), 1.); mean = 0.
                             for i in range(gq.size): mean += thinlaw(t0 * sc * max(1 + (gq[i] - 1) * fade, 0.), mu, m0, same)
-                            k = thinlaw(t0 * sc * g0, mu, m0, same) / max(mean / gq.size, 1e-9)
+                            k = thinlaw(t0 * sc * g0, mu, m0, same) / max(mean / gq.size, 1e-9); i = 1. if s[2] > 0 else -1.; k *= 1 + (.16 if same else 0.) * min(max(g0 - wake(x + 9 * s[0] / np.sqrt(1.0001 - s[2]**2), y + 9 * s[1] / np.sqrt(1.0001 - s[2]**2), q, R[4]), -1.5), 1.5)      # the side of a wake that faces the Sun
                     for i in range(3): a[i] += (1 - w) * (back[py, px, i] + (sheet[py, px, i] - back[py, px, i]) * k)
                 if w <= 0: continue
                 if H[5] < 0:

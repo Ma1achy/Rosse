@@ -10,7 +10,7 @@ MOON = np.array([[133584., 161., 8.7e-12, 1.02], [136505., 17.5, 1.36e-13, .90]]
 # large propellers of the outer A ring: orbit, longitude, Hill radius of the body (Bleriot .615, Earhart .37: Tiscareno 2010)
 PROP = np.array([[134912., .93, .615], [133797., .985, .37], [134340., .87, .30], [135660., .96, .33], [134050., .915, .25]])
 BW = np.array([131900., 1500., .45, 130.])                             # Mimas 5:3 bending wave: starts here, runs inward; wavelength = 1500 / distance; peak height .4 to .8 km published; damping length
-EDGE_B = 117570.
+EDGE_B = 117500.                                                       # where ringmodel.py puts it (117,570 is the mean of the two-lobed edge)
 @njit(cache=True, fastmath=True)
 def wrap(a): return (a + np.pi) % (2 * np.pi) - np.pi
 @njit(cache=True, fastmath=True)
@@ -51,7 +51,7 @@ def form(r, phi, w, t):
     x = EDGE_B - r
     if -400 < x < 1200:                                               # outer edge of the B ring: two broad lobes, and tall heaps along part of it
         k = np.exp(-max(x, 0.) / 500.); r1 += -(38. * np.cos(2 * (phi - .55)) + 9 * vn2(phi * 40, 1.5, 611)) * k; e = EDGE_B - r1; L = phi * EDGE_B; on = min(max(1.5 * vn2(L / 9000., .5, 612) + .75, 0.), 1.)
-        if -4 < e < 60 and w < 40: v = max(vn2(L / 34., e / 40., 613) * .8 + vn2(L / 13., e / 18., 614) * .6, 0.); z += 3.4 * on * v**1.6 * np.exp(-max(e, 0.) / 9.); q += on * (.9 * v - .1) * np.exp(-max(e, 0.) / 14.)
+        if -4 < e < 60 and w < 40: v = max(vn2(L / 34., .5, 613) * .7 + vn2(L / 11., .5, 614) * .6 + .12, 0.); z += 3.1 * on * v**1.25 * (1 + .3 * vn2(L / 4., e / 6., 615)) * np.exp(-max(e, 0.) / 9.); q += on * (.9 * v - .1) * np.exp(-max(e, 0.) / 14.)
     if w < 6 and 122100 < r < 136700:                                 # straw: loose bunches, km wide, drawn out and leaning; strong in the troughs of the great waves
         s = .22
         for m in range(3):
@@ -88,10 +88,10 @@ def relief(r, phi, w, s, z0, t):
             d *= 1.13; d += .25 * w
         hs = np.sqrt(sr * sr + sp * sp); ur, up_ = sr / hs, sp / hs   # narrow crests at known edges would slip between steps: look at each edge itself
         for m in range(3):
-            rb = (EDGE_B - 38. * np.cos(2 * (phi - .55)), MOON[1, 0] - MOON[1, 1], MOON[1, 0] + MOON[1, 1])[m]
+            rb = (EDGE_B + 38. * np.cos(2 * (phi - .55)), MOON[1, 0] - MOON[1, 1], MOON[1, 0] + MOON[1, 1])[m]
             if abs(rb - r) > lim + 30: continue
-            for i in range(14):
-                q = rb + (4. - 1.6 * i if m == 0 else (i - 6.5) * 1.1); D = q * q - (r * up_)**2
+            for i in range(22 if m == 0 else 14):
+                q = rb + (13. - 1.6 * i if m == 0 else (i - 6.5) * 1.1); D = q * q - (r * up_)**2
                 if D < 0: continue
                 D = np.sqrt(D)
                 for g in (-1., 1.):

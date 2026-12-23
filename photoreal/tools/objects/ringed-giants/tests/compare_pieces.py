@@ -11,7 +11,7 @@ def table(kind, sun=(24, 74), pitch=-55., heading=150., w=160, ss=3, quiet=False
         for i in range(n):
             f = lambda near, far: N.shot(s, P, WHERE[kind], kind, 40., alt, heading, pitch, S.sun_at(*sun), w=w if n == 1 else 96, h=(w if n == 1 else 96) * 5 // 8, ss=ss, fov=40, near=near, far=far, place=pl, drift=(37. * i, 211. * i))
             L, c, v, pl = f(1e8, 2e8); a += L[..., 1].mean() / n; b += f(1e-3, 2e-3)[0][..., 1].mean() / n
-            m += (f(800., 3000.)[0][..., 1].mean() if 250 < alt < 4e3 else L[..., 1].mean() if alt < 250 else b * n) / n
+            m += (f(3000., 11000.)[0][..., 1].mean() if 1e3 < alt else L[..., 1].mean() ) / n
         out.append((alt, a, b, m))
         if not quiet: print(f'{kind:3s}{alt:8.0f} m  pieces {a:.4f}  sheet {b:.4f}  ratio {a / b:.3f}  as shown over sheet {m / b:.3f}', flush=True)
     return np.array(out)

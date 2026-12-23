@@ -18,7 +18,7 @@ MID = {
  'spokes': mid(106000, 2.35, 62000, 33, 40, fov=46, sun=sun_at(5, 74), ev=5.),
  'spokes-bright': mid(106000, 4.55, 62000, 38, -20, fov=46, sun=sun_at(5, 74), ev=9.),
  'edge-waves': mid(136505, .8998, 1250, 38, 62, fov=44, sun=sun_at(4, 80), ev=9., moons=[Moon((136505 / K * np.cos(.90), 136505 / K * np.sin(.90), 0.), 3.9 / K, VW.ICY, 8)]),
- 'tall-clumps': mid(117440, .75, 1700, 46, 75, fov=36, sun=sun_at(1.1, 62), ev=11.),
+ 'tall-clumps': mid(117490, .752, 900, 44, 70, fov=36, sun=sun_at(1.1, 62), ev=14.),
  'propeller': mid(134912, .93, 260, 50, 40, fov=34, sun=sun_at(12, 74), ev=5.),
  'bending-wave': mid(131860, 1.1, 2600, 40, 20, fov=24, sun=sun_at(8, 74), ev=6.),
  'straw': mid(125420, 1.0, 900, 48, 30, fov=30, sun=sun_at(18, 74), ev=5.),
@@ -33,18 +33,18 @@ def plain(s): s.kind = 0; return s
 def near_(ring, alt, heading, pitch, ev, sun=(24, 74), **k): return dict(ring=ring, alt=alt, heading=heading, pitch=pitch, ev=ev, sun=sun, **k)
 # heading 34: straight at the Sun's side; 214: away from it; 180: the planet
 NEAR = {
- 'h10km': near_('A', 1e4, 150, -52, 6.), 'h1km': near_('A', 1e3, 150, -42, 6.), 'h100m': near_('B', 100, 158, -24, 3.6), 'h10m': near_('B', 13, 165, -9, 3.4),
- 'sun-behind': near_('B', 8, 205, -9, 1.7), 'sun-side': near_('A', 6, 118, -4, 3.6, roll=5), 'sun-ahead': near_('A', 7, 30, 6, 6., star=True, fov=66, scatter=.02),
- 'planet-from-among': near_('A', 3.5, 172, 6, 2.6, fov=72), 'c-ring': near_('C', 5, 160, -7, 4.), 'division': near_('CD', 6, 130, -10, 7.), 'a-unlit': near_('A', -9, 140, 8, 14.),
- 'close-frost': near_('B', 7.5, 235, -34, 2.2, fov=40), 'c-wide': near_('C', 60, 165, -20, 4.),
- 'uranus-among': near_('uranus', 8, 165, -8, 16., sun=(31, 74), sys='uranus', r=51149e3, planet='uranus', au=19.2),
- 'rock-among': near_('rock', 7, 160, -7, 3.2, sun=(22, 74), sys='rock', r=6900e3 * 1.74, au=.06, warm=1500., gain=(.55, .42, .34), star_size=.0040),
- 'young-among': near_('young', 9, 150, -8, 2.6, sun=(27, 74), sys='young', r=60268e3 * 2.02),
+ 'h10km': near_('A', 1e4, 150, -52, 2.8, lon=150.), 'h1km': near_('A', 1e3, 150, -42, 2.8, lon=150.), 'h100m': near_('A', 100, 158, -24, 2.6, lon=150.), 'h100m-b': near_('B', 100, 158, -24, 2.2, lon=150.), 'h10m': near_('A', 13, 165, -9, 2.4, lon=150.), 'h10m-b': near_('B', 14, 165, -9, 2.1, lon=150.),
+ 'sun-behind': near_('B', 10, 205, -9, 1.7), 'sun-side': near_('A', 6, 118, -4, 3.6, roll=5), 'sun-ahead': near_('A', 7, 30, 6, 6., star=True, fov=66, scatter=.0022),
+ 'planet-from-among': near_('A', 3.5, 172, 6, 2.6, fov=72), 'c-ring': near_('C', 5, 160, -7, 2.4), 'division': near_('CD', 6, 130, -10, 7.), 'a-unlit': near_('A', -9, 140, 8, 14.),
+ 'close-frost': near_('B', 9.5, 130, -30, 3.0, fov=40), 'c-wide': near_('C', 60, 165, -20, 2.4),
+ 'uranus-among': near_('uranus', 8, 165, -8, 8., sun=(31, 74), sys='uranus', r=51149e3, planet='uranus', au=19.2),
+ 'rock-among': near_('rock', 7, 160, -7, 2.3, sun=(22, 74), sys='rock', r=6900e3 * 1.74, au=.06, gain=(.24, .27, .38), star_size=.0040),
+ 'young-among': near_('young', 9, 150, -8, 1.9, sun=(27, 74), sys='young', r=60268e3 * 2.02),
 }
 def near(name, out, w, cheap=False, tag=''):
     v = NEAR[name]; pk = v.get('planet', 'saturn'); sysm = getattr(RM, v.get('sys', 'saturn'))(); sysm = sysm if sysm.kind == 1 else plain(sysm); au = v.get('au', 9.58); kw = {}
     if 'warm' in v: from invented import ember; kw['warm'] = ember(v['warm'], au)
-    r = v.get('r') or AT[v['ring']]; L, cov, c, p = N.shot(sysm, VW.planet(pk), r, v['ring'], 40., v['alt'], v['heading'], v['pitch'], sun_at(*v['sun']), w=w, h=w * 5 // 8 // 2 * 2, ss=v.get('ss', 3), fov=v.get('fov', 60.), theta=v.get('star_size', S.RS / au), flat=VW.FLAT[pk], H=VW.HS[pk], gain=v.get('gain', VW.GAIN[pk]), roll=v.get('roll', 0.), cheap=cheap, drift=v.get('drift', (0., 0.)), **kw)
+    r = v.get('r') or AT[v['ring']]; L, cov, c, p = N.shot(sysm, VW.planet(pk), r, v['ring'], v.get('lon', 40.), v['alt'], v['heading'], v['pitch'], sun_at(*v['sun']), w=w, h=w * 5 // 8 // 2 * 2, ss=v.get('ss', 3), fov=v.get('fov', 60.), theta=v.get('star_size', S.RS / au), flat=VW.FLAT[pk], H=VW.HS[pk], gain=v.get('gain', VW.GAIN[pk]), roll=v.get('roll', 0.), cheap=cheap, drift=v.get('drift', (0., 0.)), **kw)
     finish(name + tag, out, L, cov, c, v['ev'], v.get('scatter', .010), 8., star=v.get('star', False), au=au); print('  cells, balls, skins, shades a pixel:', p.ctr.mean((0, 1)).round(1)); return L, p
 def far(name, out, w):
     v = {**FAR, **MID}[name]; kind = v.get('kind', 'saturn'); M, TB = VW.planet(kind); la = v.get('eye', (0, 0, 0)); h = w * 5 // 8 // 2 * 2; c = View(eye=v['at'] if 'at' in v else sun_at(la[0], la[1]) * la[2], look=v['look'], fov=v['fov'], sun=v['sun'], theta=S.RS / VW.AU[kind], w=w, h=h, ss=v.get('ss', 3), roll=np.radians(v.get('roll', 0)))

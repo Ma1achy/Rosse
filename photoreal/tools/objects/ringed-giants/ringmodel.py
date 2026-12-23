@@ -30,7 +30,7 @@ def _vn(x, seed, oc, gain):
 def noise(r, scale, seed, oc=5, gain=.7): return _vn(np.ascontiguousarray(r / scale), seed, oc, gain)
 def step(x, a, w): return .5 * (1 + np.tanh((x - a) / w))
 def tint(*v): return np.interp(LAM, [.40, .46, .52, .58, .64, .70], v)
-ICE_B, ICE_A, DIM = tint(.50, .68, .82, .93, 1., 1.02), tint(.60, .76, .87, .95, 1., 1.02), tint(.62, .74, .85, .94, 1., 1.04)
+ICE_B, ICE_A, DIM = tint(.55, .745, .86, .945, 1., 1.02), tint(.64, .80, .89, .955, 1., 1.02), tint(.62, .74, .85, .94, 1., 1.04)
 
 def saturn(seed=7, n=65536):
     """D, C, B, Cassini Division, A, F on a 1.2 km grid, then G and E."""
@@ -94,5 +94,5 @@ def rock(seed=11, n=32768):
     w = (.40 + .05 * noise(r, .08, seed + 2, 6, .75))[:, None] * tint(.50, .64, .78, .90, 1., 1.05); return System('rock', 6900., [Sheet(r[0], r[1] - r[0], t, w, np.full(n, .05), w_dust=tint(.7, .8, .88, .94, 1., 1.02))], power=2.8)
 def young(seed=5, n=32768):
     """A moon torn apart some hundred orbits ago: mean depth here, clumps and arcs in scene.modulate (kind 4). THEORETICAL."""
-    r = np.linspace(1.25, 3.1, n); t = np.interp(r, [1.25, 1.4, 1.6, 1.85, 2.0, 2.2, 2.5, 2.8, 3.1], [0, .05, .25, .55, .75, .5, .24, .08, 0]) * np.exp(.25 * noise(r, .07, seed, 7, .8)); w = (.62 + .08 * noise(r, .1, seed + 2, 6, .75))[:, None] * tint(.62, .74, .85, .93, 1., 1.02)
+    r = np.linspace(1.25, 3.1, n); t = np.interp(r, [1.25, 1.4, 1.6, 1.85, 2.0, 2.2, 2.5, 2.8, 3.1], [0, .05, .25, .55, .75, .5, .24, .08, 0]) * np.exp(.25 * noise(r, .07, seed, 7, .8)); w = (.86 + .05 * noise(r, .1, seed + 2, 6, .75)).clip(.6, .96)[:, None] * tint(.93, .97, .99, 1., 1., .99)          # hardly any dirt yet
     return System('young', 60268., [Sheet(r[0], r[1] - r[0], t, w, np.full(n, .22), w_dust=tint(.75, .82, .9, .95, 1., 1.))], kind=4)
