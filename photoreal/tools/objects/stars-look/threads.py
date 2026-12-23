@@ -43,7 +43,7 @@ def wave(g, n, m, k):
 def tangent_frame(m): e = unit(np.cross(np.where(np.abs(m[..., 2:]) < .9, [0., 0, 1], [1., 0, 0]), m)); return e, np.cross(m, e)
 
 
-def bundles(L, mid, ax, sep, n=130, per=26, m=96, seed=0, spread=1.0, thin=.21, storm=1., warm=.5):
+def bundles(L, mid, ax, sep, n=130, per=26, m=96, seed=0, spread=1.0, thin=.17, storm=1., warm=.5):
     """Loops as bundles of thin threads. Feet are drawn from strong field outside the umbrae; the field line decides where the other foot is, so
     it always lies in the opposite polarity. A bundle's threads are neighbouring lines, held to a nearly constant width as seen by TRACE and Hi-C.
     Gas: each bundle is heated in bursts, each thread a little earlier or later. It fills from the feet, cools through the bands and drains."""
@@ -68,7 +68,7 @@ def bundles(L, mid, ax, sep, n=130, per=26, m=96, seed=0, spread=1.0, thin=.21, 
     n2 = np.where(hot[own], (T0 / top)**.72, .55 * (1 - .5 * (clock - k)))[:, None]; T = T0[:, None] * (.62 + .38 * (1 - half**3)); Hp = 1.7 * 47 * np.maximum(T0, 4e5)[:, None] / 1e6
     amp = np.exp(g.normal(0, .75, n))[own] * np.exp(g.normal(-.1, .8, len(own))) * storm; lean = np.exp(np.clip(g.normal(0, .55, (n, 1)), -1, 1)[own] * (u[None] - .5) * 2)
     blob = np.exp(.32 * np.sin(2 * np.pi * (s / g.uniform(14, 40, (len(own), 1)) - t * 3600 * .07 / g.uniform(14, 40, (len(own), 1)) + g.random((len(own), 1)))) + .25 * wave(g, len(own), m, 9))
-    em = 9.0 * amp[:, None] * n2 * fill * drain * np.exp(-2 * h / Hp) * lean * blob * (60 / np.clip(lm[:, None], 25, 260))**.8 * np.where(open_[own], 1.3, 1.)[:, None]
+    em = 9.0 * amp[:, None] * n2 * fill * drain * np.exp(-2 * h / Hp) * lean * blob * (60 / np.clip(lm[:, None], 48, 260))**.8 * np.where(open_[own], 1.3, 1.)[:, None]
     # open lines are cool fans: bright at the foot and fading upward
     fan = open_[own][:, None]; so = u[None] * lm[:, None]; T = np.where(fan, 7.6e5 * np.exp(g.normal(0, .10, (len(own), 1))), T); em = np.where(fan, 7 * amp[:, None] * np.exp(-so / g.uniform(16, 60, (len(own), 1))) * blob, em)
     e6 = np.concatenate([respond(T, em), np.zeros((*em.shape, 1))], -1)
