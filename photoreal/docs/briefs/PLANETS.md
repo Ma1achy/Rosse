@@ -37,3 +37,35 @@ Read `COMMON.md` and `LOOK.md` first. The owner liked the first surfaces and wan
 - Variety comes from the parameters, not from a list of finished pieces: two oaks or two boulders are never the same, and a new species or rock is a new set of numbers, not new code.
 - The same seed and place give the same thing on every visit and at every level of detail. Stored meshes or pages are caches made from the seed, and may be thrown away and made again.
 - Learned models may not make content.
+
+## Photoreal, not cartoonish (owner's rule, 23 December)
+
+The owner: "keep working on the planets and geology and scatter and ground and features etc and make everything photorealistic and not cartoonish". This covers planets from orbit, land, rock, soil, loose cover, water, ice, plants, air and weather. A picture that reads as a painting, a toy, a clay model or a game from ten years ago is not finished, however right its physics.
+
+What makes ground look like a cartoon, and the cure:
+
+1. **One size of bump.** Real ground has parts at every size: cliff, block, cobble, gravel, sand, dust. Give each size its own shape and its own law for how many there are; do not add one more octave of the same noise.
+2. **Shapes with no cause.** Every form needs a maker: joints and bedding break rock into blocks, wind carves on one side, water sorts by size, frost lifts, gravity piles at the angle of rest. Before drawing a form, name what made it and which way it faces.
+3. **Clean, strong, even colour.** Measured rock and soil is mostly dull: low saturation, brightness from about .05 to .45, with small changes from grain to grain. Strong colour belongs to thin, rare places. Start from measured reflectance, not from a colour picker.
+4. **Parts that sit on top of each other instead of in each other.** Stones are part buried, with dust banked against one side, a damp or dark contact, and fines in the gaps. Nothing floats, and nothing meets the ground on a clean line.
+5. **Hard, even borders between kinds.** One material gives way to the next through mixing, tongues and islands, driven by slope, height, wetness and shelter.
+6. **Light that does not reach into things.** Needed: sky light blocked in cracks, light bounced off the ground onto undersides, soft shadow edges that widen with distance, light passing into snow, ice, leaves and thin rock edges, and a rough-surface law that keeps a full-lit plain from darkening at its rim.
+7. **Copies.** The same boulder, hoodoo, mesa, tree or crater twice in a view gives it away. Vary the cause (rock strength, age, tilt), not only size and turn.
+8. **Everything new and clean.** Add age: varnish, lichen, stains below seeps, rounded old edges beside sharp fresh breaks, litter, tracks of water.
+9. **Emptiness.** A bare plain has some thing every few steps. A finished view has a near, a middle and a far part, each with its own detail, and haze that joins them.
+10. **Exposure.** Expose as a camera would for the place. Snow keeps its texture and is not a white hole; shadow is lit by the sky and is not black.
+
+Faults seen in our own pictures today, to be fixed by whichever job owns them:
+
+- glacier ice and snow: plaster, with round holes and floating stones; needs light inside the ice, blue only in depth and cracks, dirt bands, wind crust, glints from grains
+- old snow: popcorn bumps with knife ridges
+- obsidian: waves of cloth with contour steps; needs curved shell-like breaks, sharp edges, a clear mirror shine, dust in hollows
+- slate: wire cracks and spikes standing up; needs stacked thin sheets broken along their planes
+- salt: doubled ridge lines; needs polygon plates with crusted, broken rims
+- sandstone and limestone: round holes punched at random; pits should follow bedding and shelter
+- granite and basalt soil: sharp spikes and pinched lumps
+- hot springs: ragged pool rims, trees as bare poles
+- hoodoos and mesas: too alike; dunes: too soft, with no slip faces or ripples close by
+- Titan: one flat orange with a hard horizon; storm clouds: folded foil
+
+**The test, every round.** Put the picture beside three real photographs of the same kind of place, at the same size, or, if no photograph can be opened, beside the measured facts for it. Write what a geologist would call wrong and what a photographer would. Fix the worst first. Photographs are for checking only: never commit them and never use them as textures.
