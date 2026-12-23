@@ -50,16 +50,16 @@ function moonGeo(b: Bulk): Geo {
     },
     shares(w, q, s) {
       const heat = lunarHeat(w, q.u), sd = w.seed, lava = q.ch[C.a]!, low = q.ch[C.lower]!, deep = q.ch[C.deep]!, up = Math.max(0, 1 - lava - low - deep), R = w.R;
-      const ti = patch(q, 6.5, sd + 200, (a, b) => sat((a ** 2.1) * 0.9 + 0.12 * (b - 0.3) + 0.16 * noise(q.u[0] * 1.6, q.u[1] * 1.6, q.u[2] * 1.6, sd + 12)), 9), hot = smooth(0.35, 1.0, heat);
+      const ti = patch(q, 6.5, sd + 200, (a, b) => sat((a ** 2.1) * 0.9 + 0.12 * (b - 0.3) + 0.16 * noise(q.u[0] * 1.6, q.u[1] * 1.6, q.u[2] * 1.6, sd + 12)), 9), hot = smooth(0.25, 0.8, heat);
       const pure = smooth(0.2, 2.4, fbm(q.u, 0.2, 1, 0.42, q.fp / R, sd + 14)) * 0.55 * (1 - hot);
-      s[0] = lava * (1 - ti) * (1 - 0.06 * hot); s[1] = lava * ti; const mixed = 0.10 * hot; s[2] = up * (1 - pure) * (1 - mixed - 0.17 * hot); s[3] = up * pure; s[4] = low * (1 - 0.65 * hot) + up * mixed; s[5] = low * 0.65 * hot + up * 0.17 * hot + lava * 0.10 * hot; s[6] = deep;
+      s[0] = lava * (1 - ti) * (1 - 0.2 * hot); s[1] = lava * ti * (1 - 0.2 * hot); const mixed = 0.10 * hot; s[2] = up * (1 - pure) * (1 - mixed - 0.42 * hot); s[3] = up * pure; s[4] = low * (1 - 0.65 * hot) + up * mixed; s[5] = low * 0.65 * hot + up * 0.42 * hot + lava * 0.20 * hot; s[6] = deep;
       const edge = 4 * lava * (1 - lava) * 1.2, ash = smooth(1.35, 2.0, noise(q.u[0] * 13, q.u[1] * 13, q.u[2] * 13, sd + 16) + 0.5 * noise(q.u[0] * 40, q.u[1] * 40, q.u[2] * 40, sd + 17) + 0.4 * edge) * smooth(0, 0.2, edge) * 0.75; for (let i = 0; i < 7; i++) s[i]! *= 1 - ash; s[7] = ash; void R;
       return ripeness(q, 3.2e-4);
     } };
 }
 
 // ---------------------------------------------------------------- Mercury-like
-export const MERCURY_BULK: Bulk = { mass: 0.055, metal: 0.7, carbon: 0.004, water: 0, silicate: { SiO2: 53.5, TiO2: 0.12, Al2O3: 4.6, FeO: 0.9, MgO: 34.5, CaO: 2.9, Na2O: 0.95, K2O: 0.03, S: 1.5, Th: 0.05, U: 0.02 } };
+export const MERCURY_BULK: Bulk = { mass: 0.055, metal: 0.7, carbon: 0.004, water: 0, silicate: { SiO2: 53.5, TiO2: 0.12, Al2O3: 4.6, FeO: 1.9, MgO: 34.0, CaO: 3.4, Na2O: 1.35, K2O: 0.043, S: 1.5, Th: 0.068, U: 0.027 } };
 function mercuryGeo(b: Bulk): Geo {
   // melts without oxygen carry sulphur up to what they can dissolve, and that rises with heat (Namur et al. 2016, PRIOR)
   const soak = (F: number, S: number) => norm({ ...melt(b.silicate, F), S }), cool = soak(0.2, 1.7), hot = soak(0.45, 3.4), iron = { iron: 0.0095, dust: 0.0012, d: 34 }, soot = blend([soak(0.3, 2.2), 0.962], [{ graphite: 1 }, 0.026], [{ troilite: 1 }, 0.012]);
@@ -77,24 +77,26 @@ function mercuryGeo(b: Bulk): Geo {
 }
 
 // ---------------------------------------------------------------- Mars-like
-export const MARS_BULK: Bulk = { mass: 0.107, metal: 0.2, carbon: 0, water: 3e-4, silicate: { SiO2: 44.4, TiO2: 0.14, Al2O3: 3.0, FeO: 15.5, MgO: 31.5, CaO: 2.45, Na2O: 0.5, K2O: 0.037, Th: 0.056, U: 0.016 } };
+export const MARS_BULK: Bulk = { mass: 0.107, metal: 0.2, carbon: 0, water: 3e-4, silicate: { SiO2: 44.4, TiO2: 0.14, Al2O3: 3.0, FeO: 13.2, MgO: 31.5, CaO: 2.45, Na2O: 0.5, K2O: 0.058, Th: 0.088, U: 0.025 } };
 export const marsMap = (w: World, d: V3) => { const o = new Float64Array(FIELDS); macroOf(BASE.mars, d, o, 0); void w; return o; };
 function marsGeo(b: Bulk): Geo {
-  const young = norm(melt(b.silicate, 0.075)), old = norm(melt(b.silicate, 0.13)), oliv = blend([old, 0.72], [{ forsterite: 0.58, fayalite: 0.42 }, 0.28]);
+  // the later lavas came from a source richer in iron: set to the northern excess that gamma rays show
+  const young = norm(melt({ ...b.silicate, FeO: b.silicate.FeO! * 1.22 }, 0.075)), old = norm(melt(b.silicate, 0.13)), oliv = blend([old, 0.72], [{ forsterite: 0.58, fayalite: 0.42 }, 0.28]);
   const salt: Mix = { kieserite: 0.45, gypsum: 0.35, halite: 0.2 }, dust = blend([old, 0.62], [{ nontronite: 1 }, 0.10], [{ rust: 1 }, 0.06], [salt, 0.115], [{ quartz: 1 }, 0.06], [{ haematite: 1 }, 0.006], [{ magnetite: 1 }, 0.028]);
   const rock = { iron: 0, dust: 0, glass: 0, d: 480 };
-  const stain = (m: Mix, x: number) => blend([m, 1 - x], [{ rust: 1 }, x * 0.22], [{ magnetite: 1 }, x * 3.2]);
-  return { look: [0.9, 0.07, 0.05], comps: [comp('dust', dust, { ...rock, d: 34 }), comp('old southern basalt', stain(old, 0.013), rock), comp('young northern basalt', stain(blend([young, 0.86], [{ quartz: 1 }, 0.14]), 0.017), rock), comp('olivine sand', stain(oliv, 0.006), { ...rock, d: 160 }), comp('clay-bearing rock', stain(blend([old, 0.6], [{ nontronite: 0.6, saponite: 0.4 }, 0.36], [{ magnesite: 1 }, 0.04]), 0.012), rock), comp('sulphate beds', stain(blend([old, 0.42], [{ kieserite: 0.6, gypsum: 0.4 }, 0.5], [{ quartz: 1 }, 0.08]), 0.02), rock), comp('grey haematite plain', blend([old, 0.8], [{ haematite: 1 }, 0.04], [{ magnetite: 1 }, 0.05], [{ kieserite: 1 }, 0.11]), { ...rock, d: 200 }), comp('carbon dioxide frost', { co2Ice: 0.97, waterIce: 0.03 }, { ...rock, d: 700 }, true), comp('water ice', { waterIce: 0.96, saponite: 0.04 }, { ...rock, d: 300 }, true)],
+  const stain = (m: Mix, x: number) => blend([m, 1 - x], [{ rust: 1 }, x * 0.22], [{ magnetite: 1 }, 0.035]);
+  return { look: [0.9, 0.07, 0.05], comps: [comp('dust', dust, { ...rock, d: 34 }), comp('old southern basalt', stain(old, 0.013), rock), comp('young northern basalt', stain(blend([young, 0.93], [{ quartz: 1 }, 0.07]), 0.017), rock), comp('olivine sand', stain(oliv, 0.006), { ...rock, d: 160 }), comp('clay-bearing rock', stain(blend([old, 0.6], [{ nontronite: 0.6, saponite: 0.4 }, 0.36], [{ magnesite: 1 }, 0.04]), 0.012), rock), comp('sulphate beds', stain(blend([old, 0.42], [{ kieserite: 0.6, gypsum: 0.4 }, 0.5], [{ quartz: 1 }, 0.08]), 0.02), rock), comp('grey haematite plain', blend([old, 0.8], [{ haematite: 1 }, 0.06], [{ magnetite: 1 }, 0.09], [{ kieserite: 1 }, 0.05]), { ...rock, d: 200 }), comp('carbon dioxide frost', { co2Ice: 0.97, waterIce: 0.03 }, { ...rock, d: 700 }, true), comp('water ice', { waterIce: 0.96, saponite: 0.04 }, { ...rock, d: 300 }, true)],
     shares(w, q, s) {
       const u = q.u, sd = w.seed, ch = q.ch, R = w.R, M = marsMap(w, u), px = q.fp / R, ancient = smooth(exposure(3.4), exposure(3.75), M[F.n1]!), north = smooth(-1200, -3000, M[F.h]!);
       const warp: V3 = [u[0] + 0.12 * noise(u[0] * 4, u[1] * 4, u[2] * 9, sd + 1), u[1] + 0.12 * noise(u[0] * 4, u[1] * 4 + 5, u[2] * 9, sd + 2), 1.5 * u[2]]; const v = fbm(warp, 1.15, 0.72, 0.78, px, sd + 4), dusty = smooth(-0.3, 0.4, v - 0.16 + 0.55 * smooth(3500, 6500, M[F.h]!)), cover = sat(0.05 + 0.93 * dusty - 0.75 * smooth(0.45, 0.9, q.tan) + 0.05 * q.mot) * (1 - 0.6 * sat(ch[C.c]!));
       const sand = sat(ch[C.d]!) * smooth(1, 0.5, dusty), rock = 1 - cover;
-      const cl = ancient * smooth(1.0, 1.8, fbm(u, 0.12, 1, 0.6, px, sd + 30) + 1.2 * smooth(0.35, 0.8, q.tan)), su = sat(M[F.aux]!) * smooth(0.1, 0.8, fbm(u, 0.06, 1, 0.6, px, sd + 31)) * smooth(0.6, 0.2, q.tan), hm = smooth(1.75, 2.0, noise(u[0] * 5, u[1] * 5, u[2] * 5, sd + 32) + 0.35 * noise(u[0] * 17, u[1] * 17, u[2] * 17, sd + 33));
+      const cl = ancient * smooth(1.0, 1.8, fbm(u, 0.12, 1, 0.6, px, sd + 30) + 1.2 * smooth(0.35, 0.8, q.tan)), su = sat(M[F.aux]!) * smooth(0.1, 0.8, fbm(u, 0.06, 1, 0.6, px, sd + 31)) * smooth(0.6, 0.2, q.tan), hm = smooth(2.15, 2.4, noise(u[0] * 5, u[1] * 5, u[2] * 5, sd + 32) + 0.35 * noise(u[0] * 17, u[1] * 17, u[2] * 17, sd + 33));
       const vol = smooth(4500, 7500, M[F.h]!), base = rock * (1 - cl) * (1 - su) * (1 - hm), yng = Math.max(north, 0.85 * vol);
       s[0] = cover; s[1] = base * (1 - yng) * (1 - sand); s[2] = base * yng * (1 - sand); s[3] = base * sand; s[4] = rock * cl; s[5] = rock * (1 - cl) * su; s[6] = rock * (1 - cl) * (1 - su) * hm;
       const cap = sat(ch[C.a]! * 1.3 - 0.4 * smooth(0.12, 0.3, q.tan)); for (let i = 0; i < 7; i++) s[i]! *= 1 - cap; const dry = smooth(0.988, 0.994, Math.abs(u[2]) + 0.003 * noise(u[0] * 40, u[1] * 40, u[2] * 40, sd + 34)); s[7] = cap * dry; s[8] = cap * (1 - dry); return 0;
     },
-    deep(w, q, s) { (this.shares)(w, q, s); const lat = Math.abs(Math.asin(clamp(q.u[2], -1, 1))) * 57.3, ice = 0.5 * smooth(52, 68, lat + 5 * noise(q.u[0] * 3, q.u[1] * 3, q.u[2] * 3, 77)), t = 1 - s[7]! - s[8]!; for (let i = 0; i < 7; i++) s[i]! *= 1 - ice; s[8]! += t * ice; } };
+    deep(w, q, s) { (this.shares)(w, q, s); // salts and clays keep a little water, more where the crust is old or dusty
+      const damp = 0.022 + 0.018 * smooth(-0.5, 1, noise(q.u[0] * 2.4, q.u[1] * 2.4, q.u[2] * 2.4, 78)); s[8]! += damp * (1 - s[7]! - s[8]!); const lat = Math.abs(Math.asin(clamp(q.u[2], -1, 1))) * 57.3, ice = 0.5 * smooth(52, 68, lat + 5 * noise(q.u[0] * 3, q.u[1] * 3, q.u[2] * 3, 77)), t = 1 - s[7]! - s[8]!; for (let i = 0; i < 7; i++) s[i]! *= 1 - ice; s[8]! += t * ice; } };
 }
 
 // ---------------------------------------------------------------- icy moon (Europa-like): the ground of planet-surfaces, its stains named
