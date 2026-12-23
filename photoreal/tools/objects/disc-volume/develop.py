@@ -30,11 +30,15 @@ def lift(y, k):
     return np.clip((back(np.where(full, hi0, lo))**3) @ i1, 0, 1)
 
 
-def curve(x, contrast=1.2, sat=1.35, top=1., toe=.02):
+def curve(x, contrast=1.2, sat=1., top=1., toe=.02, deep=1.5):
     """Brightness (part brightest channel, part luminance) goes through y = n^c/(n^c + k); the ratio of the channels is kept. `sat` then lifts colour
-    at constant hue (1 = as computed; a choice of look), easing to `top` in the highlights. `toe` lets the darkest glare fall to black, as film does."""
+    at constant hue (1 = as computed; a choice of look), easing to `top` in the highlights. `toe` lets the darkest glare fall to black, as film does.
+    `deep`: ratios between the channels are raised to this power, as the colour couplers of film do (1 = as computed; a choice of look). Neutral light stays
+    neutral and orange goes redder, where a lift in Oklab turned every orange into one amber. It eases off in the highlights."""
     x = np.maximum(x, 1e-9); l = (x @ LUMA)[..., None]; n0 = .6 * x.max(-1, keepdims=True) + .4 * l; n = n0 * n0 / (n0 + toe); p = n**contrast; y = p / (p + .18**contrast * (1 / .18 - 1))
-    o = x / n0 * y; o = np.clip(o + .3 * np.maximum(o.max(-1, keepdims=True) - 1, 0), 0, 1); return lift(o, sat * (1 - y**5) + top * y**5)
+    if deep != 1: m = x.max(-1, keepdims=True); q = m * (x / m)**(deep * (1 - y**4) + y**4); x = q; n0 = .6 * m + .4 * (q @ LUMA)[..., None]
+    o = x / n0 * y; o = np.clip(o + .3 * np.maximum(o.max(-1, keepdims=True) - 1, 0), 0, 1)
+    return o if sat == 1 == top else lift(o, sat * (1 - y**5) + top * y**5)
 
 
 def srgb8(y):
@@ -60,11 +64,13 @@ def kelvin(t):
     c = U.rgb_of(U.blackbody_xyz(np.array([float(t)])))[0]; return balance((c / c.max())[None, None], 1.)
 
 
-def develop(im, sky=None, sky_ev=-7.6, ev=2.4, a=.02, exposure=None, white=0., gains=None, **k):
-    """sky_ev: where the mean sky sits, in stops from middle grey (free choice, always stated). Returns bytes, exposure."""
+def develop(im, sky=None, sky_ev=-7.6, ev=2.4, a=.01, exposure=None, soft=.5, white=0., gains=None, **k):
+    """soft: spread (pixels, sigma) of the sharpest point the lens can make, put on before the film sees the light, so that very bright edges do not show stairs. sky_ev: where the mean sky sits, in stops from middle grey (free choice, always stated). Returns bytes, exposure."""
     e = meter(im, ev) if exposure is None else exposure
     if gains is None and white: gains = kelvin(white) if white > 100 else balance(im, white, e)      # over 100: kelvin
     if gains is not None: im = np.maximum(im @ gains.T, 0)
-    x = glare(im * e, a) if a else im * e
+    x = im * e
+    if soft: from scipy.ndimage import gaussian_filter; x = gaussian_filter(x, (soft, soft, 0))
+    x = glare(x, a) if a else x
     if sky is not None: x = x + glare(sky * .18 * 2**sky_ev, .02)
     return srgb8(curve(x, **k)), e

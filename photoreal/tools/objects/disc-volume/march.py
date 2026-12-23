@@ -355,14 +355,15 @@ def leg(x, d, L, rmax, a, KN):
 
 
 @njit(parallel=True, cache=True)
-def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, N, U, O, O2, JT, beta, E_, PT, MP, MK, TOP):
-    """Linear three-channel image, share of sky seen, final direction (for the sky), and per pixel (r, g, z/H, delay) where tau = 1."""
+def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, N, U, O, O2, JT, beta, E_, PT, MP, MK, TOP, todo):
+    """todo: [row, column] pixels to do; the rest stay empty. Linear three-channel image, share of sky seen, final direction (for the sky), and per pixel (r, g, z/H, delay) where tau = 1."""
     H = y1 - y0; img = np.zeros((H, w, 3), np.float32); tr = np.zeros((H, w), np.float32); D = np.zeros((H, w, 3)); rec = np.zeros((H, w, 4), np.float32); cn = np.zeros((H, 3)); n2 = ss * ss; order = np.argsort((np.arange(H) % 29) * H + np.arange(H))
     b2 = beta[0]**2 + beta[1]**2 + beta[2]**2; gb = 1 / math.sqrt(1 - b2)
     for jj in prange(H):
         j = order[jj]                            # rows dealt out like cards: the disc fills only the middle ones
         V = np.empty((4 * L.shape[0] + 8, 10)); KN = np.empty((6000, 13)); I = np.empty(3); Tr = np.empty(3); W = np.empty((4, 4)); o = np.empty(10); cnt = np.zeros(3); dbg = np.empty(4); LK = np.empty((64, 13)); K2 = np.empty((6000, 13)); V2 = V.copy(); FP = np.empty(6000); NO = -np.ones(64); ST = np.empty(4); Mz = P.rot_to(np.array([0., 0., K[5]]))[0]; az = math.atan2(Mz[1, 0], Mz[0, 0]); nn = np.empty(4); c3 = np.empty(3)
         for i in range(w):
+            if not todo[j, i]: continue
             for k in range(n2):
                 fx = (k % ss + ((k // ss) + .5) / ss) / ss; fy = (k // ss + ((k % ss) + .5) / ss) / ss        # rotated grid
                 d = P.nrm(B[2] + B[0] * ((i + fx - .5 * w) * p) - B[1] * ((j + y0 + fy - .5 * h) * p)); dop = 1.0
@@ -429,12 +430,19 @@ class Scene:
         """Store the pattern as it is `delay` after the scene's time; the march then reads it instead of the noise."""
         MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
 
-    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False, touch=.05):
+    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False, touch=.05, todo=None):
         import scene as SC
         d = s.d; eye = np.asarray(eye, float); look = -eye if look is None else np.asarray(look, float); cam = SC.camera(eye, look, up, fov, w, h); L, T = P.Lenses().add(P.hole((0, 0, 0), 1., (0, 0, d.a))).arrays()
         K = np.array([d.lr0, s.dlr, d.lr1, d.rh * 1.02, max(d.rout * 1.5, 1.02 * s.E[1] * s.E[16]), d.a, d.ri, s.Q, s.r0, s.r1, step, dtau, mode, s.t + np.linalg.norm(eye), 1. if delay else 0., stop, *s.j, 2. if s.E[21] > 0 else min(LID * float((d.H / np.exp(d.lr)).max()), 2.), 1. if baked else 0., skin, 1. if leap else 0., touch], float)
         y0, y1 = rows or (0, h)
-        return cam, render(cam[0], cam[1], cam[2], w, h, y0, y1, ss, L, T, OPT, K, d.R, d.S, s.C, s.F if s.map is NOMAP else s.F2, s.A, s.N, s.U, s.O, s.O2, s.JT, np.asarray(beta, float), s.E, s.PT, *s.map, s.TOP)
+        return cam, render(cam[0], cam[1], cam[2], w, h, y0, y1, ss, L, T, OPT, K, d.R, d.S, s.C, s.F if s.map is NOMAP else s.F2, s.A, s.N, s.U, s.O, s.O2, s.JT, np.asarray(beta, float), s.E, s.PT, *s.map, s.TOP, np.ones((y1 - y0, w), bool) if todo is None else todo[y0:y1])
+
+
+def edges(im, e, ratio=6., most=.08):
+    """Pixels that need more rays: where light within 3x3 differs by more than `ratio` and the brighter one is well exposed (e: exposure). A bright edge
+    against black, or the photon ring, shows stairs with four rays. The strongest `most` of the frame at the utmost."""
+    from scipy.ndimage import maximum_filter, minimum_filter
+    l = np.minimum((im @ np.array([.2126, .7152, .0722])) * e, 40.) + .02; a, b = maximum_filter(l, 3), minimum_filter(l, 3); r = np.where(a > .6, a / b, 0); n = int(most * r.size); k = max(ratio, np.partition(r.ravel(), -n)[-n]); return r > k
 
 
 def orbit_eye(dist, inc, az=0.):

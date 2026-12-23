@@ -1,9 +1,9 @@
 [
- {"name": "S4-arc", "view": "arc", "disc": {"a": 0.0, "rout": 22.0, "h": 0.05, "lam": 0.002, "loss": 0.35}, "dev": {"ev": 1.2}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
- {"name": "S4-mid", "view": "mid", "dev": {"ev": 3.0}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
- {"name": "S4-near", "view": "near", "dev": {"ev": 1.8}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
- {"name": "S4-far", "view": "far", "dev": {"ev": 2.8}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
- {"name": "S4-hero", "view": "hero", "dev": {"ev": 2.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
- {"name": "S4-edge", "view": "edge", "dev": {"ev": 1.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
- {"name": "S4-face", "view": "face", "dev": {"ev": 2.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}}
+ {"name": "V-arc", "view": "arc", "disc": {"a": 0.0, "rout": 22.0, "h": 0.05, "lam": 0.0008, "loss": 0.5}, "dev": {"ev": 1.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
+ {"name": "V-mid", "view": "mid", "dev": {"ev": 3.0}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
+ {"name": "V-near", "view": "near", "dev": {"ev": 1.9}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
+ {"name": "V-far", "view": "far", "dev": {"ev": 2.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
+ {"name": "V-hero", "view": "hero", "dev": {"ev": 2.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
+ {"name": "V-edge", "view": "edge", "dev": {"ev": 1.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
+ {"name": "V-face", "view": "face", "dev": {"ev": 2.6}, "w": 1600, "ss": 2, "strips": 24, "scene": {"nr": 224, "npn": 896, "nq": 72}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}}
 ]

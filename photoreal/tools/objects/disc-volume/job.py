@@ -1,6 +1,6 @@
 """Pictures from a job file, in strips, so that a stopped run goes on where it was. python job.py OUT jobs/NAME.json [seconds]
 Exit 7: time is up, run the same line again. Keys of a picture: name, view (a name in shots.VIEWS, or dist, inc, az, fov, look), w, h, ss (rays a pixel side), strips,
-disc (changes to HERO; with own=1 the whole record), feed (kind star or debris, args), scene (nr, npn, nq, t, band), shoot (step, dtau, stop, skin, leap, mode), dev (develop.py)."""
+edge (rays a pixel side on hard edges, 6; 0: none), disc (changes to HERO; with own=1 the whole record), feed (kind star or debris, args), scene (nr, npn, nq, t, band), shoot (step, dtau, stop, skin, leap, mode), dev (develop.py)."""
 import json, os, sys, time
 import numpy as np
 import link, shots as S, march as X, model as M, sky as K, develop as V, feed as FD
@@ -23,7 +23,14 @@ def main(out, job, limit=1e9):
             if time.time() - t0 > float(limit): sys.exit(7)
             if old[0] != key: old = key, scene(p)
             cam, (im, tr, D, rec, cn) = old[1].shoot(eye + at, look=-eye, w=w, h=h, ss=ss, rows=(h * k // N, h * (k + 1) // N), **v, **p.get('shoot', {})); np.savez(f, im=im, tr=tr, D=D.astype(np.float32), rec=rec, cn=cn, p=cam[2])
-        z = [np.load(f) for f in F]; im, tr, D, rec, cn = (np.concatenate([a[q] for a in z]) for q in ('im', 'tr', 'D', 'rec', 'cn')); stars = stars or K.Stars()
+        z = [np.load(f) for f in F]; im, tr, D, rec, cn = (np.concatenate([a[q] for a in z]) for q in ('im', 'tr', 'D', 'rec', 'cn')); stars = stars or K.Stars(); more = p.get('edge', 6)
+        if more:                                                                              # second pass: more rays on hard bright edges and on the photon ring
+            f = f'{out}/st/{n}-edge.npz'
+            if not os.path.exists(f):
+                if time.time() - t0 > float(limit): sys.exit(7)
+                if old[0] != key: old = key, scene(p)
+                q = X.edges(im, V.meter(im, p.get('dev', {}).get('ev', 2.4))); e = old[1].shoot(eye + at, look=-eye, w=w, h=h, ss=more, todo=q, **v, **p.get('shoot', {}))[1]; np.savez(f, q=q, im=e[0], tr=e[1], cn=e[4])
+            e = np.load(f); q = e['q']; im[q] = e['im'][q]; tr[q] = e['tr'][q]; F.append(f); print(n, f'edge pixels {q.mean():.3f}, {more * more} rays each')
         np.savez(f'{out}/{n}.npz', im=im, sky=K.sky(D.astype(float), tr, float(z[0]['p']), stars), tr=tr.astype(np.float16), rec=rec); S.dev(out, n, **p.get('dev', {}))
         for f in F: os.remove(f)
         print(n, f'{time.time() - t0:.0f} s, samples and knots a ray', (cn.sum(0)[:2] / (w * h * ss * ss)).round(), flush=True)
