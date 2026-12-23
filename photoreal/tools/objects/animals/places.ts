@@ -11,6 +11,7 @@ const FLOWERS = ['daisy', 'buttercup', 'clover', 'plantain', 'yarrow', 'sorrel',
 const pasture = (o: Partial<Setup> = {}): Setup => ({ site: gentle(23, { T: 11.5, wet: 0.49, relief: 2.6, cover: 0.85, open: 0.12, patch: 170 }), trees: ['oak', 'linden', 'ash', 'beech'], bushes: ['hazel', 'elder', 'hawthorn'].filter(b => b !== 'hawthorn'), herbs: ['sward', 'fescue', 'lawn', 'meadow', ...FLOWERS], much: { sward: 2.6, lawn: 2.0, fescue: 0.10, meadow: 0.02, daisy: 0.6, buttercup: 0.25, clover: 1.6, plantain: 0.8, yarrow: 0.15, sorrel: 0.15, knapweed: 0.1 }, clear: 1.2, open: 38, eye: [6, -4], high: 1.35, to: [78, -6.5], reach: 420, herb: 70, stones: 0.02, keep: open(48, 1), relief: 0.012, browse: 1.6, ...o, view: { sun: [205, 34], cloud: 0.26, haze: 0.12, auto: 1, ...o.view } });
 const ALL: Record<string, () => Setup> = {
   'near': () => pasture({ fov: 44 }),
+  'short': () => pasture({ fov: 44, herbs: ['sward', 'lawn', 'clover', 'daisy', 'plantain', 'fescue'], much: { sward: 2.2, lawn: 2.2, clover: 2.2, daisy: 0.35, plantain: 0.7, fescue: 0.02 }, clear: 0.5, reach: 300, herb: 60 }),
   'draft': () => pasture({ herb: 26, reach: 200, fov: 44 }),
   'wide': () => pasture({ herb: 90, fov: 50 }),
   'far': () => pasture({ high: 6, to: [100, -1.2], reach: 900, fov: 30 }),
