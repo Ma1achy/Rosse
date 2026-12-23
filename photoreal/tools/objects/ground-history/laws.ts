@@ -31,8 +31,8 @@ export const bubbleShare = (gas: number, p: number, T = 1400): number => { const
 export function frostWindow(T: number, dT: number, yT: number, l: Liquid, tough = 0): number { const k = l.freeze / 273.15, hi = l.freeze - (3 + 2 * tough) * k, lo = l.freeze - (8 + 7 * tough) * k; let n = 0; for (let i = 0; i < 24; i++) for (let j = 0; j < 12; j++) { const t = T + yT * Math.cos(i / 24 * 6.2832) + dT * Math.cos((j + 0.5) / 12 * 6.2832); if (t < hi && t > lo) n++; } return n / 288; }
 /** Times a year the freezing point is crossed at the surface. */
 export function crossings(T: number, dT: number, yT: number, l: Liquid, day: number, year: number): number { let n = 0; for (let i = 0; i < 48; i++) if (Math.abs(T + yT * Math.cos(i / 48 * 6.2832) - l.freeze) < dT) n++; const days = n / 48 * (Number.isFinite(day) ? year / day : 0); return 2 * days + (Math.abs(T - l.freeze) < yT ? 2 : 0); }
-/** Rock loosened by frost, m a year: 0.6 mm in soaked soft rock that is always in range, less in strong rock (rates of alpine walls 0.1 to 1 mm a year, PRIOR). */
-export const frostRate = (window: number, damp: number, strength: number): number => 2.4e-3 * window * damp * (6 / strength);
+/** Rock loosened by frost, m a year: 0.6 mm in soaked soft rock that is always in range, less in strong rock (rates of alpine walls 0.1 to 1 mm a year, PRIOR). Short visits do little, since ice needs time to draw water in: below a fifth of the year the rate falls as the square (OURS; crossings alone are not enough, SEARCH). */
+export const frostRate = (window: number, damp: number, strength: number): number => 2.4e-3 * window * Math.min(1, window / 0.2) * damp * (6 / strength);
 
 // ---- heat stress
 /** Rock loosened by daily heating, m a year. Grows as the cube of the swing (crack growth in the manner of Paris and Erdogan, exponent PRIOR); 10 cm stones break in 1e4 to 1e5 yr at 100 K swings (Delbo and others 2014; time PRIOR). Counts cycles, so slow days do less; needs no air. */
@@ -52,7 +52,7 @@ export const windWear = (q: number, u: number, strength: number, share: number):
 /** Height where most wear is done, m: hop height, about 8 u2 / g (PRIOR: 0.1 to 0.4 m on Earth). */
 export const wearHeight = (u: number, g: number): number => clamp(5 * u * u / g, 0.03, 2.5);
 /** Spacing of sand ripples from hop length: 0.1 m on Earth. In thin air drag ripples of 1 to 3 m join them (PRIOR, Lapotre and others 2016): water-like scale nu / u. */
-export const rippleLength = (u: number, g: number): number => clamp(4 * u * u / g, 0.05, 0.4);
+export const rippleLength = (u: number, g: number): number => clamp(9 * u * u / g, 0.05, 0.4);
 export const dragRipple = (rho: number, u: number, visc = 1.2e-5): number => { const nu = visc / Math.max(rho, 1e-4); return 2.5e3 * nu / Math.max(u, 0.05) ; };
 /** Slope at which loose dry grains come to rest, rise over run: 32 to 36 degrees, more when angular. Taken as free of gravity (some drop-tower work says it changes a little; not settled). */
 export const repose = (round: number): number => 0.75 - 0.13 * round;
