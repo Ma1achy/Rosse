@@ -33,6 +33,7 @@ impl Sheet {
     }
     pub fn count(&self) -> usize { self.nu * self.nv }
     pub fn trace(&self, o: V, d: V, tmin: f32, tmax: f32, any: bool) -> Option<(f32, u32, f32, f32)> {
+        if !(o + d).dot(d).is_finite() { return None; }
         let iv = |x: f32| if x.abs() < 1e-18 { 1e18f32.copysign(x) } else { 1.0 / x }; let i = V(iv(d.0), iv(d.1), iv(d.2)); let mut far = tmax; let mut best = None;
 let ii = [i.0, i.1, i.2]; let oo = [o.0, o.1, o.2]; let _ = self.all; let mut st = [(0u8, 0u32, 0u32, 0f32); 72]; let mut sp = 1; st[0] = (self.mips.len() as u8, 0, 0, tmin);
         while sp > 0 { sp -= 1; let (l, x, y, t) = st[sp]; if t > far { continue; }
