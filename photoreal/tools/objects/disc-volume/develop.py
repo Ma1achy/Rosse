@@ -2,8 +2,7 @@
 
 Glare: a fraction `a` of all light is spread by optics into wings falling as r^-2 (King 1971 aureole; 6-8% in good telescopes,
 10-15% for an ordinary lens or an eye), on unclipped values. No threshold, no tint, energy kept.
-Curve: each channel, after mixing a little of the others in, goes through y = x^c/(x^c + k). Highlights roll to white,
-mid tones keep their colour. No asinh, no local lift."""
+Curve: one film-like S curve on brightness, hue kept, highlights rolling towards white. No asinh, no local lift."""
 import numpy as np
 from scipy import fft
 
@@ -18,10 +17,11 @@ def glare(im, a=.1, core=.0012, slope=2., near=.45):
     return np.maximum(o, 0)
 
 
-def curve(x, contrast=1.4, mix=.035, sat=1.4):
-    m = np.eye(3) * (1 - 3 * mix) + mix; x = np.maximum(x @ m.T, 0); p = x**contrast; y = p / (p + .18**contrast * (1 / .18 - 1))
-    n = np.linalg.inv(np.eye(3) * (1 - 3 * mix * .8) + mix * .8); y = y @ n.T; l = (y @ LUMA)[..., None]; roll = np.clip((1 - l) / .35, 0, 1)
-    return np.clip(l + (y - l) * (1 + (sat - 1) * roll), 0, 1)
+def curve(x, contrast=.9, sat=1.6, top=.35):
+    """Brightness (part brightest channel, part luminance) goes through y = n^c/(n^c + k); the hue is kept, so an orange stays orange instead of
+    turning brown or yellow as it would channel by channel. `sat` lifts colour (1 = as computed, a choice of look); it falls to `top` in the highlights."""
+    x = np.maximum(x, 1e-9); l = (x @ LUMA)[..., None]; n = .6 * x.max(-1, keepdims=True) + .4 * l; p = n**contrast; y = p / (p + .18**contrast * (1 / .18 - 1))
+    o = np.maximum(1 + (x / l - 1) * (sat * (1 - y**5) + top * y**5), 0) * y * l / n; return np.clip(o + .3 * np.maximum(o.max(-1, keepdims=True) - 1, 0), 0, 1)
 
 
 def srgb8(y):
@@ -41,7 +41,7 @@ def balance(im, amount=.8, exposure=1.):
     g = ((A @ np.ones(3)) / (A @ c))**amount; m = np.linalg.inv(A) @ np.diag(g) @ A; return m / (LUMA @ m @ c)
 
 
-def develop(im, sky=None, sky_ev=-5.3, ev=1.7, a=.1, exposure=None, white=1.1, **k):
+def develop(im, sky=None, sky_ev=-7.6, ev=.9, a=.05, exposure=None, white=.1, **k):
     """sky_ev: where the mean sky sits, in stops from middle grey (free choice, always stated). Returns bytes, exposure."""
     e = meter(im, ev) if exposure is None else exposure
     if white: im = np.maximum(im @ balance(im, white, e).T, 0)

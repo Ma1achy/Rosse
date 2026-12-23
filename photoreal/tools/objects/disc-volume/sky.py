@@ -16,7 +16,7 @@ def cell(d):
 
 
 class Stars:
-    def __init__(s, n=30000, seed=4, axis=(.35, .5, .79), flat=.55):
+    def __init__(s, n=16000, seed=4, axis=(.35, .5, .79), flat=.55):
         g = np.random.default_rng(seed); d = g.normal(size=(n, 3)); ax = np.array(axis) / np.linalg.norm(axis); m = g.random(n) < flat
         d[m] -= (d[m] @ ax)[:, None] * ax * g.uniform(.55, .97, m.sum())[:, None]; s.d = d / np.linalg.norm(d, axis=1)[:, None]
         f = (1 - g.random(n) * .999999)**(-1 / 1.15); t = np.where(g.random(n) < .22, g.uniform(8000, 22000, n), g.normal(4900, 900, n).clip(3000, 7500)); c = U.rgb_of(U.blackbody_xyz(t)); c /= (c @ [.2126, .7152, .0722])[:, None]

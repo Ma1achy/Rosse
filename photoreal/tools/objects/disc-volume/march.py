@@ -12,17 +12,19 @@ answer for a scattering body lit at a slant (derived in the design note)."""
 import math
 import numpy as np
 from numba import njit, prange
-import link, gas as G, swirl as SW, path as P
+from scipy.ndimage import gaussian_filter1d
+import link, gas as G, swirl as SW, feed as FD, path as P
 from model import NR, NT, NC, LT0, LT1
 
+LID = 9.0                                     # nothing of the disc itself above this many heights H
 FM = dict(cache=True, fastmath={'contract', 'arcp', 'nsz', 'reassoc'})
 
 
 @njit(**FM)
 def lnprof(p, skin):
     """Gas held up by radiation is nearly even in height and ends sharply at Z (Shakura & Sunyaev 1973). Its skin, held by gas and
-    magnetic pressure, falls off over `skin` Z: thin near the hole, deep in the cooler outer disc."""
-    return -p * p if p < 1 else -1.0 - (p - 1) / skin
+    magnetic pressure, falls off over `skin` Z: thin near the hole, deep in the cooler outer disc, and steeper again high up as gravity grows with height."""
+    return -p * p if p < 1 else -1.0 - (p - 1) / skin - (.6 * (p - 2)**2 if p > 2 else 0.0)
 
 
 @njit(**FM)
@@ -32,36 +34,50 @@ def row(R, lr, lr0, dlr, k):
 
 
 @njit(**FM)
-def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o):
-    """(ln(kappa rho) per r_g, z/H); o keeps the fields used by the light."""
-    H = math.exp(row(R, lr, lr0, dlr, 1)); q = z / H; o[0] = o[1] = o[2] = o[3] = 0.0; a = abs(q)
-    if a > 3.2: return -50.0, q
-    top = row(R, lr, lr0, dlr, 3); sk = row(R, lr, lr0, dlr, 5); base = row(R, lr, lr0, dlr, 2) - math.log(H * (.7468 + .3679 * sk)); h = 1.0; e = 0.0; k = 1.0; w = 0.0
-    if top > 0:
-        SW.fields(lr, phi, z * math.exp(-lr), t, F, foot, W, o)
-        x = (F[18] - lr) / F[19] + F[20] * (o[2] + .6 * o[0]) - .25 * max(a - .8, 0.0)      # the rim is torn, not cut: gas thins, sinks and ends in lumps
-        if x < -.25: return -50.0, q
-        if x < 1: k = math.exp(-9 * (1 - x)**2)
-        h = math.exp(F[16] * o[2]) * (.55 + .45 * k); s = F[10] + (top * (1.6 - .6 * k) - F[10]) * min(max(a / h / .9 - .2 + (1 - k), 0.0), 1.0)
-        w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - 0.5 * s * s * (1 - o[3])
-    p = a / h; body = math.exp(lnprof(p, sk) + w) / h; above = body * h * (sk if p > 1 else sk + 1.5 * (1 - p))
-    if F[17] > 0 and p > .8:                                               # over it a thin magnetised gas, hung in folded sheets
-        m = 1.0
-        if top > 0: w2 = F[13] * F[13]; m = (1 - F[12]) + F[12] * math.exp(-o[0] * o[0] / w2) * math.sqrt(1 + 2 / w2)
-        e = F[17] * math.exp(-3.0 * (p - 1) - (1.5 * (p - 2)**2 if p > 2 else 0.0)) * m * min((p - .8) * 5, 1.0); above += e / 3.0
-    base += math.log(k + 1e-30); o[3] = math.exp(base) * above * H         # depth of gas above this place, from the density met here
-    return base + math.log(body + e + 1e-30), q
+def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT):
+    """(ln(kappa rho) per r_g, z/H). o: 0-2 the turbulence, 3 optical depth above here, 4 change of ln T, 5 T^4 added where a stream lands,
+    6, 7 share and temperature of stream gas, 8 share of wind (gas that only scatters), 9 share of the fine structure too small to see."""
+    H = math.exp(row(R, lr, lr0, dlr, 1)); q = z / H; o[0] = o[1] = o[2] = o[3] = o[4] = o[5] = o[6] = o[8] = o[9] = 0.0; mul = 1.0; rho = 0.0; dd = 0.0; above = 0.0
+    if E[0] > 0:
+        mul, sh, dd = FD.shape(lr, phi, t, E); o[4] = math.log(1 + .2 * sh); H *= mul
+        hs = math.exp(-(dd / .30)**2 * (6. if dd < 0 else .5) - ((math.exp(lr) / E[15] - E[8]) / .10)**2); o[5] = E[9]**4 * hs * hs
+    a = abs(z) / H
+    if a <= LID:
+        top = row(R, lr, lr0, dlr, 3); sk = row(R, lr, lr0, dlr, 5); base = row(R, lr, lr0, dlr, 2) - math.log(H * (.7468 + .3679 * sk)); h = 1.0; e = 0.0; k = 1.0; w = 0.0; x = 9.0; p = 99.0
+        if top > 0:
+            SW.fields(lr, phi, z * math.exp(-lr), t, F, foot, W, o)
+            x = (F[18] - lr) / F[19] + F[20] * (o[2] + .6 * o[0]) - .25 * max(a - .8, 0.0)      # the rim is torn, not cut: gas thins, sinks and ends in lumps
+        o[9] = o[3]
+        if x > -.25:
+            if x < 1: k = math.exp(-14 * (1 - x)**2)
+            if top > 0:
+                h = math.exp(F[16] * (1.8 - .8 * k) * o[2] + .07 * o[0]) * (.55 + .45 * k); s = F[10] + (top * (1.6 - .6 * k) - F[10]) * min(max(a / h / .9 - .2 + (1 - k), 0.0), 1.0)
+                w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - 0.5 * s * s * (1 - o[3])
+            p = a / h
+        if x > -.25 and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
+            body = math.exp(lnprof(p, sk) + w) / h; above = body * h * ((sk if p < 2 else 1 / (1 / sk + 1.2 * (p - 2))) if p > 1 else sk + 1.5 * (1 - p))
+            if F[17] > 0 and p > .8:                                           # over it a thin magnetised gas, hung in folded sheets
+                m = 1.0
+                if top > 0: w2 = F[13] * F[13]; m = (1 - F[12]) + F[12] * math.exp(-o[0] * o[0] / w2) * math.sqrt(1 + 2 / w2)
+                e = F[17] * math.exp(-3.0 * (p - 1) - (1.5 * (p - 2)**2 if p > 2 else 0.0)) * m * min((p - .8) * 5, 1.0) * max(1 - (p / 4)**2, 0.0)**2; above += e / 3.0
+            base = math.exp(base) * k; above *= base * H; rho = base * (body + e)       # above: depth of gas over this place, from the density met here
+    if E[0] > 0:
+        r = math.exp(lr); u = o[0]; v = o[1]; FD.stream(r, phi, z, t, dd, E, PT, o); d2 = o[0]; o[7] = o[1]; o[0] = u; o[1] = v; o[6] = d2 / (rho + d2 + 1e-30); rho += d2
+    if E[21] > 0: d2 = FD.wind(lr, phi, z, t, a, E); o[8] = d2 / (rho + d2 + 1e-30); rho += d2
+    o[3] = above; return math.log(rho + 1e-30), q
 
 
 # ---- light grid. Axes: ln r (nr), azimuth (np), q = z/H from -Q to Q (nq) ---------------------------------------------------
 @njit(parallel=True, cache=True)
-def bake(R, lr0, dlr, F, t, r0, r1, nr, npn, nq, Q):
-    """ln(kappa rho) and ln(vertical optical depth to the nearer face)."""
-    A = np.empty((nr, npn, nq), np.float32); foot = 2 * math.pi / npn * 0.6
+def bake(R, lr0, dlr, F, t, r0, r1, nr, npn, nq, Q, E, PT):
+    """ln(kappa rho), ln(vertical optical depth to the nearer face), and the pattern of heat."""
+    A = np.empty((nr, npn, nq), np.float32); N = np.empty((nr, npn, nq), np.float32); foot = 2 * math.pi / npn * 0.6
     for i in prange(nr):
-        W = np.empty((4, 4)); o = np.empty(4); lr = r0 + (r1 - r0) * (i + .5) / nr; H = math.exp(row(R, lr, lr0, dlr, 1))
+        W = np.empty((4, 4)); o = np.empty(10); lr = r0 + (r1 - r0) * (i + .5) / nr; H = math.exp(row(R, lr, lr0, dlr, 1))
         for j in range(npn):
-            for k in range(nq): A[i, j, k] = density(lr, (j + .5) * 2 * math.pi / npn, H * Q * (2 * (k + .5) / nq - 1), t, R, lr0, dlr, F, foot, W, o)[0]
+            for k in range(nq):
+                A[i, j, k] = density(lr, (j + .5) * 2 * math.pi / npn, H * Q * (2 * (k + .5) / nq - 1), t, R, lr0, dlr, F, foot, W, o, E, PT)[0]; A[i, j, k] = max(A[i, j, k], -13.0)
+                N[i, j, k] = .55 * o[2] - .45 * o[0] + .70 * o[1]
     U = np.empty_like(A)
     for i in prange(nr):
         lr = r0 + (r1 - r0) * (i + .5) / nr; dz = math.exp(row(R, lr, lr0, dlr, 1)) * 2 * Q / nq
@@ -70,7 +86,7 @@ def bake(R, lr0, dlr, F, t, r0, r1, nr, npn, nq, Q):
             for k in range(nq - 1, nq // 2 - 1, -1): d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
             s = 1e-6
             for k in range(nq // 2): d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
-    return A, U
+    return A, U, N
 
 
 @njit(**FM)
@@ -85,19 +101,23 @@ def tri(A, x, y, z):
 
 @njit(parallel=True, cache=True)
 def shadow(A, R, lr0, dlr, r0, r1, Q, zs, rs):
-    """Optical depth from each cell to a bright region at height zs above the centre; straight line, stopped at radius rs."""
+    """Share of the bright centre seen from each cell, kept as 1/(1 + optical depth) so that reading between cells stays smooth. The centre is a
+    source of real size, not a point: four places on it are tried (two sides, two heights), so shadows have the soft edge they should."""
     nr, npn, nq = A.shape; O = np.zeros(A.shape, np.float32)
     for i in prange(nr):
         lr = r0 + (r1 - r0) * (i + .5) / nr; r = math.exp(lr); H = math.exp(row(R, lr, lr0, dlr, 1))
         for j in range(npn):
             for k in range(nq):
-                z = H * Q * (2 * (k + .5) / nq - 1); zt = zs if z >= 0 else -zs; s = 0.0; L = math.sqrt(r * r + (z - zt)**2); q = r
-                while q > rs and s < 30:
-                    h = 0.05 * H if q > r - .8 * H else 0.03 * q
-                    q2 = q - 0.5 * h; l2 = math.log(max(q2, 1e-3)); zz = zt + (z - zt) * q2 / r; u = zz / math.exp(row(R, l2, lr0, dlr, 1))
-                    if abs(u) < Q: s += math.exp(tri(A, (l2 - r0) / (r1 - r0) * nr, j + .5, (u / Q + 1) * .5 * nq)) * h * L / r
-                    q -= h
-                O[i, j, k] = min(s, 30.0)
+                z = H * Q * (2 * (k + .5) / nq - 1); up = 1.0 if z >= 0 else -1.0; see = 0.0
+                for v in range(4):
+                    b = rs * (.8 if v & 1 else -.8) * (1.0 if v < 2 else .45); zt = up * zs * (.6 if v < 2 else 1.7); b = 0.0 if r < 2.5 * rs else b; s = 0.0; L = math.sqrt(r * r + (z - zt)**2); q = r
+                    while q > rs and s < 12:
+                        h = 0.06 * H if q > r - .8 * H else 0.035 * q
+                        q2 = q - 0.5 * h; w = q2 / r; side = b * (1 - w); R2 = math.sqrt(q2 * q2 + side * side); l2 = math.log(max(R2, 1e-3)); u = (zt + (z - zt) * w) / math.exp(row(R, l2, lr0, dlr, 1))
+                        if abs(u) < Q and l2 > r0: s += math.exp(tri(A, (l2 - r0) / (r1 - r0) * nr, j + .5 + math.atan2(side, q2) * npn / (2 * math.pi), (u / Q + 1) * .5 * nq)) * h * L / r
+                        q -= h
+                    see += .25 * math.exp(-min(s, 12.0))
+                O[i, j, k] = 1 / (1 - math.log(see))
     return O
 
 
@@ -105,6 +125,12 @@ def shadow(A, R, lr0, dlr, r0, r1, Q, zs, rs):
 def lut(C, lt, o):
     x = (lt - LT0) / (LT1 - LT0) * (C.shape[0] - 1); x = 0.0 if x < 0 else min(x, C.shape[0] - 1.001); i = int(x); x -= i
     for b in range(3): o[b] = math.exp(C[i, b] * (1 - x) + C[i + 1, b] * x)
+
+
+@njit(**FM)
+def slope(C, lt):
+    """d ln(brightness)/d ln T in the middle channel: how much brighter unresolved hot spots make the mean."""
+    dx = (LT1 - LT0) / (C.shape[0] - 1); i = int(min(max((lt - LT0) / dx, 4.0), C.shape[0] - 6.0)); return (C[i + 4, 1] - C[i - 4, 1]) / (8 * dx)
 
 
 @njit(**FM)
@@ -125,15 +151,22 @@ def herm(k0, k1, h, x, s):
     s[5] = e * (k0[1] - k1[1]) + f * k0[2] + g * k1[2]; s[6] = e * (k0[5] - k1[5]) + f * k0[8] + g * k1[8]
 
 
-# K row: 0 lr0, 1 dlr, 2 lr1, 3 innermost radius, 4 outermost, 5 spin, 6 last stable orbit, 7 Q, 8 r0 grid, 9 r1 grid, 10 step (of H),
-#        11 optical-depth step, 12 shift mode, 13 time, 14 light delay on, 15 stop at optical depth, 16, 17 radii of the self-light table, 18 highest |cos theta| with gas
 @njit(**FM)
-def disc_march(KN, i0, i1, K, R, S, C, F, A, U, O, JT, Efac, pix, jit, I, Tr, W, o, cnt, dbg):
-    a = K[5]; lr0, dlr, lr1 = K[0], K[1], K[2]; c = np.empty(3); c2 = np.empty(3); s = np.empty(7); q3 = np.empty(3); tdel = 0.0; Q = K[7]; nr, npn, nq = A.shape; ts_ = 0.0; first = True; run = 0.0; seed_ = int(jit * 1e9); u_ = .5
+def chord(k, r, n0, n1, n2):
+    q = 1 / max(k[1], 1e-9); return math.sqrt(max((r - q)**2 + r * q * ((n0 - k[3])**2 + (n1 - k[4])**2 + (n2 - k[5])**2), 0.0))
+
+
+# K row: 0 lr0, 1 dlr, 2 lr1, 3 innermost radius, 4 outermost, 5 spin, 6 last stable orbit, 7 Q, 8 r0 grid, 9 r1 grid, 10 step (of H),
+#        11 optical-depth step, 12 shift mode, 13 time, 14 light delay on, 15 stop at optical depth, 16, 17 radii of the self-light table, 18 highest |cos theta| with gas, 19 read the baked grid instead of the noise
+@njit(**FM)
+def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, JT, Efac, pix, jit, I, Tr, W, o, cnt, dbg, E, PT, ST, far):
+    """One curved or straight piece of the ray. ST: path length, light delay and optical depth so far, azimuth of the frame; kept from piece to piece."""
+    a = K[5]; lr0, dlr, lr1 = K[0], K[1], K[2]; c = np.empty(3); c2 = np.empty(3); s = np.empty(7); q3 = np.empty(3); tdel = ST[1]; Q = K[7]; nr, npn, nq = A.shape; ts_ = ST[2]; first = ts_ == 0; run = ST[0]; windy = E[21] > 0; seed_ = int(jit * 1e9); u_ = .5
     for i in range(i0, i1 - 1):
-        k0, k1 = KN[i], KN[i + 1]; h = k1[0] - k0[0]; run0 = run; seg = max(h, 0.0) / max(k0[1] * k1[1], 1e-9); run += seg   # flat path length so far
+        k0, k1 = KN[i], KN[i + 1]; h = k1[0] - k0[0]; run0 = run; seg = chord(k0, 1 / max(k1[1], 1e-9), k1[3], k1[4], k1[5]); run += seg   # flat path length so far
         if h <= 0: continue
-        ub = max(k0[1], k1[1]); ua = max(min(k0[1], k1[1]), 1e-9); dtm = G.dt_dtau(2 / max(k0[1] + k1[1], 2e-9), .5 * (k0[5] + k1[5]), k0[11], a) * h
+        if run0 > far: break
+        ub = max(k0[1], k1[1]); ua = max(min(k0[1], k1[1]), 1e-9); f0 = G.dt_dtau(1 / k0[1], k0[5], k0[11], a) * k0[1]**2; f1 = G.dt_dtau(1 / max(k1[1], 1e-9), k1[5], k1[11], a) * k1[1]**2; f1 = min(f1, 50.); dtm = seg * .5 * (f0 + f1)      # clock rate against flat length: smooth, so pieces may be long
         if 1 / ub > K[4]: tdel += dtm; continue
         hm = K[18]                                             # highest |cos theta| that holds gas anywhere
         if (k0[5] > hm and k1[5] > hm) or (k0[5] < -hm and k1[5] < -hm): tdel += dtm; continue
@@ -141,60 +174,107 @@ def disc_march(KN, i0, i1, K, R, S, C, F, A, U, O, JT, Efac, pix, jit, I, Tr, W,
         for guard in range(6000):
             if x >= 1 - 1e-9: break
             herm(k0, k1, h, x, s); r = 1 / s[0]; H = math.exp(row(R, math.log(r), lr0, dlr, 1)); q = abs(r * s[3]) / H; per = 1 / (r * r * h)     # x per r_g of path
-            st = K[10] * H * (.25 if q < 1.7 else .4) * per; lim = max(0.06 * r * per, 1e-3)
-            if q > Q: st = max((q - Q) * H * .7, .1 * H) * per
+            st = K[10] * H * (.25 if q < 1.7 or q > 3.5 else .3) * per; lim = max(0.06 * r * per, 1e-3)
+            if q > Q: st = min(max((q - Q) * H * .7, .1 * H), .07 * r if windy and r < E[23] * 1.2 else 1e30) * per
             st = min(st, lim, 1 - x)
             if first: st *= jit; first = False
             if r > K[4] or r < K[3]: x += min(lim, 1 - x); continue
             d = 0.0; seed_ = (seed_ * 1664525 + 1013904223) & 0xffffffff; u_ = ((seed_ >> 8) & 0xffff) / 65536.0
-            for tries in range(7):
-                y = x + st * (.1 + .8 * u_); herm(k0, k1, h, y, s); r = 1 / s[0]; nz = s[3]
+            pl = ty = 0.0
+            for tries in range(9):
+                y = x + st * (.1 + .8 * u_); herm(k0, k1, h, y, s); r = 1 / s[0]; nz = s[3]; pl = chord(k0, r, s[1], s[2], nz); ty = tdel + pl * (f0 + .5 * (f1 - f0) * pl / max(seg, 1e-12))
                 if r < K[3]: d = 0.0; break
-                R2 = r * math.sqrt(max(1 - nz * nz, 1e-9)); lR = math.log(max(R2, K[3])); phi = math.atan2(s[2], s[1]) + s[4]
-                lk, q = density(lR, phi, r * nz, K[13] - (tdel + dtm * y) * K[14], R, lr0, dlr, F, max(pix * (run0 + seg * y), .28 * st / per) / r, W, o); cnt[0] += 1
-                if lk < -25: d = 0.0; break
+                R2 = r * math.sqrt(max(1 - nz * nz, 1e-9)); lR = math.log(max(R2, K[3])); phi = math.atan2(s[2], s[1]) + s[4] + ST[3]
+                if K[19] > 0:                                             # everything read from the baked grid: what a cheap version would do
+                    q = r * nz / math.exp(row(R, lR, lr0, dlr, 1)); lk = -50.0; o[:] = 0.0
+                    if abs(q) < Q: gx, gy, gz = (lR - K[8]) / (K[9] - K[8]) * nr, phi / (2 * math.pi) * npn, (q / Q + 1) * .5 * nq; lk = tri(A, gx, gy, gz); o[3] = math.exp(tri(U, gx, gy, gz)); o[2] = tri(N, gx, gy, gz) / .55
+                    cnt[0] += 1
+                else: lk, q = density(lR, phi, r * nz, K[13] - ty * K[14], R, lr0, dlr, F, max(FP[i] + (FP[i + 1] - FP[i]) * y if FP[i0] >= 0 else pix * (run0 + pl), .28 * st / per) / r, W, o, E, PT); cnt[0] += 1
+                if lk < -25 or run0 + pl > far: d = 0.0; break
                 kr, kh = G.photon(s[0], s[5], nz, s[6], a); V = G.velocity(r, nz, a, K[6], 0.0, 0.0, 0.0); nu = max(G.rate(V, k0[11], kr, kh), 1e-3)
                 d = math.exp(lk) * nu * (r * r + a * a * nz * nz) * h * st
-                if d <= K[11] or ts_ > 4: break
-                st *= max(.7 * K[11] / d, .3)
+                cap = min(K[11], .05 + .4 * ts_)                               # tread lightly on first touching the gas: edges are where noise shows
+                if d <= cap or ts_ > 4: break
+                st *= max(.7 * cap / d, .3)
             x += st
             if d <= 1e-7: continue
             gx, gy, gz = (lR - K[8]) / (K[9] - K[8]) * nr, phi / (2 * math.pi) * npn, (q / Q + 1) * .5 * nq
             tmid = math.exp(row(R, lR, lr0, dlr, 2)); tu = min(o[3], tmid)
             sT = row(R, lR, lr0, dlr, 4); n = .55 * o[2] - .45 * o[0] + .70 * o[1]     # heat is let go in thin current sheets, and light leaks out where the column is thin
-            lT = row(R, lR, lr0, dlr, 0) + sT * n - 2 * sT * sT                       # mean of T^4 kept
+            lT = row(R, lR, lr0, dlr, 0) + sT * n - 2 * sT * sT + o[4]; lT += .5 * min(slope(C, lT + math.log(Efac / nu)), 6.0) * sT * sT * o[9]                       # mean of T^4 kept
             wi = 0.0; tc = 0.0
             if F[11] > 0 and lR > K[16]:                                              # light of the centre: F[11] of it scattered, the rest absorbed and given out again as heat
                 lj = min((lR - K[16]) / (K[17] - K[16]) * (JT.shape[0] - 1), JT.shape[0] - 1.001); ij = int(lj); lj -= ij; an = min(abs(nz) / .8 * (JT.shape[1] - 1), JT.shape[1] - 1.001); ia = int(an); an -= ia
-                for b in range(2): q3[b] = (JT[ij, ia, b] * (1 - lj) + JT[ij + 1, ia, b] * lj) * (1 - an) + (JT[ij, ia + 1, b] * (1 - lj) + JT[ij + 1, ia + 1, b] * lj) * an
-                sh = tri(O, gx, gy, gz); m0 = min(max(tu / max(sh, 1e-4), .02), 1.0); ex = math.exp(-sh); wi = math.exp(q3[0]); tc = q3[1]
-                lT = .25 * math.log(math.exp(4 * lT) + (1 - F[11]) * 4 * wi * m0 * math.exp(4 * tc) * (ex + .5 * m0)); wi *= F[11] * (ex + 2 * m0 + 3 * m0 * m0 * (1 - ex))
+                for b in range(3): q3[b] = (JT[ij, ia, b] * (1 - lj) + JT[ij + 1, ia, b] * lj) * (1 - an) + (JT[ij, ia + 1, b] * (1 - lj) + JT[ij + 1, ia + 1, b] * lj) * an
+                sh = 1 / tri(O, gx, gy, gz) - 1; m0 = min(max(tu / max(sh, 1e-4), .02), 1.0); ex = math.exp(-sh); wi = math.exp(q3[0]); tc = q3[1]
+                al = F[11] / (1 + math.exp(8 * (8.85 - lT)))       # free electrons scatter; below about 7000 K hydrogen takes them back and the gas only absorbs
+                lT = .25 * math.log(math.exp(4 * lT) + (1 - al) * 4 * m0 * math.exp(q3[2]) * (ex + .5 * m0)); wi *= (1 - o[8]) * al * (ex + 2 * m0 + 3 * m0 * m0 * (1 - ex)) + o[8] * ex
+            if o[5] > 1: lT = .25 * math.log(math.exp(4 * lT) + o[5])
             law(S, lR, lr0, lr1, lT, q3); w, f, ul = q3[0], q3[1], q3[2]
             if K[12] == 0: gg = Efac
             elif K[12] == 1: gg = Efac * V[0] / nu
             elif K[12] == 2: gg = Efac / V[0]
             else: gg = Efac / nu
             lut(C, lT + f + math.log(gg), c); e = math.exp(w) * ((1 - ul) + ul * min(tu, 6.0)) / (1 - .5 * ul) * (1 - math.exp(-1.5 * tmid))
-            for b in range(3): c[b] *= e
+            for b in range(3): c[b] *= e * (1 - o[6] - o[8])
+            if o[6] > 1e-4:
+                lut(C, math.log(o[7] * gg), c2)
+                for b in range(3): c[b] += o[6] * c2[b]
             if wi > 0:
                 lut(C, tc + math.log(gg), c2)
                 for b in range(3): c[b] += wi * c2[b]
             ex = math.exp(-d)
             for b in range(3): I[b] += Tr[b] * (1 - ex) * c[b]; Tr[b] *= ex
-            if ts_ <= 1 < ts_ + d: dbg[0] = r; dbg[1] = gg; dbg[2] = q; dbg[3] = tdel + dtm * y
+            if ts_ <= 1 < ts_ + d: dbg[0] = r; dbg[1] = gg; dbg[2] = q; dbg[3] = ty
             ts_ += d
-            if ts_ > K[15]: return ts_
+            if ts_ > K[15]: ST[2] = ts_; return
         tdel += dtm
-    return ts_
+    ST[0] = run; ST[1] = tdel; ST[2] = ts_
+
+
+@njit(**FM)
+def place(k):
+    q = 1 / max(k[1], 1e-9); c, s = math.cos(k[9]), math.sin(k[9]); return q * (k[3] * c - k[4] * s), q * (k[3] * s + k[4] * c), q * k[5]
+
+
+@njit(**FM)
+def apart(KN, a0, a1, K2, b0, b1, FP):
+    """Distance from each knot to the line of a neighbouring ray; FP keeps the root of the sum of squares of the two neighbours."""
+    j = b0
+    for i in range(a0, a1):
+        x, y, z = place(KN[i]); best = 1e30; jj = j
+        while jj < b1 - 1:
+            u0, u1, u2 = place(K2[jj]); w0, w1, w2 = place(K2[jj + 1]); e0, e1, e2 = w0 - u0, w1 - u1, w2 - u2; t = ((x - u0) * e0 + (y - u1) * e1 + (z - u2) * e2) / max(e0 * e0 + e1 * e1 + e2 * e2, 1e-30); t = min(max(t, 0.0), 1.0)
+            m = (x - u0 - t * e0)**2 + (y - u1 - t * e1)**2 + (z - u2 - t * e2)**2
+            if m < best: best = m; j = jj
+            elif jj > j + 3: break
+            jj += 1
+        FP[i] = math.sqrt(FP[i]**2 + best)
+
+
+@njit(**FM)
+def leg(x, d, L, rmax, a, KN):
+    """A straight piece of the path as knots of the same kind as the curved ones, only inside rmax. Far from the hole space is flat enough; clocks and
+    shifts still use the full metric. Returns (knots, length before the first one). Backward ray: lam = +(x x d)_z."""
+    S = -(x[0] * d[0] + x[1] * d[1] + x[2] * d[2]); r2 = x[0]**2 + x[1]**2 + x[2]**2; b2 = max(r2 - S * S, 1e-6 * r2); b = math.sqrt(b2)
+    if b >= rmax: return 0, 0.0
+    c = math.sqrt(rmax * rmax - b2); s0 = max(-S, -c); s1 = min(L - S, c)
+    if s1 <= s0: return 0, 0.0
+    f0, f1 = math.atan(s0 / b), math.atan(s1 / b); n = int((f1 - f0) / .12) + 2; lam = x[0] * d[1] - x[1] * d[0]
+    for i in range(n):
+        f = f0 + (f1 - f0) * i / (n - 1); s = b * math.tan(f); r = math.sqrt(b2 + s * s); KN[i, 0] = f / b; KN[i, 1] = 1 / r; KN[i, 2] = -s / r
+        for k in range(3): p = (x[k] + d[k] * (s + S)) / r; KN[i, 3 + k] = p; KN[i, 6 + k] = r * d[k] - p * s
+        KN[i, 9] = KN[i, 10] = 0.0; KN[i, 11] = lam; KN[i, 12] = 0.0
+    return n, s0 + S
 
 
 @njit(parallel=True, cache=True)
-def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, U, O, JT, beta):
+def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, N, U, O, JT, beta, E_, PT):
     """Linear three-channel image, share of sky seen, final direction (for the sky), and per pixel (r, g, z/H, delay) where tau = 1."""
     H = y1 - y0; img = np.zeros((H, w, 3), np.float32); tr = np.zeros((H, w), np.float32); D = np.zeros((H, w, 3)); rec = np.zeros((H, w, 4), np.float32); cn = np.zeros((H, 3)); n2 = ss * ss
     b2 = beta[0]**2 + beta[1]**2 + beta[2]**2; gb = 1 / math.sqrt(1 - b2)
     for j in prange(H):
-        V = np.empty((4 * L.shape[0] + 8, 10)); KN = np.empty((6000, 13)); I = np.empty(3); Tr = np.empty(3); W = np.empty((4, 4)); o = np.empty(4); cnt = np.zeros(3); dbg = np.empty(4)
+        V = np.empty((4 * L.shape[0] + 8, 10)); KN = np.empty((6000, 13)); I = np.empty(3); Tr = np.empty(3); W = np.empty((4, 4)); o = np.empty(10); cnt = np.zeros(3); dbg = np.empty(4); LK = np.empty((64, 13)); K2 = np.empty((6000, 13)); V2 = V.copy(); FP = np.empty(6000); NO = -np.ones(64); ST = np.empty(4); Mz = P.rot_to(np.array([0., 0., K[5]]))[0]; az = math.atan2(Mz[1, 0], Mz[0, 0]); nn = np.empty(4); c3 = np.empty(3)
         for i in range(w):
             for k in range(n2):
                 fx = (k % ss + ((k // ss) + .5) / ss) / ss; fy = (k // ss + ((k % ss) + .5) / ss) / ss        # rotated grid
@@ -205,8 +285,29 @@ def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, U, O, JT, b
                 for b in range(3): I[b] = 0.0; Tr[b] = 1.0
                 for b in range(4): dbg[b] = 0
                 jt = (SW._hash(i * ss + k % ss, (j + y0) * ss + k // ss, 1, 9) & 0xffff) / 65536.0
+                for v in range(n):                                       # how far apart neighbouring rays are at each knot: lensing squeezes and stretches this
+                    if V[v, 6] != 1: continue
+                    a0, a1 = int(V[v, 7]), int(V[v, 8]); FP[a0:a1] = 0.0
+                    for q in range(2):
+                        e = P.nrm(d + B[q] * (4 * p / ss)); nb, st2, ns2, E2, nk2 = P.trace(eye, e, L, T, V2, K2, opt)
+                        for w2 in range(nb):
+                            if V2[w2, 6] == 1: apart(KN, a0, a1, K2, int(V2[w2, 7]), int(V2[w2, 8]), FP)
+                    for w2 in range(a0, a1): FP[w2] *= .14
+                far = FD.donor_hit(eye, d, K[13] - np.sqrt(eye[0]**2 + eye[1]**2 + eye[2]**2), E_, nn) if E_[0] == 1 else 1e30; ST[:] = 0.0
                 for v in range(n):
-                    if V[v, 6] == 1: disc_march(KN, int(V[v, 7]), int(V[v, 8]), K, R, S, C, F, A, U, O, JT, 1 / E / dop, p / ss, .2 + .8 * jt, I, Tr, W, o, cnt, dbg)
+                    if ST[2] > K[15]: break
+                    ST[3] = -az if V[v, 6] == 1 else 0.0
+                    if V[v, 6] == 1: disc_march(KN, int(V[v, 7]), int(V[v, 8]), FP, K, R, S, C, F, A, N, U, O, JT, 1 / E / dop, p / ss, .2 + .8 * jt, I, Tr, W, o, cnt, dbg, E_, PT, ST, far)
+                    elif V[v, 6] == 0:
+                        ln = 1e30 if v == n - 1 else math.sqrt((V[v + 1, 0] - V[v, 0])**2 + (V[v + 1, 1] - V[v, 1])**2 + (V[v + 1, 2] - V[v, 2])**2)
+                        if K[4] > 600: m, s0 = leg(V[v, :3], V[v, 3:6], ln, K[4], K[5], LK)
+                        else: m = 0; s0 = 0.0
+                        a0, a1 = ST[0], ST[1]
+                        if m > 0: ST[0] += s0; ST[1] += s0; disc_march(LK, 0, m, NO, K, R, S, C, F, A, N, U, O, JT, 1 / dop, p / ss, .2 + .8 * jt, I, Tr, W, o, cnt, dbg, E_, PT, ST, far)
+                        ST[0] = a0 + ln; ST[1] = a1 + ln
+                if far < 1e29 and ST[2] < K[15]:                       # the companion star: heated face, dark poles of low gravity, granules and spots
+                    lut(C, .25 * math.log((E_[17] * (nn[1] / E_[24])**.08)**4 + E_[19] * nn[2]) + math.log(1 + nn[3]), c3); w1 = (1 - .62 * (1 - nn[0])) / .7933
+                    for b in range(3): I[b] += Tr[b] * c3[b] * w1; Tr[b] = 0.0
                 for b in range(3): img[j, i, b] += I[b] / n2
                 if st == 0: tr[j, i] += Tr[0] / n2
                 if k == n2 // 2:
@@ -216,26 +317,29 @@ def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, U, O, JT, b
     return img, tr, D, rec, cn
 
 
-OPT = P.DENSE.copy(); OPT[6] = .003
+OPT = P.DENSE.copy(); OPT[6] = .01
 
 
 class Scene:
     """Disc + hole + baked light, ready to photograph."""
-    def __init__(s, d, t=1e5, band='eye', nr=224, npn=640, nq=56, Q=2.8, light=True, only=None):
+    def __init__(s, d, t=1e5, band='eye', nr=224, npn=640, nq=56, Q=None, light=True, feed=None, rin=None):
         from model import channel, self_light
-        s.d, s.t, s.Q = d, t, Q; s.C = channel(band); s.dlr = d.lr[1] - d.lr[0]; s.r0, s.r1 = math.log(max(d.rh * 1.05, d.ri * .6)), math.log(d.rout * 1.5)
+        E, s.PT = feed if feed else (np.zeros(FD.NE), np.zeros((1, 6))); s.E = E.copy(); Q = Q or 7.; s.d, s.t, s.Q = d, t, Q
+        if d.wind: s.E[21:24] = d.wind, 2 * d.ri, 1.5 * d.rout
+        s.C = channel(band); s.dlr = d.lr[1] - d.lr[0]; s.r0, s.r1 = math.log(rin or max(d.rh * 1.05, d.ri * .6, 2e-3 * d.rout)), math.log(d.rout * 1.5)
         F = d.F.copy(); s.F = F
-        s.A, s.U = bake(d.R, d.lr0, s.dlr, F, t, s.r0, s.r1, nr, npn, nq, Q); s.JT = np.full((2, 2, 2), -60.); s.O = np.zeros_like(s.A[:2]); s.j = (99., 100.)
+        s.A, s.U, s.N = bake(d.R, d.lr0, s.dlr, F, t, s.r0, s.r1, nr, npn, nq, Q, s.E, s.PT); s.JT = np.full((2, 2, 3), -60.); s.O = np.zeros_like(s.A[:2]); s.j = (99., 100.)
         if F[11] > 0 and light:
-            s.O = shadow(s.A, d.R, d.lr0, s.dlr, s.r0, s.r1, Q, 4., 5.); s.JT, a, b = self_light(d, s.C); s.j = (a, b)
+            s.O = shadow(s.A, d.R, d.lr0, s.dlr, s.r0, s.r1, Q, 4., 5.); s.O = gaussian_filter1d(gaussian_filter1d(s.O, npn / 230, 1, mode='wrap'), nr / 130, 0).astype(np.float32)      # the pattern crosses the cells at a slant: without this the shadow edge shows as beads
+            s.JT, a, b = self_light(d, s.C); s.j = (a, b)
         else: F[11] = 0; s.O = s.A
 
-    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.17, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None):
+    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False):
         import scene as SC
         d = s.d; eye = np.asarray(eye, float); look = -eye if look is None else np.asarray(look, float); cam = SC.camera(eye, look, up, fov, w, h); L, T = P.Lenses().add(P.hole((0, 0, 0), 1., (0, 0, d.a))).arrays()
-        K = np.array([d.lr0, s.dlr, d.lr1, d.rh * 1.02, d.rout * 1.5, d.a, d.ri, s.Q, s.r0, s.r1, step, dtau, mode, s.t + np.linalg.norm(eye), 1. if delay else 0., stop, *s.j, s.Q * float((d.H / np.exp(d.lr)).max())], float)
+        K = np.array([d.lr0, s.dlr, d.lr1, d.rh * 1.02, max(d.rout * 1.5, 1.02 * s.E[1] * s.E[16]), d.a, d.ri, s.Q, s.r0, s.r1, step, dtau, mode, s.t + np.linalg.norm(eye), 1. if delay else 0., stop, *s.j, 2. if s.E[21] > 0 else min(LID * float((d.H / np.exp(d.lr)).max()), 2.), 1. if baked else 0.], float)
         y0, y1 = rows or (0, h)
-        return cam, render(cam[0], cam[1], cam[2], w, h, y0, y1, ss, L, T, OPT, K, d.R, d.S, s.C, s.F, s.A, s.U, s.O, s.JT, np.asarray(beta, float))
+        return cam, render(cam[0], cam[1], cam[2], w, h, y0, y1, ss, L, T, OPT, K, d.R, d.S, s.C, s.F, s.A, s.N, s.U, s.O, s.JT, np.asarray(beta, float), s.E, s.PT)
 
 
 def orbit_eye(dist, inc, az=0.):

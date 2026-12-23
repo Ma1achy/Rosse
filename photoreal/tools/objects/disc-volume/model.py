@@ -43,20 +43,22 @@ def channel(kind):
 
 
 class Disc:
-    def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=.095, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
-                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1.):
-        s.m, s.lam, s.a, s.rout, s.feed = m, lam, a, rout, feed; ri = s.ri = float(RY.isco(a)); s.rh = 1 + math.sqrt(1 - a * a)
+    def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=None, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
+                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0.):
+        if h is None: h = .095 * (max(lam, .003) / .01)**.3       # photosphere height over radius 0.11 at 1% of Eddington, 0.19 at 3%, 0.55 at 100% (Schnittman 2013), a slow law through them
+        s.m, s.lam, s.a, s.rout, s.feed, s.wind = m, lam, a, rout, feed, wind; ri = s.ri = float(RY.isco(a)); s.rh = 1 + math.sqrt(1 - a * a)
         s.lr0, s.lr1 = math.log(s.rh * 1.005), math.log(rout * 1.6); lr = s.lr = np.linspace(s.lr0, s.lr1, NR); r = np.exp(lr)
         t = (np.maximum(flux(np.maximum(r, ri * 1.000001), a, m, lam, deta), 1e-300) / U.SIGMA)**.25
         if deta: t = np.where(r < ri, np.interp(ri * 1.001, r, t) * (r / ri)**.5, t)   # nearly flat inside (Zhu et al. 2012). APPROXIMATE
         s.T = t
-        hr = h * (np.maximum(r, ri) / 20)**flare; hr = np.where(r < ri, hr * (r / ri)**.5, hr); sink = np.clip((r / rout - .55) / .6, 0, 1); H = s.H = hr * r * hin * (1 - .55 * sink * sink * (3 - 2 * sink))
+        hr = h * (np.maximum(r, ri) / 20)**flare; hr = np.where(r < ri, hr * (r / ri)**.5, hr); sink = np.clip((r / rout - .25) / .9, 0, 1); H = s.H = hr * r * hin * (1 - .72 * sink * sink * (3 - 2 * sink))
         # column: slow drift outside, stretched by the fall itself inside, so mass flows in at one rate
-        tau_r = tau * (np.maximum(r, ri) / 20)**-.25 * (1 - .7 * np.exp(-np.clip((r - ri) / ri, 0, None) / .35)); vin = .004
+        tau_r = tau * (np.maximum(r, ri) / 20)**np.where(r > 20, -1., -.25) * (1 - .7 * np.exp(-np.clip((r - ri) / ri, 0, None) / .35)); vin = .004
         ur = np.array([max(-G.velocity(q, 0., a, ri, 0., 0., 0.)[1], 0.) if q < ri else 0. for q in r])
         tau_r = np.where(r < ri, np.interp(ri, r, tau_r) * vin / (ur + vin) * ri / r, tau_r)
         edge = 1 / (1 + np.exp(np.clip((r - rout * 1.25) / (taper * rout) * 4, -50, 50))); s.tau = tau_r * edge
         k = np.clip((r - 2.5 * ri) / (.9 * rout), 0, 1); sk = skin[0] + (skin[1] - skin[0]) * k * k * (3 - 2 * k)
+        s.Z = H; H = s.H = H / (1 + sk * np.log(np.maximum(.24 * sk * s.tau, 1)))   # Z: where a smooth disc turns opaque; H: where its dense body ends
         s.R = np.stack([np.log(t), np.log(H), np.log(np.maximum(s.tau, 1e-12)), np.where(r < ri, .7, 1.) * sig[1], np.full(NR, sig_t), sk], 1)
         s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp], float); s.law(feed)
 
@@ -72,10 +74,10 @@ class Disc:
 
 
 def self_light(d, C, nr=22, na=14, nd=40, rmin=6., rmax=None):
-    """Light of the inner disc falling on places above the outer disc: table [ln r, |cos theta|/0.8] -> ln W, ln T_c, meaning a mean
-    intensity (over the whole sky) W B(T_c). Traced along bent rays from each place to the smooth thin disc, own neighbourhood left out."""
+    """Light of the inner disc falling on places above the outer disc: table [ln r, |cos theta|/0.8] -> ln W, ln T_c, ln T_h^4, meaning a mean
+    intensity (over the whole sky) W B(T_c) in this band, and sigma T_h^4/pi of all light, which is what heats. Traced along bent rays from each place to the smooth thin disc, own neighbourhood left out."""
     import rays as RR
-    r1 = rmax or d.rout * 1.5; rs = np.geomspace(rmin, r1, nr); mu = np.linspace(0, .8, na); out = np.zeros((nr, na, 2)); lt = np.linspace(LT0, LT1, 2048)
+    r1 = rmax or d.rout * 1.5; rs = np.geomspace(rmin, r1, nr); mu = np.linspace(0, .8, na); out = np.zeros((nr, na, 3)); lt = np.linspace(LT0, LT1, 2048)
     lum = np.exp(C) @ np.array([.2126, .7152, .0722]); a = d.a
     for i, r in enumerate(rs):
         for j, c in enumerate(mu):
@@ -84,6 +86,6 @@ def self_light(d, C, nr=22, na=14, nd=40, rmin=6., rmax=None):
             cam = RR.camera_local(np.stack([-CA, SA * np.cos(PH), SA * np.sin(PH)], -1).reshape(-1, 3), r, th, a); ry, st = D.trace(cam, a, 24, None, d.rout, 1)
             hit = st['hit'][0] & (st['R'][0] < .5 * r); g = st['g'][0][hit]; T = np.interp(st['R'][0][hit], np.exp(d.lr), d.T)
             k = np.clip((np.log(T) - LT0) / (LT1 - LT0) * (NT - 1), 0, NT - 1).astype(int); w, f = np.exp(d.S[NC // 3, k, 0]), np.exp(d.S[NC // 3, k, 1]); x = np.log(np.maximum(g * f * T, 1)); L = w * np.interp(x, lt, lum)
-            if L.sum() <= 0: out[i, j] = -60, 8; continue
-            tc = (L * x).sum() / L.sum(); mean = L.sum() / CA.size * (1 - math.cos(ps)) / 2; out[i, j] = math.log(mean / np.interp(tc, lt, lum)), tc
+            if L.sum() <= 0: out[i, j] = -60, 8, -60; continue
+            tc = (L * x).sum() / L.sum(); mean = L.sum() / CA.size * (1 - math.cos(ps)) / 2; out[i, j] = math.log(mean / np.interp(tc, lt, lum)), tc, math.log((w * np.exp(4 * x)).sum() / CA.size * (1 - math.cos(ps)) / 2)
     return out, math.log(rmin), math.log(r1)

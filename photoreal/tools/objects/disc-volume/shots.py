@@ -4,15 +4,16 @@ import numpy as np
 from PIL import Image
 import link, model as M, march as X, sky as K, develop as V
 
-HERO = dict(m=4e10, lam=.01, a=.7, rout=58., slope=.36, sig=(.12, 1.1), sig_t=.4)
-VIEWS = dict(hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=190, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
+HERO = dict(h=.1, m=6.6e10, lam=.006, a=.7, rout=66., slope=.33, sig=(.12, 1.25), sig_t=.62, life=.6, born=1.6, tau=700., skin=(.1, .42), flare=0., hump=.12, tall=1.8, cells=10, ridge=.6, seed=1, tear=.27)
+# azimuth 90 unless given
+VIEWS = dict(hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=225, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
              near=dict(dist=24, inc=68, fov=74), far=dict(dist=500, inc=70, fov=36))
 _stars = None
 
 
 def take(out, name, view, disc=None, w=480, h=None, ss=1, strips=1, stars=True, scene=None, shoot={}, **sc):
     global _stars
-    h = h or int(w * 9 / 16); t0 = time.time(); s = scene or X.Scene(M.Disc(**{**HERO, **(disc or {})}), **sc); t1 = time.time(); v = dict(view); eye = X.orbit_eye(v.pop('dist'), v.pop('inc'), v.pop('az', 0.)); parts = []
+    h = h or int(w * 9 / 16); t0 = time.time(); s = scene or X.Scene(M.Disc(**{**HERO, **(disc or {})}), **sc); t1 = time.time(); v = dict(view); eye = X.orbit_eye(v.pop('dist'), v.pop('inc'), v.pop('az', 90.)); parts = []
     for k in range(strips): parts.append(s.shoot(eye, w=w, h=h, ss=ss, rows=(h * k // strips, h * (k + 1) // strips), **v, **shoot)); cam = parts[-1][0]
     im, tr, D, rec, cn = (np.concatenate([p[1][i] for p in parts]) for i in range(5)); sk = None
     if stars: _stars = _stars or K.Stars(); sk = K.sky(D, tr, cam[2], _stars)

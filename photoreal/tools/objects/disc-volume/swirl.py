@@ -68,6 +68,12 @@ def patches(lr, a, t, life, W, seed=0):
     return n
 
 
+@njit(**FM)
+def tame(v):
+    """Leaves ordinary values alone and holds the rare 5 and 6 sigma ones near 3: through the exponential they made lone slabs high above the disc."""
+    x = v / 3.2; x *= x; return v / (1 + x * x * x)**(1 / 6)
+
+
 # f row: 0 spin, 1 life (orbits), 2 cells round the disc in the first octave, 3 octaves, 4 amplitude ~ 2^(-slope*octave),
 #        5 warp, 6 rise (height/r per orbit), 7 cells stretched in height by, 14 mean shear a patch is born with (an eddy is never seen round); it differs from patch to patch,
 #        21 slope of the ridge field, 15 how much calm and torn lanes differ
@@ -97,4 +103,4 @@ def fields(lr, phi, zr, t, F, foot, W, o):
                 dx += F[5] * v / N / st; dy += F[5] * noise(x0 * N + 91.7, y0 * N, z0 * N + 3.3, N, sd + 977 + e) / N
         s0 += w * c; s1 += w * f; s2 += w * big
     k = 1 / math.sqrt(tot)
-    o[0] = s0 * k; o[1] = s1 / math.sqrt(tof); o[2] = s2 / math.sqrt(1 + 2.0 ** (-2 * slope)); o[3] = max(1 - kept / tot, 0.0)
+    o[0] = tame(s0 * k); o[1] = tame(s1 / math.sqrt(tof)); o[2] = tame(s2 / math.sqrt(1 + 2.0 ** (-2 * slope))); o[3] = max(1 - kept / tot, 0.0)
