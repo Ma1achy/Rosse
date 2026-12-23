@@ -121,7 +121,7 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 | Body frame and speed | nothing in this tree; frames on `cloud/nested-frames` (`src/rosse-core/frames.ts` there) | star-system and body frames as content, near plane per frame | system record | 0.5 kB per system | CPU only | all | nested frames merged | body fixed to stars; then spin |
 | `SOLID` record | record kinds `volume/layout.ts:62`, attach `volume/prims.ts:58` | the kind, radius bounds, light list | planet list of the star | 96 B record + 1 kB rows | one sphere test per ray | under 1e6 radii | body frame | sphere only |
 | Large-scale maps | none | plates, climate, regions, basins (`worlds.ts`, `climate.ts`) | mass, radius, age, star, seed | 6 x 256^2 x 16 B = 6 MB per body near by | 40 to 60 octaves a texel, once; the energy balance on the CPU | globe and closer | record | bake once; animate climate never |
-| Surface pages | slots `volume/pool.ts`; residency `volume/residency.ts` | a 2D page group, column keys, feedback of missing pages from the ray | maps + cell key + seed | 67^2 texels x 16 B = 72 kB; 1024 pages = 74 MB | bake 3 to 8 k operations a texel, 15 to 35 M a page; at most 8 a frame = 0.3 G | under 100 radii | maps | parent page resampled + one new octave (about 5 times cheaper) |
+| Surface pages | slots `volume/pool.ts`; residency `volume/residency.ts` | a 2D page group, column keys, feedback of missing pages from the ray | maps + cell key + seed | 67^2 texels x 8 B packed = 36 kB; **2048 to 3072 pages = 74 to 110 MB, and only with the savings below the table** | bake 3 to 8 k operations a texel, 15 to 35 M a page; at most 8 a frame = 0.3 G | under 100 radii | maps | parent page resampled + one new octave (about 5 times cheaper) |
 | Per-page lists | cloud attach on nodes `prims.ts:58` | craters, river links, cracks, stones per page, by CPU worker or a list pass | cell key + seed | 2 to 8 kB in flight | 10^3 to 10^4 cells per page | as pages | pages | craters and rivers first |
 | `solid` pass | ray set-up `dust-volume-march.wgsl:819` | full-resolution march over pages; last frame's distance as start; writes distance, coverage, normal, material | pages | 5.7 M x 16 B = 91 MB, or 46 MB packed | 100 operations a step; 2-12 steps from orbit, 20-50 at the ground without a start, aim 6 with one: 3.4 G a frame | under 1e4 radii | pages | half resolution inside, full on edges |
 | March stop | `dust-volume-march.wgsl:841`, knots `tile-radiative-raster.wgsl:31` | read farthest distance of 2 x 2, end the ray there | solid distance | none | 4 loads a ray; saves all steps behind the ground | any | solid pass | - |
@@ -132,6 +132,16 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 | Sea | none | spectrum table, drawn waves, glint, foam, ice (`sea.ts`) | wind, gravity, liquid | 160 floats; wave texture 3 x 256^2 x 8 B = 1.6 MB | reference: 110 waves x 25 = 2.8 k a point; with wave textures about 200; glint and sky 1.5 k a pixel | 0-20 km drawn, beyond that variance only | solid pass, air | variance only, no drawn waves |
 | Heat | dust infrared per band, `volume/dust-ir.wgsl` | temperature table, Planck by band, lava ages (`heat.ts`) | flux, albedo, day | 5 x 128 x 4 B | 30 operations a pixel | all; infrared bands from any distance | ground light | day and night values only |
 | Point and disc | point raster | phase table and hand-over | globe, once | 200 B per body | as a star | far | record | plain Lambert phase |
+
+**Page demand, counted.** The reference reads two blended levels, at about one texel a pixel, for the camera, shadow and sky rays. Distinct pages, one ray a pixel, Mars-like:
+
+| Pixels | Standing height | 90 km up |
+|---|---|---|
+| 400 x 250 | 760 | 224 |
+| 800 x 500 | 2006 | 711 |
+| 3024 x 1890 (extrapolated along the same power law) | about 13,000 | about 6,500 |
+
+That would be 470 MB at 8 B a texel, so the reference must not be copied as it is. Three savings, estimated and not tested: read one level and blend by dither over frames (about 2 to 3 times fewer); one texel per two pixels with slope variance carrying the rest (about 2.6 times, from the power law above); shadow and sky rays read only pages two levels coarser (their share was not counted). Together they aim at 2000 to 3000 pages. At 8 pages a frame a cold start takes 4 to 6 seconds at 60 frames a second, so coarse parents must stand in meanwhile.
 
 **Dependencies on others:** clouds, weather, haze and aurora from `planet-atmospheres`; ring shadow and moons as lights from `rings-small-bodies`; star disc size and spectrum from `stars-close`.
 
@@ -148,7 +158,7 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 
 ## 9. Results of the reference code
 
-`node --test tests/` runs 26 tests; all pass. `node measure.ts ...` prints the table.
+`node --test "tests/*.test.ts"` runs 26 tests; all pass. `node measure.ts ...` prints the table.
 
 | Quantity | Generated | Measured | |
 |---|---|---|---|
@@ -156,16 +166,38 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 | Mars craters over 1 km | 514,000 | 384,343 (Robbins and Hynek 2012, ABSTRACT) | same |
 | Median slope at 17 m, lunar highland and mare | 7.4, 2.4 degrees | 7.5, 2.0 (Rosenburg et al. 2011, ABSTRACT) | not tuned to |
 | Mars northern plains at 1 km | 0.2 degrees | under 0.5 (Aharonson et al. 2001, ABSTRACT) | |
-| Growth of height difference with distance, 30-300 km | exponent 0.64 Earth, 0.65 Mars | 0.5 (Landais et al. 2018, ABSTRACT) | too smooth at the small end |
+| Growth of height difference with distance, 30-300 km | exponent 0.66 Earth, 0.65 Mars | 0.5 (Landais et al. 2018, ABSTRACT) | too smooth at the small end |
 | Earth: land share, mean land, mean sea floor | 0.27, 630 m, -4000 m | 0.29, 840 m, -3000 to -4000 (SECONDHAND) | land share is set, the rest is not |
 | Mountain slopes, Earth, median at 17 m | 22 degrees, 95 % under 37 | threshold 30-40 (SECONDHAND) | |
 | Geometric albedo 0.55 micron: Moon, Mars, icy | 0.155, 0.16, 0.57 | 0.12, 0.17, 0.67 (SECONDHAND; Europa PRIOR) | material scale set to land near |
 | Bond albedo: Moon, Mars, icy, Earth | 0.09, 0.20, 0.60, 0.28 | 0.11, 0.25, 0.68 or 0.42, 0.306 | rough mean of four bands |
 | Earth geometric albedo | 0.18 | 0.434 | **miss**: our stand-in clouds send light out evenly, not back |
 | Lunar noon, end of night | 387, 95 K | about 400, under 100 (ABSTRACT) | |
-| Ground brightness as pixels grow from 20 to 600 m | Moon 0.5-1.5 %, Mars 0.4-1 %, ice 4-8 %, Earth mountains 5-11 % | 0 | change of the mean |
+| Ground brightness as pixels grow from 20 to 600 m | largest change: Mars 0.6 %, Moon 2 %, ice 8 %, Earth mountains 10 % | 0 | two sun and view angles each |
+| Sea with sun glitter, one ray a pixel against 64 rays with eight times finer waves | total light within 2.5 %, blocks of 40 x 16 pixels within 6 % rms | 0 | compared after the display curve was undone roughly; sheet `glint-check` |
 | 32-bit noise at 1.7 cm on an Earth-sized body | error under 0.002 with cell and remainder apart; over 0.5 without | - | of a unit-size wave |
 
 **Exact in the reference:** crater draw, order of overlap, page keys, conservation of slope variance, Planck light, glint for normally distributed slopes, wave slope split. **Approximate:** every shape profile; river valleys carved by distance, not by water balance, so a valley floor can run uphill between two link points; ambient light from five horizon directions; one bounce of light off nearby ground; ground is one height per direction (no overhangs or caves).
 
 **A result worth keeping:** on the day side of a lava world the melt looks like dark rock to the eye. At noon under this star its glow is 4 % of the light it reflects at 0.55 micron and 25 % at 0.65; it passes the reflected light near 0.8 micron and is over 200 times brighter at 2.2 (DERIVED, crust and cracks as generated). It shines to the eye at night and near the terminator.
+
+**Steps counted while drawing** (1600 x 1000, no reuse of the last frame): camera march 2-6 steps a ray for globes, 7-14 from orbit, 18-30 from 25 m to 1500 m, 50-56 at standing height; shadow march 1-12, 11-30, 23-59 and about 45-60 steps a point. Lava near the terminator needs 75. These are the reason for the last-frame start and for baked sun visibility.
+
+## 10. Weakest points
+
+1. **Nothing was READ.** Every outside number is from search text or memory. First to check: the crater polynomials, the lunar soil numbers, the reflectance spectra, the wave spectrum constants.
+2. **Page demand at the ground is the main risk.** Copied directly, the reference would need about 13,000 pages (section 8). The savings, the pool, the bake rate and the parent-reuse trick must be tried on the GPU first.
+3. **Earth from space.** Clouds are flat stand-ins; geometric albedo is less than half the measured one. The atmosphere job must replace them.
+4. **Land forms.** Rivers have no water balance, lakes do not fill, plates do not drift, coasts have no cliffs or deltas, forests are colour and not trees. Mars's volcanoes and rift are placed by hand in the maps, not drawn from a population.
+5. **One height per direction.** Rock sides are stretched (visible in `mars-down` at 2 m); no arches, caves or overhanging ice. A distance field in a node is the next addition if wanted.
+6. **Crater counts between 2 and 10 km** on the Moon are about half the mapped ones; secondary craters are not modelled.
+7. **Lava light on nearby ground** is missing. Level ground beside a level lake gets none directly, but walls and plumes would.
+8. **Costs are counts, not timings.**
+
+## 11. Downloads to ask for
+
+Sizes and licences not checked. USGS spectral library (selected spectra), RELAB lunar soils, Pope and Fry water table, LOLA and MOLA height grids at low resolution and one high-resolution strip each, Robbins crater tables, LROC soil-law maps, ETOPO at 1 degree, a Europa height strip. Papers: Dick et al. 2009, Benyoub and Dupuy 2024, Bruneton et al. 2010, Elfouhaily et al. 1997, Rosenburg et al. 2011, Fassett and Thomson 2014, Hayne et al. 2017.
+
+## 12. Sources
+
+arXiv: 1805.11249, 2201.05636, 2303.17736, 2309.03861, 1902.07746, 1711.00977, 2407.02215 (Benyoub and Dupuy), 2608.17390, 2410.18026, 2210.05456, 1904.00120, 2308.05717. Others by name and year in the tables; all through search text on 23 Dec 2026.
