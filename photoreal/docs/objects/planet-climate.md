@@ -7,8 +7,8 @@
 ## 1. In short
 
 - From a world's record (stars, orbit, tilt, spin, air, relief) one program makes twelve months of warmth, wind, vapour, rain, snow, soil water, sea currents and cloud on 6 x 128 x 128 cells, then rivers, lakes and salt on the finer land. **7 to 8 seconds on one core.**
-- Water is counted. What rises equals what falls to about 1 part in 10^9; what the climate hands to the rivers equals what reaches the sea or dries in lakes to about 1 part in 10^7.
-- Fed with Earth's own heights and nothing else about Earth's weather, it gives a mean of 14.0 to 14.5 C (measured 13.8), 34 % of land under 250 mm of rain (measured 35 %), monsoons, trade-wind deserts, and one river mouth of 235 000 m3/s where the Amazon is (about 200 000).
+- Water is counted. What rises equals what falls to about 1 part in 10^8 on every world tried; what the climate hands to the rivers equals what reaches the sea or dries in lakes to about 1 part in 10^7.
+- Fed with Earth's own heights and nothing else about Earth's weather, it gives a mean of 14.5 C (measured 13.8), 33 % of land under 250 mm of rain (measured 35 %), monsoons, trade-wind deserts, and one river mouth of 234 000 m3/s where the Amazon is (about 200 000).
 - One rule, `cover()` in `life.rs`, turns climate and the shape of the ground into shares of trees, shrubs, herbs, moss, rock, sand, salt, soil, snow and ice. It is asked for a pixel of the globe and for a square metre alike. What a pixel cannot resolve is passed in as a spread, so the coarse answer is the mean of the fine ones (tested). No biome is looked up; gallery forest, oasis, tree line, cloud forest, mangrove and fire-kept savanna come out of the same few laws.
 - Only shares and states are stored. Light sent back is worked out at the end, at eight wavelengths, in one file (`optics.rs`).
 
@@ -56,6 +56,8 @@ Run-off of each climate cell is shared over the land inside it with weights that
 
 The wet strip beside a stream is 25 m to each side where it drains 1 km2 and grows with the 0.35 power (OURS). A map cell wider than the strip gets only its share. This matters: taking "land drained" as wetness made every 3 km cell look like a river bank, so a savanna became a forest when seen from further away.
 
+**Deltas** (`delta.rs`). Where a river above 400 m3/s meets a sea shallower than some 420 m, it builds land: about 1.8 km2 for each m3/s (within a factor of five of well-known deltas: PRIOR), as a fan whose arms split like a tree, each 4.8 Q^0.5 m wide (Leopold & Maddock 1953, PRIOR). Plain, banks, lagoons, mud in the water and mud banks under the sea follow from the distance to the arms. It is one rule for every distance: the arms seen at your feet are there from orbit. Mangroves and reed marsh then come from `cover()` by themselves.
+
 ## 5. Soil and life
 
 `cover(climate, place)`; the numbers stand in `life.rs`.
@@ -88,11 +90,58 @@ So a coarse cell must carry the slope it cannot show, or its soil comes out too 
 
 Input: ITU-R P.1511 heights and the GLOBE land mask, both out of PyPI packages, read as data (`earth.py`); neither is kept in the repository. Compared with ITU-R P.1510 (yearly warmth) and P.837-5 (yearly rain, itself from a reanalysis). NOAA, NASA and Wikimedia hosts were closed to this session.
 
-@@EARTH@@
+| Measure | Made | Measured |
+|---|---|---|
+| Mean warmth, all / land | 14.5 / 8.1 C | 13.8 / 8.3 |
+| Pattern of yearly warmth | match .967, spread of error 3.9 K | |
+| Rain, all / land | 1009 / 916 mm | 920 / 701 |
+| Pattern of yearly rain (square roots), all / land | match .34 / .55 | |
+| Land under 250 mm | 33 % | 35 % |
+| Vapour in the column | 22.7 kg/m2 | 23.5 |
+| Rivers to the sea and closed lakes | 66 800 km3 a year | 40 000 to 47 000 (PRIOR) |
+| Largest river mouth | 234 000 m3/s, on the Amazon | about 200 000 |
+| Light sent back | .30 | .29 to .30 (PRIOR) |
+
+| Latitude | -85 | -65 | -45 | -25 | -5 | 5 | 25 | 45 | 65 | 85 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Warmth made, C | -30.6 | -0.9 | 11.2 | 21.7 | 25.8 | 25.6 | 21.2 | 7.0 | -5.0 | -9.3 |
+| measured | -40.5 | -7.2 | 9.5 | 21.2 | 25.4 | 25.9 | 22.3 | 7.6 | -5.6 | -14.5 |
+| Rain made, mm | 143 | 442 | 996 | 439 | 3290 | 2918 | 368 | 797 | 507 | 136 |
+| measured | 3 | 267 | 1036 | 757 | 1456 | 1885 | 681 | 852 | 382 | 72 |
+
+The tropical rain belt is twice too strong and too narrow, and the dry belts are too dry.
+
+| Place | Amazon | Congo | Sahel | Sahara | Kalahari | Australia | India | SE China | Paris | Prairie | Moscow | Siberia | Pampas | Atacama |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| made, mm | 1334 | 2329 | 1131 | 347 | 234 | 498 | 967 | 499 | 614 | 98 | 529 | 251 | 88 | 1368 |
+| measured | 2532 | 2019 | 613 | 24 | 299 | 303 | 1057 | 1496 | 747 | 352 | 483 | 250 | 1083 | 47 |
+
+**The water budget, 1000 km3 a year** (`planet-climate climate` prints it; the log of each world holds it):
+
+| World | Rises: sea + land | Falls: sea + land | Left over / rain | Runs off | Reaches the sea + dries in lakes |
+|---|---|---|---|---|---|
+| Earth's heights | 454.9 + 59.7 | 377.3 + 137.4 | 6e-9 | 66.8 | 62.1 + 4.7 |
+| terra | 408.2 + 66.8 | 348.7 + 126.3 | 6e-9 | 53.3 | 53.3 + 0.0 |
+| dune | 75.4 + 54.3 | 9.6 + 120.1 | 9e-9 | 54.4 | 54.3 + 0.1 |
+
+The land's side closes with its stores: rain on land = rise + run-off + growth of ice + change in the ground (Earth: 137.4 = 59.7 + 66.8 + 11.4 - 0.5). Ice still grows in the balance year because no ice flows back to the sea; in nature it returns as icebergs. **A leak we nearly missed:** where the balance asked for less than no rain, rain was held at none, which made 1.2 % extra water on the dry world, and our own check added that term back and so hid it. It is now taken off the month's rain elsewhere, and the test counts everything.
+
+**Lines by height** (mean over land cells, m):
+
+| Latitude | 0-10 N | 20-30 N | 40-50 N | 50-60 N | 60-70 N | 40-50 S |
+|---|---|---|---|---|---|---|
+| Tree line | 2980 | 3240 | 1700 | 1110 | 530 | 840 |
+| Snow line | 4290 | 5440 | 3620 | 2750 | 1810 | 2390 |
+
+The snow line is highest in the dry belts and lower at the equator, as on Earth. The tropical tree line is some 800 m low (3800 to 4000 m is usual: PRIOR).
 
 Shares of land against a published table of biomes (41.5 % forest, 19.3 % desert and dry scrub, 11.4 % northern forest, 8.7 % tundra; SECONDHAND, and it counts today's farmland by what would grow there):
 
-@@BIOMES@@
+| Ice | Bare cold | Tundra | Alpine meadow | Northern forest | Leaf-shedding | Warm wet forest | Rain forest | Dry forest, savanna wood | Savanna | Grassland | Scrub | Desert |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 8.3 % | 2.7 | 8.8 | 4.5 | 9.4 | 2.1 | 2.4 | .8 | 18.1 | 10.1 | 6.0 | 16.2 | 10.5 |
+
+All forest: 32.8 %. Rain forest and leaf-shedding forest are far too small, dry wood too large: the tropical rain is strong but its season too long, and the eastern sides of continents too dry. The words are read off the shares afterwards; no rule uses them.
 
 **Not right yet:** the lee of the Andes is far too dry (83 mm against about 1080) because no jet runs along the range; the coast of the Atacama is too wet; small tropical islands get twice their rain; interior China and the southern United States get about 40 %; polar coasts are too warm and too wet; the rain belt over open sea is too even from west to east.
 
@@ -144,11 +193,32 @@ Build order: climate to WASM; pages take shares from `cover()`; stand and `livin
 
 ## 10. The rounds
 
-@@ROUNDS@@
+Every round: draw, look at full size, name the three worst faults, mend. Small pictures from most of them are on the images branch.
+
+| Round | Three worst faults | What was done |
+|---|---|---|
+| 1. First globes | Overcast everywhere; flat land; one tone | Cloud cover from the climate, not from noise; soil and rock tones; light through the air |
+| 2. Weather | Cloud like marbled ink; deserts in blotches; checkerboard rain | Shorter tracing, storms placed by how stormy the month is; pressure smoothed over 800 km; dryness averaged over the year |
+| 3. Cloud body | Flat grey decks; no shade; hard rims | Cloud water spread log-normally, columns marched, light through the layers |
+| 4. Ground | Trees like beehives; green grass in the dry season; soil like clay | Grown plants from `living-ground` near the eye; grass greenness from soil water; clods, stones, litter |
+| 5. From the air | Visible border between pages; a savanna that became forest with distance; melted mountains | One stand at every distance; wet strips by stream size; unseen slope; gullies down the fall line |
+| 6. Whole land | Purple-grey sheets with hard outlines: **the ground under leafless trees was missing, so light was lost**; ice only in whole climate cells; blocky river strips | Litter under crowns; the parts now add up; ice from snow that outlasts the summer at that very place; round strips |
+| 7. Coasts and tropics | Rivers end in drowned inlets, no deltas; flat teal shallows; equatorial cloud in curls | Deltas built where a big river meets a shallow sea; water colour from depth, light and mud; tropical towers follow the wind for hours, not days |
+| 8. Fire and water | Lush grass on burnt ground; dry grass lime green; **water made from nothing on the dry world** | One fire history for soil and plants; straw tint; the leak closed |
+| 9. The descent | A seam straight across the sky; tall cloud with upright walls; square blocks of steepness from 200 km | Ice cloud spread and read smoothly; towers rise from their rims; steepness read between points |
 
 ## 11. What still gives it away
 
-@@AWAY@@
+1. Tree crowns from the air are domes of a few kinds; from close by each species has only some shapes, and far crowns repeat in brightness.
+2. Mountains inside a landing site are good; between the 3 km globe map and the finer squares the relief is too soft, and rivers break or lakes are cut where two squares of `planet-land` meet.
+3. Ice sheets and glaciers are bright and smooth: no crevasses, no dirt, no flow lines. Seen from 100 km they look like cloud.
+4. Clouds keep one grain at every size. Seen from the side, low distant towers show upright streaks, because cloud is kept as columns. Fog is missing.
+5. Dry ground close by is one kind of clod; no gravel fans, no salt polygons, no dune ripples of the right size.
+6. Grass tufts are sparse and all of one height; there are no fallen logs, no black trunks after fire, no animals or tracks.
+7. The dry-season woods and the savanna are close in tone, so from orbit much land is tan. The model's tropical rain forest is too small.
+8. River water has no bars or rapids; strips of river wood look beaded from 14 km; the arms of a delta are ribbons of even width that sometimes cross; lagoons have pale rims that are too even.
+9. The rain belt over the ocean is a band of nearly equal strength all round.
+10. Permafrost only appears through cold soil and short seasons; there is no patterned ground. The sea breeze is part of the warm-ground pressure, not a daily wind.
 
 ## 12. Sources
 

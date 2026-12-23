@@ -19,7 +19,7 @@ const SNOW: S =                [0.930, 0.940, 0.950, 0.920, 0.830, 0.420, 0.100,
 const BROAD: S =               [0.024, 0.041, 0.018, 0.021, 0.400, 0.390, 0.200, 0.085]; const RAIN: S = [0.020, 0.036, 0.016, 0.018, 0.360, 0.330, 0.160, 0.065]; const NEEDLE: S = [0.017, 0.025, 0.014, 0.017, 0.220, 0.190, 0.090, 0.040]; const TWIGS: S = [0.112, 0.090, 0.062, 0.110, 0.210, 0.260, 0.230, 0.170]; const AUTUMN: S = [0.150, 0.075, 0.026, 0.180, 0.400, 0.390, 0.230, 0.110];
 /// Dry stems and dead leaves lying about.
 pub const LITTER: S = [0.255, 0.195, 0.120, 0.290, 0.380, 0.430, 0.380, 0.270];
-const GRASS: S =               [0.055, 0.082, 0.034, 0.048, 0.420, 0.420, 0.240, 0.110]; const STRAW: S = [0.290, 0.225, 0.125, 0.330, 0.420, 0.480, 0.420, 0.300]; const SCRUB: S = [0.082, 0.084, 0.052, 0.090, 0.270, 0.310, 0.240, 0.160]; const MOSS: S = [0.108, 0.104, 0.062, 0.115, 0.270, 0.300, 0.230, 0.150];
+const GRASS: S =               [0.066, 0.084, 0.034, 0.048, 0.420, 0.420, 0.240, 0.110]; const STRAW: S = [0.290, 0.225, 0.125, 0.330, 0.420, 0.480, 0.420, 0.300]; const SCRUB: S = [0.082, 0.084, 0.052, 0.090, 0.270, 0.310, 0.240, 0.160]; const MOSS: S = [0.108, 0.104, 0.062, 0.115, 0.270, 0.300, 0.230, 0.150];
 /// Leaves under another star. THEORY (after Kiang and others 2007, ABSTRACT): pigments take the light that is there. `red` 0 for a Sun, 1 for a red dwarf: visible light is used up too, so leaves are near black with a faint warm cast, and still bright past the edge of what they use, which moves out to about 1.1 um.
 fn other(a: S, red: f32) -> S { let r = red.clamp(0.0, 1.0); let g = (a[0] + a[1] + a[2]) / 3.0; let k: S = [g * 0.62, g * 0.40, g * 0.46, g * 0.6, a[4] * 0.45, a[5], a[6], a[7]]; mixs(a, k, r) }
 /// Wet ground is darker: water in the pores sends light onward into the ground (Lekner & Dorf 1988, PRIOR), more in the infrared where water itself absorbs.
@@ -34,9 +34,10 @@ pub fn shrubs(c: &Cover, red: f32) -> S { mixs(mixs(SCRUB, STRAW, 0.25), other(m
 pub fn white(c: &Cover) -> S { mixs(SNOW, mul(SNOW, 0.86), smooth(271.0, 275.0, c.temp)) } pub fn glacier() -> S { ICE } pub fn soot() -> S { CHAR }
 /// The whole place as one flat patch, for pixels that cannot see its parts. `low`: sine of the star's height, for the shade tall wood throws.
 pub fn all(c: &Cover, red: f32, dark: f32, q: f32, arid: f32) -> S {
-    let mut o = [0f32; L]; let bare = c.rock + c.sand + c.bare + c.salt; let g = ground(c, dark, q, arid); add(&mut o, g, bare); add(&mut o, herbs(c, red), c.herb); add(&mut o, shrubs(c, red), c.shrub); add(&mut o, mosses(c, red, q), c.moss); let mut o = mixs(o, CHAR, c.char_ * 0.9);
-    // snow lies under trees and shows through and on them
-    let sn = c.snow; let w = wood(c, red); let hold = 0.30 * smooth(272.5, 266.0, c.temp) * c.needle; let through = mix(0.12, 0.45, 1.0 - c.leaf); let low = o; o = mixs(low, white(c), sn); let t = mixs(w, white(c), sn * (hold + through * 0.6)); let t = mixs(t, CHAR, c.char_ * 0.35); let o = mixs(o, t, c.tree * mix(0.42, 1.0, c.leaf)); mixs(o, mixs(ICE, white(c), 0.25 + 0.75 * sn), c.ice)
+    let mut o = [0f32; L]; let bare = c.rock + c.sand + c.bare + c.salt; let g = ground(c, dark, q, arid); add(&mut o, g, bare); add(&mut o, herbs(c, red), c.herb); add(&mut o, shrubs(c, red), c.shrub); add(&mut o, mosses(c, red, q), c.moss);
+    // the floor under the crowns: dead leaves, seen where the crowns are thin or bare; snow lies there too, and on needles in the cold. The parts add up to the whole ground
+    let sn = c.snow; let w = wood(c, red); let hold = 0.30 * smooth(272.5, 266.0, c.temp) * c.needle; let through = mix(0.12, 0.45, 1.0 - c.leaf); let open = (1.0 - c.tree).max(1e-4); let low = mixs(mul(o, 1.0 / (bare + c.herb + c.shrub + c.moss).max(1e-4)), CHAR, c.char_ * 0.9); let low = mixs(low, white(c), sn); let floor = mixs(mixs(mixs(LITTER, LOAM, 0.35), CHAR, c.char_ * 0.9), white(c), sn);
+    let t = mixs(w, white(c), sn * (hold + through * 0.6)); let t = mixs(t, CHAR, c.char_ * 0.35); let wood = mixs(floor, t, mix(0.42, 1.0, c.leaf)); let o = mixs(wood, low, open); mixs(o, mixs(ICE, white(c), 0.25 + 0.75 * sn), c.ice)
 }
 /// Three numbers for a screen from three wavelengths, sRGB coding.
 pub fn srgb(x: f32) -> u8 { let x = x.clamp(0.0, 1.0); (255.0 * if x < 0.0031308 { 12.92 * x } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 } + 0.5) as u8 }

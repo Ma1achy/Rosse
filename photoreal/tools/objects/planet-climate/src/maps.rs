@@ -3,7 +3,7 @@ use crate::{life::*, m::*, optics::*, planet::*};
 pub fn place_of(pl: &Planet, d: [f64; 3], g: &Ground, fp: f64, month: f32) -> (Clim, Place) {
     let v = f3(d); let c = pl.clim(v); let (n, lost) = pl.fields(d, fp); let sl = (g.ge * g.ge + g.gn * g.gn).sqrt(); let shade = if sl > 1e-5 { -g.gn / sl * -(d[2].signum() as f32) } else { 0.0 };
     // the strip beside a stream holds ground water as long as water comes down: from the country itself, or from wetter country upstream (the river maps)
-    let comes = smooth(0.004, 0.05, pl.cg.read(&pl.run, v)).max(smooth(30f32.ln(), 700f32.ln(), pl.cgread(&pl.flow, v))); let near = g.area * comes; let bog = smooth(0.45, 0.95, near) * smooth(0.06, 0.006, sl + 0.2 * g.hid) + 0.10 * smooth(0.02, 0.0, sl + 0.4 * g.hid);
+    let comes = smooth(0.004, 0.05, pl.cg.read(&pl.run, v)).max(smooth(30f32.ln(), 700f32.ln(), pl.cgread(&pl.flow, v))); let near = g.area * comes.max(g.sure); let bog = smooth(0.45, 0.95, near) * smooth(0.06, 0.006, sl + 0.2 * g.hid) + 0.10 * smooth(0.02, 0.0, sl + 0.4 * g.hid);
     (c, Place { h: g.h as f32, slope: sl, shade, fed: near * 0.85, bog, shore: g.h as f32, salt: 0.0, n, lost, rough: g.rough, hid: g.hid, month, burnt: -1.0, graze: pl.r.graze, spark: pl.r.spark, life: pl.r.life })
 }
 /// Cover with its fire history filled in: the rules say how often it burns, the seed says when each patch last did.
