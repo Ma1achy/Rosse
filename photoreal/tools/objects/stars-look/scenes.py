@@ -49,7 +49,7 @@ def v_sun_eye(z): L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=26
 def v_sun_ha(z):
     L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=20, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.halpha(c, proms(L.star, 14, 2))[..., :1] * RED, 2.9, .17, c.deg, 1.3, 1.45), 'H-alpha'
 def v_sun_multi(z):
-    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); np.save('/dev/shm/e.npy', e); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
+    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); np.save('/dev/shm/e.npy', e); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
 def v_spot(z):
     L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(.85 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(mono(L, L.photosphere(c)), 1.7, L.white.max(), c.deg * .5, 1., 1.9, fill=True), 'spots'
 def v_spot_ha(z):
@@ -61,7 +61,7 @@ def v_grass(z):
 def v_granules(z, t=0.):
     L = sun(t); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, int(1800 * z), int(1200 * z), tilt=.95); return D.develop(mono(L, L.photosphere(c, .16)), 1.3, L.white.max(), c.deg * .6, 1., 2.3, fill=True), 'granules'
 def v_loops(z):
-    L = sun(); m, ax, s = region(L); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = limb_view(m, ax, 1.2, .0, np.degrees(2 * np.arctan(1.6 * s / 1.2)), int(1800 * z), int(1200 * z), side=.5, aim=.4 * s, ss=1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 2.7, D.meter(x, .06), c.deg * .5))(composite(e, L.halpha(c))), 'loops'
+    L = sun(); m, ax, s = region(L); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = limb_view(m, ax, 1.2, .0, np.degrees(2 * np.arctan(1.6 * s / 1.2)), int(1800 * z), int(1200 * z), side=.5, aim=.4 * s, ss=2 if z > .5 else 1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 2.7, D.meter(x, .06), c.deg * .5))(composite(e, L.halpha(c))), 'loops'
 
 
 
@@ -161,7 +161,7 @@ def v_eclipse(z):
 def v_cme(z):
     R = rope(unit(np.array([.35, -1, .30])), (0, .35, 1), 5.6, width=.5, twist=1.5, mass=9e6, core=2.4, front=.8); L, c, o = eclipse(z, [R], dist=30, fov=26, rmax=11); x = (np.arange(c.w) + .5 - c.w / 2) * c.pix; y = (np.arange(c.h) + .5 - c.h / 2) * c.pix; rho = np.hypot(*np.meshgrid(x, y)) * 30; m = smoothstep(1.55, 1.75, rho)[..., None]; img = (o[..., :1] + o[..., 2:3]) * np.array([1., .985, .96]); return D.develop(img * m + sky(c, 15) * 4e-10 * m, 4.9, 6e-8, c.deg, .6), 'ejection'
 def v_flare(z):
-    s = CloseStar(1, 4570, seed=3); L0 = sun(); m, ax, sp = region(L0); f = [*m, L0.t - .55, .75 * sp, 1., 0, 0]; L = sun(flare=f); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), int(1800 * z), int(1200 * z), tilt=1.0, turn=.5, ss=1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 3.6, D.meter(x, .05), c.deg * .6))(composite(e, L.halpha(c))), 'flare'
+    s = CloseStar(1, 4570, seed=3); L0 = sun(); m, ax, sp = region(L0); f = [*m, L0.t - .55, .75 * sp, 1., 0, 0]; L = sun(flare=f); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), int(1800 * z), int(1200 * z), tilt=1.0, turn=.5, ss=2 if z > .5 else 1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 3.6, D.meter(x, .05), c.deg * .6))(composite(e, L.halpha(c))), 'flare'
 def mdwarf(t=0., flare=True):
     s = CloseStar(.2, 1200, period_days=.8, seed=5); L = Look(s, t_hours=t); m, ax, sp = region(L, 0); L.m, L.ax, L.sp = m, ax, sp; return L
 def v_mdwarf(z):

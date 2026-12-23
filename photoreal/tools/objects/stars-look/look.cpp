@@ -59,7 +59,7 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
     const Star &S = *Sp; pixels(*C, NB, out, [&](V o, V d, f32 jit, f32 *q) {
         f32 t0, t1, a0, a1; if (!sphere(o, d, reach, a0, a1)) return; bool on = sphere(o, d, 1.0006f, t0, t1) && t0 > 0; f32 end = on ? t0 : a1; a0 = max(a0, 0.f); f32 tc = -dot(o, d), px = max(on ? t0 : tc, a0) * C->pix / C->ss; f32 b0 = 1e9;
         // absorbing cool gas: prominences are dark in front of the disc in these bands
-        f32 t = a0; Hot prev; bool have = false; f32 tp = t; int guard = 0;
+        f32 t = a0 + jit * clamp(.055f * (len(o + d * a0) - 1) + .0032f, .0032f, .05f) / Q; Hot prev; bool have = false; f32 tp = t; int guard = 0;
         while (t < end && guard++ < 900) {
             V p = o + d * t; f32 h = max(len(p) - 1, 0.f); f32 ds = clamp(.055f * h + .0032f, .0032f, .05f) / Q; ds = min(ds, end - t + 1e-5f);
             Hot H = loop_state(S, p); f32 e[NB] = {0};
@@ -70,7 +70,7 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
         }
         if (on) { // the chromosphere and low quiet corona, thinner than a step
             V n = unit(o + d * t0); f32 mu = max(-dot(n, d), .12f); auto dir = [&](V p) { return unit(canopy(S, p, .008f * 696 / S.mm)); }; f32 w = max(.9f / S.mm, 1.3f * px); f32 f1 = comb(n, w, w * 9, S.seed + 61, S.t * .8f, dir), f2 = comb(n, w * 3.2f, w * 22, S.seed + 62, S.t * .4f, dir); f32 big = fbm(n * (1 / (1.6f * S.super_)), S.seed + 63, 3);
-            f32 web = network(S, n, .26f), bz = fabsf(dot(Bfield(S, n), n)); f32 pl = smooth(25, 300, bz) * smooth(S.bpeak * .8f, S.bpeak * .4f, bz); Line l = trace(S, n * 1.004f); f32 hole = l.open ? .30f : 1;
+            f32 web = network(S, n, .26f), bz = fabsf(dot(Bfield(S, n), n)); f32 pl = smooth(25, 300, bz) * smooth(S.bpeak * .8f, S.bpeak * .4f, bz); Line l = trace(S, n * 1.004f); f32 hole = l.open ? .30f : mix(1.f, .30f, smooth(.25f, 1.45f, l.apex));
             f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); f32 lim = 1 / (mu + .15f);
             f32 fl = 0, k = 0; if (S.flare[5] > 0) fl = ribbon(S, n, px, k) + 2 * k;
             q[B304] += (.020f * g * (1 + 3.0f * web) + .16f * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * (1 + .8f * web) * lim * .7f + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
