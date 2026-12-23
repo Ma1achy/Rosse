@@ -80,7 +80,7 @@ export type CameraPresetSelectionId = import('./generated/config').PhysicalCamer
  */
 export type ShaderDebugMode = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-export type OctreeChannel = 'dust' | 'gas' | 'ionised' | 'light' | 'stars';
+export type OctreeChannel = 'dust' | 'gas' | 'ionised' | 'stars';
 
 export interface DebugOverlayConfig {
   shaderDebugMode: ShaderDebugMode;
@@ -303,6 +303,8 @@ export interface ObsState {
   surveyPreset: SurveyPresetId;
   bandIds: [string, string, string];
   bandWavelengthsUm: [number, number, number];
+  /** Custom wavelengths only: top-hat width of each channel in ln(wavelength); null or absent is the default 14 % Gaussian. */
+  bandWidths?: [number | null, number | null, number | null];
   bandLabels: [string, string, string];
   /** Luminosity distance D_L in Mpc (converts intrinsic L_r -> observed nMgy). */
   distanceMpc: number;

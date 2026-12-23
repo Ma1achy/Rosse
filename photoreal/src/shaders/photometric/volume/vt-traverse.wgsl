@@ -5,8 +5,8 @@
 const VT_DUST:  u32 = 1u;   // channel mask bits for vt_sample
 const VT_STAR:  u32 = 2u;
 const VT_NEB:   u32 = 4u;
-const VT_LIGHT: u32 = 8u;
 const VT_GAMER: u32 = 16u;  // evaluate Phi (else Phi = 1: column-only bounds, transparent spans)
+const VT_HI:    u32 = 32u;  // neutral hydrogen (the 21 cm line) in the march samples
 const VT_MAX_OVERLAP: u32 = 4u;
 
 const VT_CELL0: f32 = 0.8;          // generated/config.ts CLIPMAP_CELL (unit test asserts)
@@ -20,6 +20,8 @@ const VT_SLOT_MASK: u32 = 0xFFFFFu;
 const VT_FLAT: u32 = 0x400000u;
 const VT_RESIDENT: u32 = 0x800000u;
 const VT_EMPTY: u32 = 0x1000000u;
+const VT_BOUNDED: u32 = 0x4000000u;
+const VT_BOUND_FP: f32 = 0.5;
 const VT_NONE: u32 = 0xFFFFFFFFu;
 // Rows of vt_tables (volume/layout.ts).
 const VT_FRAME_ROWS: u32 = 8u;
@@ -29,7 +31,8 @@ const VT_SYS_GAS: u32 = 17u;  // first gas row
 const VT_SYS_COMP: u32 = 145u; // preimage components (VT_COMP_ROWS each, up to VT_MAX_COMP)
 const VT_COMP_ROWS_SYS: u32 = 6u;
 const VT_MAX_COMP: u32 = 4u;
-const VT_GAS_BLOCK: u32 = 133u; // rows of one gas layer's GasMapParams in vt_tables
+const VT_GAS_BLOCK: u32 = 149u; // rows of one gas layer in vt_tables: its GasMapParams, then hydrogen per dust
+const VT_GAS_HI: u32 = 133u;    // first row of hydrogen per dust in a gas block (64 values)
 // vt_frame.epoch.w bits.
 const VT_FLAG_COUNT: u32 = 0x80000000u;  // count spans and samples (telemetry runs only)
 
@@ -40,7 +43,7 @@ struct VtSystem {
   aabb_hi: vec4f,            // xyz, w = kpc per local unit
   root: vec4u,               // x first root node, yzw root grid dims
   root_lo: vec4i,            // lattice index of the root grid corner, w = root level
-  tables: vec4u,             // x system table row, y light-group row, z prim offset, w flags (x: content max level in bits 0..7)
+  tables: vec4u,             // x system table row, y first row of the eye's table (starlight-view.wgsl), z prim offset, w flags (x: content max level in bits 0..7)
   key: vec4u,                // SystemId, overrideVersion, tQ, epoch
 }
 struct VtNode {
@@ -48,7 +51,7 @@ struct VtNode {
   child: u32,       // first of 8 contiguous children (x fastest, then y, z); 0 = leaf
   dust: u32,        // slot word: 0..19 slot (VT_NO_SLOT = inherit), 20..21 sub, 22 flat, 23 resident, 24 empty, 25 refine
   star: u32,
-  light: u32,
+  spare: u32,
   prims: u32,       // first (20 bits) | count (12 bits) into vt_prims
   kappa: u32,       // pack2x16float(smooth kappa_V min, max) per local unit, incl. profile peaks
   emis: u32,        // pack2x16float(stellar band-luminosity density bound, max j_rec)
@@ -88,14 +91,11 @@ struct NebFrame {
 }
 @group(1) @binding(5) var<uniform> vt_comp: array<vec4f, VT_COMP_ROWS>;
 @group(1) @binding(6) var<uniform> vt_frame: VtFrame;
-// Binding 7 (C0, sheet amplitudes) is fill-side only: the sampler reads the gas maps directly.
+// Bindings 7 (C0) and 9 (C2) are unused: the sampler reads the gas maps directly; C1 holds halo-only r16float.
 @group(1) @binding(8) var t_c1: texture_3d<f32>;
-@group(1) @binding(9) var t_c2: texture_3d<f32>;
 @group(1) @binding(10) var t_s0: texture_3d<f32>;
 @group(1) @binding(11) var t_s1: texture_3d<f32>;
 @group(1) @binding(12) var t_s2: texture_3d<f32>;
-@group(1) @binding(13) var t_l0: texture_3d<f32>;
-@group(1) @binding(14) var t_l1: texture_3d<f32>;
 @group(1) @binding(15) var s_vt: sampler;
 @group(1) @binding(16) var t_gamer_lut: texture_3d<f32>;
 @group(1) @binding(17) var<storage, read_write> vt_stats: VtStats;

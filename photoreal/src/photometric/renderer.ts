@@ -15,10 +15,9 @@ import { grainPerExposure } from './film/rig';
 import { filmCamera } from './film/camera';
 import { gasShader } from './physics/gas/shader';
 import { USE_GAS_FIELD, USE_GALAXY_POTENTIAL } from './physics/galaxy-model';
-import { galaxyScale, displayAreaRatio, renderGrid } from './scene/units';
+import { seenObs, galaxyScale, displayAreaRatio, renderGrid } from './scene/units';
 import type { VtDebugNode } from './volume/host';
 import { VT_IDENTITY } from './volume/placement';
-import { VT_BOL_PER_LR } from './volume/host';
 import { VT_SAMPLER_WGSL } from './volume/fill';
 import { configureOutput, wantsExtended, loadDisplayLut, type DisplayGamut, type CanvasOutput } from './gpu/display';
 import { Prefetch } from './prefetch';
@@ -46,6 +45,7 @@ import { checkPrimitiveCapacity } from './gpu/primitive-capacity';
 import { SPILL_RUN_SIZE, summariseTiles } from './gpu/tile-diagnostics';
 import rngWgsl from '../rosse-core/rng.wgsl?raw';
 import noiseWgsl from '../rosse-core/noise.wgsl?raw';
+import meterBinsWgsl from '../shaders/photometric/meter-bins.wgsl?raw';
 import autoExposureHistWgsl from '../shaders/photometric/auto-exposure-hist.wgsl?raw';
 import bakeTurbulence3dWgsl from '../shaders/photometric/bake-turbulence-3d.wgsl?raw';
 import dustVolumeCommonWgsl from '../shaders/photometric/dust-volume-common.wgsl?raw';
@@ -67,6 +67,7 @@ import tileRadiativeRasterWgsl from '../shaders/photometric/tile-radiative-raste
 import tileSortWgsl from '../shaders/photometric/tile-sort.wgsl?raw';
 import defaultsRaw from './procedural_defaults.json';
 import {
+  cameraAhead,
   cameraFocalPx,
   cameraViewKey,
   cameraFrame,
@@ -111,11 +112,14 @@ import {
   FourArySplatHierarchy,
   type HierarchyStats,
 } from './lod-cache';
-import type { LodWorkerRequest } from './lod-worker';
 import { generateProceduralSplats, type GeneratedSplatBuffers } from './procedural';
 import {
   BAND_LUT_TOTAL_VEC4S,
+  channelExposure,
+  drawsClearGas,
+  hydrogenLineFlux,
   compileBandLut,
+  idealSpectralView,
   compileLineTapLut,
   displayStretch,
   transportKey,
@@ -125,7 +129,7 @@ import {
   resolveBandWavelengthsUm,
 } from './spectra';
 import {
-  CameraStarfieldRefiner, starInputs,
+  CameraStarfieldRefiner, HELD_CELLS, starInputs,
   type CameraStarfieldStats,
   type OctreeCellDebugBox,
 } from './subsystems/camera-starfield';
@@ -151,6 +155,7 @@ function resolveShaderImports(src: string): string {
     ...SKY_AND_LENSING_SOURCES,
     'entry.wgsl': gasShader(src, USE_GAS_FIELD),
     'field-tiles.wgsl': fieldTiles,
+    'meter-bins.wgsl': meterBinsWgsl,
     'tile-sort.wgsl': tileSortWgsl,
     'dust-volume-common.wgsl': dustVolumeCommonWgsl,
     'dust-volume-jitter.wgsl': dustVolumeJitterWgsl,
@@ -162,6 +167,10 @@ function resolveShaderImports(src: string): string {
   });
 }
 
+/** Optics of the ideal view at any wavelength (idealSpectralView): the ideal camera's in V. */
+const IDEAL_VIEW_UM: [number, number, number] = [0.55, 0.55, 0.55];
+/** Range of the background galaxy and foreground star spectra, um. */
+const SKY_MODEL_UM = [0.0912, 1000] as const;
 const TILE_ENTRY_BYTES = Uint32Array.BYTES_PER_ELEMENT;
 // Four pairs per supplementary layer leave the primary graph's slots intact.
 const FILTER_SLOTS = [20, 24];
@@ -506,7 +515,7 @@ export class RenderResources {
   private fieldBuffer!: GPUBuffer;
   private fieldKey = '';
   private localKey = '';
-  private workerModelKey = '';
+  private readonly workerModelKeys: string[] = [];
   // Catalogue resident in the worker for stellarCones requests.
   private workerStellarData?: object;
   private workerStellarKey = '';
@@ -569,8 +578,8 @@ export class RenderResources {
   private opticalView = '';
   private opticalFrame: FrameTelemetry | null = null;
   private filmSceneKey?: string;
-  private readonly camOpticsF32 = new Float32Array(60);
-  private readonly autoExpUniF32 = new Float32Array(40);
+  private readonly camOpticsF32 = new Float32Array(64);
+  private readonly autoExpUniF32 = new Float32Array(44);
   private lastAutoExpEnabled = false;
   private prevSpotPx: [number, number] | null = null;
   private readonly lodUniBytes = new ArrayBuffer(32);
@@ -597,9 +606,12 @@ export class RenderResources {
   }
   /** The frame's compiled volumetric uniform (dust volume cache key). */
   private dustVolumeVol: Float32Array | null = null;
-  readonly prefetch?: Prefetch;
+  // The first also builds star lists. Together they share the cell lattice.
+  private readonly workers: Prefetch[] = [];
+  get prefetch(): Prefetch | undefined { return this.workers[0]; }
   private lastFieldPose = '';
-  private lastPrefetchTimeMs = -1e9;
+  private previousCameraMs = 0;
+  private previousCamera?: CameraState;
   private readonly populationWeights = new PopulationWeights();
   private lodWeightsCpu = new Float32Array(0);
   private dynamicStarsCpu = new Float32Array(0);
@@ -714,7 +726,7 @@ export class RenderResources {
     private readonly lease?: Lease) {
     this.canvas = canvas;
     this.hierarchy = hierarchy;
-    this.starfield = new CameraStarfieldRefiner(false, lease?.tier ? 1024 : 4096);
+    this.starfield = new CameraStarfieldRefiner(false, lease?.tier ? 1024 : HELD_CELLS);
     this.spawnTasksWords = new Uint32Array(Math.max(1024, this.hierarchy.maxSpawnsPerFrame) * 4);
     // The worker has its own URL. Non-default experiment flags must
     // stay on the path which loaded the page's galaxy model.
@@ -733,21 +745,22 @@ export class RenderResources {
       } catch { this.stopBuilder(); }
     }
     if (lease && !lease.tier && typeof Worker !== 'undefined') {
-      this.prefetch = new Prefetch(msg => {
+      const cores = navigator.hardwareConcurrency ?? 4;
+      for (let i = 0; i < (cores > 4 ? 2 : 1); i++) this.workers.push(new Prefetch(msg => {
         if (msg.field) {
           if (msg.modelKey === this.lastModelKey) this.stellarField.ingest(msg.field);
         } else this.starfield.ingestPrefetchedCells(msg.modelKey, msg.entries);
       }, owner.notice, reason => {
         owner.workerRestarts++;
         owner.workerReason = reason;
-      }, () => heapPressured());
+      }, () => heapPressured()));
     }
   }
 
   dispose() {
     this.film?.destroy();
     this.previewFilm?.destroy();
-    this.prefetch?.stop();
+    for (const worker of this.workers) worker.stop();
     this.builder?.terminate();
     try { this.context?.unconfigure(); } catch { /* A reset may already have detached the drawable. */ }
     this.hierarchy.clearCache();
@@ -978,7 +991,8 @@ export class RenderResources {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
     this.autoExpHistBuf = device.createBuffer({
-      size: AUTO_EXPOSURE_HIST_BINS * 8,
+      // Pattern counts, surface brightness counts and within-bin flux sums.
+      size: AUTO_EXPOSURE_HIST_BINS * 3 * Uint32Array.BYTES_PER_ELEMENT,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC,
     });
     this.autoExpStateBuf = device.createBuffer({
@@ -1310,6 +1324,7 @@ export class RenderResources {
         { binding: 3, resource: { buffer: this.autoExpHistBuf! } },
       ],
     });
+    this.telescope!.bindMeter(this.obsBuf!, this.autoExpUniformBuf!, this.autoExpHistBuf!);
     this.autoExpAdaptBg = dev.createBindGroup({
       layout: this.autoExpAdaptPipe!.getBindGroupLayout(0),
       entries: [
@@ -1440,7 +1455,7 @@ export class RenderResources {
       tables.forEach((table, i) =>
         this.device!.queue.writeBuffer(this.bandLutBuf!, i * table.byteLength, table),
       );
-      this.dustVolume.setLuts(tables, lutKey);
+      this.dustVolume.setLuts(tables, lutKey, lineOnly ? undefined : hydrogenLineFlux(obs), drawsClearGas(obs, this.cachedLut.kExt) ? 1 : 0);
       this.device.queue.writeBuffer(
         this.bandLutBuf,
         4 * BAND_LUT_TOTAL_VEC4S * 16,
@@ -1509,6 +1524,10 @@ export class RenderResources {
       lensSky.lensCfg0[0]! < .5 && lensSky.skyCfg[0]! > .5 && lensSky.extraUniformF32[13]! > .0001 &&
       grid.pixelScaleArcsec < .35;
     lensSky.extraUniformF32[26] = Number(this.tileField);
+    // Channels where the background galaxies and stars have no model: hide
+    // them there instead of holding their last known colour.
+    lensSky.extraUniformF32[34] = obs.surveyPreset !== 'custom_lambda' ? 0 :
+      fieldWaves.reduce((m, um, c) => m + (um < SKY_MODEL_UM[0] || um > SKY_MODEL_UM[1] ? 1 << c : 0), 0);
     this.device.queue.writeBuffer(this.skyExtraBuf, 0, lensSky.extraUniformF32);
 
     if (fixture) {
@@ -1538,7 +1557,6 @@ export class RenderResources {
         catalogue: data,
         galaxies: data.galaxies ?? [{ ctx: data.structureCtx, place: VT_IDENTITY }],
         kpcPerUnit: galaxyScale(params), vol: volBytes, ism: params,
-        lBol: (params.intrinsicLum1e6LsunR ?? 0) * VT_BOL_PER_LR,
       });
       this.dustVolume.writeUniforms(this.device.queue, effCamera,
         new Float32Array(volBytes.buffer, volBytes.byteOffset, 24), true, this.currentData.structureCtx);
@@ -1731,7 +1749,13 @@ export class RenderResources {
     co[40] = fNumber;
     co[41] = effCamCfg.exposureTimeSec;
     co[5] = calibrated ? 1 : 0;
-    const bands = resolveBandWavelengthsUm({...obs, presentMode: 2});
+    // The ideal view at any wavelength has no beam or photon count of its
+    // own: its optics are the ideal camera's in V.
+    const idealView = idealSpectralView(obs, presetId);
+    const balance = idealView && this.cachedLut ? channelExposure(this.cachedLut.lut, obs) : [1, 1, 1];
+    co.set([...balance, Number(idealView)], 60);
+    this.autoExpUniF32.set([...balance, Number(idealView)], 40);
+    const bands = idealView ? IDEAL_VIEW_UM : resolveBandWavelengthsUm({...obs, presentMode: 2});
     const frame = obs.detectorFrame ?? (obs.freezeDetectorNoise ? this.catalogue.detectorFrame
       : exposureSeed(camera, effCamCfg, bands));
     if (obs.presentMode === 1) this.catalogue.detectorFrame = frame;
@@ -1837,6 +1861,7 @@ export class RenderResources {
   // small film pass keeps the viewer's meter state; the next viewer frame
   // restores its own LUT and viewport buffers.
   async renderFilmPreview(params: ProceduralGalaxyParams, camera: CameraState, obs: ObsState) {
+    obs = seenObs(params, camera, obs);
     const dev = this.device;
     if (!dev || !obs.filmDevice || obs.filmDevice === 'telescope') throw Error('No film preview');
     const width = Math.max(64, Math.floor(camera.width)), height = Math.max(64, Math.floor(camera.height));
@@ -2116,7 +2141,7 @@ export class RenderResources {
   }
 
   /** The brick tree's nodes for the octree view (empty until the scene's tree is built). */
-  getDebugOctree(channel: 'dust' | 'gas' | 'ionised' | 'light'): { nodes: readonly VtDebugNode[]; rootLevel: number } {
+  getDebugOctree(channel: 'dust' | 'gas' | 'ionised'): { nodes: readonly VtDebugNode[]; rootLevel: number } {
     const vt = this.dustVolume.vt;
     return { nodes: vt?.debugTree(channel) ?? [], rootLevel: vt?.rootLevel ?? 0 };
   }
@@ -2236,6 +2261,15 @@ export class RenderResources {
     b.skyLinearPipe = this.skyLinearPipe!;
     b.skyLinearBg = this.skyLinearBg!;
     b.fgEmissionBuf = this.fgEmissionBuf!;
+    b.brightExtractArgs =
+      this.obsBuf && this.projPrimsBuf && this.tileBoundsBuf && this.autoExpStateBuf
+        ? {
+            obsBuf: this.obsBuf,
+            projPrimsBuf: this.projPrimsBuf,
+            tileBoundsBuf: this.tileBoundsBuf,
+            autoExpStateBuf: this.autoExpStateBuf,
+          }
+        : undefined;
   }
 
   /**
@@ -2352,10 +2386,6 @@ export class RenderResources {
     const tAfterHier = performance.now();
 
     const baseStarEnd = macroAndLodSlots + this.currentBaseStarCount;
-    const vel = effCam.flyVel;
-    const hasLiveVelocity =
-      Boolean(vel) &&
-      (vel![0] * vel![0] + vel![1] * vel![1] + vel![2] * vel![2] > 1e-8);
     const sfStats = this.starfield.updateDynamicOctree(
       effCam,
       this.dynamicStarsCpu,
@@ -2374,10 +2404,24 @@ export class RenderResources {
       this.uploadPopulationWeights(macroAndLodSlots, activeTotalSlots);
     }
 
-    if (USE_GAS_FIELD && this.prefetch?.available && !film && obs.focalLengthM &&
-        projectedFraction(effCam) === 1 && this.stellarField.pointing !== this.lastFieldPose) {
-      this.lastFieldPose = this.stellarField.pointing;
-      if (this.workerStellarData !== data || this.workerStellarKey !== this.lastModelKey) {
+    // The next frames repeat this one's camera step, in any mode. A wrong
+    // guess wastes worker time: the frame itself always completes for the
+    // real eye.
+    const last = this.previousCamera;
+    const stepMs = tCpu0 - this.previousCameraMs;
+    this.previousCamera = film ? undefined : { ...effCam };
+    this.previousCameraMs = tCpu0;
+    const moving = !!last && !film && last.width === effCam.width && last.height === effCam.height &&
+      last.mode === effCam.mode && cameraViewKey(last) !== cameraViewKey(effCam);
+    // Frames that start within `ms`, at least two and at most `most`.
+    const within = (ms: number, most: number) => Math.min(most, Math.max(2, Math.floor(ms / Math.max(stepMs, 1))));
+
+    if (USE_GAS_FIELD && this.prefetch?.available && !film && projectedFraction(effCam)) {
+      const reserved = resolvedStarFracOf(params, data.structureCtx);
+      const wants = moving ? this.stellarField.wants(cameraAhead(last, effCam, within(120, 6))) : [];
+      // At rest, prepare the lists a jump in focal length would need.
+      const still = !moving && this.stellarField.pointing !== this.lastFieldPose;
+      if ((wants.length || still) && (this.workerStellarData !== data || this.workerStellarKey !== this.lastModelKey)) {
         this.workerStellarData = data;
         this.workerStellarKey = this.lastModelKey;
         this.prefetch.post({
@@ -2385,52 +2429,27 @@ export class RenderResources {
           data: {splats:data.splats, count:data.count, structureCtx:{params:data.structureCtx.params}},
         });
       }
-      this.prefetch.post({
-        type: 'stellarCones', modelKey: this.lastModelKey, camera: effCam,
-        reserved: resolvedStarFracOf(params, data.structureCtx),
-      });
+      if (wants.length) this.prefetch.post({ type: 'stellarRefill', modelKey: this.lastModelKey, wants, reserved });
+      else if (still) {
+        this.lastFieldPose = this.stellarField.pointing;
+        this.prefetch.post({ type: 'stellarCones', modelKey: this.lastModelKey, camera: effCam, reserved });
+      }
     }
 
-    // Warm cells along the flight path.
-    if (
-      hasLiveVelocity &&
-      this.prefetch?.available &&
-      tAfterSf - this.lastPrefetchTimeMs >= 32
-    ) {
-      // Structured cloning the gas tables and anchors is useful only
-      // when we actually predict a flight. Worker messages are FIFO.
-      if (this.currentData && this.workerModelKey !== this.lastModelKey) {
-        this.prefetch.post({ type: 'setContext', modelKey: this.lastModelKey, ctx: this.currentData.structureCtx });
-        this.workerModelKey = this.lastModelKey;
-      }
-      this.lastPrefetchTimeMs = tAfterSf;
-      const poses: CameraState[] = [{ ...effCam, flyVel: undefined, goToFlight: null }];
-      if (effCam.flyPos) {
-        const [px, py, pz] = effCam.flyPos;
-        const [vx, vy, vz] = vel!;
-        poses.push(
-          {
-            ...effCam,
-            flyPos: [px + vx * 0.14, py + vy * 0.14, pz + vz * 0.14],
-            flyVel: undefined,
-            goToFlight: null,
-          },
-          {
-            ...effCam,
-            flyPos: [px + vx * 0.34, py + vy * 0.34, pz + vz * 0.34],
-            flyVel: undefined,
-            goToFlight: null,
-          },
-        );
-      }
-      const req: LodWorkerRequest = {
-        type: 'prefetch',
-        modelKey: this.lastModelKey,
-        poses,
-        knownKeys: this.starfield.getCachedKeyList(3600),
-        maxNewCells: 32,
-      };
-      this.prefetch.post(req);
+    if (moving && this.workers.some(worker => worker.available)) {
+      // Small cells last less than a frame, so ask for every frame ahead.
+      const poses = Array.from({ length: within(250, 14) }, (_, i) => cameraAhead(last, effCam, i + 1));
+      const modelKey = this.lastModelKey;
+      this.workers.forEach((worker, shard) => {
+        if (!worker.available) return;
+        // Structured cloning the gas tables and anchors is useful only
+        // when we actually predict a flight. Worker messages are FIFO.
+        if (this.workerModelKeys[shard] !== modelKey) {
+          worker.post({ type: 'setContext', modelKey, ctx: data.structureCtx });
+          this.workerModelKeys[shard] = modelKey;
+        }
+        worker.post({ type: 'prefetch', modelKey, poses, maxNewCells: 250, shard, shards: this.workers.length });
+      });
     }
 
     const previousFilmScene = this.filmSceneKey;
@@ -2496,7 +2515,7 @@ export class RenderResources {
         survey: {
           id: obs.surveyPreset,
           bandIds: obs.bandIds,
-          wavelengthsUm: resolveBandWavelengthsUm({ ...obs, presentMode: 2 }),
+          wavelengthsUm: idealSpectralView(obs, this.opticalCamera.presetId) ? IDEAL_VIEW_UM : resolveBandWavelengthsUm({ ...obs, presentMode: 2 }),
         },
       },
       points,
@@ -2658,6 +2677,7 @@ export class RenderResources {
     previousOptics: FrameTelemetry | null = null,
     progressive = false,
   ): FrameTelemetry {
+    obs = seenObs(params, camera, obs);
     const t0 = performance.now();
     const w = Math.max(64, Math.floor(camera.width));
     const h = Math.max(64, Math.floor(camera.height));
@@ -3251,6 +3271,7 @@ export class RenderResources {
     geometryPolicy: CameraGeometryPolicy = 'literal',
     points?: PointSourceBuffer,
   ): Promise<Float32Array> {
+    obs = seenObs(params, camera, obs);
     if (!isTauStage(stage) && stage !== 'emissionNoDust' && stage !== 'lineHa' && stage !== 'lineHaObserved' &&
         stage !== 'scene' && stage !== 'raster' && stage !== 'optics' && stage !== 'calibrated') {
       throw new RangeError(`Unknown linear readback stage: ${stage}`);
