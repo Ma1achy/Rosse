@@ -199,7 +199,7 @@ def sand(D, S, P, rf, rc, dt, dl, stokes, diff):
 
 
 class Gravity:
-    """Sheet gravity by FFT on the log grid: with u = ln r, r times the force is a convolution of S r; softening 0.6 H."""
+    """Sheet gravity by FFT on the log grid: with u = ln r, r times the force is a convolution of S r; softening `soft` H."""
 
     def __init__(self, n, m, dl, rc, soft):
         N = 2 * n; dp = 2 * math.pi / m
@@ -215,7 +215,7 @@ class Gravity:
 
 
 def solve(name, planets=(), h0=0.06, flare=0.2, orbits=40, nr=384, nt=768, r0=0.2, r1=5.0, gamma=1.0, edge=2.2, mass=0.0, beta=0.0, seed=1, noise=0.01,
-          stokes=0.04, diff=1e-4, cavity=0.0, sgam=1.4, infall=0.0, log=True):
+          stokes=0.04, diff=1e-4, cavity=0.0, sgam=1.4, infall=0.0, soft=0.3, log=True):
     """planets: (radius, mass ratio, azimuth[, grow time in orbits]). mass > 0 turns self-gravity on (disc over star mass inside `edge`);
     beta > 0 carries an energy with cooling time beta / Omega. infall > 0 adds a lumpy stream landing at r = 1.3 to 3. Returns dict of maps."""
     rng = np.random.default_rng(seed); dl = math.log(r1 / r0) / nr; rf = r0 * np.exp(dl * np.arange(nr + 1)); rc = 0.5 * (rf[1:] + rf[:-1]); dp = 2 * math.pi / nt
@@ -226,7 +226,7 @@ def solve(name, planets=(), h0=0.06, flare=0.2, orbits=40, nr=384, nt=768, r0=0.
     norm = base[np.argmin(abs(rc - 1))]; cs2 = (h0 * rc**flare)**2 / rc
     S = base[:, None] * (1 + noise * rng.normal(size=(nr, nt))); D = S * 0.01
     P0 = base * cs2; dP = np.gradient(P0, rc) / base; ax = ay = 0.0
-    grav = Gravity(nr, nt, dl, rc, 0.6 * h0 * 1.0) if mass else None
+    grav = Gravity(nr, nt, dl, rc, soft * h0) if mass else None
     gr = np.zeros((nr, nt)); gt = np.zeros((nr, nt)); g0 = 0
     if grav: g0 = grav(base[:, None] * np.ones((nr, nt)))[0].mean(1)
     vk = np.sqrt(np.maximum(1 / rc + rc * dP - rc * g0, 1e-3)); vt = vk[:, None] * np.ones((nr, nt)); vr = np.zeros((nr, nt)); vt0 = vt.copy()
@@ -283,9 +283,9 @@ LIBRARY = dict(
     chain=dict(planets=((0.42, 1.2e-4, 0.0, 4), (0.8, 1.6e-4, 2.0, 5), (1.45, 2.5e-4, 5.0, 5), (2.5, 3e-4, 3.0, 4)), h0=0.05, orbits=34, stokes=0.04),
     arms=dict(planets=((2.9, 6e-3, 0.5, 2),), h0=0.09, orbits=26, edge=1.6, stokes=0.03),
     cavity=dict(planets=((0.62, 3e-3, 2.0, 5),), h0=0.075, orbits=34, cavity=0.75, stokes=0.05),
-    heavy=dict(h0=0.075, orbits=9, mass=0.35, beta=9.0, sgam=1.6, noise=0.03, edge=1.9, stokes=0.02),
-    fed=dict(h0=0.085, orbits=12, mass=0.16, beta=6.0, sgam=1.6, noise=0.03, infall=0.5, edge=1.8, stokes=0.02),
-    pair=dict(planets=((0.45, 8e-2, 0.0, 2),), h0=0.08, orbits=30, cavity=0.8, stokes=0.04),
+    heavy=dict(h0=0.075, orbits=9, mass=0.5, beta=9.0, sgam=1.6, noise=0.03, edge=1.9, stokes=0.02),
+    fed=dict(h0=0.085, orbits=12, mass=0.3, beta=8.0, sgam=1.6, noise=0.03, infall=0.05, edge=1.8, stokes=0.02),
+    pair=dict(planets=((0.45, 2e-2, 0.0, 2),), h0=0.08, orbits=18, cavity=0.8, stokes=0.04),
     calm=dict(h0=0.07, orbits=16, infall=0.05, noise=0.05, stokes=0.03),
 )
 

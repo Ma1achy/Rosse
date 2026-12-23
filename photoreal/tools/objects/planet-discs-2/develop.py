@@ -26,7 +26,7 @@ def film(img, mid, local=1.0, latitude=1.0, sat=1.0, radius=0.06, toe=1.0):
     img = np.maximum(img, 0) / mid; L = lum(img) + 1e-7
     if local < 1:
         b = np.exp(gaussian_filter(np.log(L), radius * img.shape[1], mode='nearest')); s = np.exp(gaussian_filter(np.log(L), radius * img.shape[1] / 5, mode='nearest')); b = np.sqrt(b * s)
-        img = img * (np.maximum(b, 0.02)**(local - 1))[..., None]
+        img = img * (np.maximum(b, 1.0)**(local - 1))[..., None]                       # only bright parts are held back; shadows are not lifted
     if sat != 1: g = lum(img)[..., None]; img = np.maximum(g + (img - g) * sat, 0)
     A = np.array([[.86, .10, .04], [.07, .87, .06], [.05, .11, .84]]); x = img @ A.T
     c = 1.18 * toe; n = c / latitude; x = x**n; y = x / (x + 4.55)         # grey 1 -> 0.18

@@ -59,7 +59,7 @@ def lumps(lr, phi, zeta, h, t, o0, o1, seed):
             amp, k, m, a = 1.0, 0.75 / h, max(int(1.6 / h), 3), 0.0; sd = seed + 31 * int(B) + 17 * (int(n) * 2 + p) + 5
             for o in range(o1):
                 if o >= o0: a += amp * gnoise(lr * k + 3.7 * o, f / (2 * math.pi) * m + 0.31 * o, zeta * 0.55 * (1 << o) + 9.1 * o, m, sd + o)
-                amp *= 0.66; k *= 2; m *= 2
+                amp *= 0.72; k *= 2; m *= 2
             out += w * a; w2 += w * w
     return out / math.sqrt(w2)
 
@@ -84,6 +84,14 @@ def u_of(lat):
     y = lat / (math.pi / 2); p = LATK / (1 - LATK); q = y / (1 - LATK); d = math.sqrt(q * q / 4 + p * p * p / 27)
     a = q / 2 + d; b = q / 2 - d
     return (a**(1 / 3) if a > 0 else -(-a)**(1 / 3)) + (b**(1 / 3) if b > 0 else -(-b)**(1 / 3))
+
+
+_UT = np.array([u_of((i / 2048 - 1) * math.pi / 2) for i in range(4097)])
+
+
+@njit(cache=True, fastmath=True)
+def u_fast(lat):
+    a = (lat / (math.pi / 2) + 1) * 2048; i = min(max(int(a), 0), 4095); return _UT[i] + (a - i) * (_UT[i + 1] - _UT[i])
 
 
 # Parameters, one flat array (this is the record a shader would read).
@@ -129,12 +137,13 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     # The outer edge is torn, not ruled.
     e = gnoise(lr * 3.1, ph / (2 * math.pi) * 5 + lr * 2, 0.0, 5, sd + 900) + 0.5 * gnoise(lr * 7.1, ph / (2 * math.pi) * 14 + lr * 5, 0.0, 14, sd + 901)
     X = R / P[RD] * (1 + P[EDGEW] * e)
-    s = (R / P[RS])**-P[GAM] * math.exp(-X**2.2) + P[HALO] * (R / P[RS])**-2.2 * math.exp(-(R / (P[RD] * 3))**2)
+    s = (R / P[RS])**-P[GAM] * math.exp(-X**1.5) + P[HALO] * (R / P[RS])**-2.2 * math.exp(-(R / (P[RD] * 3))**2)
     s *= q / (1 + math.exp(-(R / P[RIN] - 1.25) / 0.09))
     if s < 1e-9: return 0.0, 0.0
     # Corrugation: the midplane itself moves up and down in rings that break into arcs.
     ze -= P[CORR] * (gnoise(lr / (1.7 * h), phi / (2 * math.pi) * 3 + lr * 0.8, 3.3, 3, sd + 40) * 1.6 + 0.6 * gnoise(lr / (0.8 * h), phi / (2 * math.pi) * 7 + lr * 2, 8.3, 7, sd + 41))
     az = abs(ze); up = min(max((az - 0.8) / 2.6, 0.0), 1.0); up = up * up * (3 - 2 * up); hh = P[H100] / 100
+    if az > P[TAIL] + 2.5 and P[SIG_S] * s / H < 1e-9: return 0.0, 0.0
     n = lumps(lr, phi, ze, hh, P[TIME], o0, o1, sd) if P[TURB] > 0 else 0.0
     sg = P[TURB] * (0.35 + 1.5 * up); lum = math.exp(sg * n * 2.2 - 0.25 * sg * sg)
     # Isothermal layer up to xt scale heights, then the hot upper air: a slower, exponential fall.
@@ -191,10 +200,13 @@ def build(P, M, HT, ST, G, r0, dl, octaves, rout_disc):
         for k in range(nf):
             phi = 2 * math.pi * (k + 0.5) / nf; cx, sx = math.cos(phi) * cl, math.sin(phi) * cl
             n0 = inner_column(P, lat, phi); n1 = 0.3 * n0
+            so = 0.0
             for i in range(nr):
                 r = r0 * math.exp(dl * (i + 0.5)); x, y, z = r * cx, r * sx, r * sl; a = b = 0.0
                 if r < rout_disc: a, b = disc_at(P, M, HT, x, y, z, r, 0, octaves)
-                if r > 12: a += surroundings(P, ST, x, y, z, r, 5)
+                if r > 12:                                                            # soft outside: every second shell, the mean between
+                    if i % 2 == 0: e = 1.0 if so == 0 else 0.5; sn = surroundings(P, ST, x, y, z, r, 5); a += e * sn + (1 - e) * so; so = sn
+                    else: a += so
                 d = r * dl; n0 += 0.5 * d * a; n1 += 0.5 * d * b
                 G[i, j, k, 0] = a; G[i, j, k, 1] = b; G[i, j, k, 2] = n0; G[i, j, k, 3] = n1
                 n0 += 0.5 * d * a; n1 += 0.5 * d * b

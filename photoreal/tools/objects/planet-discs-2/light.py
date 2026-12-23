@@ -5,11 +5,15 @@ import math, os, sys, time
 import numpy as np
 from numba import njit, prange
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(1, os.path.join(HERE, '../discs-systems'))
+import glob
+for _f in glob.glob(os.path.join(HERE, '__pycache__', '*.nb[ic]')):                  # Numba does not see changes in an imported module
+    if os.path.basename(_f).split('.')[0] in ('light', 'sand') and os.path.getmtime(_f) < os.path.getmtime(os.path.join(HERE, 'volume.py')): os.remove(_f)
 import dust
 from core import AU, C, LSUN, RSUN, SB
 from transfer import planck, scatter_mc
 
 from volume import *
+from flow import LIBRARY
 
 AUCM = AU * 100
 VIS, NIR, JW, MIR = (0.63, 0.545, 0.45), (2.2, 1.65, 1.22), (4.44, 3.0, 2.0), (21.0, 12.8, 7.7)
@@ -22,13 +26,14 @@ def optics(um):
 
 
 @njit(cache=True, inline='always')
-def hg(mu, g): return (1 - g * g) / (4 * math.pi * (1 + g * g - 2 * g * mu)**1.5)
+def hg(mu, g):
+    d = 1 + g * g - 2 * g * mu; return 0.0795774715 * (1 - g * g) / (d * math.sqrt(d))
 
 
 @njit(cache=True, fastmath=True)
 def cell(G, r0, dl, r, lat, phi, out, nc):
     """Trilinear read, `nc` channels."""
-    nr, nt, nf = G.shape[:3]; a = math.log(r / r0) / dl - 0.5; b = (u_of(lat) + 1) * 0.5 * nt - 0.5; c = phi / (2 * math.pi) * nf - 0.5
+    nr, nt, nf = G.shape[:3]; a = math.log(r / r0) / dl - 0.5; b = (u_fast(lat) + 1) * 0.5 * nt - 0.5; c = phi / (2 * math.pi) * nf - 0.5
     if c < 0: c += nf
     a = min(max(a, 0.0), nr - 1.001); b = min(max(b, 0.0), nt - 1.001); i, j, k = int(a), int(b), int(c); a -= i; b -= j; c -= k; k %= nf; k1 = k + 1 if k + 1 < nf else 0
     w00, w01, w10, w11 = (1-a)*(1-b), (1-a)*b, a*(1-b), a*b
@@ -51,8 +56,8 @@ def glow(E, x, y, z, r, t, sd, out):
     for e in range(E.shape[0]):
         if E[e, 0] == 1:
             wb = 0.7 * math.sin(az / 700.0 + side) * az * 0.03; w = E[e, 4] + E[e, 5] * az; d2 = ((x - wb)**2 + y * y) / (w * w)
-            if d2 > 14 or az < 4: continue
-            q = az / E[e, 6] - t; kn = 0.12 + 2.6 * max(gnoise(q, 3.7 + side * 11, 0.5, 0, sd + 700) + 0.25 * gnoise(q * 3.3, side * 5.1, d2, 0, sd + 701), 0.0)**1.3
+            if d2 > 9 or az < 4: continue
+            q = (az + 0.9 * w * d2) / E[e, 6] - t; kn = 0.05 + 3.4 * max(gnoise(q, 3.7 + side * 11, 0.5, 0, sd + 700) + 0.25 * gnoise(q * 3.3, side * 5.1, d2, 0, sd + 701), 0.0)**1.3
             a = math.exp(-d2) * kn / (w * w) * math.exp(-az / E[e, 7]) * (0.45 if side else 1.0)
         else:
             if az < 3: continue
@@ -77,12 +82,14 @@ def march(G, r0, dl, P, M, HT, J, jr0, jdl, opt, cst, nu3, white, star, KV, TT, 
             if d <= 0: continue
             s = math.sqrt(d); t = max(-b - s, 0.0); end = -b + s
             if end <= 0: continue
-            T[:] = 1.0; c[:] = 0.0; first = True; ns = 0
+            T[:] = 1.0; c[:] = 0.0; first = True; ns = 0; grow = 1.0
             while t < end and ns < 6000:
                 ns += 1; x, y, z = pos[0] + t*dx, pos[1] + t*dy, pos[2] + t*dz; r = math.sqrt(x*x + y*y + z*z) + 1e-6; sl = z / r; al = abs(sl)
                 far = 1.0 if al < 0.55 and r < P[RD] * 4 else 2.2
-                ds = q * far * dl * max(r, 0.7 * r0)
+                ds = q * far * grow * dl * max(r, 0.7 * r0)
                 if t < 60: ds = min(ds, 0.02 + 0.03 * t)                                             # close to the eye: finer
+                if E.shape[0] and E[0, 0] == 1:
+                    wj = E[0, 4] + E[0, 5] * abs(z); Rj = math.sqrt(x*x + y*y); ds = min(ds, max(0.4 * wj, 0.5 * (Rj - 3.2 * wj)))
                 if first: ds *= np.random.random(); first = False; t += ds; continue
                 tm = t + ds * (np.random.random() - 0.5) * 0.9; x, y, z = pos[0] + tm*dx, pos[1] + tm*dy, pos[2] + tm*dz; r = math.sqrt(x*x + y*y + z*z) + 1e-6; sl = z / r
                 t += ds
@@ -119,7 +126,8 @@ def march(G, r0, dl, P, M, HT, J, jr0, jdl, opt, cst, nu3, white, star, KV, TT, 
                     dt[b] = kt * ds
                     if dt[b] > 1e-6: w1 = -math.expm1(-dt[b]); c[b] += T[b] * em * (w1 / dt[b]) * ds; T[b] *= 1 - w1
                     else: c[b] += T[b] * em * ds
-                if max(T[0], T[1], T[2]) < 1e-3: T[:] = 0; break
+                grow = min(grow * 1.25, 2.6) if max(dt[0], dt[1], dt[2]) < 3e-4 else max(grow * 0.6, 1.0)       # thin air: longer steps
+                if max(T[0], T[1], T[2]) < 3e-3: T[:] = 0; break
             steps[jy] += ns
             for b in range(3): out[jy, ix, b] = c[b]; clear[jy, ix, b] = T[b]
     return out, clear, steps.sum() / (w * h)
@@ -164,7 +172,9 @@ class Scene:
         for k, v in base.items(): self.p[ID[k]] = v
         self.base = base; self.lum, self.teff, self.rim = lum, teff, rim; self.r0 = r0; self.dl = math.log(rmax / r0) / shape[0]; self.jets_t = jets_t
         if flow is not None:
-            f = np.load(os.path.join(HERE, 'cache', f'flow-{flow}.npz')); q = np.log(np.maximum(f['S'] / np.maximum(f['base'][:, None], 1e-3), 1e-3)); self.M = np.exp(np.minimum(q, 2.0)).astype('f4'); self.D = (f['D'] / np.maximum(f['base'][:, None], 1e-3)).astype('f4'); self.HT = f['T']; self.flow = f
+            f = np.load(os.path.join(HERE, 'cache', f'flow-{flow}.npz')); rc = f['rc']; b = rc**-1.0 * np.exp(-(rc / LIBRARY[flow].get('edge', 2.2))**2) + 2e-4    # the smooth disc, before any cavity
+            b = (b / b[np.argmin(abs(rc - 1))])[:, None]; q = f['S'] / np.maximum(b, 2e-3); wide = np.clip((rc[:, None] - 0.26) / 0.08, 0, 1) if not LIBRARY[flow].get('cavity') else 1
+            q = 1 + (q - 1) * wide * (lambda a: a * a * (3 - 2 * a))(np.clip((3.9 - rc[:, None]) / 1.6, 0, 1)); self.M = np.where(q > 3, 3 + 3 * np.tanh((q - 3) / 3), q).astype('f4'); self.D = np.minimum(f['D'] / np.maximum(b, 2e-3), 40).astype('f4'); self.HT = f['T']; self.flow = f
         else: self.M = np.ones((2, 2), 'f4'); self.D = self.M; self.HT = np.ones((1, 1), 'f4')
         self.ST = np.array(streams) if len(streams) else np.zeros((0, 4, 4))
         self.G = np.empty(shape + (4,), np.float32)
@@ -198,8 +208,13 @@ class Scene:
         for b, l in enumerate(um):
             tot = scatter_mc(rho, r, th, ph, optics(l), int(packets), 4, 11)[0]
             tot = np.stack([gaussian_filter(tot[..., k], (0.6, 0.5, 0.8), mode=('nearest', 'nearest', 'wrap')) for k in range(4)], -1)   # J in units of L / (4 pi au^2) / (4 pi) sterad
+            for q in range(4):                                                         # polar cells are slivers: share light around the pole
+                k = max(0.0, 1 - q / 4)
+                for a in (q, nt - 1 - q): tot[:, a] = tot[:, a] * (1 - k) + tot[:, a].mean(1, keepdims=True) * k
             j = np.maximum(tot[..., 0], 1e-12 * tot[..., 0].max()); out[..., 4*b] = np.log(j / (4 * math.pi) * 4 * math.pi)[:, ::-1]
             for k in range(3): out[..., 4*b+1+k] = (tot[..., k+1] / j)[:, ::-1]
+        # Packet noise must not become colour: the ratio of each band to the middle one is smoothed far more than the brightness.
+        for b in (0, 2): out[..., 4*b] = out[..., 4] + gaussian_filter(out[..., 4*b] - out[..., 4], (2.5, 1.5, 6), mode=('nearest', 'nearest', 'wrap'))
         self.jc[key] = out
         if self.verbose: print(f'many {um} {time.time() - t:.0f} s', flush=True)
         return out
@@ -233,8 +248,8 @@ class Scene:
         """Young planet: its own warm face plus a hot accretion spot and hydrogen light in the red, as flux x au^2 over white."""
         a = np.pi * (p.get('radius', 1.6) * 7.1492e7 / AU)**2; o = []
         for u in um:
-            nu = C * 1e6 / u; s = planck(nu, p.get('t', 1400.0)) + p.get('spot', 0.02) * planck(nu, 9000.0) + p.get('cpd', 60.0) * planck(nu, p.get('tcpd', 600.0))
-            s /= planck(nu, 5772.0); o.append(s + (p.get('halpha', 0.6) if 0.6 < u < 0.68 else 0))
+            nu = C * 1e6 / u; s = planck(nu, p.get('t', 1400.0)) + p.get('spot', 0.002) * planck(nu, 9000.0) + p.get('cpd', 60.0) * planck(nu, p.get('tcpd', 600.0))
+            s /= planck(nu, 5772.0); o.append(s + (p.get('halpha', 0.006) if 0.6 < u < 0.68 else 0))
         return np.array(o) * a
 
 
@@ -247,12 +262,12 @@ def splat(out, pts):
     return out
 
 
-def backdrop(cam, um, clear, seed=5, limit=14.0, density=1.0):
+def backdrop(cam, um, clear, seed=5, limit=17.5, density=1.0):
     """Invented stars with real counts and colours, fixed on the sky, dimmed by whatever dust lies in front, and a thin sky glow."""
     rng = np.random.default_rng(seed); n = int(9000 * 10**(0.45 * (limit - 6.5)) * density); th = 2 * cam.t; n = min(n, 9000000)
     # Draw only near the frame: a fixed sky in patches is the engine's job (camera-starfield.ts); here one draw per scene direction.
-    area = 4 * cam.t**2 * cam.h / cam.w; m = int(min(n / (4 * math.pi) * area, 14000)); m = max(m, 420)
-    V = limit + np.log10(rng.uniform(1e-6, 1, m)) / 0.45; T = np.clip(10**rng.normal(3.72, 0.13, m), 2700, 22000); x, y = rng.uniform(1, cam.w - 2, m), rng.uniform(1, cam.h - 2, m)
+    area = 4 * cam.t**2 * cam.h / cam.w; m = int(min(n / (4 * math.pi) * area, 14000)); m = max(m, int(1.1e-3 * cam.w * cam.h))
+    V = limit + np.log10(rng.uniform(1e-5, 1, m)) / 0.38; T = np.clip(10**rng.normal(3.72, 0.13, m), 2700, 22000); x, y = rng.uniform(1, cam.w - 2, m), rng.uniform(1, cam.h - 2, m)
     f = 6.8e-5 * 10**(-0.4 * (V + 26.74)); nu = [C * 1e6 / u for u in um]; ref = np.array([planck(k, 5772.0) for k in nu])
     col = np.array([[planck(k, t) for k in nu] for t in T]) / ref; col /= (np.array([planck(C * 1e6 / .55, t) for t in T]) / planck(C * 1e6 / .55, 5772.0))[:, None]
     out = np.zeros((cam.h, cam.w, 3)); f = f[:, None] * col / (cam.pix**2)
