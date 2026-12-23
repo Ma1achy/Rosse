@@ -50,7 +50,7 @@ def crust(x, y, z, P, caps, octv):
     bx = 1.5 * m * x - .5 * st; by = 1.5 * m * y; bz = 1.5 * m * z - .5 * ct          # dipole, 1 at the pole
     q = .6 * x - .64 * y + .48 * z; k = P[I_kq]; br = k * (1.5 * q * q - .5); bt = -k * q  # one quadrupole on its own axis
     bx += br * x + bt * (.6 - q * x); by += br * y + bt * (-.64 - q * y); bz += br * z + bt * (.48 - q * z)
-    n, tx, ty, tz = small_field(x, y, z, 700 + s, octv); a = P[I_small]
+    ml = .5 * m; n, tx, ty, tz = small_field(x - ml * st, y, z - ml * ct, 700 + s, octv); a = P[I_small]
     bx += a * (n * x + tx); by += a * (n * y + ty); bz += a * (n * z + tz)
     r = bx * x + by * y + bz * z; b2 = bx * bx + by * by + bz * bz; c2 = r * r / max(b2, 1e-9); fl = P[I_Tq]**4
     t4 = P[I_Tp]**4 * (fl + (1 - fl) * c2) * min(b2 + .12, 2.2)**.35
@@ -76,32 +76,14 @@ def flame(x, y, z, P, t0):
     a = P[I_fl_lon]; b = P[I_fl_lat]; ix = np.cos(b) * np.cos(a); iy = np.cos(b) * np.sin(a); iz = np.sin(b); c = x * ix + y * iy + z * iz; d = np.arccos(min(max(c, -1.), 1.))
     v = P[I_fl_vort]
     # eddies: position displaced twice, stronger away from the equator where the Coriolis force acts
-    cor = .25 + .75 * abs(z); wx = noise(x * 5, y * 5, z * 5 + .1 * P[I_t], 41) * .10 * v * cor; wy = noise(x * 5 + 7, y * 5, z * 5 + .1 * P[I_t], 42) * .10 * v * cor; wz = noise(x * 5, y * 5 + 7, z * 5, 43) * .05 * v
-    X = x + wx; Y = y + wy; Z = z + wz; X += .035 * v * noise(X * 14, Y * 14, Z * 14, 44); Y += .035 * v * noise(X * 14 + 5, Y * 14, Z * 14, 45); Z += .025 * v * noise(X * 14, Y * 14 + 5, Z * 14, 46)
+    cor = .25 + .75 * abs(z); wx = noise(x * 3.4, y * 3.4, z * 3.4 + .1 * P[I_t], 41) * .07 * v * cor; wy = noise(x * 3.4 + 7, y * 3.4, z * 3.4 + .1 * P[I_t], 42) * .07 * v * cor; wz = noise(x * 3.4, y * 3.4 + 7, z * 3.4, 43) * .04 * v
+    X = x + wx; Y = y + wy; Z = z + wz; X += .010 * v * noise(X * 14, Y * 14, Z * 14, 44); Y += .010 * v * noise(X * 14 + 5, Y * 14, Z * 14, 45); Z += .008 * v * noise(X * 14, Y * 14 + 5, Z * 14, 46)
     edge = .11 * fbm(X * 3.2, Y * 3.2, Z * 3.2, 47, 5, .6) + .05 * fbm(X * 13, Y * 13, Z * 13, 48, 4, .6); s = P[I_fl_ang] - d + edge          # > 0 where burnt
     if s < -.25: return t0
-    tex = fbm(X * 9, Y * 9, Z * 22, 49, 6, .62); fil = ridge(X * 7, Y * 7, Z * 13, 50, 4, .6)
+    tex = .8 * fbm(X * 6, Y * 6, Z * 12, 49, 7, .68) + .5 * fbm(X * 2, Y * 2, Z * 9, 52, 3, .5); fil = ridge(X * 6, Y * 6, Z * 8, 50, 4, .6)
     head = np.exp(-max(s, 0.) / .10) * (.75 + .9 * fil); cool = (1 + max(s, 0.) * P[I_fl_cool])**-.32
     t = P[I_fl_T] * (cool * (1 + .11 * tex) + .22 * head); w = smooth(-.035, .02, s + .03 * tex); pre = np.exp(min(s, 0.) / .05) * .25
     return (t0**4 * (1 - w) + (t * (w + pre * (1 - w)))**4)**.25
-
-
-# ---- turbulence that shears but never winds up ------------------------------------------------------------------------
-@jit
-def shear(x, y, z, r, om, t, f, octv, gain, seed, life):
-    """Noise carried by a differentially turning flow, unit variance, at any t with no history. Rings of 0.35 in ln r and
-    two overlapping lifetimes each; weights sin and cos keep the variance constant. `om` is the angular speed at r = 1."""
-    w = .35; q = np.log(r) / w; i = np.floor(q); fr = q - i; out = 0.
-    for a in range(2):
-        ring = i + a; wr = np.cos(fr * np.pi / 2) if a == 0 else np.sin(fr * np.pi / 2)
-        if wr < .02: continue
-        rc = np.exp(ring * w); T = life * 2 * np.pi / (om * rc**-1.5); ph0 = rnd(int(ring), 5, 7, seed)
-        for m in range(2):
-            u = t / T + ph0 + .5 * m; k = np.floor(u); u -= k; wt = np.sin(np.pi * u)
-            if wt < .02: continue
-            sd = seed + int(hash3(int(ring), int(k), m, seed) & np.uint32(0xffff)); an = -om * (r**-1.5) * (u + .35) * T + 6.283 * rnd(int(ring), int(k), m + 9, seed)
-            c = np.cos(an); s = np.sin(an); X = (c * x - s * y) / rc; Y = (s * x + c * y) / rc; out += wr * wt * fbm(X * f, Y * f, z, sd, octv, gain)
-    return out
 
 
 # ---- media ------------------------------------------------------------------------------------------------------------
@@ -148,12 +130,12 @@ def media(x, y, z, r, kx, ky, kz, ds, P, tab, out):
         al += a_; s0 += a_ * q0; s1 += a_ * q1; s2 += a_ * q2
     if P[I_fb_on] > 0 and r < P[I_fb_L] * 1.6:
         dp = phm - P[I_fb_phi]; dp -= 6.2831853 * np.floor(dp / 6.2831853 + .5); fx = np.cos(phm); fy = np.sin(phm); sl = mu * 1.2
-        n = fbm(fx * 5 + .4 * L, fy * 5, L * 2.2 + 9 * t, 91, 5, .6); n2 = fbm(fx * 17, fy * 17, L * 7, 93, 5, .66)
-        body = 1 - L / P[I_fb_L] * (1 + .10 * n + .05 * n2) - (dp / P[I_fb_w])**4 * .8; q = body / .05
+        n = fbm(fx * 5 + .4 * L, fy * 5, L * 2.2 + 9 * t, 91, 5, .6); n2 = .6 * fbm(fx * 14, fy * 14, L * 7, 93, 5, .6) + .8 * fbm(x * 5, y * 5, z * 5 + 6 * t, 95, 5, .6)
+        body = 1 - L / P[I_fb_L] * (1 + .045 * n + .02 * n2) - (dp / P[I_fb_w])**4 * .8; q = body / .085
         if q > -6:
-            f = 1 / (1 + np.exp(-3 * q)); a_ = 26. * f; T = P[I_fb_T] * (1 + .11 * n + .13 * n2) * (1 + .5 * min(max(body, 0.), .5)) * (.72 + .42 * (1 / r)**1.5); g = np.sqrt(1 - 2 * M / r)
+            f = 1 / (1 + np.exp(-3 * q)); a_ = 26. * f; T = P[I_fb_T] * (1 + .07 * n + .09 * n2) * (1 + .5 * min(max(body, 0.), .5)) * (.72 + .42 * (1 / r)**1.5); g = np.sqrt(1 - 2 * M / r)
             q0, q1, q2 = light(tab, g * T); al += a_; s0 += a_ * q0; s1 += a_ * q1; s2 += a_ * q2
-            hal = np.exp(-max(-body, 0.) / .22) * (1 - f) * np.exp(.9 * n2) * .10; al += hal * .2; j0 += hal * q0; j1 += hal * q1; j2 += hal * q2   # pairs leaking off, scattering the same light
+            hal = np.exp(-max(-body, 0.) / .22) * (1 - f) * np.exp(.9 * n2) * .40; al += hal * .2; j0 += hal * q0; j1 += hal * q1; j2 += hal * q2   # pairs leaking off, scattering the same light
     if P[I_j_closed] > 0 or P[I_j_open] > 0:
         fx = np.cos(phm); fy = np.sin(phm); sg = 1. if mu > 0 else -1.
         if P[I_j_closed] > 0 and L < P[I_Rlc]:
@@ -223,6 +205,9 @@ def _row(iy, img, see, cam, w, h, spp, P, caps, tab, gal, rmed, octv, skydiff):
                 an = -2 * np.pi * ((P[I_spin] * (P[I_t] - (dt - np.sqrt(x0 * x0 + y0 * y0 + z0 * z0) + 1) / P[I_light_c])) % 1.0); co = np.cos(an); si = np.sin(an); X = co * x - si * y; Y = si * x + co * y
                 T = crust(X, Y, z, P, caps, octv)
                 if P[I_fl_on] > 0: T = flame(X, Y, z, P, T)
+                if P[I_fb_on] > 0:                                                                                     # crust lit by the fireball beside it
+                    fa = P[I_fb_phi]; R_ = .62 * P[I_fb_L]; fx = R_ * np.cos(fa); fy = R_ * np.sin(fa); fX = np.cos(P[I_tilt]) * fx; fZ = -np.sin(P[I_tilt]) * fx; ex = fX - X; ey = fy - Y; ez = fZ - z; e2 = ex * ex + ey * ey + ez * ez
+                    mm = (ex * X + ey * Y + ez * z) / np.sqrt(e2); T = (T**4 + (P[I_fb_T] * .80)**4 * max(mm + .15, 0.) / (e2 + .5))**.25
                 l0, l1, l2 = light(tab, T * D * q); ld = 1 + P[I_ld] * (.42822 + .92236 * mu - .085751 * mu * mu - 1); c0 += tr * ld * l0; c1 += tr * ld * l1; c2 += tr * ld * l2
             elif tr > .002:
                 k3 = 0.

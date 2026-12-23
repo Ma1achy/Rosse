@@ -79,6 +79,24 @@ def smooth(a, b, x):
     t = min(max((x - a) / (b - a), 0.0), 1.0); return t * t * (3 - 2 * t)
 
 
+# ---- turbulence that shears but never winds up ------------------------------------------------------------------------
+@jit
+def shear(x, y, z, r, om, t, f, octv, gain, seed, life):
+    """Noise carried by a differentially turning flow, unit variance, at any t with no history. Rings of 0.35 in ln r and
+    two overlapping lifetimes each; weights sin and cos keep the variance constant. `om` is the angular speed at r = 1."""
+    w = .35; q = np.log(r) / w; i = np.floor(q); fr = q - i; out = 0.
+    for a in range(2):
+        ring = i + a; wr = np.cos(fr * np.pi / 2) if a == 0 else np.sin(fr * np.pi / 2)
+        if wr < .001: continue
+        rc = np.exp(ring * w); T = life * 2 * np.pi / (om * rc**-1.5); ph0 = rnd(int(ring), 5, 7, seed)
+        for m in range(2):
+            u = t / T + ph0 + .5 * m; k = np.floor(u); u -= k; wt = np.sin(np.pi * u)
+            if wt < .001: continue
+            sd = seed + int(hash3(int(ring), int(k), m, seed) & np.uint32(0xffff)); an = -om * (r**-1.5) * (u + .35) * T + 6.283 * rnd(int(ring), int(k), m + 9, seed)
+            c = np.cos(an); s = np.sin(an); X = (c * x - s * y) / rc; Y = (s * x + c * y) / rc; out += wr * wt * fbm(X * f, Y * f, z, sd, octv, gain)
+    return out
+
+
 # ---- spectra ----------------------------------------------------------------------------------------------------------
 LT0, LT1, NT = 2.7, 10.5, 1600
 _lt = np.linspace(LT0, LT1, NT)
@@ -157,7 +175,7 @@ def milky(dx, dy, dz, g, out):
     disc = np.exp(-abs(w) / (.085 + .10 * core**6)) * (.45 + .9 * core**2 + 2.4 * np.exp(-(1 - x) * 9))
     cloud = np.exp(.55 * fbm(x * 5, y * 5, z * 8, 72, 5, .6)); halo = .035
     dust = max(0., fbm(x * 4.2 + 3, y * 4.2, z * 9, 73, 6, .6) + 1.15 - abs(z + .012) * 17)
-    a = 1.5 * dust * np.exp(-abs(z) * 9); v = 38 * (disc * cloud + halo)
+    a = 1.5 * dust * np.exp(-abs(z) * 9); v = 150 * (disc * cloud + halo)
     out[0] = v * 1.10 * np.exp(-a * .78); out[1] = v * 1.0 * np.exp(-a); out[2] = v * .92 * np.exp(-a * 1.28)
 
 
@@ -172,7 +190,7 @@ class Camera:
 
 
 # ---- detector ---------------------------------------------------------------------------------------------------------
-def glare_kernel(h, w, wings=.20, r0=1.8, slope=2.25, haze=.02):
+def glare_kernel(h, w, wings=.25, r0=1.8, slope=2.25, haze=.03):
     """Telescope or eye spread: a one-pixel core, `wings` of the light in a halo falling as r^-slope, and a wide haze.
     The published eye spread falls as theta^-3 near and theta^-2 far; 2.4 is a middle value. Sums to 1 on the padded grid."""
     y = np.minimum(np.arange(h), h - np.arange(h))[:, None]; x = np.minimum(np.arange(w), w - np.arange(w))[None]; r2 = (x * x + y * y).astype(float)
