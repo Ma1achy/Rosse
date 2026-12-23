@@ -4,12 +4,14 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { type Setup, MEADOW, scene } from './scenes.ts';
 import { Breeze } from './sway.ts';
 import { gentle, planet } from './sites.ts';
+import { SPECIES } from './species.ts';
 import { wood } from './place.ts';
 import { type V3, clamp, mix, smooth } from './kit.ts';
 const [out, kind, count] = [process.argv[2]!, process.argv[3]!, +process.argv[4]!], opt = Object.fromEntries(process.argv.slice(5).map(x => x.split('='))) as Record<string, string>, N = count, here = import.meta.dirname; mkdirSync(out, { recursive: true });
 let make: (f: number) => Setup;
 if (kind === 'wind') {
-  const site = gentle(23, { T: 12, wet: 0.5, relief: 2.6, cover: 0.85, open: 0.12, patch: 170 }), first = scene({ site, trees: ['oak', 'birch', 'willow'], herbs: [], open: 38, eye: [6, -4], high: 1.1, to: [100, 7], reach: 60 }), e = first.view.eye as number[], b = new Breeze({ mean: 7.5, size: 260, cell: 5, centre: [e[0]! - 10, e[1]! + 50], seed: 5 }), at = (x: number, y: number, t: number) => b.at(x, y, t), stems = wood(site, ['oak', 'birch', 'willow'], e[0]! - 260, e[1]! - 60, e[0]! + 260, e[1]! + 330, { bushes: ['hazel'], about: [e[0]!, e[1]!, 90] });
+  const site = gentle(23, { T: 12, wet: 0.5, relief: 2.6, cover: 0.85, open: 0.12, patch: 170 }), first = scene({ site, trees: ['oak', 'birch', 'willow'], herbs: [], open: 38, eye: [6, -4], high: 1.1, to: [100, 7], reach: 60 }), e = first.view.eye as number[], b = new Breeze({ mean: 7.5, size: 260, cell: 5, centre: [e[0]! - 10, e[1]! + 50], seed: 5 }), at = (x: number, y: number, t: number) => b.at(x, y, t), stems = wood(site, ['oak', 'birch', 'willow'], e[0]! - 260, e[1]! - 60, e[0]! + 260, e[1]! + 330, { bushes: ['hazel'], about: [e[0]!, e[1]!, 90] }).filter(s => Math.hypot(s.x - e[0]!, s.y - e[1]!) > (s.bush ? 9 : 20));
+  for (const [n, deg, d, age] of [['birch', 84, 17, 0.55], ['willow', 118, 27, 0.8], ['pine', 101, 36, 0.8], ['birch', 78, 24, 0.8]] as const) { const a = deg * Math.PI / 180, x = e[0]! + d * Math.cos(a), y = e[1]! + d * Math.sin(a), S = SPECIES[n]!; stems.push({ x, y, z: site.at(x, y).z, S, age, crowd: 0, side: [0, 0, 0], lean: 0, yaw: 0, id: deg * 77, R: S.R * age ** 0.7, bush: false }); }
   make = f => ({ site, trees: ['oak', 'birch', 'willow'], herbs: MEADOW, eye: [e[0]!, e[1]!], at: [e[0]!, e[1]!, e[2]!], high: 1.1, to: [100, 7], reach: 250, herb: 62, stems, near: [48, 80, 130], stones: 0, wind: { at, t: 20 + f / 24 }, view: { sun: [165, 34], fov: 62 } });
 } else {
   // from the air to the foot of a tree: height falls by the same share each second
