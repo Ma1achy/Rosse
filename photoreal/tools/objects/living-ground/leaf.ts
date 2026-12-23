@@ -11,11 +11,11 @@ export function half(s: LeafSpec, v: number): number {
   const b = (p: number, q: number) => { const m = p / (p + q); return v ** p * (1 - v) ** q / (m ** p * (1 - m) ** q); }, n = s.lobes ?? 0, d = s.deep ?? 0;
   switch (s.shape) {
     case 'ovate': return b(0.55, 0.95) * (n ? 1 - d * (v * n * 2 % 1) : 1); case 'lance': return b(0.6, 1.1); case 'obovate': return b(1.1, 0.42); case 'round': return Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)); case 'triangle': return (v < 0.22 ? Math.sqrt(v / 0.22) : ((1 - v) / 0.78) ** 0.95) * (n ? 1 - d * (v * n * 2 % 1) : 1);
-    case 'lobed': { const e = b(0.95, 0.42), w = v * n - 0.25, f = 0.5 + 0.5 * Math.cos(TAU * w); return e * (1 - d + d * f ** 0.7); } case 'linear': return Math.min(1, v * 8 + 0.4) * (1 - v ** 3); case 'petal': return b(1.0, 0.3); default: return b(0.5, 0.5);
+    case 'lobed': { const e = b(0.95, 0.42), w = v * n - 0.25, f = 0.5 + 0.5 * Math.cos(TAU * w); return e * (1 - d * (v > 0.93 ? 0.3 : 1) * (1 - f ** 0.45)); } case 'linear': return Math.min(1, v * 8 + 0.4) * (1 - v ** 3); case 'petal': return b(1.0, 0.3); default: return b(0.5, 0.5);
   }
 }
 /** Rows of the blade at a level: 0 whole, 1 four triangles, 2 two triangles. */
-const ROWS = (s: LeafSpec, level: number) => level ? (level === 1 ? 2 : 1) : s.shape === 'lobed' ? 4 * (s.lobes ?? 4) : s.lobes ? 2 * s.lobes : s.shape === 'linear' ? 6 : 6;
+const ROWS = (s: LeafSpec, level: number) => level ? (level === 1 ? 2 : 1) : s.shape === 'lobed' ? 7 * (s.lobes ?? 4) : s.lobes ? 2 * s.lobes : s.shape === 'linear' ? 6 : 6;
 /** Mean of `half` over the length, by which a simple blade must be narrowed to keep the area. */
 export function fill(s: LeafSpec): number { let a = 0; for (let i = 0; i < 64; i++) a += half(s, (i + 0.5) / 64) / 64; return a; }
 /** Puts one leaf at m: z along the leaf, x its upper face. k scales it. */
@@ -43,8 +43,8 @@ function feather(M: Mesh, s: LeafSpec, m: Affine, mat: number, k: number, col: V
 export function blade(M: Mesh, s: LeafSpec, m: Affine, mat: number, col: V3, n: number, open = 1): void { const C = s.curl ?? 0; let a = -1, b = -1; for (let i = 0; i <= n; i++) { const v = i / n, q = C * v, z = C > 1e-3 ? s.L * Math.sin(q) / C : s.L * v, x = C > 1e-3 ? -s.L * (1 - Math.cos(q)) / C : 0, w = s.W / 2 * (n === 1 ? (i ? 0.25 : 1) : Math.max(half(s, Math.min(Math.max(v, 0.06), 0.999)), i === 0 ? 0.35 : 0)), N: V3 = [Math.cos(q), 0, Math.sin(q)], nn: V3 = unit([m[0]! * N[0] + m[2]! * N[2], m[4]! * N[0] + m[6]! * N[2], m[8]! * N[0] + m[10]! * N[2]]), c = M.vert(at(m, [x, -w, z]), nn, -1, v, col, open), d = M.vert(at(m, [x, w, z]), nn, 1, v, col, open); if (i) { M.tri(a, b, d, mat); M.tri(a, d, c, mat); } a = c; b = d; } }
 /** Lobes spread like a hand (maple): one ring of points round the stalk's end. */
 function fan(M: Mesh, s: LeafSpec, m: Affine, mat: number, k: number, col: V3, level: number, open: number): void {
-  const L = s.L * k / 1.6, n = s.lobes ?? 5, d = s.deep ?? 0.5, q = level ? 6 : n * 6, st = (s.stalk ?? 0.5) * L, C = s.curl ?? 0.4, c0 = M.vert(at(m, [0, 0, st]), unit([m[0]!, m[4]!, m[8]!]), 0, 0, col, open), ring: number[] = [];
-  for (let i = 0; i <= q; i++) { const a = -2.55 + 5.1 * i / q, f = level ? 0.80 : 1 - d * (1 - Math.abs(Math.cos((a / 5.1 * n) * Math.PI)) ** 0.8) + (i % 2 ? 0.05 : 0), r = L * f * (0.55 + 0.45 * Math.cos(a / 2) ** 1.2) * (level ? 0.9 : 1), y = r * Math.sin(a) * s.W / s.L, z = st + r * Math.cos(a), b = (r / L) ** 2; ring.push(M.vert(at(m, [-C * 0.35 * L * b + 0.12 * L * Math.abs(Math.sin(a)) * (s.fold ?? 0.3), y, z]), unit([m[0]! + 0.5 * C * b * m[2]!, m[4]! + 0.5 * C * b * m[6]!, m[8]! + 0.5 * C * b * m[10]!]), y / L, (z - st) / L, col, open)); }
+  const L = s.L * k / 1.6, n = s.lobes ?? 5, d = s.deep ?? 0.5, q = level ? 6 : n * 8, st = (s.stalk ?? 0.5) * L, C = s.curl ?? 0.4, c0 = M.vert(at(m, [0, 0, st]), unit([m[0]!, m[4]!, m[8]!]), 0, 0, col, open), ring: number[] = [];
+  for (let i = 0; i <= q; i++) { const a = -2.55 + 5.1 * i / q, f = level ? 0.80 : 1 - d * Math.min(1, 1.3 * Math.abs(((a / 5.1 * n + 50.5) % 1) * 2 - 1)) ** 0.8 * (1 + (i % 2 ? 0.14 : 0)), r = L * f * (0.55 + 0.45 * Math.cos(a / 2) ** 1.2) * (level ? 0.9 : 1), y = r * Math.sin(a) * s.W / s.L, z = st + r * Math.cos(a), b = (r / L) ** 2; ring.push(M.vert(at(m, [-C * 0.35 * L * b + 0.12 * L * Math.abs(Math.sin(a)) * (s.fold ?? 0.3), y, z]), unit([m[0]! + 0.5 * C * b * m[2]!, m[4]! + 0.5 * C * b * m[6]!, m[8]! + 0.5 * C * b * m[10]!]), y / L, (z - st) / L, col, open)); }
   for (let i = 0; i < q; i++) M.tri(c0, ring[i]!, ring[i + 1]!, mat);
 }
 
