@@ -80,7 +80,7 @@ The nine tests of the joined world that were there before still pass.
 - *Large covers* (a planet filling half the sky) keep the true place and curve of their nearest edge.
 - *Stretched star*: a shear and scale turn its ellipse into the circle and keep level strips level; covers become ellipses, which are native here because leaves are ellipses.
 
-**How shares are joined.** Moons, planets, stars, ridge and leaves: exactly, strip by strip. Cloud and rings: by product, exact while they are even across the disc; a hard cloud edge across the disc is right in the *picture*, pixel by pixel, but the *light on the ground* takes the cloud's mean there. With more than 22 leaves the widest are kept and the rest dim evenly.
+**How shares are joined.** Moons, planets, stars, ridge and leaves: exactly, strip by strip. Cloud and rings: by product, exact while they are even across the disc; a hard cloud edge across the disc is right in the *picture*, pixel by pixel, but the *light on the ground* takes the cloud's mean there. The reference joins up to 96 covers. The shader joins 24; if it keeps the widest 22 and lets the rest dim evenly, forty leaves come out at 0.25 of the disc where 0.35 is right (MEASURED): **29 % too dark**. So under tall trees the crown's own mean share must take over before the list overflows.
 
 **Planet with air as cover** (`Veil`): each ray grazing the planet is bent and dimmed; its light lands in bins of true angle, so the bright caustic in the shadow's middle stays finite. The star's width is summed on reading. Colour of the red moon and the ring of light round the Earth come from the same rows.
 
@@ -152,7 +152,7 @@ A strip with one cover is about 70 additions and multiplications, two square roo
 
 ## 9. Tests
 
-`cargo test --release` in `many-suns` (19) and `one-world/world` (13); `node --test tests/wgsl.test.mjs`.
+`cargo test --release` in `many-suns` (20) and `one-world/world` (13); `node --test tests/wgsl.test.mjs`.
 
 Total equals the sum of single suns, in the list exactly and in a marched frame to 0.4 %; order changes nothing; twins equal one of double light; no jump at any contact; ring, total or dot from distances; night side exactly dark; half-shadow 3 369 km wide against 3 374 by geometry; 1 to 12 lux at mid-totality; pair's dip equals hidden area times brightness there; stretched star; ring gap blurs with distance; presets last; Earth's heat.
 
@@ -167,6 +167,7 @@ Small pictures of every round are in `rounds/` on the image branch. Compared wit
 | 3, first full size | Bead of light one pixel wide with no flare; telephoto frames brown; moon's shadow on dark sea | Inner blur of a long lens added (`tele`), balance set for a low sun, shadow moved on to cloud |
 | 4 | From orbit the camera metered the shadow and burnt out the planet; ring of light round the Earth plain white; circles drawn round the moon's craters | Meter rule changed with height; ring exposed for its colour; crater rims broken up |
 | 5 | Comb lines in far cloud behind the ridge at 5 degrees of view; ridge did not cut the disc; hard edge on the orange sun | Clear evening, lower sun, lens blur |
+| 6 | Leaf floor in an eclipse showed no crescents | Taller trees, so that gaps are small against the sun's image; all leaves joined |
 
 **What still gives it away**
 

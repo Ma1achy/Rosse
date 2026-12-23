@@ -39,7 +39,8 @@ impl Bite {
 /// Integrals along a strip from its middle to x: of 1, mu and mu^2. h2 = 1 - y^2.
 #[inline] fn run(x: f32, h2: f32) -> [f32; 3] { let h = h2.max(1e-12).sqrt(); let x = x.clamp(-h, h); [x, 0.5 * (x * (h2 - x * x).max(0.).sqrt() + h2 * (x / h).clamp(-1., 1.).asin()), h2 * x - x * x * x / 3.] }
 #[inline] fn bright(m: [f32; 3], l: &Limb, i: usize) -> f32 { (1. - l.a[i] - l.b[i]) * m[0] + (l.a[i] + 2. * l.b[i]) * m[1] - l.b[i] * m[2] }
-pub const MOST: usize = 24;
+/// Covers joined at once. The shader takes 24; the reference more, so that what the shader leaves out can be seen.
+pub const MOST: usize = 96;
 /// What one strip loses to the covers: stretches sorted and joined, then the three integrals over what is hidden.
 #[inline] fn hidden(y: f32, bites: &[Bite]) -> [f32; 3] {
     let h2 = 1. - y * y; if h2 <= 0. { return [0.; 3] } let h = h2.sqrt(); let mut s = [(0f32, 0f32); MOST]; let mut n = 0;
