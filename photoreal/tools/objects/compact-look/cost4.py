@@ -16,7 +16,7 @@ def curve(name, runs):
 def binary(name, **k):
     s, c, wt, stops, _ = VIEWS3[name]; s = s(**k.pop('make', {})); c = c(); w = light(EYE, wt)[1]
     def go(rows=None, shift=0., **p):
-        if rows: s.skin = None; o = s._skin; s._skin = lambda nv=1024: o(rows)
+        if rows: s.skin = None; s._skin = lambda nv=1024: System._skin(s, rows)
         if shift: c.eye = c.eye + shift * c.f      # other random numbers along every ray
         s.set(**p); im = s.render(c, 2, None, 0.); return show3(im, w, stops, DAY, c, 0), 'steps %.0f, in gas %.0f' % s.steps
     return go

@@ -27,8 +27,8 @@ def show3(im, w, stops, wb, c, glare=1., keep=.62):
 VIEWS3 = dict(
     nova_mid=(nova, lambda: view(3.0, 62, -62, 38), 6000, 2.2, 'Dwarf nova in outburst, by eye, daylight white: white dwarf 0.81, companion 0.55 solar masses, 6.6 hour orbit'),
     nova_near=(nova, lambda: view(1.05, 58, 62, 52, (.12, .06, 0)), 6000, .4, 'The same disc from above: two spiral waves raised by the companion, hot blue centre, cooler rim'),
-    nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 4600, 1.5, 'The companion: K dwarf of 4500 K, spun up to a 6.6 hour turn, its near face heated by the disc'),
-    donor_near=(nova, lambda: view(.30, 78, -104, 50, (.72, 0, -.10)), 5200, .8, 'Above the nose of the companion: weak gravity there swells the granules'),
+    nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 4600, 1.5, 'The companion: K dwarf of 4100 K, spun up to a 6.6 hour turn, its near face heated by the disc'),
+    donor_near=(nova, lambda: view(.30, 78, -104, 50, (.72, 0, -.10)), 5200, .8, 'Above the nose of the companion: the heated gas of the near side, its true granules and the edge of the hot face'),
     quiet_mid=(quiet, lambda: view(3.0, 62, -62, 38), 5200, 1.8, 'The same system between outbursts: a cool, thin disc and the bright spot where the stream lands'),
     polar_mid=(polar, lambda: view(2.1, 72, -70, 42, (.42, 0, 0)), 4300, 1.6, 'Magnetic white dwarf with no disc: the field catches the stream and leads it to the poles'),
 )

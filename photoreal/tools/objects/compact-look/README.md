@@ -1,6 +1,6 @@
 # Neutron stars and feeding binaries, drawn (CPU reference)
 
-Newest design and sources: `photoreal/docs/objects/compact-look-3.md` (third pass). Earlier: `photoreal/docs/objects/compact-look-2.md` (second pass) and `compact-look.md` (first). Needs Python 3.10+, NumPy, SciPy, Numba, Pillow and g++; ffmpeg for clips. Kernels are compiled on first use.
+Newest design and sources: `photoreal/docs/objects/compact-look-4.md` (fourth pass). Earlier: `compact-look-3.md` (third), `photoreal/docs/objects/compact-look-2.md` (second pass) and `compact-look.md` (first). Needs Python 3.10+, NumPy, SciPy, Numba, Pillow and g++; ffmpeg for clips. Kernels are compiled on first use.
 
 | File | What | Exact or approximate |
 |---|---|---|
