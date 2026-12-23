@@ -173,7 +173,7 @@ One picture of each family was judged once: school 6, whale 5, herd 4, waterhole
 
 ## 9. Tests
 
-`cargo test --release` in `animals/`: 21 tests (14 on bodies, 7 on life). They check, among others: planted hooves do not slide; the gallop does not fall; the skin has no holes in four builds; the fish wave matches its law; members of a group keep apart when settled; numbers and rarity; `animals` off on a world without oxygen. Two gaps: the hoof test skips the last fifth or so of a stance and moments a leg cannot reach; no test yet covers the later push that keeps drawn fish apart, or the look of anything. The plant job's 31 tests still pass with the changed tracer.
+`cargo test --release` in `animals/`: 22 tests (15 on bodies, 7 on life). They check, among others: planted hooves do not slide; the gallop does not fall; the skin has no holes in four builds; the fish wave matches its law; members of a group keep apart when settled, and bodies squeezed together by a diver are spread again; numbers and rarity; `animals` off on a world without oxygen. Two gaps: the hoof test skips the last fifth or so of a stance and moments a leg cannot reach; no test covers the look of anything. The plant job's 31 tests still pass with the changed tracer.
 
 `levels.py` measures how well the levels of detail agree (section 5).
 

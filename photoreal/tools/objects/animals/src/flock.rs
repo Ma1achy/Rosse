@@ -20,5 +20,9 @@ impl Group {
     fn dir(&self, t: f32) -> V { ((self.path)(t + 0.05) - (self.path)(t - 0.05)).unit() }
     pub fn member(&self, i: usize, t: f32) -> Member { let h = 0.08; let (a, b, c) = (self.place(i, t - h), self.place(i, t), self.place(i, t + h)); Member { at: b, vel: (c - a) * (0.5 / h), acc: (c - b * 2.0 + a) * (1.0 / (h * h)) } }
 }
+/// No body may reach into the next: each stands off its neighbours, `long` ahead and behind, `beside` at the side. A plain function of the places, so it holds at any moment asked for.
+pub fn apart(all: &mut [Member], long: f32, beside: f32) { for _ in 0..12 { let at: Vec<V> = all.iter().map(|m| m.at).collect(); let near = neighbours(&at, long, 14); for i in 0..all.len() { let f = all[i].vel.unit(); let mut push = V::all(0.0); for &j in &near[i] { let e = closeness(at[i] - at[j as usize], f, long, beside); if e < 1.0 { let d = at[i] - at[j as usize]; let w = d - f * d.dot(f) + V(0.0, 0.0, if i < j as usize { 0.004 } else { -0.004 }); push += w.unit() * (beside * 0.35 * (1.0 - e)); } } all[i].at = at[i] + push; } } }
+/// 1 where two bodies just touch their shared share of water, 0 where they coincide.
+pub fn closeness(d: V, f: V, long: f32, beside: f32) -> f32 { let a = d.dot(f); let s = d - f * a; ((a / long).powi(2) + s.dot(s) / (beside * beside)).sqrt() }
 /// Axes of a body moving along vel and leaning into its turn: forward, left, up. `lean` 1 = a bird that must bank to turn, 0 = none.
 pub fn heading(m: &Member, lean: f32, grav: f32) -> [V; 3] { let f = m.vel.unit(); let side = m.acc - f * m.acc.dot(f); let up = (V(0.0, 0.0, grav) + side * lean); let up = (up - f * up.dot(f)).unit(); [f, up.cross(f).unit(), up] }
