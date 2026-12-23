@@ -1,5 +1,5 @@
 """Frames of a clip; finished frames are kept, so the same line goes on after a stop. python clip.py OUT jobs/NAME.json [seconds]. Exit 7: run it again.
-Keys: name, view, frames, dt (GM/c^3 of disc time a frame), daz (degrees the camera goes round in all), dinc, w, ss, disc, scene, shoot, state, dev. Exposure is held from frame 0."""
+Keys: name, view, frames, dt (GM/c^3 of disc time a frame), daz (degrees the camera goes round in all), dinc, w, ss, disc, scene, shoot, state, dev, band, fine, edge. Exposure is held from frame 0."""
 import json, os, sys, time
 import numpy as np
 from PIL import Image
@@ -14,7 +14,10 @@ def main(out, job, limit=1e9):
         if time.time() - t0 > float(limit): sys.exit(7)
         if sc is None or p.get('dt', 0): sc = X.Scene(disc, t=1e5 + p.get('dt', 0) * i, **p.get('scene', {}))
         v = dict(S.VIEWS[p['view']] if isinstance(p['view'], str) else p['view']); eye = X.orbit_eye(v.pop('dist'), v.pop('inc') + p.get('dinc', 0) * np.sin(2 * np.pi * i / N), v.pop('az', 90.) + p.get('daz', 0) * i / N)
-        cam, (im, tr, D, rec, cn) = sc.shoot(eye, w=w, h=w * 9 // 16, ss=p.get('ss', 1), **v, **p.get('shoot', {}))
+        h = w * 9 // 16; b = p.get('band'); cuts = [0, h] if not b else [0, int(b[0] * h), int(b[1] * h), h]; parts = []
+        for n, (y0, y1) in enumerate(zip(cuts, cuts[1:])):      # band: rows (shares of the height) that get the settings in `fine`: where thin filaments cross in front, long steps hit or miss them and leave grain
+            cam, x = sc.shoot(eye, w=w, h=h, ss=p.get('ss', 1), rows=(y0, y1), **v, **{**p.get('shoot', {}), **(p.get('fine', {}) if n == 1 else {})}); parts.append(x)
+        im, tr, D = (np.concatenate([x[k] for x in parts]) for k in range(3))
         if p.get('edge', 4):                             # more rays on the photon ring and hard edges, or it shows as beads
             q = X.edges(im, S.tone(im, p)['exposure'], most=.02); x = sc.shoot(eye, w=w, h=w * 9 // 16, ss=p.get('edge', 4), todo=q, **v, **p.get('shoot', {}))[1]; im[q] = x[0][q]; tr[q] = x[1][q]
         e = f'{d}/exposure.json'

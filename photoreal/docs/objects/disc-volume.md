@@ -81,7 +81,8 @@ heat and carries in the correction it had at that orbit.
 round had blue-white rings close to the hole for this reason. A test now covers it. (2) X-ray pictures read the surface law fitted for visible light, which breaks near 5e6 K; they now read the X-ray one (`window`).
 
 **Clip** (`turn-v30.mp4`, `turn-v5.mp4`: 200 frames, 10 s, 360 GM/c^3, true relative rates). In the 30 degree one total light changes by at most 1.7% from frame to frame and 19% over the whole clip; picture change
-per frame stays between 1.4 and 2.0 grey levels. So no jump when patterns renew.
+per frame stays between 1.4 and 2.0 grey levels. So no jump when patterns renew. The 5 degree one: 1.6% and 16%. Its
+lower arc needs steps of .45 H (`band`, `fine` in the job): a dense cool filament at the near rim is thinner than the coarse steps, and rays that hit or miss it left grain. The step table in 0e averages over the frame and hides this.
 
 **Checks repeated after all this** (`sided.py`, `tests/`): left over right 24.62, 15.96, 6.28 at r = 8, 10, 20, against the fourth power of the shift 24.65, 15.97, 6.28 in the same picture and
 24.57, 15.96, 6.27 from an independent tracer. Innermost photon ring at 5.184 to 5.186 for a critical 5.196 x sqrt(1 - 2/1000) = 5.191.
