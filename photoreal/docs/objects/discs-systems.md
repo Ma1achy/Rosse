@@ -424,7 +424,9 @@ Visible, near-infrared and warm-dust pictures are the same march through the sam
 7. **Thin arcs** in the outer disc of `giants` are wakes from the flow solver, too even.
 8. **The nebula behind the evaporating disc** is flat paper, and its neighbours look like copies of one shape.
 9. **Everything stands still.** Knots, billows and shadows can move in the code, but no moving system was drawn in this pass.
-10. **No side-by-side with a photograph**, for want of network access.
+10. **A planet's own disc is evenly beige** outside its bright core, with little relief.
+11. **The flight is 960 x 600**, not 1600 wide: it took about 80 minutes at that size (the last frames 50 s each on 4 cores). Its jet ends too squarely at the bottom of the first second, where the solved box ends.
+12. **No side-by-side with a photograph**, for want of network access.
 
 **Next pass:** fewer and broader shadows (tie them to the inner rim, not the billows); a soft-edged shadow; a WGSL kernel of `short` timed on a real laptop; a clip with time running.
 **Network access that would help:** arxiv.org, ar5iv.labs.arxiv.org, aanda.org, and the picture sites of ESA, ESO and NASA.
