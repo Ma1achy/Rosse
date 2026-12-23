@@ -13,14 +13,16 @@ Clouds and weather are `planet-clouds`' and land is `planet-land`'s, taken from 
 | `earth-edge-sunrise`, `earth-edge-dusk` | sun just up; sun under the edge; storm towers and high cloud in the outline |
 | `earth-edge-night` | thin moon; airglow green, orange below, red far above; stars |
 | `earth-10km`, `earth-10km-dusk` | from a plane's height |
-| `earth-ground`, `earth-ground-shafts`, `earth-valley`, `earth-belt` | distance haze; low sun and hills; valley fog at dawn; opposite the sunset |
+| `earth-ground`, `earth-low-sun`, `earth-valley`, `earth-shafts`, `earth-belt` | distance haze; low sun over the sea; valley fog at dawn; the same valley toward the sun, with shafts past the ridges; opposite the sunset: pink belt over the planet's shadow |
 | `mars-*` | regional dust storm from 7,000 and 320 km; the rift from 10 km; sunset from its floor |
 | `titan-*` | detached layer; under the haze (ground borrowed from Mars, recoloured) |
 | `venus-*` | cream deck and the haze over it; from inside its top; under it (same borrowed ground) |
-| `hot-*` | hot hydrogen giant, THEORETICAL: day, night side glowing through gaps in cloud (exposed 1000 times longer), edge, inside the haze |
+| `hot-*` | hot hydrogen giant, THEORETICAL: day, night side glowing through gaps in cloud (exposed 4000 times longer), edge, inside the haze |
 | `moon-*` | large moon with 60 Pa of nitrogen, THEORETICAL |
 | `ash-*` | Earth-sized world two days into an eruption and under the veil of an older one |
 | `profile` | brightness against height at the edge, log scale |
 | `fast-way` | every pixel marched; two small tables; thirty times the difference |
 
 `rounds/` keeps a sheet from each round, faults and all.
+
+**Not much to see, on purpose**: `venus-10km` (no visible light passes the lowest 10 km of Venus's air) and `titan-10km` (ground only as a shadow; Huygens saw more, so ours may be too thick low down).
