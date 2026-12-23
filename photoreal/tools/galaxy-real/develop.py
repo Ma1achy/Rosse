@@ -52,7 +52,7 @@ def grain(nmgy, distance_mpc, seed=1):
     return out
 
 
-def field(shape, pixel_arcsec, seed=1, stars_per_arcmin2=1.2):
+def field(shape, pixel_arcsec, seed=1, stars_per_arcmin2=2.5):
     """(4, h, w) nMgy: foreground stars and far galaxies as the sky has them at high latitude, to 26 mag. Galaxies: 10^(.35 (I - 24.3)) per
     arcmin^2 per mag, .35 dex a magnitude [PRIOR], mostly a few tenths of an arcsecond wide and of ordinary colours."""
     h, w = shape; rng = np.random.default_rng(seed + 77); out = np.zeros((4, h, w)); area = h * w * (pixel_arcsec / 60) ** 2
@@ -68,11 +68,11 @@ def field(shape, pixel_arcsec, seed=1, stars_per_arcmin2=1.2):
         vi, bv = np.clip(rng.normal(.9, .35), .1, 2), np.clip(rng.normal(.7, .4), 0, 1.8); I = 10 ** (.4 * (22.5 - m))
         lay(rng.random() * w, rng.random() * h, r, .3 + .7 * rng.random(), math.pi * rng.random(), (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I))
     for _ in range(rng.poisson(area * stars_per_arcmin2)):
-        m = 25 - 9 * rng.random() ** 1.6; t = rng.random(); vi, bv = (.3 + 1.1 * t ** 2, .3 + .8 * t); I = 10 ** (.4 * (22.5 - m))
+        m = 25.5 + math.log10(rng.random()) / .16; t = rng.random(); vi, bv = (.3 + 1.1 * t ** 2, .3 + .8 * t); I = 10 ** (.4 * (22.5 - m))
         x, y, f = rng.random() * w, rng.random() * h, (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I)
         lay(x, y, 0, 1, 0, f)
         # Four spikes of the mirror's supports, a few per cent of the light, falling as one over distance.
-        for a in (.6, .6 + math.pi / 2, .6 + math.pi, .6 + 1.5 * math.pi) if m < 19 else ():
+        for a in (.6, .6 + math.pi / 2, .6 + math.pi, .6 + 1.5 * math.pi) if m < 18.5 else ():
             for d in np.arange(1.5, min(w / 8, 60), .5):
                 i, j = int(x + d * math.cos(a)), int(y + d * math.sin(a))
                 if 0 <= i < w and 0 <= j < h:
@@ -100,7 +100,7 @@ def with_line(img, share=.3):
     return out
 
 
-def colour(img, white=WHITE, level=None, soft=70., sat=1.6, black=.001):
+def colour(img, white=WHITE, level=None, soft=130., sat=1.6, black=.001):
     """Each filter through its own asinh curve, then red, green, blue, and a little saturation: how observatories make their
     colour pictures (stretch the filters one by one, then colour them). One curve for all three (Lupton+ 2004) keeps every hue at full strength instead."""
     x = img * white[:, None, None]; level = level or np.percentile(x.mean(0), 99.97)

@@ -175,7 +175,7 @@ export function barFront(ctx: GalaxyStructureContext, flow: BarFlow | null, scen
     const rough = (lane: number) => (gamerNoise(at / BAR_PATCH + offset[0], 9.5 * side + 3.5, lane + .5) + .5 * gamerNoise(2 * at / BAR_PATCH + offset[1], 9.5 * side + 3.5, lane + 1.5)) / (STRUCTURE_RMS * Math.sqrt(1.25));
     // The width is across the lane; the ring crosses it at a slant. Lanes thicken outwards, where the gas joins them.
     const thick = BAR_LANE.width * (.7 + .9 * u) * patchGain(BAR_WIDTH_SIGMA, rough(100), 1);
-    const wander = .5 * BAR_LANE.width * rough(110) / at;
+    const wander = 1.3 * BAR_LANE.width * rough(110) / at;
     return { centre: ctx.barAngleRad + side * Math.PI + barSense(ctx) * (angle + wander), width: Math.min(.5 * at, thick * Math.hypot(1, at * slope)),
       front: .5 * BAR_LANE.share * ctx.wBar * Math.min(1.8, patchGain(BAR_LANE_SIGMA, rough(120), 1)) * smoothstep01(r[0]!, 1.1 * r[0]!, at) * (1 - smoothstep01(.8, 1.1, u)) };
   }) as [BarCrossing, BarCrossing];

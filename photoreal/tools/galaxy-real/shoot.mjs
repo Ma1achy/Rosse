@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const args = process.argv.slice(2), at = args.indexOf('--only'), only = new RegExp(at < 0 ? '.' : args.splice(at, 2)[1]);
+const args = process.argv.slice(2).filter((a) => a !== '--split'), split = process.argv.includes('--split'), at = args.indexOf('--only'), only = new RegExp(at < 0 ? '.' : args.splice(at, 2)[1]);
 const [out, jobFile] = args;
 if (!jobFile) throw Error('usage: shoot.mjs OUTPUT_DIR jobs.json [--only REGEX]');
 mkdirSync(out, { recursive: true });
@@ -31,6 +31,8 @@ try {
   const jobs = JSON.parse(readFileSync(jobFile, 'utf8')).filter((j) => only.test(j.id) && !existsSync(join(out, j.id + '.json')));
   const page = await browser.newPage({ viewport: { width: 256, height: 256 } });
   page.setDefaultTimeout(1500000);
+  // The kernels that hand rays on through a buffer lose light here; `--split` puts them back (see docs/objects/galaxy-real.md).
+  if (!split) await page.addInitScript(() => { globalThis.__dispatch11 = true; });
   const faults = [];
   page.on('pageerror', (e) => { faults.push(e.message); console.error('page', e.message.slice(0, 800)); });
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('404')) { faults.push(m.text()); console.error('page', m.text().slice(0, 1200)); } });
