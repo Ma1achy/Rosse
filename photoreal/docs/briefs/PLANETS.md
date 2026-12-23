@@ -139,3 +139,7 @@ Extra pictures: sun through an oak crown, forest floor in leaf light at noon and
 **Pictures, 1600 px or more:** a sunset series in minutes from full sun to dark, with the disc cut by a ridge and by the sea; a total eclipse from the ground, from orbit with the shadow on cloud, and from the moon; Saturn's ring shadow on its clouds and the planet's on the rings; two suns of different colour setting one after the other, with two shadows in two colours; a triple with a far bright star at night; close pair eclipsing each other; each once in near infrared.
 
 **Tests:** total light equals the sum of single-star frames; swapping the order of stars changes nothing; two identical stars at one place equal one of twice the light; the share of the disc has no jump at first and last contact; no light on the night side beyond what the air bends and scatters.
+
+## The plan for the live renderer (23 December)
+
+`photoreal/docs/planet-architecture.md` on this branch is the plan for turning all planet work into one system: parts and who owns what, data contracts, light, bands, the octree, budgets, tests and build order. Read the sections on your part before you design an interface. Hand over in its forms: shares of substances, not colours; one light list; one water module; one ground state; one noise. If your work shows the plan is wrong, say so in your document with the reason, and the plan will be changed. Look comes first in the pictures; the plan decides how the pieces join.
