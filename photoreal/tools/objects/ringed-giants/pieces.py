@@ -85,7 +85,7 @@ def trace(o, d, tmax, B, R, sc, foot0, pix, eye, clear, sty, smin, skip, cnt, an
             if h1 <= 0 or h >= best: continue
             id_ = (p + int(gx) * 7919 + int(gy) * 104729) & 0xfffff
             if id_ == skip: continue
-            if rank[p] * full >= sc * depth_at(cx, cy, .6 * r, R): continue
+            if (rank[p] + _h(int(gx), int(gy), 881)) % 1. * full >= sc * depth_at(cx, cy, .6 * r, R): continue      # each copy of the block drops other clumps
             if R[5] > 0 and abs(cz) > R[5] * max(.62 + .5 * vn2(cx / 21., cy / 34., 63) + .25 * vn2(cx / 8., cy / 11., 64), .36): continue      # crowded rings: an uneven top
             if clear > 0 and (cx - eye[0])**2 + (cy - eye[1])**2 + (cz - eye[2])**2 < (r + clear)**2: continue
             f = foot0 + pix * max(h, 0.)

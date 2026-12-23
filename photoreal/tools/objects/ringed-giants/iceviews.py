@@ -35,8 +35,8 @@ def near_(ring, alt, heading, pitch, ev, sun=(24, 74), **k): return dict(ring=ri
 NEAR = {
  'h10km': near_('A', 1e4, 150, -52, 2.8, lon=150.), 'h1km': near_('A', 1e3, 150, -42, 2.8, lon=150.), 'h100m': near_('A', 100, 158, -24, 2.6, lon=150.), 'h100m-b': near_('B', 100, 158, -24, 2.2, lon=150.), 'h10m': near_('A', 13, 165, -9, 2.4, lon=150.), 'h10m-b': near_('B', 14, 165, -9, 2.1, lon=150.),
  'sun-behind': near_('B', 10, 205, -9, 1.7), 'sun-side': near_('A', 6, 118, -4, 3.6, roll=5), 'sun-ahead': near_('A', 7, 30, 6, 6., star=True, fov=66, scatter=.0022),
- 'planet-from-among': near_('A', 3.5, 172, 6, 2.6, fov=72), 'c-ring': near_('C', 5, 160, -7, 2.4), 'division': near_('CD', 6, 130, -10, 7.), 'a-unlit': near_('A', -9, 140, 8, 14.),
- 'close-frost': near_('B', 9.5, 130, -30, 3.0, fov=40), 'c-wide': near_('C', 60, 165, -20, 2.4),
+ 'planet-from-among': near_('A', 3.5, 172, 6, 2.6, fov=72), 'c-ring': near_('C', 5, 160, -7, 1.8), 'division': near_('CD', 6, 130, -10, 7.), 'a-unlit': near_('A', -9, 140, 8, 14.),
+ 'close-frost': near_('B', 9.5, 130, -30, 3.0, fov=40), 'c-wide': near_('C', 60, 165, -20, 1.8),
  'uranus-among': near_('uranus', 8, 165, -8, 8., sun=(31, 74), sys='uranus', r=51149e3, planet='uranus', au=19.2),
  'rock-among': near_('rock', 7, 160, -7, 2.3, sun=(22, 74), sys='rock', r=6900e3 * 1.74, au=.06, gain=(.24, .27, .38), star_size=.0040),
  'young-among': near_('young', 9, 150, -8, 1.9, sun=(27, 74), sys='young', r=60268e3 * 2.02),

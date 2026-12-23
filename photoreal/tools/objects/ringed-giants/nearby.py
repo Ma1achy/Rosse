@@ -18,8 +18,8 @@ FINE = (4, 8., .012, .12, 3.1, .22, 1.3, .125)
 KIND = {
  'A': dict(block=(1, 64., .16, 5., 2.9, 2.6, 3.4, 1.), wake=.92, thin=False, sty=0, dirt=.35, ell=.05, trans=.55, glint=1.),
  'B': dict(block=(2, 96., .16, 3.5, 2.9, 6.5, 5.6, 1.), top=11., wake=.45, thin=False, sty=0, dirt=.30, ell=.06, trans=.60, glint=1.),
- 'C': dict(block=(3, 64., .12, 3., 3.1, .60, 1.8, 1.), wake=0., thin=True, sty=0, dirt=.45, ell=.015, trans=.30, glint=.3),
- 'CD': dict(block=(5, 64., .12, 4., 2.8, .60, 2.2, 1.), wake=0., thin=True, sty=0, dirt=.45, ell=.02, trans=.35, glint=.4),
+ 'C': dict(block=(3, 96., .12, 3., 3.1, 1.5, 2.2, 1.), wake=0., thin=True, sty=0, dirt=.45, ell=.015, trans=.30, glint=.3),
+ 'CD': dict(block=(5, 96., .12, 4., 2.8, 1.5, 2.6, 1.), wake=0., thin=True, sty=0, dirt=.45, ell=.02, trans=.35, glint=.4),
  'uranus': dict(block=(6, 64., .20, 5., 2.9, 3.2, 3.4, 1.), wake=.5, thin=False, sty=0, dirt=.05, ell=.002, trans=0., glint=.02),
  'rock': dict(block=(7, 64., .14, 4., 2.9, 2.6, 3.0, 1.), wake=.6, thin=False, sty=1, dirt=.11, ell=.001, trans=0., glint=.05),
  'young': dict(block=(8, 64., .14, 6., 2.7, 2.6, 4.0, 1.), wake=.7, thin=True, sty=2, dirt=.10, ell=.16, trans=.8, glint=4.),
