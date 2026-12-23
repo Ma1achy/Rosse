@@ -103,3 +103,33 @@ The owner: do not treat each material as its own procedural shader. Couple mater
 - *It must stay cheap.* Not a simulation while running. Conditions and history are solved on the CPU per page, in the background, and kept as a few small maps. The operators are closed forms or short passes when a tile is made. The picture reads the finished state.
 - *Same seed, same ground*, at every distance and on every visit. Where an operator's marks are smaller than a pixel, their mean colour, shade and roughness must carry on.
 - *Looks still decide.* If a true cause gives a poor picture, find the missing process or the wrong strength; do not paint over it.
+
+## Suns: light at every point, eclipses, and more than one star (owner's direction, 23 December)
+
+The owner: "Is the light from a sun onto the planets like per pixel or whatever so you get proper sunsets and occlusion of the sun? ... We also need to support binary and triple etc stars and planets having multiple suns lighting them". `cloud/many-suns` owns the shared module, together with `cloud/sky-light` for the sky's own light; every other planet job reads the light through it and never keeps its own single `sun` direction.
+
+They made the first part exact: "By per pixel I meant like if half the sun is covered by an object / planet you get the correct visual effects". So a partly covered sun is the main case, not a detail:
+- the sun itself is drawn with the bite taken out of it, its edge the true outline of what covers it (a ridge, a moon's limb, a planet with air glowing round it), and its glare in the lens shrinks and changes shape with the part still seen;
+- the light on every point falls by the part covered, weighted by limb darkening and colour, so the light turns slightly redder as only the edge is left;
+- shadows change shape: a crescent sun gives edges that are sharp one way and soft the other, and small gaps between leaves throw crescents on the ground;
+- the soft edge of a moon's shadow is right across land, sea, cloud and air, seen from the ground and from space;
+- at full cover: corona and bright gas at the rim, stars and planets out, twilight colours all round the horizon, and the air lit from outside the shadow;
+- the size of the cover against the sun decides ring, total or a small dot in transit, from the real distances at that place.
+
+**What exists.** `planet-air/src/air.rs` and `one-world/world/src/march.rs` already ask for starlight at each ground point and each step through the air: passage through the air by height and star elevation, bent rays, the width of the star's disc, mountains covering part of it, and cloud. They hold ONE star (`Scene.s`). Moons and rings covering the star are only in the offline sheets.
+
+**What others do.** Unreal (its documentation, READ): one value for the whole world by default, per pixel as an option meant for views from space; at most two suns, and the second gets no multiple scattering. Bruneton (functions.glsl, READ in part): passage to the sun from a table, times a smooth step for the share of the disc above the horizon. "Physically Based Real-Time Rendering of Eclipses", Schneegans and others 2025 (search summary only): star with limb darkening, bent light into the shadow, a table made in advance. Read it in full if the network allows.
+
+**Build**
+1. *A list of light sources*, short and sorted by brightness at the planet: direction and distance in the camera's frame, angular radius, spectrum, limb darkening, shape if stretched. Stars, bright moons, a companion giant planet, an accretion disc and a nearby nebula use the same record. No fixed limit of two; no branch for "one star".
+2. *One function*, `light_at(point, source, band)` = irradiance x passage through the air x share of the disc seen. The share is a product of causes: ground horizon, mountains, cloud, rings, and other bodies (moons, planets, the companion star). Use the closed form for two overlapping discs, with limb darkening; say what error the product makes when two covers overlap each other, and handle that case when both are large.
+3. *Everything asks it:* ground, sea, leaves, snow, each step in air, fog and cloud, rings, moons, other planets. So sunset light, long shadows in haze, eclipse shadows crossing cloud, blood-red moons and ring shadows come out of one rule.
+4. *Scattering tables are per unit of starlight at each wavelength*, so all stars share one set, read once per star at that star's height. Never blend the stars into one average sun. The star's own width matters again when it is very near its planet: test a disc several degrees wide.
+5. *Many shadows, honest cost.* Each extra star costs one more table read and one more cover test per point. Rank by light at the point; a star below a small share of the total keeps its light but may share a coarser shadow, fading over smoothly, never dropped. Give counts for 1, 2, 3 and 6 stars.
+6. *Orbits.* Close pair with the planet round both, wide pair with the planet round one, triples and more as nested pairs. Closed-form orbits at time t. Only stable layouts: read Holman and Wiegert 1999 for pairs and a published rule for triples. The stars eclipse each other; the light drops by the right amount and changes colour.
+7. *Climate reads the same list:* light by latitude, season and hour from all stars, so weather, ice, plants and rock history follow. A second star may leave places with no true night.
+8. *Every band:* a faint red companion can lead in the infrared, a white dwarf in the ultraviolet. Rank per band.
+
+**Pictures, 1600 px or more:** a sunset series in minutes from full sun to dark, with the disc cut by a ridge and by the sea; a total eclipse from the ground, from orbit with the shadow on cloud, and from the moon; Saturn's ring shadow on its clouds and the planet's on the rings; two suns of different colour setting one after the other, with two shadows in two colours; a triple with a far bright star at night; close pair eclipsing each other; each once in near infrared.
+
+**Tests:** total light equals the sum of single-star frames; swapping the order of stars changes nothing; two identical stars at one place equal one of twice the light; the share of the disc has no jump at first and last contact; no light on the night side beyond what the air bends and scatters.
