@@ -85,6 +85,7 @@ Instruments and optics:
 - [tools/instrument-audit/stpsf/README.md](tools/instrument-audit/stpsf/README.md): STPSF pupil reduction.
 - [tests/psf/README.md](tests/psf/README.md): PSF validation and report.
 - [data/parts/OPTICS.md](data/parts/OPTICS.md), [data/devices/README.md](data/devices/README.md), [tools/film/halation.md](tools/film/halation.md): film hardware, cameras and halation.
+- [tools/half-precision/README.md](tools/half-precision/README.md): 16-bit floats in the march (`shader-f16`, off with `?f16=0`), their error and what could be packed smaller.
 - [tools/auto-exposure.md](tools/auto-exposure.md): first light, metering and deep-field checks.
 
 Dust, gas and the Milky Way:

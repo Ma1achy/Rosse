@@ -5,7 +5,7 @@
 // OLD_SHADERS=<dir> adds the march of another tree. VARIANTS=ftz,... adds
 // 16-bit builds changed as VARIANT below says. PLANES=1 also writes the two
 // depth planes (.ka, .kb) and the moments (.mom) of the last frame; pack.py reads them.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build, buffer, device, read, shader, type Precision } from './gpu';
 
@@ -137,6 +137,8 @@ async function march(root: string | undefined, precision: Precision, variant?: s
   console.log('  tiles light, dense1, denseN, prim:', ...tiles);
   return Float32Array.from(mean);
 }
+// Rows and frames differ between runs: never leave a stale build beside a new one.
+for (const f of readdirSync(outDir)) if (f.startsWith(`${tag}.`) && /\.(f32|ka|kb|mom|size)$/.test(f)) rmSync(join(outDir, f));
 const jobs: [string, string | undefined, Precision, string?][] = [['f32', undefined, 'f32'], ['f16', undefined, 'f16']];
 if (process.env.OLD_SHADERS) jobs.unshift(['old', process.env.OLD_SHADERS, 'f32']);
 for (const v of process.env.VARIANTS?.split(',') ?? []) jobs.push([v, undefined, 'f16', v]);

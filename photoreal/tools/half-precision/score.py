@@ -27,8 +27,9 @@ for f in sorted(glob.glob(f'{d}/{tag}.*.f32')):
     if not np.isfinite(A).all(): print(f'  {name}: NOT FINITE in {(~np.isfinite(A)).any(-1).sum()} rays'); continue
     dt, e = A[..., 0] - tau, levels(A[..., 1:], white) - L
     m = np.abs(e).max(-1)
+    rel = np.abs(A[..., 1:] / np.maximum(R[..., 1:], 1e-30) - 1)[R[..., 1:] > 0]  # the same at any exposure
     q = np.quantile(tau, np.linspace(0, 1, 11))
     by_tau = [e[(tau >= a) & (tau <= b)].mean() for a, b in zip(q, q[1:])]
     print(f'  {name:8s} dtau mean {dt.mean():+.1e} rms {dt.std():.1e} max {abs(dt).max():.1e}, column {100 * (A[..., 0].sum() / tau.sum() - 1):+.4f}% | '
           f'levels mean {e.mean():+.4f} p99 {np.quantile(m, .99):.3f} max {m.max():.2f}, over 1: {100 * (m > 1).mean():.3f}%, 8-bit value changed {100 * (np.round(L + e) != np.round(L)).any(-1).mean():.2f}% | '
-          f'light {100 * (A[..., 1:].sum() / R[..., 1:].sum() - 1):+.4f}% | 8x8 means max {np.abs(smooth(e)).max():.3f}, by tau decile {min(by_tau):+.3f}..{max(by_tau):+.3f}')
+          f'light relative p99 {np.quantile(rel, .99):.1e} max {rel.max():.1e}, total {100 * (A[..., 1:].sum() / R[..., 1:].sum() - 1):+.4f}% | 8x8 means max {np.abs(smooth(e)).max():.3f}, by tau decile {min(by_tau):+.3f}..{max(by_tau):+.3f}')
