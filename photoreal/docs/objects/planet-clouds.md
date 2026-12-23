@@ -77,8 +77,7 @@ For each fine point, at four levels, air is followed back 36 hours in 90-minute 
 - Lightning: point sources of about 0.7 to 7 MJ of visible light within a one-second frame (PRIOR range 0.1-10 MJ), thinned by a decay in distance. The spread law is OURS and unchecked.
 - **Camera:** white balance on the planet's own star, 3.5 % of light in lens and eye glare, exposure, a film curve. Stars are at true brightness, so they vanish beside a sunlit planet, as in real photographs.
 
-**Brightness near full phase** (DERIVED, colour bands of linear sRGB, against DSCOVR EPIC's 0.28 at 443 nm and 0.22 at 680 nm, ABSTRACT): see section 9.
-The brief's 0.43 is a value extrapolated to exact full phase (PRIOR); a spacecraft that sees Earth almost full measures much less. We compare with the measurement.
+**Brightness near full phase** (DERIVED, colour bands of linear sRGB, against DSCOVR EPIC's 0.28 at 443 nm and 0.22 at 680 nm, ABSTRACT): see section 9. The brief's 0.43 is a value extrapolated to exact full phase (PRIOR); a spacecraft that sees Earth almost full measures much less. We compare with the measurement.
 
 ## 6. What we must build
 
@@ -86,7 +85,7 @@ Paths under `photoreal/src/`. M is `shaders/photometric/dust-volume-march.wgsl`.
 
 | Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
 |---|---|---|---|---|---|---|---|---|
-| Climate worker | `gcm.rs` here, native | WASM build; stage in the worker of `planet-kinds` | record, land map, seed | 6 fields x 9 levels x 18k columns x 17 times: 34 MB at 16 bits while working, dropped after | about 14 s a simulated day on one core (measured on a shared 2.1 GHz server, so rough); 26 days for a cold start | planet over 20 px | land maps | 128 x 64, about a third of the time / 192 x 96, kept running |
+| Climate worker | `gcm.rs` here, native | WASM build; stage in the worker of `planet-kinds` | record, land map, seed | 6 fields x 9 levels x 18k columns x 17 times: 34 MB at 16 bits while working, dropped after | about 14 s a simulated day on one core (measured on a shared 2.1 GHz server, so rough), so about 6 minutes for a cold start of 26 days | planet over 20 px | land maps | 128 x 64, about a third of the time / 192 x 96, kept running |
 | Fine page | `weather.rs` | GPU compute version | history | 1024 x 512 x 16 channels x 16 bits = 16 MB | 4 levels x 24 steps x 192-384 history reads a texel; about 30 CPU seconds here at 1024 x 512 | over 20 px | climate | recompute a sixteenth a frame / only the seen side |
 | Column pages | `clouds.rs: column` | compute pass; page cache | fine page, land, seed, clock | 12 channels x 16 bits; four pages of 1024^2 = 100 MB; 10 channels at 8-16 bits about 60 MB | 60 to 200 noise reads a texel, once per texel and per minute of weather | over 20 px; finer pages under 1000 km | fine page | two pages / four, blended at the edges |
 | Cloud primitive | march of prims (`shaders/photometric/volume/vt-sample.wgsl:678`), kinds 1-4 (`photometric/volume/layout.ts:62`) | a kind SKY: a shell whose density is read from pages | pages | 1 prim | see below | over 1 px | AIR prim of `planet-atmospheres` | fewer steps, reprojected / full |
@@ -98,16 +97,19 @@ Paths under `photoreal/src/`. M is `shaders/photometric/dust-volume-march.wgsl`.
 
 **No second tree, no separate renderer.** The shell is one primitive in the one march; pages are keyed by body and cell. No hard surface is needed.
 
-**Steps per ray in the reference** (counted, not timed)
+**Steps per ray in the reference** (counted at full picture size, only rays that meet the air; not timed)
 
-| View | Steps in air | In cloud | Shadow reads, upper bound |
+| View | Steps | In cloud | Shadow reads, upper bound |
 |---|---|---|---|
-| Globe, half the frame | 41 | 14 | 113 |
-| Low orbit, low star | 60 | 13 | 133 |
-| From a plane | 268 | 3 | 42 |
-| From the ground | 119 | 19 | 231 |
+| Globe | 41 | 12 | 100 |
+| Hurricane, 900 km | 45 | 10 | 132 |
+| Low orbit, low star | 52 | 8 | 116 |
+| From a plane | 284 | 45 | 548 |
+| Ground, noon / under a storm / sunset | 263 / 122 / 259 | 8 / 24 / 8 | 93 / 286 / 294 |
 
-At 3024 x 1890 (5.7 million pixels) that is about 0.7 to 2 billion field reads for a full frame, too many for 60 frames a second. Needed: star depth from a map (removes most shadow reads), one pixel in 16 marched a frame with reprojection, and steps shared with the galaxy march. That leaves roughly 15 to 60 million reads a frame. For scale: a WebGL cloud layer of this family ran at 92-95 frames a second at 4K on an M3 Max with reprojection, and 31 without (READ).
+A coarse table of lowest base and highest top per 16 x 16 texels lets rays leap over clear air. In one small test it cut steps from 356 to 75 with the same mean light (0.3 % apart).
+
+At 3024 x 1890 (5.7 million pixels) that is 0.8 billion field reads for the globe and up to 4.7 billion from a plane: far too many for 60 frames a second. Needed: star depth from a map (removes most shadow reads), one pixel in 16 marched a frame with reprojection, and one march shared with the galaxy. That leaves about 15 to 100 million steps a frame, each one page read and, near the eye, up to 6 billow reads. This is a count, not a promise. For scale: a WebGL cloud layer of this family ran at 92-95 frames a second at 4K on an M3 Max with reprojection, and 31 without (READ).
 
 **Twenty planets near.** Only worlds over 20 pixels need weather. Simulate one at a time; the others show the same climate means and column rules without history. Kept per planet after the run: one fine page, 16 MB, or 4 MB at half size. Disk: about 10 MB compressed is a guess.
 
@@ -148,4 +150,42 @@ At 3024 x 1890 (5.7 million pixels) that is about 0.7 to 2 billion field reads f
 
 ## 9. Results and rounds
 
-RESULTS_HERE
+**Brightness with the star 8 degrees from behind the camera** (DERIVED; linear sRGB bands, so only near the instrument's)
+
+| Face of the planet | Red | Green | Blue |
+|---|---|---|---|
+| 118 W | .215 | .236 | .290 |
+| 0 | .185 | .211 | .273 |
+| 120 E | .181 | .196 | .248 |
+| **Mean** | **.19** | **.21** | **.27** |
+| DSCOVR EPIC daily mean (ABSTRACT) | .22 at 680 nm | - | .28 at 443 nm |
+
+Blue is right, red about 12 % low. The first globe of `planet-atmospheres` gave 0.18.
+
+**Cover by latitude** (one moment; Earth column PRIOR): 0.49-0.54 at 20-30 N (Earth .42-.48), 0.65-0.70 at 0-10 N (.50-.53), 0.72-0.80 at 50-60 N (.74-.79), 0.63-0.73 at 20-30 S (.42-.48), 0.79-0.83 at 50-60 S (.74-.79). The southern dry belt is too cloudy.
+
+**Tests** (`cargo test --release`, seconds): own functions against the library; noise variance; variance left out; soft edge against its integral; air mass and wind range; same bits on one and four threads; light kept across texel sizes. The noise test caught an error of ours: the spread was 0.67, not 1 as claimed. The statement was corrected and the pictures kept.
+
+**Rounds.** Small copies in `rounds/` on the images branch.
+
+| Round | Worst faults seen | Cause fixed |
+|---|---|---|
+| 1 | tropics solid white, sheets pixelled, thin cloud missing | sign of the cover threshold; march stepped over thin decks |
+| 2 | sea milky, all pink, cloud on or off | white balance on the star; film curve; darker mean ground under the air |
+| 3 | cirrus like fingerprints; speckle; blocky plants | streaks averaged per size with uneven taps; smoothed rain map |
+| 4 | towers were soft spikes, then curtains, then hills | mean density turned into solid billows; no fine 2D detail below 1.6 km; top height freed from the edge |
+| 5 | trade cloud like confetti; no storm in view | mesoscale carried by the traced air; new face |
+| 6 | grain in shadows; globe too dark | thin decks integrated in closed form; more shadow steps toward a low star |
+| 7 | cobbles in rain bands; ring seams; rings in the sky | billows fade in with distance; pages blend; air steps jittered |
+| 8 | cones, spray, smooth walls on towers | see 4; heaped flag no longer diluted by thin fronts |
+
+Round 5 made nothing worse. Round 4 did twice (hills, then cliffs), and those steps were undone.
+
+**What still gives it away**
+1. Low cloud near the eye is a little soft and round; real cumulus has harder small detail and a flat, dark base.
+2. Convective clusters from far away are too evenly white, with blunt edges; more thin ice and a range of tops is needed.
+3. Sea ice and land are plain; the sea has no waves close up.
+4. The eye of the hurricane is a clean hole.
+5. Mars has no craters; Venus is nearly blank in visible light, which is right but dull. In ultraviolet its streaks would show.
+
+**Next pass should try:** the truth tracer on these fields; rain curtains and dark bases; ERA5 and satellite pictures beside ours once the network allows; land from `planet-land`; aurora and airglow from `planet-aurora` on the night side.

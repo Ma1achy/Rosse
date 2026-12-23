@@ -10,9 +10,10 @@ r globe-crescent .0194 .9 $G --el -50 --az 275
 r hurricane .039 0 --lon 16.9 --lat 8.6 --alt 900 --fov 62 --pitch -60 --el 33 --az 280 --pages 1500:3600:400 --h 1100 --spp 4
 r towers-orbit .025 .4 --lon -69.5 --lat 2.5 --alt 380 --fov 40 --pitch -29 --head 318 --el 9 --az 235 --pages 1900:2400:900,560:3600:480 --h 1000 --spp 4
 r plane .036 .1 --lon -71.9 --lat 5.35 --alt 5 --fov 58 --pitch 8 --head 222 --el 32 --az 305 --pages 500:1500:200,110:3200:80 --h 900 --spp 5
-r ground-noon .047 .6 --lon -100.75 --lat -13.6 --alt 0.03 --fov 75 --pitch 20 --head 60 --el 50 --az 150 --pages 300:1200:100,45:3000:25 --h 900 --spp 4
+r ground-noon .047 .5 --lon -87.85 --lat -7.9 --alt 0.03 --fov 75 --pitch 20 --head 280 --el 48 --az 190 --pages 300:1200:100,45:3000:25 --h 900 --spp 4
 r ground-storm .04 .5 --lon -69.75 --lat 8.55 --alt 0.03 --fov 65 --pitch 14 --head 180 --el 40 --az 110 --pages 300:1200:100,60:3000:35 --h 900 --spp 4
-r ground-sunset .047 1.6 --lon -100.75 --lat -13.6 --alt 0.03 --fov 75 --pitch 19 --head 60 --el 1.6 --az 72 --pages 300:1200:100,45:3000:25 --h 900 --spp 4 --shafts 1
+r ground-sunset .047 1.7 --lon -87.85 --lat -7.9 --alt 0.03 --fov 75 --pitch 19 --head 282 --el 2.2 --az 264 --pages 300:1200:100,45:3000:25 --h 900 --spp 4 --shafts 1
+r ground-broken .047 .4 --lon -90.55 --lat -7.2 --alt 0.03 --fov 75 --pitch 20 --head 60 --el 45 --az 150 --pages 300:1200:100,45:3000:25 --h 900 --spp 4
 N="--lon -72 --lat -3 --alt 410 --fov 58 --pitch -17 --head 350 --h 1000 --spp 4 --flash 16 --reach 1000 --ahead 1100 --pages 2300:4400:1000"
 r night-moon .036 0 $N --el 40 --az 60
 r night .036 0 $N --el -30 --az 60
