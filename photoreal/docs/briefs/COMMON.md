@@ -81,3 +81,11 @@ The owner has decided: the live engine is rebuilt around one seeded universe, an
 - Properties are stored with the object that owns them, in its rest frame, never as finished colours.
 - Detail follows the error left on screen, set by one knob, for galaxies and pebbles alike. A coarser answer is always there, so late detail is softer, never a hole or a jump.
 - The job universe-catalogue makes the interface in section 15 of that document. Where its own brief differs, section 15 wins.
+
+**If your job is galaxy-real:** earlier work on shape and asymmetry was paused before it reached the live engine. Bring it back first, before writing anything new.
+
+- `origin/backup/asymmetry` (start at `photoreal/src/photometric/scene/disc-asymmetry.ts`, its test, `stellar-field.wgsl`, `gas-maps.wgsl` and `gas-field.ts`). A few hidden causes are drawn first and every part reads them: lopsided and extended outer discs, warps, bars off the centre, and for each arm its own strength, length, pitch, width, gaps, brighter stretches, knots, dust clouds and forks. Nothing is bent after the fact. Setting `asymmetry`: 0 symmetric, 1 like the measured population, 2 doubled.
+- `photoreal/tools/morphometry/` on the same branch: draws galaxies as a survey camera would and measures asymmetry, concentration, clumpiness, lopsidedness and arm shape, to compare with real samples. Survey files are not on your machine: use published distributions instead, and keep the one-degree veto on the forbidden galaxies.
+- `origin/cloud/galaxy-census-2`: star formation history, sizes, gas, colours by age and populations. Use its record for what a galaxy is, and the asymmetry model for how it is out of shape.
+
+The branch forked on 18 December from an older engine and the files it touches have moved on since. Port the model by hand into the current stellar maps and gas maps; do not merge blindly. Show the same seeds with asymmetry 0, 1 and 2 beside today's engine as your first picture. Known limits to go beyond: associations are still smooth lumps, clouds pile up on the ridge at strong settings, nothing answers to a real neighbour yet (tidal forcing should come from the galaxy's own group and merger history).
