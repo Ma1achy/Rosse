@@ -1,6 +1,8 @@
 //! The land as pages: nested squares about one place, each texel half the next, read by footprint. Made by bake.ts from the parts that own the land.
 //! Also the top of the mountains' shadow over every texel, for both edges of the star's disc: ground, sea, air, cloud and fog all ask the same map.
 use crate::air::{add, cross, dot, norm, par, Out, NL, P3, V, ZERO};
+/// Rays sent at the land and the steps they took.
+pub static COUNT: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
 pub struct Level { pub n: usize, pub t: f64, pub cx: f64, pub cy: f64, pub h: Vec<f32>, a: Vec<u8>, m: Vec<u8>, lo: Vec<f32>, hi: Vec<f32> }
 pub struct Ground { pub r: f64, pub c: P3, pub e: P3, pub n: P3, pub lv: Vec<Level>, pub top: f32, pub fog: Option<Fog>, sq: [f32; 256], /** false: no sea on this world */ pub sea: bool }
 /// Cold air pooled in valleys: height of its flat top over a coarse grid, extinction per metre at its foot.
@@ -34,7 +36,7 @@ impl Ground {
     pub fn hit(&self, o: P3, d: P3, pix: f64, far: f64) -> Option<(f64, bool)> {
         let (b, oo) = (dot(o, d), dot(o, o)); let ball = |q: f64| -> Option<(f64, f64)> { let k = b * b - oo + q * q; if k <= 0. { None } else { Some((-b - k.sqrt(), -b + k.sqrt())) } }; let shell = ball(self.r + self.top as f64)?; if shell.1 <= 0. { return None } let sea = ball(self.r).and_then(|q| if q.0 > 0. { Some(q.0) } else { None }); let floor = if self.sea { sea } else { ball(self.r - 9000.).and_then(|q| if q.0 > 0. { Some(q.0) } else { None }) };
         let end = floor.unwrap_or(shell.1).min(far); let mut t = shell.0.max(0.05); let mut last = t; let mut graze = None;
-        for _ in 0..900 { if t >= end { break } let p = add(o, d, t); let rr = dot(p, p).sqrt(); let (x, y) = self.xy(p); let fp = t * pix; let c = rr - self.r - self.height(x, y, fp) as f64;
+        COUNT[0].fetch_add(1, std::sync::atomic::Ordering::Relaxed); let mut left = Tally(0); for _ in 0..900 { if t >= end { break } left.0 += 1; let p = add(o, d, t); let rr = dot(p, p).sqrt(); let (x, y) = self.xy(p); let fp = t * pix; let c = rr - self.r - self.height(x, y, fp) as f64;
             if c <= 0. { let (mut a, mut e) = (last, t); for _ in 0..12 { let m = 0.5 * (a + e); let q = add(o, d, m); let (x, y) = self.xy(q); if dot(q, q).sqrt() - self.r - self.height(x, y, m * pix) as f64 > 0. { a = m } else { e = m } } return Some((e, false)) }
             if graze.is_none() && c < 0.4 * fp && t > 50. { graze = Some(t) } last = t; let fall = -dot(p, d) / rr; t += (c * 0.7 / fall.max(0.5)).max(0.45 * fp).max(0.02) }
         if let (true, Some(t)) = (self.sea, sea) { if t < far { return Some((t, true)) } } graze.map(|t| (t, false))
@@ -72,3 +74,5 @@ impl Ground {
     }
 }
 impl Fog { #[inline] pub fn at(&self, x: f64, y: f64) -> f32 { let g = |a: f64| { let u = (a / self.t + self.n as f64 * 0.5 - 0.5).clamp(0., self.n as f64 - 1.001); (u as usize, u.fract() as f32) }; let ((i, u), (j, v)) = (g(x), g(y)); let k = j * self.n + i; let m = &self.top; (m[k] * (1. - u) + m[k + 1] * u) * (1. - v) + (m[k + self.n] * (1. - u) + m[k + self.n + 1] * u) * v } }
+struct Tally(u64);
+impl Drop for Tally { fn drop(&mut self) { COUNT[1].fetch_add(self.0, std::sync::atomic::Ordering::Relaxed); } }
