@@ -144,7 +144,7 @@ The projected map has the power theory gives for the same bands to about 2 to 5%
 
 The layer is marched front to back with scattering and glow; the source is the local mean light plus the Doppler term from the gas velocity. In this gas scattering beats true absorption by far, so "glow" is trapped blackbody light, scattered, not freshly emitted.
 
-**Contrast.** One gain multiplies every ripple alike: temperature, electron density and velocity. Gain 1 is the truth and is blank (`true-contrast`, first tile). The approach pictures use 2000 to 12 000 and say so. Opacity ripple is held to 1 in the logarithm and temperature ripple is softly limited, so at such gains the picture shows where things are, not their linear size.
+**Contrast.** One gain multiplies every ripple alike: temperature, electron density and velocity. Gain 1 is the truth and is blank (`true-contrast`, first tile). The approach pictures use about 3000 to 12 000 and say so. Until the real sky passes 2700 K, wavelengths are scaled so that its mean looks like 2700 K. Opacity ripple is held to 1 in the logarithm and temperature ripple is softly limited, so at such gains the picture shows where things are, not their linear size.
 
 **Now everywhere.** With one clock for all space there is no wall. Every place is 13.8 Gyr old and filled with 2.7 K radiation from all sides. To join the modes, slide the age of a place from "now" to "now minus light time" by a factor s from 0 to 1, for matter and radiation alike: at s = 0 the layer is beyond reach, and as s rises it comes in from infinity, first over the far horizon, to 13.9 Gpc at s = 1. The background *seen from home* must stay the same throughout, because it is light already here: read it from the sky map at every s, and allow the marched layer only at s = 1.
 
@@ -187,7 +187,7 @@ Memory is computed from sizes. Costs are operation counts, not timings.
 
 **Build order.** 1. mean background and dust floor; 2. tables; 3. sky map from the shared field; 4. dipole and instrument channels; 5. cluster shadow; 6. foreground emission; 7. layer pages and flight; 8. finer pages and polarisation.
 
-**Settings.** Reference, default and cheap are in `layer.view(quality=)`. Steps per ray from 300 Mpc: 127, 62, 31. `quality.png` shows them with differences raised 30 times: the default differs from the reference by 0.7% of white on average and looks the same; the cheap one differs by 1.9% and **shows faint contour rings**, so it needs a per-pixel start offset (blue noise, already in the engine) before use. Motion was judged only on the default setting. Two things did the work: because time depends on place in the frozen world, all the time terms and noise bands collapse into three baked numbers; and steps follow the mean free path.
+**Settings.** Reference, default and cheap are in `layer.view(quality=)`. Steps per ray from 300 Mpc: 127, 62, 31. `quality.png` shows them with differences raised 30 times: the default differs from the reference by 0.4% of white on average and looks the same; the cheap one differs by 1.2% and **shows faint contour rings in the difference and, at high gain, in the picture**, so it needs a per-pixel start offset (blue noise, already in the engine) before use. Motion was judged only on the default setting. Two things did the work: because time depends on place in the frozen world, all the time terms and noise bands collapse into three baked numbers; and steps follow the mean free path.
 
 ## 7. What is exact and what is not
 
@@ -216,12 +216,12 @@ Close patch, measured: rms temperature 102 uK (theory 101 above l = 30), rms pol
 See `rounds/` on the images branch.
 
 1. First march: pink-white clipping at 548 K, flat fog.
-2. Light scaled to 3000 K, contrast set by a stated gain: depth appears; khaki colour, arcs in the fog.
+2. Light scaled to 3000 K at first, contrast set by a stated gain: depth appears; khaki colour, arcs in the fog.
 3. Sampling at the middle of each step removed the arcs; colour still tan.
 4. Film curve given the slope of a real print: ember to yellow to white. Kept.
 5. Finer pages for the middle distance; softer limit on ripples inside the fog.
 6. The view along the layer, five rounds: page edges showed as a flat-topped horizon, then pale colour from too much gain; fixed with wider pages, less gain and a stated 2500 K mean.
-7. Doppler sign corrected; every layer view drawn again.
+7. Doppler sign corrected; every layer view drawn again. Exposure raised, and the matched sky set to 2700 K for a warmer glow.
 
 What still gives it away: close to the wall there is nothing small to focus on, so stills look like an out-of-focus photograph. That is the truth of the gas. Motion helps, because near clouds slide over far ones. A next pass could try polarised light seen through a filter, or the slow swelling of sound waves as the clock runs.
 

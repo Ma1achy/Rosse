@@ -55,13 +55,13 @@ def exposure(d, skim=None):
     """Mid-tone set by the camera: it lets the picture brighten only as the plasma closes in."""
     if skim:
         return 0.5
-    return 0.34 + 0.8 * np.clip((25 - d) / 75, 0, 1)
+    return 0.50 + 0.65 * np.clip((25 - d) / 75, 0, 1)
 
 
 def shot(d, w, h, contrast=0.115, gain=None, fov=60.0, **k):
     """Developed view, linear view, camera redshift, gain."""
     im, aux, zc, g = L.view(deck() if k.get("skim") else bake_for(d), d, w, h, fov, gain=gain or 1.0,
-                            contrast=None if gain else contrast, matched=k.pop("matched", None) or max(3000.0, tcam(d)),
+                            contrast=None if gain else contrast, matched=k.pop("matched", None) or max(2700.0, tcam(d)),
                             step=4.0 if d > 650 else 2.5 if d > 60 else 1.0, **k)
     med = np.median(im @ LUM)
     return eye.film(eye.glare(im, share=0.12), exposure(d, k.get("skim")) / med), im, zc, g
@@ -77,8 +77,8 @@ def home_view(w, h, d=None, contrast=0.115, fov=60.0, gain=None):
     m = sh.full_temperature(lensed=False)
     t = sh.lookup(m, (p / np.linalg.norm(p, axis=1)[:, None]).reshape(h, w, 3)) / sh.UK
     g = gain or contrast / t.std()
-    im = eye.rgb_map(3000.0 * (1 + g * (t - 0)))
-    return eye.film(eye.glare(im, share=0.12), 0.34 / np.median(im @ LUM)), im, g
+    im = eye.rgb_map(2700.0 * (1 + g * (t - 0)))
+    return eye.film(eye.glare(im, share=0.12), 0.50 / np.median(im @ LUM)), im, g
 
 
 def distance_text(d):
@@ -105,7 +105,7 @@ def approach():
         # one fixed exposure for every strip: middle grey at 1e6 cd/m^2
         strip = np.broadcast_to(eye.film(c[None, None], 0.45 / 1e6), (bar, w, 3))
         im = np.concatenate([im, strip, np.zeros((6, w, 3))], 0)
-        truth = "no light the eye can see" if y < 3e-6 else f"{y:,.0f} cd/m2" if y < 1e4 else f"{y / 1e6:.2g} million cd/m2"
+        truth = "no light the eye can see" if y < 3e-6 else f"{y:,.0f} cd/m2" if y < 1e4 else f"{y / 1e6:.3g} million cd/m2"
         ink = [(0.1, 0.09, 0.08) if im[a:b, 16:330].mean() > 0.62 else INK for a, b in ((14, 70), (h + 16, h + 44))]
         im = eye.label(im, [(16, 14, name, 26, ink[0], "la"),
                             (16, 46, f"sky {t:,.0f} K,  ripples x {g:,.0f}" if t > 10 else f"sky 2.7 K,  ripples x {g:,.0f}", 18, ink[0], "la"),
