@@ -1,6 +1,7 @@
 import { WgslExec, WgslParser } from 'wgsl_reflect/wgsl_reflect.module.js';
 import { describe, expect, it } from 'vitest';
 import observer from '../../src/shaders/photometric/observer.wgsl?raw';
+import { withSpin } from '../../src/photometric/observer/variants';
 import { lookRound, observerFrame, OBSERVER_OFF, type ObserverState } from '../../src/photometric/observer/state';
 import { defaultCamera, type CameraState } from '../../src/rosse-core/camera';
 
@@ -97,5 +98,37 @@ describe('the bent map in the shader', () => {
       const share = (Math.cos(lo * Math.PI / 180) - Math.cos(hi * Math.PI / 180)) / 2;
       expect(Math.abs(sum / share - 1)).toBeLessThan(0.03);
     }
+  });
+});
+
+describe('a hole with spin, traced', () => {
+  const spun = new WgslParser().parse(`struct Obs { reserved0: vec4f }\n@group(0) @binding(3) var<uniform> obs: Obs;\n${withSpin(observer, true)}
+@group(0) @binding(0) var<uniform> ob: Observer;
+@group(0) @binding(1) var<storage, read> dirs: array<vec4f>;
+@group(0) @binding(2) var<storage, read_write> found: array<vec4f>;
+@compute @workgroup_size(1) fn look(@builtin(global_invocation_id) id: vec3u) { let l = ob_look(dirs[id.x].xyz); found[2u * id.x] = vec4f(l.dir, l.g); }
+@compute @workgroup_size(1) fn image(@builtin(global_invocation_id) id: vec3u) { let i = ob_image(dirs[id.x].xyz, u32(dirs[id.x].w)); found[2u * id.x] = vec4f(i.dir, i.g); found[2u * id.x + 1u] = vec4f(i.flux, 0.0, 0.0, 0.0); }`);
+  const trace = (entry: string, f32: Float32Array, dirs: number[][]) => {
+    const found = new Float32Array(8 * dirs.length);
+    new WgslExec(spun).dispatchWorkgroups(entry, dirs.length, { 0: [f32, Float32Array.from(dirs.flatMap(d => [d[0]!, d[1]!, d[2]!, d[3] ?? 0])), found, Float32Array.of(0, 3e6, 0, 0)] });
+    return dirs.map((_, i) => ({ dir: Array.from(found.subarray(8 * i, 8 * i + 3)), g: found[8 * i + 3]!, flux: found[8 * i + 4]! }));
+  };
+  const spinning = (D: number, spin: number, more: Partial<ObserverState> = {}) => block({ ...more, hole: { at: [1, 0, -D * 1e-9], mass: 1e-9, spin, spinAxis: [0, 1, 0] } });
+  it.each([6, 30])('is the round hole when it hardly turns, from %i masses', (D) => {
+    const d = [15, 40, 80, 130, 175].flatMap(x => [at(x, 0.4), at(x, 2.5)]), round = run('look', hole(D), d), slow = trace('look', spinning(D, 1e-6), d);
+    slow.forEach((s, i) => { if (round[i]!.g > 0) { expect(angle(s.dir, round[i]!.dir)).toBeLessThan(1e-3); expect(s.g).toBeCloseTo(round[i]!.g, 3); } });
+  });
+  it('drags the dark to one side by the known amount: photon orbits in the plane of spin 0.9', () => {
+    const D = 1000, a = 0.9, f = spinning(D, a), b = (r: number) => (r * r * (3 - r) - a * a * (r + 1)) / (a * (r - 1));
+    const turn = (s: number) => 2 * (1 + Math.cos(2 / 3 * Math.acos(s * a))), want = [turn(-1), turn(1)].map(r => Math.abs(b(r)));
+    const edge = (side: number) => { let lo = 0.5 / D, hi = 12 / D; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (trace('look', f, [[side * Math.sin(m), 0, -Math.cos(m)]])[0]!.g > 0) hi = m; else lo = m; } return hi * D; };
+    const got = [edge(1), edge(-1)].sort((p, q) => p - q);
+    want.sort((p, q) => p - q).forEach((w, i) => expect(Math.abs(got[i]! / w - 1)).toBeLessThan(4e-3));
+  });
+  it('closes the star images in on the traced map', () => {
+    const D = 60, f = spinning(D, 0.9), stars = [15, 40, 100].flatMap(x => [at(x, 0.5), at(x, 2.2)]), both = trace('image', f, stars.flatMap(s => [[...s, 0], [...s, 1]]));
+    const back = trace('look', f, both.map(b => (b.flux > 0 ? b.dir : [0, 0, 1])));
+    both.forEach((b, i) => { if (b.flux > 1e-3) expect(angle(back[i]!.dir, stars[i >> 1]!)).toBeLessThan(3e-3); });
+    expect(both.filter((b, i) => i % 2 === 0 && b.flux > 0)).toHaveLength(stars.length);
   });
 });

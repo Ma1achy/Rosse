@@ -22,7 +22,7 @@ import { VT_BOL_PER_LR } from './volume/host';
 import { VT_SAMPLER_WGSL } from './volume/fill';
 import { ObserverPasses, type ObserverEntries } from './observer/passes';
 import { brightVariant } from './observer/variants';
-import { observing } from './observer/state';
+import { observing, spins } from './observer/state';
 import { sourceCamera } from './observer/source-camera';
 import { configureOutput, wantsExtended, loadDisplayLut, type DisplayGamut, type CanvasOutput } from './gpu/display';
 import { Prefetch } from './prefetch';
@@ -664,7 +664,7 @@ export class RenderResources {
       this.dustVolume.setObserver(null);
       return;
     }
-    this.dustVolume.setObserver({ key, block: passes.block, table: passes.table, legs: passes.frame.legs, scale: passes.scale });
+    this.dustVolume.setObserver({ key, block: passes.block, table: passes.table, legs: passes.frame.legs, spin: spins(o), scale: passes.scale });
     const bgs = passes.bind(this.observerEntries!), b = ctx.b;
     b.cullCountPipe = passes.pipelines.cull; b.cullBg = bgs.cull;
     b.rasterTilesPipe = passes.pipelines.raster; b.rasterBg = bgs.raster;

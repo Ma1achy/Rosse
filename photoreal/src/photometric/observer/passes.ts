@@ -10,8 +10,8 @@ import { dustIrTable } from '../volume/dust-ir';
 import type { DustVolume } from '../dust-volume';
 import type { ObsState } from '../types';
 import type { CameraState } from '../../rosse-core/camera';
-import { cullVariant, NODE, SCALE_WGSL, OB_BINDING, rasterVariant, sceneVariant, sceneTilesVariant, TABLE_WORDS } from './variants';
-import { G_NODES, G_STEP, G_UNITY, gNode, observerFrame, OB_ROWS, type ObserverFrame, type ObserverState } from './state';
+import { cullVariant, NODE, SCALE_WGSL, OB_BINDING, rasterVariant, sceneVariant, sceneTilesVariant, TABLE_WORDS, withSpin } from './variants';
+import { G_NODES, G_STEP, G_UNITY, gNode, observerFrame, OB_ROWS, spins, type ObserverFrame, type ObserverState } from './state';
 
 const LUT_BYTES = BAND_LUT_TOTAL_VEC4S * 16;
 
@@ -49,10 +49,12 @@ export class ObserverPasses {
   readonly table: GPUBuffer;
   private readonly far: GPUBuffer;
   private readonly luts: GPUBuffer;
-  private readonly pipes: { cull: GPUComputePipeline; raster: GPUComputePipeline; spill: GPUComputePipeline; scene: GPUComputePipeline };
+  /** Points and scene, without and with the traced ray of a spinning hole: made when first asked for. */
+  private readonly rays = new Map<boolean, { cull: GPUComputePipeline; scene: GPUComputePipeline; linear?: GPURenderPipeline }>();
+  private readonly rasters: { raster: GPUComputePipeline; spill: GPUComputePipeline };
+  private spin = false;
   private readonly scalePipe: GPUComputePipeline;
   private readonly scaleBg: GPUBindGroup;
-  private linear?: GPURenderPipeline;
   private bgs?: { cull: GPUBindGroup; raster: GPUBindGroup[]; spill: GPUBindGroup; scene: GPUBindGroup; linear?: GPUBindGroup };
   private boundTo?: Entries;
   private key = '';
@@ -66,22 +68,30 @@ export class ObserverPasses {
     this.far = buf('observer sky', 16 * 64, GPUBufferUsage.UNIFORM);
     this.table = buf('observer spectra', 4 * TABLE_WORDS, GPUBufferUsage.STORAGE);
     this.luts = buf('observer band tables', G_NODES * LUT_BYTES, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC);
-    const pipe = (label: string, code: string, entryPoint: string, constants?: Record<string, number>) => device.createComputePipeline({
-      label, layout: 'auto', compute: { module: device.createShaderModule({ label, code }), entryPoint, constants } });
+    const pipe = this.pipe;
     this.scalePipe = pipe('observer spectra now', SCALE_WGSL, 'scale');
     this.scaleBg = device.createBindGroup({ layout: this.scalePipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.table } }] });
     const raster = rasterVariant(src.raster);
-    this.pipes = {
-      cull: pipe('points, observer', cullVariant(src.cull), 'main'),
+    this.rasters = {
       raster: pipe('raster, observer', raster, 'main'),
       spill: pipe('raster spill, observer', raster, 'spill_tiles', spill),
-      scene: pipe('scene, observer', sceneTilesVariant(src.sceneTiles), 'scene_tiles'),
     };
+  }
+
+  private pipe = (label: string, code: string, entryPoint: string, constants?: Record<string, number>) => this.device.createComputePipeline({
+    label, layout: 'auto', compute: { module: this.device.createShaderModule({ label, code }), entryPoint, constants } });
+  private ray() {
+    let r = this.rays.get(this.spin);
+    if (!r) this.rays.set(this.spin, r = {
+      cull: this.pipe('points, observer', withSpin(cullVariant(this.src.cull), this.spin), 'main'),
+      scene: this.pipe('scene, observer', withSpin(sceneTilesVariant(this.src.sceneTiles), this.spin), 'scene_tiles') });
+    return r;
   }
 
   /** This frame's block. Returns the key of everything the march depends on. */
   update(o: ObserverState, obs: ObsState, camera: CameraState, key: string, exact: Float32Array, kExact: ArrayLike<number>): string {
     if (key !== this.key) { this.key = key; this.have.clear(); this.nodes.clear(); this.rest = undefined; }
+    if (this.spin !== spins(o)) { this.spin = spins(o); this.bgs = undefined; }
     const f = this.frame = observerFrame(o, camera, k => (this.nodes.get(k)?.kExt ?? kExact));
     const far = new Float32Array(256);
     for (const k of this.wanted()) this.node(k, obs, exact, kExact);
@@ -145,7 +155,7 @@ export class ObserverPasses {
   bind(e: Entries) {
     if (this.boundTo === e && this.bgs) return this.bgs;
     this.boundTo = e;
-    const D = this.device, P = this.pipes, block = { binding: OB_BINDING, resource: { buffer: this.block } };
+    const D = this.device, P = this.pipelines, block = { binding: OB_BINDING, resource: { buffer: this.block } };
     const far = { binding: OB_BINDING + 1, resource: { buffer: this.far } };
     const bg = (pipe: GPUComputePipeline | GPURenderPipeline, entries: GPUBindGroupEntry[]) => D.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries });
     return this.bgs = {
@@ -155,17 +165,18 @@ export class ObserverPasses {
       scene: bg(P.scene, [...e.scene, block, far]),
     };
   }
-  get pipelines() { return this.pipes; }
+  get pipelines() { return { ...this.rasters, ...this.ray() }; }
 
   /** The linear readback's (and the film's) scene pass. */
   linearPass(e: Entries) {
-    if (!this.linear) {
-      const module = this.device.createShaderModule({ label: 'scene, observer, linear', code: sceneVariant(this.src.sky) });
-      this.linear = this.device.createRenderPipeline({ layout: 'auto', vertex: { module, entryPoint: 'vs_main' },
+    const ray = this.ray();
+    if (!ray.linear) {
+      const module = this.device.createShaderModule({ label: 'scene, observer, linear', code: withSpin(sceneVariant(this.src.sky), this.spin) });
+      ray.linear = this.device.createRenderPipeline({ layout: 'auto', vertex: { module, entryPoint: 'vs_main' },
         fragment: { module, entryPoint: 'fs_main', targets: [{ format: 'rgba32float' }] } });
     }
     const block = { binding: OB_BINDING, resource: { buffer: this.block } }, far = { binding: OB_BINDING + 1, resource: { buffer: this.far } };
-    return { pipe: this.linear, bg: this.bgs!.linear ??= this.device.createBindGroup({ layout: this.linear.getBindGroupLayout(0), entries: [...e.linear, block, far] }) };
+    return { pipe: ray.linear, bg: this.bgs!.linear ??= this.device.createBindGroup({ layout: ray.linear.getBindGroupLayout(0), entries: [...e.linear, block, far] }) };
   }
 
   destroy() { for (const b of [this.block, this.far, this.table, this.luts]) b.destroy(); }

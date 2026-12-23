@@ -17,7 +17,12 @@ struct Observer {
   back: mat4x4f,               // rain (direction, 1) -> ship (direction, 1) times energy
   k: array<vec4f, 64>,         // opacities per node
   bend: array<vec4f, 512>,     // two entries (bend, slope) each, evenly spaced in -ln((x - dark) / (pi - dark))
+  // A hole with spin: E, L, S theta', S r' of light seen along d, four rows; (1/r, sin, cos theta, a); (cos, sin phi,
+  // 1/r+, steps); and three rows that turn the hole's frame into the scene's.
+  spin: array<vec4f, 9>,
 }
+// True only in the pipelines a spinning hole asks for (observer/variants.ts withSpin).
+const OB_SPIN: bool = false;
 // sky: solid angle of sky per solid angle of view; wide: the longer side of a pixel's patch of sky, against a pixel;
 // past: pixels outside the edge of the dark (negative inside).
 struct ObLook { dir: vec3f, g: f32, sky: f32, wide: f32, past: f32 }
@@ -45,6 +50,17 @@ fn ob_bend(past: f32) -> vec2f {
 }
 
 fn ob_look(d: vec3f) -> ObLook {
+  if (OB_SPIN) {
+    let s = ob_trace(d);
+    if (s.w <= 0.0) { return ObLook(d, 0.0, 1.0, 1.0, -1e6); }
+    // The bundle's size is taken from the round hole at the same place: it only sets how finely the sky is sampled.
+    var size = ob_look_round(d);
+    if (size.g <= 0.0) { size.sky = 4.0; size.wide = 4.0; }
+    return ObLook(s.xyz, (ob.true_e.w + dot(ob.true_e.xyz, d)) / s.w, size.sky, size.wide, 1e6);
+  }
+  return ob_look_round(d);
+}
+fn ob_look_round(d: vec3f) -> ObLook {
   if (!ob_has_hole()) {
     // Boost without cancellation: 1 - mu from the half-chord. 24 operations.
     let c = d - ob.axis.xyz;
@@ -96,6 +112,11 @@ struct ObImage { dir: vec3f, flux: f32, g: f32 }   // ship direction, brightness
 // Image `which` (0: the star's own side, 1: the far side of the hole) of a star at `s` from the camera (star frame axes,
 // scene units). With the way to the hole marched apart (lens.w = 2) the bend sits as far ahead as the hole is now.
 fn ob_image(s: vec3f, which: u32) -> ObImage {
+  let first = ob_image_round(s, which);
+  if (!OB_SPIN || first.flux <= 0.0) { return first; }
+  return ob_image_spin(normalize(s), first);
+}
+fn ob_image_round(s: vec3f, which: u32) -> ObImage {
   let far = length(s);
   if (!ob_has_hole()) {
     if (which > 0u) { return ObImage(vec3f(0.0), 0.0, 1.0); }
@@ -141,4 +162,83 @@ fn ob_sky_angle(w: f32, r: f32, far: f32) -> f32 {
   let c = cos(x - y);
   let l = sqrt(max(r * r * c * c - r * r + far * far, 0.0)) - r * c;
   return x + atan2(-l * sin(x - y), r + l * c);
+}
+
+// ---- spin: light traced through the horizon, after relativity-2 gpu/observer.wgsl hole_view ---------------------------
+// No metric is evaluated: the four rows carry it. About 150 operations a step.
+fn ob_drift(u: f32, v: f32, al: f32, k: f32, a2: f32) -> f32 {  // v = du / dMino along the light, forwards
+  let p = 1.0 + al * u * u;
+  if (v > 0.0) { return k * u * u / (p + v) - 1.0; }              // light falling in: regular at the horizon
+  return (p - v) / (1.0 - 2.0 * u + a2 * u * u) - 1.0;
+}
+fn ob_cubic(p: vec3f, dp: vec3f, q: vec3f, dq: vec3f, h: f32, t: f32) -> vec3f {
+  return p + t * (h * dp + t * (3.0 * (q - p) - h * (2.0 * dp + dq) + t * (2.0 * (p - q) + h * (dp + dq))));
+}
+fn ob_pull(n: vec3f, q: f32, a2: f32) -> vec3f { return -(q + 2.0 * a2 * n.z * n.z) * n + vec3f(0.0, 0.0, a2 * n.z); }
+// -> sky direction in the scene, energy far away (0: dark).
+fn ob_trace(d: vec3f) -> vec4f {
+  let v4 = vec4f(d, 1.0);
+  let E = dot(ob.spin[0], v4);
+  if (E <= 0.0) { return vec4f(0.0); }
+  let L = dot(ob.spin[1], v4) / E; let td = dot(ob.spin[2], v4) / E; let rr = dot(ob.spin[3], v4) / E;
+  let at = ob.spin[4]; let way = ob.spin[5];
+  let a = at.w; let a2 = a * a; let sn = at.y; let f1 = L / sn; let w0 = a * sn - f1;
+  let K = td * td + w0 * w0; let q = K + 2.0 * a * L - a2; let al = a2 - a * L; let eta = K - (L - a) * (L - a);
+  let uh = way.z; var u = at.x;
+  if (u > uh && 1.0 + al * uh * uh <= 0.0) { return vec4f(0.0); }
+  var v = rr * u * u;
+  var n = vec3f(sn * way.x, sn * way.y, at.z);
+  var m = -vec3f(td * at.z * way.x - f1 * way.y, td * at.z * way.y + f1 * way.x, -td * sn);
+  var ph = 0.0; let c1 = a2 - q; let b3 = 3.0 * K; let b4 = 2.0 * a2 * eta;
+  for (var i = 0; i < 160; i++) {
+    let h = 2.0 / way.w / sqrt(1.0 / (1.0 + u * u) + 0.25 * q + 1.5 * b3 * u);
+    let a_1 = u * (c1 + u * (b3 - b4 * u)); let f_1 = ob_pull(n, q, a2);
+    let ua = u + 0.5 * h * (v + 0.25 * h * a_1); let na = n + 0.5 * h * (m + 0.25 * h * f_1);
+    let a_2 = ua * (c1 + ua * (b3 - b4 * ua)); let f_2 = ob_pull(na, q, a2);
+    let ub = u + h * (v + 0.5 * h * a_2); let nb = n + h * (m + 0.5 * h * f_2);
+    let a_3 = ub * (c1 + ub * (b3 - b4 * ub)); let f_3 = ob_pull(nb, q, a2);
+    var u1 = u + h * (v + h / 6.0 * (a_1 + 2.0 * a_2)); var v1 = v + h / 6.0 * (a_1 + 4.0 * a_2 + a_3);
+    let n1 = n + h * (m + h / 6.0 * (f_1 + 2.0 * f_2)); let m1 = m + h / 6.0 * (f_1 + 4.0 * f_2 + f_3);
+    var t = 1.0; let end = u1 <= 0.0;
+    if (end) {                                                     // land on infinity
+      t = u / (u - u1);
+      let A = h * v; let B = 3.0 * (u1 - u) - h * (2.0 * v + v1); let C = 2.0 * (u - u1) + h * (v + v1);
+      for (var j = 0; j < 3; j++) { t -= (u + t * (A + t * (B + t * C))) / (A + t * (2.0 * B + 3.0 * t * C)); }
+      u1 = 0.0; v1 = -1.0;
+    }
+    let g = h * t;
+    let um = 0.5 * (u + u1) + 0.125 * g * (v - v1); let vm = 1.5 * (u1 - u) / g - 0.25 * (v + v1);
+    ph -= g / 6.0 * a * (ob_drift(u, -v, al, K, a2) + 4.0 * ob_drift(um, -vm, al, K, a2) + ob_drift(u1, -v1, al, K, a2));
+    if (end) {
+      let o = ob_cubic(n, m, n1, m1, h, t); let cs = cos(ph); let ss = sin(ph);
+      let w = normalize(vec3f(cs * o.x - ss * o.y, ss * o.x + cs * o.y, o.z));
+      return vec4f(dot(ob.spin[6].xyz, w), dot(ob.spin[7].xyz, w), dot(ob.spin[8].xyz, w), E);
+    }
+    u = u1; v = v1; n = n1; m = m1;
+    if (v > 0.0 && u >= uh) { return vec4f(0.0); }
+  }
+  return vec4f(0.0);
+}
+// A star's image: from the round hole's, closed in on the traced map (Newton, slopes from two rays beside).
+fn ob_image_spin(s: vec3f, first: ObImage) -> ObImage {
+  let s1 = normalize(cross(s, select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(s.z) > 0.9))); let s2 = cross(s, s1);
+  var d = first.dir; var flux = 0.0; var E = 1.0; var off = 1.0;
+  let reach = clamp(length(vec2f(0.02 * first.flux, 0.004)), 0.0005, 0.05);
+  for (var i = 0; i < 6; i++) {
+    let e1 = normalize(cross(d, select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(d.z) > 0.9))); let e2 = cross(d, e1);
+    let h = 0.02 * reach;
+    let p = ob_trace(d); let a = ob_trace(normalize(d + h * e1)); let b = ob_trace(normalize(d + h * e2));
+    if (min(p.w, min(a.w, b.w)) <= 0.0) { return ObImage(vec3f(0.0), 0.0, 1.0); }
+    E = p.w;
+    let r = vec2f(dot(p.xyz, s1), dot(p.xyz, s2));
+    let ja = vec2f(dot(a.xyz - p.xyz, s1), dot(a.xyz - p.xyz, s2)) / h; let jb = vec2f(dot(b.xyz - p.xyz, s1), dot(b.xyz - p.xyz, s2)) / h;
+    let det = ja.x * jb.y - ja.y * jb.x;
+    flux = 1.0 / max(abs(det), 1e-5);
+    off = select(length(r), 2.0, dot(p.xyz, s) < 0.0);
+    var step = -vec2f(r.x * jb.y - r.y * jb.x, ja.x * r.y - ja.y * r.x) / select(det, 1e-6, abs(det) < 1e-6);
+    step *= min(1.0, reach / max(length(step), 1e-12));
+    if (i < 5) { d = normalize(d + step.x * e1 + step.y * e2); }
+  }
+  if (off > 2e-3) { return ObImage(vec3f(0.0), 0.0, 1.0); }
+  return ObImage(d, flux, (ob.true_e.w + dot(ob.true_e.xyz, d)) / E);
 }

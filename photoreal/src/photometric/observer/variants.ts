@@ -42,6 +42,9 @@ export function patch(code: string, patches: readonly Patch[]): string {
 }
 const uniform = (binding: number) => `@group(0) @binding(${binding}) var<uniform> ob: Observer;\n${observerWgsl}`;
 
+/** The same variant with the traced ray of a spinning hole compiled in. */
+export const withSpin = (code: string, spin: boolean) => spin ? patch(code, [['const OB_SPIN: bool = false;', 'const OB_SPIN: bool = true;']]) : code;
+
 /** Binding of the observer block in every variant. */
 export const OB_BINDING = 34;
 

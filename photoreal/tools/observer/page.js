@@ -12,6 +12,7 @@ const settle = async (most = 99) => {
     await new Promise(r => setTimeout(r, 0));
     if (!drew) { if (!session.wantsFrame(performance.now())) break; await new Promise(r => setTimeout(r, 30)); continue; }
     ms.push(+((performance.now() - t) / 1000).toFixed(1)); i++;
+    console.log('frame', i, ms.at(-1), 's');
     if (!session.isRefining && !session.dirty) break;
   }
   return ms;

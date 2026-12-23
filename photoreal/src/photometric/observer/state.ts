@@ -8,7 +8,7 @@
  */
 import { cameraFrame, cameraRotationMatrix, type CameraState } from '../../rosse-core/camera';
 import { roundTable, ROUND_N, ROUND_W } from './round';
-import { boosted, dot, metric, settle, type State } from './kerr';
+import { boosted, dot, freeCamera, horizon, metric, rows, settle, tidy, type State } from './kerr';
 
 export type V3 = [number, number, number];
 
@@ -19,6 +19,9 @@ export interface HoleState {
   mass: number;
   /** Velocity in units of c, for a hole that moves under the camera; `clock` is the time in scene units / c. */
   velocity?: V3;
+  /** Spin, 0 to 0.998, and the direction it points along in the galaxy frame (north when absent). */
+  spin?: number;
+  spinAxis?: V3;
   /**
    * The carried camera (kerr.ts State, 20 numbers, units of the mass, axes labelled as the scene's x, y, z). Without it the
    * camera hovers where the scene camera is, and outside the horizon only.
@@ -55,7 +58,10 @@ export const G_STEP = 1 / 6, G_LOW = -21, G_NODES = 58, G_UNITY = -G_LOW;
 export const gNode = (k: number) => 2 ** ((G_LOW + k) * G_STEP);
 
 /** Vec4 rows of the uniform before the table of opacities, and the whole. */
-export const OB_HEAD = 16, OB_ROWS = OB_HEAD + 64 + ROUND_N / 2;
+export const OB_HEAD = 16, OB_SPIN_ROW = OB_HEAD + 64 + ROUND_N / 2, OB_ROWS = OB_SPIN_ROW + 9;
+/** Steps a quarter turn of traced light takes. */
+export const SPIN_STEPS = 20;
+export const spins = (o: ObserverState | null | undefined): boolean => !!o?.hole && (o.hole.spin ?? 0) !== 0;
 
 export interface ObserverFrame {
   f32: Float32Array<ArrayBuffer>;
@@ -111,7 +117,10 @@ export function observerFrame(o: ObserverState, camera: CameraState, kExt: (node
   let gMin = full * (1 - beta), gMax = full * (1 + beta), legs = false, r: number | undefined, edge: number | undefined;
   const hole = o.hole && o.hole.mass > 0 ? o.hole : null;
   if (hole) {
-    const M = hole.mass, held = hole.camera, to = held ? held.slice(1, 4).map(x => -x * M) : holeNow(o, eye);
+    // With spin a carried camera is given in the hole's own frame, and the round block below is only the first guess for the
+    // points and the measure of a bundle's size: it takes the plain cameras at the same place.
+    const M = hole.mass, held = spins(o) ? undefined : hole.camera, T = axisTurn(hole), put = hole.camera?.slice(1, 4);
+    const to = !put ? holeNow(o, eye) : (spins(o) ? T.map(t => t[0]! * put[0]! + t[1]! * put[1]! + t[2]! * put[2]!) : put).map(x => -x * M);
     const x = to.map(v => -v / M);
     r = Math.hypot(...x);
     const rain = rainState(x);
@@ -135,6 +144,7 @@ export function observerFrame(o: ObserverState, camera: CameraState, kExt: (node
     legs = r * M > (camera.nearClip ?? 0.012);
     f32.set([...unit(to), edge], 40);
     f32.set([Math.sqrt(2 / r), r * M, ROUND_W, legs ? 2 : 1], 44);
+    if (spins(o)) spinRows(f32, o, x, own => beta > 0 ? boosted(own, turnTo(axisTurn(hole), axis), Math.atanh(beta)) : own);
     if (c > 0) [gMin, gMax] = slideRange(f32);
   }
   if (c <= 0) gMin = gMax = 1;
@@ -142,9 +152,44 @@ export function observerFrame(o: ObserverState, camera: CameraState, kExt: (node
   return { f32, gMin: gMin ** c, gMax: gMax ** c, r, edge, legs };
 }
 
+/** Rows that turn the hole's frame (spin along z) into the scene's. */
+export function axisTurn(h: HoleState): number[][] {
+  const z = unit(h.spinAxis ?? [0, 0, 1]), a: V3 = Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], k = a[0] * z[0] + a[1] * z[1] + a[2] * z[2];
+  const x = unit(a.map((c, i) => c - k * z[i]!)), y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+  return [0, 1, 2].map(i => [x[i]!, y[i]!, z[i]!]);
+}
+/** Scene vector -> the hole's frame. */
+const turnTo = (T: number[][], v: readonly number[]) => [0, 1, 2].map(j => T[0]![j]! * v[0]! + T[1]![j]! * v[1]! + T[2]![j]! * v[2]!);
+
+/** A state with the velocity of `s` and axes along the coordinates x, y, z, made square. */
+export function squared(s: State, a: number): State {
+  const o = Float64Array.from(s), m = metric(s[1]!, s[2]!, s[3]!, a), u = o.subarray(4, 8), tu = dot([1, 0, 0, 0], u, m);
+  for (let i = 0; i < 3; i++) { const e = [0, +(i === 0), +(i === 1), +(i === 2)]; e[0] = -dot(e, u, m) / tu; o.set(e, 8 + 4 * i); }
+  tidy(o, a);
+  return o;
+}
+
+/**
+ * The block of a hole with spin. The same recipe as without: a camera that fell from far, or the carried one, with its own
+ * motion taken away as far as the direction switch says.
+ */
+function spinRows(f: Float32Array, o: ObserverState, x: readonly number[], move: (s: State) => State) {
+  const h = o.hole!, a = Math.min(Math.max(h.spin!, -0.998), 0.998), T = axisTurn(h), q = turnTo(T, x), r = metric(q[0]!, q[1]!, q[2]!, a).r;
+  const cos = Math.min(Math.max(q[2]! / r, -1), 1), at = freeCamera(r, Math.min(Math.max(Math.acos(cos), 1e-4), Math.PI - 1e-4), a), phi = Math.atan2(q[1]!, q[0]!) - Math.atan2(at[2]!, at[1]!);
+  const fall = squared(freeCamera(r, Math.min(Math.max(Math.acos(cos), 1e-4), Math.PI - 1e-4), a, { phi }), a);
+  const own = move(h.camera ? Float64Array.from(h.camera) : r > horizon(a) * 1.05 ? settle(fall, a, 0) : fall), rest = settle(own, a, 0);
+  const keep = on(o.direction), shown = keep >= 1 ? own : keep <= 0 ? rest : between(own, rest, keep, q, a), R = rows(shown, a);
+  const m = metric(shown[1]!, shown[2]!, shown[3]!, a);
+  // A direction d of the scene is T^t d on the hole's axes.
+  const scene = (row: number[]) => [0, 1, 2].map(i => T[i]![0]! * row[0]! + T[i]![1]! * row[1]! + T[i]![2]! * row[2]!).concat(row[3]!);
+  const energy = [2, 3, 4, 1].map(k => (k === 1 ? -1 : 1) * dot(shown.subarray(4 * k, 4 * k + 4), own.subarray(4, 8), m));
+  f.set(scene(energy), 36);
+  [scene(R.e), scene(R.l), scene(R.t), scene(R.r), R.at, [...R.way, SPIN_STEPS], ...T.map(t => [...t, 0])].forEach((row, i) => f.set(row, 4 * (OB_SPIN_ROW + i)));
+}
+
 /** The camera part of the way from `rest` to `own`: the same boost, a share of its rapidity, on the axes of `own`. */
-function between(own: State, rest: State, keep: number, x: readonly number[]): State {
-  const m = metric(x[0]!, x[1]!, x[2]!, 0), g = -dot(own.subarray(4, 8), rest.subarray(4, 8), m);
+function between(own: State, rest: State, keep: number, x: readonly number[], a = 0): State {
+  const m = metric(x[0]!, x[1]!, x[2]!, a), g = -dot(own.subarray(4, 8), rest.subarray(4, 8), m);
   const v = [2, 3, 4].map(k => dot(own.subarray(4 * k, 4 * k + 4), rest.subarray(4, 8), m) / g), sp = Math.hypot(...v);
   return sp < 1e-14 ? own : boosted(own, v.map(c => c / sp), Math.atanh(Math.min(sp, 1 - 1e-15)) * (1 - keep));
 }

@@ -15,7 +15,7 @@ import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
 import { lightLayers, LAYER_PEAK_WORDS, LAYER_SPECTRA_WORDS, MAX_LIGHT_LAYERS } from './light-layers';
 import { VtHost, type VtSceneInput } from './volume/host';
-import { marchVariant, LIVE_WORD, OB_BINDING } from './observer/variants';
+import { marchVariant, LIVE_WORD, OB_BINDING, withSpin } from './observer/variants';
 import { CLOSURE_DEFAULTS, closureOptions, ClosurePages, closurePipes, usable, type ClosurePipes } from './volume/closure';
 
 export const DV_N = 128;
@@ -331,8 +331,8 @@ export class DustVolume {
   private lastDeposit = '';
   private lastMarch = '';
   // ---- the observer (observer/passes.ts): the same march aimed along turned or bent rays, or nothing at all
-  private observer: { key: string; block: GPUBuffer; table: GPUBuffer; legs: boolean; scale(enc: GPUCommandEncoder): void } | null = null;
-  private obGpu: { layout: GPUBindGroupLayout; froxelLayout: GPUBindGroupLayout; module: GPUShaderModule;
+  private observer: { key: string; block: GPUBuffer; table: GPUBuffer; legs: boolean; spin: boolean; scale(enc: GPUCommandEncoder): void } | null = null;
+  private obGpu: { spin: boolean; layout: GPUBindGroupLayout; froxelLayout: GPUBindGroupLayout; module: GPUShaderModule;
     kernels?: MarchKernels; main?: GPUComputePipeline; froxel: GPUComputePipeline } | null = null;
   private obBgs: { marches: GPUBindGroup[]; froxelBg: GPUBindGroup } | null = null;
   setObserver(o: DustVolume['observer']): void {
@@ -343,16 +343,17 @@ export class DustVolume {
     const o = this.observer;
     if (!o || !this.vt || !this.marchBgs.length) return null;
     const dev = this.device!, C = GPUShaderStage.COMPUTE;
-    if (!this.obGpu) {
+    if (this.obGpu?.spin !== o.spin) {
+      this.obBgs = null;
       const block: GPUBindGroupLayoutEntry = { binding: OB_BINDING, visibility: C, buffer: { type: 'uniform' } };
       const layout = dev.createBindGroupLayout({ label: 'dust march, observer', entries: [...this.marchEntries, block] });
       const froxelLayout = dev.createBindGroupLayout({ label: 'light froxel, observer', entries: [...this.froxelEntries,
         { binding: 10, visibility: C, buffer: { type: 'read-only-storage' } }, block] });
-      const module = dev.createShaderModule({ code: marchVariant(this.marchCode), label: 'dust march, observer' });
-      this.obGpu = { layout, froxelLayout, module, froxel: dev.createComputePipeline({
+      const module = dev.createShaderModule({ code: withSpin(marchVariant(this.marchCode), o.spin), label: 'dust march, observer' });
+      this.obGpu = { spin: o.spin, layout, froxelLayout, module, froxel: dev.createComputePipeline({
         layout: dev.createPipelineLayout({ bindGroupLayouts: [froxelLayout, this.vt.layout] }), compute: { module, entryPoint: 'light_froxel' } }) };
     }
-    const g = this.obGpu, kernels = this.useKernels() && !o.legs;
+    const g = this.obGpu!, kernels = this.useKernels() && !o.legs;
     const make = (entryPoint: string, band: GPUBindGroupLayout) => dev.createComputePipeline({
       layout: dev.createPipelineLayout({ bindGroupLayouts: [g.layout, this.vt!.layout, band] }), compute: { module: g.module, entryPoint } });
     if (kernels) g.kernels ??= Object.fromEntries(Object.entries(KERNELS).map(([k, entry]) => [k, make(entry, this.ksBandLayout!)])) as MarchKernels;
