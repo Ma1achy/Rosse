@@ -101,6 +101,8 @@ export function hiiClusters(gas: AnalyticDiscGas, census: Census): HiiPopulation
     if (!w) widest.set(r.complex, { size: r.radiusPc, c, clumps: clumpGas });
     else { w.clumps += clumpGas; if (r.radiusPc > w.size) { w.size = r.radiusPc; w.c = c; } }
   }
+  // In slot order, not by brightness: a small edit must not make two of them change places.
+  clusters.sort((a, b) => a.slot - b.slot || a.members[0]!.k - b.members[0]!.k);
   for (const w of widest.values()) w.c.cloudGas = giantGas(w.c.cloudPc) + w.clumps;
   const q = census.q * whole;
   return { clusters, q, smoothQ: Math.max(0, q - mapped), usedQ, mass, massShare: Math.min(1, mass / Math.max(born, 1)) };
