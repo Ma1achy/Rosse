@@ -13,7 +13,7 @@ LAM = np.array([.40, .44, .48, .52, .56, .60, .64, .69]); NB = 8
 
 # substance: molar mass, density kg/m3, latent heat MJ/kg, particle radius um, refraction, imaginary part at .40 .52 .69 um.
 # Radii: ammonia and haze from retrievals, water and mushy hail from storm models (document, section 1); absorption fitted to deck colours (OURS), rock and metal PRIOR.
-STUFF = dict(NH3=(17., 820., 1.75, 5., 1.43, (0, 0, 0)), NH4SH=(51., 1170., 1.8, 3., 1.65, (8e-4, 1.7e-4, 2.5e-5)), H2O=(18., 1000., 2.6, 14., 1.33, (2e-6, 1e-6, 1e-6)), CH4=(16., 450., .53, 8., 1.30, (0, 0, 0)), H2S=(34., 1000., .7, 4., 1.5, (1.2e-4, 6e-5, 5e-5)),
+STUFF = dict(NH3=(17., 820., 1.75, 5., 1.43, (0, 0, 0)), NH4SH=(51., 1170., 1.8, 3., 1.65, (8e-4, 3.4e-4, 2.5e-5)), H2O=(18., 1000., 2.6, 14., 1.33, (2e-6, 1e-6, 1e-6)), CH4=(16., 450., .53, 8., 1.30, (0, 0, 0)), H2S=(34., 1000., .7, 4., 1.5, (1.2e-4, 6e-5, 5e-5)),
     KCl=(74.6, 1990., 2.9, 2., 1.49, (0, 0, 0)), ZnS=(97.5, 4090., 3., 1., 2.37, (3e-4, 1e-5, 1e-5)), Na2S=(78., 1860., 3., 2., 1.8, (2e-2, 1e-2, 4e-3)), MnS=(87., 4000., 3., 2., 2.4, (6e-3, 2e-3, 1e-3)), Cr=(52., 7190., 7., 1., 3., (3., 3., 3.)),
     MgSiO3=(100.4, 3190., 5., 2., 1.58, (3e-4, 1e-4, 6e-5)), Mg2SiO4=(140.7, 3210., 5., 2., 1.6, (3e-4, 1e-4, 6e-5)), Fe=(55.8, 7870., 6.3, 2., 2.7, (2.6, 2.9, 3.2)))
 ROCKX = dict(KCl=2.2e-7, ZnS=8e-8, Na2S=1.7e-6, MnS=4.5e-7, Cr=8.8e-7, MgSiO3=6e-5, Mg2SiO4=3e-5, Fe=5.4e-5)          # share of molecules at solar make-up (PRIOR)
@@ -27,7 +27,7 @@ class World:
     haze_r: float = .35; star: tuple = (5772., 1., 5.2); CH4: float = .0020; dye: float = 1.
     ring: object = None; alkali: float = 2e-6; notes: str = ''
 W = lambda k, page, **kw: World(decks.KNOWN[k], page, **kw)
-WORLDS = dict(jupiter=W('jupiter', 'jupiter', haze=.32, haze_red=.10), saturn=W('saturn', 'saturn', haze=2.6, haze_red=.62, haze_p=(1.3, .04), star=(5772., 1., 9.58), CH4=.0047, haze_r=.5),
+WORLDS = dict(jupiter=W('jupiter', 'jupiter', haze=.40, haze_red=.12), saturn=W('saturn', 'saturn', haze=2.6, haze_red=.62, haze_p=(1.3, .04), star=(5772., 1., 9.58), CH4=.0047, haze_r=.5),
     neptune=W('neptune', 'neptune', haze=.22, haze_red=.12, haze_p=(1.4, .02), star=(5772., 1., 30.1), CH4=.04, haze_r=.4), uranus=W('uranus', 'uranus', haze=.45, haze_red=.12, haze_p=(1.4, .02), star=(5772., 1., 19.2), CH4=.023, haze_r=.4),
     hot=W('hot', 'hot', haze=.35, haze_red=.5, haze_p=(.02, 1e-4), haze_r=.06, star=(5700., 1.1, .035), CH4=0.), dwarf=W('dwarf', 'dwarf', haze=.05, haze_red=.5, haze_p=(.02, 1e-4), haze_r=.06, star=(3000., .1, 1e4), CH4=0.))
 

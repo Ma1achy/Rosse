@@ -47,7 +47,7 @@ def amounts(page, P, cell, u):
     v = np.interp(lat, F.jets[:, 0], F.jets[:, 1]); s = .75 * np.tanh(v / 90.) + .12 * n1; out[:, 5] = np.clip(s, -1.1, 1.1); out[:, 6] = .16 * n2; out[:, 7] = np.clip(1 + .08 * n1, .6, 1.4); return out
 def page(world, lon, lat, n, cell, u):
     key = hashlib.sha1(repr((world.page, lon, lat, n, round(cell, 5), open(__file__).read().split('def amounts')[1].split('def page')[0])).encode()).hexdigest()[:14]; f = f'{CACHE}/page-{key}.npy'
-    if not os.path.exists(f): R = world.rec.radius / 1e3; np.save(f + '.tmp.npy', amounts(world.page, ground(R, frame(lon, lat), n, cell), cell, u).reshape(n, n, 8)); os.replace(f + '.tmp.npy', f)
+    if not os.path.exists(f): R = world.rec.radius / 1e3; P = ground(R, frame(lon, lat), n, cell); np.save(f + '.tmp.npy', np.concatenate([amounts(world.page, P[a:a + 1400000], cell, u) for a in range(0, len(P), 1400000)]).reshape(n, n, 8)); os.replace(f + '.tmp.npy', f)
     p = np.load(f)
     if cell < 9 * u:                              # folds finer than this belong to the volume's own lumps, not to a flat map
         from scipy.ndimage import gaussian_filter; p = gaussian_filter(p, (8. * u / cell, 8. * u / cell, 0), mode='nearest', truncate=3.)
@@ -118,7 +118,7 @@ class Scene:
 def rgb(L, w=None):
     """Screen colours, luminance in cd/m2; the camera is balanced to the planet's own star."""
     E = M.star_irradiance(LAM, *(w.star if w and w.star[2] < 1e3 else (5772., 1., 1.))); k = xyz_to_rgb(to_xyz(E, LAM)); return xyz_to_rgb(to_xyz(L, LAM)) * ((k @ LUM) / k)
-def meter(X, level=.26, pct=50): Y = np.maximum(X @ LUM, 0); return level / max(float(np.percentile(Y, pct)), 1e-9)
+def meter(X, level=.26, pct=50): Y = np.maximum(X @ LUM, 0); Y = Y[Y > .04 * np.percentile(Y, 98)]; return level / max(float(np.percentile(Y, pct)), 1e-9)
 def develop(X, e, sat=1.0, scatter=.035, contrast=1.45, grey=.22):
     """Lens glare, exposure, then a film's own slope in the mid tones (contrast) before its shoulder. The slope is the camera's, not the scene's; set 1 for a plain record."""
     X = glare(np.maximum(X, 0), scatter); Y = np.maximum(X @ LUM, 1e-12) * e; return film(X * (np.maximum(Y / grey, 1e-3)**(contrast - 1))[..., None], e, sat=sat)
