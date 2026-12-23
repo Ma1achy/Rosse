@@ -5,7 +5,7 @@ Procedural animals for Earth-like worlds, on land, in the air and in the sea. Co
 **What to know first**
 
 - **One system.** Every animal is bones, flesh as volumes, a skin laid over the flesh, a covering (hair, feathers, scales, bare), a way of moving in closed form, and a list of needs. A kind is numbers. The imagined animals of `alien-seas` can move in as other numbers.
-- **The grazer holds.** Fresh judges, who saw only the picture, said "a living deer" in the first second from round 5 on. Their marks for "would I take it for a photograph" went from 3.5 to about 6 of 10. At a long look the face and the lower legs still give it away.
+- **The grazer holds at first glance, not at a long look.** Fresh judges, who saw only the picture, said "a living deer" in the first second in rounds 5, 7 and 8; in round 9 one said a game model that passes as living only when small. Marks for "would I take it for a photograph", rounds 1 to 9: 3.5, 4, 4, 5, 6, 5, 5.5, 4, 5 of 10. Judges differ by about a point on like pictures, so the trend after round 5 is flat. Section 7 lists every round.
 - **These came out well from numbers alone:** doe, stag, spotted fawn, gazelle, large horned antelope, wood pigeon and flock, herring and school, humpback-like whale, sea turtle.
 - **Left out because they do not look right:** fox, wolf, marmot (they come out as deer in other coats: the skull, shoulder and spine need their own plan), rabbit, crab. The code for the first three stays, switched to by name only.
 - **No photograph and no paper could be opened.** This machine may not reach photo or journal sites. Section 2 lists what was found by search summary only. Nothing here was laid beside a real photograph. That is the first thing the next pass should do.
@@ -116,9 +116,9 @@ COUNTED by the program at a picture 1600 wide. Hair count goes with size on scre
 | Against the full form | Cover | Brightness | Light taken from the picture, shadow included |
 |---|---|---|---|
 | Deer, tubes with 6 sides | 1.05 | 0.99 | 1.07 |
-| Deer, tubes with 5 sides | 0.99 | 0.99 | 1.01 |
-| Large antelope, 6 sides | 0.94 | 0.94 | 0.96 |
-| Large antelope, 5 sides | 1.04 | 0.93 | 1.06 |
+| Deer, tubes with 5 sides | 0.99 | 0.99 | 1.00 |
+| Large antelope, 6 sides | 0.93 | 0.96 | 0.95 |
+| Large antelope, 5 sides | 1.04 | 0.94 | 1.06 |
 
 The engine plan allows 1 %. So these are **not good enough yet**; they need a correction for each kind, as the plant job has. The change between levels is a switch, not a blend.
 
