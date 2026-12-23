@@ -41,8 +41,8 @@ fn cycle(gs: &mut [Grid]) {
 }
 /// Ratio of what is left unbalanced to what goes in, worst colour.
 fn solve(mut g: Grid, rounds: usize) -> (Vec<V>, f32) {
-    let mut gs = vec![]; while g.nx >= 8 && g.nx % 2 == 0 { let c = g.coarse(); gs.push(g); g = c } gs.push(g); let tot: f64 = gs[0].rhs.iter().map(|v| v[3].abs() as f64).sum(); let mut e = 1.;
-    for _ in 0..rounds { cycle(&mut gs); let r = gs[0].residual(); e = (r.iter().map(|v| v[3].abs() as f64).sum::<f64>() / tot.max(1e-30)) as f32; if e < 3e-4 { break } } (std::mem::take(&mut gs[0].phi), e)
+    let mut gs = vec![]; while g.nx >= 8 && g.nx % 2 == 0 { let c = g.coarse(); gs.push(g); g = c } gs.push(g); let sum = |a: &[V]| { let mut o = [0f64; 8]; for v in a { for b in 0..8 { o[b] += v[b].abs() as f64 } } o }; let tot = sum(&gs[0].rhs); let mut e = 1.;
+    for _ in 0..rounds { cycle(&mut gs); let r = gs[0].residual(); let left = sum(&r); e = 0.; for b in 0..8 { e = f32::max(e, (left[b] / tot[b].max(1e-30)) as f32) } if e < 5e-4 { break } } (std::mem::take(&mut gs[0].phi), e)
 }
 impl Lamp {
     pub fn new(n: usize, cell: f32, zs: Vec<f32>) -> Lamp { let nz = zs.len(); let (inv, z0, dzi) = crate::inverse(&zs); let m = n * n * nz; Lamp { n, cell, nz, zs, inv, z0, dzi, beam: vec![[1.; 8]; m], phi: vec![Z; m], fl: vec![[0.; 3]; m], flash: vec![] } }
@@ -85,9 +85,11 @@ pub fn diffuse(s: &mut Scene, l: usize, src: Source, rounds: usize) -> (Vec<V>, 
     let (dd, dv, dw) = (&dip, &d, &du); let har = |a: f32, b: f32| 2. * a * b / (a + b);
     let outer = l + 1 == s.lm.len(); let up = if outer { None } else { Some(&s.lm[l + 1]) }; let fl = match src { Source::Flash(_) => true, _ => false };
     { let (gy, gz, ab, rh) = (Raw(g.gy.as_mut_ptr()), Raw(g.gz.as_mut_ptr()), Raw(g.ab.as_mut_ptr()), Raw(g.rhs.as_mut_ptr())); let (gy, gz, ab, rh) = (&gy, &gz, &ab, &rh);
-      par(g.gx.chunks_mut(st), |j, gx| for i in 0..n { let sl = sr.sunat(lm.xy(i) as f64, lm.xy(j) as f64); for k in 0..nz { let q = (j * n + i) * nz + k; let dz = lm.thick(k); unsafe { let (a, r) = (&mut *ab.0.add(q), &mut *rh.0.add(q)); for b in 0..8 {
-        let fx = |m: usize| har(dv[q][b], dv[m][b]) * dz / (cell * cell); let df = |m: usize| 0.5 * (dd[q][b] + dd[m][b]);
-        if i + 1 < n { gx[i * nz + k][b] = fx(q + nz); r[b] += sl[0] * df(q + nz) * dz / cell } if i > 0 { r[b] -= sl[0] * df(q - nz) * dz / cell } if j + 1 < n { (*gy.0.add(q))[b] = fx(q + st); r[b] += sl[1] * df(q + st) * dz / cell } if j > 0 { r[b] -= sl[1] * df(q - st) * dz / cell }
+      par(g.gx.chunks_mut(st), |j, gx| for i in 0..n { let sl = sr.sunat(lm.xy(i) as f64, lm.xy(j) as f64); let h = 0.5 * cell as f64; let at = |dx: f64, dy: f64| sr.sunat(lm.xy(i) as f64 + dx, lm.xy(j) as f64 + dy); let (se, sw, sn, ss) = (at(h, 0.)[0], at(-h, 0.)[0], at(0., h)[1], at(0., -h)[1]);          // one star direction for both sides of a face, or light would appear from nothing
+        for k in 0..nz { let q = (j * n + i) * nz + k; let dz = lm.thick(k); unsafe { let (a, r) = (&mut *ab.0.add(q), &mut *rh.0.add(q)); for b in 0..8 {
+        let fx = |m: usize| har(dv[q][b], dv[m][b]) * dz / (cell * cell); let df = |m: usize| 0.5 * (dd[q][b] + dd[m][b]); let dl = |m: usize| 0.5 * (dd[q][b] * dv[q][b] / dw[q][b] + dd[m][b] * dv[m][b] / dw[m][b]);          // the push along the star's way, each direction by its own D
+       
+        if i + 1 < n { gx[i * nz + k][b] = fx(q + nz); r[b] += se * dl(q + nz) * dz / cell } if i > 0 { r[b] -= sw * dl(q - nz) * dz / cell } if j + 1 < n { (*gy.0.add(q))[b] = fx(q + st); r[b] += sn * dl(q + st) * dz / cell } if j > 0 { r[b] -= ss * dl(q - st) * dz / cell }
         if k + 1 < nz { (*gz.0.add(q))[b] = har(dw[q][b], dw[q + 1][b]) / (lm.zs[k + 1] - lm.zs[k]); r[b] += sl[2] * df(q + 1) } if k > 0 { r[b] -= sl[2] * df(q - 1) }
         if k + 1 == nz { a[b] += 1. / (2. + 0.5 * dz / dw[q][b]) } if k == 0 { let c = 1. / (2. + 0.5 * dz / dw[q][b]); a[b] += c; if star { r[b] += c * 12.566371 * sr.row(lm.zs[0]).pl[b] } } }
         // edges: held to the next wider grid; the widest one is closed
@@ -96,7 +98,7 @@ pub fn diffuse(s: &mut Scene, l: usize, src: Source, rounds: usize) -> (Vec<V>, 
     let (mut phi, e) = solve(g, rounds); par(phi.chunks_mut(4096), |_, c| for v in c.iter_mut() { for b in 0..8 { v[b] = v[b].max(0.) } });
     if star { let mut f = vec![[0f32; 3]; phi.len()]; let (ph, dv, dw, dd) = (&phi, &d, &du, &dip); par(f.chunks_mut(st), |j, c| for i in 0..n { let sl = sr.sunat(lm.xy(i) as f64, lm.xy(j) as f64); for k in 0..nz { let q = (j * n + i) * nz + k; let mut o = [0f32; 3]; for b in 3..6 { let p = ph[q][b].max(1e-30); let (t, tz) = (dv[q][b], dw[q][b]); let e = -dd[q][b];
         let gr = |a: usize, c: usize, d: f32| (ph[c][b] - ph[a][b]) / d; let gx = gr(if i > 0 { q - nz } else { q }, if i + 1 < n { q + nz } else { q }, cell * if i > 0 && i + 1 < n { 2. } else { 1. }); let gy = gr(if j > 0 { q - st } else { q }, if j + 1 < n { q + st } else { q }, cell * if j > 0 && j + 1 < n { 2. } else { 1. });
-        let (k0, k1) = (k.saturating_sub(1), (k + 1).min(nz - 1)); let gz = gr(q - k + k0, q - k + k1, lm.zs[k1] - lm.zs[k0]); let v = [-t * gx + sl[0] * e, -t * gy + sl[1] * e, -tz * gz + sl[2] * e]; for a in 0..3 { o[a] += v[a] / p / 3. } }
+        let (k0, k1) = (k.saturating_sub(1), (k + 1).min(nz - 1)); let gz = gr(q - k + k0, q - k + k1, lm.zs[k1] - lm.zs[k0]); let el = e * t / tz; let v = [-t * gx + sl[0] * el, -t * gy + sl[1] * el, -tz * gz + sl[2] * e]; for a in 0..3 { o[a] += v[a] / p / 3. } }
         let m = (o[0] * o[0] + o[1] * o[1] + o[2] * o[2]).sqrt(); let lim = if m > 0.33 { 0.33 / m } else { 1. }; c[i * nz + k] = [o[0] * lim, o[1] * lim, o[2] * lim] } }); s.lm[l].fl = f }
     (phi, e)
 }

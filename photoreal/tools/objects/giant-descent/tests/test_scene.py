@@ -9,8 +9,9 @@ def even(a0=.8, a1=.7, a2=.6, storm=0., dye=.5):
 B = ((128, 1.5, 88, 64, 44), (128, 6., 60, 64, 40))
 @pytest.fixture(scope='module')
 def S(): return SC.Scene('jupiter', sun=(50, 120), blocks=B, pages=even(), rounds=30, verbose=False)
-def test_light_is_kept(S):
-    i, top, bot, took = S.budget(); assert np.allclose(top + bot + took, i, rtol=.012)
+def test_light_is_kept():
+    """In = out at the top + out below + taken. Stopped above the glowing deep, whose own heat at 0.69 um is so much more than sunlight that its rounding would hide the sum."""
+    s = SC.Scene('jupiter', sun=(50, 120), blocks=B, pages=even(), rounds=30, verbose=False, zdeep=-220.); i, top, bot, took = s.budget(); assert np.allclose(top + bot + took, i, rtol=.003)
 def test_all_starlight_is_met(S): i = S.budget()[0]; assert np.allclose(i, S.Ecol * S.sun[2], rtol=.01)          # and no more than arrives, though cloud is ragged inside a cell
 def test_albedo_like_the_planet(S): a = S.budget()[1] / S.budget()[0]; assert .35 < a[1] < .62 and .5 < a[4] < .75 and a[7] > a[1]
 def test_against_photons():
