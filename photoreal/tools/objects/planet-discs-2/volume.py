@@ -131,8 +131,11 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     h = P[H100] * (R / 100)**P[FLARE] / 100 ; H = h * R; ze = z / H
     if abs(ze) > 11: return 0.0, 0.0
     phi = math.atan2(y, x); lr = math.log(R); lm = lr - math.log(P[RMAP]); ph = phi - P[ROT]; sd = int(P[SEED])
-    q = map_at(M, lm, ph) if P[CONTRAST] > 0 else 1.0
-    q = max(q, P[GAPMIN])**P[CONTRAST]
+    # High above the midplane waves push gas to and fro by a share of its height, so rings lean and blur and never stand as pillars.
+    hi = min(abs(ze) / 4.5, 1.0); sh = 0.0
+    if hi > 0.1: sh = h * abs(ze) * (0.14 + 0.20 * gnoise(lr / (2.2 * h), phi / (2 * math.pi) * 6 + lr * 1.5, ze * 0.35, 6, sd + 60))
+    q = map_at(M, lm - sh, ph) if P[CONTRAST] > 0 else 1.0
+    q = max(q, P[GAPMIN])**(P[CONTRAST] * (1 - 0.25 * hi * hi))
     if HT.shape[0] > 1: ze /= math.sqrt(min(max(map_at(HT, lm, ph), 0.6), 3.0))
     # The outer edge is torn, not ruled.
     e = gnoise(lr * 3.1, ph / (2 * math.pi) * 5 + lr * 2, 0.0, 5, sd + 900) + 0.5 * gnoise(lr * 7.1, ph / (2 * math.pi) * 14 + lr * 5, 0.0, 14, sd + 901)
@@ -168,16 +171,19 @@ def surroundings(P, ST, x, y, z, r, o1):
         out += ST[k, 2, 3] * (r / 300.0)**-1.2 * math.exp(-0.5 * (c * (1 + 1.2 * n))**2) * math.exp(2.4 * n)
     if P[ENV] > 0 or P[CLOUD] > 0:
         s = 1.0 / 900; qx = gnoise(x * s, y * s, z * s, 0, sd + 80); qy = gnoise(x * s + 9, y * s, z * s, 0, sd + 81)
-        lr = math.log(r + 1.0) * 1.35
-        n = fbm(ux * lr * 2.1 + 1.1 * qx, uy * lr * 2.1 + 1.1 * qy, uz * lr * 2.1, 0, o1, sd + 70)
-        wall = P[CAVW] * (abs(z) / 1000.0)**P[CAVP] * 1000.0 * (1 + P[ENVRAG] * 1.3 * n) if abs(z) > 1 else 0.0
+        lr = math.log(r + 1.0)                                                    # lumps grow with distance, equally long in every direction
+        n = fbm(ux * 2.0 + 1.5 * lr + 0.9 * qx, uy * 2.0 - 0.7 * lr + 0.9 * qy, uz * 2.0 + 1.1 * lr, 0, o1, sd + 70)
+        # Thin bright sheets seen edge-on, as in the threads of young envelopes: ridges of a warped noise at two sizes.
+        a = ux * 3.1 + 2.0 * lr + 1.3 * n + qx; b = uy * 3.1 - 1.1 * lr + 0.9 * n; c = uz * 3.1 + 1.4 * lr - 1.1 * n + qy
+        fil = max(1 - 4.5 * abs(gnoise(a, b, c, 0, sd + 75)), -0.6) + 0.7 * max(1 - 4.5 * abs(gnoise(2.7 * a, 2.7 * b + 4, 2.7 * c, 0, sd + 76)), -0.6)
+        wall = P[CAVW] * (abs(z) / 1000.0)**P[CAVP] * 1000.0 * max(1 + P[ENVRAG] * 0.8 * n, 0.3) if abs(z) > 1 else 0.0
         cav = 1 / (1 + math.exp(-(R / max(wall, 1.0) - 1) / 0.10)); cav = 0.012 + 0.988 * cav
         if P[ENV] > 0:
             fall = P[FALLR]; e = P[ENV] * (r / 1000.0)**-1.5 / (1 + (fall / r)**2.5) * math.exp(-(r / 7000.0)**2)
-            out += e * cav * math.exp(P[ENVRAG] * 3.4 * n - 0.4)
+            out += e * cav * math.exp(P[ENVRAG] * (2.6 * n + 1.1 * fil) - 0.5)
         if P[CLOUD] > 0:
             g = 1 / (1 + (1200.0 / r)**3); m = fbm(x / 2600 + qx, y / 2600 + qy, z / 2600, 0, o1, sd + 90)
-            out += P[CLOUD] * g * cav * math.exp(3.2 * m + 1.2 * n - 0.5)
+            out += P[CLOUD] * g * cav * math.exp(3.2 * m + 1.2 * n + 0.7 * fil - 0.6)
     return out
 
 

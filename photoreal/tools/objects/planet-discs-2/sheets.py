@@ -14,11 +14,12 @@ def font(s):
         import matplotlib; return ImageFont.truetype(os.path.join(os.path.dirname(matplotlib.__file__), 'mpl-data/fonts/ttf/DejaVuSans.ttf'), s)
 
 
-def finish(name, img, pts, cam, mid=None, pct=82, local=0.55, share=0.04, sat=1.3, wb=(1.07, 1.0, 0.92), occult=1.0, text='', sub='', width=None, spikes=0.0, gain=1.0, keep=True, latitude=1.0, dist=None):
+def finish(name, img, pts, cam, mid=None, pct=82, local=0.38, latitude=0.84, share=0.035, sat=1.25, wb=(1.03, 1.0, 0.97), occult=1.0, text='', sub='', width=None, spikes=0.0, gain=1.0, keep=True, dist=None):
     """Glare, exposure, film. `occult` < 1 dims the direct star, as an occulting disc does; written on the picture."""
     a = splat(img.copy(), [(x, y, f * (occult if i == 0 else 1)) for i, (x, y, f) in enumerate(pts)])
     if keep: os.makedirs('out/linear', exist_ok=True); np.savez_compressed(f'out/linear/{name}.npz', img=(a / max(a.max(), 1e-30)).astype('f4'), scale=a.max())
-    b = V.glare(a, share=share, spikes=spikes); m = mid or np.percentile(V.lum(b), pct); p = V.film(b * np.array(wb), m / gain, local=local, sat=sat, latitude=latitude)
+    if isinstance(wb, str): v = np.maximum(a.reshape(-1, 3), 0); wb = (lambda q: q[1] / np.maximum(q, 1e-30))(np.percentile(v, 88, axis=0))
+    a = a * np.array(wb); b = V.glare(a, share=share, spikes=spikes); m = mid or np.percentile(V.lum(b), pct); p = V.film(b, m / gain, local=local, sat=sat, latitude=latitude, radius=0.035)
     im = Image.fromarray((p * 255 + 0.5).astype('u1')); return label(im, text, sub, cam, dist)
 
 

@@ -14,7 +14,7 @@ def bodies(flow, rmap, rot=0.0, **k):
 
 
 def main(shape=(NR, NT, NF), flow='trio', **k):
-    p = dict(sig_s=7e-4, sig_m=2.5e-3, rs=50, rd=95, h100=7.4, rmap=52, contrast=1.0, turb=0.4, cloud=1.2e-10, env=0.0, inner_tilt=0.03, inner_node=1.0, seed=3); p.update(k.pop('params', {}))
+    p = dict(sig_s=7e-4, sig_m=2.5e-3, rs=50, rd=95, h100=7.4, rmap=52, contrast=1.5, turb=0.27, cloud=1.0e-10, env=0.0, inner_tilt=0.03, inner_node=1.0, seed=3); p.update(k.pop('params', {}))
     k.setdefault('planets', bodies(flow, p['rmap'], p.get('rot', 0))); k.setdefault('glow', [JET])
     return Scene(p, flow=flow, shape=shape, lum=1.2, teff=4400, **k)
 
@@ -38,9 +38,10 @@ def broken(shape=(NR, NT, NF), **k):
 
 def young(shape=(NR, NT, NF), **k):
     """Still falling together: ragged envelope, cut cavity, streamers landing on a lumpy, fed disc."""
-    p = dict(sig_s=2.5e-3, sig_m=5e-3, rs=70, rd=130, h100=9.5, rmap=70, contrast=1.0, turb=0.5, env=1.0e-7, cloud=1.2e-8, cavw=0.62, cavp=0.66, env_rag=1.0, fallr=220, inner_tilt=0.08, inner_node=2.0, inner_rag=0.6, warp=0.05, tiltnode=1.0, seed=44); p.update(k.pop('params', {}))
-    st = [streamer(190, 0.6, 0.55, 0.050, 5e-6), streamer(150, 3.4, -0.75, 0.035, 4e-6), streamer(230, 4.9, 0.95, 0.045, 2.5e-6)]
-    return Scene(p, flow='fed', streams=st, shape=shape, lum=2.5, teff=4000, rim=0.25, glow=[JET, WIND], **k)
+    p = dict(sig_s=2.5e-3, sig_m=5e-3, rs=70, rd=130, h100=9.5, rmap=70, contrast=1.0, turb=0.5, env=2.0e-8, cloud=1.6e-9, cavw=0.8, cavp=0.66, env_rag=1.0, fallr=220, inner_tilt=0.08, inner_node=2.0, inner_rag=0.6, warp=0.05, tiltnode=1.0, seed=44); p.update(k.pop('params', {}))
+    st = [streamer(190, 0.6, 0.55, 0.050, 6e-6), streamer(150, 3.4, -0.75, 0.035, 5e-6), streamer(230, 4.9, 0.95, 0.045, 4e-6), streamer(300, 2.2, 0.35, 0.03, 5e-6)]
+    k.setdefault('glow', [(1, {a: 3 * b for a, b in JET[1].items()}, (2.0, 0.014, 60.0, 1800.0)), WIND])
+    return Scene(p, flow='fed', streams=st, shape=shape, lum=2.5, teff=4000, rim=0.25, **k)
 
 
 WIND = (2, {0.66: 6e-14, 0.55: 5e-15, 0.45: 1e-14, 2.2: 1e-13, 2.0: 1e-13, 12.8: 2e-13, 7.7: 1.5e-13, '*': 0}, (0.70, 25.0, 160.0, 0.0))
@@ -61,7 +62,7 @@ def seeded(key, shape=(600, 144, 512), **k):
     st = []; glow = []
     if kind == 'cavity': p.update(gapmin=0.004, rbreak=0.2 * p['rmap'], tiltin=0.9 * u(22), tiltnode=6.283 * u(23), hin=0.05, tau_in=6e-4, rmap=0.7 * rd)
     if young_:
-        p.update(env=logu(24, 1.5e-8, 1e-7), cloud=logu(25, 1e-9, 1e-8), cavw=0.5 + 0.6 * u(26), env_rag=0.7 + 0.5 * u(27), fallr=1.6 * rd, warp=0.1 * u(28), tiltnode=6.283 * u(29))
+        p.update(env=logu(24, 6e-9, 4e-8), cloud=logu(25, 6e-10, 4e-9), cavw=0.5 + 0.6 * u(26), env_rag=0.7 + 0.5 * u(27), fallr=1.6 * rd, warp=0.1 * u(28), tiltnode=6.283 * u(29))
         st = [streamer(rd * (1 + u(40 + i)), 6.283 * u(44 + i), 2.2 * (u(48 + i) - 0.5), 0.03 + 0.03 * u(52 + i), logu(56 + i, 1.5e-6, 6e-6)) for i in range(1 + int(3 * u(30)))]; glow = [JET, WIND]
     elif u(31) < 0.45: glow = [(1, {a: b * logu(32, 0.2, 1.5) for a, b in JET[1].items()}, JET[2])]
     pl = [] if kind in ('heavy', 'fed', 'calm') else bodies(kind, p['rmap'], p['rot'])

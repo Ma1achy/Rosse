@@ -166,8 +166,8 @@ class Scene:
     """One system: parameters -> grid -> pictures. `lum` Lsun, `teff` K. rim: share of the star's light sent out again by the hot inner rim."""
 
     def __init__(self, params, flow=None, streams=(), planets=(), lum=1.0, teff=4200.0, r0=0.7, rmax=9000.0, shape=(NR, NT, NF), octaves=5, rim=0.12, glow=(), jets_t=0.0, verbose=True):
-        t = time.time(); self.p = np.zeros(len(NAMES)); base = dict(sig_s=1.5e-3, sig_m=4e-3, rs=50, gam=1.0, rd=130, rin=0.1, h100=9.5, flare=0.18, rmap=50, contrast=1, turb=0.32, corr=0.28, wind=2e-3,
-                    cavw=0.9, cavp=0.62, edgew=0.35, seed=1, time=0, hm_ratio=0.7, tau_in=3e-3, hin=0.10, inner_rag=0.35, env_rag=0.8, halo=0.006, gapmin=0.03, tail=3.1, fallr=250)
+        t = time.time(); self.p = np.zeros(len(NAMES)); base = dict(sig_s=1.5e-3, sig_m=4e-3, rs=50, gam=1.0, rd=130, rin=0.1, h100=9.5, flare=0.18, rmap=50, contrast=1, turb=0.32, corr=0.28, wind=5e-4,
+                    cavw=0.9, cavp=0.62, edgew=0.35, seed=1, time=0, hm_ratio=0.7, tau_in=3e-3, hin=0.10, inner_rag=0.35, env_rag=0.8, halo=0.006, gapmin=0.03, tail=3.3, fallr=250)
         base.update(params)
         for k, v in base.items(): self.p[ID[k]] = v
         self.base = base; self.lum, self.teff, self.rim = lum, teff, rim; self.r0 = r0; self.dl = math.log(rmax / r0) / shape[0]; self.jets_t = jets_t
@@ -214,7 +214,8 @@ class Scene:
             j = np.maximum(tot[..., 0], 1e-12 * tot[..., 0].max()); out[..., 4*b] = np.log(j / (4 * math.pi) * 4 * math.pi)[:, ::-1]
             for k in range(3): out[..., 4*b+1+k] = (tot[..., k+1] / j)[:, ::-1]
         # Packet noise must not become colour: the ratio of each band to the middle one is smoothed far more than the brightness.
-        for b in (0, 2): out[..., 4*b] = out[..., 4] + gaussian_filter(out[..., 4*b] - out[..., 4], (2.5, 1.5, 6), mode=('nearest', 'nearest', 'wrap'))
+        for b in (0, 2):
+            d = (out[..., 4*b] - out[..., 4]).mean(2); d = gaussian_filter(0.5 * (d + d[:, ::-1]), (2, 1.5), mode='nearest'); out[..., 4*b] = out[..., 4] + d[:, :, None]
         self.jc[key] = out
         if self.verbose: print(f'many {um} {time.time() - t:.0f} s', flush=True)
         return out
