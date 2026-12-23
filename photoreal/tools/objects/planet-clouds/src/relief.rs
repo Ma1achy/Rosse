@@ -4,7 +4,7 @@
 //! way out of filled hollows), because fog drains and pools along valleys and noise has none. `planet-land` owns the final land; this is the
 //! same law at one size, and its result goes when that job's pages are read here. APPROXIMATE.
 use crate::{m::*, noise::*, weather::{add, dot, frame, lonlat, unit, V}};
-pub struct Relief { pub c: V, e: V, n: V, pub r: f64, pub half: f64, pub nx: usize, pub cell: f64, /** km above the sphere */ pub h: Vec<f32>, /** rain m a year, bare rock, water run-off (log10 cells) */ pub mat: Vec<[f32; 3]>, top: Vec<Vec<f32>>, pub hi: f32, /** below this height the star stands behind a hill */ shade: Vec<f32> }
+pub struct Relief { pub c: V, e: V, n: V, pub r: f64, pub half: f64, pub nx: usize, pub cell: f64, /** km above the sphere */ pub h: Vec<f32>, /** rain m a year, bare rock, water run-off (log10 cells) */ pub mat: Vec<[f32; 3]>, top: Vec<Vec<f32>>, pub hi: f32, /** below this height the star stands behind a hill */ shade: Vec<f32>, /** lift of the air by lee waves, km; the hills upwind, km: cap and banner cloud */ pub lee: Vec<[f32; 3]>, /** wind that made them, unit, east and north */ pub blow: [f32; 2], /** moisture of the layer that waves lift, 0 to 1; below 0: as the weather map has it */ pub damp: f32 }
 
 /// Order of cells from the outlets up, with each cell's way out: a priority flood (Barnes et al. 2014, PRIOR).
 fn flood(h: &[f32], n: usize, out: &[bool]) -> (Vec<u32>, Vec<u32>) {
@@ -46,7 +46,7 @@ impl Relief {
     }
     pub fn from(mut h: Vec<f32>, mut mat: Vec<[f32; 3]>, c: V, half: f64, n: usize, r: f64, k: f32) -> Relief {
         let cell = 2.0 * half / n as f64; if k > 0.0 { let a = carve(&mut h, n, cell, k); for o in 0..n * n { mat[o][2] = a[o].log10(); } }
-        let (e, nn) = frame(c); let mut t = Relief { c, e, n: nn, r, half, nx: n, cell, h, mat, top: vec![], hi: 0.0, shade: vec![] }; t.hi = t.h.iter().fold(0f32, |a, &b| a.max(b)) + 0.03;
+        let (e, nn) = frame(c); let mut t = Relief { c, e, n: nn, r, half, nx: n, cell, h, mat, top: vec![], hi: 0.0, shade: vec![], lee: vec![], blow: [1.0, 0.0], damp: -1.0 }; t.hi = t.h.iter().fold(0f32, |a, &b| a.max(b)) + 0.03;
         let mut a = t.h.clone(); let mut m = n; for _ in 0..7 { let q = m.div_ceil(2); let mut b = vec![-9f32; q * q]; for j in 0..m { for i in 0..m { let o = &mut b[j / 2 * q + i / 2]; *o = o.max(a[j * m + i]); } } t.top.push((0..q * q).map(|o| { let (x, y) = (o % q, o / q); let mut v = -9f32; for j in y.saturating_sub(1)..(y + 2).min(q) { for i in x.saturating_sub(1)..(x + 2).min(q) { v = v.max(b[j * q + i]); } } v }).collect()); a = b; m = q; } t
     }
     #[inline] pub fn uv(&self, d: V) -> Option<(f64, f64)> { let (x, y, z) = (dot(d, self.e), dot(d, self.n), dot(d, self.c)); if z < 0.9 { return None } let s = (x * x + y * y).sqrt(); let k = if s < 1e-9 { 1.0 } else { s.atan2(z) / s } * self.r / self.cell; let h = self.nx as f64 * 0.5; let (u, v) = (x * k + h - 0.5, y * k + h - 0.5); if u < 2.0 || v < 2.0 || u >= h * 2.0 - 3.0 || v >= h * 2.0 - 3.0 { None } else { Some((u, v)) } }
@@ -57,7 +57,7 @@ impl Relief {
         for q in 0..3 { let o = (j as usize + q - 1) * self.nx + i as usize - 1; let r = &self.h[o..o + 3]; let s = r[0] * wx[0] + r[1] * wx[1] + r[2] * wx[2]; z += wy[q] * s; b += gy[q] * s; a += wy[q] * (r[0] * gx[0] + r[1] * gx[1] + r[2] * gx[2]); } let c = self.cell as f32; (z, a / c, b / c)
     }
     /// The patch sinks into the round sea-level ground over its outer tenth.
-    #[inline] pub fn edge(&self, u: f64, v: f64) -> f32 { let h = self.nx as f64 * 0.5; let e = (1.0 - (u - h).abs().max((v - h).abs()) / h) as f32; smooth(0.0, 0.14, e) }
+    #[inline] pub fn edge(&self, u: f64, v: f64) -> f32 { let h = self.nx as f64 * 0.5; let e = (1.0 - (u - h).abs().max((v - h).abs()) / h) as f32; smooth(0.0, 0.22, e) }
     #[inline] pub fn z(&self, d: V) -> f32 { match self.uv(d) { Some((u, v)) => { let z = self.at(u, v).0; if z > 0.0 { z * self.edge(u, v) } else { z } } None => 0.0 } }
     /// Finer ground than the cells hold: rock steps on steep ground, soft swells on flat.
     pub fn rough(&self, p: V, slope: f32, foot: f64) -> f32 { let a = (0.10 + 0.9 * smooth(0.10, 0.6, slope)) * self.cell as f32 * 0.16; let (x, _) = fbm(p, self.cell * 2.2, 0.002, foot, 0.85, 991); a * x }
@@ -74,6 +74,19 @@ impl Relief {
             if gap <= 0.0 { let (mut x, mut y) = (last, t); for _ in 0..9 { let m = 0.5 * (x + y); let p = add(o, d, m); let rr = dot(p, p).sqrt(); let up = sc(p, 1.0 / rr); let g = match self.uv(up) { Some((u, v)) => { let (h, a, b) = self.at(u, v); if h > 0.0 { let k = self.edge(u, v); h * k + if fine < self.cell { self.rough(sc(up, self.r), (a * a + b * b).sqrt(), fine * 2.0) * k } else { 0.0 } } else { 0.0 } } None => 0.0 }; if (rr - self.r) as f32 <= g { y = m } else { x = m } } return Some(y) }
             last = t; t += (0.45 * gap as f64).max(fine * 0.7).min(self.cell * 1.5); } None
     }
+    /// Waves behind the hills (trapped lee waves, linear): every slope upwind adds a wave of length 2 pi U / N that dies away over some
+    /// wavelengths. `wind` m/s; stability N .012 /s. EXACT for one mode over low hills; one mode is APPROXIMATE.
+    pub fn wave(&mut self, wind: [f32; 2]) { let u = (wind[0] * wind[0] + wind[1] * wind[1]).sqrt().max(1.0); let (wx, wy) = (wind[0] / u, wind[1] / u); self.blow = [wx, wy]; let lam = (6.2832 * u / 0.012 * 1e-3).clamp(3.0, 26.0); let k = 6.2832 / lam; let n = self.nx; let q = 4usize; let m = n / q; let dc = (self.cell * q as f64) as f32;
+        // hills broader than a sixth of the wave are what it feels: mean height over blocks
+        let mut c = vec![0f32; m * m]; for j in 0..m { for i in 0..m { let mut s = 0.0; for b in 0..q { for a in 0..q { s += self.h[(j * q + b) * n + i * q + a].max(0.0); } } c[j * m + i] = s / (q * q) as f32; } }
+        let at = |x: f32, y: f32| -> f32 { let (x, y) = (x.clamp(0.0, m as f32 - 1.01), y.clamp(0.0, m as f32 - 1.01)); let (i, j) = (x as usize, y as usize); let (a, b) = (x - i as f32, y - j as f32); let o = j * m + i; (c[o] * (1.0 - a) + c[o + 1] * a) * (1.0 - b) + (c[o + m] * (1.0 - a) + c[o + m + 1] * a) * b };
+        let mut v = vec![0f32; m * m]; let mut cap = vec![0f32; m * m]; let (pv, pc) = (P(v.as_mut_ptr()), P(cap.as_mut_ptr())); par(m, |j| { let row = pv.slice(j * m, m); let ro = pc.slice(j * m, m); for i in 0..m { let (x, y) = (i as f32, j as f32); let ds = lam / 26.0; let mut s = 0.0; let mut a = 0f32; while s < 3.2 * lam { // a front of hills acts as one: three lines side by side
+                let mut dh = 0.0; for l in [-1.0f32, 0.0, 1.0] { let o = l * 0.16 * lam; let p = |s: f32| at(x - (wx * s + wy * o) / dc, y - (wy * s - wx * o) / dc); dh += (p(s) - p(s + ds)) / 3.0; } a += dh * (k * s).cos() * (-s / (1.5 * lam)).exp(); s += ds; } row[i] = -a; let mut t = 0f32; for q in 0..9 { let s = 0.35 * q as f32; t = t.max(at(x - wx * s / dc, y - wy * s / dc) - 0.05 * s - 0.03 * s * s); } ro[i] = t; } });
+        // the broad height of the country, over some 25 km: the level where cloud forms rides on it
+        let mut wide = c.clone(); let r = ((12.0 / dc) as usize).max(1); for _ in 0..2 { let s = wide.clone(); let mut b = vec![0f32; m * m]; for j in 0..m { for i in 0..m { let (a, z) = (i.saturating_sub(r), (i + r).min(m - 1)); b[j * m + i] = (a..=z).map(|x| s[j * m + x]).sum::<f32>() / (z - a + 1) as f32; } } for j in 0..m { for i in 0..m { let (a, z) = (j.saturating_sub(r), (j + r).min(m - 1)); wide[j * m + i] = (a..=z).map(|y| b[y * m + i]).sum::<f32>() / (z - a + 1) as f32; } } }
+        self.lee = (0..n * n).map(|o| { let (x, y) = (((o % n) as f32 + 0.5) / q as f32 - 0.5, ((o / n) as f32 + 0.5) / q as f32 - 0.5); let g = |c: &Vec<f32>| { let (x, y) = (x.clamp(0.0, m as f32 - 1.01), y.clamp(0.0, m as f32 - 1.01)); let (i, j) = (x as usize, y as usize); let (a, b) = (x - i as f32, y - j as f32); let o = j * m + i; (c[o] * (1.0 - a) + c[o + 1] * a) * (1.0 - b) + (c[o + m] * (1.0 - a) + c[o + m + 1] * a) * b }; [g(&v), g(&cap), g(&wide)] }).collect(); }
+    /// Lift by waves and height of the hills upwind.
+    #[inline] pub fn lift(&self, d: V) -> [f32; 3] { if self.lee.is_empty() { return [0.0; 3] } match self.uv(d) { Some((u, v)) => { let h = self.nx as f64 * 0.5; let e = smooth(0.0, 0.35, (1.0 - (u - h).abs().max((v - h).abs()) / h) as f32); let a = self.lee[v as usize * self.nx + u as usize]; [a[0] * e, a[1], a[2]] } None => [0.0; 3] } }
     /// Height of the hills' shadow over every cell: one map serves ground, fog and air.
     pub fn cast(&mut self, s: V) { let n = self.nx; let mut v = vec![-9f32; n * n]; let out = P(v.as_mut_ptr()); let me = &*self; par(n, |j| { let row = out.slice(j * n, n); for i in 0..n { let d = me.dir(i as f64, j as f64); let p = sc(d, me.r); let el = dot(d, s).max(-0.05); let tn = el / (1.0 - el * el).sqrt(); let flat = unit(add(s, d, -el)); let mut t = me.cell; let mut b = -9f32;
         while t < 90.0 { let drop = t * tn + t * t / (2.0 * me.r); if me.hi as f64 - drop < b as f64 { break } let q = unit(add(p, flat, t)); let Some((x, y)) = me.uv(q) else { break }; let o = y as usize * n + x as usize; b = b.max((me.h[o].max(0.0) * me.edge(x, y)) as f32 - drop as f32); t += (me.cell * 0.9).max(0.012 * t); } row[i] = b; } }); self.shade = v; }
