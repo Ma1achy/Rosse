@@ -51,4 +51,15 @@ else if (cmd === 'light') {                     // light GAL OUT: the nebula fro
   // six numbers a row: name, pc, and the field in radians, wide enough for the whole region
   for (const pc of [600, 1250, 2500, 5000]) { const wide = 3.4 * Math.max(r.radius * 2.6, 60) / pc; writeShot(g0(), d.tables, d.regions, { name: `l${pc}`, eye: along(k, l, l.total - pc * 3.0856775814913673e16), ...lookAt(l.nG, [0, 0, 1]), fov: wide, size: [240, 240], sub: 1, spp: 2, mag: 5 }, a[1]!); }
 }
+else if (cmd === 'outlook') {                   // outlook GAL OUT: the dust round each bright nebula, looking out from its stars: where it can be seen from
+  const { writeShot, lookAt } = await import('./shots'), { galaxyFrame } = await import('./address'), { at } = await import('../../../src/rosse-core/frames');
+  const g = galaxy(4711), { tables, regions } = load(a[0]!); mkdirSync(a[1]!, { recursive: true });
+  const good = regions.filter(r => { const R = Math.hypot(r.centre[0], r.centre[1]) * g.pc; return r.q49 > 12 && R > 4800 && R < 11000; }).sort((x, y) => y.q49 / y.radius ** 2 - x.q49 / x.radius ** 2).slice(0, 26);
+  for (const r of good) [[1, 0, 0], [0, 1, 0], [-1, 0, 0], [0, -1, 0]].forEach((f, i) => writeShot(g, tables, regions, { name: `o_${r.i}_${i}`, eye: at(galaxyFrame(g), r.centre), ...lookAt(f as V3, [0, 0, 1]), fov: Math.PI / 2, size: [64, 64], sub: 1, spp: 1, mag: 2, tau: true }, a[1]!));
+}
+else if (cmd === 'peek') {                      // peek GAL OUT NAME REGION x y z(pc) fov [size] [aim share]: a region from any place
+  const { writeShot, lookAt } = await import('./shots'), { galaxyFrame } = await import('./address'), { at } = await import('../../../src/rosse-core/frames');
+  const g = galaxy(4711), { tables, regions } = load(a[0]!), eye = [a[4], a[5], a[6]].map(x => +x! / g.pc) as V3, n = +(a[8] ?? 640); mkdirSync(a[1]!, { recursive: true });
+  console.log(writeShot(g, tables, regions, { name: a[2]!, eye: at(galaxyFrame(g), eye), ...lookAt(regions[+a[3]!]!.centre.map((x, i) => x - eye[i]!) as V3, [0, 0, 1]), fov: +a[7]! * Math.PI / 180, size: [n, Math.round(n * 0.625)], sub: 1, spp: 2, mag: 9 }, a[1]!));
+}
 else throw new Error(`no command ${cmd}`);

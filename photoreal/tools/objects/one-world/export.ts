@@ -10,7 +10,7 @@ import { cloudPrims } from '../../../src/photometric/volume/prims';
 import { VT_FRAME_ROWS, VT_SYSTEM_ROWS, VT_GAS_BLOCK_ROWS } from '../../../src/photometric/volume/layout';
 import { vtRootLevel } from '../../../src/photometric/volume/lattice';
 import { STIR_N, stirTile } from '../../../src/photometric/physics/nebular/stir';
-import { nebularGroupLight, SURVEY_PRESETS } from '../../../src/photometric/spectra';
+import { nebularGroupLight, observedFluxScale, SURVEY_PRESETS } from '../../../src/photometric/spectra';
 import { bandGrainOptics } from '../../../src/photometric/physics/dust/grain';
 import { evalDiscWarpZ } from '../../../src/photometric/subsystems/galaxy-field';
 import { makeDefaultObs } from '../../../src/session/defaults';
@@ -35,7 +35,8 @@ export function exportGalaxy(g: Galaxy, out: string): Tables {
   tables.set(sys, 4 * VT_FRAME_ROWS); tables.set(vtGasBlock(maps.params), 4 * gasRow); tables.set(hii.rows, 4 * hiiRow);
   // colours: band light against the Sun's, so (1, 1, 1) is sunlight; row 4, 5 of the optics are albedo and asymmetry
   const s = SURVEY_PRESETS.alexa65_rgb, obs = { ...makeDefaultObs(), presentMode: 1, surveyPreset: 'alexa65_rgb', cameraPreset: 'alexa65', bandIds: s.bandIds } as ObsState;
-  const neb = nebularGroupLight(obs), grain = s.bandIds.map(b => bandGrainOptics(b));
+  // the band tables carry the flux of the observation's distance; here light is luminosity
+  const flux = observedFluxScale(obs.distanceMpc, obs.redshiftZ), neb = nebularGroupLight(obs).map(x => x / flux), grain = s.bandIds.map(b => bandGrainOptics(b));
   for (let row = 0; row < 4; row++) for (let c = 0; c < 3; c++) tables[4 * (8 + row) + c] = neb[4 * row + c]! / SUN_NU[c]!;
   // Lines are pure colours, which wide filters blur into yellow. Each group keeps its band energy but goes where the CIE observer
   // puts its lines in linear sRGB: [O III] 501 nm teal, H-alpha with H-beta rose, [N II] and [S II] deep red (hand-set, within 15 % of energy).

@@ -118,7 +118,7 @@ int main(int c,char**v){
     s1=std::min(s1,std::max(t*1.35f,t+20/PC));if(cnt==0&&first>=list.size())s1=tb_;
     nd[0].prims=(uint)cnt<<20;VtSpan sp{};sp.t0=t;sp.t1=s1;sp.n=1;VtMarchHits hits;hits.n=0;hits.glows=0;uint nh=0;hii_n=0;
     if(cnt){vt_prims_march(sp,ray,&hits);nh=hii_begin(sp,ray);}hii_clump=0;uint hi=0;
-    while(t<s1&&steps<6000){steps+=1;float fp=fpr*t,st=std::max(std::min(std::max(.07f*t,.5f/PC),45/PC)*fine,1.4f*fp);hii_fp=0;hii_fine=0;if(nh)st=std::min(st,std::max(hii_limit(ray,t),fp));
+    while(t<s1&&steps<6000){steps+=1;float fp=fpr*t,st=std::max(std::min(std::max(.07f*t,.5f/PC),45/PC)*fine,1.4f*fp);hii_fp=0;hii_fine=0;if(nh)st=std::min(st,std::max(hii_limit(ray,t),std::max(fp,.05f/PC)));
      float dt=std::min(st,s1-t);if(dt<=0)break;float tm=t+jit*dt;float3 at=dir*tm,p=eye+at;
      CpuDisc cd=cpu_disc(0,p,at,std::max(fp,.3f*dt));float kd=cd.kd;float2 sl=starsAt(p);float4 add=leftOf(sl.y,limit*tm*tm)*(sl.x*dt)+digC*(cd.dig*dt);
      if(nh){HiiLight q=hii_step(ray,t,t+dt,kd);kd=kd*q.keep+q.dust/dt;add+=q.add+q.sca;}
