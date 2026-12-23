@@ -37,11 +37,11 @@ export function spheroidFit(index: number, edge = Infinity) {
  * Depth of the old stars' arms (stellar-field.wgsl arms). Their arm to
  * interarm light at 2 um is 1.32 in the Milky Way (Drimmel & Spergel 2001),
  * whose arm strength here is .62, and 1.8-3 in M51 (Rix & Rieke 1993), as
- * strong as arms get: 2.4 at strength 1. The power law between them is assumed.
+ * strong as arms get: 3 at strength 1, and 2.1 at .84, the mean of large samples in I (.81 mag, search extract). The power law between them is assumed.
  * Flocculent arms are gas and young stars, so little of it is left there.
  */
 export function armDepth(strength: number, flocculent: number) {
-  return .37 * Math.max(0, Math.min(1, strength)) ** 2.5 * (1 - .9 * flocculent);
+  return .47 * Math.max(0, Math.min(1, strength)) ** 2.5 * (1 - .9 * flocculent);
 }
 
 /** `radius` (galaxy units): in-plane radius of the ellipsoid the starlight is drawn in (DustClip cfg.w, march star_bound). */

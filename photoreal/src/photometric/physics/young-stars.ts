@@ -23,6 +23,7 @@
  *    they shear into a stream, followed as STREAMS parts once past 10 Myr.
  */
 import { gathered, molecularSite, random } from './gas/clouds';
+import { modulation, radialPair } from './gas/gas-field';
 import { KNOT_LIFE, lightPerFormed, youngPlace, YOUNG_LIFE } from './galaxy-model';
 import { MYR_PER_KPC_PER_KMS } from './units';
 import { randF32 } from '../../rosse-core/rng';
@@ -38,6 +39,10 @@ const CLOUD_SPEED = 7.8, LEAVE_SPEED = 3, BIRTH_SIZE = .011;
 const MOST = 40000, STREAMS = 4;
 /** Groups to a complex, and the scatter (kpc) of its thirds, their thirds, and so on down to the groups. */
 const COMPLEX = 81, SCATTER = [.27, .13, .0625, .03];
+/** Molecular column (Msun/pc^2) at which clusters reach GROUP_MAX. */
+const FULL_COLUMN = 25;
+/** Spread (kpc, 1 sigma) of the stars that have left their group for good: a blue haze along the arms under the clumps. Assumed. */
+const HAZE = .22;
 /** Places weighed for one complex. */
 const PLACES = 6;
 /** The brightest groups are drawn as this many uneven parts, nested like the stars of one (subsystems/near-groups.ts memberPlace): a round spot has no such group. */
@@ -86,7 +91,7 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
       // The law knows the gas in 64 steps round a ring: among a few of its places, the finer map's gas decides.
       let sum = 0;
       for (let p = 0; p < PLACES; p++) {
-        const s = molecularSite(gas, 200000 + PLACES * i / 3 + p, seed), w = gathered(gas, s.r, s.phi) ** 1.4;
+        const s = molecularSite(gas, 200000 + PLACES * i / 3 + p, seed), here = Math.max(.02, modulation(radialPair(gas.tables, s.r), 'H2', s.phi)), w = (gathered(gas, s.r, s.phi) * here) ** 1.4 / here;
         sum += w;
         if (random(seed, id, 50 + p) * sum <= w) site = { r: s.r, phi: s.phi };
       }
@@ -103,7 +108,9 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
     });
     const bornR = Math.hypot(site.r + dx, dy), bornPhi = site.phi + Math.atan2(dy, site.r + dx), r0 = bornR / k, kin = evalSpiralKinematics(ctx, r0);
     const age = (YOUNG_LIFE * random(seed, 200000 + Math.floor(i / nest), 10 + nest) + 20 * random(seed, 200000 + Math.floor(i / 9), 16) + 7 * random(seed, id, 10)) % YOUNG_LIFE, t = age / 20;
-    const mass = 1 / (1 - (1 - GROUP_MIN / GROUP_MAX) * random(seed, id, 11));
+    // The largest cluster falls with the gas's column: no giants in the thin outer disc. The column of full size is assumed.
+    const most = Math.max(10 * GROUP_MIN, GROUP_MAX * Math.min(1, gas.sigma('H2', bornR, bornPhi) / FULL_COLUMN));
+    const mass = 1 / (1 - (1 - GROUP_MIN / most) * random(seed, id, 11));
     const fast = CLOUD_SPEED * speed * Math.sqrt(-2 * Math.log(Math.max(1e-9, random(seed, id, 12)))), way = 2 * Math.PI * random(seed, id, 13);
     const om = kin.omega * rate, ka = kin.kappa * rate, old = age >= KNOT_LIFE, parts = old ? STREAMS : 1;
     const phase = bornPhi + kin.driftPerUnitTime * t, size = birthSize(GROUP_MIN * mass, normal(id, 40)) / k + LEAVE_SPEED * speed * Math.min(t, 1 / ka);
@@ -115,7 +122,7 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
       const [dr, ahead] = epicycle(om, ka, fast * Math.cos(way) + own * Math.cos(a), fast * Math.sin(way) + own * Math.sin(a), t);
       const r = Math.abs(r0 + dr), phi = phase - ctx.winding * ahead / Math.max(r0, .02);
       const x = r * Math.cos(phi), y = r * Math.sin(phi), l = light * birthFactor(ctx, r0, x, y);
-      rows.push(x, y, size, old ? 0 : l, old ? l : 0);
+      rows.push(x, y, old && part >= STREAMS / 2 ? Math.max(size, HAZE / k) : size, old ? 0 : l, old ? l : 0);
       // The young layer's own height and mid-plane, as in the field (stellar-field.wgsl disc_density).
       const u = 2 * randF32(seed, STREAM_PHOTO_KNOTS, stars.length / 2, 90) - 1;
       stars.push(6 + Math.log10(Math.max(1, age)), evalYoungMidplaneZ(ctx, r, phi, x, y) + height(r)[0] * Math.atanh(Math.max(-.999, Math.min(.999, u))));

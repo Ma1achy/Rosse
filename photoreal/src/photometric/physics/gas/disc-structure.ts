@@ -51,6 +51,13 @@ const ARM_CORE = Math.SQRT1_2;
 export const laneWidth = (r: number) => ARM_CORE * armScatter(r);
 export const wanderWidth = (r: number) => Math.sqrt(1 - ARM_CORE ** 2) * armScatter(r);
 
+/**
+ * Clouds do not lie on one plane: this part of the molecular layer's rms height is displacement of whole patches of it
+ * (the structure's shift field, .5 to 8 kpc), the rest their own thickness, so the layer is as high as before but torn. Assumed.
+ */
+export const RIPPLE = .6;
+/** What the thickness keeps. */
+export const RIPPLE_REST = Math.sqrt(1 - RIPPLE ** 2);
 /** Bending of the pattern, kpc: over what length and how far (rms). Assumed. */
 export const STRUCTURE_BEND = { period: 2.6, reach: .45 } as const;
 

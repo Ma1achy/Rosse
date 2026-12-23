@@ -16,7 +16,7 @@ export const BAR_N = .72, BAR_C = 2.7, BAR_K = 2.904;
  * flat sides off the bar: the outline narrows from a round middle to thin ends. The thin part is
  * `BAR_THIN` times as wide as the bar's measured axis ratio, so the two together keep it.
  */
-export const LENS = { share: .5, length: .56, q: .74, c: 2.05 } as const, BAR_THIN = .78;
+export const LENS = { share: .4, length: .5, q: .74, c: 2.05 } as const, BAR_THIN = .8;
 /** Axis ratio b/a of a bar without a measured one. */
 export const BAR_Q = .37;
 /** Axis ratio of the lens of a bar of axis ratio q. */
@@ -44,12 +44,12 @@ export function barShape(u: number, v: number, q: number): number {
 export const barRelative = (u: number, v: number, q: number) => barShape(u, v, q) / barShape(0, 0, q);
 
 /**
- * Share of the light outside the bulge that a bar of strength `bar` (0 to 1) holds, lens included: up to .2.
+ * Share of the light outside the bulge that a bar of strength `bar` (0 to 1) holds, lens included: up to .26.
  * Decompositions give bars about a tenth of a galaxy's light, a fifth in the strongest (Gadotti 2011 [PRIOR]).
  */
 export function barShare(bar: number, bulge: number): number {
   const v = Math.min(Math.max(bar, 0), 1), ramp = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  return v * (.13 + .07 * ramp(.1, .9, v)) * (1 - ramp(.78, .96, bulge));
+  return v * (.14 + .12 * ramp(.1, .9, v)) * (1 - ramp(.78, .96, bulge));
 }
 
 /** Quantiles of a density on 0 to 1, by the midpoint rule on `n` cells. */

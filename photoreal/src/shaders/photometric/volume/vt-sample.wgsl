@@ -232,7 +232,7 @@ fn vt_cloud_detail(rel: vec3f, along: vec3f, z: f32, fp: vec2f, mean: f32) -> f3
   gamer_depth = 1.2247449 * length(along);
   var sum = 0.0;
   for (var i = -1; i <= 1; i++) {
-    let pair = dust_pair(dust_point(rel + f32(i) * 1.2247449 * along, z), fp);
+    let pair = dust_pair(dust_point(rel + f32(i) * 1.2247449 * along, z, 0.0), fp);
     sum += pair.x / max(pair.y, 1e-3);
   }
   u_dust_field.scale.z = shear;
@@ -754,7 +754,7 @@ fn vt_sample_dense1(sys: u32, snode: u32, p: vec3f, fp: f32, mask: u32, pc: VtPa
   let h = hs.h;
   var phi = vec2f(1.0);
   if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0) {
-    phi = mix(vec2f(1.0), vt_dust_field(vt_sys_row, dust_point(at, pl.z - d), fpl), vt_noise);
+    phi = mix(vec2f(1.0), vt_dust_field(vt_sys_row, dust_point(at, pl.z - d, vt_tables[vt_sys_row + 2u].w), fpl), vt_noise);
   }
   let s0 = vt_sech2(d, h.x);
   let ksum = dot(vec4f(gd.a.x * s0, gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z), gd.a.w * vt_expp(d, h.w)), vt_phase_phi(phi, gd.calm)) + gd.clumped * s0 * phi.x;
@@ -827,7 +827,7 @@ fn vt_sample_dense(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mas
     let h = hs.h;
     var phi = vec2f(1.0);
     if ((mask & VT_GAMER) != 0u && vt_noise > 0.0 && (gd.a.x + gd.a.y + gd.a.z + gd.a.w + gd.clumped) > 0.0) {
-      phi = mix(vec2f(1.0), vt_dust_field(vt_sys_row, dust_point(at, pl.z - d), fpl), vt_noise);
+      phi = mix(vec2f(1.0), vt_dust_field(vt_sys_row, dust_point(at, pl.z - d, vt_tables[vt_sys_row + 2u].w), fpl), vt_noise);
     }
     let s0 = vt_sech2(d, h.x);
     let ksum = dot(vec4f(gd.a.x * s0, gd.a.y * vt_sech2(d, h.y), gd.a.z * vt_sech2(d, h.z), gd.a.w * vt_expp(d, h.w)), vt_phase_phi(phi, gd.calm)) + gd.clumped * s0 * phi.x;
@@ -899,7 +899,7 @@ fn vt_sample_march(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mas
     var phi = vec2f(1.0);
     var detail = vec2f(1.0);
     if ((mask & VT_GAMER) != 0u && vt_noise > 0.0) {
-      let pair = dust_pair(dust_point(at, pl.z - d), vec2f(fpl, max(fpl, cav.wall)));
+      let pair = dust_pair(dust_point(at, pl.z - d, vt_tables[vt_sys_row + 2u].w), vec2f(fpl, max(fpl, cav.wall)));
       phi = mix(vec2f(1.0), pair.xz, vt_noise);
       detail = mix(vec2f(1.0), pair.xz / max(vec2f(1e-3), pair.yw), vt_noise);
     }
@@ -991,7 +991,7 @@ fn vt_sample_page(s: VtSpan, p: vec3f, fp: f32, mask: u32, page: VtNode, cached:
       var phi = vec2f(1.0);
       var detail = vec2f(1.0);
       if ((mask & VT_GAMER) != 0u && (mask & VT_DUST) != 0u) {
-        let pair = dust_pair(dust_point(at, pl.z - d), vec2f(fpl, max(fpl, cav.wall)));
+        let pair = dust_pair(dust_point(at, pl.z - d, vt_tables[vt_sys_row + 2u].w), vec2f(fpl, max(fpl, cav.wall)));
         phi = pair.xz;
         detail = pair.xz / max(vec2f(1e-3), pair.yw);
       }

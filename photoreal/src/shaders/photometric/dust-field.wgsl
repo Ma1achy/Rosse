@@ -37,7 +37,7 @@
 struct DustFieldParams {
   scale: vec4f,   // x top period (scene units), y period ratio, z shear multiplier (turnovers; B stretch), w vertical compression
   shape: vec4f,   // x structure on (0 = flat field), y core radius of the log-spiral default shear (scene units), z radius where the largest eddies reach the top period (scene units, 0 everywhere), w their size at the centre over that
-  phase: vec4f,   // xyz noise phase (seed), w unused
+  phase: vec4f,   // xyz noise phase (seed), w height above which the pattern is drawn out upwards
   amp: array<vec4f, 4>, // GAMER octave amplitudes a_k / sigma_total (16)
   gamer: vec4f,   // x alpha, y unresolved-rms factor (octave rms / sigma_total), z band decay (host only), w unused
 }
@@ -394,7 +394,15 @@ fn dust_pair(rel: vec3f, footprint: vec2f) -> vec4f {
 // a change of warp then carries the disc's structure with it. A named cloud
 // takes the height above its own centre, which moves with the midplane too.
 // mid: height of that plane in the galaxy.
-fn dust_point(rel: vec3f, mid: f32) -> vec3f { return vec3f(rel.xy, rel.z - mid); }
+// Past the height `rise` above that plane (scene units; 0: never) the pattern is drawn out upwards, ever more with
+// height, as gas thrown out of a disc is: filaments and chimneys that stand on it. The map only stretches, so the
+// footprint's filter still holds. Twin: dustRise in field.ts.
+fn dust_point(rel: vec3f, mid: f32, rise: f32) -> vec3f {
+  let origin = dust_anchor(0u).z;
+  let d = origin + (rel.z - mid);
+  if (rise <= 0.0 || abs(d) <= rise) { return vec3f(rel.xy, rel.z - mid); }
+  return vec3f(rel.xy, sign(d) * rise * (1.0 + log(abs(d) / rise)) - origin);
+}
 
 fn dust_field(rel: vec3f, footprint: f32) -> f32 {
   return dust_pair(rel, vec2f(footprint)).x;

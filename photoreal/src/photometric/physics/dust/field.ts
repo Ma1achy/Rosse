@@ -171,6 +171,8 @@ export interface DustFieldParams {
   /** Length of path one read stands for (gamer_depth in dust-field.wgsl); 0, the default, for a point. */
   depth?: number;
   drive?: [number, number];
+  /** Height over the plane (scene units) past which the pattern is drawn out upwards (dustRise). */
+  rise?: number;
 }
 
 // noise-fit relations.csv. Projected targets, calibrated only on
@@ -191,7 +193,7 @@ export const DUST_FIELD_FLOATS = 32;
 /** dust-field.wgsl DustFieldParams: scale, shape, phase, amp[4] (16 x a_k / sigma_band), gamer (alpha, octave rms, band decay). */
 export function dustFieldUniform(p: DustFieldParams, g: GamerParams = GAMER_DEFAULTS) {
   const { band } = gamerSpectrum(g, p.ratio);
-  return Float32Array.of(p.topPeriod, p.ratio, p.shear, p.vertical, p.strength > 0 ? 1 : 0, p.core, ...(p.drive ?? [0, 0]), ...p.phase, 0,
+  return Float32Array.of(p.topPeriod, p.ratio, p.shear, p.vertical, p.strength > 0 ? 1 : 0, p.core, ...(p.drive ?? [0, 0]), ...p.phase, p.rise ?? 0,
     ...band, g.alpha, GAMER_OCTAVE_RMS, g.decay, 0);
 }
 
@@ -270,7 +272,11 @@ export function tileSampler(levels: { n: number; data: Float32Array }[]): TileSa
 }
 
 /** Where a galaxy-frame point sits in the pattern: its height is taken above the warped midplane, or above a named cloud's own centre (dust-field.wgsl dust_point). */
-export const dustPoint = (p: readonly [number, number, number], height: number): [number, number, number] => [p[0], p[1], height];
+export const dustPoint = (p: readonly [number, number, number], height: number, rise = 0): [number, number, number] => [p[0], p[1], dustRise(height, rise)];
+/** Height in the pattern of a height above the plane: the same up to `rise`, then logarithmic, so structure is drawn out upwards. */
+export const dustRise = (d: number, rise: number) => rise > 0 && Math.abs(d) > rise ? Math.sign(d) * rise * (1 + Math.log(Math.abs(d) / rise)) : d;
+/** `rise`, kpc: about twice the molecular layer's height near the Sun. Filaments seen over edge-on discs stand .4 to 2 kpc up; that they are drawn out by this law is assumed. */
+export const RISE_KPC = .16;
 
 /** CPU twin of dust_field (dust-field.wgsl): GAMER structure filtered to the footprint. The tile argument is unused. */
 export function dustField(p: DustFieldParams, _tile: TileSampler | null, world: readonly [number, number, number], footprint: number, shear?: ShearFn, g: GamerParams = GAMER_DEFAULTS, warp = footprint) {

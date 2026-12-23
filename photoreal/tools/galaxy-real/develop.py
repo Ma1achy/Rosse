@@ -32,7 +32,7 @@ def expose(nmgy, pixel_arcsec, telescope='hst', minutes=30., seed=1):
 
 # Absolute magnitude (AB) of the "star" that gives a population its pixel to pixel scatter, sum L^2 / sum L, in I V B.
 # Old: blue discs have -3.17 + 2.15 (g - i) in i (search extract), near -1.7; V and B are PRIOR. Under 100 Myr: supergiants, PRIOR.
-FLUCTUATION = {'old': (-1.7, -.4, .7), 'young': (-5.3, -5.0, -5.0)}
+FLUCTUATION = {'old': (-1.7, -.4, .7), 'young': (-4.6, -4.4, -4.4)}
 
 
 def grain(nmgy, distance_mpc, seed=1):
@@ -49,6 +49,27 @@ def grain(nmgy, distance_mpc, seed=1):
             g[few] = gammaincinv(np.maximum(n[few], 1e-4), z[few]) / np.maximum(n[few], 1e-4)
             out[c] += mean * np.clip(g, 0, 1e4)
     out[3] = nmgy[6]
+    return out
+
+
+def field(shape, pixel_arcsec, seed=1, stars_per_arcmin2=1.2):
+    """(4, h, w) nMgy: foreground stars and far galaxies as the sky has them at high latitude, to 26 mag. Galaxies: 10^(.35 (I - 24.3)) per
+    arcmin^2 per mag, .35 dex a magnitude [PRIOR], mostly a few tenths of an arcsecond wide and of ordinary colours."""
+    h, w = shape; rng = np.random.default_rng(seed + 77); out = np.zeros((4, h, w)); area = h * w * (pixel_arcsec / 60) ** 2
+    def lay(x, y, s, q, a, f):
+        n = int(min(5 * s + 3, 90)); i0, i1, j0, j1 = max(0, int(x) - n), min(w, int(x) + n + 1), max(0, int(y) - n), min(h, int(y) + n + 1)
+        if i1 <= i0 or j1 <= j0: return
+        X, Y = np.meshgrid(np.arange(i0, i1) + .5 - x, np.arange(j0, j1) + .5 - y); u, v = X * math.cos(a) + Y * math.sin(a), (Y * math.cos(a) - X * math.sin(a)) / q
+        p = np.exp(-np.hypot(u, v) / s) if s > .5 else np.exp(-(X * X + Y * Y) / .5)
+        for c in range(4): out[c, j0:j1, i0:i1] += f[c] * p / p.sum()
+    N = lambda m: 10 ** (.35 * (m - 24.3)) / (.35 * math.log(10))
+    for _ in range(rng.poisson(area * N(26))):
+        m = 26 + math.log10(rng.random()) / .35; r = .28 * 10 ** (-.12 * (m - 24)) * math.exp(.35 * rng.normal()) / 1.678 / pixel_arcsec
+        vi, bv = np.clip(rng.normal(.9, .35), .1, 2), np.clip(rng.normal(.7, .4), 0, 1.8); I = 10 ** (.4 * (22.5 - m))
+        lay(rng.random() * w, rng.random() * h, r, .3 + .7 * rng.random(), math.pi * rng.random(), (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I))
+    for _ in range(rng.poisson(area * stars_per_arcmin2)):
+        m = 25 - 9 * rng.random() ** 1.6; t = rng.random(); vi, bv = (.4 + 1.6 * t, .3 + .9 * t); I = 10 ** (.4 * (22.5 - m))
+        lay(rng.random() * w, rng.random() * h, 0, 1, 0, (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I))
     return out
 
 
@@ -72,12 +93,14 @@ def with_line(img, share=.3):
     return out
 
 
-def colour(img, white=WHITE, level=None, soft=8., sat=1.15):
-    """Observatory colour: one asinh curve on the light, colour kept (Lupton+ 2004)."""
-    x = np.maximum(img * white[:, None, None], 0); i = x.mean(0)
-    level = level or np.percentile(i, 99.7)
-    f = np.arcsinh(soft * i / level) / math.asinh(soft); y = x * (f / np.maximum(i, 1e-30))
-    m = y.mean(0); y = m + sat * (y - m); top = y.max(0); y = np.where(top > 1, y / np.maximum(top, 1e-9), y)
+def colour(img, white=WHITE, level=None, soft=300., sat=2.3, black=.0005):
+    """Each filter through its own asinh curve, then red, green, blue, and a little saturation: how observatories make their
+    colour pictures (stretch the filters one by one, then colour them). One curve for all three (Lupton+ 2004) keeps every hue at full strength instead."""
+    x = img * white[:, None, None]; level = level or np.percentile(x.mean(0), 99.95)
+    y = np.arcsinh(soft * np.maximum(x / level - black, 0)) / math.asinh(soft)
+    m = y.mean(0); y = m + sat * (y - m); top = y.max(0); over = np.maximum(top - 1, 0)
+    # Past white the picture goes white, not to a pure colour.
+    y = np.where(top > 1, y / np.maximum(top, 1e-9) + (1 - y / np.maximum(top, 1e-9)) * np.minimum(over, 1), y)
     return np.clip(y, 0, 1)
 
 

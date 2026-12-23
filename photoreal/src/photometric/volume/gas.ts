@@ -168,7 +168,7 @@ export class VtGasMaps {
 
 /** The maps' aux.x (young mid-plane: warp and corrugation) bounded per radial row over azimuth (min, max; local units). */
 export function vtMidplaneRows(gas: { tables: { kpcPerUnit: number } }, ctx: Parameters<typeof evalYoungMidplaneZ>[0],
-  rows: readonly { r: number; offset: number }[], nPhi: number): Float32Array {
+  rows: readonly { r: number; offset: number; ripple?: number }[], nPhi: number): Float32Array {
   const out = new Float32Array(2 * rows.length);
   for (const [i, row] of rows.entries()) {
     let lo = Infinity, hi = -Infinity;
@@ -176,7 +176,9 @@ export function vtMidplaneRows(gas: { tables: { kpcPerUnit: number } }, ctx: Par
       const z = evalYoungMidplaneZ(ctx, row.r / gas.tables.kpcPerUnit, 2 * Math.PI * (j + .5) / nPhi + row.offset);
       lo = Math.min(lo, z); hi = Math.max(hi, z);
     }
-    out[2 * i] = lo; out[2 * i + 1] = hi;
+    // Torn layers lie up to four rms of their ripple off it (gas-maps.ts).
+    const off = 4 * (row.ripple ?? 0);
+    out[2 * i] = lo - off; out[2 * i + 1] = hi + off;
   }
   return out;
 }

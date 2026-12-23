@@ -64,7 +64,7 @@ function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: numbe
       sin, compression, activity * barGate, smoothstep01(.25, 1, r / g.rd),
       capture, lane, sigma, Math.min(n / 2, Math.ceil(4 * sigma)),
       fleece, spurs, p.floccWeight * c.wFlocc, 3 * Math.max(0, Math.min(1, c.params.flocc)),
-      spurEnd, barCalm(c, sceneR), 0, drift,
+      spurEnd, barCalm(c, sceneR), row.ripple, drift,
       smoothstep01(p.nuclearInner, 2 * p.nuclearInner, sceneR) * (1 - smoothstep01(.8 * p.nuclearOuter, p.nuclearOuter, sceneR)),
       Math.max(p.nuclearArms, arms) / 2, c.barAngleRad + c.winding * Math.log(sceneR / p.nuclearInner) / p.nuclearTangent, p.nuclearWidth,
       ring, oval, 2 * Math.max(0, c.params.ring), c.barAngleRad,

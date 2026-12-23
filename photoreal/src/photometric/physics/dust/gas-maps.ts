@@ -6,7 +6,7 @@
 // nuclear ring to the outer disc.
 import { params as p } from '../data/params';
 import { armPatterns, localBubble, radialPair, ringWeights, type AnalyticDiscGas } from '../gas/gas-field';
-import { HOLE_TWIST, STRUCTURE_TWIST } from '../gas/disc-structure';
+import { discStructure, HOLE_TWIST, RIPPLE, RIPPLE_REST, STRUCTURE_TWIST, structureAt } from '../gas/disc-structure';
 import { KAPPA_D } from '../gas/metallicity';
 import { MSUN, M_H, PC, TAU_V_PER_H } from '../spectrum/domain';
 import { atomicColumn, molecularColumn } from '../gas/profiles';
@@ -180,6 +180,8 @@ export function prepareGasMaps(gas: AnalyticDiscGas, ctx: GalaxyStructureContext
   const clouds = named ? namedClouds(gas, ctx) : [];
   const rowMass = new Float64Array(nR), taken = new Float64Array(nR);
   let sfrTotal = 0;
+  // The Milky Way's mid-plane is measured round the Sun: its layer stays whole.
+  const torn = g.ring === undefined;
   const rows = Array.from({ length: nR }, (_, i) => {
     const r = rMinKpc * Math.exp(lnSpan * (i + .5) / nR);
     const offset = shiftAt((i + .5) / nR);
@@ -195,7 +197,7 @@ export function prepareGasMaps(gas: AnalyticDiscGas, ctx: GalaxyStructureContext
     sfrTotal += area * sfr;
     return { r, offset, atomic: kd * (1 - ep) * hi, diffuse: p.diffuseH2 * molecular,
       clumped: (1 - p.diffuseH2) * molecular, lifted: pair.dg ? KAPPA_D * h2 * lift * ep * t.dustMass : 0,
-      young: sfr, digNorm: 0 };
+      young: sfr, digNorm: 0, ripple: torn ? RIPPLE * verticalAt(t.vertical, r).H2.rms / 1000 / k : 0 };
   });
   for (const c of clouds) {
     const width = Math.max(.3, 3 * c.sigma[0] * k);
@@ -232,7 +234,7 @@ export function prepareGasMaps(gas: AnalyticDiscGas, ctx: GalaxyStructureContext
     const v = verticalAt(t.vertical, r), u25 = r / g.r25;
     const chill = Math.min(1, p.sigmaCold / dispersionHI(u25));
     const o = 4 * (4 + 2 * row);
-    params.set([v.H2.rms / 1000 / k, chill * v.HI.rms / 1000 / k, v.HI.rms / 1000 / k, shift[row]!], o);
+    params.set([(torn ? RIPPLE_REST : 1) * v.H2.rms / 1000 / k, chill * v.HI.rms / 1000 / k, v.HI.rms / 1000 / k, shift[row]!], o);
     const mach = (s: number, c: number) => Math.sqrt(3) * s / c;
     params.set([logVariance(mach(dispersionH2(u25, g), SOUND.H2)), logVariance(mach(p.sigmaCold, SOUND.HIcold)),
       logVariance(mach(dispersionHI(u25), SOUND.HIwarm)), logVariance(1)], o + 4);
@@ -269,7 +271,7 @@ function rasterRows(gas: AnalyticDiscGas, ctx: GalaxyStructureContext,
   rows: ReturnType<typeof prepareGasMaps>['rows'], header: Omit<GasMaps, 'map' | 'aux'>, nPhi: number): GasMaps {
   const nR = rows.length;
   const t = gas.tables, g = t.profiles;
-  const patterns = armPatterns(ctx);
+  const patterns = armPatterns(ctx), torn = discStructure(ctx);
   const map = new Float32Array(4 * nR * nPhi);
   const aux = new Float32Array(4 * nR * nPhi);
   for (const [i, row] of rows.entries()) {
@@ -287,8 +289,10 @@ function rasterRows(gas: AnalyticDiscGas, ctx: GalaxyStructureContext,
       map[o] = row.diffuse * Math.max(0, (h2 - (1 - p.diffuseH2) * w.clumped[j]!) / p.diffuseH2);
       map[o + 1] = cold * hi;
       map[o + 2] = (1 - cold) * p.warmDust * hi;
-      map[o + 3] = row.lifted * h2;
-      aux[o] = evalYoungMidplaneZ(ctx, r / t.kpcPerUnit, 2 * Math.PI * (j + .5) / nPhi + offset);
+      // Bubbles lift dust over the clouds they are born in (gas-maps.wgsl finish).
+      map[o + 3] = row.lifted * w.clumped[j]!;
+      const phi = 2 * Math.PI * (j + .5) / nPhi + offset;
+      aux[o] = evalYoungMidplaneZ(ctx, r / t.kpcPerUnit, phi) + (row.ripple ? row.ripple * structureAt(torn, r, phi, 2 * Math.PI * r / nPhi).shift : 0);
       aux[o + 1] = row.young * h2;
       aux[o + 2] = row.young * h2;
       aux[o + 3] = row.clumped * w.clumped[j]!;

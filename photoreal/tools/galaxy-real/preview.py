@@ -3,7 +3,7 @@
     python3 tools/galaxy-real/preview.py DIR ID OUT.npy [--incl 20] [--az 18] [--width 1600] [--height 1000] [--fov 34] [--bands opt] [--nodust]
 
 --fov: picture width in kpc. Writes linear light (7, h, w): three bands of the older stars and gas, three of stars under 100 Myr, and H-alpha alone through F658N, in nMgy per pixel, before any telescope. Same laws as stellar-field.wgsl,
-dust-density.wgsl, vt-sample.wgsl and dust-field.wgsl for one undistorted galaxy: absorption only (no scattered light), no named clouds,
+dust-density.wgsl, vt-sample.wgsl and dust-field.wgsl for one undistorted galaxy: scattered light only as a weaker extinction (SCREEN), no named clouds,
 no bubble. Young groups and ionised regions are drawn one by one at the picture's own resolution, each behind the dust above it.
 """
 import argparse, json, math, sys, time
@@ -11,6 +11,10 @@ import numpy as np
 from numba import njit, prange
 
 SECH2 = 1.4426950
+# Dust among the stars also scatters: with albedo .6 and g .5 light dims as sqrt((1 - a)(1 - a g)) of the extinction. The engine scatters properly.
+SCREEN = .62
+# Variance of the columns below a pixel and a step (the engine takes it from the octaves the footprint leaves out). Assumed.
+CLUMPS = .8
 
 
 class Galaxy:
@@ -214,6 +218,7 @@ def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, 
             if half2 <= 0: continue
             t, end = -b - math.sqrt(half2), -b + math.sqrt(half2)
             tau, passed = 0., False
+            deep = np.zeros(3)
             jitter = rng / 0x7fffffff
             while t < end:
                 zq = pz + t * ed[2]; Rq = math.hypot(px + t * ed[0], py + t * ed[1])
@@ -253,21 +258,24 @@ def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, 
                                 edge = min(1., (1 - u) * gmap.shape[0])
                                 lift = m[3] * math.exp(-abs(d) / gp[12]) / (2 * gp[12])
                                 if (m[0] + a[3]) * lh + m[1] * lc + m[2] * lw + lift > 1e-4:
-                                    full, first = gamer(field, octv, lut, turn, smax, x, y, d, r, pix, sheets)
+                                    dn = d if field[11] <= 0 or abs(d) <= field[11] else math.copysign(field[11] * (1 + math.log(abs(d) / field[11])), d)
+                                    full, first = gamer(field, octv, lut, turn, smax, x, y, dn, r, pix, sheets)
                                     calm = calm0 * math.exp(-loss * a[2])
                                     rho = (((m[0] + a[3]) * lh + m[1] * lc + lift) * full + m[2] * lw * (full + (first - full) * calm)) * edge
                                 g = dig * a[1] * math.exp(-abs(d) / gp[14]) / (2 * gp[14]) * edge
                                 j0 += hii[0] * g; j1 += hii[1] * g; j2 += hii[2] * g
                 dt = rho * step
                 for c in range(3):
-                    e = kext[c] * dt
+                    # Clumps under the pixel let light through between them: (1 + v t)^(-1/v), v the variance of their columns.
+                    e = math.log(1 + CLUMPS * kext[c] * dt) / CLUMPS
                     src = j0 if c == 0 else (j1 if c == 1 else j2)
-                    seen = step * math.exp(-kext[c] * tau) * ((1 - math.exp(-e)) / e if e > 1e-6 else 1.)
+                    seen = step * math.exp(-deep[c]) * ((1 - math.exp(-e)) / e if e > 1e-6 else 1.)
                     img[c, j, i] += src * seen
                     img[3 + c, j, i] += light[7, c] * yg * seen
+                    deep[c] += e
                 if not passed and (pz + (t + step) * ed[2]) * zq <= 0: front[j, i] = tau + .5 * dt; passed = True
                 tau += dt; t += step
-                if tau * min(kext[0], kext[1], kext[2]) > 9: break
+                if min(deep[0], min(deep[1], deep[2])) > 7: break
             total[j, i] = tau
             if not passed: front[j, i] = tau
     return img, front, total
@@ -300,7 +308,7 @@ def camera(incl, az, pa=0.):
 
 def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, parts=None):
     M = g.meta; k = M['kpcPerUnit']; pix = fov / k / w; box = M['box']; cam = camera(incl, az)
-    light = np.array(M['light'][bands]); kext = np.array(M['kExt'][bands]); P = g.get('pattern')
+    light = np.array(M['light'][bands]); kext = SCREEN * np.array(M['kExt'][bands]); P = g.get('pattern')
     young = g.get('young'); at = list(M['bands']).index(bands)
     smap = g.get('disc').copy()
     # the skirt (10 to 100 Myr) as a map; knots one by one

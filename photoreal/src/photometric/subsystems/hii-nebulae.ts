@@ -34,7 +34,7 @@ const shining = (ageMyr: number) => smoothstep01(0, 2, ageMyr) * Math.exp(-Math.
 /**
  * The ionised regions as the youngest groups' own gas (physics/young-stars.ts), so they sit in the same nests, on the
  * downstream side of the same lanes. A filled region under 3 Myr is a bright core in uneven parts; an older large one is a broken shell with the group inside
- * (blob 3 Myr, shell 4 Myr, gone near 5 and later for the largest). What escapes lies round the brightest regions as a faint wide glow.
+ * (blob 3 Myr, shell 4 Myr, gone near 5 and later for the largest). What escapes lies round the brightest regions as a faint wide haze.
  */
 function emitBirthRegions(writer: SplatBufferWriter, ctx: GalaxyStructureContext, count: number, light: number, activity: number) {
   const gas = ctx.gas!, pc = 1000 * gas.kpcPerUnit, seed = ctx.params.seed >>> 0, rate = absorbedRate(gas, smoothstep01(0, .05, activity));
@@ -42,7 +42,7 @@ function emitBirthRegions(writer: SplatBufferWriter, ctx: GalaxyStructureContext
   const all = ctx.births!.map(b => ({ ...b, w: b.mass * shining(b.ageMyr) })).filter(b => b.w > 0).sort((a, b) => b.w - a.w);
   const photons = all.reduce((s, b) => s + b.w, 0), ledger = gas.ionised = { photons: 0, diffuse: 0, ha: 0, hb: 0, hydrogen: 0 };
   if (!photons) return;
-  const DIFFUSE = .3, glows = Math.min(48, Math.floor(count / 12), all.length), room = count - glows;
+  const DIFFUSE = .12, glows = Math.min(60, Math.floor(count / 12), all.length), room = count - glows;
   // Packets by rank until the room is used; the faintest regions share the light of those left out.
   const parts: number[] = [];
   for (let i = 0, used = 0; i < all.length && used < room; i++) { const n = Math.min(room - used, i < .018 * room ? 18 : i < .06 * room ? 7 : i < .14 * room ? 3 : 1); parts.push(n); used += n; }
@@ -64,13 +64,14 @@ function emitBirthRegions(writer: SplatBufferWriter, ctx: GalaxyStructureContext
     // Uneven parts: each takes a share that spans a factor of ten.
     const w = Array.from({ length: n }, (_, k) => 10 ** (1.2 * v(10 + k))), sum = w.reduce((a, c) => a + c, 0);
     for (let k = 0; k < n; k++) {
-      const a = turn + 2 * Math.PI * (k + .7 * (v(150 + k) - .5)) / n, far = n === 1 ? 0 : shell ? r * (.75 + .35 * v(170 + k)) : r * .9 * v(170 + k) ** .8 * (k ? 1 : .2);
+      // Shells are broken: the parts cover from a third to most of the way round, some of them stand off it.
+      const open = shell ? .35 + .55 * v(3) : 1, a = turn + 2 * Math.PI * open * (k + .9 * (v(150 + k) - .5)) / n, far = n === 1 ? 0 : shell ? r * (.55 + .65 * v(170 + k) ** .5) * (1 + .35 * Math.cos(a - 7 * v(4))) : r * .9 * v(170 + k) ** .8 * (k ? 1 : .2);
       const size = n === 1 ? .42 * r : shell ? r * (.07 + .11 * v(230 + k)) : r * (.08 + .28 * v(230 + k) ** 2);
       emit(b, b.x + far * Math.cos(a) / pc, b.y + far * Math.sin(a) / pc, b.z, size, 1 + (shell ? .9 : .7) * v(190 + k), shell ? a + Math.PI / 2 : Math.PI * v(210 + k), share * w[k]! / sum, false, slot++);
     }
   });
   const near = all.slice(0, glows), glow = near.reduce((s, b) => s + Math.sqrt(b.w), 0);
-  for (const b of near) emit(b, b.x, b.y, b.z, 90 + 190 * u(b.id, 130), 1 + .5 * u(b.id, 131), Math.PI * u(b.id, 132), DIFFUSE * Math.sqrt(b.w) / glow, true, slot++);
+  for (const b of near) emit(b, b.x, b.y, b.z, 260 + 340 * u(b.id, 130), 1 + .6 * u(b.id, 131), Math.PI * u(b.id, 132), DIFFUSE * Math.sqrt(b.w) / glow, true, slot++);
   ctx.superbubbles = gas.frame.superbubbles = bubbles;
 }
 

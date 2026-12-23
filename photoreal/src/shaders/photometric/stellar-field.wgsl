@@ -134,7 +134,7 @@ fn bulge_density(p: vec3f, voxel: f32, dz: f32) -> f32 {
   return bulge_d;
 }
 
-// Profile and numbers: physics/stellar-bar.ts barShape: a thin bar and the lens inside it, half the light each.
+// Profile and numbers: physics/stellar-bar.ts barShape: a thin bar and the lens inside it, .4 of the light.
 const LENS_AREA: f32 = 0.60006175;
 fn lens_axis(q: f32) -> f32 { return min(.95, .74 * sqrt(q / .37)); }
 fn bar_part(u: f32, v: f32, c: f32) -> f32 {
@@ -153,8 +153,8 @@ fn bar_density(p: vec3f, dz: f32) -> f32 {
   let s = bulge_scale();
   let axis = max(.025,bar.w) / major;
   let v = abs(y) / major;
-  let light = .5 * bar_part(u, v / (.78 * axis), 2.7) / (.65276 * .78 * axis)
-    + .5 * bar_part(u / .56, v / (.56 * lens_axis(axis)), 2.05) / (LENS_AREA * .3136 * lens_axis(axis));
+  let light = .6 * bar_part(u, v / (.8 * axis), 2.7) / (.65276 * .8 * axis)
+    + .4 * bar_part(u / .5, v / (.5 * lens_axis(axis)), 2.05) / (LENS_AREA * .25 * lens_axis(axis));
   if (light <= 0.) { return 0.; }
   let hz = mix(.72,.4,bulge.w)*SECH2*max(.01, clips[stellar_sys].disc.w);
   let lobe = .25*major*bulge.w*tanh(min(10.,dot(p.xy,p.xy)/(s*s)))*exp(-4.*u*u);
