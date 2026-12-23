@@ -77,7 +77,7 @@ function spray(fr: Frame, X: number, Y: number, Z: number, T: number, v: V3, sun
 }
 /** Pool task: light the samples, rows of pixels. */
 export function shade(fr: Frame, j0: number, j1: number): void {
-  const { cam, sea, winds, sky, g, rgb } = fr, W = cam.W, ss = cam.ss, w = W * ss, px = 2 * cam.tan / (cam.H * ss), S = sky.sun, E = sky.light, n1 = fr.n, c: [number, number, number] = [0, 0, 0], X3 = [-1.7320508, 0, 1.7320508], W3 = [1 / 6, 2 / 3, 1 / 6], sh0 = Math.hypot(S[0], S[1]) || 1;
+  const { cam, sea, winds, sky, g, rgb } = fr, W = cam.W, ss = cam.ss, w = W * ss, px = 2 * cam.tan / (cam.H * ss), S = sky.sun, E = sky.light, n1 = fr.n, c: [number, number, number] = [0, 0, 0], X3 = [-1.7320508, 0, 1.7320508], W3 = [1 / 6, 2 / 3, 1 / 6], sh0 = Math.hypot(S[0], S[1]) || 1, dk = E[8] || 1;
   for (let j = j0; j < j1; j++) for (let i = 0; i < W; i++) {
     let r = 0, gg = 0, b = 0; const po = 3 * (j * W + i); for (let q = 0; q < ss * ss; q++) {
       const o = F * ((j * ss + (q / ss | 0)) * w + i * ss + q % ss), t = g[o]!; if (t > 1e29) { r += fr.skyimg[po]!; gg += fr.skyimg[po + 1]!; b += fr.skyimg[po + 2]!; continue; }
@@ -88,7 +88,7 @@ export function shade(fr: Frame, j0: number, j1: number): void {
       if (fr.spray > 0) { spray(fr, X, Y, Zc, T, v, sun); for (let e = 0; e < 3; e++) c[e] = c[e]! * sprayT + K * sprayS[e]!; }
       if (fr.deck) { const hc = 1600, xc = X - v[0] * -hc / Math.max(v[2], 0.05), yc = Y - v[1] * -hc / Math.max(v[2], 0.05), d0 = deck(fr.deck, xc, yc, a); if (d0 > 0.002) { const d1 = deck(fr.deck, xc + S[0] * 500, yc + S[1] * 500, a), lit = 0.62 + 0.5 * (d0 - d1), br = 0.75 * d0 ** 0.4; for (let e = 0; e < 3; e++) c[e] = c[e]! * (1 - d0) + K * d0 * br / Math.PI * (E[e]! * Math.max(S[2], 0) * clamp(lit * 1.3, 0.3, 1.25) + E[3 + e]!); } }
       if (fr.bare) { r += c[0] / K; gg += c[1] / K; b += c[2] / K; continue; }
-      haze(sky, gd / up[2], (X * S[0] + Y * S[1]) / (gd * sh0)); r += c[0] / K * hzOut[3]! + hzOut[0]!; gg += c[1] / K * hzOut[4]! + hzOut[1]!; b += c[2] / K * hzOut[5]! + hzOut[2]!;
+      haze(sky, gd / up[2], (X * S[0] + Y * S[1]) / (gd * sh0)); r += c[0] / K * hzOut[3]! + hzOut[0]! * dk; gg += c[1] / K * hzOut[4]! + hzOut[1]! * dk; b += c[2] / K * hzOut[5]! + hzOut[2]! * dk;
     }
     const k = 1 / (ss * ss); rgb[po] = r * k; rgb[po + 1] = gg * k; rgb[po + 2] = b * k;
   }
@@ -119,5 +119,5 @@ function one(fr: Frame, x: number, y: number, fp: number, v: V3, up: V3, ex: num
   const mu = Math.max((S[2] - S[0] * sx - S[1] * sy) / Math.sqrt(1 + sx * sx + sy * sy), 0), dn = 1 - Fr, h = Z / Math.max(sea.Hs, 0.05), back = sat(-(S[0] * v[0] + S[1] * v[1])), wedge = sat(s1 * -hv * 0 + s1 * 1.6) * smooth(-0.1, 0.75, h) * back * back * sat(1 - S[2]), th = 0.35 * sea.Hs * (1.2 - h) + 0.15;
   foam(fr.foam, x, y, G, fp); if (bf + bo > 0) { const n = lace(x, y, fp, 5), m = noise(x / 3.1, y / 3.1, 0.8, 8) * 0.25 * smooth(3, 1.5, fp), F1 = smooth(0.25, 0.75, bf + 0.35 * (n - 0.6) * (1 - bf) + m * (1 - bf)), F2 = bo * smooth(0.95 - 0.8 * bo, 1.35 - 0.8 * bo, n + m) * 0.9; foamOut.cover = Math.max(foamOut.cover, F1, F2); foamOut.fresh = Math.max(foamOut.fresh, F1, 0.55 * F2); foamOut.deep = Math.max(foamOut.deep, 0.9 * bo); }
   const fo = foamOut.cover * 0.97, bu = sat(foamOut.deep) * 0.55;
-  const al = (0.3 + 0.42 * foamOut.fresh) * foamOut.tex; for (let q = 0; q < 3; q++) { const Ed = E[q]! * sun * Math.max(S[2], 0) + E[3 + q]!, Rb = dep < 60 ? water.R[q]! + ([0.40, 0.36, 0.27][q]! * 0.6 - water.R[q]!) * Math.exp(-2.2 * water.a[q]! * Math.max(dep, 0.01)) : water.R[q]!, Rw = Rb * (1 - bu) + water.bubble[q]! * bu, wl = Ed / Math.PI * Rw * dn / 0.95 + E[q]! * sun * 0.075 * wedge * Math.exp(-water.a[q]! * th * 1.6 - 0.12 * th) * dn * (0.25 + 3 * water.R[q]!), rf = q === 0 ? R0 : q === 1 ? R1 : R2, fL = al / Math.PI * (E[q]! * sun * (0.25 * Math.max(S[2], 0) + 0.75 * mu * foamOut.lit) + E[3 + q]!); out[q]! += left * ((1 - fo) * (rf + gl * E[q]! + wl) + fo * fL); }
+  const al = (0.25 + 0.35 * foamOut.fresh) * foamOut.tex; for (let q = 0; q < 3; q++) { const Ed = E[q]! * sun * Math.max(S[2], 0) + E[3 + q]!, Rb = dep < 60 ? water.R[q]! + ([0.40, 0.36, 0.27][q]! * 0.6 - water.R[q]!) * Math.exp(-2.2 * water.a[q]! * Math.max(dep, 0.01)) : water.R[q]!, Rw = Rb * (1 - bu) + water.bubble[q]! * bu, wl = Ed / Math.PI * Rw * dn / 0.95 + E[q]! * sun * 0.075 * wedge * Math.exp(-water.a[q]! * th * 1.6 - 0.12 * th) * dn * (0.25 + 3 * water.R[q]!), rf = q === 0 ? R0 : q === 1 ? R1 : R2, fL = al / Math.PI * (E[q]! * sun * (0.25 * Math.max(S[2], 0) + 0.75 * mu * foamOut.lit) + E[3 + q]!); out[q]! += left * ((1 - fo) * (rf + gl * E[q]! + wl) + fo * fL); }
 }

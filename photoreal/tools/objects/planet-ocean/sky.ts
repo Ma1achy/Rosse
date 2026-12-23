@@ -43,7 +43,7 @@ const sunAt = (s: SkyPlan, z: number): V3 => { const a = air(s), r = s.R + z; a.
 export function clearSky(s: SkyPlan, d: V3): V3 { const el = Math.asin(clamp(d[2], 0, 1)), y = Math.min(Math.sqrt(el / (Math.PI / 2)) * (CH - 1), CH - 1.001), da = Math.acos(clamp((d[0] * s.sun[0] + d[1] * s.sun[1]) / (Math.hypot(d[0], d[1]) * Math.hypot(s.sun[0], s.sun[1]) + 1e-12), -1, 1)), x = Math.min(Math.sqrt(da / Math.PI) * (CW - 1), CW - 1.001), i = x | 0, j = y | 0, p = x - i, q = y - j, C = s.clear, o = 3 * (j * CW + i), o2 = o + 3 * CW, r: V3 = [0, 0, 0]; for (let c = 0; c < 3; c++) r[c] = (C[o + c]! * (1 - p) + C[o + 3 + c]! * p) * (1 - q) + (C[o2 + c]! * (1 - p) + C[o2 + 3 + c]! * p) * q; return r; }
 /** Sky with cloud seen from height z0 at the middle of the frame. light[0..2] sun at the sea, [3..5] sky light on level water. */
 export function skyRay(s: SkyPlan, z0: number, d: V3, steps: number, jit = 0.5): V3 {
-  vol = s.vol; const out = clearSky(s, d); if (d[2] <= 0.002 || !s.layers.length) return out; const mu = dot(d, s.sun), ph = [0, 1, 2].map(o => 0.75 * hg(mu, 0.8 * 0.5 ** o) + 0.25 * hg(mu, -0.25 * 0.5 ** o)); let T = 1; const acc: V3 = [0, 0, 0]; let wd = 0, ws = 0;
+  vol = s.vol; const out = clearSky(s, d); if (!s.layers.length) return out; if (d[2] < 0.0025) d = [d[0], d[1], 0.0025]; const mu = dot(d, s.sun), ph = [0, 1, 2].map(o => 0.75 * hg(mu, 0.8 * 0.5 ** o) + 0.25 * hg(mu, -0.25 * 0.5 ** o)); let T = 1; const acc: V3 = [0, 0, 0]; let wd = 0, ws = 0;
   for (const l of s.layers) {
     if (l.top <= z0) continue; const R = s.R, hit = (z: number) => { const b = (R + z0) * d[2], c = (R + z0) ** 2 - (R + z) ** 2; return -b + Math.sqrt(Math.max(b * b - c, 0)); }, t0 = Math.max(hit(Math.max(l.base, z0)), 0), t1 = Math.min(hit(l.top), t0 + 12 * (l.top - l.base) + 6 * l.size); if (t0 > 160e3) continue; const S = sunAt(s, (l.base + l.top) / 2), E = s.light, th = l.top - l.base, coarse = l.kind === 2 ? (t1 - t0) / 24 : 0; let t = t0 + jit * 20;
     for (let i = 0; i < 9 * steps && t < t1 && T > 0.01; i++) {
@@ -51,7 +51,7 @@ export function skyRay(s: SkyPlan, z0: number, d: V3, steps: number, jit = 0.5):
       const up = mix(0.35, 1, h) * Math.exp(-0.25 * (1 - h) * de * l.ext * (l.top - l.base) * 0.12); for (let c = 0; c < 3; c++) acc[c]! += T * (1 - a) * (S[c]! * g + (E[3 + c]! * up * 0.9 + (E[c]! * s.sun[2] + E[3 + c]!) * 0.05) / Math.PI * 0.55); wd += T * (1 - a) * t; ws += T * (1 - a); T *= a; t += dt;
     }
   }
-  if (ws <= 0) return out; const D = wd / ws, fade = Math.exp(-D / (30000 / s.haze ** 0.8)), r: V3 = [0, 0, 0]; for (let c = 0; c < 3; c++) r[c] = out[c]! * T + (1 - T) * (acc[c]! / (1 - T) * fade + out[c]! * (1 - fade)); return r;
+  const dk = s.light[8] || 1; if (ws <= 0) { const k = mix(dk, 1, smooth(0.02, 0.3, d[2])); return [out[0] * k, out[1] * k, out[2] * k]; } const D = wd / ws, fade = Math.exp(-D / (30000 / s.haze ** 0.8)), r: V3 = [0, 0, 0]; for (let c = 0; c < 3; c++) r[c] = out[c]! * T * mix(dk, 1, smooth(0.02, 0.3, d[2])) + (1 - T) * (acc[c]! / (1 - T) * fade + out[c]! * dk * (1 - fade)); return r;
 }
 /** Pool task 1: clear sky rows, then haze rows. */
 export function fillClear(s: SkyPlan, i0: number, i1: number): void {
@@ -64,11 +64,15 @@ export const hzOut = new Float64Array(6);
 export function haze(s: SkyPlan, d: number, ca: number): void { const y = Math.min(Math.sqrt(Math.max(d, 0) / s.far) * (HD - 1), HD - 1.001), x = Math.min(Math.acos(clamp(ca, -1, 1)) / Math.PI * (HA - 1), HA - 1.001), i = x | 0, j = y | 0, p = x - i, q = y - j; for (let c = 0; c < 6; c++) { const o = 6 * (j * HA + i) + c, u = o + 6 * HA; hzOut[c] = (s.hz[o]! * (1 - p) + s.hz[o + 6]! * p) * (1 - q) + (s.hz[u]! * (1 - p) + s.hz[u + 6]! * p) * q; } }
 /** Light on the sea in clear air; call after fillClear. */
 export function fillLight(s: SkyPlan): void { const a = air(s); a.sun(s.R + 2, s.sun[2], V, 0.0047); s.light.set(rgb(V), 0); a.skyE(s.sun[2], V); s.light.set(rgb(V), 3); }
-/** Pool task 2: dome rows, then rows of the shadow map. */
+/** Pool task 2: rows of the shadow map (from DH on, first), then dome rows. */
 export function fillDome(s: SkyPlan, i0: number, i1: number): void {
   for (let j = i0; j < i1; j++) { if (j < DH) { const el = Math.max(elev((j + 0.5) / DH), 0.003), c = Math.cos(el), z = Math.sin(el); for (let i = 0; i < DW; i++) { const a = 2 * Math.PI * (i + 0.5) / DW; s.dome.set(skyRay(s, 2, [c * Math.cos(a), c * Math.sin(a), z], 36), 3 * (j * DW + i)); } continue; }
     vol = s.vol; const r = j - DH, dx = 2 * SH / SN; for (let i = 0; i < SN; i++) { const x = (i + 0.5) * dx - SH, y = (r + 0.5) * dx - SH; let t = 0; const S = s.sun, sz = Math.max(S[2], 0.05); for (const l of s.layers) { const n = 14, q = l.base / sz, w = (l.top - l.base) / sz; for (let k = 0; k < n; k++) { const m = q + w * (k + 0.5) / n; t += dens(l, x + S[0] * m, y + S[1] * m, S[2] * m, false) * l.ext * w / n; } } s.shade[r * SN + i] = Math.exp(-t * 0.75); } }
 }
+/** After the shadow map: how much of the sun reaches the sea on average, and with it the glow of haze under the cloud. */
+/** Pool task: rows of the shadow map. */
+export const fillShade = (s: SkyPlan, i0: number, i1: number): void => fillDome(s, DH + i0, DH + i1);
+export function finishShade(s: SkyPlan): void { let m = 0; for (const x of s.shade) m += x; s.light[6] = m / s.shade.length; s.light[8] = 0.3 + 0.7 * s.light[6]!; }
 /** Mip levels of the dome and the sky light under this very sky. */
 export function finishDome(s: SkyPlan): void {
   let w = DW, h = DH, o = 0; const D = s.dome; while (h > 4) { const n = o + 3 * w * h, W2 = w >> 1, H2 = h >> 1; for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) for (let c = 0; c < 3; c++) D[n + 3 * (j * W2 + i) + c] = 0.25 * (D[o + 3 * (2 * j * w + 2 * i) + c]! + D[o + 3 * (2 * j * w + 2 * i + 1) + c]! + D[o + 3 * ((2 * j + 1) * w + 2 * i) + c]! + D[o + 3 * ((2 * j + 1) * w + 2 * i + 1) + c]!); o = n; w = W2; h = H2; }

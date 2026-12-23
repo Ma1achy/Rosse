@@ -9,7 +9,7 @@ const rad = Math.PI / 180, cu = (cover: number, o: Partial<CloudLayer> = {}): Cl
 const far = (Hs: number, L: number, d: number): Swell => ({ Hs, L, dir: d * rad, spread: 0.14, width: 0.11 });
 const calm = { U: 0.9, fetch: 1e4, wind: 60, swells: [far(0.45, 95, 200)], film: 1, layers: [cu(0.42, { base: 1100, top: 1900 }), ci(0.5)], sunEl: 38, C: 0.12, t: 40, seed: 5 };
 const breeze = { U: 7, fetch: 3e5, wind: 200, swells: [far(0.8, 120, 150)], film: 0.4, layers: [cu(0.5), ci(0.4)], sunEl: 42, C: 0.1, t: 60, seed: 7 };
-const gale = { U: 19, fetch: 6e5, hours: 30, wind: 175, swells: [far(2, 190, 140)], layers: [sheet(0.62, { base: 900, top: 2000 }), sheet(0.5, { base: 3500, top: 4300, size: 6000, ext: 0.004, seed: 23 })], sunEl: 24, haze: 2, ev: 0.3, C: 0.4, t: 80, seed: 9 };
+const gale = { U: 21, fetch: 6e5, hours: 30, wind: 175, swells: [far(2, 190, 140)], layers: [cu(0.56, { base: 800, top: 2600, size: 3000, seed: 23 }), ci(0.45)], sunEl: 27, haze: 1.6, ev: 0.1, C: 0.4, t: 80, seed: 9 };
 const cane = { U: 42, fetch: 3e5, hours: 14, wind: 185, swells: [far(5, 280, 130)], layers: [sheet(1.15, { base: 400, top: 2400, ext: 0.014, size: 3400 })], sunEl: 35, haze: 9, C: 0.4, t: 120, seed: 13, storm: true, spray: 1.8, ev: 0.35 };
 export const VIEWS: Record<string, ViewSpec> = {
   'calm-boat': { ...calm, z: 2.4, ride: true, az: 20, pitch: -5, fov: 48, sunAz: 65, note: 'Light air, old swell' },
