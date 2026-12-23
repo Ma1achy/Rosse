@@ -137,13 +137,64 @@ Not built as kinds of their own: peat, laterite soil, volcanic ash falls, firn, 
 
 ## 7. Results
 
-@@TESTS@@
+`cargo test --release`: 16 tests, all pass. All values DERIVED.
+
+| Asked | Test | Found |
+|---|---|---|
+| Size law | share of ground each size class covers, by throwing pieces | within 4 % of the law in every class above 0.4 % cover; numbers fall as width^-2.50 for a wanted 2.5; Mars cover adds up to 0.160 for k = 0.16 |
+| No repeats | neighbour pairs of the lattice over 2.1 km | none alike in 4.8 million |
+| | near pairs that share a shape on the beach, and lie the same way at the same size | 9 of 4177. Shapes **are** shared: 6 to 12 a kind and size |
+| Same colour at every level | mean brightness of six places at 2 cm to 1.5 m a sample | 0 to 6 % spread. It was 33 % before two faults were found, below |
+| | each of the 34 kinds from 0.2 mm to 30 cm a sample | all but two within 9 %; lunar breccia 14 %, laterite 11 % |
+| Stones touch | gap to whatever carries a piece, on the ground as drawn, four places | worst 3 % of the width |
+| Nothing hangs | blocks of the crag held by others; no piece past the edge of the ground | 1 of 303 blocks poorly held; none past the edge |
+| No curtains | steps of 0.2 mm across four places | at most 7 in 60 000 steeper than 14 |
+| Shape | how round by area: fresh, half carried, far | 0.74, 0.78, 0.83 |
+| Columns | sides in the cooling net | 71 % six, 16 % five, 13 % seven |
+| Closed bodies | open edges over all kinds | none worth counting (under 0.5 %) |
+
+**What the colour test found.** Stones drawn as bumps covered 30 % less ground than the same stones as solids, so they would shrink at the change. Cracks grew wider with the pixel but not fainter, so far ground went dark. Overlap of crowded stones was missing from the far mean. All three are cured.
+
+**Not measured:** roughness from far. The sheet drops slope finer than its points and does not add it to the gloss, so the brief's "same average roughness" is **not met** (section 11, ground pages).
 
 ## 8. The engine: speed
 
 **No GPU version exists. These are counts from the reference, not timings.**
 
-@@COST@@
+One frame of 3024 x 1890 (5.7 M pixels), pieces from 6 pixels up, one triangle for four pixels of a piece and never fewer than 24 (`cost`, COUNTED):
+
+| Place | Pieces in view | By width: under 12 / 24 / 60 / 200 / wider, px | Triangles, M | The same at full detail, M | Layers of pieces over the frame | Shapes | Shape memory, MB |
+|---|---|---|---|---|---|---|---|
+| spot-1m | 16 744 | 7364 / 6388 / 2566 / 401 / 25 | 2.33 | 53 | 2.7 | 300 | 154 |
+| spot-10m | 10 520 | 7629 / 2130 / 334 / 314 / 113 | 5.02 | 122 | 1.9 | 300 | 154 |
+| spot-100m | 11 730 | 5124 / 4723 / 1681 / 200 / 2 | 1.31 | 635 | 0.4 | 132 | 132 |
+| pavement | 234 538 | 190 151 / 37 859 / 6282 / 245 / 1 | 8.74 | 1753 | 2.4 | 256 | 88 |
+| shingle | 121 174 | 87 289 / 26 140 / 7047 / 688 / 10 | 6.89 | 854 | 2.1 | 248 | 41 |
+| scree-middle | 126 126 | 100 088 / 18 274 / 6097 / 1501 / 166 | 13.15 | 3270 | 4.4 | 652 | 854 |
+| mars | 25 157 | 20 287 / 3663 / 1030 / 169 / 8 | 1.54 | 673 | 0.5 | 152 | 88 |
+| moon | 46 888 | 37 268 / 7699 / 1696 / 218 / 7 | 2.46 | 1544 | 0.8 | 76 | 52 |
+
+Hidden pieces are **not** taken out, so triangles and layers are upper bounds. Memory is 14 bytes a face with all coarser levels.
+
+**What it says.** An M3-class card is said to set up on the order of a thousand million triangles a second (PRIOR). On that footing Mars, the Moon and the spot need 1.3 to 5 ms for pieces alone, pavement and shingle 7 to 9, the scree 13. **So 4 ms for the whole ground is not met by this plan in stony places.** Four fifths of the pieces are under 12 pixels wide. Default setting, in this order:
+
+1. Pieces become solids at 12 pixels, not 6: pavement goes from 235 000 pieces to 44 000. The bump takes over with the same place, area and colour (section 7).
+2. Hide by the last frame's depth: scree has 4.4 layers.
+3. One triangle for eight pixels: halves what is left.
+4. Joint blocks of a crag share 12 shapes instead of one each: scree from 854 MB to about 150 (DERIVED from the counts of the other places). Budget for shapes: 100 MB.
+
+| Item | Made on the CPU, in a worker | Every frame |
+|---|---|---|
+| Shapes | 0.1 to 3 s of a core each, once, kept on disk; about 200 for a place | triangles above |
+| Placement | tile by tile; rays that settle a piece, about five each | cull and pick a level: 10 to 200 thousand entries of 24 bytes |
+| Ground page, a texel | per load and size class: 9 cells looked up, about 4 loads x 3 classes; soil lumps 9 cells x up to 9 sizes; 6 to 20 noise calls | 2 reads of a page (height and colour), 1 more for slope spread |
+| Light inside, glints | - | only on ice, snow, sand near the eye |
+
+**How levels hand over.** Solid (over 6 to 12 px) -> bump in the page, same cell, place, size and tone (over 1.6 to 3.4 px, fading) -> share of colour. Far rocks therefore end as colour in the ground page, on the one octree; there are no cards and no second tree. Three settings: *reference* 6 px and 4 px a triangle; *default* 12 and 8; *cheap* 20 and 12, no settling, no light inside.
+
+**Portable WGSL:** instanced draws from storage buffers, 16-bit places, 8-bit normals; no mesh shaders, no 64-bit atomics, no bindless.
+
+**The reference itself** takes 1 to 5 minutes for a 1680 x 1050 picture at 16 samples on four shared cores, plus the shapes the first time.
 
 ## 9. Rounds
 
@@ -155,12 +206,29 @@ Not built as kinds of their own: peat, laterite soil, volcanic ash falls, firn, 
 | 3 | stones hovered; walls still ribbed whatever was tried | pieces were laid on a coarser ground than the one drawn; a sheet cannot hold a wall. **Bare rock became blocks under the same law** |
 | 4 | crag like brickwork, blocks like sugar cubes; straight cliffs in the soil | even courses (now panels, each with its own beds); wear as a share of size; banked soil cut off at the edge of a search cell |
 | 5 | at a hand's width: pebbles above the rock, grains like mosaic | pieces were set on an egg in place of the true shape; now settled by rays. Grains are round bodies in silt |
+| 6 | crystals like camouflage; rock faces like clay; a block in the sky | crystals are domes under a rind; stronger fine relief; blocks need others under them, and no piece lies past the edge of the ground |
+| 7 | colour drifted with distance (found by test, not by eye) | the three causes in section 7 |
 
 What failed, so that nobody tries it again: pushing a height sheet sideways to get beds on a wall. Neighbouring points fold over each other and draw rows of teeth.
 
 ## 10. What still gives it away
 
-@@FAULTS@@
+Worst first. Nobody outside has judged any picture.
+
+1. **The crag** (`scree-middle`, `scree-far`) still reads as a built wall: blocks too alike in colour, joints too straight, no stains, no overhang worn round.
+2. **Ice walls** in the crevasses are smooth curtains with streaks; no layers of old snow, no icicles. Crevasses are closer together than in calm ice. The ice surface lacks the light cracks and rotten crust of real glaciers.
+3. **Snow** has one trail that shows as two round pits; rims of the scoop at rocks tear in the nearest view. Sparkle is weak.
+4. **White stones** (vein quartz, pumice) are too clean and too bright beside slate and obsidian.
+5. **Pebbles on boulders:** settled ones lie everywhere on top of large stones as if sprinkled. Rain and wind would leave them in the hollows.
+6. **Europa** is a field of white blocks; no salt stain, frost or ridge can be read. **Io** is one yellow. **Titan's** cobbles are too even and too smooth.
+7. **Horizons** of the flat places are straight and bare. Air is thin there on purpose, but the line is still too clean.
+8. **Limestone pavement:** some stones throw shadows that look like dark discs.
+9. **Moss** in the wood is too yellow; stones there wear moss as round patches.
+10. **Obsidian** is dull where the sun does not strike; it should mirror the sky more.
+11. **Pillow lava, marble and salt crystals** are named only with help: the hollows between salt cubes are too deep.
+12. Edge of cracks in Mars bedrock is ribbed: that part is still a sheet.
+
+What was asked for and is **not done**: peat, laterite soil, ash, firn and sea ice as grounds; worm casts, bones, shells, seaweed, driftwood, termite mounds, burrows; ejecta rays and glass beads; sorting of ventifact facets by one wind; lichen by aspect. Some of these are only new loads or records.
 
 ## 11. What we must build
 
