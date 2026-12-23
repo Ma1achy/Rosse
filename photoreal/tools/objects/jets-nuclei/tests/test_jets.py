@@ -70,6 +70,11 @@ class Tubes(unittest.TestCase):
         z = np.linspace(-6, 6, 120); p = np.stack([0 * z, 0 * z, z], 1); tb = [F.tube(p, 1., 1., life=1., vp=1.)]; k = dict(half=7., ss=1); im = [F.render(tb, 120, 60, (100, 0, 0), (0, 0, 0), t=t, **k)[..., 0] for t in np.arange(.4, .6, .02)]; d = [np.abs(b - a).mean() / a.mean() for a, b in zip(im, im[1:])]; self.assertLess(max(d), 2.2 * np.median(d))
 
 
+class Handover(unittest.TestCase):
+    def test_line_has_the_light_of_the_tube(self):
+        import handover as Hd; tb = S.stream(2, .02); T, N, P, H = F.pack(tb); at = F.table(2.24); eye = F.unit((1., 0, .3)); L = Hd.line_light(T[0], N[0], P[0], H[0], at, eye, np.array([1.])).sum(); im = F.render(tb, 400, 200, eye * 50 + np.array([0, 0, 1.2]), (0, 0, 1.2), half=1.5, up=(0, 1, 0), nus=(1.,), ss=1, p=2.24); self.assertLess(abs(np.log(im[..., 0].sum() * (3 / 400)**2 / L)), .04)
+
+
 class Hole(unittest.TestCase):
     def test_shadow(self):  # critical impact parameter sqrt(27)
         import base as B; q = B.JET.copy(); m, _ = B.view(200, 200, 2000., 90., 8., ss=1, Q=q, rmax=20.); dark = m[..., 3].reshape(200, 200) > 5; r = np.sqrt(dark.sum() * (16 / 200)**2 / pi); self.assertAlmostEqual(r / sqrt(27), 1, 1)

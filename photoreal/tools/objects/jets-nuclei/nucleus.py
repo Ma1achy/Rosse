@@ -151,7 +151,7 @@ def gal_march(w, h, eye, fwd, right, up, o, r1, sd, rot, q0, seed):
                     for di in range(2):
                         for dj in range(2):
                             for dk in range(2): ion += (fi if di else 1 - fi) * (fj if dj else 1 - fj) * (fk if dk else 1 - fk) * o[(i0 + di) % nf, j0 + dj, k0 + dk]
-                U = q0 * ion / (4 * np.pi * (max(r, .05) * 3.0857e21)**2 * max(n * 5, .01) * 3e10); on = ion / (ion + .03); ha = 3.56e-25 * n * n * 12. * on * 3.0857e21 / (4 * np.pi); o3 = ha * 5.2 * (U / 6e-3)**1.1 / (1 + (U / 6e-3)**1.1) * 1.0
+                U = q0 * ion / (4 * np.pi * (max(r, .05) * 3.0857e21)**2 * max(n * 5, .01) * 3e10); on = ion / (ion + .03); ha = 3.56e-25 * n * n * 12. * on * 3.0857e21 / (4 * np.pi); o3 = ha * 5.2 * (U / 2.5e-2)**1.1 / (1 + (U / 2.5e-2)**1.1) * 1.0
                 for c in range(3): e = np.exp(-n * 1.05 * kd[c] * st * 1.4); out[iy, ix, c] += T[c] * (old * st0[c] + yng * st1[c]) * st * .5 * (1 + e); T[c] *= e
                 out[iy, ix, 3] += T[0] * ha * st; out[iy, ix, 4] += T[1] * o3 * st; l += st
     return out

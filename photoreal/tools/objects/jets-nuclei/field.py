@@ -111,6 +111,8 @@ def sample(T, n, P, SH, at, x, y, z, vx, vy, vz, t, nus, out, hint):
     bp, bt = g * A[BP] + f * B[BP], g * A[BT] + f * B[BT]; sq = 1 + P[EDGEB] * np.exp(-((1 - qe) / .16)**2)
     ir = 1 / max(rho, 1e-30); fr = (sum0 * a + sum1 * b) * ir * P[TANG] * np.exp(-((1 - qe) / .16)**2)
     F0_ = sq * (sum0 - fr * a * ir) - bt * q * b * ir; F1_ = sq * (sum1 - fr * b * ir) + bt * q * a * ir; F2_ = sq * sum2 + bp
+    # a tube cannot be squeezed until its own pressure beats the gas: the strength levels off at P[SPEC]. This is the one place where div B = 0 is given up.
+    k = 1 / np.sqrt(1 + (F0_ * F0_ + F1_ * F1_ + F2_ * F2_) / P[SPEC]**2); F0_ *= k; F1_ *= k; F2_ *= k
     Bx, By, Bz = F0_ * nx + F1_ * bx + F2_ * tx, F0_ * ny + F1_ * by + F2_ * ty, F0_ * nz + F1_ * bz + F2_ * tz
     # motion: spine and sheath
     bs = g * A[BS] + f * B[BS]; be = g * A[BE] + f * B[BE]; bet = bs + (be - bs) * min(1., q * q); mu = vx * tx + vy * ty + vz * tz; gam = 1 / np.sqrt(1 - bet * bet); dop = 1 / (gam * (1 - bet * mu))
@@ -131,7 +133,7 @@ def sample(T, n, P, SH, at, x, y, z, vx, vy, vz, t, nus, out, hint):
         sk += SH[h, 1] * k; fresh = max(fresh, k)
     amp *= 1 + sk
     al = P[ALPHA]; br2 = P[FLAT]; bb = b2 + br2 * .667; j = amp * bb**(.5 * (1 + al)) * dop**(2 + al)
-    age = (g * A[AGE] + f * B[AGE]) * np.exp(.55 * w0 + .35 * w1) * (1 - fresh); nb = nus.shape[0]; lb = 1e9
+    age = (g * A[AGE] + f * B[AGE]) * np.exp(1.5 * w0 + .7 * w1) * (1 - fresh); nb = nus.shape[0]; lb = 1e9
     if age > 0:
         beff = btot + br2; lb = np.log10(P[NUB]) + .5 * np.log10(beff) - 2 * np.log10(age) + np.log10(dop)  # break of electrons that lived in the mean field, seen in the local one
     for c in range(nb): out[c] += j * nus[c]**(-al) * (age_cut(np.log10(nus[c]) - lb, at) if age > 0 else 1.)
@@ -233,7 +235,7 @@ def frames(p):
     return s, t, n
 
 
-DEFAULT = dict(F=2.4, seed=1, warp=.55, edge_noise=.12, edge_b=.8, tang=.8, a=(1., .62, .38), step=.022, level=.30, sig=.17, spread=1., life=0., alpha=.7, nub=1., clump=.5, hollow=0., flat=.05, spec=0., shk=0., el=0.)
+DEFAULT = dict(F=2.4, seed=1, warp=.55, edge_noise=.12, edge_b=.8, tang=.8, a=(1., .62, .38), step=.022, level=.30, sig=.17, spread=1., life=0., alpha=.7, nub=1., clump=.5, hollow=0., flat=.05, spec=6., shk=0., el=0.)
 
 
 def tube(p, r, amp, *, twist=0., stretch=2.5, age=0., spine=0., sheath=0., bp=.0, bt=.0, soft=.25, vp=0., ic=1., shocks=(), k_floor=0., **kw):
