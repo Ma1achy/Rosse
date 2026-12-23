@@ -211,14 +211,18 @@ Every round: draw, look at full size, name the three worst faults, mend. Small p
 
 1. Tree crowns from the air are domes of a few kinds; from close by each species has only some shapes, and far crowns repeat in brightness.
 2. Mountains inside a landing site are good; between the 3 km globe map and the finer squares the relief is too soft, and rivers break or lakes are cut where two squares of `planet-land` meet.
-3. Ice sheets and glaciers are bright and smooth: no crevasses, no dirt, no flow lines. Seen from 100 km they look like cloud.
+3. Ice sheets and glaciers are bright and smooth, and the edge of a high ice field can follow the 80 km cells of the climate in straight pieces: no crevasses, no dirt, no flow lines. Seen from 100 km they look like cloud.
 4. Clouds keep one grain at every size. Seen from the side, low distant towers show upright streaks, because cloud is kept as columns. Fog is missing.
 5. Dry ground close by is one kind of clod; no gravel fans, no salt polygons, no dune ripples of the right size.
 6. Grass tufts are sparse and all of one height; there are no fallen logs, no black trunks after fire, no animals or tracks.
-7. The dry-season woods and the savanna are close in tone, so from orbit much land is tan. The model's tropical rain forest is too small.
+7. **Dry-season wood is one even mauve-brown from orbit, over whole regions.** This is the worst fault on the globes: it is still land of a single colour. The model's tropical rain forest is too small.
 8. River water has no bars or rapids; strips of river wood look beaded from 14 km; the arms of a delta are ribbons of even width that sometimes cross; lagoons have pale rims that are too even.
 9. The rain belt over the ocean is a band of nearly equal strength all round.
 10. Permafrost only appears through cold soil and short seasons; there is no patterned ground. The sea breeze is part of the warm-ground pressure, not a daily wind.
+
+11. The last frames of the descent clip pass through a treetop.
+
+**How far the checks go.** No photograph could be opened, so the comparison with real satellite and ground pictures that was asked for was not done. The pictures were drawn over some hours while faults were being mended, so earlier ones (tree line, range and savanna from the air) lack the last changes to grass and cloud. That a far view equals the mean of near ones is tested for `cover()` and for the stand of trees, not for deltas or cloud.
 
 ## 12. Sources
 
