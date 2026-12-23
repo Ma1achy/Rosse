@@ -52,10 +52,11 @@ class Light(unittest.TestCase):
 
     def test_photon_ring_is_where_it_should_be(self):
         """Through the clear falling gas two bright lines stand: the disc seen by light bent half way round, and, inside it and far
-        thinner, by light that went once more past the hole, at the critical impact parameter sqrt(27) of a still hole."""
+        thinner, by light that went once more past the hole, at the critical impact parameter sqrt(27) of a still hole
+        (times sqrt(1 - 2/r) for an eye at rest at r)."""
         d = smooth(a=0., lam=.001, h=.03, feed=None, deta=0., rout=22.); s = X.Scene(d, band='total', nr=64, npn=4, nq=64); q = 1000.; cam, (im, tr, dr, rec, cn) = s.shoot(X.orbit_eye(q, 80.), look=np.array([0., 0., 5.2 / math.sin(math.radians(80.))]) - X.orbit_eye(q, 80.), fov=5.73e-4, w=4, h=400, ss=2, step=.2, dtau=.2)
         up = 5.2 + (199.5 - np.arange(400)) * cam[2] * q; l = im[..., 0].mean(1); bright = up[l > .05 * l.max()]; gap = np.where(np.diff(bright) < -.01)[0]
-        print('rings', [(q[-1].round(3), q[0].round(3)) for q in np.split(bright, gap + 1)], 'critical', 27**.5); self.assertEqual(len(gap), 1); self.assertLess(abs(bright[gap[0] + 1:] - 27**.5).max(), .012); self.assertGreater(bright[gap[0]], 27**.5 + .03)
+        print('rings', [(q[-1].round(3), q[0].round(3)) for q in np.split(bright, gap + 1)], 'critical', 27**.5); self.assertEqual(len(gap), 1); self.assertLess(abs(bright[gap[0] + 1:] - (27 * (1 - 2 / q))**.5).max(), .01); self.assertGreater(bright[gap[0]], 27**.5 + .03)
 
     def test_moving_camera(self):
         """A fast camera sees the hole pushed forwards and the light ahead raised by the exact factor 1/(gamma (1 - beta cos))."""
