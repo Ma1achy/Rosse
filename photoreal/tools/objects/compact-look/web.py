@@ -80,14 +80,26 @@ def crab_points(seed=1):
     return _w[seed]
 
 
-def split(p, cam, big=3.5, kids=6, rounds=2, wmax=1.):
+def split(p, cam, big=2.6, kids=6, rounds=3, wmax=1.):
     """Near the camera a strand is seen to be a braid of finer ones: replace wide points by `kids` thinner ones on smooth paths round the old one. Light and dust are kept."""
     for lv in range(rounds):
-        v = p[:, :3] - cam.eye; z = v @ cam.f; near = (p[:, 3] < wmax) & (p[:, 3] / np.maximum(z, 1e-3) / cam.pix > big) & (z > .015) & (np.abs(v @ cam.r) < z * cam.pix * cam.w * .62 + 6 * p[:, 3]) & (np.abs(v @ cam.u) < z * cam.pix * cam.h * .62 + 6 * p[:, 3])
+        limit = 1.75 * (.0024, .0008, .00027)[lv]; v = p[:, :3] - cam.eye; z = v @ cam.f; near = (p[:, 3] < wmax) & (p[:, 3] / np.maximum(z, 1e-3) / cam.pix > big) & (z > .015) & (np.abs(v @ cam.r) < z * cam.pix * cam.w * .62 + 6 * p[:, 3]) & (np.abs(v @ cam.u) < z * cam.pix * cam.h * .62 + 6 * p[:, 3])
         if not near.any(): break
-        q = p[near]; w = float(np.median(q[:, 3])); out = [p[~near]]
-        for j in range(kids): c = q.copy(); c[:, :3] += nz3(q[:, :3] + 17.3 * j, .16 / w, 951 + j + 50 * lv, 3, .6) * (.95 * q[:, 3])[:, None]; b = np.exp(.7 * nz(q[:, :3] + 9.1 * j, .10 / w, 981 + j, 3) - .25) / kids; c[:, 3] *= .34; c[:, 4:] *= b[:, None]; out.append(c)
+        q = p[near]; w = (.0024, .0008, .00027)[lv]; u = np.clip(q[:, 3] / np.maximum(z[near], 1e-3) / cam.pix / big - 1, 0, 1); f = u * u * (3 - 2 * u); old = q.copy(); old[:, 4:] *= (1 - f)[:, None]; out = [p[~near], old[f < .999]]      # the coarse strand fades out while the fine ones fade in, over a factor two in distance: no pop
+        soft = q[:, 3] > limit      # sheaths and heads: wide soft points that only need to be broken up a little; strewn as far as threads they would turn into dots
+        if soft.any():
+            c0 = q[soft]; fs = f[soft]
+            for j in range(4): c = c0.copy(); c[:, :3] += nz3(c0[:, :3] + 23.1 * j, .045 / w, 931 + j + 50 * lv, 3, .55) * (.55 * c0[:, 3])[:, None]; c[:, 3] *= (.50, .62, .75, .95)[j]; c[:, 4:] *= (np.exp(.75 * nz(c0[:, :3] + 7.7 * j, .09 / w, 941 + j, 3, .6) - .2) * fs / 4)[:, None]; out.append(c)
+        ix = np.nonzero(near)[0][~soft]; q, f = q[~soft], f[~soft]
+        if not len(q): p = np.concatenate(out); continue
+        nx = np.minimum(np.arange(len(q)) + 1, len(q) - 1); joined = (ix[nx] == ix + 1) & (np.linalg.norm(q[nx, :3] - q[:, :3], axis=1) < 2.5 * q[:, 3])      # the next point on the same strand
+        fine_q = []
+        for m in (5, 2):      # thin threads need points closer together than their parent's, or they turn into beads
+            e = np.concatenate([np.where(joined[:, None], q + (q[nx] - q) * (k / m), q) for k in range(m)]); e[:, 4:] /= m; fine_q.append((e, np.tile(f, m)))
+        for j in range(kids):      # threads leave and rejoin the braid (slow large wander), break into gaps, differ in width and light: gas, not wire
+            q, f = fine_q[int(j % 6 > 3)]; c = q.copy(); fray = .85 + 1.1 * np.maximum(nz(q[:, :3] + 3.3 * j, .04 / w, 991 + j, 2), 0); c[:, :3] += nz3(q[:, :3] + 17.3 * j, .10 / w, 951 + j + 50 * lv, 3, .55) * (fray * q[:, 3])[:, None]; b = np.exp(1.25 * nz(q[:, :3] + 9.1 * j, .13 / w, 981 + j, 4, .66) - .62) * (1.9, 1.3, 1., .8, .6, .4)[j % 6] / kids; c[:, 3] *= (.24, .30, .34, .42, .60, .95)[j % 6]; c[:, 4:] *= (b * f)[:, None]; out.append(c)
         p = np.concatenate(out)
+    z = (p[:, :3] - cam.eye) @ cam.f; k = np.clip((z - .025) / .075, 0, 1); close = (z > 0) & (k < 1); p[close, 4:] *= (k * k * (3 - 2 * k))[close, None]      # gas that would touch the lens fades out before it gets there
     return p
 
 
@@ -119,23 +131,32 @@ MJ_ = LK.unit(np.array([.29, -.55, .78]))
 
 
 NOVA_AX = LK.unit(np.array([.52, .30, .80]))
-def nova_points(seed=4, knots=2000):
-    """An old nova's shell: a thin, slightly long ellipsoid made of clumps. A third of the clumps lie in a belt round its waist, a quarter in two polar caps, the rest in patches.
-    Each clump is a ragged head with a tail blown outward by the faster wind that ran past it. Faint gas joins them in one thin skin."""
-    g = np.random.default_rng(seed); A = NOVA_AX; e = LK.unit(np.cross(A, [.3, .2, 1.])); f = np.cross(A, e); red, teal = np.array([1., .11, .12]), np.array([.05, .80, .62]); P = []
-    def on(mu, ph): d = np.sqrt(1 - mu**2)[:, None] * (np.cos(ph)[:, None] * e + np.sin(ph)[:, None] * f) + mu[:, None] * A; r = 1 / np.sqrt((1 - mu**2) / .80**2 + mu**2); return d, r
-    def add(x, w, l, c, seg=None): P.append(np.concatenate([x, np.broadcast_to(np.asarray(w, float), len(x))[:, None], (np.broadcast_to(np.asarray(l, float), len(x))[:, None] * c), np.zeros((len(x), 1))], 1))
-    n1, n2 = int(knots * .36), int(knots * .24); mu = np.concatenate([g.normal(0, .035, n1), np.sign(g.random(n2) - .5) * (1 - np.abs(g.normal(.055, .045, n2))), g.uniform(-.93, .93, 6 * knots)]).clip(-.999, .999); ph = g.uniform(0, 2 * np.pi, len(mu)); d, r = on(mu, ph); patch = nz(d, 2.0, 1001 + seed, 3); keep = np.where(np.arange(len(mu)) < n1 + n2, patch > -1.3, g.random(len(mu)) < .11 * np.exp(1.0 * patch)); d, r, mu, patch = d[keep], r[keep], mu[keep], patch[keep]; n = len(d)
-    r = r * (1 + g.normal(0, .020, n) + .020 * nz(d, 3.1, 1011, 2)); sz = .0024 * g.lognormal(0, .50, n); b = g.lognormal(0, .9, n) * (sz / .0024)**1.6; belt = np.exp(-(mu / .12)**2); cap = 1 / (1 + np.exp(-(np.abs(mu) - .84) / .03)); hue = np.clip(.18 + .50 * cap - .10 * belt + .12 * g.normal(size=n), .05, .8)[:, None]; col = red * (1 - hue) + teal * hue
-    m = 60; i = np.repeat(np.arange(n), m); z = g.normal(size=(len(i), 3)); bow = np.einsum('ij,ij->i', z, d[i]); z -= d[i] * bow[:, None]; k2 = (z * z).sum(1); off = (z * .75 + d[i] * (.45 * k2 + .22 * bow)[:, None]) * sz[i, None]      # a bow bent round the wind: the head's sides trail outward
-    off *= np.exp(.35 * nz(np.stack([i * 1.7, k2, bow], 1), 1.3, 1017, 2))[:, None]; add(d[i] * r[i, None] + off, sz[i] * .26, b[i] / m * g.lognormal(0, .5, len(i)), col[i])
-    T = np.clip(sz * g.lognormal(np.log(20), .6, n), .012, .22); side = LK.unit(np.cross(d, g.normal(size=(n, 3)))); u2 = np.cross(d, side)
-    for j in range(4):
-        c = np.maximum((T / (.55 * sz)).astype(int), 8); i = np.repeat(np.arange(n), c); u = np.concatenate([(np.arange(k) + .5) / k for k in c]); wob = nz3(np.stack([i * 1.7, u * T[i] * 28, np.full(len(u), 3.1 * j)], 1), 1., 1021, 2) * (sz[i] * (.35 + 1.5 * u))[:, None]; a = 2.1 * j + i; sp = (sz[i] * (.55 + .5 * u))[:, None] * (np.cos(a)[:, None] * side[i] + np.sin(a)[:, None] * u2[i])
-        add((r[i] + u * T[i])[:, None] * d[i] + wob + sp, sz[i] * (.38 + .35 * u), 1.0 * b[i] / c[i] * np.exp(-2.2 * u) * np.exp(.5 * nz(d[i] * (r[i] + u * T[i])[:, None], 30, 1031, 2)), col[i] * .75 + teal * .25)
-    # the skin that joins them: a faint net of walls and a dust of points on the same thin shell
-    V, E = cells(1100, g, 0); dd, q, s, rid, k = ropes(V[E[:, 0]], V[E[:, 1]], np.ones(len(E)), np.ones(len(E)), np.full(len(E), .010), 3, .0018, g, 1040); w3 = LK.unit(dd + nz3(dd, 4., 1051, 3) * .05); mm = w3 @ A; rr = 1 / np.sqrt((1 - mm**2) / .80**2 + mm**2) * (1 + .020 * nz(w3, 3.1, 1011, 2)); lt = np.exp(1.2 * nz(w3, 2.0, 1001 + seed, 3) + .6 * nz(w3, 14, 1055, 3) - .6) * (1 + 1.6 * np.exp(-(mm / .10)**2)); h = np.clip(.45 + .2 * nz(w3, 2.5, 1061, 2), .1, .9)[:, None]; add(w3 * (rr * (q + .004 * (k - .5)))[:, None], .0019, .45 * b.sum() * lt / lt.sum(), red * (1 - h) + teal * h)
-    nn = 500000; mu = g.uniform(-1, 1, nn); d, rr = on(mu, g.uniform(0, 2 * np.pi, nn)); lt = np.exp(1.3 * nz(d, 2.0, 1001 + seed, 3) + .8 * nz(d, 9, 1071, 4) - .9) * (1 + 1.8 * np.exp(-(mu / .10)**2)); add(d * (rr * (1 + .020 * nz(d, 3.1, 1011, 2) + g.normal(0, .010, nn)))[:, None], .0065, 1.0 * b.sum() * lt / lt.sum(), red * .5 + teal * .5)
+def nova_points(seed=4, density=1.):
+    """An old nova's shell: a slightly long, very thin ellipsoid with a braided belt round its waist, two fainter rings at 35 degrees, a tangle on each pole and torn patches between.
+    Most of its light is in threads and folded sheets; knots are gathered on the threads, many faint and few bright (numbers fall as 1 / light, so each decade of brightness gives the same light)
+    and wide in size. Tails belong to some knots only, from none to a tenth of the radius, bent by the wind they stand in."""
+    g = np.random.default_rng(seed); A = NOVA_AX; red, teal = np.array([1., .11, .12]), np.array([.05, .80, .62]); P = []
+    def radius(d): m = d @ A; return 1 / np.sqrt((1 - m**2) / .80**2 + m**2) * (1 - .050 * np.exp(-(m / .16)**2)) * (1 + .020 * nz(d, 1.7, 1005, 2) + .014 * nz(d, 4.3, 1011, 3))      # pinched a little at the belt; dented
+    def mask(d):      # where the gas is: belt, two tropic rings, caps, and patches that leave real holes
+        m = d @ A + .016 * nz(d, 2.7, 1013, 2); p = nz(d, 1.55, 1001 + seed, 3); belt = np.exp(-(m / .048)**2) * (.85 + .35 * nz(d, 3.3, 1015, 2)).clip(.35); trop = sum(np.exp(-((m - s * .56) / .045)**2) for s in (-1, 1)) * (.35 + .7 * nz(d, 2.4, 1016, 2)).clip(0); cap = 1 / (1 + np.exp(-(np.abs(m) - .865) / .022)) * (.75 + .5 * nz(d, 4.1, 1017, 2)).clip(.1)
+        return 4.2 * belt + .9 * trop + 1.15 * cap + .42 * np.exp(1.15 * p - .35), belt, cap
+    def hue(d, belt, cap): return np.clip(.20 + .42 * cap - .10 * belt + .16 * nz(d, 2.2, 1019, 3), .05, .75)[:, None]
+    def warp(d): return LK.unit(d + nz3(d, 2.3, 1021, 3) * .10 + nz3(d, 8., 1023, 3) * .026)
+    def add(x, w, l, h): x = np.asarray(x); f = lambda a: np.broadcast_to(np.asarray(a, float), len(x))[:, None]; P.append(np.concatenate([x, f(w), f(l) * (red * (1 - h) + teal * h), np.zeros((len(x), 1))], 1))
+    seeds = []
+    for i, (n, wide, strands, step, width, keep, bright) in enumerate(((150, .030, 6, .0020, .0017, .75, 1.), (1100, .013, 3, .0018, .0013, .60, .42), (6500, .005, 1, .0016, .0010, .45, .17))):      # threads: torn nets of three sizes in one warp
+        V, E = cells(n, g, 0); E = E[g.random(len(E)) < keep]; dep = 1 + g.normal(0, .012, len(V)); d, q, s, rid, k = ropes(V[E[:, 0]], V[E[:, 1]], dep[E[:, 0]], dep[E[:, 1]], wide * g.lognormal(0, .5, len(E)), strands, step / density, g, 1040 + 30 * i, wander=.35); e = warp(d); M, belt, cap = mask(e); r = radius(e) * (q + .4 * (q - 1) + .006 * nz(e, 21, 1061 + i, 2))
+        l = bright * M * np.exp(g.normal(0, .8, len(E)))[rid] * np.exp(.95 * nz(e, 13, 1071 + i, 5, .66) - .5) * np.where(k == 0, 1.6, .7); ok = l > .03 * np.median(l); x = e * r[:, None]; xx, ww, ll, hh = even(x[ok], width * np.exp(.35 * nz(e[ok], 30, 1075, 2)), l[ok], hue(e, belt, cap)[ok, 0]); add(xx, ww, ll, (hh / np.maximum(ll * 0 + 1, 1e-9))[:, None]); seeds.append((e[ok], r[ok], l[ok]))
+    total = lambda: sum(p[:, 4:7].sum() for p in P); threads = total()
+    nn = int(700000 * density); d = LK.unit(g.normal(size=(nn, 3))); e = LK.unit(d + nz3(d, 3.1, 1081, 2) * .03); M, belt, cap = mask(e); fold = np.exp(-(np.abs(nz(e + nz3(e, 2.6, 1083, 3) * .12, 5.2, 1085, 5, .62)) / .16)); l = M * (.10 + fold) * np.exp(.7 * nz(e, 17, 1087, 4) - .3); add(e * (radius(e) * (1 + .010 * nz(e, 9, 1089, 3) + .0035 * g.normal(size=nn)))[:, None], .0030 + .0035 * g.random(nn), .55 * threads * l / l.sum() / 1.25, hue(e, belt, cap) * .8 + .15)      # sheets: a skin folded into bright creases
+    # Knots.
+    e, r, w = (np.concatenate(v) for v in zip(*seeds)); n = int(5200 * density**.5); at = g.choice(len(e), n, p=w / w.sum()); d, r = e[at], r[at] * (1 + g.normal(0, .010, n)); b = np.minimum((1 - g.random(n))**(-1 / 1.0), 500.); sz = .00080 * b**.30 * g.lognormal(0, .35, n); _, belt, cap = mask(d); h = np.clip(hue(d, belt, cap)[:, 0] + .10 * g.normal(size=n), .03, .85)
+    side = LK.unit(np.cross(d, g.normal(size=(n, 3)))); s2 = np.cross(d, side); lump = np.clip((9 * b**.42).astype(int), 9, 130); i = np.repeat(np.arange(n), lump); z = np.clip(g.normal(size=(len(i), 3)) * g.lognormal(0, .35, (len(i), 1)), -2.6, 2.6); sx = g.lognormal(0, .45, (n, 2)); ha, hb, hd = z[:, 0] * sx[i, 0], z[:, 1] * sx[i, 1], z[:, 2]; k2 = np.minimum(ha**2 + hb**2, 5.)
+    x = d[i] * r[i, None] + (side[i] * ha[:, None] + s2[i] * hb[:, None] + d[i] * (.55 * hd + .35 * k2)[:, None]) * sz[i, None]; x += nz3(x, 160, 1091, 2) * (.7 * sz[i])[:, None]; L = b[i] / lump[i] * g.lognormal(0, .7, len(i)); K = 1.05 * threads / 1.25 / b.sum(); add(x, sz[i] * g.uniform(.22, .6, len(i)), K * L, h[i, None])      # ragged heads, each stretched its own way
+    tail = np.where(g.random(n) < .38, 0, sz * g.lognormal(np.log(14), .75, n)).clip(0, .16); T = np.nonzero(tail > .004)[0]
+    for j in range(3):
+        c = np.maximum((tail[T] / (.6 * sz[T])).astype(int), 6); i = np.repeat(T, c); u = np.concatenate([(np.arange(k) + .5) / k for k in c]); bend = nz3(np.stack([i * 1.7, u * tail[i] * 22, np.full(len(u), .4 * j)], 1), 1., 1095, 2) * (tail[i] * .16 * u)[:, None]; a = 2.1 * j + i; sp = (sz[i] * (.6 * (1 - .5 * u)))[:, None] * (np.cos(a)[:, None] * side[i] + np.sin(a)[:, None] * s2[i])
+        add((r[i] + u * tail[i])[:, None] * d[i] + bend + sp, sz[i] * (.35 + .35 * u), 1.0 * K * b[i]**.85 / c[np.searchsorted(T, i)] * np.exp(-2.4 * u) * np.exp(.6 * nz(np.stack([i * 1.3, u * 5, u * 0 + j], 1), 1., 1097, 2)), np.clip(h[i, None] + .22 * u[:, None], 0, .9))
     o = np.concatenate(P).astype(np.float32); o[:, 4:7] /= (o[:, 4:7] @ D.LUM).sum(); return o
 
 

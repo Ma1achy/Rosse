@@ -5,7 +5,7 @@ from scenes3 import show3, film3
 SN = [n.strip() for n in re.search(r'struct NS \{.*?float (.*?);', open(os.path.join(HERE, 'star3.cpp')).read(), re.S).group(1).split(',')]
 class CNS(ct.Structure): _fields_ = [(n, f32) for n in SN]
 class CCap(ct.Structure): _fields_ = [('at', f32 * 3), ('r', f32), ('off', f32 * 3), ('inner', f32), ('T', f32), ('edge', f32), ('grad', f32), ('pad', f32)]
-S3 = build('star3')
+S3 = build('star3'); S3.fire_size.restype = f32
 
 
 def cap(colat, lon, r, T, edge=.012, grad=.25, off=None, inner=0.):
@@ -22,7 +22,7 @@ HARD = xray_table([(2, 10), (10, 30), (30, 100)], 9.5)
 
 class Star3:
     def __init__(self, caps=(), **k):
-        self.N = CNS(); d = dict(M=M_, spin=0., t=0., look=R_KM / 2.99792458e5, T0=8.5e5, Teq=4.5e5, tilt=.6, tiltph=0., hr=.35, hg=.55, hb=.8, grid=0., fire=0., Lm=2.7, span=.80, fT=1.6e8, fa=26., soft=.12, beam=1., halo=.7, hw=.26, r0=6.1, r1=4.0, r2=2.8, thread=.34, irr=1.1, rmed=0., wind=0.); d.update(k)
+        self.N = CNS(); d = dict(M=M_, spin=0., t=0., look=R_KM / 2.99792458e5, T0=8.5e5, Teq=4.5e5, tilt=.6, tiltph=0., hr=.35, hg=.55, hb=.8, grid=0., fire=0., Lm=2.7, span=.62, fT=3.4e8, fa=2.5e5, soft=.085, beam=1., halo=.6, hw=.26, r0=6.1, r1=4.0, r2=2.8, thread=1., irr=1.1, rmed=0., wind=0., B12=500., twist=.5, fstep=1.); d.update(k)
         for n, v in d.items(): setattr(self.N, n, float(v))
         self.caps = (CCap * max(len(caps), 1))(*caps); self.nc = len(caps); self.sys = _host3(); self.pts = self._surface()
 
@@ -30,7 +30,7 @@ class Star3:
         if self.N.fire <= 0: return np.zeros((1, 3), np.float32)
         t, ph0 = self.N.tilt, self.N.tiltph; m = sph(t, ph0); e = np.array([np.cos(t) * np.cos(ph0), np.cos(t) * np.sin(ph0), -np.sin(t)]); f = np.cross(m, e); g = np.random.default_rng(2); out = []
         while len(out) < n:
-            ph = g.normal(0, self.N.span); L = 1 + (self.N.Lm - 1) * np.exp(-.5 * (ph / self.N.span)**2 - .25 * (ph / self.N.span)**4) * .85; mu = g.uniform(-1, 1); r = L * (1 - mu * mu)
+            ph = g.normal(0, self.N.span); L = 1 + (S3.fire_size(ct.byref(self.N), f32(ph)) - 1) * .85; mu = g.uniform(-1, 1); r = L * (1 - mu * mu)
             if r > 1.02 and L > 1.15: out.append(r * (mu * m + np.sqrt(1 - mu * mu) * (np.cos(ph) * e + np.sin(ph) * f)))
         return np.array(out, np.float32)
 
