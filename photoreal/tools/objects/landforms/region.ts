@@ -15,6 +15,7 @@ export interface Region {
   cover: Partial<Record<Cover, Float32Array>>;                                // 0..1
   beds?: Bed[]; dip?: [number, number]; bedPeriod?: number;                   // rock column, tops ascending; tilt per metre
   vol?: Volume; seconds: Record<string, number>;
+  mist?: [number, number, number, number, number][];                          // spray: centre, radius (normal curve), depth per metre at the centre
   outside: 'mirror' | 'edge';
 }
 export const DRY = -1e6;

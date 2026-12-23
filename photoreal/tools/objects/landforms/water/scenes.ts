@@ -1,11 +1,21 @@
 import type { Scene } from '../draw.ts';
 import { type RGB, albedo, earthLook } from '../view.ts';
-import { type Region, clamp, cover, f2, mix, n2, region, smooth, timed } from '../region.ts';
-import { lazy, plain } from './meander.ts';
+import { type Region, clamp, cover, f2, mix, n2, region, distance, smooth, spread, timed } from '../region.ts';
+import { type Path, along, lazy, plain, resample } from './meander.ts';
 import { braided } from './braid.ts';
-import { GRAND, canyon } from './canyon.ts';
+import { GRAND, canyon, stack } from './canyon.ts';
 import { migrate } from './meander.ts';
 import { dress, glaciers, ice, lakes } from './glacier.ts';
+import { karst } from './karst.ts';
+import { coast } from './coast.ts';
+import { delta } from './delta.ts';
+import { frozen } from './frozen.ts';
+import { atoll } from './reef.ts';
+import { fans } from './fan.ts';
+import { lowCoast } from './lowcoast.ts';
+import { falls } from './falls.ts';
+import { till } from './till.ts';
+import { arch } from './arch.ts';
 import { relief } from '../relief.ts';
 
 /** Lowland rivers: brown with silt, their cut-off lakes dark with plant stain. */
@@ -30,9 +40,75 @@ export const WATER: Record<string, Scene> = {
     build: () => iced('glacier', 110), look: () => alpine(),
     views: [{ name: 'air', eye: [9800, 5600, 1500], at: [5600, 6500, 0], fov: 62, sun: [175, 34], exposure: 0.85 }, { name: 'low', eye: [8000, 6050, 170], at: [6200, 6350, 0], fov: 62, sun: [205, 30], exposure: 0.8 }, { name: 'ice', on: 'ice', eye: [7500, 6000, 2.2], at: [6000, 6500, 60], fov: 64, sun: [215, 34], exposure: 0.7 }],
   },
+  fjord: {
+    build: () => iced('fjord', 1300, 900), look: () => earthLook({ water: { ext: [0.45, 0.13, 0.14], scat: [0.0008, 0.0035, 0.0036], waves: 0.9 }, rock: GNEISS, cover: { forest: { a: albedo('forest', 1.05), b: albedo('grass', 0.7), l: 60, rough: 0.05, tree: [5.5, 13] } } }),
+    views: [{ name: 'air', eye: [10600, 5500, 1350], at: [6500, 6500, 0], fov: 62, sun: [160, 34] }, { name: 'low', eye: [9300, 5980, 70], at: [6500, 6350, 120], fov: 66, sun: [150, 38] }],
+  },
   snout: {
-    build: () => iced('snout', 620), look: () => alpine(),
+    build: () => iced('snout', 820), look: () => alpine(),
     views: [{ name: 'air', eye: [9800, 5600, 1500], at: [5600, 6500, 0], fov: 62, sun: [175, 34] }, { name: 'low', eye: [8000, 6050, 260], at: [6200, 6350, 0], fov: 62, sun: [205, 30] }],
+  },
+  karst: {
+    build() { const r = region('karst', 1024, 6, 61), S = 6144; const p = timed(r, 'river', () => migrate(lazy(r, S * 0.42, 420, 2600), { W: 95, D: 4, Cf: 0.014, k: 6, steps: 260, bounds: [0, 0] }, () => { })); const fl = timed(r, 'karst', () => karst(r, { spacing: 235, plateau: 235, table: 0, deepen: 90, widen: 26, steep: 5, age: (x, y) => 4.0 + 3.9 * smooth(4200, 1500, y + 400 * n2(x / 1500, 0.5, 3)) })); timed(r, 'plain', () => riverIn(r, p, 95, 3.5, fl)); return r; },
+    look: () => earthLook({ water: { ext: [0.5, 0.22, 0.32], scat: [0.004, 0.011, 0.008], waves: 0.4 }, rock: { a: albedo('limestone', 0.6), b: albedo('shale', 0.62), l: 24, rough: 0.12 }, cover: { grass: { a: albedo('grass', 1.25), b: albedo('dryGrass', 0.8), l: 90, rough: 0.012 }, forest: { a: albedo('forest', 1.1), b: albedo('grass', 0.7), l: 50, rough: 0.05, tree: [5.5, 8] } } }),
+    views: [{ name: 'air', eye: [1500, 300, 620], at: [3300, 3600, 0], fov: 60, sun: [285, 28] }, { name: 'low', on: 'grass', eye: [3000, 1500, 45], at: [2700, 3600, 40], fov: 62, sun: [255, 24] }, { name: 'ground', on: 'grass', eye: [2100, 2150, 2], at: [3300, 2900, 90], fov: 62, sun: [290, 26] }],
+  },
+  coast: {
+    build() { const r = region('coast', 1024, 1.6, 71), S = 1638; timed(r, 'coast', () => coast(r, { shore: (x, y) => y - 520 - 90 * n2(x / 700, 0.5, 5) - 40 * n2(x / 240, 0.5, 6), retreat: 150, joint: 40, contrast: 0.75, cliff: (x, y) => 62 + 16 * n2(x / 500, y / 500, 8) + 0.03 * y, tide: 0, sand: 1 })); r.beds = stack([{ thick: 6, hard: 1, steep: 1, rgb: [0.20, 0.13, 0.085] }, { thick: 5, hard: 1, steep: 1, rgb: [0.36, 0.245, 0.15] }, { thick: 9, hard: 1, steep: 1, rgb: [0.42, 0.30, 0.19] }, { thick: 3, hard: 1, steep: 1, rgb: [0.26, 0.17, 0.11] }, { thick: 11, hard: 1, steep: 1, rgb: [0.45, 0.33, 0.21] }]); r.bedPeriod = 34; r.dip = [0.02, 0.01]; r.outside = 'edge'; return r; },
+    look: () => earthLook({ water: { ext: [0.36, 0.075, 0.07], scat: [0.0012, 0.0055, 0.0062], waves: 2.4, swell: 1.3 }, cover: { dark: { a: [0.09, 0.08, 0.05], b: [0.05, 0.055, 0.03], l: 7, rough: 0.09, stone: 0.4 } } }),
+    views: [{ name: 'air', eye: [250, 250, 190], at: [900, 830, 0], fov: 60, sun: [215, 34], wind: 7 }, { name: 'low', eye: [520, 560, 28], at: [1000, 830, 20], fov: 60, sun: [225, 24], wind: 7 }],
+  },
+  delta: {
+    build() { const r = region('delta', 1024, 24, 81), S = 24576; timed(r, 'delta', () => delta(r, { x: S * 0.06, y: S * 0.5, dir: 0, W: 460, D: 12, lobes: 8, reach: 17500, land: (x, y) => S * 0.10 - x + 900 * n2(y / 5000, 0.5, 4), sea: (x) => 3 + 14 * smooth(S * 0.2, S, x), waves: 0, silt: 0.45 })); r.outside = 'edge'; return r; },
+    look: () => earthLook({ water: { ext: [0.40, 0.10, 0.085], scat: [0.0015, 0.006, 0.0062], waves: 1 } }),
+    views: [{ name: 'orbit', eye: [13500, 8800, 9000], at: [13500, 12300, 0], fov: 70, sun: [140, 48] }, { name: 'air', eye: [9000, 7000, 1500], at: [12500, 12500, 0], fov: 60, sun: [130, 36] }],
+  },
+  arch: {
+    build() { const r = WATER.coast!.build(); r.name = 'arch'; const a = timed(r, 'arch', () => arch(r, 900, 640, 0)); console.log('  arch at', a.x.toFixed(0), a.y.toFixed(0), 'through', a.ax.toFixed(2), a.ay.toFixed(2)); return r; },
+    look: () => WATER.coast!.look(null as never), views: [{ name: 'low', eye: [928, 625, 9], at: [977, 703, 24], fov: 60, sun: [240, 34], wind: 6 }],
+  },
+  frozen: {
+    build() { const r = region('frozen', 2048, 0.8, 91), S = 1638; timed(r, 'polygons, lakes, pingos', () => frozen(r, { size: 19, thaw: (x, y) => smooth(-0.5, 0.9, n2(x / 420, y / 420, 5) + (x / S - 0.5)), lakes: 34, pingos: 3, slope: 0.0008, lay: 1.2 })); return r; },
+    look: () => earthLook({ water: { ext: [0.6, 0.7, 1.5], scat: [0.004, 0.005, 0.0035], waves: 0.5 }, cover: { grass: { a: albedo('dryGrass', 0.62), b: albedo('grass', 0.95), l: 30, rough: 0.05 }, reed: { a: albedo('grass', 1.0), b: albedo('dryGrass', 0.5), l: 8, rough: 0.07 } } }),
+    views: [{ name: 'air', eye: [500, 120, 230], at: [840, 700, 0], fov: 60, sun: [300, 24] }, { name: 'map', eye: [820, 640, 700], at: [820, 820, 0], fov: 62, sun: [300, 28] }, { name: 'ground', on: 'grass', eye: [700, 500, 3.5], at: [900, 900, 0], fov: 62, sun: [290, 20] }],
+  },
+  atoll: {
+    build() { const r = region('atoll', 1024, 9, 101), S = 9216; timed(r, 'reef', () => atoll(r, { x: S / 2, y: S / 2, rim: a => 3050 * (1 + 0.16 * Math.cos(2 * a + 0.6) + 0.07 * n2(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 4)), peak: 0, sunk: 900, wind: 0.6, lagoon: 26 })); r.outside = 'edge'; return r; }, look: () => tropic(),
+    views: [{ name: 'air', eye: [4600, -400, 2700], at: [4600, 3900, 0], fov: 64, sun: [130, 52] }, { name: 'low', eye: [7700, 3000, 160], at: [7100, 5400, 0], fov: 66, sun: [240, 40] }],
+  },
+  barrier: {
+    build() { const r = region('barrier', 1024, 9, 103), S = 9216; timed(r, 'reef', () => atoll(r, { x: S / 2, y: S / 2, rim: a => 3350 * (1 + 0.10 * Math.cos(2 * a + 2) + 0.07 * n2(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 9)), peak: 1050, sunk: 330, wind: 2.2, lagoon: 30 })); r.outside = 'edge'; return r; }, look: () => tropic(),
+    views: [{ name: 'air', eye: [2600, -300, 1700], at: [4700, 4300, 0], fov: 60, sun: [120, 46] }],
+  },
+  fan: {
+    build() { const r = region('fan', 1024, 12, 111), S = 12288, front = (y: number) => S * 0.42 + 420 * n2(y / 3300, 0.5, 5), plain = (x: number, y: number) => 60 - 0.004 * (x - S * 0.4) + 1.5 * n2(x / 900, y / 900, 6); timed(r, 'mountains', () => relief(r, { uplift: (x, y) => 125 * (1 + 0.3 * n2(x / 2500, y / 2500, 4)), fix: (x, y) => x > front(y) ? plain(x, y) : null, start: () => 60, limit: 0.85, run: 0.6, steps: [100, 40, 16, 6] })); timed(r, 'fans', () => fans(r, { front, plain, least: 0.22 })); const d = cover(r, 'debris'); skin(r, { debris: d, treeline: -900, snowline: 9000, seed: 4 }); return r; },
+    look: () => earthLook({ rock: { a: [0.21, 0.155, 0.115], b: [0.13, 0.10, 0.082], l: 90, rough: 0.12 }, cover: { gravel: { a: [0.25, 0.20, 0.155], b: [0.20, 0.155, 0.12], l: 40, rough: 0.03, stone: 0.25 }, dark: { a: [0.105, 0.075, 0.058], b: [0.13, 0.095, 0.072], l: 30, rough: 0.02, stone: 0.12 }, sand: { a: [0.40, 0.34, 0.265], b: [0.33, 0.27, 0.205], l: 30, rough: 0.01 } } }),
+    views: [{ name: 'air', eye: [10800, 2200, 2100], at: [5600, 6200, 0], fov: 60, sun: [200, 30] }, { name: 'low', eye: [9300, 4200, 260], at: [4800, 6000, 200], fov: 58, sun: [200, 24] }],
+  },
+  lagoon: {
+    build() { const r = region('lagoon', 1024, 6, 121); timed(r, 'coast and creeks', () => lowCoast(r, { shore: x => 4100 + 200 * n2(x / 3000, 0.5, 2), barrier: 2050, wide: 260, gap: 3300, tide: 0, drift: 1 })); return r; },
+    look: () => earthLook({ water: { ext: [0.42, 0.11, 0.10], scat: [0.0018, 0.0068, 0.0066], waves: 1.4, swell: 0.7 }, cover: { sand: { a: [0.46, 0.39, 0.29], b: [0.39, 0.32, 0.23], l: 40, rough: 0.012 }, reed: { a: albedo('grass', 1.05), b: albedo('dryGrass', 0.55), l: 90, rough: 0.05 } } }),
+    views: [{ name: 'air', eye: [2200, 200, 1050], at: [3300, 2900, 0], fov: 62, sun: [215, 40] }, { name: 'marsh', eye: [2700, 2750, 330], at: [3300, 3700, 0], fov: 60, sun: [250, 30] }],
+  },
+  falls: {
+    build() { const r = region('falls', 1024, 1.2, 131), S = 1229; r.beds = stack([{ thick: 8, hard: 1, steep: 1, rgb: [0.12, 0.10, 0.088] }, { thick: 5, hard: 1, steep: 1, rgb: [0.17, 0.14, 0.115] }, { thick: 12, hard: 1, steep: 1, rgb: [0.10, 0.088, 0.08] }]); r.bedPeriod = 25; timed(r, 'fall', () => { const p = resample(lazy(r, S * 0.5, 60, 700), 6); falls(r, { river: p, W: 150, lip: Math.round((0.35 * S + S * 0.42) / 6), H: 52, top: 120, pool: 16, gorge: 1.12 }); }); r.outside = 'edge'; return r; },
+    look: () => earthLook({ water: { ext: [0.42, 0.10, 0.10], scat: [0.0014, 0.006, 0.0058], waves: 1.6 }, cover: { dark: { a: [0.05, 0.055, 0.03], b: [0.07, 0.07, 0.04], l: 5, rough: 0.05 }, forest: { a: albedo('forest', 1.1), b: albedo('grass', 0.7), l: 40, rough: 0.05, tree: [6, 12] } } }),
+    views: [{ name: 'air', eye: [690, 612, 62], at: [530, 612, -10], fov: 66, sun: [150, 46] }, { name: 'low', eye: [690, 612, 5], at: [500, 612, 34], fov: 74, sun: [130, 52] }],
+  },
+  till: {
+    build() { const r = region('till', 1024, 6, 141); timed(r, 'drumlins', () => till(r, { flow: 0.35, esker: true, kettles: 1, end: 0 })); return r; },
+    look: () => earthLook({ water: PLAINS, cover: { grass: { a: albedo('grass', 1.15), b: albedo('dryGrass', 0.6), l: 120, rough: 0.012 }, forest: { a: albedo('forest', 1.1), b: albedo('grass', 0.62), l: 60, rough: 0.05, tree: [6.5, 12] } } }),
+    views: [{ name: 'air', eye: [900, 900, 620], at: [3000, 2900, 0], fov: 60, sun: [300, 17] }, { name: 'low', eye: [1500, 2500, 110], at: [3600, 3000, 0], fov: 58, sun: [320, 15] }],
+  },
+  titan: {
+    build() { const r = region('titan', 1024, 24, 151, 1.352, 2.575e6), S = 24576; timed(r, 'valleys', () => relief(r, { uplift: (x, y) => 16 * (1 + 0.5 * n2(x / 5200, y / 5200, 4)), start: () => 0, fix: (x, y) => y < S * 0.32 + 2200 * n2(x / 5200, 0.5, 6) ? 0 : null, limit: 0.45, creep: 0, steps: [100, 40, 16, 6] })); timed(r, 'rise of the sea', () => { const d = distance(i => r.rock[i]! <= 0.5, r.n, r.dx), dark = cover(r, 'dark'), snd = cover(r, 'sand'); for (let i = 0; i < r.rock.length; i++) { const h = r.rock[i]!; r.water[i] = 48; if (h <= 0.5) r.rock[i] = -40; const W = Math.sqrt(r.A[i]!) * 0.006; if (h > 48 && W > 10) { dark[i] = clamp(W / 40, 0.3, 1); } snd[i] = 0.9 * smooth(85, 50, h); } void d; }); return r; },
+    look: () => earthLook({ rock: { a: [0.30, 0.20, 0.10], b: [0.20, 0.13, 0.065], l: 600, rough: 0.08 }, water: { ext: [0.35, 0.45, 0.9], scat: [0.0004, 0.0003, 0.0001], ior: 1.28, waves: 0.12, silt: [0.1, 0.06, 0.03] }, cover: { dark: { a: [0.07, 0.042, 0.02], b: [0.05, 0.03, 0.016], l: 200, rough: 0.01 }, sand: { a: [0.12, 0.072, 0.034], b: [0.09, 0.055, 0.027], l: 300, rough: 0.01 } }, stones: 0.4 }),
+    views: [{ name: 'air', eye: [9000, 1500, 3800], at: [12500, 12000, 0], fov: 62, sun: [240, 40], air: 'titan', wb: 0, wind: 0.4 }, { name: 'low', eye: [9000, 6200, 420], at: [13500, 11000, 0], fov: 60, sun: [240, 30], air: 'titan', wb: 0, wind: 0.4 }],
+  },
+  marspits: {
+    build() { const r = region('marspits', 1024, 1.5, 161, 3.71, 3.39e6), S = 1536; timed(r, 'pits', () => { karst(r, { spacing: 125, plateau: 9, table: 0.6, deepen: 6, widen: 10, steep: 5, age: (x, y) => 3.4 + 4.2 * smooth(0.2 * S, 0.9 * S, y + 200 * n2(x / 500, 0.5, 3)) }); const f = cover(r, 'forest'), g = cover(r, 'grass'), fr = cover(r, 'frost'), dk = cover(r, 'dark'); f.fill(0); g.fill(0); fr.fill(1); for (let y = 1; y < r.n - 1; y++) for (let x = 1; x < r.n - 1; x++) { const i = y * r.n + x, s = Math.hypot(r.rock[i + 1]! - r.rock[i - 1]!, r.rock[i + r.n]! - r.rock[i - r.n]!) / 2 / r.dx; fr[i] = 1; dk[i] = 0.75 * smooth(0.35, 0.9, s) + 0.28 * smooth(1.6, 0.8, r.rock[i]!); } }); return r; },
+    look: () => earthLook({ rock: { a: albedo('ash'), b: albedo('marsDust'), l: 20, rough: 0.05 }, cover: { frost: { a: albedo('co2Ice', 1.0), b: albedo('co2Ice', 0.9), l: 70, rough: 0.012 }, dark: { a: [0.42, 0.29, 0.20], b: [0.34, 0.22, 0.145], l: 16, rough: 0.02 } } }),
+    views: [{ name: 'air', eye: [500, -60, 520], at: [760, 700, 0], fov: 62, sun: [290, 20], air: 'mars', exposure: 0.62 }, { name: 'ground', on: 'frost', eye: [700, 760, 2], at: [900, 1200, 0], fov: 64, sun: [290, 16], air: 'mars', exposure: 0.62 }],
   },
   canyon: {
     build() {
@@ -46,15 +122,21 @@ const level = (r: Region, p: number) => Float32Array.from(r.rock).sort()[Math.fl
 const ICE = { ela: 0, grad: 0.007, cap: 2.2, melt: 9, carve: 300, rounds: 4, now: 110 };
 const alps = (name: string, seed: number) => { const n = 1024, dx = 12, S = n * dx, r = region(name, n, dx, seed), ax = (x: number) => S * 0.42 + 900 * Math.sin(x / S * 4.1) + 300 * n2(x / 2500, 0.5, seed); timed(r, 'mountains', () => relief(r, { uplift: (x, y) => (115 * smooth(0, 2600, Math.abs(y - ax(x))) * smooth(-0.1, 0.5, 1 - x / S) + 25) * (1 + 0.45 * n2(x / 2300, y / 2300, seed + 1)), fix: (x, y, d) => x > S - 2 * d && Math.abs(y - ax(S)) < 250 ? 900 : null, start: x => 900 + (S - x) * 0.05, limit: 1.05, steps: [110, 40, 16, 5] })); return r; };
 const GNEISS = { a: [0.17, 0.155, 0.14] as RGB, b: [0.105, 0.098, 0.092] as RGB, l: 55, rough: 0.12 };
-const iced = (name: string, now: number) => { const r = alps(name, 47), GL = { ...ICE, now, ela: level(r, 0.52) }, g = timed(r, 'ice and carving', () => glaciers(r, GL)), old = timed(r, 'greatest ice', () => ice(r, GL, GL.ela).H); timed(r, 'cover', () => skin(r, { grass: cover(r, 'grass'), forest: cover(r, 'forest'), snow: cover(r, 'snow'), debris: cover(r, 'debris'), treeline: GL.ela - 420 + now * 0.5, snowline: GL.ela + 230 + now, seed: 3 })); timed(r, 'surface', () => { dress(r, GL, g, old); lakes(r, 4e3, 0.05); }); return r; };
+const iced = (name: string, now: number, green = 0) => { const r = alps(name, 47), GL = { ...ICE, now, ela: level(r, 0.52) }, g = timed(r, 'ice and carving', () => glaciers(r, GL)), old = timed(r, 'greatest ice', () => ice(r, GL, GL.ela).H); timed(r, 'cover', () => skin(r, { grass: cover(r, 'grass'), forest: cover(r, 'forest'), snow: cover(r, 'snow'), debris: cover(r, 'debris'), treeline: GL.ela - 420 + (green || now * 0.5), snowline: GL.ela + 230 + (green || now), seed: 3, ...(green ? { hold: 1.35 } : {}) })); timed(r, 'surface', () => { dress(r, GL, g, old); lakes(r, 4e3, 0.05); }); return r; };
 const alpine = () => earthLook({ water: MILK, rock: GNEISS, cover: { forest: { a: albedo('forest'), b: albedo('forest', 1.4), l: 60, rough: 0.05, tree: [5.5, 15] } } });
+/** A plain river laid in a ready channel line across flat ground. floor: share of flat ground, set to 1 along the river. */
+function riverIn(r: Region, p: Path, W: number, D: number, floor: Float32Array): void {
+  const N = r.n * r.n, best = new Float32Array(N), st = new Int32Array(N).fill(-1), sand = cover(r, 'sand'), reed = cover(r, 'reed'); along(r, p, W * 2.6, (i, off, s) => { const u = Math.abs(off) / (W / 2), w = 1 + 0.25 * n2(s * 0.08, 0.5, 3), v = u / w, near = smooth(3.4, 1.6, v), x = (i % r.n) * r.dx, y = ((i / r.n) | 0) * r.dx; r.rock[i] = mix(r.rock[i]!, 2.4 + 0.5 * n2(x / 60, y / 60, 4), near); if (r.cover.forest) r.cover.forest[i] = r.cover.forest[i]! * (1 - near) + 0.0; if (r.cover.grass) r.cover.grass[i] = Math.max(r.cover.grass[i]!, near); floor[i] = Math.max(floor[i]!, near); if (v < 1.2) { r.rock[i] = Math.min(r.rock[i]!, -D * (1 - v * v) + (v > 0.9 ? (v - 0.9) * 8 : 0)); if (v > 0.93) reed[i] = 0.7; sand[i] = v < 0.98 ? 0.8 : 0; const k = Math.min(p.n - 2, s | 0), ax = p.x[k + 1]! - p.x[k]!, ay = p.y[k + 1]! - p.y[k]!, l = Math.hypot(ax, ay) || 1; r.vx[i] = ax / l * 0.6; r.vy[i] = ay / l * 0.6; r.silt[i] = 0.02; } if (r.rock[i]! < 0.8) r.water[i] = 0; }, best, st, 0); spread(r, 3);
+}
+/** Clear warm sea over coral sand. */
+const tropic = () => earthLook({ water: { ext: [0.36, 0.055, 0.024], scat: [0.0004, 0.0022, 0.0045], waves: 1.6, swell: 0.7 }, cover: { sand: { a: [0.62, 0.57, 0.46], b: [0.56, 0.50, 0.39], l: 60, rough: 0.012 }, dark: { a: [0.13, 0.115, 0.062], b: [0.19, 0.155, 0.085], l: 12, rough: 0.08, stone: 0.5 }, forest: { a: albedo('grass', 0.85), b: albedo('forest', 1.3), l: 50, rough: 0.05, tree: [6, 11] } } });
 const dry = () => ({ a: albedo('dryGrass', 0.62), b: albedo('soil', 1.05), l: 14, rough: 0.05 });
 /** Rivers from glaciers: rock flour makes the water pale and blue-green. */
 const MILK = { ext: [0.40, 0.09, 0.075] as RGB, scat: [0.006, 0.012, 0.0125] as RGB, silt: [0.30, 0.36, 0.34] as RGB, siltExt: 14, waves: 1 };
-interface Skin { grass?: Float32Array; forest?: Float32Array; debris?: Float32Array; snow?: Float32Array; treeline: number; snowline: number; seed: number }
+interface Skin { grass?: Float32Array; forest?: Float32Array; debris?: Float32Array; snow?: Float32Array; hold?: number; treeline: number; snowline: number; seed: number }
 /** Plain mountain cover by height, slope and gathered water. Plants belong to planet-plants; this is only enough to read the land. */
 export function skin(r: Region, q: Skin): void {
   const { n, dx } = r; for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { const i = y * n + x, h = r.rock[i]!, sx = (r.rock[i + 1]! - r.rock[i - 1]!) / 2 / dx, sy = (r.rock[i + n]! - r.rock[i - n]!) / 2 / dx, s = Math.hypot(sx, sy), X = x * dx, Y = y * dx, k = f2(X, Y, 500, 0.5, 0.5, 30, q.seed), lap = (r.rock[i + 1]! + r.rock[i - 1]! + r.rock[i + n]! + r.rock[i - n]! - 4 * h) / dx;
-    if (q.grass) q.grass[i] = smooth(0.95, 0.62, s + 0.06 * k) * smooth(q.treeline + 650, q.treeline + 250, h + 90 * k); if (q.forest) q.forest[i] = smooth(0.9, 0.7, s) * smooth(q.treeline + 60, q.treeline - 60, h + 130 * k + 60 * (lap < 0 ? 1 : -1)); if (q.debris) q.debris[i] = smooth(0.5, 0.62, s) * smooth(0.85, 0.72, s) * smooth(-0.02, 0.04, lap); if (q.snow) q.snow[i] = smooth(q.snowline - 60, q.snowline + 140, h + 100 * k - 260 * sy * 0.5 + 300 * clamp(lap, -0.3, 0.3)) * smooth(1.15, 0.85, s); }
+    if (q.grass) q.grass[i] = smooth(0.95, 0.62, s + 0.06 * k) * smooth(q.treeline + 650, q.treeline + 250, h + 90 * k); if (q.forest) q.forest[i] = smooth(q.hold ?? 0.9, (q.hold ?? 0.9) - 0.2, s) * smooth(q.treeline + 60, q.treeline - 60, h + 130 * k + 60 * (lap < 0 ? 1 : -1)); if (q.debris) q.debris[i] = smooth(0.5, 0.62, s) * smooth(0.85, 0.72, s) * smooth(-0.02, 0.04, lap); if (q.snow) q.snow[i] = smooth(q.snowline - 60, q.snowline + 140, h + 100 * k - 260 * sy * 0.5 + 300 * clamp(lap, -0.3, 0.3)) * smooth(1.15, 0.85, s); }
 }
 void mix;

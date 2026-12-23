@@ -12,6 +12,18 @@
 | Braided river | gravel, no bank strength, steep, much load | mountain valleys, ice fronts, fans; worlds without plants | width as share of flow^0.5, depth ^0.4 (PRIOR, hydraulic geometry) | good | 6 for 1024^2 | threads are drawn, not solved for depth; bars lack lobes |
 | Great stepped canyon | layered rock, fast uplift, dry | plateaus | bed thickness and slopes PRIOR after the Colorado's walls | good | 15 for 1024^2 | side canyons few; no fallen blocks under cliffs |
 | Valley glacier with middle moraines, crevasses, side lakes; horns, sharp ridges, U-shaped valleys | snow line below the peaks | cold mountains; any ice by its softness | crevasses 23 to 28 m deep, 30 to 96 m apart (ABSTRACT); moraines from every junction | first | 22 for 1024^2 | crevasses thin at the near view; no icefall seracs |
+| Limestone hollows, cones and towers on a river plain | soluble rock, rain, joints; one rule at different ages | wet limestone; perhaps Titan's organic plateaus | about 200 m high (ABSTRACT, Guilin); spacing 235 m OURS; share above 60 m falls 0.96 to 0.03 from 2 to 9 Myr (DERIVED) | good | 2 for 1024^2 | tree columns on steep faces; no caves, pavements or travertine yet |
+| Cliffs, stacks, coves, cut platform; sea cave | wave attack against rock of uneven strength along joints | rocky shores of any liquid with wind | joints 40 m, retreat 150 m, OURS | good | 3 for 1024^2 | breakers are drawn bands; streaks at cliff feet; the arch reads as a cave from most sides |
+| River delta, bird's foot | silty river into quiet, shallow water | river mouths; lakes; Titan | forks near 72 degrees (PRIOR); flow shared at each fork | first | 1 for 1024^2 | plume edges too even; wave- and tide-shaped types not drawn |
+| Alluvial fans | streams leaving a mountain front | dry mountain fronts; Mars | area = 1.1 x basin area^0.9 km2, factor chosen high in the known spread (PRIOR) | first | 5 with its mountains | fan edge lies on the plain like a sheet |
+| Atoll; barrier reef with sinking peak | warm clear sea, sinking volcano (Darwin) | tropics of ocean worlds with reef life | flat 330 m wide, lagoon 26 m, OURS | good (atoll), first (barrier) | 3 to 4 for 1024^2 | peak's valleys are ribs, not streams |
+| Ice-wedge polygons, thaw lakes, pingos | ground frozen all year, cold snaps | tundra; Mars without lakes | polygons at most 25 m (ABSTRACT); here 15 m mean (DERIVED) | good | 5 for 2048^2 | lakes lack drained overlaps |
+| Fjord | glacier troughs after the ice, below water | cold coasts | from the glacier run | first | 25 for 1024^2 | reads as a mountain lake: no sea link in frame |
+| Barrier islands, inlets, lagoon, marsh creeks | much sand, gentle shelf, small tide | low coasts | inlets 3.3 km apart OURS; creek width as root of area | first | 2 for 1024^2 | marsh creeks too few |
+| Waterfall, pool, gorge | strong bed over weak, river | any | pool depth of the order of the drop until gravel shields it (ABSTRACT) | good | 4 for 1024^2 | falling sheet is drawn on a steep surface, no free drops |
+| Drumlins, esker, kettle ponds | vanished ice sheet on soft ground | glaciated lowlands | 250 to 1000 m long, 120 to 300 m wide (PRIOR) | first | 1 for 1024^2 | drumlins are closed shapes on a seeded lattice, not a flow run |
+| Titan's drowned methane valleys and sea | methane rain, ice rock, low gravity | Titan's poles | valley solver with weak uplift; waves almost none (`planet-surfaces.md`) | first | 9 for 1024^2 | no channels visible on land |
+| Carbon dioxide ice pits | sheet of dry ice losing ice from its walls each summer | Mars's south cap | 9 m sheet, OURS; same rule as limestone hollows | first | 3 for 1024^2 | rims lack the moat and steps |
 
 ## 2. How each is made
 
@@ -22,6 +34,20 @@
 **Stepped canyon** (`canyon.ts`, `relief.ts`). `planet-land`'s solver runs coarse to fine on a flat pile of beds with the river held at its level. Each bed has a wear rate and a slope it can hold, so cliffs, slopes and the wide bench on the soft shale come out by themselves, and both walls cut the same beds. The renderer adds thinner beds inside the mapped ones by redrawing the slope as risers and treads, and joints as an uneven block pattern.
 
 **Valley glacier** (`glacier.ts`). Shallow-ice flow to balance on 96 m, then 48 m cells, implicit in the surface so steps are 1.5 years rather than under a day; the smooth ice surface is carried to the fine rock. Bed wear follows sliding speed and thickness in four rounds, so troughs, hanging side valleys and lakes in hollows follow. Rock from steep walls is let go at the ice edge and carried down the flow: every junction sends a band down the middle. Crevasses open across the flow where speed grows along it. *Other worlds:* thickness goes as 1/g; nitrogen and carbon dioxide ice differ in softness.
+
+**Limestone country** (`karst.ts`). Hollows deepen at joint crossings until they meet the water table, then only widen, undercut at the foot. Plateau, cones and lone towers are one rule read at growing age, and all three appear in one picture. The same code with other numbers makes the dry-ice pits of Mars's south cap: *another substance, one process*.
+
+**Rocky coast** (`coast.ts`, `arch.ts`). The sea's arrival time at every cell is the shortest path through rock of uneven strength (joint blocks, belts, weak gaps). Cells reached before today are cut platform; strong knots passed on both sides stay as stacks. A cave through the narrowest neck that keeps two legs goes into a small distance grid, the only place where rock hangs over.
+
+**Delta** (`delta.ts`), **fans** (`fan.ts`). Channels grow, fork and share their flow; older generations sink and drown. Fans take their size and slope from the basin that the solver found above them.
+
+**Reefs** (`reef.ts`). One number, how far the volcano has sunk, leads from fringing reef to barrier to atoll. Windward side broad and grooved, islands of thrown-up rubble, passes to leeward.
+
+**Frozen ground** (`frozen.ts`). Cracks split cells until they are as small as the ground allows, each ending on an older one. Thaw turns low centres into high ones and trenches into ponds.
+
+**Low coast** (`lowcoast.ts`), **falls** (`falls.ts`), **ice-sheet lowland** (`till.ts`). Dunes, inlets with sand shoals, marsh cut by creeks sized by the area they drain; a lip that bends upstream where most water goes, spray as closed-form normal clouds; blunt-nosed hills along the old flow.
+
+**Tests** (`tests/`, 12). The ice solver follows the exact spreading dome of Halfar (centre 538 m against 539) and keeps its volume to 0.01 %; weaker gravity gives thicker ice; bends match the measured radius; older limestone keeps less high ground; the lagoon is as deep as asked; same seed, same ground.
 
 ## 3. How others draw it, and what we take
 
