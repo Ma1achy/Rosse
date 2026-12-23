@@ -21,7 +21,8 @@ Made on `cloud/galaxy-census` by `photoreal/tools/objects/galaxy-census/`. Law, 
 5. First sheet: edge-on dwarfs as needles (a fault of the record, not the picture), tile edges, a ring too perfect.
 6. Ten billion years back: ellipticals end as hard balls, an edge-on disc cut off. Labels showed big smooth discs called "irregular".
 7. The cluster's giant only 4 kpc in radius (a fault of the record): merger law corrected.
-8. Final sheets.
+8. The live renderer showed strong bars in dwarfs and clumpy discs (a fault of the record): weakened.
+9. Final sheets.
 
 ## What still gives it away
 Dust is noise, not flow. Arms are too regular in the largest spirals. Edge-on discs lack a separate thin bright layer. Nebulae are there but small at this scale.
