@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { WgslExec, WgslParser } from 'wgsl_reflect/wgsl_reflect.module.js';
+import { DustVolume } from '../../src/photometric/dust-volume';
 import march from '../../src/shaders/photometric/dust-volume-march.wgsl?raw';
 
 it('sends a dense tile where any ray crosses two systems to the kernel that walks them all', () => {
@@ -18,4 +19,22 @@ it('sends a dense tile where any ray crosses two systems to the kernel that walk
   const data = new Uint32Array(cases.flatMap(c => c.slice(0, 4)));
   new WgslExec(new WgslParser().parse(code)).dispatchWorkgroups('main', cases.length, { 0: [data] });
   expect(cases.map((_, i) => data[4 * i])).toEqual(cases.map(c => c[4]));
+});
+
+it('marches the whole width after a resize within one tile column', () => {
+  const g = globalThis as Record<string, unknown>;
+  g.GPUBufferUsage ??= new Proxy({}, { get: () => 0 });
+  g.GPUTextureUsage ??= new Proxy({}, { get: () => 0 });
+  const written = new Map<unknown, ArrayLike<number>>();
+  const device = {
+    createBuffer: () => ({ destroy() {} }), createTexture: () => ({ destroy() {} }),
+    createBindGroup: (d: { entries: { resource: { buffer: unknown } }[] }) => d.entries[0]!.resource.buffer,
+    queue: { writeBuffer: (b: unknown, _: number, data: ArrayLike<number>) => written.set(b, data) },
+  };
+  const dv = Object.assign(new DustVolume(), { device, ksBandLayout: {} }) as unknown as
+    { ensureHalf(w: number, h: number): boolean; ksStripeBg(y: number, rows: number): unknown };
+  for (const w of [945, 950, 960, 961, 948]) {
+    dv.ensureHalf(w, 500);
+    expect(written.get(dv.ksStripeBg(0, 500))![3]).toBe(w);
+  }
 });

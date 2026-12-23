@@ -560,11 +560,12 @@ export class DustVolume {
     const maxGy = Math.max(1, Math.floor(KS_MAX_TILES / gx));
     const stripeRows = Math.min(h, maxGy * 2);
     const maxTiles = Math.ceil((gx * Math.ceil(stripeRows / 2)) / 64) * 64;
+    // The stripes' uniforms hold the width, which can change within one tile column.
+    for (const { buf } of this.ksStripeBufs.values()) buf.destroy();
+    this.ksStripeBufs.clear();
     if (this.ksWorkBuf && this.ksMaxTiles === maxTiles && this.ksStripeRows === stripeRows) return;
     this.ksWorkBuf?.destroy();
     this.ksIndirectBuf?.destroy();
-    for (const { buf } of this.ksStripeBufs.values()) buf.destroy();
-    this.ksStripeBufs.clear();
     this.ksStripeRows = stripeRows;
     this.ksMaxTiles = maxTiles;
     const workBytes = 64 + KS_TILE_U32S * 4 * maxTiles;
