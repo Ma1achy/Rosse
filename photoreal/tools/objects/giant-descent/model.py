@@ -6,7 +6,7 @@ APPROXIMATE: temperature curve (decks.py), band-averaged absorption, particle si
 import os, sys
 import numpy as np
 from dataclasses import dataclass, field, replace
-_H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(_H, '..', k) for k in ('planet-atmospheres', 'planet-giants')]
+_H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(_H, '..', k) for k in ('planet-atmospheres', 'planet-giants', 'ringed-giants')]
 import decks
 from optics import planck, star_irradiance, rayleigh_sigma, refractivity, methane_sigma, sodium_sigma, mie, LOSCHMIDT, KB, RGAS
 LAM = np.array([.40, .44, .48, .52, .56, .60, .64, .69]); NB = 8
@@ -27,7 +27,7 @@ class World:
     haze_r: float = .35; star: tuple = (5772., 1., 5.2); CH4: float = .0020; dye: float = 1.
     ring: object = None; alkali: float = 2e-6; notes: str = ''
 W = lambda k, page, **kw: World(decks.KNOWN[k], page, **kw)
-WORLDS = dict(jupiter=W('jupiter', 'jupiter', haze=.40, haze_red=.12), saturn=W('saturn', 'saturn', haze=2.6, haze_red=.62, haze_p=(1.3, .04), star=(5772., 1., 9.58), CH4=.0047, haze_r=.5),
+WORLDS = dict(jupiter=W('jupiter', 'jupiter', haze=.40, haze_red=.12), saturn=W('saturn', 'saturn', haze=2.2, haze_red=1.15, haze_p=(1.3, .04), star=(5772., 1., 9.58), CH4=.0047, haze_r=.5),
     neptune=W('neptune', 'neptune', haze=.22, haze_red=.12, haze_p=(1.4, .02), star=(5772., 1., 30.1), CH4=.04, haze_r=.4), uranus=W('uranus', 'uranus', haze=.45, haze_red=.12, haze_p=(1.4, .02), star=(5772., 1., 19.2), CH4=.023, haze_r=.4),
     hot=W('hot', 'hot', haze=.35, haze_red=.5, haze_p=(.02, 1e-4), haze_r=.06, star=(5700., 1.1, .035), CH4=0.), dwarf=W('dwarf', 'dwarf', haze=.05, haze_red=.5, haze_p=(.02, 1e-4), haze_r=.06, star=(3000., .1, 1e4), CH4=0.))
 

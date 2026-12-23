@@ -40,7 +40,7 @@ def amounts(page, P, cell, u):
         out[:, 0] = np.clip(top + .9 * np.clip(fresh * 5, 0, .5), 0, 1.15) * (1 - np.clip(op, 0, 1)); out[:, 4] = d if not ice else 0
         out[:, 1] = np.clip(.66 + .17 * n2 - .10 * n1 + .10 * n3, 0, 1.1) * (1 - .93 * np.clip(op, 0, 1)); out[:, 2] = np.clip(.56 + .20 * n1 + .16 * n3 + 1.5 * fresh, 0, 1.15) * (1 - .97 * np.clip(op, 0, 1))
         if ice: out[:, 1] = np.clip(.95 - .10 * d / 5.5 * 4 + .06 * n2, 0, 1.1)
-        out[:, 3] = np.clip(6. * fresh + .16 * calm * smooth(n2 + .5 * n3, .3, 1.6), 0, .75) * (1 - np.clip(op, 0, 1)) * (.5 if ice else 1.)
+        out[:, 3] = np.clip(6. * fresh + .16 * calm**2 * smooth(n2 + .5 * n3, .3, 1.6), 0, .75) * (1 - np.clip(op, 0, 1)) * (.5 if ice else 1.)
     else:
         w, T = W; F = w.flow; o = [T(P[a:a + 1000000], None, cell, (2., .8, .3) if F.keep > 4 else (.8, .35, .15), max(1., F.R / 6e7 * (4.5 if F.R > 7.5e7 and F.spin < 1e-4 else 1.5 if F.name == 'dwarf' else 1.))) for a in range(0, len(P), 1000000)]; cat = lambda f: np.concatenate([f(q) for q in o]); n1, n2, n3 = (cat(lambda q, i=i: q['n'][i]) for i in range(3)); fresh = cat(lambda q: q['fresh'])
         c = cat(lambda q: q['cloud']) + w.streak * (.6 * n1 + .36 * n2 + .12 * n3) + 1.2 * cat(lambda q: q['turn']) + 2 * fresh; out[:, 0] = np.clip(1.1 * smooth(c, -.1, 1.1), 0, 1.15); out[:, 1] = np.clip(.62 + .18 * n2 - .12 * n1, 0, 1.1); out[:, 2] = np.clip(.56 + .2 * n1 + .16 * n3, 0, 1.1); out[:, 3] = np.clip(6 * fresh + .06 * smooth(n2, .3, 1.6), 0, .9)
@@ -55,8 +55,8 @@ def page(world, lon, lat, n, cell, u):
 
 # ------------------------------------------------------------------ the scene
 # cells along a side, cell in length units, layers, light cells along a side, light layers inside the clouds
-FULL = ((640, .5, 200, 256, 66), (512, 2.5, 132, 256, 66), (1536, 12., 48, 384, 40), (1600, 48., 40, 400, 34), (1200, 150., 40, 300, 34))
-NEAR = ((640, .5, 200, 256, 66), (512, 2.5, 132, 256, 66), (512, 12., 60, 256, 44), (512, 48., 40, 256, 34))
+FULL = ((640, .5, 200, 256, 66), (512, 2.5, 132, 256, 66), (1920, 7., 52, 384, 40), (1600, 40., 40, 400, 34), (1200, 150., 40, 300, 34))
+NEAR = ((640, .5, 200, 256, 66), (512, 2.5, 132, 256, 66), (768, 8., 60, 256, 44), (512, 48., 40, 256, 34))
 SMALL = ((256, 1.5, 88, 128, 44), (256, 6., 60, 128, 40), (256, 24., 40, 128, 34))
 class Scene:
     def __init__(s, world='jupiter', lon=0., lat=0., sun=(40., 120.), blocks=NEAR, rounds=10, seed=11, zdeep=None, verbose=True, pages=None, lift=1.):
@@ -119,6 +119,6 @@ def rgb(L, w=None):
     """Screen colours, luminance in cd/m2; the camera is balanced to the planet's own star."""
     E = M.star_irradiance(LAM, *(w.star if w and w.star[2] < 1e3 else (5772., 1., 1.))); k = xyz_to_rgb(to_xyz(E, LAM)); return xyz_to_rgb(to_xyz(L, LAM)) * ((k @ LUM) / k)
 def meter(X, level=.26, pct=50): Y = np.maximum(X @ LUM, 0); Y = Y[Y > .04 * np.percentile(Y, 98)]; return level / max(float(np.percentile(Y, pct)), 1e-9)
-def develop(X, e, sat=1.0, scatter=.035, contrast=1.45, grey=.22):
+def develop(X, e, sat=.92, scatter=.035, contrast=1.45, grey=.22):
     """Lens glare, exposure, then a film's own slope in the mid tones (contrast) before its shoulder. The slope is the camera's, not the scene's; set 1 for a plain record."""
     X = glare(np.maximum(X, 0), scatter); Y = np.maximum(X @ LUM, 1e-12) * e; return film(X * (np.maximum(Y / grey, 1e-3)**(contrast - 1))[..., None], e, sat=sat)
