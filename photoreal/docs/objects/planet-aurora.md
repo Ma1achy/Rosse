@@ -72,7 +72,7 @@ The law itself scatters by about 60 % [24], so a factor of 3 is the claim, no mo
 - **Thickness is kept.** Traced distance is divided by its own gradient, so a wound sheet stays a sheet.
 - **Rays** are strengths along the arc in traced coordinates, at 9, 2.4 and 0.7 km, living 14, 5 and 1.8 s, so they ride with the plasma.
 - **Width** 5-9 km half-width when quiet, down to about 1 km in the break-up. A quiet arc drawn 3 km wide was nearly invisible from the side; the measured 18 km [15] fixed it.
-- **Diffuse light, black aurora, pulsating patches** (8 s, 85-95 km not yet lower than arcs) are a second, smooth map.
+- **Diffuse light, black aurora, pulsating patches**  are laid over the arcs. Patches keep their shape, drift, and blink about every 8 s. They use 25 keV electrons, which stop near 100 km; the 85-95 km seen [20] needs harder ones still.
 - **Storm**: the lowest arc brightens, folds, and spreads poleward; patches and fading follow.
 - Whole planets use the same code on a strip laid round the magnetic pole, folded only near midnight.
 
@@ -136,9 +136,17 @@ No photograph could be opened, so these are judged against the written target li
 | 9-10 | Jupiter seen from the wrong side; Io's tail in dots; blotchy polar cap | pole longitude; denser trail; thin warped filaments |
 | 11-12 | toy trees; blobs of snow; no water | branch shapes; finer ground; shore position |
 | 13-14 | corona only a ribbon; eye view black; plane's horizon | crowded rayed sheets; eye gain; near air |
+| 15-16 | even comb in the rays; Uranus's ovals at the edge; patches smeared like rays | uneven ray spacing; one view per hemisphere; hard electrons for patches |
 
-**Target list, final views.** Shown: 1 sharp foot, 2 bright folds, 3 uneven rays, 4 many heights, 5 corona, 6 colours by height (pink foot in the plane view, faint elsewhere), 7 curls and spirals, 8 diffuse glow, 9 contrast, 11 quiet against storm, 12 orbit, 14 eye against camera. Partly: 10 (snow yes, streaks on water weak), 13 (folds and rays in the clip; patches exist but have no picture).
+**Target list, final views.** Shown: 1 sharp foot, 2 bright folds, 3 uneven rays, 4 many heights, 5 corona, 6 colours by height (pink foot in the plane view, faint elsewhere), 7 curls and spirals, 8 diffuse glow, 9 contrast, 11 quiet against storm, 12 orbit, 14 eye against camera. Partly: 10 (snow yes, streaks on water weak), 13 (folds and rays in the clip; patches as three moments in `allsky.png`).
 
-**What still gives it away.** Folds in one arc are too alike in size. Snow is smooth at our feet. The globe's arcs are too thin and even, with little of the ragged bulge of a real storm. Clouds below the spacecraft are soft noise. Jupiter's polar light is decoration placed by hand.
+**What still gives it away.** Folds in one arc are too alike in size. Where a sheet is seen edge-on, fine stripes one map texel apart remain (0.2 km is 1.4 pixels there): the near map needs a 0.1 km level. Snow is smooth at our feet. The globe's arcs are too thin and even, with little of the ragged bulge of a real storm. Clouds below the spacecraft are soft noise. Jupiter's polar light is decoration placed by hand.
 
-**Next pass.** Read the papers and set real frames beside ours. Let arcs branch and merge. Give the storm bulge its own shape. Put patches at 90 km and draw them. Use the real weather, land and sea maps.
+**Next pass.** Read the papers and set real frames beside ours. Let arcs branch and merge. Give the storm bulge its own shape. Use the real weather, land and sea maps.
+
+## 9. Report
+
+**Found.** Aurora splits cleanly into a flat map and a height table, as Lawlor and Genetti showed. Two things others leave out make most of the difference: the map must come from the sheared flow of the arc itself, and light must be recorded through a camera's response, not the eye's.
+**Built.** Field, wind, storm, light, footprint, march, globe, scenes, tests (22), pictures and a clip. CPU reference only; no GPU version.
+**Must build.** Section 7: the body record, the worker's line tracing, a footprint pass, and one new primitive kind.
+**Weakest points.** No paper could be read and no photograph set beside ours. The worst-case march is still about 1.5 G map reads a frame at full size, too many for the 8 ms budget. Jupiter's oval is placed by one chosen number. Hydrogen and Mars brightnesses are from memory. The shared record (`planet-kinds`), glow tool and wind field were not pushed when this ended, so ours are stand-ins.

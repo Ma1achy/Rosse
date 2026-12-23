@@ -122,14 +122,17 @@ def broad(nx, ny, x0, y0, dx, t, dif, patch, veil, seed):
                         dd = ((X / L - u - _h(u, v, seed + 12))**2 + (YY / L - v - _h(u, v, seed + 13))**2)
                         if dd < best: sec = best; best = dd; bi, bj = u, v
                         elif dd < sec: sec = dd
-                P = patch[1] * (.6 + 1.1 * _h(bi, bj, seed + 14)); c = t / P + _h(bi, bj, seed + 15); c -= np.floor(c); on = min(1., max(0., min(c / .1, (.55 - c) / .12))); edge = sec**.5 - best**.5; m = min(1., max(0., edge / .22 - .3)); m = m*m*(3 - 2*m)
+                P = patch[1] * (.6 + 1.1 * _h(bi, bj, seed + 14)); c = t / P + _h(bi, bj, seed + 15); c -= np.floor(c); on = min(1., max(0., min(c / .1, (.55 - c) / .12))); edge = sec**.5 - best**.5; m = min(1., max(0., edge / .55 - .25)); m = m*m*(3 - 2*m)
                 D += patch[0] * m * (.18 + .82 * on) * (.35 + _h(bi, bj, seed + 16)) * np.exp(-((y - dif[1]) / (1.6 * dif[2]))**2) * (1 + .25 * gn(X / 9., YY / 9., seed + 17))
             V = veil * (1 + .5 * gn(x / 170., y / 60. + t / 2000., seed + 18)) / (1 + np.exp(-(y - dif[1]) / 25.)) if veil > 0 else 0.
             M[j, i, 2] = V; M[j, i, 3] = D
     return M
 
 def fill(nx, ny, x0, y0, dx, arcs, t, dif, patch, veil, seed, smooth=True):
-    M = broad(nx, ny, x0, y0, dx, t, np.asarray(dif, float), np.asarray(patch, float), float(veil), seed) if smooth else np.zeros((ny, nx, 4), np.float32)
+    dif, off = np.asarray(dif, float), np.zeros(4)
+    M = broad(nx, ny, x0, y0, dx, t, dif, off, float(veil), seed) if smooth else np.zeros((ny, nx, 4), np.float32)
+    if patch[0] > 0:                                                                      # pulsating patches: hard electrons (25 keV), so a thin low layer with crisp edges
+        P = broad(nx, ny, x0, y0, dx, t, np.array([0., dif[1], dif[2], 0.]), np.asarray(patch, float), 0., seed)[..., 3]; M[..., 0] += P; M[..., 1] += P * 4.64
     for k, a in enumerate(arcs): lay(M, back(nx, ny, x0, y0, dx, a, t), a, t, dx, k)
     return M
 
