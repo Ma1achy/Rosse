@@ -37,7 +37,7 @@
 
 Ice uses the same function with thick beds, few partings, no streaks.
 
-**Open ground** (`Floor`, `floorAt`). Stones lie in ten size classes from 3.2 m to 4 mm on fixed lattices, so a change of stone size never moves a stone. Washes carry sand and clean gravel; shrubs stand at their margins. Whatever is finer than a pixel is returned as its mean share and mean shade, so the far colour is the near average: stones 0.45 near against 0.49 far, shrubs 0.10 against 0.11, grass 0.05 against 0.06 (DERIVED, test).
+**Open ground** (`Floor`, `floorAt`). Stones lie in ten size classes from 3.2 m to 4 mm on fixed lattices, so a change of stone size never moves a stone. Washes carry sand and clean gravel; shrubs stand at their margins. Whatever is finer than a pixel is returned as its mean share and mean shade, so the far colour is the near average: stones 0.44 near against 0.45 far, shrubs 0.09 against 0.10, grass 0.05 against 0.06 (DERIVED, test).
 
 **Trees** (`Wood`, `stand`, `treeGap`, `canopy`). Spired conifers with drooping tiers, broad crowns of six rounded masses on a stem, low scrub in gaps. Seen from straight above they cover 0.35 for a wanted 0.30 and 0.70 for 0.80 (DERIVED, test). `stand` thins by slope and by patches of many sizes. When a tree cell is under two pixels, the canopy takes over: a share of pixels, patches of other kinds, no single trees. This is a stand-in until `planet-plants` exists; that branch was not on origin.
 
@@ -82,3 +82,84 @@ All SEARCH. The brief asks for full reading; that was **not possible**.
 | Johansen, erosion filter | stripes along the slope add gullies and a ridge map to any height | - | not taken yet: best next step for bare mountain slopes |
 | World Machine, Gaea, Houdini | flow, wear and deposit masks choose the material | - | washes and slope choose; the river solver's own flow map is still unused here |
 | Andersson 2007, Frostbite | material by slope and height in the shader | - | the older way; it is what gave the stripes |
+
+## 6. Rounds
+
+| Round | Three worst faults then | What was done |
+|---|---|---|
+| 0, drafts | blocks like brickwork; walls too slow; shrubs on bare limestone | joints shut and shared between beds; the solid is tested at the ray, not searched per column |
+| 1 | a line where stones begin; near forest thinner than far; black shrubs | smoother fade, near and far shares made equal and tested; larger crowns |
+| 2 | washes like car ruts; rock floating over a crest; torn water on the pools (my own change, taken back) | shallower washes; blocks break back more than they stand out; new pool shores |
+| 3 | flakes on the scree and walls of shrubs; dark line on sharp crests; spots on plateaus | one cause for the first: the bend that hides the cells was so strong that it folded them. Gentler bend, with a test. Slopes by central difference |
+| 4, final | tufts in rows; shrubs growing on Mars (found by drawing 77 pictures small) | clumps of every size; `barren` worlds, with a test |
+
+## 7. Cost
+
+Old and new code run one after the other on the same otherwise idle machine, all 23 views at 480 px wide, one sample a pixel, 4 threads.
+
+| | Old | New | Ratio |
+|---|---|---|---|
+| All 23 views, s | 185 | 304 | 1.6 |
+| Median view | | | 1.2 |
+| `cliffs-canyon`, `terraces-low`, `badlands-low`, `joined-desert` | 31 | 32 | 1.0 |
+| `cliffs-buttes` | 5.4 | 8.7 | 1.6 |
+| `folds-air` | 6.2 | 11.9 | 1.9 |
+| `calving-low` | 3.6 | 11.0 | 3.1 |
+| `hoodoos` | 10.1 | 30.8 | 3.0 |
+| `travertine-low` | 4.4 | 16.5 | 3.7 |
+
+`yardangs-ground` rose 2.6 times, but its camera moved, so that one is not a fair pair. Ice and travertine cost most because past the map's edge the height pyramid is read in nine places, not one, and steps there are short. A 1600 px picture at 4 samples took 2 to 30 minutes.
+
+Work of one call, counted (noise reads / hashes), for a pixel of 2 cm, 30 cm and 3 m on the ground:
+
+| Call | When | 2 cm | 30 cm | 3 m |
+|---|---|---|---|---|
+| `faceOut` | each ray step within a few metres of a wall | 9 / 66 | 5 / 38 | 2 / 0 |
+| `faceNormal` | once a wall hit | 38 / 265 | 22 / 154 | 8 / 0 |
+| `faceTone` | once a wall hit | 7 / 17 | 7 / 8 | 7 / 4 |
+| `floorAt` | each step within 2 m of open ground, and at the hit | 26 / 24 | 12 / 4 | 8 / 0 |
+| `treeGap` | each step below the tree tops | 1 / 13 | - | canopy: 3 / 1 |
+
+Biggest item: `faceNormal`, four full reads of the solid. An analytic gradient would bring it near one. For 60 frames a second none of this should run per pixel: faces and floors belong in baked surface pages, read once, with the solid test kept for walls within some tens of metres.
+
+**Memory:** none. Every pattern is seeded; nothing is stored.
+
+**Settings:** only the reference setting exists. Default and cheap are not built, so the brief's side-by-side of full and cheap is **not done**.
+
+## 8. What still gives it away
+
+1. **Shrubs up close** are height-map domes with ribbed sides (`cinder-ground`, `strato-ground`). They should be solids like the trees.
+2. **Tufts** are small cones, not blades.
+3. **Mountain slopes at middle distance** are smooth and bare (`joined-valley`, `terraces-low`): no gullies or scree tongues.
+4. **Large flutes in the caldera and fjord walls** are in the solved maps, so this material cannot remove them.
+5. **Travertine:** some small basins still have straight, stepped edges where a dry pool meets a full one. The terraces come from level sets, not a growth run.
+6. **Hoodoos** share one bottle-like outline.
+7. **Ice front:** towers still read as upright columns from low down; no fresh blue scars.
+8. **Far walls of the canyon** show pale upright bands, from the slow bends of the cliff line.
+9. **The mirrored country past a map's edge** can be recognised from high up if one looks for it.
+10. **Trees** are shaped but have no leaves or branches, and no wind.
+11. Scree begins at a visible line on the near canyon slope.
+12. **The fire renderer still mixes colours by hand** in red, green and blue; the other two start from spectra.
+
+Checked at small size only, not judged at 1600 px: the other 54 landform views. A few there want attention: `canyon-rim` has a large smooth boulder-like knob, and airless ice worlds print very contrasty.
+
+## 9. What we must build
+
+| Piece | Exists | Missing | Cost | Needed at | Cheapest; better |
+|---|---|---|---|---|---|
+| Faces in the page baker | `face.ts` | WGSL; analytic gradient | table above, once a texel | under 5 km | baked colour and normal; solid test near |
+| Solid test in the march | `solidGap` | hook in the live march next to stones | one `faceOut` a step, near walls only | under about 100 m | none; ledges with shadows |
+| Open ground | `floor.ts` | WGSL; tie washes to the river solver's flow map | table above, once a texel | under 200 m | baked page; stones as solids near |
+| Trees | `forest.ts` | hand over to `planet-plants` | 13 hashes a step under the tree tops | under 2 km | canopy page; crowns as solids |
+| Map edge | `edge.ts` | not needed where maps tile the planet | 2 noise reads | past an edge | - |
+| Exposure | `exposure.ts` | join with `cloud/glow` | closed form | all | - |
+
+Build order: exposure, faces in the baker, open ground in the baker, solid test, trees.
+
+**Next pass:** shrubs as solids; an erosion filter along the slope for bare mountains; analytic gradient; travertine from the grown solver in `landforms-fire`; default and cheap settings; photographs beside each view.
+
+**Downloads to ask for:** network access to en.wikipedia.org, upload.wikimedia.org, iquilezles.org, blog.runevision.com, jcgt.org, hal.science and images-assets.nasa.gov.
+
+## Sources read as search summaries
+
+[Triplanar displacement, Weiss and others 2020](https://diglib.eg.org/handle/10.2312/egs20201016), [Rocky scenery with implicit blocks, Paris and others 2020](https://hal.archives-ouvertes.fr/hal-02926218), [Implicit 3D features, Paris and others 2019](https://hal.archives-ouvertes.fr/hal-02273097), [Arches, Peytavie and others 2009](https://diglib.eg.org/handle/10.2312/CGF.v28i2pp457-467), [Practical real-time hex-tiling, Mikkelsen 2022](https://jcgt.org/published/0011/03/05/paper.pdf), [Histogram-preserving blending, Burley 2019](https://www.jcgt.org/published/0008/04/02/paper.pdf), [Band-limiting, Quilez](https://iquilezles.org/articles/bandlimiting/), [Erosion filter, Johansen](https://blog.runevision.com/2026/03/), [World Machine erosion](https://help.world-machine.com/topic/device-erosion/), [Frostbite terrain, Andersson 2007](https://www.advances.realtimerendering.com/s2007/Andersson-TerrainRendering(Siggraph07)-CourseNotes.pdf), [Joint spacing and bed thickness](https://pure.psu.edu/en/publications/factors-controlling-joint-spacing-in-interbedded-sedimentary-rock/), [Terrace landscapes at hot springs](https://www.nature.com/articles/nphys911.pdf), [Canopy gaps](https://www.nature.com/articles/s41598-020-62878-z.pdf), [Glacier albedo](https://tc.copernicus.org/articles/14/3249/2020/tc-14-3249-2020.pdf), [Salar de Uyuni](https://misr.jpl.nasa.gov/media/documents/bills2007.pdf).
