@@ -1,5 +1,5 @@
 // Ground march, lava as area lights, gas volume lit by lava, sun and sky. One march, one camera; metres, z up; light in linear BT.2020 cd/m2.
-import { bil, mix, quad, rnd, sat, shared, smooth } from './fast.ts';
+import { bil, mix, n3, quad, rnd, sat, shared, smooth } from './fast.ts';
 
 // ---- terrain: nested height grids, finest first, with block maxima to skip empty air
 export interface Grid { n: number; size: number; cx: number; cy: number; h: Float32Array; max: Float32Array; b: number }
@@ -58,7 +58,7 @@ export interface View {
   W: number; H: number; eye: number[]; f: number[]; r: number[]; u: number[]; tan: number; gs: Grid[]; add: number; far: number; planetR: number;
   /** Height with fine detail for a footprint, m. */ height: (x: number, y: number, fp: number) => number;
   /** Outgoing light at a hit. */ shade: (h: Hit, out: Float32Array) => void;
-  sky: (d: number[], out: Float32Array) => void; vols: Vol[]; haze?: { beta: number[]; H: number }; volStep?: number;
+  sky: (d: number[], out: Float32Array) => void; vols: Vol[]; haze?: { beta: number[]; H: number }; volStep?: number; /** Hot air: bends rays by this many radians near the horizon line below `top` m. */ shimmer?: { amp: number; size: number };
 }
 export interface Frame { W: number; H: number; rgb: Float32Array; t: Float32Array; knots: Float32Array; kd: number }
 export const KN = 8;
@@ -88,7 +88,8 @@ export function march(v: View, o: number[], dx: number, dy: number, dz: number, 
 export function rows(v: View, F: Frame, j0: number, j1: number, seed = 1): void {
   const px = 2 * v.tan / F.H, col = new Float32Array(3), bg = new Float32Array(3), h: Hit = { x: 0, y: 0, z: 0, t: 0, fp: 0, nx: 0, ny: 0, nz: 1, dx: 0, dy: 0, dz: 0, r: 0 }, d = [0, 0, 0], W4 = F.W >> 2, H4 = F.H >> 2;
   for (let j = j0; j < j1; j++) for (let i = 0; i < F.W; i++) {
-    COST.rays++; const a = (i + rnd(i, j, seed) - F.W / 2) * px, b = (F.H / 2 - j - rnd(i, j, seed + 7)) * px; let X = v.f[0]! + v.r[0]! * a + v.u[0]! * b, Y = v.f[1]! + v.r[1]! * a + v.u[1]! * b, Z = v.f[2]! + v.r[2]! * a + v.u[2]! * b; const l = 1 / Math.hypot(X, Y, Z); X *= l; Y *= l; Z *= l;
+    COST.rays++; const a = (i + rnd(i, j, seed) - F.W / 2) * px, b = (F.H / 2 - j - rnd(i, j, seed + 7)) * px; let X = v.f[0]! + v.r[0]! * a + v.u[0]! * b, Y = v.f[1]! + v.r[1]! * a + v.u[1]! * b, Z = v.f[2]! + v.r[2]! * a + v.u[2]! * b; if (v.shimmer) { const g = v.shimmer, e = Math.exp(-((b + v.f[2]! / Math.max(0.2, v.u[2]!)) ** 2) / 0.012); X += e * g.amp * n3(a / g.size, b / g.size * 0.6, 3.1); Z += e * g.amp * n3(a / g.size + 9, b / g.size * 0.6, 7.7); }
+    const l = 1 / Math.hypot(X, Y, Z); X *= l; Y *= l; Z *= l;
     const t = march(v, v.eye, X, Y, Z, px * l), q = j * F.W + i; F.t[q] = t; col.fill(0); d[0] = X; d[1] = Y; d[2] = Z;
     if (t < 1e8) {
       h.t = t; h.x = v.eye[0]! + X * t; h.y = v.eye[1]! + Y * t; h.fp = px * l * t; h.z = v.height(h.x, h.y, h.fp); const e = Math.max(h.fp * 0.6, 0.002), gx = (v.height(h.x + e, h.y, h.fp) - v.height(h.x - e, h.y, h.fp)) / (2 * e), gy = (v.height(h.x, h.y + e, h.fp) - v.height(h.x, h.y - e, h.fp)) / (2 * e), n = 1 / Math.sqrt(1 + gx * gx + gy * gy);
