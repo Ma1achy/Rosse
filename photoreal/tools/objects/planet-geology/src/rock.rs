@@ -30,7 +30,7 @@ impl Pile {
     #[inline] pub fn mean(&self, u: f32, w: f32) -> [f32; 3] { let f = |x: f32, k: usize| { let y = (x / RES).clamp(0.0, LONG / RES - 1.0); let i = y as usize; self.sum[i][k] + (self.sum[i + 1][k] - self.sum[i][k]) * (y - i as f32) as f64 }; let w = w.max(2.0 * RES); let (a, b) = ((u - 0.5 * w).max(0.0), (u + 0.5 * w).max(w * 0.5)); let d = ((b - a) / RES) as f64; [((f(b, 0) - f(a, 0)) / d) as f32, ((f(b, 1) - f(a, 1)) / d) as f32, ((f(b, 2) - f(a, 2)) / d) as f32] }
 }
 /// The lie of the pile at a place.
-#[derive(Clone, Copy, Default, Debug)] pub struct Lie { /** height at which depth 0 of the pile stood, m */ pub top: f32, /** depth where beds end and old crystalline rock begins, m */ pub cover: f32, /** where in the long pile this region starts */ pub start: f32, /** share of granite below the beds: over 0 inside a body */ pub pluton: f32, /** coordinate across the grain of the old rock, m */ pub grain: f32 }
+#[derive(Clone, Copy, Default, Debug)] pub struct Lie { /** height at which depth 0 of the pile stood, m */ pub top: f32, /** depth where beds end and old crystalline rock begins, m */ pub cover: f32, /** where in the long pile this region starts */ pub start: f32, /** share of granite below the beds: over 0 inside a body */ pub pluton: f32, /** coordinate across the grain of the old rock, m */ pub grain: f32, /** risen salt */ pub salt: f32 }
 impl Struct {
     /// Folds of the place: rise of a bed above its unfolded height. Spacing 14 km (Fars, 14 +- 3; SEARCH), bending where strong beds buckle over weak ones; thrusts steepen the outer limb.
     pub fn folds(&self, d: V, x: f32, st: f32, dx: f32) -> f32 {
@@ -40,10 +40,10 @@ impl Struct {
     /// Small breaks of flat country: steps along wandering lines, 30 to 250 m, some 20 to 60 km apart.
     pub fn breaks(&self, d: V) -> f32 { let s = self.rc.seed; let v = 2.1 * swell(d, 150.0, s + 520) + 0.05 * swell(d, 9.0, s + 521); let f = v.floor(); let step = |k: f32| ((hash(k as i32, 4, 4, s) & 255) as f32 / 255.0 - 0.5) * 420.0; mix(step(f - 1.0), step(f), smooth(0.0, 0.006, v - f)) }
     pub fn lie(&self, d: V, dx: f32) -> Lie {
-        let s = self.rc.seed; if self.lid.plates == 1 { return Lie { top: self.base(d, 3e4) + 2500.0, cover: 2.0e4, start: 6000.0 + 5000.0 * swell(d, 3000.0, s + 530), pluton: -1.0, grain: 0.0 } }
+        let s = self.rc.seed; if self.lid.plates == 1 { return Lie { top: self.base(d, 3e4) + 2500.0, cover: 2.0e4, start: 6000.0 + 5000.0 * swell(d, 3000.0, s + 530), pluton: -1.0, grain: 0.0, salt: 0.0 } }
         let x = self.rd(&self.fold, d); let st = self.rd(&self.strain, d); let bared = self.rd(&self.bared, d); let cover = self.rd(&self.cover, d); let flat = self.rd(&self.float, d) + self.sea + 170.0 * swell(d, 2600.0, s + 340) + 120.0 * swell(d, 900.0, s + 341); let r = self.rd(&self.rift, d); let o = self.rd(&self.open, d); let g = if r.abs() < 3.5e5 && o > 0.2 { self.graben(d, r, o) } else { 0.0 };
         let p = |f: f64| { let p = d3(d); let k = self.rc.radius / f; [p[0] * k, p[1] * k, p[2] * k] }; let gr = noise(p(3.4e4), s + 540) + 0.4 * noise(p(1.1e4), s + 541) + 0.35 * smooth(0.0, 12.0, st) - 0.5; let tilt = 60.0 * swell(d, 300.0, s + 531) + 90.0 * swell(d, 120.0, s + 532);
-        Lie { top: flat + 260.0 + self.lift(d) + bared + self.folds(d, x, st, dx) + self.breaks(d) + g + tilt, cover, start: 14000.0 + 9000.0 * swell(d, 5200.0, s + 533) , pluton: gr, grain: x * 0.85 + 2600.0 * swell(d, 70.0, s + 534) + 500.0 * swell(d, 14.0, s + 535) }
+        Lie { top: flat + 260.0 + self.lift(d) + bared + self.folds(d, x, st, dx) + self.breaks(d) + g + tilt, cover, start: 14000.0 + 9000.0 * swell(d, 5200.0, s + 533) , pluton: gr, grain: x * 0.85 + 2600.0 * swell(d, 70.0, s + 534) + 500.0 * swell(d, 14.0, s + 535), salt: 0.0 }
     }
 }
 /// A point of rock.
@@ -54,6 +54,7 @@ impl Rocks {
     /// Rock at height z of a place. lava: height of the top of young lava there, or NAN. w: width to average over, m.
     #[inline] pub fn at(&self, l: &Lie, z: f32, w: f32, lava: f32) -> Rock {
         if lava.is_finite() { let u = 3000.0 + (lava - z); let m = self.flows.mean(u, w); let b = self.flows.at(u); return Rock { kind: b.kind, u, flows: true, soft: m[0], tone: m[1], fe: m[2], bed: b.thick, mass: 0.0 } }
+        if l.salt > 0.5 { let v = 900.0 + (z * 0.9 + l.grain * 0.35).rem_euclid(3000.0); let m = self.beds.mean(v, w); return Rock { kind: Kind::Salt, u: v, flows: false, soft: 1.3, tone: 1.3 * m[1], fe: 0.10 + 0.5 * m[2], bed: 3.0, mass: 0.5 } }
         let dep = l.top - z; let u = l.start + dep; if dep < l.cover { let m = self.beds.mean(u, w); let b = self.beds.at(u); Rock { kind: b.kind, u, flows: false, soft: m[0], tone: m[1], fe: m[2], bed: b.thick, mass: 0.0 } }
         else { // the old floor: granite bodies in banded gneiss, the bands standing steep along the grain of the belt
             let g = smooth(0.0, 0.05, l.pluton); let v = (l.grain * 0.93 + dep * 0.37).rem_euclid(LONG - 2000.0); let m = self.beds.mean(v, w.max(2.0) * 1.5); let k = if l.pluton > 0.02 { Kind::Granite } else { Kind::Gneiss }; let mt = &MATS[k as usize]; let b = self.beds.at(v); Rock { kind: k, u: v, flows: false, soft: mt.soft.log2() + 0.35 * (m[0] - 0.3) * (1.0 - g), tone: 0.8 * m[1] * (1.0 - g) - 0.2 * g, fe: mt.fe + 0.1 * m[2] * (1.0 - g), bed: mix(b.thick, 6.0, g), mass: 0.35 + 0.65 * g } }
