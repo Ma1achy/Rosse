@@ -72,6 +72,18 @@ The owner: "remember everything needs to work in the different wavelength / view
 - *Cost:* keep what does not depend on band (shape, state, visibility) apart from what does, so that a change of band only redoes the light. Say what a band switch redoes.
 - *Tests:* the visible band gives the same picture whether it is reached alone or as part of the full range; reflected plus absorbed light equals what arrives; emission follows temperature.
 
+### Heat is one law (owner's direction, 23 December)
+
+The owner, first of accretion discs: "use realistic colours based on the actual black body temperature of the disk and Doppler/ relativistic effects"; then of stars: "that's how stars should work"; then: "Same with anything that does IR etc. actual black body spectra/ heat".
+
+- *One function.* Everything warm emits `emissivity(wavelength) x B(wavelength, T)`, with the true Planck law and the thing's own temperature: stars, discs, dust, rock, lava, sea, ice, leaves, animals, cloud, air, rings, the microwave background. No infrared tint, ramp or colour map standing in for heat; a false-colour palette may only be chosen for the display, and is labelled.
+- *Temperature has a cause:* light taken in against heat given out, plus conduction, evaporation, wind, body heat or inner heat. Store T, and keep its lag through the day.
+- *What a pure black body gets wrong.* Emissivity equals absorption at the same wavelength (Kirchhoff), so silicate, ice and gas bands show. Use measured or model spectra where they exist (stars, gases, minerals), a black body elsewhere. Smallest dust grains are heated in flashes by single photons and have no one temperature: use the published dust emission model, not one black body.
+- *Not heat:* spectral lines, starlight reflected or scattered, synchrotron, aurora, living light. Keep them as separate terms with their own causes.
+- *Motion and gravity:* a black body at T seen with shift g is a black body at g x T, with I/nu^3 kept. One shared g for every object; no separate beaming factor.
+- *Colour:* the camera look may compress brightness. It does not repaint the hue of hot things.
+- *Tests:* total emission equals emissivity x sigma T^4; energy in equals energy out over a day for a surface in balance; a surface in an enclosure at its own temperature disappears; the visible glow of rock starts near 800 K and is not switched on by hand.
+
 ## One universe, one path
 
 The owner has decided: the live engine is rebuilt around one seeded universe, and the single-galaxy path is deleted, with no alternative code paths. Read `photoreal/docs/universe-architecture.md` before you write anything that is meant for the live renderer. In short:
