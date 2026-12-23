@@ -172,3 +172,19 @@ The owner asked for better animation of everything. A still that looks right and
 - Judge a clip frame by frame and at full speed, at least 24 frames a second, and look for sliding, popping, stiffness, repeats and jitter. Send a clip with every moving thing.
 
 **If your job is motion:** the shared motion system is yours. Others call it and do not write a second one.
+
+## Imagined worlds: learn from Subnautica, then invent
+
+The owner: "Take more inspiration from say Subnautica but also come up with your own ideas also."
+
+Learn what makes that world hold, on land and in the air as well as in water, and do not copy its creatures, plants, names or places:
+
+- Every region is known at a glance by its shapes, light and colour, and one region gives way to the next over real distance and depth.
+- Scale: small busy life close by, middle-sized life around it, and now and then something vast, half seen, far off.
+- Mystery: haze, dark, drop-offs, openings and lights that make you want to go on. Not everything is shown at once.
+- Landmarks you can steer by: a giant growth, an arch, a trench, a glow on the horizon.
+- Life that belongs to its place and to other life: grazers on a certain plant, cleaners on a giant, hunters at an edge, hiding places, eggs, bones, tracks.
+- Light as a signal: living light with a use, brighter as daylight fails.
+- A day and a night that are different places.
+
+Then go further than any game: at least half the ideas in your job must be your own, starting from a physical or living cause and followed to where it leads. Write each idea down in a line, with its cause, and say which ones you kept.
