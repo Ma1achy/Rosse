@@ -124,9 +124,13 @@ pub fn core(s: &Storm, d: V, radius: f64, tx: f32, hours: f64) -> Option<Core> {
     // the bare ring between shield and outer bands, and gaps along the bands
     o.ice = (46.0 * dense * dense + 2.6 * veil * (0.55 * bands).exp()) * smooth(0.55, 0.9, face);
     let mut zs = 16.3 - 0.36 * (x - 1.5).max(0.0) + 0.25 * stri * (0.35 + 0.65 * smooth(1.2, 3.0, x)) * smooth(-0.9, 1.0, big + 0.4) + 0.35 * bands.clamp(-1.0, 1.0) * smooth(1.5, 3.5, x) + 0.22 * fib * comb;
+    // cell walls are ragged: the place of reading is stirred at sizes down to the texel
+    let (px, py) = (r * (th - slow).cos(), r * (th - slow).sin());
+    let stir = |k: u32| { let mut v = 0f32; for (i, l) in [13.0f32, 6.0, 2.8, 1.3, 0.6].into_iter().enumerate() { if seen(l * 0.6) > 0.0 { v += 0.13 * l * seen(l * 0.6) * plane(px, py, l, 2.9 + 0.4 * i as f32, sd + 100 + 7 * k + i as u32) } } v };
+    let (qr, qt) = (stir(0), stir(1));
     // the canopy near the wall is made of tops that boil up and flatten
-    let boil = { let mut b = 0f32; for (i, l) in [26.0f32, 12.0, 5.5, 2.6].into_iter().enumerate() { let v = seen(l * 0.45); if v > 0.0 { let (a, _, _) = worley([(sx / l) as f64, (sy / l) as f64, 0.37 * i as f64], sd + 55 + i as u32); b += [0.5, 0.5, 0.42, 0.3][i] * v * (0.52 - a) * 3.0 } } b };
-    zs += 0.34 * boil * (1.0 - smooth(3.0, 6.5, x - 0.9 * bands));
+    let boil = { let mut b = 0f32; for (i, l) in [26.0f32, 12.0, 5.5, 2.6].into_iter().enumerate() { let v = seen(l * 0.45); if v > 0.0 { let (a, _, _) = worley([((sx + qr) / l) as f64, ((sy + qt) / l) as f64, 0.37 * i as f64], sd + 55 + i as u32); b += [0.5, 0.5, 0.42, 0.3][i] * v * (0.52 - a) * 3.0 } } b };
+    zs += 0.30 * boil * (0.35 + 0.65 * smooth(-0.8, 0.9, big + 0.7 * bands)) * (1.0 - smooth(3.0, 6.5, x - 0.9 * bands));
 
     // ---- cells: rings of them, large ones inside, small ones outside; they join where the band is strong
     let fill = (0.62 * bands + 0.55 * lop + 0.10 - 0.055 * (x - 4.0).max(0.0)).clamp(-1.5, 1.4);
@@ -136,7 +140,7 @@ pub fn core(s: &Storm, d: V, radius: f64, tx: f32, hours: f64) -> Option<Core> {
         let v = seen(w * 0.45); if v <= 0.0 { continue }
         // which sizes live here: the largest only near the core
         let here = [1.0 - smooth(5.0, 11.0, x), 1.0 - smooth(9.0, 17.0, x), 1.0, 1.0][i];
-        ringcells(s, r, th, w, hours, life, sd + 60 + i as u32, |dr, dt, h, k| {
+        ringcells(s, r, th, w, hours, life, sd + 60 + i as u32, |dr, dt, h, k| { let (dr, dt) = (dr + qr, dt + qt);
             let a = (h & 255) as f32 / 255.0; let b = (h >> 8 & 255) as f32 / 255.0; let c = (h >> 16 & 255) as f32 / 255.0;
             let p = [0.62f32, 0.75, 0.80, 0.72][i] * here * smooth(-0.30, 0.95, fill + 0.12 * i as f32); let g = smooth(0.0, 0.22, p - a) * k;
             if g <= 0.0 { return }
@@ -151,14 +155,14 @@ pub fn core(s: &Storm, d: V, radius: f64, tx: f32, hours: f64) -> Option<Core> {
     // towers that push through the shield: in the wall, and along one strong band
     for (i, w) in [(0u32, 17.0f32), (1, 8.5), (2, 4.2)] {
         let v = seen(w * 0.4); if v <= 0.0 { continue }
-        ringcells(s, r, th, w, hours, [1.6, 1.0, 0.7][i as usize], sd + 80 + i, |dr, dt, h, k| {
+        ringcells(s, r, th, w, hours, [1.6, 1.0, 0.7][i as usize], sd + 80 + i, |dr, dt, h, k| { let (dr, dt) = (dr + qr, dt + qt);
             let a = (h & 255) as f32 / 255.0; let b = (h >> 8 & 255) as f32 / 255.0;
             let wall = (-((x - 1.55) / 0.55).powi(2)).exp(); let arm = smooth(0.25, 1.1, bands + 0.6 * lop) * (1.0 - smooth(3.5, 6.0, x));
             let p = (0.42 * wall * (1.0 + 1.2 * lop) + 0.40 * arm) * [0.8, 1.0, 1.1][i as usize]; let g = smooth(0.0, 0.2, p - a) * k; if g <= 0.0 { return }
             let rad = w * (0.26 + 0.24 * b); let (z, _) = clump(h, dr, dt, rad, 9, 1.4); if z > 0.0 { over = over.max(v * g * z.powf(1.3) * [1.5, 1.05, 0.6][i as usize] * (0.6 + 0.6 * b)); }
         });
     }
-    zs += over;
+    zs += over * (1.0 + 0.45 * boil).max(0.2);
     // cloud between the cells of a strong band: layers of middle height, thin at the rims
     let strat = soft(0.75 * bands + 0.45 * lop + 0.22 * stri - 0.10 - 0.06 * (x - 5.0).max(0.0), 0.02) * far;
     let body = (1.0 - smooth(3.2, 6.8, x - 0.8 * bands - 0.35 * stri)).max(0.0);

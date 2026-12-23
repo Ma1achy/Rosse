@@ -1,4 +1,4 @@
-mod m; mod gcm; mod noise; mod weather; mod clouds; mod cyclone; mod render; mod views; #[cfg(test)] mod tests;
+mod m; mod gcm; mod noise; mod weather; mod clouds; mod cyclone; mod sunvol; mod render; mod views; #[cfg(test)] mod tests;
 use gcm::*;
 fn readf(p: &str) -> Vec<f32> { std::fs::read(p).unwrap_or_else(|e| panic!("{p}: {e}")).chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() }
 pub fn writef(p: &str, d: &[f32]) { let b: Vec<u8> = d.iter().flat_map(|x| x.to_le_bytes()).collect(); std::fs::write(p, b).unwrap() }

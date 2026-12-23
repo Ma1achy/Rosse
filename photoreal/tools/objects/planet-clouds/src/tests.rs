@@ -20,6 +20,7 @@ fn keeps_light(name: &str, set: &[(usize, f32)], tol: f32) {
 }
 #[test] fn light_is_kept_cumulus() { keeps_light("trade cumulus", &[], 0.12) }
 #[test] fn light_is_kept_sheet() { keeps_light("sheet", &[(ch::LTS, 23.0), (ch::OM, 0.05), (ch::RH + 1, 0.4), (ch::TS, 289.0)], 0.12) }
+#[test] fn light_is_kept_breaking_sheet() { keeps_light("breaking sheet", &[(ch::LTS, 19.0), (ch::OM, 0.05), (ch::RH, 0.8), (ch::RH + 1, 0.4), (ch::TS, 288.0)], 0.15) }
 #[test] fn light_is_kept_open_cells() { keeps_light("cold air", &[(ch::DT, 9.0), (ch::UL, 13.0), (ch::TS, 280.0)], 0.12) }
 #[test] fn light_is_kept_storms() { keeps_light("storms", &[(ch::CR, 12.0), (ch::RH + 1, 0.9), (ch::RH + 2, 0.7), (ch::TS, 301.0)], 0.15) }
 #[test] fn light_is_kept_front() { keeps_light("front", &[(ch::W + 1, 0.3), (ch::W + 2, 0.2), (ch::RH + 1, 0.95), (ch::RH + 2, 0.9), (ch::RH + 3, 0.9), (ch::TS, 281.0)], 0.12) }
