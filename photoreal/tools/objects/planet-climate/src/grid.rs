@@ -43,8 +43,12 @@ impl Grid {
     }
     pub fn back(&self, i: usize, j: usize) -> usize { self.nb[j].iter().position(|&k| k as usize == i).expect("neighbours know each other") }
     #[inline(always)] pub fn cell(&self, d: V) -> usize { let (f, u, v) = place(d); let n = self.n; let q = |t: f32| ((t * n as f32) as usize).min(n - 1); f * n * n + q(v) * n + q(u) }
-    /// Slope of a field, per radian.
-    pub fn grad(&self, a: &[f32], i: usize) -> V { let mut g = [0.0; 3]; for q in 0..4 { let j = self.nb[i][q] as usize; g = mad(g, self.nrm[i][q], 0.5 * (a[j] - a[i]) * self.el[i][q]); } scale(g, 1.0 / self.area[i]) }
+    /// Slope of a field, per radian: the plane that best fits the four neighbours. Exact for a plane on any skewed cell, so sector edges do not show.
+    pub fn grad(&self, a: &[f32], i: usize) -> V { let d = self.dir[i]; let e = self.nrm[i][1]; let e = unit(mad(e, d, -dot(e, d))); let f = cross(d, e); let (mut xx, mut xy, mut yy, mut x, mut y) = (0.0, 0.0, 0.0, 0.0, 0.0); for q in 0..4 { let j = self.nb[i][q] as usize; let p = sub(self.dir[j], d); let (u, v) = (dot(p, e), dot(p, f)); let w = a[j] - a[i]; xx += u * u; xy += u * v; yy += v * v; x += u * w; y += v * w; } let det = 1.0 / (xx * yy - xy * xy); mad(scale(e, (x * yy - y * xy) * det), f, (y * xx - x * xy) * det) }
+    /// What a plain exchange between centres misses where cells are not square: for each cell, the sum over its edges of strength times edge length times
+    /// slope along (edge normal less the line between centres). Equal and opposite on the two sides, so it moves things and makes none.
+    pub fn skew(&self, a: &[f32], w: &[[f32; 4]]) -> Vec<f32> { let mut g = vec![[0f32; 3]; self.c]; let gp = P(g.as_mut_ptr() as *mut f32); let b = self.n * self.n / 4; par(self.c / b, |k| for i in k * b..(k + 1) * b { gp.slice(3 * i, 3).copy_from_slice(&self.grad(a, i)) }); let mut o = vec![0f32; self.c]; let g = &g;
+        self.each(|i, x| { let mut s = 0.0; for q in 0..4 { let j = self.nb[i][q] as usize; let (lo, hi, sg) = if i < j { (i, j, 1.0) } else { (j, i, -1.0) }; let t = unit(sub(self.dir[hi], self.dir[lo])); let n = scale(self.nrm[i][q], sg); let m = sub(n, t); s += sg * w[i][q] / self.geo[i][q] * self.el[i][q] * 0.5 * dot([g[lo][0] + g[hi][0], g[lo][1] + g[hi][1], g[lo][2] + g[hi][2]], m); } x[0] = s; }, P(o.as_mut_ptr())); o }
     /// Smooth reading at any direction: bilinear between cell centres, with cells past a sector edge taken from the next sector.
     #[inline] pub fn read(&self, a: &[f32], d: V) -> f32 { let (k, w) = self.four(d); a[k[0]] * w[0] + a[k[1]] * w[1] + a[k[2]] * w[2] + a[k[3]] * w[3] }
     pub fn four(&self, d: V) -> ([usize; 4], [f32; 4]) {

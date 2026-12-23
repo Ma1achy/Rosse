@@ -1,5 +1,5 @@
 #![allow(clippy::needless_range_loop)]
-mod climate; mod grid; mod m; mod noise; mod record; mod rivers;
+mod climate; mod grid; mod life; mod m; mod maps; mod optics; mod noise; mod planet; mod record; mod rivers;
 use climate::*; use record::*;
 fn rd(p: &str) -> Vec<f32> { std::fs::read(p).unwrap_or_else(|e| panic!("{p}: {e}")).chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() }
 fn wr(p: &str, a: &[f32]) { let b: Vec<u8> = a.iter().flat_map(|x| x.to_le_bytes()).collect(); std::fs::write(p, b).unwrap() }
@@ -13,11 +13,17 @@ fn main() {
             let y: usize = opt("--years", "0").parse().unwrap(); let cl = if y > 0 { let mut c = Climate::new(w, n, h, depth, sea); c.run_all(y); c } else { Climate::quick(w, n, h, depth, sea) }; let o = opt("--out", "out"); std::fs::create_dir_all(&o).unwrap(); dump(&cl, &o);
             // rivers on the finer land, if it is given
             let fine = opt("--land", ""); if !fine.is_empty() { let t = std::time::Instant::now(); let raw = rd(&fine); let c = raw.len() / 2; let n = ((c / 6) as f64).sqrt() as usize; let r = rivers::Rivers::new(&cl, n, &raw[..c]); for (k, v) in [("q", &r.q), ("qc", &r.qc), ("qs", &r.qs), ("lake", &r.lake), ("salt", &r.salt), ("level", &r.level)] { wr(&format!("{o}/{k}.f32"), v) } let w = &r.count; println!("rivers, 1000 km3 a year | handed over {:.2} = to the sea {:.2} + dried in lakes {:.2} (difference {:.1e}); largest mouth {:.0} m3/s; lakes {:.2} % and closed basins {:.1} % of land; {:.2} s", w.given, w.to_sea, w.lakes, w.given - w.to_sea - w.lakes, w.largest, 100.0 * w.lake_area / w.land_area, 100.0 * w.closed_area / w.land_area, t.elapsed().as_secs_f64()); } }
+        // sheet WORLD --land FILE --n CLIMATE_CELLS --out PREFIX --w WIDTH --month M : cover maps and shares of land
+        "sheet" => { let pl = load(&a[2], &opt("--land", ""), opt("--n", "128").parse().unwrap()); let t = std::time::Instant::now(); let f = maps::flat(&pl, opt("--w", "1440").parse().unwrap(), opt("--month", "3.5").parse().unwrap()); println!("cover map {:.1} s", t.elapsed().as_secs_f64()); let o = opt("--out", "out/sheet"); let mut b = vec![]; for p in &f.px { for k in 0..3 { b.push(optics::srgb(p[k] * 1.6)) } } ppm(&format!("{o}.ppm"), f.w, &b); std::fs::write(format!("{o}.word"), &f.word).unwrap(); for (i, s) in f.share.iter().enumerate() { println!("  {:28} {:5.1} %", life::WORDS[i], 100.0 * s) }
+            let v: Vec<f32> = f.cover.iter().flat_map(|c| [c.tree, c.shrub, c.herb, c.moss, c.snow, c.ice, c.char_, c.npp, c.fire, c.tall, c.soil, c.wet, c.needle, c.leaf, c.green, c.temp]).collect(); wr(&format!("{o}.cover"), &v); }
         // record WORLD : what the land maker needs, as JSON
         "record" => { let r = world(&a[2]); println!("{{\"name\":\"{}\",\"seed\":{},\"radius\":{},\"g\":{},\"sea\":{},\"land\":{},\"tilt\":{},\"lapse\":{}}}", r.name, r.seed, r.radius, r.g, r.sea, r.land, r.tilt, r.lapse()); }
         x => panic!("unknown command {x}"),
     }
 }
+fn ppm(p: &str, w: usize, b: &[u8]) { let mut o = format!("P6\n{} {}\n255\n", w, b.len() / 3 / w).into_bytes(); o.extend_from_slice(b); std::fs::write(p, o).unwrap() }
+/// The whole chain for one world whose land is made: climate, rivers, and the reader over them.
+fn load(name: &str, land: &str, n: usize) -> planet::Planet { let w = world(name); let raw = rd(land); let c = raw.len() / 2; let ln = ((c / 6) as f64).sqrt() as usize; let cr = coarser(raw.clone(), n); let k = 6 * n * n; let sea: Vec<f32> = cr[k..].iter().map(|s| if *s > 0.5 { 1.0 } else { 0.0 }).collect(); let h = (0..k).map(|i| if sea[i] > 0.5 { 0.0 } else { cr[i].max(0.0) }).collect(); let depth = cr[..k].iter().map(|x| (-x).max(0.0)).collect(); let cl = Climate::quick(w, n, h, depth, sea); planet::Planet::new(cl, ln, raw[..c].to_vec()) }
 fn dump(cl: &Climate, o: &str) {
     let all = |v: &Vec<Vec<f32>>| v.concat(); for (n, f) in [("t", &cl.t), ("rain", &cl.rain), ("evap", &cl.evap), ("pet", &cl.pet), ("vap", &cl.vap), ("snow", &cl.snow), ("soil", &cl.soil), ("cloud", &cl.cloud), ("hum", &cl.hum), ("run", &cl.run)] { wr(&format!("{o}/{n}.f32"), &all(f)) }
     let w: Vec<f32> = cl.wind.iter().flatten().flatten().cloned().collect(); wr(&format!("{o}/wind.f32"), &w); wr(&format!("{o}/cur.f32"), &cl.cur.iter().flatten().cloned().collect::<Vec<_>>()); wr(&format!("{o}/rise.f32"), &cl.rise); wr(&format!("{o}/h.f32"), &cl.h); wr(&format!("{o}/sea.f32"), &cl.sea); wr(&format!("{o}/ice.f32"), &cl.ice); wr(&format!("{o}/area.f32"), &cl.g.area); wr(&format!("{o}/dir.f32"), &cl.g.dir.iter().flatten().cloned().collect::<Vec<_>>());
