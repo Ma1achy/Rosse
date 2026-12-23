@@ -32,7 +32,7 @@ else if (cmd === 'views') { const { stills } = await import('./journey'); stills
 else if (cmd === 'clip') { const { clip } = await import('./journey'); clip(load(a[0]!), a[1]!, +a[2]!, +a[3]!, +a[4]!, [+(a[5] ?? 640), +(a[6] ?? 400)], +(a[7] ?? 1)); }     // clip GAL OUT frames from to [w h step]
 else if (cmd === 'stand') {                     // the best standing place within 40 km of the home address: low, open in front, a peak under the nebula
   const { heightAt } = await import('../planet-surfaces/height'), { resolve, latlon } = await import('./address'), { HOME, TARGET } = await import('./journey'), { regions } = load(a[0]!), { eastNorth, skyAt, altAz } = await import('./site');
-  const p = resolve(a[2] ?? HOME), w = p.system.world, u0 = latlon(p.lat, p.lon), day = 2 * Math.PI / p.system.planets[p.system.home]!.spin, T = +(a[1] ?? 20893259.8), res: { s: number; t: string }[] = [];
+  const p = resolve(a[2] ?? HOME), w = p.system.world, u0 = latlon(p.lat, p.lon), day = 2 * Math.PI / p.system.planets[p.system.home]!.spin, T = +(a[1] ?? 20893259.8), res: { s: number; t: string; u: V3; az: number; al: number }[] = [], seen = new Set<string>();
   const step = (u: V3, x: number, y: number): V3 => { const [e, n] = eastNorth(u), v = u.map((q, i) => q + (e[i]! * x + n[i]! * y) / w.R) as V3, l = Math.hypot(...v); return v.map(q => q / l) as V3; };
   const N = 41, G = 2000, H = new Float64Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = heightAt(w, step(u0, (i - 20) * G, (j - 20) * G), 700).h;
   const at = (x: number, y: number) => { const X = Math.min(39.99, Math.max(0, x / G + 20)), Y = Math.min(39.99, Math.max(0, y / G + 20)), i = X | 0, j = Y | 0, f = X - i, g = Y - j; return (H[j * N + i]! * (1 - f) + H[j * N + i + 1]! * f) * (1 - g) + (H[j * N + N + i]! * (1 - f) + H[j * N + N + i + 1]! * f) * g; };
@@ -41,10 +41,16 @@ else if (cmd === 'stand') {                     // the best standing place withi
     const c = Math.cos(az / 57.29578), q = Math.sin(az / 57.29578);
     for (let y = -26e3; y <= 26e3; y += 1000) for (let x = -26e3; x <= 26e3; x += 1000) {
       const h = at(x, y); if (h < 5) continue; let top = 0, pk = 0, near = -9, dist = 0; for (let r = 1000; r < 32e3; r += 1000) { const z = at(x + q * r, y + c * r), e = Math.atan((z - h - r * r / 2 / w.R) / r) * 57.3; if (r <= 4000) near = Math.max(near, e); if (e > top) { top = e; pk = z; dist = r; } }
-      if (near > 1.2 || dist < 9000) continue; const s = top - 0.12 * Math.abs(al - top - 10) - 0.4 * Math.max(near, 0) - h / 2500; if (s > (res[0]?.s ?? -99) - 0.6) { const v = step(u0, x, y); res.push({ s, t: `score ${s.toFixed(2)} @${(Math.asin(v[2]) * 57.29578).toFixed(4)},${(Math.atan2(v[1], v[0]) * 57.29578).toFixed(4)} t ${t.toFixed(0)} h ${h.toFixed(0)} peak ${pk.toFixed(0)} at ${dist} elev ${top.toFixed(1)} near ${near.toFixed(1)} nebula ${al.toFixed(1)}/${az.toFixed(0)}` }); res.sort((a, b) => b.s - a.s); res.length = Math.min(res.length, 12); }
+      if (near > 1.2 || dist < 9000) continue; const s = top - 0.12 * Math.abs(al - top - 10) - 0.4 * Math.max(near, 0) - h / 2500; if (s > (res[0]?.s ?? -99) - 5 && !seen.has(`${x},${y}`)) { seen.add(`${x},${y}`); const v = step(u0, x, y); res.push({ s, u: v, az, al, t: `score ${s.toFixed(2)} @${(Math.asin(v[2]) * 57.29578).toFixed(4)},${(Math.atan2(v[1], v[0]) * 57.29578).toFixed(4)} t ${t.toFixed(0)} h ${h.toFixed(0)} peak ${pk.toFixed(0)} at ${dist} elev ${top.toFixed(1)} near ${near.toFixed(1)} nebula ${al.toFixed(1)}/${az.toFixed(0)}` }); res.sort((a, b) => b.s - a.s); res.length = Math.min(res.length, 4000); }
     }
   }
-  for (const r of res) console.log(r.t);
+  // the walker's own ground, on 40 m texels: level underfoot, open in front, and the nebula clear of the ridge
+  const fine = (u: V3, az: number, d: number, tx: number) => heightAt(w, step(u, d * Math.sin(az / 57.29578), d * Math.cos(az / 57.29578)), tx).h, m = new Float64Array(8), { macro } = await import('../planet-surfaces/worlds'); let shown = 0;
+  for (const r of res.slice(0, 260)) {
+    const h = fine(r.u, 0, 0, 40), s1 = Math.hypot(fine(r.u, 0, 60, 40) - fine(r.u, 180, 60, 40), fine(r.u, 90, 60, 40) - fine(r.u, 270, 60, 40)) / 120; if (s1 > 0.14 || h < 5) continue;
+    let near = -9, bad = false, sky = 0; for (const o of [-22, -11, 0, 11, 22]) for (const d of [80, 200, 450, 900, 1800, 3500, 6000, 9000, 13000]) { const e = Math.atan((fine(r.u, r.az + o, d, Math.max(40, d / 20)) - h) / d) * 57.3; if (d <= 1800) near = Math.max(near, e); else if (o === 0) sky = Math.max(sky, e); } bad = near > 5 || r.al < sky + 4; if (bad) continue;
+    macro(w, r.u, m); console.log(r.t, `| slope ${s1.toFixed(2)} near ${near.toFixed(1)} skyline ${sky.toFixed(1)} rain ${m[3]!.toFixed(2)} T ${(m[2]! - 273).toFixed(0)}`); if (++shown >= 6) break;
+  }
 }
 else if (cmd === 'light') {                     // light GAL OUT: the nebula from many distances, for measure.py
   const { writeShot } = await import('./shots'), { line, along, kit, TARGET } = await import('./journey'), { lookAt } = await import('./shots'), d = load(a[0]!), k = kit(d, a[1]!), l = line(k), r = d.regions[TARGET]!;

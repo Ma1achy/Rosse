@@ -10,9 +10,9 @@ import type { V3 } from './galaxy';
 import { unit } from '../planet-surfaces/core';
 import type { Region } from './shots';
 
-export const HOME = 'OW1:4711/13.467.-227.-9.13/2@-27.3121,14.7540', TARGET = 284, NIGHT = 26639803;
+export const HOME = 'OW1:4711/15.467.-227.-9.9/2@-28.0753,85.9366', TARGET = 284, NIGHT = 18909475;
 /** The mountain of the pictures: the highest summit of the range under the nebula. */
-export const PEAK = { az: 125, d: 13800 };
+export const PEAK = { az: 213, d: 16200 };
 const RAD = Math.PI / 180;
 export function kit(d: { tables: Float32Array; regions: Region[] }, dir: string): Kit { mkdirSync(dir, { recursive: true }); return { place: resolve(HOME), ...d, target: TARGET, dir }; }
 /** First time after NIGHT when the star stands at this height (degrees) at the site, rising or setting. */
@@ -24,7 +24,7 @@ export function cameras(k: Kit): Record<string, () => Camera> {
   const u = latlon(k.place.lat, k.place.lon), sky = skyAt(k.place.galaxy, k.place.system, NIGHT, k.regions[TARGET]!.centre), [alt, az] = altAz(u, sky.target);
   const size: [number, number] = [1600, 1000], day = whenSun(k, 27, false), R = k.place.system.world.R, b = bodyFrame(k.place.system, day), to = heading(u, PEAK.az, 0), peak = unit(u.map((x, i) => x + to[i]! * PEAK.d / R) as V3);
   // the same peak from `h` metres up and `back` metres short of it
-  const pos = (h: number, back: number): V3 => { const f = heading(peak, PEAK.az, 0), q = unit(peak.map((x, i) => x * Math.cos(back / R) - f[i]! * Math.sin(back / R)) as V3); return q.map(x => x * (R + h)) as V3; }, up = (h: number, back: number) => at(b, pos(h, back)), aim = (h: number, back: number): V3 => { const p = pos(h, back); return unit(peak.map((x, i) => x * (R + 4300) - p[i]!) as V3); };
+  const pos = (h: number, back: number): V3 => { const f = heading(peak, PEAK.az, 0), q = unit(peak.map((x, i) => x * Math.cos(back / R) - f[i]! * Math.sin(back / R)) as V3); return q.map(x => x * (R + h)) as V3; }, up = (h: number, back: number) => at(b, pos(h, back)), aim = (h: number, back: number): V3 => { const p = pos(h, back); return unit(peak.map((x, i) => x * (R + 3600) - p[i]!) as V3); };
   return {
     night: () => ({ name: 'night', eye: over(k, NIGHT, 1.7), fwd: heading(u, az - 4, alt - 1), up: u, fov: 48 * RAD, t: NIGHT, size, mag: 9 }),
     standing: () => ({ name: 'standing', eye: over(k, day, 1.7), fwd: heading(u, az - 4, 8), up: u, fov: 48 * RAD, t: day, size }),
