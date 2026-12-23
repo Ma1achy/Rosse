@@ -35,7 +35,8 @@ def channel(kind):
     """ln of the three-channel brightness of a blackbody against ln T. 'eye': cd/m2 in linear Rec.709. Others: mean I_nu
     in three equal log parts of the band, softest first. 'total': all light."""
     t = np.exp(np.linspace(LT0, LT1, 2048))
-    if kind == 'eye': c = U.rgb_of(U.blackbody_xyz(t))
+    if kind == 'xeye': c = U.rgb_of(U.blackbody_xyz(np.maximum(t / 1000, 300.))) * np.exp(np.minimum(t / 3e5 - 1, 0) * 40)[:, None]     # X-rays for the eye: every photon's energy divided by 1000, so 1.8 to 3.1 keV fills the visible range
+    elif kind == 'eye': c = U.rgb_of(U.blackbody_xyz(t))
     elif kind == 'total': c = np.repeat((U.SIGMA * t**4 / np.pi)[:, None], 3, 1)
     else:
         e = np.geomspace(*BANDS[kind], 25); b = U.planck_nu(e[None] * U.KEV / 1e3 / U.H, t[:, None]); c = np.stack([b[:, k * 8:k * 8 + 9].mean(1) for k in range(3)], 1)
@@ -44,10 +45,11 @@ def channel(kind):
 
 class Disc:
     def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=None, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
-                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14.):
+                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14., thin=1.):
         """loss: a wind takes gas off on the way in, so the inflow outside rloss is lam (r/rloss)^loss and T falls as r^-(3-loss)/4, not r^-3/4.
         gap: opacity left, as a share, where gas is too cool for free electrons and too hot for dust (0: opacity does not follow temperature).
         soft: how fast gas thins past the start of the rim, e^(-soft (1-x)^2); small is a long soft end.
+        thin: column falls as r^-thin outside 20 GM/c^2; a disc 1e5 GM/c^2 wide needs about .25 to stay opaque to its edge, as real ones are.
         sig_t: spread of ln T, one number or (inside 10, outside 40 GM/c^2)."""
         if h is None: h = .095 * (max(lam, .003) / .01)**.3       # photosphere height over radius 0.11 at 1% of Eddington, 0.19 at 3%, 0.55 at 100% (Schnittman 2013), a slow law through them
         s.m, s.lam, s.a, s.rout, s.feed, s.wind = m, lam, a, rout, feed, wind; ri = s.ri = float(RY.isco(a)); s.rh = 1 + math.sqrt(1 - a * a)
@@ -58,7 +60,7 @@ class Disc:
         st = sig_t if np.ndim(sig_t) == 0 else sig_t[0] + (sig_t[1] - sig_t[0]) * np.clip(np.log(r / 10) / math.log(4), 0, 1)
         hr = h * (np.maximum(r, ri) / 20)**flare; hr = np.where(r < ri, hr * (r / ri)**.5, hr); sink = np.clip((r / rout - .25) / .9, 0, 1); H = s.H = hr * r * hin * (1 - .72 * sink * sink * (3 - 2 * sink))
         # column: slow drift outside, stretched by the fall itself inside, so mass flows in at one rate
-        tau_r = tau * (np.maximum(r, ri) / 20)**np.where(r > 20, -1., -.25) * (1 - .7 * np.exp(-np.clip((r - ri) / ri, 0, None) / .35)); tri = np.interp(ri, r, tau_r); fall = 2 * lam / (D.efficiency(a) + deta)     # mass flow: electron-scattering depth = 2 (lam/eta) / (r u^r), DERIVED. At low rates the falling gas is clear
+        tau_r = tau * (np.maximum(r, ri) / 20)**np.where(r > 20, -thin, -.25) * (1 - .7 * np.exp(-np.clip((r - ri) / ri, 0, None) / .35)); tri = np.interp(ri, r, tau_r); fall = 2 * lam / (D.efficiency(a) + deta)     # mass flow: electron-scattering depth = 2 (lam/eta) / (r u^r), DERIVED. At low rates the falling gas is clear
         ur = np.array([max(-G.velocity(q, 0., a, ri, 0., 0., 0.)[1], 0.) if q < ri else 0. for q in r])
         tau_r = np.where(r < ri, fall / (r * ur + fall / tri), tau_r)
         edge = 1 / (1 + np.exp(np.clip((r - rout * 1.25) / (taper * rout) * 4, -50, 50))); s.tau = tau_r * edge
