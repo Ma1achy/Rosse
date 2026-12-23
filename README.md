@@ -15,4 +15,6 @@ Drawn by `photoreal/tools/objects/planet-clouds/sheets3.sh` on branch `cloud/pla
 | `glory.png` | the ring round the point opposite the Sun, from drop phase tables |
 | `rain.png` | under a thunderstorm, Sun behind. A faint red patch of rainbow right of the middle, just above the sea. Boxy gaps between towers are a fault |
 | `storm-day.png`, `storm-night.png` | the same thunderstorm from the side; at night with three flashes and a full moon |
+| `hurricane-turning.mp4` | 3.6 hours in 9.9 seconds. 120 drawn frames, doubled by following motion |
+| `cumulus-growing.mp4` | 36 minutes in 9.9 seconds, the camera drifting with the clouds; made the same way |
 | `rounds/` | small pictures from each round, r1 to r9 |
