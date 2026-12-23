@@ -13,8 +13,11 @@ def psf(n, px, strength):
     steradian beyond a tenth of a degree (PRIOR), joined to a small soft core. Same law for sun, sky and snow."""
     y, x = np.indices((n, n)) - n // 2; t = np.hypot(x, y) * px; om = np.radians(px)**2
     a = np.maximum(t, .5 * px); k = (10 / (a**3 + .02) + 5 / (a**2 + .02)) * 1.0 * om * strength; k[n // 2, n // 2] = 0; s = k.sum(); k[n // 2, n // 2] = max(1 - s, 0); return np.fft.ifftshift(k), s
-def spread(L, px, strength):
-    h, w = L.shape[:2]; n = int(2**np.ceil(np.log2(max(h, w) * 1.6))); K, s = psf(n, px, strength); F = np.fft.rfft2(K); out = np.empty_like(L[..., :3])
+def core(n, share, r0=.9):
+    """The inner part of a long lens's blur, which the eye's law above does not reach: `share` of the light in a Moffat spot, 1/r^4 outward (form RECALLED, size OURS)."""
+    y, x = np.indices((n, n)) - n // 2; k = (1 + (x * x + y * y) / r0**2)**-2.; return np.fft.ifftshift(k / k.sum() * share)
+def spread(L, px, strength, tele=0.):
+    h, w = L.shape[:2]; n = int(2**np.ceil(np.log2(max(h, w) * 1.6))); K, s = psf(n, px, strength); K = K * (1 - tele) + core(n, tele) if tele else K; F = np.fft.rfft2(K); out = np.empty_like(L[..., :3])
     for c in range(3): out[..., c] = np.fft.irfft2(np.fft.rfft2(L[..., c], (n, n)) * F, (n, n))[:h, :w]
     return out
 
@@ -53,9 +56,9 @@ def stars(I, px, seed=4, gain=1.):
 def meter(L):
     """Camera metering: the log mean of the scene, leaving out the sun."""
     y = np.maximum(L @ Y, 1e-9); y = y[y > np.percentile(y, 97) * 1e-3]; return np.exp(np.mean(np.log(np.minimum(y, np.percentile(y, 97)))))
-def develop(I, fov=70., ev=0., glare=1., wb=5500., star=0., key=None, eye=False):
+def develop(I, fov=70., ev=0., glare=1., wb=5500., star=0., key=None, eye=False, tele=0.):
     L = I[..., :3]; px = np.degrees(2 * np.tan(np.radians(fov) / 2) / L.shape[1]); L = L + (stars(I, px, gain=star) + 1.6e-4 * np.array([.95, 1.03, .85]) * (I[..., 3:6] > 0).any(-1, keepdims=True) * np.sqrt(np.maximum(I[..., 3:6], 0)) if star else 0);     # night glow stand-in: `planet-aurora` owns it
-    G = spread(L, px, .04 * glare) if glare else L; k = key or .42 / meter(I[..., :3]); x = G @ balance(wb).T * k * 2.**ev
+    G = spread(L, px, .04 * glare, tele) if glare else L; k = key or .42 / meter(I[..., :3]); x = G @ balance(wb).T * k * 2.**ev
     if eye: x = rods(x, G)
     return srgb(film(gamut(x)))
 def save(x, path): r = np.random.default_rng(0); Image.fromarray(np.clip(x * 255 + r.random(x.shape), 0, 255).astype('u1')).save(path)
