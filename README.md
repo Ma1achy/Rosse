@@ -28,7 +28,7 @@ Made by `photoreal/tools/objects/early-universe/` on `cloud/early-universe`. All
 6. Very gassy early galaxies looked like furry cakes: gas of unsettled galaxies is now torn open.
 7. Explosion: oxygen and hydrogen shells separated.
 8. Flight: beads turned into streaks, view blocks widened.
-9. Flight opens on a galaxy like ours; more galaxies near home.
+9. Flight opens on a galaxy like ours; more galaxies near home. Gas flashed by up to 20 % of full brightness a frame at speed: it now melts into its mean before each fast stretch, 5 % at most.
 
 ## What still gives it away
 - Disc texture is noise, not flow; thick discs still look a little combed.
