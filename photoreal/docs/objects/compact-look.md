@@ -102,7 +102,7 @@ Condensed iron surfaces and polarisation are not modelled.
 
 ## 6. Agreement with the tested totals
 
-17 tests: apparent radius with bending (0.5%); Doppler factor against `neutron.py`; lens images against the weak-field law; face-on disc light against its temperature law (within 25%, because an Eddington atmosphere is limb darkened and coloured, not a flat blackbody); mean of T⁴ under turbulence; Roche surface; stream energy; glare keeps all light. **Not yet tied:** burst, fireball, funnel and pulsar brightness are chosen so that they show; only their temperatures or ratios are physical.
+18 tests: apparent radius with bending (0.5%); Doppler factor against `neutron.py`; lens images against the weak-field law; face-on disc light against its temperature law (within 25%, because an Eddington atmosphere is limb darkened and coloured, not a flat blackbody); mean of T⁴ under turbulence; Roche surface; stream energy; glare keeps all light. **Not yet tied:** burst, fireball, funnel and pulsar brightness are chosen so that they show; only their temperatures or ratios are physical.
 
 **Sky.** Behind a surface of about 10¹⁰ cd/m² no star field would register. It is shown about 10¹¹ to 10¹² times too bright (DERIVED) in every picture.
 

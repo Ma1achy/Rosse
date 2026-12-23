@@ -239,7 +239,8 @@ def lens_images(M, r0, n=3000):
     for _ in range(700):
         r = np.hypot(x, y); H = np.where(r > 4e3, 0, np.minimum(.05 * r, 1e9)); dead |= r < 1; a, b = f(x, y); c, d = f(x + .5 * H * vx, y + .5 * H * vy); g, h = f(x + .5 * H * vx + .25 * H * H * a, y + .5 * H * vy + .25 * H * H * b); p, s = f(x + H * vx + .5 * H * H * c, y + H * vy + .5 * H * H * d)
         x, y, vx, vy = x + H * vx + H * H / 6 * (a + c + g), y + H * vy + H * H / 6 * (b + d + h), vx + H / 6 * (a + 2 * c + 2 * g + p), vy + H / 6 * (b + 2 * d + 2 * h + s)
-    ga = np.where(dead, np.nan, np.unwrap(np.arctan2(vy, vx))); ok = np.isfinite(ga); al, ga = al[ok], ga[ok]; dg = np.gradient(ga, al); out = []
+    ok = ~dead; al = al[ok]; ga = np.unwrap(np.arctan2(vy, vx)[ok][::-1])[::-1]        # from the least bent ray inward; rays that hit the star must not take part
+    dg = np.gradient(ga, al); out = []
     for sg in (1, -1):
         m = ga * sg > 1e-5
         if m.sum() < 5: continue

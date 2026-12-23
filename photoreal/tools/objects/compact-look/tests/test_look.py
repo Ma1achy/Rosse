@@ -56,6 +56,11 @@ class Star(unittest.TestCase):
         r0 = 3000.; (t, s, g), *_ = N.lens_images(self.M, r0); b = .05; th = float(t(b)); self.assertAlmostEqual((th - b) * th * r0 / (4 * self.M), 1, delta=.12)
         self.assertAlmostEqual(float(g(1.0)), 1, delta=.01)
 
+    def test_lens_images_close_up(self):
+        """From 6 radii the direct image of a star 60 degrees off the axis lies a little farther out, near 4M/b."""
+        for r0 in (3., 6.2, 34.):
+            t, s, g = N.lens_images(self.M, r0)[0]; b = 1.9; th = float(t(b)); self.assertTrue(b < th < b + .6, (r0, th)); self.assertTrue(.2 < float(g(b)) < 2)
+
 
 class Feeding(unittest.TestCase):
     @classmethod

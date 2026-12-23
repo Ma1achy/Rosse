@@ -27,10 +27,10 @@ def star(c, tab, white_T, sky_gain, caps=CAPS, **k):
     return render(c, p, caps, tab, SPP, 0., 7, sky()), w
 
 
-def crust_near(): im, w = star(cam(polar(2.1, 118, 8), 62, target=(.25, -.1, -.35)), SOFT, 1.15e6, 6e-5, spin=.1, t=.3); return im, w, 'Neutron star from 13 km up. Soft X-rays: 0.2-0.5, 0.5-1, 1-2.5 keV as red, green, blue.'
-def crust_mid(): im, w = star(cam(polar(6.2, 108, 22), 38, target=(0, 0, 0)), SOFT, 1.15e6, 6e-5, spin=.1, t=.3); return im, w, 'The same star from 60 km. 75% of its surface is in view; stars behind are bent round it.'
+def crust_near(): im, w = star(cam(polar(2.1, 118, 8), 62, target=(.25, -.1, -.35)), SOFT, 1.15e6, 4e-4, spin=.1, t=.3); return im, w, 'Neutron star from 13 km up. Soft X-rays: 0.2-0.5, 0.5-1, 1-2.5 keV as red, green, blue.'
+def crust_mid(): im, w = star(cam(polar(6.2, 108, 22), 50), SOFT, 1.15e6, 4e-4, spin=.1, t=.3); return im, w, 'The same star from 60 km. 75% of its surface is in view; stars behind are bent round it (sky exposed longer).'
 def crust_far(): im, w = star(cam(polar(34, 100, 30), 26, target=(0, 4, 0)), SOFT, 1.2e6, 6e-5, spin=.1, t=.3); return im, w, 'From 400 km.'
-def crust_eye(): im, w = star(cam(polar(6.2, 108, 22), 38), EYE, 1.15e6, 6e-5, spin=.1, t=.3); return im, w, 'By eye: every part is blue-white and light follows T, so the pattern is mild.'
+def crust_eye(): im, w = star(cam(polar(6.2, 108, 22), 50), EYE, 1.15e6, 4e-4, spin=.1, t=.3); return im, w, 'By eye: every part is blue-white and light follows T, so the pattern is mild.'
 
 
 def burst(t, c=None, spin=300., white=1.35e7):
