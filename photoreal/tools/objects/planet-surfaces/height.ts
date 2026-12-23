@@ -140,13 +140,14 @@ export class Patch {
     const { w, texel } = this, c = out.c, s = w.seed, nf = m[F.rain]!, level = m[F.aux]!, l = w.craters!, rock = w.kind === 'rock';
     const col: Column = column(m[F.h]!, 0), S = [0, 0, 0], g: Ground = { h: 0, n1: m[F.n1]!, fresh: 0, cover: [] }, y: Ground = { h: 0, n1: 0, fresh: 0, cover: [] };
     let wideH = 0; const run = (young: boolean, G: Ground, base: number) => { for (const k of this.craters) {
-      if (k.n1 <= nf !== young) continue; const dx = p[0] - k.c[0], dy = p[1] - k.c[1], dz = p[2] - k.c[2], q = dx * dx + dy * dy + dz * dz; if (q >= 9 * k.R * k.R) continue;
+      if ((k.n1 <= nf && k.R < TOP / 2) !== young) continue;            // the great basins are all older than the seas
+      const dx = p[0] - k.c[0], dy = p[1] - k.c[1], dz = p[2] - k.c[2], q = dx * dx + dy * dy + dz * dz; if (q >= 9 * k.R * k.R) continue;
       const was = G.h; stamp(k, Math.sqrt(q), [dx, dy, dz], texel, G, base); if (k.R > 0.055 * w.R) wideH += G.h - was; if (G.w! > 0) dig(k, G.r!, G.w!, col, l, S);
     } };
     run(false, g, m[F.n1]!);
     let h = m[F.h]! + g.h + fbm(p, rock ? w.R / 10 : 9000, rock ? w.R / 650 : 60, 0.92, texel, s + 100, 1);
     // lava rises only where the crust is thin: in the great basins, and where the maps say so
-    let open = m[F.sand]!; if (open < 1) for (const k of this.craters) { if (k.R < TOP / 2 || k.n1 <= nf) continue; const r = Math.hypot(p[0] - k.c[0], p[1] - k.c[1], p[2] - k.c[2]) / k.R; if (r < 1.5) open = Math.max(open, smooth(1.5, 0.85, r) * smooth(1.1e5, 2.6e5, k.R) ** 0.5); }
+    let open = m[F.sand]!; if (open < 1) for (const k of this.craters) { if (k.R < TOP / 2) continue; const r = Math.hypot(p[0] - k.c[0], p[1] - k.c[1], p[2] - k.c[2]) / k.R; if (r < 1.5) open = Math.max(open, smooth(1.5, 0.85, r) * smooth(1.1e5, 2.6e5, k.R) ** 0.5); }
     // and only where the whole region lies low: single craters do not reach the melt
     open *= smooth(-1100, 100, level - m[F.h]! - wideH); const top = level - 3800 * (1 - open), over = top - h, f = smooth(-0.5, 0.5, over / Math.max(16, 0.012 * texel)); col.lava = Math.max(0, over);
     y.n1 = mix(g.n1, Math.min(g.n1, nf), f); S[0] = mix(S[0]!, 1, f); S[1]! *= 1 - f; S[2]! *= 1 - f;
