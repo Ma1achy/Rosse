@@ -48,3 +48,8 @@ test('a large river of a coarse map is there in the finer map below it', async (
   const best: { a: number; i: number; j: number }[] = []; for (let j = 1; j < 7; j++) for (let i = 1; i < 7; i++) { let a = 0; for (let y = 8; y < 56; y++) for (let x = 8; x < 56; x++) { const c = (APRON + j * 64 + y) * SIDE + APRON + i * 64 + x; if (P.h[c]! > 5) a = Math.max(a, P.A[c]!); } best.push({ a, i, j }); } best.sort((p, q) => q.a - p.a);
   let kept = 0; for (const b of best.slice(0, 4)) { const m = land.map(6, 1, P.i * 8 + b.i, P.j * 8 + b.j); let a = 0; for (let y = APRON; y < APRON + CORE; y++) for (let x = APRON; x < APRON + CORE; x++) a = Math.max(a, m.A[y * SIDE + x]!); if (a > 0.5 * b.a) kept++; } assert.ok(kept >= 3, `${kept} of 4`);
 });
+test('no ice stands on the sea floor', async () => {
+  const { Land, SIDE, APRON } = await import('../land.ts'), { earthSource } = await import('../sources.ts'), { WORLDS } = await import('../../planet-surfaces/worlds.ts'), land = new Land(earthSource(WORLDS.earth), 96);
+  let m = null; for (let j = 0; j < 8 && !m; j++) for (let i = 0; i < 8 && !m; i++) { const P = land.map(3, 1, i, j); for (let b = 0; b < 64 && !m; b++) { let s = 0; for (let y = 4; y < 64; y += 8) for (let x = 4; x < 64; x += 8) s += +(P.h[(APRON + (b >> 3) * 64 + y) * SIDE + APRON + (b & 7) * 64 + x]! < -20); if (s > 20 && s < 44) m = land.map(6, 1, i * 8 + (b & 7), j * 8 + (b >> 3)); } }
+  let sea = 0, ice = 0; for (let c = 0; c < SIDE * SIDE; c++) if (m!.h[c]! < -5) { sea++; if (m!.ice[c]! > 1) ice++; } assert.ok(sea > 0.1 * SIDE * SIDE, `${sea}`); assert.ok(ice < 0.02 * sea, `${ice} of ${sea}`);
+});
