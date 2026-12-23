@@ -16,15 +16,19 @@ import * as O from './forms-worlds.ts';
 import { type Throw, jets } from './gas.ts';
 import { AIR } from '../planet-surfaces/air.ts';
 import type { Disc } from './scene.ts';
+import * as M from './forms-more.ts';
+import { current, descend } from './erupt.ts';
+import { type AshSpec, puffs } from '../planet-lava/scene-ash.ts';
 import type { Ctx } from './draw.ts';
 
-const GAS = new URL('./gas.ts', import.meta.url).href, SCENE = new URL('./scene.ts', import.meta.url).href, TRACE = new URL('../planet-lava/trace.ts', import.meta.url).href, LAVA = new URL('../planet-lava/scene-land.ts', import.meta.url).href;
+const ASH = new URL('../planet-lava/scene-ash.ts', import.meta.url).href, GAS = new URL('./gas.ts', import.meta.url).href, SCENE = new URL('./scene.ts', import.meta.url).href, TRACE = new URL('../planet-lava/trace.ts', import.meta.url).href, LAVA = new URL('../planet-lava/scene-land.ts', import.meta.url).href;
 const unit = (a: number[]) => { const l = Math.hypot(...a); return a.map(x => x / l); };
 type Draw = (c: Ctx, name: string) => Promise<void>;
 export interface Shot {
   page: (c: Ctx) => Promise<Patch>; far: (x: number, y: number) => number; farSize?: number; clim: Clim; bare?: number; years?: number; look?: Partial<Look>;
   /** Metres above the ground at that point. */ eye: number[]; at: number[]; fov: number; sun: number; az: number; ev?: number; W?: number; H?: number;
   haze?: number; air?: AirKind; flux?: number; steam?: Vent[]; wind?: number[]; steamBox?: number; steamTop?: number; night?: number; planetR?: number; mid?: number; after?: (p: Patch) => void; black?: boolean; abs?: boolean; clear?: number; /** Stand on the highest spot within this radius of `eye`. */ perch?: number;
+  /** An eruption in progress: the ash column of planet-lava, and ground-hugging flows [start azimuth in degrees, run in m, height of their cloud in m]. */ ash?: { spec: Omit<AshSpec, 'vent'>; box: [number, number, number, number, number, number]; dx: number; runs: [number, number, number][] };
   tstar?: number; add?: number; disc?: Disc; stars?: number;
   /** Thrown gas, ice or water: a box in m around a centre, and the throws (z is added to the ground there). */ gas?: { box: [number, number, number, number, number, number]; dx: number; throws: Throw[]; g: number; o?: Parameters<typeof jets>[3]; curl: number; l: number; alb?: number[]; sunG?: number };
 }
@@ -32,10 +36,13 @@ export interface Shot {
 export async function shoot(c: Ctx, name: string, o: Shot): Promise<void> {
   const p = await o.page(c); c.log('page'); clothe(p, { ...o.clim, ...(o.bare ? { bare: o.bare } : {}), ...(o.years ? { years: o.years } : {}) }); o.after?.(p);
   const inner = grid(p.n, p.size, p.h), fs = o.farSize ?? Math.max(9e4, p.size * 5), outer = grid(1024, fs, shared(1024 ** 2)); for (let j = 0; j < 1024; j++) for (let i = 0; i < 1024; i++) outer.h[j * 1024 + i] = o.far((i + 0.5) * fs / 1024 - fs / 2, (j + 0.5) * fs / 1024 - fs / 2); blockMax(inner); blockMax(outer);
+  // standing water is ground to the marcher: lift the block tops to it
+  for (let j = 0; j < p.n; j++) for (let i = 0; i < p.n; i++) { const w = p.water[j * p.n + i]!, b = (j >> 4) * inner.b + (i >> 4); if (w > inner.max[b]!) inner.max[b] = w; } if (o.clim.sea !== undefined) for (let b = 0; b < outer.max.length; b++) outer.max[b] = Math.max(outer.max[b]!, o.clim.sea);
   const gs: Grid[] = [inner, outer], D = dome(o.sun, o.az, o.air, o.flux, o.tstar), W = Math.round((o.W ?? 1600) * c.scale) * c.ss, H = Math.round((o.H ?? 900) * c.scale) * c.ss, fr = frame(W, H, p.size), up = (v: number[]) => (o.abs ? v : [v[0]!, v[1]!, ground(gs, v[0]!, v[1]!) + v[2]!]); let top = -1e9; for (const z of p.h) if (z > top) top = z; for (const z of outer.h) if (z > top) top = z;
   if (o.perch) { let b = -1e9, e = o.eye; for (let k = 0; k < 900; k++) { const r = o.perch * Math.sqrt(k / 900), a = k * 2.399963, x = o.eye[0]! + r * Math.cos(a), y = o.eye[1]! + r * Math.sin(a), z = ground(gs, x, y); if (z > b) { b = z; e = [x, y, o.eye[2]!]; } } o = { ...o, eye: e }; }
   const hz = o.haze ?? 0.45, A: SceneArgs = { key: name + W, p, gs, look: { ...EARTHLOOK, ...o.look }, dome: D, night: o.night ?? 0, lights: new Float32Array(0), vols: [], cam: look(up(o.eye), up(o.at), o.fov), F: fr, seed: 1, top: top + 20, clim: o.clim, cool: cool(), glow: glowTable(), ...(hz > 0 ? { haze: { beta: [2.1e-5 * hz, 2.6e-5 * hz, 3.8e-5 * hz], H: 3000 } } : {}), ...(o.planetR ? { planetR: o.planetR } : {}), ...(o.clear ? { clear: o.clear } : {}), ...(o.black ? { black: true } : {}), ...(o.disc ? { disc: o.disc } : {}), ...(o.add ? { add: o.add } : {}), far: Math.max(1.6e5, p.size * 4) };
   if (o.steam) { const b = o.steamBox ?? 1500, z = Math.min(...o.steam.map(v => v.z)), x = o.steam.reduce((s, v) => s + v.x, 0) / o.steam.length, y = o.steam.reduce((s, v) => s + v.y, 0) / o.steam.length, w = o.wind ?? [5, 1], wl = Math.hypot(...w) || 1, v = volume(x - b / 2 + w[0]! / wl * b * 0.32, y - b / 2 + w[1]! / wl * b * 0.32, z - 0.03 * b, b, b, o.steamTop ?? b * 0.7, b / 170, 2, { alb: [0.97, 0.97, 0.97], sunG: 0.55, sun: D.sun, sunDir: D.dir, amb: D.amb }); await c.par(LAVA, 'fume', { v, vents: o.steam, t: 30, wind: w, rise: 7, gs, low: 0 }, v.nz); await c.par(TRACE, 'lightSlab', { v, L: A.lights, gs }, slabs(v)); A.vols.push(v); }
+  if (o.ash) { const vent = ground(gs, 0, 0), spec: AshSpec = { ...o.ash.spec, vent }, P = [...puffs(spec), ...o.ash.runs.flatMap(([a, run, loft], i) => current(p, descend(p, 420 * Math.sin(a / 57.3), 420 * Math.cos(a / 57.3), run + 200, 170), run, loft, 5 + i, Math.round(run / 11), 0.02))], [x0, y0, z0, sx, sy, sz] = o.ash.box, v = volume(x0, y0, z0, sx, sy, sz, o.ash.dx, 3, { alb: [0.90, 0.865, 0.82], sunG: 0.55, sun: D.sun, sunDir: D.dir, amb: D.amb }); await c.par(ASH, 'fill', { v, P, spec, gs }, v.nz, 6); await c.par(TRACE, 'lightSlab', { v, L: A.lights, gs }, slabs(v), 2); A.vols.push(v); c.log(`ash ${P.length} puffs, ${v.nx}x${v.ny}x${v.nz}`); }
   if (o.gas) { const G = o.gas, [x0, y0, z0, sx, sy, sz] = G.box, zb = ground(gs, G.throws[0]!.x, G.throws[0]!.y), v = volume(x0, y0, zb + z0, sx, sy, sz, G.dx, 2, { alb: G.alb ?? [0.99, 0.99, 0.99], sunG: G.sunG ?? 0.6, sun: D.sun, sunDir: D.dir, amb: o.black ? [0, 0, 0] : D.amb }); jets(v, G.throws.map(t => ({ ...t, z: t.z + ground(gs, t.x, t.y) })), G.g, { ...G.o, ...(o.black ? {} : { ground: (x: number, y: number) => ground(gs, x, y) }) }); const src = shared(v.rho.length); src.set(v.rho); await c.par(GAS, 'churn', { v, src, curl: G.curl, l: G.l, t: 0 }, v.nz, 4); src.set(v.rho); await c.par(GAS, 'churn', { v, src, curl: 0, l: 1, t: 0 }, v.nz, 4); await c.par(TRACE, 'lightSlab', { v, L: A.lights, gs }, slabs(v)); A.vols.push(v); let m = 0; for (const z of v.rho) m = Math.max(m, z); c.log(`gas ${v.nx}x${v.ny}x${v.nz}, densest ${m.toPrecision(3)} per m`); }
   await c.par(SCENE, 'strip', A, H, 8); c.log('light'); if (o.night) putStars(make(A), fr, stars(), o.stars ?? 1); const I = reduce(fr, c.ss), mid = o.mid ?? Math.max(1, (D.sun[1]! * Math.max(0.05, D.dir[2]!) + D.amb[1]! * 3.14) * 0.036) / 2 ** (o.ev ?? 0); save(`${c.out}/${name}`, I, mid, { linear: false, glare: 0.035 }); c.log(`mid ${mid.toPrecision(3)}, median ${level(I, 0.5).toPrecision(3)}`);
 }
@@ -69,12 +76,23 @@ const PLUTOLOOK: Partial<Look> = { col: { ...same([0.42, 0.44, 0.45]), [MAT.ice]
 const ENCELOOK: Partial<Look> = { col: { ...same([0.86, 0.88, 0.90]), [MAT.frost]: [0.86, 0.88, 0.90] }, red: [0.52, 0.66, 0.70], block: 5 };
 const TRITONLOOK: Partial<Look> = { col: { ...same([0.74, 0.68, 0.62]), [MAT.frost]: [0.76, 0.69, 0.63] }, red: [0.27, 0.20, 0.165], block: 5 };
 const slot = (i: number, y: number, len: number, v: number, k: number): Throw => ({ x: O.stripeX(i, y, 5), y, z: 0, v, dv: 0.35, cone: 0.13, r: 250, k, line: [(O.stripeX(i, y + len / 2, 5) - O.stripeX(i, y - len / 2, 5)), len], tilt: [0.10 * Math.sin(y * 0.0007 + i), 0.14 * Math.cos(y * 0.0004 + 2 * i)] });
+const atoll = pg('atoll', 1, () => M.atoll({ seed: 5, size: 26000, R: 6800 }));
+const chain = pg('chain', 3, () => M.chain({ seed: 9, size: 200000 }));
+const fissure = pg('fissure', 1, () => M.fissure({ seed: 13, size: 8000 }));
+const geyser = pg('geyser', 1, () => M.geyser({ seed: 3, size: 170 }));
+const SOL = { seed: 4, size: 64 }, solfatara = pg('solfatara', 1, () => M.solfatara(SOL).p);
+const tube = pg('tube', 1, () => M.tube({ seed: 5, size: 640 }));
+const corona = pg('corona', 1, () => M.corona({ seed: 7, size: 900000, R: 130000 }));
+const tessera = pg('tessera', 1, () => M.tessera({ seed: 2, size: 300000 }));
+const ISLE: Partial<Look> = { treeH: 11, water: { deep: [0.006, 0.028, 0.062], clear: [0.42, 0.062, 0.032], rough: 0.05, wave: 14 } };
 // Country rock of dark basalt: cut faces are stacked flows and red cinder, not pale beds.
 const BASALT: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.tuff]: [0.098, 0.088, 0.078], [MAT.gravel]: [0.10, 0.092, 0.082], [MAT.soil]: [0.105, 0.078, 0.054], [MAT.rock]: [0.09, 0.08, 0.07] }, beds: [[0.082, 0.075, 0.068], [0.105, 0.094, 0.083], [0.07, 0.064, 0.058], [0.125, 0.085, 0.064], [0.092, 0.083, 0.074]], bed: 14, ropy: 0.55 };
 const DESERT: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.soil]: [0.33, 0.215, 0.125], [MAT.gravel]: [0.22, 0.155, 0.105], [MAT.dike]: [0.105, 0.078, 0.058] }, grass: [0.17, 0.155, 0.085], rocks: 0.25 };
 const STEPS: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.dike]: [0.10, 0.082, 0.066], [MAT.soil]: [0.14, 0.095, 0.06] }, red: [0.2, 0.075, 0.045], grass: [0.12, 0.115, 0.05] };
 const POOL: Partial<Look> = { water: { deep: [0.012, 0.075, 0.16], clear: [0.42, 0.055, 0.02], rough: 0.012 } };
 const SILICA: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.sinter]: [0.74, 0.71, 0.65] }, red: [0.5, 0.33, 0.2], water: { deep: [0.14, 0.42, 0.5], clear: [0.6, 0.14, 0.10], rough: 0.006 } };
+const MOSS: Partial<Look> = { ...BASALT, grass: [0.125, 0.135, 0.062], ropy: 0.1 };
+const MUDDY: Partial<Look> = { col: { ...EARTHLOOK.col, [MAT.mud]: [0.36, 0.33, 0.29], [MAT.sulphur]: [0.66, 0.56, 0.13] }, red: [0.36, 0.17, 0.085], rocks: 0.2 };
 // ---- the shots
 const green: Clim = { tree: 820, snow: 1800, lush: 1 }, dry: Clim = { tree: 300, snow: 9000, lush: 0.42 }, wet: Clim = { tree: 900, snow: 9000, lush: 1 };
 const SHOTS: Record<string, Shot> = {
@@ -90,8 +108,8 @@ const SHOTS: Record<string, Shot> = {
   'shield-summit': { page: shield, look: BASALT, far: F.country(5, 0.4), clim: wet, years: 9000, eye: [-3800, -3600, 1300], at: [300, 200, -300], fov: 50, sun: 26, az: 4.4 },
   'maar-air': { page: maar, far: F.country(14, 0.45), clim: { ...wet, tree: 700 }, eye: [700, -2300, 850], at: [-150, 150, -60], fov: 52, sun: 32, az: 4.4 },
   'maar-ground': { page: maar, far: F.country(14, 0.45), clim: { ...wet, tree: 700 }, eye: [250, -660, 2.5], perch: 90, clear: 60, at: [-60, 300, -20], fov: 62, sun: 30, az: 4.4 },
-  'causeway-ground': { page: causeway, far: (x, y) => (y < 60 ? -30 : 60 + 0.05 * y), farSize: 60000, clim: { tree: -500, snow: 9000, lush: 1 }, look: { grain: 0.5, water: { deep: [0.008, 0.03, 0.045], clear: [0.55, 0.16, 0.15], rough: 0.09 } }, eye: [9, -34, 3.2], at: [2, 6, 2], fov: 58, sun: 27, az: 3.75 },
-  'causeway-air': { page: causeway, far: (x, y) => (y < 60 ? -30 : 60 + 0.05 * y), farSize: 60000, clim: { tree: -500, snow: 9000, lush: 1 }, look: { grain: 0.5, water: { deep: [0.008, 0.03, 0.045], clear: [0.55, 0.16, 0.15], rough: 0.09 } }, eye: [30, -62, 34], at: [0, 6, 0], fov: 50, sun: 34, az: 3.7 },
+  'causeway-ground': { page: causeway, far: (x, y) => (y < 60 ? -30 : 60 + 0.05 * y), farSize: 60000, clim: { tree: 400, snow: 9000, lush: 0.5, sea: 0.35 }, look: { grain: 0.5, water: { deep: [0.008, 0.03, 0.045], clear: [0.55, 0.16, 0.15], rough: 0.09 } }, eye: [9, -34, 3.2], at: [2, 6, 2], fov: 58, sun: 27, az: 3.75 },
+  'causeway-air': { page: causeway, far: (x, y) => (y < 60 ? -30 : 60 + 0.05 * y), farSize: 60000, clim: { tree: 400, snow: 9000, lush: 0.5, sea: 0.35 }, look: { grain: 0.5, water: { deep: [0.008, 0.03, 0.045], clear: [0.55, 0.16, 0.15], rough: 0.09 } }, eye: [30, -62, 34], at: [0, 6, 0], fov: 50, sun: 34, az: 3.7 },
   'neck-air': { page: neck, far: F.country(6, 0.3), clim: { tree: -900, snow: 9000, lush: 0.35 }, look: DESERT, eye: [1100, -1900, 420], at: [100, 0, 60], fov: 46, sun: 20, az: 4.3 },
   'neck-ground': { page: neck, far: F.country(6, 0.3), clim: { tree: -900, snow: 9000, lush: 0.35 }, look: DESERT, eye: [-500, -1900, 2], at: [0, 0, 60], fov: 46, sun: 16, az: 4.5 },
   'granite-air': { page: granite, far: F.country(8), clim: { tree: 2600, snow: 9000, lush: 1 }, look: { treeH: 16 }, eye: [-1900, -4200, 900], at: [0, 200, -300], fov: 50, sun: 34, az: 4.5 },
@@ -109,5 +127,16 @@ const SHOTS: Record<string, Shot> = {
     gas: { box: [-85000, -70000, -500, 170000, 140000, 90000], dx: 1000, throws: [0, 1, 2, 3].flatMap(i => [-44000, -26000, -9000, 8000, 24000, 41000].map((y, j) => slot(i, y + 3000 * Math.sin(i * 7 + j * 3), 5000 + 7000 * ((i * 3 + j * 5) % 4) / 3, 105 + 22 * ((i + j) % 3), 4.5e3 * (0.3 + ((i * 5 + j * 7) % 5) / 3)))), g: 0.113, o: { n: 45000 }, curl: 0.25, l: 9000, sunG: 0.72 } },
   'triton-air': { page: triton, far: (x, y) => 150 * fbm(x, y, 8, 26000, 3, 0.5, 600), farSize: 1e6, clim: none, look: TRITONLOOK, air: VACUUM, flux: 1.5, black: true, haze: 0, night: 1, stars: 1, ev: -0.5, planetR: 1.353e6, eye: [-26000, -26000, 7000], at: [6000, 8000, 1800], fov: 50, sun: 17, az: 5.0, add: 40, disc: { dir: unit([-0.18, 0.95, 0.17]), r: 0.066, seed: 4, cols: [[0.13, 0.26, 0.5], [0.17, 0.32, 0.56], [0.11, 0.22, 0.46]] },
     gas: { box: [-14000, -3000, -200, 66000, 52000, 11500], dx: 330, throws: TV.map(([x, y]) => ({ x, y, z: 0, v: 170, dv: 0.03, cone: 0.02, r: 160, k: 2.6e4 })), g: 0.78, o: { n: 14000, steps: 900, wind: [13, 7], stop: 8000, life: 5200, seed: 3 }, curl: 0.35, l: 3500, alb: [0.55, 0.47, 0.40], sunG: 0.4 } },
+  'eruption-air': { page: strato, far: F.country(4), clim: { ...green, snow: 9000 }, eye: [-6800, -13500, 700], at: [900, 0, 2300], abs: false, fov: 46, sun: 26, az: 4.5, haze: 0.4,
+    ash: { spec: { seed: 7, top: 6800, r0: 230, spread: 1700, wind: [2600, 500], t: 130, puffs: 900, ext: 0.02 }, box: [-3800, -6500, -100, 11500, 11500, 10500], dx: 46, runs: [[200, 5600, 900], [248, 3900, 700]] } },
+  'atoll-air': { page: atoll, far: () => -3800, clim: { tree: 400, snow: 9000, lush: 1, sea: 0 }, look: ISLE, eye: [-2500, -14500, 5200], at: [600, -600, 0], abs: true, fov: 50, sun: 52, az: 4.9, haze: 0.35 },
+  'chain-air': { page: chain, far: () => -4200, clim: { tree: 1700, snow: 9000, lush: 1, sea: 0 }, years: 3000, look: { ...BASALT, ...ISLE }, eye: [-62000, -76000, 17000], at: [-2000, -4000, -2000], abs: true, fov: 50, sun: 20, az: 4.9, haze: 0.22 },
+  'fissure-air': { page: fissure, far: F.country(13, 0.4), clim: { tree: -2000, snow: 9000, lush: 0 }, look: MOSS, after: p => { for (let q = 0; q < p.veg.length; q++) p.veg[q] = p.mat[q] === MAT.lava ? 0.42 : p.mat[q] === MAT.scoria ? 0.12 : 0.36; }, eye: [-900, -4300, 700], at: [150, 300, -60], fov: 50, sun: 22, az: 4.7 },
+  'geyser-ground': { page: geyser, far: (x, y) => -0.006 * y + 14 * Math.max(0, fbm(x, y, 3, 900, 5, 0.5, 20)) * smooth(150, 700, Math.hypot(x, y)), farSize: 20000, clim: { tree: 400, snow: 9000, lush: 1 }, look: { ...POOL, treeH: 14 }, eye: [-14, -58, 2], at: [0, 0, 19], clear: 74, fov: 56, sun: 34, az: 4.3,
+    gas: { box: [-22, -22, -1, 90, 62, 62], dx: 0.42, throws: [{ x: 0, y: 0, z: 0.6, v: 29.5, dv: 0.22, cone: 0.075, r: 0.9, k: 110 }, { x: 0, y: 0, z: 0.6, v: 21, dv: 0.45, cone: 0.17, r: 0.9, k: 60 }], g: 9.81, o: { n: 90000, wind: [6, 1.5], drag: 0.10, pulse: 0.5 }, curl: 0.75, l: 5, sunG: 0.1 } },
+  'solfatara-ground': { page: solfatara, far: (x, y) => 0.05 * y + 2.2 * smooth(6, 26, y), farSize: 9000, clim: { tree: 0, snow: 9000, lush: 0 }, look: MUDDY, eye: [-3, -21, 2.0], at: [0.5, 0, 0], fov: 58, sun: 32, az: 4.4, gas: { box: [-30, -24, -1, 62, 58, 17], dx: 0.32, throws: M.solfatara({ ...SOL }).vents.map(([x, y], i) => ({ x, y, z: 0.2, v: 1.6 + 0.8 * ((i * 7) % 5) / 5, dv: 0.3, cone: 0.16, r: 0.28, k: 0.5 })), g: 0.05, o: { n: 16000, life: 16, steps: 160, wind: [1.7, 0.6], drag: 0.22, pulse: 0.5 }, curl: 0.7, l: 4, sunG: 0.1 } },
+  'tube-air': { page: tube, far: (x, y) => 5.5 * Math.exp(-(((x) / 60) ** 2)) - 0.02 * y, farSize: 30000, clim: { tree: 0, snow: 9000, lush: 0.3 }, look: { ...BASALT, ropy: 1 }, eye: [45, -210, 62], at: [0, -40, 0], fov: 52, sun: 38, az: 4.2 },
+  'corona-air': { page: corona, far: (x, y) => 190 * fbm(x, y, 7, 70000, 4, 0.5, 3000), farSize: 4e6, clim: none, look: VENUSLOOK, tstar: 3000, flux: 200, haze: 0, planetR: 6.05e6, abs: true, eye: [-40000, -400000, 190000], at: [20000, 10000, 0], fov: 50, sun: 12, az: 4.7, add: 40, black: true, night: 1, stars: 0.2 },
+  'tessera-air': { page: tessera, far: (x, y) => 60 * fbm(x, y, 2, 30000, 4, 0.5, 2000), farSize: 2e6, clim: none, look: VENUSLOOK, tstar: 3000, flux: 200, haze: 0.18, planetR: 6.05e6, abs: true, eye: [-20000, -150000, 62000], at: [0, -10000, 0], fov: 50, sun: 14, az: 4.7, add: 40 },
 };
 export const VIEWS: Record<string, Draw> = Object.fromEntries(Object.entries(SHOTS).map(([k, s]) => [k, (c: Ctx, n: string) => shoot(c, n, s)]));
