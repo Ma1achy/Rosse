@@ -48,7 +48,7 @@ Checked in the code of `land-kinds` as it stood, and each now has a test.
 1. An **outline** says how far the rock reaches. It may come from any map.
 2. **Beds** have uneven thickness, and some partings are missing, so thin beds lie beside massive ones. Granite has no beds: there the upright joints come first and the flat ones stop at them (`stand`).
 3. **Joints** stop at beds. Their spacing goes with bed thickness (SEARCH: a joint-spacing paper at Penn State finds joint growth "commonly confined" to the bed, with spacing following its thickness; USGS reports agree). In most beds they carry on from the bed below; in the rest they shift.
-4. A block stands if its middle is inside the outline, less a set-back for soft beds, less a slow random field, so that **neighbours go together**. With one random number a block, the first try looked like masonry. It must also be **held**: by a standing block under its middle, asked in turn all the way down, or in some cases by the rock behind. MEASURED: loose rock is 7 of 229,056 cubes on the sandstone top and 23 of 309,527 on the chalk stack, crumbs only; it was blocks of 18 cubic metres. Most of those came from one mistake: the slant of the second joint set was left out when a block's middle was worked out, an error that grows with distance from the origin.
+4. A block stands if its middle is inside the outline, less a set-back for soft beds, less a slow random field, so that **neighbours go together**. With one random number a block, the first try looked like masonry. It must also be **held**: by a standing block under its middle, asked in turn all the way down, or in some cases by the rock behind. MEASURED: loose rock is 2 of 228,785 cubes on the sandstone top and 5 of 309,147 on the chalk stack, crumbs only; it was blocks of 18 cubic metres. Most of those came from one mistake: the slant of the second joint set was left out when a block's middle was worked out, an error that grows with distance from the origin.
 5. Six joints in ten are hairlines. The others open by different amounts.
 6. Where the cliff's face cuts a block, it parts along flat facets. A smooth cut looked melted.
 7. At the foot: pieces at their angle of rest, larger ones further down (SEARCH: Bithell et al. 2014 and a French Alps study: about 35 degrees, coarser downslope).
@@ -122,7 +122,16 @@ How to read it:
 
 **Memory** (DERIVED). Cells: 65,536 places at 312 bytes (names 8, place and light 48, map 256) = 20 MB. COUNTED: 13,000 to 20,000 are in use for one view, whatever the resolution. Per pixel the test uses 64 bytes of plain floats, which would be 366 MB at 3024 x 1890 and is only for testing; packed as shared-exponent colour the same data is 20 bytes, 114 MB. The nested distance grids are 12.6 MB here; in the live renderer they are the bricks of the one octree.
 
-**Reflections: the chain.** Picture, stored distances, cached light, sky. The first answer carries a *sureness* that falls to nothing near the picture's edge, behind thin things and on faces seen from behind; the next answer fills what is missing, so there is no line between them. **Pending:** a measured check that no edge shows between answers.
+**Reflections: the chain.** Picture, stored distances, cached light, sky. The first answer carries a *sureness* that falls to nothing near the picture's edge, behind thin things and on faces seen from behind; the next answer fills what is missing, so the change is gradual. Checked on the row of balls by drawing it with and without the picture step and comparing neighbouring pixels where the answer changes hands (`edges.py`, mean of 4 seeds, 256 pixels wide, MEASURED):
+
+| Neighbouring pixels | Jump in brightness, whole chain | Stored answers alone |
+|---|---|---|
+| Soft handover | 2.16 | 2.61 |
+| Hard handover (outline of a reflected thing) | 3.80 | 3.84 |
+
+(in units of the mean reflection). So the picture step adds no edge of its own. At first it did, 5.76 against 3.44: the picture holds the sun's light as sent *to the eye*, and rough ground sends more back towards the sun, so sand in a mirror ball was 1.55 times too bright. Both answers now turn that light toward the ray by the same formula and agree to 2 to 9 % (medians). A test holds them together. Per pixel they still differ a good deal (0.5 of the mean), because the stored grid has steps of 5 cm there. Not checked: a large flat mirror, and water, which the compute passes do not draw; the CPU version draws water with true rays and has no handover.
+
+**One sun in the passes so far.** The CPU version takes any number. The passes carry one, in `P.sun`; more need a short list there, and a sun ray for each at every place that asks `sunny`.
 
 **What a graphics card may do differently.** Which pixel first names a cell depends on timing there, so two runs can differ by the noise of a cell. The CPU version settles that by the lowest number and gives the same picture every time.
 
