@@ -10,7 +10,7 @@ Everything here is one procedural galaxy, seen from one address: `OW1:4711/15.46
 | `21`, `22`, `23`, `24` | the same mountain standing, from 10 km, from 400 km; the globe |
 | `31` to `35` | the nebula from 445, 220, 100, 45 and 12 pc |
 | `41`, `42`, `43` | looking back from inside; a telescope at the home star; the same, marked |
-| `journey.mp4` | the whole flight without a cut, once it is rendered |
+| `journey.mp4` | the whole flight without a cut: 360 frames, 15 s, 640 x 400. Time stands still; only the camera and its exposure move |
 | `rounds/` | small sheets of earlier rounds. Rounds 1 and 2 show a nebula about 300 times too bright, from a shader fault found and fixed here; round 3 is its first honest light |
 
 Known faults: a straight edge in the dust at the top of `11`; a thin straight wall, a seam of two land maps, lower left in `22`; clouds are a single shell; the cluster's heart is a smooth ball in `35`.
