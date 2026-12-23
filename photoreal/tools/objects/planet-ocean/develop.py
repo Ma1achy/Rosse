@@ -16,7 +16,7 @@ def film(x):
 def develop(L, card, px, ev=0., wb=1.05, auto=False, share=.03):
     G = glare(L, px, share); Y = G @ np.array([.2126, .7152, .0722], 'f4'); cy = float(card @ [.2126, .7152, .0722])
     # a camera does not follow the card alone: bright sky or sparkle that fills the frame pulls it down
-    cy = max(cy, np.percentile(Y, 90) / 2.1)
+    cy = max(cy, np.percentile(Y, 90) / 2.6)
     if auto: cy = max(np.percentile(Y, 50) / .16, np.percentile(Y, 98) / 1.1)
     bal = (cy / np.maximum(card * (cy / float(card @ [.2126, .7152, .0722])), 1e-30))**wb; x = G * (.80 * 2.**ev / cy) * bal; m = np.array([[.93, .055, .015], [.03, .94, .03], [.015, .065, .92]], 'f4'); y = np.clip(film(x @ m.T), 0, 1)
     return np.where(y < .0031308, 12.92 * y, 1.055 * y**(1 / 2.4) - .055)
