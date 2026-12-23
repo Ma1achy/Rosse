@@ -26,11 +26,11 @@ def nstar(t=0.): return System(1.4, .5, 5., 1e17, lx=1.2e37, kind='ns', t=t, hr=
 
 def nova_mid(): return *shot(nova(), view(3.0, 66, -62, 38), 7500), 'Dwarf nova in outburst, by eye: white dwarf 0.8, companion 0.32 solar masses, 4 hour orbit.'
 def nova_near(): return *shot(nova(), view(1.05, 68, 62, 52, (.12, .06, 0)), 9500), 'The same disc from above the rim, where the stream lands.'
-def quiet_mid(): return *shot(quiet(), view(3.3, 66, -62, 38), 5200), 'The same system between outbursts, about 20 times longer exposure.'
+def quiet_mid(): return *shot(quiet(), view(3.3, 66, -62, 38), 5200), 'The same system between outbursts, 5 times longer exposure.'
 def hole_mid(): return *shot(hole(), view(3.4, 66, -118, 36), 23000), 'Black hole (8 solar masses) feeding on a 0.7 solar mass star, in outburst, by eye.'
 def hole_near(): return *shot(hole(), view(1.25, 74, 35, 50, (.1, .05, 0)), 23000), 'Low over the rim: irradiated outer disc, bulge and wind.'
 def hole_far(): return *shot(hole(), view(13, 66, -118, 30), 21000), 'From five times farther.'
-def hole_dim(): return *shot(hole_quiet(), view(3.4, 68, -118, 38), 5000), 'The same black hole system in quiescence: the companion outshines the disc.'
+def hole_dim(): return *shot(hole_quiet(), view(3.4, 68, -118, 38), 5000), 'The same black hole system in quiescence: star and disc are about equally bright. Exposure 90 times longer.'
 def nstar_mid(): return *shot(nstar(), view(3.0, 78, 142, 36), 21000), 'Neutron star binary seen near its disc plane: thick rim, bulge and warp.'
 
 

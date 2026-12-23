@@ -10,7 +10,7 @@ import binary as B
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'stars-close'))
 
 NAMES = ('q t rd hr tau tex shock bulge phi_i r_i spot_T spray warp warp_ph wind wL0 wL1 wL2 '
-         'st_w st_tau st_T over rin seed rwd Twd pot0 xl1 lit trunc').split()
+         'st_w st_tau st_T over rin seed rwd Twd pot0 xl1 lit t2').split()
 IX = {n: i for i, n in enumerate(NAMES)}
 for _n in NAMES: globals()['K_' + _n] = IX[_n]
 NR = 256
@@ -78,7 +78,7 @@ def gas(x, y, z, P, Tr, path, tab, ct, st_, fine):
                 te = Tr[i] * (1 - f) + Tr[i + 1] * f; e = np.exp(-.5 * zz * zz); az = abs(zz); up = tau * edge * e / (az * .7 + np.sqrt(.12 * zz * zz + .64)) * .8     # depth of gas above this height
                 T = te * (.75 * (min(up, 2.2) + .6667))**.25 * (1 + P[K_tex] * .17 * tx + .20 * sh)
                 if P[K_lit] > 0 and rr > .012:          # relief: slopes that face the centre catch more of its light
-                    f = .955; tb = shear(xi * f, yi * f, zz * .22, rr * f, 1 / np.sqrt(1 + P[K_q]), P[K_t], 2.6, 4, .60, 400 + int(P[K_seed]), .42); z1, H1, sh1, d1 = disc_shape(rr * .955, ph, P); rel = 1.1 * (tx - tb) + 7. * min(max(H / H1 - 1 - .057, -.10), .12); away = 1 - .955 * smooth(.66, .93, r / rd * (1 - .05 * tx)); T *= max(min(max(1 + P[K_lit] * rel, .10), 1.9) * (1 - P[K_lit] * (1 - away)), .035)**.25   # past its thickest ring the disc faces outward: no direct light
+                    f = .955; tb = shear(xi * f, yi * f, zz * .22, rr * f, 1 / np.sqrt(1 + P[K_q]), P[K_t], 2.6, 4, .60, 400 + int(P[K_seed]), .42); z1, H1, sh1, d1 = disc_shape(rr * .955, ph, P); rel = 1.1 * (tx - tb) + 7. * min(max(H / H1 - 1 - .057, -.10), .12); away = 1 - .955 * smooth(.66, .93, r / rd); T *= max(min(max(1 + P[K_lit] * rel * away, .10), 1.9) * (1 - P[K_lit] * (1 - away)), .035)**.25   # past its thickest ring the disc faces outward: no direct light
                 T = (T**4 + (P[K_spot_T] * (1 + .10 * lump) * np.sqrt(hs))**4 * smooth(.5, .9, r / rd))**.25
                 q0, q1, q2 = light(tab, T); al += a; s0 += a * q0; s1 += a * q1; s2 += a * q2
     # spray thrown up where the stream lands, and gas that flows over the rim
@@ -102,7 +102,7 @@ def gas(x, y, z, P, Tr, path, tab, ct, st_, fine):
             zc = 0.; ins = r < P[K_r_i] * .98; amp = 1.
             if ins: hh = P[K_hr] * r * (r / rd)**.25; zc = 2.6 * hh * (1 if z > 0 else -1); amp = P[K_over] * smooth(.06, .3, r / rd)
             u = (side / w - wob)**2 + ((z - zc) / (w * .8))**2; a = amp * P[K_st_tau] / w * np.exp(-.5 * u) * np.exp(.75 * n1 + .7 * n2) * min(1.3, .3 / v + .25)
-            if a > 1e-5: T = P[K_st_T] * (1 + .07 * n1) * (1 + .22 * smooth(.0, 1., 1 - r / P[K_xl1])); q0, q1, q2 = light(tab, T); al += a; s0 += a * q0; s1 += a * q1; s2 += a * q2
+            if a > 1e-5: p = smooth(0., .62, 1 - r / P[K_xl1]); T = (P[K_t2] * (1 - p) + 1.2 * P[K_st_T] * p) * (1 + .07 * n1); q0, q1, q2 = light(tab, T); al += a; s0 += a * q0; s1 += a * q1; s2 += a * q2
     # wind: hot gas lifted off the disc; it glows by scattering the inner disc's light
     if P[K_wind] > 0:
         R = np.sqrt(r * r + z * z + 4e-4); mu = abs(z) / R; op = r / (abs(z) + .06 * rd)
@@ -201,7 +201,7 @@ class System:
         mt = mdot if mdot_tr is None else mdot_tr; self.spot = U.G * U.MSUN * m1 * mt / (2 * rd * a)     # light of the landing stream, erg/s
         ts = spot or np.clip((self.spot / (U.SIGMA * 2 * (.30 * rd * a) * (.10 * rd * a)))**.25, 6500, 22000); s(spot_T=ts, st_T=min(max(.52 * ts, 4300), 9000))
         eye = eye_table(); lv = np.stack([[light(eye, T)[c] for T in self.Tr] for c in range(3)], 1); s(**{'wL%d' % c: float(np.pi * np.trapezoid(lv[::-1, c] * 2 * np.pi * (rc[::-1] / a), rc[::-1] / a)) for c in range(3)}, wind=wind)
-        self.t2 = t2 or np.interp(m2, [.08, .1, .2, .4, .6, .8, 1., 1.4, 2.5, 6], [2600, 2900, 3250, 3500, 4000, 5000, 5780, 6600, 9500, 18000]); self._donor(m2, p_hr, albedo, spots)
+        self.t2 = t2 or np.interp(m2, [.08, .1, .2, .4, .6, .8, 1., 1.4, 2.5, 6], [2600, 2900, 3250, 3500, 4000, 5000, 5780, 6600, 9500, 18000]); s(t2=self.t2); self._donor(m2, p_hr, albedo, spots)
 
     def set(self, **k):
         for n, v in k.items(): self.P[IX[n]] = v
