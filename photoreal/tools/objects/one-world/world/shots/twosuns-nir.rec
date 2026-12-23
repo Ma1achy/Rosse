@@ -1,0 +1,3 @@
+# the two suns once more in the near infrared, 0.76 to 1.06 um: long, middle and short third shown as red, green, blue; sunlit white is white
+use=twosuns.rec
+air=$W/nir.air

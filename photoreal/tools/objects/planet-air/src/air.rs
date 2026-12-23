@@ -25,7 +25,7 @@ pub fn par<F: Fn(usize) + Sync>(n: usize, f: F) {
 }
 /// A slice several threads fill, each its own items.
 pub struct Out<T>(*mut T); unsafe impl<T> Sync for Out<T> {}
-impl<T> Out<T> { pub fn new(v: &mut [T]) -> Self { Out(v.as_mut_ptr()) } pub unsafe fn set(&self, i: usize, v: T) { *self.0.add(i) = v } }
+impl<T> Out<T> { pub fn new(v: &mut [T]) -> Self { Out(v.as_mut_ptr()) } pub unsafe fn set(&self, i: usize, v: T) { *self.0.add(i) = v } pub unsafe fn ptr(&self) -> *mut T { self.0 } }
 
 pub struct Scat { pub prof: Vec<f32>, pub sca: V, pub abs: V, pub phase: Vec<V>, pub chi: Vec<V>, pub peak: V }
 pub struct Opt { pub nodes_mu: usize, pub ups: usize, pub around: usize, pub order: usize, pub bend: bool, pub delta: f32, pub beta: f32, pub quality: f32 }
