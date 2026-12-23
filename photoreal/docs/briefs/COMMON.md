@@ -43,3 +43,18 @@ In the thin limit this gives T^4 = Teff^4/(4 t0), which balances heat made again
     lut(C, lT + dl + f + log(gg), c);  e = exp(w) * b      (the old last factor goes)
 
 Tested code is on origin/backup/disc-volume at d0a8d63ca4f6fe13aefa90ca56899a6942cc853e: port `grey`, `over` and `soft` from march.py and column 7 of R from model.py. In the march, against the exact layer, it gives .978 to .983 looking straight down and .996 to 1.008 at 60 degrees for mid-plane depths .03 to 30. The old formula for the depth above a place gave twice the true column inside the body; `over` replaces it with a closed form within 1 %. Known fault left: the layer itself sheds slightly less than the heat made (.94 .90 .87 .90 .96 .99 1.00 at depths .03 .1 .3 1 3 10 30), so a disc of depth .6 to .9 is about 11 % faint. Fix it if you find a clean closed form. Derive the law again yourself and add a test that the light leaving a flat layer matches the heat made, with shift and bending off. It makes thin outer gas brighter and bluer, so choose mass, accretion rate and exposure again after it is in. A hot thin flow whose electrons do not radiate as a black body is a different law: if you build that state, say which law it uses.
+
+## Looks come from causes, for every object (owner's direction, 23 December)
+
+The owner asked for ground made by its environment and history instead of separate material shaders, and then for the same idea everywhere, "so we get more dynamic and natural and compositional and accurate stuff". The pattern:
+
+**conditions -> history -> state -> picture**
+
+- *Conditions* are read from the thing's surroundings, never typed in for the one object: a nebula reads the gas and stars it sits in, a tree its light, wind and water, a cloud the air it formed in.
+- *History* is a short ordered list of events with strength, length and direction.
+- *State* is a few physical quantities (density, temperature, make-up, speed, age, grain size). The renderer reads only these and never the name of a type.
+- *One operator for each process, shared between objects.* Cooling, shocks, settling, mixing, cracking, wearing away, growth towards light: write each once.
+- *What one thing gives out, the next takes in.* A star's light makes a nebula and drives a planet's weather; the weather makes rivers; the rivers feed the plants. Pass the same number along; do not set it twice.
+- *Names come last.* "Pillar", "barred spiral" and "rainforest" are words for what came out, used in the interface and in tests.
+- *Tests:* a process with no means leaves nothing; change one cause and only its results change; the mix of outcomes over many seeds matches the measured mix.
+- *Limits:* no simulation while running. Use closed forms, or small maps made in the background. Keep hand-set numbers only where no law is known, list them, and give their source. Looks still decide: if a true cause gives a poor picture, find the missing process.
