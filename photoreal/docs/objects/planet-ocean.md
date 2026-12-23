@@ -157,6 +157,19 @@ The comparison is of stills. The clips show motion at the default setting only.
 
 Exact: dispersion, Fourier sum, variance kept by patches, Fresnel, glitter for Gaussian slopes. Approximate: everything about foam, spray, the breaking curve, ice, light through crests, facets hidden behind others at grazing angles. RGB is used after the spectral tables for sky and water.
 
+## 11. What still gives it away, and the next pass
+
+1. **Nothing was compared with a photograph.** Do that first.
+2. The stand-in clouds look like flat scraps. Use `planet-clouds`.
+3. Hurricane: sea and air should turn white; spray needs torn sheets, foam should be brighter against the water.
+4. Fine ripples near the eye look a little like wire in strong wind. Try Donelan-Banner spreading and let long waves modulate short ones.
+5. Whitecaps start as patches on the crest. A real breaker has a sharp, spilling front that leaves its foam behind.
+6. Surf: the curl can hardly be seen, and old foam on the shallows is too soft up close.
+7. Slicks from orbit end at a page edge outside the finest wind page, and their shapes are noise, not eddies.
+8. A frame of the reference still needs too many tile reads for its share of 60 frames a second (section 9); the cuts there are not built.
+
+Order: photographs, clouds, breaking fronts, spray, then real coasts from `planet-land`, wakes, tides and the view from under water.
+
 ## Downloads to ask for
 
 Access to NASA, ESA and NOAA photograph pages, and the papers listed in section 10 of the review. Without them the picture check is incomplete.
