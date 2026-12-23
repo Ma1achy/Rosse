@@ -14,20 +14,26 @@ CAP = 2.4                                                             # layers d
 class Place:
     """One spot in one ring: rates, colour, depth, and the sheet's light on both faces."""
     def __init__(p, system, r_m, kind, sun, lon=40., dirn=1, seed=7, tau=None):
-        p.system, p.r, p.kind, p.k = system, r_m, kind, W.KIND[kind]; Rm = system.R_km * 1e3; sh = system.sheets[0]; q = np.arange(-40, 41) + int((r_m / Rm - sh.r0) / sh.dr); q = np.clip(q, 0, sh.tau.size - 1); p.tau = float(sh.tau[q].mean()) if tau is None else tau; p.alb = pale(np.clip(rgb(xyz(sh.w[q].mean(0))), .003, .95)); a = np.radians(lon); p.lon = lon
-        p.er, p.ep = np.array([np.cos(a), np.sin(a), 0]), np.array([-np.sin(a), np.cos(a), 0]); p.sun = np.array([sun @ p.er, sun @ p.ep, sun[2]]); p.om, ka, nu = W.rates(system.name, r_m, Rm); p.K = W.pack(p.k, min(p.tau, CAP), p.om, ka, nu, dirn, seed, W.eta(kind)); p.Rm = Rm
+        p.system, p.r, p.kind, p.k = system, r_m, kind, W.KIND[kind]; Rm = system.R_km * 1e3; sh = system.sheets[0]; q = np.arange(-40, 41) + int((r_m / Rm - sh.r0) / sh.dr); q = np.clip(q, 0, sh.tau.size - 1); p.tau = float(sh.tau[q].mean()) if tau is None else tau; p.alb = np.minimum(pale(np.clip(rgb(xyz(sh.w[q].mean(0))), .003, .95)) * dict(C=1.3, CD=1.12).get(kind, 1.), .95);      # thin rings: rough, self-shaded pieces need a lighter skin than the smooth balls of the sheet's law to send back the same
+        a = np.radians(lon); p.lon = lon
+        p.er, p.ep = np.array([np.cos(a), np.sin(a), 0]), np.array([-np.sin(a), np.cos(a), 0]); p.sun = np.array([sun @ p.er, sun @ p.ep, sun[2]]); p.om, ka, nu = W.rates(system.name, r_m, Rm); p.f = 1.
+        if p.k['wake'] > 0:                                           # ropes leave gaps: more ice is needed for the same mean open sky, exp(-depth), as measured (Robbins and others 2010 find the same)
+            gq = W.quantiles(W.pack(p.k, p.tau, p.om, ka, nu, dirn, seed, 1.)); lo, hi = 1., 4.
+            for _ in range(30): p.f = .5 * (lo + hi); lo, hi = (p.f, hi) if np.exp(-p.f * p.tau * gq).mean() > np.exp(-p.tau) else (lo, p.f)
+            p.f = min(p.f, 1.6)
+        p.K = W.pack(p.k, min(p.f * p.tau, CAP), p.om, ka, nu, dirn, seed, W.eta(kind)); p.Rm = Rm
         mus = np.geomspace(.01, 1, 14); p.tab = S.RingTab(system, max(abs(p.sun[2]), 1e-3), mus); p.mus = mus; D = np.array([W.sun_at(f * e, z) for f in (-1, 1) for e in (15, 45) for z in (20, 110, 200, 290)]); L = p.sheet(D); p.lit, p.dark = (L[:8].mean(0), L[8:].mean(0)) if p.sun[2] > 0 else (L[8:].mean(0), L[:8].mean(0))
     def sheet(p, D):
         """The sheet's light along each ray direction."""
         sh = S.unpack(*p.tab.pack)[0]; return rgb(np.array([S.ring_light(sh, p.mus, p.tab.cn, p.system.power, p.system.surge, 0, p.system.par, p.r / p.Rm, 0., -d[0], -d[1], -d[2], p.sun, 2e3 / p.Rm, 0.)[1:] for d in D]))
-    def stuff(p, planet=(.46, .41, .31), **k): return W.stuff(p.alb, p.k, p.tau, planet=(p.r, p.Rm, *planet), lit=p.lit, dark=p.dark, **k)
+    def stuff(p, planet=(.46, .41, .31), **k): return W.stuff(p.alb, p.k, p.f * p.tau, planet=(p.r, p.Rm, *planet), lit=p.lit, dark=p.dark, **k)
     def match(p, d, lamps, alt_sign=1., span=110., n=72, **k):
         """Light of a wide patch of pieces against the sheet along direction d. Used only far away, where one hands over to the other."""
         d = np.asarray(d, float).copy(); s = np.hypot(d[0], d[1]); e = max(abs(d[2]), .12); d = np.array([d[0] / s * np.sqrt(1 - e * e), d[1] / s * np.sqrt(1 - e * e), -alt_sign * e]); dist = 300.; key = hashlib.md5(repr((W.LIB._name, dist, span, n, p.K.round(9).tolist(), d.round(4).tolist(), p.alb.round(4).tolist(), p.sun.round(4).tolist(), k)).encode()).hexdigest()[:14]; fn = os.path.join(W.CACHE, f'match-{key}.txt'); eye = -d * dist
         if os.path.exists(fn): return float(open(fn).read()), None
         d = d; cam = W.look(eye, np.degrees(np.arctan2(d[1], d[0])), np.degrees(np.arcsin(d[2])), np.degrees(2 * np.arctan(span / 2 / dist)))
-        r = 0.
-        for q in range(3): cam['eye'] = np.array([eye[0] + 7001. * q, eye[1] - 4003. * q, eye[2]]); r = r + W.render(p.K, cam, lamps, p.stuff(**k), n, n // 2, 2, fade=(1e-7, 2e-7), near=1., far=640., bounces=3, smooth=0, half=.02, steps=10)[0].mean((0, 1)) / 3
+        r = 0.; m = int(np.clip(1.2 / p.tau, 3, 14))                    # thin rings: more patches, or a few large pieces decide
+        for q in range(m): cam['eye'] = np.array([eye[0] + 7001. * q, eye[1] - 4003. * q, eye[2]]); r = r + W.render(p.K, cam, lamps, p.stuff(**k), n, n // 2, 2, fade=(1e-7, 2e-7), near=1., far=640., bounces=3, smooth=0, half=.02, steps=10)[0].mean((0, 1)) / m
         y = np.array([.2126, .7152, .0722]); g = float((p.sheet(d[None])[0] * getattr(p, 'tone', 1.) @ y) / max(r @ y, 1e-6)); open(fn, 'w').write(str(g)); return g, r
 def shot(system, planet, r_m, kind, lon, alt, heading, pitch, sun, w=1600, ss=3, fov=60., roll=0., drift=(0., 0.), t=0., theta=SUN, flat=.098, H=1e-3, gain=(1., 1., 1.), moons=(), dirn=1, seed=7, lamps=None, g=None, place=None, gp=(.46, .41, .31), bounces=3, bg=None, smooth=2, shadow=True, fade=(.25, .8), suns=None, band=None, **kw):
     """suns: more stars, list of (direction in the planet's frame, angular radius, rgb); each lights planet, sheet and pieces. band: a row of BANDS, for bands other than the eye's."""
@@ -40,7 +46,7 @@ def shot(system, planet, r_m, kind, lon, alt, heading, pitch, sun, w=1600, ss=3,
         for d_, th, c_ in many:
             v2 = View(eye=e, look=e + F, fov=fov, sun=norm(d_), theta=th, w=w, h=h, ss=2, roll=0., up=tuple(U)); back, c2 = S.render(v2, M, TB, system, flat, H, hide=True, gain=gain, **a); ring, _ = S.render(v2, M, TB, system, flat, H, gain=(0., 0., 0.), **a); B = B + np.maximum(rgb(back), 0) * c_; Q = Q + np.maximum(rgb(ring), 0) * c_
         if band: B = B * np.array(band['planet']); Q = Q * k_ if not band.get('heat') else (-np.expm1(-tau / np.maximum(abs(cam_dz(v)), .01)))[..., None] * planck(band, (band['heat'][0] + .25 * band['heat'][1])**.25)
-        bg = (B, np.dstack([Q, tau]), c2)
+        bg = (B, np.dstack([Q, tau * p.f]), c2)
     loc = lambda q: np.array([q @ p.er, q @ p.ep, q[2]]); lamps = lamps or [dict(dir=loc(norm(d_)), rad=th, rgb=tuple(np.array(c_) * (S.planet_shadow(*e, norm(d_), 1 / (1 - flat), th, H) if shadow else 1.))) for d_, th, c_ in many]
     if band and band.get('heat'): kw.update(); g = 1.; hk = dict(mode=1., heat=(*band['heat'], *band['um'], band['ref'], 0.))
     else: hk = {}

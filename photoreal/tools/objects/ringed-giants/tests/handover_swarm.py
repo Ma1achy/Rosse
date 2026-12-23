@@ -4,9 +4,9 @@ import os, sys, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import swarm as W, swarmviews as V, ringmodel as RM, scene as S
 Y = np.array([.2126, .7152, .0722]); PIX = 2 * np.tan(np.radians(30)) / 1600
-def run(kind, heights=((150., 14), (600., 6), (2000., 3), (6000., 2)), pitch=-40., heading=150., sun=(24, 74), lon=150.):
+def run(kind, heights=((150., 14), (600., 6), (2000., 4), (6000., 3)), pitch=-40., heading=150., sun=(24, 74), lon=150.):
     p = V.Place(RM.saturn(), V.AT[kind], kind, S.sun_at(*sun), lon); d = W.look((0, 0, 1), heading, pitch, 60)['F']; lamps = [dict(dir=p.sun, rad=V.SUN, rgb=(1., 1., 1.))]; g, _ = p.match(d, lamps, 1., planet=(0, 0, 0)); L = p.sheet(d[None])[0]; n = 96; o = []; rng = np.random.default_rng(5)
-    ring = np.zeros((n, n, 4), np.float32); ring[..., :3] = L; ring[..., 3] = p.tau
+    ring = np.zeros((n, n, 4), np.float32); ring[..., :3] = L; ring[..., 3] = p.f * p.tau
     for h, m in heights:
         s, q = 0., 0.
         for i in range(m): c = W.look((*rng.uniform(-3e4, 3e4, 2), h), heading, pitch, np.degrees(2 * np.arctan(n * PIX / 2))); a, op, _ = W.render(p.K, c, lamps, p.stuff(planet=(0, 0, 0), gain=g), n, n, 2, ring=ring, smooth=0, steps=8); s += (a.mean((0, 1)) @ Y) / m; q += op.mean() / m

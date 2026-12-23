@@ -44,7 +44,7 @@ def crowd(K, x, y, t=0.):
     x = np.ascontiguousarray(x, float); y = np.ascontiguousarray(y, float); o = np.zeros(x.size); LIB.rings_crowd(P(K, dbl), dbl(t), P(x, dbl), P(y, dbl), C.c_int64(x.size), P(o, dbl)); return o.reshape(x.shape)
 def quantiles(K, n=24):
     if K[FIELDS.index('wake')] <= 0: return np.ones(1)
-    g = np.random.default_rng(3); return np.sort(crowd(K, g.uniform(-3e3, 3e3, 12000), g.uniform(-3e3, 3e3, 12000)))[250::500]
+    g = np.random.default_rng(3); return np.sort(crowd(K, g.uniform(-3e3, 3e3, 12000), g.uniform(-3e3, 3e3, 12000)))[250::500].copy()      # a copy: Rust reads it as one run of numbers
 def render(K, cam, lamps, stuff, w, h, ss, back=None, ring=None, t=0., steps=112, bounces=3, near=70., far=1.2e4, fade=(.25, .8), smooth=2, seed=1, half=None):
     """cam: dict(eye (x, y, z) m, F, R, U in the local frame, fov deg). Returns linear picture, open share, info."""
     F, R, U = cam['F'], cam['R'], cam['U']; tan = np.tan(np.radians(cam['fov']) / 2); hd = np.array(F[:2]) / max(np.hypot(*F[:2]), 1e-9)
