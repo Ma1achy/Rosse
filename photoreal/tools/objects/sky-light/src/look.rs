@@ -74,6 +74,8 @@ impl<'a> Lit<'a> {
             t += ds }
         let c1 = ex(-t1); let c2 = bmap(|b| ex(-t2[b])); let tr = bk(ta, c1); if let Some(tg) = ground { if !(tg <= 0.0 && false) { let p = mad(p0, d, tg); let g = self.ground(p, d, (dist + tg) * px, jit, deep); let blur = if plain < 1.0 && t1 > 0.02 { let q = sc.arc(p); let (f, _) = self.field([q[0], q[1], q[2] + 0.02]); bmap(|b| (f[0][b] - 3.0 * (f[1][b] * d[0] + f[2][b] * d[1] + f[3][b] * d[2])).max(0.0)) } else { B0 }; for b in 0..4 { l[b] += ta[b] * (g[b] * c1 + (1.0 - plain) * blur[b] * (c2[b] - c1).max(0.0)) } } return (l, B0) }
         for b in 0..4 { l[b] += ta[b] * dim(t1, t2[b]) * sc.night[b] }
+        if sc.shells && deep == 0 { // the shells lie above nearly all the air; their colours are turned into the four bands by the least-squares inverse of the eye's matrix
+            let f = |v: V| v.map(|x| x as f64 * 1e3); let mut p = f(o); p[2] += sky.r as f64 * 1e3; let g = crate::glow::along(sky.r as f64 * 1e3, p, d.map(|x| x as f64), 1e12); let m = &sky.rgb; let mut a = [[0f32; 4]; 3]; for i in 0..3 { for j in 0..3 { a[i][j] = (0..4).map(|b| m[i][b] * m[j][b]).sum() } a[i][3] = g[i] } for i in 0..3 { let k = 1.0 / a[i][i]; for c in 0..4 { a[i][c] *= k } for r in 0..3 { if r != i { let k = a[r][i]; for c in 0..4 { a[r][c] -= k * a[i][c] } } } } for b in 0..4 { l[b] += ta[b] * dim(t1, t2[b]) * (0..3).map(|i| m[i][b] * a[i][3]).sum::<f32>() } }
         if self.disc && deep == 0 { for s in &sc.suns { let r = (sky.solved.as_ref().map_or(4.6e-3, |a| a.sun as f32)).max(1e-4); let c = dot(d, s.d); let a = (2.0 * (1.0 - c).max(0.0)).sqrt(); if a < r { let w = 1.0 / (PI * r * r) * (0.4 + 0.9 * (1.0 - (a / r).powi(2)).sqrt()); for b in 0..4 { l[b] += tr[b] * s.e[b] * w } } } } (l, tr)
     }
 }

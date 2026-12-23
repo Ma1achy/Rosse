@@ -1,7 +1,7 @@
 //! Ice: rays followed through six-sided prisms of real proportions, at each band's own index. Geometric optics for what goes through or bounces off;
 //! the half of the light that bends round the crystal is a narrow diffraction lobe. Writes the same table as the drops.
 //! Shapes: columns (length 2.5 widths), stubby prisms, plates (1/4), and a share with roughened or hollow faces, which blur the halo
-//! (real cirrus shows the 22 degree halo only when enough crystals are smooth; share PRIOR).
+//! (real cirrus shows the 22 degree halo only when enough crystals are smooth; share of smooth ones 37 %, Forster & Mayer 2022, ABSTRACT).
 use crate::{base::*, phase::NT};
 /// One ray against a prism whose faces are at 1 (sides) and `h` (ends): the turned direction. None: missed.
 fn pass(n_ice: f32, h: f32, d0: V, o: V, rough: f32, rng: &mut Rng) -> Option<V> {
@@ -15,7 +15,7 @@ fn pass(n_ice: f32, h: f32, d0: V, o: V, rough: f32, rng: &mut Rng) -> Option<V>
     None }
 pub fn make(path: &str, n: usize) {
     let lam = [0.429f32, 0.473, 0.561, 0.627]; let mut p = vec![B0; NT]; let nb = 720; // half a degree near 45
-    let kinds: [(f32, f32, f32); 5] = [(2.5, 0.0, 0.25), (1.0, 0.0, 0.12), (0.25, 0.0, 0.18), (1.6, 0.12, 0.25), (0.35, 0.18, 0.20)]; let edge = |i: usize| PI * (i as f32 / nb as f32).powi(2);
+    let kinds: [(f32, f32, f32); 5] = [(2.5, 0.0, 0.16), (1.0, 0.0, 0.08), (0.25, 0.0, 0.13), (1.6, 0.12, 0.33), (0.35, 0.18, 0.30)]; let edge = |i: usize| PI * (i as f32 / nb as f32).powi(2);
     for b in 0..4 { let ni = 1.3031 + 0.00257 / (lam[b] * lam[b]); let mut h = vec![0f64; nb]; for (h_, rough, w) in kinds { let all = std::sync::Mutex::new((vec![0f64; nb], 0f64)); par(32, |t| { let mut rng = Rng::new(t as u64 + 1, (b * 10) as u64 + (h_ * 100.0) as u64); let mut a = vec![0f64; nb]; let mut hits = 0f64; for _ in 0..n / 32 { let c = 2.0 * rng.u() - 1.0; let d = turn([0.0, 0.0, 1.0], c, 2.0 * PI * rng.u()); let (u, v) = around(d); let big = (4.0 / 3.0 + h_ * h_ as f32).sqrt(); let r = big * rng.u().sqrt(); let (s, q) = (2.0 * PI * rng.u()).sin_cos(); let o = mad(mad(mul(d, -3.0 * big), u, r * q), v, r * s); if let Some(e) = pass(ni, h_, d, o, rough, &mut rng) { hits += 1.0; let x = sub(e, d); let th = 2.0 * (0.5 * dot(x, x).sqrt()).min(1.0).asin(); a[((th / PI).sqrt() * nb as f32).min(nb as f32 - 1.0) as usize] += 1.0 } } let mut g = all.lock().unwrap(); for i in 0..nb { g.0[i] += a[i] } g.1 += hits }); let (a, t) = all.into_inner().unwrap(); for i in 0..nb { h[i] += w as f64 * a[i] / t } }
         // light passing two parallel faces goes straight on: it is spread over the diffraction lobe with the rest
         let solid = |i: usize| 2.0 * PI as f64 * 2.0 * ((0.5 * edge(i + 1)).sin().powi(2) - (0.5 * edge(i)).sin().powi(2)) as f64; let cut = (0..nb).find(|i| edge(*i) > 0.4f32.to_radians()).unwrap(); let straight: f64 = h[..cut].iter().sum(); let wide: Vec<f64> = (0..nb).map(|i| if i < cut { h[cut] / solid(cut) } else { h[i] / solid(i) } * 4.0 * PI as f64).collect();

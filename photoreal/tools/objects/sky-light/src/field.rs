@@ -106,9 +106,9 @@ pub struct Sun { pub d: V, /** at the top of the air, W m^-2 um^-1 */ pub e: B }
 #[derive(Clone, Copy)] pub struct Spark { pub a: V, pub b: V, pub w: B }
 /// Radius over which a channel's light is taken to start, km; the same for tracer and grid.
 pub const GLOW: f32 = 0.015;
-pub struct Scene { pub sky: Sky, pub clouds: Vec<Cloud>, pub dense: Vec<Dense>, pub step: Option<Step>, pub ground: Option<Ground>, /** water where the ground is at height 0 */ pub sea: bool, /** mean square slope of the waves */ pub waves: f32, pub suns: Vec<Sun>, pub sparks: Vec<Spark>, /** faint light from above the air: airglow and stars, W m^-2 um^-1 sr^-1 */ pub night: B }
+pub struct Scene { pub sky: Sky, pub clouds: Vec<Cloud>, pub dense: Vec<Dense>, pub step: Option<Step>, pub ground: Option<Ground>, /** water where the ground is at height 0 */ pub sea: bool, /** mean square slope of the waves */ pub waves: f32, pub suns: Vec<Sun>, pub sparks: Vec<Spark>, /** faint light from above the air: airglow and stars, W m^-2 um^-1 sr^-1 */ pub night: B, /** draw planet-air's airglow shells for the eye */ pub shells: bool }
 impl Scene {
-    pub fn new(sky: Sky, sun: V) -> Scene { let e = sky.e; Scene { sky, clouds: vec![], dense: vec![], step: None, ground: None, sea: false, waves: 0.035, suns: vec![Sun { d: sun, e }], sparks: vec![], night: B0 } }
+    pub fn new(sky: Sky, sun: V) -> Scene { let e = sky.e; Scene { sky, clouds: vec![], dense: vec![], step: None, ground: None, sea: false, waves: 0.035, suns: vec![Sun { d: sun, e }], sparks: vec![], night: B0, shells: false } }
     /// Arc east, arc north, height.
     #[inline(always)] pub fn arc(&self, p: V) -> V { let h = self.sky.alt(p); let k = self.sky.r / (self.sky.r + h); [p[0] * k, p[1] * k, h] }
     #[inline(always)] pub fn floor(&self, q: V) -> f32 { self.ground.as_ref().map_or(0.0, |g| g.z(q[0], q[1])) }
