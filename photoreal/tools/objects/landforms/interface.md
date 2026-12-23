@@ -27,3 +27,5 @@ A landform is four small functions, not a stamp.
 **Body numbers a process may read**: gravity, surface air density and viscosity, temperature, liquid and its density, grain density and size, star light, age. If yours needs another, name it here.
 
 Each landform's entry in the job's document states: cause, size law with source, cost, faults.
+
+**Two versions of these files.** `landforms-fire` follows this page. `landforms-water` pushed its own `interface.md`, `draw.ts` and viewer in the same folder shortly after. When the branches are joined, keep one viewer; the other's forms need only `height` and `look` wrapped. Forms with overhangs need `solid` from `scene.ts` here.

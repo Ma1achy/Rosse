@@ -27,10 +27,10 @@ export class Hoodoos implements Ground {
     const g = this.S, i = Math.floor(x / g), j = Math.floor(y / g); let d = 5.5, near = 0; if (z > this.top + 6) return z - this.top;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
       const t = this.tower(i + a, j + b); if (!t) continue; const u = z - t.z0, H = t.top - t.z0, q = Math.max(0, Math.min(1, u / H)), B = bed(z, this.s), X = x - t.x - t.lean * u, Y = y - t.y - t.lean * 0.6 * u, l = Math.hypot(X, Y); if (l > 9) continue;
-      let r = t.r * (1.32 - 0.62 * q + 0.27 * B * (0.4 + 0.6 * q)); r -= 0.32 * t.r * Math.exp(-(((q - 0.86) / 0.06) ** 2)) * t.cap; const wall = l - r, over = z - t.top + 0.35 * l; let v = Math.max(wall, over); if (wall > 0 && over > 0) v = Math.hypot(wall, over); v = Math.max(v, -u - 3);
+      let r = t.r * (1.32 - 0.62 * q + 0.27 * B * (0.4 + 0.6 * q)); r -= 0.32 * t.r * Math.exp(-(((q - 0.86) / 0.06) ** 2)) * t.cap; const wall = l - r, over = z - t.top + 0.35 * l; let v = Math.max(wall, over); if (wall > 0 && over > 0) v = Math.hypot(wall, over); v = Math.max(v, -u - 16);
       const m = 1.1, h = Math.max(0, 1 - Math.abs(d - v) / m); d = Math.min(d, v) - h * h * m * 0.25; near = 1;
     }
-    if (near && d < 1.4) { d += 0.26 * noise(x / 1.5, y / 1.5, z / 2.2, this.s + 30); if (fine < 0.3) d += 0.09 * noise(x / 0.5, y / 0.5, z / 0.32, this.s + 31); if (fine < 0.1) d += 0.03 * noise(x / 0.16, y / 0.16, z / 0.12, this.s + 32); } return d * 0.55;
+    if (near && d < 1.4) { d += 0.26 * noise(x / 1.5, y / 1.5, z / 2.2, this.s + 30); if (fine < 0.3) d += 0.09 * noise(x / 0.5, y / 0.5, z / 0.32, this.s + 31); if (fine < 0.1) d += 0.03 * noise(x / 0.16, y / 0.16, z / 0.12, this.s + 32); } return d * 0.45;
   }
   look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void { colours(z, x, y, this.s, o); const loose = smooth(0.9, 0.45, steep), m = mottle(x, y, 30, fp, this.s + 40), e = this.edge(x, y) / 210; o.put('sand', loose * 0.35); o.put('forest', loose * 0.8 * smooth(0.5, 1.1, m + 0.5 * shown(2.5, fp) * noise(x / 2.5, y / 2.5, 0.5, this.s + 41)) * Math.max(smooth(0.0, -0.35, e), smooth(0.95, 1.1, e))); o.rough = 0.06; }
 }
@@ -50,7 +50,7 @@ export class Fins implements Ground {
         d = Math.min(d, v);
       }
     }
-    if (d < 1.6) { d += 0.2 * noise(x / 2.6, y / 2.6, z / 1.3, s + 30) + 0.1 * bed(z * 2.3, s + 3); if (fine < 0.25) d += 0.05 * noise(x / 0.6, y / 0.6, z / 0.25, s + 31); if (fine < 0.08) d += 0.018 * noise(x / 0.17, y / 0.17, z / 0.09, s + 32); } return d * 0.6;
+    if (d < 1.6) { d += 0.2 * noise(x / 2.6, y / 2.6, z / 1.3, s + 30) + 0.1 * bed(z * 2.3, s + 3); if (fine < 0.25) d += 0.05 * noise(x / 0.6, y / 0.6, z / 0.25, s + 31); if (fine < 0.08) d += 0.018 * noise(x / 0.17, y / 0.17, z / 0.09, s + 32); } return d * 0.48;
   }
   stones(x: number, y: number): number { return 1.5 + 4 * smooth(9, 2, this.solid(x, y, this.height(x, y, 2) + 1, 1)); }
   look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void {

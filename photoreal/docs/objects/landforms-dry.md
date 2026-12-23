@@ -28,8 +28,16 @@ States: none, first (recognisable), good (a geologist would name it), finished (
 | Folded ranges | folds rise, hard beds outlast soft | squeezed crust | fold spacing 8 km, height 1 km: ours, Zagros-like (PRIOR) | good | 17 s, 3 MB | one style of fold; no thrusts |
 | Landslide | a spoon-shaped piece of a slope lets go and flows | steep slopes | friction 0.1 to 0.2 for great slides (SEARCH, Lucas) | good | 20 to 32 s, 1.2 MB | friction set by hand, not yet from volume |
 | Chaos ice | plain broken, rafted, frozen again | thin warm ice shells | blocks have no single size (SEARCH) | good | 15 s, 8 MB | raft edges scalloped |
+| Hoodoos | joints cut spurs of a retreating edge; soft beds thin, hard ones cap | jointed, bedded soft rock; Bryce: over 170 freeze and thaw days a year (SEARCH, park pages) | ours 8 to 30 m; fins 30 to 60 m high there (SEARCH) | good | none, solid by distance | pillars too alike; rock too knobbly |
+| Fins and arches | joints part a sheet; weak feet are eaten through; the opening is a catenary, the shape that carries itself | massive sandstone on a weak bed | ours: span about 27 m | good | none, solid by distance | one opening shape |
+| Sand over cliffs (climbing, echo and lee dunes) | the sand solver run over cliff country | canyon mouths | from the solver | good | 30 s, 1 MB | square 2.5 km wide, fades at its edge |
+| Titan's dunes | long dunes, four times larger, dark grains | Titan's equator | about 100 m high, 1 to 3 km apart (SEARCH, Lorenz) | first | shares the long-dune square | air is a stand-in on an Earth-sized globe |
+| Grooved ice | swaths of tilted blocks, later ones cut earlier ones | stretched ice shells | ridge spacing 0.7 to 2 km: ours (PRIOR) | good | none, closed form | no craters |
+| Blades | troughs shelter ice from loss less than crests; all lie one way | methane ice on Pluto | spacing 2 km, height 0.5 km: ours; published values not confirmed | first | none, closed form | valley floors bare |
+| Cantaloupe ground | lighter ice rose through the crust | Triton | dimples 30 to 40 km (SEARCH) | first, weak | none, closed form | reads as pits, not a melon skin |
+| Hollows | a rock part turns to vapour, floors stop at one depth | fresh rock on Mercury | tens of m deep (PRIOR) | first, weak | none, closed form | edges angular |
 
-**Not started:** domes, climbing and falling dunes, megadunes, blowouts, desert pavement, mushroom rocks, arches, hoodoos, inselbergs, tafoni; dust storms, dust devils; strike-slip valleys, pull-apart basins, wrinkle ridges, thrust sheets; scree, creep lobes, rock glaciers; melt sheets, shatter, double and oblique impacts; swirls, grooved ice, cantaloupe ground, hollows, sublimation pits and blades; Titan's own dunes; the joined landscapes.
+**Not started:** dome dunes, megadunes, blowouts, desert pavement, mushroom rocks, inselbergs, tafoni; dust storms, dust devils; strike-slip valleys, pull-apart basins, wrinkle ridges, thrust sheets; scree, creep lobes, rock glaciers; melt sheets, shatter, double and oblique impacts; swirls, sublimation pits; polygon plains; dust and weathering colours; more joined landscapes.
 
 ## How the main pieces work
 
@@ -44,6 +52,10 @@ States: none, first (recognisable), good (a geologist would name it), finished (
 **Rifts and folds** (`crust.ts`). Our faults or folds move the ground in 50 steps while planet-land's river solver wears it. Beds move with the ground, so colours and hard ledges follow the folds.
 
 **Slides** (`slide.ts`). Depth-averaged flow with Coulomb friction. It stops when under 1 percent of the mass still moves.
+
+**Overhangs** (`towers.ts`). The ground stays a height. Rock that overhangs is a distance function, asked through the call the renderer already makes for loose stones, so nothing new was added to the renderer. In the engine it needs a small distance brick in the octree cell it stands in.
+
+**Joined desert** (`joined.ts`). The sand solver takes the cliff map as hard ground. Bare moats at the walls, dunes that stream from the tips of buttes and crossing trains between them all come out of the run; none was placed.
 
 **Desert air.** The shared Earth air has a haze depth of 0.008, cleaner than any real desert. Our sites use 0.10 with dust that takes up blue light (PRIOR; 0.1 to 0.4 is usual). This filled the black shadows. The air job may want to raise the shared value.
 
@@ -65,7 +77,7 @@ All SEARCH unless marked. Costs were not given in the summaries.
 
 ## Checks
 
-`tests/sand.test.ts` and `tests/ground.test.ts`, 10 tests, all pass. They cover: drag strength and lead against the closed form; sand kept within 3 percent over 350 steps (then corrected); no slope over rest; flat sand stays flat; no seams in the quilt; cliff profile and its inverse; bound on the ray step; slide mass kept, resting on slopes gentler than friction and never on steeper ones; salt ridge height.
+`tests/sand.test.ts` and `tests/ground.test.ts`, 11 tests, all pass. They cover: drag strength and lead against the closed form; sand kept within 3 percent over 350 steps (then corrected); no slope over rest; flat sand stays flat; no seams in the quilt; cliff profile and its inverse; bound on the ray step; slide mass kept, resting on slopes gentler than friction and never on steeper ones; salt ridge height; no ray steps through overhanging rock.
 
 ## What we must build
 
@@ -75,11 +87,11 @@ All SEARCH unless marked. Costs were not given in the summaries.
 | Quilt reader | `tile.ts` | WGSL; seam choice | none | 1 to 3 reads, mostly 1 | all | nearest owner only beyond 5 km |
 | Ripples | `dunes.ts` | bend with slope; glitter | 0.5 MB | 4 reads under 0.6 of a crest spacing, else 0 | under about 100 m | normal only |
 | Cliff map and profile | `scarps.ts` | join to planet-land's own streams | 2 MB and 16 kB | 1 read, 3 cell patterns, 1 table read | to the horizon | drop cell patterns finer than a pixel |
-| Overhangs | none | distance brick in an octree cell | about 0.3 MB for 64 cells a side | bounded march in the brick | under about 2 km | height only when far |
+| Overhangs | `towers.ts`, closed form | distance brick in an octree cell | about 0.3 MB for 64 cells a side | bounded march in the brick | under about 2 km | height only when far |
 | Rift and fold maps | `crust.ts` | use planet-land's plates | 3 MB | 3 to 5 reads and gullies | all | planet-land's pages |
 | Slides, chaos | `slide.ts`, `ice.ts` | placing by cause | 1 to 8 MB | 2 reads and 7 to 8 noise waves | all | bake detail into pages |
 
-Measured in this CPU viewer: 12 to 65 march steps a view ray and 4 to 57 shadow steps a hit. In the live engine these heights would be baked into surface pages, so a covered pixel would cost the page read already counted by `planet-surfaces`.
+Measured in this CPU viewer: 12 to 105 march steps a view ray and 4 to 69 shadow steps a hit; a full picture took 1.5 to 6 minutes on four cores. In the live engine these heights would be baked into surface pages, so a covered pixel would cost the page read already counted by `planet-surfaces`.
 
 Build order: quilt and sand squares; dusty air; cliff map with safe steps; ripples; pages for the rest; overhang bricks.
 
@@ -87,9 +99,9 @@ Build order: quilt and sand squares; dusty air; cliff map with safe steps; rippl
 
 1. Open photographs, once the network allows it, and compare each view.
 2. Rounder yardang prows; wider arms on plant-held dunes; salt pan from the air.
-3. Arches, hoodoos and mushroom rocks with the distance brick.
-4. Titan's dunes, blades, grooved ice, hollows, wrinkle ridges.
-5. Joined desert: canyon mouth with dunes and a pan.
+3. Redo cantaloupe ground and hollows; give hoodoos more variety and smoother rock.
+4. Mushroom rocks, inselbergs, scree and rock glaciers, strike-slip valleys, wrinkle ridges, impact forms, dust devils.
+5. A second joined place: rift wall, fans, salt pan and dunes.
 
 **Downloads to ask for:** network access to arxiv.org, upload.wikimedia.org, images-assets.nasa.gov, eoimages.gsfc.nasa.gov and hirise.lpl.arizona.edu.
 

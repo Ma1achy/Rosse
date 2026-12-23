@@ -62,4 +62,4 @@ export class SiteScene extends Scene {
   }
 }
 /** Smooth value noise in the plane with octaves down to fp; unit-ish variance. */
-export function mottle(x: number, y: number, l: number, fp: number, seed: number, oct = 6, fall = 0.7): number { let s = 0, a = 1, v = 0; for (let o = 0; o < oct; o++, l *= 0.43, a *= fall) { v += a * a; if (l > 2 * fp) s += a * noise(x / l, y / l, o * 3.7 + 0.5, seed + o); } return s / Math.sqrt(v); }
+export function mottle(x: number, y: number, l: number, fp: number, seed: number, oct = 6, fall = 0.7): number { let s = 0, a = 1, v = 0; for (let o = 0; o < oct; o++, l *= 0.43, a *= fall) { v += a * a; if (l > 2 * fp) s += a * noise(x / l, y / l, o * 3.7 + 0.5, seed + o); const t = 0.8 * x - 0.6 * y; y = 0.6 * x + 0.8 * y; x = t; } return s / Math.sqrt(v); }

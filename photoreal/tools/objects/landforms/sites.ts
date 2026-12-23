@@ -8,6 +8,7 @@ import { Slide } from './slide.ts';
 import { Crust } from './crust.ts';
 import { Fins, Hoodoos } from './towers.ts';
 import { ColdGround } from './cold.ts';
+import { SandedCliffs } from './joined.ts';
 import { SandSea } from './dunes.ts';
 export interface Site { world: Kind; ground: () => Ground; cam: Cam | ((g: Ground) => Cam); note: string; exposure?: number; pct?: number }
 const memo = new Map<string, Ground>(); const once = (k: string, f: () => Ground) => () => { let g = memo.get(k); if (!g) memo.set(k, g = f()); return g; };
@@ -28,7 +29,10 @@ const cold = (k: 'blades' | 'grooves' | 'cantaloupe' | 'hollows', s: number) => 
 /** Titan: thick orange haze over dark sand. The air is a stand-in on an Earth-sized globe until the air job's Titan can be read. */
 const TITAN = { top: 250e3, ray: 2.2e-6, hr: 21e3, mie: 1.3e-5, hm: 55e3, mieSlope: 1.2, ssa: (um: number) => Math.min(0.97, 0.55 + 1.6 * (um - 0.4)), g: 0.6, ozone: 0, ground: 0.1 };
 const titan = once('titan', () => { const g = new SandSea({ regime: 'linear', size: 4, turn: 0, sand: [['soil', 1], ['basalt', 0.5]], floor: [['shale', 1], ['oldIce', 0.22]], seed: 31 }); g.air = TITAN; return g; });
+const joined = once('joined', () => new SandedCliffs({ seed: 21, age: 520, relief: 260, column: 10, area: 5e5, dx: 8, plant: 0.12, x: 1900, y: 1800, winds: [{ to: 0.35, share: 0.65 }, { to: -0.6, share: 0.35 }], mean: 5, turns: 1500 }));
 export const SITES: Record<string, Site> = {
+  'joined-desert-ground': { world: 'earth', ground: joined, cam: { x: 3050, y: 3180, up: 2, az: 300, el: 4, fov: 60, sunAz: 215, sunEl: 20 }, note: '' },
+  'joined-desert': { world: 'earth', ground: joined, cam: { x: 3950, y: 2050, up: 210, az: 312, el: -9, fov: 54, sunAz: 235, sunEl: 20 }, note: '' },
   'ice-blades': { world: 'ice', ground: cold('blades', 4), cam: { x: 0, y: 0, up: 3800, az: 40, el: -23, fov: 50, sunAz: 285, sunEl: 20 }, note: '' },
   'ice-grooves': { world: 'ice', ground: cold('grooves', 6), cam: { x: -9000, y: -16000, up: 9500, az: 20, el: -28, fov: 50, sunAz: 292, sunEl: 17 }, note: '' },
   'ice-cantaloupe': { world: 'ice', ground: cold('cantaloupe', 8), cam: { x: -20000, y: -60000, up: 60000, az: 18, el: -40, fov: 52, sunAz: 290, sunEl: 9 }, note: '' },
