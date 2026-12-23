@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { random } from '../../../src/photometric/physics/gas/clouds';
+import { hasCrafted } from '../../../src/photometric/physics/nebular/crafted';
 import { Painter } from './march';
 import { region, scene, unpicked, type V3 } from './region';
 
@@ -67,7 +68,7 @@ if (job === undefined) {
     });
     const name = path.join(out!, `${String(i).padStart(2, '0')}${crafted ? 'b' : 'a'}`);
     fs.writeFileSync(`${name}.f32`, Buffer.from(img.buffer));
-    fs.writeFileSync(`${name}.json`, JSON.stringify({ id: c.id, size, half, meanR: g.map.meanR, ageMyr: c.ageMyr, q49: c.q / 1e49, massMsun: c.massMsun, nII: g.map.nII, steps: steps / size / size, stars,
+    fs.writeFileSync(`${name}.json`, JSON.stringify({ id: c.id, size, half, dir, centre: c.centre, pc: sc.pc, live: hasCrafted(sc.seed, c.key, c.ageMyr), meanR: g.map.meanR, ageMyr: c.ageMyr, q49: c.q / 1e49, massMsun: c.massMsun, nII: g.map.nII, steps: steps / size / size, stars,
       share: g.craft?.share ?? 0, balance: g.craftMap?.balance ?? 1, pieces: g.craft?.pieces.map(p2 => `${p2.kind}:${p2.segments.length}`) ?? [], seconds: (Date.now() - start) / 1000 }));
     console.log(name, `${c.id} R ${g.map.meanR.toFixed(1)} pc, ${c.ageMyr.toFixed(1)} Myr, Q49 ${(c.q / 1e49).toFixed(1)}, ${(steps / size / size).toFixed(0)} steps, share ${(g.craft?.share ?? 0).toFixed(3)}, balance ${(g.craftMap?.balance ?? 1).toFixed(3)}, ${((Date.now() - start) / 1000).toFixed(0)} s`);
   }
