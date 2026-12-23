@@ -69,6 +69,7 @@ export const SHEETS: Record<string, Sheet> = {
   'mars-yardangs-ground': { view: () => stand('mars', hulls(), 2.2, 75, -2, 60, 330, 20), note: '' },
   'land-chain': { view: () => { const q = chain(false); return stand('earth', q.u, 26000, q.az, -17, 50, q.az + 95, 24); }, note: '' },
   'land-islands': { view: () => { const q = chain(true); return stand('earth', q.u, 60000, q.az, -28, 50, q.az + 100, 26); }, note: '' },
+  'land-scree': { view: () => { const m = landOf(WORLDS.earth).map(12, 0, 1929, 810); return stand('earth', fromSector(0, m.u0 + 455 * m.step, m.v0 + 440 * m.step), 60, 350, 9, 55, 235, 33); }, note: '' },
   'land-dunes-ground': { view: () => { const u = erg(); return stand('earth', u, 1.8, 35, -6, 60, 285, 17); }, note: '' },
   'land-delta': { view: () => stand('earth', at(-89.825, 42.735), 12500, 180, -46, 50, 95, 36), exposure: 7.5, note: '' },
   'land-valley': { view: () => { const q = byRiver(-4.35, -37.0, 30); return stand('earth', q.u, 24, q.az + 180, 7, 55, q.az + 100, 26); }, pct: 0.9, note: '' },

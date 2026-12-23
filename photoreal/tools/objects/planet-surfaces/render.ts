@@ -211,7 +211,8 @@ t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] *
       case 'ice': {
         set(m.oldIce!); mul(0.9 + 0.05 * mot); put(m.stain!, sat(ch[C.a]! * 0.95)); put(m.blueIce!, 0.25 * smooth(0.3, 0.7, tan)); const f = sat(ch[C.b]!); void f; k.soil = true; k.surge = 0.5; k.width = 0.02; k.rough = 0.03; break;
       }
-      case 'lava': set(m.lavaRock!); { const old = sat(ch[C.stone]! * 1.3), glass = sat(1 - 2.2 * ch[C.stone]!) * sat(0.55 + 0.5 * shown(3, fp) * noise(p[0] / 3, p[1] / 3, p[2] / 3, s + 55) + 0.4 * shown(17, fp) * noise(p[0] / 17, p[1] / 17, p[2] / 17, s + 56)); put(m.redRock!, 0.05 + 0.2 * old * sat(0.6 + 0.5 * mot)); put(m.gravel!, 0.16 * glass); }      // rust on what has lain broken longest, a silvery skin on fresh ropes put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul((1 + 0.12 * mot) * (1 + 0.55 * ch[C.tint]!) * (1 - 0.45 * sat(ch[C.damp]!))); k.rough = 0.08; break;
+      // rust on what has lain broken longest, a silvery skin on fresh ropes
+      case 'lava': set(m.lavaRock!); { const old = sat(ch[C.stone]! * 1.3), glass = sat(1 - 2.2 * ch[C.stone]!) * sat(0.55 + 0.5 * shown(3, fp) * noise(p[0] / 3, p[1] / 3, p[2] / 3, s + 55) + 0.4 * shown(17, fp) * noise(p[0] / 17, p[1] / 17, p[2] / 17, s + 56)); put(m.redRock!, 0.05 + 0.2 * old * sat(0.6 + 0.5 * mot)); put(m.gravel!, 0.16 * glass); } put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul((1 + 0.12 * mot) * (1 + 0.55 * ch[C.tint]!) * (1 - 0.45 * sat(ch[C.damp]!))); k.rough = 0.08; break;
       case 'ocean': set(m.seaIce!); break;
     }
     for (let i = 0; i < n; i++) alb[i] = clamp(alb[i]!, 0.005, 0.985);
