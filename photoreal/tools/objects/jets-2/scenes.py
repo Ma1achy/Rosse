@@ -169,6 +169,6 @@ def vary(kind, seed):
     g = np.random.default_rng(seed * 7919 + 13); L = lambda a, b: float(np.exp(g.uniform(np.log(a), np.log(b)))); Un = lambda a, b: float(g.uniform(a, b))
     if kind == 'YoungStar': return dict(v=Un(2.2, 4.), amp=L(.09, .32), period=L(4.5, 18.), fast=L(1.3, 3.6), turn=L(.012, .13), amb=L(.03, .22), clump=Un(.45, 1.15), contrast=Un(.4, 1.7), rj=L(.8, 1.7), cav=L(.5, 1.7))
     if kind == 'double': return dict(v=Un(18, 28), rho=L(.005, .03), wob=L(.03, .22), core=L(8, 30), beta=Un(.4, .7), rj=Un(.8, 1.3), bj=Un(.3, .8))
-    if kind == 'plume': return dict(v=Un(4.5, 7), rho=L(.035, .09), wob=L(.06, .22), core=L(4, 10), beta=Un(.4, .6), rj=Un(.9, 1.5), over=Un(1., 2.2))
+    if kind == 'plume': return dict(v=Un(4.4, 5.8), rho=L(.03, .06), wob=L(.07, .24), core=L(4, 9), beta=Un(.42, .6), rj=Un(1., 1.2), over=Un(1., 1.6))
     if kind == 'tail': return dict(wind=Un(.9, 2.6), tilt=Un(-.7, .7), gust=Un(.2, .8), v=Un(12, 20), rho=L(.012, .04), wob=L(.05, .2))
     return {}
