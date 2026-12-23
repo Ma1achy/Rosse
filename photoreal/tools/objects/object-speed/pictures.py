@@ -57,7 +57,7 @@ def sizes():
     Image.fromarray(np.concatenate(rows)).save(O + '/sizes.png')
 
 
-def clip(n=60):
+def clip(n=36):
     r = json.load(open('data/disc.json')); c = dict(r['cam'], w=960, h=540); P = r['P']; T = 2 * np.pi / (P['gm'] * P['rd']**-1.5); f = -np.array(c['eye']); f /= np.linalg.norm(f); q = np.cross(f, [0, 0, 1.]); q /= np.linalg.norm(q); c.update(f=f.tolist(), r=q.tolist(), u=np.cross(q, f).tolist(), pix=c['pix'] * .9)
     a = run([dict(cam=c, t=1e5 + T * k / 240, objects=[dict(kind='layer')]) for k in range(n)], dict(discs=['disc'], jet=False, shells=[])); b = stars(960, 540)
     with tempfile.TemporaryDirectory() as t:
