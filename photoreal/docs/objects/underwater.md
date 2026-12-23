@@ -39,3 +39,95 @@ Labels: READ (the text or the data itself), TABLE (numbers read in an open trans
 
 **What we learnt about light nets.** The first nets were soft because of the wind. Waves of a few centimetres turn the light by about 1.5 degrees; over 3.6 m that is a 10 cm smear. Thin lines need a calm surface with waves from half a metre to a few metres left over from an earlier breeze. The size of the sun then sets the limit: lines cannot be thinner than about 7 mm per metre of depth. (DERIVED; agrees with the measured wind range above.)
 
+## 3. The floor, by cause
+
+A place is numbers: depth, waves over it, grain, gravity, temperature, kind of rock. `Kind` chooses which builders act; it is still a list of names, which the planet plan wants gone (see 8).
+
+| Floor | What makes its shape here |
+|---|---|
+| Lagoon, bank | sand moved by the swell: ripples of a length and height that follow from height and period of the waves, depth and grain; none where the water is too slow or too fast. Reef heads with narrow feet, ledges, holes, arches |
+| Spurs and grooves | tongues of reef running seaward, sand channels between |
+| Wall | a face with bays, shelves and caves, a lip at the top |
+| Boulders, shelf, river bed | bodies cut by planes, then worn; five sizes of loose pieces on top |
+| Mud, deep plain | mounds with a hole at the top, trails |
+| Pillow lava | sacks lying down the slope, in four sizes, ribbed where the skin was stretched |
+| Vents | mound, spires with ribs, buds and flanges, open pipes; smoke that widens by about .12 of its height and bends with the current |
+| Nodules | dark potatoes sunk in pale clay, in patches |
+| Under ice | an uneven underside, broken slabs pushed down along ridges, cracks that leak light, brown algae in patches |
+| Ice moon | the same vents on dark rock under 30 km of water and weak gravity (.113 m/s2); clear water with a little silica dust. Theoretical |
+| Methane lake | rounded ice stones in dark organic sludge, orange light. Water optics here are PRIOR: no visible-light data for the liquid was found |
+
+**For living things.** `Floor::site(x, y, z, light)` looks down from height z and answers: depth, normal, slope, rock or sand, grain, light by band, speed and width of the water's swing, temperature. Give it `Dive::daylight` for the light. Under ledges it is asked from below the ledge, so every storey has its own answer. `planet-ocean dive NAME --spots N --csv FILE` writes many such places at once.
+
+**Corals.** `plant-reef.ts` hands those places to the kinds of `cloud/reef-life` (commit e438bf60); each kind settles by that job's own liking for light, movement and slope, in clumps of a metre or two. `life.rs` reads the scene file and traces it with this water, these nets and these shadows. The pictures named `*-reef` are made so. That code is not copied here: the script needs a checkout of the other branch (`REEF=`).
+
+## 4. Bands
+
+Nothing is stored as a colour. `--band nir` (700 to 900 nm) and `--band uv` (300 to 400 nm) redo only the light; shape, waves and nets stay. Expected and seen: in near infrared the water is black beyond a metre or two and reef algae are bright; in ultraviolet clear water carries far and the bottom is dull. Screen mapping: the long third of the band is red, the middle green, the short blue. **Thermal infrared:** water is opaque within a tenth of a millimetre, so a picture there is one even glow at the temperature of the water touching the lens; no picture is drawn. **Radio:** the same within millimetres to centimetres in salt water. **Missing:** reflectance outside 350 to 900 nm; the curves in `matter.rs` are PRIOR in shape and level.
+
+## 5. Cost at 3024 x 1890, as counts
+
+5.72 million pixels, one sample a pixel. COUNTED in the lagoon view (reference setting); other views in brackets.
+
+| Work | For each pixel | For the frame |
+|---|---|---|
+| Rays through water (eye, and mirrored at the surface) | 1.29 (1.0 to 1.4) | 7.4 M |
+| Steps along the floor's distance field | 53 (17 to 60) | 300 M |
+| Light steps in the water, each one read of the beam sheets, one of the sun's depth | 43 | 246 M |
+| Looks at the surface, map reads | 11 to 13, 13 to 16 | 85 M. Summing the wave tiles directly took 25 looks and 920 reads |
+| At a floor point (DERIVED from the code) | 5 distances for the normal, 6 openness rays of up to 40 coarse steps, up to 9 contact steps, 2 to 4 net reads | |
+
+| Made once a moment | Count |
+|---|---|
+| Surface maps | 5 maps, 3.0 M places |
+| Net on the floor | 37.7 M rays near, 16.8 M far, 3 or 2 depth reads each |
+| Beam sheets | 26 M rays on 16 sheets |
+| **Made once a place** | |
+| Light field | 26 x 384 x 384 x 8 products an order, 15 to 40 orders |
+| Rock grids | 34 M distances kept (138 MB as 32-bit; 8-bit is enough for a graphics card) |
+
+This is the truth to check a fast version against, not the fast version. What a WGSL version should change, in order of gain: (1) steps along the floor: start each ray from a coarse depth of the tile and use the last frame, 53 to about 12; (2) light steps: a froxel volume of 160 x 100 x 64, about 1 M cells a frame, instead of 246 M steps; (3) nets by drawing a grid of 512 x 512 surface triangles onto the floor instead of 54 M points; (4) openness from the stored grids in 2 rays with reuse. All DERIVED, none tried. A ray costs the same however far it sees, because relief, stones and waves stop at the size of a pixel; the one knob for this is the width of a pixel handed down with every ray.
+
+## 6. How others draw it, and sources
+
+What the drawing sources gave (all SEARCH, none opened):
+
+- *Film:* the second Avatar film simulated bubbles as a true two-phase flow and let one physical renderer handle nets, beams, many turnings of light and wet gloss together. Taken: one light for all of them, no added effects.
+- *Real-time spectral water* (Monzon and others 2024): measured loss of daylight with depth per water type, fitted to a closed form, about 60 frames a second. Taken: wavelength matters more than anything else for colour; our solved layers are the truth such a fit can be checked against.
+- *Nets in real time* (Wallace 2011; Yang and Ouyang 2021; Gruen 2019): move a grid of surface points along the bent rays and compare old and new areas. Taken: the idea, with points dropped on the true floor. Known fault of all grid methods: creases blur when the grid is coarse.
+- *Image formation* (Akkaynak and Treibitz 2018): light from an object and light added by the water fade at different rates. Taken: the straight, the slightly turned and the added light are kept apart.
+- *Ripple lines* (Tricard and others 2019, phasor noise): the phase of a narrow band of waves gives stripes with natural forks. Taken: the idea, made here with our own Fourier code; real wave ripples show the same forks after a change of weather (Perron and Myrow 2018).
+
+| # | Source | Used for |
+|---|---|---|
+| 1 | Pope and Fry 1997, table in [jerlov 1.45](https://pypi.org/project/jerlov/) | absorption of water |
+| 2 | Mason, Cone and Fry 2016, same package | ultraviolet absorption |
+| 3 | Petzold 1972, same package | scattering by angle |
+| 4 | Bricaud and others 1995, same package | pigment |
+| 5 | [Solonenko and Mobley 2015](https://dx.doi.org/10.1364/ao.54.005392), table in the same package | water types, checks |
+| 6 | [Mobley, Sundman and Boss 2002](https://dx.doi.org/10.1364/AO.41.001035) | the exact shape of backward scattering matters little if its share is right |
+| 7 | [Akkaynak and Treibitz 2018](https://openaccess.thecvf.com/content_cvpr_2018/papers/Akkaynak_A_Revised_Underwater_CVPR_2018_paper.pdf) | image formation |
+| 8 | [Monzon and others 2024](https://graphics.unizar.es/projects/EG24Underwater/) | real-time spectral water |
+| 9 | [Premoze and Ashikhmin 2001](https://diglib.eg.org/handle/10.2312/8659) | natural waters offline |
+| 10 | [Hieronymi and Macke 2012](https://os.copernicus.org/articles/8/103/2012/os-8-103-2012.pdf) | flashes, which waves focus where |
+| 11 | [RaDyO report, Stramski](https://apps.dtic.mil/sti/pdfs/ADA556817.pdf) | net strength against wind |
+| 12 | [Yang and Ouyang, Ray Tracing Gems II, ch. 30](https://developer.download.nvidia.com/ray-tracing-gems/rtg2-chapter30-preprint.pdf) | nets in games |
+| 13 | [Gruen, Ray Tracing Gems, ch. 14](https://rd.springer.com/content/pdf/10.1007/978-1-4842-4427-2_14.pdf) | nets and beams together |
+| 14 | [Wallace, real-time caustics](https://medium.com/@evanwallace/rendering-realtime-caustics-in-webgl-2a99a29a0b2c) | area ratio |
+| 15 | [Water technology of Avatar 2](https://unity.com/blog/industry/technology-behind-avatar-the-way-of-water) | film practice |
+| 16 | [Snell's window and roughness](https://mdpi.com/2077-1312/7/3/70); [Lynch 2015 in Optica Spotlight](https://opg.optica.org/spotlight/summary.cfm?id=301426) | width of the bright window |
+| 17 | [Wiberg and Harris 1994](https://earthref.org/ERR/49348) | ripples |
+| 18 | [Perron, Myrow and others 2018](https://news.mit.edu/2018/beach-sand-ripples-ancient-weather-0928) | forks in ripples |
+| 19 | [Tricard and others 2019](https://www.doi.org/10.1145/3306346.3322990) | stripes from phase |
+| 20 | [Duce and others 2016](https://researchonline.jcu.edu.au/43935/); [spur and groove, Wikipedia](https://en.wikipedia.org/wiki/Spur_and_groove_formation) | reef front |
+| 21 | [How to build a black smoker chimney, WHOI](https://www.whoi.edu/oceanus/feature/how-to-build-a-black-smoker-chimney) | chimneys |
+| 22 | [Walker 1992, pillow sizes](https://link.springer.com/content/pdf/10.1007%2FBF00301392.pdf) | pillow lava |
+| 23 | [Nodules, Biogeosciences 2018](https://bg.copernicus.org/articles/15/2525/2018/bg-15-2525-2018.html) | nodule fields |
+| 24 | [Global particle sizes, UVP5](https://essd.copernicus.org/articles/14/4315/2022/essd-14-4315-2022-metrics.html) | floating flakes |
+| 25 | [Ocean Optics Web Book, bioluminescence](https://oceanopticsbook.info/view/light-and-radiometry/level-2/bioluminescence) | living light |
+| 26 | [Arndt and others 2017](https://epic2-clone.awi.de/44409/1/jgrc22171.pdf) | light under pack ice |
+| 27 | [Hsu and others 2015](https://www.doi.org/10.1038/NATURE14262) | silica dust in an ice moon's sea |
+| 28 | [Mastrogiuseppe and others 2014](https://ui.adsabs.harvard.edu/abs/2014GeoRL..41.1432M/abstract) | methane sea, depth and sludge |
+
+**Downloads to ask for:** papers 8, 10, 17 and 20 in full; reflectance spectra of carbonate sand, turf algae and coralline crust; water absorption 725 to 1000 nm; a set of dive photographs to compare with.
+

@@ -8,7 +8,10 @@ Design, numbers and faults: `photoreal/docs/objects/planet-ocean.md`. Pictures: 
 | `src/spectrum.rs`, `src/tiles.rs` | waves by wind, liquid, gravity, gas; Fourier tiles, patches, short waves riding on long | published forms, tested |
 | `src/foam.rs` | breakers, their trail, streaks | share exact, the rest approximate |
 | `src/shore.rs` | swell over a bed, surf, wash, stand-in coasts | linear theory; the curl by hand |
-| `src/under.rs` | nets of light, bed, view from below | energy exact |
+| `src/under.rs` | sea bed and nets as seen from above the water by the older views | energy exact |
+| `src/dive/` | **under water**: see `mod.rs` and `photoreal/docs/objects/underwater.md` | light by wavelength tested; shapes ours |
+| `plant-reef.ts` | puts the life of `cloud/reef-life` on this floor | - |
+| `dive.sh`, `clip.py` | a diver's camera for stills and clips | camera only |
 | `src/ice.rs`, `src/flow.rs` | ice; eddies, slicks, blooms, wave trains | approximate |
 | `src/sky.rs`, `src/air.rs` | stored sky of planet-clouds, or clear air of any planet; haze | approximate |
 | `src/render.rs`, `src/camera.rs` | mesh, light, spray | approximate |
@@ -24,4 +27,11 @@ $B lagoon --skies $W/dome --out out && sh develop.sh out out lagoon      # --tie
 $B titan --out out && sh develop.sh out out titan                         # needs no stored sky
 $B gale-boat --k 0.6 --tier 1 --frames 96 --skies $W/dome --out out      # numbered frames of a clip
 $B check                                                                  # does it repeat, is the light the same from every height
+# under water: no stored sky needed. Rock is made once a place and kept in OUT/../rock
+$B dive lagoon --k 0.35 --ss 1 --fine 0.7 --out out/dive && sh dive.sh out/dive lagoon      # a draft; --k 0.84 --ss 2 is full size; names in src/dive/scenes.rs
+$B dive lagoon --band nir --out out/nir                                                      # near infrared; uv for near ultraviolet
+$B dive clip dive --k 0.5 --frames 96 --out out/clip && python3 clip.py out/clip/dive        # from the air to the floor in one take
+$B dive lagoon --spots 26000 --csv spots.csv && REEF=<checkout of cloud/reef-life>/photoreal/tools/objects node plant-reef.ts spots.csv reef.scene 0 0 -1.5
+$B dive lagoon --life reef.scene --out out/reef                                              # the same place with corals
+$B dive lagoon --probe "0.4,0.8"                                                             # what lies under a place of the picture
 ```

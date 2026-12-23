@@ -76,8 +76,8 @@ impl Dive {
     pub fn eye(&self, rd: &mut Reader, x: f32, y: f32, seed: u32) -> Got {
         let d = self.dir(x, y); let px = self.cam.px() * 0.75; let r = self.dome.max(0.0); let p = add(self.at, d, r); let near = self.at[2].abs() < self.waves.top + r + 0.01; if !near { return if self.at[2] < 0.0 { self.water_ray(rd, p, d, px, 0.0, seed, 0) } else { self.air_ray(rd, p, d, px, seed) }; }
         let gap = p[2] - self.waves.height(rd, p[0], p[1], 0.004); if gap < 0.0 { return self.water_ray(rd, p, d, px, 0.0, seed, 0); } if r <= 0.0 { return self.air_ray(rd, p, d, px, seed); }
-        let climb = 0.0024; if gap < climb { // the curved film: near its foot it mirrors the dark water below, near its thin upper edge it bends the sky into a bright line. Seen far out of focus, so its picture is a smooth one (approximate)
-            let s = gap / climb; let g = self.air_ray(rd, p, d, px, seed); let dark = sk(self.field.radiance(0.3, mul(unit([d[0], d[1], -0.35]), -1.0)), 0.55); let sky = self.heaven(unit([d[0], d[1], 0.7]), 0.3); let l = smix(smix(dark, sky, 0.75 * smooth(0.35, 0.72, s)), sa(g.sharp, g.soft, 1.0), smooth(0.70, 1.0, s)); return Got { sharp: l, soft: [0.0; N], t: r }; }
+        let climb = 0.0019 * (1.0 + 0.25 * grad3(p[0] * 14.0, p[1] * 14.0, self.t * 0.8, 6)); if gap < climb { // the curved film: near its foot it mirrors the dark water below, near its thin upper edge it bends the sky into a bright line. Seen far out of focus, so its picture is a smooth one (approximate)
+            let s = gap / climb; let g = self.air_ray(rd, p, d, px, seed); let dark = sk(self.field.radiance(0.3, mul(unit([d[0], d[1], -0.35]), -1.0)), mix(0.85, 0.35, smooth(0.0, 0.4, s))); let sky = self.heaven(unit([d[0], d[1], 0.7]), 0.3); let l = smix(smix(dark, sky, 0.75 * smooth(0.35, 0.72, s)), sa(g.sharp, g.soft, 1.0), smooth(0.70, 1.0, s)); return Got { sharp: l, soft: [0.0; N], t: r }; }
         self.air_ray(rd, p, d, px, seed)
     }
     /// The whole picture, linear screen colours, and the distance in every pixel.
