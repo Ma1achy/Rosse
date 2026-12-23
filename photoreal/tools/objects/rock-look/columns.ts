@@ -32,7 +32,7 @@ export function columns(C: Columns, x: number, y: number, z: number, fp: number)
     const d = blunt(side, cap, r * (0.7 + (Math.abs(side - cap) < 3 * r ? 0.8 * Math.max(0, 0.5 + 0.6 * n3(x / 0.11, y / 0.11, z / 0.11, C.seed + 7)) : 0)));
     if (d < best) { best = d; PILLAR.id = P.id; PILLAR.side = -e; PILLAR.joint = zj; PILLAR.piece = h1; PILLAR.face = f; PILLAR.top = P.top; PILLAR.x = P.x; PILLAR.y = P.y; PILLAR.width = w; } };
   one(bi, bj, true); for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) if (a || b) one(bi + a, bj + b, false);
-  let d = best; if (d < 0.03) { if (fp < 0.04) d += facets(x, y, z, 0.17, 0.07, C.seed + 20); if (fp < 0.015) d += facets(x, y, z, 0.055, 0.06, C.seed + 21); let l = 0.09, am = 0.0011; for (let q = 0; q < 3 && l > 3 * fp; q++, l *= 0.45, am *= 0.55) d += am * n3(x / l, y / l + 3 * q, z / l, C.seed + 22 + q); } return d * 0.8;
+  let d = best; if (d < 0.03) { if (fp < 0.04) d += facets(x, y, z, 0.2, 0.07, C.seed + 20, 0.15); if (fp < 0.015) d += facets(x, y, z, 0.055, 0.05, C.seed + 21, 0.15); let l = 0.09, am = 0.0011; for (let q = 0; q < 3 && l > 3 * fp; q++, l *= 0.45, am *= 0.55) d += am * n3(x / l, y / l + 3 * q, z / l, C.seed + 22 + q); } return d * 0.8;
 }
 /** Largest of two, its corner rounded by r. */
 const blunt = (a: number, b: number, r: number) => { const A = a + r, B = b + r; return Math.min(Math.max(A, B), 0) + Math.hypot(Math.max(A, 0), Math.max(B, 0)) - r; };
