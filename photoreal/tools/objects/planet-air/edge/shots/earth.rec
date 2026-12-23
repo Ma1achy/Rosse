@@ -1,0 +1,12 @@
+# the home world of one-world-2, seen from anywhere. W: the work folder
+world=earth
+airs=$W/airs
+weather=$W/c192
+fine=$W/c192/fine.f32
+landmap=$W/land1152.f32
+grains=$W/grains.f32
+pages=$W/home
+lon=85.60
+lat=31.87
+sea=1
+flat=0.0033528
