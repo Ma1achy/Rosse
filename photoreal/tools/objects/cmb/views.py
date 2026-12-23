@@ -56,7 +56,7 @@ def shot(d, w, h, contrast=0.095, gain=None, fov=60.0, **k):
     """Developed view, linear view, camera redshift, gain."""
     im, aux, zc, g = L.view(bake_for(d), d, w, h, fov, gain=gain or 1.0,
                             contrast=None if gain else contrast, matched=max(3000.0, tcam(d)),
-                            step=4.0 if d > 650 else 2.5, **k)
+                            step=4.0 if d > 650 else 2.5 if d > 60 else 1.0, **k)
     med = np.median(im @ LUM)
     return eye.film(eye.glare(im, share=0.12), exposure(d) / med), im, zc, g
 
@@ -90,7 +90,7 @@ def approach():
             im, _, g = home_view(w, h)
             z, t, name = 0.0, bg.T0, "from home, 13.9 Gpc"
         else:
-            im, _, z, g = shot(d, w, h)
+            im, _, z, g = shot(d, w, h, quality="default")
             t, name = tcam(d), distance_text(d)
         y = float(eye.luminance(t)[0]) if t > 300 else 0.0
         c = eye.rgb(t)[0] if t > 300 else np.zeros(3)
@@ -106,7 +106,7 @@ def approach():
 
 def heroes():
     for n, d, k in (("wall-1200", 1200, {}), ("wall-300", 300, {}), ("wall-110", 110, dict(contrast=0.10)),
-                    ("inside", -8, dict(yaw=0.45, pitch=0.1, fov=85.0))):
+                    ("inside", -8, dict(yaw=0.3, pitch=0.1, fov=80.0, contrast=0.035))):
         im, lin, z, g = shot(d, 1920, 1080, **k)
         eye.save(f"{OUT}/{n}.png", im)
         np.save(sh.C(f"linear_{n}.npy"), lin.astype(np.float32))
@@ -123,6 +123,19 @@ def truth():
     eye.save(f"{OUT}/true-contrast.png", np.concatenate([np.concatenate(t[:2], 1), np.concatenate(t[2:], 1)]))
 
 
+def quality():
+    """Reference, default and cheap marches, and their differences raised 30 times."""
+    ref, row = None, []
+    for q in ("reference", "default", "cheap"):
+        im, lin, _, _ = shot(300, 960, 540, gain=4000.0, quality=q)
+        ref = im if ref is None else ref
+        df = np.clip(0.5 + 30 * (im - ref), 0, 1)
+        e = 100 * np.abs(im - ref).mean()
+        row.append(np.concatenate([eye.label(im, [(16, 12, q, 26, INK, "la")]),
+                                   eye.label(df, [(16, 12, f"difference x 30, mean {e:.2f}% of white", 22, INK, "la")])], 0))
+    eye.save(f"{OUT}/quality.png", np.concatenate(row, 1))
+
+
 def clip(part=0, parts=1):
     """Frames of the flight. Split over `parts` processes."""
     os.makedirs(f"{OUT}/frames", exist_ok=True)
@@ -135,7 +148,7 @@ def clip(part=0, parts=1):
     p = sh.C("clip_gain.npz")
     if not os.path.exists(p):
         k = np.array([3200, 2400, 1500, 1000, 640, 400, 250, 150, 90, 50, 20, 0, -25, -55.0])
-        np.savez(p, d=k, g=[shot(a, 96, 54)[3] for a in k], h=home_view(480, 270)[2])
+        np.savez(p, d=k, g=[shot(a, 96, 54, quality="default")[3] for a in k], h=home_view(480, 270)[2])
     q = np.load(p)
     gain = lambda d: np.exp(np.interp(np.arcsinh(d / 60), np.arcsinh(q["d"][::-1] / 60), np.log(q["g"][::-1])))
     for i in range(part, n, parts):
@@ -149,7 +162,7 @@ def clip(part=0, parts=1):
         if a > 0:
             im = im + a * home_view(960, 540, min(d, 13879.0), gain=g * np.interp(d, [3000, 13880], [1, float(q["h"]) / g]))[0]
         if a < 1:
-            im = im + (1 - a) * shot(d, 960, 540, gain=g)[0]
+            im = im + (1 - a) * shot(d, 960, 540, gain=g, quality="default")[0]
         eye.save(f, im, seed=i)
 
 
@@ -358,7 +371,7 @@ def clusters():
     eye.save(f"{OUT}/cluster.png", np.concatenate([np.concatenate(tiles[:3], 1), np.concatenate(tiles[3:], 1)]))
 
 
-NAMES = dict(approach=approach, heroes=heroes, truth=truth, clip=clip, ages=ages, fullsky=fullsky, bands=bands,
+NAMES = dict(approach=approach, heroes=heroes, truth=truth, clip=clip, quality=quality, ages=ages, fullsky=fullsky, bands=bands,
              patch=patch_sheet, cluster=clusters)
 
 if __name__ == "__main__":

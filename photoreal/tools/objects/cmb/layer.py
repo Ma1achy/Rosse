@@ -126,7 +126,7 @@ def _sample(B, u, v, w, o):
 
 
 @njit(parallel=True, fastmath=True, cache=True)
-def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_max, lut, l0, dl, tcam):
+def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_max, lut, l0, dl, tcam, tau_step, tmin):
     """Front to back. Returns light (3), and per pixel tau-weighted ripple and depth."""
     n = len(D)
     out = np.zeros((n, 5))
@@ -158,7 +158,7 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
                 e = min(max((rho - kr0) / kdr, 0.0), len(kap) - 1.001)
                 i = int(e)
                 k0 = np.exp(kap[i] * (1 - (e - i)) + kap[i + 1] * (e - i))
-                step = min(ds_max, 0.12 / k0 + 0.02)
+                step = min(ds_max, tau_step / k0 + 0.02)
                 m = s + 0.5 * step
                 x, y, z = cam[0] + m * d[0], cam[1] + m * d[1], cam[2] + m * d[2]
                 rho = np.sqrt(x * x + y * y + z * z)
@@ -175,7 +175,7 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
                 dop = (o[2] - ulast) / (m - smid) if have else 0.0
                 ulast, smid, have = o[2], m, True
                 th = gain * (o[0] + dop)
-                th = th / np.sqrt(1 + (th / 0.6) ** 2)       # keeps a gained temperature positive
+                th = th / np.sqrt(1 + (th / 0.3) ** 2)       # keeps a gained temperature positive
                 a = 1 - np.exp(-k * step)
                 q = min(max((np.log(tcam * (1 + th)) - l0) / dl, 0.0), lut.shape[0] - 1.001)
                 i = int(q)
@@ -188,7 +188,7 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
                 dep += w * m
                 T *= 1 - a
                 s += step
-                if T < 1e-3 or rho > rhi + 400:
+                if T < tmin or rho > rhi + 400:
                     break
             q = max(1 - T, 1e-6)
             out[p, 0], out[p, 1], out[p, 2], out[p, 3], out[p, 4] = r / q, g / q, bl / q, dt / q, dep / q
@@ -214,7 +214,7 @@ def rays(w, h, fov, yaw=0.0, pitch=0.0):
     return (d @ R.T).reshape(-1, 3)
 
 
-def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0, pitch=0.0, step=3.0, xy=(0.0, 0.0), rough=1.0):
+def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0, pitch=0.0, step=3.0, xy=(0.0, 0.0), rough=1.0, quality="reference"):
     """Look outward from `depth` cMpc short of the layer's middle (negative: past it).
 
     matched: None shows visible light at the camera's own epoch; a temperature T
@@ -222,6 +222,8 @@ def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0
     contrast: rms ripple wanted; the gain that gives it is returned and must be shown.
     Returns linear light (h, w, 3) in cd/m^2, (dT/T, distance), camera redshift, gain."""
     import eye
+    tau_step, tmin, m_ = dict(reference=(0.12, 1e-3, 1.0), default=(0.3, 0.01, 1.6), cheap=(0.6, 0.03, 3.0))[quality]
+    step = step * m_
     cam = np.array([xy[0], xy[1], RS - depth])
     zc = float(bg.z_at_chi(np.linalg.norm(cam)))
     t = bg.T0 * (1 + zc) if matched is None else matched
@@ -232,11 +234,11 @@ def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0
     if contrast is not None:            # pick the gain that gives this rms ripple in brightness temperature
         small = rays(96, 54, fov, yaw, pitch)
         a = _march(small, cam, B, np.array(baked["x0"], float), baked["du"], baked["r0"], baked["dr"], RS, kap, kr0, kdr,
-                   1.0, 0.0, 0.0, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], 3000.0)
+                   1.0, 0.0, 0.0, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], 3000.0, 0.3, 0.01)
         Y = np.log(a[:, 1])             # green light is a thermometer near 3000 K
         slope = (np.log(eye.rgb(3003.0)[0, 1]) - np.log(eye.rgb(2997.0)[0, 1])) / 0.002
         gain = min(contrast / max((Y / slope).std(), 1e-9), 12000.0)
     rough = rough * min(1.0, 1.0 / (gain * np.sqrt(sig2)))     # opacity ripple held to rms 1 in ln
     o = _march(rays(w, h, fov, yaw, pitch), cam, B, np.array(baked["x0"], float), baked["du"], baked["r0"], baked["dr"],
-               RS, kap, kr0, kdr, float(gain), float(rough), sig2, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], t)
+               RS, kap, kr0, kdr, float(gain), float(rough), sig2, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], t, tau_step, tmin)
     return o[:, :3].reshape(h, w, 3), o[:, 3:].reshape(h, w, 2), zc, gain
