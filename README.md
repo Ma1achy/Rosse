@@ -11,6 +11,7 @@ temperature under daylight white; dark tones are deepened as film does (`deep=1.
 | `near.png` | the same from 24 GM/c^2 | same |
 | `far.png` | the same from 500 GM/c^2 | same |
 | `turn.mp4` | the disc turning, 74 deg, 5 s, 3 GM/c^3 of time a frame. Fine shimmer in the dark front lanes is grain from one ray a pixel | 960, one ray |
+| `orbit.mp4` | the camera once round the same disc, frozen in time, 5 s; it closes on itself | 960, one ray |
 | `others/hot10-xray.png` | 10 solar masses at 10% of Eddington in X-rays, every photon's energy divided by 1000. The pale outer gas scatters the light of the centre | 1200, 2x2 |
 | `others/hot10-bright-xray.png` | the same at 100%: thick, the falling gas opaque, no ring | same |
 | `others/m1e8-eye.png` | 1e8 solar masses to the eye: blue-white and even, as such discs are | same |
