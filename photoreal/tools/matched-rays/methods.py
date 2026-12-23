@@ -37,7 +37,8 @@ class Traced(Lib):
         if not os.path.exists(f):
             h,w=ky.shape; H,W=-(-h//2)*2,-(-w//16)*16; pad=lambda a:np.pad(a,((0,H-h),(0,W-w)),'edge'); q=scene.tiles(H,W); r=np.stack([s.c[0]+.5*(pad(kx)+off[1]),s.c[1]+.5*(pad(ky)+off[0]),pad(p)],-1).reshape(-1,3)[q]
             a=scene.rays(s.view,1280,800,r,**{'fp':2,'y':1,'x':.12,**s.o}); z=np.empty_like(a); z[q]=a; os.makedirs(scene.D+'/rays',exist_ok=True); np.save(f+'.part.npy',z.reshape(H,W,5)[:h,:w]); os.rename(f+'.part.npy',f)
-        return np.load(f)[...,1:4].astype('f8')
+        return np.load(f)[...,s.ch].astype('f8')
+    ch=slice(1,4)
 def up(V,s,h,w,shift=0.):
     """bilinear from cell centres to pixels, as the raster does"""
     y=(np.arange(h)+.5)/s-.5; x=(np.arange(w)+.5)/s-.5; g=np.meshgrid(y,x,indexing='ij'); return np.stack([map_coordinates(V[...,b],g,order=1,mode='nearest') for b in range(V.shape[-1])],-1)
