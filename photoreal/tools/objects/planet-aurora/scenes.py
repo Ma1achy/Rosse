@@ -1,28 +1,29 @@
 """The ground and orbit views. usage: python scenes.py name [width] [out]   (names: python scenes.py)"""
 import sys, os, time, numpy as np
 import foot, wind, render as R, develop as V, scene as G
-def world(seed, minutes, y0=0., centre=(0., 0.), tilt=.21, near=.2, tab=None, expose=.8, arcs=None, dif=None, size=1500, veil=.12, far=None):
+def world(seed, minutes, y0=0., centre=(0., 0.), tilt=.21, near=.2, tab=None, expose=.8, ages=(0, 6, 15, 30, 55, 90), arcs=None, dif=None, size=1500, veil=.12, far=None):
     """Footprint around a place at a storm minute, exposed for some seconds."""
     p0 = wind.substorm(minutes * 60., 0.); arcs = arcs or (lambda t: foot.storm_arcs(wind.substorm(t, 0.), seed, y0)); d = dif or (.25 + .3 * p0['growth'] + 1.2 * p0['bright'], y0 - 85., 45., .55 * p0['end'] + .25)
     mk = lambda nx, ny, x, y, dx, t, sm: foot.fill(nx, ny, x, y, dx, arcs(t), t, d, (14. * p0['patches'], 8., 34., .3), veil, seed + 40, sm); cx, cy = centre; n = size; far = far or (-900., -500., 1800, 1300, 1.)
-    e = [0.] if expose <= .3 else list(np.linspace(0, expose, max(2, int(expose / .5) + 1))); return R.Patch(mk, minutes * 60., [(cx - n*near/2, cy - n*near/2, n, n, near), far], tab or R.tables(), tilt, e)
+    e = [0.] if expose <= .3 else list(np.linspace(0, expose, max(2, int(expose / .6) + 1))); return R.Patch(mk, minutes * 60., [(cx - n*near/2, cy - n*near/2, n, n, near), far], tab or R.tables(), tilt, e, ages)
 def crowd(seed, n=8):
     """Many rayed sheets close together, as at the poleward edge of a break-up: overhead they make a corona."""
     def f(t):
         A = foot.storm_arcs(wind.substorm(t, 0.), seed, 0., n); r = np.random.default_rng(seed); A[:, 0] = np.linspace(-62, 95, n) + r.uniform(-8, 8, n); A[:, 1] = r.uniform(1.5, 4., n); A[:, 2] = r.uniform(25, 90, n); A[:, 3] = r.uniform(2.5, 7, n); A[:, 5] *= .6; A[:, 6] *= .8; A[:, 8] = .97; A[:, 9] *= .5; return A
     return f
-def standing(P, at, az, el, fov, w, h, kind=0, look=None, t=0., rough=.035, tree=190, ss=2, seed=7):
+def standing(P, at, az, el, fov, w, h, kind=0, look=None, t=0., rough=.035, tree=190, ss=2, seed=7, keep=None):
     """Full scene from the ground at `at` (map km). Returns linear [h, w, 4]."""
+    keep = {} if keep is None else keep; memo = lambda k, f: keep[k] if k in keep else keep.setdefault(k, f())      # the ground does not move: solve it once
     look = np.radians(az if look is None else look); O = (at[0], at[1], 0.); D, (F, Rr, U, f) = R.camera(w, h, fov, az, el); flat = lambda A: A.reshape(-1, A.shape[-1])
     # the sky frame at `at`: the patch is small enough that east and pole directions carry over; turn into the patch's own round-planet frame
     a, b = at[0] / 6371., at[1] / 6371.; M = np.array([[np.cos(a), -np.sin(a)*np.sin(b), np.sin(a)*np.cos(b)], [0, np.cos(b), np.sin(b)], [-np.sin(a), -np.cos(a)*np.sin(b), np.cos(a)*np.cos(b)]]); o = M @ np.array([0, 0, 6371.0003]) - np.array([0, 0, 6371.])
     raw = lambda d, px: R.sky(P, o, flat(d) @ M.T, t=t, pixel=px, step=.55) + G.SKYBG; pd, pe = G.pano_dirs(720, 200); pan = raw(pd, 6e-3); up = np.maximum(flat(pd)[:, 2], 0) * np.repeat(np.gradient(pe) * np.cos(pe), 720); mean = (pan * up[:, None]).sum(0) / up.sum()
     see = lambda d, px: G.extinct(raw(d, px), flat(d)[:, 2], mean)
-    s = G.hit(flat(pd), .0017, look, kind, 6e-3, 0.); pan = G.extinct(pan, flat(pd)[:, 2], mean); pan[flat(pd)[:, 2] < 0] = 0; pan = pan.reshape(200, 720, 7); irr = G.irradiance(pan, pd, pe); hz = pan[(pe > .02) & (pe < .2)].mean((0, 1)) * .8
+    s = memo('far', lambda: G.hit(flat(pd), .0017, look, kind, 6e-3, 0.)); pan = G.extinct(pan, flat(pd)[:, 2], mean); pan[flat(pd)[:, 2] < 0] = 0; pan = pan.reshape(200, 720, 7); irr = G.irradiance(pan, pd, pe); hz = pan[(pe > .02) & (pe < .2)].mean((0, 1)) * .8
     land = G.shade(flat(pd), np.abs(s), look, kind, 6e-3, irr, hz, pan, pe[0], rough, t).reshape(pan.shape); pan = np.where((s < 1e8).reshape(200, 720, 1), land, pan)
     I = see(D, 1 / f).reshape(h, w, 7) + G.stars((h, w), F, Rr, U, f, seed); y = flat(D)[:, 2].reshape(h, w); rows = np.where(y.min(1) < .30)[0]
     if len(rows):
-        r0 = rows[0]; Ds, _ = R.camera(w, h, fov, az, el, ss=ss); Ds = flat(Ds[r0*ss:]); s = G.hit(Ds, .0017, look, kind, 1 / f / ss, 0.); L = G.shade(Ds, s, look, kind, 1 / f / ss, irr, hz, pan, pe[0], rough, t); c = (s < 1e8).astype(float)[:, None]; q = lambda A: V.down(A.reshape(-1, w*ss, A.shape[-1]), ss)
+        r0 = rows[0]; Ds, _ = R.camera(w, h, fov, az, el, ss=ss); Ds = flat(Ds[r0*ss:]); s = memo('near', lambda: G.hit(Ds, .0017, look, kind, 1 / f / ss, 0.)); L = G.shade(Ds, s, look, kind, 1 / f / ss, irr, hz, pan, pe[0], rough, t); c = (s < 1e8).astype(float)[:, None]; q = lambda A: V.down(A.reshape(-1, w*ss, A.shape[-1]), ss)
         I[r0:] = I[r0:] * (1 - q(c)) + q(L * c)
         if tree: I = G.trees(I, F, Rr, U, f, look, kind, irr, n=tree, ss=3)
     return I
@@ -66,12 +67,12 @@ VIEWS = {
  'ribbon': lambda w: (standing(world(5, 10, 0., (0, 0), near=.12, size=1800), (0, -12), 180, 74, 104, w, w * 9 // 16, tree=0, kind=1), 60.),
  'corona': lambda w: (standing(world(11, 12, 0., (0, 0), near=.12, size=1800, arcs=crowd(11), dif=(1.2, -20., 90., 0.)), (0, 0), 180, 77, 112, w, w * 9 // 16, tree=0, kind=1), 42.),
 }
-def clip(out, t0=60., t1=400., n=170, w=960, h=540):
-    """Frames of a break-up from one spot; the scene's ground light is redone every frame."""
-    T = R.tables()
+def clip(out, t0=75., t1=315., n=100, w=720, h=406):
+    """Frames of a break-up from one spot, 2.4 s of storm a frame. Red uses three past moments."""
+    T, keep = R.tables(), {}
     for i in range(n):
         if os.path.exists(f'{out}/{i:04d}.png'): continue
-        t = t0 + (t1 - t0) * i / (n - 1); I = standing(world(2, t / 60., near=.3, size=900, expose=1., tab=T), (0, -128), 10, 29, 100, w, h, t=t); V.save(f'{out}/{i:04d}.png', V.camera(I, 60.)); print(i, flush=True)
+        t = t0 + (t1 - t0) * i / (n - 1); I = standing(world(2, t / 60., centre=(0, -10), near=.4, size=650, expose=1.2, tab=T, ages=(0, 15, 45), far=(-900., -400., 900, 600, 2.)), (0, -128), 10, 29, 100, w, h, t=t, keep=keep); V.save(f'{out}/{i:04d}.png', V.camera(I, 60.)); print(i, flush=True)
 if __name__ == '__main__' and sys.argv[1:2] == ['clip']: clip(sys.argv[2])
 elif __name__ == '__main__':
     n = sys.argv[1:] or [print(list(VIEWS))] and []; t0 = time.time()
