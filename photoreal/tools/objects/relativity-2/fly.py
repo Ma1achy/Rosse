@@ -40,8 +40,10 @@ def meter(x, pc=90, head=30.):
 
 # ---- glare with no edges: light just outside the frame still scatters into it -----------------------------------------------------
 def around(cam, render, ss=2):
-    """The same view, twice as wide, at an eighth of the sharpness. render(cam, ss) -> XYZ."""
-    w = C.Camera.__new__(C.Camera); w.__dict__.update(cam.__dict__); w.w, w.h, w.pix = cam.w // 4, cam.h // 4, cam.pix * 8; return render(w, ss)
+    """The same view, twice as wide, at an eighth of the sharpness, fading to nothing at its
+    own edge so that a bright thing outside comes in gradually. render(cam, ss) -> XYZ."""
+    w = C.Camera.__new__(C.Camera); w.__dict__.update(cam.__dict__); w.w, w.h, w.pix = cam.w // 4, cam.h // 4, cam.pix * 8; x = render(w, ss)
+    f = lambda n: (lambda t: np.cos(np.pi / 2 * np.clip(t, 0, 1))**2)((np.abs((np.arange(n) + .5) / n * 2 - 1) - .5) / .5); return x * np.minimum(f(w.h)[:, None], f(w.w)[None])[..., None]
 
 
 def _kernel(h, w, step, amount, total=None):

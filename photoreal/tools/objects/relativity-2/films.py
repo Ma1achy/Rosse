@@ -15,13 +15,13 @@ def _develop(job):
     im = [F.develop(x.astype(float) * k, px, q, m['glare'], None if y is None else y.astype(float) * k) for x, k, px, q, y in zip(z, m['scale'], m['pix'], keys, Z)]
     im = np.concatenate([np.concatenate(im[:2], 1), np.concatenate(im[2:], 1)]) if m['quad'] else np.concatenate(im, 1); im = Image.fromarray((im * 255 + np.random.default_rng(i).random(im.shape[:2])[..., None]).clip(0, 255).astype(np.uint8)); w, h = im.size; dr = ImageDraw.Draw(im); fo = ImageFont.load_default(size=h // 40)
     for t, xy, an in m['note']: dr.text((xy[0] * w, xy[1] * h), t, fill=(205, 210, 216), font=fo, anchor=an, stroke_width=1, stroke_fill=(0, 0, 0))
-    im.save(out, quality=95, subsampling=0); os.remove(raw + '.npy')
-    if m['wide']: os.remove(raw + '.wide.npy')
+    im.save(out, quality=95, subsampling=0)
+    if not os.environ.get('KEEP'): [os.remove(raw + q) for q in ('.npy', '.wide.npy') if os.path.exists(raw + q)]
 
 
 class Reel:
     """Frames are first kept as linear light, in any order and by several processes; then developed in order with an exposure that follows
-    the scene with a lag of about ten frames."""
+    the scene with a lag of about eight frames."""
     def __init__(self, out, name, n): self.d = os.path.join(out, name + '.frames'); self.o, self.name, self.n = out, name, n; os.makedirs(self.d, exist_ok=True)
     def raw(self, i): return os.path.join(self.d, f'r{i:05d}')
     def path(self, i): return os.path.join(self.d, f'{i:05d}.jpg')
@@ -36,7 +36,7 @@ class Reel:
         if WORK: return
         while any(not os.path.exists(self.raw(i) + '.json') for i in range(self.n)): time.sleep(2)
         from concurrent.futures import ProcessPoolExecutor
-        k = np.log([json.load(open(self.raw(i) + '.json'))['keys'] for i in range(self.n)]); a = 1. if STILLS else .10
+        k = np.log([json.load(open(self.raw(i) + '.json'))['keys'] for i in range(self.n)]); a = 1. if STILLS else .13
         for i in range(1, self.n): k[i] = (1 - a) * k[i - 1] + a * k[i]
         with ProcessPoolExecutor(3) as p: list(p.map(_develop, [(self.raw(i), self.path(i), np.exp(k[i]).tolist(), i) for i in range(self.n) if os.path.exists(self.raw(i) + '.npy')], chunksize=4))
         if not STILLS: subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', os.path.join(self.d, '%05d.jpg'), '-c:v', 'libx264', '-crf', '19', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', os.path.join(self.o, self.name + '.mp4')], check=True)
