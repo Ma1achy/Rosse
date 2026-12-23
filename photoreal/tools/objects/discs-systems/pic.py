@@ -55,7 +55,7 @@ def develop(img, mid, depth=40.0, gamma=1.25):
     img = np.maximum(img, 0); lum = np.abs(img @ np.array([0.2126, 0.7152, 0.0722])) + 1e-300; x = lum / mid
     y = (np.arcsinh(x * 1.2) / np.arcsinh(depth * 1.2))**gamma; y = np.where(y > 0.75, 0.75 + 0.25 * np.tanh((y - 0.75) / 0.25), y)
     rgb = img / lum[..., None] * y[..., None]; over = np.maximum(rgb.max(-1) - 1, 0)[..., None]
-    rgb = np.clip(rgb + over * 0.7 * (y[..., None] - rgb), 0, 1)              # bright colours go pale, as on film
+    rgb = np.clip(rgb + over / (0.4 + over) * (y[..., None] - rgb), 0, 1)              # bright colours go pale, as on film
     return np.where(rgb < 0.0031308, 12.92 * rgb, 1.055 * np.maximum(rgb, 1e-9)**(1 / 2.4) - 0.055)
 
 

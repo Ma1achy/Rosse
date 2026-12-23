@@ -131,6 +131,11 @@ def dens(P, GAP, SPI, ARC, CPD, x, y, z):
     r = math.sqrt(x*x + y*y + z*z)
     if r < P[RIN] * 0.75 or r > P[ROUT]: return 0.0, 0.0
     env = infall(P, r, z / r) if P[RHOENV] > 0 else 0.0
+    if env > 0 and P[NOISE] > 0:                                              # clumps and streamers in the falling gas, three octaves
+        q = P[RENV] * 0.45; e = 0.0; a = 1.0
+        for o in range(3):
+            e += a * noise(x / q + 7.3 * o, y / q + 1.7, z / q + 3.1, 1 << 20, int(P[SEED]) + 50 + o); q *= 0.47; a *= 0.6
+        env *= math.exp(4.0 * P[NOISE] * e - 0.6 * P[NOISE])
     t = tilt_at(P, r); torn = 1.0
     if t > 1e-5:                                                              # warp: turn about the line of nodes by a tilt that depends on r
         ca, sa = math.cos(P[WAZ]), math.sin(P[WAZ]); ct, st = math.cos(t), math.sin(t)
@@ -197,11 +202,11 @@ def disc_params(dust_mearth, rc, r_in=0.07, gamma=1.0, h100=10.0, flare=1.2, h_m
     P[RC], P[GAM], P[RIN], P[CAV], P[CAVD], P[H100], P[FLARE], P[HL], P[RMM] = rc, gamma, r_in, cavity, cavity_depth, h100, flare, h_mm, r_mm
     P[WR], P[WT], P[WAZ], P[WWID] = warp
     P[NOISE], P[SEED], P[SHARP] = noise_amp, seed, sharp
-    P[ROUT] = r_out or (6 * rc if envelope <= 0 else env_radius * 1.3)
+    P[ROUT] = r_out or (6 * rc if envelope <= 0 else env_radius * 2.5)
     if envelope > 0:                                                          # dust mass of the envelope, Mearth, inside env_radius
         P[CC] = rc; P[RENV] = env_radius; P[RHOENV] = 1.0
         P[CAVK] = env_radius**-0.5 / math.tan(cavity_angle / 2)                # full opening angle reached at the outer edge
-        r = np.geomspace(0.02 * rc, 1.3 * env_radius, 160); mu = (np.arange(200) + 0.5) / 200
+        r = np.geomspace(0.02 * rc, 2.5 * env_radius, 160); mu = (np.arange(200) + 0.5) / 200
         rho = np.array([[infall(P, a, b) for b in mu] for a in r])
         mass = np.trapezoid(rho.mean(1) * 4 * math.pi * r**2, r) * AUCM**3
         P[RHOENV] = envelope * MEARTH * 1000 / mass

@@ -94,7 +94,7 @@ def kinds():
         if inc < 0:
             p = np.array([40 * math.cos(-1.2), 40 * math.sin(-1.2), 0]); c = Camera(p + np.array([18, -34, 24]), p * 0.93, (0, 0, 1), 34, px(1000), px(700)); bar = (5 / (45 * c.scale), '5 au')
         I = light(N, c, NIR, cover=0.0, density=0.15, seed=4)
-        r2 = 1.0; out.append(label(develop(glare(I, share=0.01), level(I, 78), 45), name, 'near infrared, star masked', bar))
+        r2 = 1.0; out.append(label(develop(glare(I, share=0.01), level(I, 78 if inc >= 0 else 50), 45), name, 'near infrared, star masked', bar))
         M = Scene(F, 2.5, 4900, MM, scat=False, t_packets=60000); K = beam(kelvin(M.render(c)[0][..., 0], 1250), 1.8 * Q if inc >= 0 else 0.7)
         out.append(label(heat(K, 0, np.percentile(K, 99.8)), name, f'1.25 mm, 0 to {np.percentile(K, 99.8):.0f} K, ' + ('5 au beam' if inc >= 0 else 'no beam blur'), bar))
     _parts('kinds', out, 2, 8, 4, 'kinds-of-disc.jpg')
@@ -103,11 +103,11 @@ def kinds():
 def cradle():
     """A protostar in its falling envelope, and the same place during an outburst."""
     out = []; jobs = [(k, um, nm) for k in range(3) for um, nm in ((VIS, 'visible'), (NIR, 'near infrared'))]
-    case = (('Class 0 (0.08 Myr)', 60, 5200, 38, 6, 4000), ('Class I (0.35 Myr)', 60, 900, 85, 3, 4000), ('Class I in outburst, 90 times brighter', 60, 900, 85, 270, 6500))
+    case = (('Class 0 (0.08 Myr)', 60, 3000, 42, 6, 4000), ('Class I (0.35 Myr)', 60, 900, 85, 3, 4000), ('Class I in outburst, 90 times brighter', 60, 900, 85, 270, 6500))
     for k, um, nm in (jobs if ONLY is None else [jobs[i] for i in ONLY]):
         name, disc, env, ang, L, Te = case[k]
-        F = disc_params(disc, 45, 0.15 * math.sqrt(L), h100=10, flare=1.2, h_mm=0.25, r_mm=45, noise_amp=0.0, seed=9, envelope=env, env_radius=2600, cavity_angle=math.radians(ang), f_large=0.9)
-        S = Scene(F, L, Te, um, packets=1000000, t_packets=40000); c = view(68, 14000, 34, 1000, 760, az=10); c.r, c.u = c.r * math.cos(.35) + c.u * math.sin(.35), c.u * math.cos(.35) - c.r * math.sin(.35)
+        F = disc_params(disc, 45, 0.15 * math.sqrt(L), h100=10, flare=1.2, h_mm=0.25, r_mm=45, noise_amp=0.3, seed=9, envelope=env, env_radius=1700, cavity_angle=math.radians(ang), f_large=0.9)
+        S = Scene(F, L, Te, um, nf=48, packets=2400000 if k == 0 else 900000, t_packets=40000); c = view(68, 14000, 34, 1000, 760, az=10); c.r, c.u = c.r * math.cos(.35) + c.u * math.sin(.35), c.u * math.cos(.35) - c.r * math.sin(.35)
         I = light(S, c, um, density=0.08, seed=6, fine=0.35); mid = level(I, 88) / (90 if k == 2 else 1)
         out.append(label(develop(glare(I, share=0.01), mid, 60), name, nm + (', same exposure as before the outburst' if k == 2 else ''), (1000 / (14000 * c.scale), '1000 au')))
     _parts('cradle', out, 1, 6, 2, 'cradle-and-outburst.jpg')
