@@ -2,13 +2,15 @@
 
 23 Dec 2026. Job `plant-kinds`, second pass on vegetation. It builds on `living-ground.md`, which still holds for the grower, the wind and the way into the engine. Code: `photoreal/tools/objects/living-ground/`. Pictures: branch `cloud/plant-kinds-images`.
 
+The last `living-ground` (18:48) is merged. Its new far-grass colour and thinning rim came after most of our pictures were drawn. `ground-close` was pushed late in this job: its document was read, its rocks and soil are **not joined yet**. Its importer copies our scene reader; our scene file changed (blend shares), so it is now marked `LIV2` and the old reader will refuse it.
+
 **What to know first**
 
 - There are now **66 known trees and shrubs** (18 before) and **110 small plants** (32 before), from rainforest to tundra and the sea floor. All come from numbers and a seed.
 - A new herb is one line of traits. A new tree is a known build with its own numbers. A third way, `invent.ts`, makes a species from its climate and star, for places nobody has listed.
 - The grain is gone, crowns are dense, petals are bent sheets, and woods are lit by green light with sun beams in mist.
 - Trees far off now match near ones to about 1 to 5 % in cover and brightness for the kinds measured, fir 10 to 14 % (oak was 30 % too bright before). Levels blend, they do not switch.
-- **The 4 ms target is not shown to be met.** Nothing has run on a graphics card. Trees come to 1.1 to 3.1 M triangles a frame. A dense meadow as the reference draws it is 39 M, which is far too many; section 7 says what the engine must do instead.
+- **The 4 ms target is not shown to be met.** Nothing has run on a graphics card. Trees come to 1.1 to 3.1 M triangles a frame in temperate woods but **12.5 M in the rainforest**, and a dense meadow as the reference draws it is 43 M. Both are far too many; section 7 says what the engine must do instead.
 - **No paper or photograph could be opened.** The network refused all 18 sites tried. The research below rests on search summaries. The judgements "like a photograph" are by eye and memory, not beside a real picture.
 
 **Labels.** SEARCH: read only as a search summary. PRIOR: memory. DERIVED: computed here. COUNTED: counted by our own code. OURS: our choice. INVENTED: no measurement can exist.
@@ -151,22 +153,23 @@ The bladder's size against its lift has not been worked out. Treat it as a pictu
 
 ## 7. Cost
 
-All are **counts, not timings**. `node budget.ts meadow beech wood`, 3024 x 1890.
+All are **counts, not timings**. `node budget.ts meadow beech wood rainforest`, 3024 x 1890.
 
 | View | Trees to 170 m | Triangles, leaves and wood | Ground plants drawn | Their triangles, as the reference draws | With a triangle never under 12 pixels |
 |---|---|---|---|---|---|
-| Meadow edge | 1 096 | 2.7 M | 25 300 | **39 M** | 4.8 M |
-| Beech wood | 1 307 | 1.1 M | 8 800 | 12 M | not run |
+| Meadow edge | 1 096 | 2.7 M | 25 300 | **43 M** | 5.5 M |
+| Beech wood | 1 307 | 1.1 M | 8 800 | 12 M | 2.4 M |
 | Oak, birch, maple | 1 116 | 3.1 M | 10 700 | 12 M | 1.7 M |
+| Rainforest, 13 kinds | 443 | **12.5 M** | 900 | 1.0 M | 0.1 M |
 
 What this says:
 
-1. Trees are near the budget. The ground is not.
-2. Ground plants in the meadow would cover 122 M pixels on a screen of 5.7 M: each pixel is painted 21 times. Triangles alone will not save this. The engine must drop hidden plants, front to back, against last frame's depth.
+1. Temperate trees are near the budget. The rainforest and the ground are not. Rainforest leaves are large and many on each shoot, so they stay at the finer levels too long: the level rule must go by triangles on screen, not by leaf width.
+2. Ground plants in the meadow would cover 124 M pixels on a screen of 5.7 M: each pixel is painted 22 times. Triangles alone will not save this. The engine must drop hidden plants, front to back, against last frame's depth.
 3. The three thinnings of each plant (1, 2, 4) are too few. It needs five or six, picked by size on screen, ending in cells for grass past about 20 m.
 4. On the PRIOR figure of a thousand million triangles a second, 2 M triangles are about 2 ms before shading and shadow. So 4 ms for all plants looks possible only with points 2 and 3 done. This is an estimate.
 
-**Memory** (COUNTED, packed as in `living-ground.md` section 4): 29 to 86 MB for 32 grown trees of each kind in view, 13 to 25 MB for ground plants' shapes, 0.1 to 0.3 MB for the draw list.
+**Memory** (COUNTED, packed as in `living-ground.md` section 4): 29 to 86 MB for 32 grown trees of each kind in view (**218 MB** for the rainforest's 13 kinds, over the 200 MB aim: keep 8 of each there), 13 to 25 MB for ground plants' shapes, 0.1 to 0.3 MB for the draw list.
 
 **Growing a tree** takes about 0.17 s (middle of 66 kinds; palms 1 ms, cork oak 0.94 s). This was measured while pictures were drawing on the same machine, so it is an upper guide. All 110 ground plants in 4 seeds and 3 thinnings would take 220 MB, so load only the kinds that live nearby.
 
@@ -176,7 +179,7 @@ What this says:
 |---|---|---|
 | near | every leaf | every blade |
 | middle | the same leaves with fewer triangles, then a quarter of them at four times the area | half, then a quarter, wider |
-| past 80 m (120 in the clip) | 64 cells along the tree | colour of the ground |
+| past 80 m planned for the engine (100 to 145 m in these pictures) | 64 cells along the tree | colour of the ground |
 | past 480 m | 20 cells | - |
 | past 2.5 km | colour, height and roughness of the ground | - |
 
@@ -196,6 +199,8 @@ Levels against the whole tree, cover and brightness, after `calibrate.py` (COUNT
 | **fir** | 1.00 / **1.10** | 1.00 / **1.14** |
 
 Only these 12 kinds were measured. The other 54 use the mean correction and have not been checked. Oak's middle levels (fewer, larger leaves) stand at 1.02 to 1.04 in cover and 0.97 to 0.98 in green light, before this pass's last changes.
+
+**Clips** (`jumps.py`). From the air to one leaf, 72 frames, 1 600 m down to 0.42 m: no switch is seen; the largest odd step in mean green is 3.6 %, where small plants fade in; change between frames never exceeds 1.04 times its neighbours. It is a coarse test: small local pops could hide in it. The tree in a gust: 1.11 times. The meadow in wind: 1.4 times, on alternate frames near the start, so **its motion judders slightly**; the cause was not found.
 
 Two levels of one tree blend by letting each sample see one or the other. The shares add up to one, so nothing is drawn twice and nothing jumps. The engine should do the same with a dither.
 
@@ -239,8 +244,10 @@ Two levels of one tree blend by letting each sample see one or the other. The sh
 10. **Coral reef** looks like a set of models: too tidy, no rubble, no fish or light ripples.
 11. **Saguaros** stand too close and are too alike.
 12. **Birch in the gust clip** is thin, and only gently moved.
-13. **Trees** still pass through each other's branches.
-14. The gale world has no finished picture: its mats were too slow to draw (over 45 minutes).
+13. **Trees** still pass through each other's branches, and with one seed unrelated kinds grow the same odd arm (found by `living-ground`): the species should enter the seed.
+14. **Broken boughs** end in a square cut; one hangs before the lens in the beech wood.
+15. **The dead tree** shows shelf fungi but too little decay, and its bark is speckled at shadow edges.
+16. The gale world has no finished picture: its mats were too slow to draw (over 45 minutes).
 
 **Next pass should try:** a leaf gloss measured by angle, thinning steps by size on screen, ground from `ground-close` under the plants, and real photographs beside every view.
 

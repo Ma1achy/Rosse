@@ -94,7 +94,7 @@ The same tree at every level in the same light, over level 0 (`measure.py`, 400 
 | 4 | 1.05 / 1.12 | 1.09 / 1.05 | 0.98 / 1.01 |
 | 5 | 1.06 / **1.31** | 1.07 / 1.08 | 0.95 / 0.99 |
 
-**Not met:** a dense crown such as the oak is about 30 % too bright at levels 3 and 5. Few large leaves, or even cells, shade each other less than thousands of small ones in bunches. The levels share fixed factors now. The cure is a factor per species, measured when its shapes are baked. Levels 3 and 6 were not seen in motion: the reference clips go from level 2 to 4.
+**Not met:** a dense crown such as the oak is about 30 % too bright at levels 3 and 5. Few large leaves, or even cells, shade each other less than thousands of small ones in bunches. The levels share fixed factors now. In the fly-in the mean tone of the picture never moves by more than 3.2 of 255 between two frames (COUNTED), and no tree is seen to switch. The cure is a factor per species, measured when its shapes are baked. Levels 3 and 6 were not seen in motion: the reference clips go from level 2 to 4.
 
 Each tree changes level at its own distance, spread over 28 %, so no line of change crosses the ground. There is no cross-fade in the reference; the engine should dither over that same band.
 
@@ -189,14 +189,15 @@ Judged by eye against memory of photographs. No photograph could be opened besid
 | 4 | crowns folded inward by sag; ruler-straight twigs | only thin wood sags; growth wanders |
 | 5 | far canopy smooth and bright; grey blotches; large leaves too near; redwood bark checkered | canopy shaded as rough as crowns; deeper soil; level 2 from 66 m; new furrows |
 | 6 | levels 3 and 5 too bright | calibrated; oak still off |
+| 7, from the fly-in | valley floor cut out near the ground (a box too tight); herbs ended at a hard rim on greener ground | exact box for the ground; herbs thin out to their rim, far grass nearer the meadow's own colour |
 
-Pictures of each round are in `rounds/` of the images branch.
+All stills but `heavy` were drawn before round 7, so their far grass is a little greener than the present code gives. Pictures of each round are in `rounds/` of the images branch.
 
 ## 9. What still gives it away
 
 1. Leaves are perfect: no holes, spots, tears or half-dead twigs. Every leaf of a kind has the same outline.
 2. Roots enter the trunk with a hard seam. Branch forks have no collar or bark ridge.
-3. Open-grown broad trees have odd lone arms, and bare thin wood shows between tufts.
+3. Open-grown broad trees have odd lone arms, and bare thin wood shows between tufts. With one seed, unrelated kinds even grow the same arm: the seed must also take in the species.
 4. The autumn oak is too orange. Real ones are duller, browner and more mixed.
 5. Grass tufts stand on bare soil too cleanly. The turf between them is missing.
 6. Far crowns at 150 to 500 m look soft, like a slight blur, where real ones are crisp.
