@@ -2,3 +2,5 @@ out/
 target/
 sky/target/
 __pycache__/
+sky/target/
+coast/target/
