@@ -70,3 +70,5 @@ const FERNS: [&str; 8] = ["hartstongue", "wall-fern", "green-spleenwort", "fern"
 #[test] fn same_seed_same_place() { let (a, b) = (small("tufa", 0.25), small("tufa", 0.25)); assert_eq!(a.plants.len(), b.plants.len()); assert!(a.plants.iter().zip(&b.plants).all(|(x, y)| x.iter().zip(y).all(|(p, q)| p.to_bits() == q.to_bits()))) }
 
 
+/// As rain rises slowly the wood fills slowly: no step where run-off begins.
+#[test] fn no_jump_as_rain_rises() { let tree = |r: f32| scene::built(&crate::lands::Change { rain: r, warm: 15.5 }, 0.3, true).lv[0].mean(|c| c.cov.tree); let v: Vec<f32> = (0..16).map(|i| tree(500.0 + 20.0 * i as f32)).collect(); let big = v.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max); println!("trees {:.2} to {:.2}, largest change in 20 mm {big:.3}", v[0], v[15]); assert!(big < 0.10) }

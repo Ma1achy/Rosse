@@ -108,7 +108,7 @@ None is placed. Each made-up land in `lands.rs` gives climate, heights, rock, ag
 | Salt pan rings | salt stays where only the air takes water; each kind has a most-salt | crust at 7.5 of 9; samphire and saltgrass thickest at 3, saltbush at 2, joshua tree at 0 |
 | Hanging garden | water leaves the rock at a tight bed; wet rock counts as a ledge | green .38 at the seep, .10 away; ferns .65 of it |
 | Two sides of a gorge | sun path, sky seen, damp walls | shaded: water 5.7; sunny: 3.2 |
-| Sinkhole wood | shelter, near water and washed-in soil on the floor; dry thin soil above | wood .69 on the floor, .19 on the plateau |
+| Sinkhole wood | shelter, near water and washed-in soil on the floor; dry thin soil above | wood .65 on the floor, .12 on the plateau |
 | Fog oasis | fog caught where wind meets the slope, between two heights | green .00 below, .45 in it, .00 above |
 | Rock pools on a dome | rain beats what a sealed hollow loses in the wet season; bare rock keeps no soil | pools found; herbs .12 on rock, .89 in grit |
 | Cushions on a crest | wind takes tall kinds; snow blown off leaves frost | .34 on the crest, .00 in the hollow |
@@ -124,7 +124,7 @@ None is placed. Each made-up land in `lands.rs` gives climate, heights, rock, ag
 | Lava to old wood | years bare, faster on broken ground and in warmth | crusts first; wood 0, 0, .70, .95 at about 5, 60, 450, 10 000 years |
 | Mown or grazed turf | teeth keep wood out and favour what sprouts from the ground | closed turf, trees 1 % |
 
-**Rules found missing because a corner did not come out:** water balance for lakes (pools brimmed in deserts); grit washing off bare rock (domes were green); a wet season filling pools; dew lasting on shaded stone (varnish and lichen did not part); drifts outlasting level snow; peat filling shallow water; turf closing under grazing; heat killing lichens, not only roots; no light-fed life above 75 C. Some showed as failing tests, some in pictures.
+**Rules found missing because a corner did not come out:** water balance for lakes (pools brimmed in deserts); grit washing off bare rock (domes were green); a wet season filling pools; dew lasting on shaded stone (varnish and lichen did not part); drifts outlasting level snow; peat filling shallow water; turf closing under grazing; heat killing lichens, not only roots; no light-fed life above 75 C; run-off that starts little by little. Some showed as failing tests, some in pictures.
 
 ## 7. Other worlds
 
@@ -132,7 +132,7 @@ The same code reads star, gravity, air and liquid from the record. The rows were
 
 ## 8. Checks
 
-`cargo test --release` (35 tests, about 4 minutes on 4 threads), `node tests/shader.mjs`.
+`cargo test --release` (35 tests, all pass, 2 to 4 minutes on 4 threads), `node tests/shader.mjs`.
 
 | Check | Result (COUNTED) |
 |---|---|
@@ -144,6 +144,7 @@ The same code reads star, gravity, air and liquid from the record. The rows were
 | Lime plants on sour rock | none among the leaders; sour plants the other way round likewise |
 | Only the rock changed | 51 to 93 % of the plant cover changes hands between rock pairs |
 | No edges between classes | walk from taiga to tropics in 400 steps: largest change in any kind's share .057 |
+| No jump as rain rises | 500 to 800 mm in steps of 20: largest change in tree cover .078 |
 | Same seed, same place | equal to the bit, whatever the number of threads |
 | No made-up life by default | nothing grows under a red sun until `imaginedLife` is on |
 | Pattern keeps the mean | .300 before and after |
@@ -210,7 +211,7 @@ Each round: pictures of the made-up lands at 800 x 500, faults written down, rul
 | 5 | domes green all over; a sinkhole with no wood on its floor; pasture bare between tufts; varnish and lichen on the same faces; no snow in snow beds | grit washes off bare rock; old plateau keeps its clay; turf closes; dew on shaded stone; drifts |
 | 6 | bog, boulders and turf hold up; gorge hidden by its own trees; warm pools half dry | views from above; still warm water stays |
 | 7 | six spots in the valley; snow far too red; tree line hidden by trees | red cut by half and kept to patches; look back down the slope |
-| 8 | the final set | listed below as faults |
+| 8 | the full-size set; the clip jumped: trees .24 to .43 in one frame, because run-off began the moment a month's rain beat its evaporation | excess spread as storms spread it; a test for it; the rest stands below as faults |
 
 ## 12. What still gives it away
 
@@ -243,6 +244,7 @@ Judged by eye; no photograph could be opened to compare with.
 
 ## 14. Corrections made on the way
 
+- The still pictures were drawn just before the run-off law was changed. The corner tests give the same numbers to within .04 after it.
 - The place lists in living-ground and the two plant tables in planet-climate are gone; planet-climate's `clip.rs` lost `Site::read` to `planet.rs` so that both tools share it.
 - Desert had trees because a fixed share of young trees was added everywhere. Now it follows the wood that is there.
 - Salt sat in every small hollow of rock. It needs loose ground, depth and dry air.
