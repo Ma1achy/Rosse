@@ -14,5 +14,5 @@ software WebGPU the live engine, untouched, leaves blocks of the picture without
 | `barred-21cm`, `barred-far-infrared-250um` | Hydrogen column and cool dust at .5 arcsec, one colour each; `-beam6` at 6 arcsec, near what arrays see. 0.25 mm scales as dust times the light on it to the power .35: relative only |
 | `twelve-seeds` | Twelve seeds, eight unbarred and four barred, random tilts, one stretch rule |
 | `asymmetry` | Same seed with asymmetry 0, 1, 2, beside round 0 |
-| `orbit-barred.mp4` | Face-on to edge-on |
+| `orbit-barred.mp4` | Face-on to edge-on, 72 frames, 960 x 600: smaller than asked, to keep the time down |
 | `rounds/` | One or more pictures of each round. The stretch changed at rounds 5, 6 and 11 |
