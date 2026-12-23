@@ -3,8 +3,12 @@
 use crate::m::*;
 #[derive(Clone, Copy)] pub struct Lamp { pub p: V, pub r: f32, /** radiant intensity, three bands */ pub i: V }
 #[derive(Clone, Copy)] pub struct Fog { pub kind: u32, pub c: V, pub r: V, pub dens: f32, pub size: f32, pub seed: f32, pub q: [f32; 6] }
-pub struct More { /** light given off by a square metre of each material, per steradian; true when lamps already stand for it */ pub emit: Vec<(V, bool)>, pub lamps: Vec<Lamp>, pub fog: Vec<Fog>, cell: f32, grid: std::collections::HashMap<(i32, i32, i32), Vec<u32>>, sum: Vec<f32> }
+pub struct More { /** light given off by a square metre of each material, per steradian; true when lamps already stand for it */ pub emit: Vec<(V, bool)>, pub lamps: Vec<Lamp>, pub fog: Vec<Fog>, cell: f32, grid: std::collections::HashMap<(i32, i32, i32), Vec<u32>>, sum: Vec<f32>, full: Vec<V>, rest: f32, touch: Vec<(V, f32, f32)> }
 impl More {
+    /// How awake living light is at a place: a resting share, and more where something has just touched it (place, reach, strength).
+    pub fn awake(&self, p: V) -> f32 { let mut a = self.rest; for (c, r, s) in &self.touch { let q = p - *c; a += s * (-q.dot(q) / (r * r)).exp(); } a.min(1.0) }
+    /// Sets the state of the glow for one picture, and lifts all of it by `gain`.
+    pub fn wake(&mut self, rest: f32, touch: Vec<(V, f32, f32)>, gain: f32) { self.rest = rest; self.touch = touch; let mut s = 0.0; for k in 0..self.lamps.len() { let a = self.awake(self.lamps[k].p) * gain; self.lamps[k].i = self.full[k] * a; s += self.lamps[k].i.lum(); self.sum[k] = s; } }
     pub fn read(d: &[u8], mut o: usize) -> Option<More> {
         if o + 4 > d.len() || &d[o..o + 4] != b"MOR1" { return None; } o += 4;
         let mut f = || { let v = f32::from_le_bytes(d[o..o + 4].try_into().unwrap()); o += 4; v };
@@ -13,7 +17,7 @@ impl More {
         let n = f() as usize; let fog = (0..n).map(|_| { let kind = f() as u32; let c = V(f(), f(), f()); let r = V(f(), f(), f()); let (dens, size, seed) = (f(), f(), f()); Fog { kind, c, r, dens, size, seed, q: [f(), f(), f(), f(), f(), f()] } }).collect();
         let cell = f().max(0.01); let mut grid: std::collections::HashMap<(i32, i32, i32), Vec<u32>> = Default::default(); let mut sum = vec![]; let mut s = 0.0;
         for (k, l) in lamps.iter().enumerate() { let g = |x: f32| (x / cell).floor() as i32; for a in -1..2 { for b in -1..2 { for c in -1..2 { grid.entry((g(l.p.0) + a, g(l.p.1) + b, g(l.p.2) + c)).or_default().push(k as u32); } } } s += l.i.lum(); sum.push(s); }
-        Some(More { emit, lamps, fog, cell, grid, sum })
+        let full = lamps.iter().map(|l| l.i).collect(); Some(More { emit, lamps, fog, cell, grid, sum, full, rest: 1.0, touch: vec![] })
     }
     /// One lamp picked for a point, and the weight that makes the pick fair: ten candidates, half from the cells about the point, half by strength, one kept by its true share of light (resampled importance sampling, Talbot 2005; PRIOR).
     pub fn pick(&self, p: V, r: &mut Rng, worth: impl Fn(&Lamp) -> f32) -> Option<(usize, f32)> {
@@ -31,7 +35,7 @@ impl More {
     /// Light lost per metre at a point, by scattering. oct: how much detail is asked for.
     fn loss(f: &Fog, p: V, oct: i32) -> f32 {
         match f.kind {
-            0 => { let mut q = p - f.c; q = V(q.0 / f.r.0, q.1 / f.r.1, q.2 / f.r.2); if q.2 < 0.0 { q.2 *= 1.0 + f.q[0]; } let e = 1.0 - q.dot(q); if e < -0.05 { return 0.0; } let s = p * (1.0 / f.size) + V(f.seed * 7.3, f.seed * 3.1, f.seed); let n = 1.25 * fbm(s, oct) - 0.22 * (fbm(s * 2.7 + V(5.0, 1.0, 2.0), (oct - 1).max(1))).abs(); f.dens * smooth(0.0, 0.42, e * 0.95 + n - 0.30) * smooth(0.0, 0.12, e) }
+            0 => { let mut q = p - f.c; q = V(q.0 / f.r.0, q.1 / f.r.1, q.2 / f.r.2); if q.2 < 0.0 { q.2 *= 1.0 + f.q[0]; } let e = 1.0 - q.dot(q); if e < -0.05 { return 0.0; } let s = p * (1.0 / f.size) + V(f.seed * 7.3, f.seed * 3.1, f.seed); let n = 1.5 * fbm(s, oct) - 0.25 * (fbm(s * 2.7 + V(5.0, 1.0, 2.0), (oct - 1).max(1))).abs(); let x = e * 0.85 + n - 0.42; f.dens * smooth(0.0, 0.75, x) * smooth(0.0, 0.55, e) }
             1 => falling(f, p, oct),
             _ => { let q = V((p.0 - f.c.0) / f.r.0, (p.1 - f.c.1) / f.r.1, (p.2 - f.c.2) / f.r.2); if q.2.abs() > 1.0 { return 0.0; } let e = 1.0 - q.0 * q.0 - q.1 * q.1; if e <= 0.0 { return 0.0; } let s = V(p.0, p.1, p.2 * 1.9) * (1.0 / f.size) + V(f.seed * 7.3, f.seed * 3.1, f.seed); let n = fbm(s, oct); let top = 0.55 + 0.9 * n; f.dens * smooth(0.0, 0.3, e) * smooth(top, top - 0.55, q.2) * (0.55 + 0.9 * sat(0.5 + n)) * smooth(-1.0, -0.8, q.2) }
         }
@@ -56,7 +60,8 @@ fn falling(f: &Fog, p: V, oct: i32) -> f32 {
     let vt = 24.0 * (1.0 - fine) + 5.0 * fine; let k = (h * g / (vt * vt)).min(40.0); let tau = vt / g * if k > 8.0 { k + 0.6931 } else { let e = k.exp(); (e + (e * e - 1.0).max(0.0).sqrt()).ln() }; let v = (vt * (1.0 - (-2.0 * h * g / (vt * vt)).exp()).max(1e-4).sqrt()).max(f.size); let born = f.q[3] - tau;
     let blow = fine * 0.55 * tau; let mean = V(f.q[4] * blow, f.q[5] * blow, 0.0); let sw = 0.05 * h * (0.35 + fine); let m = mean + V(noise(V(born * 0.33, f.seed, 1.0)), noise(V(born * 0.33, f.seed, 7.0)), 0.0) * sw; let x = q.0 * ox + q.1 * oy; let y = q.1 * ox - q.0 * oy; let (mx, my) = (m.0 * ox + m.1 * oy, m.1 * ox - m.0 * oy);
     let out = f.size * tau.min(1.5 + 0.2 * tau); let wy = f.r.0 * (1.0 - 0.35 * sat(part / 3.0) * (1.0 - fine)) + (0.018 + 0.085 * fine) * h; let wx = 0.10 + 0.018 * h + 0.085 * fine * h; let (a, b) = ((x - out - mx) / wx, (y - my) / wy); let e = (-a * a).exp() * (-(b * b) * (0.8 + b * b)).exp(); if e < 0.004 { return 0.0; }
-    let (u, s) = (y - my, born); let big = 1.0 / (0.55 + 0.05 * h); let mut n = 0.6 * noise(V(u * big, s * 1.4, f.seed)) + 0.42 * noise(V(u * big * 2.4, s * 3.1, f.seed + 9.0)) + 0.32 * noise(V(u * big * 5.5 + x * big, s * 6.5, f.seed + 19.0)); if oct > 4 { n += 0.2 * noise(V(u * big * 12.0 + x * big * 3.0, s * 14.0, f.seed + 29.0)); }
+    let (u, s) = (y - my, born); let big = 1.0 / (0.55 + 0.05 * h); let (c, r) = (u * big, s * 1.5); // the lattice is turned and bent, a different way for each size, so that no squares show
+    let bend = noise(V(c * 0.7 + 0.31 * r, r * 0.6 - 0.27 * c, f.seed + 50.0)); let at = |k: f32, t: f32, z: f32| { let (co, si) = (t.cos(), t.sin()); let (a, b) = (c * k + 0.55 * bend, r * k * 0.95 + 0.4 * bend); noise(V(a * co - b * si, a * si + b * co, z + 0.6 * x * big * k)) }; let mut n = 0.62 * at(1.0, 0.45, f.seed) + 0.44 * at(2.3, 1.15, f.seed + 9.0) + 0.32 * at(5.1, 0.7, f.seed + 19.0); if oct > 4 { n += 0.21 * at(11.7, 1.9, f.seed + 29.0) + 0.12 * at(25.0, 0.3, f.seed + 39.0); }
     let open = smooth(0.4, 2.0, part) * (1.0 - 0.45 * fine); let clot = smooth(-0.5 + 0.55 * open, 0.15 + 0.85 * open, n); let lace = if fine > 0.02 { let w = V(q.0, q.1, p.2 * 0.45 + tau * 0.5) * (1.0 / (1.2 + 0.055 * h)); sat(0.55 + 1.3 * fbm(w + V(f.seed, 0.0, 0.0), oct.min(5))) } else { 1.0 };
     let water = f.dens * 2.0 * f.r.0 / (v * wy * wx * 3.1416); let drop = 0.009 * (1.0 - fine).powi(2) + 0.0011; e * (3.0 * water / drop).min(14.0) * ((1.0 - fine) * clot * (1.0 + 0.8 * open) + fine * lace * lace)
 }
@@ -83,6 +88,13 @@ pub fn rock(c1: V, c2: V, l: f32, deep: f32, green: f32, crust: f32, stain: f32,
     let steep = smooth(0.55, 0.15, n0.2.abs()); let s = noise(V(p.0 * 0.45, p.1 * 0.45, p.2 * 0.035)) + 0.6 * noise(V(p.0 * 1.5, p.1 * 1.5, p.2 * 0.09)) + 0.5 * noise(p * 0.35); c = c * (1.0 - stain * 0.62 * steep * smooth(0.1, 0.75, s)); let mut rough = 0.88 - 0.25 * stain * steep * smooth(0.3, 0.9, s);
     let lk = noise(p * 1.9) + 0.6 * noise(p * 5.7) + 0.4 * noise(p * 17.0); let w = smooth(0.35, 0.6, lk + crust - 0.45) * crust * sat(1.2 - fp * 2.5); c = mix(c, if noise(p * 1.1) > 0.25 { V(0.34, 0.29, 0.13) } else { V(0.29, 0.31, 0.26) } * (1.0 + 0.25 * noise(p * 40.0)), 0.7 * w);
     let k = 1.15 * n0.2 + 0.30 * n.2 + 0.34 * noise(p * (0.45 / l)) + 0.22 * noise(p * (1.7 / l)) + (0.18 * noise(p * 6.0)) * sat(1.3 - fp * 6.0); let w = smooth(0.72, 1.10, k + green) * sat(green * 2.0); if w > 0.0 { let t = 0.5 + 0.5 * noise(p * 3.3) + 0.3 * noise(p * 23.0); c = mix(c, mix(V(0.030, 0.052, 0.012), V(0.095, 0.115, 0.032), sat(t)), w); rough = 1.0; if near && fp < 0.05 { let q = p * 55.0; n = (n + V(noise(q), noise(q + V(9.0, 3.0, 1.0)), noise(q + V(2.0, 8.0, 5.0))) * (0.5 * w)).unit(); } } (c, n, rough)
+}
+/// Ground that melted and froze to glass: flow bands, plates split by cooling, curved breaks at their rims, dust that the wind has laid in the low parts. c: the glass; dust: its colour; l: plate width; dusty: 0..1.
+pub fn melt(c: V, dust: V, l: f32, dusty: f32, p: V, n0: V, fp: f32) -> (V, V, f32) {
+    let w = V(noise(p * (0.6 / l)), noise(p * (0.6 / l) + V(7.0, 1.0, 3.0)), 0.0) * 0.22; let (e, id, gx, gy) = block(p.0 / l + w.0, p.1 / l + w.1, 71); let (e2, id2, _, _) = block(p.0 / (0.27 * l) + w.1, p.1 / (0.27 * l), 72); let split = id > 0.45; let g = if split { e.min(e2 * 0.27 / 0.9) } else { e } * l;
+    let band = noise(V(p.0 * 0.9 / l + 2.2 * noise(p * (0.5 / l)), p.1 * 3.8 / l, 1.0)) + 0.5 * noise(V(p.0 * 2.1 / l, p.1 * 11.0 / l, 4.0)); let lie = noise(p * (0.33 / l)) + 0.5 * noise(p * (1.1 / l)) + 0.35 * noise(p * (4.1 / l)) + 0.22 * noise(p * (17.0 / l)); let crack = smooth(0.03 + fp, 0.0, g);
+    let d = sat(smooth(0.28, 0.62, lie + 1.1 * dusty - 0.45 + 0.8 * smooth(0.16 * l, 0.0, g) * dusty) + 0.9 * crack * dusty); let tilt = V(gx * (id - 0.5) + 0.5 * (id2 - 0.5), gy * (0.5 - id) + 0.3 * (id2 - 0.5), 0.0) * 0.10; let chip = smooth(0.09 * l, 0.0, g) * (0.5 + 0.5 * noise(p * (9.0 / l))); let wave = V(noise(p * (2.7 / l)), noise(p * (2.7 / l) + V(4.0, 9.0, 1.0)), 0.0) * 0.045 + V(noise(p * (21.0 / l)), noise(p * (21.0 / l) + V(4.0, 9.0, 1.0)), 0.0) * (0.02 + 0.25 * chip);
+    let grain = V(noise(p * 140.0), noise(p * 140.0 + V(3.0, 1.0, 8.0)), 0.0) * (0.35 * sat(1.4 - fp * 90.0)); let n = (n0 + (tilt + wave) * (1.0 - d) + grain * d).unit(); let glass = c * (1.0 + 0.45 * band) * (1.0 - 0.7 * crack) + V::all(0.03) * chip; (mix(glass, dust * (1.0 + 0.16 * noise(p * 3.0) + 0.14 * noise(p * 60.0)), d), n, (0.10 + 0.14 * id + 0.35 * chip) * (1.0 - d) + 0.95 * d)
 }
 /// Discs in the sky: other bodies of the system, lit by the same star. One: bearing, height, half width (degrees), colour (3), kind (0 rock, 1 banded gas), tilt.
 #[derive(Clone, Copy)] pub struct Orb { pub d: V, pub r: f32, pub c: V, pub kind: f32, pub tilt: f32 }

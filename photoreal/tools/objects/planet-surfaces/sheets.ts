@@ -35,6 +35,8 @@ export const SHEETS: Record<string, Sheet> = {
   'lava-field': { view: () => stand('lava', find('lava', m => (m[F.T]! > 1230 && m[F.T]! < 1290 && m[F.flood]! < 0.02 ? 1 : -2) - 2 * m[F.relief]!, 6000), 3.2, 160, -11, 58, 0, 0), pct: 0.97, note: '' },
   'land-delta': { view: () => stand('earth', at(-89.7, 42.35), 70000, 300, -52, 50, 200, 38), pct: 0.9, note: '' },
   'land-canyon': { view: () => stand('earth', at(101.2, 23.45), 4000, 25, -20, 50, 290, 26), note: '' },
+  /** Worlds of alien-lands from orbit: same planet model, plants by their own pigments and star. */
+  'holm-globe': { view: () => orbit('holm', 22, 160, 48), note: '' }, 'vesper-globe': { view: () => orbit('vesper', 8, 200, 62), note: '' },
   'earth-globe': { view: () => globe('earth', 22, 185, 32, { clouds: true }), note: '' },
   'mars-globe': { view: () => globe('mars', 2, 252, 62), note: '' },
   'moon-globe': { view: () => globe('moon', 8, -35, 55), note: '' },
@@ -69,3 +71,4 @@ export const SHEETS: Record<string, Sheet> = {
   'lava-ground': { view: () => { const q = byLake(); return stand('lava', q.u, 1100, q.az + 6, -14, 38, 270, -4, { stars: true }); }, pct: 0.99, note: '' },
   'ocean-ground': { view: () => stand('ocean', heading([0.8, 0.5, 0.35], 0, 0), 9, 75, -4, 60, 78, 12), note: '' },
 };
+import { orbit } from '../alien-lands/orbit.ts';
