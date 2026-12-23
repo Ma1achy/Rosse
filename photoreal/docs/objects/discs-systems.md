@@ -5,7 +5,7 @@ Builds on [star-planet-formation.md](star-planet-formation.md) ("the notes"). Co
 **Labels.** READ in full text; ABSTRACT; SECONDHAND (a search extract, or a paper quoting another); DERIVED or measured here; OURS (a choice we made); PRIOR (memory). **No paper could be opened in this session**: arxiv.org is blocked by the environment. New numbers are therefore ABSTRACT or SECONDHAND at best; "READ in the notes" means the earlier job read them.
 
 **Main points**
-1. A whole system is one function of (star mass, [Fe/H], age, 64-bit key). It costs about 0.5 ms in Python, needs no history and can be asked for any age in any order.
+1. A whole system is one function of (star mass, [Fe/H], age, 64-bit key). It costs about 1 ms in Python, needs no history and can be asked for any age in any order.
 2. It matches most published planet counts, the two sizes of small planet and the slope of the gap between them. It shows too many double and triple transits, by about half (section 3).
 3. A disc needs no simulation and no brick: a density formula, one table of dust columns from the star, one very small table of scattered light, and 20 to 40 well-placed samples per ray.
 4. Light scattered more than once is a third of the visible light. It cannot be left out, but a 30 x 20 table carries it.
@@ -168,7 +168,7 @@ A system with 8 planets and 20 moons is 2.6 kB. Surfaces and air take seeds from
 - Transits seen, 1 : 2 : 3 : 4 planets = 1 : **.33** : **.11** : .03 against Kepler's 1 : .21 : .07 : .03 (1637, 346, 119, 43 systems, SECONDHAND). Our transit filter is simple.
 - Near resonance 62 %, 20 %, 19 % at 50, 500, 5000 Myr, against 70, 24, 15.
 - **Stability:** 96 of 97 systems last 100,000 inner orbits in our own integrator. The survivor rate over Gyr is not tested.
-- **The Solar System is an ordinary draw:** at least three light inner planets, none inside 0.25 au, with a Jupiter at 3-8 au, comes about once in 150 G stars; with a second giant and an ice giant too, once in 2,500.
+- **The Solar System is an ordinary draw:** at least three light inner planets, none inside 0.25 au, with a Jupiter at 3-8 au, comes about once in 170 G stars; with a second giant and an ice giant too, about once in 4,000 (6 cases).
 - Interiors: eight solid bodies within 4.5 %, four giants within 8 %.
 
 ## 4. Orbits and time
