@@ -2189,7 +2189,8 @@ fn ks_prim(
       steps += 1u;
       let fp = span_fp(ray, t);
       let along = 1.4 * max(fp, dv_level_w(g.eye + g.dir * t)) * ks_far_step(fade, t, gas);
-      let step_t = max(min(along * inv_dlen, vert), fp * inv_dlen) * u_acc.cfg.y;
+      var step_t = max(min(along * inv_dlen, vert), fp * inv_dlen) * u_acc.cfg.y;
+      if (nh > 0u) { step_t = min(step_t, max(hii_limit(ray, t), fp * inv_dlen)); }
       let plan = dv_plan(step_t, left);
       let dt = min(plan, t_end - t);
       left = plan - dt;

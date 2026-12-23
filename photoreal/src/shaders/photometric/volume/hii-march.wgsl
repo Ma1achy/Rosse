@@ -162,6 +162,28 @@ fn hii_begin(s: VtSpan, ray: VtRay) -> u32 {
   return hii_n;
 }
 
+// Longest step (ray t) that still follows the regions here: short near a front and in the clouds.
+fn hii_limit(ray: VtRay, t: f32) -> f32 {
+  var best = 1e30;
+  for (var i = 0u; i < hii_n; i++) {
+    let h = &hii_at[i];
+    if (t >= (*h).t1) { continue; }
+    let row = (*h).row;
+    let cloud = vt_tables[row + 2u];
+    let p = (*h).oc + max(t, (*h).t0) * (*h).dl;
+    let r = length(p);
+    var lim = max(r - (*h).own, 0.1 * (*h).own);
+    if ((*h).held) {
+      let R = (*h).knot.front;
+      lim = clamp(0.5 * abs(R - r), 0.04 * R, 0.25 * max(r, 0.4 * R));
+    }
+    lim = min(lim, max(0.4 * cloud.w, length(p - cloud.xyz) - 3.0 * cloud.w));
+    best = min(best, max((*h).t0 - t, 0.0) + lim / (*h).scale);
+  }
+  // Uneven from frame to frame, so that no step edge stays in one place.
+  return best * (0.75 + 0.5 * fract(ray.jitter * 7.0 + 0.5));
+}
+
 // Light and dust of every region on this span over [ta, tb]. dust: V optical
 // depth added; keep: share of the disc's own dust left (its gas is swept out).
 fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
