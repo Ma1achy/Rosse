@@ -30,3 +30,4 @@ The visible light in the mixed and light-only pictures averages 2 or 3 of the re
 4. The trail was cleaned up, and bodies were split into core and skirt for speed.
 5. Automatic exposure turned the empty sky grey and burned out the galaxy. A fixed exposure cured both.
 6. Dimming the dark matter turned bright cores grey. It now steps down its own colour scale.
+7. Opened in the app from the Sun, the fixed exposure burned white. The exposure now follows the distance from the galaxy.
