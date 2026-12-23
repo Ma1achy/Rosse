@@ -15,6 +15,7 @@ Drawn by the code on branch `cloud/reef-life`, `photoreal/tools/objects/reef-lif
 | `garden-night.png` | the 2 m garden under a blue lamp through a yellow filter: only the glow of the corals. Screen red, green and blue are the eye's, light under 500 nm removed |
 | `garden-infrared.png` | the 2 m garden near 800 nm by lamp, as grey: water swallows it within a few metres. Pigment strength there is a guess |
 | `drifters.png` | glowing animals at 600 m, by their own light |
+| `surge.mp4`, `school.mp4` | 3 s each at 640 x 400: swell over the seagrass; the school turning, its scales flashing |
 | `rounds/` | small pictures of each round, oldest on the left |
 
 There is no thermal picture: water is opaque there and only its skin would show. No ultraviolet values were found, so there is none of that either.
