@@ -49,7 +49,7 @@ export function along(k: Kit, l: Line, D: number): FramePosition {
 }
 /** Flight clock: x in 0..1 to metres from the ground and metres left to the nebula's stars. Logarithmic at both ends. */
 export const LEGS: [number, number][] = [[0, Math.log(0.02)], [0.05, Math.log(2)], [0.24, Math.log(2e6)], [0.40, Math.log(5e7)], [0.52, Math.log(3e14)], [0.60, Math.log(1e17)]];
-export function distanceAt(l: Line, x: number, last = 9): number {
+export function distanceAt(l: Line, x: number, last = 14): number {
   const end = Math.log(l.total / (last * M_PER_PC)), knots: [number, number][] = [...LEGS.map(([a, q]) => [a, q - Math.log(l.total)] as [number, number]), [0.76, 1.2], [0.87, end], [1, end]];
   // monotone cubic through the knots, so the speed never jumps
   const n = knots.length, X = knots.map(q => q[0]), Y = knots.map(q => q[1]), d = X.slice(1).map((v, i) => (Y[i + 1]! - Y[i]!) / (v - X[i]!)), m = Y.map((_, i) => i === 0 ? 0.3 * d[0]! : i === n - 1 ? 0 : d[i - 1]! * d[i]! <= 0 ? 0 : 2 * d[i - 1]! * d[i]! / (d[i - 1]! + d[i]!));

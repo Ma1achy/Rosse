@@ -26,7 +26,7 @@ def glare(a, share=.07):
 def film(x):
     """Each layer saturates alone and leaks a little into the others, so bright light rolls off towards white."""
     x = np.maximum(x, 0) @ (np.eye(3) * .925 + .025)
-    y = 1 - np.exp(-1.18 * x ** 1.08)
+    y = 1 - np.exp(-1.18 * x ** 1.38)
     return np.where(y < .0031308, 12.92 * y, 1.055 * np.maximum(y, 1e-9) ** (1 / 2.4) - .055)
 def develop(rgb, exposure, share=.07, grain=.0015, seed=1):
     x = rgb.astype('f8') * exposure
