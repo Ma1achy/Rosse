@@ -19,6 +19,10 @@ extern "C" {
 void quality(f32 q) { Q = q; }
 void haze(f32 q) { HAZE = q; }
 void blades(int q) { BLADES = q; }
+void hair(int q) { HAIR = q; }
+void canopy_at(const Star *S, int n, const f32 *p, f32 h, f32 *out) {
+#pragma omp parallel for schedule(dynamic, 64)
+    for (int i = 0; i < n; i++) { V b = canopy(*S, unit(vv(p + 3 * i)), h); out[3 * i] = b.x; out[3 * i + 1] = b.y; out[3 * i + 2] = b.z; } }
 // Photosphere in linear sRGB radiance, plus the flare's white-light kernels.
 void photosphere(const Star *Sp, const Cam *C, f32 relief_mm, f32 *out) {
     const Star &S = *Sp; pixels(*C, 4, out, [&](V o, V d, f32 j, f32 *q) {
@@ -40,10 +44,13 @@ void halpha(const Star *Sp, const Cam *C, int nprom, const Prom *P, f32 *out) {
         if (on) {
             V n = unit(o + d * t0); f32 mu = -dot(n, d); f32 foot = px; Surf s = surface(S, n, foot * powf(max(mu, .1f), -.5f), mu); f32 ab = fabsf(s.bz);
             auto dir = [&](V p) { return unit(canopy(S, p, .0045f * 696 / S.mm)); };
-            f32 w = max(S.fib, 1.05f * foot); f32 f1 = comb(n, w, w * 16, S.seed + 41, S.t * 1.6f, dir), f2 = comb(n, w * 2.7f, w * 30, S.seed + 42, S.t * .8f, dir); f32 big = fbm(n * (1 / (.9f * S.super_)), S.seed + 43, 3); f32 web = network(S, n, .22f);
+            f32 w = max(S.fib, 1.05f * foot); f32 f1 = HAIR ? comb(n, w, w * 16, S.seed + 41, S.t * 1.6f, dir) : 0, f2 = HAIR ? comb(n, w * 2.7f, w * 30, S.seed + 42, S.t * .8f, dir) : 0; f32 big = fbm(n * (1 / (.9f * S.super_)), S.seed + 43, 3); f32 web = network(S, n, .22f);
             f32 hair = .62f * f1 + .55f * f2; f32 str = 1 - .75f * s.um; f32 cell = clamp((sq(sq(s.T / S.t0)) - 1), -.8f, .4f);
             f32 plage = smooth(28, 330, ab) * (1 - s.pen) * sat(.62f + .4f * fbm(n * (1 / (.22f * S.super_)), S.seed + 44, 3));
             base = .165f * (.45f + .55f * mu) * expf(.36f * hair * str + .13f * big - .10f) * (1 + .22f * cell * mu); base *= (1 + 1.5f * plage * expf(.25f * hair)) * (1 + .38f * web); base *= 1 - .42f * s.pen - .30f * s.um;
+            if (!HAIR) { // the floor between the fibrils (which are curves, chromo.py): soft mottles, bright grains gathered on the network, plage as a broken sponge
+                f32 k = S.mm; f32 soft = fbm(n * (k / 7.f), S.seed + 141, 3, .6f), fine = noise(n * (k / max(1.1f, 3.f * foot * k)), S.seed + 142), gr = noise(n * (k / max(.55f, 3.f * foot * k)), S.seed + 143); f32 net = network(S, n, .13f); f32 clump = smooth(-.3f, 1.5f, fine + .6f * gr);
+                f32 sponge = smooth(-.7f, 1.1f, fbm(n * (k / 3.2f), S.seed + 144, 4, .7f)); f32 pl = smooth(22, 210, ab) * (1 - s.pen) * (.25f + 1.1f * sponge); base = .168f * (.42f + .58f * mu) * expf(.13f * soft + .08f * fine + .16f * big * .6f) * (1 + .75f * net * clump) * (1 + 1.35f * pl) * (1 - .45f * s.pen - .30f * s.um); }
             if (S.flare[5] > 0) { f32 k; f32 r = ribbon(S, n, foot, k); base += .75f * r + 1.6f * k; }
         }
         if (nprom && sphere(o, d, 1 + Hm, p0, p1)) {
@@ -73,11 +80,12 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
             for (int b = 0; b < NB; b++) q[b] += e[b]; prev = H; have = true; tp = t; t += ds;
         }
         if (on) { // the chromosphere and low quiet corona, thinner than a step
-            V n = unit(o + d * t0); f32 mu = max(-dot(n, d), .12f); auto dir = [&](V p) { return unit(canopy(S, p, .008f * 696 / S.mm)); }; f32 w = max(.9f / S.mm, 1.3f * px); f32 f1 = comb(n, w, w * 9, S.seed + 61, S.t * .8f, dir), f2 = comb(n, w * 3.2f, w * 22, S.seed + 62, S.t * .4f, dir); f32 big = fbm(n * (1 / (1.6f * S.super_)), S.seed + 63, 3);
+            V n = unit(o + d * t0); f32 mu = max(-dot(n, d), .12f); auto dir = [&](V p) { return unit(canopy(S, p, .008f * 696 / S.mm)); }; f32 w = max(.9f / S.mm, 1.3f * px); bool away = HAZE < 1 && px * S.mm > .35f; f32 f1 = away ? 0 : comb(n, w, w * 9, S.seed + 61, S.t * .8f, dir), f2 = away ? 0 : comb(n, w * 3.2f, w * 22, S.seed + 62, S.t * .4f, dir); f32 big = fbm(n * (1 / (1.6f * S.super_)), S.seed + 63, 3);
             f32 web = network(S, n, .26f), bz = fabsf(dot(Bfield(S, n), n)); f32 pl = smooth(25, 300, bz) * smooth(S.bpeak * .8f, S.bpeak * .4f, bz); f32 hole; if (HAZE < 1 && !boxes.empty()) hole = mix(1.f, .24f, smooth(-.45f, .55f, loop_state(S, n * 1.02f).l.apex - .55f + .22f * fbm(n * (1 / (1.3f * S.super_)), S.seed + 66, 4, .6f))); else { Line l = trace(S, n * 1.004f); hole = l.open ? .30f : mix(1.f, .30f, smooth(.25f, 1.45f, l.apex)); }
-            f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); if (HAZE < 1) { f32 sp = fbm(n * (S.mm / 5.f) + noise3(n * (S.mm / 11.f), S.seed + 65) * .5f, S.seed + 64, 4, .62f); g = .42f * expf(.62f * sp + .20f * f1 + .10f * f2 + .55f * big - .35f); }     /* seen from far the quiet corona is spongy, not combed */ f32 lim = 1 / (mu + .15f);
+            f32 absorb = 1; f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); if (away) { Quiet Qc = quiet_corona(S, n, px, bz); g = .55f * Qc.light; hole = 1; web = 0; absorb = 1 - .72f * Qc.fil * (1 - Qc.hole); for (int b = 0; b < NB; b++) q[b] *= mix(1.f, absorb, .6f); }
+            else if (HAZE < 1) { f32 sp = fbm(n * (S.mm / 5.f) + noise3(n * (S.mm / 11.f), S.seed + 65) * .5f, S.seed + 64, 4, .62f); g = .42f * expf(.62f * sp + .20f * f1 + .10f * f2 + .55f * big - .35f); } f32 lim = 1 / (mu + .15f);
             f32 fl = 0, k = 0; if (S.flare[5] > 0) fl = ribbon(S, n, px, k) + 2 * k;
-            q[B304] += (.020f * g * (1 + 3.0f * web) + (HAZE < 1 ? .07f : .16f) * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * (1 + .8f * web) * lim * .7f + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
+            q[B304] += (.020f * g * (1 + 3.0f * web) + (HAZE < 1 ? .07f : .16f) * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * absorb * (1 + .8f * web) * (away ? .62f + .30f * lim : lim * .7f) + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
         }
     });
 }

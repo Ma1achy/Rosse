@@ -78,6 +78,28 @@ def bundles(L, mid, ax, sep, n=130, per=26, m=96, seed=0, spread=1.0, thin=.17, 
     return np.concatenate([P, wid[..., None], e6], -1)[ok]
 
 
+def fans(L, mid, ax, sep, per=14, m=48, seed=0):
+    """Wide soft fans at the edges of a region: long lines, cool, bright at the foot and fading over 50-150 Mm. Each fan is one patch of field; its threads spread with it, so it is a brush, not a wire."""
+    g = np.random.default_rng([L.star.seed, 81, seed]); mm = L.c.mm; b = np.cross(mid, ax); n = int(np.clip(90 * sep / .1, 14, 130)); r = unit(mid + sep * (g.normal(0, .62, (n * 6, 1)) * ax + g.normal(0, .55, (n * 6, 1)) * b)); z = np.abs(np.sum(field(L, r) * r, 1)); r = r[(z > 60) & (z < 1500)][:n]
+    if not len(r): return np.zeros((0, m, 10))
+    P, I = lines(L, r * 1.0004, 24); ok = I[:, 0] * mm > 70; r = r[ok]
+    if not len(r): return np.zeros((0, m, 10))
+    own = np.repeat(np.arange(len(r)), per); e, f = tangent_frame(r); size = np.exp(g.normal(np.log(2.6), .4, len(r)))[own, None] / mm; q = g.normal(0, .5, (len(own), 2)); s0 = unit(r[own] + size * (q[:, :1] * e[own] + q[:, 1:] * f[own])); P, I = lines(L, s0 * 1.0004, 160); ln = I[:, 0] * mm; ok = ln > 60; P, own, ln, s0 = P[ok], own[ok], ln[ok], s0[ok]; N = len(P)
+    if not N: return np.zeros((0, m, 10))
+    back = np.sum((P[:, 0] - s0)**2, 1) > np.sum((P[:, -1] - s0)**2, 1); P[back] = P[back, ::-1]; far = np.exp(g.normal(np.log(42), .45, len(r)))[own]; reach = np.minimum(3.2 * far, .97 * ln); x = np.linspace(0, 1, m)[None]**1.3 * reach[:, None]; j = np.clip(x / ln[:, None] * 159, 0, 158.99); i = j.astype(int); w = (j - i)[..., None]; k = np.arange(N)[:, None]; P = P[k, i] * (1 - w) + P[k, i + 1] * w
+    h = np.maximum(np.linalg.norm(P, axis=-1) - 1, 0) * mm; T = np.exp(g.normal(np.log(8.2e5), .08, len(r)))[own, None] * np.ones_like(h); wid = (.30 + .012 * x) * np.exp(g.normal(0, .3, (N, 1))) / mm; em = 1.7 * np.exp(g.normal(-.3, .7, len(r)))[own, None] * np.exp(g.normal(0, .5, (N, 1))) * np.exp(-x / far[:, None]) * np.clip(h / 1.3, 0, 1)**.7 * (.3 * np.exp(g.normal(0, .3, (N, 1))) / (wid * mm))**1.2 * np.clip((1 - x / reach[:, None]) / .35, 0, 1)
+    return np.concatenate([P, wid[..., None], respond(T, em), np.zeros((*em.shape, 1))], -1)
+
+
+def links(L, pairs, per=30, m=110, seed=0):
+    """Long faint loops that join neighbouring regions, over the equator too: lines leaving the outskirts of one region and landing near another."""
+    g = np.random.default_rng([L.star.seed, 82, seed]); mm = L.c.mm; C = np.array([unit(p.plus + p.minus) for p in pairs]); S = np.array([np.linalg.norm(p.plus - p.minus) for p in pairs]); k = g.choice(len(C), 5000, p=S / S.sum()); e, f = tangent_frame(C[k]); q = g.normal(0, .9, (5000, 2)) * S[k, None]; r = unit(C[k] + q[:, :1] * e + q[:, 1:] * f)
+    P, I = lines(L, r * 1.0004, m); ends = [P[:, 0], P[:, -1]]; near = [np.argmin(((x[:, None] - C[None])**2).sum(-1) / S[None]**2, 1) for x in ends]; dist = [np.sqrt(((x - C[n])**2).sum(-1)) / S[n] for x, n in zip(ends, near)]; ok = (I[:, 1] < .5) & (near[0] != near[1]) & (np.maximum(*dist) < 2.2) & (I[:, 0] > .18); P, I = P[ok][:140], I[ok][:140]; n = len(P)
+    if not n: return np.zeros((0, m, 10))
+    own = np.repeat(np.arange(n), per); u = np.linspace(0, 1, m)[None]; ea, fa = tangent_frame(unit(P)); R = np.exp(g.normal(np.log(3.0), .5, n))[own, None] / mm; hump = np.sin(np.pi * u); a = g.normal(0, .5, (len(own), 2)); wob = [(a[:, i:i + 1] + .22 * wave(g, len(own), m, 3)) * R * (.35 + 1.1 * hump) for i in (0, 1)]; V_ = P[own] + wob[0][..., None] * ea[own] + wob[1][..., None] * fa[own]
+    h = np.maximum(np.linalg.norm(V_, axis=-1) - 1, 0) * mm; T0 = np.exp(g.normal(np.log(1.15e6), .22, n))[own, None]; half = np.abs(u - .5) * 2; T = T0 * (.60 + .40 * (1 - half**4)); em = .20 * np.exp(g.normal(0, .8, n))[own, None] * np.exp(g.normal(-.2, .6, (len(own), 1)) + .35 * wave(g, len(own), m, 6)) * np.exp(-h / (47 * T0 / 1e6) / 1.6) * np.clip(h / 2, 0, 1); wid = np.broadcast_to(.34 * np.exp(g.normal(0, .3, (len(own), 1))) / mm, h.shape); return np.concatenate([V_, wid[..., None], respond(T, em), np.zeros((*em.shape, 1))], -1)
+
+
 def arcade(L, m=80, n=2600, seed=0):
     """Post-flare loops and the feet of the newest ones. Lines close in order of length; each is filled from its feet, glows hot at the top, cools
     through the bands and rains out. Clumped along the ribbon, since reconnection comes in patches."""

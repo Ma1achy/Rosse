@@ -2,6 +2,7 @@
 #pragma once
 #include "solar.h"
 static f32 HAZE = 1;      // below 1: threads (threads.h) carry the strands, the march only the smooth gas between them, at this share
+static int HAIR = 1;        // 0: H-alpha fibrils are threads, the surface keeps only what lies under them
 static int BLADES = 1;    // 0: spicules are threads, the march keeps the uneven layer they grow from
 enum { B304, B171, B193, B211, B094, BHA, NB };
 static const f32 RC[5] = {4.85f, 5.88f, 6.17f, 6.28f, 6.90f}, RW[5] = {.20f, .13f, .13f, .12f, .15f}, RA[5] = {2.2f, 3.0f, 1.0f, .6f, .055f};
@@ -104,4 +105,22 @@ static f32 ribbon(const Star &S, V n, f32 px, f32 &kernel) {
     f32 jit = 1 + .10f * noise(l.foot * (S.mm / 6.f), S.seed + 91) + .06f * noise(l.foot * (S.mm / 1.6f), S.seed + 92); f32 L = l.L * jit, Lf = flare_front(S, dt), wd = .055f * S.flare[4];
     f32 u = (Lf - L) / wd; if (u < -.6f) return 0; f32 lead = expf(-sq(u / .35f)), trail = u > 0 ? expf(-u / 2.4f) * .5f : 0; f32 k = noise(l.foot * (S.mm / 1.1f), S.seed + 98 + (u32)(int)floorf(dt * 60)) ; f32 grain = expf(.7f * noise(n * (S.mm / .6f), S.seed + 99));
     f32 imp = expf(-dt / .5f) * smooth(0, .05f, dt) + .06f * expf(-dt / 3); kernel = lead * smooth(.7f, 1.9f, k) * imp * st; return st * imp * (lead + trail) * grain * smooth(2.0f, 1.3f, len(n - c) / S.flare[4]) * smooth(30, 200, fabsf(b1));
+}
+// ---- the quiet corona at 17.1 nm seen from far away ---------------------------------------------------------------------------------
+// After a real frame (Solar Orbiter FSI 17.4 nm and AIA 17.1 nm, read from solar software packages): not a mottle but large areas of different
+// brightness, wisps drawn out along a slowly turning direction, sinuous dark channels where the large-scale field changes sign, thin filaments in some of them, a few holes, and bright points.
+static f32 large_field(const Star &S, V n) { V q = v3(n.x, n.y, n.z * 1.35f); q = q + noise3(q * 1.6f, S.seed + 301) * .16f; return noise(q * 2.1f, S.seed + 302) + .45f * noise(q * 4.3f, S.seed + 303) + .12f * noise(q * 11.f, S.seed + 304) + .9f * n.z * fabsf(n.z); }
+struct Quiet { f32 light, hole, fil; };
+static Quiet quiet_corona(const Star &S, V n, f32 px, f32 bz) {
+    Quiet o; f32 mm = S.mm; V e, f; frame(n, e, f); const f32 h = .012f; f32 a = large_field(S, n), ax = (large_field(S, unit(n + e * h)) - a) / h, ay = (large_field(S, unit(n + f * h)) - a) / h; f32 g = sqrtf(ax * ax + ay * ay) + .8f; f32 dist = fabsf(a) / g;                 // distance to the line where the sign changes, in radii
+    f32 ragged = 1 + .45f * noise(n * 9, S.seed + 311) + .3f * noise(n * 26, S.seed + 312); f32 seen = smooth(-.5f, .7f, noise(n * 3.1f, S.seed + 313)); f32 chan = expf(-sq(dist / (.030f * max(ragged, .35f)))) * seen;
+    f32 along = noise(n * 5.2f, S.seed + 314) + .35f * noise(n * 31, S.seed + 315); f32 wf = max(.0062f * (1 + .5f * noise(n * 40, S.seed + 316) + .35f * noise(n * 90, S.seed + 317)), .5f * px); o.fil = expf(-sq((dist + .0025f * noise(n * 60, S.seed + 318)) / wf)) * smooth(.05f, .6f, along) * smooth(1.4f, .7f, fabsf(bz) / 90);
+    // wisps: noise pulled out along the direction across the channels (arcades span them), torn by swirl
+    V t = unit(e * ax + f * ay); V sw = noise3(n * 7, S.seed + 321) * .035f; auto wisp = [&](f32 k, u32 s, f32 pull) { V q = n + sw; f32 u = dot(q - n, t); (void)u; f32 sum = 0, ww = 0; for (int i = -3; i <= 3; i++) { f32 w = 1 - .12f * i * i * .5f; sum += w * noise((q + t * (i * pull / k)) * k, s); ww += w * w; } return sum / sqrtf(ww) * .8f; };
+    f32 big = .62f * noise(n * 2.3f + v3(5, 0, 0), S.seed + 322) + .42f * noise(n * 5.1f, S.seed + 323); f32 m1 = wisp(15, S.seed + 324, .42f), m2 = px < .012f ? wisp(42, S.seed + 325, .40f) : 0, m3 = px < .005f ? wisp(105, S.seed + 326, .38f) : 0; f32 rough = smooth(-.8f, 1.2f, noise(n * 4.1f, S.seed + 327));      // texture is strong in some places, nearly absent in others
+    f32 l = expf(.60f * big + (.15f + .30f * rough) * m1 + (.08f + .26f * rough) * m2 + (.04f + .20f * rough) * m3 - .22f);
+    // bright points: small closed loops, clustered on the network
+    V q = n * (mm / 60); int i = (int)floorf(q.x), j = (int)floorf(q.y), k = (int)floorf(q.z); f32 bp = 0; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) { u32 hh = hash(i + x, j + y, k + z, S.seed + 331); f32 tt = S.t / 8 + h01(hh); hh = hash(i + x, j + y, k + z, S.seed + 332 + (u32)floorf(tt) * 31u); if (h01(hh) > .20f) continue; f32 life = sinf(PI * (tt - floorf(tt))); u32 h2 = hh * 0x9e3779b1u ^ (hh >> 13); V c = v3(i + x + h01(h2), j + y + h01(h2 * 0x2c1b3c6du), k + z + h01(h2 * 0x297a2d39u)); V d = q - c; d = d - n * dot(d, n); V dir = unit(cross(n, v3(h01(h2 * 0x8da6b343u) - .5f, h01(h2 * 0xd8163841u) - .5f, h01(h2 * 0xcb1ab31fu) - .5f))); f32 sz = .045f + .085f * sq(h01(h2 * 0x5bd1e995u)); f32 r2 = (sq(dot(d, dir)) + sq(dot(d, cross(n, dir)) * 1.9f)) / (sz * sz); if (r2 < 9) bp += expf(-r2 * (1 + .5f * noise(q * 14, S.seed + 333))) * life * (1.2f + 5.f * sq(h01(h2 * 0x1b873593u))); }
+    f32 pole = smooth(.86f, .94f, fabsf(n.z) + .035f * noise(n * 6, S.seed + 341) + .012f * noise(n * 24, S.seed + 342)); f32 gap = smooth(.55f, .80f, .62f * noise(n * 1.55f + v3(0, 3, 0), S.seed + 343) + .13f * noise(n * 7, S.seed + 344) + .05f * noise(n * 24, S.seed + 345) - .0f) * smooth(50, 20, fabsf(bz)); o.hole = max(pole, gap);      // holes: placed by the large-scale pattern, not solved for
+    l *= 1 - .50f * chan; l = mix(l, .20f + .14f * l, o.hole); l += bp * .75f; o.light = l; return o;
 }

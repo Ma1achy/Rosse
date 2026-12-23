@@ -125,19 +125,26 @@ static void pair_ray(const Pair2 &P, const f32 *tab, V o, V d, f32 jit, f32 pix,
 }
 // ---- electron-scattered corona, streamers, and a mass ejection as a twisted rope --------------------------------------------------------
 struct Rope { int n; const f32 *p; f32 twist, mass, front, core; u32 seed; f32 dir[3]; };      // path rows: x y z s radius nx ny nz (normal points away from the star's side of the loop)
-static bool rope_at(const Rope &R, V p, f32 &rho, f32 &psi, f32 &s, f32 &a, f32 &gap) {   // gap: how much farther the other leg is, so nothing jumps where the nearest leg changes
-    f32 best = 1e9; int bi = -1; f32 bu = 0; for (int i = 0; i < R.n; i += 5) best = min(best, len(p - vv3(R.p + 8 * i)) / R.p[8 * i + 4]); if (best > 6) return false; best = 1e9;      // far from every fifth node: outside
-    for (int i = 0; i + 1 < R.n; i++) { const f32 *A = R.p + 8 * i, *B = A + 8; V u = vv3(A), w = vv3(B) - u; f32 t = clamp(dot(p - u, w) / dot(w, w), 0.f, 1.f); V c = u + w * t; f32 rad = mix(A[4], B[4], t); f32 x = len(p - c) / rad; if (x < best) { best = x; bi = i; bu = t; } }
-    if (best > 1.9f) return false; f32 sec = 9; for (int i = 0; i < R.n; i++) if (abs(i - bi) > R.n / 5) sec = min(sec, len(p - vv3(R.p + 8 * i)) / R.p[8 * i + 4]); gap = sec - best; const f32 *A = R.p + 8 * bi, *B = A + 8; V c = mix(vv3(A), vv3(B), bu), n = unit(mix(vv3(A + 5), vv3(B + 5), bu)), ax = unit(vv3(B) - vv3(A)); n = unit(n - ax * dot(n, ax)); V m = cross(ax, n), x = p - c; a = mix(A[4], B[4], bu); s = mix(A[3], B[3], bu); rho = best; psi = atan2f(dot(x, m), dot(x, n)); return true;
+// What the march carries of an ejection: a smooth shock, the thin folded front behind it, and the hole it has swept in the corona. The front is the
+// level set f = 1 of one closed-form bubble (a teardrop on the direction k, dented by the uneven wind ahead). The layers are far thinner than a march step, so
+// each is integrated in closed form along the step (a Gaussian in f, f linear over the step): no aliasing, and no facets, because nothing is a polyline.
+struct Front { f32 k[3], a[3]; f32 nose, wa, wb, mass, shock; u32 seed; };
+struct FrontAt { f32 f, sh; V u; };
+static FrontAt front_at(const Front &F, V p) {
+    V k = vv3(F.k), a = vv3(F.a), b = cross(k, a); f32 R = .5f * (F.nose - .9f), x = (dot(p, k) - .9f) / R - 1, y = dot(p, a), z = dot(p, b); f32 slim = .30f + .70f * smooth(-1.05f, .25f, x);      // narrow at the feet
+    V q = v3(x, y / (F.wa * slim), z / (F.wb * slim)); f32 l = len(q); V u = q * (1 / max(l, 1e-4f)); f32 d = .085f * noise(u * 1.25f, F.seed + 1) + .040f * noise(u * 2.9f, F.seed + 2) + .013f * noise(u * 7.f + noise3(u * 3, F.seed + 4) * .3f, F.seed + 3);
+    return {l / (1 + d), l / (F.shock * (1 + .45f * .085f * noise(u * 1.25f, F.seed + 1))), u};
 }
-// What the march carries of an ejection: the swept-up front (a stack of thin folded layers, uneven, open at the back), its faint outer wave, and
-// the nearly empty cavity. The core and all threads of the rope are curves (threads.py: rope_threads).
-static f32 ejecta(const Rope &R, V p) {
-    f32 rho, psi, s, a, gap; if (!rope_at(R, p, rho, psi, s, a, gap)) return 0; f32 c = cosf(psi), q = sinf(psi); V k = v3(1.3f * c, 1.3f * q, s * .9f);
-    f32 slow = noise(k * .9f, R.seed + 1), mid = noise(k * 2.1f + v3(0, 0, 4), R.seed + 2), fine = fbm(k * 4.6f, R.seed + 8, 3, .6f); f32 rf = 1.17f + .17f * slow + .022f * mid; (void)fine; f32 x = rho - rf;                     // the wind ahead is uneven, so the front is dented
-    f32 layer = noise(v3(rho * 13 + .7f * mid, .8f * psi, s * 1.1f), R.seed + 9), layer2 = noise(v3(rho * 27 + .9f * mid, 1.7f * psi, s * 2.3f), R.seed + 10); f32 ahead = smooth(-.55f, .75f, c + .30f * slow);
-    f32 front = (x < 0 ? expf(-sq(x / .085f)) : expf(-x / .085f)) * expf(.55f * layer + .35f * layer2 + .45f * mid + .5f * slow - .15f) * ahead; f32 wave = .10f * smooth(1.88f, 1.5f, rho) * (x > 0) * ahead * expf(.4f * slow); f32 cav = .030f * smooth(-.95f, -.2f, c) * smooth(1.1f, .8f, rho) * expf(.5f * layer);
-    return R.front * (front + wave + cav) * smooth(.05f, .75f, gap) * R.mass / (a * a);
+static inline f32 slab(f32 f0, f32 f1, f32 c, f32 w) { f32 a = (f0 - c) / w, b = (f1 - c) / w; if (fabsf(b - a) < .02f) return expf(-sq(.5f * (a + b))); if ((a > 4 && b > 4) || (a < -4 && b < -4)) return 0; return .8862269f * (erff(b) - erff(a)) / (b - a); }      // mean of the Gaussian over the step
+// Mean density over the step between two points, and how much of the old corona is left there.
+static f32 front_mean(const Front &F, const FrontAt &A, const FrontAt &B, f32 r) {
+    V u = unit(A.u + B.u); f32 fm = .5f * (A.f + B.f), sm = .5f * (A.sh + B.sh); if (sm > 1.25f || r < 1.05f) return 0; f32 ahead = smooth(-1.f, .55f, u.x + .25f * noise(u * 1.1f, F.seed + 5)); f32 o = 0;
+    V w = u + noise3(u * 2.2f, F.seed + 6) * .10f; f32 lum = expf(.75f * noise(w * 1.7f, F.seed + 7) + .55f * noise(w * 4.3f, F.seed + 8) + .30f * noise(w * 11, F.seed + 9) - .5f);
+    f32 g1 = -.050f - .040f * noise(w * 2.3f, F.seed + 10), g2 = -.13f - .06f * noise(w * 1.9f, F.seed + 11);
+    o += 1.00f * lum * slab(A.f, B.f, 1, .016f); o += .60f * expf(.9f * noise(w * 3.1f, F.seed + 12) - .4f) * slab(A.f, B.f, 1 + g1, .012f); o += .30f * expf(.9f * noise(w * 2.6f, F.seed + 13) - .4f) * slab(A.f, B.f, 1 + g2, .022f);
+    o += .16f * lum * slab(A.f, B.f, .95f, .075f);                                                                  // gas piled up behind the front
+    f32 in = smooth(1.012f, .985f, sm), out = smooth(.97f, 1.02f, fm); o += .055f * in * out * (1 + 1.4f * smooth(.86f, 1.f, sm));      // shocked wind between shock and front: smooth, sharp outside
+    return o * ahead * F.mass / (r * r);
 }
 // Radial field on the source surface, on a latitude-longitude map made once per time step: zero along the streamer belt.
 static std::vector<f32> beltmap;
@@ -145,13 +152,21 @@ static void bake_belt(const Star &S) { beltmap.assign(128 * 256, 0);
 #pragma omp parallel for
     for (int i = 0; i < 128; i++) for (int j = 0; j < 256; j++) { f32 la = (i / 127.f - .5f) * PI, lo = j / 256.f * 2 * PI; V n = v3(cosf(la) * cosf(lo), cosf(la) * sinf(lo), sinf(la)); beltmap[i * 256 + j] = dot(Bfield(S, n * (S.rss * .98f)), n); } }
 static f32 belt_at(V, V n) { f32 u = (atan2f(n.y, n.x) / (2 * PI) + 1) * 256, v = clamp((asinf(clamp(n.z, -1, 1)) / PI + .5f) * 127, 0, 126.99f); int j = (int)u, i = (int)v; f32 a = u - j, b = v - i; auto g = [&](int y, int x) { return beltmap[y * 256 + (x & 255)]; }; return mix(mix(g(i, j), g(i, j + 1), a), mix(g(i + 1, j), g(i + 1, j + 1), a), b); }
-static void corona_ray(const Star &S, V o, V d, f32 jit, f32 rmax, f32 rms, int nr, const Rope *R, f32 *q) {
-    f32 s0, s1, a0, a1; if (!sphere_hit(o, d, rmax, a0, a1)) return; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; q[1] = on; a0 = max(a0, 0.f); f32 e = on ? s0 : a1, b = -dot(o, d), h = max(len(o + d * b), .6f); f32 u0 = asinhf((a0 - b) / h), u1 = asinhf((e - b) / h); int N = (int)(Q * (nr ? 280 : 150)); f32 I = 0, Ic = 0;
-    for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = max(len(p), 1.001f); V n = p * (1 / r), at = r > S.rss * .985f ? n * (S.rss * .985f) : p; Hot H = loop_state(S, at);
+// Streamers are folds of one warped sheet seen on edge: a few broad ones, narrow rays inside some of them, and long gaps. Width and strength change from place to place.
+static f32 streamer(const Star &S, V n) {
+    V q = n + noise3(n * 2.4f, S.seed + 605) * .10f; f32 big = noise(q * 2.6f, S.seed + 606), mid = noise(q * 7.5f, S.seed + 607), gate = smooth(-.1f, 1.3f, noise(q * 3.1f, S.seed + 608)), gate2 = smooth(.2f, 1.5f, noise(q * 5.3f, S.seed + 609));
+    return expf(1.15f * big + .75f * mid * (.35f + .65f * gate) + .75f * gate * noise(q * 21, S.seed + 610) + .8f * gate2 * noise(q * 48, S.seed + 611) - 1.0f);
+}
+static void corona_ray(const Star &S, V o, V d, f32 jit, f32 rmax, f32 rms, int nr, const Front *R, f32 *q) {
+    f32 s0, s1, a0, a1; if (!sphere_hit(o, d, rmax, a0, a1)) return; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; q[1] = on; a0 = max(a0, 0.f); f32 e = on ? s0 : a1, b = -dot(o, d), h = max(len(o + d * b), .6f); f32 u0 = asinhf((a0 - b) / h), u1 = asinhf((e - b) / h); int N = (int)(Q * (nr ? 200 : 150)); f32 I = 0, Ic = 0; FrontAt F0[4]; f32 tp = 0;
+    for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = max(len(p), 1.001f); V p0 = p; f32 left = 1; f32 Fc = 0;
+        for (int j = 0; j < nr; j++) { FrontAt A = front_at(R[j], p0); if (i) Fc += front_mean(R[j], F0[j], A, r) * (t - tp) / ds; F0[j] = A; left *= mix(.13f, 1.f, smooth(.93f, 1.03f, A.f)); 
+            if (A.f > .9f && A.f < 2.2f) { V k = vv3(R[j].k); V lat = p0 - k * dot(p0, k); p = p - lat * (.24f * expf(-max(A.f - 1, 0.f) / .28f) * smooth(1.2f, 2.5f, r)); } }                          // streamers beside it are pushed aside
+        tp = t; r = max(len(p), 1.001f); V n = p * (1 / r), at = r > S.rss * .985f ? n * (S.rss * .985f) : p; Hot H = loop_state(S, at); r = max(len(p0), 1.001f);
         f32 ne = 2.99e8f * powf(r, -16) + 1.55e8f * powf(r, -6) + .036e8f * powf(r, -1.5f); V bn = n * (S.rss * .98f); f32 br = belt_at(bn, n) / rms; f32 belt = expf(-sq(br / (.10f + .26f * smooth(2.6f, 1.2f, r)))); V f = H.foot;
-        f32 fine = .55f * noise(f * 42, S.seed + 601) + .55f * noise(f * 19, S.seed + 602) + .6f * noise(f * 7.5f, S.seed + 603) + .35f * noise(f * 95, S.seed + 604); V nb = n + noise3(n * 3, S.seed + 605) * .03f; f32 sheet = .6f * noise(nb * 26, S.seed + 606) + .6f * noise(nb * 60, S.seed + 607);
-        f32 w = .22f * expf(.85f * fine) + 2.4f * belt * expf(.7f * sheet) * smooth(1.2f, 2.5f, r); if (!H.l.open) w += (.45f + 1.3f * smooth(.4f, 1.6f, H.l.L)) * smooth(4.4f, 1.5f, H.l.L) * expf(.8f * fine);      // both sides meet at the outermost closed line
-        f32 cs = dot(n, d), bm = sqrtf(max(1 - 1 / (r * r), 0.f)); f32 k = 6.652e-25f * dilute(r) * ((1 - bm) + bm * .75f * (1 + cs * cs)) * ds * S.mm * 1e8f; I += ne * w * k; if (nr) { f32 c = 0; for (int j = 0; j < nr; j++) c += ejecta(R[j], p); Ic += c * k; } }
+        f32 gt = smooth(-.2f, 1.4f, noise(f * 4.7f, S.seed + 601)); f32 fine = .75f * noise(f * 7.5f, S.seed + 603) + gt * (.75f * noise(f * 21, S.seed + 602) + .45f * noise(f * 60, S.seed + 604)) + .25f * noise(f * 34, S.seed + 612);
+        f32 w = .20f * expf(.8f * fine - .1f) + 2.3f * belt * streamer(S, n) * smooth(1.2f, 2.5f, r); if (!H.l.open) w += (.45f + 1.3f * smooth(.4f, 1.6f, H.l.L)) * smooth(4.4f, 1.5f, H.l.L) * expf(.8f * fine);      // both sides meet at the outermost closed line
+        V n0 = p0 * (1 / r); f32 cs = dot(n0, d), bm = sqrtf(max(1 - 1 / (r * r), 0.f)); f32 k = 6.652e-25f * dilute(r) * ((1 - bm) + bm * .75f * (1 + cs * cs)) * ds * S.mm * 1e8f; I += ne * w * k * left; Ic += Fc * k; }
     q[0] = I; q[2] = Ic;
 }
 

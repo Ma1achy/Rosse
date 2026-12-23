@@ -4,6 +4,7 @@ import numpy as np
 from look import *
 import develop as D
 import threads as TH
+import chromo as CH
 from spots import SpotSet, CSpots
 
 RED = np.array([1., .20, .030])                                                   # one line has no colour range; printed in the usual orange of H-alpha pictures (false colour)
@@ -22,8 +23,8 @@ def proms(star, n=9, seed=0):
     return out
 
 
-def sun(t=0., seed=3, **k):
-    s = CloseStar(1, 4570, seed=seed); return Look(s, t_hours=(s.cycle * .35 + 3) * 24 + t, **k)
+def sun(t=0., seed=3, frac=.35, **k):
+    s = CloseStar(1, 4570, seed=seed); return Look(s, t_hours=(s.cycle * frac + 3) * 24 + t, **k)
 
 
 def region(L, k=0, facing=None):
@@ -52,15 +53,31 @@ def v_sun_ha(z):
     L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=20, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.halpha(c, proms(L.star, 14, 2))[..., :1] * RED, 2.9, .17, c.deg, 1.3, 1.45), 'H-alpha'
 def v_sun_multi(z):
     L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
-def v_sun_corona(z):
-    """The whole Sun at 17.1 nm: every region with its own bundles over the spongy quiet corona."""
-    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=22, w=int(1800 * z), h=int(1800 * z), ss=1); L.bake(near=c.eye, n=40, nh=24, ng=80, ngh=24); m, ax, s = region(L); e = corona(L, c, m, ax, s, n=110, others=14, far=9, share=2); x = e[..., 1:2] * np.array([1., .62, .16]); return D.develop(x, 2.3, D.meter(x, .03), c.deg), 'the Sun, 17.1 nm'
+def whole_sun(z, t=0., w=1600, seed=12, frac=.42, view=(1, .2, .12)):
+    """The whole Sun at 17.1 nm: quiet corona with channels, filaments, holes and bright points on the surface; every region with its own bundles, fans and links as threads."""
+    L = sun(t, seed, frac=frac); c = Camera(unit(np.array(view, float)) * 7, fov=22, w=int(w * z), h=int(w * z), ss=1); L.bake(near=c.eye, n=40, nh=24, ng=80, ngh=24); near = unit(c.eye); LIB.haze(f32(.05)); e = half(c, lambda q: L.euv(q, fine=2)) if c.w > HALF else L.euv(c, fine=2); LIB.haze(f32(1.)); th = 0
+    P = [p for p in L.star.at(L.t / 24)['pairs'] if unit(p.plus + p.minus) @ near > -.35]; P.sort(key=lambda p: -p.area)
+    for i, p in enumerate(P[:14]): m = unit(p.plus + p.minus); s = np.linalg.norm(p.plus - p.minus); a = unit(p.plus - p.minus); a = unit(a - m * (a @ m)); th = th + TH.draw(c, TH.bundles(L, m, a, s, n=int(np.clip(1500 * s, 18, 170)), seed=i, storm=.55)) + TH.draw(c, TH.fans(L, m, a, s, seed=i))
+    return L, c, e + th + TH.draw(c, TH.links(L, P))
+def v_sun_corona(z): L, c, e = whole_sun(z); x = e[..., 1:2] * G171; return D.develop(x, 1.9, D.meter(x, .06), c.deg, .8, 1.05), 'the Sun, 17.1 nm'
 def v_spot(z):
     L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(.85 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(mono(L, L.photosphere(c)), 1.4, L.white.max(), c.deg * .5, 1., 1.9, fill=True), 'spots'
 def v_spot_ha(z):
     L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(1.3 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.halpha(c)[..., :1] * RED, 2.6, .17, c.deg * .5, 1.2, 1.4, fill=True), 'spots H-alpha'
-def v_limb_ha(z):
-    L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); P = [prom(m, ax * .9 + np.cross(m, ax) * .45, .26, .085, .009, 77, .1)]; c = limb_view(m, ax, .8, .0, 20, int(1800 * z), int(1100 * z)); return D.develop(ha(L, c, P) * RED, 3.0, .17, c.deg * .5, 1.3, 1.3), 'prominence'
+def cool_view(L, c, sheets=(), fib=1., grass=True):
+    """H-alpha with all cool gas as curves: soft floor, fibrils, spicules, then the hanging sheets from back to front."""
+    LIB.blades(0); LIB.hair(0); b = L.halpha(c)[..., :1]; LIB.blades(1); LIB.hair(1); on = TH.limb_share(c)
+    if fib: b = TH.over(b, TH.draw(c, CH.fibrils(L, c)))
+    if grass: b = TH.over(b, TH.draw(c, TH.spicules(L, c)), on)
+    for v in sheets:
+        for q in CH.layers(v, c): b = TH.over(b, TH.draw(c, q))
+    return b
+def limb_ha(z, t=0., w=1600, h=980):
+    """A quiescent prominence standing on the horizon behind a small active region: plage, spots, a filament and fibrils in front."""
+    L = sun(t, 12, frac=.42); q, a, s = region(L, 5); e = unit(np.cross([0, 0, 1], q)); b = np.cross(q, e); T = lambda d, k=0: unit(np.cos(np.radians(d)) * q - np.sin(np.radians(d)) * b + np.radians(k) * e)      # b points to the camera; T(d) lies d degrees behind the region
+    m = T(9, -1.6); c = Camera(m * 1.17 + unit(b - m * (b @ m)) * .8, m * 1.026, 17, int(w * z), int(h * z), up=m, ss=1); p = T(20.0); f = T(4.5, 5.5)
+    return L, c, [CH.prominence(L, p, e * .97 + b * .22, 150, 52, seed=3), CH.prominence(L, f, e * .75 - b * .65, 75, 9, 1.8, 2500, 40, seed=8, depth=2.6)]
+def v_limb_ha(z): L, c, P = limb_ha(z); return D.develop(cool_view(L, c, P) * RED, 2.45, .17, c.deg * .5, .9, 1.4), 'prominence'
 def ha(L, c, P=()):
     """H-alpha with the spicules laid over it as threads."""
     LIB.blades(0); h = L.halpha(c, P); LIB.blades(1); return TH.over(h[..., :1], TH.draw(c, TH.spicules(L, c)), TH.limb_share(c))
@@ -71,9 +88,9 @@ def v_granules(z, t=0.):
 HALF = 900          # wider pictures march the smooth gas at half width and height; threads always get every pixel
 
 
-def half(c, march):
-    """March at half size (four rays a pixel there) and enlarge smoothly."""
-    q = Camera(c.eye, c.eye + c.f, c.fov, (c.w + 1) // 2, (c.h + 1) // 2, up=c.u, ss=2); q.pix = q.c.pix = c.pix * 2; e = march(q); o = e
+def half(c, march, ss=2):
+    """March at half size (four rays a pixel there, or one) and enlarge smoothly."""
+    q = Camera(c.eye, c.eye + c.f, c.fov, (c.w + 1) // 2, (c.h + 1) // 2, up=c.u, ss=ss); q.pix = q.c.pix = c.pix * 2; e = march(q); o = e
     for ax, n in ((0, c.h), (1, c.w)): x = np.clip((np.arange(n) + .5) / 2 - .5 + (e.shape[ax] - n / 2) / 2, 0, e.shape[ax] - 1.001); i = x.astype(int); w = (x - i).reshape((-1, 1, 1) if ax == 0 else (1, -1, 1)).astype(np.float32); o = np.take(o, i, ax) * (1 - w) + np.take(o, i + 1, ax) * w
     return o
 
@@ -168,6 +185,8 @@ def pair_setup(t=0., q=3.6, T1=3900., T2=13500., r2=.105, rd=.27, **k):
 def v_donor(z): return v_pair(z, eye=((.02, -.03, -.03), 12, 1500, 1500, 1.9))
 def v_pair(z, t=0., eye=((.56, -.03, -.03), 31, 1800, 1125, .7)):
     P = pair_setup(t); at, fov, w, h, st = eye; c = Camera((1.75, -3.1, 1.35), at, fov=fov, w=int(w * z), h=int(h * z), ss=2 if z > .5 else 1); o = run('pair', P, c, 5, COOL); W = cool(3900).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, st, W, c.deg, 1.4, 1.1, wb=light(7500)), 'mass transfer'
+class Front(ct.Structure): _fields_ = [('k', f32 * 3), ('a', f32 * 3)] + [(k, f32) for k in 'nose wa wb mass shock'.split()] + [('seed', ct.c_uint32)]
+def front(k, a, nose, wa, wb, mass, shock=1.17, seed=5): k = unit(np.array(k, float)); a = np.array(a, float); a = unit(a - k * (a @ k)); return Front((f32 * 3)(*k), (f32 * 3)(*a), nose, wa, wb, mass, shock, seed)
 def rope(direction, axis, height, width=.55, legs=.16, twist=1.2, n=48, mass=6e8, front=1., core=1., seed=5, fat=.36):
     """A loop-shaped rope: two legs on the star, a round top at `height`. Rows of the kernel's path."""
     k = unit(np.array(direction, float)); a = np.array(axis, float); a = unit(a - k * (a @ k)); nn = n; n = 40 * n; u = np.linspace(-1, 1, n); h = height; y = np.sin(np.pi * .5 * u) * legs * (1 - np.abs(u)**6 * 0); ang = u * (np.pi * .5 + .55); cen = 1 + (h - 1) * .58; rad = (h - 1) * .42
@@ -177,15 +196,18 @@ def rope(direction, axis, height, width=.55, legs=.16, twist=1.2, n=48, mass=6e8
     P = arr(np.concatenate([p, s[:, None], w[:, None], nr], 1)); o = Rope(n, P[1], twist, mass, front, core, seed, (f32 * 3)(*k)); o.keep = P; return o
 
 
-def eclipse(z, ropes=(), rmax=9., fov=26, dist=22., t=0., w=1800, h=1200, view=(1, .2, .12), max_=.35):
-    s = CloseStar(1, 4570, seed=3); L = Look(s, t_hours=(s.cycle * max_ + 3) * 24 + t); L.bake(count=0, ng=int(110), ngh=44); c = Camera(unit(np.array(view, float)) * dist, fov=fov, w=int(w * z), h=int(h * z), ss=2 if z > .5 else 1); n = unit(np.random.default_rng(3).normal(size=(3000, 3))); b = np.zeros((3000, 3), np.float32); LIB.field_at(ct.byref(L.c), 3000, arr(n * L.c.rss * .98)[1], b.ctypes.data_as(fp)); rms = float(np.sqrt(np.mean(np.sum(b * n, 1)**2)))
-    o = np.zeros((c.h, c.w, 3), np.float32); R = (Rope * max(len(ropes), 1))(*ropes); LIB.whitelight(ct.byref(L.c), ct.byref(c.c), f32(rmax), f32(rms), len(ropes), R, o.ctypes.data_as(fp)); return L, c, o
+def eclipse(z, fronts=(), rmax=9., fov=26, dist=22., t=0., w=1800, h=1200, view=(1, .2, .12), max_=.35):
+    s = CloseStar(1, 4570, seed=3); L = Look(s, t_hours=(s.cycle * max_ + 3) * 24 + t); L.bake(count=0, ng=72, ngh=30); c = Camera(unit(np.array(view, float)) * dist, fov=fov, w=int(w * z), h=int(h * z), ss=2 if z > .5 else 1); n = unit(np.random.default_rng(3).normal(size=(3000, 3))); b = np.zeros((3000, 3), np.float32); LIB.field_at(ct.byref(L.c), 3000, arr(n * L.c.rss * .98)[1], b.ctypes.data_as(fp)); rms = float(np.sqrt(np.mean(np.sum(b * n, 1)**2)))
+    R = (Front * max(len(fronts), 1))(*fronts)
+    def march(q): o = np.zeros((q.h, q.w, 3), np.float32); LIB.whitelight(ct.byref(L.c), ct.byref(q.c), f32(rmax), f32(rms), len(fronts), R, o.ctypes.data_as(fp)); return o
+    return L, c, (half(c, march, 1) if c.w > HALF else march(c))
 
 
 def v_eclipse(z):
     L, c, o = eclipse(z, dist=16, fov=26); x = (np.arange(c.w) + .5 - c.w / 2) * c.pix; y = (np.arange(c.h) + .5 - c.h / 2) * c.pix; rho = np.hypot(*np.meshgrid(x, y)) * 16; moon = rho > 1.025; P = proms(L.star, 14, 2); h = L.halpha(c, P)[..., :1] * (rho > 1.0)[..., None]; img = o[..., :1] * np.ones(3) * np.array([1., .99, .97]) + h * 1.4e-5 * 9 * np.array([1., .16, .32]); img = img * moon[..., None]; return D.develop(img + sky(c, 14) * 2.5e-9 * moon[..., None], 4.3, 1e-6, c.deg, .6), 'eclipse'
 def v_cme(z):
-    R = rope(unit(np.array([.25, -1, .30])), (1, .30, .55), 5.6, n=64, width=.5, twist=1.1, mass=9e6, core=2.4, front=1.6); L, c, o = eclipse(z, [R], dist=30, fov=26, rmax=11); th = TH.draw(c, TH.rope_threads(R, c.eye)); x = (np.arange(c.w) + .5 - c.w / 2) * c.pix; y = (np.arange(c.h) + .5 - c.h / 2) * c.pix; rho = np.hypot(*np.meshgrid(x, y)) * 30; m = smoothstep(1.55, 1.75, rho)[..., None]; img = (o[..., :1] + o[..., 2:3] + th) * np.array([1, .985, .96]); return D.develop(img * m + sky(c, 15) * 4e-10 * m, 4.4, 6e-8, c.deg, .6), 'ejection'
+    k, a = unit(np.array([.25, -1, .30])), (1, .30, .55); R = rope(k, a, 5.2, n=64, width=.5, twist=1.1, mass=9e6, core=1.2); F = front(k, a, 7.6, 3.2, 2.4, 8e7, seed=5); L, c, o = eclipse(z, [F], dist=30, fov=28, rmax=12, w=1600, h=1067); th = TH.draw(c, TH.rope_threads(R, c.eye, wisps=.12))
+    x = (np.arange(c.w) + .5 - c.w / 2) * c.pix; y = (np.arange(c.h) + .5 - c.h / 2) * c.pix; rho = np.hypot(*np.meshgrid(x, y)) * 30; m = smoothstep(1.55, 1.75, rho)[..., None]; img = (o[..., :1] + o[..., 2:3] + th) * np.array([1, .985, .96]); return D.develop(img * m + sky(c, 15) * 4e-10 * m, 4.0, 6e-8, c.deg, .6), 'ejection'
 def v_flare(z, age=.9):
     L0 = sun(); m, ax, sp = region(L0); L = sun(flare=[*m, L0.t - age, .75 * sp, 1., 0, 0]); L.bake(n=48, nh=28, near=m, count=2, ng=40, ngh=16); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), int(1800 * z), int(1200 * z), tilt=1.0, turn=.5, ss=2 if z > .5 else 1); e = corona(L, c, m, ax, sp, flare=True); x = e[..., 1:2] * G171; return D.develop(x, 2.6, D.meter(x, .03), c.deg * .5), 'flare'
 def mdwarf(t=0., flare=True):
