@@ -141,6 +141,14 @@ class Law(unittest.TestCase):
                 cam, (im, tr, dr, rec, cn) = s.shoot(X.orbit_eye(4000., math.degrees(math.acos(m))), fov=.9, w=128, h=128, step=.15, dtau=.05, mode=0); p = cam[2] * 4000; b = (64 - np.arange(128) - .5) * p; j = int(np.argmin(abs(b - 0))); r = abs(np.arange(128) + .5 - 64) * p; k = (r > 24) & (r < 31); T = np.interp(r[k] - 1., np.exp(d.lr), d.T); L += m * v * np.mean(im[j, k, 0] * np.pi / (U.SIGMA * T**4))
             print('depth', t0, 'light over heat', round(L, 3)); self.assertLess(abs(L - 1), .05)
 
+    def test_falling_gas_gets_no_heat(self):
+        """Inside the last stable orbit nothing is made: the thin-gas correction there is the one the gas had at that orbit, in every record."""
+        import shots as S
+        for name, rec in S.STATES.items():
+            d = M.Disc(**rec, balance=False); r = np.exp(d.lr); i = r < d.ri; f = lambda u: (1 + d.R[:, 7]) / (((1 - u) * d.R[:, 8] + u * d.R[:, 9]) / (1 - u / 3) + d.R[:, 7] * d.R[:, 8]); k = np.argmax(~i)
+            for u in (0., .6): self.assertLess(abs(f(u)[i] / f(u)[k] - 1).max(), 1e-9)
+            self.assertLessEqual(np.exp(d.R[i, 0]).max(), np.exp(d.R[k:k + 2, 0]).max() * 1.001, name)
+
     def test_every_record_keeps_its_light(self):
         """Heat pattern moves light about and makes none: each ring of every real record, not of an easy one."""
         import shots as S, rings as Q, swirl as SW

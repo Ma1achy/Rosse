@@ -36,8 +36,8 @@ def dev(out, name, tag='', **k):
 
 
 def tone(im, p):
-    """How a picture is developed: the state's own film setting, then the job's. X-rays get neutral film."""
-    k = {**TONE, **TONES[p.get('state', 'thin')], **(dict(film=0., deep=1., white=0.) if p.get('scene', {}).get('band') == 'xeye' else {}), **p.get('dev', {})}; at = k.pop('at'); k.setdefault('exposure', V.high(im, at)); return k
+    """How a picture is developed: the state's own film setting, then the job's. X-rays, whose colours are false, get one film for all states."""
+    k = {**TONE, **TONES[p.get('state', 'thin')], **(dict(film=1., deep=1.8, white=8500, contrast=1.3) if p.get('scene', {}).get('band') == 'xeye' else {}), **p.get('dev', {})}; at = k.pop('at'); k.setdefault('exposure', V.high(im, at)); return k
 
 
 def grid(out, name, ims, cols=2):

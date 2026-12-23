@@ -18,8 +18,8 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
+   "step": 0.9,
+   "dtau": 0.5,
    "stop": 5.0,
    "leap": true
   },
@@ -44,8 +44,8 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
+   "step": 0.9,
+   "dtau": 0.5,
    "stop": 5.0,
    "leap": true
   },
@@ -70,8 +70,8 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
+   "step": 0.9,
+   "dtau": 0.5,
    "stop": 5.0,
    "leap": true
   },
@@ -96,8 +96,8 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
+   "step": 0.9,
+   "dtau": 0.5,
    "stop": 5.0,
    "leap": true
   },
@@ -122,8 +122,8 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
+   "step": 0.9,
+   "dtau": 0.5,
    "stop": 5.0,
    "leap": true
   },

@@ -75,7 +75,10 @@ its heat by construction. The other error, 8% too bright at depth 1.7, came from
 
 Lumps need two more corrections. The two noise fields are not independent, so taking off half the variance lost gas: `mass_norm` measures what to take off. And lumps hide part of their own light: `settle` measures
 that ring by ring (the hero lets out 0.44 to 0.53) and raises the temperature to match. The heat pattern's norm is `heat_norm`, ported from `backup/disc-volume`. Gas falling inside the last stable orbit makes no
-heat; it loses the thin-gas excess over a tenth of that radius (a choice).
+heat and carries in the correction it had at that orbit.
+
+**Two false bright rings, found in the X-ray pictures and cured.** (1) The falling gas was given the correction for its own small depth, as if it were heated: up to three times too hot. The first hero pictures of this
+round had blue-white rings close to the hole for this reason. A test now covers it. (2) X-ray pictures read the surface law fitted for visible light, which breaks near 5e6 K; they now read the X-ray one (`window`).
 
 **Checks repeated after all this** (`sided.py`, `tests/`): left over right 24.62, 15.96, 6.28 at r = 8, 10, 20, against the fourth power of the shift 24.65, 15.97, 6.28 in the same picture and
 24.57, 15.96, 6.27 from an independent tracer. Innermost photon ring at 5.184 to 5.186 for a critical 5.196 x sqrt(1 - 2/1000) = 5.191.

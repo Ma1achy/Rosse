@@ -56,17 +56,18 @@ def leaves(t0):
 
 class Disc:
     def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=None, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
-                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14., thin=1., floor=0., lean=0., balance=True):
+                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14., thin=1., floor=0., lean=0., window='visible', balance=True):
         """balance: lumps hide part of their own light, so lumpy gas must be hotter to lose its heat; measured ring by ring and given back as temperature.
         loss: a wind takes gas off on the way in, so the inflow outside rloss is lam (r/rloss)^loss and T falls as r^-(3-loss)/4, not r^-3/4.
         gap: opacity left, as a share, where gas is too cool for free electrons and too hot for dust (0: opacity does not follow temperature).
+        window: which band the surface law is fitted for (engine.WINDOWS): 'visible', 'ultraviolet' or 'X-ray'. The visible one breaks near 5e6 K.
         lean: how far the sheets of the pattern lean, radius over height.
         floor: share of the gas that is spread evenly between the lumps, so that lanes are darker streaks and not holes.
         soft: how fast gas thins past the start of the rim, e^(-soft (1-x)^2); small is a long soft end.
         thin: column falls as r^-thin outside 20 GM/c^2; a disc 1e5 GM/c^2 wide needs about .25 to stay opaque to its edge, as real ones are.
         sig_t: spread of ln T, one number or (inside 10, outside 40 GM/c^2)."""
         if h is None: h = .095 * (max(lam, .003) / .01)**.3       # photosphere height over radius 0.11 at 1% of Eddington, 0.19 at 3%, 0.55 at 100% (Schnittman 2013), a slow law through them
-        s.m, s.lam, s.a, s.rout, s.feed, s.wind = m, lam, a, rout, feed, wind; ri = s.ri = float(RY.isco(a)); s.rh = 1 + math.sqrt(1 - a * a)
+        s.window = window; s.m, s.lam, s.a, s.rout, s.feed, s.wind = m, lam, a, rout, feed, wind; ri = s.ri = float(RY.isco(a)); s.rh = 1 + math.sqrt(1 - a * a)
         s.lr0, s.lr1 = math.log(s.rh * 1.005), math.log(rout * 1.6); lr = s.lr = np.linspace(s.lr0, s.lr1, NR); r = np.exp(lr)
         t = (np.maximum(flux(np.maximum(r, ri * 1.000001), a, m, lam, deta), 1e-300) / U.SIGMA)**.25
         if deta: t = np.where(r < ri, np.interp(ri * 1.001, r, t) * (r / ri)**.5, t)   # nearly flat inside (Zhu et al. 2012). APPROXIMATE
@@ -83,8 +84,9 @@ class Disc:
         s.R = np.stack([np.log(t), np.log(H), np.log(np.maximum(s.tau, 1e-12)), np.where(r < ri, .7, 1.) * sig[1], np.full(NR, st) if np.ndim(st) == 0 else st, sk], 1)
         s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99, gap, soft, 0, 0, floor, lean], float); s.F[26:28] = SW.mass_norm(s.F)
         # column 6: what keeps the mean of T^4. Column 7: T^4 added, over Teff^4, because thin gas radiates badly and must be hotter to lose the heat made in it (Hubeny 1990);
-        # the depth before the rim taper; gas that falls inside the last stable orbit makes no heat and loses the excess over a tenth of that radius (a choice)
-        t0 = np.maximum(tau_r, 1e-4); ex = 1 / (4 * t0); ex = np.where(r < ri, np.interp(ri * 1.001, r, ex) * np.exp(-np.clip((ri - r) / (.1 * ri), 0, 50)), ex)
+        # the depth before the rim taper. Gas that falls inside the last stable orbit makes no heat, so it has no balance to keep: it carries in the correction it had at that orbit.
+        # (Taking its own small depth there made it up to three times too hot: a false bright ring.)
+        k = int(np.searchsorted(r, ri)); t0 = np.maximum(np.where(np.arange(NR) < k, tau_r[k], tau_r), 1e-4); ex = 1 / (4 * t0)
         s.R = np.column_stack([s.R, SW.heat_norm(s.F, s.R[:, 4]), ex, *leaves(t0)]); s.law(feed)
         if balance and sig[1] > 0: s.settle()
 
@@ -100,7 +102,7 @@ class Disc:
         z = np.load(EN.__file__.replace('engine.py', 'engine_table.npz')); tab = EN.Table(z['t'].astype(float), z['d'].astype(float)); k = np.clip(np.log(t / 3500) / np.log(5012 / 3500), 0, 1)[:, None]
         for i, r in enumerate(np.exp(np.linspace(s.lr0, s.lr1, NC))):
             gz = np.log10(D.omega(max(r, s.ri), s.a)**2 * np.interp(r, np.exp(s.lr), s.H) * U.C**2 / U.rg(s.m)); gc = np.clip(gz - 3 * np.maximum(np.log10(t) - 5, 0), 3, 5)
-            c = tab.coeff(EN.BLEND[feed], np.clip(t, tab.t[0], tab.t[-1]), gc, 'visible') * k; c[:, 2] += .6 * (1 - k[:, 0]); s.S[i] = c
+            c = tab.coeff(EN.BLEND[feed], np.clip(t, tab.t[0], tab.t[-1]), gc, s.window) * k; c[:, 2] += .6 * (1 - k[:, 0]); s.S[i] = c
 
 
 def self_light(d, C, nr=22, na=14, nd=40, rmin=6., rmax=None):
