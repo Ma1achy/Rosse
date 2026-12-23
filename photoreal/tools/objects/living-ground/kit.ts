@@ -34,38 +34,40 @@ export const spin = (a: number): Affine => [Math.cos(a), -Math.sin(a), 0, 0, Mat
 /** v turned about unit axis k. */
 export const rot = (v: V3, k: V3, a: number): V3 => { const c = Math.cos(a), s = Math.sin(a), x = cross(k, v), d = dot(k, v) * (1 - c); return [v[0] * c + x[0] * s + k[0] * d, v[1] * c + x[1] * s + k[1] * d, v[2] * c + x[2] * s + k[2] * d]; };
 
-export interface Material { /** 0 leaf, 1 bark or other mapped skin, 2 ground and stone, 3 water, 4 plain. */ kind: number; refl: V3; /** Light let through; for water: loss per metre. */ tran?: V3; rough?: number; f0?: number; /** 1 feather veins, 2 parallel, 3 fan. */ vein?: number; nv?: number; tex?: number; bump?: number; moss?: number }
+export interface Material { /** 0 leaf, 1 bark or other mapped skin, 2 ground and stone, 3 water, 4 plain. */ kind: number; refl: V3; /** Light let through; for water: loss per metre. */ tran?: V3; rough?: number; f0?: number; /** 1 feather veins, 2 parallel, 3 fan, 4 petal. */ vein?: number; nv?: number; tex?: number; bump?: number; moss?: number; /** Blemishes of old or sick leaves, 0..1; crusts of lichen on bark, 0..1. */ spot?: number; lichen?: number }
 export interface Skin { w: number; h: number; d: Uint8Array }
 export interface Part { mesh?: number; vol?: number; m: Affine; tint?: V3 }
 export interface Volume { n: [number, number, number]; lo: V3; hi: V3; dens: Float32Array; col: Uint8Array; leaf: number; wood: number }
 export class Scene {
-  tex: Skin[] = []; mat: Material[] = []; mesh: Mesh[] = []; vol: Volume[] = []; obj: Part[][] = []; private ins = new Float64Array(16 * 1024); ni = 0; private mats = new Map<string, number>();
+  tex: Skin[] = []; mat: Material[] = []; mesh: Mesh[] = []; vol: Volume[] = []; obj: Part[][] = []; private ins = new Float64Array(18 * 1024); ni = 0; private mats = new Map<string, number>();
   material(name: string, m: () => Material): number { let i = this.mats.get(name); if (i === undefined) { const v = m(); i = this.mat.length; this.mat.push(v); this.mats.set(name, i); } return i; }
   skin(s: Skin): number { this.tex.push(s); return this.tex.length - 1; }
   add(m: Mesh): number { this.mesh.push(m); return this.mesh.length - 1; }
   object(p: Part[]): number { this.obj.push(p); return this.obj.length - 1; }
   /** An object that is one mesh. */ single(m: Mesh): number { return this.object([{ mesh: this.add(m), m: UNIT }]); }
-  put(obj: number, m: Affine, tint: V3 = [1, 1, 1]): void { const o = 16 * this.ni++; if (o + 16 > this.ins.length) { const b = new Float64Array(this.ins.length * 2); b.set(this.ins); this.ins = b; } this.ins[o] = obj; for (let i = 0; i < 12; i++) this.ins[o + 1 + i] = m[i]!; for (let i = 0; i < 3; i++) this.ins[o + 13 + i] = tint[i]!; }
-  instances(f: (obj: number, m: Affine) => void): void { for (let i = 0; i < this.ni; i++) f(this.ins[16 * i]!, Array.from(this.ins.subarray(16 * i + 1, 16 * i + 13))); }
+  put(obj: number, m: Affine, tint: V3 = [1, 1, 1], share: [number, number] = [0, 1]): void { const o = 18 * this.ni++; if (o + 18 > this.ins.length) { const b = new Float64Array(this.ins.length * 2); b.set(this.ins); this.ins = b; } this.ins[o] = obj; for (let i = 0; i < 12; i++) this.ins[o + 1 + i] = m[i]!; for (let i = 0; i < 3; i++) this.ins[o + 13 + i] = tint[i]!; this.ins[o + 16] = share[0]; this.ins[o + 17] = share[1]; }
+  instances(f: (obj: number, m: Affine) => void): void { for (let i = 0; i < this.ni; i++) f(this.ins[18 * i]!, Array.from(this.ins.subarray(18 * i + 1, 18 * i + 13))); }
   write(path: string): void {
     const fd = openSync(path, 'w'), U = (...v: number[]) => writeSync(fd, new Uint8Array(new Uint32Array(v).buffer)), F = (v: ArrayLike<number>) => { const a = Float32Array.from(v); writeAll(fd, new Uint8Array(a.buffer)); }, B = (b: Uint8Array) => { writeAll(fd, b); const r = b.length % 4; if (r) writeSync(fd, new Uint8Array(4 - r)); };
     writeSync(fd, 'LIV1'); U(this.tex.length); for (const t of this.tex) { U(t.w, t.h); B(t.d); }
-    U(this.mat.length); for (const m of this.mat) F([m.kind, ...m.refl, ...(m.tran ?? [0, 0, 0]), m.rough ?? 0.6, m.f0 ?? 0.04, m.vein ?? 0, m.nv ?? 8, m.tex ?? 0, m.bump ?? 0, m.moss ?? 0, 0, 0]);
+    U(this.mat.length); for (const m of this.mat) F([m.kind, ...m.refl, ...(m.tran ?? [0, 0, 0]), m.rough ?? 0.6, m.f0 ?? 0.04, m.vein ?? 0, m.nv ?? 8, m.tex ?? 0, m.bump ?? 0, m.moss ?? 0, m.spot ?? 0, m.lichen ?? 0]);
     U(this.mesh.length); for (const m of this.mesh) { U(m.nv, m.nt); F(m.p.get()); F(m.q.get()); const uv = new Float32Array(2 * m.nv), c = new Uint8Array(4 * m.nv); for (let i = 0; i < m.nv; i++) { uv[2 * i] = m.t.a[3 * i]!; uv[2 * i + 1] = m.t.a[3 * i + 1]!; for (let k = 0; k < 3; k++) c[4 * i + k] = Math.min(255, Math.max(0, m.c.a[3 * i + k]! * 128)); c[4 * i + 3] = m.t.a[3 * i + 2]! * 128; } F(uv); B(c); writeAll(fd, new Uint8Array(Uint32Array.from(m.f.get()).buffer)); writeAll(fd, new Uint8Array(Uint32Array.from(m.m).buffer)); }
     U(this.vol.length); for (const v of this.vol) { U(...v.n, v.leaf, v.wood); F(v.lo); F(v.hi); F(v.dens); B(v.col); }
     U(this.obj.length); for (const o of this.obj) { U(o.length); const b = new Float32Array(16 * o.length), u = new Uint32Array(b.buffer); o.forEach((p, i) => { u[16 * i] = p.vol !== undefined ? (p.vol | 0x80000000) >>> 0 : p.mesh!; b.set(p.m, 16 * i + 1); b.set(p.tint ?? [1, 1, 1], 16 * i + 13); }); writeAll(fd, new Uint8Array(b.buffer)); }
-    U(this.ni); const b = new Float32Array(this.ins.subarray(0, 16 * this.ni)), u = new Uint32Array(b.buffer); for (let i = 0; i < this.ni; i++) u[16 * i] = this.ins[16 * i]!; writeAll(fd, new Uint8Array(b.buffer)); closeSync(fd);
+    U(this.ni); const b = new Float32Array(this.ins.subarray(0, 18 * this.ni)), u = new Uint32Array(b.buffer); for (let i = 0; i < this.ni; i++) u[18 * i] = this.ins[18 * i]!; writeAll(fd, new Uint8Array(b.buffer)); closeSync(fd);
   }
 }
 function writeAll(fd: number, b: Uint8Array): void { for (let o = 0; o < b.length;) o += writeSync(fd, b, o, Math.min(b.length - o, 1 << 28)); }
 /** Round tube through points. `u` turns of the skin, `v` metres of it per repeat; `end` closes it. `tone` per point. */
-export function tube(M: Mesh, pts: V3[], rad: number[], sides: number, mat: number, o: { reps?: number; per?: number; v0?: number; cap?: boolean; col?: V3; tone?: (i: number) => V3; bulge?: (i: number, a: number, r: number) => number; open?: number } = {}): number {
+export function tube(M: Mesh, pts: V3[], rad: number[], sides: number, mat: number, o: { reps?: number; per?: number; v0?: number; cap?: boolean; col?: V3; tone?: (i: number) => V3; bulge?: (i: number, a: number, r: number, n: V3) => number; open?: number } = {}): number {
   const n = pts.length, reps = o.reps ?? 1, per = o.per ?? 1; let x: V3 = [0, 0, 0], v = o.v0 ?? 0, prev = -1;
   for (let i = 0; i < n; i++) {
     const d = unit(sub(pts[Math.min(i + 1, n - 1)]!, pts[Math.max(i - 1, 0)]!)); if (i === 0) x = basis(d)[0]; else { x = unit(mad(x, d, -dot(x, d))); v += Math.hypot(...sub(pts[i]!, pts[i - 1]!)) / per; } const y = cross(d, x), base = M.nv, col = o.tone ? o.tone(i) : o.col ?? [1, 1, 1];
-    for (let k = 0; k <= sides; k++) { const a = TAU * (k % sides) / sides, c = Math.cos(a), s = Math.sin(a), nn: V3 = [x[0] * c + y[0] * s, x[1] * c + y[1] * s, x[2] * c + y[2] * s], r = o.bulge ? o.bulge(i, a, rad[i]!) : rad[i]!; M.vert(mad(pts[i]!, nn, r), nn, reps * k / sides, v, col, o.open ?? 1); }
+    for (let k = 0; k <= sides; k++) { const a = TAU * (k % sides) / sides, c = Math.cos(a), s = Math.sin(a), nn: V3 = [x[0] * c + y[0] * s, x[1] * c + y[1] * s, x[2] * c + y[2] * s], r = o.bulge ? o.bulge(i, a, rad[i]!, nn) : rad[i]!; M.vert(mad(pts[i]!, nn, r), nn, reps * k / sides, v, col, o.open ?? 1); }
     if (prev >= 0) for (let k = 0; k < sides; k++) { M.tri(prev + k, prev + k + 1, base + k + 1, mat); M.tri(prev + k, base + k + 1, base + k, mat); } prev = base;
   }
+  if (o.bulge && n > 2) { // a swollen or folded tube: normals from its own surface, not from a round one
+    const w = sides + 1, b0 = M.nv - n * w; for (let i = 0; i < n; i++) for (let k = 0; k <= sides; k++) { const j = k % sides, P = (a: number, b: number) => M.at(b0 + Math.min(n - 1, Math.max(0, a)) * w + (b + sides) % sides), q = b0 + i * w + k, m = cross(sub(P(i, j + 1), P(i, j - 1)), sub(P(i + 1, j), P(i - 1, j))), l = Math.hypot(m[0], m[1], m[2]); if (l > 1e-12) { const f = m[0] * M.q.a[3 * q]! + m[1] * M.q.a[3 * q + 1]! + m[2] * M.q.a[3 * q + 2]! < 0 ? -l : l; M.q.a[3 * q] = m[0] / f; M.q.a[3 * q + 1] = m[1] / f; M.q.a[3 * q + 2] = m[2] / f; } } }
   if (o.cap) { const d = unit(sub(pts[n - 1]!, pts[n - 2]!)), c = M.vert(mad(pts[n - 1]!, d, rad[n - 1]! * 0.5), d, 0.5, v, o.tone ? o.tone(n - 1) : o.col, o.open ?? 1); for (let k = 0; k < sides; k++) M.tri(prev + k, prev + k + 1, c, mat); } return v;
 }
 /** Normals again from the triangles, weighted by area; vertices at one place share theirs. */

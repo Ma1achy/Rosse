@@ -1,5 +1,6 @@
 // The pictures. Each view returns a scene and camera lines.
 import { Mesh, Scene, UNIT, type V3, noise } from './kit.ts';
+import './flora.ts';
 import { SPECIES } from './species.ts';
 import { ready, tree } from './tree.ts';
 export interface View { scene: Scene; view: Record<string, number | number[]> }
@@ -14,12 +15,26 @@ for (const n in SPECIES) VIEWS['leaf-' + n] = () => { const sc = new Scene(), S 
 import { PLANTS, plant, stone } from './plants.ts';
 /** Every ground plant in rows, on bare soil. */
 VIEWS.plants = () => { const sc = new Scene(); turf(sc, 60, [0.10, 0.08, 0.06]); const n = Object.keys(PLANTS), big = new Set(['reed', 'cattail', 'thistle', 'bracken', 'agave', 'parsley', 'bramble', 'tussock', 'sedge', 'nettle', 'lupin', 'fern', 'feathergrass', 'meadow']), rows = [n.filter(x => !big.has(x)).slice(0, 8), n.filter(x => !big.has(x)).slice(8), n.filter(x => big.has(x)).slice(0, 7), n.filter(x => big.has(x)).slice(7)]; rows.forEach((r, j) => r.forEach((x, i) => { const w = [0.26, 0.31, 0.62, 0.85][j]!, y = [0, 0.42, 1.2, 2.3][j]!; sc.put(plant(sc, x, 1), [1, 0, 0, (i - (r.length - 1) / 2) * w, 0, 1, 0, y, 0, 0, 1, 0]); })); for (let i = 0; i < 9; i++) sc.put(stone(sc, i, 0.3 + i / 12), [0.1, 0, 0, (i - 4) * 0.22 + 0.1, 0, 0.1, 0, -0.35 + 0.05 * (i % 3), 0, 0, 0.1, 0.02]); return { scene: sc, view: { size: [2000, 1250], eye: [0, -2.1, 1.35], look: [0, 0.75, 0.25], fov: 58, sun: [215, 45], spp: 96 } }; };
+import './herbs.ts';
+/** A sheet of ground plants close by: name them. */
+const LOTS: Record<string, string[]> = { meadow: ['poppy', 'cornflower', 'daisy', 'knapweed', 'scabious', 'yarrow', 'harebell', 'cranesbill', 'campion', 'ragged-robin', 'vetch', 'plantain', 'sorrel', 'yellow-rattle', 'cowslip', 'buttercup', 'orchid', 'foxglove'], wood: ['primrose', 'anemone', 'ramsons', 'lily-of-the-valley', 'snowdrop', 'sorrelwood', 'bluebell', 'fern', 'bracken', 'moss', 'haircap', 'feather-moss', 'toadstool', 'fly-agaric', 'bonnets', 'chanterelle', 'cones', 'horsetail'], high: ['cottongrass', 'bilberry', 'cloudberry', 'gentian', 'edelweiss', 'aster', 'saxifrage', 'arctic-poppy', 'sundew', 'pitcher-plant', 'sphagnum', 'reindeer-lichen', 'heather', 'marram', 'sea-holly', 'thrift', 'samphire', 'iris'], warm: ['marsh-marigold', 'loosestrife', 'meadowsweet', 'philodendron', 'begonia', 'ginger', 'heliconia', 'bromeliad', 'nest-fern', 'tree-orchid', 'desert-marigold', 'sand-verbena', 'desert-lupin', 'prickly-pear', 'hedgehog-cactus', 'barrel', 'sward', 'sunflower'], sea: ['seagrass', 'sea-lettuce', 'wrack', 'staghorn-coral', 'brain-coral', 'table-coral', 'sea-fan', 'tube-sponge', 'anemone-sea', 'water-lily', 'float-bladder', 'gale-mat'] };
+for (const k in LOTS) VIEWS['lot-' + k] = () => { const sc = new Scene(), c = 6; turf(sc, 60, [0.10, 0.08, 0.06]); LOTS[k]!.forEach((n, i) => { const o = plant(sc, n, 1), M = sc.mesh[sc.obj[o]![0]!.mesh!]!; let r = 0.03, h = 0; for (let j = 0; j < M.nv; j++) { r = Math.max(r, Math.hypot(M.p.a[3 * j]!, M.p.a[3 * j + 1]!)); h = Math.max(h, M.p.a[3 * j + 2]!); } const s = 0.40 / Math.max(2 * r, h * 0.95), x = (i % c - (c - 1) / 2) * 0.46, y = (c - 1 - Math.floor(i / c)) * 0.001; sc.put(o, [s, 0, 0, x, 0, s, 0, 1.0 * y * 1000 - (c - 3) * 1.0 + 0, 0, 0, s, 0.32 * (2 - Math.floor(i / c)) + 0]); }); return { scene: sc, view: { size: [1800, 1100], eye: [0, -3.4, 1.9], look: [0, 1, 0.42], fov: 38, sun: [235, 48], spp: 64, cloud: 0.1 } }; };
+/** One plant as large as the frame. */
+export const PLANT_VIEW = (n: string, seed = 1): (() => View) => () => { const sc = new Scene(); turf(sc, 60, [0.10, 0.08, 0.06]); const o = plant(sc, n, seed), M = sc.mesh[sc.obj[o]![0]!.mesh!]!; let r = 0.02, h = 0; for (let j = 0; j < M.nv; j++) { r = Math.max(r, Math.hypot(M.p.a[3 * j]!, M.p.a[3 * j + 1]!)); h = Math.max(h, M.p.a[3 * j + 2]!); } sc.put(o, ONE); const d = Math.max(h * 1.5, r * 2.6); return { scene: sc, view: { size: [1200, 900], eye: [0.25 * d, -d, h * 0.55 + 0.35 * d], look: [0, 0, h * 0.48], fov: 44, sun: [235, 42], spp: 48, cloud: 0.1 } }; };
+import { PLANTS as PL } from './plants.ts';
+for (const n in PL) VIEWS['plant-' + n] = PLANT_VIEW(n);
+/** One tree through the year, side by side: bud, blossom, full leaf, autumn, bare, snow. */
+const YEAR: [string, Look2, Record<string, number>][] = [['bud', { spring: 0.05, flower: false }, {}], ['blossom', { spring: 0.3, flower: true }, {}], ['leaf', { flower: false }, {}], ['autumn', { autumn: 0.42, bare: 0.25 }, {}], ['bare', { autumn: 0.9, bare: 1 }, {}], ['snow', { autumn: 0.9, bare: 1 }, { snow: 0.95 }]];
+import type { Look as Look2 } from './tree.ts';
+for (const kind of ['apple', 'oak', 'maple']) for (const [n, look, v] of YEAR) VIEWS[`year-${kind}-${n}`] = () => { const sc = new Scene(), S = SPECIES[kind]!, k = ready(sc, S, look), t = tree(k, { age: 1, seed: 8, crowd: 0, storm: 0.3, dieback: 0.1 }, 0); turf(sc, 200, n === 'snow' ? [0.6, 0.6, 0.6] : [0.075, 0.095, 0.035]); sc.put(t.obj, UNIT); const H = t.K.H, d = H * 1.75; return { scene: sc, view: { size: [800, 800], eye: [0.25 * d, -d, 1.7], look: [0, 0, H * 0.48], fov: 46, sun: [215, n === 'snow' || n === 'bare' ? 18 : 40], spp: 48, ...v } }; };
 import { VIEWS2 } from './scenes.ts';
 Object.assign(VIEWS, VIEWS2);
+import { PLACES } from './places.ts';
+Object.assign(VIEWS, PLACES);
 import { BUSHES } from './species.ts';
 import { UNIT as ONE } from './kit.ts';
 import { volume } from './levels.ts';
 /** One tree at every level, side by side, each drawn as large as it would be used: near to far. Same tree, same light. */
 const levelOf = (name: string, L: number, dist: number) => () => { const sc = new Scene(), S = SPECIES[name] ?? BUSHES[name]!, k = ready(sc, S), E = { age: 1, seed: 3, crowd: 0 }, t = tree(k, E, Math.min(L, 3)); turf(sc, 600); if (L < 4) sc.put(t.obj, ONE); else { sc.vol.push(volume(k, t, L === 4 ? 64 : 20)); sc.put(sc.object([{ vol: 0, m: ONE }]), ONE); } const H = t.K.H; return { scene: sc, view: { size: [900, 900], eye: [0.25 * dist, -dist, 6], look: [0, 0, H * 0.5], fov: 2 * Math.atan(0.72 * H / dist) * 57.3, sun: [215, 42], spp: 64, haze: 0.02, cloud: 0 } }; };
-for (const n of ['oak', 'spruce', 'birch']) for (let L = 0; L < 6; L++) VIEWS[`level-${n}-${L}`] = levelOf(n, L, 130);
+for (const n of ['oak', 'spruce', 'birch', 'beech', 'pine', 'kapok', 'acacia', 'maple', 'willow', 'fir', 'mahogany', 'olive']) for (let L = 0; L < 6; L++) VIEWS[`level-${n}-${L}`] = levelOf(n, L, 130);
 for (const n in BUSHES) VIEWS['bush-' + n] = () => { const sc = new Scene(), k = ready(sc, BUSHES[n]!), t = tree(k, { age: 1, seed: 3, crowd: 0 }, 0); turf(sc, 200); sc.put(t.obj, ONE); const H = t.K.H; return { scene: sc, view: { size: [1600, 1200], eye: [0.4 * H, -2.0 * H, H * 0.7], look: [0, 0, H * 0.5], fov: 48, sun: [215, 42], spp: 64 } }; };

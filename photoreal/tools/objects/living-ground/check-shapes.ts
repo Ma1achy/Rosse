@@ -1,0 +1,3 @@
+// Makes every ground plant once at each thinning and reports broken numbers and size.
+import './herbs.ts'; import { PLANTS, plant } from './plants.ts'; import { Scene } from './kit.ts';
+let bad = 0; for (const n in PLANTS) { const o: number[] = []; for (const f of [1, 2, 4]) { try { const sc = new Scene(), M = sc.mesh[sc.obj[plant(sc, n, 1, f)]![0]!.mesh!]!; let nan = 0; for (let i = 0; i < 3 * M.nv; i++) if (!Number.isFinite(M.p.a[i]!) || !Number.isFinite(M.q.a[i]!)) nan++; if (nan) { bad++; console.log(n, f, 'broken numbers', nan); } o.push(M.nt); } catch (e) { bad++; console.log(n, f, String(e).slice(0, 160)); } } console.log(n, o.join(' ')); } console.log(Object.keys(PLANTS).length, 'kinds,', bad, 'faults');
