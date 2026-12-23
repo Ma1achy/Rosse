@@ -89,3 +89,11 @@ The owner has decided: the live engine is rebuilt around one seeded universe, an
 - `origin/cloud/galaxy-census-2`: star formation history, sizes, gas, colours by age and populations. Use its record for what a galaxy is, and the asymmetry model for how it is out of shape.
 
 The branch forked on 18 December from an older engine and the files it touches have moved on since. Port the model by hand into the current stellar maps and gas maps; do not merge blindly. Show the same seeds with asymmetry 0, 1 and 2 beside today's engine as your first picture. Known limits to go beyond: associations are still smooth lumps, clouds pile up on the ridge at strong settings, nothing answers to a real neighbour yet (tidal forcing should come from the galaxy's own group and merger history).
+
+## Real galaxies are checks, not targets (all galaxy jobs)
+
+- Rules must be general: from physics, or from many galaxies with their scatter. The Milky Way and photographs only show that the result is about right. Never tune a shared rule until one galaxy, or the sky seen from the Sun, matches exactly. Exact Milky Way data will come later as its own imported layer.
+- Dust: the published GAMER form (Groeneboom & Dahle 2014) is the default shape. An addition must beat it on data from many galaxies. Gas maps place the dust and its amount; GAMER gives the texture at every size.
+- Big clouds must grow out of that field: varied, soft, joined to the lanes. No separate shapes laid on top, no copied outlines, no shared direction. Sixty-four such clouds caused the sharp dark dashes in the arms.
+- The dark band of an edge-on or inside view is brown to grey, never blue or purple. Light the colour of the Sun must come out neutral.
+- Label every comparison on the picture itself: OLD on the left, NEW on the right, in plain words.
