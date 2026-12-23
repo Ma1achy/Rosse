@@ -1,0 +1,23 @@
+/** npx vite-node tools/objects/one-world/run.ts COMMAND ... (see README.md) */
+import { mkdirSync, readFileSync } from 'node:fs';
+import { galaxy, type V3 } from './galaxy';
+import type { Region } from './shots';
+const [cmd, ...a] = process.argv.slice(2).filter(x => !x.endsWith('run.ts'));
+const load = (dir: string) => { const b = readFileSync(`${dir}/tables.f32`); return { tables: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), regions: JSON.parse(readFileSync(`${dir}/regions.json`, 'utf8')) as Region[] }; };
+if (cmd === 'export') { const { exportGalaxy } = await import('./export'); exportGalaxy(galaxy(+(a[1] ?? 4711)), a[0]!); }
+else if (cmd === 'around') {                    // around GAL OUT x y z(pc): six faces of the sky from a place
+  const { writeShot, lookAt } = await import('./shots'), { galaxyFrame } = await import('./address'), { at } = await import('../../../src/rosse-core/frames');
+  const g = galaxy(4711), { tables, regions } = load(a[0]!), eye = [a[2], a[3], a[4]].map(x => +x! / g.pc) as V3; mkdirSync(a[1]!, { recursive: true });
+  const F: [V3, V3][] = [[[1, 0, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1]], [[0, 1, 0], [0, 0, 1]], [[0, -1, 0], [0, 0, 1]], [[0, 0, 1], [1, 0, 0]], [[0, 0, -1], [1, 0, 0]]];
+  F.forEach(([f, u], i) => console.log(i, writeShot(g, tables, regions, { name: `f${i}`, eye: at(galaxyFrame(g), eye), ...lookAt(f, u), fov: Math.PI / 2, size: [+(a[5] ?? 512), +(a[5] ?? 512)], sub: 2, mag: 7.5 }, a[1]!)));
+}
+else if (cmd === 'scout') {                     // scout GAL OUT: small pictures of each good nebula from places 0.6 to 1.3 kpc off
+  const { writeShot, lookAt } = await import('./shots'), { galaxyFrame } = await import('./address'), { at } = await import('../../../src/rosse-core/frames');
+  const g = galaxy(4711), { tables, regions } = load(a[0]!); mkdirSync(a[1]!, { recursive: true });
+  const good = regions.filter(r => { const R = Math.hypot(r.centre[0], r.centre[1]) * g.pc; return r.q49 > 90 && R > 5500 && R < 10000; }).sort((x, y) => y.q49 - x.q49).slice(0, 14);
+  for (const r of good) for (let k = 0; k < 12; k++) {
+    const an = 2 * Math.PI * k / 12, d = [620, 900, 1250][k % 3]! / g.pc, eye: V3 = [r.centre[0] + d * Math.cos(an), r.centre[1] + d * Math.sin(an), r.centre[2] + [25, -30, 45, -55][k % 4]! / g.pc], f = r.centre.map((x, i) => x - eye[i]!) as V3;
+    writeShot(g, tables, regions, { name: `s_${r.i}_${k}`, eye: at(galaxyFrame(g), eye), ...lookAt(f, [0, 0, 1]), fov: 12 * Math.PI / 180, size: [160, 160], sub: 2, spp: 2, mag: 7, tau: true }, a[1]!);
+  }
+}
+else throw new Error(`no command ${cmd}`);
