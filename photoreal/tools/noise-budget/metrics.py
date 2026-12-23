@@ -7,7 +7,7 @@ def opt(c,v): return np.fromfile(f'{c.p}.{v}.opt','f4').reshape(c.H,c.W,4)[...,:
 def stats(n,sd,B=64):
     """n: noise image in units of the true camera sigma per band."""
     h,w=n.shape[0]//B*B,n.shape[1]//B*B; b=n[:h,:w].reshape(h//B,B,w//B,B,3).transpose(0,2,1,3,4).reshape(-1,B,B,3); b=b[sd[:h,:w].reshape(h//B,B,w//B,B).all((1,3)).ravel()]; b=b-b.mean((1,2),keepdims=True)
-    F=np.abs(np.fft.fft2(b,axes=(1,2)))**2/B**4; f=np.hypot(*np.meshgrid(np.fft.fftfreq(B),np.fft.fftfreq(B))); P=[F[:,(f>=lo)&(f<hi)].sum(1).mean(0).mean() for lo,hi in ((.01,.06),(.06,.15),(.15,.3),(.3,.8))]
+    F=np.abs(np.fft.fft2(b,axes=(1,2)))**2/B**4; f=np.hypot(*np.meshgrid(np.fft.fftfreq(B),np.fft.fftfreq(B))); P=[np.median(F[:,(f>=lo)&(f<hi)].sum(1).mean(-1)) for lo,hi in ((.01,.06),(.06,.15),(.15,.3),(.3,.8))]
     z=b/np.sqrt(np.maximum((b**2).mean((1,2),keepdims=True),1e-30)); C=[np.mean(z[...,i]*z[...,k]) for i,k in ((0,1),(1,2))]; big=np.mean(np.abs(b/np.sqrt(np.median((b**2).mean((1,2)))))>4); return np.sqrt(np.median((b**2).mean((1,2,3)))),P,np.median((z**4).mean((1,2,3))),C,big,len(b)
 if __name__=='__main__':
     t=sys.argv[1]; c=Cap(t); st=np.fromfile(c.p+'.same-step.state','f4'); T=opt(c,'same-step'); x0,y0=(c.W-1024)//2,(c.H-640)//2; W=np.s_[y0:y0+640,x0:x0+1024]
