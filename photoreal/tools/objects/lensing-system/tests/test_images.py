@@ -74,16 +74,23 @@ def test_total_light_is_conserved():
     L, T0 = H.arrays()
     cam, L, T0, me = setup(1.6, 640, 8, L, T0)
     side = 5 * E * 2 * D; n = 61
-    g = (np.arange(n) + 0.5) / n * side - side / 2
-    im, c = solve(cam, me, L, T0, [(D, y, z) for y in g for z in g])
-    lost = (c == 0).mean()
-    pts = sum(im[i, :c[i], 2].sum() for i in range(n * n)) * (side / n) ** 2
     big = Q.mesh(*cam[:2], *cam[2:], 0.5, L, T0, P.FAST, 0.0)
-    t = (D - big[..., 2]) / big[..., 5]
-    y, z = big[..., 3] + t * big[..., 6], big[..., 4] + t * big[..., 7]
+    s = (D - big[..., 2]) / big[..., 5]
+    y, z = big[..., 3] + s * big[..., 6], big[..., 4] + s * big[..., 7]
     p = cam[2]; r2 = ((big[..., 0] - 320) ** 2 + (big[..., 1] - 320) ** 2) * p * p
-    area = (p * p * 0.25 / (1 + r2) ** 1.5 * ((abs(y) < side / 2) & (abs(z) < side / 2) & (big[..., 8] == 0))).sum()
-    assert lost == 0 and np.isclose(pts, area, rtol=0.02), (pts / area)
+    om = p * p * 0.25 / (1 + r2) ** 1.5 * (big[..., 8] == 0)
+    # one star almost on a caustic can carry several percent of a grid, so average over shifted grids
+    rng = np.random.default_rng(0); ratio = []
+    for _ in range(12):
+        oy, oz = rng.random(2) * side / n
+        gy = np.arange(n) / n * side - side / 2 + oy; gz = np.arange(n) / n * side - side / 2 + oz
+        im, c = solve(cam, me, L, T0, [(D, u, v) for u in gy for v in gz])
+        assert (c > 0).all()
+        pts = sum(im[i, :c[i], 2].sum() for i in range(n * n)) * (side / n) ** 2
+        lo = -side / 2 - side / n / 2
+        area = (om * (abs(y - oy - lo - side / 2) < side / 2) * (abs(z - oz - lo - side / 2) < side / 2)).sum()
+        ratio.append(pts / area)
+    assert abs(np.median(ratio) - 1) < 0.02 and abs(np.mean(ratio) - 1) < 0.03, ratio
 
 
 def test_uniform_sky_stays_uniform():

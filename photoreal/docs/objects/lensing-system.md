@@ -115,7 +115,7 @@ Test: 6000 rays within 15 m of the hole, spin 0.9, seen from 60° (DERIVED). Err
 | **Taylor, 10⁻⁶** | **5.5 / 11** | **4700** | **0.00004** | **0.00024** | yes |
 | Taylor, 10⁻⁸ | 8.7 / 18 | 7500 | 2×10⁻⁷ | 2×10⁻⁶ | 10⁻⁶ floor |
 
-**Use RK4 N = 10 for the sky and Taylor 10⁻⁶ where gas is marched** or the camera is near. At equal work Taylor is about 10 times more accurate. Elliptic functions are exact but need branches and special functions on the GPU; use them as a CPU check. The two agree with a separate Kerr–Schild integration to 10⁻⁶.
+**Use RK4 N = 10 for the sky and Taylor 10⁻⁶ where gas is marched** or the camera is near. At equal work Taylor is about 10 times more accurate. Elliptic functions are exact but need branches and special functions on the GPU; use them as a CPU check. Our rays agree with a separate Kerr–Schild integration to 10⁻⁶ and with the independent tracer on `cloud/metrics` to 10⁻⁸ (spin 0, 0.9, 0.99; same fate for all 900 rays).
 
 **No spin:** the far direction depends on one angle only. A 256-entry table is rebuilt each frame with about 9000 steps (a few pixels' worth of work) and is right to 10⁻⁶ rad (DERIVED). No stored 2D table is needed.
 
@@ -131,7 +131,7 @@ Test: 6000 rays within 15 m of the hole, spin 0.9, seen from 60° (DERIVED). Err
 | Lens between camera and near objects, objects in front | the legs before the bend are straight, so foreground is untouched | exact |
 | Camera inside the lens | part-ahead rules | 10⁻⁶ of the bend (halo), 0.1 px (hole) |
 
-The medium form was checked on the exact case of two-hole physics that exists: one extremal charged hole casts a shadow of exactly 4 m (within 10⁻³). Spinning binaries need the superposed metric from `cloud/metrics`.
+The medium form was checked on the exact two-hole solution that exists, a pair of extremal charged holes: it agrees with the tracer on `cloud/metrics` to 10⁻¹⁰, and one such hole casts a shadow of exactly 4 m (within 10⁻³). The uncharged pair agrees to 10⁻¹⁰ too, but both codes use the same approximate metric. Spinning binaries need the superposed metric from `cloud/metrics`.
 
 ### 3.5 What gets lensed
 
@@ -151,7 +151,7 @@ The medium form was checked on the exact case of two-hole physics that exists: o
 ### 3.6 Points
 Trace the coarse grid once. Each vertex keeps its last leg (x, d). For a star at X the mismatch d − unit(X − x) is a small vector; an image lies in a grid triangle where three mismatches surround zero. Newton steps on the real path finish it. Flux = L/4π × (screen solid angle)/(area at the star facing the ray), which contains distance and magnification in one number.
 
-Tested: positions and both images' brightness against the exact lens (total within 4×10⁻⁶ at a closest approach of 1400 m), one image mirrored, the same star drawn as a small ball within 1%, a star's true size capping its brightness at √(1+4/ρ²) within 1%, and 3721 stars behind a hole plus galaxy giving the light of the matching screen area within 2%. The solver's grid must have 5 or more cells across the ring (LE 3.4: start at 16).
+Tested: positions and both images' brightness against the exact lens (total within 3×10⁻⁵ at a closest approach of 1400 m), one image mirrored, the same star drawn as a small ball within 1%, a star's true size capping its brightness at √(1+4/ρ²) within 1%, and 3721 stars behind a hole plus galaxy giving the light of the matching screen area within 2% (median of 12 shifted grids; a single grid can be 10% off when a star sits on a caustic). The solver's grid must have 5 or more cells across the ring (LE 3.4: start at 16).
 
 ### 3.7 Finding which rays need which lens
 1. **CPU, once a frame.** For each octree node keep total mass M and bounding radius R. For a ray at distance D from the node's centre, all its lenses together bend by at most **4M/(D − R)**. Prune the node when that is below 0.05 px for the whole screen. This is conservative because no profile bends more than its whole mass at its nearest point. An extended lens also uses its own largest bend × D_ls/D_s.
@@ -374,7 +374,7 @@ Distances: F = far, M = ring visible, N = within 600 m. "Ours" is the reference 
 
 ## 13. Joining the other branches
 
-State on 23 Dec 2026: `cloud/compact-objects` has a document and code; **`cloud/metrics` and `cloud/engine-needs` had not been pushed**, so their part is what we need from them.
+State on 23 Dec 2026: `cloud/compact-objects` has a document and code. `cloud/metrics` has code and tests but no document yet. **`cloud/engine-needs` had not been pushed**, so its part is what we need from it.
 
 **`cloud/compact-objects`** uses the same equations and state. To join:
 - **Radius and tails.** It integrates inside 100 m with tail bends (3/b)[2/3 − c + c³/3]; ours uses 600 m and the first-order curve. Its own table shows a worst error of 0.0017 rad (4 px) at 100 m and 2×10⁻⁴ at 300. Take our spheres. Its tail is in Schwarzschild radius, ours in isotropic: never mix them.
@@ -384,7 +384,14 @@ State on 23 Dec 2026: `cloud/compact-objects` has a document and code; **`cloud/
 - **Stars.** Its no-spin table is a good first guess for our solver.
 - Its `visit(i, s)` steps are our knots: discs and hot flow can move over unchanged.
 
-**`cloud/metrics` must supply:** (1) `enter(x, d, observer)` from isotropic-like position and local direction; (2) `step(state, tolerance)`, ideally with a polynomial between steps; (3) `place(state)` back to position and direction; (4) capture or surface test; (5) circular and infall gas velocity; (6) photon energy ratio; (7) mass and spin seen from far, plus the second-order coefficient (15π/4 for Schwarzschild), or a flag that space is not flat far away. De Sitter forms and Taub–NUT are **not** flat far away and cannot use the weak rule: the comoving frame already holds the expansion, so use plain Kerr there. Wormholes need a second sky: the path must carry a *universe number* that picks the stored sky and octree root.
+**`cloud/metrics`** holds a general tracer (the truth), a fast separable form and about 25 space-times. `check_against_metrics.py` compares it with ours. To join:
+- **Same fast form.** Its `fast.py` has our equations with general coefficients: u″ a cubic (Kerr, charge, NUT, Λ, acceleration), direction terms quadratic in z. **Our Taylor step carries over**, since it needs only polynomials; the NUT cross term adds one more product. That family would then cost what Kerr costs. Not built.
+- **Interface.** Its `launch` and `place` are our enter; add a *leave* that returns isotropic-like position and local direction at the sphere. Our weak rule must read mass, spin and the second-order coefficient (15π/4 for Schwarzschild) from the metric record, else a charged or deformed hole shows a seam. Its flag `flat` must switch the weak rule off.
+- **Radius.** Its chart is Boyer–Lindquist for spinning holes and isotropic for `weak` and pairs. Convert as in 3.2.
+- **Ray sense.** It keeps the true spin and gives the photon p_t > 0; we reverse the spin. Only one may live in the engine; its form is easier to extend.
+- **Not flat far away** (de Sitter forms, Taub–NUT, Melvin): no weak rule. The comoving frame already holds the expansion, so use plain Kerr there.
+- **Wormholes** end in its status `FARSKY`: the path must carry a *universe number* that picks the stored sky and octree root.
+- **Moving pairs** (`binary`) take time as an input. The path then needs light time at entry, which it carries.
 
 **`cloud/engine-needs` should plan for:** four passes, 40–100 MB, sampled textures for paths, a march that accepts several legs, light lookup outside the screen, and a page prefetch by magnification.
 
@@ -393,7 +400,7 @@ State on 23 Dec 2026: `cloud/compact-objects` has a document and code; **`cloud/
 ## 14. Weakest points
 - No GPU timing. The budget rests on an assumed rate, and branching near the shadow may cost more than counted.
 - The camera cannot cross the horizon here. It needs Kerr–Schild rays.
-- Two holes: approximate metric, no spin, checked mainly against itself.
+- Two uncharged holes: approximate metric, no spin. The integrator is checked, the metric is not.
 - The stored sky was tested on one smooth galaxy at low resolution, outside its disc. A camera inside a dusty disc, with matter parsecs away, needs its own test and probably a third shell.
 - Cluster tile seams, stretched filtering at cusps and history rejection are designed, not tested.
 - Sources could not be opened. Every published number here needs one look at the paper.
@@ -411,6 +418,7 @@ State on 23 Dec 2026: `cloud/compact-objects` has a document and code; **`cloud/
 | `scene.py` | galaxies, clouds, disc, spheres, sky, marcher | shapes are stand-ins; brightness relative |
 | `cluster.py` | clusters and rings in comoving space | same path |
 | `storedsky.py`, `study_*.py`, `speed.py` | experiments; numbers in `results/` | – |
+| `check_against_metrics.py` | comparison with `cloud/metrics` | – |
 | `sheets.py` | pictures | – |
 
 ## 16. Sources
