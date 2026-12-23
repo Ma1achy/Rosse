@@ -5,7 +5,7 @@ Made by `photoreal/tools/objects/planet-aurora/` on branch `cloud/planet-aurora`
 | File | What |
 |---|---|
 | `breakup.png`, `breakup_eye.png` | Storm break-up over snow and spruces: as a camera records it, and as a dark-adapted eye sees it |
-| `breakup.mp4` | The same break-up, four minutes in eight seconds |
+| `breakup.mp4` | The same break-up, four minutes in eight seconds (100 frames, 720 x 406) |
 | `quiet.png`, `quiet_eye.png` | Two quiet arcs over a lake, camera and eye |
 | `corona.png` | Rayed sheets overhead: every ray points to the magnetic zenith |
 | `ribbon.png` | One folded sheet passing through the magnetic zenith |
