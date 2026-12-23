@@ -57,7 +57,7 @@ A white matt card facing the Sun is 1.0. At Saturn it receives 133,000 / 9.58² 
 
 The card itself prints 244 at exposure 1.4. `rings-close.png` was taken at about 45 degrees and exposed for the card, so the B ring came out mid grey-brown. **The exposure was wrong, not the brightness:** 0.5-0.7 near full light is what Hubble is reported to see (PRIOR, about 0.6). Pictures of rings are now exposed for the ring, as Cassini's are; the views use 1.7 to 14 depending on angle, written in `iceviews.py`. One thing was wrong in the colour: pieces had been given the ring's colour, but light that bounces between pieces deepens it. Their tint is now paler (blue .60 to .69 of red at 0.46 um) so that the ring as a whole comes out right.
 
-Real limits: when the ring is exposed properly, Saturn often burns out, as in real pictures; stars are shown 8 times too bright.
+Real limits: when the ring is exposed properly, Saturn often burns out, as in real pictures; stars are shown 40 times too bright (8 in the flight).
 
 ## 3. The pieces
 
@@ -79,15 +79,15 @@ The pieces are first thinned so that the open share seen from above equals the s
 
 `tests/handover.py`, thousands of places, 15 directions, depth held even:
 
-| Height | A | C | before (one place, A) |
-|---|---|---|---|
-| 10 m | 1.026 | 1.009 | - |
-| 100 m | 1.010 | 0.998 | 1.14 |
-| 1 km | 1.023 | 1.018 | about 1.1 |
-| 4 km | 1.027 | 1.017 | about 1.0 |
-| 8 km | 1.021 | 1.013 | 1.24 at 30 km |
+| Height | A | B | C | Division | before (one place, A) |
+|---|---|---|---|---|---|
+| 10 m | 1.012 | 1.006 | 1.019 | 0.988 | - |
+| 100 m | 0.999 | 0.986 | 1.000 | 1.001 | 1.14 |
+| 1 km | 1.012 | 0.997 | 0.998 | 1.008 | about 1.1 |
+| 4 km | 1.015 | 1.026 | 1.000 | 1.005 | about 1.0 |
+| 8 km | 1.016 | 1.002 | 0.995 | 1.002 | 1.24 at 30 km |
 
-B and the Division are held to 3 % by `tests/test_ice.py`. Single directions differ by 3-5 % on average and up to 11 %, part of it counting noise. Pieces give way to the sheet between pixel sizes of about 2 and 8 m, and the sheet carries the same wakes, so there is no step.
+So every ring is within 3 % at every height where pieces are drawn. `tests/test_ice.py` guards A, B and the Division. In the flight, mean picture brightness changes by at most 2.4 of 255 levels a frame through the hand-over. Single directions differ by 2-5 % on average and by up to 18 % at worst, part of it counting noise. Pieces give way to the sheet between pixel sizes of about 2 and 8 m, and the sheet carries the same wakes, so there is no step.
 
 ## 5. Middle distance (`structure.py`)
 
@@ -181,7 +181,7 @@ Pictures in `rounds/`.
 | 5 | clean faces 17-75 % of the skin by mistake, so too much glitter | glints counted from face size and 2 % cover |
 | 6 | sheet looked flatter than the pieces near 500 m | pieces carried out to 3-11 km |
 | 7 | shaded sides still misty at full size | weaker constant light, dark creases |
-| 8 | C ring repeats as rays to the horizon | each copy of the block keeps other clumps, larger and fuller block |
+| 8 | C ring repeats as rays to the horizon; spokes shone white through the dark face | each copy of the block keeps other clumps, larger and fuller block; dust on the dark side is lit only by what the ring lets through |
 
 A trap worth knowing: Numba does not notice changes in functions called from another file, so one round showed old structure. `nearby.py` now clears such files.
 
@@ -195,8 +195,9 @@ A trap worth knowing: Numba does not notice changes in functions called from ano
 6. **Light balance at shallow angles** needs factors up to 3 or more. Either the flat-layer formula or our pile is wrong there.
 7. **B ring open share** is 0.9-1.9 % where the sheet has 0.35 %: the block cannot be made fuller without overlaps. Seen from below it lets a little too much light through.
 8. **Saturn burns out** beside the dark C ring and at high exposures. True to a camera, but it draws the eye.
-9. **Tall clumps and spokes** are too alike in outline.
-10. **No photograph was opened.** Every comparison is with memory and published numbers.
+9. **Toward the Sun** the pieces are too evenly bright: the balance lifts their shaded faces, where a real view would be rims and black. A faint square pattern, the block's own edges, shows near 1.5 km in the flight.
+10. **Tall clumps and spokes** are too alike in outline.
+11. **No photograph was opened.** Every comparison is with memory and published numbers.
 
 **Not met from the brief:** 2 ms; fifteen sources read in full; linear picture files are not pushed (set `ROSSE_NPY=1` to save them); the cheap version was compared still, not moving, and without the 30-fold contrast.
 
