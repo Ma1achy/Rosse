@@ -2,11 +2,11 @@
 import { type Affine, Mesh, Rand, Scene, TAU, UNIT, type V3, type Part, add, along, basis, cross, frame, mad, noise, sat, scale, sub, tube, unit } from './kit.ts';
 import { type Place, type Skel, type Species, grow, wood } from './grow.ts';
 import { type Shoot, drawShoot, leaf, shoot } from './leaf.ts';
-import { leafColour, season } from './light.ts';
+import { type Pigment, leafColour, season } from './light.ts';
 import { reader, skin } from './bark.ts';
 import { plant } from './plants.ts';
 import './herbs.ts';
-export interface Look { /** 0 summer .. 1 leaves brown */ autumn?: number; /** Star temperature, K. */ star?: number; /** Leaves already down, 0..1. */ bare?: number; /** Size of the skin in texels. */ skin?: number; /** Spots, holes and burnt edges, 0..1. */ spot?: number; /** Spring: 0 bud .. 1 full leaf; left out: full. */ spring?: number; /** In flower? Left out: kinds that bloom do so until autumn. */ flower?: boolean }
+export interface Look { /** 0 summer .. 1 leaves brown */ autumn?: number; /** Star temperature, K. */ star?: number; /** Leaves already down, 0..1. */ bare?: number; /** Size of the skin in texels. */ skin?: number; /** Spots, holes and burnt edges, 0..1. */ spot?: number; /** Spring: 0 bud .. 1 full leaf; left out: full. */ spring?: number; /** Pigments of the common ground plants, on worlds where they are not Earth's. */ turf?: Pigment; /** In flower? Left out: kinds that bloom do so until autumn. */ flower?: boolean }
 export interface Kit { S: Species; bark: number; leaf: number; stem: number; extra: number; dry: number; /** Bark as one mean colour, for cells. */ plain: number; read: (u: number, v: number) => number; shoots: Shoot[]; /** mesh number by level and kind */ parts: Map<string, number>; look: Look; sc: Scene }
 const NV = 6;
 /** Colour of flowers and fruit at the shoots' ends, and the share let through. Reflectance, PRIOR. */

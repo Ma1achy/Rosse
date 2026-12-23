@@ -34,18 +34,23 @@ export const spin = (a: number): Affine => [Math.cos(a), -Math.sin(a), 0, 0, Mat
 /** v turned about unit axis k. */
 export const rot = (v: V3, k: V3, a: number): V3 => { const c = Math.cos(a), s = Math.sin(a), x = cross(k, v), d = dot(k, v) * (1 - c); return [v[0] * c + x[0] * s + k[0] * d, v[1] * c + x[1] * s + k[1] * d, v[2] * c + x[2] * s + k[2] * d]; };
 
-export interface Material { /** 0 leaf, 1 bark or other mapped skin, 2 ground and stone, 3 water, 4 plain. */ kind: number; refl: V3; /** Light let through; for water: loss per metre. */ tran?: V3; rough?: number; f0?: number; /** 1 feather veins, 2 parallel, 3 fan, 4 petal. */ vein?: number; nv?: number; tex?: number; bump?: number; moss?: number; /** Blemishes of old or sick leaves, 0..1; crusts of lichen on bark, 0..1. */ spot?: number; lichen?: number }
+export interface Material { /** 0 leaf, 1 bark or other mapped skin, 2 ground and stone, 3 water, 4 plain, 5 rock asked in space: refl and tran are its two kinds of bed, nv the bed thickness, bump the relief, moss green, lichen crusts, spot stains, tex 1: moves with its object. 6 clear crystal: tran is loss per metre, spot the cloudy share. 8 soft tissue: nv its size, vein 1 for stems, spot how scaly. 7 melt glass: tran is the dust, nv the width of its plates, moss how dusty. */ kind: number; refl: V3; /** Light let through; for water: loss per metre. */ tran?: V3; rough?: number; f0?: number; /** 1 feather veins, 2 parallel, 3 fan, 4 petal. */ vein?: number; nv?: number; tex?: number; bump?: number; moss?: number; /** Blemishes of old or sick leaves, 0..1; crusts of lichen on bark, 0..1. */ spot?: number; lichen?: number; /** Light given off, per steradian and square metre, in the units of the sunlight; `held`: lamps stand for it, so only the eye sees the surface itself. */ emit?: V3; held?: boolean }
+/** A small source of light: place, width, strength per steradian. */
+export interface Lamp { p: V3; r: number; i: V3 }
+/** A body of fog, or falling water: see draw/src/more.rs. kind 0 puff, 1 fall, 2 layer. */
+export interface Fog { kind: number; c: V3; r: V3; dens: number; size: number; seed: number; q?: number[] }
 export interface Skin { w: number; h: number; d: Uint8Array }
 export interface Part { mesh?: number; vol?: number; m: Affine; tint?: V3 }
 export interface Volume { n: [number, number, number]; lo: V3; hi: V3; dens: Float32Array; col: Uint8Array; leaf: number; wood: number }
 export class Scene {
-  tex: Skin[] = []; mat: Material[] = []; mesh: Mesh[] = []; vol: Volume[] = []; obj: Part[][] = []; private ins = new Float64Array(18 * 1024); ni = 0; private mats = new Map<string, number>();
+  tex: Skin[] = []; mat: Material[] = []; mesh: Mesh[] = []; vol: Volume[] = []; obj: Part[][] = []; private ins = new Float64Array(18 * 1024); ni = 0; private mats = new Map<string, number>(); /** Only imagined worlds fill these. Empty, the file is what it always was. */ lamps: Lamp[] = []; fog: Fog[] = []; lampCell = 3;
   material(name: string, m: () => Material): number { let i = this.mats.get(name); if (i === undefined) { const v = m(); i = this.mat.length; this.mat.push(v); this.mats.set(name, i); } return i; }
   skin(s: Skin): number { this.tex.push(s); return this.tex.length - 1; }
   add(m: Mesh): number { this.mesh.push(m); return this.mesh.length - 1; }
   object(p: Part[]): number { this.obj.push(p); return this.obj.length - 1; }
   /** An object that is one mesh. */ single(m: Mesh): number { return this.object([{ mesh: this.add(m), m: UNIT }]); }
-  put(obj: number, m: Affine, tint: V3 = [1, 1, 1], share: [number, number] = [0, 1]): void { const o = 18 * this.ni++; if (o + 18 > this.ins.length) { const b = new Float64Array(this.ins.length * 2); b.set(this.ins); this.ins = b; } this.ins[o] = obj; for (let i = 0; i < 12; i++) this.ins[o + 1 + i] = m[i]!; for (let i = 0; i < 3; i++) this.ins[o + 13 + i] = tint[i]!; this.ins[o + 16] = share[0]; this.ins[o + 17] = share[1]; }
+  /** What is put while this is set stands in a frame of its own, such as a floating piece of land. */ base?: Affine;
+  put(obj: number, m: Affine, tint: V3 = [1, 1, 1], share: [number, number] = [0, 1]): void { if (this.base) m = mul(this.base, m); const o = 18 * this.ni++; if (o + 18 > this.ins.length) { const b = new Float64Array(this.ins.length * 2); b.set(this.ins); this.ins = b; } this.ins[o] = obj; for (let i = 0; i < 12; i++) this.ins[o + 1 + i] = m[i]!; for (let i = 0; i < 3; i++) this.ins[o + 13 + i] = tint[i]!; this.ins[o + 16] = share[0]; this.ins[o + 17] = share[1]; }
   instances(f: (obj: number, m: Affine) => void): void { for (let i = 0; i < this.ni; i++) f(this.ins[18 * i]!, Array.from(this.ins.subarray(18 * i + 1, 18 * i + 13))); }
   write(path: string): void {
     const fd = openSync(path, 'w'), U = (...v: number[]) => writeSync(fd, new Uint8Array(new Uint32Array(v).buffer)), F = (v: ArrayLike<number>) => { const a = Float32Array.from(v); writeAll(fd, new Uint8Array(a.buffer)); }, B = (b: Uint8Array) => { writeAll(fd, b); const r = b.length % 4; if (r) writeSync(fd, new Uint8Array(4 - r)); };
@@ -54,7 +59,9 @@ export class Scene {
     U(this.mesh.length); for (const m of this.mesh) { U(m.nv, m.nt); F(m.p.get()); F(m.q.get()); const uv = new Float32Array(2 * m.nv), c = new Uint8Array(4 * m.nv); for (let i = 0; i < m.nv; i++) { uv[2 * i] = m.t.a[3 * i]!; uv[2 * i + 1] = m.t.a[3 * i + 1]!; for (let k = 0; k < 3; k++) c[4 * i + k] = Math.min(255, Math.max(0, m.c.a[3 * i + k]! * 128)); c[4 * i + 3] = m.t.a[3 * i + 2]! * 128; } F(uv); B(c); writeAll(fd, new Uint8Array(Uint32Array.from(m.f.get()).buffer)); writeAll(fd, new Uint8Array(Uint32Array.from(m.m).buffer)); }
     U(this.vol.length); for (const v of this.vol) { U(...v.n, v.leaf, v.wood); F(v.lo); F(v.hi); F(v.dens); B(v.col); }
     U(this.obj.length); for (const o of this.obj) { U(o.length); const b = new Float32Array(16 * o.length), u = new Uint32Array(b.buffer); o.forEach((p, i) => { u[16 * i] = p.vol !== undefined ? (p.vol | 0x80000000) >>> 0 : p.mesh!; b.set(p.m, 16 * i + 1); b.set(p.tint ?? [1, 1, 1], 16 * i + 13); }); writeAll(fd, new Uint8Array(b.buffer)); }
-    U(this.ni); const b = new Float32Array(this.ins.subarray(0, 18 * this.ni)), u = new Uint32Array(b.buffer); for (let i = 0; i < this.ni; i++) u[18 * i] = this.ins[18 * i]!; writeAll(fd, new Uint8Array(b.buffer)); closeSync(fd);
+    U(this.ni); const b = new Float32Array(this.ins.subarray(0, 18 * this.ni)), u = new Uint32Array(b.buffer); for (let i = 0; i < this.ni; i++) u[18 * i] = this.ins[18 * i]!; writeAll(fd, new Uint8Array(b.buffer));
+    if (this.lamps.length || this.fog.length || this.mat.some(m => m.emit)) { writeSync(fd, 'MOR1'); F([this.mat.length]); F(this.mat.flatMap(m => [...(m.emit ?? [0, 0, 0]), m.held ? 1 : 0])); F([this.lamps.length]); F(this.lamps.flatMap(l => [...l.p, l.r, ...l.i])); F([this.fog.length]); F(this.fog.flatMap(f => [f.kind, ...f.c, ...f.r, f.dens, f.size, f.seed, ...[0, 1, 2, 3, 4, 5].map(i => f.q?.[i] ?? 0)])); F([this.lampCell]); }
+    closeSync(fd);
   }
 }
 function writeAll(fd: number, b: Uint8Array): void { for (let o = 0; o < b.length;) o += writeSync(fd, b, o, Math.min(b.length - o, 1 << 28)); }
