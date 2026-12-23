@@ -1,0 +1,6 @@
+__pycache__/
+*.npy
+*.npz
+out/
+cache/
+.pytest_cache/
