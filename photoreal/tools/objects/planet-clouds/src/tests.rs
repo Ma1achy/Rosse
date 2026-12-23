@@ -11,9 +11,15 @@ fn mass(g: &Gcm) -> f64 { let mut s = 0.0; let mut a = 0.0; for j in 0..g.ny { l
 #[test] fn soft_edge_is_the_mean_over_missing_noise() { for a in [-1.0f32, -0.2, 0.0, 0.4, 1.5] { let v = 0.3f32; let mut s = 0.0; let n = 4000; for i in 0..n { let x = quantile((i as f32 + 0.5) / n as f32); s += (a + v.sqrt() * x).max(0.0); } assert!((soft(a, v) - s / n as f32).abs() < 0.012, "{a} {} {}", soft(a, v), s / n as f32); } }
 #[test] fn air_mass_is_kept_and_winds_are_earthly() { let g = small("4", 0.02); let m0 = mass(&g); let g = small("4", 4.0); let m1 = mass(&g); assert!((m1 / m0 - 1.0).abs() < 0.02, "mass changed by {}", m1 / m0 - 1.0); let u = g.u.iter().fold(0f32, |a, b| a.max(b.abs())); assert!(u > 5.0 && u < 220.0, "wind {u}"); let (lo, hi) = g.q.iter().fold((1f32, 0f32), |(a, b), &q| (a.min(q), b.max(q))); assert!(lo > -1e-4 && hi < 0.06, "water {lo} {hi}"); }
 #[test] fn same_bits_with_one_or_four_threads() { let (a, b) = (small("1", 0.5), small("4", 0.5)); assert!(a.u.iter().zip(&b.u).all(|(x, y)| x.to_bits() == y.to_bits())); assert!(a.q.iter().zip(&b.q).all(|(x, y)| x.to_bits() == y.to_bits())); }
-#[test] fn a_page_keeps_its_light_when_it_coarsens() {
-    // the same weather everywhere, drawn with texels of 1.5 to 24 km: mean albedo must agree
-    let mut f = [0f32; C]; f[ch::RH] = 0.85; f[ch::RH + 1] = 0.7; f[ch::RH + 2] = 0.5; f[ch::RH + 3] = 0.6; f[ch::LTS] = 17.0; f[ch::TS] = 290.0; f[ch::UL] = 5.0; f[ch::UH] = 25.0; f[ch::W + 1] = 0.02; f[ch::SEA] = 1.0; f[ch::OM] = 0.02;
-    let model = Model::empty(earth()); let sky = Sky { fine: Fine { w: 2, d: vec![0.0; 2 * C] }, model, r: 6371.0, land: Land { w: 4, d: vec![-3000.0; 4 * 2 * 6] }, pages: vec![], kind: 0, top: 19.0, hours: 48.0 }; let mut al = vec![];
-    for tx in [1.5f64, 6.0, 24.0] { let n = 90; let mut s = 0.0; for j in 0..n { for i in 0..n { let d = lonlat(20.0 + i as f64 * 0.23, -10.0 + j as f64 * 0.23); let mut g = f; for k in 0..3 { g[ch::XL + k] = d[k] as f32; g[ch::XH + k] = d[k] as f32; } let c = sky.column(d, tx, &g); let t = c[2] * (c[1] - c[0]) + c[5] * (c[4] - c[3]) + c[8] * (c[7] - c[6]); s += t / (t + 7.7); } } al.push(s / (n * n) as f32); }
-    println!("mean cloud albedo at 1.5, 6, 24 km: {al:?}"); for a in &al { assert!((a / al[0] - 1.0).abs() < 0.12, "{al:?}"); } }
+/// The same weather everywhere, drawn with texels of 1.5 to 24 km: mean albedo must agree, or the planet would change brightness on the way down.
+fn keeps_light(name: &str, set: &[(usize, f32)], tol: f32) {
+    let mut f = [0f32; C]; for &(k, v) in &[(ch::RH, 0.85), (ch::RH + 1, 0.6), (ch::RH + 2, 0.4), (ch::RH + 3, 0.4), (ch::LTS, 14.0), (ch::TS, 299.0), (ch::UL, 5.0), (ch::UH, 25.0), (ch::SEA, 1.0)] { f[k] = v } for &(k, v) in set { f[k] = v }
+    let sky = Sky { fine: Fine { w: 2, d: vec![0.0; 2 * C] }, model: Model::empty(earth()), r: 6371.0, land: Land { w: 4, d: vec![-3000.0; 4 * 2 * 6] }, pages: vec![], kind: 0, top: 19.0, hours: 48.0 }; let mut al = vec![];
+    for tx in [1.5f64, 6.0, 24.0] { let n = 170; let mut s = 0.0; for j in 0..n { for i in 0..n { let d = lonlat(20.0 + i as f64 * 0.17, -14.0 + j as f64 * 0.17); let mut g = f; for k in 0..3 { g[ch::XL + k] = d[k] as f32; g[ch::XH + k] = d[k] as f32; } let c = sky.column(d, tx, &g); let t: f32 = LAY.iter().map(|&l| c[l + 2] * (c[l + 1] - c[l])).sum(); s += t / (t + 7.7); } } al.push(s / (n * n) as f32); }
+    println!("{name}: mean cloud albedo at 1.5, 6, 24 km: {al:?}"); for a in &al { assert!((a / al[0] - 1.0).abs() < tol, "{name} {al:?}"); }
+}
+#[test] fn light_is_kept_cumulus() { keeps_light("trade cumulus", &[], 0.12) }
+#[test] fn light_is_kept_sheet() { keeps_light("sheet", &[(ch::LTS, 23.0), (ch::OM, 0.05), (ch::RH + 1, 0.4), (ch::TS, 289.0)], 0.12) }
+#[test] fn light_is_kept_open_cells() { keeps_light("cold air", &[(ch::DT, 9.0), (ch::UL, 13.0), (ch::TS, 280.0)], 0.12) }
+#[test] fn light_is_kept_storms() { keeps_light("storms", &[(ch::CR, 12.0), (ch::RH + 1, 0.9), (ch::RH + 2, 0.7), (ch::TS, 301.0)], 0.15) }
+#[test] fn light_is_kept_front() { keeps_light("front", &[(ch::W + 1, 0.3), (ch::W + 2, 0.2), (ch::RH + 1, 0.95), (ch::RH + 2, 0.9), (ch::RH + 3, 0.9), (ch::TS, 281.0)], 0.12) }

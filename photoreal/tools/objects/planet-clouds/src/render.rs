@@ -15,6 +15,8 @@ impl Air {
         // the camera is balanced for its star: a white card in open space comes out white, luminance unchanged
         let mut w = [0f32; 3]; for l in 0..N { for k in 0..3 { w[k] += a.e[l] * a.rgb[l][k]; } } let y = 0.2126 * w[0] + 0.7152 * w[1] + 0.0722 * w[2]; for l in 0..N { for k in 0..3 { a.rgb[l][k] *= y / w[k]; } } a
     }
+    /// False colour: the violet end of the spectrum shown as blue, the middle as green, the red end as red; white stays white.
+    pub fn violet(&mut self) { let mut w = [0f32; 3]; for l in 0..N { let b = [if l > 6 { 1.0 } else { 0.0 }, if (2..6).contains(&l) { 1.0 } else { 0.0 }, if l < 2 { 1.0 } else { 0.0 }]; for k in 0..3 { self.rgb[l][k] = b[k]; w[k] += b[k] * self.e[l]; } } for l in 0..N { for k in 0..3 { self.rgb[l][k] *= 133100.0 / w[k]; } } }
     fn loc(ax: &[f32], x: f32) -> (usize, f32) { let i = ax.partition_point(|&a| a < x).clamp(1, ax.len() - 1) - 1; (i, ((x - ax[i]) / (ax[i + 1] - ax[i])).clamp(0.0, 1.0)) }
     fn shell(&self, r: f64) -> (usize, f32) { let n = self.r.len(); let i = self.r.partition_point(|&a| a <= r).clamp(1, n - 1) - 1; (i, (((r - self.r[i]) / (self.r[i + 1] - self.r[i])) as f32).clamp(0.0, 1.0)) }
     pub fn angle(&self, cs: f32) -> (usize, f32) { Air::loc(&self.th, cs.clamp(-1.0, 1.0).acos()) }
@@ -28,6 +30,8 @@ impl Air {
     pub fn diffuse(&self, r: f64, mu: f32) -> [S; 3] { let (k, a) = self.shell(r); let (j, f) = Air::loc(&self.ax, mu); let (m0, m1, m2, m3) = (&self.m[k * self.nax + j], &self.m[k * self.nax + j + 1], &self.m[(k + 1) * self.nax + j], &self.m[(k + 1) * self.nax + j + 1]); let mut o = [[0f32; N]; 3]; let (w0, w1, w2, w3) = ((1.0 - a) * (1.0 - f), (1.0 - a) * f, a * (1.0 - f), a * f); for q in 0..3 { for l in 0..N { o[q][l] = m0[q][l] * w0 + m1[q][l] * w1 + m2[q][l] * w2 + m3[q][l] * w3; } } o }
     pub fn skyfall(&self, mu: f32) -> S { let (j, f) = Air::loc(&self.ax, mu); let mut o = [0f32; N]; for l in 0..N { o[l] = self.gd[j][l] * (1.0 - f) + self.gd[j + 1][l] * f; } o }
 }
+/// The band that holds the green oxygen line.
+fn a_band(a: &Air) -> usize { let mut b = 0; for i in 0..N { if (a.lam[i] - 0.5577).abs() < (a.lam[b] - 0.5577).abs() { b = i } } b }
 /// Fitted constants of planet-atmospheres/clouds.py.
 const FIT: [f32; 8] = [0.738, 0.841, 0.996, 0.481, 0.674, 0.064, 0.970, 1.177];
 fn hg(mu: f32, g: f32) -> f32 { (1.0 - g * g) / (1.0 + g * g - 2.0 * g * mu).powf(1.5) }
@@ -39,7 +43,7 @@ pub static COUNT: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic
 fn tally(i: usize, n: u64) { COUNT[i].fetch_add(n, std::sync::atomic::Ordering::Relaxed); }
 pub struct Cam { pub o: V, pub f: V, pub u: V, pub fov: f64, pub w: usize, pub h: usize, pub spp: usize }
 pub struct Flash { pub p: V, pub e: f32 }
-pub struct Scene<'a> { pub sky: &'a Sky, pub air: &'a Air, pub s: V, pub q: f32, pub clouds: bool, pub flash: Vec<Flash>, pub shafts: bool }
+pub struct Scene<'a> { pub sky: &'a Sky, pub air: &'a Air, pub s: V, pub q: f32, pub clouds: bool, pub flash: Vec<Flash>, pub shafts: bool, pub heat: bool, /** Airglow at the zenith, cd/m2: a green layer near 96 km. */ pub glow: f32 }
 
 impl<'a> Scene<'a> {
     fn hs(&self) -> f64 { (self.air.r.last().unwrap() - self.air.r[0]) / 100.0 }
@@ -55,8 +59,13 @@ impl<'a> Scene<'a> {
         // height, coast and cover, with finer detail than the map
         let (n1, _) = fbm(pk, 60.0, 0.05, foot, 0.55, 301); let (n2, _) = fbm(pk, 9.0, 0.05, foot, 0.4, 311); let h = ld[0] + if ld[0].abs() < 700.0 { 90.0 * n1 * (1.0 - (ld[0].abs() / 700.0)) } else { 0.0 }; let ts_ = f[ch::TS]; let tl = ts_ - 6.5e-3 * h.max(0.0); let rain = ld[3] * (1.0 + 0.25 * n1).max(0.2);
         let lerp = |x: &[f32; 4], l: f32| { let q = [0.40f32, 0.50, 0.60, 0.70]; let i = if l < 0.5 { 0 } else if l < 0.6 { 1 } else { 2 }; x[i] + (x[i + 1] - x[i]) * ((l - q[i]) / 0.1).clamp(-0.2, 1.0) };
-        if self.sky.kind > 0 { // Mars: dust, dark rock and sand, frost; the others are not seen, or glow
-            for l in 0..N { let lm = a.lam[l]; let al = match self.sky.kind { 1 => { let dark = smooth(0.1, 1.0, ld[4] + 0.35 * fbm(pk, 1500.0, 200.0, foot, 0.5, 351).0 + 0.18 * n1 + 0.1); let ds = lerp(&[0.048, 0.082, 0.205, 0.345], lm); let rk = lerp(&[0.045, 0.062, 0.115, 0.145], lm); mix(mix(ds, rk, dark) * (1.0 + 0.06 * n2), 0.72, smooth(0.955, 0.975, n0[2].abs() as f32 + 0.006 * n1)) } 2 => 0.10, 3 => lerp(&[0.04, 0.08, 0.14, 0.18], lm), _ => 0.0 };
+        if self.sky.kind > 0 { // Mars: dust, dark rock and sand, craters, frost; Titan in the infrared: dark sand seas, bright ice; the others are not seen, or glow
+            let mut mv0 = mv0; let mut dk = 0f32; if self.sky.kind == 1 { let (ea, no) = frame(n0); let e = 9.0 / r; let q = |x: f64, y: f64| self.sky.land.read(unit(add(add(n0, ea, x), no, y)))[0] as f64 * 1e-3; let mut sx = (q(e, 0.0) - q(-e, 0.0)) / 18.0; let mut sy = (q(0.0, e) - q(0.0, -e)) / 18.0;
+                for (i, (sz, pr)) in [(520.0f64, 0.22f32), (210.0, 0.40), (88.0, 0.55), (37.0, 0.6), (15.0, 0.6)].into_iter().enumerate() { let v = 1.0 - smooth(0.03, 0.10, (foot / sz) as f32); if v <= 0.0 { continue } let old = smooth(0.5, -0.4, n0[2] as f32 + 0.5 * noise(sc(pk, 1.0 / 1700.0), 370)); // the southern highlands are older
+                    spots(pk, r, sz, 380 + i as u32, 0.42, |dv, h| { if (h & 255) as f32 / 255.0 > pr * (0.35 + 0.65 * old) { return } let b = (h >> 8 & 255) as f64 / 255.0; let rad = sz * (0.05 + 0.17 * b * b); let l = dot(dv, dv).sqrt(); let x = l / rad; if x > 1.9 { return } let wear = 0.35 + 0.65 * (h >> 16 & 255) as f64 / 255.0; let dep = 0.20 * rad.powf(0.55) * wear; // depth of large craters grows as the root of size
+                        let sl = if x < 0.55 { 0.0 } else if x < 1.0 { 3.0 * (x - 0.55) / 0.45 } else { -0.9 * (1.0 - (x - 1.0) / 0.9) } * dep / rad * v as f64; dk += 0.10 * v * smooth(1.0, 0.7, x as f32); sx += sl * dot(dv, ea) / l.max(1e-6); sy += sl * dot(dv, no) / l.max(1e-6); }); }
+                let nn = unit(add(add(n0, ea, -1.6 * sx), no, -1.6 * sy)); mv0 = (dot(nn, self.s) as f32).max(0.0) * smooth(-0.02, 0.06, mu0); }
+            for l in 0..N { let lm = a.lam[l]; let al = match self.sky.kind { 1 => { let la = n0[2] as f32; let dark = smooth(0.25, 0.75, 0.42 + 0.62 * fbm(pk, 3400.0, 20.0, foot, 0.48, 351).0 + 0.35 * (-((la + 0.42) / 0.26).powi(2)).exp() + 0.25 * (-((la - 0.80) / 0.12).powi(2)).exp() - 0.30 * smooth(0.0, 0.35, la) * smooth(0.7, 0.4, la) + 0.10 * n1 + 0.5 * dk) * 0.92; let ds = lerp(&[0.048, 0.082, 0.205, 0.345], lm); let rk = lerp(&[0.045, 0.062, 0.115, 0.145], lm); mix(mix(ds, rk, dark) * (1.0 + 0.06 * n2), 0.72, smooth(0.955, 0.975, n0[2].abs() as f32 + 0.006 * n1)) } 2 => 0.10, 3 => if lm > 0.8 { let la = n0[2] as f32; let sand = smooth(0.42, 0.62, 0.50 + 0.42 * fbm(pk, 2300.0, 20.0, foot, 0.62, 361).0 + 0.40 * (-(la / 0.30).powi(2)).exp() - 0.25); mix(0.30 + 0.05 * n1, 0.075, sand) } else { lerp(&[0.04, 0.08, 0.14, 0.18], lm) }, _ => 0.0 };
                 let e = if self.sky.kind == 4 { let t = f[ch::T].max(400.0); 1.191043e8 / (lm.powi(5) * ((14387.77 / (lm * t)).min(80.0).exp() - 1.0)) / a.e[l] } else { 0.0 }; out[l] = al / std::f32::consts::PI * (sun[l] * mv0 * thru + dif[l] * (0.35 + 0.65 * thru)) + e; }
             return out }
         if h > 0.0 {
@@ -69,7 +78,10 @@ impl<'a> Scene<'a> {
         out
     }
     /// Radiance per wavelength (star irradiance included) and what is left of a beam to infinity.
-    pub fn ray(&self, o: V, d: V, px: f64, jit: f32) -> (S, f32) {
+    pub fn ray(&self, o: V, d: V, px: f64, jit: f32) -> (S, f32) { let (mut l, t) = self.ray_(o, d, px, jit); if self.glow > 0.0 { // a thin shell seen edge-on: exact path through a layer 9 km thick
+            let r0 = self.sky.r; let od = dot(o, d); let b2 = dot(o, o) - od * od; let hit = b2 < r0 * r0 && od < 0.0; let end = if hit { -od - (r0 * r0 - b2).sqrt() } else { 1e9 }; let mut g = 0f64; for i in 0..12 { let z = 88.0 + 1.5 * i as f64; let w = (-((z - 96.0) / 5.0).powi(2)).exp(); let ball = |q: f64| -> f64 { let k = q * q - b2; if k <= 0.0 { return 0.0 } let k = k.sqrt(); ((-od + k).min(end).max(0.0) - (-od - k).max(0.0)).max(0.0) }; g += w * (ball(r0 + z + 0.75) - ball(r0 + z - 0.75)); }
+            let g = (g / 8.8) as f32 * self.glow; let n = a_band(self.air); l[n] += g / (self.air.rgb[n][0] * 0.2126 + self.air.rgb[n][1] * 0.7152 + self.air.rgb[n][2] * 0.0722); } (l, t) }
+    fn ray_(&self, o: V, d: V, px: f64, jit: f32) -> (S, f32) {
         let a = self.air; let r0 = self.sky.r; let atop = *a.r.last().unwrap(); let mut l_ = [0f32; N]; let mut ta = [1f32; N]; let od = dot(o, d); let oo = dot(o, o); let b2 = oo - od * od; let da = atop * atop - b2; if da <= 0.0 || (od > 0.0 && oo > atop * atop) { return (l_, 1.0) }
         let t0 = (-od - da.sqrt()).max(0.0); let hit = b2 < r0 * r0 && od < 0.0; let t1 = if hit { -od - (r0 * r0 - b2).sqrt() } else { -od + da.sqrt() }; let cs = dot(d, self.s) as f32; let (ia, fa) = a.angle(cs); let nc = a.ph.len();
         let src = |ph: f32| -> [f32; 3] { let q = 1.0 / (4.0 * std::f32::consts::PI); [FIT[4] * ph * q, FIT[5] * hg(cs, FIT[6]) * q, FIT[2] * hg(cs, FIT[3]) * q] }; let (sw, si) = (src(a.phase(&a.drop, cs)), src(a.phase(&a.ice, cs))); let (q0, q2) = (1.0 - FIT[0], 1.0 - FIT[1]); let q1 = (q0 * q2).sqrt();
@@ -78,7 +90,7 @@ impl<'a> Scene<'a> {
         while t < t1 - 1e-6 && n < 4000 { n += 1;
             let p = add(o, d, t); let rr = dot(p, p).sqrt(); let z = rr - r0; let up = sc(p, 1.0 / rr); let mv = dot(up, d); let foot = (t * px).max(0.004); let am = mv.abs().max(0.012);
             // step for the air: a part of the local scale height, straight or slanted
-            let mut dt = ((0.9 * hs + 0.16 * z.max(0.0)) / am).min(9.0 * hs + 0.6 * z.max(0.0)) * (0.55 + 0.6 * hz); let mut e = (0f32, 0f32); let mut cl = false; let mut tx = 0.0; let mut c = [0f32; K];
+            let mut dt = if self.sky.kind == 3 { 0.5 } else { 1.0 } * ((0.9 * hs + 0.16 * z.max(0.0)) / am).min(9.0 * hs + 0.6 * z.max(0.0)) * (0.55 + 0.6 * hz); let mut e = (0f32, 0f32); let mut cl = false; let mut tx = 0.0; let mut c = [0f32; K];
             if z < top_ && self.clouds && tc * q2 < 5.5 { let near_ = foot < 1.2 && self.sky.kind == 0; let mg = if near_ { 0.9 } else { 0.0 }; let q = self.sky.read(up); c = q.0; tx = q.1; let zf = z as f32; let slab = LAY.map(|l| (c[l], c[l + 1], c[l + 2])); let mut gap = 1e9f64; let mut inn = 1e9f64; let mut hard = false;
                 for (i, (b, h, k)) in slab.into_iter().enumerate() { if k <= 0.0 { continue } let (b, h) = (b - mg * 0.4, h + mg); if zf >= b && zf <= h { inn = inn.min((h - b) as f64); hard |= i < 2 } else { gap = gap.min(if zf > h { (zf - h) as f64 } else { (b - zf) as f64 }) } }
                 let fine = (0.022 + 2.2 * foot) * (1.0 + 0.35 * (tc as f64).min(8.0)) / self.q as f64; let side = (0.10 + 0.012 * t).min(0.6 * tx.max(0.1)).max(fine);
@@ -89,7 +101,7 @@ impl<'a> Scene<'a> {
             else if z >= top_ && mv < 0.0 { dt = dt.min(((z - top_) / am).max(0.05) + 0.01) }
             let dt = dt.min(t1 - t); hz = (hz + 0.618_034).fract();
             if t >= next || (z - last_z).abs() > (0.25 * hs + 0.06 * z.abs()) * (0.5 + hz) { let m = add(p, d, 0.5 * dt); let rm = dot(m, m).sqrt().max(r0 + 0.001); let um = sc(m, 1.0 / rm); let ms = dot(um, self.s) as f32; sun = a.sun(rm, ms); dj = a.diffuse(rm, ms); let (k, _) = a.shell(rm); kx = k; let dz = dot(um, d) as f32; let dh = (cs - ms * dz) / (1.0 - ms * ms).max(1e-9).sqrt(); let shade = if self.shafts && z < top_ { let s = self.depth(m, self.s, 0.3 + foot, 6, 0.5, jit); 0.25 / (1.0 + 0.1 * s) + 0.75 * xe(-0.5 * s) } else { 1.0 };
-                for l in 0..N { let mut s = 0.0; for c in 0..nc { s += a.sca[c][k][l] * (a.ph[c][ia][l] * (1.0 - fa) + a.ph[c][ia + 1][l] * fa); } sa[l] = s / (4.0 * std::f32::consts::PI * a.ext[k][l].max(1e-12)) * sun[l] * shade + a.om[k][l] * (dj[0][l] - a.g3[k][l] * (dj[1][l] * dz + dj[2][l] * dh)).max(0.0); } next = t + ((0.9 * hs + 0.16 * z.max(0.0)) / am).min(9.0 * hs + 0.6 * z.max(0.0)) * (0.35 + 0.9 * hz); last_z = z; }
+                for l in 0..N { let mut s = 0.0; for c in 0..nc { s += a.sca[c][k][l] * (a.ph[c][ia][l] * (1.0 - fa) + a.ph[c][ia + 1][l] * fa); } sa[l] = s / (4.0 * std::f32::consts::PI * a.ext[k][l].max(1e-12)) * sun[l] * shade + a.om[k][l] * (dj[0][l] - a.g3[k][l] * (dj[1][l] * dz + dj[2][l] * dh)).max(0.0); } next = t + if self.sky.kind == 3 { 0.35 } else { 1.0 } * ((0.9 * hs + 0.16 * z.max(0.0)) / am).min(9.0 * hs + 0.6 * z.max(0.0)) * (0.35 + 0.9 * hz); last_z = z; }
             // air over this step, seen through the cloud passed so far
             let tcl = xe(-tc); let tcs = tcl.max(xe(-tc * q2) * 0.0); for l in 0..N { let w = 1.0 - xe(-a.ext[kx][l] * dt as f32); l_[l] += ta[l] * tcs * w * sa[l]; ta[l] *= 1.0 - w; }
             if cl { inside += 1; let x = add(p, d, dt * hz); let k = e.0 + e.1; let dd = k * dt as f32; let ms = dot(unit(x), self.s) as f32; let wi = e.1 / k; let first = (0.03 + 0.4 * foot).min(0.6) * (top_ / 19.0).max(1.0); let nl = if foot < 1.2 { 8 } else { 7 } + if ms < 0.16 { 6 } else { 0 }; let jit = hz as f32;
@@ -100,19 +112,25 @@ impl<'a> Scene<'a> {
                 let heap = (if (dot(x, x).sqrt() - r0) as f32 > c[1] { c[9] } else { c[10] }) * (1.0 - 0.5 * smooth(1.0, 6.0, foot as f32)) * (1.0 - wi); let flat = ms.max(0.05); let m0 = mix(flat, flat.max(0.30 + 0.65 * xe(-ts * q2)), heap); let ew = [gone[0], gone[1], gone[2]]; let step = [xe(-q0 * dd), xe(-q1 * dd), xe(-q2 * dd)]; let w = [ew[0] * (1.0 - step[0]) / q0, ew[1] * (1.0 - step[1]) / q1, ew[2] * (1.0 - step[2]) / q2]; for i in 0..3 { gone[i] *= step[i] }
                 let s = [mix(sw[0], si[0], wi), mix(sw[1], si[1], wi), mix(sw[2], si[2], wi)]; let q2i = q2 * mix(1.0, 1.35, wi); let sharp = w[0] * s[0] * xe(-q0 * ts) + w[1] * s[1] * xe(-q1 * ts) + w[2] * q2 * s[2] * xe(-q2 * ts); let soft = w[2] * q2 * FIT[7] / (1.0 + 0.15 * heap * ts * q2) * 3.0 / (4.0 * std::f32::consts::PI) * eddington(ts * m0 * q2i, (ts + tb) * m0 * q2i, m0);
                 let f = tcl * (1.0 - xe(-dd)); let msp = ms.max(0.0); let amb = 0.58 / (1.0 + 0.13 * ts * msp.max(0.15)) + 0.07; let bounce = f * 0.05 * msp / (2.0 * std::f32::consts::PI) / (1.0 + 0.10 * tb * msp); let bd = ts * m0 * q2;
-                for l in 0..N { let al = mix(a.wd[l], a.wi[l], wi); let loss = if al < 0.99995 { let k = (3.0 * (1.0 - al) * (1.0 - al * 0.8)).sqrt(); xe(-k * (bd * 6.0).min(40.0) - 2.6 * ((1.0 - al) / (1.0 - 0.8 * al)).sqrt()) } else { 1.0 }; l_[l] += ta[l] * (sun[l] * (sharp + soft * loss + bounce) + f * amb * dj[0][l] * loss); }
+                for l in 0..N { let mut al = mix(a.wd[l], a.wi[l], wi); if self.sky.kind == 2 { al -= 0.20 * c[9] * xe(-((a.lam[l] - 0.35) / 0.055).powi(2)) } let loss = if al < 0.99995 { let k = (3.0 * (1.0 - al) * (1.0 - al * 0.8)).sqrt(); xe(-k * (bd * 6.0).min(40.0) - 2.6 * ((1.0 - al) / (1.0 - 0.8 * al)).sqrt()) } else { 1.0 }; l_[l] += ta[l] * (sun[l] * (sharp * al * al + soft * loss + bounce) + f * amb * dj[0][l] * loss); }
                 for fl in &self.flash { let v = add(x, fl.p, -1.0); let r2 = dot(v, v); if r2 < 3600.0 { let rad = r2.sqrt() as f32; let kd = (0.45 * k * q2 * 3.0).min(3.0); let g = fl.e * f / (4.0 * std::f32::consts::PI * (r2 as f32 + 0.6)) * xe(-rad * (0.10 + 0.05 * kd)); for l in 0..N { l_[l] += ta[l] * g * mix(1.25, 0.8, l as f32 / 9.0); } } }
                 tc += dd; }
             t += dt; }
         tally(0, 1); tally(1, n as u64); tally(2, inside); if hit { let g = self.ground(add(o, d, t1), d, (t1 * px).max(0.004), t1 as f32); let c = xe(-tc); for l in 0..N { l_[l] += ta[l] * c * g[l]; } return (self.lit(l_), 0.0) }
         let c = xe(-tc) * ta[4]; (self.lit(l_), c)
     }
+    /// Heat, for the hot giant: light it gives off itself at 4.5, 2.2 and 1.25 um as red, green and blue, a black body at 1700 K being white.
+    /// Deep air glows at the simulated temperature; silicate cloud hides it and glows at its own, cooler top. No scattering, no gas bands: APPROXIMATE.
+    fn heat(&self, o: V, d: V) -> [f32; 4] {
+        let r = self.sky.r + 1050.0; let od = dot(o, d); let k = od * od - dot(o, o) + r * r; if k < 0.0 || od > 0.0 { return [0.0, 0.0, 0.0, 1.0] } let n = unit(add(o, d, -od - k.sqrt())); let mu = (-dot(n, d) as f32).max(0.05); let mut f = [0f32; C]; self.sky.fine.read(n, &mut f); let c = self.sky.read(n).0; let tr = xe(-c[8] * (c[7] - c[6]) * 0.45 / mu);
+        let b = |l: f32, t: f32| 1.0 / ((14387.77 / (l * t)).min(80.0).exp() - 1.0); let t = f[ch::T] * (1.0 - 0.10 * (1.0 - mu)); let mut q = [0f32; 4]; for (i, l) in [4.5f32, 2.2, 1.25].into_iter().enumerate() { q[i] = 40000.0 * (b(l, t) * tr + b(l, 0.80 * t) * (1.0 - tr)) / b(l, 1700.0); } q
+    }
     fn lit(&self, mut l: S) -> S { for i in 0..N { l[i] *= self.air.e[i]; } l }
     /// Linear colour in cd/m2 and the share of the background seen, four floats a pixel.
     pub fn draw(&self, c: &Cam) -> Vec<f32> {
         let mut out = vec![0f32; c.w * c.h * 4]; let p = P(out.as_mut_ptr()); let rt = unit(cross(c.f, c.u)); let up = cross(rt, c.f); let k = (c.fov.to_radians() * 0.5).tan() * 2.0 / c.w as f64; let ns = c.spp;
         par(c.h, |j| { let row = p.slice(j * c.w * 4, c.w * 4); for i in 0..c.w { let mut s = [0f32; 4]; for q in 0..ns { let h = hash(i as i32, j as i32, q as i32, 9); let (hx, hy) = ((h & 0xffff) as f64 / 65536.0, (h >> 16) as f64 / 65536.0); let m = (ns as f64).sqrt().round().max(1.0); let (sx, sy) = if m * m == ns as f64 { (((q as f64 % m) + hx) / m, ((q as f64 / m).floor() + hy) / m) } else { (hx, hy) };
-                    let x = (i as f64 + sx - c.w as f64 * 0.5) * k; let y = (c.h as f64 * 0.5 - j as f64 - sy) * k; let d = unit(add(add(c.f, rt, x), up, y)); let g = (hash(i as i32, j as i32, 77, 5) & 0xffff) as f32 / 65536.0; let (l, t) = self.ray(c.o, d, k, (g + q as f32 * 0.618_034).fract()); for w in 0..N { for z in 0..3 { s[z] += l[w] * self.air.rgb[w][z]; } } s[3] += t; } for z in 0..4 { row[i * 4 + z] = s[z] / ns as f32; } } });
+                    let x = (i as f64 + sx - c.w as f64 * 0.5) * k; let y = (c.h as f64 * 0.5 - j as f64 - sy) * k; let d = unit(add(add(c.f, rt, x), up, y)); let g = (hash(i as i32, j as i32, 77, 5) & 0xffff) as f32 / 65536.0; if self.heat { let q = self.heat(c.o, d); for z in 0..4 { s[z] += q[z] } continue } let (l, t) = self.ray(c.o, d, k, (g + q as f32 * 0.618_034).fract()); for w in 0..N { for z in 0..3 { s[z] += l[w] * self.air.rgb[w][z]; } } s[3] += t; } for z in 0..4 { row[i * 4 + z] = s[z] / ns as f32; } } });
         out
     }
 }

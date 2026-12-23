@@ -26,7 +26,7 @@ impl Model {
         for t in 0..nt { for k in 0..L { let o = (t * 6 * L + k) * n2; for j in 0..ny { let r: Vec<f32> = h[o + j * nx..o + (j + 1) * nx].to_vec(); for i in 0..nx { h[o + j * nx + i] = 0.5 * (r[i] + r[(i + nx - 1) % nx]); } }
             let o = (t * 6 * L + L + k) * n2; for j in (0..ny).rev() { for i in 0..nx { let s = if j > 0 { h[o + (j - 1) * nx + i] } else { 0.0 }; h[o + j * nx + i] = 0.5 * (h[o + j * nx + i] + s); } } } }
         let sh = [0.0f32, 0.10, 0.20, 0.32, 0.45, 0.58, 0.71, 0.83, 0.93, 1.0]; let mut sf = [0f32; L]; for k in 0..L { sf[k] = 0.5 * (sh[k] + sh[k + 1]); }
-        let mut m = Model { r, nx, ny, nt, h, now, sf, storms: vec![], eddy: 1.0 }; m.find_storms(); m
+        let mut m = Model { r, nx, ny, nt, h, now, sf, storms: vec![], eddy: 1.0 }; if m.r.locked > 0.0 { m.eddy = 25.0 /* the wind there is kilometres a second */ } m.find_storms(); m
     }
     fn tap(&self, d: V) -> Tap {
         let x = (d[1].atan2(d[0]) / (2.0 * std::f64::consts::PI)).rem_euclid(1.0) * self.nx as f64 + if self.r.name == "land" { 0.0 } else { 0.0 } ; let x = x + self.nx as f64 * 0.5 - 0.5; let y = (d[2].clamp(-1.0, 1.0).asin() / std::f64::consts::PI + 0.5) * self.ny as f64 - 0.5;

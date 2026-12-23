@@ -2,15 +2,17 @@
 python3 export_air.py WORLD OUT.bin. Float32: sizes, axes, eye matrix, then per wavelength the tables, then phase functions of cloud particles."""
 import sys, os, numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'planet-atmospheres'))
-import worlds, cheap, optics
+import optics
+if len(sys.argv) > 3 and sys.argv[3] == 'ir': optics.LAM = np.linspace(.930, .946, 10)          # the window at .94 um through which Titan's ground is seen
+import worlds, cheap
 from concurrent.futures import ProcessPoolExecutor
 from optics import LAM, THETA, MU
 MEAN = [[.4, .16], [.5, .13], [.6, .12], [.7, .12]]                    # what lies below the air on average: sea, land and cloud together
 def world(name):
     if name == 'earth': return worlds.earth(aod=.06, ground=MEAN)
     if name == 'mars': return worlds.mars(.35)
-    if name == 'venus': w = worlds.venus(); w.particles = w.particles[1:] ; return w
-    if name == 'titan': return worlds.titan()
+    if name == 'venus': w = worlds.venus(); w.particles = [worlds.Particles('haze above the deck', .12, lambda z, p: np.where(z > 6.6e4, np.exp(-(z - 7.0e4) / 4e3), 0.), (.25, .1, 1.44, 0.))]; return w     # the deck itself is marched
+    if name == 'titan': w = worlds.titan(); w.particles.append(worlds.Particles('detached haze', .035, lambda z, p: np.exp(-((z - 4.95e5) / 1.6e4)**2), table=[[.38, 2.6, .93, .35], [.55, 1., .96, .30], [.7, .5, .97, .25], [.94, .2, .98, .2]])); return w     # the thin upper layer, near 500 km
     if name == 'hot': w = worlds.hot_jupiter(False); w.particles = [worlds.Particles('thin haze', .03, lambda z, p: p**.5, (.06, .3, 1.65, 1e-4))]; return w
     if name == 'jupiter': w = worlds.jupiter('mean'); w.particles = [p for p in w.particles if 'haze' in p.name]; return w
 def grain(name):
@@ -19,13 +21,14 @@ def grain(name):
     ice = .55 * optics.hg(MU, .86) + .40 * optics.hg(MU, .55) + .05 * optics.hg(MU, -.3)       # rough crystals: no rainbow, weak halo; ours, asymmetry about .68-.78
     one = np.ones(len(LAM)); acid = np.interp(LAM, [.38, .42, .46, .5, .55, .7], [.9925, .9955, .998, .9992, .9998, 1.])
     sil = np.interp(LAM, [.38, .5, .7], [.990, .996, .998]); th = np.interp(LAM, [.38, .5, .7], [.9995, .9999, 1.])
-    return {'earth': (W(10., .1, 1.333), ice, one, one), 'mars': (W(2., .2, 1.31), ice, one, one), 'venus': (W(1.05, .07, 1.44), W(1.05, .07, 1.44), acid, acid),
+    return {'earth': (W(10., .1, 1.333), ice, one, one), 'mars': (W(1.6, .3, 1.5, .002), ice, np.interp(LAM, [.38, .44, .5, .55, .6, .7], [.72, .78, .87, .925, .96, .975]), one)     # dust below, ice above
+           , 'venus': (W(1.05, .07, 1.44), W(1.05, .07, 1.44), acid, acid),
             'titan': (W(20., .2, 1.28), ice, th, th), 'hot': (W(1.5, .3, 1.65), W(.6, .3, 1.65), sil, sil), 'jupiter': (W(1., .2, 1.43), W(1., .2, 1.43), th, th)}[name]
 def solve(a): name, lam = a; return cheap.Sky(world(name), lam, K=40, n_mu=40, up=6, around=4)
 if __name__ == '__main__':
     name, out = sys.argv[1:3]
     with ProcessPoolExecutor(4) as ex: S = list(ex.map(solve, [(name, l) for l in LAM]))
-    M = (optics._quad(LAM) @ optics.XYZ2RGB.T)                          # lam x rgb, cd/m2
+    M = (optics._quad(LAM) @ optics.XYZ2RGB.T) if LAM[0] < .7 else np.ones((len(LAM), 3)) * 9.3                          # lam x rgb, cd/m2
     # each wavelength chose its own shells; put all on one set of heights
     r0 = S[0].r[0]; top = S[0].r[-1]; z = np.unique(np.concatenate([[0, 200, 500, 1000, 1500, 2200, 3000, 4000, 5000, 6500, 8000, 1e4, 1.2e4, 1.4e4, 1.7e4, 2e4, 2.4e4, 2.8e4, 3.3e4, 3.9e4, 4.6e4, 5.5e4, 6.6e4, 8e4], np.linspace(8e4, top - r0, 2)])) if name in ('earth',) else (top - r0) * np.linspace(0, 1, 40)**1.6
     r = r0 + z; mid = .5 * (r[1:] + r[:-1]); f = []; w = lambda *a: f.extend(np.asarray(x, np.float32).ravel() for x in a); C = S[0].sca.shape[0]
