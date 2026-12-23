@@ -61,7 +61,7 @@ Real limits: when the ring is exposed properly, Saturn often burns out, as in re
 
 ## 3. The pieces
 
-1. **One block, one seed** (`packing.py`). 64 m square (96 m in B), about 10 m thick, 14,000 to 75,000 pieces from the ring's size law. Small ones start on the skin of larger ones, then all are pushed apart until none overlaps. The tests check every pair: no overlap beyond the 12 % contact depth that the uneven skins need, and over 80 % touch a neighbour in the A ring.
+1. **One block, one seed** (`packing.py`). 64 m square (96 m in B, C and the Division), 17,000 to 108,000 pieces. Nine tenths of the centres lie within 6 m (A), 10 m (B) and 4 m (C) from top to bottom, and the largest pieces reach some 5 m past that. All are drawn from the ring's size law. Small ones start on the skin of larger ones, then all are pushed apart until none overlaps. The tests check every pair: no overlap beyond the 12 % contact depth that the uneven skins need, and over 80 % touch a neighbour in the A ring.
 2. **Presence by depth.** Every piece has a rank. It is drawn only where rank is below the local depth, and the local depth is the sheet's own table (with straw, waves and propellers) times the wakes. Neighbours have like ranks, so clumps leave whole. Shape comes from the world cell, so the block does not repeat its looks. In B, where nearly every piece is needed, an uneven top hides the repeat.
 3. **Thin rings** (C, Division, young) add a second 8 m block of pieces 1.2 to 12 cm wide.
 4. **Skin** (`pieces.skin`). A blunt body with large round lumps, none to four broken faces, two layers of smaller lumps, grit down to the pixel, crumbs of frost in patches. Hard rock and clean ice use more flat faces.
@@ -121,3 +121,89 @@ All SECONDHAND.
 | NASA drawings of pieces | clumps forever forming and breaking | shapes, only as an idea |
 
 ## 7. Cost
+
+**Counted, not timed. Nothing here has run on a GPU.** `cost.py` counts work per ray sample, shadows and bounce included; operations per item are read from the code. Worst views, A ring:
+
+| | cells | balls | skins | operations | reads | with 16 skins baked to 32³ tables |
+|---|---|---|---|---|---|---|
+| 13 m up, full | 157 | 68 | 1.6 | 17,600 | 340 | 6,400 operations, 360 reads |
+| 13 m up, cheap | 114 | 32 | 0.9 | 8,400 | 210 | 4,100, 225 |
+| 100 m up, full | 142 | 110 | 1.2 | 17,800 | 400 | 7,400, 420 |
+| 100 m up, cheap | 94 | 63 | 0.6 | 8,200 | 250 | 4,700, 260 |
+
+At 3024 x 1890 (5.7 million pixels) and one ray a pixel, the cheap form with baked skins is about 24 G operations and 1.3 G reads a frame. **That does not meet 2 ms**; a budget of 2 ms on a laptop GPU is nearer 1 to 2 G operations in practice (PRIOR). What would:
+
+1. **Point pass for the first hit.** The block is a fixed list. Draw its pieces as points with a true sphere depth, some 50,000 to 150,000 in view, and no first ray is marched at all. This also uses a pass the engine already has.
+2. **One shadow map of the block.** The Sun hardly moves, so its shadow depths can be baked for the block: 1 read in place of some 60 cells. Pieces left out near a wake's edge then cast false shadows, unless the map holds a few depth bands by rank.
+3. **Skins from a table**, 16 shapes of 32³ in 8 bits: 0.5 MB. Light from one normal and one crease read.
+4. **Every ninth pixel relit each frame**, the rest carried over.
+
+With 1 to 4: about 250 to 400 operations and 12 reads a pixel (DERIVED estimate), close to 2 ms but unproven.
+
+*Cheap version in the reference* (`cheap=True`): no bounce ray, no pits, no light inside, at most three layers of skin. Side by side in `cost-10m`, `cost-100m`: the pits and the depth of the shadows go; colour, size and place stay. It has its own light balance, so its mean light is the same.
+
+| Held | Size |
+|---|---|
+| Block, A / B / C | 17,000 / 108,000 / 53,000 pieces x 20 bytes, plus cell lists: 1.2 / 5.7 / 2.5 MB |
+| Depth map round the eye | 201 x 201 x 2 bytes = 80 kB, remade every few km |
+| Light balance | 5 x 2 x 7 x 16 numbers = 2 kB, remade when the Sun or the ring region changes. About 2 million rays; spread over frames or baked per region |
+
+## 8. What we must build
+
+Paths under `photoreal/src/`. No second tree. Pieces are one more shape in the existing march or point pass.
+
+| Piece | Exists here | Missing | Inputs, seed | Cost | Needed at | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|
+| Block of pieces | `packing.py` | make on load in a worker; 1 to 5 s here in Python | ring region, seed | once | under 10 km | radius table | one block of 32 m / one a region |
+| Depth map round the eye | `nearby.depth_map` | same functions in WGSL | table, structure | 40,000 texels | under 10 km | `structure.py` | radius only / full |
+| First hit | `pieces.trace` | point pass with sphere depth | block, map | above | under 5 km | point pass | points / walked cells |
+| Skin | `pieces.skin` | table of 16 shapes | seed | 1-8 reads | piece over 5 px | - | normal map / table and grit |
+| Shadow | `pieces.meet` | block shadow map | Sun | 1-4 reads | under 1 km | block | none past 300 m / bands |
+| Light balance | `Place.balance` | fit or bake by region, Sun height and pixel size | - | above | whenever pieces show | sheet's view table | one number / table |
+| Wakes on the sheet | `pieces.wake` | WGSL port | seed | 3-7 noise values | 1-100 km | - | 2 / 7 |
+| Middle-distance structure | `structure.form` | WGSL port; bake near the eye | seed, moons, time | up to 40 noise values; most places under 10 | under 50,000 km | radius table | edges only / all |
+| Shadows of tall edges | `structure.relief` | search only near known edges | Sun height | 20-60 heights | Sun under 20 deg | above | none / all |
+| Exposure for the ring | `whitecard.py` | hook to auto exposure | view | - | all | auto exposure | - |
+
+**Order:** exposure and tint; wakes on the sheet; structure at gap edges; block and point pass; skins; shadow map; balance; glints and glow last.
+
+## 9. Rounds
+
+Pictures in `rounds/`.
+
+| Round | Worst faults | Change |
+|---|---|---|
+| Before | mid grey-brown ring; grey crusty balls that overlap | - |
+| 0-1 | popcorn; perfect balls; bright rims round shadows; a strip of flat sheet at the horizon | lumps and broken faces; light enters at an angle; the hand-over uses where the ray really ends |
+| 2 | flat, misty shadows; propeller, straw and bending wave right at once; tall clumps had no shadows | real bounce rays; balance by pixel size |
+| 3 | polished patches; B ring repeats every 64 m; peach colour; Sun's glare filled the sky | grit goes on after the cut; uneven top; paler tint; less lens scatter |
+| 4 | **got worse:** close ice looked like veined parchment | slopes finer than light creeps are filled in; gentler grit |
+| 5 | clean faces 17-75 % of the skin by mistake, so too much glitter | glints counted from face size and 2 % cover |
+| 6 | sheet looked flatter than the pieces near 500 m | pieces carried out to 3-11 km |
+| 7 | shaded sides still misty at full size | weaker constant light, dark creases |
+| 8 | C ring repeats as rays to the horizon | each copy of the block keeps other clumps, larger and fuller block |
+
+A trap worth knowing: Numba does not notice changes in functions called from another file, so one round showed old structure. `nearby.py` now clears such files.
+
+## 10. What still gives it away
+
+1. **Too many small round balls.** Loose pieces under half a metre are nearly spheres and float free in strings. Real ones are probably more ragged, and more of them stuck on.
+2. **Large lumps look like plaster or cauliflower from a few metres.** There is no true fluff: no overhangs, no hollow between grains, one kind of lump at three sizes.
+3. **Round shadow holes.** A small ball in front of a large one leaves a dark disc that reads as a hole.
+4. **Pieces do not move.** They should turn slowly, drift past each other at millimetres a second and shear with the orbit. In the flight they stand still.
+5. **Wakes are soft streaks of noise**, not the knotted ropes that collision simulations show; no two streaks ever join.
+6. **Light balance at shallow angles** needs factors up to 3 or more. Either the flat-layer formula or our pile is wrong there.
+7. **B ring open share** is 0.9-1.9 % where the sheet has 0.35 %: the block cannot be made fuller without overlaps. Seen from below it lets a little too much light through.
+8. **Saturn burns out** beside the dark C ring and at high exposures. True to a camera, but it draws the eye.
+9. **Tall clumps and spokes** are too alike in outline.
+10. **No photograph was opened.** Every comparison is with memory and published numbers.
+
+**Not met from the brief:** 2 ms; fifteen sources read in full; linear picture files are not pushed (set `ROSSE_NPY=1` to save them); the cheap version was compared still, not moving, and without the 30-fold contrast.
+
+**Next pass:** ragged small pieces from the same skin with more broken faces; three-dimensional frost by a short march through a table; wakes from a small baked simulation tile; slow turning; the point pass on a real GPU with timings.
+
+**Downloads to ask for:** network access to `arxiv.org`, `photojournal.jpl.nasa.gov`, `pds-rings.seti.org`; Cuzzi 2002 and Poulet 2002 (Hubble colours and angle curves), Salo & French 2010, Deau 2013 part 2, Ciarniello 2019, Colwell 2006 and 2007, French & Nicholson 2000, Tiscareno 2019.
+
+## 11. Sources
+
+All through search summaries: Filacchione (arXiv 1203.6230, 1301.6611), Hedman 2013 (1210.4727), Miller 2023 (2311.17344), Nicholson 2008 and 2019 (1907.06980), Ciarniello 2019, Morishima 2010, Cuzzi 2002, Poulet 2002, French 2007 (PASP 119, 623), Salo & French 2010 (1007.0349), Deau 2009 and 2013 (0902.0289), Harbison 2013 (1312.2927), Zebker 1985, French & Nicholson 2000, Colwell 2006 and 2007, Esposito (EGU22-6601), Tiscareno 2010 (ApJL 718, L92) and 2019 (Science, aau1017), Hoffmann 2013 (1208.4775), Keeler-gap simulation (2403.03012), Mimas 5:3 wave (Gresh 1986; 2402.15456), D'Aversa 2010, spokes (2303.07197, 2503.23418), NASA releases PIA07559, PIA08248, PIA11142, PIA11676, PIA07619; Warren & Brandt 2008; Greenland ice light (TC 15, 1931); snow by diffuse optics (2310.20068); Meng 2015; Müller 2016; 1805.02651; Jakob 2014; Deliot & Belcour 2023 (2306.05051); 2408.13611; 2507.02674; Zeltner 2020; Loubet 2020; Waterloo CS-2024-02. PRIOR: Dones 1993.
