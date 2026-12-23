@@ -166,7 +166,7 @@ At 3024 x 1890 (5.7 million pixels) that is 0.8 billion field reads for the glob
 - **No photographs could be opened.** Every photo site is blocked in this environment. The one real picture studied was NASA's cloud mosaic from a public package. Aircraft, ground and probe views were judged against written captions and memory. The brief asked for more.
 - Too little fine texture at 40-200 km, and too little cloud at 35-60 N (section 4).
 - Venus and Titan have no simulated wind; their patterns are drawn from published descriptions. The placing of Titan's clouds and Venus's Y is OURS.
-- The amount of Venus's violet absorber is set by eye. The violet picture has its contrast doubled, the infrared Titan raised nine times; the captions say so.
+- The amount of Venus's violet absorber is set by eye. The violet picture has its contrast doubled, the infrared Titan raised eleven times; the captions say so.
 - The hot giant's heat view has no gas absorption bands and no scattering.
 - Mars craters are shaded by slope only: no cast shadows, no ejecta.
 - The truth tracer of `planet-atmospheres` was still not run on these fields.

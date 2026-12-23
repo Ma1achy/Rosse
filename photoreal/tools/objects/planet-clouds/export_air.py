@@ -21,7 +21,7 @@ def grain(name):
     ice = .55 * optics.hg(MU, .86) + .40 * optics.hg(MU, .55) + .05 * optics.hg(MU, -.3)       # rough crystals: no rainbow, weak halo; ours, asymmetry about .68-.78
     one = np.ones(len(LAM)); acid = np.interp(LAM, [.38, .42, .46, .5, .55, .7], [.9925, .9955, .998, .9992, .9998, 1.])
     sil = np.interp(LAM, [.38, .5, .7], [.990, .996, .998]); th = np.interp(LAM, [.38, .5, .7], [.9995, .9999, 1.])
-    return {'earth': (W(10., .1, 1.333), ice, one, one), 'mars': (W(1.6, .3, 1.5, .002), ice, np.interp(LAM, [.38, .44, .5, .55, .6, .7], [.72, .78, .87, .925, .96, .975]), one)     # dust below, ice above
+    return {'earth': (W(10., .1, 1.333), ice, one, one), 'mars': (W(1.6, .3, 1.5, .002), ice, np.interp(LAM, [.38, .44, .5, .55, .6, .7], [.76, .83, .925, .968, .988, .995]), one)     # dust below, ice above
            , 'venus': (W(1.05, .07, 1.44), W(1.05, .07, 1.44), acid, acid),
             'titan': (W(20., .2, 1.28), ice, th, th), 'hot': (W(1.5, .3, 1.65), W(.6, .3, 1.65), sil, sil), 'jupiter': (W(1., .2, 1.43), W(1., .2, 1.43), th, th)}[name]
 def solve(a): name, lam = a; return cheap.Sky(world(name), lam, K=40, n_mu=40, up=6, around=4)
