@@ -40,6 +40,11 @@ def wave(g, n, m, k):
     return o / np.sqrt(sum(j**-1.4 for j in range(1, k + 1)))
 
 
+def loop_frame(P):
+    """Two directions across each curve that never flip: the loop's own plane normal, and across it."""
+    n = unit(np.cross(P[:, -1] - P[:, 0], P[:, P.shape[1] // 2] - P[:, 0]) + 1e-9)[:, None]; tan = np.gradient(P, axis=1); a = unit(np.cross(np.broadcast_to(n, P.shape), tan)); return np.broadcast_to(n, P.shape), a
+
+
 def tangent_frame(m): e = unit(np.cross(np.where(np.abs(m[..., 2:]) < .9, [0., 0, 1], [1., 0, 0]), m)); return e, np.cross(m, e)
 
 
@@ -78,6 +83,21 @@ def bundles(L, mid, ax, sep, n=130, per=26, m=96, seed=0, spread=1.0, thin=.17, 
     return np.concatenate([P, wid[..., None], e6], -1)[ok]
 
 
+def warm_loops(L, pairs, n=60, per=16, m=120, seed=0, tmax=(2.2e6, 9e6), wide=.055, open_share=.03):
+    """Steady loops for an active star seen whole. Temperature runs along each loop as a static loop's does, T = Tmax (4 u (1 - u))^(2/7), at even pressure, so density goes as 1/T:
+    the top glows in the hottest band, the legs in the cooler ones, and the light dies in the last few thousand km above two feet of opposite field. `wide`: thread half-width in Mm of the Sun's scale."""
+    g = np.random.default_rng([L.star.seed, 83, seed]); mm = L.c.mm; out = []
+    for i, p in enumerate(pairs):
+        mid = unit(p.plus + p.minus); s = np.linalg.norm(p.plus - p.minus); ax = unit(p.plus - p.minus); b = np.cross(mid, ax); k = int(np.clip(n * s / .35, 8, 2 * n)); r = unit(mid + s * (g.normal(0, .55, (k * 8, 1)) * ax + g.normal(0, .5, (k * 8, 1)) * b)); z = np.abs(np.sum(field(L, r) * r, 1)); r = r[(z > 80) & (g.random(len(z)) < np.clip(z / 900, .1, 1))][:k * 2]
+        if not len(r): continue
+        P, I = lines(L, r * 1.0004, m); ok = (I[:, 1] < .5) & (I[:, 0] > .05) & (I[:, 0] < 2.2) & (I[:, 2] * I[:, 3] < 0); P, I = P[ok][:k], I[ok][:k]; c = len(P)
+        if not c: continue
+        own = np.repeat(np.arange(c), per); N = len(own); u = np.linspace(0, 1, m)[None]; hump = np.sin(np.pi * u); ea, fa = loop_frame(P); R = .020 * np.sqrt(I[:, 0] / .5) * np.exp(g.normal(0, .4, c)); a = g.normal(0, .55, (N, 2)); wob = [(a[:, j:j + 1] + .18 * wave(g, N, m, 3) * hump) * R[own, None] * (.40 + .9 * hump) for j in (0, 1)]; V_ = P[own] + wob[0][..., None] * ea[own] + wob[1][..., None] * fa[own]; V_ = V_ / np.minimum(np.linalg.norm(V_, axis=-1, keepdims=True), 1) 
+        hot = np.exp(g.uniform(np.log(tmax[0]), np.log(tmax[1]), c))[own, None] * np.exp(g.normal(0, .12, (N, 1))); q = np.clip(4 * u * (1 - u), 2e-4, 1); T = np.maximum(hot * q**(2 / 7), 2e4); press = np.exp(g.normal(0, .8, c))[own, None] * np.exp(g.normal(-.2, .6, (N, 1))) * (I[own, 0][:, None] / .4)**-.8; h = np.maximum(np.linalg.norm(V_, axis=-1) - 1, 0)
+        em = press * (3e6 / T)**2 * np.exp(-h * mm / (47 * hot / 1e6) * L.star.radius**-1 * 0 - h / .55) * np.exp(.25 * wave(g, N, m, 6)); e6 = np.concatenate([respond(T, em), np.zeros((N, m, 1))], -1); wid = np.broadcast_to(wide * .02 * np.exp(g.normal(0, .3, (N, 1))), h.shape); out.append(np.concatenate([V_, wid[..., None], e6], -1))
+    return np.concatenate(out) if out else np.zeros((0, m, 10))
+
+
 def fans(L, mid, ax, sep, per=14, m=48, seed=0):
     """Wide soft fans at the edges of a region: long lines, cool, bright at the foot and fading over 50-150 Mm. Each fan is one patch of field; its threads spread with it, so it is a brush, not a wire."""
     g = np.random.default_rng([L.star.seed, 81, seed]); mm = L.c.mm; b = np.cross(mid, ax); n = int(np.clip(90 * sep / .1, 14, 130)); r = unit(mid + sep * (g.normal(0, .62, (n * 6, 1)) * ax + g.normal(0, .55, (n * 6, 1)) * b)); z = np.abs(np.sum(field(L, r) * r, 1)); r = r[(z > 60) & (z < 1500)][:n]
@@ -96,11 +116,14 @@ def links(L, pairs, per=30, m=110, seed=0):
     g = np.random.default_rng([L.star.seed, 82, seed]); mm = L.c.mm; C = np.array([unit(p.plus + p.minus) for p in pairs]); S = np.array([np.linalg.norm(p.plus - p.minus) for p in pairs]); k = g.choice(len(C), 5000, p=S / S.sum()); e, f = tangent_frame(C[k]); q = g.normal(0, .9, (5000, 2)) * S[k, None]; r = unit(C[k] + q[:, :1] * e + q[:, 1:] * f)
     P, I = lines(L, r * 1.0004, m); ends = [P[:, 0], P[:, -1]]; near = [np.argmin(((x[:, None] - C[None])**2).sum(-1) / S[None]**2, 1) for x in ends]; dist = [np.sqrt(((x - C[n])**2).sum(-1)) / S[n] for x, n in zip(ends, near)]; ok = (I[:, 1] < .5) & (near[0] != near[1]) & (np.maximum(*dist) < 2.2) & (I[:, 0] > .18); P, I = P[ok][:140], I[ok][:140]; n = len(P)
     if not n: return np.zeros((0, m, 10))
-    own = np.repeat(np.arange(n), per); u = np.linspace(0, 1, m)[None]; ea, fa = tangent_frame(unit(P)); R = np.exp(g.normal(np.log(3.0), .5, n))[own, None] / mm; hump = np.sin(np.pi * u); a = g.normal(0, .5, (len(own), 2)); wob = [(a[:, i:i + 1] + .22 * wave(g, len(own), m, 3)) * R * (.35 + 1.1 * hump) for i in (0, 1)]; V_ = P[own] + wob[0][..., None] * ea[own] + wob[1][..., None] * fa[own]
+    own = np.repeat(np.arange(n), per); u = np.linspace(0, 1, m)[None]; ea, fa = loop_frame(P); R = np.exp(g.normal(np.log(3.0), .5, n))[own, None] / mm; hump = np.sin(np.pi * u); a = g.normal(0, .5, (len(own), 2)); wob = [(a[:, i:i + 1] + .22 * wave(g, len(own), m, 3)) * R * (.35 + 1.1 * hump) for i in (0, 1)]; V_ = P[own] + wob[0][..., None] * ea[own] + wob[1][..., None] * fa[own]
     h = np.maximum(np.linalg.norm(V_, axis=-1) - 1, 0) * mm; T0 = np.exp(g.normal(np.log(1.15e6), .22, n))[own, None]; half = np.abs(u - .5) * 2; T = T0 * (.60 + .40 * (1 - half**4)); em = .20 * np.exp(g.normal(0, .8, n))[own, None] * np.exp(g.normal(-.2, .6, (len(own), 1)) + .35 * wave(g, len(own), m, 6)) * np.exp(-h / (47 * T0 / 1e6) / 1.6) * np.clip(h / 2, 0, 1); wid = np.broadcast_to(.34 * np.exp(g.normal(0, .3, (len(own), 1))) / mm, h.shape); return np.concatenate([V_, wid[..., None], respond(T, em), np.zeros((*em.shape, 1))], -1)
 
 
-def arcade(L, m=80, n=2600, seed=0):
+FINE = .040           # Mm, 1/e half-width of a flare loop: 67 km across at half depth (measured mean 48 km, least 21: 2508.05875)
+
+
+def arcade(L, m=80, n=11000, seed=0):
     """Post-flare loops and the feet of the newest ones. Lines close in order of length; each is filled from its feet, glows hot at the top, cools
     through the bands and rains out. Clumped along the ribbon, since reconnection comes in patches."""
     c = np.array(L.c.flare[:3]); t0, size, st = L.c.flare[3:6]; dt = L.c.t - t0; g = np.random.default_rng([L.star.seed, 78, seed]); mm = L.c.mm; e, f = tangent_frame(c); r = unit(c + size * 1.0 * (g.normal(0, .8, (n * 5, 1)) * e + g.normal(0, .8, (n * 5, 1)) * f)); z = np.sum(field(L, r) * r, 1); r = r[z > 60][:n]; P, I = lines(L, r * 1.0004, m)
@@ -115,7 +138,7 @@ def arcade(L, m=80, n=2600, seed=0):
     em = 70 * amp * fill * drain * knot * (T0[:, None] / 2e7 + .12)**.35 * np.exp(-h / (47 * np.maximum(T0[:, None], 2e6) / 1e6)); e6 = np.concatenate([respond(T, em), np.zeros((N, m, 1))], -1)
     cold = T0 < 2.6e5; x = s / 4 + L.c.t * 3600 * .09 / 4 + 5.7 * np.arange(N)[:, None]; bead = np.exp(-(x % 5 - 2.5)**2 / .8); e6[cold, :, 0] += (3 * amp * bead)[cold]; e6[cold, :, 5] += (.4 * amp * bead)[cold]
     young = np.exp(-age / .045)[:, None] * np.exp(-s / 1.3) * amp * 160; e6[..., 0] += young * 1.6; e6[..., 1] += young; e6[..., 2] += .5 * young; e6[..., 3] += .3 * young; e6[..., 5] += .3 * young
-    wid = np.broadcast_to((.17 * np.exp(g.normal(0, .3, N)) / mm)[:, None], h.shape); return np.concatenate([P, wid[..., None], e6], -1)
+    w1 = FINE * np.exp(g.normal(0, .3, N)); e6 *= ((.17 / w1)**2 * 2600 / n * .8)[:, None, None]; wid = np.broadcast_to((w1 / mm)[:, None], h.shape); return np.concatenate([P, wid[..., None], e6], -1)      # same light in more, thinner loops; drawing widens them by the pixel only
 
 
 def spicules(L, cam, reach=.17, n=None, m=14, seed=0, depth=1.):

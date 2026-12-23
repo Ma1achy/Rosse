@@ -1,7 +1,7 @@
 // Ray kernels. Each pixel is a sum over sub-rays; all light is linear and developed later in Python.
 #include "corona.h"
 #include "spots.h"
-#include "others.h"
+#include "more.h"
 #include "threads.h"
 #include <omp.h>
 struct Cam { f32 eye[3], f[3], r[3], u[3]; f32 pix; int w, h, ss; };
@@ -77,6 +77,7 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
             bool near_ = have && len(H.foot - prev.foot) < .05f && H.l.open == prev.l.open; bool lively = near_ && (H.fb > 14 || prev.fb > 14); int K = lively ? clamp(max(len(H.foot - prev.foot) / (.55f / S.mm), (t - tp) / .0016f), 1, fine) : 1;
             if (have) for (int k = 0; k < K; k++) { f32 u = (k + jit) / K; Hot M = u > .5f ? H : prev; V pm = mix(o + d * tp, p, u); if (near_) { M.foot = unit(mix(prev.foot, H.foot, u)); M.l.other = unit(mix(prev.l.other, H.l.other, u)); M.fb = mix(prev.fb, H.fb, u); M.l.L = mix(prev.l.L, H.l.L, u); M.l.s = mix(prev.l.s, H.l.s, u); }
                 f32 hm = max(len(pm) - 1, 0.f); f32 g[NB] = {0}; if (hm > .0012f) { hot_gas(S, M, hm, px, 0, g); flare_gas(S, M, pm, hm, px, g); if (HAZE < 1) { f32 e2 = smooth(reach - 1, .55f * (reach - 1), hm); for (int b = 0; b < NB; b++) g[b] *= e2; } } f32 w = (t - tp) / K; for (int b = 0; b < NB; b++) e[b] += g[b] * w; }
+            if (have && HAZE < 1 && px * S.mm > .35f && h < .5f) { f32 rays = expf(.55f * noise(H.foot * 8, S.seed + 351) + .40f * noise(H.foot * 23, S.seed + 352) + .3f * noise(H.foot * 61, S.seed + 353) - .25f); f32 o = smooth(.5f, 1.f, H.l.apex); f32 c0 = .0080f * expf(-h / .052f) * rays * mix(1.f, .22f, o) * (t - tp); e[B171] += c0; e[B193] += .5f * c0; e[B211] += .25f * c0; }      /* the even quiet corona: scale height fitted to the fall-off beyond the limb in a real 17.1 nm frame */
             for (int b = 0; b < NB; b++) q[b] += e[b]; prev = H; have = true; tp = t; t += ds;
         }
         if (on) { // the chromosphere and low quiet corona, thinner than a step
@@ -85,7 +86,7 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
             f32 absorb = 1; f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); if (away) { Quiet Qc = quiet_corona(S, n, px, bz); g = .55f * Qc.light; hole = 1; web = 0; absorb = 1 - .72f * Qc.fil * (1 - Qc.hole); for (int b = 0; b < NB; b++) q[b] *= mix(1.f, absorb, .6f); }
             else if (HAZE < 1) { f32 sp = fbm(n * (S.mm / 5.f) + noise3(n * (S.mm / 11.f), S.seed + 65) * .5f, S.seed + 64, 4, .62f); g = .42f * expf(.62f * sp + .20f * f1 + .10f * f2 + .55f * big - .35f); } f32 lim = 1 / (mu + .15f);
             f32 fl = 0, k = 0; if (S.flare[5] > 0) fl = ribbon(S, n, px, k) + 2 * k;
-            q[B304] += (.020f * g * (1 + 3.0f * web) + (HAZE < 1 ? .07f : .16f) * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * absorb * (1 + .8f * web) * (away ? .62f + .30f * lim : lim * .7f) + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
+            q[B304] += (.020f * g * (1 + 3.0f * web) + (HAZE < 1 ? .07f : .16f) * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * absorb * (1 + .8f * web) * (away ? .55f + .16f * lim : lim * .7f) + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
         }
     });
 }
