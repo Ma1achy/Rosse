@@ -7,5 +7,5 @@ if __name__ == '__main__':
     for inc, az, wd in ((8, 20, 520), (52, 20, 520), (87, 20, 520)):
         c = Camera.orbit(20000, inc, az, wd, w=w, h=h); a = s.image(c, EAGLE, passes=1 if w < 1200 else 2)
         ims.append(finish(f'round{n}-{inc}', a, s.points, c, occult=scenes.OCC, text=f'round {n}: {inc} degrees', keep=True, dist=20000))
-    c = scenes.over(s, w, h); a = s.image(c, EAGLE, passes=1 if w < 1200 else 2, detail=2); ims.append(finish(f'round{n}-over', a, s.points, c, occult=scenes.OCC, text='over the surface', keep=True))
+    c = scenes.over(s, w, h); a = s.image(c, EAGLE, passes=1 if w < 1200 else 2, detail=0); ims.append(finish(f'round{n}-over', a, s.points, c, occult=scenes.OCC, text='over the surface', keep=True))
     save(tile(ims, 2), f'round-{n:02d}.png')

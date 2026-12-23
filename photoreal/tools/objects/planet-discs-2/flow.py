@@ -286,7 +286,7 @@ LIBRARY = dict(
     heavy=dict(h0=0.075, orbits=9, mass=0.5, beta=9.0, sgam=1.6, noise=0.03, edge=1.9, stokes=0.02),
     fed=dict(h0=0.085, orbits=12, mass=0.3, beta=8.0, sgam=1.6, noise=0.03, infall=0.05, edge=1.8, stokes=0.02),
     pair=dict(planets=((0.45, 2e-2, 0.0, 2),), h0=0.08, orbits=18, cavity=0.8, stokes=0.04),
-    calm=dict(h0=0.07, orbits=16, infall=0.05, noise=0.05, stokes=0.03),
+    late=dict(h0=0.07, orbits=16, infall=0.05, noise=0.05, stokes=0.03),
 )
 
 if __name__ == '__main__':

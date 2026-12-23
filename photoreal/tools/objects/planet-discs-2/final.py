@@ -9,7 +9,7 @@ def pic(s, name, c, um=EAGLE, dist=None, text='', sub='', passes=2, detail=0, q=
 
 
 def bands():
-    s = scenes.main(params=dict(cloud=1e-10)); cols = []
+    s = scenes.main(); cols = []
     for inc in (8, 50, 87.5):
         c = Camera.orbit(20000, inc, 20, 480, w=W, h=H); row = []
         row.append(pic(s, f'visible-{inc}', c, EAGLE, 20000, f'visible, {inc} degrees', '0.66 / 0.55 / 0.45 um, star dimmed 50 times', occult=0.02)); row[-1].save(f'out/visible-{inc}.png')

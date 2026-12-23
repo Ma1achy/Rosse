@@ -103,6 +103,7 @@ def march(G, r0, dl, P, M, HT, J, jr0, jdl, opt, cst, nu3, white, star, KV, TT, 
                     H = P[H100] * (r / 100)**P[FLARE] / 100; ze = z / (H * r); upz = min(max((abs(ze) - 0.8) / 2.6, 0.0), 1.0)
                     k = math.exp(P[TURB] * (0.5 + 1.6 * upz) * 2.6 * lumps(math.log(r), phi, ze, P[H100] / 100, P[TIME], 5, 5 + detail, int(P[SEED]))); a *= k; m *= k
                 if a + m < 1e-30 and gl[0] + gl[1] + gl[2] == 0: continue
+                if (a * (opt[2, 0, 0] + opt[2, 0, 1]) + m * (opt[2, 1, 0] + opt[2, 1, 1])) * ds < 3e-8 and gl[0] + gl[1] + gl[2] == 0 and not thermal: grow = min(grow * 1.25, 2.6); continue
                 cell(J, jr0, jdl, r, lat, phi, js, 12)
                 mu = (x*dx + y*dy + z*dz) / r; R = math.sqrt(x*x + y*y) + 1e-9
                 er = -mu; et = -((x*dx + y*dy) * z / (R * r) - R / r * dz); ef = -(x*dy - y*dx) / R           # direction to the eye in (r, theta, phi)
@@ -205,17 +206,20 @@ class Scene:
         n0 = ci[::-1].reshape(nt, 4, nf, -1).mean((1, 3)); rho[0, :, :, 0] += n0 / ((r[1] - r[0]) * AUCM)
         out = np.empty((nr, nt, nf, 12), np.float32)
         from scipy.ndimage import gaussian_filter
+        mean = []
         for b, l in enumerate(um):
             tot = scatter_mc(rho, r, th, ph, optics(l), int(packets), 4, 11)[0]
             tot = np.stack([gaussian_filter(tot[..., k], (0.6, 0.5, 0.8), mode=('nearest', 'nearest', 'wrap')) for k in range(4)], -1)   # J in units of L / (4 pi au^2) / (4 pi) sterad
             for q in range(4):                                                         # polar cells are slivers: share light around the pole
                 k = max(0.0, 1 - q / 4)
                 for a in (q, nt - 1 - q): tot[:, a] = tot[:, a] * (1 - k) + tot[:, a].mean(1, keepdims=True) * k
-            j = np.maximum(tot[..., 0], 1e-12 * tot[..., 0].max()); out[..., 4*b] = np.log(j / (4 * math.pi) * 4 * math.pi)[:, ::-1]
+            mean.append(tot[..., 0].mean(2)); wide = gaussian_filter(tot[..., 0], (1.5, 0.7, 3), mode=('nearest', 'nearest', 'wrap')); n = tot[..., 0]
+            j = np.maximum(np.maximum(n, 0.35 * np.minimum(wide, 3 * mean[-1][:, :, None])), 1e-12 * n.max());        # few-packet cells borrow from their neighbours
+            out[..., 4*b] = np.log(j / (4 * math.pi) * 4 * math.pi)[:, ::-1]
             for k in range(3): out[..., 4*b+1+k] = (tot[..., k+1] / j)[:, ::-1]
-        # Packet noise must not become colour: the ratio of each band to the middle one is smoothed far more than the brightness.
-        for b in (0, 2):
-            d = (out[..., 4*b] - out[..., 4]).mean(2); d = gaussian_filter(0.5 * (d + d[:, ::-1]), (2, 1.5), mode='nearest'); out[..., 4*b] = out[..., 4] + d[:, :, None]
+        # Packet noise must not become colour: each band's ratio to the middle one comes from wide sums of light, not from single cells.
+        A = [gaussian_filter(0.5 * (m + m[:, ::-1]), (2.5, 1.0), mode='nearest') for m in mean]
+        for b in (0, 2): out[..., 4*b] = out[..., 4] + np.log(np.maximum(A[b], 1e-30) / np.maximum(A[1], 1e-30))[:, ::-1, None]
         self.jc[key] = out
         if self.verbose: print(f'many {um} {time.time() - t:.0f} s', flush=True)
         return out
@@ -225,7 +229,7 @@ class Scene:
         white = np.array([planck(n, 5772.0) for n in nu]); cst = HK * nu; nu3 = 1.4745e-47 * nu**3; J = self.many(um, packets); star = self.star_spec(um)
         if thermal is None: thermal = max(um) > 2.5
         KV = np.array([sum(dust.small(.55)[:2]), sum(optics(.55)[1, :2])]); L = (self.lum * (1 + self.rim))**0.25; TT = np.array([285 * L, 88 * L, 11.0, self.jets_t])
-        PL = np.array([(*p['pos'], p.get('soft', 0.35), *(self.planet_light(p, um) / (4 * math.pi) )) for p in self.planets]).reshape(-1, 7)
+        PL = np.array([(*p['pos'], p.get('soft', 0.35), *(self.planet_light(p, um) / (4 * math.pi) * p.get('halo', 0.15))) for p in self.planets]).reshape(-1, 7)
         E = np.array([(g[0], *[g[1].get(round(u, 2), g[1].get('*', 0)) for u in um], *g[2]) for g in self.glow], float).reshape(-1, 8)
         acc = 0; cl = 0
         for k in range(passes):
