@@ -620,6 +620,8 @@ export function realGalaxyStructure(g: MeasuredGalaxy): Partial<ProceduralGalaxy
     ...(g.gasOH ? { gasOH: g.gasOH } : {}),
     warpStrength: 0,
     lopsidedM1: 0,
+    // Fitted to one measured galaxy, not drawn from the population.
+    asymmetry: 0,
     companions: 0,
   };
 }

@@ -34,9 +34,17 @@ const DV_MIN_SCALE: f32 = 1e-6;
 const DV_ZR = array<f32, 6>(0.25, 0.25, 0.25, 0.25, 0.125, 0.0625);
 fn dv_zr(l: u32) -> f32 { return DV_ZR[min(l, 5u)]; }
 
+// One radial row of the arm tables (stellar-volume.ts): eight unwrapped
+// phases, the shock (dust phase, then the azimuthal means of the old,
+// young and dust ridges) and per-arm strength, clump and cloud lanes.
 struct ArmRow {
   phase: array<vec4f, 2>,
   shock: vec4f,
+  amp: array<vec4f, 2>,
+  young: array<vec4f, 2>,
+  dust: array<vec4f, 2>,
+  width: array<vec4f, 2>,
+  seg: array<vec4f, 2>,
 }
 struct DustClip {
   lv: array<vec4<f32>, 6>, // xyz = minimum corner (galaxy frame), w = xy voxel size
@@ -54,6 +62,17 @@ struct DustClip {
   disc: vec4f,
   shape: vec4f,
   spheroid: vec4f, // b_n, inner slope, luminosity normalization, placed system flag
+  // Departures from symmetry (scene/disc-asymmetry.ts). lop: m=1 amplitude,
+  // phase, winding, extent; lop2: SF kappa, break radius, R25, gas warp
+  // factor; warp: onset, softening, side asymmetry, node winding;
+  // bar2: bar centre offset and end asymmetry; ridges: young ridge
+  // narrowing, the ridge slot count (primary arms, then forks) and the
+  // young ridge exponent per unit radius.
+  lop: vec4f,
+  lop2: vec4f,
+  warp: vec4f,
+  bar2: vec4f,
+  ridges: vec4f,
   arms: array<ArmRow, 256>,
   halo: vec4f,
   halo_fit: vec4f,

@@ -82,6 +82,7 @@ export function ensureParamDefaults(p: ProceduralGalaxyParams): ProceduralGalaxy
   p.warpStrength ??= PARAMS.warpStrength;
   p.warpAngleDeg ??= PARAMS.warpAngleDeg;
   p.lopsidedM1 ??= PARAMS.lopsidedM1;
+  p.asymmetry ??= 1;
   p.quenchRadius ??= PARAMS.quenchRadius;
   p.agnStrength ??= PARAMS.agnStrength;
   p.agnConeDeg ??= PARAMS.agnConeDeg;

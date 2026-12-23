@@ -223,7 +223,8 @@ export function createSchema(session: RendererSession, actions: {
   p('companions', 'Dwarf satellites', {range: [0, 1, .05]});
   p('gcSwarm', 'Globular clusters');
   defaults.group = 'Environment';
-  p('warpStrength', 'Disc warp', {range: [0, 1.2, .02]});
+  p('asymmetry', 'Asymmetry', {range: [0, 3, .05], help: 'Lopsided outer disc, warp, unequal arms and clumps. 1 is a typical galaxy.'});
+  p('warpStrength', 'Extra warp', {range: [0, 1.2, .02]});
   p('ramPressure', 'Ram pressure', {help: 'Strips gas into a tail as in jellyfish galaxies.'});
 
   tab = 'observation';

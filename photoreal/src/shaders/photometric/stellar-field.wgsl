@@ -1,6 +1,9 @@
-// GAMER eq. 11. Divide by the angular mean for equally spaced arms.
+// GAMER eq. 11. Divide by the angular mean of the ridge at this radius.
 // The gas kinematics provide the signed shock offset and corotation.
-fn arms(xy: vec2f, dust: bool) -> vec2f {
+// Each arm has its own strength, width, extent and clumps; where an arm
+// fades its ridge returns to the mean, so the disc stays smooth there.
+// x: old stars (or dust), y: twirl, z: young stars.
+fn arms(xy: vec2f, dust: bool) -> vec3f {
   let r = length(xy);
   let u = min(254.999, r * 64.);
   let i = u32(u);
@@ -9,20 +12,75 @@ fn arms(xy: vec2f, dust: bool) -> vec2f {
   let angle = atan2(xy.y, xy.x) - delta;
   let n = clip.disc.x;
   let width = max(clip.disc.z, .06);
+  // Old ridge (or dust lane) and the narrower young ridge.
   let aw = select(1.6, 4.2, dust) / width;
+  // Young complexes are about as wide in angle as they are long.
+  let ay = max(aw * max(1., clip.ridges.x), clip.ridges.z * r);
+  let m = max(n, 1.);
+  let closed = m * (1.-pow(1.-1./m, aw+1.))/(aw+1.);
+  let closed_y = m * (1.-pow(1.-1./m, ay+1.))/(ay+1.);
+  let primary = u32(ceil(n));
+  let slots = max(primary, min(8u, u32(clip.ridges.y)));
   var ridge = 0.;
+  var lane = 0.;
   var twirl = 0.;
-  for (var a = 0u; a < u32(ceil(n)); a++) {
+  for (var a = 0u; a < slots; a++) {
     let t = mix(clip.arms[i].phase[a/4u][a%4u], clip.arms[i+1u].phase[a/4u][a%4u], f);
     if (a == 0u) { twirl = t; }
     let x = abs(fract((t-angle) * .15915494 + .5) - .5) * 2.;
-    ridge = max(ridge, pow(max(0., 1.-x), aw) * smoothstep(f32(a), f32(a+1u), n));
+    let w = mix(clip.arms[i].width[a/4u][a%4u], clip.arms[i+1u].width[a/4u][a%4u], f);
+    let e = mix(clip.arms[i].amp[a/4u][a%4u], clip.arms[i+1u].amp[a/4u][a%4u], f);
+    let c = select(mix(clip.arms[i].young[a/4u][a%4u], clip.arms[i+1u].young[a/4u][a%4u], f),
+      mix(clip.arms[i].dust[a/4u][a%4u], clip.arms[i+1u].dust[a/4u][a%4u], f), dust);
+    let g = mix(clip.arms[i].seg[a/4u][a%4u], clip.arms[i+1u].seg[a/4u][a%4u], f);
+    let p = pow(max(0., 1.-x), aw / w);
+    // Segments, knots and clouds modulate the ridge only, so the interarm
+    // floor stays put; dust shares the old profile.
+    let py = select(pow(max(0., 1.-x), ay / w), p, dust);
+    if (a < primary) {
+      let fade = smoothstep(f32(a), f32(a+1u), n);
+      let cy = select(closed_y, closed, dust);
+      ridge = max(ridge, closed + e*(p*fade*g - closed));
+      lane = max(lane, cy + e*(py*fade*c - cy));
+    } else {
+      // Forks add a ridge where they leave their arm.
+      ridge = max(ridge, e*p*g);
+      lane = max(lane, e*py*c);
+    }
   }
-  let m = max(n, 1.);
-  let mean = m * (1.-pow(1.-1./m, aw+1.))/(aw+1.);
+  let mean = mix(clip.arms[i].shock.yzw, clip.arms[i+1u].shock.yzw, f);
   let start = mix(.12, clip.bar.z, clip.shape.x);
-  let strength = min(1., n) * clip.disc.y * smoothstep(.7*start, start+.22, r);
-  return vec2f(mix(1., ridge/mean, strength * select(.90, .46, dust)), twirl);
+  let strength = min(1., n) * clip.disc.y * smoothstep(.7*start, start+.22, r) * select(.90, .46, dust);
+  if (dust) {
+    return vec3f(mix(1., max(0., lane)/max(mean.z, 1e-6), strength), twirl, 0.);
+  }
+  return vec3f(mix(1., max(0., ridge)/max(mean.x, 1e-6), strength), twirl,
+    mix(1., max(0., lane)/max(mean.y, 1e-6), strength));
+}
+
+// m=1 log-density of the outer disc (lopsidedAt in scene/disc-asymmetry.ts):
+// zero inside one scale length, phase-coherent and weakly wound, growing
+// past the break. Unit mean on every ring.
+fn lopsided(xy: vec2f, kappa: f32) -> f32 {
+  let l = clip.lop;
+  if (l.x == 0. && l.w == 0.) { return 1.; }
+  let r = length(xy);
+  let t = r / .55;
+  let a = min(1.8, kappa * min(1.5, l.x*smoothstep(1., 3., t) + l.w*max(0., r - clip.lop2.y)/.55));
+  let phase = l.y + l.z * log(max(1., t));
+  let q = a*a/4.;
+  return exp(a*cos(atan2(xy.y, xy.x) - phase)) / (1. + q + q*q/4. + q*q*q/36. + q*q*q*q/576.);
+}
+
+// The one disc warp (warpHeight in scene/disc-asymmetry.ts).
+fn warp_z(xy: vec2f, gas: bool) -> f32 {
+  let r = length(xy);
+  let w = clip.warp;
+  if (clip.shape.z == 0. || r <= w.x) { return 0.; }
+  let x = r - w.x;
+  let node = clip.shape.w + w.w * max(0., log(r / clip.lop2.z));
+  let s = sin(atan2(xy.y, xy.x) - node);
+  return clip.shape.z * x*x/(x + w.y) * s * (1. + w.z*s) * select(1., clip.lop2.w, gas);
 }
 
 // Smooth lattice noise with independent, repeatable phases for each octave.
@@ -89,22 +147,26 @@ fn stellar_density(p: vec3f, voxel: f32, dz: f32) -> vec3f {
   let x = dot(p.xy, bar.xy);
   let y = dot(p.xy, vec2f(-bar.y, bar.x));
   let h = max(.01, clip.disc.w);
-  let warp = clip.shape.z * .1 * pow(max(r-1., 0.), 2.) * sin(atan2(p.y,p.x)-clip.shape.w);
+  let warp = warp_z(p.xy, false);
   let z = p.z - warp;
   let rd = .55;
   let thick = .423;
-  var j = spectrum(4u) * (exp(-r/thick)*sheet(z,2.15*h,dz)/(6.283185*thick*thick));
+  let lop = lopsided(p.xy, 1.);
+  var j = spectrum(4u) * (lop*exp(-r/thick)*sheet(z,2.15*h,dz)/(6.283185*thick*thick));
   if (abs(z) < 6.*h+dz) {
     let arm = arms(p.xy, false);
     let phi = patterns(p, arm.y, voxel);
-    let surface = exp(-r/rd)*arm.x*phi.x/(6.283185*rd*rd);
+    let surface = exp(-r/rd)*phi.x/(6.283185*rd*rd);
     // Under exp(-r/rd) the radial mean of exp(-r/rd) is 1/4.
     // Each overlapping basis therefore integrates to one independently.
     let inner = exp(-r/rd);
     let outer = (1.-inner)/.75;
     let field = spectrum(3u)*outer + spectrum(6u)*(4.*inner);
     let young = spectrum(5u)*outer + spectrum(7u)*(4.*inner);
-    j += surface * (field*sheet(z,.68*h,dz) + young*phi.y*sheet(z,.25*h,dz));
+    // Young stars carry more of the m=1 and sit on the gas midplane.
+    let zy = p.z - warp_z(p.xy, true);
+    j += surface * (field*(arm.x*lop)*sheet(z,.68*h,dz)
+      + young*phi.y*(arm.z*lopsided(p.xy, clip.lop2.x))*sheet(zy,.25*h,dz));
   }
 
   // Boxy exponential with the measured geometric mean in-plane scale.
@@ -133,11 +195,15 @@ fn stellar_density(p: vec3f, voxel: f32, dz: f32) -> vec3f {
   j += spectrum(0u)*mix(spheroid,peanut,bulge.w);
   let major = max(.04,bar.z);
   let minor = max(.025,bar.w);
-  let u = abs(x)/major;
+  // Low-mass discs can carry an off-centre bar; ends differ in brightness.
+  let bxy = p.xy - clip.bar2.xy;
+  let bx = dot(bxy, bar.xy);
+  let u = abs(bx)/major;
   let hz = mix(.72,.4,bulge.w)*h;
   let lobe = .25*major*bulge.w*tanh(min(10.,dot(p.xy,p.xy)/(s*s)))*exp(-4.*u*u);
   let wings = sheet(p.z, hz + .5*lobe, dz);
-  j += spectrum(2u) * (max(0.,1.-u*u)*exp(-abs(y)/minor)*wings/ (2.666667*major*minor));
+  let ends = 1. + clip.bar2.z*(bx/major)*smoothstep(.62, .9, u);
+  j += spectrum(2u) * (ends*max(0.,1.-u*u)*exp(-abs(dot(bxy, vec2f(-bar.y, bar.x)))/minor)*wings/ (2.666667*major*minor));
   let halo = clip.halo;
   let fit_h = clip.halo_fit;
   let rh = max(.35*voxel, length(vec3f(p.xy, p.z/halo.y))) / halo.x;

@@ -7,8 +7,25 @@ import { leroyPressure } from '../gas/pressure';
 import { MYR_PER_KPC_PER_KMS } from '../units';
 import { evalYoungMidplaneZ, LOCAL_DISC_KPC, ringSpurData, smoothstep01, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
 import { buildGasMaps, GAS_MAP_R, prepareGasMaps } from './gas-maps';
+import { lopsidedAt } from '../../scene/disc-asymmetry';
 
 const turn = Math.PI * 2;
+
+// The shared warp at this radius: gas amplitude and line of nodes
+// (warpHeight in scene/disc-asymmetry.ts).
+function warpRow(ctx: GalaxyStructureContext, r: number) {
+  const d = ctx.asym, w = d?.warp;
+  if (!d || !w || !w.slope || r <= w.onset) return [0, 0];
+  const x = r - w.onset;
+  return [w.slope * x * x / (x + w.soft) * w.gas, w.node + w.nodeWind * Math.max(0, Math.log(r / d.r25))];
+}
+
+// Gas m=1 amplitude, its phase and the warp's side asymmetry.
+function lopsided(ctx: GalaxyStructureContext, r: number) {
+  const d = ctx.asym;
+  const [a, phase] = lopsidedAt(d, r);
+  return [Math.min(1.8, (d?.kappaGas ?? 1) * a), phase, d?.warp.side ?? 0];
+}
 
 function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: number) {
   const { rows, ...header } = prepareGasMaps(gas, ctx, n, n, true);
@@ -41,7 +58,6 @@ function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: numbe
     const pressure = leroyPressure(hi + h2, stars, g.rd);
     const self = leroyPressure(hi + h2, 0, g.rd);
     const sigma = p.cEff * p.lifetime / MYR_PER_KPC_PER_KMS * n / (turn * r * sin);
-    const dr = Math.max(0, sceneR - (ctx.warpStart ?? 1.25)), warp = ctx.params.warpStrength ?? 0;
     const spurEnd = list.length;
     // Only the affected rings carry the local fit. Evaluate it on the
     // host to share the high-order polynomial with stellar positions
@@ -69,8 +85,9 @@ function descriptors(gas: AnalyticDiscGas, ctx: GalaxyStructureContext, n: numbe
       ridge.centre, n > 64 ? ridge.front : 0, hi, h2,
       pressure, self, p.pressureIndex, p.cnmPressure,
       coldNormalisation(g, r, pressure, capture), p.cnmMax, p.cnmIndex, patterns.length,
-      warp > 1e-4 ? warp * dr * dr / (1 + .45 * dr * dr) : 0, ctx.warpAngleRad, waves, ctx.corrugation.waves.length,
+      ...warpRow(ctx, sceneR), waves, ctx.corrugation.waves.length,
       smoothstep01(.7, 3, r) * ctx.corrugation.amplitudePc / (1000 * ctx.units.kpcPerUnit), heights, 0, 0,
+      ...lopsided(ctx, sceneR), 0,
     );
   }
   return { ...header, data: new Float32Array(data), list: new Float32Array(list), count: patterns.length };

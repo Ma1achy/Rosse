@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { findScenario } from '../../src/photometric/presets';
-import { spheroidFit, stellarPattern } from '../../src/photometric/stellar-volume';
+import { PATTERN_HEAD, PATTERN_ROW, spheroidFit, stellarPattern } from '../../src/photometric/stellar-volume';
 import { buildGalaxyStructureContext, spiralArmAngleAtR } from '../../src/photometric/subsystems/galaxy-field';
 
 it('normalizes the spheroid luminosity independently of its Sérsic index', () => {
@@ -20,7 +20,7 @@ it('shares unwrapped arm phases and reverses the lane offset across corotation',
   const table = stellarPattern(ctx);
   const offsets = [];
   for (let i = 1; i < 256; i++) {
-    const j = 20 + i * 12;
+    const j = PATTERN_HEAD + i * PATTERN_ROW;
     for (let a = 0; a < 4; a++) {
       expect(table[j + a]).toBe(Math.fround(spiralArmAngleAtR(ctx, a, i / 64)));
     }
@@ -37,7 +37,7 @@ it('packs halo scale, flattening and normalized profile after the arm rows', () 
   const p = findScenario('milky_way').params;
   for (const gcSwarm of [0, .65]) {
     const table = stellarPattern(buildGalaxyStructureContext({ ...p, gcSwarm }));
-    const halo = table.slice(20 + 256*12);
+    const halo = table.slice(PATTERN_HEAD + 256 * PATTERN_ROW);
     expect(halo[0]).toBeCloseTo(gcSwarm ? 2.65 : 1.75);
     expect(halo[1]).toBeCloseTo(Math.max(.52, p.bulgeFlat*.95));
     const n = gcSwarm ? 2.4 : 1.6;

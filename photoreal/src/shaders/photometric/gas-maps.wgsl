@@ -5,6 +5,7 @@ struct Row {
   arms: vec4f, spiral: vec4f, sheet: vec4f, fleece: vec4f,
   spurs: vec4f, nuclear: vec4f, oval: vec4f, bar: vec4f, ridge: vec4f,
   pressure: vec4f, cnm: vec4f, warp: vec4f, corr: vec4f,
+  asym: vec4f, // gas m=1 amplitude and phase, warp side asymmetry
 }
 @group(0) @binding(0) var<storage, read> rows: array<Row>;
 @group(0) @binding(1) var<storage, read> data: array<f32>;
@@ -188,9 +189,14 @@ fn finish(@builtin(global_invocation_id) id: vec3u) {
     let i = u32(q.warp.z) + k;
     z += sin(dot(xy, vec2f(data[i], data[i+1u])) + data[i+2u]);
   }
-  z = q.warp.x * sin(phi - q.warp.y) + q.corr.x * z;
+  let s = sin(phi - q.warp.y);
+  z = q.warp.x * s * (1. + q.asym.z*s) + q.corr.x * z;
   if (q.corr.y > 0.) { z = data[u32(q.corr.y) - 1u + id.y]; }
-  let hi = w.x * q.column.x;
-  textureStore(gas, id.xy, vec4f(q.column.y*w.y, hi*w.z, hi*(1.-w.z)*q.emission.z, q.column.z*w.y));
-  textureStore(aux, id.xy, vec4f(z, q.emission.xy*w.y, q.column.w*w.y));
+  // Lopsided outer disc (lopsidedWeight in scene/disc-asymmetry.ts).
+  let a = q.asym.x;
+  let b = a*a/4.;
+  let lop = exp(a*cos(phi - q.asym.y)) / (1. + b + b*b/4. + b*b*b/36. + b*b*b*b/576.);
+  let hi = w.x * q.column.x * lop;
+  textureStore(gas, id.xy, vec4f(q.column.y*w.y*lop, hi*w.z, hi*(1.-w.z)*q.emission.z, q.column.z*w.y*lop));
+  textureStore(aux, id.xy, vec4f(z, q.emission.xy*w.y*lop, q.column.w*w.y*lop));
 }

@@ -1,5 +1,6 @@
 import { faintCeiling, sampleLocalStar } from '../scene/star-counts';
 import { EditCache } from '../scene/edit-cache';
+import { lopsidedWeight } from '../scene/disc-asymmetry';
 import { mainSequenceWeight, relativeStarLuminosity, maxPhysicalStarLum1e6LsunR } from '../scene/stellar-luminosity';
 import { LOCAL_DUST_RD_RATIO, SCENE_RD } from '../physics/units';
 import {
@@ -753,16 +754,11 @@ export function generateBaseStars(
           const bLen = Math.max(p.barLen, 0.25);
           const lx = (2 * u1 - 1) * bLen;
           const ly = g1 * 0.13 * bLen;
-          x = Math.cos(ctx.barAngleRad) * lx - Math.sin(ctx.barAngleRad) * ly;
-          y = Math.sin(ctx.barAngleRad) * lx + Math.cos(ctx.barAngleRad) * ly;
+          x = Math.cos(ctx.barAngleRad) * lx - Math.sin(ctx.barAngleRad) * ly + (ctx.asym?.bar.x ?? 0);
+          y = Math.sin(ctx.barAngleRad) * lx + Math.cos(ctx.barAngleRad) * ly + (ctx.asym?.bar.y ?? 0);
           r = Math.hypot(x, y);
           phi = Math.atan2(y, x);
           comp = SplatComponent.BAR;
-        }
-
-        if ((p.lopsidedM1 ?? 0) > 0 && comp === SplatComponent.DISC) {
-          r *= 1.0 + (p.lopsidedM1 ?? 0) * 0.38 * Math.tanh(r) * Math.cos(phi - 0.6);
-          usedHubPos = false;
         }
 
         if (comp !== SplatComponent.BAR && !usedHubPos) {
@@ -808,6 +804,8 @@ export function generateBaseStars(
         const barGap = comp === SplatComponent.DISC ? evalBarSweptGap(ctx, x, y) : 1.0;
         w = (maxPhysicalStarLum1e6LsunR(age) * relative) * (1.0 + 0.35 * aBlend * (inArm ? 1 : 0)) * barGap;
         if (association) w *= youngGate * cohort.weight * 4;
+        // The shared lopsided outer disc, stronger in young stars.
+        if (comp === SplatComponent.DISC && ctx.asym) w *= lopsidedWeight(ctx.asym, Math.hypot(x, y), Math.atan2(y, x), age < 8 ? ctx.asym.kappaSf : 1);
       }
     }
 

@@ -170,6 +170,8 @@ export const MILKY_WAY_STRUCTURE: Partial<ProceduralGalaxyParams> = {
   solarNeighbourhood: true,
   warpStrength: 0,
   lopsidedM1: 0,
+  // The Earth-view sky is calibrated on the symmetric model.
+  asymmetry: 0,
   // The Sun's neighbourhood: the Local Bubble (physics/data/local-ism.json).
   localIsm: 1,
 };

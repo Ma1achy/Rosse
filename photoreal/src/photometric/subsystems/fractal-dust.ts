@@ -1,6 +1,7 @@
 import { columnArea } from '../physics/dust-budget';
 import { solarLayer } from '../physics/dust/density';
 import { emitGasFieldDust } from './gas-dust';
+import { lopsidedWeight } from '../scene/disc-asymmetry';
 import { params as priors } from '../physics/data/params';
 export { columnArea } from '../physics/dust-budget';
 import { randF32 } from '../../rosse-core/rng';
@@ -122,7 +123,8 @@ export function emitFractalDustSubsystem(
   // The outer warp lifts isolated clouds clear of the lane. Taper the
   // molecular component from the warp onset and redistribute its mass
   // through the existing disc budget, leaving the stellar warp intact.
-  const warpTaper = 0.99 * smoothstep01(0.02, 0.35, p.warpStrength ?? 0);
+  const warp = ctx.asym?.warp;
+  const warpTaper = 0.99 * smoothstep01(0.005, 0.09, warp?.slope ?? 0);
   const densScale = Math.pow(Math.max(nMaxPool, 128) / 4000, -0.22);
   const tauScale = Math.pow(Math.max(nMaxPool, 128) / 4000, -0.56);
 
@@ -764,7 +766,9 @@ export function emitFractalDustSubsystem(
       // The rest is resolved along the chord, where it cannot move IR power
       // from many faint emitters into a single bright Gaussian.
       mass *= gmcColumn(seed, x, y, z);
-      mass *= 1 - warpTaper * smoothstep01(1.25, 1.8, radius);
+      if (warp) mass *= 1 - warpTaper * smoothstep01(warp.onset, warp.onset + .5, radius);
+      // The gas of the lopsided outer disc (scene/disc-asymmetry.ts).
+      mass *= lopsidedWeight(ctx.asym, radius, Math.atan2(y, x), ctx.asym?.kappaGas);
     }
     if (redistribute) discMass += entrance * mass;
 

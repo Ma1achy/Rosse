@@ -188,12 +188,20 @@ export interface ProceduralGalaxyParams {
   starFormationRate?: number;
   /** Measured gas-phase 12 + log(O/H) profile: [centre, dex/kpc] (direct method); overrides the mass-metallicity relation. */
   gasOH?: readonly [number, number];
-  /** Outer disc 3D integral-sign S-warp amplitude in [0, 1.5] h_R. */
+  /** Warp beyond the drawn one: adds .25 * warpStrength to the outer slope tan(alpha). */
   warpStrength?: number;
-  /** Azimuthal line of nodes of outer disc warp (deg). */
+  /** Line of nodes of the outer disc warp inside R25 (deg). */
   warpAngleDeg?: number;
-  /** m=1 azimuthal lopsidedness amplitude in [0, 0.7]. */
+  /** Lopsidedness beyond the drawn one: adds to the log-density m=1 amplitude of the outer disc (A1 ~ half of it). */
   lopsidedM1?: number;
+  /**
+   * Scale of every seeded departure from symmetry (scene/disc-asymmetry.ts):
+   * lopsided outer disc, warp, per-arm strength, extent, pitch and clumps,
+   * dust clouds, bar offset and ends. 0 symmetric, 1 (default) the measured
+   * this galaxy's draw from the measured population, 2 moves the m=1 draw
+   * to at least the population p90 and doubles the other amplitudes.
+   */
+  asymmetry?: number;
   /** TNG50 kinetic-AGN inside-out star-formation quenching radius in h_R (0 = unquenched). */
   quenchRadius?: number;
   /** Central AGN point luminosity & bipolar ionization/dust cone strength in [0, 1]. */

@@ -17,6 +17,7 @@ import {
   type GalaxyStructureContext,
 } from './galaxy-field';
 import type { SplatBufferWriter } from './writer';
+import { lopsidedWeight } from '../scene/disc-asymmetry';
 
 // ISM interface. The molecular rank supplies kpc and radians and sigma
 // supplies H2 in solar masses per pc². Legacy fields only supply sigma.
@@ -536,10 +537,10 @@ export function emitStarClustersSubsystem(
         } else {
           const r = 0.15 + 2.4 * Math.sqrt(u1);
           const phi = 2 * Math.PI * u2;
-          x = r * Math.cos(phi) + 0.28 * (p.lopsidedM1 ?? 0);
+          x = r * Math.cos(phi);
           y = r * Math.sin(phi);
           z = evalYoungMidplaneZ(ctx, r, phi) + g2 * 0.035;
-          w = (0.5 + 2.2 * Math.pow(u0, 2.4)) * evalQuench(r);
+          w = (0.5 + 2.2 * Math.pow(u0, 2.4)) * evalQuench(r) * lopsidedWeight(ctx.asym, r, phi, ctx.asym?.kappaSf);
           logZ = -0.15 - 0.80 * (1.0 - smoothstep01(0.02, 0.18, p.bulge)) * (ctx.armsEff === 0 ? 1 : 0);
         }
       }

@@ -13,6 +13,10 @@ test('keeps the S5 dust lane dense without directional streaks', async ({ page }
     viewer.setGuiVisible(false);
     viewer.setPreset('spiral');
     viewer.setParams({ seed: 628 });
+    // Seeded arm phases and forks move the dust lanes: keep the registered
+    // observer between them, as the Sun is (dust-metrics observerPose).
+    const pose = viewer.observerPose({
+      flyPos: [1.88, -0.36, 0.018], flyQuat: [-0.5424252, -0.4484119, -0.4526484, 0.54755] });
     viewer.setObs({
       autoExposure: false,
       exposureProgram: 'Auto',
@@ -30,8 +34,8 @@ test('keeps the S5 dust lane dense without directional streaks', async ({ page }
       zoom: 1,
       baseScale256: 75.9375,
       panGal: [0, 0, 0],
-      flyPos: [1.88, -0.36, 0.018],
-      flyQuat: [-0.5424252, -0.4484119, -0.4526484, 0.54755],
+      flyPos: pose.flyPos,
+      flyQuat: pose.flyQuat,
       fovYDeg: 68,
       nearClip: 0.012,
       flyBankRad: 0,
@@ -108,14 +112,15 @@ test('keeps the S5 dust lane dense without directional streaks', async ({ page }
     };
   }, png.toString('base64'));
   // This pose looks at the galactic centre. Dust off the plane is now
-  // sheared along the flow and flattened, so dy > dx (1.24).
-  // The ESO/S. Brunier panorama (eso0932a, CC BY 4.0) reprojected to the
-  // same field gives 1.02 unblurred, dominated by resolved stars this
-  // view still lacks, and 1.21-1.35 once a 4 px blur removes them.
+  // sheared along the flow and flattened, so dy > dx (1.31 at the
+  // inter-arm observer pose). The ESO/S. Brunier panorama (eso0932a,
+  // CC BY 4.0) reprojected to the same field gives 1.02 unblurred,
+  // dominated by resolved stars this view still lacks, and 1.21-1.35
+  // once a 4 px blur removes them; the upper bound is that range.
   // Vertical columns give dy < dx; the lower bound is unchanged.
   console.log({ratio,extinction,contrast:centre/band});
   expect(ratio).toBeGreaterThanOrEqual(0.95);
-  expect(ratio).toBeLessThanOrEqual(1.3);
+  expect(ratio).toBeLessThanOrEqual(1.35);
   // At this 68 degree field the two strips span ±5.4 and ±1.1
   // degrees. Require an extended foreground as well as a denser
   // midplane. A thin opaque line cannot satisfy the broad median.

@@ -231,8 +231,11 @@ describe('gas-backed catalogue', () => {
     expect(flow.ridge[0]!.theta - flow.ridge[flow.ridge.length - 1]!.theta).toBeGreaterThan(Math.PI / 3);
   });
 
+  // The shock-front invariants below are checked on the symmetric disc:
+  // per-arm pitch profiles and the lopsided gas (scene/disc-asymmetry.ts)
+  // move fronts and thin one side, which the single-pitch probes ignore.
   it.each([1, -1] as const)('confines strong feather capture to the trailing side for winding %i', winding => {
-    const c = build({ ...p, bar: 0, winding }), gas = c.gas!;
+    const c = build({ ...p, bar: 0, winding, asymmetry: 0 }), gas = c.gas!;
     const sin = Math.sin(Math.atan(c.tanPitch));
     let captured = 0, upstream = 0;
     for (let r = 1.5; r < 6; r += .06) {
@@ -291,7 +294,7 @@ describe('gas-backed catalogue', () => {
   });
 
   it.each(['spiral', 'barred'] as const)('checks %s association across seeds and distances', name => {
-    const samples = [628, 1300, 1365, 3627, 4535, 1566, 715, 42].map(seed => association({ ...PRESETS[name], seed }));
+    const samples = [628, 1300, 1365, 3627, 4535, 1566, 715, 42].map(seed => association({ ...PRESETS[name], seed, asymmetry: 0 }));
     for (const [i, pc] of [150, 300, 500].entries()) {
       const median = (key: 'real' | 'control') => {
         const sorted = samples.map(s => s[key][i]!).sort((a, b) => a - b);
@@ -364,7 +367,7 @@ describe('gas-backed catalogue', () => {
   });
 
   it.each(['spiral', 'barred'] as const)('resolves curved, spaced %s feathers', name => {
-    const ctx = build(PRESETS[name]), gas = ctx.gas!, scale = gas.kpcPerUnit;
+    const ctx = build({ ...PRESETS[name], asymmetry: 0 }), gas = ctx.gas!, scale = gas.kpcPerUnit;
     const frame = featherFrame(ctx);
     const { splats } = emitGasFieldDust(gas, ctx.params.nDustEmit, 1);
     const molecular = splats.filter(s => s.phase === 'cloud' || s.phase === 'H2');
@@ -447,9 +450,11 @@ describe('gas-backed catalogue', () => {
   // ISM P1 moved packets: loose parcels take their shape and orientation
   // from shear by age (DESIGN.md R4), and the gas layer, H II regions and
   // young clusters follow one corrugated mid-plane (evalYoungMidplaneZ).
+  // Asymmetry is generative: lopsided gas, per-arm clumps and one warp
+  // shared by every component (scene/disc-asymmetry.ts).
   it.each([
-    ['spiral', '7bb9caf876a6147b38379387bcda6f46bdfe35273db5da7c27fd00071f8e59b6'],
-    ['barred', 'f78ce2e224b1f561f40e1072aa82250373ffcdd1517abb34016b82e3c575340b'],
+    ['spiral', 'd37fb170b7a1cd103f6f186a9bd8c617089761d1910b26748cb9282941286c05'],
+    ['barred', '13342b42f85aacb19e6cc525a6d9f598d6f9379a10788c8bed7f44b535a3a2c5'],
   ] as const)('replays all packed fields of the %s gas disc', (name, digest) => {
     const { splats: records } = generateProceduralSplats(PRESETS[name]);
     const splats = legacyCatalogueBytes(records);

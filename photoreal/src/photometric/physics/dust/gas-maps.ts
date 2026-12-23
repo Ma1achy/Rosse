@@ -12,6 +12,7 @@ import { cloudComponents, type Complex } from '../../subsystems/local-ism';
 import { namedClouds } from './named-clouds';
 import { dispersionHI, dispersionH2, verticalAt } from '../gas/vertical';
 import { evalSpiralKinematics, evalYoungMidplaneZ, spiralArmAngleAtR, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
+import { lopsidedWeight } from '../../scene/disc-asymmetry';
 
 export const GAS_MAP_R = 512;
 export const GAS_MAP_PHI = 512;
@@ -186,12 +187,14 @@ function rasterRows(gas: AnalyticDiscGas, ctx: GalaxyStructureContext,
         cold: a.cold.map((x, j) => wa * x + wb * b.cold[j]!) };
     }
     for (let j = 0; j < nPhi; j++) {
-      const o = 4 * (i * nPhi + j), h2 = w.H2[j]!, hi = row.atomic * w.HI[j]!, cold = w.cold[j]!;
+      const phi = 2 * Math.PI * (j + .5) / nPhi + offset;
+      const lop = lopsidedWeight(ctx.asym, r / t.kpcPerUnit, phi, ctx.asym?.kappaGas);
+      const o = 4 * (i * nPhi + j), h2 = lop * w.H2[j]!, hi = lop * row.atomic * w.HI[j]!, cold = w.cold[j]!;
       map[o] = row.diffuse * h2;
       map[o + 1] = cold * hi;
       map[o + 2] = (1 - cold) * p.warmDust * hi;
       map[o + 3] = row.lifted * h2;
-      aux[o] = evalYoungMidplaneZ(ctx, r / t.kpcPerUnit, 2 * Math.PI * (j + .5) / nPhi + offset);
+      aux[o] = evalYoungMidplaneZ(ctx, r / t.kpcPerUnit, phi);
       aux[o + 1] = row.ha * h2;
       aux[o + 2] = row.young * h2;
       aux[o + 3] = row.clumped * h2;

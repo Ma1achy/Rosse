@@ -4,6 +4,8 @@ import { startGoToPoint3D, stepFlyCamera, type CameraControlMode, type CameraSta
 import type { DebugOverlayConfig, ObsState, ProceduralGalaxyParams, SurveyPresetId } from '../photometric/types';
 import { type PerfMonitorSnapshot } from '../photometric/perf-monitor';
 import { type CorePresetId } from '../photometric/procedural';
+import { observerPose } from '../photometric/dust-metrics';
+import { buildGalaxyStructureContext } from '../photometric/subsystems/galaxy-field';
 import {
   PhotometricGalaxyRenderer,
   type BenchmarkSequenceResult,
@@ -49,6 +51,10 @@ export interface GalaxyViewerApi {
   setObs: (patch: Partial<ObsState>) => void;
   setCamera: (patch: Partial<CameraState>) => void;
   setCameraMode: (mode: CameraControlMode) => void;
+  /** A registered inside pose turned about the disc axis to sit between
+   * the current galaxy's drawn dust lanes (dust-metrics observerPose). */
+  observerPose: (pose: { flyPos: [number, number, number]; flyQuat: [number, number, number, number] }) =>
+    { flyPos: [number, number, number]; flyQuat: [number, number, number, number]; turn: number };
   setZoom: (zoom: number, panGal?: [number, number, number]) => void;
   setWavelengthUm: (centerUm: number) => void;
   setSurveyPreset: (preset: SurveyPresetId) => void;
@@ -245,6 +251,7 @@ export function installViewerApi(session: RendererSession, viewportRoot: HTMLEle
       syncModeUi();
     },
     setCameraMode: (m) => switchCameraMode(m),
+    observerPose: (pose) => observerPose(buildGalaxyStructureContext(params), pose),
     setZoom: (zm, pan) => {
       const lens=optics(camera,obs);
       session.setCamera(lens.adjustable ? {focalLength_mm:lens.relay*lens.focal*zm/camera.zoom} : {zoom:zm});

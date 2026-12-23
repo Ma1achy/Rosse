@@ -1,6 +1,7 @@
 import { VolumeKind } from '../types';
 import { MASS_NORMALIZATION, stellarML, discAge } from '../physics/galaxy-model';
 import { stellarLight } from '../scene/populations';
+import { lopsidedAt, lopsidedWeight } from '../scene/disc-asymmetry';
 import { SCENE_RD } from '../physics/units';
 import { randF32 } from '../../rosse-core/rng';
 import { STREAM_PHOTO_STELLAR, STREAM_PHOTO_VARIATION } from '../../rosse-core/streams';
@@ -580,9 +581,9 @@ export function emitDiffuseStellarSubsystem(
       const x2Unquenched = 1.0 - smoothstep01(0.05, 0.30, qRad);
 
       let wMaxSum = 0.0;
-      // The two apocentres need not be equally populated. Phase mixing
-      // weakens the handles without changing the bar luminosity.
-      const imbalance = mixing * .16 * Math.sin(ctx.arms[0]!.beat) * smoothstep01(0, .45, p.vary ?? .42);
+      // The two apocentres need not be equally populated: the shared
+      // bar-end asymmetry (scene/disc-asymmetry.ts, stellar-field.wgsl).
+      const imbalance = ctx.asym?.bar.ends ?? 0;
       const fAnsae = mix(.97, .68) * barVal * (0.5 + 0.5 * rawBulge);
       const coords = new Float32Array(nBarActive * 5);
       // The phase-mixed bar is smooth. Independent Poisson draws leave
@@ -668,12 +669,13 @@ export function emitDiffuseStellarSubsystem(
       for (let i = 0; i < nBarActive; i++) {
         const o = i * 5;
         const entrance = exactBudgetMode ? 1.0 : Math.min(Math.max(nBarEff - i, 0.0), 1.0);
+        // Low-mass discs can carry the bar off the nucleus.
         const lum = entrance * ((totBarLum * (coords[o + 4] ?? 1)) / denomBar);
         if (lum <= 1e-9) continue;
         discMass -= lum * stellarML(coords[o + 3]!, barLogZ) / totalStellarLum1e6LsunR;
         writer.population({
-          x: coords[o + 0] ?? 0,
-          y: coords[o + 1] ?? 0,
+          x: (coords[o + 0] ?? 0) + (ctx.asym?.bar.x ?? 0),
+          y: (coords[o + 1] ?? 0) + (ctx.asym?.bar.y ?? 0),
           z: coords[o + 2] ?? 0,
           lum1e6Lsun: lum,
           u0: coords[o + 3] ?? 9.7,
@@ -709,18 +711,23 @@ export function emitDiffuseStellarSubsystem(
       const isR1Perp = (seed & 1) === 0;
       const totRingLum = totalStellarLum1e6LsunR * wRing;
 
+      // Lopsided rings are brighter on one side, with the disc's m=1
+      // (pseudo-rings of lopsided discs; Comeron et al. 2014).
+      const r1 = ctx.asym?.ring ?? 0;
+      const ringPhase = lopsidedAt(ctx.asym, Math.max(p.ringR, .28))[1] - ctx.barAngleRad;
+      const side = (i: number) => r1 ? Math.exp(r1 * Math.cos(2 * Math.PI * randF32(seed, STREAM_PHOTO_STELLAR, ID_RING + i, 0) - ringPhase)) : 1;
       // Active entrance-weighted normalization so ring conserves 100.00% of `totRingLum`!
       let ringWActive = 0.0;
       for (let i = 0; i < nRingActive; i++) {
         const entrance = exactBudgetMode ? 1.0 : Math.min(Math.max(nRingEff - i, 0.0), 1.0);
-        ringWActive += entrance * slot(i);
+        ringWActive += entrance * slot(i) * side(i);
       }
       const denomRing = Math.max(ringWActive, 1e-12);
 
       for (let i = 0; i < nRingActive; i++) {
         const id = ID_RING + i;
         const entrance = exactBudgetMode ? 1.0 : Math.min(Math.max(nRingEff - i, 0.0), 1.0);
-        const lum = entrance * totRingLum * slot(i) / denomRing;
+        const lum = entrance * totRingLum * slot(i) * side(i) / denomRing;
         if (lum <= 1e-9) continue;
         const outer = !p.unrestricted && i % 3 === 2;
         const nucleus = !p.unrestricted && i % 9 === 1;
@@ -800,7 +807,6 @@ export function emitDiffuseStellarSubsystem(
     // thick (0) and spiral segment (1) lanes in the mass solve.
     const isField = (i: number) => field > 0 && i % 5 === 3;
     let fieldSum = 0, fieldMass = 0, dWSum = 0, thinMass = 0, thickMass = 0;
-    const lop = p.lopsidedM1 ?? 0;
     const vdi = p.clumpVdi ?? 0;
     const ram = Math.min(Math.max(p.ramPressure ?? 0, 0), 1.0);
 
@@ -837,11 +843,6 @@ export function emitDiffuseStellarSubsystem(
     // Shorter azimuthal wavelengths lose more contrast to smoothing.
     const multi = smoothstep01(2, 3, p.arms);
     const shock = trapping + (1 - trapping) * (.48 + .38 * multi) * focus * (1 - .8 * ctx.wFlocc);
-    // A coherent m=1 response in the underlying disc, distinct from
-    // the editable radial distortion. Grow towards the outer disc
-    // (Rix & Zaritsky 1995). Normalize each light pool after weighting.
-    const m1 = wave * (1 - .55 * multi) * smoothstep01(0, .55, p.vary ?? .42)
-      * (.19 + .11 * randF32(seed, STREAM_PHOTO_VARIATION, 59, 1));
     const direction = ctx.arms[0]!.beat;
     // Reuse the exact angular residuals for the broad and narrow wakes.
     const residuals: number[] = [];
@@ -939,11 +940,6 @@ export function emitDiffuseStellarSubsystem(
           const gap = smoothstep01(-.25, .8, Math.sin(19 * distance + phase)
             + .45 * Math.sin(33 * distance - phase));
           const occupancy = smoothstep01(-.8, .75, packets);
-          // In an asymmetric disc the recurrent shocks also lose phase
-          // coherence between launch and the outer envelope. Move the
-          // associations with their parent stream, including bright knots.
-          const drift = trapping * Math.min(1, lop * 3) * smoothstep01(.05, .4, distance);
-          phi += drift * (.21 * Math.sin(17 * distance + phase) + .13 * scatter);
           const disperse = outerStream * gap * (1 - knot);
           width *= 1 + 1.4 * disperse + .7 * loss;
           phi += .16 * disperse * scatter;
@@ -954,10 +950,6 @@ export function emitDiffuseStellarSubsystem(
         }
         r = originalR + focus * (r - originalR);
         phi = originalPhi + focus * (phi - originalPhi);
-      }
-
-      if (lop > 0) {
-        r *= 1.0 + lop * 0.42 * Math.tanh(r) * Math.cos(phi - 0.6);
       }
 
       const gZ = boxMullerF32(
@@ -1089,16 +1081,10 @@ export function emitDiffuseStellarSubsystem(
           (1 - smoothstep01(.78, 1.26, r / Math.max(.25, p.barLen)));
         normW *= 1 - (isField(i) ? .99 : .39) * swept;
       }
-      if (!isPureIrregular && m1 > 0) {
-        const phase = phi - direction;
-        const response = Math.sin(phase) + .36 * Math.sin(3 * phase - ctx.winding * 7 * r);
-        normW *= 1 - m1 * smoothstep01(.65, 2.25, r / SCENE_RD) * response;
-      }
-      // A displaced outer disc crowds orbits on one side. Apply
-      // the same dipole to packets and field before mass normalization.
-      if (lop > 0 && !isPureIrregular) {
-        const tide = Math.min(1, lop) * smoothstep01(1.3, 2.9, r / SCENE_RD);
-        normW *= 1 + tide * (segment ? .98 : .68) * Math.cos(phi - .6);
+      // The shared lopsided outer disc (scene/disc-asymmetry.ts), stronger
+      // in the young segments. Normalised with each light pool below.
+      if (!isPureIrregular && ctx.asym) {
+        normW *= lopsidedWeight(ctx.asym, r, phi, segment ? ctx.asym.kappaSf : 1);
       }
       let ml: number;
       if (isField(i)) {

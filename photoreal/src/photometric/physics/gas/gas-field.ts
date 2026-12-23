@@ -10,6 +10,7 @@ import { dustToGas, KAPPA_D, oh12 } from './metallicity';
 import { leroyPressure } from './pressure';
 import { atomicColumn, molecularColumn, type GasProfiles } from './profiles';
 import { solveVertical, verticalAt } from './vertical';
+import { lopsidedWeight } from '../../scene/disc-asymmetry';
 import {
   buildGalaxyStructureContext, evalSpurPoint, ringSpurs, evalYoungMidplaneZ, evalSpiralKinematics,
   evalFlocculentResponse, smoothstep01, spiralArmAngleAtR, type GalaxyStructureContext,
@@ -563,6 +564,14 @@ function mixedPattern(patterns: ReturnType<typeof armPatterns>, model: GalaxyPot
     const log = .3 * z + .12 * Math.max(0, z - 1.5) ** 2;
     HI[j]! *= Math.exp(.45 * log);
     H2[j]! *= Math.exp(log);
+  }
+  // The outer disc is lopsided in its gas too (van Eymeren et al. 2011).
+  // Normalising afterwards keeps each phase integral on the ring.
+  const asym = first.ctx.asym;
+  if (asym) for (let j = 0; j < bins; j++) {
+    const w = lopsidedWeight(asym, r / model.kpcPerUnit, turn * (j + .5) / bins, asym.kappaGas);
+    HI[j]! *= w;
+    H2[j]! *= w;
   }
   normalise(HI);
   normalise(H2);

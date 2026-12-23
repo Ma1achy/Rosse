@@ -1,4 +1,5 @@
 import { AnalyticDiscGas } from '../physics/gas/gas-field';
+import { armPitchPhase, armRow, completeArmTables, discAsymmetry, lopsidedWeight, warpHeight, type DiscAsymmetry } from '../scene/disc-asymmetry';
 import { galaxyInput, USE_D1_DUST, USE_GAS_FIELD, USE_GALAXY_POTENTIAL } from '../physics/galaxy-model';
 import { GalaxyPotential, sampleTable } from '../physics/potential';
 import { MYR_PER_KPC_PER_KMS, SCENE_RD } from '../physics/units';
@@ -149,6 +150,8 @@ export function barWindingCpu(pRad: number, u: number, wBar = 1.0): number {
 }
 
 export interface GalaxyStructureContext {
+  /** Seeded departures from symmetry shared by every component (scene/disc-asymmetry.ts). */
+  asym?: DiscAsymmetry;
   /** Population sites already transported by independent progenitor maps. */
   placedPopulations?: boolean;
   // The LOD worker has its own URL. Carry the scene's dust choice with it.
@@ -329,6 +332,12 @@ export function buildGalaxyStructureContext(params: ProceduralGalaxyParams, isol
     ? potential.findResonances(potential.omegaSpiral).cr[0]! / scale
     : legacyCr;
   const omegaPattern = potential?.omegaSpiral ?? 1.0 / Math.hypot(rCorotation, rCoreRot);
+  const warpAngleRad = ((params.warpAngleDeg ?? 25) * Math.PI) / 180;
+  // R25 is about 3.9 scale lengths in the molecular model.
+  const r25 = model.profiles ? model.profiles.r25 / scale : 3.9 * SCENE_RD;
+  // Interacting discs take their asymmetry from the tidal model.
+  const asym = !isolated ? undefined : discAsymmetry(params, { armsEff, arms: params.arms, wBar, wFlocc, tanPitch, winding, r25,
+    kpcPerUnit: scale, warpAngleRad });
 
   const arms: ArmVariation[] = [];
   const nA = Math.max(1, armsEff);
@@ -435,6 +444,7 @@ export function buildGalaxyStructureContext(params: ProceduralGalaxyParams, isol
   }
 
   const ctxObj: GalaxyStructureContext = {
+    ...(asym ? { asym } : {}),
     useDustColumn: USE_D1_DUST || !!model.profiles || USE_GALAXY_POTENTIAL,
     gas: null,
     // A settled gas layer can orbit a spheroid. The stellar arm weight
@@ -449,7 +459,7 @@ export function buildGalaxyStructureContext(params: ProceduralGalaxyParams, isol
     winding,
     tanPitch,
     barAngleRad: (params.barAngleDeg * Math.PI) / 180,
-    warpAngleRad: ((params.warpAngleDeg ?? 25) * Math.PI) / 180,
+    warpAngleRad,
     ramAngleRad: ((params.ramAngleDeg ?? 135) * Math.PI) / 180,
     wBar,
     wEllip,
@@ -467,6 +477,21 @@ export function buildGalaxyStructureContext(params: ProceduralGalaxyParams, isol
     corrugation: corrugation(seed, model.profiles ? gasPriors.corrugationPc : 0, gasPriors.corrugationKpc),
     anchors: [],
   };
+
+  // Arm strength, extent and clumps follow the final arm phases. The
+  // host arms begin where stellar-field.wgsl starts them.
+  // Forks take the ridge slots the primary arms leave free (stellar-volume.ts).
+  if (asym) completeArmTables(asym, params, .12 + wBar * (params.barLen - .12), tanPitch, scale,
+    (k, r) => spiralArmAngleAtR(ctxObj, k, r),
+    armBranches.map(br => ({ parent: br.parentArmIdx, rFork: br.rFork, rMax: br.rMax,
+      rel: br.amp / Math.max(1e-6, arms[br.parentArmIdx]?.amp ?? 1) })),
+    (b, r) => evalArmBranchAngleAtR(ctxObj, armBranches[b]!, r),
+    8 - Math.ceil(Math.min(8, Math.max(0, params.arms))));
+  // Feathers and branches are as strong as their parent arm where they leave it.
+  if (asym) {
+    for (const sp of spurs) sp.amp *= armRow(asym.arms[sp.armIdx]?.amp, sp.r0);
+    for (const br of armBranches) br.amp *= armRow(asym.arms[br.parentArmIdx]?.amp, br.rFork);
+  }
 
   // Store launch phases once rather than evaluating the same packets
   // thousands of times in the stellar, dust and nebular response kernels.
@@ -529,9 +554,14 @@ export function buildGalaxyStructureContext(params: ProceduralGalaxyParams, isol
         const along = width * (randF32(seed, STREAM_PHOTO_VARIATION, id, 0) - .5) * 3;
         const across = width * (randF32(seed, STREAM_PHOTO_VARIATION, id, 1) - .5);
         const rShock = Math.max(.08, radius + along * Math.sin(pitchRad) + across);
-        hubs.push({rShock, phiShock: phi + winding * along * Math.cos(pitchRad) / radius,
+        const phiShock = phi + winding * along * Math.cos(pitchRad) / radius;
+        // Clustered complexes along each arm, more on the heavy side.
+        const arm = asym?.arms[k];
+        const clustered = asym ? lopsidedWeight(asym, rShock, phiShock, asym.kappaSf)
+          * (scattered ? 1 : armRow(arm?.amp, rShock) * armRow(arm?.seg, rShock) * armRow(arm?.sites, rShock)) : 1;
+        hubs.push({rShock, phiShock,
           tangentAngle: tang, radius: width * .45, gmaScale: width, armIdx: k,
-          isSpurOrBranch: scattered, massWeight: mass * (.2 + u(7 + j))});
+          isSpurOrBranch: scattered, massWeight: mass * (.2 + u(7 + j)) * clustered});
       }
     }
 
@@ -718,7 +748,7 @@ export const LOCAL_DISC_KPC = 1.1;
 /** Mid-plane of the gas layer and of the stars it forms: the warp plus the corrugation. */
 export function evalYoungMidplaneZ(ctx: GalaxyStructureContext, r: number, phi: number): number {
   const x = r * Math.cos(phi), y = r * Math.sin(phi);
-  const background = evalDiscWarpZ(ctx, r, phi) + evalCorrugationZ(ctx, x, y);
+  const background = warpHeight(ctx.asym, r, phi, true) + evalCorrugationZ(ctx, x, y);
   const strength = ctx.params.localBubble ?? 0;
   if (!(strength > 0)) return background;
   const k = ctx.units.kpcPerUnit;
@@ -741,16 +771,9 @@ export function evalYoungMidplaneZ(ctx: GalaxyStructureContext, r: number, phi: 
   return background + w * (z / (1000 * k) - background);
 }
 
+/** Old-star midplane: the one shared warp (Garcia-Ruiz et al. 2002, Briggs 1990). */
 export function evalDiscWarpZ(ctx: GalaxyStructureContext, r: number, phi: number): number {
-  const wStr = ctx.params.warpStrength ?? 0;
-  // Garcia-Ruiz et al. 2002 (astro-ph/0207112), Briggs 1990.
-  // Anchor the existing shared warp to the optical edge. Using the
-  // old scene radius here bends the *inner* disc in high-spin systems.
-  const start = ctx.warpStart ?? 1.25;
-  if (wStr <= 1e-4 || r <= start) return 0;
-  const dr = r - start;
-  const amp = (wStr * (dr * dr)) / (1.0 + 0.45 * dr * dr);
-  return amp * Math.sin(phi - ctx.warpAngleRad);
+  return warpHeight(ctx.asym, r, phi);
 }
 
 /**
@@ -783,13 +806,10 @@ export function spiralArmAngleAtR(
   const d = Math.max(0, u - .075);
   const shear = smoothstep01(.55, .92, ctx.params.bar) * 2.35 * d * d / (.23 + d);
   const tip = barTipAngle(ctx, armK);
-  // A one-sided tidal distortion changes the winding of opposing
-  // streams in opposite directions. Use the radial distortion axis
-  // of the disc and leave both the tip position and tangent intact.
-  const lop = ctx.params.lopsidedM1 ?? 0;
-  const drift = lop ? .85 * lop * Math.cos(tip - .6) * smoothstep01(0, .72, u) : 0;
+  // Each arm has its own pitch profile: an offset, a trend and kinks.
+  const profile = armPitchPhase(ctx.asym?.arms[armK % ctx.arms.length], u);
   return tip + phaseShiftRad + ctx.winding *
-    (base + shear + ramp * (av.phase + phase - .016 * t) + drift);
+    (base + shear + ramp * (av.phase + phase - .016 * t) + profile);
 
 }
 
@@ -904,9 +924,11 @@ export function evalSpiralPotentialResponse(
     const av = ctx.arms[k]!;
     const dPhi = residuals?.[k] ?? (((phi - spiralArmAngleAtR(ctx, k, r)) %
       (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI);
-    const outerGate = Math.exp(-Math.max(r - av.rMax, 0) * 1.25);
+    const outerGate = Math.exp(-Math.max(r - av.rMax, 0) * 1.25) * armRow(ctx.asym?.arms[k]?.amp, r)
+      * armRow(ctx.asym?.arms[k]?.seg, r);
+    const dPhiW = dPhi / armRow(ctx.asym?.arms[k]?.widths, r);
     const segMod = 1.0 + 0.24 * Math.sin(2.8 * Math.log(Math.max(r, 0.2)) + av.wigglePhase);
-    const resp = av.amp * segMod * outerGate * Math.exp(-0.5 * (dPhi / sigPhiOld) ** 2);
+    const resp = av.amp * segMod * outerGate * Math.exp(-0.5 * (dPhiW / sigPhiOld) ** 2);
     if (resp > best) best = resp;
   }
   for (let b = 0; b < ctx.armBranches.length; b++) {
@@ -951,7 +973,10 @@ export function evalSpiralResponse(
     if (residuals) residuals[k] = dPhi;
     // Asymmetric density-wave shock profile: steeper on inner concave upstream side (chi * dPhi > 0)
     if (dPhi * chi > 0) dPhi *= 1.42;
-    const outerGate = Math.exp(-Math.max(r - av.rMax, 0) * 1.4);
+    const outerGate = Math.exp(-Math.max(r - av.rMax, 0) * 1.4) * armRow(ctx.asym?.arms[k]?.amp, r)
+      * armRow(ctx.asym?.arms[k]?.seg, r);
+    // The ridge widens and narrows along the arm with the stellar one.
+    dPhi /= armRow(ctx.asym?.arms[k]?.widths, r);
     const segMod = 1 + (.23 + .43 * smoothstep01(.95, 1.6, r)) * Math.sin(4.6 * Math.log(Math.max(r, .18)) + av.beat);
     const resp = av.amp * segMod * outerGate * Math.exp(-0.5 * (dPhi / sigPhi) ** 2);
     if (resp > bestRidge) {
@@ -1115,4 +1140,36 @@ export function ringSpurs(ctx: GalaxyStructureContext, r: number, phase: number)
     }
     return best * grand * innerGate;
   };
+}
+
+/**
+ * Azimuth nearest `az` at radius r that keeps an observer off the dust
+ * lanes, at least `clearance` lane half-widths from every lane and fork
+ * (the dust ridge of stellar-field.wgsl arms()), as the Sun sits between
+ * the Sagittarius and Perseus arms. Seeded arm phases and forks
+ * (scene/disc-asymmetry.ts) move the lanes; registered inside poses follow
+ * them instead of landing in one.
+ */
+export function interarmAzimuth(ctx: GalaxyStructureContext, r: number, az: number, clearance = 2.5) {
+  const m = Math.min(ctx.params.arms, ctx.armsEff);
+  if (!(m >= 1) || ctx.params.armStrength <= 1e-3) return az;
+  const delta = evalSpiralKinematics(ctx, Math.max(.01, r)).dustPhaseRad;
+  // Half width at half maximum of (1 - |dphi| / pi)^(4.2 / width).
+  const half = Math.PI * Math.LN2 * Math.max(ctx.params.armWidth, .06) / 4.2;
+  const lanes: [number, number][] = [];
+  for (let k = 0; k < Math.ceil(m); k++) {
+    lanes.push([spiralArmAngleAtR(ctx, k, r) + delta, half * armRow(ctx.asym?.arms[k]?.widths, r)]);
+  }
+  for (const b of ctx.asym?.branches ?? []) {
+    if (armRow(b.amp, r) > .1) lanes.push([armRow(b.phase, r) + delta, half * armRow(b.widths, r)]);
+  }
+  const margin = (phi: number) => Math.min(...lanes.map(([t, w]) =>
+    Math.abs(Math.atan2(Math.sin(phi - t), Math.cos(phi - t))) / (clearance * w)));
+  let best = az, bestMargin = margin(az);
+  for (let i = 0; i <= 314; i++) for (const sign of [1, -1]) {
+    const phi = az + sign * i * .01, g = margin(phi);
+    if (g >= 1) return phi;
+    if (g > bestMargin) { best = phi; bestMargin = g; }
+  }
+  return best;
 }

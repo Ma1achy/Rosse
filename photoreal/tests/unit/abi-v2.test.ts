@@ -17,11 +17,13 @@ vi.mock('../../src/photometric/physics/galaxy-model', async original => ({
 describe('ABI v2', () => {
   // Independent v1 decode of the mass-conserving stellar catalogue. All 15 non-population words in order,
   // then class, component, provenance, flags, archetype and level as little-endian u32s.
+  // Rebased when asymmetry became shared density weights (scene/disc-asymmetry.ts)
+  // instead of a catalogue dipole, shifted rings and an unbalanced bar.
   it.each([
-    ['spiral', 8860, 'ec63a9dbec7e46a40b2145a6d4568d736633f1b3b37b1ce4c5df2d288e04c4e8'],
-    ['barred', 9708, 'eec45e581d12942692c85dcbf499ca551147678e8af3869bfd345c0b74c3746b'],
+    ['spiral', 8815, '99430c539dadfb9af8f9d620743269dc0565a3033bdbbde0806add089704c1c1'],
+    ['barred', 9349, 'ffc6b2c8df7ba514cdbe3cc024795ba58171f3859412c521fde92ef430b56bde'],
     ['elliptical', 782, 'da9daf76c313301aa59cb893a022d60ed2078e72081804aa74a222f4858e2e26'],
-    ['antennae_merger', 8918, 'be7cea2e3f479af29ec075fe312f1576e2e592c6240704680f2bb4797f262f95'],
+    ['antennae_merger', 8918, '32bbaa45ec484c6fed6e528e2d69a7098689674a1be0e4d4a2c0055fdc710297'],
   ] as const)('preserves every decoded %s field', (name, n, hash) => {
     const { splats: records, count } = generateProceduralSplats(PRESETS[name]);
     const splats = legacyCatalogueBytes(records);

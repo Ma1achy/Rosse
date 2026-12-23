@@ -13,6 +13,7 @@ import { columnArea } from './subsystems/fractal-dust';
 import {
   evalSpiralKinematics,
   evalSpiralResponse,
+  interarmAzimuth,
   type GalaxyStructureContext,
 } from './subsystems/galaxy-field';
 import {
@@ -382,9 +383,12 @@ function percentile(values: number[], p: number) {
 }
 
 // The registered S5 uses the spiral preset. Preserve its solar azimuth
-// while moving to the physical observer and aiming at the centre.
-export function solarCamera(scale: number) {
-  const az = Math.atan2(-.36, 1.88), x = Math.cos(az), y = Math.sin(az);
+// while moving to the physical observer and aiming at the centre; with a
+// host model, keep the observer between the drawn dust lanes.
+export function solarCamera(scale: number, ctx?: GalaxyStructureContext) {
+  const r = params.sunR / scale;
+  const az0 = Math.atan2(-.36, 1.88);
+  const az = ctx ? interarmAzimuth(ctx, r, az0) : az0, x = Math.cos(az), y = Math.sin(az);
   const elevation = Math.atan2(params.sunZ, params.sunR), c = Math.cos(elevation), s = Math.sin(elevation);
   const flyPos: [number, number, number] = [x * params.sunR / scale, y * params.sunR / scale, params.sunZ / scale];
   return { flyPos, flyQuat: mat3ToQuat(new Float32Array([-y, x, 0, -x*s, -y*s, c, x*c, y*c, s])) };
@@ -523,4 +527,27 @@ export function gasMetrics(scene: GeneratedSplatBuffers, cat = catalogueMetrics(
     irClosure: ir / scene.absorbedBol1e6Lsun, absorbed: scene.absorbedBol1e6Lsun,
     profile, mfArm, mfIa, provenance: keys.filter(k => provenance(k).gate === 'soft'),
   };
+}
+
+/** Turn a registered inside pose about the disc axis onto the nearest
+ * inter-arm azimuth at its radius (interarmAzimuth), keeping its height
+ * and its view relative to the centre. */
+export function observerPose(ctx: GalaxyStructureContext, pose: { flyPos: [number, number, number]; flyQuat: [number, number, number, number] }) {
+  const [x, y, z] = pose.flyPos;
+  const az = Math.atan2(y, x), turn = interarmAzimuth(ctx, Math.hypot(x, y), az) - az;
+  const c = Math.cos(turn), s = Math.sin(turn);
+  // Row-major rotation of [x, y, z, w], the inverse of mat3ToQuat.
+  const [qx, qy, qz, qw] = pose.flyQuat;
+  const m = [
+    1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy - qz * qw), 2 * (qx * qz + qy * qw),
+    2 * (qx * qy + qz * qw), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz - qx * qw),
+    2 * (qx * qz - qy * qw), 2 * (qy * qz + qx * qw), 1 - 2 * (qx * qx + qy * qy)];
+  // Rows are the camera axes in the galaxy frame; turn each about z.
+  const rows = new Float32Array(9);
+  for (let i = 0; i < 3; i++) {
+    const ax = m[3 * i]!, ay = m[3 * i + 1]!;
+    rows.set([c * ax - s * ay, s * ax + c * ay, m[3 * i + 2]!], 3 * i);
+  }
+  return { flyPos: [c * x - s * y, s * x + c * y, z] as [number, number, number],
+    flyQuat: [...mat3ToQuat(rows)] as [number, number, number, number], turn };
 }

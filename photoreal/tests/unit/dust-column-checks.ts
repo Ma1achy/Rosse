@@ -24,7 +24,7 @@ camera.flyPos = [1.88, -0.36, 0.018];
 camera.flyQuat = [-0.5424252, -0.4484119, -0.4526484, 0.54755];
 camera.fovYDeg = 68;
 camera.nearClip = 0.012;
-if (USE_GAS_FIELD) Object.assign(camera, solarCamera(scene.structureCtx.units.kpcPerUnit));
+if (USE_GAS_FIELD) Object.assign(camera, solarCamera(scene.structureCtx.units.kpcPerUnit, scene.structureCtx));
 
 type Cloud = {
   x: number;

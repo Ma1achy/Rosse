@@ -15,12 +15,12 @@ const controls = {
   ring: .02, outerRing: .02, ringR: .02, nuclearRing: .02, nuclearBar: .02,
   bpPseudobulge: .02, thick: .005, stellarMixing: .02, discBreakRadius: .04, discBreak: .05, stellarTimeMyr: .25,
   warpStrength: .02, warpAngleDeg: 1, lopsidedM1: .01, isophoteTwistDeg: 1,
-  boxyA4: .002, coreBreak: .01, quenchRadius: .02, clumpVdi: .02,
+  boxyA4: .002, coreBreak: .01, quenchRadius: .02, clumpVdi: .02, asymmetry: .02,
   polarTiltDeg: 1, ramAngleDeg: 1, companions: .02,
 } satisfies Partial<Record<keyof ProceduralGalaxyParams, number>>;
 const host = { ...PRESETS.spiral, bar: .58, barWidth: .12, armWidth: .14, kpcPerUnit: 6, ring: .41, outerRing: .27, nuclearRing: .4,
   nuclearBar: .35, warpStrength: .32, gasFraction: .23, vary: .63, polarRing: .13,
-  stellarMixing: .82, discBreakRadius: 2.45, discBreak: .2, warpAngleDeg: 25, ramAngleDeg: 135, polarTiltDeg: 84, ramPressure: .12, companions: .3, enableFractalDust: false, enableHiiNebulae: false };
+  stellarMixing: .82, asymmetry: 1, discBreakRadius: 2.45, discBreak: .2, warpAngleDeg: 25, ramAngleDeg: 135, polarTiltDeg: 84, ramPressure: .12, companions: .3, enableFractalDust: false, enableHiiNebulae: false };
 
 function catalogue(p: ProceduralGalaxyParams) {
   const {splats: f} = generateProceduralSplats(p);
@@ -233,10 +233,11 @@ it('keeps the spiral near the Bell et al. diet Salpeter relation at g-r = 0.6', 
 });
 
 it('builds a coherent outer m=1 response outside the narrow arm streams', () => {
-  const p = {...PRESETS.barred, enableFractalDust: false};
-  function amplitude(vary: number) {
+  // The shared lopsided disc (scene/disc-asymmetry.ts) weights the catalogue.
+  const p = {...PRESETS.barred, enableFractalDust: false, asymmetry: 0};
+  function amplitude(lopsidedM1: number) {
     let re = 0, im = 0, total = 0;
-    for (const [key, point] of catalogue({...p, vary})) {
+    for (const [key, point] of catalogue({...p, lopsidedM1})) {
       if (Math.floor(key / 1e7) !== SplatComponent.DISC || key % 5 === 1) continue;
       const r = Math.hypot(point[0]!, point[1]!);
       if (r < 2 * .55 || r > 3.5 * .55) continue;
@@ -246,7 +247,7 @@ it('builds a coherent outer m=1 response outside the narrow arm streams', () => 
     }
     return 2 * Math.hypot(re, im) / total;
   }
-  expect(amplitude(.55)).toBeGreaterThan(amplitude(0) + .08);
+  expect(amplitude(.4)).toBeGreaterThan(amplitude(0) + .08);
 });
 
 it('depletes the unresolved young field inside a strong bar and populates both hooks', () => {

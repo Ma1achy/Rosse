@@ -20,6 +20,7 @@ import {
 } from './galaxy-field';
 import { emitStarClustersSubsystem, type ObRootDonor } from './star-clusters';
 import { SplatBufferWriter } from './writer';
+import { lopsidedWeight } from '../scene/disc-asymmetry';
 
 function emitIonisedGas(writer: SplatBufferWriter, ctx: GalaxyStructureContext, count: number,
   light: number, activity: number, exact: boolean, donors?: readonly ObRootDonor[]) {
@@ -583,12 +584,13 @@ export function emitHiiNebulaeSubsystem(
       } else {
         const r = 0.12 + 2.25 * Math.sqrt(u1);
         const phi = 2.0 * Math.PI * u2;
-        x = r * Math.cos(phi) + 0.32 * (p.lopsidedM1 ?? 0);
+        x = r * Math.cos(phi);
         y = r * Math.sin(phi);
         z = evalYoungMidplaneZ(ctx, r, phi) + g2 * 0.024;
         const irrBoost = Math.max(vdi, p.irregularMode ?? 0);
         size = (0.012 + 0.030 * Math.pow(uPareto, 2.1)) * (1.0 + 0.75 * irrBoost);
-        weight = (0.35 + 2.8 * Math.pow(uPareto, 2.8)) * (1.0 + 1.4 * irrBoost) * evalQuench(r);
+        weight = (0.35 + 2.8 * Math.pow(uPareto, 2.8)) * (1.0 + 1.4 * irrBoost) * evalQuench(r)
+          * lopsidedWeight(ctx.asym, r, phi, ctx.asym?.kappaSf);
         q = quatFromTangentAndNormal(-Math.sin(phi), Math.cos(phi), 0);
         logZ = -0.15 - 0.80 * (1.0 - smoothstep01(0.02, 0.18, p.bulge)) * (ctx.armsEff === 0 ? 1 : 0);
       }
