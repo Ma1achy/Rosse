@@ -49,7 +49,7 @@ impl Lamp {
     pub fn xy(&self, i: usize) -> f32 { (i as f32 + 0.5 - 0.5 * self.n as f32) * self.cell }
     #[inline(always)] pub fn corners(&self, x: f32, y: f32, z: f32) -> ([usize; 8], [f32; 8]) {
         let h = 0.5 * self.n as f32; let m = self.n as f32 - 1.001; let gx = (x / self.cell + h - 0.5).clamp(0., m); let gy = (y / self.cell + h - 0.5).clamp(0., m); let gz = crate::findz(&self.inv, self.z0, self.dzi, z).clamp(0., self.nz as f32 - 1.001);
-        let (i, j, k) = (gx as usize, gy as usize, gz as usize); let e = |t: f32| 0.35 * t + 0.65 * t * t * (3. - 2. * t); let (a, b, c) = (e(gx - i as f32), e(gy - j as f32), e(gz - k as f32)); let o = (j * self.n + i) * self.nz + k; let (sx, sy) = (self.nz, self.n * self.nz);
+        let (i, j, k) = (gx as usize, gy as usize, gz as usize); let e = |t: f32| 0.35 * t + 0.65 * t * t * (3. - 2. * t); let (a, b, c) = (e(gx - i as f32), e(gy - j as f32), gz - k as f32); let o = (j * self.n + i) * self.nz + k; let (sx, sy) = (self.nz, self.n * self.nz);
         ([o, o + 1, o + sx, o + sx + 1, o + sy, o + sy + 1, o + sy + sx, o + sy + sx + 1], [(1. - a) * (1. - b) * (1. - c), (1. - a) * (1. - b) * c, a * (1. - b) * (1. - c), a * (1. - b) * c, (1. - a) * b * (1. - c), (1. - a) * b * c, a * b * (1. - c), a * b * c])
     }
     #[inline(always)] pub fn mix(a: &[V], c: &([usize; 8], [f32; 8])) -> V { let mut o = Z; for q in 0..8 { let v = &a[c.0[q]]; let w = c.1[q]; for b in 0..8 { o[b] += w * v[b] } } o }

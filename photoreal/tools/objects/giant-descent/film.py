@@ -31,7 +31,7 @@ def label(img, s, z):
     for i, q in enumerate((pt, tt, zt)): d.text((25, img.shape[0] - 92 + 23 * i + 1), q, font=ft, fill=(0, 0, 0)); d.text((24, img.shape[0] - 92 + 23 * i), q, font=ft, fill=(225, 225, 225))
     return np.array(im)
 def frame(s, i, E, out, q=1.5):
-    t = i / FPS; spp = 3 if t < 9 else 2 if t < 14.5 or t > 24.5 else 1; X = draw(s, t, W, H, spp, q, seed=i); im = SC.develop(X, float(np.interp(t, *E))); SC.save(f'{out}/p{i:04d}.png', im)
+    t = i / FPS; spp = 2 if t < 8.5 or t > 25 else 1; X = draw(s, t, W, H, spp, q, seed=i); im = SC.develop(X, float(np.interp(t, *E))); SC.save(f'{out}/p{i:04d}.png', im)
 def join(out, s):
     """Two films from one set of frames: plain, and with pressure, temperature and height in the corner."""
     from PIL import Image
