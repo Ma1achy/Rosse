@@ -30,15 +30,18 @@ ELS = [("O", 0, (.35, .75, 1.)), ("Ne", 1, (.4, 1., .9)), ("Mg", 2, (.6, 1., .4)
 def element_map(name, k, c, title): a = load(f"{RAW}/{name}.f32", 17)[..., k:k + 1]; im = a / max(np.quantile(a, .985), 1e-30) * np.array(c); return label(film(glare(im, .06), 1.6), title)
 def half(im):
     h, w = im.shape[0] // 2 * 2, im.shape[1] // 2 * 2; im = im[:h, :w]; return .25 * (im[::2, ::2] + im[1::2, ::2] + im[::2, 1::2] + im[1::2, 1::2])
+names = {"cassiopeia": "Core collapse, 340 years", "old_cc": "Core collapse, 2500 years", "tycho": "Type Ia, 430 years", "old_ia": "Type Ia, 2200 years"}
+def small(x): return half(x) if x.shape[0] > 1000 else x
+def sheet(n):
+    if n in names:
+        row = []
+        for m in ("xray", "visible", "infrared"): im = remnant(n, m); save(f"{OUT}/{n}-{m}.png", im); row.append(label(small(im), f"{names[n]}: {'X-ray' if m == 'xray' else m}"))
+        save(f"{OUT}/{n}-elements.png", tile([[small(element_map(n, k, c, e)) for e, k, c in ELS[i:i + 4]] for i in (0, 4)])); return n, row
+    for m in ("visible", "narrow", "infrared"): save(f"{OUT}/{n}-{m}.png", nebula(n + "-after", m))
+    save(f"{OUT}/{n}-before-after.png", tile([[label(small(nebula(f"{n}-{b}", m)), f"{m}, {b}") for m in ("visible", "narrow", "infrared")] for b in ("before", "after")]))
+    a = load(f"{RAW}/{n}-after.f32", len(LINES) + 1); pick = [(k, l) for k, l in enumerate(LINES) if k in (0, 1, 3, 4, 5, 6, 10, 13)]
+    save(f"{OUT}/{n}-lines.png", tile([[label(small(film(glare(a[..., k:k + 1] / max(np.quantile(a[..., k], .985), 1e-30) * np.full(3, .9), .06), 1.5)), l[0]) for k, l in pick[i:i + 4]] for i in (0, 4)])); return n, None
 if __name__ == "__main__":
-    small = (lambda x: half(x)) if load(f"{RAW}/tycho.f32", 17).shape[0] > 1000 else (lambda x: x)
-    names = {"cassiopeia": "Core collapse, 340 years", "old_cc": "Core collapse, 2500 years", "tycho": "Type Ia, 430 years", "old_ia": "Type Ia, 2200 years"}
-    for n, t in names.items():
-        for m in ("visible", "xray", "infrared"): save(f"{OUT}/{n}-{m}.png", remnant(n, m))
-        save(f"{OUT}/{n}-elements.png", tile([[small(element_map(n, k, c, e)) for e, k, c in ELS[i:i + 4]] for i in (0, 4)]))
-    save(f"{OUT}/ages.png", tile([[label(small(remnant(n, m)), f"{t}: {'X-ray' if m == 'xray' else m}") for n, t in names.items()] for m in ("xray", "visible", "infrared")]))
-    for n in ("carbon", "nitrogen"):
-        for m in ("visible", "narrow", "infrared"): save(f"{OUT}/{n}-{m}.png", nebula(n + "-after", m))
-        save(f"{OUT}/{n}-before-after.png", tile([[label(small(nebula(f"{n}-{b}", m)), f"{m}, {b}") for m in ("visible", "narrow", "infrared")] for b in ("before", "after")]))
-        a = load(f"{RAW}/{n}-after.f32", len(LINES) + 1); pick = [(k, l) for k, l in enumerate(LINES) if k in (0, 1, 3, 4, 5, 6, 10, 13)]
-        save(f"{OUT}/{n}-lines.png", tile([[label(small(film(glare(a[..., k:k + 1] / max(np.quantile(a[..., k], .985), 1e-30) * np.array(np.ones(3) * .9), .06), 1.5)), l[0]) for k, l in pick[i:i + 4]] for i in (0, 4)]))
+    from multiprocessing import Pool
+    with Pool(3) as p: rows = dict(p.imap(sheet, list(names) + ["carbon", "nitrogen"]))
+    save(f"{OUT}/ages.png", tile([[rows[n][k] for n in names] for k in range(3)]))

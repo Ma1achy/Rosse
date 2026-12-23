@@ -187,3 +187,8 @@ SECONDHAND through search extracts, arXiv numbers: 2005.11372, 2112.12600 (Milky
 PRIOR: Asplund+2021; Osterbrock & Ferland 2006; Lotz 1967; Seaton 1959; Burgess 1965; Kingdon & Ferland 1996; Truelove & McKee 1999; Woosley & Weaver 1995; Iwamoto+1999; Weinberg+2019; Griffith+2019; Bisterzo+2014; Jenkins 2009; Wyman+2013.
 
 **Downloads to ask for:** network access to arxiv.org; CHIANTI or PyNeb atomic data; the VICE or NuGrid yield tables; Karakas & Lugaro surface tables; Hwang & Laming Cas A masses.
+
+## 8. Report
+
+- **Pictures:** light comes only from the solver's tables, on marched volumes. Three rounds, not the five asked for picture-led jobs, and no close-up views beyond the full-size frames. Relative strength of the display channels in the remnant views is set for legibility, not measured; so are the X-ray and infrared colours. Knot light in the visible remnant views follows the oxygen, sulphur and argon present, not a shock solution.
+- **Weakest points:** every table is from memory; star blocking is estimated; [Ne III], [S IV] and planetary [S III] are off by 2-3 against the benchmarks; the source basis is tested on gas made from itself; no thick-disc branch; several rare object types are missing (section 4).
