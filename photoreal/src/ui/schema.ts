@@ -1,3 +1,5 @@
+import { holeAhead, holeDistance, HOLE_MASS } from '../photometric/observer/fall';
+import { OBSERVER_OFF, type ObserverState } from '../photometric/observer/state';
 import { optics } from '../rosse-core/optical-zoom';
 import { exposureLimits, shutter } from '../photometric/observe/exposure';
 import { incidentStop } from '../photometric/imax-meter';
@@ -571,6 +573,23 @@ export function createSchema(session: RendererSession, actions: {
   c('freeZeroGFly', 'Free roll', {read: () => !!camera.freeZeroGFly});
   o('motionBlurStrength', 'Motion blur', {range: [0, 1, .05], kind: 'artistic'});
   add('lock', 'Lock pointer', {transient: true, action: actions.togglePointerLock, caption: () => document.pointerLockElement ? 'Release pointer' : 'Lock pointer'});
+  section = 'Relativity';
+  defaults = {};
+  const seen = () => obs.observer ?? OBSERVER_OFF;
+  const setSeen = (patch: Partial<ObserverState>) => session.setObs({observer: {...seen(), ...patch}});
+  add('beta', 'Speed', {range: [0, .999, .001], unit: 'c', read: () => seen().beta, write: v => setSeen({beta: Number(v)}),
+    help: 'Speed against the stars, where the camera looks. Shows nothing until one of the effects below is on.'});
+  const effect = (id: 'direction' | 'colour' | 'brightness' | 'delay', label: string, help: string) =>
+    add(`seen_${id}`, label, {range: [0, 1, .01], read: () => seen()[id], write: v => setSeen({[id]: Number(v)}), help});
+  effect('direction', 'Direction shift', 'The sky crowds towards the direction of flight.');
+  effect('colour', 'Colour shift', 'Every source is read at the wavelength that arrives shifted, from its own spectrum.');
+  effect('brightness', 'Brightness change', 'Brighter ahead, darker behind. The exposure follows.');
+  effect('delay', 'Light delay', 'A moving hole is seen where its light left it. Things at rest look the same.');
+  add('hole', 'Black hole ahead', {read: () => !!seen().hole,
+    write: v => setSeen({hole: v ? holeAhead(camera, HOLE_MASS, 30) : null}), help: 'Bends the light of everything behind it.'});
+  add('holeDistance', 'Distance', {range: [.2, 100000, .01], logarithmic: true, unit: 'GM/c²', visibleWhen: () => !!seen().hole, requires: 'hole',
+    read: () => { const h = seen().hole; return h ? holeDistance(camera, h) : 30; },
+    write: v => setSeen({hole: holeAhead(camera, HOLE_MASS, Number(v))}), help: 'From the hole, in its own masses. The horizon is at 2.'});
   section = 'Viewpoints';
   defaults = {};
   const views = viewpoints(session, actions.switchCameraMode);
