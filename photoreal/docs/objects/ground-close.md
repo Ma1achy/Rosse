@@ -145,13 +145,13 @@ Not built as kinds of their own: peat, laterite soil, volcanic ash falls, firn, 
 | No repeats | neighbour pairs of the lattice over 2.1 km | none alike in 4.8 million |
 | | near pairs that share a shape on the beach, and lie the same way at the same size | 9 of 4177. Shapes **are** shared: 6 to 12 a kind and size |
 | Same colour at every level | mean brightness of six places at 2 cm to 1.5 m a sample | 0 to 6 % spread. It was 33 % before two faults were found, below |
-| | each of the 34 kinds from 0.2 mm to 30 cm a sample | all but two within 9 %; lunar breccia 14 %, laterite 11 % |
+| | each of the 34 kinds from 0.2 mm to 30 cm a sample | all but two within 10 %; lunar breccia 18 %, laterite 11 % |
 | Stones touch | gap to whatever carries a piece, on the ground as drawn, four places | worst 3 % of the width |
 | Nothing hangs | blocks of the crag held by others; no piece past the edge of the ground | 1 of 303 blocks poorly held; none past the edge |
 | No curtains | steps of 0.2 mm across four places | at most 7 in 60 000 steeper than 14 |
 | Shape | how round by area: fresh, half carried, far | 0.74, 0.78, 0.83 |
 | Columns | sides in the cooling net | 71 % six, 16 % five, 13 % seven |
-| Closed bodies | open edges over all kinds | none worth counting (under 0.5 %) |
+| Closed bodies | open edges over all kinds | none, in all 34 kinds |
 
 **What the colour test found.** Stones drawn as bumps covered 30 % less ground than the same stones as solids, so they would shrink at the change. Cracks grew wider with the pixel but not fainter, so far ground went dark. Overlap of crowded stones was missing from the far mean. All three are cured.
 
