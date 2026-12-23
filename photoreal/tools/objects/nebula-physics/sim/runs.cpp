@@ -80,7 +80,7 @@ static int pillar(const string& out, const char* fld) {
 #pragma omp parallel for collapse(2)
   for (int k = 0; k < nz; k++) for (int j = 0; j < ny; j++) for (int i = 0; i < nx; i++) { size_t o = g.at(i, j, k); double x = g.pos(i), n = n0 * std::exp(dl[o]) * (x > gap ? 1 : thin); g.set(o, n, 0, 0, 0, n * cn * cn, 0); }
   int S = arg("shots", 5), shot = 0;
-  while (true) { float dt = g.dtMax(.3f); double secs = dt * PC / 1e5;
+  while (true) { float dt = .42f * g.dx / (.42f * g.dx / g.dtMax(.42f) + 1.1f * float(ci)); /* gas lit in this step is not yet warm */ double secs = dt * PC / 1e5;
 #pragma omp parallel for collapse(2)
     for (int k = 0; k < nz; k++) for (int j = 0; j < ny; j++) { double f = F; for (int i = 0; i < nx; i++) { size_t o = g.at(i, j, k); double n = g.q[RHO][o], x = std::min(1.f, std::max(0.f, g.q[TR][o] / g.q[RHO][o])); double want = (1 - x) * n * dxcm / secs + aB * n * n * dxcm; if (want <= f) { x = 1; f -= want; } else { double hold = aB * n * n * x * x * dxcm; double z = f - hold; x = std::min(1., std::max(0., x + z * secs / (n * dxcm))); f = 0; } g.q[TR][o] = x * n; double c2 = cn * cn + (ci * ci - cn * cn) * x; g.setPressure(o, n * c2); } }
     g.advance(dt); if (g.t >= end * (shot + 1) / S) { g.save(out + "." + std::to_string(shot) + ".bin", {RHO, MX, MY, TR}); printf("%s shot %d step %ld t %.3f Myr wall %.0f\n", out.c_str(), shot, g.step, g.t * MYR, omp_get_wtime() - WALL0); fflush(stdout); if (++shot >= S) break; } if (omp_get_wtime() - WALL0 > arg("wall", 1500)) break; }

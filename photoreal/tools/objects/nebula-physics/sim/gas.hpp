@@ -91,7 +91,7 @@ struct Gas {
             // HLL
             const float a = std::min(SL, 0.f), z = std::max(SR, 0.f), id = 1 / (z - a);
             auto hll = [&](float UL, float FL, float UR, float FR) { return (z * FL - a * FR + a * z * (UR - UL)) * id; };
-            const float hr = hll(rL, rL * uL, rR, rR * uR); const bool strong = S[i - 1][l] + S[i][l] > .5f;
+            const float hr = hll(rL, rL * uL, rR, rR * uR); const bool strong = S[i - 1][l] + S[i][l] > .5f || !(pS > 0.f && rs > 0.f);
             const float f0 = strong ? hr : fr; F[0][i][l] = f0;
             F[1][i][l] = strong ? hll(rL * uL, rL * uL * uL + pL, rR * uR, rR * uR * uR + pR) : fp;
             F[2][i][l] = strong ? hll(rL * vL, rL * uL * vL, rR * vR, rR * uR * vR) : fr * vK; F[3][i][l] = strong ? hll(rL * wL, rL * uL * wL, rR * wR, rR * uR * wR) : fr * wK;
