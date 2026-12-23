@@ -1,7 +1,7 @@
 """Error against work, from curves.sh: rms brightness error in % by region of four places, averaged. python3 curves.py [OUT.png]"""
 import sys, re, numpy as np, score as Q
 from PIL import Image, ImageDraw
-regs = ['lit side', 'shaded side', 'silver lining', 'backlit body', 'twilight', 'fog from inside']
+regs = ['lit side', 'shaded side', 'core', 'twilight', 'fog from inside']
 import os, shutil
 def err(tag):
     e = []

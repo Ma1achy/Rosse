@@ -73,12 +73,50 @@ So nine numbers would be the next step if four are not enough; it costs 2.2 time
 ## 5. Bake-off
 @@BAKE
 ## 6. Effects, all from the same transport
-@@EFFECTS
+
+| Effect | Cause in the model | Shown |
+|---|---|---|
+| Colour in shaded cloud from sky, ground, sea | light entering cells from outside and from the ground | `storm-side`, `field` |
+| Red and purple light climbing clouds after sunset | sunlight table by height, haze layers of the air record | `sunset`, clip |
+| Earth's shadow, pink belt | the same table | `belt` |
+| Shafts, soft edges | stored star depth in the air's light; soft by the cell and by uneven haze, not yet by the sun's own width | `shafts` |
+| Rays meeting opposite the sun | the same; **no picture shows them** | - |
+| Cloud shadow on haze and ground | same block | `field`, `shafts` |
+| Bright and dark fog | grid in flat cells | `valley-fog`, `fog-inside`, `fog-sunward` |
+| Glow round the sun through thin cloud | table of small bends | `halo`, `fog-inside` |
+| Halo, 22 and 46 degrees | rays through hexagonal prisms of five shapes, 37 % smooth | `halo`; peak at 22.2 and 46.2 degrees, unasked |
+| Corona, iridescence | even small drops (5 um) in the same table | `corona` |
+| Glory | drops of 9 um | `glory`, faint |
+| Rainbow | drop table for rain exists; **no rain in these scenes** | - |
+| Airglow | planet-air's shells, added for the eye | code; `limb` |
+| Town light on cloud, lava | light given off by the ground, off by default | `city` |
+| Light over the limb | the air's own depth and the lens | `limb` |
+| Moonlight | the moon as a beam | bench only |
+| Lightning from inside | light starting in cells | `flash` |
+| Sundogs, arcs | need crystals lying flat, so a table with one more angle | not done |
+
 ## 7. Pictures and rounds
 @@PICS
 ## 8. Cost
 @@COST
 ## 9. What we must build
-@@BUILD
+
+Paths under `photoreal/src/`. No second tree, no separate renderer: the grid is a set of small volumes that the one march reads, keyed by body and cell like the pages of the clouds.
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|---|
+| Light blocks | reference `sky-light/src/grid.rs`; shader `gpu/sweep.wgsl`, equal to it | hills in the shader, coarse correction, blocks that scroll with the eye, a pass spread over frames | densities, air tables | 20 bytes a cell: 10.5 MB a block | section 8 | whenever cloud, fog or haze is near | next rows | two blocks, axes only / nine numbers a cell |
+| Scaled medium | `grid.rs: medium` | compute pass from the cloud primitive (`shaders/photometric/volume/vt-sample.wgsl`) | shapes | 8 bytes a cell | 8 density reads a half cell, when shapes change | same | `planet-clouds` | 1 read / 8 |
+| Star depth | `grid.rs: shade`; light groups in `vt-sample.wgsl:338, 350` | one plane from the one before instead of a march | medium | RG16F at half cells: 16.8 MB a block | 4.2 M points, 2 reads each | same | medium | whole cells / half cells |
+| Table of small bends | `phase.rs: table` | two textures 256 x 24, RGBA16F, for each kind of particle | drop size, crystal mix | 98 kB each | 1 read a sample | always | - | - |
+| Sky and edge light | `grid.rs: outside, cloudless` | 400 rays a height on the CPU when the star moves half a degree | air tables | 24 x 32 x 16 B | about 13,000 rays | same | `planet-air` tables | - |
+| Reads in cloud | `grid.rs: smooth_read` | light times scattering stored beside scattering | blocks | in the blocks | 8 fetches of each texture a cloud sample | near thick cloud | blocks | 1 filtered fetch, with faint steps / 8 |
+| Lightning | sparks in `field.rs` | a coarse block of its own for the flash | channel from `planet-clouds` | 1.3 MB | four passes of 65,000 cells in a flash frame | night, storms | blocks | - |
+| Ground light | `Ground::glow` | map of lamps or lava | `planet-lava`, a preset | in the land pages | none extra | night | land | - |
+
+**Build order**: 1 star depth and table of small bends in the present cloud march (largest gain for the least work); 2 one light block, sweep over frames; 3 coarse correction and nesting; 4 hills and ground light; 5 lightning; 6 ice kinds.
+
+**What a change of band redoes:** the medium's scaling, the tables and the light, not the shapes. Thermal bands need light given off by cloud, which the source term allows and nobody has filled in.
+
 ## 10. What still gives it away
 @@AWAY
