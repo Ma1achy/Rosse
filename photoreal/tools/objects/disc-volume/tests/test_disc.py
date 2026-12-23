@@ -103,6 +103,15 @@ class Turbulence(unittest.TestCase):
             for c in np.ndindex(2, 2, 2): w = np.prod([fade(f[n]) if c[n] else 1 - fade(f[n]) for n in range(3)]); o += w * np.dot(G[S._hash(i + c[0], (j + c[1]) % ny, k + c[2], 5) & 15], f - c)
             self.assertAlmostEqual(S.noise(x, y, z, ny, 5), o * S.SCALE, 9)
 
+    def test_stored_pattern_keeps_the_light(self):
+        """The stored pattern against the noise it stands for: alike in shape, and hot spots, seen and unseen, carry the same mean light within 12%."""
+        s = X.Scene(M.Disc(**__import__('shots').HERO), nr=48, npn=64, nq=16, light=False); s.store(nz=9, nr=512, npn=512, fine=4); g = np.random.default_rng(0); W = np.empty((4, 4)); a, b = np.zeros(10), np.zeros(10)
+        for foot in (.003, .01, .02):
+            q = []
+            for lr, ph, z in zip(np.log(g.uniform(8, 40, 5000)), g.uniform(0, 2 * np.pi, 5000), g.uniform(-2, 2, 5000)):
+                S.fields(lr, ph, z * .07, s.t, s.F, foot, W, a); X.stored(*s.map, lr, ph, z, z * .07, s.t, s.F2, foot, W, b); q.append([(.55 * o[2] - .45 * o[0] + .7 * o[1], o[3]) for o in (a, b)])
+            q = np.array(q); L = np.exp(2.5 * q[..., 0] + 3.1 * q[..., 1]).mean(0); like = np.corrcoef(q[:, 0, 0], q[:, 1, 0])[0, 1]; print('filter', foot, 'light', (L[1] / L[0]).round(3), 'likeness', like.round(2)); self.assertLess(abs(L[1] / L[0] - 1), .12); self.assertGreater(like, .75)
+
     def test_smooth_in_time_and_seamless(self):
         W = np.empty((4, 4)); o = np.empty(4)
         def f(t, p): S.fields(3., p, .1, t, self.F, 0., W, o); return o[0]

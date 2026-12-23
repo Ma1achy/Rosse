@@ -51,11 +51,11 @@ def tops(U, Q, dr, tau=1e-4):
     return np.array(o, np.float32)
 
 
-NOMAP = np.zeros((1, 1, 1, 1, 4), np.float32), np.zeros(16)
+NOMAP = np.zeros((1, 1, 1, 1, 4), np.float32), np.zeros(28)
 
 
 # MK: 0 ln r of the first row, 1 of the last, 2 time of the map, 3 shear of its columns, 4 heights reach from -this to +this H, 5 azimuth cell, 6 turns the gas on for the light delay, 8-10 likeness of neighbouring heights,
-# 11-13 the eye, 14 its clock (0: no eye, the whole map is of the moment MK[2])
+# 11-13 the eye, 14 its clock (0: no eye, the whole map is of the moment MK[2]), 16-27 share of the variance too fine to see, for pixel / r from 5e-4 to 0.2
 @njit(**FM)
 def when(MK, lr, phi):
     """The moment at which light seen now left this place of the midplane: flat path plus the usual logarithm for the hole's own delay.
@@ -76,6 +76,15 @@ def lay(R, lr0, dlr, F, MK, nz, nr, npn):
                 ph = (j + .5) * 2 * math.pi / npn - MK[3] * (lr - MK[0]); SW.fields(lr, ph, q * H, when(MK, lr, ph), F, max(.45 * dr, 1e-9), W, o)
                 for b in range(4): M[k, i, j, b] = o[b]
     return M
+
+
+@njit(**FM)
+def unseen(R, lr0, dlr, F, lr1, t, n=400):
+    """The table MK[16:28]: mean over places of the share of variance lost at each filter size."""
+    T = np.zeros(12); W = np.empty((4, 4)); o = np.empty(10)
+    for i in range(12):
+        for k in range(n): lr = lr0 + (lr1 - lr0) * (.25 + .6 * ((k * .618034) % 1.0)); SW.fields(lr, 2 * math.pi * ((k * .754878) % 1.0), .1 * ((k * .569840) % 1.0), t, F, 5e-4 * 400.**(i / 11), W, o); T[i] += o[3] / n
+    return T
 
 
 def halve(M):
@@ -106,7 +115,8 @@ def stored(MP, MK, lr, phi, q, zr, t, F, foot, W, o):
             for b in range(4): o[b] += wz * ((A[i, j, b] * (1 - y) + A[i, J, b] * y) * (1 - x) + (A[i + 1, j, b] * (1 - y) + A[i + 1, J, b] * y) * x)
     for b in range(3): o[b] /= math.sqrt(1 - 2 * fz * (1 - fz) * (1 - MK[8 + b]))      # a blend of two unlike heights has less contrast than either: give it back, or the disc loses light
     if F[22] > 0:                             # the fine octaves on top: calm and torn lanes come from the stored large ones
-        a0, a1, a2, a3 = o[0], o[1], o[2], o[3]; SW.fields(lr, phi, zr, t, F, foot, W, o); g = math.exp(F[15] * a2 - F[15] * F[15]); o[0] = a0 + g * o[0]; o[1] = a1 + g * o[1]; o[2] = a2; o[3] = max(a3 - o[3], 0.0)
+        a0, a1, a2, a3 = o[0], o[1], o[2], o[3]; SW.fields(lr, phi, zr, t, F, foot, W, o); g = math.exp(F[15] * a2 - F[15] * F[15]); o[0] = a0 + g * o[0]; o[1] = a1 + g * o[1]; o[2] = a2
+    x = min(max((math.log(max(foot, 5e-4)) - math.log(5e-4)) / math.log(400.) * 11, 0.0), 10.999); i = int(x); x -= i; o[3] = MK[16 + i] * (1 - x) + MK[17 + i] * x     # it feeds the light of unseen hot spots: read off the map it came out short, and a third of the light was lost
 
 
 @njit(**FM)
@@ -440,7 +450,7 @@ class Scene:
     def store(s, nz=4, nr=1024, npn=1024, reach=2.5, shear=5., delay=0., turn=1., fine=5, eye=None):
         """Store the pattern as it is `delay` after the scene's time; the march then reads it instead of the noise.
         eye: where it is seen from; each cell is then laid as it was when its light left (use this near the hole)."""
-        MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., *((0., 0., 0., 0.) if eye is None else (*eye, s.t + np.linalg.norm(eye))), 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
+        MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., *((0., 0., 0., 0.) if eye is None else (*eye, s.t + np.linalg.norm(eye))), 0., *unseen(s.d.R, s.d.lr0, s.dlr, s.F, s.d.lr1, s.t)]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
 
     def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False, touch=.05, todo=None):
         import scene as SC
