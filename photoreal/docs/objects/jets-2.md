@@ -91,3 +91,62 @@ First column of each pair: young star; second: bent tail. `cost-settings.png` sh
 **Build order.** 1 stored-flow primitive with one library piece, linear reads. 2 eight-bit coding, block map, step by pixel size. 3 hand-over to points. 4 starlight and disc shadow. 5 radio pieces. 6 background solver (hydro first). 7 lit gas.
 
 **Books.** A jet's light is the energy its gas loses, so it is taken from the source's wind power; radio light likewise from jet power. Nothing is added to the parent.
+
+## 7. Target list, marked against our own pictures
+
+| # | Feature (review, section 5) | Shown? |
+|---|---|---|
+| 1 | fronts of unlike size and shape | yes, `youngstar-2`, `clip-young` |
+| 2 | thin hydrogen edge ahead of wider sulphur | yes in `youngstar-3`; edges are 1–2 cells, thicker than real |
+| 3 | bright spots where sheets cross | yes, `front-1` |
+| 4 | beam narrower than its fronts, broken, bent | yes; **too wide right at the star** |
+| 5 | wide faint old wings, open behind | yes, `youngstar-2` |
+| 6 | cavity walls lit and shocked | shocked yes; lit only faintly |
+| 7 | disc shadow, soft edges | yes |
+| 8 | hot spot, sharp outside | yes, `double-1`, `-2` |
+| 9 | backflow round the jet | yes |
+| 10 | threads few, long, unequal | yes; the thinnest are ~2 cells, 0.3 kpc |
+| 11 | colour by age | yes |
+| 12 | shocked shell in X-rays | yes; the sides of the shell leave the box |
+| 13 | two jets to one ribbon | partly: tears into strands, rarely joins inside the box |
+| 14 | flaring, meandering plume | see round 9 |
+| 15 | visible jet narrower than radio | yes, `m87-1`, `-2` |
+| 16 | cones of strands, half-shade | yes, `litcone-2` |
+| 17 | ten seeds, ten objects | yes |
+| 18 | gas visibly moves and merges | yes, both films |
+
+## 8. Would a person pick ours as the fake at once?
+
+No photograph could be opened here, so this is against memory (PRIOR) and published descriptions.
+
+| View | Verdict | What gives it away |
+|---|---|---|
+| Young star, whole and middle | no, not at once | beam starts as a blunt plug instead of a point; the two sides are too alike; nothing else in the field (no dark cloud, no other young stars) |
+| One front | no | slightly soft: one cell is ~5 pixels |
+| Double | no | beam brighter and wider than in most real sources; no thin threads across the lobe under 2 cells |
+| Bent tail | no | – |
+| M87-like | perhaps | gaps between knots too empty; first knot too large |
+| Lit gas | lines: no; with starlight: **yes** | starlight is smooth grey fog, no star clusters or arms |
+| Slow plumes | **yes, before round 9** | bright caps where nature fades |
+
+## 9. Weakest points
+
+1. **No outside paper or photograph was opened.** All comparisons need repeating by someone who can.
+2. Beams are Newtonian. Wrong in detail at the head of fast jets; the inlet's density and speed are tuned for the look within plausible ranges.
+3. Cooling layers are held at about one cell; line shares by temperature are rounded (±50%). Ionisation is not followed.
+4. The share of shining gas (6% before a shock) is a recipe. It decides how bright beams are against lobes.
+5. The outer fifth to half of the box is faded by hand where the flow reaches it; wider boxes are the honest cure.
+6. Field in the young-star runs is left out.
+7. Detail on carried labels helps galaxy gas but not jets.
+8. Nothing ran on a graphics card. Reads are counted; no frame time is known.
+9. The solver kernel is C++ called from Python, a step away from the Python-or-TypeScript rule: the same loop in NumPy would be far slower, and the pictures need 10¹⁰ cell-steps.
+
+**Next pass should try:** a fine box round the star joined to the wide one; relativistic flow; star clusters and arms behind the lit gas; field in young stars; a first compute-shader solve of the hydro part.
+
+## 10. Code
+
+`flow.cpp`, `flow.py` solver · `scenes.py` set-ups and seeds · `run.py` one run to a snapshot · `march.cpp`, `march.py` rays · `yso.py`, `radio.py`, `lit.py` light · `develop.py` camera · `detail.py` carried detail · `closed.py` closed forms · `cost.py` counts · `views.py`, `seeds.py`, `clip.py` pictures and films · `tests/` 15 tests: `python3 -m unittest discover tests`, about 10 s. Needs NumPy, Pillow, a C++17 compiler; ffmpeg for films. Built binaries go to a private folder in the system's temporary directory.
+
+## 11. Downloads to ask for
+
+Access to arxiv.org, esahubble.org, esawebb.org and nasa.gov. Then: Hubble frames of HH 34, 47, 111 as FITS; VLA maps of Cygnus A and Hercules A; MeerKAT map of a bent tail.
