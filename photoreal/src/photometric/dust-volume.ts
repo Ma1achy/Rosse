@@ -15,7 +15,7 @@ import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
 import { lightLayers, LAYER_PEAK_WORDS, LAYER_SPECTRA_WORDS, MAX_LIGHT_LAYERS } from './light-layers';
 import { VtHost, type VtSceneInput } from './volume/host';
-import { CLOSURE_DEFAULTS, ClosurePages, closurePipes, usable, type ClosurePipes } from './volume/closure';
+import { CLOSURE_DEFAULTS, closureOptions, ClosurePages, closurePipes, usable, type ClosurePipes } from './volume/closure';
 
 export const DV_N = 128;
 export const DV_NZ = 64;
@@ -98,10 +98,7 @@ function defaultKernelSplit(): boolean {
   return new URLSearchParams(location.search).get('kernelSplit') !== '0';
 }
 /** ?closure=1 or 0 sets closure pages; a JSON object sets their options. */
-function closureQuery(): Partial<typeof CLOSURE_DEFAULTS> {
-  const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('closure');
-  return !q ? {} : q.startsWith('{') ? { on: true, ...JSON.parse(q) } : { on: q !== '0' };
-}
+const closureQuery = () => closureOptions(typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('closure'));
 /** Star map texels a side (stellar-source.wgsl SS_MAP). */
 export const SS_MAP = 1024;
 /** Catalogue slices of the spectra pass (stellar-spectra.wgsl SLICES). */
@@ -258,11 +255,6 @@ export class DustVolume {
   vtCount = false;
   /** The stellar grid has deposited at least once (its regions light the tree). */
   private radiationValid = false;
-  /**
-   * The raster reads `half`. The first tent writes the one-sample mean
-   * there directly. Phase one consumes it and writes `mean`. Later phases
-   * read `mean` and write `half` before saving the updated mean.
-   */
   /** Pages a moving distant camera reads instead of marching. With `on` false the planes and the march are as without them. */
   closure = { ...CLOSURE_DEFAULTS, ...closureQuery() };
   private pages: ClosurePages | null = null;
@@ -277,6 +269,11 @@ export class DustVolume {
   /** The raster shows planes read from a page until the still camera's mean is whole. */
   private paged = false;
   get closureStats() { return this.pages && { ...this.pages.stats, bytes: this.pages.bytes }; }
+  /**
+   * The raster reads `half`, or with pages the planes `publish` copies it to. The first tent writes the one-sample mean
+   * there directly. Phase one consumes it and writes `mean`. Later phases
+   * read `mean` and write `half` before saving the updated mean.
+   */
   private half: GPUTexture[] = [];
   private mean: GPUTexture[] = [];
   /**
@@ -296,8 +293,11 @@ export class DustVolume {
   private accFrames = 0;
   /** Display frames since the march inputs last changed. */
   private stillFrames = 0;
-  /** After pages: share of the mean of n + 1 still samples in the picture, the rest is the page's. */
-  settle = { tent: false, share: Array.from({ length: DV_ACC_FRAMES - 1 }, (_, n) => (n + 1) / (n + 2)) };
+  /**
+   * After pages: share of the mean of n + 1 still samples in the picture, the rest is the page's. Where the mix errs least
+   * against the settled still, the smallest of three views (tools/closure-cache/stop.js, share.mjs).
+   */
+  settle: readonly number[] = [0.32, 0.57, 0.74, 0.8, 0.86, 0.89, 0.93, 0.93, 0.94, 0.95, 0.96, 0.97, 0.98, 0.98, 0.99];
   /** Readback captures and snapshots run every accumulated frame in one frame. */
   converge = false;
   /** A per-filter (uncached) march ran since the last cached one. */
@@ -867,13 +867,14 @@ export class DustVolume {
     u[24] = DV_LEVELS;
     u[25] = enabled && (vol[15] ?? 0) > 0 ? 1 : 0;
     u[26] = 1;
-    // The star map's half-size: the outermost stellar level's xy half-span.
+    // The star map's half-size, and the radius the starlight ends inside: the
+    // outermost stellar level's xy half-span.
     u[27] = (DV_N / 2) * u[(DV_LEVELS - 1) * 4 + 3]!;
-    if (u[27] !== this.mapHalf) { this.mapHalf = u[27]!; this.mapDirty = true; }
-    if (this.armContext !== ctx) {
+    if (this.armContext !== ctx || u[27] !== this.mapHalf) {
+      this.mapHalf = u[27]!;
       this.armContext = ctx;
       this.markInputsChanged();
-      this.pattern = stellarPattern(ctx); this.stellarModels=[];
+      this.pattern = stellarPattern(ctx, this.mapHalf); this.stellarModels=[];
       this.mapDirty = true;
     }
     u.set(this.pattern, 28);
@@ -889,7 +890,7 @@ export class DustVolume {
       if(g && systems.length>1){
         u[27]=8;
         for(let l=0;l<DV_LEVELS;l++)u[4*l+3]=16/DV_N/2**(DV_LEVELS-1-l);
-        u.set(this.stellarModels[i]??=stellarPattern(g.ctx),28);
+        u.set(this.stellarModels[i]??=stellarPattern(g.ctx,u[27]),28);
       }
       queue.writeBuffer(this.clipBuf!,i*u.byteLength,u);
     }
@@ -1280,7 +1281,7 @@ export class DustVolume {
       // result even across submit boundaries, then leaves the mean in place.
       const settle = this.pages && this.paged && !layers && j === this.lastFrame && j < DV_ACC_FRAMES - 1;
       if (j === 0) {
-        if (settle) this.pages!.settle(enc, this.camera!, this.obsNow!, this.settle.share[0]!);
+        if (settle) this.pages!.settle(enc, this.camera!, this.obsNow!, this.settle[0]!);
         continue;
       }
       if (j > 1) {
@@ -1289,13 +1290,9 @@ export class DustVolume {
         }
       }
       if (settle) {
-        // The page hides the grain a partial mean shows raw, so the tent, which would blur it, is not needed.
-        if (this.settle.tent) {
-          const t = enc.beginComputePass();
-          this.tent(t);
-          t.end();
-        } else if (j === 1) this.mean.forEach((t, i) => enc.copyTextureToTexture({ texture: t }, { texture: this.half[i]! }, [this.halfW, this.halfH, 1]));
-        this.pages!.settle(enc, this.camera!, this.obsNow!, this.settle.share[j]!);
+        // Mixed with the page, the partial mean errs less raw than through the tent.
+        if (j === 1) this.mean.forEach((t, i) => enc.copyTextureToTexture({ texture: t }, { texture: this.half[i]! }, [this.halfW, this.halfH, 1]));
+        this.pages!.settle(enc, this.camera!, this.obsNow!, this.settle[j]!);
       } else if (j === this.lastFrame && j < DV_ACC_FRAMES - 1) {
         const t = enc.beginComputePass();
         this.tent(t);
