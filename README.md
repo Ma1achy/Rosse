@@ -8,7 +8,7 @@ Made by `photoreal/tools/objects/planet-atmospheres/sheets.py` on `cloud/planet-
 - `jupiter-globe`, `jupiter-spot`: bands, festoons, the Great Red Spot and its wake. The bright band layout is from known jets; the eddies are not drawn, they come from tracing the wind.
 - `jupiter-bands`: one weather field in visible, ultraviolet, a methane band and 5 um heat (false colour for the last three; the 5 um panel is a simple cloud-gap model).
 - `saturn-hexagon`, `neptune-globe`.
-- `family`: eight planets from gas, haze and ground alone, without weather. Haze colours were adjusted to measured albedos.
+- `family`: eight planets from gas, haze and ground alone, without weather. Haze colours were adjusted to measured albedos. Titan's haze reaches past its frame.
 
 **Middle and near**
 - `hurricane-orbit`: marched 3D cloud from 410 km up.
