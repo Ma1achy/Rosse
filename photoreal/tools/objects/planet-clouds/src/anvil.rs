@@ -15,7 +15,7 @@ pub fn anvil(al: f32, ac: f32, a: f32, len: f32, seed: u32, tx: f32) -> Ice {
     // the fringe downwind is drawn out into threads; against the wind it is firm
     let e = 1.0 - far + 0.20 * fib * down * smooth(0.45, 1.0, far); let body = smooth(0.0, mix(0.20, 0.55, down), e);
     let t = 60.0 * (-(rho / (0.62 * a)).powi(2)).exp() + body * (15.0 * (-rho / (1.7 * a)).exp() + 7.0 * (-(al.max(0.0) / (0.55 * len))).exp()) * (0.50 * fib * (0.25 + 0.75 * down)).exp();
-    let ring = 0.11 * (rho * 0.95 - 1.5).sin() * (-rho / 16.0).exp() * smooth(0.45 * a, 0.9 * a, rho) * (1.0 - smooth(0.7, 2.2, tx)); let knob = if tx < 1.5 { 0.20 * n(al / 3.1, ac / 3.1, 3.0) + 0.11 * n(al / 1.4, ac / 1.4, 13.0) } else { 0.0 } * (1.0 - 0.75 * down);
+    let ring = 0.11 * (rho * 0.95 - 1.5).sin() * (-rho / 16.0).exp() * smooth(0.45 * a, 0.9 * a, rho) * (1.0 - smooth(0.7, 2.2, tx)); let knob = if tx < 1.5 { 0.20 * n(al / 3.1, ac / 3.1, 3.0) + 0.11 * n(al / 1.4, ac / 1.4, 13.0) } else { 0.0 } * (0.12 + 0.88 * (-(rho / (0.55 * a)).powi(2)).exp()) * (1.0 - 0.6 * down);
     let top = -0.55 * smooth(0.5, 1.05, far) + 0.75 * (-(rho / (0.34 * a)).powi(2)).exp() + ring + knob + 0.045 * fib * down;
     let thick = 0.35 + (3.0 * (-rho / (1.25 * a)).exp() + 1.1 * (-(al.max(0.0) / (0.5 * len))).exp()) * ((e + 0.03) / mix(0.55, 0.40, down)).clamp(0.0, 1.0).sqrt();
     Ice { t: if e > -0.05 { t } else { 0.0 }, top, thick, e, far }
