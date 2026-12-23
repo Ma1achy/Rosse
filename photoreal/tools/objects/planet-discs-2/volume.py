@@ -144,6 +144,8 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     s *= q / (1 + math.exp(-(R / P[RIN] - 1.25) / 0.09))
     if s < 1e-9: return 0.0, 0.0
     # Corrugation: the midplane itself moves up and down in rings that break into arcs.
+    # Slow swells of the layer's height, a few round the disc: they make one side of the surface stand taller and shade what lies behind.
+    ze /= 1 + P[CORR] * 0.9 * (gnoise(lr * 1.6, ph / (2 * math.pi) * 3 + lr * 1.2, 0.5, 3, sd + 50) + 0.6 * gnoise(lr * 4.1, ph / (2 * math.pi) * 8 + lr * 3.5, ze * 0.15, 8, sd + 51))
     ze -= P[CORR] * (gnoise(lr / (1.7 * h), phi / (2 * math.pi) * 3 + lr * 0.8, 3.3, 3, sd + 40) * 1.6 + 0.6 * gnoise(lr / (0.8 * h), phi / (2 * math.pi) * 7 + lr * 2, 8.3, 7, sd + 41))
     az = abs(ze); up = min(max((az - 0.8) / 2.6, 0.0), 1.0); up = up * up * (3 - 2 * up); hh = P[H100] / 100
     if az > P[TAIL] + 2.5 and P[SIG_S] * s / H < 1e-9: return 0.0, 0.0
