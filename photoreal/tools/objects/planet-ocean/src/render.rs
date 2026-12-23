@@ -2,11 +2,11 @@
 //! Every sample is then lit: mirrored sky over the slopes too fine to draw, sparkle, light from inside the water and through crests, foam, air.
 use crate::{camera::*, core::*, flow::*, foam::*, ice::*, shore::*, sky::*, tiles::*, under::*, wind::*};
 use planet_water::{foam::Lace, mirror, noise::{grad3, hash}, phase, refract, Optics};
-pub struct Quality { /** mesh step, samples */ pub mesh: f32, /** light reads a sample along a grazing footprint, up to */ pub long: usize, /** mirror directions */ pub nodes: usize, /** steps for light through crests; 0: closed form */ pub crest: usize }
-pub const REFERENCE: Quality = Quality { mesh: 1.25, long: 6, nodes: 3, crest: 5 };
-pub const DEFAULT: Quality = Quality { mesh: 2.0, long: 3, nodes: 3, crest: 0 };
-pub const CHEAP: Quality = Quality { mesh: 3.0, long: 1, nodes: 2, crest: 0 };
-pub struct Scene { pub sea: Sea, pub winds: Winds, pub foam: Foam, pub sky: Sky, pub water: Optics, pub lace: Lace, pub cam: Cam, pub q: Quality, pub radius: f32, /** water in the air at the surface, 1/m */ pub spray: f32, pub t: f64, pub mesh: bool, pub shore: Option<Shore>, pub nets: Option<Nets>, pub ice: Option<Ice>, pub flow: Option<Eddies>, /** water by plankton factor, 9 steps of a quarter in log10 */ pub blooms: Vec<Optics>, /** light of stirred plankton over starlight on a white card */ pub alive: f32, /** melt, K; 0: cold */ pub heat: f32, pub count: std::sync::atomic::AtomicU64 }
+pub struct Quality { /** mesh step, samples */ pub mesh: f32, /** light reads a sample along a grazing footprint, up to */ pub long: usize, /** mirror directions */ pub nodes: usize, /** steps for light through crests; 0: closed form */ pub crest: usize, /** bands read with full patches */ pub patched: usize }
+pub const REFERENCE: Quality = Quality { mesh: 1.25, long: 6, nodes: 3, crest: 5, patched: 99 };
+pub const DEFAULT: Quality = Quality { mesh: 2.0, long: 3, nodes: 3, crest: 0, patched: 2 };
+pub const CHEAP: Quality = Quality { mesh: 3.0, long: 1, nodes: 1, crest: 0, patched: 0 };
+pub struct Scene { pub sea: Sea, pub winds: Winds, pub foam: Foam, pub sky: Sky, pub water: Optics, pub lace: Lace, pub cam: Cam, pub q: Quality, pub radius: f32, /** water in the air at the surface, 1/m */ pub spray: f32, pub t: f64, pub mesh: bool, pub shore: Option<Shore>, pub nets: Option<Nets>, pub ice: Option<Ice>, pub flow: Option<Eddies>, /** water by plankton factor, 9 steps of a quarter in log10 */ pub blooms: Vec<Optics>, /** light of stirred plankton over starlight on a white card */ pub alive: f32, /** melt, K; 0: cold */ pub heat: f32, /** tile map reads by the light, samples lit, light reads of the sea */ pub count: [std::sync::atomic::AtomicU64; 3] }
 /// A sample: distance along the camera axis, rest place, place.
 #[derive(Clone, Copy)]
 pub struct Hit { pub d: f32, pub qx: f32, pub qy: f32, pub x: f32, pub y: f32, pub z: f32 }
@@ -57,13 +57,14 @@ impl Scene {
     pub fn shade(&self, g: &[Hit]) -> Vec<V3> {
         let c = &self.cam; let ss = c.ss; let w = c.w * ss; let mut out = vec![[0f32; 3]; c.w * c.h]; let dip = (2.0 * c.z.max(0.0) / self.radius).sqrt();
         par(&mut out, c.w, |j, row| { let mut rd = Reader::new(&self.sea, &self.winds); let mut n = 0u64; for (i, o) in row.iter_mut().enumerate() { let mut sum = [0f32; 3]; let mut crest: Option<V3> = None; for q in 0..ss * ss { let h = &g[(j * ss + q / ss) * w + i * ss + q % ss];
-            let d = unit(c.ray(i as f32 + ((q % ss) as f32 + 0.5) / ss as f32, j as f32 + ((q / ss) as f32 + 0.5) / ss as f32)); let v = if h.d > 1e29 { if d[2] + dip < -0.004 { mul(self.sky.dome([d[0], d[1], 0.01], 0.05), 1.0) } else if c.z > 2e4 { self.space(d) } else { let e = unit([d[0], d[1], d[2] + dip]); let s = self.sky.view(e); self.mist(d, 1e5, 1e3, s) } } else { self.light(&mut rd, h, d, hash(i as i32, j as i32, q as i32, 3), &mut crest) }; n += rd_count(&mut rd); sum = add(sum, v, 1.0); } *o = had(sum, mul(self.sky.tint, self.sky.gain / (ss * ss) as f32)); } self.count.fetch_add(n, std::sync::atomic::Ordering::Relaxed); }); out
+            let d = unit(c.ray(i as f32 + ((q % ss) as f32 + 0.5) / ss as f32, j as f32 + ((q / ss) as f32 + 0.5) / ss as f32)); let v = if h.d > 1e29 { if d[2] + dip < -0.004 { mul(self.sky.dome([d[0], d[1], 0.01], 0.05), 1.0) } else if c.z > 2e4 { self.space(d) } else { let e = unit([d[0], d[1], d[2] + dip]); let s = self.sky.view(e); self.mist(d, 1e5, 1e3, s) } } else { self.light(&mut rd, h, d, hash(i as i32, j as i32, q as i32, 3), &mut crest) }; n += (h.d < 1e29) as u64; sum = add(sum, v, 1.0); } *o = had(sum, mul(self.sky.tint, self.sky.gain / (ss * ss) as f32)); } for (c, v) in self.count.iter().zip([rd.n[0], n, rd.n[1]]) { c.fetch_add(v, std::sync::atomic::Ordering::Relaxed); } }); out
     }
     fn space(&self, d: V3) -> V3 { self.sky.air.segment(self.cam.z, d, 1e9, 32).0 }
     /// Lights one sample.
     fn light(&self, rd: &mut Reader, h: &Hit, d: V3, seed: u32, crest: &mut Option<V3>) -> V3 {
         let c = &self.cam; let r = self.radius; let gd = h.x.hypot(h.y) + 1e-9; let z = h.z - gd * gd / (2.0 * r) - c.z; let t = gd.hypot(z); let v = [-h.x / t, -h.y / t, -z / t]; let up = [h.x / r, h.y / r, (1.0 - (gd / r).powi(2)).max(1e-4).sqrt()]; let a = t * c.px() / c.ss as f32; let (ex, ey) = (h.x / gd, h.y / gd); let _ = d;
-        let cm = dot(v, up).max(1e-4); let s0 = rd.read(h.qx, h.qy, (a * 6.0).max(0.02), true); let cl = (cm - s0.sx * v[0] - s0.sy * v[1]).clamp(0.02, 1.0); let long = (a / cl).min(40.0 * a); let k = ((long / (1.8 * a)).ceil() as usize).clamp(1, self.q.long); let fp = (if k == 1 && long > 2.0 * a { ((a * long).sqrt() * 1.5).min(long) } else { long / k as f32 }).max(a) * 1.05; let jit = unit_(seed); let sun = self.sky.shade(h.x, h.y); let mut o = [0f32; 3];
+        let cm = dot(v, up).max(1e-4); let keep = rd.n; let s0 = rd.read(h.qx, h.qy, (a * 6.0).max(0.02), true); rd.n = keep; // a live renderer has this slope from its mesh
+        let cl = (cm - s0.sx * v[0] - s0.sy * v[1]).clamp(0.02, 1.0); let long = (a / cl).min(40.0 * a); let k = ((long / (1.8 * a)).ceil() as usize).clamp(1, self.q.long); let fp = (if k == 1 && long > 2.0 * a { ((a * long).sqrt() * 1.5).min(long) } else { long / k as f32 }).max(a) * 1.05; let jit = unit_(seed); let sun = self.sky.shade(h.x, h.y); let mut o = [0f32; 3];
         for i in 0..k { let u = ((i as f32 + if k > 1 { jit } else { 0.5 }) / k as f32 - 0.5) * long; o = add(o, self.one(rd, h.qx + ex * u, h.qy + ey * u, fp, v, up, [ex, ey], h, sun, t, crest), 1.0 / k as f32); }
         self.mist(mul(v, -1.0), t, h.z, o)
     }
@@ -132,7 +133,6 @@ impl Scene {
     }
 }
 fn unit_(h: u32) -> f32 { planet_water::noise::unit(h) }
-fn rd_count(_r: &mut Reader) -> u64 { 0 }
 fn lam(c: f32, s2: f32) -> f32 { let v = c / (2.0 * s2 * (1.0 - c * c).max(1e-9)).sqrt(); if v > 2.5 { 0.0 } else if v < 0.02 { 14.1 } else { let t = 1.0 / (1.0 + 0.327_591_1 * v); let x = (-v * v).exp(); let er = ((((1.061_405_4 * t - 1.453_152) * t + 1.421_413_8) * t - 0.284_496_74) * t + 0.254_829_6) * t * x; (x / (v * 1.772_453_9) - er) / 2.0 } }
 fn tri(g: &mut [Hit], w: usize, y0: usize, a: &Vert, b: &Vert, c: &Vert) {
     if a.sx.is_nan() || b.sx.is_nan() || c.sx.is_nan() { return; } let h = g.len() / w; let (lx, hx) = (a.sx.min(b.sx).min(c.sx), a.sx.max(b.sx).max(c.sx)); let (ly, hy) = (a.sy.min(b.sy).min(c.sy), a.sy.max(b.sy).max(c.sy)); let i0 = (lx - 0.5).ceil().max(0.0) as usize; let i1 = (hx - 0.5).floor().min(w as f32 - 1.0); if i1 < i0 as f32 { return; } let j0 = (ly - 0.5 - y0 as f32).ceil().max(0.0) as usize; let j1 = (hy - 0.5 - y0 as f32).floor().min(h as f32 - 1.0); if j1 < j0 as f32 { return; }

@@ -7,13 +7,13 @@ use planet_water::noise::grad2;
 /// Fold lost a second, in rms folds: only decides which of two breakers in one place is remembered.
 pub const RATE: f32 = 0.080; pub const WINDOW: f32 = 11.0;
 const NW: usize = 32;
-pub struct Foam { pub lv: Vec<Page<2>>, /** wide sample of the sea from which the level is read */ stat: Page<2>, level: Vec<Vec<f32>>, pub sg: f32, pub dir: f32, pub u: f32, pub rows: f32, /** spread of the far breakers' noise, 0..1 by rank */ far: Vec<f32>, pub t: f32 }
+pub struct Foam { pub lv: Vec<Page<2>>, /** wide sample of the sea from which the level is read */ stat: Page<2>, level: Vec<Vec<f32>>, pub sg: f32, pub dir: f32, pub u: f32, pub rows: f32, /** level of the far breakers' noise by share */ far: Vec<f32>, pub t: f32 }
 /// Ages of the steps that rebuild a window: coarse for old foam, fine for the fronts.
 pub fn ages(fine: f32) -> Vec<f32> { let mut a = vec![]; let mut t = 0.0; while t < WINDOW { a.push(t); t += if t < 3.0 { fine } else { 3.0 * fine }; } a.reverse(); a }
 #[derive(Clone, Copy, Default)]
 pub struct Froth { /** share of life left: white share before the lace */ pub life: f32, /** 1 in the front that breaks now */ pub fresh: f32, /** bubbles below */ pub plume: f32, /** 1 where wind draws it into threads */ pub drawn: f32 }
 impl Foam {
-    pub fn new(u: f32, dir: f32, halves: &[f32], ahead: [f32; 2], n: usize) -> Foam { Foam { lv: halves.iter().map(|h| Page::new(n, ahead[0] * h * 0.8, ahead[1] * h * 0.8, *h)).collect(), stat: Page::new(if n >= 512 { 320 } else { 224 }, 0.0, 0.0, 2500.0), level: vec![], sg: 0.1, dir, u, rows: smooth(5.0, 9.0, u), t: 0.0, far: { let mut v: Vec<f32> = (0..40000).map(|i| Self::spot((i % 200) as f32 * 2.13, (i / 200) as f32 * 1.71, 0.3)).collect(); v.sort_unstable_by(|a, b| b.total_cmp(a)); v } } }
+    pub fn new(u: f32, dir: f32, halves: &[f32], ahead: [f32; 2], n: usize) -> Foam { Foam { lv: halves.iter().map(|h| Page::new(n, ahead[0] * h * 0.8, ahead[1] * h * 0.8, *h)).collect(), stat: Page::new(if n >= 512 { 320 } else { 224 }, 0.0, 0.0, 2500.0), level: vec![], sg: 0.1, dir, u, rows: smooth(5.0, 9.0, u), t: 0.0, far: { let mut v: Vec<f32> = (0..40000).map(|i| Self::spot((i % 200) as f32 * 2.13, (i / 200) as f32 * 1.71, 0.3)).collect(); v.sort_unstable_by(|a, b| b.total_cmp(a)); (0..NW).map(|i| { let (mut a, mut b) = (-3.0f32, 3.0f32); for _ in 0..24 { let m = 0.5 * (a + b); let t: f32 = v.iter().take_while(|x| **x > m).map(|x| Self::far_white(x - m)).sum(); if t / v.len() as f32 > Self::share(i) { a = m } else { b = m } } 0.5 * (a + b) }).collect() } } }
     pub fn on(&self) -> bool { !self.lv.is_empty() && self.u > 3.5 }
     /// Carries the pages on by dt with the surface as it is in `sea` now.
     pub fn step(&mut self, sea: &Sea, w: &Winds, dt: f32, first: bool) {
@@ -34,7 +34,8 @@ impl Foam {
     /// Noise whose peaks stand for breakers too far off for any page, in units of a breaker's size; third argument: time in lives.
     fn spot(x: f32, y: f32, t: f32) -> f32 { use planet_water::noise::grad3; grad3(x, y, t, 101) + 0.55 * grad3(x * 2.3, y * 2.3, t * 1.6, 102) + 0.30 * grad3(x * 5.1, y * 5.1, t * 2.0, 103) }
     /// Share of foam at x, y from the law alone, lumpy where a breaker is still wider than fp.
-    fn beyond(&self, x: f32, y: f32, w: f32, fp: f32) -> f32 { let l = (0.055 * self.u * self.u / 9.81 * 6.28).clamp(3.0, 34.0); let k = smooth(1.8, 0.35, fp / l); if k <= 0.0 || w >= 0.5 { return w; } let (s, c) = self.dir.sin_cos(); let (a, b) = (c * x + s * y, -s * x + c * y); let v = Self::spot((a - 0.35 * self.u * self.t) / (0.8 * l), b / (1.5 * l), self.t / 5.0); let i = ((w * 1.25 * 40000.0) as usize).min(39999); let z = v - self.far[i]; mix(w, 0.8 * smooth(-0.05, 0.07, z), k) }
+    fn beyond(&self, x: f32, y: f32, w: f32, fp: f32) -> f32 { let l = (0.055 * self.u * self.u / 9.81 * 6.28).clamp(3.0, 34.0); let k = smooth(1.8, 0.35, fp / l); if k <= 0.0 || w >= 0.5 { return w; } let (s, c) = self.dir.sin_cos(); let (a, b) = (c * x + s * y, -s * x + c * y); let v = Self::spot((a - 0.35 * self.u * self.t) / (0.8 * l), b / (1.5 * l), self.t / 5.0); let u = ((w.max(3.3e-5).log10() + 4.5) / 4.4 * (NW - 1) as f32).clamp(0.0, NW as f32 - 1.001); let i = u as usize; let q = self.far[i] + (self.far[i + 1] - self.far[i]) * (u - i as f32); mix(w, Self::far_white(v - q), k) }
+    fn far_white(z: f32) -> f32 { 0.8 * smooth(0.0, 0.10, z) }
     fn lev(&self, q: usize, w: f32) -> f32 { let u = ((w.max(3.3e-5).log10() + 4.5) / 4.4 * (NW - 1) as f32).clamp(0.0, NW as f32 - 1.001); let i = u as usize; let t = &self.level[q]; t[i] + (t[i + 1] - t[i]) * (u - i as f32) }
     /// Rows along the wind: water sinks between Langmuir rolls and gathers foam. About -1..1, narrow where positive.
     pub fn row(&self, x: f32, y: f32, fp: f32) -> f32 { let (s, c) = self.dir.sin_cos(); let (a, b) = (c * x + s * y, -s * x + c * y); let f = |l: f32, q: u32| { let k = smooth(1.0, 0.3, fp / l); if k <= 0.0 { return 0.0; } let n = grad2(a / (11.0 * l), b / l + 0.55 * grad2(a / (5.0 * l), b / (2.7 * l), q + 1), q); k * (1.0 - 3.4 * n.abs()).max(-0.9) }; 0.6 * f(34.0, 41) + 0.45 * f(11.0, 43) + 0.3 * f(4.0, 45) }

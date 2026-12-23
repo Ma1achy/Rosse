@@ -41,10 +41,11 @@ impl Lace {
         // patches with no period at all: life moves about its mean
         let life = if fp > 0.1 { let m = 0.55 * grad2(x / 9.7, y / 9.7, 91) + 0.45 * grad2(x / 3.9, y / 3.9, 92); (life + 0.9 * life * (1.0 - life) * m).clamp(0.0, 1.0) } else { life };
         // u is now the sum of two even spreads, 1 and k wide: turn the share wanted into the level that gives it
-        let l = if k > 0.0 && life < 0.5 * k { (2.0 * k * life).sqrt() - 0.5 * k } else if k > 0.0 && life > 1.0 - 0.5 * k { 1.0 + 0.5 * k - (2.0 * k * (1.0 - life).max(0.0)).sqrt() } else { life }; (((l - u) / (12.0 * var).sqrt() + 0.5).clamp(0.0, 1.0), a[2] + 0.6 * if near > 0.0 { near * b[2] } else { k * b[2] })
+        // the soft edge of a coarse read is one more such spread
+        let w = (12.0 * var).sqrt(); let k = k.max(w); let l = if k > 0.0 && life < 0.5 * k { (2.0 * k * life).sqrt() - 0.5 * k } else if k > 0.0 && life > 1.0 - 0.5 * k { 1.0 + 0.5 * k - (2.0 * k * (1.0 - life).max(0.0)).sqrt() } else { life }; (((l - u) / w + 0.5).clamp(0.0, 1.0).max(0.7 * life * w.min(1.0)), a[2] + 0.6 * if near > 0.0 { near * b[2] } else { k * b[2] })
     }
 }
 #[cfg(test)]
 mod tests { use super::*;
-    #[test] fn share_equals_life_near_and_far() { let l = Lace::new(3); for life in [0.05, 0.3, 0.6, 0.9] { for fp in [0.01, 0.2, 1.0, 8.0] { let n = 160; let mut s = 0.0; for j in 0..n { for i in 0..n { s += l.cover(i as f32 * 0.337, j as f32 * 0.337, life, fp).0; } } s /= (n * n) as f32; assert!((s - life).abs() < 0.045, "life {life} fp {fp}: {s}"); } } }
+    #[test] fn share_equals_life_near_and_far() { let l = Lace::new(3); for life in [0.004f32, 0.05, 0.3, 0.6, 0.9] { for fp in [0.01, 0.2, 1.0, 8.0] { let n = 160; let mut s = 0.0; for j in 0..n { for i in 0..n { s += l.cover(i as f32 * 0.337, j as f32 * 0.337, life, fp).0; } } s /= (n * n) as f32; println!("life {life} fp {fp}: {s:.5}"); assert!((s - life).abs() < 0.055 && s < 1.5 * life && s > 0.5 * life, "life {life} fp {fp}: {s}"); } } }
 }

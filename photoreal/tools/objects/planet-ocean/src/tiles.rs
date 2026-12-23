@@ -8,7 +8,7 @@ use planet_water::noise::{floor, hash, unit as frac, Rand};
 pub type Texel = [f32; 12];
 pub const NU: usize = 161;
 pub struct Band { pub n: usize, pub side: f32, pub k0: f32, pub k1: f32, pub patch: f32, pub swell: Option<usize>, seed: u32, /** 0: follows the slow wind only; 1: every gust */ pub quick: f32, /** slope variance along and across the wind of the whole tile */ pub up: f32, pub cross: f32, lv: Vec<(usize, Vec<Texel>)>, gain: Vec<f32>, amp: Vec<[f32; 2]>, om: Vec<f32> }
-pub struct Sea { pub state: State, pub swells: Vec<Swell>, pub dir: f32, pub bands: Vec<Band>, /** slope variance finer than all tiles, by wind i / 2 */ tail: Vec<f32>, pub hs: f32, pub kp: f32, pub choppy: f32, /** strength of the ride of short waves on long */ pub ride: f32, /** share of the short waves' variance that is drawn; the rest counts as roughness. Below 1 in strong wind, where spray and foam blur them (OURS) */ pub drawn: f32, /** patches on this many of the longest bands; the rest take one read */ pub patched: usize, /** bands finer than so many footprints are dropped to the spread */ pub drop: f32 }
+pub struct Sea { pub state: State, pub swells: Vec<Swell>, pub dir: f32, pub bands: Vec<Band>, /** slope variance finer than all tiles, by wind i / 2 */ tail: Vec<f32>, pub hs: f32, pub kp: f32, pub choppy: f32, /** strength of the ride of short waves on long */ pub ride: f32, /** share of the short waves' variance that is drawn; the rest counts as roughness. Below 1 in strong wind, where spray and foam blur them (OURS) */ pub drawn: f32, /** full patches on this many of the longest bands; the rest take mostly one */ pub patched: usize, /** bands finer than so many footprints are dropped to the spread */ pub drop: f32 }
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Surface { pub h: f32, pub x: f32, pub y: f32, pub sx: f32, pub sy: f32, pub xx: f32, pub yy: f32, pub xy: f32, pub vxx: f32, pub vxy: f32, pub vyy: f32, pub u: f32, pub gust: f32, pub film: f32, pub dx: f32, pub dy: f32, /** reads of a tile map */ pub reads: u32 }
 impl Surface { /** Squeeze of the surface: 1 at rest, 0 where it folds. */ #[inline] pub fn fold(&self) -> f32 { (1.0 + self.xx) * (1.0 + self.yy) - self.xy * self.xy } }
@@ -75,10 +75,10 @@ pub fn fft2(a: &mut [[f32; 2]], n: usize) {
 #[derive(Clone, Copy)]
 struct Corner { i: i32, j: i32, co: f32, si: f32, mir: f32, ox: f32, oy: f32 }
 /// Reads the sea on one thread; keeps the patch corners it has met.
-pub struct Reader<'a> { pub sea: &'a Sea, pub winds: &'a Winds, tab: Vec<Corner> }
+pub struct Reader<'a> { pub sea: &'a Sea, pub winds: &'a Winds, tab: Vec<Corner>, /** map reads and calls so far */ pub n: [u64; 2] }
 const TAB: usize = 1024;
 impl<'a> Reader<'a> {
-    pub fn new(sea: &'a Sea, winds: &'a Winds) -> Self { Reader { sea, winds, tab: vec![Corner { i: i32::MAX, j: 0, co: 0.0, si: 0.0, mir: 0.0, ox: 0.0, oy: 0.0 }; TAB * sea.bands.len()] } }
+    pub fn new(sea: &'a Sea, winds: &'a Winds) -> Self { Reader { sea, winds, tab: vec![Corner { i: i32::MAX, j: 0, co: 0.0, si: 0.0, mir: 0.0, ox: 0.0, oy: 0.0 }; TAB * sea.bands.len()], n: [0; 2] } }
     #[inline] fn corner(&mut self, bi: usize, i: i32, j: i32) -> Corner {
         let b = &self.sea.bands[bi]; let h = hash(i, j, 5, b.seed); let q = bi * TAB + (h as usize & (TAB - 1)); let c = self.tab[q]; if c.i == i && c.j == j { return c; }
         let cx = (i as f32 + 0.5 * j as f32) * b.patch; let cy = j as f32 * b.patch * 0.866_025_4; let mut r = Rand(h as u64); let a = match b.swell { Some(s) => self.sea.swells[s].dir + 0.05 * r.n() as f32, None => { let w = self.winds.read(cx, cy); w.dy.atan2(w.dx) + 0.09 * r.n() as f32 } };
@@ -97,10 +97,10 @@ impl<'a> Reader<'a> {
             let mut g = g; if b.quick > 0.3 && s.drawn < 1.0 { let k = mix(1.0, s.drawn, smooth(0.3, 0.7, b.quick)); if full { o.spread(b.up * g2 * (1.0 - k), b.cross * g2 * (1.0 - k), w.dx, w.dy); } g *= k.sqrt(); }
             let l0 = lod as usize; let f = lod - l0 as f32; let v = y / (b.patch * 0.866_025_4); let u = x / b.patch - 0.5 * v; let (i, j) = (floor(u), floor(v)); let (p, q) = (u - i as f32, v - j as f32); let up = p + q < 1.0;
             let mut cs = if up { [(i, j, 1.0 - p - q), (i + 1, j, p), (i, j + 1, q)] } else { [(i + 1, j + 1, p + q - 1.0), (i, j + 1, 1.0 - p), (i + 1, j, 1.0 - q)] };
-            if bi >= s.patched { let m = if cs[0].2 >= cs[1].2 && cs[0].2 >= cs[2].2 { 0 } else if cs[1].2 >= cs[2].2 { 1 } else { 2 }; // one read, with a narrow blend by a random switch would swim: keep the two nearest instead
-                let least = (0..3).min_by(|a, b| cs[*a].2.total_cmp(&cs[*b].2)).unwrap(); let l = cs[least].2; for c in cs.iter_mut() { c.2 = (c.2 - l).max(0.0); } let _ = m; }
-            let mut sum = 0.0; for c in cs.iter_mut() { c.2 = c.2 * c.2 * (3.0 - 2.0 * c.2); sum += c.2 * c.2; } let k = 1.0 / sum.sqrt(); let (mut dxx, mut dyy) = (0.0, 0.0);
-            for c in cs { let w0 = c.2 * k * g; if c.2 * k < 0.02 { continue; } let c = self.corner(bi, c.0, c.1); let r = s.bands[bi].sample((c.co * x + c.si * y) / b.side + c.ox, c.mir * (-c.si * x + c.co * y) / b.side + c.oy, l0, f); o.reads += 1; let (co, si, m) = (c.co, c.si, c.mir);
+            let mut sum = 0.0; for c in cs.iter_mut() { c.2 = c.2 * c.2 * (3.0 - 2.0 * c.2); if bi >= s.patched { c.2 = c.2.powi(6); } sum += c.2 * c.2; } // sharp borders: mostly one patch, still the exact variance
+            let k = 1.0 / sum.sqrt(); let (mut dxx, mut dyy) = (0.0, 0.0);
+            for c in cs { let w0 = c.2 * k * g; if c.2 * k < if bi >= s.patched { 0.06 } else { 0.02 } { continue; } let c = self.corner(bi, c.0, c.1); let r = s.bands[bi].sample((c.co * x + c.si * y) / b.side + c.ox, c.mir * (-c.si * x + c.co * y) / b.side + c.oy, l0, f); o.reads += if bi < 2 || !full { 2 } else { 1 }; // two maps a patch for long bands, one (slopes and their squares) for short
+                let (co, si, m) = (c.co, c.si, c.mir);
                 o.h += w0 * r[0]; o.x += w0 * (co * r[1] - si * r[2] * m); o.y += w0 * (si * r[1] + co * r[2] * m); if !full { continue; }
                 let (a0, a1, a2, a3, a4) = (r[3], r[4] * m, r[5], r[6], r[7] * m); let (cc, ss, cs) = (co * co, si * si, co * si); o.sx += w0 * (co * a0 - si * a1); o.sy += w0 * (si * a0 + co * a1); let (x2, y2) = (w0 * (cc * a2 - 2.0 * cs * a4 + ss * a3), w0 * (ss * a2 + 2.0 * cs * a4 + cc * a3)); dxx += x2; dyy += y2; o.xy += w0 * (cs * (a2 - a3) + (cc - ss) * a4);
                 // spread left out: mean of squares less square of mean
@@ -108,6 +108,7 @@ impl<'a> Reader<'a> {
             o.xx += dxx; o.yy += dyy; if b.swell.is_none() { press -= dxx + dyy; var += 0.8 * g2 * (b.up + b.cross); }
         }
         if full { let u = (w.gust * 2.0).clamp(0.0, NU as f32 - 1.001); let i = u as usize; let a = 2.2 * s.ride; let e = (a * press).clamp(-1.8, 1.8) - a * a * var; let t = (s.tail[i] + (s.tail[i + 1] - s.tail[i]) * (u - i as f32)) * (1.0 - 0.8 * w.film) * (2.0 * e).clamp(-3.0, 1.6).exp(); o.spread(0.55 * t, 0.45 * t, w.dx, w.dy); }
+        self.n[0] += o.reads as u64; self.n[1] += 1;
         o
     }
 }
