@@ -158,3 +158,17 @@ This holds for alien-lands, alien-seas-2, birds, earth-animals and earth-cousins
 The owner on the finished lake picture: "Keep improving the cliffs and mountains. They look a bit weird", lacking in texture or definition, "they're like flat in this lake shot".
 
 What to look for in every picture with rock in it: a wall must read as a solid with depth at every scale: buttresses, gullies, chimneys and ledges at 100 m, joints, overhangs and fallen blocks at 10 m, broken faces and cracks at 1 m. It needs its own cast shadows, dark in the clefts with light bounced from the lit side, stains from water, lichen and fresh scars. Flat front light hides all of that, so judge rock with the sun at 20, 45 and 80 degrees from the view. **If your job is crags:** this is your job.
+
+## Things must move well
+
+The owner asked for better animation of everything. A still that looks right and moves wrong is wrong.
+
+- Motion comes from mechanics: weight, muscle, wind, water and drag. No canned loops, no two things in step unless a cause drives both.
+- Animals: feet stay planted while they bear weight, on uneven ground too; weight shifts before a step; body, neck, tail, ears, skin and coat follow late; they breathe, look about, start, stop and turn. Speed and stride fit size and gravity.
+- Swimmers and fliers push against water or air: the stroke makes the speed, and shoals and flocks give way to one another.
+- Plants: one wind field with gusts that travel across the land; trunk, branch, twig and leaf each answer at their own rate.
+- Water, cloud, smoke, sand, snow and cloth-like tissue move with the same wind and current as their surroundings.
+- It must run at any frame rate, forwards from any moment, from seed and time, or with a small stored state. Far things move more simply, by size on screen, with no visible switch.
+- Judge a clip frame by frame and at full speed, at least 24 frames a second, and look for sliding, popping, stiffness, repeats and jitter. Send a clip with every moving thing.
+
+**If your job is motion:** the shared motion system is yours. Others call it and do not write a second one.
