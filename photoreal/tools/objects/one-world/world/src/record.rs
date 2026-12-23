@@ -2,6 +2,7 @@
 use std::collections::HashMap;
 #[derive(Clone)] pub struct Rec(HashMap<String, String>);
 impl Rec {
+    pub fn empty() -> Rec { Rec(HashMap::new()) }
     pub fn read(p: &str) -> Rec { let mut r = Rec(HashMap::new()); r.add(p); r }
     fn add(&mut self, p: &str) { let t = std::fs::read_to_string(p).unwrap_or_else(|e| panic!("{p}: {e}")); for l in t.lines() { let q = l.split('#').next().unwrap().trim(); if let Some((k, v)) = q.split_once('=') { let (k, v) = (k.trim(), v.trim()); if k == "use" { let f = if v.starts_with('/') { v.into() } else { std::path::Path::new(p).parent().unwrap().join(v) }; self.add(f.to_str().unwrap()) } else { self.set(k, v) } } } }
     pub fn set(&mut self, k: &str, v: &str) { let w = std::env::var("W").unwrap_or("work".into()); self.0.insert(k.into(), v.replace("$W", &w)); }

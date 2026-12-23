@@ -3,20 +3,23 @@
 use crate::air::{add, cross, dot, norm, par, Out, NL, P3, V, ZERO};
 /// Rays sent at the land and the steps they took.
 pub static COUNT: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
-pub struct Level { pub n: usize, pub t: f64, pub cx: f64, pub cy: f64, pub h: Vec<f32>, a: Vec<u8>, m: Vec<u8>, lo: Vec<f32>, hi: Vec<f32> }
+pub struct Level { pub n: usize, pub t: f64, pub cx: f64, pub cy: f64, pub h: Vec<f32>, a: Vec<u8>, m: Vec<u8>, lo: Vec<f32>, hi: Vec<f32>, /** height of standing water, NaN where there is none; empty: dry */ pub wl: Vec<f32>, /** share under snow */ pub lying: Option<Vec<u8>> }
 pub struct Ground { pub r: f64, pub c: P3, pub e: P3, pub n: P3, pub lv: Vec<Level>, pub top: f32, pub fog: Option<Fog>, sq: [f32; 256], /** false: no sea on this world */ pub sea: bool }
 /// Cold air pooled in valleys: height of its flat top over a coarse grid, extinction per metre at its foot.
 pub struct Fog { pub n: usize, pub t: f64, pub top: Vec<f32>, pub k: f32 }
 #[inline] fn sm(a: f32, b: f32, x: f32) -> f32 { let t = ((x - a) / (b - a)).clamp(0., 1.); t * t * (3. - 2. * t) }
 /// What the land is at one place and footprint.
-pub struct Here { pub h: f32, pub n: P3, pub alb: V, pub rough: f32, pub water: f32, pub wood: f32, pub wet: f32, pub open: f32 }
+pub struct Here { pub h: f32, pub n: P3, pub alb: V, pub rough: f32, pub water: f32, pub wood: f32, pub wet: f32, pub open: f32, /** standing water, m */ pub deep: f32, pub lying: Option<f32> }
 impl Level {
-    fn load(p: &str) -> Option<Level> { let b = std::fs::read(p).ok()?; let d: Vec<f64> = b[..40].chunks(8).map(|c| f64::from_le_bytes(c.try_into().unwrap())).collect(); let n = d[0] as usize; let q = n * n; Some(Level { n, t: d[1], cx: d[3], cy: d[4], h: b[64..64 + 4 * q].chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect(), a: b[64 + 4 * q..64 + 20 * q].to_vec(), m: b[64 + 20 * q..64 + 24 * q].to_vec(), lo: vec![], hi: vec![] }) }
+    fn load(p: &str) -> Option<Level> { let b = std::fs::read(p).ok()?; let d: Vec<f64> = b[..40].chunks(8).map(|c| f64::from_le_bytes(c.try_into().unwrap())).collect(); let n = d[0] as usize; let q = n * n; Some(Level { n, t: d[1], cx: d[3], cy: d[4], h: b[64..64 + 4 * q].chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect(), a: b[64 + 4 * q..64 + 20 * q].to_vec(), m: b[64 + 20 * q..64 + 24 * q].to_vec(), lo: vec![], hi: vec![], wl: vec![], lying: None }) }
     pub fn half(&self) -> f64 { self.n as f64 * self.t * 0.5 }
     #[inline] pub fn off(&self, x: f64, y: f64) -> f64 { (x - self.cx).abs().max((y - self.cy).abs()) / self.half() }
     #[inline] fn uv(&self, x: f64, y: f64) -> (usize, usize, f32, f32) { let g = |a: f64| { let u = (a / self.t + self.n as f64 * 0.5 - 0.5).clamp(0., self.n as f64 - 1.001); let i = u as usize; (i, (u - i as f64) as f32) }; let ((i, u), (j, v)) = (g(x - self.cx), g(y - self.cy)); (i, j, u, v) }
     #[inline] fn bil(&self, m: &[f32], x: f64, y: f64) -> f32 { let (i, j, u, v) = self.uv(x, y); let k = j * self.n + i; let a = m[k] + (m[k + 1] - m[k]) * u; let b = m[k + self.n] + (m[k + self.n + 1] - m[k + self.n]) * u; a + (b - a) * v }
-    #[inline] pub fn height(&self, x: f64, y: f64) -> f32 { self.bil(&self.h, x, y) }
+    #[inline] pub fn bed(&self, x: f64, y: f64) -> f32 { self.bil(&self.h, x, y) }
+    /// Water level at a place, NaN where the four texels round it do not all know of water.
+    #[inline] pub fn water(&self, x: f64, y: f64) -> f32 { if self.wl.is_empty() { f32::NAN } else { self.bil(&self.wl, x, y) } }
+    #[inline] pub fn height(&self, x: f64, y: f64) -> f32 { let h = self.bil(&self.h, x, y); if self.wl.is_empty() { h } else { let w = self.bil(&self.wl, x, y); if w > h { w } else { h } } }
 }
 impl Ground {
     /// `finest`: texels below this, m, are left on the disk.
@@ -42,9 +45,9 @@ impl Ground {
         if let (true, Some(t)) = (self.sea, sea) { if t < far { return Some((t, true)) } } graze.map(|t| (t, false))
     }
     pub fn here(&self, x: f64, y: f64, fp: f64, sharp: f64) -> Here {
-        let (i, t) = self.pick(x, y, fp); let mut o = Here { h: 0., n: self.c, alb: ZERO, rough: 0., water: 0., wood: 0., wet: 0., open: 1. }; let (mut gx, mut gy) = (0f64, 0f64); let mut mm = [0f32; 4];
-        for (l, w) in [(i, 1. - t.min(1.)), (i + 1, t.min(1.))] { if w < 0.001 { continue } let q = &self.lv[l]; let (a, b, u, v) = q.uv(x, y); let k = b * q.n + a; for (k, w) in [(k, (1. - u) * (1. - v)), (k + 1, u * (1. - v)), (k + q.n, (1. - u) * v), (k + q.n + 1, u * v)].map(|(k, z)| (k, z * w)) { let r = &q.a[16 * k..16 * k + 16]; for z in 0..NL { o.alb[z] += w * self.sq[r[z] as usize] } for z in 0..4 { mm[z] += w * q.m[4 * k + z] as f32 / 255. } }
-            let e = q.t * sharp; let g = |a: f64, b: f64| q.height(x + a, y + b) as f64; gx += w as f64 * (g(e, 0.) - g(-e, 0.)) / (2. * e); gy += w as f64 * (g(0., e) - g(0., -e)) / (2. * e); o.h += w * q.height(x, y); }
+        let (i, t) = self.pick(x, y, fp); let mut o = Here { h: 0., n: self.c, alb: ZERO, rough: 0., water: 0., wood: 0., wet: 0., open: 1., deep: 0., lying: None }; let (mut gx, mut gy) = (0f64, 0f64); let mut mm = [0f32; 4];
+        for (l, w) in [(i, 1. - t.min(1.)), (i + 1, t.min(1.))] { if w < 0.001 { continue } let q = &self.lv[l]; let (a, b, u, v) = q.uv(x, y); let v0 = v; let k = b * q.n + a; for (k, w) in [(k, (1. - u) * (1. - v)), (k + 1, u * (1. - v)), (k + q.n, (1. - u) * v), (k + q.n + 1, u * v)].map(|(k, z)| (k, z * w)) { let r = &q.a[16 * k..16 * k + 16]; for z in 0..NL { o.alb[z] += w * self.sq[r[z] as usize] } for z in 0..4 { mm[z] += w * q.m[4 * k + z] as f32 / 255. } }
+            let e = q.t * sharp; let g = |a: f64, b: f64| q.height(x + a, y + b) as f64; gx += w as f64 * (g(e, 0.) - g(-e, 0.)) / (2. * e); gy += w as f64 * (g(0., e) - g(0., -e)) / (2. * e); o.h += w * q.height(x, y); let z = q.water(x, y) - q.bed(x, y); if z > 0. { o.deep += w * z } if let Some(m) = &q.lying { let v = |k: usize| m[k] as f32 / 255.; o.lying = Some(o.lying.unwrap_or(0.) + w * ((v(k) * (1. - u) + v(k + 1) * u) * (1. - v0) + (v(k + q.n) * (1. - u) + v(k + q.n + 1) * u) * v0)) } }
         // sky hidden by the ground around, at three sizes
         let mut hid = 0f32; for s in [4., 16., 64.] { let f = fp.max(self.lv[0].t) * s; let m = 0.25 * (self.height(x + f, y, f) + self.height(x - f, y, f) + self.height(x, y + f, f) + self.height(x, y - f, f)); hid += ((m - o.h) / f as f32).max(0.) * 0.55 } o.open = 1. / (1. + hid * hid * 2. + hid * 0.5);
         o.rough = mm[0] * mm[0]; o.water = mm[1]; o.wood = mm[2]; o.wet = mm[3]; let d = self.dir(x, y); let (e, n) = self.axes(d); o.n = norm(add(add(d, e, -gx), n, -gy)); o
