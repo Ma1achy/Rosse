@@ -29,7 +29,7 @@ impl Deep {
 pub struct Pano { pub w: usize, pub h: usize, pub px: Vec<V>, pub at: P3, /** light on faces turned up, east, west, north, south, as a share of the first */ pub cube: [V; 5], pub clear: V }
 pub struct Scene { pub air: Air, pub sky: Option<Sky>, pub ground: Ground, pub list: List, /** one for each source of the list, in its order */ pub lamps: Vec<Lamp>, pub drop: Vec<V>, pub ice: Vec<V>, pub pano: Option<Pano>, /** steps: 0.7 in motion, 1 default, above 1 reference, which also marches every cloud shadow in full */ pub q: f64, pub clear: Vec<V>, /** marches for a pixel of open sky */ pub aa: usize, /** pixels between marched rays: 1 or 2 */ pub share: usize, /** airglow overhead, cd/m2 */ pub glow: f32, /** bodies the eye can see */ pub orbs: Vec<Orb>, /** the bright star's outer gas */ pub corona: Option<Corona>, /** the sources as the orbs see them, this planet standing before them */ pub far: List, /** half-width of the record's own star */ pub rho: f64, pub wander: Option<crate::shade::Wander>, /** strength of falling rain; 0 none */ pub rain: f32 }
 /// What the scene keeps for one source: direction from the site, cloud depth toward it, the spread share under each shadow that may fall here.
-pub struct Lamp { pub s: P3, pub deep: Vec<Deep>, pub soft: Vec<Soft> }
+pub struct Lamp { pub s: P3, /** light left when other stars stand before it: the same for the whole planet, so the even-sky tables take it as a factor */ pub dim: V, pub deep: Vec<Deep>, pub soft: Vec<Soft> }
 /// A dark body to be drawn: lit by the same list. `glow`: light thrown on it by the planet, share of starlight.
 #[derive(Clone)] pub struct Orb { pub pos: P3, pub radius: f64, pub albedo: f32, pub glow: f32, pub rough: f64, pub seed: u32 }
 /// Brightness round the bright star over its disc's middle: white and hydrogen red, over +-half radii (many-suns/py/corona.py).
@@ -53,7 +53,7 @@ impl Scene {
     /// The same as the glow round the star is fed.
     fn halo_at(&self, q: usize, p: P3, z: f64, ridge: f32) -> V { let a = &self.air; self.list.with(&|z, m| a.glow(z, m), &|z| self.edge(z), p, z.max(0.), q, Near { ridge, thin: 1., leaves: &[] }).e }
     /// What the even-sky tables are to be multiplied with for source q: its light here, spread under a moon's shadow. kind: see shade.rs.
-    pub fn spread(&self, q: usize, p: P3, kind: usize) -> V { let src = &self.list.suns[q]; let v = add(src.pos, p, -1.); let k = (crate::suns::REF * crate::suns::REF / dot(v, v)) as f32; let mut o = src.flux; for x in 0..NL { o[x] *= k } for s in &self.lamps[q].soft { let m = s.read(p, kind); for x in 0..NL { o[x] *= m[x] } } o }
+    pub fn spread(&self, q: usize, p: P3, kind: usize) -> V { let src = &self.list.suns[q]; let v = add(src.pos, p, -1.); let k = (crate::suns::REF * crate::suns::REF / dot(v, v)) as f32; let mut o = src.flux; let dim = &self.lamps[q].dim; for x in 0..NL { o[x] *= k * dim[x] } for s in &self.lamps[q].soft { let m = s.read(p, kind); for x in 0..NL { o[x] *= m[x] } } o }
     /// Cloud between a point and the star, as optical depth.
     pub fn cloud_to_star(&self, q: usize, p: P3) -> f32 {
         let (sd, deep) = (self.lamps[q].s, &self.lamps[q].deep);

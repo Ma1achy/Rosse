@@ -5,7 +5,7 @@ pub fn writef(p: &str, d: &[f32]) { let b: Vec<u8> = d.iter().flat_map(|x| x.to_
 fn main() {
     let a: Vec<String> = std::env::args().collect(); let arg = |k: &str, d: &str| a.iter().position(|x| x == k).map(|i| a[i + 1].clone()).unwrap_or(d.into());
     match a[1].as_str() {
-        "climate" => climate(record(&arg("--world", "earth")), &arg("--land", ""), &arg("--out", "w"), arg("--nx", "128").parse().unwrap(), arg("--days", "30").parse().unwrap(), arg("--seed", "1").parse().unwrap()),
+        "climate" => climate({ let mut r = record(&arg("--world", "earth")); /* what many-suns/climate.rs worked out from every star */ let set = |k: &str, v: &mut f32| if let Ok(x) = arg(k, "").parse() { *v = x }; set("--teq", &mut r.t_eq); set("--tpole", &mut r.t_pole); set("--stand", &mut r.declination); r }, &arg("--land", ""), &arg("--out", "w"), arg("--nx", "128").parse().unwrap(), arg("--days", "30").parse().unwrap(), arg("--seed", "1").parse().unwrap()),
         "fine" => { let m = weather::Model::load(&arg("--out", "w"), record(&arg("--world", "earth"))); let t = std::time::Instant::now(); let f = weather::Fine::build(&m, arg("--w", "1024").parse().unwrap(), arg("--hours", "48").parse().unwrap(), if arg("--about", "").is_empty() { None } else { let q: Vec<f64> = arg("--about", "").split(':').map(|x| x.parse().unwrap()).collect(); Some((weather::lonlat(q[0], q[1]), q[2])) }); eprintln!("fine page {:?}", t.elapsed()); writef(&format!("{}/{}", arg("--out", "w"), arg("--fine", "fine.f32")), &f.d); }
         "draw" => views::draw(&arg), "map" => views::map(&arg),
         _ => panic!("climate | fine | draw"),
