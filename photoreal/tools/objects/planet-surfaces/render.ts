@@ -54,14 +54,15 @@ export class Scene {
   trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number): number {
     const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1;
     const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
-    let last = t;
+    let last = t, graze = -1;
     for (let i = 0; i < 700 && t < end; i++) {
       STATS.steps++; const p = mad(o, d, t), r = len(p), fp = fp0 + rate * t, c2 = r - R - this.h(p, fp);
       if (c2 <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, pm = mad(o, d, m); if (len(pm) - R - this.h(pm, fp0 + rate * m) > 0) a = m; else e = m; } return e; }
+      if (graze < 0 && c2 < 0.5 * fp && t > 50) graze = t;
       last = t; const fall = -dot(p, d) / r; t += Math.max(c2 * 0.72 / Math.max(fall, 0.55), 0.5 * fp);
     }
     // out of steps while skimming the ground, not out of the shell: this is ground, not sky (the old white specks on the horizon)
-    return t < end && dot(mad(o, d, t), d) < 0 ? t : -1;
+    return t < end && dot(mad(o, d, t), d) < 0 ? t : graze;      // passed within half a pixel of a crest: that is the crest
   }
   /** Share of a light's disc seen from p. */
   seen(p: V3, l: Light, fp: number, stone = false): number {
@@ -153,19 +154,20 @@ export class Scene {
     const put = (x: Float64Array, q: number) => { for (let i = 0; i < n; i++) alb[i] = alb[i]! + (x[i]! - alb[i]!) * q; }, set = (x: Float64Array) => { for (let i = 0; i < n; i++) alb[i] = x[i]!; }, mul = (q: number) => { for (let i = 0; i < n; i++) alb[i]! *= q; };
     switch (w.kind) {
       case 'earth': {
-        const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, r = ch[C.b]! * (1 + 0.12 * mot), steep = smooth(0.62, 1.0, tan + 0.09 * mot), soft = 1 - steep;
+        const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, damp = sat(ch[C.damp]!), r = ch[C.b]! * (1 + 0.05 * mot) * (0.72 + 0.9 * damp), steep = smooth(0.62, 1.0, tan + 0.09 * mot), soft = 1 - steep;
         const tint = sat(ch[C.tint]!), crys = sat(ch[C.crystal]!);
         set(m.limestone!); put(m.redRock!, smooth(0.25, 0.8, tint)); put(m.shale!, 0.75 * smooth(0.35, 0.55, tint) * smooth(0.72, 0.58, tint)); put(m.granite!, crys); put(m.basalt!, crys * sat(0.3 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.85 + 0.1 * mot); put(m.soil!, 0.12 + 0.4 * soft * smooth(0.5, 0.15, tan));
-        const dry = smooth(0.5, 0.15, r), grow = smooth(-3, 5, T);
+        const clump = noise(p[0] / 420, p[1] / 420, p[2] / 420, s + 43) * shown(420, fp) + 0.6 * noise(p[0] / 95, p[1] / 95, p[2] / 95, s + 44) * shown(95, fp), dry = smooth(0.5, 0.15, r), grow = smooth(-3, 5, T);
         const bare = smooth(0.12, 0.42, tan + 0.06 * mot); put(m.sand!, soft * dry * (0.5 - 0.42 * bare)); put(m.dryGrass!, soft * grow * smooth(0.12, 0.3, r) * 0.85); put(m.grass!, soft * grow * smooth(0.26, 0.55, r + 0.04 * mot) * 0.9);
-        const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.18 * mot) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
+        const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.05 * mot + 0.1 * clump) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
         put(m.sand!, Math.max(sat(ch[C.d]!) * dry, 0.9 * smooth(3.4, 1.2, alt + 0.5 * mot) * smooth(0.09, 0.03, tan) * smooth(-0.1, 0.7, noise(p[0] / 7000, p[1] / 7000, p[2] / 7000, s + 41) + 0.4 * noise(p[0] / 1500, p[1] / 1500, p[2] / 1500, s + 42)) * Math.min(1, 60 / fp))); const stone = sat(ch[C.e]!); put(m.granite!, stone * 0.9);
+        if (fp < 9) { let v = 0; for (const [l, a, e] of [[11, 0.16, 0], [2.6, 0.17, 63], [0.42, 0.17, 61], [0.13, 0.14, 62], [0.04, 0.12, 64]] as const) { const q = shown(l, fp); if (q > 0) v += q * a * noise(p[0] / l, p[1] / l, p[2] / l, s + e); } v *= grow * smooth(0.1, 0.3, r) * (1 - sat(ch[C.d]!)); mul(Math.max(0.35, 1 + v)); put(m.dryGrass!, soft * grow * smooth(0.05, 0.4, v) * 0.3); put(m.soil!, soft * smooth(0.12, 0.42, -v) * 0.5); }      // tufts, dead leaves, bare patches
         const riv = sat(ch[C.c]!); if (riv > 0) { for (let i = 0; i < n; i++) alb[i] = mix(alb[i]!, 0.03 + 0.6 * this.water[2]![i]!, riv); k.rough *= 1 - riv; }
         const bar = sat(ch[C.fresh]!) * (1 - sat(ch[C.c]!)); put(m.gravel!, bar * 0.85); const ice = sat(ch[C.ice]!); if (ice > 0) { put(m.oldSnow!, ice * 0.9); put(m.blueIce!, ice * smooth(-3, 1, T) * 0.35); put(m.shale!, ice * 0.55 * smooth(0.2, 1.4, noise(p[0] / 160, p[1] / 160, p[2] / 160, s + 40) + 0.6 * smooth(-4, 2, T)) * smooth(-6, -1, T)); } const snow = smooth(-3.5, -8.5, T + 2.5 * tan) * smooth(1.05, 0.6, tan) * smooth(0.02, 0.12, r + 0.1); put(m.snow!, snow * 0.97); k.rough = mix(k.rough, 0.015, snow); void ice; break;
       }
       case 'mars': {
         const dust = sat(0.72 + this.albedoMap(u, fp) + 0.05 * mot - 0.85 * smooth(0.5, 1.1, tan + 0.05 * mot));
-        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * (0.45 + 0.45 * smooth(0.25, 0.9, tan))); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f);
+        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * (0.45 + 0.45 * smooth(0.25, 0.9, tan))); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f); { const v = shown(0.05, fp); if (v > 0) { const bed = smooth(-0.6, 0.9, noise(p[0] / 2.3, p[1] / 2.3, p[2] / 2.3, s + 50)); put(m.marsRock!, v * bed * 0.75 * smooth(1.05, 1.5, noise(p[0] / 0.03, p[1] / 0.03, p[2] / 0.03, s + 51))); put(m.marsRock!, shown(0.02, fp) * bed * 0.6 * smooth(1.1, 1.6, noise(p[0] / 0.011, p[1] / 0.011, p[2] / 0.011, s + 52))); } }      // gravel
         const cap = sat(ch[C.a]! * 1.3 - 0.4 * smooth(0.12, 0.3, tan)); put(m.co2Ice!, cap); k.soil = true; k.surge = 0.9; k.width = 0.07; k.rough = 0.05; break;
       }
       case 'moon': case 'rock': {
@@ -198,16 +200,16 @@ export class Scene {
     // sea ice: floes of three sizes, leads between; share of the area falls smoothly through the melting range
     const cover = smooth(-3, -13, T + 1.2 * noise(p[0] / 9e4, p[1] / 9e4, p[2] / 9e4, 91)) * 0.97; let ice = cover;
     if (cover > 0.005 && cover < 0.999 || cover > 0.5 && fp < 2000) { ice = 0; let left2 = 1; for (const [s, k] of [[7000, 0.5], [900, 0.3], [120, 0.2]] as const) { const c = shown(s * 0.4, fp); if (c > 0) { cells(p[0] / s + 0.2 * noise(p[0] / s * 2, p[1] / s * 2, p[2] / s * 2, 93), p[1] / s, p[2] / s, 94); const gap = 0.32 * (1 - cover) + 0.004, on = smooth(gap - 0.02 - fp / s, gap + 0.02 + fp / s, cell.edge) * ((cell.id & 255) / 255 < cover ** 0.5 * 1.04 ? 1 : 0); ice = Math.max(ice, k > 0.4 ? 0 : 0); left2 *= 1 - c * (1 - on); } } const whole = cover; ice = mix(whole, sat(left2) , shown(3000, fp)); }
-    const f = S.foam(S.foamShare(w.wind) * calm + 0.35 * smooth(3.5, 0.3, depth) * (w.kind === 'earth' ? 1 : 0), x, y, fp, drawn) * (1 - ice);
+    const f = S.foam(S.foamShare(w.wind) * calm + 0.16 * smooth(1.8, 0.2, depth) * Math.min(1, 25 / fp) * (w.kind === 'earth' ? 1 : 0), x, y, fp, drawn) * (1 - ice);
     const pig = w.kind === 'ocean' ? 0.35 : 0.9, W0 = this.water[0]!, W1 = this.water[1]!, shallow = w.kind !== 'ocean' && depth < 60, nm = unit([u[0] - sx * ax[0] - sy * ay[0], u[1] - sx * ax[1] - sy * ay[1], u[2] - sx * ax[2] - sy * ay[2]]);
-    const mix1 = sat(pig + 0.25 * noise(p[0] / 3e5, p[1] / 3e5, p[2] / 3e5, 95)), a1 = Math.sqrt(vx), a2 = Math.sqrt(vy);
+    const sandy = 0.75 * smooth(0.2, 1.1, noise(p[0] / 9000, p[1] / 9000, p[2] / 9000, 96)), silt = 1 + 1.6 * smooth(-0.2, 1, noise(p[0] / 2.1e4, p[1] / 2.1e4, p[2] / 2.1e4, 97)); const mix1 = sat(pig + 0.25 * noise(p[0] / 3e5, p[1] / 3e5, p[2] / 3e5, 95)), a1 = Math.sqrt(vx), a2 = Math.sqrt(vy);
     for (const l of this.lights) {
       const mu = dot(u, l.dir); if (mu < -0.2) continue; const sh = w.kind === 'earth' && depth < 4000 ? this.seen(mad(p, u, 0.3 * fp), l, fp) : mu > 0 ? 1 : 0, cl = lit ? this.cloudShade(p, l.dir, fp) : 1;
       if (this.air) { this.air.sun(w.R + 1, mu, TS, l.radius); this.air.skyE(mu, SK); } else { TS.fill(1, 0, n); SK.fill(0); }
       const Fd = S.fresnel(mu, 1.34);
       for (let i = 0; i < n; i++) {
         const down = Math.max(mu, 0) * TS[i]! * sh * cl * (1 - Fd) + SK[i]! * 0.94 * (lit ? 0.4 + 0.6 * cl : 1);
-        const col = shallow ? S.waterColour(this.um[i]!, 0.6, depth, this.mats.sand![i]! * 0.8) : mix(W0[i]!, W1[i]!, mix1), iceA = this.mats.snow![i]! * 0.8 + 0.15 * this.mats.seaIce![i]!, level = Math.max(mu, 0) * TS[i]! * sh * cl + SK[i]!;
+        const col = shallow ? S.waterColour(this.um[i]!, 1.3 * silt, depth, mix(this.mats.soil![i]! * 0.55, this.mats.sand![i]! * 0.7, sandy)) : mix(W0[i]!, W1[i]!, mix1), iceA = this.mats.snow![i]! * 0.8 + 0.15 * this.mats.seaIce![i]!, level = Math.max(mu, 0) * TS[i]! * sh * cl + SK[i]!;
         out[i]! += l.E[i]! / Math.PI * ((1 - ice) * ((1 - f) * down * col * (1 - S.fresnel(mv, 1.34)) + f * this.mats.foam![i]! * level) + ice * iceA * level);
       }
       // mirrored star
@@ -255,6 +257,16 @@ void crustT;
 /** Render columns x0..x1 of a view into linear light, one row of n values per pixel. */
 export function strip(sc: Scene, x0: number, x1: number, out: Float32Array, depth?: Float32Array): void {
   const v = sc.v, W = v.width, H = v.height, n = sc.n, f = unit(v.fwd), r = unit(cross(f, v.up)), up = cross(r, f), k = Math.tan(v.fov / 2) / (H / 2), alpha = k * Math.max(0.6, 1 / Math.sqrt(1)), g = Math.max(1, Math.round(Math.sqrt(v.spp))), one = new Float64Array(32);
+  const cast = (x: number, y: number, s: number, m: number, rnd: Rand) => { const a = (x + (s % m + 0.3 + 0.4 * rnd.u()) / m - W / 2) * k, b = (H / 2 - y - ((s / m | 0) + 0.3 + 0.4 * rnd.u()) / m) * k, d = unit([f[0] + a * r[0] + b * up[0], f[1] + a * r[1] + b * up[1], f[2] + a * r[2] + b * up[2]]); return sc.ray(v.eye, d, alpha, one, rnd); };
+  if (g > 1 && v.spp < 100) {                                              // one ray a pixel, then g x g where the picture changes
+    const w = x1 - x0, Y = new Float32Array(w * H);
+    for (let x = x0; x < x1; x++) for (let y = 0; y < H; y++) { const o = ((x - x0) * H + y) * n, t = cast(x, y, 0, 1, new Rand((x * 7919) ^ (y * 104729) ^ v.seed)); let z = 0; for (let i = 0; i < n; i++) { out[o + i] = one[i]!; z += one[i]!; } Y[(x - x0) * H + y] = z; if (depth) depth[(x - x0) * H + y] = t; }
+    for (let x = 0; x < w; x++) for (let y = 0; y < H; y++) {
+      const q = Y[x * H + y]!; let hi = q, lo = q; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const X = x + a, Z = y + b; if (X < 0 || Z < 0 || X >= w || Z >= H) continue; const z = Y[X * H + Z]!; hi = Math.max(hi, z); lo = Math.min(lo, z); }
+      if (hi - lo < 0.16 * (hi + lo) / 2 || hi <= 0) continue; const rnd = new Rand(((x + x0) * 6101) ^ (y * 88969) ^ v.seed), o = (x * H + y) * n; for (let i = 0; i < n; i++) out[o + i]! /= g * g + 1; for (let s = 0; s < g * g; s++) { cast(x + x0, y, s, g, rnd); for (let i = 0; i < n; i++) out[o + i]! += one[i]! / (g * g + 1); }
+    }
+    return;
+  }
   for (let x = x0; x < x1; x++) for (let y = 0; y < H; y++) {
     const rnd = new Rand((x * 7919) ^ (y * 104729) ^ v.seed), o = ((x - x0) * H + y) * n;
     for (let s = 0; s < g * g; s++) { const a = (x + (s % g + 0.3 + 0.4 * rnd.u()) / g - W / 2) * k, b = (H / 2 - y - ((s / g | 0) + 0.3 + 0.4 * rnd.u()) / g) * k, d = unit([f[0] + a * r[0] + b * up[0], f[1] + a * r[1] + b * up[1], f[2] + a * r[2] + b * up[2]]), t = sc.ray(v.eye, d, alpha, one, rnd); for (let i = 0; i < n; i++) out[o + i]! += one[i]! / (g * g); if (depth && !s) depth[(x - x0) * H + y] = t; }

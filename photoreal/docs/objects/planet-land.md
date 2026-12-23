@@ -7,9 +7,9 @@
 ## 1. In short
 
 - Land is now made by a model, not by noise: uplift from plates, rivers that cut, sediment that settles, soil that creeps, slopes that fail, ice that carves, sea that drowned the valleys. It runs on the CPU, once, into maps.
-- Maps are nested: a globe (26 km cells), then squares of 512 x 512 cells at about 3.1 km, 390 m, 49 m and 6 m. Each starts from the coarser ground, receives its rivers, and runs the same law. So a river seen from orbit is the river you stand beside.
+- Maps are nested: a globe (26 km cells), then squares of 512 x 512 cells at about 3.1 km, 390 m, 49 m and 6 m. Each starts from the coarser ground, receives its rivers, and runs the same law. So a river seen from orbit is meant to be the river you stand beside; measured, 86 % of large-river cells are found again in the next finer map, usually shifted by 0.2 to 2 km (section 8).
 - Below 6 m the detail is closed functions that follow the maps: gullies down the mapped slope, ledges of the same beds, dunes along the mapped wind, stones by measured counts.
-- A river leaves where the coarser map says it does, and the broad height is held to the coarser map. Without those two rules neighbouring maps disagreed by most of a kilometre (section 6).
+- A river leaves where the coarser map says it does, and the broad height is held to the coarser map. Without those rules neighbouring maps disagreed by most of a kilometre (section 5).
 
 ## 2. How others draw ground
 
@@ -72,3 +72,118 @@
 | Ice moon | nine families of long double ridges, each cutting the earlier; plates in rubble | ridges to 300 m high with 1.5 km between crests; rafts over 2 km, 100 m proud, peaks to 250 m (NASA captions and Open University text, ABSTRACT) |
 
 **Same planet, same maps, everywhere.** The solver uses only + - x / and square root, which IEEE arithmetic fixes, with our own powers (`det.ts`); step counts are fixed; ties in the flood break by cell number; no result depends on which worker ran first. What remains: the plate and climate inputs still call the engine's `exp`, `acos` and `sin`. They must move to `det.ts` before two machines can be promised equal rivers.
+
+## 5. Levels of detail
+
+One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest page levels are blended by the fraction, so a change of level is a slow morph over a factor of two in distance.
+
+| Distance between samples | Height comes from | Lost detail goes to |
+|---|---|---|
+| over 26 km | globe map | slope variance; a rise in the mean, below |
+| 26 km to 6 m | the finest map whose cells are finer than the texel | same |
+| 6 m to 5 mm | gullies, beds, dunes, ripples, lava toes, broken rock as closed functions | slope variance, octave by octave |
+| stones | under 3.5 texels wide: nothing drawn; 3.5 to 6.5: bump on the page; over 7 to 10 pixels: a solid of its own | colour share on the page |
+
+- **Mean height.** A coarse cell holds the river, not the ground between the streams, so finer maps would stand higher. Each level therefore adds the height its children will gain, min(3.2 U, 0.12 cell) (fitted to free runs, OURS), and children are held to it.
+- **Same bent coordinates.** A finer map reads its parent slightly beside the place, so square river steps become curves. The renderer must read the coarser map the same way; before it did, ground moved by 4.3 texels rms at the 24 to 12 m step, now 1.0 (DERIVED).
+- **Handing rivers down.** The crossing of the frame must be tested *after* the bend of the coordinates, small streams must not open outlets, and outlets beside an entry that carry far less than what enters must be shut. Before these three rules **only 5 % of large-river cells reached the finer map**: rivers were dropped at the frame or left at once by a side door, and a river seen from high up became a dry flat on approach. The statistics of section 8 did not show it, since they judge each map alone. `carry.ts` now measures it and a test guards it.
+- **Edges.** Maps carry 96 spare cells on each side; neighbours blend over 60. A child starts from the *blended* parents, not from its own parent alone, and takes rivers from whichever map owns them. Without this a wall of up to 740 m stood wherever two parents joined; the worst join of the finest maps was then 9 m before blending. Along the edges of the six cube sectors each level fades into its parent.
+
+## 6. What we must build
+
+Counts are from the reference code. "Screen" is 3024 x 1890. **No GPU version exists and no time here is a GPU time.**
+
+| Piece | In our code already | Missing | Inputs, seed | Memory | Cost | Distance | Needs | Cheapest that looks right; better |
+|---|---|---|---|---|---|---|---|---|
+| Land worker | none; host for workers not started | queue by need, levels in order, cancel, disk cache | record, plates, climate, seed | 25 MB of working arrays a map | section 7 | under 100 radii | `planet-kinds`, `planet-clouds` for rain | TypeScript as here; Rust to WASM |
+| Globe map | reference `Globe`, `planet-land/land.ts` | none | same | 6 x 384^2 x 6 values, 16 bit: 11 MB | once | globe | worker | 6 x 128^2 |
+| Nested maps | reference `Land.map` | GPU upload, 16-bit packing | coarser map | 704^2 x (height 32 bit; water, ice, silt 8 bit; area 16 bit) = 4.5 MB; 60 in use = 270 MB, or 512^2 without margins after use: 140 MB | none per frame | under 30 radii | globe map | one level fewer |
+| Page baking from maps | pages of `planet-surfaces.md`; slots `photometric/volume/pool.ts:55`, residency `residency.ts:65` | read map with cubic, bent coordinates, slope vector | map, cell key | as pages | about 16 reads and 8 noise calls for the map, 9 stripe cells x 8 per gully octave: 3 to 6 k operations a texel | pages | maps | two gully octaves |
+| Beds | reference `beds.ts` | table upload | region seed | 3 kB a region | 1 read, 4 noise calls | texels under 30 m | - | no folds |
+| Stones as solids | reference `rocks.ts`; no such pass | grid of instances, ray test in the `solid` pass or instanced hulls | same lattice as pages | 32 B a stone; 20 to 60 thousand near = 2 MB | about 12 facets x 4 operations a step, 8 to 15 steps, only where a grid cell holds one | under 400 m | solid pass | hulls of 24 triangles; then marched skin near |
+| Dunes, lava toes, ice ridges | reference `height.ts` | port | place, seed, wind | none | 4 to 9 noise or cell calls an octave | texels under 100 m | shared wind field | - |
+| Crater relief | reference `craters.ts` | per-page lists | place, seed, age | 64 B a crater, 200 to 600 a page | about 20 noise calls inside one large crater | all | - | drop hummocks beyond 40 texels |
+| Water, ice and silt masks | in maps | hand to the ocean, plant and lava jobs | - | in maps | 1 read | all | - | - |
+
+**Needed from others:** rain and temperature maps (`planet-clouds`), wind (`planet-ocean`), the record (`planet-kinds`), plants (`planet-plants`), rock kinds and their spectra (`planet-elements`). **Given to them:** height, drainage area, water, ice, silt, slope, rock hardness and kind, sea depth.
+
+### Build order
+
+1. Move plate and climate functions onto `det.ts`; freeze globe map and seed tests across machines.
+2. Worker with queue and disk cache; globe map on a sphere.
+3. Page baker reading maps, with the slope vector; level 6 and 9 maps. This alone gives ranges and rivers from orbit to 100 m.
+4. Gullies, beds, soil and rock colour by slope.
+5. Craters and stones as page bumps, then stones as solids.
+6. Glaciers, meanders, deltas, coast; water handed to the ocean job.
+7. Rust port of `solve.ts` and `shape.ts`; this is what makes a fast first visit possible.
+
+## 7. Costs of the maps
+
+One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work running (`stages.ts`).
+
+| Stage | Globe, 6 x 384^2 | Map at 3.5 km | 440 m | 55 m | 7 m |
+|---|---|---|---|---|---|
+| Inputs and start surface | in total | 1.2 s | 1.5 | 1.3 | 1.9 |
+| Erosion, coarse to fine in the map | in total | 2.7 | 4.1 | 5.6 | 5.6 |
+| Ice | - | - | 1.6 | 2.0 | from the 55 m map |
+| Rivers, mouths, dams, lakes | - | 0.01 | 1.5 | 1.5 | 1.0 |
+| Shelf | - | 0.07 | 0.04 | 0 | 0 |
+| **Total** | **13 s** | **4.0** | **8.8** | **10.6** | **8.6** |
+
+- **Disk:** 15.9 MB a map as stored here (8 planes of 32 bits); 4.5 MB packed as in section 6. A view from the ground uses 50 to 80 maps.
+- **Fast descent, 1000 km to 2 m in 60 s, 3024 x 1890, one texel a pixel** (`descent.ts stream`, geometry only): 6,300 pages in view with two levels blended, about 500 new pages a second (8 a frame) after the first view, 3,100 in the worst second. At 1.5 pixels a texel both fall by about 2.2. At 16 bytes a texel one-to-one sharpness is 450 MB of pages; **1.5 pixels a texel and 8 packed bytes, 100 MB, is the sane target.**
+- The same descent asks for 401 land maps, 111 in one second. At 8 s each that is close to an hour of one core. **This does not keep up.** Until a finer map is ready the coarser one carries on (with its slope variance), so nothing is missing or wrong, only smoother. Three remedies, in order: start on the likely landing place early; make a first visit use one level fewer; port the solver to Rust.
+- **Twenty planets near:** each needs only its globe map: 20 x 13 s and 220 MB at full size, or 20 x 1.4 s and 24 MB at 6 x 128^2. Nested maps are made for the one being approached.
+
+## 8. Results
+
+`node --test tests/*.test.ts` in `planet-land` (12 tests) and `planet-surfaces` (27) pass.
+
+| Quantity (`measure.ts`, four places) | 440 m map | 55 m map | Measured on Earth | |
+|---|---|---|---|---|
+| Hack exponent, length against area | 0.54-0.55 | 0.43-0.47 | 0.5-0.7, or 0.45-0.7 (ABSTRACT) | good; low side at 55 m, where basins are cut by the map |
+| Concavity, slope against area | 0.29-0.45 | 0.20-0.28 | median 0.425 (ABSTRACT) | **low**: the ground is still adjusting, and is held to the coarser map |
+| Drainage density | 0.14-0.17 km/km2 for channels over 20 km2 | 1.0-1.2 for channels over 0.5 km2 | 1-10 by map scale (PRIOR) | plausible; set mostly by the threshold |
+| Hypsometric integral | 0.22-0.29 | 0.29-0.49 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
+| Slope, median and 95 %, wet range | 13, 29 degrees | 20, 42 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
+| River links that run uphill | 0-2.2 % | 0.1-3.3 % | 0 | over ice-carved hollows and lakes; few on the plain |
+| Difference between neighbours at a join, before blending, median and worst | 210, 340 m (11 joins) | 28, 124 m (5 joins; 7 m maps before the river fix: 1.5, 9 m) | 0 | blended over 26 km at 440 m |
+| Large-river cells found again one level finer, 440 to 55 m (`carry.ts`, 12 maps, 544 cells) | - | 86 % present; 48 % within 14 cells (0.8 km) | 100 % | **weak**: parents disagree where a river crosses their join |
+| Height change between page levels, rms | - | - | 0 | under 0.2 texel everywhere on Moon, Mars and ice, 1.0 on Earth at the 24 to 12 m step |
+| Slope variance kept between levels | - | - | same | within 8 % (Moon), 5 % (Mars), 20 % at worst (ice at 95 m, Earth at 97 m) |
+
+**Exact:** the balance profile of a lone river (0.1 %), the water balance, the order of drainage, the lower envelope behind troughs and floodplains, the same map from the same input. **Approximate:** everything in section 4 marked OURS; ice (no flow solved); sediment (balance value, not followed in time); time itself (the maps show ground near balance, not a dated history).
+
+**Targets, from photographs as remembered:**
+
+| Must show | Shown |
+|---|---|
+| Main valleys, side valleys and spurs that agree | yes |
+| Flat valley floors, fans, salt flats | yes |
+| Trough valleys with joining ice streams | yes |
+| Ledges of one bed along a slope | faint |
+| Cliffs with scree below | faint: slopes fail, but no separate scree |
+| Meanders with cut-off lakes | yes, on plains |
+| Delta with splitting channels | yes, small |
+| Drowned coast, beaches only in places | yes |
+| Dunes with crest, slip face and smaller dunes riding | yes |
+| Half-buried, dusted, angular stones | yes |
+| Crater terraces, bites, peak cluster, hummocks, secondaries | yes |
+| Flooded plains with drowned craters and ridges | yes |
+| Double ridges that cut each other | yes |
+| Yardangs, pedestal and rampart craters, volcano chains | **not built** |
+
+## 9. Weakest points and next pass
+
+0. **Rivers across joins.** One large-river cell in seven is not in the finer map, because two parent maps put the crossing in different places. Cure: solve the maps of a level in a fixed order of four colours, each taking its neighbours' finished crossings and divides as given. That stays the same on every machine, and also cures point 1.
+1. Neighbouring 440 m maps disagree by hundreds of metres on ridges between their rivers. Blending over 26 km hides it, at the price of softer ridges in that band. Better: fix the divides as well as the rivers from the coarser map.
+2. Speed (section 7).
+3. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
+4. Rock is one colour family per bed; `planet-elements` should supply minerals and weathering.
+5. Plants are colour only, until `planet-plants`.
+6. Not built: yardangs, scree as its own layer, rampart and pedestal craters, volcano chains and hot-spot tracks, plateaus of flood lava on Earth.
+
+7. Faults visible in the pictures: saw-tooth rows on the steepest faces of the lava field, where one height per place cannot hold a wall; river and lake surfaces from nearby are tinted ground, not water (for `planet-ocean`); grass at a kilometre is an even speckle; a few bright dashes sit on the Martian horizon where grazing rays slip past the ground; shallow water shows as pale patches; the curves on terraces inside some craters look like contour lines.
+8. The cost-against-error curve asked for was **not obtained**: `descent.ts error <world> cost` traces fine pages far too slowly to finish here. Section 5 gives the error between levels, section 7 the streaming, but not steps against error.
+
+**Downloads to ask for:** one Copernicus DEM tile each of a wet range, a dry range and a plain (30 m; about 25 MB each), to run `measure.ts` on real ground; the papers in section 2.

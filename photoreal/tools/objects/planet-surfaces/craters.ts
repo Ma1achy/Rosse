@@ -65,7 +65,7 @@ export function density(D: number, n1: number, l: CraterLaw): number {
   return N * Math.min(n1, lifetime(D * 1.35, l));
 }
 
-const bite = (n: number) => { const q = Math.abs(n); return q < 0.9 ? 0.45 - q : -0.45; };
+const bite = (n: number) => { const q = Math.sqrt(n * n + 0.03); return 0.45 - 0.9 * q / (0.45 + 0.5 * q) * 0.95; };
 export interface Crater { /** width in km of the lunar crater of the same type */ size: number; c: V3; R: number; n1: number; depth: number; rim: number; complex: number; left: number; fresh: number; id: number; ph: number }
 export const REACH = 3;          // ejecta drawn to three radii
 
@@ -151,10 +151,10 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
   if (w <= 0) return;
   // Directions round the crater as a point on a circle, so nothing jumps where an angle would wrap.
   const f = k.left, D = k.depth, H = k.rim, cx = k.complex, I = k.id | 0, a = angle(k, along), ca = Math.cos(a), sa = Math.sin(a), det = shown(k.R * 0.12, texel), r0 = r;
-  // outline: broad bends, and in large craters bites where the wall slid
-  const bend = 0.03 * noise(ca * 1.1, sa * 1.1, k.ph, I) + 0.02 * noise(ca * 2.6, sa * 2.6, k.ph, I + 1) + cx * det * (0.05 * bite(noise(ca * 5, sa * 5, k.ph, I + 2)) + 0.022 * bite(noise(ca * 12, sa * 12, k.ph, I + 3)));
-  r /= 1 + bend * (1 - smooth(1.15, 1.7, r)) * smooth(0.25, 0.7, r);
   const big = smooth(130, 230, k.size), basin = smooth(300, 500, k.size);
+  // outline: broad bends, and in large craters bites where the wall slid
+  const bend = 0.03 * noise(ca * 1.1, sa * 1.1, k.ph, I) + 0.02 * noise(ca * 2.6, sa * 2.6, k.ph, I + 1) + cx * det * (1 - 0.75 * big) * (0.05 * bite(noise(ca * 5, sa * 5, k.ph, I + 2)) + 0.022 * bite(noise(ca * 12, sa * 12, k.ph, I + 3)));
+  r /= 1 + bend * (1 - smooth(1.15, 1.7, r)) * smooth(0.25, 0.7, r);
   let z: number;
   if (r < 1) {
     const floor = 0.6 * cx + 0.12 * big, t = r <= floor ? 0 : (r - floor) / (1 - floor);
@@ -162,7 +162,7 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
     if (cx > 0.02 && t > 0) {
       // terraces: slid blocks, three to five deep, each only part of the way round, treads leaning back
       const u = t + 0.1 * noise(ca * 3.2, sa * 3.2, t * 1.6 + k.ph, I + 5) + 0.045 * noise(ca * 9, sa * 9, t * 3 + k.ph, I + 6), n = 4, v = Math.max(u, 0) * n, i = Math.floor(v), g = v - i, step = (i + (g < 0.6 ? -0.1 * g / 0.6 : -0.1 + 1.1 * smooth(0.6, 1, g))) / n, there = sat(0.75 + 0.5 * noise(ca * 2.5, sa * 2.5, i * 3.7 + k.ph, I + 7));
-      wall = mix(wall, Math.min(step, 1), cx * there * (0.85 - 0.6 * big) * det * smooth(0, 0.12, t) * smooth(1, 0.9, t));
+      wall = mix(wall, Math.min(step, 1), cx * there * 0.85 * (1 - big) * det * smooth(0, 0.12, t) * smooth(1, 0.9, t));
     }
     z = H - D + D * wall; if (big > 0 && det > 0 && t > 0) z += D * 0.1 * big * det * smooth(0, 0.2, t) * smooth(1.02, 0.85, t) * (noise(r * ca * 7, r * sa * 7, k.ph, I + 21) + 0.5 * noise(r * ca * 17, r * sa * 17, k.ph, I + 22));      // basin walls: slumped massifs, not neat steps
     if (cx > 0.02) {

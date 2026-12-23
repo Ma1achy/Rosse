@@ -81,7 +81,7 @@ export class Surface {
     const l = clamp(levelFor(this.w, texel), 0, 24), a = Math.floor(l), t = l - a, r = len(p), d: V3 = [p[0] / r, p[1] / r, p[2] / r], f = sector(d), U = su, V = sv;
     out.fill(0);
     for (let n = 0; n < 2; n++) {
-      const wt = n ? t : 1 - t; if (wt < 0.02) continue;
+      const wt = t < 0.02 ? 1 - n : t > 0.98 ? n : n ? t : 1 - t; if (wt === 0) continue;       // the two always sum to one
       const s = 2 ** (a + n) * SIZE / 2, x = (U + 1) * s, y = (V + 1) * s, i = Math.floor(x / SIZE), j = Math.floor(y / SIZE), g = this.page(f, a + n, i, j), X = x - i * SIZE, Y = y - j * SIZE, ia = Math.min(X | 0, SIZE - 1), ib = Math.min(Y | 0, SIZE - 1), fa = X - ia, fb = Y - ib, o = ((ib + 1) * STORE + ia + 1) * CHANNELS, S = STORE * CHANNELS;
       for (let k = 0; k < CHANNELS; k++) out[k]! += wt * ((g.c[o + k]! * (1 - fa) + g.c[o + CHANNELS + k]! * fa) * (1 - fb) + (g.c[o + S + k]! * (1 - fa) + g.c[o + S + CHANNELS + k]! * fa) * fb);
     }
