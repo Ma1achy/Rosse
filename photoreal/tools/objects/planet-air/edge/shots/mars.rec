@@ -11,5 +11,6 @@ lat=-0.017
 sea=0
 clouds=0
 flat=0.00589
-storm=-68:-9:420:9
+storm=-68:-9:420:2.6
 billow=1
+fieldw=512
