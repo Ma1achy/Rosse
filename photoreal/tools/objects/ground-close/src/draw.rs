@@ -31,6 +31,7 @@ impl World {
         let b = Bvh::new(&bx, 1); let means = (0..KINDS.len()).map(|k| mean(k, &weather, 0.6)).collect(); World { lib, inst, b, sheet, plants, water, weather, sky, means, over: None, pond: None }
     }
     fn hit(&self, o: V, d: V, tmin: f32, tmax: f32, any: bool, r: &mut Rng) -> Option<Hit> {
+        if !(o + d).dot(d).is_finite() { return None; } // a ray without a direction meets nothing
         let mut far = tmax; let mut best = None; if !self.inst.is_empty() { self.b.walk(o, d, tmin, &mut far, |ii, _, far| { let id = self.b.order[ii]; let I = &self.inst[id as usize]; let B = &self.lib[I.body as usize]; if any && B.glass > 0.0 { return false; } let (o1, d1) = (I.inv.pt(o), I.inv.dir(d));
             B.b.walk(o1, d1, tmin, far, |f, n, far| { for k in f..f + n { let q = &B.tri[k]; let (a, e, g) = (V(q[0], q[1], q[2]), V(q[3], q[4], q[5]), V(q[6], q[7], q[8])); let p = d1.cross(g); let det = e.dot(p); if det == 0.0 { continue; } let iv = 1.0 / det; let s = o1 - a; let u = s.dot(p) * iv; if !(u >= 0.0 && u <= 1.0) { continue; } let c = s.cross(e); let v = d1.dot(c) * iv; if !(v >= 0.0 && u + v <= 1.0) { continue; } let t = g.dot(c) * iv; if t > tmin && t < *far { *far = t; best = Some(Hit { t, what: What::Rock(id, k as u32, u, v) }); if any { return true; } } } false }) }); }
         if any && best.is_some() { return best; }
