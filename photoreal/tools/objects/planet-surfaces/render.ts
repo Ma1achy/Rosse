@@ -61,8 +61,12 @@ export class Scene {
   /** Clearance c of a point, with the rock's own shape where it is steep. */
   clear(p: V3, r: number, c: number, fp: number): number { if (c > this.reach || !this.solid || fp > this.fine) return c; const s = this.wall(p, fp); if (s <= 0) return c; locate(p, r, this.w.R); return gap(this.rock, c, s, fp); }
   reach = 0;
+  /** Reference reads both page levels for shadow and sky light; the default reads the nearer one, since what is asked there is already coarse; cheap also takes
+   *  longer shadow steps and looks four ways, not five. */
+  care: 'reference' | 'default' | 'cheap' = 'default';
+  far(p: V3, fp: number): number { if (this.care === 'reference') return this.h(p, fp); const g = this.w.kind === 'ocean' ? -1e4 : this.surf.read(p, clamp(Math.round(levelFor(this.w, fp)), 0, 24)); return this.sea ? Math.max(g, 0) : g; }
   /** First crossing along the ray, or -1. rate: pixel size per metre. */
-  trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number, pace = 0.9): number {
+  trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number, pace = 1.2): number {
     const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1;
     const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
     let last = t, lastC = 1, graze = -1;
@@ -98,24 +102,24 @@ t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] *
   seen(p: V3, l: Light, fp: number, stone = false): number {
     let left = 1; if (this.rocks) { left = this.rocks.cast(mad(p, unit(p), stone ? 0 : fp * 0.3), l.dir, stone ? fp * 2.5 : fp, 1e9, 0.001, l.radius); if (left <= 0) return 0; }
     const R = this.w.R, u = scale(p, 1 / len(p)), mu = dot(u, l.dir); if (mu < -0.25) return 0;
-    let t = fp * 1.5, best = 1; const h0 = len(p) - R;
+    let t = fp * 1.5, best = 1; const pace = this.care === 'cheap' ? 0.09 : 0.045, h0 = len(p) - R;
     for (let i = 0; i < 90; i++) {
       STATS.shadow++; const q = mad(p, l.dir, t), r = len(q); if (r > R + this.shell && dot(q, l.dir) > 0) break;
-      const f = Math.max(fp, t * Math.max(l.radius * 0.5, 0.004)), c = this.clear(q, r, r - R - this.h(q, f), f) + (i < 4 ? fp * 0.15 : 0) + 0.7 * (f - fp);      // coarser reads differ a little from the ground they stand for: without the margin they shade it in bands
+      const f = Math.max(fp, t * Math.max(l.radius * 0.5, 0.004)), c = this.clear(q, r, r - R - (i < 3 ? this.h(q, f) : this.far(q, f)), f) + (i < 4 ? fp * 0.15 : 0) + 0.7 * (f - fp);      // coarser reads differ a little from the ground they stand for: without the margin they shade it in bands
       best = Math.min(best, c / (t * l.radius * 2) + 0.5); if (best <= 0) return 0;
-      t += Math.max(c * 0.8, fp, t * 0.045); if (t > 3 * R) break;
+      t += Math.max(c * 0.8, fp, t * pace); if (t > 3 * R) break;
     }
     void h0; return smooth(0, 1, best) * left;
   }
   /** Share of the sky over the surface plane not blocked by land, cosine weighted. */
   open(p: V3, n: V3, fp: number, turn: number): number {
-    const R = this.w.R, [a, b] = basis(n); let s = 0;
-    for (let k = 0; k < 5; k++) {
-      const x = (k + turn) * 1.2566, dir: V3 = add(scale(a, Math.cos(x)), scale(b, Math.sin(x))); let hi = 0;
-      for (let t = 2.5 * fp, i = 0; i < 5; i++, t *= 4) { const q = mad(p, dir, t), r = len(q), c = this.h(q, Math.max(fp, t * 0.25)) - (r - R); if (c > 0) hi = Math.max(hi, c / Math.hypot(c, t)); }
+    const R = this.w.R, [a, b] = basis(n), ways = this.care === 'cheap' ? 4 : 5; let s = 0;
+    for (let k = 0; k < ways; k++) {
+      const x = (k + turn) * 6.2832 / ways, dir: V3 = add(scale(a, Math.cos(x)), scale(b, Math.sin(x))); let hi = 0;
+      for (let t = 2.5 * fp, i = 0; i < 5; i++, t *= 4) { const q = mad(p, dir, t), r = len(q), c = this.far(q, Math.max(fp, t * 0.25)) - (r - R); if (c > 0) hi = Math.max(hi, c / Math.hypot(c, t)); }
       s += 1 - hi * hi;
     }
-    return s / 5;
+    return s / ways;
   }
   cloud(d: V3, fp: number): number {
     const w = this.w, T = w.zonal ? 0 : 0, s = w.seed + 500; void T; const lat = Math.asin(clamp(d[2], -1, 1)) * 57.3, tm = this.v.time * 1e-6;
@@ -175,7 +179,7 @@ t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] *
   /** Stone over the colour of the ground: bare on steep faces, dusted on top, each a little different. */
   stoneColour(p: V3, n: V3, u: V3, id: number, alb: Float64Array, k: Ground): void {
     const m = this.mats, w = this.w.kind, up = dot(n, u), v = 0.8 + 0.4 * ((id >>> 3) & 255) / 255, q = (id >>> 13) & 255, base = w === 'mars' ? m.marsRock! : w === 'earth' ? (q < 90 ? m.shale! : q < 170 ? m.granite! : m.basalt!) : w === 'ice' ? m.oldIce! : w === 'lava' ? m.lavaRock! : null, grain = noise(p[0] * 9, p[1] * 9, p[2] * 9, id) * 0.5 + noise(p[0] * 40, p[1] * 40, p[2] * 40, id) * 0.4;
-    const dust = w === 'mars' ? 0.18 + 0.72 * smooth(0.55, 0.9, up + 0.13 * grain) : w === 'earth' ? 0.12 * smooth(0.7, 1, up) : 0.25;
+    const dust = w === 'mars' ? 0.15 + (0.3 + 0.4 * ((id >>> 9) & 255) / 255) * smooth(0.6, 0.95, up + 0.2 * grain) : w === 'earth' ? 0.12 * smooth(0.7, 1, up) : 0.25;
     if (base) for (let i = 0; i < this.n; i++) alb[i] = mix(base[i]! * v * (1 + 0.1 * grain), alb[i]!, dust); else for (let i = 0; i < this.n; i++) alb[i]! *= 1.25 * v; k.rough = 0.05; if (w === 'earth') k.soil = false;
   }
   /** Reflectance of the ground at this place, and how rough and soil-like it is. */
@@ -207,7 +211,7 @@ t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] *
       case 'ice': {
         set(m.oldIce!); mul(0.9 + 0.05 * mot); put(m.stain!, sat(ch[C.a]! * 0.95)); put(m.blueIce!, 0.25 * smooth(0.3, 0.7, tan)); const f = sat(ch[C.b]!); void f; k.soil = true; k.surge = 0.5; k.width = 0.02; k.rough = 0.03; break;
       }
-      case 'lava': set(m.lavaRock!); put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul((1 + 0.12 * mot) * (1 + 0.55 * ch[C.tint]!) * (1 - 0.45 * sat(ch[C.damp]!))); k.rough = 0.08; break;
+      case 'lava': set(m.lavaRock!); { const old = sat(ch[C.stone]! * 1.3), glass = sat(1 - 2.2 * ch[C.stone]!) * sat(0.55 + 0.5 * shown(3, fp) * noise(p[0] / 3, p[1] / 3, p[2] / 3, s + 55) + 0.4 * shown(17, fp) * noise(p[0] / 17, p[1] / 17, p[2] / 17, s + 56)); put(m.redRock!, 0.05 + 0.2 * old * sat(0.6 + 0.5 * mot)); put(m.gravel!, 0.16 * glass); }      // rust on what has lain broken longest, a silvery skin on fresh ropes put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul((1 + 0.12 * mot) * (1 + 0.55 * ch[C.tint]!) * (1 - 0.45 * sat(ch[C.damp]!))); k.rough = 0.08; break;
       case 'ocean': set(m.seaIce!); break;
     }
     for (let i = 0; i < n; i++) alb[i] = clamp(alb[i]!, 0.005, 0.985);

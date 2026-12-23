@@ -116,6 +116,17 @@ One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest p
   What failed first, so that nobody tries it again: treating the given cells as outlets and inlets. A river that weaves over the join then drains into given ground that sends it back upstream, and its water is lost; rivers carried fell from 81 to 42 %.
   Along the edges of the six cube sectors each level still fades into its parent; the four colours do not reach across.
 
+**Near the camera: solids beside the height map.** One height for a place cannot hold a wall, so nothing that stands upright is asked of it.
+
+| What | How | File |
+|---|---|---|
+| Rock and ice faces | where the ground's slope over 5 m passes 0.66 and a pixel is under 3.2 m, the clearance of the ray is the height less the face's own offset, asked for at the point in space (`terrain/face.ts`). Beds, joints and blocks stand out sideways, and the normal is the solid's own gradient. Nothing is read from above, so nothing is drawn out | `walls.ts` |
+| Stones, slabs, rubble | solids of 6 to 16 faces in a grid, down to 7 pixels wide; below that a bump on the page, then a share of its colour | `rocks.ts` |
+| Pebbles under 7 cm | the shared floor | `terrain/floor.ts` |
+| Lava crust | heights without a step anywhere: a face is as wide as its height needs; what must be upright is a stone | `lavafield.ts` |
+
+Two walls in the first pictures were not a limit of heights at all but steps in the maps: the finest map took a glacier's edge from the coarser one at full thickness (the stretched white wall), and each lobe of lava carried an offset that changed at its border (the saw-tooth rows). A test now walks the crust at a tenth of a millimetre and finds no step.
+
 ## 6. What we must build
 
 Counts are from the reference code. "Screen" is 3024 x 1890. **No GPU version exists and no time here is a GPU time.**
@@ -174,8 +185,9 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 | Hypsometric integral | 0.22-0.29 | 0.29-0.49 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
 | Slope, median and 95 %, wet range | 13, 29 degrees | 20, 42 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
 | River links that run uphill | 0-2.2 % | 0.1-3.3 % | 0 | over ice-carved hollows and lakes; few on the plain |
-| Difference between neighbours at a join, before blending, median and worst | 210, 340 m (11 joins) | 28, 124 m (5 joins; 7 m maps before the river fix: 1.5, 9 m) | 0 | blended over 26 km at 440 m |
-| Large-river cells found again one level finer, 440 to 55 m (`carry.ts`, 12 maps, 544 cells) | - | 86 % present; 48 % within 14 cells (0.8 km) | 100 % | **weak**: parents disagree where a river crosses their join |
+| Difference between neighbours across the blend (`join.ts`, 12 joins at six places) | before: median 98 m, 95 % 632 m, worst 1,911 m. **Now 0.0, 0.0, 0.0** | same rule | 0 | equal by construction; no step has moved into the later map either (mean step across the line where given ground ends is that of its surroundings) |
+| Large-river cells at a join that are missing in the neighbour | before 34 of 94. **Now 0 of 84** | - | 0 | |
+| Large-river cells found again one level finer within 14 cells, 0.8 km (`carry.ts 9 12`, the four maps about one mountain corner) | - | before 81 % of 779, worst 13 km. **Now 92 % of 629, worst 2.1 km** | 100 % | the rest are shifted, not lost |
 | Height change between page levels, rms | - | - | 0 | under 0.2 texel everywhere on Moon, Mars and ice, 1.0 on Earth at the 24 to 12 m step |
 | Slope variance kept between levels | - | - | same | within 8 % (Moon), 5 % (Mars), 20 % at worst (ice at 95 m, Earth at 97 m) |
 
@@ -189,28 +201,45 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 | Flat valley floors, fans, salt flats | yes |
 | Trough valleys with joining ice streams | yes |
 | Ledges of one bed along a slope | faint |
-| Cliffs with scree below | faint: slopes fail, but no separate scree |
+| Cliffs with scree below | yes, cones at chute mouths; seen only from within some 5 km, where the finest maps are read |
 | Meanders with cut-off lakes | yes, on plains |
 | Delta with splitting channels | yes, small |
 | Drowned coast, beaches only in places | yes |
 | Dunes with crest, slip face and smaller dunes riding | yes |
-| Half-buried, dusted, angular stones | yes |
+| Half-buried, dusted, angular stones of many sizes, in clusters, with sand tails | yes |
+| Bedrock showing through soil | yes |
+| Ripples that keep to wind and slope, none on slip faces | yes |
+| Ropy, slabby and blocky lava side by side, ridges with clefts, fallen roofs | yes |
 | Crater terraces, bites, peak cluster, hummocks, secondaries | yes |
 | Flooded plains with drowned craters and ridges | yes |
 | Double ridges that cut each other | yes |
-| Yardangs, pedestal and rampart craters, volcano chains | **not built** |
+| Yardangs, rampart craters, volcano chains | yes |
+| Pedestal craters, plateaus of flood lava on Earth | **not built** |
 
 ## 9. Weakest points and next pass
 
-0. **Rivers across joins.** One large-river cell in seven is not in the finer map, because two parent maps put the crossing in different places. Cure: solve the maps of a level in a fixed order of four colours, each taking its neighbours' finished crossings and divides as given. That stays the same on every machine, and also cures point 1.
-1. Neighbouring 440 m maps disagree by hundreds of metres on ridges between their rivers. Blending over 26 km hides it, at the price of softer ridges in that band. Better: fix the divides as well as the rivers from the coarser map.
-2. Speed (section 7).
-3. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
-4. Rock is one colour family per bed; `planet-elements` should supply minerals and weathering.
-5. Plants are colour only, until `planet-plants`.
-6. Not built: yardangs, scree as its own layer, rampart and pedestal craters, volcano chains and hot-spot tracks, plateaus of flood lava on Earth.
+What still gives it away, worst first:
 
-7. Faults visible in the pictures: saw-tooth rows on the steepest faces of the lava field, where one height per place cannot hold a wall; river and lake surfaces from nearby are tinted ground, not water (for `planet-ocean`); grass at a kilometre is an even speckle; a few bright dashes sit on the Martian horizon where grazing rays slip past the ground; shallow water shows as pale patches; the curves on terraces inside some craters look like contour lines.
-8. The cost-against-error curve asked for was **not obtained**: `descent.ts error <world> cost` traces fine pages far too slowly to finish here. Section 5 gives the error between levels, section 7 the streaming, but not steps against error.
+1. **Mars-like ground:** soil between the stones is one smooth skin; real soil has crusts, clods, and lag gravel sorted by wind. Stones all carry the same rock.
+2. **Lava:** one colour. Real crust runs from silver sheen on fresh ropes to rust on old rubble. Shadows on an airless world are black, which is right but hides half the picture.
+3. **Snow and ice from the air:** snow is one white with soft noise; no wind crust, avalanche tracks or dirty bands, and glaciers lack moraine lines where streams join.
+4. **Range from 7 km:** crags are bumps of one family; faces need the beds and gullies that only show from nearer than 2 km now.
+5. **Dunes at standing height:** ripples are even over tens of metres; real ones break up near footslopes and stones.
+6. **Rampart crater:** the plain round it is bare and evenly coloured; real ones are streaked and cratered.
+7. **Water** seen from near is tinted ground, for `planet-ocean`; grass at a kilometre is an even speckle, for `planet-plants`.
+
+What the model still lacks, in the order to do it:
+
+1. **A first visit is slower than before.** Four colours mean a map waits for up to four neighbours and they for theirs: views now rest on about three times as many maps (glacier view 174 against 59, range 277). Each map costs the same. Cures: ask for whole blocks of 2 x 2 (a block of four needs few more than its own four), solve one level fewer on a first visit, port the solver to Rust.
+2. Joins along the edges of the six cube sectors still fade into the coarser level. Colours could reach across once the frame of a map can hold cells of another sector.
+3. Eight per cent of large-river cells still lie more than 0.8 km from the coarser map's course, on plains where the bends are free.
+4. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
+5. Scree exists only in the finest maps, so cones appear as one comes within some 5 km.
+6. Sky light and shadow are now three quarters of all reads. Shadow could be kept from the last frame, sky light kept in the page (section 5b).
+7. Plate and climate inputs, and the places of volcanoes, still use the engine's `exp`, `acos` and `sin`; they must move to `det.ts` before two machines can be promised equal rivers.
+8. Wind is plain zonal wind. Dunes, ripples, sand tails and yardangs should all read `planet-ocean`'s shared wind field.
+9. Not built: pedestal craters, plateaus of flood lava on Earth, star dunes, sorted stone rings.
+
+Older faults still there: shallow water shows as pale patches; the curves on terraces inside some craters look like contour lines.
 
 **Downloads to ask for:** one Copernicus DEM tile each of a wet range, a dry range and a plain (30 m; about 25 MB each), to run `measure.ts` on real ground; the papers in section 2.
