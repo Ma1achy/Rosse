@@ -72,3 +72,86 @@ Maps: 20 frames × 160 × 1024 × 2 bytes = 6.6 MB. Half size in each direction 
 The nebula and the pulsar's own light differ by some 10¹⁸ in surface brightness, so each has its own exposure; in the dive clip it closes smoothly.
 
 **Still not true:** stars behind bright surfaces are shown far too bright, as before.  The hydrogen glow, wind haze and torus-to-filling ratio are chosen.
+
+## 6. Rounds
+
+| Round | Worst faults found | Cause and fix |
+|---|---|---|
+| 1 | furry fine detail; streaks standing up at the rim; flat colour | fine eddies too strong; structure stood in columns, so it now leans with height |
+| 2 | beige colour; combed hair on the rim wall; companion lit from everywhere | film curve; lean had the wrong sign; a flat disc sends little light along its own plane |
+| 3 | skirt-like rim, hair worse | sign fixed, blunter rim |
+| 4 | pink everywhere | hydrogen light only where gas is thin |
+| 5 | companion white hot | luminosity bug (result 5) |
+| 6 | spots only at the pole; fins at the splash | spots spread to fit tomography; smoother bulge |
+| 7 to 9 | camera inside the disc; all red | thinner disc near the hole, X-ray white point at the disc's own temperature |
+| 10 to 13 | curtain too bright and pink; stream with a blunt, lumpy start | energy budget; path runs on under the star's surface and gives its own direction |
+| star 1 to 3 | polka dots; lanes fully black; column hidden | poles along arcs; lanes at 0.44 of the hot parts; softer bands |
+| nebula 1 to 9 | fog; flower-like (kept as `nebula-round-4-worse`); grain; arch over the ring | less filling; middle setting for thread direction; no detail finer than the grid; wisps kept round the ring; torus shown in X-rays |
+
+## 7. Target list
+
+| Feature | Shown |
+|---|---|
+| Grooves of many widths, joins, curls, clumps that shear | yes |
+| Temperature seen with radius | yes where the rim is cool; an 8 hour black hole system is hot to its rim and stays blue-white |
+| Two spiral shocks | weak |
+| Stream as a thread, beads, uneven splash, overflow | yes |
+| Spots with ragged penumbrae in groups, high-latitude cap, chain | yes |
+| Granulation | only when close: cells are under a pixel here |
+| Faculae, prominences, filaments | faculae faint at the limb; **no prominences**, though `stars-look` can draw them in H-alpha |
+| Bent light, photon ring, one-sided light | yes |
+| Belts, sharp dark lanes, small hot patches, soft spot edge | yes |
+| Column with height, bubbles, light on the crust | yes; bubbles are lost in the glare |
+| Curtain with no disc | yes |
+| Comet-like knots | yes; tails faint |
+| Threads inward, ring, torus, wisps, jets | yes; jets faint |
+| Glitch | yes, made up |
+
+## 8. Cost
+
+Measured on four CPU cores at 960×540, 4 rays a pixel, the disc filling the view. These are CPU times, not GPU forecasts.
+
+| Setting | Steps a ray | Time | Mean difference from reference |
+|---|---|---|---|
+| Reference: 3 sizes of eddies, steps × 0.45 | 142 | 44 s | – |
+| Default: 2 sizes | 87 | 27 s | 0.3% of full scale |
+| Cheap: steps × 2.4, no wind, no torn atmosphere | 52 | 8 s | 0.6% |
+
+At normal contrast the three look the same. At 30 times the contrast the cheap one lacks the wind haze and is a little brighter in the middle. **Checked still only, not in motion.**
+
+- *One disc sample:* 16 bilinear map reads and about 150 operations, or 8 reads without relief (DERIVED). The biggest cost is the wind: it keeps every ray busy in nearly empty space. Take it from a small separate map, or drop it below 300 pixels.
+- *Near the hole:* 39 to 41 steps a ray, 11 to 15 of them in gas.
+- *Neutron star without gas:* no marching. One map read a ray; the map takes under 2 s to make and 4 MB at 2048×1024 as 16-bit.
+- *Nebula:* 144 to 242 steps a ray through one 352³ volume. That is 700 MB as floats here, far over budget. Per-direction maps (`nebula-physics.md`, row 1) must replace it.
+
+## 9. What we must build
+
+| Piece | We have | Missing | Inputs, seed | Memory | Cost per covered pixel | Distances | Depends on | Cheapest → better |
+|---|---|---|---|---|---|---|---|---|
+| Flow maps | `flow.cpp` | WGSL compute, or shipping a few made ones | seed | 0.8 to 6.6 MB, shared by all discs | none; made once | disc > 30 px | – | one set for all → one per object |
+| Disc density | `gas.h` | WGSL field in the march | section 3 | T(r) 512 entries, path 434×6 | 20 to 50 samples × 8 to 16 reads | > 30 px | flow maps | cheap setting → default |
+| Bent light near a hole | `feed2.cpp` | the engine's one lensing system must supply the ray | M | none | about 25 operations a step | hole > 3 px | lensing | table of bend angles → stepped rays |
+| Companion | `stars-look` surface, spot list, heat map | shared bake | masses, period, star seed | 2 maps 512×256 | 1 read | > 10 px | stars | tint → map |
+| Neutron star heat | `star2.cpp` `crust` | bake on the GPU | field seed, spots, fault | 2 to 4 MB | 1 read | > 20 px | – | 1024×512 → 2048×1024 |
+| Columns, curtains | `feed_star`, `curtain` | bounds in the march | tilt, cut-off radius, rate | none | 60 to 90 steps, about 15 noises in gas | > 50 px | disc | wall as a surface → volume |
+| Nebula | `nebula.cpp` | per-direction maps | age, power, seed | must fall 100-fold | 144+ steps | > 30 px | nebula-physics | – |
+| Nova shell | `place`, `knots` | sprites for knots | age, seed | 32 bytes a knot | points | > 10 px | point pass | dots → comets |
+
+**Build order:** flow maps · disc in the march at the cheap setting · companion bake · neutron star map · rays from the lensing system · curtains and columns · knots as sprites · nebula after `nebula-physics`. No second tree and no new renderer.
+
+## Weakest points
+
+1. **No source was read in full**, and no picture was compared beside a real photograph; the machine cannot reach any.
+2. The flow has no magnetic field and no depth. Its stirring size and strength are chosen.
+3. Burst flames are unchanged from the first pass and still look like marbled paper.
+4. The nebula's inner threads read as loose red clots, and its outline is too tidy.
+5. Discs of hot systems still have little colour, which is right but plain.
+6. Bending in `gas.h` is for holes that do not spin.
+
+**Next pass:** a burst front run in the same flow solver on a sphere · prominences from `stars-look` · real pictures beside ours once access is open · the cheap setting checked in motion.
+
+## Sources
+
+**1** arxiv astro-ph/0602393, 0707.0739, 1407.6148 · **2** 0901.0273 · **3** 1604.00715, 1705.00779 · **4** Vlachos, SIGGRAPH 2010 course · **5** 2010.08735; svs.gsfc.nasa.gov/13326 · **6** 2009.04331, 2101.08292 · **7** 0805.0338, astro-ph/9709035 · **8** 2206.13759, 2506.02288, 2012.10501 · **9** astro-ph/9811141, astro-ph/0009411, 0905.3483 · **10** 1204.3078, 1210.5884, 1601.00923 · **11** 1310.2531 · **12** astro-ph/0004015
+
+**To ask for:** access to arXiv, journals and the NASA and ESA picture archives from this machine.
