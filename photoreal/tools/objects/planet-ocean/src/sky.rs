@@ -45,7 +45,7 @@ impl Sky {
     /// in the same direction (Koschmieder), so sea and sky meet without a seam.
     pub fn veil(&self, z: f32, d: V3, t: f32) -> (V3, V3) {
         if z > 2e4 { let (l, tr) = self.air.segment(z, d, t, 12); return (mul(l, 0.35 + 0.65 * self.through), tr); }
-        let mut l = [0.0; 3]; let mut tr = [0.0; 3]; let h = unit([d[0], d[1], 0.012]); let g = self.dome(h, 0.05); // haze thins upward over some 1500 m, clear air over 8000
+        let mut l = [0.0; 3]; let mut tr = [0.0; 3]; let h = unit([d[0], d[1], 0.012]); let g = self.dome(h, if z > 200.0 { 0.35 } else { 0.08 }); // haze thins upward over some 1500 m, clear air over 8000
         let thin = |h: f32| if z < 20.0 { 1.0 } else { h / z * (1.0 - (-z / h).exp()) }; let k = 0.7 * thin(1500.0) + 0.3 * thin(8000.0); for c in 0..3 { tr[c] = (-self.haze[c] * t * k).exp(); l[c] = g[c] * (1.0 - tr[c]); } (l, tr)
     }
 }
