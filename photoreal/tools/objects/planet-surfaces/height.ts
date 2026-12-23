@@ -228,7 +228,7 @@ export class Patch {
       case 'lava': {
         const T0 = m[F.T]!; let melt = m[F.flood]!;
         // open lakes in pits, one per 45 km cell at most, commoner where the ground is young
-        const LS = 45e3; cells(p[0] / LS, p[1] / LS, p[2] / LS, s + 90); const lid = cell.id, lr = LS * (0.035 + 0.075 * ((lid >>> 8) & 255) / 255), ld = cell.f1 * LS * (1 + 0.13 * noise(p[0] / 5000, p[1] / 5000, p[2] / 5000, s + 91)) / lr, has = (lid & 255) / 255 < 0.15 + 0.9 * rel ? shown(lr * 1.5, texel) : 0;
+        const LS = 45e3; cells(p[0] / LS, p[1] / LS, p[2] / LS, s + 90); const lid = cell.id, lr = LS * (0.035 + 0.075 * ((lid >>> 8) & 255) / 255), ld = cell.f1 * LS * (1 + 0.13 * noise(p[0] / 5000, p[1] / 5000, p[2] / 5000, s + 91)) / lr, chance = Math.min(1, 0.15 + 0.9 * rel), sv0 = shown(lr * 1.5, texel), has = (lid & 255) / 255 < chance ? sv0 : 0;
         const pool = has * smooth(1.03, 0.97, ld);
         const fv = shown(6e4, texel), flow = fv * noise(p[0] / 6e4, p[1] / 6e4, p[2] / 6e4, s + 80), lobe = noise(p[0] / 2100 + flow, p[1] / 2100, p[2] / 2100, s + 81);
         h += (1 - melt) * (ridges(p, 26000, 420 * rel, 0.85, texel, s + 100, 50) + fbm(p, 30, 0.22, 0.8, texel, s + 130, 0.01) + 6 * smooth(0, 0.35, lobe) * shown(700, texel));
@@ -245,7 +245,9 @@ export class Patch {
           } else gap = Math.max(gap, whole);
         }
         const active = Math.max(melt, smooth(0.55, 0.9, m[F.aux]!), 0.5 * mix(0.03, smooth(1.6, 2.0, flow) * smooth(0.1, 0.5, lobe), fv * shown(4e3, texel)));
-        c[C.a] = T0; c[C.b] = gap * active; c[C.c] = active > 0.02 ? mix(4.5, -0.6 + 2.2 * (wsum > 0 ? old / wsum : 0.5), smooth(0, 0.35, active)) : 6; c[C.d] = smooth(0.2, 1.2, noise(p[0] / 1.4e5, p[1] / 1.4e5, p[2] / 1.4e5, s + 88)); stone = 1 - melt; break;
+        // Lakes too small to draw: a slice through the 3D cells holds 4/3 pi <r^3> of its area in lakes, r their radius in cells.
+        const hidden = (1 - melt) * (1 - sv0) * chance * 4.18879 * 4.83e-4;
+        c[C.a] = T0; c[C.b] = gap * active + hidden * mean; c[C.c] = active > 0.02 ? mix(4.5, -0.6 + 2.2 * (wsum > 0 ? old / wsum : 0.5), smooth(0, 0.35, active)) : hidden > 0 ? 5.5 : 6; c[C.d] = smooth(0.3, 2.2, 1.1 * noise(p[0] / 1.5e6, p[1] / 1.5e6, p[2] / 1.5e6, s + 87) + 0.6 * fbm(p, 4e5, 1, 0.6, texel, s + 88, 2e4)); lost.v = Math.min(lost.v, 0.3); stone = 1 - melt; break;
       }
       case 'ocean': c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; break;
     }

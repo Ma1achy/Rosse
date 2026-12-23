@@ -87,7 +87,7 @@ export class Scene {
     let v = 0.75 * noise(sw[0] * 4, sw[1] * 4, sw[2] * 8, s + 4) + 0.55 * noise(sw[0] * 11, sw[1] * 11, sw[2] * 15, s + 5), l = 1 / 26, a = 0.42;
     for (let o = 0; o < 9; o++, l *= 0.47, a *= 0.76) { const k = shown(l * w.R, fp); if (k <= 0) break; v += k * a * noise(sw[0] / l, sw[1] / l, sw[2] / l, s + 10 + o); }
     const belt = 0.55 * Math.exp(-(((lat - 6) / 9) ** 2)) + 0.75 * Math.exp(-(((Math.abs(lat) - 55) / 17) ** 2)) - 0.75 * Math.exp(-(((Math.abs(lat) - 24) / 10) ** 2));
-    const c = Math.max(0, v + belt - 0.12); return 1.1 * c + 5.5 * c ** 3;
+    const c = Math.max(0, v + belt - 0.3); return 1.1 * c + 5.5 * c ** 3;
   }
   /** Light leaving the ground at p toward -d. */
   shade(p: V3, d: V3, fp: number, out: Float64Array, rnd: Rand): void {
@@ -143,10 +143,10 @@ export class Scene {
     switch (w.kind) {
       case 'earth': {
         const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, r = ch[C.b]! * (1 + 0.12 * mot), steep = smooth(0.45, 0.85, tan + 0.09 * mot), soft = 1 - steep;
-        set(m.granite!); put(m.basalt!, sat(0.45 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.8 + 0.12 * mot); put(m.soil!, 0.75 * soft);
+        set(m.granite!); put(m.basalt!, sat(0.45 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.8 + 0.12 * mot); put(m.soil!, 0.35 + 0.45 * soft);
         const dry = smooth(0.5, 0.15, r), grow = smooth(-3, 5, T);
-        put(m.sand!, soft * dry * 0.55); put(m.dryGrass!, soft * grow * smooth(0.12, 0.35, r) * 0.8); put(m.grass!, soft * grow * smooth(0.35, 0.75, r + 0.05 * mot) * 0.88);
-        const wood = soft * smooth(1, 7, T) * smooth(0.5, 0.95, r + 0.22 * mot) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
+        put(m.sand!, soft * dry * 0.55); put(m.dryGrass!, soft * grow * smooth(0.12, 0.3, r) * 0.85); put(m.grass!, soft * grow * smooth(0.26, 0.55, r + 0.04 * mot) * 0.9);
+        const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.18 * mot) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
         put(m.sand!, Math.max(sat(ch[C.d]!) * dry, smooth(7, 2, alt + 1.5 * mot) * smooth(0.25, 0.08, tan) * 0.9)); const stone = sat(ch[C.e]!); put(m.granite!, stone * 0.9);
         const riv = sat(ch[C.c]!); if (riv > 0) { for (let i = 0; i < n; i++) alb[i] = mix(alb[i]!, 0.03 + 0.6 * this.water[2]![i]!, riv); k.rough *= 1 - riv; }
         const snow = smooth(-1.5, -6, T) * smooth(1.25, 0.65, tan) * smooth(0.02, 0.12, r + 0.1); put(m.snow!, snow * 0.97); k.rough = mix(k.rough, 0.015, snow); break;
@@ -157,7 +157,7 @@ export class Scene {
         const cap = sat(ch[C.a]! * 1.3 - 0.4 * smooth(0.12, 0.3, tan)); put(m.co2Ice!, cap); k.soil = true; k.surge = 0.9; k.width = 0.07; k.rough = 0.05; break;
       }
       case 'moon': case 'rock': {
-        set(m.highland!); put(m.mare!, sat(ch[C.a]!)); mul((w.kind === 'rock' ? 0.36 : 0.5) * (1 + 0.06 * mot)); put(m.fresh!, 0.6 * sat(ch[C.b]! * 0.65 + 0.3 * smooth(0.5, 0.75, tan) + 0.2 * sat(ch[C.c]!))); k.soil = true; k.rough = 0.06; break;
+        set(m.highland!); put(m.mare!, sat(ch[C.a]!)); mul((w.kind === 'rock' ? 0.36 : 0.5) * (1 + 0.06 * mot + 0.09 * noise(u[0] * 5, u[1] * 5, u[2] * 5, s + 30))); put(m.fresh!, 0.6 * sat(ch[C.b]! * 0.65 + 0.3 * smooth(0.5, 0.75, tan) + 0.2 * sat(ch[C.c]!))); k.soil = true; k.rough = 0.06; break;
       }
       case 'ice': {
         set(m.oldIce!); mul(0.9 + 0.05 * mot); put(m.stain!, sat(ch[C.a]! * 0.95)); put(m.blueIce!, 0.25 * smooth(0.3, 0.7, tan)); const f = sat(ch[C.b]!); void f; k.soil = true; k.surge = 0.5; k.width = 0.02; k.rough = 0.03; break;
@@ -228,7 +228,7 @@ export class Scene {
     const s = this.lights[0]!; const c = dot(d, s.dir), a = Math.acos(clamp(c, -1, 1));
     if (a < s.radius * 1.02 && !this.v.heatOnly) { const m = Math.sqrt(Math.max(0, 1 - (a / s.radius) ** 2)); for (let i = 0; i < this.n; i++) L[i]! += planck(this.um[i]!, this.w.star.T) * (0.4 + 0.6 * m) * smooth(s.radius + alpha, s.radius - alpha, a); }
     if (this.v.stars) {   // a plain random star field: background, not one of this job's results
-      const g = 1 / 0.012, x = Math.floor(d[0] * g), y = Math.floor(d[1] * g), z = Math.floor(d[2] * g), r = new Rand((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)); const p = unit([(x + r.u()) / g, (y + r.u()) / g, (z + r.u()) / g]), m = (r.u() + 1e-3) ** -1.1 * 4e-13, q = len(sub(p, d)) / (1.2 * alpha), T = 3500 + 9000 * r.u() ** 2, f = Math.exp(-q * q) / (Math.PI * 1.44 * alpha * alpha), b = planck(0.55, T);
+      const g = 1 / 0.012, x = Math.floor(d[0] * g), y = Math.floor(d[1] * g), z = Math.floor(d[2] * g), r = new Rand((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)); const p = unit([(x + r.u()) / g, (y + r.u()) / g, (z + r.u()) / g]), m = (r.u() + 1e-3) ** -1.1 * 6e-14, q = len(sub(p, d)) / (1.2 * alpha), T = 3500 + 9000 * r.u() ** 2, f = Math.exp(-q * q) / (Math.PI * 1.44 * alpha * alpha), b = planck(0.55, T);
       const E = s.E; if (q < 4) for (let i = 0; i < this.n; i++) L[i]! += f * m * E[4 % this.n]! * planck(this.um[i]!, T) / b;
     }
     for (let k = 1; k < this.lights.length; k++) { const l = this.lights[k]!; if (Math.acos(clamp(dot(d, l.dir), -1, 1)) < l.radius) { const [a1, b1] = basis(l.dir), x = dot(d, a1) / l.radius, y = dot(d, b1) / l.radius, z = Math.sqrt(Math.max(0, 1 - x * x - y * y)), nn = add(add(scale(a1, x), scale(b1, y)), scale(l.dir, -z)), m = Math.max(0, dot(nn, s.dir)); for (let i = 0; i < this.n; i++) L[i] = l.E[i]! / (Math.PI * l.radius ** 2) * m * 1.6; } }

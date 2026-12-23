@@ -60,7 +60,7 @@ export function zonalT(c: Climate, x: number): number {
 export function zonalRain(x: number, spin: number): number {
   const l = Math.abs(Math.asin(x)) * 180 / Math.PI, h = clamp(30 * spin ** -0.5, 8, 80) / 30;
   const g = (c: number, w: number) => Math.exp(-((((l / h) - c) / w) ** 2));
-  return 0.22 + 2.1 * g(3, 9) + 1.0 * g(48, 15) + 0.05 * g(24, 8);
+  return 0.3 + 2.4 * g(3, 10) + 1.35 * g(48, 16) + 0.05 * g(24, 8);
 }
 /** East-west wind sign: trades blow to the west inside the dry belt, westerlies outside. */
 export const windEast = (x: number, spin: number) => {

@@ -25,7 +25,7 @@ export const WORLDS: Record<Kind, World> = {
   earth: { ...base, kind: 'earth', name: 'Earth-like', R: 6.371e6, g: 9.81, seed: 21, sea: true, wind: 7, star: SUN, craters: null, age: 0.3, top: 9000, bottom: -11000,
     climate: { flux: 1361, tilt: 0.409, A: 203.3, B: 2.09, D: 0.6, ocean: 0.71, clouds: 0.6, spin: 1 } },
   mars: { ...base, kind: 'mars', name: 'Mars-like', R: 3.3895e6, g: 3.71, seed: 4, star: { T: 5772, flux: 589, radius: 0.00305 },
-    craters: { g: 3.71, ice: false, mars: true, wear: 6, dmin: 6 }, age: 3.85, top: 23000, bottom: -10000, axis: unit([0.25, -0.1, 0.95]) },
+    craters: { g: 3.71, ice: false, mars: true, wear: 4, dmin: 6 }, age: 3.85, top: 23000, bottom: -10000, axis: unit([0.25, -0.1, 0.95]) },
   moon: { ...base, kind: 'moon', name: 'Moon-like', R: 1.7374e6, g: 1.62, seed: 9, star: SUN, craters: { g: 1.62, ice: false, mars: false, wear: 1, dmin: 0 }, age: 4.07, top: 11000, bottom: -10000, axis: unit([0.8, -0.55, 0.2]) },
   ice: { ...base, kind: 'ice', name: 'Icy moon', R: 1.5608e6, g: 1.314, seed: 12, star: { T: 5772, flux: 50.3, radius: 0.00089 }, craters: { g: 1.314, ice: true, mars: false, wear: 1, dmin: 0 }, age: 0.06, top: 1600, bottom: -1600 },
   lava: { ...base, kind: 'lava', name: 'Lava world', R: 8.0e6, g: 13, seed: 30, star: { T: 5200, flux: 3.18e5, radius: 0.0874 }, craters: null, age: 0.05, top: 7000, bottom: -4000, axis: [1, 0, 0] },
