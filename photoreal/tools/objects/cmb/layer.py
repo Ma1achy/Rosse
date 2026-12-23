@@ -180,7 +180,7 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
                 # Doppler: gradient of the velocity potential along the ray
                 dop = (o[2] - ulast) / (m - smid) if have else 0.0
                 ulast, smid, have = o[2], m, True
-                th = gain * (o[0] + dop)
+                th = gain * (o[0] - dop)     # gas moving away along the ray looks cooler
                 th = th / np.sqrt(1 + (th / 0.38) ** 2)       # keeps a gained temperature positive
                 a = 1 - np.exp(-k * step)
                 q = min(max((np.log(tcam * (1 + th)) - l0) / dl, 0.0), lut.shape[0] - 1.001)

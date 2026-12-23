@@ -203,9 +203,11 @@ Memory is computed from sizes. Costs are operation counts, not timings.
 | Whole-sky detail above l about 600 to 1000 | partly, then wholly, random |
 | Galaxy in front, merger shapes | stand-ins |
 
-Tests: `pytest test_cmb.py`, 14 checks. They run apart (`-k`), each under a minute.
+Tests: `pytest test_cmb.py`, 15 checks, all pass. They run apart (`-k`), each under a minute.
 
-Bugs the checks caught, worth guarding against in the GPU version: rays lying exactly in a page face lost their light (a one-pixel seam down a meridian); the polarisation operator had the wrong sign, which turns every direction by 90 degrees and is invisible except in the T-E correlation; mirrored patch edges made the polarisation 2.5 times too strong; an underflow guard in the harmonic check hid 10% of the power.
+Bugs found on the way, worth guarding against in the GPU version: rays lying exactly in a page face lost their light (a one-pixel seam down a meridian); the polarisation operator had the wrong sign, which turns every direction by 90 degrees and is invisible except in the T-E correlation; mirrored patch edges made the polarisation 2.5 times too strong; an underflow guard in the harmonic check hid 10% of the power; the Doppler term in the layer march had the wrong sign, which looked fine in every still and showed only as a mismatch in the clip's cross-fade.
+
+The layer and the sky map now agree: from 2.7 Gpc short of the wall the two views correlate at 0.94 (0.49 with the wrong sign), and `test_layer_matches_sky` holds them to it. The march is 12 to 14% weaker there, from its smoother lookup and coarser pages.
 
 Close patch, measured: rms temperature 102 uK (theory 101 above l = 30), rms polarisation 6.3 uK (theory 6.4), B under 2.5% of E in power. Kernel power across band overlaps is right to 4%; the ripple comes from cutting kernels at 28 cells.
 
@@ -219,6 +221,7 @@ See `rounds/` on the images branch.
 4. Film curve given the slope of a real print: ember to yellow to white. Kept.
 5. Finer pages for the middle distance; softer limit on ripples inside the fog.
 6. The view along the layer, five rounds: page edges showed as a flat-topped horizon, then pale colour from too much gain; fixed with wider pages, less gain and a stated 2500 K mean.
+7. Doppler sign corrected; every layer view drawn again.
 
 What still gives it away: close to the wall there is nothing small to focus on, so stills look like an out-of-focus photograph. That is the truth of the gas. Motion helps, because near clouds slide over far ones. A next pass could try polarised light seen through a filter, or the slow swelling of sound waves as the clock runs.
 

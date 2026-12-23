@@ -175,7 +175,7 @@ def clip(part=0, parts=1):
         if a > 0:
             im = im + a * home_view(960, 540, min(d, 13879.0), gain=g * np.interp(d, [3000, 13880], [1, float(q["h"]) / g]))[0]
         if a < 1:
-            im = im + (1 - a) * shot(d, 960, 540, gain=g, quality="default")[0]
+            im = im + (1 - a) * shot(d, 960, 540, gain=g, quality="reference" if d < 60 else "default")[0]
         eye.save(f, im, seed=i)
 
 

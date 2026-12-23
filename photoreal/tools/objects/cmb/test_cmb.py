@@ -161,3 +161,26 @@ def test_polarisation_patch():
         BB += (abs((-a * np.sin(2 * ph) + b * np.cos(2 * ph))[m]) ** 2).sum()
     assert TE > 0                    # theory: +117 uK^2 at l = 308
     assert BB < 0.05 * EE
+
+
+def test_layer_matches_sky():
+    """The marched layer and the sky map are one thing: same spots, same strength."""
+    import layer as L
+    import views as v
+    w, h, d = 128, 72, 900.0
+    ks, x, st, _ = bz.sources()
+    band = range(3, 6)
+    b = L.bake(v.AXIS, (560, 330), 8, 6, band)
+    im = L.view(b, d, w, h, 50.0, gain=200.0, matched=3000.0, step=3.0)[0]
+    a = np.log(im[..., 1])
+    cam = np.array([0, 0, L.RS - d])
+    r = L.rays(w, h, 50.0)
+    q = r @ cam
+    p = cam + r * (-q + np.sqrt(q * q - cam @ cam + L.RS**2))[:, None]
+    D = p @ L.frame_for(v.AXIS)
+    t = f.project(D / np.linalg.norm(D, axis=1)[:, None], ks, x, st, band, 7, z_range=(530, 1700), dr=5).reshape(h, w)
+    s = slice(6, -6)
+    u, m = a[s, s] - a[s, s].mean(), t[s, s] - t[s, s].mean()
+    assert np.corrcoef(u.ravel(), m.ravel())[0, 1] > 0.85
+    slope = (np.log(eye.rgb(3003.0)[0, 1]) - np.log(eye.rgb(2997.0)[0, 1])) / 0.002
+    assert u.std() / slope / 200 == pytest.approx(m.std(), rel=0.2)
