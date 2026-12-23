@@ -4,7 +4,8 @@ import { SPECIES } from '../../living-ground/species.ts';
 import { type Cause, canopy, closure, dead, trunks } from '../cause.ts';
 import { clumps, even, gaps, inside, nearest, omega } from '../points.ts';
 import { type Land, WADES, stands, wood } from '../stand.ts';
-import { thrive } from '../carpet.ts';
+import { carpet, thrive } from '../carpet.ts';
+import { Scene } from '../../living-ground/kit.ts';
 import { fallAt, flockAt, rings, roam } from '../moving.ts';
 import { banked, river } from '../more.ts';
 import { PLACES } from '../places.ts';
@@ -26,3 +27,4 @@ test('moving things need no memory and make no jumps', () => { for (let i = 0; i
 test('birds of a flock keep room: no two closer than a wingspan at any moment tried', () => { for (const t of [0, 7, 19]) { const p = Array.from({ length: 60 }, (_, i) => flockAt(i, 60, t, 5)); let close = 0; for (let i = 0; i < 60; i++) for (let j = 0; j < i; j++) if (Math.hypot(p[i]![0] - p[j]![0], p[i]![1] - p[j]![1], p[i]![2] - p[j]![2]) < 0.37) close++; assert.ok(close <= 6, `${close}`); } });
 test('at least sixteen places, all written as causes', () => { const k = Object.keys(PLACES); assert.ok(k.length >= 16); for (const n of k) { const p = PLACES[n]!(); assert.ok(p.ground.cause.age > 0 && Number.isFinite(p.ground.cause.T), n); for (const q of [...(p.wood?.kinds ?? []), ...(p.wood?.first ?? [])]) assert.ok(SPECIES[q.name], `${n}: ${q.name}`); } });
 test('a tree read back from the store is the tree that was grown', () => { const S = SPECIES.ash!, E = { age: 0.2, seed: 6, crowd: 0 } as never, dir = mkdtempSync(`${tmpdir()}/keep-`), a = grow(S, E); process.env.KEEP = dir; const f = () => keep('x', () => { const G = grow(S, E); return { ...G, n: G.n }; }); f(); const b = f(); delete process.env.KEEP; rmSync(dir, { recursive: true }); assert.ok(a.n > 10); assert.equal(b.n, a.n); assert.deepEqual(b.P[5], a.P[5]); for (const k of Object.keys(a) as (keyof typeof a)[]) assert.ok(b[k] !== undefined || a[k] === undefined, String(k)); });
+test('no dry plant hangs over the water, single or in a square', () => { const b = river(86, 7.5, 17, 0.9), L = country({ cause: { ...base, wet: 0.66 }, seed: 86, swell: 0.35, water: 0, bank: b, shape: banked(b, { deep: 1.4, lip: 0.5 }) }), sc = new Scene(); carpet(sc, L, { kinds: ['meadow', 'sward'], light: () => 1, eye: [0, -30, 2], dir: 1.4, half: 0.5, near: 6, far: 80 }); let n = 0, wet = 0; sc.instances((o, m) => { for (const p of sc.obj[o]!) { const x = m[0]! * p.m[3]! + m[1]! * p.m[7]! + m[3]!, y = m[4]! * p.m[3]! + m[5]! * p.m[7]! + m[7]!; n++; if (b(x, y) < 0) wet++; } }); assert.ok(n > 2000, `${n}`); assert.equal(wet, 0); });
