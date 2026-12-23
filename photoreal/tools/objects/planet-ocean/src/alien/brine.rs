@@ -11,7 +11,7 @@ impl Brine {
         let fp = far * px / d[2].abs().max(0.05); let q = self.slope(p[0], p[1], fp); let n = unit([-q[0], -q[1], 1.0]); let c = (-dot(d, n)).max(0.004); let f = mirror(c, self.n); let z = (-p[2]).max(0.0); let all = |g: Got| sa(g.sharp, g.soft, 1.0);
         let m = unit(add(d, n, 2.0 * c)); let m = if m[2] < 0.004 { unit([m[0], m[1], 0.004]) } else { m }; let up = if level < 2 && f > 0.02 { all(s.water_ray(rd, add(p, [0.0, 0.0, 1.0], 0.004), m, px, far, seed ^ 0x77, level + 2)) } else { s.field.radiance(z, mul(m, -1.0)) };
         let r = refract(d, n, 1.0 / self.n).map(unit).unwrap_or(d); let g = s.water_ray(rd, add(p, [0.0, 0.0, -1.0], 0.004), r, px, far, seed ^ 0x99, level + 1); let k = exp(-self.murk * g.t); // the milk is lit like a white card in the same water
-        let mut e = s.field.on(z, [0.0, 0.0, 1.0]); if let Some(a) = &s.life { e = sk(e, a.open(p)); e = sa(e, a.alight(add(p, [0.0, 0.0, 1.0], 0.03), Some([0.0, 0.0, 1.0]), &s.water), 1.0); } for l in &s.lamps { let (x, w, _) = s.lamp_on(l, p); e = sa(e, x, w[2].max(0.0)); }
+        let mut e = s.field.on(z, [0.0, 0.0, 1.0]); if let Some(a) = &s.alien { e = sk(e, a.open(p)); e = sa(e, a.alight(add(p, [0.0, 0.0, 1.0], 0.03), Some([0.0, 0.0, 1.0]), &s.water), 1.0); } for l in &s.lamps { let (x, w, _) = s.lamp_on(l, p); e = sa(e, x, w[2].max(0.0)); }
         let veil = sat(0.5 + 0.7 * grad2(p[0] / 2.3, p[1] / 1.4, self.seed ^ 9) + 0.3 * grad2(p[0] / 0.6, p[1] / 0.45, self.seed ^ 8)); let below = sa(sk(all(g), k), e, (1.0 - k) * (0.09 + 0.08 * veil)); each(|i| up[i] * f + below[i] * (1.0 - f))
     }
 }
