@@ -27,7 +27,7 @@ impl Says for Word {
 }
 /// `breeze=` or `shear=speed:bearing it blows toward`.
 pub fn wind_of(r: &Rec, k: &str) -> [f32; 2] { r.str(k).map(|b| { let (s, a) = b.split_once(':').unwrap(); let (s, a): (f32, f32) = (s.parse().unwrap(), a.parse::<f32>().unwrap().to_radians()); [s * a.sin(), s * a.cos()] }).unwrap_or([0.; 2]) }
-pub fn ground(r: &Rec) -> Ground { Ground::load(r.str("pages").unwrap(), r.num("R", 6.371e6), r.must("lon"), r.must("lat"), r.num("sea", 1.) > 0.) }
+pub fn ground(r: &Rec) -> Ground { Ground::load(r.str("pages").unwrap(), r.num("R", 6.371e6), r.must("lon"), r.must("lat"), r.num("sea", 1.) > 0., r.num("finest", 0.)) }
 /// Star direction from its height and bearing at the site, degrees; bearing from north, clockwise.
 pub fn toward(g: &Ground, el: f64, az: f64) -> P3 { let (e, a) = (el.to_radians(), az.to_radians()); norm(add(add([g.c[0] * e.sin(), g.c[1] * e.sin(), g.c[2] * e.sin()], g.e, e.cos() * a.sin()), g.n, e.cos() * a.cos())) }
 pub fn load(r: &Rec) -> Scene {

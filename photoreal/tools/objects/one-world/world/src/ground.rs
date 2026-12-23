@@ -17,9 +17,10 @@ impl Level {
     #[inline] pub fn height(&self, x: f64, y: f64) -> f32 { self.bil(&self.h, x, y) }
 }
 impl Ground {
-    pub fn load(dir: &str, r: f64, lon: f64, lat: f64, sea: bool) -> Ground {
+    /// `finest`: texels below this, m, are left on the disk.
+    pub fn load(dir: &str, r: f64, lon: f64, lat: f64, sea: bool, finest: f64) -> Ground {
         let (o, a) = (lon.to_radians(), lat.to_radians()); let c = [a.cos() * o.cos(), a.cos() * o.sin(), a.sin()]; let q = (c[0] * c[0] + c[1] * c[1]).sqrt().max(1e-9); let e = [-c[1] / q, c[0] / q, 0.]; let n = cross(c, e);
-        let got = std::sync::Mutex::new(vec![]); par(25, |l| { let l = 24 - l; if let Some(v) = Level::load(&format!("{dir}/L{l}.pg")) { got.lock().unwrap().push(v) } }); let mut lv = got.into_inner().unwrap(); lv.sort_by(|a, b| a.t.total_cmp(&b.t)); assert!(lv.len() > 1, "no pages in {dir}");
+        let got = std::sync::Mutex::new(vec![]); par(25, |l| { let l = 24 - l; if 2. * r / (2f64.powi(l as i32) * 64.) < finest { return } if let Some(v) = Level::load(&format!("{dir}/L{l}.pg")) { got.lock().unwrap().push(v) } }); let mut lv = got.into_inner().unwrap(); lv.sort_by(|a, b| a.t.total_cmp(&b.t)); assert!(lv.len() > 1, "no pages in {dir}");
         if let Some(i) = lv.windows(2).position(|w| (w[1].t / w[0].t - 2.).abs() > 1e-6) { eprintln!("land pages stop at {:.0} m: the next level is missing", lv[i].t); lv.truncate(i + 1) }
         let top = lv.iter().map(|l| l.h.iter().cloned().fold(0., f32::max)).fold(0., f32::max) + 5.; let mut sq = [0f32; 256]; for (i, s) in sq.iter_mut().enumerate() { *s = (i as f32 / 255.).powi(2) } Ground { r, c, e, n, lv, top, fog: None, sq, sea }
     }
