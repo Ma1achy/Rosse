@@ -85,7 +85,7 @@ def wind(px, py, pz, t, R, jet, vort, eddy, wave, seed):
             continue
         s = np.sqrt(ax * ax + ay * ay + az * az); x = s / a
         if x > 14 or s < 1e-9: continue
-        g = V * (x * np.exp(.5 * (1 - x * x)) if x < 1 else x**-tail * np.exp(-.01 * x * x)) / s
+        g = V * (x * np.exp(.5 * (1 - x * x)) if x < 1 else x**-tail * np.exp(-.03 * x * x)) / s
         vx += g * ax; vy += g * ay; vz += g * az
     for k in range(eddy.shape[0]):
         fr, V, life, dr = eddy[k]; c, s = np.cos(dr * t), np.sin(dr * t); qx, qy = (c * px + s * py) * fr, (-s * px + c * py) * fr; g0 = t / life; gx = gy = gz = 0.
@@ -141,8 +141,8 @@ def gauss_cut(c):
 def rhines_jets(radius, omega, speed):
     """Jets per hemisphere: a quarter circumference over the Rhines half-wavelength pi sqrt(U / beta), beta at 45 degrees."""
     beta = 2 * omega * np.cos(np.pi / 4) / radius; return np.pi / 2 * radius / (np.pi * np.sqrt(speed / beta)) / 1.0
-def hadley_edge(radius, omega, g=9.81, H=12e3, dT=1 / 6):
-    """Held-Hou width (rad), capped at the pole. Good for Earth to 10 %."""
+def hadley_edge(radius, omega, g=9.81, H=12e3, dT=1 / 3):
+    """Held-Hou width (rad) for a fractional pole-to-equator heating contrast dT, capped at the pole. Earth: 31 degrees (seen: about 30)."""
     return min(np.sqrt(5 / 3 * g * H * dT / (omega * radius)**2), np.pi / 2)
 
 def lonlat_grid(w, h):

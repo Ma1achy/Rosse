@@ -183,14 +183,18 @@ def droplet_phase(r=10., lam=.55):
 
 # ------------------------------------------------------------------- truth
 @njit(cache=True, fastmath=True)
-def _height(x, y, z, R): return z + (x * x + y * y) / (2 * R)       # height over the curved ground, good to 1e-4 within 500 km
+def _place(x, y, z, R):
+    """Flat coordinates to distance along the curved ground (x, y) and height."""
+    r2 = x * x + y * y
+    if r2 < 1e8: return x, y, z + r2 / (2 * R)
+    r = np.sqrt(r2); f = R * np.arctan2(r, R + z) / r; return x * f, y * f, np.sqrt((R + z)**2 + r2) - R
 
 @njit(cache=True, fastmath=True)
 def _sample_track(e, m, g, x, y, z, dx, dy, dz, tmax, detail):
     """Woodcock tracking to the next real event; returns distance or -1."""
     t = 0.; b = 8; X, Y, Z = m.shape; cell = b * min(g[0], g[1]); top = g[4] + e.shape[2] * g[1]
     while t < tmax:
-        px, py = x + dx * t, y + dy * t; h = _height(px, py, z + dz * t, g[6])
+        px, py, h = _place(x + dx * t, y + dy * t, z + dz * t, g[6])
         if h < 0: return -1.
         if h > top:
             if dz >= 0 and px * dx + py * dy >= 0: return -1.
@@ -201,7 +205,7 @@ def _sample_track(e, m, g, x, y, z, dx, dy, dz, tmax, detail):
         if M <= 0: t += cell * .5; continue
         q = -np.log(1 - np.random.random()) / M
         if q > cell * .5: t += cell * .5; continue
-        t += q; px, py = x + dx * t, y + dy * t; h = _height(px, py, z + dz * t, g[6])
+        t += q; px, py, h = _place(x + dx * t, y + dy * t, z + dz * t, g[6])
         # the majorant block may have changed within the half cell; blocks overlap by one voxel, the bias is far below the noise
         if np.random.random() * M < _at(e, g, px, py, h): return t
     return -1.
@@ -222,12 +226,12 @@ def _path(e, m, T, g, P, cdf, o, d, s, spp, A, tmax, seed):
                     f = z / -c; x += a * f; y += b * f; z = 0.; mu = s[2]; S += w * A / np.pi * mu * np.exp(-_at(T, g, x, y, g[4] + .5 * g[1])); w *= A
                     if w < .05: break
                     r = np.sqrt(np.random.random()); ph = 2 * np.pi * np.random.random(); a, b, c = r * np.cos(ph), r * np.sin(ph), np.sqrt(1 - r * r); z = 1.; continue
-                x += a * t; y += b * t; z += c * t; h = _height(x, y, z, g[6])
+                x += a * t; y += b * t; z += c * t; px, py, h = _place(x, y, z, g[6])
                 if first: al += 1; dist += t; hh += h; first = False
                 cs = min(max(a * s[0] + b * s[1] + c * s[2], -1.), 1.); th = np.arccos(cs); i = min(max(np.searchsorted(THETA, th) - 1, 0), THETA.size - 2); f = (th - THETA[i]) / (THETA[i + 1] - THETA[i])
                 pv = P[i] * (1 - f) + P[i + 1] * f
                 if it > 0: pv = min(pv, 30.)                      # clamp fireflies after the first event; loses under 1 %
-                S += w * pv / (4 * np.pi) * np.exp(-_at(T, g, x, y, h))
+                S += w * pv / (4 * np.pi) * np.exp(-_at(T, g, px, py, h))
                 u = np.random.random(); i = min(max(np.searchsorted(cdf, u) - 1, 0), THETA.size - 2); f = (u - cdf[i]) / max(cdf[i + 1] - cdf[i], 1e-30); cm = MU[i] + f * (MU[i + 1] - MU[i]); sm = np.sqrt(max(1 - cm * cm, 0.)); ph = 2 * np.pi * np.random.random()
                 if abs(c) < .95: l = np.sqrt(a * a + b * b); ux, uy, uz = -b / l, a / l, 0.
                 else: l = np.sqrt(b * b + c * c); ux, uy, uz = 0., -c / l, b / l
@@ -245,7 +249,8 @@ def path(vol, o, d, s, spp=32, albedo=.1, tmax=3e5, seed=1, T=None):
 #   sharp   true phase function, most of the forward peak left in the beam
 #   middle  a forward lobe fading at a depth between the other two
 #   diffuse the closed-form diffusion solution of a slab, plus its isotropic-ish first event, in transport depth
-FIT = np.array([.760, .842, .604, .407, .808, .060, .950])     # peak kept, g for transport, first-event weight and g, sharp weight, middle weight and g
+FIT = np.array([.738, .841, .996, .481, .674, .064, .970, 1.177])     # peak kept, g for transport, first-event weight and g, sharp weight, middle weight and g, diffuse gain: from fit_clouds.py
+SIDE = (.95, .30, .05, .15)                                            # slant cosine for walls facing a low star, and deep inside where light leaks out sideways; the albedo of what lies below and around; leakage of deep light through the sides of heaped cloud (0 for flat decks). Set against path()
 AMB = np.array([.55, .10, .12])                                # sky light: open value, screening per depth, floor from sides and ground
 @njit(cache=True, fastmath=True)
 def hgp(mu, g): return (1 - g * g) / (1 + g * g - 2 * g * mu)**1.5
@@ -260,13 +265,13 @@ def sources(cs, P0, fit):
     return fit[4] * P0 / (4 * np.pi), fit[5] * hgp(cs, fit[6]) / (4 * np.pi), fit[2] * hgp(cs, fit[3]) / (4 * np.pi)
 
 @njit(parallel=True, cache=True, fastmath=True)
-def _march(e, m, T, T2, g, P0, o, d, s, fit, amb, tmax, step, near_detail, seed, mu_min):
-    n = d.shape[0]; out = np.zeros((n, 5), np.float32); X, Y, Z = m.shape; top = g[4] + e.shape[2] * g[1]; b8 = 8 * min(g[0], g[1]); q0 = 1 - fit[0]; q2 = 1 - fit[1]; q1 = np.sqrt(q0 * q2); m0 = max(s[2], mu_min)
+def _march(e, m, T, T2, g, P0, o, d, s, fit, amb, tmax, step, near_detail, seed, side):
+    n = d.shape[0]; out = np.zeros((n, 5), np.float32); X, Y, Z = m.shape; top = g[4] + e.shape[2] * g[1]; b8 = 8 * min(g[0], g[1]); q0 = 1 - fit[0]; q2 = 1 - fit[1]; q1 = np.sqrt(q0 * q2)
     for q in prange(n):
         x, y, z = o[q]; a, b, c = d[q]; cs = min(max(a * s[0] + b * s[1] + c * s[2], -1.), 1.); th = np.arccos(cs); i = min(max(np.searchsorted(THETA, th) - 1, 0), THETA.size - 2); f = (th - THETA[i]) / (THETA[i + 1] - THETA[i])
-        s0, s1, s2 = sources(cs, P0[i] * (1 - f) + P0[i + 1] * f, fit); S = B = 0.; Tr = 1.; dist = hh = wt = 0.; h0 = _hash(q, seed, 7, 3) / 4294967296.; v0 = g[7]; t = h0 * step * .5; tau = 0.; tail = 0.
+        s0, s1, s2 = sources(cs, P0[i] * (1 - f) + P0[i + 1] * f, fit); S = B = 0.; Tr = 1.; dist = hh = wt = 0.; h0 = _hash(q, seed, 7, 3) / 4294967296.; v0 = g[7]; reach = 225 * g[0]; t = h0 * step * .5; tau = 0.; tail = 0.
         while t < tmax and tau * q2 < 7:
-            px, py = x + a * t, y + b * t; h = _height(px, py, z + c * t, g[6])
+            px, py, h = _place(x + a * t, y + b * t, z + c * t, g[6])
             if h < 0: break
             if h > top:
                 if c + (px * a + py * b) / g[6] >= 0: break
@@ -275,28 +280,28 @@ def _march(e, m, T, T2, g, P0, o, d, s, fit, amb, tmax, step, near_detail, seed,
             if g[5] > 0: i %= X; j %= Y
             if not (0 <= i < X and 0 <= j < Y and 0 <= k < Z) or m[i, j, k] <= 0: t += b8 * .5; continue
             st = max(step, t * .0012) * (1 + min(tau * .08, 3.)); v = _at(e, g, px, py, h)
-            if v > 0 and near_detail > 0 and t < 9e3:              # billows finer than the voxels eat into the soft edge
-                f = near_detail * (1 - (t / 9e3)**2); r = 0.; am = .5; fr = 1 / (3.2 * g[0]); mx = max(v0, 1e-9)
-                for k in range(4 if t < 3e3 else 3): r += am * abs(noise(px * fr, py * fr, h * fr, 91 + k)); am *= .55; fr *= 2.2
+            if v > 0 and near_detail > 0 and t < reach:              # billows finer than the voxels eat into the soft edge
+                f = near_detail * (1 - (t / reach)**2); r = 0.; am = .5; fr = 1 / (3.2 * g[0]); mx = max(v0, 1e-9)
+                for k in range(4 if t < reach / 3 else 3): r += am * abs(noise(px * fr, py * fr, h * fr, 91 + k)); am *= .55; fr *= 2.2
                 q9 = min(v / mx, 1.); r = f * min(r * .8, 1.) * (1 - q9 * q9); v = mx * max(q9 - r, 0.) / (1 - .35 * f) if q9 < 1 else v; v = min(v, mx)
             if v > 0:
-                D = v * st; Ts = _at(T, g, px, py, h); Tb = _at(T2, g, px, py, h); e0, e1, e2 = np.exp(-q0 * tau), np.exp(-q1 * tau), np.exp(-q2 * tau)
+                D = v * st; Ts = _at(T, g, px, py, h); Tb = _at(T2, g, px, py, h); m0 = max(s[2], side[1] + (side[0] - side[1]) * np.exp(-Ts * q2)); e0, e1, e2 = np.exp(-q0 * tau), np.exp(-q1 * tau), np.exp(-q2 * tau)
                 w0, w1, w2 = e0 * (1 - np.exp(-q0 * D)) / q0, e1 * (1 - np.exp(-q1 * D)) / q1, e2 * (1 - np.exp(-q2 * D)) / q2
-                S += w0 * s0 * np.exp(-q0 * Ts) + w1 * s1 * np.exp(-q1 * Ts) + w2 * q2 * (s2 * np.exp(-q2 * Ts) + 3 / (4 * np.pi) * diffuse(Ts * m0 * q2, (Ts + Tb) * m0 * q2, m0))
-                f = Tr * (1 - np.exp(-D)); B += f * (amb[0] / (1 + amb[1] * Ts * max(s[2], .15)) + amb[2]); wt += f; dist += f * t; hh += f * h; Tr *= np.exp(-D); tau += D
+                S += w0 * s0 * np.exp(-q0 * Ts) + w1 * s1 * np.exp(-q1 * Ts) + w2 * q2 * (s2 * np.exp(-q2 * Ts) + fit[7] / (1 + side[3] * Ts * q2) * 3 / (4 * np.pi) * diffuse(Ts * m0 * q2, (Ts + Tb) * m0 * q2, m0))
+                f = Tr * (1 - np.exp(-D)); S += f * side[2] * max(s[2], 0.) / (2 * np.pi) / (1 + amb[1] * Tb * max(s[2], .15)); B += f * (amb[0] / (1 + amb[1] * Ts * max(s[2], .15)) + amb[2]); wt += f; dist += f * t; hh += f * h; Tr *= np.exp(-D); tau += D
             t += st
         wt = max(wt, 1e-9); out[q] = (S, B, 1 - Tr, dist / wt, hh / wt)
     return out
 
-def march(vol, o, d, s, step=None, tmax=3e5, light=None, near_detail=0., seed=0, fit=FIT, amb=AMB, mu_min=.45):
+def march(vol, o, d, s, step=None, tmax=3e6, light=None, near_detail=0., seed=0, fit=FIT, amb=AMB, side=SIDE):
     T, T2 = light or vol.light(s, True); d = np.ascontiguousarray(d.reshape(-1, 3), float)
-    return _march(vol.e, vol.m, T, T2, vol.g, droplet_phase(), np.ascontiguousarray(np.broadcast_to(o, d.shape), float), d, np.asarray(s, float), fit, amb, tmax, step or .7 * min(vol.g[0], vol.g[1]), near_detail, seed, mu_min)
+    return _march(vol.e, vol.m, T, T2, vol.g, droplet_phase(), np.ascontiguousarray(np.broadcast_to(o, d.shape), float), d, np.asarray(s, float), fit, amb, tmax, step or .7 * min(vol.g[0], vol.g[1]), near_detail, seed, np.asarray(side, float))
 
 def slab(tau, mu0, mu, dphi, up, fit=FIT, n=400):
     """The same light in a plane slab: radiance x pi / irradiance, leaving the top (up) or the base."""
     cs = (-mu if up else mu) * mu0 + np.sqrt((1 - mu**2) * (1 - mu0**2)) * np.cos(dphi); s = (np.arange(n + 1)) / n; t = tau * s * s * (3 - 2 * s); w = np.diff(t) / mu; t = .5 * (t[1:] + t[:-1]); v = (t if up else tau - t) / mu
     s0, s1, s2 = sources(cs, np.interp(np.arccos(np.clip(cs, -1, 1)), THETA, droplet_phase()), fit); q0, q2 = 1 - fit[0], 1 - fit[1]; q1 = np.sqrt(q0 * q2); J = np.array([diffuse(x * q2, tau * q2, mu0) for x in t])
-    return np.pi / mu0 * np.sum(w * (s0 * np.exp(-q0 * (t / mu0 + v)) + s1 * np.exp(-q1 * (t / mu0 + v)) + q2 * np.exp(-q2 * v) * (s2 * np.exp(-q2 * t / mu0) + 3 / (4 * np.pi) * J)))
+    return np.pi / mu0 * np.sum(w * (s0 * np.exp(-q0 * (t / mu0 + v)) + s1 * np.exp(-q1 * (t / mu0 + v)) + q2 * np.exp(-q2 * v) * (s2 * np.exp(-q2 * t / mu0) + fit[7] * 3 / (4 * np.pi) * J)))
 
 @njit(parallel=True, cache=True)
 def _read(T, g, x, y, z):

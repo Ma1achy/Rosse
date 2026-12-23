@@ -78,7 +78,7 @@ def earth_globe(px=1100, lon=0., lat=15., phase=35., tilt=12., t=20 * DAY, seed=
     lit = np.where(mu0 > 0, np.clip((mu0 + .55 * slope) / np.maximum(mu0, .02), .25, 1.9), 1.) * sh
     img = np.zeros((n, n, len(lams)), np.float32); X = np.log1p(np.array(TAUS) * 4); hi = np.clip((c[:, 1] - 2) / 8, 0, 1)
     tau = np.minimum(c[:, 0], 129); q = np.interp(np.log1p(tau * 4), X, np.arange(len(TAUS))); qc = np.interp(np.log1p(c[:, 2] * 4), X, np.arange(len(TAUS)))
-    ice = smooth(np.abs(P[:, 2]) + .06 * np.clip(height, -.5, .8) , .90, .945); dry = np.exp(-((np.abs(P[:, 2]) - .4) / .17)**2); snow = np.clip(np.maximum(ice, smooth(height, 1.5, 2.3)), 0, 1)
+    ice = smooth(np.abs(P[:, 2]) + .06 * np.clip(height, -.5, .8) , .90, .945); dry = np.exp(-((np.abs(P[:, 2]) - .4) / .17)**2); snow = np.clip(np.maximum(ice, smooth(height - 3.6 * (1 - P[:, 2]**2), .3, 1.1)), 0, 1)
     for k, lam in enumerate(lams):
         T = [[cloudy(a, h, lam) for a in TAUS] for h in (False, True)]; E = T[0][0].E; D = [[Disc(x, s) for x in y] for y in T]
         I = np.stack([[d(N[:, 0], N[:, 1]) for d in y] for y in D]); below = np.stack([[np.add(*x.irradiance(mu0)) / x.E for x in y] for y in T]); up = np.stack([[np.add(*x.irradiance(mu)) / x.E / np.maximum(mu, .02) for x in y] for y in T])
@@ -162,6 +162,12 @@ def develop(L, lams=LAM, exposure=None, key=.18, balance=True):
     Y = np.maximum(X @ np.array([.2126, .7152, .0722]), 1e-30); e = exposure or key / np.percentile(Y[Y > Y.max() * 1e-3], 50); X = X * e; Y = Y * e
     f = lambda y: np.where(y < .6, y, .6 + .4 * (1 - np.exp(-(y - .6) / .4))); X = X * (f(Y) / Y)[..., None]; m = X.max(-1, keepdims=True); g = f(Y)[..., None]
     X = np.where(m > 1, g + (X - g) * np.clip((1 - g) / np.maximum(m - g, 1e-6), 0, 1), X); X = np.clip(X, 0, 1)
+    return np.where(X < .0031308, 12.92 * X, 1.055 * np.maximum(X, 1e-9)**(1 / 2.4) - .055)
+def develop_rgb(X, exposure):
+    """The same film for light already in linear sRGB (night scenes, line light)."""
+    X = np.asarray(X, float) * exposure; Y = np.maximum(X @ np.array([.2126, .7152, .0722]), 1e-30); f = lambda y: np.where(y < .5, y, .5 + .5 * (1 - np.exp(-(y - .5) / .5))); X = X * (f(Y) / Y)[..., None]
+    # colours outside the screen's range are pulled toward grey, as eye and film do
+    lo = np.minimum(X.min(-1, keepdims=True), 0); G = f(Y)[..., None]; X = G + (X - G) * np.clip(G / np.maximum(G - lo, 1e-12), 0, 1); m = X.max(-1, keepdims=True); X = np.where(m > 1, G + (X - G) * np.clip((1 - G) / np.maximum(m - G, 1e-6), 0, 1), X); X = np.clip(X, 0, 1)
     return np.where(X < .0031308, 12.92 * X, 1.055 * np.maximum(X, 1e-9)**(1 / 2.4) - .055)
 def save(path, img, quality=93):
     from PIL import Image

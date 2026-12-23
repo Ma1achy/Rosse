@@ -19,22 +19,27 @@ def rays(W, H, fov, pitch, yaw=0., ss=1):
 class Aerial:
     """In-scattered light and transmittance from the eye to any distance."""
     N = (72, 20, 26)
-    def __init__(self, sky, eye, s, far=2.5e6):
-        ne, na, nd = self.N; self.dip = -np.arccos(min(R / (R + eye), 1.)); q = np.linspace(-1, 1, ne); el = self.dip + np.where(q < 0, -(np.pi / 2 + self.dip) * q**2 - 1e-4, (np.pi / 2 - self.dip) * q**2 + 1e-4)
-        az = np.linspace(0, 1, na)**1.5 * np.pi; self.dist = np.concatenate([[0], np.geomspace(100, far, nd - 1)]); saz = np.arctan2(s[0], s[1]); self.saz = saz; self.eye = eye
+    def span(self, el):
+        """Distances at which a ray at this elevation enters the air and leaves it (or meets the ground)."""
+        r = R + self.eye; b = r * np.sin(el); q = self.top**2 - r * r + b * b; g = R * R - r * r + b * b; hit = (b < 0) & (g > 0); t1 = np.where(hit, -b - np.sqrt(np.maximum(g, 0)), -b + np.sqrt(np.maximum(q, 0))); t0 = np.maximum(-b - np.sqrt(np.maximum(q, 0)), 0) if r > self.top else 0 * b
+        return np.where(q > 0, t0, 0), np.where(q > 0, np.maximum(t1, t0 + 1), 1), hit
+    def __init__(self, sky, eye, s):
+        ne, na, nd = self.N; self.eye = eye; self.top = sky.r[-1]; self.dip = -np.arccos(min(R / (R + eye), 1.)); q = np.linspace(-1, 1, ne); el = self.dip + np.where(q < 0, -(np.pi / 2 + self.dip) * q**2 - 1e-4, (np.pi / 2 - self.dip) * q**2 + 1e-4)
+        az = np.linspace(0, 1, na)**1.5 * np.pi; saz = np.arctan2(s[0], s[1]); self.saz = saz
         E_, A_ = np.meshgrid(el, az, indexing='ij'); d = np.stack([np.cos(E_) * np.sin(A_ + saz), np.cos(E_) * np.cos(A_ + saz), np.sin(E_)], -1).reshape(-1, 3); o = np.array([0, 0, R + eye]); L0, T0 = sky.radiance(o, d, s, ground=False)
-        self.L = np.zeros((nd, ne, na)); self.T = np.ones((nd, ne, na))
-        for k, D in enumerate(self.dist[1:], 1):
-            p = o + d * D; b = -(d @ o); reach = np.where((d @ o < 0) & ((R + eye)**2 - (d @ o)**2 < R * R), b - np.sqrt(np.maximum(R * R - (R + eye)**2 + b * b, 0)), 1e99); g = D >= reach * .9999
-            L1, T1 = sky.radiance(p, d, s, ground=False); t = np.where(g, T0, T0 / np.maximum(T1, 1e-30)); t = np.clip(t, 0, 1); self.L[k] = np.where(g, L0, np.maximum(L0 - t * L1, 0)).reshape(ne, na); self.T[k] = t.reshape(ne, na)
+        self.L = np.zeros((nd, ne, na)); self.T = np.ones((nd, ne, na)); t0, t1, _ = self.span(E_.ravel())
+        for k in range(1, nd):
+            f = k / (nd - 1)
+            if k == nd - 1: self.L[k] = L0.reshape(ne, na); self.T[k] = T0.reshape(ne, na); break
+            D = t0 + (t1 - t0) * (1 - (1 - f)**2 if eye > 3e4 else f**3); L1, T1 = sky.radiance(o + d * D[:, None], d, s, ground=False); t = np.clip(T0 / np.maximum(T1, 1e-30), 0, 1); self.L[k] = np.maximum(L0 - t * L1, 0).reshape(ne, na); self.T[k] = t.reshape(ne, na)
         self.full = L0.reshape(ne, na)
     def coords(self, d):
         el = np.arcsin(np.clip(d[:, 2], -1, 1)); x = el - self.dip; q = np.where(x < 0, -np.sqrt(np.maximum(-x, 0) / (np.pi / 2 + self.dip)), np.sqrt(np.maximum(x, 0) / (np.pi / 2 - self.dip)))
         # never blend across the horizon
         n = self.N[0]; i = (q + 1) / 2 * (n - 1); i = np.where(x < 0, np.minimum(i, n // 2 - 1), np.maximum(i, n // 2)); az = np.abs((np.arctan2(d[:, 0], d[:, 1]) - self.saz + np.pi) % (2 * np.pi) - np.pi); return i, (az / np.pi)**(1 / 1.5) * (self.N[1] - 1)
     def sky(self, c): return map_coordinates(self.full, c, order=1)
-    def to(self, c, D):
-        k = np.interp(np.log(np.maximum(D, 1.)), np.log(np.maximum(self.dist, 1.)), np.arange(len(self.dist))); q = (k, *c); return map_coordinates(self.L, q, order=1), map_coordinates(self.T, q, order=1)
+    def to(self, c, el, D):
+        t0, t1, _ = self.span(el); f = np.clip((D - t0) / (t1 - t0), 0, 1); k = (1 - np.sqrt(1 - f) if self.eye > 3e4 else np.cbrt(f)) * (self.N[2] - 1); q = (k, *c); return map_coordinates(self.L, q, order=1), map_coordinates(self.T, q, order=1)
 
 _skies = {}
 def sky_for(world, lam, key):
@@ -50,7 +55,7 @@ def ground_colour(p, lam, kind='land'):
 def compose(q, d, eye, s, world, key, ground=None, ground_T=None, disc=True, lams=LAM, extra=None):
     """Grey cloud numbers q = (S, B, alpha, distance, height) -> spectral radiance [n, wavelength]. ground: albedo [n, wavelength] where hit."""
     out = np.zeros((len(d), len(lams)), np.float32); c = None
-    b = d[:, 2] * (R + eye); disc_ = b * b - ((R + eye)**2 - R * R); hit = (d[:, 2] < 0) & (disc_ > 0); far = np.where(hit, -b - np.sqrt(np.maximum(disc_, 0)), 0); cosS = d @ s
+    b = d[:, 2] * (R + eye); disc_ = b * b - ((R + eye)**2 - R * R); hit = (d[:, 2] < 0) & (disc_ > 0); far = np.where(hit, -b - np.sqrt(np.maximum(disc_, 0)), 0); cosS = d @ s; el = np.arcsin(np.clip(d[:, 2], -1, 1))
     for k, lam in enumerate(lams):
         sky = sky_for(world, lam, key); A = Aerial(sky, eye, s); c = c or A.coords(d); L = A.sky(c); zc = np.clip(q[:, 4], 0, 9e4)
         # star and sky light at the clouds' height
@@ -58,9 +63,9 @@ def compose(q, d, eye, s, world, key, ground=None, ground_T=None, disc=True, lam
         amb = np.array([sky.radiance(np.array([0, 0, R + z + 1]), dirs, s)[0].mean() for z in zz]); tr = np.array([np.exp(-_tau_at(sky, z, s[2] + np.sqrt(2 * max(z, 0) / R) * 0)) for z in zz]) * sky.E
         far_L = L.copy(); Tall = A.T[-1]
         if ground is not None:
-            Ed, Ef = sky.irradiance(s[2]); g = hit & (ground[:, k] >= 0); lit = 1. if ground_T is None else ground_T; Lg = ground[:, k] / np.pi * (Ed * lit + Ef * (.45 + .55 * lit)); Li, Ti = A.to(c, far); far_L = np.where(g, Li + Ti * Lg, far_L)
+            Ed, Ef = sky.irradiance(s[2]); g = hit & (ground[:, k] >= 0); lit = 1. if ground_T is None else ground_T; Lg = ground[:, k] / np.pi * (Ed * lit + Ef * (.45 + .55 * lit)); Li, Ti = A.to(c, el, far); far_L = np.where(g, Li + Ti * Lg, far_L)
         if disc: far_L = far_L + np.where(~hit & (cosS > np.cos(.00465)), sky.E / (np.pi * .00465**2) * map_coordinates(A.T[-1], c, order=1), 0)
-        Li, Ti = A.to(c, q[:, 3]); cl = q[:, 0] * np.interp(zc, zz, tr) + q[:, 1] * np.interp(zc, zz, amb)
+        Li, Ti = A.to(c, el, q[:, 3]); cl = q[:, 0] * np.interp(zc, zz, tr) + q[:, 1] * np.interp(zc, zz, amb)
         behind = np.maximum(far_L - Li, 0) if ground is None else np.maximum(far_L - Li, 0)
         out[:, k] = Li * q[:, 2] + Ti * cl + (1 - q[:, 2]) * (far_L) if extra is None else Li * q[:, 2] + Ti * (cl + extra[:, k]) + (1 - q[:, 2]) * far_L
     return out

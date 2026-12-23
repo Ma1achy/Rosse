@@ -51,7 +51,29 @@
 
 **Our closure.** All light scattered more than once is described by its mean J and its flux vector F at each height and star angle. The source is albedo x (J + 3 g F.w) for travel direction w. A linear solve (GMRES) sums every order of scattering, including the ground. Light scattered once keeps its exact phase function. The forward peak is moved into the beam (f = g^2), and drawn itself with 0.35 of its own depth, a value chosen by test.
 
-<!--ERRORS-->
+**Error against Monte Carlo** (DERIVED, `validate.py`; mean over sky directions seen from the ground; same shells for both closures)
+
+| Air and wavelength | Optical depth | Ours, away from the star | Hillaire's closure | Albedo: truth, ours, Hillaire's |
+|---|---|---|---|---|
+| Earth, 0.44 / 0.55 / 0.65 um, star 5 to 60 deg | 0.3 to 0.15 | +0 to +6 % | -3 to +5 % | 0.167: -0 %, -3 % (0.44 um) |
+| Earth, star 4 deg below the horizon | as above | +2 to +10 % | -7 to +2 % | - |
+| Mars dust, 0.44 / 0.65 um | 0.5 | -10 to +20 % | -11 to +16 %; -23 % after sunset | 0.254: -3 %, -13 % (0.65 um) |
+| Ten times Earth's air, 0.45 um | 2.2 | -1 to +1 % | -23 to -31 % | 0.472: -0 %, +9 % |
+| Titan, 0.55 um | 8 | +3 to +5 % | -81 to -88 % | 0.209: +2 %, +26 % |
+| Jupiter, 0.55 um, under all cloud | about 25 | -1 to +4 % | -99.7 % | 0.465: -4 %, +16 % |
+| Venus, 0.55 um | about 30 | -9 to -11 % (noise 5-8 %) | -100 % | 0.75: -8 %, -1 % |
+
+- For Earth the two are equally good. Ours is worth it because one method then serves every planet.
+- **Weak point: close to a low star in dust.** Within 37 degrees of the star the error is 0 to 12 % for Earth. At 3 degrees elevation on Mars, 2 to 8 degrees from the star, ours is 1.4 to 3 times too bright, and shows the blue glow out to about 4 degrees where the truth has it to about 8 (sheet `mars-low-star`).
+- Limits of the truth itself: no polarisation, point star, straight rays.
+
+**Cost, as counts.** Memory: two transmittance tables 37 x 128 and one 37 x 48 x 3 set of moments, in 16-bit rgba: about 120 kB per planet for three bands (76 + 43). One flight of light: 1776 nodes x 96 directions x about 40 shell pieces = 7 million pieces, some 80 operations each. Our solver needs 4-5 flights for Earth. The tables do not depend on where the star is, so they are filled once per planet, a slice a frame. Per pixel: 12-32 steps, each 2 table reads and about 60 operations.
+
+**Known colours and brightness** (DERIVED; comparison values PRIOR)
+- Day sky, star at 40 degrees: 6500 cd/m2 high in the sky toward the star; usual clear zenith 2000 to 8000. Five degrees after sunset: 6 cd/m2.
+- Rayleigh depth at 0.55 um 0.0965 against 0.0973.
+- Geometric albedos in U B V R I, ours then measured (Mallama et al. 2017, values PRIOR): Venus .37 .57 .73 .76 .69 / .35 .66 .69 .66 .64; Mars .05 .07 .15 .23 .28 / .06 .09 .17 .29 .33; Saturn .33 .37 .47 .50 .37 / .20 .34 .50 .57 .42; Titan .06 .09 .21 .27 .25 / .05 .11 .22 .28 .26; Uranus .47 .45 .41 .33 .12 / .50 .56 .49 .26 .09; Neptune .50 .47 .38 .27 .07 / .58 .56 .44 .23 .07. **The haze and cloud colours were adjusted by hand to come near these**, so this is a fit for the particles and a check only for the gas and methane. For Jupiter the mean column gave .30 .35 .47 .50 .48 / .36 .44 .54 .51 .45 before its last colour change.
+
 
 **In our march.** Air is one new primitive kind: concentric shells with a closed-form chord, so no bricks are used for it. Colour rides on the march's existing bands (`Light` in `dust-volume-march.wgsl:116-134`). Aerial view needs no extra table: ground, clouds and air are samples on one ray.
 
@@ -77,15 +99,20 @@
 
 **Which cloud forms.** Compare the temperature profile with the condensation curve of each species; the base is where they cross, the thickness about one scale height times sedimentation efficiency. Curves to load: Visscher, Lodders & Fegley (not found here).
 
-**Light.** Water droplets have albedo 1 to a part in 1e5 and g = 0.86, so a visible cloud needs tens of scatterings. Single scattering looks like dark smoke. Options:
+**Light.** Water droplets lose almost nothing per scattering and have g = 0.86, so a visible cloud needs tens of scatterings. Single scattering looks like dark smoke. Compared on loss-free slabs of depth 1.5 to 90 against path tracing (DERIVED, `fit_clouds.py`):
 
-| Method | Cost per sample | Error |
-|---|---|---|
-| Path tracing | hundreds of steps per path | the truth (`cloudlight.py`) |
-| Sum of octaves (Wrenninge 2013; Frostbite 2016) | one shadow read, 3-8 exponentials | small with fitted constants, large with the usual 0.5, 0.5, 0.5 |
-| Diffusion on the light bricks | an iterative solve per brick update | best for thick towers; later |
+| Method | Reads per sample | Direction error | Flux error, mean (worst) |
+|---|---|---|---|
+| Path tracing | hundreds of steps a path | truth: reflected plus passed light sums to 1.00-1.01 | - |
+| Octave sum (Wrenninge; Frostbite), 6 octaves, constants 0.5 0.5 0.5 | 1 shadow depth | 76 % | 68 % (359 %) |
+| Octave sum, constants refitted (0.37, 0.41, 0.79) | 1 | 36 % | 23 % (85 %) |
+| **Ours: two-depth diffusion** | 2: toward the star, and onward from it | 17 % | 5 % (16 %) |
 
-The light bricks already hold a shadow depth per light group (`dust-volume-march.wgsl:199-206`), so the star is one more light group with its shadow cap at the planet.
+Ours has three terms: the true phase function in lightly scaled depth, a small forward lobe, and the exact Eddington solution of a slab in transport depth. Only its eight constants are fitted. In heaped 3D clouds two rules are added: walls facing a low star use a steeper slant, and deep light leaks sideways (one constant, 0.15; zero for flat decks). Against path tracing in three voxel scenes (thunderstorm, cumulus from below, cumulus from above) total light of thick cloud is then right within about 13 %, and 20 x 20-pixel-scale patches within 15 to 32 %, noise included. Sky light on cloud is a cruder fit: -19 to +13 %. Light passing from cloud to cloud is only a constant.
+
+The light bricks already hold a shadow depth per light group (`dust-volume-march.wgsl:199-206`), so the star is one more light group; the onward depth is a second channel of the same brick.
+
+**Shape.** Heaped clouds are bubbles on bubbles: a few turrets as spheres, each carrying smaller spheres, three levels, then noise roughening and erosion of the soft edge below the voxel size. Noise thresholds alone gave smooth cones. Layer clouds come straight from the weather map.
 
 **How others draw them.** Guerrilla's Nubis line: a 2D weather map, height profiles by type, Perlin-Worley noise eroded at the edges, a 2 ms budget in 2017 (SECONDHAND); voxel clouds for flight in 2023 (ABSTRACT). Costs of the 2023 version were not found. Frostbite 2016: energy-conserving step integration, a multiple-scattering octave sum (SECONDHAND).
 
@@ -124,7 +151,11 @@ The light bricks already hold a shadow depth per light group (`dust-volume-march
 | Saturn's hexagon | latitude 76-77 N, 100 m/s jet (ABSTRACT); wave number 6 on the jet | drawn as a stationary wave in psi |
 | Jupiter | jets to 150 m/s (SECONDHAND), about two dozen, fixed in latitude | profile from PRIOR points in `giant.py` |
 
-**Cost.** The trace is too heavy per pixel. Bake it: weather pages on a cube-sphere, refreshed as they age.
+**Cost, as counts.** One traced point: 60-110 steps x 2 wind reads; one wind read is a jet lookup, 2-3 noise-gradient reads x 2 generations, and the vortices in reach: about 1500 operations. So 0.2 to 0.3 million operations a point: never per pixel. Bake it: weather pages on a cube-sphere. A 1024 x 512 trace page was smooth enough for a 3000-pixel globe, because the page stores where air came from and the noise is read afterwards at full sharpness (`earthlike.weather(trace_grid=...)`). Refresh a sixteenth of a page a frame; at Earth speeds and real time a page can stand for minutes.
+
+**Checked** (tests): divergence under 0.5 % of the wind gradient; a pure turn is exact; the same clock gives the same bits; cover stays level over 3000 days (spread under 5 points); no generation repeats a seed.
+
+**Limits.** Fronts do not feed back on the wind; no terrain effects; cover by latitude is a table for Earth, not derived for other worlds; systems do not merge. Under fast time-lapse the noise is seen to be reborn.
 
 ## 6. Giants, other air, aurora
 
@@ -151,6 +182,8 @@ One rayleigh is 1e10 photons /m2/s in a column, so radiance = 1e10 R h nu / (4 p
 
 n - 1 = refractivity x density. Rays curve by dn/dr. Refraction is needed in three views only: the star within a degree of the horizon, the ring in transit and eclipse, and thick air (Venus: a ray can circle the planet). Elsewhere a straight ray is used and the star's direction alone is bent, one table read.
 
+`refract.py` (DERIVED): 33.4, 9.7, 5.2 and 0.96 arcminutes at 0, 5, 10 and 45 degrees; textbook 34, 9.9, 5.3, 0.97 (PRIOR). The flattened disc, green rim, mirage foot and green flash follow with nothing added. In mid lunar eclipse, sunlight reaches the Moon from rays passing 3 to 6 km above the ground, which is why it is red.
+
 In transit, refraction stops an Earth twin around a Sun from showing its lowest 12-14 km (ABSTRACT, Garcia Munoz et al. 2012; 12.75 km in Betremieux & Kaltenegger 2014). An M5 dwarf's planet shows almost all (ABSTRACT).
 
 ## 8. Approach
@@ -168,4 +201,45 @@ In transit, refraction stops an Earth twin around a Sun from showing its lowest 
 
 ## 9. What we must build
 
-<!--TABLE-->
+Line numbers are for this branch (`cloud/research-base`). Paths are under `photoreal/src/`; M is `shaders/photometric/dust-volume-march.wgsl`.
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|---|
+| Body frame | not on this branch; `rosse-core/frames.ts` on `cloud/nested-frames` | planet records in it; near plane below 1.5e-4 units (`photometric/renderer.ts:1473`) | system generator | small | none per pixel | all | nested frames | - |
+| Planet record | no | gas mix, pressure, gravity, temperature curve, particles, star, field (`worlds.py`) | body seed | 1 kB | - | all | `discs-systems` | ten kinds / continuous from the system generator |
+| Planet as a point | point stars (`tile-cull-count.wgsl:276` on) | reflected flux per band against phase | tables below | 32 angles x 1 vec4 | one read per planet | under 1 px | air solve | mean albedo and Lambert law / disc integral |
+| Air primitive | prim kinds 1-4 (`photometric/volume/layout.ts:62`), prim march (`shaders/photometric/volume/vt-sample.wgsl:678`) | kind AIR: shells, own step placement, attenuates what lies behind | planet record | 1 prim (96 B) | 12-32 steps x (2 reads + 60 ops), only pixels on the planet | over 1 px | frame; march order | single shell set / plus dust and fog layers |
+| Air tables | none | compute pass for transmittance and the moment solve | planet record | about 120 kB for 3 bands | about 0.6 G operations a flight, 5 flights in thin air, more when thick; spread over frames | over 1 px | prim | 24 x 32 nodes / 37 x 48 |
+| Colour through bands | `Light` = 3 bands (`shaders/photometric/stellar-field.wgsl:77`), several layers (`photometric/light-layers.ts`) | band-averaged cross-sections and star flux per planet | filters | 1 row per gas | none | all | - | 3 bands / 4-6 bands folded to 3 for the eye view |
+| Weather page | none | cube-sphere pages: origin of air at 4-9 ages, then cover, type, top, rain, dye | body seed, clock | 6 x 256^2 x 5 x 8 B = 16 MB; 6 x 128^2 = 4 MB | 0.25 M ops a texel; 98 k texels at 128^2 = 25 G ops, so spread over many frames | over 20 px | record; jets | 128^2 with jets and 12 storms / 256^2 and finer pages near the eye |
+| Cloud bricks | dust bricks, 18^3 texels, 1792 desktop slots (`photometric/volume/pool.ts`) | fill routine from weather page and bubble lists; body-sized levels | page, cell address | shares the pool: at voxel = distance / 150 about 170 bricks per octave of distance in view, so 1200 or more (DERIVED): **most of the pool** | fill once per brick | over 500 px and inside | page; deeper octree levels | one shell with height / bricks |
+| Cloud light | 8 light groups (`layout.ts:115`), shadows in light bricks (`vt-sample.wgsl:338, 350`), froxel light (M:153) | star as a light group; onward depth channel; the three-term source | star direction | one more channel per light brick | 2 reads, about 70 ops a sample; saves the octave loop | as bricks | bricks | as fitted / diffusion solve on bricks |
+| Hard ground under it | none | belongs to `planet-surfaces`; air needs its depth, albedo and shadow | - | - | - | over 20 px | that job | sphere with map |
+| Aurora, airglow | emission is marched (M:354) | prim kind GLOW: height layers times a curtain function | field, star wind, clock | 1 prim | 40-150 steps x 6 noise reads, only on pixels that cross the oval | night side | frame; magnetic field from the star job | glow shell / curtains |
+| Lightning | none | hashed strokes; buried light in cloud; channel lines | page rain and top | under 1 kB a storm | 3-10 distance terms a cloud sample in flash frames | night side | cloud light | shell flash / lit bricks |
+| Refraction | curved rays planned in `cloud/lensing-system` | bend table by height and elevation | record | 64 x 64 x 2 | one read for the star; stepped rays only near the horizon | ground, eclipse, transit | air tables | bend the star only / bend near rays |
+| Giant's surface | none | same page with dye; three or four solved columns mixed by dye | jets, seed | as page plus 4 x 43 kB | 4 table reads instead of 1 | over 20 px | page, tables | latitude stripes / full trace |
+| Exposure | histogram from 2^-14 to 2^8 (`photometric/generated/config.ts:5628`) | day side 1e4, star 1e9, night 1e-4 cd/m2 in one unit | - | - | - | all | camera | widen the range |
+
+**Build order**
+1. Planet record and frame, point with phase law.
+2. Air tables and the AIR primitive, checked against `truth.py` values. This alone gives limb, sky, twilight, haze, and featureless Venus, Titan, Uranus.
+3. Weather page and a one-shell cloud with height, for Earth-like worlds and giants. Largest visible gain.
+4. Star as a light group, onward depth, two-depth cloud light.
+5. Cloud bricks with bubbles, rain, storms, fog; flight through cloud.
+6. Aurora, airglow, lightning, refraction near the horizon, eclipse ring.
+7. Condensation curves and cover for any planet; escaping air; thermal infrared.
+
+**What could sink it.** The brick pool: clouds near the ground want about as many bricks as the whole galaxy uses. The likely answer is far clouds as shells from the page and bricks only within about 30 km. The page trace is also heavy: 25 G operations for the smallest page is a few seconds of steady background work on a laptop graphics card (an estimate from counts, not a timing).
+
+## 10. Not covered by the reference code
+
+Polarisation; line-by-line infrared; cloud formation from chemistry; halos and rainbows (the phase functions hold them, but ice is treated as spheres, so no 22-degree halo); shadow shafts in the air; snow, fog and dust storms as drawn scenes; escaping atmospheres; brown dwarfs and the thermal night side of hot giants as pictures; light of Saturn's rings.
+
+## 11. Sources
+
+ABSTRACT or SECONDHAND through search; none opened in full.
+Bruneton & Neyret 2008 (CGF 27, 1079); Bruneton 2017 (arXiv 1612.04336); Hillaire 2020 (CGF 39, 13) and SIGGRAPH 2020 notes; Hillaire 2016 Frostbite notes; Schneegans et al. 2024 (CGF 43, 2); Schneider, Nubis talks 2015, 2017, 2022, 2023; Mallama, Krobusek & Pavlov 2017 (arXiv 1609.05048); Li et al. 2018 (Nat. Commun., Jupiter's Bond albedo); Karkoschka 1998; Karkoschka & Tomasko 2010; Tomasko et al. 2008, through arXiv 1409.3421 and Titan twilight (AJ 156, 247); Wolff et al. 2009; Braude et al. 2020 (arXiv 1912.00918); Sromovsky et al. 2017 (arXiv 1706.02779); Irwin et al. 2022 (arXiv 2201.04516); Gao et al. 2020, through summaries; Showman & Polvani 2011 (arXiv 1103.3101); Kaspi & Showman 2015 (ApJ 804, 60); Chemke & Kaspi 2015; Lovejoy 1982 and Wood & Field 2011, through DeWitt et al. 2024 (NPG 31, 497); Tollefson et al. 2017; Saturn's hexagon review (arXiv 1711.00338); Willoughby & Rahn 2004; Price & Rind 1992, through weather-model source; airglow table (NOAA); Betremieux & Kaltenegger 2014 (arXiv 1312.6625); Garcia Munoz et al. 2012 (arXiv 1206.4344).
+
+**Downloads to ask for** (sizes not checked): Karkoschka methane coefficients; Serdyuchenko or Bogumil ozone cross-sections; a solar reference spectrum (TSIS-1 or E-490); refractive indices for Mars dust (Wolff), tholins (Khare), ices, silicates (Kitzmann & Heng); Visscher condensation curves; Porco et al. 2003 Jupiter wind table; CIE 1931 tables. Reading access to arXiv would let the PRIOR numbers be checked.
+
