@@ -23,7 +23,7 @@ Ranked by how much each fix moved the picture, from the rounds in section 4.
 | 4 | Fill light by a constant | Sun, sky and every bounce traced, in one unit | `air.rs`, `draw.rs`, `cache.rs` |
 | 5 | Between the smallest drawn stone and the soil: nothing | Speckle nearly as strong at every size, down to the pixel, fixed to the ground | `noise.rs` `grain` |
 | 6 | One colour for a material | Colour from what happened: skin, fresh break, rain track, iron, crust, dust; each bed its own tone | `tint.rs` |
-| 7 | Blacks too bright, no shoulder | A camera's own curve, glare, fall-off, sensor noise | `camera.py` |
+| 7 | Blacks too bright, contrast a third to a half of a photograph's | A camera's own curve, glare, fall-off, sensor noise. By itself, on the same light, this took the judge from 93 % to about 90 %, and to 55 % at thumbnail size | `camera.py` |
 | 8 | An empty sky | Thin ice cloud, about a tenth deep | `air.rs` `heaven` |
 
 ## 2. The shared parts
@@ -60,7 +60,8 @@ Each has a CPU form (the truth) and a form for the live engine in `gpu/parts.wgs
 ### Camera: `camera.py`
 
 - **Use.** `develop(linear, stops, white, lens, light=...)`.
-- **Order.** Glare (1.8 % of light moved: half near, half wide), corner fall-off, exposure that keeps sunlit snow under white, balance for the light on open ground, sensor noise, curve (grey .18 stays, contrast 1.45, long shoulder).
+- **Order.** Glare (1.8 % of light moved: half near, half wide), corner fall-off, exposure that keeps sunlit snow under white, balance for the light on open ground, sensor noise, curve (grey .18 stays, contrast 1.7, a toe, a long shoulder; a third of it on each colour, the rest on brightness).
+- **Found late.** The first curve had contrast 1.45 and no toe. The table in section 5 showed blacks at 33 to 47 where photographs have 4 to 26. Contrast 1.7 and the toe are OURS, set by eye between that and texture in the shade.
 - **Rests on.** Glare .13 to 3 % (source 27), corners -0.3 stop at f/8, snow +1.5 stop (source 28).
 
 ### Work, as counts
@@ -98,4 +99,97 @@ One noise is 8 hashes, one facet net 27. At 3024 x 1890 (5.72 M pixels), DERIVED
 - **B**: every leaf is a lobed or oval shape, folded and curled, dropped on a height map that it then raises, so litter truly piles. Fronds have cut side leaves; moss is shoots; bark is displaced; beech keeps wrinkles and the eyes of shed limbs.
 - **C**: water is a sheet with waves; those too small to draw become a spread of slopes. Light on the bed is gathered by the same waves. Red is taken first (.37, .078, .062 per metre: pure water, plus a little brown matter, OURS).
 
-@@ROUNDS@@
+## 4. Rounds and verdicts
+
+A verdict is a fresh judge's answer to "photograph or rendering, and how sure". It saw only our picture and five descriptions of photographs; it was not told what had changed. **Control:** the same questions about a real photograph (a palace over a lake) gave "photograph, 98 %". That control is weak: the judge knew the place, and the picture is small.
+
+**A, the valley**
+
+| Round | Changed, at its cause | Judge |
+|---|---|---|
+| 0 | The picture we began from | - |
+| 1 | New: walls as sheets over (along, height), stones in every size, sky and bounces traced | - |
+| 2 | Spurs, dipping beds, leaning gullies; camera curve with true blacks | - |
+| 3 | Flat facets in place of noise; fans that end | rendering, 93 % |
+| 4 | Walls had been wound inside out and leaked light; soil banked at stones; stones grouped by source; snow with a rim | - |
+| 5, 6 | Scree nearer; a hole at the crest found | rendering, 97 % (85 % without the hole) |
+| 7, 8 | Creased forms for buttresses; scree measured from the true valley floor; lichen and grain on near stones | - |
+| 9, 10 | The headwall's foot straightened (its sheet had folded: that was the hole); fans measured in plan, with a test for steps | - |
+| 11 | All of these at 48 rays | rendering, 93 % |
+| 12, 13 | Speckle below the pixel, turf with edges, tufts, drainage lines, snow lip and dirt, thin cloud | rendering, 93 % |
+| 14 | Rubble hides the bed colours of soft benches; gullies no deeper than twice their width; deeper lost blocks; brighter cloud | @@A14@@ |
+
+The percentage hardly moves, but what is named does. At first it was the light, the rock and the whole back wall. By round 11 the judge called the back wall "the strongest part" and the faults were ground cover; by round 13 it said the back wall at normal size was "convincing, close to the Chinese Wall".
+
+**B, the wood floor**
+
+| Round | Changed, at its cause | Judge |
+|---|---|---|
+| 0 | The picture we began from | - |
+| 1 | New: every leaf a shape that falls and piles, fronds, moss, bark, grown trees | - |
+| 2 | Air under trees shaded (the milky veil); light kept in the world | - |
+| 3, 4 | 64 rays | rendering, 97 % |
+| 5 | Beech bark with wrinkles and limb scars; log with bark edges and grained wood; three times the litter, rotted below; sunlight kept by width; sample sets scrambled | rendering, 96 % |
+| 6, 7 | Directions of light learnt; leaves drift against log and trunks; sagging log; sun from the side | @@B7@@ |
+
+**C, the lake shore**
+
+| Round | Changed, at its cause | Judge |
+|---|---|---|
+| 0 | The picture we began from | - |
+| 1, 2 | New: walls from A, 110 000 grown conifers, water with waves, round stones | rendering, 93 % |
+| 3 | Calm and ruffled lanes; stands of different age, larch-like trees, dead groups, avalanche tracks, boulders and trunks on the far shore; thin cloud | - |
+| 4 | Sample sets scrambled | - |
+| 5 | Rays into deep water had been given bright sky from below: that was the grey band | - |
+| 6 | Nearer ripples, less turquoise, dry shore | @@C6@@ |
+
+**Faults of our own worth knowing**
+
+1. *One sample sequence with shifted starts for every use.* Looks fine for each use alone; uses taken together are tied, and the error never settles. It gave pepper in shade and glitter on water. Now each use has its own scrambled set, with a test.
+2. *A sheet wound inside out* still shades correctly if normals are turned to the eye, and hides leaks. Faces seen from behind now give no light.
+3. *Smooth maximum of two heights* lifts the ground wherever they are close, even where one of them is nought. A thing that ends must first dip under what it lies on.
+4. *A growth law with a fixed length in it* (the flare of a trunk's foot) grew a giant disc from a sapling. Lengths go with the width of the stem.
+5. *Binding thousands of small leaf copies into larger bodies* did not make rays faster (6.0 against 5.7 s) and took seven times the memory. Taken out again.
+
+## 5. Measured, ours beside photographs
+
+`measure.py`, on the finished pictures. *slope*: fall of power with frequency (natural pictures 2.0, one spread 1.5 to 2.6: SEARCH, source 6). *kurt*: peakedness of the finest detail. *c2* to *c128*: contrast of detail 2 to 128 pixels wide. *p1*, *p50*, *p99*: brightness on screen. **Only three photographs could be measured:** the sample pictures of two Python packages (scikit-learn, scikit-image): a palace over a lake, gravel, grass. None is of our subjects, and the two grounds are close-ups without colour, so read the first line for blacks and overall contrast, and nothing finer.
+
+| picture | slope | kurt | c2 | c8 | c32 | c128 | p1 | p50 | p99 | sat |
+|---|---|---|---|---|---|---|---|---|---|---|
+| photograph_palace | 1.93 | 8.2 | 0.37 | 0.18 | 0.22 | 0.38 | 4 | 158 | 251 | 0.27 |
+| photograph_gravel | 1.46 | 7.8 | 0.20 | 0.24 | 0.14 | 0.04 | 26 | 132 | 198 | 0.00 |
+| photograph_grass | 1.33 | 8.0 | 0.31 | 0.22 | 0.13 | 0.04 | 25 | 121 | 194 | 0.00 |
+| A0 | 2.12 | 14.2 | 0.18 | 0.12 | 0.13 | 0.19 | 37 | 158 | 244 | 0.22 |
+| A1 | 2.20 | 23.1 | 0.13 | 0.10 | 0.10 | 0.16 | 39 | 147 | 221 | 0.26 |
+| A2 | 2.32 | 21.4 | 0.12 | 0.10 | 0.11 | 0.14 | 33 | 130 | 219 | 0.27 |
+| A3 | 2.15 | 19.4 | 0.16 | 0.12 | 0.11 | 0.13 | 31 | 131 | 220 | 0.27 |
+| A5 | 2.01 | 19.1 | 0.16 | 0.13 | 0.11 | 0.13 | 29 | 132 | 218 | 0.26 |
+| A6 | 2.06 | 17.2 | 0.14 | 0.12 | 0.11 | 0.11 | 32 | 131 | 218 | 0.26 |
+| A9 | 2.17 | 16.8 | 0.14 | 0.11 | 0.12 | 0.15 | 29 | 130 | 215 | 0.26 |
+| A11 | 2.27 | 19.5 | 0.13 | 0.11 | 0.11 | 0.12 | 31 | 129 | 222 | 0.28 |
+| A13 | 2.26 | 19.4 | 0.12 | 0.11 | 0.12 | 0.12 | 33 | 127 | 223 | 0.27 |
+| A14 | 2.22 | 19.3 | 0.13 | 0.11 | 0.12 | 0.13 | 33 | 127 | 222 | 0.27 |
+| B0 | 2.41 | 14.2 | 0.14 | 0.09 | 0.11 | 0.13 | 57 | 91 | 250 | 0.25 |
+| B4 | 1.83 | 4.2 | 0.42 | 0.21 | 0.20 | 0.17 | 12 | 95 | 240 | 0.30 |
+| B5 | 1.94 | 4.6 | 0.34 | 0.20 | 0.18 | 0.17 | 17 | 102 | 238 | 0.34 |
+| C0 | 2.47 | 28.0 | 0.04 | 0.06 | 0.09 | 0.13 | 73 | 132 | 229 | 0.14 |
+| C2 | 2.34 | 7.1 | 0.12 | 0.08 | 0.09 | 0.11 | 45 | 129 | 228 | 0.31 |
+| C6 | 2.42 | 8.7 | 0.10 | 0.07 | 0.08 | 0.11 | 47 | 129 | 228 | 0.30 |
+@@FINROWS@@
+
+- Every row above the finals was developed with the first camera curve; the finals use the second.
+- Contrast of the valley stays under the palace's at every size. Part of that is the subject: a bare pale valley under a high sun has little that is dark.
+- **Light** (`light.py`, linear): rock in sun over rock in shade 7.5 to 7.8 in the valley, with shade 1.7 to 1.9 times bluer than sun; litter in a sun fleck over shaded bark 2.5 in the wood. Published for flat open ground under clear sky: 4 to 7, more in high clean air (source 1). A wall that leans to the sun gets more than flat ground, so 7.5 is not out of line.
+
+Not measured, though the brief asks: spread of slopes, and counts of the sizes and gaps of stones, leaves and trees beside photographs. Ours follow stated laws; there was no photograph to count.
+
+@@GIVES@@
+
+## 7. What to do next
+
+1. **Open the photographs.** Allow the hosts, look at the 46 links in the sources file, measure them with `measure.py`, and set the camera curve and the colours by them. This is worth more than any further round done blind.
+2. Colours as shares of substances, so that the parts answer in every band. The sheet in visible, near and thermal infrared that `COMMON.md` asks for is not made.
+3. Address the kept light by the octree's bricks (patent note above), and move `rock.rs` and `contact.rs` into the page baker.
+4. Join `rock.rs` with `rock-look`'s bodies for towers, caves and arches.
+

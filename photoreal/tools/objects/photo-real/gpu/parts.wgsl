@@ -56,8 +56,8 @@ fn between(h0: f32, up: f32, t: f32, x: f32, mu: f32, star: vec3f, passed: vec3f
 fn sky_uv(d: vec3f) -> vec2f { return vec2f(fract(atan2(d.y, d.x) / 6.2831853 + 1.0), sqrt(asin(min(abs(d.z), 1.0)) / 1.5707964) * sign(d.z) * 0.5 + 0.5); }
 /// Loose pieces too small to draw. Twin of noise::grain.
 fn grain(p: vec3f, big: f32, fp: f32, s: u32) -> f32 { return 0.62 * fbm(p / big, 0.90, 0.6 * fp / big, s); }
-/// The camera's curve: grey .18 stays, contrast 1.45, long shoulder. Twin of camera.curve.
-fn film(x: vec3f) -> vec3f { let w = 5.5; let k = 0.82; let t = 0.18 * pow(max(x, vec3f(1e-7)) / 0.18, vec3f(1.45)); return clamp(t * (1.0 + t / (w * w)) / (k + t) * ((k + 0.18) / (1.0 + 0.18 / (w * w))), vec3f(0.0), vec3f(1.0)); }
+/// The camera's curve: grey .18 stays, contrast 1.7, a toe, a long shoulder. Twin of camera.curve.
+fn film(x: vec3f) -> vec3f { let w = 5.5; let k = 0.82; let y = max(x - 0.0045, vec3f(0.0)) * (0.18 / 0.1755); let t = 0.18 * pow(max(y, vec3f(1e-7)) / 0.18, vec3f(1.70)); return clamp(t * (1.0 + t / (w * w)) / (k + t) * ((k + 0.18) / (1.0 + 0.18 / (w * w))), vec3f(0.0), vec3f(1.0)); }
 
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id: vec3u) { if (id.x >= knob.count) { return; } let q = ask[id.x]; switch u32(q.w) {
   case 0u: { let f = face(q.x, q.y, q.z, 0.13, 11u); answer[id.x] = vec4f(f.out, f.fresh, f.crack, bit(f.bed, 1u)); }

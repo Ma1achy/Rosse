@@ -38,8 +38,8 @@ def falloff(x, lens=28.):
 
 
 def curve(x):
-    """What a camera's own picture does: middle grey .18 stays, contrast about 1.45 round it, blacks go down, a long shoulder to white."""
-    c, w = 1.45, 5.5; t = .18 * (np.maximum(x, 1e-7) / .18) ** c; k = .82
+    """What a camera's own picture does: middle grey .18 stays, contrast about 1.7 round it, a toe that lets the deepest shade go black, a long shoulder to white."""
+    c, w, k = 1.70, 5.5, .82; x = np.maximum(x - .0045, 0) * (.18 / .1755); t = .18 * (np.maximum(x, 1e-7) / .18) ** c
     return np.clip(t * (1 + t / w ** 2) / (k + t) * (k + .18) / (1 + .18 / w ** 2), 0, 1)
 
 
@@ -51,7 +51,7 @@ def develop(x, stops=0., white=.75, lens=28., noise=.0035, seed=1, light=None, g
     t = light if light is not None else np.ones(3, np.float32); t = t / (t @ LUM); x = x / (1 + white * (t - 1))
     r = np.random.default_rng(seed); g = r.normal(size=x.shape).astype(np.float32); x = np.maximum(x + g * np.sqrt(noise ** 2 * .1 + noise * .02 * x), 0)
     # the shoulder works on brightness first, then pulls strong lights toward white, so colour does not break
-    y = curve(x); l = (x @ LUM)[..., None]; k = curve(l) / np.maximum(l, 1e-6); y = .55 * y + .45 * np.clip(x * k, 0, 1)
+    y = curve(x); l = (x @ LUM)[..., None]; k = curve(l) / np.maximum(l, 1e-6); y = .32 * y + .68 * np.clip(x * k, 0, 1)
     return y
 
 
