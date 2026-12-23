@@ -93,10 +93,11 @@ it('measures the texel error of noise but not of a smooth image', () => {
 it('leans on grain by film speed and averaged negatives', () => {
   const film = (id: 'trix' | 'ektar') => filmParameters({ id, cdPerUnit: 1, skyCd: 0, seconds: 1 / 60, fNumber: 1.8, automatic: true, tracking: true, crop: 1, frame: 0 }, 1512, 944);
   const fast = grainExposureVariance(film('trix'), 1), slow = grainExposureVariance(film('ektar'), 1);
-  // 24 µm pixels: about 11% for Tri-X and 5% for Ektar 100.
+  // 24 µm pixels: about 11% for Tri-X. Ektar 100 has 4.7%, of which 3.1% counts at blotch scale.
   expect(Math.sqrt(fast[1])).toBeGreaterThan(.08);
   expect(Math.sqrt(fast[1])).toBeLessThan(.15);
-  expect(slow[1]).toBeLessThan(.5 * fast[1]);
+  expect(Math.sqrt(slow[1])).toBeGreaterThan(.02);
+  expect(Math.sqrt(slow[1])).toBeLessThan(.04);
   expect(grainExposureVariance(film('trix'), 16)[1] * 16 / fast[1]).toBeCloseTo(1, 6);
 });
 

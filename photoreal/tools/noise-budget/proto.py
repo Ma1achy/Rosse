@@ -14,6 +14,7 @@ def do_march(t,o):
     for n,b,s in jobs:
         f=f'{o}/{t}.{n}.npy'
         if os.path.exists(f): continue
+        os.environ['MARCH']='march-uncapped' if n.startswith('ref') else 'march'
         np.save(f+'.part.npy',frame(c,s,b).astype('f4')); os.replace(f+'.part.npy',f); print(t,n,flush=True)
 def fold(a,b,w):
     """Running mean as the march writes it: light and column plain, depths weighted by column."""

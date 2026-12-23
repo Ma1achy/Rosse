@@ -5,3 +5,4 @@ $T $S auto-exposure-hist.wgsl build/meter.gen.hpp meter_block,publish_bins,adapt
 $T $S sky-and-lensing.wgsl build/detector.gen.hpp develop_display,detector_image,sampled_image,expose_cells,cell_extent
 for f in meter display; do ${CXX:-clang++} -std=c++20 -O2 -fno-math-errno -w -pthread $f.cpp -o build/$f; done
 [ -n "$1" ] || sh ../transport-split/build.sh ../.. march
+[ -n "$1" ] || CAP=1000000 sh ../transport-split/build.sh ../.. march-uncapped # fine-step references

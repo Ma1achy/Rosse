@@ -459,10 +459,16 @@ export function filmParameters(frame: FilmFrame, width: number, height: number) 
 export function grainExposureVariance(params: Float32Array, frames: number): [number, number, number] {
   const at = (row: number, column: number) => params[4*row+column]!;
   const radius = at(787,0), mono = at(10,1) > 0, reflection = at(10,0) > 0, reversal = at(14,0) > 0;
-  let kernel = 0;
+  // Colour grain has little power at low frequency, where the march's error
+  // shows as blotches. Take its power there (0.06 cycles per pixel) if less.
+  let white = 0, soft = 0;
   for (let y=-radius;y<=radius;y++) for (let x=-radius;x<=radius;x++) {
-    if (x*x+y*y <= radius*radius) kernel += at(788+x*x+y*y,0)**2;
+    if (x*x+y*y > radius*radius) continue;
+    const k = at(788+x*x+y*y,0);
+    white += k*k;
+    soft += k*Math.cos(2*Math.PI*.06*x);
   }
+  const kernel = Math.min(white,soft*soft);
   // Ten times the exposure at the ISO speed point, 0.8/ISO lux seconds.
   const row = 16+Math.min(253,Math.max(3,Math.round((Math.log10(8*at(465,1)/at(4,0))+5)*32)));
   return [0,1,2].map(c => {

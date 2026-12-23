@@ -16,7 +16,7 @@ class Cap:
 def march(cap,blocks,settings):
     """blocks [(x,y,w,h)] in half-resolution texels (snapped to 16 x 8 tiles). Returns per block (h,w,setting,12): tau, rgb, counters."""
     f=TMP+'/m.f32'; b=[((x//16)*16,(y//8)*8,(w+15)//16*16,(h+1)//2*2) for x,y,w,h in blocks]
-    subprocess.run([H+'/../transport-split/build/march',D,cap.t,'0',';'.join('%d:%d:%d:%d'%q for q in b),f,*settings],check=True,env={**os.environ,'NP':NP})
+    subprocess.run([H+'/../transport-split/build/'+os.environ.get('MARCH','march'),D,cap.t,'0',';'.join('%d:%d:%d:%d'%q for q in b),f,*settings],check=True,env={**os.environ,'NP':NP})
     a=np.fromfile(f,'f4').reshape(-1,len(settings),12); out=[]; o=0
     for x,y,w,h in b: out.append(a[o:o+w*h].reshape(h,w,len(settings),12)); o+=w*h
     return b,out

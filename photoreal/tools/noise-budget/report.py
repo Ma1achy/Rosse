@@ -1,7 +1,7 @@
 """report.py <table.json> <film.json>: the tables of docs/noise-budget.md, in Markdown."""
 import json,sys
 import numpy as np
-T=json.load(open(sys.argv[1])); F=json.load(open(sys.argv[2])); V=[('sun','inside, near the Sun'),('disc','disc from inside'),('face','face-on'),('edge','edge-on')]
+T={k:v for k,v in json.load(open(sys.argv[1])).items() if '~' not in k}; F=json.load(open(sys.argv[2])); V=[('sun','inside, near the Sun'),('disc','disc from inside'),('face','face-on'),('edge','edge-on')]
 def g(x): return '0' if x==0 else f'{x:.2g}' if abs(x)<100 else f'{x:.0f}' if x<1e4 else f'{x:.1e}'.replace('e+0','e').replace('e+','e')
 def frames(b): return min(16,max(1,int(np.ceil(b/.1))))
 def verdict(b): return 'wins' if b<=.1 else 'partly' if b<=1.6 else 'cannot help'

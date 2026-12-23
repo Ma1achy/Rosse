@@ -1,0 +1,4 @@
+// args {scene, name, obs, share}: the renderer itself, GPU march included, on a held view. Returns march work per frame and the settled share.
+await scene(args.scene,args.frame);await device(args.name,{...args.obs,noiseBudget:args.share});only(TREE);skip(MARCH);await settle();skip([]);only(null);d.lastMarch='';R.opticalFrame=undefined
+const log2=[],draw2=()=>{frame()};let i=0;for(;i<40;i++){const a=d.accFrames;draw2();await idle();const s=new Uint32Array((await buf(d.settledBuf)).buffer),n=new Uint32Array((await buf(d.ksIndirectBuf)).buffer);log2.push([a,d.accFrames,+(s.reduce((x,y)=>x+y,0)/s.length).toFixed(3),n[0]+n[4]+n[8]+n[12]]);if(!d.accumulating&&d.accFrames>=16)break}
+await put(args.out+'.t',(await tex(d.half[2])).a);return{w:d.halfW,h:d.halfH,frames:log2,state:[...(await f32(R.autoExpStateBuf,0,28))]}
