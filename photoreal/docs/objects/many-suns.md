@@ -26,7 +26,7 @@ Labels: READ (full text), IN PART, ABSTRACT, SECONDHAND, RECALLED (memory), DERI
 | Moon = a second whole frame added on | One more source |
 | Later light assumed even sunlight | Spread by how far light really wanders (section 5) |
 
-The nine tests of the joined world that were there before still pass.
+The nine tests of the joined world that were there before still pass. The drawing of dusk changed for every user of that march (round 7 below): anyone who merges this gets darker, bluer twilight.
 
 ## 3. Research
 
@@ -152,9 +152,9 @@ A strip with one cover is about 70 additions and multiplications, two square roo
 
 ## 9. Tests
 
-`cargo test --release` in `many-suns` (20) and `one-world/world` (13); `node --test tests/wgsl.test.mjs`.
+`cargo test --release` in `many-suns` (20) and `one-world/world` (14); `node --test tests/wgsl.test.mjs`.
 
-Total equals the sum of single suns, in the list exactly and in a marched frame to 0.4 %; order changes nothing; twins equal one of double light; no jump at any contact; ring, total or dot from distances; night side exactly dark; half-shadow 3 369 km wide against 3 374 by geometry; 1 to 12 lux at mid-totality; pair's dip equals hidden area times brightness there; stretched star; ring gap blurs with distance; presets last; Earth's heat.
+Total equals the sum of single suns, in the list exactly and in a marched frame to 0.4 %; order changes nothing; twins equal one of double light; no jump at any contact; ring, total or dot from distances; night side exactly dark; half-shadow 3 369 km wide against 3 374 by geometry; 1 to 12 lux at mid-totality; pair's dip equals hidden area times brightness there; stretched star; ring gap blurs with distance; presets last; Earth's heat; dusk against the tables; forty leaves joined.
 
 ## 10. Pictures and rounds
 
@@ -168,6 +168,7 @@ Small pictures of every round are in `rounds/` on the image branch. Compared wit
 | 4 | From orbit the camera metered the shadow and burnt out the planet; ring of light round the Earth plain white; circles drawn round the moon's craters | Meter rule changed with height; ring exposed for its colour; crater rims broken up |
 | 5 | Comb lines in far cloud behind the ridge at 5 degrees of view; ridge did not cut the disc; hard edge on the orange sun | Clear evening, lower sun, lens blur |
 | 6 | Leaf floor in an eclipse showed no crescents | Taller trees, so that gaps are small against the sun's image; all leaves joined |
+| 7 | Sky at 10 degrees below the edge pale and even; sun cut 0.05 degrees above the drawn sea | **An older fault of the shared march**: 1 - exp(-d) in 32 bits loses thin sunlit air to rounding and made dusk 2 to 5 times too bright at -7 degrees. Series used for small d: now within 1 % of the air's own tables at -4, -7 and -10 (test). Bent and straight horizon lined up. Totality drawn again |
 
 **What still gives it away**
 
@@ -175,7 +176,7 @@ Small pictures of every round are in `rounds/` on the image branch. Compared wit
 - Clouds in telephoto show comb lines and grain (the cloud march's steps); from orbit the cumulus fields look like torn paper. Both belong to `planet-clouds`.
 - The moon has no relief: near the shadow's edge real craters would show. Its rim is even except for small noise.
 - Saturn's globe is too even: no storms, no small waves, no methane tint at the limb.
-- Trees: bark is rough noise, all leaves one green and undamaged, no undergrowth; the path is too clean.
+- Trees: bark is rough noise, all leaves one green and undamaged, no undergrowth; dry leaves on the path are thick wafers with cut sides.
 - The corona is one view of one simulated star; prominences hardly show.
 - Black sky without stars beside sunlit bodies is honest exposure, but looks empty.
 - Near infrared ground is extrapolated (section 7).
