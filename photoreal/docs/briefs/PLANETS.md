@@ -30,3 +30,10 @@ Read `COMMON.md` and `LOOK.md` first. The owner liked the first surfaces and wan
 - **Each round, write down the three clearest differences from the real pictures, and fix those first.** Generated worlds should be as varied as the real ones, not copies of them.
 
 **Faults seen in the first weather pictures (23 Dec 2026), to fix by whichever job owns them:** Neptune nearly featureless, needs faint bands, bright methane cloud streaks and limb haze; Jupiter's colours all one tan, needs the real range from white zones through brown belts to blue-grey hot spots, with comb-like teeth on the red spot's edge removed; Saturn without rings, its polar hexagon too flat a patch; Earth's cloud torn into even scraps, needs large smooth systems, clear regions and soft cirrus; aurora rays too straight and evenly spaced, needs folded curtains; lava fountains identical and in a row, plains too flat, crust plates raised like flakes.
+
+**Everything is procedural.** The owner's words: "everything should be procedural, the rocks, trees, vegetation, flowers etc". Shapes, bark, leaves, petals, stones, soil, snow, water, clouds and their surface detail all come from code, a seed and physical or biological causes.
+- No imported models, scans, photo textures, texture packs or drawn image maps, not even as a starting point or a fallback. Real photographs are for looking and checking only.
+- Measured numbers are welcome as parameters: spectra, sizes, leaf angles, joint spacings, growth rates.
+- Variety comes from the parameters, not from a list of finished pieces: two oaks or two boulders are never the same, and a new species or rock is a new set of numbers, not new code.
+- The same seed and place give the same thing on every visit and at every level of detail. Stored meshes or pages are caches made from the seed, and may be thrown away and made again.
+- Learned models may not make content.
