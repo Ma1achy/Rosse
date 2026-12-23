@@ -304,6 +304,25 @@ def spectra(lmax=3000):
     return d
 
 
+def band_spectra(top, lmax=3000):
+    """TT, EE, TE (uK^2) from noise bands 0..top alone: what the shared field can give."""
+    f = os.path.join(CACHE, f"band{top}_{lmax}.npz")
+    if os.path.exists(f):
+        return dict(np.load(f))
+    import field
+    from scipy.interpolate import CubicSpline
+    ks, x, st, se = sources()
+    ls, kf, th = transfers([(st, "T"), (se, "E")], lmax)
+    w = 4 * np.pi * primordial(kf) * np.gradient(np.log(kf)) * sum(field.window2(kf, b) for b in range(top + 1))
+    u = ls * (ls + 1) / (2 * np.pi) * (bg.T0 * 1e6) ** 2
+    lf = np.arange(2, lmax + 1)
+    g = lambda v: CubicSpline(ls, v)(np.minimum(lf, ls[-1]))
+    d = dict(l=lf, TT=g((th[0] ** 2 * w).sum(1) * u), EE=g((th[1] ** 2 * w).sum(1) * u),
+             TE=g((th[0] * th[1] * w).sum(1) * u))
+    np.savez(f, **d)
+    return d
+
+
 def matter_today():
     """delta_m(k) today per unit curvature (Newtonian gauge, k well inside the horizon)."""
     ks, x, y = modes()
