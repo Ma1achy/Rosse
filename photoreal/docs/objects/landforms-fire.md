@@ -1,12 +1,14 @@
 # Fire landforms: volcanoes, calderas, hot water, magma bodies, ice volcanoes
 
-23 Dec 2026. Job `landforms-fire`. Code: `photoreal/tools/objects/landforms-fire/`, shared page and interface in `photoreal/tools/objects/landforms/`. Pictures: branch `cloud/landforms-fire-images`.
+23 Dec 2026. Job `landforms-fire`. Code: `photoreal/tools/objects/landforms-fire/`, tests in its `tests/` (20, all passing). Pictures: branch `cloud/landforms-fire-images`.
 
 **Labels.** ABSTRACT: a search summary of the paper or its own page. SECONDHAND: quoted by another source. PRIOR: from memory. OURS: our choice. **This session could search but not open any outside page** (every host refused by the network rules), so nothing here is READ, and the numbers should be checked against the papers. Real photographs could not be opened either: comparisons below are against memory, not side by side.
 
 ## 1. How it works
 
-A landform is a recipe on one page of ground (`Patch`, see `interface.md`): eruptions, falls, collapses and running water in time order. Nothing is stamped; cones are grown.
+The shared interface is the one in `photoreal/tools/objects/landforms/interface.md`, written by `landforms-dry`. Its four steps are here: *cause* `cause.ts`, *solve* the recipes, *height* and *look* `ground.ts: pageGround`. Not wired yet: placing sites in the planet's own land maps, and our forms in the shared site list. Our pictures use our own scene on the march, gas and camera of `planet-lava`, with plain colours rather than named spectra; `pageGround` maps them to the named materials.
+
+A landform is a recipe on one page of ground (`Patch` in `page.ts`): eruptions, falls, collapses and running water in time order. Nothing is stamped; cones are grown.
 
 | Process | Where | Law | Exact or approximate |
 |---|---|---|---|
@@ -18,6 +20,9 @@ A landform is a recipe on one page of ground (`Patch`, see `interface.md`): erup
 | Flank collapse | `forms.ts: helens` | removed volume is counted, 55 % of it laid on the page as hummocks that shrink outward (the rest is taken to leave the page or bulk differently; OURS) | approximate |
 | Dome | `forms.ts: lavaDome` | short stiff lobes over a talus skirt at repose | shape law |
 | Gas and particles | `gas.ts: jets` | thrown matter in closed ballistic paths, with drag or a wind layer, summed on a grid | exact paths; grid and 3 x 3 x 3 blur approximate |
+| Pyroclastic flow | `erupt.ts` | follows the steepest way down with some memory of its direction; puffs of `planet-lava/scene-ash.ts` low at the front, lofting behind | shape law |
+| Terraces | `forms-hot.ts: terraces` | water leaves more where it runs faster (Hammer, Dysthe and Jamtveit 2006); lips dam pools; 480 steps on 320 x 320 | hydraulics approximate; as in their paper, spacing leans on the grid |
+| Coral | `forms-more.ts: reef` | grows at the sinking shore line, lagoon behind | shape law |
 | Columns | `scene.ts: comb` | honeycomb with pushed centres; each top broken flat at its own height | statistical |
 
 Relief and colour finer than the page come from the material, slope, age and flow direction in `scene.ts`, drawn by the march, gas and camera of `planet-lava`.
@@ -49,7 +54,23 @@ Relief and colour finer than the page come from the material, slope, age and flo
 
 ## 3. Drawing: what others do
 
-One search found no published method for building whole volcanoes for pictures; the nearest were a particle lava flow that thickens a height field (Stanford student work, 1995), a lobe model for hazard maps (MrLavaLoba / Flowy, arXiv 2405.20144), and liquid solvers used for lava in Infinigen (arXiv 2306.09310), all ABSTRACT. The brief asks for at least 15 sources on drawing: **not yet met here**; `lava-rendering-review.md` covers lava and gas.
+All ABSTRACT. The brief asks for 15 sources on drawing read in full; pages could not be opened, so this is **not met**. `lava-rendering-review.md` covers lava and gas with 30 more.
+
+| Source | What works | We take |
+|---|---|---|
+| Cordonnier et al. 2016 (cgf 12820), terrain from uplift and river erosion | drainage from the stream-power law, not from noise | the same law cuts our cones |
+| Tzathas et al. 2024 (cgf 15033), analytical erosion | closed form in place of steps | possible speed-up of `rivers` |
+| MrLavaLoba and Flowy (arXiv 2405.20144) | lobes laid one by one, each changing the ground for the next | same order in time |
+| Infinigen (arXiv 2306.09310) | liquid solver for lava | too dear here |
+| Stanford student lava, 1995 | cooled particles thicken a height field | same idea |
+| Volcanic Skies, Cape Town | coarse plume model, noise added in upsampling | same split: puffs, then cell noise |
+| Ljubljana WebGPU explosions | stored volumes plus noise in a browser | shows the gas is affordable in WebGPU |
+| Fuller et al. 2007, real-time fire | noise bent along a curve | not needed |
+| Nugent, Shaw and Vollmer 2015, pool colours | shallow colour comes from the mats, deep colour from the water | exactly our split: `bio` for the bed, absorption with depth above it |
+| Shaw et al., SPIE 9793 | mats brown, red or green near 43 C, yellow near 75 C | our table agrees |
+| Hammer 2006; Goldenfeld et al. 2006; Veysey and Goldenfeld 2008 | terraces grow by themselves | first one solved here |
+| Pieters et al. 1986, colour of Venus's surface | dark and nearly grey; the orange is the air | grey rock under orange light |
+| NASA NSSDC, Magellan views | heights drawn 22.5 times too tall | ours are true to scale |
 
 ## 4. State of each landform
 
@@ -59,7 +80,7 @@ State: none, first (drawn once), good (named at a glance by us), finished (a geo
 |---|---|---|---|
 | Stratovolcano | stiff magma, ash and lava in turns, rain | good | trees near the camera are plain lumps (plants belong to planet-plants) |
 | Shield with rift zones, caldera, pits | runny magma, fixed source | good | flow edges too soft from far away |
-| Scoria cone with breach and flow | gas-rich runny magma, small supply | good | flow too short and round |
+| Scoria cone with breach and flow | gas-rich runny magma, small supply | good | flow short |
 | Caldera with lake and island | large shallow chamber emptied | good | wall bands too regular |
 | Flank collapse, hummocks, dome | steep, weak or pushed flank | good | stones too round close up |
 | Maar with lake | magma meeting ground water | good | wall bands |
@@ -68,19 +89,32 @@ State: none, first (drawn once), good (named at a glance by us), finished (a geo
 | Granite domes | deep pluton unroofed | good | needs cracks with trees |
 | Flood lavas in a canyon | huge fissure output, then a river | good | |
 | Hot spring with colour rings | heat, water, silica | good | |
-| Silica terraces | hot water over a slope | first | steps too parallel |
+| Terraces | hot water over a slope | good | grown, not drawn; mouth of the spring too square |
 | Olympus Mons | runny magma, low gravity, no plate motion | first | little relief seen from high up |
 | Venus pancake domes | stiff lava, hot thick air | good | light is a stand-in for Venus's cloud light |
 | Io patera, plume, ring | tidal heat, sulphur | good | |
 | Ice mountain (Pluto) | slush, many mouths | first | hollow hard to read |
-| Ice cracks and curtains (Enceladus) | tidal heat, ocean | first | |
-| Nitrogen geysers (Triton) | sunlit clear ice over dark | first | |
+| Ice cracks and curtains (Enceladus) | tidal heat, ocean | first | cracks too dark |
+| Nitrogen geysers (Triton) | sunlit clear ice over dark | first | fans faint |
+| Explosive eruption, pyroclastic flow | gas-rich stiff magma | good | |
+| Dome with spine | stiffest magma, slow supply | good | sides too straight |
+| Fissure row | crack fed along its length | good | |
+| Geyser on its cone | ground water, heat, narrow pipe | good | one moment; clock not built |
+| Mud pots, sulphur ground | acid gas, little water | good | |
+| Lava tube with fallen roof | long steady runny flow | first | pits only, no way in |
+| Hot-spot island chain | fixed source, moving plate | first | relief faint from high up |
+| Atoll | sunk volcano, warm sea, life | good | |
+| Sea-floor pillows and smokers | runny lava under water, ridge | first | smoke starts above the mouths |
+| Venus corona | rising blob, no plate motion | good | |
+| Venus tessera | crust folded, then pulled apart | good | |
+| **Joined:** volcanic island with reef and lava shore | | good | |
+| **Joined:** hot-spring caldera with lake and domes | | good | |
 
-Still to do: fissure rows, tuff rings, spines, lava tubes, pillows, sea-floor chains, atolls, hot-spot tracks, ash eruption with fall-out, pyroclastic flows, lahars, geyser, mud pots, fumaroles, black smokers, sills, layered intrusions, coronae, tesserae, long channels, ammonia flows, joined landscapes.
+Still to do: tuff rings, sea-mount chains, lahars, plugs, sills, layered intrusions, long channels, ammonia flows, Mars's other giants, clips of things that move, near views of the off-Earth forms.
 
 ## 5. Occurrence
 
-Not wired yet: each recipe takes its numbers by hand. The rule each needs is in the table; the inputs exist in `Site` and, for plates and hot spots, in the land maps.
+`cause.ts`: from gravity, air, temperature, heat flow, ground water, sea, plate setting, lid thickness and the melt's own numbers to kinds, counts per area and sizes. What decides: gas leaves the melt by the root law, and rock bursts only when bubbles pass three quarters of the volume, so thick air (Venus) gives pancakes instead of cinder cones; edifice height is the lesser of what the magma column can lift and what rock carries (1/g); flow thickness and tube width go as 1/g; springs and geysers need ground water below its boiling point; atolls need a warm sea, sinking and life. Tested on Earth, Venus, Mars, Io and an ice moon. Many counts are OURS and marked so in the code.
 
 ## 6. Cost (measured here: 4 shared cores, software only, not a target machine)
 
