@@ -1,0 +1,19 @@
+import math, unittest
+import numpy as np
+from tests.test_hole import H, dirs, lower
+import gas as G
+class Gas(unittest.TestCase):
+    def test_same_rays(self):
+        """With no gas, the gas march gives the same sky as hole.look."""
+        for a, r in ((0., 7.), (.9, 7.), (.9, 1.1), (0., 1.)):
+            g = G.Gas(a, tau=0.); P = H.Path(H.start(30., 1.3, a), a, r); s = P.s[-1]; d = dirs(400); A = H.look(s, d, a, 80); B = G.look(s, d, g, 80); self.assertGreater((A[2] == B[2]).mean(), .995); ok = ~A[2] & ~B[2]; self.assertLess(np.median(np.linalg.norm(A[0] - B[0], axis=1)[ok]), 1e-8); np.testing.assert_allclose(A[1][ok], B[1][ok], rtol=1e-9)
+    def test_gas_velocity(self):
+        """The gas's 4-velocity rebuilt in Kerr-Schild form has length -1 on both sides of the horizon, and nu = -p.u agrees with the short formula."""
+        for a in (0., .9):
+            g = G.Gas(a)
+            for r in (g.ri * 2, g.ri * .9, H.rplus(a), .8 * H.rplus(a)):
+                E, L, A = G.gasmove(r, g.p); s = H.start(r, np.pi / 2, a, E, L); w = A - (E * (r * r + a * a) - a * L); self.assertAlmostEqual(s[1] @ lower(s, a, s[1]), -1, 10)
+                for d in dirs(5):
+                    p = s[1] - np.einsum('i,ij->j', d, s[2:]); f = H.ks(*s[0, 1:], a); e = H.begin(s, d, a, f[1], f[2], f[5], r); El, Ll, td, rr = e[:4]; K = td**2 + (a * El - Ll)**2; Al = El * (r * r + a * a) - a * Ll - rr
+                    if Al > 1e-3 * r * r: self.assertAlmostEqual(((Al * ((a * E - L)**2 + r * r) / A + K / Al * A) / 2 - (Ll - a * El) * (L - a * E)) / r / r, 1., 6)
+if __name__ == '__main__': unittest.main()
