@@ -44,6 +44,7 @@ var<private> om_places: f32;
 var<private> om_dither: f32;
 // Which of four sets of places a volume uses: neighbours in a square of 2 x 2 rays differ, once a cell is smaller than a pixel.
 var<private> om_set: u32;
+var<private> om_plane: vec2f;  // where the light of a bent ray left the disc, in the disc's plane
 var<private> om_pix: f32;     // angle between rays; smaller while a pixel sends several
 fn om_note(reads: f32) { if (OM_COUNT) { om_reads += reads; } }
 fn om_place() { if (OM_COUNT) { om_places += 1.0; } }
@@ -90,13 +91,15 @@ fn om_done(o: ptr<function, OmSum>) -> bool { return max((*o).tr.x, max((*o).tr.
 //   6 share of heat from the centre, impact's temperature, line light, how far the pattern has turned (radians, less whole turns)
 //   7 shape page, flow page, table row, steepest height over radius (from the shape map)
 //   8 flow map: ln(r / rim) of its first row, 1 / its span, radians a texel, rows a radian of ln r
-//   9 mass (0: straight rays), whether there is a third size of eddies, -, -
+//   9 mass (0: straight rays), whether there is a third size of eddies; since the last frame: angle turned at the rim, turn of the axes
 //   10 where the stream lands: angle, radius over the rim's, whether it does      11 third eddies' rings, see om_ring
 // Heights of a layer above which its gas is not looked at; longest step in heights; optical depth of a step near the surface.
 const OM_TOP: f32 = 5.2;
 const OM_EASY: f32 = 0.5;
 const OM_SKIN: f32 = 0.05;
 const OM_WANT: f32 = 0.3;
+const OM_AGAIN: f32 = 2.0;        // a step this many times deeper than asked is taken again, half as long
+const OM_RIM: f32 = 1.31;         // torn blobs reach this far past the rim
 struct OmGas { a: f32, z: f32, h: f32, s: vec3f, slope: f32, mid: f32, wide: f32 }   // opacity, height in heights, height, source, fall of ln a, middle plane, one height over radius
 fn om_ring(b: u32, lr: f32, turn: f32) -> vec2f {
   let L = om_rec[b + 11u];             // first ring's number, its row in om_rings, orbits between frames, half a texel
@@ -138,7 +141,7 @@ fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32, top: f32) -> OmGas {
   var z = (p.z - S.x * r) / H;
   // The rim is tapered: a ray that comes from outside must clear the full height that stands behind it.
   var o = OmGas(0.0, z, H, vec3f(0.0), 0.0, S.x * r, H / (r * sqrt(max(1.0 - om_edge(0.90, 1.15, x), 0.06))));
-  if (abs(z) > top + 0.15 || x > 1.2 || r < A.y * 0.97) { return o; }
+  if (abs(z) > top + 0.15 || x > OM_RIM || r < A.y * 0.97) { return o; }
   let hz = z * H / r;
   let rim = om_edge(0.7, 1.0, x);
   // Eddies: two pages, the second four times finer round the circle. Higher layers lean back, as the gas there lags.
@@ -239,6 +242,8 @@ fn om_cone(p: vec3f, d: vec3f, s: f32) -> f32 {
 var<private> om_last: OmGas;
 var<private> om_from: f32;
 var<private> om_entered: bool;
+var<private> om_back: bool;     // the last step was cut in half
+var<private> om_gap: f32;       // the last place without gas, when it lay inside the layer (below 0: none)
 var<private> om_next: f32;      // where the next place is due, so that a step runs on over the end of a leg
 // One leg of a light path through the disc: from p0 along v0 to p1 along v1, by the cubic through both. A straight ray is one leg.
 fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f, v1: vec3f, t0: f32, len: f32) {
@@ -267,37 +272,50 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f
     let top = clamp(sqrt(2.0 * log(max(deep * min(exp(-0.75 * log(max(r / A.x, 1e-9))), 12.0), 3.0))), 2.0, OM_TOP);
     // How fast the ray changes its height over the local surface, with a floor for rays that graze it.
     let climb = max(abs(d.z - p.z * dot(p.xy, d.xy) / max(r * r, 1e-30)), abs(d.z)) + 0.03;
-    if (az > steep * r + 1e-9 || r > 1.2 * A.x || r < A.y) {
+    if (az > steep * r + 1e-9 || r > OM_RIM * A.x || r < A.y) {
       // Clear of the steepest surface: no map needed, one step to where the ray meets that cone.
       om_from = -1.0;
+      om_gap = -1.0;
       om_entered = true;
       om_next = 0.0;
-      if (r > 1.2 * A.x && dot(p.xy, d.xy) > 0.0) { return; }
+      if (r > OM_RIM * A.x && dot(p.xy, d.xy) > 0.0) { return; }
       var h = 0.25 * A.y;
-      if (r > 1.2 * A.x) { h = 0.8 * (r - 1.19 * A.x); }
+      if (r > OM_RIM * A.x) { h = 0.8 * (r - (OM_RIM - 0.01) * A.x); }
       if (az > steep * r) { h = max(h, om_cone(p, d, steep)); }
       t += max(h, 1e-5 * len);
       continue;
     }
     let g = om_layer_gas(b, p, -d, om_pix * (t0 + t), top);
     if (g.a <= 0.0) {
+      // The end of a torn piece lies somewhere in the last step: half of it, on average.
+      if (om_from >= 0.0) { om_thick(o, 0.5 * om_last.a * (t0 + t - om_from) * length(d), om_last.s, om_last.s, 0.5 * (om_from + t0 + t)); }
       om_from = -1.0;
       om_entered = true;
       // Above the gas: step to its top, taken as a cone of the slope found here. Elsewhere (past the rim) small even steps.
       let above = abs(p.z - g.mid) > top * g.wide * r;
-      t += max(select(0.0, min(0.98 * om_cone(vec3f(p.xy, p.z - g.mid), d, top * g.wide), 0.4 * r), above), 0.2 * g.wide * r / climb);
+      om_gap = select(t0 + t, -1.0, above);
+      t += max(select(0.0, min(0.98 * om_cone(vec3f(p.xy, p.z - g.mid), d, top * g.wide), 0.4 * r), above), om.step_k * max(0.7 * (abs(g.z) - top), 0.4) * g.h / climb);
       continue;
     }
-    let grow = -sign(g.z) * d.z * g.slope;
+    let grow = -sign(g.z) * (d.z - 1.125 * p.z * dot(p.xy, d.xy) / max(r * r, 1e-30)) * g.slope;
+    let want = om.step_k * OM_WANT / max(sqrt((*o).tr.x), 0.15);
+    // A step that ran from thin gas into a dense eddy: look half way first, or the eddy's edge is put too far out and comes out dark.
+    if (om_from >= t0 && !om_back && g.a > 1.5 * om_last.a && (*o).tr.x > 0.1 && om_depth(om_last.a, g.a, (t0 + t - om_from) * length(d)) > OM_AGAIN * want) {
+      om_back = true;
+      t = 0.5 * (t + om_from - t0);
+      continue;
+    }
+    om_back = false;
     if (om_from >= 0.0) { om_thick(o, om_depth(om_last.a, g.a, (t0 + t - om_from) * length(d)), om_last.s, g.s, 0.5 * (om_from + t0 + t)); }
+    else if (om_gap >= 0.0) { om_thick(o, 0.5 * g.a * (t0 + t - om_gap) * length(d), g.s, g.s, t0 + t); }
     else if (grow > 0.0 && om_entered) { om_thick(o, min(g.a / grow, 0.3), g.s, g.s, t0 + t); }     // the thin gas passed on the way in, in closed form
     let uneven = select(1.0, 1.0 - 0.7 * om_dither, om_from < 0.0);
     if (om_done(o)) { return; }
     om_last = g;
     om_from = t0 + t;
+    om_gap = -1.0;
     // Step rule: the way to the next share of optical depth, for gas that thickens as an exponential, but no more than a layer height.
-    let easy = om.step_k * OM_EASY * g.h / climb;
-    let want = om.step_k * OM_WANT / max(sqrt((*o).tr.x), 0.15);
+    let easy = om.step_k * OM_EASY * g.h / max(climb, 0.6);      // eddies are about a height wide sideways too
     let way = select(want / g.a, log(max(1.0 + want * grow / g.a, 1e-3)) / select(grow, 1e-9, abs(grow) < 1e-9), abs(grow) * want > 1e-3 * g.a);
     t += clamp(select(way, easy, way <= 0.0 || grow * want < -0.9 * g.a), 0.05 * easy, easy) * uneven;
     om_next = t0 + t;
@@ -306,11 +324,12 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f
 fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   var o = om_new();
   om_from = -1.0;
+  om_gap = -1.0;
   om_entered = true;
   om_next = 0.0;
   let A = om_rec[b + 4u];
   let G = om_rec[b + 9u];
-  let top = 1.2 * A.x;
+  let top = OM_RIM * A.x;
   let M = G.x;
   if (M <= 0.0) {
     // Straight ray: the piece inside the rim's cylinder and under the steepest height.
@@ -498,7 +517,7 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
 
 // ---- SHEET -------------------------------------------------------------------------------------------------------------------
 //   4 mean, least, greatest radius, gap between the two lines' layers over the radius
-//   5 colour of the first line's total light      6 colour of the second      7 page, map size, steepest slope, -
+//   5 colour of the first line's total light      6 colour of the second      7 page, map size, steepest slope, growth since the last frame
 struct OmKnot { f: f32, r: f32, ha: f32, o3: f32, wide: f32 }
 fn om_oct(d: vec3f) -> vec2f {
   let p = d.xy / (abs(d.x) + abs(d.y) + abs(d.z));

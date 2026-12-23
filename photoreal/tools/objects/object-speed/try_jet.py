@@ -1,7 +1,9 @@
 """The brick march against jets-2's own marcher on the dense volume. python try_jet.py [views]"""
 import json, os, sys, numpy as np
 from run import run
-sys.path.insert(0, '.cache/src/jets-2/photoreal/tools/objects/jets-2'); import march as M
+sys.path.insert(0, '.cache/src/jets-2/photoreal/tools/objects/jets-2')
+try: import march as M
+except ImportError: M = None        # only the truth pictures need it
 H = json.load(open('data/jet.json')); LINES = np.array([[1, .035, .16], [1, .09, .02], [.1, 1, .62]], np.float32); KAP = [.8, 1.03, 1.3]; Y = np.array([.2126, .7152, .0722]); W, HH = 1600, 900
 VIEW = dict(whole=((60, -900, 260), (0, 0, 0), 40), lobe=((250, -210, 60), (215, 0, 0), 40), base=((40, -120, 50), (0, 0, 0), 45), small=((800, -6000, 2000), (0, 0, 0), 40), end=((520, -120, 40), (100, 0, 0), 45))
 def cam(v, w=W, h=HH): e, at, fov = VIEW[v]; f = np.subtract(at, e).astype(float); f /= np.linalg.norm(f); r = np.cross(f, [0, 0, 1.]); r /= np.linalg.norm(r); return dict(eye=[float(x) for x in e], f=f.tolist(), r=r.tolist(), u=np.cross(r, f).tolist(), pix=2 * np.tan(np.radians(fov / 2)) / w, w=w, h=h)

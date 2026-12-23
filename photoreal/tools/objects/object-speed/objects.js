@@ -2,6 +2,7 @@
 const F = GPUBufferUsage, T = GPUTextureUsage, TAU = 2 * Math.PI, ROWS = 16;
 const f32b = s => new Float32Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
 export const get = async (u, as = 'json') => { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return r[as](); };
+const unzip = async u => { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); let b = new Uint8Array(await r.arrayBuffer()); if (b[0] === 0x1f && b[1] === 0x8b) b = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); return b; };      // some servers unpack .gz themselves
 const half = v => { const f = new Float32Array([v]), x = new Uint32Array(f.buffer)[0], s = x >>> 16 & 0x8000, e = (x >>> 23 & 255) - 112, m = x >>> 13 & 1023; return e <= 0 ? s : e >= 31 ? s | 0x7bff : s | e << 10 | m; };
 // The hash of compact-look-2, so that the same seed gives the same disc.
 export const rnd = (i, j, k, s) => { let h = Math.imul(i, 0x8da6b343) ^ Math.imul(j, 0xd8163841) ^ Math.imul(k, 0xcb1ab31f) ^ Math.imul(s, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15; return (h >>> 8) / 16777216; };
@@ -17,27 +18,27 @@ async function module(d, code) { const m = d.createShaderModule({ code }); for (
 
 /** Everything the march binds, and the passes that fill it. `kinds` are the objects' stored parts, `place` puts records into the scene. */
 export class Objects {
-  static async make(d, base, { count = false, flow = 'data/flow', flowRows = 1024, cols = 512, shells = ['data/shell0.bin'], discs = ['disc'], jet = true, tool } = {}) {
+  static async make(d, base, { count = false, flow = 'data/flow-full.gz', flowRows = 1024, cols = 512, shells = ['data/shell0.bin'], discs = ['disc'], jet = true, tool } = {}) {
     const o = Object.assign(new Objects(), { d, count, cols, flowRows }), src = p => get(base + p, 'text'), buf = async p => new Uint8Array(await get(base + p, 'arrayBuffer'));
-    const march = await src('march.wgsl'), bake = await src('bake.wgsl'), pass = await src(tool ?? 'pass.wgsl');
+    const march = await src('march.wgsl'), bake = await src('bake.wgsl'), pass = await src(tool ?? 'pass.wgsl'), turn = await src('turn.wgsl'), few = (await src('few.wgsl')).replace('//of_pixel', () => turn), fill = (await src('fill.wgsl')).replace('//of_pixel', () => turn);
     o.rep = d.createSampler({ addressModeU: 'repeat', magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear' }); o.lin = d.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     // Discs
-    const fj = await get(base + 'data/flow.json'), dims = flow === 'data/flow' ? [fj.frames, fj.rows, fj.cols] : fj.full; o.loopDims = dims;
-    o.loop = texture(d, [dims[2], dims[1], dims[0]], 'rg8unorm', 0); d.queue.writeTexture({ texture: o.loop }, await buf(flow + '.bin'), { bytesPerRow: 2 * dims[2], rowsPerImage: dims[1] }, [dims[2], dims[1], dims[0]]);
+    const fj = await get(base + 'data/flow.json'), dims = flow === 'data/flow' ? [fj.frames, fj.rows, fj.cols] : fj.full, loop = flow.endsWith('.gz') ? await unzip(base + flow) : await buf(flow + '.bin'); o.loopDims = dims;
+    o.loop = texture(d, [dims[2], dims[1], dims[0]], 'rg8unorm', 0); d.queue.writeTexture({ texture: o.loop }, loop, { bytesPerRow: 2 * dims[2], rowsPerImage: dims[1] }, [dims[2], dims[1], dims[0]]);
     const nd = Math.max(1, discs.length), mips = 6; o.mips = mips;
     o.flow = texture(d, [cols, flowRows, 2 * nd], 'rgba8unorm', T.STORAGE_BINDING, '2d', mips); o.shape = texture(d, [512, 256, nd], 'rgba16float', T.STORAGE_BINDING); o.table = texture(d, [1024, 2 * nd], 'rgba16float', 0);
     o.discs = []; for (const [i, n] of discs.entries()) o.discs.push(await o.disc(i, await get(base + `data/${n}.json`)));
     // Bricks
     if (jet) {
       const h = o.jet = await get(base + 'data/jet.json'); o.index = texture(d, h.index, 'r32uint', 0, '3d'); d.queue.writeTexture({ texture: o.index }, await buf('data/jet-index.bin'), { bytesPerRow: 4 * h.index[0], rowsPerImage: h.index[1] }, h.index);
-      o.atlas = texture(d, h.atlas, 'rgba8unorm', 0, '3d'); d.queue.writeTexture({ texture: o.atlas }, new Uint8Array(await new Response((await fetch(base + 'data/jet-atlas.gz')).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), { bytesPerRow: 4 * h.atlas[0], rowsPerImage: h.atlas[1] }, h.atlas); o.scale = buffer(d, await buf('data/jet-scale.bin'), F.STORAGE);
+      o.atlas = texture(d, h.atlas, 'rgba8unorm', 0, '3d'); d.queue.writeTexture({ texture: o.atlas }, await unzip(base + 'data/jet-atlas.gz'), { bytesPerRow: 4 * h.atlas[0], rowsPerImage: h.atlas[1] }, h.atlas); o.scale = buffer(d, await buf('data/jet-scale.bin'), F.STORAGE);
     } else { o.index = texture(d, [1, 1, 1], 'r32uint', 0, '3d'); o.atlas = texture(d, [1, 1, 1], 'rgba8unorm', 0, '3d'); o.scale = buffer(d, new Float32Array(8), F.STORAGE); }
     // Shells
     const sj = await get(base + 'data/shell.json'); o.shells = shells.map(f => sj.find(s => f.endsWith(s.file))); const S = o.shells[0] ?? { width: 1, height: 1 };
     o.shell = texture(d, [S.width, S.height, Math.max(1, shells.length)], 'rgba16float', 0); for (const [i, f] of shells.entries()) d.queue.writeTexture({ texture: o.shell, origin: [0, 0, i] }, await buf(f), { bytesPerRow: 8 * S.width, rowsPerImage: S.height }, [S.width, S.height, 1]);
     // Pipelines
     const bm = await module(d, bake), code = march + pass; const pipe = (m, entryPoint, constants) => d.createComputePipelineAsync({ layout: 'auto', compute: { module: m, entryPoint, constants } });
-    [o.pFlow, o.pHalve, o.pShape, o.pMarch] = await Promise.all([pipe(bm, 'flow'), pipe(bm, 'halve'), pipe(bm, 'shape'), pipe(await module(d, code), 'main', { OM_COUNT: count ? 1 : 0 })]);
+    const fm = await module(d, fill); [o.pFlow, o.pHalve, o.pShape, o.pMarch, o.pRays, o.pMoved, o.pFill] = await Promise.all([pipe(bm, 'flow'), pipe(bm, 'halve'), pipe(bm, 'shape'), pipe(await module(d, code), 'main', { OM_COUNT: count ? 1 : 0 }), pipe(await module(d, march + few), 'rays'), pipe(fm, 'moved'), pipe(fm, 'fill')]);
     o.fine = d.createBuffer({ size: 65536, usage: F.STORAGE | F.COPY_DST }); o.frame = d.createBuffer({ size: 256, usage: F.UNIFORM | F.COPY_DST });
     const e = d.createCommandEncoder(); for (const x of o.discs) o.bakeShape(e, x); d.queue.submit([e.finish()]); for (const x of o.discs) o.turn(x, 0); return o;
   }
@@ -77,25 +78,25 @@ export class Objects {
   }
 
   /** Records. at: centre in scene units from the scene's origin; size: scene units a unit of the object. */
-  layer(x, { at = [0, 0, 0], size = x.unit, X = [1, 0, 0], Y = [0, 1, 0], total = [0, 0, 0], spread = 0 } = {}) {
+  layer(x, { at = [0, 0, 0], size = x.unit, X = [1, 0, 0], Y = [0, 1, 0], total = [0, 0, 0], spread = 0, dt = 0 } = {}) {
     const { P, unit: u } = x, r = new Float32Array(4 * ROWS);
-    r.set([...at.map(v => v / size), 1, ...X, size, ...Y, 1.25 * P.rd / u, ...total, spread, P.rd / u, P.rin / u, P.hr, P.tau, P.tex, P.heat, P.dtex, .26, P.lit, P.spot_T, P.line, x.t % TAU, x.i, 2 * x.i, 2 * x.i, x.steep, x.low, 1 / x.span, TAU / this.cols, 0, P.bh > 0 ? P.M / u : 0, P.levels > 2 ? 1 : 0, 0, 0, P.phi_i, P.r_i / P.rd, P.spot_T > 0 && P.bulge > 0 ? 1 : 0, 0, x.fine0 ?? 0, x.fineRow ?? 0, x.j.span / this.loopDims[0], .5 / this.loopDims[2] + dimsShift(this)]); return r;
+    r.set([...at.map(v => v / size), 1, ...X, size, ...Y, 1.25 * P.rd / u, ...total, spread, P.rd / u, P.rin / u, P.hr, P.tau, P.tex, P.heat, P.dtex, .26, P.lit, P.spot_T, P.line, x.t % TAU, x.i, 2 * x.i, 2 * x.i, x.steep, x.low, 1 / x.span, TAU / this.cols, 0, P.bh > 0 ? P.M / u : 0, P.levels > 2 ? 1 : 0, P.gm * P.rd ** -1.5 * dt, dt, P.phi_i, P.r_i / P.rd, P.spot_T > 0 && P.bulge > 0 ? 1 : 0, 0, x.fine0 ?? 0, x.fineRow ?? 0, x.j.span / this.loopDims[0], .5 / this.loopDims[2] + dimsShift(this)]); return r;
   }
   bricks({ gain = [1, 1, 1, 1], total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
     const h = this.jet, r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => h.total[0] * colours[0][c] + h.total[1] * colours[1][c] + h.total[2] * colours[2][c] + h.total[3 + c] * tint[c]);
     r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...(total ?? g), spread ?? Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint, ...gain]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); r.set([...h.core, h.core_radius], 60); return r;
   }
-  sheet(i, { total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours }) {
+  sheet(i, { total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, growth = 0 }) {
     const s = this.shells[i], r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => colours[0][c] + colours[1][c]);
-    r.set([...at.map(v => v / size), 3, ...X, size, ...Y, 1.04 * s.most, ...(total ?? g), spread ?? s.mean / Math.sqrt(3), s.mean, s.least, s.most, .002, ...colours[0], 0, ...colours[1], 0, i, s.n, 0, 0]); return r;
+    r.set([...at.map(v => v / size), 3, ...X, size, ...Y, 1.04 * s.most, ...(total ?? g), spread ?? s.mean / Math.sqrt(3), s.mean, s.least, s.most, .002, ...colours[0], 0, ...colours[1], 0, i, s.n, 0, growth]); return r;
   }
   /** cam: eye f r u pix w h. Which objects each tile of 16 pixels must look at is found here, nearest first. */
-  view(cam, records, { step = 1, cut = .004, cubic = 1, dither = 1, every = 1, steps = {} } = {}) {
-    const { d } = this, w = Math.ceil(cam.w / every), h = Math.ceil(cam.h / every), pix = cam.pix * every, tw = Math.ceil(w / 16), th = Math.ceil(h / 16), lists = Array.from({ length: tw * th }, () => []); void steps;
+  view(cam, records, { step = 1, cut = .004, cubic = 1, dither = 1, every = 1, block = [1, 1] } = {}) {
+    const { d } = this, w = Math.ceil(cam.w / every), h = Math.ceil(cam.h / every), pix = cam.pix * every, TX = 16 * block[0], TY = 16 * block[1], tw = Math.ceil(w / TX), th = Math.ceil(h / TY), lists = Array.from({ length: tw * th }, () => []);
     const order = records.map((r, i) => { const rel = [0, 1, 2].map(k => r[k] * r[7] - cam.eye[k]), z = dot(rel, cam.f); return { i, z, rel, R: r[11] * r[7] }; }).sort((a, b) => a.z - b.z);
     for (const { i, z, rel, R } of order) {
       let x0 = 0, x1 = tw - 1, y0 = 0, y1 = th - 1;
-      if (z > 1.05 * R) { const q = R / Math.sqrt(z * z - R * R) * 1.15 + 5 * pix, x = dot(rel, cam.r) / z, y = -dot(rel, cam.u) / z; x0 = Math.max(0, Math.floor(((x - q) / pix + w / 2) / 16)); x1 = Math.min(tw - 1, Math.floor(((x + q) / pix + w / 2) / 16)); y0 = Math.max(0, Math.floor(((y - q) / pix + h / 2) / 16)); y1 = Math.min(th - 1, Math.floor(((y + q) / pix + h / 2) / 16)); }
+      if (z > 1.05 * R) { const q = R / Math.sqrt(z * z - R * R) * 1.15 + 5 * pix, x = dot(rel, cam.r) / z, y = -dot(rel, cam.u) / z; x0 = Math.max(0, Math.floor(((x - q) / pix + w / 2) / TX)); x1 = Math.min(tw - 1, Math.floor(((x + q) / pix + w / 2) / TX)); y0 = Math.max(0, Math.floor(((y - q) / pix + h / 2) / TY)); y1 = Math.min(th - 1, Math.floor(((y + q) / pix + h / 2) / TY)); }
       else if (z < -R) continue;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) lists[y * tw + x].push(i);
     }
@@ -104,10 +105,38 @@ export class Objects {
     let next = 4 * Math.max(1, jobs.length); const a = new Uint32Array(next + jobs.reduce((n, j) => n + j[1].length, 0)); jobs.forEach(([at, l], q) => { a.set([at, next, l.length], 4 * q); a.set(l, next); next += l.length; });
     const all = new Float32Array(4 * ROWS * records.length); records.forEach((r, i) => all.set(r, 4 * ROWS * i));
     const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, jobs.length, step, cut, cubic, dither);
-    if (!this.out || this.outN !== w * h) { this.out?.destroy(); this.out = d.createBuffer({ size: 32 * w * h, usage: F.STORAGE | F.COPY_SRC | F.COPY_DST }); this.outN = w * h; this.bind = null; }
-    for (const [k, v] of [['rec', all], ['tiles', a]]) if (!this[k] || this[k].size < v.byteLength) { this[k] = buffer(d, v, F.STORAGE); this.bind = null; } else d.queue.writeBuffer(this[k], 0, v);
+    this.last = this.now; this.now = { cam, all, block };
+    if (block[0] * block[1] === 1 && !this.few_) if (!this.out || this.outN !== w * h) { this.out?.destroy(); this.out = d.createBuffer({ size: 32 * w * h, usage: F.STORAGE | F.COPY_SRC | F.COPY_DST }); this.outN = w * h; this.bind = null; }
+    for (const [k, v] of [['rec', all], ['tiles', a]]) if (!this[k] || this[k].size < v.byteLength) { this[k] = buffer(d, v, F.STORAGE); this.bind = null; this.sets = null; } else d.queue.writeBuffer(this[k], 0, v);
     d.queue.writeBuffer(this.frame, 0, f); this.jobs = jobs.length; this.size = [w, h];
-    this.bind ??= d.createBindGroup({ layout: this.pMarch.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), { buffer: this.tiles }, { buffer: this.out }, this.loop.createView({ dimension: '2d-array' }), { buffer: this.fine }].map((resource, binding) => ({ binding, resource })) });
+    if (this.out && !this.few_) this.bind ??= d.createBindGroup({ layout: this.pMarch.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), { buffer: this.tiles }, { buffer: this.out }, this.loop.createView({ dimension: '2d-array' }), { buffer: this.fine }].map((resource, binding) => ({ binding, resource })) });
+  }
+  /** Fewer rays (object-few.wgsl, object-fill.wgsl): one ray a block of pixels, then every pixel from these rays and the last frame.
+   *  Call begin() for a new size or after a cut, then view() and few() once a frame. The picture is this.picture. */
+  begin(w, h, block, { kappa = .5, keep = 0, edge = 0, reuse = true } = {}) {
+    const { d } = this, U = T.STORAGE_BINDING | T.RENDER_ATTACHMENT | T.COPY_SRC, g = [Math.ceil(w / block[0]), Math.ceil(h / block[1])]; for (const t of this.targets ?? []) t.destroy();
+    const t = (s, f) => texture(d, s, f, U); this.few_ = { w, h, block, kappa, keep, edge: edge || 1.4 / (block[0] * block[1]), reuse, n: 0, turns: block[0] * block[1] };
+    this.targets = [t(g, 'rgba16float'), t(g, 'rgba32float'), t(g, 'rgba32float'), t(g, 'rgba16float'), t([w, h], 'rgba16float'), t([w, h], 'rgba16float')]; this.ofu ??= d.createBuffer({ size: 256, usage: F.UNIFORM | F.COPY_DST }); this.sets = null; this.now = this.last = null;
+  }
+  few(e, times = []) {
+    const { d, few_: q, targets: [light, wa, wb, moved, pa, pb] } = this, k = q.n & 1, where = k ? wb : wa, before = k ? wa : wb, pic = k ? pb : pa, old = k ? pa : pb, L = this.last, c = L?.cam ?? this.now.cam, fresh = !q.reuse || !L || L.all.length !== this.now.all.length || q.n < 1;
+    if (!this.was || this.was.size < this.now.all.byteLength) { this.was = buffer(d, this.now.all, F.STORAGE); this.sets = null; } if (L && !fresh) d.queue.writeBuffer(this.was, 0, L.all);
+    const u = new ArrayBuffer(96), f = new Float32Array(u), i = new Uint32Array(u); f.set([q.w, q.h]); i.set([q.reuse ? q.n % q.turns : 0, q.turns, ...q.block], 2); f.set([fresh ? 1 : 0, q.kappa, ...c.eye, c.pix, ...c.r, 0, ...c.u, q.keep, ...c.f, q.edge], 6); d.queue.writeBuffer(this.ofu, 0, u);
+    this.sets ??= [0, 1].map(k => { const [where, before, pic, old] = k ? [wb, wa, pb, pa] : [wa, wb, pa, pb], bg = (p, g, m) => d.createBindGroup({ layout: p.getBindGroupLayout(g), entries: Object.entries(m).map(([b, r]) => ({ binding: +b, resource: r instanceof GPUTexture ? r.createView() : r instanceof GPUBuffer ? { buffer: r } : r })) });
+      return [this.marchSet(this.pRays), bg(this.pRays, 1, { 0: this.ofu, 1: this.tiles, 2: light, 3: where }), bg(this.pMoved, 0, { 0: this.ofu, 1: this.frame, 2: this.tiles, 3: this.rec, 4: this.was, 6: where, 7: before, 11: moved }), bg(this.pFill, 0, { 0: this.ofu, 1: this.frame, 2: this.tiles, 5: light, 6: where, 8: moved, 9: old, 10: this.lin, 12: pic })]; });
+    // What no tile covers holds no object: cleared by the card's own fast clear.
+    const r = e.beginRenderPass({ colorAttachments: [[light, 1], [moved, 0], [pic, 1]].slice(0, 2).map(([t, a]) => ({ view: t.createView(), clearValue: [0, 0, 0, a], loadOp: 'clear', storeOp: 'store' })) }); r.end();
+    for (const [t, a] of [[where, 0], [pic, 1]]) e.beginRenderPass({ colorAttachments: [{ view: t.createView(), clearValue: [0, 0, 0, a], loadOp: 'clear', storeOp: 'store' }] }).end();
+    const [m, s, v, w] = this.sets[k], N = q.block[0] * q.block[1], x = Math.min(256, this.jobs), y = Math.ceil(this.jobs / 256), run = (name, body) => { const p = e.beginComputePass(times[name] ?? {}); if (this.jobs) body(p); p.end(); };
+    run('rays', p => { p.setPipeline(this.pRays); p.setBindGroup(0, m); p.setBindGroup(1, s); p.dispatchWorkgroups(x, y, 4); });
+    run('fill', p => { if (!fresh) { p.setPipeline(this.pMoved); p.setBindGroup(0, v); p.dispatchWorkgroups(x, y, 4); } p.setPipeline(this.pFill); p.setBindGroup(0, w); p.dispatchWorkgroups(x, y, 4 * N); });
+    q.n++; this.picture = pic; this.where = where;
+  }
+  marchSet(pipe) { return this.d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), null, null, this.loop.createView({ dimension: '2d-array' }), { buffer: this.fine }].map((resource, binding) => ({ binding, resource })).filter(x => x.resource) }); }
+  /** A texture of four half floats as numbers. */
+  async readPicture(t = this.picture) {
+    const { d } = this, row = Math.ceil(t.width * 8 / 256) * 256, r = d.createBuffer({ size: row * t.height, usage: F.MAP_READ | F.COPY_DST }), e = d.createCommandEncoder(); e.copyTextureToBuffer({ texture: t }, { buffer: r, bytesPerRow: row }, [t.width, t.height]); d.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ);
+    const a = new Uint8Array(r.getMappedRange()), o = new Uint8Array(t.width * t.height * 8); for (let y = 0; y < t.height; y++) o.set(a.subarray(y * row, y * row + 8 * t.width), 8 * y * t.width); r.destroy(); return o;
   }
   march(p) { p.setPipeline(this.pMarch); p.setBindGroup(0, this.bind); if (this.jobs) p.dispatchWorkgroups(Math.min(256, this.jobs), Math.ceil(this.jobs / 256)); }
   async read() { const { d } = this, r = d.createBuffer({ size: this.out.size, usage: F.MAP_READ | F.COPY_DST }), e = d.createCommandEncoder(); e.copyBufferToBuffer(this.out, 0, r, 0, r.size); d.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ); const a = new Float32Array(r.getMappedRange().slice(0)); r.destroy(); return a; }
