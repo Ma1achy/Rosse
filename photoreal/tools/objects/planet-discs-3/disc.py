@@ -14,8 +14,8 @@ from volume import (SIG_S, SIG_M, RS, GAM, RD, RIN, H100, FLARE, RMAP, CONTRAST,
 
 NAMES = V2.NAMES + 'billow bsize snow1 snow2 snow3 snowd dcrop cutr cutw'.split(); ID = {n: i for i, n in enumerate(NAMES)}
 BILLOW, BSIZE, SNOW1, SNOW2, SNOW3, SNOWD, DCROP, CUTR, CUTW = range(len(V2.NAMES), len(NAMES))
-BASE = dict(sig_s=4e-4, sig_m=3.5e-3, rs=50, gam=1.0, rd=110, rin=0.1, h100=7.5, flare=0.2, rmap=50, contrast=1, turb=0.22, corr=0.10, wind=0.0, cavw=0.9, cavp=0.62, edgew=0.22, seed=1,
-            time=0, hm_ratio=0.8, tau_in=1.5e-3, hin=0.06, inner_rag=0.5, env_rag=0.8, halo=0.0008, gapmin=0.02, tail=3.9, fallr=250, billow=0.50, bsize=1.0)
+BASE = dict(sig_s=4e-4, sig_m=3.5e-3, rs=50, gam=1.0, rd=110, rin=0.1, h100=7.5, flare=0.2, rmap=50, contrast=1, turb=0.8, corr=0.10, wind=0.0, cavw=0.9, cavp=0.62, edgew=0.22, seed=1,
+            time=0, hm_ratio=0.8, tau_in=1.5e-3, hin=0.06, inner_rag=0.5, env_rag=0.8, halo=0.0008, gapmin=0.02, tail=4.4, fallr=250, billow=0.42, bsize=1.0)
 
 
 def record(**k): P = np.zeros(len(NAMES)); [P.__setitem__(ID[a], b) for a, b in {**BASE, **k}.items()]; return P
@@ -24,13 +24,13 @@ def record(**k): P = np.zeros(len(NAMES)); [P.__setitem__(ID[a], b) for a, b in 
 @njit(cache=True, fastmath=True)
 def domes(u, v, m, s):
     """Round tops with sharp creases between them: 1 - (distance to the nearest of scattered points)^2, in 2D, periodic in v over m cells. About 0 to 1."""
-    i, j = int(math.floor(u)), int(math.floor(v)); best = 9.0
+    i, j = int(math.floor(u)), int(math.floor(v)); best = 0.0
     for a in range(-1, 2):
         for b in range(-1, 2):
             h = hsh(i + a, (j + b) % m, 5, s); x = i + a + 0.5 + ((h & 1023) / 1023.0 - 0.5) * 1.1 - u; y = j + b + 0.5 + (((h >> 10) & 1023) / 1023.0 - 0.5) * 1.1 - v
             d = (x * x + y * y) * (0.75 + 0.7 * ((h >> 20) & 255) / 255.0)                                         # unequal sizes
-            if d < best: best = d
-    return max(1.0 - 1.35 * best, -0.6)
+            best += math.exp(-7.0 * d)
+    return max(1.0 + 1.35 / 7.0 * math.log(best + 1e-9), -0.6)
 
 
 @njit(cache=True, fastmath=True)
@@ -45,7 +45,7 @@ def puffs(lr, phi, ze, h, t, o0, o1, seed):
             x = s + 0.5 * p; n = math.floor(x); age = x - n; wp = 1 - abs(2 * age - 1); w = wb * wp * wp
             if w < 0.02: continue
             f = (phi - math.exp(-1.5 * lr) / om * (age - 0.3) * LIFE) / 6.2831853; f -= math.floor(f); k = 0.62 / h; m = max(int(6.2831853 * 0.5 / h), 3); amp = 1.0; a = 0.0; sd = seed + 31 * int(B) + 17 * (int(n) * 2 + p) + 5
-            wx = gnoise(lr * k * 0.6, f * m * 0.5, ze * 0.45, 0, sd + 91) * 0.9; wy = gnoise(lr * k * 0.6 + 40, f * m * 0.5, ze * 0.45, 0, sd + 92) * 0.9 * min(8 * min(f, 1 - f), 1.0); wx *= min(8 * min(f, 1 - f), 1.0)
+            e_ = min(8 * min(f, 1 - f), 1.0); wx = e_ * (0.9 * gnoise(lr * k * 0.6, f * m * 0.5, ze * 0.45, 0, sd + 91) + 0.45 * gnoise(lr * k * 1.9, f * m * 1.7, ze * 0.9, 0, sd + 93)); wy = e_ * (0.9 * gnoise(lr * k * 0.6 + 40, f * m * 0.5, ze * 0.45, 0, sd + 92) + 0.45 * gnoise(lr * k * 1.9 + 40, f * m * 1.7, ze * 0.9, 0, sd + 94))
             for o in range(o1):
                 e = 1 << o
                 if o >= o0: a += amp * (domes((lr * k + wx) * e + 3.7 * o + ze * 0.35, (f * m + wy) * e, m * e, sd + o) - 0.52)
@@ -68,7 +68,7 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
         for i in range(3):
             c = P[SNOW1 + i]
             if c > 0:
-                u = (R * (1 + 0.012 * math.cos(phi - 2.0 * i)) / c - 1) / (0.09 + 0.05 * i); q *= 1 - P[SNOWD] * (0.95 - 0.25 * i) * math.exp(-0.5 * u * u) + 0.4 * P[SNOWD] * math.exp(-0.5 * ((u - 2.3) / 0.9)**2)
+                u = (R * (1 + 0.012 * math.cos(phi - 2.0 * i)) / c - 1) / (0.09 + 0.05 * i); v = 1 - P[SNOWD] * (1.0 - 0.04 * i) * math.exp(-0.5 * u**4); q *= v * v + 0.5 * P[SNOWD] * math.exp(-0.5 * ((u - 2.3) / 0.9)**2)
     if HT.shape[0] > 1: ze /= math.sqrt(min(max(map_at(HT, lm, ph), 0.6), 3.0))
     e = gnoise(lr * 2.1, ph / tp * 3 + lr, 0.0, 3, sd + 900) + 0.5 * gnoise(lr * 5.1, ph / tp * 9 + lr * 3, 0.0, 9, sd + 901)
     X = R / P[RD] * (1 + P[EDGEW] * e); s = (R / P[RS])**-P[GAM] * math.exp(-X**(2.2)) + P[HALO] * (R / P[RS])**-2.2 * math.exp(-(R / (P[RD] * 2.5))**2)
@@ -81,9 +81,9 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     up = min(max((az - 0.6) / 1.8, 0.0), 1.0); up = up * up * (3 - 2 * up); n = 0.0
     if up > 0 and P[BILLOW] > 0:
         side = 40.0 if ze > 0 else 0.0
-        act = min(max(0.75 + 1.5 * gnoise(lr * 2.4, ph / tp * 6 + lr * 1.1, side, 6, sd + 57), 0.15), 1.6)      # stirred and calm regions
+        act = min(max(0.7 + 1.8 * gnoise(lr * 2.4, ph / tp * 6 + lr * 1.1, side, 6, sd + 57), 0.08), 1.7) * min(max(R / 38.0 - 0.15, 0.06), 1.0)      # stirred and calm regions; close in the gas cools too slowly to be stirred (PRIOR)
         n = puffs(lr, phi, az + side, h * P[BSIZE], P[TIME], o0, o1, sd) * act; az = max(az - P[BILLOW] * n * up, 0.0)
-    lum = math.exp(P[TURB] * n * (0.5 + up)) if P[TURB] > 0 else 1.0
+    top = min(max((az - 2.6) / 1.4, 0.0), 1.0); lum = math.exp(P[TURB] * n * (0.5 + up + 3.0 * top)) if P[TURB] > 0 else 1.0     # near sonic at the top: contrasts of several times
     xt = P[TAIL]; g = -0.5 * az * az if az < xt else -0.5 * xt * xt - 0.9 * xt * (az - xt)
     k = s * lum / (2.5066 * H); zm = az / P[HM]
     return P[SIG_S] * k * (math.exp(g) + P[WIND] * math.exp(-az / 3.0) * up), P[SIG_M] * k / P[HM] * math.exp(-0.5 * zm * zm)

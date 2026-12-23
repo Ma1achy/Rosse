@@ -7,7 +7,9 @@ import numpy as np
 from numba import njit, prange
 HERE = os.path.dirname(os.path.abspath(__file__))
 for _f in glob.glob(os.path.join(HERE, '__pycache__', 'light.*.nb[ic]')):                # Numba does not see changes in an imported module
-    if os.path.getmtime(_f) < max(os.path.getmtime(os.path.join(HERE, a)) for a in ('disc.py', 'light.py')): os.remove(_f)
+    try:
+        if os.path.getmtime(_f) < max(os.path.getmtime(os.path.join(HERE, a)) for a in ('disc.py', 'light.py')): os.remove(_f)
+    except FileNotFoundError: pass                                                         # another run removed it first
 from disc import *
 import dust
 from core import AU, C, RSUN
@@ -73,7 +75,7 @@ def own_disc(px, py, pz, R):
     """Small grains (g/cm2 per au) of the disc round a planet, at an offset from it. R: its outer radius. Two arms that open, a flared body."""
     rp = math.sqrt(px*px + py*py) / R
     if rp > 2.4 or abs(pz) > 0.8 * R: return 0.0
-    f = math.atan2(py, px); hp = R * 0.11 * (rp + 0.04)**1.25 + 0.0015; arm = 0.5 + 0.5 * math.cos(2 * (f + 3.2 * math.log(rp + 0.08)))
+    f = math.atan2(py, px); hp = R * 0.075 * (rp + 0.04)**1.25 + 0.0015; arm = 0.5 + 0.5 * math.cos(2 * (f + 3.2 * math.log(rp + 0.08)))
     n = gnoise(rp * 9, f * 0.95493 * 2 + 4 * math.log(rp + 0.1), pz / hp * 0.4, 12, 91)
     return 2.2e-3 / R * math.exp(-(rp / 0.95)**4) / (rp + 0.10) * (0.35 + 1.1 * arm**3 + 0.5 * n) * math.exp(-0.5 * (pz / hp)**2)
 
@@ -144,7 +146,7 @@ def march(G, r0, dl, W, w0, P, J, jdl, opt, cst, nu3, white, star, KV, TT, PL, J
                             px, py, pz = x - PL[k, 0], y - PL[k, 1], z - PL[k, 2]; d2 = px*px + py*py + pz*pz + PL[k, 3]**2
                             if d2 < 900:
                                 e = 0.0
-                                if PL[k, 7] > 0: rr = math.sqrt(px*px + py*py) / PL[k, 7] + 1e-6; e = 2.2e-3 * 0.8 * math.log(1 + min(rr, 1.0) / 0.10) * math.exp(-0.5 * (pz / PL[k, 7] / rr / 0.11)**2) * (opt[b_, 0, 0] + opt[b_, 0, 1])
+                                if PL[k, 7] > 0: rr = math.sqrt(px*px + py*py) / PL[k, 7] + 1e-6; e = 2.2e-3 * 0.8 * math.log(1 + min(rr, 1.0) / 0.10) * math.exp(-0.5 * (pz / PL[k, 7] / rr / 0.075)**2) * (opt[b_, 0, 0] + opt[b_, 0, 1])
                                 em += PL[k, 4 + b_] / d2 * math.exp(-e) * hg(-(px*dx + py*dy + pz*dz) / math.sqrt(d2), 0.4) * 12.566371 * (ks + km)
                         if thermal: em += (a * opt[b_, 0, 0] + m * opt[b_, 1, 0]) * bnu(cst[b_], nu3[b_], tk) / white[b_]
                     dt[b_] = kt * ds
@@ -243,7 +245,7 @@ class Scene:
 
     def planet_light(self, p, um):
         a = np.pi * (p.get('radius', 1.6) * 7.1492e7 / AU)**2; o = []
-        for u in um: nu = C * 1e6 / u; s = planck(nu, p.get('t', 1500.0)) + p.get('spot', 0.0003) * planck(nu, 9000.0) + p.get('cpd', 60.0) * planck(nu, 600.0); o.append(s / planck(nu, 5772.0) + (p.get('halpha', 0.0012) if 0.6 < u < 0.68 else 0))
+        for u in um: nu = C * 1e6 / u; s = planck(nu, p.get('t', 1500.0)) + p.get('spot', 0.0001) * planck(nu, 9000.0) + p.get('cpd', 60.0) * planck(nu, 600.0); o.append(s / planck(nu, 5772.0) + (p.get('halpha', 0.0012) if 0.6 < u < 0.68 else 0))
         return np.array(o) * a
 
     def image(self, cam, um=EYE, passes=2, q=0.8, fine=0, thermal=None, seed=1, bg=None, lines=None, packets=1500000):
