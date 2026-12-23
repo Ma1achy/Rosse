@@ -69,19 +69,28 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
   if (ss.frame > 0u) { add += ss_sum[i]; }
   ss_sum[i] = add;
   let tile = id.xy % SS_TILE;
-  textureStore(ss_out, vec2<i32>(id.xy), add / ss_cover[(ss.frame * SS_TILE + tile.y) * SS_TILE + tile.x]);
+  var show = add / ss_cover[(ss.frame * SS_TILE + tile.y) * SS_TILE + tile.x];
+  // One or two frames are too few rays to stand alone (tools/psf-sampling/early.py).
+  // The first frame's tent, which "before" holds in both, is shown whole and then
+  // half; a moving camera, which never gets further, sees that.
+  if (ss.frame < 2u) { show = mix(ss_step_up(ss_before, id.xy), show, 0.5 * f32(ss.frame)); }
+  textureStore(ss_out, vec2<i32>(id.xy), show);
 }
 
-// Marched light with no kept frames of its own (a survey's filter layers):
-// the raster's bilinear step, at every pixel.
+// The raster's bilinear step, at one pixel.
+fn ss_step_up(t: texture_2d<f32>, id: vec2<u32>) -> vec4f {
+  let last = vec2<i32>(textureDimensions(t)) - 1;
+  let u = vec2f(id) * 0.5 - 0.25;
+  let j = vec2<i32>(floor(u));
+  let f = fract(u);
+  let row0 = mix(textureLoad(t, clamp(j, vec2<i32>(0), last), 0), textureLoad(t, clamp(j + vec2<i32>(1, 0), vec2<i32>(0), last), 0), f.x);
+  let row1 = mix(textureLoad(t, clamp(j + vec2<i32>(0, 1), vec2<i32>(0), last), 0), textureLoad(t, clamp(j + 1, vec2<i32>(0), last), 0), f.x);
+  return mix(row0, row1, f.y);
+}
+
+// Marched light with no kept frames of its own (a survey's filter layers).
 @compute @workgroup_size(8, 8, 1)
 fn expand(@builtin(global_invocation_id) id: vec3<u32>) {
   if (any(id.xy >= textureDimensions(ss_out))) { return; }
-  let last = vec2<i32>(textureDimensions(ss_now)) - 1;
-  let u = vec2f(id.xy) * 0.5 - 0.25;
-  let j = vec2<i32>(floor(u));
-  let f = fract(u);
-  let row0 = mix(textureLoad(ss_now, clamp(j, vec2<i32>(0), last), 0), textureLoad(ss_now, clamp(j + vec2<i32>(1, 0), vec2<i32>(0), last), 0), f.x);
-  let row1 = mix(textureLoad(ss_now, clamp(j + vec2<i32>(0, 1), vec2<i32>(0), last), 0), textureLoad(ss_now, clamp(j + 1, vec2<i32>(0), last), 0), f.x);
-  textureStore(ss_out, vec2<i32>(id.xy), mix(row0, row1, f.y));
+  textureStore(ss_out, vec2<i32>(id.xy), ss_step_up(ss_now, id.xy));
 }

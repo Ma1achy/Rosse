@@ -1,4 +1,4 @@
-"""real.py <view> ...: the versions on the renderer's own march. Two questions kept apart:
+"""real.py place|march <view> <spread,...>: the versions on the renderer's own march. Two questions kept apart:
   place: every ray returns the true light of its line (so only where rays fall and how they are shared is tested)
   march: every ray is the renderer's own march at a step length and dust filter; cost is counted in march steps
 Truth: a ray every half pixel, half-pixel dust filter, a sixteenth of the step, under the true spread and the pixel's box."""
@@ -21,4 +21,4 @@ def run(view, names, what='place'):
                 if k not in out: out[k] = score(M.VERSIONS[v](tr if kind is None else field(view, kind), P, tr.h, tr.w, s, fr), T); json.dump(out, open(f, 'w'), indent=0)
                 row.append(out[k])
             print('  ', v, ' '.join(f"{100 * q['rms']:6.1f}" + ('' if what == 'place' else f"({100 * q['bright'] - 100:+.0f}%)") for q in row), flush=True)
-if __name__ == '__main__': run(sys.argv[1], sys.argv[3].split(','), sys.argv[2])
+if __name__ == '__main__': run(sys.argv[2], sys.argv[3].split(','), sys.argv[1])

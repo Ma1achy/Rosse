@@ -122,9 +122,9 @@ def tent(a):
     return a
 def today(field, P, h, w, s, frames, seed=0, K=None):
     V = np.mean([blocks(field, h, w, s, j, seed)[0] for j in range(frames)], 0)
-    if frames == 1: V = tent(V)
+    if frames < 16: V = tent(V)                                       # the renderer shows every partial mean through the tent
     return conv(stepup(V, s, h, w), on_pixels(with_pixel(P)) if K is None else K)
-def split(field, P, h, w, s, frames, seed=0): return today(field, P, h, w, s, frames, seed, finish(with_pixel(P), rebuild_kernel(s, frames == 1))[0])
+def split(field, P, h, w, s, frames, seed=0): return today(field, P, h, w, s, frames, seed, finish(with_pixel(P), rebuild_kernel(s, frames < 16))[0])
 
 def aimed(field, P, h, w, s, frames, seed=0, share=True):
     """one ray for every s x s pixels, aimed by the luminance-weighted spread about the block; the bands' spreads become weights on it.
@@ -159,7 +159,7 @@ def wing_window(P, R):
     r = P.shape[-1] // 2; a = np.arange(-r, r + 1) / SUB; d = np.hypot(a[:, None], a[None]); t = np.clip((R - d) / (.5 * R) + .5, 0, 1); return t * t * (3 - 2 * t)
 def corewing(field, P, h, w, s, frames, seed=0): return spread(field, P, h, w, s, frames, seed, wing=max(4., 2.5 * s))
 
-def shared(field, P, h, w, s, frames, seed=0, eps=.02, spot=None, B=None):
+def shared(field, P, h, w, s, frames, seed=0, eps=.02, spot=None, B=None, early=True):
     """H: C and F in one, for a renderer. Every ray is put down with the stars' own small spot (the cubic spline), the running sum is
     divided by the weight that arrived, and one finishing blur, the same for dust, stars and galaxies, does the rest of the spread.
     A faint wide spot (eps) fills pixels no ray has come near yet; it fades by itself as rays arrive."""
@@ -168,6 +168,8 @@ def shared(field, P, h, w, s, frames, seed=0, eps=.02, spot=None, B=None):
         V, X, Y = blocks(lambda x, y, p: field(x - pad, y - pad, p), h + 2 * pad, w + 2 * pad, s, j, seed); z = z + scatter(V, X - pad, Y - pad, h, w, SUB, pad)
     g = gaussian([1.4 * s], 4 * s)[0]; k = eps * g; r, q = g.shape[0] // 2, A.shape[0] // 2; k[r - q:r + q + 1, r - q:r + q + 1] += A; o = SUB // 2; a = conv(z, k[None]); a = .25 * (a[o - 1::SUB, o - 1::SUB] + a[o::SUB, o - 1::SUB] + a[o - 1::SUB, o::SUB] + a[o::SUB, o::SUB])
     I = (a[..., :-1] / np.maximum(a[..., -1:], 1e-12))[pad:pad + h, pad:pad + w]
+    if frames < 3 and early:              # too few rays to stand alone: today's tent of the first frame, whole and then half
+        t = stepup(tent(blocks(field, h, w, s, 0, seed)[0]), s, h, w); I = t if frames == 1 else .5 * (I + t)
     return conv(I, finish(with_pixel(P), A)[0] if B is None else B)
 
 VERSIONS = dict(A=today, B=aimed, C=spread, E=corewing, F=split, H=shared)
