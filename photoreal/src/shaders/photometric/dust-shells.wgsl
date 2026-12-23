@@ -1,0 +1,226 @@
+// Pages inside a galaxy (photometric/volume/shells.ts): depth shells, stored
+// by direction for one camera. The split kernels march each shell with nothing
+// in front of it (dust-volume-march.wgsl, u_acc.range), `pack_main` averages
+// and packs it, `cover` marks the rays of a frame the page does not hold, and
+// `draw_frame` draws a frame: the near part marched now, then the shells behind it,
+// each at its own parallax and dimmed by all that is in front.
+//
+// A texel of a shell holds the light it adds (rgb9e5ufloat), and -ln of the mean light it lets through
+// over the mean kappa with the inverse of its content's depth (rg16float: precise for
+// clear and for opaque dust alike). Neither format is writable from compute,
+// so they go through a buffer.
+const SH_LIGHT: f32 = 1e-3; // store scale of the light
+struct SceneCam { r0: vec4f, r1: vec4f, r2: vec4f }  // rotation rows, w = cx, cy, focal. A quick copy fills only the store's first 2 cx by 2 cy pixels.
+struct Shell {
+  cam: SceneCam,          // the camera it was marched for
+  eye: vec4f,             // the frame's eye from its own, w inner radius (the last shell runs to infinity)
+}
+struct ShellU {
+  now: SceneCam,
+  k_ext: vec4f,           // w source area (flux_cfg.y)
+  size: vec4u,            // the frame's half-resolution size, shells, first shell stored at half size
+  first: vec4u,           // x the first shell read (what is nearer is marched), y two bits a shell: which of its three layers is read, z the same for the copies fading out, w their weight (f32)
+  rows: vec4u,            // pack: first row, rows, shell, words of one row of the buffer
+  shells: array<Shell, 16>, // the copies read, then from 8 those fading out
+}
+@group(0) @binding(0) var<uniform> sh: ShellU;
+@group(0) @binding(1) var in_a: texture_2d<f32>;   // knots, column and light, as the march writes them
+@group(0) @binding(2) var in_b: texture_2d<f32>;
+@group(0) @binding(3) var in_t: texture_2d<f32>;
+@group(0) @binding(4) var in_d: texture_2d<f32>;
+@group(0) @binding(5) var<storage, read_write> out_words: array<u32>;
+
+fn sh_kv() -> f32 { return max((sh.k_ext.x + sh.k_ext.y + sh.k_ext.z) / 3.0, 1e-12); }
+fn sh_dir(c: SceneCam, h: vec2f) -> vec3f {
+  let a = (2.0 * h + 1.0 - vec2f(c.r0.w, c.r1.w)) / c.r2.w;
+  return c.r0.xyz * a.x + c.r1.xyz * a.y - c.r2.xyz;
+}
+fn sh_exit(o: vec3f, d: vec3f, R: f32) -> f32 {
+  let a = dot(d, d); let b = dot(o, d);
+  return max((sqrt(max(b * b - a * (dot(o, o) - R * R), 0.0)) - b) / a, 0.0);
+}
+fn sh_rgb9e5(c: vec3f) -> u32 {
+  let v = clamp(c, vec3f(0.0), vec3f(65408.0));
+  let m = max(v.x, max(v.y, v.z));
+  var e = max(-16.0, floor(log2(max(m, 1e-20)))) + 16.0;
+  if (floor(m / exp2(e - 24.0) + 0.5) >= 512.0) { e += 1.0; }
+  let q = vec3u(v / exp2(e - 24.0) + 0.5);
+  return q.x | (q.y << 9u) | (q.z << 18u) | (u32(e) << 27u);
+}
+
+// Rows of one marched shell. Light and transmittance are averaged over the 3 x 3 tent a moving frame is drawn through,
+// so the light of a block is kept.
+@compute @workgroup_size(8, 8)
+fn pack_main(@builtin(global_invocation_id) id: vec3u) {
+  let half_size = sh.rows.z >= sh.size.w;
+  let dims = select(sh.size.xy, (sh.size.xy + 1u) / 2u, vec2<bool>(half_size));
+  if (id.x >= dims.x || id.y >= sh.rows.y) { return; }
+  let c = vec2i(vec2u(id.x, sh.rows.x + id.y));
+  let kv = sh_kv();
+  var E = vec3f(0.0); var T = 0.0; var m = vec2f(0.0);
+  for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
+    let q = clamp(c + vec2i(i, j), vec2i(0), vec2i(dims) - 1);
+    let w = f32(2 - abs(i)) * f32(2 - abs(j)) / 16.0;
+    let t = textureLoad(in_t, q, 0);
+    let tr = exp(-kv * t.x);
+    E += w * t.yzw; T += w * tr;
+    // Its depth: where its dust is, or, clear of dust, its light. Averaged as inverse distance, as parallax goes.
+    if (t.x > 0.0) { let a = textureLoad(in_a, q, 0); let b = textureLoad(in_b, q, 0); m += w * (1.0 - tr) * vec2f(4.0 / max(a.x + a.w + b.x + b.w, 1e-9), 1.0); }
+    let g = textureLoad(in_d, q, 0);
+    if (g.z > 0.0) { m += w * 0.02 * vec2f(1.0 / max(g.x, 1e-9), 1.0); }
+  } }
+  var cam = sh.shells[sh.rows.z].cam;
+  if (half_size) { cam.r0.w *= 0.5; cam.r1.w *= 0.5; cam.r2.w *= 0.5; }
+  let dl = length(sh_dir(cam, vec2f(c)));
+  let R = sh.shells[sh.rows.z].eye.w;
+  let light = E * dl * dl * dl / max(sh.k_ext.w, 1e-30) * SH_LIGHT;
+  let s = select(0.0, R * m.x / m.y, m.y > 0.0);
+  let at = id.y * sh.rows.w + id.x;
+  out_words[at] = sh_rgb9e5(light);
+  out_words[at + sh.rows.y * sh.rows.w] = pack2x16float(vec2f(-log(max(T, 1e-30)) / kv, clamp(s, 0.0, 1.0)));
+}
+
+@group(1) @binding(0) var t_light: texture_2d_array<f32>;
+@group(1) @binding(1) var t_dust: texture_2d_array<f32>;
+@group(1) @binding(2) var t_light2: texture_2d_array<f32>; // the shells stored at half size
+@group(1) @binding(3) var t_dust2: texture_2d_array<f32>;
+@group(1) @binding(4) var s_shell: sampler;
+@group(1) @binding(5) var out_a: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(6) var out_b: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(7) var out_t: texture_storage_2d<rgba32float, write>;
+@group(1) @binding(8) var fill_a: texture_2d<f32>;
+@group(1) @binding(9) var fill_b: texture_2d<f32>;
+@group(1) @binding(10) var fill_t: texture_2d<f32>;
+
+// Below, j counts copies: shell j, or shell j - 8 as it is fading out.
+// Position in shell j, 0 to 1, of a direction from its eye; z <= 0 behind it.
+fn sh_uv(j: u32, p: vec3f) -> vec3f {
+  let z = -dot(p, sh.shells[j].cam.r2.xyz);
+  let a = vec2f(sh.shells[j].cam.r0.w, sh.shells[j].cam.r1.w) + sh.shells[j].cam.r2.w * vec2f(dot(p, sh.shells[j].cam.r0.xyz), dot(p, sh.shells[j].cam.r1.xyz)) / max(z, 1e-9);
+  return vec3f(0.5 * a / vec2f(sh.size.xy), z);
+}
+fn sh_front(j: u32, d: vec3f) -> f32 { return sh_exit(sh.shells[j].eye.xyz, d, sh.shells[j].eye.w); }
+fn sh_covered(d: vec3f, copies: u32) -> bool {
+  let e = 2.0 / vec2f(sh.size.xy);
+  for (var j = copies + sh.first.x; j < copies + sh.size.z; j++) {
+    // The image of a ray is a line: its ends decide.
+    let u = sh_uv(j, sh.shells[j].eye.xyz + d * sh_front(j, d)); let v = sh_uv(j, d);
+    let end = vec2f(sh.shells[j].cam.r0.w, sh.shells[j].cam.r1.w) / vec2f(sh.size.xy) - e;
+    if (min(u.z, v.z) <= 0.0 || any(min(u.xy, v.xy) < e) || any(max(u.xy, v.xy) > end)) { return false; }
+  }
+  return true;
+}
+@compute @workgroup_size(8, 8)
+fn cover(@builtin(global_invocation_id) id: vec3u) {
+  if (any(id.xy >= sh.size.xy)) { return; }
+  // One texel wider, for the tent.
+  var ok = true;
+  for (var i = 0u; i < 4u; i++) { ok = ok && sh_covered(sh_dir(sh.now, vec2f(id.xy) + 2.0 * vec2f(f32(i & 1u), f32(i >> 1u)) - 1.0), 0u); }
+  textureStore(out_t, id.xy, vec4f(select(-1.0, 0.0, ok), 0.0, 0.0, 0.0));
+}
+
+// Half-size stores round an odd size up.
+fn sh_uv2(uv: vec2f) -> vec2f { return uv * 0.5 * vec2f(sh.size.xy) / vec2f((sh.size.xy + 1u) / 2u); }
+fn sh_half(j: u32) -> bool { return (j & 7u) >= sh.size.w; }
+fn sh_layer(j: u32) -> i32 { let k = j & 7u; return i32(3u * select(k, k - sh.size.w, sh_half(j)) + ((select(sh.first.y, sh.first.z, j >= 8u) >> (2u * k)) & 3u)); }
+fn sh_dust(j: u32, uv: vec2f) -> vec2f {
+  if (sh_half(j)) { return textureSampleLevel(t_dust2, s_shell, sh_uv2(uv), sh_layer(j), 0.0).xy; }
+  return textureSampleLevel(t_dust, s_shell, uv, sh_layer(j), 0.0).xy;
+}
+fn sh_light(j: u32, uv: vec2f) -> vec3f {
+  if (sh_half(j)) { return textureSampleLevel(t_light2, s_shell, sh_uv2(uv), sh_layer(j), 0.0).xyz; }
+  return textureSampleLevel(t_light, s_shell, uv, sh_layer(j), 0.0).xyz;
+}
+
+var<private> kn_tau: array<f32, 9>;
+var<private> kn_lo: array<f32, 9>;
+var<private> kn_hi: array<f32, 9>;
+var<private> sh_total: f32; // column of the copies read, for the depths below
+// Column and light of the near part and the shells behind it, from one set of copies.
+fn sh_behind(d: vec3f, dl2: f32, near: vec4f, copies: u32) -> vec4f {
+  let k = sh.k_ext.xyz;
+  let unit = sh.k_ext.w / (SH_LIGHT * dl2 * sqrt(dl2));
+  var E = near.yzw;
+  var tr = exp(-k * near.x);
+  var total = near.x;
+  let first = copies + sh.first.x;
+  let n = copies + sh.size.z;
+  var s0 = sh_front(first, d);
+  for (var j = first; j < n; j++) {
+    let o = sh.shells[j].eye.xyz;
+    let R = sh.shells[j].eye.w;
+    // The join belongs to the shell behind: this one was marched up to it.
+    var s1 = 40.0;
+    if (j + 1u < n) { s1 = max(sh_front(j + 1u, d), s0); }
+    var s = 2.0 * s0 * s1 / max(s0 + s1, 1e-9);
+    var uv = sh_uv(j, o + d * s).xy;
+    for (var it = 0; it < 2; it++) {
+      let place = sh_dust(j, uv).y;
+      if (place <= 0.0) { break; }
+      // The page's ray through this texel, at the depth stored there.
+      let pd = sh_dir(sh.shells[j].cam, uv * vec2f(sh.size.xy) - 0.5);
+      s = clamp(dot(pd * (R / place) - o, d) / dl2, s0, s1);
+      uv = sh_uv(j, o + d * s).xy;
+    }
+    let x = sh_dust(j, uv);
+    E += tr * sh_light(j, uv) * unit;
+    tr *= exp(-k * x.x);
+    let wid = max(min(s - s0, s1 - s), 0.0);
+    if (copies == 0u) { kn_tau[j + 1u] = x.x; kn_lo[j + 1u] = s - wid; kn_hi[j + 1u] = s + wid; }
+    total += x.x;
+    s0 = s1;
+  }
+  if (copies == 0u) { sh_total = total; }
+  return vec4f(total, E);
+}
+@compute @workgroup_size(8, 8)
+fn draw_frame(@builtin(global_invocation_id) id: vec3u) {
+  if (any(id.xy >= sh.size.xy)) { return; }
+  let d = sh_dir(sh.now, vec2f(id.xy));
+  if (!sh_covered(d, 0u)) {
+    // Marched whole this frame: the 3 x 3 tent, as dust-volume-spatial.wgsl.
+    var t = vec4f(0.0); var a = vec4f(0.0); var b = vec4f(0.0);
+    for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
+      let q = clamp(vec2i(id.xy) + vec2i(i, j), vec2i(0), vec2i(sh.size.xy) - 1);
+      let w = f32(2 - abs(i)) * f32(2 - abs(j)) / 16.0; let x = textureLoad(fill_t, q, 0);
+      t += w * x; a += w * x.x * textureLoad(fill_a, q, 0); b += w * x.x * textureLoad(fill_b, q, 0);
+    } }
+    let inv = 1.0 / max(t.x, 1e-30);
+    textureStore(out_a, id.xy, a * inv); textureStore(out_b, id.xy, b * inv); textureStore(out_t, id.xy, t);
+    return;
+  }
+  let dl2 = dot(d, d);
+  let near = textureLoad(in_t, id.xy, 0);
+  let na = textureLoad(in_a, id.xy, 0); let nb = textureLoad(in_b, id.xy, 0);
+  kn_tau[0] = near.x; kn_lo[0] = na.x; kn_hi[0] = nb.w;
+  var seen = sh_behind(d, dl2, near, 0u);
+  let old = bitcast<f32>(sh.first.w);
+  if (old > 0.0 && sh_covered(d, 8u)) {
+    let x = sh_behind(d, dl2, near, 8u);
+    let kv = sh_kv();
+    seen = vec4f(-log(max(mix(exp(-kv * seen.x), exp(-kv * x.x), old), 1e-30)) / kv, mix(seen.yzw, x.yzw, old));
+  }
+  let total = sh_total;
+  let n = sh.size.z;
+  let first = sh.first.x;
+  // Depths at even steps of the column, for the light of stars in the dust.
+  var a = vec4f(0.0); var b = vec4f(0.0);
+  if (total > 0.0) {
+    var acc = 0.0; var q = 0u; var last = 0.0;
+    for (var j = 0u; j <= n && q < 8u; j++) {
+      if (j > 0u && j <= first) { continue; }
+      let t = kn_tau[j];
+      if (t <= 0.0) { continue; }
+      while (q < 8u && total * f32(q) / 7.0 <= acc + t) {
+        let v = mix(kn_lo[j], kn_hi[j], clamp((total * f32(q) / 7.0 - acc) / t, 0.0, 1.0));
+        if (q < 4u) { a[q] = v; } else { b[q - 4u] = v; }
+        q += 1u;
+      }
+      acc += t; last = kn_hi[j];
+    }
+    while (q < 8u) { if (q < 4u) { a[q] = last; } else { b[q - 4u] = last; } q += 1u; }
+  }
+  textureStore(out_a, id.xy, a);
+  textureStore(out_b, id.xy, b);
+  textureStore(out_t, id.xy, seen);
+}
