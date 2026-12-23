@@ -65,18 +65,18 @@ class RadioJets:
     """Light jets into hot gas. Units: jet radius-like length 1 = `kpc` kpc, density 1 = gas at the galaxy's core, sound speed of that gas = 1.
     kind 'double': fast, light, straight; 'plume': slow, wide shear layer, growing bends; 'tail': two jets bent by a wind; 'kpc': a jet inside its galaxy.
     Newtonian flow; the beam's speed stands for its momentum, and beaming is applied afterwards."""
-    dim = .06  # electrons shining in a beam no shock has touched (PRIOR)
+    tmax = 0.; dim = .06  # electrons shining in a beam no shock has touched (PRIOR)
     PRE = dict(double=dict(shape=(.5, .5), length=36., v=24., rho=.009, rj=.75, core=14., beta=.5, wob=.13, bj=.3),
                plume=dict(shape=(.5, .5), length=60., v=9., rho=.03, rj=1.1, core=9., beta=.42, wob=.10, bj=.35),
-               kpc=dict(shape=(.3, .3), length=40., v=16., rho=.03, rj=1.5, core=30., beta=.4, wob=.05, bj=.7))
+               kpc=dict(shape=(.105, .105), length=110., v=16., rho=.04, rj=1.05, core=26., beta=.4, wob=.04, bj=.6, thin=.15, uneven=.2, dim=.2, tmax=19.))  # runs inside the hot hollow its own lobes left
     def __init__(s, n=256, seed=1, kind='double', loss0=.0014, over=1.4, **kw):
         p = dict(s.PRE[kind]); p.update(kw); g = s.g = np.random.default_rng(seed + 100); s.p, s.kind = p, kind; nx = n; ny, nz = [int(round(n * a / 16)) * 16 for a in p['shape']]; dx = p['length'] / nx
         f = s.f = Flow((nz, ny, nx), ns=3, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3. * p['v'], rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.rj = max(p['rj'], 2.4 * dx); s.v = p['v']
-        z, y, x = np.meshgrid(*[(np.arange(m) + .5 - o) * dx for m, o in ((nz, nz / 2), (ny, ny / 2), (nx, 0))], indexing='ij', sparse=True); R2 = x * x + y * y + z * z; c = p['core']; b = p['beta']; rho = (1 + R2 / c**2)**(-1.5 * b)
-        q[P] = .6 * rho; q[RHO] = rho * np.exp(.12 * noise3((nz, ny, nx), seed + 9, kmin=2.)); f.src = Src(Tu=1, Tfl=1, kc=0, gc=.6 * 3 * b, grc=c, cx=0, cy=ny * dx / 2, cz=nz * dx / 2, loss0=loss0, reacc=.35); f.local = True
+        z, y, x = np.meshgrid(*[(np.arange(m) + .5 - o) * dx for m, o in ((nz, nz / 2), (ny, ny / 2), (nx, 0))], indexing='ij', sparse=True); R2 = x * x + y * y + z * z; c = p['core']; b = p['beta']; rho = (1 + R2 / c**2)**(-1.5 * b); th = p.get('thin', 1.); s.dim = p.get('dim', s.dim); s.tmax = p.get('tmax', 0.)
+        q[P] = .6 * rho; q[RHO] = th * rho * np.exp(.12 * noise3((nz, ny, nx), seed + 9, kmin=2.)); f.src = Src(Tu=1, Tfl=1, kc=0, gc=.6 * 3 * b / th, grc=c, cx=0, cy=ny * dx / 2, cz=nz * dx / 2, loss0=loss0, reacc=.35); f.local = True
         A = [noise3((nz, ny, nx), seed + 20 + i, kmin=3.) for i in range(3)]; d = lambda a, ax: np.gradient(a, dx, axis=ax); B = [d(A[2], 1) - d(A[1], 0), d(A[0], 0) - d(A[2], 2), d(A[1], 2) - d(A[0], 1)]; rm = np.sqrt(sum((a * a).mean() for a in B)); 
         for i in range(3): q[BX + i] = B[i] / rm * np.sqrt(2 * .02 * .6) * np.sqrt(rho)
-        f.quiet = 0.; f.eps = .04; s.dt = .02; N = 1 << 15; tc = s.rj * 2; s.ay, s.az = [p['wob'] * (.7 * wander(g, N, tc * 2., s.dt) + .5 * wander(g, N, tc * .5, s.dt)) for _ in (0, 1)]; s.vt = np.exp(.10 * wander(g, N, tc * .35, s.dt)); s.over = over; s.n3 = noise3((256, 64, 64), seed + 3, slope=-3., kmin=2.); s.face(); s.inlet()
+        f.quiet = 0.; f.eps = .04; s.dt = .02; N = 1 << 15; tc = s.rj * 2; s.ay, s.az = [p['wob'] * (.7 * wander(g, N, tc * 2., s.dt) + .5 * wander(g, N, tc * .5, s.dt)) for _ in (0, 1)]; s.vt = np.exp(p.get('uneven', .10) * wander(g, N, tc * .35, s.dt)); s.over = over; s.n3 = noise3((256, 64, 64), seed + 3, slope=-3., kmin=2.); s.face(); s.inlet()
 
     def face(s):
         f = s.f; s.amb = np.ascontiguousarray(f.q[..., 0].copy()) if f.n == 0 else np.repeat(np.repeat(s.amb, 2, 1), 2, 2); f.plane[0] = s.amb.copy(); y, z = [(np.arange(m) + .5 - m / 2) * f.dx for m in (f.ny, f.nz)]; s.y, s.z = [np.broadcast_to(a, (f.nz, f.ny)) for a in (y[None, :], z[:, None])]
@@ -92,7 +92,7 @@ class RadioJets:
 
     def step(s): s.inlet(); return s.f.step()
     def head(s): m = np.nonzero((s.f.q[TR] > .02).any((0, 1)))[0]; return m.max() / s.f.nx if len(m) else 0.
-    def done(s, stop=None): return s.f.n % 20 == 0 and s.head() > (stop or .92)
+    def done(s, stop=None): return s.f.t > s.tmax if s.tmax else s.f.n % 20 == 0 and s.head() > (stop or .92)
     def keep(s): q = s.f.q; return dict(rho=q[RHO], p=q[P], tr=q[TR], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ], u=q[U], v=q[V], w=q[W], yld=q[YLD], vref=s.v)
 
 
