@@ -1,6 +1,6 @@
 # Planet clouds and weather
 
-23 Dec 2026. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-images`. Labels as in `COMMON.md`; OURS marks a choice of our own.
+23 Dec 2026, second pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-2-images` (first pass: `cloud/planet-clouds-images`). Labels as in `COMMON.md`; OURS marks a choice of our own.
 
 ## 1. In short
 
@@ -8,9 +8,9 @@ Noise does not decide the weather here. A small simulation does.
 
 1. **Simulate** the moving, wet air of the planet on a coarse grid, from its record, land map and seed.
 2. **Sharpen** it by following the air backward from every fine point. Fronts, comma storms and dry slots appear by themselves.
-3. **Turn each column of weather into three cloud layers** with the pattern that kind of air makes, and store them on nested pages.
+3. **Turn each column of weather into four cloud layers** (low, deep, middle, ice) with the pattern that kind of air makes, and store them on nested pages. Storms and cumulus are placed one by one.
 4. **March air and cloud together**, ten wavelengths at once, from orbit to standing height, with one field.
-5. Near the eye, mean density becomes **solid billows** that fill the same share of space.
+5. Near the eye, mean density becomes **solid billows**, carved from all sides of each heap above one flat base.
 
 ## 2. The simulation (`gcm.rs`)
 
@@ -48,24 +48,41 @@ For each fine point, at four levels, air is followed back 36 hours in 90-minute 
 - It sums the condensation the model made along its path, fading over 4 to 10 hours. This gives cloud water, and long-lived anvils.
 - Its position 12 hours ago is where the largest noise is read.
 
+Second pass, three additions:
+- **Threads.** Noise is averaged along the streamline through each point (line integral convolution) over about five of its own lengths, at 330, 150 and 70 km. Texture then follows every bend of a front or comma. This cured the blotches of one size.
+- **Small eddies.** Before the simulated wind takes over, a point is carried back about ten hours through a swirling flow without sources, 620 to 135 km across, speed growing as the cube root of size. Strength 1.5 m/s at the largest is OURS.
+- **Squeeze.** The page stores how much the flow has compressed the pattern, so octaves too fine for a texel are dropped and counted.
+
 **Hurricanes** are smaller than the grid. They are placed where the simulated state allows: warm sea, moist middle air, little shear, 13 to 26 degrees from the equator. A Holland vortex is added to the wind, so nearby air winds in. The cloud of the core is drawn by rule. The best three places are taken, so there are always three: a simplification.
 
 ## 4. From weather to cloud (`clouds.rs`)
 
-| Kind | Cause in the page | Pattern |
-|---|---|---|
-| Closed cells | strong inversion, sinking dry air above, sea | cells of 26 km, thin lines between |
-| Open cells | cold air over warm water with wind | cells to 38 km, cloud on the walls |
-| Trade cumulus | warm sea, otherwise clear | clusters, in lines along winds above 6 m/s |
-| Fronts, storms | condensation along the path, moist middle air | sheets drawn out by the wind; top from the level of the water |
-| Towers, anvils | water and rain over warm ground | clusters 40-330 km, lumps of 17 km, ice spread with fibres along the high wind |
-| Cirrus | moist high air | streaks along the wind, four to five times as long as wide, at every size |
-| Polar cloud | moist, cold, near the ground | even sheet |
+| Layer | Kind | Cause in the page | Pattern |
+|---|---|---|---|
+| Low | closed cells | strong inversion, sinking dry air above | cells of 17 and 34 km, thin at the rim, thinning to scattered cells over hundreds of km |
+| Low | streets, open cells | cold air over warm water with wind | lines along the wind first, then rings of 32 km, cloud on the walls |
+| Low | cumulus | moist air near the ground | placed one by one in families 11, 5.2, 2.5 and 1.2 km apart; each a main heap and four lesser ones on one flat base; gathered along shower rims 42 km wide |
+| Deep | fronts | condensation along the path, moist middle air | sheets drawn out by the threads, with bursting cells at 13 km |
+| Deep | towers | simulated rain over warm ground | clusters under each storm, some pushing through the ice |
+| Middle | altocumulus, altostratus | moist middle air near fronts; lee of ranges | patches rippled at 6 km across the shear |
+| Ice | anvils | each storm, 170 and 72 km apart | thick over the updraught, thin and combed at the rim, leaning downwind |
+| Ice | cirrus | moist high air | drawn out by the high wind at every size |
 
-- **Thickness is spread widely**, as in nature: the median cloud has an optical depth near 7, towers above 200.
-- **Light is kept between levels.** Texture too fine for a texel is not dropped: its variance is known and enters as a softer edge, and broken cloud is stored as the even depth that sends back the same light. Mean cloud albedo at 1.5, 6 and 24 km texels agrees within 7 % (test).
-- **Solid billows.** Within about 100 km the mean density k becomes cloud of a natural density in a share of the space, chosen by billow noise. The mean stays roughly, the edge turns hard. The curve used is steeper than the exact one, so near towers hold somewhat more water. APPROXIMATE.
-- **Motion.** Every pattern is born each half life, drifts with the wind for one life (24 h large, 3 h small) and is weighted by sin(pi age / life). Two are alive at once and their squared weights sum to one, so cover does not pulse and shear cannot grow without end. The stills are the moment when one stands alone.
+- **Light is kept between levels.** Texture too fine for a texel enters as its mean light. Mean cloud albedo at 1.5, 6 and 24 km texels agrees within 8 % for five kinds of weather (tests). The first pass tested one kind; the new cases failed by up to 18 % and were corrected.
+- **Heaps.** The page stores how deep inside its own heap each column is. Within about 100 km, billows eat inward from that hull. The base is not moved, so all bases stand at one height. APPROXIMATE.
+- **Motion.** As before: a pattern is born each half life (24 h large, 6 h small), drifts with the wind, and is weighted by sin(pi age / life).
+
+**Compared with a real cloud map.** NASA's Blue Marble cloud mosaic (visible light, 10 km texels) was found in a public package and used for study only; it is not in the repository. `spectrum.py` measures both. The mosaic's grey is not calibrated albedo, so the comparison is of pattern, not of absolute light.
+
+| Latitude | Brightness at 10, 50, 90 %: mosaic / ours | Drawn out at 75-300 km (0 round, 1 lines): mosaic / ours | Slope of spectrum: mosaic / ours |
+|---|---|---|---|
+| 15 S - 15 N | .00 .11 .53 / .02 .11 .44 | .38 / .34-.38 | -1.4 / -2.0 |
+| 15 - 35 N | .00 .05 .47 / .01 .07 .33 | .40 / .34-.43 | -1.3 / -2.1 |
+| 35 - 15 S | .00 .12 .51 / .00 .11 .58 | .42-.52 / .34-.47 | -1.3 / -2.2 |
+| 35 - 60 N | .00 .18 .60 / .01 .07 .46 | .47 / .37-.42 | -1.5 / -2.3 |
+| 60 - 35 S | .02 .33 .62 / .01 .18 .65 | .49-.56 / .36-.40 | -1.3 / -2.2 |
+
+Before this pass's threads the drawn-out numbers were .26-.40. Still wrong: too little fine texture between 40 and 200 km at every latitude, and too little cloud at 35-60 N.
 
 ## 5. Light (`render.rs`)
 
@@ -77,7 +94,10 @@ For each fine point, at four levels, air is followed back 36 hours in 90-minute 
 - Lightning: point sources of about 0.7 to 7 MJ of visible light within a one-second frame (PRIOR range 0.1-10 MJ), thinned by a decay in distance. The spread law is OURS and unchecked.
 - **Camera:** white balance on the planet's own star, 3.5 % of light in lens and eye glare, exposure, a film curve. Stars are at true brightness, so they vanish beside a sunlit planet, as in real photographs.
 
-**Brightness near full phase** (DERIVED, colour bands of linear sRGB, against DSCOVR EPIC's 0.28 at 443 nm and 0.22 at 680 nm, ABSTRACT): see section 9. The brief's 0.43 is a value extrapolated to exact full phase (PRIOR); a spacecraft that sees Earth almost full measures much less. We compare with the measurement.
+- **Dust** (Mars): the single-scattering share now dims every order of light, so dust is ochre and not grey.
+- **Airglow:** a green layer near 96 km, 6e-5 cd/m2 overhead (about 300 rayleigh, PRIOR), exact path through the shell. `planet-aurora` owns the real one.
+
+**Brightness near full phase, first pass, not measured again** (DERIVED, colour bands of linear sRGB, against DSCOVR EPIC's 0.28 at 443 nm and 0.22 at 680 nm, ABSTRACT): see section 9. The brief's 0.43 is a value extrapolated to exact full phase (PRIOR); a spacecraft that sees Earth almost full measures much less. We compare with the measurement.
 
 ## 6. What we must build
 
@@ -126,66 +146,47 @@ At 3024 x 1890 (5.7 million pixels) that is 0.8 billion field reads for the glob
 | Feature | Shown |
 |---|---|
 | Comma storms with dry slot, long fronts | yes |
-| Open and closed cells, streets | yes; cells too even in size |
-| Tropical clusters, anvils with fibres | yes; anvil edges sometimes blunt |
-| Hurricane: eye, bands, outflow | yes; the eye is too round, no low cloud inside |
-| Thin cloud commoner than thick | yes |
+| Open and closed cells, sheets thinning to scattered cells | yes; rims still a little tidy |
+| Streets | in cold air only |
+| Broken storm belt, separate storms with gaps | yes |
+| Anvils leaning downwind, towers through them, long shadows | yes |
+| Several kinds at several heights in one view | yes: cumulus, middle deck, anvils, cirrus |
+| Hurricane: eye with low cloud, bands, outflow | yes |
+| Fields of cumulus on one flat base, many sizes | yes |
+| High thin cloud above them | yes |
 | Cauliflower against soft ice | yes |
-| Dark flat base | in part; bases are flat but light, no rain curtains |
-| Silver lining | seen toward a low star |
-| Shadows on sea and lower cloud | yes, best in low light |
-| Red light at the day-night line | yes |
-| Blue limb thickening | yes; thin brown layer not seen |
-| Wave clouds behind mountains, fog in valleys | **no** |
-| Lightning | yes, simple |
-| Cloud held by coasts and ranges | only as far as the coarse grid sees them |
+| Dark base | in part; no rain curtains |
+| Red light at the day-night line, blue limb | yes |
+| Lee waves | code is there, no picture shows them clearly |
+| Fog in valleys | **no** |
+| Lightning, airglow | yes, simple |
 
 ## 8. Known faults
 
-- Venus, Titan: no simulated wind. The hot giant and Mars have no comparison with data beyond the eye.
-- The truth tracer of `planet-atmospheres` was not run on these cloud fields; the light is checked only on slabs and its own three scenes.
-- Real photographs could not be opened in this session, so rounds were judged against described features and memory.
-- The land map has blocky dry and wet zones; `planet-land` is new and should replace it.
-- No plants, waves or craters: owned by other jobs.
+- **No photographs could be opened.** Every photo site is blocked in this environment. The one real picture studied was NASA's cloud mosaic from a public package. Aircraft, ground and probe views were judged against written captions and memory. The brief asked for more.
+- Too little fine texture at 40-200 km, and too little cloud at 35-60 N (section 4).
+- Venus and Titan have no simulated wind; their patterns are drawn from published descriptions. The placing of Titan's clouds and Venus's Y is OURS.
+- The amount of Venus's violet absorber is set by eye. The violet picture has its contrast doubled, the infrared Titan raised nine times; the captions say so.
+- The hot giant's heat view has no gas absorption bands and no scattering.
+- Mars craters are shaded by slope only: no cast shadows, no ejecta.
+- The truth tracer of `planet-atmospheres` was still not run on these fields.
+- The land map is the old one; `planet-land` should replace it.
+- Low sun is slow in the reference: every sample marches up to 14 steps toward the star.
 
-## 9. Results and rounds
+## 9. Rounds of the second pass
 
-**Brightness with the star 8 degrees from behind the camera** (DERIVED; linear sRGB bands, so only near the instrument's)
+Small copies in `rounds/` on the images branch.
 
-| Face of the planet | Red | Green | Blue |
-|---|---|---|---|
-| 118 W | .215 | .236 | .290 |
-| 0 | .185 | .211 | .273 |
-| 120 E | .181 | .196 | .248 |
-| **Mean** | **.19** | **.21** | **.27** |
-| DSCOVR EPIC daily mean (ABSTRACT) | .22 at 680 nm | - | .28 at 443 nm |
-
-Blue is right, red about 12 % low. The first globe of `planet-atmospheres` gave 0.18.
-
-**Cover by latitude** (one moment; Earth column PRIOR): 0.49-0.54 at 20-30 N (Earth .42-.48), 0.65-0.70 at 0-10 N (.50-.53), 0.72-0.80 at 50-60 N (.74-.79), 0.63-0.73 at 20-30 S (.42-.48), 0.79-0.83 at 50-60 S (.74-.79). The southern dry belt is too cloudy.
-
-**Tests** (`cargo test --release`, seconds): own functions against the library; noise variance; variance left out; soft edge against its integral; air mass and wind range; same bits on one and four threads; light kept across texel sizes. The noise test caught an error of ours: the spread was 0.67, not 1 as claimed. The statement was corrected and the pictures kept.
-
-**Rounds.** Small copies in `rounds/` on the images branch.
-
-| Round | Worst faults seen | Cause fixed |
+| Round | Worst faults seen | What was changed |
 |---|---|---|
-| 1 | tropics solid white, sheets pixelled, thin cloud missing | sign of the cover threshold; march stepped over thin decks |
-| 2 | sea milky, all pink, cloud on or off | white balance on the star; film curve; darker mean ground under the air |
-| 3 | cirrus like fingerprints; speckle; blocky plants | streaks averaged per size with uneven taps; smoothed rain map |
-| 4 | towers were soft spikes, then curtains, then hills | mean density turned into solid billows; no fine 2D detail below 1.6 km; top height freed from the edge |
-| 5 | trade cloud like confetti; no storm in view | mesoscale carried by the traced air; new face |
-| 6 | grain in shadows; globe too dark | thin decks integrated in closed form; more shadow steps toward a low star |
-| 7 | cobbles in rain bands; ring seams; rings in the sky | billows fade in with distance; pages blend; air steps jittered |
-| 8 | cones, spray, smooth walls on towers | see 4; heaped flag no longer diluted by thin fronts |
+| 1 | texture in blobs; woven streaks; a solid tropical deck | threads along streamlines; storms one by one; streaks only where the wind is strong |
+| 2 | cumulus smooth as balloons; speckled decks; small storms like clams | heaps carved from all sides; softer decks; storms scale smoothly |
+| 3 | trade cumulus a lace of one size; hurricane veil ended in a circle; levels differed in light by up to 18 % | shower rims; bands shape the veil; a light test for each kind |
+| 4 | dark grooves in the ice; tropics veiled | weak storms no longer press the ice down; thinner veil |
+| 5 | flat grey cells; ring ripples too regular | cells thin toward the rim; ripples halved |
 
-Round 5 made nothing worse. Round 4 did twice (hills, then cliffs), and those steps were undone.
+It got worse once: in round 3 stronger noise made the lace, and that was undone.
 
-**What still gives it away**
-1. Low cloud near the eye is a little soft and round; real cumulus has harder small detail and a flat, dark base.
-2. Convective clusters from far away are too evenly white, with blunt edges; more thin ice and a range of tops is needed.
-3. Sea ice and land are plain; the sea has no waves close up.
-4. The eye of the hurricane is a clean hole.
-5. Mars has no craters; Venus is nearly blank in visible light, which is right but dull. In ultraviolet its streaks would show.
+**The descent.** `steady.py` compares frames taken straight down, each 1.5 times lower than the last, from 2,600 to 20 km. Best offset is zero pixels in eleven of twelve steps and one pixel in the last, where parallax between heights begins. Brightness changes by at most 5.6 % a step, and the match is 0.96-0.99. Measured before round 5's last change to the sheets. Frames were drawn from one set of pages; swapping pages while flying was not tested.
 
-**Next pass should try:** the truth tracer on these fields; rain curtains and dark bases; ERA5 and satellite pictures beside ours once the network allows; land from `planet-land`; aurora and airglow from `planet-aurora` on the night side.
+**Next pass should try:** real photographs once the network allows; fog, rain curtains and lee waves; more cloud in the northern storm track; the truth tracer on these fields; `planet-land` for the ground; swapping pages during the descent.
