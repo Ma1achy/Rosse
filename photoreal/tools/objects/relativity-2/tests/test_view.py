@@ -32,12 +32,12 @@ class View(unittest.TestCase):
         self.assertTrue(np.isfinite(v).all()); self.assertTrue(np.array_equal(H.still(P.s[-1], .9, 0.), P.s[-1]))
 
     def test_no_star_light_is_lost(self):
-        """Stars drawn as points and map together, whole sky: total light against a plain sum over random directions of g^3 I(nu/g).
+        """Stars drawn as points and map together, whole sky: total light against a plain sum over 3 million even directions of g^3 I(nu/g).
         The first pass lost the squeezed part."""
-        sky = F.sky(); P = H.Path(H.start(60., math.pi / 2, 0.), 0., .1); d = dirs(400000); one = np.zeros((len(d), 2, 3)); one[:, 0] = 1e-3; cam = C.Camera((-1, 0, 0), (0, 0, 1), w=700, h=350, kind='sky'); tot = lambda x: (x[..., 1] * cam.pix**2).sum(); u = O.unit([.27, -.75, -.6]); w = O.unit(np.cross(u, [0, 0, 1])); R = np.stack([u, w, np.cross(u, w)])
+        sky = F.sky(); P = H.Path(H.start(60., math.pi / 2, 0.), 0., .1); i = np.arange(3000000) + .5; z = 1 - 2 * i / 3e6; d = np.stack([np.sqrt(1 - z * z) * np.cos(i * 2.399963229728653), np.sqrt(1 - z * z) * np.sin(i * 2.399963229728653), z], -1); one = np.zeros((len(d), 2, 3)); one[:, 0] = 1e-3; cam = C.Camera((-1, 0, 0), (0, 0, 1), w=700, h=350, kind='sky'); tot = lambda x: (x[..., 1] * cam.pix**2).sum(); u = O.unit([.27, -.75, -.6]); w = O.unit(np.cross(u, [0, 0, 1])); R = np.stack([u, w, np.cross(u, w)])
         for r, tol in ((6., .03), (1., .03), (.2, .10)):
             s = P.at(P.time_of(r)); f = lambda d, k: (lambda z: (z[0], z[1], z[2], np.ones(z[1].shape), np.zeros(d.shape)))(H.look(s, d @ F.B.T, 0.)); q, g, k, _ = H.look(s, d, 0.); a = (q @ R.T, np.where(k, 1, g), np.where(k, 0, g**3), one)
-            want = (sky.diffuse(*a, np.ones(len(d))) - sky.diffuse(*a, np.zeros(len(d))))[:, 1].mean() * 4 * np.pi; got = tot(Y.view(sky, cam, f, stars=True, turn=R)) - tot(Y.view(sky, cam, f, stars=False, turn=R)); self.assertLess(abs(got / want - 1), tol)
+            want = (sky.diffuse(*a, np.ones(len(d))) - sky.diffuse(*a, np.zeros(len(d))))[:, 1].mean() * 4 * np.pi; got = tot(Y.view(sky, cam, f, stars=True, turn=R)) - tot(Y.view(sky, cam, f, stars=False, turn=R)); self.assertLess(abs(got / want - 1), tol, f'r = {r}')
 
 
 if __name__ == '__main__': unittest.main()
