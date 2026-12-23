@@ -29,17 +29,32 @@ light. The same code, with other numbers, draws a disc round a 6.6e10 solar mass
 
 | r, GM/c^2 | g left, right | Left over right, rendered | g^4 ratio | Eye light |
 |---|---|---|---|---|
-| 6 | 1.283, 0.509 | 40.18 | 40.07 | 32.0 |
-| 10 | 1.249, 0.636 | 14.85 | 14.93 | 15.9 |
-| 20 | 1.191, 0.755 | 6.18 | 6.17 | 13.2 |
+| 6 | 1.283, 0.509 | 40.18 | 40.07 | 231 |
+| 10 | 1.249, 0.636 | 14.85 | 14.93 | 80 |
+| 20 | 1.191, 0.755 | 6.18 | 6.17 | 63 |
 
-The film curve hides most of this in a developed picture, as it does in a photograph.
+Eye light is far more one-sided than all light, because this disc's peak lies in the infrared. The film curve hides most of this in a developed picture, as it does in a photograph.
 
 **How the shift is split** (a convention; only the total can be measured): "clocks only" uses g = 1/u^t, "motion only" uses u^t/(emitted/seen). Their product is the full g.
 
+**What makes the outer gas glow** (third round of work). It was brown for three physical reasons, none of them colour:
+
+| Cause | Before | Now |
+|---|---|---|
+| Heat scatter held the mean of T^4, so the *median* gas sat at 0.46 of the design temperature. Eye light falls off steeply there | spread of ln T 0.62 everywhere | 0.50 inside 10 GM/c^2, falling to 0.22 outside 40 (`sig_t`; the outer value is a choice, deep dull gas has time to even out) |
+| Temperature falling as r^-3/4 | as Page and Thorne | a wind takes gas off on the way in, so inflow outside 12 GM/c^2 grows as r^0.6 and T falls as r^-0.6 (`loss`). Microlensing of 15 quasars gives slopes of 0.37 to 0.56 (Cornachione & Morgan 2020, SECONDHAND, from a search extract); other samples disagree, some steeper than 3/4 |
+| Cool gas as opaque as hot gas, so dark skins hid the glow below | one opacity | opacity follows temperature (`kap`): electrons go below about 6000 K, 10% is left near 3000 K, dust brings it back threefold below about 1500 K. Shape PRIOR, depth of the gap softened: gas this thin would be clearer still. In the hero nothing inside the rim is cold enough for dust, so no dust is seen |
+
+The hero record is now 6.6e10 solar masses at 0.09% of Eddington, 6500 K at most (3300 at r = 20, 1900 at 60). **This is a stretch**: below about 1% real flows are expected to turn hot and thin near the
+hole, which would remove the bright centre. A heavier hole does the same without the stretch, but none so heavy is known.
+
+**The photon ring comes from the mass flow.** Gas falling inside the last stable orbit has depth 2 (lam/eta) / (r u^r) (DERIVED): 0.06 at r = 3 round a still hole at 0.2%
+of Eddington. It was drawn opaque before and hid the ring. Two rings now stand clear, with bent stars in the gap: 5.26 to 5.34 GM/c^2 (light bent half way round,
+seen from 80 deg) and a far thinner one at 5.185, where theory gives 5.191 for that eye (tested). Near Eddington the falling gas is opaque and the ring is hidden, as it should be.
+
 ## 3. Shape
 
-- **Height.** Radiation holds the inner disc up to H = (3/2)(lambda/eta) GM/c^2 (DERIVED, agrees with the brief), only 0.09 to 0.1 GM/c^2 for the hero. Simulated discs turn opaque much higher, held by magnetic pressure: height/radius 0.11, 0.19, 0.31, 0.43, 0.55 at 1, 3, 10, 30, 100% of Eddington (Schnittman et al. 2013, READ). `model.py` follows a slow power law through those. The hero uses 0.10 at 0.6%.
+- **Height.** Radiation holds the inner disc up to H = (3/2)(lambda/eta) GM/c^2 (DERIVED, agrees with the brief), only 0.012 GM/c^2 for the hero. Simulated discs turn opaque much higher, held by magnetic pressure: height/radius 0.11, 0.19, 0.31, 0.43, 0.55 at 1, 3, 10, 30, 100% of Eddington (Schnittman et al. 2013, READ). `model.py` follows a slow power law through those. The hero uses 0.10 at 0.09%, thicker than that law, which was not measured so low.
 - **Skin.** Even density in the body, an exponential skin, then a steeper Gaussian fall higher up, with a scale height that varies with the turbulence. No cut: the gas is thinner by e^-15 where the code stops looking. Heights are set so that a smooth disc turns opaque at the height above.
 - **The outer edge.** There is no wall. Beyond some tens to hundreds of GM/c^2 discs of the heaviest holes are held together by their own gravity and should break into lumps (PRIOR; not re-read for this radius). So the rim thins, sinks and is torn by the turbulence itself. Where exactly is not known; 66 GM/c^2 is a choice. In a binary the edge is the tidal limit, which is known.
 - **Pattern.** Patches in (ln r, azimuth, height), 8 octaves, born sheared, then sheared by the real orbital rate, dead after 0.6 of a local orbit. Rare values beyond 3 sigma are held near 3. Two generations in two rings overlap, with weights whose squares add to one. So it needs no history, never winds up and never pulses. Density is log-normal, contrast growing with height. Heat goes to thin sheets and to thin columns.
@@ -48,16 +63,16 @@ Measured on the hero at r = 20 (`stats.py`), Z being the height where it turns o
 
 | | Ours | Published |
 |---|---|---|
-| Density length along, across | 5.0, 0.43 Z | 3, 0.38 H (Beckwith et al. 2011, READ) |
-| Tilt from the orbit | 10 deg | 9 deg density, 15 to 18 deg field (same; Davis et al. 2010) |
-| Azimuth reach | 28 deg | 25 deg lumps (Schnittman et al. 2006, READ) |
-| Midplane contrast | 0.58 rms | at most 2 between high and low (Hirose et al. 2009, READ) |
-| Contrast at the photosphere | 4.9 rms, about 10 times each way | 10 times each way (Blaes et al. 2007, READ) |
+| Density length along, across (midplane) | 5.5, 0.43 Z | 3, 0.38 H (Beckwith et al. 2011, READ) |
+| Tilt from the orbit | 11 deg, 12 at the photosphere | 9 deg density, 15 to 18 deg field (same; Davis et al. 2010) |
+| Azimuth reach | 31 deg, 14 at the photosphere | 25 deg lumps (Schnittman et al. 2006, READ) |
+| Midplane contrast | 0.17 rms | at most 2 between high and low (Hirose et al. 2009, READ) |
+| Contrast at the photosphere | 3.3 rms | 10 times each way (Blaes et al. 2007, READ) |
 | Life | 0.6 orbit | 0.3 orbit for lumps, 0.05 to 0.5 for turbulence |
 
 Ours is longer along the orbit than the first source and lives longer than the third.
 
-**What lights the outer gas** (middle view, share of eye light):
+**What lights the outer gas** (middle view, share of eye light; measured on the earlier, hotter record at 0.6% of Eddington and not repeated):
 
 | r, GM/c^2 | 8-15 | 15-25 | 25-35 | 35-45 | 45-60 | 60-90 |
 |---|---|---|---|---|---|---|
@@ -110,15 +125,31 @@ hero view, against the plain march on the same rays:
 | stored and leaping | 182 | 39 | 0.78 | +4% |
 | **stored, leaping, coarser** | **114** | 35 | 0.82 | +3% |
 
-Near view, whole frame: leaping alone 311 to 146 samples, error 0.02, no light lost. With the stored pattern 22% of the light goes missing there (see the
-last point below).
+Near view, whole frame: leaping alone 311 to 146 samples, error 0.02, no light lost. For the stored pattern there see the points below.
 
 - *Leap.* From the depth grid keep, for each (radius, azimuth) and face, the greatest height with gas, widened by one leap. Above it a ray jumps 0.8 of the way down. Without the widening, black pits appear beside tall lanes.
 - *Store.* The four coarse octaves of the present moment go into one map: 9 heights x 512 radii x 512 azimuths x 4 channels, 9.4 MB at 8 bits. The four fine octaves are added at each sample from the repeating texture. The large error is not loss: lumps sit slightly elsewhere between stored heights. By eye it is the same disc, a little rounder in its strands.
 - *Slant the map.* Its columns must lie along the mean arm (azimuth + 5 ln r). With straight columns saw teeth come back.
 - *Turn it back for light delay.* The map is of one moment; each sample turns it by orbital rate x delay. Leaving this out moves everything (error 1.6, light -42%).
-- Blending two stored heights gives a pattern with less contrast than either, and the hottest spots carry much of the light, so light is lost. `stored` now gives the contrast back. That cure has not been measured yet.
+- *Say how much is too fine to see.* That share feeds the light of unseen hot spots. Read off the map it came out at 0.22 where the truth is 0.37, and light was lost. It now comes from a table of 12 numbers by filter size.
+- *Lay each cell at the moment its own light left* (`store(eye=...)`). Near the hole gas is remade within about 45 GM/c^3, as long as light needs to cross; a map of one moment shows other gas there (likeness 0.13 at r = 4 to 7 with a delay of 30).
+- **Light kept, whole near view, four moments: 1.02 +- 0.03 of the plain march** (`stored_total.py`). Single moments range from 0.93 to 1.09. The -22% reported before came from this fault and from the way it was judged: a small crop, on pixels lit in the reference. Any slightly different pattern looks darker there; the same crop still reads -33%.
 - One height only (a flat map, as a sheet or a relief would use) gives error 1.4: walls and overhangs smear into columns.
+
+**Fewer rays, filled in along the streaks** (`fill.py`, 640 px, measured; same rays; error after a 3x3 mean, against every pixel at full quality).
+
+| Rays | Mid: error, light | Near: error, light |
+|---|---|---|
+| every pixel, coarser steps | 0.06, -3% | 0.14, -1% |
+| 1 in 2, streaks | 0.10, -4% | 0.15, -1% |
+| 1 in 4, round Gaussian | 0.19, -5% | 0.19, -2% |
+| **1 in 4, streaks** | **0.16, -4%** | **0.17, -2%** |
+| 1 in 8, round Gaussian | 0.30, -2% | 0.26, -3% |
+| **1 in 8, streaks** | **0.25, -1%** | **0.22, -2%** |
+| cheap march of the baked grid as a guide | 1.05, -60% | 1.31, -27% |
+
+By eye 1 in 4 is the same picture; 1 in 8 is a little brushed. The Gaussian is stretched up to 2.2 times along the local streak, found from the sparse rays themselves. A guide march
+brought nothing, because its detail is wrong. Averaging must be done in light, not in logarithms, which lost 10 to 17%. In motion, with other pixels each frame, this is not tested.
 
 **Against 8 ms for a disc filling 3024 x 1890.** This takes the budget of the sibling job `cloud/object-speed`, whose card speeds are assumptions, not
 timings: 4e12 operations and 1.07e11 texture reads a second.
@@ -131,9 +162,10 @@ timings: 4e12 operations and 1.07e11 texture reads a second.
 | All pixels, a ray each | 52 ms | 57 ms |
 | A ray for every 4 pixels | 13 ms | 14 ms |
 | A ray for every 8 pixels | 7 ms | 7 ms |
+| Fill along streaks, all pixels: about 20 rays read, 10 for the direction | 1.6 ms | 0.7 ms |
 
 So **a ray per pixel does not fit, by about seven times.** One ray for every 8 pixels a frame, with the temporal reuse and denoiser that the march
-already has, fits on paper. When the disc covers a tenth of the view, every pixel can have its ray. No time on a real card has been measured, and the
+already has, only just fits on paper (about 9 ms with the fill, 8 without; a ray for every 4 about 15). When the disc covers a tenth of the view, every pixel can have its ray. No time on a real card has been measured, and the
 counts per sample (12 reads, 450 operations) are my own count of this code, not a compiled shader.
 
 The sibling job's layer method finds the top in closed form and takes 29 reads and about 2,500 operations a pixel, 13 to 30 times less than this. It can,
@@ -171,7 +203,8 @@ Portable WGSL only: no 64-bit, no subgroups needed. Time must be wrapped by patc
 
 ## 7. Not physical, or not known
 
-- Colour strength is lifted 1.35 times at constant hue and lightness (Oklab), and white is set a little cooler than daylight, away from the disc's own colour, so gold stays gold. Both are switches in `develop.py` (`sat`, `white`); `sat=1, white=0` gives the plain daylight picture.
+- White is plain daylight. Ratios between the channels are raised to the power 1.5 in the darker tones (`deep`), as the colour couplers of film do: neutral light stays neutral, orange goes deeper. `deep=1` gives colours as computed: the same hues, more copper than fire. The earlier lift in Oklab turned every orange into one amber (shown hue 33 to 34 at every radius) and is gone. Hot discs and feeds use `deep=1`, the feeds also part of an automatic white balance (`white`).
+- X-ray pictures (`band='xeye'`) divide every photon's energy by 1000, so 1.8 to 3.1 keV falls on the eye's range. Exact for a blackbody.
 - Glare is 1% of the light, less than an ordinary lens has (10 to 15%), and a soft toe takes the faintest light to black, so that the hole reads black. `a=.1, toe=0` gives the ordinary lens, and then the hole fills with haze.
 - The star field is lifted far above its true level beside such a disc (`sky_ev`): a real exposure would show no stars.
 - The pattern imitates measured statistics. It is not a solved flow, so arms do not push gas about.
