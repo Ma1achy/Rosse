@@ -22,7 +22,7 @@ import { levelOf } from '../../planet-land/sample.ts';
 import { landOf } from '../../planet-surfaces/height.ts';
 import { fromSector, sector, su, sv } from '../../planet-surfaces/core.ts';
 export const LAM = Array.from({ length: 16 }, (_, i) => 0.385 + 0.33 * i / 15);          // planet-air's
-const N = 2048, BL = 64;
+const N = +(process.env.PAGE ?? 2048), BL = 64;
 interface Job { shot: string; level: number; cx: number; cy: number; h: SharedArrayBuffer; a: SharedArrayBuffer; m: SharedArrayBuffer }
 const u8 = (q: number) => Math.round(255 * Math.sqrt(sat(q)));
 const tint3 = (t: number[], l: number) => l < 0.46 ? t[2]! : l < 0.55 ? t[2]! + (t[1]! - t[2]!) * (l - 0.46) / 0.09 : l < 0.62 ? t[1]! + (t[0]! - t[1]!) * (l - 0.55) / 0.07 : t[0]!;
@@ -35,7 +35,7 @@ if (!isMainThread) {
   const sc = new Scene({ world: w, eye: scale(c, R + 5e5), detail: 1, fwd: scale(c, -1), up: n, fov: 1, sun: c, width: 8, height: 8, spp: 1, time: 0, seed: 1, um: LAM, clouds: false, stars: false } as View); keepPages(sc.surf, `${workerData.dir}/pages`);
   if (w.kind === 'earth') landOf(w).keep = 14;      // four workers share one machine's memory
   const alb = new Float64Array(16), ch = new Float64Array(CHANNELS), wood: Wood = { H: num(r, 'trees', 17), spire: num(r, 'spire', 0.45), seed: 77 }, shaleA = LAM.map(l => 0.95 * sample(SPECTRA.shale, l)), stoneA = LAM.map(l => sample(w.kind === 'mars' ? SPECTRA.marsRock : SPECTRA.gravel, l)), sandA = LAM.map(l => sample(w.kind === 'mars' ? SPECTRA.marsSand : SPECTRA.gravel, l)), dry = LAM.map(l => sample(SPECTRA.dryGrass, l)), bush = LAM.map(l => sample(SPECTRA.forest, l) * 1.4);
-  const fl: Floor = { stone: num(r, 'stone', 0.5), cover: num(r, 'stones', 0.10), sharp: 0.5, wash: 14, shrub: num(r, 'shrub', 0.8), shrubs: num(r, 'shrubs', 0.16), tuft: num(r, 'tuft', 0.35), rough: 0.05, seed: 31 }, tone: number[] = [1, 1, 1], bare = r.bare === '1' || w.kind === 'mars', dark = r.dark ? +r.dark : 0;
+  const fl: Floor = { stone: num(r, 'stone', 0.5), cover: num(r, 'stones', 0.10), sharp: num(r, 'sharp', 0.5), wash: num(r, 'wash', 14), shrub: num(r, 'shrub', 0.8), shrubs: num(r, 'shrubs', 0.16), tuft: num(r, 'tuft', 0.35), rough: 0.05, seed: 31 }, tone: number[] = [1, 1, 1], bare = r.bare === '1' || w.kind === 'mars', dark = r.dark ? +r.dark : 0;
   parentPort!.on('message', (q: Job & { b: number }) => {
     const T = texelOf(R, q.level), H = new Float32Array(q.h), A = new Uint8Array(q.a), M = new Uint8Array(q.m), nb = N / BL, bx = (q.b % nb) * BL, by = Math.floor(q.b / nb) * BL, W = BL + 2, hh = new Float64Array(W * W), P: V3[] = [];
     const at = (i: number, j: number): [number, number] => [(i + 0.5 - N / 2) * T + q.cx, (j + 0.5 - N / 2) * T + q.cy], back = T * N / 2 > 1.9 * R;
@@ -56,7 +56,7 @@ if (!isMainThread) {
       // steep ground is the shared rock: its beds and joints, asked for in space, stand out of the slope; bare stone wears a coat of weather and lichen
       if (h === h0 && tan > 0.45 && !(h0 < 0.5 && w.sea) && river < 0.5) {
         const ice = sat(ch[C.ice]!), stony = smooth(0.45, 0.85, tan) * (1 - wood_) * (1 - ice) * (1 - smooth(0.45, 0.7, alb[8]!)), coat = w.kind === 'earth' ? 0.55 * stony * (0.8 + 0.3 * noise(p[0] / 60, p[1] / 60, p[2] / 60, 521)) : 0; if (coat > 0) for (let z = 0; z < 16; z++) alb[z] = alb[z]! + (shaleA[z]! * (1 + 0.3 * noise(p[0] / 17, p[1] / 17, p[2] / 17, 522)) - alb[z]!) * sat(coat);
-        const lw = lean(tan); if (T < 3.3 && lw > 0) { const rk = w.kind === 'mars' ? ROCKS.mars! : ice > 0.5 ? ROCKS.ice! : ch[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!, k = Math.min(1, lw / 0.9); locate(p, R + h0, R); const out = faceOut(rk, spot.x, spot.y, spot.z, T); h += lw * out; faceTone(rk, spot.x, spot.y, spot.z, T, 1 / Math.hypot(1, tan)); const q = Math.min(1.6, Math.max(0.25, 1 + k * (0.3 * face.tone + 0.16 * face.pale) - k * (0.55 * face.crack + 0.45 * face.run))); for (let z = 0; z < 16; z++) alb[z] = alb[z]! * q; }
+        const lw = lean(tan); if (T < 3.3 && lw > 0 && r.faces !== '0') { const rk = w.kind === 'mars' ? ROCKS.mars! : ice > 0.5 ? ROCKS.ice! : ch[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!, k = Math.min(1, lw / 0.9); locate(p, R + h0, R); const out = faceOut(rk, spot.x, spot.y, spot.z, T); h += lw * out; faceTone(rk, spot.x, spot.y, spot.z, T, 1 / Math.hypot(1, tan)); const q = Math.min(1.6, Math.max(0.25, 1 + k * (0.3 * face.tone + 0.16 * face.pale) - k * (0.55 * face.crack + 0.45 * face.run))); for (let z = 0; z < 16; z++) alb[z] = alb[z]! * q; }
       }
       if (T < 2 && (h0 > 0.5 || !w.sea) && river < 0.5 && tan < 0.75 && h === h0) { // open ground: stones, washes, shrubs, tufts
         fl.shrubs = bare ? 0 : num(r, 'shrubs', 0.16); fl.tuft = bare ? 0 : num(r, 'tuft', 0.35); floorAt(fl, x, y, gx, gy, T); h += top.h; occ = top.occ; for (let z = 0; z < 16; z++) { let v = alb[z]!; if (!bare) { v += (dry[z]! - v) * 0.35 * top.tuft; v += (bush[z]! * (1 + 0.5 * top.leaf) - v) * top.plant; } v += (sandA[z]! - v) * 0.3 * top.sand * (bare ? 1 : 0.5); v += (stoneA[z]! * (1 + 0.5 * top.tone) - v) * 0.85 * top.stone; alb[z] = v * occ; }
