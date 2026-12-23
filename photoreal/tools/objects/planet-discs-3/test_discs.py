@@ -27,7 +27,7 @@ def test_billows_do_not_wind_up_jump_or_make_rings():
 
 
 def test_wedge_agrees_with_the_whole_grid():
-    P = small(billow=0., turb=0., corr=0.); G, dl = grid(P, (320, 96, 32)); w0 = np.array([20., math.log(4) / 200, .4, 1., .5]); W = np.empty((200, 120, 40, 4), 'f4'); D.build_wedge(P, ONE, H1, G, .7, dl, W, w0, 2); a, b = np.empty(4), np.empty(4)
+    P = small(billow=0., turb=0., corr=0.); G, dl = grid(P, (320, 96, 32)); w0 = np.array([20., math.log(4) / 200, .4, 1., .5]); W = np.empty((200, 120, 64, 4), 'f4'); D.build_wedge(P, ONE, H1, G, .7, dl, W, w0, 2); a, b = np.empty(4), np.empty(4)
     for r, z in ((30, 2), (45, 4), (60, 8)): D.read(G, .7, dl, r, z / r, 1., a, 4); b[:] = 0; s = D.read_wedge(W, w0, r, z / r, 1., b); assert s == 1 and abs(b[0] / a[0] - 1) < .08 and abs(b[2] / a[2] - 1) < .08
     assert D.read_wedge(W, w0, 45., 0., 3., b) == 0
 

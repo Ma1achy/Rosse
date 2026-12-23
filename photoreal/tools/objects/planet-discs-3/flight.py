@@ -13,7 +13,7 @@ def path(f, p):
     end = g(r + 7 * q([0, 0, 0, 0, 0, .15, 1.]), a + .13 * q([0, 0, 0, 0, 0, .3, 1.]), .3); return g(R, b, z), end * m, q([40, 42, 48, 54, 58, 60, 62])
 
 
-def scene(): s = scenes.make('giants', jet(), shape=(576, 144, 640), octaves=4); p = s.planets[1]['pos']; r = math.hypot(p[0], p[1]); a = math.atan2(p[1], p[0]); s.zoom(.45 * r, 2.7 * r, a + .02, .72, lat=.40, shape=(480, 240, 760), octaves=5); return s, p
+def scene(): s = scenes.make('giants', jet(lum=1e-4), shape=(576, 144, 640), octaves=4); p = s.planets[1]['pos']; r = math.hypot(p[0], p[1]); a = math.atan2(p[1], p[0]); s.zoom(.45 * r, 2.7 * r, a + .02, .72, lat=.40, shape=(480, 240, 760), octaves=5); return s, p
 
 
 if __name__ == '__main__':

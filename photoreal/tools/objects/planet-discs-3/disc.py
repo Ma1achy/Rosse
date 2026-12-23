@@ -22,35 +22,23 @@ def record(**k): P = np.zeros(len(NAMES)); [P.__setitem__(ID[a], b) for a, b in 
 
 
 @njit(cache=True, fastmath=True)
-def domes(u, v, m, s):
-    """Round tops with sharp creases between them: 1 - (distance to the nearest of scattered points)^2, in 2D, periodic in v over m cells. About 0 to 1."""
-    i, j = int(math.floor(u)), int(math.floor(v)); best = 0.0
-    for a in range(-1, 2):
-        for b in range(-1, 2):
-            h = hsh(i + a, (j + b) % m, 5, s); x = i + a + 0.5 + ((h & 1023) / 1023.0 - 0.5) * 1.1 - u; y = j + b + 0.5 + (((h >> 10) & 1023) / 1023.0 - 0.5) * 1.1 - v
-            d = (x * x + y * y) * (0.75 + 0.7 * ((h >> 20) & 255) / 255.0)                                         # unequal sizes
-            best += math.exp(-7.0 * d)
-    return max(1.0 + 1.35 / 7.0 * math.log(best + 1e-9), -0.6)
-
-
-@njit(cache=True, fastmath=True)
 def puffs(lr, phi, ze, h, t, o0, o1, seed):
     """Billows on billows. Patches are born round, sheared by the true rotation for 1.1 radians, replaced; two radial bands and two ages overlap,
-    so nothing winds up and nothing pops. Mean near 0, spread near 0.35. Octaves o0..o1-1, the first about 1.6 gas heights across."""
+    so nothing winds up and nothing pops. The noise lives in a turned 3D space through which the disc runs as a tube (circle x ln r), so its cells
+    line up with neither radius nor azimuth and there is no seam. Mean near 0, spread near 0.35. Octaves o0..o1-1, the first about 1.6 gas heights across."""
     D = 0.5; b = lr / D; ib = math.floor(b); LIFE = 1.1; out = 0.0; w1 = 0.0
     for q in range(2):
         B = ib + q; wb = 1 - abs(b - B); wb = wb * wb * (3 - 2 * wb)
         om = math.exp(-1.5 * B * D); s = t * om / LIFE + (hsh(int(B), 77, 3, seed) % 1000) / 1000.0
         for p in range(2):
             x = s + 0.5 * p; n = math.floor(x); age = x - n; wp = 1 - abs(2 * age - 1); w = wb * wp * wp
-            if w < 0.02: continue
-            f = (phi - math.exp(-1.5 * lr) / om * (age - 0.3) * LIFE) / 6.2831853; f -= math.floor(f); k = 0.62 / h; m = max(int(6.2831853 * 0.5 / h), 3); amp = 1.0; a = 0.0; sd = seed + 31 * int(B) + 17 * (int(n) * 2 + p) + 5
-            e_ = min(8 * min(f, 1 - f), 1.0); wx = e_ * (0.9 * gnoise(lr * k * 0.6, f * m * 0.5, ze * 0.45, 0, sd + 91) + 0.45 * gnoise(lr * k * 1.9, f * m * 1.7, ze * 0.9, 0, sd + 93)); wy = e_ * (0.9 * gnoise(lr * k * 0.6 + 40, f * m * 0.5, ze * 0.45, 0, sd + 92) + 0.45 * gnoise(lr * k * 1.9 + 40, f * m * 1.7, ze * 0.9, 0, sd + 94))
+            if w < 0.03: continue
+            f = phi - math.exp(-1.5 * lr) / om * (age - 0.3) * LIFE; k = 0.60 / h; sd = seed + 31 * int(B) + 17 * (int(n) * 2 + p) + 5
+            X, Y, Z = k * 0.72 * math.cos(f), k * 0.72 * math.sin(f), k * lr; X, Y, Z = 0.36 * X + 0.48 * Y - 0.80 * Z, -0.80 * X + 0.60 * Y, 0.48 * X + 0.64 * Y + 0.60 * Z                # a fixed turn; a cell is 1.4 times longer along the orbit
+            X += 0.31 * ze; Y += 0.42 * ze; Z -= 0.27 * ze; wx = 0.55 * gnoise(0.55 * X, 0.55 * Y, 0.55 * Z, 0, sd + 91); wy = 0.55 * gnoise(0.55 * X + 40, 0.55 * Y, 0.55 * Z, 0, sd + 92); X += wx; Y += wy; Z -= wx; amp = 1.0; a = 0.0
             for o in range(o1):
-                e = 1 << o
-                if o >= o0:                                                                                     # each octave leans its own way, so rows never line up
-                    ur = lr * k; lean = 0.83 - 1.31 * ((o + q + p) % 3); a += amp * (0.36 * (domes((ur + wx) * e + 3.7 * o + ze * 0.35, (f * m + wy + lean * ur) * e, m * e, sd + o) - 0.52) + 0.85 * gnoise((ur * 1.17 + 0.7 * wx) * e + 5.1 * o, (f * m + 0.7 * wy - lean * ur) * e, ze * 0.6 * e, m * e, sd + 40 + o))
-                amp *= 0.52
+                if o >= o0: g = gnoise(X, Y, Z, 0, sd + o); a += amp * (0.75 * g + 1.15 * abs(g) - 0.24)         # rounded tops, creased valleys
+                X, Y, Z = 2.03 * (0.60 * X - 0.80 * Y) + 3.7, 2.03 * (0.64 * X + 0.48 * Y + 0.60 * Z) + 1.9, 2.03 * (-0.48 * X - 0.36 * Y + 0.80 * Z) + 5.3; amp *= 0.55                                  # turned again at every octave
             out += w * a; w1 += w
     return out / max(w1, 1e-6)
 

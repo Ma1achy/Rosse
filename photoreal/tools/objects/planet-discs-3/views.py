@@ -16,8 +16,8 @@ def shoot(s, name, c, um=EYE, bg=None, passes=NP, q=0.8, fine=0, lines=None, **k
 def gap(kind='giants', n=1, which='pwo'):
     n = int(n); s = scenes.make(kind, **FULL); p = s.planets[n]['pos']; r = math.hypot(p[0], p[1]); a = math.atan2(p[1], p[0]); print('planet at', r, 'its disc', s.planets[n]['disc'])
     s.zoom(0.45 * r, 2.6 * r, a + 0.12, 0.62, lat=0.36, **WEDGE)
-    c = Camera(e(r + 2.6, a + 0.125, 3.3), e(r - 6.5, a - 0.060, -0.1), fov=60, w=W, h=H)
-    if 'p' in which: shoot(s, 'gap-planet', c, fine=0, q=0.85, passes=NP, pct=90, local=.7, latitude=.78, text='a young planet and its own small disc, in the gap it keeps open', sub=f'planet {r:.0f} au from the star; its disc {2 * s.planets[n]["disc"]:.1f} au across; the star and what is left of the inner disc beyond')
+    c = Camera(e(r + 2.6, a + 0.125, 3.3), e(r - 4.0, a - 0.055, -0.9), fov=62, w=W, h=H)
+    if 'p' in which: shoot(s, 'gap-planet', c, fine=0, q=0.85, passes=NP, pct=84, local=.7, latitude=.82, text='a young planet and its own small disc, in the gap it keeps open', sub=f'planet {r:.0f} au from the star; its disc {2 * s.planets[n]["disc"]:.1f} au across; the star and what is left of the inner disc beyond')
     c = Camera(e(r - 20, a + 0.35, 9.), e(r + 4, a - 0.05, 0.), fov=48, w=W, h=H)
     if 'w' in which: shoot(s, 'gap-wall', c, fine=0, q=0.85, passes=NP, pct=88, local=.7, latitude=.78, text='the wall of the gap, lit by the star behind the eye', sub='the planet and the streams that cross to it lie before the wall')
     if 'o' not in which: return
@@ -26,7 +26,7 @@ def gap(kind='giants', n=1, which='pwo'):
 
 def surface(kind='main'):
     s = scenes.make(kind, **FULL); a = 5.0; r = 92.0; s.zoom(26, 230, a + 0.5, 0.80, lat=0.44, **WEDGE)
-    c = Camera(e(112, a, 31.), e(60, a + 0.72, 6.), fov=50, w=W, h=H); shoot(s, 'surface', c, fine=0, q=0.85, passes=NP, pct=70, text='low over the surface, starlight from the left', sub='the shadows run outwards')
+    c = Camera(e(120, a + .1, 32.), e(36, a + 0.72, 0.), fov=48, w=W, h=H); shoot(s, 'surface', c, fine=0, q=0.85, passes=NP, pct=70, text='low over the surface, starlight from the left', sub='the shadows run outwards')
     c = Camera(e(128, a, 40.), e(14, a + 0.3, -2.), fov=46, w=W, h=H); shoot(s, 'surface-star', c, fine=0, q=0.85, passes=NP, pct=70, text='the same place, turned towards the star')
 
 
