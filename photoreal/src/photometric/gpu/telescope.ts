@@ -932,7 +932,7 @@ export class TelescopePass {
         this.pyrSumsExactBuf = upload(pyr.sumsExact);
         this.pyrEnvKBuf = upload(pyr.envK);
       }
-      const sumsFlag = sumsStride > 1 ? 32 : 0;
+      const sumsFlag = Math.log2(sumsStride) << 5;
 
       // Allocate padded coarse planes for levels 1..levels-1 (1/2x, 1/4x, 1/8x, optional 1/16x).
       const dims: { w: number; h: number; s: number; pad: number; cIn: GPUBuffer; cOut: GPUBuffer }[] = [
@@ -995,17 +995,17 @@ export class TelescopePass {
         });
       }
 
-      // 2. Coarsest level convolution (either 512 Stockham FFT or conv64Rgb)
+      // 2. Coarsest level convolution (a 512 or 1024 Stockham FFT, or conv64Rgb)
       let stockhamJob: { group: GPUBindGroup; offset: number; calls: Call[]; pipeSet: GPUComputePipeline[] } | undefined;
       const top = levels - 1;
       if (levels >= 2 && useStockhamCoarsest && pyr.stockhamOtf) {
         const cTop = dims[top]!;
-        const nC = 512;
+        const nC = pyr.stockhamN;
         const stepC = nC - 2 * rcCoarsest;
         const tilesXC = Math.ceil(cTop.w / stepC);
         const totalC = tilesXC * Math.ceil(cTop.h / stepC);
         const bytesC = (nC / 2 + 1) * nC * 8;
-        const scratchC = work('pyr_scratch512', totalC * 3 * bytesC);
+        const scratchC = work('pyr_scratch', totalC * 3 * bytesC);
         const rootsC = work('roots', nC * 4, () =>
           Float32Array.from({ length: nC }, (_, i) => {
             const angle = (-2 * Math.PI * Math.floor(i / 2)) / nC;
