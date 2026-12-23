@@ -58,3 +58,16 @@ The owner asked for ground made by its environment and history instead of separa
 - *Names come last.* "Pillar", "barred spiral" and "rainforest" are words for what came out, used in the interface and in tests.
 - *Tests:* a process with no means leaves nothing; change one cause and only its results change; the mix of outcomes over many seeds matches the measured mix.
 - *Limits:* no simulation while running. Use closed forms, or small maps made in the background. Keep hand-set numbers only where no law is known, list them, and give their source. Looks still decide: if a true cause gives a poor picture, find the missing process.
+
+## Every wavelength and every view mode (owner's direction, 23 December)
+
+The owner: "remember everything needs to work in the different wavelength / view modes". This holds for ground, water, plants, weather, air, rings, discs, jets, nebulae and dark matter alike.
+
+- *Store properties, not colours.* Keep temperature, make-up, grain or drop size, density, roughness and speed. The band turns them into reflected, scattered and emitted light. An RGB value is only ever an end result. If your object still starts from a typed-in colour, replace it with a reflectance or opacity that depends on wavelength, with its source.
+- *Own glow.* Everything warm shines in the infrared and radio: rock, sand, sea, leaves, cloud tops, ice, dust. Night sides and shadows are not black there. Give the temperature by place and time of day.
+- *Known signatures to get right:* leaves bright in the near infrared and dark in red; water nearly black in the near infrared; ice and snow darkening there with grain size; haze and thin smoke clearing at longer waves, cloud changing with drop size; gas bands (water, carbon dioxide, methane, ozone); dust storms in the thermal infrared; radio seeing through cloud and some way into dry ground; aurora, airglow and lightning in their own lines. X-ray and gamma only where there is a real cause.
+- *View modes are parameters of the same pipeline:* bands and composites, dark matter, lensing on or off, observer effects on or off, raw, and the camera looks. No separate shader for a mode.
+- *Missing data stays missing.* Where no measured value exists for a band, say so and mark it in the interface. Do not invent one.
+- *Pictures:* from now on every finished object has a sheet of the same view in at least visible, near infrared and thermal infrared, plus ultraviolet, radio or X-ray where it matters there. State the mapping from band to screen colour.
+- *Cost:* keep what does not depend on band (shape, state, visibility) apart from what does, so that a change of band only redoes the light. Say what a band switch redoes.
+- *Tests:* the visible band gives the same picture whether it is reached alone or as part of the full range; reflected plus absorbed light equals what arrives; emission follows temperature.
