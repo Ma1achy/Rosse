@@ -86,9 +86,10 @@ def whitedwarf():
             e = DS.WAVE_E if band == 'eye' else np.geomspace(4.1, 13, 30); prof = DS.light(feed, e, t, g, np.cos(i)); p = xyz_of(prof) if band == 'eye' else np.trapezoid(prof, e * P.EV / P.HP, axis=1)[:, None]
             v = np.stack([np.interp(R_, r, p[:, c]) * on for c in range(p.shape[1])], -1).reshape(H * ss, W * ss, -1)
             if band == 'eye': v = np.where(star[..., None], blackbody_xyz(np.array(2.0e4)), v)
+            else: v = np.where(star[..., None], np.trapezoid(planck_nu(e * P.EV / P.HP, 2.0e4), e * P.EV / P.HP), v)
             v = bin2(v.reshape(-1, v.shape[-1]), H, W, ss); q = v[..., 1] if band == 'eye' else v[..., 0]
             if feed == 'solar': ref[band] = (q, np.percentile(q[q > 0], 97))
-            w = ref[band][1]; im = tone(v, w / 1.6, .12) if band == 'eye' else ramp((q / w)**.5 * .8, 'violet'); out.append(caption(im, f'{NAME[feed]}: ' + ('by eye' if band == 'eye' else '4 to 13 eV'), '0.8 solar mass white dwarf, 1e16 g/s, 4e10 cm across; same exposure down each column'))
+            w = ref[band][1]; im = tone(v, w / 1.6, .12) if band == 'eye' else ramp((q / w)**.5 * .8, 'violet'); out.append(caption(im, f'{NAME[feed]}: ' + ('by eye' if band == 'eye' else '4 to 13 eV'), '0.8 solar mass white dwarf, 1e16 g/s, 4e10 cm across; same exposure down each column; white dwarf at 20,000 K'))
             if feed != 'solar': m = np.where((q > 0) & (ref[band][0] > 0), -2.5 * np.log10(np.maximum(q, 1e-300) / np.maximum(ref[band][0], 1e-300)), 0); diff.append(caption(diverging(m, 1.), f'{NAME[feed]} minus hydrogen: ' + ('by eye' if band == 'eye' else '4 to 13 eV'), f'blue brighter, orange fainter, full colour at 1 magnitude; whole view {-2.5 * np.log10(q.sum() / ref[band][0].sum()):+.2f} mag'))
     return {'donors-whitedwarf.png': stack(out + diff, 2)}
 
@@ -122,7 +123,7 @@ def reflection():
 
 
 def spectra():
-    ch = []; e = np.geomspace(.3, 1e4, 700)
+    ch = []; e = np.geomspace(.3, 2e4, 760)
     for name, key, xl in (('White dwarf disc, 1e17 g/s', 'white dwarf disc, bright', (.6, 60)), ('10 solar mass hole at 10% of Eddington', '10 Msun hole, 10%', (.6, 1e4)), ('1e5 solar mass hole at 30%: any of these stars can be torn apart here', None, (.6, 2e3)), ('1e8 solar mass hole at 10%, galactic-centre gas against solar', '1e8 Msun hole, 10%', (.6, 100))):
         r, t, g = DS.SYSTEMS[key]() if key else DS.hole(M5, LAM, SPIN, 1e3); r = r * (rg({'10 Msun hole, 10%': 10, None: M5, '1e8 Msun hole, 10%': 1e8}[key]) if key is None or 'hole' in key else 1)
         ln = [(NAME[n], e, L.smooth(DS.flat_spectrum(n, e, r, t, g, .7), 3)) for n in (('solar', 'nucleus', 'poor') if key and '1e8' in key else ('solar', 'he_wd', 'co_wd'))]; m = max(l[2].max() for l in ln); ch.append(chart(name, 'smooth light only (lines are separate); no shifts or bending', 'photon energy, eV (visible is 1.65 to 3.3)', 'nu L_nu, erg/s', ln, xl, (m * 2e-3, m * 3), xlog=True, ylog=True, bands=[(1.65, 3.3, 'visible')]))

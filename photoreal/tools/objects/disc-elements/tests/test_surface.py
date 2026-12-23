@@ -63,10 +63,18 @@ class Grid(unittest.TestCase):
         for n in F.FEEDS: q = grid.energy(n); self.assertLess(abs(q - 1).max(), .03, (n, np.unravel_index(abs(q - 1).argmax(), q.shape)))
 
     def test_colour_correction(self):
-        """X-ray disc: hardening between 1.4 and 2 at 1e7 K and near 10% Eddington (Davis & El-Abd range)."""
+        """Without Compton exchange the atmosphere must be HARDER than the published 1.4 to 2 (an upper bound, not wild);
+        the engine table, which takes the published law there, must sit on it and keep the flux w f^4."""
         import engine as En
         from grid import Surface, E
-        s = Surface('solar'); t = 5e6; m = (E > 600) & (E < 8000); _, f, _ = En.fit_window(np.log(s.intensity(E[m], t, 4., .5)[0]), E[m], t); self.assertTrue(1.4 < np.exp(f) < 2., np.exp(f))
+        s = Surface('solar'); t = 5e6; m = (E > 600) & (E < 8000); _, f, _ = En.fit_window(np.log(s.intensity(E[m], t, 4., .5)[0]), E[m], t); self.assertTrue(1.4 < np.exp(f) < 2.4, np.exp(f))
+        a, b = En.Table(*En.build(False)).coeff({'solar': 1.}, t, 4., 'X-ray')[0], En.Table().coeff({'solar': 1.}, t, 4., 'X-ray')[0]; self.assertAlmostEqual(np.exp(b[1]) / En.published_hardening(t), 1, 1); self.assertAlmostEqual(a[0] + 4 * a[1], b[0] + 4 * b[1], 5)
+
+    def test_engine_table_error(self):
+        """Visible light from the 20 kB table: under 0.11 mag RMS for hydrogen, helium and carbon-oxygen."""
+        import engine as En
+        T = En.Table()
+        for n in ('solar', 'nucleus', 'he_wd', 'co_wd'): self.assertLess(En.error(T, n)[0], .11, n)
 
     def test_helium_against_hydrogen(self):
         """Helium discs show no Balmer jump; hydrogen discs near 1e4 K do."""

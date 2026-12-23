@@ -10,6 +10,7 @@ import atmosphere as A, plasma as P
 from grid import Surface, LT, GC, E
 
 WINDOWS = {'visible': (1.05, 5.5), 'ultraviolet': (3.5, 13.5), 'X-ray': (200., 8000.)}
+CORE = [(1.65, 3.3), (4.1, 13.), (300., 5000.)]
 BASIS = ['solar', 'nucleus', 'he_wd', 'co_wd', 'rock']  # five corners; other feeds are weights over these
 NT = LT.size  # every reference temperature
 BLEND = {'poor': {'solar': 1.}, 'tde': {'solar': .78, 'he_wd': .22}, 'he_star': {'he_wd': .85, 'co_wd': .15}, 'fallback': {'co_wd': .65, 'rock': .35}, **{b: {b: 1.} for b in BASIS}}
@@ -27,7 +28,21 @@ def fit_window(ln_i, e, t):
     return best[1], best[2], np.sqrt(best[0])
 
 
-def build():
+def published_hardening(t):
+    """Colour correction of X-ray discs WITH Compton exchange, Davis & El-Abd (2019) fit at its reference column and mass."""
+    return np.clip(1.74 + 1.06 * (np.log10(t) - 7), 1.4, 2.)
+
+
+def compton(t, out):
+    """Our atmosphere has no Compton energy exchange and comes out too hard above 2e6 K (f = 2.05 at 5e6 K, solar). There the
+    X-ray window takes the published value, keeping only our RATIO between feeds; w f^4 is held, so energy is too."""
+    out = out.copy()
+    for i in np.nonzero(t > 2e6)[0]:
+        for k in range(out.shape[2]): new = np.log(published_hardening(t[i])) + out[:, i, k, 2, 1] - out[0, i, k, 2, 1]; out[:, i, k, 2, 0] += 4 * (out[:, i, k, 2, 1] - new); out[:, i, k, 2, 1] = new
+    return out
+
+
+def build(soften=True):
     """float16-able table [basis, T, gravity, window, 3]."""
     out = np.zeros((len(BASIS), NT, len(GC), 3, 3)); keep = np.linspace(0, LT.size - 1, NT).round().astype(int)
     for b, name in enumerate(BASIS):
@@ -37,10 +52,11 @@ def build():
             for k in range(len(GC)):
                 for v, (lo, hi) in enumerate(WINDOWS.values()):
                     m = (E >= lo) & (E <= hi); e = E[m]; ln = s.r[it, k][:, m] + lnb(e, t)
-                    w, f, _ = fit_window(ln[2], e, t); wt = np.exp(np.clip(lnb(e, t) - lnb(e, t).max(), -12, 0)); lim = [(np.exp(ln[q] - ln[2]) * wt).sum() / wt.sum() for q in range(5)]
+                    w, f, _ = fit_window(ln[2], e, t); c = (e >= CORE[v][0]) & (e <= CORE[v][1]); w = np.log(np.trapezoid(np.exp(ln[2][c]), e[c]) / np.trapezoid(np.exp(lnb(e[c], t * np.exp(f))), e[c]))  # brightness exact at g = 1
+                    wt = np.exp(np.clip(lnb(e, t) - lnb(e, t).max(), -12, 0)); lim = [(np.exp(ln[q] - ln[2]) * wt).sum() / wt.sum() for q in range(5)]
                     u = np.polyfit(A.MU, lim, 1); u = np.clip(u[0] / (u[0] + u[1]), 0, .95)  # law normalised at mu = 1/2
                     out[b, i, k, v] = w, f, u
-    return 10**LT[keep], out
+    return 10**LT[keep], (compton(10**LT[keep], out) if soften else out)
 
 
 class Table:
@@ -79,9 +95,9 @@ fn disc_line(l: LineRecord, r: f32, g: f32) -> vec3f { return l.strength * pow(r
 """
 
 
-def error(table, name, window='visible', wave=None):
+def error(table, name, window='visible', g_shift=1.):
     """RMS and worst error (magnitudes) of the table against the reference over T >= 6000 K, all gravities and angles."""
-    lo, hi = {'visible': (1.65, 3.3), 'ultraviolet': (4.1, 13.), 'X-ray': (300., 5000.)}[window]; e = np.geomspace(lo, hi, 24); s = Surface(name); d = []
+    lo, hi = {'visible': (1.65, 3.3), 'ultraviolet': (4.1, 13.), 'X-ray': (300., 5000.)}[window]; e = np.geomspace(lo, hi, 24) / g_shift; s = Surface(name); d = []
     for lt in np.arange(3.79 if window != 'X-ray' else 6.0, 6.95, .083):
         for g in (3.3, 4., 4.7):
             for mu in (.2, .5, .9): a = s.intensity(e, 10**lt, g, mu)[0]; b = table.intensity(name, e, 10**lt, g, mu, window)[0]; d.append((-2.5 * np.log10(np.trapezoid(b, e) / np.trapezoid(a, e)), np.sqrt(np.average((2.5 * np.log10(b / a))**2, weights=a * e))))
@@ -89,7 +105,7 @@ def error(table, name, window='visible', wave=None):
 
 
 if __name__ == '__main__':
-    T = Table(); np.savez_compressed('engine_table.npz', t=T.t.astype(np.float32), d=T.d.astype(np.float16)); print('bytes as rgba16f', T.d[..., 0].size * 8)
-    for n in BLEND: print(f'{n:9s}', *('%s rms %.3f max %.3f in-band %.3f |' % (w[:4], *error(T, n, w)) for w in WINDOWS))
+    T = Table(); np.savez_compressed('engine_table.npz', t=T.t.astype(np.float32), d=T.d.astype(np.float16)); print('bytes as rgba16f', T.d[..., 0].size * 8); T = Table(*build(False))  # error is measured against our own atmosphere
+    for n in BLEND: print(f'{n:9s}', *('%s rms %.3f max %.3f in-band %.3f |' % (w[:4], *error(T, n, w)) for w in WINDOWS), '| visible at g = 0.6: rms %.3f, 1.4: %.3f' % (error(T, n, 'visible', .6)[0], error(T, n, 'visible', 1.4)[0]))
     for n in ('solar', 'he_wd', 'co_wd', 'rock'):  # what doing nothing costs
         s = Surface(n); e = np.geomspace(1.65, 3.3, 24); d = [2.5 * np.log10(np.trapezoid(np.exp(lnb(e, 10**l)), e) / np.trapezoid(s.intensity(e, 10**l, 4., .5)[0], e)) for l in (3.8, 4., 4.3, 4.6, 5., 5.5, 6, 6.5)]; print(n, 'plain blackbody error, mag at log T 3.8 4 4.3 4.6 5 5.5 6 6.5:', np.round(d, 2))
