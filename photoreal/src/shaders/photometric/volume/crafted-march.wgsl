@@ -33,14 +33,14 @@ fn crf_drop(seed: f32, shape: f32, p: vec3f) -> vec3f {
   let h = dot(p, vec3f(c * cos(a), c * sin(a), t));
   let q = sqrt(max(l * l - h * h, 0.0));
   let v = h / (0.03 + 0.12 * q);
-  return vec3f(lit * exp(select(d / 0.05, -d / 0.16, d > 0.0)), 0.6 * lit * exp(-abs(d) / 0.05), 30.0 * exp(-min(pow(q / 0.42, 6.0) + v * v, 60.0)));
+  return vec3f(lit * exp(select(d / 0.1, -d / 0.16, d > 0.0)), 0.6 * lit * exp(-abs(d) / 0.1), 30.0 * exp(-min(pow(q / 0.42, 6.0) + v * v, 60.0)));
 }
 fn crf_jet(seed: f32, shape: f32, p: vec3f) -> vec3f {
-  let u = abs(p.x);
   let ahead = p.x >= 0.0;
-  let side = select(0.35 + 0.4 * crf_noise(seed, 40.0), 1.0, ahead);
+  let u = abs(p.x) / select(0.5 + 0.5 * crf_noise(seed, 41.0), 1.0, ahead);
+  let side = select(0.06 + 0.7 * crf_noise(seed, 40.0), 1.0, ahead);
   let g = seed + select(0.37, 0.0, ahead);
-  let y = p.y - 0.035 * u * sin(5.0 * u + 6.28 * seed) * sign(p.x);
+  let y = p.y - (0.035 * u * sin(5.0 * u + 6.28 * seed) + 0.16 * (crf_noise(seed, 42.0) - 0.5) * u * u) * sign(p.x);
   let r2 = y * y + p.z * p.z;
   let w = 0.006 + shape * u;
   var e = 0.5 * exp(-min(r2 / (w * w), 60.0) - 2.6 * u) * smoothstep(0.015, 0.05, u) * (1.0 - smoothstep(0.55, 0.72, u));
@@ -66,9 +66,9 @@ fn crf_jet(seed: f32, shape: f32, p: vec3f) -> vec3f {
 fn crf_bubble(seed: f32, shape: f32, p: vec3f) -> vec3f {
   let l = length(p);
   let mu = select(0.0, p.x / l, l > 0.0);
-  let d = l - (1.0 + 0.18 * shape * mu + 0.04 * sin(5.0 * (p.y + seed) + 3.0 * p.z));
+  let d = l - (1.0 + 0.18 * shape * mu + 0.07 * sin(3.1 * p.y + 2.0 * p.z + 9.0 * seed) + 0.05 * sin(5.3 * p.z - 4.1 * p.x + 17.0 * seed));
   let thick = 0.035 + 0.02 * (1.0 - mu);
-  let e = (0.35 + 0.65 * smoothstep(-0.9, 0.7, mu)) * exp(select(d / thick, -d / (0.35 * thick), d > 0.0));
+  let e = (0.12 + 0.88 * smoothstep(-0.9, 0.7, mu)) * (0.55 + 0.45 * sin(2.7 * p.x + 3.3 * p.y - 2.1 * p.z + 11.0 * seed)) * exp(select(d / thick, -d / (0.35 * thick), d > 0.0));
   return vec3f(e, 0.25 * e * exp(min(d, 0.0) / (0.4 * thick)), 0.0);
 }
 // Rows: place (pc from the star), size | axis, kind | light over its unit sum, number, shape, first pixel size it shows at.
@@ -104,11 +104,11 @@ fn crf_small(at: u32, k: u32, o: vec3f, v: vec3f, px: f32, slot: u32, lo: f32, h
   // It sits at one depth, so one span of the ray takes all of it.
   let depth = (tm + 0.5 * (a + z)) * r0.w;
   if (depth < lo || depth >= hi) { return; }
-  let dt = (z - a) / 20.0;
+  let dt = (z - a) / 32.0;
   var h = 0.0;
   var l = 0.0;
   var dust = 0.0;
-  for (var i = 0.0; i < 20.0; i += 1.0) {
+  for (var i = 0.0; i < 32.0; i += 1.0) {
     let q = P + (a + (i + 0.5) * dt) * D;
     var s = vec3f(0.0);
     if (kind == 0u) { s = crf_drop(r2.y, r2.z, q); } else if (kind == 1u) { s = crf_jet(r2.y, r2.z, q); } else { s = crf_bubble(r2.y, r2.z, q); }

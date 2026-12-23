@@ -34,6 +34,8 @@ if (job === undefined) {
     const start = Date.now(), c = all[i]!, g = region(sc, c, crafted || FOCUS, Number(process.env.MAP ?? 512), process.env.MAP_CACHE ?? path.join(out!, 'maps'));
     const aim = FOCUS ? g.craft!.pieces.find(q2 => q2.kind !== 'globule' && q2.kind !== 'lane' && q2.kind !== 'comet') ?? g.craft!.pieces[0] : undefined;
     if (process.env.MAPS_ONLY) continue;
+    const kind = ['drop', 'jet', 'bubble'].indexOf(process.env.BODY ?? ''), body = kind < 0 ? undefined : g.young?.bodies.find(b => b.kind === kind);
+    if (kind >= 0 && !body) { console.log(i, 'has none'); continue; }
     if (!crafted) { g.craft = null; g.craftMap = null; g.young = null; }
     const p = new Painter(sc, g);
     // Six chance directions; the least dusty one is what a telescope would have been pointed at.
@@ -45,7 +47,7 @@ if (job === undefined) {
       for (let s = 0; s < 60; s++) { const x = reach * (s + 0.5) / 60; if (x > g.map.meanR) col += g.cloud.density(d.map(v => -v) as V3, x, 0.03 * x); }
       if (col < least) { least = col; dir = d; }
     }
-    const right = unit(cross(dir, Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), up = cross(right, dir), half = (aim ? 1.15 * aim.reach : 1.65 * g.map.meanR) / zoom, mid = aim?.centre ?? [0, 0, 0], pix = 2 * half / size;
+    const right = unit(cross(dir, Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), up = cross(right, dir), half = (body ? body.size * [7, 1.6, 2][kind]! : aim ? 1.15 * aim.reach : 1.65 * g.map.meanR) / zoom, mid = body?.at ?? aim?.centre ?? [0, 0, 0], pix = 2 * half / size;
     const img = new Float32Array(3 * size * size);
     const cx = mid.reduce((t, w, m) => t + w * right[m]!, 0), cy = mid.reduce((t, w, m) => t + w * up[m]!, 0);
     let steps = 0;

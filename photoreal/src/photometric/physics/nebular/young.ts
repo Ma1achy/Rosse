@@ -46,17 +46,18 @@ export function youngAt(kind: number, seed: number, shape: number, x: number, y:
     const d = x >= 0 ? Math.sqrt(x * x + rho2) - 1 : (rho - wide) * Math.min(1, 0.4 + wide);
     const lit = x >= 0 ? 0.14 + 0.86 * Math.max(x, 0) / Math.max(Math.sqrt(x * x + rho2), 1e-6) : 0.14 * Math.exp(x / (0.55 * shape));
     const end = smooth(-1.02 * shape, -0.8 * shape, x);
-    out[0] = lit * end * (d > 0 ? Math.exp(-d / 0.16) : Math.exp(d / 0.05));
-    out[1] = 0.6 * lit * end * Math.exp(-Math.abs(d) / 0.05);
+    out[0] = lit * end * (d > 0 ? Math.exp(-d / 0.16) : Math.exp(d / 0.1));
+    out[1] = 0.6 * lit * end * Math.exp(-Math.abs(d) / 0.1);
     // The disc: a thin dark plate, tilted by its own number.
     const a = 6.2832 * seed, t = Math.cos(1.1 * a), c = Math.sqrt(1 - t * t), nx = c * Math.cos(a), ny = c * Math.sin(a), h = nx * x + ny * y + t * z, q = Math.sqrt(Math.max(x * x + rho2 - h * h, 0));
     out[2] = 30 * Math.exp(-((q / 0.42) ** 6)) * Math.exp(-((h / (0.03 + 0.12 * q)) ** 2));
     return out;
   }
   if (kind === YoungKind.JET) {
-    const u = Math.abs(x), side = x >= 0 ? 1 : 0.35 + 0.4 * knotNoise(seed, 40), g = seed + (x >= 0 ? 0 : 0.37);
+    // The far side is dimmer and shorter by its own amounts: one half is often sunk in the cloud.
+    const back = x < 0, u = Math.abs(x) / (back ? 0.5 + 0.5 * knotNoise(seed, 41) : 1), side = back ? 0.06 + 0.7 * knotNoise(seed, 40) : 1, g = seed + (x >= 0 ? 0 : 0.37);
     // The nozzle sways slowly, so the beam is a gentle S.
-    const sway = 0.035 * u * Math.sin(5 * u + 6.28 * seed) * Math.sign(x), yy = y - sway, r2 = yy * yy + z * z, w = 0.006 + shape * u;
+    const sway = (0.035 * u * Math.sin(5 * u + 6.28 * seed) + 0.16 * (knotNoise(seed, 42) - 0.5) * u * u) * Math.sign(x), yy = y - sway, r2 = yy * yy + z * z, w = 0.006 + shape * u;
     const beam = Math.exp(-r2 / (w * w)) * Math.exp(-2.6 * u) * smooth(0.015, 0.05, u) * smooth(0.72, 0.55, u);
     let e = 0.5 * beam;
     for (let k = 0; k < KNOTS; k++) {
@@ -74,8 +75,9 @@ export function youngAt(kind: number, seed: number, shape: number, x: number, y:
     return out;
   }
   // Bubble: a thin shell, off centre and thicker where the gas around is denser.
-  const l = Math.sqrt(x * x + rho2), mu = l > 0 ? x / l : 0, R = 1 + 0.18 * shape * mu + 0.04 * Math.sin(5 * (y + seed) + 3 * z), d = l - R, thick = 0.035 + 0.02 * (1 - mu);
-  const e = (0.35 + 0.65 * smooth(-0.9, 0.7, mu)) * (d > 0 ? Math.exp(-d / (0.35 * thick)) : Math.exp(d / thick));
+  const l = Math.sqrt(x * x + rho2), mu = l > 0 ? x / l : 0, R = 1 + 0.18 * shape * mu + 0.07 * Math.sin(3.1 * y + 2 * z + 9 * seed) + 0.05 * Math.sin(5.3 * z - 4.1 * x + 17 * seed), d = l - R, thick = 0.035 + 0.02 * (1 - mu);
+  // Broken and folded, never a clean ring.
+  const e = (0.12 + 0.88 * smooth(-0.9, 0.7, mu)) * (0.55 + 0.45 * Math.sin(2.7 * x + 3.3 * y - 2.1 * z + 11 * seed)) * (d > 0 ? Math.exp(-d / (0.35 * thick)) : Math.exp(d / thick));
   out[0] = e; out[1] = 0.25 * e * Math.exp(Math.min(d, 0) / (0.4 * thick));
   return out;
 }
@@ -121,12 +123,12 @@ export function youngBodies(s: YoungSite): YoungBodies {
   for (let k = 0; k < jets; k++) {
     const h = homes.length && u() < 0.7 ? homes[Math.floor(u() * homes.length)]! : null, d = dir();
     const tip = h ? h.segments.reduce((a, g) => Math.hypot(...g.b) < Math.hypot(...a) ? g.b : a, h.segments[0]!.b) : scale(d, s.front(d) * into(0.75, 0.97));
-    // Along the sky, if anywhere: out of a trunk a jet is seen where it leaves the side.
+    // Bright ones, about 0.1 Lsun in Ha [A]: ordinary jets (0.01) drown in a nebula's own glow.
     const size = 0.28 * Math.exp(0.5 * normal());
-    bodies.push({ kind: YoungKind.JET, at: tip, size, axis: dir(), light: 2.5e-6 * (size / 0.28) * Math.exp(0.7 * normal()), seed: u(), shape: into(0.012, 0.028) });
+    bodies.push({ kind: YoungKind.JET, at: tip, size, axis: dir(), light: 3e-5 * (size / 0.28) * Math.exp(0.7 * normal()), seed: u(), shape: into(0.012, 0.028) });
   }
   // Bubbles of single hot stars off the middle.
-  const blown = s.massMsun > 500 ? Math.floor(3.2 * u()) : 0;
+  const blown = s.massMsun > 500 ? Math.floor(2.4 * u()) : 0;
   for (let k = 0; k < blown; k++) {
     const d = dir(), r = s.front(d) * into(0.35, 0.95), size = Math.min(0.12 * s.meanR, 0.5 * Math.exp(0.5 * normal())), part = Math.min(0.012, 0.25 * (size / s.meanR) ** 2 * 1.5);
     bodies.push({ kind: YoungKind.BUBBLE, at: scale(d, r), size, axis: dir(), light: part * s.qH, seed: Math.floor(8 * u()) / 8, shape: 0.2 + 0.2 * Math.floor(5 * u()) });
@@ -137,7 +139,7 @@ export function youngBodies(s: YoungSite): YoungBodies {
 
 /** Pixels per unit of a body's size at which it starts to show, and shows in full. */
 export const YOUNG_SHOW = [[0.7, 1.5], [8, 16], [4, 8]] as const;
-export const YOUNG_SAMPLES = 20;
+export const YOUNG_SAMPLES = 32;
 /**
  * One body along a ray (o + t v, pc, v unit): hydrogen and low-ion light as columns (1e49/s per pc^2) and V optical
  * depth; returns the depth t it sits at, or NaN if missed. `jitter` 0..1 moves the samples.

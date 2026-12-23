@@ -37,6 +37,8 @@ export const CRAFT_SEGMENTS = 96, CRAFT_PIECES = 24;
 const CRAFT_SHARE = 0.6;
 /** Pieces take at most this much of the swept gas [A]. */
 const MOST = 0.35;
+/** A piece keeps at least about this much of its density [A]: still several magnitudes deep. */
+const THINNEST = 0.33;
 /** Contrast of the density inside a piece, rms of its logarithm at the two scales [A]. */
 export const CRAFT_ROUGH = [0.55, 0.5] as const;
 /** The second scale is this much finer, and folds this much less. */
@@ -179,14 +181,16 @@ function globule(q: Draw, at: V3, r: number, n: number, tail: number): Segment[]
   return out;
 }
 
-function lane(q: Draw, R: number): Segment[][] {
-  // A dust sheet seen as a lane: strands that run together, part and end, off the nebula's centre.
-  const d = q.dir(), e = q.side(d), f = cross(d, e), r = R * q.in(0.5, 1.15), half = q.in(0.35, 0.95), N = 7, out: Segment[][] = [];
+function lane(q: Draw, R: number, front: (d: V3) => number): Segment[][] {
+  // A dust sheet seen as a lane: strands that run together, part and end. It lies in the skin of the cloud, about where
+  // the light stops: dark from outside, lit only where the front has reached it.
+  const d = q.dir(), e = q.side(d), f = cross(d, e), half = q.in(0.35, 0.95), N = 7, out: Segment[][] = [];
   const w = Math.min(R, 16) * q.ln(0.02, 0.4), n0 = q.ln(4200, 0.45), spine: V3[] = [];
-  let off = 0, up = 0, veer = 0.12 * q.n();
+  const r = q.in(1, 1.25) * Math.max(...[-0.6, 0, 0.6].map(a => front(unit(add(d, e, a * half)))));
+  let off = 0, up = 0, veer = 0.16 * q.n();
   for (let i = 0; i <= N; i++) {
     const a = half * (2 * i / N - 1);
-    veer += 0.09 * q.n(); off += veer; up += 0.07 * q.n();
+    veer = 0.7 * veer + 0.14 * q.n(); off += veer; up += 0.06 * q.n();
     spine.push(add(add(add([0, 0, 0], d, r * (Math.cos(a) + up)), e, r * Math.sin(a) * 1.15), f, r * off));
   }
   for (let k = 2 + Math.floor(2.5 * q.u()); k > 0; k--) {
@@ -221,15 +225,19 @@ export function craftGas(s: CraftSite): CraftedGas {
     const reach = Math.max(...segments.flatMap(g => [len(add(g.a, c, -1)) + 2 * g.ra, len(add(g.b, c, -1)) + 2 * g.rb])) + 1.6 * fold;
     pieces.push({ kind, segments, centre: c, reach, period, fold, phase: [q.u(), q.u(), q.u()], rough: torn ? 1.7 : 1 });
   };
-  /** A direction with a near wall: the best of a few. */
-  const wall = () => { let best = q.dir(), low = s.front(best); for (let i = 0; i < 4; i++) { const d = q.dir(), r = s.front(d); if (r < low) { best = d; low = r; } } return best; };
+  /** A direction with an ordinary wall, not a hollow and not an open side: the best of a few. */
+  const wall = () => {
+    let best = q.dir(), miss = Infinity;
+    for (let i = 0; i < 5; i++) { const d = q.dir(), m = Math.abs(Math.log(s.front(d) / (0.85 * R))); if (m < miss) { best = d; miss = m; } }
+    return best;
+  };
   // Trunks come in families on one stretch of wall; most are short.
-  const homes: V3[] = [], families = 1 + q.count(1.1);
+  const homes: V3[] = [], families = 1 + q.count(1.5);
   const size = (l: number) => l * q.ln(0.15, 0.3);
   /** Nearest wall round a direction: a trunk must stand clear of its neighbours. */
   const near = (d: V3) => { const e = q.side(d), f = cross(d, e); let r = s.front(d); for (const [a, b] of [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]] as const) r = Math.min(r, s.front(unit(add(add(d, e, a), f, b)))); return r; };
   for (let g = 0; g < families; g++) {
-    const home = wall(), members = 1 + q.count(1.5), long = Math.min(R * q.ln(0.33, 0.4), q.ln(4.8, 0.35));
+    const home = wall(), members = 1 + q.count(1.5), long = Math.min(R * q.ln(0.4, 0.4), q.ln(7.5, 0.4));
     homes.push(home);
     for (let m = 0; m < members; m++) {
       const d = m ? unit(add(add(home, q.side(home), 0.2 * q.n()), q.side(home), 0.08 * q.n())) : home, F = near(d), L = Math.min(long * (m ? q.in(0.25, 0.95) : 1), 0.68 * F);
@@ -239,17 +247,17 @@ export function craftGas(s: CraftSite): CraftedGas {
   // One wilder shape in about half the regions.
   const wild = q.u();
   if (wild < 0.2) {
-    const d = wall(), F = near(d), L = Math.min(F * q.in(0.4, 0.7), q.in(5, 9));
+    const d = wall(), F = near(d), L = Math.min(F * q.in(0.4, 0.7), q.in(7, 13));
     put('tower', trunk(q, d, F, L, size(L) * 1.1, q.ln(15000, 0.4), q.in(0.14, 0.3), q.in(-0.6, 0.6), 4, 2));
   } else if (wild < 0.38) {
-    const d = wall(), F = near(d), L = Math.min(F * q.in(0.25, 0.5), q.in(3, 6));
+    const d = wall(), F = near(d), L = Math.min(F * q.in(0.25, 0.5), q.in(5, 9));
     put('hook', trunk(q, d, F, L, size(L) * 1.2, q.ln(14000, 0.4), 0.08, (q.u() < 0.5 ? -1 : 1) * q.in(0.7, 1.3), 3, 0));
   } else if (wild < 0.5) {
     const d = wall(), e = q.side(d), F = s.front(d), w = q.in(0.18, 0.4), h = F * q.in(0.15, 0.4), r = Math.min(F, 14) * q.ln(0.02, 0.3), n = q.ln(24000, 0.4), at: V3[] = [];
     for (let i = 0; i <= 7; i++) { const a = Math.PI * i / 7; at.push(add(add(add([0, 0, 0], d, F * 1.05 - h * Math.sin(a) * q.in(0.85, 1.15)), e, -w * F * Math.cos(a) * q.in(0.9, 1.1)), cross(d, e), 0.05 * F * q.n())); }
     put('arch', chain(at, at.map((_, i) => r * (1 + 1.8 * Math.abs(i / 3.5 - 1) ** 3) * q.in(0.6, 1.4)), at.map(() => n * q.in(0.6, 1.4))));
   }
-  for (let k = q.count(1.1); k > 0; k--) for (const g of lane(q, R)) put('lane', g);
+  for (let k = q.count(1.1); k > 0; k--) for (const g of lane(q, R, s.front)) put('lane', g);
   // Loose globules: what is left of clumps the front has passed, near the trunks more often than not.
   for (let k = q.count(1.8); k > 0; k--) {
     const d = q.u() < 0.55 ? unit(add(homes[Math.floor(q.u() * homes.length)]!, q.dir(), 0.35)) : q.dir(), r = q.ln(0.022, 0.5) * Math.min(R, 9);
@@ -260,12 +268,15 @@ export function craftGas(s: CraftSite): CraftedGas {
     put('globule', globule(q, d.map(x => x * s.front(d) * t) as V3, r, q.ln(60000, 0.5), 0));
   }
   const made = { pieces, hydrogen: 0, share: 0 };
-  // Too little gas for them all: the heaviest are not made, and one alone is thinned.
-  const each = pieces.map(p => ({ p, m: pieceHydrogen(p) }));
+  // Too little gas for them all: the heaviest get thinner first, and go only when they would turn to mist.
+  const each = pieces.map(p => ({ p, m: pieceHydrogen(p), thin: 1 }));
   let total = each.reduce((a, x) => a + x.m, 0);
   while (total > MOST * s.swept && pieces.length > 1) {
-    const x = each.splice(each.reduce((b, y, i) => y.m > each[b]!.m ? i : b, 0), 1)[0]!;
-    total -= x.m; pieces.splice(pieces.indexOf(x.p), 1);
+    const i = each.reduce((b, y, k) => y.m > each[b]!.m ? k : b, 0), x = each[i]!;
+    if (x.thin > THINNEST) {
+      for (const g of x.p.segments) { g.na *= 0.8; g.nb *= 0.8; }
+      total -= 0.2 * x.m; x.m *= 0.8; x.thin *= 0.8;
+    } else { total -= x.m; each.splice(i, 1); pieces.splice(pieces.indexOf(x.p), 1); }
   }
   const thin = Math.min(1, MOST * s.swept / Math.max(total, 1e-9));
   if (thin < 1) for (const p of pieces) for (const g of p.segments) { g.na *= thin; g.nb *= thin; }
