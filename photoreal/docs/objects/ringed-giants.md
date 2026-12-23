@@ -138,6 +138,8 @@ Paths under `photoreal/src/`. No second tree, no new renderer: a ring is one clo
 7. The boulder field ignores collisions, so some boulders overlap.
 8. **Boulders and fog are brighter than the sheet they replace**, by 14 % at 100 m, 16 % at 400 m, 6 % at 1.5 km, 0 % at 6 km and 24 % at 30 km (`tests/compare_handover.py`, one place, one straight-down view). The blend is spread from 90 to 25 km, so this shows as a slow drift and not a jump. Part of it is that the patch uses one depth while the real sheet has waves 10-30 km long. Next: read the depth at each radius inside the patch, and solve the crowding so that its mean light is kept, not only its mean depth.
 
+9. The linear float pictures (about 43 MB each) were not pushed; the commands in the README make them again.
+
 **Next pass should try:** edge waves and propellers with shadows at equinox; spokes; a bright patchy A ring at 1-10 km; solved hexagon; the arcs as they are today; the cheap-against-full comparison.
 
 **Downloads to ask for:** Cassini ring depth profiles (PDS ring node), Colwell 2009, French 2007, Porco 2008, Nicholson 2018 on Uranus's rings; network access to `pds-rings.seti.org`, `arxiv.org`, `photojournal.jpl.nasa.gov`.
