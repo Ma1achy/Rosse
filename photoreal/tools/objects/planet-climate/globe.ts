@@ -6,7 +6,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { type V3, clamp, mix, noise, sat, smooth } from '../planet-surfaces/core.ts';
 import { type World, WORLDS, earthHeight, prepare } from '../planet-surfaces/worlds.ts';
 import { earthSource } from '../planet-land/sources.ts';
-import { Globe, type Source } from '../planet-land/land.ts';
+import { Globe, Land, type Source } from '../planet-land/land.ts';
+import { Store } from '../planet-land/store.ts';
 
 export interface Made { seed: number; radius: number; g: number; sea: number; land: number; tilt: number; lapse: number }
 export function worldOf(j: Made): World { const w: World = { ...WORLDS.earth, R: j.radius, g: j.g, seed: j.seed, seaShare: j.sea, landPlates: j.land, given: true, top: 9000 * 9.81 / j.g }; delete w.rain; delete w.shift; delete w.plates; return prepare(w); }
@@ -26,9 +27,11 @@ export function sourceOf(w: World, j: Made, dir: string): Source {
   const at = s.at; s.lapse = j.lapse; s.at = (d, o) => { at(d, o); const p = readCube(rain, n, d) * Y, r = readCube(run, n, d) * Y, wob = Math.exp(0.22 * noise(d[0] * 9, d[1] * 9, d[2] * 9, w.seed + 91)); o.run = 0.015 + (0.75 * r + 0.25 * p * p / (p + 1.2)) * wob; o.arid = smooth(0.6, 0.15, p * wob); o.T = readCube(low, n, d); void ice; void sat; void mix; };
   return s;
 }
+/** The whole land of a made world, coarse to fine, from its folder. Solved maps are kept on disk beside it. */
+export function landOf(dir: string, n: number): { w: World; j: Made; land: Land } { const j = JSON.parse(readFileSync(`${dir}/world.json`, 'utf8')) as Made, w = worldOf(j), s = sourceOf(w, j, `${dir}/c0`); return { w, j, land: new Land(s, n, () => {}, new Store(`${dir}/maps`, `n${n}`)) }; }
 if (process.argv[1]?.endsWith('globe.ts')) {
   const [, , what, world, out, size, dir] = process.argv, j = JSON.parse(readFileSync(world!, 'utf8')) as Made, w = worldOf(j), n = +size!, c = 6 * n * n, h = new Float32Array(2 * c), t0 = performance.now();
   if (what === 'crust') { for (let i = 0; i < c; i++) { const e = earthHeight(w, chart(Math.floor(i / (n * n)), i % n, Math.floor(i / n) % n, n)); h[i] = e.h; h[c + i] = e.h > 0 ? 0 : 1; } }
-  else { const s = sourceOf(w, j, dir!), G = new Globe(s, n, t => console.log(t)); for (let i = 0; i < c; i++) { const z = G.h[i]!; h[i] = z; h[c + i] = z > 0 ? 0 : 1; } writeFileSync(out!.replace('.f32', '.area.f32'), G.A); }
+  else { const s = sourceOf(w, j, dir!), at = out!.replace(/\/[^/]*$/, ''), G = new Globe(s, n, t => console.log(t), new Store(`${at}/maps`, `n${n}`)); for (let i = 0; i < c; i++) { const z = G.h[i]!; h[i] = z; h[c + i] = z > 0 ? 0 : 1; } writeFileSync(out!.replace('.f32', '.area.f32'), G.A); }
   writeFileSync(out!, h); console.log(`${what} 6 x ${n}^2: ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 }

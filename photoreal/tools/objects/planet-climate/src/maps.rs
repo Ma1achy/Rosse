@@ -9,7 +9,7 @@ pub fn place_of(pl: &Planet, d: [f64; 3], g: &Ground, fp: f64, month: f32) -> (C
 /// Cover with its fire history filled in: the rules say how often it burns, the seed says when each patch last did.
 pub fn living(pl: &Planet, d: [f64; 3], g: &Ground, fp: f64, month: f32) -> (Cover, Place, Clim) { let (c, mut q) = place_of(pl, d, g, fp, month); let v = f3(d); let k = { let (f, u, w) = crate::grid::place(v); let n = pl.n; let z = |t: f32| ((t * n as f32) as usize).min(n - 1); f * n * n + z(w) * n + z(u) }; q.salt = pl.riv.salt[k]; let o = cover(&c, &q); if o.fire > 0.01 { q.burnt = pl.since(d, fp, o.fire, month); if q.burnt < 6.0 { return (cover(&c, &q), q, c) } } (o, q, c) }
 /// How dark the country rock is, 0..1, over hundreds of km; how dry the ground is for its colour.
-pub fn stone(pl: &Planet, d: [f64; 3]) -> f32 { let q = crate::noise::noise([d[0] * 9.0, d[1] * 9.0, d[2] * 9.0], pl.r.seed + 5); let r = crate::noise::noise([d[0] * 41.0, d[1] * 41.0, d[2] * 41.0], pl.r.seed + 6); smooth(0.1, 0.9, 0.35 + 0.35 * q + 0.25 * r) }
+pub fn stone(pl: &Planet, d: [f64; 3]) -> f32 { let q = crate::noise::noise([d[0] * 9.0, d[1] * 9.0, d[2] * 9.0], pl.r.seed + 5); let r = crate::noise::noise([d[0] * 41.0, d[1] * 41.0, d[2] * 41.0], pl.r.seed + 6); let z = crate::noise::noise([d[0] * 120.0, d[1] * 120.0, d[2] * 120.0], pl.r.seed + 7); smooth(0.05, 0.95, 0.40 + 0.34 * q + 0.26 * r + 0.16 * z) }
 pub fn arid(c: &Clim) -> f32 { let p: f32 = c.p.iter().sum(); let e: f32 = c.e.iter().sum(); smooth(0.45, 0.10, p / e.max(20.0)) }
 pub struct Flat { pub w: usize, pub px: Vec<S>, pub word: Vec<u8>, pub cover: Vec<Cover>, pub share: [f64; 13] }
 pub fn flat(pl: &Planet, w: usize, month: f32) -> Flat {
