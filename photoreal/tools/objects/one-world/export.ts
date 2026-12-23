@@ -31,7 +31,7 @@ export function exportGalaxy(g: Galaxy, out: string): Tables {
   const radius = Math.max(4.8, gas.tables.maxR / gas.tables.kpcPerUnit), gasRow = VT_FRAME_ROWS + VT_SYSTEM_ROWS, hiiRow = gasRow + VT_GAS_BLOCK_ROWS;
   const sys = vtSystemRows({ ctx, ism: ctx.params as never, lutReady: true, gasParams: maps.params, localPerWorld: 1, rootLevel: vtRootLevel(radius), maxLevel: 10 });
   vtSystemComps(sys, comp, () => gasRow);
-  const hii = hiiScene([{ ctx, kept: maps.kept }], hiiRow), tables = new Float32Array(4 * hiiRow + hii.rows.length);
+  const hii = hiiScene([{ ctx, kept: (maps as unknown as { kept: number }).kept }], hiiRow), tables = new Float32Array(4 * hiiRow + hii.rows.length);
   tables.set(sys, 4 * VT_FRAME_ROWS); tables.set(vtGasBlock(maps.params), 4 * gasRow); tables.set(hii.rows, 4 * hiiRow);
   // colours: band light against the Sun's, so (1, 1, 1) is sunlight; row 4, 5 of the optics are albedo and asymmetry
   const s = SURVEY_PRESETS.alexa65_rgb, obs = { ...makeDefaultObs(), presentMode: 1, surveyPreset: 'alexa65_rgb', cameraPreset: 'alexa65', bandIds: s.bandIds } as ObsState;
