@@ -4,7 +4,10 @@ import { type V3, type Volume, at, sat } from './kit.ts';
 import { type Kit, type Tree } from './tree.ts';
 import { leafArea } from './grow.ts';
 import { fill } from './leaf.ts';
+import { existsSync, readFileSync } from 'node:fs';
 
+/** Measured by calibrate.py for each kind: how much body and how much light the cells need to look like the whole tree. First pair 64 cells, second 20. */
+const G0: Record<string, [number, number, number, number]> = existsSync(`${import.meta.dirname}/gains.json`) && !process.env.NOGAIN ? JSON.parse(readFileSync(`${import.meta.dirname}/gains.json`, 'utf8')) : {}, MID = ((v: number[][]) => v.length ? [0, 1, 2, 3].map(i => v.reduce((a, b) => a + b[i]!, 0) / v.length) : [1, 1, 1, 1])(Object.values(G0));
 /** n: cells along the longest side. */
 export function volume(k: Kit, T: Tree, n = 20, bare = 0): Volume {
   const Q = n > 40 ? 2 : 3, K = T.K, S = k.S, lo: V3 = [1e9, 1e9, 0], hi: V3 = [-1e9, -1e9, 0], pad = S.shoot.len * 0.7; for (let i = 0; i < K.n; i++) { const p = K.P[i]!; for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a]!, p[a]! - pad); hi[a] = Math.max(hi[a]!, p[a]! + pad); } } if (S.form === 'palm') { const p = K.P[K.n - 1]!; for (let a = 0; a < 2; a++) { lo[a] = Math.min(lo[a]!, p[a]! - 4); hi[a] = Math.max(hi[a]!, p[a]! + 4); } hi[2] += 2.5; } lo[2] = 0;
@@ -15,13 +18,13 @@ export function volume(k: Kit, T: Tree, n = 20, bare = 0): Volume {
   if (S.form === 'palm') for (const a of K.at) for (let i = 1; i < 24; i++) { const v = i / 24, c = 1.15 * v; for (const y of [-0.3, 0.3]) drop(F, at(a.m, [-4.4 * (1 - Math.cos(c)) / 1.15, y * Math.sin(Math.PI * v), 4.4 * Math.sin(c) / 1.15]), 0.5 * 4.4 * 0.9 * 0.5 / 46); }
   if (S.form === 'fork') for (const a of K.at) if (a.kind === 0) for (let i = 0; i < 6; i++) drop(F, at(a.m, [0.14 * Math.cos(i), 0.14 * Math.sin(i), 0.05 + 0.05 * i]), 0.03);
   for (let i = 1; i < K.n; i++) { const u = K.up[i]!; if (u < 0 || K.r[i]! < 0) continue; const p = K.P[i]!, q = K.P[u]!, L = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), r = K.r[i]!, m = Math.max(1, Math.ceil(L / h)), w = Math.max(1, Math.ceil(2 * r / h)); for (let j = 0; j < m; j++) for (let x = 0; x < w; x++) for (let y = 0; y < w; y++) { const t = (j + 0.5) / m, ox = w > 1 ? ((x + 0.5) / w * 2 - 1) * r : 0, oy = w > 1 ? ((y + 0.5) / w * 2 - 1) * r : 0; if (ox * ox + oy * oy > r * r) continue; drop(D, [q[0] + (p[0] - q[0]) * t + ox, q[1] + (p[1] - q[1]) * t + oy, q[2] + (p[2] - q[2]) * t], w > 1 ? 3 * h * h : 1.57 * r * L / m); } }
-  const vol = h * h * h, col0 = k.S.form === 'column' ? 0 : 1; void col0;
+  const gn = G0[S.name] ?? MID, vol = h * h * h, col0 = k.S.form === 'column' ? 0 : 1; void col0;
   for (let z = 0; z < N[2]; z++) for (let y = 0; y < N[1]; y++) for (let x = 0; x < N[0]; x++) {
     const o = (z * N[1] + y) * N[0] + x; let lf = 0, wd = 0, s = 0; const g = (a: number, b: number, c: number) => { const i = ((z * Q + c) * W[1] + y * Q + b) * W[0] + x * Q + a; return (F[i]! + D[i]!) / vol * h; };
     for (let c = 0; c < Q; c++) for (let b = 0; b < Q; b++) for (let a = 0; a < Q; a++) { const i = ((z * Q + c) * W[1] + y * Q + b) * W[0] + x * Q + a; lf += F[i]!; wd += D[i]!; } if (lf + wd <= 0) continue;
     for (let ax = 0; ax < 3; ax++) { let T0 = 0; for (let i = 0; i < Q; i++) for (let j = 0; j < Q; j++) { let t = 0; for (let l = 0; l < Q; l++) t += ax === 0 ? g(l, i, j) : ax === 1 ? g(i, l, j) : g(i, j, l); T0 += Math.exp(-t) / (Q * Q); } s += -Math.log(Math.max(T0, 1e-6)) / size / 3; }
     // the last factors are measured against the whole tree: measure.py
-    dens[o] = s * (n > 40 ? 0.92 : 0.78); const lit = (0.84 + 0.10 * sat(z / N[2])) * (n > 40 ? 0.92 : 0.78); col[4 * o] = col[4 * o + 1] = col[4 * o + 2] = 128 * lit; col[4 * o + 3] = Math.min(255, 255 * wd / (lf + wd));
+    dens[o] = s * (n > 40 ? 0.92 * gn[0]! : 0.78 * gn[2]!); const lit = (0.84 + 0.10 * sat(z / N[2])) * (n > 40 ? 0.92 * gn[1]! : 0.78 * gn[3]!); col[4 * o] = col[4 * o + 1] = col[4 * o + 2] = 128 * lit; col[4 * o + 3] = Math.min(255, 255 * wd / (lf + wd));
   }
   return { n: N, lo, hi: [lo[0] + N[0] * size, lo[1] + N[1] * size, N[2] * size], dens, col, leaf: k.leaf, wood: k.plain };
 }
