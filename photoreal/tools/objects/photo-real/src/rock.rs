@@ -9,7 +9,7 @@ impl Strata {
     /// Limestone or dolomite with marl: cliff-makers, bedded steps and soft benches in uneven turn.
     pub fn carbonate(seed: u32, dip: f32, lo: f32, hi: f32) -> Strata {
         let (mut unit, mut bed) = (vec![], vec![]); let mut z = lo; let mut last = 9; let mut i = 0; while z < hi { let h = hash(i, 71, 0, seed); let r = bit(h, 1); let kind = if last == 2 { if r < 0.55 { 0 } else { 1 } } else if last == 0 { if r < 0.45 { 2 } else { 1 } } else if r < 0.42 { 0 } else if r < 0.7 { 2 } else { 1 };
-            let q = (0.55 * bell(h, 2)).exp(); let (thick, slope, b, vary, hard) = match kind { 0 => (42.0 * q, 1.48, 1.9, 0.62, 1.0), 1 => (17.0 * q, 1.17, 0.55, 0.55, 0.6), _ => (8.0 * q, 0.74, 0.16, 0.5, 0.15) };
+            let q = (0.55 * bell(h, 2)).exp(); let (thick, slope, b, vary, hard) = match kind { 0 => (62.0 * q, 1.52, 4.6, 0.75, 1.0), 1 => (24.0 * q, 1.12, 0.9, 0.7, 0.6), _ => (13.0 * q, 0.70, 0.22, 0.6, 0.15) };
             unit.push(Unit { z, thick, slope: slope + 0.05 * bell(h, 3), bed: b, vary, hard, kind }); let u = unit.len() as u32 - 1; let mut y = z; let mut k = 0; while y < z + thick { let g = hash(i, k, 5, seed); let t = (b * (vary * bell(g, 1)).exp()).min(z + thick - y).max(0.02); bed.push(Bed { z: y, thick: t, unit: u, id: g }); y += t; k += 1; }
             z += thick; last = kind; i += 1; }
         Strata { unit, bed, dip, seed }
@@ -26,9 +26,9 @@ impl Strata {
         // scars: where rock has fallen lately, blocks are missing together
         let scar = fbm(V(s / 38.0, z / 26.0, 4.5), 0.55, 0.1, sd + 3); let wear = fbm(V(s / 14.0, z / 6.0, 9.5), 0.6, 0.15, sd + 4);
         // master joints cut many beds; two sets that lean apart
-        let w1 = 13.0; let (p1, l1, r1) = row((s + 0.10 * z + 1.6 * gn(V(s / 21.0, z / 17.0, 2.5), sd + 5)) / w1, 0.8, sd + 6); let w2 = 5.3; let (p2, l2, r2) = row((s - 0.17 * z + 0.8 * gn(V(s / 8.0, z / 9.0, 3.5), sd + 7)) / w2, 0.85, sd + 8);
+        let w1 = 17.0; let (p1, l1, r1) = row((s + 0.10 * z + 1.6 * gn(V(s / 21.0, z / 17.0, 2.5), sd + 5)) / w1, 0.8, sd + 6); let w2 = 5.3; let (p2, l2, r2) = row((s - 0.17 * z + 0.8 * gn(V(s / 8.0, z / 9.0, 3.5), sd + 7)) / w2, 0.85, sd + 8);
         let g1 = hash(p1, b.unit as i32, 1, sd + 9); let g2 = hash(p2, b.unit as i32 * 3 + (up * 0.0) as i32, 2, sd + 9); let big = u.hard;
-        f.out += big * (1.15 * bell(g1, 1) + 0.45 * bell(g2, 1)); f.out += big * ((l1 - r1) * 0.5 * w1 * 0.10 * bell(g1, 2) + (l2 - r2) * 0.5 * w2 * 0.10 * bell(g2, 2));
+        f.out += big * (1.9 * bell(g1, 1) + 0.75 * bell(g2, 1)); f.out += big * ((l1 - r1) * 0.5 * w1 * 0.10 * bell(g1, 2) + (l2 - r2) * 0.5 * w2 * 0.10 * bell(g2, 2));
         let e1 = l1.min(r1) * w1; let e2 = l2.min(r2) * w2; let gap = |e: f32, w: f32| (-(e / w.max(0.6 * fp)).powi(2)).exp() * (w / w.max(0.6 * fp));
         let a1 = 0.10 + 0.5 * bit(hash(p1, 3, 3, sd), 1).powi(3); let a2 = 0.05 + 0.18 * bit(hash(p2, 4, 3, sd), 1).powi(3); let j1 = gap(e1, a1) * big; let j2 = gap(e2, a2) * big; f.out += 1.4 * a1 * 3.0 * j1 + a2 * 3.0 * j2;
         // beds stand out or back, by their own hardness, changing along the wall
@@ -41,7 +41,8 @@ impl Strata {
         // partings: soft seams between beds, deeper where the change is great
         let e = up.min(1.0 - up) * b.thick; let ih = hash((if up < 0.5 { b.z } else { b.z + b.thick } * 50.0) as i32, 0, 9, sd); let a = 0.012 + 0.09 * bit(ih, 1).powi(3) * (0.4 + b.thick.min(1.0)); let j = gap(e, a) * smooth(-0.6, 0.2, gn(V(s / 5.0, bit(ih, 2) * 70.0, 0.5), sd + 11) + 0.35); f.out += 3.2 * a * j; f.crack = f.crack.max(j).max(0.8 * j1).max(0.6 * j2);
         // rock itself: broken in facets, then rough down to the grain (Hurst about 0.8)
-        f.out += 0.45 * (0.4 + 0.6 * u.hard) * fbm(V(s / 4.2, z / 3.1, f.out * 0.3), 0.56, fp / 4.0, sd + 12);
+        let k = 0.4 + 0.6 * u.hard; for (l, a) in [(9.0f32, 1.5f32), (3.4, 0.62), (1.3, 0.26), (0.5, 0.11)] { if l > 2.5 * fp { f.out += k * a * smooth(2.5, 5.0, l / fp) * facet(V(s / l, z / (l * 0.8), l), 1.1, sd + 14 + (l * 10.0) as u32); } }
+        f.out += 0.30 * k * fbm(V(s / 4.2, z / 3.1, 0.5), 0.56, fp / 4.0, sd + 12);
         f.fresh = f.fresh.max(smooth(0.42, 0.75, scar) * 0.8); f.dry = 0.0; f
     }
 }

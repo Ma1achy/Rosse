@@ -24,3 +24,8 @@ pub fn cell2(x: f32, y: f32, jit: f32, s: u32) -> (f32, f32, u32, f32, f32) {
     let mut e = 9.0f32; for q in &c { let (dx, dy) = (q.0 - b.2, q.1 - b.3); let l = dx * dx + dy * dy; if l < 1e-9 { continue; } let v = 0.5 * ((q.0 + b.2) * dx + (q.1 + b.3) * dy) / l.sqrt(); e = e.min(v); }
     (b.0.sqrt(), e, b.1, b.2, b.3)
 }
+/// Broken in flat facets: each cell of space has its own tilt and set-back, so faces are plane and meet in edges, as breaks in rock do. About -1..1.
+pub fn facet(p: V, tilt: f32, s: u32) -> f32 {
+    let (i, j, k) = (p.0.floor() as i32, p.1.floor() as i32, p.2.floor() as i32); let (mut b, mut o) = (9.0f32, 0.0f32);
+    for c in -1..=1 { for q in -1..=1 { for a in -1..=1 { let h = hash(i + a, j + q, k + c, s); let d = V(p.0 - (i + a) as f32 - 0.1 - 0.8 * bit(h, 1), p.1 - (j + q) as f32 - 0.1 - 0.8 * bit(h, 2), p.2 - (k + c) as f32 - 0.1 - 0.8 * bit(h, 3)); let l = d.dot(d); if l < b { b = l; o = (bit(h, 4) - 0.5) + tilt * (d.0 * (bit(h, 5) - 0.5) + d.1 * (bit(h, 6) - 0.5) + d.2 * (bit(h, 7) - 0.5)) * 2.0; } } } } o
+}

@@ -37,16 +37,16 @@ def falloff(x, lens=28.):
 
 
 def curve(x):
-    """Film-like: straight in the middle, a short toe, a long shoulder; 1.0 comes out near .80 and 6 stops over reaches white."""
-    a, b, c, d, e = 2.2, .06, 2.05, .70, .13
-    return np.clip(x * (a * x + b) / (x * (c * x + d) + e), 0, 1)
+    """What a camera's own picture does: middle grey .18 stays, contrast about 1.45 round it, blacks go down, a long shoulder to white."""
+    c, w = 1.45, 5.5; t = .18 * (np.maximum(x, 1e-7) / .18) ** c; k = .82
+    return np.clip(t * (1 + t / w ** 2) / (k + t) * (k + .18) / (1 + .18 / w ** 2), 0, 1)
 
 
 def develop(x, stops=0., white=.75, lens=28., noise=.0035, seed=1):
     x = np.nan_to_num(np.maximum(x, 0)); x = falloff(glare(x), lens)
     l = x @ LUM; key = np.exp(np.mean(np.log(l + 1e-6)))
     # the meter: middle of the frame's light to a middle grey, but the brightest part keeps its texture
-    e = min(.20 / key, 1.25 / np.percentile(l, 98.5)) * 2 ** stops; x = x * e
+    e = min(.21 / key, .95 / np.percentile(l, 98.5)) * 2 ** stops; x = x * e
     m = np.percentile(l, 60); near = (l > m) & (l < np.percentile(l, 97)); t = x[near].mean(0); t /= t @ LUM; x = x / (1 + white * (t - 1))
     r = np.random.default_rng(seed); g = r.normal(size=x.shape).astype(np.float32); x = np.maximum(x + g * np.sqrt(noise ** 2 * .1 + noise * .02 * x), 0)
     # the shoulder works on brightness first, then pulls strong lights toward white, so colour does not break
