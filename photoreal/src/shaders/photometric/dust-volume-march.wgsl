@@ -223,12 +223,17 @@ fn dv_moment(c: Light, t: f32) {
   dv_mom += vec3f(w, w * x, w * x * x);
 }
 
-// Ray t over which galaxy i can shine: the sphere of radius cfg.w that every
-// population ends inside (stellar-volume.ts spheroidFit). A box would start
+// Where galaxy i can shine: the ellipsoid of in-plane radius cfg.w that both
+// spheroids fade to zero on (stellar-volume.ts spheroidFit; the discs end well
+// inside). Returns the scale that makes it a sphere. A box would start
 // neighbouring rays at a face, and its edges would show in the outer light.
+fn star_bound(i: u32) -> vec3f {
+  return vec3f(1.0, 1.0, 1.0 / clamp(max(clips[i].halo.y, clips[i].bulge.y), 0.2, 1.0));
+}
 fn star_chord(i: u32, eye: vec3f, dir: vec3f) -> vec2f {
-  let a = local_position(i, eye);
-  let u = vec3f(dot(dir, clips[i].lv[0].xyz), dot(dir, clips[i].lv[1].xyz), dot(dir, clips[i].lv[2].xyz));
+  let k = star_bound(i);
+  let a = local_position(i, eye) * k;
+  let u = vec3f(dot(dir, clips[i].lv[0].xyz), dot(dir, clips[i].lv[1].xyz), dot(dir, clips[i].lv[2].xyz)) * k;
   let inv = 1.0 / dot(u, u);
   let tc = -dot(a, u) * inv;
   let c = a + u * tc;
@@ -245,7 +250,7 @@ fn star_emis(p: vec3f, fp: f32) -> Light {
     stellar_sys=i;
     let q=local_position(i,p);
     let lw=length(clips[i].lv[0].xyz);
-    if(dot(q,q)<=clips[i].cfg.w*clips[i].cfg.w){j+=star_local(q,fp*lw)*lw*lw*lw;}
+    if(length(q*star_bound(i))<=clips[i].cfg.w){j+=star_local(q,fp*lw)*lw*lw*lw;}
   }
   return j;
 }
@@ -1081,7 +1086,9 @@ fn ks_tile_gid(q: u32, wg_x: u32, lid: vec2<u32>) -> vec2<u32> {
 // Used ONLY by ks_classify, ks_light, and ks_denseN (plus stateless ks_star_gap_outer
 // outside ks_dense1's inner loop). Zero live registers added to ks_dense1's inner dust loop.
 
-fn ks_star_ps_scale(q: vec3f, u: vec3f, re: f32, flat: f32, n_idx: f32, bn: f32, slope: f32) -> f32 {
+// Length over which a spheroid's density changes along the ray. `edge`: the density
+// subtracted at its bound over the normalization; near there the rest falls faster.
+fn ks_star_ps_scale(q: vec3f, u: vec3f, re: f32, flat: f32, n_idx: f32, bn: f32, slope: f32, edge: f32) -> f32 {
   let inv_f = 1.0 / max(flat, 0.1);
   let inv_r = 1.0 / max(re, 1e-4);
   let a = vec3f(q.xy, q.z * inv_f) * inv_r;
@@ -1090,7 +1097,9 @@ fn ks_star_ps_scale(q: vec3f, u: vec3f, re: f32, flat: f32, n_idx: f32, bn: f32,
   if (vv <= 1e-24) { return 1e20; }
   let R = max(length(a), 0.1);
   let V = sqrt(vv);
-  let alpha = slope + (bn / max(n_idx, 0.5)) * pow(R, 1.0 / max(n_idx, 0.5));
+  let bp = bn * pow(R, 1.0 / max(n_idx, 0.5));
+  let left = max(1.0 - edge * exp(min(bp + slope * log(R), 80.0)), 0.05);
+  let alpha = (slope + bp / max(n_idx, 0.5)) / left;
   return R / (V * sqrt(alpha * alpha + 2.0 * alpha));
 }
 
@@ -1161,14 +1170,14 @@ fn ks_star_gap_outer(eye: vec3f, dir: vec3f, d_len: f32, begin: f32, end: f32, t
           t_lim = min(t_lim, t + (-z_guard - qt.z) / ug.z);
         }
         let fit_h = clips[g].halo_fit;
-        var lh = ks_star_ps_scale(qt, ug, halo.x, halo.y, halo.z, fit_h.x, fit_h.y);
+        var lh = ks_star_ps_scale(qt, ug, halo.x, halo.y, halo.z, fit_h.x, fit_h.y, fit_h.w / fit_h.z);
         let s_try = min(3.0 * lh, t_lim - t);
         let ah = vec3f(qt.xy, qt.z / max(halo.y, 0.2));
         let vh = vec3f(ug.xy, ug.z / max(halo.y, 0.2));
         let vhv = dot(vh, vh);
         if (vhv > 1e-24 && dot(ah, vh) < 0.0) {
           let sc = clamp(-dot(ah, vh) / vhv, 0.0, s_try);
-          lh = min(lh, ks_star_ps_scale(qt + ug * sc, ug, halo.x, halo.y, halo.z, fit_h.x, fit_h.y));
+          lh = min(lh, ks_star_ps_scale(qt + ug * sc, ug, halo.x, halo.y, halo.z, fit_h.x, fit_h.y, fit_h.w / fit_h.z));
         }
         l_char = min(l_char, lh);
         let bulge = clips[g].bulge;
@@ -1176,13 +1185,13 @@ fn ks_star_gap_outer(eye: vec3f, dir: vec3f, d_len: f32, begin: f32, end: f32, t
           let re = max(0.025, bulge.x);
           let flat = max(0.2, bulge.y);
           let fit_b = clips[g].spheroid.xyz;
-          var lb = ks_star_ps_scale(qt, ug, re, flat, bulge.z, fit_b.x, fit_b.y);
+          var lb = ks_star_ps_scale(qt, ug, re, flat, bulge.z, fit_b.x, fit_b.y, halo.w / fit_b.z);
           let ab = vec3f(qt.xy, qt.z / flat);
           let vb = vec3f(ug.xy, ug.z / flat);
           let vbv = dot(vb, vb);
           if (vbv > 1e-24 && dot(ab, vb) < 0.0) {
             let sc = clamp(-dot(ab, vb) / vbv, 0.0, min(3.0 * lb, t_lim - t));
-            lb = min(lb, ks_star_ps_scale(qt + ug * sc, ug, re, flat, bulge.z, fit_b.x, fit_b.y));
+            lb = min(lb, ks_star_ps_scale(qt + ug * sc, ug, re, flat, bulge.z, fit_b.x, fit_b.y, halo.w / fit_b.z));
           }
           l_char = min(l_char, lb);
         }

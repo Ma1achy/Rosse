@@ -28,7 +28,7 @@ export function spheroidFit(index: number, edge = Infinity) {
   return [bn, slope, norm, floor * norm] as const;
 }
 
-/** `radius` (galaxy units): the sphere the starlight is drawn in (DustClip cfg.w). */
+/** `radius` (galaxy units): in-plane radius of the ellipsoid the starlight is drawn in (DustClip cfg.w, march star_bound). */
 export function stellarPattern(ctx?: GalaxyStructureContext, radius = Infinity) {
   const table = new Float32Array(STELLAR_PATTERN_FLOATS);
   if (!ctx) {
@@ -39,7 +39,7 @@ export function stellarPattern(ctx?: GalaxyStructureContext, radius = Infinity) 
   const p = ctx.params;
   const n = Math.min(8, Math.max(0, p.arms));
   const index = Math.min(8, Math.max(.7, p.sersicN));
-  // Edge of a spheroid (half-light radii) that just touches the sphere.
+  // Edge of a spheroid (half-light radii) that just touches the bound.
   const edge = (re: number, flat: number) => radius / (re * Math.max(1, flat));
   const bulgeRe = p.bulgeSize * (1 + .45 * ctx.wEllip);
   const bulge = spheroidFit(index, edge(Math.max(.025, bulgeRe), Math.max(.2, p.bulgeFlat)));
