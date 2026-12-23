@@ -81,8 +81,9 @@ fn ob_turn(d: vec3f, d_len: f32) -> vec3f {
   // With the way to the hole marched apart, light from in front must stay: there the dark is cut in the march.
   ob_dark = l.g <= 0.0 || (ob.lens.w > 1.5 && l.past <= 0.0);
   ob_s = ob_slide(select(l.g, 1.0, ob_dark));
-  // One round footprint for a patch that is long and thin near the ring: between its area and its length.
-  ob_fp = max(sqrt(l.sky), 0.6 * l.wide);
+  // One round footprint for a patch that is long and thin near the ring. A moving frame has one sample a pixel and takes
+  // the whole length, or a small bright source flickers as rays hit and miss it; a still one averages many and stays sharper.
+  ob_fp = max(sqrt(l.sky), select(0.6, 1.0, u_acc.jit.w >= 1.0) * l.wide);
   let young = 8u + 15u; let inner = 8u + 21u;
   ob_bright = (ob_node(young) + ob_node(inner)) / max(ob_at(OB_UNITY + young) + ob_at(OB_UNITY + inner), vec3f(1e-30));
   ob_first = d;
