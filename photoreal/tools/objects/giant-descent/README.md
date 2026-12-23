@@ -20,6 +20,6 @@ Design, sources, errors and known faults: `photoreal/docs/objects/giant-descent.
 | `src/render.rs` | the march |
 | `photons.py` | the same clouds with one photon at a time: the truth the solver is held to |
 | `cost.py`, `bricks.py` | what a ray costs, what cheaper settings lose, bricks held |
-| `stills.py`, `film.py` | the finished pictures and the film |
+| `stills.py`, `film.py`, `pops.py` | the finished pictures, the film, and a search for jumps in it |
 
 A scene for the whole planet takes about 7 GB and three minutes; `NEAR` blocks about half of both. `python3 model.py saturn` prints a planet's decks.
