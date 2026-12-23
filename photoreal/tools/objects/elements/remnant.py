@@ -37,7 +37,7 @@ class Remnant:
         def cdf(e):
             d = np.maximum(w * min(e, 1 - e) + 1e-6, 1e-6); return .5 * (1 + np.tanh((m - e) / d))
         c = [np.ones_like(m)] + [cdf(e) for e in s.edge[1:-1]] + [np.zeros_like(m)]
-        W = np.stack([c[i] - c[i + 1] for i in range(len(s.lm))], -1); W = np.maximum(W, 0); W /= W.sum(-1, keepdims=True); return W @ X
+        W = np.stack([c[i] - c[i + 1] for i in range(len(s.lm))], -1); W = np.maximum(W, 0) * (s.lm > 0) + 1e-12 * (s.lm > 0); W /= W.sum(-1, keepdims=True); return W @ X          # a layer the star has lost has no say
     def element_mass(s): return dict(zip(EL, s.layers.sum(0)))
     def shocked_at(s, m):
         """Age (yr) when the reverse shock reached m; inf if it has not."""

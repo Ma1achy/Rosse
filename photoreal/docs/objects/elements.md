@@ -4,7 +4,7 @@
 
 **Read this first.** arxiv.org and the data archives could not be opened from this machine. Nothing is READ. Measured values below are SECONDHAND where a source number is given, else PRIOR. The yields, atomic data and dust shares were typed from memory; a bulk download of astronomy packages was refused and not retried. The solver built from them was then tested against published benchmarks, also remembered (section 6). Replace the tables before calling any of this calibrated.
 
-Code: `tools/objects/elements/` (reference, 18 tests), `src/photometric/physics/elements.ts` with `data/elements.json` (engine side, 5 tests). Pictures: branch `cloud/elements-images`.
+Code: `tools/objects/elements/` (reference, 19 tests), `src/photometric/physics/elements.ts` with `data/elements.json` (engine side, 5 tests). Pictures: branch `cloud/elements-images`.
 
 ## 1. Are ten elements enough?
 
@@ -24,7 +24,7 @@ Code: `tools/objects/elements/` (reference, 18 tests), `src/photometric/physics/
 | Ia debris, day 250 | **33, 0.91** | O Mg S Ar **Ca** Fe **Co Ni** (0.3, 0.02) |
 | Core-collapse debris, day 300 | **13, 1.47** | He O Ne **Na** Mg S Ar **Ca** Fe **Ni** (0.2, 0.04) |
 | Stars | cool stars fail, see below | already in the spectral library |
-| Dust | 0.02 mag per magnitude of extinction | C O Mg Si Fe |
+| Dust | 0.03 mag per magnitude of extinction | C O Mg Si Fe |
 
 **Recommendation.** One list of 15 in the light-table bake: H, He, C, N, O, Ne, **Na**, Mg, Si, S, Ar, **Ca**, Fe, **Co**, **Ni**. Tried whole on all eleven gas objects (`setcheck.py`) it leaves dE at most 0.4 and 0.03 mag, except 1.05 in the faint visible light of X-ray Ia debris, which nobody will see beside its X-rays. Add **Ti** as a tracer for 44Ti and for cool stars. **Storage does not grow**: a place keeps source amounts, not elements (section 3), so the other 15-odd elements cost nothing and are there when asked for.
 
@@ -96,7 +96,7 @@ Elements that ride on the mix get average ratios. Real objects scatter. With eve
 
 | Stored | rms error N, Fe, Ba (dex) | Region colour, worst dE | Worst band |
 |---|---|---|---|
-| O/H only, everything else in solar ratio | 0.22, 0.08, 0.24 | 5.9 | 0.12 mag |
+| O/H only, everything else in solar ratio | 0.22, 0.08, 0.24 | 6.5 | 0.13 mag |
 | + Fe | 0.09, 0, 0.17 | 1.8 | 0.06 |
 | all four | 0.03, 0, 0 | **0.9** | 0.03 |
 
@@ -139,7 +139,7 @@ fn debris_light(row: u32, m: f32, mix: f32) -> vec4f {         // rows: 7 lights
 
 **Debris** (`remnant.py`, `yields.py`). Core collapse: envelope, He, C/O, O/Ne/Mg, O/Si, Si/S/Ar/Ca, Ni, by star mass and lost envelope. Ia: near-Chandrasekhar and lighter. Reverse-shock radius decides what glows; the rest coasts and shows only in infrared and 44Ti. **Not modelled:** pair-instability, electron capture, novae, luminous blue variables, Wolf-Rayet winds, neutron-star mergers.
 
-**Hydrogen-free gas.** The usual tables fail there: they scale to H-beta, and oxygen supplies the electrons. `plasma.py` follows ions of 23 elements in time at constant pressure for any mix. Oxygen gas cools so fast that most of its light leaves in UV and far infrared; visible is 0.2 %.
+**Hydrogen-free gas.** The usual tables fail there: they scale to H-beta, and oxygen supplies the electrons. `plasma.py` follows ions of 24 elements in time at constant pressure for any mix. Oxygen gas cools so fast that most of its light leaves in UV and far infrared; visible is 0.2 %.
 
 ## 5. What we must build
 
@@ -169,11 +169,11 @@ Done here because it is safe: the new module, its data and tests. The renderer d
 |---|---|---|
 | Oxygen thermometer, sulphur density limits | within 5 %; 1.45 and 2.3 | PRIOR formulae |
 | Cooling curve, 1e5 to 1e8 K | within 0.25 dex | PRIOR, Sutherland & Dopita; Gnat & Ferland |
-| Standard H II region (40,000 K) | H-beta +2 %; He I, [N II], [O II], [N III], [Ne II] within 20 %; [O III] -34 %; **[Ne III] and [S IV] low by 2-3** | PRIOR medians |
-| Standard planetary nebula (150,000 K) | most lines within 45 %; He II +64 %; **[S III] 2.3 times high** | PRIOR medians |
+| Standard H II region (40,000 K) | H-beta +2 %; He I, [N II], [O II], [N III], [Ne II] within 20 %; [O III] -34 %, [S II] and [S III] +37 to +62 %; **[Ne III] and [S IV] low by 2-3** | PRIOR medians |
+| Standard planetary nebula (150,000 K) | most lines within 45 %; He II +64 %, He I -24 %; **[S III] 2.3 times high** | PRIOR medians |
 | 150 km/s shock, H-beta | +1 % | law in `dying-stars.md` |
 | [O/Fe] at [Fe/H] = -1 | 0.24 | 0.2-0.35 PRIOR |
-| Bright planetary nebulae | He/H 0.112; 14 % with N/O > 0.8; 27 % carbon-rich | type I share 18-25 % SECONDHAND |
+| Bright planetary nebulae | He/H 0.112; 13 % with N/O > 0.8; 24 % carbon-rich | type I share 18-25 % SECONDHAND |
 | Cas A | 2.8 pc; reverse/forward 0.74; Fe 0.10, S 0.07, Mg 0.07 Msun | 2.5; 0.67; X-ray-visible 0.13, 0.03, 0.01 SECONDHAND |
 | Tycho reverse/forward | 0.74 | 0.71 SECONDHAND |
 | SN 1006, N132D radius | 8.4, 7.1 pc | 9.6; **11.5** (cavity) |

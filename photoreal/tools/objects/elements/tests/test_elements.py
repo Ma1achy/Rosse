@@ -55,6 +55,8 @@ class Debris(unittest.TestCase):
     def test_mixing_keeps_mass(s):
         for q in (Remnant("cc", 15), Remnant("cc", 25), Remnant("ia"), Remnant("ia", star="light")):
             m = (np.arange(40000) + .5) / 40000; got = q.composition(m).mean(0) * q.M; big = got > 1e-6; s.assertLess(np.abs(got[big] / q.layers.sum(0)[big] - 1).max(), .02)
+    def test_fractions_sum_to_one(s):
+        for k in ('II', 'IIb', 'Ib', 'Ic'): s.assertLess(np.abs(Remnant('cc', 20, star=k).composition(np.linspace(0, 1, 999)).sum(1) - 1).max(), 1e-6, k)
     def test_order(s): q = Remnant("cc", 20); m = np.linspace(0, 1, 4000); X = q.composition(m); at_ = [m[X[:, IDX[e]].argmax()] for e in ("H", "He", "Ne", "S", "Fe")]; s.assertEqual(at_, sorted(at_))
     def test_shock_radii(s):
         s.assertLess(abs(float(reverse(TST * 1.0001) / reverse(TST * .9999)) - 1), .002); t = np.linspace(.05, 2, 60); s.assertTrue((reverse(t) < blast(t)).all()); s.assertAlmostEqual(float(blast(20.)) / (1.15 * (20 ** .4) * 1.0), 1, delta=.02)
