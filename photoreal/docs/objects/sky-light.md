@@ -7,7 +7,7 @@
 ## 1. In short
 
 1. **A truth.** A tracer that follows light through the whole scene, every scattering. It meets the I3RC step cloud (up .4765, down .3249, lost .1986, against .4767, .3247, .1986 in the MYSTIC report) and Chandrasekhar's exact law, and keeps light to .1 %.
-2. **One method for everything.** The star's beam is kept apart and looked up in a small table; all other light lives in a block of cells round the eye, four numbers a cell for each band, carried along 24 directions. Air, haze, fog, cloud, ice, ground and sea pass light to each other through that one record. No fitted constant is left, and no code knows which planet it is on.
+2. **One method for everything.** The star's beam is kept apart and looked up in a small table; all other light lives in a block of cells round the eye, four numbers a cell for each band, carried along 24 directions. Air, haze, fog, cloud, ice, ground and sea pass light to each other through that one record. No constant was fitted to a cloud, and no code knows which planet it is on.
 @@SHORT
 ## 2. What was wrong before, and the cause
 
@@ -24,7 +24,7 @@
 
 Light is traced backward from the eye by chance, with null collisions, in spherical air with haze, cloud, ice, fog, ground and sea, phase functions by band. Lightning, which paths from the eye never find inside a storm, is traced forward from the channel and joined to the eye.
 
-**Not free of bias in four ways, all stated:** rays are straight; no polarisation; from the third turn cloud particles turn all bands alike (their g differs by .002); and starlight after the first scattering uses a phase function blurred by 1.2 degrees, or 5 and later 14 when the eye looks more than 35 degrees from the star.
+**Not free of bias in four ways, all stated:** rays are straight; no polarisation; from the third turn cloud particles turn all bands alike (their g differs by .002); and starlight after the first scattering uses a phase function blurred by 1.2 degrees, or, when the eye looks more than 35 degrees from the star, by 5 degrees for the second to fourth and 14 after that.
 
 | Test (`cargo test --release`) | Result |
 |---|---|
@@ -50,6 +50,8 @@ The I3RC's own tables could not be opened, so only one of its four step-cloud ex
 - *Coming to rest.* Coarse blocks give the start; then what a pass still changes is spread by the coarse blocks and added back.
 - *Edges.* A block takes light from the next wider one, the widest from planet-air's solution. Only the difference against cloudless air is added to that solution, so there is no seam and nothing changes where there is no cloud.
 - *Ground.* Columns know their slope and reflectance; what falls on them comes back next pass. Lamps and lava are light the ground gives off by itself.
+- *Reading.* The eye reads the block through a smooth kernel that counts a cell by what it scatters, or cloud edges stripe. Star depth between cells is blended as light let through, not as depth.
+- *Sea.* It throws the beam back as a mirror does by angle, spread evenly over the waves.
 - *More than one star, and the moon,* are more beams into the same block. Airglow and starlight come in from outside.
 
 **The eye.** The march looks through the scaled cloud, with the table S less what that already lets through; within 5 degrees of a star it looks through the true cloud, and between 5 and 14 it blends. Both splits are exact; they differ in how much detail by angle they need from the grid.
@@ -65,7 +67,7 @@ A slab of real drops, no loss, against 40 streams with the full phase function: 
 | Four numbers a cell at best, share chi_2 | .96-1.06 | .97-1.00 | .99-1.12 |
 | the same, share g^2 (**used**) | .98-1.08 | .99-1.02 | .95-1.05 |
 | Nine numbers, share chi_3 | .99-1.03 | .995-1.006 | .99-1.03 |
-| The grid, cubes | .98-1.13 | .96-1.04 | .96-1.09 |
+| The grid, cubes | .98-1.13 | .96-1.04 | .94-1.05 |
 | The grid, cells 5 times wider than high | .97-1.08 | .96-1.02 | .92-1.09 |
 
 So nine numbers would be the next step if four are not enough; it costs 2.2 times the memory.

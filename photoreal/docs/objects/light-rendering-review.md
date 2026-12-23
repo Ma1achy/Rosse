@@ -16,7 +16,7 @@
 | 7 | Schneegans et al. 2024 | tables with true Mie phase functions, Mars (ABSTRACT) | as 1 | a few reads a pixel | one haze a planet | true phase functions |
 | 8 | planet-air (this repository) | harmonics of the light field by height and star angle | 15 numbers x 44 x 59 | about 2-3 s to solve | 2-4 % (DERIVED there); **1-2 % against our tracer** (DERIVED here) | used unchanged as the background |
 | **Cloud, closed forms** | | | | | | |
-| 9 | Wrenninge, Kulla & Lundqvist 2013 | a sum of softened single scatterings ("octaves") | nothing | one read a term | shape set by eye; **37 % rms here** (DERIVED) | contestant |
+| 9 | Wrenninge, Kulla & Lundqvist 2013 | a sum of softened single scatterings ("octaves") | nothing | one read a term | shape set by eye; **49 % rms here, 43 % too dark** (DERIVED) | contestant |
 | 10 | Hillaire 2016, Frostbite; Unreal's cloud documentation | energy-keeping step; octaves; the manual advises one | shadow map | one octave advised for speed (ABSTRACT) | as 9 | the step; contestant |
 | 11 | Bouthors et al. 2006, 2008 | slab solutions fitted to the "collector area" on the lit surface, order by order (ABSTRACT) | fitted tables | 2-10 frames/s in 2008 (ABSTRACT) | mesh clouds | slab contestant |
 | 12 | Premoze, Ashikhmin & Shirley 2003; Premoze 2004 | small-angle path integral | blur widths along the light's way | - | can be biased (SECONDHAND, Max & Schussman) | the idea of light bent many times by a little |
