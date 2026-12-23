@@ -1,0 +1,33 @@
+// The proof pictures. A scene is a world, a rock, a shape of ground and a camera; what the ground looks like follows.
+import { f2, n2, r2, sat, smooth } from '../land-kinds/lib.ts'; import type { Land } from '../land-kinds/render.ts'; import type { Entry } from '../land-kinds/scenes.ts'; import type { SkyKind } from '../land-kinds/light.ts';
+import { EARTH, WORLDS, type World } from './world.ts'; import { STONES, type Stone } from './stone.ts'; import { type Body, type Page, heightAt, makePage, stateAt } from './page.ts'; import { body, ground } from './ground.ts'; import { NG } from './state.ts';
+export interface Maps { near: Page; far: Page }
+const OVER: SkyKind = { kind: 'glow', top: [0.33, 0.34, 0.36], low: [0.20, 0.215, 0.235], beam: 0.12, beta: [2.6e-4, 2.9e-4, 3.4e-4] };
+const planck = (T: number) => (um: number) => Math.exp(14388 / 0.55 * (1 / T - 1 / 5772)) * Math.exp(-14388 / um * (1 / T - 1 / 5772));
+export const SKY: Record<string, SkyKind> = { clear: { kind: 'air' }, over: OVER, mars: { kind: 'air', air: { base: 'mars' } }, none: { kind: 'none' }, dense: { kind: 'glow', top: [0.36, 0.235, 0.105], low: [0.29, 0.17, 0.065], beam: 0.02, beta: [5e-4, 7.5e-4, 1.6e-3] }, titan: { kind: 'glow', top: [0.35, 0.22, 0.085], low: [0.30, 0.175, 0.06], beam: 0.03, beta: [3e-4, 4.5e-4, 9e-4] }, red: { kind: 'air', star: planck(3050) } };
+/** Land from two maps of one body: a near one of 128 m and a far one of 1.5 km. */
+export function land(B: Body, far: Partial<Body>, look: Partial<Land> & Pick<Land, 'cam' | 'sun' | 'sky'>, c = 0.25, cf = 3, n = 512): Entry<Maps> {
+  return { maps: () => { const t = Math.atan2(Math.sin(look.cam.yaw * Math.PI / 180), Math.cos(look.cam.yaw * Math.PI / 180)), p = makePage(B, n, c, look.cam.x + Math.cos(t) * n * c * 0.38, look.cam.y + Math.sin(t) * n * c * 0.38), q = makePage({ ...B, ...far }, n, cf, look.cam.x + Math.cos(t) * n * cf * 0.38, look.cam.y + Math.sin(t) * n * cf * 0.38); console.log(JSON.stringify({ sec: p.sec, far: q.sec, years: +p.years.toPrecision(2), eps: p.eps.map(e => e.process).join(' ') })); return { near: p, far: q }; },
+    make: (m: Maps): Land => { const G = body(B.stone, B.seed), half = n * c / 2, s = new Float64Array(NG), s2 = new Float64Array(NG), H2 = n * cf / 2, inside = (x: number, y: number) => smooth(half - 1, half - 14, Math.max(Math.abs(x - m.near.x), Math.abs(y - m.near.y))), fold = (v: number, o: number) => { let d = v - o; const e = H2 - 8 * cf; for (let k = 0; k < 40 && Math.abs(d) > e; k++) d = d > 0 ? 2 * e - d : -2 * e - d; return o + d; }; let lx = NaN, ly = NaN;
+      return { spp: 4, around: G.c.map(v => v * 0.7) as [number, number, number], ...look, base: (x, y, fp) => { const t = inside(x, y); if (t >= 1) return heightAt(m.near, x, y); const h = heightAt(m.far, fold(x, m.far.x), fold(y, m.far.y)) + (fp < 4 ? 0.25 * f2(x, y, 9, 0.9, fp, B.seed + 9, 4) : 0); return t <= 0 ? h : h + (heightAt(m.near, x, y) - h) * t; },
+        matter: (Q, S) => { const q = 0.02; if (!(Math.abs(Q.x - lx) < q * 0 + 1e-3 && Math.abs(Q.y - ly) < 1e-3)) { lx = Q.x; ly = Q.y; const t = inside(lx, ly); if (t > 0) stateAt(m.near, lx, ly, s); if (t < 1) { stateAt(m.far, fold(lx, m.far.x), fold(ly, m.far.y), t > 0 ? s2 : s); if (t > 0) for (let k = 0; k < NG; k++) s[k] = s2[k]! + (s[k]! - s2[k]!) * t; } } ground(s, G, Q, S); } }; } }; }
+/** One body for all histories: the edge of a low tableland with a spur, a loose stack, and a ledge at the walker's feet. */
+const tableland = (x: number, y: number) => { const e = y - 25 - 7 * n2(x / 26, 1.3, 11) - 3 * n2(x / 9, 4.1, 12) + 15 * Math.exp(-(((x - 13) / 7) ** 2)), wall = smooth(-1.2, 1.2, e), st = smooth(0.8, -0.8, Math.hypot(x + 15, (y - 19) * 1.15) - 4.6 - 0.8 * n2(x / 4, y / 4, 13)), ledge = smooth(-0.5, 0.5, n2(x / 7, y / 5, 14) + 0.35 * n2(x / 2.4, y / 2.4, 15) - 0.15 + 0.03 * y); return 0.02 * y + 0.35 * f2(x, y, 30, 1, 0.5, 16, 3) + 0.75 * ledge * smooth(28, 10, y) + Math.max(wall * (11 + 1.2 * n2(x / 20, y / 20, 17)), st * 8.5); };
+const farland = (x: number, y: number) => { const d = Math.hypot(x, y - 40), m = smooth(0.1, 0.45, n2(x / 210 + 0.6, y / 170, 21) + 0.35 * n2(x / 60, y / 60, 22)) * smooth(110, 230, d), u = smooth(0.6, 0.9, n2(x / 260 + 3, y / 260, 23)) * smooth(260, 420, d); return tableland(x * smooth(400, 60, d), Math.min(y, 90)) * smooth(140, 60, d) + (m * 42 + u * 38) + 4 * f2(x, y, 300, 1, 3, 24, 4); };
+interface H { world: World; stone?: Stone; sky: SkyKind; sun: [number, number]; more?: Partial<Body>; far?: Partial<Body>; land?: Partial<Land> }
+const E = EARTH, some = (k: number) => (x: number, y: number) => k * smooth(-0.8, 0.9, n2(x / 18, y / 18, 31) + 0.5);
+export const HISTORIES: Record<string, H> = {
+  temperate: { world: { ...E, T: 283, rain: 1.4 }, sky: SKY.clear!, sun: [24, 200] },
+  desert: { world: { ...E, T: 299, dT: 15, yT: 8, rain: 0.05 }, sky: SKY.clear!, sun: [21, 200], more: { sand: some(0.55) } },
+  mountain: { world: { ...E, T: 271.5, dT: 6, yT: 9, rain: 1.6 }, sky: SKY.clear!, sun: [26, 200] },
+  coast: { world: { ...E, T: 284, rain: 0.8 }, sky: SKY.clear!, sun: [24, 200], more: { sea: 0.15 }, land: { water: { milk: 0.05, fine: 1, tea: 0.05, rough: 0, wave: 0.035, flat: 0.1, level: (x, y) => 0.1 } } },
+  mars: { world: WORLDS.mars!, sky: SKY.mars!, sun: [22, 200], more: { sand: some(0.35), sandOf: { augite: 0.6, albite: 0.25, magnetite: 0.08, haematite: 0.05 } }, land: { R: 3.39e6 } },
+  airless: { world: WORLDS.airless!, sky: SKY.none!, sun: [18, 200], land: { R: 1.737e6 } },
+  dense: { world: WORLDS.dense!, sky: SKY.dense!, sun: [35, 200], more: { sand: some(0.25), sandOf: { augite: 0.6, albite: 0.3, magnetite: 0.1 } } },
+  locked: { world: WORLDS.locked!, sky: SKY.red!, sun: [7, 200], more: { sand: some(0.1), local: (x, y) => ({ dT: 0, sun: 0.12 }) } },
+  titan: { world: WORLDS.titan!, stone: STONES.ice, sky: SKY.titan!, sun: [30, 200], more: { sand: some(0.4), sandOf: { tholin: 0.8, ice: 0.1 } }, land: { R: 2.575e6 } },
+};
+const CAM = { x: 0, y: -4, up: 1.65, yaw: 86, pitch: -7, fov: 62 };
+export const LANDS: Record<string, Entry> = {};
+for (const [k, h] of Object.entries(HISTORIES)) for (const [tag, sky, sun] of [['low', h.sky, h.sun], ['over', h.sky.kind === 'air' ? { ...OVER, ...(h.world.star < 4000 ? { top: [0.40, 0.27, 0.15], low: [0.27, 0.18, 0.10] } : k === 'mars' ? { top: [0.40, 0.31, 0.22], low: [0.30, 0.22, 0.145] } : {}) } as SkyKind : h.sky, h.sky.kind === 'none' ? [62, 200] : [50, 200]]] as [string, SkyKind, [number, number]][]) LANDS[`rock-${k}-${tag}`] = land({ h: tableland, world: h.world, stone: h.stone ?? STONES.sandstone, seed: 7, ...h.more }, { h: farland, most: 9, ...h.far }, { cam: CAM, sky, sun, ...h.land });
+void r2; void sat;
