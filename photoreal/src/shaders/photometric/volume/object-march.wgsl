@@ -14,19 +14,21 @@ struct OmFrame {
   right: vec3f, width: f32,
   up: vec3f, height: f32,
   fwd: vec3f, objects: f32,
-  step_k: f32, cut: f32, cubic: f32, cell_px: f32,   // step factor, light not worth a step, smooth reads, pixels between rays
+  step_k: f32, cut: f32, cubic: f32, dither: f32,   // step factor, light not worth a step, smooth reads, uneven start for discs (0 to 1)
 }
 @group(0) @binding(0) var<uniform> om: OmFrame;
 @group(0) @binding(1) var<storage, read> om_rec: array<vec4f>;
 @group(0) @binding(2) var om_rep: sampler;                       // linear, repeats along u
 @group(0) @binding(3) var om_lin: sampler;                       // linear, clamped
-@group(0) @binding(4) var om_shape: texture_2d_array<f32>;       // per layer object: height of the middle, thickness, shock, impact
+@group(0) @binding(4) var om_shape: texture_2d_array<f32>;       // per layer object: height of the middle, thickness, shock, slope to the centre
 @group(0) @binding(5) var om_flow: texture_2d_array<f32>;        // two pages per layer object: coarse and fine eddies, now
 @group(0) @binding(6) var om_table: texture_2d<f32>;             // rows: colour of temperature, temperature of radius
 @group(0) @binding(7) var om_index: texture_3d<u32>;             // per brick cell: skip distance, or brick number + OM_FULL
 @group(0) @binding(8) var om_atlas: texture_3d<f32>;
 @group(0) @binding(9) var<storage, read> om_scale: array<vec4f>; // two rows per brick: largest light of its channels
 @group(0) @binding(10) var om_shell: texture_2d_array<f32>;
+@group(0) @binding(13) var om_loop: texture_2d_array<f32>;        // a disc's stored flow, as object-bake.wgsl reads it
+@group(0) @binding(14) var<storage, read> om_rings: array<vec4f>;
 
 const OM_ROWS: u32 = 16u;
 const OM_LAYER: u32 = 1u;
@@ -38,6 +40,8 @@ const OM_TAU: f32 = 6.28318531;
 override OM_COUNT: bool = false;
 var<private> om_reads: f32;
 var<private> om_places: f32;
+// 0 to 1, different in neighbouring pixels: turns the faint contours that equal steps leave on a disc into fine grain.
+var<private> om_dither: f32;
 fn om_note(reads: f32) { if (OM_COUNT) { om_reads += reads; } }
 fn om_place() { if (OM_COUNT) { om_places += 1.0; } }
 
@@ -83,11 +87,37 @@ fn om_done(o: ptr<function, OmSum>) -> bool { return max((*o).tr.x, max((*o).tr.
 //   6 share of heat from the centre, impact's temperature, line light, how far the pattern has turned (radians, less whole turns)
 //   7 shape page, flow page, table row, steepest height over radius (from the shape map)
 //   8 flow map: ln(r / rim) of its first row, 1 / its span, radians a texel, rows a radian of ln r
-//   9 mass (0: straight rays), pattern of the third, finest eddies (0: none), -, -
-struct OmGas { a: f32, z: f32, h: f32, s: vec3f, slope: f32 }
+//   9 mass (0: straight rays), whether there is a third size of eddies, -, -
+//   10 where the stream lands: angle, radius over the rim's, whether it does      11 third eddies' rings, see om_ring
+// Heights of a layer above which its gas is not looked at; longest step in heights; optical depth of a step near the surface.
+const OM_TOP: f32 = 5.2;
+const OM_EASY: f32 = 0.5;
+const OM_SKIN: f32 = 0.05;
+const OM_WANT: f32 = 0.3;
+struct OmGas { a: f32, z: f32, h: f32, s: vec3f, slope: f32, mid: f32, wide: f32 }   // opacity, height in heights, height, source, fall of ln a, middle plane, one height over radius
+fn om_ring(b: u32, lr: f32, turn: f32) -> vec2f {
+  let L = om_rec[b + 11u];             // first ring's number, its row in om_rings, orbits between frames, half a texel
+  let q = lr * 34.0;
+  let i = floor(q);
+  let fr = q - i;
+  var o = vec2f(0.0);
+  for (var a = 0; a < 2; a++) {
+    let weight = select(cos(fr * 1.57079633), sin(fr * 1.57079633), a == 1);
+    let id = i + f32(a);
+    let u = (q - id) * 0.5;
+    let R = om_rings[u32(max(id - L.x, 0.0) + L.y)];
+    let x = 17.0 * turn + R.w + L.w;
+    let go = exp(-1.5 * u) * L.z;
+    let e0 = textureSampleLevel(om_loop, om_rep, vec2f(x - go * R.z, u + 0.5), u32(R.x), 0.0).xy;
+    let e1 = textureSampleLevel(om_loop, om_rep, vec2f(x + go * (1.0 - R.z), u + 0.5), u32(R.y), 0.0).xy;
+    o += weight * (mix(e0, e1, R.z) * 255.0 - 112.0) / 28.0;
+  }
+  om_note(4.0);
+  return o;
+}
 fn om_edge(a: f32, b: f32, x: f32) -> f32 { let t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 // Opacity and source of the disc at p; k points to the eye. Same formulas as gas() in compact-look-2, on baked maps.
-fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32) -> OmGas {
+fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32, top: f32) -> OmGas {
   let A = om_rec[b + 4u];
   let B = om_rec[b + 5u];
   let C = om_rec[b + 6u];
@@ -103,8 +133,9 @@ fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32) -> OmGas {
   om_place();
   let H = A.z * r * exp(0.125 * lr) * S.y;
   var z = (p.z - S.x * r) / H;
-  var o = OmGas(0.0, z, H, vec3f(0.0), 0.0);
-  if (abs(z) > 6.0 || x > 1.2 || r < A.y * 0.97) { return o; }
+  // The rim is tapered: a ray that comes from outside must clear the full height that stands behind it.
+  var o = OmGas(0.0, z, H, vec3f(0.0), 0.0, S.x * r, H / (r * sqrt(max(1.0 - om_edge(0.90, 1.15, x), 0.06))));
+  if (abs(z) > top + 0.15 || x > 1.2 || r < A.y * 0.97) { return o; }
   let hz = z * H / r;
   let rim = om_edge(0.7, 1.0, x);
   // Eddies: two pages, the second four times finer round the circle. Higher layers lean back, as the gas there lags.
@@ -114,11 +145,25 @@ fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32) -> OmGas {
   let e1 = (textureSampleLevel(om_flow, om_rep, vec2f(ang, v), u32(D.y), max(lod, 0.0)) * 255.0 - 112.0) / 28.0;
   let e2 = (textureSampleLevel(om_flow, om_rep, vec2f(4.0 * ang, v), u32(D.y) + 1u, max(lod, 0.0)) * 255.0 - 112.0) / 28.0;
   om_note(2.0);
-  let lump = clamp(0.955 * (e1.x + 0.30 * e2.x), -2.6, 3.0);
-  let warm = 0.955 * (e1.y + 0.34 * e2.y);
-  let fine = e2.x;
+  var lumps = 0.955 * (e1.x + 0.30 * e2.x);
+  var warm = 0.955 * (e1.y + 0.34 * e2.y);
+  var fine = e2.x;
+  if (G.y > 0.0) {
+    // Near views only: a third size of eddies, seventeen times round the circle, straight from the stored loop.
+    let see = 1.0 - smoothstep(0.5, 1.5, px / (r * 0.0009));
+    if (see > 0.0) {
+      let e3 = see * om_ring(b, lr - 1.1 * abs(hz), ang);
+      lumps = 0.985 * lumps + 0.94 * 0.17 * e3.x;
+      warm = 0.985 * warm + 0.94 * 0.20 * e3.y;
+      fine += 0.55 * e3.x;
+    }
+  }
+  let lump = clamp(lumps, -2.6, 3.0);
   let past = z * z;
-  let imp = S.w * exp(-0.16 * past);
+  let J = om_rec[b + 10u];
+  let da = ph - J.x - OM_TAU * floor((ph - J.x) / OM_TAU + 0.5);
+  let dr = (x - J.y) / 0.085;
+  let imp = select(0.0, exp(-da * da * select(3.893, 77.85, da < 0.0) - dr * dr - 0.16 * past), J.z > 0.0);
   let grow = 1.0 + B.x * 0.2 * lump * (1.0 - 0.3 * rim) + 0.35 * imp * (1.0 + 0.5 * lump);
   z /= max(grow, 0.3);
   let az = abs(z);
@@ -137,9 +182,15 @@ fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32) -> OmGas {
   var t4 = 0.75 * (min(above, 2.2) + 0.6667);
   let hot = max(1.0 + B.y * clamp(warm, -2.2, 3.2) + B.w * S.z, 0.35);
   if (C.x > 0.0) {
-    // Slopes that face the centre catch its light. The map keeps the fall of the eddies over that step in blue.
+    // Slopes that face the centre catch its light: the fall of the eddies, and of the fixed shape, over a step of 0.965 of the radius.
+    let vi = (lr - 0.0356271781 - F.x) * F.y;
+    let ai = (ph + C.w) / OM_TAU;
+    let i1 = textureSampleLevel(om_flow, om_rep, vec2f(ai, vi), u32(D.y), max(lod, 0.0)).x;
+    let i2 = textureSampleLevel(om_flow, om_rep, vec2f(4.0 * ai, vi), u32(D.y) + 1u, max(lod, 0.0)).x;
+    om_note(2.0);
+    let inward = clamp(0.955 * ((i1 * 255.0 - 112.0) + 0.30 * (i2 * 255.0 - 112.0)) / 28.0, -2.6, 3.0);
     let away = 1.0 - 0.9 * om_edge(0.74, 1.02, x);
-    let rel = 1.25 * B.x * 0.955 * (e1.z + 0.30 * e2.z);
+    let rel = 1.25 * B.x * (lump - inward) + S.w;
     t4 *= max(clamp(1.0 + C.x * rel * away, 0.08, 2.0) * (1.0 - C.x * (1.0 - away)), 0.035);
   }
   var lt = te + 0.25 * log(t4) + log(hot);
@@ -181,15 +232,22 @@ fn om_cone(p: vec3f, d: vec3f, s: f32) -> f32 {
   let t = select(max(t0, t1), lo, lo > 0.0);
   return select(1e9, t * 1.0001, t > 0.0);
 }
+// The last place in the gas and how far along the ray it was (below 0: outside). Kept from one leg to the next.
+var<private> om_last: OmGas;
+var<private> om_from: f32;
+var<private> om_entered: bool;
+var<private> om_next: f32;      // where the next place is due, so that a step runs on over the end of a leg
 // One leg of a light path through the disc: from p0 along v0 to p1 along v1, by the cubic through both. A straight ray is one leg.
 fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f, v1: vec3f, t0: f32, len: f32) {
   let A = om_rec[b + 4u];
   let steep = om_rec[b + 7u].w;
   let bend = om_rec[b + 9u].x > 0.0;
-  var t = 0.0;
-  var last = OmGas(0.0, 9.0, 1.0, vec3f(0.0), 0.0);
-  var from_ = -1.0;
-  for (var i = 0u; i < 64u && t < len; i++) {
+  // The gas above this many heights holds less than OM_SKIN of optical depth along the ray, eddies included.
+  let lean = max(abs(v0.z) / length(v0), 0.06);
+  let deep = A.w * exp(2.0 * om_rec[b + 5u].x) / (lean * OM_SKIN * 3.0);
+  var t = max(om_next - t0, 0.0);
+  om_next = 0.0;
+  for (var i = 0u; i < u32(max(48.0, 48.0 / om.step_k)) && t < len; i++) {
     var p = p0 + v0 * t;
     var d = v0;
     if (bend) {
@@ -203,12 +261,14 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f
     }
     let r = length(p.xy);
     let az = abs(p.z);
+    let top = clamp(sqrt(2.0 * log(max(deep * min(exp(-0.75 * log(max(r / A.x, 1e-9))), 12.0), 3.0))), 2.0, OM_TOP);
     // How fast the ray changes its height over the local surface, with a floor for rays that graze it.
     let climb = max(abs(d.z - p.z * dot(p.xy, d.xy) / max(r * r, 1e-30)), abs(d.z)) + 0.03;
     if (az > steep * r + 1e-9 || r > 1.2 * A.x || r < A.y) {
       // Clear of the steepest surface: no map needed, one step to where the ray meets that cone.
-      last.a = 0.0;
-      from_ = -1.0;
+      om_from = -1.0;
+      om_entered = true;
+      om_next = 0.0;
       if (r > 1.2 * A.x && dot(p.xy, d.xy) > 0.0) { return; }
       var h = 0.25 * A.y;
       if (r > 1.2 * A.x) { h = 0.8 * (r - 1.19 * A.x); }
@@ -216,29 +276,35 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f
       t += max(h, 1e-5 * len);
       continue;
     }
-    let g = om_layer_gas(b, p, -d, om.pix * om.cell_px * (t0 + t));
+    let g = om_layer_gas(b, p, -d, om.pix * (t0 + t), top);
     if (g.a <= 0.0) {
-      last.a = 0.0;
-      from_ = -1.0;
-      // Above the gas: step to its top. Inside the inner edge or past the rim: small even steps.
-      let gap = (abs(g.z) - 5.2) * g.h;
-      t += max(gap / climb, 0.5 * g.h / (climb + 0.12));
+      om_from = -1.0;
+      om_entered = true;
+      // Above the gas: step to its top, taken as a cone of the slope found here. Elsewhere (past the rim) small even steps.
+      let above = abs(p.z - g.mid) > top * g.wide * r;
+      t += max(select(0.0, min(0.98 * om_cone(vec3f(p.xy, p.z - g.mid), d, top * g.wide), 0.4 * r), above), 0.2 * g.wide * r / climb);
       continue;
     }
-    if (from_ >= 0.0) { om_thick(o, om_depth(last.a, g.a, (t - from_) * length(d)), last.s, g.s, t0 + 0.5 * (from_ + t)); }
+    let grow = -sign(g.z) * d.z * g.slope;
+    if (om_from >= 0.0) { om_thick(o, om_depth(om_last.a, g.a, (t0 + t - om_from) * length(d)), om_last.s, g.s, 0.5 * (om_from + t0 + t)); }
+    else if (grow > 0.0 && om_entered) { om_thick(o, min(g.a / grow, 0.3), g.s, g.s, t0 + t); }     // the thin gas passed on the way in, in closed form
+    let uneven = select(1.0, 1.0 - 0.7 * om_dither, om_from < 0.0);
     if (om_done(o)) { return; }
-    last = g;
-    from_ = t;
-    // Step rule: a share of the layer's own height, or the optical depth this ray may still take, whichever is less.
-    let easy = om.step_k * g.h / (climb + 0.10);
-    let want = om.step_k * 0.45 / max(sqrt(sqrt((*o).tr.x * (*o).tr.x * (*o).tr.x)), 0.12);
-    let down = -sign(g.z) * (d.z) * g.slope;
-    let ahead = g.a * exp(clamp(0.5 * down * easy, -2.0, 4.0));
-    t += clamp(want / ahead, 0.12 * easy, easy);
+    om_last = g;
+    om_from = t0 + t;
+    // Step rule: the way to the next share of optical depth, for gas that thickens as an exponential, but no more than a layer height.
+    let easy = om.step_k * OM_EASY * g.h / climb;
+    let want = om.step_k * OM_WANT / max(sqrt((*o).tr.x), 0.15);
+    let way = select(want / g.a, log(max(1.0 + want * grow / g.a, 1e-3)) / select(grow, 1e-9, abs(grow) < 1e-9), abs(grow) * want > 1e-3 * g.a);
+    t += clamp(select(way, easy, way <= 0.0 || grow * want < -0.9 * g.a), 0.05 * easy, easy) * uneven;
+    om_next = t0 + t;
   }
 }
 fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   var o = om_new();
+  om_from = -1.0;
+  om_entered = true;
+  om_next = 0.0;
   let A = om_rec[b + 4u];
   let G = om_rec[b + 9u];
   let top = 1.2 * A.x;
@@ -315,7 +381,8 @@ fn om_pull(K: f32, p: vec3f) -> f32 { let r2 = dot(p, p); return K / (r2 * r2 * 
 //   4 cells along x y z (finest), levels      5 colour of channel 0, opacity's share in red
 //   6 colour of channel 1, in green           7 colour of channel 2, in blue
 //   8 opacity, tint of the second page (rgb gains)
-//   10.. per level: first index cell x y z, -
+//   10.. per table: first index cell x y z, -
+// A table's entry is a skip distance, or: brick number (24 bits), whether a second page follows (bit 24), the brick's level (bits 26-28), OM_FULL.
 // Sample places lie on spheres round the eye, the same for every pixel, and each sphere reads the volume with its own small offset. The offsets
 // follow a tent, so the mean of the linear reads is the cubic B-spline: smooth pictures for one read a place, with no grain and nothing to settle.
 fn om_tent(i: u32) -> vec3f {
@@ -324,6 +391,7 @@ fn om_tent(i: u32) -> vec3f {
   let w = 2.0 * u - 1.0;
   return sign(w) * (1.0 - sqrt(1.0 - abs(w)));
 }
+fn om_home(n: u32, across: vec3u) -> vec3f { return vec3f(vec3u(n % across.x, (n / across.x) % across.y, n / (across.x * across.y)) * 10u + 1u); }
 fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   var o = om_new();
   let N = om_rec[b + 4u];
@@ -342,7 +410,7 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let kap = vec3f(c0.w, c1.w, c2.w);
   let tint = om_rec[b + 8u];
   // Level whose cell is as wide as the pixel where the ray enters; between two levels, each sphere picks one, in proportion.
-  let want = clamp(log2(max(om.pix * om.cell_px * max(ta, 1e-3) * 1.2, 1.0)), 0.0, N.w - 1.0);
+  let want = clamp(log2(max(om.pix * max(ta, 1e-3) * 1.2, 1.0)), 0.0, N.w - 1.0);
   let base = u32(want);
   let part = want - f32(base);
   let cell = exp2(want);
@@ -374,25 +442,31 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
       continue;
     }
     om_place();
-    let s = slot & 0x7fffffffu;
-    let num = s & 0xffffffu;
-    let home = vec3f(vec3u(num % across.x, (num / across.x) % across.y, num / (across.x * across.y)) * 10u + 1u);
-    let uvw = (home + at - vec3f(bc * 8u)) / texels;
-    let e = textureSampleLevel(om_atlas, om_lin, uvw, 0.0);
+    // The brick may be kept at a coarser level, where the volume is smooth; then the step is as much longer. Long steps start only at
+    // multiples of their own length, so that the places stay the same for every pixel.
+    let up = min((slot >> 26u) & 7u, level + 3u) - level;
+    var m = 1u << up;
+    m = min(m, max(1u << countTrailingZeros(i | 8u), 1u));
+    let len = ds * f32(m);
+    let shrink = exp2(-f32(up));
+    let mid = 0.5 * f32(m - 1u) * ds;
+    let corner = 8.0 * vec3f(bc >> vec3u(up));
+    let local = clamp((at + mid / size * d0) * shrink - corner, vec3f(-0.5), vec3f(8.5));
+    let num = slot & 0xffffffu;
+    let e = textureSampleLevel(om_atlas, om_lin, (om_home(num, across) + local) / texels, 0.0);
     om_note(1.0);
-    let v = e * e * om_scale[2u * num];
+    let v = e * om_scale[2u * num];
     var j = v.x * c0.xyz + v.y * c1.xyz + v.z * c2.xyz;
-    if ((s >> 24u) != 0u) {
-      // The second page, light scattered by dust, sits in the next brick.
-      let m = num + 1u;
-      let home2 = vec3f(vec3u(m % across.x, (m / across.x) % across.y, m / (across.x * across.y)) * 10u + 1u);
-      let f = textureSampleLevel(om_atlas, om_lin, (home2 + at - vec3f(bc * 8u)) / texels, 0.0);
+    if ((slot & 0x1000000u) != 0u) {
+      // The second page, light scattered by dust, sits in the next brick, times the square of the distance to the star at the centre.
+      let f = textureSampleLevel(om_atlas, om_lin, (om_home(num + 1u, across) + local) / texels, 0.0);
       om_note(1.0);
-      j += (f * f * om_scale[2u * m]).xyz * tint.yzw;
+      let from_star = o0 + (t + mid) * d0;
+      j += (f * om_scale[2u * num + 2u]).xyz * tint.yzw / (dot(from_star, from_star) + 2.25);
     }
-    om_thin(&o, j, kap * (v.w * tint.x), ds, t);
+    om_thin(&o, j, kap * (v.w * tint.x), len, t + mid);
     if (om_done(&o)) { break; }
-    i += 1u;
+    i += m;
   }
   return o;
 }
@@ -465,7 +539,7 @@ fn om_sheet_side(b: u32, o: ptr<function, OmSum>, o0: vec3f, d0: vec3f, ta: f32,
   let lag = A.w * A.x;
   let c0 = om_rec[b + 5u].xyz;
   let c1 = om_rec[b + 6u].xyz;
-  let pix = om.pix * om.cell_px;
+  let pix = om.pix;
   var t = ta;
   var near = false;
   var K = om_sheet_knot(b, o0 + t * d0, pix * t, near);
@@ -512,7 +586,7 @@ fn om_sheet(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let ts = -dot(o0, d0);
   let near = o0 + ts * d0;
   let nn = dot(near, near);
-  let room = 2.0 * om.pix * om.cell_px * max(ts, 0.0) + 0.02 * A.x;
+  let room = 2.0 * om.pix * max(ts, 0.0) + 0.02 * A.x;
   let hi = A.z + room;
   if (nn >= hi * hi) { return o; }
   let lo = max(A.y - room, 0.0);
@@ -537,7 +611,7 @@ fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
   let mid = -dot(rel, dir);
   let miss = rel + mid * dir;
   let nn = dot(miss, miss);
-  let px = om.pix * om.cell_px * max(mid, 1e-9);
+  let px = om.pix * max(mid, 1e-9);
   var hit = OmHit(vec3f(0.0), max(mid, 0.0) * X.w, vec3f(1.0), 0.0);
   let inside = dot(rel, rel) < Y.w * Y.w;
   if (!inside && (mid <= 0.0 || nn > (Y.w + 4.0 * px) * (Y.w + 4.0 * px))) { return hit; }

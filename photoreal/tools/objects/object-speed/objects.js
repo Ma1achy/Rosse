@@ -38,7 +38,7 @@ export class Objects {
     // Pipelines
     const bm = await module(d, bake), code = march + pass; const pipe = (m, entryPoint, constants) => d.createComputePipelineAsync({ layout: 'auto', compute: { module: m, entryPoint, constants } });
     [o.pFlow, o.pHalve, o.pShape, o.pMarch] = await Promise.all([pipe(bm, 'flow'), pipe(bm, 'halve'), pipe(bm, 'shape'), pipe(await module(d, code), 'main', { OM_COUNT: count ? 1 : 0 })]);
-    o.frame = d.createBuffer({ size: 256, usage: F.UNIFORM | F.COPY_DST });
+    o.fine = d.createBuffer({ size: 65536, usage: F.STORAGE | F.COPY_DST }); o.frame = d.createBuffer({ size: 256, usage: F.UNIFORM | F.COPY_DST });
     const e = d.createCommandEncoder(); for (const x of o.discs) o.bakeShape(e, x); d.queue.submit([e.finish()]); for (const x of o.discs) o.turn(x, 0); return o;
   }
   /** One disc's fixed part: tables, ring slots, parameters. Lengths are divided by `unit` so that a hole's mass can be 1. */
@@ -47,7 +47,7 @@ export class Objects {
     for (let k = 0; k < 1024; k++) { for (let c = 0; c < 3; c++) row[4 * k + c] = half(colour[3 * k + c]); const t = k < 512 ? temp[511 - k] : temp[0]; row[4 * (1024 + k)] = half(t); }
     d.queue.writeTexture({ texture: this.table, origin: [0, 2 * i] }, row, { bytesPerRow: 8192, rowsPerImage: 2 }, [1024, 2]);
     // Rows of the flow maps: from the inner edge, but no further in than five powers of e (nearer views move the window).
-    const top = Math.log(1.32), low = Math.max(Math.log(P.rin * .9 / P.rd), j.low ?? -99), span = top - low;
+    const top = Math.log(j.high ?? 1.32), low = Math.max(Math.log(P.rin * .9 / P.rd), j.low ?? -99), span = top - low;
     return { i, j, P, unit, low, span, uni: [0, 1, 2].map(() => d.createBuffer({ size: 64, usage: F.UNIFORM | F.COPY_DST })), rings: [1, 4].map(() => null), steep: 0, cam: j.cam };
   }
   uniforms(x, k, first) { const { P } = x, mul = k ? 4 : 1; return Float32Array.of(x.low, x.span, this.cols, this.flowRows, mul, first, x.j.seed, k, P.rd, P.shock, P.bulge, P.phi_i, P.r_i, P.warp, P.warp_ph, x.j.span / this.loopDims[0]); }
@@ -59,14 +59,15 @@ export class Objects {
   }
   /** The disc's clock. Ring phases are kept in double precision here, so any time works. Returns the table for one page. */
   rings(x, t, k) {
-    const mul = k ? 4 : 1, w = .5 / mul, nf = this.loopDims[0], first = Math.floor((x.low - .04) / w) - 1, n = Math.ceil((x.low + x.span) / w) + 2 - first, a = new Float32Array(4 * n), om = x.P.gm * x.P.rd ** -1.5, sd = k ? 50 : 0;
+    const mul = [1, 4, 17][k], w = .5 / mul, nf = this.loopDims[0], first = Math.floor((x.low - .04) / w) - 1, n = Math.ceil((x.low + x.span) / w) + 2 - first, a = new Float32Array(4 * n), om = x.P.gm * x.P.rd ** -1.5, sd = [0, 50, 90][k];
     for (let q = 0; q < n; q++) {
       const id = first + q, turns = om * Math.exp(-1.5 * id * w) * t / TAU + 32 * rnd(id, mul, 7, x.j.seed + sd), c = turns / x.j.span, f = (c - Math.floor(c)) * nf, i = Math.min(Math.floor(f), nf - 1), off = rnd(id, mul, 9, x.j.seed + sd) - ((mul - 1) * turns) % 1;
-      a.set([i, (i + 1) % nf, f - i, off + (dimsShift(this) )], 4 * q);
+      a.set([i, (i + 1) % nf, f - i, off + (k < 2 ? dimsShift(this) : 0)], 4 * q);
     }
     return { a, first };
   }
-  turn(x, t) { x.t = t; for (const k of [0, 1]) { const { a, first } = this.rings(x, t, k); if (!x.rings[k] || x.rings[k].size < a.byteLength) x.rings[k] = buffer(this.d, a, F.STORAGE); else this.d.queue.writeBuffer(x.rings[k], 0, a); this.d.queue.writeBuffer(x.uni[k], 0, this.uniforms(x, k, first)); } x.groups = null; }
+  turn(x, t) { x.t = t; for (const k of [0, 1]) { const { a, first } = this.rings(x, t, k); if (!x.rings[k] || x.rings[k].size < a.byteLength) x.rings[k] = buffer(this.d, a, F.STORAGE); else this.d.queue.writeBuffer(x.rings[k], 0, a); this.d.queue.writeBuffer(x.uni[k], 0, this.uniforms(x, k, first)); } x.groups = null;
+    const { a, first } = this.rings(x, t, 2); x.fine0 = first; x.fineRow = 0; for (let q = 0; q < x.i; q++) x.fineRow += this.discs[q].fineN; x.fineN = a.length / 4; if (x.fineRow + x.fineN > 4096) throw Error('rings'); this.d.queue.writeBuffer(this.fine, 16 * x.fineRow, a); }
   /** Fill both pages of a disc's flow for its present time, with coarser levels. */
   bakeFlow(p, x) {
     const { d } = this, view = (page, m) => this.flow.createView({ dimension: '2d', baseArrayLayer: page, arrayLayerCount: 1, baseMipLevel: m, mipLevelCount: 1 });
@@ -77,8 +78,8 @@ export class Objects {
 
   /** Records. at: centre in scene units from the scene's origin; size: scene units a unit of the object. */
   layer(x, { at = [0, 0, 0], size = x.unit, X = [1, 0, 0], Y = [0, 1, 0], total = [0, 0, 0], spread = 0 } = {}) {
-    const { P, unit: u } = x, r = new Float32Array(4 * ROWS), w = TAU * 5.2 / 1;
-    r.set([...at.map(v => v / size), 1, ...X, size, ...Y, 1.25 * P.rd / u, ...total, spread, P.rd / u, P.rin / u, P.hr, P.tau, P.tex, P.heat, P.dtex, .26, P.lit, P.spot_T, P.line, x.t % TAU, x.i, 2 * x.i, 2 * x.i, x.steep, x.low, 1 / x.span, TAU / this.cols, 0, P.bh > 0 ? P.M / u : 0]); void w; return r;
+    const { P, unit: u } = x, r = new Float32Array(4 * ROWS);
+    r.set([...at.map(v => v / size), 1, ...X, size, ...Y, 1.25 * P.rd / u, ...total, spread, P.rd / u, P.rin / u, P.hr, P.tau, P.tex, P.heat, P.dtex, .26, P.lit, P.spot_T, P.line, x.t % TAU, x.i, 2 * x.i, 2 * x.i, x.steep, x.low, 1 / x.span, TAU / this.cols, 0, P.bh > 0 ? P.M / u : 0, P.levels > 2 ? 1 : 0, 0, 0, P.phi_i, P.r_i / P.rd, P.spot_T > 0 && P.bulge > 0 ? 1 : 0, 0, x.fine0 ?? 0, x.fineRow ?? 0, x.j.span / this.loopDims[0], .5 / this.loopDims[2] + dimsShift(this)]); return r;
   }
   bricks({ at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
     const h = this.jet, r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => h.total[0] * colours[0][c] + h.total[1] * colours[1][c] + h.total[2] * colours[2][c] + h.total[3 + c] * tint[c]);
@@ -89,7 +90,7 @@ export class Objects {
     r.set([...at.map(v => v / size), 3, ...X, size, ...Y, 1.04 * s.most, ...g, s.mean / Math.sqrt(3), s.mean, s.least, s.most, .002, ...colours[0], 0, ...colours[1], 0, i, s.n, 0, 0]); return r;
   }
   /** cam: eye f r u pix w h. Which objects each tile of 16 pixels must look at is found here, nearest first. */
-  view(cam, records, { step = 1, cut = .004, cubic = 1, every = 1, steps = {} } = {}) {
+  view(cam, records, { step = 1, cut = .004, cubic = 1, dither = 1, every = 1, steps = {} } = {}) {
     const { d } = this, w = Math.ceil(cam.w / every), h = Math.ceil(cam.h / every), pix = cam.pix * every, tw = Math.ceil(w / 16), th = Math.ceil(h / 16), lists = Array.from({ length: tw * th }, () => []); void steps;
     const order = records.map((r, i) => { const rel = [0, 1, 2].map(k => r[k] * r[7] - cam.eye[k]), z = dot(rel, cam.f); return { i, z, rel, R: r[11] * r[7] }; }).sort((a, b) => a.z - b.z);
     for (const { i, z, rel, R } of order) {
@@ -101,11 +102,11 @@ export class Objects {
     const jobs = []; lists.forEach((l, t) => { for (let k = 0; k < l.length || k === 0 && false; k += 6) jobs.push([t % tw, Math.floor(t / tw), l.slice(k, k + 6), k]); });
     const a = new Uint32Array(8 * Math.max(1, jobs.length)); jobs.forEach(([x, y, l, k], q) => { a.set([x | y << 12 | (k ? 1 << 31 : 0), l.length, ...l], 8 * q); });
     const all = new Float32Array(4 * ROWS * records.length); records.forEach((r, i) => all.set(r, 4 * ROWS * i));
-    const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, records.length, step, cut, cubic, 1);
+    const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, records.length, step, cut, cubic, dither);
     if (!this.out || this.outN !== w * h) { this.out?.destroy(); this.out = d.createBuffer({ size: 32 * w * h, usage: F.STORAGE | F.COPY_SRC | F.COPY_DST }); this.outN = w * h; this.bind = null; }
     for (const [k, v] of [['rec', all], ['tiles', a]]) if (!this[k] || this[k].size < v.byteLength) { this[k] = buffer(d, v, F.STORAGE); this.bind = null; } else d.queue.writeBuffer(this[k], 0, v);
     d.queue.writeBuffer(this.frame, 0, f); this.jobs = jobs.length; this.size = [w, h];
-    this.bind ??= d.createBindGroup({ layout: this.pMarch.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), { buffer: this.tiles }, { buffer: this.out }].map((resource, binding) => ({ binding, resource })) });
+    this.bind ??= d.createBindGroup({ layout: this.pMarch.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), { buffer: this.tiles }, { buffer: this.out }, this.loop.createView({ dimension: '2d-array' }), { buffer: this.fine }].map((resource, binding) => ({ binding, resource })) });
   }
   march(p) { p.setPipeline(this.pMarch); p.setBindGroup(0, this.bind); for (let j = 0; j < this.jobs; j += 65535) p.dispatchWorkgroups(Math.min(65535, this.jobs - j), 1); }
   async read() { const { d } = this, r = d.createBuffer({ size: this.out.size, usage: F.MAP_READ | F.COPY_DST }), e = d.createCommandEncoder(); e.copyBufferToBuffer(this.out, 0, r, 0, r.size); d.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ); const a = new Float32Array(r.getMappedRange().slice(0)); r.destroy(); return a; }

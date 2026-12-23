@@ -1,6 +1,6 @@
 // node check.mjs DIR: reads DIR/jobs.json, draws each job in software WebGPU, writes DIR/<i>.f32 and <i>.json. Called by run.py.
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module';
-export const HERE = path.dirname(new URL(import.meta.url).pathname), SH = path.join(HERE, '../../../src/shaders/photometric/volume');
+export const HERE = path.dirname(new URL(import.meta.url).pathname), SH = process.env.OM_SHADERS ?? path.join(HERE, '../../../src/shaders/photometric/volume');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wgsl': 'text/plain', '.bin': 'application/octet-stream' };
 export const serve = port => new Promise(ok => { const s = http.createServer((q, r) => { const u = path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^\/+/, ''), f = u === 'march.wgsl' ? SH + '/object-march.wgsl' : u === 'bake.wgsl' ? SH + '/object-bake.wgsl' : path.join(HERE, u || 'timing.html'); if (!f.startsWith(HERE) && !f.startsWith(SH) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPE[path.extname(f)] ?? 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(port, '127.0.0.1', () => ok(s)); });
 if (process.argv[1] === new URL(import.meta.url).pathname) {

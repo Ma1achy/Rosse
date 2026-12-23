@@ -39,9 +39,7 @@ fn flow(@builtin(global_invocation_id) id: vec3u) {
   let lr = ob.row0 + (f32(id.y) + 0.5) / ob.rows * ob.span;
   let x = (f32(id.x) + 0.5) / ob.cols;
   let e = ob_ring(lr, x);
-  // Blue: how much the eddies fall over the step from 0.965 of the radius to here, for light that comes from the centre.
-  let fall = e.x - ob_ring(lr - 0.0356271781, x).x;
-  textureStore(ob_out, id.xy, vec4f((vec3f(e, fall) * 28.0 + 112.0) / 255.0, 1.0));
+  textureStore(ob_out, id.xy, vec4f((e * 28.0 + 112.0) / 255.0, 0.0, 1.0));
 }
 @compute @workgroup_size(8, 8)
 fn halve(@builtin(global_invocation_id) id: vec3u) {
@@ -74,13 +72,8 @@ fn ob_noise(p: vec3f, s: u32) -> f32 {
 }
 fn ob_smooth(a: f32, b: f32, x: f32) -> f32 { let t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 fn ob_wrap(a: f32) -> f32 { return a - 6.28318531 * floor(a / 6.28318531 + 0.5); }
-@compute @workgroup_size(8, 8)
-fn shape(@builtin(global_invocation_id) id: vec3u) {
-  let n = vec2f(textureDimensions(ob_shape));
-  if (any(vec2f(id.xy) >= n)) { return; }
-  let q = (vec2f(id.xy) + 0.5) / n;
-  let ph = ob_wrap(6.28318531 * q.x);
-  let x = 1.32 * q.y * q.y;
+struct ObShape { mid: f32, H: f32, sh: f32 }
+fn ob_shape_at(ph: f32, x: f32) -> ObShape {
   var u = 2.0 * (ph - 0.9 + 3.1 * log(x) + 0.30 * ob_noise(vec3f(3.1 * cos(ph), 3.1 * sin(ph), 5.0 * x), 301u)) / 6.28318531;
   u -= floor(u);
   let sh = ob.shock * ob_smooth(0.16, 0.8, x) * (exp(-u / 0.16) * ob_smooth(0.0, 0.07, u) + 0.10 * exp(-(1.0 - u) / 0.03));
@@ -90,7 +83,17 @@ fn shape(@builtin(global_invocation_id) id: vec3u) {
   let back = ob_wrap(d - 3.3) / 0.7;
   let m = ob.bulge * 0.35 * exp(-back * back) * ob_smooth(0.7, 1.0, x);
   let H = (1.0 + 0.45 * sh + g + m) * sqrt(max(1.0 - ob_smooth(0.90, 1.15, x), 0.06));
-  let off = (x * ob.rd - ob.r_i) / (0.085 * ob.rd);
-  let imp = exp(-(d / 0.34) * (d / 0.34) * select(0.45, 9.0, d < 0.0) - off * off);
-  textureStore(ob_shape, id.xy, vec4f(ob.warp * x * sqrt(x) * sin(ph - ob.warp_ph), H, sh, imp));
+  return ObShape(ob.warp * x * sqrt(x) * sin(ph - ob.warp_ph), H, sh);
+}
+@compute @workgroup_size(8, 8)
+fn shape(@builtin(global_invocation_id) id: vec3u) {
+  let n = vec2f(textureDimensions(ob_shape));
+  if (any(vec2f(id.xy) >= n)) { return; }
+  let q = (vec2f(id.xy) + 0.5) / n;
+  let ph = ob_wrap(6.28318531 * q.x);
+  let x = 1.32 * q.y * q.y;
+  let S = ob_shape_at(ph, x);
+  let I = ob_shape_at(ph, 0.965 * x);
+  // Last: how much the surface rises over the step from 0.965 of the radius, for light from the centre.
+  textureStore(ob_shape, id.xy, vec4f(S.mid, S.H, S.sh, 7.0 * clamp(S.H / (I.H * 0.96071) - 1.045, -0.1, 0.12)));
 }
