@@ -19,7 +19,7 @@ True-colour pictures: ten bands of light, one exposure, lens glare of 4.5 % and 
 | [asteroids](asteroids.png), [asteroids-own-exposure](asteroids-own-exposure.png) | Classes S, C, X, V, E, D, A. First at one exposure, so the true difference in darkness shows; then each at its own. |
 | [cheap-setting](cheap-setting.png) | Four rocks a pixel against all eight, and the difference 30 times. |
 
-Linear light (ten bands a pixel, 100 MB a globe) is too large to store here; `finals.sh` makes it again, bit for bit, from the seed.
+Linear light (ten bands a pixel, 100 MB a globe) is too large to store here; `finals.sh` makes it again from the seed.
 
 `rounds/` holds sheets from each round, first to last.
 
