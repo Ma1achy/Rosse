@@ -156,7 +156,7 @@ POLES = [np.array([-.13, .62, .77]) / np.linalg.norm([-.13, .62, .77]), np.array
 def surface_shift(m, R, on, spin):
     """g for a surface at rest or turning rigidly (spin = m.surface_omega): 1/(u^t (p_t + Omega L))."""
     y = R.y[on]; w = getattr(m, 'surface_omega', 0.); L = y[:, 1] * y[:, 6] - y[:, 2] * y[:, 5]; r = np.linalg.norm(y[:, 1:4], axis=1); z = y[:, 3] / r
-    ut = np.array([(lambda g: (-(g[0] + 2 * g[1] * w + g[2] * w * w).real)**-.5)(m.cov(a, b)) for a, b in zip(np.round(r, 2), np.round(z, 2))]); return 1 / (ut * (y[:, 4] + w * L))
+    ut = np.array([(lambda g: (-(g[0] + 2 * g[1] * w + g[2] * w * w).real)**-.5)(m.cov(a, b)) for a, b in zip(r, np.clip(z, -.99999, .99999))]); return 1 / (ut * (y[:, 4] + w * L))
 
 
 def view(m, disc, sky, nx=1000, ny=600, half=22., r=50., inc=80., look=(0., 0.), frame='static', tol=1e-6, nh=3, dirs=None, surface=None, stars=1.6,

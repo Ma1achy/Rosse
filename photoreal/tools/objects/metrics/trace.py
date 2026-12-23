@@ -121,6 +121,20 @@ def ray(kind, P, tab, y0, opt, hits, path):
                 d = (r1 - opt[2]) * r1 / (kh[6, 1] * yh[1] + kh[6, 2] * yh[2] + kh[6, 3] * yh[3]); hh -= d
                 if abs(d) < 1e-10 * abs(h): break
             y1[:] = yh; k[6] = kh[6]; r1 = opt[2] * (1 + 1e-12)
+        if opt[6] > 0 and r1 < opt[6] * (1 + opt[7] * (y1[3] / r1)**2):  # land on the star's surface: false position (Illinois)
+            kh[0] = k[0]; a, b = 0., h; fa = rho - opt[6] * (1 + opt[7] * (y[3] / rho)**2); fb = r1 - opt[6] * (1 + opt[7] * (y1[3] / r1)**2); side = 0
+            for _ in range(40):
+                hh = b - fb * (b - a) / (fb - fa); dp5(kind, P, tab, y, hh, kh, sg, yh, e); ev += 6; r2 = math.sqrt(yh[1]**2 + yh[2]**2 + yh[3]**2); f = r2 - opt[6] * (1 + opt[7] * (yh[3] / r2)**2)
+                if abs(f) < 1e-10 * r2: break
+                if f > 0:
+                    a, fa = hh, f
+                    if side == 1: fb *= .5
+                    side = 1
+                else:
+                    b, fb = hh, f
+                    if side == -1: fa *= .5
+                    side = -1
+            return SURFACE, yh, n, ev, sg, near
         y[:] = y1; k[0] = k[6]; rho = r1; near = min(near, rho); v = math.sqrt(k[0, 1]**2 + k[0, 2]**2 + k[0, 3]**2)
         if path.shape[0] > n: path[n, :8] = y
         vr = k[0, 1] * y[1] + k[0, 2] * y[2] + k[0, 3] * y[3]

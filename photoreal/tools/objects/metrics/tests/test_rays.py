@@ -157,6 +157,11 @@ class Fast(unittest.TestCase):
     def test_baked_table(self):  # a 32 x 8 table of the seven functions stands in for a metric that does not separate
         m = S.krz(.6, .6, 0, 0, .3, 0); Y, R = fan(m, n=300); B = T.trace(S.bake(m, 32, 8, rmin=1.83), Y, 1e-8); compare(self, R, B, 2e-5, 300)
 
+    def test_star_surface(self):  # hits land on the surface, and the apparent radius is R/sqrt(1 - 2/R)
+        m = S.schwarzschild(); R0 = 5.; r = 1e4; x = T.place(m, r, 1.2); b = R0 / math.sqrt(1 - 2 / R0)
+        d = lambda b: [[-math.sqrt(1 - (b / r)**2), 0, b / r]]; f = lambda b: T.trace(m, T.launch(m, x, d(b * math.sqrt(1 / (1 - 2 / r)) * (1 - 2 / r))), 1e-10, surface=(R0, 0))
+        h = f(b * (1 - 1e-4)); self.assertEqual(h.status[0], T.SURFACE); self.assertAlmostEqual(np.linalg.norm(h.y[0, 1:4]), R0, delta=1e-8); self.assertEqual(f(b * (1 + 1e-3)).status[0], T.ESCAPED)
+
     def test_gas_on_a_ring(self):  # g from (p, u) alone against the closed Kerr form
         m = S.kerr(.9); x = T.place(m, 1e4, 1.); d = T.image_dirs(40, 24, 15., 1e4).reshape(-1, 3); R = T.trace(m, T.launch(m, x, d), 1e-9, disc=(3., 20.)); H = R.hits[:, 0]; ok = H[:, 0] > 0
         r, lam = H[ok, 0], -H[ok, 4] / -H[ok, 3]; w, ut, *_ = np.array([O.circular(m, v) for v in r]).T; g = 1 / (ut * (H[ok, 3] + w * H[ok, 4]))

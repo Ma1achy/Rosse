@@ -54,8 +54,8 @@ def neutron(sky):
         m = S.quasi_kerr(a, eps) if (a or eps) else S.schwarzschild(); m.surface_omega = w
         if (R, a) == (4.5, 0): m = S.minkowski()
         I, r = D.view(m, None, sky, W, H, r=60., inc=75., half=14., surface=(R, ob))
-        t = f'Star radius {R:g} M, a = {a:g}, quadrupole {eps:g}' if m.P[2] or m.kind else 'The same star, 4.5 M, without gravity'
-        ims.append(D.label(D.tone(I, .35), t, 'grid every 15 degrees; more than half the surface shows' + (', turning side blue' if w else '') if m.P[2] or m.kind else 'grid every 15 degrees; exactly half shows'))
+        t = f'Star radius {R:g} M, a = {a:g}, quadrupole {eps:g}' if m.name != 'Minkowski' else 'The same star, 4.5 M, without gravity'
+        ims.append(D.label(D.tone(I, .35), t, 'grid every 15 degrees; more than half the surface shows' + (', turning side blue' if w else '') if m.name != 'Minkowski' else 'grid every 15 degrees; exactly half shows'))
     save('8-neutron-star', ims)
 
 
@@ -69,11 +69,21 @@ def masses(sky):
     save('9-several-masses', ims)
 
 
+TM = 5 / 256 * 10.**4 / .25
+MERGER = [0., .9 * TM, .985 * TM, 1.2 * TM]
+
+
+def merger_frame(sky, k):
+    """One frame; slow (about 25 minutes on one core), so run the frames side by side: scenes.py merger_frame K"""
+    t = MERGER[k]; m = S.binary(d=10., mf=.952, af=.686, tmerge=TM, phase=.4); I, R = D.view(m, None, sky, W, H, r=50., inc=60., half=13., t=t + 50., tol=1e-5, ss=2)
+    np.save(f'{OUT}/merger{k}.npy', I.astype(np.float32)); print('merger', k, np.bincount(R.status), flush=True)
+
+
 def merger(sky):
-    ims = []; tm = 5 / 256 * 10.**4 / .25
-    for t in (0., .6 * tm, .9 * tm, .985 * tm, 1.1 * tm, 1.6 * tm):
-        m = S.binary(d=10., mf=.952, af=.686, tmerge=tm, phase=.4); d = S.binary_orbit(m.P, t)[0]
-        I, R = D.view(m, None, sky, W, H, r=50., inc=60., half=13., t=t + 50., tol=1e-5, ss=2); ims.append(D.label(D.tone(I, 1.6), f'Equal holes merging, t = {t:.0f} M, separation {d:.1f} M' if t < tm else f'Remnant, t = {t:.0f} M: Kerr a = 0.69', 'superposed holes; below 8 M the metric is only a sketch' if t < tm else 'the brief ringing after merger is left out')); print(np.bincount(R.status), flush=True)
+    ims = []
+    for k, t in enumerate(MERGER):
+        I = np.load(f'{OUT}/merger{k}.npy'); d = S.binary_orbit(S.binary(d=10., tmerge=TM).P, t)[0]
+        ims.append(D.label(D.tone(I, 1.6), f'Equal holes merging, t = {t:.0f} M, separation {d:.1f} M' if t < TM else f'Remnant, t = {t:.0f} M: Kerr a = 0.69', ('superposed holes' if d > 8 else 'superposed holes, closer than 8 M: only a sketch') if t < TM else 'the brief ringing after merger is left out'))
     save('10-merger', ims)
 
 
@@ -86,5 +96,6 @@ def changing(sky):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); s = D.Sky()
+    if sys.argv[1] == 'merger_frame': merger_frame(s, int(sys.argv[2])); sys.exit()
     if len(sys.argv) > 2: W = int(sys.argv[2]); H = W * 3 // 5; OUT += '/small'; os.makedirs(OUT, exist_ok=True)
     globals()[sys.argv[1]](s)
