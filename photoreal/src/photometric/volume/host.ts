@@ -27,7 +27,7 @@ import { localCavity } from '../subsystems/local-ism';
 import { SUN_POSITION } from '../milky-way';
 import type { VtPlace } from './placement';
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
-import { clusterPrims } from './cluster';
+import { clusterPrims, placeCluster } from './cluster';
 import { reviveGas } from './revive';
 
 /**
@@ -283,11 +283,7 @@ export class VtHost {
         list.push(...cloudPrims(layer.clouds,layer.params[4*(GAS_PARAM_VEC4-1)]!,cav?[...SUN_POSITION] as V3:null));
       }
       for(const q of clusters){
-        const c=transform(q.centre);
-        if(Math.min(gals.length-1,q.params![2]!)!==i)continue;
-        const e=Math.hypot(...q.hi.map((x,a)=>x-q.centre[a]!))/scale;
-        list.push({...q,centre:c,rows:q.rows!.map(r=>rotate(r).map(x=>x*scale)),params:[q.params![0]!*scale*scale,q.params![1]!,0,0],
-          lo:c.map(x=>x-e) as V3,hi:c.map(x=>x+e) as V3});
+        if(Math.min(gals.length-1,q.params![2]!)===i)list.push(placeCluster(q,place));
       }
       prims.push(list);
       const rows=vtFillRows({ctx,ism:inp.ism,halo:{strength:vol[3]??0,centre:hc,agn:vol[39]??0,
