@@ -1,0 +1,7 @@
+//! Growing, posing and drawing are apart: `Genome::one` grows, `Pose` and `Body::new` pose, `build` lays the feathers at the detail that the bird's size on screen asks for.
+use crate::{body::*, genome::*, m::*, parts::*, plumage::*, pose::*, wing};
+/// Mesh of a posed bird. detail 1 = arm's length; below 0.06 no body feathers are laid and region means stand in their place.
+pub fn build(g: &Genome, q: &Pose, detail: f32) -> (Mesh, Body) { let b = Body::new(g, q); let mut m = Mesh::default(); let far = detail < 0.06; let fine = if detail > 0.6 { 3 } else if detail > 0.1 { 2 } else { 1 }; skin(g, &b, far, &mut m, fine.min(2)); if !far { coat(g, &b, q, detail, &mut m); } for i in 0..2 { let w = &q.wing[i]; if g.t.arm_n < 1.0 { wing::flipper(g, &b, w, i, &mut m, fine.min(2)); } else if w.open < 0.12 { wing::shut(g, &b, i, detail, &mut m); } else { wing::spread(g, &b, w, i, detail, &mut m); } } wing::tail(g, &b, q, detail, &mut m); if detail > 0.02 { extras(g, &b, q, detail, &mut m); } bill(g, &b, q, &mut m, fine.min(2)); if detail > 0.05 { eyes(g, &b, q, &mut m, fine); } if detail > 0.02 { feet(g, &b, &mut m, fine.min(2)); } (m, b) }
+/// Detail for a bird whose trunk covers so many pixels: one body feather should show at least two pixels of itself (its bare share is 0.27 of its length).
+pub fn detail_for(g: &Genome, px_per_m: f32) -> f32 { let show = 0.27 * unit_len(g) * px_per_m; (show / 2.0).powi(2).min(1.0).max(0.004) }
+#[allow(dead_code)] fn _k(_: V) {}
