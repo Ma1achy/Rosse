@@ -8,22 +8,21 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 
 # Collecting area (m2), throughput with detector, core FWHM (arcsec), share of light in the wide wings; sky in mag/arcsec2 for I V B.
-TELESCOPES = {'hst': dict(area=4.0, through=.32, fwhm=.085, wings=.06, sky=(22.1, 22.5, 23.1), read=5.),
-              'vlt': dict(area=52., through=.40, fwhm=.75, wings=.08, sky=(19.8, 21.6, 22.6), read=4.)}
-WIDTH = (.25e-6 / .806e-6, .12e-6 / .536e-6, .08e-6 / .433e-6)   # fractional band width
+TELESCOPES = {'hst': dict(area=4.0, through=.32, fwhm=.085, wings=.06, sky=(22.1, 22.5, 23.1, 22.4), read=5.),
+              'vlt': dict(area=52., through=.40, fwhm=.75, wings=.08, sky=(19.8, 21.6, 22.6, 20.9), read=4.)}
+WIDTH = (.25e-6 / .806e-6, .12e-6 / .536e-6, .08e-6 / .433e-6, .0078e-6 / .658e-6)   # fractional band width
 
 
 def expose(nmgy, pixel_arcsec, telescope='hst', minutes=30., seed=1):
     """nMgy per pixel above the air to nMgy per pixel as measured, sky taken off."""
     t = TELESCOPES[telescope]; rng = np.random.default_rng(seed); out = np.empty_like(nmgy, dtype=np.float64)
-    for c in range(3):
+    for c in range(len(nmgy)):
         s = t['fwhm'] / 2.3548 / pixel_arcsec; a = nmgy[c].astype(np.float64)
         core = gaussian_filter(a, s) if s > .25 else a
         wide = .7 * gaussian_filter(a, max(6 * s, 1.5)) + .3 * gaussian_filter(a, max(40 * s, 8.))
         a = (1 - t['wings']) * core + t['wings'] * wide
-        # photons a second a m2 for 1 nMgy (3.631e-29 W/m2/Hz) over a band of fractional width w: f_nu w / h
-        rate = 3.631e-32 * 1e3 * 1e-0 * WIDTH[c] / 6.62607e-34 * t['area'] * t['through'] * 1e0
-        rate *= 1e-0 if False else 1.
+        # 1 nMgy is 3.631e-32 W/m2/Hz; photons a second a m2 over a band of fractional width w: f_nu w / h.
+        rate = 3.631e-32 * WIDTH[c] / 6.62607e-34 * t['area'] * t['through']
         sky = 10 ** (.4 * (22.5 - t['sky'][c])) * pixel_arcsec**2
         n = rate * minutes * 60
         electrons = rng.normal(0, 1, a.shape) * np.sqrt(np.maximum((a + sky) * n, 0) + t['read'] ** 2 * max(1, minutes / 10)) + a * n
@@ -36,8 +35,14 @@ def srgb(x):
     return np.where(x <= .0031308, 12.92 * x, 1.055 * x ** (1 / 2.4) - .055)
 
 
-# A 5500 K-like white: the light of a Sun-like star is neutral in I, V, B.
-WHITE = np.array([.74, .93, 1.45])
+# White: an average spiral's light comes out neutral in I, V, B, the usual choice for galaxy pictures.
+WHITE = np.array([.52, .90, 1.58])
+
+
+def with_line(img, share=.3):
+    """Three bands from four: H-alpha goes into red, a little into blue, so that ionised gas is pink."""
+    out = img[:3].copy(); out[0] += share * img[3]; out[2] += .12 * share * img[3]
+    return out
 
 
 def colour(img, white=WHITE, level=None, soft=8., sat=1.15):

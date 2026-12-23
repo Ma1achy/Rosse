@@ -1,7 +1,7 @@
 import { MILKY_WAY } from '../milky-way';
 import { DIG_FRACTION, DIG_HEIGHT_KPC } from '../physics/dust/gas-maps';
 import { reynoldsLayer } from '../physics/gas/reynolds';
-import { ALPHA_B, PC_CM, absorbedRate, nebularFraction, recombination, stromgrenPc, ionisingSite } from '../physics/gas/ionisation';
+import { ALPHA_B, HA_PER_PHOTON, PC_CM, absorbedRate, nebularFraction, recombination, stromgrenPc, ionisingSite } from '../physics/gas/ionisation';
 import { randF32 } from '../../rosse-core/rng';
 import { STREAM_PHOTO_KNOTS } from '../../rosse-core/streams';
 import { SplatArchetype, SplatComponent } from '../types';
@@ -21,11 +21,65 @@ import {
 } from './galaxy-field';
 import { emitStarClustersSubsystem, type ObRootDonor } from './star-clusters';
 import { SplatBufferWriter } from './writer';
+import type { Birth } from '../physics/young-stars';
+
+/**
+ * Diameter (pc) of a region that shines at `ha` erg/s in H-alpha: L = 10^37.1 erg/s (D / 30 pc)^3.04, regions of M51
+ * (search extract of the abstract; other galaxies give exponents 2.3 to 3.0). With masses M^-2 the counts follow by themselves: many small, few giant.
+ */
+export const regionDiameter = (ha: number) => 30 * (ha / 10 ** 37.1) ** (1 / 3.04);
+/** Photons of a group by its age over those at birth: hidden in its cloud for the first 2 Myr, gone with the O stars after 3. */
+const shining = (ageMyr: number) => smoothstep01(0, 2, ageMyr) * Math.exp(-Math.max(0, ageMyr - 3) / 1.7);
+
+/**
+ * The ionised regions as the youngest groups' own gas (physics/young-stars.ts), so they sit in the same nests, on the
+ * downstream side of the same lanes. A filled region under 3 Myr is a bright core in uneven parts; an older large one is a broken shell with the group inside
+ * (blob 3 Myr, shell 4 Myr, gone near 5 and later for the largest). What escapes lies round the brightest regions as a faint wide glow.
+ */
+function emitBirthRegions(writer: SplatBufferWriter, ctx: GalaxyStructureContext, count: number, light: number, activity: number) {
+  const gas = ctx.gas!, pc = 1000 * gas.kpcPerUnit, seed = ctx.params.seed >>> 0, rate = absorbedRate(gas, smoothstep01(0, .05, activity));
+  const u = (id: number, lane: number) => randF32(seed, STREAM_PHOTO_KNOTS, 400000 + id, lane);
+  const all = ctx.births!.map(b => ({ ...b, w: b.mass * shining(b.ageMyr) })).filter(b => b.w > 0).sort((a, b) => b.w - a.w);
+  const photons = all.reduce((s, b) => s + b.w, 0), ledger = gas.ionised = { photons: 0, diffuse: 0, ha: 0, hb: 0, hydrogen: 0 };
+  if (!photons) return;
+  const DIFFUSE = .3, glows = Math.min(48, Math.floor(count / 12), all.length), room = count - glows;
+  // Packets by rank until the room is used; the faintest regions share the light of those left out.
+  const parts: number[] = [];
+  for (let i = 0, used = 0; i < all.length && used < room; i++) { const n = Math.min(room - used, i < .04 * room ? 9 : i < .14 * room ? 3 : 1); parts.push(n); used += n; }
+  const drawn = all.slice(0, parts.length).reduce((s, b) => s + b.w, 0), bubbles: GalaxyStructureContext['superbubbles'] = [];
+  const emit = (b: Birth, x: number, y: number, z: number, pcSize: number, stretch: number, angle: number, share: number, dig: boolean, id: number) => {
+    const age = Math.min(b.ageMyr, 4), logAge = 6 + Math.log10(Math.max(1, age)), lum = light * share, q = rate * share, density = dig ? .2 : 20;
+    const line = recombination(q, density), logZ = Math.max(-1.3, .08 - .11 * Math.hypot(b.x, b.y)), fNeb = nebularFraction(q, lum, logAge, logZ);
+    ledger.photons += q; ledger.diffuse += dig ? q : 0; ledger.ha += line.ha; ledger.hb += line.hb; ledger.hydrogen += line.hydrogen;
+    const o = quatFromTangentAndNormal(Math.cos(angle), Math.sin(angle), 0), s = pcSize / pc;
+    writer.emit({ x, y, z, sx: s * stretch, sy: s / stretch, sz: dig ? 85 / pc : s / stretch, qx: o[0], qy: o[1], qz: o[2], qw: o[3], lum1e6Lsun: lum, u0: logAge, u1: logZ,
+      tauV0: 0, microDetail: dig ? .1 : 2.85, dustOrNeb: dig ? 1 : fNeb, clsId: 2, component: SplatComponent.CLUMP, archetype: SplatArchetype.HII_NEBULA, isDustExtinction: false, seedId: 50000 + id });
+  };
+  let slot = 0;
+  parts.forEach((n, i) => {
+    const b = all[i]!, share = (1 - DIFFUSE) * b.w / drawn, d = regionDiameter(rate * b.w / photons * HA_PER_PHOTON), r = d / 2, v = (l: number) => u(b.id, l);
+    const turn = 2 * Math.PI * v(0), shell = n > 3 && b.ageMyr > 2.6;
+    if (i < 160) bubbles.push({ parentRank: b.id, x: b.x, y: b.y, z: b.z, radius: .9 * r / pc, aspect: 1.2, angleRad: turn, harmA2: .15, harmP2: 7 * v(1), harmA3: .12, harmP3: 7 * v(2) });
+    if (ctx.anchors.length < 1600) ctx.anchors.push({ x: b.x, y: b.y, z: b.z, radius: r / pc, lum1e6Lsun: light * share, logAge: 6 + Math.log10(Math.max(1, b.ageMyr)), logZ: 0, kind: 2 });
+    // Uneven parts: each takes a share that spans a factor of ten.
+    const w = Array.from({ length: n }, (_, k) => 10 ** v(10 + k)), sum = w.reduce((a, c) => a + c, 0);
+    for (let k = 0; k < n; k++) {
+      const a = turn + 2 * Math.PI * (k + .7 * (v(30 + k) - .5)) / n, far = n === 1 ? 0 : shell ? r * (.75 + .35 * v(50 + k)) : r * .8 * Math.sqrt(v(50 + k)) * (k ? 1 : .2);
+      const size = n === 1 ? .42 * r : shell ? r * (.13 + .12 * v(70 + k)) : r * (.16 + .3 * v(70 + k));
+      emit(b, b.x + far * Math.cos(a) / pc, b.y + far * Math.sin(a) / pc, b.z, size, 1 + (shell ? .9 : .5) * v(90 + k), shell ? a + Math.PI / 2 : Math.PI * v(110 + k), share * w[k]! / sum, false, slot++);
+    }
+  });
+  const near = all.slice(0, glows), glow = near.reduce((s, b) => s + Math.sqrt(b.w), 0);
+  for (const b of near) emit(b, b.x, b.y, b.z, 90 + 190 * u(b.id, 130), 1 + .5 * u(b.id, 131), Math.PI * u(b.id, 132), DIFFUSE * Math.sqrt(b.w) / glow, true, slot++);
+  ctx.superbubbles = gas.frame.superbubbles = bubbles;
+}
 
 function emitIonisedGas(writer: SplatBufferWriter, ctx: GalaxyStructureContext, count: number,
   light: number, activity: number, exact: boolean, donors?: readonly ObRootDonor[]) {
   const gas = ctx.gas!;
   if (!gas.tables?.mH2 || !gas.sigma) return;
+  // The Milky Way keeps its own list, tied to its measured regions.
+  if (!exact && ctx.births?.length && gas.tables.profiles.ring === undefined) return emitBirthRegions(writer, ctx, count, light, activity);
   const pc = 1000 * gas.kpcPerUnit;
   // A standalone gas study (or hidden cluster layer) still needs
   // physical donors. Use the structure emitter without publishing stars.

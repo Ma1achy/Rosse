@@ -1,8 +1,8 @@
 """CPU march of one galaxy from the engine's own tables (export.ts): a picture in seconds where software WebGPU takes minutes.
 
-    python3 tools/galaxy-real/preview.py DIR ID OUT.npy [--incl 20] [--az 18] [--width 1600] [--height 1000] [--fov 34] [--bands opt] [--gamer lines|surfaces] [--nodust]
+    python3 tools/galaxy-real/preview.py DIR ID OUT.npy [--incl 20] [--az 18] [--width 1600] [--height 1000] [--fov 34] [--bands opt] [--nodust]
 
---fov: picture width in kpc. Writes linear light (3, h, w) in nMgy per pixel, before any telescope. Same laws as stellar-field.wgsl,
+--fov: picture width in kpc. Writes linear light (4, h, w: three bands and H-alpha alone through F658N) in nMgy per pixel, before any telescope. Same laws as stellar-field.wgsl,
 dust-density.wgsl, vt-sample.wgsl and dust-field.wgsl for one undistorted galaxy: absorption only (no scattered light), no named clouds,
 no bubble. Young groups and ionised regions are drawn one by one at the picture's own resolution, each behind the dust above it.
 """
@@ -81,7 +81,7 @@ def shear_at(turn, smax, r):
 
 
 @njit
-def gamer(field, octv, lut, turn, smax, x, y, z, r, fp, lines):
+def gamer(field, octv, lut, turn, smax, x, y, z, r, fp, sheets):
     """dust_field: the unit-mean multiplier at a footprint, all bands (0) and the first alone (1)."""
     top, ratio, sh, vert, core = field[0], field[1], field[2], field[3], field[5]
     drive, small = field[6], field[7]
@@ -103,7 +103,7 @@ def gamer(field, octv, lut, turn, smax, x, y, z, r, fp, lines):
             if b == 0 and r < drive:
                 ak *= 1 - smooth(1., 2., 1. / (max(small + (1 - small) * r / drive, .25) * f * top))
             w = 1 - smooth(.25, .5, fp * (1.2 if b else 1.) * stretch * f)
-            own = ((j ^ (j >> 1)) & 1) if lines else 0
+            own = ((j ^ (j >> 1)) & 1) if b >= sheets else 0
             if own: d1 += ak * ak; u1 += (1 - w * w) * ak * ak
             else: d0 += ak * ak; u0 += (1 - w * w) * ak * ak
             if w > 0:
@@ -119,7 +119,7 @@ def gamer(field, octv, lut, turn, smax, x, y, z, r, fp, lines):
             f *= ratio * octv[k, 9]
         if not seen: break
         z0 = s0 / math.sqrt(d0) / .27
-        if lines:
+        if b >= sheets:
             z1 = s1 / math.sqrt(d1) / .27
             zr = math.hypot(z0, z1); su = min(1., math.sqrt(.5 * (u0 / d0 + u1 / d1)))
         else:
@@ -165,7 +165,7 @@ def sheet(z, h, dz):
 
 
 @njit
-def spheroid(P, x, y, z, voxel, dz):
+def spheroid(P, barmap, x, y, z, voxel, dz):
     """Bulge, halo and bar densities (stellar-field.wgsl)."""
     cb, sb, barz, barw, re0, bflat, bn, boxy = P[0], P[1], P[2], P[3], P[4], P[5], P[6], P[7]
     u, v = x * cb + y * sb, -x * sb + y * cb
@@ -187,37 +187,18 @@ def spheroid(P, x, y, z, voxel, dz):
     bar = 0.
     major, minor = max(.04, barz), max(.025, barw); uu = abs(u) / major
     if uu < 1:
-        e = uu**2.7 + (abs(v) / minor) ** 2.7
-        if e < 1:
+        vv = abs(v) / major * 255
+        if vv < 254 and uu * 255 < 254:
+            i, j = int(uu * 255), int(vv); f, g = uu * 255 - i, vv - j
+            face = (barmap[j, i] * (1 - f) + barmap[j, i + 1] * f) * (1 - g) + (barmap[j + 1, i] * (1 - f) + barmap[j + 1, i + 1] * f) * g
             hz = (.72 + (.4 - .72) * boxy) * SECH2 * max(.01, P[11])
             lobe = .25 * major * boxy * math.tanh(min(10., R2 / (s * s))) * math.exp(-4 * uu * uu)
-            bar = (math.exp(-2.904 * max(e, 1e-12) ** .514403) - .0548) * .5 * (sheet(z - lobe / 2, hz, dz) + sheet(z + lobe / 2, hz, dz)) / (.65276 * major * minor)
+            bar = face / major**2 * .5 * (sheet(z - lobe / 2, hz, dz) + sheet(z + lobe / 2, hz, dz))
     return bulge, halo, bar
 
 
 @njit(parallel=True, fastmath=True)
-def disc_map(P, n, box, shape_x):
-    """stellar_disc_surface on n x n texels: stars over 1 Gyr, and of 100 Myr to 1 Gyr."""
-    out = np.zeros((n, n, 2)); arms = P[8]; count = int(math.ceil(arms)); m = max(arms, 1.)
-    for j in prange(n):
-        y = (j + .5) * 2 * box / n - box
-        for i in range(n):
-            x = (i + .5) * 2 * box / n - box; r = math.hypot(x, y)
-            u = min(254.999, r * 64); k = int(u); f = u - k; ang = math.atan2(y, x); ridge = 0.
-            a, b = 20 + 12 * k, 20 + 12 * (k + 1)
-            for q in range(count):
-                t = P[a + q] + f * (P[b + q] - P[a + q]); d = (t - ang) * .15915494 + .5; d -= math.floor(d)
-                ridge = max(ridge, math.exp(1.5 * (math.cos(6.283185 * min(abs(d - .5) * m, .5)) - 1)) * smooth(q, q + 1, arms))
-            u = min(max(r * 64 - .5, 0.), 254.999); k = int(u); f = u - k; a, b = 20 + 12 * k, 20 + 12 * (k + 1)
-            start = .12 + (P[2] - .12) * shape_x; live = min(1., arms) * smooth(.7 * start, start + .22, r)
-            for c in range(2):
-                w = P[a + 8 + c] + f * (P[b + 8 + c] - P[a + 8 + c]); deep = P[a + 10 + c] + f * (P[b + 10 + c] - P[a + 10 + c])
-                out[j, i, c] = math.exp(-r / .55) * w * (1 + (ridge / .367425 - 1) * deep * live)
-    return out
-
-
-@njit(parallel=True, fastmath=True)
-def march(P, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, loss, layers, smap, skirt, box, cam, w, h, pix, incl, dust, lines, hii, dig):
+def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, loss, layers, smap, half, skirt, box, cam, w, h, pix, incl, dust, sheets, hii, dig):
     img = np.zeros((3, h, w)); front = np.zeros((h, w)); total = np.zeros((h, w))
     ex, ey, ed = cam[0], cam[1], cam[2]
     r0, ln = gp[0], gp[1]; hthin = max(.01, P[11]); cosi = abs(ed[2]); reach = 5.2
@@ -242,14 +223,16 @@ def march(P, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, l
                 tc = t + step * (jitter if tau == 0. else .5)
                 x, y, z = px + tc * ed[0], py + tc * ed[1], pz + tc * ed[2]
                 r = math.hypot(x, y); dz = step * cosi + pix * math.sqrt(max(0., 1 - cosi * cosi))
-                bu, ha, ba = spheroid(P, x, y, z, max(pix, .5 * step), dz)
+                bu, ha, ba = spheroid(P, barmap, x, y, z, max(pix, .5 * step), dz)
                 j0 = light[0, 0] * bu + light[1, 0] * ha + light[2, 0] * ba
                 j1 = light[0, 1] * bu + light[1, 1] * ha + light[2, 1] * ba
                 j2 = light[0, 2] * bu + light[1, 2] * ha + light[2, 2] * ba
                 rho = 0.
                 if abs(z) < 1.2 and r < box * .98:
                     thick = math.exp(-r / .423) * sheet(z, 2.15 * SECH2 * hthin, dz) / (6.283185 * .423**2)
-                    plane(smap, x, y, box, s2); plane(layers, x, y, box, lay)
+                    s2[:] = 0.
+                    if abs(x) < half and abs(y) < half: plane(smap, x, y, half, s2)
+                    plane(layers, x, y, box, lay)
                     old = s2[0] * sheet(z - lay[1], .68 * SECH2 * hthin, dz); mid = s2[1] * sheet(z - lay[1], lay[3], dz)
                     plane(skirt, x, y, box, sk); yg = sk[0] * sheet(z - lay[0], lay[2], dz)
                     j0 += light[4, 0] * thick + light[3, 0] * old + light[6, 0] * mid + light[7, 0] * yg
@@ -265,10 +248,10 @@ def march(P, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, l
                             if abs(d) < 8 * hh[2] + 2 * gp[12]:
                                 bilinear(gmap, u, v, m)
                                 lh = sheet(d, hh[0] / .9068997, dz); lc = sheet(d, hh[1] / .9068997, dz); lw = sheet(d, hh[2] / .9068997, dz)
-                                edge = min(1., (1 - u) * 512)
+                                edge = min(1., (1 - u) * gmap.shape[0])
                                 lift = m[3] * math.exp(-abs(d) / gp[12]) / (2 * gp[12])
                                 if (m[0] + a[3]) * lh + m[1] * lc + m[2] * lw + lift > 1e-4:
-                                    full, first = gamer(field, octv, lut, turn, smax, x, y, d, r, pix, lines)
+                                    full, first = gamer(field, octv, lut, turn, smax, x, y, d, r, pix, sheets)
                                     calm = calm0 * math.exp(-loss * a[2])
                                     rho = (((m[0] + a[3]) * lh + m[1] * lc + lift) * full + m[2] * lw * (full + (first - full) * calm)) * edge
                                 g = dig * a[1] * math.exp(-abs(d) / gp[14]) / (2 * gp[14]) * edge
@@ -311,11 +294,11 @@ def camera(incl, az, pa=0.):
     return np.array([math.cos(p) * x + math.sin(p) * y, -math.sin(p) * x + math.cos(p) * y, d])
 
 
-def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', lines=True, dust=True, parts=None):
+def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, parts=None):
     M = g.meta; k = M['kpcPerUnit']; pix = fov / k / w; box = M['box']; cam = camera(incl, az)
     light = np.array(M['light'][bands]); kext = np.array(M['kExt'][bands]); P = g.get('pattern')
     young = g.get('young'); at = list(M['bands']).index(bands)
-    smap = disc_map(P, 2048, box, P[12])
+    smap = g.get('disc').copy()
     # the skirt (10 to 100 Myr) as a map; knots one by one
     n = 2048; t = 2 * box / n; skirt = np.zeros((n, n))
     old = young[young[:, 4] > 0]
@@ -326,24 +309,29 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', lines=True, 
     empty = np.zeros((2, 2, 4))
     gp = g.get('gasParams') if gas else np.zeros(1000)
     region = g.get('regions'); rl = g.get('regionLight')[:, at] if len(region) else np.zeros((0, 2, 3))
-    img, front, total = march(P, light, kext, gp, g.get('gasMap') if gas else empty, g.get('gasAux') if gas else empty,
+    img, front, total = march(P, g.get('bar').copy(), light, kext, gp, g.get('gasMap') if gas else empty, g.get('gasAux') if gas else empty,
         g.get('field') if gas else np.zeros(32), g.get('octaves') if gas else np.zeros((16, 13)), g.get('lut') if gas else np.zeros((4, 64, 64)),
         g.get('shear') if gas else np.zeros(16), M.get('shearMax', 1.), M.get('calm', 0.), M.get('calmLoss', 0.),
-        g.get('layers'), smap, skirt[:, :, None], box, cam, w, h, pix, incl, dust and gas, lines, np.zeros(3), 0.)
+        g.get('layers'), smap, M['discHalf'], skirt[:, :, None], box, cam, w, h, pix, incl, dust and gas, M.get('sheets', 0), np.zeros(3), 0.)
     img *= pix**2
     def project(p, s):
         side = np.where(p[:, 2] * -cam[2][2] > 0, .15, .85)
         return np.column_stack([w / 2 + p @ cam[0] / pix, h / 2 - p @ cam[1] / pix, s / pix, side])
     knots = young[young[:, 3] > 0]; kp = np.column_stack([knots[:, 0], knots[:, 1], np.zeros(len(knots))])
     img += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext)
+    line = np.zeros((h, w))
     if len(region):
-        img += lay_blobs(project(region[:, :3], np.cbrt(np.prod(region[:, 3:6], 1))), rl.sum(1), w, h, front, total, kext)
-    return img, front, total
+        at3 = project(region[:, :3], np.cbrt(np.prod(region[:, 3:6], 1)))
+        img += lay_blobs(at3, rl.sum(1), w, h, front, total, kext)
+        n = list(M['bands']).index('line') if 'line' in M['bands'] else None
+        # The line alone through F658N, as after taking the continuum off.
+        if n is not None: line = lay_blobs(at3, g.get('regionLight')[:, n, 1], w, h, front, total, np.array(M['kExt']['line']))[0]
+    return img, line, total
 
 
 if __name__ == '__main__':
     q = argparse.ArgumentParser(); q.add_argument('folder'); q.add_argument('id'); q.add_argument('out')
-    for name, d in dict(incl=20., az=18., width=1600, height=1000, fov=34., bands='opt', gamer='lines').items(): q.add_argument('--' + name, type=type(d), default=d)
+    for name, d in dict(incl=20., az=18., width=1600, height=1000, fov=34., bands='opt').items(): q.add_argument('--' + name, type=type(d), default=d)
     q.add_argument('--nodust', action='store_true'); o = q.parse_args(); t = time.time()
-    img, front, total = draw(Galaxy(o.folder, o.id), o.incl, o.az, o.width, o.height, o.fov, o.bands, o.gamer == 'lines', not o.nodust)
-    np.save(o.out, img.astype(np.float32)); print(o.out, img.shape, 'sum', img.sum((1, 2)), 'mid tau', float(np.median(total)), f'{time.time() - t:.1f} s')
+    img, line, total = draw(Galaxy(o.folder, o.id), o.incl, o.az, o.width, o.height, o.fov, o.bands, not o.nodust)
+    np.save(o.out, np.concatenate([img, line[None]]).astype(np.float32)); print(o.out, img.shape, 'sum', img.sum((1, 2)), 'mid tau', float(np.median(total)), f'{time.time() - t:.1f} s')

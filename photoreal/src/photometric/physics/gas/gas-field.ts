@@ -12,6 +12,7 @@ import { atomicColumn, molecularColumn, type GasProfiles } from './profiles';
 import { dispersionHI, solveVertical, verticalPair } from './vertical';
 import { complexesAt, discStructure, holesAt, holeSetting, LANE_SIGMA, laneWidth, LOG_SIGMA, patchGain, STRUCTURE_RMS, SUN_COLUMN, structureAt, wanderWidth } from './disc-structure';
 import { featherSum, feathersAt, type Crossing } from './feathers';
+import { armState } from './arm-state';
 import { gamerNoise } from '../dust/gamer';
 import {
   buildGalaxyStructureContext, evalYoungMidplaneZ, evalSpiralKinematics,
@@ -247,7 +248,7 @@ export function ringParameters(ctx: GalaxyStructureContext, m: GalaxyPotential, 
   // advect a whole sheet. Corotation suppresses the reversal continuously.
   // Cull wavelets once per radius, before evaluating all 64 azimuths.
   const local = { ...ctx, flocWavelets: ctx.flocWavelets.filter(w => Math.abs(sceneR - w.r0) <= 3.8 * w.sigR) };
-  const centres = ctx.arms.map((_, k) => spiralArmAngleAtR(ctx, k, sceneR, phase));
+  const centres = ctx.arms.map((_, k) => spiralArmAngleAtR(ctx, k, sceneR, phase)), states = ctx.arms.map((_, k) => armState(ctx, k, r));
   const compression = mach * mach / (1 + mach * mach);
   // MW two-phase arm cycle (Kim, Kim & Ostriker 2008, arXiv:0804.0139
   // §6, SU2). In steady flow 14% residence time puts 14% of the
@@ -265,7 +266,7 @@ export function ringParameters(ctx: GalaxyStructureContext, m: GalaxyPotential, 
   // Clusters that open the holes formed in the arm and have drifted on.
   const holes = holeSetting(g.sigmaH2(r) * 1e9 / g.masses.depletion, dispersionHI(r / g.r25) / m.sample('nuZ', r));
   const feathers = [...feathersAt(ctx, m, r, activity * barGate, cell), ...barFeathers(ctx, flow, sceneR, r, cell, !!g.ring)];
-  return { holes, feathers, sceneR, arms, sin, response, phase, drift, activity, ring, oval, barGate, local, centres, compression, capture, direction, structure, lane, wander, cell };
+  return { holes, feathers, sceneR, arms, sin, response, phase, drift, activity, ring, oval, barGate, local, centres, states, compression, capture, direction, structure, lane, wander, cell };
 }
 
 /** Share of the spiral patches' spread left inside a bar (a quarter, assumed), rising over its outer half. */
@@ -273,7 +274,7 @@ export const barCalm = (ctx: GalaxyStructureContext, sceneR: number) =>
   1 - .75 * ctx.wBar * (1 - smoothstep01(.4, .85, sceneR / Math.max(ctx.params.barLen, p.barMinimum)));
 
 export function ringWeights(ctx: GalaxyStructureContext, m: GalaxyPotential, g: GasProfiles, r: number, flow: BarFlow | null, n = bins, offset = 0) {
-  const { sceneR, arms, sin, response, drift, activity, ring, oval, barGate, local, centres, compression, capture, direction, structure, lane: width, wander, cell, holes, feathers } =
+  const { sceneR, arms, sin, response, drift, activity, ring, oval, barGate, local, centres, states, compression, capture, direction, structure, lane: width, wander, cell, holes, feathers } =
     ringParameters(ctx, m, g, r, n, flow);
   const W = new Float64Array(n), HI = new Float64Array(n), H2 = new Float64Array(n), lanes = new Float64Array(n), fragments = new Float64Array(n);
   const patch = new Float64Array(n), gates = new Float64Array(n), near = new Float64Array(n), hole = new Float64Array(n), patchy = new Float64Array(n);
@@ -286,17 +287,18 @@ export function ringWeights(ctx: GalaxyStructureContext, m: GalaxyPotential, g: 
     gates[i] = calm * gate;
     near[i] = gate;
     let shock = 0, norm = 0, lane = 0, born = 0;
-    for (const centre of centres) {
+    for (const [k, centre] of centres.entries()) {
+      const { gain, width: broad } = states[k]!;
       const d = wandered - centre;
       const offset = d - turn * Math.round(d / turn);
       const u = (offset * direction % bins + bins) % bins;
       const j = Math.floor(u), a = response.profile[j]!;
       const w = gaussian(offset * arms / 1.35);
       norm += w;
-      shock += w * (a + (u - j) * (response.profile[(j + 1) % bins]! - a));
-      lane += gaussian(r * sin * offset / width);
+      shock += w * (1 + gain * (a + (u - j) * (response.profile[(j + 1) % bins]! - a) - 1));
+      lane += gain * gaussian(r * sin * offset / (width * broad));
       const aged = d - .5 * drift;
-      born += gaussian(r * sin * (aged - turn * Math.round(aged / turn)) / (2.5 * width));
+      born += gain * gaussian(r * sin * (aged - turn * Math.round(aged / turn)) / (2.5 * width));
     }
     // The response table is already a function of the Mach number;
     // scaling it again by a compression factor counted it twice.

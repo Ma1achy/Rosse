@@ -10,8 +10,10 @@ import { compileBandLut } from '../../src/photometric/spectra';
 import { buildGasMaps } from '../../src/photometric/physics/dust/gas-maps';
 import { vtDustField, calmLoss } from '../../src/photometric/volume/fill-tables';
 import { VT_CALM } from '../../src/photometric/volume/sample-twin';
-import { GAMER_BAND, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OFFSETS, GAMER_ROTATIONS, gamerLut } from '../../src/photometric/physics/dust/gamer';
+import { GAMER_BAND, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OFFSETS, GAMER_ROTATIONS, GAMER_SHEETS, gamerLut } from '../../src/photometric/physics/dust/gamer';
 import { stellarPattern } from '../../src/photometric/stellar-volume';
+import { discSurface } from '../../src/photometric/physics/stellar-disc';
+import { barShape, BAR_Q } from '../../src/photometric/physics/stellar-bar';
 import { starLayers } from '../../src/photometric/physics/stellar-layers';
 import { youngSources, youngClass, half } from '../../src/photometric/volume/young-map';
 import { RADIATIVE_SPLAT_3D_FLOATS as STRIDE, SplatComponent, Word, metaArchetype, metaComponent } from '../../src/photometric/generated/abi';
@@ -20,6 +22,7 @@ import { SplatArchetype, VolumeKind, type ObsState, type ProceduralGalaxyParams 
 
 export const BAND_SETS: Record<string, [string, string, string]> = {
   opt: ['hst.acs.f814w', 'hst.acs.f555w', 'hst.acs.f435w'],
+  line: ['hst.acs.f658n', 'hst.acs.f658n', 'hst.acs.f658n'],
   uv: ['hst.wfc3.f336w', 'galex.nuv', 'galex.fuv'],
 };
 const [out, jobFile] = process.argv.slice(-2) as [string, string];
@@ -35,13 +38,13 @@ function flux(lut: Float32Array, light: number, age: number, z: number) {
   return [HEAD, HEAD + NS].map((off) => [0, 1, 2].map((c) => light * [0, 1].reduce((s, j) => s + [0, 1].reduce((t, i) =>
     t + (j ? fb : 1 - fb) * (i ? fa : 1 - fa) * lut[4 * (off + (b + j) * NA + a + i) + c]!, 0), 0)));
 }
-for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; preset: string; params?: Partial<ProceduralGalaxyParams> }[]) {
+for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; preset: string; params?: Partial<ProceduralGalaxyParams>; map?: number }[]) {
   const t0 = Date.now(), base = defaultSessionState(1024, 1024, job.preset), params = { ...base.params, ...job.params } as ProceduralGalaxyParams;
   const cat = generateProceduralSplats(params), ctx = cat.structureCtx, gas = ctx.gas;
   const arrays: Record<string, { at: number; shape: number[] }> = {}, parts: Float32Array[] = [];
   let at = 0;
   const put = (name: string, a: ArrayLike<number>, shape: number[]) => { const f = Float32Array.from(a); arrays[name] = { at, shape }; parts.push(f); at += f.length; };
-  const luts = Object.fromEntries(Object.entries(BAND_SETS).map(([k, bandIds]) => [k, compileBandLut({ ...base.obs, surveyPreset: 'custom_bands', bandIds, presentMode: 2 } as ObsState)]));
+  const luts = Object.fromEntries(Object.entries(BAND_SETS).map(([k, bandIds]) => [k, compileBandLut({ ...base.obs, distanceMpc: 20, redshiftZ: 0, surveyPreset: 'custom_bands', bandIds, presentMode: 2 } as ObsState)]));
   const words = new Uint32Array(cat.splats.buffer, cat.splats.byteOffset, cat.splats.length), light: Record<string, number[][]> = {}, regions: number[] = [], places: number[] = [];
   for (const k in luts) light[k] = Array.from({ length: 8 }, () => [0, 0, 0]);
   let nRegions = 0;
@@ -64,16 +67,18 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
     for (const k in luts) flux(luts[k]!.lut, l, age, z)[0]!.forEach((v, c) => { light[k]![pop]![c]! += v; });
   }
   put('regions', places, [nRegions, 10]); put('regionLight', regions, [nRegions, Object.keys(luts).length, 2, 3]);
+  const meta: Record<string, unknown> = {};
   const box = 8, pattern = stellarPattern(ctx, box);
+  put('bar', Float32Array.from({ length: 256 * 256 }, (_, i) => barShape((i % 256) / 255, Math.floor(i / 256) / 255, params.barWidth ?? BAR_Q)), [256, 256]);
   put('pattern', pattern, [pattern.length]);
+  { const n = 1024, half = 4.6; meta.discHalf = half; put('disc', discSurface(ctx, pattern, n, half), [n, n, 2]); }
   const young = ctx.young ?? youngSources(cat.splats, cat.count, 0, 1, { rotation: [1, 0, 0, 0, 1, 0, 0, 0, 1], centre: [0, 0, 0], scale: 1 } as never);
   put('young', young, [young.length / 5, 5]);
   put('layers', starLayers(ctx, 256 * 256, (i) => [((i % 256) + .5) / 128 * box - box, (Math.floor(i / 256) + .5) / 128 * box - box]), [256, 256, 4]);
-  const meta: Record<string, unknown> = {};
   if (gas?.tables) {
-    const maps = buildGasMaps(gas, ctx), k = gas.kpcPerUnit;
-    put('gasParams', maps.params, [maps.params.length]); put('gasMap', maps.map, [512, 512, 4]); put('gasAux', maps.aux, [512, 512, 4]);
-    put('field', vtDustField(ctx, params, true, maps.params), [32]);
+    const size = job.map ?? 1024, maps = buildGasMaps(gas, ctx, size, size), k = gas.kpcPerUnit;
+    put('gasParams', maps.params, [maps.params.length]); put('gasMap', maps.map, [size, size, 4]); put('gasAux', maps.aux, [size, size, 4]);
+    put('field', vtDustField(ctx, params, true, maps.params), [32]); meta.sheets = GAMER_SHEETS;
     put('lut', gamerLut(GAMER_DEFAULTS).filter((_, i) => i % 4 === 0), [4, 64, 64]);
     put('octaves', GAMER_ROTATIONS.flatMap((r, i) => [...r, GAMER_LACUNARITY[i]!, ...GAMER_OFFSETS[i]!]), [GAMER_ROTATIONS.length, 13]);
     const shear = gas.tables.shear;
@@ -81,7 +86,7 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
     Object.assign(meta, { calm: VT_CALM, calmLoss: calmLoss(maps.params, k), band: GAMER_BAND });
   }
   writeFileSync(join(out, job.id + '.bin'), Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength))));
-  writeFileSync(join(out, job.id + '.json'), JSON.stringify({ job, params, kpcPerUnit: ctx.units.kpcPerUnit, winding: ctx.winding, box, distanceMpc: base.obs.distanceMpc, ...meta,
+  writeFileSync(join(out, job.id + '.json'), JSON.stringify({ job, params, kpcPerUnit: ctx.units.kpcPerUnit, winding: ctx.winding, box, distanceMpc: 20, ...meta,
     bands: BAND_SETS, kExt: Object.fromEntries(Object.entries(luts).map(([k, l]) => [k, l.kExt])), light, arrays }));
   console.log(job.id, cat.count, 'rows', nRegions, 'regions', young.length / 5, 'groups', ((Date.now() - t0) / 1000).toFixed(1), 's');
 }

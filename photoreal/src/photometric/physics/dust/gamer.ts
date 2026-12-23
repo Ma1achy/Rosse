@@ -83,6 +83,8 @@ export interface GamerParams {
   decay: number;
   /** Amplitude index, filament power and core floor of the first band (350 to 44 pc). */
   topNu: number; topAlpha: number; topFloor: number;
+  /** Bands, from the first, that peak on surfaces (one sum) and not on lines (two). Default GAMER_SHEETS. */
+  sheets?: number;
 }
 // Against Planck's dust column of Ophiuchus (GNILC, 140 pc), rms of ln column
 // at 1-2, 2-4 and 4-8 pc 0.09 0.11 0.14: these give 0.10 0.14 0.15 through a
@@ -96,6 +98,15 @@ export const gamerBandFloor = (g: GamerParams, b: number) => b ? g.floor : g.top
 export const gamerBandOf = (g: GamerParams, b: number): GamerParams => ({ ...g, alpha: gamerBandAlpha(g, b), floor: gamerBandFloor(g, b) });
 /** The octaves of a band that make each of its two sums. Both hold one of the two finest, so `gamerDrive` never empties one. */
 export const GAMER_PAIR = [[0, 3], [1, 2]] as const;
+/**
+ * How many bands, from the coarsest, use one sum. Lines at 350 to 44 pc show
+ * from outside as separate short dashes; surfaces seen from the side join into the long broken
+ * lanes of real discs, and the lines of the finer bands fray them. 0: two sums in every band.
+ */
+export const GAMER_SHEETS = 1;
+const ONE = [[0, 1, 2, 3]] as const;
+/** The octaves of band b that make each of its sums. */
+export const gamerSums = (g: Pick<GamerParams, 'sheets'>, b: number): readonly (readonly number[])[] => b < (g.sheets ?? GAMER_SHEETS) ? ONE : GAMER_PAIR;
 /** Octaves per GAMER band; GAMER_K / GAMER_BAND bands multiply. */
 export const GAMER_BAND = 4;
 export const GAMER_BANDS = 4;
@@ -145,14 +156,14 @@ export function gamerFrequencies(ratio: number) {
 }
 
 /** Amplitudes (broken power law, continuous at the break) and the full-spectrum standard deviation of s. */
-export function gamerSpectrum(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu'>, ratio: number) {
+export function gamerSpectrum(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu' | 'sheets'>, ratio: number) {
   const f = gamerFrequencies(ratio);
   const a = f.map((v, k) => k < GAMER_BAND ? v ** -g.topNu : v <= g.fBreak ? v ** -g.nu : g.fBreak ** -g.nu * (v / g.fBreak) ** -g.nuSmall);
   const total = Math.sqrt(a.reduce((s, v) => s + v * v, 0)) * GAMER_OCTAVE_RMS;
   // Each sum is standardised by its own sigma; band[k] is a_k / sigma of octave k's sum.
   const band = a.map((v, k) => {
-    const b = k - k % GAMER_BAND, own = GAMER_PAIR.find(pair => (pair as readonly number[]).includes(k - b))!;
-    return v / (Math.hypot(a[b + own[0]]!, a[b + own[1]]!) * GAMER_OCTAVE_RMS);
+    const b = k - k % GAMER_BAND, own = gamerSums(g, b / GAMER_BAND).find(sum => sum.includes(k - b))!;
+    return v / (Math.hypot(...own.map(j => a[b + j]!)) * GAMER_OCTAVE_RMS);
   });
   return { f, a, total, band };
 }
@@ -204,7 +215,8 @@ export function gamerSum(p: DustFieldParams, g: GamerParams, world: readonly [nu
   for (let b = 0; b < GAMER_BANDS; b++) {
     let square = 0, share = 0;
     const shift: number[] = [];
-    for (const pair of GAMER_PAIR) {
+    const sums = gamerSums(g, b);
+    for (const pair of sums) {
       let sum = 0, unresolved = 0, driven = 0, moved = 0;
       for (const j of pair) {
         const k = b * GAMER_BAND + j;
@@ -227,11 +239,11 @@ export function gamerSum(p: DustFieldParams, g: GamerParams, world: readonly [nu
         moved += m * n;
       }
       square += sum * sum / driven;
-      share += .5 * unresolved / driven;
+      share += unresolved / driven / sums.length;
       shift.push(moved / Math.sqrt(driven) / GAMER_OCTAVE_RMS * GAMER_WARP / f[b * GAMER_BAND]!);
     }
-    x += .36 * shift[0]! + .8 * shift[1]!;
-    y += .48 * shift[0]! - .6 * shift[1]!;
+    x += .36 * shift[0]! + .8 * (shift[1] ?? 0);
+    y += .48 * shift[0]! - .6 * (shift[1] ?? 0);
     zq += .8 * shift[0]!;
     out.push({ zr: Math.sqrt(square) / GAMER_OCTAVE_RMS, su: Math.min(1, Math.sqrt(share)) });
   }
@@ -243,16 +255,16 @@ export function gamerSum(p: DustFieldParams, g: GamerParams, world: readonly [nu
 export const gamerT = (r: number, g: GamerParams) => (g.floor * g.floor + r * r) ** (-0.5 * g.alpha);
 
 /**
- * G(r, sigma_u) = E[T(|(r, 0) + e|)], e two independent N(0, sigma_u^2). T is a
+ * G(r, sigma_u) = E[T(|(r, 0) + e|)], e two (`sums`: or one) independent N(0, sigma_u^2). T is a
  * sum of Gaussians, T = int s^(alpha/2 - 1) exp(-s (floor^2 + r^2)) ds / Gamma(alpha/2),
  * and each blurs in closed form, which leaves one smooth integral over ln s.
  */
-export function gamerG(r: number, su: number, g: GamerParams) {
+export function gamerG(r: number, su: number, g: GamerParams, sums = 2) {
   if (su < 1e-4) return gamerT(r, g);
   const a = g.alpha / 2, dt = .2; let sum = 0, unit = 0;
   for (let t = -20; t < Math.log(40) - 2 * Math.log(g.floor); t += dt) {
     const s = Math.exp(t), w = Math.exp(a * t - s * g.floor * g.floor), wide = 1 / (1 + 2 * s * su * su);
-    unit += w; sum += w * wide * Math.exp(-s * r * r * wide);
+    unit += w; sum += w * wide ** (sums / 2) * Math.exp(-s * r * r * wide);
   }
   // unit is Gamma(alpha/2) floor^-alpha, on the same nodes.
   return sum / unit * g.floor ** -g.alpha;
@@ -279,8 +291,8 @@ export const NR = 601, RG = ZG / (NR - 1) ** 2;
 const rowSigma = (j: number, n = LUT_N) => j / (n - 1);
 
 /** ln G on the |z_r| grid for every LUT row. */
-function gamerRows(g: GamerParams, n = LUT_N) {
-  return Array.from({ length: n }, (_, j) => Float64Array.from({ length: NR }, (_, i) => Math.log(gamerG(i * i * RG, rowSigma(j, n), g))));
+function gamerRows(g: GamerParams, sums: number, n = LUT_N) {
+  return Array.from({ length: n }, (_, j) => Float64Array.from({ length: NR }, (_, i) => Math.log(gamerG(i * i * RG, rowSigma(j, n), g, sums))));
 }
 const gridAt = (row: Float64Array, r: number) => {
   const x = Math.min(NR - 1, Math.sqrt(Math.abs(r) / RG)), i = Math.min(NR - 2, Math.floor(x));
@@ -363,7 +375,8 @@ export function gamerSumDensity(c: number[]) {
 
 /** Mass of |(z1, z2)| in each cell of the |z_r| grid, from the two sums' octave weights. */
 export function gamerLengthMass(sums: number[][]) {
-  const [p, q] = sums.map(gamerSumDensity) as [Float64Array, Float64Array], out = new Float64Array(NR), half = (NG - 1) / 2;
+  // One sum: the second is 0.
+  const p = gamerSumDensity(sums[0]!), q = sums[1] ? gamerSumDensity(sums[1]) : Float64Array.from({ length: NG }, (_, i) => i === (NG - 1) / 2 ? 1 / DG : 0), out = new Float64Array(NR), half = (NG - 1) / 2;
   // Both are even: fold to |z|. `below` is the mass of the second sum under a bound.
   const cum = new Float64Array(half + 2);
   for (let i = 0; i <= half; i++) cum[i + 1] = cum[i]! + (i ? 2 : 1) * q[half + i]! * DG;
@@ -388,16 +401,16 @@ export function gamerLengthMass(sums: number[][]) {
  * footprint whose sigma_u is that row's (bisection on the band's own
  * spectrum and lacunarities, unsheared frame: a stretch only rescales the footprint).
  */
-export function gamerWeights(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu'>, ratio: number, band: number, fp: number) {
+export function gamerWeights(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu' | 'sheets'>, ratio: number, band: number, fp: number) {
   const sp = gamerSpectrum(g, ratio); let unresolved = 0;
-  const sums = GAMER_PAIR.map(pair => pair.map(j => {
+  const parts = gamerSums(g, band), sums = parts.map(pair => pair.map(j => {
     const k = band * GAMER_BAND + j, w = gamerResolve(fp * sp.f[k]!), a = sp.band[k]! * GAMER_OCTAVE_RMS;
-    unresolved += .5 * (1 - w * w) * a * a;
+    unresolved += (1 - w * w) * a * a / parts.length;
     return w * sp.band[k]!;
   }));
   return { sums, su: Math.min(1, Math.sqrt(unresolved)) };
 }
-function gamerResolvedMass(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu'>, ratio: number, band: number, n = LUT_N) {
+function gamerResolvedMass(g: Pick<GamerParams, 'nu' | 'nuSmall' | 'fBreak' | 'topNu' | 'sheets'>, ratio: number, band: number, n = LUT_N) {
   return Array.from({ length: n }, (_, j) => {
     let lo = -9, hi = 4;
     for (let it = 0; it < 60; it++) { const mid = 0.5 * (lo + hi); if (gamerWeights(g, ratio, band, 10 ** mid).su < rowSigma(j, n)) lo = mid; else hi = mid; }
@@ -411,12 +424,12 @@ const tables = new Map<string, GamerTable>();
 const massCache = new Map<string, Float64Array[]>();
 /** g: one band's own transform (gamerBandOf). */
 export function gamerTable(g: GamerParams, ratio = 2, band = 0): GamerTable {
-  const dk = `${g.nu}|${g.nuSmall}|${g.fBreak}|${g.topNu}|${ratio}|${band}`, key = `${dk}|${g.alpha}|${g.floor}`;
+  const dk = `${g.nu}|${g.nuSmall}|${g.fBreak}|${g.topNu}|${ratio}|${band}|${gamerSums(g, band).length}`, key = `${dk}|${g.alpha}|${g.floor}`;
   const hit = tables.get(key);
   if (hit) return hit;
   let mass = massCache.get(dk);
   if (!mass) { mass = gamerResolvedMass(g, ratio, band, LUT_N); massCache.set(dk, mass); }
-  const rows = gamerRows(g);
+  const rows = gamerRows(g, gamerSums(g, band).length);
   const mean = Float64Array.from(rows, (row, j) => row.reduce((s, v, i) => s + mass![j]![i]! * Math.exp(v), 0));
   const t = { rows, mean, mass };
   tables.set(key, t);

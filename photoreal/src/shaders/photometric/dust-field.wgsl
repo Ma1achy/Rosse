@@ -241,8 +241,10 @@ fn gamer_drive(b: u32, r: f32, drive: vec2f, frequency: f32) -> f32 {
 // octaves (driven) divides it. Returns the pair's length and rms unresolved sigma.
 // Each sum is first standardised (gamer_unit).
 // Which of the two sums octave j belongs to, as a unit vector (no indexing by a variable: slow in registers).
-fn gamer_own(j: u32) -> vec2f { return select(vec2f(1.0, 0.0), vec2f(0.0, 1.0), ((j ^ (j >> 1u)) & 1u) != 0u); }
-fn gamer_unit(sums: vec2f, driven: vec2f, octave_rms: f32) -> vec2f { return sums * inverseSqrt(driven) / octave_rms; }
+// The first GAMER_SHEETS bands have one sum and peak on surfaces (gamer.ts GAMER_SHEETS): their second sum stays 0.
+const GAMER_SHEETS: u32 = 1u;
+fn gamer_own(b: u32, j: u32) -> vec2f { return select(vec2f(1.0, 0.0), vec2f(0.0, 1.0), b >= GAMER_SHEETS && ((j ^ (j >> 1u)) & 1u) != 0u); }
+fn gamer_unit(sums: vec2f, driven: vec2f, octave_rms: f32) -> vec2f { return sums * inverseSqrt(max(driven, vec2f(1e-20))) / octave_rms; }
 
 // Small strands run along the large ones they belong to. The finer bands are read
 // at a place shifted by the coarser bands' two sums, which squeezes them where the
@@ -257,7 +259,7 @@ const GAMER_SQUEEZE: f32 = 1.2;
 fn gamer_shift(z: vec2f, f0: f32) -> vec3f { return (z.x * vec3f(0.36, 0.48, 0.8) + z.y * vec3f(0.8, -0.6, 0.0)) * (GAMER_WARP / f0); }
 
 fn gamer_pair(z: vec2f, unresolved: vec2f, driven: vec2f) -> vec2f {
-  return vec2f(length(z), min(1.0, sqrt(0.5 * dot(unresolved, 1.0 / driven))));
+  return vec2f(length(z), min(1.0, sqrt(dot(unresolved, 1.0 / max(driven, vec2f(1e-20))) / select(1.0, 2.0, driven.y > 0.0))));
 }
 
 // Length of path one read stands for (scene units), 0 for a point. An octave of
@@ -307,7 +309,7 @@ fn gamer_band(rel: vec3f, world_xy: vec2f, r: f32, moved: vec3f, fp: vec2f, sh: 
   var resolved = vec2<bool>(false);
   for (var j = 0u; j < 4u; j++) {
     let k = 4u * b + j;
-    let own = gamer_own(j);
+    let own = gamer_own(b, j);
     let ak = u_dust_field.amp[b][j] * gamer_drive(b, r, u_dust_field.shape.zw, freq[j] * scale.x);
     driven += own * (ak * ak);
     let width = fp * max(dust_eddy_stretch(sh.y * age[j]), scale.w) * freq[j];

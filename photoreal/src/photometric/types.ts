@@ -202,6 +202,8 @@ export interface ProceduralGalaxyParams {
   warpAngleDeg?: number;
   /** m=1 azimuthal lopsidedness amplitude in [0, 0.7]. */
   lopsidedM1?: number;
+  /** Departures of the arms from even, alike spirals: 0 none, 1 (default) as measured, 2 doubled (physics/gas/arm-state.ts). */
+  asymmetry?: number;
   /** TNG50 kinetic-AGN inside-out star-formation quenching radius in h_R (0 = unquenched). */
   quenchRadius?: number;
   /** Central AGN point luminosity & bipolar ionization/dust cone strength in [0, 1]. */

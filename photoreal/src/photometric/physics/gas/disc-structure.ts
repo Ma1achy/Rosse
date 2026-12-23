@@ -31,8 +31,12 @@ const shiftTotal = Math.sqrt(STRUCTURE_PERIODS.reduce((s, _, k) => s + SHIFT_FAL
 export const LOG_GAIN = STRUCTURE_PERIODS.map((_, k) => LOG_FALL ** k / (logTotal * STRUCTURE_RMS));
 export const LOG_TOTAL = Math.sqrt(LOG_GAIN.reduce((s, g) => s + g * g, 0));
 export const SHIFT_GAIN = STRUCTURE_PERIODS.map((_, k) => SHIFT_FALL ** k / (shiftTotal * STRUCTURE_RMS));
-/** Spread of ln(column) this field adds to atomic and molecular gas. */
-export const LOG_SIGMA = { HI: .15, H2: .22 } as const;
+/**
+ * Spread of ln(column) this field adds to atomic and molecular gas, over 0.5 to 8 kpc. A column spectrum of slope -2.3 has
+ * nearly as much of its variance above 0.5 kpc as in the four octaves below it, whose spread is near 0.7 in molecular gas
+ * (fill-tables.ts, gamer.ts); at .22 the turbulent field alone was seen, as even small dashes over a smooth disc.
+ */
+export const LOG_SIGMA = { HI: .32, H2: .6 } as const;
 /** More of it along an arm's lane, which gathers into cloud complexes with gaps between them (assumed). */
 export const LANE_SIGMA = .65;
 
@@ -46,6 +50,9 @@ export const armScatter = (r: number) => Math.max(.04, .336 + .036 * (r - 8.15))
 const ARM_CORE = Math.SQRT1_2;
 export const laneWidth = (r: number) => ARM_CORE * armScatter(r);
 export const wanderWidth = (r: number) => Math.sqrt(1 - ARM_CORE ** 2) * armScatter(r);
+
+/** Bending of the pattern, kpc: over what length and how far (rms). Assumed. */
+export const STRUCTURE_BEND = { period: 2.6, reach: .45 } as const;
 
 export interface DiscStructure { twist: number; offset: readonly [number, number]; sun: number }
 export function discStructure(ctx: GalaxyStructureContext): DiscStructure {
@@ -77,7 +84,10 @@ const ridge = (n: number) => (RIDGE.mean - Math.abs(n + RIDGE.off)) * (STRUCTURE
  * than two cells a period are left out.
  */
 export function structureAt(s: DiscStructure, r: number, phi: number, cell: number) {
-  const angle = phi + s.twist * Math.log(r), x = r * Math.cos(angle), y = r * Math.sin(angle);
+  const angle = phi + s.twist * Math.log(r), x0 = r * Math.cos(angle), y0 = r * Math.sin(angle);
+  // Streaming bends the pattern over a few kpc, or its long lanes would run side by side like grooves.
+  const wx = x0 / STRUCTURE_BEND.period + s.offset[0], wy = y0 / STRUCTURE_BEND.period + s.offset[1], reach = STRUCTURE_BEND.reach * step(.5, 3, r) / STRUCTURE_RMS;
+  const x = x0 + reach * gamerNoise(wx, wy, 60.5), y = y0 + reach * gamerNoise(wx, wy, 61.5);
   let shift = 0, log = 0, kept = 0;
   for (const [k, period] of STRUCTURE_PERIODS.entries()) {
     const w = gamerResolve(.5 * cell * Math.hypot(1, STRUCTURE_TWIST) / period);

@@ -684,7 +684,7 @@ fn vt_dust_field(sys_row: u32, rel: vec3f, footprint: f32) -> vec2f {
     var resolved = false;
     for (var j = 0u; j < 4u; j++) {
       let k = 4u * b + j;
-      let own = gamer_own(j);
+      let own = gamer_own(b, j);
       let ak = amp_b[j] * gamer_drive(b, at.r, drive, freq[j] * scale.x);
       let w = gamer_resolve(fp * max(dust_eddy_stretch(at.shear.y * age[j]), scale.w) * freq[j]);
       driven += own * (ak * ak);
