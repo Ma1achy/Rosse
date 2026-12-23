@@ -15,7 +15,7 @@ pub struct Core {
     pub deep: f32, pub top: f32, pub base: f32,
     pub ice: f32, pub ice_top: f32, pub ice_thick: f32,
     pub low: f32, pub low_top: f32,
-    /// Share of ordinary weather pushed out here, for shallow and for deep cloud.
+    /// Share of the ordinary weather that is left here, deep and shallow: none in the core, all of it outside.
     pub calm: f32, pub shallow: f32,
     /// How heaped (rather than smooth) the deep cloud is, and the rain under it.
     pub heap: f32, pub rain: f32,
@@ -182,6 +182,6 @@ pub fn core(s: &Storm, d: V, radius: f64, tx: f32, hours: f64) -> Option<Core> {
         let c = soft(0.95 * n + 0.75 * hub - 0.42 * lane + 0.30 * smooth(0.65, 1.0, ex) - 0.02, 0.02) * (1.0 - smooth(1.05, 1.22, ex));
         o.low = 13.0 * c.min(1.5).powf(1.3); o.low_top = 0.75 + 0.7 * c.min(1.4) + 0.9 * hub * c.min(1.0);
     }
-    o.calm = 1.0 - smooth(9.0, 24.0, x); o.shallow = 1.0 - smooth(4.0, 11.0, x);
+    o.calm = smooth(9.0, 22.0, x); o.shallow = smooth(4.5, 11.0, x);
     Some(o)
 }

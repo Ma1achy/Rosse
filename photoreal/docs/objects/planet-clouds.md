@@ -1,6 +1,6 @@
 # Planet clouds and weather
 
-23 Dec 2026, second pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-2-images` (first pass: `cloud/planet-clouds-images`). Labels as in `COMMON.md`; OURS marks a choice of our own.
+23 Dec 2026, second pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-3-images` (earlier passes: `cloud/planet-clouds-2-images`, `cloud/planet-clouds-images`). **Third pass: section 10.** Labels as in `COMMON.md`; OURS marks a choice of our own.
 
 ## 1. In short
 
@@ -53,36 +53,37 @@ Second pass, three additions:
 - **Small eddies.** Before the simulated wind takes over, a point is carried back about ten hours through a swirling flow without sources, 620 to 135 km across, speed growing as the cube root of size. Strength 1.5 m/s at the largest is OURS.
 - **Squeeze.** The page stores how much the flow has compressed the pattern, so octaves too fine for a texel are dropped and counted.
 
-**Hurricanes** are smaller than the grid. They are placed where the simulated state allows: warm sea, moist middle air, little shear, 13 to 26 degrees from the equator. A Holland vortex is added to the wind, so nearby air winds in. The cloud of the core is drawn by rule. The best three places are taken, so there are always three: a simplification.
+**Hurricanes** are smaller than the grid. They are placed where the simulated state allows: warm sea, moist middle air, little shear, 13 to 26 degrees from the equator. A Holland vortex is added to the wind, so nearby air winds in. The cloud of the core is drawn by rule in the storm's own frame (`cyclone.rs`, section 10). The best three places are taken, so there are always three: a simplification.
 
 ## 4. From weather to cloud (`clouds.rs`)
 
 | Layer | Kind | Cause in the page | Pattern |
 |---|---|---|---|
-| Low | closed cells | strong inversion, sinking dry air above | cells of 17 and 34 km, thin at the rim, thinning to scattered cells over hundreds of km |
+| Low | closed cells | strong inversion, sinking dry air above | cells of 21 and 38 km; depth of water grows as the square of height, so centres are bright and rims thin; lumps of 5.5, 2.4 and 1.1 km on top |
+| Low | closed turning to open | the same sheet as it thins | the pattern turns inside out: rims fill, middles clear, corners stand tallest; cumulus is called to the rims |
 | Low | streets, open cells | cold air over warm water with wind | lines along the wind first, then rings of 32 km, cloud on the walls |
-| Low | cumulus | moist air near the ground | placed one by one in families 11, 5.2, 2.5 and 1.2 km apart; each a main heap and four lesser ones on one flat base; gathered along shower rims 42 km wide |
+| Low | cumulus | moist air near the ground | placed one by one in families 23, 11, 5.2, 2.5 and 1.2 km apart, every size within each; a main heap and four to seven lesser ones strung along the wind; small ones crowd round large ones; gathered in rows, shower rims 42 km wide and patches; each lives 20 minutes to 2.6 hours |
 | Deep | fronts | condensation along the path, moist middle air | sheets drawn out by the threads, with bursting cells at 13 km |
-| Deep | towers | simulated rain over warm ground | clusters under each storm, some pushing through the ice |
+| Deep | towers | simulated rain over warm ground | a cluster, the strongest through the ice, and a line of younger ones behind, each lower; carved from all sides; rain below |
 | Middle | altocumulus, altostratus | moist middle air near fronts; lee of ranges | patches rippled at 6 km across the shear |
-| Ice | anvils | each storm, 170 and 72 km apart | thick over the updraught, thin and combed at the rim, leaning downwind |
-| Ice | cirrus | moist high air | drawn out by the high wind at every size |
+| Ice | anvils | each storm, 170, 72 and 30 km apart | thick and rounded against the wind, thin and combed down it; other ice cleared round them |
+| Ice | cirrus | moist high air | true stretched noise along the high wind; near by, tufts with trails that bend as the crystals fall |
 
-- **Light is kept between levels.** Texture too fine for a texel enters as its mean light. Mean cloud albedo at 1.5, 6 and 24 km texels agrees within 8 % for five kinds of weather (tests). The first pass tested one kind; the new cases failed by up to 18 % and were corrected.
+- **Light is kept between levels.** Texture too fine for a texel enters as its mean light. Mean cloud albedo at 1.5, 6 and 24 km texels agrees within 7 % for five kinds of weather (tests). The first pass tested one kind; the new cases failed by up to 18 % and were corrected.
 - **Heaps.** The page stores how deep inside its own heap each column is. Within about 100 km, billows eat inward from that hull. The base is not moved, so all bases stand at one height. APPROXIMATE.
 - **Motion.** As before: a pattern is born each half life (24 h large, 6 h small), drifts with the wind, and is weighted by sin(pi age / life).
 
 **Compared with a real cloud map.** NASA's Blue Marble cloud mosaic (visible light, 10 km texels) was found in a public package and used for study only; it is not in the repository. `spectrum.py` measures both. The mosaic's grey is not calibrated albedo, so the comparison is of pattern, not of absolute light.
 
-| Latitude | Brightness at 10, 50, 90 %: mosaic / ours | Drawn out at 75-300 km (0 round, 1 lines): mosaic / ours | Slope of spectrum: mosaic / ours |
+| Latitude | Brightness at 10, 50, 90 %: mosaic / ours | Drawn out at 75-600 km (0 round, 1 lines): mosaic / ours | Slope of spectrum: mosaic / ours |
 |---|---|---|---|
-| 15 S - 15 N | .00 .11 .53 / .02 .11 .44 | .38 / .34-.38 | -1.4 / -2.0 |
-| 15 - 35 N | .00 .05 .47 / .01 .07 .33 | .40 / .34-.43 | -1.3 / -2.1 |
-| 35 - 15 S | .00 .12 .51 / .00 .11 .58 | .42-.52 / .34-.47 | -1.3 / -2.2 |
-| 35 - 60 N | .00 .18 .60 / .01 .07 .46 | .47 / .37-.42 | -1.5 / -2.3 |
-| 60 - 35 S | .02 .33 .62 / .01 .18 .65 | .49-.56 / .36-.40 | -1.3 / -2.2 |
+| 15 S - 15 N | .00 .11 .53 / .02 .11 .44 | .38-.39 / .33-.39 | -1.4 / -2.1 |
+| 15 - 35 N | .00 .05 .47 / .01 .07 .32 | .36-.41 / .34-.44 | -1.3 / -2.2 |
+| 35 - 15 S | .00 .12 .51 / .01 .11 .65 | .42-.55 / .44-.49 | -1.3 / -2.5 |
+| 35 - 60 N | .00 .18 .60 / .01 .07 .46 | .44-.47 / .41-.43 | -1.5 / -2.5 |
+| 60 - 35 S | .02 .33 .62 / .01 .18 .70 | .49-.56 / .42-.45 | -1.3 / -2.4 |
 
-Before this pass's threads the drawn-out numbers were .26-.40. Still wrong: too little fine texture between 40 and 200 km at every latitude, and too little cloud at 35-60 N.
+(Ours is measured at slightly larger scales, 94-786 km, because our map is coarser.) Before the threads the drawn-out numbers were .26-.40, so the shape of the weather now matches. Still wrong: too little fine texture between 40 and 1000 km at every latitude, made a little worse by the softer edges of round 7, and too little cloud at 35-60 N.
 
 ## 5. Light (`render.rs`)
 
@@ -106,8 +107,8 @@ Paths under `photoreal/src/`. M is `shaders/photometric/dust-volume-march.wgsl`.
 | Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
 |---|---|---|---|---|---|---|---|---|
 | Climate worker | `gcm.rs` here, native | WASM build; stage in the worker of `planet-kinds` | record, land map, seed | 6 fields x 9 levels x 18k columns x 17 times: 34 MB at 16 bits while working, dropped after | about 14 s a simulated day on one core (measured on a shared 2.1 GHz server, so rough), so about 6 minutes for a cold start of 26 days | planet over 20 px | land maps | 128 x 64, about a third of the time / 192 x 96, kept running |
-| Fine page | `weather.rs` | GPU compute version | history | 1024 x 512 x 16 channels x 16 bits = 16 MB | 4 levels x 24 steps x 192-384 history reads a texel; about 30 CPU seconds here at 1024 x 512 | over 20 px | climate | recompute a sixteenth a frame / only the seen side |
-| Column pages | `clouds.rs: column` | compute pass; page cache | fine page, land, seed, clock | 12 channels x 16 bits; four pages of 1024^2 = 100 MB; 10 channels at 8-16 bits about 60 MB | 60 to 200 noise reads a texel, once per texel and per minute of weather | over 20 px; finer pages under 1000 km | fine page | two pages / four, blended at the edges |
+| Fine page | `weather.rs` | GPU compute version | history | 1024 x 512 x 37 channels x 16 bits = 39 MB; the pictures use 2048 or 1536 wide | 4 levels x 24 steps x 192-384 history reads a texel; about 140 CPU seconds here at 1536 x 768 | over 20 px | climate | recompute a sixteenth a frame / only the seen side |
+| Column pages | `clouds.rs: column` | compute pass; page cache | fine page, land, seed, clock | 16 channels x 16 bits; four pages of 1024^2 = 134 MB; packed to 8-16 bits about 80 MB | 60 to 200 noise reads a texel, once per texel and per minute of weather | over 20 px; finer pages under 1000 km | fine page | two pages / four, blended at the edges |
 | Cloud primitive | march of prims (`shaders/photometric/volume/vt-sample.wgsl:678`), kinds 1-4 (`photometric/volume/layout.ts:62`) | a kind SKY: a shell whose density is read from pages | pages | 1 prim | see below | over 1 px | AIR prim of `planet-atmospheres` | fewer steps, reprojected / full |
 | Billow block | none | one repeating 128^3 texture, 4 channels at 8 bits | fixed seed | 8 MB | up to 6 reads a sample within 100 km | under 100 km | - | 3 octaves / 6 |
 | Star depth | light groups and shadow bricks (`vt-sample.wgsl:338, 350`) | a depth map toward the star for the seen area, two channels: distance and depth | star direction | 4 x 512^2 x 4 B = 4 MB | replaces most shadow reads | always | cloud prim | map only / map far, short march near |
@@ -117,21 +118,33 @@ Paths under `photoreal/src/`. M is `shaders/photometric/dust-volume-march.wgsl`.
 
 **No second tree, no separate renderer.** The shell is one primitive in the one march; pages are keyed by body and cell. No hard surface is needed.
 
-**Steps per ray in the reference** (counted at full picture size, only rays that meet the air; not timed)
+**Samples per ray** (counted; only rays that meet the air). A step reads one column; a shadow read is one too. Shadow reads are an upper bound.
 
-| View | Steps | In cloud | Shadow reads, upper bound |
-|---|---|---|---|
-| Globe | 41 | 12 | 100 |
-| Hurricane, 900 km | 45 | 10 | 132 |
-| Low orbit, low star | 52 | 8 | 116 |
-| From a plane | 284 | 45 | 548 |
-| Ground, noon / under a storm / sunset | 263 / 122 / 259 | 8 / 24 / 8 | 93 / 286 / 294 |
+| View | Full: steps, in cloud, shadow reads | Cheap: the same |
+|---|---|---|
+| Globe | 51, 18, 145 | not counted |
+| Low orbit, low star | 60, 11, 152 | 46, 6, 30 |
+| Hurricane, 900 km | 59, 15, 187 | not counted |
+| From a plane | 182, 8, 103 (half size; 242, 15, 181 at full size) | 131, 4, 19 |
+| Ground, noon / sunset | 445, 58, 701 / 329, 59, 1066 | not counted |
 
-A coarse table of lowest base and highest top per 16 x 16 texels lets rays leap over clear air. In one small test it cut steps from 356 to 75 with the same mean light (0.3 % apart).
+Counts rise with picture size, because near detail follows the pixel. The table's plane and low-orbit rows are at 800 pixels wide.
 
-At 3024 x 1890 (5.7 million pixels) that is 0.8 billion field reads for the globe and up to 4.7 billion from a plane: far too many for 60 frames a second. Needed: star depth from a map (removes most shadow reads), one pixel in 16 marched a frame with reprojection, and one march shared with the galaxy. That leaves about 15 to 100 million steps a frame, each one page read and, near the eye, up to 6 billow reads. This is a count, not a promise. For scale: a WebGL cloud layer of this family ran at 92-95 frames a second at 4K on an M3 Max with reprojection, and 31 without (READ).
+**The cheap setting** (`--cheap 1 --q 0.5`): steps twice as long, three to five shadow reads instead of seven to fourteen, and the depth beyond a point read from its column. On one CPU machine, with stored pages, it drew in 23 and 30 s against 143 and 153 s, but those full runs included making the pages, so that ratio is not a fair one. Mean light is **8 % too high from orbit and 13 % too high from the plane**, and it is grainier. The likely cause is that the short shadow march misses cloud; not proven. Correct this before use.
 
-**Twenty planets near.** Only worlds over 20 pixels need weather. Simulate one at a time; the others show the same climate means and column rules without history. Kept per planet after the run: one fine page, 16 MB, or 4 MB at half size. Disk: about 10 MB compressed is a guess.
+**Estimated GPU time at 3024 x 1890** (DERIVED from the counts; **not measured**). Assumed: 6 filtered texture reads a sample from orbit and 8 near billows, and 30 billion reads a second sustained on an M3 class GPU (PRIOR). It could be wrong by a factor of three either way.
+
+| View | Full, every pixel | Full, one pixel in 16 a frame | Cheap, every pixel | Cheap, one in 16 |
+|---|---|---|---|---|
+| Low orbit | 240 ms | 15 ms | 87 ms | **5 ms** |
+| Plane | 430 ms | 27 ms | 230 ms | **14 ms** |
+| Ground, noon | 1700 ms | 110 ms | not counted | not counted |
+
+Reprojection adds about 1 ms (PRIOR). So the cheap setting fits an 8 ms budget from orbit, and does **not** yet fit from inside the cloud layer. What must be cut there is steps through clear air between clouds (over 100 of the 131), by leaping with a finer table of clear blocks, and then shadow reads, with the star depth map above. For scale: a WebGL cloud layer of this family ran at 92-95 frames a second at 4K on an M3 Max with reprojection, and 31 without (READ, first pass).
+
+**Pages.** Now 16 channels. Storms and cumulus placed one by one made them dearer: about 10 to 20 million columns in one to two minutes on four CPU cores. They change only with the weather, so a GPU compute pass can spread them over many frames.
+
+**Twenty planets near.** Only worlds over 20 pixels need weather. Simulate one at a time; the others show the same climate means and column rules without history. Kept per planet after the run: one fine page, 39 MB, or 10 MB at half size. Disk: about 10 MB compressed is a guess.
 
 **Build order**
 1. Column pages plus the shell primitive with the air tables, from a stored test page. Largest visible gain.
@@ -171,7 +184,10 @@ At 3024 x 1890 (5.7 million pixels) that is 0.8 billion field reads for the glob
 - Mars craters are shaded by slope only: no cast shadows, no ejecta.
 - The truth tracer of `planet-atmospheres` was still not run on these fields.
 - The land map is the old one; `planet-land` should replace it.
-- Low sun is slow in the reference: every sample marches up to 14 steps toward the star.
+- Low sun is slow in the reference, up to 14 steps toward the star for every sample, and still too few: shaded cloud edges show golden grain at sunset.
+- The cheap setting is 8-13 % too bright (section 6).
+- Near clouds have smooth walls with faint curtains; lone towers look like pegs; cumulus from orbit is a little like popcorn.
+- The close Earth views were drawn just before round 7, which changes only texels coarser than about 2 km.
 
 ## 9. Rounds of the second pass
 
@@ -189,6 +205,6 @@ Small copies in `rounds/` on the images branch.
 
 It got worse once: in round 3 stronger noise made the lace, and that was undone.
 
-**The descent.** `steady.py` compares frames taken straight down, each 1.5 times lower than the last, from 2,600 to 20 km. Best offset is zero pixels in eleven of twelve steps and one pixel in the last, where parallax between heights begins. Brightness changes by at most 5.6 % a step, and the match is 0.96-0.99. Measured before round 5's last change to the sheets. Frames were drawn from one set of pages; swapping pages while flying was not tested.
+**The descent.** `steady.py` compares frames taken straight down, each 1.5 times lower than the last, from 2,600 to 20 km. Best offset is zero pixels in eleven of twelve steps and one pixel in the last, where parallax between heights begins. Brightness changes by at most 2.5 % a step, and the match is 0.96-0.99. `descent.png` shows sixteen frames from 25,000 km to 0.3 km; no jump was seen in them. Frames were drawn from one set of pages; swapping pages while flying was not tested.
 
 **Next pass should try:** real photographs once the network allows; fog, rain curtains and lee waves; more cloud in the northern storm track; the truth tracer on these fields; `planet-land` for the ground; swapping pages during the descent.
