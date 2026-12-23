@@ -18,4 +18,4 @@ In sheets 1 to 4 the camera (50 M away, 80 degrees from the spin axis, at rest),
 | 10-merger | an equal pair spiralling in: a sketch once closer than about 8 M, and without the final ringing |
 | 11-changing-mass | a hole that grows or shrinks while the light passes |
 
-Known limits: in sheet 7 each frame is a separate camera, so the sky turns between frames by an arbitrary azimuth; some stars vanish where the sky is squeezed most (their light is not added back); pixels whose light winds for thousands of steps are black. Sheets missing from the folder are still being drawn.
+Known limits: in sheet 7 each frame is a separate camera, so the sky turns between frames by an arbitrary azimuth; some stars vanish where the sky is squeezed most (their light is not added back); pixels whose light winds for thousands of steps are black.
