@@ -42,3 +42,52 @@ Nothing in the picture is drawn by hand: no cones, no arrowheads, no lobe outlin
 Two mistakes worth remembering. (1) The field-cleaning pair must get the same half step as the rest, or it grows into a zigzag that heats the gas. (2) A pressure floor given as a temperature must lie below the coldest dense clump, or the clump explodes.
 
 **Speed (measured here, 4 server CPU cores):** 19–21 million cell-steps a second with a field and two scalars.
+
+## 4. Three ways to draw it at run time, compared (`compare-ways.png`)
+
+Same source, same view, same light. Top to bottom: full solve (400×112×112); coarse solve (144×48×48); coarse solve plus carried detail; closed forms.
+
+| Way | Picture | Cost |
+|---|---|---|
+| (a) solved in the background, coarse | fronts in the right places, but **twice too fat and smooth**; the beam has only 2.4 cells across its half width | 0.4 billion cell-steps |
+| (a+) with carried detail | hardly better: detail cannot replace a thin front that is not there | + one noise read at three labels |
+| (b) full solve, kept as a piece | clearly best; thin caps, bows, broken wings, spurs | 17 billion cell-steps once, then only the reads |
+| (c) closed forms: merging lumps in free flight (exact) with bundles of small bows (recipe) | wrong at first glance: every front the same arrowhead, mottled filling | no memory; ~7 bows a front, ~10 fronts in reach of a sample |
+
+**Choice: (b) with (a) behind it.** A small library of solved pieces shipped or solved at first start; the engine's own background solve then replaces the piece with this object's own flow. The beam's half width must hold **at least 6 cells**; below that nothing helps. (c) keeps one use: `closed.pulses` gives exact times and places of merging fronts, good for the far view, where the whole jet is a string of points.
+
+**Any time, no history.** A flow forgets its past after one crossing of the box. State at time t = solve from t − T_cross with the inlet that the seed prescribes for that span (the inlet is a pure function of seed and time). So any date can be asked for, and the answer does not depend on how one arrived there. Between stored states, blend two states carried along the velocity.
+
+## 5. What a pixel costs (counted by `cost.py`, not timed)
+
+| Setting | Step (cells) | Reads a sample | Samples on a lit pixel, mean / 95% | Difference from reference, median / 95% | Reads a pixel |
+|---|---|---|---|---|---|
+| Reference | 0.6 | 8 (smooth cubic) | 162–190 / 199–227 | – | ~1,400 |
+| Default | 1.0, 8 bits a channel | 8 | 97–113 / 119–136 | 0.1% / 1% | ~850 |
+| Cheap | 1.6, 8 bits, plain linear | 1 | 60–67 / 75–85 | 0.3–0.7% / 3–8% | ~65 |
+
+First column of each pair: young star; second: bent tail. `cost-settings.png` shows the three side by side with the difference raised 30 times. The cheap one shows a thin outline at the brightest edges when raised 30 times, none by eye.
+
+- **Biggest item:** reads per pixel. The smooth cubic read is only needed when a cell covers more than ~2 pixels; elsewhere one linear read is right. That is the first cut, and it is worth a factor of 8.
+- Second: steps. A step should follow pixel size: 1.6 cells near, more when a cell is under a pixel (use smaller copies of the texture).
+- At the cheap setting a jet filling the whole 3024×1890 screen costs ~370 million reads a frame; at quarter resolution with history ~23 million. A jet of 300×100 pixels costs ~2 million reads.
+- **Memory:** 4–5 million cells; one rgba8 texture 19–20 MB, blocks that hold something 9–19 MB. Eight bits on a logarithmic scale over 6.5 decades loses nothing visible; 4.5 decades loses the faint tails.
+- **Dust and starlight** near a young star: one more rgba8 texture at half resolution (2.5 MB), rebuilt only when the state changes: one ray to the star per cell.
+
+## 6. What we must build
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Distance | Depends on | Cheapest → better |
+|---|---|---|---|---|---|---|---|---|
+| Flow library | reference: `tools/objects/jets-2/flow.cpp`, `scenes.py` | packed pieces and loader | kind, piece number | 10–20 MB a piece loaded; 1–3 loaded | none per frame | object over ~50 pixels | – | 2 pieces a kind, turned and mirrored → 8 |
+| Background solver | same, on CPU | compute-shader version, a few milliseconds a frame | launch history from seed; outer density from the parent's gas | 11–14 floats a cell while solving: 220–280 MB for 5 M cells; halve with half floats | ~2,500 operations a cell-step (count of the kernel, ±30%), 4×10¹³ a piece | when an object is approached | library | hydro only (6 variables) → field and labels |
+| Volume in the march | box primitives in the march: `src/volume/prims.ts` (checked by the first jet job, see `jets-nuclei.md` section 7) | primitive "stored flow": box frame, 8³ block map, log-coded texture, per-channel colour | – | block map 10 kB | section 5 | same | octree node | linear read → cubic near |
+| Line light | – | 3 line strengths → colours by eye; the split in `scenes.lines` | – | – | 3 multiplies a sample | same | above | 3 lines → 5 |
+| Synchrotron | – | the field's direction matters: store B (3 channels) or light for one view | – | +1 texture | ~30 operations | same | above | ignore direction → exact |
+| Ageing | table in `jets-nuclei/synch.py` | loss integral as a channel | – | 1 channel | 1 table read | same | above | bake three bands |
+| Starlight on dust | – | soft shadow of a flared disc, one ray a cell | star, disc | 2.5 MB | on change only | under ~1 pc | dust in the march | – |
+| Far view | star pass | string of points from `closed.pulses`; whole-object light kept | same seed | 32 B a front | none | under ~50 pixels | – | – |
+| Lit gas of a galaxy | dust march; cone recipe in `jets-nuclei` | direction mask of the torus with soft edges; photon budget along rays (`lit.shadow`) | nucleus | mask 32 kB; column map at a third of the resolution | 2 reads a sample | kiloparsecs | galaxy gas | mask → budget |
+
+**Build order.** 1 stored-flow primitive with one library piece, linear reads. 2 eight-bit coding, block map, step by pixel size. 3 hand-over to points. 4 starlight and disc shadow. 5 radio pieces. 6 background solver (hydro first). 7 lit gas.
+
+**Books.** A jet's light is the energy its gas loses, so it is taken from the source's wind power; radio light likewise from jet power. Nothing is added to the parent.
