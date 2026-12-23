@@ -20,7 +20,7 @@ def tables(Tinf=1000.):
         out[kind] = tab.astype(np.float32); out['r_' + kind] = red
     r = np.interp(hs, L.Z, rs / np.trapezoid(rs, L.Z)); out['red'] = (r[:, None] * c[1]).astype(np.float32)             # per kR of red
     g = np.zeros((NH, L.NC))
-    for lam, kR, z, lo, hi in ((.5577, .25, 96., 4., 6.), (.6300, .06, 265., 30., 45.), (.5893, .05, 90., 4., 4.), (.68, .15, 87., 4., 4.), (.52, .18, 97., 5., 6.)):       # airglow (heights and strengths: planet-atmospheres.md)
+    for lam, kR, z, lo, hi in ((.5577, .25, 96., 4., 6.), (.6300, .06, 265., 30., 45.), (.5893, .05, 90., 4., 4.), (.68, .15, 87., 4., 4.), (.52, .07, 97., 5., 6.)):       # airglow (heights and strengths: planet-atmospheres.md)
         q = np.where(hs < z, np.exp(-((hs - z) / lo)**2), np.exp(-((hs - z) / hi)**2)); k = L.line_colours([lam])[0]; g += q[:, None] * k * kR / (.5 * np.pi**.5 * (lo + hi))
     out['glow'] = g.astype(np.float32); return out
 
@@ -84,7 +84,8 @@ def _march(O, D, R, tilt, A, Sk, geo, sm, sgeo, Ta, Tr, Td, red, Tg, fine, t, se
                 if 1 <= fx < nx - 2 and 1 <= fy < ny - 2:
                     hit = True; e = Sk[os + min(int(fy) >> 3, (ny >> 3) - 1) * (nx >> 3) + min(int(fx) >> 3, (nx >> 3) - 1)]; reads += 1; tex = geo[l, 2]
                     if e > 8 * tex: st = max((e - 8 * tex) / hz, .5 * tex); break
-                    px = s * fine[0]; st = min(max(max(tex, px) * fine[1] / hz, .25 * tex), 2.2 if h < 135 else 6.); i, j = int(fx), int(fy); ca, cb = fx - i, fy - j; p0 = of + j * nx + i
+                    px = s * fine[0]; st = min(max(max(tex, px) * fine[1] / hz, .25 * tex), 2.2 if h < 135 else 6.); q_ = s + .5 * st; x, y, z = ox + q_*dx, oy + q_*dy, oz + q_*dz; r = (x*x + y*y + z*z)**.5; h = min(max(r - R, HLO), HHI - 5)          # light is read at the step's middle
+                    X = R * np.arctan2(x, z); Y = R * np.arctan2(y, (x*x + z*z)**.5) + (h - H0) * tilt; fx, fy = min(max((X - geo[l, 0]) / geo[l, 2], 0.), nx - 2.), min(max((Y - geo[l, 1]) / geo[l, 2], 0.), ny - 2.); i, j = int(fx), int(fy); ca, cb = fx - i, fy - j; p0 = of + j * nx + i
                     for k in range(3): m[k] = (A[p0, k]*(1 - ca) + A[p0+1, k]*ca)*(1 - cb) + (A[p0+nx, k]*(1 - ca) + A[p0+nx+1, k]*ca)*cb
                     if m[0] + m[2] > 1e-3:
                         fh = (np.log(h - 60) - l0) * l1; ih = int(fh); a = fh - ih; e = min(max((m[1] / max(m[0], 1e-6) + 1) * 4, 0.), 23.99); ie = int(e); c = e - ie

@@ -52,7 +52,7 @@ def emit_earth(q, air, T, z=Z):
     green = Os * 1.18 / (1.35 + 4e-12 * np.exp(-865 / T) * O2 + 2e-14 * O + 2.0e-13 * np.exp(-600 / T) * N2 * 1e-3)
     Od = q * (.55 * pO + .75 * pO2 + .30 * pN2 * O / (O + .3 * N2 + 1e-9)) * 1.3
     loss = .0093 + 2.0e-11 * np.exp(107.8 / T) * N2 + 2.9e-11 * np.exp(67.5 / T) * O2 + 8e-12 * O; red = .5 * Od * .0071 / loss
-    B = q * pN2 * .060 / (1 + 2e-15 * N2)                                                    # N2 first positive, only the 0.58-0.68 um part, drawn at one mean wavelength, slow loss low down
+    B = q * pN2 * .050 / (1 + 2e-15 * N2)                                                    # N2 first positive, only the 0.58-0.68 um part, drawn at one mean wavelength, slow loss low down
     return np.stack([green, red, v427, v391, v470, B]), 1 / loss
 def rayleighs(v, z=Z): return np.trapezoid(v, z * 1e3, axis=-1) / 1e10
 

@@ -23,12 +23,12 @@ def gn(x, y, s):
             th = 6.2831853 * _h(i + a, j + b, s); u, v = f - a, g - b; k = max(0., 1 - u*u) * max(0., 1 - v*v); o += k*k * (np.cos(th)*u + np.sin(th)*v)
     return 1.9 * o
 
-# one arc: row of 12 numbers
-# 0 y0 centre km, 1 half-width km, 2 peak flux mW/m^2, 3 energy keV, 4 shear speed km/s, 5 shear half-width km, 6 fold share 0-1, 7 curl share 0-1, 8 ray share 0-1, 9 age s of winding, 10 drift km/s along x, 11 seed
+# one arc: row of 14 numbers
+# 0 y0 centre km, 1 half-width km, 2 peak flux mW/m^2, 3 energy keV, 4 shear speed km/s, 5 shear half-width km, 6 fold share 0-1, 7 curl share 0-1, 8 ray share 0-1, 9 age s of winding, 10 drift km/s along x, 11 seed, 12 large wander km (whole-planet strips), 13 reach of folds along x km (0 = everywhere)
 @njit(cache=True, fastmath=True)
 def wander(x, a, t):
     """Slow meander of an arc's centre line, km."""
-    s = int(a[11]); return a[0] + 34 * n2(x / 420. + t / 2400., .5, s) + 9 * n2(x / 130. + t / 900., .5, s + 1) + 2.2 * n2(x / 37. - t / 400., .5, s + 2)
+    s = int(a[11]); return a[0] + (a[12] * (n2(x / 2900. + t / 9000., .5, s + 3) + .5 * n2(x / 1100., .5, s + 4) + .28 * n2(x / 480. - t / 3000., .5, s + 5)) if a[12] > 0 else 0.) + 34 * n2(x / 420. + t / 2400., .5, s) + 9 * n2(x / 130. + t / 900., .5, s + 1) + 2.2 * n2(x / 37. - t / 400., .5, s + 2)
 @njit(cache=True, fastmath=True)
 def flow(x, y, a, t):
     """Velocity from two rows of Stuart vortices (folds, curls) on one arc: psi = -U d ln(cosh(y/d) - e cos(k x)). Counter-clockwise seen from below in the north."""
@@ -54,13 +54,13 @@ def rays(s, t, seed, scale):
 @njit(cache=True, parallel=True, fastmath=True)
 def _rows(a, t, h, n, X0, m):
     """What the flow needs that depends on x and time only: centre line, and per row of vortices strength and phase. One 1D table (1 km) per half step."""
-    T = np.empty((2 * n + 1, m, 5), np.float32); s = int(a[11])
+    T = np.empty((2 * n + 1, m, 5), np.float32); s = int(a[11]); wide = a[13] > 0
     for k in prange(2 * n + 1):
         tt = t - .5 * h * k
         for i in range(m):
-            x = X0 + i; T[k, i, 0] = wander(x, a, tt)
+            x = X0 + i; T[k, i, 0] = wander(x, a, tt); env = np.exp(-((x + .15 * a[13]) / a[13])**2) if wide else 1.
             for lev in range(2):
-                d = a[5] if lev == 0 else a[5] * .2; L = d * 2 * np.pi; U = a[4] * (1. if lev == 0 else .62); T[k, i, 1 + 2*lev] = (a[6] if lev == 0 else a[7]) * .82 * (.5 + .5 * n2(x / (L * 2.6) - a[10] * tt / (L * 2.6), .3 + tt / (9. * L / U), s + 11 + lev))
+                d = a[5] if lev == 0 else a[5] * .2; L = d * 2 * np.pi; U = a[4] * (1. if lev == 0 else .62); T[k, i, 1 + 2*lev] = env * (a[6] if lev == 0 else a[7]) * .82 * (.5 + .5 * n2(x / (L * 2.6) - a[10] * tt / (L * 2.6), .3 + tt / (9. * L / U), s + 11 + lev))
                 T[k, i, 2 + 2*lev] = 2.6 * n2(x / (L * 1.7) - a[10] * tt / (L * 1.7), .7, s + 21 + lev) - a[10] * tt / d
     return T
 @njit(cache=True, fastmath=True)
@@ -96,7 +96,7 @@ def lay(M, P, a, t, dx, k):
             i0, i1, j0, j1 = max(i - 1, 0), min(i + 1, nx - 1), max(j - 1, 0), min(j + 1, ny - 1); qx = (P[j, i1, 1] - P[j, i0, 1]) / ((i1 - i0) * dx); qy = (P[j1, i, 1] - P[j0, i, 1]) / ((j1 - j0) * dx)
             g = (qx*qx + qy*qy)**.5
             if not (g == g): g = 1.
-            q /= min(max(g, .2), 60.); s -= a[10] * t; al = .5 + .5 * n2(s / 260., t / 500., seed + 3); al = .22 + 1.05 * al * al * (1.4 + .6 * n2(s / 55., t / 90., seed + 4))
+            q /= min(max(g, .2), 60.); s -= a[10] * t; al = .5 + .5 * n2(s / 260., t / 500., seed + 3); al = .22 + 1.05 * al * al * (1.4 + .6 * n2(s / 55., t / 90., seed + 4)); al *= 1. if a[12] <= 0 else np.exp(1.5 * n2(s / 1500., t / 2000., seed + 7) + .8 * n2(s / 480., t / 900., seed + 8) - .3)
             ray = a[8] * min(1., max(0., .62 + .9 * n2(s / 90., t / 60., seed + 5))); R = (1 - ray) + ray * rays(s, t, seed, 1.) if ray > 0 else 1.
             w = a[1] * (1 - .55 * ray) * (1 + .4 * n2(s / 30., t / 40., seed + 6)); W = (w*w + dx*dx * .5)**.5; q /= W
             if abs(q) > 5: continue
@@ -138,6 +138,6 @@ def storm_arcs(phase, seed=1, y0=0., n=5):
     rng = np.random.default_rng([seed, 3]); p = phase; A = []
     for k in range(n):
         young = k == 0; y = y0 + k * rng.uniform(28, 55) - 40 * p['growth'] * (1 - .4 * k / n) + p['expand'] * (30 + 95 * k * rng.uniform(.5, 1)); b = p['bright']
-        flux = (9. if young else rng.uniform(1.5, 6)) * (1 + b * (22 if young else rng.uniform(5, 16))) * (1 - .85 * p['end']); act = p['fold'] * (1. if young else rng.uniform(.4, 1))
-        A.append([y, rng.uniform(1.2, 2.6) * (1 - .55 * b), flux, 4. + 7 * b * rng.uniform(.6, 1), .35 + 3.0 * act, rng.uniform(5, 9) * (1 + .9 * act), act * .95, min(1., .15 + act), min(.95, .12 + .85 * b), min(max(p['minutes'], 0) * 60, 1.) * (18 + 34 * act), rng.uniform(-.5, .5) - 1.4 * act, seed * 100 + k * 13])
+        flux = (17. if young else rng.uniform(1.5, 6)) * (1 + b * (12 if young else rng.uniform(5, 16))) * (1 - .85 * p['end']); act = p['fold'] * (1. if young else rng.uniform(.4, 1))
+        A.append([y, rng.uniform(5., 9.) * (1 - .82 * b), flux, 4. + 13 * b * rng.uniform(.6, 1), .35 + 3.0 * act, rng.uniform(5, 9) * (1 + .9 * act), act * .95, min(1., .15 + act), min(.95, .12 + .85 * b), min(max(p['minutes'], 0) * 60, 1.) * (18 + 34 * act), rng.uniform(-.5, .5) - 1.4 * act, seed * 100 + k * 13, 0., 0.])
     return np.array(A, float)
