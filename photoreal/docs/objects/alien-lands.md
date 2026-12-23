@@ -64,3 +64,81 @@ The network refused most paper sites, so most entries are search summaries.
 | [A film's jungle, trade press](https://www.cgw.com/Publications/CGW/2009/Volume-32-Issue-12-Dec-2009-/CG-In-Another-World.aspx) | plants grown by rule, up to a million faces; volumes for depth. Method only; no form was taken | SEARCH |
 
 **What was not found:** a measured brightness for glowing fungi in absolute units. Ours is OURS.
+
+## 4. Floating land
+
+**The one invention.** Rock over certain ore belts keeps a grip on the planet's magnetic field at ordinary warmth, as a superconductor does when cold. Such a body hangs still and springs back when pushed, whichever way (Brandt; SEARCH). No known rock does this. Everything after this line is ordinary mechanics (DERIVED), with the numbers in `LAW` (OURS).
+
+| Question | Rule | On `holm` (g 6.4, field 9 Earths) |
+|---|---|---|
+| How high | lift `M dB/dz` with `B = B0 exp(-z / L)` meets weight at `z = L ln(M B0 / (rho g L))`, counted from the ground that holds the ore | 300 to 1 180 m over 18 km square (COUNTED) |
+| How thick at most | the foot is pulled harder than the top; stress `rho g t2 / (2 L)` must stay under the strength of cracked rock | 686 m |
+| How many of each size | broken-rock law, thinned for small ones | 63 pieces over 18 km square, 1.26 km wide down to 21 m (COUNTED) |
+| Where | along ore belts; splinters hang near the piece they broke from, at its height | belts cover a ninth of the land (COUNTED) |
+| Tilt | lever arm of an uneven load over `L`, and a common lean along the strike | half under 4 degrees, nine in ten under 12, the largest 33 (COUNTED) |
+| Drift | spring `sqrt(g / L)`; wind against the mass | beat of 77 s; a 10 m/s wind moves the largest by 7 mm, a 10 m block by .9 m |
+| Water | rain on its top and fog combed out by its trees | .10 m3/s in dry weather, 3.3 m3/s after a storm, for the largest (DERIVED) |
+
+Without the switch, without a field, or under a field as weak as Earth's, nothing floats (tests).
+
+**The rock is a solid, not a height map** (`body()`): a worn top, a rim, and hanging wedges between the joints that opened when it broke away. Two sets of upright joints and the beds cut it into blocks of four sizes; each block has kept its place, stepped out or fallen. That alone gives flat faces, square corners, ledges and overhangs. The first version used smooth noise and looked like coral.
+
+**Its skin** (`rock()` in `more.rs`) is asked at the point in space, never in plan, so walls cannot stretch: beds of uneven thickness, joints that stop at beds, laminae, a break whose height falls as length^0.8, stains down steep faces, moss where it faces up, crusts of lichen. Detail finer than a pixel is dropped and its mean kept.
+
+**Hanging things** are ropes: the catenary between two holds, and a free strand with a stiff length at its hold that then hangs. A strand swings in the modes of a hanging chain. Roots thin fast, fork three times and end in hair.
+
+**Falls** follow `Drop` of `cloud/rivers-lakes`: every piece is followed by the moment it left the lip. This job carries it on past the sheet. Clots fall with drag toward 24 m/s, drops break and slow to 5 m/s, the share that is mist grows as `1 - exp(-(h / 24 l)^1.6)` with `l` the breakup length (OURS), and wind takes the mist. Loss of light is `3 x water share / drop width`, so a fall is white where drops are fine and thin where water is little.
+
+**Cloud** gathers on the windward side and round the waist, where damp air is lifted.
+
+## 5. Life from a plan
+
+The record and its use are in `life-core/README.md`. One operator makes every leaf, blade, cup, fan and cap: a sheet that sweeps round its stem (`wrap`), leaves it at an angle (`lift`) and turns on its way to the rim (`turn`). One skeleton with blended flesh makes every animal.
+
+| World asks | Law | Label |
+|---|---|---|
+| stem width | buckling, `H ~ (E / rho g)^(1/3) d^(2/3)`, at a quarter of the limit | SEARCH, numbers PRIOR |
+| leg width | same bending stress, `r ~ (m g L)^(1/3)` | PRIOR |
+| wing area | `2 m g / (rho v2)` at the glide speed of that mass | DERIVED |
+| gas bag | hydrogen that carries the mass in this air | DERIVED |
+| walk | speed from `v2 / g h = .16`, stride `2.3 h Fr^.3`; feet on the ground do not slide (test) | SEARCH, PRIOR |
+| pigments | near black under a red dwarf, pale and screened under a hot star | SEARCH |
+| height of trees in thick air | falls as `(g air)^-.55` | OURS |
+
+**Coats** grow by two substances that feed and spread (Gray-Scott) on a map round the body. The band where spots, mazes and nets live was found by a scan of 42 pairs of numbers. Colours are three pigments: melanin, warm pigment and pale tissue, with fine layers that send back blue.
+
+**Thrown out by measure** (`score()`): falls over, cannot reach the ground to feed, legs cut through each other while walking, or no clear outline on 64 cells.
+
+**Trees** are kinds that `invent.ts` of `plant-kinds` makes from climate and star. This job adds one giant for wet worlds with weak pull: 118 m on `holm`, with plank roots, gardens on its limbs and lianas between trunks.
+
+## 6. Living light
+
+Stored as photons per square metre, second and steradian, with a peak and a width, and turned to the band when drawn.
+
+| Lamp | Peak, nm | Brightness, cd/m2 (COUNTED) |
+|---|---|---|
+| fungus | 526 | .027 |
+| moss | 497 | .005 |
+| vein | 478 | .006 |
+| lure | 562 | .045 |
+| ember | 598 | .020 |
+
+A full moon on a white card gives about .08 cd/m2, so these are far below moonlit snow. They are some hundred times brighter than real foxfire (OURS). **The night pictures are what a camera with a long exposure records, not what an eye sees.**
+
+- *Two forms of one light.* The eye sees the glowing skin; everything else is lit by a lamp that stands for that skin, so no light is counted twice.
+- *Many lamps.* Each point tries up to 25 lamps, most from the cells about it, and keeps one by its true share of light.
+- *It answers.* `rest` is the share that always shines. A touch (place, reach, strength) adds to it, rises in a tenth of a second and fades in under two. An animal's footsteps are a list of touches.
+- *It keeps hours*: `nightly()`.
+
+## 7. Worlds of our own
+
+| World | Idea | Cause |
+|---|---|---|
+| `holm` | floating mountains, great forest, fungus wood | strong field, iron belts, weak pull, damp air |
+| `sel` | crystal steppe | hot star, cold dry ground, water full of silica: grasses let it harden round them as a pane against frost; the spars outlast the plant |
+| `vesper` | forest of one long evening | one face to a red dwarf: the star never moves, so leaves face one way and are nearly black |
+| `lyre` | wind-harp canyons | thick air forced through gorges bores soft rock; plants string cords across to catch what drifts by. A cord sings at `.2 U / d`: 25 to 137 Hz here |
+| `rove` | wandering reed mats | food lies in patches on a shallow lake bed; mats float, sail and let down roots |
+| `pane` | glass desert with shade-plants | an old impact melted the sand; at noon bare glass kills, so each plant is first a roof, with its young beneath it |
+| `keel` | the forest that let go | twice the pull keeps the ground low; three times the air lifts gas bags on cords |
+| `umbra` | meadow of the daily eclipse | a moon facing its giant: at noon the star goes behind it for two hours, and flowers open then |
