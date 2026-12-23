@@ -88,6 +88,8 @@ The nebula and the pulsar's own light differ by some 10¹⁸ in surface brightne
 | star 1 to 3 | polka dots; lanes fully black; column hidden | poles along arcs; lanes at 0.44 of the hot parts; softer bands |
 | nebula 1 to 9 | fog; flower-like (kept as `nebula-round-4-worse`); grain; arch over the ring | less filling; middle setting for thread direction; no detail finer than the grid; wisps kept round the ring; torus shown in X-rays |
 
+Clips are 800×450 at 24 frames a second, 10 s each. In the first 60 frames of the hole clip and the first 81 of the disc clip mean brightness stays within 2 to 3% and the change from frame to frame is even, so nothing pulses. The dive clip uses one ray a pixel inside 1.2 parsecs.
+
 ## 7. Target list
 
 | Feature | Shown |

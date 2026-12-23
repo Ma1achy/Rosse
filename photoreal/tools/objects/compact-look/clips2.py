@@ -13,7 +13,7 @@ def frame(name, i):
         s = _s.setdefault('d', None) or nova(); _s['d'] = s; t = 1.25 * i / N; s.set(t=t, shutter=.6 * 1.25 / N); c = view(2.7, 62, -62 - np.degrees(t), 34, (0, 0, 0)); w = light(EYE, 9000)[1]; im = s.render(c, SPP, sky().turned(t), w * 2e-4); return show(im, w, 2.8, 9500, c)
     # dive: distance falls by ten decades; the empty wind between the shock ring and the light cylinder is crossed fastest
     u = i / (N - 1); k = np.interp(u, [0, .52, .66, 1.], [np.log10(9 * PC), np.log10(.30 * PC), np.log10(300 * R_LC), np.log10(5.5 * R_LC)]); e = lambda j: np.interp((i + j) / (N - 1), [0, .52, .66, 1.], [np.log10(9 * PC), np.log10(.30 * PC), np.log10(300 * R_LC), np.log10(5.5 * R_LC)]); k = np.mean([e(j) for j in range(-10, 11)])
-    im, c, _ = scene(10**k, 50., spp=1 if 10**k < 900 * R_LC else None, turn=.7 * u, wind_t=2 * np.pi * 1.6 * max(i / N - .6, 0)); y = im @ D.LUM; far = 10**k / R_LC
+    im, c, _ = scene(10**k, 50., spp=1 if 10**k < 1.2 * PC else None, turn=.7 * u, wind_t=2 * np.pi * 1.6 * max(i / N - .6, 0)); y = im @ D.LUM; far = 10**k / R_LC
     if 'w' not in _s: q, _, _ = scene(40 * R_LC, 50., spp=1); _s['w'] = float(np.quantile(q @ D.LUM, .97))      # white level for the light cylinder
     x = np.clip((np.log10(3e8) - np.log10(far)) / (np.log10(3e8) - np.log10(60.)), 0, 1); x = x * x * (3 - 2 * x); w = SB_NEB * (_s['w'] / SB_NEB)**x; st = .3 + 1.7 * x      # the exposure closes over many decades while the star grows
     if far > 60: im = np.minimum(im, w * 2e3)                                                                    # a detector's full well: without it one pixel's glare whitens the frame

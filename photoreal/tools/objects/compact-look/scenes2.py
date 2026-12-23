@@ -26,13 +26,14 @@ XB = xray_table([(.3, 1.2), (1.2, 4.), (4., 12.)], .50)                         
 def near_hole(**k): return System(8., .7, 8., 4e17, **{**dict(lx=0., kind='bh', hr=.055, shock=0., bulge=0., wind=0., spray=0., st_tau=0., levels=3, tex=.75, heat=.13, dtex=1.2, tau=60., line=0.), **k})
 
 
+_hole = {}
 def hole_view(name, spp=None, t=0., cam=None, shutter=0.):
     """Close to the hole: lengths in GM/c2 for the camera, light paths bent, gas at orbital speed. `t` in GM/c3."""
     from ns import lens_images
     r, inc, fov, wt, stops, band, up = dict(hole_near=(46., 80, 50, 4.6e6, 2.0, XB, 0), hole_skim=(24., 81.5, 70, 4.6e6, 1.9, XB, 1.), hole_eye=(46., 80, 50, None, .7, None, 0), hole_ring=(70., 62, 40, 4.6e6, 2.2, XB, 0))[name] if cam is None else cam
-    s = near_hole(hr=.055, shutter=shutter); M = s.P.M; s.set(t=t * M**1.5 / s.P.gm + 0., levels=3); s.set(hr=.07)   # H / r at the rim scales as r^(1/8): about 0.02 at 10 GM/c2
+    s = _hole.setdefault(0, None) or near_hole(); _hole[0] = s; s.set(shutter=shutter); M = s.P.M; s.set(t=t * M**1.5 / s.P.gm + 0., levels=3); s.set(hr=.07)   # H / r at the rim scales as r^(1/8): about 0.02 at 10 GM/c2
     a = np.radians(inc); c = Camera(np.array([-r * np.sin(a) * np.cos(.5), -r * np.sin(a) * np.sin(.5), r * np.cos(a)]) * M, (0, 0, up * M), fov, W_, W_ * 9 // 16)
-    tab = EYE if band is None else band; wt = wt or float(np.interp(0, [0, 1], [3e6, 1])); w = light(tab, wt)[1]; im = s.render(c, spp or SPP, sky(), w * 6e-6, tab=tab, lens=lens_images(.5, r / 2.)); s.cam = c; return s, c, im, w, stops
+    tab = EYE if band is None else band; wt = wt or float(np.interp(0, [0, 1], [3e6, 1])); w = light(tab, wt)[1]; im = s.render(c, spp or SPP, sky(), w * 6e-6, tab=tab, lens=_hole.setdefault(('lens', r), None) or _hole.setdefault(('l', r), lens_images(.5, r / 2.))); s.cam = c; return s, c, im, w, stops
 
 
 #        system, camera, white temperature, stops, white balance, sky, caption
