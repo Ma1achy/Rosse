@@ -174,11 +174,36 @@ Two bugs were found by tests and not by eye: every branch surface was inside out
 
 ## 11. What still gives each picture away
 
-GIVEAWAY
+Checked by eye at full size, not beside photographs. Most telling first in each row.
+
+| Picture | What gives it away |
+|---|---|
+| Garden, 10 m | leaf-like yellow leather corals too plain; one blue-green cast over everything; no drifting specks; light nets hardly seen |
+| Garden, 2 m | the lumpy boulder in front has no visible polyps and looks like sandstone; brain corals of one brown; too few small fish, shells and algae in the gaps |
+| Garden, 20 cm | warts even in size and spacing; no polyps out; sand too clean; no slime, bite marks or tiny animals |
+| Reef wall | ground between the colonies is smeared on steep faces, since the bed is one sheet pushed outward; orange cup corals still round; too few fans and whips hanging out |
+| Crest in surf | foam under water is a soft fog, without curls or streams of bubbles; olive boulder too smooth; plates very large for a crest |
+| Bleached patch | whites take on the water's cyan more than cameras usually leave; whole colonies bleach evenly, few half-bleached ones |
+| Kelp forest | blades all lean one way at even gaps, so the plants look combed; the bottom is rocks with patches of colour, not a real understorey |
+| Seagrass | one kind of blade, clean and evenly green; no crusts or fine weed on the old tips; bed lies too flat |
+| Fish school | fish spread as an even ball; near ones do not flash as they turn; one size |
+| Vent colony | edges of the white and orange mats are square at full size; worms too straight and clean; smoke too thin to look black |
+| Night, blue light | whole kinds glow and their neighbours do not; a real reef has every degree |
+| Drifters | jellyfish glows all over, where most real ones light at the rim; threads too straight |
+| Air | foam is cut with a sharp edge; no lines of swell coming in; coral heads one tan |
+| Orbit | patch reefs in the lagoon all of one shape; foam ring too even; no cloud |
+| Single kinds | anemone stands on a bare foot like a vase; giant clam hides its coloured flesh from this side; feather star arms like wire; fish eyes too large and too alike |
+
+**Weak in general**
+
+- Colours rest on measured numbers for brown coral only. Every other pigment strength is PRIOR.
+- Swaying things take one of a few poses, so a slow clip can step from pose to pose.
+- Fish scales do not hang upright, so silver fish darken when they roll.
+- Nothing grows over its neighbour in shape: colonies touch and lean, but have no fight line between them.
 
 ## 12. Tests and tools
 
-20 tests: `node --test tests/*.test.ts` in `reef-life/` (Node 22.18 or later, no packages), and 3 in Rust: `cargo test --release` in `living-ground/draw/`.
+22 tests: `node --test tests/*.test.ts` in `reef-life/` (Node 22.18 or later, no packages), and 3 in Rust: `cargo test --release` in `living-ground/draw/`.
 
 ```
 (cd ../living-ground/draw && cargo build --release)
