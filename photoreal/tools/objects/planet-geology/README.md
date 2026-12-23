@@ -9,7 +9,7 @@ The ground of a world from its inside and its past: plates, crust, wear by water
     target/release/planet-geology draw terra canyon,canyon-stand --w 1600 --hh 1000 --ss 2 --cells 1024
     target/release/planet-geology draw rime "orbit:20;10;285;12" --n 1024   # longitude; latitude; star's bearing; its rise under the eye
     target/release/planet-geology fly 240                           # orbit to cliff, frames in out/fly
-    cargo test --release                                            # 17 tests, about 15 s
+    cargo test --release                                            # 19 tests, about 20 s
 
 Worlds are records of a dozen physical numbers in `src/record.rs`; views are in `src/place.rs`. `--band 1` is near infrared, `--band 2` thermal. `THREADS=n` sets threads; the bits do not depend on it. `./full.sh` makes every picture.
 
