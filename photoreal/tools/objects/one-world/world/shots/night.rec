@@ -1,11 +1,17 @@
-# the night side by moonlight, from 400 km
-use=orbit.rec
+# the night side by moonlight, from 400 km: the same coast, eight hours later
+use=coast.rec
 x=-250000
-y=-900000
+y=-700000
 alt=400000
-az=17
+abs=1
+az=20
 pitch=-27
-sun=-27
-saz=285
-moon=48:150:2.4e-6
+fov=60
+ax=0
+ay=-60000
+sun=-29
+saz=325
+moon=33:38:2.4e-6
 glow=1.6e-4
+sky=2900:2000,900:1700:-60:-100
+shade=300:512,900:640,2600:512
