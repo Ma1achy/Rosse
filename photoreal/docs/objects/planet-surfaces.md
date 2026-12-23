@@ -14,9 +14,9 @@
 | A march ray has no end distance of its own; it stops at the system's box or when the dust is opaque | `dust-volume-march.wgsl:841` (`ks_ray_geom`), `:314` | One number per ray is missing |
 | What a ray hides is one grey dust depth, in eight knots | `tile-radiative-raster.wgsl:31-74` | An opaque wall cannot be a very large dust depth: knots of the four neighbours are blended, so stars would leak along every edge |
 | Stars take the dust at their own depth | `tile-radiative-raster.wgsl:67`, used in `raster_tile` | They only need one more comparison, against the surface distance |
-| Objects hang on octree nodes as records of a kind | `volume/layout.ts:62` (`VtPrimKind`), `volume/prims.ts:67` (`attachPrims`) | A planet is one more kind |
+| Objects hang on octree nodes as records of a kind | `volume/layout.ts:62` (`VtPrimKind`), `volume/prims.ts:58` (`attachPrims`) | A planet is one more kind |
 | Pages live in fixed pools with slots | `volume/pool.ts` | Height pages are one more group |
-| The march uses 6 of 8 storage buffers | `vt-traverse.wgsl:85` | Surface work belongs in its own pass, not in the march's bindings |
+| The march uses 6 of 8 storage buffers | `vt-traverse.wgsl:82` | Surface work belongs in its own pass, not in the march's bindings |
 | Near plane at least 1.5e-4 units (0.7 pc) | `renderer.ts:1473` | Nested frames come first (`docs/nested-frames.md` on `cloud/nested-frames`) |
 
 ### The choice
@@ -105,3 +105,67 @@ Every surface point has a temperature and glows as a Planck spectrum times emiss
 ## 6. Climate
 
 A one-dimensional energy balance by latitude (infrared loss A + BT, heat diffusion, ice and cloud albedo) gives the zonal temperature at any sunlight and tilt. Low tilt gives polar caps, high tilt ice belts (Rose et al. 2017, ABSTRACT). A = 203.3, B = 2.09, D about 0.6 are PRIOR. Height, distance from the sea and rain shadow act on top. Temperature and rain then choose sea ice, snow, desert, grass, forest (Whittaker's diagram, SECONDHAND) and hand a cloud fraction to the weather job, so deserts and clear sky agree.
+
+## 7. Far away: point, disc, globe
+
+- **Point.** Flux = p x phase(angle) x (R/d)^2 x starlight, plus Planck light of the day-side and night-side temperatures. The phase curves of section 9 are the table: 9 angles x bands per body, made once from the globe. The planet's light is reflected starlight, so nothing is debited from the galaxy; it is under 1e-9 of the star.
+- **Disc, 1 to 30 pixels.** The coarsest six pages (64 x 64 texels each) shade a smooth sphere. Slope variance stands for all relief.
+- **Globe and closer.** The full march. Every level hands its missing detail on as slope variance, so nothing pops and nothing brightens (section 9).
+
+## 8. What we must build
+
+Operations are counted from the reference code. A noise octave is about 150 (as in `docs/nested-frames.md`). "Screen" is 3024 x 1890, 5.7 M pixels. No GPU version exists; **no timing here is a GPU timing.**
+
+| Piece | In our code already | Missing | Inputs, seed | Memory | Cost | Distance | Needs | Cheapest that looks right; better |
+|---|---|---|---|---|---|---|---|---|
+| Body frame and speed | nothing in this tree; frames on `cloud/nested-frames` (`src/rosse-core/frames.ts` there) | star-system and body frames as content, near plane per frame | system record | 0.5 kB per system | CPU only | all | nested frames merged | body fixed to stars; then spin |
+| `SOLID` record | record kinds `volume/layout.ts:62`, attach `volume/prims.ts:58` | the kind, radius bounds, light list | planet list of the star | 96 B record + 1 kB rows | one sphere test per ray | under 1e6 radii | body frame | sphere only |
+| Large-scale maps | none | plates, climate, regions, basins (`worlds.ts`, `climate.ts`) | mass, radius, age, star, seed | 6 x 256^2 x 16 B = 6 MB per body near by | 40 to 60 octaves a texel, once; the energy balance on the CPU | globe and closer | record | bake once; animate climate never |
+| Surface pages | slots `volume/pool.ts`; residency `volume/residency.ts` | a 2D page group, column keys, feedback of missing pages from the ray | maps + cell key + seed | 67^2 texels x 16 B = 72 kB; 1024 pages = 74 MB | bake 3 to 8 k operations a texel, 15 to 35 M a page; at most 8 a frame = 0.3 G | under 100 radii | maps | parent page resampled + one new octave (about 5 times cheaper) |
+| Per-page lists | cloud attach on nodes `prims.ts:58` | craters, river links, cracks, stones per page, by CPU worker or a list pass | cell key + seed | 2 to 8 kB in flight | 10^3 to 10^4 cells per page | as pages | pages | craters and rivers first |
+| `solid` pass | ray set-up `dust-volume-march.wgsl:819` | full-resolution march over pages; last frame's distance as start; writes distance, coverage, normal, material | pages | 5.7 M x 16 B = 91 MB, or 46 MB packed | 100 operations a step; 2-12 steps from orbit, 20-50 at the ground without a start, aim 6 with one: 3.4 G a frame | under 1e4 radii | pages | half resolution inside, full on edges |
+| March stop | `dust-volume-march.wgsl:841`, knots `tile-radiative-raster.wgsl:31` | read farthest distance of 2 x 2, end the ray there | solid distance | none | 4 loads a ray; saves all steps behind the ground | any | solid pass | - |
+| Stars and background behind | dust depth `tile-radiative-raster.wgsl:67` | multiply by 1 - coverage beyond the surface | solid distance | none | 1 load a pixel, 1 comparison a star | any | solid pass | - |
+| Sunlight and shadow | point light from stars; no surface light | star disc light, page-baked sun visibility, short march near by | light list | 1 more channel a page | 30-80 steps a point; baked and refreshed at 8 pages a frame: 0.2 G | globe and closer | pages, air tables | horizon from coarse pages |
+| Ground light law | none | soil law, rough facets, spectra by band (`materials.ts`) | page channels | 24 spectra x bands: 1 kB | 9 facets x 40 operations x bands, about 1.5 k a pixel: 8.6 G; one-facet fit 5 times cheaper | all | solid pass | fitted rough law; nine facets as raw mode |
+| Air on ground | none | sunlight, sky light, haze, sky by direction | atmosphere job | theirs | theirs | all | `planet-atmospheres` | our plain version (`air.ts`) |
+| Sea | none | spectrum table, drawn waves, glint, foam, ice (`sea.ts`) | wind, gravity, liquid | 160 floats; wave texture 3 x 256^2 x 8 B = 1.6 MB | reference: 110 waves x 25 = 2.8 k a point; with wave textures about 200; glint and sky 1.5 k a pixel | 0-20 km drawn, beyond that variance only | solid pass, air | variance only, no drawn waves |
+| Heat | dust infrared per band, `volume/dust-ir.wgsl` | temperature table, Planck by band, lava ages (`heat.ts`) | flux, albedo, day | 5 x 128 x 4 B | 30 operations a pixel | all; infrared bands from any distance | ground light | day and night values only |
+| Point and disc | point raster | phase table and hand-over | globe, once | 200 B per body | as a star | far | record | plain Lambert phase |
+
+**Dependencies on others:** clouds, weather, haze and aurora from `planet-atmospheres`; ring shadow and moons as lights from `rings-small-bodies`; star disc size and spectrum from `stars-close`.
+
+### Build order
+
+1. Merge nested frames; star-system and body frames; a smooth sphere as `SOLID`. Proves the distance, the march stop, stars behind, and the light law. No pages.
+2. Large-scale maps and six coarse pages: globes of all kinds.
+3. Page pool, keys, noise and craters: Moon-like body from orbit to standing. The simplest world and the best tested here.
+4. Baked sun visibility and the soil law with filtering.
+5. Air tables from the atmosphere job; Mars-like.
+6. Rivers, plates, climate; the sea with filtered glint; Earth-like and ocean worlds.
+7. Ice cracks, lava, heat, night lights from moons.
+8. Triangles as a ray start only if step 3 misses its budget.
+
+## 9. Results of the reference code
+
+`node --test tests/` runs 26 tests; all pass. `node measure.ts ...` prints the table.
+
+| Quantity | Generated | Measured | |
+|---|---|---|---|
+| Moon craters over 1, 5, 20 km | 1.94 M, 45,000, 7,800 | 1.30 M, 83,000, 6,972 (Robbins 2019, ABSTRACT) | expected counts before younger craters bury older ones, so the first is an upper value |
+| Mars craters over 1 km | 514,000 | 384,343 (Robbins and Hynek 2012, ABSTRACT) | same |
+| Median slope at 17 m, lunar highland and mare | 7.4, 2.4 degrees | 7.5, 2.0 (Rosenburg et al. 2011, ABSTRACT) | not tuned to |
+| Mars northern plains at 1 km | 0.2 degrees | under 0.5 (Aharonson et al. 2001, ABSTRACT) | |
+| Growth of height difference with distance, 30-300 km | exponent 0.64 Earth, 0.65 Mars | 0.5 (Landais et al. 2018, ABSTRACT) | too smooth at the small end |
+| Earth: land share, mean land, mean sea floor | 0.27, 630 m, -4000 m | 0.29, 840 m, -3000 to -4000 (SECONDHAND) | land share is set, the rest is not |
+| Mountain slopes, Earth, median at 17 m | 22 degrees, 95 % under 37 | threshold 30-40 (SECONDHAND) | |
+| Geometric albedo 0.55 micron: Moon, Mars, icy | 0.155, 0.16, 0.57 | 0.12, 0.17, 0.67 (SECONDHAND; Europa PRIOR) | material scale set to land near |
+| Bond albedo: Moon, Mars, icy, Earth | 0.09, 0.20, 0.60, 0.28 | 0.11, 0.25, 0.68 or 0.42, 0.306 | rough mean of four bands |
+| Earth geometric albedo | 0.18 | 0.434 | **miss**: our stand-in clouds send light out evenly, not back |
+| Lunar noon, end of night | 387, 95 K | about 400, under 100 (ABSTRACT) | |
+| Ground brightness as pixels grow from 20 to 600 m | Moon 0.5-1.5 %, Mars 0.4-1 %, ice 4-8 %, Earth mountains 5-11 % | 0 | change of the mean |
+| 32-bit noise at 1.7 cm on an Earth-sized body | error under 0.002 with cell and remainder apart; over 0.5 without | - | of a unit-size wave |
+
+**Exact in the reference:** crater draw, order of overlap, page keys, conservation of slope variance, Planck light, glint for normally distributed slopes, wave slope split. **Approximate:** every shape profile; river valleys carved by distance, not by water balance, so a valley floor can run uphill between two link points; ambient light from five horizon directions; one bounce of light off nearby ground; ground is one height per direction (no overhangs or caves).
+
+**A result worth keeping:** on the day side of a lava world the melt looks like dark rock to the eye. At noon under this star its glow is 4 % of the light it reflects at 0.55 micron and 25 % at 0.65; it passes the reflected light near 0.8 micron and is over 200 times brighter at 2.2 (DERIVED, crust and cracks as generated). It shines to the eye at night and near the terminator.
