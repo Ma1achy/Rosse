@@ -179,4 +179,16 @@ The search extracts mention averages over samples of other galaxies. None is use
 
 ## 10. Report
 
-REPORT_PLACEHOLDER
+**Found.** Two molecules carry most of what is seen in space: PAHs and H2, and only in the infrared. Without them a cloud edge loses 0.6 to 3.7 magnitudes in the filters made for it. In visible light, molecules matter inside stars, planets and comets, where the engine should take them from spectra and band depths and not from the march. Diffuse-gas molecules (CH, CN, C2) change a broad filter by less than 0.01 % and are dropped.
+
+**Built.** Placement rules for H2, C+, C, CO, ices and gas temperature, with every atom counted once; H2 and rotor light; the lit cloud edge in visible, H2, PAH, CO and radio; a computed ranking for edges and stars (`rank.py`).
+
+**To build next.** The ionised share for PAHs, then molecule shares per octree cell, then H2 sheets.
+
+**Weakest points.**
+- Nothing here is READ. Rates, line strengths and most rows of the ranking marked PRIOR rest on memory.
+- H2 pumping yields are good to a factor 2, HCO+ and OH shares to a factor 5 to 10.
+- The scene is a still, not a flow. Star columns are followed in planes. Hydrogen fronts are in balance, which real fronts with moving gas are not.
+- TiO depths are assumed, not taken from a line list.
+- Discs, tori, winds, ejecta, comets and planets have rules but no picture.
+- Rendering research was not possible: no paper on drawing molecules could be opened.

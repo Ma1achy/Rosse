@@ -16,7 +16,7 @@ light(band) = SUM over drivers k:  D_k x SHEET_k(held, log10 n, third)
 2. **Held coordinate**: the thing a clump shares with its surroundings. Ionising flux in a nebula, ultraviolet field in a cloud, pressure in hot gas. This choice is what makes the average over unresolved clumps exact and cheap: a clump moves along the density axis only.
 3. **Third axis**: hardness of the light (nebulae), column per velocity (thick lines).
 4. **Spread axis**: the variance s² of ln n inside the sample. Each layer is the true lognormal average, built like a mip level.
-5. **Texels hold the square root** of light over the sheet's maximum, in `rgba16float`. One multiply undoes it.
+5. **Texels hold the square root** of light over the sheet's maximum, in `rgba16float`. One multiply undoes it. Sheets that fall exponentially or are thick (hot gas, warm H2, CO) hold the logarithm.
 
 Behind it sits a **library**: the same sheet for every line separately. Filters, redshift and bulk velocity act there, by one small dispatch.
 
@@ -58,6 +58,8 @@ Photoionised gas: 118 lines, flux/density from 10^-4.5 to 10^-1, density 3 to 3e
 ## 3. Thick lines
 
 A line that absorbs itself has its light set by the chance to escape, `beta(tau)`, which also changes the levels. We solve levels and escape together when the sheet is built, on (temperature, density, molecules per cm² per km/s).
+
+Errors with square-root storage; section 9 shows why the logarithm is better for real clouds.
 
 | Sheet | Error, 95 % | Memory |
 |---|---|---|
@@ -156,7 +158,7 @@ Values under 6.1e-5 are treated as zero in the tests, as drivers may do. With a 
 | Planetary nebula, 120 kK | same | same | n² | sqrt | 1.5 |
 | Active nucleus | same | same | n² | sqrt | 2.2; 1.7 at 33 x 25 |
 | Cloud edge, neutral | ultraviolet field x n | H2 share | n x C+, O; warm H2; pumpings | log, sqrt | 1.2 at 33 x 33 x 9 |
-| Cold molecules | temperature x n | column per velocity | molecules per cm³ | sqrt | 2.6 % of light |
+| Cold molecules | temperature x n | column per velocity | molecules per cm³ | log | 4.7 % of light at 99 % |
 | Hot gas, shocks at one age | pressure x n (temperature alone when thin) | time since shock or layer | n² | log | 1.8 at 65 steps, 0.5 at 129 (X-ray) |
 | Planet or star atmosphere | pressure x temperature | gas | column | 3 depths per band | section 6 |
 
@@ -166,7 +168,27 @@ A star's or planet's atmosphere sheet was not tested as a whole, only its band a
 
 ## 9. Whole-picture check
 
-CHECK_PLACEHOLDER
+One volume, 2.4 pc wide, 1024 x 576 x 72 cells: a cloud edge lit by a hot star. Every cell was computed twice from the same gas, once by the solvers and once from sheets in 16 bits (25 x 19 x 8 for nebula, 17³ for CO and HCO+, 65 x 17 x 5 for H2).
+
+| Picture | dE median | dE 99 % | dE largest | Light, 99 % within | Total light |
+|---|---|---|---|---|---|
+| Visible, narrow filters | 0.04 | 0.77 | 1.67 | 2.9 % | +0.14 % |
+| Near infrared (F335M, F212N, F187N) | 0.03 | 0.11 | 0.48 | 0.3 % | -0.05 % |
+| Radio (CO, HCO+, free-free) | 0.00 | 2.10 | 2.51 | 5.6 % | +1.92 % |
+
+**The recommended nebula and H2 sheets cannot be told from the exact picture.** Even raised 30 times the difference is faint. The first two rows are far better than section 2 suggests, because errors along a ray partly cancel and light is weighted to common states.
+
+**CO in this run was too coarse, and we changed the recommendation.** Its square-root sheet reads high everywhere in the cloud, so nothing cancels. On the gas of the scene's middle plane (`co_table.py`):
+
+| CO 1-0 sheet | Total light | 99 % within | Memory |
+|---|---|---|---|
+| 17³, square root (used in the pictures) | +3.8 % | 7.0 % | 39 kB |
+| **17³, logarithm** | **-1.2 %** | **4.7 %** | **39 kB** |
+| 25³, logarithm | -0.5 % | 2.1 % | 125 kB |
+
+The pictures were not rendered again with the logarithm.
+
+Both versions read the same H2 share, CO share and light left, so this tests the tables and not the placement rules. The exact version took 19 minutes on two of four processor threads; that is no guide to the engine.
 
 ## 10. WGSL
 
@@ -196,3 +218,13 @@ CHECK_PLACEHOLDER
 All SECONDHAND, from search extracts.
 [1] cortecs, arXiv 2402.07047; Cue (nebular emulator, about 1 %) came from the same search without its own link. [2] RADEX for CO against Monte Carlo transfer, arXiv 0704.0155 (its extract was not named clearly). [3] Coupled escape probability, arXiv 1806.02611 and related. [4] Amundsen et al. 2017, arXiv 1610.01389.
 PRIOR: Osterbrock & Ferland 2006; Storey & Hummer 1995 (read from the engine's own `case-b.json`); Draine & Li 2007 (engine's `dust-ir.json`).
+
+Pictures: branch `cloud/molecules-images`.
+
+## 13. Report
+
+**Found.** One table form serves every kind of gas light we tested. The key is the choice of axes: put the thing a clump shares with its surroundings on one axis and density on the other. Unresolved clumps then cost one more read. Low rank and mixing of elements, the two savings we expected to win, both failed.
+
+**Built.** Solver, table generator, reader, clump average, exact slab transfer, 14 passing tests, WGSL checked on software WebGPU, one full-picture check.
+
+**Weakest points.** All data are from memory. Shocks out of balance, full atmospheres and resonance scattering are untested. The spread axis assumes lognormal gas and no shadowing inside clumps. No timing on the target laptop.
