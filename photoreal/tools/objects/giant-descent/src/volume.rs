@@ -65,7 +65,8 @@ pub fn build(lv: &mut Level, q: &Shape, org: (f32, f32)) {
             if cell > 14. * u && pg[3] > 0.02 { let d0 = q.d[0]; let top = d0.z + 1.3 * d0.h; o[q.storm] += 0.10 * pg[3] * st(q.d[q.storm].z - hz, q.d[q.storm].z + hz, z) * st(top + hz, top - hz, z) }           // storms too small for the cell: their mean
             if !mine.is_empty() { let sd = q.storm; let mut b = -9f32; let mut rr = 1.; for p in &mine { let f = inside(p, q, x, y, z); let f = f * p.r; if f > b { b = f; rr = p.r } }
                 if b > -1.3 * rr.min(9. * u) - 1.2 * cell - hz { let mut so = 0.; let cw = cell.max(hz); let mut e = 0.; for (m, (l, am)) in [(0.95, 0.24), (0.50, 0.17), (0.25, 0.10), (0.12, 0.05)].iter().enumerate() { let l = l * rr.min(16. * u).max(5. * u); let am = am * rr.min(16. * u); let k = st(2.0, 3.6, l / cw); if k < 1. { so += (1. - k) * am * am * 0.4 } if k > 0. { e += k * am * lump(pn(x / l, y / l, (z - 0.) / (0.9 * l) + 0.21, q.seed + 80 + m as u32, 0)) } }
-                    let w = (so.sqrt() + 0.85 * cw).max(0.35 * u); let s = st(-w, w, b + e + 0.13 * rr - 0.45 * (w - 0.35 * u)) * rr * rr / (rr * rr + 0.55 * (w - 0.35 * u) * (w - 0.35 * u)); o[sd] = o[sd].max(s) } }
+                    let w = (so.sqrt() + 1.15 * cw).max(0.5 * u); // the ramp is cubed since voxels hold cube roots: what is stored is then a smooth ramp, and no steps show
+                    let s = st(-w, w, b + e + 0.13 * rr - 0.45 * (w - 0.35 * u) + 0.3 * w).powi(3) * rr * rr / (rr * rr + 0.55 * (w - 0.35 * u) * (w - 0.35 * u)); o[sd] = o[sd].max(s) } }
             let e = &mut c[i * nz + k]; for m in 0..4 { e[m] = (255. * o[m].clamp(0., 1.).cbrt() + 0.5) as u8 } } });
     // which blocks hold anything (grown by one voxel, so that filtered reads stay safe)
     let (b, bz) = (n.div_ceil(OB), nz.div_ceil(OB)); let mut occ = vec![0u8; b * b * bz]; let vr = &v;
