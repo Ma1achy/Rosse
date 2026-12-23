@@ -7,7 +7,7 @@
 ## 1. In short
 
 1. **One wind** for the planet: a function of place, height and time that sea, cloud, dust, snow and plants all read.
-2. **Waves from a spectrum.** Five Fourier tiles hold about 700,000 waves, each tile its own range of sizes. The old sea had 90.
+2. **Waves from a spectrum.** Five Fourier tiles hold about 160,000 waves in all, each tile its own range of sizes. The old sea had 90. At the cheaper 256² size it is about 40,000.
 3. **No repeat.** Every place reads three patches of the tile, each with its own offset, mirror and turn toward the local wind.
 4. **Foam** is born where the surface folds and fades while it stays on its water. A nine-second window is enough to rebuild it at any time.
 5. **Light** is the same from a boat to orbit within 6 %: what a pixel cannot show becomes roughness, not a loss.
@@ -22,8 +22,8 @@ A strip 8.2 km long and 0.5 km wide, seen from straight above at 1 m a pixel, wa
 |---|---|---|---|
 | Old, 90 waves | **0.46** | 2362 m | 0.125 |
 | Old recipe with 900 waves | 0.22 | 5128 m | 0.049 |
-| New tiles laid side by side, no patches | **0.69** | 2923 m | 0.099 |
-| New, with patches | **0.024** | noise | 0.006 |
+| New tiles laid side by side, no patches | **0.58** | 3118 m | 0.059 |
+| New, with patches | **0.025** | noise | 0.005 |
 
 So more plane waves alone does not cure it, and neither do odd tile sizes alone: from a plane only the longest band is left, and it shows its own tile. The patches cure it. The 900-wave row was drawn at a 4 m footprint.
 
@@ -59,10 +59,10 @@ Weak: north and south alike; no seasons; monsoons only through climate maps; isl
 
 **Spectrum** (`spectrum.ts`). Elfouhaily's form, made dimensionless so gravity and surface tension can change; TMA factor for depth; fetch and duration set the age of the sea; no growth below about 1 to 2 m/s. Swell is a separate narrow band with its own direction. Tests: grown height 0.19 to 0.29 U²/g; slope variance within 28 % of Cox and Munk from 4 to 14 m/s; height at short fetch within 30 % of the JONSWAP growth law. We use cos²ˢ spreading, never wider than Cox and Munk's ratio asks. Donelan-Banner is the review's advice for later.
 
-**Tiles** (`field.ts`). Each holds one range of wavelengths, cut sharply, with at least five of its longest waves across and the lengths scaled to the peak. Stored: height, two shifts, two slopes, three stretches, three slope products, with mip levels.
+**Tiles** (`field.ts`). Each holds one range of wavelengths, cut sharply, 16 of its longest waves across (8 at 256²), lengths scaled to the peak. Stored: height, two shifts, two slopes, three stretches, three slope products, with mip levels.
 
-**Patches.** A triangle lattice, 0.55 of a tile apart. Weights are divided by the root of their summed squares; for Gaussian waves that keeps both histogram and variance exactly. The turn follows the local wind at each corner, swell follows its own direction.
-- *Left out:* the gradient of the weights in the slopes. It is at most about 6 % of the longest band's slope (DERIVED).
+**Patches.** A triangle lattice, 3.6 of the band's longest waves apart. Weights are divided by the root of their summed squares; for Gaussian waves that keeps both histogram and variance exactly. The turn follows the local wind at each corner, swell follows its own direction.
+- *Left out:* the gradient of the weights in the slopes. For the longest waves it is about 1 / (2 pi x 3.6), 4 to 5 % of their slope (DERIVED).
 
 **Local strength.** Each band has a table of strength against wind. Short bands follow every gust, long ones only the slow wind. This makes cat's paws, gust fronts and island shadows with no extra pattern.
 - *Approximate:* the peak wavelength is set once per region. Across a hurricane, tiles for two or three sea states with the same random numbers should be mixed.
@@ -72,9 +72,9 @@ Weak: north and south alike; no seasons; monsoons only through climate maps; isl
 ## 5. Foam and spray
 
 - One number per place, `G = max over ages of (-J - age x rate)`, where J is the stretch of the surface by waves over about 1 m. Stepping frame by frame and rebuilding from the last 9 s give the same number.
-- Foam lies where G passes a level read from G's own distribution, so the cover follows Monahan and O'Muircheartaigh's law for the local wind. Near the eye, cover comes out between 0.7 and 2 times the law (`measure-foam.ts`), mostly too much at middle distances.
+- Foam lies where G passes a level read from G's own distribution, so the cover follows Monahan and O'Muircheartaigh's law for the local wind. Near the eye, cover comes out between 0.6 and 1.7 times the law (`measure-foam.ts`), mostly too much at middle distances.
 - That law passes 100 % near 39 m/s. We hold it at 55 % (OURS); the review suggests 4 % with streaks and spray on top. In strong wind foam gathers in rows along the wind.
-- Reflectance 0.3 for old foam to 0.72 for fresh, before texture. Measured life average is 0.22, fresh about 0.5 (SECONDHAND), so ours is on the bright side.
+- Reflectance 0.25 for old foam to 0.60 for fresh, before texture. Measured life average is 0.22, fresh about 0.5 (SECONDHAND), so ours is on the bright side.
 - Spray above 14 m/s: a scattering layer, thicker behind breaking crests, streaked along the wind. Density is tuned by eye.
 
 ## 6. Surf, ice, islands
@@ -108,8 +108,8 @@ Not done: seeing from under water, internal waves, ship wakes, waves bending rou
 | Short crests in groups, no lattice | yes, `breeze-*`, `strip` |
 | Swell seen through a crossing wind sea | faint, `cross` |
 | Fresh white patch, duller lace behind | partly; lace is too even |
-| Foam streaks along the wind | yes in the hurricane, weak in the gale |
-| Spindrift from crests | weak: a haze, not torn sheets |
+| Foam streaks along the wind | yes in the hurricane, hinted at in the gale |
+| Spindrift from crests | weak: drifting haze behind crests, not torn sheets |
 | White-out in a hurricane | no: too clear, too dark |
 | Green light through crests | yes in `surf`, weak elsewhere |
 | Glitter: sparks near, smooth band far | yes, `sunset`, `breeze-plane` |
