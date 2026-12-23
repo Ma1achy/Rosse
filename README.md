@@ -19,7 +19,7 @@ Drawn on the CPU by `photoreal/tools/objects/compact-look/` on branch `cloud/com
 | `hole_mid`, `hole_near`, `hole_far`, `hole_dim` | black hole system in outburst from three distances, and quiet |
 | `nstar_mid` | neutron star system near its disc plane |
 | `clips/burst.mp4` | 2.4 s of a burst at true speed; only the front moves, the 300 Hz spin is averaged out |
-| `clips/pulsar.mp4` | one turn of a 33 ms pulsar, slowed 73 times |
+| `clips/pulsar.mp4` | one turn of a 33 ms pulsar, slowed 145 times, from 15 light cylinders. The sheet crosses the line of sight twice: those are its two pulses |
 | `clips/binary.mp4` | half an orbit (4 hours) of the black hole system, camera at rest |
 | `rounds/` | small sheets of each round, faults included |
 | `linear/` | linear light before glare and film, float16: `rgb * scale`, 1 = white level |
