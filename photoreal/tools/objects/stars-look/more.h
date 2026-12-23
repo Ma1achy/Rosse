@@ -5,7 +5,7 @@
 static f32 cell_flux(V n, f32 cell, u32 s, f32 t, f32 foot) {
     f32 fade = expf(-sq(foot / (.50f * cell))); if (fade < .02f) return 0; V p = n * (1 / cell); V w = noise3(p * .5f, s + 1) * .22f; V q = p + w + noise3(p * 1.9f + w, s + 2) * .10f; if (foot < .12f * cell) q += noise3(p * 5.7f, s + 3) * .028f;
     Cell c = cells(q * .80f, s + 4, t * .5f); f32 lane = .24f + .22f * (.5f + .5f * clamp(noise(p * .6f, s + 5), -1, 1)); f32 up = 1 - expf(-sq(max(c.e, 0.f) / lane)); f32 old = smooth(.55f, .85f, c.phase) * (c.id > .4f) * expf(-sq(c.d / .18f)) * .6f;
-    f32 v = up * (.66f + .60f * c.id - old + .15f * noise(p * 2.5f + w * 3, s + 6)) + (1 - up) * (.14f + .16f * noise(p * 1.6f, s + 8)); return fade * ((v - .46f) / .30f);
+    f32 v = up * (.66f + .60f * c.id - old + .15f * noise(p * 2.5f + w * 3, s + 6)) + (1 - up) * (.14f + .16f * noise(p * 1.6f, s + 8)); return fade * ((v - .3935f) / .30f);
 }
 // ---- brown dwarf ----------------------------------------------------------------------------------------------------------------
 struct Brown { f32 tdeep, ttop, bands, t, tilt, az, oval, glow; u32 seed; };
@@ -20,7 +20,7 @@ static void brown_map(const Brown &B, V n, f32 foot, f32 *out) {      // cloud d
     f32 lat = n.z + .05f * wv; f32 belt = .85f * noise(v3(7.1f, 2.2f, lat * B.bands * .55f), s + 21) + .55f * noise(v3(1.9f, 5.5f, lat * B.bands * 1.35f), s + 22); belt *= smooth(1.f, .72f, fabsf(n.z)); f32 deck = belt + .55f * sum / sqrtf(max(sw, .05f)) + storm * .8f;      // + thick cloud, - gaps that show the hot deep layers
     f32 gap = smooth(.55f, -1.5f, deck); out[0] = gap; out[1] = clamp(deck, 0, 2);
     // the oval: a folded thin arc round a tilted magnetic pole, brighter on one side, with a companion's spot and trail; hydrogen light
-    V k = rotz(v3(sinf(B.tilt), 0, cosf(B.tilt)), B.az), e1, f1; frame(k, e1, f1); f32 th = acosf(clamp(dot(n, k), -1, 1)), ph = atan2f(dot(n, f1), dot(n, e1)); V u = v3(cosf(ph), sinf(ph), B.t * .4f); f32 r0 = B.oval * (1 + .10f * noise(u * 1.3f, s + 31) + .035f * noise(u * v3(7, 7, 1), s + 32) + .014f * noise(u * v3(23, 23, 1), s + 33)); f32 ray = expf(.8f * noise(u * v3(38, 38, 2), s + 34) + .7f * noise(u * v3(5, 5, 1), s + 35) + .4f * cosf(ph - 1.f) - .5f); f32 w1 = max(.0055f, .7f * foot), x = (th - r0) / w1;
+    V k = rotz(v3(sinf(B.tilt), 0, cosf(B.tilt)), B.az), e1, f1; frame(k, e1, f1); f32 th = acosf(clamp(dot(n, k), -1, 1)), ph = atan2f(dot(n, f1), dot(n, e1)); V u = v3(cosf(ph), sinf(ph), B.t * .4f); f32 r0 = B.oval * (1 + .10f * noise(u * 1.3f, s + 31) + .028f * noise(u * v3(6, 6, 1), s + 32) + .005f * noise(u * v3(23, 23, 1), s + 33)); f32 ray = expf(.8f * noise(u * v3(38, 38, 2), s + 34) + .7f * noise(u * v3(5, 5, 1), s + 35) + .4f * cosf(ph - 1.f) - .5f); f32 w1 = max(.0055f, .7f * foot), x = (th - r0) / w1;
     f32 a = expf(-sq(x)) * ray * (.0055f / w1) * 1.6f; f32 x2 = (th - r0 * (.84f + .05f * noise(u * 2.1f, s + 36))) / (.8f * w1); a += .35f * expf(-sq(x2)) * expf(noise(u * v3(16, 16, 1), s + 37)) * smooth(-.2f, .9f, noise(u * 1.9f, s + 38)); a += .022f * smooth(r0, .5f * r0, th) * expf(.8f * noise(n * 26, s + 39)) + .035f * (x < 0 ? expf(x / 5) : expf(-x / 2.5f)) * expf(.6f * noise(u * v3(9, 9, 1), s + 40)); f32 dp = ph - 2.2f; dp -= 6.283f * roundf(dp / 6.283f); a += 2.5f * expf(-sq((th - 1.22f * r0) / .012f)) * (expf(-sq(dp / .03f)) + .22f * expf(-max(dp, 0.f) / .35f) * (dp > 0));
     out[2] = a;
 }
@@ -36,7 +36,7 @@ static f32 ring_tau(const Dead &D, f32 R, f32 az, f32 foot) { f32 x = logf(R / D
 static void dead_ray(const Dead &D, const f32 *tab, V o, V d, f32 pix, f32 *q) {
     f32 s0, s1; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; V I = {0, 0, 0}; f32 tr = 1; V Js = bb(tab, D.T); f32 td = fabsf(d.z) > 1e-4f ? -o.z / d.z : -1; bool front = td > 0 && (!on || td < s0); f32 gas = 0;
     if (td > 0 && (front || !on)) { V p = o + d * td; f32 R = sqrtf(p.x * p.x + p.y * p.y), az = atan2f(p.y, p.x); f32 foot = td * pix / fabsf(d.z); f32 tau = ring_tau(D, R, az, foot) * D.tau; if (tau > 0) { f32 a = 1 - expf(-tau / max(fabsf(d.z), .05f)); f32 graze = .42f / R; V lit = Js * v3(.62f, .47f, .34f) * (.5f * .25f / (R * R) * graze * (1 + .25f * noise(v3(R * 1.7f, 2, 3), D.seed + 61)) * .9f);      /* a flat ring sees the star's disc at a low angle: 4/(3 pi) of star radius over distance */ V th = bb(tab, max(501.f, D.T * powf(2 / (3 * PI), .25f) * powf(R, -.75f))); I = (lit + th * .85f) * a; tr = 1 - a; }
-        f32 x = R / D.rin; gas = expf(-sq((x - 1.02f) / .10f)) * (1 + .5f * cosf(az - D.t * .3f) + .4f * noise(v3(cosf(az) * 5, sinf(az) * 5, x * 9), D.seed + 71)) * .5f; }
+        f32 x = R / D.rin; gas = expf(-sq((x - 1.02f) / .10f)) * max(0.f, 1 + .5f * cosf(az - D.t * .3f) + .4f * noise(v3(cosf(az) * 5, sinf(az) * 5, x * 9), D.seed + 71)) * .5f; }
     if (on) { V n = unit(o + d * s0); f32 mu = sat(-dot(n, d)); f32 g = .5f * noise(n * 2.1f, D.seed + 81) + .3f * noise(n * 5, D.seed + 82); f32 belt = expf(-sq(n.z / .12f)); I += limb_law(D.T, mu, bb(tab, D.T * (1 + .006f * g + .035f * belt * (1 + .4f * g)))) * tr; tr = 0; }      /* the falling rock lands on a faint warm belt */
     q[0] = I.x; q[1] = I.y; q[2] = I.z; q[3] = gas; q[4] = tr;
 }

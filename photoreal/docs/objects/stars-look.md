@@ -1,8 +1,41 @@
 # Making close-up stars look like stars
 
-23 Dec 2026, second pass (`stars-look-2`). Code: `photoreal/tools/objects/stars-look/`, on top of the tested generator in `stars-close/`. Pictures and clips: branch `cloud/stars-look-2-images` (first pass: `cloud/stars-look-images`). Physics, labels and the point-star join: `stars-close.md`.
+23 Dec 2026, third pass (`stars-look-3`). Code: `photoreal/tools/objects/stars-look/`, on top of the tested generator in `stars-close/`. Pictures: branch `cloud/stars-look-3-images` (second pass: `cloud/stars-look-2-images`, first: `cloud/stars-look-images`). Physics, labels and the point-star join: `stars-close.md`.
 
-**Labels.** READ, ABSTRACT, SECONDHAND, DERIVED, PRIOR (memory), OURS as in `stars-close.md`. **Every page we tried to open was refused by this session's network** (arXiv, NASA, Cornell, film sites, Wikipedia), from the shell and from the page reader. So nothing is READ. Numbers come from search extracts (marked ABSTRACT) or memory. No reference picture could be looked at either: "beside the references" was done from memory, which is the weakest part of this job. The second pass was refused by the same sites, so this still holds.
+**Labels.** READ, ABSTRACT, SECONDHAND, DERIVED, PRIOR (memory), OURS as in `stars-close.md`, and MEASURED HERE: taken by us from a real picture we could open.
+
+**References, third try.** The network again refused every site we tried (arXiv, NASA, ESO, ESA, NSO, Zenodo, Wikimedia, journals, amateur forums), so papers are still search extracts (ABSTRACT) or memory. But package registries are open, and two solar analysis packages ship small real frames as test data. We looked at these at full size: Solar Orbiter 17.4 nm whole Sun (3072 px, 1 Apr 2022), SDO 17.1 nm whole Sun (128 px) and an active region at 17.1 nm (769 x 705), SDO 19.3 nm (410 px), SDO white light, a DKIST surface patch, and a SOHO/LASCO C3 coronagraph frame with an ejection in it (102 px, 13 May 2013). Source: test data inside `sunpy` 8.0.2 and `sunkit-image` 0.7.0 on PyPI. None is copied into this repository. **No real H-alpha picture and no real picture of any other star could be opened**: prominences, spicules, giants, dwarfs, winds and nebulae are still judged from memory and text.
+
+## 00. What the third pass changed
+
+| Fault | Cause | Cure |
+|---|---|---|
+| Prominence looked like fur or flames | one noise, combed, everywhere the same | `chromo.py`: about 11,000 separate threads hung in a folded sheet. Each has its own width, length, brightness and draining knots; feet between bubbles; dark plumes on their own clocks; laid down in five groups from far to near, so near ones cover far ones |
+| Combed swirls on the H-alpha disc | line filter on the surface | fibrils are curves that start on the bright network and bend into the canopy field; below them a soft floor, plage as a broken sponge, spots |
+| Ejection: polygon facets, plastic bag | the front hung on the nearest straight piece of a 64-piece path | the front is the level set of one closed-form bubble; its layers are integrated in closed form over each step, so they stay thin and cannot alias; smooth shock ahead; the old corona inside is swept out and streamers beside it are pushed aside |
+| Even comb of streamers | two noises of fixed width | width and strength vary from place to place, as in the LASCO frame: a few rays, long gaps |
+| Red dwarf: loops with no feet, yellow wires, beach ball | drained loops and open fans drawn in a band that shows only part of a loop | `warm_loops`: only closed lines with feet of opposite sign; temperature runs as in a static loop, so the light dies towards both feet; no open wires; the spots seen are the star's own buried poles, so loops stand on them |
+| Whole Sun evenly mottled | one noise | `quiet_corona`: areas of differing brightness, wisps drawn out across dark channels, thin filaments, holes, bright points; fans and links between regions as threads; an even corona whose height was fitted to a real frame |
+| Red giant white and marbled | wrong cells, too much light | cells 0.046 radii wide (granules scale as T / g), limb darkening by a power law, 1.9 stops less |
+| Spotted dwarf | as above | granules are far below a pixel, so none are drawn; more and smaller spot groups |
+| Fast star plastic | nothing but shading | disc of thrown-off gas with a one-armed wave, seen partly in front; weak pulsation waves |
+| O-star wind pink fur | noise 10 times longer along the ray than across | clumps as long as they are wide, three streams with a sharp leading edge, colour mostly blue scattered starlight, H-alpha and He II 468.6 as density squared |
+| Flare loops six times too wide | | 67 km at half depth (measured mean 48, least 21: ABSTRACT); 11,000 threads instead of 2,600; widened by the pixel only |
+
+New: `whitedwarf`, `wrneb`, `carbon`, `brown`.
+
+**The whole Sun against a real frame.** Brightness over the inner 89 % of the disc at 128 pixels, over the median (MEASURED HERE; the AIA frame is one day, so its regions differ from ours):
+
+| Percentile | 1 | 5 | 10 | 25 | 75 | 90 | 95 | 99 | 99.9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Real, 17.1 nm | 0.31 | 0.42 | 0.51 | 0.70 | 1.47 | 2.26 | 3.47 | 6.88 | 10.6 |
+| Ours | 0.35 | 0.45 | 0.51 | 0.68 | 1.54 | 2.63 | 3.95 | 8.06 | 12.7 |
+
+Above the limb both fall by a factor of e over about 0.05 radii, but the real limb ring is about 1.6 times brighter than ours.
+
+**Rounds, third pass** (`rounds/` on the images branch). 1: everything rebuilt once; prominence as croquet hoops first, then right; nebula boxy, wind invisible, bands too hard. 2: quiet corona fitted to the real frame, Be disc, thin shells. 3: full size: dwarf's umbra looked like cheese, front too faint against its core, aurora like lightning. 4: those fixed.
+
+**Honest notes.** Coronal holes away from the poles, dark channels and the aurora's shape are placed by smooth random fields, not solved from the magnetic field. The brown dwarf's hue, limb-darkening numbers and the rubble ring's reflectance are PRIOR. The white dwarf's ring is a real kind of object (rubble inside the tidal limit) but its fine grooves are borrowed from planetary rings. In that picture the star is capped at 5,000 times the ring's light. The nebula's shape follows text about M1-67 (clumps, arcs, one brighter side), not a picture.
 
 ## 0. What the second pass changed
 
@@ -67,17 +100,21 @@
 
 | Thing | Measured | Ours |
 |---|---|---|
-| Dark hydrogen fibrils | 120-380 km wide, 0.4-5.2 Mm long; another set 320-850 km and 3-8.5 Mm; live 2.5-11 min (ABSTRACT) | combed noise at 180 and 490 km, 3-15 Mm long, sliding along the field |
+| Dark hydrogen fibrils | 120-380 km wide, 0.4-5.2 Mm long; another set 320-850 km and 3-8.5 Mm; live 2.5-11 min (ABSTRACT) | curves 270 km wide, 2-17 Mm long, living 4-9 min |
 | Penumbral filaments | 165-250 km wide, some under 80 (ABSTRACT) | 260 and 680 km |
 | Umbral dots | 229-272 km, 0.29 of quiet light, 8 min (ABSTRACT) | about 300 km; static |
 | Granules | 1.3 Mm, 15 % rms total flux | 1.34 Mm, 15.0 % rms (tested) |
 | Coronal strands | 200-800 km; 513 typical, 388 in faint regions (ABSTRACT) | 283 km full width at half depth, scatter 22 %, up to 1.25 times wider at the top |
-| Flare loops | 48 km on average, 21 at least (ABSTRACT) | 283 km: six times too wide |
+| Flare loops | 48 km on average, 21 at least (ABSTRACT) | 67 km, scatter 30 % |
+| Prominence threads | 430-660 km (ABSTRACT, 0801-0911 series) | median 340 km, 200-900 km |
+| Prominence plumes | 2-6 Mm wide, rise 15 Mm, 13-17 km/s, 5-15 min (ABSTRACT) | 2-5 Mm, 17 Mm, 8-15 min |
+| Dust arcs of a carbon star | 1.6 arcsec thick, 5-20 apart, 40-200 degrees long (ABSTRACT) | thickness a tenth of the spacing, caps of 60-200 degrees, own centres |
+| Granule size on a giant | 27 % of the diameter at log g about -0.4 (ABSTRACT) | 2.3 % at log g 1.6, by T / g |
 | Rain clumps | 500 +- 200 km (ABSTRACT) | as wide as their thread, about 2-4 Mm long |
 | Flare ribbons | beads 300-470 km (ABSTRACT) | kernels about 1 Mm |
 | Spicules | 5.5 Mm greatest height, 304 km, 108 s, 13 degrees (ABSTRACT) | 3.4 +- 2.1 Mm over all ages at one moment, 205 km, median 160 s, 17 degrees (tested) |
 | Spotted share of a donor star | 18-25 % of a hemisphere (ABSTRACT) | asked 13 %, got 16 % of the whole star |
-| Umbra share of a spot | about a fifth (PRIOR) | 0.26 (tested) |
+| Umbra share of a spot | about a fifth (PRIOR) | 0.32 (tested) |
 
 **Rounds, second pass** (`rounds/` on the images branch). 1: threads for loops, flare, spicules and ejection; first big cells. 2: spot groups on the donor; softer lanes. 3: young star, pulsating star, fast star, gallery; several looked like the Moon or like plastic. 4: whole Sun and M dwarf; coronal holes came out bright, which was worse than before and was corrected. 5: dark holes, exposures, O-star wind five times fainter in H-alpha. 6: full size, which showed jagged dashes in the ejection's core that small sheets had hidden; the rope's path had a corner. Cured.
 
@@ -91,13 +128,17 @@
 | Twist and braid (`untwist`) | space is turned about a few vertical axes by an angle that vanishes at the surface. The turn keeps volume, so divergence stays zero exactly | no |
 | Photosphere (`surface`) | temperature map; granules are cells that are born, swell, darken and split, with lanes of changing width and hills up to 350 km | relief: 14 steps, only when slanted and near |
 | Penumbra | noise combed along the horizontal field; the same threads roughen the edge, so there is no saw-tooth | no |
-| Hydrogen hair (`halpha`) | two widths combed along a canopy field: regions plus a smooth quiet-Sun potential | no; spicules at the limb are marched |
-| Prominences (`prom_density`) | bent curtain of falling threads, arches, feet, rising dark plumes; dark on the disc, bright beyond it by scattering | yes |
+| Hydrogen fibrils (`chromo.fibrils`) | curves from the network along the canopy field, over a soft floor in `halpha` | no, curves |
+| Prominences and filaments (`chromo.prominence`) | about 11,000 hanging threads: bright by scattering beyond the limb, dark on the disc | no, curves |
+| Whole-Sun quiet corona (`quiet_corona`) | pattern by direction, baked to a cube map | no |
+| Brown dwarf (`brown_map`) | sheared cloud deck over a hot layer; aurora as a folded arc | no, baked |
+| Rubble ring (`dead_ray`), Be disc | one sample where the ray meets the plane | no |
+| Nebula (`neb_ray`) | clumps with tails, broken arcs, ridges | yes, coarse grid |
 | Loops (`threads.py`) | bundles of traced lines; gas from (thread, time) | no, laid down as curves |
 | Gas between loops (`euv` with `haze`) | foot address and scaling law as before, smooth part only; half width and height | yes |
 | Flare (`arcade`) | lines reconnect in order of length and in patches; newest feet are the ribbons; older loops cool from 20 million K through the bands | no, curves |
 | Spicules (`spicules`) | jets in bushes on the network: optical depth and source per curve; an uneven layer below | curves over a march |
-| Eclipse corona, ejection | scattering by electrons whose density carries the foot address; the ejection has a marched front and cavity, and a core of rope threads | yes, core as curves |
+| Eclipse corona, ejection | scattering by electrons whose density carries the foot address; the front is a closed-form thin sheet, the core rope threads | yes, core as curves |
 | Young star (`ball`, `funnels`) | spotted star; streams along a tilted dipole from the disc's inner edge; hot patches where they land; dusty disc as five thin sheets | streams as curves |
 | Pulsating star (`cepheid`) | radius and temperature curves of one cycle, cells on top | no |
 | Giants (`giant_ray`) | temperature field and lumpy surface height inside a deep soft atmosphere, then molecules, gas plumes and new dust to 6 radii | yes |
@@ -153,43 +194,48 @@ Judged by us, from memory of real pictures.
 
 ## 6. Cost
 
-Counted by instrumented builds (`count.py`, `count_threads.py`), averaged over the whole frame, one ray a pixel. **Not timings.** One noise is 120 operations, a cell set 1200, a box read 90, a thread dab 80, a pixel written by a dab 12.
+Counted by an instrumented build (`count.py`), not timed. One ray a pixel over the whole frame, background included. Weights and the rate are in the head of that file. **Milliseconds are DERIVED**: an M3 laptop's ten-core GPU does 4.1 million million operations a second on paper (PRIOR); we assume a third of that. So 2 ms at 3024 x 1890 is a budget of about 470 operations a pixel, and 0.1 ms at 300 x 300 about 1,500. Arithmetic of the march steps themselves is left out: add about a third for marched kinds.
 
-**Threads at 3024 x 1890:**
+**The fast setting** (`LOOK_Q=fast`, `fast_mode()`): (1) anything that depends only on a direction, or is carried along a field line from its foot, is read from a cube map baked beforehand; (2) all other noise comes from one shared 128^3 tile, so five or six octaves cost two reads; (3) smooth gas is marched on a grid of a quarter the width and height, while hard surfaces are drawn at every pixel; (4) threads thinner than 0.8 pixel are thinned to a third, with the light of all.
 
-| View | Threads | Writes a pixel | Thousand operations a pixel | Vertices |
+| Kind | Operations a pixel, second pass (reference; cheap) | Now, fast, full screen | ms full screen, target 2 | ms at 300 px, target 0.1 |
 |---|---|---|---|---|
-| Loops filling the view | 2916 | 73 | 0.9 | 4.5 MB |
-| Same, five times farther: reference, cheap | 2916 | 8.7, 3.1 | 0.13, 0.05 | 4.5 MB |
-| Whole star, eight regions: reference, cheap | 10286 | 3.7, 1.1 | 0.06, 0.02 | 15.8 MB |
-| Spicules | 4926 | 9 | 0.11 | 1.1 MB |
-| Flare arcade | 1027 | 8 | 0.10 | 1.3 MB |
-| Ejection core | 1500 | 31 | 0.4 | 6.2 MB |
-| Accretion streams | 6000 | 101 | 1.3 | 6.7 MB |
+| Red giant | 249,000; 91,000 | 89 | 0.4 **met** | under 0.01 **met** |
+| Spotted dwarf | not counted | 89 | 0.4 **met** | under 0.01 **met** |
+| Brown dwarf | none | 90 | 0.4 **met** | under 0.01 **met** |
+| Fast star with disc | 36,000; 11,000 | 222 | 0.9 **met** | 0.02 **met** |
+| White dwarf with rubble | none | 266 | 1.1 **met** | 0.02 **met** |
+| Red dwarf with corona | not counted | 505 | 2.1 just missed | 0.4 missed |
+| Donor close up | 86,000; 31,000 | 627 | 2.7 missed | 0.04 **met** |
+| Feeding pair | 128,000; 46,000 | 840 | 3.6 missed | 0.06 **met** |
+| Wolf-Rayet nebula | none | 1,263 | 5.3 missed | 0.09 **met** |
+| O star | 163,000; 65,000 | 1,285 | 5.4 missed | 0.09 **met** |
+| Spicules close up | 32,000; 25,000 | 1,474 | 6.2 missed | not a whole star |
+| Prominence | not counted | 1,841 | 7.8 missed | not a whole star |
+| Red supergiant | 290,000; 108,000 | 2,047 | 8.7 missed | 0.14 missed |
+| Young star | 6,000; 5,000 | 2,148 | 9.1 missed | 0.18 missed |
+| Ejection with corona | 342,000; 136,000 | 2,176 | 9.2 missed | 0.5 missed |
+| Whole Sun, 17.1 nm | 24,000; 9,000 | 2,585 | 10.9 missed | 0.6 missed |
+| Carbon star | none | 2,728 | 11.5 missed | 0.18 missed |
+| Loops filling the view | 68,000; 26,000 | 8,012 | 33.9 missed | not a whole star |
+| Flare | 42,000; 20,000 | about 20,000 | about 86 missed | not a whole star |
 
-**Everything, thousand operations a pixel.** Views marked * march the smooth gas at half width and height, which is how the full-size pictures are made; the figure is the full march divided by four.
+Full-screen counts were made at 1,900-2,900 pixels wide for the thread views and at 480 for the others, whose count does not change with size. The flare was only counted at 540 pixels. Small stars with threads miss because the number of threads does not fall with size: at 300 pixels most should be merged into the glow.
 
-| View | First pass: reference, cheap | Now: reference | Now: cheap (`LOOK_Q=0.4`) | Biggest item now |
-|---|---|---|---|---|
-| Loops filling the view * | 651, 345 | 68 | 26 | noise in the smooth gas |
-| Flare * | not counted | 42 | 20 | same |
-| Whole Sun at 17.1 nm * | not counted | 24 | 9 | spongy surface |
-| Spicules | 196, 196 | 32 | 25 | combed surface |
-| Ejection with corona | not counted | 342 | 136 | streamer noise |
-| Red supergiant | 238, 89 | 290 | 108 | cells |
-| Red giant | not counted | 249 | 91 | cells |
-| Donor star close up, with spots | not counted | 86 | 31 | disc and stream noise |
-| Feeding pair | 129, 46 | 128 | 46 | disc noise |
-| O star | 163, 65 | 163 | 65 | clumps |
-| Young star with streams and disc | none | 6 | 5 | threads and disc |
-| Fast star | none | 36 | 11 | thin disc noise |
-| Red dwarf, white dwarf, pulsating star | none | under 1 | same | cells |
+**What is left to cut, in order.** Loops and flare: the close surface is combed at every pixel (60 to 190 tile reads); bake it into a map that follows the camera and it costs one read, which would leave about 1,500. Ejection, carbon star, O star, nebula and supergiant: 40 to 130 steps with 4 to 10 reads; an eighth-size grid with reuse of the last frame gives about a fourth. Threads: write 25 to 110 pixels each covered pixel; at a distance bake bundles, not strands, into the mesh. None of these three is built.
 
-The supergiant costs a fifth more than before: its atmosphere is deeper. Baking its flux pattern into a cube map (it changes over months) would remove most of that.
+**Maps.** Six faces of 1,024 texels: 6.3 million texels, 13 MB a channel at half precision. Baking the fast setting's 512 maps costs 0.4 to 11 thousand million operations, that is 0.3 to 8 ms (DERIVED), once for minutes to months of star time, and can be spread over frames. The tile is 4 MB with two channels of 8 bits. Threads are followed along the field about once an hour of star time.
 
-**The cheap setting.** Longer steps, one octave less, and, where threads are thinner than 0.8 pixel, a third of them carrying the light of all. Against the reference at 450 pixels: supergiant 1.5 of 255 rms with a mean shift of 0.2 (the first pass had 3.4, mostly a shift; steps now integrate the thin atmosphere in closed form); young star 2.8; whole Sun 4.4, all in the finest grain, the same to the eye side by side. `cheap-*.png` show each pair and the difference 30 times over. Stills only: not compared in motion.
+**Fast against reference** at about 500 pixels, the same noise in both, so that only the sampling differs, rms of 255: carbon star 2.0, ejection 2.3, O star 2.5, red giant 2.6, brown dwarf 2.7, whole Sun 5.3, loops 6.5, prominence 6.9, nebula 9.6. Mean shift at most 1.6. Side by side most look the same; the gas between loops and in the O star's streams shows speckle, and the nebula is softer. `cheap-*.png` show pairs and the difference 30 times over. Stills only: not compared in motion.
 
-**What the GPU version should do** (DERIVED). Threads need no new renderer: each segment is a stretched version of the point-source sprite the engine already draws, a quad with a Gaussian across it, added to the linear picture before glare. That is one small addition to the point pass and should be agreed first. Vertices come from a compute pass that follows field lines once an hour of star time and updates only the gas each frame. For the marched part, replace computed noise by reads of one shared 128^3 two-channel tile (8 MB, or the dust tile already in the engine), march at half size, and reuse the last frame.
+| Distance (star diameter) | Needed |
+|---|---|
+| under 3 px | the point star; glare does the rest |
+| 3-50 px | limb-darkened disc, glare, coarse envelope for giants and winds |
+| 50-1000 px | baked map, loops merged into bundles, wide-field corona |
+| over 1000 px | single threads, fibrils, granules, relief, spicules |
+
+**What the GPU version should do** (DERIVED). A thread segment is a stretched version of the point-source sprite the engine already draws, added to the linear picture before glare. Absorbing threads (prominence, fibrils) need two sums, depth and depth times source, and one compose step per group. That is one small addition to the point pass and should be agreed first.
 
 **Shimmer.** A Gaussian narrower than 0.72 pixel loses up to 10 % of its light when it falls between pixels, so threads would flicker as they move. The pre-filter is 0.72 pixel and the light is kept to 1.3 % at the worst place (tested).
 
@@ -220,24 +266,33 @@ Build order: glare and metering; surface pass; hair and spots; giant and wind fi
 
 ## 8. What still gives it away
 
-- **No picture and no paper could be opened**, again. Likeness is judged from memory. First thing to do next: open the sites and compare at equal size and blur.
-- Loops: the shortest, lowest ones still pile up into a burnt core. Real cores are mossy and broken. Threads run a little too smoothly and evenly from foot to foot.
-- Flare: ribbons lie half hidden, and flare loops are six times wider than the finest seen.
-- Spicules: single tall ones still read as blades. Real ones blur, split and sway; ours have no Doppler sway in motion.
-- Ejection: the folds of the front are too regular, faint seams remain near the legs; it drives no shock and does not bend the streamers beside it.
-- Giants: the cells are a pattern, not a flow. Lanes do not sink and no shock lifts the limb. The envelope's streaks are too radial at long exposure.
-- Spots on far stars: threads are cut off at the penumbra's edge in some places; no light bridges at that size; the pointed end of a donor uses the sphere's field.
-- The plain stars (white dwarf, pulsating star) are correct and dull: a bright disc is all there is to see. The pulsating star has no shock or line glow at its smallest size.
-- The gravity-darkened waist uses a softened law (temperature as gravity to the power 0.25 less a third of the flattening, PRIOR); the total light of that star is not renormalised for it.
-- H-alpha glow of winds, accretion streams and the ejection's mass are tuned by eye.
-- White light and corona are combined at chosen gains. In one honest exposure the corona is a million times fainter than the disc.
-- Umbra share, spot contrast and the Cepheid's temperatures come from memory.
-- Not redone: granules, combed hair, prominences, eclipse, feeding disc, Wolf-Rayet and AGB stars, brown dwarfs, contact pairs.
+Plain list, picture by picture.
+
+- **Prominence:** the middles of the two thick columns saturate to an even orange; real ones keep Doppler and depth contrast. A few straight horizontal strands look like scratches. No real H-alpha frame was compared.
+- **H-alpha disc:** the edges of penumbrae are toothed; fibrils are hard to follow one by one; no large filament lies on the disc in this view. Spicules show a faint straight seam at the limb in the close view.
+- **Ejection:** the core is too clean, a glowing leaf with a tuft of dots at its tip; real cores are ragged. Too symmetric about its axis.
+- **Whole Sun:** loops are sharper and more evenly spaced than real ones, which are mostly soft fans; the bright ring at the limb is too weak; moss inside regions is missing. Holes and channels do not follow the field.
+- **Loops:** the lowest ones still pile into a burnt core; a thin dotted line shows along the limb at both sides.
+- **Flare:** arcs are now fine, but too parallel; ribbons half hidden; the cooled outer loops too faint.
+- **Red dwarf with corona:** at the limb the feet merge into a white rope; the surface is plain, as it should be, and so dull. The loops' colours are bands mapped to light.
+- **Spotted dwarf:** umbrae are flat; no faculae.
+- **Red giant:** cells of about one brightness with sharp corners, like gravel; no soft edge to the star.
+- **Fast star:** the surface is still very smooth, and nobody has seen one closer than a few pixels.
+- **O star:** some swirl still looks like brushed hair. The real wind has never been resolved.
+- **White dwarf:** rings too much like a planet's; no larger bodies, no shadow, no hot gas at the inner edge that can be seen.
+- **Wolf-Rayet nebula:** petals and curls look like flame; real clumps are smaller and rounder, with clearer empty space between them.
+- **Carbon star:** the shells' outlines are faintly polygonal, and the inner two are too regular.
+- **Brown dwarf:** black bands and light bands have nearly two brightnesses only; the aurora is a neat line. Colour from memory.
+- **Not redone:** stretched pair, supergiant, young star, pulsating star, eclipse, granules, Wolf-Rayet close up. The spots of the stretched pair keep their threads.
+- **Motion:** no clip was made in this pass. The new kinds are functions of time, but only stills were judged.
+- **Light totals:** cell patterns now have zero mean (tested), and any picture can still be tied to the point star by `match_point_light`; the nebula, dust and rubble views print their gas at chosen gains.
+
+**Next pass:** a camera-following surface map for loops and flare; merging of threads with distance; a real H-alpha frame; moss and soft fans; motion.
 
 ## Sources
 
-Search extracts used (arXiv numbers where known): fibrils 2509.18646, 2402.04545, 1502.00295; Hi-C strands 2001.11254, 2009.02210, 2106.14579; Coronal Veil 2106.14877; flare loops 2508.05875; ribbon kernels 2603.12178, 2611.38229; MURaM 2301.07621, 2512.01201 and Cheung et al. 2019 (Nature Astronomy); supergiants 0907.1860, 1003.1407, 1602.05108, 1705.07829; Algols 1209.2167; spiral shocks astro-ph/9707256; circumbinary gas astro-ph/9805261; WR 124 astro-ph/9908200, 1304.3698; umbral dots 0812.0477, 1204.4088; ejections 2410.09601; hot-star magnetospheres 1505.04839; loop widths and threads 2007.15085, 2512.12417, 1209.0789; rain 2305.11691; spicules 1208.4404, 2512.13390; Betelgeuse layers 1408.2994, dimming 2201.10551; spot maps astro-ph/0602393, 0707.0739; tilt of groups 1412.2329; accretion spots 2507.01162; Cepheid radius 2606.29561; three-part ejections 1207.1599; glare SSZG95 (Cornell), CIE via Vos 2003; Nubis and Frostbite course notes; sunkit-image documentation; fxguide and theasc.com on *Sunshine*. No held-out galaxy was used.
+Search extracts used (arXiv numbers where known): fibrils 2509.18646, 2402.04545, 1502.00295; Hi-C strands 2001.11254, 2009.02210, 2106.14579; Coronal Veil 2106.14877; flare loops 2508.05875; ribbon kernels 2603.12178, 2611.38229; MURaM 2301.07621, 2512.01201 and Cheung et al. 2019 (Nature Astronomy); supergiants 0907.1860, 1003.1407, 1602.05108, 1705.07829; Algols 1209.2167; spiral shocks astro-ph/9707256; circumbinary gas astro-ph/9805261; WR 124 astro-ph/9908200, 1304.3698; umbral dots 0812.0477, 1204.4088; ejections 2410.09601; hot-star magnetospheres 1505.04839; loop widths and threads 2007.15085, 2512.12417, 1209.0789; rain 2305.11691; spicules 1208.4404, 2512.13390; Betelgeuse layers 1408.2994, dimming 2201.10551; spot maps astro-ph/0602393, 0707.0739; tilt of groups 1412.2329; accretion spots 2507.01162; Cepheid radius 2606.29561; three-part ejections 1207.1599; third pass: prominences 1602.03821, 0801.1958, 0911.5091, 2008ApJ 689 L73; mottles 1207.3956, 1502.00295; ejections 1207.1599, 2212.04013, 0907.5245; coronal holes 1711.11476, moats 2012.15406; Luhman 16 1401.8145, 2408.09606, 2609.22026; M1-67 astro-ph/0211326, astro-ph/0107489, 2007.14373; IRC +10216 1210.3483, astro-ph/0703390; pi1 Gruis nature25001; hot winds astro-ph/0412346, astro-ph/9508004, 0911.3361; glare SSZG95 (Cornell), CIE via Vos 2003; Nubis and Frostbite course notes; sunkit-image documentation; fxguide and theasc.com on *Sunshine*. No held-out galaxy was used.
 
 ## Downloads to ask for
 
-Access to arxiv.org, aanda.org, svs.gsfc.nasa.gov, sdo.gsfc.nasa.gov, nso.edu, eso.org and theasc.com. That alone would allow the missing comparison.
+Real H-alpha pictures of prominences and the disc first of all: nothing else would help as much. Access to arxiv.org, aanda.org, svs.gsfc.nasa.gov, sdo.gsfc.nasa.gov, nso.edu, eso.org and theasc.com. That alone would allow the missing comparison.

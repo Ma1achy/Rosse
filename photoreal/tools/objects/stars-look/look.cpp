@@ -117,6 +117,9 @@ void threads(const Cam *C, int nl, const int *start, int nch, const f32 *v, f32 
 void lines_at(const Star *S, int n, const f32 *p, int m, f32 *out, f32 *info) { Aside aside; 
 #pragma omp parallel for schedule(dynamic, 8)
     for (int i = 0; i < n; i++) line_points(*S, vv(p + 3 * i), m, out + (size_t)3 * m * i, info + 4 * i); }
+void sample_cells(int n, const f32 *p, f32 cell, u32 seed, f32 *out) {
+#pragma omp parallel for
+    for (int i = 0; i < n; i++) out[i] = cell_flux(unit(vv(p + 3 * i)), cell, seed, 1.3f, 0); }
 void sample_network(const Star *S, int n, const f32 *p, f32 sharp, f32 *out) { Aside aside;  for (int i = 0; i < n; i++) out[i] = network(*S, unit(vv(p + 3 * i)), sharp); }
 void sample_spots(const SpotMap *M, int n, const f32 *p, f32 foot, f32 *out) {
 #pragma omp parallel for schedule(dynamic, 64)

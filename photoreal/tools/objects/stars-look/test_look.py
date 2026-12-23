@@ -86,6 +86,44 @@ class Threads(unittest.TestCase):
         print(f'\n  spicules: height {h.mean():.1f} +- {h.std():.1f} Mm, lean {a.mean():.0f} degrees, width at half depth {w.mean():.0f} km'); self.assertTrue(2.5 < h.mean() < 6.5 and 8 < a.mean() < 22 and 150 < w.mean() < 350)
 
 
+class Round3(unittest.TestCase):
+    """Prominences, the ejection's front, loops of an active star, flare widths, tiles and maps."""
+    def test_prominence_threads(self):
+        m = unit(np.array([1, -.6, .62])); a = unit(np.cross([0, 0, 1], m)); v = CH.prominence(SUN, m, a, seed=3, n=3000); mm = SUN.c.mm; h = (np.linalg.norm(v[..., :3], axis=-1) - 1) * mm; w = np.median(v[..., 3]) * mm * 1.665; d = np.diff(v[..., :3], axis=1); up = np.abs(np.sum(unit(d) * unit(v[:, 1:, :3]), -1))
+        spread = np.exp(np.std(np.log(np.sum(v[..., 4], 1) + 1e-6))); print(f'\n  prominence: threads {w * 1e3:.0f} km wide, top {h.max():.0f} Mm, median slope {np.degrees(np.arcsin(np.median(up))):.0f} degrees, brightness spread x{spread:.1f}')
+        self.assertTrue(.2 < w < .7); self.assertTrue(25 < h.max() < 60); self.assertGreater(np.median(up), .9); self.assertGreater(spread, 2); self.assertTrue(np.isfinite(v).all()); self.assertGreaterEqual(h.min(), -1e-2)
+
+    def test_flare_loops_are_fine(self): self.assertTrue(48e-3 < TH.FINE * 1.665 < 100e-3)
+
+    def test_every_loop_of_an_active_star_has_two_feet(self):
+        L = mdwarf(); P = sorted(L.star.at(0)['pairs'], key=lambda p: -p.area)[:4]; v = TH.warm_loops(L, P, per=2); r = np.linalg.norm(v[..., :3], axis=-1); self.assertGreater(len(v), 40); self.assertLess(r[:, 0].max(), 1.02); self.assertLess(r[:, -1].max(), 1.02)
+        b = lambda p: np.sum(field(L, unit(p)) * unit(p), 1); s = b(v[:, 0, :3]) * b(v[:, -1, :3]); self.assertGreater(np.mean(s < 0), .95)
+        hot = v[:, 60, 8]; foot = v[:, 0, 8]; self.assertTrue(np.all(foot < .05 * hot + 1e-9))                       # no light of the hottest band at the feet themselves
+
+    def test_front_layer_is_not_missed_by_coarse_steps(self):
+        """The closed-form layer gives the same light on a coarse and a fine march."""
+        out = []
+        for q in (.4, 1.): LIB.quality(f32(q)); F = front((0, -1, 0), (1, 0, 0), 6., 2.5, 2., 5e7); L, c, o = eclipse(.05, [F], dist=30, fov=28, rmax=12, view=(1, .2, .12)); out.append(o[..., 2].sum())
+        LIB.quality(f32(1.)); print(f'\n  ejection light, 80 against 200 steps: {out[0] / out[1]:.3f}'); self.assertLess(abs(out[0] / out[1] - 1), .06)
+
+    def test_quiet_sun_like_a_real_frame(self):
+        """Spread of brightness over the disc at 17.1 nm against an AIA frame of 128 pixels (the test image shipped with sunpy)."""
+        L, c, e = whole_sun(.16); x = e[..., 1]; n = 128; k = x.shape[0] // n; x = x[:k * n, :k * n].reshape(n, k, n, k).mean((1, 3)); Y, X = np.mgrid[:n, :n]; R = np.tan(np.arcsin(1 / 7)) / (2 * np.tan(np.radians(11))) * n; d = x[np.hypot(X - 63.5, Y - 63.5) < .89 * R]; p = np.percentile(d, [5, 25, 75, 95]) / np.median(d); print('\n  5, 25, 75, 95 % over the median', np.round(p, 2), 'real 0.42 0.70 1.47 3.47'); self.assertTrue(np.all(np.abs(np.log(p / [.42, .70, 1.47, 3.47])) < .35))
+
+    def test_fast_setting_keeps_the_light(self):
+        o = []
+        for on in (1, 3): LIB.fast(on, 1024); o.append(ball(Camera((0, -7, 0), fov=24, w=900, h=900, ss=1), 4300, .05, .2, tab=COOL)[..., :3].sum())
+        LIB.fast(0, 1024); print(f'\n  red giant, maps over computed: {o[1] / o[0]:.4f}'); self.assertLess(abs(o[1] / o[0] - 1), .01)      # the same noise in both: only the map is tested
+
+    def test_cells_add_no_light(self):
+        n = shell(60000, 1, 1.0000001); v = []
+        for s in range(6): o = np.zeros(len(n), np.float32); LIB.sample_cells(len(n), arr(n)[1], f32(.046), s * 7 + 3, o.ctypes.data_as(fp)); v.append((o.mean(), o.std()))
+        v = np.mean(v, 0); print(f'\n  cells: mean {v[0]:+.3f}, rms {v[1]:.3f}'); self.assertLess(abs(v[0]), .04); self.assertLess(abs(v[1] - 1), .1)
+
+    def test_thin_ring_and_cloud_bands_are_finite(self):
+        for f, s in (('brown', Brown(1560, 1240, 8., 9., .24, -1.75, .33, 1., 12)), ('dead', Dead(17000, 17., 62., 2.2, 1., 5)), ('neb', Neb(1, 1.3, 0, 7))): o = run(f, s, Camera((-3, -8, 2), fov=30, w=60, h=60, ss=1), 5); self.assertTrue(np.isfinite(o).all()); self.assertTrue((o >= 0).all()); self.assertGreater(o[..., :3].max(), 0)
+
+
 class SpotsTest(unittest.TestCase):
     def test_cover_and_shape(self):
         for cover, comp in ((.02, None), (.13, (1, 0, 0))): m = SpotSet(seed=13, cover=cover, t_star=4500, companion=comp, size=.07); a, u = m.covered(); print(f'\n  asked {cover:.3f}, spotted {a:.3f}, umbra share {u:.2f}'); self.assertTrue(.5 < a / cover < 2.2); self.assertTrue(.10 < u < .45)

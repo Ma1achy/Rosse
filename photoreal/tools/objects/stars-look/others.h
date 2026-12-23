@@ -151,7 +151,7 @@ static f32 front_mean(const Front &F, const FrontAt &A, const FrontAt &B, f32 r)
     f32 g1 = -.050f - .040f * noise(w * 2.3f, F.seed + 10), g2 = -.13f - .06f * noise(w * 1.9f, F.seed + 11);
     o += 1.00f * lum * slab(A.f, B.f, 1, .016f); o += .60f * expf(.9f * noise(w * 3.1f, F.seed + 12) - .4f) * slab(A.f, B.f, 1 + g1, .012f); o += .30f * expf(.9f * noise(w * 2.6f, F.seed + 13) - .4f) * slab(A.f, B.f, 1 + g2, .022f);
     o += .16f * lum * slab(A.f, B.f, .95f, .075f);                                                                  // gas piled up behind the front
-    f32 in = smooth(1.012f, .985f, sm), out = smooth(.97f, 1.02f, fm); o += .055f * in * out * (1 + 1.4f * smooth(.86f, 1.f, sm));      // shocked wind between shock and front: smooth, sharp outside
+    f32 in = smooth(1.012f, .985f, sm), out = smooth(.97f, 1.02f, fm); o += .10f * in * out * (1 + 1.4f * smooth(.86f, 1.f, sm));      // shocked wind between shock and front: smooth, sharp outside
     return o * ahead * F.mass / (r * r);
 }
 // Radial field on the source surface, on a latitude-longitude map made once per time step: zero along the streamer belt.
@@ -180,7 +180,7 @@ static void corona_ray(const Star &S, V o, V d, f32 jit, f32 rmax, f32 rms, int 
 }
 
 // ---- a plain star with spots, landing patches and a dusty disc ---------------------------------------------------------------------------
-static f32 ball_flux(const Ball &B, V n, f32 foot, f32 mu) { f32 F = 1; if (B.cell > 0) F += B.rms * (cell_flux(n, B.cell, B.seed + 1, B.t / B.life, foot) + .30f * fbm(n * (.16f / B.cell), B.seed + 7, 3) + .38f * noise(n * 1.7f, B.seed + 8));      // right size, plus slow drift over the whole face
+static f32 ball_flux(const Ball &B, V n, f32 foot, f32 mu) { f32 F = 1; if (B.cell > 0) F += B.rms * (cell_flux(n, B.cell, B.seed + 1, B.t / B.life, foot / max(mu, .25f)) + .30f * fbm(n * (.16f / B.cell), B.seed + 7, 3) + .38f * noise(n * 1.7f, B.seed + 8));      // right size, plus slow drift over the whole face
     if (B.spots) { Spot sp = spot_at(*B.spots, n, foot); F = mix(F, 1.f, sp.pen) * sp.T4 * (1 + .10f * sp.plage * (1.1f - mu)); } return F; }
 static void ball_ray(const Ball &B, const f32 *tab, V o, V d, f32 jit, f32 pix, f32 *q) {
     f32 s0, s1; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; V I = {0, 0, 0}, tr = {1, 1, 1}; V Js = bb(tab, B.T);
@@ -190,7 +190,7 @@ static void ball_ray(const Ball &B, const f32 *tab, V o, V d, f32 jit, f32 pix, 
             f32 rim = expf(-sq((R / B.rin - 1.0f) / .10f)); f32 Td = B.tdust * powf(B.rin / R, .55f) * (1 + .05f * n); V th = bb(tab, max(Td, 501.f)); f32 cs = (a.x * d.x + a.y * d.y) / R; f32 ph = .7f + .6f * sq(sat(.5f + .5f * cs)); V sc = Js * v3(1.f, .92f, .82f) * (.25f / (R * R) * (.10f + .55f * rim) * ph * 1.4f * (1 + .35f * n)); add(I, tr, v3(tau * .8f, tau, tau * 1.25f), th * .8f + sc); } };
     f32 td = fabsf(d.z) > 1e-4f ? -o.z / d.z : -1; bool front = td > 0 && (!on || td < s0); if (front || !on) disc();
     if (on) { V n = unit(o + d * s0); f32 mu = sat(-dot(n, d)), foot = s0 * pix; f32 F = 1, T = B.T; 
-        if (MAPS) { cubeA.read(n, &F); T *= powf(max(F, .02f), .25f); } else { F = ball_flux(B, n, foot / max(mu, .25f), mu); T *= powf(max(F, .02f), .25f); }
+        if (MAPS) { cubeA.read(n, &F); T *= powf(max(F, .02f), .25f); } else { F = ball_flux(B, n, foot, mu); T *= powf(max(F, .02f), .25f); }
         V c = limb_law(B.T, mu, bb(tab, T));
         for (int i = 0; i < B.nhot; i++) { const f32 *h = B.hot + 8 * i; V a = vv3(h); V df = n - a; f32 z = df.z * h[5]; f32 r2 = (sq(df.x) + sq(df.y) + z * z) / sq(h[3]); if (r2 > 9) continue; f32 tx = expf(.5f * fbm(n * 22, B.seed + 81, 4, .6f)); f32 g = expf(-r2) * tx; c += bb(tab, h[4]) * (g * h[6]); }
         I += tr * c; tr = v3(0, 0, 0); }
