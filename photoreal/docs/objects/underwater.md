@@ -169,6 +169,8 @@ Each round: draw, look at size, write the worst faults, fix the cause.
 
 **Not built:** froth driven by the breaking record of `foam.rs`; sea grass on the bank floor and a picture of it; mud as a picture; quality tiers for the cheap version; living light beyond single sparks; more than one sun; swinging weed driven by `site`. The floor still starts from a named kind; the planet plan wants conditions only.
 
+**Clips, frame by frame** (mean change between neighbours, of 255, at 240 x 135): moving light 9 to 13; the dive 6 to 20, highest while the water line rolls up the glass and nowhere a single jump. A first version crossed the surface in one frame (43 against about 15 around it) and was redone. Each clip has one sample a pixel, so fine glitter shimmers a little.
+
 ## 9. Tests
 
 `cargo test --release dive` (25 tests, about a minute). They hold: scattering adds up to one; water types against the measured table; daylight falls at the measured rate; no light is made without a source; nets keep the light and still water draws none; the maps are the same surface as the wave sum; a line meets the water from both sides; ripples follow the swing and vanish in still or deep water; rock overhangs; rays stop at the skin; the way through the surface has no jump; the window is 97 degrees wide; red light goes first at a site; the same numbers give the same picture; the search tree for corals finds what a full search finds; froth needs a breaking wave and stays near the surface.
