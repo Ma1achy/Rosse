@@ -6,6 +6,8 @@
 
 **Who owns what.** `cloud/rings-small-bodies` had pushed nothing when this began, nor when it ended. The ring model here (`ringmodel.py`, `slab.py`) is built to be taken over by that job: a ring system is only sheets of arrays. The planets are `planet-giants`' own: its flow, its paint and its solved air columns are called, not copied. Three small edits to its maps are in `saturnmap.py`, in a form that can move into `giants.paint`.
 
+**Later work: `rings-ice.md`** corrects the exposure and tint of the rings, replaces the boulders of sections 3.8 and 8.7-8.8 with touching pieces of ice whose light matches the sheet within 3 %, and adds edge waves, propellers, spokes, straw, a bending wave and tall clumps.
+
 ## 1. Rules used
 
 | Rule | Value | Basis |
