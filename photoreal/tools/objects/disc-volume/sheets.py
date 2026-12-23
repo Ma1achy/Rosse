@@ -26,7 +26,7 @@ def false_colour(im):
     x = V.glare(im * V.meter(im, .7), .06) @ V.LUMA; y = (x / (x + .82))[..., None]; return V.srgb8(np.clip(np.concatenate([y**.75, y**1.15, y**1.9], -1), 0, 1))
 
 
-def main(out, what, pre='M'):
+def main(out, what, pre='M', *extra):
     L = lambda n: np.load(f'{out}/{pre}-{n}.npz'); D = lambda z, **k: V.develop(z['im'], z['sky'] if z['sky'].ndim == 3 else None, **k)[0]
     if what == 'split':
         a = L('split-all'); e = V.meter(a['im'], .8); b = V.balance(a["im"], -.4, e); P = [label(D(L('split-' + n), exposure=e, gains=b), t) for n, t in (('none', 'no shift'), ('clock', 'clocks only (gravity and time dilation)'), ('orbit', 'motion only'), ('all', 'both: what is seen'))]; P += [label(shift_map(a['rec']), 'seen / emitted frequency, contours every 0.1')]; r = a['rec']; print('g over the disc, 1st to 99th percentile', np.percentile(r[..., 1][r[..., 0] > 0], [1, 50, 99]))
@@ -35,7 +35,10 @@ def main(out, what, pre='M'):
     elif what == 'rate': P = [label(D(L(n), ev=.6), f'1e8 solar masses at {t} of Eddington') for n, t in (('rate-0.01', '1%'), ('mass-1e8', '10%'), ('rate-0.3', '30%'), ('rate-1', '100%'))]
     elif what == 'spin': P = [label(D(np.load(f'{out}/{n}.npz'), ev=.7), f'spin {t}') for n, t in ((pre + '-spin-0', '0'), ('S2-near', '0.7'), (pre + '-spin-0.998', '0.998'))]
     elif what == 'tilt': P = [label(D(L(f'inc-{i}'), ev=.8), f'{i} degrees from the axis') for i in (5, 30, 60, 85)]
-    elif what == 'raise': P = [V.srgb8(np.clip((lambda x: .5 + 30 * (x - __import__('scipy.ndimage').ndimage.gaussian_filter(x, 12)))(V.curve(z['im'] * V.meter(z['im'], .8)) @ V.LUMA), 0, 1))[..., None].repeat(3, -1) for z in (np.load(f'{out}/{n}.npz') for n in ('S2-hero', 'S2-near', 'S2-face', 'S2-mid'))]
+    elif what == 'raise':                                        # left: light times 30, plain, to see the faint end; right: departures from a 12 px mean, in ln light, times 30 over the 2% that would just show
+        from scipy.ndimage import gaussian_filter as gf; P = []
+        for n in extra or ('V-arc', 'V-mid', 'V-near', 'V-far'):
+            z = np.load(f'{out}/{n}.npz')['im'].astype(float); l = z @ V.LUMA; e = V.meter(z, 1.); q = np.log(l * e + 1e-3); P += [label(V.srgb8(np.clip(z * e * 30, 0, 1)), n + ', light x 30'), label(V.srgb8(np.clip(.2 + .02 * 30 * (q - gf(q, 12)), 0, 1))[..., None].repeat(3, -1), n + ', local contrast')]
     h, w = P[0].shape[:2]; P = [p if p.shape[1] == w else np.array(Image.fromarray(p).resize((w, h), Image.LANCZOS)) for p in P]; Image.fromarray(grid(P, 2)).save(f'{out}/sheet-{what}.png')
 
 

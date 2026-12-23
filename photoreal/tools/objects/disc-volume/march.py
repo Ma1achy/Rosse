@@ -43,8 +43,9 @@ def kap(lT, tau, gap):
     return math.log(gap + (1 - gap) * x + 3 / (1 + math.exp(min(25 * (l - 7.31), 60.0))))
 
 
-def tops(U, Q, dr, tau=5e-4):
-    """[upper or lower face, ln r, azimuth]: |z/H| above which less than `tau` of gas lies, the highest within one leap (0.06 r) around."""
+def tops(U, Q, dr, tau=1e-4):
+    """[upper or lower face, ln r, azimuth]: |z/H| above which less than `tau` of gas lies, the highest within one leap (0.06 r) around.
+    A ray along the rim meets tens of times the vertical depth, hence the low limit: 5e-4 is enough face-on."""
     n = U.shape[2] // 2; q = Q * (np.arange(n) + 1.) / n; o = []
     for u in (U[:, :, n:], U[:, :, :n][:, :, ::-1]): h = np.where(u > math.log(tau), q, 0).max(2); h = maximum_filter1d(maximum_filter1d(h, 2 * int(.06 * U.shape[1] / 6.283 + 1.5) + 1, 1, mode='wrap'), 2 * int(.06 / dr + 1) + 1, 0); o.append(h)
     return np.array(o, np.float32)
@@ -260,7 +261,8 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
                     if q > tp_: st = max(st, min((q - tp_) * H * .8, .06 * r) * per); cnt[2] += 1
             st = min(st, lim, 1 - x)
             if first: st *= jit; first = False
-            if r > K[4] or r < K[3]: x += min(lim, 1 - x); continue
+            if r > K[4]: x += min(max(r - K[4], .2 * H) * per, lim, 1 - x); continue     # no farther than the rim: a blind step into it left saw teeth where the knots change
+            if r < K[3]: x += min(lim, 1 - x); continue
             d = 0.0; seed_ = (seed_ * 1664525 + 1013904223) & 0xffffffff; u_ = ((seed_ >> 8) & 0xffff) / 65536.0
             pl = ty = 0.0
             for tries in range(9):
@@ -442,7 +444,7 @@ def edges(im, e, ratio=6., most=.08):
     """Pixels that need more rays: where light within 3x3 differs by more than `ratio` and the brighter one is well exposed (e: exposure). A bright edge
     against black, or the photon ring, shows stairs with four rays. The strongest `most` of the frame at the utmost."""
     from scipy.ndimage import maximum_filter, minimum_filter
-    l = np.minimum((im @ np.array([.2126, .7152, .0722])) * e, 40.) + .02; a, b = maximum_filter(l, 3), minimum_filter(l, 3); r = np.where(a > .6, a / b, 0); n = int(most * r.size); k = max(ratio, np.partition(r.ravel(), -n)[-n]); return r > k
+    l = np.minimum((im @ np.array([.2126, .7152, .0722])) * e, 40.) + .02; a, b = maximum_filter(l, 3), minimum_filter(l, 3); r = np.where(a > .6, a / b, 0); n = int(most * r.size); k = max(ratio, np.partition(r.ravel(), -n)[-n]); return (r > k) | maximum_filter(r > 25, 3)      # the thinnest ring is hit by few of the first rays: take its neighbours too
 
 
 def orbit_eye(dist, inc, az=0.):

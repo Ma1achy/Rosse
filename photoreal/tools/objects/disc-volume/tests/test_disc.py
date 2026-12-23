@@ -58,6 +58,11 @@ class Light(unittest.TestCase):
         up = 5.2 + (199.5 - np.arange(400)) * cam[2] * q; l = im[..., 0].mean(1); bright = up[l > .05 * l.max()]; gap = np.where(np.diff(bright) < -.01)[0]
         print('rings', [(q[-1].round(3), q[0].round(3)) for q in np.split(bright, gap + 1)], 'critical', 27**.5); self.assertEqual(len(gap), 1); self.assertLess(abs(bright[gap[0] + 1:] - (27 * (1 - 2 / q))**.5).max(), .01); self.assertGreater(bright[gap[0]], 27**.5 + .03)
 
+    def test_rim_does_not_depend_on_where_the_knots_fall(self):
+        """Along a row under the near rim, faint light changes smoothly. Overshooting the rim gave saw teeth: jumps of a factor of 90 between neighbours."""
+        d = smooth(a=0., lam=.001, h=.05, rout=22., loss=.5, gap=.1, soft=3.); s = X.Scene(d, nr=96, npn=4, nq=72, light=False); e = X.orbit_eye(60., 84.); q = np.zeros((900, 1600), bool); q[690:740:7, 0:400:2] = 1
+        im = s.shoot(e, fov=36., w=1600, h=900, step=.4, dtau=.45, stop=6., leap=True, todo=q)[1][0]; l = im[690:740:7, 0:400:2, 1].astype(float); j = abs(np.diff(np.log(l + 1e-6 * im.max()), axis=1)).max(); print('largest jump along the rim', j); self.assertLess(j, .7)
+
     def test_moving_camera(self):
         """A fast camera sees the hole pushed forwards and the light ahead raised by the exact factor 1/(gamma (1 - beta cos))."""
         d = smooth(h=.01, feed=None, deta=0.); s = X.Scene(d, band='total', nr=64, npn=4, nq=64); e = X.orbit_eye(400., 40.); n = -e / 400.; b = .3
