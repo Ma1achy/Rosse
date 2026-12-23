@@ -137,8 +137,8 @@ export class Painter {
         const inside = window * (dm < 0 ? 0.5 * Math.exp(Math.max(dm / a, -80)) : 1 - 0.5 * Math.exp(-Math.min(dm / a, 80)));
         const W = Math.max(0.5 * (A[7]! + B[7]!), a), e = W / R, nw = 0.5 * (A[8]! + B[8]!) * 0.5 * (A[6]! + B[6]!) / (W * (1 + 2 * e + 2 * e * e)), e0 = Math.exp(Math.min(d0, 0) / W), e1 = Math.exp(Math.min(d1, 0) / W);
         const wall = window * nw * tau * (Math.abs(d1 - d0) < 0.02 * W ? (dm < 0 ? Math.exp(dm / W) : 0) : W * (e1 - e0) / (d1 - d0)), ion = Math.sqrt((glow + skin) / RECOMB) * tau;
-        // A piece keeps its gas where no light reaches it.
-        const kept = nc * tau * (1 - inside * (1 - c * shade));
+        // A piece keeps its gas where no light reaches it; the scene's own field grains it below the map's detail.
+        const kept = nc * tau * (1 - inside * (1 - c * shade)) * clamp(phi / Math.max(wideField, 1e-4), 0.2, 4);
         dust = (disc + clouds) * (1 - inside) + wall + ion + kept;
         const rm = Math.max(0.5 * (A[0]! + B[0]!), 0.02 * R), skinned = c * shade * nc * tau * Math.max(-0.5 * ((cA > 0 ? A[9]! : B[9]!) - A[13]! + (cB > 0 ? B[9]! : A[9]!) - B[13]!), 0);
         const through = nw * tau * W * (1 - Math.exp(Math.min(dm, 0) / W)) + Math.max(-dm, 0) * (disc * (1 - inside) + clouds) + skinned;

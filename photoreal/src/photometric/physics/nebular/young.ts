@@ -33,8 +33,8 @@ const fract = (x: number) => x - Math.floor(x);
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Jet knots each side. */
 const KNOTS = 7;
-/** Cheap repeatable number in 0..1 for knot k: the shader has the same one. */
-export const knotNoise = (seed: number, k: number) => fract(Math.sin(12.9898 * (k + 1) + 78.233 * seed) * 437.5453);
+/** Cheap repeatable number in 0..1 for knot k: the shader has the same one, and 32-bit floats agree on it. */
+export const knotNoise = (seed: number, k: number) => { let p = fract((k + 1 + 57 * seed) * 0.1031); p *= p + 33.33; return fract(p * 2 * p); };
 
 /** out: light per unit volume of hydrogen-like and low-ion lines, dust (V optical depth per unit length). */
 export function youngAt(kind: number, seed: number, shape: number, x: number, y: number, z: number, out: Float64Array) {
@@ -82,7 +82,10 @@ export function youngAt(kind: number, seed: number, shape: number, x: number, y:
 
 /** Light of a body at unit density over its own volume (hydrogen, low ions), by cells: cached per shape. */
 const units = new Map<string, number>();
-export function youngUnit(kind: number, seed: number, shape: number, cells = 72) {
+export function youngUnit(kind: number, seed: number, shape: number, cells = 32) {
+  // A teardrop's number only tilts its disc, which gives no light.
+  if (kind === YoungKind.TEARDROP) seed = 0;
+  if (kind === YoungKind.JET) cells = Math.min(cells, 18);
   const key = `${kind}|${seed}|${shape}|${cells}`, hit = units.get(key);
   if (hit !== undefined) return hit;
   const out = new Float64Array(3), [x0, x1, r] = kind === YoungKind.TEARDROP ? [-1.05 * shape, 1.9, 1.9] : kind === YoungKind.JET ? [-1.02, 1.02, 0.2] : [-1.35, 1.35, 1.35];
@@ -109,7 +112,7 @@ export function youngBodies(s: YoungSite): YoungBodies {
   const drops = s.ageMyr < 3 ? Math.min(24, Math.round(s.massMsun / 60 * Math.exp(-s.ageMyr / 1.5) * into(0.5, 1.5))) : 0;
   for (let k = 0; k < drops; k++) {
     const d = dir(), r = 0.05 + 0.45 * u() ** 1.5, size = 0.0009 * Math.exp(0.45 * normal()) * (r / 0.15) ** 0.6, part = size * size / (4 * r * r);
-    bodies.push({ kind: YoungKind.TEARDROP, at: scale(d, r), size, axis: scale(d, -1), light: part * s.qH, seed: u(), shape: into(3, 6) });
+    bodies.push({ kind: YoungKind.TEARDROP, at: scale(d, r), size, axis: scale(d, -1), light: part * s.qH, seed: u(), shape: 3 + 0.5 * Math.floor(7 * u()) });
     caught += part;
   }
   // Jets come from stars still forming: at the heads of trunks and globules, or just inside the wall.
@@ -126,7 +129,7 @@ export function youngBodies(s: YoungSite): YoungBodies {
   const blown = s.massMsun > 500 ? Math.floor(3.2 * u()) : 0;
   for (let k = 0; k < blown; k++) {
     const d = dir(), r = s.front(d) * into(0.35, 0.95), size = Math.min(0.12 * s.meanR, 0.5 * Math.exp(0.5 * normal())), part = Math.min(0.012, 0.25 * (size / s.meanR) ** 2 * 1.5);
-    bodies.push({ kind: YoungKind.BUBBLE, at: scale(d, r), size, axis: dir(), light: part * s.qH, seed: u(), shape: into(0.2, 1) });
+    bodies.push({ kind: YoungKind.BUBBLE, at: scale(d, r), size, axis: dir(), light: part * s.qH, seed: Math.floor(8 * u()) / 8, shape: 0.2 + 0.2 * Math.floor(5 * u()) });
     caught += part;
   }
   return { bodies: bodies.slice(0, YOUNG_MAX), caught };

@@ -142,7 +142,7 @@ function trunk(q: Draw, d: V3, R: number, L: number, r0: number, n0: number, swa
     let p = d.map(x => x * (R + 0.3 * L - 1.3 * L * s * (1 - 0.12 * Math.abs(hook)))) as V3;
     p = add(add(p, e, L * (lean * s + a + 0.3 * hook)), f, L * b);
     at.push(p);
-    const foot = 1.5 * (1 - smooth(0, 0.4, s)), body = waist + (1 - waist) * smooth(0.55, 0, s) + (head - waist) * smooth(neck, 1, s);
+    const foot = 0.9 * (1 - smooth(0, 0.4, s)), body = waist + (1 - waist) * smooth(0.55, 0, s) + (head - waist) * smooth(neck, 1, s);
     rad.push(r0 * (body + foot) * q.in(0.8, 1.22));
     den.push(n0 * (0.18 + 0.82 * smooth(0, 0.6, s) + 0.25 * s) * q.in(0.8, 1.25));
   }
@@ -182,7 +182,7 @@ function globule(q: Draw, at: V3, r: number, n: number, tail: number): Segment[]
 function lane(q: Draw, R: number): Segment[][] {
   // A dust sheet seen as a lane: strands that run together, part and end, off the nebula's centre.
   const d = q.dir(), e = q.side(d), f = cross(d, e), r = R * q.in(0.5, 1.15), half = q.in(0.35, 0.95), N = 7, out: Segment[][] = [];
-  const w = Math.min(R, 16) * q.ln(0.02, 0.4), n0 = q.ln(1900, 0.45), spine: V3[] = [];
+  const w = Math.min(R, 16) * q.ln(0.02, 0.4), n0 = q.ln(4200, 0.45), spine: V3[] = [];
   let off = 0, up = 0, veer = 0.12 * q.n();
   for (let i = 0; i <= N; i++) {
     const a = half * (2 * i / N - 1);
@@ -219,31 +219,33 @@ export function craftGas(s: CraftSite): CraftedGas {
     for (const g of segments) for (let a = 0; a < 3; a++) c[a]! += (g.a[a]! + g.b[a]!) / (2 * segments.length);
     const torn = kind === 'lane', fold = r * (torn ? q.in(1.1, 1.8) : q.in(0.42, 0.75)), period = (torn ? 17 : 11) * r * q.in(0.8, 1.3);
     const reach = Math.max(...segments.flatMap(g => [len(add(g.a, c, -1)) + 2 * g.ra, len(add(g.b, c, -1)) + 2 * g.rb])) + 1.6 * fold;
-    pieces.push({ kind, segments, centre: c, reach, period, fold, phase: [17 * q.u(), 17 * q.u(), 17 * q.u()], rough: torn ? 1.7 : 1 });
+    pieces.push({ kind, segments, centre: c, reach, period, fold, phase: [q.u(), q.u(), q.u()], rough: torn ? 1.7 : 1 });
   };
   /** A direction with a near wall: the best of a few. */
   const wall = () => { let best = q.dir(), low = s.front(best); for (let i = 0; i < 4; i++) { const d = q.dir(), r = s.front(d); if (r < low) { best = d; low = r; } } return best; };
   // Trunks come in families on one stretch of wall; most are short.
   const homes: V3[] = [], families = 1 + q.count(1.1);
-  const size = (l: number) => l * q.ln(0.07, 0.35);
+  const size = (l: number) => l * q.ln(0.15, 0.3);
+  /** Nearest wall round a direction: a trunk must stand clear of its neighbours. */
+  const near = (d: V3) => { const e = q.side(d), f = cross(d, e); let r = s.front(d); for (const [a, b] of [[0.1, 0], [-0.1, 0], [0, 0.1], [0, -0.1]] as const) r = Math.min(r, s.front(unit(add(add(d, e, a), f, b)))); return r; };
   for (let g = 0; g < families; g++) {
-    const home = wall(), members = 1 + q.count(1.5), long = Math.min(R * q.ln(0.27, 0.45), q.ln(4.5, 0.35));
+    const home = wall(), members = 1 + q.count(1.5), long = Math.min(R * q.ln(0.33, 0.4), q.ln(4.8, 0.35));
     homes.push(home);
     for (let m = 0; m < members; m++) {
-      const d = m ? unit(add(add(home, q.side(home), 0.2 * q.n()), q.side(home), 0.08 * q.n())) : home, F = s.front(d), L = Math.min(long * (m ? q.in(0.25, 0.95) : 1), 0.68 * F);
-      put('pillar', trunk(q, d, F, L, size(L), q.ln(9000, 0.5), 0.1 * q.u(), 0, Math.floor(3 * q.u()), q.u() < 0.35 ? 1 : 0));
+      const d = m ? unit(add(add(home, q.side(home), 0.2 * q.n()), q.side(home), 0.08 * q.n())) : home, F = near(d), L = Math.min(long * (m ? q.in(0.25, 0.95) : 1), 0.68 * F);
+      put('pillar', trunk(q, d, F, L, size(L), q.ln(15000, 0.45), 0.1 * q.u(), 0, Math.floor(3 * q.u()), q.u() < 0.35 ? 1 : 0));
     }
   }
   // One wilder shape in about half the regions.
   const wild = q.u();
   if (wild < 0.2) {
-    const d = wall(), F = s.front(d), L = Math.min(F * q.in(0.4, 0.7), q.in(5, 9));
-    put('tower', trunk(q, d, F, L, size(L) * 1.25, q.ln(11000, 0.4), q.in(0.14, 0.3), q.in(-0.6, 0.6), 4, 2));
+    const d = wall(), F = near(d), L = Math.min(F * q.in(0.4, 0.7), q.in(5, 9));
+    put('tower', trunk(q, d, F, L, size(L) * 1.1, q.ln(15000, 0.4), q.in(0.14, 0.3), q.in(-0.6, 0.6), 4, 2));
   } else if (wild < 0.38) {
-    const d = wall(), F = s.front(d), L = Math.min(F * q.in(0.25, 0.5), q.in(3, 6));
-    put('hook', trunk(q, d, F, L, size(L) * 1.5, q.ln(9000, 0.4), 0.08, (q.u() < 0.5 ? -1 : 1) * q.in(0.7, 1.3), 3, 0));
+    const d = wall(), F = near(d), L = Math.min(F * q.in(0.25, 0.5), q.in(3, 6));
+    put('hook', trunk(q, d, F, L, size(L) * 1.2, q.ln(14000, 0.4), 0.08, (q.u() < 0.5 ? -1 : 1) * q.in(0.7, 1.3), 3, 0));
   } else if (wild < 0.5) {
-    const d = wall(), e = q.side(d), F = s.front(d), w = q.in(0.18, 0.4), h = F * q.in(0.15, 0.4), r = F * q.ln(0.016, 0.3), n = q.ln(8000, 0.4), at: V3[] = [];
+    const d = wall(), e = q.side(d), F = s.front(d), w = q.in(0.18, 0.4), h = F * q.in(0.15, 0.4), r = Math.min(F, 14) * q.ln(0.02, 0.3), n = q.ln(24000, 0.4), at: V3[] = [];
     for (let i = 0; i <= 7; i++) { const a = Math.PI * i / 7; at.push(add(add(add([0, 0, 0], d, F * 1.05 - h * Math.sin(a) * q.in(0.85, 1.15)), e, -w * F * Math.cos(a) * q.in(0.9, 1.1)), cross(d, e), 0.05 * F * q.n())); }
     put('arch', chain(at, at.map((_, i) => r * (1 + 1.8 * Math.abs(i / 3.5 - 1) ** 3) * q.in(0.6, 1.4)), at.map(() => n * q.in(0.6, 1.4))));
   }
@@ -251,11 +253,11 @@ export function craftGas(s: CraftSite): CraftedGas {
   // Loose globules: what is left of clumps the front has passed, near the trunks more often than not.
   for (let k = q.count(1.8); k > 0; k--) {
     const d = q.u() < 0.55 ? unit(add(homes[Math.floor(q.u() * homes.length)]!, q.dir(), 0.35)) : q.dir(), r = q.ln(0.022, 0.5) * Math.min(R, 9);
-    put('comet', globule(q, d.map(x => x * s.front(d) * q.in(0.35, 0.85)) as V3, r, q.ln(22000, 0.5), q.in(4, 13)));
+    put('comet', globule(q, d.map(x => x * s.front(d) * q.in(0.35, 0.85)) as V3, r, q.ln(45000, 0.5), q.in(4, 13)));
   }
   for (let k = q.count(4.5); k > 0; k--) {
     const d = q.u() < 0.5 ? unit(add(homes[Math.floor(q.u() * homes.length)]!, q.dir(), 0.45)) : q.dir(), r = q.ln(0.012, 0.6) * Math.min(R, 9), t = q.in(0.4, 1.02);
-    put('globule', globule(q, d.map(x => x * s.front(d) * t) as V3, r, q.ln(30000, 0.5), 0));
+    put('globule', globule(q, d.map(x => x * s.front(d) * t) as V3, r, q.ln(60000, 0.5), 0));
   }
   const made = { pieces, hydrogen: 0, share: 0 };
   // Too little gas for them all: the heaviest are not made, and one alone is thinned.
