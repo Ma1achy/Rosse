@@ -183,7 +183,10 @@ The last row is the weakest: snow patches grow brighter by a fifth when they go 
 
 **Titan is not quartz sandstone.** `rock-titan` is the matching case: water ice as bedrock with the same bedding and seed, and soot-like organic sand. At 94 K the ice does not melt, dissolve or decay, frost cannot work (liquid methane stands just above its freezing point and swings by 1 K), and air is thick enough to stop small hits. So walls stay square and sand fills the low ground.
 
-**One basalt flow, eight pictures** (`flow-*`). A year: ropes, crust plates, glass, bubbles. Ten thousand years: dry, sand and dust in the hollows, stones loose; wet, thin red-brown soil and turf with rock at the crests. Ten million and a billion look nearly alike in each climate, and should: by then the skin is as old as wear allows, not as old as the flow. The wet one ends in deep red soil.
+**One basalt flow, eight pictures** (`flow-*`).
+- *A year*: crust plates, ropes, gas holes. Wet and dry are nearly the same.
+- *Ten thousand years*: dry, sand and dust fill the hollows and the last ropes show on crests; wet, thin brown soil and turf, bare rock only on steep faces.
+- *Ten million and a billion*: **these two look alike in each climate, and the wet pair is close to ten thousand years as well.** Part of that is right: a skin is only as old as wear allows. Part is our limit: the page takes off at most 1.1 m near and 5 m far, so the shape of the flow survives. A real flow that old in a wet climate would be gone, leaving deep red soil or a valley. The land model of `planet-land` must carry that change; this page cannot.
 
 **Two worlds nobody chose** (`made-*`, from `derive()`). Set: gravity, air, star, liquid, day, age.
 | | heavy | light |
