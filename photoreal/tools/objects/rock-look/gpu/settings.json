@@ -1,0 +1,12 @@
+[
+ {"name": "reference", "cells": 16384, "side": 8, "steps": 96, "near": 12, "screen": 32, "refl": 96, "turn": 1, "frames": 24},
+ {"name": "default", "cells": 4096, "side": 8, "steps": 48, "near": 6, "screen": 20, "refl": 64},
+ {"name": "cheap", "cells": 2048, "side": 4, "steps": 32, "near": 4, "screen": 12, "refl": 32, "frames": 32},
+ {"name": "no-short-ray", "short": 0},
+ {"name": "no-screen", "screen": 0},
+ {"name": "wide-cells", "px": 48},
+ {"name": "few-rays", "side": 4},
+ {"name": "few-steps", "steps": 24},
+ {"name": "no-smoothing", "smooth": 0},
+ {"name": "still-filling", "frames": 4}
+]

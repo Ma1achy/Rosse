@@ -71,8 +71,15 @@ export const SAMPLES: [string, (Q: Site, S: Out) => void][] = [
 const BALLS: Land = { sky: AIR, sun: [32, 225], cam: { x: 0, y: -3.0, up: 0.8, yaw: 90, pitch: -6, fov: 60 }, c0: 0.0012, K: 16, roof: (_, y) => (Math.abs(y) < 0.5 ? 0.36 : -1e9), base: (x, y, fp) => 0.01 * f2(x, y, 1, 0.8, fp, 648, 4) + 90 * smooth(400, 1500, y) * sat(0.4 + n2(x / 300, y / 300, 649)),
   solid: (x, y, z, g) => { const i = Math.max(-4, Math.min(4, Math.round(x / 0.34))); return Math.min(g, Math.hypot(x - i * 0.34, y, z - 0.155) - 0.15); }, matter: (Q, S) => { if (Q.solid) SAMPLES[Math.max(0, Math.min(8, Math.round(Q.x / 0.34) + 4))]![1](Q, S); else if (Q.z > 3) earth(SOIL.brown, 0.05, Q, S, 650); else sand(SOIL.pale, Q, S, 651, 0.7, 0.05, 0.5); } };
 
+/** A clip: the same place with a moving camera. Tiles follow the camera, so their finest cell is left to it. */
+const moving = (L: Land, path: (t: number) => Cam): Land => { const { c0, K, ...rest } = L; void c0; void K; return { ...rest, path }; };
+const CLIPS = {
+  /** a slow walk past the columns, a metre away */ columns: () => moving(causeway({}, { sun: [38, 330] }), t => ({ x: -2.7 + 0.25 * t, y: 3.4 + 1.7 * t, up: 4.2, yaw: 186 - 8 * t, pitch: 3, fov: 62 })),
+  lake: () => moving(LAKE(0.012), t => ({ x: -7 + 14 * t, y: -26, up: 2.4, yaw: 88, pitch: 4, fov: 60 })),
+  /** from one metre back to a kilometre, in even steps of the logarithm */ back: () => moving(LAKE(0.012), t => { const d = 10 ** (3 * t); return { x: 3, y: lFront(3) - 0.5 - d, up: 1.6 + 0.06 * d, yaw: 90, pitch: 6 * (1 - t) - 1.5 * t, fov: 60 }; }),
+};
 const one = (L: Land | (() => Land)): Entry => ({ make: typeof L === 'function' ? L : () => L });
 export const LANDS: Record<string, Entry> = {
   causeway: WET['column-coast']!, 'causeway-near': one(() => causeway({ x: -2.7, y: 4.6, up: 4.2, yaw: 186, pitch: 3, fov: 62 }, { c0: 0.0015, sun: [38, 330] })), 'causeway-over': one(() => causeway({}, { sky: OVER, exposure: 0.9 })), 'causeway-high': one(() => causeway({}, { sun: [58, 40] })),
-  'slot-canyon': DRY['slot-canyon']!, 'sea-cliff': WET['chalk-coast']!, granite: one(GRANITE()), 'granite-over': one(GRANITE({}, OVER, [50, 200])), 'granite-high': one(GRANITE({}, AIR, [62, 230])), sandstone: one(SANDSTONE()), 'sandstone-over': one(SANDSTONE({}, OVER, [50, 200])), scree: one(SCREE()), 'wet-dry': one(WETDRY), 'ice-cave': one(ICECAVE), 'lake-still': one(LAKE(0.0004)), 'lake-ripple': one(LAKE(0.012)), balls: one(BALLS),
+  'slot-canyon': DRY['slot-canyon']!, 'sea-cliff': WET['chalk-coast']!, granite: one(GRANITE()), 'granite-over': one(GRANITE({}, OVER, [50, 200])), 'granite-high': one(GRANITE({}, AIR, [62, 230])), 'granite-two-suns': one(GRANITE({}, { kind: 'air', suns: [{ el: 9, az: 300, power: 0.55, star: um => Math.exp(14388 / 0.55 * (1 / 3300 - 1 / 5772)) * Math.exp(-14388 / um * (1 / 3300 - 1 / 5772)), size: 0.012 }] }, [30, 215])), sandstone: one(SANDSTONE()), 'sandstone-over': one(SANDSTONE({}, OVER, [50, 200])), scree: one(SCREE()), 'wet-dry': one(WETDRY), 'ice-cave': one(ICECAVE), 'lake-still': one(LAKE(0.0004)), 'lake-ripple': one(LAKE(0.012)), balls: one(BALLS), 'clip-columns': one(CLIPS.columns), 'clip-lake': one(CLIPS.lake), 'clip-back': one(CLIPS.back),
 };
