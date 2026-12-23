@@ -63,7 +63,8 @@ function runWgsl(m: GasMaps, body: string, n: number) {
     fn gas_cloud(i: i32) -> vec4f { return cloud_data[i]; }
     fn gas_map(i: vec2i) -> vec4f { return gas_data[i.x * i32(u_gas.geom.w) + i.y]; }
     fn gas_aux(i: vec2i) -> vec4f { return aux_data[i.x * i32(u_gas.geom.w) + i.y]; }
-    fn dust_shear(r: f32) -> vec2f { return dust_log_spiral_shear(r); }
+    fn dust_shear(r: f32, dr: f32) -> vec2f { return dust_log_spiral_shear(r); }
+    fn dust_anchor(i: u32) -> vec4f { return select(vec4f(0.0), vec4f(1.0, 0.0, 0.0, 0.0), i == 1u); }
     @compute @workgroup_size(1) fn main() { ${body} }`;
   const result = new Float32Array(n);
   new WgslExec(new WgslParser().parse(code)).dispatchWorkgroups('main', 1,
@@ -189,11 +190,17 @@ describe('gas maps', () => {
     expect(clouds.length).toBe(64 + 17);
     for (const c of clouds.slice(0, 64)) {
       expect(c.gasMsun).toBeLessThanOrEqual(6.31e6);
-      const sigma = c.gasMsun / (2 * Math.PI * (c.sigma[0] * gas.kpcPerUnit * 1000) ** 2);
-      expect(sigma).toBeGreaterThan(10);
-      expect(sigma).toBeLessThan(300);
+      const sigma = c.gasMsun / (2 * Math.PI * c.sigma[0] * c.sigma[1] * (gas.kpcPerUnit * 1000) ** 2);
+      // Milky Way clouds span about 2 to 300 Msun/pc^2, helium included, with means of
+      // 41.9 inside 8.5 kpc and 10.4 outside (Miville-Deschenes, Murray & Lee 2017
+      // arXiv:1610.05918, table 2 and section 4.1.2).
+      // In the central zone, median N(H2) runs up to 3.6e23 cm^-2, 7800 Msun/pc^2
+      // (Battersby+2025 arXiv:2410.17332, table 1).
+      expect(sigma).toBeGreaterThan(2);
+      expect(sigma).toBeLessThan(c.rKpc < .5 ? 7800 : 300);
       // Flattened to the molecular layer, never thicker than wide.
-      expect(c.sigma[2]).toBeLessThanOrEqual(c.sigma[0]);
+      expect(c.sigma[2]).toBeLessThanOrEqual(c.sigma[1]);
+      expect(c.sigma[0] / c.sigma[1]).toBeGreaterThan(1.2);
     }
   }, 60000);
 });

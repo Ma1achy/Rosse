@@ -34,7 +34,7 @@ const sceneFields = [
 ] as const satisfies readonly (keyof ProceduralGalaxyParams)[];
 
 const observationFields = [
-  'surveyPreset', 'bandIds', 'bandWavelengthsUm', 'bandLabels', 'distanceMpc', 'redshiftZ',
+  'surveyPreset', 'bandIds', 'bandWavelengthsUm', 'bandWidths', 'bandLabels', 'distanceMpc', 'redshiftZ',
   'exposureScale', 'enableDust', 'presentMode', 'viewSurveyMode', 'telescopeOptics',
   'provenanceFilter', 'dustStepsPerSlab', 'displayGainMult', 'halphaNarrowbandWeight', 'shaderDebugMode',
   'enableDeepField', 'deepFieldDensity', 'enableForegroundStars', 'spikeMode',
@@ -48,7 +48,7 @@ const observationFields = [
   'cameraPreset', 'unlockOptics', 'zoomLens', 'rotatorDeg', 'pulseFuv', 'pulseNuv', 'apertureDiameterM', 'focalLengthM', 'exposureTimeSec', 'gainEPerAdu', 'stackCount',
   'fullWellElectrons', 'readNoiseElectrons', 'skyMagArcsec2', 'observerLocation', 'eclipticLatitudeDeg',
   'freezeDetectorNoise', 'detectorFrame',
-  'enableSaturationBleed', 'tonemapMode', 'autoExposure', 'meteringMode', 'adaptationTimeSec',
+  'enableSaturationBleed', 'look', 'showAtRest', 'tonemapMode', 'autoExposure', 'meteringMode', 'adaptationTimeSec',
   'displayGamut', 'displayHeadroom', 'preferHdrDisplay', 'motionBlurStrength',
 ] as const satisfies readonly (keyof ObsState)[];
 
