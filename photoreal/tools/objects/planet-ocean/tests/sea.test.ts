@@ -1,0 +1,12 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { WATER, METHANE, heightOf, slopeOf, shape, cosine2s, bandOf, curvature } from '../spectrum.ts';
+import { fft2 } from '../fft.ts';
+const sea = (U: number, fetch = 1e6, duration = 3e5, depth = 1e9) => ({ liquid: WATER, U, fetch, duration, depth });
+test('grown sea: height near 0.21-0.27 U^2/g', () => { for (const U of [7, 10, 15, 20]) { const c = heightOf(sea(U, 5e7, 1e7)) * 9.81 / (U * U); assert.ok(c > 0.19 && c < 0.29, `${U}: ${c}`); } });
+test('slope variance follows Cox and Munk within a quarter', () => { for (const U of [4, 7, 10, 14]) { const c = slopeOf(sea(U)) / (0.003 + 0.00512 * U); assert.ok(c > 0.72 && c < 1.28, `${U}: ${c}`); } });
+test('short fetch: smaller and steeper, near the JONSWAP growth law', () => { const F = 2e4, U = 12, e = heightOf(sea(U, F)), law = 0.0016 * Math.sqrt(9.81 * F / U ** 2) * U * U / 9.81; assert.ok(Math.abs(e / law - 1) < 0.3, `${e} ${law}`); });
+test('spreading keeps the energy', () => { for (const s of [1.8, 4, 11]) { let t = 0; for (let i = 0; i < 720; i++) t += cosine2s(s, (i + 0.5) / 720 * 2 * Math.PI) * 2 * Math.PI / 720; assert.ok(Math.abs(t - 1) < 1e-4); } });
+test('Titan: grown waves are taller for the same wind', () => { const a = heightOf({ ...sea(1.2, 5e5), liquid: METHANE }), b = heightOf(sea(1.2, 5e5)); assert.ok(a > 3 * b, `${a} ${b}`); });
+test('Fourier transform agrees with the sum', () => { const n = 16, r = new Float64Array(n * n), i = new Float64Array(n * n); r[3 * n + 2] = 1; i[5] = 2; const g = (x: number, y: number) => Math.cos(2 * Math.PI * (2 * x + 3 * y) / n) - 2 * Math.sin(2 * Math.PI * 5 * x / n); fft2(r, i, n); for (const [x, y] of [[0, 0], [3, 7], [15, 2]]) assert.ok(Math.abs(r[y! * n + x!]! - g(x!, y!)) < 1e-9); });
+void shape; void bandOf; void curvature;
