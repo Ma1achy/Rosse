@@ -54,14 +54,14 @@ def tcam(d):
 def exposure(d, skim=None):
     """Mid-tone set by the camera: it lets the picture brighten only as the plasma closes in."""
     if skim:
-        return 0.46
+        return 0.5
     return 0.34 + 0.8 * np.clip((25 - d) / 75, 0, 1)
 
 
 def shot(d, w, h, contrast=0.115, gain=None, fov=60.0, **k):
     """Developed view, linear view, camera redshift, gain."""
     im, aux, zc, g = L.view(deck() if k.get("skim") else bake_for(d), d, w, h, fov, gain=gain or 1.0,
-                            contrast=None if gain else contrast, matched=max(3000.0, tcam(d)),
+                            contrast=None if gain else contrast, matched=k.pop("matched", None) or max(3000.0, tcam(d)),
                             step=4.0 if d > 650 else 2.5 if d > 60 else 1.0, **k)
     med = np.median(im @ LUM)
     return eye.film(eye.glare(im, share=0.12), exposure(d, k.get("skim")) / med), im, zc, g
@@ -82,6 +82,8 @@ def home_view(w, h, d=None, contrast=0.115, fov=60.0, gain=None):
 
 
 def distance_text(d):
+    if d == 0:
+        return "the middle of the layer"
     a = abs(d)
     q = f"{a / 1000:.1f} Gpc" if a >= 950 else f"{a:.0f} Mpc"
     return q + (" to go" if d > 0 else " past the middle")
@@ -96,16 +98,18 @@ def approach():
             im, _, g = home_view(w, h)
             z, t, name = 0.0, bg.T0, "from home, 13.9 Gpc"
         else:
-            im, _, z, g = shot(d, w, h, quality="default")
+            im, _, z, g = shot(d, w, h, quality="reference" if d < 200 else "default")
             t, name = tcam(d), distance_text(d)
         y = float(eye.luminance(t)[0]) if t > 300 else 0.0
         c = eye.rgb(t)[0] if t > 300 else np.zeros(3)
         # one fixed exposure for every strip: middle grey at 1e6 cd/m^2
         strip = np.broadcast_to(eye.film(c[None, None], 0.45 / 1e6), (bar, w, 3))
         im = np.concatenate([im, strip, np.zeros((6, w, 3))], 0)
-        truth = "no light the eye can see" if y < 3e-6 else f"{y:.0e} cd/m2"
-        im = eye.label(im, [(16, 14, name, 26, INK, "la"), (16, 46, f"sky {t:,.0f} K,  ripples x {g:,.0f}", 18, INK, "la"),
-                            (16, h + 20, f"by eye: {truth}", 20, INK, "la")])
+        truth = "no light the eye can see" if y < 3e-6 else f"{y:,.0f} cd/m2" if y < 1e4 else f"{y / 1e6:.2g} million cd/m2"
+        ink = [(0.1, 0.09, 0.08) if im[a:b, 16:330].mean() > 0.62 else INK for a, b in ((14, 70), (h + 16, h + 44))]
+        im = eye.label(im, [(16, 14, name, 26, ink[0], "la"),
+                            (16, 46, f"sky {t:,.0f} K,  ripples x {g:,.0f}" if t > 10 else f"sky 2.7 K,  ripples x {g:,.0f}", 18, ink[0], "la"),
+                            (16, h + 20, f"by eye: {truth}", 20, ink[1], "la")])
         tiles.append(np.concatenate([im, np.zeros((im.shape[0], 6, 3))], 1))
     eye.save(f"{OUT}/approach.png", np.concatenate([np.concatenate(tiles[i:i + 3], 1) for i in (0, 3, 6)]))
 
@@ -113,7 +117,7 @@ def approach():
 def heroes(only=-1):
     for i_, (n, d, k) in enumerate((("wall-1200", 1200, {}), ("wall-300", 300, {}), ("wall-110", 110, dict(contrast=0.10)),
                     ("inside", 12, dict(yaw=0.2, pitch=0.1, fov=85.0, contrast=0.08)),
-                    ("skim", 330, dict(skim=np.radians(69), xy=(-1850.0, 0.0), fov=70.0, contrast=0.16)))):
+                    ("skim", 270, dict(skim=np.radians(76), xy=(-1900.0, 0.0), fov=54.0, contrast=0.105, matched=2500.0, quality="default")))):
         if only not in (-1, i_):
             continue
         im, lin, z, g = shot(d, 1920, 1080, **k)

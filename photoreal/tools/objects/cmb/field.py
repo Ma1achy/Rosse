@@ -70,7 +70,7 @@ def curvature_amp(k, band):
     return np.sqrt(2 * np.pi**2 / k**3 * bz.primordial(k) * window2(k, band) / spacing(band) ** 3)
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=64)
 def _kernel_key(band, key):
     ks, s = _TABLES[key]
     h, R = spacing(band), reach(band)
@@ -97,6 +97,12 @@ def _kernel_key(band, key):
 _TABLES = {}
 
 
+@lru_cache(maxsize=12)
+def _kernel_fft(band, key, m):
+    """Kept between tiles: the same kernels serve every tile of a band."""
+    return sf.rfftn(_kernel_key(band, key), m, workers=WORK)
+
+
 def volumes(lo, n, band, seed, tables):
     """Spline coefficients on cells [lo, lo+n) of `band`, one volume for each S(k)."""
     R = reach(band)
@@ -107,7 +113,7 @@ def volumes(lo, n, band, seed, tables):
     for c, (ks, s) in enumerate(tables):
         key = (s.tobytes(),)
         _TABLES[key] = (ks, s)
-        fk = sf.rfftn(_kernel_key(band, key), m, workers=WORK)
+        fk = _kernel_fft(band, key, tuple(m))
         full = sf.irfftn(fw * fk, m, workers=WORK, overwrite_x=True)
         out[c] = full[tuple(slice(2 * R, 2 * R + a) for a in n)]
     return out
