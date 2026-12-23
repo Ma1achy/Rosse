@@ -158,7 +158,11 @@ impl Climate {
         for _ in 0..5 { let mut own = vec![0f32; c]; let mut b = vec![0f32; c]; let pb = P(b.as_mut_ptr()); let ks = g.skew(&x, &dif); let xs = &x; g.each(|i, o| { let (p, dp) = parts(i, xs[i]); let a = area[i] * a2; o[0] = out[i] + (dp + ek[i] + 1.0 / dt) * a; pb.slice(i, 1)[0] = (ev0[i] - p + dp * xs[i] + old[i] / dt) * a + ks[i]; }, P(own.as_mut_ptr())); self.tower.solve(&dif, &adv, &own, &b, &mut x, 1); for v in x.iter_mut() { *v = v.max(0.0) } }
         // the rain is what is left of the balance itself, so nothing is made or lost whatever the solver left over
         let ks = g.skew(&x, &dif);
-        for i in 0..c { let a = area[i] * a2; let mut flow = ks[i] - out[i] * x[i]; for q in 0..4 { let j = g.nb[i][q] as usize; flow += adv[i][q] * x[j] + dif[i][q] * (x[j] - x[i]); } let e = ev0[i] - ek[i] * x[i]; let mut p = e + flow / a - (x[i] - old[i]) / dt; if p < 0.0 { bud.clipped += (-p * a * dt) as f64; p = 0.0 }
+        let mut fall = vec![0f32; c]; let (mut wet, mut owed) = (0f64, 0f64);
+        for i in 0..c { let a = area[i] * a2; let mut flow = ks[i] - out[i] * x[i]; for q in 0..4 { let j = g.nb[i][q] as usize; flow += adv[i][q] * x[j] + dif[i][q] * (x[j] - x[i]); } let p = ev0[i] - ek[i] * x[i] + flow / a - (x[i] - old[i]) / dt; fall[i] = p; if p > 0.0 { wet += (p * a) as f64 } else { owed -= (p * a) as f64 } }
+        // where the balance asks for less than no rain (very dry air) it is held at none, and what that would add to the world is taken off the rain that fell elsewhere this month
+        let keep = ((wet - owed) / wet.max(1e-9)).clamp(0.0, 1.0) as f32; bud.clipped += owed * dt as f64;
+        for i in 0..c { let a = area[i] * a2; let e = ev0[i] - ek[i] * x[i]; let p = fall[i].max(0.0) * keep;
             let t = tm[i]; let fl = share_below(t - 274.2, SPREAD); let land = 1.0 - sea[i]; let se = (ev0[i] - sup[i] * land) - ek[i] * x[i]; let sn = p * fl * if sea[i] > 0.5 { share_below(t - 270.6, 2.2) } else { 1.0 };
             // melt: 4.5 kg a square metre a day for each degree above freezing (degree-day factors 3 to 8, PRIOR)
             let have = snow[i] + sn * dt; let melt = (4.5 / 86400.0 * above(t - 273.15, SPREAD) * dt).min(have); snow[i] = have - melt; let le = sup[i];
