@@ -19,3 +19,9 @@ Owner's standing order: keep doing passes, and keep researching online, until it
 Each pass: (1) put the newest picture beside real photographs and the best renders you have studied, at the same size and blur; (2) name the three things that give ours away; (3) search again for how others solved exactly those, papers and working renderers, and note the sources; (4) fix the cause, not the picture; (5) render the same views again, keep the old ones, and say plainly if it got worse. Go back if it did.
 
 Stop only when a careful person would not pick ours as the fake at first look, in every view, still and moving, or when two passes in a row bring nothing. Then write what still gives it away and what the next pass should try, so another job can carry on. Good looks never excuse wrong physics, and running cost is reported with every pass.
+
+## Every pass also makes it cheaper
+
+Owner's order: optimise all of the planet, compact object and other object work, as well as improving how it looks. The target for the whole frame is 60 fps at 3024x1890 on a laptop GPU, with other things on screen, so an object that fills the view has about 8 ms, and one that covers a few hundred pixels well under 1 ms.
+
+Each pass, after the look: (1) count what one covered pixel costs (steps, noise octaves, map reads, light steps) and what the maps cost to make and hold; (2) name the biggest item; (3) cut it without a visible change: move what does not change with the view into a map, skip empty space, take steps matched to pixel size, drop octaves finer than a pixel, share light between neighbouring samples, reuse the last frame; (4) show the full and the cheap version beside each other at full size and with contrast raised 30 times, still and in motion. No plain drop in resolution, no shimmer, no visible settling. Give three settings: reference, default, cheap. Write portable WGSL within WebGPU's default limits.
