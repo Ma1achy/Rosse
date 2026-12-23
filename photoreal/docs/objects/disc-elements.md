@@ -7,7 +7,7 @@ Extends `black-holes.md` (BH) and `compact-objects.md` (CO). Code: `photoreal/to
 ## Main results
 
 1. **By eye, composition hardly shows.** For feeds that really occur, a bright disc changes by under 0.15 mag and by a colour step of 0 to 2 (about 2 is the smallest a careful viewer notices side by side). Only rock-like or supernova debris goes further: up to 0.26 mag and a step of 1 to 6 (DERIVED).
-2. **The surface model matters more than the feed.** Using a plain blackbody for the surface is wrong by 0.1 to 0.4 mag in visible light, for every feed. A 20 kB table brings that to 0.05-0.06 mag RMS (worst 0.2).
+2. **The surface model matters more than the feed.** Using a plain blackbody for the surface is wrong by typically 0.1 to 0.4 mag (0.55 at worst for carbon-oxygen, more for rock) in visible light, for every feed. A 20 kB table brings that to 0.05-0.06 mag RMS (worst 0.2).
 3. **Ultraviolet: 0.1 to 0.5 mag. X-rays: 0 to about 1 mag**, by edges of C, O and Fe, strongest for holes of 10⁵ to 10⁶ solar masses, whose discs peak right at those edges.
 4. **Lines are where composition is written.** An iron line of 150 eV for solar gas falls to 7 eV for a carbon-oxygen disc (DERIVED; published: more than ten times weaker). Hydrogen lines vanish in helium discs. Seeing either needs a spectrograph or an X-ray telescope.
 5. **A normal camera sees lines in two cases:** quasars and quiet white-dwarf discs, whose emission lines shift colour by a step of 3 to 7. Through a narrow Hα filter (30 Å) a quiet hydrogen disc is about 3.7 times brighter; a helium disc shows nothing extra.

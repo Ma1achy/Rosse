@@ -174,7 +174,7 @@ def table():
     T = En.Table(); lt = np.linspace(3.72, 6.9, 140); ch = []
     for n in ('solar', 'co_wd'):
         s = DS.surface(n); e = np.geomspace(1.65, 3.3, 24); a = np.array([np.trapezoid(s.intensity(e, 10**l, 4., .5)[0], e) for l in lt]); b = np.array([np.trapezoid(T.intensity(n, e, 10**l, 4., .5)[0], e) for l in lt]); p = np.array([np.trapezoid(np.exp(En.lnb(e, 10**l)), e) for l in lt])
-        ch.append(chart(f'Visible light of a surface patch: {NAME[n]}', 'error against the solved atmosphere; the engine table keeps three numbers per temperature, gravity and mix', 'temperature, K', 'magnitudes', [('engine table', 10**lt, -2.5 * np.log10(b / a)), ('plain blackbody', 10**lt, -2.5 * np.log10(p / a))], (5e3, 8e6), (-1, 1), xlog=True, w=W, h=460))
+        ch.append(chart(f'Visible light of a surface patch: {NAME[n]}', 'error against the solved atmosphere; seen at 60 degrees, where the table is matched; other angles add about 0.05', 'temperature, K', 'magnitudes', [('engine table', 10**lt, -2.5 * np.log10(b / a)), ('plain blackbody', 10**lt, -2.5 * np.log10(p / a))], (5e3, 8e6), (-1, 1), xlog=True, w=W, h=460))
     return {'engine-table.png': stack(ch, 1)}
 
 
