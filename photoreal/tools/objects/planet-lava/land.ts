@@ -1,6 +1,6 @@
 // Lava land made by eruptions, one over another. Each flow passes on whatever it cannot hold (yield stress over slope, Hulme 1974),
 // so margins are lobed, later flows go round earlier ones, and the busiest cells become the channel. Map scale, CPU, from a seed.
-import { fbm, mix, n3, rnd, sat, shared, smooth } from './fast.ts';
+import { mix, rnd, sat, shared } from './fast.ts';
 
 export interface Land { n: number; size: number; h: Float32Array; id: Float32Array; thick: Float32Array; s: Float32Array; dx: Float32Array; dy: Float32Array; flux: Float32Array }
 export interface Eruption { x: number; y: number; volume: number; hold: number; id: number; line?: [number, number] }
@@ -20,7 +20,7 @@ export function erupt(L: Land, e: Eruption, pulses = 60): number {
       nx = []; for (const q of cur) {
         qd[q] = 0; const i = q % n, j = (q / n) | 0; if (i < 2 || j < 2 || i > n - 3 || j > n - 3) { T[q] = 0; continue; }
         const a = L.h[q]! + T[q]!; let sum = 0, best = 0; for (let k = 0; k < 8; k++) { const r = q + O[k]!, d = (a - L.h[r]! - T[r]!) / D[k]!; drop[k] = d > 0 ? d * (0.45 + 1.1 * rnd(q, k, e.id * 31 + (p >> 2))) : 0; sum += drop[k]!; if (d > best) best = d; }
-        const slope = best / c, keep = e.hold * (0.6 + 0.8 * rnd(q >> 2, j >> 2, e.id)) / (0.45 + slope / 0.09), ex = T[q]! - keep; if (ex <= 0.03 * e.hold || sum <= 0) continue; work++;
+        const slope = best / c, keep = e.hold * (0.6 + 0.8 * rnd(q >> 2, j >> 2, e.id)) / (0.45 + slope / 0.09) * mix(1, 0.3, sat(Q[q]! / (22 * e.hold))), ex = T[q]! - keep; if (ex <= 0.03 * e.hold || sum <= 0) continue; work++;
         const give = Math.min(ex, best * 0.5); T[q]! -= give; Q[q]! += give; if (T[q]! > keep + 0.03 * e.hold && !qd[q]) { qd[q] = 1; nx.push(q); }
         for (let k = 0; k < 8; k++) if (drop[k]! > 0) { const r = q + O[k]!, f = give * drop[k]! / sum; T[r]! += f; const ns = S[q]! + D[k]! * c; if (ns < S[r]!) S[r] = ns; DX[q]! += f * [1, -1, 0, 0, 1, -1, 1, -1][k]!; DY[q]! += f * [0, 0, 1, -1, 1, 1, -1, -1][k]!; if (!qd[r]) { qd[r] = 1; nx.push(r); } }
       } cur = nx;
@@ -33,4 +33,3 @@ export function erupt(L: Land, e: Eruption, pulses = 60): number {
 export function settle(L: Land, passes = 3): void {
   const n = L.n; for (let p = 0; p < passes; p++) for (const A of [L.dx, L.dy, L.flux, L.s, L.thick]) { const B = A.slice(); for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const q = j * n + i, w = L.id[q]!; if (w < 0) continue; let s = B[q]! * 2, k = 2; for (const o of [1, -1, n, -n]) if (L.id[q + o] === w) { s += B[q + o]!; k++; } A[q] = s / k; } }
 }
-void fbm; void mix; void n3; void sat; void smooth;
