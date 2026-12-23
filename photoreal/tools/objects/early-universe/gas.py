@@ -48,7 +48,7 @@ def sfrd(z):
 
 
 XI = 10**53.3        # ionising photons per second per Msun/yr
-F_ESC = 0.115        # share that escapes: tuned so that ionisation ends near z = 5.6
+F_ESC = 0.21         # share that escapes: tuned so that ionisation ends near z = 5.6
 CLUMP = 3.0
 
 
@@ -82,19 +82,58 @@ def optical_depth():
     return np.trapezoid(6.6524e-25 * co.NH0 * (1 + z) ** 3 * x * dl, z)
 
 
+def _smooth_mean(z):
+    # the count of photons made, not capped at one, so that late places order too
+    q = ionised_mean(z)
+    late = 1.0 * np.exp(0.9 * np.maximum(5.6 - z, 0))
+    return np.where(q >= 0.99, late, q)
+
+
+BUBBLE_RADII = np.geomspace(1.0, 45, 10)                # cMpc
+
+
+def bubble_growth(delta, h, pad_free=True):
+    """Growth factor at which each cell of a density box is ionised.
+
+    The raw threshold runs late; its clock is remapped once so that the volume
+    in bubbles follows the photon count (table CLOCK, made by calibrate.py)."""
+    import scipy.fft as sf
+    n = delta.shape
+    k = [2 * np.pi * np.fft.fftfreq(m, h) for m in n[:2]] + [2 * np.pi * np.fft.rfftfreq(n[2], h)]
+    K = np.sqrt(k[0][:, None, None] ** 2 + k[1][None, :, None] ** 2 + k[2] ** 2)
+    F = sf.rfftn(delta, workers=4)
+    D = np.full(n, np.inf, np.float32)
+    for R in BUBBLE_RADII:
+        if R < 0.8 * h:
+            continue
+        D = np.minimum(D, reionised_growth(sf.irfftn(F * co._tophat(K * R), n, workers=4), R))
+    return remap_clock(D)
+
+
+def _clock():
+    import json, pathlib
+    p = pathlib.Path(__file__).with_name("results") / "bubble_clock.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def remap_clock(D):
+    c = _clock()
+    return D if c is None else np.interp(D, c["raw"], c["true"])
+
+
 def reionised_growth(delta_smooth, R):
     """Growth factor at which a place sits in a bubble of radius >= R (cMpc).
 
     delta_smooth: linear density today, smoothed over R. The local collapsed
     share follows the extended Press-Schechter form; a place turns ionised when
     it reaches the share the whole universe has when it is half done."""
-    z = np.linspace(4.5, 30, 160)
+    z = np.linspace(0.5, 30, 240)
     D = co.growth(z)
     s2 = co.sigma(m_cool(z)) ** 2 - float(co.sigma_r(R)) ** 2
     # needed collapsed share, scaled so that the mean history comes out right
     nu = co.DELTA_C / D / np.sqrt(2 * co.sigma(m_cool(z)) ** 2)
     f_mean = erfc(nu)
-    zeta = ionised_mean(z) / f_mean            # effective photons per collapsed atom
+    zeta = np.maximum(_smooth_mean(z), 1e-30) / f_mean            # effective photons per collapsed atom
     need = np.minimum(1 / np.maximum(zeta, 1e-30), 0.999)
     # erfc((dc/D - delta)/sqrt(2 s2)) = need  ->  delta threshold at each z
     from scipy.special import erfcinv
@@ -138,7 +177,7 @@ def wf_coupling(z):
     # 9690 photons per baryon between Ly-alpha and the limit (Barkana & Loeb 05)
     z = np.asarray(z, float)
     n_dot = 9690 * sfrd(z) / 1.6726e-24 * 1.989e33 / 3.156e7      # /s/cMpc^3
-    reach = (32 / 27 - 1) * (1 + z) / (co.E(z) * co.H0) * co.C / (1 + z)  # cMpc
+    reach = (32 / 27 - 1) * (1 + z) * co.DH / co.E(z)              # cMpc
     band = 1.0969e7 * 2.998e8 * (1 - 0.25)                        # Hz, Lya..limit
     J = (1 + z) ** 2 / (4 * np.pi) * n_dot * reach * 3.0857e24 / (3.0857e24) ** 3 / band
     return 1.81e11 * J / (1 + z)

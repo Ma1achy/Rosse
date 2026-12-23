@@ -26,7 +26,8 @@ import cosmology as co
 
 TOP = 512.0          # coarsest noise spacing, cMpc; level 0
 REACH = 28           # kernel reach in cells of its own band
-WORK = 4
+import os
+WORK = int(os.environ.get("EU_WORKERS", 4))
 
 
 def spacing(level):
@@ -441,3 +442,101 @@ def mass_now(H, i, z):
 def _hash01(cell, level):
     import galaxies
     return galaxies.hash01(galaxies.identity(level, cell, 1), 40)
+
+
+# --- galaxies inside bigger haloes ------------------------------------------
+@dataclass
+class Members:
+    """Galaxies at one moment: main ones and satellites. `name` indexes the
+    halo line; `infall` is NaN for a main galaxy."""
+    i: np.ndarray
+    x: np.ndarray            # comoving, cMpc
+    v: np.ndarray            # km/s
+    M: np.ndarray            # own halo mass (at infall for satellites)
+    growth: np.ndarray       # Msun/yr
+    infall: np.ndarray
+    host: np.ndarray
+    fade: np.ndarray         # 1 to 0 over the last tenth of a merger
+
+
+def _axis(ids, lane):
+    import galaxies as ga
+    u, p = 2 * ga.hash01(ids, lane) - 1, 2 * np.pi * ga.hash01(ids, lane + 1)
+    s = np.sqrt(1 - u * u)
+    return np.stack([s * np.cos(p), s * np.sin(p), u], 1)
+
+
+def names(H, i, seed=1):
+    import galaxies as ga
+    r = H.root[i]
+    return ga.identity(H.level[r], H.cell[r], seed)
+
+
+def growth_rate_of(H, i, z):
+    """Msun/yr: slope of this line's own path, drawn half-way to the mean."""
+    import galaxies as ga
+    t = float(co.age(z))
+    dt = 0.05 * t
+    z2 = float(co.z_at_age(min(t + dt, co.AGE)))
+    z1 = float(co.z_at_age(t - dt))
+    M = mass_now(H, i, z)
+    own = np.maximum(mass_now(H, i, z2) - mass_now(H, i, z1), 0) / ((co.age(z2) - co.age(z1)) * 1e9)
+    mean = ga.mean_growth(M, z)
+    return np.sqrt(np.clip(own, 0.15 * mean, 6 * mean) * mean)
+
+
+def members(H, z):
+    D, t = float(co.growth(z)), float(co.age(z))
+    a = alive(H, z)
+    Ma = mass_now(H, a, z)
+    # satellites: ended lines that were not the main one of their parent
+    gone = np.flatnonzero((H.D_end <= D) & (H.D <= D) & (H.parent >= 0))
+    gone = gone[H.main[H.parent[gone]] != gone]
+    host = H.parent[gone].copy()
+    for _ in range(64):
+        up = H.D_end[host] <= D
+        if not up.any():
+            break
+        host[up] = H.parent[host[up]]
+    p = H.parent[gone]
+    zin = co.z_at_growth(H.D_end[gone])
+    tin = co.age(zin)
+    ratio = np.maximum(H.M[p] / H.M[gone], 1.0)
+    tdyn = 0.1 * co.GYR / co.E(zin)
+    # Boylan-Kolchin, Ma & Quataert 2008, circularity drawn per galaxy
+    ids = names(H, gone)
+    import galaxies as ga
+    eta = 0.3 + 0.6 * ga.hash01(ids, 50)
+    tdf = 0.216 * tdyn * ratio**1.3 / np.log(1 + ratio) * np.exp(1.9 * eta)
+    left = 1 - (t - tin) / tdf
+    s = left > 0
+    gone, host, zin, tin, tdyn, tdf, left, ids = (v[s] for v in (gone, host, zin, tin, tdyn, tdf, left, ids))
+    xh = H.position(host, z)
+    lookup = np.full(len(H), np.nan)
+    lookup[a] = Ma
+    rv = co.r200(np.where(np.isnan(lookup[host]), H.M[host], lookup[host]), z) * (1 + z)   # comoving
+    # the orbit starts where the smooth motion left the galaxy, shrinks as it sinks
+    start = np.empty((len(gone), 3))
+    par = H.parent[gone]
+    for q in range(0, len(gone), 200000):
+        w = slice(q, q + 200000)
+        zz = zin[w][:, None]
+        rel = lambda k: H.q[k] + H.psi[k] * co.growth(zz) + H.psi2[k] * co.growth2(zz)
+        start[w] = rel(gone[w]) - rel(par[w])
+    r0 = np.linalg.norm(start, axis=1) + 1e-9
+    e1 = start / r0[:, None]
+    ax = np.cross(e1, _axis(ids, 51))
+    e2 = ax / (np.linalg.norm(ax, axis=1) + 1e-9)[:, None]
+    ph = 2 * np.pi * np.log1p((t - tin) / (4 * tdyn)) * 2.0
+    rad = rv * np.sqrt(left) * (0.45 + 0.55 * eta[s])
+    blend = np.exp(-(t - tin) / tdyn)
+    rad = rad * (1 - blend) + r0 * blend
+    off = rad[:, None] * (e1 * np.cos(ph)[:, None] + e2 * np.sin(ph)[:, None])
+    vc = co.v200(H.M[host], z) * np.sqrt(2) / 1.5
+    vel = H.velocity(host, z) + vc[:, None] * (e2 * np.cos(ph)[:, None] - e1 * np.sin(ph)[:, None])
+    Ms = H.M[gone]
+    return Members(np.concatenate([a, gone]), np.concatenate([H.position(a, z), xh + off]),
+                   np.concatenate([H.velocity(a, z), vel]), np.concatenate([Ma, Ms]),
+                   np.concatenate([growth_rate_of(H, a, z), ga.mean_growth(Ms, z) * 0.5]),
+                   np.concatenate([np.full(len(a), np.nan), zin]), np.concatenate([a, host]),
+                   np.concatenate([np.ones(len(a)), np.clip(left / 0.1, 0, 1)]))
