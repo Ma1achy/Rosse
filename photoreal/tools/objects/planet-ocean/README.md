@@ -14,7 +14,7 @@ Design, numbers and faults: `photoreal/docs/objects/planet-ocean.md`. Pictures: 
 | `src/render.rs`, `src/camera.rs` | mesh, light, spray | approximate |
 | `src/views.rs` | named views, checks | - |
 | `wind-pages.ts`, `winds.ts`, `isles.ts` | the shared wind as pages | - |
-| `develop.py`, `develop.sh`, `cloud.py` | exposure, glare, film; cloud laid over orbit views | camera only |
+| `develop.py`, `develop.sh`, `clips.sh` | exposure, glare, film; clips | camera only |
 
 ```sh
 cargo test --release; (cd ../planet-water && cargo test --release)
