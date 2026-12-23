@@ -10,6 +10,7 @@ Drawn by `photoreal/tools/objects/planet-clouds` on branch `cloud/planet-clouds-
 | `rain` | under its edge, the foot of a rainbow in the rain |
 | `low-orbit` | storm belt from 380 km, Sun 8 degrees up: fibres of the anvils lie on the outflow |
 | `cells-orbit` | stratocumulus from 400 km: one creased sheet, rifts and pockets of open cells |
+| `storm-sky-light`, `field-sky-light` | our cloud shapes with the new light grid of `cloud/sky-light`, through its viewer; all other pictures use the older light |
 | `glory` | a stratocumulus top from an aircraft, with a glory round the point opposite the Sun |
 | `plane`, `trade` | trade cumulus from 9 km and from 1.2 km |
 | `wave-clouds`, `wave-orbit` | lens clouds and wave trains made by the ground below them (moist layer set by hand) |
@@ -18,6 +19,7 @@ Drawn by `photoreal/tools/objects/planet-clouds` on branch `cloud/planet-clouds-
 | `ridge-fog` | the same fog, deeper, behind a coastal ridge |
 | `fog-inside` | from within valley fog, Sun behind it |
 | `ground-mist` | thin mist among low hills |
+| `fog-spill` | deep sea fog falling through the saddles of a ridge into a dry valley |
 | `steam-fog` | steam on warm water in cold air |
 | `ground-noon` | high cloud from the ground (the third pass's best view, drawn again) |
 | `globe-full` | the whole planet |
@@ -25,7 +27,7 @@ Drawn by `photoreal/tools/objects/planet-clouds` on branch `cloud/planet-clouds-
 | `venus-deck` | the cloud deck of a Venus-like world in violet, contrast doubled: in visible light it has no features |
 | `titan-clouds` | methane clouds of a Titan-like world in the infrared window at .94 um, contrast raised six times: in visible light only haze shows |
 | `grow.mp4` | ten minutes of a cumulus in ten seconds |
-| `pour.mp4` | eighty minutes of sea fog coming over a ridge, in ten seconds |
+| `pour.mp4` | twenty-four minutes of sea fog coming over a ridge, in ten seconds |
 | `down.mp4` | from 25,000 km to 60 m above the sea, one field throughout |
 | `rounds/` | one sheet from each round, oldest first |
 
