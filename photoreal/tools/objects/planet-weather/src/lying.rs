@@ -16,6 +16,8 @@ impl Scene {
     /// The ground as weather has left it: reflectance changed in place.
     pub fn weathered(&self, he: &mut Here, p: P3, up: P3, x: f64, y: f64, fp: f64) -> Shine {
         let wx: &Wx = &self.wx; let mut s = Shine::default(); if !wx.on { return s } let nz = dot(he.n, up).clamp(0.05, 1.) as f32; let tan = (1. - nz * nz).sqrt() / nz; let z = (dot(p, p).sqrt() - self.ground.r) as f32;
+        // Titan: ice stones and tar-dark organic sand, both duller than their Martian stand-ins (reflectance 0.05 to 0.2, redder toward long waves; PRIOR)
+        if wx.tar { let m = he.alb.iter().sum::<f32>() / NL as f32; for l in 0..NL { let u = l as f32 / 15.; he.alb[l] = (0.62 * m * (0.45 + 0.85 * u)).min(0.35) } }
         // ---- snow
         if wx.snow > 0. || wx.frost > 0. { let c = if let Some(q) = he.lying { q } else { let n = 0.35 * fbm([x / 900., y / 900., 0.3], 1., 0.01, (fp / 900.).max(0.004), 0.5, 401).0; let line = sm(wx.freeze as f32 - 260., wx.freeze as f32 + 120., z + 420. * n) * if wx.freeze > 9e8 { 0. } else { 1. }; let line = if wx.freeze <= 0. { 1. } else { line }; line * (1. - sm(0.62, 1.25, tan + 0.5 * n)) * sm(0.0, 0.05, wx.snow) * (1. - 0.55 * he.wood * (1. - sm(0.2, 0.9, nz))) }; let c = c.max(wx.frost * sm(0.55, 0.95, nz) * (0.5 + 0.5 * sm(-0.3, 0.5, noise([x / 0.35, y / 0.35, 0.1], 402))) * 0.55); s.snow = c;
             if c > 0. { let g = noise([x / 41., y / 41., 0.], 403) * 0.02; for l in 0..NL { let u = l as f32 / 15.; let a = 0.90 + g - 0.075 * u * u; he.alb[l] += (a - he.alb[l]) * c } // wind leaves low waves on it

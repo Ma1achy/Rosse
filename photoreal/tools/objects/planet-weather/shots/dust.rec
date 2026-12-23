@@ -1,0 +1,6 @@
+# a wall of dust crossing a rift on a Mars-like world, seen from its floor
+use=../../one-world/world/shots/mars.rec
+sun=33
+saz=230
+gust=22:190
+dust=2000:-1400:190:1500:0.05
