@@ -5,13 +5,15 @@
  *
  * Mottling: stars of 100 Myr to 1 Gyr were born in gas as patchy as today's, and their nests have
  * since spread along the disc's shear, so their light keeps the gas's long patches at less contrast. A spread of
- * .3 in ln is assumed for them and .07 for the old stars (which answer to the clouds' pull only).
+ * .26 in ln is assumed for them and .07 for the old stars (which answer to the clouds' pull only).
  */
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
 import { armState } from './gas/arm-state';
 import { discStructure, structureAt } from './gas/disc-structure';
 
-export const MOTTLE = { old: .07, middle: .3 } as const;
+export const MOTTLE = { old: .07, middle: .26 } as const;
+/** Strain of the mottling over the gas's: star clouds are rounder than lanes. Assumed. */
+export const MOTTLE_TWIST = .6;
 /** Where in the noise the older births lie: another place of the same law. */
 export const MOTTLE_OFFSET = [23.7, 41.3] as const;
 const K = 1.5, MEAN = .367425;
@@ -29,14 +31,14 @@ export function discLook(ctx?: GalaxyStructureContext): Float32Array<ArrayBuffer
   const out = new Float32Array(LOOK_FLOATS).fill(1);
   if (!ctx) { out.set([0, 0, 0, 1]); return out; }
   const s = discStructure(ctx);
-  out.set([s.twist, ...s.offset, ctx.units.kpcPerUnit]);
+  out.set([MOTTLE_TWIST * s.twist, ...s.offset, ctx.units.kpcPerUnit]);
   out.set(armGains(ctx), 4);
   return out;
 }
 
 export function discSurface(ctx: GalaxyStructureContext, pattern: Float32Array, n: number, half: number): Float32Array {
   const out = new Float32Array(2 * n * n), gains = armGains(ctx), s0 = discStructure(ctx), k = ctx.units.kpcPerUnit, cell = 2 * half / n * k;
-  const s = { ...s0, offset: [s0.offset[0] + MOTTLE_OFFSET[0], s0.offset[1] + MOTTLE_OFFSET[1]] as const, sun: 0 };
+  const s = { ...s0, twist: MOTTLE_TWIST * s0.twist, offset: [s0.offset[0] + MOTTLE_OFFSET[0], s0.offset[1] + MOTTLE_OFFSET[1]] as const, sun: 0 };
   const arms = pattern[8]!, count = Math.ceil(arms), m = Math.max(arms, 1), start = .12 + (pattern[2]! - .12) * pattern[12]!;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + .5) * 2 * half / n - half, y = (j + .5) * 2 * half / n - half, r = Math.hypot(x, y), angle = Math.atan2(y, x);

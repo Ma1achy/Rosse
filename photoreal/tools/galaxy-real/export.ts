@@ -73,7 +73,7 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
   put('pattern', pattern, [pattern.length]);
   { const n = 1024, half = 4.6; meta.discHalf = half; put('disc', discSurface(ctx, pattern, n, half), [n, n, 2]); }
   const young = ctx.young ?? youngSources(cat.splats, cat.count, 0, 1, { rotation: [1, 0, 0, 0, 1, 0, 0, 0, 1], centre: [0, 0, 0], scale: 1 } as never);
-  put('young', young, [young.length / 5, 5]);
+  put('young', young, [young.length / 5, 5]); put('youngZ', Array.from({ length: young.length / 5 }, (_, i) => ctx.youngStars?.[2 * i + 1] ?? 0), [young.length / 5]);
   put('layers', starLayers(ctx, 256 * 256, (i) => [((i % 256) + .5) / 128 * box - box, (Math.floor(i / 256) + .5) / 128 * box - box]), [256, 256, 4]);
   if (gas?.tables) {
     const size = job.map ?? 1024, maps = buildGasMaps(gas, ctx, size, size), k = gas.kpcPerUnit;

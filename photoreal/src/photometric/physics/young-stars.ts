@@ -41,6 +41,8 @@ const MOST = 40000, STREAMS = 4;
 const COMPLEX = 81, SCATTER = [.27, .13, .0625, .03];
 /** Molecular column (Msun/pc^2) at which clusters reach GROUP_MAX. */
 const FULL_COLUMN = 25;
+/** Below this column (Msun/pc^2) gas forms stars ever less well: the outer disc has few complexes. Near the turn to mostly atomic gas; the form is assumed. */
+const POOR_COLUMN = 5;
 /** Spread (kpc, 1 sigma) of the stars that have left their group for good: a blue haze along the arms under the clumps. Assumed. */
 const HAZE = .22;
 /** Places weighed for one complex. */
@@ -96,7 +98,7 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
         if (random(seed, id, 50 + p) * sum <= w) site = { r: s.r, phi: s.phi };
       }
       // Few rich complexes, many poor ones.
-      wealth = Math.exp(.7 * normal(id, 60));
+      wealth = Math.exp(.7 * normal(id, 60)) * Math.min(1, gas.sigma('H2', site.r, site.phi) / POOR_COLUMN);
     }
     // Radial and forward steps down the nests; the larger ones are drawn out along the arm.
     let dx = 0, dy = 0;

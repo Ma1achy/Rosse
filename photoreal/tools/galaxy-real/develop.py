@@ -68,7 +68,7 @@ def field(shape, pixel_arcsec, seed=1, stars_per_arcmin2=1.2):
         vi, bv = np.clip(rng.normal(.9, .35), .1, 2), np.clip(rng.normal(.7, .4), 0, 1.8); I = 10 ** (.4 * (22.5 - m))
         lay(rng.random() * w, rng.random() * h, r, .3 + .7 * rng.random(), math.pi * rng.random(), (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I))
     for _ in range(rng.poisson(area * stars_per_arcmin2)):
-        m = 25 - 9 * rng.random() ** 1.6; t = rng.random(); vi, bv = (.4 + 1.6 * t, .3 + .9 * t); I = 10 ** (.4 * (22.5 - m))
+        m = 25 - 9 * rng.random() ** 1.6; t = rng.random(); vi, bv = (.3 + 1.1 * t ** 2, .3 + .8 * t); I = 10 ** (.4 * (22.5 - m))
         lay(rng.random() * w, rng.random() * h, 0, 1, 0, (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I))
     return out
 

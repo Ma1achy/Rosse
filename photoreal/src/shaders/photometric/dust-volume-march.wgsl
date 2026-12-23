@@ -244,8 +244,13 @@ fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
     let uv = (p.xy / r + 1.0) * 0.5;
     if (all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0))) {
       let n = f32(textureDimensions(t_star).x);
-      surf = textureSampleLevel(t_star, s_star, uv, i32(stellar_sys), log2(max(fp * n / (2.0 * r), 1.0)));
       lay = textureSampleLevel(t_star_layers, s_star, uv, i32(stellar_sys), 0.0);
+      // The map holds no heights: seen from the side a group would stand as an upright band through the whole young
+      // layer. Read no finer than that layer is thick across the ray, a group is a soft round patch instead.
+      let axis = clips[stellar_sys].lv[2].xyz;
+      let along = dot(normalize(world - dv_eye()), axis);
+      let wide = max(fp, 1.2 * lay.z * (1.0 - along * along / max(dot(axis, axis), 1e-12)));
+      surf = textureSampleLevel(t_star, s_star, uv, i32(stellar_sys), log2(max(wide * n / (2.0 * r), 1.0)));
     }
   }
   // The disc's stars near the eye are drawn one by one (subsystems/near-groups.ts); the field keeps the rest.

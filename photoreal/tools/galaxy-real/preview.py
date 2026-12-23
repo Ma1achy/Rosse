@@ -316,6 +316,7 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
     old = young[young[:, 4] > 0]
     ones = np.zeros((n, n))
     blobs = np.column_stack([(old[:, 0] + half) / t, (old[:, 1] + half) / t, np.maximum(old[:, 2] / t, .7), np.zeros(len(old))])
+    slant = 1 - cam[2][2] ** 2; blobs[:, 2] = np.maximum(blobs[:, 2], .35 * slant * .02 * 8 / half / t)   # star_local: no finer than the layer is thick across the ray
     skirt = lay_blobs(blobs, np.column_stack([old[:, 4]] * 3), n, n, ones, ones, np.zeros(3))[0] / t**2
     gas = g.has('gasMap')
     empty = np.zeros((2, 2, 4))
@@ -329,7 +330,7 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
     def project(p, s):
         side = np.where(p[:, 2] * -cam[2][2] > 0, .15, .85)
         return np.column_stack([w / 2 + p @ cam[0] / pix, h / 2 - p @ cam[1] / pix, s / pix, side])
-    knots = young[young[:, 3] > 0]; kp = np.column_stack([knots[:, 0], knots[:, 1], np.zeros(len(knots))])
+    knots = young[young[:, 3] > 0]; kp = np.column_stack([knots[:, 0], knots[:, 1], g.get('youngZ')[young[:, 3] > 0]])
     img[3:] += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext)
     line = np.zeros((h, w))
     if len(region):
