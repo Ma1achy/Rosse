@@ -40,7 +40,7 @@ def stars(n, r0, r1, seed, bright, eye=(0, 0, 0), centre=None, spread=None):
     return s
 
 
-def draw_stars(img, cam, lens, st, bend, vols=None, step=12, g=1.0, size=0.8, sph=None):
+def draw_stars(img, cam, lens, st, bend, vols=None, step=4, g=1.0, size=0.8, sph=None):
     eye, B, p, w, h = cam
     L, T = (lens if bend else P.Lenses()).arrays()
     m = Q.mesh(eye, B, p, w, h, step, L, T, P.FAST, 24.0)

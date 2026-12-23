@@ -151,16 +151,24 @@ def horner(C, h, out):
 
 @njit(**FM)
 def gauss_psi(C, h, a, lam):
-    """Rotation angle over the step by 5-point Gauss on the exact dense output."""
+    """Rotation angle over the step by 5-point Gauss on the exact dense output. The rate rises as 1/Delta, so
+    a step that changes Delta much is split: one piece was 0.5 px wrong for a camera at r = 2.1, spin 0.5."""
     X = (0.04691007703066802, 0.23076534494715845, 0.5, 0.7692346550528415, 0.9530899229693319)
     W = (0.11846344252809454, 0.23931433524968324, 0.28444444444444444, 0.23931433524968324, 0.11846344252809454)
+    if a == 0: return 0.0
+    u1 = 0.0
+    for j in range(P, -1, -1): u1 = u1 * h + C[j, 0]
+    u0 = C[0, 0]; d0, d1 = 1 - 2 * u0 + a * a * u0 * u0, 1 - 2 * u1 + a * a * u1 * u1
+    m = 1
+    if min(d0, d1) > 1e-6: m = min(1 + int(3 * abs(math.log(d1 / d0))), 24)
     s = 0.0
-    for i in range(5):
-        u = 0.0
-        for j in range(P, -1, -1):
-            u = u * h * X[i] + C[j, 0]
-        s += W[i] * kerr_rate(u, a, lam)
-    return s * h
+    for k in range(m):
+        for i in range(5):
+            u = 0.0; t = h * (k + X[i]) / m
+            for j in range(P, -1, -1):
+                u = u * t + C[j, 0]
+            s += W[i] * kerr_rate(u, a, lam)
+    return s * h / m
 
 
 @njit(**FM)

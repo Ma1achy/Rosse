@@ -217,6 +217,14 @@ def trace(x, d, L, T, V, KN, opt):
                 s = max(S, 0.0)
                 if s < best: best = s; bi = i; typ = 3
         if bi < 0: break
+        if typ == 1:
+            # A bend is placed r0 ahead, past the closest approach. If that would also run past another hole that bends
+            # more, take the stronger one first: the leg to it may only carry the weaker pulls as first-order curves.
+            k, s, S, b = bend_rule(L[bi, 3], L[bi, 5:8], L[bi, :3], x, d); g = L[bi, 3] / b; reach = best
+            for i in range(L.shape[0]):
+                if done[i] == 1 or L[i, 8] != 0 or L[i, 15] >= 0 or i == bi: continue
+                k, s, S, b = bend_rule(L[i, 3], L[i, 5:8], L[i, :3], x, d)
+                if 0 < S <= reach and L[i, 3] / b > g: bi = i; best = s; g = L[i, 3] / b
         V[n, :3] = x; V[n, 3:6] = d; V[n, 6] = 0; n += 1
         x, d = pull(x, d, best, L, done, bi)
         x0 = x.copy()

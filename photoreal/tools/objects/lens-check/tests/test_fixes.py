@@ -38,3 +38,33 @@ def test_bend_of_a_cluster_is_not_lost_behind_a_nearer_galaxy():
 def test_disc_places_and_colour():
     t = math.radians(75); F = S.basis(-np.array([math.sin(t), 0, math.cos(t)])); d = S.view(F, 40, 90, 60); c, Z, lam, w = T.planes(50., t, d, .9); G = K.disc_ours(50., t, .9, d, K.P.DENSE)
     m = (Z[..., 0, 0] > 2.4) & (Z[..., 0, 0] < 40); p, q = Z[..., 0, 0] * np.exp(1j * Z[..., 0, 1]), G[..., 0, 0] * np.exp(1j * G[..., 0, 1]); assert np.isfinite(G[..., 0, 0][m]).all() and np.abs(p - q)[m].max() < .002
+
+
+def test_two_holes_at_nearly_the_same_distance():
+    """Bends are placed past the closest approach; the farther-off hole, taken first, ran the leg past the nearer one: 33 px."""
+    P = O.P; x = np.array([3e4, 0, 0.]); D = np.array([[0, 0, 5e3 + b] for b in (-300, -150, -80, 80, 100, 150)]) - x; D /= np.linalg.norm(D, axis=1)[:, None]; R = []
+    for shared in (True, False):
+        hs = [P.hole((0, 0, z), .5) for z in (-5e3, 5e3)]; L = P.Lenses()
+        for h in (P.group(hs, 600.) if shared else hs): L.add(h)
+        R.append(O.final(x, D, L)[2])
+    assert S.angle(*R).max() / S.PIX < .05
+
+
+def test_reference_file():
+    """The numbers kept for the engine, asked of the present code. Charge is not in it yet."""
+    import json, os
+    F = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'reference', 'lens.json'))); n = 0
+    for q in F['rays']:
+        if q['charge']: continue
+        so, E, _ = O.hole_sky(q['r'], q['theta'], np.array(q['view'])[None], q['spin']); assert bool(so[0]) == q['captured']
+        if q['captured']: continue
+        g = H.stretch(q['r'], q['theta'], np.array(q['view'])[None], np.array(q['sky'])[None], q['spin'])[0]; assert S.angle(E[0], np.array(q['sky'])) / max(g, 1e-9) / S.PIX < .1; n += 1
+    assert n > 60
+
+
+def test_stored_sky_has_no_seam():
+    """Third and coarser levels were up to 0.8 px off along cube-face edges."""
+    import background as G, storedsky as Z
+    d = np.random.default_rng(0).normal(size=(60000, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; m, n = G.coded(256, 4), 256
+    for _ in range(2): m = Z.downsample(m, n, 4); n //= 2
+    a = np.sort(np.abs(d), 1); ed = a[:, 1] / a[:, 2] > 1 - 2 / n; e = S.angle(G.ask(m, n, 4, d), d); assert e[ed].max() < 1.5 * e[~ed].max()

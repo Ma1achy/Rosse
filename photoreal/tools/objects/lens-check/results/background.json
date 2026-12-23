@@ -1,0 +1,79 @@
+{
+ "stored sky, level 0 (texel 4.4 px): pointing error, px": {
+  "inside": 0.0004916254333192559,
+  "at_face_edges": 0.0004760049393462448,
+  "at_corners": 0.0
+ },
+ "stored sky, level 1 (texel 8.9 px): pointing error, px": {
+  "inside": 0.0023336244642821716,
+  "at_face_edges": 0.00218217855810216,
+  "at_corners": 0.0016718383649320361
+ },
+ "stored sky, level 2 (texel 17.7 px): pointing error, px": {
+  "inside": 0.009018748221961505,
+  "at_face_edges": 0.008452374565941063,
+  "at_corners": 0.008283396285764893
+ },
+ "stored sky, level 3 (texel 35.4 px): pointing error, px": {
+  "inside": 0.03595180606991529,
+  "at_face_edges": 0.03361800801505745,
+  "at_corners": 0.03386069827547759
+ },
+ "stored sky, level 4 (texel 70.9 px): pointing error, px": {
+  "inside": 0.14448109787498878,
+  "at_face_edges": 0.13569850747190917,
+  "at_corners": 0.1362968874304248
+ },
+ "far galaxies: brightness jump across a cube edge": {
+  "share_of_light_that_jumps": 0.0,
+  "lit_places_with_a_jump": 0.0
+ },
+ "far galaxies: brightness jump across a line inside a face": {
+  "share_of_light_that_jumps": 0.017884940685596023,
+  "lit_places_with_a_jump": 0.0
+ },
+ "far galaxies: cells are flat on the cube": {
+  "width_at_corner_over_centre": 0.5773502691896258,
+  "light_at_corner_over_centre": 0.7684766329970868
+ },
+ "stars from 150: mesh 12 px, images lost of 300 stars": {
+  "first": 0.0,
+  "second": 0.0,
+  "brightest_lost_second_over_first": 0.0
+ },
+ "stars from 150: mesh 4 px, images lost of 300 stars": {
+  "first": 0.0,
+  "second": 0.0,
+  "brightest_lost_second_over_first": 0.0
+ },
+ "stars from 1500: mesh 12 px, images lost of 300 stars": {
+  "first": 0.0,
+  "second": 238.0,
+  "brightest_lost_second_over_first": 0.008315565790148124
+ },
+ "stars from 1500: mesh 4 px, images lost of 300 stars": {
+  "first": 0.0,
+  "second": 0.0,
+  "brightest_lost_second_over_first": 0.0
+ },
+ "dark band, camera at 13.02": {
+  "shadow_deg": 21.54061722964887,
+  "galaxy_ends_at_deg": 26.006303550728035,
+  "apparent_over_true": 1.2073146871080611
+ },
+ "dark band, camera at 41": {
+  "shadow_deg": 7.100242235672179,
+  "galaxy_ends_at_deg": 9.285175198977521,
+  "apparent_over_true": 1.307726538163454
+ },
+ "dark band, camera at 61": {
+  "shadow_deg": 4.8055718505710034,
+  "galaxy_ends_at_deg": 6.397906042685068,
+  "apparent_over_true": 1.3313516562914072
+ },
+ "dark band, camera at 151": {
+  "shadow_deg": 1.9589206347796106,
+  "galaxy_ends_at_deg": 2.6751055988719967,
+  "apparent_over_true": 1.3656018275456887
+ }
+}

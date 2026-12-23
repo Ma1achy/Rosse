@@ -440,6 +440,7 @@ def far_sky(d, level, seed, out):
                 if _h(a, b, f, seed + 11 + lay) > 0.62: continue
                 cx = a + _h(a, b, f, seed + 21 + lay); cy = b + _h(a, b, f, seed + 31 + lay)
                 re = 0.045 + 0.13 * _h(a, b, f, seed + 41 + lay) ** 2.2
+                if max(abs(cx), abs(cy)) + 5.5 * re > N: continue   # would be cut in half at the cube's edge
                 th = 6.2832 * _h(a, b, f, seed + 51 + lay)
                 ax = 0.28 + 0.7 * _h(a, b, f, seed + 61 + lay)
                 T = 3400 + 7500 * _h(a, b, f, seed + 71 + lay) ** 2

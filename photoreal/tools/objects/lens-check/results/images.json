@@ -182,7 +182,7 @@
   "misses_px": 0.48698865847161144
  },
  "point beside, camera 100": {
-  "ours_misses_px": 0.0016049549913458266,
+  "ours_misses_px": 0.001604954991185519,
   "true_shift_px": 57.66485747144352
  },
  "point far behind, 1 deg off from 30, 1st image": {
@@ -285,7 +285,7 @@
   "misses_px": 0.31833449658684654
  },
  "point in front, camera 30": {
-  "ours_misses_px": 0.00036762526876851575,
+  "ours_misses_px": 0.0003676252686778406,
   "true_shift_px": 9.931393492059359
  },
  "point beside, camera 30, placed by the first-order curve": {

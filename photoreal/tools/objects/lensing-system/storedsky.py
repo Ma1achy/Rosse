@@ -106,14 +106,22 @@ def lookup(m, N, border, x, d, O, depth, o):
 
 @njit(**FM)
 def downsample(m, N, border):
-    """Next coarser level (box); border kept by reusing edge texels."""
+    """Next coarser level (box). Border texels lie on the neighbouring faces and are looked up there: repeating edge
+    texels instead shifts the picture by up to a pixel in a thin line along every face edge from the third level on."""
     n2 = N // 2; M2 = n2 + 2 * border
     o = np.zeros((6, M2, M2, 7), np.float32)
-    M = N + 2 * border
+    t = np.empty(7)
     for f in range(6):
         for j in range(M2):
             for i in range(M2):
-                x, y = min(max(2 * (i - border) + border, 0), M - 2), min(max(2 * (j - border) + border, 0), M - 2)
+                if not (border <= i < n2 + border and border <= j < n2 + border):
+                    for c in range(7): o[f, j, i, c] = 0.0
+                    for z in range(4):
+                        u = math.tan((2 * (2 * (i - border) + (z & 1) + 0.5) / N - 1) * math.pi / 4); v = math.tan((2 * (2 * (j - border) + (z >> 1) + 0.5) / N - 1) * math.pi / 4)
+                        fetch(m, N, border, face_dir(f, u, v), t)
+                        for c in range(7): o[f, j, i, c] += 0.25 * t[c]
+                    continue
+                x, y = 2 * (i - border) + border, 2 * (j - border) + border
                 for c in range(7):
                     o[f, j, i, c] = 0.25 * (m[f, y, x, c] + m[f, y, x + 1, c] + m[f, y + 1, x, c] + m[f, y + 1, x + 1, c])
     return o

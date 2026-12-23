@@ -2,7 +2,7 @@
 (Bach-Weyl) and (2) a superposed pair on a circular orbit, seen from the same distance. Total mass 1.
 The three use different coordinates, so 'the same separation' has no unique meaning. The separation of each
 reference is set so that the two shadows appear equally far apart; what is left is a true difference of shape.
-  python3 pairs.py table | sheet <folder>
+  python3 pairs.py table weyl | table orbit | handover     (pictures: gallery.py pair orbit)
 """
 import json, math, sys
 import numpy as np
@@ -89,4 +89,21 @@ def table(which):
     json.dump(R, open('results/pairs-%s.json' % which, 'w'), indent=1)
 
 
-if __name__ == '__main__': table(sys.argv[2]) if sys.argv[1] == 'table' else sheet(sys.argv[2])
+def handover():
+    """Where a pair stops being one shared medium and becomes two separate holes: both routes against the exact static
+    pair, for rays that pass within 200 of either hole. Sky error in pixels. Side by side and in line."""
+    R = {}; rng = np.random.default_rng(5)
+    for d in (600., 1000., 3000., 10000.):
+        for nm, ang in (('side by side', 90.), ('nearly in line', 3.)):
+            C = np.array([math.sin(math.radians(ang)), 0, math.cos(math.radians(ang))]); r = 3 * d; s = math.hypot(C[0], C[1]); x = O.rho_of(r) * C; H = [(np.array([0, 0, -d / 2]), .5), (np.array([0, 0, d / 2]), .5)]
+            aim = np.array([H[i % 2][0] for i in range(600)]) + rng.normal(size=(600, 3)) * 60; D = aim - x; D /= np.linalg.norm(D, axis=1)[:, None]; ax = np.stack([C, np.array([0, 1., 0]), np.cross(C, [0, 1., 0])]); xw = np.array([math.sqrt(r * r - 2 * r) * C[0], 0, (r - 1) * C[2]])
+            st, E, _ = N.trace(N.WEYL, [.5, -d / 2, .5, d / 2, 0.], xw, D @ ax.T, u=[1., 0, 0, 0], axes=ax, rout=1e9, cap=2e-3, tol=1e-9)
+            for way in ('shared', 'separate'):
+                hs = [O.P.hole(c, m) for c, m in H]; hs = O.P.group(hs, 600.) if way == 'shared' else hs; L = O.P.Lenses()
+                for h in hs: L.add(h)
+                so, _, F, _ = O.final(x, D, L); k = (st == 0) & (so == 0); e = S.angle(E, F)[k] / S.PIX; b = np.min([np.linalg.norm(np.cross(D[k], c - x), axis=1) for c, _ in H], 0); far = b > 15; R['%g %s %s' % (d, nm, way)] = q = [float(np.median(e[far])), float(np.percentile(e[far], 90))]; print('%6g apart, %-15s %-9s sky error median %.3f 90%% %.3f px' % (d, nm, way, *q), flush=True)
+    json.dump(R, open('results/pairs-handover.json', 'w'), indent=1)
+
+
+if __name__ == '__main__' and sys.argv[1] == 'handover': handover()
+elif __name__ == '__main__': table(sys.argv[2])
