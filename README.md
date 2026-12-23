@@ -1,0 +1,6 @@
+# Planetary nebulae: picture sheets
+
+Our own renders only, from `photoreal/tools/planetary` on branch `cloud/planetary`. Objects are seeds 1, 2, 3, ... in order, not picked.
+`scene` uses the renderer's true-colour filters (F625W, F555W, F435W); `narrow` puts [N II] in red, H-alpha in green, [O III] and He II in blue, as most press pictures do.
+
+- `1-first`: first version, before looking for faults.
