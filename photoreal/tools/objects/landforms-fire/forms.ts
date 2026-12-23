@@ -1,6 +1,6 @@
 // The landforms: each a recipe of eruptions, falls, collapses and running water on a page of ground.
 import { fbm, mix, n3, rnd, sat, smooth } from '../planet-lava/fast.ts';
-import { MAT, type Patch, cellOf, each, hAt, newPatch, refine } from '../landforms/patch.ts';
+import { MAT, type Patch, cellOf, each, hAt, newPatch, refine } from './page.ts';
 import { REPOSE, area, ashfall, crater, lava, pond, resetIds, rivers } from './grow.ts';
 
 let tl = performance.now(); const lap = (n: string) => { const t = performance.now(); if (process.env.LAP) console.log('  ', n, ((t - tl) / 1000).toFixed(1)); tl = t; };

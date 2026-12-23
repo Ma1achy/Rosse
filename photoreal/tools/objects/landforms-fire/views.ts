@@ -6,7 +6,7 @@ import { type AirKind } from '../planet-surfaces/air.ts';
 import { cool, glowTable } from '../planet-lava/thermal.ts';
 import { level, putStars, reduce, save } from '../planet-lava/develop.ts';
 import type { Vent } from '../planet-lava/scene-land.ts';
-import { MAT, type Patch } from '../landforms/patch.ts';
+import { MAT, type Patch } from './page.ts';
 import { clothe } from './grow.ts';
 import { type Clim, EARTHLOOK, type Look, type SceneArgs, make } from './scene.ts';
 import * as F from './forms.ts';

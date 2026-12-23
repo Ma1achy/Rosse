@@ -5,7 +5,7 @@
 import { Solver, regular } from '../planet-land/solve.ts';
 import { erupt, type Land } from '../planet-lava/land.ts';
 import { fbm, mix, n3, rnd, sat, shared, smooth } from '../planet-lava/fast.ts';
-import { MAT, NOWATER, type Patch, cellOf, each } from '../landforms/patch.ts';
+import { MAT, NOWATER, type Patch, cellOf, each } from './page.ts';
 
 export const REPOSE = 0.65;                       // tangent of 33 degrees; hardly changes with gravity
 /** Let water work for a time `t` in units of 1/K, K the softness of ordinary rock (about 1 Myr for lava, 0.1 Myr for loose ash; m = 0.45).

@@ -1,6 +1,6 @@
 // Hot water at the surface: pools, runoff with living mats, silica terraces, mud, sulphur, geysers.
 import { fbm, mix, n3, rnd, sat, smooth } from '../planet-lava/fast.ts';
-import { MAT, NOWATER, type Patch, each, newPatch } from '../landforms/patch.ts';
+import { MAT, NOWATER, type Patch, each, newPatch } from './page.ts';
 void rnd;
 /** One great spring on its own low shield of silica. Water leaves over the whole rim in sheets and fingers, cooling as it spreads. heat holds water temperature, K. */
 export function spring(o: { seed: number; size: number; R: number }): Patch {

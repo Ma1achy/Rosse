@@ -1,6 +1,6 @@
 // Forms of cooled and laid-bare rock: columns, necks and dikes, granite domes, stacked flood lavas.
 import { fbm, mix, n3, ridge, rnd, sat, smooth } from '../planet-lava/fast.ts';
-import { MAT, type Patch, each, hAt, newPatch, refine } from '../landforms/patch.ts';
+import { MAT, type Patch, each, hAt, newPatch, refine } from './page.ts';
 import { REPOSE, pond, rivers } from './grow.ts';
 import { country } from './forms.ts';
 

@@ -6,7 +6,7 @@ import { type Cooling, type Glow, glow, skinT } from '../planet-lava/thermal.ts'
 import { type Frame, type Grid, type Hit, type Lights, type View, type Vol, blocked, ground, irradiance, march, rows, setTop } from '../planet-lava/trace.ts';
 import { type Dome, galaxy, skyAt } from '../planet-lava/sky.ts';
 import { stripes, sine } from '../planet-land/detail.ts';
-import { MAT, NOWATER, type Patch } from '../landforms/patch.ts';
+import { MAT, NOWATER, type Patch } from './page.ts';
 
 export interface Water { deep: number[]; clear: number[]; rough: number; glow?: number }   // colour of deep water (reflectance), absorption per m, slope of ripples
 export interface Look {

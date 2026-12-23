@@ -1,5 +1,5 @@
-// The shared page of ground that every landform reads and writes: one square map in metres, z up, with named planes.
-// See interface.md. No drawing here. All planes are shared memory, so worker threads can fill them in rows.
+// The page of ground that the fire landforms read and write: one square map in metres, z up, with named planes.
+// No drawing here; ground.ts hands a page on through ../landforms/interface.md. All planes are shared memory, so worker threads can fill them in rows.
 import { fbm, quad, bil, rnd, shared } from '../planet-lava/fast.ts';
 
 /** What a landform may know of its world. Taken from the body record and the land maps at the place. */

@@ -1,6 +1,6 @@
 // The same processes with other numbers: Mars's giants, Venus's domes, Io, ice volcanoes, nitrogen geysers.
 import { cell2, W, fbm, mix, n3, ridge, rnd, sat, smooth } from '../planet-lava/fast.ts';
-import { MAT, type Patch, each, hAt, newPatch, refine } from '../landforms/patch.ts';
+import { MAT, type Patch, each, hAt, newPatch, refine } from './page.ts';
 import { collapse } from './forms.ts';
 import { crater, lava, resetIds, rivers } from './grow.ts';
 

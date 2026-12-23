@@ -1,7 +1,7 @@
 // Draws the pictures: node draw.ts name[,name] [--scale 0.4] [--ss 2] [--out dir]. Solved pages are kept in <out>/cache, keyed by their recipe.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { done, parfor } from '../planet-lava/pool.ts';
-import { PLANES, type Patch } from '../landforms/patch.ts';
+import { PLANES, type Patch } from './page.ts';
 import { VIEWS } from './views.ts';
 const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1]! : d; };
 export interface Ctx { scale: number; ss: number; out: string; par: typeof parfor; log: (s: string) => void; page: (name: string, version: number, make: () => Patch | Promise<Patch>) => Promise<Patch> }
