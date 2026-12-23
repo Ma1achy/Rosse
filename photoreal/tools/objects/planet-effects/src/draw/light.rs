@@ -60,6 +60,8 @@ impl<'a> Field<'a> {
     pub fn new(r: &'a River, eye: V, rule: Rule) -> Field<'a> { Field { r, eye, rule, maps: Arc::new((0..256).map(|_| Mutex::new(HashMap::new())).collect()), made: Default::default(), cast: Default::default(), reads: Default::default(), looks: Default::default(), asked: Default::default() } }
     /// The same stored light seen from another eye.
     pub fn from(&self, eye: V) -> Field<'a> { Field { maps: self.maps.clone(), ..Field::new(self.r, eye, self.rule) } }
+    /// The same stored light after the place itself has stirred: kept, as leaves and grass that sway do not change the mean.
+    pub fn with<'b>(self, r: &'b River) -> Field<'b> { Field { maps: self.maps, ..Field::new(r, self.eye, self.rule) } }
     /// Level wanted at a place, a fraction between two.
     pub fn level(&self, p: V) -> f32 { let t = (p - self.eye).len(); if self.rule.grid > 0 { return 0.0f32.max((t / (0.42 * self.rule.grid as f32 * self.rule.least)).log2().ceil()); } (self.rule.grow * t / self.rule.least).max(1.0).log2().min(14.0) }
     pub fn cell(&self, l: f32) -> f32 { self.rule.least * l.exp2() }
