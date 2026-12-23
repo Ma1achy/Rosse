@@ -6,7 +6,7 @@
 use crate::clouds::Sky;
 use crate::m::{par, P};
 use crate::noise::sc;
-use crate::weather::{add, cross, dot, frame, unit, V};
+use crate::weather::{add, dot, frame, unit, V};
 
 pub struct SunVol { c: V, e: V, n: V, r: f64, pub half: f64, pub nx: usize, pub z: Vec<f32>, s: V, d: Vec<f32>, pub cell: f64, pub reads: u64 }
 
