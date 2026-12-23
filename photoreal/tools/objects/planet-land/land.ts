@@ -10,7 +10,7 @@ import { type Site, breach, envelope, deltas, glaciers, lakes, rivers, shelf } f
 
 /** The sea stood lower while the rivers cut, then rose: valleys near the coast are drowned. m; 120 m on Earth, but silt has filled most. */
 export const LOW = -35;
-export const CORE = 512, APRON = 96, SIDE = CORE + 2 * APRON, LEVELS = [3, 6, 9, 12];
+export const CORE = 512, APRON = 96, SIDE = CORE + 2 * APRON, LEVELS = [3, 6, 9, 12], BLEND = 30;
 export interface Inputs { base: number; ksn: number; strain: number; along: number; run: number; T: number; crystal: number; arid: number }
 /** What the land worker needs to know of a planet at a place, smooth over tens of km. */
 export interface Source { w: World; R: number; seed: number; sea: boolean; gscale: number; /** K per m */ lapse: number; /** how much colder the ice age was, K */ cooling: number; at(d: V3, o: Inputs): void }
@@ -69,6 +69,20 @@ export class Land {
     if (this.maps.size >= this.keep) for (const q of this.maps.keys()) { this.maps.delete(q); break; }
     this.maps.set(k, m); return m;
   }
+  /** The maps of level L that hold a place, with weights that sum to one; neighbours cross over 2 BLEND cells. Reused arrays. */
+  readonly at4 = { n: 0, m: [] as Map2[], w: [0, 0, 0, 0], x: [0, 0, 0, 0], y: [0, 0, 0, 0], /** share of this level left near the edge of a cube sector */ edge: 1 };
+  hold(L: number, f: number, u: number, v: number): Land['at4'] {
+    const o = this.at4, s = 2 ** L * CORE / 2, x = (u + 1) * s, y = (v + 1) * s, top = 2 ** L - 1, i = clamp(Math.floor(x / CORE), 0, top), j = clamp(Math.floor(y / CORE), 0, top), X = x - i * CORE, Y = y - j * CORE, B = BLEND;
+    const ax = X < B && i > 0 ? -1 : X > CORE - B && i < top ? 1 : 0, ay = Y < B && j > 0 ? -1 : Y > CORE - B && j < top ? 1 : 0, wx = ax < 0 ? smooth(B, -B, X) : ax ? smooth(CORE - B, CORE + B, X) : 0, wy = ay < 0 ? smooth(B, -B, Y) : ay ? smooth(CORE - B, CORE + B, Y) : 0; let n = 0;
+    for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const w = (a ? wx : 1 - wx) * (b ? wy : 1 - wy); if (w <= 0) continue; this.map(L, f, i + (a ? ax : 0), j + (b ? ay : 0)); }      // making a map asks here again: fetch first, then fill
+    for (let b = 0; b < 2; b++) for (let a = 0; a < 2; a++) { const w = (a ? wx : 1 - wx) * (b ? wy : 1 - wy); if (w <= 0) continue; o.m[n] = this.map(L, f, i + (a ? ax : 0), j + (b ? ay : 0)); o.w[n] = w; o.x[n] = X - (a ? ax * CORE : 0) + APRON - 0.5; o.y[n] = Y - (b ? ay * CORE : 0) + APRON - 0.5; n++; }
+    o.n = n; const lead = Math.sqrt(Math.max(0, 1 - u * u - v * v)); o.edge = smooth(-2, 2 * B, (lead - Math.max(Math.abs(u), Math.abs(v))) * s); return o;
+  }
+  /** One continuous height for level L over the whole planet: level L where it can be, its parent along sector edges. */
+  field(L: number, f: number, u: number, v: number): number {
+    if (L < LEVELS[0]!) return this.globe.height(fromSector(f, u, v));
+    const o = this.hold(L, f, u, v), e = o.edge; let h = 0; if (e > 0) for (let k = 0; k < o.n; k++) h += o.w[k]! * spline(o.m[k]!.h, SIDE, o.x[k]!, o.y[k]!); return e >= 1 ? h : e * h + (1 - e) * this.field(L - 3, f, u, v);
+  }
   private make(L: number, f: number, i: number, j: number): Map2 {
     const t0 = performance.now(), { s } = this, n = SIDE, step = 2 / (2 ** L * CORE), u0 = -1 + (i * CORE - APRON + 0.5) * step, v0 = -1 + (j * CORE - APRON + 0.5) * step, R = s.R, dx0 = step * R, sd = s.seed;
     const dir = (x: number, y: number): V3 => { let u = u0 + x * step, v = v0 + y * step; const q = u * u + v * v; if (q > 0.97) { const k = Math.sqrt(0.97 / q); u *= k; v *= k; } return fromSector(f, u, v); };
@@ -83,7 +97,7 @@ export class Land {
     const pdx = dx0 * 8, wob = (p: V3, k: number) => bend(p, k, pdx, sd);
     const from = (x: number, y: number, d: V3): number => {
       const p: V3 = [d[0] * R, d[1] * R, d[2] * R], a = wob(p, 0) / dx0, b = wob(p, 1) / dx0;
-      return parent ? spline(parent.h, SIDE, (u0 + (x + a) * step - parent.u0) / parent.step, (v0 + (y + b) * step - parent.v0) / parent.step) : this.globe.height(dir(x + a, y + b));
+return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) : this.globe.height(dir(x + a, y + b));
     };
     const N = n * n, h0 = new Float64Array(N), U1 = new Float32Array(N), K1 = new Float32Array(N), run1 = new Float32Array(N), kap1 = new Float32Array(N), lim1 = new Float32Array(N), fold1 = new Float32Array(N), beds1 = new Float32Array(N);
     let anyStrain = 0;
@@ -109,8 +123,10 @@ export class Land {
       if (inn(cx, cy) && !inn(rx, ry)) for (let t = 0; t < 4 * n; t++) { const l = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1e-6), x = a[0] + (b[0] - a[0]) * t / l, y = a[1] + (b[1] - a[1]) * t / l; if (x <= 1.5 || y <= 1.5 || x >= n - 2.5 || y >= n - 2.5) { const X = clamp(Math.round(x), 1, n - 2), Y = clamp(Math.round(y), 1, n - 2); outs.push([Y * n + X, mix(zc, Math.min(zr, zc), Math.min(1, t / l))]); break; } }
     };
     if (parent) {
-      const P = parent, k = P.step / step, x0 = Math.floor((u0 - P.u0) / P.step) - 3, y0 = Math.floor((v0 - P.v0) / P.step) - 3, w = Math.ceil(n / k) + 6, X = (c: number) => ((P.u0 + (c % SIDE) * P.step) - u0) / step, Yy = (c: number) => ((P.v0 + ((c / SIDE) | 0) * P.step) - v0) / step, many = 40 * P.dx * P.dx;
-      for (let b = Math.max(1, y0); b < Math.min(SIDE - 1, y0 + w); b++) for (let a = Math.max(1, x0); a < Math.min(SIDE - 1, x0 + w); a++) { const c = b * SIDE + a, r = P.rec[c]!; if (r !== c) link(X(c), Yy(c), X(r), Yy(r), P.h[c]!, P.h[r]!, P.A[c]!, P.U[c]!, P.A[c]! > many); }
+      // every coarse cell speaks for the map whose core it lies in, so two neighbours here hear of the same rivers
+      const S = 2 ** (L - 3) * CORE / 2, lo = (z: number) => Math.floor((z + 1) * S) - 3, w = Math.ceil(n / 8) + 6, gx = lo(u0), gy = lo(v0), max = 2 ** (L - 3) * CORE, many = 40 * parent.dx * parent.dx;
+      for (let b = Math.max(1, gy); b < Math.min(max - 1, gy + w); b++) for (let a = Math.max(1, gx); a < Math.min(max - 1, gx + w); a++) {
+        const P = this.map(L - 3, f, Math.floor(a / CORE), Math.floor(b / CORE)), c = (b - P.j * CORE + APRON) * SIDE + a - P.i * CORE + APRON, r = P.rec[c]!; if (r === c) continue; const X = (q: number) => ((P.u0 + (q % SIDE) * P.step) - u0) / step, Yy = (q: number) => ((P.v0 + ((q / SIDE) | 0) * P.step) - v0) / step; link(X(c), Yy(c), X(r), Yy(r), P.h[c]!, P.h[r]!, P.A[c]!, P.U[c]!, P.A[c]! > many); }
     } else this.globe.feed(f, u0, v0, step, link);
     { const e = envelope(trunk, n, n, 0.004 / (8 * dx), metric(1, 0), metric(0, 1)), lowest = s.sea && L > 6 ? 0.2 : -1e9; for (let c = 0; c < N; c++) if (h0[c]! > (s.sea ? (L > 6 ? 0 : LOW) : -1e9) && e[c]! < h0[c]!) h0[c] = Math.max(e[c]!, lowest); }
     tick('start');
@@ -146,7 +162,7 @@ export class Land {
     if (s.sea) { S.base = 0.1; for (let c = 0; c < N; c++) if (h[c]! <= 0 && S.f.fix[c] !== 2) S.f.fix[c] = 1; }
     const again = () => { S.route(); S.gather(inflow, load); };
     if (parent && L <= 9) { again(); glaciers(site, S, s.cooling); tick('ice'); again(); for (let c = 0; c < N; c++) if (h[c]! > 0 && S.fill[c]! > h[c]! + 40) h[c] = S.fill[c]! - 40; }
-    else if (L > 9) for (let c = 0; c < N; c++) { const x = (u0 + (c % n) * step - parent!.u0) / parent!.step, y = (v0 + ((c / n) | 0) * step - parent!.v0) / parent!.step, t = bilinear(parent!.ice, SIDE, x, y); if (t > 1) ice[c] = Math.max(0, bilinear(parent!.h, SIDE, x, y) + t - h[c]!); }
+    else if (L > 9) for (let c = 0; c < N; c++) { const u = u0 + (c % n) * step, v = v0 + ((c / n) | 0) * step, q = this.hold(L - 3, f, u, v); let t = 0, g = 0; for (let k = 0; k < q.n; k++) { t += q.w[k]! * bilinear(q.m[k]!.ice, SIDE, q.x[k]!, q.y[k]!); g += q.w[k]! * bilinear(q.m[k]!.h, SIDE, q.x[k]!, q.y[k]!); } if (t > 1) ice[c] = Math.max(0, g + t - h[c]!); }
     if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.008, L === 6 ? 8e9 : 4e8, inflow); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; }
     tick('rivers and mouths'); if (s.sea) shelf(site); tick('shelf');
     const out: Map2 = { level: L, f, i, j, dx, n, step, u0, v0, h: Float32Array.from(h), A: Float32Array.from(S.A), rec: S.rec, U: Float32Array.from(S.Q, (x, c) => x / S.A[c]!), water, soil: new Float32Array(N), ice, fresh, seconds: 0 };

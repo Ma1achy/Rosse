@@ -9,7 +9,7 @@
 - Land is now made by a model, not by noise: uplift from plates, rivers that cut, sediment that settles, soil that creeps, slopes that fail, ice that carves, sea that drowned the valleys. It runs on the CPU, once, into maps.
 - Maps are nested: a globe (26 km cells), then squares of 512 x 512 cells at about 3.1 km, 390 m, 49 m and 6 m. Each starts from the coarser ground, receives its rivers, and runs the same law. So a river seen from orbit is the river you stand beside.
 - Below 6 m the detail is closed functions that follow the maps: gullies down the mapped slope, ledges of the same beds, dunes along the mapped wind, stones by measured counts.
-- A river leaves where the coarser map says it does, and the broad height is held to the coarser map. Without those two rules neighbouring maps disagreed by most of a kilometre (section 6).
+- A river leaves where the coarser map says it does, and the broad height is held to the coarser map. Without those rules neighbouring maps disagreed by most of a kilometre (section 5).
 
 ## 2. How others draw ground
 
@@ -86,7 +86,7 @@ One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest p
 
 - **Mean height.** A coarse cell holds the river, not the ground between the streams, so finer maps would stand higher. Each level therefore adds the height its children will gain, min(3.2 U, 0.12 cell) (fitted to free runs, OURS), and children are held to it.
 - **Same bent coordinates.** A finer map reads its parent slightly beside the place, so square river steps become curves. The renderer must read the coarser map the same way; before it did, ground moved by 4.3 texels rms at the 24 to 12 m step, now 1.0 (DERIVED).
-- **Edges.** Maps carry 96 spare cells on each side; neighbours blend over 36.
+- **Edges.** Maps carry 96 spare cells on each side; neighbours blend over 60. A child starts from the *blended* parents, not from its own parent alone, and takes rivers from whichever map owns them. Without this a wall of up to 740 m stood wherever two parents joined; the worst join of the finest maps is now 9 m before blending. Along the edges of the six cube sectors each level fades into its parent.
 
 ## 6. What we must build
 
@@ -136,7 +136,7 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 
 ## 8. Results
 
-`node --test tests/*.test.ts` in `planet-land` (10 tests) and `planet-surfaces` (27) pass.
+`node --test tests/*.test.ts` in `planet-land` (11 tests) and `planet-surfaces` (27) pass.
 
 | Quantity (`measure.ts`, four places) | 440 m map | 55 m map | Measured on Earth | |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 | Hypsometric integral | 0.21-0.29 | 0.28-0.47 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
 | Slope, median and 95 %, wet range | 13, 29 degrees | 22, 43 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
 | River links that run uphill | 0.3-1.6 % | 0-3.5 % | 0 | over ice-carved hollows and lakes; none on the plain |
-| Difference between neighbours at a join, before blending | 24-300 m | 14-120 m | 0 | 6 to 50 % of the relief along the join; **the weakest point** |
+| Difference between neighbours at a join, before blending, median and worst | 320, 344 m in hills | 18, 40 m (7 m maps: 1.5, 9 m) | 0 | the 440 m maps are the weak point: blended over 26 km it is a slope of about 1 % |
 | Height change between page levels, rms | - | - | 0 | under 0.2 texel everywhere on Moon, Mars and ice, 1.0 on Earth at the 24 to 12 m step |
 | Slope variance kept between levels | - | - | same | within 8 % (Moon), 5 % (Mars), 20 % at worst (ice at 95 m, Earth at 97 m) |
 
@@ -173,7 +173,7 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 
 ## 9. Weakest points and next pass
 
-1. Neighbouring maps can disagree by tens of metres on ridges between their rivers. Blending hides it as a soft band. Better: fix the divides as well as the rivers from the coarser map.
+1. Neighbouring 440 m maps disagree by hundreds of metres on ridges between their rivers. Blending over 26 km hides it, at the price of softer ridges in that band. Better: fix the divides as well as the rivers from the coarser map.
 2. Speed (section 7).
 3. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
 4. Rock is one colour family per bed; `planet-elements` should supply minerals and weathering.

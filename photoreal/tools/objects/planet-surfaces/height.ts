@@ -37,7 +37,7 @@ const lands = new Map<World, Land>();
 export const landOf = (w: World): Land => {
   let l = lands.get(w); if (!l) { l = new Land(earthSource(w), 384, () => {}, new Store(new URL('../planet-land/.cache', import.meta.url).pathname, w.name.toLowerCase().replace(/\W+/g, '-'))); lands.set(w, l); } return l;
 };
-const MG: MapGround = { h: 0, A: 0, water: 0, soil: 0, ice: 0, fresh: 0, dx: 1, slope: 0, g: [0, 0, 0] };
+const MG: MapGround = { h: 0, A: 0, water: 0, soil: 0, ice: 0, fresh: 0, Aw: 0, dx: 1, slope: 0, g: [0, 0, 0] };
 const LEVELS = 6;
 const RELIEF = [1500, 1300, 850, 520, 300, 170];                       // m of valley depth per level on full mountains at 1 g (ours)
 
@@ -188,7 +188,7 @@ export class Patch {
           { const rocky = smooth(0.3, 0.75, slope) * sharp * (1 - 0.7 * wet) * (0.35 + 0.65 * Math.max(inp.crystal, 0.6 * inp.arid)); if (rocky > 0.02) h += rocky * ridges(p, 210, 15, 0.82, texel, s + 170, 3); }      // buttresses and chutes of bare rock
           if (sand > 0) { h += smooth(0.05, 0.6, sand) * 1.25 * sandSea(p, d, w.R, windEast(d[2], 1), 1150, smooth(0.3, 0.9, noise(p[0] / 1.3e5, p[1] / 1.3e5, p[2] / 1.3e5, s + 147)), texel, s + 140); }
           if (icy > 0) h += icy * (ridges(p, 420, 5, 0.8, texel, s + 160, 8) + 0.6 * gullies(p, d, cross(d, g.g), 90, texel, 20, s + 161, 0.35 * smooth(0.05, 0.25, slope)));      // swells, and crevasses across the flow
-          c[C.c] = wet; c[C.ice] = icy; c[C.fresh] = g.fresh; c[C.damp] = g.A > 0 ? smooth(6, 13.5, g.A - Math.log2(g.dx) - Math.log2(Math.max(slope, 0.03))) : 0.35;      // topographic wetness: water gathered per width over slope
+          c[C.c] = wet; c[C.ice] = icy; c[C.fresh] = g.fresh; c[C.damp] = g.A > 0 ? smooth(6.5, 15, 0.35 * g.A + 0.65 * g.Aw - Math.log2(g.dx) - Math.log2(Math.max(slope, 0.03))) : 0.35;      // topographic wetness: water gathered per width over slope
         } else { h += fbm(p, 9000, 40, 0.8, Math.max(texel, 50), s + 100, 100) * smooth(0, -200, h); lost.v = 0; }
         stone = smooth(0.2, 0.6, slope) * (1 - sand) + 0.04;
         c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = sand; break;
