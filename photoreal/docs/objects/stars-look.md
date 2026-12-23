@@ -53,6 +53,8 @@
 | Flare ribbons | beads 300-470 km (ABSTRACT) | kernels about 1 Mm |
 | Spicules | 4-8 Mm, minutes (`stars-close.md`) | exponential heights, 7 minute lives, 260 km wide |
 
+**Rounds.** Eight, each with a small sheet in `rounds/` on the images branch. What each one fixed: 1 field, hair and glare; 2 first gas stars; 3 metering, so loops stop burning out; 4 heated side of the donor, observatory composite; 5 true hue of cool giants, scattering instead of heat in the Wolf-Rayet wind; 6 separate spicules, warmer cells; 7 M dwarf; 8 cell outlines, frame-edge glare, saw-teeth at field boundaries, streamer edges. The supergiant got worse in round 6 (too dark, a planet) and was put back at a brighter exposure.
+
 ## 4. What is drawn, and how
 
 | Layer | Method | Marched? |
@@ -86,7 +88,7 @@ Judged by us, from memory of real pictures.
 | Centre near white, coloured fall-off, light washing over the sky | yes |
 | Combed hair curling round spots | yes, strong |
 | Dark filaments, edge prominences with threads and arches | yes |
-| Grass at the limb | yes, but thin; real spicules cluster more |
+| Grass at the limb | weakest view: thin, blurred at the base, a few blades bend into loops |
 | Uneven, soft-laned granules with relief | yes; too few bright points |
 | Broken spot groups with fringed edges | yes; light bridges weak |
 | Several tangled loop systems, hazy cores, dark poles | yes; core over-bright |
@@ -101,7 +103,7 @@ Judged by us, from memory of real pictures.
 
 ## 6. Cost
 
-Counted by an instrumented build (`count.py`), averaged over the whole frame, one ray a pixel. Not timings. One noise is counted as 120 operations, one cell set 1200, one box read 90.
+The numbers were counted just before the last small changes (first-step offset, streamer weights), which add under 1 %. Counted by an instrumented build (`count.py`), averaged over the whole frame, one ray a pixel. Not timings. One noise is counted as 120 operations, one cell set 1200, one box read 90.
 
 | View | Reference | Cheap (`LOOK_Q=0.4`) | Biggest item |
 |---|---|---|---|
@@ -118,9 +120,11 @@ Counted by an instrumented build (`count.py`), averaged over the whole frame, on
 | Feeding pair | 129 | 46 | disc noise |
 | AGB dust | 988 | 381 | clumps and shadows |
 
+Cheap against reference at full size (`cheap-*.png`, difference shown 30 times): the pair differs by 0.7 of 255 rms, the supergiant by 3.4, mostly one lost octave of fine mottle. Stills only; not yet compared in motion.
+
 **What the GPU version should do** (DERIVED): replace computed noise by reads of one shared 128^3 two-channel tile (8 MB, or the dust tile already in the engine). Then loops need about 2800 reads at the cheap setting, still too many at full size, so march the corona at half width and height with last-frame reuse. The rest falls to 400-700 reads.
 
-**Baked once, not per pixel:** connectivity boxes. Two regions at 80 x 80 x 44 and a coarse shell: 82 million field sums, shared by every camera and re-baked only as the field drifts (hours). 10 numbers a cell; stored as half floats 11 MB, or 5 MB with the far foot dropped. Against lines followed exactly, 17.1 nm light agrees to 0.8 % in total and 0.991 in correlation (tested).
+**Baked once, not per pixel:** connectivity boxes. Two regions at 80 x 80 x 44 and a coarse shell: 82 million field sums, shared by every camera and re-baked only as the field drifts (hours). 10 numbers a cell; stored as half floats 11 MB, or 5 MB with the far foot dropped. Against lines followed exactly, 17.1 nm light agrees to 2 % in total and 0.991 in correlation (tested).
 
 | Distance (star diameter) | Needed |
 |---|---|
@@ -153,6 +157,7 @@ Build order: glare and metering; surface pass; hair and spots; giant and wind fi
 - Coronal and white-light layers are combined at chosen gains. In one honest exposure the corona is a million times fainter than the disc.
 - Loops: strands ten times wider than flare loops seen at 48 km; a coarse step leaves grain at small picture sizes.
 - The field between boxes is coarse, so quiet-Sun loops are fuzzy; sharp edges of open regions show as lines on the disc.
+- In motion: clips are 720 x 480 with one ray a pixel and fields held still; grain in the flare is visible. Cells change unevenly from frame to frame.
 - White dwarfs, brown dwarfs, protostars and contact pairs keep their old pictures.
 - Spots do not yet show the bright ring or moat; granules lack the bright points in lanes.
 
