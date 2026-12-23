@@ -121,7 +121,7 @@ Paths under `photoreal/src/`. No second tree, no new renderer: a ring is one clo
 
 - **Weather maps.** Tracing was the biggest cost. Parcels are now traced on a grid half as fine and the noise made at full detail: 15 s became 3 s at 384 rows on four cores (measured, CPU). The change is 11 % of the map's own spread at that coarse size (`tests/compare_bake.py`); it was not measured at 2048 rows.
 - **One map serves every camera.** Earlier each picture traced its own pixels.
-- **Boulders.** Drawn from one pixel wide instead of a third of one: 2 to 3 times fewer cell tests.
+- **Boulders.** Drawn from one pixel wide instead of a third of one. Later: height tested before crowding, thinner search slab, and planet light kept between frames. One 600 x 338 frame (4 rays a pixel) with all three went from 9.7 s to 6.4 s high up and from 17 s to 9.8 s among the boulders (measured, CPU, one run each).
 - **Picture time** on four shared CPU cores at 2400 x 1500, nine rays a pixel: 20 to 60 s. This says nothing about a GPU.
 - **Not done:** the side-by-side of full and cheap settings with contrast raised 30 times, still and moving, that LOOK.md asks for.
 

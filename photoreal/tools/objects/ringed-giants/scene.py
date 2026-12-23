@@ -324,6 +324,7 @@ def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, 
             k = 1. / (ss * ss); out[py, px, 0] = ac[0] * k; out[py, px, 1] = ac[1] * k; out[py, px, 2] = ac[2] * k; cov[py, px] = at * k
     return out, cov
 
+_TAB, _SHINE = {}, {}                                                            # the last ringshine and planetshine: they do not change with the eye
 def jitter(ss):
     """Fixed offsets inside each sub-cell, shuffled so rows and columns are all different."""
     g = np.random.default_rng(4); a = (np.argsort(g.random((ss, ss)), 1) + .5) / ss; b = (np.argsort(g.random((ss, ss)), 1) + .5) / ss; return np.stack([a.ravel(), b.T.ravel()], 1)
@@ -333,11 +334,14 @@ def render(v, M, TB, system, flat, H, moons=(), relief=1., gain=(1., 1., 1.), wa
     eye = np.asarray(v.eye, float); F, R, U = v.frame(); tx = np.tan(np.radians(v.fov) / 2); s = norm(v.sun); inv = 1 / (1 - flat); pxr = 2 * tx / v.w / v.ss * 1.15; dist = max(np.linalg.norm(eye) - 1, .02)
     while M.shape[0] > 300 and np.pi / (M.shape[0] / 2) < 2 * tx / v.w * dist * .8: M = half(M)
     c = np.array([F + a * tx * R + b * tx * v.h / v.w * U for a in np.linspace(-1, 1, 9) for b in np.linspace(-1, 1, 9)]); z = np.abs(c[:, 2]) / np.linalg.norm(c, axis=1); lo = max(z.min() * .9, .004) if np.sign(c[:, 2]).min() == np.sign(c[:, 2]).max() else .004; mus = np.geomspace(lo, max(min(z.max() * 1.05, 1.), lo * 1.2), 14)
-    tab = RingTab(system, max(abs(s[2]), 1e-4), mus); ma = np.array([[*m.pos, m.r, m.seed, m.haze] for m in moons], float).reshape(-1, 6); mal = np.array([xyz(np.interp(LAM, [.4, .5, .6, .7], m.albedo)) for m in moons]).reshape(-1, 3); g = np.asarray(gain, float)
+    k2 = (system.name, s[2], tuple(mus)); tab = _TAB[k2] if k2 in _TAB else RingTab(system, max(abs(s[2]), 1e-4), mus); _TAB.clear(); _TAB[k2] = tab; ma = np.array([[*m.pos, m.r, m.seed, m.haze] for m in moons], float).reshape(-1, 6); mal = np.array([xyz(np.interp(LAM, [.4, .5, .6, .7], m.albedo)) for m in moons]).reshape(-1, 3); g = np.asarray(gain, float)
     S0 = system.sheets[0]; on = np.where(S0.tau > 1e-3)[0]; rin, rout = S0.r0 + on[0] * S0.dr, S0.r0 + on[-1] * S0.dr; full = np.geomspace(.01, 1, 14)
-    if shine: tf = RingTab(system, max(abs(s[2]), 1e-4), full); Er = ringshine(*tf.pack, full, tab.cn, system.power, system.surge, system.kind if system.kind in (1,) else 0, system.par, s, inv, v.theta, H, 49, 96, 40, 120, rin, rout, t)
+    key = (system.name, tuple(np.round(s, 9)), TB.shape, float(TB[4].sum()), tuple(g), rin, t, tuple(warm), M.shape)
+    if shine and key in _SHINE: Er, Ep = _SHINE[key]
+    elif shine: tf = RingTab(system, max(abs(s[2]), 1e-4), full); Er = ringshine(*tf.pack, full, tab.cn, system.power, system.surge, system.kind if system.kind in (1,) else 0, system.par, s, inv, v.theta, H, 49, 96, 40, 120, rin, rout, t)
     else: Er = np.zeros((2, 2, 3))
     C = M
     while C.shape[0] > 300: C = half(C)
-    Ep = planetshine(C, TB, PHASES, s, inv, g, np.asarray(warm, float), 28, 72, rin, rout, 24, 48) if shine else np.zeros((2, 2, 2, 3))
+    if not shine: Ep = np.zeros((2, 2, 2, 3))
+    elif key not in _SHINE: Ep = planetshine(C, TB, PHASES, s, inv, g, np.asarray(warm, float), 28, 72, rin, rout, 24, 48); _SHINE.clear(); _SHINE[key] = (Er, Ep)
     return _render(v.w, v.h, v.ss, eye, F, R, U, tx, s, v.theta, inv, H, M, TB, PHASES, relief, g, *tab.pack, mus, tab.cn, system.power, system.surge, system.kind, system.par, ma, mal, Er, Ep, rin, rout, pxr, t, np.asarray(warm, float), jitter(v.ss), hide, cast)

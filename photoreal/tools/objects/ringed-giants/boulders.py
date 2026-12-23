@@ -38,7 +38,7 @@ def heap(o, d, c0, c1, c2, r, h, id_, oc):
 @njit(cache=True, fastmath=True)
 def hit(o, d, t0, t1, k, share, tau, px, strength, seed, cone0):
     """First boulder of octave k along a ray inside the slab. Returns distance, centre, radius, id. share: drawn part."""
-    a1 = AMAX * .5**k; L = 5. * a1; best = 1e30; cx = cy = cz = a = 0.; ident = 0; H = 3.2 * SIG * (1.25 if k > 3 else 1.)
+    a1 = AMAX * .5**k; L = 5. * a1; best = 1e30; cx = cy = cz = a = 0.; ident = 0; H = 2.6 * SIG * (.8 if k < 2 else 1.) + a1
     if d[2] != 0.:
         ta, tb = (-H - o[2]) / d[2], (H - o[2]) / d[2]; t0 = max(t0, min(ta, tb)); t1 = min(t1, max(ta, tb))
     elif abs(o[2]) > H: return best, cx, cy, cz, a, ident
@@ -47,13 +47,18 @@ def hit(o, d, t0, t1, k, share, tau, px, strength, seed, cone0):
     for step in range(4000):
         te = min(nx, ny); f = share if px == 0. else min(max((.62 * a1 / (px * max(t, .5)) - .45) / .9, 0.), 1.)          # drawn once near a pixel wide
         if f <= 0. and px > 0.: break
-        p = 25 / (3 * 3.14159265 * .541 * BALL * BALL) * tau * wakes((i + .5) * L, (j + .5) * L, .5 * L, strength)                        # chance in each of three seats
+        p = -1.                        # chance in each of three seats
+        z0, z1 = o[2] + d[2] * t, o[2] + d[2] * min(te, t1); za, zb = min(z0, z1), max(z0, z1)
         for s in range(3):
             q = seed + 13 * k + 101 * s
-            if _h(i, j, q) > p or _h(i, j, q + 1) > f: continue
-            r = a1 * .5**_h(i, j, q + 2); u1, u2 = max(_h(i, j, q + 3), 1e-6), _h(i, j, q + 4); g = np.sqrt(-2 * np.log(u1)) * np.cos(6.2831853 * u2)
-            if abs(g) > 2.9: continue
-            m0, m1, m2 = (i + r / L + (1 - 2 * r / L) * _h(i, j, q + 5)) * L, (j + r / L + (1 - 2 * r / L) * _h(i, j, q + 6)) * L, g * SIG * (.8 if k < 2 else 1.)
+            u1, u2 = max(_h(i, j, q + 3), 1e-6), _h(i, j, q + 4); g = np.sqrt(-2 * np.log(u1)) * np.cos(6.2831853 * u2)
+            if abs(g) > 2.6: continue
+            m2 = g * SIG * (.8 if k < 2 else 1.)
+            if m2 - a1 > zb or m2 + a1 < za: continue                     # the ray does not pass at this height here
+            if p < 0: p = 25 / (3 * 3.14159265 * .541 * BALL * BALL) * tau * wakes((i + .5) * L, (j + .5) * L, .5 * L, strength)
+            if _h(i, j, q) > p * f: continue
+            r = a1 * .5**_h(i, j, q + 2)
+            m0, m1 = (i + r / L + (1 - 2 * r / L) * _h(i, j, q + 5)) * L, (j + r / L + (1 - 2 * r / L) * _h(i, j, q + 6)) * L
             e0, e1, e2 = o[0] - m0, o[1] - m1, o[2] - m2; b = e0 * d[0] + e1 * d[1] + e2 * d[2]; D = b * b - (e0 * e0 + e1 * e1 + e2 * e2 - r * r)
             if D <= 0: continue
             h = -b - np.sqrt(D); q = (i * 7 + j * 131 + s * 17 + k * 1009) & 0xffff
@@ -72,7 +77,7 @@ def drawn(k, px, t): return min(max((.62 * AMAX * .5**k / (px * max(t, .5)) - .4
 @njit(parallel=True, cache=True, fastmath=True)
 def render(W, Hh, ss, eye, F, R, U, tanx, s, tau, col, dcol, ms, cn, power, surge, strength, amb, back, sheet, near, far, jit, seed, slope):
     """eye in metres in the local patch. back: scene without the ring; sheet: scene with it. Rays that meet the ring closer than `near` (m) are drawn here, past `far` as the sheet."""
-    out = np.zeros((Hh, W, 3), np.float32); pix = 2 * tanx / W; tk = tau / NK; Hs = 3.2 * SIG
+    out = np.zeros((Hh, W, 3), np.float32); pix = 2 * tanx / W; tk = tau / NK; Hs = 2.6 * SIG + AMAX
     for py in prange(Hh):
         for px in range(W):
             ac = np.zeros(3)
