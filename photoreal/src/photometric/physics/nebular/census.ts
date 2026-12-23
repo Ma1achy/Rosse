@@ -100,10 +100,10 @@ export const BIRTH_HEIGHT = 0.5;
 const DENSE = 1200;
 
 /** Tries for a birth's place: round its site by the big patches, then close by for the small ones. */
-const WIDE_TRIES = 12, NEAR_TRIES = 8, STEEP = 5, NEAR_KPC = 0.12;
+const WIDE_TRIES = 12, NEAR_TRIES = 8, NEAR_KPC = 0.12;
 /** Means of the wide tries above this are too rare to look for among the lightest complexes. */
 const WIDE_MOST = 5;
-interface Birth { x: number; y: number; surge: number; share: number }
+interface Birth { surge: number; share: number; settle: () => { x: number; y: number } }
 /**
  * Where round its site a slot's complexes are born, given when in the cycle (w): drawn with chance ~ the burst field there and
  * then. share: the field's mean over the wide tries, by which the slot's chance of forming stars goes, so that births are as
@@ -112,19 +112,21 @@ interface Birth { x: number; y: number; surge: number; share: number }
  */
 function birthOf(seed: number, slot: number, r: number, phi: number, w: number): Birth {
   const next = stream(seed, slot), wide = L.armSpread(r), myr = -w * L.CYCLE;
-  let x = r * Math.cos(phi), y = r * Math.sin(phi), surge = 0, share = 0;
-  // A try wins with chance ~ v if v / -ln(a number of its own) is the highest. A steep power mean in place of the highest
-  // gives the winner nearly alone, and moves smoothly from one to another as an edit of the galaxy shifts the field.
-  for (const [tries, scatter, from, to] of [[WIDE_TRIES, wide, 0, WIDE], [NEAR_TRIES, NEAR_KPC, WIDE, PATCHES.length]] as const) {
-    let all = 0, sx = 0, sy = 0, sv = 0, sum = 0;
-    for (let j = 0; j < tries; j++) {
-      const g = Math.sqrt(-2 * Math.log(next())) * scatter, a = 2 * Math.PI * next(), dx = g * Math.cos(a), dy = g * Math.sin(a), v = burst(seed, x + dx, y + dy, myr, from, to), p = (v / -Math.log(next())) ** STEEP;
-      sum += v; all += p; sx += p * dx; sy += p * dy; sv += p * v;
-    }
-    x += sx / all; y += sy / all;
-    if (!from) { surge = sv / all; share = sum / tries; }
+  const at = pick(seed, next, r * Math.cos(phi), r * Math.sin(phi), myr, WIDE_TRIES, wide, 0, WIDE);
+  // The small patches only settle the place: looked at once the slot is known to be listed, which most are not.
+  return { surge: at.high, share: at.mean, settle: () => pick(seed, next, at.x, at.y, myr, NEAR_TRIES, NEAR_KPC, WIDE, PATCHES.length) };
+}
+/**
+ * One of several tries round x, y. A try wins with chance ~ v if v / -ln(a number of its own) is the highest. A steep power mean
+ * in place of the highest gives the winner nearly alone, and moves smoothly from one to another as an edit of the galaxy shifts the field.
+ */
+function pick(seed: number, next: () => number, x: number, y: number, myr: number, tries: number, scatter: number, from: number, to: number) {
+  let all = 0, sx = 0, sy = 0, sv = 0, sum = 0;
+  for (let j = 0; j < tries; j++) {
+    const g = Math.sqrt(-2 * Math.log(next())) * scatter, a = 2 * Math.PI * next(), dx = g * Math.cos(a), dy = g * Math.sin(a), v = burst(seed, x + dx, y + dy, myr, from, to), e = v / -Math.log(next()), p = e * e * e * e * e;
+    sum += v; all += p; sx += p * dx; sy += p * dy; sv += p * v;
   }
-  return { x, y, surge, share };
+  return { x: x + sx / all, y: y + sy / all, high: sv / all, mean: sum / tries };
 }
 
 /** The first slots are listed whatever their mass, so that slot i is list entry i for the star clusters of the scene. */
@@ -172,7 +174,7 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
     let msun = 1 / (G / (B * Math.max(p, 1e-30)) + 1 / hi);
     if (msun < L.COMPLEX_MIN && slot >= SLOTS_KEPT) continue;
     // The gas map's crest is a line; births spread round it, in bursts.
-    const { x: sx, y: sy } = born;
+    const { x: sx, y: sy } = born.settle();
     const rKpc = Math.hypot(sx, sy), phi = Math.atan2(sy, sx);
     // The Sun's own neighbourhood is filled by hand from the real associations (gas/reynolds.ts).
     if (sun > 0) msun *= 1 - sun * (1 - smoothstep01(1.2, 1.6, Math.hypot(sx - MILKY_WAY.r0Kpc, sy)));
@@ -209,15 +211,16 @@ const SWEEPERS = 400, SWEEP_MASS = 3000;
 function sweep(list: Complex[], pc: number) {
   const free = (age: number) => age * smoothstep01(3, L.CLOUD_ALL, age), old = list.slice(0, SWEEPERS).filter(p => p.msun > SWEEP_MASS && p.ageMyr > 3 && p.ageMyr < 50);
   // Oldest first, each where it was drawn, so that the answer does not hang on the order of the list.
-  const holes = old.map(p => ({ p, at: [...p.at] as V3 })).sort((a, b) => b.p.ageMyr - a.p.ageMyr);
+  const holes = old.map(p => ({ p, at: [...p.at] as V3, own: free(p.ageMyr), far: 600 * pc + Math.hypot(p.moved[0], p.moved[1]) })).sort((a, b) => b.p.ageMyr - a.p.ageMyr);
   for (const c of list) {
     if (c.ageMyr > 40) continue;
     let x = c.at[0] - c.moved[0], y = c.at[1] - c.moved[1]; const x0 = x, y0 = y;
-    for (const { p, at } of holes) {
+    for (const { p, at, own, far } of holes) {
       const then = p.ageMyr - c.ageMyr;
       if (then < 3) break;
-      if (p === c) continue;
-      const k = free(then) / Math.max(1e-6, free(p.ageMyr)), px = at[0] - p.moved[0] * (1 - k), py = at[1] - p.moved[1] * (1 - k), dx = x - px, dy = y - py, d = Math.hypot(dx, dy);
+      // Farther than it has drifted and its hole can reach.
+      if (Math.abs(x - at[0]) > far || Math.abs(y - at[1]) > far || p === c) continue;
+      const k = free(then) / Math.max(1e-6, own), px = at[0] - p.moved[0] * (1 - k), py = at[1] - p.moved[1] * (1 - k), dx = x - px, dy = y - py, d = Math.hypot(dx, dy);
       if (d > 600 * pc || !(d > 0)) continue;
       // Holes open and close smoothly in age and mass, and the wall is where their inside ends.
       const real = smoothstep01(3, 6, then) * smoothstep01(SWEEP_MASS, 2 * SWEEP_MASS, p.msun) * (1 - smoothstep01(40, 50, p.ageMyr)), R = Math.min(600, L.bubbleRadius(p.msun, then, p.discN)) * real * pc;

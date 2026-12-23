@@ -16,7 +16,7 @@ for kind in ('lines', 'visible'):
     for i, (x, w) in enumerate(zip(items, W)):
         f = f'{tmp}/line-{i}.f32'
         if kind == 'lines': subprocess.run([exe, scene, f, str(2 * w), str(2 * H // 2), str(px / 2), str(x[0]), str(x[1]), '0', '80'], check=True, stderr=subprocess.DEVNULL)
-        a = colours(frame(f, 2 * w, H, 2), kind); g = np.sort(a.mean(-1).ravel()); e = .8 / g[int(len(g) * (1 - min(.02, .25 * 3.14 * (x[2] / px) ** 2 / len(g))))] if kind == 'lines' else .4 / np.median(g)
+        a = colours(frame(f, 2 * w, H, 2), kind); g = np.sort(a.mean(-1).ravel()); e = .8 / g[int(len(g) * (1 - min(.02, .25 * 3.14 * (x[2] / px) ** 2 / len(g))))] if kind == 'lines' else .16 / np.median(g)
         im = Image.fromarray(develop(a, e)); t = ImageDraw.Draw(im); lab = [x[5], f'{2 * x[2]:.0f} pc across' + (f', {x[4]:.1f} Myr' if x[4] else ''), f'H-alpha {erg(x[3])}']
         if kind == 'lines':
             for k, l in enumerate(lab): t.text((8, 8 + 20 * k), l, fill=(235, 235, 235), font=font(15 if w > 230 else 11))
@@ -25,6 +25,6 @@ for kind in ('lines', 'visible'):
 T = sum(W) + 6 * (len(W) - 1); sheet = Image.new('RGB', (T, H + 6 + 90), (12, 12, 12)); x = 0
 for i, w in enumerate(W): sheet.paste(ims[0][i], (x, 0)); sheet.paste(ims[1][i], (x, H // 2 + 6)); x += w + 6
 t = ImageDraw.Draw(sheet); n = int(50 / px); t.rectangle((20, H + 60, 20 + n, H + 64), fill=(235, 235, 235)); t.text((20, H + 32), '50 pc, the same everywhere', fill=(235, 235, 235), font=font(18))
-t.text((n + 330, H + 32), f'Planetary nebulae at this scale (median {2 * np.median(pn[:, 3]):.2f} pc across):', fill=(235, 235, 235), font=font(18)); big = pn[np.argsort(-pn[:, 5])][:14]
-for i, q in enumerate(big): R = max(1, q[3] / px); X = n + 1050 + 34 * i; t.ellipse((X - R, H + 44 - R, X + R, H + 44 + R), outline=(120, 220, 200), fill=(60, 140, 130))
+t.text((n + 200, H + 22), f'Planetary nebulae at this scale (median {2 * np.median(pn[:, 3]):.2f} pc across):', fill=(235, 235, 235), font=font(18)); big = pn[np.argsort(-pn[:, 5])][:14]
+for i, q in enumerate(big): R = max(1, q[3] / px); X = n + 210 + 34 * i; t.ellipse((X - R, H + 66 - R, X + R, H + 66 + R), outline=(120, 220, 200), fill=(60, 140, 130))
 sheet.save(out); print(out, sheet.size, [round(float(x[2]), 1) for x in items])

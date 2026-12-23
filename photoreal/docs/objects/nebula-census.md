@@ -4,7 +4,7 @@
 
 ## 1. The owner's question, answered
 
-**Is the spread of nebulae right now?** In numbers, mostly: 7,900-8,600 regions in the Milky Way (about 8,400 with candidates), 3,400-3,500 in M31 (3,691), 216 Wolf-Rayet stars in M33 (206), 180-215 remnants there (217). In place, much better than before: births come in bursts, sit in complexes along the arms, and age downstream of them. **Three things are still wrong:** the brightest region of the LMC is usually 3-4 times too faint, that of M31 is now about 4 times too bright, and large regions are too few.
+**Is the spread of nebulae right now?** In numbers, mostly: 7,900-8,600 regions in the Milky Way (about 8,400 with candidates), 3,400-3,500 in M31 (3,691), 204 Wolf-Rayet stars in M33 (206), 180-215 remnants there (217). In place, much better than before: births come in bursts, sit in complexes along the arms, and age downstream of them. **Three things are still wrong:** the brightest region of the LMC is usually 3-4 times too faint, that of M31 is now about 4 times too bright, and large regions are too few.
 
 **What this pass found and changed.**
 1. *Black squares and the infinite H-alpha label.* One cause: 32-bit floats. Starlight was multiplied by 3.83e33 before it was divided by 1e36, so any pixel above about 9e4 Lsun became infinite, and the glare filter spread it over a square. The label did the same with 4e38. The last commits of the first pass had changed both lines, but nothing guarded them. Now a light that is not finite is refused at every step, and tests hold the cause.
@@ -30,9 +30,9 @@ Ours were blurred and cut as each survey was: regions whose outlines touch count
 | Brightest 370 pc, LMC, log erg/s | 39.71 (30 Doradus, ABS) | 38.99 (38.7-39.25) of 12 | 39.14 (38.9-39.5) of 12 | **low; 2 seeds of 12 above 39.5** |
 | Brightest 370 pc, M33 | 39.5-39.6 (NGC 604, ABS) | 39.35 (39.0-39.6) of 12 | 39.45 (39.2-40.0) of 12 | right |
 | Brightest region, M31 | 38.34, not freed of dust (ABS) | 38.5 | 38.97 (38.6-39.5) of 12 | **worse: 2-4 times high after dust** |
-| Wolf-Rayet stars, M33 | 206 (ABS) | 173 of 12 | 216 (146-336) of 12 | right |
-| ... LMC | 154 (ABS) | 77 of 12 | 90 (43-178) of 12 | **low**, inside the range |
-| ... SMC; M31 | 12; 154+ (P) | 15; 196 | 16; 224 | near; M31 perhaps high |
+| Wolf-Rayet stars, M33 | 206 (ABS) | 173 of 12 | 204 (129-305) of 12 | right |
+| ... LMC | 154 (ABS) | 77 of 12 | 82 (38-163) of 12 | **low**, inside the range |
+| ... SMC; M31 | 12; 154+ (P) | 15; 196 | 15; 204 | near |
 | Diffuse share, M31; M33 | 0.40; 0.35-0.45 (ABS) | 0.40; 0.35 | 0.43-0.47; 0.38 | near |
 | Size e-fold, M33 | 32 +- 1 pc (ABS) | 15-18 | 15-17 | **half, unchanged** |
 | n_e with size | D^-0.7 to D^-1.3 (ABS) | M33 +0.2, others -0.6 to -1.0 | M33 -0.4, others -0.8 to -1.0 | better; value 2-5 low above 40 pc |
@@ -65,14 +65,14 @@ Not touched, so as in the first pass: planetary nebulae (LMC 1,107 against 740 a
 | Light | table by mass (Martins 2005 P), falling tenfold over the last 0.7 of a life | A; gives 1.3 times Kennicutt & Evans |
 | Size | warm gas, light and winds push until the cloud's pressure holds; the cloud wears away from 3 to 10 Myr, and an old cluster lights ever thinner gas; past the edge the gas streams out. Fronts that touch become one, gone over until none is left | D; pressure profile A, set on n_e D = 630; cloud life ABS |
 | Leak | 25 % at once, 75 % once open | A, set on the diffuse share |
-| Later | explosions where and when those stars die; Wolf-Rayet stars from 18, 23, 37 Msun at the metals of the Milky Way, LMC, SMC, for up to 0.5 Myr; holes from the same clusters | Shenar 2020 ABS; time A, counts are the test |
+| Later | explosions where and when those stars die; Wolf-Rayet stars from 18, 23, 37 Msun at the metals of the Milky Way, LMC, SMC, for up to 0.45 Myr; holes from the same clusters | Shenar 2020 ABS; time A, counts are the test |
 | Type Ia | 1.3e-3 per Msun, t^-1.1, over the galaxy's history | Maoz & Graur 2017 ABS |
 
 **Totals.** Stars formed match the galaxy's rate within 1-5 % in large galaxies and 20 % in the SMC, whose few heaviest complexes decide. Light is brought to the galaxy's own H-alpha by one factor for all regions (0.7-0.9 before dust, given as `scale`). Regions, leak and remainder add up to it; a test checks this.
 
 **Memory.** A region is about 16 numbers (64 bytes packed), so 12,000 cost 0.8 MB. In our code they are JavaScript objects, several times that. No grids. The march holds the 4,096 brightest (112 bytes of table each, 16 more than before); fainter ones, 1-10 % of the light, stay in the smooth young layer. That choice does not depend on the camera, so nothing changes as it moves.
 
-**Cost** [M, this machine, one core, other jobs running]: drawing the complexes takes 1.1 s (LMC), 2 s (M33), 6 s (grand spiral), 9 s (Milky Way), its first 1,134 slots 0.5 s. **That is some three times the first pass**, all of it the burst field (20 tries of 2-3 octaves for each slot). A worker, or a table of the two widest octaves, would win it back. Per pixel nothing new.
+**Cost** [M, this machine, one core]: the full census of the grand spiral takes 2.7 s against 1.1 s in the first pass, its first 1,134 slots 0.5 s as before, the whole scene about 5 s against 3.6 s. **This is a loss**, all of it the burst field: 12 tries of two octaves for each slot, 8 of three for each that is kept. One unit test that builds many scenes (`splat.test.ts`, true-colour) now takes 54 s of its 60 s limit. Typed arrays or a worker would win it back. Per pixel nothing new.
 
 **Edits.** A slot's birth time never depends on its place, and its place is a steep mean of its tries, not the best one; so a small edit moves regions smoothly and none comes or goes (`ism-continuity.test.ts`). The pattern repeats after 72 Myr, as every slot does.
 
@@ -84,7 +84,7 @@ Not touched, so as in the first pass: planetary nebulae (LMC 1,107 against 740 a
 - **Births in space and time: a fault.** Without bursts the neighbourhood's rate was always the mean, and so was the cut-off. This gives the LMC its gain of 0.15 dex in the median and 0.3 at the top.
 - **Escape of ionising light: small,** 0.1-0.15 dex.
 - **How it was measured: a large part, for M33 all of it.** NGC 604 and 30 Doradus are quoted for some 370-400 pc; we compared single fronts. In one aperture the first pass's M33 was only 0.2 low.
-- **What is left in the LMC is its input.** Its record holds the mean rate of 5 Gyr, 0.2 Msun/yr, and the scene's activity setting takes 15 % off that. Both H-alpha and Wolf-Rayet stars say that it forms about 1.5 times more today: 154 Wolf-Rayet stars against M33's 206 is a ratio of 0.75, our rates give 0.45. Raising it for this galaxy alone would be tuning, so it stands. 30 Doradus is then a burst that 2 of our 12 LMCs have.
+- **What is left in the LMC is its input.** Wolf-Rayet stars are half the measured count there for the same reason, not for their law. Its record holds the mean rate of 5 Gyr, 0.2 Msun/yr, and the scene's activity setting takes 15 % off that. Both H-alpha and Wolf-Rayet stars say that it forms about 1.5 times more today: 154 Wolf-Rayet stars against M33's 206 is a ratio of 0.75, our rates give 0.45. Raising it for this galaxy alone would be tuning, so it stands. 30 Doradus is then a burst that 2 of our 12 LMCs have.
 
 ## 4b. Other gaps and their causes
 
@@ -117,7 +117,7 @@ Not touched, so as in the first pass: planetary nebulae (LMC 1,107 against 740 a
 |---|---|---|---|---|---|---|---|
 | Regions chosen by the camera | fixed 4,096 (`hii-clusters.ts` `hiiClusters`) | swap by apparent size, groups for the rest, as `pn-gpu.ts` | census | +0.4 MB | one sort per move | under 3 kpc | raise the limit to 1e47 near the eye / groups with no jump |
 | A colour per region | shared palette | [O III] and [N II] totals by star, metals and age (`nebula.ts` has them) | census | 16 bytes each | 1 row read | all | two factors per region / full line set |
-| Faster bursts | `bunch.ts` | the two widest octaves as a table; a worker | seed | 0.1 MB | 3 times less per slot | none | table / typed arrays |
+| Faster bursts | `bunch.ts`, wide octaves already a table (0.8 MB) | typed arrays, a worker | seed | - | 2-3 times less wanted | none | worker / typed arrays |
 | Shells for holes | radii only | walls lit by the cluster inside, gas removed | census | 32 bytes each | one sheet per ray | under 10 kpc | ellipsoid cavity / swept front |
 | Mergers | census works on each disc | interacting scenes carry no gas field, so the renderer still uses the old packets | tidal map | as now | as now | all | place drawn regions through the map |
 | Pulsar threads | - | row 1 above | - | 7 numbers per direction | - | near | - |
@@ -132,6 +132,8 @@ Order: faster draw and bursts, colour per region, camera choice, hole shells, me
 Five rounds (`2-round-*.png` in the images branch). 1: right tilt; green cast, white dots, brown stars. 2: H-alpha rose, stars of 0.1-1 Gyr by the star formation rate, groups as single stars; bands at 45 degrees. 3: bands gone; grain like noise, hard outlines from the film curve. 4: inner structure visible; the curves beside it showed the drift and the shrinking. 5: both fixed; lumpy outer arm, fixed for the final set.
 
 **What still gives them away:** giants are clusters of blobs, not webs of loops with cavities; nearly all fronts are drawn out along the same shear direction; dust lanes along the arms are weak; most regions show an [O III] core, while real spirals of solar metals are redder; seen whole, regions are white dots; galaxies of the same seed share their gas pattern (M33 and the LMC look like sisters). Next: shells round older clusters, a colour per region, fronts with folds.
+
+**Tests.** `python -m unittest discover -s tools/objects/nebula-census` holds the picture faults: finite light, the label, one view for stars, gas and clusters, flat young groups. Run on the old renderer, its three view tests fail. `nebula-census.test.ts` holds the bursts, the drift and the ageing of regions. Ten golden-copy tests of other code (`abi-v2`, `galaxy-scene`, `ism-continuity`, `splat`) were stale before this job and still are.
 
 ## 8. Drawing research
 

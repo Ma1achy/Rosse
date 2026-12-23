@@ -88,7 +88,7 @@ export function dyingMass(ageMyr: number) {
  * below, a stripped star's wind is too thin to show). The phase takes up to WR_MYR, nothing at that least mass and
  * most of it at twice as much [A: helium burning, a tenth of a life of 4-8 Myr].
  */
-export const WR_MYR = 0.5;
+export const WR_MYR = 0.45;
 export const wrFrom = (logZ: number) => Math.exp(table([[-0.85, Math.log(37)], [-0.37, Math.log(23)], [0, Math.log(18)]], logZ));
 export const wrTime = (msun: number, logZ: number) => { const from = wrFrom(logZ); return msun > from ? WR_MYR * (1 - (from / msun) ** 2) : 0; };
 
