@@ -142,8 +142,8 @@ export class Scene {
     const put = (x: Float64Array, q: number) => { for (let i = 0; i < n; i++) alb[i] = alb[i]! + (x[i]! - alb[i]!) * q; }, set = (x: Float64Array) => { for (let i = 0; i < n; i++) alb[i] = x[i]!; }, mul = (q: number) => { for (let i = 0; i < n; i++) alb[i]! *= q; };
     switch (w.kind) {
       case 'earth': {
-        const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, r = ch[C.b]! * (1 + 0.12 * mot), steep = smooth(0.45, 0.85, tan + 0.09 * mot), soft = 1 - steep;
-        set(m.granite!); put(m.basalt!, sat(0.45 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.8 + 0.12 * mot); put(m.soil!, 0.35 + 0.45 * soft);
+        const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, r = ch[C.b]! * (1 + 0.12 * mot), steep = smooth(0.62, 1.0, tan + 0.09 * mot), soft = 1 - steep;
+        set(m.granite!); put(m.basalt!, sat(0.45 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.62 + 0.1 * mot); put(m.soil!, 0.35 + 0.45 * soft);
         const dry = smooth(0.5, 0.15, r), grow = smooth(-3, 5, T);
         put(m.sand!, soft * dry * 0.55); put(m.dryGrass!, soft * grow * smooth(0.12, 0.3, r) * 0.85); put(m.grass!, soft * grow * smooth(0.26, 0.55, r + 0.04 * mot) * 0.9);
         const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.18 * mot) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;

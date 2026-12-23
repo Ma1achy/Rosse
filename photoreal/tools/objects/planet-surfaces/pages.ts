@@ -51,7 +51,7 @@ export function cubic(t: number): [number, number, number, number] {
 
 export class Surface {
   w: World; memo: Map<number, Page>[] = []; lastLevel = -1; baked = 0; reads = 0; limit: number; last: Page | null = null; lastKey = -1;
-  constructor(w: World, limit = 500) { this.w = prepare(w); this.limit = limit; }
+  constructor(w: World, limit = 1500) { this.w = prepare(w); this.limit = limit; }
   page(f: number, level: number, i: number, j: number): Page {
     const key = (j * 33554432 + i) * 6 + f;                   // exact in a double to level 24
     if (key === this.lastKey && level === this.lastLevel) return this.last!;
