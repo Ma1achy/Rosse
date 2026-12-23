@@ -1,7 +1,7 @@
 // Life of a sea from its conditions. node --test tests/sea.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { type Sea, WATER, line, seaFounders, seaKin, suit, ways, web } from '../sea.ts';
+import { type Sea, WATER, line, seaFounders, seaKin, sound, suit, ways, web } from '../sea.ts';
 const S = (o: Partial<Sea> = {}): Sea => ({ seed: 7, light: 0.5, best: 480, see: 45, depth: 5, clear: 3, bar: 1.5, T: 20, oxygen: 1, lime: 1, grown: 0.5, spring: 0, shelter: 0.4, roof: 0, ...o }), deep = { light: 1e-14, depth: 900, bar: 90, T: 3, see: 60, oxygen: 0.6, lime: 0.2 };
 const seeds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], mean = (l: number[]): number => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
 test('same place, same life', () => { assert.deepEqual(web(S()), web(S())); });
@@ -16,3 +16,4 @@ test('eyes: large in the dusk, small or none in the dark below', () => { const e
 test('kin are nearer than strangers', () => { const v = (g: ReturnType<typeof seaKin>): number[] => { const b = g.beast!, q = b.sea!; return [...b.girth.map(x => 5 * x), b.deep, q.waves / 3, q.fins.length / 2, q.rows / 5, q.bell, q.arms / 4]; }, d = (a: number[], b: number[]): number => Math.hypot(...a.map((x, i) => x - b[i]!)); let near = 0, far = 0; for (const seed of seeds) { const f = seaFounders(S({ seed }), 3); near += d(v(f[0]!), v(seaKin(f[0]!, 1, 0.12))); far += d(v(f[0]!), v(f[1]!)); } assert.ok(near < 0.3 * far, `${near} ${far}`); });
 test('all words are finite and readable', () => { for (const seed of seeds) for (const a of web(S({ seed, oxygen: seed % 2 }))) { const l = line(a); assert.ok(!/NaN|Infinity|undefined/.test(l), l); assert.ok(l.split(' ').every(w => /^[a-zA-Z]+:.*$/.test(w))); } });
 test('ways weigh nothing that the place forbids', () => { for (const w of Object.values(ways(S(deep)))) assert.ok(w > 0 && w < 3); const f = seaFounders(S(), 1)[0]!; const r = suit(f, S({ oxygen: 0.02 }), 0.5); assert.ok(r.g.beast!.sea!.gill > 0.08); });
+test('unsound plans are thrown out by measure, most are kept', () => { let ok = 0; for (let seed = 1; seed <= 200; seed++) if (sound(seaFounders(S({ seed }), 1)[0]!).ok) ok++; assert.ok(ok > 110 && ok < 195, `${ok} of 200`); for (const seed of seeds) for (const a of web(S({ seed }))) assert.ok(sound(a.g).push > 0.4); });
