@@ -167,8 +167,8 @@ def _gather(out, D, obs, r, W, V, lo, n, h, first, last):
             for a in range(3):
                 u, v = lo[a] * h - obs[a], (lo[a] + n[a]) * h - obs[a]
                 d = D[p, a]
-                if abs(d) < 1e-12:
-                    if u > 0 or v < 0:
+                if abs(d) < 1e-9:
+                    if u > 1e-3 * h or v < -1e-3 * h:
                         t1 = -1.0
                     continue
                 u, v = u / d, v / d
@@ -179,11 +179,13 @@ def _gather(out, D, obs, r, W, V, lo, n, h, first, last):
                 continue
             s = 0.0
             for i in range(max(first, int((t0 - r0) / dr) - 1), min(last, int((t1 - r0) / dr) + 2)):
-                q0 = (obs[0] + D[p, 0] * r[i]) / h - lo[0]
-                q1 = (obs[1] + D[p, 1] * r[i]) / h - lo[1]
-                q2 = (obs[2] + D[p, 2] * r[i]) / h - lo[2]
-                if 0 <= q0 < n[0] and 0 <= q1 < n[1] and 0 <= q2 < n[2]:
-                    s += tap(V, W[i], q0 + 2, q1 + 2, q2 + 2)
+                g0 = (obs[0] + D[p, 0] * r[i]) / h
+                g1 = (obs[1] + D[p, 1] * r[i]) / h
+                g2 = (obs[2] + D[p, 2] * r[i]) / h
+                # whole cells decide the owner, so a ray along a tile face belongs to exactly one tile
+                if (lo[0] <= np.floor(g0) < lo[0] + n[0] and lo[1] <= np.floor(g1) < lo[1] + n[1]
+                        and lo[2] <= np.floor(g2) < lo[2] + n[2]):
+                    s += tap(V, W[i], g0 - lo[0] + 2, g1 - lo[1] + 2, g2 - lo[2] + 2)
             out[p] += s
 
 

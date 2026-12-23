@@ -59,6 +59,19 @@ def test_field_is_one_field():
     assert np.abs(a[10:30, 5:20, 2:13] - b).max() < 1e-4 * a.std()
 
 
+def test_no_seam_on_tile_faces():
+    """Rays lying exactly in a tile face match their neighbours."""
+    ks, x, st, _ = bz.sources()
+    th = np.linspace(0.3, 2.8, 12)
+    for axis in ((0, -1), (0, 1), (1, 0), (-1, 0)):
+        e = -1.8e-16
+        for nudge in (0.0, e, -e):
+            a = np.stack([np.sin(th) * (axis[0] + nudge), np.sin(th) * (axis[1] + nudge), np.cos(th)], 1)
+            b = a + np.array([axis[1], axis[0], 0]) * 1e-5
+            u, v = (f.project(q, ks, x, st, [1], 7, z_range=(600, 1700), dr=30, tile=28) for q in (a, b))
+            assert np.abs(u - v).max() < 1e-3 * u.std()
+
+
 def test_split_time():
     ks, x, st, _ = bz.sources()
     z = np.expm1(-x)

@@ -53,7 +53,7 @@ DERIVED with an effective three-level atom, hydrogen and helium:
 | 300 | 3.0 Myr | 820 K | 0.0004 | dull red, 0.02 cd/m^2 |
 | 230 | 4.6 Myr | 630 K | 0.0003 | 4e-6 cd/m^2, the limit of sight |
 
-The last scattering layer is 40 Mpc thick (comoving, full width at half height, z = 968 to 1171). The mean free path is about 50 Mpc at its middle and a few Mpc at z = 1400. The true contrast of everything in it is a few parts in 100 000, so **to an eye the wall is perfectly smooth**.
+The last scattering layer is 40 Mpc thick (comoving, full width at half height, z = 968 to 1171). The mean free path is 16 Mpc at its middle, 5 Mpc at z = 1200 and 1.6 Mpc at z = 1400. The true contrast of everything in it is a few parts in 100 000, so **to an eye the wall is perfectly smooth**.
 
 One link worth having: the free electrons ripple about 5 times as strongly as the gas (ABSTRACT, Senatore, Tassev & Zaldarriaga 0812.3652/3658). Our slope rule d_e = d_b + 11.5 dT/T with dT/T = d_b/3 gives 4.8.
 
@@ -122,7 +122,7 @@ Each S(k, time) is split over a band into a few products U(k) V(time) (1 to 9 te
 
 - *Exact in linear theory:* a mass or void at the wall and the ripple it makes come from the same noise. An observer elsewhere sees a different cut of the same field: neighbours see nearly the same sky, and two observers over 28 Gpc apart share nothing. The volume near our own wall is where that other observer finds galaxies today.
 - *What we cannot see:* the galaxies we see and the wall we see are different places. They share only scales larger than the gap between them, through lensing and changing gravity, and both use the shared field.
-- *From the field:* noise bands 0-5 for the whole sky, that is, nearly all power to l = 500 and a falling share to about l = 1300. The close patch and the layer use bands 0-7, nothing random.
+- *From the field:* noise bands 0-5 for the whole sky, that is, 90% of the temperature power at l = 500, 68% at 800 and almost none past 1000. The close patch and the layer use bands 0-7, nothing random.
 - *Drawn at random:* the missing power of the whole-sky map above that, from the spectrum, with the right T-E link. A page made on demand replaces it with field detail. **The swap would be a visible change in fine grain**, so the renderer should fill pages from the field from the start and use random detail nowhere.
 - *Limits:* kernels stop at 28 cells (14 Gpc for the coarsest), so the very largest scales (l = 2, 3) are approximate. Early-universe scales its density by the Eisenstein-Hu fit to sigma8 = 0.810; ours comes out at 0.823, a 1.6% mismatch in amplitude.
 
@@ -137,10 +137,10 @@ The projected map has the power theory gives for the same bands to about 2 to 5%
 | 13.9 Gpc (home) | 0 | 2.7 K | nothing |
 | 2.4 Gpc | 28 | 79 K | nothing |
 | 600 Mpc | 200 | 548 K | nothing |
-| 300 Mpc | 386 | 1050 K | dull red, a lit page |
-| 120 Mpc | about 670 | 1800 K | bright orange |
+| 300 Mpc | 386 | 1050 K | dull red, 9 cd/m^2, a dim room |
+| 120 Mpc | 666 | 1820 K | bright orange |
 | 0 | 1090 | 2970 K | orange, painful |
-| 45 Mpc past | about 1370 | 3740 K | blinding warm white |
+| 45 Mpc past | 1374 | 3750 K | blinding warm white |
 
 The layer is marched front to back with scattering and glow; the source is the local mean light plus the Doppler term from the gas velocity. In this gas scattering beats true absorption by far, so "glow" is trapped blackbody light, scattered, not freshly emitted.
 
@@ -158,7 +158,7 @@ Checked against `cloud/octree-base`. Background light belongs in the one march a
 
     L = L_bg(n, band) * exp(-tau) + integral of S exp(-t) dt,   L_bg = B_nu(T(n))
 
-- **Every band from about 1 GHz to 1 THz.** The present sky adds galaxies behind the transmission, `i_total = i_fg + t_fg * (i_bg + ...)` (`src/shaders/photometric/sky-and-lensing.wgsl:111`, sky from line 91). The background goes in that bracket, ahead of the test for zero field density, since it is not a galaxy setting. Bands stop in the infrared today, so the full-spectrum work must come first.
+- **Every band from about 1 GHz to 1 THz.** The present sky adds galaxies behind the transmission, `i_total = i_fg + t_fg * (i_bg + ...)` (`src/shaders/photometric/sky-and-lensing.wgsl:107`, sky from line 91). The background goes in that bracket, ahead of the test for zero field density, since it is not a galaxy setting. Bands stop in the infrared today, so the full-spectrum work must come first.
 - **Dust floor.** `dust_ir_emit3` (`src/shaders/photometric/volume/dust-ir.wgsl:35`) emits only absorbed starlight. Add the background to the heating: T_d^(4+beta) = T_star^(4+beta) + (T0(1+z))^(4+beta). A cloud is then seen by contrast, (B(T_d) - B(T_cmb)) (1 - exp(-tau)), and vanishes when it is no warmer than the sky (da Cunha+ 2013, ABSTRACT). The loop above does this by itself once L_bg is not black.
 - **Early gas.** The same T0(1+z) sets spin temperature and Compton cooling in `cloud/early-universe`.
 - **Jets.** Electrons scatter the background into X-rays with power per electron scaling as (1+z)^4 (ABSTRACT, 1901.00057). It beats synchrotron below B = 3.2 (1+z)^2 uG (SECONDHAND, from the 0.32 nT form). The jet needs one number, U_cmb(z), and its beaming.
@@ -200,7 +200,7 @@ Memory is computed from sizes. Costs are operation counts, not timings.
 | Electron ripple | local slope of the mean history |
 | Light source in the layer | local mean light plus Doppler; angle dependence beyond that dropped |
 | Lensing | straight rays, bands 0-3 |
-| Whole-sky detail above l about 500 to 1300 | partly random |
+| Whole-sky detail above l about 600 to 1000 | partly, then wholly, random |
 | Galaxy in front, merger shapes | stand-ins |
 
 Tests: `pytest test_cmb.py`, 12 checks, all pass, 46 s.

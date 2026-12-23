@@ -116,9 +116,15 @@ def _sample(B, u, v, w, o):
     Y = (0.5 * (0.5 - b) ** 2, 0.75 - b * b, 0.5 * (0.5 + b) ** 2)
     Z = (0.5 * (0.5 - c) ** 2, 0.75 - c * c, 0.5 * (0.5 + c) ** 2)
     o[0] = o[1] = o[2] = 0
+    # fade out at the rim of the pages rather than smear the last cell
+    m = min(min(u, B.shape[1] - 1 - u) / (0.06 * B.shape[1]), min(v, B.shape[0] - 1 - v) / (0.06 * B.shape[0]))
+    if m <= 0:
+        return
+    m = min(m, 1.0)
+    m = m * m * (3 - 2 * m)
     for q in range(3):
         for p in range(3):
-            g = Y[q] * X[p]
+            g = Y[q] * X[p] * m
             for s in range(3):
                 t = g * Z[s]
                 for e in range(3):
@@ -175,7 +181,7 @@ def _march(D, cam, B, x0, du, r0, dr, Rs, kap, kr0, kdr, gain, rough, sig2, ds_m
                 dop = (o[2] - ulast) / (m - smid) if have else 0.0
                 ulast, smid, have = o[2], m, True
                 th = gain * (o[0] + dop)
-                th = th / np.sqrt(1 + (th / 0.3) ** 2)       # keeps a gained temperature positive
+                th = th / np.sqrt(1 + (th / 0.38) ** 2)       # keeps a gained temperature positive
                 a = 1 - np.exp(-k * step)
                 q = min(max((np.log(tcam * (1 + th)) - l0) / dl, 0.0), lut.shape[0] - 1.001)
                 i = int(q)
@@ -203,18 +209,22 @@ def opacity_table():
     return np.log(k), r[0], r[1] - r[0]
 
 
-def rays(w, h, fov, yaw=0.0, pitch=0.0):
+def rays(w, h, fov, yaw=0.0, pitch=0.0, skim=None):
     t = np.tan(np.radians(fov) / 2)
     x = (np.arange(w) + 0.5 - w / 2) / (w / 2) * t
     y = -(np.arange(h) + 0.5 - h / 2) / (w / 2) * t
     d = np.stack([np.broadcast_to(x, (h, w)), np.broadcast_to(y[:, None], (h, w)), np.ones((h, w))], -1)
     d /= np.linalg.norm(d, axis=-1, keepdims=True)
+    if skim is not None:
+        # fly along the layer with the wall below: skim is the angle from straight out
+        c, s = np.cos(skim), np.sin(skim)
+        return (d @ np.array([[0, 1.0, 0], [c, 0, -s], [s, 0, c]])).reshape(-1, 3)
     cy, sy, cp, sp = np.cos(yaw), np.sin(yaw), np.cos(pitch), np.sin(pitch)
     R = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]]) @ np.array([[1, 0, 0], [0, cp, -sp], [0, sp, cp]])
     return (d @ R.T).reshape(-1, 3)
 
 
-def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0, pitch=0.0, step=3.0, xy=(0.0, 0.0), rough=1.0, quality="reference"):
+def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0, pitch=0.0, step=3.0, xy=(0.0, 0.0), rough=1.0, skim=None, quality="reference"):
     """Look outward from `depth` cMpc short of the layer's middle (negative: past it).
 
     matched: None shows visible light at the camera's own epoch; a temperature T
@@ -232,13 +242,13 @@ def view(baked, depth, w, h, fov, gain=1.0, contrast=None, matched=None, yaw=0.0
     i = int((RS - baked["r0"]) / baked["dr"])
     sig2 = float(B[:, :, i, 1].var())
     if contrast is not None:            # pick the gain that gives this rms ripple in brightness temperature
-        small = rays(96, 54, fov, yaw, pitch)
+        small = rays(96, 54, fov, yaw, pitch, skim)
         a = _march(small, cam, B, np.array(baked["x0"], float), baked["du"], baked["r0"], baked["dr"], RS, kap, kr0, kdr,
                    1.0, 0.0, 0.0, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], 3000.0, 0.3, 0.01)
         Y = np.log(a[:, 1])             # green light is a thermometer near 3000 K
         slope = (np.log(eye.rgb(3003.0)[0, 1]) - np.log(eye.rgb(2997.0)[0, 1])) / 0.002
         gain = min(contrast / max((Y / slope).std(), 1e-9), 12000.0)
     rough = rough * min(1.0, 1.0 / (gain * np.sqrt(sig2)))     # opacity ripple held to rms 1 in ln
-    o = _march(rays(w, h, fov, yaw, pitch), cam, B, np.array(baked["x0"], float), baked["du"], baked["r0"], baked["dr"],
+    o = _march(rays(w, h, fov, yaw, pitch, skim), cam, B, np.array(baked["x0"], float), baked["du"], baked["r0"], baked["dr"],
                RS, kap, kr0, kdr, float(gain), float(rough), sig2, float(step), eye._LUT, eye._LT[0], eye._LT[1] - eye._LT[0], t, tau_step, tmin)
     return o[:, :3].reshape(h, w, 3), o[:, 3:].reshape(h, w, 2), zc, gain

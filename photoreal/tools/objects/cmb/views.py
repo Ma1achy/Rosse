@@ -34,6 +34,10 @@ def mid():
     return baked("mid", (800, 470), 5, 5, range(0, 8))
 
 
+def deck():
+    return baked("deck", (2100, 1750), 8, 6, range(0, 7))
+
+
 def bake_for(d):
     """Finer pages as the wall nears: cells of 9, 5 and 4 Mpc."""
     return far() if d > 1300 else mid() if d > 650 else near()
@@ -47,21 +51,23 @@ def tcam(d):
     return bg.T0 * (1 + float(bg.z_at_chi(L.RS - d)))
 
 
-def exposure(d):
+def exposure(d, skim=None):
     """Mid-tone set by the camera: it lets the picture brighten only as the plasma closes in."""
-    return 0.40 + 0.75 * np.clip((25 - d) / 75, 0, 1)
+    if skim:
+        return 0.46
+    return 0.34 + 0.8 * np.clip((25 - d) / 75, 0, 1)
 
 
-def shot(d, w, h, contrast=0.095, gain=None, fov=60.0, **k):
+def shot(d, w, h, contrast=0.115, gain=None, fov=60.0, **k):
     """Developed view, linear view, camera redshift, gain."""
-    im, aux, zc, g = L.view(bake_for(d), d, w, h, fov, gain=gain or 1.0,
+    im, aux, zc, g = L.view(deck() if k.get("skim") else bake_for(d), d, w, h, fov, gain=gain or 1.0,
                             contrast=None if gain else contrast, matched=max(3000.0, tcam(d)),
                             step=4.0 if d > 650 else 2.5 if d > 60 else 1.0, **k)
     med = np.median(im @ LUM)
-    return eye.film(eye.glare(im, share=0.12), exposure(d) / med), im, zc, g
+    return eye.film(eye.glare(im, share=0.12), exposure(d, k.get("skim")) / med), im, zc, g
 
 
-def home_view(w, h, d=None, contrast=0.095, fov=60.0, gain=None):
+def home_view(w, h, d=None, contrast=0.115, fov=60.0, gain=None):
     """The same wall read from the all-sky map: how it looks from far off."""
     cam = np.array([0, 0, L.RS - (L.RS if d is None else d)])
     r = L.rays(w, h, fov)
@@ -72,7 +78,7 @@ def home_view(w, h, d=None, contrast=0.095, fov=60.0, gain=None):
     t = sh.lookup(m, (p / np.linalg.norm(p, axis=1)[:, None]).reshape(h, w, 3)) / sh.UK
     g = gain or contrast / t.std()
     im = eye.rgb_map(3000.0 * (1 + g * (t - 0)))
-    return eye.film(eye.glare(im, share=0.12), 0.40 / np.median(im @ LUM)), im, g
+    return eye.film(eye.glare(im, share=0.12), 0.34 / np.median(im @ LUM)), im, g
 
 
 def distance_text(d):
@@ -104,9 +110,12 @@ def approach():
     eye.save(f"{OUT}/approach.png", np.concatenate([np.concatenate(tiles[i:i + 3], 1) for i in (0, 3, 6)]))
 
 
-def heroes():
-    for n, d, k in (("wall-1200", 1200, {}), ("wall-300", 300, {}), ("wall-110", 110, dict(contrast=0.10)),
-                    ("inside", -8, dict(yaw=0.3, pitch=0.1, fov=80.0, contrast=0.035))):
+def heroes(only=-1):
+    for i_, (n, d, k) in enumerate((("wall-1200", 1200, {}), ("wall-300", 300, {}), ("wall-110", 110, dict(contrast=0.10)),
+                    ("inside", 12, dict(yaw=0.2, pitch=0.1, fov=85.0, contrast=0.08)),
+                    ("skim", 330, dict(skim=np.radians(69), xy=(-1850.0, 0.0), fov=70.0, contrast=0.16)))):
+        if only not in (-1, i_):
+            continue
         im, lin, z, g = shot(d, 1920, 1080, **k)
         eye.save(f"{OUT}/{n}.png", im)
         np.save(sh.C(f"linear_{n}.npy"), lin.astype(np.float32))
@@ -260,6 +269,14 @@ def fullsky():
     pad = np.broadcast_to(bk, (90, w, 3))
     im = eye.label(np.concatenate([im, pad]), [(w // 2, w // 2 + 20, "seeded microwave sky, no galaxy in front.  False colour, -330 to +330 millionths of a degree", 30, INK, "ma")])
     eye.save(f"{OUT}/fullsky.png", im)
+
+
+def galaxy_sky():
+    m = sh.full_temperature()
+    w = 2400
+    D, a, bk = oval(None, w)
+    t = sh.lookup(m, D)
+    pad = np.broadcast_to(bk, (90, w, 3))
     c = sh.foreground_maps()
     import foreground as fg
     col = {k: sh.lookup(np.log(np.maximum(c[k], 1e-12)), D, 1) for k in ("tau", "ff", "sync")}
@@ -371,7 +388,7 @@ def clusters():
     eye.save(f"{OUT}/cluster.png", np.concatenate([np.concatenate(tiles[:3], 1), np.concatenate(tiles[3:], 1)]))
 
 
-NAMES = dict(approach=approach, heroes=heroes, truth=truth, clip=clip, quality=quality, ages=ages, fullsky=fullsky, bands=bands,
+NAMES = dict(approach=approach, heroes=heroes, truth=truth, clip=clip, quality=quality, ages=ages, fullsky=fullsky, galaxy=galaxy_sky, bands=bands,
              patch=patch_sheet, cluster=clusters)
 
 if __name__ == "__main__":
