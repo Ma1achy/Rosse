@@ -18,6 +18,7 @@ EPS = 1e-30
 @njit(error_model='numpy')
 def rhs(kind, P, tab, y, sg, o):
     """y = t, x, y, z, p_t, p_x, p_y, p_z."""
+    if kind == S.BINARY: S.binary_rhs(P, y, o); return
     if kind >= 20:
         # 2H is quadratic in p and complex-analytic in everything: eight complex steps
         for i in range(8):
@@ -166,7 +167,7 @@ def options(m, tol=1e-9, sky=None, disc=(0, 0), steps=20000, surface=(0, 0), cap
             capture = 1.01 * max(h[0] if h else 0., 1 + math.sqrt(max(1 - m.P[3]**2, 0)))
         elif h: capture = h[0] * (.98 if m.P[1] > 0 else 1.0005)
         elif m.kind == S.KERRSCHILD: capture = (1 + math.sqrt(max(1 - m.P[3]**2, 0))) * .95
-        elif m.kind == S.VAIDYA: capture = .5 * min(m.P[2], m.P[3])
+        elif m.kind == S.VAIDYA: capture, ex = .5 * min(m.P[2], m.P[3]), 300.
         elif m.kind in (S.BINARY, S.MP, S.WEAK): capture, ex = 0., 60.
         elif m.kind == S.STATIC and m.P[2] == S.JNW: capture = 2 / m.P[4] * 1.0005
         elif m.kind == S.STATIC or m.kind == S.WORMHOLE: capture = 0.

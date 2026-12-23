@@ -91,7 +91,7 @@ def splat(D, ok, w, h, sd, sf, st, g, sigma, area, shift):
         aa, bb, ab = (a * a).sum(), (b * b).sum(), (a * b).sum(); det = aa * bb - ab * ab
         if det <= 0: continue
         e = (R + .5) * (math.sqrt(aa) + math.sqrt(bb))
-        if e > .12: continue  # squeezed images near the shadow: their light is in the haze mean
+        if e > .4: continue  # squeezed images near the shadow: their light is in the haze mean
         gain = min(area / math.sqrt(det), 400.)
         lo = [max(int((c[k] - e + 1) * .5 * g), 0) for k in range(3)]; hi = [min(int((c[k] + e + 1) * .5 * g), g - 1) for k in range(3)]
         for i in range(lo[0], hi[0] + 1):
@@ -119,7 +119,7 @@ class Disc:
     rate everywhere, so colours and brightness may be compared. T = tk * F^(1/4)."""
 
     def __init__(self, m, rout=18., tk=38000., rin=None, still=False):
-        self.m, self.rout, self.still = m, rout, still; self.rin = rin or O.inner_edge(m); self.r, self.w, self.ut, F, *_ = O.disc_table(m, rout, rin=self.rin)
+        self.m, self.rout, self.still = m, rout, still; self.rin = rin or O.inner_edge(m); rout = rout if still else O.outer_edge(m, self.rin, rout); self.r, self.w, self.ut, F, *_ = O.disc_table(m, rout, rin=self.rin)
         if still:  # no orbits exist (massless wormhole): matter held at rest, F ~ r^-3 from a chosen edge
             self.w = 0 * self.r; self.ut = np.array([(-m.cov((r + math.sqrt(r * r + 4 * m.P[0])) / 2)[0].real)**-.5 for r in self.r]); F = 1.5 / self.r**3 * (1 - np.sqrt(self.rin / self.r))
         self.T = tk * F**.25

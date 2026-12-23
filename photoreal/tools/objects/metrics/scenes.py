@@ -73,13 +73,13 @@ def merger(sky):
     ims = []; tm = 5 / 256 * 10.**4 / .25
     for t in (0., .6 * tm, .9 * tm, .985 * tm, 1.1 * tm, 1.6 * tm):
         m = S.binary(d=10., mf=.952, af=.686, tmerge=tm, phase=.4); d = S.binary_orbit(m.P, t)[0]
-        I, R = D.view(m, None, sky, W, H, r=50., inc=60., half=13., t=t + 50.); ims.append(D.label(D.tone(I, 1.6), f'Equal holes merging, t = {t:.0f} M, separation {d:.1f} M' if t < tm else f'Remnant, t = {t:.0f} M: Kerr a = 0.69', 'superposed holes; below 8 M the metric is only a sketch' if t < tm else 'the brief ringing after merger is left out')); print(np.bincount(R.status), flush=True)
+        I, R = D.view(m, None, sky, W, H, r=50., inc=60., half=13., t=t + 50., tol=1e-5, ss=2); ims.append(D.label(D.tone(I, 1.6), f'Equal holes merging, t = {t:.0f} M, separation {d:.1f} M' if t < tm else f'Remnant, t = {t:.0f} M: Kerr a = 0.69', 'superposed holes; below 8 M the metric is only a sketch' if t < tm else 'the brief ringing after merger is left out')); print(np.bincount(R.status), flush=True)
     save('10-merger', ims)
 
 
 def changing(sky):
     ims = []
-    for m, t in ((S.vaidya(1., 1., 0, 1), 'Steady mass 1'), (S.vaidya(1., 1.6, 60., 6.), 'Growing 1 to 1.6 while the light passes'), (S.vaidya(1.6, 1.6, 0, 1), 'Steady mass 1.6'), (S.vaidya(1.6, .8, -10., 6., -1.), 'Shrinking 1.6 to 0.8 (evaporating form)')):
+    for m, t in ((S.vaidya(1., 1., 0, 1), 'Steady mass 1'), (S.vaidya(1., 1.6, 15., 4.), 'Growing 1 to 1.6 while the light passes'), (S.vaidya(1.6, 1.6, 0, 1), 'Steady mass 1.6'), (S.vaidya(1.6, .8, 8., 4., -1.), 'Shrinking 1.6 to 0.8 (evaporating form)')):
         I, R = D.view(m, None, sky, W, H, r=50., inc=80., half=16., t=60.); ims.append(D.label(D.tone(I, 1.6), 'Vaidya: ' + t, 'units of the first mass; exact, camera at t = 60')); print(np.bincount(R.status), flush=True)
     save('11-changing-mass', ims)
 

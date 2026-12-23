@@ -86,6 +86,11 @@ def inner_edge(m, sign=1, **k):
     return max(min(x) if x else .05, .05)
 
 
+def outer_edge(m, rin, hi):
+    """Outermost stable orbit: finite when expansion or acceleration pulls gas away (dE/dr turns negative again)."""
+    r = np.linspace(rin * 1.05, hi, 400); E = np.array([circular(m, v)[2] for v in r]); k = np.nonzero(~(np.diff(E) > 0))[0]; return r[k[0]] if k.size else hi
+
+
 def ergosphere(m, z=0.):
     """Largest radius with g_tt = 0 at this cos(theta), or None."""
     r = _roots(lambda v: m.cov(v, z)[0].real, outside(m)); return max(r) if r else None

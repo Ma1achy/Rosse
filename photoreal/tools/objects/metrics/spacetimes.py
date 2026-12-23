@@ -206,32 +206,59 @@ def binary_orbit(P, t):
 
 
 @njit(error_model='numpy')
-def gcart(kind, P, t, x, y, z):
-    """Covariant metric in Cartesian coordinates, complex-safe. Used by BINARY (and by the field-equation tests)."""
-    g = np.zeros((4, 4), np.complex128); g[0, 0] = -1.; g[1, 1] = g[2, 2] = g[3, 3] = 1.
-    if kind != BINARY: return g
-    d, ph, w = binary_orbit(P, t); m1, m2 = P[2], P[3]; m = m1 + m2; blend = 0 * d
+def binary_terms(P, t, x, y, z, l):
+    """The superposed holes as g = eta + sum f_k l_k l_k. Fills l (3, 4) and returns the three weights f."""
+    d, ph, w = binary_orbit(P, t); m1, m2 = P[2], P[3]; m = m1 + m2; q = 0.
     # below 3 m apart the pair is replaced by its remnant over a smooth step
-    if P[10] > 0:
-        q = (4.0 - d.real / m) / 2.; q = min(max(q, 0.), 1.); blend = blend + q * q * (3 - 2 * q)
-    c, s = np.cos(ph), np.sin(ph); l = np.zeros(4, np.complex128)
+    if P[10] > 0: q = min(max((4.0 - d.real / m) / 2., 0.), 1.); q = q * q * (3 - 2 * q)
+    c, s = np.cos(ph), np.sin(ph); o = 0 * x; F = [o, o, o]
     for k in range(3):
         if k == 2:
-            if blend.real <= 0: break
-            mk, ak, wt = P[8], P[9] * P[8], blend; X, Y, bx, by = x, y, 0 * x, 0 * x
+            if q <= 0: continue
+            mk, ak, wt = P[8], P[9] * P[8], q; X, Y, bx, by = x, y, o, o
         else:
-            if blend.real >= 1: continue
-            mk = m1 if k == 0 else m2; ak = (P[4] if k == 0 else P[5]) * mk; wt = 1 - blend
+            if q >= 1: continue
+            mk = m1 if k == 0 else m2; ak = (P[4] if k == 0 else P[5]) * mk; wt = 1 - q
             R = d * (m2 / m if k == 0 else -m1 / m)
             X, Y, bx, by = x - R * c, y - R * s, -R * w * s, R * w * c
         b2 = bx * bx + by * by; ga = 1 / np.sqrt(1 - b2)
         k2 = (ga - 1) / b2 if b2.real > 1e-14 else .5 + 0 * b2  # Lorentz boost at fixed coordinate time
         bd = bx * X + by * Y; xr, yr = X + k2 * bd * bx, Y + k2 * bd * by
-        r, l1, l2, l3 = ks_null(xr, yr, z, ak); f = 2 * wt * mk * r**3 / (r**4 + ak * ak * z * z)
-        bl = bx * l1 + by * l2; l[0] = ga * (1 - bl)
-        l[1] = l1 + k2 * bl * bx - ga * bx; l[2] = l2 + k2 * bl * by - ga * by; l[3] = l3
+        r, l1, l2, l3 = ks_null(xr, yr, z, ak); r2 = r * r; F[k] = 2 * wt * mk * r2 * r / (r2 * r2 + ak * ak * z * z)
+        bl = bx * l1 + by * l2; l[k, 0] = ga * (1 - bl); l[k, 1] = l1 + k2 * bl * bx - ga * bx; l[k, 2] = l2 + k2 * bl * by - ga * by; l[k, 3] = l3
+    return F[0], F[1], F[2]
+
+
+@njit(error_model='numpy')
+def binary_rhs(P, y, o):
+    """Equations of motion with one real solve: x' = u = g^-1 p and p'_a = (1/2) d_a (sum f (l.u)^2) at fixed u."""
+    l = np.zeros((3, 4), np.complex128); F = binary_terms(P, y[0] + 0j, y[1] + 0j, y[2] + 0j, y[3] + 0j, l); g = np.zeros((4, 4)); g[0, 0] = -1.; g[1, 1] = g[2, 2] = g[3, 3] = 1.
+    for k in range(3):
         for i in range(4):
-            for j in range(4): g[i, j] += f * l[i] * l[j]
+            for j in range(4): g[i, j] += F[k].real * l[k, i].real * l[k, j].real
+    b = y[4:8].copy()
+    for i in range(3, 0, -1):
+        for j in range(i):
+            q = g[j, i] / g[i, i]
+            for k in range(i + 1): g[j, k] -= q * g[i, k]
+            b[j] -= q * b[i]
+    for i in range(4):
+        q = b[i]
+        for k in range(i): q -= g[i, k] * o[k]
+        o[i] = q / g[i, i]
+    for a in range(4):
+        c = [y[0] + 0j, y[1] + 0j, y[2] + 0j, y[3] + 0j]; c[a] += 1e-30j; F = binary_terms(P, c[0], c[1], c[2], c[3], l); h = 0.
+        for k in range(3): v = l[k, 0] * o[0] + l[k, 1] * o[1] + l[k, 2] * o[2] + l[k, 3] * o[3]; h += (F[k] * v * v).imag
+        o[4 + a] = .5 * h / 1e-30
+
+
+@njit(error_model='numpy')
+def gcart(kind, P, t, x, y, z):
+    """Covariant metric of the superposed pair."""
+    g = np.zeros((4, 4), np.complex128); g[0, 0] = -1.; g[1, 1] = g[2, 2] = g[3, 3] = 1.; l = np.zeros((3, 4), np.complex128); F = binary_terms(P, t, x, y, z, l)
+    for k in range(3):
+        for i in range(4):
+            for j in range(4): g[i, j] += F[k] * l[k, i] * l[k, j]
     return g
 
 
@@ -244,8 +271,8 @@ def h2cart(kind, P, t, x, y, z, e, px, py, pz):
         k = -e * P[4] + l1 * px + l2 * py + l3 * pz
         return p2 - e * e - 2 * f * k * k
     if kind == VAIDYA:  # P: 2 m0, 3 m1, 4 t0, 5 width, 6 sign: +1 infalling (v = t + r), -1 outgoing radiation
-        r = np.sqrt(x * x + y * y + z * z); v = t + P[6] * r
-        m = P[2] + (P[3] - P[2]) * .5 * (1 + np.tanh((v - P[4]) / P[5])); k = -e * P[6] + (x * px + y * py + z * pz) / r
+        r = np.sqrt(x * x + y * y + z * z); v = t + P[6] * r; w = (v - P[4]) / P[5]
+        f = 1. + 0 * w if w.real > 18 else 0 * w if w.real < -18 else 1 / (1 + np.exp(-2 * w)); m = P[2] + (P[3] - P[2]) * f; k = -e * P[6] + (x * px + y * py + z * pz) / r
         return p2 - e * e - 2 * m / r * k * k
     if kind == WEAK or kind == MP:  # P: 2 count, then (x, y, z, m) each
         U = 0 * x
