@@ -149,3 +149,38 @@ No second tree and no separate renderer. New on the frame: the river's height pa
 
 Not tested: the join of flow map and section outside it; the delta's sharing of water; foam amount against measurement (none found).
 
+## 8. Rounds
+
+| Round | Worst faults seen | Cure |
+|---|---|---|
+| 1 | surface like felt; no plants; no far land | finest band calmed; `living-ground` plants; the planet's own river |
+| 2 | square patches of turf; lakes without a far shore; salt like thorns; foam everywhere on the braids | gravel rule blended through the bend; ground made as far as each kind needs; lower ridges; foam only from fast, deep enough water |
+| 3 | cliff like a garden wall; river in the delta too small to see; Titan yellow and glaring | the rock face as its own sheet with beds, joints and moss; a great river's flow; light and stones toned down |
+| 4 | straight stripes in the fall; black blocks in milky water; delta fields like cloth | upright pieces of the river surface skipped; light from the water kept under bubbles (test added); finer fields |
+| 5 | comb of teeth on travertine rims and floes; hand view on dry stones; overcast pictures black | rim height made continuous; view looks for 20 cm of water; stray-light limit follows all light, not only the sun |
+
+Small sheets of rounds 1 and 2 are in `rounds/` on the images branch.
+
+**The brief's faults:** 1 dashes: ended, with a test. 2 delta edges and lumps: ended from orbit. 3 plains and fans: bars, banks and plants are there; alluvial **fans were not touched**. 4 travertine: no longer a cartoon; **karst was not touched**. 5 flat water: ended.
+
+## 9. What still gives it away
+
+1. **Nothing was compared with a photograph.** Do this first.
+2. Far woods outside the plants' reach are spiky cones; from the bank they stand beside real trees.
+3. Foam on moving water is a carried pattern that thins with age. It does not wind up in eddies, and water behind stones does not run back.
+4. Water in the falls is one white. Real sheets are green glass near the lip, and drops separate at the foot. Light inside is one shadow look.
+5. Banks are height fields: the outer bank cannot overhang, and roots do not hang out of it.
+6. Gravel lies evenly on a bar; real bars have ribs, lines of drift and lobes at the downstream end.
+7. Ice floes have scalloped sides where the sheet of points is too coarse; shelf ice lacks pressure cracks.
+8. Travertine rims are all one height; real terraces mix great and small basins.
+9. Titan's light is too even, and nothing shows how slow its waves are but the motion.
+10. Overcast skies are plain grey, without cloud shapes; `planet-clouds` should give them.
+11. Ground beyond the plants is one green.
+12. Clips are short and small, and part of the change from frame to frame is the sampler's grain, not water (measured at about half in the first clip).
+13. No picture in near or thermal infrared was made. The brief for all objects asks for them; water is ready for it (properties, not colours), but the ground, sky and plants used here are three-colour.
+
+**Next pass, in order:** photographs; back-flow and foam lines in eddies; glassy lip and separate drops; bar forms; overhanging banks; lake ice; springs, karst and fans; bands.
+
+## 10. Downloads to ask for
+
+Access to the hosts listed in `planet-rivers-sources.md`; photographs of rivers from orbit, air and bank with known flow; one lidar tile of a gravel river to measure bars and stones against.
