@@ -53,5 +53,5 @@ def view(scene, cam, um=1250.0, earth=45.0, h_mm=0.008, rout=None, ss=2, beam_au
     return I * cst / nu3                                                       # Rayleigh-Jeans brightness temperature, as ALMA pictures use
 
 
-def heat(t, hi, power=0.75):
+def heat(t, hi, power=0.6):
     import matplotlib; return matplotlib.colormaps['inferno'](np.clip(t / hi, 0, 1)**power)[..., :3]

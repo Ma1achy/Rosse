@@ -9,16 +9,25 @@ def pic(s, name, c, um=EAGLE, dist=None, text='', sub='', passes=2, detail=0, q=
 
 
 def bands():
-    s = scenes.main(); cols = []
+    s = scenes.main(glow=[scenes.JET, scenes.WIND]); cols = []
     for inc in (8, 50, 87.5):
         c = Camera.orbit(20000, inc, 20, 480, w=W, h=H); row = []
         row.append(pic(s, f'visible-{inc}', c, EAGLE, 20000, f'visible, {inc} degrees', '0.66 / 0.55 / 0.45 um, star dimmed 50 times', occult=0.02)); row[-1].save(f'out/visible-{inc}.png')
         row.append(pic(s, f'nir-{inc}', c, NIR, 20000, f'near infrared, {inc} degrees', '2.2 / 1.65 / 1.22 um, star dimmed 200 times', occult=0.005, wb=(1.35, 1.0, 0.8))); row[-1].save(f'out/nir-{inc}.png')
         row.append(pic(s, f'mir-{inc}', c, MIR, 20000, f'middle infrared, {inc} degrees', '21 / 12.8 / 7.7 um, each band balanced, star dimmed 200 times', occult=0.005, wb='auto', sat=1.0)); row[-1].save(f'out/mir-{inc}.png')
-        T = sand.view(s, c, beam_au=3.0, dist=20000); hi = {8: 20, 50: 18, 87.5: 9}[inc]
+        T = sand.view(s, c, beam_au=3.0, dist=20000); hi = {8: 11, 50: 11, 87.5: 7}[inc]
         row.append(label(Image.fromarray((sand.heat(T, hi) * 255).astype('u1')), f'1.25 mm, {inc} degrees', f'false colour: 0 to {hi} K, 3 au beam', c, 20000)); row[-1].save(f'out/mm-{inc}.png')
         cols.append(row)
     save(tile([r[b] for b in range(4) for r in cols], 3), 'bands.png')
+
+
+def mm():
+    """Only the millimetre row again (needs no grid), and the sheet of all bands rebuilt from the single pictures."""
+    s = scenes.main(shape=(60, 24, 32), octaves=1)
+    for inc, hi in ((8, 11), (50, 11), (87.5, 7)):
+        c = Camera.orbit(20000, inc, 20, 480, w=W, h=H); T = sand.view(s, c, beam_au=3.0, dist=20000, ss=3)
+        label(Image.fromarray((sand.heat(T, hi) * 255).astype('u1')), f'1.25 mm, {inc} degrees', f'false colour: 0 to {hi} K, 3 au beam', c, 20000).save(f'out/mm-{inc}.png')
+    save(tile([Image.open(f'out/{b}-{i}.png') for b in ('visible', 'nir', 'mir', 'mm') for i in (8, 50, 87.5)], 3), 'bands.png')
 
 
 def gap():

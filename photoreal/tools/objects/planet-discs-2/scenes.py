@@ -14,7 +14,7 @@ def bodies(flow, rmap, rot=0.0, **k):
 
 
 def main(shape=(NR, NT, NF), flow='trio', **k):
-    p = dict(sig_s=7e-4, sig_m=2.5e-3, rs=50, rd=95, h100=7.4, rmap=52, contrast=1.5, turb=0.27, cloud=3e-11, env=0.0, inner_tilt=0.03, inner_node=1.0, seed=3); p.update(k.pop('params', {}))
+    p = dict(sig_s=4e-4, sig_m=2.0e-3, rs=50, rd=105, h100=6.6, flare=0.24, hin=0.05, rmap=52, contrast=1.5, turb=0.27, cloud=3e-11, env=0.0, inner_tilt=0.03, inner_node=1.0, seed=3); p.update(k.pop('params', {}))
     k.setdefault('planets', bodies(flow, p['rmap'], p.get('rot', 0))); k.setdefault('glow', [JET])
     return Scene(p, flow=flow, shape=shape, lum=1.2, teff=4400, **k)
 
@@ -44,7 +44,7 @@ def young(shape=(NR, NT, NF), **k):
     return Scene(p, flow='fed', streams=st, shape=shape, lum=2.5, teff=4000, rim=0.25, **k)
 
 
-WIND = (2, {0.66: 6e-14, 0.55: 5e-15, 0.45: 1e-14, 2.2: 1e-13, 2.0: 1e-13, 12.8: 2e-13, 7.7: 1.5e-13, '*': 0}, (0.70, 25.0, 160.0, 0.0))
+WIND = (2, { 2.2: 1e-13, 2.0: 1e-13, 12.8: 2e-13, 7.7: 1.5e-13, '*': 0}, (0.70, 25.0, 160.0, 0.0))
 
 
 def seeded(key, shape=(600, 144, 512), **k):

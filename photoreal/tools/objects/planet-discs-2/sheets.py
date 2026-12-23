@@ -14,7 +14,7 @@ def font(s):
         import matplotlib; return ImageFont.truetype(os.path.join(os.path.dirname(matplotlib.__file__), 'mpl-data/fonts/ttf/DejaVuSans.ttf'), s)
 
 
-def finish(name, img, pts, cam, mid=None, pct=82, local=0.38, latitude=0.84, share=0.035, sat=1.25, wb=(1.03, 1.0, 0.97), occult=1.0, text='', sub='', width=None, spikes=0.0, gain=1.0, keep=True, dist=None):
+def finish(name, img, pts, cam, mid=None, pct=82, local=0.38, latitude=0.84, share=0.035, sat=1.38, wb=(1.03, 1.0, 0.97), occult=1.0, text='', sub='', width=None, spikes=0.0, gain=1.0, keep=True, dist=None):
     """Glare, exposure, film. `occult` < 1 dims the direct star, as an occulting disc does; written on the picture."""
     a = splat(img.copy(), [(x, y, f * (occult if i == 0 else 1)) for i, (x, y, f) in enumerate(pts)])
     if keep: os.makedirs('out/linear', exist_ok=True); np.savez_compressed(f'out/linear/{name}.npz', img=(a / max(a.max(), 1e-30)).astype('f4'), scale=a.max())

@@ -103,7 +103,7 @@ def march(G, r0, dl, P, M, HT, J, jr0, jdl, opt, cst, nu3, white, star, KV, TT, 
                     H = P[H100] * (r / 100)**P[FLARE] / 100; ze = z / (H * r); upz = min(max((abs(ze) - 0.8) / 2.6, 0.0), 1.0)
                     k = math.exp(P[TURB] * (0.5 + 1.6 * upz) * 2.6 * lumps(math.log(r), phi, ze, P[H100] / 100, P[TIME], 5, 5 + detail, int(P[SEED]))); a *= k; m *= k
                 if a + m < 1e-30 and gl[0] + gl[1] + gl[2] == 0: continue
-                if (a * (opt[2, 0, 0] + opt[2, 0, 1]) + m * (opt[2, 1, 0] + opt[2, 1, 1])) * ds < 3e-8 and gl[0] + gl[1] + gl[2] == 0 and not thermal: grow = min(grow * 1.25, 2.6); continue
+                if (a * (opt[2, 0, 0] + opt[2, 0, 1]) + m * (opt[2, 1, 0] + opt[2, 1, 1])) * ds < (1e-9 if thermal else 3e-8) and gl[0] + gl[1] + gl[2] == 0: grow = min(grow * 1.25, 2.6); continue
                 cell(J, jr0, jdl, r, lat, phi, js, 12)
                 mu = (x*dx + y*dy + z*dz) / r; R = math.sqrt(x*x + y*y) + 1e-9
                 er = -mu; et = -((x*dx + y*dy) * z / (R * r) - R / r * dz); ef = -(x*dy - y*dx) / R           # direction to the eye in (r, theta, phi)
@@ -217,9 +217,15 @@ class Scene:
             j = np.maximum(np.maximum(n, 0.35 * np.minimum(wide, 3 * mean[-1][:, :, None])), 1e-12 * n.max());        # few-packet cells borrow from their neighbours
             out[..., 4*b] = np.log(j / (4 * math.pi) * 4 * math.pi)[:, ::-1]
             for k in range(3): out[..., 4*b+1+k] = (tot[..., k+1] / j)[:, ::-1]
-        # Packet noise must not become colour: each band's ratio to the middle one comes from wide sums of light, not from single cells.
-        A = [gaussian_filter(0.5 * (m + m[:, ::-1]), (2.5, 1.0), mode='nearest') for m in mean]
-        for b in (0, 2): out[..., 4*b] = out[..., 4] + np.log(np.maximum(A[b], 1e-30) / np.maximum(A[1], 1e-30))[:, ::-1, None]
+        # Packet noise must not become colour. Each band's ratio to the middle one is a smooth law of depth (ln J r^2) and distance,
+        # fitted over all cells; the direction of the flow is shared by the bands.
+        m1 = np.log(np.maximum(mean[1], 1e-30)); lr = np.log(np.sqrt(r[1:] * r[:-1]))[:, None] * np.ones((1, nt)); x = (m1 + 2 * lr).ravel(); x = x - x.max(); y = lr.ravel()
+        f = lambda x, y: np.stack([np.ones_like(x), x, x * x, y, x * y, y * y], -1); ok = x > -16; X = f(x, y)
+        for b in (0, 2):
+            d = np.log(np.maximum(mean[b], 1e-30)).ravel() - m1.ravel(); w = ok * 1.0
+            for _ in range(6): c = np.linalg.lstsq(X * w[:, None], d * w, rcond=None)[0]; w = ok / (0.05 + np.abs(d - X @ c))**0.5
+            xx = np.maximum(out[..., 4].astype(float)[:, ::-1] + 2 * lr[:, :, None] - (m1 + 2 * lr).max(), -16); q = f(xx, np.broadcast_to(lr[:, :, None], xx.shape)) @ c
+            out[..., 4*b] = out[..., 4] + q[:, ::-1]; out[..., 4*b+1:4*b+4] = out[..., 5:8]
         self.jc[key] = out
         if self.verbose: print(f'many {um} {time.time() - t:.0f} s', flush=True)
         return out
@@ -230,7 +236,7 @@ class Scene:
         if thermal is None: thermal = max(um) > 2.5
         KV = np.array([sum(dust.small(.55)[:2]), sum(optics(.55)[1, :2])]); L = (self.lum * (1 + self.rim))**0.25; TT = np.array([285 * L, 88 * L, 11.0, self.jets_t])
         PL = np.array([(*p['pos'], p.get('soft', 0.35), *(self.planet_light(p, um) / (4 * math.pi) * p.get('halo', 0.15))) for p in self.planets]).reshape(-1, 7)
-        E = np.array([(g[0], *[g[1].get(round(u, 2), g[1].get('*', 0)) for u in um], *g[2]) for g in self.glow], float).reshape(-1, 8)
+        E = np.array([(g[0], *[g[1].get(round(u, 2), g[1].get('*', 0)) for u in um], *g[2]) for g in self.glow], float).reshape(-1, 8); E = E[(E[:, 1:4] != 0).any(1)]
         acc = 0; cl = 0
         for k in range(passes):
             a, c, n = march(self.G, self.r0, self.dl, self.p, self.M, self.HT, J, self.r0, self.dl * 9, opt, cst, nu3, white, star, KV, TT, PL, E, cam.pos, cam.f, cam.r, cam.u, cam.t, cam.w, cam.h, 1.0, q, 1e9, detail, seed + k, cam.pix, thermal); acc = acc + a; cl = cl + c
