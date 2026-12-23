@@ -34,9 +34,10 @@ pub fn shrubs(c: &Cover, red: f32) -> S { mixs(mixs(SCRUB, STRAW, 0.25), other(m
 pub fn white(c: &Cover) -> S { mixs(SNOW, mul(SNOW, 0.86), smooth(271.0, 275.0, c.temp)) } pub fn glacier() -> S { ICE } pub fn soot() -> S { CHAR }
 /// The whole place as one flat patch, for pixels that cannot see its parts. `low`: sine of the star's height, for the shade tall wood throws.
 pub fn all(c: &Cover, red: f32, dark: f32, q: f32, arid: f32) -> S {
-    let mut o = [0f32; L]; let bare = c.rock + c.sand + c.bare + c.salt; let g = ground(c, dark, q, arid); add(&mut o, g, bare); add(&mut o, herbs(c, red), c.herb); add(&mut o, shrubs(c, red), c.shrub); add(&mut o, mosses(c, red, q), c.moss); let mut o = mixs(o, CHAR, c.char_ * 0.9);
-    // snow lies under trees and shows through and on them
-    let sn = c.snow; let w = wood(c, red); let hold = 0.30 * smooth(272.5, 266.0, c.temp) * c.needle; let through = mix(0.12, 0.45, 1.0 - c.leaf); let low = o; o = mixs(low, white(c), sn); let t = mixs(w, white(c), sn * (hold + through * 0.6)); let t = mixs(t, CHAR, c.char_ * 0.35); let o = mixs(o, t, c.tree * mix(0.42, 1.0, c.leaf)); mixs(o, mixs(ICE, white(c), 0.25 + 0.75 * sn), c.ice)
+    let mut o = [0f32; L]; let bare = c.rock + c.sand + c.bare + c.salt; let g = ground(c, dark, q, arid); add(&mut o, g, bare); add(&mut o, herbs(c, red), c.herb); add(&mut o, shrubs(c, red), c.shrub); add(&mut o, mosses(c, red, q), c.moss);
+    // the floor under the crowns: dead leaves, seen where the crowns are thin or bare; snow lies there too, and on needles in the cold. The parts add up to the whole ground
+    let sn = c.snow; let w = wood(c, red); let hold = 0.30 * smooth(272.5, 266.0, c.temp) * c.needle; let through = mix(0.12, 0.45, 1.0 - c.leaf); let open = (1.0 - c.tree).max(1e-4); let low = mixs(mul(o, 1.0 / (bare + c.herb + c.shrub + c.moss).max(1e-4)), CHAR, c.char_ * 0.9); let low = mixs(low, white(c), sn); let floor = mixs(mixs(mixs(LITTER, LOAM, 0.35), CHAR, c.char_ * 0.9), white(c), sn);
+    let t = mixs(w, white(c), sn * (hold + through * 0.6)); let t = mixs(t, CHAR, c.char_ * 0.35); let wood = mixs(floor, t, mix(0.42, 1.0, c.leaf)); let o = mixs(wood, low, open); mixs(o, mixs(ICE, white(c), 0.25 + 0.75 * sn), c.ice)
 }
 /// Three numbers for a screen from three wavelengths, sRGB coding.
 pub fn srgb(x: f32) -> u8 { let x = x.clamp(0.0, 1.0); (255.0 * if x < 0.0031308 { 12.92 * x } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 } + 0.5) as u8 }
