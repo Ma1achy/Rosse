@@ -1,0 +1,7 @@
+# night with the far star of a wide pair: a point as bright as some tens of full moons, shadows and blue sky at midnight
+use=coast.rec
+suns=24:310:4700:0.0022:0.00035
+az=322
+pitch=6
+fov=62
+skykey=far

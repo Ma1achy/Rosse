@@ -1,0 +1,10 @@
+# a total eclipse from the evening coast; `ex` runs from first contact (-2.05) through total (0) to last (2.05)
+use=coast.rec
+sun=17
+saz=305
+eclipse=1.045:0:0.01
+corona=$W/corona.f32
+az=318
+pitch=5
+fov=62
+skykey=ecl

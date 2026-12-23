@@ -1,0 +1,8 @@
+# two suns over the same coast on a clear evening: an orange dwarf, near and wide, and a smaller white one above it. `lift_suns` lowers both, degrees
+use=coast.rec
+suns=2.6:303:3900:0.62:0.36;7.2:309:6400:0.25:0.60
+weather=
+az=309
+pitch=1.5
+fov=34
+sky=

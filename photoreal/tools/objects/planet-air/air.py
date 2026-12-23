@@ -8,7 +8,12 @@ import optics as O, worlds as W
 from worlds import World, Particles, slab, falloff
 
 NL, NZ, NT = 16, 512, 1024
-LAM = np.linspace(.385, .715, NL)
+BAND = tuple(map(float, os.environ.get('ROSSE_BAND', '.385:.715').split(':')))       # um; another band is another record, solved again
+LAM = np.linspace(*BAND, NL)
+def screen(E):
+    """Wavelength to screen colour. Visible: the eye's curves. Another band: its long, middle and short third as red, green, blue, each scaled so that sunlit white is white."""
+    if BAND == (.385, .715): return O._quad(LAM) @ O.XYZ2RGB.T
+    t = np.linspace(0, 1, NL); w = np.stack([np.exp(-.5 * ((t - c) / .16)**2) for c in (.85, .5, .15)], 1); return w / (w * E[:, None]).sum(0) * 1.28e5
 RSUN_AU = 6.957e8 / 1.495978707e11
 THETA = np.pi * (np.arange(NT) / (NT - 1))**2          # fine at the forward peak
 BUTANE = None
@@ -74,7 +79,7 @@ def export(w, path, nodes=None, zn=None):
     zn = W.layers(w, .5, nodes - 1).r - w.radius if zn is None else zn; nodes = len(zn); T, rs, au = w.star
     with open(path, 'wb') as f:
         np.array([NL, NZ, NT, len(sc), len(ab), nodes], '<u4').tofile(f); F = lambda a: np.asarray(a, '<f4').tofile(f)
-        F([w.radius, w.top, rs * RSUN_AU / au, 0.]); F(LAM); F(w.irradiance(LAM)); F(w.ground_albedo(LAM)); F(refr); F(dens); F(zn); F(O._quad(LAM) @ O.XYZ2RGB.T)
+        F([w.radius, w.top, rs * RSUN_AU / au, 0.]); F(LAM); F(w.irradiance(LAM)); F(w.ground_albedo(LAM)); F(refr); F(dens); F(zn); F(screen(w.irradiance(LAM)))
         for p, s in ab: F(p); F(s)
         for p, s, a, P in sc: F(p); F(s); F(a); F(P)
     return w
