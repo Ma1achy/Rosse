@@ -441,10 +441,11 @@ fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
 //   8 opacity, tint of the second page (rgb gains)
 //   9 gains of scattered light for tables 1 to 4, measured by this march itself from the direction it is seen: wide cells mix a star with
 //     the dust that hides it, so coarse levels would show too much of it
-//   10.. per table: first index cell x y z, -        15 light packed round the star at the centre, its radius
+//   10.. per table: first index cell x y z, - (row 10: light of a bright pixel)        15 light packed round the star at the centre, its radius
 // A table's entry is a skip distance, or: brick number (24 bits), whether a second page follows (bit 24), the brick's level (bits 26-28), OM_FULL.
 // Sample places lie on spheres round the eye, the same for every pixel, and each sphere reads the volume with its own small offset. The offsets
 // follow a tent, so the mean of the linear reads is the cubic B-spline: smooth pictures for one read a place, with no grain and nothing to settle.
+const OM_FAINT: f32 = 0.1;          // share of the bright level under which a brick counts as faint
 fn om_tent(i: u32) -> vec3f {
   let k = vec3u(i * 3518319155u, i * 2882110345u, i * 2360945575u);      // the R3 sequence in whole numbers
   let u = vec3f(k >> vec3u(8u)) / 16777216.0;
@@ -473,6 +474,7 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let want = clamp(log2(max(om_pix * max(ta, 1e-3) * 1.2, 1.0)), 0.0, N.w - 1.0);
   let base = u32(want);
   let part = want - f32(base);
+  let bright = om_rec[b + 10u].w;
   let gains = om_rec[b + 9u];
   var g0 = 1.0;
   if (base > 0u) { g0 = gains[min(base, 4u) - 1u]; }
@@ -518,7 +520,10 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
     // The brick may be kept at a coarser level, where the volume is smooth; then the step is as much longer. Long steps start only at
     // multiples of their own length, so that the places stay the same for every pixel.
     let up = min((slot >> 26u) & 7u, level + 3u) - level;
-    var m = 1u << up;
+    // A brick too faint to show, even if its brightest cell filled it, takes steps twice as long.
+    let most = om_scale[2u * (slot & 0xffffffu)];
+    let faint = (om_lum(most.x * c0.xyz + most.y * c1.xyz + most.z * c2.xyz) * o.tr.y + 0.2 * bright * most.w) * 8.0 * ds < OM_FAINT * bright && (slot & 0x1000000u) == 0u;
+    var m = 1u << (up + select(0u, 1u, faint));
     m = min(m, max(1u << countTrailingZeros(i | 8u), 1u));
     let len = ds * f32(m);
     let shrink = exp2(-f32(up));
@@ -619,7 +624,7 @@ fn om_sheet_side(b: u32, o: ptr<function, OmSum>, o0: vec3f, d0: vec3f, ta: f32,
   let lag = A.w * A.x;
   let c0 = om_rec[b + 5u].xyz;
   let c1 = om_rec[b + 6u].xyz;
-  let pix = om.pix;
+  let pix = om_pix;
   var t = ta;
   var near = false;
   var K = om_sheet_knot(b, o0 + t * d0, pix * t, near);
@@ -682,8 +687,12 @@ fn om_sheet(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
 // Gaussian that holds the same light, and at three it is only that; smaller still, it belongs to the pass that draws points.
 struct OmHit { c: vec3f, t: f32, tr: vec3f, w: f32 }
 const OM_SMALL: f32 = 40.0;
+// The picture's own axes and the angle between its rays: the frame's, or those of a small object's portrait. om_ray sets them.
+var<private> om_base: f32;
+var<private> om_r: vec3f;
+var<private> om_u: vec3f;
 fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
-  om_pix = om.pix;
+  om_pix = om_base;
   let b = id * OM_ROWS;
   let c = om_rec[b];
   let X = om_rec[b + 1u];
@@ -714,12 +723,12 @@ fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
   let many = select(u32(clamp(ceil(need), 1.0, 7.0)), 1u, inside);
   if (many > 1u) {
     let n = f32(many);
-    om_pix = om.pix / n;
+    om_pix = om_base / n;
     var sum = OmSum(vec3f(0.0), vec3f(0.0), vec2f(0.0));
     for (var k = 0u; k < many * many; k++) {
       om_set = k % many + 2u * (k / many);
-      let q = ((vec2f(f32(k % many), f32(k / many)) + 0.5) / n - 0.5) * om.pix;
-      let e = normalize(dir + q.x * om.right + q.y * om.up);
+      let q = ((vec2f(f32(k % many), f32(k / many)) + 0.5) / n - 0.5) * om_base;
+      let e = normalize(dir + q.x * om_r + q.y * om_u);
       let l = vec3f(dot(e, X.xyz), dot(e, Y.xyz), dot(e, Z));
       var s: OmSum;
       if (kind == OM_LAYER) { s = om_layer(b, o0, l); } else { s = om_bricks(b, o0, l); }
@@ -728,7 +737,7 @@ fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
       sum.at += s.at;
     }
     let w = 1.0 / (n * n);
-    om_pix = om.pix;
+    om_pix = om_base;
     return OmHit(hit.c + show * w * sum.c, select(hit.t, sum.at.x / max(sum.at.y, 1e-30) * X.w, sum.at.y > 0.0), mix(vec3f(1.0), w * sum.tr, show), w * sum.at.y);
   }
   var s: OmSum;
@@ -744,6 +753,9 @@ fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
   return hit;
 }
 fn om_ray(at: vec2f) -> vec3f {
+  om_base = om.pix;
+  om_r = om.right;
+  om_u = om.up;
   let q = (at - 0.5 * vec2f(om.width, om.height)) * om.pix;
   return normalize(om.fwd + q.x * om.right - q.y * om.up);
 }

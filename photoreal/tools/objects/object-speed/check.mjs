@@ -2,7 +2,7 @@
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import { createRequire } from 'node:module';
 export const HERE = path.dirname(new URL(import.meta.url).pathname), SH = process.env.OM_SHADERS ?? path.join(HERE, '../../../src/shaders/photometric/volume');
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.wgsl': 'text/plain', '.bin': 'application/octet-stream' };
-export const serve = port => new Promise(ok => { const s = http.createServer((q, r) => { const u = path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^\/+/, ''), f = /^(march|bake|few|fill|turn|small|orbit)\.wgsl$/.test(u) ? `${SH}/object-${u}` : path.join(HERE, u || 'timing.html'); if (!f.startsWith(HERE) && !f.startsWith(SH) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPE[path.extname(f)] ?? 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(port, '127.0.0.1', () => ok(s)); });
+export const serve = port => new Promise(ok => { const s = http.createServer((q, r) => { const u = path.normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^\/+/, ''), f = /^(march|bake|few|fill|turn|small|small-bake|small-halve|orbit)\.wgsl$/.test(u) ? `${SH}/object-${u}` : path.join(HERE, u || 'timing.html'); if (!f.startsWith(HERE) && !f.startsWith(SH) || !fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPE[path.extname(f)] ?? 'application/octet-stream'); r.end(fs.readFileSync(f)); }).listen(port, '127.0.0.1', () => ok(s)); });
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const { chromium } = createRequire(import.meta.url)('playwright'), dir = process.argv[2], { make, jobs } = JSON.parse(fs.readFileSync(dir + '/jobs.json')), s = await serve(0);
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM ?? '/opt/pw-browsers/chromium', args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog', '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--use-vulkan=swiftshader'] }), p = await b.newPage(); p.setDefaultTimeout(600000); let bad = 0;
@@ -15,9 +15,10 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
         const t0 = performance.now(), d = dev, c0 = j.frames[0].cam, out = []; S.begin(c0.w, c0.h, j.block, j.few ?? {});
         for (const [n, f] of j.frames.entries()) {
           for (const x of S.discs) S.turn(x, f.t ?? 0); const o = f.objects ?? j.objects, dt = n ? ((f.t ?? 0) - (j.frames[n - 1].t ?? 0)) * (j.dtk ?? 1) : 0;
-          S.view(f.cam, o.map(o => o.kind === 'layer' ? S.layer(S.discs[o.i ?? 0], { ...o, dt }) : o.kind === 'bricks' ? S.bricks(o) : S.sheet(o.i ?? 0, o)), { ...j.set, block: j.block });
-          const e = d.createCommandEncoder(); if (o.some(o => o.kind === 'layer')) { const p = e.beginComputePass(); for (const x of S.discs) S.bakeFlow(p, x); p.end(); } S.few(e); d.queue.submit([e.finish()]); await d.queue.onSubmittedWorkDone();
-          if (j.keep.includes(n)) { const b = await S.readPicture(); let q = ''; for (let k = 0; k < b.length; k += 32768) q += String.fromCharCode(...b.subarray(k, k + 32768)); out.push(btoa(q)); }
+          const rec = o => o.kind === 'layer' ? S.layer(S.discs[o.i ?? 0], { ...o, dt }) : o.kind === 'bricks' ? S.bricks(o) : S.sheet(o.i ?? 0, o), extra = (j.small ?? []).map(rec); if (extra.length && !S.pCards) await S.smallPipes();
+          S.view(f.cam, o.map(rec), { ...j.set, block: j.block, extra }); if (extra.length) S.plan(f.cam, extra, { time: n / 60, first: o.length, ...j.plan });
+          const e = d.createCommandEncoder(); if ([...o, ...(j.small ?? [])].some(o => o.kind === 'layer')) { const p = e.beginComputePass(); for (const x of S.discs) S.bakeFlow(p, x); p.end(); } S.few(e); if (extra.length) S.small(e, { big: o.length > 0 }); d.queue.submit([e.finish()]); await d.queue.onSubmittedWorkDone();
+          if (j.keep.includes(n)) { const b = await S.readPicture(j.small ? S.crowd : S.picture); let q = ''; for (let k = 0; k < b.length; k += 32768) q += String.fromCharCode(...b.subarray(k, k + 32768)); out.push(btoa(q)); }
         } return { out, w: c0.w, h: c0.h, ms: Math.round(performance.now() - t0) };
       }, j); fs.writeFileSync(`${dir}/${i}.f16`, Buffer.concat(r.out.map(x => Buffer.from(x, 'base64')))); fs.writeFileSync(`${dir}/${i}.json`, JSON.stringify({ w: r.w, h: r.h, ms: r.ms })); if (bad) break; continue;
     }

@@ -90,14 +90,14 @@ export class Objects {
   }
   bricks({ gain = [1, 1, 1, 1], total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
     const h = this.jet, r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => h.total[0] * colours[0][c] + h.total[1] * colours[1][c] + h.total[2] * colours[2][c] + h.total[3 + c] * tint[c]);
-    r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...(total ?? g), spread ?? Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint, ...gain]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); r.set([...h.core, h.core_radius], 60); return r;
+    r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...(total ?? g), spread ?? Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint, ...gain]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); r.set([...h.core, h.core_radius], 60); r[43] = 1e-3 * (g[0] * .2126 + g[1] * .7152 + g[2] * .0722) / 11.99; return r;
   }
   sheet(i, { total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, growth = 0 }) {
     const s = this.shells[i], r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => colours[0][c] + colours[1][c]);
     r.set([...at.map(v => v / size), 3, ...X, size, ...Y, 1.04 * s.most, ...(total ?? g), spread ?? s.mean / Math.sqrt(3), s.mean, s.least, s.most, .002, ...colours[0], 0, ...colours[1], 0, i, s.n, 0, growth]); return r;
   }
   /** cam: eye f r u pix w h. Which objects each tile of 16 pixels must look at is found here, nearest first. */
-  view(cam, records, { step = 1, cut = .004, cubic = 1, dither = 1, every = 1, block = [1, 1] } = {}) {
+  view(cam, records, { step = 1, cut = .004, cubic = 1, dither = 1, every = 1, block = [1, 1], extra = [] } = {}) {
     const { d } = this, w = Math.ceil(cam.w / every), h = Math.ceil(cam.h / every), pix = cam.pix * every, TX = 16 * block[0], TY = 16 * block[1], tw = Math.ceil(w / TX), th = Math.ceil(h / TY), lists = Array.from({ length: tw * th }, () => []);
     const order = records.map((r, i) => { const rel = [0, 1, 2].map(k => r[k] * r[7] - cam.eye[k]), z = dot(rel, cam.f); return { i, z, rel, R: r[11] * r[7] }; }).sort((a, b) => a.z - b.z);
     for (const { i, z, rel, R } of order) {
@@ -109,7 +109,8 @@ export class Objects {
     // Words: four a tile (place, where its list starts, how many), then the lists.
     const jobs = []; lists.forEach((l, t) => { if (l.length) jobs.push([t % tw | Math.floor(t / tw) << 12, l]); });
     let next = 4 * Math.max(1, jobs.length); const a = new Uint32Array(next + jobs.reduce((n, j) => n + j[1].length, 0)); jobs.forEach(([at, l], q) => { a.set([at, next, l.length], 4 * q); a.set(l, next); next += l.length; });
-    const all = new Float32Array(4 * ROWS * records.length); records.forEach((r, i) => all.set(r, 4 * ROWS * i));
+    // `extra`: records that only plan() uses, kept behind the marched ones.
+    records = [...records, ...extra]; const all = new Float32Array(4 * ROWS * Math.max(1, records.length)); records.forEach((r, i) => all.set(r, 4 * ROWS * i));
     records.forEach((r, i) => { if (r[3] === 1 && r[36] > 0) { this.paths(Math.hypot(...[0, 1, 2].map(k => cam.eye[k] / r[7] - r[k])) / r[36]); all[4 * ROWS * i + 48] = this.edgeAngle; } });
     const f = Float32Array.of(...cam.eye, pix, ...cam.r, w, ...cam.u, h, ...cam.f, jobs.length, step, cut, cubic, dither);
     this.last = this.now; this.now = { cam, all, block };
@@ -140,6 +141,36 @@ export class Objects {
     q.n++; this.picture = pic; this.where = where;
   }
   marchSet(pipe) { return this.d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ buffer: this.frame }, { buffer: this.rec }, this.rep, this.lin, this.shape.createView({ dimension: '2d-array' }), this.flow.createView({ dimension: '2d-array' }), this.table.createView(), this.index.createView(), this.atlas.createView(), { buffer: this.scale }, this.shell.createView({ dimension: '2d-array' }), null, null, this.loop.createView({ dimension: '2d-array' }), { buffer: this.fine }, this.orbit.createView(), this.sweep.createView()].map((resource, binding) => ({ binding, resource })).filter(x => x.resource) }); }
+  /** Small objects (object-small.wgsl): one card each, showing a portrait made by the march. list: one record each, in the same order every frame.
+   *  budget: portraits made a frame; turn: degrees the view of an object may change before a new one is due; every: seconds after which a disc's is due. */
+  async smallPipes(base = './') {
+    const { d } = this, src = p => get(base + p, 'text'), [draw, bake, march, halve] = await Promise.all(['small', 'small-bake', 'march', 'small-halve'].map(n => src(n + '.wgsl'))), m = await module(d, draw), over = { srcFactor: 'one', dstFactor: 'src-alpha' };
+    [this.pPortrait, this.pSmaller, this.pCards] = await Promise.all([d.createComputePipelineAsync({ layout: 'auto', compute: { module: await module(d, march + bake), entryPoint: 'portrait' } }), d.createComputePipelineAsync({ layout: 'auto', compute: { module: await module(d, halve), entryPoint: 'smaller' } }),
+      d.createRenderPipelineAsync({ layout: 'auto', vertex: { module: m, entryPoint: 'card' }, fragment: { module: m, entryPoint: 'show', targets: [{ format: 'rgba16float', blend: { color: over, alpha: { srcFactor: 'zero', dstFactor: 'src-alpha' } } }] }, primitive: { topology: 'triangle-strip' } })]);
+    this.tilesAcross = 20; this.tileRows = 20; this.album = texture(d, [1280, 1280], 'rgba16float', T.STORAGE_BINDING, '2d', 5); this.none = [texture(d, [1, 1], 'rgba16float', 0), texture(d, [1, 1], 'rgba32float', 0)];
+    this.levels = [1, 2, 3, 4].map(l => buffer(d, Uint32Array.of(l, 0, 0, 0), F.UNIFORM)); this.osu = d.createBuffer({ size: 64, usage: F.UNIFORM | F.COPY_DST }); this.osj = d.createBuffer({ size: 64 * 64, usage: F.STORAGE | F.COPY_DST }); this.free = Array.from({ length: 400 }, (_, i) => 399 - i); this.sitters = new Map();
+  }
+  /** Decide which portraits are due and write the cards. Call after view(), which must have been given `list` as (part of) its records, from index `first`. */
+  plan(cam, list, { budget = 2, turn = 4, every = 1, fade = .25, time = 0, first = 0 } = {}) {
+    const { d } = this, cards = [], jobs = [], n = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const seen = list.map((r, i) => { const size = r[7], at = [r[0] * size, r[1] * size, r[2] * size], rel = at.map((v, k) => v - cam.eye[k]), dist = Math.hypot(...rel), R = r[11] * size, f = rel.map(v => v / dist), z = dot(rel, cam.f); let s = this.sitters.get(i); if (!s) this.sitters.set(i, s = { now: -1, was: -1, f: null, since: -9, made: -9 });
+      if (s.was >= 0 && time - s.since >= fade) { this.free.push(s.was); s.was = -1; } const off = s.f ? Math.acos(Math.min(1, dot(s.f, f))) * 180 / Math.PI : 1e3; return { r, i, at, dist, R, f, z, s, need: s.was >= 0 || z < R ? 0 : Math.max(off / turn, r[3] === 1 ? (time - s.made) / every : 0), px: R / cam.pix / dist }; });
+    const due = seen.filter(o => o.need > 1).sort((a, b) => b.need * b.px - a.need * a.px).slice(0, Math.min(budget, 64));
+    for (const o of due) {
+      if (!this.free.length) break; const { s, f, R, dist } = o, right = n(X(f, Math.abs(f[2]) > .95 ? [1, 0, 0] : [0, 0, 1])), up = X(right, f), t = this.free.pop();
+      jobs.push(...cam.eye, first + o.i, ...right, t % 20 * 64, ...up, Math.floor(t / 20) * 64, ...f, R / 32 / dist); s.was = s.now; s.now = t; s.old = [s.right, s.up]; Object.assign(s, { f, right, up, since: time, made: time });
+    }
+    seen.sort((a, b) => b.dist - a.dist); for (const { r, at, R, s, z } of seen) if (z > R) cards.push(...at, R, ...(s.right ?? cam.r), s.now, ...(s.up ?? cam.u), s.was, 0, s.was < 0 ? 1 : Math.min(1, (time - s.since) / fade + .02), 0, r[15] * r[7], r[12] * r[7] ** 2, r[13] * r[7] ** 2, r[14] * r[7] ** 2, 0);
+    const a = Float32Array.from(cards.length ? cards : Array(20).fill(0)); if (!this.cards_ || this.cards_.size < a.byteLength) { this.cards_ = buffer(d, a, F.STORAGE); this.cardSet = null; } else d.queue.writeBuffer(this.cards_, 0, a); this.cardCount = cards.length / 20;
+    if (jobs.length) d.queue.writeBuffer(this.osj, 0, Float32Array.from(jobs)); this.sittings = jobs.length / 16; d.queue.writeBuffer(this.osu, 0, Float32Array.of(...cam.eye, cam.pix, ...cam.r, cam.w, ...cam.u, cam.h, ...cam.f, this.tilesAcross));
+    if (!this.crowd || this.crowd.width !== cam.w || this.crowd.height !== cam.h) { this.crowd?.destroy(); this.crowd = texture(d, [cam.w, cam.h], 'rgba16float', T.RENDER_ATTACHMENT | T.COPY_SRC); }
+    return this.sittings;
+  }
+  small(e, { big = null, times = [] } = {}) {
+    const { d } = this, bg = (p, g, m) => d.createBindGroup({ layout: p.getBindGroupLayout(g), entries: Object.entries(m).map(([b, r]) => ({ binding: +b, resource: r instanceof GPUTexture ? r.createView() : r instanceof GPUBuffer ? { buffer: r } : r })) }), level = l => this.album.createView({ baseMipLevel: l, mipLevelCount: 1 });
+    if (this.sittings) { const p = e.beginComputePass(times.portraits ?? {}); p.setPipeline(this.pPortrait); p.setBindGroup(0, this.marchSet(this.pPortrait)); p.setBindGroup(1, bg(this.pPortrait, 1, { 0: this.osj, 1: level(0) })); p.dispatchWorkgroups(8, 8, this.sittings); p.setPipeline(this.pSmaller); for (let l = 1; l < 5; l++) { p.setBindGroup(0, bg(this.pSmaller, 0, { 0: this.osj, 1: level(l - 1), 2: level(l), 3: this.levels[l - 1] })); p.dispatchWorkgroups(Math.ceil(8 / 2 ** l), Math.ceil(8 / 2 ** l), this.sittings); } p.end(); }
+    const p = e.beginRenderPass({ colorAttachments: [{ view: this.crowd.createView(), clearValue: [0, 0, 0, 1], loadOp: 'clear', storeOp: 'store' }], ...(times.cards ?? {}) }); if (this.cardCount) { p.setPipeline(this.pCards); p.setBindGroup(0, bg(this.pCards, 0, { 0: this.osu, 1: this.cards_, 2: this.album, 3: this.trilinear ??= d.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear' }), 4: big ? this.picture : this.none[0], 5: big ? this.where : this.none[1] })); p.draw(4, this.cardCount); } p.end();
+  }
   /** A texture of four half floats as numbers. */
   async readPicture(t = this.picture) {
     const { d } = this, row = Math.ceil(t.width * 8 / 256) * 256, r = d.createBuffer({ size: row * t.height, usage: F.MAP_READ | F.COPY_DST }), e = d.createCommandEncoder(); e.copyTextureToBuffer({ texture: t }, { buffer: r, bytesPerRow: row }, [t.width, t.height]); d.queue.submit([e.finish()]); await r.mapAsync(GPUMapMode.READ);

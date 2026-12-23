@@ -51,7 +51,7 @@ def judge(a, t):
 if __name__ == '__main__':
     k = sys.argv[1]; out = []
     for how in sys.argv[2:] or ['still', 'slow', 'fast', 'turn']:
-        o, mk, fr = path(k, how, 20); w = ways(o, fr, [16, 17, 18, 19]); r = run(list(w.values()), mk); t = r[0]['pic']
+        o, mk, fr = path(k, how, 14); w = ways(o, fr, [10, 11, 12, 13]); r = run(list(w.values()), mk); t = r[0]['pic']
         for name, z in zip(w, r):
             a = np.stack([grow(p) for p in z['pic']]); q = judge(a, t); out.append(dict(kind=k, how=how, way=name, **{x: float(y) for x, y in q.items()})); print('few', k, how, '%-9s' % name, ' '.join('%s %.4f' % x for x in q.items()), 'ms', z['ms'], flush=True); np.save(HERE + '/.cache/few_%s_%s_%s.npy' % (k, how, name.replace(' ', '')), a[-2:].astype(np.float16))
     json.dump(out, open(HERE + '/.cache/few_%s_%s.json' % (k, '_'.join(sys.argv[2:]) or 'all'), 'w'))

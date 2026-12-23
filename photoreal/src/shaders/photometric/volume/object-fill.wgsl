@@ -20,16 +20,20 @@ const OM_ROWS: u32 = 16u;
 @group(0) @binding(8) var of_moved: texture_2d<f32>;
 @group(0) @binding(9) var of_old: texture_2d<f32>;                    // last frame's picture
 @group(0) @binding(10) var of_lin: sampler;
-@group(0) @binding(11) var of_moved_out: texture_storage_2d<rgba16float, write>;   // way moved, 1 if it can be trusted, object + 1
+@group(0) @binding(11) var of_moved_out: texture_storage_2d<rgba16float, write>;   // way moved, how far it can be trusted (0 to 1), object + 1
 @group(0) @binding(12) var of_out: texture_storage_2d<rgba16float, write>;
 //of_pixel
 fn of_rotate(p: vec2f, a: f32) -> vec2f { let c = cos(a); let s = sin(a); return vec2f(c * p.x - s * p.y, s * p.x + c * p.y); }
 // Where gas of a disc was a frame ago, in the disc's plane: each ring turns at its own speed.
-fn of_back(b: u32, p: vec2f) -> vec2f {
+// High gas shows the pattern of rings a little further in (see om_layer_gas), which turn faster. hz: height over radius.
+fn of_back(b: u32, p: vec2f, hz: f32) -> vec2f {
   let G = om_rec[b + 9u];
   let x = max(length(p) / om_rec[b + 4u].x, 1e-6);
-  return of_rotate(p, -(G.z * inverseSqrt(x * x * x) - G.w));
+  return of_rotate(p, -(G.z * inverseSqrt(x * x * x) * exp(1.65 * hz) - G.w));
 }
+// A place in the scene, on the last frame's picture.
+fn of_seen(x: vec3f) -> vec2f { let v = x - few.eye; return 0.5 * few.size + vec2f(dot(v, few.right), -dot(v, few.up)) / (max(dot(v, few.fwd), 1e-30) * few.pix); }
+const OF_DEEP: f32 = 1.0;
 @compute @workgroup_size(8, 8)
 fn moved(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u) {
   let tile = wg.x + 256u * wg.y;
@@ -50,18 +54,26 @@ fn moved(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3
   var p = vec3f(dot(rel, X.xyz), dot(rel, Y.xyz), dot(rel, Z));
   let kind = u32(c.w);
   let bent = kind == 1u && om_rec[b + 9u].x > 0.0;
-  if (kind == 1u && !bent) { p = vec3f(of_back(b, p.xy), p.z); }
+  if (kind == 1u && !bent) { p = vec3f(of_back(b, p.xy, min(abs(p.z) / max(length(p.xy), 1e-6), 0.3)), p.z); }
   if (kind == 3u) { p *= 1.0 - om_rec[b + 7u].w; }        // a shell grows
   let c1 = om_was[b];
   let X1 = om_was[b + 1u];
   let Y1 = om_was[b + 2u];
-  let v = (c1.xyz + p.x * X1.xyz + p.y * Y1.xyz + p.z * cross(X1.xyz, Y1.xyz)) * X1.w - few.eye;
-  let z = max(dot(v, few.fwd), 1e-30);
-  var was = 0.5 * few.size + vec2f(dot(v, few.right), -dot(v, few.up)) / (z * few.pix);
+  let Z1 = cross(X1.xyz, Y1.xyz);
+  var was = of_seen((c1.xyz + p.x * X1.xyz + p.y * Y1.xyz + p.z * Z1) * X1.w);
   var sure = 1.0;
+  if (kind != 1u) {
+    // One can look through it: what lies in front and behind has moved another way. The further apart, in pixels, the less the old picture is worth.
+    let deep = select(0.35 * om_rec[b + 4u].y, 0.8 * om_rec[b + 4u].x, kind == 3u);
+    let q1 = p + deep * vec3f(dot(dir, X.xyz), dot(dir, Y.xyz), dot(dir, Z));
+    let behind = of_seen((c1.xyz + q1.x * X1.xyz + q1.y * Y1.xyz + q1.z * Z1) * X1.w);
+    let q2 = om.eye + (W.z + deep * X.w) * dir - om.eye;
+    let here = 0.5 * few.size + vec2f(dot(q2, om.right), -dot(q2, om.up)) / (max(dot(q2, om.fwd), 1e-30) * om.pix);
+    sure = 1.0 / (1.0 + OF_DEEP * length((here - behind) - (now - was)));
+  }
   if (bent) {
     // Rays bend, so the way back is looked up: the last frame's places in the disc's plane, followed down their slope to where this gas was.
-    let want = of_back(b, W.xy);
+    let want = of_back(b, W.xy, 2.0 * om_rec[b + 4u].z);
     let B = vec2f(few.block);
     let last = (few.turn + few.turns - 1u) % few.turns;
     sure = 0.0;
@@ -92,15 +104,16 @@ fn moved(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3
   }
   textureStore(of_moved_out, at, vec4f(now - was, sure, W.w));
 }
+const OF_CRISP: f32 = 0.7;          // 0.5 is Catmull-Rom; a little more makes up for reading a picture several times over
 fn of_fetch(at: vec2f, way: vec2f) -> vec4f {
   if (all(abs(way) < vec2f(0.01))) { return textureLoad(of_old, vec2i(at), 0); }
   // Catmull-Rom in five linear reads: a moved picture is read a few times over before a new ray falls there, so it must not be softened.
   let q = at - way;
   let t = floor(q - 0.5) + 0.5;
   let f = q - t;
-  let w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
-  let w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
-  let w3 = f * f * (-0.5 + 0.5 * f);
+  let w0 = OF_CRISP * f * (-1.0 + f * (2.0 - f));
+  let w1 = 1.0 + f * f * (OF_CRISP - 3.0 + (2.0 - OF_CRISP) * f);
+  let w3 = OF_CRISP * f * f * (f - 1.0);
   let w12 = 1.0 - w0 - w3;
   let m = t + (w12 - w1) / w12;
   let S = 1.0 / few.size;
@@ -169,16 +182,16 @@ fn fill(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u
     if (v[near].w < 0.5) { for (var k = 0; k < 4; k++) { if (v[k].w > 0.5 && (v[best].w < 0.5 || w[k] > w[best])) { best = k; } } }
     var m = vec3f(0.0);
     var share = 1e-9;
-    for (var k = 0; k < 4; k++) { if (v[k].w == v[best].w && v[k].z >= v[best].z) { m += w[k] * v[k].xyz; share += w[k]; } }
+    for (var k = 0; k < 4; k++) { if (v[k].w == v[best].w && (v[k].z > 0.0) == (v[best].z > 0.0)) { m += w[k] * v[k].xyz; share += w[k]; } }
     m /= share;
     let source = vec2f(P) + 0.5 - m.xy;
-    if (all(source > vec2f(0.0)) && all(source < few.size) && m.z > 0.5) {
+    if (all(source > vec2f(0.0)) && all(source < few.size) && m.z > 0.02) {
       let old = of_fetch(vec2f(P) + 0.5, m.xy);
       let moving = clamp(length(m.xy) * 4.0, 0.0, 1.0);
       // Where nothing moves an old ray is as good as a new one, however much finer than the blocks what it saw.
       let room = mix(20.0, few.kappa, moving) * (hi - lo) + 0.02 * size;
       let kept = clamp(old, max(lo - room, vec4f(0.0)), hi + room);
-      out = select(mix(kept, guess, 0.04 * moving), mix(c[0], kept, few.keep * moving), hit);
+      out = select(mix(kept, guess, max(0.04 * moving, 1.0 - m.z)), mix(c[0], kept, few.keep * moving), hit);
     }
   }
   textureStore(of_out, px, vec4f(out.xyz, clamp(out.w, 0.0, 1.0)));
