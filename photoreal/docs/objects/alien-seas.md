@@ -161,7 +161,24 @@ One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a
 
 ## 9. What still gives each picture away
 
-FAULTS
+- **All of them:** plants do not sway together with the swell; near skins repeat one kind of bump; animals are sound but plain, with no wear, scars or growth on them.
+- **Planet from orbit:** the clouds are those of a planet the size and spin of Earth, drawn by `planet-clouds` over an all-sea map, not of this world's longer day. The two moons share one kind of ground. Cloud grain shows in smooth decks.
+- **Sea with moons:** some cloud edges are combed into fine teeth, a fault of the stored sky; the sea is a little too even.
+- **Upward view:** mats are black cut-outs; a real eye would see some brown in them. The moons should also throw glints.
+- **Shallows:** domes are too large and round-shouldered, like boulders with skin; their bare flanks have no holes, sand line or small guests. Sand meets them too cleanly.
+- **Stalk forest:** leaves are all clean and whole, none torn, spotted or overgrown.
+- **Rafts:** the underside is dim and plain; roots kink in straight pieces close by.
+- **Twilight slope:** baskets and fans all stand well apart, each a specimen; no crowding, nothing broken or lying down.
+- **Cave garden:** far walls are soft and even; the shaft of light is weaker than photographs of such places show.
+- **Brine lake:** the mirror is faint, and the shore lacks the sharp dark line of real ones; tubes are too alike in height.
+- **Vent city:** the front thicket is one kind at one height, and black where the lamps miss; the right-hand tower's shelf is a plain slab; pale crust on the towers is too clean.
+- **Giant:** its outline is good; its skin has no detail when a clip brings it near.
+- **Open dark:** lamps of the meadow are round dots of nearly one size far off; the diver's light has no beam.
+- **Ice roof:** strings and straps are stiff; the roof lacks fine crystals close by.
+- **Soda sea:** the dullest picture: haze hides the towers' form, and turf on them is too thin to see.
+- **Purple sea:** colour is right for the pigments given but close to a filter; little else in it says "no oxygen".
+- **Red dwarf's sea:** light is greener and less strange than expected, since water takes the red whatever the star.
+- **Stone hoops:** the hoop shows no reason for its shape, which is the point of the switch, but it also lacks rubble below.
 
 ## 10. Next
 
