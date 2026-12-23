@@ -2,7 +2,7 @@
 // EXACT: light paths outside a non-spinning mass, emission angle, redshift, Doppler factor of the surface. APPROXIMATE: patterns, plasma shapes.
 #include "gas.h"
 struct Neutron { // read by name from star2.py: keep one `float` list
-    float M, spin, t, sky, ld, tilt, col_h, col_w, col_T, col_a, bub, rin, fun_a, fun_w, fun_T, arc, irr, rmed, disc, step, look, crackle;
+    float M, spin, t, sky, ld, tilt, col_h, col_w, col_T, col_a, bub, rin, fun_a, fun_w, fun_T, arc, irr, rmed, disc, step, look, thin;
 };
 struct SMap { const float *T; int nv, nu; };
 // Field of many buried poles: B = sum q (x - p) / |x - p|^3. Heat leaks out along the field, so T^4 follows cos^2 of the angle between field and vertical.
@@ -25,16 +25,16 @@ static f32 shift(f32 M, V p, f32 r, V k, V v) { f32 b2 = min(dot(v, v), .97f); r
 static void feed_star(const Neutron &N, const Maps &m, V p, f32 r, V k, V &s, f32 &a, V &j) {
     f32 st = sinf(N.tilt), ct = cosf(N.tilt), mz = st * p.x + ct * p.z, mx = ct * p.x - st * p.z, my = p.y, mu = mz / r, s2 = max(1 - mu * mu, 1e-6f), L = r / s2, side = mu > 0 ? 1.f : -1.f, ph = atan2f(my, mx * side), l = L / N.rin;      // ph = 0: the side that leans to the disc
     if (l < .55f || l > 1.8f) return; f32 id = side > 0 ? 0 : 53, c = cosf(ph), sn = sinf(ph); f32 t = N.t;
-    f32 bend = .05f * noise(v3(c * 1.5f, sn * 1.5f, id), 601) + .02f * noise(v3(c * 6, sn * 6, id), 602); f32 d = (l - 1 - bend) / N.fun_w; f32 span = smooth(-N.arc, N.arc * .9f + .1f, c - .1f * noise(v3(c * 3, sn * 3, id + 9), 603) - (.75f - N.arc)); if (span <= 0 || fabsf(d) > 3.2f) return;
-    f32 h = r - 1, wall = expf(-d * d) * span; f32 Hs = N.col_h * (.65f + .35f * span) * (1 + .10f * noise(v3(c * 4, sn * 4, t * 9 + id), 604) + .025f * noise(v3(c * 17, sn * 17, t * 23 + id), 605)); f32 e = N.col_w;
+    f32 bend = .05f * noise(v3(c * 1.5f, sn * 1.5f, id), 601) + .02f * noise(v3(c * 6, sn * 6, id), 602); f32 d = (l - 1 - bend) / N.fun_w; f32 span = smooth(-N.arc, N.arc * .9f + .1f, c - .1f * noise(v3(c * 3, sn * 3, id + 9), 603) - (.75f - N.arc)); if (N.thin > 0) span *= span * (.55f + .45f * smooth(-.6f, 1.f, c)); if (span <= 0 || fabsf(d) > 3.2f) return;
+    f32 h = r - 1, wall = expf(-d * d) * span; f32 Hs = N.col_h * (.65f + .35f * span) * (1 + (N.thin > 0 ? .04f : .10f) * noise(v3(c * 4, sn * 4, t * 9 + id), 604) + .025f * noise(v3(c * 17, sn * 17, t * 23 + id), 605)); f32 e = N.col_w;
     if (h < Hs * 1.35f) {  // the sinking zone, pierced by rising bubbles of light
         f32 y = h / Hs, u = ph / e * .11f; V q = v3(u * 9, d * 1.2f + id, h * 26 / max(N.col_h * 4, .4f) - t * 6); V w = noise3(q * .5f, 611) * .45f; f32 b1 = ridge(v3((q.x + w.x) * 1.0f, q.y + w.y, (q.z + w.z) * .40f), 612, 4, .6f, .95f), b2 = fbm(q * 2.3f + w, 613, 4, .6f);
-        f32 in = 1 - smooth(.86f, 1.04f, y + .05f * b2); if (in > .001f) { f32 al = N.col_a * wall * in * expf(.45f * b2); f32 T = N.col_T * powf(max(1.08f - .80f * y, .14f), .25f) * (1 + N.bub * (1.1f * (b1 - .28f) + .13f * b2)); T *= .84f + .16f * expf(-3 * d * d); a += al; s += light(m, T * sqrtf(max(1 - 2 * N.M / r, .1f))) * al; }
-        f32 sh = expf(-sq((y - 1) / .07f)) * wall; if (sh > .01f) { f32 al = N.col_a * .10f * sh; a += al; s += light(m, N.col_T * 1.12f * sqrtf(max(1 - 2 * N.M / r, .1f))) * al; }
+        f32 in = N.thin > 0 ? smooth(1.12f, .45f, y + .04f * b2) : 1 - smooth(.86f, 1.04f, y + .05f * b2); if (in > .001f) { f32 al = N.col_a * wall * in * expf(.45f * b2); f32 T = N.col_T * powf(max(1.08f - .80f * y, .14f), .25f) * (1 + N.bub * (1.1f * (b1 - .28f) + .13f * b2)); T *= .84f + .16f * expf(-3 * d * d); a += al; s += light(m, T * sqrtf(max(1 - 2 * N.M / r, .1f))) * al; }
+        f32 sh = N.thin > 0 ? 0 : expf(-sq((y - 1) / .07f)) * wall; if (sh > .01f) { f32 al = N.col_a * .10f * sh; a += al; s += light(m, N.col_T * 1.12f * sqrtf(max(1 - 2 * N.M / r, .1f))) * al; }
     }
     if (h > Hs * .8f) {      // free fall: thin, fast, split into sheets by the way it left the disc
         f32 v = min(sqrtf(2 * N.M * max(1 / r - 1 / N.rin, .003f)), .75f); f32 str = fbm(v3(c * 7, sn * 7, id + .25f * logf(r)), 621, 5, .66f), knot = fbm(v3(c * 9, sn * 9, logf(r) * 3.5f + t * 2.4f / max(sqrtf(r), 1.f) + id), 622, 4, .6f);
-        f32 den = powf(N.rin / r, 2.5f) / powf(N.rin, 2.5f) * 1.f / (v / .5f + .05f) * wall * expf(.95f * str + .55f * knot - .5f) * smooth(Hs * .8f, Hs * 1.1f, h) * smooth(1.02f, .80f, r / N.rin);
+        f32 den = powf(N.rin / r, 2.5f) / powf(N.rin, 2.5f) * 1.f / (v / .5f + .05f) * wall * expf(.95f * str + .55f * knot - .5f) * smooth(Hs * .8f, Hs * 1.1f, h) * (N.thin > 0 ? smooth(.95f, .50f, r / N.rin) : smooth(1.02f, .80f, r / N.rin));
         f32 al = N.fun_a * den; f32 cb = sqrtf(1 + 3 * mu * mu); V er = p * (1 / r), mv = v3(st, 0, ct); V et = unit(mv * -1.f + er * mu); V dir = er * (-2 * fabsf(mu) / cb) + et * (-side * sqrtf(s2) / cb); f32 D = shift(N.M, p, r, k, dir * v);
         // it scatters the column's light: two poles, falling off with distance, plus its own faint heat
         V c1 = mv * (1 + .4f * Hs) * side; V dv = p - c1; f32 g = sq(N.col_w * 1.4f) / (dot(dv, dv) + sq(N.col_w)); V lc = light(m, N.col_T * .92f * D); a += al; j += lc * (al * g * .55f) ; s += light(m, N.fun_T * D * powf(r, -.35f)) * (al * .12f);
@@ -47,10 +47,10 @@ extern "C" void star(const Neutron *Np, const Sys *Pp, const Maps *mp, const SMa
         for (int sp = 0; sp < ns; sp++) {
             f32 a = (ix + (sp % C->ss + rnd(ix, iy, sp, 1)) / C->ss - C->w * .5f) * C->pix, b = (C->h * .5f - iy - (sp / C->ss + rnd(ix, iy, sp, 2)) / C->ss) * C->pix; V d = unit(vv(C->f) + vv(C->r) * a + vv(C->u) * b), p = vv(C->eye), c = {0, 0, 0}; f32 tr = 1, r = len(p), q = sqrtf(1 - 2 * M / r); V er = p * (1 / r); f32 rd = dot(er, d); V v = er * rd + (d - er * rd) * (1 / q);
             V Lm = cross(p, v); f32 K = -3 * M * dot(Lm, Lm); bool hit = false; double t = P.t; nr++;
-            for (int k = 0; k < 900; k++) {
+            for (int k = 0; k < (N.thin > 0 ? 2500 : 900); k++) {
                 f32 rv = dot(p, v) / r; if (r > max(N.rmed, 14.f) && rv > 0) break; f32 h = r > 1.6f ? .12f * r : .06f + .10f * (r - 1);
                 if (r > N.rmed) h = rv < 0 ? max(min(2 * h, r - N.rmed * .995f), .02f) : 2 * h; else {
-                    if (N.col_h > 0 || N.fun_a > 0) { f32 mu = (sinf(N.tilt) * p.x + cosf(N.tilt) * p.z) / r, L = r / max(1 - mu * mu, 1e-6f) / N.rin; if (r < N.rin * 1.02f) { f32 near_ = fabsf(L - 1) - 3.5f * N.fun_w; h = min(h, near_ > 0 ? max(.25f * near_ * r, N.step * 2 * r) : N.step * r); if (r < 1 + 1.6f * N.col_h) h = min(h, near_ > 0 ? .03f : N.col_w * .10f); } }
+                    if (N.col_h > 0 || N.fun_a > 0) { f32 mu = (sinf(N.tilt) * p.x + cosf(N.tilt) * p.z) / r, L = r / max(1 - mu * mu, 1e-6f) / N.rin; if (N.thin > 0 && r < N.rin * 1.02f) { f32 de = max(.5f * r * sqrtf(r / N.rin), .02f), nr = (fabsf(L - 1) - 3.2f * N.fun_w) * de; h = min(h, nr > 0 ? max(.7f * nr, .35f * N.fun_w * de) : max(.45f * N.fun_w * de, .0012f)); } else if (r < N.rin * 1.02f) { f32 near_ = fabsf(L - 1) - 3.5f * N.fun_w; h = min(h, near_ > 0 ? max(.25f * near_ * r, N.step * 2 * r) : N.step * r); if (r < 1 + 1.6f * N.col_h) h = min(h, near_ > 0 ? .03f : N.col_w * .10f); } }
                     if (N.disc > 0) { V pb = p * unitB; f32 rc = hypotf(p.x, p.y); if (rc > .7f * N.rin && rc < 1.4f * N.disc) h = min(h, max(step_length(P, pb, v) / unitB, .004f)); } }
                 if (k == 0) h *= rnd(ix, iy, sp, 3) * .9f + .1f;
                 auto acc = [&](V x) { f32 r2 = dot(x, x); return x * (K / (r2 * r2 * sqrtf(r2))); }; V a1 = acc(p), a2 = acc(p + v * (.5f * h) + a1 * (0.f)), a3 = acc(p + v * (.5f * h) + a1 * (.25f * h * h)), a4 = acc(p + v * h + a2 * (.5f * h * h)); V n = p + v * h + (a1 + a2 + a3) * (h * h / 6), u = v + (a1 + a2 * 2 + a3 * 2 + a4) * (h / 6); f32 rn = len(n), fr = 1;
