@@ -28,8 +28,11 @@ var<private> dv_inv_hi: vec4f;
 // Returns (total tau_V, emission rgb) and fills the private segment table.
 // Each march texel stores the depths of the start, the six interior
 // sevenths and the end of its column. Blend depths weighted by column.
+// With matched rays the total and the emission are already rebuilt at every
+// pixel (matched-rays.wgsl); the depths stay at half resolution.
 fn dv_setup(px: u32, py: u32) -> vec4f {
-  let dims = vec2<i32>(textureDimensions(t_dv_t));
+  let dims = vec2<i32>(textureDimensions(t_dv_a));
+  let whole = textureDimensions(t_dv_t).x != textureDimensions(t_dv_a).x;
   let u = vec2f(f32(px), f32(py)) * 0.5 - 0.25;
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
@@ -42,13 +45,14 @@ fn dv_setup(px: u32, py: u32) -> vec4f {
     let j = clamp(j0 + off, vec2<i32>(0), dims - 1);
     let wv = select(1. - fr, fr, off == vec2<i32>(1));
     let w = wv.x * wv.y;
-    let tt = textureLoad(t_dv_t, j, 0);
+    let tt = textureLoad(t_dv_t, select(j, min(2 * j + 1, vec2<i32>(textureDimensions(t_dv_t)) - 1), whole), 0);
     sum += w * tt;
     let wt = w * tt.x;
     mass += wt;
     m_lo += wt * textureLoad(t_dv_a, j, 0);
     m_hi += wt * textureLoad(t_dv_b, j, 0);
   }
+  if (whole) { sum = textureLoad(t_dv_t, vec2<u32>(px, py), 0); }
   // Depths: start, q1..q6, end. Segment k runs from depth k-1 to depth k.
   let d_lo = m_lo / max(mass, 1e-20);
   var d_hi = m_hi / max(mass, 1e-20);

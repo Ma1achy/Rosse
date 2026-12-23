@@ -641,6 +641,8 @@ export function bandKernel(
 
 export type OpticalGrid = Pick<TelescopePreset, 'camera'> & {
   bypass?: boolean;
+  /** Light arrives already spread by the star spline: the kernels leave it out (observe/matched.ts). */
+  splined?: boolean;
   /** A monochromatic primary exposure, using the same optics as a line layer. */
   monochromatic?: boolean;
   pixelScaleArcsec?: number;

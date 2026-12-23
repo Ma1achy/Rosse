@@ -10,6 +10,8 @@ import { cameraEye, type CameraState } from '../rosse-core/camera';
 import { LUT_N, LUT_NA } from './physics/dust/gamer';
 import { blueNoiseRanks } from './generated/blue-noise';
 import gamerLutUrl from './physics/data/gamer-lut.r16f?url';
+import matchedTableUrl from './physics/data/matched-rays.bin?url';
+import { matchedRaysWanted } from './observe/matched';
 import { stellarPattern, STELLAR_PATTERN_FLOATS } from './stellar-volume';
 import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
@@ -138,6 +140,7 @@ export interface DustVolumeShaders {
   source: string;
   march: string;
   spatial: string;
+  matched: string;
 }
 
 export class DustVolume {
@@ -187,6 +190,16 @@ export class DustVolume {
   /** Split the march by work (light / dense-no-prim / prim) via indirect dispatch. ON by default; ?kernelSplit=0 reverts to monolithic. */
   kernelSplit = defaultKernelSplit();
   private spatialPipe: GPUComputePipeline | null = null;
+  /**
+   * Matched rays (docs/matched-rays.md, ?matchedRays=1): solved ray places and
+   * a rebuild at every pixel in place of the tent and the raster's bilinear
+   * step. Off until its table has arrived.
+   */
+  private matched: {
+    table: GPUBuffer; places: GPUBuffer; params: GPUBuffer[]; rebuild: GPUComputePipeline; expand: GPUComputePipeline;
+    sum?: GPUBuffer; out?: GPUTexture; bgs: GPUBindGroup[]; expandBg?: GPUBindGroup; fresh: boolean;
+  } | null = null;
+  private wide: [number, number] = [1, 1];
   /** The 3 x 3 tent publishes from mean into the raster's set. */
   private tentBg: GPUBindGroup | null = null;
   /** One march bind group per accumulated frame (its jitter and blend target). */
@@ -465,6 +478,7 @@ export class DustVolume {
     const ranks = blueNoiseRanks();
     this.blue = device.createBuffer({ size: ranks.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.blue, 0, ranks);
+    if (matchedRaysWanted()) void this.loadMatched(shaders.matched);
     // Baked at build time (tools/gamer-lut.ts), 128 KiB. Until it arrives the
     // field is flat (unit mean), which is the right image for that moment.
     void fetch(gamerLutUrl).then(r => r.arrayBuffer()).then(buf => {
@@ -492,6 +506,71 @@ export class DustVolume {
       (globalThis as { __dustFieldReady?: boolean }).__dustFieldReady = true;
       globalThis.dispatchEvent?.(new Event('rosse:dust-field-ready'));
     }).catch(() => { /* keep the flat field */ });
+  }
+
+  private async loadMatched(code: string): Promise<void> {
+    const device = this.device!;
+    const data = await fetch(matchedTableUrl).then(r => r.arrayBuffer());
+    if (this.device !== device) return;
+    const words = data.byteLength - 2048;
+    const table = device.createBuffer({ label: 'matched rays weights', size: words, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(table, 0, data, 0, words);
+    // Same binding and size as the blue-noise ranks it stands in for.
+    const places = device.createBuffer({ label: 'matched rays places', size: this.blue!.size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(places, 0, data, words, 2048);
+    const params = Array.from({ length: DV_ACC_FRAMES }, (_, j) => {
+      const b = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      const v = new DataView(new ArrayBuffer(16));
+      v.setUint32(0, j, true); v.setFloat32(4, 1 / (j + 1), true);
+      device.queue.writeBuffer(b, 0, v.buffer);
+      device.queue.writeBuffer(this.accBufs[j]!, 28, Float32Array.of(j + 1));
+      return b;
+    });
+    const module = device.createShaderModule({ label: 'matched rays', code });
+    const pipe = (entryPoint: string) => device.createComputePipeline({ label: 'matched rays ' + entryPoint, layout: 'auto', compute: { module, entryPoint } });
+    this.matched = { table, places, params, rebuild: pipe('main'), expand: pipe('expand'), bgs: [], fresh: false };
+    this.makeWide();
+    this.invalidate();
+    this.onMatched?.();
+  }
+
+  /** The raster must rebind: its light texture changed size. */
+  onMatched?: () => void;
+
+  private makeWide(): void {
+    const m = this.matched, [w, h] = this.wide;
+    if (!m) return;
+    m.sum?.destroy(); m.out?.destroy();
+    m.sum = this.device!.createBuffer({ label: 'matched rays sum', size: 16 * w * h, usage: GPUBufferUsage.STORAGE });
+    m.out = this.device!.createTexture({ label: 'matched rays light', size: [w, h, 1], format: 'rgba32float',
+      usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
+    m.bgs = []; m.expandBg = undefined;
+  }
+
+  /** March phase j is in its texture: add its rays to the pixels. */
+  private rebuild(enc: GPUCommandEncoder, j: number): void {
+    const m = this.matched!, dev = this.device!, [now, before] = j < 2 ? [this.mean, this.half] : [this.half, this.mean];
+    const bg = m.bgs[j] ??= dev.createBindGroup({ layout: m.rebuild.getBindGroupLayout(0), entries: [
+      { binding: 0, resource: { buffer: m.params[j]! } }, { binding: 1, resource: { buffer: m.table } },
+      { binding: 2, resource: now[2]!.createView() }, { binding: 3, resource: before[2]!.createView() },
+      { binding: 4, resource: { buffer: m.sum! } }, { binding: 5, resource: m.out!.createView() }] });
+    this.overWide(enc, m.rebuild, bg);
+  }
+
+  /** Light that did not come from the solved rays' own running mean (per-filter layers): the plain bilinear step. */
+  private expand(enc: GPUCommandEncoder): void {
+    const m = this.matched!;
+    m.expandBg ??= this.device!.createBindGroup({ layout: m.expand.getBindGroupLayout(0), entries: [
+      { binding: 2, resource: this.half[2]!.createView() }, { binding: 5, resource: m.out!.createView() }] });
+    this.overWide(enc, m.expand, m.expandBg);
+  }
+
+  private overWide(enc: GPUCommandEncoder, pipe: GPUComputePipeline, bg: GPUBindGroup): void {
+    const p = enc.beginComputePass({ label: 'matched rays' });
+    p.setPipeline(pipe);
+    p.setBindGroup(0, bg);
+    p.dispatchWorkgroups(Math.ceil(this.wide[0] / 8), Math.ceil(this.wide[1] / 8), 1);
+    p.end();
   }
 
   /** Resolves once the tree's current scene is built (its gas maps), so the next frame marches it. */
@@ -525,8 +604,15 @@ export class DustVolume {
   }
 
   /** Half-resolution march outputs. Returns true when reallocated. */
-  ensureHalf(w: number, h: number): boolean {
-    if (this.half.length && this.halfW === w && this.halfH === h) return false;
+  ensureHalf(w: number, h: number, width = 2 * w, height = 2 * h): boolean {
+    const wider = this.wide[0] !== width || this.wide[1] !== height;
+    this.wide = [width, height];
+    if (this.half.length && this.halfW === w && this.halfH === h) {
+      if (!wider || !this.matched) return false;
+      this.makeWide();
+      this.invalidate();
+      return true;
+    }
     for (const t of [...this.half, ...this.mean]) t.destroy();
     for (const k of this.kept.values()) for (const t of k.tex) t.destroy();
     this.kept.clear();
@@ -548,6 +634,7 @@ export class DustVolume {
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
     this.halfW = w;
     this.halfH = h;
+    this.makeWide();
     this.ensureKsBuffers(w, h);
     this.invalidate();
     return true;
@@ -609,7 +696,8 @@ export class DustVolume {
 
   /** Raster bindings 19..21. */
   rasterEntries(): GPUBindGroupEntry[] {
-    return this.half.map((t, i) => ({ binding: 19 + i, resource: t.createView() }));
+    const set = this.matched ? [this.half[0]!, this.half[1]!, this.matched.out!] : this.half;
+    return set.map((t, i) => ({ binding: 19 + i, resource: t.createView() }));
   }
 
   bind(obs: GPUBuffer, _vol: GPUBuffer, splats: GPUBuffer, _residuals: GPUBuffer, lodWeights: GPUBuffer,
@@ -688,7 +776,7 @@ export class DustVolume {
       { binding: 21, resource: this.mapSampler! },
       { binding: 26, resource: { buffer: acc } },
       ...prev.map((t, i) => ({ binding: 27 + i, resource: t.createView() })),
-      { binding: 31, resource: { buffer: this.blue! } },
+      { binding: 31, resource: { buffer: this.matched?.places ?? this.blue! } },
       { binding: 30, resource: this.depth!.createView() },
       { binding: 32, resource: froxel.createView() },
     ] });
@@ -970,7 +1058,20 @@ export class DustVolume {
    * every march is encoded here.
    * Returns which of the two passes ran; a skipped pass writes no timestamps.
    */
-  encode(
+  encode(...args: Parameters<DustVolume['encodeFrame']>): { deposited: boolean; marched: boolean } {
+    const m = this.matched;
+    if (m) {
+      m.fresh = false;
+      this.rebuilding = args[4] !== false && (args[5] ?? -1) < 0 && !this.filtered;
+    }
+    const done = this.encodeFrame(...args);
+    // Layers restored from their copies, and marches of one filter, publish at half resolution.
+    if (m && !m.fresh && !this.rebuilding && !this.deferred.length) this.expand(args[0]);
+    return done;
+  }
+  private rebuilding = false;
+
+  private encodeFrame(
     enc: GPUCommandEncoder,
     activeSlots: number,
     depositTimestamps: GPUComputePassTimestampWrites | undefined,
@@ -1085,6 +1186,7 @@ export class DustVolume {
       const k = this.keepAfter;
       this.keepAfter = null;
       if (k) this.keep(enc, k.layer, k.key, k.frames);
+      if (this.matched && !this.rebuilding) this.expand(enc);
     }
     return { pixels: this.groupPixels(group), band: this.groupBand(group) };
   }
@@ -1211,6 +1313,10 @@ export class DustVolume {
       }
       p.end();
       if (!last) continue;
+      if (this.matched && this.rebuilding && !layers) {
+        this.rebuild(enc, j);
+        this.matched.fresh = true;
+      }
       // Phase zero already published the tent. Phase one reads that
       // result even across submit boundaries, then leaves the mean in place.
       if (j === 0) continue;

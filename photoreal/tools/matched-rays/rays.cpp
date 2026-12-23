@@ -26,7 +26,7 @@ int main(int c,char**v){if(c<8)return 1;loadScene(v[1],v[2]);loadFrame(atoi(v[3]
   if(o["froxel"]){double e=0,s=0;if(cap.data.size()==t_froxel.data.size())for(size_t i=0;i<cap.data.size();i++)if(i%4<3){e+=std::fabs(cap.data[i]-t_froxel.data[i]);s+=std::fabs(cap.data[i]);}printf("froxel against the captured one: mean |difference| / mean %.2e (%zu %zu)\n",e/s,cap.data.size(),t_froxel.data.size());}}
  auto in=[&]{std::string f=v[6];FILE*h=fopen(f.c_str(),"rb");fseek(h,0,2);size_t s=ftell(h);rewind(h);std::vector<float>b(s/4);fread(b.data(),4,b.size(),h);fclose(h);return b;}();
  size_t N=in.size()/3,T=(N+31)/32;float*out=(float*)mmap(0,N*20+64,3,MAP_SHARED|MAP_ANON,-1,0);int ph=o["ph"];FPX=o["fp"];u_acc.cfg.x=o["x"];u_acc.cfg.y=o["y"];u_acc.jit.w=1;
- size_t*next=(size_t*)mmap(0,64,3,MAP_SHARED|MAP_ANON,-1,0);auto t0=std::chrono::steady_clock::now();std::vector<pid_t>kids;
+ size_t*next=(size_t*)mmap(0,4096,3,MAP_SHARED|MAP_ANON,-1,0);auto t0=std::chrono::steady_clock::now();std::vector<pid_t>kids;
  for(size_t p=0;p<NP;p++){pid_t q=fork();if(q){kids.push_back(q);continue;}
   for(;;){size_t i=__sync_fetch_and_add(next,1);if(i>=T)break;double a[32][5]={};
    for(int h=0;h<ph;h++){for(int k=0;k<32;k++){size_t r=std::min(i*32+k,N-1);float f=in[3*r+2]+(float)h/ph;f-=::floorf(f);RJ[k]=float3{f,.5f*in[3*r]-(k&15),.5f*in[3*r+1]-(k>>4)};}
@@ -37,6 +37,6 @@ int main(int c,char**v){if(c<8)return 1;loadScene(v[1],v[2]);loadFrame(atoi(v[3]
     run([&](int li){uint3 wg{0,0,0},l{(uint)li%16,(uint)li/16,0};if(cls==1)ks_light(wg,l,li);else if(cls==2)ks_dense1(wg,l,li);else if(cls==3)ks_denseN(wg,l,li);else if(cls==4)ks_prim(wg,l,li);});
     for(int k=0;k<32;k++){float4 q=out_t.p[k];a[k][0]+=q.x;a[k][1]+=q.y;a[k][2]+=q.z;a[k][3]+=q.w;a[k][4]+=out_d.p[k].x;}}
    for(int k=0;k<32&&i*32+k<N;k++)for(int j=0;j<5;j++)out[(i*32+k)*5+j]=a[k][j]/ph;}
-  _exit(0);}
+  {long v[5]={N_gamer_noise,N_vt_gas_direct_with_heights,N_stellar_emissivity,N_ks_interval,N_dv_froxel};for(int i=0;i<5;i++)__sync_fetch_and_add(next+8+i,(size_t)v[i]);}_exit(0);}
  for(pid_t q:kids){int st;waitpid(q,&st,0);if(st){fprintf(stderr,"worker failed %d\n",st);return 3;}}
- FILE*w=fopen(v[7],"wb");fwrite(out,20,N,w);fclose(w);fprintf(stderr,"%zu rays %d phases %.1f s\n",N,ph,std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count());return 0;}
+ FILE*w=fopen(v[7],"wb");fwrite(out,20,N,w);fclose(w);fprintf(stderr,"%zu rays %d phases; a ray: noise %.1f gas %.1f stars %.1f steps %.1f light %.1f; %.1f s\n",N,ph,next[8]/(double)N/ph,next[9]/(double)N/ph,next[10]/(double)N/ph,next[11]/(double)N/ph,next[12]/(double)N/ph,std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count());return 0;}

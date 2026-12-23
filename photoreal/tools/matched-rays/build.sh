@@ -1,7 +1,7 @@
 #!/bin/sh
 # build.sh: transpile the renderer's march shader to C++ and compile the ray evaluator. Needs python3 and clang++.
 set -e; cd "$(dirname "$0")"; mkdir -p build
-python3 wgsl2cpp.py ../../src/shaders/photometric dust-volume-march.wgsl build/march.gen.hpp ks_classify,ks_tail,ks_light,ks_dense1,ks_denseN,ks_prim,light_froxel gamer_noise,stellar_emissivity,ks_interval
+python3 wgsl2cpp.py ../../src/shaders/photometric dust-volume-march.wgsl build/march.gen.hpp ks_classify,ks_tail,ks_light,ks_dense1,ks_denseN,ks_prim,light_froxel gamer_noise,vt_gas_direct_with_heights,stellar_emissivity,ks_interval,dv_froxel
 python3 - <<'P'
 import re
 s=open('build/march.gen.hpp').read()

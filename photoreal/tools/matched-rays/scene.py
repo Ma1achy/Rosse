@@ -17,7 +17,7 @@ def tiles(h,w,th=2,tw=16):
     i=np.arange(h*w).reshape(h,w); return i.reshape(h//th,th,w//tw,tw).transpose(0,2,1,3).ravel()
 def grid(view,W,Hh,xs,ys,phase,**o):
     """rays on the grid xs by ys (px), phase scalar or (h,w); returns (h,w,5)"""
-    h,w=len(ys),len(xs); q=tiles(h,w); X,Y=np.meshgrid(xs,ys); P=np.broadcast_to(phase,(h,w)); r=np.stack([X,Y,P],-1).reshape(-1,3)[q]
+    h,w=len(ys),len(xs); assert h%2==0 and w%16==0; q=tiles(h,w); X,Y=np.meshgrid(xs,ys); P=np.broadcast_to(phase,(h,w)); r=np.stack([X,Y,P],-1).reshape(-1,3)[q]
     a=rays(view,W,Hh,r,**o); z=np.empty_like(a); z[q]=a; return z.reshape(h,w,5)
 def blue(view): return np.fromfile(f'{SC}/{view}.blue','<u2')[:4096].reshape(64,64)
 def halton(i,b):

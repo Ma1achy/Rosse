@@ -6,6 +6,7 @@ import {
   transformSize,
   kernelBlocks,
 } from '../observe/psf';
+import { finishingKernel } from '../observe/matched';
 import {
   buildPyramidTransfer,
   pyramidTransferBuffers,
@@ -266,7 +267,11 @@ export function buildTransferPlan(grid: OpticalGrid, width: number, height: numb
   _limits: TransferLimits, pupils?: Map<string, Float32Array>, approximate: boolean | number = false): TransferPlan {
   const { camera } = grid;
   const layers = grid.supplements?.length ?? 0;
-  const rawKernels = grid.bypass ? [] : telescopeKernels(grid, Math.max(width, height) - 1, pupils);
+  let rawKernels = grid.bypass ? [] : telescopeKernels(grid, Math.max(width, height) - 1, pupils);
+  if (grid.splined) {
+    const finish = new Map(unique(rawKernels).map(k => [k, finishingKernel(k)]));
+    rawKernels = rawKernels.map(k => finish.get(k)!);
+  }
   let kernels = rawKernels;
   let decimate = 1;
   // The ideal 3x3 transfer is exact and cheap: never approximate it.

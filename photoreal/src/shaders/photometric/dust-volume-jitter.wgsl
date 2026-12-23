@@ -31,7 +31,15 @@ fn dv_texel_jitter(frame: vec3<f32>, ranks: vec3<u32>) -> vec3<f32> {
 
 // This frame's jitter for one texel: (step offset, pixel offset x, pixel
 // offset y), each in [0, 1).
+// With matched rays (u_acc.cfg.w = frame + 1) u_blue holds the solved places
+// instead: 16 bits a ray, 8 x 8 rays a frame; bits 0..1 x and 2..3 y in half
+// pixels of the block, 4..9 the step in sixty-fourths (tools/matched-rays/export.py).
 fn dv_jitter(g: vec2<u32>) -> vec3<f32> {
+  if (u_acc.cfg.w > 0.0) {
+    let k = (u32(u_acc.cfg.w) - 1u) * 64u + (g.y % 8u) * 8u + g.x % 8u;
+    let e = (u_blue[k / 8u][(k / 2u) % 4u] >> (16u * (k % 2u))) & 0xffffu;
+    return vec3<f32>(f32((e >> 4u) & 63u) / 64.0, f32(e & 3u) / 4.0, f32((e >> 2u) & 3u) / 4.0);
+  }
   var r: vec3<u32>;
   for (var d = 0u; d < 3u; d++) {
     let k = dv_blue_index(g, d);

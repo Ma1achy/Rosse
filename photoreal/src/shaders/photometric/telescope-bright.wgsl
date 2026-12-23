@@ -141,7 +141,8 @@ fn white_span(fluxScale: f32) -> f32 {
 }
 
 fn dvTauAt(pxf: f32, pyf: f32, depth: f32) -> f32 {
-  let dims = vec2<i32>(textureDimensions(t_dv_t));
+  let dims = vec2<i32>(textureDimensions(t_dv_a));
+  let whole = textureDimensions(t_dv_t).x != textureDimensions(t_dv_a).x;
   let u = vec2<f32>(pxf, pyf) * 0.5f - 0.25f;
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
@@ -154,13 +155,14 @@ fn dvTauAt(pxf: f32, pyf: f32, depth: f32) -> f32 {
     let j = clamp(j0 + off, vec2<i32>(0), dims - 1);
     let wv = select(1.0f - fr, fr, off == vec2<i32>(1));
     let w = wv.x * wv.y;
-    let tt = textureLoad(t_dv_t, j, 0);
+    let tt = textureLoad(t_dv_t, select(j, min(2 * j + 1, vec2<i32>(textureDimensions(t_dv_t)) - 1), whole), 0);
     sumTau += w * tt.x;
     let wt = w * tt.x;
     mass += wt;
     mLo += wt * textureLoad(t_dv_a, j, 0);
     mHi += wt * textureLoad(t_dv_b, j, 0);
   }
+  if (whole) { sumTau = textureLoad(t_dv_t, clamp(vec2<i32>(floor(vec2<f32>(pxf, pyf))), vec2<i32>(0), vec2<i32>(textureDimensions(t_dv_t)) - 1), 0).x; }
   let invMass = 1.0f / max(mass, 1.0e-20f);
   let dLo = mLo * invMass;
   let dHi = mHi * invMass;
