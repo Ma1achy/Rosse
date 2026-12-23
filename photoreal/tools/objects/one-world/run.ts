@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { galaxy, type V3 } from './galaxy';
 import type { Region } from './shots';
 const [cmd, ...a] = process.argv.slice(2).filter(x => !x.endsWith('run.ts'));
+const g0 = () => galaxy(4711);
 const load = (dir: string) => { const b = readFileSync(`${dir}/tables.f32`); return { tables: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)), regions: JSON.parse(readFileSync(`${dir}/regions.json`, 'utf8')) as Region[] }; };
 if (cmd === 'export') { const { exportGalaxy } = await import('./export'); exportGalaxy(galaxy(+(a[1] ?? 4711)), a[0]!); }
 else if (cmd === 'around') {                    // around GAL OUT x y z(pc): six faces of the sky from a place
@@ -14,10 +15,11 @@ else if (cmd === 'around') {                    // around GAL OUT x y z(pc): six
 else if (cmd === 'scout') {                     // scout GAL OUT: small pictures of each good nebula from places 0.6 to 1.3 kpc off
   const { writeShot, lookAt } = await import('./shots'), { galaxyFrame } = await import('./address'), { at } = await import('../../../src/rosse-core/frames');
   const g = galaxy(4711), { tables, regions } = load(a[0]!); mkdirSync(a[1]!, { recursive: true });
-  const good = regions.filter(r => { const R = Math.hypot(r.centre[0], r.centre[1]) * g.pc; return r.q49 > 90 && R > 5500 && R < 10000; }).sort((x, y) => y.q49 - x.q49).slice(0, 14);
+  // young and compact: photons over radius squared is what makes a nebula bright to look at
+  const good = regions.filter(r => { const R = Math.hypot(r.centre[0], r.centre[1]) * g.pc; return r.q49 > 15 && R > 5000 && R < 10500; }).sort((x, y) => y.q49 / y.radius ** 2 - x.q49 / x.radius ** 2).slice(0, 12);
   for (const r of good) for (let k = 0; k < 12; k++) {
-    const an = 2 * Math.PI * k / 12, d = [620, 900, 1250][k % 3]! / g.pc, eye: V3 = [r.centre[0] + d * Math.cos(an), r.centre[1] + d * Math.sin(an), r.centre[2] + [25, -30, 45, -55][k % 4]! / g.pc], f = r.centre.map((x, i) => x - eye[i]!) as V3;
-    writeShot(g, tables, regions, { name: `s_${r.i}_${k}`, eye: at(galaxyFrame(g), eye), ...lookAt(f, [0, 0, 1]), fov: 12 * Math.PI / 180, size: [160, 160], sub: 2, spp: 2, mag: 7, tau: true }, a[1]!);
+    const an = 2 * Math.PI * k / 12, d = [330, 480, 700][k % 3]! / g.pc, eye: V3 = [r.centre[0] + d * Math.cos(an), r.centre[1] + d * Math.sin(an), r.centre[2] + [25, -30, 45, -55][k % 4]! / g.pc], f = r.centre.map((x, i) => x - eye[i]!) as V3;
+    writeShot(g, tables, regions, { name: `s_${r.i}_${k}`, eye: at(galaxyFrame(g), eye), ...lookAt(f, [0, 0, 1]), fov: 12 * Math.PI / 180, size: [96, 96], sub: 1, spp: 1, mag: 6.5, tau: true }, a[1]!);
   }
 }
 else if (cmd === 'pick') {                      // pick REGION x y z(pc) [n]: Sun-like stars near a place, and sites where a mountain stands under the nebula at night
@@ -43,5 +45,10 @@ else if (cmd === 'stand') {                     // the best standing place withi
     }
   }
   for (const r of res) console.log(r.t);
+}
+else if (cmd === 'light') {                     // light GAL OUT: the nebula from many distances, for measure.py
+  const { writeShot } = await import('./shots'), { line, along, kit, TARGET } = await import('./journey'), { lookAt } = await import('./shots'), d = load(a[0]!), k = kit(d, a[1]!), l = line(k), r = d.regions[TARGET]!;
+  // six numbers a row: name, pc, and the field in radians, wide enough for the whole region
+  for (const pc of [600, 1250, 2500, 5000]) { const wide = 3.4 * Math.max(r.radius * 2.6, 60) / pc; writeShot(g0(), d.tables, d.regions, { name: `l${pc}`, eye: along(k, l, l.total - pc * 3.0856775814913673e16), ...lookAt(l.nG, [0, 0, 1]), fov: wide, size: [240, 240], sub: 1, spp: 2, mag: 5 }, a[1]!); }
 }
 else throw new Error(`no command ${cmd}`);

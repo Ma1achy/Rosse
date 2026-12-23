@@ -43,6 +43,7 @@ static float fr(float x){return x-floorf(x);}
 
 static float PC;static float4*T;static int HROW,NREG,NPRIM,GR,GP,GZ,NL;static float RMAX,ZTOP,L0,L1;static const float*DS,*WP,*LEFT;static vector<float>PR;
 static VtPrim*allPrims;static float4*OPT;
+static int ONLY=-1; // LINES=region: that region alone
 constexpr int AW=2048,AH=1960,KN=20;
 // smooth star light at a galaxy point: light per scene unit cubed, star-forming share
 static float2 starsAt(float3 p){float r=sqrtf(p.x*p.x+p.y*p.y);if(r>=RMAX)return float2{0,0};float x=sqrtf(r/RMAX)*(GR-1),y=atan2f(p.y,p.x)/6.2831853f;y=(y<0?y+1:y)*GP;int i=std::min((int)x,GR-2),j=(int)y;float a=x-i,b=y-j;j%=GP;int j1=(j+1)%GP;
@@ -87,7 +88,8 @@ int main(int c,char**v){
  VtSystem*sy=shared<VtSystem>(1);sy->local_from_view=mkm43(float3{1,0,0},float3{0,1,0},float3{0,0,1},float3{0,0,0});sy->view_from_local=sy->local_from_view;sy->tables=uint4{12,0,0,42};sy->root_lo=int4{0,0,0,I("rootLevel")};vt_systems=sy;
  PR=rf(D+"prims.f32");allPrims=shared<VtPrim>(NPRIM);for(int i=0;i<NPRIM;i++){const float*p=&PR[20*i];VtPrim&q=allPrims[i];q.centre=packed3{p[0],p[1],p[2]};q.kind_flags=(uint)p[3];q.rows=mkm33(p[4],p[5],p[6],p[7],p[8],p[9],p[10],p[11],p[12]);q.params=float4{p[13],p[14],p[15],p[16]};}
  OPT=shared<float4>(8);for(int k=0;k<3;k++){auto&g=S[("grain"+std::to_string(k)).c_str()];for(int r=0;r<3;r++)OPT[r][k]=g[r];}for(int r=0;r<3;r++)OPT[r].w=OPT[r].x;for(int r=0;r<4;r++){OPT[3+r]=T[8+r];OPT[3+r].w=r<3?T[8+r].x:0;}cpu_optics=OPT;
- double digLight;{auto j=rd(D+"ionised.json");string s(j.begin(),j.end());size_t p=s.find("\"diffuse\":");digLight=strtod(s.c_str()+p+10,0)/1e49*T[HROW+3].z;}
+ if(getenv("LINES")){OPT[0]=OPT[1]=OPT[6]=float4{0,0,0,0};ONLY=atoi(getenv("LINES"));}  // line light alone and no dust: to add up what a nebula sends (measure.py)
+ double digLight;{auto j=rd(D+"ionised.json");string s(j.begin(),j.end());size_t p=s.find("\"diffuse\":");digLight=strtod(s.c_str()+p+10,0)/1e49*T[HROW+3].z;if(getenv("LINES"))digLight=0;}
  float4 digC=(OPT[4]+OPT[5])*(float)digLight;
  // the anchor of a camera at the first shot's place serves the light grid, which reads no noise
  double tl=now();light();fprintf(stderr,"light grid %.1f s; solar circle %.3g\n",now()-tl,(double)JT[11*JZ].y);
@@ -107,7 +109,7 @@ int main(int c,char**v){
    float ta=0,tb_=1e9;{float zi=1/(fabsf(dir.z)<1e-9f?1e-9f:dir.z),a=(-ZTOP-.05f-eye.z)*zi,b=(ZTOP+.05f-eye.z)*zi;ta=std::max(ta,std::min(a,b));tb_=std::min(tb_,std::max(a,b));float A=dir.x*dir.x+dir.y*dir.y,B=eye.x*dir.x+eye.y*dir.y,C=eye.x*eye.x+eye.y*eye.y-RMAX*RMAX,d=B*B-A*C;if(A>1e-12f){if(d<=0)tb_=-1;else{d=sqrtf(d);ta=std::max(ta,(-B-d)/A);tb_=std::min(tb_,(-B+d)/A);}}}
    if(tb_<=ta){while(kn<KN)tk[kn++]=0;return em;}
    // prims this ray can meet, near to far
-   static vector<std::pair<float,int>>list;list.clear();for(int i=0;i<NPRIM;i++){const float*p=&PR[20*i];float3 o{p[0]-eye.x,p[1]-eye.y,p[2]-eye.z};float b=dot(o,dir),d2=dot(o,o)-b*b,R=p[17]+4*fpr*std::max(b,0.f);if(d2<R*R&&b+R>0)list.push_back({b-R,i});}std::sort(list.begin(),list.end());
+   static vector<std::pair<float,int>>list;list.clear();for(int i=0;i<NPRIM;i++){if(ONLY>=0&&i!=ONLY)continue;const float*p=&PR[20*i];float3 o{p[0]-eye.x,p[1]-eye.y,p[2]-eye.z};float b=dot(o,dir),d2=dot(o,o)-b*b,R=p[17]+4*fpr*std::max(b,0.f);if(d2<R*R&&b+R>0)list.push_back({b-R,i});}std::sort(list.begin(),list.end());
    static VtPrim buf[64];static VtNode nd[1];vt_prims_buf=buf;vt_nodes=nd;
    float t=ta;size_t first=0;
    while(t<tb_&&steps<6000){

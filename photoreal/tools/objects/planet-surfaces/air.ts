@@ -36,6 +36,7 @@ export class Air {
   private multi(r: number, mu: number, out: Float64Array) {
     const n = this.n, y = Math.sqrt(clamp((r - this.R) / this.k.top, 0, 1)) * (MR - 1), x = clamp((mu + 0.4) / 1.4, 0, 1) * (MM - 1), i = Math.min(y | 0, MR - 2), j = Math.min(x | 0, MM - 2), a = y - i, b = x - j;
     for (let l = 0; l < n; l++) { const o = (i * MM + j) * n + l, p = o + MM * n; out[l] = (this.M[o]! * (1 - b) + this.M[o + n]! * b) * (1 - a) + (this.M[p]! * (1 - b) + this.M[p + n]! * b) * a; }
+    const lid = twilight(mu) / Math.PI; if (lid < 0.3) for (let l = 0; l < n; l++) out[l] = Math.min(out[l]!, lid);
   }
   /** Haze (per unit starlight) and transmittance from t0 to t1 along a ray. sunDir unit. `shade` 0..1 dims single scattering. */
   segment(o: V3, d: V3, t0: number, t1: number, sunDir: V3, L: Float64Array, Tr: Float64Array, steps = 24, useMulti = true): void {
@@ -93,6 +94,9 @@ export class Air {
     for (let l = 0; l < n; l++) { let s = 0; for (let q = 0; q < 8; q++) s += (q & 1 ? a : 1 - a) * (q & 2 ? b : 1 - b) * (q & 4 ? c : 1 - c) * D[(((i + (q & 1)) * DE + j + ((q >> 1) & 1)) * DA + k + (q >> 2)) * n + l]!; out[l] = s; }
   }
   /** Sky irradiance on level ground per unit starlight. */
-  skyE(ms: number, out: Float64Array): void { const n = this.n, x = this.dsX(ms), i = x | 0, a = x - i; for (let l = 0; l < n; l++) out[l] = this.E[i * n + l]! * (1 - a) + this.E[i * n + n + l]! * a; }
+  skyE(ms: number, out: Float64Array): void { const n = this.n, x = this.dsX(ms), i = x | 0, a = x - i; const lid = twilight(ms); for (let l = 0; l < n; l++) out[l] = Math.min(lid, this.E[i * n + l]! * (1 - a) + this.E[i * n + n + l]! * a); }
 }
+/** Twilight: the light of the whole sky on level ground cannot exceed this share of starlight once the star is down (3.4 lux at -6 degrees,
+ *  8e-3 at -12, 6e-4 with starlight at -18; PRIOR). The tables interpolate and would leave a glow that never ends. */
+export const twilight = (ms: number) => ms > -0.105 ? 1 : 2.6e-5 * Math.exp((ms + 0.105) / 0.017);
 const A = new Float64Array(32), B = new Float64Array(32);

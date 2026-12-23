@@ -41,9 +41,9 @@ class Planet extends Scene {
   /** Nothing is painted behind the planet: the galaxy is. */
   behind(): void { /* composed later */ }
   /** The night of the journey is a clear one within 250 km of the site; the weather elsewhere is the planet's. */
-  cloud(d: V3, fp: number): number { const a = Math.acos(Math.min(1, dot(d, this.job.clear))) * this.w.R; if (a > 2.2e6) return super.cloud(d, fp);
+  cloud(d: V3, fp: number): number { const a = Math.acos(Math.min(1, dot(d, this.job.clear))) * this.w.R; if (a > 7e5) return super.cloud(d, fp);
     // cloud thins toward the site by losing its faintest parts first, along a ragged edge
-    const e = a + 3.2e5 * noise(d[0] * 13, d[1] * 13, d[2] * 13, 71) + 1.3e5 * noise(d[0] * 37, d[1] * 37, d[2] * 37, 72); if (a < 1e5) return 0; return Math.max(0, super.cloud(d, fp) - 5 * (1 - smooth(1.5e5, 1.5e6, e)) ** 2) * smooth(1e5, 2.5e5, a); }
+    const e = a + 1.1e5 * noise(d[0] * 13, d[1] * 13, d[2] * 13, 71) + 6e4 * noise(d[0] * 37, d[1] * 37, d[2] * 37, 72); if (a < 3e4) return 0; return Math.max(0, super.cloud(d, fp) - 5 * (1 - smooth(5e4, 3.5e5, e)) ** 2) * smooth(3e4, 9e4, a); }
   through(o: V3, d: V3, alpha: number, T: V3): void {
     T[0] = T[1] = T[2] = 1; if (this.air) { this.air.segment(o, d, 0, 1e12, this.v.sun, HZ, HT, 28, false); for (let b = 0; b < 3; b++) T[b] = (HT[PICK[b]![0]]! + HT[PICK[b]![1]]!) / 2; }
     if (!this.v.clouds) return; const R = this.w.R + 4500, b = dot(o, d), c = dot(o, o) - R * R, q = b * b - c; if (q <= 0) return; const s = Math.sqrt(q);

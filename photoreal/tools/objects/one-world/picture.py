@@ -1,7 +1,8 @@
 """picture.py BASE...: compose, expose on the picture itself, develop to BASE.png. BASE:EXPOSURE fixes the exposure."""
 import sys
 def meter(x):
-    b = gaussian_filter(x, (3, 3, 0)) @ LUMA; return min(.55 / max(np.percentile(b, 92), 1e-300), 1.1 / max(np.percentile(b, 99.3), 1e-300))
+    """What a careful photographer sets: the brightest twentieth at middle tones, nothing large burnt out."""
+    b = gaussian_filter(glare(x), (3, 3, 0)) @ LUMA; return min(.5 / max(np.percentile(b, 95), 1e-300), 1.2 / max(np.percentile(b, 99.3), 1e-300))
 from develop import *
 from compose import compose
 for a in sys.argv[1:] if __name__ == '__main__' else []:

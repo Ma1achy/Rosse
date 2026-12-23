@@ -282,7 +282,9 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let J = 0.5 * (A.used + B.used) * g.y / (12.566371 * (R * R * R * V + 2.0 * a * a * R * hii_depth(K, w)));
     // The hot wind's surface is folded at every scale by the gas it mixes with (Lancaster+2021 [R]; depth 0.3 of
     // its radius per e-fold of density [A]): dense gas pushes in, thin gas gives way.
-    let fold = 0.3 * w * R;
+    // A fold is never deeper than the shell it folds: J fills the shell's own volume, so a fold of 0.3 R in a shell
+    // of no thickness gave a hundred times the light of its photons (tools/objects/one-world/measure.py light).
+    let fold = min(0.3 * w * R, 0.4 * D);
     let glow0 = hii_edge_mean(d0, d1, k, a) - cut * hii_edge_mean(d0 - D - fold * was, d1 - D - fold * hii_clump, k, a);
     let per_world = (*h).scale / length(ray.d);
     let glow = window * max(glow0, 0.0) * J * vt_ion_clumps(vt_phi, vt_phi_fp * (*h).pc);
