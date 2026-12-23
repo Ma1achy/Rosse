@@ -6,8 +6,8 @@ Procedural animals for Earth-like worlds, on land, in the air and in the sea. Co
 
 - **One system.** Every animal is bones, flesh as volumes, a skin laid over the flesh, a covering (hair, feathers, scales, bare), a way of moving in closed form, and a list of needs. A kind is numbers. The imagined animals of `alien-seas` can move in as other numbers.
 - **The grazer holds at first glance, not at a long look.** Fresh judges, who saw only the picture, said "a living deer" in the first second in rounds 5, 7 and 8; in round 9 one said a game model that passes as living only when small. Marks for "would I take it for a photograph", rounds 1 to 9: 3.5, 4, 4, 5, 6, 5, 5.5, 4, 5 of 10. Judges differ by about a point on like pictures, so the trend after round 5 is flat. Section 7 lists every round.
-- **These came out well from numbers alone:** doe, stag, spotted fawn, gazelle, large horned antelope, wood pigeon and flock, herring and school, humpback-like whale, sea turtle.
-- **Left out because they do not look right:** fox, wolf, marmot (they come out as deer in other coats: the skull, shoulder and spine need their own plan), rabbit, crab. The code for the first three stays, switched to by name only.
+- **Nothing passed as a photograph.** On the scale 0 toy to 10 photograph, the best is the wide school at 6. Whale 5, near fish 5, grazer 5, herd and waterhole 4, flock and near bird 3.
+- **Not good enough, kept only as code:** running deer (2), sea turtle (2), gazelle and large antelope near (3), butterfly (3). **Left out by us:** buzzard, midges, fox, wolf, marmot (the last three come out as deer in other coats). Ducks read as pigeons. **Not built:** rabbit, bees, crab, and landing and perching birds in a place.
 - **No photograph and no paper could be opened.** This machine may not reach photo or journal sites. Section 2 lists what was found by search summary only. Nothing here was laid beside a real photograph. That is the first thing the next pass should do.
 - **Nothing has run on a graphics card.** Costs are counts.
 
@@ -103,9 +103,9 @@ COUNTED by the program at a picture 1600 wide. Hair count goes with size on scre
 | Deer 180 px | 28 000 | 140 000 | 2 MB |
 | Deer under 60 px | 500 to 900 | 0 | 10 kB |
 | Deer under 20 px | 300 to 400 | 0 | 5 kB |
-| Pigeon 400 px | 270 000 | 200 000 barbs | 5 MB |
+| Pigeon 400 px and more | 140 000 | 255 000 barbs | 5 MB |
 | Pigeon in a flock, 30 m or more | about 25 000 | 0 | 0.3 MB |
-| Herring near, middle, far | 20 000, 5 000, 1 500 | 0 | shared: 64 shapes serve a school of 1 300 |
+| Herring near, middle, far | 20 000, 5 000, 1 500 | 0 | far and middle shapes are shared: 140 shapes serve the school of 1 500 |
 | Midges, 400 | 3 200 | 0 | 40 kB |
 
 - **Too much for the live engine as it is:** near feathers and hair. The engine wants cards or shells for hair under 300 px, a baked body plumage with only wing and tail feathers as shapes, and birds under 60 px as about 200 triangles. A flock of 70 with today's middle form is 1.7 M triangles.
@@ -136,3 +136,48 @@ The engine plan allows 1 %. So these are **not good enough yet**; they need a co
 | Imagined animals | the same system | port `alien-seas` swimmers as lofts and waves | their numbers | - | - | `alien-seas` | shapes | with behaviour |
 
 **Build order:** far form and placing; animal pass; skinning with baked slide; hair and plumage; reaction; marks; imagined animals.
+
+## 7. Rounds
+
+After each round a fresh judge saw only the picture and did not know what had changed. Judges differ by about a point on like pictures.
+
+| Round | Grazer | Bird | Fish |
+|---|---|---|---|
+| 1 | 3.5 | looked at by us only | 3.5: flat fins, chalky sides |
+| 2 | 4 | 4 | 3.5: speckled fins, bodies through each other |
+| 3 | 4 | 3 | 4.5: eyes, thin gill line |
+| 4 | 5 | 4 | 5: loose fin scraps, swollen from the front |
+| 5 | 6, "a living deer" | 3: straight cut between wing and breast | 5: upper left group bent like eggs |
+| 6 | 5 | 3: head like scales | |
+| 7 | 5.5, "a living deer" | 3: folded wing | |
+| 8 | 4, "a living deer", holes at the hock | | |
+| 9 | 5: eyes, muzzle, lower legs | | |
+
+What helped most: skin laid over flesh; colour from two pigments; fish sides that mirror the water, with each fish rolled a little its own way; keeping bodies in a school apart. **The bird did not get better after round 2**, though its parts did. Its folded wing needs a real plan of the feather groups.
+
+One picture of each family was judged once: school 6, whale 5, herd 4, waterhole 4, gazelles 3, flock 3, butterfly 3, turtle 2, run 2. After the running deer was judged its thigh was made heavier. That helps a little and was not judged again.
+
+## 8. What still gives each one away
+
+- **Grazer near:** eyes narrow and without a glint from the front; muzzle narrow, then a bulb; lower legs smooth, with no tendon groove or sharp hock; one coat of even gloss; tail and rump ragged; the hind hooves hidden rather than planted in sight.
+- **Grazer running:** the haunch pinches where the leg folds; the back sags; the body rides low.
+- **Herd:** one body and nearly one coat; the fawn is a small adult.
+- **Bird near:** the folded wing is a few large blades over small tiles; the far wing stands off the back; neck patch in flakes; bill without gape or cere; feet never seen in the grass.
+- **Flock:** all from the side, one size, gaps between wing feathers, no blur at the tips.
+- **Fish near:** gill cover a thin drawn line, eyes all alike, cloudy flanks where there should be hard flashes, some bodies bent too much, fin edges speckled.
+- **School:** no eyes or gills on the nearest fish; thin tails.
+- **Whale:** tail seen edge-on; scars like dashes; throat grooves not seen.
+- **Turtle:** shell too high, scales like a net, head without lids or beak.
+- **Butterfly:** thin body, smeared pattern.
+- **All:** no motion blur in stills; animals of one kind are too alike.
+
+## 9. Tests
+
+`cargo test --release` in `animals/`: 21 tests (14 on bodies, 7 on life). They check, among others: planted hooves do not slide; the gallop does not fall; the skin has no holes in four builds; the fish wave matches its law; members of a group keep apart when settled; numbers and rarity; `animals` off on a world without oxygen. Two gaps: the hoof test skips the last fifth or so of a stance and moments a leg cannot reach; no test yet covers the later push that keeps drawn fish apart, or the look of anything. The plant job's 31 tests still pass with the changed tracer.
+
+`levels.py` measures how well the levels of detail agree (section 5).
+
+## 10. To ask for
+
+- **Allow these hosts, or put copies in the shared folder:** a photo site with open licences (Wikimedia Commons, iNaturalist) and the journal sites in section 2. Without photographs, proportions and colours stay from memory.
+- **For checking only:** slow side-on film of a deer walking, trotting and galloping, a pigeon folding its wing, and a herring school turning.
