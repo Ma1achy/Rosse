@@ -1,6 +1,6 @@
 // Forms of cooled and laid-bare rock: columns, necks and dikes, granite domes, stacked flood lavas.
 import { fbm, mix, n3, ridge, rnd, sat, smooth } from '../planet-lava/fast.ts';
-import { MAT, type Patch, each, hAt, newPatch, refine } from './page.ts';
+import { MAT, NOWATER, type Patch, each, hAt, newPatch, refine } from './page.ts';
 import { REPOSE, pond, rivers } from './grow.ts';
 import { country } from './forms.ts';
 
@@ -35,3 +35,19 @@ export function traps(o: { seed: number; size: number; H: number; time: number }
   each(p, (x, y, q) => { const w = 14 * fbm(x, y, s, 2200, 5, 0.5, c), z = p.h[q]! + w; if (z < 0) return; const [v, f] = step(z), k = smooth(0.10 * o.H, 0.16 * o.H, z); p.h[q] = mix(p.h[q]!, v - w, k); const hard = (f > 0.5 && f < 0.74) || f > 0.85; p.mat[q] = hard && k > 0.3 ? MAT.dike : MAT.soil; p.age[q] = 1e4; p.tint[q] = f < 0.10 && k > 0.5 ? 0.8 : 0; }); return p;
 }
 void mix; void REPOSE; void pond;
+
+/** Tuff cone at a shore: sea water met rising magma, wet ash fell in a wide low ring with a flat floor, soon furrowed by rain and bitten by waves (Diamond Head pattern: wide for its height). */
+export function tuffCone(o: { seed: number; size: number; r: number }): Patch {
+  const s = o.seed, R = o.r; let p = newPatch(1024, o.size, (x, y) => 0.028 * (y + 0.75 * R) + 14 * fbm(x, y, s, 1400, 6, 0.5, 6) * smooth(-0.9 * R, 0, y) - 14 * smooth(-0.6 * R, -1.7 * R, y)); rivers(p, 0.01, 3, { base: 0 });
+  each(p, (x, y, q) => { const a = Math.atan2(y, x), d = Math.hypot(x, y) / (R * (1 + 0.06 * n3(Math.cos(a) * 1.5, Math.sin(a) * 1.5, s))), rim = 0.27 * R * (1 + 0.38 * Math.cos(a + 2.0) + 0.12 * n3(Math.cos(a) * 3, Math.sin(a) * 3, s)), z = d > 1 ? rim - (d - 1) * R * 0.44 : Math.max(0.05 * R, rim - (1 - d) * R * 0.55), g = p.h[q]!; if (z > g) { p.h[q] = z; p.mat[q] = MAT.tuff; p.age[q] = 2e5; } }); rivers(p, 0.09, 10, { base: 0, soft: q => (p.mat[q] === MAT.tuff ? 5 : 1), limit: 0.95, G: 0.4 }); p = refine(p, 2048); rivers(p, 0.006, 3, { base: 0, soft: q => (p.mat[q] === MAT.tuff ? 3 : 1), limit: 1.0, G: 0.5 });
+  each(p, (x, y, q) => { let h = p.h[q]!; const off = -(y + 0.85 * R + 90 * n3(x / 500, 1, s)); if (off > 0 && h < 14) { h = Math.min(h, 3 - 0.05 * off); p.h[q] = h; } if (off > -60 && h > 14 && h < 40 && p.mat[q] === MAT.tuff) p.h[q] = h; if (h < 2.2 && p.mat[q] !== MAT.tuff) { p.mat[q] = h > -3 ? MAT.sand : n3(x / 90, y / 90, s) > 0 ? MAT.reef : MAT.sand; p.age[q] = 0; } p.water[q] = p.h[q]! < 40 && y < -0.3 * R ? 0 : NOWATER; }); return p;
+}
+/** A sill: magma pushed between flat beds, set hard with columns across it, then tilted and uncovered: a long cliff facing one way, a gentle green slope the other. */
+export function sill(o: { seed: number; size: number; thick: number }): Patch {
+  const s = o.seed, T = o.thick, edge = (x: number) => 0.09 * o.size * n3(x / (0.28 * o.size), 1, s) + 0.018 * o.size * n3(x / (0.06 * o.size), 4, s) + 0.004 * o.size * n3(x / (0.014 * o.size), 7, s); const p = newPatch(2048, o.size, (x, y) => { const d = y - edge(x), gap = smooth(0.42, 0.55, n3(x / (0.11 * o.size), 9, s)), top = 1.9 * T - 0.105 * Math.max(0, d) + 3 * fbm(x, y, s, 260, 6, 0.5, 2), foot = 0.055 * Math.min(0, d) + 4 * fbm(x, y, s + 3, 420, 6, 0.5, 2), tal = foot + (1.9 - 1.0) * T * smooth(1.9 * T, 0, -d); return d > 0 ? mix(top, Math.min(top, tal + 0.35 * d), gap) : tal + 1.2 * fbm(x, y, s, 14, 5, 0.6, 2) * smooth(2.4 * T, 0, -d); });
+  each(p, (x, y, q) => { const d = y - edge(x), h = p.h[q]!; if (d > -7 && d < 9 + 2 * n3(x / 12, y / 12, s)) { p.mat[q] = MAT.columns; p.age[q] = 0; } else if (d <= 0 && d > -1.9 * T * (0.7 + 0.3 * n3(x / 60, 2, s))) { p.mat[q] = MAT.gravel; p.age[q] = 200; } void h; }); return p;
+}
+/** The floor of a great magma chamber: crystals settled in layers, dark and pale in turn, tilted since and carved by ice into walls (Skaergaard pattern). */
+export function layered(o: { seed: number; size: number; H: number }): Patch {
+  const s = o.seed; let p = newPatch(1024, o.size, (x, y) => { const v = Math.abs(x - 0.10 * o.size * n3(y / (0.4 * o.size), 1, s)) / o.size, wall = o.H * smooth(0.05, 0.24, v) ** 0.9; return wall * (0.78 + 0.45 * fbm(x, y, s, 0.22 * o.size, 7, 0.52, 6)) - 30 * smooth(0.06, 0.0, v); }); rivers(p, 0.10, 10, { limit: 1.45, G: 0.4, soft: () => 0.8 }); p = refine(p, 2048); rivers(p, 0.006, 3, { limit: 1.7, G: 0.4 }); each(p, (_, __, q) => { p.mat[q] = MAT.rock; p.age[q] = 1e4; p.water[q] = p.h[q]! < 30 ? 0 : NOWATER; }); return p;
+}
