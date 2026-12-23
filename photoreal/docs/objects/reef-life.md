@@ -1,0 +1,162 @@
+# Reef life: corals and the other living things of the sea floor
+
+23 Dec 2026. Job `reef-life`. Code: `photoreal/tools/objects/reef-life/`, drawn by the plant tracer in `photoreal/tools/objects/living-ground/draw/`. Pictures: branch `cloud/reef-life-images`.
+
+**What to know first**
+
+- One reef, from lagoon to wall, is grown from numbers and a seed: 19 kinds of stony coral, 23 other kinds (fans, sponges, anemones, clams, weeds and more), kelp, seagrass, 19 body plans of fish, a jellyfish, a ray, a turtle, a whale, vent life and glowing drifters. No model, scan or photo texture is used.
+- Who lives where is not typed in as zones. Each spot has light, water movement, slope and sand, and kinds compete for it. Zones come out, and a test holds that.
+- Surfaces hold pigments and proteins by wavelength in 16 bands. The water takes the red out by itself. Blue light can come back green or red.
+- It is the plant system, not a second one: same meshes, scene file, tracer, shared parts, far forms and sway by phase.
+- **No paper and no photograph could be opened.** The network refused every host tried. All 26 sources are search summaries. "Looks like a photograph" is judged by eye and memory, not beside a real picture.
+- **Nothing has run on a graphics card.** Costs are counts. As the reference draws it, a full reef view is over budget; section 8 says by how much and what to do.
+- **The water is a stand-in.** `cloud/underwater` had one commit and no hand-over document when this was built. Section 7 says how to swap it.
+
+**Labels.** SEARCH: read only as a search summary. PRIOR: memory. DERIVED: worked out here. COUNTED: counted by our code. OURS: our choice. INVENTED: no measurement can exist.
+
+## 1. Sources
+
+| # | Source | What we take | Label |
+|---|---|---|---|
+| 1 | [Kaandorp and others 2005](https://pmc.ncbi.nlm.nih.gov/articles/PMC1634949), branching coral *Madracis* | strong flow gives compact forms, weak flow open forms with thin branches | SEARCH |
+| 2 | [Merks and others 2004](https://dare.uva.nl/id/889d29a2-6bac-4217-8f3d-0a85f4494428), growth polyp by polyp | branching needs no branching rule; polyp spacing sets branch thickness | SEARCH |
+| 3 | [Filatov, Kaandorp and others 2010](https://dare.uva.nl/id/43863d1c-8462-41bf-994f-d1f0f013d819) | branch thickness and spacing go together: we never vary one alone | SEARCH |
+| 4 | [Wallace and others 2012](https://treatment.plazi.org/GgServer/html/03AA87CAFFB6FFE2FE53FF30FC654E9E), *Acropora hyacinthus* | sprigs 2.5 to 4.9 mm thick, under 25 mm long; end cup 1 to 2 mm wide | SEARCH |
+| 5 | [Budd and others 2012](https://publication.plazi.org/GgServer/html/B26DA91C6D031727E3F8FF71D51AF924), brain corals | valleys 3.75 to 6 mm wide, 14 to 40 walls a centimetre | SEARCH |
+| 6 | [Madin and Connolly 2006](https://coraltraits.org/traits/137) | waves break large tables off exposed crests | SEARCH |
+| 7 | [Storlazzi and others 2003](https://pubs.usgs.gov/publication/70025305), Molokai | spurs 0.7 to 1.6 m high, 71 to 104 m apart. **Ours stand 15 m apart**, closer than that reef | SEARCH |
+| 8 | [Williams and others 2013](https://peerj.com/articles/81) | hard coral 20 to 74 % of the ground, pink crust 10 to 36 % | SEARCH |
+| 9 | [Laverick and others 2020](https://doi.org/10.1111/geb.13140) | shallow kinds give way near 36 m, deep ones near 62 m | SEARCH |
+| 10 | [Pizarro and others 2017](https://peerj.com/articles/4119) | light fades by 0.041 to 0.165 a metre; ours 0.065 | SEARCH |
+| 11 | [Hochberg and others 2004](https://link.springer.com/doi/10.1007/s00338-003-0350-1) | coral throws back about 2.5 % at 400 to 500 nm and 8 % at 550 to 650 nm | SEARCH |
+| 12 | [Kuehl and others 1995](https://pure.mpg.de/pubman/item/item_3154399_1/component/file_3163696/Kuehl_1995.pdf) | pigment peaks: 435 and 675, 460 and 635, 485 nm | SEARCH |
+| 13 | [Mazel 1997](https://doi.org/10.1117/12.266450) | strong coral proteins give back 4 to 6 % of what lights them | SEARCH |
+| 14 | [Review, Front. Mar. Sci. 2023](https://frontiersin.org/articles/10.3389/fmars.2023.1204843/full) | glow peaks at 485, 516 and 579 nm | SEARCH |
+| 15 | [Wangpraseurt and others 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5030289) | light travels about 1 mm in tissue before it is turned round | SEARCH, length DERIVED |
+| 16 | [Jacques and others 2019](https://opus.lib.uts.edu.au/handle/10453/136184) | tissue scatters 1.9 times as much as skeleton | SEARCH |
+| 17 | [Enriquez and others 2005](https://doi.org/10.4319/lo.2005.50.4.1025) | the white skeleton makes algae absorb 2 to 5 times more: we count light through the pigment there and back | SEARCH |
+| 18 | [Hurd and Pilditch 2011](https://researchcommons.waikato.ac.nz/handle/10289/5172), kelp blades | sheltered blades are wide with 2 to 5 cm waves at the edge | SEARCH |
+| 19 | [Infantes and others 2012](https://int-res.com/abstracts/meps/v456/p63-72), seagrass | about 600 shoots a square metre | SEARCH |
+| 20 | [Ghisalberti and Nepf 2002](https://pangea.stanford.edu/research/Oceans/GES205/Ghisalberti_JPR_Mixing%20layers%20and%20coherent%20structures%20in%20vegetated%20aquatic%20flows.pdf) | beat of waves running over a bed of grass. **Not built** | SEARCH |
+| 21 | [Couzin and others 2002](https://www.cs.princeton.edu/courses/archive/fall24/cos597C/bib/couzinKJRF.pdf) | keep off, line up, close up | SEARCH |
+| 22 | [Pitcher and Partridge 1979](https://link.springer.com/article/10.1007/BF00395444) | fish in a school keep about one length apart | SEARCH |
+| 23 | [Videler and Hess 1984, through a later paper](https://www.cambridge.org/core/product/D4A179E5066040D1B98253839EE6C814/core-reader) | body swing 0.02 - 0.0825 x + 0.1625 x^2 of the length | SEARCH |
+| 24 | [Upadhyaya and Amir 2018](https://arxiv.org/pdf/1801.07923) | uneven stacks of thin plates make scales silver at all colours | SEARCH |
+| 25 | [Gaill and others 1997](https://archimer.ifremer.fr/doc/00458/56984), tube worms | tubes grow from 14 to 160 cm a year | SEARCH |
+| 26 | [Haddock and Case 1999](https://link.springer.com/doi/10.1007/s002270050497) | glowing drifters peak between 440 and 506 nm; ours 470 and 506 | SEARCH |
+
+**How others drew it** (all SEARCH, none read in full): Finding Nemo layered "bone, velvet and polyp" on its corals ([interview](https://beforesandafters.com/2020/07/31/retro-renderman-shading-on-finding-nemo/)). Finding Dory baked its light nets and put drifting specks in nearly every shot ([talks](https://history.siggraph.org/?p=87612)). Luca moved its sea plants by rule and kept simulation for the nearest ones ([talk](https://history.siggraph.org/?p=76815)). A 2022 poster grew coral groups that compete for free space ([poster](https://unpaywall.org/10.1145%2F3550082.3564171)). No render hours were found.
+
+**Not found:** branch angle and spacing of *Acropora*; reflectance of bleached coral, pink crust, weeds, sand and seagrass by wavelength; cover zone by zone; kelp sizes and numbers; drag of sea fans; reflectance of fish scales. Our numbers for these are PRIOR or OURS.
+
+## 2. How a coral is made
+
+| Form | Kinds | How it grows | File |
+|---|---|---|---|
+| Bush | staghorn, corymb, fingers, cauliflower, needle, hood, finger-porites | tips lay down skeleton, lean to the light, keep a set distance from each other, fork when there is room and stop when crowded or shaded | `coral.ts`, `grow` |
+| Table | table *Acropora* | the same rule held flat, joining where tips meet; upright sprigs on top | `grow`, `sprig` |
+| Dome | boulder, star | a body by direction, with lumps | `colony` |
+| Cells | honeycomb | every polyp keeps the ground nearest to it; shared walls and ribs | `netted` |
+| Valleys | brain, big brain | near neighbours help and further ones hinder, which makes winding grooves; fine walls run across them | `field.ts` `maze`, `combs` |
+| Plates | leaf plate, deep plate | thin shelves in tiers with growth rings and a pale rim | `sheet` |
+| Others | pillar, mushroom, torch, sun cups | columns, ribbed discs, fleshy crowns | `colony`, `crown` |
+
+- **Place changes shape.** Strong water thickens branches (power 0.55 to 0.95 of the change in flow), lowers and crowds the colony; dim light opens and flattens it. The powers are OURS. A test holds that the same kind is over 1.4 times as thick and under 0.8 times as high in surf.
+- **Branches are one body.** They are melted together as a field of distance and then turned into triangles, so joints have no seams and bases swell as real skeleton does.
+- **Cups are shapes.** Tubes with a lip, rings with inner walls, warts, crowns of arms. Kinds with cups under 1.5 mm use relief instead.
+- **Growing ends are pale**, because few algae live there yet; host pigment is strongest there.
+- **Death.** The shaded inside dies first and grows over with turf or pink crust. Bleaching takes away 93 % of the algae and most host pigment, and leaves the glow. Broken colonies lose limbs and leave rubble.
+
+Exact: surfaces to about half a cell; pigment sums. Approximate: growth is a rule of thumb for the papers' models, not a solution of food and flow; valleys are Turing's rule, not budding polyps.
+
+## 3. Colour
+
+A surface is a base, two pigments, a protein and a glow, each in 16 bands of 20 nm (`stuff.ts`).
+
+- Light goes through the pigment, off the skeleton and back: `base x exp(-(a p1 + b p2))`.
+- `algae` was set to the measured mean of source 11. A test holds it: under 5 % in the blue, 8 to 16 % from 550 to 650 nm. That is at the bright end of what was measured.
+- Glow is folded back along each light path, so blue light can turn green or red after any number of bounces. The share is at most 6 %.
+- **Wet tissue hardly shines.** Tissue and water bend light alike, so gloss facing the surface is about 0.1 %. Shine is left for scales, shells, eyes and clam flesh. This is why kinds do not all shine alike.
+- Light creeps about 1 mm in tissue and comes out a random step away, round corners too. That gives thin tips their soft edge.
+
+## 4. The rest
+
+| Group | What is there |
+|---|---|
+| Soft life | net fan, red fan, plume, whips, leather coral, soft tree |
+| Sponges | tubes, barrel, ropes, crusts; holes are cut out of the body |
+| On the ground | anemone, giant clam, two urchins, starfish, feather star, sea cucumber, fan worms, snails, mussels, barnacles |
+| Weeds | kelp with holdfast, a float on every blade; seagrass; *Halimeda*, *Sargassum* with floats, sea lettuce, brown and red weeds |
+| Fish | 19 plans, silverside to shark: outline, fins, scales and markings are numbers and small functions (`swim.ts`) |
+| Large | ray, turtle, humpback |
+| Vents | chimneys with rust and white mats, black smoke, tube worms, mussels, shrimps, white anemones |
+| Drifters | jellyfish, comb jelly, chain drifter, sparks |
+| Other seas | `other.ts`: off unless a world is said to have life. Pigments follow the star. INVENTED |
+
+**Barnacles** exist as a shape but stand in no picture, since no tidal rock was drawn. **Fish scales** are single mirrors with their own tilt. They do not yet hang upright inside the flank as real plates do (Denton, PRIOR).
+
+## 5. Motion
+
+- Waves push to and fro by linear wave theory: `u = pi H / T x cosh(k(z + h)) / sinh(k h)`. Three trains run together so no two beats are alike.
+- A bending thing follows the water up to its own limpness, a little late toward its tip, and comes down as it leans.
+- Eight poses of each shape are shared; a plant takes the pose of its place in the wave. The engine should bend in the vertex shader instead.
+- Fish swim by a body wave (source 23) and school by three rules. A test holds that a school lines up and keeps 0.5 to 1.8 lengths apart.
+
+## 6. Where things live
+
+`zone.ts`. One section, bent along a wandering line, holds the whole reef. For each size class, from 2.4 m down to 10 cm, the ground has its own lattice that belongs to the place and not to the eye. At each point:
+
+1. light, water movement, slope and sand are read;
+2. every kind gets a score from its liking for those, times its own patches;
+3. one is drawn; it needs room, but may lean over its neighbour, and small ones may live under tables.
+
+**One field, four forms**, picked by size on screen with one knob: every cup a shape; fewer sides; cups as relief; a few hundred triangles. Below that a colony is a share of ground (`cover`), with colour, height and roughness. Tests hold that the near and far forms have the same share of coral to within 0.10, and that the same colonies stand there from another eye.
+
+## 7. The water we used, and how to change it
+
+`living-ground/draw/src/sea.rs`. Absorption and scattering come from the shared `planet-water` crate. Ours: a wave field that repeats every 16 m, light nets on level sheets, a closed form for light scattered many times, bubbles near the crest, a flat mean surface. To join `cloud/underwater`, replace four functions: `beam` (sun at a point), `glow` (light from the water along a ray), `open` (surface from below) and `froth`. Materials and shapes stay.
+
+## 8. Cost
+
+BUDGET
+
+## 9. What we must build
+
+| Piece | Exists | Missing | Inputs, seed | Cost | Needed at | Depends on | Cheapest | Better |
+|---|---|---|---|---|---|---|---|---|
+| Colony shapes | `coral.ts`, `soft.ts`, `weed.ts` | port to the engine's worker | kind, light, flow, seed | 0.1 to 9 s a shape on one core, once | near | shape store | 1 shape a kind | several, by place |
+| Cups as relief | `sea.rs`, skin 4 | WGSL port | cup width | about 27 cell tests a pixel | 1 to 20 m | material record | stored tile of cups | as now |
+| Hiding | nothing | depth pyramid test | last frame | one read a colony | all | plant pass | tiles | each colony |
+| Far cover | `cover`, `chart` | link to planet maps of depth, warmth and waves | sea maps | one read | over 100 m | `planet-land`, `planet-ocean` | one colour | shares and roughness |
+| Pigment light | 16 bands on the CPU | table by band set and depth | pigments | one read | all | star list, water | 3 bands | 16 |
+| Glow | exact in the reference | one term: light in the blue, times share | protein | one multiply | near | light at the point | none | with bounced light |
+| Schools | `school` on the CPU | compute pass, or paths made ahead | seed, goal | about 30 neighbours a fish | under 60 m | bed height | fixed paths | live |
+| Sway | poses | vertex bend | swell | one cosine set a vertex | near | shared waves | one train | three |
+
+**Build order:** far cover, colony shapes with levels, relief cups, hiding, sway, fish, glow.
+
+## 10. Rounds
+
+ROUNDS
+
+## 11. What still gives each picture away
+
+GIVEAWAY
+
+## 12. Tests and tools
+
+20 tests: `node --test tests/*.test.ts` in `reef-life/` (Node 22.18 or later, no packages), and 3 in Rust: `cargo test --release` in `living-ground/draw/`.
+
+```
+(cd ../living-ground/draw && cargo build --release)
+node run.ts OUT garden-2m                      # any view of views.ts and scenes.ts; key=value overrides
+node clip.ts OUT surge 48                      # or kelp, school, rise
+node budget.ts garden close                    # counts at 3024 x 1890
+```
+
+Grown shapes are kept in `out/cache` (or `REEF_CACHE`) and can be thrown away. The first run of a reef view takes minutes; later runs take well under one before drawing.
+
+## Downloads to ask for
+
+- Hochberg, Atkinson and Andrefouet 2003, reflectance of 12 kinds of reef bottom: it would replace most PRIOR pigments.
+- Access to `pmc.ncbi.nlm.nih.gov`, `peerj.com`, `frontiersin.org`, `arxiv.org` and `upload.wikimedia.org`, to read the papers in full and to put real photographs beside ours.

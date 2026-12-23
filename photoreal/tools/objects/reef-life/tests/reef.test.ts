@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Mesh, Rand, Scene, type V3, cross, dot, len, sub } from '../../living-ground/kit.ts';
+import { Mesh, Rand, Scene, type V3, at, cross, dot, len, sub } from '../../living-ground/kit.ts';
 import { CORALS, colony, flesh, grow, shaped } from '../coral.ts';
 import { SOFT } from '../soft.ts';
 import '../weed.ts';
 import { FLUO, LAM, PIG, reflectance } from '../stuff.ts';
 import { shift, speed, sway, waveNumber } from '../surge.ts';
 import { FISH, fish, outline, school } from '../swim.ts';
+import { growOne } from '../nursery.ts';
 import { builders } from '../other.ts';
 const mean = (s: number[], a: number, b: number) => { const v = s.filter((_, i) => LAM[i]! >= a && LAM[i]! <= b); return v.reduce((x, y) => x + y, 0) / v.length; }, swell = { H: 1.3, T: 8, to: 0, bed: 12 };
 const volume = (m: Mesh) => { let v = 0; for (let i = 0; i < m.nt; i++) { const [a, b, c] = [0, 1, 2].map(k => m.at(m.f.a[3 * i + k]!)) as [V3, V3, V3]; v += dot(a, cross(b, c)) / 6; } return v; };
@@ -24,3 +25,4 @@ test('every soft kind can be made at every level', () => { for (const s of Objec
 test('fish: body swing as measured at the tail, and far ones cost little', () => { const sc = new Scene(), f = FISH.jack!, y = (ph: number) => { const m = fish(sc, f, 1, ph, 2); let b = 9, v = 0; for (let i = 0; i < m.nv; i++) if (m.p.a[3 * i]! < b) { b = m.p.a[3 * i]!; v = m.p.a[3 * i + 1]!; } return v; }, all = [0, 1, 2, 3, 4, 5, 6, 7].map(i => y(i / 8)), sweep = Math.max(...all) - Math.min(...all); assert.ok(sweep > 0.12 && sweep < 0.24, `${sweep}`); assert.ok(fish(sc, f, 1, 0, 3).nt < 260); assert.ok(outline(f, 0.38) > outline(f, 0.95)); });
 test('a school lines up and keeps about one length apart', () => { const S = school(150, 0.2, { at: [0, 0, -5], spread: [1, 1, 0.5], head: [1, 0, 0], seconds: 12, seed: 2 })[0]!; const m = S.reduce((a, s) => [a[0]! + s.d[0], a[1]! + s.d[1], a[2]! + s.d[2]], [0, 0, 0]); assert.ok(Math.hypot(...m) / 150 > 0.75); const d = S.map(s => Math.min(...S.filter(q => q !== s).map(q => len(sub(q.p, s.p)))) / 0.2).sort((a, b) => a - b); assert.ok(d[75]! > 0.5 && d[75]! < 1.8, `${d[75]}`); assert.ok(d[3]! > 0.2, `${d[3]}`); });
 test('no life where a world has none', () => { assert.equal(builders({ star: 3200, gravity: 1, seed: 1 }).length, 0); const a = builders({ life: true, star: 3200, gravity: 1, seed: 1 }); assert.equal(a.length, 6); const sc = new Scene(); assert.ok(colony(sc, a[0]!, 1, 0.3, undefined, 2).tris > 50); });
+test('far forms keep outline and tone at a small part of the cost', () => { for (const k of ['corymb', 'boulder', 'staghorn', 'sea-fan']) { const see = (f: number) => { const sc = new Scene(), c = growOne(sc, { kind: k, seed: 4, size: 0.3, fine: f, env: { light: 0.4, flow: 0.5 } }), g = new Uint8Array(400); let p = 0, a = 0; for (const q of c.parts) { const m = sc.mesh[q.mesh!]!; for (let i = 0; i < m.nt; i++) for (let j = 0; j < 12; j++) { const u = Math.sqrt((j * 0.618) % 1), v = (j * 0.755) % 1, w = [1 - u, u * (1 - v), u * v], P = [0, 0, 0]; for (let c = 0; c < 3; c++) { const e = at(q.m, m.at(m.f.a[3 * i + c]!)); for (let z = 0; z < 3; z++) P[z]! += w[c]! * e[z]!; } const x = Math.floor((P[0]! / 0.4 + 0.5) * 20), z = Math.floor(P[2]! / 0.4 * 20); if (x >= 0 && z >= 0 && x < 20 && z < 20) g[x * 20 + z] = 1; } for (let i = 0; i < m.nv; i++) { p += m.c.a[3 * i]! * (q.tint?.[0] ?? 1); a++; } } return [g.reduce((x, y) => x + y, 0), p / a, c.tris]; }, near = see(2), far = see(4); assert.ok(Math.abs(far[0]! / near[0]! - 1) < 0.25, `${k} outline ${near} ${far}`); assert.ok(Math.abs(far[1]! / near[1]! - 1) < 0.25, `${k} tone ${near} ${far}`); assert.ok(far[2]! < 1500, `${k} ${far[2]}`); } });

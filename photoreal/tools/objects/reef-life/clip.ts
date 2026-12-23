@@ -1,0 +1,9 @@
+// Clips: node clip.ts OUT surge|school|kelp|rise [frames] [key=value ...]. Frames are drawn one by one from the same rules at a later time; nothing is remembered between them.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { write } from './stuff.ts';
+import { type View } from './views.ts';
+import { kelpWood, rise, seagrass, shoal } from './scenes.ts';
+const [out, name, n0] = [process.argv[2]!, process.argv[3]!, +(process.argv[4] ?? 48)], over = process.argv.slice(5).map(x => x.split('=')), make: Record<string, (t: number, u: number) => Promise<View>> = { surge: t => seagrass(t), kelp: t => kelpWood(t), school: t => shoal(t), rise: (_, u) => rise(u) }, fps = 12, here = import.meta.dirname; mkdirSync(`${out}/${name}`, { recursive: true });
+for (let i = 0; i < n0; i++) { const t = i / fps, r = await make[name]!(t, i / Math.max(1, n0 - 1)), b = `${out}/${name}/${String(i).padStart(3, '0')}`, k: Record<string, string> = Object.fromEntries(Object.entries({ ...r.view, time: t, size: [960, 600], spp: 8, ...(name === 'rise' ? {} : { stops: 0 }) }).map(([a, v]) => [a, Array.isArray(v) ? v.join(' ') : String(v)])); for (const [a, v] of over) k[a!] = v!.replace(/[x,]/g, ' '); write(r.scene, `${b}.scene`); writeFileSync(`${b}.view`, Object.entries(k).map(([a, v]) => `${a} ${v}`).join('\n')); execFileSync(`${here}/../living-ground/draw/target/release/living-draw`, [`${b}.scene`, `${b}.view`, `${b}.raw`]); rmSync(`${b}.scene`); execFileSync('python3', [`${here}/develop.py`, `${b}.raw`, `${b}.png`, k.stops ?? '0', k.white ?? '0.6', k.lift ?? '0.15', '1', `${out}/${name}/meter.txt`]); console.log(name, i); }
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', `${out}/${name}/%03d.png`, '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', `${out}/${name}.mp4`]);
