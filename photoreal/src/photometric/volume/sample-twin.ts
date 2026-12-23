@@ -364,14 +364,12 @@ export class VtTwin {
     }
     return VT_NONE;
   }
-  fetchDust(n: number, pl: V3): { c0: V4; c1: V4; c2: V4 } {
+  fetchDust(n: number, pl: V3): number {
     const o = this.dustOwner(n);
-    if (o === VT_NONE) return { c0: [0, 0, 0, 0], c1: [0, 0, 0, 0], c2: [0, 1, 0, 0] };
+    if (o === VT_NONE) return 0;
     const uvw = this.uvw(this.nodeW(o, VtNodeWord.dust), o, pl, this.atlasDims(1), 18, 16, 6);
     u32v[0] = this.nodeW(o, VtNodeWord.scaleDust); const s = f32v[0]!;
-    const ju = this.row(this.sysRow + 14)[1];
-    const c1 = this.atlas(1, uvw);
-    return { c0: [0, 0, 0, 0], c1: [c1[0] * s, c1[1] * s, c1[2] * s * ju, c1[3] * s * ju], c2: this.atlas(2, uvw) };
+    return this.atlas(1, uvw)[0] * s;
   }
   fetchLight(n0: number, pl: V3): number[] {
     let n = n0, o = VT_NONE;
@@ -503,13 +501,11 @@ export class VtTwin {
       const up = this.parent(n);
       const w = this.level(n) === lv && up !== VT_NO_PARENT && lev < this.maxLevel(sys) ? 1 - (lev - lv) : 0;
       if (mask & (VT_DUST | VT_NEB)) {
-        let b = this.fetchDust(n, pl);
+        let haloC1 = this.fetchDust(n, pl);
         if (w > 0) {
-          const a = this.fetchDust(up, pl);
-          const m4 = (u: V4, v: V4) => u.map((q, i) => mix(q, v[i]!, w)) as V4;
-          b = { c0: m4(b.c0, a.c0), c1: m4(b.c1, a.c1), c2: m4(b.c2, a.c2) };
+          haloC1 = mix(haloC1, this.fetchDust(up, pl), w);
         }
-        const hs = this.heights(pl), gd = this.gasDirect(sys, pl, fpl), m = 1, d = gd.d;
+        const hs = this.heights(pl), gd = this.gasDirect(sys, pl, fpl), d = gd.d;
         const h = hs.h;
         const cav = this.cavity(s.node[k]!, pl);
         let phi = 1, detail = 1;
@@ -523,13 +519,12 @@ export class VtTwin {
           const layer = cav.blend > 0 ? VtTwin.solarLayer(cav, pl[2], hs.h[3]) : [0, 0, 0, 0];
           kap.forEach((v, i) => { x.kappa[i] = x.kappa[i]! + (v * phi * (1 - cav.blend) + layer[i]! * detail) * cav.f * lw; });
           x.kappaClumped += gd.clumped * VtTwin.sech2(d, h[0]) * phi * (1 - cav.blend) * cav.f * lw;
-          x.kappaHalo += b.c1[1] * this.haloProfile(pl) * this.haloInside(pl) * lw;  // the halo is outside the disc ISM the cavity evacuates
+          x.kappaHalo += haloC1 * this.haloProfile(pl) * this.haloInside(pl) * lw;  // the halo is outside the disc ISM the cavity evacuates
         }
         if (mask & VT_NEB) {
           const l3 = lw ** 3;
           x.neb[0] += gd.young * VtTwin.gauss(d, h[0]) * l3;
-          x.neb[1] += gd.young * VtTwin.expp(d, hs.dig * m) * l3;
-          if (k === 0) { x.neb[2] = b.c2[3]; x.neb[3] = b.c2[2]; }
+          x.neb[1] += gd.young * VtTwin.expp(d, hs.dig) * l3;
         }
       }
       if ((mask & VT_LIGHT) && k === 0) {
@@ -625,6 +620,37 @@ export class VtTwin {
     return hits.sort((a, b) => a.t - b.t);
   }
 
+  /** vt_profile_at: fraction from a to b (heights in scale heights) below which a share j of the integral of exp(-|x|) lies. */
+  static profileAt(a: number, b: number, j: number): number {
+    const x = Math.abs(b - a);
+    if (x < 1e-3) return j;
+    if (a * b >= 0) {
+      const fromA = Math.abs(a) <= Math.abs(b), k = fromA ? j : 1 - j;
+      const u = clamp(-Math.log(Math.max(1 - k * (1 - Math.exp(-x)), 1e-30)) / x, 0, 1);
+      return fromA ? u : 1 - u;
+    }
+    const wa = 1 - Math.exp(-Math.abs(a)), y = j * (wa + 1 - Math.exp(-Math.abs(b))) - wa;
+    return clamp((Math.abs(a) - Math.sign(y) * Math.log(Math.max(1 - Math.abs(y), 1e-30))) / x, 0, 1);
+  }
+
+  /** vt_sheet_at: heights where the step comes nearest to the sheet, and the point that stands for its dust. */
+  private sheetAt(pa: V3, pb: V3, da: number, db: number, jitter: number) {
+    const dd = db - da, w = this.row(this.sysRow + 13)[3];
+    const near = clamp(0.5 - 0.5 * (da + db) * dd / (dd * dd + w * w), 0, 1);
+    const hs = this.heights(pa.map((v, i) => mix(v, pb[i]!, near)) as V3), k = 1.813799364 / hs.h[2];
+    return { hs, s: VtTwin.profileAt(da * k, db * k, jitter) };
+  }
+
+  /** vt_halo_mean_exp: mean of haloProfile between heights za and zb. */
+  private haloMeanExp(za: number, zb: number): number {
+    const r = this.row(this.sysRow + 15);
+    if (r[2] <= 0) return 1;
+    const phi1 = (x: number) => x < 1e-3 ? 1 - x * (0.5 - x / 6) : (1 - Math.exp(-x)) / x;
+    const a = (za - r[1]) / r[2], b = (zb - r[1]) / r[2], dz = Math.abs(b - a), aa = Math.abs(a), bb = Math.abs(b);
+    if (dz < 1e-5) return Math.exp(-0.5 * Math.abs(a + b));
+    return a * b < 0 ? (aa * phi1(aa) + bb * phi1(bb)) / dz : Math.exp(-Math.min(aa, bb)) * phi1(dz);
+  }
+
   vtSheetColumn(s: VtSpan, ray: VtRay, ta: number, tb: number): V4 {
     const col: V4 = [0, 0, 0, 0];
     for (let k = 0; k < s.n; k++) {
@@ -634,12 +660,10 @@ export class VtTwin {
       const at = (t: number) => ol.map((x, i) => x + dl[i]! * t) as V3;
       const tm = 0.5 * (ta + tb), pm = at(tm);
       const fpl = Math.max(ray.fp0 + ray.fpRate * tm, this.tree.frame.pix[1]) * lw;
-      const n = this.locate(sys, s.node[k]!, pm, Math.floor(this.vtLevel(fpl, sys)));
-      if (n === VT_NONE) continue;
-      const b = this.fetchDust(n, pm), gm = this.gasDirect(sys, pm, fpl);
       const da = this.gasDirect(sys, at(ta), fpl).d, db = this.gasDirect(sys, at(tb), fpl).d;
+      const sh = this.sheetAt(at(ta), at(tb), da, db, ray.jitter), hs = sh.hs, h = hs.h;
+      const gm = this.gasDirect(sys, at(mix(ta, tb, sh.s)), fpl);
       const len = (tb - ta) * Math.hypot(...dl);
-      const hs = this.heights(pm), h = hs.h;
       const cv = this.cavity(s.node[k]!, pm), cav = cv.f;
       const dd = db - da;
       let f: V4;
@@ -663,8 +687,13 @@ export class VtTwin {
       col[1] += (gm.a[1] * f[1] * wm + lay[1]) * cav;
       col[2] += (gm.a[2] * f[2] * wm + lay[2]) * cav;
       const hc = this.haloChord(ol, dl), ha = Math.max(ta, hc[0]), hb = Math.min(tb, hc[1]);
-      const hp = hb > ha ? (this.haloProfile(at(ha)) + 4 * this.haloProfile(at(0.5 * (ha + hb))) + this.haloProfile(at(hb))) * (hb - ha) / (tb - ta) : 0;
-      col[3] += (gm.a[3] * f[3] * wm + lay[3]) * cav + b.c1[1] * len * hp / 6;
+      col[3] += (gm.a[3] * f[3] * wm + lay[3]) * cav;
+      if (hb > ha) {
+        const za = at(ha)[2], zb = at(hb)[2], r = this.row(this.sysRow + 15);
+        const th = mix(ha, hb, r[2] > 0 ? VtTwin.profileAt((za - r[1]) / r[2], (zb - r[1]) / r[2], ray.jitter) : ray.jitter);
+        const n = this.locate(sys, s.node[k]!, at(th), Math.floor(this.vtLevel(fpl, sys)));
+        if (n !== VT_NONE) col[3] += this.fetchDust(n, at(th)) * this.haloMeanExp(za, zb) * (hb - ha) * Math.hypot(...dl);
+      }
     }
     return col;
   }

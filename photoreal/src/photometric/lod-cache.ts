@@ -991,6 +991,9 @@ export class FourArySplatHierarchy {
       }
     };
 
+    // Out of view, a brick is not split but keeps its weight: the smooth starlight is normalised by the sum
+    // over the whole catalogue (stellar-spectra.wgsl) and must not change as the camera turns. Drawing culls by itself.
+    const keep = (br: { indices: ArrayLike<number> }): void => { for (let k = 0; k < br.indices.length; k++) lodWeightsOut[br.indices[k]!] = 1; };
     let subdivCount = 0;
 
     for (let brickIdx = 0; brickIdx < this.bricks.length; brickIdx++) {
@@ -1036,6 +1039,7 @@ export class FourArySplatHierarchy {
 
       if (!anyInFront) {
         culledBricks++;
+        keep(br);
         if (collectDebug) {
           dbgBricks.push({
             minX: br.minX,
@@ -1063,6 +1067,7 @@ export class FourArySplatHierarchy {
         (sMaxX + pad < 0 || sMinX - pad > cam.width || sMaxY + pad < 0 || sMinY - pad > cam.height)
       ) {
         culledBricks++;
+        keep(br);
         if (collectDebug) {
           dbgBricks.push({
             minX: br.minX,
