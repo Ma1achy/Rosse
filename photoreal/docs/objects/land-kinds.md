@@ -1,4 +1,4 @@
-# Land kinds: materials, hot springs, forty lands and the biome table
+# Land kinds: materials, hot springs, new lands and the biome table
 
 23 Dec 2026. Job `land-kinds`. Code: `photoreal/tools/objects/land-kinds/`, tests in its `tests/` (19, all pass, 3 s). Pictures: branch `cloud/land-kinds-images`. Read `terrain-shared.md` first.
 
@@ -7,7 +7,7 @@
 - The hot spring is rebuilt from causes: water cools as it runs off, each living mat holds its own range of temperature, and the pool's colour comes from water absorption over a real funnel, a pale shelf and yellow walls. Nothing is a painted ring.
 - There is now one material system. A rock is a record: minerals, crystals, breaks, beds, holes, coats. One routine turns the record into height, colour and gloss from kilometres to a tenth of a millimetre.
 - Ground is made in nested tiles. The material is asked again at every pixel at the pixel's own size, so nothing is a stretched or blurred picture.
-- 24 lands on Earth-like worlds and 13 on other worlds, 6 kinds of hot-water ground, 16 material close-ups under two suns, 25 biomes on Earth-like worlds and 15 on others.
+- 21 lands on Earth-like worlds and 13 on other worlds, one mountain range that shows many biomes, 6 kinds of hot-water ground, 16 material close-ups under two suns, 25 biomes on Earth-like worlds and 15 on others.
 - **No photograph and no full paper could be opened.** The network allows search only. Shapes were judged against search summaries and memory. The side-by-side comparison that LOOK.md asks for is still owed.
 - Nothing here has run on a graphics card. Costs are counts, or seconds on a shared 4-core machine.
 
@@ -20,7 +20,7 @@ Up to 17 square tiles stand round the viewer, each twice as wide as the last wit
 1. **Broad shape**: the land gives its height without fine relief.
 2. **Material relief**: the material adds its own height along the ground's normal. It now knows slope, hollows and the steepest rise nearby, read from pass 1 at any distance. That is how scree lies under cliffs, sand lies in hollows and soil lies on flats.
 3. **Edges**: the outer 6 % of a tile goes over into the next, so there is no step (DERIVED, test: under 12 mm at 5 cm cells).
-4. **Highest points** of blocks of 8 and 64 cells, so rays skip empty air. 25 to 60 steps a ray.
+4. **Highest points** of blocks of 8 and 64 cells, so rays skip empty air. At 1600 px a view or sun ray takes 50 to 140 steps (median 58).
 5. **Open sky**: eight horizons per second cell, near and far. It replaces random sampling for the light of the sky, so shade has no noise.
 
 At a hit the material is asked again for colour, gloss and slope at the pixel's size. On walls the last stretch of the ray is walked against the material in space, so patterns are not drawn out down a face (DERIVED, test: a rock changes as fast up a wall as along it).
@@ -69,18 +69,18 @@ Shapes are functions of place and seed. Six use a map worn by the river law of `
 | Tidal flat | creeks at five sizes joining the next larger | good | some creeks close into rings |
 | String bog | ridges 2 to 3 m wide, under 1 m high, across the slope (SEARCH) | good | bushes too plain |
 | Cenote | shaft 60 m wide, water 14 m down, over 25 m deep (SEARCH) | good | crowns are lumps |
-| Mud volcanoes | cones under 3 m (SEARCH) | good | mouths small |
+| Mud volcanoes | cones under 3 m (SEARCH) | good | hill behind is bare |
 | Dry valley | trough with hanging ice, frost polygons | good | glaciers lack crevasses |
 | Stone circles | rings 3 to 5 m wide, to 0.5 m high (PRIOR; Kessler and Werner 2003, SEARCH) | good | rings touch everywhere |
 | Moraine and kettle lakes | buried ice leaves round ponds | good | one water level |
 | Column coast | columns 0.5 m wide, stepped tops | good | sides streaked by lichen colour |
 | Chalk coast | arch, stacks, flint lines | good | no surf |
-| Slot canyon | 0.5 to 3 m wide, light traced between walls | first | noisy; no clear sun shaft |
+| Slot canyon | 0.5 to 3 m wide, light traced between walls | good | no sun shaft; mouth of the canyon is a plain slot |
 | Inselbergs | domes over 30 m high, hundreds wide (SEARCH) | good | trees are lumps |
 | Toadstools | hard blocks shelter soft clay | good | necks too smooth in shade |
-| Tafoni | hollows 0.2 to 1.5 m wide | first | hollows have flat faces |
+| Tafoni | hollows 0.2 to 1.5 m wide | good | lit from one side only; dear to draw |
 | Star dunes | arms at 32 to 33 degrees, 95 to 185 m high | good | plain sand far off |
-| Fairy circles | 2 to 12 m wide, evenly spread (SEARCH) | good | grass is dots |
+| Fairy circles | 2 to 12 m wide, evenly spread (SEARCH) | good | grass tufts too alike |
 | Salt flat | polygons 1.7 m wide (SEARCH, Lasser 2023) | good | |
 | Desert pavement | one layer of varnished stones on dust | good | |
 | Painted hills | tilted beds, seven clays | good | |
@@ -92,14 +92,14 @@ Shapes are functions of place and seed. Six use a map worn by the river law of `
 | Titan, ground and valleys | round ice cobbles; worn valleys with dark beds | good | valley threads one cell wide |
 | Triton | dimples 30 to 40 km wide, 47 km apart (SEARCH, Schenk and Jackson) | first | dimples hard to read |
 | Pluto, cells and blades | cells 24 km wide; blades 3.6 km apart, 430 m high (PRIOR) | good, first | |
-| Venus, tesserae and domes | crossed folds; domes 25 km wide, 750 m high (SEARCH) | good | little contrast in the haze |
+| Venus, tesserae and domes | crossed folds; domes 25 km wide, 750 m high (SEARCH) | good | haze and the 16 % beam are OURS, chosen so that relief can be read |
 | Mars, polar layers | 4 to 34 m layers | good | |
 | Mars, spiders | webs tens to hundreds of metres wide (SEARCH) | first | arms too even |
 | Mars, chaos | blocks about 4 km wide | good | walls bare |
 
 "Good" means we would name it at a glance. No outsider has judged any, and none is called finished.
 
-New against the older documents: 20 of the Earth-like ones. Salt flat, moraine lakes, star dunes and sea stacks were there and are redone. The off-Earth kinds all had first versions elsewhere except the Venus and Titan ground views; ours use the shared materials.
+New against the older documents, 15: limestone pavement, table mountain, tidal flat, string bog, cenote, mud volcanoes, dry valley, stone circles, slot canyon, inselbergs, toadstools, tafoni, fairy circles, desert pavement, gypsum dunes. The other six (salt flat, moraine lakes, star dunes, column coast, chalk coast, painted hills) had a relative there and are redone with the shared materials. The off-Earth kinds mostly had first versions elsewhere too; the Titan ground view and Mars's chaos and layered trough are new as views.
 
 ## 5. Biomes (`biomes.ts`)
 
@@ -114,7 +114,18 @@ Each biome is a soft box in temperature, dryness, season, standing water, slope,
 
 ## 6. Cost
 
-COSTTABLE
+Measured here: 4 shared cores, software only, 1600 x 900, 3 samples a pixel, 79 pictures. Not a target machine.
+
+| Item | Cost |
+|---|---|
+| A whole picture | median 38 s; half of them 20 to 60 s. Slot canyon 742 s and tafoni 525 s, because light is traced between their walls |
+| Making all tiles (1536 cells a side, 7 to 17 tiles) | median 12 s, highest 34 s |
+| Solved maps | 4 to 8 s, seven views |
+| Ray steps | median 58 a ray, each one height read |
+| Noise values a picture sample, tiles not counted | median 72; springs 180 to 260; chalk coast 800, because the arch is asked at every step |
+| Cell searches a sample | median 7.5 |
+
+Gains found by measuring: computing tile sizes once rather than by powers at every read halved the time; steam as a grid in place of noise along each ray took the spring from minutes to seconds at preview size; water levels kept in the tiles took the lime steps from over 20 s to 12 s. **A fault to remember:** rock records written inside a call were kept for ever by the colour cache and used up all memory. Records must be constants; the cache now stops with an error if they are not.
 
 **For the live renderer** (counts, no timings): the coarse tiles are functions of place and seed, so they are made in the background as `planet-speed` does. Tiles with cells under about 5 cm are the live part: they move with the viewer and only new rows are made.
 
@@ -145,11 +156,27 @@ Build order: pattern library with a number-for-number test against `lib.ts`; til
 
 ## 8. Rounds
 
-ROUNDS
+1. **First pictures.** Faults: blobs for snow, sand ripples lost in grain, spring filled from edge to edge with pure colours, steam a flat veil, terraces like cut paper, stone sides streaked, Venus and Titan green in the haze.
+2. **Causes.** Mats by temperature with braids run from the pool's edge; lit steam; walls asked in space; one fixed axis along walls (a turning axis streaked them); haze colour by one matrix; water levels in tiles.
+3. **Full size.** Faults: spring horizon ruler-straight, mats in dots from the air, hot terraces spiky and colourless, cloud hiding the table mountain, mud flows corrugated, summits smooth curtains, Pluto's sky far too bright, fairy circles faint, snow and salt burnt out under a high sun, ice without blue.
+4. **Last.** Wooded hills round the basin, mats in belts, stained terraces with dark pools, thinner cloud, mouths on the mud cones, thin haze over Pluto's real horizon, turf that fades with distance, blue bands in ice, stronger ripples, white grounds exposed at 0.74 of the shared rule (a photographer would stop down too; the shared rule in `exposure.ts` is unchanged).
+
+Small copies of every round are in `rounds/` on the images branch.
 
 ## 9. What still gives it away
 
-GIVEAWAY
+1. **Plants.** Trees are lumps, grass is tufts of one kind, the forest has no single crowns. This is the first thing seen in the savanna, bog, cenote and table mountain.
+2. **High crags** in the biome range and behind the moraine: steep walls with little structure at 50 to 500 m, still like curtains.
+3. **Spring mats up close** look like torn leaf rather than wet, smooth, slimy sheets; standing films of water a few millimetres deep are only a gloss, not a surface.
+4. **Lime steps**: walls are too sharp at the crest and pools too often shaped like a wedge; real lips are round and level.
+5. **Water**: no surf on the chalk and column coasts; waves have one pattern.
+6. **Geyser**: the column is steam with a dense core; no drops, no falling water.
+7. **Spires** of ice rock on Pluto are too alike, and Io's plains have contour-like steps. Both come from one cell or step size.
+8. **Borders of biomes** are natural in outline but change colour within a few metres; real ones also change in height and spacing of plants.
+9. **Sun side**: light thrown back from nearby ground is one colour for a whole view, except in the slot canyon and the tafoni.
+10. **Colours typed from memory.** Every mineral and mat needs a measured spectrum.
+
+Not done: Pamukkale-like pools full to the lip in one level sheet, rift valley, coral atoll, pingos, drumlins, singing dunes, sulphur lakes, Europa's broken ice (all but singing dunes and sulphur lakes have a version in the older documents); clips of steam and geyser; linear float copies; side-by-side with photographs; the biome table wired into the planet's own land maps; anything in WGSL.
 
 ## 10. Not opened, and downloads to ask for
 
