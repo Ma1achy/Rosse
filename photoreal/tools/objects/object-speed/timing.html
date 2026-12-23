@@ -1,36 +1,80 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Object march timing</title>
-<style>body{font:15px/1.5 system-ui;margin:2rem auto;max-width:62rem;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{padding:.25rem .6rem;text-align:right;border-bottom:1px solid #8884}td:first-child,th:first-child{text-align:left}pre{white-space:pre-wrap;user-select:all}</style>
-<h1>Object march: time on this graphics card</h1><p id="say">Loading.</p><table id="t"></table><h2>To paste back</h2><pre id="out"></pre>
+<style>body{font:15px/1.5 system-ui;margin:2rem auto;max-width:70rem;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{padding:.2rem .5rem;text-align:right;border-bottom:1px solid #8884}td:nth-child(-n+2),th:nth-child(-n+2){text-align:left}pre{white-space:pre-wrap;user-select:all}canvas{width:100%;background:#000}</style>
+<h1>Object march: time on this graphics card</h1><p id="say">Loading.</p>
+<p><a href="?">Times of each pass</a> · <a href="?mode=fps">Frames a second</a> · <a href="?set=default">Default setting only</a> · <a href="?mode=look">Look at it</a></p>
+<canvas id="c" hidden></canvas><table id="t"></table><h2>To paste back</h2><pre id="out"></pre>
+<details><summary>What can be put in the address</summary><pre>
+mode=time   every pass on the card's own clock, one frame at a time (as given)
+mode=fps    draws to the screen as fast as the browser asks, never waits for the card: seconds=3 a row
+mode=look   one object for ever: only=lit&amp;set=default
+only=       disc, lit, jet, remnant, hole, small (several with commas); sizes=0 leaves the smaller sizes out
+set=        one, quality, default, cheap (several with commas)
+block=4x2 step=1 cut=.004 kappa=.5 keep=0   replace the setting's own value
+every=4                                     frames between two makings of a disc's flow map (time shows the mean of all frames)
+w=3024 h=1890 n=24                          size, frames a row</pre></details>
 <script type="module">
 import * as O from './objects.js';
-const q = new URLSearchParams(location.search), W = +(q.get('w') ?? 3024), H = +(q.get('h') ?? 1890), N = +(q.get('n') ?? 24), say = s => { document.querySelector('#say').textContent = s; console.log('say ' + s); }, rows = [];
-const C = O.LINES, SHELL = [[.8, .05, .1], [.03, .5, .3]];
+const q = new URLSearchParams(location.search), num = (k, v) => +(q.get(k) ?? v), W = num('w', 3024), H = num('h', 1890), N = num('n', 24), MODE = q.get('mode') ?? 'time', $ = s => document.querySelector(s), say = s => { $('#say').textContent = s; console.log('say ' + s); }, rows = [], has = (k, x) => !q.get(k) || q.get(k).split(',').includes(x);
+// Rays: pixels a ray serves; step: factor on the length of steps; cut: what still shows when a ray stops; kappa: how far an old value may lie outside its neighbours.
+const SETS = { before: { old: true }, one: { block: [1, 1], reuse: false }, quality: { block: [2, 2], step: .7 }, default: { block: [4, 2] }, cheap: { block: [4, 4], step: 1.5, cut: .01 } };
+for (const s of Object.values(SETS)) { if (q.get('block')) s.block = q.get('block').split('x').map(Number); for (const k of ['step', 'cut', 'kappa', 'keep']) if (q.get(k)) s[k] = +q.get(k); }
+const C = O.LINES, SHELL = [[.8, .05, .1], [.03, .5, .3]], PASS = ['flow', 'rays', 'fill', 'portraits', 'cards'];
 try {
-  const d = await O.device(), info = d.name_ || 'unnamed card'; say(info);
-  const make = o => O.Objects.make(d, './', { shells: ['data/shell0.bin'], ...o }), S = await make({ discs: ['disc'] }), Q = await make({ discs: ['hole'], jet: false, shells: [] });
-  const qs = d.time && d.createQuerySet({ type: 'timestamp', count: 4 }), rb = qs && d.createBuffer({ size: 64, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
-  // One frame: the flow maps where a disc moves, then the march. Two passes, each with its own clock.
-  const frame = async (o, disc, t) => {
-    const e = d.createCommandEncoder(), at = k => qs ? { timestampWrites: { querySet: qs, beginningOfPassWriteIndex: k, endOfPassWriteIndex: k + 1 } } : {}; if (disc) for (const x of o.discs) o.turn(x, t);
-    let p = e.beginComputePass(at(0)); if (disc) for (const x of o.discs) o.bakeFlow(p, x); p.end(); p = e.beginComputePass(at(2)); o.march(p); p.end(); let r;
-    if (qs) { r = d.createBuffer({ size: 32, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }); e.resolveQuerySet(qs, 0, 4, rb, 0); e.copyBufferToBuffer(rb, 0, r, 0, 32); }
-    const t0 = performance.now(); d.queue.submit([e.finish()]); await d.queue.onSubmittedWorkDone(); const wall = performance.now() - t0; if (!qs) return [NaN, wall];
-    await r.mapAsync(GPUMapMode.READ); const v = new BigInt64Array(r.getMappedRange().slice(0)); r.destroy(); return [Number(v[1] - v[0]) / 1e6, Number(v[3] - v[2]) / 1e6];
-  };
-  const mid = a => a.sort((x, y) => x - y)[a.length >> 1], cost = async (name, o, cam, recs, disc) => {
-    const row = [name]; for (const [set, s] of Object.entries({ reference: { step: .5 }, default: {}, cheap: { step: 1.5, cut: .01 } })) { o.view(cam, recs, s); const a = [], b = []; for (let i = 0; i < N + 4; i++) { const [x, y] = await frame(o, disc, .02 * i); if (i > 3) { a.push(x); b.push(y); } } row.push(mid(b)); if (set === 'default') row.bake = disc ? mid(a) : 0; }
-    rows.push(row); document.querySelector('#t').innerHTML = '<tr><th>Object<th>Reference, ms<th>Default, ms<th>Cheap, ms<th>Flow maps, ms' + rows.map(r => `<tr><td>${r[0]}` + [...r.slice(1), r.bake].map(v => `<td>${v.toFixed(2)}`).join('')).join('');
-    document.querySelector('#out').textContent = JSON.stringify({ card: info, clock: qs ? 'timestamps' : 'wall', size: [W, H], frames: N, rows: rows.map(r => ({ name: r[0], reference: +r[1].toFixed(3), default: +r[2].toFixed(3), cheap: +r[3].toFixed(3), flow: +r.bake.toFixed(3) })) }); say(`${info}: ${name} done`);
-  };
-  const D = S.discs[0], dir = [.55, -.75, .35], L = Math.hypot(...dir), cam = (R, px, at = [0, 0, 0]) => { const fov = 40, pix = 2 * Math.tan(fov * Math.PI / 360) / W, z = R / pix / px; return O.camera(dir.map((v, i) => at[i] + v / L * z), at, fov, W, H); };
-  const jet = Math.hypot(...S.jet.cells) / 2, sh = 1.04 * S.shells[0].most, kinds = [['Feeding disc', 1.25 * D.P.rd, () => S.layer(D), true], ['Jet', jet, () => S.bricks({ colours: C }), false], ['Remnant', sh, () => S.sheet(0, { colours: SHELL }), false]];
-  for (const [n, R, rec, disc] of kinds) for (const [w, px] of [['fills the view', W * .5], ['300 px', 150], ['30 px', 15], ['point', 1]]) await cost(`${n}, ${w}`, S, cam(R, px), [rec()], disc);
-  // The view from beside a hole, bent light included, at the full size.
-  { const c = Q.discs[0].cam; await cost('Disc round a black hole, near', Q, { ...c, eye: c.eye, w: W, h: H, pix: c.pix * c.w / W }, [Q.layer(Q.discs[0])], true); }
+  const d = await O.device(), info = d.name_ || 'unnamed card'; say(info); d.lost.then(x => say('Card lost: ' + x.message));
+  const want = k => has('only', k), S = await O.Objects.make(d, './', { discs: ['disc', 'lit'], shells: ['data/shell0.bin'] }), Q = want('hole') ? await O.Objects.make(d, './', { discs: ['hole'], jet: false, shells: [] }) : null; await S.smallPipes();
+  const clock = d.time && MODE === 'time', qs = clock && d.createQuerySet({ type: 'timestamp', count: 10 }), rb = qs && d.createBuffer({ size: 256, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
+  const at = k => clock ? { timestampWrites: { querySet: qs, beginningOfPassWriteIndex: 2 * PASS.indexOf(k), endOfPassWriteIndex: 2 * PASS.indexOf(k) + 1 } } : {}, times = Object.fromEntries(PASS.map(k => [k, at(k)]));
+  // The way to the screen, for the modes that show something.
+  let ctx, show; if (MODE !== 'time') {
+    const c = $('#c'); c.hidden = false; c.width = W; c.height = H; ctx = c.getContext('webgpu'); const format = navigator.gpu.getPreferredCanvasFormat(); ctx.configure({ device: d, format });
+    const m = d.createShaderModule({ code: `@group(0) @binding(0) var a: texture_2d<f32>; @group(0) @binding(1) var b: texture_2d<f32>; @group(0) @binding(2) var<uniform> k: vec4f;
+      @vertex fn v(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0); }
+      @fragment fn f(@builtin(position) p: vec4f) -> @location(0) vec4f { let s = textureLoad(b, vec2i(p.xy), 0); let x = (s.xyz + s.w * textureLoad(a, vec2i(p.xy), 0).xyz) * k.x; return vec4f(pow(1.0 - exp(-x), vec3f(0.4545)), 1.0); }` });
+    const pipe = await d.createRenderPipelineAsync({ layout: 'auto', vertex: { module: m }, fragment: { module: m, targets: [{ format }] } }), u = d.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const clear = d.createTexture({ size: [W, H], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT }); { const e = d.createCommandEncoder(); e.beginRenderPass({ colorAttachments: [{ view: clear.createView(), clearValue: [0, 0, 0, 1], loadOp: 'clear', storeOp: 'store' }] }).end(); d.queue.submit([e.finish()]); }
+    show = (e, big, small, gain) => { d.queue.writeBuffer(u, 0, Float32Array.of(gain, 0, 0, 0)); const p = e.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), clearValue: [0, 0, 0, 1], loadOp: 'clear', storeOp: 'store' }] }); p.setPipeline(pipe); p.setBindGroup(0, d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: (big ?? clear).createView() }, { binding: 1, resource: (small ?? clear).createView() }, { binding: 2, resource: { buffer: u } }] })); p.draw(3); p.end(); };
+  }
+  // A scene: which store of maps, its discs in use, camera and records at frame i. The camera goes round at 6 degrees a second, so that reuse has to work.
+  const D = S.discs[0], L0 = S.discs[1], dir = [.55, -.75, .35], len = Math.hypot(...dir), DT = 2 * Math.PI / (D.P.gm * D.P.rd ** -1.5) / 1200, turn = i => { const a = i * Math.PI / 1800, c = Math.cos(a), s = Math.sin(a); return [(dir[0] * c - dir[1] * s) / len, (dir[0] * s + dir[1] * c) / len, dir[2] / len]; };
+  const cam = (R, px, i) => { const fov = 40, pix = 2 * Math.tan(fov * Math.PI / 360) / W, z = R / pix / px; return O.camera(turn(i).map(v => v * z), [0, 0, 0], fov, W, H); };
+  const jet = Math.hypot(...S.jet.cells) / 2, sh = 1.04 * S.shells[0].most;
+  const kinds = [['disc', 'Feeding disc', 1.25 * D.P.rd, () => S.layer(D, { dt: DT }), [D], 9], ['lit', 'Disc lit from its centre', 1.25 * L0.P.rd, () => S.layer(L0, { dt: DT }), [L0], 2], ['jet', 'Jet', jet, () => S.bricks({ colours: C }), [], 900], ['remnant', 'Remnant', sh, () => S.sheet(0, { colours: SHELL }), [], 900]].filter(k => want(k[0])), scenes = [], small = {};
+  for (const [k, n, R, rec, discs, gain] of kinds) for (const [size, px] of [['fills the view', W * .5], ['300 px', 150], ['30 px', 15], ['point', 1]]) if (px > W / 4 || num('sizes', MODE === 'time' ? 1 : 0)) scenes.push({ name: `${n}, ${size}`, S, discs, gain, cards: px < 20, at: i => [cam(R, px, i), [rec()]] });
+  if (Q) { const h = Q.discs[0], c = h.cam, P = h.P, dt = 2 * Math.PI / (P.gm * (8 * P.M) ** -1.5) / 240; scenes.push({ name: 'Disc round a black hole, near', S: Q, discs: [h], dt, gain: 3, at: () => [{ ...c, w: W, h: H, pix: c.pix * c.w / W }, [Q.layer(h, { dt })]] }); }
   // Hundreds at once: 100 of each kind, 6 to 40 pixels across.
-  { let k = 7; const u = () => (k = k * 16807 % 2147483647) / 2147483647, c = cam(1, 400), pix = c.pix, z = Math.hypot(...c.eye), recs = [];
-    for (let i = 0; i < 300; i++) { const px = 3 + 17 * u() ** 2, R = px * pix * z, x = (u() - .5) * W * .95 * pix * z, y = (u() - .5) * H * .95 * pix * z, at = [0, 1, 2].map(a => x * c.r[a] + y * c.u[a]); recs.push(i % 3 === 0 ? S.layer(D, { at, size: R / 1.25, total: [1, 1, 1], spread: .5 }) : i % 3 === 1 ? S.bricks({ at, size: R / jet, colours: C }) : S.sheet(0, { at, size: R / sh, colours: SHELL })); }
-    await cost('300 small ones together', S, c, recs, true); }
+  if (want('small')) {
+    let k = 7; const u = () => (k = k * 16807 % 2147483647) / 2147483647, c = cam(1, 400, 0), pix = c.pix, z = Math.hypot(...c.eye), recs = [];
+    for (let i = 0; i < 300; i++) { const px = 3 + 17 * u() ** 2, R = px * pix * z, x = (u() - .5) * W * .95 * pix * z, y = (u() - .5) * H * .95 * pix * z, at = [0, 1, 2].map(a => x * c.r[a] + y * c.u[a]); recs.push(i % 3 === 0 ? S.layer(D, { at, size: R / 1.25 / (D.P.rd / D.unit), total: [1, 1, 1], spread: .5 }) : i % 3 === 1 ? S.bricks({ at, size: R / jet, colours: C.map(v => v.map(x => 1500 * x)), tint: [1500, 1500, 1500] }) : S.sheet(0, { at, size: R / sh, colours: SHELL.map(v => v.map(x => 6000 * x)) })); }
+    for (const budget of [0, 2, 8]) scenes.push({ name: `300 small ones, ${budget} new portraits a frame`, S, discs: [D], gain: .4, cards: true, budget, at: () => [c, recs] }); small.recs = recs; small.cam = c;
+  }
+  let clockT = 0; const encode = (s, set, i) => {
+    const o = s.S, e = d.createCommandEncoder(), dt = s.dt ?? DT, [c, recs] = s.at(i); clockT += dt; for (const x of s.discs) o.turn(x, 1e3 * dt + clockT, set.old ? 1 : num('every', 4));
+    const v = { step: set.step ?? 1, cut: set.cut ?? .004, block: set.block ?? [1, 1] }; if (s.discs.some(x => x.due.some(Boolean))) { const p = e.beginComputePass(times.flow); for (const x of s.discs) o.bakeFlow(p, x); p.end(); }
+    if (set.old) { const f = o.few_; o.few_ = null; o.view(c, recs, v); o.few_ = f; const p = e.beginComputePass(times.rays); o.march(p); p.end(); }
+    else if (s.cards) { o.view(c, [], { ...v, extra: recs }); o.plan(c, recs, { budget: i < 12 ? 64 : s.budget ?? 2, every: s.budget ? .02 : 1, turn: s.budget ? .001 : 4, time: i / 60 }); o.small(e, { times }); }
+    else { o.view(c, recs, v); o.few(e, times); } return e;
+  }, start = (s, set) => { const o = s.S; o.sitters?.clear(); if (o.free) o.free = Array.from({ length: 400 }, (_, i) => 399 - i); if (set.old) { o.few_ = null; o.now = o.last = null; for (const t of o.targets ?? []) t.destroy(); o.targets = null; } else { o.out?.destroy(); o.out = null; if (!s.cards) o.begin(W, H, set.block, set); } };
+  const mid = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : 0, sets = Object.entries(SETS).filter(([k]) => q.get('set') ? has('set', k) : MODE === 'fps' ? k !== 'before' : true), table = (head, line) => { $('#t').innerHTML = '<tr>' + head.map(h => `<th>${h}`).join('') + rows.map(r => '<tr>' + line(r).map(x => `<td>${typeof x === 'number' ? x.toFixed(2) : x}`).join('')).join(''); }, paste = () => $('#out').textContent = JSON.stringify({ page: 2, card: info, mode: MODE, clock: clock ? 'timestamps' : 'wall', size: [W, H], frames: N, settings: Object.fromEntries(sets), rows });
+  const jobs = scenes.flatMap(s => (s.cards ? [['cards', {}]] : sets).filter(([k]) => !(k === 'before' && (/300 px/.test(s.name) || d.limits.maxStorageBufferBindingSize < 32 * W * H))).map(([k, set]) => [s, k, set]));
+  if (MODE === 'time') for (const [s, k, set] of jobs) {
+    start(s, set); const got = PASS.map(() => []), wall = [], warm = Math.max(16, 2 * (set.block ? set.block[0] * set.block[1] : 1)) * num('warm', 1);
+    for (let i = 0; i < N + warm; i++) {
+      const e = encode(s, set, i); let r; if (clock) { e.resolveQuerySet(qs, 0, 10, rb, 0); r = d.createBuffer({ size: 80, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }); e.copyBufferToBuffer(rb, 0, r, 0, 80); }
+      const t0 = performance.now(); d.queue.submit([e.finish()]); await d.queue.onSubmittedWorkDone(); if (i >= warm) wall.push(performance.now() - t0);
+      if (r) { await r.mapAsync(GPUMapMode.READ); const v = new BigInt64Array(r.getMappedRange()), on = [s.discs.some(x => x.due.some(Boolean)), !s.cards, !s.cards && !set.old, s.cards && s.S.sittings > 0, !!s.cards]; if (i >= warm) PASS.forEach((_, j) => got[j].push(on[j] ? Number(v[2 * j + 1] - v[2 * j]) / 1e6 : 0)); r.destroy(); }
+    }
+    const p = clock ? got.map((a, j) => j ? mid(a) : a.reduce((x, y) => x + y, 0) / a.length) : PASS.map(() => 0), row = { name: s.name, set: k, all: clock ? p.reduce((a, b) => a + b) : mid(wall), wall: mid(wall), ...Object.fromEntries(PASS.map((n, j) => [n, p[j]])) }; for (const x in row) if (typeof row[x] === 'number') row[x] = +row[x].toFixed(3);
+    rows.push(row); table(['Object', 'Setting', 'All, ms', 'Flow maps', 'Rays', 'Fill', 'Portraits', 'Cards', 'Wall clock'], r => [r.name, r.set, r.all, r.flow, r.rays, r.fill, r.portraits, r.cards, r.wall]); paste(); say(`${info}: ${rows.length} of ${jobs.length} done`);
+  } else {
+    // Never waits for the card: the browser slows its own calls down when the card falls behind, and that is what is measured.
+    const next = () => new Promise(requestAnimationFrame), forever = MODE === 'look';
+    for (const [s, k, set] of forever ? jobs.slice(0, 1) : jobs) {
+      start(s, set); const a = []; let i = 0, last = 0, t0 = 0; const long = 1e3 * num('seconds', 3);
+      for (;;) { const t = await next(); if (i >= 20) { if (!t0) t0 = t; else a.push(t - last); if (!forever && t - t0 > long) break; } last = t; const e = encode(s, set, i++); show(e, s.cards || set.old ? null : s.S.picture, s.cards ? s.S.crowd : null, s.gain); d.queue.submit([e.finish()]); }
+      a.sort((x, y) => x - y); const mean = a.reduce((x, y) => x + y) / a.length, m = mid(a); rows.push({ name: s.name, set: k, fps: +(1000 / mean).toFixed(1), middle: +m.toFixed(2), slow: +a[Math.floor(.95 * (a.length - 1))].toFixed(2), late: +(100 * a.filter(x => x > 1.5 * 1000 / 60).length / a.length).toFixed(1) });
+      table(['Object', 'Setting', 'Frames a second', 'Middle frame, ms', '95 % under, ms', 'Later than 25 ms, %'], r => [r.name, r.set, r.fps, r.middle, r.slow, r.late]); paste(); say(`${info}: ${rows.length} of ${jobs.length} done. The screen's own rate is the ceiling.`); await d.queue.onSubmittedWorkDone();
+    }
+  }
   say(`${info}: finished`); window.done = true;
 } catch (e) { say('Stopped: ' + (e.stack ?? e)); window.done = true; }
 </script>

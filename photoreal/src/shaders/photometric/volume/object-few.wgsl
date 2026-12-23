@@ -3,7 +3,7 @@
 struct OfFrame {
   size: vec2f, turn: u32, turns: u32,                    // pixels of the picture; which pixel of a block, of how many
   block: vec2u, fresh: f32, kappa: f32,                  // fresh 1: nothing of the last frame is of use; how far outside its neighbours an old value may lie
-  eye: vec3f, pix: f32, right: vec3f, still: f32, up: vec3f, keep: f32, fwd: vec3f, edge: f32,   // last frame's camera; share of an old value kept where a ray falls
+  eye: vec3f, pix: f32, right: vec3f, still: f32, up: vec3f, keep: f32, fwd: vec3f, edge: f32,   // last frame's camera; still 1: camera and objects are as they were; keep: share of an old value kept where a ray falls
 }
 @group(1) @binding(0) var<uniform> few: OfFrame;
 @group(1) @binding(1) var<storage, read> of_tiles: array<u32>;   // four words a tile: place, where its list starts, how many; then the lists

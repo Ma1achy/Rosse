@@ -94,6 +94,8 @@ fn om_done(o: ptr<function, OmSum>) -> bool { return max((*o).tr.x, max((*o).tr.
 //   7 shape page, flow page, table row, steepest height over radius (from the shape map)
 //   8 flow map: ln(r / rim) of its first row, 1 / its span, radians a texel, rows a radian of ln r
 //   9 mass (0: straight rays), whether there is a third size of eddies; since the last frame: angle turned at the rim, turn of the axes
+//   14 round a hole: powers of the shift with which red, green and blue grow
+//   13 how far the rim has turned since each of the two flow maps was made
 //   12 light paths: angle of the path that winds for ever, how the rows crowd towards it, rows
 //   10 where the stream lands: angle, radius over the rim's, whether it does      11 third eddies' rings, see om_ring
 // Heights of a layer above which its gas is not looked at; longest step in heights; optical depth of a step near the surface.
@@ -150,9 +152,11 @@ fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32, top: f32) -> OmGas {
   // Eddies: two pages, the second four times finer round the circle. Higher layers lean back, as the gas there lags.
   let ang = (ph + C.w - 0.25 * abs(hz) + select(0.0, 1.7, hz < 0.0) * om_edge(0.6, 1.0, x)) / OM_TAU;
   let v = (lr - 1.1 * abs(hz) - F.x) * F.y;
+  // The maps may be a few frames old: since then each ring has turned at its own speed.
+  let late = om_rec[b + 13u].xy * exp(1.65 * abs(hz) - 1.5 * lr) / OM_TAU;
   let lod = log2(max(px / (r * F.z), 1e-6));
-  let e1 = (textureSampleLevel(om_flow, om_rep, vec2f(ang, v), u32(D.y), max(lod, 0.0)) * 255.0 - 112.0) / 28.0;
-  let e2 = (textureSampleLevel(om_flow, om_rep, vec2f(4.0 * ang, v), u32(D.y) + 1u, max(lod, 0.0)) * 255.0 - 112.0) / 28.0;
+  let e1 = (textureSampleLevel(om_flow, om_rep, vec2f(ang - late.x, v), u32(D.y), max(lod, 0.0)) * 255.0 - 112.0) / 28.0;
+  let e2 = (textureSampleLevel(om_flow, om_rep, vec2f(4.0 * (ang - late.y), v), u32(D.y) + 1u, max(lod, 0.0)) * 255.0 - 112.0) / 28.0;
   om_note(2.0);
   var lumps = 0.955 * (e1.x + 0.30 * e2.x);
   var warm = 0.955 * (e1.y + 0.34 * e2.y);
@@ -194,8 +198,8 @@ fn om_layer_gas(b: u32, p: vec3f, k: vec3f, px: f32, top: f32) -> OmGas {
     // Slopes that face the centre catch its light: the fall of the eddies, and of the fixed shape, over a step of 0.965 of the radius.
     let vi = (lr - 0.0356271781 - F.x) * F.y;
     let ai = (ph + C.w) / OM_TAU;
-    let i1 = textureSampleLevel(om_flow, om_rep, vec2f(ai, vi), u32(D.y), max(lod, 0.0)).x;
-    let i2 = textureSampleLevel(om_flow, om_rep, vec2f(4.0 * ai, vi), u32(D.y) + 1u, max(lod, 0.0)).x;
+    let i1 = textureSampleLevel(om_flow, om_rep, vec2f(ai - late.x, vi), u32(D.y), max(lod, 0.0)).x;
+    let i2 = textureSampleLevel(om_flow, om_rep, vec2f(4.0 * (ai - late.y), vi), u32(D.y) + 1u, max(lod, 0.0)).x;
     om_note(2.0);
     let inward = clamp(0.955 * ((i1 * 255.0 - 112.0) + 0.30 * (i2 * 255.0 - 112.0)) / 28.0, -2.6, 3.0);
     let away = 1.0 - 0.9 * om_edge(0.74, 1.02, x);
@@ -331,6 +335,7 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, ta: f32, tb: f32, sa: f32) {
         if (r < 1.2 * A.y) { h = max(h, 0.02 * r); }        // the inner edge is as sharp as the rim, but as wide as the radius
       } else {
         let grow = -sign(g.z) * (d.z - 1.125 * p.z * dot(p.xy, d.xy) / max(r * r, 1e-30)) * g.slope;
+        let shone = (*o).tr.x;
         let want = om.step_k * OM_WANT / max(sqrt((*o).tr.x), 0.15);
         // A step that ran from thin gas into a dense eddy: look half way first, or the eddy's edge is put too far out and comes out dark.
         if (om_from >= 0.0 && !om_back && g.a > 1.5 * om_last.a && (*o).tr.x > 0.1 && om_depth(om_last.a, g.a, s - om_from) > OM_AGAIN * want) {
@@ -343,7 +348,8 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, ta: f32, tb: f32, sa: f32) {
         if (om_from >= 0.0) { om_thick(o, om_depth(om_last.a, g.a, s - om_from), om_last.s, g.s, 0.5 * (om_from + s)); }
         else if (om_gap >= 0.0) { om_thick(o, 0.5 * g.a * (s - om_gap), g.s, g.s, s); }
         else if (grow > 0.0 && om_entered) { om_thick(o, min(g.a / grow, 0.3), g.s, g.s, s); }     // the thin gas passed on the way in, in closed form
-        if (om_bent && (*o).tr.x < 0.7 && !om_seen) { om_plane = p.xy; om_seen = true; }
+        // Where the light of the first crossing comes from, as a mean over its places, so that it runs smoothly from ray to ray.
+        if (om_bent && !om_seen) { let w = shone - (*o).tr.x; om_plane += w * p.xy; om_weight += w; }
         let uneven = select(1.0, 1.0 - 0.7 * om_dither, om_from < 0.0);
         if (om_done(o)) { return; }
         om_last = g;
@@ -365,10 +371,13 @@ fn om_layer_leg(b: u32, o: ptr<function, OmSum>, ta: f32, tb: f32, sa: f32) {
   }
 }
 var<private> om_seen: bool;
+var<private> om_weight: f32;
 fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   var o = om_new();
   om_back = false;
   om_seen = false;
+  om_weight = 0.0;
+  om_plane = vec2f(0.0);
   let A = om_rec[b + 4u];
   let G = om_rec[b + 9u];
   let top = OM_RIM * A.x;
@@ -428,9 +437,11 @@ fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
       let mid = k * 3.14159265 - lag;
       if (mid - wide >= whole || om_done(&o)) { break; }
       om_layer_leg(b, &o, max(mid - wide, 0.0), min(mid + wide, whole), r0);
+      om_seen = om_weight > 0.3;
       k += 1.0;
     }
   }
+  om_plane /= max(om_weight, 1e-6);
   if (falls) { o.tr = vec3f(0.0); }
   return o;
 }

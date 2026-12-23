@@ -17,13 +17,9 @@ struct OsOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f, @location(
 fn card(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -> OsOut {
   let c = os_card[i];
   let q = vec2f(f32(v & 1u), f32(v >> 1u)) * 2.0 - 1.0;
-  // Never smaller than two pixels, so that a tiny object keeps its light however it falls between pixels.
   let rel = c.at.xyz - os.eye;
   let z = dot(rel, os.fwd);
   let px = os.pix * z;
-  let R = max(c.at.w, 4.0 * px);
-  let p = rel + R * (q.x * os.right + q.y * os.up);
-  let s = vec2f(dot(p, os.right), dot(p, os.up)) / (dot(p, os.fwd) * os.pix);
   // The whole light of the portrait, from its coarsest level: 4 x 4 texels. So the small Gaussian holds exactly what the picture held.
   var total = c.total;
   if (c.right.w >= 0.0) {
@@ -33,6 +29,10 @@ fn card(@builtin(vertex_index) v: u32, @builtin(instance_index) i: u32) -> OsOut
     total *= 0.25 * c.at.w * c.at.w;
   }
   total.w = select(0.0, smoothstep(3.0, 6.0, c.at.w / px), c.right.w >= 0.0);        // how much of the portrait shows
+  // Never smaller than two pixels, so that a tiny object keeps its light however it falls between pixels, and large enough for all of the Gaussian.
+  let R = max(max(c.at.w, 4.0 * px), select(0.0, 3.5 * sqrt(c.look.w * c.look.w + 0.25 * px * px), total.w < 1.0));
+  let p = rel + R * (q.x * os.right + q.y * os.up);
+  let s = vec2f(dot(p, os.right), dot(p, os.up)) / (dot(p, os.fwd) * os.pix);
   return OsOut(vec4f(2.0 * s.x / os.width, 2.0 * s.y / os.height, 0.5, 1.0), q * R, i, total);
 }
 fn os_look(tile: f32, uv: vec2f, lod: f32) -> vec4f {

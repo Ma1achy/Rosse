@@ -20,7 +20,7 @@ const OM_ROWS: u32 = 16u;
 @group(0) @binding(8) var of_moved: texture_2d<f32>;
 @group(0) @binding(9) var of_old: texture_2d<f32>;                    // last frame's picture
 @group(0) @binding(10) var of_lin: sampler;
-@group(0) @binding(11) var of_moved_out: texture_storage_2d<rgba16float, write>;   // way moved, how far it can be trusted (0 to 1), object + 1
+@group(0) @binding(11) var of_moved_out: texture_storage_2d<rgba16float, write>;   // way moved, how far it can be trusted (0 to 1; above 1.4: wholly, and 2 + ln of the shift's change), object + 1
 @group(0) @binding(12) var of_out: texture_storage_2d<rgba16float, write>;
 //of_pixel
 fn of_rotate(p: vec2f, a: f32) -> vec2f { let c = cos(a); let s = sin(a); return vec2f(c * p.x - s * p.y, s * p.x + c * p.y); }
@@ -84,6 +84,7 @@ fn moved(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3
       let w = textureLoad(of_before, i - vec2i(1, 0), 0);
       let s = textureLoad(of_before, i + vec2i(0, 1), 0);
       let n = textureLoad(of_before, i - vec2i(0, 1), 0);
+      // Beside an edge there is no slope on one side. Taking the other side's was tried and is worse: an edge stands still in the picture.
       if (min(min(m.w, min(e.w, w.w)), min(s.w, n.w)) < 0.5) { break; }
       // Rows are shifted against each other: the slope down is corrected by the slope across.
       let pm = vec2f(of_pixel(i, few.block, last));
@@ -100,7 +101,21 @@ fn moved(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3
       was = to;
       if (all(abs(go) < B)) { sure = 1.0; break; }
     }
-    if (sure < 0.5) { was = now; }
+    if (sure < 0.5) { was = now; sure = 0.9; }           // the thin ring and the edges stand still in the picture
+    else {
+      // Gas coming towards us shines brighter, and that changes as it turns. For a circle the shift is sqrt(1 - 3 M / r) / (1 - w l) with w the gas's
+      // turning speed and l the ray's angular momentum about the axis, which stays the same all along the bent path: so the camera's end will do.
+      let x = max(length(want), 3.0 * om_rec[b + 9u].x);
+      let w = sqrt(om_rec[b + 9u].x / (x * x * x));
+      let Zb = Z;
+      let o0 = om.eye / X.w - c.xyz;
+      let o1 = few.eye / X1.w - c1.xyz;
+      let q1 = (was - 0.5 * few.size) * few.pix;
+      let d1 = normalize(few.fwd + q1.x * few.right - q1.y * few.up);
+      let l0 = -dot(cross(o0, dir), Zb) / sqrt(1.0 - 2.0 * om_rec[b + 9u].x / length(o0));
+      let l1 = -dot(cross(o1, d1), Z1) / sqrt(1.0 - 2.0 * om_rec[b + 9u].x / length(o1));
+      sure = 2.0 + clamp(log(max(1.0 - w * l1, 0.05) / max(1.0 - w * l0, 0.05)), -0.5, 0.5);
+    }
   }
   textureStore(of_moved_out, at, vec4f(now - was, sure, W.w));
 }
@@ -174,7 +189,10 @@ fn fill(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u
   var out = guess;
   let hit = all(P == mine);
   if (hit) { out = c[0]; }
-  if (few.fresh < 0.5) {
+  if (few.still > 0.5) {
+    // Nothing at all has changed: the old picture is right wherever no new ray falls.
+    if (!hit) { out = textureLoad(of_old, P, 0); }
+  } else if (few.fresh < 0.5) {
     // The nearest ray that found something names the object; the rays that hit the same one tell together how it has moved here.
     var v: array<vec4f, 4>;
     for (var k = 0; k < 4; k++) { v[k] = textureLoad(of_moved, at[k], 0); }
@@ -182,16 +200,17 @@ fn fill(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u
     if (v[near].w < 0.5) { for (var k = 0; k < 4; k++) { if (v[k].w > 0.5 && (v[best].w < 0.5 || w[k] > w[best])) { best = k; } } }
     var m = vec3f(0.0);
     var share = 1e-9;
-    for (var k = 0; k < 4; k++) { if (v[k].w == v[best].w && (v[k].z > 0.0) == (v[best].z > 0.0)) { m += w[k] * v[k].xyz; share += w[k]; } }
+    for (var k = 0; k < 4; k++) { if (v[k].w == v[best].w && (v[k].z > 1.4) == (v[best].z > 1.4)) { m += w[k] * v[k].xyz; share += w[k]; } }
     m /= share;
     let source = vec2f(P) + 0.5 - m.xy;
     if (all(source > vec2f(0.0)) && all(source < few.size) && m.z > 0.02) {
-      let old = of_fetch(vec2f(P) + 0.5, m.xy);
+      var old = of_fetch(vec2f(P) + 0.5, m.xy);
+      if (m.z > 1.4) { old = vec4f(old.xyz * exp((m.z - 2.0) * om_rec[(u32(v[best].w) - 1u) * OM_ROWS + 14u].xyz), old.w); }
       let moving = clamp(length(m.xy) * 4.0, 0.0, 1.0);
-      // Where nothing moves an old ray is as good as a new one, however much finer than the blocks what it saw.
+      // Where hardly anything moves an old ray is as good as a new one, however much finer than the blocks what it saw.
       let room = mix(20.0, few.kappa, moving) * (hi - lo) + 0.02 * size;
       let kept = clamp(old, max(lo - room, vec4f(0.0)), hi + room);
-      out = select(mix(kept, guess, max(0.04 * moving, 1.0 - m.z)), mix(c[0], kept, few.keep * moving), hit);
+      out = select(mix(kept, guess, max(0.04 * moving, 1.0 - min(m.z, 1.0))), mix(c[0], kept, few.keep * moving), hit);
     }
   }
   textureStore(of_out, px, vec4f(out.xyz, clamp(out.w, 0.0, 1.0)));
