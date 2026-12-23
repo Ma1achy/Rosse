@@ -15,7 +15,7 @@ def make(kind, jets=None, **over):
     """Scene of a kind. jets: (volume, numbers) from light.jet, or None."""
     kw = {k: over.pop(k) for k in ('shape', 'octaves', 'verbose') if k in over}; j = dict(jet=jets) if jets is not None else {}
     if kind == 'main':                                               # three planets of unequal mass: two gaps that differ, one wake that carries
-        p = {**EDGE, **dict(rmap=52, contrast=1.6, billow=0.27, seed=3, inner_tilt=0.05, inner_node=1.0), **over}; return Scene(p, flow='trio', planets=bodies('trio', p['rmap'], p.get('rot', 0)), lum=1.2, teff=4400, **j, **kw)
+        p = {**EDGE, **dict(rmap=52, contrast=2.2, billow=0.20, seed=3, inner_tilt=0.05, inner_node=1.0), **over}; return Scene(p, flow='trio', blur=4.5, planets=bodies('trio', p['rmap'], p.get('rot', 0)), lum=1.2, teff=4400, **j, **kw)
     if kind == 'giants':                                             # two heavy planets share one wide gap
         p = {**dict(sig_s=4e-3, sig_m=1.2e-2, rs=60, rd=120, h100=5.4, flare=0.2, rmap=64, contrast=3.2, gapmin=0.05, hin=0.05, tau_in=3e-5, dcrop=34.0, rag=0.9, billow=0.36, seed=33), **over}; return Scene(p, flow='giants', planets=bodies('giants', p['rmap'], p.get('rot', 0)), lum=1.0, teff=4300, **j, **kw)
     if kind == 'vortex':                                             # an edge that rolled up: sand in one crescent
@@ -32,6 +32,6 @@ def make(kind, jets=None, **over):
     if kind == 'broken':                                             # the inner disc has tipped over: two shadows
         p = {**dict(sig_s=6e-3, sig_m=1.2e-2, rs=60, rd=125, h100=5.8, rmap=80, contrast=1.0, gapmin=0.004, hin=0.05, tau_in=6e-4, rbreak=36.0, tiltin=math.radians(68), tiltnode=0.5, seed=34, corr=0.12), **over}; return Scene(p, flow='cavity', planets=bodies('cavity', p['rmap']), lum=9.0, teff=7600, rim=0.15, **j, **kw)
     if kind == 'young':                                              # still falling together
-        p = {**dict(sig_s=2.5e-3, sig_m=5e-3, rs=70, rd=130, h100=9.5, rmap=70, contrast=1.0, turb=0.35, env=9e-9, cloud=1.4e-9, cavw=0.8, cavp=0.66, env_rag=1.0, fallr=220, inner_tilt=0.08, inner_node=2.0, inner_rag=0.6, seed=44), **over}
+        p = {**dict(sig_s=2.5e-3, sig_m=5e-3, rs=70, rd=130, h100=9.5, rmap=70, contrast=1.0, turb=0.35, env=2.2e-8, cloud=1.6e-9, cavw=0.75, cavp=0.66, env_rag=1.0, fallr=220, inner_tilt=0.08, inner_node=2.0, inner_rag=0.6, seed=44), **over}
         st = [streamer(190, 0.6, 0.55, 0.050, 6e-6), streamer(230, 4.9, 0.95, 0.045, 4e-6), streamer(300, 2.2, 0.35, 0.03, 5e-6)]; return Scene(p, flow='fed', streams=st, lum=2.5, teff=4000, rim=0.25, rmax=9000.0, **j, **kw)
     raise KeyError(kind)

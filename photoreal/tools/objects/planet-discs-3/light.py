@@ -121,10 +121,10 @@ def march(G, r0, dl, W, w0, P, J, jdl, opt, cst, nu3, white, star, KV, TT, PL, J
                 if jq[3] > 0:
                     jet_at(JV, jq, x, y, z, lj)
                     for i in range(3): gl[i] = JM[i, 0] * lj[0] + JM[i, 1] * lj[1] + JM[i, 2] * lj[2]
-                if wind[0] + wind[1] + wind[2] > 0 and abs(z) > 4 and r < 1500:                            # wide, slow, hollow, uneven
+                if wind[0] + wind[1] + wind[2] > 0 and abs(z) > 4 and r < 2600:                            # wide, slow, hollow, uneven
                     e = (R / (abs(z) + 22.0) - 0.62) / 0.13
                     if abs(e) < 3:
-                        o = math.exp(-0.5 * e * e + 2.0 * fbm(phi * 1.4, math.log(r) * 2.6, e * 0.8, 0, 4, 720)) / (1 + (r / 170)**2.4)
+                        o = math.exp(-0.5 * e * e + 2.0 * fbm(phi * 1.4, math.log(r) * 2.6, e * 0.8, 0, 4, 720)) / (1 + (r / 170)**2.4) * math.exp(-(r / 1150)**3)
                         for i in range(3): gl[i] += wind[i] * o
                 if fine and a + m > 0 and wj > 0 and tm * pix < 1.2 * r * w0[1] and R < P[RD] * 2:              # lumps finer than the wedge, near the eye
                     H = P[H100] * (r / 100)**P[FLARE] / 100; ze = abs(z) / (H * r)
@@ -189,7 +189,7 @@ class Camera:
 class Scene:
     """One system: record -> grid -> pictures in any band."""
 
-    def __init__(self, params, flow=None, streams=(), planets=(), lum=1.0, teff=4200.0, r0=0.7, rmax=2500.0, shape=(620, 144, 640), octaves=4, rim=0.12, jet=NOJET, wind=1.0, others=(), incl=0.0, verbose=True):
+    def __init__(self, params, flow=None, streams=(), planets=(), lum=1.0, teff=4200.0, r0=0.7, rmax=2500.0, shape=(620, 144, 640), octaves=4, rim=0.12, jet=NOJET, wind=1.0, others=(), blur=0.0, verbose=True):
         t = time.time(); self.base = {**BASE, **params}; self.p = record(**params); base = self.base; self.lum, self.teff, self.rim, self.r0, self.jet, self.windk = lum, teff, rim, r0, jet, wind; self.dl = math.log(rmax / r0) / shape[0]
         self.planets, self.others, self.verbose, self.jc = list(planets), others, verbose, {}; self.HT = np.ones((1, 1), 'f4'); self.M = np.ones((2, 2), 'f4'); self.D = self.M
         if flow is not None:
@@ -197,6 +197,7 @@ class Scene:
             cav = flows.flow.LIBRARY[flow].get('cavity'); q = f['S'].astype('f8') / np.maximum(b, 2e-3); sm = lambda a: a * a * (3 - 2 * a); wide = np.clip((rc[:, None] - 0.26) / 0.08, 0, 1) if not cav else 1
             q = 1 + (q - 1) * wide * sm(np.clip((3.9 - rc[:, None]) / 1.6, 0, 1)); self.M = np.where(q > 3, 3 + 3 * np.tanh((q - 3) / 3), q).astype('f4'); self.D = np.minimum(f['D'].astype('f8') / np.maximum(b, 2e-3), 40).astype('f4'); self.HT = f['T'].astype('f4')
             k = sm(np.clip((rc[:, None] - 0.24) / 0.16, 0, 1)); self.D = (1 + (self.D - 1) * k).astype('f4')                 # sand heaped at the solver's inner wall is not real
+            if blur: from scipy.ndimage import gaussian_filter; self.M = gaussian_filter(self.M, (blur, blur), mode=('nearest', 'wrap'))      # thin ripples of light planets do not outlive the turbulence of a real disc (OURS)
             phm = (np.arange(self.M.shape[1]) + 0.5) / self.M.shape[1] * 2 * math.pi
             for a, m, p in f['planets']:                                                      # a planet's gas is its own small disc, drawn apart: take the peak out of the map
                 hill = a * (m / 3)**(1 / 3); d = np.hypot(rc[:, None] * np.cos(phm) - a * math.cos(p), rc[:, None] * np.sin(phm) - a * math.sin(p)) / hill

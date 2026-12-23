@@ -1,7 +1,7 @@
 """Ten seconds from outside down to the gap. python flight.py render <first> <last> [step] | film. One still system: at this speed nothing turns.
 Frames are kept linear and exposed afterwards with a slow eye. The path is one smooth curve in ln distance from the planet."""
 import sys; from look import *; import scenes
-N, WD, HT = 240, 960, 600; D = 'out/flight'
+N = 240; WD = int(os.environ.get('FW', 960)); HT = WD * 5 // 8; D = 'out/flight' + ('' if WD == 960 else '-test')
 
 
 def path(f, p):
@@ -22,9 +22,9 @@ if __name__ == '__main__':
         a, b, st = int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]) if len(sys.argv) > 4 else 1; s, p = scene(); F = field()
         for n in range(a, b, st):
             if os.path.exists(f'{D}/{n:03d}.npz'): continue
-            eye, at, fv = path(n / (N - 1), p); c = Camera(eye, at, fov=fv, w=WD, h=HT); im = s.image(c, EYE, passes=1, q=1.0, fine=1 if n > .72 * N else 0, bg=sky_fixed(c, EYE, F), seed=n + 1); pts = np.array([(x, y, *f) for x, y, f in s.points]); np.savez(f'{D}/{n:03d}.tmp.npz', img=im.astype('f4'), pts=pts); os.replace(f'{D}/{n:03d}.tmp.npz', f'{D}/{n:03d}.npz')
+            eye, at, fv = path(n / (N - 1), p); c = Camera(eye, at, fov=fv, w=WD, h=HT); im = s.image(c, EYE, passes=1, q=1.0, fine=1 if n > .72 * N else 0, bg=sky_fixed(c, EYE, F, glow=.4, boost=3.), seed=n + 1); pts = np.array([(x, y, *f) for x, y, f in s.points]); np.savez(f'{D}/{n:03d}.tmp.npz', img=im.astype('f4'), pts=pts); os.replace(f'{D}/{n:03d}.tmp.npz', f'{D}/{n:03d}.npz')
     else:
         from scipy.ndimage import gaussian_filter1d
-        fs = sorted(f for f in os.listdir(D) if f.endswith('.npz') and 'tmp' not in f); m = np.array([np.log(np.percentile(V.lum(np.load(f'{D}/{f}')['img'][::3, ::3]), 78)) for f in fs]); m = np.exp(gaussian_filter1d(m, 9 * len(fs) / N, mode='nearest'))
+        fs = sorted(f for f in os.listdir(D) if f.endswith('.npz') and 'tmp' not in f); m = np.array([np.log(np.percentile(V.lum(np.load(f'{D}/{f}')['img'][::3, ::3]), np.interp(int(f[:3]) / N, [0, .15, .4, 1], [97, 94, 84, 80]))) for f in fs]); m = np.exp(gaussian_filter1d(m, 9 * len(fs) / N, mode='nearest'))
         for f, q in zip(fs, m):
             z = np.load(f'{D}/{f}'); s = type('S', (), {})(); s.points = [(r[0], r[1], r[2:]) for r in z['pts']]; c = Camera((1, 0, 0), w=WD, h=HT); finish('f', z['img'].astype(float), s, c, mid=q, save=False).save(f'{D}/{f[:-4]}.png')

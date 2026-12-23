@@ -65,8 +65,8 @@ def angles():
 
 
 def young():
-    s = scenes.make('young', J(lum=1e-3), **FULL)
-    for i, az, wd, um in ((68, 30, 5000, EYE), (72, 200, 1300, EYE), (68, 30, 5000, JW)): d = 8 * wd; c = Camera.orbit(d, i, az, wd, w=W, h=H); shoot(s, f'young-{wd}' + ('-ir' if um is JW else ''), c, um, dist=d, text='still falling together' + (', 4.4 / 3.0 / 2.0 um' if um is JW else ''), pct=75, wb='auto' if um is JW else (.92, 1, 1.12))
+    s = scenes.make('young', J(lum=2e-3, unit=36.0), **FULL)                         # the same flow read 3.6 times larger: a stronger, younger jet
+    for i, az, wd, um in ((68, 30, 5000, EYE), (72, 200, 1300, EYE), (68, 30, 5000, JW)): d = 8 * wd; c = Camera.orbit(d, i, az, wd, w=W, h=H); shoot(s, f'young-{wd}' + ('-ir' if um is JW else ''), c, um, dist=d, text='still falling together' + (', 4.4 / 3.0 / 2.0 um' if um is JW else ''), pct=88, local=.7, latitude=.85, wb='auto' if um is JW else (.92, 1, 1.12))
 
 
 if __name__ == '__main__': t = time.time(); f, *a = sys.argv[1].split(':'); globals()[f](*a); print(f'{time.time() - t:.0f} s')
