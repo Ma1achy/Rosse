@@ -62,7 +62,7 @@ impl Nets {
     /// Sunlight on a floor point against the mean, sharp and spread. Shadows come out as places no ray reached.
     pub fn floor(&self, p: V3, blur: f32) -> f32 {
         let u = self.place(p); let e = |s: &Sheet| ((u[0] - s.cx).abs().max((u[1] - s.cy).abs())) / s.half; let dep = -p[2]; let (en, ef) = (e(&self.near), e(&self.far)); let kn = smooth(0.96, 0.8, en); let kf = smooth(0.96, 0.7, ef); let lit = |q: &Page<1>, bias: f32| { let d = q.read(u[0], u[1])[0]; 1.0 - smooth(bias, 2.5 * bias, dep - d) };
-        let mut v = Self::MEAN; if kf > 0.0 { let l = lit(&self.depth[1], 0.10); v = mix(v, self.far.p.read(u[0], u[1])[0] * l, kf); } if kn > 0.0 { let l = lit(&self.depth[0], 0.028); let s = self.near.p.soft(u[0], u[1])[0]; let s = if blur > 0.0 { mix(s, self.beam(u, dep), blur) } else { s }; v = mix(v, s * l, kn); } v
+        let mut v = Self::MEAN; if kf > 0.0 { let l = lit(&self.depth[1], 0.12); v = mix(v, self.far.p.read(u[0], u[1])[0] * l, kf); } if kn > 0.0 { let l = lit(&self.depth[0], 0.045); let s = self.near.p.soft(u[0], u[1])[0]; let s = if blur > 0.0 { mix(s, self.beam(u, dep), blur) } else { s }; v = mix(v, s * l, kn); } v
     }
     /// Light in open water at place u and depth.
     pub fn beam(&self, u: [f32; 2], dep: f32) -> f32 { let n = self.vol.len(); if n < 2 { return Self::MEAN; } let e = self.vol[0].1.edge(u[0], u[1]); if e > 0.97 { return Self::MEAN; } let x = ((dep.max(0.01) / 0.12).ln() / 1.45f32.ln()).clamp(0.0, n as f32 - 1.001); let i = x as usize; let f = x - i as f32; let v = mix(self.vol[i].1.read(u[0], u[1])[0], self.vol[i + 1].1.read(u[0], u[1])[0], f); mix(v, Self::MEAN, smooth(0.75, 0.97, e)) }
