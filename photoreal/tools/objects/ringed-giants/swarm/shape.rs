@@ -30,23 +30,24 @@ impl Shape {
         let (a, b) = (0.74 + 0.26 * g.u() as f32, 0.62 + 0.38 * g.u() as f32); let frost = ((k.frost as f32) * (0.25 + 1.35 * g.u() as f32) * (0.35 + 0.9 * wear)).clamp(0.0, 1.0); let fr = if g.u() < 0.75 { 1 } else { 2 + (g.u() * 2.0) as usize }; let mut fresh = 0u32; for _ in 0..fr { if g.u() < (1.15 - wear as f64) { fresh |= 1 << (g.u() * n as f64) as u32; } }
         Shape { id, n, pl, round: 0.015 + 0.24 * wear, sc, ns: ns.min(4), ax: [1.0, a, b], wear, frost, rough: (if rock > 0.5 { 0.085 } else { 0.10 }) * (1.25 - 0.45 * wear), off: [(g.u() * 97.0) as f32, (g.u() * 97.0) as f32, (g.u() * 97.0) as f32], s: (id >> 7) ^ id, grain: (0.05 / r.max(0.05)).clamp(0.012, 0.10), fresh, clear: (k.clear * (0.3 + 1.4 * g.u())).min(1.0) as f32, warp: 0.10 + 0.10 * g.u() as f32, r }
     }
-    /// Distance to the skin; also which face is nearest. oct: layers of roughness (0: enough to touch; more as the piece fills the view).
-    #[inline] pub fn at(&self, p0: [f32; 3], oct: usize) -> (f32, usize) {
+    /// Distance to the skin; also how fresh the face there is, 0 to 1, blended across edges. oct: layers of roughness (0: enough to touch; more as the piece fills the view).
+    #[inline] pub fn at(&self, p0: [f32; 3], oct: usize) -> (f32, f32) {
         let o = self.off; let w = self.warp; let q = [p0[0] * 1.35 + o[0], p0[1] * 1.35 + o[1], p0[2] * 1.35 + o[2]];
         let (wa, wb) = (gn(q, self.s), gn([q[1] + 7.7, q[2] - 3.1, q[0] + 1.9], self.s ^ 5)); let p = [(p0[0] + w * wa) / self.ax[0], (p0[1] + w * wb) / self.ax[1], (p0[2] - w * wa) / self.ax[2]];
-        let mut d = -9f32; let mut f = 0; let mut m = -9f32; for i in 0..self.n { let a = &self.pl[i]; let e = a[0] * p[0] + a[1] * p[1] + a[2] * p[2] - a[3]; if e > m { m = e; f = i; } d = smax(d, e, self.round); }
+        let mut d = -9f32; let (mut mf, mut mn) = (-9f32, -9f32); for i in 0..self.n { let a = &self.pl[i]; let e = a[0] * p[0] + a[1] * p[1] + a[2] * p[2] - a[3]; if self.fresh >> i & 1 == 1 { mf = mf.max(e); } else { mn = mn.max(e); } d = smax(d, e, self.round); }
         d = smax(d, (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]).sqrt() - 1.0, 0.16) * self.ax[2];          // corners knocked off, before the roughness goes on: no trace of the ball is left
-        for i in 0..self.ns { let c = &self.sc[i]; let z = 1.0 + 0.8 * wa; let e = ((p0[0] - c[0] + 0.22 * wb).powi(2) * z + (p0[1] - c[1] - 0.22 * wa).powi(2) + (p0[2] - c[2] + 0.2 * wb).powi(2) / z).sqrt() - c[3]; if -e > d { f = 31; } d = smax(d, -e, 0.02 + 0.5 * self.round * 0.5); }
+        for i in 0..self.ns { let c = &self.sc[i]; let z = 1.0 + 0.8 * wa; let e = ((p0[0] - c[0] + 0.22 * wb).powi(2) * z + (p0[1] - c[1] - 0.22 * wa).powi(2) + (p0[2] - c[2] + 0.2 * wb).powi(2) / z).sqrt() - c[3]; if self.wear < 0.45 { mf = mf.max(-e); } else { mn = mn.max(-e); } d = smax(d, -e, 0.02 + 0.5 * self.round * 0.5); }
+        let f = (0.5 + (mf - mn) / 0.07).clamp(0.0, 1.0);
         if oct > 0 && d > 0.30 { return (d - 0.22, f); }                    // still far: the roughness cannot reach here
-        // broken skin: each finer layer .57 as high (H = .8); ridged in the coarse layers, so it steps and splinters
+        // broken skin: each finer layer .57 as high (H = .8); the two coarsest are ridged, with rounded crests, so it steps and splinters (sharp crests drew worm-like lines on clear ice)
         if oct > 0 && d < 0.35 {
-            let fresh = self.fresh >> f & 1 == 1 || f == 31; let mut a = self.rough * if fresh { 0.8 } else { 1.0 }; let mut fr = 2.3f32; let mut s = 0.0;
-            for l in 0..oct.min(9) { let n = gn([p0[0] * fr + o[1], p0[1] * fr + o[2], p0[2] * fr + o[0]], self.s.wrapping_add(l as u32 * 31 + 9)); s += a * if l < 4 { 0.55 - 1.45 * n.abs() * (1.0 - 0.45 * self.wear) + 0.45 * self.wear * (n * 0.8 - 0.1) } else { 0.8 * n }; a *= 0.57; fr *= 2.03; }
+            let frost_top = if oct > 2 && self.frost > 0.03 { 1.4 * self.grain } else { 0.0 }; let mut a = self.rough * (1.0 - 0.2 * f); let mut fr = 2.3f32; let mut s = 0.0;
+            for l in 0..oct.min(9) { let n = gn([p0[0] * fr + o[1], p0[1] * fr + o[2], p0[2] * fr + o[0]], self.s.wrapping_add(l as u32 * 31 + 9)); s += a * if l < 2 { 0.62 - 1.45 * (n * n + 0.022).sqrt() * (1.0 - 0.45 * self.wear) + 0.45 * self.wear * (n * 0.8 - 0.1) } else { 0.95 * n }; a *= 0.57; fr *= 2.03; let rest = 2.1 * a; if d + 0.8 * s > 2.2 * rest + frost_top { return (d + 0.8 * s - rest - frost_top, f); } }      // the finer layers cannot reach this far: stop here
             d += s * 0.8;
         }
         // grains lying on it, thickest where it was left alone; two sizes, touching, open between
         if oct > 2 && self.frost > 0.03 && d < 2.4 * self.grain && d > -2.0 * self.grain {
-            let c = 0.5 + 0.62 * gn([q[0] * 1.7, q[1] * 1.7, q[2] * 1.7], self.s ^ 91) + 0.35 * gn([q[0] * 4.6, q[1] * 4.6, q[2] * 4.6], self.s ^ 17); let cover = ((self.frost * 1.5 - c) * 2.6).clamp(0.0, 1.0) * if self.fresh >> f & 1 == 1 { 0.12 } else { 1.0 };
+            let c = 0.5 + 0.62 * gn([q[0] * 1.7, q[1] * 1.7, q[2] * 1.7], self.s ^ 91) + 0.35 * gn([q[0] * 4.6, q[1] * 4.6, q[2] * 4.6], self.s ^ 17); let cover = ((self.frost * 1.5 - c) * 2.6).clamp(0.0, 1.0) * (1.0 - 0.88 * f);
             if cover > 0.01 { let g = self.grain; let mut sk = d; for (z, k) in [(g, 0u32), (g * 0.43, 1)] { let b = grains([p0[0] / z + o[2], p0[1] / z + o[0], p0[2] / z + o[1]], self.s ^ (40 + k)) * z; let layer = b.max(d - 1.25 * z * cover - 0.1 * z); sk = sk.min(layer); if oct < 4 { break; } } d = sk; }
         }
         (d.max((p0[0] * p0[0] + p0[1] * p0[1] + p0[2] * p0[2]).sqrt() - 1.0), f)

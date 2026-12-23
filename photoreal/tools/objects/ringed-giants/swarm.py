@@ -18,7 +18,7 @@ GM = dict(saturn=3.7931e16, uranus=5.794e15, neptune=6.8365e15, rock=5.2e15, you
 # dirt: unevenness; ell: how far light creeps, m; trans: light let through a thin edge
 KIND = {
  'A': dict(rmax=5., q=2.9, ncl=5, sig=3.2, sigz=2.6, wake=.70, lam=55., pile=.74, spin=.9, wear=.42, frost=.55, rock=0, clear=.15, dirt=.38, ell=.035, trans=.5),
- 'B': dict(rmax=3.5, q=2.9, ncl=5, sig=3.0, sigz=4.6, wake=.42, lam=46., pile=.68, spin=.9, wear=.50, frost=.62, rock=0, clear=.12, dirt=.32, ell=.04, trans=.5),
+ 'B': dict(rmax=3.5, q=2.9, ncl=5, sig=3.0, sigz=4.2, wake=.38, lam=46., pile=.68, spin=.9, wear=.50, frost=.62, rock=0, clear=.12, dirt=.32, ell=.04, trans=.5),
  'C': dict(rmax=4., q=3.1, ncl=9, sig=2.6, sigz=2.2, wake=0., lam=50., pile=.45, spin=.9, wear=.55, frost=.35, rock=0, clear=.05, dirt=.55, ell=.012, trans=.3),
  'CD': dict(rmax=5., q=2.8, ncl=8, sig=3.0, sigz=2.4, wake=.12, lam=50., pile=.50, spin=.9, wear=.50, frost=.40, rock=0, clear=.06, dirt=.50, ell=.016, trans=.35),
  'uranus': dict(rmax=5., q=2.9, ncl=5, sig=2.6, sigz=3.6, wake=.40, lam=40., pile=.5, spin=.9, wear=.55, frost=.35, rock=0, clear=0., dirt=.10, ell=.002, trans=0.),
