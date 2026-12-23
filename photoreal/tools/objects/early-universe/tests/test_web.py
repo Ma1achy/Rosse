@@ -79,3 +79,12 @@ def test_members_have_hosts(H):
     host = {int(i): M for i, M in zip(m.i[~sat], m.M[~sat])}
     rv = np.array([co.r200(host[int(j)], 0.5) * 1.5 for j in m.host[sat]])          # comoving
     assert np.median(d / rv) < 1.3                          # fresh arrivals are still falling in
+
+
+def test_noise_is_frozen():
+    """cloud/cmb builds its sky from these very numbers: they may not change."""
+    w = web.white_noise([-3, 5, 1000], [2, 2, 2], 4, 1)
+    assert np.allclose(w.ravel()[:4], FROZEN, atol=1e-5)
+
+
+FROZEN = [1.116899, -0.391682, 0.416229, 1.049383]

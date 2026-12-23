@@ -139,7 +139,7 @@ It stops at z = 8.8, has one 29.8 magnitude limit, and fits one patch. Plan:
 
 **Eye and camera.** In the stopped clock mode a traveller at rest with local space sees nearby galaxies almost unshifted, so eye and shifting camera agree nearby. They differ for the view *from home*: `eye_and_camera.png`. By eye, z = 3 is dim yellow-green (hydrogen eats the blue), z = 5 is deep red, and z = 8 is black. Beyond the first stars an eye sees nothing until the sky itself glows, near z = 300 (800 K, dull red). There the view shows hydrogen at 21 cm, labelled as such.
 
-**Joining `cloud/cmb`:** that branch did not exist yet either. This job hands over at z = 1100 with gas temperature, free electrons and the matter field on scales of the coarsest bands. The end of the clip is a placeholder: a glow at the right temperature with faint ripples, not a marched plasma.
+**Joining `cloud/cmb`.** That branch appeared while this job ran, and it uses our noise bit for bit: same hash, seed, lattices and band windows. So the matter that ripples the first light is the matter our galaxies grow from. **Do not change `white_noise`, `_window2`, `TOP` or the seed on one side only**; both branches' tests should compare one shared cell. Their amplitude is 1.6% higher than ours (σ₈ 0.823 against 0.810); one of the two must give way. The end of our clip is still a plain glow at the right temperature. Its real ending is their march of the last scattering layer, taken over from about 3 Gpc before the wall.
 
 ## 5. Checks against published numbers
 
@@ -211,7 +211,7 @@ That is about 700 tiles. Keeping ψ₁ for all would take 1.1 GB, too much, so k
 
 ## 8. Decisions taken without asking
 - No arXiv access: used search excerpts, marked them so, and went on.
-- Neither `cloud/galaxy-census` nor `cloud/cmb` existed: wrote small stand-ins with a clear seam.
+- `cloud/galaxy-census` never existed during this job and `cloud/cmb` only appeared near its end: wrote small stand-ins with a clear seam.
 - Used SciPy, Numba and Pillow beside NumPy in the reference code, for transforms and loops.
 - Web pictures draw galaxies 6 times too large (3 times in fast flight) and say so. At true size they would be under a pixel.
 - Quasar's cones, torus angle and gas clumping are chosen, not derived.
