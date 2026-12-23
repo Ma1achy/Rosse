@@ -32,7 +32,7 @@
 | Badlands | soft banded clay, dry climate, bare slopes | dry plains with weak rock | valley solver at 1.6 m cells | good | 13 for 1024^2 | few mud cracks and rills at the foot |
 | Outburst-flood scabland | failed ice or rubble dam above jointed lava | Earth, Mars's outflow channels | islands three times as long as wide (Baker, PRIOR); flood 58 m deep, OURS | first | 1 for 1024^2 | channels from stretched noise, not a flood run; no great dry fall in frame |
 | Mars: layered polar ice, spring jets, spider channels | seasonal dry ice over layered ice and dust | Mars's poles | layers 3 to 22 m, OURS; jets by theory of Kieffer (PRIOR) | first | 1 for 1024^2 | spiders faint |
-| Pluto: nitrogen ice cells, pits, water-ice mountains | thick soft nitrogen ice warmed from below | Pluto, Triton | cells about 26 km, set within 10 to 40 km (PRIOR) | first | 6 for 1024^2 | mountains too fine; no floating blocks |
+| Pluto: nitrogen ice cells, pits, water-ice mountains | thick soft nitrogen ice warmed from below | Pluto, Triton | cells about 26 km, set within 10 to 40 km (PRIOR) | first | 6 for 1024^2 | mountains too fine; no floating blocks; no stars in the black sky |
 
 ## 2. How each is made
 
