@@ -1,6 +1,6 @@
 # Planet discs, third pass: pictures
 
-Drawn by `photoreal/tools/objects/planet-discs-3/` on `cloud/planet-discs-3`; text in section 9 of `photoreal/docs/objects/discs-systems.md`. All 1600 px wide. In visible light the direct star is dimmed 50 times where the picture says so; the glow round it is telescope glare.
+Drawn by `photoreal/tools/objects/planet-discs-3/` on `cloud/planet-discs-3`; text in section 9 of `photoreal/docs/objects/discs-systems.md`. Views are 1600 px wide, the flight 960 x 600. In visible light the direct star is dimmed 50 times where the picture says so; the glow round it is telescope glare.
 
 | Picture | Shows |
 |---|---|
