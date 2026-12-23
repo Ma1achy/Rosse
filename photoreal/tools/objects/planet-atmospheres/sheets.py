@@ -24,9 +24,9 @@ WE = lambda level=.8, d=1.: G.white_exposure(sun_irradiance(LAM) / d**2, level=l
 def earth(): I = G.earth_globe(1500, lon=52, lat=16, phase=38, tilt=14, t=20 * DAY, half=1.04); write('earth-globe', np.maximum(G.develop(I, exposure=WE(1.2)), 0))
 def earth_crescent(): I = G.earth_globe(1200, lon=200, lat=-20, phase=118, tilt=8, t=23 * DAY, half=1.04); write('earth-crescent', G.develop(I, exposure=WE(1.8)))
 def jupiter(): I, _ = G.giant_globe('jupiter', 1500, lon=20, lat=-9, phase=18, half=1.03); write('jupiter-globe', G.develop(I, exposure=WE(1.05, 5.203)))
-def jupiter_close(): I, _ = G.giant_globe('jupiter', 1500, lon=8, lat=-14, phase=30, half=.34, center=(-.02, -.12)); write('jupiter-spot', G.develop(I, exposure=WE(1.15, 5.203)))
-def saturn(): I, _ = G.giant_globe('saturn', 1300, lon=10, lat=62, phase=35, half=.62, center=(0., .32)); write('saturn-hexagon', G.develop(I, exposure=WE(1.3, 9.58)), [(20, 20, 'Saturn from 62 N: the six-sided jet at 76 N (rings left out)')])
-def neptune(): I, _ = G.giant_globe('neptune', 1100, lon=8, lat=-22, phase=20); write('neptune-globe', G.develop(I, exposure=WE(1.3, 30.1)))
+def jupiter_close(): I, _ = G.giant_globe('jupiter', 1500, lon=-8, lat=-14, phase=30, half=.34, center=(-.06, -.12)); write('jupiter-spot', G.develop(I, exposure=WE(1.15, 5.203)))
+def saturn(): I, _ = G.giant_globe('saturn', 1300, lon=10, lat=62, phase=35, half=.62, center=(0., .32)); write('saturn-hexagon', G.develop(I, exposure=WE(1.15, 9.58)), [(20, 20, 'Saturn from 62 N: the six-sided jet at 76 N (rings left out)')])
+def neptune(): I, _ = G.giant_globe('neptune', 1100, lon=8, lat=-22, phase=20); write('neptune-globe', G.develop(I, exposure=WE(.85, 30.1)))
 
 def jupiter_bands():
     """One weather field, four windows."""
@@ -41,11 +41,11 @@ def jupiter_bands():
 
 def family():
     """Solved from gas, haze and ground alone; no pattern."""
-    px = 380; names = [('venus', .7233), ('mars', 1.524), ('titan', 9.55), ('saturn', 9.58), ('uranus', 19.2), ('neptune', 30.1), ('jupiter', 5.203), ('hot_jupiter', None)]; tiles = []; u, v = G.grid(px * 3, 1.1); s = G.star_dir(42, 12)
+    px = 380; names = [('venus', .7233), ('mars', 1.524), ('titan', 9.55), ('saturn', 9.58), ('uranus', 19.2), ('neptune', 30.1), ('jupiter', 5.203), ('hot_jupiter', None)]; tiles = []; u, v = G.grid(px * 2, 1.1); s = G.star_dir(42, 12)
     for n, d in names:
-        w = worlds.ALL[n](); L = np.zeros((px * 3, px * 3, len(LAM)))
+        w = worlds.ALL[n](); L = np.zeros((px * 2, px * 2, len(LAM)))
         for k, lam in enumerate(LAM): sky = G.Saved(f'fam-{n}', worlds.ALL[n], lam); o = np.stack([u * sky.r[0], v * sky.r[0], np.full(u.shape, 3 * sky.r[-1])], -1).reshape(-1, 3); near = (u * u + v * v).ravel() < (sky.r[-1] / sky.r[0])**2; J = np.zeros(u.size); J[near] = sky.radiance(o[near], np.array([0, 0, -1.]), s)[0]; L[..., k] = J.reshape(u.shape)
-        E = w.irradiance(LAM); X = L.reshape(px, 3, px, 3, -1).mean((1, 3)); tiles.append(G.develop(X, exposure=1.15 * np.pi / to_xyz(E)[1], balance=n != 'hot_jupiter'))
+        E = w.irradiance(LAM); X = L.reshape(px, 2, px, 2, -1).mean((1, 3)); tiles.append(G.develop(X, exposure=1.15 * np.pi / to_xyz(E)[1], balance=n != 'hot_jupiter'))
     s = np.concatenate([np.concatenate(tiles[:4], 1), np.concatenate(tiles[4:], 1)], 0); write('family', s, [(10 + px * (i % 4), 8 + px * (i // 4), n[0].replace('_', ' ')) for i, n in enumerate(names)], 20)
 
 def _panorama(w, key, el, W=1600, H=300, fov=150., eye=2., pitch=20., lams=LAM):
@@ -150,11 +150,11 @@ def motion():
     write('motion', np.concatenate([np.concatenate(tiles[i:i + 3], 1) for i in range(0, 12, 3)], 0), lab, 20)
 
 def approach():
-    """One planet at one exposure from a dot to a globe. Printed: total light at each size over the light of the largest."""
-    big = G.earth_globe(1024, lon=52, lat=16, phase=38, tilt=14, t=20 * DAY, half=1.05, ss=1); tot = big.sum((0, 1)); W = 1600; c = np.zeros((560, W, 3)); x = 20; lab = []; st = starfield(W, 560, 3, 900, .5); c = st; q = big
+    """One planet at one exposure from a dot to a globe, each size rendered on its own with its own noise cut-off. Printed: its total light over the largest one's."""
+    big = G.earth_globe(1024, lon=52, lat=16, phase=38, tilt=14, t=20 * DAY, half=1.05, ss=1); tot = big.sum((0, 1)); W = 1600; c = np.zeros((560, W, 3)); x = 20; lab = []; c = starfield(W, 560, 3, 900, .5)
     sizes = []
     for n in (512, 256, 128, 64, 32, 16, 8, 4, 2):
-        q = big.reshape(n, 1024 // n, n, 1024 // n, -1).mean((1, 3)); sizes.append((n, float(q.sum() * (1024 // n)**2 / tot.sum()))); im = G.develop(q, exposure=WE(1.2)); y = 30 + (512 - n) // 2; k = im.max(-1, keepdims=True) > .02; c[y:y + n, x:x + n] = np.where(k, im, c[y:y + n, x:x + n]); lab.append((x, 544 - 18, f'{n} px') if n > 40 else (x - 4, 300, f'{n}')); x += n + 60
+        q = G.earth_globe(n, lon=52, lat=16, phase=38, tilt=14, t=20 * DAY, half=1.05, trace_grid=1536, ss=1 if n > 200 else max(1, 64 // n)); sizes.append((n, float(q.sum() * (1024 // n)**2 / tot.sum()))); im = G.develop(q, exposure=WE(1.2)); y = 30 + (512 - n) // 2; k = im.max(-1, keepdims=True) > .02; c[y:y + n, x:x + n] = np.where(k, im, c[y:y + n, x:x + n]); lab.append((x, 544 - 18, f'{n} px') if n > 40 else (x - 4, 300, f'{n}')); x += n + 60
     print('light against size', sizes); write('approach', c, lab, 14)
 
 def errors():
@@ -162,10 +162,10 @@ def errors():
     d = np.load(os.path.join(G.CACHE, 'errors.npz'), allow_pickle=True)['rows']; names = []; 
     for r in d:
         if (r[0], r[2]) not in names: names.append((r[0], r[2]))
-    plt.rcParams.update({'font.size': 12, 'axes.spines.top': False, 'axes.spines.right': False}); fig, ax = plt.subplots(figsize=(13, 7.4), dpi=120); y = np.arange(len(names))[::-1]
-    for c, col, lab, k in ((5, '#2a6fbb', 'ours: mean and flux', .17), (6, '#d1662b', "Hillaire 2020's closure on the same shells", -.17)):
-        v = np.array([np.mean([float(r[c]) for r in d if (r[0], r[2]) == n]) for n in names]); ax.barh(y + k, v, .32, color=col, label=lab); [ax.text(a + (1.2 if a >= 0 else -1.2), b + k, f'{a:+.0f}', va='center', ha='left' if a >= 0 else 'right', fontsize=10, color='#444') for a, b in zip(v, y)]
-    ax.axvline(0, color='#444', lw=1); ax.set_yticks(y, [f'{a}, star at {b} deg' for a, b in names]); ax.set_xlim(-112, 60); ax.set_xlabel('sky brightness from the ground, more than 37 degrees from the star: error against Monte Carlo (%)'); ax.legend(frameon=False, loc='lower left'); fig.tight_layout(); fig.savefig(f'{OUT}/sky-errors.png'); print('wrote sky-errors')
+    plt.rcParams.update({'font.size': 12, 'axes.spines.top': False, 'axes.spines.right': False}); fig, ax = plt.subplots(figsize=(13, 11), dpi=120); y = np.arange(len(names))[::-1]
+    for c, col, lab, k in ((5, '#2a6fbb', 'ours: mean and flux', .2), (6, '#d1662b', "Hillaire 2020's closure on the same shells", -.2)):
+        v = np.array([np.mean([float(r[c]) for r in d if (r[0], r[2]) == n]) for n in names]); ax.barh(y + k, v, .36, color=col, label=lab); [ax.text(a + (1.2 if a >= 0 else -1.2), b + k, f'{a:+.0f}', va='center', ha='left' if a >= 0 else 'right', fontsize=9, color='#444') for a, b in zip(v, y)]
+    ax.axvline(0, color='#444', lw=1); ax.set_yticks(y, [f'{a}, star at {b} deg' for a, b in names]); ax.set_xlim(-112, 60); ax.set_xlabel('sky brightness from the ground, more than 37 degrees from the star: error against Monte Carlo (%)'); ax.legend(frameon=False, loc='upper left'); fig.tight_layout(); fig.savefig(f'{OUT}/sky-errors.png'); print('wrote sky-errors')
 
 if __name__ == '__main__':
     OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
