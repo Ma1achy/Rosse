@@ -13,6 +13,7 @@ import gamerLutUrl from './physics/data/gamer-lut.r16f?url';
 import { stellarPattern, STELLAR_PATTERN_FLOATS } from './stellar-volume';
 import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
+import { halfPrecision, wantsHalf } from './half-precision';
 import { lightLayers, LAYER_PEAK_WORDS, LAYER_SPECTRA_WORDS, MAX_LIGHT_LAYERS } from './light-layers';
 import { VtHost, type VtSceneInput } from './volume/host';
 
@@ -420,7 +421,8 @@ export class DustVolume {
         { binding: 2, resource: { buffer: this.radiation } },
         { binding: 6, resource: { buffer: this.basis } }] }),
     };
-    this.marchCode = shaders.march;
+    // 16-bit working floats where the device has them; the same source in 32 bits elsewhere.
+    this.marchCode = wantsHalf(device) ? halfPrecision(shaders.march) : shaders.march;
     const tex = (binding: number, sampleType: GPUTextureSampleType, viewDimension: GPUTextureViewDimension): GPUBindGroupLayoutEntry =>
       ({ binding, visibility: C, texture: { sampleType, viewDimension } });
     const store = (binding: number): GPUBindGroupLayoutEntry =>

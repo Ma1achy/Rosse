@@ -23,6 +23,18 @@
 // One filtered read per resolved band. Stop as soon as even the longest
 // wavelength in a band would fall below two samples per cycle.
 
+// Working precision of values that stay near one: noise inside a lattice
+// cell, octave weights, vertical profile shapes and their products. 32 bits
+// here; half-precision.ts rewrites this block to f16 for a device with
+// shader-f16. Positions, cell addresses, hashes, densities, optical depth and
+// light never use these types: they need the bits or the range of f32.
+// #half-precision begin
+alias Half = f32;
+alias Half2 = vec2<f32>;
+alias Half3 = vec3<f32>;
+alias Half4 = vec4<f32>;
+// #half-precision end
+
 struct DustFieldParams {
   scale: vec4f,   // x top period (scene units), y period ratio, z shear multiplier (turnovers; B stretch), w vertical compression
   shape: vec4f,   // x structure on (0 = flat field), y core radius of the log-spiral default shear (scene units), z unused, w unused
@@ -121,7 +133,7 @@ const GAMER_LAC = array<f32, 16>(1.026422876, 0.975344016, 1.029972231, 0.971604
 // y * 0x55555556 mod 2^32 is (y % 3) * 0x55555556 + 2 * (y / 3), which lies
 // in [0, 0x2AAAAAAA), [0x55555556, 0x80000000) or [0xAAAAAAAC, 0xD5555556)
 // for remainders 0, 1, 2: the same quartet as h % 12, without a modulo.
-fn gamer_project4(h: vec4u, dx: vec4f, dy: vec4f, dz: vec4f) -> vec4f {
+fn gamer_project4(h: vec4u, dx: Half4, dy: Half4, dz: Half4) -> Half4 {
   let r = (h >> vec4u(2u)) * 0x55555556u;
   let a = select(dx, dy, r >= vec4u(0x80000000u));
   let b = select(dz, dy, r < vec4u(0x40000000u));
@@ -129,11 +141,17 @@ fn gamer_project4(h: vec4u, dx: vec4f, dy: vec4f, dz: vec4f) -> vec4f {
 }
 
 // Vectorised 2-round triple32 lattice hash + 12 edge gradients, quintic fade.
-fn gamer_noise(p: vec3f) -> f32 {
+// The cell and its hash are exact in 32 bits; only the offset inside the
+// cell, in [0, 1], drops to Half. The fade 6f^5 - 15f^4 + 10f^3 is written
+// about the cell centre, t = f - 1/2: the usual form subtracts terms near 10
+// and would leave errors of 0.01 in 16 bits.
+fn gamer_noise(p: vec3f) -> Half {
   let cell = floor(p);
   let ic = vec3u(vec3i(cell));
-  let f = p - cell;
-  let u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  let f = Half3(p - cell);
+  let t = f - 0.5;
+  let t2 = t * t;
+  let u = t * (t2 * (t2 * 6.0 - 5.0) + 1.875) + 0.5;
   const PX: u32 = 0x8da6b343u;
   const PY: u32 = 0xd8163841u;
   const PZ: u32 = 0xcb1ab31fu;
@@ -146,42 +164,47 @@ fn gamer_noise(p: vec3f) -> f32 {
   hi = (hi ^ (hi >> vec4u(15u))) * 0x846ca68bu;
   lo = lo ^ (lo >> vec4u(16u));
   hi = hi ^ (hi >> vec4u(16u));
-  let dx = vec4f(f.x, f.x - 1.0, f.x, f.x - 1.0);
-  let dy = vec4f(f.y, f.y, f.y - 1.0, f.y - 1.0);
-  let p0 = gamer_project4(lo, dx, dy, vec4f(f.z));
-  let p1 = gamer_project4(hi, dx, dy, vec4f(f.z - 1.0));
+  let dx = Half4(f.x, f.x - 1.0, f.x, f.x - 1.0);
+  let dy = Half4(f.y, f.y, f.y - 1.0, f.y - 1.0);
+  let p0 = gamer_project4(lo, dx, dy, Half4(f.z));
+  let p1 = gamer_project4(hi, dx, dy, Half4(f.z - 1.0));
   let z = mix(p0, p1, u.z);
   let y = mix(z.xy, z.zw, u.y);
   return mix(y.x, y.y, u.x);
 }
 
 // Resolution weight of an octave (gamer.ts gamerResolve).
-fn gamer_resolve(width: f32) -> f32 {
-  return 1.0 - smoothstep(0.25, 0.5, width);
+fn gamer_resolve(width: f32) -> Half { return 1.0 - gamer_lost(width); }
+// 1 - that weight. The variance an octave loses, 1 - w^2 = s (2 - s), comes
+// from this without cancelling. A width has no upper limit, so bound it
+// before it narrows.
+fn gamer_lost(width: f32) -> Half {
+  return smoothstep(Half(0.25), Half(0.5), Half(min(width, 1.0)));
 }
 
 // The local shell and measured clouds need two conditional means at
 // the same position. The broader footprint can only remove octaves.
 // Share all eight lattice hashes per octave and filter each sum separately.
 struct GamerBand {
-  fine: vec2f,
-  coarse: vec2f,
+  fine: Half2,
+  coarse: Half2,
   next: f32,
   has_coarse: bool,
 }
 
 fn gamer_band(q: vec3f, fp: vec2f, stretch: f32, b: u32, f0: f32) -> GamerBand {
   let scale = u_dust_field.scale;
-  var sum = vec2f(0);
-  var unresolved = vec2f(0);
+  var sum = Half2(0.0);
+  var unresolved = Half2(0.0);
   var frequency = f0;
   var resolved = vec2<bool>(false);
   for (var j = 0u; j < 4u; j++) {
     let k = 4u * b + j;
-    let ak = u_dust_field.amp[b][j];
+    let ak = Half(u_dust_field.amp[b][j]);
     let width = fp * stretch * frequency;
-    let w = vec2f(gamer_resolve(width.x), gamer_resolve(width.y));
-    unresolved += (1.0 - w * w) * ak * ak;
+    let lost = Half2(gamer_lost(width.x), gamer_lost(width.y));
+    let w = 1.0 - lost;
+    unresolved += lost * (2.0 - lost) * ak * ak;
     if (w.x > 0.0) {
       resolved.x = true;
       resolved.y = resolved.y || w.y > 0.;
@@ -189,8 +212,8 @@ fn gamer_band(q: vec3f, fp: vec2f, stretch: f32, b: u32, f0: f32) -> GamerBand {
     }
     frequency *= scale.y * GAMER_LAC[k];
   }
-  let sigma = min(vec2f(1), sqrt(unresolved) * u_dust_field.gamer.y);
-  return GamerBand(vec2f(sum.x,sigma.x), vec2f(sum.y,sigma.y), select(-1., frequency, resolved.x), resolved.y);
+  let sigma = min(Half2(1.0), sqrt(unresolved) * Half(u_dust_field.gamer.y));
+  return GamerBand(Half2(sum.x, sigma.x), Half2(sum.y, sigma.y), select(-1., frequency, resolved.x), resolved.y);
 }
 
 // Per-band (z_r, sigma_u) for the parity spec: band b at a world point.
@@ -200,7 +223,7 @@ fn gamer_sum(world: vec3f, footprint: f32, b: u32) -> vec2f {
   var f0 = 1.0;
   for (var k = 0u; k < 4u * b; k++) { f0 *= scale.y * GAMER_LAC[k]; }
   let r = gamer_band(frame.xyz / scale.x, vec2f(max(footprint, 0.0) / scale.x), max(frame.w, scale.w), b, f0);
-  return r.fine;
+  return vec2f(r.fine);
 }
 
 // Unit-mean filtered density from (z_r, sigma_u) for a filament power
@@ -209,14 +232,14 @@ fn gamer_sum(world: vec3f, footprint: f32, b: u32) -> vec2f {
 const GAMER_LUT_N: f32 = 64.0;
 const GAMER_LUT_NA: f32 = 4.0;
 // One LUT slice per band, baked at that band's filament power.
-fn gamer_phi(zs: vec2f, band: u32) -> f32 {
-  let u = sqrt(min(abs(zs.x), 8.0) / 8.0);
+fn gamer_phi(zs: Half2, band: u32) -> Half {
+  let u = f32(sqrt(min(abs(zs.x), 8.0) / 8.0));
   let w = (f32(band) + 0.5) / GAMER_LUT_NA;
   // Rows sit at sigma_u = j / (N - 1), so sigma_u maps to texel centres exactly.
-  let v = (clamp(zs.y, 0.0, 1.0) * (GAMER_LUT_N - 1.0) + 0.5) / GAMER_LUT_N;
+  let v = (f32(clamp(zs.y, 0.0, 1.0)) * (GAMER_LUT_N - 1.0) + 0.5) / GAMER_LUT_N;
   let lo = vec3f(0.5 / GAMER_LUT_N, 0.5 / GAMER_LUT_N, 0.5 / GAMER_LUT_NA);
   let uvw = clamp(vec3f(u, v, w), lo, vec3f(1.0) - lo);
-  return exp(dust_tile(uvw, 0.0).x);
+  return exp(Half(dust_tile(uvw, 0.0).x));
 }
 
 // world in scene units (galaxy frame, z up); footprint = pixel size at the
@@ -231,7 +254,7 @@ fn dust_pair(world: vec3f, footprint: vec2f) -> vec2f {
   let stretch = max(frame.w, scale.w);
   // GAMER band cascade: Phi = prod_b G(z_b, sigma_b) / M. A band with no
   // resolved octave filters to exactly 1, and so do all finer bands.
-  var phi = vec2f(1);
+  var phi = Half2(1.0);
   var f0 = 1.0;
   for (var b = 0u; b < 4u; b++) {
     // GAMER_LAC >= 0.965, so at this ratio every octave is at least
@@ -244,7 +267,7 @@ fn dust_pair(world: vec3f, footprint: vec2f) -> vec2f {
     if (r.has_coarse) { phi.y *= gamer_phi(r.coarse, b); }
     f0 = r.next;
   }
-  return phi;
+  return vec2f(phi);
 }
 
 fn dust_field(world: vec3f, footprint: f32) -> f32 {

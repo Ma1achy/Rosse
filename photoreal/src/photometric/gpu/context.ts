@@ -1,5 +1,6 @@
 import { RADIATIVE_SPLAT_3D_FLOATS, Word } from '../generated/abi';
 import { TARGET_MAX_TILE_PAIRS, TURB_3D_RES } from '../generated/config';
+import { HALF_FEATURE } from '../half-precision';
 import { GpuMemoryTracker } from './memory-tracker';
 import { deviceSignature, markUnsafe, safeArea } from './recovery';
 
@@ -23,7 +24,7 @@ export function devicePlan(adapter: GPUAdapter, pressure: number) {
   }
   const storage = Math.min(l.maxBufferSize, l.maxStorageBufferBindingSize, TARGET_MAX_TILE_PAIRS * 4);
   const tier = pressure;
-  const optional: GPUFeatureName[] = ['timestamp-query', 'float32-blendable'];
+  const optional: GPUFeatureName[] = ['timestamp-query', 'float32-blendable', HALF_FEATURE];
   return {
     tier,
     descriptor: {

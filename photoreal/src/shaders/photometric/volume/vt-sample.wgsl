@@ -93,13 +93,20 @@ fn dust_shear(r: f32) -> vec2f {
 }
 
 // ------------------------------------------------------------ reconstruction kernels (4.2)
+// exp(-x) for x >= 0 as a square: the root is a Half, its square and
+// every width and density are f32. The root keeps a tail down to 4e-9 of the
+// peak where a Half itself stops at 6e-5 (WGSL may flush smaller values).
+// VT_TAIL bounds x before it narrows; the profile is zero long before it.
+const VT_TAIL: f32 = 1000.0;
+fn vt_tail(x: f32) -> f32 { let q = f32(exp(Half(-0.5 * min(x, VT_TAIL)))); return q * q; }
 fn vt_sech2(d: f32, h: f32) -> f32 {
   let rate = 1.813799364 / h;
-  let e = exp(-abs(d) * rate);
-  return rate * e / ((1.0 + e) * (1.0 + e));
+  let q = exp(Half(-0.5 * min(abs(d) * rate, VT_TAIL)));
+  let s = f32(q / (1.0 + q * q));
+  return rate * (s * s);
 }
-fn vt_gauss(d: f32, h: f32) -> f32 { return exp(-0.5 * (d / h) * (d / h)) / (2.506628275 * h); }
-fn vt_expp(d: f32, h: f32) -> f32 { return exp(-abs(d) / h) / (2.0 * h); }
+fn vt_gauss(d: f32, h: f32) -> f32 { return vt_tail(0.5 * (d / h) * (d / h)) / (2.506628275 * h); }
+fn vt_expp(d: f32, h: f32) -> f32 { return vt_tail(abs(d) / h) / (2.0 * h); }
 // Cumulative profiles, centred (from -1/2 to 1/2).
 fn vt_sech2_cdf(d: f32, h: f32) -> f32 { return 0.5 * tanh(clamp(0.906899682 * d / h, -20.0, 20.0)); }
 fn vt_erf(x: f32) -> f32 {
@@ -646,27 +653,28 @@ fn vt_dust_field(sys_row: u32, world: vec3f, footprint: f32) -> f32 {
   if (vt_tables[sys_row + 1u].x == 0.0) { return 1.0; }
   let scale = vt_tables[sys_row];
   let phase = vt_tables[sys_row + 2u].xyz;
-  let gamer_y = vt_tables[sys_row + 7u].y;
+  let gamer_y = Half(vt_tables[sys_row + 7u].y);
   let sh = dust_shear(length(world.xy)) * scale.z;
   let c = cos(sh.x);
   let s = sin(sh.x);
   let stretch = max(0.5 * (abs(sh.y) + sqrt(4.0 + sh.y * sh.y)), scale.w);
   let q = vec3f(c * world.x - s * world.y, s * world.x + c * world.y, world.z * scale.w) / scale.x;
   let fp = max(footprint, 0.0) / scale.x;
-  var phi = 1.0;
+  var phi = Half(1.0);
   var f0 = 1.0;
   for (var b = 0u; b < 4u; b++) {
     if (scale.y >= 1.04 && fp * stretch * f0 >= 0.5) { break; }
-    let amp_b = vt_tables[sys_row + 3u + b];
-    var sum = 0.0;
-    var unresolved = 0.0;
+    let amp_b = Half4(vt_tables[sys_row + 3u + b]);
+    var sum = Half(0.0);
+    var unresolved = Half(0.0);
     var frequency = f0;
     var resolved = false;
     for (var j = 0u; j < 4u; j++) {
       let k = 4u * b + j;
       let ak = amp_b[j];
-      let w = gamer_resolve(fp * stretch * frequency);
-      unresolved += (1.0 - w * w) * ak * ak;
+      let lost = gamer_lost(fp * stretch * frequency);
+      let w = 1.0 - lost;
+      unresolved += lost * (2.0 - lost) * ak * ak;
       if (w > 0.0) {
         resolved = true;
         sum += w * ak * gamer_noise(GAMER_ROT[k] * (q * frequency) + 17.0 * dust_octave_offset(f32(k)) + 31.0 * phase);
@@ -675,10 +683,10 @@ fn vt_dust_field(sys_row: u32, world: vec3f, footprint: f32) -> f32 {
     }
     if (!resolved) { break; }
     let sigma = min(1.0, sqrt(unresolved) * gamer_y);
-    phi *= gamer_phi(vec2f(sum, sigma), b);
+    phi *= gamer_phi(Half2(sum, sigma), b);
     f0 = frequency;
   }
-  return phi;
+  return f32(phi);
 }
 
 // Single-system prim-free dense march sample: exact same physics as vt_sample_dense
