@@ -10,7 +10,7 @@ JET = (1, {0.66: 2.2e-11, 0.55: 3e-12, 0.45: 5e-12, 1.65: 6e-12, 2.0: 5e-12, 12.
 def bodies(flow, rmap, rot=0.0, **k):
     """Planets at the places the flow map has them."""
     f = np.load(os.path.join(HERE, 'cache', f'flow-{flow}.npz'))['planets']
-    return [dict(pos=(a * rmap * math.cos(p + rot), a * rmap * math.sin(p + rot), 0.0), **k) for a, q, p in f]
+    return [dict(pos=(a * rmap * math.cos(p + rot), a * rmap * math.sin(p + rot), 0.0), disc=0.33 * a * rmap * (q / 3)**(1 / 3), **k) for a, q, p in f]
 
 
 def main(shape=(NR, NT, NF), flow='trio', **k):

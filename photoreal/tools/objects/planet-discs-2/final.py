@@ -30,10 +30,14 @@ def mm():
     save(tile([Image.open(f'out/{b}-{i}.png') for b in ('visible', 'nir', 'mir', 'mm') for i in (8, 50, 87.5)], 3), 'bands.png')
 
 
-def gap():
-    s = scenes.main(params=dict(cloud=6e-11, wind=2e-4)); p = np.array(s.planets[1]['pos']); a = math.atan2(p[1], p[0]); e = lambda r, da, z: np.array([r * math.cos(a + da), r * math.sin(a + da), z])
-    c = Camera(e(36, -0.55, 13), e(54, 0.03, 0.5), fov=58, w=W, h=H); pic(s, 'gap-edge', c, detail=3, passes=3, q=0.6, text='in the gap: a young planet and the lit wall beyond', occult=0.02).save('out/gap-edge.png')
-    c = Camera(e(74, 0.35, 21), e(20, -0.1, -3), fov=62, w=W, h=H); pic(s, 'over-surface', c, detail=3, passes=3, q=0.6, text='low over the surface, looking at the star', occult=0.02).save('out/over-surface.png')
+def gap(w=W, shape=None, passes=3, detail=3):
+    """Two close views: a planet in a gap it has cleared, with the lit wall behind; and low over the surface toward the star."""
+    k = dict(shape=shape) if shape else {}; h = w * 5 // 8
+    s = scenes.broken(params=dict(tiltin=0.06, cloud=3e-11, turb=0.42, corr=0.4), **k); p = np.array(s.planets[0]['pos']); a = math.atan2(p[1], p[0]); e = lambda r, da, z: np.array([r * math.cos(a + da), r * math.sin(a + da), z])
+    c = Camera(e(68, 0.17, 10), e(38, -0.03, 4), fov=64, w=w, h=h); pic(s, 'gap-edge', c, detail=detail, passes=passes, q=0.7, gain=1.5, text='a young planet in the gap it has cleared, and the lit wall beyond', occult=0.02).save('out/gap-edge.png')
+    c = Camera(e(26, -0.9, 15), e(60, 0.12, 2), fov=66, w=w, h=h); pic(s, 'gap-over', c, detail=detail, passes=passes, q=0.7, text='inside the gap, looking outward: the planet before the lit wall', occult=0.02).save('out/gap-over.png')
+    s = scenes.main(params=dict(cloud=2e-11, wind=6e-4), **k)
+    c = Camera((84, -20, 27), (0, 3, -1), fov=66, w=w, h=h); pic(s, 'over-surface', c, detail=detail, passes=passes, q=0.7, text='low over the surface, looking at the star', occult=0.02).save('out/over-surface.png')
 
 
 def kind(k):

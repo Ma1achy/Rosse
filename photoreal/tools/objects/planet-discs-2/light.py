@@ -90,6 +90,8 @@ def march(G, r0, dl, P, M, HT, J, jr0, jdl, opt, cst, nu3, white, star, KV, TT, 
                 if t < 60: ds = min(ds, 0.02 + 0.03 * t)                                             # close to the eye: finer
                 if E.shape[0] and E[0, 0] == 1:
                     wj = E[0, 4] + E[0, 5] * abs(z); Rj = math.sqrt(x*x + y*y); ds = min(ds, max(0.4 * wj, 0.5 * (Rj - 3.2 * wj)))
+                for k in range(PL.shape[0]):                                                               # a planet's own disc is small: step finely beside it
+                    if PL[k, 7] > 0: dp = math.sqrt((x - PL[k, 0])**2 + (y - PL[k, 1])**2 + (z - PL[k, 2])**2); ds = min(ds, max(0.05 * PL[k, 7], 0.4 * (dp - 2.2 * PL[k, 7])))
                 if first: ds *= np.random.random(); first = False; t += ds; continue
                 tm = t + ds * (np.random.random() - 0.5) * 0.9; x, y, z = pos[0] + tm*dx, pos[1] + tm*dy, pos[2] + tm*dz; r = math.sqrt(x*x + y*y + z*z) + 1e-6; sl = z / r
                 t += ds
@@ -97,6 +99,12 @@ def march(G, r0, dl, P, M, HT, J, jr0, jdl, opt, cst, nu3, white, star, KV, TT, 
                 lat = math.asin(max(min(sl, 1.0), -1.0)); phi = math.atan2(y, x)
                 if phi < 0: phi += 2 * math.pi
                 cell(G, r0, dl, r, lat, phi, g, 4); a, m = g[0], g[1]
+                for k in range(PL.shape[0]):
+                    if PL[k, 7] > 0:
+                        px, py, pz = x - PL[k, 0], y - PL[k, 1], z - PL[k, 2]; rp = math.sqrt(px*px + py*py) / PL[k, 7]
+                        if rp < 2.2 and abs(pz) < PL[k, 7]:
+                            hp = PL[k, 7] * 0.13 * (rp + 0.05)**1.2 + 0.004; f = math.atan2(py, px) + 2.2 * math.log(rp + 0.05)
+                            a += 7e-4 / PL[k, 7] * math.exp(-rp * rp * 1.6) / (rp + 0.12) * (1 + 0.55 * math.cos(2 * f)) * math.exp(-0.5 * (pz / hp)**2)
                 gl[:] = 0.0
                 if E.shape[0]: glow(E, x, y, z, r, TT[3], int(P[SEED]), gl)
                 if detail and a + m > 0 and r < P[RD] * 4 and tm * pix < 1.6 * r * dl:                    # lumps finer than the grid, near the eye
@@ -176,6 +184,11 @@ class Scene:
             f = np.load(os.path.join(HERE, 'cache', f'flow-{flow}.npz')); rc = f['rc']; b = rc**-1.0 * np.exp(-(rc / LIBRARY[flow].get('edge', 2.2))**2) + 2e-4    # the smooth disc, before any cavity
             b = (b / b[np.argmin(abs(rc - 1))])[:, None]; q = f['S'] / np.maximum(b, 2e-3); wide = np.clip((rc[:, None] - 0.26) / 0.08, 0, 1) if not LIBRARY[flow].get('cavity') else 1
             q = 1 + (q - 1) * wide * (lambda a: a * a * (3 - 2 * a))(np.clip((3.9 - rc[:, None]) / 1.6, 0, 1)); self.M = np.where(q > 3, 3 + 3 * np.tanh((q - 3) / 3), q).astype('f4'); self.D = np.minimum(f['D'] / np.maximum(b, 2e-3), 40).astype('f4'); self.HT = f['T']; self.flow = f
+            # A planet's own gas is a flat little disc inside its Hill sphere, not a tower through the whole layer: take the peak out of the map.
+            phm = (np.arange(self.M.shape[1]) + 0.5) / self.M.shape[1] * 2 * math.pi
+            for a, m, p in f['planets']:
+                hill = a * (m / 3)**(1 / 3); d = np.hypot(rc[:, None] * np.cos(phm) - a * math.cos(p), rc[:, None] * np.sin(phm) - a * math.sin(p)) / hill
+                w = np.clip(1.6 - d, 0, 1); self.M = (self.M * (1 - w) + np.minimum(self.M, np.median(self.M, 1)[:, None]) * w).astype('f4')
         else: self.M = np.ones((2, 2), 'f4'); self.D = self.M; self.HT = np.ones((1, 1), 'f4')
         self.ST = np.array(streams) if len(streams) else np.zeros((0, 4, 4))
         self.G = np.empty(shape + (4,), np.float32)
@@ -235,7 +248,7 @@ class Scene:
         white = np.array([planck(n, 5772.0) for n in nu]); cst = HK * nu; nu3 = 1.4745e-47 * nu**3; J = self.many(um, packets); star = self.star_spec(um)
         if thermal is None: thermal = max(um) > 2.5
         KV = np.array([sum(dust.small(.55)[:2]), sum(optics(.55)[1, :2])]); L = (self.lum * (1 + self.rim))**0.25; TT = np.array([285 * L, 88 * L, 11.0, self.jets_t])
-        PL = np.array([(*p['pos'], p.get('soft', 0.35), *(self.planet_light(p, um) / (4 * math.pi) * p.get('halo', 0.15))) for p in self.planets]).reshape(-1, 7)
+        PL = np.array([(*p['pos'], p.get('soft', 0.2), *(self.planet_light(p, um) / (4 * math.pi) * p.get('halo', 0.15)), p.get('disc', 0.0)) for p in self.planets]).reshape(-1, 8)
         E = np.array([(g[0], *[g[1].get(round(u, 2), g[1].get('*', 0)) for u in um], *g[2]) for g in self.glow], float).reshape(-1, 8); E = E[(E[:, 1:4] != 0).any(1)]
         acc = 0; cl = 0
         for k in range(passes):

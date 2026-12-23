@@ -14,7 +14,7 @@ def test_thin_ball_scatters_the_light_it_should():
     nr, nt, nf = 200, 32, 32; r0 = 0.7; dl = math.log(400 / r0) / nr; G = np.zeros((nr, nt, nf, 4), 'f4'); r = r0 * np.exp(dl * (np.arange(nr) + .5)); G[r < 100, :, :, 0] = 1.0
     J = np.zeros((10, 8, 8, 12), 'f4'); J[..., 0::4] = -60; opt = np.zeros((3, 2, 3)); opt[:, 0, 1] = 1e-6; P = np.zeros(len(V.NAMES)); P[V.RD] = 50; one = np.ones(3); o2 = np.ones((2, 2), 'f4')
     c = L.Camera.orbit(20000, 40, 0, 260, w=160, h=160)
-    a, cl, n = L.march(G, r0, dl, P, o2, o2, J, r0, dl * 20, opt, one, one, one, one, np.ones(2), np.ones(4), np.zeros((0, 7)), np.zeros((0, 8)), c.pos, c.f, c.r, c.u, c.t, c.w, c.h, 1.0, 0.7, 1e9, 0, 1, c.pix, False)
+    a, cl, n = L.march(G, r0, dl, P, o2, o2, J, r0, dl * 20, opt, one, one, one, one, np.ones(2), np.ones(4), np.zeros((0, 8)), np.zeros((0, 8)), c.pos, c.f, c.r, c.u, c.t, c.w, c.h, 1.0, 0.7, 1e9, 0, 1, c.pix, False)
     flux = a[..., 0].sum() * c.pix**2; want = 4 * math.pi * 1e-6 * 100 / 20000**2                # light at 1 au is 4 pi
     assert abs(flux / want - 1) < 0.05
 
