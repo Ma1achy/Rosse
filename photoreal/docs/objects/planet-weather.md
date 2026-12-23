@@ -56,7 +56,7 @@ All DERIVED from liquid constants that are PRIOR. Degrees are measured from the 
 
 **A surprise:** on Titan the second bow lies *inside* the first, so the dark band between them is inside too.
 
-**Drying on the way down.** Drops shrink as the square of their size (`Fluid::left`). At 0.3 mm/h, 2.5 km of air at 40 % humidity takes nearly half or more; 30 mm/h through damp air arrives almost whole. That is virga. Venus's acid never lands in any case we tried by hand; this is not tested.
+**Drying on the way down.** Drops shrink as the square of their size (`Fluid::left`). Of 0.3 mm/h falling 2.5 km through air of 40 % humidity, 1 % lands; of 30 mm/h through 1 km of 80 %, 82 %. That is virga. Venus's acid never lands from 48 km at any rate up to 30 mm/h (test). **Not joined yet:** the curtains in the pictures thin out by `planet-clouds`' simpler rule, not by this one.
 
 ## 4. How wet, now (`wet.rs`)
 
@@ -71,9 +71,9 @@ For a single place there is a closed form for rain that began and ended at known
 Two physical effects, per wavelength:
 
 1. **Water in the pores** bends light forward from grain to grain. It travels deeper before it turns back, and more is absorbed. Kubelka and Munk's law with scattering cut by up to `0.35 x porosity`. FITTED to wet sand at half of dry.
-2. **A film** throws part of the light that leaves the surface back down onto it (47 % for water).
+2. **A film** throws part of the light that leaves the surface back down onto it (48 % for water).
 
-Pale things keep more of their light than dark ones, so colour deepens unasked. Wet over dry reflectance: sand about 0.49, rock 0.45 to 0.8, snow over 0.75 (test ranges, PRIOR).
+Pale things keep more of their light than dark ones, so colour deepens unasked. Wet over dry reflectance: soil 0.38, sand 0.47, leaf 0.50, rock 0.52, snow 0.80 (DERIVED; soil and leaf look too dark beside the usual 0.5 to 0.8, PRIOR).
 
 The film also mirrors: Fresnel's law at the liquid's own index, blurred by the roughness left under the film, with facets that look along the ground seeing their neighbours, not the sky. The star's glint follows Cox and Munk's geometry.
 
@@ -162,7 +162,7 @@ Small pictures of every round are in `rounds/` on the images branch, numbered by
 | 3 | rain cannot be seen; white glints like paint; black shrubs | true: drops are 2 to 4 % strong at 1/125 s. Heavier rain and shorter exposure where rain is the subject; wider glints |
 | 4 | pale shards beside pools; hard shadows under thick cloud; hill seen through a blizzard; a seam across the snow | water was spread over the brim; cloud light now loses its direction with depth; more lifted snow; fine snow pages take their shape from wide ones |
 | 5 | snow like corduroy; dotted rings on the ground; blizzard darker than its snow, and endless to compute | cubic instead of straight reading between pages; **a fault in one-world's ground**: a page share under 0.001 was dropped from the height, worth over a metre at 2300 m; even light in white air; a negative step below coarse ground |
-| 6, full size | gravel's grit seen through the snow; grit runs down stones like hair; a stroke 100 times too bright | grit ends under snow and is asked for in space; light of a stroke set from megajoules over the exposure |
+| 6, full size | gravel's grit seen through the snow; grit runs down stones like hair; a stroke 100 times too bright, then drawn over the cloud that should hide it; water painted on a stone where two pages meet | grit ends under snow and is asked for in space; a stroke's light set from megajoules, dimmed by the cloud in front; the greater share decides between stone and pool |
 
 It got worse twice: smoothing the snow first made straight stripes, and the first true whiteout showed nothing at all. The whiteout is kept as `whiteout.rec`; the picture is a ground blizzard.
 
@@ -183,7 +183,7 @@ It got worse twice: smoothing the snow first made straight stripes, and the firs
 | Snow in hollows, bare on steep rock | yes |
 | Snow blowing along the ground | yes |
 | Dust wall with lobes, rolls and shadows | yes |
-| Streaks drying before they land | tested in numbers; no picture |
+| Streaks drying before they land | in numbers; no picture |
 | Lightning in the cloud | one picture |
 | Running water, mud, dew, ice | no |
 
@@ -198,8 +198,9 @@ It got worse twice: smoothing the snow first made straight stripes, and the firs
 7. **Cloud walls** in the storm have smooth, straight parts close up; they belong to `planet-clouds`.
 8. **Mist, gust and dust amounts are set by hand.** The brief wants them from the climate. Rain rate, soak map and storm come from the weather; `rained=`, `mist=`, `lifts=`, `snow=` and `dust=` are given in the shot.
 9. **Storms drift as fixed patterns**, without growing or dying. In the shower clip the clouds keep their shape.
-10. Lightning's decay in cloud is unchecked. It should be set against the path tracer of `planet-atmospheres`.
-11. No GPU version, so no timing. The 1.5 ms is a count.
+10. **Wet ground under a grey sky looks like felt**: too little mirror on the stones, and grit of one kind everywhere.
+11. Lightning's decay in cloud is unchecked. It should be set against the path tracer of `planet-atmospheres`.
+12. No GPU version, so no timing. The 1.5 ms is a count.
 
 **Next pass:** photographs; plants when they arrive; flow along the tree of hollows, which already knows every brim; snow, lifted snow and mist from temperature, wind and soil; virga and Venus pictures; hail and dust devils.
 
