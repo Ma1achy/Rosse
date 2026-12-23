@@ -245,14 +245,27 @@ Build order: pattern library with its test; state packing; `ground()` in WGSL ag
 
 ## 8. Rounds
 
-@@ROUNDS@@
+| Round | Worst faults seen | Cause found and cured |
+|---|---|---|
+| 1 | cream-coloured rock, all scree, stones in rings | banked sand followed circles, not the stone's own outline; flat tops wore as fast as walls |
+| 2 | saw teeth at steps, mud in a grid, a dent in every scene | steps now meet at the joint; mud uses cells with younger cracks inside; water cut round pits and never filled them |
+| 3 | damp cliffs became straight 35 degree planes | frost ran too fast in mild climates; joints tripled the wear |
+| 4 | snow at 22 C, sea wearing the whole plain, fans of stripes | snow needs a mean near freezing; waves act only near open water; pattern sizes now go in steps |
+| 5 | old and young wet lava alike, dust missing | soil keeps its own, longer age; dust joins loose ground |
+| 6 | the river ran nowhere; the lake was grey from afar | priority flood and a falling bed; basins kept their silt |
+| 7 | the weak close-ups were buried in soil | soil was made faster than rock can turn to it; caught by a test |
+| 8 | loose ground hung down walls like icicles; scree like sand | cover is read at full size and ends at the wall; large stones count fully in scree |
+| 9 | no rust or varnish on any wall; pale Mars | found in the table of numbers, not in a picture: decay wiped its own coat, sand scoured whole walls. Dust now falls last |
+| 10 | zigzag bands in Titan's ice | a bend typed in by hand; now it follows the tilt of the layers |
+
+Sheets of some rounds are in `rounds/` on the images branch; the earliest were drawn again from their commits.
 
 ## 9. What still gives it away
 
 **In the pictures**
 1. Turf is a stand-in: short bumps, not blades. It is the first thing the eye rejects in the temperate view. `living-ground` owns it.
 2. Everything is a height. Walls cannot overhang, so there is no sea notch, no undercut base, no hollow you could sit in, though wind and waves should leave them.
-3. Some lips drip: thin vertical streaks where flat ground turns into a wall within one cell.
+3. Some lips still drip: thin vertical streaks where flat ground turns into a wall within one cell. Clearest near the eye in `rock-coast`. A solid instead of a height cures it.
 4. The same body in every picture shows the same outline. That is the point of the proof, but not of a planet.
 5. Far slopes on the 15 m map are smooth between their gullies.
 6. Overcast light has no traced bounce and looks flat in hollows.
