@@ -4,3 +4,5 @@ CPU renders of Rosse's own galaxy (photoreal/tools/nebular/craft on branch cloud
 
 - `01-first-regions.png`: first four pairs, early version, 500 pixels each.
 - `02-regions-*.png`: twelve pairs at 1000 x 1000 each, left natural, right with crafted pieces, regions 00 to 11.
+- `03-close-views.png`: crafted trunks and globules (top two rows), jets, teardrop discs.
+- `04-real-renderer.png`: one region in the real renderer without and with crafted pieces, then the CPU picture. Drawn in a scratch copy with `photoreal/docs/objects/birth-shear.patch` applied; the branch as it stands does not show this.
