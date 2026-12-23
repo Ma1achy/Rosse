@@ -9,6 +9,7 @@ Made by `photoreal/tools/objects/planet-aurora/` on branch `cloud/planet-aurora`
 | `quiet.png`, `quiet_eye.png` | Two quiet arcs over a lake, camera and eye |
 | `corona.png` | Rayed sheets overhead: every ray points to the magnetic zenith |
 | `ribbon.png` | One folded sheet passing through the magnetic zenith |
+| `allsky.png` | One storm through a fisheye: 15 min before onset, 2, 6, 12, 30 min after, then three moments 3 s apart at 70 min, when patches blink |
 | `plane.png` | From 11 km up; pink lower edge where electrons are hardest |
 | `orbit.png` | From 415 km: curtains on the curve of the planet, airglow line, red tops |
 | `earth.png` | The oval in a storm, seen from the night side |
