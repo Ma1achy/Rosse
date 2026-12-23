@@ -1,6 +1,6 @@
 // CPU renderer for one H II region at a time: runs hii-build.wgsl and hii-march.wgsl (transpiled by wgsl2cpp.py)
 // inside a copy of ks_prim's march loop. render SCENES REGION OUT [size samples workers law seed-view]
-//   law 0: the march's own step (1.4 x stellar voxel, sheet limit); law N>0: that, and at most mean front / N.
+//   MAP_SIZE is the ninth argument; law 0: the march's own step (1.4 x stellar voxel, sheet limit); law N>0: that, and at most mean front / N.
 #include "rt.hpp"
 #include <sys/mman.h>
 #include <sys/wait.h>
@@ -58,7 +58,7 @@ int main(int c,char**v){
  int mapN=c>9?atoi(v[9]):512,levels=0;for(int m=mapN;m>=8;m/=2)levels++;uint words=(uint)ceil((mapN+mapN/2+4)/32.)*32;
  size_t WF=32*32*48+8ull*mapN*mapN+8ull*mapN*mapN*4/3+64;work=shared<float>(WF);cells=shared<uint2>((size_t)words*(mapN+8)*2);state=shared<float4>(2);
  HiiJob J{};J.centre=C;J.pc=pc;J.cloud=float3{G("at"),G("at",1),G("at",2)};J.sigma=G("sigma");J.q49=G("q49");J.age=G("age");J.r_max=G("rMax");J.d2g=G("d2g");J.peak=G("peak");J.tau_h=G("tau");
- {double K=-4,V=(1/K-2/K/K+2/K/K/K)-exp(-K)*(2/K/K/K);J.open_x=(1-3*V)/K/V;}J.n=mapN;J.sys=0;J.row_words=words;J.giant_peak=G("giantPeak");J.giant=float4{G("giantAt"),G("giantAt",1),G("giantAt",2),G("cloudPc")};J.wide=G("wide");J.drawn=G("drawn");job=J;
+ {double K=HB_OPEN_K,V=(1/K-2/K/K+2/K/K/K)-exp(-K)*(2/K/K/K);J.open_x=(1-3*V)/K/V;}J.n=mapN;J.sys=0;J.row_words=words;J.giant_peak=G("giantPeak");J.giant=float4{G("giantAt"),G("giantAt",1),G("giantAt",2),G("cloudPc")};J.wide=G("wide");J.drawn=G("drawn");job=J;
  double t0=now();
  par(32,[&](int y){for(uint x=0;x<32;x++)hb_sample(uint3{x,(uint)y,0});});
  mean_();
@@ -70,9 +70,11 @@ int main(int c,char**v){
  double tBuild=now()-t0;float meanR=state[0].x;
  // ---- region rows, as hii-gpu.ts writes them
  bool host=G("host")>0;T[row]=state[0];T[row+1]=float4{0,0,(float)mapN,1};T[row+2]=float4{J.cloud.x,J.cloud.y,J.cloud.z,J.sigma};T[row+3]=float4{J.peak,J.tau_h,G("line"),G("stars")};T[row+4]=J.giant;
- T[row+5]=float4{host?J.giant_peak:0,host?J.wide:0,host?J.drawn:0,1.2f*J.r_max};
+ T[row+5]=float4{host?J.giant_peak:0,host?J.wide:0,host?J.drawn:0,(q.count("reach")?G("reach"):1.2f*J.r_max)};
  VtPrim*pr=shared<VtPrim>(1);pr->centre=packed3{C.x,C.y,C.z};pr->kind_flags=VT_PRIM_HII;pr->params=float4{(float)row,pc,1e3f/pc,0};vt_prims_buf=pr;VtNode*nd=shared<VtNode>(1);nd->prims=1u<<20;vt_nodes=nd;
  float4*O=shared<float4>(9);for(int i=0;i<7;i++)O[i]=float4{G("optics",4*i),G("optics",4*i+1),G("optics",4*i+2),G("optics",4*i+3)};cpu_optics=O;float4 old{G("optics",28),G("optics",29),G("optics",30),G("optics",31)};
+ // LIGHT=1: lines alone, no dust, to add up the light
+ bool only=getenv("LIGHT");if(only){O[0]=O[1]=O[6]=old=float4{0,0,0,0};}
  // ---- camera: a fixed direction per region, 8 mean fronts away
  uint hs=hsh(id*7919u+13u);float cz=2*frac_(hs*2.3283e-10f)-1,ph=6.2831853f*frac_(hsh(hs)*2.3283e-10f);cz*=.9f;float3 view{sqrtf(1-cz*cz)*cosf(ph),sqrtf(1-cz*cz)*sinf(ph),cz};
  float dist=8*meanR/pc,wide=FOV*meanR/pc,pix=wide/dist/N;float3 eye=C-view*dist;float3 up=fabsf(view.z)<.95?float3{0,0,1}:float3{1,0,0};auto cr=[](float3 a,float3 b){return float3{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};};float3 rt=normalize(cr(view,up)),dn=cr(view,rt);
@@ -80,11 +82,11 @@ int main(int c,char**v){
  // dv_level_w's voxel at the region, scene units (levels of a galaxy half-size in (3.8, 7.6])
  float w0=.5f/128,ib=1/(61.44f*w0),uz=4*fabsf(C.z)*ib,voxel=w0*std::min(std::max(std::max(std::max(fabsf(C.x),fabsf(C.y))*ib,std::min(uz,sqrtf(8*uz))),1.f),32.f);
  float reach=hii_reach(row)/pc,own=hii_own(row)/pc;
- // starlight of the disc [A]: 50 Lsun/pc^2 through 600 pc, and its scattered glow per unit V depth
- float jstar=5e-5f*pc*pc/(600/pc),back=2.5e-5f*pc*pc;float4 amb=O[1]*old*(.6e-5f*pc*pc);
+ // starlight of the disc [A]: 10 Lsun/pc^2 through 600 pc, and its scattered glow per unit V depth
+ float jstar=1e-5f*pc*pc/(600/pc),back=.5e-5f*pc*pc;float4 amb=O[1]*old*(.12e-5f*pc*pc);
  float4*img=shared<float4>((size_t)N*N);float*steps=shared<float>((size_t)N*N);float*depth=shared<float>((size_t)N*N);
  auto march=[&](float3 dir,float jit,float tstop,float&ns,float&tauOut)->std::pair<float4,float4>{
-  VtRay ray{};ray.o=eye;ray.d=dir;ray.t0=0;ray.t1=1e20;ray.fp0=0;ray.fp_rate=pix;
+  VtRay ray{};ray.o=eye;ray.d=dir;ray.t0=0;ray.t1=1e20;ray.fp0=0;ray.fp_rate=pix;ray.jitter=jit;
   // the dust around the region is marched too, so its outline is never cut by this renderer
   float b=-dot(eye-C,dir),h=std::max(reach,.75f*wide);float4 em{0,0,0,0},tr{1,1,1,1};tauOut=0;
   float t=std::max(0.f,b-h),end=std::min(b+h,tstop);VtSpan sp{};sp.t0=t;sp.t1=end;sp.n=1;if(end<=t)return{em,tr};
@@ -100,17 +102,18 @@ int main(int c,char**v){
    float4 add=old*(jstar*dt);if(nh){HiiLight q=hii_step(ray,t,t+dt,kd);kd=kd*q.keep+q.dust/dt;add+=q.add+q.sca;}
    for(uint i=0;i<hits.glows;i++){auto&e=hits.glow[i];if(e.tag!=VT_GLOW_YOUNG)continue;float at=vt_gauss_cdf(t+dt-e.t,1/e.rate);if(at>e.at)add+=O[6]*(e.val*(at-e.at));e.at=at;}
    float dtau=kd*dt;add+=amb*dtau;float4 x=O[0]*dtau,s=w::exp(-w::min(x,mk4f(60.f)));float4 self=select((1.f-s)/w::max(x,mk4f(1e-4f)),1.f-.5f*x+x*x*.16666667f,x<mk4f(1e-3f));
-   em+=tr*self*add;tr*=s;tauOut+=dtau;t+=dt;if(tauOut>14)break;}
+   em+=tr*self*add;tr*=s;tauOut+=dtau;t+=dt;if(tauOut>14&&O[0].x>0)break;}
   if(tstop>1e19)em+=tr*old*back;return{em,tr};};
  double t1=now();
  par(N,[&](int y){for(int x=0;x<N;x++){float4 e{0,0,0,0};float ns=0,tau=0;float o=hsh(x+N*y)*2.3283064e-10f;for(int s=0;s<S;s++){float ja=frac_(o+s*.61803399f),jx=S>1?frac_(o*7+s*.7548777f):.5f,jy=S>1?frac_(o*13+s*.5698403f):.5f;float a=(x+jx-.5f*N)*pix,b=(y+jy-.5f*N)*pix;float3 d=normalize(view+rt*a+dn*b);float u;e+=march(d,ja,1e20,ns,u).first;tau+=u;}
   img[(size_t)y*N+x]=e/(float)S;steps[(size_t)y*N+x]=ns/S;depth[(size_t)y*N+x]=tau/S;}});
  double tMarch=now()-t1;
  // the listed stars, as points behind their own dust
- auto&L=q["list"];float area=pix*pix*dist*dist;for(size_t i=0;i+3<L.size();i+=4){float3 p=C+float3{L[i],L[i+1],L[i+2]}/pc-eye;float z=dot(p,view),sx=dot(p,rt)/z/pix+.5f*N,sy_=dot(p,dn)/z/pix+.5f*N;float ns=0,u;float4 tr=march(normalize(p),.5f,sqrtf(dot(p,p)),ns,u).second;float s2=.8f*N*N/1e6f;int r=5;for(int b=-r;b<=r;b++)for(int a=-r;a<=r;a++){int X=(int)sx+a,Y=(int)sy_+b;if(X<0||Y<0||X>=N||Y>=N)continue;float d2=(X+.5f-sx)*(X+.5f-sx)+(Y+.5f-sy_)*(Y+.5f-sy_);img[(size_t)Y*N+X]+=tr*O[6]*(L[i+3]/area*expf(-.5f*d2/s2)/(6.2831853f*s2));}}
+ auto&L=q["list"];float area=pix*pix*dist*dist;for(size_t i=0;!only&&i+3<L.size();i+=4){float3 p=C+float3{L[i],L[i+1],L[i+2]}/pc-eye;float z=dot(p,view),sx=dot(p,rt)/z/pix+.5f*N,sy_=dot(p,dn)/z/pix+.5f*N;float ns=0,u;float4 tr=march(normalize(p),.5f,sqrtf(dot(p,p)),ns,u).second;float s2=.8f*N*N/1e6f;int r=5;for(int b=-r;b<=r;b++)for(int a=-r;a<=r;a++){int X=(int)sx+a,Y=(int)sy_+b;if(X<0||Y<0||X>=N||Y>=N)continue;float d2=(X+.5f-sx)*(X+.5f-sx)+(Y+.5f-sy_)*(Y+.5f-sy_);img[(size_t)Y*N+X]+=tr*O[6]*(L[i+3]/area*expf(-.5f*d2/s2)/(6.2831853f*s2));}}
  std::ofstream of(OUT+".f32",std::ios::binary);of.write((char*)img,(size_t)N*N*16);double ms=0;for(int i=0;i<N*N;i++)ms+=steps[i];
  std::ofstream(OUT+".tau",std::ios::binary).write((char*)depth,(size_t)N*N*4);
  std::ofstream(OUT+".steps",std::ios::binary).write((char*)steps,(size_t)N*N*4);
  std::ofstream mp(OUT+".map",std::ios::binary);mp.write((char*)(work+hb_levels(0)),(size_t)mapN*mapN*32);
+ if(only){double e=0;for(int i=0;i<N*N;i++)e+=img[i].w;printf("light out / light used %.3f\n",e*pix*pix*dist*dist/((double)G("line")*state[0].y*state[0].z*(O[3].w+O[4].w+O[5].w)));}
  printf("%d meanR %.2f absorbed %.3f n2 %.1f voxel %.1f pc reach %.0f own %.0f build %.1f s march %.1f s steps %.1f\n",id,meanR,state[0].z,state[1].y,voxel*pc,reach*pc,own*pc,tBuild,tMarch,ms/N/N);
 }

@@ -10,6 +10,7 @@ import { HA_PER_PHOTON } from '../../src/photometric/physics/gas/ionisation';
 import { spitzer } from '../../src/photometric/physics/nebular/front';
 import { vtFillComp, vtGasBlock, vtSystemComps, vtSystemRows, VT_FILL_COMP_FLOATS } from '../../src/photometric/volume/fill-tables';
 import { birthCloud, clusterStars, discMean, type HiiCluster } from '../../src/photometric/volume/hii-clusters';
+import * as hiiGpu from '../../src/photometric/volume/hii-gpu';
 import { VT_FRAME_ROWS, VT_SYSTEM_ROWS } from '../../src/photometric/volume/layout';
 import { vtRootLevel } from '../../src/photometric/volume/lattice';
 import { displayStretch, haPerMillionLsunR, NEBULA_LOG_AGE, nebularGroupLight, SURVEY_PRESETS, compileBandLut } from '../../src/photometric/spectra';
@@ -56,7 +57,7 @@ jobs.forEach(([preset, seed], g) => {
     all.push({ g, c, pc, row: null as never });
     (all[all.length - 1] as { row: unknown }).row = () => {
       const b = birthCloud(c, pc, field, mean), d2g = 10 ** c.logZ, tau = TAU_PER_H * d2g, rMax = Math.max(8 * c.sigmaPc, 2.5 * c.cloudPc, 30);
-      return { g, id: `${preset}.${seed}.${c.id}`, centre: c.centre, pc, q49: c.q / 1e49, age: Math.max(c.ageMyr, 0.02), mass: c.massMsun, rMax, d2g, host: !!c.host, cloudPc: c.cloudPc, nPeak: c.nPeak,
+      return { g, id: `${preset}.${seed}.${c.id}`, centre: c.centre, pc, q49: c.q / 1e49, age: Math.max(c.ageMyr, 0.02), mass: c.massMsun, rMax, reach: ((hiiGpu as { HII_REACH?: number }).HII_REACH ?? 1.2) * rMax, d2g, host: !!c.host, cloudPc: c.cloudPc, nPeak: c.nPeak,
         at: b.at, sigma: b.sigma, peak: b.peak * tau, giantAt: b.giantAt, giantPeak: b.giantPeak * tau, wide: b.wide, drawn: b.drawn, tau,
         line: HA_PER_PHOTON * 1e49 / haPerMillionLsunR(NEBULA_LOG_AGE, 0), stars: stars * (1 - st.share), radius: spitzer(c.q, 100, c.ageMyr),
         list: st.stars.map(x => [...x.at, x.light * stars]), meanN: mean(c.centre as never), fieldAt: field(c.centre as never, 2 * u) };
@@ -76,3 +77,4 @@ while (pick.length < Math.min(want, all.length)) {
 const rows = pick.map((i, n) => ({ n, ...(all[i]!.row as unknown as () => object)() }));
 writeFileSync(`${out}/regions.json`, JSON.stringify(rows, null, 0));
 console.log(all.length, 'regions in all;', rows.length, 'picked');
+console.log('single stars in all', all.reduce((a, x) => a + clusterStars(x.c, 1).stars.length, 0));

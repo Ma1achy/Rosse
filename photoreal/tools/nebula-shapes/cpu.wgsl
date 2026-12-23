@@ -20,8 +20,10 @@ fn cpu_disc(sys: u32, pl: vec3f, fpl: f32) -> f32 {
   let gh = vt_gas_direct_with_heights(sys, pl, fpl);
   let gd = gh.gd;
   let h = gh.hs.h;
-  let phi = vt_dust_field(vt_sys_row, pl, fpl);
+  let pair = dust_pair(pl, vec2f(fpl, max(fpl, vt_region)));
+  let phi = pair.x;
   vt_phi = phi;
+  vt_detail = pair.x / max(1e-3, pair.y);
   let d = gd.d;
   return ((gd.a.x + gd.clumped) * vt_sech2(d, h.x) + gd.a.y * vt_sech2(d, h.y) + gd.a.z * vt_sech2(d, h.z) + gd.a.w * vt_expp(d, h.w)) * phi;
 }
