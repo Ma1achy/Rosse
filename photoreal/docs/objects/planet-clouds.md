@@ -180,11 +180,12 @@ Blue is right, red about 12 % low. The first globe of `planet-atmospheres` gave 
 | 6 | grain in shadows; globe too dark | thin decks integrated in closed form; more shadow steps toward a low star |
 | 7 | cobbles in rain bands; ring seams; rings in the sky | billows fade in with distance; pages blend; air steps jittered |
 | 8 | cones, spray, smooth walls on towers | see 4; heaped flag no longer diluted by thin fronts |
-| 9 | one tower wall still a smooth curtain | walls could only be eaten into; air beside a tower is now marked, so they bulge outward too (after the clips and the other near views were drawn) |
+| 9 | one tower wall still a smooth curtain | walls could only be eaten into; air beside a tower is now marked, so they can bulge outward. **Only partly cured:** `plane.png` still shows smooth, grainy patches on two walls. Drawn after the clips and the other near views |
 
 Round 5 made nothing worse. Round 4 did twice (hills, then cliffs), and those steps were undone.
 
 **What still gives it away**
+0. From a plane, two tower walls have smooth patches with fine vertical grain. Not understood yet; likely where the column's density is so high that the billow test always passes.
 1. Low cloud near the eye is a little soft and round; real cumulus has harder small detail and a flat, dark base.
 2. Convective clusters from far away are too evenly white, with blunt edges; more thin ice and a range of tops is needed.
 3. Sea ice and land are plain; the sea has no waves close up.
