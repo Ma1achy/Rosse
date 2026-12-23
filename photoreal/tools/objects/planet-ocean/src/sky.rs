@@ -36,7 +36,7 @@ impl Sky {
         r
     }
     /// Sky as the camera sees it, star and all.
-    pub fn view(&self, d: V3) -> V3 { let r = self.ray(d); let mut c = [r[0], r[1], r[2]]; let s = dot(d, self.sun).clamp(-1.0, 1.0).acos(); if s < self.disc { let k = r[3] / (std::f32::consts::PI * self.disc * self.disc) * (1.0 - 0.6 * (1.0 - (1.0 - (s / self.disc).powi(2)).max(0.0).sqrt())); c = add(c, self.air.e, k); } c }
+    pub fn view(&self, d: V3) -> V3 { let mut r = self.ray(d); if d[2] < 0.022 { let q = self.dome4(d, 0.03); let k = smooth(0.022, 0.008, d[2]); for c in 0..4 { r[c] = mix(r[c], q[c], k); } } let mut c = [r[0], r[1], r[2]]; let s = dot(d, self.sun).clamp(-1.0, 1.0).acos(); if s < self.disc { let k = r[3] / (std::f32::consts::PI * self.disc * self.disc) * (1.0 - 0.6 * (1.0 - (1.0 - (s / self.disc).powi(2)).max(0.0).sqrt())); c = add(c, self.air.e, k); } c }
     /// Share of the star's light that reaches x, y on the sea past the cloud.
     #[inline] pub fn shade(&self, x: f32, y: f32) -> f32 { let l = if self.lid > 0.0 { (-self.lid / self.sun[2].max(0.05)).exp() } else { 1.0 }; if self.faces.is_empty() || self.sun[2] < 0.01 { return l; } let k = self.base / self.sun[2].max(0.06); let p = [x + self.sun[0] * k, y + self.sun[1] * k, self.base]; let far = smooth(40.0, 25.0, p[0].hypot(p[1]) / self.base); let t = self.dome4(unit(p), 0.006)[3]; l * mix(self.through, t, far) }
     /// Haze in front of a place t metres off along d: what it adds and what it lets through. Low down the glow is that of the horizon

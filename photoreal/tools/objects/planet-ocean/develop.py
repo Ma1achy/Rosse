@@ -11,12 +11,14 @@ def glare(L, px, share):
     for c in range(3): o[..., c] = np.fft.irfft2(np.fft.rfft2(np.pad(L[..., c], ((0, n - h), (0, n - w)), mode='edge')) * K, (n, n))[:h, :w]
     return L * (1 - share) + share * np.maximum(o, 0)
 def film(x):
-    """Straight through the middle, a long shoulder: middle grey .18 to .18, white card to about .8, eight times white still below 1."""
-    x = np.maximum(x, 0); a = x**1.12; return a / (a + .56) * 1.0 * (1 + .56 * 0) * (.18 / (.18**1.12 / (.18**1.12 + .56)))**.55
+    """Straight through the middle, a long shoulder: grey .18 to .17, a white card to .62 (screen .81), eight times white to .95."""
+    a = np.maximum(x, 0)**1.35; return a / (a + .50)
 def develop(L, card, px, ev=0., wb=.8, auto=False, share=.03):
     G = glare(L, px, share); Y = G @ np.array([.2126, .7152, .0722], 'f4'); cy = float(card @ [.2126, .7152, .0722])
+    # a camera does not follow the card alone: bright sky or sparkle that fills the frame pulls it down
+    cy = max(cy, np.percentile(Y, 90) / 1.5)
     if auto: cy = max(np.percentile(Y, 50) / .16, np.percentile(Y, 98) / 1.1)
-    bal = (cy / np.maximum(card * (cy / float(card @ [.2126, .7152, .0722])), 1e-30))**wb; x = G * (.88 * 2.**ev / cy) * bal; m = np.array([[.93, .055, .015], [.03, .94, .03], [.015, .065, .92]], 'f4'); y = np.clip(film(x @ m.T), 0, 1)
+    bal = (cy / np.maximum(card * (cy / float(card @ [.2126, .7152, .0722])), 1e-30))**wb; x = G * (.80 * 2.**ev / cy) * bal; m = np.array([[.93, .055, .015], [.03, .94, .03], [.015, .065, .92]], 'f4'); y = np.clip(film(x @ m.T), 0, 1)
     return np.where(y < .0031308, 12.92 * y, 1.055 * y**(1 / 2.4) - .055)
 if __name__ == '__main__':
     a = sys.argv; g = lambda k, d: float(a[a.index(k) + 1]) if k in a else d

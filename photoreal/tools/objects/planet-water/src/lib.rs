@@ -29,6 +29,8 @@ pub struct Record {
     pub chl: f32,
     /// Silt, g/m3.
     pub silt: f32,
+    /// Chalk plates or glacier flour: white scatterers, 1/m of scattering.
+    pub chalk: f32,
     /// Dissolved brown matter: absorption at 440 nm, 1/m.
     pub cdom: f32,
     /// How long old foam lasts against clean sea water (1); fresh water about 0.4, none in methane.
@@ -37,13 +39,13 @@ pub struct Record {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Base { Water, Hydrocarbon { haze: f32 }, Opaque }
 
-pub const SEA: Record = Record { name: "sea", n: 1.34, tension: 7.2e-5, viscosity: 1.05e-6, density: 1025.0, base: Base::Water, chl: 0.12, silt: 0.0, cdom: 0.0, foam_life: 1.0 };
-pub const LAKE: Record = Record { name: "lake", n: 1.333, tension: 7.4e-5, viscosity: 1.1e-6, density: 999.0, base: Base::Water, chl: 1.5, silt: 0.3, cdom: 0.25, foam_life: 0.4 };
-pub const RIVER: Record = Record { name: "river", n: 1.333, tension: 7.4e-5, viscosity: 1.2e-6, density: 999.0, base: Base::Water, chl: 1.0, silt: 6.0, cdom: 0.5, foam_life: 0.4 };
+pub const SEA: Record = Record { name: "sea", n: 1.34, tension: 7.2e-5, viscosity: 1.05e-6, density: 1025.0, base: Base::Water, chl: 0.12, silt: 0.0, chalk: 0.0, cdom: 0.0, foam_life: 1.0 };
+pub const LAKE: Record = Record { name: "lake", n: 1.333, tension: 7.4e-5, viscosity: 1.1e-6, density: 999.0, base: Base::Water, chl: 1.5, silt: 0.3, chalk: 0.0, cdom: 0.25, foam_life: 0.4 };
+pub const RIVER: Record = Record { name: "river", n: 1.333, tension: 7.4e-5, viscosity: 1.2e-6, density: 999.0, base: Base::Water, chl: 1.0, silt: 6.0, chalk: 0.0, cdom: 0.5, foam_life: 0.4 };
 /// Titan's seas: methane with ethane and nitrogen (PRIOR). Tar-like solutes make it brownish over metres.
-pub const METHANE: Record = Record { name: "methane", n: 1.28, tension: 3.3e-5, viscosity: 4.0e-7, density: 550.0, base: Base::Hydrocarbon { haze: 0.05 }, chl: 0.0, silt: 0.0, cdom: 0.0, foam_life: 0.15 };
+pub const METHANE: Record = Record { name: "methane", n: 1.28, tension: 3.3e-5, viscosity: 4.0e-7, density: 550.0, base: Base::Hydrocarbon { haze: 0.05 }, chl: 0.0, silt: 0.0, chalk: 0.0, cdom: 0.0, foam_life: 0.15 };
 /// Basalt melt: opaque, thick, heavy (PRIOR).
-pub const LAVA: Record = Record { name: "lava", n: 1.6, tension: 1.35e-4, viscosity: 0.03, density: 2650.0, base: Base::Opaque, chl: 0.0, silt: 0.0, cdom: 0.0, foam_life: 0.0 };
+pub const LAVA: Record = Record { name: "lava", n: 1.6, tension: 1.35e-4, viscosity: 0.03, density: 2650.0, base: Base::Opaque, chl: 0.0, silt: 0.0, chalk: 0.0, cdom: 0.0, foam_life: 0.0 };
 
 // Pure water absorption, 1/m, every 10 nm from 400 (after Pope and Fry 1997; PRIOR, read to two or three figures).
 const AW: [f32; 31] = [0.0066, 0.0047, 0.0045, 0.0050, 0.0064, 0.0092, 0.0098, 0.0106, 0.0127, 0.0150, 0.0204, 0.0325, 0.0409, 0.0434, 0.0474, 0.0565, 0.0619, 0.0695, 0.0896, 0.1351, 0.2224, 0.2644, 0.2755, 0.2916, 0.3108, 0.340, 0.410, 0.439, 0.465, 0.516, 0.624];
@@ -111,7 +113,7 @@ impl Record {
         let bp = if self.chl > 0.0 { 0.30 * self.chl.powf(0.62) } else { 0.0 };
         let r = if self.chl > 0.0 { 0.002 + 0.02 * (0.5 - 0.25 * self.chl.log10()).clamp(0.0, 1.0) * (550.0 / l) } else { 0.0 };
         let bs = 0.5 * self.silt;
-        (a, bw + bp + bs, 0.5 * bw + r * bp + 0.019 * bs)
+        (a, bw + bp + bs + self.chalk, 0.5 * bw + r * bp + 0.019 * bs + 0.020 * self.chalk * 550.0 / l)
     }
     pub fn optics(&self, star_kelvin: f32) -> Optics {
         let w = eye(star_kelvin);

@@ -4,14 +4,14 @@
 //! own spread so that the white share is the measured one for the local wind. The front of a breaker is hard, its trail opens into lace.
 use crate::{core::*, spectrum::*, tiles::*, wind::Winds};
 use planet_water::noise::grad2;
-/// Fold lost a second and the fold over which foam goes from whole to gone, in rms folds: a life of about 4.5 s.
-pub const RATE: f32 = 0.11; pub const WIDTH: f32 = 0.50; pub const WINDOW: f32 = 10.0;
+/// Fold lost a second and the fold over which foam goes from whole to gone, in rms folds: up to 7 s, half of it bright.
+pub const RATE: f32 = 0.080; pub const WIDTH: f32 = 0.42; pub const WINDOW: f32 = 11.0;
 const NW: usize = 32;
 pub struct Foam { pub lv: Vec<Page<2>>, /** wide sample of the sea from which the level is read */ stat: Page<2>, level: Vec<Vec<f32>>, pub sg: f32, pub dir: f32, pub u: f32, pub rows: f32 }
 /// Ages of the steps that rebuild a window: coarse for old foam, fine for the fronts.
 pub fn ages(fine: f32) -> Vec<f32> { let mut a = vec![]; let mut t = 0.0; while t < WINDOW { a.push(t); t += if t < 3.0 { fine } else { 3.0 * fine }; } a.reverse(); a }
 #[derive(Clone, Copy, Default)]
-pub struct Froth { /** share of life left: white share before the lace */ pub life: f32, /** 1 in the front that breaks now */ pub fresh: f32, /** bubbles below */ pub plume: f32 }
+pub struct Froth { /** share of life left: white share before the lace */ pub life: f32, /** 1 in the front that breaks now */ pub fresh: f32, /** bubbles below */ pub plume: f32, /** 1 where wind draws it into threads */ pub drawn: f32 }
 impl Foam {
     pub fn new(u: f32, dir: f32, halves: &[f32], ahead: [f32; 2], n: usize) -> Foam { Foam { lv: halves.iter().map(|h| Page::new(n, ahead[0] * h * 0.8, ahead[1] * h * 0.8, *h)).collect(), stat: Page::new(if n >= 512 { 320 } else { 224 }, 0.0, 0.0, 2500.0), level: vec![], sg: 0.1, dir, u, rows: smooth(5.0, 9.0, u) } }
     pub fn on(&self) -> bool { !self.lv.is_empty() && self.u > 3.5 }
@@ -20,25 +20,32 @@ impl Foam {
         let mut v = 0.0; for b in &sea.bands { v += b.up + b.cross; } self.sg = v.sqrt().max(1e-4); let sg = self.sg;
         for l in self.lv.iter_mut().chain([&mut self.stat]) { let n = l.n; let q = Page::<2> { n, cx: l.cx, cy: l.cy, half: l.half, d: vec![] }; let fp = if l.half == 2500.0 { 0.5 } else { l.texel().max(0.5) }; par(&mut l.d, n, |j, row| { let mut r = Reader::new(sea, w); for (i, o) in row.iter_mut().enumerate() { let (x, y) = q.place(i, j); let s = r.read(x, y, fp, true); let f = -s.fold(); let old = if first { -9.0 } else { o[0] - dt * RATE * sg }; if f > old { *o = [f, 0.0]; } else { *o = [old, o[1] + dt]; } } }); }
     }
+    /// Life left for a score z above the level, age seconds after the fold: the front is hard and nearly whole, the rest fades. In rms folds.
+    #[inline] fn life(z: f32, age: f32, tx: f32) -> f32 { let l = sat(z / WIDTH); if tx > 8.0 { return l; } l.max(0.90 * sat(z / 0.07) * smooth(2.2, 0.0, age) * smooth(8.0, 2.0, tx)) }
     fn share(i: usize) -> f32 { 10f32.powf(-4.5 + 4.4 * i as f32 / (NW - 1) as f32) }
     /// Finds the levels. Call after the last step.
     pub fn rank(&mut self) {
         // pages that resolve a breaker share the level of the wide sample; coarser ones are ranked by what a reader gets from them
-        let wd = WIDTH * self.sg; let find = |mut s: Vec<f32>| -> Vec<f32> { s.sort_unstable_by(|a, b| b.total_cmp(a)); let n = s.len() as f32; (0..NW).map(|i| { let want = Self::share(i); let (mut a, mut b) = (s[s.len() - 1] - wd, s[0] + wd); for _ in 0..26 { let m = 0.5 * (a + b); let mut t = 0.0; for x in &s { if *x < m { break; } t += ((x - m) / wd).min(1.0); } if t / n > want { a = m } else { b = m } } 0.5 * (a + b) }).collect() };
-        let wide = find(self.stat.d.iter().map(|x| x[0]).collect()); self.level = self.lv.iter().map(|l| if l.texel() < 0.6 { wide.clone() } else { find((0..l.n * l.n / 5).map(|q| { let k = q * 5 + q % 3; let (x, y) = l.place(k % l.n, (k / l.n).min(l.n - 1)); l.soft(x + 0.3 * l.texel(), y - 0.2 * l.texel())[0] }).collect()) }).collect();
+        let sg = self.sg; let find = |mut s: Vec<[f32; 2]>, tx: f32| -> Vec<f32> { s.sort_unstable_by(|a, b| b[0].total_cmp(&a[0])); let n = s.len() as f32; (0..NW).map(|i| { let want = Self::share(i); let (mut a, mut b) = (s[s.len() - 1][0] - WIDTH * sg, s[0][0] + WIDTH * sg); for _ in 0..24 { let m = 0.5 * (a + b); let mut t = 0.0; for x in &s { if x[0] < m { break; } t += Self::life((x[0] - m) / sg, x[1], tx); } if t / n > want { a = m } else { b = m } } 0.5 * (a + b) }).collect() };
+        let wide = find((0..self.stat.d.len()).map(|k| { let (x, y) = self.stat.place(k % self.stat.n, k / self.stat.n); let g = self.stat.d[k]; [self.score(x, y, g, 0.3), g[1]] }).collect(), 0.5);
+        self.level = self.lv.iter().map(|l| if l.texel() < 0.6 { wide.clone() } else { find((0..l.n * l.n / 5).map(|q| { let k = q * 5 + q % 3; let (x, y) = l.place(k % l.n, (k / l.n).min(l.n - 1)); let (x, y) = (x + 0.3 * l.texel(), y - 0.2 * l.texel()); let g = l.soft(x, y); [self.score(x, y, g, l.texel()), g[1]] }).collect(), l.texel()) }).collect();
     }
     fn lev(&self, q: usize, w: f32) -> f32 { let u = ((w.max(3.3e-5).log10() + 4.5) / 4.4 * (NW - 1) as f32).clamp(0.0, NW as f32 - 1.001); let i = u as usize; let t = &self.level[q]; t[i] + (t[i + 1] - t[i]) * (u - i as f32) }
     /// Rows along the wind: water sinks between Langmuir rolls and gathers foam. About -1..1, narrow where positive.
     pub fn row(&self, x: f32, y: f32, fp: f32) -> f32 { let (s, c) = self.dir.sin_cos(); let (a, b) = (c * x + s * y, -s * x + c * y); let f = |l: f32, q: u32| { let k = smooth(1.0, 0.3, fp / l); if k <= 0.0 { return 0.0; } let n = grad2(a / (11.0 * l), b / l + 0.55 * grad2(a / (5.0 * l), b / (2.7 * l), q + 1), q); k * (1.0 - 3.4 * n.abs()).max(-0.9) }; 0.6 * f(34.0, 41) + 0.45 * f(11.0, 43) + 0.3 * f(4.0, 45) }
+    /// Turbulence tears the sheet into tongues that trail along the wind. In rms folds; ranked together with the fold, so the share stays.
+    fn torn(&self, x: f32, y: f32, fp: f32) -> f32 { let (s, c) = self.dir.sin_cos(); let (a, b) = (c * x + s * y, -s * x + c * y); let f = |l: f32, q: u32| { let k = smooth(1.0, 0.4, fp / l); if k <= 0.0 { 0.0 } else { k * grad2(a / (2.2 * l) + 0.5 * grad2(a / (3.0 * l), b / (2.0 * l), q + 7), b / l + 0.4 * grad2(a / (1.7 * l), b / (1.3 * l), q + 8), q) } }; 0.17 * f(5.5, 21) + 0.15 * f(2.0, 22) + 0.13 * f(0.7, 23) + 0.09 * f(0.25, 24) }
+    fn score(&self, x: f32, y: f32, g: [f32; 2], fp: f32) -> f32 { let row = if self.rows > 0.0 { 0.10 * self.rows * self.row(x, y, fp) } else { 0.0 }; g[0] + self.sg * (row + self.torn(x, y, fp) * (0.35 + 0.65 * smooth(0.0, 0.8, g[1]))) }
     pub fn read(&self, x: f32, y: f32, u: f32, fp: f32) -> Froth {
-        let mut o = Froth::default(); let w = whitecaps(u); let st = streaks(u); if w + st <= 1e-5 { return o; } if !self.on() { o.life = w + (1.0 - w) * 0.5 * st; o.fresh = 0.3; o.plume = o.life; return o; }
-        let row = if self.rows > 0.0 { self.rows * self.row(x, y, fp) } else { 0.0 }; let sg = self.sg; let mut left = 1.0; let last = self.lv.len() - 1;
+        let mut o = Froth::default(); let w = whitecaps(u); let st = streaks(u); if w + st <= 2e-4 { return o; } if !self.on() { o.life = w + (1.0 - w) * 0.5 * st; o.fresh = 0.3; o.plume = o.life; return o; }
+        let row = if self.rows > 0.0 { self.rows * self.row(x, y, fp) } else { 0.0 }; let sg = self.sg; let torn = self.torn(x, y, fp); let mut left = 1.0; let last = self.lv.len() - 1;
         for (q, l) in self.lv.iter().enumerate() { let tx = l.texel(); let e = l.edge(x, y); if e > 0.985 || (fp > 3.0 * tx && q < last) { continue; } let k = left * smooth(0.98, 0.8, e) * if q < last { smooth(3.0, 1.5, fp / tx) } else { 1.0 }; if k <= 0.0 { continue; } left -= k;
-            let g = if fp < tx * 0.6 { l.soft(x, y) } else { l.read(x, y) }; let v = self.lev(q, w); let z = g[0] - v + 0.10 * sg * row; let now = smooth(0.7, 0.05, g[1]); let life = sat(z / (WIDTH * sg)); let hard = sat(z / (0.07 * sg)); let blur = smooth(12.0, 40.0, tx.max(fp)); // coarser than a breaker: only the mean is known
-            o.life += k * mix(mix(life, life.max(0.92 * hard), now * smooth(8.0, 2.0, tx)), w, blur); o.fresh += k * mix(hard * smooth(1.8, 0.1, g[1]), 0.3, blur); o.plume += k * mix(sat(0.35 + z / (0.8 * WIDTH * sg)), w, blur); }
+            let g = if fp < tx * 0.6 { l.soft(x, y) } else { l.read(x, y) }; let v = self.lev(q, w); let z = g[0] - v + sg * (0.10 * row + torn * (0.35 + 0.65 * smooth(0.0, 0.8, g[1]))); let life = Self::life(z / sg, g[1], tx); let hard = sat(z / (0.07 * sg)); let blur = smooth(12.0, 40.0, tx.max(fp)); // coarser than a breaker: only the mean is known
+            o.life += k * mix(life, w, blur); o.fresh += k * mix(hard * smooth(1.8, 0.1, g[1]), 0.3, blur); o.plume += k * mix(sat(0.35 + z / (0.8 * WIDTH * sg)), w, blur); }
         if left > 1e-3 { o.life += left * w; o.fresh += left * 0.3; o.plume += left * w; }
         if st > 0.0 { // torn streaks of old foam and spray, drawn out by the wind
-            let (s, c) = self.dir.sin_cos(); let (a, b) = (c * x + s * y, -s * x + c * y); let f = |l: f32, q: u32| { let k = smooth(1.0, 0.35, fp / l); if k <= 0.0 { return 0.0; } k * grad2(a / (13.0 * l) + 0.4 * grad2(a / (9.0 * l), b / (3.0 * l), q + 9), b / l + 0.7 * grad2(a / (6.0 * l), b / (2.4 * l), q + 1), q) }; let v = 0.5 * f(13.0, 61) + 0.55 * f(4.1, 63) + 0.5 * f(1.3, 65) + 0.4 * f(0.42, 67); let l = sat(st * 0.62 + 0.75 * st.sqrt() * v); o.life = o.life.max(l); o.plume = o.plume.max(0.6 * l); }
+            let (s, c) = self.dir.sin_cos(); let (a, b) = (c * x + s * y, -s * x + c * y); let f = |l: f32, q: u32| { let k = smooth(1.0, 0.35, fp / l); if k <= 0.0 { return 0.0; } k * grad2(a / (13.0 * l) + 0.4 * grad2(a / (9.0 * l), b / (3.0 * l), q + 9), b / l + 0.7 * grad2(a / (6.0 * l), b / (2.4 * l), q + 1), q) }; let v = 0.5 * f(13.0, 61) + 0.55 * f(4.1, 63) + 0.5 * f(1.3, 65) + 0.4 * f(0.42, 67); let l = sat(st * 0.95 + 0.90 * st.sqrt() * v); o.life = o.life.max(l); o.plume = o.plume.max(0.6 * l); }
+        o.drawn = smooth(12.0, 24.0, u) * (1.0 - 0.8 * o.fresh);
         o
     }
 }

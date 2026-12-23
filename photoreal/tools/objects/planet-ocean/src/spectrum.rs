@@ -24,7 +24,7 @@ impl Shape {
         // growth starts when the wind beats the liquid's own damping: about 1 to 2 m/s for water, 0.5 for Titan
         // (Hayes et al. 2013 and PlanetWaves, ABSTRACT); the thin dependence on viscosity is OURS
         let on = 1.2 * (s.liquid.viscosity / 1.05e-6).powf(0.15) / push;
-        Shape { s: s.clone(), age, kp, cp: (g / kp).sqrt(), km, cm, ap: 6e-3 * age.sqrt(), am: (1e-2 * if r < 1.0 { 1.0 + r.max(1e-6).ln() } else { 1.0 + 3.0 * r.ln() }).clamp(0.0, 0.055), gam: if age < 1.0 { 1.7 } else { 1.7 + 6.0 * age.log10() }, sig: 0.08 * (1.0 + 4.0 * age.powi(-3)), grow: smooth(0.6 * on, 1.9 * on, u) }
+        Shape { s: s.clone(), age, kp, cp: (g / kp).sqrt(), km, cm, ap: 6e-3 * age.sqrt(), am: (1e-2 * if r < 1.0 { 1.0 + r.max(1e-6).ln() } else { 1.0 + 3.0 * r.ln() }).clamp(0.0, 0.036), gam: if age < 1.0 { 1.7 } else { 1.7 + 6.0 * age.log10() }, sig: 0.08 * (1.0 + 4.0 * age.powi(-3)), grow: smooth(0.6 * on, 1.9 * on, u) }
     }
     /// Curvature spectrum B(k), no unit. Height variance is the integral of B / k2 over ln k, slope variance of B.
     pub fn b(&self, k: f32) -> f32 {

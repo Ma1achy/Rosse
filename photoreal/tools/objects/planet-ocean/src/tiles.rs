@@ -8,7 +8,7 @@ use planet_water::noise::{floor, hash, unit as frac, Rand};
 pub type Texel = [f32; 12];
 pub const NU: usize = 161;
 pub struct Band { pub n: usize, pub side: f32, pub k0: f32, pub k1: f32, pub patch: f32, pub swell: Option<usize>, seed: u32, /** 0: follows the slow wind only; 1: every gust */ pub quick: f32, /** slope variance along and across the wind of the whole tile */ pub up: f32, pub cross: f32, lv: Vec<(usize, Vec<Texel>)>, gain: Vec<f32>, amp: Vec<[f32; 2]>, om: Vec<f32> }
-pub struct Sea { pub state: State, pub swells: Vec<Swell>, pub dir: f32, pub bands: Vec<Band>, /** slope variance finer than all tiles, by wind i / 2 */ tail: Vec<f32>, pub hs: f32, pub kp: f32, pub choppy: f32, /** strength of the ride of short waves on long */ pub ride: f32, /** patches on this many of the longest bands; the rest take one read */ pub patched: usize, /** bands finer than so many footprints are dropped to the spread */ pub drop: f32 }
+pub struct Sea { pub state: State, pub swells: Vec<Swell>, pub dir: f32, pub bands: Vec<Band>, /** slope variance finer than all tiles, by wind i / 2 */ tail: Vec<f32>, pub hs: f32, pub kp: f32, pub choppy: f32, /** strength of the ride of short waves on long */ pub ride: f32, /** share of the short waves' variance that is drawn; the rest counts as roughness. Below 1 in strong wind, where spray and foam blur them (OURS) */ pub drawn: f32, /** patches on this many of the longest bands; the rest take one read */ pub patched: usize, /** bands finer than so many footprints are dropped to the spread */ pub drop: f32 }
 #[derive(Clone, Copy, Default, Debug)]
 pub struct Surface { pub h: f32, pub x: f32, pub y: f32, pub sx: f32, pub sy: f32, pub xx: f32, pub yy: f32, pub xy: f32, pub vxx: f32, pub vxy: f32, pub vyy: f32, pub u: f32, pub gust: f32, pub film: f32, pub dx: f32, pub dy: f32, /** reads of a tile map */ pub reads: u32 }
 impl Surface { /** Squeeze of the surface: 1 at rest, 0 where it folds. */ #[inline] pub fn fold(&self) -> f32 { (1.0 + self.xx) * (1.0 + self.yy) - self.xy * self.xy } }
@@ -25,12 +25,15 @@ impl Sea {
         let shape = Shape::new(&State { u: state.u.max(0.4), ..state.clone() }); par(&mut bands, 1, |_, b| b[0].amplitudes(&shape, &swells));
         let tail = (0..NU).map(|u| Shape::new(&State { u: (u as f32 / 2.0).max(0.2), ..state.clone() }).band(kb, kb * 60.0).0 + 1e-5).collect();
         let mut m0 = q.band(ka, kb).1; for w in &swells { m0 += w.hs * w.hs / 16.0; }
-        Sea { hs: 4.0 * m0.sqrt(), kp: q.kp, state, swells, dir, bands, tail, choppy: 1.0, ride: 1.0, patched: 99, drop: 1.2 }
+        Sea { hs: 4.0 * m0.sqrt(), kp: q.kp, drawn: 1.0 - 0.5 * smooth(9.0, 19.0, state.u), state, swells, dir, bands, tail, choppy: 1.0, ride: 1.0, patched: 99, drop: 1.2 }.steady()
     }
+    /// Crests may draw together but not run through themselves: beyond an rms stretch of 0.17 the sideways shift is held back; real crests spill there.
+    fn steady(mut self) -> Sea { let mut v = 0.0; let q = Shape::new(&self.state); v += q.band(self.kp / 8.0, 6.0).0; for w in &self.swells { v += (std::f32::consts::TAU / w.l * w.hs / 4.0).powi(2); } self.choppy = (0.17 / v.sqrt().max(1e-4)).min(1.0); self }
     /// Fills the tiles for time t, s.
     pub fn fill(&mut self, t: f64) { let l = self.choppy; let d = self.state.depth; par(&mut self.bands, 1, |_, b| b[0].fill(t, l, d)); }
     /// The same sea with only waves longer than `min` m, for foam and for the eye's own ride.
-    pub fn long(&self, min: f32) -> Sea { Sea { state: self.state.clone(), swells: self.swells.clone(), dir: self.dir, bands: self.bands.iter().filter(|b| std::f32::consts::TAU / b.k0 > 2.0 * min).map(|b| Band { lv: vec![], gain: b.gain.clone(), amp: b.amp.clone(), om: b.om.clone(), ..*b }).collect(), tail: self.tail.clone(), hs: self.hs, kp: self.kp, choppy: self.choppy, ride: self.ride, patched: self.patched, drop: self.drop } }
+    pub fn long(&self, min: f32) -> Sea { Sea { state: self.state.clone(), swells: self.swells.clone(), dir: self.dir, bands: self.bands.iter().filter(|b| std::f32::consts::TAU / b.k0 > 2.0 * min).map(|b| { // the same waves on a grid just fine enough for them
+            let mut n = b.n; while n > 64 && b.k1 * b.side / std::f32::consts::TAU < 0.12 * n as f32 { n /= 2; } let at = |i: usize| if i < n / 2 { i } else { b.n - n + i }; let pick = |o: usize| at(o / n) * b.n + at(o % n); Band { n, lv: vec![], gain: b.gain.clone(), amp: (0..n * n).map(|o| b.amp[pick(o)]).collect(), om: (0..n * n).map(|o| b.om[pick(o)]).collect(), ..*b } }).collect(), tail: self.tail.clone(), hs: self.hs, kp: self.kp, choppy: self.choppy, ride: self.ride, drawn: self.drawn, patched: self.patched, drop: self.drop } }
     pub fn memory(&self) -> usize { self.bands.iter().map(|b| b.lv.iter().map(|l| l.1.len() * 12 * 2).sum::<usize>()).sum() }
 }
 impl Band {
@@ -91,6 +94,7 @@ impl<'a> Reader<'a> {
             let g2 = g * g; if g2 * (b.up + b.cross) < 1e-9 { continue; } let tx = b.side / b.n as f32; let lod = (fp / tx).max(1.0).log2(); let top = b.lv.len() - 1; let wl = std::f32::consts::TAU / b.k0;
             if wl < s.drop * fp || lod >= top as f32 { if full { let (c, z) = match b.swell { Some(q) => { let d = s.swells[q].dir; (d.cos(), d.sin()) } None => (w.dx, w.dy) }; o.spread(b.up * g2, b.cross * g2, c, z); } continue; }
             if !full && wl < 2.0 * fp { continue; }
+            let mut g = g; if b.quick > 0.3 && s.drawn < 1.0 { let k = mix(1.0, s.drawn, smooth(0.3, 0.7, b.quick)); if full { o.spread(b.up * g2 * (1.0 - k), b.cross * g2 * (1.0 - k), w.dx, w.dy); } g *= k.sqrt(); }
             let l0 = lod as usize; let f = lod - l0 as f32; let v = y / (b.patch * 0.866_025_4); let u = x / b.patch - 0.5 * v; let (i, j) = (floor(u), floor(v)); let (p, q) = (u - i as f32, v - j as f32); let up = p + q < 1.0;
             let mut cs = if up { [(i, j, 1.0 - p - q), (i + 1, j, p), (i, j + 1, q)] } else { [(i + 1, j + 1, p + q - 1.0), (i, j + 1, 1.0 - p), (i + 1, j, 1.0 - q)] };
             if bi >= s.patched { let m = if cs[0].2 >= cs[1].2 && cs[0].2 >= cs[2].2 { 0 } else if cs[1].2 >= cs[2].2 { 1 } else { 2 }; // one read, with a narrow blend by a random switch would swim: keep the two nearest instead
@@ -114,6 +118,7 @@ pub fn _keep() -> f32 { frac(1) }
 mod tests { use super::*; use planet_water::SEA;
     fn sea(u: f32) -> Sea { let mut s = Sea::new(State { liquid: SEA, gas: AIR, g: 9.81, u, fetch: 3e5, hours: 24.0, depth: 1e9 }, 0.7, 5, vec![], &Plan { n: 256, ..Default::default() }); s.fill(10.0); s }
     #[test] fn transform_is_the_sum() { let n = 16; let mut a = vec![[0f32; 2]; n * n]; a[3 * n + 2] = [1.0, 0.0]; a[5] = [0.0, 2.0]; fft2(&mut a, n); for (x, y) in [(0, 0), (3, 7), (15, 2)] { let t = std::f32::consts::TAU / n as f32; let w = (t * (2 * x + 3 * y) as f32).cos() - 2.0 * (t * (5 * x) as f32).sin(); assert!((a[y * n + x][0] - w).abs() < 1e-4); } }
+    #[test] fn the_small_copy_is_the_same_sea() { let s = sea(8.0); let mut l = s.long(0.0); l.fill(10.0); let w = Winds::even(8.0, 0.7); let (mut a, mut b) = (Reader::new(&s, &w), Reader::new(&l, &w)); for i in 0..200 { let (x, y) = (i as f32 * 7.7, i as f32 * -3.1); let (p, q) = (a.read(x, y, 0.4, true).h, b.read(x, y, 0.4, true).h); assert!((p - q).abs() < 0.03 * s.hs, "{p} {q}"); } }
     #[test] fn patches_and_ride_keep_height_and_slope() { let s = sea(8.0); let w = Winds::even(8.0, 0.7); let mut r = Reader::new(&s, &w); let (mut h, mut m, mut t) = (0f64, 0f64, 0f64); let n = 60000; let mut q = Rand(4); for _ in 0..n { let o = r.read((q.u() * 4e4 - 2e4) as f32, (q.u() * 4e4 - 2e4) as f32, 0.01, true); h += (o.h * o.h) as f64; m += (o.sx * o.sx + o.sy * o.sy) as f64; t += (o.vxx + o.vyy) as f64; } let hs = 4.0 * (h / n as f64).sqrt(); assert!((hs / s.hs as f64 - 1.0).abs() < 0.08, "{hs} {}", s.hs); let want = 0.003 + 0.00512 * 8.0; let got = (m + t) / n as f64; assert!((got / want - 1.0).abs() < 0.35, "{got} {want}"); }
     #[test] fn a_wider_footprint_moves_slope_into_spread() { let s = sea(8.0); let w = Winds::even(8.0, 0.7); let mut r = Reader::new(&s, &w); let mut all = vec![]; for fp in [0.01f32, 0.3, 3.0, 40.0, 400.0] { let mut q = Rand(9); let mut t = 0f64; for _ in 0..30000 { let o = r.read((q.u() * 2e4) as f32, (q.u() * 2e4) as f32, fp, true); t += (o.sx * o.sx + o.sy * o.sy + o.vxx + o.vyy) as f64 / 30000.0; } all.push(t); } let m = all[0]; assert!(all.iter().all(|x| (x / m - 1.0).abs() < 0.12), "{all:?}"); }
 }
