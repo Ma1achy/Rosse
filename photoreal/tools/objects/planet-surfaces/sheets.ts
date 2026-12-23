@@ -13,7 +13,7 @@ import { at, F, facing, find, globe, heading, stand } from './views.ts';
 
 export interface Sheet { view: () => View; exposure?: number; pct?: number; colour?: (light: Float32Array, n: number, rgb: Float32Array) => void; note: string }
 /** Exposure for bare dark ground under a sun some 27 degrees high: the light that falls is metered (terrain/exposure.ts), a stop and a half up, as one would for black rock. Starlight on a facing surface is 1 here. */
-const DARK = 3 / whiteCard(1, 0.45, 0);
+const DARK = 2.6 / whiteCard(1, 0.45, 0);
 const coast = () => find('earth', (m, u, near) => { if (m[F.h]! < 40 || m[F.h]! > 900 || m[F.T]! < 284 || m[F.rain]! < 0.6) return -9; let sea = 0; for (const a of [0, 90, 180, 270]) sea = Math.max(sea, (near(9e3, a)[F.h]! < -5 ? 1 : 0) + (near(5e4, a)[F.h]! < -200 ? 1 : 0)); return sea + 3 * m[F.relief]!; }, 12000);
 const seaward = (u: V3) => facing('earth', u, near => -Math.max(-150, near(9e3)[F.h]!) - Math.max(-900, near(4e4)[F.h]!) * 0.3) + 35;
 const range = () => find('earth', (m, u, near) => m[F.h]! < 0 || m[F.T]! < 290 || m[F.rain]! < 0.5 ? -9 : 2 * m[F.relief]! + near(1e5, 90)[F.relief]! + near(1e5, 0)[F.relief]!, 6000);

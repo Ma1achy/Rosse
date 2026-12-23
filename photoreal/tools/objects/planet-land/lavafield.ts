@@ -46,6 +46,6 @@ export function plain(X: number, Y: number, texel: number, s: number): void {
   }
   // cooling cracks, a hand apart in width and as deep as they can be shown
   { const v = shown(0.12, texel) * (1 - block); if (v > 0) { cells2(X / 1.45 + 0.07 * flat(X / 0.9, Y / 0.9, s + 50), Y / 1.45 + 0.07 * flat(X / 0.9 + 5, Y / 0.9, s + 50), s + 51); const open = bits(cell2.wall, 9) > 0.45 ? 1 : 0, k = open * smooth(0.032, 0.006, cell2.edge); h -= v * k * 0.055; o.crack = Math.max(o.crack, v * k); } }
-  let a = 0.01 + 0.045 * block; for (let l = 0.9, k = 0; l > 0.012; l *= 0.45, k++, a *= 0.5) { const v = shown(l, texel); if (v < 1) lost += (1 - v * v) * 8 * (a / l) ** 2; if (v > 0) h += v * a * flat(X / l, Y / l, s + 60 + k); }
+  let a = 0.01 + 0.075 * block; for (let l = 0.9, k = 0; l > 0.012; l *= 0.45, k++, a *= 0.5) { const v = shown(l, texel); if (v < 1) lost += (1 - v * v) * 8 * (a / l) ** 2; if (v > 0) h += v * a * flat(X / l, Y / l, s + 60 + k); }
   o.h = h; o.tone = tone; o.lost = lost + 0.25 * block * (1 - shown(0.5, texel));
 }

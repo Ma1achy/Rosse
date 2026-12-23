@@ -7,7 +7,7 @@ import { SPECTRA, SIGMA, VISIBLE, eye, hapke, hapkeWFast, planck, rough, sample,
 import { Surface, levelFor } from './pages.ts';
 import * as S from './sea.ts';
 import { Rocks } from '../planet-land/rocks.ts';
-import { ROCKS, carve, face, gap, lean, locate, most, place } from '../planet-land/walls.ts';
+import { ICE, ROCKS, SLOPE, carve, face, gap, lean, locate } from '../planet-land/walls.ts';
 import type { Rock } from '../terrain/face.ts';
 import { type World } from './worlds.ts';
 
@@ -40,7 +40,7 @@ export class Scene {
     }
     if (this.w.kind === 'moon' || this.w.kind === 'ice') this.day = dayTable(star.flux, this.w.kind === 'moon' ? 0.11 : 0.62, v.day ?? 2.55e6);
     this.hot = this.um.some(x => x > 2.5) || this.w.kind === 'lava'; this.shell = this.w.sea ? Math.max(this.w.top, 40) : this.w.top;
-    this.w = v.world; const wk = v.world.kind; this.solid = wk === 'earth' || wk === 'mars' || wk === 'lava'; if (wk !== 'earth') this.rock = wk === 'mars' ? ROCKS.mars! : ROCKS.lava!; if (wk === 'lava') this.fine = 0.12; this.reach = most(wk === 'earth' ? ROCKS.massive! : this.rock); this.wallAt = Math.round(Math.log2(2 * v.world.R / (64 * (wk === 'lava' ? 0.6 : 5))));
+    this.w = v.world; const wk = v.world.kind; this.solid = wk === 'earth' || wk === 'mars' || wk === 'lava'; if (wk !== 'earth') this.rock = wk === 'mars' ? ROCKS.mars! : ROCKS.lava!; if (wk === 'lava') this.fine = 0.12; this.wallAt = Math.round(Math.log2(2 * v.world.R / (64 * (wk === 'lava' ? 0.6 : 5))));
     if (v.world.kind !== 'ocean' && len(v.eye) - v.world.R - this.surf.height(v.eye, 1) < 300) { const D = new Float64Array(CHANNELS); this.rocks = new Rocks(v.world.kind, v.world.R, v.world.seed, v.eye, 2 * Math.tan(v.fov / 2) / v.height, (p, t) => this.surf.height(p, t), p => { this.surf.channels(p, 1.5, D); return D[C.stone]!; }); }
   }
   rocks: Rocks | null = null;
@@ -55,12 +55,11 @@ export class Scene {
   /** Slope, over some metres, of ground near enough for its walls to have a shape of their own; 0 elsewhere. Sets `rock`. */
   rock: Rock = ROCKS.bedded!; wallAt = -1; solid: boolean; /** pixel size, m, above which walls are plain */ fine = 3.2;
   wall(p: V3, fp: number): number {
-    if (!this.solid || fp > this.fine) return 0; let s = this.surf.slope(p, this.wallAt); if (s <= 0.66) return 0; if (this.w.kind === 'lava') s = Math.min(s - 0.25, 1.1);
-    if (this.w.kind === 'earth') { this.surf.channels(p, 8, WC); this.rock = WC[C.ice]! > 0.5 ? ROCKS.ice! : WC[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!; if (WC[C.d]! > 0.3) return 0; } return s;
+    if (!this.solid || fp > this.fine) return 0; let s = this.surf.slope(p, this.wallAt); if (s <= SLOPE[0]) return 0; if (this.w.kind === 'lava') s = Math.min(s - 0.1, 1.1);
+    if (this.w.kind === 'earth') { this.surf.channels(p, 8, WC); this.rock = WC[C.ice]! > 0.5 ? ROCKS.ice! : WC[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!; if (WC[C.d]! > 0.3) return 0; s -= ICE * sat(2 * WC[C.ice]!); } return s <= SLOPE[0] ? 0 : s;
   }
   /** Clearance c of a point, with the rock's own shape where it is steep. */
-  clear(p: V3, r: number, c: number, fp: number): number { if (c > this.reach || !this.solid || fp > this.fine) return c; const s = this.wall(p, fp); if (s <= 0) return c; locate(p, r, this.w.R); return gap(this.rock, c, s, fp); }
-  reach = 0;
+  clear(p: V3, r: number, c: number, fp: number): number { if (c > 0 || !this.solid || fp > this.fine) return c; const s = this.wall(p, fp); if (s <= 0) return c; locate(p, r, this.w.R); return gap(this.rock, c, s, fp); }
   /** Reference reads both page levels for shadow and sky light; the default reads the nearer one, since what is asked there is already coarse; cheap also takes
    *  longer shadow steps and looks four ways, not five. */
   care: 'reference' | 'default' | 'cheap' = 'default';
@@ -87,7 +86,7 @@ export class Scene {
     const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1; const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
     const lad = this.surf, sea = this.sea ? 6 : -1e9; let k = 11, x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, r = Math.sqrt(x * x + y * y + z * z);
     for (let i = 0; i < 700 && t < end; i++) {
-      STATS.steps++; const fp = rate * t, L = Math.min(24, Math.max(0, Math.round(levelFor(this.w, fp)))), top = lad.block([x, y, z], r, d, L, k), H = r - R; let go = lad.span; const max = Math.max(top, sea) + (this.solid && fp < this.fine ? 0.35 * this.reach : 0);
+      STATS.steps++; const fp = rate * t, L = Math.min(24, Math.max(0, Math.round(levelFor(this.w, fp)))), top = lad.block([x, y, z], r, d, L, k), H = r - R; let go = lad.span; const max = Math.max(top, sea);
       const fall = -(x * d[0] + y * d[1] + z * d[2]) / r; let t1 = t + go; const X = o[0] + d[0] * t1, Y = o[1] + d[1] * t1, Z = o[2] + d[2] * t1, r1 = Math.sqrt(X * X + Y * Y + Z * Z), low = Math.min(H, r1 - R) - (fall > 0 && r1 > r ? go * go / (2 * R) : 0);
       if (low > max || k === 0) {
         if (low <= max) {      // one texel left: is the ground itself crossed here?
@@ -212,7 +211,7 @@ t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] *
         set(m.oldIce!); mul(0.9 + 0.05 * mot); put(m.stain!, sat(ch[C.a]! * 0.95)); put(m.blueIce!, 0.25 * smooth(0.3, 0.7, tan)); const f = sat(ch[C.b]!); void f; k.soil = true; k.surge = 0.5; k.width = 0.02; k.rough = 0.03; break;
       }
       // rust on what has lain broken longest, a silvery skin on fresh ropes
-      case 'lava': set(m.lavaRock!); { const old = sat(ch[C.stone]! * 1.3), glass = sat(1 - 2.2 * ch[C.stone]!) * sat(0.55 + 0.5 * shown(3, fp) * noise(p[0] / 3, p[1] / 3, p[2] / 3, s + 55) + 0.4 * shown(17, fp) * noise(p[0] / 17, p[1] / 17, p[2] / 17, s + 56)); put(m.redRock!, 0.05 + 0.2 * old * sat(0.6 + 0.5 * mot)); put(m.gravel!, 0.16 * glass); } put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul((1 + 0.12 * mot) * (1 + 0.55 * ch[C.tint]!) * (1 - 0.45 * sat(ch[C.damp]!))); k.rough = 0.08; break;
+      case 'lava': set(m.lavaRock!); { const old = sat(ch[C.stone]! * 1.3), glass = sat(1 - 2.2 * ch[C.stone]!) * sat(0.55 + 0.5 * shown(3, fp) * noise(p[0] / 3, p[1] / 3, p[2] / 3, s + 55) + 0.4 * shown(17, fp) * noise(p[0] / 17, p[1] / 17, p[2] / 17, s + 56)); const spot = 0.5 * shown(6, fp) * noise(p[0] / 6, p[1] / 6, p[2] / 6, s + 57) + 0.6 * noise(p[0] / 41, p[1] / 41, p[2] / 41, s + 58); put(m.redRock!, 0.015 + 0.06 * sat(0.35 + 0.5 * old + 0.7 * spot) * (0.4 + 0.6 * old)); put(m.gravel!, 0.09 * glass); } put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul((1 + 0.12 * mot) * (1 + 0.55 * ch[C.tint]!) * (1 - 0.45 * sat(ch[C.damp]!))); k.rough = 0.08; break;
       case 'ocean': set(m.seaIce!); break;
     }
     for (let i = 0; i < n; i++) alb[i] = clamp(alb[i]!, 0.005, 0.985);
@@ -288,7 +287,7 @@ interface Ground { rough: number; soil: boolean; surge: number; width: number }
 const GROUND: Ground = { rough: 0, soil: false, surge: 0, width: 0 }, B = () => new Float64Array(32), CH = new Float64Array(CHANNELS), WC = new Float64Array(CHANNELS), ALB = B(), TS = B(), SK = B(), SL = B(), ACC = B(), LS = B(), AC = B(), TC = B(), HZ = B(), HT = B();
 import { lambda as S_lam } from './materials.ts';
 const S_lambda = (mu: number, v: number) => S_lam(mu, Math.sqrt(v));
-void crustT; void place;
+void crustT;
 
 /** Render columns x0..x1 of a view into linear light, one row of n values per pixel. */
 export function strip(sc: Scene, x0: number, x1: number, out: Float32Array, depth?: Float32Array): void {

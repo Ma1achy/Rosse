@@ -120,12 +120,38 @@ One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest p
 
 | What | How | File |
 |---|---|---|
-| Rock and ice faces | where the ground's slope over 5 m passes 0.66 and a pixel is under 3.2 m, the clearance of the ray is the height less the face's own offset, asked for at the point in space (`terrain/face.ts`). Beds, joints and blocks stand out sideways, and the normal is the solid's own gradient. Nothing is read from above, so nothing is drawn out | `walls.ts` |
+| Rock and ice faces | where the slope over 5 m passes 0.8 (1.35 on ice) and a pixel is under 3.2 m, a ray that enters the ground goes on until it meets the face, asked for at the point in space (`terrain/face.ts`). Beds, joints and blocks are cut sideways into the ground and never stand out of it, so none can float over a crest; the normal is the solid's own gradient. Nothing is read from above, so nothing is drawn out | `walls.ts` |
 | Stones, slabs, rubble | solids of 6 to 16 faces in a grid, down to 7 pixels wide; below that a bump on the page, then a share of its colour | `rocks.ts` |
 | Pebbles under 7 cm | the shared floor | `terrain/floor.ts` |
 | Lava crust | heights without a step anywhere: a face is as wide as its height needs; what must be upright is a stone | `lavafield.ts` |
 
 Two walls in the first pictures were not a limit of heights at all but steps in the maps: the finest map took a glacier's edge from the coarser one at full thickness (the stretched white wall), and each lobe of lava carried an offset that changed at its border (the saw-tooth rows). A test now walks the crust at a tenth of a millimetre and finds no step.
+
+### 5b. Steps against error, and what a pixel costs
+
+`cost.ts`, rays spread over a 3024 x 1890 frame. Error is the distance between the point found and the one found by a walk ten times finer on the same heights, across the ray, in pixels. Counts, not times: **nothing here has run on a graphics card.** A page read is one bilinear read of one page level; a height is two.
+
+| View | Walk, steps and reads a ray: pace 0.4 | 0.9 | 1.1 | 1.4 | Ladder of maxima | Error at 1.1, 97 % of rays |
+|---|---|---|---|---|---|---|
+| Mars-like crater from 24 km | 26.7, 53 | 11.3, 22 | 9.4, 19 | 8.2, 16 | 30.4, 33 | 0.02 px |
+| Lava plain from 75 m | 61.0, 126 | 29.1, 60 | 24.6, 51 | 20.6, 43 | 49.5, 60 | 0.08 px |
+| Mars-like plain, standing | 90.5, 217 | 42.4, 102 | 35.3, 85 | 28.5, 69 | 105, 153 | 0.02 px |
+@@RANGEROW@@
+The first version walked at 0.72 with nine halvings: 44.6 reads on the first view. No ray ended on the wrong side of the horizon.
+
+| View | Reads a pixel: reference | default | cheap | Split of the default | Reads a frame at 3024 x 1890, default |
+|---|---|---|---|---|---|
+| Crater from 24 km | 146 (first version 168) | 93 | 88 | finding the ground 24 %, shadow 38, sky light 27, slope and colour 11 | 0.53 G |
+| Lava plain from 75 m | 165 | 117 | 112 | 41, 29, 21, 9 | 0.67 G |
+| Mars-like plain, standing | 200 | 166 | 164 | 61, 28, 8, 3 | 0.95 G |
+@@RANGECOST@@
+
+- **What was slow was not the walk but its end.** Nine halvings (18 reads) followed every hit. The two last clearances say where the ground is; three or four secant looks find it to 0.03 pixel. On a hilly test view (`trace.test.ts`): 55 reads a ray before, 33 after.
+- **Longer steps cost nothing in accuracy** up to 1.4 times the clearance over the fall, once the end is found that way. Default 1.2.
+- **A second tracer** walks the page's pyramid of maxima (Tevs and others 2008) and climbs to coarser pages while it is high up. It cannot step over a thin crest, but needs as many reads or more. It stays as the check on the walk.
+- **Three settings** (`Scene.care`). *Reference* blends both page levels everywhere. *Default* reads the nearer level for shadow beyond the first three steps and for sky light: a sixth to a third fewer reads, light off by under 0.1 % rms. *Cheap* also takes longer shadow steps and looks four ways for the sky.
+- **Next cuts,** by size: start the walk from last frame's depth (most of a standing view's steps lie in the first metres and the skim to the horizon); keep sky light in the page, since it does not change with the view; one shadow ray for four pixels where the ground is smooth.
+- At 60 frames a second the default asks for some 30 to 60 G page reads a second at full resolution. That is more than a laptop card can spend on land alone (PRIOR). With shared shadow, stored sky light and a start from the last frame, about a third is left (DERIVED from the split; to be measured).
 
 ## 6. What we must build
 
