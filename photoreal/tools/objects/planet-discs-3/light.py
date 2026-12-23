@@ -77,7 +77,7 @@ def own_disc(px, py, pz, R):
     if rp > 2.4 or abs(pz) > 0.8 * R: return 0.0
     f = math.atan2(py, px); hp = R * 0.075 * (rp + 0.04)**1.25 + 0.0015; arm = 0.5 + 0.5 * math.cos(2 * (f + 3.2 * math.log(rp + 0.08)))
     n = gnoise(rp * 9, f * 0.95493 * 2 + 4 * math.log(rp + 0.1), pz / hp * 0.4, 12, 91)
-    return 2.2e-3 / R * math.exp(-(rp / 0.95)**4) / (rp + 0.10) * (0.35 + 1.1 * arm**3 + 0.5 * n) * math.exp(-0.5 * (pz / hp)**2)
+    return 1.1e-3 / R * math.exp(-(rp / 0.72)**2.5) / (rp + 0.10) * max(0.16 + 1.6 * arm**4 + 0.8 * n, 0.02) * math.exp(-0.5 * (pz / hp)**2)
 
 
 @njit(cache=True, parallel=True, fastmath=True)
@@ -146,7 +146,7 @@ def march(G, r0, dl, W, w0, P, J, jdl, opt, cst, nu3, white, star, KV, TT, PL, J
                             px, py, pz = x - PL[k, 0], y - PL[k, 1], z - PL[k, 2]; d2 = px*px + py*py + pz*pz + PL[k, 3]**2
                             if d2 < 900:
                                 e = 0.0
-                                if PL[k, 7] > 0: rr = math.sqrt(px*px + py*py) / PL[k, 7] + 1e-6; e = 2.2e-3 * 0.8 * math.log(1 + min(rr, 1.0) / 0.10) * math.exp(-0.5 * (pz / PL[k, 7] / rr / 0.075)**2) * (opt[b_, 0, 0] + opt[b_, 0, 1])
+                                if PL[k, 7] > 0: rr = math.sqrt(px*px + py*py) / PL[k, 7] + 1e-6; e = 1.1e-3 * 0.5 * math.log(1 + min(rr, 1.0) / 0.10) * math.exp(-0.5 * (pz / PL[k, 7] / rr / 0.075)**2) * (opt[b_, 0, 0] + opt[b_, 0, 1])
                                 em += PL[k, 4 + b_] / d2 * math.exp(-e) * hg(-(px*dx + py*dy + pz*dz) / math.sqrt(d2), 0.4) * 12.566371 * (ks + km)
                         if thermal: em += (a * opt[b_, 0, 0] + m * opt[b_, 1, 0]) * bnu(cst[b_], nu3[b_], tk) / white[b_]
                     dt[b_] = kt * ds
@@ -245,14 +245,14 @@ class Scene:
 
     def planet_light(self, p, um):
         a = np.pi * (p.get('radius', 1.6) * 7.1492e7 / AU)**2; o = []
-        for u in um: nu = C * 1e6 / u; s = planck(nu, p.get('t', 1500.0)) + p.get('spot', 0.0001) * planck(nu, 9000.0) + p.get('cpd', 60.0) * planck(nu, 600.0); o.append(s / planck(nu, 5772.0) + (p.get('halpha', 0.0012) if 0.6 < u < 0.68 else 0))
+        for u in um: nu = C * 1e6 / u; s = planck(nu, p.get('t', 1500.0)) + p.get('spot', 0.0001) * planck(nu, 9000.0) + p.get('cpd', 60.0) * planck(nu, 600.0); o.append(s / planck(nu, 5772.0) + (p.get('halpha', 0.0003) if 0.6 < u < 0.68 else 0))
         return np.array(o) * a
 
     def image(self, cam, um=EYE, passes=2, q=0.8, fine=0, thermal=None, seed=1, bg=None, lines=None, packets=1500000):
         t = time.time(); opt = np.array([optics(u) for u in um]); nu = np.array([C * 1e6 / u for u in um]); white = np.array([planck(n, 5772.0) for n in nu]); J = self.many(um, packets); star = self.star_spec(um); thermal = max(um) > 2.5 if thermal is None else thermal
         KV = np.array([sum(dust.small(.55)[:2]), sum(optics(.55)[1, :2])]); L = (self.lum * (1 + self.rim))**0.25; TT = np.array([285 * L, 88 * L, 11.0])
         PL = np.array([(*p['pos'], p.get('soft', 0.05), *(self.planet_light(p, um) / (4 * math.pi)), p.get('disc', 0.0)) for p in self.planets]).reshape(-1, 8); JM = lines if lines is not None else EYELINES if um[0] < 1 else IRLINES if um[0] < 5 else MIDLINES
-        wd = self.windk * (np.array([1.2e-14, 1e-15, 2e-15]) if um[0] < 1 else np.array([6e-14, 1.5e-14, 5e-15]) if um[0] < 5 else np.array([0, 2e-12, 1e-12])); wd = wd * (self.jet[1][3] > 0); acc = cl = 0
+        wd = self.windk * (np.array([9e-16, 6e-17, 1.6e-16]) if um[0] < 1 else np.array([6e-14, 1.5e-14, 5e-15]) if um[0] < 5 else np.array([0, 2e-12, 1e-12])); wd = wd * (self.jet[1][3] > 0); acc = cl = 0
         for k in range(passes): a, c, n = march(self.G, self.r0, self.dl, self.W, self.w0, self.p, J, self.dl * self.fr, opt, HK * nu, 1.4745e-47 * nu**3, white, star, KV, TT, PL, *self.jet, JM, wd, cam.pos, cam.f, cam.r, cam.u, cam.t, cam.w, cam.h, q, fine, seed + k, cam.pix, thermal, 0); acc = acc + a; cl = cl + c
         img, cl = (acc / passes).astype(float), cl / passes; self.steps, self.clear, self.points = n, cl, []
         if bg is not None: img += bg * cl

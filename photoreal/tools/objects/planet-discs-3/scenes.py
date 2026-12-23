@@ -17,7 +17,7 @@ def make(kind, jets=None, **over):
     if kind == 'main':                                               # three planets of unequal mass: two gaps that differ, one wake that carries
         p = {**EDGE, **dict(rmap=52, contrast=2.0, billow=0.36, seed=3, inner_tilt=0.05, inner_node=1.0), **over}; return Scene(p, flow='trio', planets=bodies('trio', p['rmap'], p.get('rot', 0)), lum=1.2, teff=4400, **j, **kw)
     if kind == 'giants':                                             # two heavy planets share one wide gap
-        p = {**dict(sig_s=4e-3, sig_m=1.2e-2, rs=60, rd=120, h100=5.4, flare=0.2, rmap=64, contrast=1.0, gapmin=0.0025, hin=0.05, tau_in=1e-3, seed=33), **over}; return Scene(p, flow='giants', planets=bodies('giants', p['rmap'], p.get('rot', 0)), lum=1.0, teff=4300, **j, **kw)
+        p = {**dict(sig_s=4e-3, sig_m=1.2e-2, rs=60, rd=120, h100=5.4, flare=0.2, rmap=64, contrast=3.2, gapmin=0.05, hin=0.05, tau_in=3e-5, dcrop=34.0, rag=0.9, seed=33), **over}; return Scene(p, flow='giants', planets=bodies('giants', p['rmap'], p.get('rot', 0)), lum=1.0, teff=4300, **j, **kw)
     if kind == 'vortex':                                             # an edge that rolled up: sand in one crescent
         p = {**dict(sig_s=5e-3, sig_m=1.2e-2, rs=70, rd=130, h100=6.0, rmap=78, contrast=1.0, gapmin=0.003, seed=12, hin=0.05, tau_in=8e-4), **over}; return Scene(p, flow='vortex', planets=[], lum=14.0, teff=8800, rim=0.15, **j, **kw)
     if kind == 'snow':                                               # a calm old disc: water, CO and N2 fronts

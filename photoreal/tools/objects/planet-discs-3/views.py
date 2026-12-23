@@ -13,11 +13,15 @@ def e(r, a, z): return np.array([r * math.cos(a), r * math.sin(a), z])
 def shoot(s, name, c, um=EYE, bg=None, passes=NP, q=0.8, fine=0, lines=None, **k): a = s.image(c, um, passes=passes, q=q, fine=fine, bg=sky(c, um) if bg is None else bg, packets=PK, lines=lines); return finish(name, a, s, c, **k)
 
 
-def gap(kind='giants', n=1):
+def gap(kind='giants', n=1, which='pwo'):
     n = int(n); s = scenes.make(kind, **FULL); p = s.planets[n]['pos']; r = math.hypot(p[0], p[1]); a = math.atan2(p[1], p[0]); print('planet at', r, 'its disc', s.planets[n]['disc'])
     s.zoom(0.45 * r, 2.6 * r, a + 0.12, 0.62, lat=0.36, **WEDGE)
-    c = Camera(e(r - 4.2, a - 0.085, 1.7), e(r + 9, a + 0.16, 0.6), fov=62, w=W, h=H); shoot(s, 'gap-planet', c, fine=2 if BIG else 0, q=0.7, passes=NP + 1, pct=72, text='a young planet and its own small disc before the wall of the gap', sub=f'planet {r:.0f} au from the star; its disc {2 * s.planets[n]["disc"]:.1f} au across; starlight comes from the left, behind the eye')
-    c = Camera(e(r * 1.62, a - 0.30, 0.36 * r), e(r * 0.86, a + 0.06, -0.02 * r), fov=58, w=W, h=H); shoot(s, 'gap-over', c, fine=1 if BIG else 0, q=0.7, passes=NP + 1, pct=74, text='over the wall and down into the gap: the streams that feed the planet', sub='star dimmed 50 times')
+    c = Camera(e(r + 2.6, a + 0.125, 3.3), e(r - 6.5, a - 0.060, -0.1), fov=60, w=W, h=H)
+    if 'p' in which: shoot(s, 'gap-planet', c, fine=2 if BIG else 0, q=0.7, passes=NP + 1, pct=90, local=.7, latitude=.78, text='a young planet and its own small disc, in the gap it keeps open', sub=f'planet {r:.0f} au from the star; its disc {2 * s.planets[n]["disc"]:.1f} au across; the star and what is left of the inner disc beyond')
+    c = Camera(e(r - 20, a + 0.35, 9.), e(r + 4, a - 0.05, 0.), fov=48, w=W, h=H)
+    if 'w' in which: shoot(s, 'gap-wall', c, fine=2 if BIG else 0, q=0.7, passes=NP + 1, pct=88, local=.7, latitude=.78, text='the wall of the gap, lit by the star behind the eye', sub='the planet and the streams that cross to it lie before the wall')
+    if 'o' not in which: return
+    c = Camera(e(r * 1.75, a - 0.62, 0.95 * r), e(r * 0.72, a + 0.10, 0.0), fov=50, w=W, h=H); shoot(s, 'gap-over', c, fine=1 if BIG else 0, q=0.7, passes=NP + 1, pct=74, text='over the wall and down into the gap: the streams that feed the planet', sub='star dimmed 50 times')
 
 
 def surface(kind='main'):
@@ -62,7 +66,7 @@ def angles():
 
 def young():
     s = scenes.make('young', J(lum=1e-3), **FULL)
-    for i, az, wd, um in ((68, 30, 5000, EYE), (72, 200, 1300, EYE), (68, 30, 5000, JW)): d = 8 * wd; c = Camera.orbit(d, i, az, wd, w=W, h=H); shoot(s, f'young-{wd}' + ('-ir' if um is JW else ''), c, um, dist=d, text='still falling together' + (', 4.4 / 3.0 / 2.0 um' if um is JW else ''), pct=75, wb='auto' if um is JW else (1, 1, 1))
+    for i, az, wd, um in ((68, 30, 5000, EYE), (72, 200, 1300, EYE), (68, 30, 5000, JW)): d = 8 * wd; c = Camera.orbit(d, i, az, wd, w=W, h=H); shoot(s, f'young-{wd}' + ('-ir' if um is JW else ''), c, um, dist=d, text='still falling together' + (', 4.4 / 3.0 / 2.0 um' if um is JW else ''), pct=75, wb='auto' if um is JW else (.92, 1, 1.12))
 
 
 if __name__ == '__main__': t = time.time(); f, *a = sys.argv[1].split(':'); globals()[f](*a); print(f'{time.time() - t:.0f} s')

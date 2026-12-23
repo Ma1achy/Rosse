@@ -47,7 +47,7 @@ def splat(out, x, y, f):
     return out
 
 
-def finish(name, img, s, cam, mid=None, pct=80, local=0.55, share=0.05, sat=1.25, wb=(1.0, 1.0, 1.0), occult=0.02, gain=1.0, text='', sub='', dist=None, latitude=0.95, save=True):
+def finish(name, img, s, cam, mid=None, pct=80, local=0.55, share=0.05, sat=1.25, wb=(0.92, 1.0, 1.12), occult=0.02, gain=1.0, text='', sub='', dist=None, latitude=0.95, save=True):
     """Glare from the true brightness, exposure, film. `occult`: the direct star dimmed as by an occulting disc (written on the picture)."""
     a = img.copy()
     for i, (x, y, f) in enumerate(s.points):

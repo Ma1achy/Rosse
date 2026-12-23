@@ -95,7 +95,7 @@ def picture(name, cam, hot, w=1600, spp=6, seed=4, contrast=6.0, text='', **k):
         x, y, z = cam.project(o[:3]); i, j = int(x), int(y)
         if 0 < i < cam.w and 0 < j < cam.h: s.points.append((x, y, np.array([1.2, 1., .7]) * o[13] * 5e-2 * (cl[max(j-2,0):j+3, max(i-2,0):i+3].mean((0, 1)))))
     if hz > 0: s.points.append((hx, hy, np.array([.8, 1., 1.35]) * 9e4))
-    return finish(name, img, s, cam, mid=.16, local=.8, share=.05, sat=1.05, occult=1.0, text=text, dist=np.linalg.norm(cam.pos))
+    return finish(name, img, s, cam, wb=(1, 1, 1), mid=.16, local=.8, share=.05, sat=1.05, occult=1.0, text=text, dist=np.linalg.norm(cam.pos))
 
 
 if __name__ == '__main__':
