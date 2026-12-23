@@ -6,7 +6,7 @@ APPROXIMATE: temperature curve (decks.py), band-averaged absorption, particle si
 import os, sys
 import numpy as np
 from dataclasses import dataclass, field, replace
-_H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(_H, '..', k) for k in ('planet-atmospheres', 'planet-giants', 'ringed-giants')]
+_H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [_H] + [os.path.join(_H, '..', k) for k in ('planet-atmospheres', 'planet-giants')]; sys.path.append(os.path.join(_H, '..', 'ringed-giants'))
 import decks
 from optics import planck, star_irradiance, rayleigh_sigma, refractivity, methane_sigma, sodium_sigma, mie, LOSCHMIDT, KB, RGAS
 LAM = np.array([.40, .44, .48, .52, .56, .60, .64, .69]); NB = 8
@@ -56,7 +56,8 @@ class Model:
         mix = {'H2': .864, 'He': .136}; s.sca = np.outer(n, rayleigh_sigma(mix, LAM)) * 1e3 * (1 + 9 * x[:, None])
         s.abs = np.outer(am * x, bandmean(lambda l: methane_sigma(l) * LOSCHMIDT * 1e3, 4.)) + np.outer(am**2, CIA) * 1e5
         s.abs += RAMAN * s.sca                                      # light shifted a band or more to the red leaves its own band; what the next band gains is not followed
-        hot = 1 / (1 + np.exp(-(T - 1050) / 40)); s.abs += np.stack([np.interp(LAM[i], LAM, np.ones(8)) * 0 + n * hot * w.alkali * r.metals**.5 * np.array([np.mean(sodium_sigma(np.linspace(LAM[i] - .02, LAM[i] + .02, 21), t, min(b, 30.)) ) for t, b in zip(T[::20], p[::20])]).repeat(20)[:len(p)] * 1e3 for i in range(8)], 1)
+        hot = 1 / (1 + np.exp(-(T - 1050) / 40)); alk = n * hot * w.alkali * r.metals**.5; H = RGAS * T / (mu * r.gravity)                     # sodium and potassium: mean transmission over a scale height, line cores being black at once
+        for k in range(0, len(p), 20): N = max(alk[k] * H[k], 1e-3); e = [-np.log(np.mean(np.exp(-np.minimum(sodium_sigma(np.linspace(l - .02, l + .02, 81), T[k], min(p[k], 30.)) * N, 500)))) / N for l in LAM]; s.abs[k:k + 20] += np.outer(alk[k:k + 20], e) * 1e3
         s.planck = np.stack([planck(l, np.maximum(T, 40.)) for l in LAM], 1); s.nu = refractivity(mix, .56) * am
         s.E = star_irradiance(LAM, *w.star)
         # haze: even in mixing ratio between its two pressures, thinning smoothly past both

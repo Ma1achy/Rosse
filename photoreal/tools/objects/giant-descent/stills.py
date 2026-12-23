@@ -14,7 +14,12 @@ SHOTS = {
     'jupiter-tower': ('tower', (34, 165), 'NEAR', (70, 70, 34, 280, -8, 60), .24, [], (-39, 90, 0, 40)),
     'jupiter-tower-between': ('tower', (34, 165), 'NEAR', (60, 40, 2, 298, 6, 70), .22, [], None),
     'jupiter-deep-twilight': ('wake', (25, 100), 'FULL', (60, -20, -88, 60, 20, 80), .13, [], None),
+    'saturn-between': ('gold', (30, 150), 'NEAR', (60, -160, -58, 150, 6, 78), .21, [], None),
+    'saturn-rings': ('gold', (30, 150), 'NEAR', (0, 0, 130, 205, 24, 80), .30, [], None),
+    'saturn-ring-shadows': ('gold', (30, 150), 'NEAR', (0, -400, 2500, 48, -36, 60), .24, [], None),
     'neptune-between': ('blue', (30, 60), 'NEAR', (0, 0, -24, 70, 10, 80), .24, [], None),
+    'hot-tops': ('furnace', (22, 60), 'NEAR', (0, 0, 330, 42, -8, 62), .22, [], None),
+    'hot-between': ('furnace', (22, 60), 'NEAR', (0, 0, -20, 60, 3, 75), .2, [], None),
     'neptune-tops': ('blue', (30, 60), 'NEAR', (30, -30, 24, 55, -12, 70), .24, [], None),
 }
 def bar(s, img, x, y, z0, z1):
