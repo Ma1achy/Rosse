@@ -3,7 +3,8 @@
 // The dump is what cloud/transport-split's tools/transport-split/dump.js writes.
 // Writes <tag>.<name>.f32, tau r g b per half-resolution texel; score.py reads them.
 // OLD_SHADERS=<dir> adds the march of another tree. VARIANTS=ftz,... adds
-// 16-bit builds changed as VARIANT below says.
+// 16-bit builds changed as VARIANT below says. PLANES=1 also writes the two
+// depth planes (.ka, .kb) and the moments (.mom) of the last frame; pack.py reads them.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { build, buffer, device, read, shader, type Precision } from './gpu';
@@ -74,12 +75,16 @@ const VARIANT: Record<string, [RegExp, string][]> = {
   // Subnormals flushed to zero, as WGSL allows, on every 16-bit exponential.
   ftz: [[/return exp2\((Half\(LOG2_E \* dust_tile[^;]*)\);/g, 'let e = exp2($1); return select(e, 0.0, e < 6.103515625e-5);'],
     [/fn vt_root\(x: f32\) -> Half \{ return ([^;]*); \}/g, 'fn vt_root(x: f32) -> Half { let e = $1; return select(e, 0.0, e < 6.103515625e-5); }']],
+  // Not a picture: per ray, the largest (.ka) and smallest non-zero (.kb) density, step, optical depth and light of a step.
+  ranges: [[/if \(kd > 0\.0 \|\| g\.stars_on\) \{/g, `{ let v = vec4f(kd, step_w, kd * step_w, l_hi(add)); rg_hi = max(rg_hi, v); rg_lo = min(rg_lo, select(vec4f(1e30), v, v > vec4f(0.0))); }
+        if (kd > 0.0 || g.stars_on) {`], [/fn ks_ray_geom\(gid: vec2<u32>\) -> KsGeom \{/g, 'var<private> rg_hi: vec4f;\nvar<private> rg_lo: vec4f;\nfn ks_ray_geom(gid: vec2<u32>) -> KsGeom {\n  rg_hi = vec4f(0.0); rg_lo = vec4f(1e30);'],
+    [/(kb = mix\(textureLoad\(prev_b, vec2<i32>\(gid\), 0\), kb, wk\);[\s\S]*?)textureStore\(out_a, vec2<i32>\(gid\), ka\);\s*textureStore\(out_b, vec2<i32>\(gid\), kb\);/g, '$1textureStore(out_a, vec2<i32>(gid), rg_hi); textureStore(out_b, vec2<i32>(gid), rg_lo);']],
   // Not shipped: the running transmittance as a 16-bit product, the running light in 16 bits, smooth starlight's exponentials in 16 bits.
   trans16: [[/m_trans = l_mul\(m_trans, step_t\);/g, 'm_trans = vec3f(vec3h(m_trans) * vec3h(step_t));']],
   light16: [[/m_emis \+= e;/g, 'm_emis = vec3f(vec3h(m_emis) + vec3h(e));']],
   tau16: [[/m_tau = next;/g, 'm_tau = f32(f16(m_tau) + f16(dtau));']],
   stars16: [[/let ea = exp2\((.*?)\);/g, 'let ea = f32(exp2(f16($1)));'], [/let ed = exp2\((.*?)\);/g, 'let ed = f32(exp2(f16($1)));'],
-    [/= fit(_h)?\.z \* exp2\((.*)\)( \/|;)/g, '= fit$1.z * f32(exp2(f16(max($2, -1000.0))))$3']],
+    [/exp2\((\(-1\.44269504089 \* \w+\.x\) \* exp2\([^)]*\) - \w+\.y \* \w+)\)/g, 'f32(exp2(f16(max($1, -1000.0))))']],
 };
 async function march(root: string | undefined, precision: Precision, variant?: string) {
   let code = build(shader('dust-volume-march.wgsl', root), precision);
@@ -92,13 +97,14 @@ async function march(root: string | undefined, precision: Precision, variant?: s
   const layout = device.createPipelineLayout({ bindGroupLayouts: layouts });
   const names = ['ks_classify', 'ks_tail', 'ks_light', 'ks_dense1', 'ks_denseN', 'ks_prim'];
   const pipes = await Promise.all(names.map(entryPoint => device.createComputePipelineAsync({ layout, compute: { module, entryPoint } })));
-  const go = (list: [number, number, number][], after?: (e: GPUCommandEncoder) => void) => {
+  const go = (list: [number, number, number][]) => {
     const e = device.createCommandEncoder(), p = e.beginComputePass();
     groups.forEach((g, i) => p.setBindGroup(i, g));
     for (const [k, x, y] of list) if (x > 0) { p.setPipeline(pipes[k]!); p.dispatchWorkgroups(x, y); }
-    p.end(); after?.(e); device.queue.submit([e.finish()]);
+    p.end(); device.queue.submit([e.finish()]);
   };
   const mean = new Float64Array(4 * W * rowsOut), tiles = [0, 0, 0, 0];
+  const extra = process.env.PLANES ? ([[0, 'ka'], [1, 'kb'], [3, 'mom']] as const).map(([k, n]) => ({ k, n, a: new Float32Array(4 * W * rowsOut) })) : [];
   const row = Math.ceil(16 * W / 256) * 256;
   for (let j = 0; j < +frames; j++) {
     device.queue.writeBuffer(acc, 0, Float32Array.of(halton(j + 1, 5), halton(j + 1, 2), halton(j + 1, 3), 1, +frames > 1 ? .03 : .12, 1, cell, 0));
@@ -111,15 +117,23 @@ async function march(root: string | undefined, precision: Precision, variant?: s
       const cls = new Uint32Array(await read(work, 64 + 4 * gx * ty), 64), q: number[][] = [[], [], [], []];
       cls.forEach((c, i) => { if (c > 0) q[c - 1]!.push(i); });
       q.forEach((ids, k) => { tiles[k]! += ids.length; if (ids.length) device.queue.writeBuffer(work, 64 + 4 * stride * (k + 1), Uint32Array.from(ids)); });
-      const r = device.createBuffer({ size: row * rows, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
-      go(q.map((ids, k) => [2 + k, ids.length, 1]), e => e.copyTextureToBuffer({ texture: planes[2]!, origin: [0, y0] }, { buffer: r, bytesPerRow: row }, [W, rows]));
-      await r.mapAsync(GPUMapMode.READ);
-      const a = new Float32Array(r.getMappedRange());
-      for (let y = 0; y < rows; y++) for (let x = 0; x < 4 * W; x++) mean[4 * W * (at + y) + x]! += a[y * row / 4 + x]! / +frames;
-      r.destroy();
+      go(q.map((ids, k) => [2 + k, ids.length, 1]));
+      const plane = async (k: number, into: (i: number, v: number) => void) => {
+        const r = device.createBuffer({ size: row * rows, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+        const e = device.createCommandEncoder();
+        e.copyTextureToBuffer({ texture: planes[k]!, origin: [0, y0] }, { buffer: r, bytesPerRow: row }, [W, rows]);
+        device.queue.submit([e.finish()]);
+        await r.mapAsync(GPUMapMode.READ);
+        const a = new Float32Array(r.getMappedRange());
+        for (let y = 0; y < rows; y++) for (let x = 0; x < 4 * W; x++) into(4 * W * (at + y) + x, a[y * row / 4 + x]!);
+        r.destroy();
+      };
+      await plane(2, (i, v) => { mean[i]! += v / +frames; });
+      for (const x of extra) await plane(x.k, (i, v) => { x.a[i] = v; });
       at += rows;
     }
   }
+  for (const x of extra) writeFileSync(join(outDir, `${tag}.${variant ?? (root ? 'old' : precision)}.${x.n}`), x.a);
   console.log('  tiles light, dense1, denseN, prim:', ...tiles);
   return Float32Array.from(mean);
 }
