@@ -16,7 +16,7 @@ Design, numbers and faults: `photoreal/docs/objects/planet-ocean.md`. Sources: `
 | `repeat.ts`, `distance.ts`, `measure-foam.ts` | the repeat test, light at every distance, foam cover | - |
 
 ```sh
-node --test tests/sea.test.ts
+node --test tests/sea.test.ts tests/field.test.ts
 node draw.ts gale-boat --k 0.4 --out out                    # draft; --tier 1 or 2 for the cheaper settings
 node draw.ts orbit --set '{"sunEl":25}' --out out            # change any value of a view
 sh finals.sh out                                             # everything, about an hour on 4 threads
