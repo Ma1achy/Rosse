@@ -168,7 +168,8 @@ def spicules(star, o, d, t_hit, t_days, pixel, view_up=np.array([0, 0, 1.0])):
         u = rand(star.seed + 17 * layer, i.astype(np.int64) % m, int(slot))
         ht = (0.35 + 1.3 * u**2) * np.sin(np.pi * ph)
         acc = acc + 0.5 * np.exp(-(f / 0.22)**2) * smoothstep(ht, 0.6 * ht, zz) * (u > 0.35)
-    out[limb] = 0.12 * (1 - np.exp(-acc))
+    ahead = -b[limb] / np.sqrt(max(float(np.max(np.sum(o * o, -1))) - 1, 1e-9))              # 1 at the horizon
+    out[limb] = 0.12 * (1 - np.exp(-acc)) * smoothstep(0.55, 0.95, ahead)
     return out
 
 
@@ -272,7 +273,7 @@ def mass_loss(star):
     """Msun per year and terminal speed (km/s) by kind. Sources in stars-close.md, section 5."""
     L, M, R, T = star.lum, star.state.mass, star.radius, star.teff
     k = star.kind; z = 10**star.feh
-    if k == 'wolf_rayet': return 1.0e-11 * L**1.29 * z**0.5, 2000.0
+    if k == 'wolf_rayet': return 10**(-13.6 + 1.63 * np.log10(L)) * z**0.85, 2000.0             # pure helium surface
     if k == 'lbv': return 10**(-4.0) * (L / 1e6)**1.2, 250.0
     if k in ('agb', 'red_supergiant'):
         pp = 10**(-2.07 - 0.9 * np.log10(M) + 1.94 * np.log10(R))
@@ -289,7 +290,7 @@ def mass_loss(star):
     return 2e-14 * (star.fx / 2.7e4)**0.8 * R**2, 400.0
 
 
-def wind_photosphere(star, o, d, um, clump=0.35, n=180, reach=60.0, t_days=0.0):
+def wind_photosphere(star, o, d, um, clump=0.35, n=90, reach=60.0, t_days=0.0):
     """Hot dense wind (Wolf-Rayet, luminous blue variable): I_nu in cgs through a grey extended atmosphere.
     T(r) from Lucy 1971. Opacity: electron scattering counted as absorption of the grey field, plus free-free."""
     md, v = mass_loss(star); md *= MSUN / YR; v *= 1e5
@@ -304,25 +305,26 @@ def wind_photosphere(star, o, d, um, clump=0.35, n=180, reach=60.0, t_days=0.0):
     # Clumps ride out with the wind: hashed in (direction, ln r - v t / r), so they stretch as they move.
     if clump:
         q = np.concatenate([unit(p) * 9, (np.log(r) * 6 - t_days * DAY * v / star.rcm * 0.02)[..., None]], -1)
-        rho_c = rho * np.exp(clump * 2.4 * fbm(q[..., :3] + q[..., 3:] * np.array([0.3, 0.5, 0.8]), star.seed + 51, 4) - 2.4 * clump**2 / 6)
+        rho_c = rho.copy(); thick = ok & (rho * kes * ds * star.rcm > 2e-5)
+        rho_c[thick] *= np.exp(clump * 2.4 * fbm(q[thick][:, :3] + q[thick][:, 3:] * np.array([0.3, 0.5, 0.8]), star.seed + 51, 3) - 2.4 * clump**2 / 6)
     else: rho_c = rho
     x = np.geomspace(1.0002, reach, 400); rx = md / (4 * np.pi * (x * star.rcm)**2 * vel(x))
     tx = np.concatenate([np.cumsum((0.5 * (kes * rx[1:] / x[1:]**2 + kes * rx[:-1] / x[:-1]**2) * np.diff(x))[::-1])[::-1], [0]]) * star.rcm
     ts = star.teff
     temp = lambda r: ts * (0.5 * (2 * dilution(r) + 1.5 * np.interp(r, x, tx)))**0.25
     T = np.maximum(temp(r), 0.12 * ts if star.kind == 'wolf_rayet' else 3000)
-    nu = C / (um * 1e-4); ne = rho_c / (2.0 * MP if star.kind == 'wolf_rayet' else 1.17 * MP)
-    kff = 3.692e8 * T**-0.5 * nu**-3 * ne * ne * (4 if star.kind == 'wolf_rayet' else 1) * -np.expm1(-H * nu / (KB * T))
-    dtau = np.where(ok, (rho_c * kes + kff) * ds * star.rcm, 0)
-    tau = np.cumsum(dtau, -1) - dtau
-    # Scattering carries the diluted field; the grey source function is B(T).
-    src = planck_nu(nu, T)
-    i = np.sum(np.exp(-np.minimum(tau, 700)) * -np.expm1(-dtau) * src, -1)
-    base = planck_nu(nu, ts * (0.5 * (1 + 1.5 * tx[0] + 1.0))**0.25)
-    return i + np.where(h < 1, np.exp(-np.minimum(tau[..., -1] + dtau[..., -1], 700)) * base, 0)
+    ne = rho_c / (2.0 * MP if star.kind == 'wolf_rayet' else 1.17 * MP); out = []
+    for w in np.atleast_1d(um):
+        nu = C / (w * 1e-4)
+        kff = 3.692e8 * T**-0.5 * nu**-3 * ne * ne * (4 if star.kind == 'wolf_rayet' else 1) * -np.expm1(-H * nu / (KB * T))
+        dtau = np.where(ok, (rho_c * kes + kff) * ds * star.rcm, 0); tau = np.cumsum(dtau, -1) - dtau
+        i = np.sum(np.exp(-np.minimum(tau, 700)) * -np.expm1(-dtau) * planck_nu(nu, T), -1)      # grey source function B(T)
+        base = planck_nu(nu, ts * (0.5 * (1 + 1.5 * tx[0] + 1.0))**0.25)
+        out.append(i + np.where(h < 1, np.exp(-np.minimum(tau[..., -1] + dtau[..., -1], 700)) * base, 0))
+    return out[0] if np.ndim(um) == 0 else np.stack(out, -1)
 
 
-def dust_shell(star, o, d, t_hit, um, star_i, t_days=0.0, tau_v=None, carbon=False, reach=60.0, n=200, companion=True):
+def dust_shell(star, o, d, t_hit, um, star_i, t_days=0.0, tau_v=None, carbon=False, reach=60.0, n=110, companion=True):
     """Dusty outflow of a cool giant: extinction, scattered starlight and thermal light. star_i is the stellar intensity
     on the rays (0 off the disc). Returns I_nu. T(r) = T* (R/2r)^(2/(4+p)); grains form where T falls to 1100-1500 K."""
     p = 1.0; tc = 1500.0 if carbon else 1100.0
@@ -330,11 +332,9 @@ def dust_shell(star, o, d, t_hit, um, star_i, t_days=0.0, tau_v=None, carbon=Fal
     md, v = mass_loss(star)
     if tau_v is None:
         tau_v = 3.0e3 * (0.005 if not carbon else 0.003) * md * MSUN / YR / (4 * np.pi * v * 1e5 * rin * star.rcm)
-    kap = (0.55 / um)**1.3 if um < 7 or carbon else 0.18 * np.exp(-0.5 * ((um - 9.8) / 1.2)**2) + 0.03
-    albedo = 0.55 if um < 1 else 0.4 * (1 / um)**2 if um < 5 else 0.0
     pts, ds, ok = ray_steps(o, d, t_hit, reach, n)
     r = np.maximum(np.linalg.norm(pts, axis=-1), 1.0)
-    dens = np.where(r > rin, (rin / r)**2 / rin, 0) * smoothstep(rin * 0.97, rin * 1.12, r)
+    dens = np.where(r > rin, (rin / r)**2 / rin, 0) * smoothstep(rin * 0.97, rin * 1.12, r) * smoothstep(reach, 0.45 * reach, r)     # the picture's edge, not physics
     # Shells from pulsation and a spiral from a companion, both frozen into the outflow.
     n1 = unit(pts); lon = np.arctan2(n1[..., 1], n1[..., 0]); lat = np.abs(n1[..., 2])
     shift = t_days * DAY * v * 1e5 / star.rcm
@@ -343,14 +343,16 @@ def dust_shell(star, o, d, t_hit, um, star_i, t_days=0.0, tau_v=None, carbon=Fal
         f = phase - np.floor(phase)
         dens = dens * (0.55 + 1.9 * np.exp(-((f - 0.5) / 0.13)**2) * (1 - 0.55 * lat**2))
     q = n1 * 3.2 + np.log(r)[..., None] * np.array([0.7, 1.3, 0.4])
-    dens = dens * np.exp(1.5 * fbm(q, star.seed + 81, 4) - 0.18)
-    dt = np.where(ok, dens * ds, 0) * tau_v * kap
-    tau = np.cumsum(dt, -1) - dt
-    T = star.teff * (0.5 / r)**(2 / (4 + p))
-    nu = C / (um * 1e-4)
-    a = atm_i(star, um)
-    src = (1 - albedo) * planck_nu(nu, T) + albedo * dilution(r) * a * np.exp(-tau_v * kap * np.maximum(1 - rin / r, 0))
-    return np.sum(np.exp(-tau) * -np.expm1(-dt) * src, -1) + star_i * np.exp(-(tau[..., -1] + dt[..., -1]))
+    some = ok & (dens * ds * tau_v > 1e-5); dens[some] *= np.exp(1.5 * fbm(q[some], star.seed + 81, 3) - 0.18)
+    T = star.teff * (0.5 / r)**(2 / (4 + p)); out = []
+    for k, w in enumerate(np.atleast_1d(um)):
+        kap = (0.55 / w)**1.3 if w < 7 or carbon else 0.18 * np.exp(-0.5 * ((w - 9.8) / 1.2)**2) + 0.03
+        albedo = 0.55 if w < 1 else 0.4 * (1 / w)**2 if w < 5 else 0.0
+        dt = np.where(ok, dens * ds, 0) * tau_v * kap; tau = np.cumsum(dt, -1) - dt
+        src = (1 - albedo) * planck_nu(C / (w * 1e-4), T) + albedo * dilution(r) * atm_i(star, w) * np.exp(-tau_v * kap * np.maximum(1 - rin / r, 0))
+        disc = star_i[..., k] if np.ndim(star_i) else star_i
+        out.append(np.sum(np.exp(-tau) * -np.expm1(-dt) * src, -1) + disc * np.exp(-(tau[..., -1] + dt[..., -1])))
+    return out[0] if np.ndim(um) == 0 else np.stack(out, -1)
 
 
 def atm_i(star, um):

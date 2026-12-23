@@ -55,14 +55,20 @@ def kinds(out, only=None):
 
 
 def winds(out, name):
-    if name == 'kind-12-wolf-rayet': s, um = Star(40, 4.9, seed=21), (0.62, 0.55, 0.46); f = 16
-    else: s, um = Star(40, 4.545, seed=22), (0.62, 0.55, 0.46); f = 9
+    if name == 'kind-12-wolf-rayet': s, um = Star(40, 4.9, seed=21), (0.62, 0.55, 0.46); f = 22
+    else: s, um = Star(40, 4.75, seed=22), (0.62, 0.55, 0.46); f = 9
     if name.endswith('variable') and s.kind != 'lbv': s = Star(40, vary_age(40, 'lbv'), seed=22)
-    cam = Camera([0, -200, 60], fov=2 * f / 208, width=W); o, d = cam.eye, cam.d
-    im = np.stack([rows(lambda dd, sl, u=u: co.wind_photosphere(s, o, dd, u, reach=60, n=140), d, 12000) / u**2 for u in um], -1)
+    cam = Camera([0, -200, 60], fov=2 * f / 208, width=W // 2); o, d = cam.eye, cam.d
+    im = rows(lambda dd, sl: co.wind_photosphere(s, o, dd, um, reach=60), d, 12000) / np.array(um)**2
     im = im * np.array([1.0, 0.94, 0.90]); md, v = co.mass_loss(s)
     x = im / im.max()
-    save(f'{out}/{name}.jpg', develop(x**0.62, 0.8), label(s, f'wind {md:.1e} Msun/yr at {v:.0f} km/s; no hard edge. Display compressed (power 0.62)'))
+    save(f'{out}/{name}.jpg', twice(develop(x**0.62, 0.8)), label(s, f'wind {md:.1e} Msun/yr at {v:.0f} km/s; no hard edge. Display compressed (power 0.62)'))
+
+
+def twice(a):
+    """Smooth envelopes are computed at half size and enlarged."""
+    from PIL import Image
+    return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize((a.shape[1] * 2, a.shape[0] * 2), Image.LANCZOS)) / 255
 
 
 def vary_age(m, kind):
@@ -74,21 +80,15 @@ def vary_age(m, kind):
 def agb(out, name):
     s = vary.pulsating_star('mira', 450, 0.0, 1.5, seed=31)
     vis = name.endswith('visible'); reach = 60 if not vis else 12
-    cam = Camera([0, -400, 220], fov=2 * reach / 456, width=W); v = View(s, cam, 40.0)
+    cam = Camera([0, -400, 220], fov=2 * reach / 456, width=W // 2); v = View(s, cam, 40.0)
     bands = (0.80, 0.65, 0.55) if vis else (12.0, 9.8, 3.5)
-    im = []
-    for um in bands:
-        i0 = np.zeros(v.on.shape)
-        b = {0.80: 'I', 0.65: 'R', 0.55: 'V', 12.0: 'N', 9.8: 'N', 3.5: 'M'}[um]
-        i0 = v.surface(b)
-        im.append(v.layer(lambda o, d, t, u=um: co.dust_shell(s, o, d, t, u, 0.0, 40.0, tau_v=2.5)) + i0 * np.exp(-0.0))
-    # Extinction of the star itself through the shell.
-    im = np.stack(im, -1); 
+    names = {0.80: 'I', 0.65: 'R', 0.55: 'V', 12.0: 'N', 9.8: 'N', 3.5: 'M'}; i0 = np.stack([v.surface(names[u]) for u in bands], -1).reshape(-1, 3); hit = v.hit.ravel()
+    im = rows(lambda d, sl: co.dust_shell(s, v.o, d, hit[sl], bands, i0[sl], 40.0, tau_v=2.5, reach=reach), v.d)
     if vis: im = im / im[..., 0].max(); im = develop(im**0.55, 0.9)
     else:
         w = np.array([np.percentile(im[..., k], 99.7) for k in range(3)]); im = develop((im / w)**0.45, 1.0, gamma=1.4)
     md, vw = co.mass_loss(s)
-    save(f'{out}/{name}.jpg', im, label(s, ('visible' if vis else '12, 9.8 and 3.5 micron as red, green, blue') + f'; dusty wind with a companion spiral, {2 * reach} radii across. Compressed'))
+    save(f'{out}/{name}.jpg', twice(im), label(s, ('visible' if vis else '12, 9.8 and 3.5 micron as red, green, blue') + f'; dusty wind with a companion spiral, {2 * reach} radii across. Compressed'))
 
 
 # ---- the Sun by band and distance --------------------------------------------------------------------------------------------
@@ -96,8 +96,8 @@ def bands(out, name):
     s = sun(); T = maximum(s); cam = Camera([0, -20, 3], fov=0.135, width=1000); v = View(s, cam, T)
     b = name.split('-')[-1]
     if b in ('171', '193', 'xray'):
-        x = v.loops(b, n=70) + v.hot(b)
-        save(f'{out}/{name}.jpg', tint(x, np.percentile(x, 99.5), b), {'171': '17.1 nm, gas near 0.8 million K', '193': '19.3 nm, 1.5 million K', 'xray': 'soft X-rays, over 3 million K'}[b])
+        x = v.loops(b, n=130) + v.hot(b)
+        save(f'{out}/{name}.jpg', tint(x, np.percentile(x, 99.85), b, 3.0), {'171': '17.1 nm, gas near 0.8 million K', '193': '19.3 nm, 1.5 million K', 'xray': 'soft X-rays, over 3 million K'}[b])
     if b == 'halpha': save(f'{out}/{name}.jpg', tint(v.h_alpha(), 0.55, 'ha'), 'H-alpha line core: plage, dark filaments, prominences and spicules at the limb')
     if b == 'uv': i = v.surface('NUV'); save(f'{out}/{name}.jpg', tint(i, np.percentile(i, 99.8), 'uv'), 'near ultraviolet, 0.18-0.28 micron')
     if b == 'infrared': i = v.surface('K'); save(f'{out}/{name}.jpg', tint(i, np.percentile(i, 99.9), 'ir', 1.6), '2.2 micron: weak limb darkening, pale spots')
@@ -148,7 +148,7 @@ def loops(out, name):
     eye = unit(n * 0.42 + al) * 2.2 if side else n * 1.1 + (n * 1.3 + al * 0.6)
     v = View(s, Camera(eye, n * (1.06 if side else 1.03), fov=0.26 if side else 0.30, width=1100, up=n), T)
     if b == 'halpha': x = v.h_alpha(); save(f'{out}/{name}.jpg', tint(x, 0.5, 'ha'), 'H-alpha at the limb: spicules and a hanging prominence'); return
-    x = v.loops(b, n=110) + v.hot(b); save(f'{out}/{name}.jpg', tint(x, np.percentile(x, 99.2), b), f'magnetic loops over an active region, {b} band')
+    x = v.loops(b, n=110) + v.hot(b); save(f'{out}/{name}.jpg', tint(x, np.percentile(x, 99.6), b, 2.8), f'magnetic loops over an active region, {b} band')
 
 
 def flare(out, name):
@@ -174,7 +174,7 @@ def exposure(out, name):
     blocked = convolve(np.where((r < 1.03)[..., None], 0, im), psf)
     outp += [develop(blocked, m.max() * 2e-6), develop(blocked, m.max() * 4e-8)]
     g = np.concatenate([np.concatenate(outp[:2] + [outp[2]], 1), np.concatenate([outp[3]] + outp[4:], 1)], 0)
-    save(f'{out}/{name}.jpg', g, 'Same light, exposure x1, x5000, x750,000 | x4e7; then x750,000 and x4e7 with the disc covered before the telescope')
+    save(f'{out}/{name}.jpg', g, 'Exposure x1, x5,000, x750,000\nBelow: x40 million; then the last two with the disc covered')
 
 
 # ---- companions and change ----------------------------------------------------------------------------------------------------
@@ -275,7 +275,7 @@ def cluster(out, name):
         c = np.array([np.interp(np.log(te[i]), np.log(grid), tab[:, k]) for k in range(3)]) * lum[i] / d2[i]
         ix, iy = int(x[0][i] - .5), int(x[1][i] - .5); fx, fy = x[0][i] - .5 - ix, x[1][i] - .5 - iy
         for a, b, w in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)): im[iy + b, ix + a] += c * w
-    psf = pupil_psf(900, 1.3, wavelengths=np.linspace(0.8, 1.2, 9)); seen = convolve(im, psf)
+    psf = pupil_psf(2400, 1.3, wavelengths=np.linspace(0.8, 1.2, 9)); seen = convolve(im, psf)
     w = np.percentile(seen.max(-1), 99.6 if glob else 99.93)
     save(f'{out}/{name}.jpg', develop(seen, w * (0.5 if glob else 0.25)), ('inside a globular cluster, 60,000 stars, 12 Gyr' if glob else 'inside a young cluster, 1500 stars, 60 Myr') + ', eye 0.4 pc from the centre, 69 degrees wide')
 
