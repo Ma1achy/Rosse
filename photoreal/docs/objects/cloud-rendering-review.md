@@ -108,3 +108,23 @@ Dark edges; silver lining toward the star; white interior; flat dark base; hard 
 ## 8. Downloads to ask for
 
 Access to arXiv, `advances.realtimerendering.com`, NASA Worldview and Earth Observatory pictures, ERA5 zonal means, and EPIC disc spectra. Each would replace a PRIOR or ABSTRACT number with a read one, and the pictures would allow a real side-by-side.
+
+## 9. Third pass: what was looked up, and what it changed
+
+23 Dec 2026. Web search answered; every page and picture host tried was refused again (Wikimedia, NASA Earth Observatory, Worldview, GIBS, the astronaut photo archive, NOAA, arXiv, Copernicus, the SIGGRAPH course site). So all rows are ABSTRACT or SECONDHAND: text the search returned, not pages read. **No photograph was compared side by side.**
+
+| Fact | Value | Source as named by the search | Used for |
+|---|---|---|---|
+| Slope of the eye wall | about 45 degrees from vertical in one storm; leans outward with height, more upright in small eyes | ECMWF note on EarthCARE and Humberto; Jorgensen 1984 | bowl of the eye; a test holds it at 30-65 degrees |
+| Look of the eye | a bowl like a stadium; low cloud can fill the floor | Canadian weather service; NOAA flight summary for Mitch | floor of low cloud, central knot |
+| Spokes at the shield's edge | 10-20 km apart (Talim 2017 study); about 75 round Isabel, 10 km (Knox 2010); most 10-15, range 5-50 (2009 study) | J. Atmos. Sci. 78; Weather and Forecasting 24 | outflow fibres |
+| Closed cells | width 28 (1970s), 30-40, or 35-40 times the layer's depth | Wood & Hartmann 2006 and others | cells of 21 and 38 km |
+| Open cells | about 15 times the depth; mean 30 km against 32 for closed | 1970s North Atlantic and Pacific data | taller rims, same spacing |
+| Closed to open | a zone 20-30 km wide with thick, raining "boundary cell" cloud | VOCALS flight study, Wood | pattern turns inside out as the sheet thins, corners tallest |
+| Cumulus sizes | power law with exponent near 2 (trade cumulus), 1.66 for all cloud; whether it breaks is disputed | Atmos. Chem. Phys. 11 and 24; Wood & Field 2011 | every size within each family, small ones more often |
+| Fall streaks | crystals falling through a wind that changes evenly with height trail in parabolas | Ann. Geophys. 20 | hooks: the ice layer is read where its crystals started |
+| Glory | ring size goes as wavelength over drop size; scattering angle 170-180 degrees; cloud bow at 130-160 | npj Clim. Atmos. Sci. 2022; Mayer 2004 | phase tables by wavelength |
+| Film and game light | light depth on a coarse grid near the eye; dark edges and inner glow named as targets | Nubis Cubed abstract | star depth block |
+| Reprojection | a quarter of the pixels: 3.27 to 1.04 ms plus 0.37 ms to rebuild (Vulkan hobby renderer); 6-8 ms at one in 16 on a GTX 960 (forum) | GitHub, GameDev.net | cost guide only |
+
+What we did not find: a published timing at 4K for one pixel in 16, or numbers from the Nubis Cubed talk itself.

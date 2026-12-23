@@ -1,6 +1,6 @@
 # Planet clouds and weather
 
-23 Dec 2026, second pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-2-images` (first pass: `cloud/planet-clouds-images`). Labels as in `COMMON.md`; OURS marks a choice of our own.
+23 Dec 2026, second pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-3-images` (earlier passes: `cloud/planet-clouds-2-images`, `cloud/planet-clouds-images`). **Third pass: section 10.** Labels as in `COMMON.md`; OURS marks a choice of our own.
 
 ## 1. In short
 
@@ -53,20 +53,21 @@ Second pass, three additions:
 - **Small eddies.** Before the simulated wind takes over, a point is carried back about ten hours through a swirling flow without sources, 620 to 135 km across, speed growing as the cube root of size. Strength 1.5 m/s at the largest is OURS.
 - **Squeeze.** The page stores how much the flow has compressed the pattern, so octaves too fine for a texel are dropped and counted.
 
-**Hurricanes** are smaller than the grid. They are placed where the simulated state allows: warm sea, moist middle air, little shear, 13 to 26 degrees from the equator. A Holland vortex is added to the wind, so nearby air winds in. The cloud of the core is drawn by rule. The best three places are taken, so there are always three: a simplification.
+**Hurricanes** are smaller than the grid. They are placed where the simulated state allows: warm sea, moist middle air, little shear, 13 to 26 degrees from the equator. A Holland vortex is added to the wind, so nearby air winds in. The cloud of the core is drawn by rule in the storm's own frame (`cyclone.rs`, section 10). The best three places are taken, so there are always three: a simplification.
 
 ## 4. From weather to cloud (`clouds.rs`)
 
 | Layer | Kind | Cause in the page | Pattern |
 |---|---|---|---|
-| Low | closed cells | strong inversion, sinking dry air above | cells of 17 and 34 km, thin at the rim, thinning to scattered cells over hundreds of km |
+| Low | closed cells | strong inversion, sinking dry air above | cells of 21 and 38 km; depth of water grows as the square of height, so centres are bright and rims thin; lumps of 5.5, 2.4 and 1.1 km on top |
+| Low | closed turning to open | the same sheet as it thins | the pattern turns inside out: rims fill, middles clear, corners stand tallest; cumulus is called to the rims |
 | Low | streets, open cells | cold air over warm water with wind | lines along the wind first, then rings of 32 km, cloud on the walls |
-| Low | cumulus | moist air near the ground | placed one by one in families 11, 5.2, 2.5 and 1.2 km apart; each a main heap and four lesser ones on one flat base; gathered along shower rims 42 km wide |
+| Low | cumulus | moist air near the ground | placed one by one in families 23, 11, 5.2, 2.5 and 1.2 km apart, every size within each; a main heap and four to seven lesser ones strung along the wind; small ones crowd round large ones; gathered in rows, shower rims 42 km wide and patches; each lives 20 minutes to 2.6 hours |
 | Deep | fronts | condensation along the path, moist middle air | sheets drawn out by the threads, with bursting cells at 13 km |
-| Deep | towers | simulated rain over warm ground | clusters under each storm, some pushing through the ice |
+| Deep | towers | simulated rain over warm ground | a cluster, the strongest through the ice, and a line of younger ones behind, each lower; carved from all sides; rain below |
 | Middle | altocumulus, altostratus | moist middle air near fronts; lee of ranges | patches rippled at 6 km across the shear |
-| Ice | anvils | each storm, 170 and 72 km apart | thick over the updraught, thin and combed at the rim, leaning downwind |
-| Ice | cirrus | moist high air | drawn out by the high wind at every size |
+| Ice | anvils | each storm, 170, 72 and 30 km apart | thick and rounded against the wind, thin and combed down it; other ice cleared round them |
+| Ice | cirrus | moist high air | true stretched noise along the high wind; near by, tufts with trails that bend as the crystals fall |
 
 - **Light is kept between levels.** Texture too fine for a texel enters as its mean light. Mean cloud albedo at 1.5, 6 and 24 km texels agrees within 7 % for five kinds of weather (tests). The first pass tested one kind; the new cases failed by up to 18 % and were corrected.
 - **Heaps.** The page stores how deep inside its own heap each column is. Within about 100 km, billows eat inward from that hull. The base is not moved, so all bases stand at one height. APPROXIMATE.
