@@ -148,8 +148,10 @@ export class Wind {
       const sp = str * inside * Math.min(1, r / (0.35 * r0)) * (0.55 + 0.45 * Math.exp(-Math.max(s, 0) / (0.18 * r0 + 300))); v = [v[0] + sp * x[0] / (r + 1), v[1] + sp * x[1] / (r + 1), v[2] + sp * x[2] / (r + 1)]; o.pool = Math.max(o.pool, inside * (1 - a));
     };
     for (const e of this.extraPools) one([e.c[0] * R, e.c[1] * R, e.c[2] * R], t - e.born, e.life, e.jump, e.reach, 5.5);
-    if (wet > 0.02) { const S = 7e4, life = 9000, H = life / 2, k0 = Math.floor(t / H); tetra(d[0] * R / S, d[1] * R / S, d[2] * R / S); const C = Array.from(TC);
-      for (let e = 0; e < 2; e++) for (let n = 0; n < 4; n++) { const sd = new Rand(hash4(C[3 * n]!, C[3 * n + 1]!, C[3 * n + 2]!, this.seed * 7 + (k0 - e) * 131)); if (sd.u() > wet) continue; const c = corner(C[3 * n]!, C[3 * n + 1]!, C[3 * n + 2]!, S), u = unit([c[0] + 2e4 * sd.n(), c[1] + 2e4 * sd.n(), c[2] + 2e4 * sd.n()]), age = t - (k0 - e) * H; one([u[0] * R + v0[0] * age * 0.7, u[1] * R + v0[1] * age * 0.7, u[2] * R + v0[2] * age * 0.7], age, life * (0.6 + 0.4 * sd.u()), (3 + 9 * sd.u()) * (this.b.mean ?? 6.6) / 6.6, 1e4 + 2.4e4 * sd.u(), sd.u() * 50); } }
+    if (wet > 0.02) { // one possible pool in each cell of a cubic lattice cut by the sphere; its whole reach and drift fit in the neighbour cells, so no edge is ever cut
+      const S = 9.5e4, life = 9000, H = life / 2, k0 = Math.floor(t / H), I = Math.floor(d[0] * R / S), J = Math.floor(d[1] * R / S), K = Math.floor(d[2] * R / S), sp = (this.b.mean ?? this.speed) / 6.6, dr = Math.min(1, 0.7 * 4.5e4 / (life * Math.hypot(v0[0], v0[1], v0[2]) + 1));
+      for (let n = 0; n < 27; n++) { const i = I + n % 3 - 1, j = J + (n / 3 | 0) % 3 - 1, k = K + (n / 9 | 0) - 1; if (Math.abs(Math.hypot(i + 0.5, j + 0.5, k + 0.5) * S - R) > S / 2) continue;
+        for (let e = 0; e < 2; e++) { const sd = new Rand(hash4(i, j, k, this.seed * 7 + (k0 - e) * 131)); if (sd.u() > wet) continue; const u = unit([i + sd.u(), j + sd.u(), k + sd.u()]), age = t - (k0 - e) * H; one([u[0] * R + v0[0] * age * dr, u[1] * R + v0[1] * age * dr, u[2] * R + v0[2] * age * dr], age, life * (0.6 + 0.4 * sd.u()), (3 + 9 * sd.u()) * sp, 1e4 + 2e4 * sd.u(), sd.u() * 50); } } }
     return v;
   }
 }

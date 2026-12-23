@@ -2,7 +2,7 @@
 // sideways displacement, slopes and their spread in mip levels. The sea is not the repeated tile: every place reads three
 // patches of it, each with its own offset, mirror and turn toward the local wind, blended so that the variance is kept.
 // For Gaussian waves that blend is exact in histogram. Strength follows the local wind per band.
-import { clamp, hash4, Rand } from '../planet-surfaces/core.ts';
+import { clamp, hash4, Rand, smooth } from '../planet-surfaces/core.ts';
 import { fft2 } from './fft.ts';
 import { type Liquid, type SeaState, type Swell, bandOf, cosine2s, curvature, omega, shape, spreading, swellB } from './spectrum.ts';
 import { type Winds, readWind, wr } from './winds.ts';
@@ -27,6 +27,8 @@ export function planSea(state: SeaState, dir: number, seed: number, swells: Swel
 }
 /** Fills the tiles for time t. Pool task: one index is one band. */
 export function fillBand(a: { sea: Sea; t: number }, i0: number, i1: number): void { for (let i = i0; i < i1; i++) fill(a.sea, a.sea.bands[i]!, a.t); }
+/** Short waves ride on long ones and lose part of their own sharpening; without this their crests turn to wire. */
+const soft = (k: number) => 1 - 0.62 * smooth(1.2, 10, k);
 const amps = new Map<number, Float64Array>();
 /** Random amplitudes c_k of waves running along +k; depend on seed and place in the spectrum only. */
 function amplitudes(s: Sea, b: Band): Float64Array {
@@ -39,7 +41,7 @@ function fill(s: Sea, b: Band, t: number): void {
   let used = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const o = j * n + i, m = ((n - j) % n) * n + (n - i) % n; const a0 = A[2 * o]!, a1 = A[2 * o + 1]!, c0 = A[2 * m]!, c1 = -A[2 * m + 1]!; if (!a0 && !c0) continue; const fj = j < n / 2 ? j : j - n, kx = dk * (i < n / 2 ? i : i - n), ky = dk * fj, k = Math.hypot(kx, ky), w = omega(s.state.liquid, k, s.depth), c = Math.cos(w * t), d = Math.sin(w * t); used = Math.max(used, Math.abs(fj));
     // h(k) = (c_k e^-iwt + conj(c_-k) e^iwt) / 2
-    const hr = 0.5 * (a0 * c + a1 * d + c0 * c - c1 * d), hi = 0.5 * (a1 * c - a0 * d + c1 * c + c0 * d), th = Math.tanh(Math.min(k * s.depth, 20)), e = lam / (k * th);
+    const hr = 0.5 * (a0 * c + a1 * d + c0 * c - c1 * d), hi = 0.5 * (a1 * c - a0 * d + c1 * c + c0 * d), th = Math.tanh(Math.min(k * s.depth, 20)), e = lam * soft(k) / (k * th);
     // pairs X + iY of real fields: X = (Xr, Xi), so sum = (Xr - Yi, Xi + Yr)
     const put = (p: number, xr: number, xi: number, yr: number, yi: number) => { P[p]![0][o] = xr - yi; P[p]![1][o] = xi + yr; };
     put(0, hr, hi, -kx * e * hi, kx * e * hr); put(1, -ky * e * hi, ky * e * hr, -kx * hi, kx * hr); put(2, -ky * hi, ky * hr, -kx * kx * e * hr, -kx * kx * e * hi); put(3, -ky * ky * e * hr, -ky * ky * e * hi, -kx * ky * e * hr, -kx * ky * e * hi);

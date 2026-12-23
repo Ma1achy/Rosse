@@ -27,7 +27,7 @@ export function shape(s: SeaState): Shape {
 export function curvature(q: Shape, k: number): number {
   const l = q.s.liquid, c = Math.sqrt(l.g / k + l.tension * k), x = Math.sqrt(k / q.kp), pm = Math.exp(-1.25 * (q.kp / k) ** 2), G = Math.exp(-((x - 1) ** 2) / (2 * q.sig * q.sig)), J = q.gam ** G;
   const Bl = 0.5 * q.ap * q.cp / c * pm * J * Math.exp(-q.W / Math.sqrt(10) * (x - 1)) * smooth(25, 8, x), Bh = 0.5 * Math.min(q.am, 0.06) * q.cm / c * pm * J * Math.exp(-0.25 * (k / q.km - 1) ** 2);
-  const h = k * q.s.depth, sh = h > 12 ? 1 : Math.tanh(h) ** 2 / (1 + 2 * h / Math.sinh(2 * h)); return (Bl + Bh) * sh;
+  const h = k * q.s.depth, sh = h > 12 ? 1 : Math.tanh(h) ** 2 / (1 + 2 * h / Math.sinh(2 * h)); return (Bl + Bh) * sh * smooth(0.6, 2.3, q.s.U * Math.sqrt(l.push));   // below some 1 to 2 m/s no waves grow
 }
 /** Power s of the spreading cos^2s(angle / 2): narrow at the peak, wide on both sides (Hasselmann-type), never wider than Cox and Munk's ratio asks. */
 export function spreading(q: Shape, k: number): number { const w = Math.sqrt(k / q.kp); return Math.max(1.8, w < 1 ? 7 * w ** 4 + 1 : 10 * w ** -2.3 * (q.W < 1 ? 1.15 : 1)); }
