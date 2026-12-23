@@ -181,3 +181,26 @@ The owner, on our cliffs and rocks: "The rocks and faces look kind of flat and l
 **No stamped lines.** Beds vary in thickness, hardness and colour, pinch out, are offset by faults and are hidden by rubble, dust and stains. Joints come in sets with a direction, stop at other joints, open and close, and round off with age. If a pattern can be seen to repeat, or to run at one width across a face, it is wrong. Basalt columns have mostly five to seven sides, uneven widths, cross joints at uneven heights, chipped edges, and growth bands across the column, not streaks down it.
 
 **Tests:** the same view in plain grey with light only, in flat light with colour only, and complete. If the grey picture looks flat, the light or the shape is at fault, not the colour. Also a furnace test, a mirror ball and a rough ball in the scene, a wall and a floor of the same rock side by side with the same grain size, and the difference from the many-ray truth.
+
+## Loose cover never stops at a line (23 December)
+
+The owner: "it looks like the rocks don't fully like sort of LOD into the distance ... the rock detail on the terrain has like a hard cutoff ... surely you could do some sort of LOD trickery so then it still looks like the rocks scattered everywhere continue off into the distance and there isn't this sort of hard drop off."
+
+This holds for rocks, pebbles, grass, bushes, trees, coral, foam, ice blocks and anything else that is scattered.
+
+**One field, three forms.** A scatter is a rule over the whole planet: how much ground each size covers at a place, and which pieces those are. What is drawn is chosen by size on screen alone:
+1. *A solid*, while a piece is more than a few pixels wide.
+2. *A bump on the ground sheet*, from the same place, size, height and tone, down to about a pixel. It still casts its shadow: its height goes into the shadow test, or its shadow is drawn as a smear away from the sun.
+3. *A statistic* below that: share of ground covered, mean colour, roughness, and how much shadow the pieces throw on each other and on the ground for this sun and this eye. A rubble plain seen low against the sun is darker than bare soil and brighter with the sun behind the eye; the statistic has to keep that.
+
+`cloud/ground-close` (`src/place.rs`, `src/ladder.rs`) already does this for stones: one lattice per halving of size, one law for the cover. Start from it.
+
+**Rules:**
+- No largest distance, no scatter radius, no box of placed pieces. A big boulder is still a solid kilometres away while small stones near the eye are already statistics.
+- The far form is on everywhere, on hills and mountains too. The usual fault is a plain full of rubble that ends at the foot of bare, smooth hills. Slope, rock kind and history change the cover; the edge of a patch of detail does not.
+- Every piece changes form at its own size on screen, with a small fixed offset for each piece, so no ring or line shows. Forms overlap over a range of sizes, and what one gains the other loses, so cover, brightness and colour do not change.
+- At low angles count what is seen, not what lies there: standing pieces hide the ground between them, so far cover looks denser than it does from above.
+- Groups are drawn as groups in between: a heap or a clump becomes one low shape before it becomes a statistic.
+- Work is bounded by pixels, not by pieces. Say how many solids and bumps are drawn at 3024x1890 at eye height, and show that the number stays about level however far one sees.
+
+**Tests and pictures:** a plain at eye height out to the horizon, with hills behind, sun low in front and sun behind; the same from 100 m and 10 km. Give the mean and the fine contrast of the picture in rows from near to far: neither may step. Compare with a many-ray picture in which every piece is a solid. A clip that flies forward, checked frame by frame for lines that move with the eye.
