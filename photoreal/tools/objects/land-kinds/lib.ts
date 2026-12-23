@@ -45,7 +45,7 @@ export function hex(x: number, y: number, s: number, j: number): void {
 /** Cells in space: crystals. Only the eight nearest places are asked, points kept near their centres, so it is quick and nearly exact. */
 export function c3(x: number, y: number, z: number, s: number): void {
   COST.cell++; const i0 = Math.floor(x - 0.5), j0 = Math.floor(y - 0.5), k0 = Math.floor(z - 0.5); let a = 1e9, b = 1e9, ia = 0;
-  for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) for (let p = 0; p < 2; p++) { const h = hash3(i0 + p, j0 + q, k0 + r, s), X = i0 + p + 0.5 + 0.8 * (bit(h, 0) - 0.5) - x, Y = j0 + q + 0.5 + 0.8 * (bit(h, 10) - 0.5) - y, Z = k0 + r + 0.5 + 0.8 * (bit(h, 20) - 0.5) - z, d = X * X + Y * Y + Z * Z; if (d < a) { b = a; a = d; ia = h; } else if (d < b) b = d; }
+  for (let r = 0; r < 2; r++) for (let q = 0; q < 2; q++) for (let p = 0; p < 2; p++) { const h = hash3(i0 + p, j0 + q, k0 + r, s), X = i0 + p + 0.5 + 0.62 * (bit(h, 0) - 0.5) - x, Y = j0 + q + 0.5 + 0.62 * (bit(h, 10) - 0.5) - y, Z = k0 + r + 0.5 + 0.62 * (bit(h, 20) - 0.5) - z, d = X * X + Y * Y + Z * Z; if (d < a) { b = a; a = d; ia = h; } else if (d < b) b = d; }
   C.d1 = Math.sqrt(a); C.d2 = Math.sqrt(b); C.e = (C.d2 - C.d1) * 0.5; C.id = hash(ia, 1, 7);
 }
 /** Waves that run, bend, fork and end like real ripples: the phase of a sum of short wave packets (after Tricard and others 2019). Direction (ux, uy) across the crests, spread in radians.
