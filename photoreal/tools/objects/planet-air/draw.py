@@ -2,25 +2,47 @@
 import os, subprocess, sys
 import air, develop as D
 HERE = os.path.dirname(os.path.abspath(__file__)); BIN = HERE + '/target/release/planet-air'
-COAST = 'land=1 x=11500 y=-7500 z=60 fov=65 el=9 az=38 saz=22'       # sea to the right, headland range to the left
+COAST = 'land=1 x=11500 y=-7500 z=60 fov=65 el=9 az=56 saz=38'       # sea to the right, headland range to the left
 INLAND = 'land=1 x=2000 y=1500 alt=120 fov=60 el=6 az=172 saz=8'     # the range opposite the sun
-CI, AC = '9500:0.5:16000:0.5:1:5:11', '5200:3:2600:0.33:0:1.5:12'
+CI, AC = '9500:0.35:14000:0.40:1:6:21', '5200:3:2600:0.33:0:1.5:12'
+W = f'weather={HERE}/out/w20.map sheets=3500:1:0:0:0:1:0,10500:1:0:0:1:1:0'
 S = {   # name: (record, view options, develop options)
- 'noon': ('earth', f'{COAST} sun=55 saz=-60', {}),
- 'golden': ('earth', f'{COAST} sun=7 sheets={CI}', {}),
+ 'noon': ('earth', f'{COAST} sun=55 saz=-50', dict(ev=-0.2)),
+ 'golden': ('earth', f'{COAST} sun=7 sheets={CI}', dict(ev=-0.5)),
  'sunset': ('earth', f'{COAST} sun=0.4 sheets={CI}', dict(ev=-.3)),
  'dusk2': ('earth', f'{COAST} sun=-2 sheets={CI}', {}),
  'dusk4': ('earth', f'{COAST} sun=-4 sheets={CI}', {}),
  'dusk6': ('earth', f'{COAST} sun=-6', dict(stars=1, ev=-.3)),
  'dusk10': ('earth', f'{COAST} sun=-10', dict(stars=1, ev=-.8)),
- 'belt': ('earth', f'{INLAND} sun=-1.6', dict(ev=-.2)),
- 'alpenglow': ('earth', f'{INLAND} sun=1.2', dict(ev=-.2)),
- 'valley': ('earth_hazy', 'land=1 x=-9000 y=-3000 z=1500 fov=55 el=-3 az=35 sun=7 saz=30 fog=330 fogext=0.006', {}),
- 'limb-day': ('earth', 'alt=410000 el=-15 fov=50 sun=38 saz=70 sheets=6000:3:400000:0.4:0:1.5:3', {}),
- 'limb-dusk': ('earth', 'alt=410000 el=-18.4 fov=22 sun=-20.5 saz=6 shafts=0', {}),
- 'terminator': ('earth', 'alt=410000 el=-24 fov=60 sun=2 saz=80 sheets=6000:3:400000:0.4:0:1.5:3', {}),
- 'backlit': ('earth', 'z=30000000 el=-89.99 fov=26 sun=-83 shafts=0', {}),
- 'mars-sunset': ('mars', 'land=2 height=2500 seed=8 kind=1 rough=0.7 x=3000 y=2000 alt=60 fov=50 el=7 sun=5', dict(wb=6500)),
+ 'belt': ('earth', f'{INLAND} sun=-1.6', dict(ev=-0.5)),
+ 'alpenglow': ('earth', f'{INLAND} sun=1.2', dict(ev=-0.5)),
+ 'valley': ('earth', 'land=1 x=-9000 y=-3000 z=1300 fov=50 el=-3 az=-60 sun=7 saz=-25 fog=520 fogext=0.012', dict(ev=-0.2)),
+ 'limb-day': ('earth', f'alt=410000 el=-14 fov=50 sun=38 saz=70 spin=50 lon=30 {W}', dict(ev=-0.35)),
+ 'limb-dusk': ('earth', 'alt=410000 el=-18.6 fov=14 sun=-21.5 saz=4 shafts=0', dict(ev=-2.2, stars=1)),
+ 'terminator': ('earth', f'alt=410000 el=-26 fov=62 sun=1 saz=60 spin=48 lon=100 {W}', dict(ev=-0.2)),
+ 'backlit': ('earth', 'z=30000000 el=-89.99 fov=34 sun=-87 shafts=0', dict(key=.05, stars=1)),
+ 'globe': ('earth', f'z=17000000 el=-89.99 fov=40 sun=35 saz=200 spin=62 lon=30 {W}', dict(ev=-0.2)),
+ 'mars-noon': ('mars', 'land=2 kind=1 height=2500 seed=8 rough=0.7 x=3000 y=2000 alt=40 fov=60 el=5 sun=50 saz=70', dict(wb=6000)),
+ 'mars-sunset': ('mars', 'land=2 kind=1 height=2500 seed=8 rough=0.7 x=3000 y=2000 alt=40 fov=40 el=6 sun=3', dict(wb=6000, ev=-1.6)),
+ 'mars-orbit': ('mars', 'alt=320000 el=-18 fov=45 sun=12 saz=50 kind=1', dict(wb=6000)),
+ 'titan-ground': ('titan', 'land=2 kind=1 height=2500 seed=8 rough=0.4 x=3000 y=2000 alt=30 fov=65 el=6 sun=35', dict(wb=6000)),
+ 'titan-orbit': ('titan', 'z=1500000 el=-46 fov=50 sun=5 saz=60 kind=1', dict(wb=6000, ev=-0.9)),
+ 'venus-ground': ('venus', 'land=2 kind=1 height=2500 seed=8 rough=0.6 x=3000 y=2000 alt=30 fov=65 el=2 sun=50', dict(wb=6000)),
+ 'venus-above': ('venus', 'z=74000 el=-6 fov=60 sun=6 saz=25 kind=1', dict(wb=6000, ev=-1.3)),
+ 'hydrogen': ('hydrogen', 'land=2 kind=1 height=2500 seed=8 rough=0.8 x=3000 y=2000 alt=200 fov=60 el=6 sun=10 saz=20', dict(wb=6000)),
+ 'hydrogen-orbit': ('hydrogen', 'z=1100000 el=-30 fov=50 sun=4 saz=50 kind=1', dict(wb=6000, ev=-0.7)),
+ 'red-dwarf': ('red_dwarf', 'land=1 x=11500 y=-7500 z=60 fov=65 el=9 az=56 saz=38 sun=16', dict(wb=5500)),
+ 'red-dwarf-adapted': ('red_dwarf', 'land=1 x=11500 y=-7500 z=60 fov=65 el=9 az=56 saz=38 sun=16', dict(wb=3000)),
+ 'smoke': ('smoke', 'land=1 x=2000 y=1500 alt=120 fov=60 el=6 az=172 saz=140 sun=14', dict(ev=-0.4)),
+ 'dust': ('dust', 'land=1 x=2000 y=1500 alt=120 fov=60 el=6 az=172 saz=140 sun=25', dict(ev=-0.5)),
+ 'comet': ('comet', 'z=26000 el=-86 az=20 fov=60 sun=-25 saz=20 kind=1 detail=0.12', dict(stars=1, ev=-1.2)),
+ 'halo': ('earth_clean', f'land=1 x=2000 y=1500 alt=120 fov=88 el=20 az=0 sun=20 saz=0 ice={HERE}/out/ice.ph plate={HERE}/out/plate-20.ph sheets=9000:0.55:60000:0.95:1:2:31', dict(ev=-.6)),
+ 'glory': ('earth', f'z=9500 fov=16 el=-30 az=180 sun=30 saz=0 drop={HERE}/out/droplet.ph sheets=2500:4:9000:0.95:0:1.2:5', dict(ev=-0.6)),
+ 'rainbow': ('earth', f'land=1 x=2000 y=1500 alt=120 fov=88 el=14 az=172 saz=-8 sun=14 rain={HERE}/out/rain.ph shower=-9000:3000:7000:0.00016:2400 shafts=1', dict(ev=-.2)),
+ 'flash': ('earth_clean', 'z=25 fov=1.5 el=0.18 sun=-0.52 mu=40 shafts=0', dict(ev=-3.6)),
+ 'low-sun': ('earth', 'z=25 fov=3 el=0.75 sun=0.35 shafts=0', dict(ev=-5.)),
+ 'night': ('earth_clean', 'land=1 x=2000 y=1500 alt=120 fov=70 el=16 az=172 sun=-19', dict(stars=1, key=250.)),
+ 'volcanic': ('earth_volcanic', f'{COAST} sun=-4', {}),
 }
 def scene(rnd, name, scale=1., ss=2, extra=''):
     rec, v, d = S[name]; os.makedirs(f'{HERE}/out/{rnd}', exist_ok=True); a = f'{HERE}/out/{rec}.air'

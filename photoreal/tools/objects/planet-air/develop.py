@@ -31,9 +31,11 @@ def balance(T):
 def gamut(x):
     """Colours no screen can show keep hue and brightness and lose only the saturation they must; the last tenth is eased in."""
     g = (x @ Y)[..., None]; m = x.min(-1, keepdims=True); k = np.where(g > 0, 1 - m / np.maximum(g, 1e-30), 0); f = np.where(k > .8, .8 + .2 * (1 - np.exp(-(k - .8) / .2)), k); return g + (x - g) * np.where(k > 1e-6, f / np.maximum(k, 1e-6), 1)
-def film(x, toe=1.3, white=1.0):
+def film(x, toe=1.3, white=1.0, sat=1.18):
     """One curve for each colour layer: a gentle toe, straight middle, long shoulder. Neighbouring layers leak a little,
-    so very bright colour runs to white through its own hue."""
+    so very bright colour runs to white through its own hue. sat: colour stocks and cameras deepen colour by about a fifth
+    (inter-layer effect); set 1 for a plain record."""
+    g = (x @ Y)[..., None]; x = np.maximum(g + (x - g) * sat, 0)
     A = np.array([[.93, .05, .02], [.025, .95, .025], [.02, .05, .93]]); x = np.maximum(x @ A.T, 0); return 1 - np.exp(-white * x**toe * 1.05)
 def srgb(x): x = np.clip(x, 0, 1); return np.where(x < .0031308, 12.92 * x, 1.055 * np.maximum(x, 1e-9)**(1 / 2.4) - .055)
 def rods(x, L):
@@ -49,9 +51,10 @@ def stars(I, px, seed=4, gain=1.):
     return out * I[..., 3:6]
 def meter(L):
     """Camera metering: the log mean of the scene, leaving out the sun."""
-    y = np.maximum(L @ Y, 1e-9); return np.exp(np.mean(np.log(np.minimum(y, np.percentile(y, 97)))))
+    y = np.maximum(L @ Y, 1e-9); y = y[y > np.percentile(y, 97) * 1e-3]; return np.exp(np.mean(np.log(np.minimum(y, np.percentile(y, 97)))))
 def develop(I, fov=70., ev=0., glare=1., wb=5500., star=0., key=None, eye=False):
-    L = I[..., :3]; px = np.degrees(2 * np.tan(np.radians(fov) / 2) / L.shape[1]); L = L + (stars(I, px, gain=star) if star else 0); G = spread(L, px, .012 * glare) if glare else L; k = key or .42 / meter(I[..., :3]); x = G @ balance(wb).T * k * 2.**ev
+    L = I[..., :3]; px = np.degrees(2 * np.tan(np.radians(fov) / 2) / L.shape[1]); L = L + (stars(I, px, gain=star) + 1.6e-4 * np.array([.95, 1.03, .85]) * (I[..., 3:6] > 0).any(-1, keepdims=True) * np.sqrt(np.maximum(I[..., 3:6], 0)) if star else 0);     # night glow stand-in: `planet-aurora` owns it
+    G = spread(L, px, .04 * glare) if glare else L; k = key or .42 / meter(I[..., :3]); x = G @ balance(wb).T * k * 2.**ev
     if eye: x = rods(x, G)
     return srgb(film(gamut(x)))
 def save(x, path): r = np.random.default_rng(0); Image.fromarray(np.clip(x * 255 + r.random(x.shape), 0, 255).astype('u1')).save(path)
