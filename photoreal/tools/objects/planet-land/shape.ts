@@ -20,7 +20,9 @@ export function envelope(z: Float64Array, W: number, H: number, a: number, dx: n
 /** Distance in m to the nearest marked cell. */
 export function distance(on: (i: number) => boolean, W: number, H: number, dx: number, dy: number): Float64Array { const z = new Float64Array(W * H); for (let i = 0; i < z.length; i++) z[i] = on(i) ? 0 : 1e16; const d = envelope(z, W, H, 1, dx, dy); for (let i = 0; i < d.length; i++) d[i] = Math.sqrt(d[i]!); return d; }
 
-export interface Site { W: number; H: number; dx: number; dy: number; cell: number; seed: number; h: Float64Array; place: (i: number) => V3; T0: (i: number) => number; water: Float32Array; ice: Float32Array; fresh: Float32Array; arm: Float32Array; lapse: number }
+export interface Site { W: number; H: number; dx: number; dy: number; cell: number; seed: number; h: Float64Array; place: (i: number) => V3; T0: (i: number) => number; water: Float32Array; ice: Float32Array; fresh: Float32Array; arm: Float32Array; lapse: number; /** place of the map among its neighbours, in cells */ gx: number; gy: number;
+  /** cells to ground that a finished neighbour owns */ away: Float32Array; /** cell where a neighbour's river enters -> the neighbour's cell above it */ feeder: Map<number, number>;
+  /** ice carried, m3 a year: filled for the neighbours' cells, completed by `glaciers`; and what enters from outside */ past: Float64Array; now: Float64Array; icePast: Float64Array; iceNow: Float64Array }
 
 /** Glaciers. Ice gathers above the snow line and melts below it, flowing down the drainage tree. The colder past carves:
  *  the ground becomes the lower envelope of parabolas about every ice stream, so troughs are U-shaped, side valleys
@@ -28,19 +30,19 @@ export interface Site { W: number; H: number; dx: number; dy: number; cell: numb
  *  Width 1.25 Q^0.4 and thickness 4 Q^0.25 (Q in m3 a year): OURS, set by the Aletsch glacier. */
 export function glaciers(s: Site, S: Solver, cooling: number): void {
   const { W, H, h, dx, dy, cell } = s, n = h.length;
-  const flow = (cold: number): Float64Array | null => { const Q = new Float64Array(n); let any = false; for (let k = S.count - 1; k >= 0; k--) { const i = S.order[k]!; if (S.f.fix[i]) continue; const T = s.T0(i) - cold - s.lapse * h[i]!, b = clamp((-5.5 - T) * 0.55, -9, Math.min(1.4, 0.75 * S.f.run[i]! / cell)); Q[i] = Math.max(0, Q[i]! + cell * b * (b < 0 ? Math.max(1, 1.25 * dpow(Q[i]!, 0.4) / dx) : 1)); if (Q[i]! > 0) { any = true; Q[S.rec[i]!]! += Q[i]!; } } return any ? Q : null; };
-  const past = flow(cooling); if (!past) return; const lo = Math.max(2e4, dpow(1.6 * dx / 1.25, 2.5));
+  const flow = (cold: number, Q: Float64Array, more: Float64Array): Float64Array | null => { let any = false; for (let i = 0; i < n; i++) { if (S.f.fix[i] !== 0 && Q[i]! > 0) any = true; else if (!S.f.fix[i]) Q[i] = more[i]!; } for (let k = S.count - 1; k >= 0; k--) { const i = S.order[k]!; if (S.f.fix[i]) continue; const T = s.T0(i) - cold - s.lapse * h[i]!, b = clamp((-5.5 - T) * 0.55, -9, Math.min(1.4, 0.75 * S.f.run[i]! / cell)); Q[i] = Math.max(0, Q[i]! + cell * b * (b < 0 ? Math.max(1, 1.25 * dpow(Q[i]!, 0.4) / dx) : 1)); if (Q[i]! > 0) { any = true; const r = S.rec[i]!; if (!S.f.fix[r]) Q[r]! += Q[i]!; } } return any ? Q : null; };
+  const past = flow(cooling, s.past, s.icePast); if (!past) return; const lo = Math.max(2e4, dpow(1.6 * dx / 1.25, 2.5));
   const run = (Q: Float64Array, up: boolean): Float64Array => {
     let best = new Float64Array(n).fill(up ? -1e15 : 1e15);
     for (let q = lo; q < 1e12; q *= 1.8) {
       const w = 1.25 * dpow(q * 1.35, 0.4), th = 4 * dpow(q * 1.35, 0.25), z = new Float64Array(n); let any = false;
-      for (let i = 0; i < n; i++) { const on = Q[i]! >= q && Q[i]! < 1.8 * q; if (on) any = true; const wob = on ? noise(i % W / 40, (i / W | 0) / 40, 0.5, s.seed + 5) : 0; z[i] = on ? (up ? -(h[i]! + th * 0.8) : h[i]! - th * (0.2 + 0.07 * wob)) : 1e16; } if (!any) continue;
+      for (let i = 0; i < n; i++) { const on = Q[i]! >= q && Q[i]! < 1.8 * q; if (on) any = true; const wob = on ? noise((i % W + s.gx) / 40, ((i / W | 0) + s.gy) / 40, 0.5, s.seed + 5) : 0; z[i] = on ? (up ? -(h[i]! + th * 0.8) : S.f.fix[i] ? h[i]! : h[i]! - th * (0.2 + 0.07 * wob)) : 1e16; } if (!any) continue;
       const e = envelope(z, W, H, (up ? 0.8 : 0.95) * th * 4 / (w * w), dx, dy); for (let i = 0; i < n; i++) if (up) best[i] = Math.max(best[i]!, -e[i]!); else best[i] = Math.min(best[i]!, e[i]!);
     } return best;
   };
   const cut = run(past, false); for (let i = 0; i < n; i++) if (cut[i]! < h[i]! && !S.f.fix[i]) h[i] = cut[i]! + (S.base > -1e8 ? Math.max(0, 0.5 - cut[i]!) : 0);
   for (let q = 0; q < 3; q++) { const t = h.slice(); for (let i = W; i < n - W; i++) if (cut[i]! < t[i]! + 30 && !S.f.fix[i]) h[i] = 0.4 * t[i]! + 0.15 * (t[i - 1]! + t[i + 1]! + t[i - W]! + t[i + W]!); }
-  const now = flow(0); if (now) { const top = run(now, true); for (let i = 0; i < n; i++) s.ice[i] = Math.max(0, top[i]! - h[i]!); for (let q = 0; q < 4; q++) { const t = s.ice.slice(); for (let i = W; i < n - W; i++) if (t[i]! > 0) s.ice[i] = Math.max(0, 0.36 * t[i]! + 0.16 * (Math.max(0, h[i - 1]! + t[i - 1]!) + Math.max(0, h[i + 1]! + t[i + 1]!) + Math.max(0, h[i - W]! + t[i - W]!) + Math.max(0, h[i + W]! + t[i + W]!) - 4 * h[i]!)); } }
+  const now = flow(0, s.now, s.iceNow); if (now) { const top = run(now, true); for (let i = 0; i < n; i++) s.ice[i] = Math.max(0, top[i]! - h[i]!); for (let q = 0; q < 4; q++) { const t = s.ice.slice(); for (let i = W; i < n - W; i++) if (t[i]! > 0) s.ice[i] = Math.max(0, 0.36 * t[i]! + 0.16 * (Math.max(0, h[i - 1]! + t[i - 1]!) + Math.max(0, h[i + 1]! + t[i + 1]!) + Math.max(0, h[i - W]! + t[i - W]!) + Math.max(0, h[i + W]! + t[i + W]!) - 4 * h[i]!)); } }
   // snow fields: thin cover on gentle ground above the snow line
   for (let i = 0; i < n; i++) { const T = s.T0(i) - s.lapse * h[i]!; if (T < -7) s.ice[i] = Math.max(s.ice[i]!, 25 * smooth(-7, -11, T) * 0); }
 }
@@ -51,6 +53,7 @@ interface Path { x: Float64Array; y: Float64Array; z: Float64Array; w: Float64Ar
 export function rivers(s: Site, S: Solver, wmin: number, wmax: number): void {
   const { W, H, h, dx, dy } = s, n = h.length, { A, rec, f } = S, step = Math.sqrt(dx * dy), Amin = (wmin / 4) ** 2 * 3.156e7, taken = new Uint8Array(n), from = new Int32Array(n).fill(-1);
   for (let k = 0; k < S.count; k++) { const i = S.order[k]!; if (f.fix[i] || A[i]! < Amin) continue; const r = rec[i]!; if (from[r]! < 0 || A[from[r]!]! < A[i]!) from[r] = i; }
+  for (const [r, c] of s.feeder) if (from[r]! < 0 || A[from[r]!]! < A[c]!) from[r] = c;                    // a neighbour's river comes in as one line
   const mouths: number[] = []; for (let k = 0; k < S.count; k++) { const i = S.order[k]!; if (f.fix[i] || A[i]! < Amin) continue; const r = rec[i]!; if (f.fix[r] || from[r] !== i) mouths.push(i); }
   mouths.sort((a, b) => A[b]! - A[a]! || a - b);
   const sweep = new Float32Array(n).fill(-1), level = new Float64Array(n), wide = new Float32Array(n), paths: Path[] = [];
@@ -71,7 +74,7 @@ export function rivers(s: Site, S: Solver, wmin: number, wmax: number): void {
         const m = N.length, vx = new Float64Array(m), vy = new Float64Array(m); let run = 0;
         for (let i = 1; i < m - 1; i++) {
           const a = N[Math.max(0, i - 1)]!, b = N[i]!, c = N[Math.min(m - 1, i + 1)]!, ax = b[0]! - a[0]!, ay = b[1]! - a[1]!, cx = c[0]! - b[0]!, cy = c[1]! - b[1]!, la = Math.sqrt(ax * ax + ay * ay) + 1e-9, lc = Math.sqrt(cx * cx + cy * cy) + 1e-9, cr = clamp((ax * cy - ay * cx) / (la * lc) * 2 / (la + lc) * (b[3]! / step), -0.7, 0.7), keep = dexp(-la * step / (memory * 2 * b[3]!)); run = run * keep + cr * (1 - keep);
-          const push = 2.5 * run - cr, tx = (cx + ax) / (la + lc), ty = (cy + ay) / (la + lc), flat = 1 / (1 + (Math.abs(a[2]! - c[2]!) / ((la + lc) * step) / 0.0025) ** 2), X = clamp(Math.round(b[0]!), 0, W - 1), Y = clamp(Math.round(b[1]!), 0, H - 1), bank = Math.max(0, h[Y * W + X]! - b[2]!), hold = Math.min(1, Math.min(i, m - 1 - i) / 12) * Math.min(1, Math.min(X, Y, W - 1 - X, H - 1 - Y) / 14), k = -0.34 * push * (b[3]! / step) * flat * hold / (1 + bank / 35); vx[i] = -ty * k; vy[i] = tx * k;
+          const push = 2.5 * run - cr, tx = (cx + ax) / (la + lc), ty = (cy + ay) / (la + lc), flat = 1 / (1 + (Math.abs(a[2]! - c[2]!) / ((la + lc) * step) / 0.0025) ** 2), X = clamp(Math.round(b[0]!), 0, W - 1), Y = clamp(Math.round(b[1]!), 0, H - 1), bank = Math.max(0, h[Y * W + X]! - b[2]!), hold = Math.min(1, Math.min(i, m - 1 - i) / 12) * Math.min(1, Math.min(X, Y, W - 1 - X, H - 1 - Y, s.away[Y * W + X]! - 2) / 14), k = -0.34 * push * (b[3]! / step) * flat * hold / (1 + bank / 35); vx[i] = -ty * k; vy[i] = tx * k;
         }
         for (let i = 1; i < m - 1; i++) { const p = N[i]!; N[i] = [p[0]! + vx[i]! + (t < 3 ? 0.12 * (hash4(i, t, m, s.seed) / 4294967296 - 0.5) : 0), p[1]! + vy[i]! + (t < 3 ? 0.12 * (hash4(i, t, m, s.seed + 1) / 4294967296 - 0.5) : 0), p[2]!, p[3]!]; }
         // keep the spacing; cut necks that touch
@@ -114,7 +117,7 @@ export function deltas(s: Site, S: Solver, share: number, amin: number, inflow: 
     const up = (k: number, v: number) => { let i = heap.length; heap.push([k, v]); while (i) { const p = (i - 1) >> 1; if (heap[p]![0] <= k) break; heap[i] = heap[p]!; i = p; } heap[i] = [k, v]; }, pop = () => { const o = heap[0]!, l = heap.pop()!; if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[c]![0] >= l[0]) break; heap[i] = heap[c]!; i = c; } heap[i] = l; } return o; };
     while (heap.length && seq.length < want) {
       const [k, i] = pop(); if (k > cost[i]!) continue; if (h[i]! <= 0) seq.push(i); const x = i % W, y = (i / W) | 0; if (x < 3 || y < 3 || x > W - 4 || y > H - 4) continue;
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const q = (y + b) * W + x + a; if (h[q]! > 4) continue; const rough = 0.35 + 1.6 * Math.abs(noise((x + a) / 7, (y + b) / 7, 0.5, s.seed + 8)) + 0.7 * (hash4(x + a, y + b, 5, s.seed) & 255) / 255, c = k + Math.sqrt(a * a + b * b) * rough * (1 + Math.max(0, -h[q]!) / 120); if (c < cost[q]!) { cost[q] = c; back[q] = i; up(c, q); } }
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (!a && !b) continue; const q = (y + b) * W + x + a; if (h[q]! > 4 || s.away[q]! <= 0) continue; const rough = 0.35 + 1.6 * Math.abs(noise((x + a) / 7, (y + b) / 7, 0.5, s.seed + 8)) + 0.7 * (hash4(x + a, y + b, 5, s.seed) & 255) / 255, c = k + Math.sqrt(a * a + b * b) * rough * (1 + Math.max(0, -h[q]!) / 120); if (c < cost[q]!) { cost[q] = c; back[q] = i; up(c, q); } }
     }
     const top = cost[seq[seq.length - 1] ?? m]!; const isle = new Uint8Array(n); for (const i of seq) isle[i] = 1; const old = h.slice();
     for (const i of seq) { const u = cost[i]! / top; h[i] = 0.4 + 2.2 * (1 - u) ** 1.3 + 0.35 * noise(i % W / 5, (i / W | 0) / 5, 0.5, s.seed + 9); s.fresh[i] = 0.25 * smooth(0.75, 1, u); }
@@ -128,7 +131,7 @@ export function deltas(s: Site, S: Solver, share: number, amin: number, inflow: 
 /** Sea floor near land: beach slope, then a shelf that deepens slowly. */
 export function shelf(s: Site): void {
   const { W, H, h } = s; let sea = false; for (let i = 0; i < h.length; i += 7) if (h[i]! <= 0) { sea = true; break; } if (!sea) return;
-  const d = distance(i => h[i]! > 0, W, H, s.dx, s.dy); for (let i = 0; i < h.length; i++) if (h[i]! < 0) h[i] = Math.max(h[i]!, -(0.6 + 0.02 * Math.min(d[i]!, 500) + 0.0035 * d[i]!) * Math.max(0.3, 1 + 0.3 * noise(i % W / 11, (i / W | 0) / 11, 0.5, s.seed + 12)));
+  const d = distance(i => h[i]! > 0, W, H, s.dx, s.dy); for (let i = 0; i < h.length; i++) if (h[i]! < 0) h[i] = Math.max(h[i]!, -(0.6 + 0.02 * Math.min(d[i]!, 500) + 0.0035 * d[i]!) * Math.max(0.3, 1 + 0.3 * noise((i % W + s.gx) / 11, ((i / W | 0) + s.gy) / 11, 0.5, s.seed + 12)));
 }
 /** Rivers saw through small dams: from every hollow the way out is lowered until water runs, and its sides fall back.
  *  `keep` (0..1) marks ground young enough, or dry enough, to hold its hollows. */

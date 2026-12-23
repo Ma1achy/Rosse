@@ -2,8 +2,8 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { SIDE, type Map2 } from './land.ts';
 
-const NAP = new Int32Array(new SharedArrayBuffer(4)), PLANES = ['h', 'A', 'U', 'water', 'arm', 'ice', 'fresh'] as const;
-/** Bump when the law or its constants change. */ export const VERSION = 'v13';
+const NAP = new Int32Array(new SharedArrayBuffer(4)), PLANES = ['h', 'A', 'U', 'water', 'arm', 'ice', 'fresh', 'past', 'now'] as const;
+/** Bump when the law or its constants change. */ export const VERSION = 'v14';
 export class Store {
   dir: string;
   constructor(root: string, name: string) { this.dir = `${root}/${name}-${VERSION}`; mkdirSync(this.dir, { recursive: true }); }
@@ -16,6 +16,7 @@ export class Store {
       const v = make(), H = new Int32Array(16); H[0] = v.length; v.forEach((x, i) => { H[i + 1] = x.length; }); writeFileSync(p + '.tmp', Buffer.concat([Buffer.from(H.buffer), ...v.map(x => Buffer.from(x.buffer, x.byteOffset, x.byteLength))])); renameSync(p + '.tmp', p + '.arr'); try { unlinkSync(p + '.lock'); } catch { /* */ } return v;
     }
   }
+  has(k: string): boolean { return existsSync(`${this.dir}/${k}.bin`); }
   /** The stored map; or null, and then the caller holds the lock and must `put`. */
   get(k: string): Map2 | null {
     const p = `${this.dir}/${k}`;
@@ -31,6 +32,6 @@ export class Store {
   }
   private read(p: string): Map2 {
     const r = readFileSync(p), a = r.buffer.slice(r.byteOffset, r.byteOffset + r.byteLength), h = new Float64Array(a, 0, 8), N = SIDE * SIDE, pl = (n: number) => new Float32Array(a, (16 + n * N) * 4, N);
-    return { level: h[0]!, f: h[1]!, i: h[2]!, j: h[3]!, dx: h[4]!, step: h[5]!, u0: h[6]!, v0: h[7]!, n: SIDE, h: pl(0), A: pl(1), U: pl(2), water: pl(3), arm: pl(4), ice: pl(5), fresh: pl(6), rec: new Int32Array(a, (16 + PLANES.length * N) * 4, N), seconds: 0 };
+    return { level: h[0]!, f: h[1]!, i: h[2]!, j: h[3]!, dx: h[4]!, step: h[5]!, u0: h[6]!, v0: h[7]!, n: SIDE, h: pl(0), A: pl(1), U: pl(2), water: pl(3), arm: pl(4), ice: pl(5), fresh: pl(6), past: pl(7), now: pl(8), rec: new Int32Array(a, (16 + PLANES.length * N) * 4, N), seconds: 0 };
   }
 }

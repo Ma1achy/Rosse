@@ -21,7 +21,7 @@ export function regular(W: number, H: number, metric: (i: number, j: number) => 
 
 /** Heap of cells by height; ties broken by index, so the order never depends on the machine. */
 class Heap {
-  k: Float64Array; v: Int32Array; n = 0;
+  k: Float64Array; v: Int32Array; n = 0; /** key of the last cell taken */ key = 0;
   constructor(n: number) { this.k = new Float64Array(n + 1); this.v = new Int32Array(n + 1); }
   push(key: number, val: number) {
     const k = this.k, v = this.v; let i = this.n++;
@@ -29,7 +29,7 @@ class Heap {
     k[i] = key; v[i] = val;
   }
   pop(): number {
-    const k = this.k, v = this.v, out = v[0]!, n = --this.n, key = k[n]!, val = v[n]!; let i = 0;
+    const k = this.k, v = this.v, out = v[0]!; this.key = k[0]!; const n = --this.n, key = k[n]!, val = v[n]!; let i = 0;
     for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && (k[c + 1]! < k[c]! || (k[c + 1] === k[c] && v[c + 1]! < v[c]!))) c++; if (k[c]! > key || (k[c] === key && v[c]! > val)) break; k[i] = k[c]!; v[i] = v[c]!; i = c; }
     k[i] = key; v[i] = val; return out;
   }
@@ -43,13 +43,14 @@ export interface Fields {
   kappa: Float32Array | null;   // soil creep over softness, m^(2m+1)
   limit: Float32Array;          // steepest slope that holds
   fix: Uint8Array;              // 1: outlet or sea, held as it is. 2: wall, no water crosses (the outer frame)
+  /** Ground on either side of a main divide: water never passes between two different numbers. 0: free. */ side?: Int32Array | undefined;
   bed?: ((i: number, h: number) => number) | undefined;   // softness of the bed met at this height, times K
 }
 export class Solver {
   net: Net; f: Fields; order: Int32Array; pos: Int32Array; rec: Int32Array; len: Float32Array; fill: Float64Array; A: Float64Array; Q: Float64Array; heap: Heap; pit: Int32Array; salt: number; G: number;
   constructor(net: Net, f: Fields, salt = 1, G = 0.6) {
     const n = net.n; this.net = net; this.f = f; this.salt = salt; this.G = G;
-    this.order = new Int32Array(n); this.pos = new Int32Array(n); this.rec = new Int32Array(n); this.len = new Float32Array(n); this.fill = new Float64Array(n); this.A = new Float64Array(n); this.Q = new Float64Array(n); this.heap = new Heap(n); this.pit = new Int32Array(n);
+    this.order = new Int32Array(n); this.pos = new Int32Array(n); this.rec = new Int32Array(n); this.len = new Float32Array(n); this.fill = new Float64Array(n); this.A = new Float64Array(n); this.Q = new Float64Array(n); this.heap = new Heap(f.side ? 6 * n : n); this.pit = new Int32Array(n);
   }
   count = 0; /** area where channels begin, m2 */ head: Float64Array | null = null;
   /** Water level of the sea, or far below everything. Rivers cut down to it and no further. */ base = -1e9;
@@ -63,19 +64,26 @@ export class Solver {
       let edge = false; for (let k = 0; k < 8; k++) { const q = table ? table[i * 8 + k]! : i + off[k]!; if (q >= 0 && q < n && shut[q] === -2) { edge = true; break; } }
       if (edge) heap.push(fill[i]!, i); else { pos[i] = c; order[c++] = i; }
     }
+    // a main divide is crossed only where the ground's own way out would drown it deeper than the toll
+    const side = f.side, toll = 0.12 * net.dist[0]!;
     while (a < b || heap.n) {
-      const i = a < b ? pit[a++]! : heap.pop(), z = fill[i]!; if (a === b) a = b = 0; pos[i] = c; order[c++] = i;
+      let i = a < b ? pit[a++]! : heap.pop(); if (i >= n) { i -= n; if (shut[i] !== -2) continue; shut[i] = -1; fill[i] = Math.max(h[i]!, heap.key - toll); }      // over a divide after all
+      const z = fill[i]!; if (a === b) a = b = 0; pos[i] = c; order[c++] = i;
       if (!fix[i]) {
-        let best = -1e30, r = -1, L = 1;
+        let best = -1e30, r = -1, L = 1, best2 = -1e30, r2 = -1, L2 = 1; const me = side ? side[i]! : 0;
         for (let k = 0; k < 8; k++) {
           const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || shut[q]! < 0) continue;
           const d = distAt ? distAt[i * 8 + k]! : dist[k]!; let e = Math.imul(i ^ this.salt, 0x9e3779b1) ^ Math.imul(q, 0x85ebca6b); e = Math.imul(e ^ (e >>> 15), 0x2c1b3c6d); e ^= e >>> 13;
-          const s = (z - fill[q]!) / d * (0.62 + 0.76 * (e & 255) / 255); if (s > best) { best = s; r = q; L = d; }      // a little chance hides the grid
+          const s = (z - fill[q]!) / d * (0.62 + 0.76 * (e & 255) / 255);       // a little chance hides the grid
+          if (me && !fix[q] && side![q]! && side![q] !== me && (z - fill[q]!) / d < 1.15 * f.limit[i]!) {          // steeper than rock can stand, the divide gives way and moves
+            if (s > best2) { best2 = s; r2 = q; L2 = d; } } else if (s > best) { best = s; r = q; L = d; }
         }
+        if (best <= 0 && best2 > best) { r = r2; L = L2; }
         rec[i] = r; len[i] = L;
       }
       for (let k = 0; k < 8; k++) {
-        const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || q >= n || shut[q] !== -2) continue; shut[q] = -1;
+        const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || q >= n || shut[q] !== -2) continue; if (side && !fix[i] && side[i] && side[q] && side[q] !== side[i]) { heap.push(Math.max(h[q]!, z + 1e-5) + toll, q + n); continue; }
+        shut[q] = -1;
         const hq = h[q]!; if (hq <= z) { fill[q] = z + 1e-5; pit[b++] = q; } else { fill[q] = hq; heap.push(hq, q); }
       }
     }
