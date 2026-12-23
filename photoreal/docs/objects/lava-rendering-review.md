@@ -88,3 +88,13 @@
 14. Io: mottled yellow, white and red, black paterae, plume on the limb, glow at night.
 15. Magma world: self-lit day side, ragged shore, crust rafts, thin vapour limb.
 16. Motion: plates drift, tear and sink with no texture swim.
+
+## 7. Searched again between passes
+
+| # | Source | What it gave | Changed |
+|---|---|---|---|
+| 40 | USGS caption, rifting seams of the lake (usgs.gov/media/images/halemaumaus-active-lake-surface and neighbours), ABSTRACT | bright lines are plate boundaries with a "characteristic zigzag pattern" | confirms the kinks our plate model makes by itself |
+| 41 | USGS, September 2022, ABSTRACT | spatter along the edge where plates founder; it builds a rampart | spatter placed on the sinking shore, raised lip |
+| 42 | USGS lava colour caption, ABSTRACT | lava looks more orange in the dark and redder by day | follows from one exposure per picture |
+| 43 | Clark, Mauna Loa 2022 (clarkvision.com), ABSTRACT | the scene's range is orders of magnitude beyond any camera | seams left to burn out, glare on linear light |
+| 44 | Fissure 8, 2018: overflight and lidar studies (usgs.gov; ADS 2018AGUFM.V43J0277C), ABSTRACT | channel 37 m wide at a spillway, about 4 m deep, 6 m/s mean, 7.7 m/s peak, slower at the sides; ropy near the vent, rubbly far away | channel with hot shear margins, dark rafts |
