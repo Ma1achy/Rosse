@@ -108,7 +108,7 @@ Not checked: `cloud/nebulae` is the base of nebula-shapes and shares its rules. 
 
 ## 5. Where our runs cannot be trusted
 
-- **Number of cells.** RESOLUTION
+- **Number of cells.** Densest knots over the sphere: 1100-1300 with 64 cells across, 1000-1200 with 128. Steady, but knots are only a few cells wide, so the count of a real nebula stays a free number; take it from the Crab's cells. Fingers grow with finer cells: head to tip 0.26 (64) and 0.35 (128) at the end. The direction measure rises too: +0.45 (64), +0.84 (128). A coarse shell that has not yet grown fingers scores -0.4, so the direction test is only for nebulae past about 10 start times, as any we draw are.
 - Pulsar runs have no magnetic field, even ejecta and steady power. A field would stretch threads and widen the spacing, so real nebulae may score lower on the direction measure than our runs. The test therefore asks only for more than +0.1; no measured value of it exists.
 - Runs that fill an eighth show false patches along the three mirror planes; ignore those in the pictures.
 - Remnant light is all cooling light, not optical lines. The switch in row 2 is about cooling, and its strength in H-alpha alone is uncertain.
