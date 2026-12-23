@@ -1,0 +1,100 @@
+"""Turbulence carried by an orbiting, shearing disc, at any time t, with no history.
+
+Why it neither winds up nor pulses: gas is described by patches with a finite life. A patch is born as
+isotropic noise in (ln r, azimuth, height), is then carried by the real orbital rate Omega(r), so it
+shears into a trailing spiral, and is replaced by the next. Two generations overlap with weights
+sin(pi x), cos(pi x): squares add to one, so the mean and the variance of the (independent) sum never
+change. Life is a fixed number of LOCAL orbits: ln r is cut into overlapping bands, again joined by
+weights whose squares add to one, each with its own clock offset. The pitch angle is a result:
+    tan(pitch) = 1/(q * 2 pi * age in orbits),   q = -dlnOmega/dlnr = 1.5 (Kepler).
+"""
+import math
+import numpy as np
+from numba import njit
+
+FM = dict(cache=True, fastmath={'contract', 'arcp', 'nsz', 'reassoc'})
+BAND = 0.75                                   # width of one band in ln r
+
+
+@njit(**FM)
+def _hash(i, j, k, s):
+    h = (i * 374761393 + j * 668265263 + k * 1440662683 + s * 1274126177) & 0xffffffff
+    h = ((h ^ (h >> 15)) * 2246822519) & 0xffffffff
+    h = ((h ^ (h >> 13)) * 3266489917) & 0xffffffff
+    return h ^ (h >> 16)
+
+
+@njit(**FM)
+def _g(h, x, y, z):
+    """Gradient towards one of 12 cube edges (Perlin 2002 choice)."""
+    q = h & 15
+    u = x if q < 8 else y
+    v = y if q < 4 else (x if q == 12 or q == 14 else z)
+    return (u if q & 1 == 0 else -u) + (v if q & 2 == 0 else -v)
+
+
+@njit(**FM)
+def noise(x, y, z, ny, s):
+    """Gradient noise with period ny (whole cells) in y, scaled to variance 1. Mean 0."""
+    fx, fy, fz = math.floor(x), math.floor(y), math.floor(z)
+    i, j, k = int(fx), int(fy), int(fz); x -= fx; y -= fy; z -= fz
+    a = x * x * x * (x * (x * 6 - 15) + 10); b = y * y * y * (y * (y * 6 - 15) + 10); c = z * z * z * (z * (z * 6 - 15) + 10)
+    j0 = j % ny; j1 = (j + 1) % ny; o = 0.0
+    for di in range(2):
+        wa = a if di else 1 - a
+        for dk in range(2):
+            wc = wa * (c if dk else 1 - c)
+            o += wc * ((1 - b) * _g(_hash(i + di, j0, k + dk, s), x - di, y, z - dk) + b * _g(_hash(i + di, j1, k + dk, s), x - di, y - 1, z - dk))
+    return o * SCALE
+
+
+SCALE = 3.72
+
+
+@njit(**FM)
+def patches(lr, a, t, life, W, seed=0):
+    """The up to four (band, generation) patches at ln r. W rows: weight, time since birth, seed, age in local orbits."""
+    b = lr / BAND; j = math.floor(b); f = b - j; f = f * f * (3 - 2 * f); n = 0
+    Om = 1 / (math.exp(1.5 * lr) + a)
+    for q in range(2):
+        jj = int(j) + q; wb = math.sin(0.5 * math.pi * f) if q else math.cos(0.5 * math.pi * f)
+        if wb < 1e-3: continue
+        P = life * 2 * math.pi * (math.exp(1.5 * jj * BAND) + a)
+        ph = t / P + (_hash(jj, 7, 3, 11) & 0xffff) / 65536.0
+        for l in range(2):
+            p = ph + 0.5 * l; k = math.floor(p); x = p - k; w = wb * math.sin(math.pi * x)
+            if w < 1e-3: continue
+            W[n, 0] = w; W[n, 1] = x * P; W[n, 2] = _hash(jj, int(k), l, 5 + seed) & 0xfffff; W[n, 3] = x * P * Om / (2 * math.pi); n += 1
+    return n
+
+
+# f row: 0 spin, 1 life (orbits), 2 cells round the disc in the first octave, 3 octaves, 4 amplitude ~ 2^(-slope*octave),
+#        5 warp, 6 rise (height/r per orbit), 7 cells stretched in height by, 14 mean shear a patch is born with (an eddy is never seen round); it differs from patch to patch,
+#        21 slope of the ridge field, 15 how much calm and torn lanes differ
+@njit(**FM)
+def fields(lr, phi, zr, t, F, foot, W, o):
+    """o[0] rounded field, o[1] filament (ridge) field, o[2] largest two octaves of o[0]; each mean 0, variance 1.
+    foot = pixel size / r: cells too small to see fade; o[3] = share of the variance of o[0] lost that way."""
+    a = F[0]; m = patches(lr, a, t, F[1], W, int(F[9])); Om = 1 / (math.exp(1.5 * lr) + a); n0 = int(F[2]); noct = int(F[3]); slope = F[4]; TP = 2 * math.pi
+    s0 = s1 = s2 = 0.0; tot = 0.0; kept = 0.0; tof = 0.0
+    for e in range(noct): tot += 2.0 ** (-2 * slope * e); tof += 2.0 ** (-2 * F[21] * e)
+    for p in range(m):
+        w, age, sd = W[p, 0], W[p, 1], int(W[p, 2]); born = F[14] * (0.4 + 1.2 * ((sd * 7919 & 1023) / 1023.0)); y0 = (phi - Om * age + born * lr) / TP; y0 -= math.floor(y0)
+        sh = born + TP * 1.5 * W[p, 3]; st = math.sqrt(1 + sh * sh); x0 = lr / TP; z0 = (zr - F[6] * W[p, 3]) / (TP * F[7])
+        dx = dy = 0.0; c = f = big = 0.0; rough = 1.0
+        for e in range(noct):
+            N = n0 << e; am = 2.0 ** (-slope * e); fd = 1.0
+            if foot > 0:
+                fd = 1.5 - 2.2 * foot * N * st / TP; fd = 0.0 if fd < 0 else (1.0 if fd > 1 else fd)
+                if fd <= 0: break
+            v = noise(x0 * N + dx * N + 17.3 * e, y0 * N + dy * N, z0 * N + 5.1 * e, N, sd + 131 * e)
+            if e == 2: rough = math.exp(F[15] * big / math.sqrt(1 + 2.0 ** (-2 * slope)) - F[15] * F[15])   # calm lanes beside torn ones; mean square 1
+            g = rough * (0.815 - abs(v)) * 1.725
+            if e >= 2: v *= rough
+            c += am * v * fd; f += 2.0 ** (-F[21] * e) * fd * g; kept += w * w * am * am * fd * fd
+            if e < 2: big += am * v * fd
+            if e < 3:                              # the coarser flow bends the finer cells
+                dx += F[5] * v / N / st; dy += F[5] * noise(x0 * N + 91.7, y0 * N, z0 * N + 3.3, N, sd + 977 + e) / N
+        s0 += w * c; s1 += w * f; s2 += w * big
+    k = 1 / math.sqrt(tot)
+    o[0] = s0 * k; o[1] = s1 / math.sqrt(tof); o[2] = s2 / math.sqrt(1 + 2.0 ** (-2 * slope)); o[3] = max(1 - kept / tot, 0.0)
