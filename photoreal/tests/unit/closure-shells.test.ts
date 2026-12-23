@@ -1,0 +1,127 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { CLOSURE_DEFAULTS } from '../../src/photometric/volume/closure';
+import { ClosureShells, shellLives, shellRadii, type ShellHost } from '../../src/photometric/volume/shells';
+import { cameraFrame, type CameraState } from '../../src/rosse-core/camera';
+import { sunPose } from '../../src/photometric/milky-way';
+
+const g = globalThis as Record<string, unknown>;
+beforeAll(() => { g.GPUBufferUsage ??= { UNIFORM: 64, COPY_DST: 8, COPY_SRC: 4, STORAGE: 128 }; g.GPUTextureUsage ??= { STORAGE_BINDING: 8, TEXTURE_BINDING: 4, COPY_DST: 2, COPY_SRC: 1 }; });
+
+// A device that keeps what is written to its buffers and draws nothing.
+function world(opt = {}) {
+  const pass = new Proxy({}, { get: () => () => undefined });
+  const size = (d: GPUTextureDescriptor) => { const s = d.size as number[]; return { width: s[0], height: s[1], depthOrArrayLayers: s[2] ?? 1, createView: () => ({}), destroy() { } }; };
+  const written = new Map<object, Float32Array>();
+  const dev = {
+    createBuffer: (d: { size: number }) => ({ size: d.size, destroy() { } }), createTexture: size, createSampler: () => ({}), createShaderModule: () => ({}), createBindGroup: () => ({}),
+    createComputePipeline: () => ({ getBindGroupLayout: () => ({}) }),
+    queue: { writeBuffer: (b: object, at: number, x: Float32Array | ArrayBuffer) => { if (x instanceof ArrayBuffer) return; const f = written.get(b) ?? new Float32Array(400); f.set(x, at / 4); written.set(b, f); } },
+  };
+  const marches: { rows: number; width: number }[] = [], tex = size({ size: [48, 30, 128] } as unknown as GPUTextureDescriptor), planes = [tex, tex, tex];
+  const host = { code: '', marchBg: () => ({}), froxelBg: () => ({}), froxelPipe: {}, march: (_p: unknown, _b: unknown, _y: number, rows: number, width: number) => marches.push({ rows, width }), tent() { },
+    mean: planes, half: planes, depth: tex, frameFroxel: tex, frameFroxelBg: {}, frameObs: {}, froxelTile: 32, jitter: () => [0, 0, 0] } as unknown as ShellHost;
+  const s = new ClosureShells(dev as unknown as GPUDevice, 1512, 945, host, { ...CLOSURE_DEFAULTS, inside: true, near: 0.0635, maxTravel: 0.04, shells: 6, fullShells: 3, ...opt });
+  const enc = { beginComputePass: () => pass, copyBufferToTexture(_: unknown, to: { texture: { width: number; height: number }; origin: number[] }, n: number[]) {
+    if (to.origin[0]! + n[0]! > to.texture.width || to.origin[1]! + n[1]! > to.texture.height) throw Error(`copy of ${n} at ${to.origin} leaves the texture`);
+  } } as unknown as GPUCommandEncoder;
+  return { s, enc, written, marches };
+}
+const base = { zoom: 1, paDeg: 0, inclDeg: 0, azDeg: 0, panGal: [0, 0, 0], ...sunPose(0, 0, 40), width: 3024, height: 1890 } as unknown as CameraState;
+const at = (y: number): CameraState => ({ ...structuredClone(base), flyPos: [base.flyPos![0], base.flyPos![1] + y, base.flyPos![2]] });
+
+describe('depth shells inside a galaxy', () => {
+  it('gives farther shells longer lives, each a multiple of the one before', () => {
+    const r = shellRadii(0.0635, 6), m = shellLives(r, 8, 64);
+    expect(m[0]).toBe(1);
+    m.forEach((x, j) => { if (j) expect(x % m[j - 1]!).toBe(0); expect(x * 8).toBeLessThanOrEqual(64); });
+    expect(m.at(-1)).toBe(8);
+  });
+
+  it('marches every shell up to the sphere the next one starts at, through changes of speed', () => {
+    const { s, enc, written } = world(), obs = new Float32Array(80);
+    const ends = s.shells.map(() => null as null | Float32Array);
+    let y = 0, drawn = 0, swaps = 0;
+    for (let i = 0; i < 600; i++) {
+      y += i < 200 ? 0.000667 : i < 230 ? 0.004 : i < 400 ? 0.0001 : 0.001;
+      const before = s.shells.map(x => x.front), acc = s.shells.map(x => written.get(x.acc)?.slice(4 + 4, 16));
+      const read = s.frame(enc, at(y), obs, 'k', {} as GPUBindGroup);
+      s.shells.forEach((x, j) => { if (x.front !== before[j]) { ends[j] = (written.get(x.acc) ?? new Float32Array(16)).slice(8, 16); swaps++; } });
+      void acc;
+      if (!read) continue;
+      drawn++;
+      for (let j = s.stats.first; j < s.shells.length; j++) {
+        const e = ends[j]!, own = cameraFrame(s.shells[j]!.front.camera!).eye;
+        [0, 1, 2].forEach(k => expect(e[k]).toBeCloseTo(own[k]!, 5));
+        if (j + 1 === s.shells.length) { expect(e[7]).toBe(0); continue; }
+        const next = cameraFrame(s.shells[j + 1]!.front.camera!).eye;
+        [0, 1, 2].forEach(k => expect(e[4 + k]).toBeCloseTo(next[k]!, 5));
+        expect(e[7]).toBeCloseTo(s.shells[j + 1]!.radius, 5);
+      }
+    }
+    expect(drawn).toBeGreaterThan(560);
+    expect(swaps).toBeGreaterThan(60);
+  });
+
+  it('marches each shell once a life, evenly', () => {
+    const { s, enc, marches } = world(), obs = new Float32Array(80), rows: number[] = [];
+    for (let i = 0; i < 400; i++) { marches.length = 0; s.frame(enc, at(i * 0.000667), obs, 'k', {} as GPUBindGroup); if (i > 200) rows.push(marches.reduce((n, m) => n + m.rows * m.width, 0) - 945 * 1512); }
+    const mean = rows.reduce((a, b) => a + b, 0) / rows.length;
+    expect(Math.max(...rows)).toBeLessThan(1.6 * mean);
+    expect(mean).toBeLessThan(0.6 * 945 * 1512);
+  });
+
+  it('fades new copies in over old ones that nothing writes to meanwhile', () => {
+    const { s, enc } = world(), obs = new Float32Array(80); let fades = 0;
+    for (let i = 0; i < 200; i++) {
+      s.frame(enc, at(i * 0.000667), obs, 'k', {} as GPUBindGroup);
+      for (const x of s.shells) expect(new Set([x.front.layer, x.back.layer, x.old.layer]).size).toBe(3);
+      if (s['fading'] > 0) { fades++; for (const x of s['changed']) expect(x.old.camera).not.toBe(x.back.camera ?? undefined); }
+    }
+    expect(fades).toBeGreaterThan(60);
+  });
+
+  it('reaches the life its speed allows soon after a move begins', () => {
+    const { s, enc } = world(), obs = new Float32Array(80);
+    for (let i = 0; i < 40; i++) s.frame(enc, at(i * 0.000667), obs, 'k', {} as GPUBindGroup);
+    expect(s.stats.slices).toBe(8);
+  });
+
+  it('gives a held camera copies of its own, drawn once, and moves on from them without a whole march', () => {
+    const { s, enc } = world(), obs = new Float32Array(80), vt = {} as GPUBindGroup, drawn: number[] = [], draw = s['draw'].bind(s);
+    let i = 0; for (; i < 40; i++) s.frame(enc, at(i * 0.000667), obs, 'k', vt);
+    const held = at((i - 1) * 0.000667); let k = 0;
+    s['draw'] = (...a: Parameters<typeof draw>) => { drawn.push(k); draw(...a); };
+    for (; k < 60; k++) s.hold(enc, held, obs, 'k', vt);
+    expect(s.ready(held, 'k')).toBe(true);
+    expect(drawn).toEqual([31]);
+    for (; i < 60; i++) expect(s.frame(enc, at(i * 0.000667), obs, 'k', vt)).toBe(true);
+  });
+
+  it('leaves the near shells out in fast flight, keeps drawing through the change, and takes them up again', () => {
+    const { s, enc } = world(), obs = new Float32Array(80), first: number[] = [], whole: number[] = []; let y = 0;
+    for (let i = 0; i < 700; i++) {
+      y += i > 200 && i < 450 ? 0.019 : 0.000667;
+      const read = s.frame(enc, at(y), obs, 'k', {} as GPUBindGroup);
+      if (!read) whole.push(i);
+      if ([200, 440, 690].includes(i)) first.push(s.stats.first);
+    }
+    expect(first[0]).toBe(0);
+    expect(first[1]).toBe(3);
+    expect(first[2]).toBe(0);
+    expect(whole).toEqual([]);
+  });
+
+  it('starts from nothing in one frame, with small copies, and soon has full ones', () => {
+    const { s, enc, marches } = world(), obs = new Float32Array(80), vt = {} as GPUBindGroup, full = 945 * 1512;
+    const start = (y: number) => {
+      marches.length = 0;
+      expect(s.frame(enc, at(y), obs, 'k', vt)).toBe(true);
+      expect(marches.reduce((n, m) => n + m.rows * m.width, 0) - full).toBeLessThan(0.27 * full * s.shells.length);
+      expect(s.shells.every(x => x.front.part === 0.5)).toBe(true);
+      const used: number[] = [];
+      for (let i = 1; i < 40; i++) { marches.length = 0; expect(s.frame(enc, at(y + i * 0.000667), obs, 'k', vt)).toBe(true); used.push(marches.reduce((n, m) => n + m.rows * m.width, 0) / full - 1); if (i === 20) expect(s.shells.every(x => x.front.part === 1)).toBe(true); }
+      expect(Math.max(...used)).toBeLessThan(1);
+    };
+    start(0); start(3);
+  });
+});

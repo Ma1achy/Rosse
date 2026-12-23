@@ -1,4 +1,3 @@
-import { gamerShader } from './volume/gamer';
 /**
  * The volume march. Dust, gas, their scattered light and IR are read through
  * the sparse brick tree (volume/host.ts, VolumeSampler); unresolved
@@ -7,7 +6,7 @@ import { gamerShader } from './volume/gamer';
  * version (stellar-source.wgsl). One march integrates both and records
  * transmittance for point stars.
  */
-import { cameraEye, type CameraState } from '../rosse-core/camera';
+import { cameraEye, cameraFrame, type CameraState } from '../rosse-core/camera';
 import { LUT_N, LUT_NA } from './physics/dust/gamer';
 import { blueNoiseRanks } from './generated/blue-noise';
 import gamerLutUrl from './physics/data/gamer-lut.r16f?url';
@@ -15,13 +14,86 @@ import { stellarPattern, STELLAR_PATTERN_FLOATS } from './stellar-volume';
 import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
 import { VtHost, type VtSceneInput } from './volume/host';
+import { ClosureShells } from './volume/shells';
+import { CLOSURE_DEFAULTS, ClosurePages, closurePipes, usable, type ClosurePipes } from './volume/closure';
 
 export const DV_N = 128;
 export const DV_NZ = 64;
 export const DV_LEVELS = 6;
-/** Star map texels a side and the light-group regions' column grid (stellar-source.wgsl SS_MAP, SS_COLS). */
+/** Max 16x2 tiles per kernel-split stripe (778 * 4 * 24000 = 71.2 MiB < 128 MiB default WebGPU limit). */
+const KS_MAX_TILES = 24000;
+const KS_TILE_U32S = 778; // 1 tile_cls + 4 tile queues + 768 Tile-SoA m_cross[24] + 5 noise fade depths
+const KS_PREP_WGSL = /* wgsl */`
+struct KsWork {
+  cnt: array<u32, 4>,
+  num: array<u32, 4>,
+  pad: array<u32, 8>,
+  data: array<u32>,
+}
+@group(0) @binding(0) var<storage, read_write> ks: KsWork;
+@group(0) @binding(1) var<storage, read_write> ind: array<u32, 16>;
+
+var<workgroup> wg_cnt: array<vec4u, 64>;
+var<workgroup> wg_off: array<vec4u, 64>;
+
+// Deterministic 2D-ordered tile compaction: preserves exact 2D screen order
+// across all four tile queues with zero global atomics.
+@compute @workgroup_size(64)
+fn prep_scan(@builtin(local_invocation_index) li: u32) {
+  let n_tiles = ks.pad[0];
+  let stride = ks.pad[1];
+  let chunk = (n_tiles + 63u) / 64u;
+  let lo = min(li * chunk, n_tiles);
+  let hi = min(lo + chunk, n_tiles);
+  var c = vec4u(0u);
+  for (var i = lo; i < hi; i++) {
+    let cls = ks.data[i];
+    if (cls == 1u) { c.x += 1u; }
+    else if (cls == 2u) { c.y += 1u; }
+    else if (cls == 3u) { c.z += 1u; }
+    else if (cls == 4u) { c.w += 1u; }
+  }
+  wg_cnt[li] = c;
+  workgroupBarrier();
+  if (li == 0u) {
+    var acc = vec4u(0u);
+    for (var k = 0u; k < 64u; k++) {
+      wg_off[k] = acc;
+      acc += wg_cnt[k];
+    }
+    ks.num[0] = acc.x; ks.num[1] = acc.y; ks.num[2] = acc.z; ks.num[3] = acc.w;
+    for (var q = 0u; q < 4u; q++) {
+      ind[4u * q + 0u] = ks.num[q];
+      ind[4u * q + 1u] = 1u;
+      ind[4u * q + 2u] = 1u;
+      ind[4u * q + 3u] = 0u;
+    }
+  }
+  workgroupBarrier();
+  var off = wg_off[li];
+  for (var i = lo; i < hi; i++) {
+    let cls = ks.data[i];
+    if (cls == 1u) { ks.data[stride + off.x] = i; off.x += 1u; }
+    else if (cls == 2u) { ks.data[2u * stride + off.y] = i; off.y += 1u; }
+    else if (cls == 3u) { ks.data[3u * stride + off.z] = i; off.z += 1u; }
+    else if (cls == 4u) { ks.data[4u * stride + off.w] = i; off.w += 1u; }
+  }
+}
+`;
+
+function defaultKernelSplit(): boolean {
+  if (typeof location === 'undefined') return true;
+  return new URLSearchParams(location.search).get('kernelSplit') !== '0';
+}
+/** ?closure=1 or 0 sets closure pages; a JSON object sets their options. */
+function closureQuery(): Partial<typeof CLOSURE_DEFAULTS> {
+  const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('closure');
+  return !q ? {} : q.startsWith('{') ? { on: true, ...JSON.parse(q) } : { on: q !== '0' };
+}
+/** Star map texels a side (stellar-source.wgsl SS_MAP). */
 export const SS_MAP = 1024;
-export const SS_COLS = 256;
+/** Catalogue slices of the spectra pass (stellar-spectra.wgsl SLICES). */
+export const SPECTRA_SLICES = 32;
 /**
  * Frames in the march's running mean (one Halton cycle). Each samples every
  * segment at a jittered point and the ray at a jittered point of its 2x2
@@ -60,6 +132,11 @@ export interface DustVolumeShaders {
   source: string;
   march: string;
   spatial: string;
+  /** Closure pages (volume/closure.ts): what they append to the march, and their reader. */
+  closureMarch: string;
+  closureRead: string;
+  /** Pages inside a galaxy (volume/shells.ts). */
+  shells: string;
 }
 
 export class DustVolume {
@@ -72,12 +149,14 @@ export class DustVolume {
   private mapSampler: GPUSampler | null = null;
   /** The map must be refilled (its pattern or extent changed). */
   private mapDirty = true;
-  private columnKeys!: GPUBuffer;
+  private modelKeys!: GPUBuffer;
   private mapHalf = 0;
-  /** Per column of the galaxy box: band luminosity and moments (light-group regions). */
-  private columns: GPUBuffer | null = null;
-  private sourcePipes: { check: GPUComputePipeline; map: GPUComputePipeline; mip: GPUComputePipeline; columns: GPUComputePipeline; regions: GPUComputePipeline } | null = null;
-  private sourceBgs: { check: GPUBindGroup; map: GPUBindGroup; mips: GPUBindGroup[]; columns: GPUBindGroup; regions: GPUBindGroup } | null = null;
+  /** Per light-group region and population: volume integral and moments. */
+  private basis: GPUBuffer | null = null;
+  private partialSums: GPUBuffer | null = null;
+  private spectraMergePipe: GPUComputePipeline | null = null;
+  private sourcePipes: { check: GPUComputePipeline; map: GPUComputePipeline; mip: GPUComputePipeline; basis: GPUComputePipeline; regions: GPUComputePipeline } | null = null;
+  private sourceBgs: { check: GPUBindGroup; map: GPUBindGroup; mips: GPUBindGroup[]; basis: GPUBindGroup; regions: GPUBindGroup } | null = null;
   private spectraLayout: GPUBindGroupLayout | null = null;
   private spectraBg: GPUBindGroup | null = null;
   private clipBuf: GPUBuffer | null = null;
@@ -86,10 +165,26 @@ export class DustVolume {
   private blue: GPUBuffer | null = null;
   /** The field is flat (unit) until the worker's bake arrives. */
   private tileReady = false;
+  /** Exact per-band-prefix GAMER LUT upper bounds [all4, 1band, 2bands, 3bands]. */
+  private gamerBounds: [number, number, number, number] | null = null;
   radiation: GPUBuffer | null = null;
   /** Band SEDs of the eight populations (peak[8..31]). */
   starPeak: GPUBuffer | null = null;
   private marchPipe: GPUComputePipeline | null = null;
+  private ksPipes: {
+    prepScan: GPUComputePipeline;
+    classify: GPUComputePipeline; light: GPUComputePipeline; dense1: GPUComputePipeline;
+    denseN: GPUComputePipeline; prim: GPUComputePipeline; tail: GPUComputePipeline;
+  } | null = null;
+  private ksBandLayout: GPUBindGroupLayout | null = null;
+  private ksPrepBg: GPUBindGroup | null = null;
+  private ksWorkBuf: GPUBuffer | null = null;
+  private ksIndirectBuf: GPUBuffer | null = null;
+  private ksStripeBufs = new Map<string, { buf: GPUBuffer; bg: GPUBindGroup }>();
+  private ksStripeRows = 0;
+  private ksMaxTiles = 0;
+  /** Split the march by work (light / dense-no-prim / prim) via indirect dispatch. ON by default; ?kernelSplit=0 reverts to monolithic. */
+  kernelSplit = defaultKernelSplit();
   private spatialPipe: GPUComputePipeline | null = null;
   /** The 3 x 3 tent publishes from mean into the raster's set. */
   private tentBg: GPUBindGroup | null = null;
@@ -157,6 +252,20 @@ export class DustVolume {
    * there directly. Phase one consumes it and writes `mean`. Later phases
    * read `mean` and write `half` before saving the updated mean.
    */
+  /** Pages a moving distant camera reads instead of marching. With `on` false the planes and the march are as without them. */
+  closure = { ...CLOSURE_DEFAULTS, ...closureQuery() };
+  private pages: ClosurePages | ClosureShells | null = null;
+  /** A camera that uses pages has been seen at this size: they are allocated then, not before. */
+  private wantPages: '' | 'distant' | 'inside' = '';
+  private closurePipes: ClosurePipes | null = null;
+  private closureCode = { march: '', read: '', shells: '' };
+  private closureFillBg: GPUBindGroup | null = null;
+  private closureNearBg: GPUBindGroup | null = null;
+  private closureKey = '';
+  private camera: CameraState | null = null;
+  /** The raster shows planes read from a page until the still camera's mean is whole. */
+  private paged = false;
+  get closureStats() { return this.pages && { ...this.pages.stats, bytes: this.pages.bytes }; }
   private half: GPUTexture[] = [];
   private mean: GPUTexture[] = [];
   /**
@@ -214,13 +323,18 @@ export class DustVolume {
       this.lodCopy = grown;
     }
     const common = Math.max(0, Math.min(n, this.lodCount));
-    let first = common, end = n > common ? n : 0;
-    for (let i = 0; i < n; i++) {
-      if (!Object.is(this.lodCopy[i], w[i])) {
-        first = Math.min(first, i);
-        end = Math.max(end, i + 1);
-        this.lodCopy[i] = w[i]!;
+    // Population normalization can change the entire catalogue between
+    // two moving cuts. Mirror exactly the contiguous span we will upload.
+    // New slots need a write even if the old shadow already has their value.
+    const prev = this.lodCopy;
+    let first = 0, end = 0;
+    while (first < common && Object.is(prev[first], w[first])) first++;
+    if (first < n) {
+      end = n;
+      if (n === common) {
+        while (end > first + 1 && Object.is(prev[end - 1], w[end - 1])) end--;
       }
+      prev.set(w.subarray(first, end), first);
     }
     if (n !== this.lodCount || first < end) this.dataVersion++;
     this.lodCount = n;
@@ -233,8 +347,13 @@ export class DustVolume {
    * by a fraction of a voxel as the camera orbits (cameraFrame's origin);
    * the shadows the deposit samples change by the resampling only, so a
    * drift under a quarter voxel does not redo the deposit.
+   * True when the camera is the first to use closure pages: the raster must bind again.
    */
-  noteInputs(vol: Float32Array | null, obs: Float32Array, optics: Float32Array, eye: readonly number[]): void {
+  noteInputs(vol: Float32Array | null, obs: Float32Array, optics: Float32Array, eye: readonly number[], camera: CameraState | null = null): boolean {
+    this.camera = camera;
+    const kind = this.closure.on && camera && usable(camera, this.closure) ? cameraFrame(camera).shift === 0 ? 'inside' : 'distant' : '';
+    const first = kind !== '' && kind !== this.wantPages;
+    if (first) this.wantPages = kind;
     this.obsNow = obs;
     this.volNow = vol;
     const counts = new Uint32Array(obs.buffer, obs.byteOffset + 240, 4);
@@ -248,6 +367,7 @@ export class DustVolume {
     // orientation, subpixel phase, the live meter and detector noise.
     dep += `|${eye}|${obs[28]},${obs[29]},${obs[49]},${optics[1]}|${j(optics.subarray(16,28))}`;
     this.depKeyIn = dep;
+    return first;
   }
 
   init(
@@ -269,12 +389,16 @@ export class DustVolume {
     const buf = (binding: number, type: GPUBufferBindingType): GPUBindGroupLayoutEntry => ({ binding, visibility: C, buffer: { type } });
     this.spectraLayout = device.createBindGroupLayout({ label: 'stellar spectra', entries: [
       buf(0, 'uniform'), buf(1, 'uniform'), buf(3, 'read-only-storage'), buf(5, 'read-only-storage'),
-      buf(6, 'storage'), buf(11, 'storage'),
+      buf(6, 'storage'), buf(11, 'storage'), buf(12, 'storage'),
     ] });
-    this.spectraPipe = device.createComputePipeline({
-      layout: device.createPipelineLayout({ bindGroupLayouts: [this.spectraLayout] }),
-      compute: { module: device.createShaderModule({ code: shaders.spectra, label: 'stellar spectra' }), entryPoint: 'spectra' },
+    const spectraModule = device.createShaderModule({ code: shaders.spectra, label: 'stellar spectra' });
+    const spectraPipe = (entryPoint: string) => device.createComputePipeline({
+      layout: device.createPipelineLayout({ bindGroupLayouts: [this.spectraLayout!] }),
+      compute: { module: spectraModule, entryPoint },
     });
+    this.spectraPipe = spectraPipe('spectra');
+    this.spectraMergePipe = spectraPipe('spectra_merge');
+    this.partialSums = device.createBuffer({ size: 4 * SPECTRA_SLICES * 10 * 16, usage: GPUBufferUsage.STORAGE });
     this.radiation = device.createBuffer({ size: 64 * 32, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
     // The star map and the light groups' sources (stellar-source.wgsl).
     const mips = Math.log2(SS_MAP) + 1;
@@ -282,33 +406,33 @@ export class DustVolume {
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
     this.mapSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear', mipmapFilter: 'linear',
       addressModeU: 'clamp-to-edge', addressModeV: 'clamp-to-edge' });
-    this.columns = device.createBuffer({ size: SS_COLS * SS_COLS * 128, usage: GPUBufferUsage.STORAGE });
+    this.basis = device.createBuffer({ size: 4 * 16 * 8 * 32, usage: GPUBufferUsage.STORAGE });
     const src = device.createShaderModule({ code: shaders.source, label: 'stellar source' });
     const sp = (entryPoint: string) => device.createComputePipeline({ layout: 'auto', compute: { module: src, entryPoint } });
-    const pipes = this.sourcePipes = { check: sp('check_columns'), map: sp('star_map'), mip: sp('star_mip'), columns: sp('star_columns'), regions: sp('star_regions') };
+    const pipes = this.sourcePipes = { check: sp('check_model'), map: sp('star_map'), mip: sp('star_mip'), basis: sp('star_basis'), regions: sp('star_regions') };
     const level = (m: number) => this.starMap!.createView({ baseMipLevel: m, mipLevelCount: 1 });
-    // ColumnKey per system: two flags, 24 spectral words, eight vec4s.
-    this.columnKeys = device.createBuffer({
-      size: 4 * (2 + 24 + 8 * 4) * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+    // ModelKey per system: two flags, eight vec4s.
+    this.modelKeys = device.createBuffer({
+      size: 4 * (2 + 8 * 4) * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
     });
     this.sourceBgs = {
       check: device.createBindGroup({ layout: pipes.check.getBindGroupLayout(0), entries: [
-        { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 1, resource: { buffer: this.starPeak! } },
-        { binding: 7, resource: { buffer: this.columnKeys } }] }),
+        { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 7, resource: { buffer: this.modelKeys } }] }),
       map: device.createBindGroup({ layout: pipes.map.getBindGroupLayout(0), entries: [
         { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 3, resource: level(0) }] }),
       mips: Array.from({ length: mips - 1 }, (_, m) => device.createBindGroup({ layout: pipes.mip.getBindGroupLayout(0), entries: [
         { binding: 3, resource: level(m + 1) }, { binding: 4, resource: level(m) }] })),
-      columns: device.createBindGroup({ layout: pipes.columns.getBindGroupLayout(0), entries: [
-        { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 1, resource: { buffer: this.starPeak! } },
-        { binding: 7, resource: { buffer: this.columnKeys } },
+      basis: device.createBindGroup({ layout: pipes.basis.getBindGroupLayout(0), entries: [
+        { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 7, resource: { buffer: this.modelKeys } },
         { binding: 4, resource: this.starMap.createView() }, { binding: 5, resource: this.mapSampler },
-        { binding: 6, resource: { buffer: this.columns } }] }),
+        { binding: 6, resource: { buffer: this.basis } }] }),
       regions: device.createBindGroup({ layout: pipes.regions.getBindGroupLayout(0), entries: [
-        { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 2, resource: { buffer: this.radiation } },
-        { binding: 6, resource: { buffer: this.columns } }] }),
+        { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 1, resource: { buffer: this.starPeak! } },
+        { binding: 2, resource: { buffer: this.radiation } },
+        { binding: 6, resource: { buffer: this.basis } }] }),
     };
-    this.marchCode = gamerShader(shaders.march);
+    this.marchCode = shaders.march;
+    this.closureCode = { march: `${shaders.march}\n${shaders.closureMarch}`, read: shaders.closureRead, shells: shaders.shells };
     const tex = (binding: number, sampleType: GPUTextureSampleType, viewDimension: GPUTextureViewDimension): GPUBindGroupLayoutEntry =>
       ({ binding, visibility: C, texture: { sampleType, viewDimension } });
     const store = (binding: number): GPUBindGroupLayoutEntry =>
@@ -329,9 +453,10 @@ export class DustVolume {
       { binding: 33, visibility: C, storageTexture: { access: 'write-only', format: 'rgba16float', viewDimension: '3d' } },
     ] });
     this.bandLayout = device.createBindGroupLayout({ label: 'dust march band', entries: [buf(0, 'uniform')] });
+    this.ksBandLayout = device.createBindGroupLayout({ label: 'dust march ks band', entries: [buf(0, 'uniform'), buf(1, 'storage')] });
     this.spatialPipe = pipe(shaders.spatial);
     for (let j = 0; j < DV_ACC_FRAMES; j++) {
-      const b = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      const b = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       // cfg: the field filter as a fraction of the step (an eighth on the
       // resolved first frame, a thirty-third on averaged frames); step scale 1;
       // the light froxel's cell width in half-resolution texels.
@@ -352,7 +477,25 @@ export class DustVolume {
     // Baked at build time (tools/gamer-lut.ts), 128 KiB. Until it arrives the
     // field is flat (unit mean), which is the right image for that moment.
     void fetch(gamerLutUrl).then(r => r.arrayBuffer()).then(buf => {
-      device.queue.writeTexture({ texture: this.tile! }, new Uint16Array(buf), { bytesPerRow: LUT_N * 2, rowsPerImage: LUT_N }, [LUT_N, LUT_N, LUT_NA]);
+      const u16 = new Uint16Array(buf);
+      device.queue.writeTexture({ texture: this.tile! }, u16, { bytesPerRow: LUT_N * 2, rowsPerImage: LUT_N }, [LUT_N, LUT_N, LUT_NA]);
+      const slice = LUT_N * LUT_N;
+      const logs = [0, 0, 0, 0];
+      for (let b = 0; b < LUT_NA; b++) {
+        let hi = 0;
+        for (let i = 0; i < slice; i++) {
+          const h = u16[b * slice + i]!, e = (h >> 10) & 31, m = h & 1023;
+          const v = (h >= 32768 ? -1 : 1) * (e === 0 ? m * 2 ** -24 : (1024 + m) * 2 ** (e - 25));
+          if (Number.isFinite(v) && v > hi) hi = v;
+        }
+        logs[b] = hi;
+      }
+      const p1 = Math.exp(logs[0]!) * 1.0002;
+      const p2 = Math.exp(logs[0]! + logs[1]!) * 1.0002;
+      const p3 = Math.exp(logs[0]! + logs[1]! + logs[2]!) * 1.0002;
+      const p4 = Math.exp(logs[0]! + logs[1]! + logs[2]! + logs[3]!) * 1.0002;
+      this.gamerBounds = [p4, p1, p2, p3];
+      this.vt?.setGamerBounds(this.gamerBounds);
       this.tileReady = true;
       // Redraw on arrival: an idle on-demand view would otherwise keep the flat field.
       (globalThis as { __dustFieldReady?: boolean }).__dustFieldReady = true;
@@ -400,6 +543,10 @@ export class DustVolume {
       format: 'rgba32float',
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST,
     }));
+    this.pages?.destroy();
+    this.pages = null;
+    this.wantPages = '';
+    this.paged = false;
     this.half = make();
     this.mean = make();
     this.depth?.destroy();
@@ -413,8 +560,44 @@ export class DustVolume {
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
     this.halfW = w;
     this.halfH = h;
+    this.ensureKsBuffers(w, h);
     this.invalidate();
     return true;
+  }
+
+  private ensureKsBuffers(w: number, h: number): void {
+    const dev = this.device;
+    if (!dev || !this.ksBandLayout) return;
+    const gx = Math.max(1, Math.ceil(w / 16));
+    const maxGy = Math.max(1, Math.floor(KS_MAX_TILES / gx));
+    const stripeRows = Math.min(h, maxGy * 2);
+    const maxTiles = Math.ceil((gx * Math.ceil(stripeRows / 2)) / 64) * 64;
+    if (this.ksWorkBuf && this.ksMaxTiles === maxTiles && this.ksStripeRows === stripeRows) return;
+    this.ksWorkBuf?.destroy();
+    this.ksIndirectBuf?.destroy();
+    for (const { buf } of this.ksStripeBufs.values()) buf.destroy();
+    this.ksStripeBufs.clear();
+    this.ksStripeRows = stripeRows;
+    this.ksMaxTiles = maxTiles;
+    const workBytes = 64 + KS_TILE_U32S * 4 * maxTiles;
+    this.ksWorkBuf = dev.createBuffer({ label: 'ks work', size: workBytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+    this.ksIndirectBuf = dev.createBuffer({ label: 'ks indirect', size: 64, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST });
+    this.ksPrepBg = null;
+  }
+
+  private ksStripeBg(y0: number, rows: number, width: number): GPUBindGroup {
+    const key = `${y0}:${rows}:${width}`;
+    const hit = this.ksStripeBufs.get(key);
+    if (hit) return hit.bg;
+    const dev = this.device!;
+    const buf = dev.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    dev.queue.writeBuffer(buf, 0, Uint32Array.of(y0, rows, this.ksMaxTiles, width));
+    const bg = dev.createBindGroup({
+      layout: this.ksBandLayout!,
+      entries: [{ binding: 0, resource: { buffer: buf } }, { binding: 1, resource: { buffer: this.ksWorkBuf! } }],
+    });
+    this.ksStripeBufs.set(key, { buf, bg });
+    return bg;
   }
 
   invalidate(): void {
@@ -431,12 +614,13 @@ export class DustVolume {
 
   /** The march is still accumulating frames: keep drawing until it holds. */
   get accumulating(): boolean {
-    return this.enabled && ((this.lastMarch !== '' && this.accFrames < DV_ACC_FRAMES) || (this.vt !== null && !this.vt.settled));
+    return this.enabled && ((this.lastMarch !== '' && this.accFrames < DV_ACC_FRAMES) || (this.vt !== null && !this.vt.settled)
+      || (!!this.pages && !!this.camera && this.closureKey !== '' && !this.pages.ready(this.camera, this.closureKey)));
   }
 
   /** Raster bindings 19..21. */
   rasterEntries(): GPUBindGroupEntry[] {
-    return this.half.map((t, i) => ({ binding: 19 + i, resource: t.createView() }));
+    return (this.pages?.shown ?? this.half).map((t, i) => ({ binding: 19 + i, resource: t.createView() }));
   }
 
   bind(obs: GPUBuffer, _vol: GPUBuffer, splats: GPUBuffer, _residuals: GPUBuffer, lodWeights: GPUBuffer,
@@ -445,6 +629,7 @@ export class DustVolume {
     if (this.marchBgs.length) return;
     if (!this.vt) {
       this.vt = new VtHost(dev, this.tile!, turbulence, repeat);
+      if (this.gamerBounds) this.vt.setGamerBounds(this.gamerBounds);
       this.vt.onReady = () => globalThis.dispatchEvent?.(new Event('rosse:vt-ready'));
       if (this.pendingScene) this.vt.setScene(this.pendingScene);
       const module = dev.createShaderModule({ code: this.marchCode, label: 'dust march' });
@@ -452,15 +637,44 @@ export class DustVolume {
         layout: dev.createPipelineLayout({ bindGroupLayouts: [this.marchLayout!, this.vt.layout, this.bandLayout!] }),
         compute: { module, entryPoint: 'main' },
       });
+      const ksLayout = dev.createPipelineLayout({ bindGroupLayouts: [this.marchLayout!, this.vt.layout, this.ksBandLayout!] });
+      const ksPipe = (entryPoint: string) => dev.createComputePipeline({
+        layout: ksLayout,
+        compute: { module, entryPoint },
+      });
+      const prepMod = dev.createShaderModule({ code: KS_PREP_WGSL, label: 'ks prep' });
+      const prepLayout = dev.createBindGroupLayout({ label: 'ks prep', entries: [
+        { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+        { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+      ] });
+      const prepPL = dev.createPipelineLayout({ bindGroupLayouts: [prepLayout] });
+      const prepPipe = (entryPoint: string) => dev.createComputePipeline({ layout: prepPL, compute: { module: prepMod, entryPoint } });
+      this.ksPipes = {
+        prepScan: prepPipe('prep_scan'),
+        classify: ksPipe('ks_classify'),
+        light: ksPipe('ks_light'),
+        dense1: ksPipe('ks_dense1'),
+        denseN: ksPipe('ks_denseN'),
+        prim: ksPipe('ks_prim'),
+        tail: ksPipe('ks_tail'),
+      };
       this.froxelPipe = dev.createComputePipeline({
         layout: dev.createPipelineLayout({ bindGroupLayouts: [this.froxelLayout!, this.vt.layout] }),
         compute: { module, entryPoint: 'light_froxel' },
       });
     }
+    if (this.pages) { this.pages.destroy(); this.pages = null; this.paged = false; }
+    if (this.closure.on && this.wantPages === 'distant' && this.clipBuf) {
+      const host = { code: this.closureCode.march, readCode: this.closureCode.read, marchLayout: this.marchLayout!, vtLayout: this.vt.layout, froxelLayout: this.froxelLayout!, froxelPipe: this.froxelPipe!, halton };
+      this.pages = new ClosurePages(dev, this.halfW, this.halfH, host,
+        { clip: this.clipBuf, emit: this.dustEmit!, sampler: this.sampler!, peak: this.starPeak!, starMap: this.starMap!, mapSampler: this.mapSampler!, blue: this.blue!, nearPlanes: this.mean, oldPlanes: this.half,
+          froxelTile: this.froxel.tile, froxelSlices: this.froxel.slices }, this.closurePipes ??= closurePipes(dev, host), this.closure);
+    }
     this.spectraBg = dev.createBindGroup({ layout: this.spectraLayout!, entries: [
       { binding: 0, resource: { buffer: obs } }, { binding: 1, resource: { buffer: this.clipBuf! } },
       { binding: 3, resource: { buffer: splats } }, { binding: 5, resource: { buffer: lodWeights } },
       { binding: 6, resource: { buffer: this.dustEmit! } }, { binding: 11, resource: { buffer: this.starPeak! } },
+      { binding: 12, resource: { buffer: this.partialSums! } },
     ] });
     // Both the first sample and subsequent partial means publish in
     // the same direction. No full-plane copy on a camera change.
@@ -477,9 +691,7 @@ export class DustVolume {
       { binding: 33, resource: this.froxelTex!.createView() },
     ] });
     this.froxelDirty = true;
-    this.marchBgs = this.accBufs.map((acc, phase) => {
-      const [out, prev] = phase < 2 ? [this.mean, this.half] : [this.half, this.mean];
-      return dev.createBindGroup({
+    const rayBg = (obs: GPUBuffer, acc: GPUBuffer, froxel: GPUTexture, out: GPUTexture[], prev: GPUTexture[]) => dev.createBindGroup({
         layout: this.marchLayout!,
         entries: [
           { binding: 0, resource: { buffer: obs } },
@@ -494,10 +706,23 @@ export class DustVolume {
           ...prev.map((t, i) => ({ binding: 27 + i, resource: t.createView() })),
           { binding: 31, resource: { buffer: this.blue! } },
           { binding: 30, resource: this.depth!.createView() },
-          { binding: 32, resource: this.froxelTex!.createView() },
+          { binding: 32, resource: froxel.createView() },
         ],
       });
-    });
+    const marchBg = (acc: GPUBuffer, out: GPUTexture[], prev: GPUTexture[]) => rayBg(obs, acc, this.froxelTex!, out, prev);
+    this.marchBgs = this.accBufs.map((acc, phase) => phase < 2 ? marchBg(acc, this.mean, this.half) : marchBg(acc, this.half, this.mean));
+    this.closureNearBg = this.pages instanceof ClosurePages ? marchBg(this.accBufs[0]!, this.mean, this.half) : null;
+    this.closureFillBg = this.pages instanceof ClosurePages ? marchBg(this.accBufs[0]!, this.pages.shown, this.half) : null;
+    if (this.closure.on && this.wantPages === 'inside' && this.ksWorkBuf) {
+      const froxelBg = (o: GPUBuffer, acc: GPUBuffer, froxel: GPUTexture) => dev.createBindGroup({ layout: this.froxelLayout!, entries: [
+        { binding: 0, resource: { buffer: o } }, { binding: 26, resource: { buffer: acc } }, { binding: 33, resource: froxel.createView() }] });
+      this.pages = new ClosureShells(dev, this.halfW, this.halfH, {
+        code: this.closureCode.shells, marchBg: (o, acc, froxel, out, prev) => rayBg(o, acc, froxel, out, prev), froxelBg, froxelPipe: this.froxelPipe!,
+        march: (pass, bg, y0, rows, width) => this.ksMarch(pass, bg, y0, rows, width),
+        tent: pass => { pass.setPipeline(this.spatialPipe!); pass.setBindGroup(0, this.tentBg!); pass.dispatchWorkgroups(Math.ceil(this.halfW / 8), Math.ceil(this.halfH / 8)); },
+        mean: this.mean, half: this.half, depth: this.depth!, frameFroxel: this.froxelTex!, frameFroxelBg: this.froxelBg, frameObs: obs, froxelTile: this.froxel.tile, jitter: dvJitter,
+      }, this.closure);
+    }
   }
 
   /**
@@ -596,6 +821,7 @@ export class DustVolume {
         t.dispatchWorkgroups(Math.ceil(this.halfW / 8), Math.ceil(this.halfH / 8), 1);
         t.end();
       }
+      this.publish(enc);
       if (cacheable) {
         this.lastMarch = marchKey;
         this.filtered = false;
@@ -613,13 +839,15 @@ export class DustVolume {
     this.lastMarch = cacheable ? marchKey : '';
     // Disabled: the march writes an empty volume without reading the levels.
     if (this.enabled && deposit) {
-      if (this.mapDirty) enc.clearBuffer(this.columnKeys);
+      if (this.mapDirty) enc.clearBuffer(this.modelKeys);
       // The populations' band SEDs, then (once per pattern) the star map,
       // then the light groups' sources from the same field.
       const d = enc.beginComputePass({ timestampWrites: depositTimestamps });
       d.setBindGroup(0, this.spectraBg!);
       d.setPipeline(this.spectraPipe!);
-      d.dispatchWorkgroups(10,this.starCount);
+      d.dispatchWorkgroups(SPECTRA_SLICES,this.starCount);
+      d.setPipeline(this.spectraMergePipe!);
+      d.dispatchWorkgroups(1,this.starCount);
       const P = this.sourcePipes!, B = this.sourceBgs!;
       if (this.mapDirty) {
         this.mapDirty = false;
@@ -636,12 +864,12 @@ export class DustVolume {
       d.setPipeline(P.check);
       d.setBindGroup(0, B.check);
       d.dispatchWorkgroups(this.starCount);
-      d.setPipeline(P.columns);
-      d.setBindGroup(0, B.columns);
-      d.dispatchWorkgroups(SS_COLS / 8, SS_COLS / 8,this.starCount);
+      d.setPipeline(P.basis);
+      d.setBindGroup(0, B.basis);
+      d.dispatchWorkgroups(16,this.starCount);
       d.setPipeline(P.regions);
       d.setBindGroup(0, B.regions);
-      d.dispatchWorkgroups(16,this.starCount);
+      d.dispatchWorkgroups(this.starCount);
       d.end();
     }
     const deposited = this.enabled && deposit;
@@ -658,6 +886,33 @@ export class DustVolume {
       this.vt.encode(enc, this.eye, this.velocity, 2 / Math.max(focal, 1e-6), this.radiation, deposited, this.radiationValid, this.vtCount);
       this.vt.selectIr(enc, layer < 0 ? 0 : layer + 1);
     }
+    if (this.pages && this.camera && this.enabled && cacheable && layer < 0 && !this.converge) {
+      if (this.pages instanceof ClosurePages) this.pages.discs = this.pendingScene?.galaxies.map(g => g.place) ?? [];
+      const key = this.closureKey = `${String(this.lutKey)}|${this.pendingScene?.key}|${this.tileReady}|${this.dustKey()}`;
+      const vt = this.vt!.bindGroup()!;
+      if (march && (this.pages instanceof ClosureShells ? this.pages.frame(enc, this.camera, this.obsNow!, key, vt)
+        : this.pages.frame(enc, this.camera, this.obsNow!, key, vt, this.froxelBg!, this.froxelTex!, this.closureFillBg!, this.closureNearBg!))) {
+        // The still camera's own mean starts from here, out of sight until it is whole.
+        this.paged = true;
+        this.accFrames = this.stillFrames = 0;
+        this.filtered = false;
+        return { deposited, marched: false };
+      }
+    }
+    // Inside a galaxy a held camera is drawn from shells of its own, not from a mean of whole marches:
+    // those are as fine as the moving picture, so nothing changes look when a move ends. An export still takes the mean.
+    if (!march && this.pages instanceof ClosureShells && this.camera && this.enabled && cacheable && layer < 0 && !this.deferred.length) {
+      if (this.converge) { if (this.paged) { this.accFrames = this.stillFrames = 0; this.paged = false; } }
+      else if (this.pages.hold(enc, this.camera, this.obsNow!, this.closureKey, this.vt!.bindGroup()!)) {
+        const done = this.pages.ready(this.camera, this.closureKey);
+        this.paged ||= done;
+        this.accFrames = done ? DV_ACC_FRAMES : 0;
+        return { deposited, marched: false };
+      }
+    }
+    if (march) this.paged = false;
+    else if (this.pages && this.camera && this.enabled && cacheable && layer < 0 && this.accFrames >= DV_ACC_FRAMES && !this.deferred.length)
+      this.pages.still(enc, this.camera, this.obsNow!, this.closureKey, this.vt!.bindGroup()!);
     // A change restarts the running mean; once it holds every frame, the
     // march stops and the result stays bit-identical.
     if (march) this.accFrames = this.stillFrames = 0;
@@ -797,6 +1052,7 @@ export class DustVolume {
   private encodeUnits(enc: GPUCommandEncoder, units: [number, number][],
     marchTimestamps: GPUComputePassTimestampWrites | undefined): void {
     const bands = this.bandCount;
+    let publish = false;
     for (const [j, b] of units) {
       const last = b === bands - 1;
       const first = j === this.timedFrame;
@@ -816,11 +1072,16 @@ export class DustVolume {
         p.setBindGroup(1, this.vt!.bindGroup()!);
         p.dispatchWorkgroups(Math.ceil(this.froxelTex.width / 8), Math.ceil(this.froxelTex.height / 8), this.froxelTex.depthOrArrayLayers);
       }
-      p.setPipeline(this.marchPipe!);
-      p.setBindGroup(0, this.marchBgs[j]!);
-      p.setBindGroup(1, this.vt!.bindGroup()!);
-      p.setBindGroup(2, this.bandBgs[b]!);
-      p.dispatchWorkgroups(Math.ceil(this.halfW / 16), Math.ceil(rows / 2), 1);
+      const useKs = this.kernelSplit && this.ksPipes && this.ksWorkBuf && this.ksIndirectBuf && !(globalThis as { __dispatch11?: unknown }).__dispatch11;
+      if (useKs) {
+        this.ksMarch(p, this.marchBgs[j]!, y0, rows, this.halfW);
+      } else {
+        p.setPipeline(this.marchPipe!);
+        p.setBindGroup(0, this.marchBgs[j]!);
+        p.setBindGroup(1, this.vt!.bindGroup()!);
+        p.setBindGroup(2, this.bandBgs[b]!);
+        p.dispatchWorkgroups(Math.ceil(this.halfW / 16), Math.ceil(rows / 2), 1);
+      }
       if (j === 0 && last) {
         p.setPipeline(this.spatialPipe!);
         p.setBindGroup(0, this.tentBg!);
@@ -828,6 +1089,7 @@ export class DustVolume {
       }
       p.end();
       if (!last) continue;
+      if (this.pages && (!this.paged || j === DV_ACC_FRAMES - 1)) publish = true;
       // Phase zero already published the tent. Phase one reads that
       // result even across submit boundaries, then leaves the mean in place.
       if (j === 0) continue;
@@ -844,5 +1106,65 @@ export class DustVolume {
         t.end();
       }
     }
+    if (publish) this.publish(enc);
+  }
+
+  /** The split kernels over rows [y0, y0 + rows) of a plane `width` wide. */
+  private ksMarch(p: GPUComputePassEncoder, mBg: GPUBindGroup, y0: number, rows: number, width: number): void {
+    const kp = this.ksPipes!;
+    if (!this.ksPrepBg) {
+      this.ksPrepBg = this.device!.createBindGroup({
+        layout: kp.prepScan.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.ksWorkBuf! } },
+          { binding: 1, resource: { buffer: this.ksIndirectBuf! } },
+        ],
+      });
+    }
+    const vBg = this.vt!.bindGroup()!;
+    const pBg = this.ksPrepBg;
+    const ind = this.ksIndirectBuf!;
+    const sStep = Math.max(this.ksStripeRows, 2);
+    for (let sy = 0; sy < rows; sy += sStep) {
+      const sRows = Math.min(sStep, rows - sy);
+      const sBg = this.ksStripeBg(y0 + sy, sRows, width);
+      const gx = Math.ceil(width / 16);
+      const gy = Math.ceil(sRows / 2);
+      p.setPipeline(kp.classify);
+      p.setBindGroup(0, mBg);
+      p.setBindGroup(1, vBg);
+      p.setBindGroup(2, sBg);
+      p.dispatchWorkgroups(gx, gy, 1);
+      p.setPipeline(kp.tail);
+      p.dispatchWorkgroups(Math.ceil(gx / 8), Math.ceil(gy / 4), 1);
+
+      p.setPipeline(kp.prepScan);
+      p.setBindGroup(0, pBg);
+      p.dispatchWorkgroups(1, 1, 1);
+
+      p.setBindGroup(0, mBg);
+      p.setBindGroup(1, vBg);
+      p.setBindGroup(2, sBg);
+      p.setPipeline(kp.light);
+      p.dispatchWorkgroupsIndirect(ind, 0);
+      p.setPipeline(kp.dense1);
+      p.dispatchWorkgroupsIndirect(ind, 16);
+      p.setPipeline(kp.denseN);
+      p.dispatchWorkgroupsIndirect(ind, 32);
+      p.setPipeline(kp.prim);
+      p.dispatchWorkgroupsIndirect(ind, 48);
+    }
+  }
+
+  /** With pages the raster reads their planes: bring the march's there. */
+  private publish(enc: GPUCommandEncoder): void {
+    this.pages?.shown.forEach((t, i) => enc.copyTextureToTexture({ texture: this.half[i]! }, { texture: t }, [this.halfW, this.halfH, 1]));
+    this.paged = false;
+  }
+
+  /** What a page depends on besides the camera and the tree's refinement. */
+  private dustKey(): string {
+    const o = this.obsNow!, counts = new Uint32Array(o.buffer, o.byteOffset + 240, 4);
+    return [o[27], o[31], o[36], o[37], o[38], o[39], counts[2], counts[3], this.halfW, this.halfH].join();
   }
 }
