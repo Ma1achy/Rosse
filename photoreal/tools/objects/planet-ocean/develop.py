@@ -1,4 +1,4 @@
-"""Light to picture, like a camera. python3 develop.py IN.lin OUT.png [--ev 0] [--wb 0.8] [--auto 0] [--curve film]
+"""Light to picture, like a camera. python3 develop.py IN.lin OUT.png [--ev 0] [--wb 1.05] [--auto 0] [--curve film]
 Exposure: a level white card in the same light lands just under white, as a light meter would set it; --auto 1 meters the picture instead
 (night, under water). Lens and eye spread a small share of all light widely, from its true brightness. Then a film-like curve."""
 import sys, numpy as np
@@ -13,7 +13,7 @@ def glare(L, px, share):
 def film(x):
     """Straight through the middle, a long shoulder: grey .18 to .17, a white card to .62 (screen .81), eight times white to .95."""
     a = np.maximum(x, 0)**1.35; return a / (a + .50)
-def develop(L, card, px, ev=0., wb=.8, auto=False, share=.03):
+def develop(L, card, px, ev=0., wb=1.05, auto=False, share=.03):
     G = glare(L, px, share); Y = G @ np.array([.2126, .7152, .0722], 'f4'); cy = float(card @ [.2126, .7152, .0722])
     # a camera does not follow the card alone: bright sky or sparkle that fills the frame pulls it down
     cy = max(cy, np.percentile(Y, 90) / 1.5)
@@ -22,5 +22,5 @@ def develop(L, card, px, ev=0., wb=.8, auto=False, share=.03):
     return np.where(y < .0031308, 12.92 * y, 1.055 * y**(1 / 2.4) - .055)
 if __name__ == '__main__':
     a = sys.argv; g = lambda k, d: float(a[a.index(k) + 1]) if k in a else d
-    def one(i, o): L, card, px = load(i); im = develop(L, card, px, g('--ev', 0.), g('--wb', .8), g('--auto', 0) > 0); r = np.random.default_rng(0); Image.fromarray(np.clip(im * 255 + r.random(im.shape), 0, 255).astype('u1')).save(o)
+    def one(i, o): L, card, px = load(i); im = develop(L, card, px, g('--ev', 0.), g('--wb', 1.05), g('--auto', 0) > 0); r = np.random.default_rng(0); Image.fromarray(np.clip(im * 255 + r.random(im.shape), 0, 255).astype('u1')).save(o)
     one(a[1], a[2])

@@ -10,7 +10,7 @@ impl Sky {
     pub fn new(s: &SkySpec) -> Sky {
         let (e, a) = (s.el.to_radians(), s.az.to_radians()); let sun = [e.cos() * a.cos(), e.cos() * a.sin(), e.sin()]; let air = Air::new(s.air.clone(), sun); let mut faces = vec![];
         if !s.faces.is_empty() { for i in 0..5 { let p = format!("{}{i}.lin", s.faces); let b = std::fs::read(&p).unwrap_or_else(|e| panic!("{p}: {e}; make it with sky.sh")); let w = u32::from_le_bytes(b[..4].try_into().unwrap()) as usize; let h = u32::from_le_bytes(b[4..8].try_into().unwrap()) as usize; let d = b[8..].chunks_exact(16).map(|c| { let f = |i: usize| f32::from_le_bytes(c[4 * i..4 * i + 4].try_into().unwrap()); [f(0) * LIGHT, f(1) * LIGHT, f(2) * LIGHT, f(3)] }).collect(); faces.push(Face { w, h, d }); } }
-        let k = 3.912 / (s.range * 1000.0); let mut t = Sky { sun, disc: 0.00465, faces, turn: s.bearing.to_radians() + a, lv: vec![], e: air.e, amb: air.sky, base: s.base, through: 1.0, gain: s.gain, haze: [k * 0.88, k, k * 1.22], lid: s.lid, tint: [1.0; 3], fog: 0.0, air, night: s.gain < 0.01 }; let _ = s.mirror;
+        let k = 3.912 / (s.range * 1000.0); let mut t = Sky { sun, disc: 0.00465, faces, turn: s.bearing.to_radians() + a, lv: vec![], e: air.e, amb: air.sky, base: s.base, through: 1.0, gain: s.gain, haze: [k * 0.88, k, k * 1.22], lid: s.lid, tint: planet_water::body_colour(s.air.star, 5778.0), fog: 0.0, air, night: s.gain < 0.01 }; let _ = s.mirror;
         let mut d = vec![[0f32; 4]; DW * DH]; { let q = &t; par(&mut d, DW, |j, r| { let el = Self::el((j as f32 + 0.5) / DH as f32); for (i, o) in r.iter_mut().enumerate() { let a = std::f32::consts::TAU * (i as f32 + 0.5) / DW as f32; *o = q.ray([el.cos() * a.cos(), el.cos() * a.sin(), el.sin()]); } }); }
         let mut am = [0f32; 3]; for j in 0..DH { let (a, b) = (Self::el(j as f32 / DH as f32), Self::el((j + 1) as f32 / DH as f32)); let k = (b.sin().powi(2) - a.sin().powi(2)) * std::f32::consts::PI / DW as f32; for i in 0..DW { let c = d[j * DW + i]; am = add(am, [c[0], c[1], c[2]], k); } }
         t.amb = am; let (mut w, mut h) = (DW, DH); loop { let (m, n) = (w / 2, h / 2); let b = if h > 8 { (0..m * n).map(|q| { let (i, j) = (q % m * 2, q / m * 2); let mut r = [0.0; 4]; for c in 0..4 { r[c] = 0.25 * (d[j * w + i][c] + d[j * w + i + 1][c] + d[(j + 1) * w + i][c] + d[(j + 1) * w + i + 1][c]); } r }).collect() } else { vec![] }; t.lv.push((w, h, d)); if h <= 8 { break; } d = b; w = m; h = n; }
@@ -42,7 +42,8 @@ impl Sky {
     /// Haze in front of a place t metres off along d: what it adds and what it lets through. Low down the glow is that of the horizon
     /// in the same direction (Koschmieder), so sea and sky meet without a seam.
     pub fn veil(&self, z: f32, d: V3, t: f32) -> (V3, V3) {
-        if z > 400.0 { let (l, tr) = self.air.segment(z, d, t, 12); return (mul(l, 0.35 + 0.65 * self.through), tr); }
-        let mut l = [0.0; 3]; let mut tr = [0.0; 3]; let h = unit([d[0], d[1], 0.012]); let g = self.dome(h, 0.05); for c in 0..3 { tr[c] = (-self.haze[c] * t).exp(); l[c] = g[c] * (1.0 - tr[c]); } (l, tr)
+        if z > 2e4 { let (l, tr) = self.air.segment(z, d, t, 12); return (mul(l, 0.35 + 0.65 * self.through), tr); }
+        let mut l = [0.0; 3]; let mut tr = [0.0; 3]; let h = unit([d[0], d[1], 0.012]); let g = self.dome(h, 0.05); // haze thins upward over some 1500 m, clear air over 8000
+        let thin = |h: f32| if z < 20.0 { 1.0 } else { h / z * (1.0 - (-z / h).exp()) }; let k = 0.7 * thin(1500.0) + 0.3 * thin(8000.0); for c in 0..3 { tr[c] = (-self.haze[c] * t * k).exp(); l[c] = g[c] * (1.0 - tr[c]); } (l, tr)
     }
 }

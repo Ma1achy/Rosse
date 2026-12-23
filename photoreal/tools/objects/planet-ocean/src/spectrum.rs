@@ -44,7 +44,7 @@ pub fn swell_b(w: &Swell, k: f32, a: f32) -> f32 { let mut d = a; d -= std::f32:
 /// White share of the sea from breaking (Monahan and O'Muircheartaigh 1980), flat above some 10 to 15 % as seen in hurricanes...
 pub fn whitecaps(u: f32) -> f32 { if u < 3.5 { 0.0 } else { let w = 3.84e-6 * u.powf(3.41) * smooth(3.5, 5.5, u); 0.16 * (1.0 - (-w / 0.16).exp()) } }
 /// ...where streaks of old foam take over: none below 20 m/s, merging into white from about 40 (Holthuijsen, Powell and Pietrzak 2012, ABSTRACT).
-pub fn streaks(u: f32) -> f32 { 0.85 * smooth(17.0, 50.0, u) }
+pub fn streaks(u: f32) -> f32 { 0.80 * smooth(18.0, 58.0, u) }
 #[cfg(test)]
 mod tests { use super::*; use planet_water::{METHANE, SEA};
     fn sea(u: f32, f: f32) -> State { State { liquid: SEA, gas: AIR, g: 9.81, u, fetch: f, hours: 48.0, depth: 1e9 } }

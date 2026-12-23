@@ -33,19 +33,21 @@ pub struct Record {
     pub chalk: f32,
     /// Dissolved brown matter: absorption at 440 nm, 1/m.
     pub cdom: f32,
+    /// Its own temperature if it glows, K; 0 if cold.
+    pub heat: f32,
     /// How long old foam lasts against clean sea water (1); fresh water about 0.4, none in methane.
     pub foam_life: f32,
 }
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Base { Water, Hydrocarbon { haze: f32 }, Opaque }
 
-pub const SEA: Record = Record { name: "sea", n: 1.34, tension: 7.2e-5, viscosity: 1.05e-6, density: 1025.0, base: Base::Water, chl: 0.12, silt: 0.0, chalk: 0.0, cdom: 0.0, foam_life: 1.0 };
-pub const LAKE: Record = Record { name: "lake", n: 1.333, tension: 7.4e-5, viscosity: 1.1e-6, density: 999.0, base: Base::Water, chl: 1.5, silt: 0.3, chalk: 0.0, cdom: 0.25, foam_life: 0.4 };
-pub const RIVER: Record = Record { name: "river", n: 1.333, tension: 7.4e-5, viscosity: 1.2e-6, density: 999.0, base: Base::Water, chl: 1.0, silt: 6.0, chalk: 0.0, cdom: 0.5, foam_life: 0.4 };
+pub const SEA: Record = Record { name: "sea", n: 1.34, tension: 7.2e-5, viscosity: 1.05e-6, density: 1025.0, base: Base::Water, chl: 0.12, silt: 0.0, chalk: 0.0, cdom: 0.0, heat: 0.0, foam_life: 1.0 };
+pub const LAKE: Record = Record { name: "lake", n: 1.333, tension: 7.4e-5, viscosity: 1.1e-6, density: 999.0, base: Base::Water, chl: 1.5, silt: 0.3, chalk: 0.0, cdom: 0.25, heat: 0.0, foam_life: 0.4 };
+pub const RIVER: Record = Record { name: "river", n: 1.333, tension: 7.4e-5, viscosity: 1.2e-6, density: 999.0, base: Base::Water, chl: 1.0, silt: 6.0, chalk: 0.0, cdom: 0.5, heat: 0.0, foam_life: 0.4 };
 /// Titan's seas: methane with ethane and nitrogen (PRIOR). Tar-like solutes make it brownish over metres.
-pub const METHANE: Record = Record { name: "methane", n: 1.28, tension: 3.3e-5, viscosity: 4.0e-7, density: 550.0, base: Base::Hydrocarbon { haze: 0.05 }, chl: 0.0, silt: 0.0, chalk: 0.0, cdom: 0.0, foam_life: 0.15 };
+pub const METHANE: Record = Record { name: "methane", n: 1.28, tension: 3.3e-5, viscosity: 4.0e-7, density: 550.0, base: Base::Hydrocarbon { haze: 0.05 }, chl: 0.0, silt: 0.0, chalk: 0.0, cdom: 0.0, heat: 0.0, foam_life: 0.15 };
 /// Basalt melt: opaque, thick, heavy (PRIOR).
-pub const LAVA: Record = Record { name: "lava", n: 1.6, tension: 1.35e-4, viscosity: 0.03, density: 2650.0, base: Base::Opaque, chl: 0.0, silt: 0.0, chalk: 0.0, cdom: 0.0, foam_life: 0.0 };
+pub const LAVA: Record = Record { name: "lava", n: 1.6, tension: 1.35e-4, viscosity: 0.03, density: 2650.0, base: Base::Opaque, chl: 0.0, silt: 0.0, chalk: 0.0, cdom: 0.0, heat: 1420.0, foam_life: 0.0 };
 
 // Pure water absorption, 1/m, every 10 nm from 400 (after Pope and Fry 1997; PRIOR, read to two or three figures).
 const AW: [f32; 31] = [0.0066, 0.0047, 0.0045, 0.0050, 0.0064, 0.0092, 0.0098, 0.0106, 0.0127, 0.0150, 0.0204, 0.0325, 0.0409, 0.0434, 0.0474, 0.0565, 0.0619, 0.0695, 0.0896, 0.1351, 0.2224, 0.2644, 0.2755, 0.2916, 0.3108, 0.340, 0.410, 0.439, 0.465, 0.516, 0.624];
@@ -73,6 +75,10 @@ pub fn eye(star_kelvin: f32) -> [[f32; BANDS]; 3] {
     for q in 0..3 { for i in 0..BANDS { w[q][i] /= sum[q]; } }
     w
 }
+/// Colour of a black body of `kelvin` seen by an eye set for a star of `white` kelvin, brightness 1.
+pub fn body_colour(kelvin: f32, white: f32) -> V3 { let w = eye(white); let p = |l: f32, t: f32| { let um = l * 1e-3; um.powi(-5) / ((14387.77 / (um * t)).exp() - 1.0) }; let mut c = [0.0; 3]; for q in 0..3 { for i in 0..BANDS { c[q] += w[q][i] * p(lambda(i), kelvin) / p(lambda(i), white); } } let c = gamut(c); let y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; [c[0] / y, c[1] / y, c[2] / y] }
+/// Luminance of a black body, cd/m2 (Planck's law over a Gaussian fit of the eye's response).
+pub fn body_light(kelvin: f32) -> f32 { let mut s = 0.0f64; for i in 0..BANDS { let l = lambda(i) as f64 * 1e-9; let y = (-0.5 * ((lambda(i) as f64 - 556.0) / 42.0).powi(2)).exp(); s += 1.191043e-16 / l.powi(5) / ((0.01438777 / (l * kelvin as f64)).exp() - 1.0) * y * 1e-8; } (683.0 * s) as f32 }
 /// Pulls a colour outside the screen's range toward grey of the same brightness, instead of cutting channels off.
 pub fn gamut(v: V3) -> V3 {
     let y = (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]).max(0.0);
@@ -123,7 +129,8 @@ impl Record {
         let at = |l: f32| rgb(&|i| { let (a, _, bb) = self.abb(i); (-(a + bb) * l).exp() });
         let t3 = at(3.0);
         // bubbles scatter all colours alike; what is lost on the way through the water between them gives the green-blue
-        let plume = (0..16).map(|k| { let d = k as f32 / 15.0; let b = 0.9 * d * d; rgb(&|i| { let (a, _, bb) = self.abb(i); let x = bb + b; let y = a * 1.6 + 0.02 * d; let r = x / (y + x + ((y + x) * (y + x) - x * x).max(0.0).sqrt()); if k == 0 { refl(a, bb) } else { 0.55 * r } }) }).collect();
+        let plume = (0..16).map(|k| { let d = k as f32 / 15.0; let b = 0.8 * d * d; rgb(&|i| { let (a, _, bb) = self.abb(i); let x = bb + b; let y = a * 1.6 + 0.02 * d; let q = ((y + x) * (y + x) - x * x).max(1e-12).sqrt(); let r = x / (y + x + q); // a plume is 1 to 2 m thick, not endless
+            let gone = (-2.0 * q * (0.4 + 1.4 * d)).exp(); refl(a, bb) + 0.52 * r * (1.0 - gone) / (1.0 - r * r * gone) }) }).collect();
         Optics { n: self.n, opaque: self.base == Base::Opaque, trans: t, scatter: rgb(&|i| self.abb(i).1), deep: rgb(&|i| { let (a, _, bb) = self.abb(i); refl(a, bb) }), plume, a: [0, 1, 2].map(|q| -(t3[q].clamp(1e-5, 0.9999)).ln() / 3.0) }
     }
 }
@@ -156,5 +163,6 @@ mod tests {
     #[test] fn bending_obeys_snell() { let s = 0.6f32; let d = [s, 0.0, -(1.0 - s * s).sqrt()]; let r = refract(d, [0.0, 0.0, 1.0], 1.0 / 1.34).unwrap(); assert!((r[0] * 1.34 - s).abs() < 1e-5); assert!((r[0] * r[0] + r[2] * r[2] - 1.0).abs() < 1e-4); }
     #[test] fn clear_sea_is_blue_and_silt_is_brown() { let o = SEA.optics(5778.0); assert!(o.deep[2] > 2.0 * o.deep[1] && o.deep[1] > o.deep[0]); let r = Record { silt: 60.0, ..RIVER }.optics(5778.0); assert!(r.deep[0] > r.deep[2], "{:?}", r.deep); }
     #[test] fn depth_takes_red_first() { let o = SEA.optics(5778.0); let t = o.through(8.0); assert!(t[0] < 0.25 && t[2] > 0.7, "{t:?}"); let a = o.through(0.0); assert!((a[1] - 1.0).abs() < 1e-3); }
+    #[test] fn hot_bodies() { let l = body_light(2042.0) / 6.0e5; assert!(l > 0.8 && l < 1.25, "platinum point {l}"); let c = body_colour(3050.0, 5778.0); assert!(c[0] > 1.2 && c[2] < 0.6, "{c:?}"); }
     #[test] fn phase_is_whole() { let n = 20000; let s: f32 = (0..n).map(|i| { let c = -1.0 + 2.0 * (i as f32 + 0.5) / n as f32; phase(c) * 6.2831853 * 2.0 / n as f32 }).sum(); assert!((s - 1.0).abs() < 0.01, "{s}"); }
 }
