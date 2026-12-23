@@ -94,3 +94,28 @@ Filled in with the final state in section 6.
 | Grains | small (renderer's own table), 0.4-6 um (Mie, slightly settled), sand in a sheet | three kinds, as row 3 asks |
 
 **Light:** starlight once, on the full grid; many scatterings by Monte Carlo on a grid coarsened 9 x 4 x 16, read as one smooth lobe; dust glow in closed form; planet light; line glow of jet and cone.
+
+## 5. What we must build
+
+Counts are arithmetic operations, **not timings**. References checked on this branch. "px" is pixels the object covers. Pieces already listed in `discs-systems.md` section 6 (system record, frames, orbits, belts, lines) are not repeated.
+
+| Piece | In our code already | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest that looks right / better |
+|---|---|---|---|---|---|---|---|---|
+| 1. Flow library | none | eight maps of gas and sand; made offline by `flow.py`, shipped as data | none: dimensionless | 8 x 320 x 640 x 2 at 8 bit (log) = 3.3 MB | none at run time. Offline: 10-25 CPU minutes each | disc over 10 px | | eight maps / one solve per disc in a worker |
+| 2. Disc primitive | 96 B primitives, kinds 1-4 (`src/photometric/volume/layout.ts:59-62`) | kind 5 pointing to a 36-number record (`volume.py`, `NAMES`) | disc record, key | 96 + 144 B | | over 1 px | system record | |
+| 3. Star-centred table | froxel light for the galaxy, far too coarse here (`src/shaders/photometric/dust-volume-march.wgsl`) | compute pass that fills density and column along each ray from the star; one 3D texture per near disc | 1, 2 | 300 x 96 x 256 x 2 channels at 16 bit = 28 MB; far discs 96 x 48 x 64 = 1 MB | built in slices of azimuth over frames: 7.4e6 cells x about 900 operations = 7e9 once, then only as the disc turns | over 30 px | 1, 2 | the cheap grid / 600 x 144 x 512 (170 MB, too big for default) |
+| 4. Sheared lumps | hash (`volume/lattice.ts:62`), blue-noise jitter (`dust-volume-march.wgsl:57`) | bands and ages as in `lumps()` | key, ticks | 0 | in the table: 5 octaves x 4 copies; in the march only when a cell is wider than a pixel: 2 octaves x 4 | table: always; march: inside about 200 au | 3 | table only / plus 2 octaves near the eye |
+| 5. March | sheet step by layer height (`dust-volume-march.wgsl:444`) | step tied to cell size in ln r, longer in thin air, stop at 0.3 % | 3 | 0 | 90-150 samples x about 120 (one 3D read, two phase lobes, three exponentials) | over 1 px | 3 | setting "cheap" / default |
+| 6. Many-scatterings table | one factor (`layout.ts:80`) | small solve per disc: 100 x 36-48 x 32-48 | 3 | 4 numbers at 16 bit: 1.4 MB; colour is a six-number law of depth per band | light passes over the coarse grid, about 6 rounds x 16 directions: 2e7, spread over frames | over 30 px | 3 | a table shared by all discs, keyed by depth and H/r / own solve |
+| 7. Inner shade map | none | dust column by direction | key, ticks | 128 x 64 | 5 octaves x 8e3 | whenever 3 is used | 2 | |
+| 8. Sand sheet | none | thin layer read from map 1 | 1 | 0 | 24 samples x 40 | radio views | 1 | one plane crossing / march |
+| 9. Streamers, envelope, cavity | cavity primitive, kind 2 | free-fall paths (130 directions each), ridged threads | key | 2 kB a path | in the table | young systems | 3 | same |
+| 10. Planet's own disc | none | small flat density beside a planet, fine steps | planet record | 32 B | 20-40 extra samples in a few px | within 1000 au | 5 | |
+| 11. Jet and wind glow | `cloud/pillars`, `cloud/jets-nuclei` own the far jet | only the base: knots, hollow cone | key, ticks | 0 | 2-6 noise reads near the axis | over 100 px | 5 | hand over to the jet job |
+| 12. Exposure | film curves exist (`tools/tone`, `tools/film`) | hold back the bright centre, as an eye does | | | two blurs of a small luminance image | always | | |
+
+**Build order:** 1, 2, 3, 5 (a lit, shadowed disc already), 4, 6, 7, then 9, 8, 10, 12, 11.
+
+**New resource, said plainly:** the star-centred table is a cache like the galaxy's light froxel, bound to a primitive in the one octree and marched by the one march. It is not a second tree. Its 3D textures need `rgba16float` or `rg16float` with filtering, both in WebGPU's base set.
+
+**Load.** At 100 samples and 120 operations, 5.7 million rays need 7e10 operations: over budget at full resolution on an M3 by this count. Half-resolution rays with the engine's jitter and running mean bring it to 1.7e10. Nothing here has run on a graphics card.
