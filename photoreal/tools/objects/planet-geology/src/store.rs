@@ -2,7 +2,7 @@
 use crate::{globe::*, ice::Crack, patch::Patch, plates::*, record::*};
 use std::io::{Read, Write};
 /// Bump when a law or number changes. (Pictures made while working also pass the program's own time stamp.)
-pub const VERSION: u32 = 2;
+pub const VERSION: u32 = 3;
 fn put<T: Copy>(f: &mut impl Write, v: &[T]) { f.write_all(&(v.len() as u64).to_le_bytes()).unwrap(); f.write_all(unsafe { std::slice::from_raw_parts(v.as_ptr() as *const u8, std::mem::size_of_val(v)) }).unwrap() }
 fn get<T: Copy>(f: &mut impl Read) -> Vec<T> { let mut b = [0u8; 8]; f.read_exact(&mut b).unwrap(); let n = u64::from_le_bytes(b) as usize; let mut v: Vec<T> = Vec::with_capacity(n); unsafe { let s = std::slice::from_raw_parts_mut(v.as_mut_ptr() as *mut u8, n * std::mem::size_of::<T>()); f.read_exact(s).unwrap(); v.set_len(n) } v }
 fn stamp() -> u64 { std::env::current_exe().and_then(|p| p.metadata()).and_then(|m| m.modified()).map(|t| t.duration_since(std::time::UNIX_EPOCH).unwrap().as_secs()).unwrap_or(0) }

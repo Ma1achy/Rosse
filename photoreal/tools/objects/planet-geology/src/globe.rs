@@ -190,8 +190,14 @@ impl Globe {
         let plan: Vec<(usize, usize)> = if rc.rain > 0.0 { vec![(n / 4, 26), (n / 2, 12), (n, 7)] } else { vec![(n, 0)] };
         for (k, steps) in plan { let dir = dirs(k); let nt = net(k, rc.radius, &dir); let dx = (rc.radius * 1.5708 / k as f64) as f32; let laid = { let dd: Vec<D3> = dir.iter().map(|d| d3(*d)).collect(); let df = |i: usize| dd[i]; let find = |d: D3| (cell_of(k, f3(d)) as u32, true); let b = Bed { net: &nt, dir: &df, dx, mid: [0.0, 0.0, 1.0], cap: 9.0, find: &find, quick: None }; lay(&s, &b) }; lap(&format!("forms {k}"));
             let form: Vec<f32> = laid.h.iter().zip(&laid.young).map(|(a, b)| a - b).collect(); let mut hh = form.clone(); if let Some((m, a, f)) = &h { let p = P(hh.as_mut_ptr()); par(6 * k, |r| for i in r * k..(r + 1) * k { p.slice(i, 1)[0] += cubic(a, *m, dir[i]) - cubic(f, *m, dir[i]) }) }
-            let w = if steps > 0 { wear_globe(&s, &nt, &dir, hh, form, laid, steps, k == n) } else { Worn { h: hh, form, a: vec![0.0; nt.n], lake: vec![0.0; nt.n], silt: vec![0.0; nt.n], ice: vec![0.0; nt.n], rec: vec![], laid, book: [0.0; 3] } }; lap(&format!("wear {k}")); h = Some((k, w.h.clone(), w.form.clone())); last = Some((nt, dir, w)); }
-        let (net, dir, w) = last.unwrap(); Globe { s, n, net, dir, w, secs }
+            let mut w = if steps > 0 { wear_globe(&s, &nt, &dir, hh, form, laid, steps, k == n) } else { Worn { h: hh, form, a: vec![0.0; nt.n], lake: vec![0.0; nt.n], silt: vec![0.0; nt.n], ice: vec![0.0; nt.n], rec: vec![], laid, book: [0.0; 3] } }; lap(&format!("wear {k}"));
+            // wear has cut and filled: the water finds its level again, so that the sea keeps the share the record asks; the next, finer round starts from there
+            if rc.sea > 0.0 { let mut v: Vec<(f32, f32)> = w.h.iter().zip(&nt.area).map(|(h, a)| (*h, *a)).collect(); v.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap()); let all: f64 = v.iter().map(|x| x.1 as f64).sum(); let mut c = 0f64; let mut z = 0.0; for x in &v { c += x.1 as f64; if c >= all * rc.sea as f64 { z = x.0; break } } s.sea -= z; for h in w.h.iter_mut().chain(w.form.iter_mut()) { *h -= z }
+                // and the rivers run to the new shore
+                if k == n { let f = Fields { h: std::mem::take(&mut w.h), u: vec![0.0; nt.n], k: vec![], run: dir.iter().map(|d| runoff(rc, *d)).collect(), limit: vec![], head: vec![], fix: vec![], inflow: vec![] }; let f = Fields { fix: f.h.iter().map(|h| (*h <= 0.0) as u8).collect(), ..f }; let mut sv = Solver::new(nt.n, 0.0); sv.route(&nt, &f, 99); sv.gather(&nt, &f); w.a = sv.a.iter().map(|x| x.max(1.0).log2()).collect(); w.lake = (0..nt.n).map(|i| if f.fix[i] == 0 { (sv.fill[i] - f.h[i] - 0.5).max(0.0) } else { 0.0 }).collect(); w.rec = sv.rec; w.h = f.h; } }
+            h = Some((k, w.h.clone(), w.form.clone())); last = Some((nt, dir, w)); }
+        let (net, dir, w) = last.unwrap();
+        Globe { s, n, net, dir, w, secs }
     }
     pub fn dx(&self) -> f32 { (self.s.rc.radius * 1.5708 / self.n as f64) as f32 }
 }
@@ -204,7 +210,7 @@ impl Struct {
 }
 
 fn wear_globe(s: &Struct, nt: &Net, dir: &[V], h: Vec<f32>, form: Vec<f32>, laid: Laid, steps: usize, last: bool) -> Worn {
-    let rc = &s.rc; let n = nt.n; let gr = rc.gr(); let base = -110.0; let mut f = Fields { u: vec![0.0; n], k: vec![1.0; n], run: vec![1.0; n], limit: vec![0.6; n], head: vec![2.0e5; n], fix: vec![0; n], inflow: vec![], h };
+    let rc = &s.rc; let n = nt.n; let gr = rc.gr(); let base = -60.0; let mut f = Fields { u: vec![0.0; n], k: vec![1.0; n], run: vec![1.0; n], limit: vec![0.6; n], head: vec![2.0e5; n], fix: vec![0; n], inflow: vec![], h };
     let (up, rp) = (P(f.u.as_mut_ptr()), P(f.run.as_mut_ptr())); par(n.div_ceil(4096), |z| for i in z * 4096..((z + 1) * 4096).min(n) { up.slice(i, 1)[0] = uplift(s, dir[i]) / gr; rp.slice(i, 1)[0] = runoff(rc, dir[i]) }); for i in 0..n { if f.h[i] <= base { f.fix[i] = 1 } }
     let start = f.h.clone(); let young = laid.young.clone(); let mut form = form; let mut sv = Solver::new(n, base); let dt = 1.6; let mut risen = vec![0f32; n]; let mut prev = f.h.clone();
     for k in 0..steps { if k + 1 == steps && last { let p = P(f.h.as_mut_ptr()); let fx = &f.fix; par(n.div_ceil(4096), |z| for i in z * 4096..((z + 1) * 4096).min(n) { if fx[i] == 0 { p.slice(i, 1)[0] += s.lift(dir[i]) + young[i] } }); for i in 0..n { risen[i] += f.h[i] - prev[i] } } sv.route(nt, &f, k as u32 / 3); sv.gather(nt, &f); let old = f.h.clone(); sv.erode(nt, &mut f, if last && k + 1 == steps { 0.35 } else { dt }, 0.25, s.lid.roof, None); prev.copy_from_slice(&f.h); for i in 0..n { if f.fix[i] == 0 { let z = old[i].max(0.0) / s.lid.roof; risen[i] += dt * f.u[i] * (1.0 - z * z).max(0.0) } } }
