@@ -92,12 +92,15 @@ class RadioJets:
 
     def step(s): s.inlet(); return s.f.step()
     def head(s): m = np.nonzero((s.f.q[TR] > .02).any((0, 1)))[0]; return m.max() / s.f.nx if len(m) else 0.
-    def done(s, stop=None): return s.f.t > s.tmax if s.tmax else s.f.n % 20 == 0 and s.head() > (stop or .92)
+    def done(s, stop=None): return s.f.t > s.tmax if s.tmax else s.f.n % 20 == 0 and (s.head() > (stop or .92) or not s.tmax and s.side() > .05)  # ends before it leaves by a side
+    def side(s): t = s.f.q[TR]; return 0. if s.kind_tail else max(max(float(t[:, a].max()), float(t[a].max())) for a in (2, -3))
+    kind_tail = False
     def keep(s): q = s.f.q; return dict(rho=q[RHO], p=q[P], tr=q[TR], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ], u=q[U], v=q[V], w=q[W], yld=q[YLD], vref=s.v)
 
 
 class BentTail(RadioJets):
     """Two opposite jets from a galaxy that moves through hot gas: in its own frame a wind blows along +x. Source at (cx, middle)."""
+    kind_tail = True
     def __init__(s, n=256, seed=1, wind=1.4, v=22., rho=.04, rj=.55, length=60., wide=(.5, .5), cx=5., loss0=.0014, over=1.3, wob=.12, bj=.35, tilt=.25, gust=.45):
         g = s.g = np.random.default_rng(seed + 100); nx = n; ny, nz = [int(round(n * a / 16)) * 16 for a in wide]; dx = length / nx; f = s.f = Flow((nz, ny, nx), ns=3, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=3 * v, rhomin=1e-5, pmin=1e-4, cfl=.36); q = f.q; s.p = dict(rho=rho, bj=bj); s.v, s.rj, s.over, s.wind, s.cx, s.tilt = v, rj, over, wind, cx, tilt
         a = [noise3((nz, ny, nx), seed + 30 + i, kmin=1.6, slope=-4.2) for i in range(3)]; q[RHO] = np.exp(.15 * noise3((nz, ny, nx), seed + 9, kmin=2.)); q[P] = .6; q[U] = wind + .5 * gust * a[0]; q[V] = gust * a[1]; q[W] = gust * a[2]; B = [np.gradient(a[2], axis=1) - np.gradient(a[1], axis=0), np.gradient(a[0], axis=0) - np.gradient(a[2], axis=2), np.gradient(a[1], axis=2) - np.gradient(a[0], axis=1)]; rm = np.sqrt(sum((b * b).mean() for b in B))

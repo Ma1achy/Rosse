@@ -15,7 +15,7 @@ def one(kind, path, i):
     else:
         S = radio.load(path); S = S if kind == 'tail' else radio.join(S, S)
         t = np.radians(g.uniform(50, 88)); f = g.uniform(0, 6.28); view = [.17, .3, .94] if kind == 'tail' else [np.cos(t), np.sin(t) * np.cos(f), np.sin(t) * np.sin(f)]; v = np.concatenate([radio.light(S, view, 1.2, beam=.9 if kind == 'plume' else .97), np.zeros(S['p'].shape + (1,), np.float32)], -1); nz, ny, nx = v.shape[:3]; ext = (0, 0, 0)
-    a = g.uniform(-.35, .35); up = np.array([np.sin(a), .0, np.cos(a)]) if kind != 'tail' else np.array([np.sin(a), np.cos(a), 0.]); f = np.asarray(view) / np.linalg.norm(view); cam, half = flat([nx / 2, ny / 2, nz / 2], view, up, nx * (1. if kind == 'tail' else np.sqrt(1 - f[0]**2) * 1.02)); im = render(v, ext, cam, W, h, 1, .7, True, half)
+    a = g.uniform(-.35, .35); f = np.asarray(view) / np.linalg.norm(view); r = np.array([1., 0, 0]) - f[0] * f; r /= np.linalg.norm(r); up = np.cross(r, f) * np.cos(a) + r * np.sin(a); cam, half = flat([nx / 2, ny / 2, nz / 2], view, up, nx * (1. if kind == 'tail' else np.sqrt(1 - f[0]**2) * 1.02)); im = render(v, ext, cam, W, h, 1, .7, True, half)
     if kind == 'young': c = im[..., :1] * D.HA + im[..., 1:2] * D.S2 + im[..., 2:3] * D.O3; return D.glare(c * 1.3 / np.percentile(c.max(-1), 99.), reach=200) + yso.field(W, h, i)
     c = radio.colour(im); q = (nx / 2, h / 2); bg = D.sky(W, h, .9, i + 40, stars=900, faint=24, bright=13, gal=50000); bg = bg / np.percentile(bg.max(-1), 99.7) * .3
     if kind != 'tail': bg = bg + radio.host(W, h, (W / 2, h / 2), 22, .25)
