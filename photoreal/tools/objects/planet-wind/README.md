@@ -24,7 +24,7 @@ o.v; o.mean; o.gust; o.U10; o.ustar; o.z0; o.stab; o.depth; o.left; o.pool; o.se
 - **`left`** is the rms of the gusts finer than `texel`. Widen your own statistics by it instead of dropping it.
 - **Your own climate:** pass `new MapWeather(body, maps)` with east and north wind grids. The `planet-clouds` simulation can fill it.
 - **Bodies:** `earth`, `ocean`, `locked`, `mars`, `titan`, or any record with the same fields.
-- **Cost:** `mean` sums some 30 turning systems; a gust octave reads noise at most 8 times. Both are for making maps on a worker. The GPU reads the maps: globe at 128 texels a cube face, then nested 256 x 256 pages near the camera.
+- **Cost:** `mean` sums some 30 turning systems and 8 noise reads; a gust octave reads noise at most 8 times. Both are for making maps on a worker. The GPU reads the maps: globe at 128 texels a cube face, then nested 256 x 256 pages near the camera.
 
 ## What is exact and what is not
 
