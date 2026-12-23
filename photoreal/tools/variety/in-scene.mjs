@@ -1,7 +1,9 @@
 // The whole renderer in software WebGPU, flown up to one of the scene's own shells: proof that the galaxy's march draws it.
-//   NODE_PATH=$(npm root -g) node tools/variety/in-scene.mjs OUT.png s67109146 [distance in radii, 3] [pixels, 256] [seconds, 420]
+// OUT.f32: linear light, three planes of the camera's bands.
+//   NODE_PATH=$(npm root -g) node tools/variety/in-scene.mjs OUT.f32 s67109146 [distance in radii, 3] [pixels, 256] [seconds, 420]
 // In a working copy raise the 15000 ms start-up deadline in connect() (gpu/context.ts) first: see docs/cloud-render.md.
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { buildAndServe } from '../perf/lib.mjs';
@@ -18,7 +20,9 @@ try {
   await page.evaluate(({ eye, q, px }) => { const s = window.__galaxySession; s.setCameraMode('fly'); s.setCamera({ mode: 'fly', flyPos: eye, flyQuat: q, fovYDeg: 45, nearClip: 1e-7, width: px, height: px }); }, { eye, q: pop.quat, px: +px });
   const from = Date.now(); let state;
   do { await page.waitForTimeout(5000); state = await page.evaluate(() => { const t = window.__galaxySession.telemetry(); return { dust: t?.dustAccumulating, frame: t?.frame ?? t?.frameIndex }; }); } while (Date.now() - from < 1000 * +secs && (state.dust !== false || Date.now() - from < 60000));
-  const data = await page.evaluate(async () => { const r = await window.__galaxySession.readback({}); const s = atob(r.data ?? r.planar ?? ''), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); const f = new Float32Array(b.buffer); let bad = 0, sum = 0; for (const x of f) { if (!Number.isFinite(x)) bad++; else sum += x; } return { keys: Object.keys(r), n: f.length, bad, sum }; }).catch(e => ({ failed: String(e).slice(0, 300) }));
-  await page.screenshot({ path: out });
-  console.log(JSON.stringify({ id, radiusPc: pop.radiusPc, seconds: Math.round((Date.now() - from) / 1000), state, data, errors: [...new Set(errors)].slice(0, 8) }, null, 1));
+  console.log('settled', JSON.stringify({ seconds: Math.round((Date.now() - from) / 1000), state, errors: [...new Set(errors)].slice(0, 6) }));
+  const r = await page.evaluate(() => window.__galaxySession.readback({})), at = Object.entries(r).find(([, v]) => typeof v === 'string' && v.length > 1000);
+  const b = Buffer.from(at[1], 'base64'), f = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4); let bad = 0, sum = 0; for (const x of f) if (Number.isFinite(x)) sum += x; else bad++;
+  fs.writeFileSync(out, b);
+  console.log(JSON.stringify({ id, radiusPc: pop.radiusPc, shape: r.shape, floats: f.length, notFinite: bad, sum, errors: [...new Set(errors)].slice(0, 8) }));
 } finally { await browser.close(); await site.close(); }
