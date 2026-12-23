@@ -13,7 +13,7 @@
  */
 import { dustIrEmit3 } from './dust-ir';
 import { CLIPMAP_CELL } from '../generated/config';
-import { dustField, type DustFieldParams, type ShearFn } from '../physics/dust/field';
+import { dustField, dustPoint, type DustFieldParams, type ShearFn } from '../physics/dust/field';
 import { GAMER_DEFAULTS, type GamerParams } from '../physics/dust/gamer';
 import { VT_INTERIOR, VT_LEVEL_BIAS } from './lattice';
 import {
@@ -82,6 +82,9 @@ function f16Unpack(w: number): [number, number] {
 }
 
 // ------------------------------------------------------------ traversal (vt-traverse.wgsl)
+/** vt-sample.wgsl VT_CALM. */
+export const VT_CALM = .81;
+
 export class VtTwin {
   stats = vtStats();
   private loaded = -1;
@@ -211,7 +214,7 @@ export class VtTwin {
     this.sysRow = r;
     const [r0, r1, r2, r7] = [this.row(r), this.row(r + 1), this.row(r + 2), this.row(r + 7)];
     this.field = { topPeriod: r0[0], ratio: r0[1], shear: r0[2], vertical: r0[3], strength: r1[0], core: r1[1],
-      regime: 1, phase: [r2[0], r2[1], r2[2]] };
+      regime: 1, phase: [r2[0], r2[1], r2[2]], drive: [r1[2], r1[3]] };
     this.gamer = this.tree.gamer?.[s] ?? { ...GAMER_DEFAULTS, alpha: r7[0], decay: r7[2] };
     const cfg = this.row(r + 12);
     const node = (i: number) => this.row(r + 8 + (i >> 2))[i & 3]!;
@@ -511,14 +514,16 @@ export class VtTwin {
         const cav = this.cavity(s.node[k]!, pl);
         let phi = 1, detail = 1;
         if ((mask & VT_GAMER) && (mask & VT_DUST)) {
-          const pair = this.dustPair(pl, [fpl, Math.max(fpl, cav.wall)]);
+          const pair = this.dustPair(dustPoint(pl, d), [fpl, Math.max(fpl, cav.wall)]);
           phi = pair[0]; detail = pair[0] / Math.max(1e-3, pair[1]);
         }
         if (k === 0) x.phi = [mix(phi, detail, cav.blend), phi];
         if (mask & VT_DUST) {
           const kap = [gd.a[0] * VtTwin.sech2(d, h[0]), gd.a[1] * VtTwin.sech2(d, h[1]), gd.a[2] * VtTwin.sech2(d, h[2]), gd.a[3] * VtTwin.expp(d, h[3])];
           const layer = cav.blend > 0 ? VtTwin.solarLayer(cav, pl[2], hs.h[3]) : [0, 0, 0, 0];
-          kap.forEach((v, i) => { x.kappa[i] = x.kappa[i]! + (v * phi * (1 - cav.blend) + layer[i]! * detail) * cav.f * lw; });
+          const calm = [VT_CALM, 0, VT_CALM * Math.exp(-this.row(this.sysU(sys, VtSystemFloat.tables) + VtSysRow.misc2)[1] * gd.young), 0];
+          const of = (f: number, i: number) => mix(f, 1, calm[i]!);   // vt_phase_phi
+          kap.forEach((v, i) => { x.kappa[i] = x.kappa[i]! + (v * of(phi, i) * (1 - cav.blend) + layer[i]! * of(detail, i)) * cav.f * lw; });
           x.kappaClumped += gd.clumped * VtTwin.sech2(d, h[0]) * phi * (1 - cav.blend) * cav.f * lw;
           x.kappaHalo += haloC1 * this.haloProfile(pl) * this.haloInside(pl) * lw;  // the halo is outside the disc ISM the cavity evacuates
         }
@@ -613,7 +618,7 @@ export class VtTwin {
         const sBig = 1 / Math.sqrt(Math.min(...q.rows.map(r => dot(r as V3, r as V3))));
         const fp = (ray.fp0 + ray.fpRate * Math.max(ts, 0)) * lw;
         const fine = Math.max(fp, 0.02 * sBig), coarse = Math.max(fine, Math.min(2 * sBig, q.params[1]));
-        const pair = this.dustPair(pl, [fine, coarse]);
+        const pair = this.dustPair(dustPoint(pl, pl[2] - q.centre[2]!), [fine, coarse]);
         const detail = pair[0] / Math.max(pair[1], 1e-3);
         hits.push({ t: ts, tauV: q.params[0] * Math.hypot(...dl) * Math.exp(-0.5 * qq) / Math.sqrt(vv) * detail, jRec: 0, kind: VtPrimKind.CLOUD, prim: first + i });
       }

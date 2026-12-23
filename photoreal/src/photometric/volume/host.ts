@@ -25,10 +25,10 @@ import { VtTree } from './tree';
 import { GAS_PARAM_VEC4 } from '../physics/dust/gas-maps';
 import { localCavity } from '../subsystems/local-ism';
 import { SUN_POSITION } from '../milky-way';
-import type { VtPlace } from './placement';
+import { vtPose, type VtPlace } from './placement';
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
 import { clusterPrims } from './cluster';
-import { hiiScene, HII_TABLE_ROWS, VtHii } from './hii-gpu';
+import { hiiScene, HII_TABLE_ROWS, VtHii, type HiiScene } from './hii-gpu';
 import { reviveGas } from './revive';
 
 /**
@@ -103,7 +103,7 @@ function sceneContent(parts: { content: VtContent; R: number[]; s: number; c: V3
 }
 
 interface VtScene {
-  key: string;
+  key: string; hii: HiiScene;
   tree: VtTree; pool: VtPool; res: VtResidency; fill: VtFill; gas: VtGasMaps;
   content: VtContent[]; prims: VtPrimSource[][]; fillData: GPUBuffer; kpcPerUnit: number; lBol: number;
   lightRow: number; lightsFrozen: boolean; pendingLight: VtFillJob[]; primsAt: number; maxLevel: number;
@@ -283,7 +283,7 @@ export class VtHost {
       vtSystemComps(sysRows,comp,l=>gasRow+VT_GAS_BLOCK_ROWS*l);
       tables.set(sysRows,4*tableRow);
       tables.set(vtGasBlock(layer.params),4*(gasRow+VT_GAS_BLOCK_ROWS*i));
-      tree.addSystem({rotation:R,scale,translation:transform([0,0,0]),aabbLo:[-radius,-radius,-height],
+      tree.addSystem({...vtPose(place),aabbLo:[-radius,-radius,-height],
         aabbHi:[radius,radius,height],rootLevel,maxLevel,kpcPerUnit:k,tableRow,lightRow:lightRow+i*VT_LIGHT_ROWS});
       content.push(sceneContent([{content:parts[i]!.content,R:identity,c:[0,0,0],s:1}],{c:hc,r:hr,z:haloZ},single?VT_CONTENT_CAP:-1));
       const list:VtPrimSource[]=[];
@@ -300,7 +300,7 @@ export class VtHost {
         list.push({...q,centre:c,rows:q.rows!.map(r=>rotate(r).map(x=>x*scale)),params:[q.params![0]!*scale*scale,q.params![1]!,0,0],
           lo:c.map(x=>x-e) as V3,hi:c.map(x=>x+e) as V3});
       }
-      list.push(...hii.prims.filter(q => q.params![3] === i));
+      list.push(...hii.prims.filter((_, k) => hii.regions[k]!.system === i));
       prims.push(list);
       const rows=vtFillRows({ctx,ism:inp.ism,halo:{strength:vol[3]??0,centre:hc,agn:vol[39]??0,
         cone:[vol[24]??0,vol[25]??0,vol[26]??1,vol[27]??1],bound:hr},wisp:{frequency:.34,on:true}});
@@ -324,7 +324,7 @@ export class VtHost {
       }
     };
     return { key: inp.key, tree, pool, res, fill, gas, content, prims, fillData, kpcPerUnit: k, lBol: inp.lBol,
-      lightRow, lightsFrozen: false, pendingLight: [], primsAt: -1, maxLevel, commit };
+      hii, lightRow, lightsFrozen: false, pendingLight: [], primsAt: -1, maxLevel, commit };
   }
 
   private destroyScene(sc: VtScene) {
@@ -342,8 +342,9 @@ export class VtHost {
     r.set([vol[4] ?? 0, vol[5] ?? 0, vol[6] ?? 0, vol[0] ?? 0], 4);
     r.set([vol[8] ?? 0, vol[9] ?? 0, vol[10] ?? 0, VT_LIGHT_GROUPS], 8);
     r.set([DUST_ABS_BOL_OVER_V, dustIrFluxScale(this.scene?.kpcPerUnit ?? 1), DUST_Q_PAH_DEFAULT, dustOn > 0 ? 1 : 0], 12);
-    r.set([vol[2] ?? 0, 0, 0, 0], 16);
+    r.set([vol[2] ?? 0, this.scene?.hii.nearLight ?? 0, 0, 0], 16);
     r.set(this.gamerBounds, 20);
+    if (this.scene?.hii.regions.length) r.set([this.scene.hii.firstRow, this.scene.hii.regions.length, this.scene.hii.near, this.scene.hii.reach / (1000 * this.scene.kpcPerUnit)], 24);
     if (this.colours[0]) r.set(this.colours[0], 32);
     this.device.queue.writeBuffer(this.tables, 0, r as Float32Array<ArrayBuffer>);
   }

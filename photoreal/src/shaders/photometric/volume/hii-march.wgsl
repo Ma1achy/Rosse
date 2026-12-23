@@ -12,17 +12,22 @@
 //      from afar, V optical depth through its middle, before the field (all 0 but for one region of each complex),
 //      radius (pc) the region stays within
 //   6  crafted gas (crafted-march.wgsl): first row of its block (0: none), share of the swept gas left in the walls,
-//      share of the region's light left for the map
+//      share of the region's light left for the map, starlight on its dust (1e6 Lsun r; with the association's other stars)
 //   7  its high- and low-ion lines against the reference region of frame rows 8 and 10, share of photons left where
-//      O++ gives way to O+ (hii-clusters.ts, lineMix)
+//      O++ gives way to O+ in even gas, mean share of its gas in O++ (hii-clusters.ts, lineMix)
+//   8  star (system's local units), radius (pc) at which its light outside itself has gone
+//   9  pc per local unit, system, leaked photons the thin gas takes over the layer's own, times r^2 (pc^2),
+//      V optical depth of its wall before it has a map
 // Frame rows 8..11: band light of the three line groups and of the young stars, per 1e6 Lsun r.
 @group(1) @binding(24) var t_hii: texture_2d_array<f32>;
 
-const HII_ROWS: u32 = 8u;
+const HII_ROWS: u32 = 10u;
 const HII_COLOUR: u32 = 8u;
 const HII_MAX: u32 = 12u;
 // alphaB x (cm per pc)^3 / 1e49.
 const HII_RECOMB: f32 = 7.61e-7;
+// Share of the largest front radius from which light in open directions thins out (its light is in hii-clusters.ts, escaping).
+const HII_FADE: f32 = 0.35;
 // Below this radius in pixels a region is a Gaussian of the same light; the map is full at twice it.
 const HII_MIN_PX: f32 = 3.0;
 
@@ -96,15 +101,17 @@ fn hii_stir(row: u32, p: vec3f, px: f32) -> vec4f { // w: the eddies' own x, uni
   let r = length(p);
   return vec4f(s * (0.0877 * L * sqrt(L) * r / (r + 0.15 * R)), s.x);
 }
-// A map holds one radius a direction, so its own fine detail can only be bumps on a ball. The march reads it at this
-// angle (radians, to the nearest level) and takes what is finer from the gas itself, where it is: hii_shift.
-const HII_ANGLE: f32 = 0.16;
+// A map holds one radius a direction, so its own fine detail can only be bumps on a ball or rays from the star; read much
+// coarser than this it loses the torn sheets that shadows make. The march reads it at this angle (radians, to the nearest level) and takes what is finer from the gas itself, where it is: hii_shift.
+const HII_ANGLE: f32 = 0.028;
 fn hii_texel(row: u32) -> f32 { return 3.5449077 / vt_tables[row + 1u].z; }
 fn hii_base(row: u32) -> f32 { return round(max(log2(HII_ANGLE / hii_texel(row)), 0.0)); }
 fn hii_patch(row: u32) -> f32 { return hii_texel(row) * exp2(hii_base(row)); }
 // The gas field at the last sample over its mean on that patch, and vt_lag there.
 var<private> hii_x: f32 = 1.0;
 var<private> hii_lag: f32 = 0.0;
+// The dust pattern's mean over the step, for the region's own clouds.
+var<private> hii_dust: f32 = 1.0;
 // How far dense gas holds the front back and thin gas lets it on, pc: a clump x times as dense takes sqrt(x) ~ 1 + ln(x) / 2
 // times as long to cross as its surroundings, so the front there lags by that share of the clump's own size. lag: vt_lag, pc.
 fn hii_shift(k: HiiKnot, lag: f32) -> f32 {
@@ -182,16 +189,16 @@ fn hii_lines(row: u32, mix: vec3f) -> Light {
   let own = vt_tables[row + 7u];
   return l_nebula(0u) * (mix.x * own.x) + l_nebula(1u) * mix.y + l_nebula(2u) * (mix.z * own.y);
 }
-// Which lines shine at a share s of photons left: high-ion ones where the star's photons above 35 eV still reach, low-ion
-// ones past their edge. Each group's mean over s from 0 to 1 is 1, so a direction that uses all its photons gives the
-// region's own totals; one that leaks gives more high-ion and less low-ion light.
-fn hii_layers(row: u32, s: f32) -> vec3f {
-  let edge = vt_tables[row + 7u].z;
-  let w = 0.23 * edge;
-  let hi = 1.0 / (1.0 + exp((edge - s) / w));
-  let total = w * (log(1.0 + exp((1.0 - edge) / w)) - log(1.0 + exp(-edge / w)));
-  let l = 0.5 * edge;
-  return vec3f(hi / total, 1.0, exp(-s / l) / (l * (1.0 - exp(-1.0 / l))));
+// Which lines shine at a share s of the photons left, at rho of the front's radius, in gas x times as dense as around it.
+// High-ion ones need photons above 35 eV, many for each atom: thin gas near the star. Low-ion ones take the rest, and a
+// thin rim at the front. Each group's mean over a region's photons is 1 (hii-clusters.ts, highShare, meanHigh, RIM), so
+// the region keeps its own totals.
+fn hii_layers(row: u32, s: f32, rho: f32, x: f32) -> vec3f {
+  let own = vt_tables[row + 7u];
+  let r = pow(1.0 - own.z, 0.3333333) / max(rho, 0.05);
+  let u = s / own.z * r * r / max(x, 0.02);
+  let hi = u * u / (1.0 + u * u);
+  return vec3f(hi / own.w, 1.0, (1.0 - hi + 0.35 * exp(-s / 0.08)) / (1.028 - own.w));
 }
 
 // No front of a mapped region goes beyond this radius (pc; hii-build's cap with room for the stirring).
@@ -254,6 +261,13 @@ fn hii_begin(s: VtSpan, ray: VtRay) -> u32 {
   return hii_n;
 }
 
+// How far (ray t) from t to the next region on this span; 0 inside one.
+fn hii_ahead(t: f32) -> f32 {
+  var gap = 1e30;
+  for (var i = 0u; i < hii_n; i++) { if (t < hii_at[i].t1) { gap = min(gap, max(hii_at[i].t0 - t, 0.0)); } }
+  return gap;
+}
+
 // Longest step (ray t) from t that still follows the fronts; also sets hii_fp and hii_fine for the next gas sample.
 fn hii_limit(ray: VtRay, t: f32) -> f32 {
   var best = 1e30;
@@ -268,17 +282,21 @@ fn hii_limit(ray: VtRay, t: f32) -> f32 {
     let wait = max((*h).t0 - t, 0.0);
     if (r > (*h).lit) { best = min(best, wait + max(r - (*h).lit, 0.05 * (*h).lit) / (*h).scale); continue; }
     let per = (*h).scale / length(ray.d);
-    let tex = hii_texel((*h).row) * r;
     // The gas's detail folds the front this far either side of the map's.
     let fold = 1.5 * hii_patch((*h).row) * (*h).knot.front;
     let gap = select(0.0, max(abs((*h).knot.front - (*h).knot.r) - fold, 0.0), (*h).held);
     let px = (ray.fp0 + ray.fp_rate * max(t, 0.0)) * per;
-    // The gap is the one toward the star; a lobe beside the ray can be nearer, so no step passes a twentieth of the region.
-    let near = min(min(max(max(2.0 * px, 1.4 * tex), 0.3 * gap), 0.05 * (*h).lit), crf_limit(i, p, px));
+    // The gap is the one toward the star; a lobe beside the ray can be nearer, so no step passes a tenth of the region.
+    // Half as long where the front may be: detail under about a step is lost there.
+    let base = max(1.5 * px, select(0.7, 0.35, gap <= 0.0) * hii_patch((*h).row) * r);
+    let hollow = select(1e30, max(0.5 * abs((*h).knot.r - (*h).knot.w * (*h).knot.front), 0.12 * (*h).knot.w * (*h).knot.front), (*h).held && (*h).knot.w > 0.02);
+    let near = min(min(max(base, min(0.4 * gap, hollow)), 0.1 * (*h).lit), crf_limit(i, p, px));
     // Each ray has its own pace: steps in step with the next ray's would print contour lines on a grazed wall.
     best = min(best, wait + near * (0.7 + 0.6 * ray.jitter) / (*h).scale);
     // Finer detail than this is smaller than a step, and than the depth clumps shift the front by: it would be grain.
-    if (near / (*h).pc < least) { least = near / (*h).pc; hii_fine = 0.6 * least; }
+    // Far from a front the steps are long, but the dust there is the wider dust and keeps its own detail, as it does
+    // on both sides of the region's outer bound.
+    if (near / (*h).pc < least) { least = near / (*h).pc; hii_fine = 0.6 * min(near, base) / (*h).pc * (1.0 - smoothstep(0.5, 0.9, r / (*h).lit)); }
     hii_fp = max(hii_fp, 2.0 * hii_patch((*h).row) * r / (*h).pc);
   }
   return best;
@@ -316,18 +334,20 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     if (more.y > 0.0) {
       let pg = star - vt_tables[row + 4u].xyz;
       let gg2 = dot(pg, pg);
-      giant = vt_phi * more.x * max(exp(-4.5 * gg2 / (more.y * more.y)) - 0.011109, 0.0) / 0.988891;
+      giant = hii_dust * more.x * max(exp(-4.5 * gg2 / (more.y * more.y)) - 0.011109, 0.0) / 0.988891;
       clouds += part * giant;
     }
     let rs = length(star);
     if (rs > (*h).own) { (*h).held = false; continue; }
-    let window = 1.0 - smoothstep(0.85 * (*h).lit, (*h).lit, rs);
     let foot = (ray.fp0 + ray.fp_rate * max(t1, 0.0)) * (*h).scale / length(ray.d);
     if (!(*h).held) { (*h).knot = hii_knot(row, (*h).oc + t0 * (*h).dl, foot); }
     let A = (*h).knot;
     let B = hii_knot(row, p1, foot);
     (*h).knot = B;
     (*h).held = true;
+    // Where no wall stops the light it runs on into the disc's thin gas: hand it over a long way, not at a ball's surface.
+    let bound = 1.0 - smoothstep(0.85 * (*h).lit, (*h).lit, rs);
+    let window = bound * (1.0 - (1.0 - 0.5 * (A.closed + B.closed)) * smoothstep(HII_FADE, 1.0, 1.3 * rs / (*h).lit));
     let R = sqrt(A.front * B.front);
     let K = 0.5 * (A.k + B.k);
     let w = 0.5 * (A.w + B.w);
@@ -353,7 +373,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let cr = crf_step(i, row, (*h).oc + t0 * (*h).dl, p1, star, foot, R, K, w, V, 0.5 * (A.used + B.used), g.y * craft.z);
     // Gas far denser than the ionised gas at this distance is still neutral: globules, lanes and pillar heads inside the front.
     let pm = star - cloud.xyz;
-    let own_cloud = vt_phi * lum.x * exp(-0.5 * min(dot(pm, pm) / (cloud.w * cloud.w), 80.0));
+    let own_cloud = hii_dust * lum.x * exp(-0.5 * min(dot(pm, pm) / (cloud.w * cloud.w), 80.0));
     clouds += part * own_cloud;
     let here_n = (kd * length(ray.d) / (*h).scale + own_cloud + giant) / lum.y;
     let warm = sqrt(3.0 * g.y / (12.566371 * HII_RECOMB * max(rs * rs * rs, 1e-6)));
@@ -361,7 +381,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let ion = 1.0 / (1.0 + y * y * y * y);
     let glow = ion * cr.glow * window * max(glow0, 0.0) * J * vt_ion_clumps(vt_phi, vt_phi_fp * (*h).pc);
     if (cr.skin > 0.0) {
-      let L = hii_layers(row, cr.left);
+      let L = hii_layers(row, cr.left, 1.0, 3.0);
       o.add += hii_lines(row, L) * ((*h).show * window * lum.z * cr.skin * ds * per_world * per_world);
     }
     let small = crf_bodies(i, t1 * (*h).scale);
@@ -372,7 +392,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
       // Of all the star's photons in this direction. Where many leak, none of the gas is near the edge of ionisation
       // and the low-ion lines stay faint.
       let s = 1.0 - 0.5 * (A.used + B.used) * (1.0 - 0.5 * (hii_left(K, w, 1.0 - d0 / R, V) + hii_left(K, w, 1.0 - d1 / R, V)));
-      let L = hii_layers(row, s);
+      let L = hii_layers(row, s, rs / R, hii_x);
       let c = hii_lines(row, L);
       o.add += c * ((*h).show * lum.z * glow * ds * per_world * per_world);
     }
@@ -398,10 +418,74 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     // Gas past the front is taken as dense all the way as it is here.
     let through = nw * lum.y * W * (1.0 - exp(min(dm, 0.0) / W)) + max(-dm, 0.0) * (here / per_world * (1.0 - inside) + clouds / max(ds, 1e-20)) + cr.over * lum.y;
     let mu = dot(star / max(rs, 1e-6), -normalize((*h).dl));
-    flux += l_mul(l_phase(mu), l_attn(k3, through, 60.0)) * (cr.star * (*h).show * window * lum.w * per_world * per_world / (12.566371 * rm * rm));
+    let reach = l_mul(l_phase(mu), l_attn(k3, through, 60.0)) * (cr.star * (*h).show * bound * per_world * per_world / 12.566371);
+    // The gas's own line light falls on the cloud too, from a body as wide as the region.
+    flux += l_mul(reach, l_nebula(3u)) * (craft.w / (rm * rm)) + l_mul(reach, hii_lines(row, vec3f(1.0))) * (lum.z * g.y * g.z / (rs * rs + 0.5 * R * R));
   }
   o.keep *= open;
   o.dust = clouds * open + dense;
-  o.sca = l_mul(l_mul(flux, l_nebula(4u)), l_mul(k3, l_nebula(3u))) * (o.dust + kd * o.keep * (tb - ta) * length(ray.d));
+  o.sca = l_mul(flux, l_mul(k3, l_nebula(4u))) * (o.dust + kd * o.keep * (tb - ta) * length(ray.d));
   return o;
+}
+
+// ------------------------------------------------------------ light past a region's own bounds
+// The dust beyond hii_lit is the wider dust, lit through the light froxel: 1/r^2 from the star, dimmed by the region's
+// wall and the mean dust on the way, and tapered by (1 - r^2 / reach^2)^2 to nothing where the disc's own light takes
+// over. Inside, hii_step lights the dust; the two meet over the same few per cent of the radius.
+const HII_JOIN: f32 = 0.925;
+// Thin gas holds only so much ionised hydrogen: about this many times the layer's mean light [A].
+const HII_HALO_MAX: f32 = 20.0;
+fn hii_taper(s: f32, b2: f32, reach2: f32) -> f32 {
+  let b = sqrt(b2);
+  return atan(s / b) / b - 2.0 * s / reach2 + s * (b2 + s * s / 3.0) / (reach2 * reach2);
+}
+// Its integral over [s0, s1] of a line passing the star at b, where that is within sqrt(within2).
+fn hii_chord(s0: f32, s1: f32, b2: f32, within2: f32, reach2: f32) -> f32 {
+  if (within2 <= b2) { return 0.0; }
+  let c = sqrt(within2 - b2);
+  let x0 = clamp(s0, -c, c);
+  let x1 = clamp(s1, -c, c);
+  return select(0.0, hii_taper(x1, b2, reach2) - hii_taper(x0, b2, reach2), x1 > x0);
+}
+// xyz: light scattered to the viewer by a unit of dust in a froxel cell, over the bands' opacity and albedo; w: the thin
+// gas's ionising light over the layer's own. at: the cell's middle from the star, pc; d: pc per t; [t0, t1]: the cell's
+// depth from there; half: half its width, pc; kappa: V optical depth per pc; px: the region's radius in pixels.
+fn hii_shine(row: u32, at: vec3f, d: vec3f, t0: f32, t1: f32, half: f32, kappa: f32, px: f32, per_world: f32) -> vec4f {
+  let g = vt_tables[row];
+  let reach = vt_tables[row + 8u].w;
+  let speed = length(d);
+  let u = d / speed;
+  let along = dot(at, u);
+  let off = at - along * u;
+  let b2 = dot(off, off) + 0.25 * half * half + 1.0;
+  let r2 = reach * reach;
+  if (b2 >= r2) { return vec4f(0.0); }
+  let s0 = along + t0 * speed;
+  let s1 = along + t1 * speed;
+  let lit = HII_JOIN * hii_lit(row);
+  let c = sqrt(r2 - b2);
+  if (s0 >= c || s1 <= -c) { return vec4f(0.0); }
+  let all = max(hii_chord(s0, s1, b2, r2, r2) - hii_chord(s0, s1, b2, lit * lit, r2), 0.0) / (s1 - s0);
+  let soft = b2 + 0.25 * lit * lit;
+  let halo = max(hii_chord(s0, s1, soft, r2, r2), 0.0) / (s1 - s0);
+  let pos = off + 0.5 * (clamp(s0, -c, c) + clamp(s1, -c, c)) * u;
+  let r = max(length(pos), 1e-3);
+  // Which way the light gets out is the front map's to say; without one, the mean.
+  var wall = vt_tables[row + 9u].w;
+  var open = 1.0;
+  let cell = vt_tables[row + 1u];
+  let own = smoothstep(HII_MIN_PX, 2.0 * HII_MIN_PX, px);
+  if (cell.z > 0.0 && own > 0.0) {
+    let m = hii_level(cell, hii_oct(pos / r), u32(log2(cell.z / 16.0))).b;
+    let w = vt_tables[row + 6u].y * m.w * exp(m.y) * vt_tables[row + 3u].y / (1.0 + 2.0 * m.z + 2.0 * m.z * m.z);
+    wall = mix(wall, w, own);
+    open = mix(1.0, min((1.0 - m.w) / max(1.0 - g.z, 0.1), 4.0), own);
+  }
+  let k = vt_tables[0].xyz;
+  let lum = vt_tables[row + 3u];
+  let mix7 = vt_tables[row + 7u];
+  let lines = vt_tables[HII_COLOUR].xyz * mix7.x + vt_tables[HII_COLOUR + 1u].xyz + vt_tables[HII_COLOUR + 2u].xyz * mix7.y;
+  let light = vt_tables[HII_COLOUR + 3u].xyz * vt_tables[row + 6u].w + lines * (lum.z * g.y * g.z);
+  let through = b_attn(k, wall + kappa * max(r - lit, 0.0), 60.0) * b_phase(vt_tables[2].xyz, -dot(pos / r, u));
+  return vec4f(light * through * (all * per_world * per_world / 12.566371), halo * open * vt_tables[row + 9u].z);
 }

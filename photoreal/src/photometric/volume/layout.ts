@@ -63,7 +63,8 @@ export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4 } as const;
 /**
  * Float offsets of the VtPrim slots per kind (BRICKS 4.5). rows[c] sits at
  * 4 + 4c (xyz), params at 16, params2 at 20. Lengths are local units.
- * HII: params x its first row in vt_tables, y pc per local unit, z attach radius (local)
+ * HII: params x its first row in vt_tables, y pc per local unit, z attach radius (local), which the march's
+ *   tile sorting reads, w height of the disc's midplane there
  * CLUSTER (compact association with H II):
  *   rows[0..2] principal axes divided by their Gaussian sigma
  *   params  1/(2 pi sx sy sz), catalogue SED index, -, -
@@ -80,19 +81,19 @@ export const VtPrimSlot = {
  *   1 single-scattering albedo per band xyz, w multiple-scattering factor f_ms
  *   2 HG asymmetry g per band xyz, w light groups in use
  *   3 dust IR: band emission per unit absorbed power at U = 1 xyz, w U slope (log-log)
- *   4..7 reserved
+ *   4..7 reserved, but 4.y: starlight that dust near the H II regions scatters itself (nearLight); 6: the H II regions' first row and count (light_froxel, hii-light.wgsl)
  *   8..11 band light per 1e6 Lsun r of the H II line groups (high-ion, hydrogen + continuum, low-ion) and young stars
  */
 export const VT_FRAME_ROWS = 12;
 /** Rows of one H II region (hii-march.wgsl), after the gas blocks. */
-export const VT_HII_ROWS = 8;
+export const VT_HII_ROWS = 10;
 /**
  * System block (VT_SYSTEM_ROWS rows from VtSystem.tables.x):
  *   0..7   DustFieldParams (dust-field.wgsl, 8 vec4)
  *   8..11  shear backtrace angles (16 radial nodes in sqrt R)
  *   12     x winding, y shear radius scale, z kpc per local unit, w local units per world unit
  *   13     gas geometry: x rMin, y ln(rMax/rMin), z radial rows, w lifted scale height
- *   14     x DIG scale height, y j_rec unit (C1.zw decode), z root level, w content max level
+ *   14     x DIG scale height, y loss of calm warm gas per young-star weight (gas-maps.ts CALM_LOSS), z root level, w content max level
  *   15     halo dust: x in-plane semi-axis of its ellipsoid about the local origin (0 = unbounded), y plane and centre z (local),
  *          z scale height (local; 0 = no profile), w vertical semi-axis (vt_halo_inside, applied analytically)
  *   16     nebular state of the smooth remainder (per system, not per frame):

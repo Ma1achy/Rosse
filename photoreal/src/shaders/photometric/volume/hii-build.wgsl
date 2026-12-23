@@ -9,7 +9,7 @@ struct HiiJob {
   peak: f32, tau_h: f32, open_x: f32, level: u32,
   n: u32, sys: u32, row_words: u32, giant_peak: f32,
   giant: vec4f,                    // its complex's giant cloud: centre from the star, sigma (pc)
-  wide: f32, _pw: f32, _p0: f32, _p1: f32,
+  wide: f32, _pw: f32, spread: f32, _p1: f32,
 }
 @group(0) @binding(0) var<uniform> job: HiiJob;
 @group(0) @binding(1) var<storage, read_write> work: array<f32>;
@@ -24,7 +24,8 @@ const HB_RMIN: f32 = 0.05;
 const HB_A: f32 = 7.61e-7;         // alphaB pc^3 / 1e49
 const HB_CII: f32 = 11.659;        // pc / Myr
 const HB_FLASH: f32 = 3068.0;
-const HB_FILL: f32 = 0.9;
+const HB_FILL: f32 = 0.05;          // radians, never under HB_FILL_TEXELS
+const HB_FILL_TEXELS: f32 = 0.9;
 const HB_REACH: f32 = 2.6;
 const HB_WORK0: u32 = 49152u;      // 32 x 32 x 48
 
@@ -53,12 +54,13 @@ fn hb_gas(d: vec3f, r: f32, width: f32) -> f32 {
   let gh = vt_gas_direct_with_heights(job.sys, pl, fpl);
   let g = gh.gd;
   let h = gh.hs.h;
-  let disc = (g.a.x + g.clumped) * vt_sech2(g.d, h.x) + g.a.y * vt_sech2(g.d, h.y) + g.a.z * vt_sech2(g.d, h.z) + g.a.w * vt_expp(g.d, h.w);
+  let disc = vec4f(g.a.x * vt_sech2(g.d, h.x), g.a.y * vt_sech2(g.d, h.y), g.a.z * vt_sech2(g.d, h.z), g.a.w * vt_expp(g.d, h.w));
   let o = (d * r - job.cloud) / job.sigma;
   let b = d * r - job.giant.xyz;
   let bb = dot(b, b);
   let clouds = job.peak * exp(-0.5 * min(dot(o, o), 80.0)) + job.giant_peak * max(exp(-4.5 * bb / (job.wide * job.wide)) - 0.011109, 0.0) / 0.988891;
-  return vt_dust_field(vt_sys_row, pl, fpl) * (disc / job.pc + clouds) / job.tau_h;
+  let phi = vt_dust_field(vt_sys_row, dust_point(pl, g.d), fpl);
+  return ((dot(disc, vt_phase_phi(phi, g.calm)) + g.clumped * vt_sech2(g.d, h.x) * phi) / job.pc + phi * clouds) / job.tau_h;
 }
 fn hb_edge(s: u32, steps: u32) -> f32 { return HB_RMIN * exp(f32(s) / f32(steps) * log(job.r_max / HB_RMIN)); }
 fn hb_outflow(x: f32) -> f32 {
@@ -75,6 +77,11 @@ fn hb_ionised(n: f32) -> f32 {
   return 1.0 / (1.0 + (2.0 / 3.0 + a * b) * tau) + a * b * tau / (1.0 + b * tau);
 }
 
+// Width (pc) of the gas at r that decides how much light reaches the front, never under a map patch: a wide cone near the
+// stars that closes at the mean front (front.ts, lightCone).
+fn hb_width(patch_pc: f32, r: f32, mean_r: f32) -> f32 {
+  return max(patch_pc, max(mean_r - r, 0.0) * min(1.0, 0.3333333 + 2.0 * job.spread / max(mean_r, 1e-6)));
+}
 @compute @workgroup_size(8, 8)
 fn hb_sample(@builtin(global_invocation_id) id: vec3u) {
   vt_load(job.sys);
@@ -83,7 +90,7 @@ fn hb_sample(@builtin(global_invocation_id) id: vec3u) {
   let width = sqrt(12.566371 * hb_share(id.xy, HB_N));
   for (var s = 0u; s < HB_S; s++) {
     let r = sqrt(hb_edge(s, HB_S) * hb_edge(s + 1u, HB_S));
-    work[t * HB_S + s] = hb_gas(d, r, width * r);
+    work[t * HB_S + s] = hb_gas(d, r, hb_width(width * r, r, select(0.0, state[0].x, job.level > 0u)));
   }
 }
 
@@ -194,7 +201,7 @@ fn hb_march(@builtin(global_invocation_id) id: vec3u) {
     let e0 = hb_ring(s, near, outer);
     let e1 = hb_ring(s + 1u, near, outer);
     let r = sqrt(e0 * e1);
-    hb_advance(&q, hb_gas(d, r, width * r), e0, e1, c, mean_r, state[1].y, qh);
+    hb_advance(&q, hb_gas(d, r, hb_width(width * r, r, mean_r)), e0, e1, c, mean_r, state[1].y, qh);
   }
   var m = select(0.75, q.m1 / max(q.used, 1e-20) / q.r, q.used > 0.0);
   if (q.hit == 0u) {
@@ -220,10 +227,13 @@ fn hb_march(@builtin(global_invocation_id) id: vec3u) {
 fn hb_fill(@builtin(global_invocation_id) id: vec3u) {
   var sum = array<f32, 5>(0.0, 0.0, 0.0, 0.0, 0.0);
   var ws = 0.0;
-  for (var k = 0; k < 25; k++) {
-    let q = vec2i(k % 5, k / 5) - 2;
+  let fill = max(HB_FILL_TEXELS, HB_FILL * f32(job.n) / 3.5449077);
+  let wide = i32(min(ceil(2.0 * fill), 8.0));
+  let across = 2 * wide + 1;
+  for (var k = 0; k < across * across; k++) {
+    let q = vec2i(k % across, k / across) - wide;
     let o = hb_front(hb_wrap(vec2i(id.xy) + q, i32(job.n)));
-    let w = exp(-0.5 * f32(q.x * q.x + q.y * q.y) / (HB_FILL * HB_FILL));
+    let w = exp(-0.5 * f32(q.x * q.x + q.y * q.y) / (fill * fill));
     sum[0] += w * log(work[o]);
     sum[1] += w * work[o + 1u];
     sum[2] += w * work[o + 2u];

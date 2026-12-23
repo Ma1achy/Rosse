@@ -158,6 +158,7 @@ export function createSchema(session: RendererSession, actions: {
   section = 'Dust & gas';
   p('enableFractalDust', 'Dust structure');
   p('enableHiiNebulae', 'Emission nebulae');
+  p('craftedGas', 'Crafted pillars and globules', {help: 'Adds shaped dark pieces to the star-forming regions. Off, they show only what the dust itself gives.'});
   o('enableDust', 'Dust extinction');
   p('dust', 'Dust optical depth', {range: [0, 1.6, .02]});
   p('knots', 'Star formation', {range: fraction});
@@ -467,6 +468,8 @@ export function createSchema(session: RendererSession, actions: {
     read: () => obs.tonemapMode ?? 'device',
     write: v => { obs.tonemapMode = v === 'device' ? undefined : v as typeof obs.tonemapMode; },
     help: 'Instrument uses the fitted Ideal curve in SDR, ACES 2 in HDR and an astronomical stretch for surveys.'});
+  o('showAtRest','Show galaxy at rest',{visibleWhen:()=>!!obs.look,read:()=>!!obs.showAtRest,
+    help:'Colour this galaxy as someone beside it would see it. Background galaxies keep their redshift.'});
   o('halphaNarrowbandWeight','Hα weight',{help:'Contribution of narrowband hydrogen emission.',range:[0,5,.01],
     visibleWhen:()=>obs.surveyPreset==='hst_true_halpha',read:()=>obs.halphaNarrowbandWeight??0});
   o('luptonQ', 'Compression', {range: [1.5, 16, .25], visibleWhen: () => stretched() && (obs.tonemapMode === 'lupton_asinh' || (!obs.tonemapMode && instrument().presetId !== 'ideal_space')),
