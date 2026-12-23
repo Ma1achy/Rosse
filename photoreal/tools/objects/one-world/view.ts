@@ -29,6 +29,7 @@ export function discs(k: Kit, cam: Camera): Disc[] {
   put([0, 0, 0], s.radiusAu * M, d => { void d; const q = a0 * a0 / (Math.PI * s.radiusAu ** 2); return [q, q, q]; }, 'star');
   // radiance of a lit matt surface: albedo E / pi, with E falling as 1 / r^2 from the star
   for (const p of s.planets) if (p !== home) { const o = orbitAt(p.orbit, cam.t), e = (a0 / Math.hypot(...o)) ** 2; put(o, p.radius, () => p.tint.map(x => x * p.albedo * e / Math.PI) as V3, `planet ${p.index} ${p.kind}`); }
+  const near = cam.ground ?? true, hp = orbitAt(home.orbit, cam.t); if (!near) put(hp, home.radius, () => [0.29, 0.31, 0.37].map(x => x * 1.0 / Math.PI * 1.5) as V3, 'home planet');
   const h = orbitAt(home.orbit, cam.t), m = orbitAt(s.moon.orbit, cam.t); put([h[0] + m[0], h[1] + m[1], h[2] + m[2]], s.moon.radius, () => [1.04, 1, 0.94].map(x => x * s.moon.albedo / Math.PI) as V3, 'moon');
   return out;
 }
@@ -36,11 +37,11 @@ export function writeView(k: Kit, cam: Camera) {
   const p = k.place, s = p.system, g = p.galaxy, G = galaxyFrame(g), b = bodyFrame(s, cam.t), sky = skyAt(g, s, cam.t, k.regions[k.target]!.centre), L = lookAt(cam.fwd, cam.up);
   const turn = (v: V3) => unit(convertVector(v, b, G) as V3), f = turn(L.fwd), r = turn(L.right), eyeB = convert(cam.eye, b).offset, dist = Math.hypot(...eyeB), ground = cam.ground ?? dist < 400 * s.world.R;
   const shot: Shot = { name: cam.name, eye: cam.eye, fwd: f, right: r, up: cross(r, f), fov: cam.fov, size: cam.size, sub: cam.sub ?? 2, spp: cam.spp ?? 2, mag: cam.mag ?? 9, skip: s.star.id, list: cam.list, psf: cam.psf, fine: cam.fine };
-  const n = writeShot(g, k.tables, k.regions, shot, k.dir), D = discs(k, cam), moon = D[D.length - 1]!, u = unit(eyeB);
+  const n = writeShot(g, k.tables, k.regions, shot, k.dir), D = discs(k, { ...cam, ground }), moon = D[D.length - 1]!, u = unit(eyeB);
   // moonlight on the ground: the moon's lit share as a matt ball
   const phase = Math.acos(Math.max(-1, Math.min(1, -(moon.sun[0] * sky.sun[0] + moon.sun[1] * sky.sun[1] + moon.sun[2] * sky.sun[2])))); void phase;
   const cosPh = -(moon.dir[0] * moon.sun[0] + moon.dir[1] * moon.sun[1] + moon.dir[2] * moon.sun[2]), ph = Math.acos(Math.max(-1, Math.min(1, cosPh))), lit = 2 / 3 * s.moon.albedo * (Math.sin(ph) + (Math.PI - ph) * Math.cos(ph)) / Math.PI, lux = lit * moon.radius ** 2;
-  if (ground) writeFileSync(`${k.dir}/${cam.name}.json`, JSON.stringify({ out: `${k.dir}/${cam.name}`, world: { ...s.world, rain: undefined, zonal: undefined, plates: undefined, shift: undefined }, eye: eyeB, fwd: L.fwd, up: cam.up, fov: cam.fov, size: cam.size, spp: cam.spp ?? 4, sun: sky.sun, time: cam.t % 1e6, night: cam.night ?? 8e-9, airglow: cam.airglow ?? 5e-10, clouds: cam.clouds ?? true, clear: latlon(p.lat, p.lon), extra: lux > 1e-9 ? [{ dir: moon.dir, radius: moon.radius, lux, T: 4600 }] : [] }));
+  if (ground) writeFileSync(`${k.dir}/${cam.name}.json`, JSON.stringify({ out: `${k.dir}/${cam.name}`, world: { ...s.world, rain: undefined, zonal: undefined, plates: undefined, shift: undefined }, eye: eyeB, fwd: L.fwd, up: cam.up, fov: cam.fov, size: cam.size, spp: cam.spp ?? 4, sun: sky.sun, time: cam.t % 1e6, night: cam.night ?? 8e-9, airglow: cam.airglow ?? 3.5e-10, clouds: cam.clouds ?? true, clear: latlon(p.lat, p.lon), extra: lux > 1e-9 ? [{ dir: moon.dir, radius: moon.radius, lux, T: 4600 }] : [] }));
   writeFileSync(`${k.dir}/${cam.name}.discs.json`, JSON.stringify({ unit: homeLight(p), fwd: L.fwd, right: L.right, up: L.up, fov: cam.fov, size: cam.size, ground, discs: D, target: (() => { const v = k.regions[k.target]!.centre.map((x, i) => x - convert(cam.eye, G).offset[i]!) as V3, d = Math.hypot(...v), w = unit(convertVector(v, G, b) as V3); return { dir: w, pc: d * g.pc }; })(), up0: u, moonLux: lux }));
   return n;
 }

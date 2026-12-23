@@ -176,8 +176,9 @@ export class Patch {
     };
     switch (w.kind) {
       case 'earth': {
-        const land = landOf(w), g = ground(land, d, texel, MG), slope = len(g.g), sand = m[F.sand]!; h = g.h;
-        const inp = land.inputs(d);
+        // Making a map runs the same noise, which counts into `lost`: only this place's own share may stay.
+        const kept = lost.v, land = landOf(w), g = ground(land, d, texel, MG), slope = len(g.g), sand = m[F.sand]!; h = g.h;
+        const inp = land.inputs(d); lost.v = kept;
         if (h > 0) {
           const icy = smooth(2, 25, g.ice), sharp = (1 - 0.85 * sand) * (1 - icy), wet = g.water;
           h += gullies(p, d, g.g, Math.min(4.5 * g.dx, 260), texel, 1.2, s + 100, sharp * (1 - wet) * (1 + 0.9 * inp.arid)); lost.v += lostSlope;

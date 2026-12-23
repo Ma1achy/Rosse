@@ -5,7 +5,7 @@
  */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { type V3, Rand, cross, dot, len, mad, smooth, unit } from '../planet-surfaces/core.ts';
+import { type V3, Rand, cross, dot, len, mad, noise, smooth, unit } from '../planet-surfaces/core.ts';
 import { Scene, type View } from '../planet-surfaces/render.ts';
 import { CHANNELS } from '../planet-surfaces/height.ts';
 import { STORE, bake, type Page, type Surface } from '../planet-surfaces/pages.ts';
@@ -41,7 +41,9 @@ class Planet extends Scene {
   /** Nothing is painted behind the planet: the galaxy is. */
   behind(): void { /* composed later */ }
   /** The night of the journey is a clear one within 250 km of the site; the weather elsewhere is the planet's. */
-  cloud(d: V3, fp: number): number { const a = Math.acos(Math.min(1, dot(d, this.job.clear))) * this.w.R; return a < 1.2e5 ? 0 : super.cloud(d, fp) * smooth(1.2e5, 4.5e5, a); }
+  cloud(d: V3, fp: number): number { const a = Math.acos(Math.min(1, dot(d, this.job.clear))) * this.w.R; if (a > 2.2e6) return super.cloud(d, fp);
+    // cloud thins toward the site by losing its faintest parts first, along a ragged edge
+    const e = a + 3.2e5 * noise(d[0] * 13, d[1] * 13, d[2] * 13, 71) + 1.3e5 * noise(d[0] * 37, d[1] * 37, d[2] * 37, 72); if (a < 1e5) return 0; return Math.max(0, super.cloud(d, fp) - 5 * (1 - smooth(1.5e5, 1.5e6, e)) ** 2) * smooth(1e5, 2.5e5, a); }
   through(o: V3, d: V3, alpha: number, T: V3): void {
     T[0] = T[1] = T[2] = 1; if (this.air) { this.air.segment(o, d, 0, 1e12, this.v.sun, HZ, HT, 28, false); for (let b = 0; b < 3; b++) T[b] = (HT[PICK[b]![0]]! + HT[PICK[b]![1]]!) / 2; }
     if (!this.v.clouds) return; const R = this.w.R + 4500, b = dot(o, d), c = dot(o, o) - R * R, q = b * b - c; if (q <= 0) return; const s = Math.sqrt(q);
@@ -61,7 +63,7 @@ function strip(p: Planet, x0: number, x1: number, out: Float32Array): void {
       const a = (x + (s % g + 0.3 + 0.4 * rnd.u()) / g - W / 2) * k, b = (H / 2 - y - ((s / g | 0) + 0.3 + 0.4 * rnd.u()) / g) * k, d = unit([f[0] + a * r[0] + b * up[0], f[1] + a * r[1] + b * up[1], f[2] + a * r[2] + b * up[2]]), w = 1 / (g * g);
       if (far > 110e3) { const e = dot(v.eye, d), q = e * e - dot(v.eye, v.eye) + top * top; if (q <= 0 || e > 0) { out[o + 3]! += w; out[o + 4]! += w; out[o + 5]! += w; if (!s) out[o + 6] = -1; continue; } }
       const t = p.ray(v.eye, d, k, one, rnd), ag = p.air ? p.job.airglow * glow(p.w.R, v.eye, d, t) : 0; if (!s) out[o + 6] = t;
-      for (let j = 0; j < 3; j++) { let z = 0; for (let i = 0; i < n; i++) z += p.M[j * n + i]! * one[i]!; out[o + j]! += w * (Math.max(z, 0) + ag * [0.75, 1.15, 0.72][j]!); }
+      for (let j = 0; j < 3; j++) { let z = 0; for (let i = 0; i < n; i++) z += p.M[j * n + i]! * one[i]!; out[o + j]! += w * (Math.max(z, 0) + ag * [0.88, 1.06, 0.84][j]!); }
       if (t < 0) { p.through(v.eye, d, k, T); for (let j = 0; j < 3; j++) out[o + 3 + j]! += w * T[j]!; }
     }
   }

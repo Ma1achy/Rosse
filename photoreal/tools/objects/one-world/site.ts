@@ -13,7 +13,7 @@ export function altAz(u: V3, d: V3): [number, number] { const [e, n] = eastNorth
 /** Direction to the home star and to a galaxy point, in the turning body frame at time t. */
 export function skyAt(g: Galaxy, s: System, t: number, target: V3) {
   const b = bodyFrame(s, t), sun = convert(at(s.frame, [0, 0, 0]), b).offset;
-  const v = target.map((x, i) => x - s.star.at[i]!) as V3; void g;
+  const here = convert(at(b, [0, 0, 0]), s.frame.parent!).offset, v = target.map((x, i) => x - here[i]!) as V3; void g;
   const h = orbitAt(s.planets[s.home]!.orbit, t), m = orbitAt(s.moon.orbit, t), moon = convert(at(s.frame, [h[0] + m[0], h[1] + m[1], h[2] + m[2]]), b).offset;
   return { moon: unit(moon as V3), sun: unit(sun as V3), target: unit(convertVector(v, s.frame.parent!, b) as V3), frame: b };
 }
