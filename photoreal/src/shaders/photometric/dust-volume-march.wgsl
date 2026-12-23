@@ -112,10 +112,13 @@ fn dv_froxel(t: f32) -> Light {
   return l_froxel(vec3f(dv_fr_uv, w));
 }
 
-// Light of the last closed-form column (vt_col), read where its dust lies: a step
+// Light of the last closed-form column (vt_col). Its dust is lit where it lies: a step
 // is far longer than the sheet is thick, so any other point of it is lit differently.
-fn dv_col_light() -> Light {
+// The gas shines too, as in the marched steps: a step's method must not show.
+fn dv_col_light(stars_on: bool) -> Light {
   var j = l_zero();
+  if (stars_on) { j = vt_col.hii * gas_hii + vt_col.dig * gas_dig; }
+  if (obs.flux_cfg.w <= 0.0 && obs.counts_pad.z != 2u) { return j; }
   if (vt_col.disc > 0.0) { j += dv_froxel(vt_col.t_disc) * vt_col.disc; }
   if (vt_col.halo > 0.0) { j += dv_froxel(vt_col.t_halo) * vt_col.halo; }
   return j;
@@ -492,6 +495,10 @@ fn m_sheet_step(sys: u32, pl: vec3f, dl: vec3f, fpl: f32) -> f32 {
 // enough that a span this thin stays below the transparency limit.
 const DV_PHI_MAX: f32 = 8.0;
 const DV_TRANSPARENT: f32 = 1e-3;
+// A step whose disc cannot reach this column has only halo dust. Far below any
+// disc the picture shows: where a node face cuts the sheet the short piece has a
+// small column of its own, and leaving it out drew the face as a thin dark line.
+const DV_NO_DISC: f32 = 1e-9;
 
 // A shallow group keeps rays at similar disc latitudes together.
 // Match the march dispatch in DustVolume.encode.
@@ -596,8 +603,9 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
           let c = col.x + col.y + col.z + col.w;
           var glow = l_zero();
           if (stars_on) { glow = m_glow(&mhits, span.t1); }
-          if (c > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) {
-            m_interval(span.t0, span.t1, c * dust_on, dv_col_light() + glow, dv_col_t(span.t0), false);
+          let light = dv_col_light(stars_on);
+          if (c > 0.0 || l_any(light)) {
+            m_interval(span.t0, span.t1, c * dust_on, light + glow, dv_col_t(span.t0), false);
           } else if (l_any(glow)) {
             m_interval(span.t0, span.t1, 0.0, glow, 0.5 * (span.t0 + span.t1), true);
           }
@@ -1360,12 +1368,9 @@ fn ks_span_can_bound(span: VtSpan, ray: VtRay, d_len: f32) -> bool {
 }
 
 fn ks_emit_block(tile_wg: u32, li: u32, g: KsGeom, span: VtSpan, ray: VtRay, ta: f32, tb: f32, pure_halo: bool, dust_on: f32) {
-  let bc = vt_block_column_dense(span, ray, ta, tb, pure_halo, g.stars_on);
-  let c = bc.x;
-  var add = l_zero();
-  if (g.stars_on) { add = bc.y * gas_hii + bc.z * gas_dig; }
+  let c = vt_block_column_dense(span, ray, ta, tb, pure_halo);
+  let add = dv_col_light(g.stars_on);
   let tm = dv_col_t(ta + g.jit_x * (tb - ta));
-  if (c > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) { add += dv_col_light(); }
   if (c > 0.0 || l_any(add)) {
     let dtau = c * dust_on;
     if (m_cursor < min(ta, m_far)) {
@@ -1772,19 +1777,20 @@ fn ks_light(
         if (n0 == 0u) { continue; }
         if (n0 <= 8u) {
           steps += n0;
-          let ph0 = b0.tau_disc * d_scale < 1e-5 && (!g.stars_on || b0.neb_max < 1e-6);
+          let ph0 = b0.tau_disc * d_scale < DV_NO_DISC && (!g.stars_on || b0.neb_max < DV_NO_DISC);
           ks_emit_blocks(wg_id.x, li, g, span, ray, span.t0, span.t1, n0, ph0, dust_on);
           continue;
         }
       }
       steps += 1u;
       let c = vt_sheet_column_dense1(span.sys[0], span.node[0], g.eye, g.dir, g.fp0, g.fp_rate, span.t0, span.t1, g.jit_x);
-      if (c > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) {
+      let light = dv_col_light(g.stars_on);
+      if (c > 0.0 || l_any(light)) {
         if (m_cursor < min(span.t1, m_far)) {
           m_emis += ks_star_gap_outer(g.eye, g.dir, g.d_len, m_cursor, min(span.t1, m_far), m_tau, g.jit_x);
           m_cursor = min(span.t1, m_far);
         }
-        ks_interval(wg_id.x, li, span.t0, span.t1, c * dust_on, dv_col_light(), dv_col_t(span.t0));
+        ks_interval(wg_id.x, li, span.t0, span.t1, c * dust_on, light, dv_col_t(span.t0));
       }
     }
   } else if (m_cursor >= m_far) {
@@ -1875,12 +1881,13 @@ fn ks_dense1(
       if (owner != VT_NO_SLOT && kmax * len * g.d_len * k_hi * DV_PHI_MAX * max(dust_on, 1.0) < DV_TRANSPARENT) {
         steps += 1u;
         let c = vt_sheet_column_dense1(sys, c_node, g.eye, g.dir, g.fp0, g.fp_rate, s_t0, s_t1, g.jit_x);
-        if (c > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) {
+        let light = dv_col_light(g.stars_on);
+        if (c > 0.0 || l_any(light)) {
           if (m_cursor < min(s_t1, m_far)) {
             m_emis += ks_star_gap_outer(g.eye, g.dir, g.d_len, m_cursor, min(s_t1, m_far), m_tau, g.jit_x);
             m_cursor = min(s_t1, m_far);
           }
-          ks_interval(wg_id.x, li, s_t0, s_t1, c * dust_on, dv_col_light(), dv_col_t(s_t0));
+          ks_interval(wg_id.x, li, s_t0, s_t1, c * dust_on, light, dv_col_t(s_t0));
         }
         continue;
       }
@@ -1985,12 +1992,13 @@ fn ks_denseN(
         span.kappa_max * len * g.d_len * k_hi * DV_PHI_MAX * max(dust_on, 1.0) < DV_TRANSPARENT) {
       steps += 1u;
       let c = vt_sheet_column_dense1(span.sys[0], span.node[0], g.eye, g.dir, g.fp0, g.fp_rate, span.t0, span.t1, g.jit_x);
-      if (c > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) {
+      let light = dv_col_light(g.stars_on);
+      if (c > 0.0 || l_any(light)) {
         if (m_cursor < min(span.t1, m_far)) {
           m_emis += ks_star_gap_outer(g.eye, g.dir, g.d_len, m_cursor, min(span.t1, m_far), m_tau, g.jit_x);
           m_cursor = min(span.t1, m_far);
         }
-        ks_interval(wg_id.x, li, span.t0, span.t1, c * dust_on, dv_col_light(), dv_col_t(span.t0));
+        ks_interval(wg_id.x, li, span.t0, span.t1, c * dust_on, light, dv_col_t(span.t0));
       }
       continue;
     }
@@ -2107,12 +2115,13 @@ fn ks_prim(
       let c = col.x + col.y + col.z + col.w;
       var glow = l_zero();
       if (g.stars_on) { glow = m_glow(&mhits, span.t1); }
-      if (c > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) {
+      let light = dv_col_light(g.stars_on);
+      if (c > 0.0 || l_any(light)) {
         if (m_cursor < min(span.t1, m_far)) {
           m_emis += star_gap(g.eye, g.dir, g.d_len, m_cursor, min(span.t1, m_far), m_tau, g.jit_x);
           m_cursor = min(span.t1, m_far);
         }
-        ks_interval(wg_id.x, li, span.t0, span.t1, c * dust_on, dv_col_light() + glow, dv_col_t(span.t0));
+        ks_interval(wg_id.x, li, span.t0, span.t1, c * dust_on, light + glow, dv_col_t(span.t0));
       } else if (l_any(glow)) {
         ks_interval(wg_id.x, li, span.t0, span.t1, 0.0, glow, 0.5 * (span.t0 + span.t1));
       }

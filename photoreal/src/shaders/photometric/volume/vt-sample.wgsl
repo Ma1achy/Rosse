@@ -1181,9 +1181,10 @@ fn vt_halo_at(sys: u32, za: f32, zb: f32, jitter: f32) -> f32 {
 }
 // Where the last column's dust lies (private, not part of the contract), for the
 // light it scatters: ray t of the disc's and of the halo's, and their columns.
-struct VtColumnAt { t_disc: f32, t_halo: f32, disc: f32, halo: f32 }
+// hii and dig: the gas's own light over the same step (vt_sample's neb.xy, integrated).
+struct VtColumnAt { t_disc: f32, t_halo: f32, disc: f32, halo: f32, hii: f32, dig: f32 }
 var<private> vt_col: VtColumnAt;
-fn vt_col_begin() { vt_col = VtColumnAt(0.0, 0.0, 0.0, 0.0); }
+fn vt_col_begin() { vt_col = VtColumnAt(0.0, 0.0, 0.0, 0.0, 0.0, 0.0); }
 // Adds one system's share; the points of overlapping systems average by column.
 fn vt_col_disc(t: f32, c: f32) {
   if (c <= 0.0) { return; }
@@ -1194,6 +1195,48 @@ fn vt_col_halo(t: f32, c: f32) {
   if (c <= 0.0) { return; }
   vt_col.halo += c;
   vt_col.t_halo += (t - vt_col.t_halo) * (c / vt_col.halo);
+}
+
+// One system's disc over a step from pa to pb (local, length len): the smooth
+// column per phase (x H2 with its clumped part, y cold, z warm, w lifted) in
+// closed form. Its gas light goes to vt_col. No cavity, no solar layer.
+struct VtDiscColumn { hs: VtHeights, tau: vec4f, s: f32 }
+fn vt_disc_column(sys: u32, pa: vec3f, pb: vec3f, len: f32, fpl: f32, jitter: f32) -> VtDiscColumn {
+  let da = vt_sheet_d(sys, pa, fpl);
+  let db = vt_sheet_d(sys, pb, fpl);
+  let sh = vt_sheet_at(pa, pb, da, db, jitter);
+  let gm = vt_gas_direct(sys, mix(pa, pb, sh.s), fpl);
+  let h = sh.hs.h;
+  let dd = db - da;
+  let dm = 0.5 * (da + db);
+  var f: vec4f;
+  // Differences of the cumulative profiles lose f32 precision when the
+  // step crosses a small fraction of a layer: Simpson's rule there.
+  if (abs(dd) > 0.05 * min(h.x, min(h.y, min(h.z, h.w)))) {
+    f = vec4f(vt_sech2_cdf_diff(da, db, h.x), vt_sech2_cdf_diff(da, db, h.y),
+              vt_sech2_cdf_diff(da, db, h.z), vt_exp_cdf_diff(da, db, h.w)) * (len / dd);
+  } else {
+    let fa = vec4f(vt_sech2(da, h.x), vt_sech2(da, h.y), vt_sech2(da, h.z), vt_expp(da, h.w));
+    let fm = vec4f(vt_sech2(dm, h.x), vt_sech2(dm, h.y), vt_sech2(dm, h.z), vt_expp(dm, h.w));
+    let fb = vec4f(vt_sech2(db, h.x), vt_sech2(db, h.y), vt_sech2(db, h.z), vt_expp(db, h.w));
+    f = (fa + 4.0 * fm + fb) * (len / 6.0);
+  }
+  if (gm.young > 0.0) {
+    let lw = vt_local_per_world(sys);
+    let k = gm.young * lw * lw;
+    if (abs(dd) > 0.05 * h.x) {
+      vt_col.hii += k * max((vt_gauss_cdf(db, h.x) - vt_gauss_cdf(da, h.x)) * (len / dd), 0.0);
+    } else {
+      vt_col.hii += k * (vt_gauss(da, h.x) + 4.0 * vt_gauss(dm, h.x) + vt_gauss(db, h.x)) * (len / 6.0);
+    }
+    let hd = sh.hs.dig;
+    if (abs(dd) > 0.05 * hd) {
+      vt_col.dig += k * vt_exp_cdf_diff(da, db, hd) * (len / dd);
+    } else {
+      vt_col.dig += k * (vt_expp(da, hd) + 4.0 * vt_expp(dm, hd) + vt_expp(db, hd)) * (len / 6.0);
+    }
+  }
+  return VtDiscColumn(sh.hs, gm.a * f + vec4f(gm.clumped * f.x, 0.0, 0.0, 0.0), sh.s);
 }
 
 // Exact smooth-mean column (tau_V) per phase over [ta, tb] inside span s:
@@ -1215,30 +1258,11 @@ fn vt_sheet_column(s: VtSpan, ray: VtRay, ta: f32, tb: f32) -> vec4f {
     let lv = i32(floor(vt_level(fpl, sys)));
     let pa = ol + dl * ta;
     let pb = ol + dl * tb;
-    let da = vt_sheet_d(sys, pa, fpl);
-    let db = vt_sheet_d(sys, pb, fpl);
-    let sh = vt_sheet_at(pa, pb, da, db, ray.jitter);
-    let gm = vt_gas_direct(sys, mix(pa, pb, sh.s), fpl);
     let len = (tb - ta) * length(dl);  // local length
-    let hs = sh.hs;
-    let h = hs.h;
+    let dc = vt_disc_column(sys, pa, pb, len, fpl, ray.jitter);
+    let hs = dc.hs;
     let cv = vt_cavity(s.node[k], pm);
     let cav = cv.f;
-    let dd = db - da;
-    var f: vec4f;
-    // Differences of the cumulative profiles lose f32 precision when the
-    // step crosses a small fraction of a layer: Simpson's rule there.
-    if (abs(dd) > 0.05 * min(h.x, min(h.y, min(h.z, h.w)))) {
-      let r = len / abs(dd);
-      f = vec4f(vt_sech2_cdf_diff(da, db, h.x), vt_sech2_cdf_diff(da, db, h.y),
-                vt_sech2_cdf_diff(da, db, h.z), vt_exp_cdf_diff(da, db, h.w)) * sign(dd) * r;
-    } else {
-      let d = 0.5 * (da + db);
-      let fa = vec4f(vt_sech2(da, h.x), vt_sech2(da, h.y), vt_sech2(da, h.z), vt_expp(da, h.w));
-      let fm = vec4f(vt_sech2(d, h.x), vt_sech2(d, h.y), vt_sech2(d, h.z), vt_expp(d, h.w));
-      let fb = vec4f(vt_sech2(db, h.x), vt_sech2(db, h.y), vt_sech2(db, h.z), vt_expp(db, h.w));
-      f = (fa + 4.0 * fm + fb) * (len / 6.0);
-    }
     // The halo over the part of the step inside its ellipsoid (Simpson there).
     let hc = vt_halo_chord(sys, ol, dl);
     let ha = max(ta, hc.x);
@@ -1258,8 +1282,8 @@ fn vt_sheet_column(s: VtSpan, ray: VtRay, ta: f32, tb: f32) -> vec4f {
     if (cv.blend > 0.0) {
       lay = (vt_solar_layer(cv, (ol + dl * ta).z, hs.h.w) + 4.0 * vt_solar_layer(cv, pm.z, hs.h.w) + vt_solar_layer(cv, (ol + dl * tb).z, hs.h.w)) * (len / 6.0);
     }
-    let disc = ((gm.a * f + vec4f(gm.clumped * f.x, 0.0, 0.0, 0.0)) * (1.0 - cv.blend) + lay) * cav;
-    vt_col_disc(mix(ta, tb, sh.s), disc.x + disc.y + disc.z + disc.w);
+    let disc = (dc.tau * (1.0 - cv.blend) + lay) * cav;
+    vt_col_disc(mix(ta, tb, dc.s), disc.x + disc.y + disc.z + disc.w);
     col += disc + vec4f(0.0, 0.0, 0.0, halo);
   }
   return col;
@@ -1278,25 +1302,8 @@ fn vt_sheet_column_dense1(sys: u32, snode: u32, ray_o: vec3f, ray_d: vec3f, fp0:
   let lv = i32(floor(vt_level(fpl, sys)));
   let pa = ol + dl * ta;
   let pb = ol + dl * tb;
-  let da = vt_sheet_d(sys, pa, fpl);
-  let db = vt_sheet_d(sys, pb, fpl);
-  let sh = vt_sheet_at(pa, pb, da, db, jitter);
-  let gm = vt_gas_direct(sys, mix(pa, pb, sh.s), fpl);
   let len = (tb - ta) * length(dl);
-  let h = sh.hs.h;
-  let dd = db - da;
-  var f: vec4f;
-  if (abs(dd) > 0.05 * min(h.x, min(h.y, min(h.z, h.w)))) {
-    let r = len / abs(dd);
-    f = vec4f(vt_sech2_cdf_diff(da, db, h.x), vt_sech2_cdf_diff(da, db, h.y),
-              vt_sech2_cdf_diff(da, db, h.z), vt_exp_cdf_diff(da, db, h.w)) * sign(dd) * r;
-  } else {
-    let d = 0.5 * (da + db);
-    let fa = vec4f(vt_sech2(da, h.x), vt_sech2(da, h.y), vt_sech2(da, h.z), vt_expp(da, h.w));
-    let fm = vec4f(vt_sech2(d, h.x), vt_sech2(d, h.y), vt_sech2(d, h.z), vt_expp(d, h.w));
-    let fb = vec4f(vt_sech2(db, h.x), vt_sech2(db, h.y), vt_sech2(db, h.z), vt_expp(db, h.w));
-    f = (fa + 4.0 * fm + fb) * (len / 6.0);
-  }
+  let dc = vt_disc_column(sys, pa, pb, len, fpl, jitter);
   let hc = vt_halo_chord(sys, ol, dl);
   let ha = max(ta, hc.x);
   let hb = min(tb, hc.y);
@@ -1308,7 +1315,7 @@ fn vt_sheet_column_dense1(sys: u32, snode: u32, ray_o: vec3f, ray_d: vec3f, fp0:
     let n = vt_locate(sys, snode, ph, lv);
     if (n != VT_NONE) { vt_col_halo(th, vt_fetch_dust(n, ph) * vt_halo_mean_exp(sys, za, zb) * (hb - ha) * length(dl)); }
   }
-  vt_col_disc(mix(ta, tb, sh.s), dot(gm.a, f) + gm.clumped * f.x);
+  vt_col_disc(mix(ta, tb, dc.s), dc.tau.x + dc.tau.y + dc.tau.z + dc.tau.w);
   return vt_col.disc + vt_col.halo;
 }
 
@@ -1357,12 +1364,10 @@ fn vt_halo_mean_exp(sys: u32, za_loc: f32, zb_loc: f32) -> f32 {
 }
 
 // Prim-free homogeneous block column integrator for a certified sub-span [ta, tb].
-// Returns vec3f(tau_V, neb_hii_col, neb_dig_col). Uses r16float halo-only C1 directly
+// Returns tau_V (its light: vt_col). Uses r16float halo-only C1 directly
 // without u_dust_field or vt_cavity.
-fn vt_block_column_dense(s: VtSpan, ray: VtRay, ta: f32, tb: f32, pure_halo: bool, want_neb: bool) -> vec3f {
+fn vt_block_column_dense(s: VtSpan, ray: VtRay, ta: f32, tb: f32, pure_halo: bool) -> f32 {
   vt_col_begin();
-  var nhii = 0.0;
-  var ndig = 0.0;
   for (var k = 0u; k < s.n; k++) {
     let sys = s.sys[k];
     vt_sys_row = vt_systems[sys].tables.x;
@@ -1406,41 +1411,8 @@ fn vt_block_column_dense(s: VtSpan, ray: VtRay, ta: f32, tb: f32, pure_halo: boo
       vt_col_halo(th, c1x * vt_halo_mean_exp(sys, za, zb) * (hb - ha) * dl_len);
     }
     if (pure_halo) { continue; }
-    let pa = ol + dl * ta;
-    let pb = ol + dl * tb;
-    let da = vt_sheet_d(sys, pa, fpl);
-    let db = vt_sheet_d(sys, pb, fpl);
-    let sh = vt_sheet_at(pa, pb, da, db, ray.jitter);
-    let gm = vt_gas_direct(sys, mix(pa, pb, sh.s), fpl);
-    let hs = sh.hs;
-    let h = hs.h;
-    let dd = db - da;
-    var f: vec4f;
-    if (abs(dd) > 0.05 * min(h.x, min(h.y, min(h.z, h.w)))) {
-      let r = len / abs(dd);
-      f = vec4f(vt_sech2_cdf_diff(da, db, h.x), vt_sech2_cdf_diff(da, db, h.y),
-                vt_sech2_cdf_diff(da, db, h.z), vt_exp_cdf_diff(da, db, h.w)) * sign(dd) * r;
-    } else {
-      let d = 0.5 * (da + db);
-      let fa = vec4f(vt_sech2(da, h.x), vt_sech2(da, h.y), vt_sech2(da, h.z), vt_expp(da, h.w));
-      let fm = vec4f(vt_sech2(d, h.x), vt_sech2(d, h.y), vt_sech2(d, h.z), vt_expp(d, h.w));
-      let fb = vec4f(vt_sech2(db, h.x), vt_sech2(db, h.y), vt_sech2(db, h.z), vt_expp(db, h.w));
-      f = (fa + 4.0 * fm + fb) * (len / 6.0);
-    }
-    vt_col_disc(mix(ta, tb, sh.s), dot(gm.a, f) + gm.clumped * f.x);
-    if (want_neb && gm.young > 0.0) {
-      let l2 = lw * lw;
-      let dm = 0.5 * (da + db);
-      let fg = (vt_gauss(da, h.x) + 4.0 * vt_gauss(dm, h.x) + vt_gauss(db, h.x)) * (len / 6.0);
-      var fd: f32;
-      if (abs(dd) > 0.05 * hs.dig) {
-        fd = vt_exp_cdf_diff(da, db, hs.dig) * sign(dd) * (len / abs(dd));
-      } else {
-        fd = (vt_expp(da, hs.dig) + 4.0 * vt_expp(dm, hs.dig) + vt_expp(db, hs.dig)) * (len / 6.0);
-      }
-      nhii += gm.young * fg * l2;
-      ndig += gm.young * fd * l2;
-    }
+    let dc = vt_disc_column(sys, ol + dl * ta, ol + dl * tb, len, fpl, ray.jitter);
+    vt_col_disc(mix(ta, tb, dc.s), dc.tau.x + dc.tau.y + dc.tau.z + dc.tau.w);
   }
-  return vec3f(vt_col.disc + vt_col.halo, nhii, ndig);
+  return vt_col.disc + vt_col.halo;
 }

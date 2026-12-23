@@ -6,6 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { WgslExec, WgslParser } from 'wgsl_reflect/wgsl_reflect.module.js';
 import { buildFixture } from './vt-fixture';
 import { samplerSource } from './vt-sampler-source';
+import march from '../../src/shaders/photometric/dust-volume-march.wgsl?raw';
 
 const fx = buildFixture();
 const at = fx.twin.atlas;
@@ -15,7 +16,7 @@ const source = samplerSource([at.c0.dims, at.c1.dims, at.c2.dims, at.l0.dims, at
   let n = max(1.0, floor(64.0 / exp2(f32(lod))));
   let r = 0.01 * exp((f32(i.x) + 0.5) / n * log(400.0));
   if (layer % 2u == 0u) { return vec4f(1.0, 0.6, 0.9, 0.25) * exp(-r / 0.4); }
-  return vec4f(0.0, 0.0, 0.0, 0.2 * exp(-r / 0.4));
+  return vec4f(0.0, 0.0, exp(-r / 0.4), 0.2 * exp(-r / 0.4));
 }`);
 
 const JITTERS = 16;
@@ -78,14 +79,28 @@ const even = Array.from({ length: 33 }, (_, i) => i / 32);
 const cutSets = [even, [0, 1], [0, 0.5, 1], [0, 0.47, 1], [0, 0.2, 1], [0, 0.45, 0.8, 1]];
 
 describe('closed-form columns do not see node faces', () => {
-  test.each([
+  test.each<[string, string, number?]>([
     ['vt_sheet_column', 'let c = vt_sheet_column(s, ray, ta, tb); tau += c.x + c.y + c.z + c.w;'],
-    ['vt_block_column_dense', 'tau += vt_block_column_dense(s, ray, ta, tb, false, false).x;'],
+    ['vt_block_column_dense', `tau += vt_block_column_dense(s, ray, ta, tb, false${/want_neb/.test(source) ? ', false).x' : ')'};`],
     ['vt_sheet_column_dense1', `tau += vt_sheet_column_dense1(0u, s.node[0], ray.o, ray.d, ray.fp0, ray.fp_rate, ta, tb${/fn vt_sheet_column_dense1\([^)]*jitter/.test(source) ? ', ray.jitter' : ''});`],
-  ])('%s', (_name, call) => {
+    // The gas's own light over the same steps (the march's thin steps left it out).
+    ['H II light', 'vt_block_column_dense(s, ray, ta, tb, false); tau += vt_col.hii;'],
+    ['diffuse gas light', 'vt_block_column_dense(s, ray, ta, tb, false); tau += vt_col.dig;', 0.05],  // thicker than the layer its reading point is drawn from
+  ])('%s', (_name, call, tolerance = 0.03) => {
     columns(call, rays, cutSets).forEach(([truth, ...cut], i) => {
       expect(truth).toBeGreaterThan(0);
-      cut.forEach((c, k) => expect(Math.abs(c / truth! - 1), `ray ${i} cuts ${cutSets[k + 1]}: ${c} against ${truth}`).toBeLessThan(0.03));
+      cut.forEach((c, k) => expect(Math.abs(c / truth! - 1), `ray ${i} cuts ${cutSets[k + 1]}: ${c} against ${truth}`).toBeLessThan(tolerance));
     });
+  });
+
+  test('no piece of a visible disc is taken for bare halo', () => {
+    // The bound under which the march's certified steps skip the disc.
+    const skip = Number(/const DV_NO_DISC: f32 = ([\d.e-]+);/.exec(march)?.[1] ?? /tau_disc \* d_scale < ([\d.e-]+)/.exec(march)![1]);
+    // A faint outer disc (column 1e-4) cut by a face at height z: what is left of it.
+    const h = 0.03, rate = 1.813799364 / h, share = (z: number) => 1 / (1 + Math.exp(rate * z));
+    for (let z = -0.3; z <= 0.3; z += 0.005) {
+      const kept = [share(z), 1 - share(z)].map(x => 1e-4 * x).filter(c => c >= skip).reduce((a, c) => a + c, 0);
+      expect(kept / 1e-4, `face at ${z}`).toBeGreaterThan(0.999);
+    }
   });
 });
