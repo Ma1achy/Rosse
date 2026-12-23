@@ -2,6 +2,7 @@
 #[path = "../../planet-geology/src/craters.rs"] mod craters; #[path = "../../planet-geology/src/forms.rs"] mod forms; #[path = "../../planet-geology/src/globe.rs"] mod globe; #[path = "../../planet-geology/src/grid.rs"] mod grid; #[path = "../../planet-geology/src/ice.rs"] mod ice; #[path = "../../planet-geology/src/m.rs"] mod m; #[path = "../../planet-geology/src/noise.rs"] mod noise; #[path = "../../planet-geology/src/optics.rs"] mod optics; #[path = "../../planet-geology/src/patch.rs"] mod patch; #[path = "../../planet-geology/src/plates.rs"] mod plates; #[path = "../../planet-geology/src/record.rs"] mod record; #[path = "../../planet-geology/src/rock.rs"] mod rock; #[path = "../../planet-geology/src/solve.rs"] mod solve; #[path = "../../planet-geology/src/store.rs"] mod store;
 #[path = "../../planet-geology/src/place.rs"] mod place;
 mod base; mod blocks; mod cause; mod draw; mod faults; mod fire; mod gas; mod laws; mod matter; mod scenes; mod scenes2; mod sheet; mod shots; mod work;
+#[cfg(test)] mod tests;
 use plates::*;
 fn main() {
     let a: Vec<String> = std::env::args().collect(); let _ = std::fs::create_dir_all("out");

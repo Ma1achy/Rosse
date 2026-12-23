@@ -3,7 +3,7 @@
 use crate::{forms::scatter, laws, m::*, noise::*, patch::Frame, plates::*};
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Kind { /** pulled apart */ Open, /** pressed */ Thrust, /** slid */ Slip }
 /// One break. Middle x, y; unit strike; length; the side a > 0 drops by `drop` (thrust: the side a > 0 is pushed up), walls part by `gape`, a > 0 moves by `side` along the strike.
-#[derive(Clone, Copy, Debug)] pub struct Fault { pub x: f64, pub y: f64, pub c: f64, pub s: f64, pub len: f32, pub drop: f32, pub gape: f32, pub side: f32, pub kind: Kind, pub id: u32, /** 0..1: how late in the story it came */ pub when: f32 }
+#[derive(Clone, Copy, Debug)] pub struct Fault { pub x: f64, pub y: f64, pub c: f64, pub s: f64, pub len: f32, pub drop: f32, pub gape: f32, pub side: f32, pub kind: Kind, pub id: u32, /** 0..1: how late in the story it came */ pub when: f32, /** length of the whole break, on its first part; 0 on the others */ pub whole: f32 }
 fn u(h: u32, k: i32) -> f32 { (hash(h as i32, k, 9, 0x77) >> 8) as f32 / 16777216.0 }
 fn bump(h: u32, k: i32) -> f32 { (u(h, k) + u(h, k + 40) + u(h, k + 80) - 1.5) * 2.0 } // about normal, spread 1
 impl Fault {
@@ -32,9 +32,9 @@ fn whole(o: &mut Vec<Fault>, x: f64, y: f64, th: f64, len: f32, a: Ask, grown: f
     let (drop, gape) = (a.drop * len * grown * face, a.gape * len * grown); let mut at = -0.5 * len; let when = u(h, 7);
     let cuts: Vec<f32> = { let w: Vec<f32> = (0..parts).map(|k| 0.6 + 0.9 * u(h, 20 + k as i32)).collect(); let t: f32 = w.iter().sum(); w.iter().map(|v| v / t * len).collect() }; let mut off = 0f32;
     for (k, seg) in cuts.iter().enumerate() { let step = if parts > 1 { seg * 0.05 * exp(0.6 * bump(h, 30 + k as i32)) } else { 0.0 }; let over = laws::RELAY * step; let l = seg + if parts > 1 { over } else { 0.0 }; let mid = at + 0.5 * seg; at += seg; let env = laws::along((2.0 * mid / len).clamp(-0.98, 0.98)).max(0.25); let id = hash(h as i32, k as i32, 3, 11);
-        let turn_ = 0.05 * bump(h, 50 + k as i32) as f64; let (c2, s2) = (cos(th + turn_), sin(th + turn_)); let f = Fault { x: x + mid as f64 * c - off as f64 * s, y: y + mid as f64 * s + off as f64 * c, c: c2, s: s2, len: l, drop: drop * env, gape: gape * env, side: 0.0, kind: a.kind, id, when }; o.push(f);
+        let turn_ = 0.05 * bump(h, 50 + k as i32) as f64; let (c2, s2) = (cos(th + turn_), sin(th + turn_)); let f = Fault { x: x + mid as f64 * c - off as f64 * s, y: y + mid as f64 * s + off as f64 * c, c: c2, s: s2, len: l, drop: drop * env, gape: gape * env, side: 0.0, kind: a.kind, id, when, whole: if k == 0 { len } else { 0.0 } }; o.push(f);
         if k + 1 < parts { let way = if u(h, 60 + k as i32) < 0.5 { -1.0 } else { 1.0 }; // the ramp cut through by a slanting break
-            if u(h, 70 + k as i32) < 0.55 { let (ex, ey) = (x + at as f64 * c - (off + way * step * 0.5) as f64 * s, y + at as f64 * s + (off + way * step * 0.5) as f64 * c); let t2 = th + way as f64 * 0.62; o.push(Fault { x: ex, y: ey, c: cos(t2), s: sin(t2), len: step * 2.1, drop: drop * env * 0.35, gape: (gape * env * 0.45).min(step * 0.06), side: 0.0, kind: a.kind, id: id ^ 0x5bd1, when }) } off += way * step } }
+            if u(h, 70 + k as i32) < 0.55 { let (ex, ey) = (x + at as f64 * c - (off + way * step * 0.5) as f64 * s, y + at as f64 * s + (off + way * step * 0.5) as f64 * c); let t2 = th + way as f64 * 0.62; o.push(Fault { x: ex, y: ey, c: cos(t2), s: sin(t2), len: step * 2.1, drop: drop * env * 0.35, gape: (gape * env * 0.45).min(step * 0.06), side: 0.0, kind: a.kind, id: id ^ 0x5bd1, when, whole: 0.0 }) } off += way * step } }
 }
 /// Breaks near each block of cells, so that a page need not ask them all.
 pub struct Bins { n: usize, half: f64, v: Vec<Vec<u32>> }
