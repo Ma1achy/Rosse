@@ -1,14 +1,13 @@
-"""check_gpu.py <view>: the light the shader rebuilt (gpu.js) against this folder's own rebuild of the same rays, after one frame and after sixteen. 256 x 256 px."""
+"""check_gpu.py <view> <spacing> <frames in the first read (the log says)> [dir]: the light the shader rebuilt (gpu.js) against this folder's own rebuild of the same rays, early and after sixteen frames. 256 x 256 px."""
 import sys; from scene import *; import methods as M; from compare import table
-v=sys.argv[1]; t=table(2,.577); cy,cx=np.mgrid[:128,:128]; py,px=np.mgrid[:256,:256]; first=None; S={}; acc=0; den=0; q=tiles(128,128)
+v=sys.argv[1]; s=int(sys.argv[2]); early=int(sys.argv[3]); G=sys.argv[4] if len(sys.argv)>4 else 'gpu'; t=table(s,.577); m=t['m']; T_=m*s; n=256//s; cy,cx=np.mgrid[:n,:n]; py,px=np.mgrid[:256,:256]; first=None; A={}; acc=0; den=0; q=tiles(n,n)
 for j in range(16):
-    r=np.stack([2*cx+.5*t['x'][j][cy%8,cx%8],2*cy+.5*t['y'][j][cy%8,cx%8],t['ph'][j][cy%8,cx%8]/64],-1).reshape(-1,3)[q]; a=rays(v,256,256,r,x=.12 if j==0 else .03); V=np.empty_like(a); V[q]=a; V=V.reshape(128,128,5)[...,:4].astype('f8')
+    r=np.stack([s*cx+.5*t['x'][j][cy%m,cx%m],s*cy+.5*t['y'][j][cy%m,cx%m],t['ph'][j][cy%m,cx%m]/64],-1).reshape(-1,3)[q]; a=rays(v,256,256,r,x=.12 if j==0 else .03,y=4/s**2); V=np.empty_like(a); V[q]=a; V=V.reshape(n,n,5)[...,:4].astype('f8')
     def add(k,w):
         o=0
-        for i in range(k.shape[-1]): e=k[py%16,px%16,i]; o=o+w[py%16,px%16,i][...,None]*V[np.clip(py//2+e//5-2,0,127),np.clip(px//2+e%5-2,0,127)]
+        for i in range(k.shape[-1]): e=k[py%T_,px%T_,i]; o=o+w[py%T_,px%T_,i][...,None]*V[np.clip(py//s+e//5-2,0,n-1),np.clip(px//s+e%5-2,0,n-1)]
         return o
     if j==0: first=add(t['k'][0],t['w'][0]); acc=.1/16*first; den=.1/16
-    acc=acc+add(t['kr'][j],t['wr'][j]); den=den+t['wr'][j].sum(-1)[py%16,px%16][...,None]; S[j+1]=first if j==0 else acc/den
-early=int(sys.argv[2]) if len(sys.argv)>2 else 1        # frames in the first read (the log says)
-for n,I in (('f1',S[early]),('f16',S[16])):
-    g=np.fromfile(f'{D}/gpu/{v}.{n}','f4').reshape(256,256,4); d=np.abs(g-I); m=I.mean((0,1)); print(v,n,'mean |difference| / mean',np.round(d.mean((0,1))/m,5),'median',np.round(np.median(d,(0,1))/m,6),'ratio of means',np.round(g.mean((0,1))/m,5))
+    acc=acc+add(t['kr'][j],t['wr'][j]); den=den+t['wr'][j].sum(-1)[py%T_,px%T_][...,None]; A[j+1]=first if j==0 else acc/den
+for f,I in (('f1',A[early]),('f16',A[16])):
+    g=np.fromfile(f'{D}/{G}/{v}.{f}','f4').reshape(256,256,4); d=np.abs(g-I); mu=I.mean((0,1)); print(v,'spacing',s,f,'mean |difference| / mean',np.round(d.mean((0,1))/mu,4),'median',np.round(np.median(d,(0,1))/mu,4),'ratio of means',np.round(g.mean((0,1))/mu,4))

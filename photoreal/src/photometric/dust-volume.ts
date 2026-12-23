@@ -622,7 +622,8 @@ export class DustVolume {
     if (gap !== 2) { w = Math.ceil(width / gap); h = Math.ceil(height / gap); }
     if (turned) {
       this.accBufs.forEach((b, j) => {
-        this.device!.queue.writeBuffer(b, 20, Float32Array.of(solved?.step ?? 1));
+        // One field filter for every solved frame: a finer one on averaged frames brightens dusty views.
+        this.device!.queue.writeBuffer(b, 16, Float32Array.of(solved || j === 0 ? 0.12 : 0.03, solved?.step ?? 1));
         this.device!.queue.writeBuffer(b, 32, Float32Array.of(gap, solved ? j + 1 : 0, solved?.across ?? 0, 0));
       });
     }
