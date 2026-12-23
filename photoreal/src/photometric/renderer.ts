@@ -622,9 +622,19 @@ export class RenderResources {
   /** Images of each star the point buffers hold: 2 with a hole. */
   private images = 1;
 
+  /**
+   * Whether this frame shows an observer. Not before the scene's light groups exist: the engine places them once, from a
+   * scene's first frames, and those must be the ordinary ones to the last bit.
+   */
+  private seen = false;
+  private noteObserver(obs: ObsState): void {
+    this.seen = observing(obs.observer) && this.dustVolume.lit;
+    this.ensureImages(obs);
+  }
+
   /** Room for second images: only the buffers the point pass writes, and the weights it reads. */
   private ensureImages(obs: ObsState): void {
-    const images = observing(obs.observer) && obs.observer.hole ? 2 : 1;
+    const images = this.seen && obs.observer?.hole ? 2 : 1;
     if (images === this.images || !this.device || !this.splatsBuf) return;
     this.images = images;
     const cap = this.allocatedSplatSlots;
@@ -645,7 +655,7 @@ export class RenderResources {
   /** Before the frame's graph: this frame's observer block, its spectra, and its pipelines in place of the ordinary ones. */
   private applyObserver(enc: GPUCommandEncoder, ctx: FrameContext, obs: ObsState, camera: CameraState, activeSlots: number): void {
     const o = obs.observer;
-    if (!observing(o)) { this.dustVolume.setObserver(null); return; }
+    if (!this.seen || !observing(o)) { this.dustVolume.setObserver(null); return; }
     const passes = this.observer ??= this.lease!.scope('Observer', () => new ObserverPasses(this.device!, {
       cull: resolveShaderImports(tileCullCountWgsl), raster: resolveShaderImports(tileRadiativeRasterWgsl),
       sky: skyAndLensingShaderCode(), sceneTiles: resolveShaderImports(sceneTiles),
@@ -658,12 +668,6 @@ export class RenderResources {
       if (this.images > 1) e.clearBuffer(this.lodWeightsBuf!, 4 * stars, 4 * stars);
       cullCountPass.encode(e, { ...ctx, tsOn: false });
     });
-    // The first frames of a scene have no light groups to table yet: they are drawn plain, and the march goes on refining.
-    if (!passes.ready) {
-      if (this.images > 1) enc.clearBuffer(this.lodWeightsBuf!, 4 * stars, 4 * stars);
-      this.dustVolume.setObserver(null);
-      return;
-    }
     this.dustVolume.setObserver({ key, block: passes.block, table: passes.table, legs: passes.frame.legs, spin: spins(o), scale: passes.scale });
     const bgs = passes.bind(this.observerEntries!), b = ctx.b;
     b.cullCountPipe = passes.pipelines.cull; b.cullBg = bgs.cull;
@@ -1614,7 +1618,7 @@ export class RenderResources {
     if (observingSite(obs.observerLocation, virtual, camera) === 'in_situ') lensSky.extraUniformF32[25] = 0;
     lensSky.extraUniformF32[33] = Number(device.detectorType === 'ccd' &&
       device.seeingFwhmArcsec === 0 && obs.exposureProgram === 'Auto');
-    this.tileField = allowTiles && !observing(obs.observer) && obs.presentMode === 1 && !obs.shaderDebugMode && virtual &&
+    this.tileField = allowTiles && !this.seen && obs.presentMode === 1 && !obs.shaderDebugMode && virtual &&
       lensSky.lensCfg0[0]! < .5 && lensSky.skyCfg[0]! > .5 && lensSky.extraUniformF32[13]! > .0001 &&
       grid.pixelScaleArcsec < .35;
     lensSky.extraUniformF32[26] = Number(this.tileField);
@@ -1694,7 +1698,7 @@ export class RenderResources {
     if (this.clusters.sources.length) {
       const co = this.camOpticsF32;
       const beam = Math.max(4, co[1]! ** 2 / grid.solidAngleArcsec2);
-      this.clusters.update(observing(obs.observer) ? sourceCamera(camera) : camera, params.seed, detectionLimit(co, beam), scale * (1 + obs.redshiftZ)**2, beam,
+      this.clusters.update(this.seen ? sourceCamera(camera) : camera, params.seed, detectionLimit(co, beam), scale * (1 + obs.redshiftZ)**2, beam,
         {co, area: grid.solidAngleArcsec2});
       const stars = this.clusters.members;
       // Cluster members already passed the detector test. Their parent
@@ -1713,7 +1717,7 @@ export class RenderResources {
     f32[71] = 0;
     if (USE_GAS_FIELD && this.currentData && !fixture && obs.presentMode && !dbgMode) {
       const n = this.stellarField.upload(this.device, this.splatsBuf!, activeSlots,
-        this.lodWeightsCpu, this.currentData, observing(obs.observer) ? sourceCamera(effCamera) : effCamera, resolved);
+        this.lodWeightsCpu, this.currentData, this.seen ? sourceCamera(effCamera) : effCamera, resolved);
       if (n) {
         this.device.queue.writeBuffer(this.lodWeightsBuf!, activeSlots * 4, this.lodWeightsCpu.buffer,
           activeSlots * 4, n * 4);
@@ -2480,7 +2484,7 @@ export class RenderResources {
     const geometryPolicy = obs.presentMode === 1 ? 'native' : 'literal';
     const effCam = resolveCameraGeometry(camera, geometryPolicy, data.structureCtx.anchors);
 
-    this.ensureImages(obs);
+    this.noteObserver(obs);
     const tCpu0 = performance.now();
     const macroAndLodSlots = data.count + this.hierarchy.childPoolCapacity;
     const hierRes = this.hierarchy.update(effCam, this.lodWeightsCpu, collectDebug);
@@ -2571,7 +2575,7 @@ export class RenderResources {
     const dbg = obs.shaderDebugMode ?? 0;
     const telescope = this.telescope!;
     // Extra filter layers have no slid spectra: with the observer on the picture is the preset's three main filters.
-    const supplements = !dbg && !this.opticalCamera.virtualCamera && !observing(obs.observer) ? this.supplements : [];
+    const supplements = !dbg && !this.opticalCamera.virtualCamera && !this.seen ? this.supplements : [];
     if (!film && !supplements.length) telescope.releaseScene();
     if (!film) telescope.prepare(
       {
@@ -3418,7 +3422,7 @@ export class RenderResources {
     this.rebuildModelIfNeeded(params);
     const data = this.currentData!;
     const camLocal = resolveCameraGeometry({ ...camera, width: w, height: h }, geometryPolicy, data.structureCtx.anchors);
-    this.ensureImages(linearSceneObs);
+    this.noteObserver(linearSceneObs);
     const { tilesX, tilesY, numTiles, halfW, halfH } = this.ensureViewportBuffers(w, h);
     const macroAndLodSlots = data.count + this.hierarchy.childPoolCapacity;
     let activeTotalSlots = macroAndLodSlots;

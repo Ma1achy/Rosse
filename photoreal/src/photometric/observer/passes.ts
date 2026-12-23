@@ -129,7 +129,7 @@ export class ObserverPasses {
   /** Sum the catalogue at every node not yet tabled, with the engine's own cull and deposit passes. Once per scene and speed range. */
   bake(enc: GPUCommandEncoder, dv: DustVolume, lut: GPUBuffer, cull: (enc: GPUCommandEncoder) => void) {
     const todo = this.wanted().filter(k => !this.have.has(k)), rows = dv.vt?.lightRows;
-    if (!todo.length || !dv.lit) return;
+    if (!todo.length) return;
     for (const k of todo) {
       enc.copyBufferToBuffer(this.luts, k * LUT_BYTES, lut, 0, LUT_BYTES);
       cull(enc);
@@ -150,7 +150,6 @@ export class ObserverPasses {
     p.dispatchWorkgroups(Math.ceil(10 * G_NODES / 8), 4);
     p.end();
   };
-  get ready() { return this.wanted().every(k => this.have.has(k)); }
 
   bind(e: Entries) {
     if (this.boundTo === e && this.bgs) return this.bgs;
