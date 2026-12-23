@@ -21,12 +21,15 @@ def blur(x, r):
 def heat(img, lo, hi):
     """Thermal infrared: brightness temperature in Celsius (the first channel) from black, cold, to white, warm."""
     t = np.clip((img[..., 0] - lo) / (hi - lo), 0, 1); c = np.stack([np.interp(t, [0, .25, .5, .75, 1], k) for k in ([4, 60, 176, 240, 255], [4, 24, 48, 140, 250], [16, 110, 96, 30, 210])], -1); return c.astype(np.uint8)
-def film(img, m, stops=0.0, adapt=0.0, lift=0.22):
-    lum = np.array([.2126, .7152, .0722]); sun, sky, s = m[:3], m[3:6], m[6]; card = (sun @ lum * max(s, 0.5) + sky @ lum * np.pi) / np.pi / 1.5; a = np.minimum(img[..., :3], 60 * card).astype(np.float64); a = glare(a) / card * 2 ** (stops + 0.45); a = local(a, lift) if lift else a
+def meter(a):
+    """A camera's own meter: middle grey for the mean of the log, the lower middle of the frame counting more, bright sky less."""
+    l = np.log2(np.maximum(a @ np.array([.2126, .7152, .0722]), 1e-5)); h, w = l.shape; y, x = np.mgrid[0:h, 0:w]; k = np.exp(-(((x / w - .5) / .45) ** 2 + ((y / h - .58) / .38) ** 2)); top = np.percentile(l, 90); k = k * np.where(l > top, .35, 1); return np.log2(.135) - float((l * k).sum() / k.sum())
+def film(img, m, stops=0.0, adapt=0.0, lift=0.22, auto=0):
+    lum = np.array([.2126, .7152, .0722]); sun, sky, s = m[:3], m[3:6], m[6]; card = (sun @ lum * max(s, 0.5) + sky @ lum * np.pi) / np.pi / 1.5; a = np.minimum(img[..., :3], 60 * card).astype(np.float64); stops += (0.9 * meter(a / card) - 0.45) if auto else 0; a = glare(a) / card * 2 ** (stops + 0.45); a = local(a, lift) if lift else a
     if adapt: t = sun * max(s, 0.5) + sky * np.pi; g = (t / (t @ lum)); a = a / g ** adapt
     y = (a @ lum)[..., None]; q = 1.03 * a * a / (a + 0.004); f = np.where(q < .30, q, .30 + .70 * (1 - np.exp(-(q - .30) / .70))); y2 = f @ lum; f = f + 0.0 * y; v = np.clip(f, 0, 1); v = np.where(v <= .0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - .055)
     d = np.random.default_rng(1).random(v.shape) - .5; return np.clip(v * 255 + d + .5, 0, 255).astype(np.uint8)
 if __name__ == '__main__':
-    im, m = load(sys.argv[1]); a = [float(x) for x in sys.argv[3:]] + [0, 0, .22, 0][len(sys.argv) - 3:]
+    im, m = load(sys.argv[1]); a = [float(x) for x in sys.argv[3:]] + [0, 0, .22, 0, 0][len(sys.argv) - 3:]
     if a[3] == 2: Image.fromarray(heat(im, 2, 38)).save(sys.argv[2]); sys.exit()
-    Image.fromarray(film(im, m, a[0], a[1], a[2])).save(sys.argv[2])
+    Image.fromarray(film(im, m, a[0], a[1], a[2], a[4])).save(sys.argv[2])

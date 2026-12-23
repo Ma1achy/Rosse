@@ -23,8 +23,14 @@ for (const k in LOTS) VIEWS['lot-' + k] = () => { const sc = new Scene(), c = 6;
 export const PLANT_VIEW = (n: string, seed = 1): (() => View) => () => { const sc = new Scene(); turf(sc, 60, [0.10, 0.08, 0.06]); const o = plant(sc, n, seed), M = sc.mesh[sc.obj[o]![0]!.mesh!]!; let r = 0.02, h = 0; for (let j = 0; j < M.nv; j++) { r = Math.max(r, Math.hypot(M.p.a[3 * j]!, M.p.a[3 * j + 1]!)); h = Math.max(h, M.p.a[3 * j + 2]!); } sc.put(o, ONE); const d = Math.max(h * 1.5, r * 2.6); return { scene: sc, view: { size: [1200, 900], eye: [0.25 * d, -d, h * 0.55 + 0.35 * d], look: [0, 0, h * 0.48], fov: 44, sun: [235, 42], spp: 48, cloud: 0.1 } }; };
 import { PLANTS as PL } from './plants.ts';
 for (const n in PL) VIEWS['plant-' + n] = PLANT_VIEW(n);
+/** One tree through the year, side by side: bud, blossom, full leaf, autumn, bare, snow. */
+const YEAR: [string, Look2, Record<string, number>][] = [['bud', { spring: 0.05, flower: false }, {}], ['blossom', { spring: 0.3, flower: true }, {}], ['leaf', { flower: false }, {}], ['autumn', { autumn: 0.42, bare: 0.25 }, {}], ['bare', { autumn: 0.9, bare: 1 }, {}], ['snow', { autumn: 0.9, bare: 1 }, { snow: 0.95 }]];
+import type { Look as Look2 } from './tree.ts';
+for (const kind of ['apple', 'oak', 'maple']) for (const [n, look, v] of YEAR) VIEWS[`year-${kind}-${n}`] = () => { const sc = new Scene(), S = SPECIES[kind]!, k = ready(sc, S, look), t = tree(k, { age: 1, seed: 8, crowd: 0, storm: 0.3, dieback: 0.1 }, 0); turf(sc, 200, n === 'snow' ? [0.6, 0.6, 0.6] : [0.075, 0.095, 0.035]); sc.put(t.obj, UNIT); const H = t.K.H, d = H * 1.75; return { scene: sc, view: { size: [800, 800], eye: [0.25 * d, -d, 1.7], look: [0, 0, H * 0.48], fov: 46, sun: [215, n === 'snow' || n === 'bare' ? 18 : 40], spp: 48, ...v } }; };
 import { VIEWS2 } from './scenes.ts';
 Object.assign(VIEWS, VIEWS2);
+import { PLACES } from './places.ts';
+Object.assign(VIEWS, PLACES);
 import { BUSHES } from './species.ts';
 import { UNIT as ONE } from './kit.ts';
 import { volume } from './levels.ts';
