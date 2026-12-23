@@ -1,5 +1,5 @@
 """A picture from close to the ring plane: scene.py for planet, sky and far ring; pieces.py near by; one light level for both."""
-import os, glob
+import os, glob, hashlib, pickle
 _d = os.path.dirname(os.path.abspath(__file__)); _t = max(os.path.getmtime(q) for q in glob.glob(os.path.join(_d, '*.py')))
 for _f in glob.glob(os.path.join(_d, '__pycache__', '*.nb?')):        # Numba does not notice changes in functions called from another file
     try:
@@ -24,6 +24,7 @@ KIND = {
  'rock': dict(block=(7, 64., .14, 4., 2.9, 2.6, 3.0, 1.), wake=.6, thin=False, sty=1, dirt=.11, ell=.001, trans=0., glint=.05),
  'young': dict(block=(8, 64., .14, 6., 2.7, 2.6, 4.0, 1.), wake=.7, thin=True, sty=2, dirt=.10, ell=.16, trans=.8, glint=4.),
 }
+def _src(): return hashlib.md5(b''.join(open(os.path.join(_d, f), 'rb').read() for f in ('pieces.py', 'packing.py', 'nearby.py', 'ringmodel.py', 'structure.py', 'slab.py'))).hexdigest()
 _T = {}
 def tile(a):
     if a not in _T: _T[a] = packing.Tile(*a)
@@ -49,14 +50,16 @@ class Place:
     def __init__(p, system, r_m, kind, sun_local, planet=(.5, .43, .30), cheap=False, npos=1500, quiet=False, shine=None, lon=40.):
         k = KIND[kind]; sh = system.sheets[0]; Rm = system.R_km * 1e3; r = r_m / Rm; p.k, p.s, p.system, p.r = k, sun_local, system, r; p.B, p.F, p.thin, p.cheap = tile(k['block']).pack, tile(FINE).pack, k['thin'], cheap
         i0 = int((r - sh.r0) / sh.dr); q = np.clip(np.arange(i0 - 40, i0 + 41), 0, sh.tau.size - 1); p.R = (depth_map(system, r_m, lon, sh.tau), -8e3, -8e3, 80., float(k['wake']), float(k.get('top', 0.))); here = float(p.R[0].mean()); p.tau = here
-        w = sh.w[np.clip(np.arange(i0 - 1, i0 + 3), 0, sh.tau.size - 1)].mean(0); A = np.clip(rgb(xyz(w)), .003, .97); p.colour = A; cn = S.ring_phase(system.power); p.M = np.array([k['sty'], k['dirt'], *A, k['ell'], k['trans'], k['glint'], cn, system.power, .22, 1.]); p.shine = shine; p.G = (float(r_m), Rm, *map(float, sun_local), *map(float, planet))
+        w = sh.w[np.clip(np.arange(i0 - 1, i0 + 3), 0, sh.tau.size - 1)].mean(0); A = np.clip(rgb(xyz(w)), .003, .97); p.colour = A; cn = S.ring_phase(system.power); p.M = np.array([k['sty'], k['dirt'], *A, k['ell'], k['trans'], k['glint'], cn, system.power, .10, 1.]); p.shine = shine; p.G = (float(r_m), Rm, *map(float, sun_local), *map(float, planet))
         g = np.random.default_rng(3).uniform(-4e3, 4e3, (20000, 2)); p.gq = np.sort([PC.wake(a, b, .3, p.R[4]) for a, b in g])[500::1000]
         flat = (np.full((3, 3), here), -1e3, -1e3, 1e3, p.R[4], p.R[5]); p.flat = flat
+        key = hashlib.md5((repr((_src(), kind, r_m, tuple(np.round(sun_local, 9)), cheap, npos, lon, system.name, system.kind, None if shine is None else tuple(np.round(np.ravel(shine), 5))))).encode()).hexdigest()[:16]; fn = os.path.join(os.environ.get('ROSSE_GIANT_CACHE', '/tmp'), f'place-{key}.pkl')
+        if os.path.exists(fn): p.__dict__.update(pickle.load(open(fn, 'rb'))); return
         # depth factor: open share seen straight through equals exp(-tau) of the sheet
         full = (p.B[9] + p.F[9] if p.thin else p.B[9]); lo, hi = .3, max(full / here * 1.5, 1.)
         for _ in range(9):
             m = np.sqrt(lo * hi); T = _open(p, m, flat, 6000); lo, hi = (lo, m) if T < np.exp(-here) else (m, hi)
-        p.sc = float(np.sqrt(lo * hi)); p.balance(npos)
+        p.sc = float(np.sqrt(lo * hi)); p.balance(npos); pickle.dump({k: getattr(p, k) for k in ('sc', 'K', 'feet', 'raw', 'fix', 'G', 'probe_open')}, open(fn, 'wb'))
         if not quiet: print(f'{kind}: depth {here:.3f}, factor {p.sc:.3f}, open share {_open(p, p.sc, flat, 20000):.4f} for {np.exp(-here):.4f}, colour {np.round(A, 3)}, light factor {p.raw.min():.2f}..{p.raw.max():.2f} middle {np.median(p.raw):.3f}', flush=True)
     def dirs(p, nh=7, na=16):
         z = np.maximum(np.linspace(0, 1, nh)**2, .012); z[-1] = .9999; a = np.arange(na) * 2 * np.pi / na; D = np.array([[f * Z if j == 2 else np.sqrt(1 - Z * Z) * (np.cos(b) if j == 0 else np.sin(b)) for j in range(3)] for f in (-1, 1) for Z in z for b in a]); return D
@@ -67,10 +70,10 @@ class Place:
         for f in feet: q = PC.probe(D, npos, 0., f, p.s, p.B, p.F, p.thin, p.flat, p.sc, p.M, G0, 3000., 5, p.cheap); x = ((L @ Y) / np.maximum(q[:, :3] @ Y, 1e-6)).reshape(2, 7, 16); x[:, -1] = x[:, -1].mean(1, keepdims=True); g.append(x)
         p.raw = np.array(g); p.K = np.repeat(np.clip(p.raw, .1, 6)[..., None], 3, -1); p.probe_open = q[:, 3], o
         # reading between table rows leaves the pieces a few per cent bright: measure that at 48 directions off the rows and take it out
-        a = np.arange(48); z = -(.12 + .85 * ((a * .618034) % 1)) * (1 if p.s[2] > 0 else -1); b = 2 * np.pi * ((a * .754878 + .3) % 1); D = np.stack([np.sqrt(1 - z * z) * np.cos(b), np.sqrt(1 - z * z) * np.sin(b), z], 1); L, _ = sheet_dir(p.system, T, mus, p.r, D, p.s); p.fix = []
-        for i, f in enumerate(feet): q = PC.probe(D, npos * 2, 0., f, p.s, p.B, p.F, p.thin, p.flat, p.sc, p.M, G0, 5000., 9, p.cheap)[:, :3] @ Y; k = np.array([PC._gain(p.K[i], d[2], np.arctan2(d[1], d[0]), 1. if p.s[2] > 0 else 0.) for d in D]); c = (L @ Y).mean() / (q * k).mean(); p.K[i] *= c; p.fix.append(float(c))
+        a = np.arange(48); z = -(.12 + .85 * ((a * .618034) % 1)) * (1 if p.s[2] > 0 else -1); b = 2 * np.pi * ((a * .754878 + .3) % 1); O = np.stack([np.sqrt(1 - z * z) * np.cos(b), np.sqrt(1 - z * z) * np.sin(b), z], 1); L2, _ = sheet_dir(p.system, T, mus, p.r, O, p.s); p.fix = []
+        for i, f in enumerate(feet): q = PC.probe(O, npos * 2, 0., f, p.s, p.B, p.F, p.thin, p.flat, p.sc, p.M, G0, 5000., 9, p.cheap)[:, :3] @ Y; k = np.array([PC._gain(p.K[i], d[2], np.arctan2(d[1], d[0]), 1. if p.s[2] > 0 else 0.) for d in O]); c = (L2 @ Y).mean() / (q * k).mean(); p.K[i] *= c; p.fix.append(float(c))
         if p.shine is not None:                                       # [face, rgb] of planet light on the ring here
-            M = p.M.copy(); M[11] = 0.; E = 0 if p.s[2] > 0 else 1; k = [(0 if E == 0 else 112) + 32 + i for i in range(48)]; q = PC.probe(D[k], npos * 2, 0., .08, p.s, p.B, p.F, p.thin, p.flat, p.sc, M, p.G, 3000., 6, p.cheap); u = p.K[1].reshape(-1, 3)[k]; want = .45 * p.shine[E] * p.colour * -np.expm1(-2 * p.tau); have = (q[:, :3] * u).mean(0); c = np.clip(want / np.maximum(have, 1e-9), 0, 4); p.planet_factor = c; p.G = p.G[:5] + tuple(float(a * b) for a, b in zip(p.G[5:], c))
+            M = p.M.copy(); M[11] = 0.; E = 0 if p.s[2] > 0 else 1; k = [(0 if E == 0 else 112) + 32 + i for i in range(48)]; q = PC.probe(D[k], npos * 2, 0., .08, p.s, p.B, p.F, p.thin, p.flat, p.sc, M, p.G, 3000., 6, p.cheap); u = p.K[1].reshape(-1, 3)[k]; want = .45 * p.shine[E] * p.colour * -np.expm1(-2 * p.tau); have = (q[:, :3] * u).mean(0); c = np.clip(want / np.maximum(have, 1e-9), 0, 4); p.planet_factor = c; p.planet_bare = p.G; p.G = p.G[:5] + tuple(float(a * b) for a, b in zip(p.G[5:], c))
 @njit(parallel=True, cache=True, fastmath=True)
 def _open_(n, B, F, thin, R, sc, seed):
     out = np.zeros(n); far = np.zeros(3); far[0] = 1e9; d = np.zeros(3); d[0] = .002; d[2] = -1.

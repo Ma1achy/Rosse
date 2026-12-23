@@ -125,6 +125,10 @@ def globe_glow(x, y, z, d, G):
     if b > 0 or D < 0: return 0.
     t = -b - np.sqrt(D); return max(((x + r + t * d[0]) * s0 + (y + t * d[1]) * s1 + (z + t * d[2]) * s2) / Rp, 0.)**.85 + .01
 @njit(cache=True, fastmath=True)
+def glint(size, cover, sun=2.43e-4):
+    """Clean flat faces of one size (m) lying at random: how many per m2 of skin mirror the Sun to the eye at once, and the solid angle each sends it into (diffraction or the Sun's own disc, the wider)."""
+    om = np.pi * max(.55e-6 / size, sun)**2; return cover / size**2 * om / 4 / 6.2831853, om
+@njit(cache=True, fastmath=True)
 def shade(o, d, H, s, foot, pix, B, F, thin, R, sc, eye, clear, M, G, u, cnt, cheap):
     """Light from the piece met by a ray. Returns direct rgb, soft light (before the piece's own colour) rgb, colour rgb, normal."""
     t, cx, cy, cz, r, id_ = H; sty = int(M[0]); x, y, z = o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t; f = foot + pix * t; big = r / f; lx, ly, lz = (x - cx) / r, (y - cy) / r, (z - cz) / r
@@ -162,8 +166,8 @@ def shade(o, d, H, s, foot, pix, B, F, thin, R, sc, eye, clear, M, G, u, cnt, ch
     if big > 8: w = 1 + .20 * vn3(lx * 9 + id_ % 37, ly * 9, lz * 9, 78, min(max(int(np.log2(big / 6.)), 1), 5)); A0 *= w; A1 *= w; A2 *= w; D0 *= w; D1 *= w; D2 *= w      # grain
     if lit > 0 and M[7] > 0 and big > 2:                              # glints: counted chance that a clean face in this pixel mirrors the Sun
         h0, h1, h2 = s[0] - d[0], s[1] - d[1], s[2] - d[2]; w = np.sqrt(h0 * h0 + h1 * h1 + h2 * h2); ci = min(w * .5, 1.); fr = .018 + .982 * (1 - ci)**5; g = 2.**np.floor(np.log2(f)); key = int(np.floor(x / g)) * 73 + int(np.floor(y / g)) * 9176 + int(np.floor(z / g)) * 35317; k2 = int(h0 / w * 300) * 131 + int(h1 / w * 300) * 719 + int(h2 / w * 300) * 3; q = _h(key & 0xffffff, k2 & 0xffffff, id_ & 255); area = g * g / max(v, .15)
-        for c in range(3):                                            # faces 0.1, 0.25 and 0.6 mm wide: (count per m2 that mirror at once, share of sunlight per face)
-            dm, rate = ((1e-4, 9.), (2.5e-4, 1.6), (6e-4, .22))[c]; om = np.pi * max(.55e-6 / dm, 2.43e-4)**2; pr = min(M[7] * rate * area, .5)
+        for c in range(3):                                            # clean faces 0.1, 0.25 and 0.6 mm wide, each on 2 % of the skin (OURS)
+            dm = (1e-4, 2.5e-4, 6e-4)[c]; rate, om = glint(dm, .02); pr = min(M[7] * rate * area, .5)
             if q < pr: w = min(fr * dm * dm / om * np.pi / (g * g), 60.); D0 += w; D1 += w; D2 += w; break
             q = (q - pr) / (1 - pr)
     # soft light: one real bounce off neighbours or the planet
@@ -189,6 +193,7 @@ def shade(o, d, H, s, foot, pix, B, F, thin, R, sc, eye, clear, M, G, u, cnt, ch
                     S0 += L * M[2]; S1 += L * M[3]; S2 += L * M[4]
                 else: g = globe_glow(xx_(ps), ps[1], ps[2], e, G); S0 += g * G[5]; S1 += g * G[6]; S2 += g * G[7]
         S0 *= .5; S1 *= .5; S2 *= .5
+        if big > 4: w = .16; g = skin(lx + n0 * w, ly + n1 * w, lz + n2 * w, id_, sty, min(oc, 2)) / w; q = min(max(.25 + .8 * g, .15), 1.); w = .05; g = skin(lx + n0 * w, ly + n1 * w, lz + n2 * w, id_, sty, min(oc, 3)) / w; q *= min(max(.35 + .7 * g, .3), 1.); S0 *= q; S1 *= q; S2 *= q      # creases are dim
     return D0, D1, D2, S0, S1, S2, A0, A1, A2, n0, n1, n2
 @njit(cache=True)
 def xx_(p): return p[0]
