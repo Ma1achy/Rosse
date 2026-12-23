@@ -9,7 +9,7 @@ fog-sunward | within | up=0.14 x=-27 y=14.6 | expo=2.4 fov=64 star=valley | 32
 halo | cirrus | | expo=1.2 fov=82 | 32
 belt | belt | | expo=220 fov=70 stars=1 | 32
 flash | flash | dark=1 vox=240 cell=0.7 | expo=1700 fov=34 stars=1 star=sea | 300
-limb | limb | el=-2.4 az=3 fine=1.5 fov=14 aim=-40 | expo=10 fov=14 star=sea | 6
+limb | limb | el=-2.4 az=3 fine=1 fov=14 aim=-40 | expo=10 fov=14 star=sea | 6
 mars | mars | | expo=0.26 fov=60 star=mars | 32
 red-star | red | tall=1.25 n=420 big=2.0 seed=21 cz=4.0 cy=-12.5 tz=2.4 az=285 el=28 | expo=3.8 fov=58 star=earth | 32
 corona | corona | | expo=60000 fov=26 | 48
