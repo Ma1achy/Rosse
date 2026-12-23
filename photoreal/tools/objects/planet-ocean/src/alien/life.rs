@@ -1,7 +1,7 @@
 //! Everything alive in one scene, ready to be asked by the underwater tracer: what a line of sight meets, what stands between a place and
 //! the light, and the light that living things give. The tracer (`dive/trace.rs`) asks through a handful of calls and draws exactly as
 //! before when there is no `Life`.
-use super::mesh::*; use crate::{core::*, dive::light::*}; use planet_water::noise::{cells, grad3, hash, unit as frac};
+use super::mesh::*; use crate::{core::*, dive::{floor::lumps, light::*}}; use planet_water::noise::{cells, grad3, hash, unit as frac};
 use std::{f32::consts::{PI, TAU}, sync::Arc};
 // ---- what bodies are made of ----
 /// A pigment: middle of its band and half width, nm, and strength against the pale tissue that carries it.
@@ -10,8 +10,8 @@ use std::{f32::consts::{PI, TAU}, sync::Arc};
 pub fn flesh(b: &Bands, dyes: &[Dye], base: f32, film: f32) -> (S, S) { let k = |l: f32| base + dyes.iter().map(|d| d.2 * (-((l - d.0) / d.1).powi(2)).exp()).sum::<f32>(); (b.mean(|l| { let x = k(l); 0.96 * (1.0 + x - (x * x + 2.0 * x).sqrt()) }), b.mean(|l| 0.62 * (-k(l) * film).exp())) }
 #[derive(Clone, Copy, PartialEq, Debug)] pub enum Marks { Mottle, Bands, Spots, Ribs, Lines }
 #[derive(Clone, Debug)]
-pub struct Hide { /** two tissues and how they share the surface */ pub a: S, pub b: S, pub marks: Marks, /** size of the marks, m */ pub size: f32, /** share of b, 0..1 */ pub much: f32, /** light through where thin */ pub thru: S, /** relief: size, m, and depth over size */ pub grain: f32, pub deep: f32, pub shine: f32, pub width: f32, /** 0: solid. Else a jelly: scattering depth across the skin seen head on */ pub clear: f32, /** light of its own, radiance over starlight on a white card */ pub glow: S, /** settled dust, by how much a face looks up */ pub dust: f32 }
-impl Hide { pub fn new(a: (S, S), b: (S, S)) -> Hide { Hide { a: a.0, b: b.0, marks: Marks::Mottle, size: 0.05, much: 0.4, thru: a.1, grain: 0.004, deep: 0.25, shine: 0.02, width: 0.35, clear: 0.0, glow: [0.0; N], dust: 0.0 } } }
+pub struct Hide { /** two tissues and how they share the surface */ pub a: S, pub b: S, pub marks: Marks, /** size of the marks, m */ pub size: f32, /** share of b, 0..1 */ pub much: f32, /** light through where thin */ pub thru: S, /** relief: size, m, and depth over size */ pub grain: f32, pub deep: f32, pub shine: f32, pub width: f32, /** 0: solid. Else a jelly: scattering depth across the skin seen head on */ pub clear: f32, /** light of its own, radiance over starlight on a white card */ pub glow: S, /** settled dust, by how much a face looks up */ pub dust: f32, /** size of the cups or scales it is built of, m; 0: none */ pub cups: f32 }
+impl Hide { pub fn new(a: (S, S), b: (S, S)) -> Hide { Hide { a: a.0, b: b.0, marks: Marks::Mottle, size: 0.05, much: 0.4, thru: a.1, grain: 0.004, deep: 0.25, shine: 0.02, width: 0.35, clear: 0.0, glow: [0.0; N], dust: 0.0, cups: 0.0 } } }
 /// One copy of a shape.
 #[derive(Clone)] pub struct Inst { pub m: Place, pub mesh: u32, pub id: u32, /** brightness of its hide */ pub tone: f32, /** strength of its own light now */ pub glow: f32 }
 #[derive(Clone, Copy)] pub struct Hit { pub t: f32, pub p: V3, /** turned to the eye */ pub n: V3, pub face: V3, pub local: V3, pub q: Q, pub hide: u16, pub inst: u32 }
@@ -53,7 +53,8 @@ impl Life {
         let wob = noise(k.size * 1.7, 1) + 0.5 * noise(k.size * 0.6, 2); let v = match k.marks { Marks::Mottle => 0.5 + 0.9 * wob, Marks::Bands => 0.5 + 0.5 * (h.q[0] / k.size * TAU + 1.6 * wob).sin(), Marks::Ribs => 0.5 + 0.5 * (h.q[1] / k.size * TAU + 0.5 * wob).cos(), Marks::Lines => { let g = (noise(k.size, 3)).abs(); smooth(0.10, 0.02, g) } Marks::Spots => { let u = k.size; let a = cells(l[0] / u + 0.31 * l[2] / u, l[1] / u + 0.77 * l[2] / u, s, 0); smooth(0.42, 0.30, a.0 + 0.15 * wob) } };
         let sharp = if matches!(k.marks, Marks::Spots | Marks::Lines) { sat(v) * sat(k.much * 2.0) } else { smooth(1.0 - k.much - 0.22, 1.0 - k.much + 0.22, v) }; let grit = 1.0 + 0.30 * noise(k.grain * 3.1, 4) + 0.28 * noise(k.grain, 5); let mut a = sk(smix(k.a, k.b, sharp), i.tone * grit.max(0.3));
         if k.dust > 0.0 { let up = sat(h.n[2] * 1.5 - 0.5 + 0.5 * noise(0.05, 6)) * k.dust; a = smix(a, [0.17, 0.18, 0.20, 0.22, 0.235, 0.245, 0.25, 0.26], up); }
-        let mut n = h.n; for (z, d) in [(k.grain, k.deep), (k.grain * 3.7, k.deep * 0.8)] { let f = smooth(0.6, 0.15, fp / z); if f <= 0.0 || d <= 0.0 { continue; } let e = 0.25; let g = |x: f32, y: f32, w: f32| grad3(l[0] / z + x, l[1] / z + y, l[2] / z + w, s ^ 7); let c = g(0.0, 0.0, 0.0); let q = i.m.turn([(g(e, 0.0, 0.0) - c) / e, (g(0.0, e, 0.0) - c) / e, (g(0.0, 0.0, e) - c) / e]); let q = add(q, n, -dot(q, n)); n = unit(add(n, q, -f * d)); }
+        let mut n = h.n; for (z, d) in [(k.grain, k.deep), (k.grain * 2.3, k.deep * 0.45), (k.grain * 9.0, k.deep * 0.28)] { let f = smooth(0.6, 0.15, fp / z); if f <= 0.0 || d <= 0.0 { continue; } let e = 0.25; let g = |x: f32, y: f32, w: f32| grad3(l[0] / z + x, l[1] / z + y, l[2] / z + w, s ^ 7); let c = g(0.0, 0.0, 0.0); let q = i.m.turn([(g(e, 0.0, 0.0) - c) / e, (g(0.0, e, 0.0) - c) / e, (g(0.0, 0.0, e) - c) / e]); let q = add(q, n, -dot(q, n)); n = unit(add(n, q, -f * d)); }
+        if k.cups > 0.0 { let u = k.cups; let f = smooth(0.42, 0.12, fp / u); if f > 0.0 { let g = |p: V3| (lumps(p, u, s ^ 9, 0.30, 0.52).0 / u).clamp(-0.22, 0.22); let c = g(l); let e = 0.12 * u; let q = i.m.turn([(g(add(l, [e, 0.0, 0.0], 1.0)) - c) * 8.3, (g(add(l, [0.0, e, 0.0], 1.0)) - c) * 8.3, (g(add(l, [0.0, 0.0, e], 1.0)) - c) * 8.3]); let q = add(q, n, -dot(q, n)); n = unit(add(n, q, 0.55 * f)); a = sk(a, mix(1.0, 1.12 - 2.4 * (c + 0.05).max(0.0), f)); } }
         (a, sk(k.thru, h.q[2] * i.tone.min(1.1)), n, k.shine, k.width, sk(k.glow, h.q[3] * i.glow))
     }
     pub fn clear(&self, h: &Hit) -> f32 { self.hides[h.hide as usize].clear }
