@@ -34,6 +34,9 @@ fn hg(mu: f32, g: f32) -> f32 { (1.0 - g * g) / (1.0 + g * g - 2.0 * g * mu).pow
 /// Diffusion solution of a slab: 4 pi / 3 times the mean scattered light at transport depth t of T, star at cosine m.
 #[inline] fn eddington(t: f32, tt: f32, m: f32) -> f32 { let e = xe(-tt / m); let b = -m * (m * (1.0 - e) + 2.0 / 3.0 * (1.0 + e)) / (tt + 4.0 / 3.0); let a = m * m + 2.0 / 3.0 * (b + m); (a + b * t - m * m * xe(-t / m)).max(0.0) }
 
+/// Counts for the cost table: rays, march steps, steps in cloud, field reads by shadow rays.
+pub static COUNT: [std::sync::atomic::AtomicU64; 4] = [const { std::sync::atomic::AtomicU64::new(0) }; 4];
+fn tally(i: usize, n: u64) { COUNT[i].fetch_add(n, std::sync::atomic::Ordering::Relaxed); }
 pub struct Cam { pub o: V, pub f: V, pub u: V, pub fov: f64, pub w: usize, pub h: usize, pub spp: usize }
 pub struct Flash { pub p: V, pub e: f32 }
 pub struct Scene<'a> { pub sky: &'a Sky, pub air: &'a Air, pub s: V, pub q: f32, pub clouds: bool, pub flash: Vec<Flash>, pub shafts: bool }
@@ -44,7 +47,7 @@ impl<'a> Scene<'a> {
     fn depth(&self, p: V, dir: V, foot: f64, n: usize, first: f64, jit: f32) -> f32 {
         let r = self.sky.r; let rr = dot(p, p).sqrt(); let m = dot(p, dir) / rr; let out = r + self.sky.top; let b2 = rr * rr * (1.0 - m * m); if rr > out { return 0.0 } let mut l = -rr * m + (out * out - b2).max(0.0).sqrt(); if m < 0.0 && b2 < r * r { l = l.min(-rr * m - (r * r - b2).max(0.0).sqrt()) } let l = l.min(420.0 * self.sky.top / 19.0); if l < 1e-4 { return 0.0 }
         // steps grow geometrically from `first` to fill the way out
-        let g = { let mut g = 1.05f64; for _ in 0..14 { let s = first * (g.powi(n as i32) - 1.0) / (g - 1.0); g *= (l / s).powf(1.0 / n as f64); g = g.max(1.0001) } g }; let mut t = 0.0; let mut d = first; let mut s = 0f32; for i in 0..n { let j = (jit as f64 + i as f64 * 0.618).fract(); let x = t + d * j; let (a, b, _, _) = self.sky.ext(add(p, dir, x), foot.max(d * 0.5)); s += (a + b) * d as f32; t += d; d *= g; if t >= l || s > 400.0 { break } } s
+        let g = { let mut g = 1.05f64; for _ in 0..14 { let s = first * (g.powi(n as i32) - 1.0) / (g - 1.0); g *= (l / s).powf(1.0 / n as f64); g = g.max(1.0001) } g }; let mut t = 0.0; let mut d = first; let mut s = 0f32; tally(3, n as u64); for i in 0..n { let j = (jit as f64 + i as f64 * 0.618).fract(); let x = t + d * j; let (a, b, _, _) = self.sky.ext(add(p, dir, x), foot.max(d * 0.5)); s += (a + b) * d as f32; t += d; d *= g; if t >= l || s > 400.0 { break } } s
     }
     fn ground(&self, p: V, d: V, foot: f64, t: f32) -> S {
         let a = self.air; let n0 = unit(p); let r = self.sky.r; let mu0 = dot(n0, self.s) as f32; let mut f = [0f32; C]; self.sky.fine.read(n0, &mut f); let ld = self.sky.land.read(n0); let v = sc(d, -1.0); let mv = (dot(n0, v) as f32).max(0.02); let pk = sc(n0, r); let mut out = [0f32; N]; let _ = t;
@@ -71,7 +74,7 @@ impl<'a> Scene<'a> {
         let t0 = (-od - da.sqrt()).max(0.0); let hit = b2 < r0 * r0 && od < 0.0; let t1 = if hit { -od - (r0 * r0 - b2).sqrt() } else { -od + da.sqrt() }; let cs = dot(d, self.s) as f32; let (ia, fa) = a.angle(cs); let nc = a.ph.len();
         let src = |ph: f32| -> [f32; 3] { let q = 1.0 / (4.0 * std::f32::consts::PI); [FIT[4] * ph * q, FIT[5] * hg(cs, FIT[6]) * q, FIT[2] * hg(cs, FIT[3]) * q] }; let (sw, si) = (src(a.phase(&a.drop, cs)), src(a.phase(&a.ice, cs))); let (q0, q2) = (1.0 - FIT[0], 1.0 - FIT[1]); let q1 = (q0 * q2).sqrt();
         let top_ = self.sky.top; let hs = self.hs(); let mut t = t0; let mut tc = 0f32; // depth of cloud so far
-        let mut next = -1.0; let mut sa = [0f32; N]; let mut sun = [0f32; N]; let mut dj = [[0f32; N]; 3]; let mut kx = 0usize; let mut n = 0; let mut hz = jit as f64; let mut last_z = -99.0; let mut gone = [1f32; 3]; let mut close = 0i32;
+        let mut next = -1.0; let mut sa = [0f32; N]; let mut sun = [0f32; N]; let mut dj = [[0f32; N]; 3]; let mut kx = 0usize; let mut n = 0; let mut hz = jit as f64; let mut last_z = -99.0; let mut gone = [1f32; 3]; let mut close = 0i32; let mut inside = 0u64;
         while t < t1 - 1e-6 && n < 4000 { n += 1;
             let p = add(o, d, t); let rr = dot(p, p).sqrt(); let z = rr - r0; let up = sc(p, 1.0 / rr); let mv = dot(up, d); let foot = (t * px).max(0.004); let am = mv.abs().max(0.012);
             // step for the air: a part of the local scale height, straight or slanted
@@ -89,7 +92,7 @@ impl<'a> Scene<'a> {
                 for l in 0..N { let mut s = 0.0; for c in 0..nc { s += a.sca[c][k][l] * (a.ph[c][ia][l] * (1.0 - fa) + a.ph[c][ia + 1][l] * fa); } sa[l] = s / (4.0 * std::f32::consts::PI * a.ext[k][l].max(1e-12)) * sun[l] * shade + a.om[k][l] * (dj[0][l] - a.g3[k][l] * (dj[1][l] * dz + dj[2][l] * dh)).max(0.0); } next = t + ((0.9 * hs + 0.16 * z.max(0.0)) / am).min(9.0 * hs + 0.6 * z.max(0.0)); last_z = z; }
             // air over this step, seen through the cloud passed so far
             let tcl = xe(-tc); let tcs = tcl.max(xe(-tc * q2) * 0.0); for l in 0..N { let w = 1.0 - xe(-a.ext[kx][l] * dt as f32); l_[l] += ta[l] * tcs * w * sa[l]; ta[l] *= 1.0 - w; }
-            if cl { let x = add(p, d, dt * hz); let k = e.0 + e.1; let dd = k * dt as f32; let ms = dot(unit(x), self.s) as f32; let wi = e.1 / k; let first = (0.03 + 0.4 * foot).min(0.6) * (top_ / 19.0).max(1.0); let nl = if foot < 1.2 { 8 } else { 7 } + if ms < 0.16 { 6 } else { 0 }; let jit = hz as f32;
+            if cl { inside += 1; let x = add(p, d, dt * hz); let k = e.0 + e.1; let dd = k * dt as f32; let ms = dot(unit(x), self.s) as f32; let wi = e.1 / k; let first = (0.03 + 0.4 * foot).min(0.6) * (top_ / 19.0).max(1.0); let nl = if foot < 1.2 { 8 } else { 7 } + if ms < 0.16 { 6 } else { 0 }; let jit = hz as f32;
                 let zx = (dot(x, x).sqrt() - r0) as f32; let far = foot > 1.2 || self.sky.kind > 0;
                 // seen from afar a deck is thinner than a shadow step: its own part is integrated exactly, the march starts at its top
                 let own = if far { let mut o = (0f32, 0f32); for (b, h, kk) in [(c[0], c[1], c[2]), (c[3], c[4], c[5]), (c[6], c[7], c[8])] { if kk > 0.0 && zx > b && zx < h { o.0 += kk * (h - zx); o.1 = o.1.max(h - zx) } } o } else { (0.0, 0.0) };
@@ -101,7 +104,7 @@ impl<'a> Scene<'a> {
                 for fl in &self.flash { let v = add(x, fl.p, -1.0); let r2 = dot(v, v); if r2 < 3600.0 { let rad = r2.sqrt() as f32; let kd = (0.45 * k * q2 * 3.0).min(3.0); let g = fl.e * f / (4.0 * std::f32::consts::PI * (r2 as f32 + 0.6)) * xe(-rad * (0.10 + 0.05 * kd)); for l in 0..N { l_[l] += ta[l] * g * mix(1.25, 0.8, l as f32 / 9.0); } } }
                 tc += dd; }
             t += dt; }
-        if hit { let g = self.ground(add(o, d, t1), d, (t1 * px).max(0.004), t1 as f32); let c = xe(-tc); for l in 0..N { l_[l] += ta[l] * c * g[l]; } return (self.lit(l_), 0.0) }
+        tally(0, 1); tally(1, n as u64); tally(2, inside); if hit { let g = self.ground(add(o, d, t1), d, (t1 * px).max(0.004), t1 as f32); let c = xe(-tc); for l in 0..N { l_[l] += ta[l] * c * g[l]; } return (self.lit(l_), 0.0) }
         let c = xe(-tc) * ta[4]; (self.lit(l_), c)
     }
     fn lit(&self, mut l: S) -> S { for i in 0..N { l[i] *= self.air.e[i]; } l }

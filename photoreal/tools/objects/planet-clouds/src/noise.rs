@@ -24,6 +24,8 @@ pub fn fbm(p: [f64; 3], long: f64, short: f64, cut: f64, h: f64, s: u32) -> (f32
     while l >= short { tot += a * a; let w = ((l / cut - 1.6) / 1.6).clamp(0.0, 1.0); if w > 0.0 { let q = sc(p, 1.0 / l); sum += a * w * noise([q[0] + 17.3 * o as f64, q[1] - 9.1 * o as f64, q[2] + 4.7 * o as f64], s + o * 131) as f64; } lost += a * a * (1.0 - w * w); a *= k; l /= r; o += 1; }
     let n = tot.max(1e-9); ((sum / n.sqrt()) as f32, (lost / n * VAR) as f32)
 }
+/// The variance fbm leaves out, alone.
+pub fn fbm_rest(long: f64, short: f64, cut: f64, h: f64) -> f32 { let (mut l, mut t, mut o, mut a) = (long, 0f64, 0f64, 1f64); while l >= short { let w = ((l / cut - 1.6) / 1.6).clamp(0.0, 1.0); t += a * a; o += a * a * (1.0 - w * w); a *= r_pow(2.03, -h); l /= 2.03; } (o / t.max(1e-9) * VAR) as f32 }
 fn r_pow(r: f64, e: f64) -> f64 { (r.ln() * e).exp() }
 /// Distances to the nearest and second nearest scattered points (cell units), and the nearest one's hash.
 pub fn worley(p: [f64; 3], s: u32) -> (f32, f32, u32) {

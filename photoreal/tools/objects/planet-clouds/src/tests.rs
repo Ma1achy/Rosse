@@ -14,6 +14,6 @@ fn mass(g: &Gcm) -> f64 { let mut s = 0.0; let mut a = 0.0; for j in 0..g.ny { l
 #[test] fn a_page_keeps_its_light_when_it_coarsens() {
     // the same weather everywhere, drawn with texels of 1.5 to 24 km: mean albedo must agree
     let mut f = [0f32; C]; f[ch::RH] = 0.85; f[ch::RH + 1] = 0.7; f[ch::RH + 2] = 0.5; f[ch::RH + 3] = 0.6; f[ch::LTS] = 17.0; f[ch::TS] = 290.0; f[ch::UL] = 5.0; f[ch::UH] = 25.0; f[ch::W + 1] = 0.02; f[ch::SEA] = 1.0; f[ch::OM] = 0.02;
-    let model = Model::empty(earth()); let sky = Sky { fine: Fine { w: 2, d: vec![0.0; 2 * C] }, model, r: 6371.0, land: Land { w: 4, d: vec![-3000.0; 4 * 2 * 6] }, pages: vec![], kind: 0, top: 19.0 }; let mut al = vec![];
+    let model = Model::empty(earth()); let sky = Sky { fine: Fine { w: 2, d: vec![0.0; 2 * C] }, model, r: 6371.0, land: Land { w: 4, d: vec![-3000.0; 4 * 2 * 6] }, pages: vec![], kind: 0, top: 19.0, hours: 48.0 }; let mut al = vec![];
     for tx in [1.5f64, 6.0, 24.0] { let n = 90; let mut s = 0.0; for j in 0..n { for i in 0..n { let d = lonlat(20.0 + i as f64 * 0.23, -10.0 + j as f64 * 0.23); let mut g = f; for k in 0..3 { g[ch::XL + k] = d[k] as f32; g[ch::XH + k] = d[k] as f32; } let c = sky.column(d, tx, &g); let t = c[2] * (c[1] - c[0]) + c[5] * (c[4] - c[3]) + c[8] * (c[7] - c[6]); s += t / (t + 7.7); } } al.push(s / (n * n) as f32); }
     println!("mean cloud albedo at 1.5, 6, 24 km: {al:?}"); for a in &al { assert!((a / al[0] - 1.0).abs() < 0.12, "{al:?}"); } }

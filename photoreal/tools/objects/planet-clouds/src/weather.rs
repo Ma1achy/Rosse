@@ -42,7 +42,8 @@ impl Model {
         let t0 = (tm.floor() as usize).min(self.nt - 2); let ft = (tm - t0 as f64) as f32; let mut k = 0; while k < L - 2 && self.sf[k + 1] < s { k += 1 } let fk = ((s - self.sf[k]) / (self.sf[k + 1] - self.sf[k])).clamp(0.0, 1.0);
         for (i, &f) in fs.iter().enumerate() { let g = |t: usize| mix(self.at(self.field(t, f, k), tp), self.at(self.field(t, f, k + 1), tp), fk); out[i] = if ft < 0.01 { g(t0) } else if ft > 0.99 { g(t0 + 1) } else { mix(g(t0), g(t0 + 1), ft) }; }
     }
-    pub fn state(&self, d: V, s: f32) -> [f32; 6] { let mut o = [0f32; 6]; self.read(&[0, 1, 2, 3, 4, 5], (self.nt - 1) as f64, s, &self.tap(d), &mut o); o }
+    pub fn state(&self, d: V, s: f32) -> [f32; 6] { self.state_at(d, s, (self.nt - 1) as f64) }
+    pub fn state_at(&self, d: V, s: f32, tm: f64) -> [f32; 6] { let mut o = [0f32; 6]; self.read(&[0, 1, 2, 3, 4, 5], tm, s, &self.tap(d), &mut o); o }
     pub fn qsat(&self, t: f32, p: f32) -> f32 { let r = &self.r; let e = r.e0 * exp(r.lat / r.rv * (1.0 / r.t0 - 1.0 / t.max(40.0))); r.rgas / r.rv * e / (p - 0.38 * e).max(0.3 * p) }
     /// Hurricanes stand where the simulated climate allows them: warm sea, turning Earth, moist middle air, little shear.
     /// The grid is too coarse to make them itself; their vortex is added (Holland profile).
@@ -62,24 +63,30 @@ impl Model {
     }
 }
 /// Fine page channels.
-pub const C: usize = 27;
-pub mod ch { pub const W: usize = 0; /* condensate path at four levels, kg/m2 */ pub const RH: usize = 4; /* same levels */ pub const CR: usize = 8; pub const CT: usize = 9; pub const LTS: usize = 10; pub const UL: usize = 11; pub const UH: usize = 13; pub const DT: usize = 15; pub const TS: usize = 16; pub const OM: usize = 17; pub const XL: usize = 18; pub const XH: usize = 21; pub const LR: usize = 24; pub const T: usize = 25; pub const SEA: usize = 26; }
+pub const C: usize = 33;
+pub mod ch { pub const W: usize = 0; /* condensate path at four levels, kg/m2 */ pub const RH: usize = 4; /* same levels */ pub const CR: usize = 8; pub const CT: usize = 9; pub const LTS: usize = 10; pub const UL: usize = 11; pub const UH: usize = 13; pub const DT: usize = 15; pub const TS: usize = 16; pub const OM: usize = 17; pub const XL: usize = 18; pub const XH: usize = 21; pub const LR: usize = 24; pub const T: usize = 25; pub const SEA: usize = 26; pub const XL2: usize = 27; pub const XH2: usize = 30; }
 pub const SIG: [f32; 4] = [0.88, 0.70, 0.48, 0.27];
+/// Pattern generations. A pattern is born every half life, carried by the wind for one life, and drawn with weight sin(pi age / life):
+/// two are alive at any time, the squares of their weights sum to one, so contrast and cover never pulse, and shear stops growing.
+/// `hours` counts from the start of the stored history; at a multiple of the half life one generation stands alone.
+#[derive(Clone, Copy)] pub struct Gen { pub age: f64, pub w: f32, pub id: i32 }
+pub fn generations(hours: f64, life: f64) -> [Gen; 2] { let h = life * 0.5; let k = (hours / h + 1e-9).floor(); let g = |i: f64| { let age = (hours - i * h).max(0.0); Gen { age, w: (std::f64::consts::PI * age / life).sin() as f32, id: i as i32 } }; [g(k - 1.0), g(k)] }
 pub struct Fine { pub w: usize, pub d: Vec<f32> }
 impl Fine {
-    pub fn build(m: &Model, w: usize) -> Fine {
-        let hgt = w / 2; let mut d = vec![0f32; w * hgt * C]; let p = P(d.as_mut_ptr()); let a = m.r.radius as f64; let step = 5400.0; let n = 24; let last = (m.nt - 1) as f64;
+    /// `only`: a centre and the least cosine from it that is needed; the rest of the planet is left empty.
+    pub fn build(m: &Model, w: usize, hours: f64, only: Option<(V, f64)>) -> Fine {
+        let hgt = w / 2; let mut d = vec![0f32; w * hgt * C]; let p = P(d.as_mut_ptr()); let a = m.r.radius as f64; let step = 5400.0; let n = 24; let last = (hours / 3.0).min((m.nt - 1) as f64); let gens = generations(hours, 24.0);
         par(hgt, |y| { let row = p.slice(y * w * C, w * C); let la = 90.0 - (y as f64 + 0.5) * 180.0 / hgt as f64;
-            for x in 0..w { let d0 = lonlat((x as f64 + 0.5) * 360.0 / w as f64 - 180.0, la); let o = &mut row[x * C..(x + 1) * C]; let ps = m.now(0, d0);
+            for x in 0..w { let d0 = lonlat((x as f64 + 0.5) * 360.0 / w as f64 - 180.0, la); if let Some((c, k)) = only { if dot(c, d0) < k { continue } } let o = &mut row[x * C..(x + 1) * C]; let ps = m.now(0, d0);
                 for l in 0..4 { let mut q = d0; let mut s = SIG[l]; let tau = [4.0, 4.5, 6.0, 10.0][l] * 3600.0; let mut wc = 0f64; let mut keep = 1f64; let mut b = [0f32; 6]; let mut path = [[0f32; 3]; 32];
                     for i in 0..n { let tm = last - i as f64 * step / DT; m.read(&[0, 1, 2, 3, 4, 5], tm, s, &m.tap(q), &mut b); path[i] = [b[4], m.qsat(b[3], ps.max(6e4) * s), 0.0]; if i == 0 { o[ch::T] = if l == 0 { b[3] } else { o[ch::T] }; } wc += keep * b[5] as f64 * step; keep *= (-step / tau).exp();
-                        if i * 5400 == 12 * 3600 { let c = if l == 0 { ch::XL } else { ch::XH }; if l == 0 || l == 3 { for k in 0..3 { o[c + k] = q[k] as f32; } } }
-                        let v = m.wind(q, b[0], b[1], s); q = unit(add(q, v, -step / a)); s = (s - b[2] * step as f32 / 1.0).clamp(0.12, 0.965); }
+                        let v = m.wind(q, b[0], b[1], s); if l == 0 || l == 3 { for (g, c) in [(0, if l == 0 { ch::XL } else { ch::XH }), (1, if l == 0 { ch::XL2 } else { ch::XH2 })] { let left = gens[g].age * 3600.0 - i as f64 * step; if left >= 0.0 && left < step { let e = unit(add(q, v, -left / a)); for k in 0..3 { o[c + k] = e[k] as f32; } } } }
+                        q = unit(add(q, v, -step / a)); s = (s - b[2] * step as f32 / 1.0).clamp(0.12, 0.965); }
                     // water kept from the start of the path, slowly drawn to what the model has there, and never above saturation
                     let mut wv = path[n - 1][0]; let relax = [9.0f32, 30.0, 40.0, 40.0][l]; for i in (0..n).rev() { wv += (path[i][0] - wv) * (1.5 / relax); wv = wv.min(path[i][1] * 1.02); }
                     let mass = m.r.p0 / m.r.g * [0.22, 0.22, 0.24, 0.22][l]; o[ch::W + l] = (wc as f32 * [0.16, 0.16, 0.14, 0.16][l] * mass).max(0.0); o[ch::RH + l] = (wv / path[0][1]).clamp(0.0, 1.2); }
-                let lo = m.state(d0, 0.93); let mi = m.state(d0, 0.70); let hi = m.state(d0, 0.27); let ts = m.now(6, d0); let kap = m.r.rgas / m.r.cp;
-                o[ch::CR] = m.now(1, d0).max(0.0); o[ch::LR] = m.now(2, d0).max(0.0); o[ch::CT] = m.now(3, d0); o[ch::LTS] = mi[3] * pow(1.0 / 0.70, kap) - ts; o[ch::UL] = lo[0]; o[ch::UL + 1] = lo[1]; o[ch::UH] = hi[0]; o[ch::UH + 1] = hi[1]; o[ch::DT] = ts - lo[3]; o[ch::TS] = ts; o[ch::OM] = m.state(d0, 0.6)[2] * 1e5; o[ch::SEA] = m.now(4, d0); } });
+                let lo = m.state_at(d0, 0.93, last); let mi = m.state_at(d0, 0.70, last); let hi = m.state_at(d0, 0.27, last); let ts = m.now(6, d0); let kap = m.r.rgas / m.r.cp;
+                o[ch::CR] = m.now(1, d0).max(0.0); o[ch::LR] = m.now(2, d0).max(0.0); o[ch::CT] = m.now(3, d0); o[ch::LTS] = mi[3] * pow(1.0 / 0.70, kap) - ts; o[ch::UL] = lo[0]; o[ch::UL + 1] = lo[1]; o[ch::UH] = hi[0]; o[ch::UH + 1] = hi[1]; o[ch::DT] = ts - lo[3]; o[ch::TS] = ts; o[ch::OM] = m.state_at(d0, 0.6, last)[2] * 1e5; o[ch::SEA] = m.now(4, d0); } });
         Fine { w, d }
     }
     /// Smooth read: Catmull-Rom would ring at fronts, so bilinear on a smoothed parameter is not used either; plain bilinear, the page is fine enough.
