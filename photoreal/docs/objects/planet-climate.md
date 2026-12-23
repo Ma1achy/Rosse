@@ -193,7 +193,7 @@ Build order: climate to WASM; pages take shares from `cover()`; stand and `livin
 
 ## 10. The rounds
 
-Every round: draw, look at full size, name the three worst faults, mend. Small pictures of each are on the images branch.
+Every round: draw, look at full size, name the three worst faults, mend. Small pictures from most of them are on the images branch.
 
 | Round | Three worst faults | What was done |
 |---|---|---|
@@ -205,17 +205,18 @@ Every round: draw, look at full size, name the three worst faults, mend. Small p
 | 6. Whole land | Purple-grey sheets with hard outlines: **the ground under leafless trees was missing, so light was lost**; ice only in whole climate cells; blocky river strips | Litter under crowns; the parts now add up; ice from snow that outlasts the summer at that very place; round strips |
 | 7. Coasts and tropics | Rivers end in drowned inlets, no deltas; flat teal shallows; equatorial cloud in curls | Deltas built where a big river meets a shallow sea; water colour from depth, light and mud; tropical towers follow the wind for hours, not days |
 | 8. Fire and water | Lush grass on burnt ground; dry grass lime green; **water made from nothing on the dry world** | One fire history for soil and plants; straw tint; the leak closed |
+| 9. The descent | A seam straight across the sky; tall cloud with upright walls; square blocks of steepness from 200 km | Ice cloud spread and read smoothly; towers rise from their rims; steepness read between points |
 
 ## 11. What still gives it away
 
 1. Tree crowns from the air are domes of a few kinds; from close by each species has only some shapes, and far crowns repeat in brightness.
 2. Mountains inside a landing site are good; between the 3 km globe map and the finer squares the relief is too soft, and rivers break or lakes are cut where two squares of `planet-land` meet.
 3. Ice sheets and glaciers are bright and smooth: no crevasses, no dirt, no flow lines. Seen from 100 km they look like cloud.
-4. Clouds keep one grain at every size. Real towers have anvils and shadows with sharp sides; ours are soft. Cloud and fog are missing in the views near the ground.
+4. Clouds keep one grain at every size. Seen from the side, low distant towers show upright streaks, because cloud is kept as columns. Fog is missing.
 5. Dry ground close by is one kind of clod; no gravel fans, no salt polygons, no dune ripples of the right size.
 6. Grass tufts are sparse and all of one height; there are no fallen logs, no black trunks after fire, no animals or tracks.
 7. The dry-season woods and the savanna are close in tone, so from orbit much land is tan. The model's tropical rain forest is too small.
-8. River water has no banks, bars or rapids; the arms of a delta are ribbons of even width that sometimes cross.
+8. River water has no bars or rapids; strips of river wood look beaded from 14 km; the arms of a delta are ribbons of even width that sometimes cross; lagoons have pale rims that are too even.
 9. The rain belt over the ocean is a band of nearly equal strength all round.
 10. Permafrost only appears through cold soil and short seasons; there is no patterned ground. The sea breeze is part of the warm-ground pressure, not a daily wind.
 
