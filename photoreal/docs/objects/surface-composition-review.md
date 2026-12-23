@@ -57,7 +57,7 @@
 | # | Source | What it gives | Label |
 |---|---|---|---|
 | 27 | Carlson et al. 2009; Brown and Hand 2013; Ligier et al. 2016; King et al. 2022 | Europa: acid hydrate on the trailing side, matching the plasma that strikes it; magnesium sulphate only there; chlorides likely elsewhere | ABSTRACT |
-| 28 | de Kleer et al. / HST STIS 2022 (2212.08783); Galileo NIMS; Juno JIRAM | Io: sulphur-rich plains, sulphur dioxide frost nearly everywhere but at vents, short-chain red sulphur around Pele and the poles, bare silicate about 1 % | ABSTRACT |
+| 28 | HST STIS study 2022 (2212.08783); Galileo NIMS; Juno JIRAM | Io: sulphur-rich plains, sulphur dioxide frost nearly everywhere but at vents, short-chain red sulphur around Pele and the poles, bare silicate about 1 % | ABSTRACT |
 | 29 | De Sanctis et al. 2016 and 2018; Prettyman et al. 2017, 2019 | Ceres: magnesium clays with ammonium, carbonates, dark matter; Occator is sodium carbonate; water-equivalent 16-29 %. Vesta's hydrogen came with carbon-rich infall | ABSTRACT |
 | 30 | DeMeo et al. 2009 and 2022 | 24 classes from 371 spectra, 0.45-2.45 um; class and meteorite often match but not uniquely | ABSTRACT |
 | 31 | Mainzer et al. 2011 | Albedos of about 1900 classified asteroids; C, B, D, T alike and dark, S broad and bright, X everything | ABSTRACT; means S 0.22, C 0.06, V 0.36, E 0.5, D 0.05 PRIOR |
@@ -75,7 +75,17 @@
 | 38 | Menon et al. (Colorado) | Two short forms of Hapke for headsets, near real time | cheap | no composition | a short law as the cheap setting |
 | 39 | Lunar-G2R 2026 (2601.10449) | A network guesses the reflection law of each place from its heights; error 38 % lower than one law | shows how much one law everywhere costs | learned, tied to one place | law must change from place to place, here by cause |
 | 40 | Sky at Night, AstroBackyard and other guides to the "mineral Moon" | Many small steps of saturation on an evenly lit full Moon, brightness kept from the untouched picture | hidden differences become plain | amount never stated; highlands clipped to one hue; words for the colours disagree | one stated power on colour, brightness untouched |
-| 41 | Trajectory of game and film practice (planet shaders) | blends of painted textures by height, slope and noise | rich close detail | colour and make-up unrelated; no two instruments agree | nothing: this job replaces it |
+| 41 | Common practice in games and films (PRIOR, no single source) | blends of painted textures by height, slope and noise | rich close detail | colour and make-up unrelated; no two instruments agree | nothing: this job replaces it |
+| 42 | SurRender, Airbus (1810.01423, 2106.11322) | Ray tracing of planets on the processor, real-time mode too, reflection law per body | tested against missions | commercial; one law a body | light kept in physical units to the end |
+| 43 | PANGU, ESA | Synthetic cratered ground at high frame rates; camera, infrared, lidar and radar from one model | several instruments, one ground | composition not modelled | the same idea, taken down to minerals |
+| 44 | Globe Browsing in OpenSpace, Bladin et al. 2018 | Chunks by level of detail, many map layers over one globe | real maps in place | maps are measured pictures | element maps as layers of one camera |
+| 45 | Spectral planet renderer, Politecnico di Milano | Physically based spectral images of round bodies, checked against the Moon | light by wavelength | smooth bodies | bands, not three colours |
+| 46 | Asteroid spectra by ray tracing (2111.11290) | Mitsuba with Hapke's law, mixing at several scales | shape changes the spectrum seen | slow | grain mixing inside a soil, side by side for frost |
+| 47 | Doute, EPSC 2017 | Made-up Mars scenes in hundreds of bands, mineral patches from a cellular automaton | patches have structure at all sizes | patches have no cause | cause instead of automaton |
+| 48 | Batagoda and Chen (2410.04371) | Lunar rover simulator: fractal ground, craters by measured counts, opposition surge in a shader | surge and counts right | one soil | surge kept |
+| 49 | Cortial et al. 2019 and 2020 | Planets from simulated plates, then detail added on the graphics card at run time | large forms have a history | no rock kinds found in the search | coarse cause, fine detail that agrees |
+| 50 | Crameri, Shephard, Heron 2020 | Why rainbow scales mislead | even steps of lightness | - | our ramps rise evenly in lightness; no rainbow |
+| 51 | NASA pictures of the day, "Colors of the Moon" | "brown-tinged gray" in space | - | - | the aim for true colour |
 
 **What makes a mapped globe look false** (PRIOR, from looking at many): patches of noise with one roughness; borders that ignore the ground; every crater the same rock; rays of one colour on all ground; saturation without saying so.
 
@@ -87,6 +97,8 @@
 4. Titanium changes by whole flows. Thorium belongs to one province.
 5. Exposure, not a brush, makes rays bright and seas dark.
 6. Every widening of contrast is a stated number.
+
+Numbers 36-51 are ABSTRACT unless marked. Some author names were filled in from memory where the search gave only a title.
 
 ## Downloads to ask for
 
