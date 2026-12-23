@@ -18,6 +18,8 @@ pub fn gn(p: V, s: u32) -> f32 {
 #[inline(always)] fn turn(p: V) -> V { V(p.0 * 1.62 + p.1 * 1.17 + 3.71, p.1 * 1.62 - p.0 * 1.17 + 1.37, p.2 * 2.0 + 5.13) }
 /// Sum of noise from size 1 down to size `fp` (the footprint), each half as wide and `h` as strong. Self-affine with Hurst exponent -log2(h).
 pub fn fbm(mut p: V, h: f32, fp: f32, s: u32) -> f32 { let (mut a, mut l, mut o) = (1.0f32, 1.0f32, 0.0f32); for k in 0..14 { if l < 2.0 * fp { break; } let w = sat(l / (2.0 * fp) - 1.0).min(1.0); o += a * w * gn(p, s + k); a *= h; l *= 0.5; p = turn(p); } o }
+/// Speckle of loose pieces too small to draw: nearly as strong at every size down to the pixel, as mixed stones are. Fixed to the ground, mean 0, about -1..1.
+pub fn grain(p: V, big: f32, fp: f32, s: u32) -> f32 { 0.62 * fbm(p * (1.0 / big), 0.90, 0.6 * fp / big, s) }
 /// Ridged sum: sharp crests, wide hollows. 0..1 about.
 pub fn ridge(mut p: V, h: f32, n: u32, s: u32) -> f32 { let (mut a, mut o, mut t) = (1.0f32, 0.0f32, 0.0f32); let mut w = 1.0; for k in 0..n { let r = 1.0 - (gn(p, s + k).powi(2) + 0.006).sqrt() * 1.6; let r = r.max(0.0).powi(2); o += a * r * w; t += a; w = sat(r * 1.6); a *= h; p = turn(p); } o / t }
 /// Nearest cell in the plane: distance, distance to the edge between the two nearest, hash, and the way to its middle.
