@@ -13,4 +13,4 @@ Made by `photoreal/tools/objects/discs-systems/sheets.py` on `cloud/discs-system
 | `debris-discs.jpg` | edge-on needle, off-centre ring, clumped belts, zodiacal light seen from 1 au |
 | `generator-statistics.png` | the generator against published planet counts |
 
-**Known faults.** Background stars are invented. Discs have only faint texture. The two-star ring is lit from one central point and has no streamers. The dark lane narrows too fast beyond 2 um. The generator shows too many double and triple transits.
+**Known faults.** In the outburst views the model envelope's outer cut-off shows as a round edge. The planet-disc close-up in infrared is dim, because the planet's own light is not included. Background stars are invented. Discs have only faint texture. The two-star ring is lit from one central point and has no streamers. The dark lane narrows too fast beyond 2 um. The generator shows too many double and triple transits.
