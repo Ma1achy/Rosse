@@ -12,6 +12,10 @@ const pasture = (o: Partial<Setup> = {}): Setup => ({ site: gentle(23, { T: 11.5
 const ALL: Record<string, () => Setup> = {
   'near': () => pasture({ fov: 44 }),
   'short': () => pasture({ fov: 44, herbs: ['sward', 'lawn', 'clover', 'daisy', 'plantain', 'fescue'], much: { sward: 2.2, lawn: 2.2, clover: 2.2, daisy: 0.35, plantain: 0.7, fescue: 0.02 }, clear: 0.5, reach: 300, herb: 60 }),
+  'clip': () => pasture({ site: gentle(23, { T: 11.5, wet: 0.49, relief: 1.1, cover: 0.85, open: 0.12, patch: 170 }), fov: 50, herbs: ['sward', 'lawn', 'clover', 'daisy', 'plantain'], much: { sward: 1.8, lawn: 2.0, clover: 1.6, daisy: 0.4, plantain: 0.6 }, clear: 0.6, reach: 260, herb: 34 }),
+  'flat': () => pasture({ site: gentle(23, { T: 11.5, wet: 0.49, relief: 1.1, cover: 0.85, open: 0.12, patch: 170 }), fov: 50, herbs: ['sward', 'lawn', 'clover', 'daisy', 'plantain', 'buttercup'], much: { sward: 2.2, lawn: 2.2, clover: 2.0, daisy: 0.35, plantain: 0.7, buttercup: 0.25 }, clear: 0.6, reach: 420, herb: 75 }),
+  // a pond in a hollow at first light, its margin trodden bare by those who come to drink
+  'pool': () => pasture({ site: gentle(85, { T: 12, wet: 0.62, relief: 1.0, cover: 0.62, water: -0.05, tilt: [0.004, 0.024, 0], open: 0.02, patch: 80 }), trees: ['willow', 'alder', 'birch', 'oak'], bushes: [], herbs: ['sedge', 'sward', 'meadow', 'horsetail', 'loosestrife', 'reed', 'iris', 'lawn'], much: { reed: 0.25, sward: 2.2, lawn: 1.2, meadow: 0.5, sedge: 1.2, loosestrife: 0.5, iris: 1.5, horsetail: 0.5 }, open: undefined, eye: [0, -24], high: 2.55, to: [80, -1], fov: 56, reach: 260, herb: 60, soil: [0.10, 0.08, 0.055], litter: 0.2, body: [0.75, 0.40, 0.62], keep: undefined, view: { sun: [112, 5.5], haze: 0.22, mist: 0.0040, cloud: 0.2 } }),
   'draft': () => pasture({ herb: 26, reach: 200, fov: 44 }),
   'wide': () => pasture({ herb: 90, fov: 50 }),
   'far': () => pasture({ high: 6, to: [100, -1.2], reach: 900, fov: 30 }),
@@ -21,5 +25,5 @@ for (const n of process.argv[3]!.split(',')) {
   // two nets of heights round the eye: 0.2 m within 50 m, 6 m within 2.4 km
   const rel = s.relief ?? 0.03, z = (x: number, y: number) => s.site.at(x, y).z + rel * (noise(x * 1.7, y * 1.7, 1, 5) + 0.5 * noise(x * 5.1, y * 5.1, 3, 6)), nets: [number, number][] = [[0.2, 500], [6, 800]], buf: number[] = [];
   for (const [d, k] of nets) { buf.push(e[0]! - d * k / 2, e[1]! - d * k / 2, d, k + 1); for (let j = 0; j <= k; j++) for (let i = 0; i <= k; i++) buf.push(z(e[0]! + (i - k / 2) * d, e[1]! + (j - k / 2) * d)); }
-  writeFileSync(`${out}/${n}.ground`, new Uint8Array(Float32Array.from(buf).buffer)); console.log(n, 'eye', e, 'look', v.look);
+  writeFileSync(`${out}/${n}.ground`, new Uint8Array(Float32Array.from(buf).buffer)); if (s.site.water !== undefined) writeFileSync(`${out}/${n}.view`, `\nwater ${s.site.water}`, { flag: 'a' }); console.log(n, 'eye', e, 'look', v.look);
 }
