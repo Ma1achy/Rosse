@@ -53,7 +53,7 @@ export function c3(x: number, y: number, z: number, s: number): void {
 export const W = { a: 0 };
 export function wave(x: number, y: number, ux: number, uy: number, spread: number, s: number, tight = 1.4): number {
   COST.wave++; const g = 2.2, i0 = Math.floor(x / g), j0 = Math.floor(y / g); let re = 0, im = 0, w = 0;
-  for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const h = hash(i0 + p, j0 + q, s), X = (i0 + p + bit(h, 0)) * g, Y = (j0 + q + bit(h, 10)) * g, px = x - X, py = y - Y, r = (px * px + py * py) * tight / (g * g); if (r > 3.2) continue; const k = Math.exp(-r) * (1 - r / 3.2), a = spread * (bit(h, 20) - 0.5) * 2, c = Math.cos(a), n = Math.sin(a), ph = 6.2831853 * ((ux * c - uy * n) * px + (uy * c + ux * n) * py + ux * X + uy * Y + 0.55 * bit(hash(h, 3, 5), 0)); re += k * Math.cos(ph); im += k * Math.sin(ph); w += k; }
+  for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const h = hash(i0 + p, j0 + q, s), X = (i0 + p + bit(h, 0)) * g, Y = (j0 + q + bit(h, 10)) * g, px = x - X, py = y - Y, r = (px * px + py * py) * tight / (g * g); if (r >= tight) continue; const k = Math.exp(-r) * (1 - r / tight) ** 2, a = spread * (bit(h, 20) - 0.5) * 2, c = Math.cos(a), n = Math.sin(a), ph = 6.2831853 * ((ux * c - uy * n) * px + (uy * c + ux * n) * py + ux * X + uy * Y + 0.55 * bit(hash(h, 3, 5), 0)); re += k * Math.cos(ph); im += k * Math.sin(ph); w += k; }
   W.a = Math.hypot(re, im) / (w + 1e-9); return Math.atan2(im, re);
 }
 /** Crest profile of a phase: 0 trough to 1 crest, `lean` 0 even, towards 1 steep on the far side. */

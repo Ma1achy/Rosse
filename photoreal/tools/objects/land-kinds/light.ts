@@ -51,7 +51,7 @@ export function sky(k: SkyKind, el: number, az: number, R: number): Sky {
   if (k.kind === 'air') {
     const A = new Air({ ...AIR[k.air?.base ?? 'earth']!, ...k.air } as AirKind, R, VISIBLE.slice()), v = new Float64Array(NB); A.sun(R + 2, ms, v); out.sun = put(v); A.skyE(ms, v); out.amb = put(v);
     for (let i = 0; i < SE; i++) for (let j = 0; j < SA; j++) { A.sky(ms, (i / (SE - 1)) ** 2, Math.cos(Math.PI * j / (SA - 1)), v); const c = put(v); for (let q = 0; q < 3; q++) dome[(i * SA + j) * 3 + q] = Math.max(0, c[q]!); }
-    out.beta = toRgb(um => A.br[VISIBLE.indexOf(um)]! + A.bm[VISIBLE.indexOf(um)]!); out.hazeH = A.k.hm * 2;
+    for (let l = 0; l < NB; l++) v[l] = A.br[l]! + A.bm[l]!; out.beta = [0, 1, 2].map(j => { let s = 0; for (let i = 0; i < NB; i++) s += M[j * NB + i]! * v[i]!; return s; }) as RGB; out.hazeH = A.k.hm * 2;
   } else if (k.kind === 'glow') { const b = k.beam ?? 0; out.sun = k.low!.map(v => v * b * 3) as RGB; for (let i = 0; i < SE; i++) for (let j = 0; j < SA; j++) { const z = (i / (SE - 1)) ** 2, g = 1 + 0.9 * Math.exp(-((Math.PI * j / (SA - 1)) ** 2 + (Math.asin(z) - e) ** 2) * 3); for (let q = 0; q < 3; q++) dome[(i * SA + j) * 3 + q] = (k.low![q]! + (k.top![q]! - k.low![q]!) * Math.sqrt(z)) * g; } out.amb = k.top!.map((v, q) => (v * 0.7 + k.low![q]! * 0.3) * Math.PI) as RGB; }
   else { out.sun = toRgb(st); out.amb = k.fill ?? [0.004, 0.004, 0.005]; }
   return out;

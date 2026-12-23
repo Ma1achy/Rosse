@@ -10,12 +10,12 @@ export const over = (S: Out, c: readonly number[], t: number, m = 1): void => { 
 /** Lay a thin coat of pigment. */
 export const stain = (S: Out, k: readonly number[], t: number): void => { if (t <= 0) return; S.r *= Math.exp(-t * k[0]!); S.g *= Math.exp(-t * k[1]!); S.b *= Math.exp(-t * k[2]!); };
 export interface Shape { base(x: number, y: number, fp: number): number; matter(q: Site, s: Out): void }
-export interface Tiles { n: number; K: number; c0: number; cx: Float64Array; cy: Float64Array; B: Float32Array[]; H: Float32Array[]; V: Float32Array[]; M8: Float32Array[]; M64: Float32Array[]; }
+export interface Tiles { n: number; K: number; c0: number; cx: Float64Array; cy: Float64Array; B: Float32Array[]; H: Float32Array[]; V: Float32Array[]; M8: Float32Array[]; M64: Float32Array[]; /** height of standing water, where it is not all one level */ W?: Float32Array[] }
 const f32 = (n: number) => new Float32Array(new SharedArrayBuffer(n * 4));
 /** (ax, ay): the way the viewer looks; far tiles are pushed that way so that less is wasted behind. */
-export function makeTiles(n: number, K: number, c0: number, x: number, y: number, ax: number, ay: number, back = 0.55): Tiles {
-  const T: Tiles = { n, K, c0, cx: new Float64Array(new SharedArrayBuffer(K * 8)), cy: new Float64Array(new SharedArrayBuffer(K * 8)), B: [], H: [], V: [], M8: [], M64: [] };
-  for (let k = 0; k < K; k++) { const c = c0 * 2 ** k, s = c * n / 2 * back; T.cx[k] = Math.round((x + ax * s) / (64 * c)) * 64 * c; T.cy[k] = Math.round((y + ay * s) / (64 * c)) * 64 * c; T.B.push(f32(n * n)); T.H.push(f32(n * n)); T.V.push(f32(n * n / 4)); T.M8.push(f32(n * n / 64)); T.M64.push(f32(n * n / 4096)); } return T;
+export function makeTiles(n: number, K: number, c0: number, x: number, y: number, ax: number, ay: number, back = 0.55, water = false): Tiles {
+  const T: Tiles = { n, K, c0, cx: new Float64Array(new SharedArrayBuffer(K * 8)), cy: new Float64Array(new SharedArrayBuffer(K * 8)), B: [], H: [], V: [], M8: [], M64: [], ...(water ? { W: [] } : {}) };
+  for (let k = 0; k < K; k++) { const c = c0 * 2 ** k, s = c * n / 2 * back; T.cx[k] = Math.round((x + ax * s) / (64 * c)) * 64 * c; T.cy[k] = Math.round((y + ay * s) / (64 * c)) * 64 * c; T.B.push(f32(n * n)); T.H.push(f32(n * n)); T.V.push(f32(n * n / 4)); T.M8.push(f32(n * n / 64)); T.M64.push(f32(n * n / 4096)); T.W?.push(f32(n * n)); } return T;
 }
 /** Finest tile that holds the place, or K. */
 export function levelOf(T: Tiles, x: number, y: number, k = 0): number { const h = (T.n / 2 - 3) * T.c0; for (; k < T.K; k++) { const s = h * 2 ** k; if (Math.abs(x - T.cx[k]!) < s && Math.abs(y - T.cy[k]!) < s) return k; } return k; }
@@ -40,20 +40,20 @@ export class Place implements Site {
   rise(R: number): number { let v = this.rs.get(R); if (v === undefined) { const T = this.T, x = this.x0, y = this.y0, z = baseAt(T, x, y, R); v = 0; for (let i = 0; i < 8; i++) { const a = i * 0.7854; v = Math.max(v, (baseAt(T, x + R * Math.cos(a), y + R * Math.sin(a), R) - z) / R); } this.rs.set(R, v); } return v; }
 }
 export const blank = (): Out => ({ h: 0, r: 0.2, g: 0.2, b: 0.2, a: 1, f0: 0.04, wet: 0, soft: 0 });
-export interface Job { T: Tiles; L: Shape; /** eye on the plan, look, half the width of what must be fine */ x: number; y: number; ax: number; ay: number; cone: number; ctr: Int32Array; workers: number; tall: number }
+export interface Job { T: Tiles; L: Shape; /** eye on the plan, look, half the width of what must be fine */ x: number; y: number; ax: number; ay: number; cone: number; ctr: Int32Array; workers: number; tall: number; /** nearest ground in sight, m */ near?: number; level?(x: number, y: number): number }
 const STRIP = 32;
 /** Shared run of all passes: every worker calls this. Work is taken strip by strip; a barrier stands between passes. */
 export function bake(J: Job): number[] {
   const { T, L, ctr } = J, n = T.n, K = T.K, S = blank(), Q = new Place(T), times: number[] = []; let bar = 0, t0 = performance.now();
   const pass = (count: number, f: (i: number) => void) => { const p = 2 + bar; for (let i; (i = Atomics.add(ctr, p, 1)) < count;) f(i); bar++; if (Atomics.add(ctr, 0, 1) === J.workers * bar - 1) { Atomics.store(ctr, 1, bar); Atomics.notify(ctr, 1); } else for (let c; (c = Atomics.load(ctr, 1)) < bar;) Atomics.wait(ctr, 1, c, 1000); const t = performance.now(); times.push(t - t0); t0 = t; };
   const strips = n / STRIP;
-  pass(K * strips, w => { const k = (w / strips) | 0, c = T.c0 * 2 ** k, B = T.B[k]!, x0 = T.cx[k]! - n / 2 * c, y0 = T.cy[k]! - n / 2 * c; for (let j = (w % strips) * STRIP, e = j + STRIP; j < e; j++) for (let i = 0; i < n; i++) B[j * n + i] = L.base(x0 + i * c, y0 + j * c, c); });
+  pass(K * strips, w => { const k = (w / strips) | 0, c = T.c0 * 2 ** k, B = T.B[k]!, x0 = T.cx[k]! - n / 2 * c, y0 = T.cy[k]! - n / 2 * c; for (let j = (w % strips) * STRIP, e = j + STRIP; j < e; j++) for (let i = 0; i < n; i++) B[j * n + i] = L.base(x0 + i * c, y0 + j * c, c); if (T.W && J.level) for (let j = (w % strips) * STRIP, e = j + STRIP; j < e; j++) for (let i = 0; i < n; i++) T.W[k]![j * n + i] = J.level(x0 + i * c, y0 + j * c); });
   pass(K * strips, w => { const k = (w / strips) | 0, c = T.c0 * 2 ** k, B = T.B[k]!, H = T.H[k]!, x0 = T.cx[k]! - n / 2 * c, y0 = T.cy[k]! - n / 2 * c, near = 40 * c + 60 * T.c0; for (let j = (w % strips) * STRIP, e = j + STRIP; j < e; j++) for (let i = 0; i < n; i++) {
     const o = j * n + i, x = x0 + i * c, y = y0 + j * c, dx = x - J.x, dy = y - J.y, al = dx * J.ax + dy * J.ay; H[o] = B[o]!; if (k && i > n * 0.3 && i < n * 0.68 && j > n * 0.3 && j < n * 0.68 && levelOf(T, x, y) < k) { if ((i | j) & 1) { H[o] = H[(j - (j & 1)) * n + i - (i & 1)]!; if (H[o] === 0) H[o] = B[o]!; continue; } }
-    else if (al + near < 0 || Math.abs(dy * J.ax - dx * J.ay) > J.cone * (al + near) + near) continue; Q.set(x, y, c, k); S.h = 0; COST.matter++; L.matter(Q, S); H[o] = B[o]! + S.h * Math.min(Q.k, 6); } });
+    else if (al + near < 0 || dx * dx + dy * dy < (0.6 * (J.near ?? 0) - 8 * c) ** 2 * (0.6 * (J.near ?? 0) > 8 * c ? 1 : 0) || Math.abs(dy * J.ax - dx * J.ay) > J.cone * (al + near) + near) continue; Q.set(x, y, c, k); Q.fp = c * Math.min(Q.k, 4); S.h = 0; COST.matter++; L.matter(Q, S); H[o] = B[o]! + S.h * Math.min(Q.k, 1.8) / (1 + (Q.k / 5) ** 2); } });
   // edges, coarse to fine: the outer tenth of a tile goes over into the next tile's ground
   for (let k = K - 2; k >= 0; k--) pass(strips, w => { const c = T.c0 * 2 ** k, H = T.H[k]!, x0 = T.cx[k]! - n / 2 * c, y0 = T.cy[k]! - n / 2 * c; for (let j = w * STRIP, e = j + STRIP; j < e; j++) for (let i = 0; i < n; i++) { const m = Math.min(i, j, n - 1 - i, n - 1 - j) / n; if (m < 0.06) H[j * n + i] = mix(read(T, T.H, k + 1, x0 + i * c, y0 + j * c), H[j * n + i]!, smooth(0.004, 0.06, m)); } });
-  pass(K * strips, w => { const k = (w / strips) | 0, H = T.H[k]!, M = T.M8[k]!, m = n / 8, a = (w % strips) * STRIP / 8; for (let q = a; q < a + STRIP / 8; q++) for (let p = 0; p < m; p++) { let v = -1e9; for (let j = Math.max(0, q * 8 - 1); j <= Math.min(n - 1, q * 8 + 9); j++) for (let i = Math.max(0, p * 8 - 1); i <= Math.min(n - 1, p * 8 + 9); i++) { const h = H[j * n + i]!; if (h > v) v = h; } M[q * m + p] = v; } });
+  pass(K * strips, w => { const k = (w / strips) | 0, H = T.H[k]!, M = T.M8[k]!, w8 = T.W?.[k], m = n / 8, a = (w % strips) * STRIP / 8; for (let q = a; q < a + STRIP / 8; q++) for (let p = 0; p < m; p++) { let v = -1e9; for (let j = Math.max(0, q * 8 - 1); j <= Math.min(n - 1, q * 8 + 9); j++) for (let i = Math.max(0, p * 8 - 1); i <= Math.min(n - 1, p * 8 + 9); i++) { const h = H[j * n + i]!; if (h > v) v = h; if (w8 && w8[j * n + i]! > v) v = w8[j * n + i]!; } M[q * m + p] = v; } });
   pass(K, k => { const M = T.M8[k]!, U = T.M64[k]!, m = n / 8, u = n / 64; U.fill(-1e9); for (let q = 0; q < m; q++) for (let p = 0; p < m; p++) { const o = (q >> 3) * u + (p >> 3); if (M[q * m + p]! > U[o]!) U[o] = M[q * m + p]!; } });
   // open sky over each second cell: highest ground along eight ways, near and far
   const m = n / 2, half = STRIP / 2;

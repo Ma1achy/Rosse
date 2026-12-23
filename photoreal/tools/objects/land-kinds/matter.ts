@@ -37,11 +37,13 @@ function make(R: Rock): Made { let m = made.get(R); if (!m) { let u = 0; const t
 export const bodyColour = (R: Rock): RGB => make(R).c;
 /** Break of rock with the measured exponent, asked in space so that walls are not streaked. */
 const broken = (Q: Site, L: number, fp: number, s: number, n = 8) => (Q.slope > 0.8 ? f3(Q.x, Q.y, Q.z, L, 0.8, fp, s, n) : f2(Q.x, Q.y, L, 0.8, fp, s, n));
+/** Distance along a wall. The axis is one of two fixed ones: an axis that turned with the wall would squeeze and stretch the pattern far from the origin. */
+export const along = (Q: Site): number => (Math.abs(Q.gx) > Math.abs(Q.gy) ? Q.y + 0.25 * Q.x : Q.x + 0.25 * Q.y);
 /** Fresh or old rock at a place. big: scale of the outcrop's own shapes, in units of the record's (1: as listed). */
 export function rock(R: Rock, Q: Site, S: Out, s: number, big = 1): void {
   const m = make(R), fp = Q.fp, { x, y, z } = Q; let h = 0, tone = 0, gap = 1, age = 1, glossy = R.a; const wall = Q.slope > 0.8, L1 = Math.min(1, 1.2 * (R.crack?.L ?? 1)) * big;
   // two axes in the plane of the face, so that breaks have the same size on floors and walls
-  let u = x, v = y; if (wall) { const l = Q.slope || 1, gx = Q.gx / l, gy = Q.gy / l; if (Math.abs(gx) + Math.abs(gy) > 0) { u = -gy * x + gx * y; v = z + 0.15 * (gx * x + gy * y); } else { u = x + y; v = z; } }
+  let u = x, v = y; if (wall) { u = along(Q); v = z; }
   if (R.crack) { const k = R.crack, L = k.L * big, wx = 0.10 * L * n2(u / L * 0.9, v / L * 0.9, s + 41), wy = 0.10 * L * n2(u / L * 0.9 + 9, v / L * 0.9, s + 42), t = k.turn ?? 0.5, U = ((u + wx) * Math.cos(t) + (v + wy) * Math.sin(t)) / L, V = ((v + wy) * Math.cos(t) - (u + wx) * Math.sin(t)) / L * (k.stretch ?? 1);
     if (L > 2.5 * fp) { const f = smooth(2.5, 5, L / fp);
       if (k.kind === 'block' || k.kind === 'column') { if (k.kind === 'column') hex(U, V, s + 40, 0.35); else c2(U, V, s + 40, 0.75); const id = C.id, id2 = C.id2, e = C.e * L, tx = C.cx * (bit(id, 10) - 0.5) + C.cy * (bit(id, 20) - 0.5); const bev = Math.max(k.open, 1.2 * fp) * (1 + 0.6 * n2(u / L * 5, v / L * 5, s + 43)); gap = smooth(0, Math.max(bev, 1e-4), e); const worn = k.step * big * (0.45 + 0.35 * n2(u / L * 3, v / L * 3, s + 45)) + 0.6 * k.open, r = mix(0.5 * (bit(id, 0) + bit(id2, 0)), bit(id, 0), smooth(-0.1 * worn, Math.max(worn, 2 * fp), e + 0.12 * worn * n2(u / L * 14, v / L * 14, s + 46))); h += f * k.step * big * ((r - 0.5) * 1.3 + 0.9 * tx) - f * (1 - gap) * Math.min(k.step * big * 0.6, 3 * k.open) - f * 0.25 * k.open * Math.exp(-e / (3 * k.open + 1e-4)); tone += 0.5 * (r - 0.5) * (R.mottle ?? 0) * 2; age = bit(id, 5);
