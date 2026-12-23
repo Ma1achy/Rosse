@@ -62,3 +62,83 @@
 8. **Near the plane.** `boulders.py`: eight sizes from 4 m to 1.6 cm, each with a seeded grid. A boulder is drawn once it is about a pixel wide; until then its share stays in the fog.
 9. **Sky.** Stars by true counts, colours and light. **In the pictures the sky is exposed 40 times longer than the planet**, and this is the one departure from a single exposure: at an honest exposure only a few stars show beside a sunlit planet.
 
+**Exact or not.** Exact for the model: ellipsoid, ring-plane crossing, radial averages of transmission, slab equation (to quadrature), star-disc size in shadows. Approximate: particle phase curves, the 0.7 for thin layers, leaning-wake azimuth change, slope light on clouds, the drawn hexagon, boulders without collisions, light between boulders as a slab average.
+
+## 4. What we must build
+
+Paths under `photoreal/src/`. No second tree, no new renderer: a ring is one closed-form crossing between march segments.
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|---|
+| Ring record to radius table | `ringmodel.py` | record from `planet-kinds`; port to the CPU worker | record, seed | 8192 radii x 12 half floats = 200 kB | once a planet | all | record | 1024 radii / 65,536 |
+| View table: running sums or mip chain | `scene.RingTab` | mip-chain form, because running sums need 32-bit floats | table, star height | 8192 x 14 heights x 2 faces x 8 half floats = 3.7 MB, plus a third for mips | rebuilt when the star's height moves 0.1 degree | all | table | 6 heights, one face / 14, both |
+| Later orders of light | `slab.py` | nothing | star height | 15 x 8 x 14 values | with the above | all | - | one fitted curve / solved |
+| Ring crossing in the march | march in `photometric/volume/` | one ray-plane test and a sorted insert | view table | - | 4 reads, about 120 operations a pixel | ring pixels | view table | same |
+| Planet's shadow on ring | `scene.planet_shadow` | one blurred edge table | scale height, star size | 2048 values | 1 read, 40 operations (reference uses 5 slices) | ring pixels | - | smooth step / table |
+| Rings' shadow on globe | `scene._render` | same read along the star's direction | view table | - | 1 read, 30 operations | lit globe pixels | view table | same |
+| Ringshine, planetshine | `ringshine`, `planetshine` | spread the sums over frames | view table, mean colours | 49 x 96 and 2 x 28 x 72 texels x 8 B = 70 kB | 23 M and 4.6 M terms at full size; a sixteenth is enough at 24 x 48 from 10 x 30 patches | over 50 px | - | 24 x 48 / full |
+| Moon shadows | `scene.moon_shadow` | light list | moons | - | 20 operations a moon | rings, globe | - | same |
+| Arcs, ellipse, F strands, young clumps | `modulate`, `clumps` | bake clumps to a (radius, longitude) page | seed, time | young ring page 2048 x 1024 x 2 B = 4 MB | live: up to 9 + 27 + 26 noise or blob terms a pixel; baked: 1 read | within some 20 radii | - | page / live |
+| Fog and boulders | `boulders.py` | GPU cell walk with a step cap; hand-over to the sheet | place, seed | none | reference up to a few thousand cell tests at grazing angles. Budget: 64 tests and 1 shadow walk of 16 | under 25 km | view table | 3 largest sizes, no shadow walk / all |
+| Relief of the sheet (edge waves) | - | height at gap edges and its shadow | moons | - | 1 read | near equinox | - | normal map / marched |
+| Air columns by phase | `globe.light` | belongs to `planet-giants` | columns | 15 x 4 x 5 x 64 x 160 x 3 half floats = 18 MB; 80 x 32 is enough at 4.6 MB | 16 reads | over 20 px | - | 6 phases / 15 |
+
+**Three settings.** Reference: as rendered. Default: 14 heights, 8192 radii, blurred edge table, 64 cell tests. Cheap: 6 heights, 2048 radii, no wake azimuth, boulders of the three largest sizes, no planetshine.
+
+**Full screen, default:** 5.7 M pixels x (ring 160 + globe 400 + shadow 60 operations) is about 3.5 G operations. This is a count, not a timing; nothing here has run on a GPU.
+
+**Build order:** 1. radius table, view table, crossing, both shadows. 2. Dark face, dust, narrow rings. 3. Ringshine and planetshine. 4. Fog, boulders and the hand-over. 5. Clump pages. 6. Relief at gap edges, spokes, propellers.
+
+## 5. Features to show
+
+| Feature | Shown |
+|---|---|
+| B, C, A, Cassini Division, Encke and Keeler gaps, thin F | yes |
+| Waves in the A ring | yes, faint; best in `rings-close` |
+| Lit, unlit, near edge-on; brightness by angle and phase | yes; the B ring turns from brightest to darkest across the sheet |
+| Planet seen through the rings | yes |
+| Soft shadow of the planet on the rings | yes; about 300 km wide, a few pixels in the whole-planet views, as it should be |
+| Rings' shadow bands, ringshine on the night side | yes |
+| Flattened globe, gold haze, faint bands, hexagon, dark eye | yes; the hexagon is drawn, not solved |
+| Uranus-like: pale, bright cap, tilted, thin dark rings | yes; at whole-planet scale only the outer ring is easy to see, which is true to size |
+| Neptune-like: dark spot, white clouds with shadows, arcs | yes |
+| Small moons and their shadows | yes; `saturn-moon`, `saturn-edge`, `neptune` |
+| Giant with far wider rings; rocky world at dusk; young clumpy ring | yes, **theoretical** |
+| Flight down to boulders | yes, one path |
+| Spokes, propellers, edge waves with shadows, kinked Encke ringlets | no |
+
+## 6. Rounds and faults
+
+0. Plain globe: rings right at once, stars invisible, young ring looked like motion blur; boulders were perfect balls.
+1. Real globes: Saturn overexposed and too white; hexagon a flat patch; unlit B ring too orange; Uranus's rings did not cross the disc; Neptune's arcs were hidden behind the planet.
+2. Exposure, gold and hexagon fixed. Later scattering made less colourful. Boulders became lopsided heaps. Rings of the wide system carried in to the planet. Clumps became round blobs, because lattice noise showed as small blocks.
+3. **Got worse:** cloud relief plus cloud shadows made Neptune look like plaster, and put dark specks on Uranus. Relief removed there, shadows halved and faded near the day's edge, Uranus's turned off.
+4. Neptune paler. Backlit Saturn moved fully into shadow (the star had been just past the limb). Craters added to moons.
+
+**Three clearest differences from real pictures now (from memory):** Saturn's globe has slightly stronger, smoother bands than natural-colour views; the lit A ring is too even; Neptune's clouds are too many and too evenly spread.
+
+## 7. Cost of each pass
+
+- **Weather maps.** Tracing was the biggest cost. Parcels are now traced on a grid half as fine and the noise made at full detail: 15 s became 3 s at 384 rows on four cores (measured, CPU). The change is 11 % of the map's own spread at that coarse size (`tests/compare_bake.py`); it was not measured at 2048 rows.
+- **One map serves every camera.** Earlier each picture traced its own pixels.
+- **Boulders.** Drawn from one pixel wide instead of a third of one: 2 to 3 times fewer cell tests.
+- **Picture time** on four shared CPU cores at 2400 x 1500, nine rays a pixel: 20 to 60 s. This says nothing about a GPU.
+- **Not done:** the side-by-side of full and cheap settings with contrast raised 30 times, still and moving, that LOOK.md asks for.
+
+## 8. Weakest points
+
+1. No real photograph could be opened. Colours and contrast rest on published numbers seen second-hand and on memory.
+2. Particle light is a fitted law. The 0.7 for later orders and the dust curve are ours.
+3. Plateau and gap places in the C ring and Cassini Division are from memory and may be off by a hundred kilometres or more.
+4. Sky exposed 40 times longer than the planet.
+5. `gain` and `sat` in `views.py` are small colour corrections made by eye on top of the solved columns, towards measured albedos.
+6. The dusk ground is a stand-in for `planet-land`.
+7. The boulder field ignores collisions, so some boulders overlap.
+
+**Next pass should try:** edge waves and propellers with shadows at equinox; spokes; a bright patchy A ring at 1-10 km; solved hexagon; the arcs as they are today; the cheap-against-full comparison.
+
+**Downloads to ask for:** Cassini ring depth profiles (PDS ring node), Colwell 2009, French 2007, Porco 2008, Nicholson 2018 on Uranus's rings; network access to `pds-rings.seti.org`, `arxiv.org`, `photojournal.jpl.nasa.gov`.
+
+## 9. Sources
+
+All through search summaries. PDS ring tables for Saturn, Uranus and Neptune; NASA ring fact sheets; Nicholson et al. (arXiv 1907.06980); Albers et al. 2012; Hedman et al. 2013 (arXiv 1210.4727); Ciarniello et al. (VIMS); Spilker, EPSC 2011-549; Porco et al. 2008 (AJ 136, 2172); French et al. (arXiv 1007.0349); Tiscareno et al. 2010 (arXiv 0911.3161); Salo & Karjalainen 2003; Cassini releases PIA07551, PIA08253, PIA08282, PIA08319, PIA08329, PIA09212, PIA11571, PIA12634, PIA17172; Neptune's arcs (arXiv 0902.0092, 1906.11728, 2110.12669); Uranus's rings (arXiv 2206.05385, 2401.04634); Kenworthy & Mamajek 2015 (arXiv 1501.05652); Schlichting & Chang 2011 (arXiv 1104.3863); Tomkins et al. 2024; Teodoro et al. 2023 (arXiv 2309.15156); arXiv 2603.14088; Spencer's ring rendering page; Whigham 2011; Rumpelnik 2020; Frontier forum threads. PRIOR: Dones 1993, Baum & Code 1953, Chandrasekhar's slab.

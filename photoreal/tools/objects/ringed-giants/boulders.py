@@ -12,8 +12,8 @@ AMAX, NK, SIG = 4., 8, 5.                                            # m, octave
 def wakes(x, y, w, strength):
     """Leaning streaks of crowded and empty ring, 40 to 250 m: factor on depth with mean one. x outward, y along the orbit."""
     c, s = np.cos(.40), np.sin(.40); a = x * c + y * s; b = -x * s + y * c; q = 0.; v = 0.
-    for k in range(4):
-        L = (190., 82., 37., 16.)[k]; f = min(max(L / (1.6 * w) - .6, 0.), 1.); g = (.62, .62, .42, .3)[k] * strength * f
+    for k in range(6):                                                # the two longest are the 'straw' and patchy texture of close Cassini views (sizes OURS)
+        L = (190., 82., 37., 16., 900., 3100.)[k]; f = min(max(L / (1.6 * w) - .6, 0.), 1.); g = (.62, .62, .42, .3, .30, .26)[k] * strength * f
         if f > 0: q += g * vn2(a / L + 7.7 * k, b / (L * 5.5), 90 + k) * 1.7; v += g * g
     return np.exp(q - .295 * v)
 @njit(cache=True, fastmath=True)

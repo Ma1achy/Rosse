@@ -72,6 +72,20 @@ def vn3(x, y, z, s, oc):
     return o
 
 @njit(cache=True, fastmath=True)
+def pits(x, y, z, seed, px):
+    """Height of a cratered ball over its radius: bowls with raised rims, sizes falling by 1.8, down to the pixel (px, radii)."""
+    h = .012 * vn3(x * 2.3, y * 2.3, z * 2.3, seed, 5); f = 1.9
+    for k in range(9):
+        if .30 / f < 1.5 * px: break
+        a, b, c = x * f + 5.3 * k, y * f + 1.7 * k, z * f + 9.1 * k; i, j, l = int(np.floor(a)), int(np.floor(b)), int(np.floor(c))
+        for q in range(27):
+            u, v, w = i + q % 3 - 1, j + q // 3 % 3 - 1, l + q // 9 - 1; n = v * 57 + w * 7919; g = _h(u, n, seed + 11 * k)
+            if g < .45: continue
+            R = .16 + .30 * _h(u, n, seed + 11 * k + 1)**2; d = np.sqrt((a - u - _h(u, n, seed + 11 * k + 2))**2 + (b - v - _h(u, n, seed + 11 * k + 3))**2 + (c - w - _h(u, n, seed + 11 * k + 4))**2) / R
+            if d < 1.9: h += R / f * (.26 * (d * d - 1) + .07 if d < 1. else .07 * np.exp(-((d - 1) / .33)**2 * 1.)) * (.35 + .65 * g)
+        f *= 1.8
+    return h
+@njit(cache=True, fastmath=True)
 def modulate(kind, r, phi, w, par):
     """Structure round the ring: (radius to read, depth factor for thin light, share of extra clump depth). w: radial width seen by the pixel."""
     if kind == 1 and r > par[0] - .02 and r < par[0] + .02:                       # F ring: kinks and strands set by its shepherds, clumps
@@ -209,7 +223,7 @@ def globe_light(M, TB, ph, x, y, z, n, vx, vy, vz, s, relief, gain, cast=0.):
     if cast > 0 and m0 > .03:                                           # white cloud high above the deck: its shadow lies down-sun
         for e in range(3):
             q = cast * (.55 + .45 * e) / max(m0, .12); a_, b_, c_ = n[0] + (s[0] - m0 * n[0]) * q, n[1] + (s[1] - m0 * n[1]) * q, n[2] + (s[2] - m0 * n[2]) * q; g = (np.arctan2(b_, a_) % 6.283185307179586) / dl + .5; f = (np.arcsin(min(max(c_ / np.sqrt(a_ * a_ + b_ * b_ + c_ * c_), -1.), 1.)) + np.pi / 2) / dl + .5; I, J = min(int(g), 2 * ny), min(int(f), ny); g -= I; f -= J
-            h = (1 - f) * ((1 - g) * M[J, I, 0] + g * M[J, I + 1, 0]) + f * ((1 - g) * M[J + 1, I, 0] + g * M[J + 1, I + 1, 0]); L *= 1 - .17 * min(max((h - p[0] - .25) / 1.2, 0.), 1.) * min(m1 / .2, 1.)
+            h = (1 - f) * ((1 - g) * M[J, I, 0] + g * M[J, I + 1, 0]) + f * ((1 - g) * M[J + 1, I, 0] + g * M[J + 1, I + 1, 0]); L *= 1 - .10 * min(max((h - p[0] - .5) / 1.6, 0.), 1.) * min(max((m1 - .08) / .25, 0.), 1.) * min(max((m0 - .1) / .3, 0.), 1.)
     return X * L * gain[0], Y * L * gain[1], Z * L * gain[2], p[0], p[1], m1
 
 @njit(cache=True, fastmath=True)
@@ -303,7 +317,7 @@ def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, 
                 elif who >= 0:
                     x, y, z = eye[0] + tp * d[0], eye[1] + tp * d[1], eye[2] + tp * d[2]; mr = moons[who, 3]; n = np.array([(x - moons[who, 0]) / mr, (y - moons[who, 1]) / mr, (z - moons[who, 2]) / mr]); sd = int(moons[who, 4]); hz = moons[who, 5]; g0 = n[0]; g1 = n[1]; g2 = n[2]; alb = 1.
                     if hz == 0.:                                          # bumps and pits
-                        e = .02; h0 = vn3(g0 * 4, g1 * 4, g2 * 4, sd, 5); hx = vn3((g0 + e) * 4, g1 * 4, g2 * 4, sd, 5) - h0; hy = vn3(g0 * 4, (g1 + e) * 4, g2 * 4, sd, 5) - h0; hz_ = vn3(g0 * 4, g1 * 4, (g2 + e) * 4, sd, 5) - h0; n = n - np.array([hx, hy, hz_]) / e * .035; n /= np.sqrt(n[0]**2 + n[1]**2 + n[2]**2); alb = 1 + .16 * vn3(g0 * 2, g1 * 2, g2 * 2, sd + 50, 4)
+                        e = max(.004, 1.2 * pxr * tp / mr); h0 = pits(g0, g1, g2, sd, e); n = n - np.array([pits(g0 + e, g1, g2, sd, e) - h0, pits(g0, g1 + e, g2, sd, e) - h0, pits(g0, g1, g2 + e, sd, e) - h0]) / e * 1.1; n /= np.sqrt(n[0]**2 + n[1]**2 + n[2]**2); alb = 1 + .16 * vn3(g0 * 2, g1 * 2, g2 * 2, sd + 50, 4)
                     m0 = n[0] * s[0] + n[1] * s[1] + n[2] * s[2]; m1 = max(n[0] * v[0] + n[1] * v[1] + n[2] * v[2], .02); g = max(m0, 0.); g = (g / (g + m1) * 1.25 if hz == 0. else (.02 * np.log1p(np.exp(-abs(m0) / .02)) + g) * .9) * alb * planet_shadow(moons[who, 0], moons[who, 1], moons[who, 2], s, inv, theta, H)
                     L0 += T * g * malb[who, 0]; L1 += T * g * malb[who, 1]; L2 += T * g * malb[who, 2]; T = 0.
                 ac[0] += L0; ac[1] += L1; ac[2] += L2; at += T

@@ -86,7 +86,7 @@ def wide(seed=3, n=65536):
     for a, b in zip(e[:-1], e[1:]): m = step(r, a, .02 + a * .0008) - step(r, b, .02 + a * .0008); t += np.exp(g.normal(-1.0, 1.35)) * m; hue += g.normal(0, 1) * m
     x = r / 1256.; t *= np.exp(.35 * noise(r, 26., seed, 8, .8) + .25 * noise(np.log(r) * 40, 1., seed + 5, 7, .8)); t *= 1 - .998 * step(r, 838, .8) * step(-r, -871, .8)
     for q in (118., 236., 402., 575., 1043.): h = q * .011; t *= 1 - .985 * step(r, q - h, .3) * step(-r, -q - h, .3)
-    t = np.minimum(t, 5.) * step(-r, -1250, 1.5); w = (.60 + .09 * hue + .05 * noise(r, 90., seed + 9, 5, .6)).clip(.3, .85)[:, None]; q = np.clip(1.1 * x + .22 * hue, 0, 1)[:, None]; w = w * (tint(.34, .50, .67, .84, 1., 1.08) * (1 - q) + tint(.74, .84, .91, .96, 1., 1.01) * q)
+    t = np.minimum(t, 5.) * step(-r, -1250, 1.5); w = (.60 + .09 * hue + .05 * noise(r, 90., seed + 9, 5, .6) + .055 * noise(np.log(r) * 50, 1., seed + 21, 9, .86)).clip(.3, .85)[:, None]; q = np.clip(1.1 * x + .22 * hue, 0, 1)[:, None]; w = w * (tint(.34, .50, .67, .84, 1., 1.08) * (1 - q) + tint(.74, .84, .91, .96, 1., 1.01) * q)
     return System('wide', 71492., [Sheet(r[0], r[1] - r[0], t, w, np.full(n, .12), w_dust=tint(.6, .7, .8, .88, .95, 1.))], kind=5, power=2.6)
 def rock(seed=11, n=32768):
     """A rock ring round a warm planet, inside the Roche limit for rock. THEORETICAL (Schlichting & Chang 2011; Tomkins 2024 for one round Earth)."""
