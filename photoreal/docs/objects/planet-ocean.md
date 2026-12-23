@@ -5,7 +5,7 @@ Second pass, 23 Dec 2026. Code: `photoreal/tools/objects/planet-ocean/` (Rust), 
 ## 1. In short
 
 1. **One renderer, one record.** Calm, hurricane, surf, reef, ice, methane, melt: gravity, density, surface tension, viscosity, absorption, star and air are numbers in a record. No sea has its own path.
-2. **A breaker has a hard front and leaves its swept path behind it as lace.** The white share follows the measured law: 0.81 to 0.96 of it, near and far (it was 0.6 to 1.7).
+2. **A breaker has a hard front and leaves its swept path behind it as lace.** The white share follows the measured law: 0.81 to 0.97 of it, near and far (it was 0.6 to 1.7).
 3. **Any coast.** One wave solve on the bed gives turning, bending round headlands, crossing behind islands, where waves break and for how long. Curl, bore, foam and wash follow in closed form.
 4. **Below the surface:** the bed through moving water, nets of light, shafts, the bright window overhead, colour lost with depth.
 5. **Read cuts are built.** One look at the sea takes 8 to 12 map reads instead of 30. The cheap setting takes one look a pixel, 8 reads, and still looks right; the default takes 2.5 looks, 24 to 33 reads. The cuts add no repeat. Nothing was timed on a GPU.
@@ -81,7 +81,7 @@ No paper host opened (section 12), so nothing here was read in full; ABSTRACT me
 - **Birth.** A page keeps the strongest fold of the last 11 s and its age. Where the fold passed a level, that place broke.
 - **Life** falls from 0.96 to 0 in 7 s from the moment of breaking, whatever the strength. So the whole path of a crest stays white and opens toward the back.
 - **Lace.** Every place of one 1024² map has a number u spread evenly over 0 to 1: the life at which it goes bare. Cell walls last longest. Sheet, holes, lace, threads and dots are one map at falling life.
-- **Right share by construction.** The level for breaking is solved from a wide sample of the same sea, with the tearing noise in it. The level for the lace is a table of 27 footprints x 33 shares. Test: asked for 0.4, 5, 30, 60 and 90 %, at footprints from 1 cm to 8 m, it gives them within 1.5 points.
+- **Right share by construction.** The level for breaking is solved from a wide sample of the same sea, with the tearing noise in it. The level for the lace is a table of 27 footprints x 33 shares. Test: asked for 0.4, 5, 30, 60 and 90 %, at footprints from 1 cm to 8 m, it gives them within 2.5 points.
 - **Beyond the pages** breakers are lumps of moving noise with the same share.
 - **Hurricane:** streaks of old foam from 18 m/s, drawn out along the wind, over the whitecaps.
 - **Plume:** bubbles 1 to 2 m deep; pale green round the foam.
