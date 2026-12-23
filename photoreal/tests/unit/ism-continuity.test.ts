@@ -156,10 +156,10 @@ describe('gas-backed catalogue', () => {
       for (const d of scene.obRootDonors!) {
         const site = molecularSite(gas, d.id.candidateIndex, p.seed);
         if ((site.r > 3.85) !== outer) continue;
-        const [x, y] = d.positionHr;
+        // From its own birthplace: births themselves spread over the arm's width.
         const normal = site.phi - ctx.winding * Math.atan(ctx.tanPitch) + site.bend;
-        const dx = x * gas.kpcPerUnit - site.r * Math.cos(site.phi);
-        const dy = y * gas.kpcPerUnit - site.r * Math.sin(site.phi);
+        const dx = d.movedHr[0] * gas.kpcPerUnit;
+        const dy = d.movedHr[1] * gas.kpcPerUnit;
         const offset = 1000 * (dx * Math.cos(normal) + dy * Math.sin(normal));
         const age = 10 ** (d.logAgeYr - 6);
         if (age < 6) young.push(offset);

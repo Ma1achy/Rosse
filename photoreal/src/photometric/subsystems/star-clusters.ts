@@ -3,7 +3,7 @@ import { galaxyScale } from '../scene/units';
 import * as clouds from '../physics/gas/clouds';
 import type { AnalyticDiscGas } from '../physics/gas/gas-field';
 import { oh12 } from '../physics/gas/metallicity';
-import { galaxyCensus } from '../physics/nebular/census';
+import { firstComplexes } from '../physics/nebular/census';
 import { T_ASSEMBLE } from '../physics/nebular/front';
 import { randF32 } from '../../rosse-core/rng';
 import { STREAM_PHOTO_KNOTS } from '../../rosse-core/streams';
@@ -350,9 +350,9 @@ export function emitStarClustersSubsystem(
     const pcPerUnit = 1000 * (p.kpcPerUnit ?? (ctx.gas ? ctx.units.kpcPerUnit : galaxyScale(p)));
     const scratch = ensureObScratch(budgets.nObMax);
     let wMaxSum = 0.0;
-    // The heaviest complexes of the galaxy's own census, one per slot. Lighter ones light nebulae and leave remnants, but
+    // The first slots of the galaxy's own census, its heaviest complexes. Later ones light nebulae and leave remnants, but
     // their starlight is part of the disc's.
-    const born = ctx.gas?.tables?.mH2 ? galaxyCensus(ctx, ctx.gas, budgets.sfActivity).complexes : undefined;
+    const born = ctx.gas?.tables?.mH2 ? firstComplexes(ctx, ctx.gas, budgets.sfActivity, budgets.nObMax) : undefined;
     for (let i = 0; i < budgets.nObMax; i++) {
       const id = 40000 + i;
       const u0 = randF32(seed, STREAM_PHOTO_KNOTS, id, 0);
@@ -565,7 +565,7 @@ export function emitStarClustersSubsystem(
       w *= mass * clock.weight;
       // Sample both compact LEGUS clusters and expanding loose associations
       // in the existing pool. Radii are in pc, converted to Gaussian sigma.
-      const re = i % 5 === 0 ? 3 * (mass / 4) ** .22 * Math.exp(.35 * g3)
+      const re = i % 5 === 0 ? 3 * ((complex ? 1 + complex.rank : mass) / 4) ** .22 * Math.exp(.35 * g3)
         : 8 * 2 ** (3 * u0) + 1.5 * clock.ageMyr;
       const sz = re / (1.177 * pcPerUnit);
 

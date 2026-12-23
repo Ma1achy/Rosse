@@ -19,7 +19,7 @@ def film(x):
 def colours(f, kind):
     if kind == 'lines': return np.stack([1.5 * f[..., 3] + .12 * f[..., 0], .72 * f[..., 0], .75 * f[..., 1]], -1)
     # Lsun to 1e36 erg/s: 3.83e33; a band of about 90 nm in each layer holds an eighth of a star's light [A].
-    stars = f[..., 4:7] * 3.83e33 / 1e36 / 8
+    stars = f[..., 4:7] * 4.79e-4
     return stars + f[..., :1] * (line(656) + .3 * line(486)) + f[..., 1:2] * line(501) + f[..., 2:3] * line(656) + f[..., 3:4] * line(672)
 def develop(a, exposure): return (np.clip(film(glare(a * exposure)), 0, 1) * 255 + .5).astype('u1')
 def frame(p, W, H, b=1):

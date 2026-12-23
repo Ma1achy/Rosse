@@ -17,7 +17,7 @@ for kind in ('lines', 'visible'):
         f = f'{tmp}/line-{i}.f32'
         if kind == 'lines': subprocess.run([exe, scene, f, str(2 * w), str(2 * H // 2), str(px / 2), str(x[0]), str(x[1]), '0', '80'], check=True, stderr=subprocess.DEVNULL)
         a = colours(frame(f, 2 * w, H, 2), kind); g = np.sort(a.mean(-1).ravel()); e = .8 / g[int(.985 * len(g))] if kind == 'lines' else .4 / np.median(g)
-        im = Image.fromarray(develop(a, e)); t = ImageDraw.Draw(im); lab = [x[5], f'{2 * x[2]:.0f} pc across' + (f', {x[4]:.1f} Myr' if x[4] else ''), f'H-alpha {x[3] * 1e36:.0e} erg/s']
+        im = Image.fromarray(develop(a, e)); t = ImageDraw.Draw(im); lab = [x[5], f'{2 * x[2]:.0f} pc across' + (f', {x[4]:.1f} Myr' if x[4] else ''), f'H-alpha {float(x[3]) * 1e36:.0e} erg/s']
         if kind == 'lines':
             for k, l in enumerate(lab): t.text((8, 8 + 20 * k), l, fill=(235, 235, 235), font=font(15 if w > 230 else 11))
         row.append(im)
