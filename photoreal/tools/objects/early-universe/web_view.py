@@ -37,7 +37,7 @@ def _own(q0, h, n, hq, hR, hx, hrv, hw, order_big):
 
 
 @njit(parallel=True, fastmath=True)
-def _splat(psi, D, D2, psi2, own, q0, h, sub, hq, hR, hx, hrv, hT, W, H, eye, R, tanx, near, far, fade, chunks, soft):
+def _splat(psi, D, D2, psi2, own, q0, h, sub, hq, hR, hx, hrv, hT, W, H, eye, R, tanx, near, far, fade, chunks, soft, knots):
     """Accumulates column (relative to the mean, per cMpc) and column * heat."""
     n = psi.shape[1:]
     buf = np.zeros((chunks, H, W, 2), np.float32)
@@ -82,6 +82,8 @@ def _splat(psi, D, D2, psi2, own, q0, h, sub, hq, hR, hx, hrv, hT, W, H, eye, R,
                         heat = 0.02 / max(det, 0.05)
                         r = rad
                         o = own[i, j, l]
+                        if o >= 0 and not knots:
+                            continue
                         if o >= 0:
                             # shell order is kept: inner matter of the patch lands inside
                             dx, dy, dz = qx - hq[o, 0], qy - hq[o, 1], qz - hq[o, 2]
@@ -170,7 +172,7 @@ class Region:
         self.H = web.halos((self.lo * self.h).tolist(), self.n * self.h, halo_level or level, seed, coarsest=coarsest)
         self.q0 = (self.lo * self.h).astype(float)
 
-    def matter(self, z, eye, R, W, H, tanx, near=2.0, far=200.0, fade=90.0, sub=2, chunks=2, soft=0.52):
+    def matter(self, z, eye, R, W, H, tanx, near=2.0, far=200.0, fade=90.0, sub=2, chunks=2, soft=0.52, knots=True):
         D, D2 = float(co.growth(z)), float(co.growth2(z))
         Hh = self.H
         a = web.alive(Hh, z)
@@ -184,7 +186,7 @@ class Region:
         T[a] = co.t_virial(M, z) / 1e6
         own = _own(self.q0, self.h, self.n, Hh.q, Hh.R, hx, rv, T, order)
         return _splat(self.psi, D, D2, self.psi2, own, self.q0, self.h, sub, Hh.q, Hh.R, hx, rv, T, W, H,
-                      np.array(eye, float), R, tanx, near, far, fade, chunks, soft)
+                      np.array(eye, float), R, tanx, near, far, fade, chunks, soft, knots)
 
     def galaxies(self, z):
         m = web.members(self.H, z)

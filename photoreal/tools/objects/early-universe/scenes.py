@@ -463,7 +463,7 @@ def _eye():
 SCENES = {
     "first": _first_wide, "firstnear": _first_near, "firstbang": lambda: _first_near(True), "bubble": _bubble, "quasar": _quasar, "ages": _ages, "deep": _deep, "eye": _eye,
     "web0": lambda: _web(0, 10), "web1": lambda: _web(1, 10), "web3": lambda: _web(3, 10), "web6": lambda: _web(6, 10, 2.0), "web12": lambda: _web(12, 10, 3.0),
-    "clumpy": lambda: _close("clumpy_disc", 2.2, 3e11, lambda r: r["clumpy"] - 3 * abs(r["settled"] - 0.6) + 0.5 * np.log10(r["re"]), "Clumpy, gas-rich disc", incl=42, key=1.0),
+    "clumpy": lambda: _close("clumpy_disc", 2.2, 3e11, lambda r: r["clumpy"] - 3 * abs(r["settled"] - 0.6) + 0.9 * np.log10(r["sfr"]) - 2 * abs(np.log10(r["re"] / 3.2)), "Clumpy, gas-rich disc", incl=42, key=0.8),
     "edge": lambda: _close("thick_disc", 1.8, 2.2e11, lambda r: r["clumpy"] + 1.5 * np.log10(r["re"]) - 2 * r["quiet"], "Thick clumpy disc from the side", incl=86, az=50, key=0.9),
     "dusty": lambda: _close("dusty_giant", 2.6, 6e12, lambda r: np.log10(r["sfr"]) + 0.5 * np.log10(r["mu"]) - 4 * r["quiet"], "Dusty giant", incl=60),
     "burst": lambda: _close("compact_starburst", 7, 2.5e11, lambda r: np.log10(r["sfr"]) - 3 * np.log10(r["re"]), "Compact starburst", incl=50, key=0.8, pct=99.0, wide=19),

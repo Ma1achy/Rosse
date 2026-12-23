@@ -88,7 +88,7 @@ def frame(x, v, W, H):
         r, z, m, rec = block(k, fast)
         for s in range(subs):
             eye = eye0 + np.array([shut * (s + 0.5) / subs if subs > 1 else 0.0, 0, 0])
-            C += r.matter(z, eye, R, W, H, TAN, near=2.5, far=far, fade=34, sub=1, chunks=1, soft=1.0 if fast or z_here > 4 else 0.75) / subs
+            C += r.matter(z, eye, R, W, H, TAN, near=2.5, far=far, fade=34, sub=1, chunks=1, soft=1.0 if fast or z_here > 4 else 0.75, knots=v < 6) / subs
         unit = 1.0e-25 * (W / 1600) ** 2
         if v < 2:
             n += wv.draw_galaxies(G, m, rec, z, eye0, R, TAN, unit, near=1.2, far=far, fade=34, grow=6)
