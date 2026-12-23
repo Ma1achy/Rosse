@@ -271,11 +271,11 @@ Build order: pattern library with its test; state packing; `ground()` in WGSL ag
 | Salt | better: tilted plates, broken rims, real cracks | dust in low places |
 | Glacier ice | better: layers and blue depth, no plaster or round holes | light inside the ice is a surface trick, not traced |
 | Old snow | better: smooth cups, no popcorn | seams between cups too sharp in places |
-| Sandstone holes | follow beds, but few and small in the close-up | larger hollows need solids |
-| Slate | sheets and ragged ends, hidden by soil and lichen | little better than before |
+| Sandstone holes | the punched round holes are gone and beds show, but hardly any holes are left in the close-up; rubble hides most of the rock | larger hollows need solids |
+| Slate | **no better than the old one**: the wire cracks are gone, but so are the clear sheets, hidden by soil and lichen | stacked sheets as solids; less soil |
 | Obsidian | mirror shine and dust in hollows, but it **still looks like loose curved tiles** | chips must be cut from a solid block, not laid on a height |
 
-Sheets of some rounds are in `rounds/` on the images branch; the earliest were drawn again from their commits.
+Only the sheet of round 5 was kept (`rounds/5.png`); the others were overwritten, which is a gap against the rule of keeping one from each. The `walk-*`, `made-*`, `flow-*` and some `c-*` pictures were drawn one to three commits before the last, so their snow and stones differ slightly from what the code gives now.
 
 ## 9. What still gives it away
 
