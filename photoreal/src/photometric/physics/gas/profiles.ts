@@ -90,7 +90,7 @@ function sweptMolecular(mH2: number, l: number, bar: Bar): Swept {
 const gauss = (x: number) => Math.exp(-.5 * x * x);
 /** The core: most of it in the ring, the rest an exponential inside. */
 const coreColumn = (s: Swept, r: number) => s.core * ((1 - NUCLEAR_RING.share) * Math.exp(-r / s.coreScale) / (area * s.coreScale ** 2)
-  + NUCLEAR_RING.share * gauss((r / s.length - NUCLEAR_RING.radius) / NUCLEAR_RING.width) / (s.length ** 2 * area * Math.sqrt(area) * NUCLEAR_RING.radius * NUCLEAR_RING.width));
+  + NUCLEAR_RING.share * gauss((r / s.length - NUCLEAR_RING.radius) / NUCLEAR_RING.width) / (s.length ** 2 * area * Math.sqrt(2 * Math.PI) * NUCLEAR_RING.radius * NUCLEAR_RING.width));
 function sweptColumn(s: Swept, l: number, r: number) {
   const disc = Math.exp(-r / l), u = r / s.length;
   const kept = u < 1 ? disc + s.share * (Math.exp(-s.length / l - .5 * ((1 - u) / SWEEP_WIDTH) ** 2) - disc) : disc;

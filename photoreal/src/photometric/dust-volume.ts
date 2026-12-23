@@ -511,6 +511,7 @@ export class DustVolume {
     }).catch(() => { /* keep the flat field */ });
   }
 
+  private lookOf(ctx?: GalaxyStructureContext) { return discLook(ctx, ctx && stellarPattern(ctx, this.starCount > 1 ? 8 : this.mapHalf)); }
   /** The star map for so many systems, and what bakes it. Bind groups that read it must be made again. */
   private makeStarMap(systems: number): boolean {
     const device = this.device!, { side, layers } = starMapSize(systems), pipes = this.sourcePipes!;
@@ -533,7 +534,7 @@ export class DustVolume {
         const systems = this.pendingScene?.galaxies.filter(g => g.ctx.gas) ?? [];
         for (let i = 0; i < this.starCount; i++) device.queue.writeTexture({ texture: this.starLayers!, origin: [0, 0, i] },
           starLayerFace(systems[i]?.ctx ?? this.armContext, this.starCount > 1 ? 8 : this.mapHalf), { bytesPerRow: LAYER_MAP * 8 }, [LAYER_MAP, LAYER_MAP]);
-        for (let i = 0; i < 4; i++) device.queue.writeBuffer(this.lookBuf!, 4 * LOOK_FLOATS * i, discLook(systems[i]?.ctx ?? (i ? undefined : this.armContext)));
+        for (let i = 0; i < 4; i++) device.queue.writeBuffer(this.lookBuf!, 4 * LOOK_FLOATS * i, this.lookOf(systems[i]?.ctx ?? (i ? undefined : this.armContext ?? undefined)));
         return device.createBindGroup({ layout: pipes.map.getBindGroupLayout(0), entries: [
           { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 2, resource: { buffer: this.youngBuf } }, { binding: 3, resource: level(0) },
           { binding: 5, resource: { buffer: this.lookBuf! } }] });

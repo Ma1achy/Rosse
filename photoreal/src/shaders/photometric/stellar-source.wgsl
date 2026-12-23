@@ -17,8 +17,8 @@
 @group(0) @binding(3) var out_map: texture_storage_2d_array<rgba16float, write>;
 @group(0) @binding(4) var t_map: texture_2d_array<f32>;
 
-// Per system: twist, offset (2), kpc per unit, then the arms' strength, 8 for each of the 256 rows (physics/stellar-disc.ts armGains).
-struct DiscLook { at: vec4f, gain: array<array<vec4f, 2>, 256> }
+// Per system: twist, offset (2), kpc per unit, then for each of 256 rows the arms' strength (8) and what keeps the ring's light (z.xy; physics/stellar-disc.ts discLook).
+struct DiscLook { at: vec4f, gain: array<array<vec4f, 3>, 256> }
 @group(0) @binding(5) var<storage, read> look: array<DiscLook>;
 
 // Half-size of the map over the starlight's: the disc's light ends well inside (dust-volume-march.wgsl STAR_MAP_SPAN).
@@ -49,7 +49,7 @@ fn star_map(@builtin(global_invocation_id) gid: vec3u) {
   let a = look[gid.z].gain[i];
   let b = look[gid.z].gain[i + 1u];
   for (var k = 0u; k < 8u; k++) { arm_gain[k] = mix(a[k / 4u][k % 4u], b[k / 4u][k % 4u], fract(u)); }
-  let disc = stellar_disc_surface(p) * mottle(p, texel);
+  let disc = stellar_disc_surface(p) * mottle(p, texel) * mix(a[2].xy, b[2].xy, fract(u));
   textureStore(out_map, vec2i(gid.xy), i32(gid.z), vec4f(disc.x, young[(gid.z*SS_MAP + gid.y)*SS_MAP + gid.x], disc.y));
 }
 

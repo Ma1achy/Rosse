@@ -25,36 +25,57 @@ export function armGains(ctx: GalaxyStructureContext, n = Math.min(8, Math.ceil(
   return out;
 }
 
-/** One system's block of stellar-source.wgsl `look`: twist, offset, kpc per unit, then the arms' strength. */
-export const LOOK_FLOATS = 4 + 8 * 256;
-export function discLook(ctx?: GalaxyStructureContext): Float32Array<ArrayBuffer> {
-  const out = new Float32Array(LOOK_FLOATS).fill(1);
-  if (!ctx) { out.set([0, 0, 0, 1]); return out; }
-  const s = discStructure(ctx);
-  out.set([MOTTLE_TWIST * s.twist, ...s.offset, ctx.units.kpcPerUnit]);
-  out.set(armGains(ctx), 4);
-  return out;
-}
-
-export function discSurface(ctx: GalaxyStructureContext, pattern: Float32Array, n: number, half: number): Float32Array {
-  const out = new Float32Array(2 * n * n), gains = armGains(ctx), s0 = discStructure(ctx), k = ctx.units.kpcPerUnit, cell = 2 * half / n * k;
+/** Rows of the star map's look: 64 to a scene unit, like the pattern's. */
+const ROWS = 256;
+/** What stands for one place: the arms' old and middle-aged light over the ring's mean, and the mottling. Before the ring is levelled. */
+function reader(ctx: GalaxyStructureContext, pattern: Float32Array) {
+  const gains = armGains(ctx), s0 = discStructure(ctx), k = ctx.units.kpcPerUnit;
   const s = { ...s0, twist: MOTTLE_TWIST * s0.twist, offset: [s0.offset[0] + MOTTLE_OFFSET[0], s0.offset[1] + MOTTLE_OFFSET[1]] as const, sun: 0 };
   const arms = pattern[8]!, count = Math.ceil(arms), m = Math.max(arms, 1), start = .12 + (pattern[2]! - .12) * pattern[12]!;
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = (i + .5) * 2 * half / n - half, y = (j + .5) * 2 * half / n - half, r = Math.hypot(x, y), angle = Math.atan2(y, x);
+  return (r: number, angle: number, cell: number): [number, number] => {
     const u = Math.min(254.999, 64 * r), q = Math.floor(u), f = u - q, row = 20 + 12 * q; let ridge = 0;
     for (let a = 0; a < count; a++) {
       const t = pattern[row + a]! + f * (pattern[row + 12 + a]! - pattern[row + a]!), g = gains[8 * q + a]! + f * (gains[8 * (q + 1) + a]! - gains[8 * q + a]!);
       const d = (t - angle) / (2 * Math.PI) + .5, e = Math.min(Math.abs(d - Math.floor(d) - .5) * m, .5);
       ridge = Math.max(ridge, g * Math.exp(K * (Math.cos(2 * Math.PI * e) - 1)) * smooth(a, a + 1, arms));
     }
-    const v = Math.min(Math.max(64 * r - .5, 0), 254.999), p = Math.floor(v), h = v - p, at = 20 + 12 * p + 8;
-    const live = Math.min(1, arms) * smooth(.7 * start, start + .22, r), fall = Math.exp(-r / .55), { log } = structureAt(s, Math.max(r * k, .05), angle, cell);
-    for (let c = 0; c < 2; c++) {
-      const light = pattern[at + c]! + h * (pattern[at + 12 + c]! - pattern[at + c]!), depth = pattern[at + 2 + c]! + h * (pattern[at + 14 + c]! - pattern[at + 2 + c]!);
-      const sigma = (c ? MOTTLE.middle : MOTTLE.old) * smooth(.15, .6, r);
-      out[2 * (j * n + i) + c] = fall * light * Math.max(.1, 1 + (ridge / MEAN - 1) * depth * live) * Math.exp(sigma * log - .5 * sigma * sigma);
-    }
+    const v = Math.min(Math.max(64 * r - .5, 0), 254.999), p = Math.floor(v), h = v - p, at = 20 + 12 * p + 10;
+    const live = Math.min(1, arms) * smooth(.7 * start, start + .22, r), { log } = structureAt(s, Math.max(r * k, .05), angle, cell);
+    return [MOTTLE.old, MOTTLE.middle].map((spread, c) => {
+      const depth = pattern[at + c]! + h * (pattern[at + 12 + c]! - pattern[at + c]!), sigma = spread * smooth(.15, .6, r);
+      return Math.max(.1, 1 + (ridge / MEAN - 1) * depth * live) * Math.exp(sigma * log - .5 * sigma * sigma);
+    }) as [number, number];
+  };
+}
+/** Per row, one over the mean round the ring of what `reader` gives, for the old and the middle-aged stars: arms and mottling move light, they add none. */
+function ringLevels(ctx: GalaxyStructureContext, pattern: Float32Array): Float32Array {
+  const at = reader(ctx, pattern), out = new Float32Array(2 * ROWS), n = 96;
+  for (let i = 0; i < ROWS; i++) {
+    const r = Math.max(i, .5) / 64, sum = [0, 0];
+    for (let j = 0; j < n; j++) at(r, 2 * Math.PI * (j + .5) / n, 0).forEach((v, c) => { sum[c]! += v; });
+    out[2 * i] = n / sum[0]!; out[2 * i + 1] = n / sum[1]!;
+  }
+  return out;
+}
+
+/** One system's block of stellar-source.wgsl `look`: twist, offset, kpc per unit, then per row the arms' strength (8) and the ring's levels (2, padded to 4). */
+export const LOOK_FLOATS = 4 + 12 * ROWS;
+export function discLook(ctx?: GalaxyStructureContext, pattern?: Float32Array): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(LOOK_FLOATS).fill(1);
+  if (!ctx || !pattern) { out.set([0, 0, 0, 1]); return out; }
+  const s = discStructure(ctx), gains = armGains(ctx), levels = ringLevels(ctx, pattern);
+  out.set([MOTTLE_TWIST * s.twist, ...s.offset, ctx.units.kpcPerUnit]);
+  for (let i = 0; i < ROWS; i++) { out.set(gains.subarray(8 * i, 8 * i + 8), 4 + 12 * i); out.set(levels.subarray(2 * i, 2 * i + 2), 12 + 12 * i); }
+  return out;
+}
+
+export function discSurface(ctx: GalaxyStructureContext, pattern: Float32Array, n: number, half: number): Float32Array {
+  const out = new Float32Array(2 * n * n), at = reader(ctx, pattern), levels = ringLevels(ctx, pattern), cell = 2 * half / n * ctx.units.kpcPerUnit;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = (i + .5) * 2 * half / n - half, y = (j + .5) * 2 * half / n - half, r = Math.hypot(x, y), look = at(r, Math.atan2(y, x), cell);
+    const v = Math.min(Math.max(64 * r - .5, 0), 254.999), p = Math.floor(v), h = v - p, row = 20 + 12 * p + 8, u = Math.min(254.999, 64 * r), q = Math.floor(u);
+    for (let c = 0; c < 2; c++) out[2 * (j * n + i) + c] = Math.exp(-r / .55) * (pattern[row + c]! + h * (pattern[row + 12 + c]! - pattern[row + c]!))
+      * look[c]! * (levels[2 * q + c]! + (u - q) * (levels[2 * q + 2 + c]! - levels[2 * q + c]!));
   }
   return out;
 }
