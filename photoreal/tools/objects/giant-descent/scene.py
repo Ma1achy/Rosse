@@ -40,7 +40,7 @@ def amounts(page, P, cell, u):
         out[:, 0] = np.clip(top + .9 * np.clip(fresh * 5, 0, .5), 0, 1.15) * (1 - np.clip(op, 0, 1)); out[:, 4] = d if not ice else 0
         out[:, 1] = np.clip(.66 + .17 * n2 - .10 * n1 + .10 * n3, 0, 1.1) * (1 - .93 * np.clip(op, 0, 1)); out[:, 2] = np.clip(.56 + .20 * n1 + .16 * n3 + 1.5 * fresh, 0, 1.15) * (1 - .97 * np.clip(op, 0, 1))
         if ice: out[:, 1] = np.clip(.95 - .10 * d / 5.5 * 4 + .06 * n2, 0, 1.1)
-        out[:, 3] = np.clip(7. * fresh + .10 * calm * smooth(n2 + .5 * n3, .3, 1.6), 0, .95) * (1 - np.clip(op, 0, 1)) * (.5 if ice else 1.)
+        out[:, 3] = np.clip(6. * fresh + .16 * calm * smooth(n2 + .5 * n3, .3, 1.6), 0, .75) * (1 - np.clip(op, 0, 1)) * (.5 if ice else 1.)
     else:
         w, T = W; F = w.flow; o = [T(P[a:a + 1000000], None, cell, (2., .8, .3) if F.keep > 4 else (.8, .35, .15), max(1., F.R / 6e7 * (4.5 if F.R > 7.5e7 and F.spin < 1e-4 else 1.5 if F.name == 'dwarf' else 1.))) for a in range(0, len(P), 1000000)]; cat = lambda f: np.concatenate([f(q) for q in o]); n1, n2, n3 = (cat(lambda q, i=i: q['n'][i]) for i in range(3)); fresh = cat(lambda q: q['fresh'])
         c = cat(lambda q: q['cloud']) + w.streak * (.6 * n1 + .36 * n2 + .12 * n3) + 1.2 * cat(lambda q: q['turn']) + 2 * fresh; out[:, 0] = np.clip(1.1 * smooth(c, -.1, 1.1), 0, 1.15); out[:, 1] = np.clip(.62 + .18 * n2 - .12 * n1, 0, 1.1); out[:, 2] = np.clip(.56 + .2 * n1 + .16 * n3, 0, 1.1); out[:, 3] = np.clip(6 * fresh + .06 * smooth(n2, .3, 1.6), 0, .9)
@@ -55,18 +55,18 @@ def page(world, lon, lat, n, cell, u):
 
 # ------------------------------------------------------------------ the scene
 # cells along a side, cell in length units, layers, light cells along a side, light layers inside the clouds
-FULL = ((512, .75, 132, 256, 66), (512, 3., 132, 256, 66), (1536, 12., 48, 384, 40), (1600, 48., 40, 400, 34), (1200, 150., 40, 300, 34))
-NEAR = ((512, .75, 132, 256, 66), (512, 3., 132, 256, 66), (512, 12., 60, 256, 44), (512, 48., 40, 256, 34))
+FULL = ((640, .5, 200, 256, 66), (512, 2.5, 132, 256, 66), (1536, 12., 48, 384, 40), (1600, 48., 40, 400, 34), (1200, 150., 40, 300, 34))
+NEAR = ((640, .5, 200, 256, 66), (512, 2.5, 132, 256, 66), (512, 12., 60, 256, 44), (512, 48., 40, 256, 34))
 SMALL = ((256, 1.5, 88, 128, 44), (256, 6., 60, 128, 40), (256, 24., 40, 128, 34))
 class Scene:
     def __init__(s, world='jupiter', lon=0., lat=0., sun=(40., 120.), blocks=NEAR, rounds=10, seed=11, zdeep=None, verbose=True, pages=None, lift=1.):
         """sun: height above the horizon and bearing from north, degrees, at the site."""
         t = time.time(); w = M.WORLDS[world] if isinstance(world, str) else world; s.w = w; m = s.m = M.Model(w); u = s.u = m.u; s.R = m.R; s.B = frame(lon, lat); s.lat = lat; el, az = np.radians(sun); s.sun = np.array([np.cos(el) * np.sin(az), np.cos(el) * np.cos(az), np.sin(el)]); s.pole = np.ascontiguousarray(s.B @ np.array([0, 0, 1.]))
-        D = m.decks; s.zt = D[0].z + (3.4 if D[0].z - D[-1].z > 0 else 3.) * D[0].h; s.zb = D[-1].z - 1.9 * D[-1].h; storm = int(np.argmax([d.warm * min(d.tau, 40.) for d in D])); s.storm = storm
+        D = m.decks; s.zt = D[0].z + 4.4 * D[0].h; s.zb = D[-1].z - 1.9 * D[-1].h; storm = int(np.argmax([d.warm * min(d.tau, 40.) for d in D])); s.storm = storm
         top = np.interp(np.log(1e-5), np.log(m.p), m.z) if m.p[0] > 1e-5 else m.z[0]; top = float(np.interp(-np.log(2e-5), -np.log(m.p)[::1][np.argsort(-np.log(m.p))], m.z[np.argsort(-np.log(m.p))])); s.top = top; deep = zdeep if zdeep is not None else float(np.interp(np.log(400.), np.log(m.p), m.z)); deep = min(deep, s.zb - 20 * u); s.deep = deep; nr = 1400; dz = (top - deep) / (nr - 1); rows = m.table(deep, dz, nr)
         dk = []; sp = []
         for i, d in enumerate(D):
-            vig = float(np.clip(d.warm / 5., .12, 1.)); mx = max(d.sig * 1.6, 11. / u if i == storm else 0.); f = d.g**2; dk.append([d.z, d.h, d.sig, mx, vig, 1.5 if d.T < 200 else 1.]); sp.append(np.concatenate([mx * d.om * (1 - f), mx * (1 - d.om), [d.g / (1 + d.g), 1 / (1 - f)]]))
+            vig = float(np.clip(d.warm / 5., .12, 1.)); mx = max(d.sig * 4.2, 11. / u if i == storm else 0.); f = d.g**2; dk.append([d.z, d.h, d.sig, mx, vig, 1.5 if d.T < 200 else 1.]); sp.append(np.concatenate([mx * d.om * (1 - f), mx * (1 - d.om), [d.g / (1 + d.g), 1 / (1 - f)]]))
         while len(sp) < 3: sp.append(np.zeros(18))
         sp.append(np.concatenate([np.full(8, .16 / u * (1 - .81)), np.full(8, 1e-5 / u), [.474, 5.3]])); ring = np.zeros(0, np.float32); rr = np.zeros(2)
         if world == 'saturn': import ringmodel as RM; q = RM.saturn(n=32768); a = q.sheets[0]; s.ringsys = q; ring = np.ascontiguousarray(a.tau, np.float32); rr = np.array([a.r0, a.dr], float)
@@ -118,5 +118,7 @@ class Scene:
 def rgb(L, w=None):
     """Screen colours, luminance in cd/m2; the camera is balanced to the planet's own star."""
     E = M.star_irradiance(LAM, *(w.star if w and w.star[2] < 1e3 else (5772., 1., 1.))); k = xyz_to_rgb(to_xyz(E, LAM)); return xyz_to_rgb(to_xyz(L, LAM)) * ((k @ LUM) / k)
-def meter(X, level=.40, pct=50): Y = np.maximum(X @ LUM, 0); return level / max(float(np.percentile(Y, pct)), 1e-9)
-def develop(X, e, sat=1.05, scatter=.035): return film(glare(np.maximum(X, 0), scatter), e, sat=sat)
+def meter(X, level=.26, pct=50): Y = np.maximum(X @ LUM, 0); return level / max(float(np.percentile(Y, pct)), 1e-9)
+def develop(X, e, sat=1.0, scatter=.035, contrast=1.45, grey=.22):
+    """Lens glare, exposure, then a film's own slope in the mid tones (contrast) before its shoulder. The slope is the camera's, not the scene's; set 1 for a plain record."""
+    X = glare(np.maximum(X, 0), scatter); Y = np.maximum(X @ LUM, 1e-12) * e; return film(X * (np.maximum(Y / grey, 1e-3)**(contrast - 1))[..., None], e, sat=sat)
