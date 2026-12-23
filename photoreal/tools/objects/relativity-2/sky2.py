@@ -36,17 +36,28 @@ def _calm(l):
     R = 1e6 / (4 * np.pi) * 3.03e-12; return (l / (1 + l[..., :1] / (250 * R))**.8).astype(np.float32)
 
 
+class Stars:
+    """Star list, binned (first pass's records)."""
+    star_light = K.Sky.star_light
+
+
 class Sky:
+    """Prepared once and then mapped from disc, so several processes share one copy in memory."""
     def __init__(self, w=3072, faint=11.5):
-        s = K.Sky(w, faint); s._bins(512); self.s = s; self.lb, self.ll = tuple(s.lb), tuple(_calm(x) for x in s.l); self.um0 = math.log2(s.B.um[0]); self.per = float(s.B.per); h = 512; f = os.path.join(S.HERE, 'cache', f'starmap2-{w}-{faint}.npy')
-        if os.path.exists(f): b = np.load(f)
-        else:                                                # stars into a map of 0.35 degrees
-            b = np.zeros((h, 2 * h, s.B.n), np.float32); la = np.arcsin(np.clip(s.n[:, 2], -1, 1)); j = np.minimum(((np.pi / 2 - la) / np.pi * h).astype(int), h - 1); i = np.minimum(((np.arctan2(s.n[:, 1], s.n[:, 0]) + np.pi) / (2 * np.pi) * 2 * h).astype(int), 2 * h - 1); om = np.cos(np.pi / 2 - (j + .5) / h * np.pi) * 0 + (np.cos(j / h * np.pi) - np.cos((j + 1) / h * np.pi)) * np.pi / h
-            for k, um in enumerate(s.B.um): np.add.at(b[..., k], (j, i), (s.disc * U.planck_nu(S.nu(um), s.T) * np.exp(-s.av / 1.086 * S.extinction(max(um, .0912))) / om).astype(np.float32))
-            np.save(f, b)
-        L = [b]
-        for _ in range(6): L.append(K.half(L[-1]))
-        self.st = tuple(np.log(np.maximum(x, 1e-38)).astype(np.float32) for x in L)
+        d = os.path.join(S.HERE, 'cache', f'sky2-{w}-{faint}'); done = os.path.join(d, 'done.npy')
+        if not os.path.exists(done): self._prepare(d, w, faint); np.save(done, 1)
+        g = lambda n: np.load(os.path.join(d, n + '.npy'), mmap_mode='r').view(np.ndarray); self.lb = tuple(g(f'lb{k}') for k in range(8)); self.ll = tuple(g(f'll{k}') for k in range(8)); self.st = tuple(g(f'sl{k}') for k in range(7)); s = self.s = Stars(); s.n, s.T, s.av, s.disc, s.start = (g(k) for k in ('n', 'T', 'av', 'disc', 'start')); s.nl = 512; self.um0, self.per = (float(x) for x in g('bands'))
+
+    @staticmethod
+    def _prepare(d, w, faint):
+        s = K.Sky(w, faint); s._bins(512); os.makedirs(d, exist_ok=True); put = lambda n, a: np.save(os.path.join(d, n + '.npy'), a); h = 512
+        for k in range(8): put(f'lb{k}', s.lb[k]); put(f'll{k}', np.ascontiguousarray(_calm(s.l[k])))
+        for k in ('n', 'T', 'av', 'disc', 'start'): put(k, np.ascontiguousarray(getattr(s, k)))
+        put('bands', np.array([math.log2(s.B.um[0]), float(s.B.per)]))
+        # stars into a map of 0.35 degrees
+        b = np.zeros((h, 2 * h, s.B.n), np.float32); la = np.arcsin(np.clip(s.n[:, 2], -1, 1)); j = np.minimum(((np.pi / 2 - la) / np.pi * h).astype(int), h - 1); i = np.minimum(((np.arctan2(s.n[:, 1], s.n[:, 0]) + np.pi) / (2 * np.pi) * 2 * h).astype(int), 2 * h - 1); om = (np.cos(j / h * np.pi) - np.cos((j + 1) / h * np.pi)) * np.pi / h
+        for k, um in enumerate(s.B.um): np.add.at(b[..., k], (j, i), (s.disc * U.planck_nu(S.nu(um), s.T) * np.exp(-s.av / 1.086 * S.extinction(max(um, .0912))) / om).astype(np.float32))
+        for k in range(7): put(f'sl{k}', b.astype(np.float32)); b = K.half(b)
 
     def diffuse(self, Q, gc, gain, foot, share=None, turn=None):
         """XYZ. foot: (.., 2, 3) the two sides of a pixel on the sky, or one angle. share: how much of the stars' light comes from the map."""
@@ -61,8 +72,9 @@ def _bil(M, u, v):
 
 
 @njit(**J)
-def _add(pyr, foot, u, v, wt, x0, step, I, n, res):
-    """Adds log-blended bands at 8 wavelengths; x0 = band index of the first, step list."""
+def _add(pyr, foot, u, v, wt, x0, lin, I, n, res):
+    """Adds log-blended bands at 8 wavelengths; x0 = place among the bands of each. lin: the map holds light, not
+    its logarithm. The star map must: blending logarithms of a map full of single stars loses nearly half of their light."""
     lev = min(max(math.log2(max(foot, 1e-9) / (math.pi / res)), 0.), len(pyr) - 1.001); k = int(lev); fr = lev - k
     for up in range(2):
         q = wt * (fr if up else 1 - fr)
@@ -71,6 +83,8 @@ def _add(pyr, foot, u, v, wt, x0, step, I, n, res):
         if ib < 0 or ia >= n: continue
         ia = max(ia, 0); ib = min(ib, n - 1); B = np.empty(ib - ia + 1)
         for c in range(ia, ib + 1): B[c - ia] = p * M[j, a, c] + r * M[j, b, c] + s * M[j + 1, a, c] + t * M[j + 1, b, c]
+        if lin:
+            for c in range(ib - ia + 1): B[c] = math.log(max(B[c], 1e-38))
         for c in range(8):
             z = x0[c]
             if z < 0 or z >= n - 1: continue
@@ -88,8 +102,8 @@ def _sky(q, gc, gain, foot, share, lb, ll, st, um0, per):
         L = np.zeros(len(LU))
         for k in range(m):
             z = (k + .5) / m - .5; ang = z * s1; p = q[i] * math.cos(ang) + ax * math.sin(ang); w = 1 / math.sqrt((p * p).sum()); u = (math.atan2(p[1], p[0]) + math.pi) / (2 * math.pi); v = (math.pi / 2 - math.asin(min(max(p[2] * w, -1.), 1.))) / math.pi
-            _add(lb, s2, u, v, 1 / m, x0, 0, I, nb, h0)
-            if share[i] > 0: _add(st, s2, u, v, share[i] / m, x0, 0, I, nb, hs)
+            _add(lb, s2, u, v, 1 / m, x0, False, I, nb, h0)
+            if share[i] > 0: _add(st, s2, u, v, share[i] / m, x0, True, I, nb, hs)
             lev = min(max(math.log2(s2 / (math.pi / h0)), 0.), len(ll) - 1.); M = ll[int(lev + .5)]; j, a, b, x, y = _bil(M, u, v)
             for c in range(len(LU)):
                 lam = LU[c] / g
