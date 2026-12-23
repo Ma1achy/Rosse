@@ -28,6 +28,8 @@ struct OmFrame {
 @group(0) @binding(9) var<storage, read> om_scale: array<vec4f>; // two rows per brick: largest light of its channels
 @group(0) @binding(10) var om_shell: texture_2d_array<f32>;
 @group(0) @binding(13) var om_loop: texture_2d_array<f32>;        // a disc's stored flow, as object-bake.wgsl reads it
+@group(0) @binding(15) var om_orbit: texture_2d<f32>;              // light paths round a hole, see object-orbit.wgsl
+@group(0) @binding(16) var om_sweep: texture_2d<f32>;
 @group(0) @binding(14) var<storage, read> om_rings: array<vec4f>;
 
 const OM_ROWS: u32 = 16u;
@@ -92,6 +94,7 @@ fn om_done(o: ptr<function, OmSum>) -> bool { return max((*o).tr.x, max((*o).tr.
 //   7 shape page, flow page, table row, steepest height over radius (from the shape map)
 //   8 flow map: ln(r / rim) of its first row, 1 / its span, radians a texel, rows a radian of ln r
 //   9 mass (0: straight rays), whether there is a third size of eddies; since the last frame: angle turned at the rim, turn of the axes
+//   12 light paths: angle of the path that winds for ever, how the rows crowd towards it, rows
 //   10 where the stream lands: angle, radius over the rim's, whether it does      11 third eddies' rings, see om_ring
 // Heights of a layer above which its gas is not looked at; longest step in heights; optical depth of a step near the surface.
 const OM_TOP: f32 = 5.2;
@@ -244,94 +247,135 @@ var<private> om_from: f32;
 var<private> om_entered: bool;
 var<private> om_back: bool;     // the last step was cut in half
 var<private> om_gap: f32;       // the last place without gas, when it lay inside the layer (below 0: none)
-var<private> om_next: f32;      // where the next place is due, so that a step runs on over the end of a leg
-// One leg of a light path through the disc: from p0 along v0 to p1 along v1, by the cubic through both. A straight ray is one leg.
-fn om_layer_leg(b: u32, o: ptr<function, OmSum>, p0: vec3f, v0: vec3f, p1: vec3f, v1: vec3f, t0: f32, len: f32) {
+// A light path through the disc: straight, or round a mass that does not spin. There it stays in a plane, so its height over the radius is a plain
+// sine of the angle swept round the hole, and only the radius is looked up (object-orbit.wgsl). t: length, or swept angle.
+struct OmPath { p: vec3f, d: vec3f, speed: f32 }              // place, unit direction, length for one of t
+var<private> om_bent: bool;
+var<private> om_out: vec3f;      // straight: start; bent: the way from the hole to the camera
+var<private> om_way: vec3f;      // straight: direction; bent: at right angles to it, in the path's plane
+var<private> om_row: vec4f;      // row in the table, whole swept angle, b (in the disc's unit), 1 / whole angle
+fn om_path(t: f32) -> OmPath {
+  if (!om_bent) { return OmPath(om_out + t * om_way, om_way, 1.0); }
+  let n = vec2f(textureDimensions(om_orbit));
+  let U = textureSampleLevel(om_orbit, om_lin, vec2f((t * om_row.w * (n.x - 1.0) + 0.5) / n.x, om_row.x), 0.0).xy;
+  om_note(1.0);
+  let c = cos(t);
+  let s = sin(t);
+  let e = c * om_out + s * om_way;
+  let f = c * om_way - s * om_out;
+  let r = om_row.z / max(U.x, 1e-6);
+  let v = f - U.y / max(U.x, 1e-6) * e;                      // dr/dt over r is -u'/u
+  let l = length(v);
+  return OmPath(r * e, v / l, r * l);
+}
+var<private> om_tilt: vec2f;     // bent: the sine of the height angle is x sin(t + y)
+// Swept angle until a bent path next meets the cone z = q r (q with its sign); 9 when it never does.
+fn om_meet(t: f32, q: f32) -> f32 {
+  let k = q / sqrt(1.0 + q * q) / om_tilt.x;
+  if (abs(k) >= 1.0) { return 9.0; }
+  let a = asin(k);
+  let now = t + om_tilt.y;
+  // One that was passed a moment ago counts as here, not as a whole turn away.
+  let x = fract((vec2f(a, 3.14159265 - a) - now) / OM_TAU + 0.01) - 0.01;
+  return max(min(x.x, x.y), 0.0) * OM_TAU;
+}
+var<private> om_was: f32;        // t of the last place in the gas
+fn om_layer_leg(b: u32, o: ptr<function, OmSum>, ta: f32, tb: f32, sa: f32) {
   let A = om_rec[b + 4u];
   let steep = om_rec[b + 7u].w;
-  let bend = om_rec[b + 9u].x > 0.0;
-  // The gas above this many heights holds less than OM_SKIN of optical depth along the ray, eddies included.
-  let lean = max(abs(v0.z) / length(v0), 0.06);
-  let deep = A.w * exp(2.0 * om_rec[b + 5u].x) / (lean * OM_SKIN * 3.0);
-  var t = max(om_next - t0, 0.0);
-  om_next = 0.0;
-  for (var i = 0u; i < u32(max(48.0, 48.0 / om.step_k)) && t < len; i++) {
-    var p = p0 + v0 * t;
-    var d = v0;
-    if (bend) {
-      let q = t / len;
-      let m0 = v0 * len;
-      let m1 = v1 * len;
-      let c2 = 3.0 * (p1 - p0) - 2.0 * m0 - m1;
-      let c3 = m0 + m1 - 2.0 * (p1 - p0);
-      p = p0 + q * (m0 + q * (c2 + q * c3));
-      d = (m0 + q * (2.0 * c2 + 3.0 * q * c3)) / len;
-    }
+  let rough = A.w * exp(2.0 * om_rec[b + 5u].x) / (OM_SKIN * 3.0);
+  var t = ta;
+  var s = sa;                                               // length so far
+  var stop = false;
+  om_from = -1.0;
+  om_gap = -1.0;
+  om_entered = true;
+  for (var i = 0u; i < u32(max(48.0, 48.0 / om.step_k)) && t < tb; i++) {
+    let way_ = om_path(t);
+    let p = way_.p;
+    let d = way_.d;
     let r = length(p.xy);
     let az = abs(p.z);
+    // The gas above this many heights holds less than OM_SKIN of optical depth along the ray, eddies included.
+    let deep = rough / max(abs(d.z), 0.06);
     let top = clamp(sqrt(2.0 * log(max(deep * min(exp(-0.75 * log(max(r / A.x, 1e-9))), 12.0), 3.0))), 2.0, OM_TOP);
     // How fast the ray changes its height over the local surface, with a floor for rays that graze it.
     let climb = max(abs(d.z - p.z * dot(p.xy, d.xy) / max(r * r, 1e-30)), abs(d.z)) + 0.03;
-    if (az > steep * r + 1e-9 || r > OM_RIM * A.x || r < A.y) {
+    var h = 0.0;
+    if (az > steep * r * 1.0001 + 1e-9 || r > OM_RIM * A.x || r < A.y) {
       // Clear of the steepest surface: no map needed, one step to where the ray meets that cone.
       om_from = -1.0;
       om_gap = -1.0;
       om_entered = true;
-      om_next = 0.0;
       if (r > OM_RIM * A.x && dot(p.xy, d.xy) > 0.0) { return; }
-      var h = 0.25 * A.y;
+      h = max(0.95 * (A.y - r), select(0.25, 0.05, om_bent) * A.y);
       if (r > OM_RIM * A.x) { h = 0.8 * (r - (OM_RIM - 0.01) * A.x); }
-      if (az > steep * r) { h = max(h, om_cone(p, d, steep)); }
-      t += max(h, 1e-5 * len);
-      continue;
+      if (az > steep * r && !om_bent) { h = max(h, om_cone(p, d, steep)); }
+      h = max(h, 1e-5 * (tb - ta) * way_.speed);
+    } else {
+      let g = om_layer_gas(b, p, -d, om_pix * s, top);
+      if (g.a <= 0.0) {
+        // The end of a torn piece lies somewhere in the last step: half of it, on average.
+        if (om_from >= 0.0) { om_thick(o, 0.5 * om_last.a * (s - om_from), om_last.s, om_last.s, 0.5 * (om_from + s)); }
+        om_from = -1.0;
+        om_entered = true;
+        // Above the gas: step to its top, taken as a cone of the slope found here. Elsewhere (past the rim) small even steps.
+        let above = abs(p.z - g.mid) > top * g.wide * r;
+        om_gap = select(s, -1.0, above);
+        var to = 0.0;
+        if (above) {
+          if (om_bent) { to = min(0.98 * om_meet(t, g.mid / r + sign(p.z - g.mid) * top * g.wide), 0.35) * way_.speed; }
+          else { to = min(0.98 * om_cone(vec3f(p.xy, p.z - g.mid), d, top * g.wide), 0.4 * r); }
+        }
+        h = max(to, om.step_k * max(0.7 * (abs(g.z) - top), 0.4) * g.h / climb);
+        if (r < 1.2 * A.y) { h = max(h, 0.02 * r); }        // the inner edge is as sharp as the rim, but as wide as the radius
+      } else {
+        let grow = -sign(g.z) * (d.z - 1.125 * p.z * dot(p.xy, d.xy) / max(r * r, 1e-30)) * g.slope;
+        let want = om.step_k * OM_WANT / max(sqrt((*o).tr.x), 0.15);
+        // A step that ran from thin gas into a dense eddy: look half way first, or the eddy's edge is put too far out and comes out dark.
+        if (om_from >= 0.0 && !om_back && g.a > 1.5 * om_last.a && (*o).tr.x > 0.1 && om_depth(om_last.a, g.a, s - om_from) > OM_AGAIN * want) {
+          om_back = true;
+          t = 0.5 * (t + om_was);
+          s = 0.5 * (s + om_from);
+          continue;
+        }
+        om_back = false;
+        if (om_from >= 0.0) { om_thick(o, om_depth(om_last.a, g.a, s - om_from), om_last.s, g.s, 0.5 * (om_from + s)); }
+        else if (om_gap >= 0.0) { om_thick(o, 0.5 * g.a * (s - om_gap), g.s, g.s, s); }
+        else if (grow > 0.0 && om_entered) { om_thick(o, min(g.a / grow, 0.3), g.s, g.s, s); }     // the thin gas passed on the way in, in closed form
+        if (om_bent && (*o).tr.x < 0.7 && !om_seen) { om_plane = p.xy; om_seen = true; }
+        let uneven = select(1.0, 1.0 - 0.7 * om_dither, om_from < 0.0);
+        if (om_done(o)) { return; }
+        om_last = g;
+        om_from = s;
+        om_was = t;
+        om_gap = -1.0;
+        // Step rule: the way to the next share of optical depth, for gas that thickens as an exponential, but no more than a layer height.
+        let easy = om.step_k * OM_EASY * g.h / max(climb, 0.6);      // eddies are about a height wide sideways too
+        let way = select(want / g.a, log(max(1.0 + want * grow / g.a, 1e-3)) / select(grow, 1e-9, abs(grow) < 1e-9), abs(grow) * want > 1e-3 * g.a);
+        h = clamp(select(way, easy, way <= 0.0 || grow * want < -0.9 * g.a), 0.05 * easy, easy) * uneven;
+      }
     }
-    let g = om_layer_gas(b, p, -d, om_pix * (t0 + t), top);
-    if (g.a <= 0.0) {
-      // The end of a torn piece lies somewhere in the last step: half of it, on average.
-      if (om_from >= 0.0) { om_thick(o, 0.5 * om_last.a * (t0 + t - om_from) * length(d), om_last.s, om_last.s, 0.5 * (om_from + t0 + t)); }
-      om_from = -1.0;
-      om_entered = true;
-      // Above the gas: step to its top, taken as a cone of the slope found here. Elsewhere (past the rim) small even steps.
-      let above = abs(p.z - g.mid) > top * g.wide * r;
-      om_gap = select(t0 + t, -1.0, above);
-      t += max(select(0.0, min(0.98 * om_cone(vec3f(p.xy, p.z - g.mid), d, top * g.wide), 0.4 * r), above), om.step_k * max(0.7 * (abs(g.z) - top), 0.4) * g.h / climb);
-      continue;
+    if (om_bent) {
+      // Along a bent path the angle for a length is good only over a part of the radius.
+      h = min(h, 0.35 * way_.speed);
     }
-    let grow = -sign(g.z) * (d.z - 1.125 * p.z * dot(p.xy, d.xy) / max(r * r, 1e-30)) * g.slope;
-    let want = om.step_k * OM_WANT / max(sqrt((*o).tr.x), 0.15);
-    // A step that ran from thin gas into a dense eddy: look half way first, or the eddy's edge is put too far out and comes out dark.
-    if (om_from >= t0 && !om_back && g.a > 1.5 * om_last.a && (*o).tr.x > 0.1 && om_depth(om_last.a, g.a, (t0 + t - om_from) * length(d)) > OM_AGAIN * want) {
-      om_back = true;
-      t = 0.5 * (t + om_from - t0);
-      continue;
-    }
-    om_back = false;
-    if (om_from >= 0.0) { om_thick(o, om_depth(om_last.a, g.a, (t0 + t - om_from) * length(d)), om_last.s, g.s, 0.5 * (om_from + t0 + t)); }
-    else if (om_gap >= 0.0) { om_thick(o, 0.5 * g.a * (t0 + t - om_gap) * length(d), g.s, g.s, t0 + t); }
-    else if (grow > 0.0 && om_entered) { om_thick(o, min(g.a / grow, 0.3), g.s, g.s, t0 + t); }     // the thin gas passed on the way in, in closed form
-    let uneven = select(1.0, 1.0 - 0.7 * om_dither, om_from < 0.0);
-    if (om_done(o)) { return; }
-    om_last = g;
-    om_from = t0 + t;
-    om_gap = -1.0;
-    // Step rule: the way to the next share of optical depth, for gas that thickens as an exponential, but no more than a layer height.
-    let easy = om.step_k * OM_EASY * g.h / max(climb, 0.6);      // eddies are about a height wide sideways too
-    let way = select(want / g.a, log(max(1.0 + want * grow / g.a, 1e-3)) / select(grow, 1e-9, abs(grow) < 1e-9), abs(grow) * want > 1e-3 * g.a);
-    t += clamp(select(way, easy, way <= 0.0 || grow * want < -0.9 * g.a), 0.05 * easy, easy) * uneven;
-    om_next = t0 + t;
+    t += h / way_.speed;
+    s += h;
   }
 }
+var<private> om_seen: bool;
 fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   var o = om_new();
-  om_from = -1.0;
-  om_gap = -1.0;
-  om_entered = true;
-  om_next = 0.0;
+  om_back = false;
+  om_seen = false;
   let A = om_rec[b + 4u];
   let G = om_rec[b + 9u];
   let top = OM_RIM * A.x;
+  let steep = om_rec[b + 7u].w;
   let M = G.x;
-  if (M <= 0.0) {
+  om_bent = M > 0.0;
+  if (!om_bent) {
     // Straight ray: the piece inside the rim's cylinder and under the steepest height.
     let a = dot(d0.xy, d0.xy);
     let q = dot(o0.xy, d0.xy);
@@ -341,63 +385,55 @@ fn om_layer(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
     let s = sqrt(max(D, 0.0));
     var ta = select(max((-q - s) / max(a, 1e-12), 0.0), 0.0, a < 1e-12);
     var tb = select((-q + s) / max(a, 1e-12), 1e9, a < 1e-12);
-    let high = om_rec[b + 7u].w * top;
+    let high = steep * top;
     let u = 1.0 / select(d0.z, 1e-9, abs(d0.z) < 1e-9);
     let z0 = (-high - o0.z) * u;
     let z1 = (high - o0.z) * u;
     ta = max(ta, min(z0, z1));
     tb = min(tb, max(z0, z1));
     if (tb <= ta) { return o; }
-    let p = o0 + ta * d0;
-    om_layer_leg(b, &o, p, d0, p + (tb - ta) * d0, d0, ta, tb - ta);
+    om_out = o0;
+    om_way = d0;
+    om_layer_leg(b, &o, ta, tb, ta);
     return o;
   }
-  // Round a mass that does not spin: x'' = -3 M h^2 x / r^5 is exact. Legs of a fifth of the radius, fourth order.
-  var p = o0;
-  var v = d0;
-  var t = 0.0;
-  let far = 220.0 * M;
-  var r = length(p);
-  if (r > far) {
-    let q = dot(p, d0);
-    let D = q * q - r * r + far * far;
-    if (D <= 0.0 || q > 0.0) { let l = max(-q, 0.0) + top; om_layer_leg(b, &o, p, d0, p + l * d0, d0, 0.0, l); return o; }
-    let l = -q - sqrt(D);
-    om_layer_leg(b, &o, p, d0, p + l * d0, d0, 0.0, l);
-    p += l * d0;
-    t = l;
-    r = far;
-  }
-  let er = p / r;
-  let vr = dot(v, er);
-  v = er * vr + (v - er * vr) / sqrt(1.0 - 2.0 * M / r);
-  let L = cross(p, v);
-  let K = -3.0 * M * dot(L, L);
-  for (var i = 0u; i < 64u; i++) {
-    if (om_done(&o)) { return o; }
-    r = length(p);
-    if (r < 2.03 * M) { o.tr = vec3f(0.0); return o; }
-    if (r >= far && dot(p, v) > 0.0) {
-      let l = 1.3 * top;
-      om_layer_leg(b, &o, p, v, p + l * v, v, t, l);
-      return o;
+  // The path's row, from the angle between the ray and the way to the hole.
+  let r0 = length(o0);
+  om_out = o0 / r0;
+  let side = d0 - om_out * dot(d0, om_out);
+  let sine = length(side);
+  om_way = side / max(sine, 1e-7);
+  let turn = atan2(sine, -dot(d0, om_out));
+  let E = om_rec[b + 12u];                                    // angle of the path that winds for ever, how the rows crowd, rows
+  let falls = turn < E.x;
+  let near = clamp(select((turn - E.x) / (3.14159265 - E.x), 1.0 - turn / E.x, falls), 0.0, 1.0);
+  let half = 0.5 * E.z;
+  let row = select(half, 0.0, falls) + log(1.0 + near * (exp(E.y) - 1.0)) / E.y * (half - 1.0);
+  let low = min(floor(row), select(E.z - 2.0, half - 2.0, falls));
+  let S0 = textureLoad(om_sweep, vec2i(i32(low), 0), 0).x;
+  let S1 = textureLoad(om_sweep, vec2i(i32(low) + 1, 0), 0).x;
+  om_note(2.0);
+  let whole = mix(S0, S1, row - low);
+  om_row = vec4f((row + 0.5) / E.z, whole, r0 * max(sin(turn), 1e-6) / sqrt(1.0 - 2.0 * M / r0), 1.0 / whole);
+  // Height over radius along the path is A sin(t + lag): it lies under the steepest height in one interval a half turn.
+  let amp = max(length(vec2f(om_out.z, om_way.z)), 1e-7);
+  let lag = atan2(om_out.z, om_way.z);
+  om_tilt = vec2f(amp, lag);
+  let reach = steep / sqrt(1.0 + steep * steep) / amp;
+  if (reach >= 1.0) { om_layer_leg(b, &o, 0.0, whole, 0.0); }
+  else {
+    let wide = asin(reach);
+    var k = ceil((lag - wide) / 3.14159265);
+    for (var i = 0; i < 6; i++) {
+      let mid = k * 3.14159265 - lag;
+      if (mid - wide >= whole || om_done(&o)) { break; }
+      om_layer_leg(b, &o, max(mid - wide, 0.0), min(mid + wide, whole), r0);
+      k += 1.0;
     }
-    let h = r * mix(0.17, 0.45, smoothstep(12.0, 60.0, r / M));
-    let a1 = p * om_pull(K, p);
-    let m = p + 0.5 * h * v + 0.125 * h * h * a1;
-    let a2 = m * om_pull(K, m);
-    let e = p + h * v + 0.5 * h * h * a2;
-    let a3 = e * om_pull(K, e);
-    let pn = p + h * v + h * h / 6.0 * (a1 + 2.0 * a2);
-    let vn = v + h / 6.0 * (a1 + 4.0 * a2 + a3);
-    om_layer_leg(b, &o, p, v, pn, vn, t, h);
-    p = pn;
-    v = vn;
-    t += h;
   }
+  if (falls) { o.tr = vec3f(0.0); }
   return o;
 }
-fn om_pull(K: f32, p: vec3f) -> f32 { let r2 = dot(p, p); return K / (r2 * r2 * sqrt(r2)); }
 
 // ---- BRICKS ------------------------------------------------------------------------------------------------------------------
 //   4 cells along x y z (finest), levels      5 colour of channel 0, opacity's share in red

@@ -20,7 +20,7 @@ const OM_ROWS: u32 = 16u;
 @group(0) @binding(8) var of_moved: texture_2d<f32>;
 @group(0) @binding(9) var of_old: texture_2d<f32>;                    // last frame's picture
 @group(0) @binding(10) var of_lin: sampler;
-@group(0) @binding(11) var of_moved_out: texture_storage_2d<rgba16float, write>;   // way moved, 1 if it can be trusted, -
+@group(0) @binding(11) var of_moved_out: texture_storage_2d<rgba16float, write>;   // way moved, 1 if it can be trusted, object + 1
 @group(0) @binding(12) var of_out: texture_storage_2d<rgba16float, write>;
 //of_pixel
 fn of_rotate(p: vec2f, a: f32) -> vec2f { let c = cos(a); let s = sin(a); return vec2f(c * p.x - s * p.y, s * p.x + c * p.y); }
@@ -90,7 +90,7 @@ fn moved(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3
     }
     if (sure < 0.5) { was = now; }
   }
-  textureStore(of_moved_out, at, vec4f(now - was, sure, 0.0));
+  textureStore(of_moved_out, at, vec4f(now - was, sure, W.w));
 }
 fn of_fetch(at: vec2f, way: vec2f) -> vec4f {
   if (all(abs(way) < vec2f(0.01))) { return textureLoad(of_old, vec2i(at), 0); }
@@ -162,17 +162,22 @@ fn fill(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u
   let hit = all(P == mine);
   if (hit) { out = c[0]; }
   if (few.fresh < 0.5) {
-    // The nearest ray that found something tells how this pixel's gas has moved.
-    var m = textureLoad(of_moved, at[near], 0);
-    if (textureLoad(of_where, at[near], 0).w < 0.5) {
-      for (var k = 0; k < 4; k++) { if (textureLoad(of_where, at[k], 0).w > 0.5) { m = textureLoad(of_moved, at[k], 0); break; } }
-    }
+    // The nearest ray that found something names the object; the rays that hit the same one tell together how it has moved here.
+    var v: array<vec4f, 4>;
+    for (var k = 0; k < 4; k++) { v[k] = textureLoad(of_moved, at[k], 0); }
+    var best = near;
+    if (v[near].w < 0.5) { for (var k = 0; k < 4; k++) { if (v[k].w > 0.5 && (v[best].w < 0.5 || w[k] > w[best])) { best = k; } } }
+    var m = vec3f(0.0);
+    var share = 1e-9;
+    for (var k = 0; k < 4; k++) { if (v[k].w == v[best].w && v[k].z >= v[best].z) { m += w[k] * v[k].xyz; share += w[k]; } }
+    m /= share;
     let source = vec2f(P) + 0.5 - m.xy;
     if (all(source > vec2f(0.0)) && all(source < few.size) && m.z > 0.5) {
       let old = of_fetch(vec2f(P) + 0.5, m.xy);
-      let room = few.kappa * (hi - lo) + 0.02 * size;
-      let kept = clamp(old, max(lo - room, vec4f(0.0)), hi + room);
       let moving = clamp(length(m.xy) * 4.0, 0.0, 1.0);
+      // Where nothing moves an old ray is as good as a new one, however much finer than the blocks what it saw.
+      let room = mix(20.0, few.kappa, moving) * (hi - lo) + 0.02 * size;
+      let kept = clamp(old, max(lo - room, vec4f(0.0)), hi + room);
       out = select(mix(kept, guess, 0.04 * moving), mix(c[0], kept, few.keep * moving), hit);
     }
   }
