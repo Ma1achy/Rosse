@@ -1,3 +1,24 @@
+# Compact objects, third pass
+
+Notes: `photoreal/docs/objects/compact-look-3.md` on `cloud/compact-look-3`. **New pictures are in `pass3/`**, their linear light in `pass3/linear/`, one sheet per round in `rounds3/`. The pictures in the top folder are the second pass; of those, the black hole views, the curtain (`polar_near`), the bursts (`burst_*`, `swell`) and `crab_wind` were not redrawn; the rest are replaced.
+
+| Picture in `pass3/` | What it shows |
+|---|---|
+| `nova_mid`, `nova_near`, `nova_star` | dwarf nova in outburst: whole system, disc from above with two spiral waves, spotted companion |
+| `donor_near` | granules swelling toward the companion's nose |
+| `quiet_mid`, `polar_mid` | the same system in quiet; the magnetic white dwarf with its companion |
+| `caps_mid`, `caps_grid`, `caps_near`, `caps_eye`, `pulse` | PSR J0030+0451: hot spot and crescent, lines drawn on the crust to show the bent far side, close, by eye, one turn |
+| `young`, `spinning` | a young pulsar warmer at its poles; one-sided light at 620 turns a second |
+| `column_near`, `column_mid` | accretion column; accreting pulsar inside its disc |
+| `flare`, `flare_near` | magnetar's trapped fireball |
+| `crab_far`, `crab_edge`, `crab_in`, `crab_xray` | pulsar nebula from far, at its edge, from inside, in X-rays |
+| `nova_shell`, `nova_shell_near` | shell of an old nova |
+| `cost-*` | default and cheap settings at 3024×1890, one ray a pixel |
+
+No real photograph is shown or was compared: the network here cannot reach any.
+
+---
+
 # Compact look, second pass: pulsars, neutron stars and feeding binaries
 
 Drawn on the CPU by `photoreal/tools/objects/compact-look/` on branch `cloud/compact-look-2`; design in `photoreal/docs/objects/compact-look-2.md`. Views are 1920 x 1080, 4 or 9 rays a pixel. Light stays linear until eye glare and a film curve are applied. "By eye" means real spectra; X-ray views show three bands as red, green and blue. Stars behind bright surfaces are shown far too bright.
