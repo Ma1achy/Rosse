@@ -1,0 +1,6 @@
+"""What jumps from frame to frame. For blocks of 8 x 8 pixels: how far a frame lies from the mean of the ones before and after (a steady change gives nothing), in % of brightness.
+python3 flicker.py DIR"""
+import sys, glob, numpy as np, camera as P
+Y = P.RGB.T @ np.array([.2126, .7152, .0722]); f = sorted(glob.glob(sys.argv[1] + '/*.lin')); a = []
+for p in f: L = P.load(p)[0] @ Y; h, w = L.shape; a.append(L[:h // 8 * 8, :w // 8 * 8].reshape(h // 8, 8, w // 8, 8).mean((1, 3)))
+a = np.array(a); e = 100 * np.abs(a[1:-1] / (.5 * (a[2:] + a[:-2])) - 1); print(f'jump a frame: median {np.median(e):.2f} %, 95 in 100 below {np.percentile(e, 95):.2f} %, worst frame {np.argmax(e.mean((1, 2))) + 1} at {e.mean((1, 2)).max():.2f} % on average; whole picture {100 * np.abs(a.mean((1, 2))[1:-1] / (.5 * (a.mean((1, 2))[2:] + a.mean((1, 2))[:-2])) - 1).max():.2f} % at most')

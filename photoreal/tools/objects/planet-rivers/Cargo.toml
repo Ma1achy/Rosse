@@ -1,0 +1,12 @@
+[package]
+name = "planet-rivers"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+planet-water = { path = "../planet-water" }
+[profile.release]
+debug = 0
+opt-level = 3
+panic = "abort"
+[profile.test]
+opt-level = 3
