@@ -97,3 +97,14 @@ The branch forked on 18 December from an older engine and the files it touches h
 - Big clouds must grow out of that field: varied, soft, joined to the lanes. No separate shapes laid on top, no copied outlines, no shared direction. Sixty-four such clouds caused the sharp dark dashes in the arms.
 - The dark band of an edge-on or inside view is brown to grey, never blue or purple. Light the colour of the Sun must come out neutral.
 - Label every comparison on the picture itself: OLD on the left, NEW on the right, in plain words.
+
+## Plants and water
+
+Found in the owner's review of a river seen from the air: trees stood in the river along both banks. Cause: `planet-climate/src/clip.rs` multiplies tree cover by the dry share of a map cell, so a cell that is half river still grows trees, and `stand.rs` puts each stem anywhere in the cell, the wet half included.
+
+- Every stem, rock, tuft and animal is placed by a test at its own point: the waterline there, at the finest detail that point has, never the average of a map cell. The shore must be the same line for water, plants and ground at every distance.
+- What stands in water does so because its kind can: mangrove, swamp cypress, reeds and water lilies carry a depth and flooding limit; all other kinds stop above the usual flood line. This is a need of the kind, not a list per place.
+- A bank is a strip with an order: water, bare or muddy edge, reeds and sedges, shrubs, then trees, with gaps, fallen trunks and an uneven edge. Not an even carpet that stops at a line.
+- Test: at three distances (50 m, 1 km, 20 km), count stems whose foot lies under water and whose kind cannot stand there. The count must be 0.
+
+**If your job is living-places:** make this fix first, and show the same river bank from the ground and from the air.
