@@ -15,5 +15,5 @@ moon 200
 flash 500
 tower 200
 under 120
-dayline 100
+dayline 16
 L

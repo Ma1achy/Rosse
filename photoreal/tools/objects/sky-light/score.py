@@ -4,10 +4,10 @@ import sys, os, numpy as np, camera as P
 Y = P.RGB.T @ np.array([.2126, .7152, .0722])
 def uv(L): X = L @ P.XYZ.T; s = X @ np.array([1, 15, 3]); return np.stack([4 * X[..., 0] / s, 6 * X[..., 1] / s], -1)
 # name: place, rule(depth along eye a, depth to star t, height z, cosine to star c, open share k)
-R = {'lit side': ('heap', lambda a, t, z, c, k: (a > 12) & (t < 4) & (t >= 0)), 'shaded side': ('heap', lambda a, t, z, c, k: (a > 12) & (t > 9)), 'core': ('heap', lambda a, t, z, c, k: a > 45),
+R = {'lit side': ('heap', lambda a, t, z, c, k: (a > 12) & (t < 4) & (t >= 0)), 'shaded side': ('heap', lambda a, t, z, c, k: (a > 12) & (t > 9)), 'core': ('heap', lambda a, t, z, c, k: a > 28),
      'silver lining': ('rim', lambda a, t, z, c, k: (a > .3) & (a < 6) & (c > .86)), 'backlit body': ('rim', lambda a, t, z, c, k: a > 20), 'dark creases': ('field', lambda a, t, z, c, k: (a > 12) & (k < np.quantile(k[a > 12], .2)) & (t < 12)),
      'storm underside': ('under', lambda a, t, z, c, k: (a > 20) & (t > 20)), 'gaps between clouds': ('field', lambda a, t, z, c, k: a < .02), 'cloud field, all': ('field', lambda a, t, z, c, k: a > 5), 'tower, lit': ('tower', lambda a, t, z, c, k: (a > 12) & (t < 5) & (z > 2)), 'tower, shaded': ('tower', lambda a, t, z, c, k: (a > 12) & (t > 15) & (z > 2)),
-     'fog from inside': ('fog', lambda a, t, z, c, k: a > 1), 'twilight': ('dusk', lambda a, t, z, c, k: a > 5), 'moonlight': ('moon', lambda a, t, z, c, k: a > 5), 'lightning inside': ('flash', lambda a, t, z, c, k: a > 12)}
+     'day-night line, orbit': ('dayline', lambda a, t, z, c, k: a > 3), 'fog from inside': ('fog', lambda a, t, z, c, k: a > 1), 'twilight': ('dusk', lambda a, t, z, c, k: a > 5), 'moonlight': ('moon', lambda a, t, z, c, k: a > 5), 'lightning inside': ('flash', lambda a, t, z, c, k: a > 12)}
 def box(a, k): h, w = a.shape[0] // k * k, a.shape[1] // k * k; return a[:h, :w].reshape(h // k, k, w // k, k, -1).sum((1, 3))
 def score(name, m, d='out/bench', k=8):
     """Bias and rms of brightness in %, rms colour in uv x 1000, over blocks of k x k pixels; last: what the truth's own noise gives."""
