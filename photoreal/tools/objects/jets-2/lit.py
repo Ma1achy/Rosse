@@ -4,9 +4,13 @@ import numpy as np
 from march import render, column, camera
 import develop as D
 from scenes import noise3
+from detail import sharpen
 
 
-def load(path): z = np.load(path); return dict(rho=z['rho'].astype(np.float32), T4=z['T4'].astype(np.float32), dx=float(z['dx']), light=z['light'].astype(np.float32) * float(z['scale']))
+def load(path, k=2, amp=1.):
+    z = np.load(path); n = z['rho'].astype(np.float32)
+    if 'l0' in z.files and k > 1: n = sharpen(n[None], [z[a].astype(np.float32) for a in ('l0', 'l1', 'l2')], float(z['dx']), k, size=.22, amp=amp)[0]; return dict(rho=n, dx=float(z['dx']) / k)
+    return dict(rho=n, T4=z['T4'].astype(np.float32), dx=float(z['dx']), light=z['light'].astype(np.float32) * float(z['scale']))
 
 
 def volume(S, Q=1., axis=.6, open_=.62, soft=.10, kv=1.1, seed=1, lines=1., U0=.35, stars=1., shock=0.):

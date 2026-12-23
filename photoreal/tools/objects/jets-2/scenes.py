@@ -92,7 +92,7 @@ class RadioJets:
     def step(s): s.inlet(); return s.f.step()
     def head(s): m = np.nonzero((s.f.q[TR] > .02).any((0, 1)))[0]; return m.max() / s.f.nx if len(m) else 0.
     def done(s, stop=None): return s.f.n % 20 == 0 and s.head() > (stop or .92)
-    def keep(s): q = s.f.q; return dict(rho=q[RHO], p=q[P], tr=q[TR], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ], u=q[U], v=q[V], w=q[W])
+    def keep(s): q = s.f.q; return dict(rho=q[RHO], p=q[P], tr=q[TR], loss=q[LOSS], bx=q[BX], by=q[BY], bz=q[BZ], u=q[U], v=q[V], w=q[W], vref=s.v)
 
 
 class BentTail(RadioJets):
@@ -119,15 +119,21 @@ class BentTail(RadioJets):
 class Front:
     """One front of a young star's jet, followed at its own speed: the jet comes in at the left, the outer gas at the right. Units as YoungStar."""
     Tu = YoungStar.Tu
-    def __init__(s, n=256, seed=1, length=30., n0=400., vj=3., vf=2.1, rj=1.3, amb=.22, wide=.75, clump=.9, amp=.30):
-        g = np.random.default_rng(seed + 50); nx = n; ny = nz = int(round(n * wide / 16)) * 16; dx = length / nx; f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 1, 0, 0, 0, 0), vmax=8., rhomin=1e-4, pmin=2 / s.Tu); s.vj, s.vf, s.rj, s.amb = vj, vf, rj, amb
+    def __init__(s, n=256, seed=1, length=30., n0=400., vj=3., vf=2.1, rj=1.3, amb=.22, wide=.75, clump=.9, amp=.30, labels=1):
+        g = np.random.default_rng(seed + 50); nx = n; ny = nz = int(round(n * wide / 16)) * 16; dx = length / nx; f = s.f = Flow((nz, ny, nx), ns=5 if labels else 2, dx=dx, bc=(1, 1, 0, 0, 0, 0), vmax=8., rhomin=1e-4, pmin=2 / s.Tu); s.labels = labels; s.vj, s.vf, s.rj, s.amb = vj, vf, rj, amb
         s.nl = 4; s.nn = np.exp(clump * noise3((nz, ny, nx * 2), seed + 5, slope=-3.1, kmin=3.) - clump**2 / 2); q = f.q; s.p0 = amb * 1500 / s.Tu; q[RHO] = amb * s.nn[..., :nx]; q[P] = s.p0; q[U] = -vf; f.src = Src(Tu=s.Tu, kc=n0 * 6.4e-5, Tfl=7000., tmin=.6 * dx / .15); f.local = True; f.light = np.zeros((3, nz, ny, nx), np.float32); f.pmin = 2 / s.Tu
+        if labels: q[L0], q[L1], q[L2] = np.broadcast_arrays(*[((np.arange(m) + .5 - o) * dx).reshape(h) for m, o, h in ((nx, 0, (1, 1, -1)), (ny, ny / 2, (1, -1, 1)), (nz, nz / 2, (-1, 1, 1)))])
         s.y, s.z = np.meshgrid((np.arange(ny) + .5 - ny / 2) * dx, (np.arange(nz) + .5 - nz / 2) * dx); s.jn = noise3((256, 96, 96), seed + 3, slope=-3., kmin=2.); s.dt = .05; N = 4096; s.ay, s.az = [.05 * wander(g, N, 2.5, s.dt) for _ in (0, 1)]; s.vt = np.clip(1 + amp * wander(g, N, 1.1, s.dt), .55, 1.6); s.rt = np.exp(.8 * wander(g, N, .8, s.dt)); s.inlet()
 
     def inlet(s):
         f = s.f; i = min(int(f.t / s.dt), 4095); Y, Z = s.y, s.z; r = np.hypot(Y, Z) / s.rj; w = 1 / (1 + np.exp(np.clip((r - 1) * 8, -50, 50))); a = np.ascontiguousarray(f.q[..., 0].copy()); a[U] = np.minimum(a[U], 0); n = s.jn[int(f.t * s.vj / s.rj * 12) % 256][(Z / s.rj * 16).astype(int) % 96, (Y / s.rj * 16).astype(int) % 96]; v = s.vj * s.vt[i]
-        a[RHO] = a[RHO] * (1 - w) + w * s.rt[i] * np.exp(.9 * n - .4); a[U] = a[U] * (1 - w) + w * (v * (1 + .06 * n) - s.vf); a[V] = w * v * s.ay[i]; a[W] = w * v * s.az[i]; a[P] = a[P] * (1 - w) + w * s.rt[i] * 8000 / s.Tu; a[TR] = w; a[LOSS] = 0; f.plane[0] = a
+        a[RHO] = a[RHO] * (1 - w) + w * s.rt[i] * np.exp(.9 * n - .4); a[U] = a[U] * (1 - w) + w * (v * (1 + .06 * n) - s.vf); a[V] = w * v * s.ay[i]; a[W] = w * v * s.az[i]; a[P] = a[P] * (1 - w) + w * s.rt[i] * 8000 / s.Tu; a[TR] = w; a[LOSS] = 0
+        if s.labels: a[L0] = a[L0] * (1 - w) - w * s.vj * f.t; a[L1] = a[L1] * (1 - w) + w * Y; a[L2] = a[L2] * (1 - w) + w * Z
+        f.plane[0] = a
         x = (f.nx + s.vf * f.t / f.dx) % (2 * f.nx); k = int(x); c = x - k; b = np.zeros_like(a); b[RHO] = s.amb * (s.nn[..., k] * (1 - c) + s.nn[..., (k + 1) % (2 * f.nx)] * c); b[U] = -s.vf; b[P] = s.p0; f.plane[1] = b
+        if s.labels: b[L0] = f.nx * f.dx + s.vf * f.t; b[L1] = Y; b[L2] = Z
+
+    def refine(s): f = s.f; f.refine(); s.nn = np.repeat(np.repeat(np.repeat(s.nn, 2, 0), 2, 1), 2, 2); s.y, s.z = np.meshgrid((np.arange(f.ny) + .5 - f.ny / 2) * f.dx, (np.arange(f.nz) + .5 - f.nz / 2) * f.dx); f.src.tmin /= 2
 
     def step(s): s.inlet(); return s.f.step()
     def head(s): return s.f.t / 40.
@@ -139,9 +145,10 @@ class Front:
 class LitGas:
     """Gas of a galaxy's inner kiloparsecs, stirred by rotation and pushed by a wide wind from the nucleus. Units: kpc, 100 km/s (9.8 Myr), density 1 = 1 H per cm3."""
     Tu = YoungStar.Tu
-    def __init__(s, n=224, seed=1, length=8., vw=14., tilt=.6, open_=.75, n0=1., thick=.13, clump=1.5, vrot=2.1):
-        nx = ny = n; nz = int(round(n * .62 / 16)) * 16; dx = length / n; f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(0,) * 6, vmax=3 * vw, rhomin=1e-5, pmin=2 / s.Tu); q = f.q; z, y, x = np.meshgrid(*[(np.arange(m) + .5 - m / 2) * dx for m in (nz, ny, nx)], indexing='ij', sparse=True); r = np.sqrt(x * x + y * y); s.x, s.y, s.z = x, y, z
-        c = np.exp(clump * noise3((nz, ny, nx), seed + 5, slope=-3.3, kmin=5.) - clump**2 / 2); arm = np.exp(.9 * np.cos(2 * np.arctan2(y, x) - 5. * np.log(r + .25) + 1.3 * noise3((nz, ny, nx), seed + 6, kmin=2.))); h = thick * (1 + .35 * r); d = 6 * np.exp(-r / 2.2) * np.exp(-np.abs(z) / h) * c * arm / 1.3; q[RHO] = np.maximum(d, .004 * (1 + r * r + z * z)**-.75); vc = vrot * r / np.sqrt(r * r + .15); disc = d > .05; q[U] = np.where(disc, -vc * y / np.maximum(r, 1e-3), 0); q[V] = np.where(disc, vc * x / np.maximum(r, 1e-3), 0); q[P] = .004 * (1 + r * r + z * z)**-.75 * 5e6 / s.Tu
+    def __init__(s, n=224, seed=1, length=8., vw=14., tilt=.6, open_=.75, n0=1., thick=.13, clump=1.8, vrot=2.1, labels=1):
+        nx = ny = n; nz = int(round(n * .62 / 16)) * 16; dx = length / n; f = s.f = Flow((nz, ny, nx), ns=5 if labels else 2, dx=dx, bc=(0,) * 6, vmax=3 * vw, rhomin=1e-5, pmin=2 / s.Tu); q = f.q; z, y, x = np.meshgrid(*[(np.arange(m) + .5 - m / 2) * dx for m in (nz, ny, nx)], indexing='ij', sparse=True); r = np.sqrt(x * x + y * y); s.labels = labels; s.x, s.y, s.z = x, y, z
+        if labels: q[L0], q[L1], q[L2] = x, y, z
+        c = np.exp(clump * noise3((nz, ny, nx), seed + 5, slope=-2.8, kmin=11.) - clump**2 / 2); arm = np.exp(.9 * np.cos(2 * np.arctan2(y, x) - 5. * np.log(r + .25) + 1.3 * noise3((nz, ny, nx), seed + 6, kmin=2.))); h = thick * (1 + .35 * r); d = 6 * np.exp(-r / 2.2) * np.exp(-np.abs(z) / h) * c * arm / 1.3; q[RHO] = np.maximum(d, .004 * (1 + r * r + z * z)**-.75); vc = vrot * r / np.sqrt(r * r + .15); disc = d > .05; q[U] = np.where(disc, -vc * y / np.maximum(r, 1e-3), 0); q[V] = np.where(disc, vc * x / np.maximum(r, 1e-3), 0); q[P] = .004 * (1 + r * r + z * z)**-.75 * 5e6 / s.Tu
         t = tilt; s.ax = np.array([np.sin(t), 0, np.cos(t)]); f.src = Src(Tu=s.Tu, kc=n0 * 132., Tfl=8000., tmin=.02); f.local = True; f.light = np.zeros((3, nz, ny, nx), np.float32); s.vrot, s.vw, s.open = vrot, vw, open_; R = np.sqrt(r * r + z * z) + 1e-6; mu = np.abs(x * s.ax[0] + z * s.ax[2]) / R; s.core = (R < 4.5 * dx); s.R = np.maximum(R, .5 * dx); s.wm = 1 / (1 + np.exp(-(mu - np.cos(open_)) / .06)); s.gx = -vrot**2 * x / (r * r + .15 + 2 * z * z); s.gy = -vrot**2 * y / (r * r + .15 + 2 * z * z)
     def step(s):
         f = s.f; q = f.q; dt = f.step(); q[U] += dt * s.gx; q[V] += dt * s.gy; m = s.core
