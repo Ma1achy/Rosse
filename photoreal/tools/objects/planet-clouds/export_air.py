@@ -24,6 +24,10 @@ def grain(name):
     return {'earth': (W(10., .1, 1.333), ice, one, one), 'mars': (W(1.6, .3, 1.5, .002), ice, np.interp(LAM, [.38, .44, .5, .55, .6, .7], [.76, .83, .925, .968, .988, .995]), one)     # dust below, ice above
            , 'venus': (W(1.05, .07, 1.44), W(1.05, .07, 1.44), acid, acid),
             'titan': (W(20., .2, 1.28), ice, th, th), 'hot': (W(1.5, .3, 1.65), W(.6, .3, 1.65), sil, sil), 'jupiter': (W(1., .2, 1.43), W(1., .2, 1.43), th, th)}[name]
+def drops(name, w, n):
+    """Phase functions by wavelength: cloud drops (glory, cloud bow) and rain (rainbow). Many sizes, or single sizes would leave ripples."""
+    if name != 'earth': return
+    for r, v, k in ((9., .035, 400), (180., .05, 500)): w(np.array([n(optics.mie(l, r, v, 1.3345 - .0145 * (l - .55) + .0032 * (1 / l**2 - 1 / .55**2), 0., k)[3]) for l in LAM]))
 def solve(a): name, lam = a; return cheap.Sky(world(name), lam, K=40, n_mu=40, up=6, around=4)
 if __name__ == '__main__':
     name, out = sys.argv[1:3]
@@ -40,4 +44,4 @@ if __name__ == '__main__':
         Mo = np.stack([np.stack([np.interp(r, s.r, s.M[:, j, q]) for j in range(s.ax.size)], -1) for q in range(3)], -1)
         P = np.array([s.P[0]] + [s.Q[i] for i in range(1, C)])          # the aerosol's forward peak stays in the beam; small loss near the star
         w([s.E, s.A], ext, tot, g3, sca, T, Mo, s.Gd, P)
-    a, b, wa, wb = grain(name); n = lambda P: P / (-np.trapezoid(P, MU) / 2); w(n(a), n(b), wa, wb); np.concatenate(f).tofile(out); print(name, np.concatenate(f).size * 4 // 1024, 'kB')
+    a, b, wa, wb = grain(name); n = lambda P: P / (-np.trapezoid(P, MU) / 2); w(n(a), n(b), wa, wb); drops(name, w, n); np.concatenate(f).tofile(out); print(name, np.concatenate(f).size * 4 // 1024, 'kB')
