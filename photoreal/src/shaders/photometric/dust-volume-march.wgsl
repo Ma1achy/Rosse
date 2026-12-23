@@ -1495,6 +1495,8 @@ fn ks_classify(
   if (wg_id.x == 0u && wg_id.y == 0u && li == 0u) {
     ks.pad[0] = gx * gy;
     ks.pad[1] = band.z;
+    ks.pad[2] = band.x;
+    ks.pad[3] = gx;
   }
   let gid = vec2<u32>(local_gid.x, local_gid.y + band.x);
   let dims = textureDimensions(out_t);

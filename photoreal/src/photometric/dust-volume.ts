@@ -31,6 +31,15 @@ struct KsWork {
 }
 @group(0) @binding(0) var<storage, read_write> ks: KsWork;
 @group(0) @binding(1) var<storage, read_write> ind: array<u32, 16>;
+// Two words a tile, from the noise budget (dust-volume-spatial.wgsl): both set
+// when its frames already hold the march's error under the camera's noise.
+@group(0) @binding(2) var<storage, read> settled: array<u32>;
+
+fn tile_class(i: u32) -> u32 {
+  let gx = max(ks.pad[3], 1u);
+  let at = 2u * ((ks.pad[2] / 2u + i / gx) * gx + i % gx);
+  return select(ks.data[i], 0u, settled[at] == 1u && settled[at + 1u] == 1u);
+}
 
 var<workgroup> wg_cnt: array<vec4u, 64>;
 var<workgroup> wg_off: array<vec4u, 64>;
@@ -46,7 +55,7 @@ fn prep_scan(@builtin(local_invocation_index) li: u32) {
   let hi = min(lo + chunk, n_tiles);
   var c = vec4u(0u);
   for (var i = lo; i < hi; i++) {
-    let cls = ks.data[i];
+    let cls = tile_class(i);
     if (cls == 1u) { c.x += 1u; }
     else if (cls == 2u) { c.y += 1u; }
     else if (cls == 3u) { c.z += 1u; }
@@ -71,7 +80,7 @@ fn prep_scan(@builtin(local_invocation_index) li: u32) {
   workgroupBarrier();
   var off = wg_off[li];
   for (var i = lo; i < hi; i++) {
-    let cls = ks.data[i];
+    let cls = tile_class(i);
     if (cls == 1u) { ks.data[stride + off.x] = i; off.x += 1u; }
     else if (cls == 2u) { ks.data[2u * stride + off.y] = i; off.y += 1u; }
     else if (cls == 3u) { ks.data[3u * stride + off.z] = i; off.z += 1u; }
@@ -187,8 +196,25 @@ export class DustVolume {
   /** Split the march by work (light / dense-no-prim / prim) via indirect dispatch. ON by default; ?kernelSplit=0 reverts to monolithic. */
   kernelSplit = defaultKernelSplit();
   private spatialPipe: GPUComputePipeline | null = null;
-  /** The 3 x 3 tent publishes from mean into the raster's set. */
+  /** The 3 x 3 tent publishes from mean into the raster's set: everywhere, or where the noise budget asks for it. */
   private tentBg: GPUBindGroup | null = null;
+  private budgetTentBg: GPUBindGroup | null = null;
+  /**
+   * Noise budget (docs/noise-budget.md): the share of the camera's own noise
+   * power that the march's error may hold. 0 marches and filters as if the
+   * picture had no noise. Above 0, texels within the budget skip the tent and
+   * their tiles stop marching.
+   */
+  private budgetKey = '0';
+  private budgetShare = 0;
+  /** This march follows the budget: a display march with a mean of its own. */
+  private budgeting = false;
+  private budgetBuf: GPUBuffer | null = null;
+  private noBudgetBuf: GPUBuffer | null = null;
+  private settledBuf: GPUBuffer | null = null;
+  /** All zero: every tile marches. */
+  private unsettledBuf: GPUBuffer | null = null;
+  private budgetPrepBg: GPUBindGroup | null = null;
   /** One march bind group per accumulated frame (its jitter and blend target). */
   private marchBgs: GPUBindGroup[] = [];
   /** First row of each row band (group 1 of the march). Band 0 starts at row 0. */
@@ -446,6 +472,9 @@ export class DustVolume {
     this.bandLayout = device.createBindGroupLayout({ label: 'dust march band', entries: [buf(0, 'uniform')] });
     this.ksBandLayout = device.createBindGroupLayout({ label: 'dust march ks band', entries: [buf(0, 'uniform'), buf(1, 'storage')] });
     this.spatialPipe = pipe(shaders.spatial);
+    const budget = () => device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    this.budgetBuf = budget();
+    this.noBudgetBuf = budget();
     for (let j = 0; j < DV_ACC_FRAMES; j++) {
       const b = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       // cfg: the field filter as a fraction of the step (an eighth on the
@@ -560,13 +589,19 @@ export class DustVolume {
     const maxGy = Math.max(1, Math.floor(KS_MAX_TILES / gx));
     const stripeRows = Math.min(h, maxGy * 2);
     const maxTiles = Math.ceil((gx * Math.ceil(stripeRows / 2)) / 64) * 64;
-    if (this.ksWorkBuf && this.ksMaxTiles === maxTiles && this.ksStripeRows === stripeRows) return;
+    if (this.ksWorkBuf && this.ksMaxTiles === maxTiles && this.ksStripeRows === stripeRows && this.settledBuf?.size === 8 * gx * Math.ceil(h / 2)) return;
     this.ksWorkBuf?.destroy();
     this.ksIndirectBuf?.destroy();
     for (const { buf } of this.ksStripeBufs.values()) buf.destroy();
     this.ksStripeBufs.clear();
     this.ksStripeRows = stripeRows;
     this.ksMaxTiles = maxTiles;
+    this.settledBuf?.destroy();
+    this.unsettledBuf?.destroy();
+    const flags = () => dev.createBuffer({ label: 'settled tiles', size: 8 * gx * Math.ceil(h / 2), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    this.settledBuf = flags();
+    this.unsettledBuf = flags();
+    this.budgetPrepBg = null;
     const workBytes = 64 + KS_TILE_U32S * 4 * maxTiles;
     this.ksWorkBuf = dev.createBuffer({ label: 'ks work', size: workBytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
     this.ksIndirectBuf = dev.createBuffer({ label: 'ks indirect', size: 64, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST });
@@ -596,7 +631,7 @@ export class DustVolume {
     if (this.layerSet) this.layerSet.bg = null;
     this.spectraBg = null;
     this.marchBgs = [];
-    this.tentBg = null;
+    this.tentBg = this.budgetTentBg = null;
     this.accFrames = 0;
     this.deferred = [];
     this.keepAfter = null;
@@ -613,7 +648,7 @@ export class DustVolume {
   }
 
   bind(obs: GPUBuffer, _vol: GPUBuffer, splats: GPUBuffer, _residuals: GPUBuffer, lodWeights: GPUBuffer,
-    turbulence: GPUTextureView, repeat: GPUSampler): void {
+    turbulence: GPUTextureView, repeat: GPUSampler, camera?: GPUBuffer, exposure?: GPUBuffer): void {
     const dev = this.device!;
     if (this.marchBgs.length) return;
     this.obsBuffer = obs;
@@ -636,6 +671,7 @@ export class DustVolume {
       const prepLayout = dev.createBindGroupLayout({ label: 'ks prep', entries: [
         { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
         { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+        { binding: 2, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'read-only-storage' } },
       ] });
       const prepPL = dev.createPipelineLayout({ bindGroupLayouts: [prepLayout] });
       const prepPipe = (entryPoint: string) => dev.createComputePipeline({ layout: prepPL, compute: { module: prepMod, entryPoint } });
@@ -656,13 +692,19 @@ export class DustVolume {
     ] });
     // Both the first sample and subsequent partial means publish in
     // the same direction. No full-plane copy on a camera change.
-    this.tentBg = dev.createBindGroup({
+    const tentBg = (budget: GPUBuffer) => dev.createBindGroup({
       layout: this.spatialPipe!.getBindGroupLayout(0),
       entries: [
         ...this.mean.map((t, i) => ({ binding: i, resource: t.createView() })),
         ...this.half.map((t, i) => ({ binding: 3 + i, resource: t.createView() })),
+        { binding: 6, resource: { buffer: budget } },
+        { binding: 7, resource: { buffer: camera! } },
+        { binding: 8, resource: { buffer: exposure! } },
+        { binding: 9, resource: { buffer: this.settledBuf! } },
       ],
     });
+    this.tentBg = tentBg(this.noBudgetBuf!);
+    this.budgetTentBg = tentBg(this.budgetBuf!);
     this.froxelBg = dev.createBindGroup({ layout: this.froxelLayout!, entries: [
       { binding: 0, resource: { buffer: obs } },
       { binding: 26, resource: { buffer: this.accBufs[0]! } },
@@ -784,6 +826,7 @@ export class DustVolume {
     this.timedFrame = this.lastFrame = 0;
     this.accFrames = 1;
     this.stillFrames = 0;
+    this.budgeting = false;
     this.encodeMarches(enc, marchGroups(0, 1, plan), marchTimestamps, true, cut, false, { pipes, bg: set.bg! });
     layers.forEach((layer, i) => {
       enc.copyTextureToTexture({ texture: set.out, origin: [0, 0, i] }, { texture: this.mean[2]! }, size);
@@ -923,10 +966,32 @@ export class DustVolume {
     p.dispatchWorkgroups(Math.ceil(fx.width / 8), Math.ceil(fx.height / 8), fx.depthOrArrayLayers);
   }
 
+  /**
+   * Set the noise budget: the share of the camera's noise power left to the
+   * march, and for film the grain (variance of relative exposure in a render
+   * pixel, per layer). The detectors' noise is read from their uniforms.
+   */
+  setNoiseBudget(share: number, film?: readonly number[]): void {
+    const values = [share, film ? 1 : 0, 0, 0, ...(film ?? [0, 0, 0]), 0];
+    const key = values.join();
+    if (key === this.budgetKey || !this.device) return;
+    this.budgetKey = key;
+    const on = share > 0;
+    this.device.queue.writeBuffer(this.budgetBuf!, 0, Float32Array.from(values));
+    // One field filter for every frame while a budget is set. The averaged
+    // frames' finer one is brighter in clumpy dust (docs/noise-budget.md),
+    // and tiles that stopped early would stand out as patches.
+    if (on !== this.budgetShare > 0) {
+      for (let j = 1; j < DV_ACC_FRAMES; j++) this.device.queue.writeBuffer(this.accBufs[j]!, 16, Float32Array.of(on ? 0.12 : 0.03));
+    }
+    this.budgetShare = share;
+    this.lastMarch = '';
+  }
+
   /** The mean through the tent, into the raster's set. */
   private tent(p: GPUComputePassEncoder): void {
     p.setPipeline(this.spatialPipe!);
-    p.setBindGroup(0, this.tentBg!);
+    p.setBindGroup(0, this.budgeting ? this.budgetTentBg! : this.tentBg!);
     p.dispatchWorkgroups(Math.ceil(this.halfW / 8), Math.ceil(this.halfH / 8), 1);
   }
 
@@ -1037,6 +1102,8 @@ export class DustVolume {
     this.lastFrame = this.accFrames - 1;
     // The light froxel for this camera, bands and tree: once, in the first march pass encoded next.
     this.froxelDirty = true;
+    // Captures converge fully, and filter layers share one mean: neither stops early.
+    this.budgeting = this.budgetShare > 0 && cacheable && !shared && !this.filtered && !this.converge && this.useKernels();
     this.encodeMarches(enc, groups, marchTimestamps, deposited, cut, defer);
     if (shared) {
       // The layer's copy holds the whole mean: after the last deferred group.
@@ -1087,6 +1154,12 @@ export class DustVolume {
       if (k) this.keep(enc, k.layer, k.key, k.frames);
     }
     return { pixels: this.groupPixels(group), band: this.groupBand(group) };
+  }
+
+  private copyPlanes(enc: GPUCommandEncoder, from: GPUTexture[], to: GPUTexture[]): void {
+    for (let i = 0; i < 3; i++) {
+      enc.copyTextureToTexture({ texture: from[i]! }, { texture: to[i]! }, [this.halfW, this.halfH, 1]);
+    }
   }
 
   /** A banded march's group is one band of it: the clock times the march over its bands. */
@@ -1145,6 +1218,11 @@ export class DustVolume {
         beginningOfPassWriteIndex: b === 0 ? marchTimestamps.beginningOfPassWriteIndex : undefined,
         endOfPassWriteIndex: last ? marchTimestamps.endOfPassWriteIndex : undefined,
       };
+      // Settled tiles are left as they are, so what this frame writes must
+      // start as the mean. The second frame writes the mean itself.
+      const stops = this.budgeting && j > 0;
+      if (stops && j > 1 && b === 0) this.copyPlanes(enc, this.mean, this.half);
+      if (this.budgeting && j === 0 && b === 0) enc.clearBuffer(this.settledBuf!);
       const p = enc.beginComputePass({ timestampWrites: ts && (ts.beginningOfPassWriteIndex !== undefined || ts.endOfPassWriteIndex !== undefined) ? ts : undefined });
       const y0 = b * this.bandHeight;
       const rows = bands > 1 ? Math.min(this.bandHeight, this.halfH - y0) : this.halfH;
@@ -1155,18 +1233,17 @@ export class DustVolume {
       }
       if (this.useKernels()) {
         const kp = { ...this.ksPipes!, ...layers?.pipes };
+        const prep = (settled: GPUBuffer) => [this.ksWorkBuf!, this.ksIndirectBuf!, settled].map((buffer, binding) => ({ binding, resource: { buffer } }));
         if (!this.ksPrepBg) {
           this.ksPrepBg = this.device!.createBindGroup({
             layout: kp.prepScan.getBindGroupLayout(0),
-            entries: [
-              { binding: 0, resource: { buffer: this.ksWorkBuf! } },
-              { binding: 1, resource: { buffer: this.ksIndirectBuf! } },
-            ],
+            entries: prep(this.unsettledBuf!),
           });
         }
+        this.budgetPrepBg ??= this.device!.createBindGroup({ layout: kp.prepScan.getBindGroupLayout(0), entries: prep(this.settledBuf!) });
         const mBg = layers?.bg ?? this.marchBgs[j]!;
         const vBg = this.vt!.bindGroup()!;
-        const pBg = this.ksPrepBg;
+        const pBg = stops ? this.budgetPrepBg : this.ksPrepBg;
         const ind = this.ksIndirectBuf!;
         const sStep = Math.max(this.ksStripeRows, 2);
         for (let sy = 0; sy < rows; sy += sStep) {
@@ -1214,11 +1291,7 @@ export class DustVolume {
       // Phase zero already published the tent. Phase one reads that
       // result even across submit boundaries, then leaves the mean in place.
       if (j === 0) continue;
-      if (j > 1) {
-        for (let i = 0; i < 3; i++) {
-          enc.copyTextureToTexture({ texture: this.half[i]! }, { texture: this.mean[i]! }, [this.halfW, this.halfH, 1]);
-        }
-      }
+      if (j > 1) this.copyPlanes(enc, this.half, this.mean);
       if (j === this.lastFrame && j < DV_ACC_FRAMES - 1) {
         const t = enc.beginComputePass();
         this.tent(t);

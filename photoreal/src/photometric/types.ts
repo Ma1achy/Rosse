@@ -368,6 +368,11 @@ export interface ObsState {
   pressDetail?: number;
   pressSaturation?: number;
   luptonQ?: number;
+  /**
+   * Share of the camera's own noise power that the dust march's error may hold (docs/noise-budget.md).
+   * Unset or 0 filters and averages the march as if the picture had no noise; 0.1 adds at most 5% to the noise.
+   */
+  noiseBudget?: number;
 
   // --- Stage S0 v5 3D Volumetric Dust/Gas In-Scattering & Crepuscular God-Rays ---
   /** Tier-A 3D dust/PDR forward Mie + reflection-nebula in-scattering strength in [0, 2.5] (default 1.0). */

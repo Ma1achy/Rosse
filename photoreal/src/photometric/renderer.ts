@@ -11,6 +11,8 @@ import sceneTiles from '../shaders/photometric/scene-tiles.wgsl?raw';
 import { presentationSettings, releaseFor } from '../graph/press';
 import { stellarGpuTable } from './scene/stellar-luminosity';
 import { resolvedStarFracOf } from './scene/populations';
+import type { FilmId } from './film/device';
+import { filmParameters, grainExposureVariance } from './film/parameters';
 import { grainPerExposure } from './film/rig';
 import { filmCamera } from './film/camera';
 import { gasShader } from './physics/gas/shader';
@@ -57,6 +59,7 @@ import stellarSpectraWgsl from '../shaders/photometric/stellar-spectra.wgsl?raw'
 import stellarSourceWgsl from '../shaders/photometric/stellar-source.wgsl?raw';
 import dustVolumeMarchWgsl from '../shaders/photometric/dust-volume-march.wgsl?raw';
 import dustVolumeSpatialWgsl from '../shaders/photometric/dust-volume-spatial.wgsl?raw';
+import noiseBudgetWgsl from '../shaders/photometric/noise-budget.wgsl?raw';
 import dustFieldWgsl from '../shaders/photometric/dust-field.wgsl?raw';
 import { DustVolume } from './dust-volume';
 import splatLodWgsl from '../shaders/photometric/splat-lod.wgsl?raw';
@@ -159,6 +162,7 @@ function resolveShaderImports(src: string): string {
     'dust-volume-common.wgsl': dustVolumeCommonWgsl,
     'dust-volume-jitter.wgsl': dustVolumeJitterWgsl,
     'dust-volume-integrate.wgsl': dustVolumeIntegrateWgsl,
+    'noise-budget.wgsl': noiseBudgetWgsl,
     'stellar-field.wgsl': stellarFieldWgsl,
     'dust-field.wgsl': dustFieldWgsl,
     '../../rosse-core/rng.wgsl': rngWgsl,
@@ -842,7 +846,7 @@ export class RenderResources {
       source: resolveShaderImports(stellarSourceWgsl),
       // The VolumeSampler library is inlined (dust-field.wgsl through the resolver).
       march: resolveShaderImports(dustVolumeMarchWgsl.replace('// #import ./volume/vt-sample.wgsl', `// #import ./dust-field.wgsl\n${VT_SAMPLER_WGSL}`)),
-      spatial: dustVolumeSpatialWgsl,
+      spatial: resolveShaderImports(dustVolumeSpatialWgsl),
     }));
     const bakePipe = this.lease!.scope('Pipeline bakePipe', () => device.createComputePipeline({
       layout: 'auto',
@@ -1241,7 +1245,7 @@ export class RenderResources {
       ],
     });
     this.dustVolume.bind(this.obsBuf!, this.volUniformBuf!, this.splatsBuf!, this.residualsBuf!, this.lodWeightsBuf!,
-      this.turb3dView!, this.turb3dSampler!);
+      this.turb3dView!, this.turb3dSampler!, this.camOpticsUniformBuf!, this.autoExpStateBuf!);
 
 
 
@@ -1838,6 +1842,23 @@ export class RenderResources {
     // white margin above the upper one (one rule for every device).
     ae.set(displayLevels(obs),36);
     dev.queue.writeBuffer(this.autoExpUniformBuf, 0, ae);
+  }
+
+  // The grain the noise budget may lean on. An unread meter counts as the
+  // longest stack, so the first frames never assume more grain than there is.
+  private grainCache = { key: '', power: [0, 0, 0] as readonly number[] };
+  private filmGrain(id: FilmId, width: number, height: number, obs: ObsState): readonly number[] {
+    const frames = obs.filmAutomatic === false ? obs.stackCount ?? 1 : this.film?.frames || 64;
+    const key = [id, width, height, obs.filmCrop, obs.filmPresentation, obs.filmIndex, frames].join();
+    if (key !== this.grainCache.key) {
+      const params = filmParameters({
+        id, cdPerUnit: 1, skyCd: 0, seconds: obs.filmSeconds ?? 1 / 60, fNumber: obs.filmAperture ?? 1.8, automatic: true,
+        program: obs.filmProgram, index: obs.filmIndex, tracking: obs.filmTracking ?? false, crop: obs.filmCrop ?? 1,
+        presentation: obs.filmPresentation, frame: 0,
+      }, width, height);
+      this.grainCache = { key, power: grainExposureVariance(params, frames) };
+    }
+    return this.grainCache.power;
   }
 
   // Sample rows on demand so a thumbnail never maps a full film frame.
@@ -2452,6 +2473,7 @@ export class RenderResources {
     const tAfterUni = performance.now();
 
     this.ensureEmission(this.mobile && !film && !this.supplements.length);
+    this.dustVolume.setNoiseBudget(obs.noiseBudget ?? 0, film && obs.noiseBudget ? this.filmGrain(film, w, h, obs) : undefined);
     this.ensureBindGroups();
     // Dust march groups over the submit budget go to the queue as they are encoded.
     const clock = this.dustVolume.clock;

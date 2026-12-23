@@ -3,7 +3,7 @@ import {cineSeconds} from '../../../data/devices/imax';
 import {analyticalHD, configureReader, scanGrey} from './reader';
 import ageing from '../../../data/parts/ageing.json';
 import handling from '../../../data/parts/defects.json';
-import { layerFailure, effectiveSeconds, layerBasis, filmStop, filmDevice, sample, viewExtentMm, type FilmId, type Medium, type Presentation } from './device';
+import { grainTable, layerFailure, effectiveSeconds, layerBasis, filmStop, filmDevice, sample, viewExtentMm, type FilmId, type Medium, type Presentation } from './device';
 
 // One exposure, layer-equivalent linear radiances on a centred crop of the
 // film gate. Kept independent of detector pixel units and display transforms.
@@ -448,4 +448,29 @@ export function filmParameters(frame: FilmFrame, width: number, height: number) 
     throw Error('Invalid film calibration or exposure');
   }
   return data;
+}
+
+/**
+ * Grain as the variance of relative exposure (d ln H) in one render pixel, per
+ * layer, at the frame's metered grey: what the noise budget compares the
+ * march's error with. `params` is filmParameters' output; `frames` the
+ * negatives averaged.
+ */
+export function grainExposureVariance(params: Float32Array, frames: number): [number, number, number] {
+  const at = (row: number, column: number) => params[4*row+column]!;
+  const radius = at(787,0), mono = at(10,1) > 0, reflection = at(10,0) > 0, reversal = at(14,0) > 0;
+  let kernel = 0;
+  for (let y=-radius;y<=radius;y++) for (let x=-radius;x<=radius;x++) {
+    if (x*x+y*y <= radius*radius) kernel += at(788+x*x+y*y,0)**2;
+  }
+  // Ten times the exposure at the ISO speed point, 0.8/ISO lux seconds.
+  const row = 16+Math.min(253,Math.max(3,Math.round((Math.log10(8*at(465,1)/at(4,0))+5)*32)));
+  return [0,1,2].map(c => {
+    const density = at(row,c), slope = Math.abs(at(row+3,c)-at(row-3,c))*32/6;
+    const net = reflection || reversal ? density : density-at(11,c);
+    const step = Math.min(128,Math.max(0,Math.trunc(net*64)));
+    let rms = (mono ? Math.max(.13,grainTable[step]!) : Math.max(.13,Math.sqrt(step/64)))*at(9,c)*.001;
+    if (at(14,3) > 0) rms = at(530+Math.min(255,Math.max(0,Math.trunc(density*64))),c);
+    return kernel*(Math.LN10*rms/Math.max(slope,1e-3))**2/Math.max(1,frames);
+  }) as [number, number, number];
 }

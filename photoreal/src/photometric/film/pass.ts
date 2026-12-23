@@ -148,6 +148,8 @@ export class FilmPass {
   private pending = false;
   private nextPoll = 0;
   reading = '';
+  /** Negatives a tracked Auto exposure averages; unknown (0) until the meter has been read. */
+  frames = 0;
 
   // Keep the UI asynchronous. Metering itself never waits for this copy.
   pollMeter() {
@@ -162,6 +164,7 @@ export class FilmPass {
     void (this.lease?.map(buf) ?? buf.mapAsync(GPUMapMode.READ)).then(() => {
       this.lease?.check();
       const v = new Float32Array(buf.getMappedRange());
+      this.frames = Math.max(1, v[3]!);
       const flag = v[3]! < 0 ? 'Low light · ' : v[3]===1 ? 'Too bright · ' : v[3]!>1 ? v[3]+' × ' : '';
       this.reading = flag + 'f/' + v[0]!.toFixed(1) + ' · ' + Number(v[1]!.toPrecision(4)) + ' s';
     }).catch(() => { this.reading = ''; }).finally(() => {
