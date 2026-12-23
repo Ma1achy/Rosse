@@ -17,10 +17,11 @@ def wander(g, n, tau, dt):
 class YoungStar:
     """Jet of a young star into its envelope. Units: 100 au, 100 km/s (time 4.74 yr), density 1 = n0 H per cm3."""
     Tu = 7.9e5
-    def __init__(s, n=320, seed=1, length=192., n0=1000., v=3., amp=.19, period=9., fast=2.2, turn=.045, wide=.3, rj=1.05, amb=.06, clump=.75, contrast=1.5, bj=0., cav=1., side=0, tmax=0.):
+    def __init__(s, n=320, seed=1, length=192., n0=1000., v=3., amp=.19, period=9., fast=2.2, turn=.045, wide=.3, rj=1.05, amb=.06, clump=.75, contrast=1.5, bj=0., cav=1., side=0, tmax=0., labels=0):
         g = np.random.default_rng(seed); s.g = g; seed0, seed = seed, seed + 1000 * side; s.tmax = tmax; nx = n;  # both sides share the launch history, not the gas they meet
-        ny = nz = int(round(n * wide / 16)) * 16; dx = length / nx; s.v, s.amp, s.turn, s.seed, s.rj = v, amp, turn, seed, max(rj, 1.9 * dx); f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=2.2 * v, rhomin=1e-4, pmin=2 / s.Tu); q = f.q
+        ny = nz = int(round(n * wide / 16)) * 16; dx = length / nx; s.v, s.amp, s.turn, s.seed, s.rj = v, amp, turn, seed, max(rj, 1.9 * dx); s.labels = labels; f = s.f = Flow((nz, ny, nx), ns=5 if labels else 2, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=2.2 * v, rhomin=1e-4, pmin=2 / s.Tu); q = f.q
         z, y, x = np.meshgrid(*[(np.arange(m) + .5 - o) * dx for m, o in ((nz, nz / 2), (ny, ny / 2), (nx, 0))], indexing='ij', sparse=True); r = np.sqrt(y * y + z * z); R = np.sqrt(r * r + x * x) + 1.
+        if labels: q[L0], q[L1], q[L2] = x, y, z  # each bit of gas remembers where it began, so that fine detail can be hung on it later
         # envelope thins outward; an older, slower wind has cleared a bowl in it
         env = (R / 20)**-1.5 + .35; bowl = r - cav * (2.2 * np.sqrt(x + 1.5)); wob = noise3((nz, ny, nx), seed + 11, kmin=2.5); wall = 1 / (1 + np.exp(-(bowl + .7 * wob) / .8)); fade = 1 / (1 + (R / 75)**4); wall = 1 - (1 - wall) * fade
         c = np.exp(clump * noise3((nz, ny, nx), seed + 5, slope=-3.2, kmin=2.) - clump**2 / 2); q[RHO] = np.minimum(amb * env * c * (.12 + .88 * wall), 6.); p0 = amb * 1500 / s.Tu; q[P] = p0; f.quiet = p0; f.eps = 3e-2
@@ -37,13 +38,14 @@ class YoungStar:
         f = s.f; i = min(int(f.t / s.dt), len(s.vt) - 1); v, d, ay, az = s.vt[i], s.rt[i], s.ay[i], s.az[i]; pl = f.plane[0]; pl[:] = s.amb; Y, Z = s.y, s.z; r = np.sqrt(Y * Y + Z * Z) / s.rj; w = 1 / (1 + np.exp((r - 1) * 5 * max(1, s.rj / f.dx / 3))); k = s.tile
         sl = s.nz[int(f.t * s.v / (2. * s.rj) * 8) % (4 * k)]; n = sl[((Z / s.rj * 10).astype(int)) % k, ((Y / s.rj * 10).astype(int)) % k]  # uneven across its width: clumps smaller than the jet
         pl[RHO] = pl[RHO] * (1 - w) + w * d * np.exp(.55 * n - .15); pl[U] = v * w * (1 + .05 * n); pl[V] = v * (ay + .02 * Y / s.rj) * w; pl[W] = v * (az + .02 * Z / s.rj) * w; pl[P] = np.maximum(pl[P], d * 8000 / s.Tu * w); b = s.bj * v * w * np.minimum(r, 1) * np.exp(-np.maximum(r - .6, 0)**2 * 6); R = np.maximum(r, 1e-3) * s.rj; pl[BY] = pl[BY] * (1 - w) - b * Z / R; pl[BZ] = b * Y / R; pl[TR] = w
+        if s.labels: pl[L0] = -s.v * f.t
 
     def step(s): s.inlet(); return s.f.step()
 
     def done(s, stop=None): return s.f.t > s.tmax if s.tmax else s.f.n % 20 == 0 and s.head() > (stop or .93)
     def refine(s):
         f = s.f; f.refine(); up = lambda a: np.repeat(np.repeat(a, 2, -2), 2, -1); s.amb = up(s.amb); f.plane[0] = s.amb.copy(); y, z = [(np.arange(m) + .5 - m / 2) * f.dx for m in (f.ny, f.nz)]; s.y, s.z = [np.broadcast_to(a, (f.nz, f.ny)) for a in (y[None, :], z[:, None])]; f.keep = np.zeros_like(f.act); f.keep[((s.y**2 + s.z**2)[::16, ::16] < (4 * s.rj + 16 * f.dx)**2), 0] = 1; f.src.tmin /= 2
-    def keep(s): f = s.f; m = f.light.max(); return dict(light=(f.light / m * 3e4).astype(np.float32), scale=m / 3e4, rho=f.q[RHO], tr=f.q[TR], u=f.q[U], T4=f.q[P] / f.q[RHO] * s.Tu / 1e4)
+    def keep(s): f = s.f; m = f.light.max(); return dict(light=(f.light / m * 3e4).astype(np.float32), scale=m / 3e4, rho=f.q[RHO], tr=f.q[TR], u=f.q[U], T4=f.q[P] / f.q[RHO] * s.Tu / 1e4, **({k: f.q[v] for k, v in (('l0', L0), ('l1', L1), ('l2', L2))} if getattr(s, 'labels', 0) else {}))
 
     def head(s): m = np.nonzero(np.abs(s.f.q[U]).max((0, 1)) > .1)[0]; return m.max() / s.f.nx if len(m) else 0.
 

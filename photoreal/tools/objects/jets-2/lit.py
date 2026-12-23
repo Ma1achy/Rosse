@@ -1,0 +1,29 @@
+"""A galaxy's gas lit by its hidden nucleus: solved gas, starlight dimmed by the same gas's dust, and light of ionised hydrogen and oxygen where ultraviolet
+gets through. The cone has no drawn edge: the torus hides the nucleus little by little, and clouds use up the photons."""
+import numpy as np
+from march import render, column, camera
+import develop as D
+from scenes import noise3
+
+
+def load(path): z = np.load(path); return dict(rho=z['rho'].astype(np.float32), T4=z['T4'].astype(np.float32), dx=float(z['dx']), light=z['light'].astype(np.float32) * float(z['scale']))
+
+
+def volume(S, Q=1., axis=.6, open_=.62, soft=.10, kv=1.1, seed=1, lines=1., U0=.35, stars=1., shock=0.):
+    """Q: ionising light in units that ionise density 1 out to 1 kpc. kv: V-band optical depth per kpc at density 1. Channels: lit H-alpha, [O III], starlight R G B, extinction."""
+    n, dx = S['rho'], S['dx']; nz, ny, nx = n.shape; x, y, z = [(np.arange(m) + .5 - m / 2) * dx for m in (nx, ny, nz)]; x, y, z = x[None, None, :], y[None, :, None], z[:, None, None]; r2 = x * x + y * y + z * z + (1.5 * dx)**2; r = np.sqrt(r2); a = np.array([np.sin(axis), 0, np.cos(axis)]); c = (nx / 2, ny / 2, nz / 2)
+    mu = np.abs(x * a[0] + z * a[2]) / r; th = np.arccos(np.clip(mu, 0, 1)); g = np.random.default_rng(seed); w = 0
+    for k in range(14): d = g.standard_normal(3); w = w + np.cos((x * d[0] + y * d[1] + z * d[2]) / r * 3.2 + g.random() * 6.28)  # uneven torus: a random function of direction only
+    mask = 1 / (1 + np.exp((th - open_ * (1 + .06 * w)) / soft)) * np.exp(.28 * w - .28)
+    use = column(np.minimum(n * n * r2, 1e3) * 3., c, 1.) * dx; dust = column(n, c, 1.) * dx * kv * 2.5; F = Q * mask * np.exp(-dust) * np.exp(-use / (Q * np.maximum(mask, 1e-3)) * 1.) ; U = F / (r2 * n + 1e-9); ion = U / (U + .02); ne2 = np.minimum(n * n * ion, F / r2 * 40.)  # no more light than photons arriving
+    ha = ne2 * lines; o3 = ne2 * lines * 3.2 * U / (U + U0); R = np.sqrt(x * x + y * y); st = stars * (9. * np.exp(-7.67 * ((r / .9)**.25 - 1)) * .16 / (r + .08) + 1.5 * np.exp(-R / 2.4) * np.exp(-np.abs(z) / .28)); old, yng = np.array([1., .82, .60]), np.array([.93, .97, 1.])
+    mix = np.exp(-R / 1.2); sc = [st * (old[i] * mix + yng[i] * (1 - mix)) for i in range(3)]; return np.stack([ha * dx, o3 * dx, *[s * dx for s in sc], kv * n * dx], -1).astype(np.float32)
+
+
+EXT = (.80, 1.10, .80, 1.03, 1.30)
+
+
+def picture(v, cam, w=1600, h=900, spp=1, expo=None, gain=1., seed=4, only=False, pct=99., raw=None):
+    im = render(v, EXT, cam, w, h, spp, .7, True); 
+    if raw: np.save(raw, im)
+    rgb = gain * (im[..., :1] * D.HA + im[..., 1:2] * D.O3) + (0 if only else 1) * im[..., 2:5]; e = expo or 1. / np.percentile(rgb.max(-1), pct); b = D.sky(w, h, .1, seed, stars=6000, faint=25, bright=16., gal=30000); b = b / np.sort(b.max(-1).ravel())[-60] * 1.; return D.glare(rgb * e + b * np.exp(-im[..., -1:] * np.array([.8, 1.03, 1.3])), wing=.08), e
