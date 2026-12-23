@@ -158,11 +158,27 @@ Total equals the sum of single suns, in the list exactly and in a marched frame 
 
 ## 10. Pictures and rounds
 
-ROUNDS
+Small pictures of every round are in `rounds/` on the image branch. Compared with remembered photographs and with published descriptions and numbers only: **no photograph could be opened in this session**, so the owner's rule of three real pictures beside each of ours is not met.
+
+| Round | Worst faults seen | Fix |
+|---|---|---|
+| 1, drafts | Sky at totality 6 000 lux; corona map mixed with the Sun's own disc, 10 000 times too bright; crown with half a million parts, nearly black; star spots as big hard patches; lava plains of the moon cut out with scissors | Shadow cut at the ground and not at the moon; corona scaled ring by ring to the measured law; fewer leaves; small spots in belts with a paler ring; plains from overlapping basins |
+| 2, exposure | Everything burnt out with the sun in view; square edge of the corona map seen as a diamond; second sun hidden by cloud | Exposed as a photographer would; corona goes on past the map by its dust law; clear evening |
+| 3, first full size | Bead of light one pixel wide with no flare; telephoto frames brown; moon's shadow on dark sea | Inner blur of a long lens added (`tele`), balance set for a low sun, shadow moved on to cloud |
+| 4 | From orbit the camera metered the shadow and burnt out the planet; ring of light round the Earth plain white; circles drawn round the moon's craters | Meter rule changed with height; ring exposed for its colour; crater rims broken up |
+| 5 | Comb lines in far cloud behind the ridge at 5 degrees of view; ridge did not cut the disc; hard edge on the orange sun | Clear evening, lower sun, lens blur |
 
 **What still gives it away**
 
-GIVEAWAY
+- The far-star night looks like an overcast day: right in light, but a camera would be seen to struggle. No noise, no night sight.
+- Clouds in telephoto show comb lines and grain (the cloud march's steps); from orbit the cumulus fields look like torn paper. Both belong to `planet-clouds`.
+- The moon has no relief: near the shadow's edge real craters would show. Its rim is even except for small noise.
+- Saturn's globe is too even: no storms, no small waves, no methane tint at the limb.
+- Trees: bark is rough noise, all leaves one green and undamaged, no undergrowth; the path is too clean.
+- The corona is one view of one simulated star; prominences hardly show.
+- Black sky without stars beside sunlit bodies is honest exposure, but looks empty.
+- Near infrared ground is extrapolated (section 7).
+- Asked for and **not made here**: sun behind thin cloud, halo in ice cloud, a cumulus edge crossing the sun close up, light beams in mist between trunks. The phase tables for the first two exist in `planet-air`; `cloud/sky-light` is working on that sky.
 
 ## 11. What must be built for the live renderer
 
