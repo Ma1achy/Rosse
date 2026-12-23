@@ -14,6 +14,9 @@
  */
 import { cameraFocalPx, cameraFrame, cameraRotationMatrix, type CameraState } from '../../rosse-core/camera';
 
+/** The march's planes: depths at each seventh of the column (two planes), then tau and emission. */
+export const PLANE_FORMATS = ['rgba16float', 'rgba16float', 'rgba32float'] as const;
+
 const PLANES = 4;            // depth segments (dust-closure.wgsl CL_K)
 const POINTS = 32;           // jitter points in the uniform
 const CUTS = [1.4, 0, -1.4]; // planes facing the page's camera, scene units about its origin, front first: for a disc seen edge-on
@@ -61,15 +64,22 @@ export interface ClosureOptions {
   /** Length of a march step against today's: in the part marched every frame, and in each shell from the nearest out (the last value serves the rest). */
   nearStep: number;
   shellSteps: number[];
+  /** Most a frame may spend on a shell's copy, in marches of that shell at today's step: a copy soon replaced takes longer steps. */
+  shellWork: number;
+  /** The fine dust walk's four numbers (DvAcc walk) in the shells' copies and in the part marched every frame. Empty: the plain march. */
+  walkFill: number[];
+  walkNear: number[];
   /** Fewest frames the nearest shell in use lasts, and the travel against its distance that may take in fast flight (maxTravel otherwise). */
   shellFrames: number;
+  /** Image size of the full-size shells' copies that last under 8 frames. */
+  briefPart: number;
   fastTravel: number;
   /** Frames over which new copies take over from the old. */
   fade: number;
 }
 export const CLOSURE_DEFAULTS: ClosureOptions = {
   on: true, inside: true, minFrames: 2, maxFrames: 64, share: 1 / 56, maxPoints: 16, maxTurnDeg: 8, maxZoom: 0.15, margin: 96, near: 0.0635, maxTravel: 0.042, meanDepth: false, slab: 0.08, smooth: 0.1,
-  shells: 6, fullShells: 3, shellScale: 0.9, minScale: 0.6, nearStep: 0.5, shellSteps: [0.125], shellFrames: 5, fastTravel: 0.14, fade: 4,
+  shells: 6, fullShells: 3, shellScale: 0.9, minScale: 0.6, nearStep: 0.5, shellSteps: [1], shellWork: 1, walkFill: [64, 0.012, 1, 2], walkNear: [], shellFrames: 5, briefPart: 1, fastTravel: 0.14, fade: 4,
 };
 
 type Quat = [number, number, number, number];
@@ -250,14 +260,14 @@ export class ClosurePages {
     this.pw = w + 2 * options.margin; this.ph = h + 2 * options.margin;
     for (let i = 0; i < POINTS; i++) this.jitter.set([host.halton(i + 1, 5), host.halton(i + 1, 2), host.halton(i + 1, 3)], 4 * i);
     const usage = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING;
-    this.shown = [0, 1, 2].map(i => dev.createTexture({ label: `dust planes ${i}`, size: [w, h], format: 'rgba32float', usage: usage | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC }));
+    this.shown = PLANE_FORMATS.map((format, i) => dev.createTexture({ label: `dust planes ${i}`, size: [w, h], format, usage: usage | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC }));
     const { buildL, uL } = pipes;
     this.buildPipe = pipes.buildPipe; this.turnPipe = pipes.turnPipe; this.fillPipe = pipes.fillPipe; this.nearPipe = pipes.nearPipe; this.readPipe = pipes.readPipe;
     const linear = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     const uniform = (size: number) => dev.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const T = scene.froxelTile, arr = { dimension: '2d-array' as const };
     const page = (): Page => {
-      const obs = uniform(304), acc = uniform(64), u = uniform(U_FLOATS * 4);
+      const obs = uniform(304), acc = uniform(80), u = uniform(U_FLOATS * 4);
       dev.queue.writeBuffer(acc, 0, Float32Array.of(0, 0, 0, 1, 0.12, 1, T, 0));
       const froxel = dev.createTexture({ label: 'page froxel', dimension: '3d', format: 'rgba16float', size: [Math.ceil(this.pw / T), Math.ceil(this.ph / T), scene.froxelSlices], usage });
       const seg = dev.createTexture({ label: 'closure light', size: [this.pw, this.ph, PLANES], format: 'rgba16float', usage: usage | GPUTextureUsage.COPY_SRC });
@@ -287,7 +297,7 @@ export class ClosurePages {
     for (const p of [this.front, this.back]) { for (const t of [p.froxel, p.seg, p.dist, p.turn]) t.destroy(); for (const b of [p.obs, p.acc, p.u]) b.destroy(); }
   }
   /** Bytes of the pages and planes. */
-  get bytes(): number { return 2 * PLANES * this.pw * this.ph * 12 + 3 * this.w * this.h * 16; }
+  get bytes(): number { return 2 * PLANES * this.pw * this.ph * 12 + 32 * this.w * this.h; }
 
   /** The scene, bands or camera jumped: nothing held describes them. */
   reset(): void { this.front.camera = this.back.camera = null; this.old = null; this.history = []; this.moving = false; }

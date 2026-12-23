@@ -5,14 +5,14 @@
 @group(0) @binding(2) var t_dist: texture_2d_array<f32>;
 @group(0) @binding(3) var s_seg: sampler;
 @group(0) @binding(7) var t_near: texture_2d<f32>;   // light and optical depth marched this frame, inside a galaxy
-@group(0) @binding(8) var t_near_d: texture_2d<f32>; // x its depth
+@group(0) @binding(8) var t_near_d: texture_2d<f32>; // x its depth, CL_NONE where there is nothing
 // The page shown before, drawn for this frame, while the new one fades in.
 @group(0) @binding(9) var t_old_a: texture_2d<f32>;
 @group(0) @binding(10) var t_old_b: texture_2d<f32>;
 @group(0) @binding(11) var t_old_t: texture_2d<f32>;
 @group(0) @binding(12) var t_turn: texture_2d_array<f32>; // change of the dust's light over the page's use (cl_turn)
-@group(0) @binding(4) var out_a: texture_storage_2d<rgba32float, write>;
-@group(0) @binding(5) var out_b: texture_storage_2d<rgba32float, write>;
+@group(0) @binding(4) var out_a: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(5) var out_b: texture_storage_2d<rgba16float, write>;
 @group(0) @binding(6) var out_t: texture_storage_2d<rgba32float, write>;
 
 // Catmull-Rom from nine bilinear reads, held to the range of the four nearest
@@ -82,9 +82,9 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
       let w = f32(2 - abs(i)) * f32(2 - abs(j)) / 16.0;
       let x = textureLoad(t_near, q, 0); let r = textureLoad(t_near_d, q, 0).x;
       c += w * x;
-      if (r < 1e29) { m += w * x.w * vec2f(r, 1.0); }
+      if (r < CL_NONE) { m += w * x.w * vec2f(r, 1.0); }
     } }
-    E = c.xyz * cl.lim.w; tr = exp(-cl.k_ext.xyz * c.w);
+    E = c.xyz; tr = exp(-cl.k_ext.xyz * c.w);
     let r = select(0.5 * s0, m.x / max(m.y, 1e-30), m.y > 0.0);
     cl_tau[0] = c.w; cl_pos[0] = min(r, s0); cl_wid[0] = max(min(cl_pos[0], s0 - cl_pos[0]), 0.0);
   }

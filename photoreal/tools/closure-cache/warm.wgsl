@@ -6,8 +6,8 @@ struct P { now: Cam, old: Cam, radii: array<vec4f, 4>, k_ext: vec4f, cfg: vec4u,
 @group(0) @binding(1) var seg: texture_2d_array<f32>;
 @group(0) @binding(2) var dist: texture_2d_array<f32>;
 @group(0) @binding(3) var smp: sampler;
-@group(0) @binding(4) var out_a: texture_storage_2d<rgba32float, write>;
-@group(0) @binding(5) var out_b: texture_storage_2d<rgba32float, write>;
+@group(0) @binding(4) var out_a: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(5) var out_b: texture_storage_2d<rgba16float, write>;
 @group(0) @binding(6) var out_t: texture_storage_2d<rgba32float, write>;
 override KN: u32 = 8;
 fn uv(p: vec3f) -> vec2f {

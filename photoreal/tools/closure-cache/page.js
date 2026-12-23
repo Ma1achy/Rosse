@@ -191,7 +191,8 @@ const buildL = dev.createBindGroupLayout({ entries: [bufE(0, 'uniform'), bufE(1,
   storeA(12, 'r32float'), storeA(13, 'r32uint'), storeA(30, 'rgba32float'), texE(20, 'float', '2d-array'), smp(21), bufE(26, 'uniform'), bufE(31, 'uniform'), texE(32, 'float', '3d')] })
 const bandL = dev.createBindGroupLayout({ entries: [bufE(0, 'uniform'), bufE(2, 'uniform')] })
 await settle(anchorCam)
-const buildP = await pipeline(d.marchCode + '\n' + SRC.build, 'cc_main', dev.createPipelineLayout({ bindGroupLayouts: [buildL, d.vt.layout, bandL] }))
+// The lifetime study's own copy of the march, compiled only for the scripts that build sets.
+let buildP; const buildPipe = async () => buildP ??= await pipeline(d.marchCode + '\n' + SRC.build, 'cc_main', dev.createPipelineLayout({ bindGroupLayouts: [buildL, d.vt.layout, bandL] }))
 const accB = ub(64, Float32Array.of(0, 0, 0, 1, .03, 1, d.froxel.tile, 0))
 const bandB = Array.from({ length: Math.ceil(h / 2) }, (_, i) => ub(16, Uint32Array.of(i * 2, 0, 0, 0))) // one per tile row
 const ccB = ub(16 + 64 + 16 + 1024)
@@ -212,7 +213,7 @@ async function build(set, { first = 0, n = 16, filter = .03, flags = 1, cuts = t
   for (let b = 0; b < BANDS; b++) {
     const enc = dev.createCommandEncoder(), p = enc.beginComputePass()
     if (!b) { p.setPipeline(d.froxelPipe); p.setBindGroup(0, d.froxelBg); p.setBindGroup(1, d.vt.bindGroup()); p.dispatchWorkgroups(Math.ceil(d.froxelTex.width / 8), Math.ceil(d.froxelTex.height / 8), d.froxelTex.depthOrArrayLayers) }
-    p.setPipeline(buildP); p.setBindGroup(0, bg); p.setBindGroup(1, d.vt.bindGroup())
+    p.setPipeline(await buildPipe()); p.setBindGroup(0, bg); p.setBindGroup(1, d.vt.bindGroup())
     p.setBindGroup(2, dev.createBindGroup({ layout: bandL, entries: [{ binding: 0, resource: { buffer: bandB[b * rows / 2] } }, { binding: 2, resource: { buffer: ccB } }] }))
     p.dispatchWorkgroups(Math.ceil(w / 16), Math.ceil(Math.min(rows, h - b * rows) / 2)); p.end(); q.submit([enc.finish()]); await idle(); check()
   }

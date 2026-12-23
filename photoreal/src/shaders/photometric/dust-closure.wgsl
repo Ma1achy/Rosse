@@ -9,6 +9,7 @@
 // Shared by the page march (dust-closure-march.wgsl) and the reader
 // (dust-closure-read.wgsl); each binds ClosureU as `cl`.
 const CL_K: u32 = 4u;
+const CL_NONE: f32 = 6e4; // a depth of nothing, in the half floats of the planes
 
 // Rotation rows with w = cx, cy, focal; at = ray origin relative to the page's, w = axial shift.
 struct ClosureCam { r0: vec4f, r1: vec4f, r2: vec4f, at: vec4f }

@@ -14,8 +14,8 @@ struct P {
 @group(0) @binding(2) var new_dist: texture_2d_array<f32>;
 @group(0) @binding(3) var old_seg: texture_2d_array<f32>;
 @group(0) @binding(4) var old_dist: texture_2d_array<f32>;
-@group(0) @binding(5) var out_a: texture_storage_2d<rgba32float, write>;
-@group(0) @binding(6) var out_b: texture_storage_2d<rgba32float, write>;
+@group(0) @binding(5) var out_a: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(6) var out_b: texture_storage_2d<rgba16float, write>;
 @group(0) @binding(7) var out_t: texture_storage_2d<rgba32float, write>;
 @group(0) @binding(8) var<storage, read_write> miss: array<atomic<u32>, 20>;
 const F_DEPTH = 1u;      // reproject at the stored content depth, not the segment's middle

@@ -15,13 +15,14 @@
  * and the live march runs on to the first one kept.
  */
 import { cameraFocalPx, cameraFrame, cameraRotationMatrix, type CameraState } from '../../rosse-core/camera';
-import { extrapolateCamera, writeObsCamera, type ClosureOptions } from './closure';
+import { extrapolateCamera, PLANE_FORMATS, writeObsCamera, type ClosureOptions, type Disc } from './closure';
 
 const SHELLS_MAX = 8;
 const RIM = 6;          // scene units: the last shell starts nearer than this and runs to infinity
 const HISTORY = 8;
+const BRIEF = 8;        // frames: a copy used for fewer may be stored smaller (briefPart)
 const QUICK = 0.5;      // image size of the copies made in one frame when there are none to use, marched at today's step
-const QUICK_LIVES = 2;  // and how soon full ones take their place, in lives of the first shell
+const QUICK_LIVES = 4;  // and how soon full ones take their place, in lives of the first shell
 const STILL = 32;       // frames a held camera takes to prepare its own
 const CUT = 0.6;        // radians in one frame that are a new view, not a turn
 const TURN = 16;        // frames a copy should last in a turn: it is made wider for that
@@ -34,9 +35,7 @@ export interface ShellHost {
   froxelBg: (obs: GPUBuffer, acc: GPUBuffer, froxel: GPUTexture) => GPUBindGroup;
   froxelPipe: GPUComputePipeline;
   /** The split kernels over rows [y0, y0 + rows) of a plane `width` wide. */
-  march: (pass: GPUComputePassEncoder, bg: GPUBindGroup, y0: number, rows: number, width: number) => void;
-  /** Moving frame's 3 x 3 tent, from `mean` to `half`. */
-  tent: (pass: GPUComputePassEncoder) => void;
+  march: (pass: GPUComputePassEncoder, bg: GPUBindGroup, y0: number, rows: number, width: number, walk: boolean) => void;
   mean: GPUTexture[]; half: GPUTexture[]; depth: GPUTexture;
   frameFroxel: GPUTexture; frameFroxelBg: GPUBindGroup; frameObs: GPUBuffer;
   froxelTile: number;
@@ -53,6 +52,39 @@ export const shellLives = (radii: readonly number[], first: number, max: number)
 /** On its way out of the galaxy the camera's rays no longer start at one eye: no shells then. */
 const away = (c: CameraState) => cameraFrame(c).shift !== 0;
 
+// What a ray costs: a constant, and its way through the dusty layer. Fitted to the times of a held camera's bands (tools/closure-cache/start.js).
+export const ROW_COST = { empty: 0.3, half: 0.6, power: 0.5 }; // layer half-thickness in a disc's own units
+/**
+ * Rows of a copy done after each of its frames, so that each frame costs about the same: seen from inside a disc a few rows
+ * hold most of the dust. Even numbers, at most `cap` a frame. The shell is what lies between r0 and r1 from the camera.
+ */
+export function rowPlan(camera: CameraState, scale: number, r0: number, r1: number, discs: readonly Disc[], high: number, slices: number, cap: number, cost = ROW_COST): number[] {
+  const m = cameraRotationMatrix(camera), eye = cameraFrame(camera).eye, focal = cameraFocalPx(camera) * scale, Y = 64, X = 12, sum = [0];
+  for (let y = 0; y < Y; y++) {
+    let c = 0;
+    for (let x = 0; x < X; x++) {
+      const u = ((x + 0.5) / X - 0.5) * camera.width / focal, v = ((y + 0.5) / Y - 0.5) * camera.height / focal, l = 1 / Math.hypot(u, v, 1);
+      const d = [0, 1, 2].map(i => (m[i]! * u + m[3 + i]! * v - m[6 + i]!) * l);
+      c += cost.empty;
+      for (const g of discs) {
+        const n = g.rotation.slice(6, 9), dot = (a: readonly number[]) => a.reduce((t, q, i) => t + q * n[i]!, 0), z = dot(eye.map((q, i) => q - g.centre[i]!)), k = dot(d);
+        const a = (-Math.sign(k || 1) * cost.half * g.scale - z) / (k || 1e-9), b = (Math.sign(k || 1) * cost.half * g.scale - z) / (k || 1e-9);
+        c += Math.max(0, Math.min(b, r1) - Math.max(a, r0)) ** cost.power;
+      }
+    }
+    sum.push(sum[y]! + c);
+  }
+  const rows: number[] = []; let at = 0, y = 0;
+  for (let i = 1; i <= slices; i++) {
+    const want = sum[Y]! * i / slices;
+    while (at < Y - 1 && sum[at + 1]! < want) at++;
+    const to = i === slices ? high : 2 * Math.round(high * (at + (want - sum[at]!) / Math.max(sum[at + 1]! - sum[at]!, 1e-30)) / Y / 2);
+    y = Math.min(high, y + cap, Math.max(y, to, high - cap * (slices - i)));
+    rows.push(y);
+  }
+  return rows;
+}
+
 const stepOf = (o: ClosureOptions, j: number) => o.shellSteps[Math.min(j, o.shellSteps.length - 1)] ?? 1;
 
 /** One stored copy of a shell. */
@@ -60,13 +92,17 @@ interface Copy { camera: CameraState | null; layer: number; /** Image scale: bel
   /** Travel against the shell's distance it was made for. */
   travel: number;
   /** Part of the store it fills, each way. */
-  part: number }
-interface Shell { radius: number; front: Copy; back: Copy; /** The copy shown before `front`, while that fades in. */ old: Copy; done: number; slices: number; half: boolean; w: number; h: number; pitch: number;
+  part: number;
+  /** Made at a cold start, to be replaced as soon as can be. */
+  quick?: boolean }
+interface Shell { radius: number; front: Copy; back: Copy; /** The copy shown before `front`, while that fades in. */ old: Copy; done: number; slices: number; /** Rows done after each slice. */ rows: number[]; half: boolean; w: number; h: number; pitch: number;
   obs: GPUBuffer; acc: GPUBuffer; accFroxel: GPUBuffer; froxel: GPUTexture; packU: GPUBuffer; words: GPUBuffer;
   march: GPUBindGroup; light: GPUBindGroup; pack: GPUBindGroup }
 
 export class ClosureShells {
   readonly shown: GPUTexture[];
+  /** The scene's discs: rotation (rows, the last its normal), scale and centre. */
+  discs: Disc[] = [];
   readonly stats = { frames: 0, whole: 0, pages: 0, fills: 0, points: 1, slices: 0, first: 0 };
   readonly shells: Shell[];
   private history: CameraState[] = [];
@@ -85,40 +121,41 @@ export class ClosureShells {
   private readonly tex: GPUTexture[];
   private readonly accNear: GPUBuffer; private readonly accFill: GPUBuffer; private readonly readU: GPUBuffer;
   private readonly nearBg: GPUBindGroup; private readonly fillBg: GPUBindGroup;
-  private readonly packPipe: GPUComputePipeline; private readonly coverPipe: GPUComputePipeline; private readonly readPipe: GPUComputePipeline;
-  private readonly readBg0: GPUBindGroup; private readonly readBg1: GPUBindGroup; private readonly coverBg: GPUBindGroup[];
+  private readonly packPipe: GPUComputePipeline; private readonly coverPipe: GPUComputePipeline; private readonly readPipe: GPUComputePipeline; private readonly tentPipe: GPUComputePipeline;
+  private readonly readBg0: GPUBindGroup; private readonly readBg1: GPUBindGroup; private readonly coverBg: GPUBindGroup[]; private readonly tentBg: GPUBindGroup[];
 
   constructor(private readonly dev: GPUDevice, private readonly w: number, private readonly h: number, private readonly host: ShellHost, readonly options: ClosureOptions) {
     this.travel = options.maxTravel;
     const n = this.n = Math.min(SHELLS_MAX, Math.max(1, options.shells)), full = this.full = Math.min(n, Math.max(1, options.fullShells));
     const uniform = (size: number) => dev.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const use = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING;
-    this.shown = [0, 1, 2].map(i => dev.createTexture({ label: `dust planes ${i}`, size: [w, h], format: 'rgba32float', usage: use | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC }));
+    this.shown = PLANE_FORMATS.map((format, i) => dev.createTexture({ label: `dust planes ${i}`, size: [w, h], format, usage: use | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC }));
     const w2 = Math.ceil(w / 2), h2 = Math.ceil(h / 2);
     const store = (format: GPUTextureFormat, half: boolean, layers: number) => dev.createTexture({ label: `shell ${format}`, format, size: half ? [w2, h2, 3 * Math.max(1, layers)] : [w, h, 3 * layers],
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
     this.tex = [store('rgb9e5ufloat', false, full), store('rg16float', false, full), store('rgb9e5ufloat', true, n - full), store('rg16float', true, n - full)];
     const [a, b, c] = host.jitter(0), T = host.froxelTile;
-    const acc = (tile: number, step: number, part = 0) => { const x = uniform(64); dev.queue.writeBuffer(x, 0, Float32Array.of(a, b, c, 1, 0.12, step, tile, part)); return x; };
-    this.accNear = acc(T, options.nearStep); this.accFill = acc(T, options.nearStep, -1); this.readU = uniform(U_FLOATS * 4);
+    const acc = (tile: number, step: number, walk: number[], part = 0) => { const x = uniform(80); dev.queue.writeBuffer(x, 0, Float32Array.of(a, b, c, 1, 0.12, step, tile, part, ...new Array<number>(8).fill(0), ...walk)); return x; };
+    this.accNear = acc(T, options.nearStep, options.walkNear); this.accFill = acc(T, options.walkFill.length ? 1 : options.nearStep, options.walkFill, -1); this.readU = uniform(U_FLOATS * 4);
     const module = dev.createShaderModule({ code: host.code, label: 'dust shells' });
     const pipe = (entryPoint: string) => dev.createComputePipeline({ layout: 'auto', compute: { module, entryPoint } });
-    this.packPipe = pipe('pack_main'); this.coverPipe = pipe('cover'); this.readPipe = pipe('draw_frame');
+    this.packPipe = pipe('pack_main'); this.coverPipe = pipe('cover'); this.readPipe = pipe('draw_frame'); this.tentPipe = pipe('near_main');
     const bg = (layout: GPUBindGroupLayout, e: [number, GPUBindingResource][]) => dev.createBindGroup({ layout, entries: e.map(([binding, resource]) => ({ binding, resource })) });
     const views = (first: number, t: GPUTexture[]) => t.map((x, i): [number, GPUBindingResource] => [first + i, x.createView()]);
     const F = host.frameFroxel;
     this.shells = Array.from({ length: n }, (_, j) => {
       const half = j >= full, sw = half ? w2 : w, sh = half ? h2 : h, pitch = Math.ceil(sw * 4 / 256) * 64, layer = 3 * (half ? j - full : j), copy = (i: number): Copy => ({ camera: null, layer: layer + i, scale: 1, travel: options.maxTravel, part: 1 });
-      const obs = uniform(304), x = acc(half ? T / 2 : T, 1), accFroxel = acc(half ? T / 2 : T, 1), packU = uniform(U_FLOATS * 4);
+      const obs = uniform(304), x = acc(half ? T / 2 : T, 1, options.walkFill), accFroxel = acc(half ? T / 2 : T, 1, []), packU = uniform(U_FLOATS * 4);
       const froxel = dev.createTexture({ label: 'shell froxel', dimension: '3d', format: 'rgba16float', size: [F.width, F.height, F.depthOrArrayLayers], usage: use });
       const words = dev.createBuffer({ label: 'shell texels', size: 8 * pitch * this.bandRows(sh, options.minFrames), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
-      return { radius: 0, front: copy(0), back: copy(1), old: copy(2), done: 0, slices: 1, half, w: sw, h: sh, pitch, obs, acc: x, accFroxel, froxel, packU, words,
+      return { radius: 0, front: copy(0), back: copy(1), old: copy(2), done: 0, slices: 1, rows: [], half, w: sw, h: sh, pitch, obs, acc: x, accFroxel, froxel, packU, words,
         march: host.marchBg(obs, x, froxel, host.mean, host.half), light: host.froxelBg(obs, accFroxel, froxel),
         pack: bg(this.packPipe.getBindGroupLayout(0), [[0, { buffer: packU }], ...views(1, [...host.mean, host.depth]), [5, { buffer: words }]]) };
     });
     this.nearBg = host.marchBg(host.frameObs, this.accNear, F, host.mean, host.half);
     this.fillBg = host.marchBg(host.frameObs, this.accFill, F, host.mean, this.shown);
     this.readBg0 = bg(this.readPipe.getBindGroupLayout(0), [[0, { buffer: this.readU }], ...views(1, host.half)]);
+    this.tentBg = [bg(this.tentPipe.getBindGroupLayout(0), [[0, { buffer: this.readU }], ...views(1, host.mean)]), bg(this.tentPipe.getBindGroupLayout(1), views(5, host.half))];
     const linear = dev.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     this.readBg1 = bg(this.readPipe.getBindGroupLayout(1), [...this.tex.map((t, i): [number, GPUBindingResource] => [i, t.createView({ dimension: '2d-array' })]), [4, linear], ...views(5, this.shown), ...views(8, host.mean)]);
     this.coverBg = [bg(this.coverPipe.getBindGroupLayout(0), [[0, { buffer: this.readU }]]), bg(this.coverPipe.getBindGroupLayout(1), [[7, this.shown[2]!.createView()]])];
@@ -128,7 +165,7 @@ export class ClosureShells {
   private bandRows(h: number, slices: number): number { return 2 * Math.ceil(h / slices / 2); }
   /** Bytes of the stores, the planes and the buffers between them. */
   get bytes(): number {
-    return 3 * this.w * this.h * 16 + this.tex.reduce((s, t) => s + 4 * t.width * t.height * t.depthOrArrayLayers, 0)
+    return 32 * this.w * this.h + this.tex.reduce((s, t) => s + 4 * t.width * t.height * t.depthOrArrayLayers, 0)
       + this.shells.reduce((s, x) => s + x.words.size + 8 * x.froxel.width * x.froxel.height * x.froxel.depthOrArrayLayers, 0);
   }
   destroy(): void {
@@ -150,7 +187,10 @@ export class ClosureShells {
     if (now > 2 * this.options.fastTravel * rim / this.options.shellFrames || this.turn(last, camera) > CUT) { this.history = []; return; }
     if (n < 1) return;
     // The copies under way are for places the camera will not reach.
-    if (now > 2 * mean + 1e-9 || mean > 2 * now + 1e-9) { this.history = [last]; this.life = 0; }
+    if (now > 2 * mean + 1e-9 || mean > 2 * now + 1e-9) { this.history = [last]; this.life = 0; return; }
+    // Nor those a turn, begun or ended since, takes it past.
+    const from = Math.min(n, 3), lately = this.history[n + 1 - from]!;
+    if (this.life > 0 && this.shells.some(s => s.back.camera && s.done < s.slices && this.turned(s.back, extrapolateCamera(lately, camera, (s.slices - s.done) / from)) > 2)) { this.history = [last]; this.life = 0; }
   }
   /** How far a copy is used up at `b`: 1 is the end of its life. Travel against its distance, turn against what its rim holds. */
   private age(copy: Pick<Copy, 'camera' | 'scale' | 'travel'>, b: CameraState, radius: number, turn = 1): number {
@@ -159,6 +199,8 @@ export class ClosureShells {
     return Math.max(Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) / (copy.travel * radius), turn * this.turn(a, b) / Math.max(rim, 1e-6),
       Math.abs(Math.log(cameraFocalPx(a) / cameraFocalPx(b))) / this.options.maxZoom);
   }
+  /** Turn from a copy's camera against what its rim holds. */
+  private turned(copy: Copy, b: CameraState): number { return this.turn(copy.camera!, b) / Math.max((1 / copy.scale - 1) * b.width / 2 / cameraFocalPx(b), 1e-6); }
   /** Turn between two cameras as the picture sees it, in radians at its edge. */
   private turn(a: CameraState, b: CameraState): number {
     const p = cameraRotationMatrix(a), q = cameraRotationMatrix(b), d = (i: number) => Math.hypot(p[i]! - q[i]!, p[i + 1]! - q[i + 1]!, p[i + 2]! - q[i + 2]!);
@@ -184,15 +226,17 @@ export class ClosureShells {
     this.dev.queue.writeBuffer(to, 0, f);
   }
   /** Begin the next copy of shell j for `camera`; `behind` is the copy of the next shell that will be shown with it. */
-  private start(j: number, camera: CameraState, slices: number, behind: Copy | null, obs: Float32Array, k = this.options.shellScale, part = 1): void {
+  private start(j: number, camera: CameraState, slices: number, behind: Copy | null, obs: Float32Array, k = this.options.shellScale, part = 1, quick = false): void {
     const s = this.shells[j]!, q = this.dev.queue, o = obs.slice(), eye = cameraFrame(camera).eye;
-    s.back.camera = structuredClone(camera); s.back.scale = k; s.back.travel = this.travel; s.back.part = part; s.slices = slices; s.done = 0;
+    s.back.camera = structuredClone(camera); s.back.scale = k; s.back.travel = this.travel; s.back.part = part; s.back.quick = quick; s.slices = slices; s.done = 0;
+    const high = Math.min(s.h, 2 * Math.ceil(s.h * part / 2));
+    s.rows = rowPlan(camera, k, s.radius, this.shells[j + 1]?.radius ?? 2 * RIM, this.discs, high, slices, s.words.size / 8 / s.pitch);
     writeObsCamera(o, camera);
     o[11]! *= k; o[49]! *= k;
     if (part < 1) for (const i of [3, 7, 11, 49]) o[i]! *= part;
     if (s.half) for (const i of [3, 7, 11, 24, 25, 49]) o[i]! *= 0.5;
     q.writeBuffer(s.obs, 0, o.buffer as ArrayBuffer, o.byteOffset, o.byteLength);
-    q.writeBuffer(s.acc, 20, Float32Array.of(part < 1 ? 1 : stepOf(this.options, j)));
+    q.writeBuffer(s.acc, 20, Float32Array.of(quick ? 1 : Math.min(1, Math.max(stepOf(this.options, j), 1 / (this.options.shellWork * slices)))));
     q.writeBuffer(s.acc, 32, Float32Array.of(...eye, -s.radius, ...(behind?.camera ? [...cameraFrame(behind.camera).eye, this.shells[j + 1]!.radius] : [0, 0, 0, 0])));
   }
   /** March the next band of rows of every shell with a copy under way. */
@@ -205,11 +249,12 @@ export class ClosureShells {
         pass.dispatchWorkgroups(Math.ceil(s.froxel.width / 8), Math.ceil(s.froxel.height / 8), s.froxel.depthOrArrayLayers);
       }
       const high = Math.min(s.h, 2 * Math.ceil(s.h * s.back.part / 2)), wide = Math.ceil(s.w * s.back.part);
-      const band = this.bandRows(high, s.slices), y0 = s.done++ * band, rows = Math.min(band, high - y0);
+      const y0 = s.rows[s.done - 1] ?? 0, rows = s.rows[s.done]! - y0;
+      s.done++;
       if (rows <= 0) return;
       // Two rows more either side, for the tent.
       const a = Math.max(0, y0 - 2), b = Math.min(high, y0 + rows + 2);
-      this.host.march(pass, s.march, a, b - a, wide);
+      this.host.march(pass, s.march, a, b - a, wide, this.options.walkFill.length > 0);
       this.uniforms(s.packU, camera, obs, 0, x => x.back, [y0, rows, j, s.pitch]);
       pass.setPipeline(this.packPipe); pass.setBindGroup(0, s.pack);
       pass.dispatchWorkgroups(Math.ceil(wide / 8), Math.ceil(rows / 8));
@@ -244,7 +289,7 @@ export class ClosureShells {
     const cold = this.usable(camera) === this.n;
     if (cold) this.life = 0;
     if (this.life === 0 || this.gone === this.life) {
-      const quick = this.shells.some(s => s.front.camera && s.front.part < 1);
+      const quick = this.shells.some(s => s.front.camera && s.front.quick);
       // A copy lives from one end of its reach to the other.
       // In a fast turn the copies are made wider, and so coarser, to last: the picture is smeared by then.
       const turn = Math.max(this.turn(camera, ahead(1)), 1e-9), half = camera.width / 2 / cameraFocalPx(camera);
@@ -263,7 +308,9 @@ export class ClosureShells {
         if (this.shells.some((s, j) => s.radius !== radii[j])) this.shells.forEach((s, j) => { s.radius = radii[j]!; s.front.camera = null; });
         // Shorter when the copy shown was not made for this motion: a move's first.
         let life = want;
-        while (!cold && life > o.minFrames && this.shells[base]!.front.camera && this.age(this.shells[base]!.front, ahead(life - 1), radii[base]!) > 1.2) life = Math.max(o.minFrames, Math.floor(life * 0.7));
+        // Never in fewer than shellFrames, or the work of a frame has no bound: a copy may run past its reach for a few frames instead.
+        const shown = this.shells[base]!.front, least = Math.min(want, Math.max(o.minFrames, Math.ceil(o.shellFrames)));
+        while (!cold && life > least && shown.camera && this.age(shown, ahead(life - 1), radii[base]!) > 1.2) life = Math.max(least, Math.floor(life * 0.7));
         this.life = life; this.goal = cold || again ? 0 : want; this.count = 0; this.stats.slices = life;
         this.lives = cold ? radii.map(() => 1) : shellLives(radii.map(r => Math.max(r, radii[base]!)), life, Math.min(o.maxFrames, rim));
         if (quick) this.lives = this.lives.map(x => Math.min(x, QUICK_LIVES));
@@ -271,17 +318,21 @@ export class ClosureShells {
         if (!cold) for (let j = this.n - 1; j >= 0; j--) {
           const f = this.shells[j]!.front;
           if (j < this.n - 1) this.lives[j] = Math.min(this.lives[j]!, this.lives[j + 1]!);
+          // A copy a turn has left behind costs a march of every ray it lacks until it is replaced.
+          if (j >= base && f.camera && !this.holds(this.shells[j]!, camera)) this.lives[j] = 1;
           while (j >= base && f.camera && this.lives[j]! > 1 && this.age(f, ahead(this.lives[j]! * life - 1), radii[j]!, 0.3) > 1.4) this.lives[j]! /= 2;
         }
         for (const s of this.shells) s.back.camera = null;
       }
       this.gone = 0;
+      // Wide enough for the parallax of its nearest content over the frames it is used, half before its middle and half after; the picture's corners see it larger.
+      const wide = (j: number, use: number) => Math.min(this.scale, Math.max(o.minScale, half / (1.03 * half + step * use / 2 / radii[j]! * (1 + 1.4 * half * half))));
       for (let j = this.n - 1; j >= this.base; j--) if (this.count % this.lives[j]! === 0) {
-        const span = this.lives[j]! * this.life, next = this.shells[j + 1];
+        const s = this.shells[j]!, span = this.lives[j]! * this.life, next = this.shells[j + 1];
         // Shown with this copy: the next shell's coming one when they are replaced together.
         const together = next && this.lives[j + 1]! - this.count % this.lives[j + 1]! === this.lives[j]!;
         const use = cold ? lasts : this.lives[j] === 1 ? this.goal || span : span;
-        this.start(j, ahead(span - 1 + use / 2), span, next ? together ? next.back : next.front : null, obs, this.scale, cold ? QUICK : 1);
+        this.start(j, ahead(span - 1 + use / 2), span, next ? together ? next.back : next.front : null, obs, wide(j, use), cold ? QUICK : !s.half && span < BRIEF ? o.briefPart : 1, cold);
       }
     }
     this.build(enc, vt, camera, obs);
@@ -306,41 +357,47 @@ export class ClosureShells {
     this.draw(enc, camera, obs, vt, from);
     return true;
   }
+  /** The live part just marched, from `mean` to `half`. */
+  private tent(pass: GPUComputePassEncoder): void {
+    pass.setPipeline(this.tentPipe); this.tentBg.forEach((g, i) => pass.setBindGroup(i, g));
+    pass.dispatchWorkgroups(Math.ceil(this.w / 8), Math.ceil(this.h / 8));
+  }
   private draw(enc: GPUCommandEncoder, camera: CameraState, obs: Float32Array, vt: GPUBindGroup, from = 0): void {
     const host = this.host, s = this.shells[from]!;
     // The farther out the live march goes, the faster the flight and the longer its steps.
     this.dev.queue.writeBuffer(this.accNear, 20, Float32Array.of(Math.min(1, this.options.nearStep * s.radius / this.options.near)));
     // While old copies fade out the live march's end moves from their sphere to the new ones'.
     const old = from === this.base ? this.fading / this.faded : 0, end = cameraFrame(s.front.camera!).eye, was = cameraFrame(this.before(s).camera!).eye;
-    this.dev.queue.writeBuffer(this.accNear, 32, Float32Array.of(...end.map((x, i) => x + old * (was[i]! - x)), s.radius));
+    const ball = end.map((x, i) => x + old * (was[i]! - x));
+    this.dev.queue.writeBuffer(this.accNear, 32, Float32Array.of(...ball, s.radius));
+    this.dev.queue.writeBuffer(this.accFill, 32, Float32Array.of(...ball, -s.radius));
     this.uniforms(this.readU, camera, obs, from, x => x.front, undefined, old);
     const pass = enc.beginComputePass(), gx = Math.ceil(this.w / 8), gy = Math.ceil(this.h / 8), F = host.frameFroxel;
     pass.setPipeline(host.froxelPipe); pass.setBindGroup(0, host.frameFroxelBg); pass.setBindGroup(1, vt);
     pass.dispatchWorkgroups(Math.ceil(F.width / 8), Math.ceil(F.height / 8), F.depthOrArrayLayers);
-    host.march(pass, this.nearBg, 0, this.h, this.w);
-    host.tent(pass);
+    host.march(pass, this.nearBg, 0, this.h, this.w, this.options.walkNear.length > 0);
+    this.tent(pass);
     if (!this.covers(camera, from)) {
       this.stats.fills++;
       pass.setPipeline(this.coverPipe); this.coverBg.forEach((g, i) => pass.setBindGroup(i, g));
       pass.dispatchWorkgroups(gx, gy);
-      host.march(pass, this.fillBg, 0, this.h, this.w);
+      host.march(pass, this.fillBg, 0, this.h, this.w, this.options.walkFill.length > 0);
     }
     pass.setPipeline(this.readPipe); pass.setBindGroup(0, this.readBg0); pass.setBindGroup(1, this.readBg1);
     pass.dispatchWorkgroups(gx, gy);
     pass.end();
   }
   /** The shells hold every ray of this camera: its corners decide. */
-  private covers(camera: CameraState, from: number): boolean {
+  private covers(camera: CameraState, from: number): boolean { return this.shells.slice(from).every(s => this.holds(s, camera)); }
+  private holds(s: Shell, camera: CameraState): boolean {
     const r = cameraRotationMatrix(camera), f = cameraFocalPx(camera), e = cameraFrame(camera).eye;
-    return this.shells.slice(from).every(s => {
-      const p = s.front.camera!, m = cameraRotationMatrix(p), F = cameraFocalPx(p) * s.front.scale, g = cameraFrame(p).eye, off = e.map((x, i) => x - g[i]!);
-      for (const x of [-1, 1]) for (const y of [-1, 1]) for (const R of [s.radius, 1e6]) {
-        const ax = x * camera.width / 2 / f, ay = y * camera.height / 2 / f, d = [0, 1, 2].map(i => (r[i]! * ax + r[3 + i]! * ay - r[6 + i]!) * R / Math.hypot(ax, ay, 1) + off[i]!);
-        const dot = (k: number) => d[0]! * m[k]! + d[1]! * m[k + 1]! + d[2]! * m[k + 2]!, z = -dot(6);
-        if (z <= 0 || Math.abs(F * dot(0) / z) > camera.width / 2 - 8 || Math.abs(F * dot(3) / z) > camera.height / 2 - 8) return false;
-      }
-      return true;
-    });
+    const p = s.front.camera!, m = cameraRotationMatrix(p), F = cameraFocalPx(p) * s.front.scale, g = cameraFrame(p).eye, off = e.map((x, i) => x - g[i]!);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const R of [s.radius, 1e6]) {
+      const ax = x * camera.width / 2 / f, ay = y * camera.height / 2 / f, d = [0, 1, 2].map(i => (r[i]! * ax + r[3 + i]! * ay - r[6 + i]!) * R / Math.hypot(ax, ay, 1) + off[i]!);
+      const dot = (k: number) => d[0]! * m[k]! + d[1]! * m[k + 1]! + d[2]! * m[k + 2]!, z = -dot(6);
+      if (z <= 0 || Math.abs(F * dot(0) / z) > camera.width / 2 - 8 || Math.abs(F * dot(3) / z) > camera.height / 2 - 8) return false;
+    }
+    return true;
   }
 
   /** A held camera has shells of its own, so the next move starts without a whole march. */

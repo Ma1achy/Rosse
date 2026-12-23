@@ -131,6 +131,6 @@ fn cl_near(@builtin(global_invocation_id) id: vec3u) {
   if (any(id.xy >= textureDimensions(out_t))) { return; }
   let origin = vec3f(obs.inv_cam_r0.w, obs.inv_cam_r1.w, obs.inv_cam_r2.w) - cl.now.at.xyz;
   cl_mean(id.xy, 0u, 1u, origin, 2u);
-  textureStore(out_a, id.xy, vec4f(cl_E[0], cl_od[0]));
-  textureStore(out_b, id.xy, vec4f(cl_dist[0], 0.0, 0.0, 0.0));
+  textureStore(out_a, id.xy, vec4f(cl_E[0] * cl.lim.w, cl_od[0]));
+  textureStore(out_b, id.xy, vec4f(min(cl_dist[0], CL_NONE), 0.0, 0.0, 0.0));
 }

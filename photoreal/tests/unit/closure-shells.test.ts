@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CLOSURE_DEFAULTS } from '../../src/photometric/volume/closure';
-import { ClosureShells, shellLives, shellRadii, type ShellHost } from '../../src/photometric/volume/shells';
-import { cameraFrame, type CameraState } from '../../src/rosse-core/camera';
+import { ClosureShells, rowPlan, shellLives, shellRadii, type ShellHost } from '../../src/photometric/volume/shells';
+import { cameraFocalPx, cameraFrame, cameraRotationMatrix, mat3ToQuat, type CameraState } from '../../src/rosse-core/camera';
 import { sunPose } from '../../src/photometric/milky-way';
 
 const g = globalThis as Record<string, unknown>;
@@ -18,7 +18,7 @@ function world(opt = {}) {
     queue: { writeBuffer: (b: object, at: number, x: Float32Array | ArrayBuffer) => { if (x instanceof ArrayBuffer) return; const f = written.get(b) ?? new Float32Array(400); f.set(x, at / 4); written.set(b, f); } },
   };
   const marches: { rows: number; width: number }[] = [], tex = size({ size: [48, 30, 128] } as unknown as GPUTextureDescriptor), planes = [tex, tex, tex];
-  const host = { code: '', marchBg: () => ({}), froxelBg: () => ({}), froxelPipe: {}, march: (_p: unknown, _b: unknown, _y: number, rows: number, width: number) => marches.push({ rows, width }), tent() { },
+  const host = { code: '', marchBg: () => ({}), froxelBg: () => ({}), froxelPipe: {}, march: (_p: unknown, _b: unknown, _y: number, rows: number, width: number) => marches.push({ rows, width }),
     mean: planes, half: planes, depth: tex, frameFroxel: tex, frameFroxelBg: {}, frameObs: {}, froxelTile: 32, jitter: () => [0, 0, 0] } as unknown as ShellHost;
   const s = new ClosureShells(dev as unknown as GPUDevice, 1512, 945, host, { ...CLOSURE_DEFAULTS, inside: true, near: 0.0635, maxTravel: 0.04, shells: 6, fullShells: 3, ...opt });
   const enc = { beginComputePass: () => pass, copyBufferToTexture(_: unknown, to: { texture: { width: number; height: number }; origin: number[] }, n: number[]) {
@@ -60,6 +60,18 @@ describe('depth shells inside a galaxy', () => {
     }
     expect(drawn).toBeGreaterThan(560);
     expect(swaps).toBeGreaterThan(60);
+  });
+
+  it('spreads a copy so that rows full of dust get more frames', () => {
+    const disc = { rotation: [1, 0, 0, 0, 1, 0, 0, 0, 1], scale: 1, centre: [0, 0, 0] }, plan = rowPlan(at(0), 0.9, 0.3, 0.6, [disc], 945, 16, 474);
+    expect(plan.at(-1)).toBe(945);
+    const each = plan.map((y, i) => y - (plan[i - 1] ?? 0));
+    expect(Math.min(...each)).toBeGreaterThan(0);
+    expect(Math.min(...each)).toBeLessThan(Math.max(...each));
+    plan.slice(0, -1).forEach(y => expect(y % 2).toBe(0));
+    const tight = rowPlan(at(0), 0.9, 0.3, 0.6, [disc], 945, 5, 190);
+    expect(tight.at(-1)).toBe(945);
+    tight.forEach((y, i) => expect(y - (tight[i - 1] ?? 0)).toBeLessThanOrEqual(190));
   });
 
   it('marches each shell once a life, evenly', () => {
@@ -123,5 +135,22 @@ describe('depth shells inside a galaxy', () => {
       expect(Math.max(...used)).toBeLessThan(1);
     };
     start(0); start(3);
+  });
+
+  it('keeps the work of a frame bounded, and takes up a view again soon after a turn ends', () => {
+    const { s, enc, marches } = world(), obs = new Float32Array(80), full = 945 * 1512; let turn = 0;
+    const seen = (i: number) => { const c = at(i * 0.000667), m = cameraRotationMatrix(c), C = Math.cos(turn), S = Math.sin(turn), r = new Float64Array(9);
+      for (let k = 0; k < 3; k++) { r[k] = C * m[k]! + S * m[6 + k]!; r[3 + k] = m[3 + k]!; r[6 + k] = C * m[6 + k]! - S * m[k]!; }
+      return { ...c, flyQuat: mat3ToQuat(r) } as CameraState; };
+    let fills = 0;
+    for (let i = 0; i < 200; i++) {
+      if (i >= 60 && i < 100) turn += 40 / cameraFocalPx(at(0));
+      marches.length = 0; const before = s.stats.fills;
+      expect(s.frame(enc, seen(i), obs, 'k', {} as GPUBindGroup)).toBe(true);
+      const filled = s.stats.fills - before;
+      if (i > 0) expect(marches.reduce((n, m) => n + m.rows * m.width, 0) / full - 1 - filled).toBeLessThan(0.9);
+      if (i >= 125) fills += filled;
+    }
+    expect(fills).toBe(0);
   });
 });

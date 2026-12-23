@@ -85,12 +85,40 @@ fn pack_main(@builtin(global_invocation_id) id: vec3u) {
 @group(1) @binding(2) var t_light2: texture_2d_array<f32>; // the shells stored at half size
 @group(1) @binding(3) var t_dust2: texture_2d_array<f32>;
 @group(1) @binding(4) var s_shell: sampler;
-@group(1) @binding(5) var out_a: texture_storage_2d<rgba32float, write>;
-@group(1) @binding(6) var out_b: texture_storage_2d<rgba32float, write>;
+@group(1) @binding(5) var out_a: texture_storage_2d<rgba16float, write>;
+@group(1) @binding(6) var out_b: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(7) var out_t: texture_storage_2d<rgba32float, write>;
 @group(1) @binding(8) var fill_a: texture_2d<f32>;
 @group(1) @binding(9) var fill_b: texture_2d<f32>;
 @group(1) @binding(10) var fill_t: texture_2d<f32>;
+
+// The near part through the 3 x 3 tent of dust-volume-spatial.wgsl, but with its mean transmittance, not its mean column:
+// all the light behind it is seen through it, and most of that through the gaps in a ragged cloud.
+// Its group's texels and the ring around them, read once.
+var<workgroup> na: array<vec4f, 100>;
+var<workgroup> nb: array<vec4f, 100>;
+var<workgroup> nt: array<vec4f, 100>;
+@compute @workgroup_size(8, 8)
+fn near_main(@builtin(workgroup_id) wid: vec3u, @builtin(local_invocation_id) lid: vec3u, @builtin(local_invocation_index) li: u32) {
+  let base = vec2i(wid.xy) * 8 - 1; let kv = sh_kv();
+  for (var n = li; n < 100u; n += 64u) {
+    let q = clamp(base + vec2i(vec2u(n % 10u, n / 10u)), vec2i(0), vec2i(sh.size.xy) - 1);
+    na[n] = textureLoad(in_a, q, 0); nb[n] = textureLoad(in_b, q, 0); nt[n] = textureLoad(in_t, q, 0);
+  }
+  workgroupBarrier();
+  let c = wid.xy * 8u + lid.xy;
+  if (any(c >= sh.size.xy)) { return; }
+  var E = vec3f(0.0); var T = 0.0; var m = 0.0; var a = vec4f(0.0); var b = vec4f(0.0);
+  for (var j = 0u; j < 3u; j++) { for (var i = 0u; i < 3u; i++) {
+    let q = 10u * (lid.y + j) + lid.x + i;
+    let w = f32((1u + (i & 1u)) * (1u + (j & 1u))) / 16.0; let t = nt[q];
+    E += w * t.yzw; T += w * exp(-kv * t.x);
+    m += w * t.x; a += w * t.x * na[q]; b += w * t.x * nb[q];
+  } }
+  let inv = 1.0 / max(m, 1e-30);
+  textureStore(out_a, c, a * inv); textureStore(out_b, c, b * inv);
+  textureStore(out_t, c, vec4f(-log(max(T, 1e-30)) / kv, E));
+}
 
 // Below, j counts copies: shell j, or shell j - 8 as it is fading out.
 // Position in shell j, 0 to 1, of a direction from its eye; z <= 0 behind it.
@@ -177,28 +205,32 @@ fn sh_behind(d: vec3f, dl2: f32, near: vec4f, copies: u32) -> vec4f {
 fn draw_frame(@builtin(global_invocation_id) id: vec3u) {
   if (any(id.xy >= sh.size.xy)) { return; }
   let d = sh_dir(sh.now, vec2f(id.xy));
-  if (!sh_covered(d, 0u)) {
-    // Marched whole this frame: the 3 x 3 tent, as dust-volume-spatial.wgsl.
-    var t = vec4f(0.0); var a = vec4f(0.0); var b = vec4f(0.0);
-    for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
-      let q = clamp(vec2i(id.xy) + vec2i(i, j), vec2i(0), vec2i(sh.size.xy) - 1);
-      let w = f32(2 - abs(i)) * f32(2 - abs(j)) / 16.0; let x = textureLoad(fill_t, q, 0);
-      t += w * x; a += w * x.x * textureLoad(fill_a, q, 0); b += w * x.x * textureLoad(fill_b, q, 0);
-    } }
-    let inv = 1.0 / max(t.x, 1e-30);
-    textureStore(out_a, id.xy, a * inv); textureStore(out_b, id.xy, b * inv); textureStore(out_t, id.xy, t);
-    return;
-  }
   let dl2 = dot(d, d);
   let near = textureLoad(in_t, id.xy, 0);
   let na = textureLoad(in_a, id.xy, 0); let nb = textureLoad(in_b, id.xy, 0);
   kn_tau[0] = near.x; kn_lo[0] = na.x; kn_hi[0] = nb.w;
-  var seen = sh_behind(d, dl2, near, 0u);
-  let old = bitcast<f32>(sh.first.w);
-  if (old > 0.0 && sh_covered(d, 8u)) {
-    let x = sh_behind(d, dl2, near, 8u);
+  var seen: vec4f;
+  if (sh_covered(d, 0u)) {
+    seen = sh_behind(d, dl2, near, 0u);
+    let old = bitcast<f32>(sh.first.w);
+    if (old > 0.0 && sh_covered(d, 8u)) {
+      let x = sh_behind(d, dl2, near, 8u);
+      let kv = sh_kv();
+      seen = vec4f(-log(max(mix(exp(-kv * seen.x), exp(-kv * x.x), old), 1e-30)) / kv, mix(seen.yzw, x.yzw, old));
+    }
+  } else {
+    // What lies behind the near part was marched for this ray alone.
     let kv = sh_kv();
-    seen = vec4f(-log(max(mix(exp(-kv * seen.x), exp(-kv * x.x), old), 1e-30)) / kv, mix(seen.yzw, x.yzw, old));
+    var E = vec3f(0.0); var T = 0.0; var m = 1e-30; var ends = vec2f(0.0);
+    for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
+      let q = clamp(vec2i(id.xy) + vec2i(i, j), vec2i(0), vec2i(sh.size.xy) - 1);
+      let w = f32(2 - abs(i)) * f32(2 - abs(j)) / 16.0; let x = textureLoad(fill_t, q, 0);
+      E += w * x.yzw; T += w * exp(-kv * x.x); m += w * x.x; ends += w * x.x * vec2f(textureLoad(fill_a, q, 0).x, textureLoad(fill_b, q, 0).w);
+    } }
+    let n = sh.size.z;
+    kn_tau[n] = -log(max(T, 1e-30)) / kv; kn_lo[n] = ends.x / m; kn_hi[n] = ends.y / m;
+    sh_total = near.x + kn_tau[n];
+    seen = vec4f(sh_total, near.yzw + exp(-sh.k_ext.xyz * near.x) * E);
   }
   let total = sh_total;
   let n = sh.size.z;

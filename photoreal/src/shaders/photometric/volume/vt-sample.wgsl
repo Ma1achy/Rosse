@@ -553,8 +553,13 @@ struct VtPageCache {
   step: vec3f,
   level_ok: i32, // vt_node_level(page), or 0x7FFFFFFF if direct fast path disabled
 }
-struct VtMarchHit { t: f32, val: f32, tag: u32 } // tag == 0xFFFFFFFFu -> cloud (val=tau_v), else cluster SED index (val=j_rec)
-struct VtMarchHits { n: u32, hit: array<VtMarchHit, 16> }
+// A cloud's dust (tau_V) or a cluster's light along the ray: a Gaussian of column
+// val centred on t, with inverse width rate. at = the share of it already
+// passed (vt_gauss_cdf); each step takes the part inside it.
+struct VtMarchChord { t: f32, rate: f32, val: f32, tag: u32, at: f32 }
+struct VtMarchHits { n: u32, cloud: array<VtMarchChord, 16>, glows: u32, glow: array<VtMarchChord, 16> }
+// A cloud adding less than this column to a span is left out of it.
+const VT_CLOUD_MIN: f32 = 1e-4;
 
 fn vt_make_page_cache(page: VtNode) -> VtPageCache {
   let w = page.dust;
@@ -576,8 +581,10 @@ fn vt_make_page_cache(page: VtNode) -> VtPageCache {
   return VtPageCache(vec3f(page.cell.xyz) * e, 1.0 / e, base, page.scale_dust, step, lev);
 }
 
-fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) -> u32 {
+// The clouds and clusters whose chords cross the span.
+fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) {
   (*hits).n = 0u;
+  (*hits).glows = 0u;
   for (var k = 0u; k < s.n; k++) {
     let pr = vt_prim_range(s.node[k]);
     if (pr.y == 0u) { continue; }
@@ -598,35 +605,31 @@ fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) -> u3
       let ts = -dot(u0, v) / vv;
       let wq = u0 + ts * v;
       let qq = dot(wq, wq);
-      if (qq > 30.0 || ts < s.t0 || ts >= s.t1) { continue; }
-      if ((*hits).n >= 16u) { break; }
+      if (qq > 30.0) { continue; }
+      // Large ones span many nodes and can surround the camera: each span
+      // takes the part of the chord inside it.
+      let rate = sqrt(vv);
+      let reach = sqrt(30.0 - qq) / rate;
+      if (ts + reach <= s.t0 || ts - reach >= s.t1) { continue; }
+      let at = vt_gauss_cdf(s.t0 - ts, 1.0 / rate);
+      let col = q.params.x * length(dl) * exp(-0.5 * qq) / rate;
+      if (kind == VT_PRIM_CLUSTER) {
+        if ((*hits).glows >= 16u) { continue; }
+        (*hits).glow[(*hits).glows] = VtMarchChord(ts, rate, col * lw * lw, u32(q.params.y), at);
+        (*hits).glows += 1u;
+        continue;
+      }
+      if ((*hits).n >= 16u || col * (vt_gauss_cdf(s.t1 - ts, 1.0 / rate) - at) < VT_CLOUD_MIN) { continue; }
       let pl = ol + ts * dl;
       let s_big = 1.0 / sqrt(min(dot(m[0], m[0]), min(dot(m[1], m[1]), dot(m[2], m[2]))));
       let fp = (ray.fp0 + ray.fp_rate * max(ts, 0.0)) * lw;
-      var detail = 1.0;
-      if (kind == VT_PRIM_CLOUD) {
-        let fine = max(fp, 0.02 * s_big);
-        let coarse = max(fine, min(2.0 * s_big, q.params.y));
-        let pair = dust_pair(pl, vec2f(fine, coarse));
-        detail = pair.x / max(pair.y, 1e-3);
-      }
-      let col = q.params.x * length(dl) * exp(-0.5 * qq) / sqrt(vv) * detail;
-      var j = (*hits).n;
-      while (j > 0u) {
-        if (!((*hits).hit[j - 1u].t > ts)) { break; }
-        (*hits).hit[j] = (*hits).hit[j - 1u];
-        j -= 1u;
-      }
-      let is_cluster = kind == VT_PRIM_CLUSTER;
-      (*hits).hit[j] = VtMarchHit(
-        ts,
-        select(col, col * lw * lw, is_cluster),
-        select(0xFFFFFFFFu, u32(q.params.y), is_cluster),
-      );
+      let fine = max(fp, 0.02 * s_big);
+      let coarse = max(fine, min(2.0 * s_big, q.params.y));
+      let pair = dust_pair(pl, vec2f(fine, coarse));
+      (*hits).cloud[(*hits).n] = VtMarchChord(ts, rate, col * pair.x / max(pair.y, 1e-3), 0u, at);
       (*hits).n += 1u;
     }
   }
-  return (*hits).n;
 }
 
 // Share of the density noise the march's samplers keep (1 all, 0 its mean).
@@ -737,6 +740,83 @@ fn vt_sample_dense1(sys: u32, snode: u32, p: vec3f, fp: f32, mask: u32, pc: VtPa
   vt_hint = vec3f(0.0, 1.0, bound);
   if ((vt_frame.epoch.w & VT_FLAG_COUNT) != 0u) { atomicAdd(&vt_stats.samples, 1u); }
   return VtMarchSample(kd, neb);
+}
+
+// What a dust sample needs that varies slowly along the ray: the gas geometry
+// row (layer heights, arm twist; one component) and the halo dust.
+struct VtSlow { row: vec4f, halo: f32 }
+fn vt_slow(sys: u32, snode: u32, pl: vec3f, fpl: f32) -> VtSlow {
+  vt_sys_row = vt_systems[sys].tables.x;
+  let info = bitcast<vec4u>(vt_tables[vt_sys_row + VT_SYS_COMP + 4u]);
+  let geom = vt_tables[info.z];
+  let u = log(max(length(pl.xy), 1e-9) / geom.x) / geom.y;
+  return VtSlow(vt_gas_block_row(info.z, u, 0u), vt_halo_at(sys, snode, pl, fpl) * vt_local_per_world(sys));
+}
+// Dust and gas light at a point: vt_sample_march's own, with the slow part
+// supplied. x = density the noise multiplies, y = the local layer (which it
+// divides by the noise at the wall's width), z = the rest; w = that width.
+struct VtGas { k: vec4f, neb: vec2f }
+fn vt_gas_at(sys: u32, snode: u32, pl: vec3f, fpl: f32, slow: VtSlow) -> VtGas {
+  let r0 = vt_sys_row + VT_SYS_COMP;
+  let lw = vt_local_per_world(sys);
+  var gd: VtGasDirect;
+  var hs: VtHeights;
+  if (min(bitcast<u32>(vt_tables[r0 + 4u].w), VT_MAX_COMP) == 1u) {
+    let info = bitcast<vec4u>(vt_tables[r0 + 4u]);
+    let geo = vt_tables[r0 + 5u];
+    let geom = vt_tables[info.z];
+    let r = max(length(pl.xy), 1e-9);
+    let u = log(r / geom.x) / geom.y;
+    let turns = (atan2(pl.y, pl.x) - slow.row.w) / 6.283185307;
+    let texel = r * max(geom.y / geom.z, 6.283185307 / geom.w);
+    let lod = clamp(log2(max(fpl * geo.x, 1e-30) / texel), 0.0, f32(vt_gas_levels() - 1u));
+    let map = vt_gas_sample(2u * info.x, u, turns - floor(turns), lod);
+    let aux = vt_gas_sample(2u * info.x + 1u, u, turns - floor(turns), lod);
+    let edge = clamp((1.0 - u) * geom.z, 0.0, 1.0) * geo.y;
+    gd = VtGasDirect(map * edge, aux.w * edge, (pl.z - aux.x) / geo.x, aux.z * edge * geo.x * geo.x);
+    hs = VtHeights(vec4f(max(slow.row.xyz, vec3f(1e-9)), vt_tables[vt_sys_row + 13u].w), vt_tables[vt_sys_row + 14u].x);
+  } else {
+    let gh = vt_gas_direct_with_heights(sys, pl, fpl);
+    gd = gh.gd;
+    hs = gh.hs;
+  }
+  let h = hs.h;
+  var disc = ((gd.a.x + gd.clumped) * vt_sech2(gd.d, h.x) + gd.a.y * vt_sech2(gd.d, h.y) + gd.a.z * vt_sech2(gd.d, h.z) + gd.a.w * vt_expp(gd.d, h.w)) * lw;
+  var sol = 0.0;
+  var wall = 0.0;
+  if (vt_prim_range(snode).y > 0u) {
+    let cav = vt_cavity(snode, pl);
+    disc *= (1.0 - cav.blend) * cav.f;
+    if (cav.blend > 0.0) {
+      let lay = vt_solar_layer(cav, pl.z, h.w);
+      sol = (lay.x + lay.y + lay.z + lay.w) * cav.f * lw;
+      wall = cav.wall;
+    }
+  }
+  let l3 = lw * lw * lw;
+  return VtGas(vec4f(disc, sol, slow.halo, wall), vec2f(gd.young * vt_gauss(gd.d, h.x) * l3, gd.young * vt_expp(gd.d, hs.dig) * l3));
+}
+fn vt_halo_at(sys: u32, snode: u32, pl: vec3f, fpl: f32) -> f32 {
+  let lev = vt_level(fpl, sys);
+  let lv = i32(floor(lev));
+  let n = vt_locate(sys, snode, pl, lv);
+  if (n == VT_NONE) { return 0.0; }
+  let node = vt_nodes[n];
+  let up = vt_node_parent(node);
+  var c = vt_fetch_dust(n, pl);
+  if (vt_node_level(node) == lv && up != VT_NO_PARENT && lev < f32(vt_max_level(sys))) {
+    c = mix(c, vt_fetch_dust(up, pl), 1.0 - (lev - f32(lv)));
+  }
+  return c * vt_halo_profile(sys, pl) * vt_halo_inside(sys, pl);
+}
+// The noise's factor at a point, k from vt_gas_at: x for the dust it multiplies,
+// y for the local layer.
+fn vt_noise_at(sys: u32, pl: vec3f, fpl: f32, k: vec4f) -> vec2f {
+  if (vt_noise <= 0.0 || k.x + k.y <= 0.0) { return vec2f(1.0); }
+  if (k.y <= 0.0) { return vec2f(mix(1.0, vt_dust_field(vt_sys_row, pl, fpl), vt_noise), 1.0); }
+  vt_load(sys);
+  let pair = dust_pair(pl, vec2f(fpl, max(fpl, k.w)));
+  return mix(vec2f(1.0), vec2f(pair.x, pair.x / max(1e-3, pair.y)), vt_noise);
 }
 
 // Prim-free dense march sample: exact same physics as vt_sample_march when every
