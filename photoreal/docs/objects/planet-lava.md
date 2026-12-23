@@ -62,17 +62,21 @@ Nothing here needs a second tree or renderer. Lava is a `SOLID` surface with emi
 - **Lake zigzags** appear without being drawn: accretion that changes side makes them.
 - `planet-surfaces` lava: seams now vary in width and have young crust beside them. It is still a cell pattern and still has no lit ground. The lake here replaces it at build step 9.
 
-**Pass by pass** (small sheets in `rounds/`): 1 first lake: ripple from time steps, smooth smoke. 2 first land: fountains like a comb, camera inside the melt. 3 worlds and ash: over-exposed, infrared clamped at 300 K. 4 uneven curtain, lightning, hot disc, stars. 5 plumes on Io's limb, dusk sheen on the crust. 6 ropes and toes, fresh over old flows. Later rounds are listed in the images README.
+**Pass by pass** (small sheets in `rounds/`): 1 first lake: ripple from time steps, smooth smoke. 2 first land: fountains like a comb, camera inside the melt. 3 worlds and ash: over-exposed, infrared clamped at 300 K. 4 uneven curtain, lightning, hot disc, stars. 5 plumes on Io's limb, dusk sheen on the crust. 6 ropes and toes, fresh over old flows. 7 first full-size set: jets stood apart, mountain tinted green by haze. 8 continuous curtain of fire, haze lit by the mean sky, warmer and cooler ground on Io in infrared, skylight. 9 rubble front whose gaps run up the face, softer map joins.
+
+**Cost of the pictures** (MEASURED, 1600 px, 4 rays a pixel, 4 threads, often sharing the machine): worlds 20 to 35 s, lake 60 to 130 s, ash 130 s, land 340 to 440 s. Land is slow because every step of a ray evaluates all the fine relief; with baked height pages that cost is paid once per texel.
 
 ## 5. Weakest points
 
 1. No source page or photograph could be opened.
 2. The lake's drive and tearing are rules of ours; speeds and plate counts are in the observed range, but plate-size statistics were not compared.
 3. One bounce of light, and a formula for the rest.
-4. Rubble is a height field: no overhangs, so blocks look drawn out on steep fronts. Tubes and skylights are not built.
-5. Heat shimmer is not drawn.
+4. Rubble is a height field: no overhangs, so blocks still look drawn out on steep fronts.
+5. Heat shimmer is only a fixed ripple near the horizon in the fissure view. The skylight is a shaft; the tube beyond it does not exist.
 6. Magma-ocean swirls are noise.
-7. All times are for this CPU reference. Nothing has run on a GPU.
+7. The tube, vog layer and fallen ash on the ground need a pass of their own; salts are only a pale stain.
+8. Next pass: laid beside real photographs, first check seam brightness against crust, then wall texture on the far side of the pit (stretched), then the fume's softness over the fissure.
+9. All times are for this CPU reference. Nothing has run on a GPU.
 
 ## Downloads to ask for
 
