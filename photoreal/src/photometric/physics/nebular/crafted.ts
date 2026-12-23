@@ -185,7 +185,7 @@ function lane(q: Draw, R: number, front: (d: V3) => number): Segment[][] {
   // A dust sheet seen as a lane: strands that run together, part and end. It lies in the skin of the cloud, about where
   // the light stops: dark from outside, lit only where the front has reached it.
   const d = q.dir(), e = q.side(d), f = cross(d, e), half = q.in(0.35, 0.95), N = 7, out: Segment[][] = [];
-  const w = Math.min(R, 16) * q.ln(0.02, 0.4), n0 = q.ln(4200, 0.45), spine: V3[] = [];
+  const w = Math.min(R, 18) * q.ln(0.045, 0.4), n0 = q.ln(1500, 0.4), spine: V3[] = [];
   const r = q.in(1, 1.25) * Math.max(...[-0.6, 0, 0.6].map(a => front(unit(add(d, e, a * half)))));
   let off = 0, up = 0, veer = 0.16 * q.n();
   for (let i = 0; i <= N; i++) {
@@ -199,7 +199,7 @@ function lane(q: Draw, R: number, front: (d: V3) => number): Segment[][] {
     for (let i = from; i <= to; i++) {
       const end = Math.sin(Math.PI * (i - from + 0.35) / (to - from + 0.7)) ** 0.7;
       x += 1.1 * q.n(); y += 1.1 * q.n();
-      at.push(add(add(spine[i]!, f, w * x), d, w * y)); rad.push(thick * (0.2 + 0.8 * end) * q.ln(1, 0.45)); den.push(n0 * end * q.ln(1, 0.5));
+      at.push(add(add(spine[i]!, f, 0.7 * w * x), d, 0.7 * w * y)); rad.push(thick * (0.2 + 0.8 * end) * q.ln(1, 0.45)); den.push(n0 * end * q.ln(1, 0.5));
     }
     out.push(chain(at, rad, den));
   }
@@ -221,9 +221,9 @@ export function craftGas(s: CraftSite): CraftedGas {
     const r = segments.reduce((a, c) => a + Math.max(c.ra, c.rb), 0) / segments.length;
     const c: V3 = [0, 0, 0];
     for (const g of segments) for (let a = 0; a < 3; a++) c[a]! += (g.a[a]! + g.b[a]!) / (2 * segments.length);
-    const torn = kind === 'lane', fold = r * (torn ? q.in(1.1, 1.8) : q.in(0.42, 0.75)), period = (torn ? 17 : 11) * r * q.in(0.8, 1.3);
+    const torn = kind === 'lane', fold = r * (torn ? q.in(0.7, 1.1) : q.in(0.42, 0.75)), period = (torn ? 15 : 11) * r * q.in(0.8, 1.3);
     const reach = Math.max(...segments.flatMap(g => [len(add(g.a, c, -1)) + 2 * g.ra, len(add(g.b, c, -1)) + 2 * g.rb])) + 1.6 * fold;
-    pieces.push({ kind, segments, centre: c, reach, period, fold, phase: [q.u(), q.u(), q.u()], rough: torn ? 1.7 : 1 });
+    pieces.push({ kind, segments, centre: c, reach, period, fold, phase: [q.u(), q.u(), q.u()], rough: torn ? 1.15 : 1 });
   };
   /** A direction with an ordinary wall, not a hollow and not an open side: the best of a few. */
   const wall = () => {
