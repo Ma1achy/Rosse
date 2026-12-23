@@ -92,6 +92,45 @@ var<workgroup> volumes: array<f32, 256>;
 var<workgroup> moments: array<vec4f, 256>;
 var<workgroup> dirty_model: u32;
 
+// The bulge's cusp and a narrow bar vary within one cell of the grid below,
+// so their integrals take nodes that follow them. Each node: position and
+// volume element (0: none).
+// Bulge: SB_RADII logarithmic shells of its own flattening, 256 directions
+// each (a Fibonacci sphere, turned from shell to shell).
+const SB_RADII: u32 = 96u;
+fn bulge_node(lane: u32, k: u32) -> vec4f {
+  let bulge = clips[stellar_sys].bulge;
+  let flat = max(.2, bulge.y);
+  let lo = 1e-6 * max(.025, bulge.x);
+  let span = log(1.7320508 * ss_half() / (flat * lo));
+  let radius = lo * exp((f32(k) + .5) * span / f32(SB_RADII));
+  let c = 1. - (2. * f32(lane) + 1.) / 256.;
+  let a = 2.3999632 * f32(lane) + .7 * f32(k);
+  let s = sqrt(1. - c * c);
+  return vec4f(radius * vec3f(s * cos(a), s * sin(a), flat * c),
+    12.566371 / 256. * flat * radius * radius * radius * span / f32(SB_RADII));
+}
+// Bar: 32 slices along it, 8 quantiles of its exponential width; k is the z cell.
+const SB_WIDTHS: u32 = 8u;
+fn bar_node(lane: u32, k: u32) -> vec4f {
+  let bar = clips[stellar_sys].bar;
+  let major = max(.04, bar.z);
+  let minor = max(.025, bar.w);
+  let q = (f32(lane / 32u) + .5) / f32(SB_WIDTHS);
+  let e = 1. - abs(2. * q - 1.);
+  let x = major * ((f32(lane % 32u) + .5) / 16. - 1.);
+  let y = -sign(2. * q - 1.) * minor * log(e);
+  let cz = 2. * ss_half() / f32(SS_ZS);
+  return vec4f(x * bar.xy + y * vec2f(-bar.y, bar.x), (f32(k) + .5) * cz - ss_half(),
+    (major / 16.) * (2. * minor / (f32(SB_WIDTHS) * e)) * cz);
+}
+// Whether a column of the grid belongs to cells [lo, hi) x [lo, hi).
+fn ss_inside(p: vec3f, lo: vec2u, hi: vec2u) -> bool {
+  let r = ss_half();
+  let cell = (p.xy / r + 1.) * (.5 * f32(SS_COLS));
+  return abs(p.z) < r && all(cell >= vec2f(lo)) && all(cell < vec2f(hi));
+}
+
 // Sixteen regions (4 x 4 in the plane; the central ones narrow, as the
 // stellar grid's were), one workgroup each.
 @compute @workgroup_size(256)
@@ -117,7 +156,7 @@ fn star_basis(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_ind
       let disc = disc_density(p, cz, surf);
       let part = disc_split(disc.w);
       let density = array<f32, 8>(
-        bulge_density(p, cxy, cz), halo_density(p, cxy), bar_density(p, cz), disc.y * part.x,
+        0., halo_density(p, cxy), 0., disc.y * part.x,
         disc.x, disc.z * part.x, disc.y * part.y, disc.z * part.y);
       let q = vec4f(p, dot(p, p));
       for (var pop = 0u; pop < 8u; pop++) {
@@ -126,8 +165,24 @@ fn star_basis(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_ind
       }
     }
   }
-  let base = (group.y * 16u + group.x) * 16u;
   let cell = cxy * cxy * cz;
+  let lo = vec2u(edges[x], edges[y]);
+  let hi = vec2u(edges[x + 1u], edges[y + 1u]);
+  for (var k = 0u; k < SB_RADII; k++) {
+    let n = bulge_node(lane, k);
+    if (!ss_inside(n.xyz, lo, hi)) { continue; }
+    let l = bulge_density(n.xyz, 0., 1e-4) * n.w / cell;
+    vol[0] += l;
+    mom[0] += vec4f(n.xyz, dot(n.xyz, n.xyz)) * l;
+  }
+  for (var k = 0u; k < SS_ZS; k++) {
+    let n = bar_node(lane, k);
+    if (!ss_inside(n.xyz, lo, hi)) { continue; }
+    let l = bar_density(n.xyz, cz) * n.w / cell;
+    vol[2] += l;
+    mom[2] += vec4f(n.xyz, dot(n.xyz, n.xyz)) * l;
+  }
+  let base = (group.y * 16u + group.x) * 16u;
   for (var pop = 0u; pop < 8u; pop++) {
     workgroupBarrier();
     volumes[lane] = vol[pop];
