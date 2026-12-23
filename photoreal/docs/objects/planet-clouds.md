@@ -185,6 +185,7 @@ Small copies in `rounds/` on the images branch.
 | 4 | dark grooves in the ice; tropics veiled | weak storms no longer press the ice down; thinner veil |
 | 5 | flat grey cells; ring ripples too regular; Martian dust grey | cells thin toward the rim; ripples halved; dust in its own colour |
 | 6 | sheets from orbit still grey, speckled and cut out at full size | sheets are no longer hardened into billows from afar, their tops are domed, and near and far methods change over ray by ray |
+| 7 | sheet edges on the globe crumbled like sponge | cells too small for a texel fade through grey instead of being cut |
 
 It got worse once: in round 3 stronger noise made the lace, and that was undone.
 

@@ -149,7 +149,7 @@ impl Sky {
         // unresolved cells keep their mean and lose their contrast
         let seen = |size: f64| 1.0 - smooth(0.10, 0.30, (tx / size) as f32);
         if full > -0.9 { let coarse = smooth(-0.4, 0.4, gx + 0.4 * gl); let mut e = 0f32; let mut sn = 0f32; for (sz, k) in [(17.0f64, 1.0 - coarse), (34.0, coarse)] { if k < 0.01 { continue } let v = seen(sz); sn += k * v; if v > 0.0 { e += k * v * hour(&|q, s| cells(q, sz, s) * 1.0, ul, vl).max(0.0) } }
-            let dome = smooth(0.0, 0.42, e); let x = dome - 0.62; let fine = 0.24 * gm; let m = full + 1.05 * x * sn + fine; let t = soft(m, 0.03 + 0.05 * vm + 0.10 * (1.0 - sn)); tl += 15.0 * t.min(2.0).powf(1.9) * (0.22 * gm).exp() * (1.0 - 0.22 * (1.0 - sn) - 0.10 * vm); // uneven cloud sends back less than its mean would: see the tests
+            let dome = smooth(0.0, 0.42, e); let x = dome - 0.62; let fine = 0.24 * gm * (0.35 + 0.65 * sn); let m = full + 1.05 * x * sn + fine; let t = soft(m, 0.03 + 0.05 * vm + 0.34 * (1.0 - sn)); tl += 15.0 * t.min(2.0).powf(1.9) * (0.22 * gm).exp() * (1.0 - 0.36 * (1.0 - sn) - 0.10 * vm); // uneven cloud sends back less than its mean would: see the tests
             hl = hl.max(0.10 + 0.62 * t.min(1.4) * (0.30 + 0.70 * mix(0.6, dome, sn)) * (1.0 + 0.12 * gm)); heap = heap.max(0.30 * smooth(0.0, 0.1, t)); }
         if cold > 0.02 { // cold air over warm water: streets first, then open cells that grow downwind
             let old = smooth(-0.6, 0.5, gl + 1.2 * (cold - 0.5)); let v = seen(32.0); let e = if v > 0.0 { hour(&|q, s| cells(q, 32.0, s), ul, vl).max(0.0) } else { 0.2 }; let wall = (1.0 - smooth(0.03, 0.24, e)) - 0.36; let vs = seen(7.0); let st = if vs > 0.0 { 1.49 * hour(&|q, s| streak(warp(q, 1.2, 14.0, 44), wl, 9.0, 9.0, tx, 0.35, 41u32.wrapping_add(s)), ul, vl) } else { 0.0 };
@@ -171,7 +171,7 @@ impl Sky {
         if core_ > 0.0 { let t = 9.0 * core_ * core_; c[0] = 0.4; c[1] = 1.3; c[2] = (t / 0.9).max(c[2] * 0.2); c[10] = 0.8; }
         // ---- fronts and lifted air: water the simulation condensed along each parcel's path, drawn out by the flow
         let trop = 8.6 + 6.8 * smooth(278.0, 300.0, ts); let lw = (w[0] * 0.4 + w[1] + w[2]) * calm * (1.0 - 0.94 * smooth(288.0, 296.5, ts)); let rh = 0.55 * smooth(0.72, 1.0, rh1) + 0.45 * smooth(0.70, 1.0, rh2);
-        let af = 0.40 * (lw.max(1e-5) * 9.0).ln().clamp(-5.0, 2.4) + 0.85 * (rh - 0.45) + 0.42 * gx + 0.36 * gl + 0.27 * gm + 0.12; let fr = soft(af, 0.012 + vm * 0.073); let mut tf = (5.5 * fr.powf(1.25) * (0.95 * fr.min(2.4)).exp()).min(130.0);
+        let af = 0.40 * (lw.max(1e-5) * 9.0).ln().clamp(-5.0, 2.4) + 0.85 * (rh - 0.45) + 0.42 * gx + 0.36 * gl + 0.27 * gm * (1.0 - 0.45 * smooth(2.0, 7.0, tx as f32)) + 0.12; let fr = soft(af, 0.012 + vm * 0.073 + 0.05 * smooth(2.0, 7.0, tx as f32)); let mut tf = (5.5 * fr.powf(1.25) * (0.95 * fr.min(2.4)).exp()).min(130.0);
         let sq = if tf > 1.0 && w[1] + w[2] > 0.12 { let v = seen(13.0); if v > 0.0 { v * (smooth(0.0, 0.4, hour(&|q, s| cells(q, 13.0, s), ul, vl)) - 0.55) } else { 0.0 } } else { 0.0 }; let burst = smooth(0.12, 0.6, w[1] + w[2]) * smooth(0.8, 1.6, fr); tf *= (0.9 * sq * burst).exp();
         let topf = (3.0 * w[1] + 6.0 * w[2] + 9.4 * w[3] + 0.08) / (w[1] + w[2] + w[3] + 0.02) + 1.1 * (fr - 0.7).clamp(-1.0, 1.4) + 0.45 * gm + 1.8 * sq * burst + 0.5 * gx;
         // ---- storms one by one: towers under ice that spreads downwind. They crowd where the simulation rains and leave gaps between
