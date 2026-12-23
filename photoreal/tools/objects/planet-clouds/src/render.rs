@@ -127,7 +127,7 @@ impl<'a> Scene<'a> {
                     // the long steps only look for cloud; once found, this stretch is walked again with short ones
                     if near_ && !hard && cl && thin <= 0 && (e.0 + e.1) as f64 * dt > 0.25 && dt > 0.05 { thin = 10; hz = (hz + 0.618_034).fract(); continue } thin -= 1;
                     if near_ && hard && cl && close <= 0 && (e.0 + e.1) as f64 * dt > 0.05 { close = 8; hz = (hz + 0.618_034).fract(); continue } if cl { close = 8 } else { close -= 1 } }
-                else { let v = (gap * 0.92 / am).max(0.03); let leap = self.sky.clear(up, zf).map_or(0.0, |(s, g)| s.min(g.min(1e6) / am)); dt = dt.min((if near_ { v.min(side) } else { v.min(tx * 1.5) }).max(leap)); } }
+                else { let v = (gap * 0.92 / am).max(0.03); let leap = self.sky.clear(up, zf, am).unwrap_or(0.0); dt = dt.min((if near_ { v.min(side) } else { v.min(tx * 1.5) }).max(leap)); } }
             else if z >= top_ && mv < 0.0 { dt = dt.min(((z - top_) / am).max(0.05) + 0.01) }
             let dt = dt.min(t1 - t); hz = (hz + 0.618_034).fract();
             if t >= next || (z - last_z).abs() > (0.25 * hs + 0.06 * z.abs()) * (0.5 + hz) { let m = add(p, d, 0.5 * dt); let rm = dot(m, m).sqrt().max(r0 + 0.001); let um = sc(m, 1.0 / rm); let ms = dot(um, self.s) as f32; sun = a.sun(rm, ms); dj = a.diffuse(rm, ms); let (k, _) = a.shell(rm); kx = k; let dz = dot(um, d) as f32; let dh = (cs - ms * dz) / (1.0 - ms * ms).max(1e-9).sqrt(); let shade = if self.shafts && z < top_ { let s = self.star_soft(m, 0.3 + foot, 6, 0.5, jit); 0.25 / (1.0 + 0.1 * s) + 0.75 * xe(-0.5 * s) } else { 1.0 };

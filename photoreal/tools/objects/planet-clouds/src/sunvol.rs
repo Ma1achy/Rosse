@@ -30,7 +30,7 @@ impl SunVol {
                     let end = add(p, s, l); let far = match v.uv(end) { Some((x, y)) => v.plane(above, x, y), None => 0.0 };
                     if far > 60.0 { *out = far; continue }
                     // clear air is leapt over
-                    let zc = v.z[k] + 0.5 * dz as f32; if let Some((side, up)) = sky.clear(d, zc) { if up > dz && side > l { *out = far; continue } }
+                    if let Some(way) = sky.clear(d, v.z[k], dz / l) { if way > l { *out = far; continue } }
                     let ns = (l / (1.4 * cell)).ceil().clamp(1.0, 24.0) as usize; let mut t = 0f32;
                     for a in 0..ns { let x = sky.ext(add(p, s, l * (a as f64 + 0.5) / ns as f64), cell * 0.6); t += x.0 + x.1; if x.2[11] > 0.5 { t += sky.rain(add(p, s, l * (a as f64 + 0.5) / ns as f64), cell * 0.6, &x.2) } }
                     q += ns as u64; *out = far + t * (l / ns as f64) as f32;

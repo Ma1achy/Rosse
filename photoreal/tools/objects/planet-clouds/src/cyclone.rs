@@ -119,11 +119,11 @@ pub fn core(s: &Storm, d: V, radius: f64, tx: f32, hours: f64) -> Option<Core> {
     let mut stri = 0f32; for (i, l) in [70.0f32, 34.0, 16.0, 8.0, 4.0].into_iter().enumerate() { let v = seen(l / 2.8); if v > 0.0 { stri += [0.55, 0.6, 0.55, 0.42, 0.3][i] * v * plane(sx, sy, l, 0.7 * i as f32, sd + 40 + i as u32) } }
     let out = x - edge;
     let comb = smooth(-4.0, 1.5, out);
-    let dense = 1.0 - smooth(-2.6, 0.9, out + 0.8 * fib * comb + 0.35 * stri);
+    let dense = 1.0 - smooth(-3.8, 1.5, out + 0.8 * fib * comb + 0.55 * stri);
     let veil = (1.0 - smooth(-1.0, 7.5, out + (2.0 + 1.6 * bands.clamp(-1.0, 1.0)) * fib)) * (0.75 * fib).exp();
     // the bare ring between shield and outer bands, and gaps along the bands
     o.ice = (46.0 * dense * dense + 2.6 * veil * (0.55 * bands).exp()) * smooth(0.55, 0.9, face);
-    let mut zs = 16.3 - 0.36 * (x - 1.5).max(0.0) + 0.13 * stri * (0.35 + 0.65 * smooth(1.2, 3.0, x)) * smooth(-0.9, 1.0, big + 0.4) + 0.20 * bands.clamp(-1.0, 1.0) * smooth(1.5, 3.5, x) + 0.22 * fib * comb;
+    let mut zs = 16.3 - 0.36 * (x - 1.5).max(0.0) + 0.17 * stri * (0.35 + 0.65 * smooth(1.2, 3.0, x)) * smooth(-0.9, 1.0, big + 0.4) + 0.20 * bands.clamp(-1.0, 1.0) * smooth(1.5, 3.5, x) + 0.09 * fib * comb;
     // cell walls are ragged: the place of reading is stirred at sizes down to the texel
     let (px, py) = (r * (th - slow).cos(), r * (th - slow).sin());
     let stir = |k: u32| { let mut v = 0f32; for (i, l) in [13.0f32, 6.0, 2.8, 1.3, 0.6].into_iter().enumerate() { if seen(l * 0.6) > 0.0 { v += 0.13 * l * seen(l * 0.6) * plane(px, py, l, 2.9 + 0.4 * i as f32, sd + 100 + 7 * k + i as u32) } } v };

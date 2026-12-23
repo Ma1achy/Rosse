@@ -20,8 +20,8 @@ impl Land {
         for k in 0..6 { let g = |x: usize, y: usize| self.d[(y * w + x) * 6 + k]; o[k] = (g(i0, j0) * (1.0 - fx) + g(i1, j0) * fx) * (1.0 - fy) + (g(i0, j1) * (1.0 - fx) + g(i1, j1) * fx) * fy; } o }
 }
 /// A square of columns about a centre, equal distances outward (azimuthal equidistant), texel in km.
-pub struct Page { pub c: V, e: V, n: V, pub texel: f64, pub size: usize, r: f64, d: Vec<f32>, /** Lowest base and highest top in and around each block of BL texels: rays leap over clear air. */ span: Vec<[f32; 2]> }
-const BL: usize = 16;
+pub struct Page { pub c: V, e: V, n: V, pub texel: f64, pub size: usize, r: f64, d: Vec<f32>, /** Lowest base and highest top of each layer in and around blocks of 8, 32 and 128 texels: rays leap over clear air, also between layers. */ span: Vec<Vec<[f32; 8]>> }
+const BL: [usize; 3] = [8, 32, 128];
 /// Names the part of the page that was asked for, so that two cameras never share a cached page.
 fn need_key(need: &dyn Fn(V) -> bool, c: V) -> u64 { let (e, n) = frame(c); let mut k = 1469598103934665603u64; for j in -20..20 { for i in -20..20 { let b = need(unit(add(add(c, e, i as f64 * 0.012), n, j as f64 * 0.012))); k = (k ^ b as u64).wrapping_mul(1099511628211); } } k }
 
@@ -38,8 +38,15 @@ impl Page {
     }
     /// The page's own east and north at d.
     fn axes(&self, _d: V) -> (V, V) { (self.e, self.n) }
-    fn bound(&mut self) { let m = self.size / BL + 1; let mut a = vec![[1e9f32, -1e9f32]; m * m]; for j in 0..self.size { for i in 0..self.size { let c = &self.d[(j * self.size + i) * K..]; let q = &mut a[j / BL * m + i / BL]; for l in LAY { if c[l + 2] > 0.0 { q[0] = q[0].min(c[l]); q[1] = q[1].max(c[l + 1]); } } if c[11] > 0.5 { q[0] = 0.0 } } }
-        self.span = (0..m * m).map(|q| { let (x, y) = (q % m, q / m); let mut o = [1e9f32, -1e9f32]; for v in y.saturating_sub(1)..(y + 2).min(m) { for u in x.saturating_sub(1)..(x + 2).min(m) { let b = a[v * m + u]; o[0] = o[0].min(b[0]); o[1] = o[1].max(b[1]); } } o }).collect(); }
+    fn bound(&mut self) {
+        const NO: [f32; 8] = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9, 1e9, -1e9]; let join = |a: &mut [f32; 8], b: &[f32; 8]| for q in 0..4 { a[2 * q] = a[2 * q].min(b[2 * q]); a[2 * q + 1] = a[2 * q + 1].max(b[2 * q + 1]); };
+        let n = self.size; let mut fine: Vec<[f32; 8]> = vec![]; let mut m0 = 0; self.span.clear();
+        for (lv, bl) in BL.into_iter().enumerate() { let m = n / bl + 1; let mut a = vec![NO; m * m];
+            if lv == 0 { for j in 0..n { for i in 0..n { let c = &self.d[(j * n + i) * K..]; let q = &mut a[j / bl * m + i / bl]; for (g, l) in LAY.into_iter().enumerate() { if c[l + 2] > 0.0 { q[2 * g] = q[2 * g].min(c[l]); q[2 * g + 1] = q[2 * g + 1].max(c[l + 1]); } } if c[11] > 0.5 { q[2] = 0.0; q[3] = q[3].max(c[3]) } } } }
+            else { let k = bl / BL[lv - 1]; for j in 0..m0 { for i in 0..m0 { join(&mut a[j / k * m + i / k], &fine[j * m0 + i]); } } }
+            self.span.push((0..m * m).map(|q| { let (x, y) = (q % m, q / m); let mut o = NO; for v in y.saturating_sub(1)..(y + 2).min(m) { for u in x.saturating_sub(1)..(x + 2).min(m) { join(&mut o, &a[v * m + u]); } } o }).collect());
+            fine = a; m0 = m; }
+    }
     #[inline] pub fn at(&self, d: V) -> Option<(f64, f64)> {
         let (x, y, z) = (dot(d, self.e), dot(d, self.n), dot(d, self.c)); let s = (x * x + y * y).sqrt(); if z < -0.2 { return None } let k = if s < 1e-9 { 1.0 } else { s.atan2(z) / s } * self.r / self.texel; let h = self.size as f64 * 0.5; let (u, v) = (x * k + h - 0.5, y * k + h - 0.5);
         if u < 1.0 || v < 1.0 || u >= h * 2.0 - 2.0 || v >= h * 2.0 - 2.0 { None } else { Some((u, v)) }
@@ -73,8 +80,11 @@ impl Sky {
         let at = |x: f64, y: f64| { let t = (x * x + y * y).sqrt().max(1e-12); let k = t.sin() / t; unit(add(add(sc(c, t.cos()), e, x * k), n, y * k)) }; let nb = size / 16 + 1; let wanted: Vec<bool> = (0..nb * nb).map(|q| need(at(((q % nb) as f64 * 16.0 + 8.0 - h) * tx / me.r, ((q / nb) as f64 * 16.0 + 8.0 - h) * tx / me.r))).collect();
         par(size, |j| { let row = out.slice(j * size * K, size * K); let mut f = [0f32; C]; for i in 0..size { if !wanted[j / 16 * nb + i / 16] { continue } let (x, y) = ((i as f64 + 0.5 - h) * tx / me.r, (j as f64 + 0.5 - h) * tx / me.r); let t = (x * x + y * y).sqrt(); if t > 1.75 { continue } let k = if t < 1e-12 { 1.0 } else { t.sin() / t }; let d = add(add([c[0] * t.cos(), c[1] * t.cos(), c[2] * t.cos()], e, x * k), n, y * k); me.fine.read(d, &mut f); row[i * K..(i + 1) * K].copy_from_slice(&me.column(d, tx, &f)); } }); if !key.is_empty() { crate::writef(&key, &p.d) } }
         p.slopes(); p.bound(); self.pages.push(p); self.pages.sort_by(|a, b| a.texel.partial_cmp(&b.texel).unwrap()); }
-    /// How far a ray may go from height z over d without meeting cloud: sideways distance and heights that are clear, km.
-    pub fn clear(&self, d: V, z: f32) -> Option<(f64, f64)> { for p in &self.pages { if let Some((u, v)) = p.at(d) { let h = p.size as f64 * 0.5; if ((u - h).abs().max((v - h).abs())) / h > 0.85 { continue } let m = p.size / BL + 1; let q = p.span[v as usize / BL * m + u as usize / BL]; let g = if z > q[1] + 1.0 { z - q[1] - 1.0 } else if z < q[0] - 0.4 { q[0] - 0.4 - z } else { return None }; return Some((p.texel * BL as f64, g as f64)) } } None }
+    /// How far a ray that climbs or sinks by `am` a km may go from height z over d without meeting cloud, km.
+    pub fn clear(&self, d: V, z: f32, am: f64) -> Option<f64> { for p in &self.pages { if let Some((u, v)) = p.at(d) { let h = p.size as f64 * 0.5; let e = (u - h).abs().max((v - h).abs()) / h; if e > 0.85 { continue } let mut best = 0f64;
+            for (lv, bl) in BL.into_iter().enumerate() { let m = p.size / bl + 1; let q = &p.span[lv][v as usize / bl * m + u as usize / bl]; let mut g = 1e6f32; for k in 0..4 { let (b, t) = (q[2 * k] - 0.45, q[2 * k + 1] + 1.05); if t < b { continue } g = g.min(if z > t { z - t } else if z < b { b - z } else { -1.0 }); }
+                if g <= 0.0 { break } best = best.max((p.texel * bl as f64).min(g as f64 / am)); }
+            return if best > 0.0 { Some(best) } else { None } } } None }
     #[inline] pub fn read(&self, d: V) -> (Col, f64) { let mut got: Option<(Col, f64, f32)> = None;
         for p in &self.pages { if let Some((u, v)) = p.at(d) { let c = p.read(u, v); if let Some((a, t, w)) = got { let mut o = a; for k in 0..K { o[k] = mix(c[k], a[k], w); } return (o, mix(p.texel as f32, t as f32, w) as f64) } // the outer tenth of a page fades into the next one, so that no edge shows
             let h = p.size as f64 * 0.5; let e = (1.0 - ((u - h).abs().max((v - h).abs())) / h) as f32; if e > 0.12 { return (c, p.texel) } got = Some((c, p.texel, smooth(0.0, 0.12, e))); } }
