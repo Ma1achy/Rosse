@@ -20,8 +20,17 @@ const HII_MAX: u32 = 6u;
 const HII_RECOMB: f32 = 7.61e-7;
 // Below this radius in pixels a region is a Gaussian of the same light; the map is full at twice it.
 const HII_MIN_PX: f32 = 7.0;
+// Detail of the front finer than this angle (radians) comes from the gas itself, not from the map.
+const HII_ANGLE: f32 = 0.22;
+// Share of the front's spread, lost to that filter, that the gas's detail puts back [A].
+const HII_RAG: f32 = 0.8;
+// Bend of the light's paths, in radii per e-fold of detail [A].
+const HII_BEND: f32 = 0.07;
+// Makes up the light the detail costs (dense gas shines most and lies outside most often): measured, 12 regions.
+const HII_GAIN: f32 = 1.7;
 
-struct HiiKnot { r: f32, front: f32, k: f32, w: f32, used: f32, soft: f32, swept: f32, wall: f32, closed: f32 }
+// rag: spread of ln front that the filter has averaged away here.
+struct HiiKnot { r: f32, front: f32, k: f32, w: f32, used: f32, soft: f32, swept: f32, wall: f32, closed: f32, rag: f32 }
 struct HiiActive { row: u32, own: f32, t0: f32, t1: f32, scale: f32, oc: vec3f, dl: vec3f, show: f32, held: bool, knot: HiiKnot }
 struct HiiLight { add: Light, dust: f32, keep: f32, sca: Light }
 
@@ -46,13 +55,14 @@ fn hii_level(cell: vec4f, uv: vec2f, l: u32) -> HiiTexel {
   let p = (o + 1.0 + uv * f32(n)) / vec2f(textureDimensions(t_hii));
   return HiiTexel(textureSampleLevel(t_hii, s_vt, p, 0, 0.0), textureSampleLevel(t_hii, s_vt, p, 1, 0.0));
 }
-fn hii_knot(row: u32, p: vec3f, px: f32) -> HiiKnot {
+// at: where the knot is; p: where its direction is read.
+fn hii_knot(row: u32, p: vec3f, px: f32, at: vec3f) -> HiiKnot {
   let g = vt_tables[row];
   let cell = vt_tables[row + 1u];
-  let r = max(length(p), 1e-6);
-  let uv = hii_oct(p / r);
+  let r = max(length(at), 1e-6);
+  let uv = hii_oct(p);
   let top = log2(cell.z / 8.0);
-  let lod = clamp(log2(max(px / r * cell.z / 3.5449077, 1e-6)), 0.0, top);
+  let lod = clamp(log2(max(max(px / r, HII_ANGLE) * cell.z / 3.5449077, 1e-6)), 0.0, top);
   let l = u32(lod);
   var m = hii_level(cell, uv, l);
   let f = lod - f32(l);
@@ -62,8 +72,9 @@ fn hii_knot(row: u32, p: vec3f, px: f32) -> HiiKnot {
     m.b = mix(m.b, c.b, f);
   }
   let front = g.x * exp(m.a.x);
-  let soft = max(sqrt(0.5 * (m.a.y * front * front + px * px / 12.0)), 1e-3 * front);
-  return HiiKnot(r, front, m.a.z, m.b.x, m.a.w, soft, exp(m.b.y), max(m.b.z * front, soft), m.b.w);
+  let rag = sqrt(m.a.y);
+  let soft = max(sqrt(0.5 * (0.06 * m.a.y * front * front + px * px / 12.0)), 1e-2 * front);
+  return HiiKnot(r, front, m.a.z, m.b.x, m.a.w, soft, exp(m.b.y), max(m.b.z * front, soft), m.b.w, rag);
 }
 
 // Closed forms of hii-map.ts (edgeIntegral, edgeValue, shellVolume, shellDepth, usedBefore).
@@ -112,7 +123,7 @@ fn hii_layers(s: f32) -> vec3f {
   return vec3f(hi / 0.6490, 1.0, lo / 0.1793);
 }
 
-// Radius (pc) that holds a mapped region's front and birth cloud; its light fades out from 0.44 to 0.8 of it.
+// Radius (pc) that holds a mapped region's front and birth cloud; its light fades out from about 0.4 to 0.8 of it.
 fn hii_own(row: u32) -> f32 {
   return min(vt_tables[row + 5u].w, max(3.0 * vt_tables[row].x, 4.5 * vt_tables[row + 2u].w));
 }
@@ -125,6 +136,7 @@ fn hii_reach(row: u32) -> f32 {
 // Regions this span meets, clipped to it.
 fn hii_begin(s: VtSpan, ray: VtRay) -> u32 {
   hii_n = 0u;
+  vt_region = 0.0;
   for (var k = 0u; k < s.n; k++) {
     let pr = vt_prim_range(s.node[k]);
     if (pr.y == 0u) { continue; }
@@ -155,8 +167,9 @@ fn hii_begin(s: VtSpan, ray: VtRay) -> u32 {
       let px = (ray.fp0 + ray.fp_rate * max(-b, 0.0)) * lw * pc;
       let show = cell.w * smoothstep(HII_MIN_PX, 2.0 * HII_MIN_PX, g.x / max(px, 1e-9));
       if (show <= 0.0) { continue; }
-      hii_at[hii_n] = HiiActive(row, hii_own(row), t0, t1, sqrt(a), oc, d, show, false, HiiKnot(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0));
+      hii_at[hii_n] = HiiActive(row, hii_own(row), t0, t1, sqrt(a), oc, d, show, false, HiiKnot(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0));
       hii_n += 1u;
+      vt_region = max(vt_region, 0.7 * g.x / pc);
     }
   }
   return hii_n;
@@ -208,20 +221,26 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let ds = (t1 - t0) * (*h).scale;             // pc
     let part = (*h).show * ds;
     let more = vt_tables[row + 5u];
+    var giant = 0.0;
     if (more.y > 0.0) {
       let pg = star - vt_tables[row + 4u].xyz;
       let gg2 = dot(pg, pg);
       let rest = max(1.0 - gg2 / (more.y * more.y), 0.0);
-      clouds += part * vt_phi * more.x * max(exp(-4.5 * gg2 / (more.y * more.y)) - 0.011109, 0.0) / 0.988891;
+      giant = more.x * max(exp(-4.5 * gg2 / (more.y * more.y)) - 0.011109, 0.0) / 0.988891;
+      clouds += part * vt_phi * giant;
       o.keep *= 1.0 - (*h).show * more.z * rest * rest;
     }
     let rs = length(star);
     if (rs > (*h).own) { (*h).held = false; continue; }
-    let window = 1.0 - smoothstep(0.55 * (*h).own, (*h).own, 1.25 * rs);
     let foot = (ray.fp0 + ray.fp_rate * max(t1, 0.0)) * (*h).scale / length(ray.d);
-    if (!(*h).held) { (*h).knot = hii_knot(row, (*h).oc + t0 * (*h).dl, foot); }
+    let p0 = (*h).oc + t0 * (*h).dl;
+    if (!(*h).held) { (*h).knot = hii_knot(row, p0, foot, p0); }
     let A = (*h).knot;
-    let B = hii_knot(row, p1, foot);
+    // The gas's own detail here. It bends the paths the light takes ...
+    let x = max(vt_detail, 1e-3);
+    let lx = clamp(log(x) + 0.4, -2.5, 2.5);
+    let window = 1.0 - smoothstep(0.55 * (*h).own, (*h).own, rs * (1.25 + 0.1 * lx));
+    let B = hii_knot(row, p1 + (HII_BEND * lx * length(p1)) * vec3f(0.62, -0.53, 0.58), foot, p1);
     (*h).knot = B;
     (*h).held = true;
     let R = sqrt(A.front * B.front);
@@ -230,8 +249,11 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     let a = 0.5 * (A.soft + B.soft);
     let k = K / R;
     let D = R * (1.0 - w);
-    let d0 = A.front - A.r;
-    let d1 = B.front - B.r;
+    // ... holds the front back where dense and lets it through where thin, most where no wall marks it.
+    let rag = 0.5 * (A.rag + B.rag) + mix(0.22, 0.08, 0.5 * (A.closed + B.closed));
+    let shift = R * (exp(clamp(-HII_RAG * rag * lx, -0.9, 0.6)) - 1.0);
+    let d0 = A.front - A.r + shift;
+    let d1 = B.front - B.r + shift;
     let dd = d1 - d0;
     let dm = 0.5 * (d0 + d1);
     let V = max(hii_volume(K, w), 1e-5);
@@ -244,7 +266,14 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     } else {
       glow = (hii_edge_int(d1, k, a) - hii_edge_int(d0, k, a) - cut * (hii_edge_int(d1 - D, k, a) - hii_edge_int(d0 - D, k, a))) / dd;
     }
-    glow = window * max(glow, 0.0) * J;
+    // Gas far denser than the ionised gas around it stays neutral: globules, pillars and lanes inside the front.
+    let pm = star - cloud.xyz;
+    let own_cloud = lum.x * exp(-0.5 * min(dot(pm, pm) / (cloud.w * cloud.w), 80.0));
+    let rate = (kd * length(ray.d) / (*h).scale + vt_phi * (own_cloud + giant)) / x;
+    let n2 = lum.y * sqrt(3.0 * g.y / (12.566371 * HII_RECOMB * max(rs * rs * rs, 1e-6)));
+    let y = x / (1.6 + 4.0 * n2 / max(rate, 1e-20));
+    let ion = 1.0 / (1.0 + y * y * y * y);
+    glow = window * max(glow, 0.0) * J * HII_GAIN * min(x, 8.0) * ion;
     let per_world = (*h).scale / length(ray.d);
     if (glow > 0.0) {
       let s = 0.5 * (hii_left(K, w, 1.0 - d0 / R, V) + hii_left(K, w, 1.0 - d1 / R, V));
@@ -253,9 +282,8 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
       o.add += c * ((*h).show * lum.z * glow * ds * per_world * per_world);
     }
     // Share of the step inside the front, softened like the glow.
-    let inside = window * select(1.0 - 0.5 * exp(-min(dm / a, 80.0)), 0.5 * exp(max(dm / a, -80.0)), dm < 0.0);
-    let pm = star - cloud.xyz;
-    clouds += part * vt_phi * lum.x * exp(-0.5 * min(dot(pm, pm) / (cloud.w * cloud.w), 80.0));
+    let inside = window * ion * select(1.0 - 0.5 * exp(-min(dm / a, 80.0)), 0.5 * exp(max(dm / a, -80.0)), dm < 0.0);
+    clouds += part * vt_phi * own_cloud;
     // Swept wall: falls as e^(d / W) outside the front and holds swept R^2 per solid angle.
     let W = max(0.5 * (A.wall + B.wall), a);
     let e = W / R;
@@ -265,14 +293,15 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     var wall = 0.0;
     if (abs(dd) < 0.02 * W) { wall = select(0.0, exp(dm / W), dm < 0.0); }
     else { wall = (W * (x1 - x0)) / dd; }
-    wall *= window * nw * lum.y;
+    wall *= window * nw * lum.y * min(x, 8.0);
     // Ionised gas keeps its grains, at its own density.
-    let ion = sqrt(glow / HII_RECOMB) * lum.y;
-    dense += part * (wall + ion);
+    let grains = sqrt(glow / HII_RECOMB) * lum.y;
+    dense += part * (wall + grains);
     open *= 1.0 - (*h).show * inside;
     // Starlight here, dimmed by the wall it has come through.
     let rm = max(0.5 * (A.r + B.r), 0.02 * R);
-    let through = nw * lum.y * W * (1.0 - exp(min(dm, 0.0) / W));
+    // ... and by the gas between the front and here, taken as dense as it is here on average.
+    let through = nw * lum.y * W * (1.0 - exp(min(dm, 0.0) / W)) + rate * max(-dm, 0.0);
     let mu = dot(star / max(rs, 1e-6), -normalize((*h).dl));
     flux += l_mul(l_phase(mu), l_attn(k3, through, 60.0)) * ((*h).show * window * lum.w * per_world * per_world / (12.566371 * rm * rm));
   }

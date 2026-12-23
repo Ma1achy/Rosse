@@ -588,6 +588,9 @@ fn vt_make_page_cache(page: VtNode) -> VtPageCache {
 
 // The field value vt_sample_march last used.
 var<private> vt_phi: f32 = 1.0;
+// Its part below the scale vt_region (local units; 0: none asked): mean one around any point.
+var<private> vt_region: f32 = 0.0;
+var<private> vt_detail: f32 = 1.0;
 
 // A Gaussian of column val (1e6 Lsun r) and squared width s2 (local units), dd off the ray at ts.
 fn vt_glow_add(hits: ptr<function, VtMarchHits>, s: VtSpan, ts: f32, dd: f32, s2: f32, speed: f32, val: f32, tag: u32) {
@@ -920,11 +923,12 @@ fn vt_sample_march(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mas
     var phi = 1.0;
     var detail = 1.0;
     if ((mask & VT_GAMER) != 0u && vt_noise > 0.0) {
-      let pair = dust_pair(pl, vec2f(fpl, max(fpl, cav.wall)));
+      let pair = dust_pair(pl, vec2f(fpl, max(fpl, select(vt_region, cav.wall, cav.wall > 0.0))));
       phi = mix(1.0, pair.x, vt_noise);
       vt_phi = phi;
       detail = mix(1.0, pair.x / max(1e-3, pair.y), vt_noise);
     }
+    vt_detail = detail;
     let s0 = vt_sech2(d, h.x);
     let w_map = phi * (1.0 - cav.blend);
     var ksum = ((gd.a.x + gd.clumped) * s0 + gd.a.y * vt_sech2(d, h.y) + gd.a.z * vt_sech2(d, h.z) + gd.a.w * vt_expp(d, h.w)) * w_map;
