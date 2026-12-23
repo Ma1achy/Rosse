@@ -51,7 +51,7 @@
 | 15 | Betelgeuse plume, Kervella 2009 (ABSTRACT) | lopsided envelope with a bright plume | plumes in the marched envelope | |
 | 16 | Raymer 2012; Bisikalo; spiral shocks in 3D discs (ABSTRACT) | warped lumpy disc, gas around the pair, shock along the stream | bulge, two-armed shock, outer spiral haze | our gas is placed, not computed |
 | 17 | Nested rings in ejections, 2024 (ABSTRACT) | threads of a twisted rope seen by a close spacecraft | helical threads in cavity and core | |
-| 18 | Tamburri et al. 2025, flare loops (ABSTRACT) | loops 48 km wide on average, 21 at least | our strands are ten times wider; see section 7 | |
+| 18 | Tamburri et al. 2025, flare loops (ABSTRACT) | loops 48 km wide on average, 21 at least | ours are six times wider | |
 | 19 | Hobby Sun shaders: Godot, Blender, a Unity write-up (ABSTRACT) | big noise plus fast fine noise; radial flares | nothing; they are what we want to avoid | corona and spots unrelated |
 
 | 20 | synthesizAR, loop bundle example (ABSTRACT) | 500 strands in a bundle of 1 Mm radius, 50 Mm long, each with its own temperature history | same idea, 26 strands | half-circle loops |
@@ -226,7 +226,7 @@ Build order: glare and metering; surface pass; hair and spots; giant and wind fi
 - Giants: the cells are a pattern, not a flow. Lanes do not sink and no shock lifts the limb. The envelope's streaks are too radial at long exposure.
 - Spots on far stars: threads are cut off at the penumbra's edge in some places; no light bridges at that size; the pointed end of a donor uses the sphere's field.
 - The plain stars (white dwarf, pulsating star) are correct and dull: a bright disc is all there is to see. The pulsating star has no shock or line glow at its smallest size.
-- The gravity-darkened waist looks like a painted belt at short exposure; it is the formula's own shape (flux as gravity), which real fast stars soften.
+- The gravity-darkened waist uses a softened law (temperature as gravity to the power 0.25 less a third of the flattening, PRIOR); the total light of that star is not renormalised for it.
 - H-alpha glow of winds, accretion streams and the ejection's mass are tuned by eye.
 - White light and corona are combined at chosen gains. In one honest exposure the corona is a million times fainter than the disc.
 - Umbra share, spot contrast and the Cepheid's temperatures come from memory.

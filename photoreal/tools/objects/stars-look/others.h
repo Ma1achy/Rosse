@@ -62,7 +62,8 @@ static void wind_ray(const Wind &W, const f32 *tab, V o, V d, f32 jit, f32 *q) {
     f32 ts = 1e9; V I = {0, 0, 0}; V st = {0, 0, 0}; bool on = false;
     if (W.R.o2 > 0) on = rhit(W.R, o, d, ts); else { f32 a, b; on = sphere_hit(o, d, 1, a, b) && a > 0; ts = a; }
     V Jc = bb(tab, W.T);
-    if (on) { V p = o + d * ts, n; f32 T = W.T; if (W.R.o2 > 0) { V g = rgrad(W.R, p); f32 gm = len(g); n = g * (-1 / gm); T *= powf(gm / W.dark, .25f); } else n = unit(p); f32 mu = sat(-dot(n, d)); T *= 1 + .006f * fbm(unit(p) * 5, W.seed + 71, 4, .6f); st = bb(tab, T) * ((1 - .35f * (1 - mu)) / .883f); }
+    if (on) { V p = o + d * ts, n; f32 T = W.T; if (W.R.o2 > 0) { V g = rgrad(W.R, p); f32 gm = len(g); n = g * (-1 / gm); T *= powf(gm / W.dark, .25f - .333f * (1 - 1.02f / W.R.lim));      /* the exponent falls with flattening (Espinosa Lara and Rieutord 2011, from memory) */
+        } else n = unit(p); f32 mu = sat(-dot(n, d)); T *= 1 + .006f * fbm(unit(p) * 5, W.seed + 71, 4, .6f); st = bb(tab, T) * ((1 - .35f * (1 - mu)) / .883f); }
     f32 a0, a1; if (sphere_hit(o, d, W.rmax, a0, a1)) { a0 = max(a0, 0.f); f32 e = on ? ts : a1; f32 b = -dot(o, d); f32 h = max(len(o + d * b), .35f); f32 u0 = asinhf((a0 - b) / h), u1 = asinhf((e - b) / h); int N = (int)(Q * 170); f32 tr = 1; f32 ha = 0, uv = 0;
         for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = len(p), sh; if (W.R.o2 > 0) { f32 z2 = sq(p.z / r), rq = W.R.lim / 1.02f; r *= sqrtf((1 - z2) / (rq * rq) + z2 * W.R.lev * W.R.lev); } r = max(r, 1.004f); f32 rho = wind_density(W, p, r, sh); f32 edge = smooth(W.rmax, .45f * W.rmax, r); rho *= edge;
             f32 dt = rho * W.tau_e * ds; f32 Wd = dilute(r); f32 cs = dot(p, d) / r; f32 ph = .75f * (1 + cs * cs);
