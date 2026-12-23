@@ -34,7 +34,9 @@ for(const [id,preset] of [['opening',(P as any[])[0].id],['face','milky_way'],['
 function angular(c:any,u:number){let px=.05;for(let i=0;i<8;i++){const f=kernelFwhm(bandKernel(c,u,px,60),12);if(f>6&&f<14)return Math.sqrt(f*f-.88*.88)*px;px*=Math.min(8,Math.max(.125,f/9));}return NaN;}
 const rows:any[]=[];
 const seen=new Set<string>();
-for(const d of library as any[]){
+// The picker's devices, then every other registered survey, then hardware without a survey.
+const all:any[]=[...library,...Object.entries(S).map(([k,v]:any)=>({name:C[v.camera as keyof typeof C]?.label+' · '+k,survey:k})),...Object.keys(hardware).map(k=>({name:(C as any)[k].label,survey:'sdss_gri',instrument:k}))];
+for(const d of all){
   if('film' in d){
     const dev=filmDevice(d.film),fr=dev.lens.fRange!;const f=Math.min(fr[1]!,Math.max(fr[0]!,1.8));
     for(const stop of [f,Math.min(fr[1]!,8)]){

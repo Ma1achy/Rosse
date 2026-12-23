@@ -56,6 +56,7 @@ import stellarFieldWgsl from '../shaders/photometric/stellar-field.wgsl?raw';
 import stellarSpectraWgsl from '../shaders/photometric/stellar-spectra.wgsl?raw';
 import stellarSourceWgsl from '../shaders/photometric/stellar-source.wgsl?raw';
 import dustVolumeMarchWgsl from '../shaders/photometric/dust-volume-march.wgsl?raw';
+import sharedSpreadWgsl from '../shaders/photometric/shared-spread.wgsl?raw';
 import dustVolumeSpatialWgsl from '../shaders/photometric/dust-volume-spatial.wgsl?raw';
 import dustFieldWgsl from '../shaders/photometric/dust-field.wgsl?raw';
 import { DustVolume } from './dust-volume';
@@ -843,6 +844,7 @@ export class RenderResources {
       // The VolumeSampler library is inlined (dust-field.wgsl through the resolver).
       march: resolveShaderImports(dustVolumeMarchWgsl.replace('// #import ./volume/vt-sample.wgsl', `// #import ./dust-field.wgsl\n${VT_SAMPLER_WGSL}`)),
       spatial: dustVolumeSpatialWgsl,
+      spread: resolveShaderImports(sharedSpreadWgsl),
     }));
     const bakePipe = this.lease!.scope('Pipeline bakePipe', () => device.createComputePipeline({
       layout: 'auto',
@@ -1192,7 +1194,7 @@ export class RenderResources {
         changed = true;
       }
 
-      if (this.dustVolume.ensureHalf(halfW, halfH)) changed = true;
+      if (this.dustVolume.ensureHalf(halfW, halfH, width, height)) changed = true;
       if (changed) {
         this.invalidateBindGroups();
       }

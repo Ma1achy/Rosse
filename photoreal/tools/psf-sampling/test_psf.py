@@ -23,7 +23,7 @@ class Limits(unittest.TestCase):
     def test_all_reach_truth(s):
         """many rays: each version against the light under the true spread. Today is left with the blur it adds itself."""
         r = np.random.default_rng(3); L = np.repeat(np.repeat(r.random((64, 64, 3)) ** 4, 4, 0), 4, 1); D = M.Dense(L, 4, 8); T = D.truth(P); e = {n: M.error(f(D, P, 48, 48, 1, 256), T, 6) for n, f in M.VERSIONS.items()}
-        for n, lim in dict(B=.08, C=.005, E=.01, F=.03).items(): s.assertLess(e[n], lim, (n, e))    # B is still noisy at 256 rays a pixel
+        for n, lim in dict(B=.08, C=.005, E=.01, F=.03, H=.03).items(): s.assertLess(e[n], lim, (n, e))    # B is still noisy at 256 rays a pixel
     def test_finish(s):
         """P = A * B: exact when P is wide; never negative; never sharpens when P is narrow"""
         for w, lim in ((6., .004), (3., .02)): B, miss = M.finish(M.gaussian([w], 12), M.spline()); s.assertLess(float(miss[0]), lim); s.assertGreaterEqual(float(B.min()), 0); s.assertAlmostEqual(float(B.sum()), 1)

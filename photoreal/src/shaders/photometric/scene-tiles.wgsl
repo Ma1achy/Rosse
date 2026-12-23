@@ -46,6 +46,11 @@ fn foreground(id: vec2u) -> vec4f {
   let px = id.x;
   let py = id.y;
   let dims = vec2<i32>(textureDimensions(t_dv_t));
+  if (dims.x == i32(obs.screen_cfg.x)) {
+    // Shared spread: the marched light is already at every pixel.
+    let v = textureLoad(t_dv_t, id, 0);
+    return vec4f(v.yzw, v.x);
+  }
   let u = vec2f(f32(px), f32(py)) * 0.5 - 0.25;
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);

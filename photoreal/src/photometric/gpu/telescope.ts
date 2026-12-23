@@ -12,6 +12,7 @@ import records from '../../shaders/photometric/scene-buffers.wgsl?raw';
 import { resolveWgslModule } from './wgsl-modules';
 import { computeCameraPixelScaleArcsec } from '../camera-optics';
 import type { OpticalGrid } from '../observe/psf';
+import { sharedSpreadWanted } from '../observe/shared-spread';
 import { buildTransferPlan, type TransferPlan } from './telescope-plan';
 import type { PyramidTransfer } from './telescope-pyramid';
 import { deviceMemoryBudget } from './memory-budget';
@@ -373,9 +374,10 @@ export class TelescopePass {
     // with every zoom step like any other, so it is built in the worker too.
     const deferred = defer && !grid.bypass;
     const kernelScale = deferred ? 2 ** (Math.round(Math.log2(scale) * 64) / 64) : scale;
+    const shared = sharedSpreadWanted();
     const optics = [
       ghost,
-      grid.bypass, grid.monochromatic,
+      grid.bypass, grid.monochromatic, shared,
       camera.presetId, grid.survey.id,
       camera.aureoleCorePx,
       camera.aureoleEnergyFrac,
@@ -402,7 +404,7 @@ export class TelescopePass {
     }
     const at = 0;
     const family = JSON.stringify(optics);
-    const kernelGrid = { ...grid, pixelScaleArcsec: kernelScale };
+    const kernelGrid = { ...grid, pixelScaleArcsec: kernelScale, shared };
     let plan = this.plans.get(key);
     if (plan) {
       this.plans.delete(key);

@@ -9,6 +9,7 @@ A `field` answers rays: field(x, y, phase) -> light at continuous screen positio
   spread     C: every ray is added to the pixels around it with the spread as kernel, divided by the weight that arrived
   (D is C with a field filtered to the blur: the caller passes that field)
   corewing   E: C with the core, the wings by a coarse blur
+  shared     H: C with the stars' small spot, then the finishing blur of F over everything
   split      F: today's rays and step up, then only the part B of the spread that these have not yet done, P = A * B
 """
 import numpy as np
@@ -152,13 +153,24 @@ def spread(field, P, h, w, s, frames, seed=0, normalise=True, wing=None):
     g = gaussian([1.4 * s] * n, 4 * s)
     out = np.where(bot > .02, top / np.maximum(bot, .02), 0); hole = np.clip(1 - bot / .25, 0, 1)
     if hole.any(): a, b = put(z[..., :n], g), put(np.repeat(z[..., n:], n, -1), g); out = (1 - hole) * np.where(bot > 1e-6, top / np.maximum(bot, 1e-6), 0) + hole * a / np.maximum(b, 1e-9)
-    if wing is not None: out = f * out + (1 - f) * conv(out, on_pixels(Pp - core * f[:, None, None]))
+    if wing is not None and f.min() < 1 - 1e-6: out = f * out + (1 - f) * conv(out, on_pixels(Pp - core * f[:, None, None]))
     return out
 def wing_window(P, R):
     r = P.shape[-1] // 2; a = np.arange(-r, r + 1) / SUB; d = np.hypot(a[:, None], a[None]); t = np.clip((R - d) / (.5 * R) + .5, 0, 1); return t * t * (3 - 2 * t)
 def corewing(field, P, h, w, s, frames, seed=0): return spread(field, P, h, w, s, frames, seed, wing=max(4., 2.5 * s))
 
-VERSIONS = dict(A=today, B=aimed, C=spread, E=corewing, F=split)
+def shared(field, P, h, w, s, frames, seed=0, eps=.02, spot=None, B=None):
+    """H: C and F in one, for a renderer. Every ray is put down with the stars' own small spot (the cubic spline), the running sum is
+    divided by the weight that arrived, and one finishing blur, the same for dust, stars and galaxies, does the rest of the spread.
+    A faint wide spot (eps) fills pixels no ray has come near yet; it fades by itself as rays arrive."""
+    A = spline() if spot is None else spot; pad = 4 * s; z = 0
+    for j in range(frames):
+        V, X, Y = blocks(lambda x, y, p: field(x - pad, y - pad, p), h + 2 * pad, w + 2 * pad, s, j, seed); z = z + scatter(V, X - pad, Y - pad, h, w, SUB, pad)
+    g = gaussian([1.4 * s], 4 * s)[0]; k = eps * g; r, q = g.shape[0] // 2, A.shape[0] // 2; k[r - q:r + q + 1, r - q:r + q + 1] += A; o = SUB // 2; a = conv(z, k[None]); a = .25 * (a[o - 1::SUB, o - 1::SUB] + a[o::SUB, o - 1::SUB] + a[o - 1::SUB, o::SUB] + a[o::SUB, o::SUB])
+    I = (a[..., :-1] / np.maximum(a[..., -1:], 1e-12))[pad:pad + h, pad:pad + w]
+    return conv(I, finish(with_pixel(P), A)[0] if B is None else B)
+
+VERSIONS = dict(A=today, B=aimed, C=spread, E=corewing, F=split, H=shared)
 
 # ---------------------------------------------------------------- truth and scores
 class Dense:

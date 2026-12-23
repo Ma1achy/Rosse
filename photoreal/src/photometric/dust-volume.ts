@@ -10,6 +10,7 @@ import { cameraEye, type CameraState } from '../rosse-core/camera';
 import { LUT_N, LUT_NA } from './physics/dust/gamer';
 import { blueNoiseRanks } from './generated/blue-noise';
 import gamerLutUrl from './physics/data/gamer-lut.r16f?url';
+import { sharedSpreadWanted, spreadCoverage } from './observe/shared-spread';
 import { stellarPattern, STELLAR_PATTERN_FLOATS } from './stellar-volume';
 import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
@@ -138,6 +139,7 @@ export interface DustVolumeShaders {
   source: string;
   march: string;
   spatial: string;
+  spread: string;
 }
 
 export class DustVolume {
@@ -187,6 +189,19 @@ export class DustVolume {
   /** Split the march by work (light / dense-no-prim / prim) via indirect dispatch. ON by default; ?kernelSplit=0 reverts to monolithic. */
   kernelSplit = defaultKernelSplit();
   private spatialPipe: GPUComputePipeline | null = null;
+  /**
+   * ?sharedSpread=1 (docs/psf-sampling.md): the marched light at every pixel, each ray put down where it was
+   * fired with the stars' own spot (shared-spread.wgsl). `out` stands in for the half-resolution light the
+   * raster reads; the dust depths stay on the march grid.
+   */
+  private spread: {
+    cover: GPUBuffer; params: GPUBuffer[]; rebuild: GPUComputePipeline; expand: GPUComputePipeline;
+    sum: GPUBuffer; out: GPUTexture; bgs: GPUBindGroup[]; expandBg?: GPUBindGroup;
+  } | null = null;
+  private picture: [number, number] = [0, 0];
+  /** This encode's marches are the display's own mean: rebuild from their rays (else step up). */
+  private rebuilding = false;
+  private published = false;
   /** The 3 x 3 tent publishes from mean into the raster's set. */
   private tentBg: GPUBindGroup | null = null;
   /** One march bind group per accumulated frame (its jitter and blend target). */
@@ -454,6 +469,7 @@ export class DustVolume {
       device.queue.writeBuffer(b, 0, Float32Array.of(...dvJitter(j), 1 / (j + 1), j === 0 ? 0.12 : 0.03, 1, 0, 0));
       this.accBufs.push(b);
     }
+    if (sharedSpreadWanted()) this.createSpread(shaders.spread);
     this.ensureHalf(64, 64);
     // GAMER filter LUT (physics/dust/gamer.ts): ln(G / M) over (|z_r|, sigma_u, alpha).
     this.tile = device.createTexture({
@@ -524,8 +540,67 @@ export class DustVolume {
     return true;
   }
 
-  /** Half-resolution march outputs. Returns true when reallocated. */
-  ensureHalf(w: number, h: number): boolean {
+  private createSpread(code: string): void {
+    const device = this.device!;
+    const cover = spreadCoverage(blueNoiseRanks(), Array.from({ length: DV_ACC_FRAMES }, (_, j) => dvJitter(j)));
+    const buffer = device.createBuffer({ label: 'shared spread cover', size: cover.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(buffer, 0, cover);
+    const module = device.createShaderModule({ label: 'shared spread', code });
+    const pipe = (entryPoint: string) => device.createComputePipeline({ label: 'shared spread ' + entryPoint, layout: 'auto', compute: { module, entryPoint } });
+    this.spread = { cover: buffer, rebuild: pipe('main'), expand: pipe('expand'), bgs: [],
+      params: Array.from({ length: DV_ACC_FRAMES }, (_, j) => {
+        const b = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        device.queue.writeBuffer(b, 0, Uint32Array.of(j));
+        device.queue.writeBuffer(b, 4, Float32Array.of(1 / (j + 1)));
+        return b;
+      }),
+      ...this.spreadPlanes(1, 1) };
+  }
+
+  private spreadPlanes(w: number, h: number) {
+    return {
+      sum: this.device!.createBuffer({ label: 'shared spread sum', size: 16 * w * h, usage: GPUBufferUsage.STORAGE }),
+      out: this.device!.createTexture({ label: 'shared spread light', size: [w, h, 1], format: 'rgba32float',
+        usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC }),
+    };
+  }
+
+  /** Add frame j's rays to the sum, or step up light that has no kept rays (j < 0), and publish it. */
+  private publishSpread(enc: GPUCommandEncoder, j: number): void {
+    const s = this.spread!, dev = this.device!;
+    const view = (binding: number, t: GPUTexture) => ({ binding, resource: t.createView() });
+    let bg: GPUBindGroup;
+    if (j < 0) {
+      bg = s.expandBg ??= dev.createBindGroup({ layout: s.expand.getBindGroupLayout(0), entries: [view(2, this.half[2]!), view(5, s.out)] });
+    } else {
+      // As marchBgs: phases 0 and 1 write the mean, later ones the raster's set.
+      const [now, before] = j < 2 ? [this.mean, this.half] : [this.half, this.mean];
+      const uniform = (binding: number, buffer: GPUBuffer) => ({ binding, resource: { buffer } });
+      bg = s.bgs[j] ??= dev.createBindGroup({ layout: s.rebuild.getBindGroupLayout(0), entries: [
+        uniform(0, s.params[j]!), uniform(1, s.cover), view(2, now[2]!), view(3, before[2]!), uniform(4, s.sum), view(5, s.out),
+        uniform(26, this.accBufs[j]!), uniform(31, this.blue!)] });
+    }
+    const p = enc.beginComputePass({ label: 'shared spread' });
+    p.setPipeline(j < 0 ? s.expand : s.rebuild);
+    p.setBindGroup(0, bg);
+    p.dispatchWorkgroups(Math.ceil(s.out.width / 8), Math.ceil(s.out.height / 8), 1);
+    p.end();
+    this.published = true;
+  }
+
+  /** Half-resolution march outputs for a picture of width x height. Returns true when reallocated. */
+  ensureHalf(w: number, h: number, width = 2 * w, height = 2 * h): boolean {
+    if (this.spread && (this.picture[0] !== width || this.picture[1] !== height)) {
+      this.picture = [width, height];
+      this.spread.sum.destroy();
+      this.spread.out.destroy();
+      Object.assign(this.spread, this.spreadPlanes(width, height));
+      this.half.length && this.halfW === w && this.halfH === h && this.invalidate();
+      if (this.half.length && this.halfW === w && this.halfH === h) {
+        this.invalidate();
+        return true;
+      }
+    }
     if (this.half.length && this.halfW === w && this.halfH === h) return false;
     for (const t of [...this.half, ...this.mean]) t.destroy();
     for (const k of this.kept.values()) for (const t of k.tex) t.destroy();
@@ -597,6 +672,7 @@ export class DustVolume {
     this.spectraBg = null;
     this.marchBgs = [];
     this.tentBg = null;
+    if (this.spread) { this.spread.bgs = []; this.spread.expandBg = undefined; }
     this.accFrames = 0;
     this.deferred = [];
     this.keepAfter = null;
@@ -609,7 +685,8 @@ export class DustVolume {
 
   /** Raster bindings 19..21. */
   rasterEntries(): GPUBindGroupEntry[] {
-    return this.half.map((t, i) => ({ binding: 19 + i, resource: t.createView() }));
+    const set = this.spread ? [this.half[0]!, this.half[1]!, this.spread.out] : this.half;
+    return set.map((t, i) => ({ binding: 19 + i, resource: t.createView() }));
   }
 
   bind(obs: GPUBuffer, _vol: GPUBuffer, splats: GPUBuffer, _residuals: GPUBuffer, lodWeights: GPUBuffer,
@@ -970,7 +1047,17 @@ export class DustVolume {
    * every march is encoded here.
    * Returns which of the two passes ran; a skipped pass writes no timestamps.
    */
-  encode(
+  encode(...args: Parameters<DustVolume['encodeFrame']>): { deposited: boolean; marched: boolean } {
+    if (!this.spread) return this.encodeFrame(...args);
+    this.published = false;
+    // Filter layers and the display march after them share the march's textures and keep no mean.
+    this.rebuilding = args[4] !== false && (args[5] ?? -1) < 0 && !this.filtered;
+    const done = this.encodeFrame(...args);
+    if (!this.published && !this.rebuilding && !this.deferred.length) this.publishSpread(args[0], -1);
+    return done;
+  }
+
+  private encodeFrame(
     enc: GPUCommandEncoder,
     activeSlots: number,
     depositTimestamps: GPUComputePassTimestampWrites | undefined,
@@ -1085,6 +1172,7 @@ export class DustVolume {
       const k = this.keepAfter;
       this.keepAfter = null;
       if (k) this.keep(enc, k.layer, k.key, k.frames);
+      if (this.spread && !this.rebuilding) this.publishSpread(enc, -1);
     }
     return { pixels: this.groupPixels(group), band: this.groupBand(group) };
   }
@@ -1211,6 +1299,7 @@ export class DustVolume {
       }
       p.end();
       if (!last) continue;
+      if (this.spread && this.rebuilding && !layers) this.publishSpread(enc, j);
       // Phase zero already published the tent. Phase one reads that
       // result even across submit boundaries, then leaves the mean in place.
       if (j === 0) continue;
