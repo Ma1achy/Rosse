@@ -128,3 +128,68 @@ Access to arXiv, `advances.realtimerendering.com`, NASA Worldview and Earth Obse
 | Reprojection | a quarter of the pixels: 3.27 to 1.04 ms plus 0.37 ms to rebuild (Vulkan hobby renderer); 6-8 ms at one in 16 on a GTX 960 (forum) | GitHub, GameDev.net | cost guide only |
 
 What we did not find: a published timing at 4K for one pixel in 16, or numbers from the Nubis Cubed talk itself.
+
+## 10. Fourth pass: shapes, fog, and the first real pictures
+
+23 Dec 2026. Labels as before. Web search answered. **Refused by the network:** Wikimedia and Wikipedia, NASA (Earth Observatory, Worldview, GIBS, the astronaut archive, the image library), arXiv, Copernicus, Guerrilla, the SIGGRAPH course site, Hugging Face, Unsplash. So literature rows are ABSTRACT or SECONDHAND: text the search returned, not pages read. No ground or aircraft photograph could be opened.
+
+**Open, and new: NOAA's public store of GOES-16 data.** Six windows of the 0.64 um band at 0.5 km were read by byte ranges, 6 to 30 MB each: closed cells off Chile (17 Oct 2020), trade cumulus near Barbados (2 Feb 2020), a storm day on the Great Plains (22 May 2021), a North Atlantic winter storm (14 Feb 2020), open cells in the Southern Ocean (18 July 2020), Amazon storms (20 Jan 2020). MEASURED here, for study only; the pictures are not in the repository.
+
+What they taught, against our third pass:
+
+| Real | Ours, third pass |
+|---|---|
+| Closed cells are **one unbroken layer**. Mean reflectance .40; it varies by only 4 to 12 % in any band of sizes from 1.6 to 50 km, more at the large end | white floes on black sea, all contrast at 20 km |
+| Creases are thin, feathery and dim, each size bent by the next smaller | clean polygon edges |
+| Clearings are rare rifts and pockets 30-60 km wide with bright lace inside | gaps between all cells |
+| Trade cumulus: a dust of clouds at the limit of sight, gathered in clumps and arcs 30-100 km wide, with quite empty sea between | middling clouds spread evenly |
+| Storm tops: small knuckled domes in wide smooth ice; fringe in threads along the outflow, blunt against the wind | bright towers with raised rims |
+| Rows turn to open cells over some hundreds of km, without an edge | two patterns side by side |
+
+### Clouds: numbers looked up
+
+| Fact | Value | Source as named by the search | Used for |
+|---|---|---|---|
+| Sizes of cumulus | power law at small sizes; fitted exponents run from 1 to above 3; flatter slope with more shear | Neggers et al. 2003; Savre & Craig 2023; Yamaguchi et al. | families with every size inside; many small |
+| Closed cells | width 30-40 times the layer's depth, 10-60 km; ratio grows from sunrise to just after noon | GOES study, ACP 2026; Wood & Hartmann 2006 | sizes 64 to 0.15 km nested |
+| Largest stable cell | 32-64 times the depth | same line of work | largest size |
+| Edge of cumulus | a sinking shell of air cooled by evaporation; cores can stay undiluted | 10 m simulations (OSTI 1980919) | edges dry and frayed, hearts full |
+| Water | share of the undiluted value falls with height, to about .2 near tops 3 km up | Warner through Albrecht et al. 1990 | extinction by height |
+| Rising thermals | ring vortices; radius grows by about .15 of the height gained; wide updraughts break into chains | Morrison, Peters, Varble et al. 2020-2023; Romps & Charn | `grow.rs` |
+| Pouches (mammatus) | 1-3 km wide, about .5 km deep, some 10 minutes each | Schultz et al. 2006 through Wikipedia | under-face of anvils |
+| Overshooting top | acts on the wind like a hill; a hydraulic jump behind it lifts ice above the anvil | O'Neill et al. 2021 | rings and dome; the plume itself is not drawn |
+| Anvil | large crystals gone in 2 h; thin ice lasts days; water falls with distance from the core | ACP 2023 and others | thinning by distance run |
+| Shelf and wall cloud | wedge along the gust front; blocky lowering from the rain-free base; flanking line stair-steps up | US National Weather Service guides | `grow.rs: skirts` |
+| Fall streaks | shear with even fall speed gives parabolas | Marshall 1953 through Hogan & Kew | as in the third pass |
+| Rows | 2-10 times the layer's depth apart; need over 12 m/s in one flight study | Brummer and others; ACP 2025 | unchanged |
+| Lee waves | 5-35 km long, 10 on average; set by wind and stability, not by the hill | Eumetsat manual | `relief.rs: wave` |
+| Banner cloud | lift on the lee side up to the summit; needs moist air more than a clear vortex | Matterhorn studies 2013-2025 | cap and banner rule |
+| Fallstreak holes | 10-50 km across; grow in the first hour | GOES count of 92 over Texas; Heymsfield et al. 2011 | holes in middle cloud |
+| Morning Glory | 1-2 km deep, base often 100-200 m, 100 to 1000 km long, 10-20 m/s; an undular bore | Munich pages; Wikipedia | roll clouds |
+| Billows | 3.7 km apart, about .3 as deep as wide, in one radar study | Luce et al. 2018 | ripples |
+
+### Fog: numbers looked up
+
+| Fact | Value | Source as named by the search | Used for |
+|---|---|---|---|
+| Life of radiation fog | forms shallow and clear above; billows appear as it deepens; rolls and cells while it breaks up | Nakanishi's simulations | texture by depth and speed |
+| End | half of 250 cases turned into low stratus lasting over 2 h; water falls below what fills the layer | ACP 2016-2019 | lifts, thins, breaks |
+| Limits | no fog where vertical wind variance is above .005 m2/s2 | LANFEX studies | clear, calm night assumed |
+| Valleys | optical depth is set by drainage against formation, and differs between and inside valleys | LANFEX, Teme valley | the flow solver |
+| Cold pools | flow down the sidewalls first, then a deep inversion: 22 K in 100 m in one basin | Clements et al. 2003 | same |
+| Where it pools | flat ground, inward curvature, low against the surroundings | Lundquist et al. 2008, SECONDHAND | falls out of the solver |
+| Sea fog | goes inland through gaps lower than its top, and over them; into river valleys at night, back by day | US Geological Survey; Eureka study | same solver |
+| Steam | cells drawn out along the wind, columns where three meet; 2-30 m over lakes, up to 500 m; 20 K difference, 4 K seen | SkyBrary, Wikipedia | steam |
+
+### How others build clouds
+
+| Source | Method | What we take |
+|---|---|---|
+| Bouthors & Neyret 2004 | a hierarchy of round blobs living on one another (ABSTRACT) | lobes on lobes; ours come from thermals and roll with time |
+| Schneider 2023, Nubis Cubed | voxels with shape, detail kind and density; a distance field to leap by; detail added on reading (SECONDHAND) | the same split; distance and dryness, two numbers a voxel |
+| Horizon, Burning Shores | shapes modelled by hand, then run through a fluid solver (SECONDHAND) | - |
+| Houdini cloud tools | spheres, smoothing, billowy then wispy noise, density from distance to the surface (ABSTRACT) | the order: shape, lobes, fray, profile |
+| Webanck et al. 2018 | primitives by cloud kind, morphing (ABSTRACT) | - |
+| Stormscapes 2020; Weatherscapes | simulation at interactive rates over 10-20 km; pouches, holes (ABSTRACT) | proof that causes give the shapes |
+
+Not found: millisecond figures for Nubis Cubed; any published method for fog that pools in terrain in real time; a law for spacing of anvil fibres.

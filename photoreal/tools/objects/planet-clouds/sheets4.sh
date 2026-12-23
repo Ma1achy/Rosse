@@ -1,7 +1,7 @@
 #!/bin/sh
 # sheets4.sh [name ...]: the pictures of the fourth pass. W: work folder with the maps (see README); B: the program. Q scale, SPP samples, X extra options
 # Ground patches: node relief.ts LON LAT HALF N $W/NAME.f32 (listed below)
-Q=${Q:-1}; SPP=${SPP:-4}; P=$W/pg/$(md5sum $B | cut -c1-8); [ -d $P ] || rm -rf $W/pg/????????; mkdir -p $P $W/final; # pages belong to one build of the program
+Q=${Q:-1}; SPP=${SPP:-4}; P=$W/pg/$(md5sum $B | cut -c1-8); find $W/pg -maxdepth 1 -type d -name "????????" -mmin +240 -exec rm -rf {} + 2>/dev/null; mkdir -p $P $W/final; # pages belong to one build of the program
  want="$*"
 r(){ n=$1; px=$2; ev=$3; shift 3; case " $want " in "  "|*" $n "*) ;; *) return;; esac; ./draw.sh $n $(python3 -c "print($px/$Q)") $ev "$@" --scale $Q --spp $SPP --cache $P $X > $W/$n.log 2>&1; cp $W/$n.png $W/final/; echo $n $(grep -E "steps|drawn|solved|eye|panic" $W/$n.log | tr "\n" " "); }
 patch(){ [ -s $W/$5.f32 ] || node relief.ts $1 $2 $3 $4 $W/$5.f32; }
