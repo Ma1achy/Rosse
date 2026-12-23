@@ -227,11 +227,11 @@ export class Patch {
           const N = RIDGE_AXES[k]!, x = (p[0] * N[0] + p[1] * N[1] + p[2] * N[2] + (46000 * bendA * Math.cos(k * 2.1) + 5000 * bendB * Math.cos(k * 1.3 + 1) + 1500 * bendC * Math.sin(k * 1.7))) / l, area = smooth(-0.5, 0.15, noise(p[0] / 9e4 + k * 3.1, p[1] / 9e4, p[2] / 9e4, s + 450 + k)); if (area <= 0) continue;
           const i = Math.floor(x); let v = 0, st = 0, cov = 0;
           for (let j = i - 1; j <= i + 1; j++) {
-            const id = hash4(j, k, 3, s + 460); if ((id & 255) / 255 > 0.62) continue; const c = j + 0.5 + 0.5 * (((id >>> 8) & 255) / 255 - 0.5), wd = 0.1 + 0.2 * ((id >>> 16) & 255) / 255, t = Math.abs(x - c) / wd; if (t > 2.2) continue;
+            const id = hash4(j, k, 3, s + 460); if ((id & 255) / 255 > 0.88) continue; const c = j + 0.5 + 0.5 * (((id >>> 8) & 255) / 255 - 0.5), wd = 0.1 + 0.2 * ((id >>> 16) & 255) / 255, t = Math.abs(x - c) / wd; if (t > 2.2) continue;
             const run = smooth(-0.55, -0.1, noise(p[0] / (22 * l) + j * 0.77, p[1] / (22 * l), p[2] / (22 * l), s + 470 + k)); if (run <= 0) continue;
-            const H = 0.13 * wd * l * (0.6 + 0.8 * (id >>> 24) / 255); v += run * H * twin(t); cov = Math.max(cov, run * smooth(1.4, 0.7, t)); st = Math.max(st, run * smooth(1.7, 0.4, t) * ((id >>> 12) & 15) / 15);
+            const H = 0.21 * wd * l * (0.6 + 0.8 * (id >>> 24) / 255); v += run * H * twin(t); cov = Math.max(cov, run * smooth(1.4, 0.7, t)); st = Math.max(st, run * smooth(1.7, 0.4, t) * ((id >>> 12) & 15) / 15);
           }
-          h = mix(h, m[F.h]! + 0.45 * (h - m[F.h]!), cov * area * r) + v * area * r; stain = Math.max(stain * (1 - 0.35 * cov * area * r), 0.55 * st * area * r + 0.1 * area * (1 - r));
+          h = mix(h, m[F.h]! + 0.45 * (h - m[F.h]!), cov * area * r) + v * area * r; stain = Math.max(stain * (1 - 0.35 * cov * area * r), 0.75 * st * area * r + 0.14 * area * (1 - r));
         }
         const wob = [1, 0.35, 0.12].map((q, i) => q * slow(3e5 * q, 400 + i));
         for (const a of this.arcs) {
@@ -243,7 +243,7 @@ export class Patch {
           const v = shown(a.w * 2, texel) * taper, old = m[F.h]!, over = v * smooth(1.5, 0.8, t);
           const along = 1 + 0.18 * noise(u / a.w * 0.7, t * 1.5, a.age * 9, s + 480) * shown(a.w * 0.8, texel);
           h = mix(h, old + 0.3 * (h - old), over) + v * a.H * twin(t * 0.95) * along;
-          stain = Math.max(stain * (1 - over * 0.4), taper * Math.min(1, a.w * 3 / texel) * (0.35 + 0.65 * a.tint) * (0.75 * smooth(3.2, 0.9, t) + 0.25 * smooth(7, 2, t)) * (0.75 + 0.25 * slow(9000, 483))); band = Math.max(band * (1 - over), over * (a.tint < 0.25 ? 1 : 0));
+          stain = Math.max(stain * (1 - over * 0.4), taper * Math.min(1, a.w * 3 / texel) * (0.55 + 0.45 * a.tint) * (0.75 * smooth(3.2, 0.9, t) + 0.25 * smooth(7, 2, t)) * (0.75 + 0.25 * slow(9000, 483))); band = Math.max(band * (1 - over), over * (a.tint < 0.25 ? 1 : 0));
         }
         if (chaos > 0) {
           // broken ground: angular plates of the old plains, tilted and turned, in rubble that froze again

@@ -71,7 +71,7 @@ export function rivers(s: Site, S: Solver, wmin: number, wmax: number): void {
         const m = N.length, vx = new Float64Array(m), vy = new Float64Array(m); let run = 0;
         for (let i = 1; i < m - 1; i++) {
           const a = N[Math.max(0, i - 1)]!, b = N[i]!, c = N[Math.min(m - 1, i + 1)]!, ax = b[0]! - a[0]!, ay = b[1]! - a[1]!, cx = c[0]! - b[0]!, cy = c[1]! - b[1]!, la = Math.sqrt(ax * ax + ay * ay) + 1e-9, lc = Math.sqrt(cx * cx + cy * cy) + 1e-9, cr = clamp((ax * cy - ay * cx) / (la * lc) * 2 / (la + lc) * (b[3]! / step), -0.7, 0.7), keep = dexp(-la * step / (memory * 2 * b[3]!)); run = run * keep + cr * (1 - keep);
-          const push = 2.5 * run - cr, tx = (cx + ax) / (la + lc), ty = (cy + ay) / (la + lc), flat = 1 / (1 + (Math.abs(a[2]! - c[2]!) / ((la + lc) * step) / 0.0025) ** 2), X = clamp(Math.round(b[0]!), 0, W - 1), Y = clamp(Math.round(b[1]!), 0, H - 1), bank = Math.max(0, h[Y * W + X]! - b[2]!), hold = Math.min(1, Math.min(i, m - 1 - i) / 12) * Math.min(1, Math.min(X, Y, W - 1 - X, H - 1 - Y) / 14), k = -0.34 * push * (b[3]! / step) * flat * hold / (1 + bank / 14); vx[i] = -ty * k; vy[i] = tx * k;
+          const push = 2.5 * run - cr, tx = (cx + ax) / (la + lc), ty = (cy + ay) / (la + lc), flat = 1 / (1 + (Math.abs(a[2]! - c[2]!) / ((la + lc) * step) / 0.0025) ** 2), X = clamp(Math.round(b[0]!), 0, W - 1), Y = clamp(Math.round(b[1]!), 0, H - 1), bank = Math.max(0, h[Y * W + X]! - b[2]!), hold = Math.min(1, Math.min(i, m - 1 - i) / 12) * Math.min(1, Math.min(X, Y, W - 1 - X, H - 1 - Y) / 14), k = -0.34 * push * (b[3]! / step) * flat * hold / (1 + bank / 35); vx[i] = -ty * k; vy[i] = tx * k;
         }
         for (let i = 1; i < m - 1; i++) { const p = N[i]!; N[i] = [p[0]! + vx[i]! + (t < 3 ? 0.12 * (hash4(i, t, m, s.seed) / 4294967296 - 0.5) : 0), p[1]! + vy[i]! + (t < 3 ? 0.12 * (hash4(i, t, m, s.seed + 1) / 4294967296 - 0.5) : 0), p[2]!, p[3]!]; }
         // keep the spacing; cut necks that touch
@@ -127,6 +127,16 @@ export function deltas(s: Site, S: Solver, share: number, amin: number): void {
 export function shelf(s: Site): void {
   const { W, H, h } = s; let sea = false; for (let i = 0; i < h.length; i += 7) if (h[i]! <= 0) { sea = true; break; } if (!sea) return;
   const d = distance(i => h[i]! > 0, W, H, s.dx, s.dy); for (let i = 0; i < h.length; i++) if (h[i]! < 0) h[i] = Math.max(h[i]!, -(0.6 + 0.02 * Math.min(d[i]!, 500) + 0.0035 * d[i]!) * Math.max(0.3, 1 + 0.3 * noise(i % W / 11, (i / W | 0) / 11, 0.5, s.seed + 12)));
+}
+/** Rivers saw through small dams: from every hollow the way out is lowered until water runs, and its sides fall back.
+ *  `keep` (0..1) marks ground young enough, or dry enough, to hold its hollows. */
+export function breach(s: Site, S: Solver, keep: (i: number) => number): void {
+  const { W, H, h } = s, n = h.length, cut = new Float64Array(n).fill(1e16), off = S.net.off; let any = false;
+  for (let k = S.count - 1; k >= 0; k--) {
+    const i = S.order[k]!; if (S.f.fix[i]) continue; const deep = S.fill[i]! - h[i]!; if (deep < 0.05 || deep > 260) continue; let low = true; for (let q = 0; q < 8; q++) if (h[i + off[q]!]! < h[i]!) { low = false; break; } if (!low || keep(i) > 0.5) continue;
+    let z = h[i]!, r = S.rec[i]!, g = 0; while (g++ < 20000 && !S.f.fix[r] && h[r]! >= z) { z -= 1e-4; h[r] = z; cut[r] = z; any = true; r = S.rec[r]!; } if (S.f.fix[r] && h[r]! > z) { /* the outlet itself stands higher: back up to it */ }
+  }
+  if (!any) return; const st = Math.sqrt(s.cell), e = envelope(cut, W, H, 0.35 / (5 * st), s.dx, s.dy); for (let i = 0; i < n; i++) if (!S.f.fix[i] && e[i]! < h[i]!) h[i] = e[i]!;
 }
 /** Standing water where the solved ground still has hollows. Dry climates leave a salt flat instead. */
 export function lakes(s: Site, S: Solver, wet: (i: number) => number): void {

@@ -6,7 +6,7 @@ import { type World, prepare } from '../planet-surfaces/worlds.ts';
 import { M, Solver, regular, type Net } from './solve.ts';
 import { CYCLE, column, fold } from './beds.ts';
 import { dexp, dpow } from './det.ts';
-import { type Site, envelope, deltas, glaciers, lakes, rivers, shelf } from './shape.ts';
+import { type Site, breach, envelope, deltas, glaciers, lakes, rivers, shelf } from './shape.ts';
 
 /** The sea stood lower while the rivers cut, then rose: valleys near the coast are drowned. m; 120 m on Earth, but silt has filled most. */
 export const LOW = -35;
@@ -19,6 +19,8 @@ export interface Map2 {
   h: Float32Array; A: Float32Array; rec: Int32Array; U: Float32Array; water: Float32Array; soil: Float32Array; ice: Float32Array; fresh: Float32Array; seconds: number;
 }
 const BLANK = (): Inputs => ({ base: 0, ksn: 0, strain: 0, along: 0, run: 1, T: 288, crystal: 0, arid: 0 });
+
+const KEYS = Object.keys(BLANK()) as (keyof Inputs)[];
 
 /** Uplift structure inside a belt: thrust sheets side by side, cut into blocks. Mean about 1. */
 export function structure(p: V3, q: Inputs, seed: number, dx: number): number {
@@ -41,14 +43,21 @@ export function blur(a: Float64Array, w: number, r: number): Float64Array {
   let s = a; for (let q = 0; q < 2; q++) for (let ax = 0; ax < 2; ax++) { const t = new Float64Array(a.length), st = ax ? w : 1, so = ax ? 1 : w; for (let o = 0; o < w; o++) { let v = 0; const b = o * so; for (let i = -r; i <= r; i++) v += s[b + clamp(i, 0, w - 1) * st]!; for (let i = 0; i < w; i++) { t[b + i * st] = v / (2 * r + 1); v += s[b + Math.min(w - 1, i + r + 1) * st]! - s[b + Math.max(0, i - r) * st]!; } } s = t; }
   return s;
 }
+/** Milliseconds spent, by stage; filled as maps are made. */
+export const stage: Record<string, number> = {};
+let clock = 0; const tick = (k: string) => { const t = performance.now(); if (k) stage[k] = (stage[k] ?? 0) + t - clock; clock = t; };
 export class Land {
   keep = 45; s: Source; maps = new Map<string, Map2>(); globe: Globe; log: (t: string) => void;
   store: Keep | null;
   constructor(s: Source, N = 384, log: (t: string) => void = () => {}, store: Keep | null = null) { this.s = s; this.log = log; this.store = store; this.globe = new Globe(s, N, log, store); }
 
-  private last: Inputs = BLANK(); private at: V3 = [9, 9, 9];
-  /** Inputs at a place; the last answer serves again within 400 m. */
-  inputs(d: V3): Inputs { const a = this.at; if (Math.abs(a[0] - d[0]) + Math.abs(a[1] - d[1]) + Math.abs(a[2] - d[2]) > 400 / this.s.R) { this.s.at(d, this.last); this.at = [d[0], d[1], d[2]]; } return this.last; }
+  private nodes = new Map<number, Inputs>(); private out: Inputs = BLANK();
+  /** Inputs at a place, linear between nodes about 1.5 km apart. The answer is overwritten by the next call. */
+  inputs(d: V3): Inputs {
+    const K = Math.max(8, Math.round(this.s.R / 1500)), f = sector(d), x = (su + 1) * K, y = (sv + 1) * K, i = Math.floor(x), j = Math.floor(y), p = x - i, q = y - j, o = this.out, R = this.s.R;
+    const node = (a: number, b: number): Inputs => { const k = ((b * 65536 + a) * 8) + f; let n = this.nodes.get(k); if (!n) { n = BLANK(); let u = a / K - 1, v = b / K - 1; const r = u * u + v * v; if (r > 0.97) { const z = Math.sqrt(0.97 / r); u *= z; v *= z; } this.s.at(fromSector(f, u, v), n); if (this.nodes.size > 60000) this.nodes.clear(); this.nodes.set(k, n); } return n; };
+    const A = node(i, j), B = node(i + 1, j), C = node(i, j + 1), D = node(i + 1, j + 1); void R; for (const k of KEYS) o[k] = (A[k] * (1 - p) + B[k] * p) * (1 - q) + (C[k] * (1 - p) + D[k] * p) * q; return o;
+  }
 
   map(L: number, f: number, i: number, j: number): Map2 {
     const k = `${L}-${f}-${i}-${j}`; let m = this.maps.get(k); if (m) return m;
@@ -62,6 +71,7 @@ export class Land {
     const mid = dir(n / 2, n / 2), ex = dir(n / 2 + 1, n / 2), ey = dir(n / 2, n / 2 + 1), E: V3 = [(ex[0] - mid[0]) * R, (ex[1] - mid[1]) * R, (ex[2] - mid[2]) * R], Y: V3 = [(ey[0] - mid[0]) * R, (ey[1] - mid[1]) * R, (ey[2] - mid[2]) * R];
     const metric = (a: number, b: number) => len([E[0] * a + Y[0] * b, E[1] * a + Y[1] * b, E[2] * a + Y[2] * b]), cr = cross(E, Y), cell = len(cr), dx = Math.sqrt(cell);
     const parent = L > LEVELS[0]! ? this.map(L - 3, f, i >> 3, j >> 3) : null;
+    tick('');
     // smooth inputs on a coarse grid
     const G = 16, m = n / G + 1, inp: Inputs[] = []; for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const o = BLANK(); s.at(dir(a * G, b * G), o); inp.push(o); }
     const o = BLANK(), keys = Object.keys(o) as (keyof Inputs)[], read = (x: number, y: number) => { const a = Math.min(x / G, m - 1.001), b = Math.min(y / G, m - 1.001), ia = a | 0, ib = b | 0, p = a - ia, q = b - ib, A = inp[ib * m + ia]!, B = inp[ib * m + ia + 1]!, C = inp[ib * m + m + ia]!, D = inp[ib * m + m + ia + 1]!; for (const k of keys) o[k] = (A[k] * (1 - p) + B[k] * p) * (1 - q) + (C[k] * (1 - p) + D[k] * p) * q; };
@@ -77,7 +87,7 @@ export class Land {
       const c = y * n + x, d = dir(x, y), p: V3 = [d[0] * R, d[1] * R, d[2] * R]; read(x, y); const h = from(x, y, d);
       h0[c] = h; U1[c] = o.ksn * structure(p, o, sd, dx); anyStrain = Math.max(anyStrain, o.strain);
       const l1 = 5 * dx, l2 = 14 * dx; K1[c] = dexp(0.45 * noise(p[0] / l1, p[1] / l1, p[2] / l1, sd + 60) + 0.35 * noise(p[0] / l2, p[1] / l2, p[2] / l2, sd + 61)); run1[c] = Math.max(o.run, 0.02) * cell;
-      kap1[c] = 15000 * mix(1, 0.12, o.arid) * smooth(262, 276, o.T - 0.0065 * h + 6) + 600; lim1[c] = mix(0.72, 1.05, sat(o.crystal + 0.5 * o.arid)) * (1 + 0.2 * noise(p[0] / l2, p[1] / l2, p[2] / l2, sd + 62) + 0.12 * noise(p[0] / l1, p[1] / l1, p[2] / l1, sd + 63));
+      kap1[c] = 15000 * mix(1, 0.04, o.arid) * smooth(262, 276, o.T - 0.0065 * h + 6) + 350; lim1[c] = mix(0.72, 1.05, sat(o.crystal + 0.5 * o.arid)) * (1 + 0.2 * noise(p[0] / l2, p[1] / l2, p[2] / l2, sd + 62) + 0.12 * noise(p[0] / l1, p[1] / l1, p[2] / l1, sd + 63));
       if (L > 6) { const past = -5.5 + s.cooling, warm = o.T - 273.15 - s.lapse * h, g = 1 - 0.75 * smooth(past + 4, past, warm); U1[c]! *= g; K1[c]! *= g; kap1[c]! *= g; }
       fold1[c] = fold(p, o.along, o.strain, sd); beds1[c] = 1 - o.crystal;
     }
@@ -99,6 +109,7 @@ export class Land {
       for (let b = Math.max(1, y0); b < Math.min(SIDE - 1, y0 + w); b++) for (let a = Math.max(1, x0); a < Math.min(SIDE - 1, x0 + w); a++) { const c = b * SIDE + a, r = P.rec[c]!; if (r !== c) link(X(c), Yy(c), X(r), Yy(r), P.h[c]!, P.h[r]!, P.A[c]!, P.U[c]!, P.A[c]! > many); }
     } else this.globe.feed(f, u0, v0, step, link);
     { const e = envelope(trunk, n, n, 0.004 / (8 * dx), metric(1, 0), metric(0, 1)), lowest = s.sea && L > 6 ? 0.2 : -1e9; for (let c = 0; c < N; c++) if (h0[c]! > (s.sea ? (L > 6 ? 0 : LOW) : -1e9) && e[c]! < h0[c]!) h0[c] = Math.max(e[c]!, lowest); }
+    tick('start');
     const col = column(sd), bedOn = smooth(200, 60, dx);
     const low = L <= 6 ? LOW : 0; let W = 0, h = h0, sol: Solver | null = null;
     // coarse to fine inside the map: long rivers settle on the small grids
@@ -126,13 +137,14 @@ export class Land {
       for (let k = 0; k < w; k++) for (const [c, i] of [[k, k + w], [(w - 1) * w + k, (w - 2) * w + k], [k * w, k * w + 1], [k * w + w - 1, k * w + w - 2]] as const) hh[c] = hh[i]!;
       last = hh; h = hh; W = w;
     }
+    tick('erosion');
     const S = sol!, water = new Float32Array(N), ice = new Float32Array(N), fresh = new Float32Array(N), site: Site = { W: n, H: n, dx: metric(1, 0), dy: metric(0, 1), cell, seed: sd + 300, h, place: c => dir(c % n, (c / n) | 0), T0: c => { read(c % n, (c / n) | 0); return o.T - 273.15; }, water, ice, fresh, lapse: s.lapse };
     if (s.sea) { S.base = 0.1; for (let c = 0; c < N; c++) if (h[c]! <= 0 && S.f.fix[c] !== 2) S.f.fix[c] = 1; }
     const again = () => { S.route(); S.gather(inflow, load); };
-    if (parent && L <= 9) { again(); glaciers(site, S, s.cooling); again(); for (let c = 0; c < N; c++) if (h[c]! > 0 && S.fill[c]! > h[c]! + 40) h[c] = S.fill[c]! - 40; }
+    if (parent && L <= 9) { again(); glaciers(site, S, s.cooling); tick('ice'); again(); for (let c = 0; c < N; c++) if (h[c]! > 0 && S.fill[c]! > h[c]! + 40) h[c] = S.fill[c]! - 40; }
     else if (L > 9) for (let c = 0; c < N; c++) { const x = (u0 + (c % n) * step - parent!.u0) / parent!.step, y = (v0 + ((c / n) | 0) * step - parent!.v0) / parent!.step, t = bilinear(parent!.ice, SIDE, x, y); if (t > 1) ice[c] = Math.max(0, bilinear(parent!.h, SIDE, x, y) + t - h[c]!); }
-    if (parent) { again(); rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.006, L === 6 ? 8e9 : 4e8); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); }
-    if (s.sea) shelf(site);
+    if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.006, L === 6 ? 8e9 : 4e8); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; }
+    tick('rivers and mouths'); if (s.sea) shelf(site); tick('shelf');
     const out: Map2 = { level: L, f, i, j, dx, n, step, u0, v0, h: Float32Array.from(h), A: Float32Array.from(S.A), rec: S.rec, U: Float32Array.from(S.Q, (x, c) => x / S.A[c]!), water, soil: new Float32Array(N), ice, fresh, seconds: 0 };
     out.seconds = (performance.now() - t0) / 1000; this.log(`map ${L} ${f} ${i} ${j}: ${dx.toFixed(1)} m, ${out.seconds.toFixed(1)} s`); return out;
   }

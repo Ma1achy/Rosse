@@ -28,12 +28,16 @@ const heatMap = (T0: number, T1: number, um: number) => (light: Float32Array, n:
   for (let p = 0; p < light.length / n; p++) { const L = light[p * n]!; if (L <= 0) continue; const T = 14387.77 / (um * Math.log1p(1.191043e8 / (um ** 5 * L))), x = Math.min(Math.max((T - T0) / (T1 - T0), 0), 0.9999) * 5, i = Math.floor(x), f = x - i; for (let j = 0; j < 3; j++) rgb[p * 3 + j] = ramp[i]![j]! * (1 - f) + ramp[i + 1]![j]! * f; }
 };
 export const SHEETS: Record<string, Sheet> = {
-  'land-river': { view: () => stand('earth', at(-92.0, 41.35), 7000, 60, -20, 50, 330, 24), note: '' },
+  'land-river': { view: () => stand('earth', at(175.93, -21.27), 3200, 128, -17, 50, 30, 26), pct: 0.9, note: '' },
+  'land-meanders': { view: () => stand('earth', at(143.0, 8.3), 9000, 250, -34, 50, 330, 30), pct: 0.9, note: '' },
+  'land-glacier': { view: () => stand('earth', at(-4.43, -37.395), 900, 309, -11, 55, 30, 28), note: '' },
   'land-coast': { view: () => stand('earth', at(-52.5, 4.1), 60000, 30, -38, 50, 290, 28), note: '' },
   'land-range': { view: () => stand('earth', at(-4.35, -37.3), 7000, 35, -16, 50, 300, 24), note: '' },
   'land-dunes': { view: () => { const u = erg(); return stand('earth', u, 190, 35, -9, 50, 285, 15); }, note: '' },
   'lava-field': { view: () => stand('lava', find('lava', m => (m[F.T]! > 1230 && m[F.T]! < 1290 && m[F.flood]! < 0.02 ? 1 : -2) - 2 * m[F.relief]!, 6000), 3.2, 160, -11, 58, 0, 0), pct: 0.97, note: '' },
   'land-delta': { view: () => stand('earth', at(-89.7, 42.35), 70000, 300, -52, 50, 200, 38), pct: 0.9, note: '' },
+  'ice-ridges': { view: () => stand('ice', chaosEdge(), 26e3, 250, -30, 50, 150, 13), note: '' },
+  'moon-mare': { view: () => stand('moon', shore(), 24e3, 200, -16, 50, 110, 9), note: '' },
   'land-canyon': { view: () => stand('earth', at(101.2, 23.45), 4000, 25, -20, 50, 290, 26), note: '' },
   'earth-globe': { view: () => globe('earth', 22, 185, 32, { clouds: true }), note: '' },
   'mars-globe': { view: () => globe('mars', 2, 252, 62), note: '' },
