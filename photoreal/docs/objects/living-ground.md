@@ -196,7 +196,7 @@ Pictures of each round are in `rounds/` of the images branch.
 
 1. Leaves are perfect: no holes, spots, tears or half-dead twigs. Every leaf of a kind has the same outline.
 2. Roots enter the trunk with a hard seam. Branch forks have no collar or bark ridge.
-3. Open-grown broad trees have odd lone arms, and bare thin wood shows between tufts.
+3. Open-grown broad trees have odd lone arms, and bare thin wood shows between tufts. With one seed, unrelated kinds even grow the same arm: the seed must also take in the species.
 4. The autumn oak is too orange. Real ones are duller, browner and more mixed.
 5. Grass tufts stand on bare soil too cleanly. The turf between them is missing.
 6. Far crowns at 150 to 500 m look soft, like a slight blur, where real ones are crisp.
