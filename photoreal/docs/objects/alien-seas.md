@@ -155,7 +155,7 @@ COUNTED for a picture 3024 pixels wide (3024 x 1701; at 3024 x 1890 the same sha
 | 2 (close views) | walkers with faces like toy beetles; hammered skins; mint-green growths; swimmers gone from the frame | shields with plates and a skirt, no face; relief at three sizes; duller bone; motion counted from the picture's own moment |
 | 3 | bounce light in the cave ignored the roof; violet at depth; soda sea a green fog | bounce follows openness; dissolved matter takes the violet; clearer water |
 | 4 | living light grey and orange; purple too blue; moons lost in the day sky | the 1e-12 floor in the shared colour function; stronger green absorption; evening light |
-| 5 | rafts with clean scalloped rims; giant's paddles cut off square, mouth like a shuttlecock; beads for skin | fringes; rounded worn paddles, basket of plates; weaker cups |
+| 5 | the same swimmer in four seas; curtains hanging below the ice; dull cave; rafts with clean scalloped rims; giant's paddles cut off square, mouth like a shuttlecock; beads for skin | animals chosen by world and place; strings begun inside the ice; lamps and a denser garden; fringes; rounded worn paddles, basket of plates; weaker cups |
 
 One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a fractional power of it is not a number. One such point made rays run for ever, and drawing some 60 times slower. Shapes now drop such points and a test counts the work of a ray.
 
@@ -169,12 +169,12 @@ One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a
 - **Stalk forest:** leaves are all clean and whole, none torn, spotted or overgrown.
 - **Rafts:** the underside is dim and plain; roots kink in straight pieces close by.
 - **Twilight slope:** baskets and fans all stand well apart, each a specimen; no crowding, nothing broken or lying down.
-- **Cave garden:** far walls are soft and even; the shaft of light is weaker than photographs of such places show.
+- **Cave garden:** the far half falls into even dark; the shaft of light is weaker than photographs of such places show; roots crowd the roof more than anything grows on the walls.
 - **Brine lake:** the mirror is faint, and the shore lacks the sharp dark line of real ones; tubes are too alike in height.
 - **Vent city:** the front thicket is one kind at one height, and black where the lamps miss; the right-hand tower's shelf is a plain slab; pale crust on the towers is too clean.
 - **Giant:** its outline is good; its skin has no detail when a clip brings it near.
 - **Open dark:** lamps of the meadow are round dots of nearly one size far off; the diver's light has no beam.
-- **Ice roof:** strings and straps are stiff; the roof lacks fine crystals close by.
+- **Ice roof:** strings and straps are stiff and meet the ice on a clean line, with no holdfast or shade where they enter, so at first look some seem to hang from nothing; the roof lacks fine crystals close by.
 - **Soda sea:** the dullest picture: haze hides the towers' form, and turf on them is too thin to see.
 - **Purple sea:** colour is right for the pigments given but close to a filter; little else in it says "no oxygen".
 - **Red dwarf's sea:** light is greener and less strange than expected, since water takes the red whatever the star.
@@ -186,7 +186,7 @@ One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a
 2. Hand cover from the last solids to the floor's share by a law, and blooms to the orbit colour.
 3. Slow sway: stalks and tufts stand still in clips; only swimmers, light and water move.
 4. Shadows of living light. Today it passes through bodies.
-5. The same views in near infrared and thermal infrared. Tissue is known only between the pigment bands given; no measured value exists for imagined life, so the interface must say so.
+5. More bands. Two places were drawn in near infrared (`bands/`); under water thermal infrared shows only the water against the lens. Tissue is known only between the pigment bands given; no measured value exists for imagined life, so the interface must say so.
 
 ## 11. Sources
 
