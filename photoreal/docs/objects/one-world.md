@@ -1,6 +1,6 @@
 # One world: stand on a planet, see a nebula, fly to it
 
-23 Dec 2026. Code: `photoreal/tools/objects/one-world/`. Pictures and clip: branch `cloud/one-world-images`. Read `nested-frames.md`, `planet-surfaces.md` and `planet-land.md` first.
+23 Dec 2026. Code: `photoreal/tools/objects/one-world/`. Pictures and clip: branch `cloud/one-world-images`. **Part B, at the end, is the second pass: land, sea, air and weather joined in one march.** Read `nested-frames.md`, `planet-surfaces.md` and `planet-land.md` first.
 
 **Labels.** READ: full text opened. ABSTRACT: search text of the paper or its record. SECONDHAND: quoted by another source. DERIVED: our arithmetic or a measurement of our own code. PRIOR: from memory. OURS: our choice. **This session could search the web but every paper site refused to open, so nothing is READ.** ABSTRACT numbers need one look at the paper before they are frozen.
 
@@ -138,3 +138,197 @@ CPU time of this reference, 4 cores: sky at 800 x 500 rays 25 to 60 s; ground 16
 ## 9. Downloads to ask for
 
 Open access to arxiv.org, diglib.eg.org, aanda.org, apod.nasa.gov and eso.org, to read the papers above and to set pictures beside photographs.
+
+---
+
+# Part B. One world joined: land, sea, air and weather in one march
+
+23 Dec 2026, job `one-world-2`. Code: `photoreal/tools/objects/one-world/world/` (start with its README). Pictures and flight: branch `cloud/one-world-2-images`. Labels as in part A; **SEARCH**: read only as a search summary. Part A's journey to the stars is unchanged; its stand-ins for ground, air, cloud and sea are replaced here, but `journey.ts` has not been moved over yet.
+
+## B1. In short
+
+- Every part now answers to one record and one light. Planet-air's tables light the land, the sea, the clouds, the fog and the haze. One map says how much cloud stands toward the star, and one says how high the mountains' shadow reaches; all of them ask both.
+- No part was rewritten. The land parts are asked for pages, the sea part for each sample the camera sees, the cloud part for its density at a point. The march itself is new, about 100 dense lines.
+- The land speaks to the weather: air pushed up a slope is damper, so cumulus stands on the windward side; cold air pools in valleys and fogs.
+- From orbit to 300 m nothing is swapped: the same pages, cloud field, sun and march make every frame.
+- Joining exposed faults no part could see alone (B5). Some were mine; the others are listed for their owners (B6).
+
+## B2. The shared record
+
+`record.ts` and `src/record.rs` read the same `key=value` file; the march hands the merged record to the other programs, so no two can differ.
+
+| Shared thing | Rule | Before |
+|---|---|---|
+| Radius | `R` in the record; the march refuses an air of another radius | clouds 6371 km fixed, land its own |
+| Units | metres, seconds, W m-2 sr-1 um-1 at planet-air's 16 wavelengths; pictures in cd/m2. The cloud field alone is asked in km | clouds 10 wavelengths, sea and terrain RGB, land 10 others |
+| Axes | body frame, +z the spin axis, longitude from +x; places in metres east and north of the site, equal distances outward | the sea had its own axes |
+| Sun, moon | height and bearing at the site; a moon is a second, fainter star that all is asked for again | per view |
+| Wind | the simulated wind at 10 m; a sea breeze and a squall line may be added, since the grid is 200 km. Sea and clouds read the same | sea: a set wind |
+| Coast | `shore.ts`: signed distance, depth, sand or rock | a straight test beach; 160 m deep at the shore |
+| Exposure | `whiteCard` of `terrain/exposure.ts`, for the ground the camera looks at, moving toward full sunlight with height; film of planet-air | four rules |
+
+## B3. How it goes together
+
+1. **Pages** (`bake.ts`). Squares of 2048 texels about a place, texels halving from 6 km to 0.76 m (Mars: to 2 cm). Each texel holds height, reflectance at 16 wavelengths, slope spread, fresh water, wood, sand. Height and colour come from planet-surfaces and planet-land; crowns, stones, tufts and rock beds from terrain-shared; the shore from `shore.ts`.
+2. **Weather.** `Says`, a hook of two calls added to planet-clouds. `lift`: humidity grows by exp(dz / 1.8 km) for air raised by dz (DERIVED from the dry rate and Clausius-Clapeyron at 280 K); dz is the ground here less the ground 8, 18 and 36 km upwind. `seat`: bases follow half the ground's height.
+3. **Light.** Shadow-top maps for both edges of the star, seven to nine squares, each fed at its edge by the next coarser. Cloud depth toward the star for each ground point at 15 heights along its own ray: exact for a round planet, so it holds at sunset. Sky seen by ground and water: 128 x 32 rays of the same march, clouds and all.
+4. **March.** Air by nodes, cloud by planet-clouds' own stepping and two-depth light, rain and fog as further media. Light is kept as a function of distance, so nine samples of land share three rays, and in motion four pixels share one.
+5. **Surfaces.** Land: sunlight past mountain and cloud, sky light by facing, light sent back by the ground around. Water: planet-ocean's slopes and foam under the drawn sky, glitter, bed seen through the water.
+
+## B4. How it was judged
+
+Photograph sites, NASA and paper hosts all refused; only search summaries could be read. So pictures were judged against LOOK.md, against measured numbers, and against memory of photographs. **The side-by-side with real photographs is still owed.**
+
+Numbers taken from search (SEARCH): valley fog holds 0.2 to 0.4 g of water per cubic metre at its core (Strzyzow valley study 2023, and work cited there), so the fog here was thickened from a sight of 250 m to 150 m. Oxygen-poor seas with iron rust in them were probably green, bluish green under a Rayleigh sky (Matsuo and others 2025), which is the young world's sea.
+
+## B5. Faults the joining exposed
+
+| Fault | Seen as | Cause | Done |
+|---|---|---|---|
+| Unshaded ground got half its sunlight | nothing: only a test showed it | the softening of the shadow map straddled the surface | fixed here. `planet-air/src/land.rs`, a stand-in, has the same form (about a quarter of the light left at 1 m) |
+| Combed lines on a storm's face | streaks toward the sun | every ray of the cloud map had its own random offset | one offset for all, finer steps, 3 x 3 blur |
+| Plumb curtains in the sky over the range | pale vertical stripes | lifted water was handed to planet-clouds, which reads it as a deep front and draws its sheet as upright columns | hills now speak by humidity alone |
+| Surf as contour lines | even white rings round every bay | crests followed distance to the shore | a swell with a direction, shelter behind land, crests that rise and die along the shore |
+| A line in the sea 6 km out | step in depth | depth profile ended there | blended |
+| Dead calm sea on a summer evening | glass | a 200 km grid has no sea breeze | breeze in the record (OURS) |
+| The sea drained away with the newest land maps | lagoons and mud where the bay was | planet-land's v20 maps: glacier ice filled everything below sea level up to 0 m (a list that starts at 0), and every hollow a little | mended; planet-land found and mended the same in its v21, which is merged here. Our test for it stays |
+| Legs under the edge of cumulus | one small cloud on stilts | bases were lifted over land only where a column held cloud, so a base jumped between neighbours | empty columns are lifted too |
+| Ground of the first young-world site lay inland | no sea within 200 km | that site was chosen on the old globe map; land maps have changed since | home coast used instead |
+
+## B6. What each part should take over
+
+**planet-clouds**
+1. Keep the hook `Says` (`clouds.rs`): `lift` before `column`, `seat` after.
+2. Thick ice (depth over 4) and the smooth deep front are upright columns when seen from the side. They need slant or structure in height.
+3. `cloud_to_star` here and the new `sunvol.rs` there do one job. Keep one. Along-ray storage stays exact at a star 5 degrees high; theirs has more levels.
+4. Lumps on tall towers repeat at the size of the billow block.
+5. A page costs about 0.15 ms a column on one core: 1.5 to 5 minutes a weather on four. It is the slowest part of a new place.
+6. Squall lines and sea breezes are added by hand in the record; the climate stage could make them where land, sea and heat allow.
+
+**planet-land, planet-surfaces**
+0. The pictures were made on v20 maps with the ice mend; v21 was merged after them: baked again, the coast keeps its place (0.2 % of the cells of a 25 km square change between land and sea at 12 m, height differs by up to some 14 m in one cell of a hundred, on slopes). One small thing remains there: over land without ice a skin of up to a few metres can still fill small hollows (`land.ts`, ice depth is smoothed ground less ground; ours was multiplied by smooth(0.5, 6, coarse ice)).
+0b. Part A's test of its mountain asks that the summit seen by a walker lies within 150 m of the one seen from a plane. On v20 maps the ridge's highest point moves 618 m between texels of 75 and 12 m, to a top 3 m lower, and the old top loses 120 m. **This test fails and was left failing.**
+1. Near the shore the sea floor should be `shore.ts`'s: the maps drop to some 160 m within a cell or two.
+2. `ahead` now takes a `World`. The cache folder is named by the world's name; two seeds with one name would share it (`record.ts` renames).
+3. Bare rock is too pale and warm (limestone 0.32 at 0.55 micron, no weathering). A coat of 0.13 grey is laid over it here.
+4. `Scene` asks for the ground at its eye when made, which solves fine maps even for a globe.
+5. Deltas appear as bare land on 390 m maps and as channels from 97 m on: from high up the coast changes a little on the way down.
+
+**terrain-shared**: at full density every crown stands: thinned to 0.8 here, with stands of differing tone. Steep rock (`faceOut`) is laid into the pages as height; true overhangs need the solid itself.
+
+**planet-ocean**: `surf` wants a curved coast, direction and shelter as its own inputs (`sea.ts` works round it). From 130 m up the waves are slopes only; the crests do not hide each other.
+
+**planet-wind**: a sea breeze near coasts without a hand-made page; note that its maps start at longitude 0, planet-clouds' at 180 W.
+
+**planet-air**: four bands (its section 5) instead of 16 would cut the march's arithmetic by about three; `airs.py` adds the young world's record.
+
+## B7. Rounds
+
+| Round | Worst faults seen | Changed |
+|---|---|---|
+| 1 | coast in milk: haze far too thick for the light; surf like contour lines; land from orbit flat | planet-air's haze as recorded; swell with a direction and shelter; more page levels |
+| 2 | storm face combed toward the sun; pale curtains over the range; fog a grey lid | one offset for the cloud map; hills speak by humidity; fog thickened to measured water |
+| 3 | cloud over land stippled; line in the sea 6 km out; Mars-like ground a black slab; night too bright, sea without moon glitter | several marches a pixel where there is cloud; depth blended; exposure for the ground looked at; moon as a second star |
+| 4 | exposure jumped between the ground's rule and the orbit's; young world a copy of home in brown | rule moves with height; gullies on bare ground, black sand, green sea |
+| 5 | with the parts' newest versions the sea vanished; one cloud on legs; a kink in the surf; Mars-like sky burnt out | ice mend; empty columns lifted; crests ignore corners far out; graduated filter, stated |
+
+It got worse once, in round 5, and only because the parts were fetched again: no test of the land showed it then, one picture did. It has a test now.
+
+Against LOOK.md's list: one air and one sun in every picture, checked by tests; no hard edge between haze and sky; no swap between orbit and ground. What fails the list is in B10.
+
+## B8. Tests and the flight
+
+| Suite | Result |
+|---|---|
+| `one-world/world`: `cargo test --release` | 9 of 9: the drawn sky sheds the light the air part promises; haze joins sea and sky without a line; a mountain shades as far as it should; the shared cloud map agrees with marching; cloud dims what lies under it; air rises to windward; pages cross over without a step; exposure runs smoothly from orbit to ground; the camera's curve |
+| `one-world/world/tests/coast.test.ts` | 4 of 4 |
+| planet-clouds with our hook | 18 of 18 |
+| planet-land, with a new test (no ice on the sea floor), and planet-surfaces | 26 of 26, 29 of 29 |
+| planet-ocean, planet-wind, terrain | 11, 8 and 12, all pass |
+| Part A, `one-world/tests/world.test.ts` | **13 of 14.** The summit test fails on the v20 land maps (B6); not run again on v21 |
+
+**The flight:** 360 frames, 1280 x 720, 24 a second, from 6000 km to 300 m, one march for each two by two pixels. `watch.py` compares every frame with the mean of its two neighbours on the light itself, before exposure, in 16 x 9 tiles; all 360 frames were also looked at on contact sheets, and the worst ones side by side at half size.
+
+| | Measured |
+|---|---|
+| Whole picture, frame to frame | median 0.010 stops, largest 0.035 (frame 263, passing the high cloud) |
+| A tile against its neighbours in time | median 0.003 stops, 99 % under 0.087, largest 1.13 |
+| Frames above 0.5 stops | 9 frames: clouds leaving at the lower edge (299 to 312), the skimmed cloud (320), the wooded headland coming in at the corner (339) |
+| Seams between page levels, pops of land or cloud | none found |
+
+Two faults were found this way. The first version turned a full circle between 9 and 12 s, because the heading went from 6 to 352 degrees the long way; the program now takes the short way. The second remains: at frame 320 the camera skims a cumulus, and for one frame its rim is a straight upright pane.
+
+## B9. Cost at 3024 x 1890
+
+5.72 million pixels. **Operation counts from this reference, one march a pixel; nothing was timed on a graphics card.** The reference itself, on 4 cores at 1600 x 900 with up to three marches a pixel, takes 1 to 13 minutes a picture.
+
+| View, 640 x 360, one march a pixel (counted) | Land ray steps | March steps | of these in cloud | Air nodes | Cloud column reads |
+|---|---|---|---|---|---|
+| Orbit, 400 km | 5 | 86 | 6 | 50 | 45 |
+| 10 km | 16 | 176 | 34 | 55 | 207 |
+| Coast, 300 m | 26 | 109 | 12 | 34 | 73 |
+| Valley with fog | 15 | 38 | 5 | 30 | 0 |
+| Storm | 33 | 240 | 92 | 43 | 536 |
+| Mars-like, standing | 44 | 40 | 0 | 41 | 0 |
+
+In the table below the work is that of the coast; the storm stands in brackets. "Shared" assumes the list under it: marches at half size each way with a quarter of the rays a frame, so 0.36 million rays. All its totals are DERIVED.
+
+| Part | What a frame would do | Work a pixel, reference | A frame at full size | Shared or cached | With that, a frame | Memory |
+|---|---|---|---|---|---|---|
+| Land: finding the ground | march through height pages | 26 (33) height reads | 150 M (190 M) | start from last frame's depth, some 8 reads (PRIOR) | 46 M | land pages: 14 squares of 1024^2 x 12 B, 176 MB (the reference holds 1.4 GB) |
+| Land: colour and light | one pass | colour, normal, two maps, sky: about 12 reads | 41 M (60 % land) | sky light in the page | 41 M | in the pages |
+| Air and haze | in the one march | 34 (43) nodes x 16 wavelengths | 195 M nodes (246 M) | half rate, four bands | 12 M nodes (15 M) | tables 0.5 MB |
+| Cloud | in the one march | 73 (536) column reads, about 6 texture reads each | 2.5 G texture reads (18 G) | half rate | 0.16 G (1.15 G) | weather pages 110 MB (planet-clouds) |
+| Fog, rain | in the one march | a few steps more | in the above | same | same | none |
+| Cloud depth toward the star | compute, by slices | - | 1.3 M ground points x 15 heights = 20 M | a sixteenth a frame | 1.3 M points | 20 MB at 8 bits |
+| Mountain shadow tops, two edges | compute, by slices | - | 9 squares of 1024^2 x 2 = 19 M cells | 1 in 64 a frame | 0.3 M cells | 38 MB |
+| Sea | one pass, tiles made before | about 30 tile reads (planet-ocean) | 67 M for 39 % of the picture, 470 M flops of transforms | only bands a pixel can show | about 40 M | 42 MB |
+| Mirror and shade panorama | compute | - | 4096 rays x 110 steps | a quarter a frame | 0.1 M steps | 0.03 MB |
+| Glare, film, exposure | as the renderer does now | - | - | - | - | - |
+
+**What must be shared or kept for 60 frames a second on a laptop** (16.7 ms for everything, so some 10 ms for the planet):
+
+1. **One march for air, cloud, fog and rain,** at half size each way, a quarter of its rays each frame, the rest carried over from the last frames. Full rate for cloud is out of reach: planet-clouds' own estimate for the ground view is several times the budget (its section 13).
+2. **One map of cloud depth toward the star,** read by land, sea, fog, haze and the clouds themselves. Without it each of them would march to the star.
+3. **One shadow-top map of the land,** read by the same five. It changes only as the star moves.
+4. **Pages of land and weather made ahead by workers.** One page here is seconds of CPU; a fast descent needs the next ones asked for before they show.
+5. **Air tables in four bands,** made once a planet.
+6. **One small panorama of the drawn sky** a few times a second: the sea's far mirror, the light on shaded ground, the glow on cloud bases.
+7. **Sky light stored in the land page,** and land rays started from last frame's depth. planet-land finds a third of its reads left after that (DERIVED there).
+8. **Wave tiles for the sea,** and only the bands a pixel can show.
+
+Missed first: standing under a storm, then cloud from an aircraft, then ground at grazing angles. Orbit is likely safe.
+
+## B10. What still gives it away
+
+Judged from the pictures, worst first.
+
+1. **Nobody has held them beside photographs.** The network refused every picture source.
+2. Storm: soft upright drapery in the shaded middle of the towers, lumps of one size, no shelf cloud under the front.
+3. Surf: crests are still thin drawn lines, now broken and turned, but without bulk; from 300 m a crest does not hide what is behind it.
+4. Woods: crowns are bumps in a height map, too alike, without trunks or gaps of light at the edge.
+5. Slopes of rock beyond some 2 km are pale and soft like cloth; page texels are too coarse there.
+6. Young world: steep gullied ground breaks into needles and lace where a height map cannot overhang; the near ground is smooth like clay.
+7. Fair-weather cumulus are of similar size and evenly strewn, seen best from orbit.
+8. The Mars-like floor is short of small stones and ripples near the feet; mountains far off are plain shapes.
+9. Night: random stars, not the galaxy of part A; airglow is one even shell and too tidy.
+10. River mouths have no plume of mud; the delta's channels are clear water.
+11. Weather is frozen during the flight; only the sea moves.
+12. Set by hand: fog's depth, sea breeze, shear, squall line, height of swell.
+13. The coast changes a little between 390 m and 97 m maps on the way down.
+14. A cloud that touches the camera can show one straight edge (flight, frame 320).
+
+## B11. What must be built, next pass
+
+| Piece | Exists | Missing | Depends on |
+|---|---|---|---|
+| The one march in WGSL | `src/march.rs` | port; half rate with carry-over; four bands | page pools |
+| Page pool | `bake.ts`, `src/ground.rs` | worker that fills it ahead of the camera; height, colour, masks in 12 bytes | planet-land in a worker |
+| Star maps | `src/ground.rs` (shadow tops), `src/join.rs` (cloud depth) | compute passes, renewed in slices | pages |
+| Weather by coast and hill | `Says` | breeze, squall and fog from the climate stage | planet-clouds, planet-wind |
+| Sea mesh near the shore | slopes only | crests as geometry, breaking | planet-ocean |
+| Journey from the stars | part A's `journey.ts` | use this planet, its exposure rule and part A's sky at night | both |
+
+**Next pass:** photographs first; then towers, surf and crowns; then the journey of part A through this air.
+
+**Downloads to ask for:** commons.wikimedia.org and upload.wikimedia.org, eol.jsc.nasa.gov, images.nasa.gov, mars.nasa.gov, arxiv.org.

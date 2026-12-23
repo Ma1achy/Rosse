@@ -26,3 +26,5 @@ cargo build --release && cargo test --release && node --test tests/coast.test.ts
 target/release/world draw shots/coast.rec out=$W/coast.lin && python3 develop.py $W/coast.lin coast.png fov=62
 target/release/world film shots/film.rec out=$W/film; sh film.sh $W/film flight.mp4
 ```
+
+The Mars-like sunset is developed with `ev=-1.4 grad=0.3:0.68:3` (a graduated filter), the coast with `ev=-0.9`, the young world `ev=-0.3`, the storm `ev=-0.35`, the night `stars=1 ev=-2.1`. `watch.py FOLDER` looks for jumps in a flight. The bake needs some 20 GB of disk for a place, most of it planet-land's map cache.
