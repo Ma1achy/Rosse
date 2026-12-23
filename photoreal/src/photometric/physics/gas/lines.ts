@@ -88,6 +88,13 @@ export function lineFilterWeight(bandId: string, restUm: number, z = 0, vKms = 0
   return c.response === 'energy' ? t / (um * c.nuNorm) : t / c.lnNorm;
 }
 
+/** Photons a band collects from a flat f_nu source, relative between bands of one telescope: the integral of T d ln(lambda). */
+export function photonRate(bandId: string) {
+  const c = BANDS[bandId];
+  if (!c) throw new Error('No native curve for ' + bandId);
+  return c.lnNorm;
+}
+
 export function hasNativeCurve(bandId: string) {
   return bandId in BANDS;
 }

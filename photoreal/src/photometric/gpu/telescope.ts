@@ -120,6 +120,8 @@ export class TelescopePass {
   private rasterGroup?: GPUBindGroup;
   private count = 0;
   private layers = 0;
+  /** 1 when layer 0 is a fourth filter (telescope.wgsl ownLayer). */
+  private own = 0;
   private family = '';
   private kernelScale = 0;
   private readonly plans = new Map<string, TransferPlan>();
@@ -388,7 +390,7 @@ export class TelescopePass {
       camera.filterFracBandwidth,
       camera.seeingFwhmArcsec,
       wavelengths,
-      grid.supplements?.map(({ wavelengths, narrow }) => [wavelengths, narrow]),
+      grid.supplements?.map(({ wavelengths, narrow, own }) => [wavelengths, narrow, !!own]),
     ];
     // Live frames may trim the far wing and coarsen a smooth PSF. Keep
     // the exact plan of a still meanwhile, as for any change of scale.
@@ -455,6 +457,7 @@ export class TelescopePass {
       return buffer;
     };
     this.layers = grid.supplements?.length ?? 0;
+    this.own = Number(!!grid.supplements?.[0]?.own);
     const dummy = work('dummy', POINT_SOURCE_BYTES);
     // Stands in for a writable binding: a pass may not also read that buffer.
     const unused = work('unused', 16);
@@ -524,7 +527,7 @@ export class TelescopePass {
     const resident = new Map<number, { sums: GPUBuffer; blocks: Block[]; groups: Group[] }>();
     let firstLayer = true;
     for (let layer = 0; layer <= this.layers; layer++) {
-      const header = [width, height, 0, 0, 0, 0, n, 0, r, 0, 0, this.stride, layer, this.layers];
+      const header = [width, height, 0, 0, 0, 0, n, this.own, r, 0, 0, this.stride, layer, this.layers];
       if (plan.pinhole[layer]!.length)
         header.push(...new Int32Array(Float32Array.from(plan.pinhole[layer]!).buffer));
       // Separation must finish before depositing points.
@@ -903,7 +906,7 @@ export class TelescopePass {
     if (this.layers > 0) {
       const sepData = new Int32Array(((this.layers + 1) * sepStride) / 4);
       for (let layer = 0; layer <= this.layers; layer++) {
-        sepData.set([width, height, 0, 0, 0, 0, 64, 0, 0, 0, 0, this.stride, layer, this.layers], (layer * sepStride) / 4);
+        sepData.set([width, height, 0, 0, 0, 0, 64, this.own, 0, 0, 0, this.stride, layer, this.layers], (layer * sepStride) / 4);
       }
       uSep = allocate(sepData.byteLength, GPUBufferUsage.UNIFORM);
       device.queue.writeBuffer(uSep, 0, sepData);

@@ -23,7 +23,8 @@ struct AutoExposureUniform {
   // Photographic programs: times.xy is the lens body's exposure index range.
   times: array<vec4f, 2>,
   // Display levels for every program: x = black quantile, y = white
-  // quantile, z = white margin (white level / quantile level).
+  // quantile, z = white margin (white level / quantile level),
+  // w = luminance per unit of a fourth filter's light.
   tone: vec4f,
 }
 
@@ -45,8 +46,9 @@ fn metering_weight(pattern: u32, r2: f32) -> f32 {
 }
 
 // Add one block to the group's bins. `em` is its mean optical flux, with
-// pixels beyond the frame edge repeating the last one.
-fn meter_block(em: vec3f, cell: vec2u) {
+// pixels beyond the frame edge repeating the last one, `extra` that of a
+// fourth filter. It sets display levels, never the exposure.
+fn meter_block(em: vec3f, extra: f32, cell: vec2u) {
   let size = max(vec2u(obs.screen_cfg.xy),vec2u(1));
   let first = cell*4u+1u;
   if (any(first >= size) || !(u_ae.cfg0.x > 0.5)) { return; }
@@ -69,7 +71,7 @@ fn meter_block(em: vec3f, cell: vec2u) {
   let r = (vec2f(cell)*4.+2.5 - 0.5*scr) / max(0.5*scr.y, 1.0);
   let w_f = metering_weight(u32(round(u_ae.cfg0.y)), dot(r,r));
   // The display levels describe the whole frame, whatever the pattern.
-  let surface = dot(em,vec3f(.2126,.7152,.0722))/obs.flux_cfg.x;
+  let surface = (dot(em,vec3f(.2126,.7152,.0722))+u_ae.tone.w*extra)/obs.flux_cfg.x;
   let level = level_bin(surface);
   atomicAdd(&sh_bins[64u+level], 1u);
   if (u_ae.cfg0.x == 2. && u_ae.cfg0.y == 1. && level > 0u) {

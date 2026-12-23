@@ -13,13 +13,13 @@ import type { ObsState, SurveyPresetId } from '../photometric/types';
 import type { RendererSession } from '../session/renderer-session';
 
 // Visible broad bands approximate photopic RGB. Avoid the ACS near-IR
-// channel and the illustrative narrow-band hydrogen overlay.
+// channel and the narrow-band hydrogen filter.
 export function installIdeal(o:ObsState) {
   Object.assign(o,{
     cameraPreset:'ideal_space', surveyStretch:undefined, exposureProgram:'Auto', meteringMode:'matrix', tonemapMode:undefined, spikeMode:'clean',
     bandIds:[...hardware.human_eye],
     bandWavelengthsUm:[.62662,.533175,.470887], bandLabels:['625 nm','555 nm','475 nm'],
-    halphaNarrowbandWeight:0, autoExposure:false, presentMode:1, displayGainMult:1,
+    autoExposure:false, presentMode:1, displayGainMult:1,
     stackCount:undefined, apertureDiameterM:undefined, exposureTimeSec:undefined, iso:undefined,
   });
 }
@@ -113,7 +113,7 @@ function parts(film:boolean, direct=false, press=false):Part[] {
       add('Display','Colour','Encoded','display','presentMode','displayGainMult','displayGamut');
       return nodes;
     }
-    add('Processing',recorded,'Colour',detector,'halphaNarrowbandWeight');
+    add('Processing',recorded,'Colour',detector,'extraFilterStrength','extraFilterHueDeg');
     add('Display','Colour','Encoded','display','presentMode','autoExposure',
       'displayGainMult','tonemapMode','luptonQ','displayGamut','preferHdrDisplay');
   }

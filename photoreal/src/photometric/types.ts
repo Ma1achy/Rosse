@@ -320,8 +320,10 @@ export interface ObsState {
   dustStepsPerSlab?: number;
   /** Presentation Lupton brightness gain multiplier (default 1.0). */
   displayGainMult?: number;
-  /** Optional rest-frame narrowband H-alpha line weight blended into R. */
-  halphaNarrowbandWeight?: number;
+  /** Strength of the survey's fourth filter over its recipe (1 = the recipe, 0 = not observed). */
+  extraFilterStrength?: number;
+  /** Display hue of the fourth filter in degrees (absent = the recipe's). */
+  extraFilterHueDeg?: number;
   /** GPU false-colour shader inspection mode (0 = normal photometric). */
   shaderDebugMode?: ShaderDebugMode;
 

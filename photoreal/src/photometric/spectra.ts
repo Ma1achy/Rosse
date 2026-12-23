@@ -33,7 +33,7 @@ import type { DiffractionSpikeMode, ObsState, SurveyPresetId } from './types';
 import { caseBPerPhoton, lineRestUm } from './physics/gas/lines';
 import { bandGrainOptics, grainK, grainOptics, type BandOptics } from './physics/dust/grain';
 import { NEBULAR_LINES, continuumOverHa, nebularLines, nebularRestUm, stromgrenLogU } from './physics/gas/nebula';
-import { lineFilterWeight } from './physics/gas/lines';
+import { lineFilterWeight, photonRate } from './physics/gas/lines';
 import { params as gasParams } from './physics/data/params';
 
 interface BakedBandEntry {
@@ -113,6 +113,23 @@ export interface SurveyBandMixTerm {
   nebularDeltaOnly?: boolean;
 }
 
+/**
+ * A filter beside the three channels. It is observed like them (own table,
+ * extinction, PSF and noise) and coloured only at display, so its colour and
+ * strength never march again.
+ *
+ * A narrow filter is tuned to the galaxy's own line, as observers choose one
+ * (ACS ramp filter FR656N, or the redshifted set F657N, F665N, F673N of WFC3):
+ * the band's curve moves with the redshift. A fixed F658N loses H-alpha
+ * beyond z = 0.0085, well short of the default galaxy.
+ */
+export interface ExtraFilter {
+  bandId: string;
+  label: string;
+  /** Hue of the layer in linear display RGB: 0 red, 30 orange, 300 magenta. */
+  hueDeg: number;
+}
+
 export interface SurveyPresetConfig {
   id: BuiltinSurveyId;
   camera: import('./generated/config').PhysicalCameraPresetId;
@@ -120,7 +137,6 @@ export interface SurveyPresetConfig {
   stretch?: 'sdss_rgb';
   stackCount?: number;
   recipe?: string;
-  halphaBandId?: string;
   label: string;
   /** Canonical primary registry band IDs ordered [R=long, G=mid, B=short] (used directly in linear forward-model mode). */
   bandIds: [string, string, string];
@@ -134,8 +150,8 @@ export interface SurveyPresetConfig {
   luptonQ: number;
   /** Authentic instrument aperture diffraction spike geometry for this telescope. */
   defaultSpikeMode: DiffractionSpikeMode;
-  /** Optional rest-frame ACS F658N continuum-subtracted H-alpha line weight blended into R/G/B. */
-  halphaNarrowbandWeight?: number;
+  /** A fourth filter with a display colour of its own, e.g. a narrow band through H-alpha. */
+  extraFilter?: ExtraFilter;
   /**
    * Optional presentation-mode linear multi-band RGB channel mixing matrix (e.g. 5-band PHANGS-JWST
    * NIRCam+MIRI, six-band Roman WFI, or two-band GALEX synthetic green).
@@ -252,14 +268,51 @@ const LINE_SHARE = raw.grids.log10_z_solar.map(logZ => raw.grids.log10_age_yr.ma
   return NEBULAR_LINES.map(name => [nebularRestUm(name), l[name] * nebularRestUm(name) / (l.Ha * nebularRestUm('Ha'))] as const);
 }));
 
+// Lines by the zone of an ionised region they come from; everything else is hydrogen-like.
+const HIGH_ION = /^(OIII|NeIII|HeI)/, LOW_ION = /^(OII|OI|NII|SII)\d/;
+type NebularGroup = 'high' | 'low' | 'none' | null;
+/** Set only inside nebularGroupLight: the lines nebularTable counts (null: all, with the continuum). */
+let nebularGroup: NebularGroup = null;
+const inGroup = NEBULAR_LINES.map(n => HIGH_ION.test(n) ? 'high' : LOW_ION.test(n) ? 'low' : 'mid');
+
+/**
+ * Band light per 1e6 Lsun r of young gas at log age 6.3 and solar metals: the high-ion lines, hydrogen with the
+ * nebular continuum, the low-ion lines, then the stars. One block of rows per band table: the display's, then each
+ * filter layer's, so every filter sees the same three zones. The three gas rows add up to the table the packets use.
+ */
+export function nebularGroupLight(obs: ObsState): Float32Array[] {
+  const film = obs.filmDevice && obs.filmDevice !== 'telescope';
+  const rowsOf = (group: NebularGroup) => {
+    nebularGroup = group;
+    try { return [compileBandLut(obs), ...(film ? [] : displaySupplements(obs))].map(t => youngLight(t.lut)); }
+    finally { nebularGroup = null; }
+  };
+  const all = rowsOf(null), none = rowsOf('none'), high = rowsOf('high'), low = rowsOf('low');
+  return all.map((table, i) => {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 3; c++) {
+      const h = high[i]!.gas[c]! - none[i]!.gas[c]!, l = low[i]!.gas[c]! - none[i]!.gas[c]!;
+      out[c] = h; out[4 + c] = table.gas[c]! - h - l; out[8 + c] = l; out[12 + c] = table.stars[c]!;
+    }
+    return out;
+  });
+}
+export const NEBULA_LOG_AGE = 6.3;
+/** Gas and star rows of a compiled band table at NEBULA_LOG_AGE and solar metals. */
+export function youngLight(lut: Float32Array) {
+  const at = (offset: number, c: number) => stellarGrid(NEBULA_LOG_AGE, 0, 0, SED_TABLE.grids.log10_z_solar.map((_, z) =>
+    SED_TABLE.grids.log10_age_yr.map((_a, a) => lut[4 * (offset + z * BAND_LUT_N_AGE + a) + c]!)));
+  return { stars: [0, 1, 2].map(c => at(BAND_LUT_HEADER_VEC4S, c)), gas: [0, 1, 2].map(c => at(BAND_LUT_HEADER_VEC4S + BAND_LUT_N_STAR, c)) };
+}
+
 function nebularTable(lineWeight: (restUm: number) => number, contWeights: Float64Array) {
   return LINE_SHARE.map((row, iz) => row.map((lines, ia) => {
     let cont = 0;
     const spec = NEB_CONT[iz]![ia]!;
     for (let l = 0; l < contWeights.length; l++) cont += spec[l]! * contWeights[l]!;
     let line = 0;
-    for (const [um, share] of lines) line += share * lineWeight(um);
-    return (raw.grids.log10_age_yr[ia]! <= NEB_MAX_LOG_AGE ? cont : 0) + (HA_E[iz]?.[ia] ?? 0) * line;
+    lines.forEach(([um, share], i) => { if (!nebularGroup || inGroup[i] === nebularGroup) line += share * lineWeight(um); });
+    return (!nebularGroup && raw.grids.log10_age_yr[ia]! <= NEB_MAX_LOG_AGE ? cont : 0) + (HA_E[iz]?.[ia] ?? 0) * line;
   }));
 }
 
@@ -421,22 +474,14 @@ export interface CompiledBandLut {
   lut: Float32Array<ArrayBuffer>;
   kExt: [number, number, number];
   displayWeightsRgb: [number, number, number];
+  /** Display colour of the fourth filter, per unit of its band-mean f_nu. */
+  extraRgb: [number, number, number] | null;
   displayGain: number;
   luptonQ: number;
 }
 
-// Only the explicit HST display supplement assigns F658N to an RGB
-// channel. Keep the line in red. Science taps integrate each filter.
-// Rest-frame line supplement only. The scrubber's 236 Å cell
-// dilutes Hα relative to ACS F658N. Subtract a local linear baseline
-// and convert the integrated blend to a photon-weighted flux density.
-// T(6563) / integral(T d ln lambda) from HST__ACS_WFC.F658N.csv.
-// Detector taps and custom filter observations retain the normal LUT.
-function displayLine(band: string, z: number) {
-  if (band !== 'hst.acs.f658n') return interpBandZ(band, z).sn;
-  return integratedBlend(.433927 / .0050488);
-}
-
+// The line light of a record in its coarse rest-frame spectral cell, above a
+// local linear baseline (Hα only: `nebularFraction` normalises it to Case B).
 function integratedBlend(scale: number) {
   const grid = SED_TABLE.scrubber.wavelength_um;
   const i = grid.findIndex(x => x >= .65);
@@ -446,26 +491,43 @@ function integratedBlend(scale: number) {
     factor * Math.max(0, v[i]! - .5 * (v[i - 1]! + v[i + 1]!))));
 }
 
-const NARROWBAND_DISPLAY = [1, 0, 0] as const;
+/** Linear RGB of a fully saturated hue, brightest channel 1. */
+export function hueRgb(deg: number): [number, number, number] {
+  const f = (n: number) => { const k = (n + deg / 60 + 6) % 6; return 1 - Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)];
+}
+
+/** The survey's fourth filter, if this observation takes it. Its strength is a display edit; at zero it is not observed. */
+export function extraFilter(obs: ObsState): ExtraFilter | undefined {
+  const film = obs.filmDevice && obs.filmDevice !== 'telescope';
+  if (obs.presentMode !== 1 || film || obs.cameraPreset === 'ideal_space' ||
+    obs.surveyPreset === 'custom_lambda' || obs.surveyPreset === 'custom_bands' || (obs.extraFilterStrength ?? 1) <= 0) return;
+  return SURVEY_PRESETS[obs.surveyPreset].extraFilter;
+}
 
 /**
  * The observation inputs the band tables depend on. Display parameters
  * (gain, stretch, exposure, tone) act after the detector and are not here, so
  * they never rebuild the tables or re-deposit the dust volume.
- * `halphaNarrowbandWeight` still adds the line to the red transport channel;
- * it leaves this key when F658N becomes its own filter.
+ * Of a fourth filter only its band is here, never its colour or strength.
  */
 export function transportKey(obs: ObsState): string {
   return [obs.filmDevice ?? '', obs.presentMode, obs.surveyPreset, obs.bandIds.join(','),
-    obs.bandWavelengthsUm.join(','), obs.distanceMpc, obs.redshiftZ, obs.halphaNarrowbandWeight ?? ''].join(':');
+    obs.bandWavelengthsUm.join(','), obs.distanceMpc, obs.redshiftZ, extraFilter(obs)?.bandId ?? ''].join(':');
 }
 
 /** Display-only stretch terms, evaluated every frame from the observation. */
 export function displayStretch(obs: ObsState) {
   const preset = obs.surveyPreset !== 'custom_lambda' && obs.surveyPreset !== 'custom_bands'
     ? SURVEY_PRESETS[obs.surveyPreset] : null;
+  const extra = extraFilter(obs);
+  const hue = extra && hueRgb(obs.extraFilterHueDeg ?? extra.hueDeg);
+  // The layers join as count images of equal exposure: a photon through the
+  // narrow filter shows as bright as one through the middle channel.
+  const gain = extra ? preset!.displayWeightsRgb[1] * photonRate(extra.bandId) / photonRate(preset!.bandIds[1]) : 0;
   return {
     displayWeightsRgb: preset ? preset.displayWeightsRgb : [0.88, 1.0, 1.18] as [number, number, number],
+    extraRgb: hue ? hue.map(x => x * gain * (obs.extraFilterStrength ?? 1)) as [number, number, number] : null,
     displayGain: (preset ? preset.displayGain : 0.44) * (obs.displayGainMult ?? 1.0),
     luptonQ: obs.luptonQ ?? (preset ? preset.luptonQ : 8.5),
   };
@@ -507,14 +569,6 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
 
   const stock = isDisplay && obs.filmDevice && obs.filmDevice !== 'telescope'
     ? filmDevice(obs.filmDevice).stock : undefined;
-  const halphaWeight = isDisplay && !stock
-    ? (obs.halphaNarrowbandWeight ?? preset?.halphaNarrowbandWeight ?? 0)
-    : 0;
-  const haSn =
-    halphaWeight > 0 && preset?.halphaBandId
-      ? displayLine(preset.halphaBandId, obs.redshiftZ)
-      : null;
-
   for (let c = 0; c < 3; c++) {
     const mixTerms = isDisplay && !stock && preset?.channelMix ? preset.channelMix[c] : null;
 
@@ -534,11 +588,10 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
       });
       kExt[c] = wNorm > 1e-8 ? kWeighted / wNorm : 1.0;
 
-      const haMult = NARROWBAND_DISPLAY[c]! * halphaWeight;
       for (let iz = 0; iz < BAND_LUT_N_Z; iz++) {
         for (let ia = 0; ia < BAND_LUT_N_AGE; ia++) {
           let scSum = 0;
-          let snSum = haSn ? haMult * (haSn[iz]?.[ia] ?? 0) : 0;
+          let snSum = 0;
           for (const { term, t } of tabs) {
             if (!term.nebularDeltaOnly) scSum += term.weight * (t.sc[iz]?.[ia] ?? 0);
             snSum += term.weight * (t.sn[iz]?.[ia] ?? 0);
@@ -573,15 +626,11 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
           : scrubberBandTables(lam, obs.redshiftZ);
       kExt[c] = tab.kExt;
 
-      // Rest-frame narrowband supplement in the red display channel.
-      const haMult = NARROWBAND_DISPLAY[c]! * halphaWeight;
-
       for (let iz = 0; iz < BAND_LUT_N_Z; iz++) {
         for (let ia = 0; ia < BAND_LUT_N_AGE; ia++) {
           const idx = (iz * BAND_LUT_N_AGE + ia) * 4;
-          const extraHa = haSn ? haMult * (haSn[iz]?.[ia] ?? 0) : 0;
           lut[offSc + idx + c] = (tab.sc[iz]?.[ia] ?? 0) * fluxScale;
-          lut[offSn + idx + c] = ((tab.sn[iz]?.[ia] ?? 0) + extraHa) * fluxScale;
+          lut[offSn + idx + c] = (tab.sn[iz]?.[ia] ?? 0) * fluxScale;
         }
       }
       for (let iq = 0; iq < BAND_LUT_N_QPAH; iq++) {
@@ -644,8 +693,7 @@ export function lineTapWavelengthsUm(redshiftZ: number): [number, number, number
   return LINE_TAP_LINES.map((line) => lineRestUm(line) * (1 + redshiftZ)) as [number, number, number];
 }
 
-// Integrate the continuum-subtracted H-alpha blend in the same coarse
-// rest-frame spectral cell as displayLine. Convert the AB r-band unit
+// Integrate the H-alpha line in its coarse rest-frame spectral cell. Convert the AB r-band unit
 // (10^6 suns at 10 pc, M_r = 4.65) to spectral luminosity in erg/s/Hz.
 const haBlend = integratedBlend((2.99792458e14 / .6563) * solarLnu * 1e6);
 
@@ -703,12 +751,20 @@ function stellarGrid(log10AgeYr: number, log10ZSolar: number, fNeb: number, grid
   return (1 - fn) * bc + fn * bn;
 }
 
-// Each additional raster holds at most one filter per channel. Keep the
-// display LUT intact for extinction, culling and exposure metering.
-// The F658N line stays in the primary red channel (no separate layer): a
-// layer re-deposits and re-marches the dust volume every frame.
+export interface DisplayLayer {
+  lut: Float32Array<ArrayBuffer>;
+  wavelengths: number[];
+  narrow: boolean;
+  /** A fourth filter, in channel 0: its own extinction, never part of the primary channels. */
+  own?: BandOptics;
+}
+
+// Each additional raster holds at most one filter per channel. A blended
+// filter's light is also in the display LUT, which stays intact for
+// extinction, culling and exposure metering. A fourth filter is not, and
+// comes first (telescope.wgsl keeps it aside in the image's fourth word).
 export function displaySupplements(obs: ObsState) {
-  const layers: { lut: Float32Array<ArrayBuffer>; wavelengths: number[]; narrow: boolean }[] = [];
+  const layers: DisplayLayer[] = [];
   if (obs.presentMode !== 1) return layers;
   const preset =
     obs.surveyPreset === 'custom_bands' || obs.surveyPreset === 'custom_lambda'
@@ -716,16 +772,16 @@ export function displaySupplements(obs: ObsState) {
       : SURVEY_PRESETS[obs.surveyPreset];
   const mix = preset?.channelMix;
   const scale = observedFluxScale(obs.distanceMpc, obs.redshiftZ);
-  function layer(terms: (SurveyBandMixTerm | undefined)[], narrow: boolean) {
+  function layer(terms: (SurveyBandMixTerm | undefined)[], own?: BandOptics) {
+    const z = own ? 0 : obs.redshiftZ;
     const lut = new Float32Array(BAND_LUT_TOTAL_VEC4S * 4);
     const wavelengths = terms.map((term, c) => {
       if (!term) return 0;
       const band = bands.get(term.bandId);
       const wavelength = band?.effectiveWavelengthUm ?? obs.bandWavelengthsUm[c]!;
       const tab = band
-        ? interpBandZ(term.bandId, obs.redshiftZ)
-        : scrubberBandTables(wavelength, obs.redshiftZ);
-      if (narrow && term.nebularDeltaOnly) tab.sn = displayLine(term.bandId, obs.redshiftZ);
+        ? interpBandZ(term.bandId, z)
+        : scrubberBandTables(wavelength, z);
       let offset = BAND_LUT_HEADER_VEC4S * 4 + c;
       for (const table of [tab.sc, tab.sn, tab.dd, tab.dp]) {
         for (const row of table)
@@ -737,13 +793,12 @@ export function displaySupplements(obs: ObsState) {
       }
       return wavelength;
     });
-    layers.push({ lut, wavelengths, narrow });
+    layers.push({ lut, wavelengths, narrow: !!own, own });
   }
+  const extra = extraFilter(obs);
+  if (extra) layer([{ bandId: extra.bandId, weight: 1 }, undefined, undefined], bandGrainOptics(extra.bandId)!);
   if (mix)
     for (let i = 1; i < Math.max(...mix.map((channel) => channel.length)); i++)
-      layer(
-        mix.map((channel) => channel[i]),
-        false,
-      );
+      layer(mix.map((channel) => channel[i]));
   return layers;
 }

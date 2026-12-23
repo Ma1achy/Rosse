@@ -25,7 +25,8 @@ import { Prefetch } from './prefetch';
 import { type GpuContext, type Lease, sanitiseSplats } from './gpu/context';
 import { RendererOwner } from './renderer-owner';
 
-import { exposureSeed, detectorUniforms, idealCamera } from './observe/detector';
+import { exposureSeed, detectorUniforms, idealCamera, localForeground } from './observe/detector';
+import { photonBudget } from './observe/budget';
 import { trailSigmaPx } from './observe/artefacts';
 import { FilmPass, type FilmTimestamps } from './film/pass';
 import { TelescopePass } from './gpu/telescope';
@@ -119,9 +120,11 @@ import { generateProceduralSplats, type GeneratedSplatBuffers } from './procedur
 import {
   BAND_LUT_TOTAL_VEC4S,
   compileBandLut,
-  compileLineTapLut,
+  compileLineTapLut, nebularGroupLight, youngLight,
   displayStretch,
   transportKey,
+  extraFilter,
+  REGISTERED_BANDS,
   lineTapWavelengthsUm,
   displaySupplements,
   SURVEY_PRESETS,
@@ -573,7 +576,7 @@ export class RenderResources {
   private opticalView = '';
   private opticalFrame: FrameTelemetry | null = null;
   private filmSceneKey?: string;
-  private readonly camOpticsF32 = new Float32Array(60);
+  private readonly camOpticsF32 = new Float32Array(80);
   private readonly autoExpUniF32 = new Float32Array(40);
   private lastAutoExpEnabled = false;
   private prevSpotPx: [number, number] | null = null;
@@ -997,7 +1000,8 @@ export class RenderResources {
     device.queue.writeBuffer(this.autoExpStateBuf, 0, new Float32Array([1.0, 1.0, 0.24, 0.0]));
     this.bandLutBuf = device.createBuffer({
       // Up to three survey terms plus the optional Balmer line.
-      size: 4 * BAND_LUT_TOTAL_VEC4S * 16 + 16,
+      // Then each table's index and band extinctions, for selectLayer.
+      size: 4 * BAND_LUT_TOTAL_VEC4S * 16 + 16 + 4 * 16,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     this.lodUniformBuf = device.createBuffer({
@@ -1450,11 +1454,18 @@ export class RenderResources {
       tables.forEach((table, i) =>
         this.device!.queue.writeBuffer(this.bandLutBuf!, i * table.byteLength, table),
       );
-      this.dustVolume.setLuts(tables, lutKey);
+      const split = !lineOnly && fixture !== 'raw';
+      this.dustVolume.setLuts(tables, lutKey, split ? nebularGroupLight(obs) : tables.map((table) => {
+        const { gas, stars } = youngLight(table);
+        return Float32Array.of(0, 0, 0, 0, ...gas, 0, 0, 0, 0, 0, ...stars, 0);
+      }), [undefined, ...this.supplements.map((layer) => layer.own)]);
       this.device.queue.writeBuffer(
         this.bandLutBuf,
         4 * BAND_LUT_TOTAL_VEC4S * 16,
-        Float32Array.of(0, 1, 2, 3),
+        Float32Array.of(0, 1, 2, 3, ...tables.flatMap((_, i) => {
+          const own = this.supplements[i - 1]?.own;
+          return own ? [own.k, own.k, own.k, 0] : [...this.cachedLut!.kExt, 0];
+        })),
       );
       this.lastLutKey = lutKey;
     }
@@ -1655,6 +1666,13 @@ export class RenderResources {
     return activeSlots;
   }
 
+  /** Columns of the display's filter mix: the three channels, then a fourth filter. Undefined is the plain three channels. */
+  private displayChannels(obs: ObsState): number[] | undefined {
+    const { extraRgb, displayWeightsRgb } = displayStretch(obs);
+    if (!extraRgb) return;
+    return [1,0,0, 0,1,0, 0,0,1, ...extraRgb.map((x, i) => x / displayWeightsRgb[i]!)];
+  }
+
   /**
    * Write camera and exposure uniforms.
    */
@@ -1775,6 +1793,17 @@ export class RenderResources {
     co[13] = effCamCfg.detectorType === 'retina' ? 1.0 : 0.0;
     // An explicit scene bleed strength also applies to otherwise clean CCD presets.
     co[14] = effCamCfg.detectorType === 'ccd' ? 1 : 0;
+    // Filters to screen channels, and the fourth filter's noise.
+    const channels = this.displayChannels(obs);
+    [[0,1,2],[3,4,5],[6,7,8],[9,10,11]].forEach((at,c) => co.set(at.map(i => channels ? channels[i]! : Number(i === 4*c)), 60+4*c));
+    const extra = extraFilter(obs);
+    co.fill(0, 76, 80);
+    if (extra) {
+      const id = extra.bandId, um = REGISTERED_BANDS.find(b => b.id === id)!.effectiveWavelengthUm;
+      const own = new Float32Array(60);
+      photonBudget(own, effCamCfg, { ...obs, bandIds: [id, id, id] }, camera, [um, um, um], localForeground(params, camera));
+      co.set([own[16]!, own[20]!, own[48]!, 1], 76);
+    }
     dev.queue.writeBuffer(this.camOpticsUniformBuf, 0, co);
 
     const aeOn = (!!program || Boolean(obs.autoExposure)) && (obs.presentMode === 1 || calibrated);
@@ -1837,6 +1866,7 @@ export class RenderResources {
     // Display black and white levels: quantiles of the frame and the
     // white margin above the upper one (one rule for every device).
     ae.set(displayLevels(obs),36);
+    ae[39] = channels ? .2126*channels[9]! + .7152*channels[10]! + .0722*channels[11]! : 0;
     dev.queue.writeBuffer(this.autoExpUniformBuf, 0, ae);
   }
 
@@ -2553,14 +2583,11 @@ export class RenderResources {
       // Queue writes happen before submission. Encode the layer selector
       // between draws so each sees its own LUT and the same spawned stars.
       tsMask = lodWarmupGraph.execute(enc, ctx);
-      const selectLayer = (index: number) =>
-        enc.copyBufferToBuffer(
-          this.bandLutBuf!,
-          4 * BAND_LUT_TOTAL_VEC4S * 16 + 4 * index,
-          this.obsBuf!,
-          27 * 4,
-          4,
-        );
+      const selectLayer = (index: number) => {
+        const at = 4 * BAND_LUT_TOTAL_VEC4S * 16;
+        enc.copyBufferToBuffer(this.bandLutBuf!, at + 4 * index, this.obsBuf!, 27 * 4, 4);
+        enc.copyBufferToBuffer(this.bandLutBuf!, at + 16 + 16 * index, this.obsBuf!, 36 * 4, 12);
+      };
       // The layers share one march where it can carry them; each then finds its own result.
       const sourceCtx = { ...ctx, tsOn: false };
       if (this.dustVolume.encodeLayers(enc, ctx.activeSlots, supplements.length, (layer) => {

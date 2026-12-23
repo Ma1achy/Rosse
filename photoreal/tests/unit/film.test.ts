@@ -67,7 +67,7 @@ it('gives Fuji 4th-layer stocks a negative red lobe near 510 nm only', () => {
 it('compiles film responses independently of the selected telescope filters', () => {
   const obs = {...makeDefaultObs(),presentMode:1 as const,filmDevice:'portra' as const};
   const first = compileBandLut(obs);
-  const second = compileBandLut({...obs,surveyPreset:'custom_lambda',halphaNarrowbandWeight:100});
+  const second = compileBandLut({...obs,surveyPreset:'custom_lambda',extraFilterStrength:3});
   expect(first.lut).toEqual(second.lut);
   expect(first.lut.every(Number.isFinite)).toBe(true);
   expect(compileBandLut({...obs,filmDevice:'trix'}).kExt[0]).not.toBe(first.kExt[0]);

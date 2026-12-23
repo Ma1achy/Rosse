@@ -271,8 +271,9 @@ export function buildTransferPlan(grid: OpticalGrid, width: number, height: numb
   let decimate = 1;
   // The ideal 3x3 transfer is exact and cheap: never approximate it.
   if (approximate && kernels.length && kernels[0]!.radius > 1) {
-    // A number fixes the cell size (tests).
-    decimate = typeof approximate === 'number' ? approximate : smoothDecimation(kernels);
+    // A number fixes the cell size (tests). Coarse layers share one sum, so a
+    // fourth filter, whose image stays apart, takes the full grid.
+    decimate = typeof approximate === 'number' ? approximate : grid.supplements?.[0]?.own ? 1 : smoothDecimation(kernels);
     if (decimate > 1) {
       const coarse = new Map(unique(kernels).map(k => [k, coarseKernel(k, decimate)]));
       kernels = kernels.map(k => coarse.get(k)!);

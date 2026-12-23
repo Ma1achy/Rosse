@@ -133,7 +133,7 @@ it('frames the field and resets the creative look when leaving Cinematic',()=>{
 
 it('assigns the 35 inventory controls once and omits merged and retired widgets',()=>{
   const ids=graph(library[0]!).nodes.flatMap(n=>n.controls);
-  const added=['unlockOptics','zoomLens','gainEPerAdu','compactBackground','enableForegroundStars','iso','focalLength_mm','fullWellElectrons','readNoiseElectrons','halphaNarrowbandWeight'];
+  const added=['unlockOptics','zoomLens','gainEPerAdu','compactBackground','enableForegroundStars','iso','focalLength_mm','fullWellElectrons','readNoiseElectrons','extraFilterStrength','extraFilterHueDeg'];
   const moved=ids.filter(id=>!added.includes(id));
   expect(moved).toHaveLength(35);
   expect(new Set(moved).size).toBe(35);

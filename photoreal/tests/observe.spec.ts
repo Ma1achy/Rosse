@@ -29,7 +29,7 @@ test('switch devices, inspect, edit, wire and reopen a link',async({page,isMobil
   await expect(page.locator('.body-camera')).toContainText('ISO',{timeout:30000});
   for (const [stage,expected] of Object.entries({
     Optics:['apertureDiameterM','unlockOptics','focalLength_mm'], Filters:['bandR','bandG','bandB'],
-    Medium:[], Process:['halphaNarrowbandWeight'],
+    Medium:[], Process:['extraFilterStrength','extraFilterHueDeg'],
   })) {
     await click(stage);
     expect(await ids()).toEqual(expected);

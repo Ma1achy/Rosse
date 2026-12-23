@@ -635,6 +635,8 @@ struct CameraOpticsUniform {
   band_read: vec4f, // RGB read RMS, w inverse squared field radius in native pixels
   band_well: vec4f, // linear charge limit, w horizontal boundary shift/e-
   band_dark: vec4f, // thermal electrons per integration, w vertical boundary shift/e-
+  channels: mat4x3f, // the three detector channels and a fourth filter in display channels, before display_weights
+  extra: vec4f, // fourth filter: electrons/nMgy, background electrons per exposure, read RMS, 1 when present
 }
 
 // Class 2 at a point bulge nucleus also locates the narrow-line gas.

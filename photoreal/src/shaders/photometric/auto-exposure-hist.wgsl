@@ -19,14 +19,14 @@ fn build_lum_histogram(
   if (all(first < size)) {
     // Average the 4x4 block so a star contributes its light without
     // flipping a point sample on and off as it moves by a pixel.
-    var em = vec3f(0);
+    var em = vec4f(0);
     for (var j=0u; j<4u; j++) {
       for (var i=0u; i<4u; i++) {
         let q = min(gid.xy*4u+vec2u(i,j),size-1u);
-        em += max(optical_flux[q.y*size.x+q.x].xyz,vec3f(0));
+        em += max(optical_flux[q.y*size.x+q.x],vec4f(0));
       }
     }
-    meter_block(em/16.,gid.xy);
+    meter_block(em.xyz/16.,select(0.,em.w/16.,u_ae.tone.w>0.),gid.xy);
   }
   workgroupBarrier();
   publish_bins(tid,256u);

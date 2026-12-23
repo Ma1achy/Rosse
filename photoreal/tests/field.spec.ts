@@ -118,7 +118,7 @@ test('deep field on each survey',async({page,isMobile},info)=>{
         v.setSurveyPreset('hst_true_halpha');
         v.setObs({surveyPreset:'custom_bands',cameraPreset:name as keyof typeof hardware,
           bandIds:ids as [string,string,string],bandWavelengthsUm:bands as [number,number,number],
-          stackCount:undefined,halphaNarrowbandWeight:0});
+          stackCount:undefined,extraFilterStrength:0});
       }else if(name!=='default') v.setSurveyPreset(name as keyof typeof SURVEY_PRESETS);
       // The expected catalogue depth below uses the published integrations.
       if(name!=='default' && name!=='alexa65_rgb') v.setObs({exposureProgram:undefined});

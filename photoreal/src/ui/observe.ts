@@ -12,7 +12,7 @@ import type { Control } from './schema';
 import { editor } from './observe-editor';
 import { choices } from './device-picker';
 import { chainStrip, openBag } from './film-bag';
-import { SURVEY_PRESETS } from '../photometric/spectra';
+import { SURVEY_PRESETS, extraFilter } from '../photometric/spectra';
 import './observe.css';
 
 export function installObserve(session:RendererSession, controls:Control[], history:ViewerHistory, changed:()=>void, refreshPanel:()=>void) {
@@ -195,7 +195,7 @@ export function installObserve(session:RendererSession, controls:Control[], hist
       Medium:film?'ISO '+film.stock.params.iso+' · Adjust light leaks and grain.' :
         instrument.detectorType.toUpperCase()+' detector · Noise is inherent to the sensor.',
       Processing:film?film.reflection?'Time and temperature control development. Choose a print border in Display.':'The film profile sets development and scanning.' :
-        o.surveyPreset==='hst_true_halpha'?'Mix hydrogen emission into the colour image.':'The selected bands form the colour image.',
+        extraFilter(o)?'The narrow hydrogen filter is a layer with its own colour, added to the other three.':'The selected bands form the colour image.',
       Display:film?film.stock.print?'Show the image alone or include the print border.':'The film reader sets the final colour and contrast.':'Adjust the finished image without changing capture.',
     };
     body.replaceChildren(top,modes,strip,el('p','og-help',help[active]));

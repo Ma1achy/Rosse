@@ -51,10 +51,10 @@ function* jobs() {
     const camera = cameras[survey.camera];
     yield {id:survey.id,grid:{camera,survey},field:'survey'};
     const extra = [...(survey.channelMix?.flatMap(row=>row.slice(1).map(t=>t.bandId)) ?? [])];
-    if (survey.halphaBandId) extra.push(survey.halphaBandId);
+    if (survey.extraFilter) extra.push(survey.extraFilter.bandId);
     for (const id of new Set(extra)) {
       const um = REGISTERED_BANDS.find(b=>b.id===id)!.effectiveWavelengthUm;
-      const grid = custom(camera,[um,um,um],id===survey.halphaBandId);
+      const grid = custom(camera,[um,um,um],id===survey.extraFilter?.bandId);
       grid.survey.id = survey.id;
       yield {id:survey.id+'/'+id,grid,field:'supplement'};
     }

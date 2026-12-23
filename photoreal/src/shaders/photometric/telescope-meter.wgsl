@@ -31,7 +31,7 @@ fn finish3Meter(@builtin(local_invocation_index) lane: u32, @builtin(workgroup_i
       }
     }
   }
-  if (4u*lane<cfg.step) { meter_block(sum/16.,origin/4u+vec2u(lane,0)); }
+  if (4u*lane<cfg.step) { meter_block(sum/16.,0.,origin/4u+vec2u(lane,0)); }
   workgroupBarrier();
   publish_bins(lane,LANES);
 }
@@ -81,7 +81,7 @@ fn pinholeMeter(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_inv
       let q = min(cell*4u+vec2u(i%4u,i/4u),last);
       sum += seen[q.y*PH_W+q.x];
     }
-    meter_block(sum/16.,corner/4u+cell);
+    meter_block(sum/16.,0.,corner/4u+cell);
   }
   workgroupBarrier();
   publish_bins(lane,PH_W*PH_H);

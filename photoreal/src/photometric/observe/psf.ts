@@ -645,7 +645,8 @@ export type OpticalGrid = Pick<TelescopePreset, 'camera'> & {
   monochromatic?: boolean;
   pixelScaleArcsec?: number;
   survey: Pick<TelescopePreset['survey'], 'bandIds' | 'wavelengthsUm'> & {id?: import('../types').SurveyPresetId};
-  supplements?: readonly { wavelengths: readonly number[]; narrow: boolean }[];
+  /** Extra filter layers. `own` marks a fourth filter (first layer), kept apart from the three channels. */
+  supplements?: readonly { wavelengths: readonly number[]; narrow: boolean; own?: unknown }[];
 };
 export function telescopeKernels(
   { camera, survey, supplements = [], pixelScaleArcsec, monochromatic = false }: OpticalGrid,

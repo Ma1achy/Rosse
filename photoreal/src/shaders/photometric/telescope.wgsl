@@ -43,13 +43,27 @@ fn isolateRaster(@builtin(global_invocation_id) id: vec3<u32>) {
   let raw = vec4f(transfer[2u*p],transfer[2u*p+1u]);
   let rgb = flux3(raw.xyz);
   scene[id.y*cfg.stride+id.x] = vec4f(rgb,raw.w);
+  setAside(p);
   saveFilter(p,rgb);
 }
 
-fn saveFilter(p:u32, rgb:vec3<f32>) {
-  let prior = select(vec3<f32>(acc[2u*p],acc[2u*p+1u].x),vec3<f32>(0),cfg.layer==0u);
+// Where layer 0 is a fourth filter (`band` = 1 in these passes), the primary
+// scene never held its light, so nothing is taken out for it. Its image is
+// ready when the next layer starts: keep it aside, out of the shared result.
+fn ownLayer() -> bool { return cfg.band == 1u; }
+
+fn setAside(p: u32) {
+  if (ownLayer() && cfg.layer == 1u) {
+    acc[2u*p+1u].y = result[p].x;
+    result[p] = vec4f(0);
+  }
+}
+
+fn saveFilter(p:u32, light:vec3<f32>) {
+  let rgb = select(light,vec3<f32>(0),ownLayer() && cfg.layer==0u);
+  let prior = select(vec4<f32>(acc[2u*p],acc[2u*p+1u]),vec4<f32>(0),cfg.layer==0u);
   acc[2u*p] = prior.xy+rgb.xy;
-  acc[2u*p+1u] = vec2<f32>(prior.z+rgb.z,0);
+  acc[2u*p+1u] = vec2<f32>(prior.z+rgb.z,prior.w);
 }
 
 // Meter the complete scene, but take each additional filter out of it
@@ -61,6 +75,7 @@ fn separate(@builtin(global_invocation_id) id: vec3<u32>) {
   let i = id.y*cfg.stride+id.x;
   let pixel = scene[i];
   let rgb = pixel.xyz;
+  setAside(p);
   // The isolation buffer is bound only during separation. FFT dispatches
   // use this storage slot for spectral sums to stay within eight bindings.
   if (cfg.layer < cfg.layers) {
@@ -68,7 +83,8 @@ fn separate(@builtin(global_invocation_id) id: vec3<u32>) {
   } else {
     let saved = vec3<f32>(acc[2u*p],acc[2u*p+1u].x);
     let primary = max(rgb-saved,vec3<f32>(0));
-    scene[i] = vec4f(primary,pixel.w);
+    // The optics carry the fourth word through to the display.
+    scene[i] = vec4f(primary,select(pixel.w,acc[2u*p+1u].y,ownLayer()));
   }
 }
 

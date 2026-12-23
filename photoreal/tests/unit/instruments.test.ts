@@ -12,7 +12,7 @@ it('resolves every survey, including display layers and automatic camera selecti
   for (const survey of Object.values(surveys)) {
     expect(resolveCameraPresetForState(undefined, 'mode_a', survey.id, survey.defaultSpikeMode, undefined)).toBe(survey.camera);
     const obs = {...makeDefaultObs(), surveyPreset:survey.id, bandIds:survey.bandIds,
-      bandWavelengthsUm:survey.wavelengthsUm, halphaNarrowbandWeight:survey.halphaNarrowbandWeight ?? 0};
+      bandWavelengthsUm:survey.wavelengthsUm};
     for (const id of [...survey.bandIds, ...(survey.channelMix?.flat() ?? []).map(term => term.bandId)])
       expect(ids.has(id), id).toBe(true);
     for (const {lut} of [compileBandLut(obs), ...displaySupplements(obs)]) {
@@ -35,8 +35,8 @@ it('uses detector plate scales and registry values', () => {
   expect(devices.euclid_vis).toMatchObject({gainEPerAdu:3.5,skyMagArcsec2:22.3});
   expect(devices.decals_decam).toMatchObject({focalLengthM:11.76,darkCurrentEPerSec:.0069,stackCount:3});
   expect(devices.sdss_2p5m).toMatchObject({fullWellElectrons:300000,skyMagArcsec2:20.84});
-  expect(surveys.hst_true_halpha.bandIds).toEqual(['hst.acs.f814w','hst.acs.f606w','hst.acs.f435w']);
-  expect(surveys.hst_true_halpha.halphaBandId).toBe('hst.acs.f658n');
+  expect(surveys.hst_true_halpha.bandIds).toEqual(['hst.acs.f814w','hst.acs.f555w','hst.acs.f435w']);
+  expect(surveys.hst_true_halpha.extraFilter?.bandId).toBe('hst.acs.f658n');
   expect(surveys.euclid_ero.channelMix).toBeUndefined();
   expect(surveys.euclid_ero.bandIds).toEqual(['euclid.nisp.h','euclid.nisp.y','euclid.vis']);
 });

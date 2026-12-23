@@ -16,7 +16,7 @@ import type { RendererSession } from '../session/renderer-session';
 import type { CameraControlMode } from '../rosse-core/camera';
 import { MERGER_DEFAULT_MTIME, MERGER_MAX_MTIME } from '../photometric/sim/merger-sim';
 import { ALL_SCENARIOS, findScenario, type ScenarioFamilyId } from '../photometric/presets';
-import { REGISTERED_BANDS } from '../photometric/spectra';
+import { REGISTERED_BANDS, SURVEY_PRESETS } from '../photometric/spectra';
 import { PHYSICAL_CAMERA_PRESETS, resolveCameraPresetForState } from '../photometric/camera-optics';
 import { regimeLabelForWavelength } from '../session/defaults';
 import { viewpoints } from './viewpoints';
@@ -467,8 +467,11 @@ export function createSchema(session: RendererSession, actions: {
     read: () => obs.tonemapMode ?? 'device',
     write: v => { obs.tonemapMode = v === 'device' ? undefined : v as typeof obs.tonemapMode; },
     help: 'Instrument uses the fitted Ideal curve in SDR, ACES 2 in HDR and an astronomical stretch for surveys.'});
-  o('halphaNarrowbandWeight','Hα weight',{help:'Contribution of narrowband hydrogen emission.',range:[0,5,.01],
-    visibleWhen:()=>obs.surveyPreset==='hst_true_halpha',read:()=>obs.halphaNarrowbandWeight??0});
+  const fourth = () => obs.surveyPreset==='custom_lambda' || obs.surveyPreset==='custom_bands' ? undefined : SURVEY_PRESETS[obs.surveyPreset].extraFilter;
+  o('extraFilterStrength','Hα strength',{help:'Brightness of the narrow hydrogen filter in the colour picture. Zero leaves the filter out.',range:[0,4,.05],unit:'×',
+    visibleWhen:()=>!!fourth(),read:()=>obs.extraFilterStrength??1});
+  o('extraFilterHueDeg','Hα colour',{help:'Hue given to the narrow hydrogen filter: 0 red, 30 orange, 300 magenta.',range:[0,360,1],unit:'°',
+    visibleWhen:()=>!!fourth(),read:()=>obs.extraFilterHueDeg??fourth()?.hueDeg??0});
   o('luptonQ', 'Compression', {range: [1.5, 16, .25], visibleWhen: () => stretched() && (obs.tonemapMode === 'lupton_asinh' || (!obs.tonemapMode && instrument().presetId !== 'ideal_space')),
     help: 'Lupton Q compresses bright regions to reveal faint structure.'});
   o('preferHdrDisplay', 'HDR display', { visibleWhen: () => stretched() && (obs.tonemapMode === 'filmic_aces' || (!obs.tonemapMode && instrument().presetId === 'ideal_space')), help: 'Use ACES 2 HDR on extended-range displays. Survey stretches stay at reference white.'});

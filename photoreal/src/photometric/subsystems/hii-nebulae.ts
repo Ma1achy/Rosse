@@ -42,7 +42,11 @@ function emitIonisedGas(writer: SplatBufferWriter, ctx: GalaxyStructureContext, 
   let photons = 0;
   const bubbles: GalaxyStructureContext['superbubbles'] = [];
   const rate = absorbedRate(gas, activity);
-  const ledger = gas.ionised = { photons: 0, diffuse: 0, ha: 0, hb: 0, hydrogen: 0 };
+  // Regions with a map of their own (ctx.hii) give their own light; the packets keep the share too small for one.
+  const unmapped = ctx.hii ? ctx.hii.smoothQ / Math.max(ctx.hii.q, 1) : 1;
+  // ... and so do the stars of their clusters, which are far smaller than a packet.
+  const loose = 1 - (ctx.hii?.massShare ?? 0);
+  const ledger = gas.ionised = { photons: 0, diffuse: 0, ha: 0, hb: 0, hydrogen: 0, mapped: 0, mappedStars: 0 };
   for (const donor of donors) {
     if (donor.id.candidateIndex >= ranks || sites.length >= count) break;
     if (donor.logAgeYr >= 6 + Math.log10(12)) continue;
@@ -123,8 +127,10 @@ function emitIonisedGas(writer: SplatBufferWriter, ctx: GalaxyStructureContext, 
       // Escaping ionising photons carry no coeval stars into the DIG.
       const stars = parts === 1 ? 1 : dig ? 0 : parts < 4 ? compact :
         j === 2 ? cleared : (1 - cleared) * compact / (1 - tertiary);
-      const lineLight = fNeb * fraction;
-      const packetLight = lineLight + (1 - fNeb) * stars;
+      const lineLight = fNeb * fraction * (dig ? 1 : unmapped);
+      const packetLight = lineLight + (1 - fNeb) * stars * loose;
+      ledger.mapped += lum * (fNeb * fraction - lineLight);
+      ledger.mappedStars += lum * (1 - fNeb) * stars * (1 - loose);
       const q = rate * share * fraction;
       const scatter = randF32(ctx.params.seed, STREAM_PHOTO_KNOTS, 50000 + s.id, j + 8);
       // A porous primary front spans lower effective densities than

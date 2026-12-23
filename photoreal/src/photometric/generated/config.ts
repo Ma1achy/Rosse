@@ -3914,26 +3914,29 @@ export const SURVEY_PRESETS: Record<Exclude<SurveyPresetId, 'custom_lambda' | 'c
     "displayGain": 0.48,
     "displayPsfSigmaPx": 0.52,
     "luptonQ": 9.2,
-    "description": "ACS/WFC BVI with continuum-subtracted F658N",
+    "description": "ACS/WFC B, V, I and F658N, as in ESA/Hubble heic0506a (M51)",
     "id": "hst_true_halpha",
     "label": "Hubble ACS + Hα",
     "bandIds": [
       "hst.acs.f814w",
-      "hst.acs.f606w",
+      "hst.acs.f555w",
       "hst.acs.f435w"
     ],
-    "halphaNarrowbandWeight": 1.95,
     "camera": "hst_acs",
-    "halphaBandId": "hst.acs.f658n",
+    "extraFilter": {
+      "bandId": "hst.acs.f658n",
+      "label": "Hα",
+      "hueDeg": 0
+    },
     "wavelengthsUm": [
       0.797339,
-      0.580926,
+      0.533175,
       0.434162
     ],
     "defaultSpikeMode": "hst_4vane",
     "bandLabels": [
       "hst.acs.f814w",
-      "hst.acs.f606w",
+      "hst.acs.f555w",
       "hst.acs.f435w"
     ]
   },

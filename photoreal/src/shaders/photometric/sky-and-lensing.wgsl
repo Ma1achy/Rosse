@@ -173,6 +173,20 @@ fn fs_cells(input: VsOut) -> @location(0) vec4f {
   return develop_display(input,p,filtered,sampled_image(p));
 }
 
+// The fourth filter's image with the shot and read noise of its own stack.
+// Above native sampling every display pixel of a detector pixel shares one draw.
+fn extra_filter(flux: f32, p: vec2f) -> f32 {
+  if (u_cam_opt.extra.w<.5) { return 0.; }
+  let pitch = u_cam_opt.sampling.x;
+  let dose = exposure_dose();
+  let conv = max(1e-30,dose*u_cam_opt.extra.x*u_cam_opt.sampling.y);
+  let reads = max(1.,f32(exposure_count()));
+  let variance = max(flux,0.)*conv + u_cam_opt.extra.y*dose + u_cam_opt.extra.z*u_cam_opt.extra.z;
+  let cell = bitcast<vec2u>(vec2i(floor((p-.5*obs.screen_cfg.xy)/max(1.,pitch))));
+  let h = pcg3d_sky(cell.x,cell.y,obs.counts_pad.y ^ u_cam_opt.frame ^ 0x6a09e667u);
+  return flux + normal_pair(h).x*sqrt(variance/reads)*min(1.,pitch)/conv;
+}
+
 fn develop_display(input: VsOut, p_px: vec2f, filtered: vec4f, i_total: vec3f) -> vec4f {
   let debug_mode = obs.counts_pad.w;
   var extra_disp_rgb = vec3<f32>(0.0);
@@ -189,7 +203,10 @@ fn develop_display(input: VsOut, p_px: vec2f, filtered: vec4f, i_total: vec3f) -
     // Release processing also starts from a sky-subtracted frame.
     return survey_dither(press_output(black_point(i_total,display_levels().x)+extra_disp_rgb,p_px),input.pos.xy);
   }
-  let c_lin = display_exposure(i_total, extra_disp_rgb, filtered.xyz);
+  // Each filter's own light becomes screen colour only here.
+  let light = u_cam_opt.channels*vec4f(i_total,extra_filter(filtered.w,p_px));
+  let expected = u_cam_opt.channels*vec4f(filtered.xyz,select(0.,filtered.w,u_cam_opt.extra.w>.5));
+  let c_lin = display_exposure(light, extra_disp_rgb, expected);
   let rgba = display_tonemap(c_lin,p_px);
   if (u_cam_opt.opt0.w <= 0.5) { return survey_dither(rgba,input.pos.xy); }
   return rgba;

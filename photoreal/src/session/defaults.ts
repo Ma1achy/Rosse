@@ -22,7 +22,6 @@ export function makeDefaultObs(): ObsState {
     viewSurveyMode: OBS.viewSurveyMode,
     provenanceFilter: OBS.provenanceFilter,
     displayGainMult: OBS.displayGainMult,
-    halphaNarrowbandWeight: s.halphaNarrowbandWeight,
     shaderDebugMode: OBS.shaderDebugMode,
     enableDeepField: OBS.enableDeepField,
     deepFieldDensity: OBS.deepFieldDensity,

@@ -12,7 +12,7 @@
       "label": "Hubble ACS + Hα",
       "bandIds": [
         "hst.acs.f814w",
-        "hst.acs.f606w",
+        "hst.acs.f555w",
         "hst.acs.f435w"
       ],
       "displayPsfSigmaPx": 0.52,
@@ -23,10 +23,9 @@
       ],
       "displayGain": 0.48,
       "luptonQ": 9.2,
-      "halphaNarrowbandWeight": 1.95,
-      "description": "ACS/WFC BVI with continuum-subtracted F658N",
+      "description": "ACS/WFC B, V, I and F658N, as in ESA/Hubble heic0506a (M51)",
       "camera": "hst_acs",
-      "halphaBandId": "hst.acs.f658n"
+      "extraFilter": {"bandId": "hst.acs.f658n", "label": "Hα", "hueDeg": 0}
     },
     "jwst_feast_rgb": {
       "bandCameras": {"jwst.miri.f770w": "jwst_miri", "jwst.nircam.f335m": "jwst_nircam_lw"},

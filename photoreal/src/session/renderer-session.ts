@@ -401,7 +401,8 @@ export class RendererSession {
       obs.bandIds = [...s.bandIds] as [string, string, string];
       obs.bandWavelengthsUm = [...s.wavelengthsUm] as [number, number, number];
       obs.bandLabels = [...s.bandLabels] as [string, string, string];
-      obs.halphaNarrowbandWeight = s.halphaNarrowbandWeight ?? 0;
+      obs.extraFilterStrength = undefined;
+      obs.extraFilterHueDeg = undefined;
       obs.luptonQ = s.luptonQ ?? 6.2;
       // Switching survey automatically adopts that survey's exact physical camera, pupil diffraction spikes & detector defaults!
       obs.meteringMode = 'matrix';
@@ -428,7 +429,6 @@ export class RendererSession {
       }
       this.customBands = [s.bandIds[0], s.bandIds[1], s.bandIds[2]];
     } else if (pid === 'custom_bands') {
-      obs.halphaNarrowbandWeight = 0;
       const findB = (id: string) =>
         REGISTERED_BANDS.find((b) => b.id === id) ?? REGISTERED_BANDS[4]!;
       const br = findB(this.customBands[0]);
@@ -455,7 +455,6 @@ export class RendererSession {
     const trip = continuousWavelengthTriplet(clamped);
     const obs = this.obs;
     obs.surveyPreset = 'custom_lambda';
-    obs.halphaNarrowbandWeight = 0;
     obs.bandIds = ['custom_r', 'custom_g', 'custom_b'];
     obs.bandWavelengthsUm = trip;
     obs.bandLabels = [

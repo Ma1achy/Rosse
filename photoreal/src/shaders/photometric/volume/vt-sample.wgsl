@@ -558,6 +558,13 @@ struct VtMarchHit { t: f32, val: f32 } // a cloud's column (tau_V), at closest a
 // inverse width rate. at = the share of it already passed (vt_gauss_cdf).
 struct VtMarchGlow { t: f32, rate: f32, val: f32, tag: u32, at: f32 }
 struct VtMarchHits { n: u32, hit: array<VtMarchHit, 16>, glows: u32, glow: array<VtMarchGlow, 16> }
+// Tags of a region's glow besides the catalogue's: its line light from afar, and its cluster's unresolved
+// stars, a Gaussian of sigma 1 pc (young clusters are 1-3 pc across, Portegies Zwart+2010).
+const VT_GLOW_HII: u32 = 0xFFFFFFFEu;
+const VT_GLOW_YOUNG: u32 = 0xFFFFFFFDu;
+const VT_YOUNG_PC: f32 = 1.0;
+// Regions share one colour per tag, so past this many the light goes to the nearest one held.
+const VT_SHARED: u32 = 5u;
 
 fn vt_make_page_cache(page: VtNode) -> VtPageCache {
   let w = page.dust;
@@ -579,6 +586,49 @@ fn vt_make_page_cache(page: VtNode) -> VtPageCache {
   return VtPageCache(vec3f(page.cell.xyz) * e, 1.0 / e, base, page.scale_dust, step, lev);
 }
 
+// The field value vt_sample_march last used.
+var<private> vt_phi: f32 = 1.0;
+
+// A Gaussian of column val (1e6 Lsun r) and squared width s2 (local units), dd off the ray at ts.
+fn vt_glow_add(hits: ptr<function, VtMarchHits>, s: VtSpan, ts: f32, dd: f32, s2: f32, speed: f32, val: f32, tag: u32) {
+  if (val <= 0.0 || dd > 30.0 * s2) { return; }
+  let rate = speed / sqrt(s2);
+  let reach = sqrt(30.0 - dd / s2) / rate;
+  if (ts + reach <= s.t0 || ts - reach >= s.t1) { return; }
+  let v = val * exp(-0.5 * dd / s2) / (6.283185307 * s2);
+  var at = 0u;
+  var count = 0u;
+  var best = 1e30;
+  for (var j = 0u; j < (*hits).glows; j++) {
+    if ((*hits).glow[j].tag != tag) { continue; }
+    count += 1u;
+    let gap = abs((*hits).glow[j].t - ts);
+    if (gap < best) { best = gap; at = j; }
+  }
+  if (count > 0u && (count >= VT_SHARED || (*hits).glows >= 16u)) { (*hits).glow[at].val += v; return; }
+  if ((*hits).glows >= 16u) { return; }
+  (*hits).glow[(*hits).glows] = VtMarchGlow(ts, rate, v, tag, vt_gauss_cdf(s.t0 - ts, 1.0 / rate));
+  (*hits).glows += 1u;
+}
+// An H II region: its cluster's stars, and from afar its lines, a Gaussian of a uniform ball's
+// rms width. Neither is narrower than the pixel.
+fn vt_hii_glow(hits: ptr<function, VtMarchHits>, s: VtSpan, q: VtPrim, oc: vec3f, dl: vec3f, ray: VtRay, lw: f32) {
+  let row = u32(q.params.x);
+  let g = vt_tables[row];
+  let vv = max(dot(dl, dl), 1e-30);
+  let ts = -dot(oc, dl) / vv;
+  let near = oc + ts * dl;
+  let dd = dot(near, near);
+  let fp = (ray.fp0 + ray.fp_rate * max(ts, 0.0)) * lw;
+  let soft = 0.25 * fp * fp;
+  let core = VT_YOUNG_PC / q.params.y;
+  let speed = sqrt(vv);
+  vt_glow_add(hits, s, ts, dd, core * core + soft, speed, vt_tables[row + 3u].w * lw * lw, VT_GLOW_YOUNG);
+  let rl = g.x / q.params.y;
+  let show = vt_tables[row + 1u].w * smoothstep(7.0, 14.0, rl / max(fp, 1e-30));
+  vt_glow_add(hits, s, ts, dd, 0.2 * rl * rl + soft, speed, (1.0 - show) * vt_tables[row + 3u].z * g.y * g.z * lw * lw, VT_GLOW_HII);
+}
+
 // The span's clouds (t-ordered) and the clusters whose light it crosses.
 fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) {
   (*hits).n = 0u;
@@ -594,6 +644,10 @@ fn vt_prims_march(s: VtSpan, ray: VtRay, hits: ptr<function, VtMarchHits>) {
     for (var i = 0u; i < pr.y; i++) {
       let q = vt_prims_buf[pr.x + i];
       let kind = q.kind_flags & 0xFFu;
+      if (kind == VT_PRIM_HII) {
+        vt_hii_glow(hits, s, q, ol - q.centre, dl, ray, lw);
+        continue;
+      }
       if (kind != VT_PRIM_CLOUD && kind != VT_PRIM_CLUSTER) { continue; }
       let m = q.rows;
       let oc = ol - q.centre;
@@ -868,6 +922,7 @@ fn vt_sample_march(s_n: u32, s_sys: vec4u, s_node: vec4u, p: vec3f, fp: f32, mas
     if ((mask & VT_GAMER) != 0u && vt_noise > 0.0) {
       let pair = dust_pair(pl, vec2f(fpl, max(fpl, cav.wall)));
       phi = mix(1.0, pair.x, vt_noise);
+      vt_phi = phi;
       detail = mix(1.0, pair.x / max(1e-3, pair.y), vt_noise);
     }
     let s0 = vt_sech2(d, h.x);

@@ -95,9 +95,13 @@ import {
   BAND_LUT_N_STAR,
   BAND_LUT_TOTAL_VEC4S,
   compileBandLut,
+  displayStretch,
   displaySupplements,
+  hueRgb,
   SURVEY_PRESETS,
+  transportKey,
 } from '../../src/photometric/spectra';
+import { bandGrainOptics } from '../../src/photometric/physics/dust/grain';
 import {
   PROJECTED_SPLAT_2D_FLOATS,
   RADIATIVE_SPLAT_3D_FLOATS,
@@ -359,23 +363,30 @@ describe('Stage S0 v3 Arcball Camera, TNG50 Presets, SpaceEngine Starfield & Kee
       bandIds: [...hstCfg.bandIds] as [string, string, string],
       bandWavelengthsUm: [...hstCfg.wavelengthsUm] as [number, number, number],
       bandLabels: [...hstCfg.bandLabels] as [string, string, string],
-      halphaNarrowbandWeight: 0.95,
       enableLensing: true,
       einsteinRadius: 1.25,
     };
-    const lutHa = compileBandLut(hstObs);
-    const lutNoHa = compileBandLut({ ...hstObs, halphaNarrowbandWeight: 0.0 });
     const offSc = BAND_LUT_HEADER_VEC4S * 4;
     const offSn = (BAND_LUT_HEADER_VEC4S + BAND_LUT_N_STAR) * 4;
-    // Continuum is untouched by narrowband H-alpha excess, whereas young nebular line excess (ia=0) boosts Red!
-    expect(lutHa.lut[offSc]).toBeCloseTo(lutNoHa.lut[offSc] ?? 0, 6);
-    expect(lutHa.lut[offSn] ?? 0).toBeGreaterThan(lutNoHa.lut[offSn] ?? 0);
-
-    // The line stays in the primary red channel: no separate raster layer
-    // (each layer re-deposited and re-marched the dust volume every frame).
-    expect(displaySupplements(hstObs)).toEqual([]);
+    // F658N is a layer of its own: full filter (stars and gas), own dust, nothing in red.
+    const [ha, ...rest] = displaySupplements(hstObs);
+    expect(rest).toEqual([]);
+    expect(ha!.own!.k).toBeCloseTo(bandGrainOptics('hst.acs.f658n')!.k, 6);
+    expect(ha!.own!.k).toBeGreaterThan(compileBandLut(hstObs).kExt[0]);
+    expect(ha!.lut[offSc]).toBeGreaterThan(0);
+    expect(ha!.lut[offSc + 1]).toBe(0);
+    // Young gas: F658N is nearly all line light, the red F814W filter nearly none.
+    expect(ha!.lut[offSn]).toBeGreaterThan(20 * compileBandLut(hstObs).lut[offSn]!);
     expect(displaySupplements({ ...hstObs, presentMode: 2 })).toEqual([]);
-    expect(displaySupplements({ ...hstObs, halphaNarrowbandWeight: 0 })).toEqual([]);
+    expect(displaySupplements({ ...hstObs, extraFilterStrength: 0 })).toEqual([]);
+    // Colour and strength act at the display and never march again.
+    expect(transportKey({ ...hstObs, extraFilterStrength: 2, extraFilterHueDeg: 300 })).toBe(transportKey(hstObs));
+    expect(transportKey({ ...hstObs, extraFilterStrength: 0 })).not.toBe(transportKey(hstObs));
+    const gain = displayStretch(hstObs).extraRgb!;
+    expect(gain[0]).toBeGreaterThan(0);
+    expect(displayStretch({ ...hstObs, extraFilterStrength: 2 }).extraRgb![0]).toBeCloseTo(2 * gain[0]!, 6);
+    expect(hueRgb(0)).toEqual([1, 0, 0]);
+    expect(hueRgb(30)[1]).toBeCloseTo(.5, 6);
 
     const cam = defaultCamera(512, 512);
     const lensUni = compileLensAndSkyUniforms(PRESETS.antennae_merger, cam, hstObs, true);
@@ -663,9 +674,10 @@ describe('Stage S0 v5 Zero-Deadzone C1 Slider Continuity, Merger Isolation, 2nd-
         }),
       );
       const u32 = u32View(gen.splats);
-      let hiiLum = 0;
+      // Bright regions give their own light, not a packet's.
+      let hiiLum = gen.mappedLineLum1e6LsunR + gen.mappedStarLum1e6LsunR;
       let hiiCount = 0;
-      let totalLum = 0;
+      let totalLum = hiiLum;
       for (let i = 0; i < gen.count; i++) {
         const off = i * 16;
         const popU = u32[off + 3] ?? 0;
@@ -1406,7 +1418,7 @@ describe('Iteration 16 merger dynamics: two-galaxy integration feeding per-proge
       let sum = 0;
       for (const g of buildGalaxyScene(p).galaxies) {
         const gen = generateGalaxySplats(g.spec.params, undefined, { exactBudgetMode: false, starburstGain: gain });
-        sum += sumIntrinsicStellarLum(gen.splats, gen.count) + gen.resolvedStarLum1e6LsunR;
+        sum += sumIntrinsicStellarLum(gen.splats, gen.count) + gen.resolvedStarLum1e6LsunR + gen.mappedLineLum1e6LsunR + gen.mappedStarLum1e6LsunR;
       }
       return sum;
     };
@@ -1419,8 +1431,8 @@ describe('Iteration 16 merger dynamics: two-galaxy integration feeding per-proge
       // The dust toggle leaves the burst alone, so it is still checked on the composed scene as is.
       const base = generateProceduralSplats({ ...sc.params, nStellar: 2400, nDustEmit: 480 });
       const noDust = generateProceduralSplats({ ...sc.params, nStellar: 2400, nDustEmit: 0, dust: 0 });
-      const lumSceneBase = sumIntrinsicStellarLum(base.splats, base.count) + base.resolvedStarLum1e6LsunR;
-      const lumSceneNoDust = sumIntrinsicStellarLum(noDust.splats, noDust.count) + noDust.resolvedStarLum1e6LsunR;
+      const lumSceneBase = sumIntrinsicStellarLum(base.splats, base.count) + base.resolvedStarLum1e6LsunR + base.mappedLineLum1e6LsunR + base.mappedStarLum1e6LsunR;
+      const lumSceneNoDust = sumIntrinsicStellarLum(noDust.splats, noDust.count) + noDust.resolvedStarLum1e6LsunR + noDust.mappedLineLum1e6LsunR + noDust.mappedStarLum1e6LsunR;
       expect(Math.abs(lumSceneNoDust - lumSceneBase) / lumSceneBase).toBeLessThan(0.015);
 
       // The burst only adds young light, linearly in its gain: L(g) - L(1) = (g - 1) * L_young.
@@ -1432,7 +1444,7 @@ describe('Iteration 16 merger dynamics: two-galaxy integration feeding per-proge
       // ... and the scene carries exactly that: its specs at the scene's gain, nothing else.
       const scene = buildGalaxyScene(p);
       const composed = generateProceduralSplats(p);
-      const lumComposed = sumIntrinsicStellarLum(composed.splats, composed.count) + composed.resolvedStarLum1e6LsunR;
+      const lumComposed = sumIntrinsicStellarLum(composed.splats, composed.count) + composed.resolvedStarLum1e6LsunR + composed.mappedLineLum1e6LsunR + composed.mappedStarLum1e6LsunR;
       expect(Math.abs(lumComposed - existingLum(p, scene.starburstGain)) / lumComposed).toBeLessThan(1e-5);
     }
   });
