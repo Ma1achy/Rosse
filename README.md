@@ -18,6 +18,8 @@ Made by `photoreal/tools/objects/landforms/` on branch `cloud/landforms-dry`; th
 | `cliffs-buttes.png` | Older still: buttes on a plain, from the ground. |
 | `hoodoos.png` | Hoodoos on the spurs of a retreating edge. True overhangs. |
 | `arch.png` | A sandstone fin eaten through to an arch. True overhang. |
+| `joined-desert.png` | Several forms joined by cause: sand blown over cliff country. The wind placed every dune. |
+| `joined-desert-ground.png` | The same, standing below a butte. |
 | `yardangs-air.png` | Ridges cut by wind in soft beds, about 45 m high. |
 | `yardangs-ground.png` | The same from the floor. |
 | `salt-ground.png` | Salt polygons about 1.6 m across, low sun. |
