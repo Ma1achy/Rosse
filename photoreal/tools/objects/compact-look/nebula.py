@@ -71,7 +71,9 @@ def wind_unit():
 
 def crab_far(): im, c, _ = scene(7.2 * PC, 48.); return None, c, im, SB_NEB, .4, 'A pulsar nebula, 950 years old, by eye: threads of thrown-off star hang inward into the blue glow of the pulsar wind'
 def crab_mid(): im, c, _ = scene(1.25 * PC, 62.); return None, c, im, SB_NEB, .3, 'Inside the threads, 1 parsec from the pulsar'
-def crab_torus(): im, c, _ = scene(.62 * PC, 60.); return None, c, im, SB_NEB, -.9, 'Shock ring, wisps, torus and jets, 0.5 parsec from the pulsar'
+def crab_torus():
+    """X-rays: the threads are far too cool to shine, and the electrons that make X-rays die young, so only the inner engine shows. Exposure chosen by the picture's own brightest tenth."""
+    c = Camera(VIEW * 1.45 * PC / R_NEB, fov=50., w=S2.W_, h=S2.W_ * 9 // 16); im = march(c, None, thread=0., fill=.03) * neb_unit(); w = np.quantile(im @ D.LUM, .93); s = star_image(c, 1., 1.); return None, c, im + s / max(s.max(), 1e-30) * w * 400, w, 1.1, 'The same nebula in X-rays, 1.5 parsec from the pulsar: shock ring, wisps, torus and jets. The side that flows toward us is brighter'
 def crab_wind(): im, c, _ = scene(9 * R_LC, 42.); w = np.quantile(im @ D.LUM, .97); return None, c, im, w, 2.2, 'The same pulsar from nine light cylinders'
 def nova_shell(): c = Camera(LK.unit(np.array([-.8, -1., .42])) * 5.0, fov=42, w=S2.W_, h=S2.W_ * 9 // 16); im = march(c, None, kind=1.) * .02 + background(c, 1.) + star_image(c, 3e30 * 1e-9, 1.) * 0; q = star_image(c, 6e-7, 1.); return None, c, im + q, .012, 2.9, 'Shell of a nova a hundred years after the blast: comet-like knots with tails pointing away from the star'
 
