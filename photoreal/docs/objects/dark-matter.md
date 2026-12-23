@@ -192,3 +192,36 @@ Paper years are from memory where the arXiv page did not show them.
 - The contraction law is unchecked away from 10¹² M☉.
 - All GPU costs are estimates.
 - Besides this report I wrote one small text-reading script to the session scratch folder. No source data was saved.
+
+## 7. Haloes are uneven: correction of 23 December (read this before building)
+
+The owner asked: "But isn't dark matter not always perfectly distributed! It's like clouds?/dust?" They are right about the outer halo and about everything between galaxies. Sections 2 and 3 lean too far towards one smooth glow. Where this section differs from them, this one holds.
+
+**Share of a halo's mass that is not smooth** (dark matter only, ABS 1010.2491):
+
+| Where | In bound clumps | In all found structure, mostly tidal streams |
+|---|---|---|
+| Inner 35 kpc | 0.5% | 3.3% |
+| Everything inside r50 | 14% | 35% |
+| Near r50 (outer halo) | about 30% | about 60% |
+
+- r50 here is the radius inside which the mean density is 50 times critical, some hundreds of kpc for a Milky Way.
+- A disc galaxy clears clumps from the inner part: about 2 times fewer inside 100 kpc and over 5 times fewer inside 25 kpc, none above 3e6 suns inside 15 kpc (SEARCH, 1701.03792). So the inside is smoother still, and the outside stays lumpy.
+- A heavy companion makes the halo lopsided: its wake is about 30% denser than the undisturbed halo in idealised runs (READ, quoted in 2511.02031), and the outer halo beyond 30 kpc shifts by some 15 to 25 kpc from the disc (SEARCH, 2010.00816). No round or egg-shaped halo can show this.
+- About 1e14 streams overlap at 8 kpc, and the densest near the Sun reach about 1% of the local mean (ABS 1002.3162, 1010.2491). So near the Sun it is smooth because there are too many threads to tell apart.
+- On large scales the density is roughly lognormal: threads, knots and empty voids (SEARCH).
+- Alternative models differ more: fuzzy dark matter fills the halo with interference grains. Keep as an option, off.
+
+**How it differs from dust and cloud.** Dust and cloud gas cools, collides, is stirred and shocked, and so breaks into wisps with sharp edges. Dark matter does not collide or cool. It keeps its speed, so its unevenness is round clumps with dense centres, long soft streams along old orbits, shells after head-on mergers, and lopsided wakes. Do not reuse the dust noise: it would give the wrong kind of texture.
+
+**Model.**
+1. Smooth halo in closed form, as section 3, but holding only the share of mass that is left after the rest.
+2. Clumps in closed form, from the few largest down to the pixel limit, in the one octree.
+3. **Streams and shells, new:** each halo gets a seeded list of past mergers (mass, time, orbit), from the published merger rates. Each lays debris along its orbit, wide and faint when old, narrow and dense when recent. Head-on ones leave shells. They follow orbits in this halo's own potential.
+4. **Lopsidedness, new:** shift and stretch of the outer halo and the wake behind a heavy companion.
+5. Store 3 and 4 as a coarse density field in the octree, made on the CPU once per halo, and add it with a short march of a few soft steps, no sharper than the field's cells. Closed forms stay for 1 and 2. Compare against a fine march; give error against steps.
+6. The total mass stays exact: whatever goes into clumps, streams and wake is taken from the smooth part, radius by radius, to match the table above.
+
+**The view.** Mass on a log scale hides unevenness of 5 to 30%, because the column adds up hundreds of kpc. So the view needs both: the honest mass map as the default, with clumps, companion and lopsided edge visible in it, and a "structure" look (mass divided by the smooth halo) in which streams, shells and wakes stand out, labelled as contrast. Judge the default beside published projected-mass pictures of Milky Way haloes: if ours is a plain glow and theirs is not, ours is wrong.
+
+**Checks.** Share of mass in structure against radius, as the table, over at least 20 seeds; clump counts after disc loss; size of the lopsided part; density histogram on large scales; total mass within 1%.
