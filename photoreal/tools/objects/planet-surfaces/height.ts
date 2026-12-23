@@ -37,7 +37,7 @@ const lands = new Map<World, Land>();
 export const landOf = (w: World): Land => {
   let l = lands.get(w); if (!l) { l = new Land(earthSource(w), 384, () => {}, new Store(new URL('../planet-land/.cache', import.meta.url).pathname, w.name.toLowerCase().replace(/\W+/g, '-'))); lands.set(w, l); } return l;
 };
-const MG: MapGround = { h: 0, A: 0, water: 0, soil: 0, ice: 0, fresh: 0, Aw: 0, dx: 1, slope: 0, g: [0, 0, 0] };
+const MG: MapGround = { h: 0, A: 0, water: 0, arm: 0, ice: 0, fresh: 0, Aw: 0, dx: 1, slope: 0, g: [0, 0, 0] };
 const LEVELS = 6;
 const RELIEF = [1500, 1300, 850, 520, 300, 170];                       // m of valley depth per level on full mountains at 1 g (ours)
 

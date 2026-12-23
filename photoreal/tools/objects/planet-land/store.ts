@@ -2,8 +2,8 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { SIDE, type Map2 } from './land.ts';
 
-const NAP = new Int32Array(new SharedArrayBuffer(4)), PLANES = ['h', 'A', 'U', 'water', 'soil', 'ice', 'fresh'] as const;
-/** Bump when the law or its constants change. */ export const VERSION = 'v11';
+const NAP = new Int32Array(new SharedArrayBuffer(4)), PLANES = ['h', 'A', 'U', 'water', 'arm', 'ice', 'fresh'] as const;
+/** Bump when the law or its constants change. */ export const VERSION = 'v12';
 export class Store {
   dir: string;
   constructor(root: string, name: string) { this.dir = `${root}/${name}-${VERSION}`; mkdirSync(this.dir, { recursive: true }); }
@@ -31,6 +31,6 @@ export class Store {
   }
   private read(p: string): Map2 {
     const r = readFileSync(p), a = r.buffer.slice(r.byteOffset, r.byteOffset + r.byteLength), h = new Float64Array(a, 0, 8), N = SIDE * SIDE, pl = (n: number) => new Float32Array(a, (16 + n * N) * 4, N);
-    return { level: h[0]!, f: h[1]!, i: h[2]!, j: h[3]!, dx: h[4]!, step: h[5]!, u0: h[6]!, v0: h[7]!, n: SIDE, h: pl(0), A: pl(1), U: pl(2), water: pl(3), soil: pl(4), ice: pl(5), fresh: pl(6), rec: new Int32Array(a, (16 + PLANES.length * N) * 4, N), seconds: 0 };
+    return { level: h[0]!, f: h[1]!, i: h[2]!, j: h[3]!, dx: h[4]!, step: h[5]!, u0: h[6]!, v0: h[7]!, n: SIDE, h: pl(0), A: pl(1), U: pl(2), water: pl(3), arm: pl(4), ice: pl(5), fresh: pl(6), rec: new Int32Array(a, (16 + PLANES.length * N) * 4, N), seconds: 0 };
   }
 }

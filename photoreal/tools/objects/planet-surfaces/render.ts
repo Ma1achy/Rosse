@@ -198,16 +198,16 @@ export class Scene {
     // sea ice: floes of three sizes, leads between; share of the area falls smoothly through the melting range
     const cover = smooth(-3, -13, T + 1.2 * noise(p[0] / 9e4, p[1] / 9e4, p[2] / 9e4, 91)) * 0.97; let ice = cover;
     if (cover > 0.005 && cover < 0.999 || cover > 0.5 && fp < 2000) { ice = 0; let left2 = 1; for (const [s, k] of [[7000, 0.5], [900, 0.3], [120, 0.2]] as const) { const c = shown(s * 0.4, fp); if (c > 0) { cells(p[0] / s + 0.2 * noise(p[0] / s * 2, p[1] / s * 2, p[2] / s * 2, 93), p[1] / s, p[2] / s, 94); const gap = 0.32 * (1 - cover) + 0.004, on = smooth(gap - 0.02 - fp / s, gap + 0.02 + fp / s, cell.edge) * ((cell.id & 255) / 255 < cover ** 0.5 * 1.04 ? 1 : 0); ice = Math.max(ice, k > 0.4 ? 0 : 0); left2 *= 1 - c * (1 - on); } } const whole = cover; ice = mix(whole, sat(left2) , shown(3000, fp)); }
-    const f = S.foam(S.foamShare(w.wind) * calm + 0.35 * smooth(3.5, 0.3, depth) * (w.kind === 'earth' ? 1 : 0), x, y, fp, drawn) * (1 - ice);
+    const f = S.foam(S.foamShare(w.wind) * calm + 0.16 * smooth(1.8, 0.2, depth) * Math.min(1, 25 / fp) * (w.kind === 'earth' ? 1 : 0), x, y, fp, drawn) * (1 - ice);
     const pig = w.kind === 'ocean' ? 0.35 : 0.9, W0 = this.water[0]!, W1 = this.water[1]!, shallow = w.kind !== 'ocean' && depth < 60, nm = unit([u[0] - sx * ax[0] - sy * ay[0], u[1] - sx * ax[1] - sy * ay[1], u[2] - sx * ax[2] - sy * ay[2]]);
-    const mix1 = sat(pig + 0.25 * noise(p[0] / 3e5, p[1] / 3e5, p[2] / 3e5, 95)), a1 = Math.sqrt(vx), a2 = Math.sqrt(vy);
+    const sandy = 0.75 * smooth(0.2, 1.1, noise(p[0] / 9000, p[1] / 9000, p[2] / 9000, 96)), silt = 1 + 1.6 * smooth(-0.2, 1, noise(p[0] / 2.1e4, p[1] / 2.1e4, p[2] / 2.1e4, 97)); const mix1 = sat(pig + 0.25 * noise(p[0] / 3e5, p[1] / 3e5, p[2] / 3e5, 95)), a1 = Math.sqrt(vx), a2 = Math.sqrt(vy);
     for (const l of this.lights) {
       const mu = dot(u, l.dir); if (mu < -0.2) continue; const sh = w.kind === 'earth' && depth < 4000 ? this.seen(mad(p, u, 0.3 * fp), l, fp) : mu > 0 ? 1 : 0, cl = lit ? this.cloudShade(p, l.dir, fp) : 1;
       if (this.air) { this.air.sun(w.R + 1, mu, TS, l.radius); this.air.skyE(mu, SK); } else { TS.fill(1, 0, n); SK.fill(0); }
       const Fd = S.fresnel(mu, 1.34);
       for (let i = 0; i < n; i++) {
         const down = Math.max(mu, 0) * TS[i]! * sh * cl * (1 - Fd) + SK[i]! * 0.94 * (lit ? 0.4 + 0.6 * cl : 1);
-        const col = shallow ? S.waterColour(this.um[i]!, 0.6, depth, this.mats.sand![i]! * 0.8) : mix(W0[i]!, W1[i]!, mix1), iceA = this.mats.snow![i]! * 0.8 + 0.15 * this.mats.seaIce![i]!, level = Math.max(mu, 0) * TS[i]! * sh * cl + SK[i]!;
+        const col = shallow ? S.waterColour(this.um[i]!, 1.3 * silt, depth, mix(this.mats.soil![i]! * 0.55, this.mats.sand![i]! * 0.7, sandy)) : mix(W0[i]!, W1[i]!, mix1), iceA = this.mats.snow![i]! * 0.8 + 0.15 * this.mats.seaIce![i]!, level = Math.max(mu, 0) * TS[i]! * sh * cl + SK[i]!;
         out[i]! += l.E[i]! / Math.PI * ((1 - ice) * ((1 - f) * down * col * (1 - S.fresnel(mv, 1.34)) + f * this.mats.foam![i]! * level) + ice * iceA * level);
       }
       // mirrored star

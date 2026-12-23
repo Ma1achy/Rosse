@@ -20,7 +20,7 @@ export function envelope(z: Float64Array, W: number, H: number, a: number, dx: n
 /** Distance in m to the nearest marked cell. */
 export function distance(on: (i: number) => boolean, W: number, H: number, dx: number, dy: number): Float64Array { const z = new Float64Array(W * H); for (let i = 0; i < z.length; i++) z[i] = on(i) ? 0 : 1e16; const d = envelope(z, W, H, 1, dx, dy); for (let i = 0; i < d.length; i++) d[i] = Math.sqrt(d[i]!); return d; }
 
-export interface Site { W: number; H: number; dx: number; dy: number; cell: number; seed: number; h: Float64Array; place: (i: number) => V3; T0: (i: number) => number; water: Float32Array; ice: Float32Array; fresh: Float32Array; lapse: number }
+export interface Site { W: number; H: number; dx: number; dy: number; cell: number; seed: number; h: Float64Array; place: (i: number) => V3; T0: (i: number) => number; water: Float32Array; ice: Float32Array; fresh: Float32Array; arm: Float32Array; lapse: number }
 
 /** Glaciers. Ice gathers above the snow line and melts below it, flowing down the drainage tree. The colder past carves:
  *  the ground becomes the lower envelope of parabolas about every ice stream, so troughs are U-shaped, side valleys
@@ -122,7 +122,7 @@ export function deltas(s: Site, S: Solver, share: number, amin: number, inflow: 
     const shore = seq.filter(i => cost[i]! > 0.82 * top && (!isle[i + 1] && old[i + 1]! <= 0 || !isle[i - 1] && old[i - 1]! <= 0 || !isle[i + W] && old[i + W]! <= 0 || !isle[i - W] && old[i - W]! <= 0)), arms = clamp(Math.round(2.2 * dpow(want, 0.32)), 3, 22), used = new Uint16Array(n);
     for (let a = 0; a < arms && shore.length; a++) { let i = shore[hash4(a, x0, y0, s.seed + 2) % shore.length]!; const st = i; let g = 0; while (i >= 0 && i !== m && g++ < 5000) { used[i]!++; i = back[i]!; } void st; }
     const w = widthOf(A[m]!), st = Math.sqrt(s.cell);
-    for (let i = 0; i < n; i++) if (used[i]) { const wi = w * Math.sqrt(used[i]! / arms) * 1.25, r = wi / 2 / st, x = i % W, y = (i / W) | 0, R = Math.max(0, Math.ceil(r - 0.5)); for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) if (a * a + b * b <= r * r + 0.2) { const c = (y + b) * W + x + a; if (h[c]! > -20 && isle[c]) { h[c] = -Math.min(7, 2 + 0.01 * wi) * Math.min(1, wi / st); s.water[c] = Math.max(s.water[c]!, Math.min(1, wi / st)); } } }
+    for (let i = 0; i < n; i++) if (used[i]) { const wi = w * Math.sqrt(used[i]! / arms) * 1.25, r = wi / 2 / st, x = i % W, y = (i / W) | 0, R = Math.max(0, Math.ceil(r - 0.5)); for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) if (a * a + b * b <= r * r + 0.2) { const c = (y + b) * W + x + a; if (h[c]! > -20 && isle[c]) { s.arm[c] = 1; h[c] = wi > st ? -Math.min(7, 2 + 0.01 * wi) : 0.25; s.water[c] = Math.max(s.water[c]!, Math.min(1, wi / st)); } } }
   }
 }
 /** Sea floor near land: beach slope, then a shelf that deepens slowly. */

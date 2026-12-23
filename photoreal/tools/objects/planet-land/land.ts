@@ -16,7 +16,7 @@ export interface Inputs { base: number; ksn: number; strain: number; along: numb
 export interface Source { w: World; R: number; seed: number; sea: boolean; gscale: number; /** K per m */ lapse: number; /** how much colder the ice age was, K */ cooling: number; at(d: V3, o: Inputs): void }
 export interface Map2 {
   level: number; f: number; i: number; j: number; dx: number; n: number; step: number; u0: number; v0: number;   // sector coordinate of cell (0, 0)
-  h: Float32Array; A: Float32Array; rec: Int32Array; U: Float32Array; water: Float32Array; soil: Float32Array; ice: Float32Array; fresh: Float32Array; seconds: number;
+  h: Float32Array; A: Float32Array; rec: Int32Array; U: Float32Array; water: Float32Array; /** 1 on the channels of a delta, for finer maps to dig */ arm: Float32Array; ice: Float32Array; fresh: Float32Array; seconds: number;
 }
 const BLANK = (): Inputs => ({ base: 0, ksn: 0, strain: 0, along: 0, run: 1, T: 288, crystal: 0, arid: 0 });
 
@@ -130,6 +130,8 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
     } else this.globe.feed(f, u0, v0, step, link);
     { const e = envelope(trunk, n, n, 0.004 / (8 * dx), metric(1, 0), metric(0, 1)), lowest = s.sea && L > 6 ? 0.2 : -1e9; for (let c = 0; c < N; c++) if (h0[c]! > (s.sea ? (L > 6 ? 0 : LOW) : -1e9) && e[c]! < h0[c]!) h0[c] = Math.max(e[c]!, lowest); }
     tick('start');
+    // delta channels of the coarser map become channels here: a line one cell wide there, smoothed, cut at 0.4 of its height
+    if (parent && s.sea && L > 6 && parent.level === 6) for (let c = 0; c < N; c++) { if (h0[c]! > 8) continue; const x = c % n, y = (c / n) | 0, d = dir(x, y), p: V3 = [d[0] * R, d[1] * R, d[2] * R], z = 4.2 * pdx, more = (e: number) => 0.75 * pdx * noise(p[0] / z, p[1] / z, p[2] / z, sd + 58 + e), q = this.hold(6, f, u0 + x * step + (wob(p, 0) + more(0)) / R, v0 + y * step + (wob(p, 1) + more(1)) / R); let k = 0; for (let a = 0; a < q.n; a++) k += q.w[a]! * spline(q.m[a]!.arm, SIDE, q.x[a]!, q.y[a]!); if (k > 0.36) h0[c] = Math.min(h0[c]!, -0.4 - 5 * smooth(0.36, 0.6, k)); else if (k > 0.05 && h0[c]! > -1.5 && h0[c]! < 0.6) h0[c] = 0.6; }
     const col = column(sd), bedOn = smooth(200, 60, dx);
     const low = L <= 6 ? LOW : 0; let W = 0, h = h0, sol: Solver | null = null;
     // coarse to fine inside the map: long rivers settle on the small grids
@@ -158,14 +160,14 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
       last = hh; h = hh; W = w;
     }
     tick('erosion');
-    const S = sol!, water = new Float32Array(N), ice = new Float32Array(N), fresh = new Float32Array(N), site: Site = { W: n, H: n, dx: metric(1, 0), dy: metric(0, 1), cell, seed: sd + 300, h, place: c => dir(c % n, (c / n) | 0), T0: c => { read(c % n, (c / n) | 0); return o.T - 273.15; }, water, ice, fresh, lapse: s.lapse };
+    const S = sol!, water = new Float32Array(N), ice = new Float32Array(N), fresh = new Float32Array(N), arm = new Float32Array(N), site: Site = { W: n, H: n, dx: metric(1, 0), dy: metric(0, 1), cell, seed: sd + 300, h, place: c => dir(c % n, (c / n) | 0), T0: c => { read(c % n, (c / n) | 0); return o.T - 273.15; }, water, ice, fresh, arm, lapse: s.lapse };
     if (s.sea) { S.base = 0.1; for (let c = 0; c < N; c++) if (h[c]! <= 0 && S.f.fix[c] !== 2) S.f.fix[c] = 1; }
     const again = () => { S.route(); S.gather(inflow, load); };
     if (parent && L <= 9) { again(); glaciers(site, S, s.cooling); tick('ice'); again(); for (let c = 0; c < N; c++) if (h[c]! > 0 && S.fill[c]! > h[c]! + 40) h[c] = S.fill[c]! - 40; }
     else if (L > 9) for (let c = 0; c < N; c++) { const u = u0 + (c % n) * step, v = v0 + ((c / n) | 0) * step, q = this.hold(L - 3, f, u, v); let t = 0, g = 0; for (let k = 0; k < q.n; k++) { t += q.w[k]! * bilinear(q.m[k]!.ice, SIDE, q.x[k]!, q.y[k]!); g += q.w[k]! * bilinear(q.m[k]!.h, SIDE, q.x[k]!, q.y[k]!); } if (t > 1) ice[c] = Math.max(0, g + t - h[c]!); }
     if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.008, L === 6 ? 8e9 : 4e8, inflow); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; }
     tick('rivers and mouths'); if (s.sea) shelf(site); tick('shelf');
-    const out: Map2 = { level: L, f, i, j, dx, n, step, u0, v0, h: Float32Array.from(h), A: Float32Array.from(S.A), rec: S.rec, U: Float32Array.from(S.Q, (x, c) => x / S.A[c]!), water, soil: new Float32Array(N), ice, fresh, seconds: 0 };
+    const out: Map2 = { level: L, f, i, j, dx, n, step, u0, v0, h: Float32Array.from(h), A: Float32Array.from(S.A), rec: S.rec, U: Float32Array.from(S.Q, (x, c) => x / S.A[c]!), water, arm, ice, fresh, seconds: 0 };
     out.seconds = (performance.now() - t0) / 1000; this.log(`map ${L} ${f} ${i} ${j}: ${dx.toFixed(1)} m, ${out.seconds.toFixed(1)} s`); return out;
   }
 }
