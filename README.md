@@ -13,7 +13,7 @@ Drawn by `photoreal/tools/objects/landforms-water/draw.ts` on `cloud/landforms-w
 | atoll-air, fan-air | A ring reef with palm islands; fans at a dry mountain front |
 | catalogue-rivers, -coasts-limestone, -ice, -other-worlds | Plan maps of every landform with scale bars |
 | coast-air, coast-low, arch-low | Cliffs, coves and stacks in banded rock; a cave cut through a headland |
-| glacier-low, glacier-ice | Ice with rubble bands and crevasses from 170 m; standing on it (still bare: no melt streams or stones) |
+| glacier-low, glacier-ice | Ice with rubble bands and crevasses from 170 m; standing on it among hummocks, melt runnels and stones |
 | atoll-low, barrier-air | The reef flat and palm islands; a sinking, river-cut volcano inside its reef |
 | fan-low | A fan from the plain |
 | frozen-air, frozen-map, frozen-ground | Ice-wedge polygons, thaw lakes, pingos |
