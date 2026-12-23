@@ -17,6 +17,7 @@ export interface Region {
   vol?: Volume; seconds: Record<string, number>;
   mist?: [number, number, number, number, number][];                          // spray: centre, radius (normal curve), depth per metre at the centre
   outside: 'mirror' | 'edge';
+  band?: { low?: [number, number]; high?: [number, number] };                  // for 'edge': how much of the map may go on past each side, m (terrain/edge.ts)
 }
 export const DRY = -1e6;
 export const plane = (n: number, v = 0) => { const a = new Float32Array(new SharedArrayBuffer(n * n * 4)); if (v) a.fill(v); return a; };

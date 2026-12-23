@@ -1,7 +1,8 @@
 // Rock and ice faces as solids. Everything is read at a point in space (x, y, z), in the coordinates of the beds, never from above:
 // a face shows the same beds, joints and blocks from every side, and nothing can be drawn out down a wall.
 // Lengths in metres. `out` is positive where rock stands proud. Used by all landform renderers through their adapters.
-import { hash4, noise, sat, shown, smooth } from '../planet-surfaces/core.ts';
+import { hash4, sat, shown, smooth } from '../planet-surfaces/core.ts';
+import { flat, space } from './noise.ts';
 
 export interface Rock {
   /** Thickness of a main bed. */ bed: number;
@@ -15,7 +16,7 @@ export interface Rock {
 }
 /** Work done, in noise and hash reads, for the cost table. */
 export const COST = { noise: 0, hash: 0, faces: 0, floors: 0, trees: 0 };
-const n3 = (x: number, y: number, z: number, s: number) => { COST.noise++; return noise(x, y, z, s); };
+const n3 = (x: number, y: number, z: number, s: number) => { COST.noise++; return z === 0.5 ? flat(x, y, s) : space(x, y, z, s); };
 const h01 = (a: number, b: number, c: number, s: number) => { COST.hash++; return (hash4(a, b, c, s) >>> 9 & 0xffff) / 65536; };
 
 /** Height in the pile of beds: along the dip, with the gentle unevenness real beds have. */
@@ -74,4 +75,4 @@ export function solidGap(R: Rock, c: number, slope: number, x: number, y: number
   const s = Math.min(slope, 4) * smooth(0.45, 1.0, slope); if (s <= 0 || Math.abs(c) > s * faceMost(R)) return c > 0 ? Math.max(c - s * faceMost(R), 0.25 * c) : c; return c - s * faceOut(R, x, y, z, fp);
 }
 /** Most that faceOut can reach, for ray bounds. */
-export const faceMost = (R: Rock) => 1.6 * R.relief * R.bed + 0.4;
+export const faceMost = (R: Rock) => 2.2 * R.relief * R.bed + 0.6;

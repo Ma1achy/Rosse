@@ -1,5 +1,6 @@
 // Trees over a height map: spired conifers, broad crowns and low scrub, each tree its own size, shape and shade. Stands thin out by losing trees, never by a line.
-import { hash4, noise, sat, smooth } from '../planet-surfaces/core.ts';
+import { hash4, sat, smooth } from '../planet-surfaces/core.ts';
+import { flat, space } from './noise.ts';
 import { COST } from './face.ts';
 
 export interface Wood { /** Full height, m. */ H: number; /** Share of conifers. */ spire: number; seed: number }
@@ -7,27 +8,34 @@ export interface Wood { /** Full height, m. */ H: number; /** Share of conifers.
 export const tree = { h: 0, tone: 0, lit: 0, kind: 0, floor: 1, seen: 0 };
 /** Density with clearings of every size (area falls with size, none favoured), thinner on steep and on dry ground. d: 0..1 from the map. */
 export function stand(d: number, x: number, y: number, slope: number, seed: number, fp: number): number {
-  if (d <= 0.004) return 0; let v = 0; for (let l = 640, a = 0.42, k = 0; k < 6 && l > 2 * fp; k++, l *= 0.41, a *= 0.8) { COST.noise++; v += a * noise(x / l, y / l, 0.5, seed + k); }
-  return sat(d * 1.12 + (0.52 * v) * (1 - Math.abs(2 * d - 1) * 0.55)) * smooth(1.5, 0.75, slope) * smooth(0, 0.12, d);
+  if (d <= 0.004) return 0; let v = 0; for (let l = 640, a = 0.42, k = 0; k < 6 && l > 2 * fp; k++, l *= 0.41, a *= 0.8) { COST.noise++; v += a * flat(x / l, y / l, seed + k); }
+  return sat(d * 1.12 + (0.52 * v) * (1 - Math.abs(2 * d - 1) * 0.55)) * smooth(1.9, 0.9, slope) * smooth(0, 0.12, d);
 }
-/** Trees at a point. dens: from stand(). Two sizes of cell: the crown layer, and young trees and scrub in the light of gaps and edges. */
-export function treesAt(W: Wood, x: number, y: number, dens: number, fp: number): void {
-  COST.trees++; tree.h = 0; tree.kind = 0; tree.floor = 1; tree.lit = 0; tree.tone = 0; const D = W.H * 0.42, far = smooth(0.55 * D, 1.5 * D, fp); tree.seen = 1 - far; if (dens <= 0.004) return; tree.floor = 1 - 0.6 * dens;
-  if (far >= 1) { tree.kind = 2; tree.h = dens * W.H * 0.55; tree.lit = 0.6; return; }
-  layer(W, x, y, D, dens * 1.05, 1, fp, W.seed); if (dens < 0.93) layer(W, x, y, D * 0.46, 0.55 * dens * (1 - 0.6 * dens) + 0.02 * smooth(0, 0.2, dens), 0.34, fp, W.seed + 9);
+/** The wood from far off, once single trees are smaller than a pixel: canopy height and patches; tree.kind is 0 on the share of pixels that see the ground.
+ *  Near, it only says how dark the ground between the trees is; the trees themselves are treeGap. */
+export function canopy(W: Wood, x: number, y: number, dens: number, fp: number): void {
+  COST.trees++; tree.h = 0; tree.kind = 0; tree.floor = 1; tree.lit = 0; tree.tone = 0; const D = W.H * 0.42, far = fp >= 1.2 * D; tree.seen = far ? 0 : 1; if (dens <= 0.004) return; tree.floor = 1 - 0.55 * dens; if (!far) return;
+  let wide = 0; for (let l = 290, a = 0.34, k = 0; k < 4 && l > 2 * fp; k++, l *= 0.36, a *= 0.85) { COST.noise++; wide += a * flat(x / l, y / l, W.seed + 20 + k); }
+  COST.hash++; if ((hash4(Math.floor(x / fp * 1.3), Math.floor(y / fp * 1.3), 9, W.seed) & 1023) / 1024 > dens * 1.08) return; tree.kind = 2; tree.h = dens * W.H * 0.55 * (1 + 0.45 * wide); tree.lit = 0.6; tree.tone = wide;
 }
-function layer(W: Wood, x: number, y: number, D: number, p: number, k: number, fp: number, seed: number): void {
+/** Clearance in metres to the nearest crown or trunk, for a point h above the ground; never more than half a cell. Sets tree to the nearest one. Crowns are solids in
+ *  space: tiers of drooping boughs on conifers, several rounded masses on broad trees, clear stems and shade below. */
+export function treeGap(W: Wood, x: number, y: number, h: number, dens: number, fp: number): number {
+  tree.kind = 0; const D = W.H * 0.42; if (dens <= 0.004 || fp >= 1.2 * D) return 1e9; if (h > 1.14 * W.H) return h - 1.13 * W.H + 0.3; COST.trees++; tree.seen = 1; best = 0.5 * D;
+  crowns(W, x, y, h, D, dens * 1.05, 1, fp, W.seed); if (dens < 0.93 && h < 0.42 * W.H) { best = Math.min(best, 0.26 * D); crowns(W, x, y, h, D * 0.46, 0.55 * dens * (1 - 0.6 * dens) + 0.02 * smooth(0, 0.2, dens), 0.34, fp, W.seed + 9); } else if (dens < 0.93) best = Math.min(best, h - 0.385 * W.H); return best;
+}
+let best = 0;
+function crowns(W: Wood, x: number, y: number, h: number, D: number, p: number, k: number, fp: number, seed: number): void {
   const gx = x / D, gy = y / D, i0 = Math.floor(gx), j0 = Math.floor(gy);
   for (let j = j0 - 1; j < j0 + 2; j++) for (let i = i0 - 1; i < i0 + 2; i++) {
-    COST.hash++; const h = hash4(i, j, 7, seed); if ((h & 1023) / 1024 > p) continue; const g = hash4(j, i, 8, seed), z = (g & 255) / 255, cx = i + 0.5 + 0.84 * (((h >>> 10) & 1023) / 1023 - 0.5), cy = j + 0.5 + 0.84 * (((h >>> 20) & 1023) / 1023 - 0.5), X = gx - cx, Y = gy - cy, l = Math.hypot(X, Y), spire = ((g >>> 8) & 255) / 255 < W.spire, scrub = k < 1 && ((g >>> 16) & 255) / 255 < 0.6; if (l > 0.95) continue;
-    const T = W.H * k * (0.5 + 0.62 * z ** 0.7), an = Math.atan2(Y, X), id = g & 1023; let t = 0, e: number, kind: number;
-    if (spire && !scrub) { const R = 0.24 + 0.13 * ((g >>> 24) & 255) / 255; e = l / R; COST.noise++; if (fp < 0.12 * D) e += 0.20 * Math.sin(an * 5 + id) * Math.cos(an * 3 + id * 0.7) * e + 0.25 * noise(X * 11, Y * 11, id, seed) * e; if (e >= 1) continue;
-      const q = 1 - e, wh = fp < 0.03 * T ? 0.045 * Math.sin(q * 34 + 2 * Math.sin(an * 5 + id)) * smooth(0, 0.15, q) * smooth(1, 0.7, q) : 0; t = T * (0.13 + 0.87 * q ** 0.86 + wh); kind = 1; e = 0.85 * e; }
-    else { const R = scrub ? 0.42 + 0.14 * z : 0.40 + 0.24 * ((g >>> 24) & 255) / 255; let a = 0; e = 9; // a crown is several rounded masses on leaning limbs, not one dome
-      for (let m = 0; m < (scrub ? 2 : 5); m++) { const am = m * 1.31 + id, rm = m ? R * 0.46 : 0, qx = X - rm * Math.cos(am), qy = Y - rm * Math.sin(am), r = R * (m ? 0.44 + 0.2 * ((g >>> (m * 3)) & 7) / 7 : 0.62); let d = Math.hypot(qx, qy) / r; if (d > 1.35) continue; if (fp < 0.1 * D) { COST.noise++; d += 0.17 * noise(gx * 7, gy * 7, m * 3.1, seed + 2); if (fp < 0.035 * D) { COST.noise++; d += 0.11 * noise(gx * 21, gy * 21, m, seed + 3); } } if (d >= 1) continue; const top = (m ? 0.62 + 0.26 * ((g >>> (m * 3 + 4)) & 7) / 7 : 0.98) * T, v = top - (scrub ? 0.7 : 0.42) * T * (1 - Math.sqrt(1 - d * d)); if (v > a) { a = v; e = d; } }
-      if (a <= 0) continue; t = a; kind = scrub ? 3 : 2; }
-    if (t > tree.h) { tree.h = t; tree.kind = kind; tree.tone = ((g >>> 4) & 255) / 255 - 0.5; tree.lit = sat(1.05 - e) * (0.45 + 0.55 * t / T); }
+    COST.hash++; const a = hash4(i, j, 7, seed); if ((a & 1023) / 1024 > p) continue; const X = (gx - i - 0.5 - 0.84 * (((a >>> 10) & 1023) / 1023 - 0.5)) * D, Y = (gy - j - 0.5 - 0.84 * (((a >>> 20) & 1023) / 1023 - 0.5)) * D, l = Math.hypot(X, Y); if (l > 0.72 * D + best) continue;
+    const g = hash4(j, i, 8, seed), u = (b: number) => ((g >>> b) & 255) / 255, T = W.H * k * (0.5 + 0.62 * u(0) ** 0.7), spire = u(8) < W.spire, scrub = k < 1 && u(16) < 0.6, id = g & 1023, q = h / T; let d: number, kind: number, lump: number;
+    if (spire && !scrub) { const R = D * (0.25 + 0.14 * u(24)), b = (0.05 + 0.13 * u(12) * (k < 1 ? 0.3 : 1)) * T; kind = 1; lump = 0.16 * R;
+      if (h > T) d = Math.hypot(l, h - T); else { let r = R * (1 - q) ** 0.82 * (0.55 + 0.45 * smooth(b / T, b / T + 0.16, q)); if (fp < 0.05 * T) { const t = q * (15 + 7 * u(4)) + 0.25 * Math.sin(Math.atan2(Y, X) * 2 + id), n = Math.floor(t), f = t - n, an = Math.atan2(Y, X); r *= 1.08 - 0.42 * f + 0.15 * Math.sin(an * 7 + n * 2.4 + id) * (1 - f); } d = l - r; if (h < b) d = Math.min(l - 0.011 * T * (1.4 - q), Math.hypot(Math.max(d, 0), b - h)); } }
+    else { const R = D * (scrub ? 0.46 : 0.42 + 0.22 * u(24)); kind = scrub ? 3 : 2; lump = 0.2 * R; d = scrub ? 1e9 : Math.max(l - 0.016 * T, h - 0.7 * T); for (let m = 0; m < (scrub ? 3 : 6); m++) { const am = m * 1.257 + id, rm = m ? R * 0.52 : 0, r = R * (m ? 0.44 + 0.18 * ((g >>> (m * 3)) & 7) / 7 : 0.60), rz = r * (scrub ? 0.7 : 0.86), z = (scrub ? 0.42 : m ? 0.52 + 0.20 * ((g >>> (m * 3 + 4)) & 7) / 7 : 0.80) * T, qx = X - rm * Math.cos(am), qy = Y - rm * Math.sin(am), qz = (h - z) * r / rz; d = Math.min(d, (Math.hypot(qx, qy, qz) - r) * 0.86); } }
+    if (d < 1.8 * lump) { for (let s = lump * 2.1, m = 0, a = 0.62; m < 4 && s > 2 * fp; m++, s *= 0.4, a *= 1.0) { COST.noise++; d += a * s * 0.32 * space(x / s, y / s, h / s, seed + 2 + m); } d *= 0.62; } else d = (d - 1.35 * lump) * 0.62;
+    if (d < best) { best = d; tree.kind = kind; tree.tone = u(4) - 0.5; tree.lit = sat(0.25 + 0.75 * q) * (0.6 + 0.4 * sat(l / (0.3 * D))); tree.h = T; }
   }
 }
-/** Factors on a canopy colour for a tree: conifers darker and bluer, broad crowns lighter and yellower, scrub greyer; brighter toward the tip. */
-export function leafTint(o: number[]): number { const a = tree.tone, l = 0.62 + 0.75 * tree.lit; const c = tree.kind === 1 ? [0.80, 0.88, 0.98] : tree.kind === 3 ? [1.55, 1.4, 1.35] : [1.18, 1.14, 0.92]; o[0] = c[0]! * l * (1 + 0.5 * a); o[1] = c[1]! * l * (1 + 0.28 * a); o[2] = c[2]! * l * (1 + 0.1 * a); return l; }
+/** Factors on a canopy colour. Far away: stands of other kinds and ages, lighter or darker in patches of every size. Near, for a tree: conifers darker and bluer, broad crowns lighter and yellower, scrub greyer; brighter toward the tip. */
+export function leafTint(o: number[]): number { const a = tree.tone; if (tree.seen <= 0) { o[0] = 1 + 0.42 * a; o[1] = 1 + 0.30 * a; o[2] = 1 + 0.12 * a; return 1; } const l = 0.62 + 0.75 * tree.lit; const c = tree.kind === 1 ? [0.80, 0.88, 0.98] : tree.kind === 3 ? [1.55, 1.4, 1.35] : [1.18, 1.14, 0.92]; o[0] = c[0]! * l * (1 + 0.5 * a); o[1] = c[1]! * l * (1 + 0.28 * a); o[2] = c[2]! * l * (1 + 0.1 * a); return l; }

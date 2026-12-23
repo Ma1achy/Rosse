@@ -58,6 +58,7 @@ export interface View {
   W: number; H: number; eye: number[]; f: number[]; r: number[]; u: number[]; tan: number; gs: Grid[]; add: number; far: number; planetR: number;
   /** Height with fine detail for a footprint, m. */ height: (x: number, y: number, fp: number) => number;
   /** Optional cheap upper bound of `height`, to step over open ground without reading its detail. */ cap?: (x: number, y: number, fp: number) => number;
+  /** Clearance in space, where walls are solid (terrain/face.ts); else z less height. */ gap?: (x: number, y: number, z: number, fp: number) => number;
   /** Outgoing light at a hit. */ shade: (h: Hit, out: Float32Array) => void;
   sky: (d: number[], out: Float32Array) => void; vols: Vol[]; haze?: { beta: number[]; H: number }; volStep?: number;
 }
@@ -81,8 +82,8 @@ export function march(v: View, o: number[], dx: number, dy: number, dz: number, 
     const c = g.size / g.n * BLOCK, u = (x - g.cx + g.size / 2) / c, w = (y - g.cy + g.size / 2) / c, bi = Math.min(g.b - 1, u | 0), bj = Math.min(g.b - 1, w | 0), M = g.max[bj * g.b + bi]! + v.add, a = z - M;
     if (a > 0) { const ex = dx > 1e-9 ? (bi + 1 - u) * c / dx : dx < -1e-9 ? (bi - u) * c / dx : 1e9, ey = dy > 1e-9 ? (bj + 1 - w) * c / dy : dy < -1e-9 ? (bj - w) * c / dy : 1e9, ez = dz < -1e-9 ? a / -dz : 1e9; tp = t; t += Math.min(ex, ey, ez) + c * 0.002 + t * 1e-6; if (t > v.far) return 1e9; continue; }
     const fp = px * t; if (v.cap) { const a = z - v.cap(x, y, fp); if (a > 0.5 + 0.02 * t * px * 100) { tp = t; t += a * 0.6; if (t > v.far) return 1e9; continue; } }
-    const d = z - v.height(x, y, fp);
-    if (d < 0) { let lo = tp, hi = t; for (let q = 0; q < 9; q++) { const m = (lo + hi) / 2; if (o[2]! + dz * m + m * m * inv < v.height(o[0]! + dx * m, o[1]! + dy * m, fp)) hi = m; else lo = m; } return hi; }
+    const d = v.gap ? v.gap(x, y, z, fp) : z - v.height(x, y, fp);
+    if (d < 0) { let lo = tp, hi = t; for (let q = 0; q < 9; q++) { const m = (lo + hi) / 2, X = o[0]! + dx * m, Y = o[1]! + dy * m, Z = o[2]! + dz * m + m * m * inv; if ((v.gap ? v.gap(X, Y, Z, fp) : Z - v.height(X, Y, fp)) < 0) hi = m; else lo = m; } return hi; }
     tp = t; t += Math.max(d * 0.42, fp * 0.7, 0.004); if (t > v.far) return 1e9;
   } return t;
 }
@@ -93,7 +94,7 @@ export function rows(v: View, F: Frame, j0: number, j1: number, seed = 1): void 
     COST.rays++; const a = (i + rnd(i, j, seed) - F.W / 2) * px, b = (F.H / 2 - j - rnd(i, j, seed + 7)) * px; let X = v.f[0]! + v.r[0]! * a + v.u[0]! * b, Y = v.f[1]! + v.r[1]! * a + v.u[1]! * b, Z = v.f[2]! + v.r[2]! * a + v.u[2]! * b; const l = 1 / Math.hypot(X, Y, Z); X *= l; Y *= l; Z *= l;
     const t = march(v, v.eye, X, Y, Z, px * l), q = j * F.W + i; F.t[q] = t; col.fill(0); d[0] = X; d[1] = Y; d[2] = Z;
     if (t < 1e8) {
-      h.t = t; h.x = v.eye[0]! + X * t; h.y = v.eye[1]! + Y * t; h.fp = px * l * t; h.z = v.height(h.x, h.y, h.fp); const e = Math.max(h.fp * 0.6, 0.002), gx = (v.height(h.x + e, h.y, h.fp) - v.height(h.x - e, h.y, h.fp)) / (2 * e), gy = (v.height(h.x, h.y + e, h.fp) - v.height(h.x, h.y - e, h.fp)) / (2 * e), n = 1 / Math.sqrt(1 + gx * gx + gy * gy);
+      h.t = t; h.x = v.eye[0]! + X * t; h.y = v.eye[1]! + Y * t; h.fp = px * l * t; h.z = v.gap ? v.eye[2]! + Z * t + t * t / (2 * v.planetR) : v.height(h.x, h.y, h.fp); const e = Math.max(h.fp * 0.6, 0.002), gx = (v.height(h.x + e, h.y, h.fp) - v.height(h.x - e, h.y, h.fp)) / (2 * e), gy = (v.height(h.x, h.y + e, h.fp) - v.height(h.x, h.y - e, h.fp)) / (2 * e), n = 1 / Math.sqrt(1 + gx * gx + gy * gy);
       h.nx = -gx * n; h.ny = -gy * n; h.nz = n; h.dx = X; h.dy = Y; h.dz = Z; h.r = rnd(i, j, seed + 3); v.shade(h, col);
       if (v.haze) { d[2] = Math.max(0.015, Z); const s = Math.hypot(d[0]!, d[1]!, d[2]!); d[0]! /= s; d[1]! /= s; d[2]! /= s; bg.fill(0); v.sky(d, bg); d[2] = Z; const Hh = v.haze.H, zz = Z * t / Hh, path = t * Math.exp(-Math.max(0, v.eye[2]!) / Hh) * (Math.abs(zz) > 1e-4 ? (1 - Math.exp(-zz)) / zz : 1); for (let c = 0; c < 3; c++) { const T = Math.exp(-v.haze.beta[c]! * path); col[c] = col[c]! * T + bg[c]! * (1 - T); } }
     } else v.sky(d, col);

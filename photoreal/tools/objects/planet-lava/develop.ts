@@ -1,6 +1,7 @@
 // Camera step, kept apart from the light: supersample reduction, drops and stars, glare with wide wings, exposure, film curve, sRGB.
 import { writeFileSync } from 'node:fs';
 import { writePng } from '../planet-surfaces/png.ts';
+import { print } from '../terrain/exposure.ts';
 import { type Frame, KN, type View } from './trace.ts';
 
 /** Transmittance of the gas in front of a pixel at a distance, from eight knots. */
@@ -47,4 +48,4 @@ export function develop(I: Img, mid: number, o: { cross?: number; toe?: number }
 }
 /** Luminance below which a share of the pixels lies. */
 export function level(I: Img, share: number): number { const y = new Float32Array(I.W * I.H); for (let p = 0; p < y.length; p++) y[p] = 0.2627 * I.rgb[p * 3]! + 0.678 * I.rgb[p * 3 + 1]! + 0.0593 * I.rgb[p * 3 + 2]!; y.sort(); return y[Math.min(y.length - 1, Math.floor(y.length * share))]!; }
-export function save(path: string, I: Img, mid: number, o: { cross?: number; glare?: number; linear?: boolean } = {}): void { const g = o.glare === 0 ? I : glare(I, o.glare ?? 0.06); writePng(path + '.png', I.W, I.H, develop(g, mid, o)); if (o.linear) writeFileSync(path + '.f32', Buffer.from(I.rgb.buffer)); }
+export function save(path: string, I: Img, mid: number, o: { cross?: number; glare?: number; linear?: boolean; /** luminance set to 1 by the shared exposure rule; then `mid` is not used */ card?: number } = {}): void { const g = o.glare === 0 ? I : glare(I, o.glare ?? 0.06); let png: Uint8Array; if (o.card) { png = new Uint8Array(g.rgb.length); for (let p = 0; p < png.length; p += 3) { const r = g.rgb[p]! / o.card, a = g.rgb[p + 1]! / o.card, b = g.rgb[p + 2]! / o.card; print(1.6605 * r - 0.5876 * a - 0.0728 * b, -0.1246 * r + 1.1329 * a - 0.0083 * b, -0.0182 * r - 0.1006 * a + 1.1187 * b, (Math.imul(p, 2654435761) >>> 24) / 256, png, p); } } else png = develop(g, mid, o); writePng(path + '.png', I.W, I.H, png); if (o.linear) writeFileSync(path + '.f32', Buffer.from(I.rgb.buffer)); }

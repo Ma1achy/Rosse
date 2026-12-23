@@ -1,5 +1,6 @@
 // Ground worn or dried by itself: wind-cut ridges in soft beds, and a salt pan with its polygons.
 import { cell, cells, hash4, noise, sat, shown, smooth } from '../planet-surfaces/core.ts';
+import { flat } from '../terrain/noise.ts';
 import { floorAt, top as open } from '../terrain/floor.ts';
 import { DUSTY, type Dress, type Ground, type Look, mottle } from './scene.ts';
 
@@ -9,19 +10,21 @@ import { DUSTY, type Dress, type Ground, type Look, mottle } from './scene.ts';
 export class Yardangs implements Ground {
   air = DUSTY; steep = true; stride = 0.24; H: number; W: number; s: number; top: number; age: number; dress: Dress;
   constructor(o: { H: number; /** width between gaps, m */ W: number; seed: number; /** 0 fresh .. 1 nearly gone */ age: number }) { this.H = o.H; this.W = o.W; this.s = o.seed; this.age = o.age; this.top = o.H * 1.35 + 14;
-    this.dress = { rock: { bed: o.H / 9, joint: o.H / 5, massive: 0.15, relief: 0.34, stain: 0.12, strike: 0.2, seed: o.seed + 3 }, floor: { stone: 0.5, cover: 0.34, sharp: 0.9, wash: 0, plate: 0.9, shrub: 0.3, shrubs: 0, tuft: 0, rough: 0.045, seed: o.seed + 200 }, loose: (_x, _y, st) => smooth(0.75, 0.3, st), stone: [['shale', 0.7]], sand: [['sand', 0.6]], pale: 'sand' }; }
+    this.dress = { rock: { bed: o.H / 9, joint: o.H / 5, massive: 0.15, relief: 0.34, stain: 0.12, strike: 0.2, seed: o.seed + 3 }, floor: { stone: 0.5, cover: 0.34, sharp: 0.9, wash: 0, plate: 0.9, shrub: 0.3, shrubs: 0, tuft: 0, rough: 0.045, seed: o.seed + 200 }, loose: (x, y, st) => smooth(0.75, 0.3, st) * (0.15 + 0.85 * smooth(0.35, 0.12, this.body(x, y, 1))), stone: [['shale', 0.4]], sand: [['sand', 0.6]], pale: 'sand' }; }
   /** Share of the full height, 0 in the gaps. */
   body(x: number, y: number, fp: number): number {
-    const W = this.W, s = this.s, Lx = 3.1 * W, Ly = 1.05 * W, X = x + 0.25 * W * noise(x / (2.2 * W), y / (1.6 * W), 0.5, s), Y = y + 0.24 * W * noise(x / (2.6 * W), y / (1.4 * W), 3.5, s + 1), j0 = Math.floor(Y / Ly); let b = 0; void fp;
-    for (let j = j0 - 1; j <= j0 + 1; j++) { const sh = (hash4(j, 3, 1, s) & 255) / 255, i0 = Math.floor(X / Lx - sh); for (let i = i0 - 1; i <= i0 + 1; i++) { const h = hash4(i, j, 2, s), u = (k: number) => ((h >>> k) & 255) / 255; if (u(0) < this.age * 0.75) continue; const big = 0.35 + 0.65 * u(8) ** 0.8, len = W * (2.4 + 2.2 * u(16)) * (0.6 + 0.4 * big), x0 = (i + sh + 0.35 * u(24)) * Lx, t = (X - x0) / len; if (t <= 0 || t >= 1) continue; const cy = (j + 0.5 + 0.3 * (u(4) - 0.5)) * Ly, hw = W * 0.62 * big * 1.72 * Math.sqrt(t) * (1 - t) ** 0.8 * (1 + 0.16 * noise(x / (0.5 * W), j, 0.5, s + 4)), e = Math.abs(Y - cy) / (hw + 1e-3); if (e >= 1.25) continue;
-      const v = big * smooth(1.12, 0.42, e) * (0.35 + 0.65 * smooth(0, 0.16, t)) * (1 - 0.72 * t * t) * (1 + 0.10 * noise(x / (0.35 * W), y / (0.35 * W), 0.5, s + 6)), k = Math.max(0, 1 - Math.abs(v - b) / 0.12); b = Math.max(b, v) + 0.03 * k * k * smooth(0, 0.1, Math.min(b, v)); } } return b;
+    const W = this.W, s = this.s, Lx = 3.1 * W, Ly = 1.05 * W, X = x + 0.25 * W * flat(x / (2.2 * W), y / (1.6 * W), s), Y = y + 0.24 * W * flat(x / (2.6 * W), y / (1.4 * W), s + 1), j0 = Math.floor(Y / Ly); let b = 0; void fp;
+    for (let j = j0 - 1; j <= j0 + 1; j++) { const sh = (hash4(j, 3, 1, s) & 255) / 255, i0 = Math.floor(X / Lx - sh); for (let i = i0 - 1; i <= i0 + 1; i++) { const h = hash4(i, j, 2, s), u = (k: number) => ((h >>> k) & 255) / 255; if (u(0) < this.age * 0.75) continue; const big = 0.35 + 0.65 * u(8) ** 0.8, len = W * (2.4 + 2.2 * u(16)) * (0.6 + 0.4 * big), x0 = (i + sh + 0.35 * u(24)) * Lx, t = (X - x0) / len; if (t <= 0 || t >= 1) continue; const cy = (j + 0.5 + 0.3 * (u(4) - 0.5)) * Ly; if (Math.abs(Y - cy) > W * 0.95 * big) continue; const hw = W * 0.62 * big * 1.72 * Math.sqrt(t) * (1 - t) ** 0.8 * (1 + 0.16 * flat(x / (0.5 * W), j + 0.37, s + 4)), e = Math.abs(Y - cy) / (hw + 1e-3); if (e >= 1.25) continue;
+      const v = big * smooth(1.12, 0.42, e) * (0.35 + 0.65 * smooth(0, 0.16, t)) * (1 - 0.72 * t * t) * (1 + 0.10 * flat(x / (0.35 * W), y / (0.35 * W), s + 6)), k = Math.max(0, 1 - Math.abs(v - b) / 0.12); b = Math.max(b, v) + 0.03 * k * k * smooth(0, 0.1, Math.min(b, v)); } } return b;
   }
+  /** Level distance to the nearest body, less room for the bend of the noise. */
+  reach(x: number, y: number): number { const W = this.W, s = this.s, Lx = 3.1 * W, Ly = 1.05 * W, j0 = Math.floor(y / Ly); let b = 0.9 * Ly; for (let j = j0 - 2; j <= j0 + 2; j++) { const sh = (hash4(j, 3, 1, s) & 255) / 255, i0 = Math.floor(x / Lx - sh); for (let i = i0 - 2; i <= i0 + 1; i++) { const h = hash4(i, j, 2, s), u = (k: number) => ((h >>> k) & 255) / 255; if (u(0) < this.age * 0.75) continue; const big = 0.35 + 0.65 * u(8) ** 0.8, len = W * (2.4 + 2.2 * u(16)) * (0.6 + 0.4 * big), x0 = (i + sh + 0.35 * u(24)) * Lx, cy = (j + 0.5 + 0.3 * (u(4) - 0.5)) * Ly; b = Math.min(b, Math.max(Math.abs(y - cy) - W * 0.95 * big, x0 - x, x - x0 - len)); } } return Math.max(0, b - 0.45 * W) * 0.9; }
   height(x: number, y: number, fp: number): number {
     const b = this.body(x, y, fp), H = this.H, s = this.s; let h = H * b; const on = smooth(0.02, 0.2, b);
-    for (const [l, a] of [[17, 0.9], [6, 0.3], [2.1, 0.09]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * on * (0.7 - Math.abs(noise(x / (2.4 * l), y / l, 0.5, s + 60 + l))); }      // flutes along the wind
+    for (const [l, a] of [[17, 0.5], [6, 0.2], [2.1, 0.07]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * on * (0.7 - Math.abs(flat(x / (2.4 * l), y / l, s + 60 + l))); }      // flutes along the wind
     if (fp < 1.5 && b < 0.4) { floorAt(this.dress.floor!, x, y, 0, 0, fp); h += open.h * (1 - on); }
     // sand lies in the lee and along the gaps in long low streaks
-    return h + 3 + 0.03 * H * noise(x / (9 * this.W), y / (1.2 * this.W), 0.5, s + 9) + (1 - on) * shown(6, fp) * 0.22 * noise(x / 22, y / 5, 0.5, s + 10);
+    return h + 3 + 0.03 * H * flat(x / (9 * this.W), y / (1.2 * this.W), s + 9) + (1 - on) * shown(6, fp) * 0.22 * flat(x / 22, y / 5, s + 10);
   }
   look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void {
     const s = this.s, b = this.body(x, y, fp), low = smooth(0.12, 0.0, b), bed = noise(x / 400, y / 400, z / (this.H / 7), s + 20), m = mottle(x / 6, y, 60, fp, s + 22);

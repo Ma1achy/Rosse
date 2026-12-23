@@ -43,7 +43,7 @@ export const SITES: Record<string, Site> = {
   'rift-air': { world: 'earth', ground: riftG, cam: { x: 20500, y: 7000, up: 2300, az: -42, el: -10, fov: 55, sunAz: 100, sunEl: 21 }, note: '' },
   'folds-air': { world: 'earth', ground: foldG, cam: { x: 19000, y: 4500, up: 5200, az: 14, el: -23, fov: 50, sunAz: 282, sunEl: 19 }, note: '' },
   'yardangs-air': { world: 'earth', ground: yard, cam: { x: 1500, y: 900, up: 210, az: 52, el: -13, fov: 50, sunAz: 330, sunEl: 21 }, note: '' },
-  'yardangs-ground': { world: 'earth', ground: yard, cam: g => facing(g, { x: 1500, y: 900, r: 500 }, 285, 420, 5, { fov: 58, sunAz: 200, sunEl: 27, el: 3 }), note: '' },
+  'yardangs-ground': { world: 'earth', ground: yard, cam: g => facing(g, { x: 1500, y: 900, r: 500 }, 250, 330, 3, { fov: 58, sunAz: 200, sunEl: 27, el: 3 }), note: '' },
   'salt-ground': { world: 'earth', ground: salt, cam: { x: 200, y: 100, up: 1.6, az: 8, el: -9, fov: 58, sunAz: 292, sunEl: 11 }, note: '' },
   'salt-air': { world: 'earth', ground: salt, cam: { x: 200, y: 1100, up: 420, az: 25, el: -10, fov: 52, sunAz: 292, sunEl: 20 }, note: '' },
   'ice-chaos': { world: 'ice', ground: chaos, cam: { x: 5200, y: 2500, up: 5200, az: 28, el: -27, fov: 50, sunAz: 300, sunEl: 19 }, note: '' },
