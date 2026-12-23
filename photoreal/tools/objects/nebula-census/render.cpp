@@ -55,7 +55,7 @@ static void shape(Region& r, float px) {
   // Even pressure: a direction is held where its gas is dense, radius ~ (mean density met)^-0.3, and the mean radius is the census's.
   float lo = 0; double sum = 0, w = 0; (void)lo;
   for (int q = 0; q < n * n; q++) { float s = 0, x = 1; for (int it = 0; it < 6; it++) { s = 0; int e = std::max(1, std::min(K, int(x / REACH * K))); float wt = 0; for (int k = 0; k < e; k++) { float g = (k + 1.f) * (k + 1.f); s += g * std::log(col[q * K + k] + 1e-3f); wt += g; } s /= wt; x = clampf(std::exp(-0.42f * (s - std::log(r.cn * 0.5f + 1e-2f))), 0.4f, REACH); } r.front[q] = -0.42f * s; }
-  for (float f : r.front) { sum += f; w++; } float mid = sum / w; for (float& f : r.front) f = r.R * clampf(std::exp(f - mid), 0.35f, 2.3f);
+  for (float f : r.front) { sum += f; w++; } float mid = sum / w; for (float& f : r.front) f = r.R * std::exp(0.85f * std::tanh((f - mid) / 0.85f));   // long fronts level off softly: a hard limit would show as an arc
   // The light a unit of `glow` gives, from the same samples a ray would take.
   double all = 0; const int Q = 12000; for (int i = 0; i < Q; i++) { float z = 1 - (2 * i + 1.f) / Q, a = 2.39996f * i, s = std::sqrt(1 - z * z); V3 d{s * std::cos(a), s * std::sin(a), z}; float f = mapAt(r.front, n, d), x = 1.9f * std::cbrt(std::fmod(i * 0.754877f + .5f, 1.f)); all += glow(r, x, clumps(r.at + d * (x * f), std::max(px, 0.03f * r.R)), f / r.R) * std::pow(1.9f * f, 3); }
   r.norm = r.L / std::max(1e-9, all / Q * 4.18879);
@@ -78,10 +78,10 @@ int main(int c, char** v) {
   #pragma omp parallel for schedule(dynamic, 4)
   for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
     double E[7] = {0}; float tau = 0; auto& R = tr[(j / T) * tw + i / T]; auto& Q = tc[(j / T) * tw + i / T]; V3 o = C + ex * ((i + .5f - .5f * W) * px) + ey * ((.5f * H - j - .5f) * px); size_t at = size_t(j) * W + i;
-    float jit = std::fmod(0.75487766f * i + 0.56984029f * j, 1.f), z = half; vector<std::pair<int, float>> hit; for (int q : R) { V3 d = regs[q].at - o; float t = dot(d, ez), b2 = dot(d, d) - t * t, e = 3.2f * regs[q].R; if (b2 < e * e) hit.push_back({q, std::sqrt(e * e - b2)}); }
+    uint32_t hs = uint32_t(i) * 374761393u + uint32_t(j) * 668265263u; hs = (hs ^ (hs >> 13)) * 1274126177u; float jit = float((hs ^ (hs >> 16)) >> 8) / 16777216.f, z = half; vector<std::pair<int, float>> hit; for (int q : R) { V3 d = regs[q].at - o; float t = dot(d, ez), b2 = dot(d, d) - t * t, e = 3.2f * regs[q].R; if (b2 < e * e) hit.push_back({q, std::sqrt(e * e - b2)}); }
     z -= jit * std::min(dz, 6 * px + 1); int slot = 0; Mean m = column(o.x + ez.x * 0, o.y);
     while (z > -half) {
-      float ds = dz; for (auto& h : hit) { float t = dot(regs[h.first].at - o, ez); float d = z - t; if (std::fabs(d) < h.second) ds = std::min(ds, std::max(0.045f * regs[h.first].R, 0.7f * px)); else if (d > h.second) ds = std::min(ds, std::max(d - h.second, 0.05f * regs[h.first].R)); }
+      float ds = dz; for (auto& h : hit) { float t = dot(regs[h.first].at - o, ez); float d = z - t; if (std::fabs(d) < h.second) ds = std::min(ds, std::max(0.03f * regs[h.first].R, 0.7f * px)); else if (d > h.second) ds = std::min(ds, std::max(d - h.second, 0.05f * regs[h.first].R)); }
       for (int q : Q) { float t = dot(clouds[q].at - o, ez), d = std::fabs(z - t), R = 2 * clouds[q].R; ds = std::min(ds, d < R ? std::max(.2f * clouds[q].R, .8f * px) : std::max(d - R, .2f * clouds[q].R)); }
       float zm = z - .5f * ds; V3 p = o + ez * zm; if (inc > 0.05f) m = column(p.x, p.y); float mean = meanAt(m, p.z), own = 0; for (int q : Q) own += cloudAt(p, clouds[q].at, clouds[q].R, clouds[q].n);
       float fp = std::max(px, 0.35f * ds), f = mean + own > 2e-3f ? field(p, fp) : 0, n = f * (0.55f * mean + own), keep = 1, wide = -1; double e[7] = {0};
@@ -105,9 +105,9 @@ int main(int c, char** v) {
   }
   // Point and small lights, each dimmed by the dust in front of it.
   auto tauAt = [&](int x, int y, float z) { float s = (half - z) / (half / 4) - 1; int k = int(std::floor(s)); float a = s - k; size_t q = (size_t(y) * W + x) * 9; auto d = [&](int i) { return i < 0 ? 0.f : depth[q + std::min(i, 8)]; }; return (1 - a) * d(k) + a * d(k + 1); };
-  auto splat = [&](V3 p, float s, const float* L, bool ring = false) { float x, y, z; proj(p, x, y, z); s = std::max(s / px, .55f); int e = std::ceil((ring ? 1.3f : 3.2f) * s); if (x < -e || y < -e || x > W + e || y > H + e) return; float inv = 1 / (px * px); double tot = 0; vector<float> g((2 * e + 1) * (2 * e + 1));
+  auto splat = [&](V3 p, float s, const float* L, bool ring = false) { float x, y, z; proj(p, x, y, z); s = std::max(s / px, .55f); int e = std::ceil((ring ? 1.9f : 3.2f) * s); if (x < -e || y < -e || x > W + e || y > H + e) return; float inv = 1 / (px * px); double tot = 0; vector<float> g((2 * e + 1) * (2 * e + 1));
     for (int pass = 0; pass < 2; pass++) for (int b = -e; b <= e; b++) for (int a = -e; a <= e; a++) { int X = int(x) + a, Y = int(y) + b; float dx = X + .5f - x, dy = Y + .5f - y, q = std::sqrt(dx * dx + dy * dy) / s, t = 0; float& w = g[(b + e) * (2 * e + 1) + a + e];
-      if (!pass) { if (!ring) w = std::exp(-.5f * q * q); else { V3 at = p + ex * (dx * px) + ey * (-dy * px); float R = s * px, k = 1.6f / R, wob = 1 + .22f * Gas::noise(at.x * k, at.y * k, 3 + at.z * k) + .1f * Gas::noise(at.x * k * 3, at.y * k * 3, 9), Q = q * wob, f = clampf(field(at, std::max(px, .05f * R)), .05f, 8); w = Q < 1.3f ? f * (.12f + 1.6f * std::exp(-std::pow((Q - .95f) / .07f, 2)) * (Q > 1.1f ? 0 : 1)) : 0; } tot += w; } else if (X >= 0 && Y >= 0 && X < W && Y < H && w > 0) { t = tauAt(X, Y, z); for (int k = 0; k < 7; k++) if (L[k] > 0) out[(size_t(Y) * W + X) * 7 + k] += L[k] * w / tot * inv * std::exp(-t * kr[k]); } } };
+      if (!pass) { if (!ring) w = std::exp(-.5f * q * q); else { V3 at = p + ex * (dx * px) + ey * (-dy * px); float R = s * px, k = 1.6f / R, wob = 1 + .22f * Gas::noise(at.x * k, at.y * k, 3 + at.z * k) + .1f * Gas::noise(at.x * k * 3, at.y * k * 3, 9), Q = q * wob, f = clampf(field(at, std::max(px, .05f * R)), .05f, 8); w = f * (.12f * (1 - smooth(.85f, 1.02f, Q)) + 1.6f * std::exp(-std::pow((Q - .95f) / .05f, 2))); } tot += w; } else if (X >= 0 && Y >= 0 && X < W && Y < H && w > 0) { t = tauAt(X, Y, z); for (int k = 0; k < 7; k++) if (L[k] > 0) out[(size_t(Y) * W + X) * 7 + k] += L[k] * w / tot * inv * std::exp(-t * kr[k]); } } };
   if (!bare) {
     for (auto& r : regs) if (r.R <= 1.5f * px) { float l = r.L, L[7] = {l, l * r.o3, l * r.n2, l * r.s2, 0, 0, 0}; splat(r.at, .5f * r.R, L); }
     for (auto& y : young) { float hot = y.age < 8 ? 1.7f : 1.25f, L[7] = {0, 0, 0, 0, .85f * y.L, y.L, hot * y.L}; splat(y.at, y.s, L); }
