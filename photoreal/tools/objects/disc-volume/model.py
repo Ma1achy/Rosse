@@ -5,7 +5,7 @@ channels, read at g*f*T, which carries the shift exactly because g^3 B(e/g, T) =
 import math
 import numpy as np
 import link, units as U, disc as D, rays as RY, engine as EN
-import gas as G
+import gas as G, swirl as SW
 
 NR, NT, NC = 512, 160, 24
 LT0, LT1 = math.log(300.), math.log(3e8)      # colour and surface-law tables in ln T
@@ -43,10 +43,22 @@ def channel(kind):
     return np.log(np.maximum(c, 1e-200))
 
 
+def leaves(t0):
+    """Light leaving one face of a layer of depth t0 to its middle, over pi, for a source of 1 and for a source t (1 - t/2 t0), t the depth from the nearer face
+    (at most 6, as in the march). Exact in angle and depth; used to make light out equal heat in at every depth."""
+    x, w = np.polynomial.legendre.leggauss(24); mu = (x + 1) / 2; o = []; g = np.geomspace(1e-4, 1e4, 200)
+    for q in g:
+        t = np.concatenate([[0], np.geomspace(1e-5 * min(q, 1), min(q, 40.), 400)]); far = 2 * q - t; k = np.minimum(t, 6.); b = k * (1 - .5 * k / q); f0 = f1 = 0.
+        for m, a in zip(mu, mu * w): e = np.exp(-t / m) + np.exp(-far / m); f0 += a * trap(e, t) / m; f1 += a * trap(e * b, t) / m
+        o.append((f0, f1))
+    o = np.array(o); return [np.interp(np.log(t0), np.log(g), o[:, k]) for k in (0, 1)]
+
+
 class Disc:
     def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=None, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
-                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14., thin=1.):
-        """loss: a wind takes gas off on the way in, so the inflow outside rloss is lam (r/rloss)^loss and T falls as r^-(3-loss)/4, not r^-3/4.
+                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14., thin=1., balance=True):
+        """balance: lumps hide part of their own light, so lumpy gas must be hotter to lose its heat; measured ring by ring and given back as temperature.
+        loss: a wind takes gas off on the way in, so the inflow outside rloss is lam (r/rloss)^loss and T falls as r^-(3-loss)/4, not r^-3/4.
         gap: opacity left, as a share, where gas is too cool for free electrons and too hot for dust (0: opacity does not follow temperature).
         soft: how fast gas thins past the start of the rim, e^(-soft (1-x)^2); small is a long soft end.
         thin: column falls as r^-thin outside 20 GM/c^2; a disc 1e5 GM/c^2 wide needs about .25 to stay opaque to its edge, as real ones are.
@@ -67,7 +79,16 @@ class Disc:
         k = np.clip((r - 2.5 * ri) / (.9 * rout), 0, 1); sk = skin[0] + (skin[1] - skin[0]) * k * k * (3 - 2 * k)
         s.Z = H; H = s.H = H / (1 + sk * np.log(np.maximum(.24 * sk * s.tau, 1)))   # Z: where a smooth disc turns opaque; H: where its dense body ends
         s.R = np.stack([np.log(t), np.log(H), np.log(np.maximum(s.tau, 1e-12)), np.where(r < ri, .7, 1.) * sig[1], np.full(NR, st) if np.ndim(st) == 0 else st, sk], 1)
-        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99, gap, soft], float); s.law(feed)
+        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99, gap, soft, 0, 0], float); s.F[26:] = SW.mass_norm(s.F)
+        # column 6: what keeps the mean of T^4. Column 7: T^4 added, over Teff^4, because thin gas radiates badly and must be hotter to lose the heat made in it (Hubeny 1990);
+        # the depth before the rim taper; gas that falls inside the last stable orbit makes no heat and loses the excess over a tenth of that radius (a choice)
+        t0 = np.maximum(tau_r, 1e-4); ex = 1 / (4 * t0); ex = np.where(r < ri, np.interp(ri * 1.001, r, ex) * np.exp(-np.clip((ri - r) / (.1 * ri), 0, 50)), ex)
+        s.R = np.column_stack([s.R, SW.heat_norm(s.F, s.R[:, 4]), ex, *leaves(t0)]); s.law(feed)
+        if balance and sig[1] > 0: s.settle()
+
+    def settle(s):
+        import rings as RG
+        q = np.geomspace(s.ri * 1.15, max(.65 * s.rout, 1.5 * s.ri), 7); L = RG.over_law(s, 6, q); c = np.polyfit(np.log(q), np.log(L), 2); s.kept = np.exp(np.polyval(c, np.clip(s.lr, math.log(q[0]), math.log(q[-1])))); s.R[:, 8:10] *= s.kept[:, None]
 
     def law(s, feed):
         """[radius, ln T] -> ln w, ln f, u of the surface law I = w B(fT) (1-u+u mu)/(1-u/2) (disc-elements table). None: plain blackbody, u = 0.

@@ -120,4 +120,33 @@ class Turbulence(unittest.TestCase):
         print('total light by seed', np.array(L) / np.mean(L)); self.assertLess(np.std(L) / np.mean(L), .10)
 
 
+class Law(unittest.TestCase):
+    def test_flat_layer_gives_back_its_heat(self):
+        """No shift, no bending, no noise: light leaving one face, over all angles, is the heat made in that half, from thin to deep and for every darkening law."""
+        x, w = np.polynomial.legendre.leggauss(12); mu = (x + 1) / 2
+        for sk in (.05, .5):
+            for t0 in (.03, .17, .6, 1.7, 6., 30.):
+                q = np.linspace(-9, 9, 40001); dq = q[1] - q[0]; rho = np.array([math.exp(X.lnprof(abs(p), sk)) for p in q]); C0 = X.column(0., sk); up = np.array([X.column(abs(p), sk) for p in q]) / C0 * t0; rho[rho < 1e-300] = 0; Q0, Q1 = (float(v[0]) for v in M.leaves(np.array([t0])))
+                dt = rho / C0 * t0 * dq; self.assertLess(abs(dt.sum() / 2 / t0 - 1), .01); tau = np.cumsum(dt[::-1])[::-1] - .5 * dt
+                for u in (0., .3, .6):
+                    F = (1 - u / 3) / (1 - .5 * u); S_ = np.array([X.grey(min(t, 6., t0), t0, u) for t in up]) + F / (4 * t0); S_ /= ((1 - u) * Q0 + u * Q1) / (1 - u / 3) + Q0 / (4 * t0)
+                    L = sum(m * v * (S_ * np.exp(-tau / m) * -np.expm1(-dt / m)).sum() for m, v in zip(mu, w)) / F; self.assertLess(abs(L - 1), .012, (sk, t0, u, L))
+
+    def test_march_gives_back_the_heat(self):
+        """The same through the real march, seen from many heights at one radius: total over angle against sigma T^4, thin, middling and opaque."""
+        x, w = np.polynomial.legendre.leggauss(6); mu = (x + 1) / 2
+        for t0 in (.17, 1.7, 100.):
+            d = smooth(h=.01, a=0., feed=None, deta=0., tau=t0, thin=0., rout=60.); s = X.Scene(d, band='total', nr=64, npn=4, nq=96, light=False); L = 0.
+            for m, v in zip(mu, w):
+                cam, (im, tr, dr, rec, cn) = s.shoot(X.orbit_eye(4000., math.degrees(math.acos(m))), fov=.9, w=128, h=128, step=.15, dtau=.05, mode=0); p = cam[2] * 4000; b = (64 - np.arange(128) - .5) * p; j = int(np.argmin(abs(b - 0))); r = abs(np.arange(128) + .5 - 64) * p; k = (r > 24) & (r < 31); T = np.interp(r[k] - 1., np.exp(d.lr), d.T); L += m * v * np.mean(im[j, k, 0] * np.pi / (U.SIGMA * T**4))
+            print('depth', t0, 'light over heat', round(L, 3)); self.assertLess(abs(L - 1), .05)
+
+    def test_every_record_keeps_its_light(self):
+        """Heat pattern moves light about and makes none: each ring of every real record, not of an easy one."""
+        import shots as S, rings as Q, swirl as SW
+        for name, rec in S.STATES.items():
+            d = M.Disc(**rec); v = SW._heats(d.F, d.a, 60000); s = d.R[200, 4]; m = np.mean(np.exp(4 * (s * v - d.R[200, 6]))); L = Q.over_law(d, radii=(5, 7, 10, 15, 20)); print(name, 'mean of T^4', m, 'rings over the law', L.round(2))
+            self.assertAlmostEqual(m, 1, delta=.05); self.assertGreater(L.mean(), .7); self.assertLess(L.mean(), 1.25)
+
+
 if __name__ == '__main__': unittest.main()

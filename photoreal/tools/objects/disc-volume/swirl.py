@@ -72,6 +72,12 @@ def tame(v):
     x = v / 3.2; x *= x; return v / (1 + x * x * x)**(1 / 6)
 
 
+@njit(**FM)
+def heat(o):
+    """Heat is let go in thin current sheets, and light leaks out where the column is thin."""
+    return .55 * o[2] - .45 * o[0] + .70 * o[1]
+
+
 # f row: 0 spin, 1 life (orbits), 2 cells round the disc in the first octave, 3 octaves, 4 amplitude ~ 2^(-slope*octave),
 #        5 warp, 6 rise (height/r per orbit), 7 cells stretched in height by, 14 mean shear a patch is born with (an eddy is never seen round); it differs from patch to patch,
 #        22, 23 first octave and the one after the last (to store the coarse ones and add the fine ones later),
@@ -104,3 +110,27 @@ def fields(lr, phi, zr, t, F, foot, W, o):
     k = 1 / math.sqrt(tot)
     if e0 > 2: o[0] = s0 * k; o[1] = s1 / math.sqrt(tof); o[2] = 0.0; o[3] = kept / tot; return
     o[0] = tame(s0 * k); o[1] = tame(s1 / math.sqrt(tof)); o[2] = tame(s2 / math.sqrt(1 + 2.0 ** (-2 * slope))); o[3] = max(1 - kept / tot, 0.0)
+
+
+@njit(cache=True)
+def _heats(F, a, n, what=0):
+    """The heat pattern (what = 1: the density pattern) at n places and moments spread over the disc."""
+    v = np.empty(n); W = np.empty((4, 4)); o = np.empty(10); np.random.seed(5)
+    for i in range(n): fields(1.1 + 3 * np.random.random(), 6.283185 * np.random.random(), .3 * np.random.random() - .15, 1e6 * np.random.random(), F, 0., W, o); v[i] = heat(o) if what == 0 else o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])
+    return v
+
+
+def heat_norm(F, s, n=150000, _kept={}):
+    """ln(mean of exp(4 s n))/4 for each spread s of ln T: what to take off so that the pattern moves heat about and makes none. Measured, because the
+    fields that n is made of are alike: its variance is about 0.4 to 0.5, not 1, and taking 2 s^2 off left only a fifth of the light at s = 0.62."""
+    k = F.tobytes()
+    if k not in _kept: _kept[k] = _heats(F, F[0], n)
+    v = _kept[k]; g = np.linspace(0, max(np.max(s), 1e-3), 24); return np.interp(s, g, [math.log(np.mean(np.exp(4 * x * v))) / 4 for x in g])
+
+
+def mass_norm(F, n=150000, _kept={}):
+    """b, c in ln(mean of exp(s v)) = b s^2 + c s^3 for the density pattern v and s up to 2: what to take off so that lumps move gas about and make none.
+    The two fields in v are not independent, so b is not 1/2: taking s^2/2 off lost half the gas."""
+    k = F.tobytes()
+    if k not in _kept: v = _heats(F, F[0], n, 1); s = np.linspace(.1, 2, 20); y = [math.log(np.mean(np.exp(x * v))) for x in s]; _kept[k] = np.linalg.lstsq(np.stack([s**2, s**3], 1), y, rcond=None)[0]
+    return _kept[k]

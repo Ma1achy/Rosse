@@ -28,6 +28,23 @@ def lnprof(p, skin):
 
 
 @njit(**FM)
+def column(p, sk):
+    """The integral of exp(lnprof) from p outwards, exact."""
+    q = max(p - 2, 0.0); c = 1 / (2 * sk * math.sqrt(.6)); u = math.sqrt(.6) * q + c      # beyond 2: exp(-y/sk - .6 y^2)
+    if u > 5: t = math.exp(-1 - 1 / sk - q / sk - .6 * q * q) / (2 * u * math.sqrt(.6)) * (1 - .5 / (u * u))
+    else: t = math.exp(-1 - 1 / sk + c * c) * math.sqrt(math.pi / .6) * .5 * math.erfc(u)
+    if p < 2: t += sk * (math.exp(-1 - max(p - 1, 0.0) / sk) - math.exp(-1 - 1 / sk))
+    if p < 1: t += .5 * math.sqrt(math.pi) * (math.erf(1.0) - math.erf(p))
+    return t
+
+
+@njit(**FM)
+def grey(t, t0, u):
+    """Source over that of Teff at depth t in a layer of depth t0 to its middle, open on both sides (Hubeny 1990), in the form that gives a deep body its surface law."""
+    return ((1 - u) + u * t * (1 - .5 * t / t0)) / (1 - .5 * u)
+
+
+@njit(**FM)
 def row(R, lr, lr0, dlr, k):
     x = (lr - lr0) / dlr; x = 0.0 if x < 0 else (NR - 1.001 if x > NR - 1.001 else x); i = int(x); x -= i
     return R[i, k] * (1 - x) + R[i + 1, k] * x
@@ -110,7 +127,7 @@ def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK):
         hs = math.exp(-(dd / .30)**2 * (6. if dd < 0 else .5) - ((math.exp(lr) / E[15] - E[8]) / .10)**2); o[5] = E[9]**4 * hs * hs
     a = abs(z) / H
     if a <= LID:
-        top = row(R, lr, lr0, dlr, 3); sk = row(R, lr, lr0, dlr, 5); base = row(R, lr, lr0, dlr, 2) - math.log(H * (.7468 + .3679 * sk)); h = 1.0; e = 0.0; k = 1.0; w = 0.0; x = 9.0; p = 99.0
+        top = row(R, lr, lr0, dlr, 3); sk = row(R, lr, lr0, dlr, 5); base = row(R, lr, lr0, dlr, 2) - math.log(H * column(0.0, sk)); h = 1.0; e = 0.0; k = 1.0; w = 0.0; x = 9.0; p = 99.0
         if top > 0:
             if MP.shape[0] > 1: stored(MP, MK, lr, phi, z / H, z * math.exp(-lr), t, F, foot, W, o)
             else: SW.fields(lr, phi, z * math.exp(-lr), t, F, foot, W, o)
@@ -121,10 +138,10 @@ def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK):
             if x < 1: k = math.exp(-F[25] * (1 - x)**2)
             if top > 0:
                 h = math.exp(F[16] * (1.8 - .8 * k) * o[2] + .07 * o[0]) * (.55 + .45 * k); s = F[10] + (top * (1.6 - .6 * k) - F[10]) * min(max(a / h / .9 - .2 + (1 - k), 0.0), 1.0)
-                w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - 0.5 * s * s * (1 - o[3])
+                w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - s * s * (F[26] + F[27] * s) * (1 - o[3])
             p = a / h
         if x > end and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
-            body = math.exp(lnprof(p, sk) + w) / h; above = body * h * ((sk if p < 2 else 1 / (1 / sk + 1.2 * (p - 2))) if p > 1 else sk + 1.5 * (1 - p))
+            body = math.exp(lnprof(p, sk) + w) / h; above = body * h * column(p, sk) / math.exp(lnprof(p, sk))
             if F[17] > 0 and p > .8:                                           # over it a thin magnetised gas, hung in folded sheets
                 m = 1.0
                 if top > 0: w2 = F[13] * F[13]; m = (1 - F[12]) + F[12] * math.exp(-o[0] * o[0] / w2) * math.sqrt(1 + 2 / w2)
@@ -146,12 +163,12 @@ def bake(R, lr0, dlr, F, t, r0, r1, nr, npn, nq, Q, E, PT, MP, MK):
         for j in range(npn):
             for k in range(nq):
                 A[i, j, k] = density(lr, (j + .5) * 2 * math.pi / npn, H * Q * (2 * (k + .5) / nq - 1), t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK)[0]; A[i, j, k] = max(A[i, j, k], -13.0)
-                N[i, j, k] = .55 * o[2] - .45 * o[0] + .70 * o[1]
+                N[i, j, k] = SW.heat(o)
     U = np.empty_like(A)
     for i in prange(nr):
         lr = r0 + (r1 - r0) * (i + .5) / nr; dz = math.exp(row(R, lr, lr0, dlr, 1)) * 2 * Q / nq
         for j in range(npn):
-            s = 1e-6; lt = row(R, lr, lr0, dlr, 0); sT = row(R, lr, lr0, dlr, 4); lt -= 2 * sT * sT
+            s = 1e-6; lt = row(R, lr, lr0, dlr, 0); sT = row(R, lr, lr0, dlr, 4); lt -= row(R, lr, lr0, dlr, 6)
             for k in range(nq - 1, nq // 2 - 1, -1): A[i, j, k] = max(A[i, j, k] + kap(lt + sT * N[i, j, k], s, F[24]), -13.0); d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
             s = 1e-6
             for k in range(nq // 2): A[i, j, k] = max(A[i, j, k] + kap(lt + sT * N[i, j, k], s, F[24]), -13.0); d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
@@ -277,7 +294,7 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
                 if lk < -25 or run0 + pl > far: d = 0.0; break
                 kr, kh = G.photon(s[0], s[5], nz, s[6], a); V = G.velocity(r, nz, a, K[6], 0.0, 0.0, 0.0); nu = max(G.rate(V, k0[11], kr, kh), 1e-3)
                 if F[24] > 0:                                             # cool gas is clear, dust is dark
-                    sT = row(R, lR, lr0, dlr, 4); kp = kap(row(R, lR, lr0, dlr, 0) + sT * (.55 * o[2] - .45 * o[0] + .70 * o[1]) - 2 * sT * sT + o[4], o[3], F[24]); lk += kp * (1 - o[6]) * (1 - o[8]); o[3] *= math.exp(kp)
+                    sT = row(R, lR, lr0, dlr, 4); kp = kap(row(R, lR, lr0, dlr, 0) + sT * SW.heat(o) - row(R, lR, lr0, dlr, 6) + o[4], o[3], F[24]); lk += kp * (1 - o[6]) * (1 - o[8]); o[3] *= math.exp(kp)
                 d = math.exp(lk) * nu * (r * r + a * a * nz * nz) * h * st
                 cap = min(K[11], K[22] + .4 * ts_)                               # tread lightly on first touching the gas: edges are where noise shows
                 if d <= cap or ts_ > 4: break
@@ -286,8 +303,8 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
             if d <= 1e-7: continue
             gx, gy, gz = (lR - K[8]) / (K[9] - K[8]) * nr, phi / (2 * math.pi) * npn, (q / Q + 1) * .5 * nq
             tmid = math.exp(row(R, lR, lr0, dlr, 2)); tu = min(o[3], tmid)
-            sT = row(R, lR, lr0, dlr, 4); n = .55 * o[2] - .45 * o[0] + .70 * o[1]     # heat is let go in thin current sheets, and light leaks out where the column is thin
-            lT = row(R, lR, lr0, dlr, 0) + sT * n - 2 * sT * sT + o[4]; lT += .5 * min(slope(C, lT + math.log(Efac / nu)), 6.0) * sT * sT * o[9]                       # mean of T^4 kept
+            sT = row(R, lR, lr0, dlr, 4); n = SW.heat(o); hn = row(R, lR, lr0, dlr, 6)      # hn: see swirl.heat_norm
+            lT = row(R, lR, lr0, dlr, 0) + sT * n - hn + o[4]; lT += .25 * min(slope(C, lT + math.log(Efac / nu)), 6.0) * hn * o[9]                       # mean of T^4 kept
             wi = 0.0; tc = 0.0; lT0 = lT
             if F[11] > 0 and lR > K[16]:                                              # light of the centre: F[11] of it scattered, the rest absorbed and given out again as heat
                 lj = min((lR - K[16]) / (K[17] - K[16]) * (JT.shape[0] - 1), JT.shape[0] - 1.001); ij = int(lj); lj -= ij; an = min(abs(nz) / .8 * (JT.shape[1] - 1), JT.shape[1] - 1.001); ia = int(an); an -= ia
@@ -296,14 +313,14 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
                 al = F[11] / (1 + math.exp(8 * (8.85 - lT)))       # free electrons scatter; below about 7000 K hydrogen takes them back and the gas only absorbs
                 lT = .25 * math.log(math.exp(4 * lT) + (1 - al) * 4 * m0 * math.exp(q3[2]) * (.5 * ex + .5 * math.exp(-s2) + .5 * m0))     # half the warming comes at second hand, from lit gas about one height away
                 wi *= (1 - o[8]) * al * (ex + 2 * m0 + 3 * m0 * m0 * (1 - ex)) + o[8] * ex
-            lT += .35 * sT * (n - .35 * sT) * min(max((lT - lT0) * 4, 0.0), 1.0)      # warmed gas keeps some of the pattern: thin columns let more out
+            lT += (.35 * sT * n - .1225 * hn) * min(max((lT - lT0) * 4, 0.0), 1.0)      # warmed gas keeps some of the pattern: thin columns let more out
             if o[5] > 1: lT = .25 * math.log(math.exp(4 * lT) + o[5])
-            law(S, lR, lr0, lr1, lT, q3); w, f, ul = q3[0], q3[1], q3[2]
+            law(S, lR, lr0, lr1, lT, q3); w, f, ul = q3[0], q3[1], q3[2]; b = grey(min(tu, tmid, 6.0), tmid, ul); Fl = (1 - ul / 3) / (1 - .5 * ul); ext = row(R, lR, lr0, dlr, 7); Q0 = row(R, lR, lr0, dlr, 8); dl = .25 * math.log((1 + ext * Fl / b) / (((1 - ul) * Q0 + ul * row(R, lR, lr0, dlr, 9)) / (1 - ul / 3) + ext * Q0))      # hotter where thin, so that the light leaving a flat layer is the heat made in it
             if K[12] == 0: gg = Efac
             elif K[12] == 1: gg = Efac * V[0] / nu
             elif K[12] == 2: gg = Efac / V[0]
             else: gg = Efac / nu
-            lut(C, lT + f + math.log(gg), c); e = math.exp(w) * ((1 - ul) + ul * min(tu, 6.0)) / (1 - .5 * ul) * (1 - math.exp(-1.5 * tmid))
+            lut(C, lT + dl + f + math.log(gg), c); e = math.exp(w) * b
             for b in range(3): c[b] *= e * (1 - o[6] - o[8])
             if o[6] > 1e-4:
                 lut(C, math.log(o[7] * gg), c2)
