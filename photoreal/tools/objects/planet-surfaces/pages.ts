@@ -35,7 +35,7 @@ export function bake(w: World, f: number, level: number, i: number, j: number): 
       const gx = (x - 1) * M / SIZE + 1, gy = (y - 1) * M / SIZE + 1, a = clamp(Math.floor(gx), 1, K - 3), b = clamp(Math.floor(gy), 1, K - 3), wx = cubic(gx - a), wy = cubic(gy - b);
       m.fill(0);
       for (let q = 0; q < 4; q++) for (let p = 0; p < 4; p++) { const z = wx[p]! * wy[q]!, o = ((b + q - 1) * K + a + p - 1) * FIELDS; for (let k = 0; k < FIELDS; k++) m[k]! += z * grid[o + k]!; }
-      for (let k = 1; k < FIELDS; k++) if (k !== 2 && m[k]! < 0) m[k] = 0;
+      for (let k = 1; k < FIELDS; k++) if (k !== 2 && !(k === 5 && w.kind === 'moon') && m[k]! < 0) m[k] = 0;
       if (m[6]! > 1) m[6] = 1; if (m[7]! > 1) m[7] = 1; if (m[5]! > 1) m[5] = 1;
     }
     patch.at(d, m, out);

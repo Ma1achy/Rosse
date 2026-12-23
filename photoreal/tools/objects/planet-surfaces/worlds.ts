@@ -51,21 +51,25 @@ function makePlates(w: World): Plate[] {
 }
 
 /** Ridges, trenches and mountain belts at one place. Speeds in cm/yr, lengths in m. */
-export const tect = { land: 0, age: 0, belt: 0, trench: 0, rift: 0, along: 0 };
+export const tect = { land: 0, age: 0, belt: 0, trench: 0, rift: 0, along: 0, /** 0 where two belts meet and `along` changes hands */ sure: 0 };
 function tectonics(w: World, d: V3): void {
   const P = w.plates!, q = warpV(d, 3.1, 0.07, w.seed + 40), W = P.map(p => Math.acos(clamp(dot(p.c, q), -1, 1)));
   let i = 0; for (let j = 1; j < P.length; j++) if (W[j]! < W[i]!) i = j;
-  let ws = 1, land = P[i]!.land, age = 120, belt = 0, trench = 0, rift = 0, along = 0, top = 0;
-  const vi = cross(P[i]!.w, d);
-  for (let j = 0; j < P.length; j++) {
-    if (j === i) continue;
-    const b = (W[j]! - W[i]!) / 2 * w.R; if (b > 4e6) continue;
-    const e = Math.exp(-b / 2.5e5); ws += e; land += e * P[j]!.land;
-    const n = unit(add(P[j]!.c, scale(P[i]!.c, -1))), vj = cross(P[j]!.w, d);
-    const close = (dot(vi, n) - dot(vj, n)) * 6;                       // cm/yr, positive when they meet
-    if (close < 0) { age = Math.min(age, b / (Math.max(-close, 0.7) / 2 * 1e4)); rift = Math.max(rift, Math.exp(-((b / 6e4) ** 2)) * sat(-close / 3)); }
-    else { const k = sat(close / 6) * Math.exp(-(((b - 2.2e5) / 2.6e5) ** 2)); belt += k; if (k > top) { top = k; along = b; } trench = Math.max(trench, sat(close / 3) * Math.exp(-((b / 5e4) ** 2))); }
+  let ws = 0, land = 0, age = 120, belt = 0, trench = 0, rift = 0, along = 0, top = 0, next = 0;
+  // Every pair of plates near this place acts, weighed by how near the farther one is. Pairs, not "the nearest plate
+  // and its neighbours", so that nothing jumps where the nearest plate changes.
+  for (let j = 0; j < P.length; j++) { const e = Math.exp(-(W[j]! - W[i]!) / 2 * w.R / 2.5e5); if (e > 1e-6) { ws += e; land += e * P[j]!.land; } }
+  for (let a = 0; a < P.length; a++) {
+    if ((W[a]! - W[i]!) * w.R > 8e6) continue; const va = cross(P[a]!.w, d);
+    for (let j = a + 1; j < P.length; j++) {
+      const far = (Math.max(W[a]!, W[j]!) - W[i]!) * w.R; if (far > 8e6) continue;
+      const b = Math.abs(W[j]! - W[a]!) / 2 * w.R, near = Math.exp(-far / 1.5e6), third = Math.exp(-(Math.min(W[a]!, W[j]!) - W[i]!) * w.R / 3e5);
+      const n = unit(add(P[j]!.c, scale(P[a]!.c, -1))), vj = cross(P[j]!.w, d), close = (dot(va, n) - dot(vj, n)) * 6;      // cm/yr, positive when they meet
+      if (close < 0) { age = Math.min(age, (b + far - 2 * b * (third > 0.999 ? 1 : 0)) / (Math.max(-close, 0.7) / 2 * 1e4)); rift = Math.max(rift, third * Math.exp(-((b / 6e4) ** 2)) * sat(-close / 3)); }
+      else { const k = 1.35 * near * third * sat(close / 6) * Math.exp(-(((b - 2.2e5) / 2.6e5) ** 2)); belt += k; if (k > top) { next = top; top = k; along = b; } else if (k > next) next = k; trench = Math.max(trench, third * sat(close / 3) * Math.exp(-((b / 5e4) ** 2))); }
+    }
   }
+  tect.sure = top > 0 ? smooth(0.05, 0.4, (top - next) / top) : 0;
   tect.land = land / ws; tect.age = age; tect.belt = Math.min(belt, 1.2); tect.trench = trench; tect.rift = rift; tect.along = along;
 }
 const continent = (w: World, d: V3) => {
@@ -161,9 +165,9 @@ export function macro(w: World, d: V3, o: Float64Array, i = 0): void {
     }
     case 'moon': {
       const q = warpV(d, 2.6, 0.1, s), side = dot(q, w.axis), m = fbm(q, 0.9, 1, 0.8, 0.03, s + 3) + 1.5 * side;
-      flood = smooth(1.35, 1.5, m); h = 1500 * fbm(d, 1.2, 1, 0.9, 0.05, s + 6) * (1 - 0.6 * flood) - 1500 * smooth(0.7, 1.5, m);
-      h = mix(h, -2300 + 200 * noise(d[0] * 3, d[1] * 3, d[2] * 3, s + 8), flood); n1 = mix(exposure(w.age), exposure(3.3 + 0.12 * noise(d[0] * 4, d[1] * 4, d[2] * 4, s + 9)), flood);
-      rel = 1 - flood; T = 250; break;
+      flood = smooth(1.0, 1.5, m); h = 1500 * fbm(d, 1.2, 1, 0.9, 0.05, s + 6) * (1 - 0.6 * flood) - 1500 * smooth(0.7, 1.5, m);
+      h = mix(h, -3500 + 200 * noise(d[0] * 3, d[1] * 3, d[2] * 3, s + 8), flood); n1 = exposure(w.age); aux = exposure(3.3 + 0.12 * noise(d[0] * 4, d[1] * 4, d[2] * 4, s + 9)); sand = -2600 + 180 * noise(d[0] * 2, d[1] * 2, d[2] * 2, s + 11);      // age of the plains, and the height lava filled to
+      rel = 1; T = 250; break;
     }
     case 'ice': {
       const c = noise(d[0] * 3.3, d[1] * 3.3, d[2] * 3.3, s + 1) + 0.6 * noise(d[0] * 9, d[1] * 9, d[2] * 9, s + 2) + 0.35 * noise(d[0] * 27, d[1] * 27, d[2] * 27, s + 3);

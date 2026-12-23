@@ -42,7 +42,7 @@ export interface Fields {
   run: Float32Array;            // water shed per cell: cell area times runoff (1 = 1 m a year)
   kappa: Float32Array | null;   // soil creep over softness, m^(2m+1)
   limit: Float32Array;          // steepest slope that holds
-  fix: Uint8Array;              // 1: outlet or sea, held as it is
+  fix: Uint8Array;              // 1: outlet or sea, held as it is. 2: wall, no water crosses (the outer frame)
   bed?: ((i: number, h: number) => number) | undefined;   // softness of the bed met at this height, times K
 }
 export class Solver {
@@ -87,16 +87,18 @@ export class Solver {
     for (let i = 0; i < A.length; i++) { const w = run[i]!; A[i] = w + (inflow ? inflow[i]! : 0); Q[i] = w * U[i]! + (load ? load[i]! : 0); }
     for (let k = this.count - 1; k >= 0; k--) { const i = order[k]!; if (fix[i]) continue; const r = rec[i]!; A[r]! += A[i]!; Q[r]! += Q[i]!; }
   }
-  /** One step of length dt. `silt`: share of a lake filled with sediment. */
+  /** One step of length dt. Below the area where creep wins, water does not cut (channel heads). `silt`: share of a lake filled with sediment. */
   erode(dt: number, silt = 0.3): void {
-    const { f, order, rec, len, fill, A, Q, G } = this, { h, U, K, limit, fix, bed } = f;
+    const { f, order, rec, len, fill, A, Q, G } = this, { h, U, K, limit, fix, bed, kappa } = f, wd = this.net.W, cell = 1 / (this.net.dist[0]! * this.net.dist[2]!);
     for (let k = 0; k < this.count; k++) {
       const i = order[k]!; if (fix[i]) continue;
       const r = rec[i]!, L = len[i]!, z = h[i]!, level = fill[i]!, hr = h[r]! > fill[r]! ? h[r]! : fill[r]!;
       const lift = z <= 0 ? 1 : Math.max(0, 1 - (z / this.roof) * (z / this.roof)), zu = z + dt * U[i]! * lift;
-      if (level > zu + 0.01) { h[i] = zu + (level - zu) * silt; fill[i] = h[i]! > hr ? h[i]! : level; continue; }
-      const s = K[i]! * (bed ? bed(i, z) : 1) * dt * dpow(A[i]!, M) / L, top = hr + limit[i]! * dpow(1 + A[i]! * 1e-3, HOLLOW) * L;
-      let x = (z + dt * lift * (U[i]! + G * Q[i]! / A[i]!) + s * hr) / (1 + s);
+      if (level > zu + 0.01) { h[i] = zu + (level - zu) * silt; fill[i] = Math.max(h[i]!, hr, h[i]! > hr ? 0 : level); continue; }
+      const a = A[i]!, start = kappa ? 0.25 * dpow(kappa[i]! / K[i]!, 1.0526) : 0, s = K[i]! * (bed ? bed(i, z) : 1) * dt * dpow(a, M) / L * (a / (a + start)), top = hr + limit[i]! * dpow(1 + A[i]! * 1e-3, HOLLOW) * L;
+      // soil creep acts in the same step, or each cut would run ahead of the filling; big channels clear what falls in
+      const c = kappa ? 4 * kappa[i]! * dt * cell * (start / (a + start)) : 0;
+      let x = (z + dt * lift * (U[i]! + G * Q[i]! / a) + s * hr + (c > 0 ? c * 0.25 * (h[i - 1]! + h[i + 1]! + h[i - wd]! + h[i + wd]!) : 0)) / (1 + s + c);
       if (x > top) x = top; if (x < hr) x = hr + 1e-6; h[i] = x; fill[i] = x;
     }
   }

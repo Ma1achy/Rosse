@@ -37,3 +37,6 @@ export function facing(k: Kind, u: V3, score: (near: (d: number) => Float64Array
   return az;
 }
 export { F, dot, basis, latlon, deg };
+
+/** A place by longitude and latitude, degrees. */
+export const at = (lon: number, lat: number): V3 => latlon(lat, lon);

@@ -4,7 +4,7 @@ import { type View } from './render.ts';
 import { C, CHANNELS } from './height.ts';
 import { Surface } from './pages.ts';
 import { WORLDS } from './worlds.ts';
-import { F, facing, find, globe, heading, stand } from './views.ts';
+import { at, F, facing, find, globe, heading, stand } from './views.ts';
 
 export interface Sheet { view: () => View; exposure?: number; pct?: number; colour?: (light: Float32Array, n: number, rgb: Float32Array) => void; note: string }
 const coast = () => find('earth', (m, u, near) => { if (m[F.h]! < 40 || m[F.h]! > 900 || m[F.T]! < 284 || m[F.rain]! < 0.6) return -9; let sea = 0; for (const a of [0, 90, 180, 270]) sea = Math.max(sea, (near(9e3, a)[F.h]! < -5 ? 1 : 0) + (near(5e4, a)[F.h]! < -200 ? 1 : 0)); return sea + 3 * m[F.relief]!; }, 12000);
@@ -28,6 +28,13 @@ const heatMap = (T0: number, T1: number, um: number) => (light: Float32Array, n:
   for (let p = 0; p < light.length / n; p++) { const L = light[p * n]!; if (L <= 0) continue; const T = 14387.77 / (um * Math.log1p(1.191043e8 / (um ** 5 * L))), x = Math.min(Math.max((T - T0) / (T1 - T0), 0), 0.9999) * 5, i = Math.floor(x), f = x - i; for (let j = 0; j < 3; j++) rgb[p * 3 + j] = ramp[i]![j]! * (1 - f) + ramp[i + 1]![j]! * f; }
 };
 export const SHEETS: Record<string, Sheet> = {
+  'land-river': { view: () => stand('earth', at(-92.0, 41.35), 7000, 60, -20, 50, 330, 24), note: '' },
+  'land-coast': { view: () => stand('earth', at(-52.5, 4.1), 60000, 30, -38, 50, 290, 28), note: '' },
+  'land-range': { view: () => stand('earth', at(-4.35, -37.3), 7000, 35, -16, 50, 300, 24), note: '' },
+  'land-dunes': { view: () => { const u = erg(); return stand('earth', u, 190, 35, -9, 50, 285, 15); }, note: '' },
+  'lava-field': { view: () => stand('lava', find('lava', m => (m[F.T]! > 1230 && m[F.T]! < 1290 && m[F.flood]! < 0.02 ? 1 : -2) - 2 * m[F.relief]!, 6000), 3.2, 160, -11, 58, 0, 0), pct: 0.97, note: '' },
+  'land-delta': { view: () => stand('earth', at(-89.7, 42.35), 70000, 300, -52, 50, 200, 38), pct: 0.9, note: '' },
+  'land-canyon': { view: () => stand('earth', at(101.2, 23.45), 4000, 25, -20, 50, 290, 26), note: '' },
   'earth-globe': { view: () => globe('earth', 22, 185, 32, { clouds: true }), note: '' },
   'mars-globe': { view: () => globe('mars', 2, 252, 62), note: '' },
   'moon-globe': { view: () => globe('moon', 8, -35, 55), note: '' },
