@@ -354,7 +354,7 @@ def ring_angles(r0, rs, orders=(1, 2, 3)):
     lo = shadow_static(r0); o = []
     for n in orders:
         f = lambda e: float(sweep(impact(r0, lo + math.exp(e)), r0, True, rs)) - (2 * n - 1) * np.pi
-        o.append(lo + math.exp(brentq(f, -30, math.log(np.pi / 2 - lo) - 1e-6, xtol=1e-14)))
+        o.append(lo + math.exp(brentq(f, -30, math.log((np.pi / 2 - 1e-4 if r0 < 20 else 1.0) - lo), xtol=1e-14)))
     return np.array(o)
 
 

@@ -1,0 +1,174 @@
+{
+ "disc spin 0, 75 deg, from 50, crossing 1, RK4 N=10 + curve (screen px)": {
+  "median": 0.013173110902928178,
+  "p99": 0.060384689818324386,
+  "worst": 0.06662721436348204,
+  "missed": 468.0
+ },
+ "disc spin 0, 75 deg, from 50, crossing 2, RK4 N=10 + curve (screen px)": {
+  "median": 0.022647381016387937,
+  "p99": 0.04909578092566558,
+  "worst": 0.053636936136490926,
+  "missed": 282.0
+ },
+ "disc spin 0, 75 deg, from 50, crossing 1, Taylor + curve (screen px)": {
+  "median": 0.000309382722132347,
+  "p99": 0.0061121928188611705,
+  "worst": 0.0063723514418995006,
+  "missed": 288.0
+ },
+ "disc spin 0, 75 deg, from 50, crossing 2, Taylor + curve (screen px)": {
+  "median": 0.00022904859503555537,
+  "p99": 0.0005384921426971432,
+  "worst": 0.000738218627617395,
+  "missed": 246.0
+ },
+ "disc spin 0, 75 deg, from 50, crossing 1, dense + curve (screen px)": {
+  "median": 3.0487528301522085e-05,
+  "p99": 0.0018144217848796733,
+  "worst": 0.0019791639176774734,
+  "missed": 0.0
+ },
+ "disc spin 0, 75 deg, from 50, crossing 2, dense + curve (screen px)": {
+  "median": 1.5744700352716935e-05,
+  "p99": 0.0002810746259737122,
+  "worst": 0.0003080852654670882,
+  "missed": 0.0
+ },
+ "disc colour spin 0 from 50: g ours / exact - 1": {
+  "median": 1.1102230246251565e-16,
+  "p99": 4.440892098500626e-16,
+  "worst": 1.3322676295501878e-15,
+  "g_min": 0.05941679607018325,
+  "g_max": 1.5338571961979597
+ },
+ "disc spin 0.9, 75 deg, from 50, crossing 1, RK4 N=10 + curve (screen px)": {
+  "median": 0.012753769495333162,
+  "p99": 0.06008521883262086,
+  "worst": 0.06986835249172339,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 75 deg, from 50, crossing 2, RK4 N=10 + curve (screen px)": {
+  "median": 0.018712279937356444,
+  "p99": 0.046607132083464446,
+  "worst": 0.055828878734428176,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 75 deg, from 50, crossing 1, Taylor + curve (screen px)": {
+  "median": 0.00034660788046830755,
+  "p99": 0.00425163206877573,
+  "worst": 66.41593563493028,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 75 deg, from 50, crossing 2, Taylor + curve (screen px)": {
+  "median": 5.370128937706431e-05,
+  "p99": 0.0004633590455017297,
+  "worst": 0.0016955584328754247,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 75 deg, from 50, crossing 1, dense + curve (screen px)": {
+  "median": 3.527209138764018e-05,
+  "p99": 0.0008679709443913231,
+  "worst": 0.0017258006406330301,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 75 deg, from 50, crossing 2, dense + curve (screen px)": {
+  "median": 4.173195549387508e-06,
+  "p99": 8.890470443385725e-05,
+  "worst": 0.00027018430689253794,
+  "missed": 0.0
+ },
+ "disc colour spin 0.9 from 50: g ours / exact - 1": {
+  "median": 2.220446049250313e-16,
+  "p99": 8.881784197001252e-16,
+  "worst": 2.9976021664879227e-15,
+  "g_min": 0.07721888735091305,
+  "g_max": 1.4083253955681279
+ },
+ "disc spin 0.9, 85 deg, from 15, crossing 1, RK4 N=10 + curve (screen px)": {
+  "median": 0.029198532809266778,
+  "p99": 0.06306922124209885,
+  "worst": 0.0954515276287586,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 85 deg, from 15, crossing 2, RK4 N=10 + curve (screen px)": {
+  "median": 0.01841101844475601,
+  "p99": 0.05901466885480348,
+  "worst": 0.06922153260549088,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 85 deg, from 15, crossing 1, Taylor + curve (screen px)": {
+  "median": 0.0007740615268146006,
+  "p99": 0.013098195574435237,
+  "worst": 3.017146318515054,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 85 deg, from 15, crossing 2, Taylor + curve (screen px)": {
+  "median": 0.00020651796641772555,
+  "p99": 0.0014459437260353723,
+  "worst": 0.011964407333193788,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 85 deg, from 15, crossing 1, dense + curve (screen px)": {
+  "median": 0.00017972438707161044,
+  "p99": 0.003847605961782501,
+  "worst": 0.004514328020502157,
+  "missed": 0.0
+ },
+ "disc spin 0.9, 85 deg, from 15, crossing 2, dense + curve (screen px)": {
+  "median": 1.9486619046190366e-05,
+  "p99": 0.00039194365435647966,
+  "worst": 0.000973392886390801,
+  "missed": 0.0
+ },
+ "disc colour spin 0.9 from 15: g ours / exact - 1": {
+  "median": 1.1102230246251565e-16,
+  "p99": 4.440892098500626e-16,
+  "worst": 1.5543122344752192e-15,
+  "g_min": 0.07427855491398105,
+  "g_max": 1.749657832342302
+ },
+ "disc spin 0.998, 60 deg, from 30, crossing 1, RK4 N=10 + curve (screen px)": {
+  "median": 0.018381673591503975,
+  "p99": 0.06372004068051297,
+  "worst": 0.07413189828604555,
+  "missed": 0.0
+ },
+ "disc spin 0.998, 60 deg, from 30, crossing 2, RK4 N=10 + curve (screen px)": {
+  "median": 0.012297087064220667,
+  "p99": 0.034066427685324654,
+  "worst": 0.03939850504424665,
+  "missed": 0.0
+ },
+ "disc spin 0.998, 60 deg, from 30, crossing 1, Taylor + curve (screen px)": {
+  "median": 0.00014281882318782245,
+  "p99": 0.0042748508611251375,
+  "worst": 0.04173607844059932,
+  "missed": 0.0
+ },
+ "disc spin 0.998, 60 deg, from 30, crossing 2, Taylor + curve (screen px)": {
+  "median": 4.5235442017232146e-05,
+  "p99": 0.000325841007769987,
+  "worst": 0.0015705737920564244,
+  "missed": 0.0
+ },
+ "disc spin 0.998, 60 deg, from 30, crossing 1, dense + curve (screen px)": {
+  "median": 3.125234003849948e-05,
+  "p99": 0.0009026736839842641,
+  "worst": 0.001478300292692902,
+  "missed": 0.0
+ },
+ "disc spin 0.998, 60 deg, from 30, crossing 2, dense + curve (screen px)": {
+  "median": 5.045972106211246e-06,
+  "p99": 5.947811936647319e-05,
+  "worst": 0.00013992206553661816,
+  "missed": 0.0
+ },
+ "disc colour spin 0.998 from 30: g ours / exact - 1": {
+  "median": 1.1102230246251565e-16,
+  "p99": 4.440892098500626e-16,
+  "worst": 1.3322676295501878e-15,
+  "g_min": 0.06694210911079138,
+  "g_max": 1.2645246479807921
+ }
+}

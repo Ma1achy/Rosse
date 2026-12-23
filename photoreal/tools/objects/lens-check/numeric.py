@@ -42,7 +42,8 @@ def _weyl(P, x, y, z):
 
 @njit(cache=True, error_model='numpy')
 def _pair(P, t, x, y, z, l):
-    """P: m1, m2, chi1, chi2, separation, phase at t = 0, orbital rate (0 = held still). Fills l, returns weights."""
+    """P: m1, m2, chi1, chi2, separation, phase at t = 0, orbital rate (0 = held still),
+    1 to leave hole 1 out (for tests). Fills l, returns weights."""
     m1, m2, d = P[0], P[1], P[4]; ph = P[5] + P[6] * t; c, s = np.cos(ph), np.sin(ph); F0 = F1 = 0 * x
     for k in range(2):
         mk = P[k]; ak = P[2 + k] * mk; R = d * (m2 if k == 0 else -m1) / (m1 + m2)
@@ -53,7 +54,7 @@ def _pair(P, t, x, y, z, l):
         # boost the covector (1, a, b, c3) back
         w = -a * s + b * c; l[k, 0] = g * (1 - v * w); w2 = g * (w - v)
         l[k, 1] = a - (w2 - w) * s; l[k, 2] = b + (w2 - w) * c; l[k, 3] = c3
-        if k == 0: F0 = f
+        if k == 0: F0 = f * (1 - P[7])
         else: F1 = f
     return F0, F1
 
@@ -110,7 +111,7 @@ def near(kind, P, y):
     b = 1e300
     if kind == PAIR:
         ph = P[5] + P[6] * y[0]
-        for k in range(2):
+        for k in range(int(P[7]), 2):
             R = P[4] * (P[1] if k == 0 else -P[0]) / (P[0] + P[1]); b = min(b, math.sqrt((x0 - R * math.cos(ph)) ** 2 + (x1 - R * math.sin(ph)) ** 2 + x2 * x2) / P[k])
         return b
     for i in range(2):
@@ -126,7 +127,9 @@ def ray(kind, P, y, tol, rout, cap, blow):
          (35 / 384, 0., 500 / 1113, 125 / 192, -2187 / 6784, 11 / 84))
     k = np.empty((7, 8)); z = np.empty(8); e = np.empty(8); y = y.copy(); _rhs(kind, P, y, k[0]); n0 = math.sqrt(y[5] ** 2 + y[6] ** 2 + y[7] ** 2)
     R = math.sqrt(y[1] ** 2 + y[2] ** 2 + y[3] ** 2); h = -.02 * R / math.sqrt(k[0, 1] ** 2 + k[0, 2] ** 2 + k[0, 3] ** 2)
+    M0 = max(P[0], P[1]) if kind == PAIR else P[0]
     for n in range(20000):
+        Rs = min(R, max(near(kind, P, y) * M0, 1.0))         # position error counts against the nearest hole
         for s in range(6):
             for i in range(8):
                 v = 0.0
@@ -137,7 +140,7 @@ def ray(kind, P, y, tol, rout, cap, blow):
         for i in range(1, 8):
             if i == 4: continue
             v = h * (71 / 57600 * k[0, i] - 71 / 16695 * k[2, i] + 71 / 1920 * k[3, i] - 17253 / 339200 * k[4, i] + 22 / 525 * k[5, i] - 1 / 40 * k[6, i])
-            er += (v / (tol * (R if i < 4 else pn))) ** 2
+            er += (v / (tol * (Rs if i < 4 else pn))) ** 2
         er = math.sqrt(er / 6)
         if not er <= 1:
             h *= max(.2, .9 * er ** -.2) if er < 1e30 else .2
@@ -148,7 +151,7 @@ def ray(kind, P, y, tol, rout, cap, blow):
         if nr < cap or math.sqrt(y[5] ** 2 + y[6] ** 2 + y[7] ** 2) > blow * n0: return IN, y, n
         if r1 > rout and vr > 0: return OUT, y, n
         h *= min(4.0, max(.3, .9 * (er + 1e-12) ** -.2)); sp = math.sqrt(k[0, 1] ** 2 + k[0, 2] ** 2 + k[0, 3] ** 2)
-        lim = (.5 if kind != PAIR else .3) * min(nr * P[0], R) / sp + .02 / sp
+        lim = (.5 if kind != PAIR else .3) * min(nr * M0, R) / sp + .02 / sp
         if -h > lim: h = -lim
     return LOST, y, n
 
@@ -196,4 +199,4 @@ def kerr_zamo(r, th, a, Q=0.0):
     rp, rm = 1 + math.sqrt(1 - a * a - Q * Q), 1 - math.sqrt(1 - a * a - Q * Q)
     # ingoing Kerr-Schild azimuth: phi_KS = phi_BL + int a/Delta dr, taken zero at infinity
     ps = a / (rp - rm) * math.log((r - rp) / (r - rm)); c, s = math.cos(ps), math.sin(ps); st, ct = math.sin(th), math.cos(th)
-    return np.array([(r * c + a * s) * st, (r * s - a * c) * st, r * ct])
+    return np.array([(r * c - a * s) * st, (r * s + a * c) * st, r * ct])

@@ -24,13 +24,14 @@ def angle(a, b): return np.linalg.norm(np.cross(a, b))
 def aim(D, b): return (-D, 0, 0), (math.sqrt(1 - (b / D) ** 2), b / D * .8, b / D * .6)
 
 
-def test_weak_meets_strong_as_third_power():
+def test_weak_meets_strong_as_fourth_power():
+    """The third-order term is in the rule now, so what is left falls as (m/b)^4."""
     e = []
     for b in (100, 200, 400, 800):
         x, d = aim(1e8, b)
         e.append(angle(go([strong()], x, d)[2], go([weak()], x, d)[2]))
     slope = np.polyfit(np.log([100, 200, 400, 800]), np.log(e), 1)[0]
-    assert -3.4 < slope < -2.8 and e[1] < 1e-5, (e, slope)
+    assert -4.4 < slope < -3.7 and e[1] < 2e-7, (e, slope)
 
 
 def test_spin_term():

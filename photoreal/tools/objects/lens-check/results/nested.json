@@ -1,0 +1,12 @@
+{
+ "nested: hole in galaxy in cluster, same distance (arcsec)": {
+  "worst_error": 0.030185725926570935,
+  "median_error": 0.011490348162477714,
+  "largest_shift": 18.915276688592357
+ },
+ "nested: hole in galaxy in cluster, galaxy 300 kpc nearer than the cluster centre (arcsec)": {
+  "worst_error": 0.020165335346198146,
+  "median_error": 0.009951737707085306,
+  "largest_shift": 18.91538736608623
+ }
+}

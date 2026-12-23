@@ -1,0 +1,298 @@
+{
+ "point far behind, 1 deg off from 10000, 1st image": {
+  "at_deg": 1.74313047474761,
+  "off_px": 0.00011260589589672905,
+  "light_ratio_minus_1": 1.2168482682151094e-05,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 1 deg off from 10000, 2nd image": {
+  "at_deg": -0.7598324824688544,
+  "off_px": 0.0003939100190593029,
+  "light_ratio_minus_1": -8.070979810759216e-05,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 20 deg off from 10000, 1st image": {
+  "at_deg": 19.870703611266382,
+  "off_px": 3.621122304329505e-06,
+  "light_ratio_minus_1": 5.519218760907663e-06,
+  "parity": "ok",
+  "extra_images": -1.0
+ },
+ "point far behind, 20 deg off from 10000, 2nd image": {
+  "at_deg": -0.08321973890322963,
+  "off_px": 1005.6777332274262,
+  "light_ratio_minus_1": 72257.78377740197,
+  "parity": "WRONG",
+  "extra_images": -1.0
+ },
+ "point close behind (r = 2000), 5 deg off from 10000, 1st image": {
+  "at_deg": 1.0449476931214865,
+  "off_px": 0.009323490230288573,
+  "light_ratio_minus_1": 0.00042154597974586316,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point close behind (r = 2000), 5 deg off from 10000, 2nd image": {
+  "at_deg": -0.22412233375382024,
+  "off_px": 0.0007927149441432349,
+  "light_ratio_minus_1": 0.0048848485338002234,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point inside the sphere (r = 40), 5 deg off from 10000, 1st image": {
+  "found": "none"
+ },
+ "point inside the sphere (r = 40), 5 deg off from 10000, 2nd image": {
+  "found": "none"
+ },
+ "point in front, camera 10000, placed by the first-order curve": {
+  "misses_px": 2.848544499713817e-06
+ },
+ "point in front, camera 10000": {
+  "ours_misses_px": 0.02880810537422622,
+  "true_shift_px": 0.02880810537468853
+ },
+ "point beside, camera 10000, placed by the first-order curve": {
+  "misses_px": 7.46878309390289e-05
+ },
+ "point beside, camera 10000": {
+  "ours_misses_px": 0.16910227129676011,
+  "true_shift_px": 0.577531088041919
+ },
+ "point far behind, 1 deg off from 1000, 1st image": {
+  "at_deg": 4.227660490953063,
+  "off_px": 0.0002122653670479809,
+  "light_ratio_minus_1": 1.4688617983482644e-05,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 1 deg off from 1000, 2nd image": {
+  "at_deg": -3.2525068100203436,
+  "off_px": 0.00019227834702342667,
+  "light_ratio_minus_1": -2.3700093520484522e-05,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 20 deg off from 1000, 1st image": {
+  "at_deg": 20.614711664746597,
+  "off_px": 0.000853092034735128,
+  "light_ratio_minus_1": 5.763037584038955e-06,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 20 deg off from 1000, 2nd image": {
+  "at_deg": -0.8090106508928998,
+  "off_px": 6.488272875201492e-05,
+  "light_ratio_minus_1": -0.0010487476184699585,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point close behind (r = 2000), 5 deg off from 1000, 1st image": {
+  "at_deg": 5.104570753764165,
+  "off_px": 0.031652997462516555,
+  "light_ratio_minus_1": 0.0008194992826431324,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point close behind (r = 2000), 5 deg off from 1000, 2nd image": {
+  "at_deg": -1.8570758164567644,
+  "off_px": 0.00393230083371326,
+  "light_ratio_minus_1": 0.0018068370256354438,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point inside the sphere (r = 40), 5 deg off from 1000, 1st image": {
+  "found": "none"
+ },
+ "point inside the sphere (r = 40), 5 deg off from 1000, 2nd image": {
+  "found": "none"
+ },
+ "point in front, camera 1000, placed by the first-order curve": {
+  "misses_px": 0.00028490358811572017
+ },
+ "point in front, camera 1000": {
+  "ours_misses_px": 0.000167563258180981,
+  "true_shift_px": 0.2883392984115603
+ },
+ "point beside, camera 1000, placed by the first-order curve": {
+  "misses_px": 0.007462002273547317
+ },
+ "point beside, camera 1000": {
+  "ours_misses_px": 1.6859487984829555,
+  "true_shift_px": 5.774391313864227
+ },
+ "point far behind, 1 deg off from 100, 1st image": {
+  "at_deg": 12.762670238904267,
+  "off_px": 0.00041789357982240956,
+  "light_ratio_minus_1": 2.0612004818953977e-05,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 1 deg off from 100, 2nd image": {
+  "at_deg": -11.843553630983024,
+  "off_px": 0.0004224160968315144,
+  "light_ratio_minus_1": -2.106589592731911e-05,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 20 deg off from 100, 1st image": {
+  "at_deg": 25.414000623690242,
+  "off_px": 0.000327579248061535,
+  "light_ratio_minus_1": 1.3087218522445099e-05,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point far behind, 20 deg off from 100, 2nd image": {
+  "at_deg": -6.6734082452786225,
+  "off_px": 0.00010206470717894206,
+  "light_ratio_minus_1": -0.00015506328949688175,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point close behind (r = 2000), 5 deg off from 100, 1st image": {
+  "at_deg": 14.458864659814145,
+  "off_px": 0.010170924554842236,
+  "light_ratio_minus_1": 0.0010139642832223128,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point close behind (r = 2000), 5 deg off from 100, 2nd image": {
+  "at_deg": -10.082352571410677,
+  "off_px": 0.004743301680577034,
+  "light_ratio_minus_1": 0.0010179357341069117,
+  "parity": "ok",
+  "extra_images": 0.0
+ },
+ "point inside the sphere (r = 40), 5 deg off from 100, 1st image": {
+  "found": "none"
+ },
+ "point inside the sphere (r = 40), 5 deg off from 100, 2nd image": {
+  "found": "none"
+ },
+ "point in front, camera 100, placed by the first-order curve": {
+  "misses_px": 0.02854163110570098
+ },
+ "point in front, camera 100": {
+  "ours_misses_px": 0.0005865613290222077,
+  "true_shift_px": 2.9094772058966525
+ },
+ "point beside, camera 100, placed by the first-order curve": {
+  "misses_px": 0.48698865847161144
+ },
+ "point beside, camera 100": {
+  "ours_misses_px": 0.0016049549913458266,
+  "true_shift_px": 57.66485747144352
+ },
+ "point far behind, 1 deg off from 30, 1st image": {
+  "at_deg": 24.135305789022684,
+  "off_px": 3.114216060929391e-05,
+  "light_ratio_minus_1": 2.7545873117373887e-05,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point far behind, 1 deg off from 30, 2nd image": {
+  "at_deg": -23.291528622654138,
+  "off_px": 5.941295979930621e-05,
+  "light_ratio_minus_1": -2.701232336776993e-05,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point far behind, 1 deg off from 30, 3rd image": {
+  "at_deg": 9.643171350559834,
+  "off_px": 730.4036068406882,
+  "light_ratio_minus_1": 5794.20353009056,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point far behind, 1 deg off from 30, 4th image": {
+  "at_deg": -9.642812253042825,
+  "off_px": 687.89536444137,
+  "light_ratio_minus_1": 5485.8394815843085,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point far behind, 20 deg off from 30, 1st image": {
+  "at_deg": 34.528674275954614,
+  "off_px": 5.376627234375016e-06,
+  "light_ratio_minus_1": 2.237849098252198e-05,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point far behind, 20 deg off from 30, 2nd image": {
+  "at_deg": -17.399824192616673,
+  "off_px": 0.0003647374222555854,
+  "light_ratio_minus_1": -9.047544406948216e-05,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point far behind, 20 deg off from 30, 3rd image": {
+  "at_deg": 9.647292223830672,
+  "off_px": 1254.021660803674,
+  "light_ratio_minus_1": 8674.414657785102,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point far behind, 20 deg off from 30, 4th image": {
+  "at_deg": -9.639961584065844,
+  "off_px": 391.09744020838417,
+  "light_ratio_minus_1": 3162.720228996801,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point close behind (r = 2000), 5 deg off from 30, 1st image": {
+  "at_deg": 25.781619846212077,
+  "off_px": 0.004619473538175852,
+  "light_ratio_minus_1": 0.0010289369288203343,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point close behind (r = 2000), 5 deg off from 30, 2nd image": {
+  "at_deg": -21.62501144334167,
+  "off_px": 0.002822531019825375,
+  "light_ratio_minus_1": 0.0009773058900066633,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point close behind (r = 2000), 5 deg off from 30, 3rd image": {
+  "at_deg": 9.643899371927416,
+  "off_px": 813.3364924304087,
+  "light_ratio_minus_1": 6304.480726565299,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point close behind (r = 2000), 5 deg off from 30, 4th image": {
+  "at_deg": -9.642106351838594,
+  "off_px": 603.9355940807353,
+  "light_ratio_minus_1": 4817.0430689044915,
+  "parity": "ok",
+  "extra_images": -2.0
+ },
+ "point inside the sphere (r = 40), 5 deg off from 30, 1st image": {
+  "found": "none"
+ },
+ "point inside the sphere (r = 40), 5 deg off from 30, 2nd image": {
+  "found": "none"
+ },
+ "point inside the sphere (r = 40), 5 deg off from 30, 3rd image": {
+  "found": "none"
+ },
+ "point inside the sphere (r = 40), 5 deg off from 30, 4th image": {
+  "found": "none"
+ },
+ "point in front, camera 30, placed by the first-order curve": {
+  "misses_px": 0.31833449658684654
+ },
+ "point in front, camera 30": {
+  "ours_misses_px": 0.00036762526876851575,
+  "true_shift_px": 9.931393492059359
+ },
+ "point beside, camera 30, placed by the first-order curve": {
+  "misses_px": 5.698296013641374
+ },
+ "point beside, camera 30": {
+  "ours_misses_px": 0.0015935201988684972,
+  "true_shift_px": 191.86674291217372
+ }
+}

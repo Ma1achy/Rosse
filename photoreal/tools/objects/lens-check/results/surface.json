@@ -1,0 +1,86 @@
+{
+ "surface R=6 seen from 100, dense knots (screen px)": {
+  "median": 8.127661909717908e-07,
+  "p99": 2.5785456462929033e-06,
+  "worst": 2.79804242346369e-06,
+  "edge_area_px2": 0.0,
+  "limb_px": 210.25526500826643
+ },
+ "surface R=6 seen from 100, steps only (screen px)": {
+  "median": 2.2306997949362645e-05,
+  "p99": 0.00024214674228105929,
+  "worst": 0.000242865990418414,
+  "edge_area_px2": 57.43894033207611,
+  "limb_px": 210.25526500826643
+ },
+ "surface R=6 seen from 20, dense knots (screen px)": {
+  "median": 7.656912433203303e-07,
+  "p99": 4.272297209254619e-05,
+  "worst": 0.03606627992332967,
+  "edge_area_px2": 0.0,
+  "limb_px": 1028.1490745004444
+ },
+ "surface R=6 seen from 20, steps only (screen px)": {
+  "median": 0.00037473124476567366,
+  "p99": 0.0016477027937381802,
+  "worst": 0.188820239612223,
+  "edge_area_px2": 4479.5868520543745,
+  "limb_px": 1028.1490745004444
+ },
+ "surface R=6 seen from 8, dense knots (screen px)": {
+  "median": 1.3603515036215338e-05,
+  "p99": 7.015876985342781e-05,
+  "worst": 0.03282404275707277,
+  "edge_area_px2": 0.0,
+  "limb_px": 2656.183161207882
+ },
+ "surface R=6 seen from 8, steps only (screen px)": {
+  "median": 0.003032709254978763,
+  "p99": 0.008817571040365202,
+  "worst": 0.8156385277642221,
+  "edge_area_px2": 119614.49998570306,
+  "limb_px": 2656.183161207882
+ },
+ "surface R=4 seen from 100, dense knots (screen px)": {
+  "median": 2.76260225162649e-07,
+  "p99": 3.4489828795372624e-05,
+  "worst": 3.471966719073677e-05,
+  "edge_area_px2": 0.0,
+  "limb_px": 161.7962488644271
+ },
+ "surface R=4 seen from 100, steps only (screen px)": {
+  "median": 5.740712277129262e-05,
+  "p99": 0.00021002652701674934,
+  "worst": 0.027729859470436786,
+  "edge_area_px2": 63.076508882365104,
+  "limb_px": 161.7962488644271
+ },
+ "surface R=4 seen from 20, dense knots (screen px)": {
+  "median": 1.79108748807143e-05,
+  "p99": 0.00020379830764364536,
+  "worst": 0.000226666432629207,
+  "edge_area_px2": 0.0,
+  "limb_px": 784.4662557339761
+ },
+ "surface R=4 seen from 20, steps only (screen px)": {
+  "median": 0.0004291721319309912,
+  "p99": 0.001043777331115765,
+  "worst": 0.12806002672808933,
+  "edge_area_px2": 1555.6504787412948,
+  "limb_px": 784.4662557339761
+ },
+ "surface R=4 seen from 8, dense knots (screen px)": {
+  "median": 8.022050762103653e-05,
+  "p99": 0.0002531861104591593,
+  "worst": 0.0002579761183387353,
+  "edge_area_px2": 0.0,
+  "limb_px": 1903.1666929145658
+ },
+ "surface R=4 seen from 8, steps only (screen px)": {
+  "median": 0.001541753372741165,
+  "p99": 0.0026322151976863844,
+  "worst": 0.24986629565889026,
+  "edge_area_px2": 24986.13999701348,
+  "limb_px": 1903.1666929145658
+ }
+}

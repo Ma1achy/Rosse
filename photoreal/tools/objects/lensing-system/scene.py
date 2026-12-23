@@ -282,7 +282,7 @@ def disc_march(KN, i0, i1, D, TT, a, Ecam, I, Tr, cnt, ns):
         H = B[0] - A[0]; t = 0.0; dt = 1.0 / n; back = 0
         while t < 1 - 1e-9:
             st = min(dt, 1 - t)
-            interp_knot(A, B, t + 0.5 * st, o)
+            curve_knot(A, B, t + 0.5 * st, -a, o)
             r = 1 / max(o[0], 1e-9)
             nn = math.sqrt(o[1] ** 2 + o[2] ** 2 + o[3] ** 2)
             ph = math.atan2(o[2], o[1]) + o[4]
@@ -327,7 +327,7 @@ def flat_knots(x, d, l, KN, nk, R):
         for j in range(3):
             k[3 + j] = (p[j] + s * D[j]) / r
             k[6 + j] = (D[j] * r - (p[j] + s * D[j]) * s / r)
-        k[9] = 0; k[10] = 0; k[11] = lam; k[12] = 0
+        k[9] = 0; k[10] = 0; k[11] = lam; k[12] = math.nan   # not a solution of the ray equations
         nk += 1
         if r < 1 + math.sqrt(1 - a * a) and not hit: hit = True; break
     return nk, hit, a
@@ -352,6 +352,62 @@ def sphere_hit(xa, xb, S):
         t = tc - math.sqrt(h2 / A)
         if 0 <= t <= 1 and t < bt: bt = t; bi = i
     return bt, bi
+
+
+@njit(**FM)
+def curve_knot(A, B, t, a, o):
+    """Fifth-order curve between knots for u, n and psi: ends, slopes and second derivatives, the last from the ray
+    equations themselves, so nothing more is stored. The cubic above is up to 1 pixel off between Taylor steps."""
+    if A[12] != A[12]: interp_knot(A, B, t, o); return
+    h = B[0] - A[0]; s = t; r = 1 - s
+    p0 = r * r * r * (1 + 3 * s + 6 * s * s); p1 = s * r * r * r * (1 + 3 * s) * h; p2 = 0.5 * s * s * r * r * r * h * h
+    q0 = s * s * s * (1 + 3 * r + 6 * r * r); q1 = -r * s * s * s * (1 + 3 * r) * h; q2 = 0.5 * r * r * s * s * s * h * h
+    lam, eta = A[11], A[12]; k = eta + (lam - a) ** 2; q = eta + lam * lam; aa = a * a
+    fa = A[1] * (aa - q + A[1] * (3 * k - 2 * aa * eta * A[1])); fb = B[1] * (aa - q + B[1] * (3 * k - 2 * aa * eta * B[1]))
+    o[0] = p0 * A[1] + p1 * A[2] + p2 * fa + q0 * B[1] + q1 * B[2] + q2 * fb
+    ga, gb = -(q + 2 * aa * A[5] ** 2), -(q + 2 * aa * B[5] ** 2)
+    for j in range(3):
+        e = aa if j == 2 else 0.0
+        o[1 + j] = p0 * A[3 + j] + p1 * A[6 + j] + p2 * (ga + e) * A[3 + j] + q0 * B[3 + j] + q1 * B[6 + j] + q2 * (gb + e) * B[3 + j]
+    ra, rb = 0.0, 0.0
+    if a != 0:
+        da, db = 1 - 2 * A[1] + aa * A[1] ** 2, 1 - 2 * B[1] + aa * B[1] ** 2
+        if da > 1e-3 and db > 1e-3:
+            ra = (2 * a * (1 - a * lam * A[1]) + A[10] * (2 - 2 * aa * A[1])) / da * A[2]
+            rb = (2 * a * (1 - a * lam * B[1]) + B[10] * (2 - 2 * aa * B[1])) / db * B[2]
+            o[4] = p0 * A[9] + p1 * A[10] + p2 * ra + q0 * B[9] + q1 * B[10] + q2 * rb
+            return
+    interp_psi = (1 + 2 * s) * r * r * A[9] + s * r * r * h * A[10] + s * s * (3 - 2 * s) * B[9] + s * s * (s - 1) * h * B[10]
+    o[4] = interp_psi
+
+
+@njit(**FM)
+def curve_world(A, B, t, l, M, a):
+    """World position on the curve between two knots of hole l; a is the spin the knots were made with."""
+    o = np.empty(5); curve_knot(A, B, t, a, o)
+    r = 1 / max(o[0], 1e-9); c, s = math.cos(o[4]), math.sin(o[4])
+    n = np.array([c * o[1] - s * o[2], s * o[1] + c * o[2], o[3]]); n = n / math.sqrt(n[0] ** 2 + n[1] ** 2 + n[2] ** 2)
+    return l[:3] + (M.T @ n) * (P.iso_from_bl(r, a) * l[3])
+
+
+@njit(**FM)
+def sphere_on_curve(A, B, l, M, a, S, sub):
+    """First hit of a sphere on the curved ray between two knots: (t in 0..1 or 2, which). Chords of 1/sub of the interval
+    find it, bisection on the curve places it."""
+    x0 = curve_world(A, B, 0.0, l, M, a)
+    for i in range(sub):
+        x1 = curve_world(A, B, (i + 1) / sub, l, M, a); t, j = sphere_hit(x0, x1, S)
+        if j >= 0:
+            lo, hi = i / sub, (i + 1) / sub; tm = (i + t) / sub
+            f = lambda y: (y[0] - S[j, 0]) ** 2 + (y[1] - S[j, 1]) ** 2 + (y[2] - S[j, 2]) ** 2 - S[j, 3] ** 2
+            if f(x0) > 0 and f(x1) < 0:
+                for _ in range(40):
+                    tm = 0.5 * (lo + hi)
+                    if f(curve_world(A, B, tm, l, M, a)) > 0: lo = tm
+                    else: hi = tm
+            return tm, j
+        x0 = x1
+    return 2.0, -1
 
 
 @njit(**FM)
@@ -430,6 +486,8 @@ def radiance(x, d, L, T, vols, sph, D, TT, Ecam, bend, opt, pix, level, seed, q,
     if bend:
         n, st, ns, E, nk = P.trace(x, d, L, T, V, KN, opt)
         cnt[2] += ns
+        if V[0, 6] == 1 and L.shape[0] == 1:       # camera inside one hole's sphere: the ray's own energy, exact with spin
+            Ecam = E; W = weights(1 / Ecam)
     else:
         n = 1; st = 0; V[0, :3] = x; V[0, 3:6] = d; V[0, 6] = 0
         if D[0] > 0:
@@ -463,12 +521,20 @@ def radiance(x, d, L, T, vols, sph, D, TT, Ecam, bend, opt, pix, level, seed, q,
             near = vols.shape[0] > 0 and vols[:, 13].min() < 1e5 * l[3]
             if near or sph.shape[0]:
                 xa = a
+                M, sa = P.rot_to(l[5:8])
                 for k in range(i0 + 1, i1):
                     if V[i, 6] == 1: xb = knot_world(KN, k, l)
                     else: xb = KN[k, 1:4].copy()
                     c = xb - xa; ln = math.sqrt(c[0] ** 2 + c[1] ** 2 + c[2] ** 2)
                     if ln > 0:
-                        t, j = sphere_hit(xa, xb, sph) if sph.shape[0] else (2.0, -1)
+                        t, j = 2.0, -1
+                        if sph.shape[0]:
+                            if V[i, 6] == 1:
+                                t, j = sphere_on_curve(KN[k - 1], KN[k], l, M, -sa, sph, 6)
+                                if j >= 0:
+                                    if near: march(xa, c / ln, ln * t, vols, W, dist, pix, I, Tr, cnt, q)
+                                    shade(sph[j], curve_world(KN[k - 1], KN[k], t, l, M, -sa), c / ln, 1 / Ecam, I, Tr); return
+                            else: t, j = sphere_hit(xa, xb, sph)
                         if near: march(xa, c / ln, ln * min(t, 1.0), vols, W, dist, pix, I, Tr, cnt, q)
                         if j >= 0: shade(sph[j], xa + c * t, c / ln, 1 / Ecam, I, Tr); return
                         dist += ln

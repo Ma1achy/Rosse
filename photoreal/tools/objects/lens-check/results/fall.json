@@ -1,0 +1,51 @@
+{
+ "cloud/metrics falling viewer at 30 (sky px)": {
+  "median": 3.329519952395583e-06,
+  "p99": 3.4280472101790996e-06,
+  "worst": 3.579459312534745e-06,
+  "wrong_fate": 0.0,
+  "dark_share": 0.005
+ },
+ "cloud/metrics falling viewer at 6 (sky px)": {
+  "median": 2.1159502153498747e-06,
+  "p99": 3.2102864178197053e-06,
+  "worst": 3.216496106983969e-05,
+  "wrong_fate": 0.0,
+  "dark_share": 0.04466666666666667
+ },
+ "cloud/metrics falling viewer at 3.01 (sky px)": {
+  "median": 1.6877772153073357e-06,
+  "p99": 1.3508524777867613e-05,
+  "worst": 0.002103228977109579,
+  "wrong_fate": 0.0,
+  "dark_share": 0.09033333333333333
+ },
+ "cloud/metrics falling viewer at 2.1 (sky px)": {
+  "median": 3.7203428325501446e-06,
+  "p99": 5.697826395200593e-05,
+  "worst": 0.0015554881829098358,
+  "wrong_fate": 0.0,
+  "dark_share": 0.12366666666666666
+ },
+ "cloud/metrics falling viewer at 1.99 (sky px)": {
+  "median": 9.204329274446368e-07,
+  "p99": 2.1663084485784367e-06,
+  "worst": 9.091036603755972e-06,
+  "wrong_fate": 0.0,
+  "dark_share": 0.13133333333333333
+ },
+ "cloud/metrics falling viewer at 1 (sky px)": {
+  "median": 9.91539628394362e-07,
+  "p99": 7.463733437413738e-06,
+  "worst": 0.0004993524267720051,
+  "wrong_fate": 0.0,
+  "dark_share": 0.21066666666666667
+ },
+ "cloud/metrics falling viewer at 0.3 (sky px)": {
+  "median": 1.0969746269765776e-06,
+  "p99": 5.8881060752100495e-05,
+  "worst": 0.06559771057350049,
+  "wrong_fate": 0.0,
+  "dark_share": 0.31833333333333336
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "mass: NFW halo 1e15, c 5, bend": {
+  "worst_relative": 0.0003572351716405464,
+  "worst_arcsec": 0.008018394156501074,
+  "ring_arcsec": 14.969399818414677
+ },
+ "mass: isothermal 250 km/s, bend": {
+  "worst_relative": 0.033813832453976955,
+  "worst_arcsec": 0.06522448738257647,
+  "ring_arcsec": 2.4069527507460253
+ },
+ "mass: isothermal 250 km/s, two images": {
+  "theta1": 3.2966447606640448,
+  "ours1": 3.2961228580909903,
+  "mag1": 3.162518715657325,
+  "ours_mag1": 3.2213037072563844,
+  "theta2": -1.5136194911000402,
+  "ours2": -1.4889189992533054,
+  "mag2": -1.4665463460872847,
+  "ours_mag2": -1.4638676495527414
+ },
+ "mass: part of an NFW halo still ahead, camera in or beside it": {
+  "worst_relative": 0.00035325542572639534
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "cloud/metrics spin 0 charge 0.9 from 30 (sky px)": {
+  "median": 3.3250946225694458e-06,
+  "p99": 3.4307971042227247e-06,
+  "worst": 3.4752639770446455e-06,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0 charge 0.9 from 6 (sky px)": {
+  "median": 2.2395193857736378e-06,
+  "p99": 5.863176948346493e-06,
+  "worst": 0.00014558446052024564,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0 charge 0.9 from 3.01 (sky px)": {
+  "median": 2.525271026877241e-06,
+  "p99": 1.4928022285024812e-05,
+  "worst": 0.001800882187271349,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.6 charge 0.7 from 30 (sky px)": {
+  "median": 3.3330588828493937e-06,
+  "p99": 3.435420339589225e-06,
+  "worst": 6.696454792263148e-06,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.6 charge 0.7 from 6 (sky px)": {
+  "median": 2.2726345733819915e-06,
+  "p99": 5.118619409437358e-06,
+  "worst": 0.0019332410815513592,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.6 charge 0.7 from 3.01 (sky px)": {
+  "median": 2.5162502114313344e-06,
+  "p99": 2.9794496207499433e-05,
+  "worst": 0.0007609578992033815,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.9 charge 0 from 30 (sky px)": {
+  "median": 3.333803774972296e-06,
+  "p99": 3.4393543923830056e-06,
+  "worst": 5.864459847324371e-06,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.9 charge 0 from 6 (sky px)": {
+  "median": 2.3173335324653636e-06,
+  "p99": 8.733952965112105e-06,
+  "worst": 0.0001867859310717909,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.9 charge 0 from 3.01 (sky px)": {
+  "median": 2.6886120315523825e-06,
+  "p99": 6.04048421604053e-05,
+  "worst": 0.0002483160765463982,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.998 charge 0 from 30 (sky px)": {
+  "median": 3.3320827569544845e-06,
+  "p99": 3.4426321772003623e-06,
+  "worst": 5.587621791828693e-05,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.998 charge 0 from 6 (sky px)": {
+  "median": 2.3236664742434568e-06,
+  "p99": 8.231430174150524e-06,
+  "worst": 0.0005798336923560984,
+  "wrong_fate": 0.0
+ },
+ "cloud/metrics spin 0.998 charge 0 from 3.01 (sky px)": {
+  "median": 2.5895608593432852e-06,
+  "p99": 0.00017088766380885824,
+  "worst": 0.20288712478380821,
+  "wrong_fate": 0.0
+ }
+}

@@ -28,7 +28,7 @@ def run(X, Dv, a, dt, method, par, maxn=200):
     y, lam, eta = start(X, Dv, a, dt)
     a = dt(a); n = len(y); aa = a * a
     k = eta + (lam - a) ** 2; q = eta + lam * lam; c1 = aa - q; c3 = -2 * aa * eta
-    uh = dt(1 / (1 + math.sqrt(1 - float(a) ** 2)))
+    uh = dt(1 / (1 + math.sqrt(1 - float(a) ** 2))); up = dt(K.u_photon(float(a)) * (1 + 1e-6))
     u, v, N, M, psi = y[:, 0], y[:, 1], y[:, 2:5], y[:, 5:8], np.zeros(n, dt)
     steps = np.zeros(n, int); st = np.full(n, 2)
     fu = lambda u, k, c1, c3: u * (c1 + u * (3 * k + c3 * u))
@@ -77,7 +77,7 @@ def run(X, Dv, a, dt, method, par, maxn=200):
                 if not b.any(): break
                 h = np.where(b, h * dt(0.6), h); s, w = ev(C, h)
             u1, v1 = s[0], w[0]
-        cap = u1 >= uh * dt(0.985)
+        cap = ((u1 >= up) & (v1 > 0)) | (u1 >= uh * dt(0.9999))
         out = ~cap & (u1 <= 0)
         if out.any():
             hh = h * np.clip(u[i] / np.maximum(u[i] - u1, dt(1e-20)), 0, 1)

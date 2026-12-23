@@ -83,24 +83,39 @@ def rot_to(sp):
 
 
 @njit(**FM)
+def turn_rule(m, spin, p, S, d):
+    """Turn still to come, as a vector to add to d, for a ray whose straight line passes the hole at -p (p points
+    from ray to hole) with S to go. Complete to second order for a start at any distance, S < 0 included:
+      first    (2m/b)(1 + c)
+      second   (m/b)^2 [15/4 (pi/2 + asin c) - 4x - xc/4],   x = b/r0, c = S/r0
+      spin     gradient of 2 m^2 (a . (d x p)) int ds/r^3
+      third    128/3 (m/b)^3, shared as ((1 + c)/2)^2 (approximate share, exact when c = 1)
+    The second-order share matters: spread like the first it is wrong by 3(m/r0)^2 for every ray leaving r0."""
+    b2 = max(p[0] ** 2 + p[1] ** 2 + p[2] ** 2, 1e-300)
+    b = math.sqrt(b2); r0 = math.sqrt(b2 + S * S); x = b / r0; c = S / r0
+    f = 1 + c if S > 0 else b2 / (r0 * (r0 - S))
+    q = 0.5 * x * x * x if (c < 0 and x < 0.03) else 3.75 * (0.5 * math.pi + math.atan2(S, b)) - x * (4 + 0.25 * c)
+    e = m / b
+    al = e * (2 * f + e * (q + e * 10.666666666666666 * f * f))
+    k = p * (al * (1 + al * al / 3) / b)           # the tangent of the angle, since d + k is normalised
+    if spin[0] != 0 or spin[1] != 0 or spin[2] != 0:
+        # frame dragging for a backward ray
+        w = np.cross(spin, d)
+        wp = (w[0] * p[0] + w[1] * p[1] + w[2] * p[2]) / b2
+        g = 2 * m * m
+        # 2F - (-S)/r0 written without cancellation for S < 0:  2f/b^2 + S/r0^3
+        h = 2 * f / b2 + S / r0 ** 3
+        if S < 0 and x < 0.03: h = 0.75 * b2 / r0 ** 4
+        for i in range(3): k[i] -= g * (f / b2 * w[i] - wp * h * p[i])
+    return k, r0, b
+
+
+@njit(**FM)
 def bend_rule(m, spin, c, x, d):
     """Total remaining turn of a hole passed weakly: (perpendicular direction change, place ahead)."""
     r = c - x
     S = r[0] * d[0] + r[1] * d[1] + r[2] * d[2]
-    p = r - S * d                                  # from ray to hole at closest approach
-    b2 = max(p[0] ** 2 + p[1] ** 2 + p[2] ** 2, 1e-300)
-    b = math.sqrt(b2)
-    r0 = math.sqrt(b2 + S * S)
-    f = 1 + S / r0 if S > 0 else b2 / (r0 * (r0 - S))
-    # second order: 15 pi/4 (m/b)^2 and the spin's 4 a (m/b)^2, shared in the same proportion
-    al = 2 * m / b * f + 0.5 * f * (3.75 * math.pi) * (m / b) ** 2
-    k = p * (al / b)
-    if spin[0] != 0 or spin[1] != 0 or spin[2] != 0:
-        # frame dragging: gradient of 4 m^2 a . (d x p)/b^2 for a backward ray
-        w = np.cross(spin, d)
-        wp = (w[0] * p[0] + w[1] * p[1] + w[2] * p[2]) / b2
-        g = 2 * f * m * m / b2
-        for i in range(3): k[i] -= g * (w[i] - 2 * wp * p[i])
+    k, r0, b = turn_rule(m, spin, r - S * d, S, d)
     return k, r0, S, b                             # the asymptotes meet exactly r0 ahead
 
 
@@ -125,8 +140,39 @@ def curve_to(m, c, x, d, s1):
 
 
 @njit(**FM)
+def index(m, r):
+    """Optical index of one hole in isotropic coordinates."""
+    e = 0.5 * m / r; return (1 + e) ** 3 / (1 - e)
+
+
+@njit(**FM)
+def enter(m, spin, c, x, d, s1):
+    """Curve inward to the sphere: place from the first-order curve, direction from the conserved n r sin(angle), which
+    is exact without spin at any b. Frame dragging picked up on the way is added to first order."""
+    y, e = curve_to(m, c, x, d, s1)
+    r = x - c; r0 = math.sqrt(r[0] ** 2 + r[1] ** 2 + r[2] ** 2)
+    S = -(r[0] * d[0] + r[1] * d[1] + r[2] * d[2]); p = -r - S * d
+    b2 = p[0] ** 2 + p[1] ** 2 + p[2] ** 2
+    q = y - c; r1 = math.sqrt(q[0] ** 2 + q[1] ** 2 + q[2] ** 2); q = q / r1
+    sn = math.sqrt(b2) * index(m, r0) / (index(m, r1) * r1)
+    t = e - q * (e[0] * q[0] + e[1] * q[1] + e[2] * q[2]); tl = math.sqrt(t[0] ** 2 + t[1] ** 2 + t[2] ** 2)
+    if tl > 1e-14: e = t * (sn / tl) - q * math.sqrt(max(1 - sn * sn, 0.0))
+    if spin[0] != 0 or spin[1] != 0 or spin[2] != 0:
+        S1 = math.sqrt(max(r1 * r1 - b2, 0.0)); i3 = (1 / (r1 * r1) - 1 / (r0 * r0)) / (S / r0 + S1 / r1)
+        h = 2 * i3 + S / r0 ** 3 - S1 / r1 ** 3
+        w = np.cross(spin, d); wp = (w[0] * p[0] + w[1] * p[1] + w[2] * p[2]) / max(b2, 1e-300)
+        for i in range(3):
+            g = 2 * m * m * (i3 * w[i] - wp * h * p[i])
+            e[i] -= g; y[i] += g * r1              # the hole turns the whole ray, place and direction alike
+        e = nrm(e)
+    return y, e
+
+
+@njit(**FM)
 def member_bend(px, py, l, T, S):
-    """Whole bend when the camera is far outside the mass (20 core sizes and offsets), else the part ahead."""
+    """Whole bend when the camera is far outside the mass (20 core sizes and offsets), else the part ahead of the
+    camera. S is measured from the CAMERA along the path: a bend by something else on the way does not take away what
+    this mass has already done."""
     i0, i1 = int(l[10]), int(l[11])
     if S * S > 400 * (px * px + py * py + T[i1 - 1, 1] ** 2) and S > 0:
         return cse_bend(px, py, l[9], T, i0, i1)
@@ -141,7 +187,7 @@ def trace(x, d, L, T, V, KN, opt):
     4 medium eta, 5 second-order weak terms off (1) or on (0)."""
     n = 0; nk = 0; steps = 0; status = 0
     done = np.zeros(L.shape[0], np.int64)
-    x = x.copy(); d = d.copy()
+    x = x.copy(); d = d.copy(); run = 0.0         # path length since the camera
     E = 1.0
     for guard in range(4 * L.shape[0] + 4):
         best = 1e300; bi = -1; typ = 0
@@ -173,6 +219,7 @@ def trace(x, d, L, T, V, KN, opt):
         if bi < 0: break
         V[n, :3] = x; V[n, 3:6] = d; V[n, 6] = 0; n += 1
         x, d = pull(x, d, best, L, done, bi)
+        x0 = x.copy()
         if typ == 1:
             k, s, S, b = bend_rule(L[bi, 3], L[bi, 5:8], L[bi, :3], x, d)
             x = x + d * s; d = nrm(d + k); done[bi] = 1
@@ -185,7 +232,7 @@ def trace(x, d, L, T, V, KN, opt):
             u = y - c
             px = u[0] * e1[0] + u[1] * e1[1] + u[2] * e1[2]
             py = u[0] * e2[0] + u[1] * e2[1] + u[2] * e2[2]
-            ax, ay = member_bend(px, py, L[bi], T, S)
+            ax, ay = member_bend(px, py, L[bi], T, S + run)
             dd = -e1 * ax - e2 * ay; done[bi] = 1
             if L[bi, 16] > 0:                       # members of one cluster: same plane, same point
                 for i in range(L.shape[0]):
@@ -194,7 +241,7 @@ def trace(x, d, L, T, V, KN, opt):
                     u = y - L[i, :3]
                     px = u[0] * e1[0] + u[1] * e1[1] + u[2] * e1[2]
                     py = u[0] * e2[0] + u[1] * e2[1] + u[2] * e2[2]
-                    ax, ay = member_bend(px, py, L[i], T, S)
+                    ax, ay = member_bend(px, py, L[i], T, S + run)
                     dd = dd - e1 * ax - e2 * ay; done[i] = 1
             if S > 0: x = y
             d = nrm(d + dd)
@@ -207,7 +254,7 @@ def trace(x, d, L, T, V, KN, opt):
                 H = np.empty((cnt, 4)); j = 0
                 for i in range(L.shape[0]):
                     if L[i, 15] == g: H[j, :3] = L[i, :3]; H[j, 3] = L[i, 3]; j += 1; done[i] = 1
-                if best > 0: x, d = curve_to(mt, L[bi, 17:20], x, d, best)
+                if best > 0: x, d = enter(mt, np.zeros(3), L[bi, 17:20], x, d, best)
                 V[n, :3] = x; V[n, 3:6] = d; V[n, 6] = 2; V[n, 7] = nk; V[n, 9] = bi; n += 1
                 st, x, d, ns, nk = medium_knots(x, d, H, L[bi, 17:20], L[bi, 16], opt[4], KN, nk)
                 V[n - 1, 8] = nk; steps += ns
@@ -218,11 +265,12 @@ def trace(x, d, L, T, V, KN, opt):
                 x = x + d * s; d = nrm(d + k)
             else:
                 c = L[bi, :3]; R = L[bi, 4]
-                if best > 0: x, d = curve_to(m, c, x, d, best)
+                if best > 0: x, d = enter(m, L[bi, 5:8], c, x, d, best)
                 V[n, :3] = x; V[n, 3:6] = d; V[n, 6] = 1; V[n, 7] = nk; V[n, 9] = bi; n += 1
                 st, x, d, ns, nk, E = kerr_knots(x, d, L[bi], opt, KN, nk)
                 V[n - 1, 8] = nk; steps += ns; done[bi] = 2
                 if st != 0: status = 1; break
+        run += math.sqrt((x[0] - x0[0]) ** 2 + (x[1] - x0[1]) ** 2 + (x[2] - x0[2]) ** 2)
     if status == 0:
         V[n, :3] = x; V[n, 3:6] = d; V[n, 6] = 0; n += 1
     return n, status, steps, E, nk
@@ -269,6 +317,7 @@ def kerr_knots(x, d, l, opt, KN, nk):
     ro = bl_from_iso(l[4] / m, a)
     uo = 1 / ro
     uh = 1 / (1 + math.sqrt(1 - a * a)); up = K.u_photon(a) * (1 + 1e-9)
+    if opt[6] > 0: up = uh                         # gas near the hole is wanted: follow lost rays to the horizon
     st = 2; tau = 0.0; ns = 0
     if nk < KN.shape[0]: _knot(KN, nk, tau, y, a, lam, eta); nk += 1
     while ns < 600:

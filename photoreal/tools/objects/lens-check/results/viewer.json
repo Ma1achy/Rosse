@@ -1,0 +1,52 @@
+{
+ "sky blueshift, spin 0 at 6: ours one value, exact range": {
+  "ours": 1.224744871391589,
+  "least": 1.224744871391589,
+  "most": 1.224744871391589
+ },
+ "sky blueshift, spin 0.9 at 100: ours one value, exact range": {
+  "ours": 1.0101523337166785,
+  "least": 1.0099694671078085,
+  "most": 1.010335760964439
+ },
+ "sky blueshift, spin 0.9 at 10: ours one value, exact range": {
+  "ours": 1.117720195977114,
+  "least": 1.0959306486318292,
+  "most": 1.1405854706901692
+ },
+ "sky blueshift, spin 0.9 at 6: ours one value, exact range": {
+  "ours": 1.222693249072624,
+  "least": 1.1532639872597275,
+  "most": 1.300628862628786
+ },
+ "sky blueshift, spin 0.998 at 3.01: ours one value, exact range": {
+  "ours": 1.662469760804535,
+  "least": 1.2260841869520722,
+  "most": 2.329456173329256
+ },
+ "constants kept, spin 0 (sense 0): worst relative drift": {
+  "median": 5.383304485062144e-08,
+  "p99": 1.511126442304767e-06,
+  "worst": 2.803929696977678e-06
+ },
+ "constants kept, spin 0.9 (sense 0.9): worst relative drift": {
+  "median": 1.8306739746409866e-07,
+  "p99": 0.5177062011816834,
+  "worst": 1.0503083199388348
+ },
+ "constants kept, spin 0.9 (sense -0.9): worst relative drift": {
+  "median": 1.0525365565388191e-07,
+  "p99": 6.395141323448799e-07,
+  "worst": 9.169547590600377e-07
+ },
+ "constants kept, spin 0.998 (sense 0.998): worst relative drift": {
+  "median": 2.0574372694148718e-07,
+  "p99": 0.884160064503714,
+  "worst": 2.142807407335793
+ },
+ "constants kept, spin 0.998 (sense -0.998): worst relative drift": {
+  "median": 1.00329893045129e-07,
+  "p99": 6.734282766389881e-07,
+  "worst": 3.5681329162518616e-06
+ }
+}
