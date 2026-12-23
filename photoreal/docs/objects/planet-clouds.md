@@ -433,7 +433,7 @@ The fog view lost accuracy in the thin ice round a low star. The lean rule is no
 
 **Estimated, not measured on a graphics card** (assumptions of section 6, wrong by up to three either way): low orbit 50 reads x 6 texture reads x 5.7 million pixels is 57 ms, **about 3.6 ms** at one pixel in 16 a frame. From an aircraft, 30 reads in or for cloud at 8 texture reads and 103 clear steps at one is 65 ms, **about 4 ms**; if every clear step cost a full column, 13 ms. By the same rule a thunderstorm close by is 10 to 14 ms and valley fog against the Sun 15 ms or more: **both miss the budget.** Rebuilding pixels from the last frame adds about 1 ms (PRIOR).
 
-**Page memory: 100 MB** for four pages of 1024^2, against 190. A texel is 24 bytes: one rgba16float and four rgba8unorm, all formats every WebGPU device can filter. Loss MEASURED on whole pictures: 0.46 % from an aircraft, 0.22 % from orbit. All pictures of this pass were drawn from packed pages.
+**Page memory: 100 MB** for four pages of 1024^2, against 190. A texel is 24 bytes: one rgba16float and four rgba8unorm, all formats every WebGPU device can filter. Extinctions are stored as dithered fourth roots: square roots left thin ice only a few shades, seen as contours on Mars. Loss MEASURED on whole pictures: 0.57 % from an aircraft, 0.22 % over cells from orbit, 0.46 % over Mars. All pictures of this pass were drawn from packed pages.
 
 **WGSL.** `wgsl/column.wgsl` (page pass) and `wgsl/shadow.wgsl` (clear table, star depth) use only core WGSL: 32-bit floats, storage buffers, no optional features. `wgsl/match.mjs` runs them in Chromium's software WebGPU and holds them against the Rust code for stratocumulus, trade cumulus, storms and a front. Mean light of a column differs by at most .0003 (of .05 to .43); under 0.1 % of texels differ by more than .02; the clear table is equal to the last bit printed; light toward the star differs by at most .0004 on average, .026 at worst. A wrong constant put in on purpose makes it fail. **Not in WGSL:** hurricanes, hill clouds, other worlds, billows near the eye in the star block (so blocks with cells under a km differ), slopes, spreading of heights, packing, grown clouds, fog. Texels under 50 m would need an origin of their own, as floats run out.
 
@@ -467,8 +467,9 @@ Light kept between texels of 1.5, 6 and 24 km: 14 % at worst for a breaking shee
 8. Fog: ground under it is bare and even, with no trees standing out; there is none in the global pages; ground mist is a faint streak; the river-cut land has too even a spacing of valleys.
 9. Wisps passing the eye inside fog are faint at this strength of fog.
 10. Grown clouds carry over to page clouds at the edge of their block without a blend; a camera that flies far needs blocks that follow it. Not tested.
-11. Roll clouds, fallstreak holes, virga and billows are in the field, but no picture was found or made that shows them.
-12. Venus and Titan still have no simulated weather.
-13. All times are estimates from counts. No graphics card has run this.
+11. Night storm: the rain lit by the flash is a bright strip at the horizon with square ends, and a few far heaps beside it are still boxes.
+12. Roll clouds, fallstreak holes, virga and billows are in the field, but no picture was found or made that shows them.
+13. Venus and Titan still have no simulated weather.
+14. All times are estimates from counts. No graphics card has run this.
 
 **Next pass should try:** the hurricane and fronts on the globe; blending voxel blocks into pages in flight; fog in the global pages by valley share and humidity; steps close to storms (nearest: half-size rays inside thick cloud); a jump-flood distance pass and the voxel splat in WGSL; the light of `cloud/sky-light` when it is ready.

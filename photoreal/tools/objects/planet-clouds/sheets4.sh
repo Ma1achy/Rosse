@@ -36,5 +36,5 @@ patch4 -70 -10 60 900 RM mars
 export M=$W/mars AIR=$W/air_mars.bin
 r mars-fog .035 1.6 --world mars --kind 1 --top 60 --land $W/mars2k.f32 --relief $W/RM.f32:-70:-10:0:1 --fog night=11,make=5,cold=9,k=7,cell=3 --lon -70 --lat -10 --above .7 --fov 58 --pitch -11 --head 140 --el 9 --az 95 --pages 1200:700:300 --h 1000
 r mars-clouds .035 2.1 --world mars --kind 1 --top 60 --land $W/mars2k.f32 --alt 900 --fov 50 --pitch -50 --head 330 --pages 3000:3600:700 --lon 250 --lat -6 --el 30 --az 265 --allpages 1 --h 1000
-AIR=$W/air_venus.bin; DEV='--detail 2'; export DEV; r venus-deck .035 -1.5 --bands violet --q 2 --world mars --kind 2 --top 85 --land $W/flat.f32 --alt 700 --fov 50 --pitch -34 --head 60 --pages 4200:3600:1200 --lon 30 --lat -4 --el 14 --az 70 --allpages 1 --h 1000
+AIR=$W/air_venus.bin; DEV='--detail 2'; export DEV; r venus-deck .0194 -1.5 --bands violet --q 2 --fov 31 --world mars --kind 2 --top 85 --land $W/flat.f32 --alt 23600 --pages 10500:4000 --lon 30 --lat -4 --el 52 --az 90 --allpages 1; unset DEV
 AIR=$W/air_titan-ir.bin; DEV='--detail 6'; export DEV; r titan-clouds .0194 6.4 --fov 31 --world mars --kind 3 --top 40 --land $W/flat.f32 --alt 10300 --pages 4500:4000 --lon 40 --lat -58 --el 40 --az 70 --allpages 1; unset DEV
