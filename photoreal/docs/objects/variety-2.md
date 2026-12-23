@@ -118,6 +118,12 @@ To reach the budget: keep each ray's crossing from the last frame and refine it 
 
 The build reads the front nine times per map texel instead of once, all from its own buffer, and no more gas. Planetary nebulae cost the same, except where faint lobes reach far: steps are now sized by where the light is, still at most 40.
 
+## 7b. In the whole renderer, and tests
+
+- `tools/variety/in-scene.mjs` flies the complete renderer up to one of its own shells in software: a remnant of 64 pc and a bubble of 2.5 pc, 256 x 256. No graphics errors, every value finite (M). The faint remnant is lost against the starlit disc in broadband light; the bubble shows as red clumped gas among lit dust, though part of that red may be its H II region's. The frames had not finished settling (200 to 420 s). The close-ups elsewhere show the shells alone, through the same shaders. No graphics card was tried and no frame time measured.
+- Unit tests: 1184 pass, 7 fail. The 7 are the inherited ones of `variety.md` (stored hashes of the galaxy's splats), with the same hashes as on `cloud/variety`: the galaxy itself is untouched. New: `shock-lines.test.ts` (table against published ranges, order in which lines appear, shader against its twin).
+- Tests changed on purpose: the order of layers in planetary nebulae is weighed by [N II] light (at least 0.85); the light test at 24 pixels uses 576 rays a pixel instead of 16, since bright hearts in wide faint maps scatter by a tenth; stored densities of four nebulae follow the new generator; the limit on reads per ray went from 90 to 60.
+
 ## 8. What we must build
 
 | Piece | Have | Missing | Cost | Needs |

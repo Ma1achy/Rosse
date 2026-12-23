@@ -1,6 +1,6 @@
 # Variety: do remnants, wind bubbles and planetary nebulae look as different as real ones?
 
-23 Dec 2026. Follows `dying-stars.md`, `remnants.md`, `planetary-nebulae.md`.
+23 Dec 2026. Follows `dying-stars.md`, `remnants.md`, `planetary-nebulae.md`. **Continued in `variety-2.md`** (colour, strands, broken bubbles, cost).
 Tags: **R** read in full by an earlier job (see `dying-stars.md`), **ABS** only an abstract or a search extract was open to this job, **M** measured here, **A** assumed, **P** from memory.
 arXiv and most journal hosts are closed to this machine, so every new source below is ABS. Nothing here was fitted to a held-out galaxy.
 
