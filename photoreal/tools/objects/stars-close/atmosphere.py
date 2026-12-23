@@ -161,7 +161,7 @@ class Atmosphere:
             deep = np.maximum(TAU / 1.5, 1e-9)
             t = np.where(TAU > 1.5, teff * (0.75 * (1.5 + hopf(1.5)))**0.25 * deep**0.12, t)
             # Line cooling of the outer layers, stronger in cool stars (ours, sized to match limb darkening).
-            cool = 0.05 + 0.15 * float(np.clip((5200 - teff) / 1500, 0, 1))
+            cool = 0.03 + 0.17 * float(np.clip((5200 - teff) / 1500, 0, 1))
             t = t * (1 - cool * min(z, 2)**0.3 * np.clip(-np.log10(TAU / 0.1) / 4, 0, 1))
         if cloud is None:
             cloud = float(np.clip((teff - 1150) / 250, 0, 1) * np.clip((2500 - teff) / 300, 0, 1))

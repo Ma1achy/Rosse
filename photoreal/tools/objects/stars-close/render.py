@@ -1,4 +1,5 @@
 """A physical camera for the reference star: rays from a position, one linear exposure, telescope diffraction."""
+import multiprocessing, os
 import numpy as np
 from core import *
 from star import Star
@@ -23,9 +24,22 @@ def spin(v, a):
     return np.stack([c * v[..., 0] - s * v[..., 1], s * v[..., 0] + c * v[..., 1], v[..., 2]], -1)
 
 
-def rows(fn, d, chunk=60000):
-    """Evaluate fn over rays in chunks to bound memory."""
-    flat = d.reshape(-1, 3); parts = [np.asarray(fn(flat[i:i + chunk], slice(i, i + chunk))) for i in range(0, len(flat), chunk)]
+_job = None
+
+
+def _part(i):
+    fn, flat, n = _job
+    return np.asarray(fn(flat[i:i + n], slice(i, i + n)))
+
+
+def rows(fn, d, chunk=20000):
+    """Evaluate fn over rays in chunks, on STARS_PROCS processes (default 1)."""
+    global _job
+    flat = d.reshape(-1, 3); starts = range(0, len(flat), chunk); procs = int(os.environ.get('STARS_PROCS', 1))
+    _job = (fn, flat, chunk)
+    if procs > 1 and len(starts) > 1:
+        with multiprocessing.get_context('fork').Pool(procs) as pool: parts = pool.map(_part, starts, 1)
+    else: parts = [_part(i) for i in starts]
     return np.concatenate(parts).reshape(d.shape[:-1] + parts[0].shape[1:])
 
 
@@ -41,18 +55,15 @@ class View:
         self.on = np.isfinite(self.hit)
 
     def surface(self, band, detail=True):
-        st = self.star; out = None
-        idx = np.flatnonzero(self.on.ravel()); d = self.d.reshape(-1, 3)[idx]; t = self.hit.ravel()[idx]
-        for i in range(0, len(idx), 60000):
-            dd, tt = d[i:i + 60000], t[i:i + 60000]
-            p = self.o + tt[:, None] * dd
-            mu = np.maximum(np.sum(st.shape.normal(p) * -dd, -1), 0.05)
-            fp = tt * self.cam.pix / np.sqrt(mu)
-            r = st.radiance(band, p, -dd, self.t, fp, detail)
-            if out is None: out = np.zeros((self.on.size,) + r.shape[1:])
-            out[idx[i:i + 60000]] = r
-        if out is None: out = np.zeros((self.on.size, 3) if band == 'rgb' else self.on.size)
-        return out.reshape(self.on.shape + out.shape[1:])
+        st = self.star; out = np.zeros(self.on.shape + ((3,) if band == 'rgb' else ()))
+        if not np.any(self.on): return out
+        st.at(self.t); hit = self.hit[self.on]
+        def shade(d, s):
+            t = hit[s]; p = self.o + t[:, None] * d
+            mu = np.maximum(np.sum(st.shape.normal(p) * -d, -1), 0.05)
+            return st.radiance(band, p, -d, self.t, t * self.cam.pix / np.sqrt(mu), detail)
+        out[self.on] = rows(shade, self.d[self.on])
+        return out
 
     def smooth_disc(self, band):
         """Antialiased edge coverage from the signed angular distance to the limb (spheres only)."""
@@ -60,11 +71,27 @@ class View:
         cosang = -np.sum(self.d * unit(self.o), -1); ang = np.arccos(np.clip(cosang, -1, 1))
         return np.clip((np.arccos(lim) - ang) / self.cam.pix + 0.5, 0, 1)
 
+    def disc_with_coverage(self, band):
+        """The disc as it is drawn in the blend zone: smooth intensity times edge coverage, a sphere only. The intensity
+        is averaged over each pixel's share of the disc with 4 x 4 sub-rays."""
+        st = self.star; c = -self.o; dist = np.linalg.norm(c); c = c / dist; out = 0.0
+        e1 = unit(np.cross(c, [0.1, 0.2, 0.97])); e2 = np.cross(e1, c); f = spin(self.cam.f, np.remainder(-st.omega * DAY * self.t, 2 * np.pi))
+        for i in range(4):
+            for j in range(4):
+                d = unit(self.d + self.cam.pix * ((i - 1.5) / 4 * e1 + (j - 1.5) / 4 * e2))
+                rho2 = (dist**2 * np.maximum(1 - (d @ c)**2, 0)) / (1 - 1 / dist**2 * 0)
+                mu = np.sqrt(np.maximum(1 - rho2, 0)); on = rho2 < 1
+                out = out + np.where(on, st.table(band, np.full(mu.shape, st.t0), np.maximum(mu, 0.02)), 0) / 16
+        return out
+
     def layer(self, fn):
+        self.star.at(self.t)['field'].sheet(np.array([[2.5, 0, 0]]))              # bake the shared map before forking
         return rows(lambda d, s: fn(self.o, d, np.where(self.on.ravel()[s], self.hit.ravel()[s], np.inf)), self.d)
 
     def k_corona(self, **k): return self.layer(lambda o, d, t: co.k_corona(self.star, o, d, t, self.t, **k))
-    def loops(self, band, **k): return self.layer(lambda o, d, t: co.loops(self.star, o, d, t, self.t, band, **k))
+    def loops(self, band, **k):
+        k.setdefault('footprint', float(np.linalg.norm(self.o) - 1) * self.cam.pix)
+        return self.layer(lambda o, d, t: co.loops(self.star, o, d, t, self.t, band, **k))
     def hot(self, band): return self.layer(lambda o, d, t: co.hot_corona(self.star, o, d, t, self.t, band))
     def spicules(self):
         dist = float(np.linalg.norm(self.o))
@@ -91,7 +118,7 @@ class View:
             q = np.stack([np.sum(n * s, -1) / L * 2.6, np.sum(n * h, -1) / L * 0.22, n[..., 2] / L * 0.0], -1)
             fib = fbm(n / 0.012, st.seed + 3, 3) * 0.6
             plage = smoothstep(20, 400, np.abs(br))
-            disc[self.on] *= (1 + 0.28 * fib) * (1 + 1.5 * plage + 0.25 * fac)
+            disc[self.on] *= (1 + 0.28 * fib) * (1 + 0.75 * plage * (0.75 + 0.6 * fib) + 0.2 * fac)
         tau = self.prominences(); s_line = 0.055
         limb = self.spicules() * ~self.on
         return (disc + limb) * np.exp(-tau) + s_line * -np.expm1(-tau) * np.where(self.on, 0.6, 1.3)

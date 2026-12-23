@@ -21,16 +21,18 @@ def response(band, t):
 
 
 def ray_steps(o, d, t_hit, reach, n, u=0.5):
-    """Sample points along rays inside a sphere of radius reach, denser near closest approach. Returns points, ds, mask."""
+    """Sample points along rays inside a sphere of radius reach. Free rays are sampled densest near closest approach,
+    rays that end on the star densest just above it. Returns points, ds, mask."""
     b = np.sum(o * d, -1); perp = o - b[..., None] * d; h = np.linalg.norm(perp, axis=-1)
     far = np.sqrt(np.maximum(reach**2 - h**2, 0)); core = np.maximum(h, 1.0) * 0.6
-    x = np.linspace(-1, 1, n + 1)
-    a = np.arcsinh(far / core)
-    edges = core[..., None] * np.sinh(a[..., None] * x)
-    s = edges[..., :-1] * (1 - u) + edges[..., 1:] * u
-    t = s - b[..., None]
-    ok = (t > 0) & (t < t_hit[..., None])
-    return o[..., None, :] + t[..., None] * d[..., None, :], np.diff(edges, axis=-1), ok
+    x = np.linspace(-1, 1, n + 1); a = np.arcsinh(far / core)
+    free = core[..., None] * np.sinh(a[..., None] * x) - b[..., None]
+    hit = np.isfinite(t_hit); th = np.where(hit, t_hit, 0.0)
+    span = np.maximum(th - np.maximum(-b - far, 0), 1e-9); y = np.linspace(1, 0, n + 1); c = 0.01
+    ends = th[..., None] - c * np.expm1(np.log1p(span / c)[..., None] * y)
+    edges = np.where(hit[..., None], ends, free)
+    t = edges[..., :-1] * (1 - u) + edges[..., 1:] * u
+    return o[..., None, :] + t[..., None] * d[..., None, :], np.diff(edges, axis=-1), t > 0
 
 
 def dilution(r):
@@ -50,10 +52,10 @@ def electron_density(star, p, now, structure=True):
     if structure:
         s = now['field'].sheet(p)
         pole = np.clip(np.abs(p[..., 2]) / r, 0, 1)
-        belt = np.exp(-(s / 0.38)**2)
-        plume = 1 + 0.5 * (1 - belt) * fbm(unit(p) * 26, star.seed + 71, 2)
+        belt = np.exp(-(s / (0.22 + 0.25 * smoothstep(3.0, 1.0, r)))**2)
+        plume = 1 + 1.2 * (1 - belt) * fbm(unit(p) * 22, star.seed + 71, 2)
         close = smoothstep(2.6, 1.1, r)
-        n = n * (0.28 * plume + 2.0 * belt * (0.6 + 0.4 * close) + 0.35 * close)
+        n = n * (0.22 * plume + 3.0 * belt * (0.6 + 0.4 * close) + 0.35 * close)
     return n
 
 
@@ -86,12 +88,12 @@ def loop_state(star, pair, alpha, sep):
     return t, pr / (2 * KB * t), height, half
 
 
-def loops(star, o, d, t_hit, t_days, band, n=220, detail=True, footprint=0.0):
+def loops(star, o, d, t_hit, t_days, band, n=120, detail=True, footprint=0.0):
     """Emission of magnetic loops along rays: sum over bipoles of n_e^2 G(T). Relative units, same for all bands."""
     now = star.at(t_days); out = np.zeros(d.shape[:-1])
     for k, pair in enumerate(now['pairs']):
         sep = np.linalg.norm(pair.plus - pair.minus); mid = 0.5 * (pair.plus + pair.minus)
-        reach = 2.4 * sep
+        reach = 3.0 * sep
         oc = o - mid; b = np.sum(oc * d, -1); h2 = reach**2 - np.sum((oc - b[..., None] * d)**2, -1)
         near = (h2 > 0) & (-b + np.sqrt(np.maximum(h2, 0)) > 0)
         if not np.any(near): continue
@@ -106,36 +108,32 @@ def loops(star, o, d, t_hit, t_days, band, n=220, detail=True, footprint=0.0):
             r = np.linalg.norm(p, axis=-1)
             al, be, _ = euler(pair, p)
             temp, ne, height, half = loop_state(star, pair, al, sep)
-            env = np.exp(-(height / (1.1 * sep))**2) * (r > 1.0015)
-            # Strands: cells in the two labels of a field line. Each has its own heating and its own clock.
+            env = np.exp(-(height / (1.5 * sep))**2)
+            live = (env > 2e-3) & (r > 1.0015) & (dt[:, None] > 0)
+            if not np.any(live): continue
+            al, be, temp, ne, env, r = al[live], be[live], temp[live], ne[live], env[live], r[live]
+            fill = 0.33
             if detail:
-                na, nb = 9.0, 15.0
-                la = np.log(np.clip(-al, 1e-3, 2)) * na; lb = (be / (2 * np.pi) + 0.5) * nb * 2
-                clock = t_days / 0.08
-                j = np.floor(clock); f = clock - j
+                # Strands: cells in the two labels of a field line. Each has its own heating and its own clock.
+                la = np.log(np.clip(-al, 1e-3, 2)) * 14.0; lb = (be / (2 * np.pi) + 0.5) * 44.0
+                clock = t_days / 0.08; j = np.floor(clock); f = clock - j
+                q = np.stack([la, lb, 0 * la + 0.5], -1)
                 def strand(slot):
-                    q = np.stack([la, lb, 0 * la + 0.5], -1)
-                    v = 0
-                    for o2, g in ((1, 1.0), (2.7, 0.6)):
-                        v = v + g * value_noise(q * o2, star.seed + 997 * k + int(slot) * 31)
-                    return v
+                    return value_noise(q, star.seed + pair.uid + int(slot) * 31) + 0.6 * value_noise(q * 2.7, star.seed + pair.uid + int(slot) * 31)
                 v = strand(j) * np.sqrt(1 - f) + strand(j + 1) * np.sqrt(f)
-                heat = np.exp(1.5 * v - 0.4)
-                fill = smoothstep(-0.15, 0.65, v)
-                if footprint > 0:
-                    blur = np.exp(-(footprint / (0.06 * sep))**2)
-                    fill = blur * fill + (1 - blur) * 0.33; heat = heat**blur
-                temp = temp * heat**(2 / 7); ne = ne * heat**(4 / 7)
-            else:
-                fill = 0.33
-            # Pressure falls with height in cool loops.
-            hp = 5.0e9 * (temp / 1e6) * (GSUN / 10**star.logg) / star.rcm
+                blur = np.exp(-(footprint / (0.04 * sep))**2)
+                heat = np.exp(1.5 * v - 0.4)**blur; fill = blur * smoothstep(-0.15, 0.65, v) + (1 - blur) * 0.33
+                patch = value_noise(np.stack([la * 0.16, lb * 0.12, 0 * la + 0.5], -1), star.seed + pair.uid + 5)      # uneven arcades
+                fill = fill * np.exp(1.6 * patch)
+                # Strands are heated in bursts and cool through the bands, so one flux surface holds many temperatures.
+                temp = temp * heat**0.9; ne = ne * heat**(4 / 7)
+            hp = 5.0e9 * (temp / 1e6) * (GSUN / 10**star.logg) / star.rcm         # pressure falls with height
             ne = ne * np.exp(-0.5 * np.maximum(r - 1, 0) / hp)
             g = response(band, temp)
-            if band in ('171', '304'):        # the cool feet of hot loops: thin layers in height
-                foot = np.exp(-((r - 1.0) / 0.012)**2)
-                g = g + 0.35 * foot * response(band, np.minimum(temp, 0.8e6)) * (temp > 0.9e6)
-            acc += np.sum((ne / 1e9)**2 * g * fill * env, -1) * dt
+            if band in ('171', '304'):                                            # thin cool feet of hot loops
+                g = g + 0.35 * np.exp(-((r - 1.0) / 0.012)**2) * response(band, np.minimum(temp, 0.8e6)) * (temp > 0.9e6)
+            hold = np.zeros(live.shape); hold[live] = (ne / 1e9)**2 * g * fill * env
+            acc += hold.sum(-1) * dt
         out[near] += acc
     return out
 
@@ -143,9 +141,11 @@ def loops(star, o, d, t_hit, t_days, band, n=220, detail=True, footprint=0.0):
 def hot_corona(star, o, d, t_hit, t_days, band, n=48):
     """The diffuse hot corona in the same units as loops()."""
     p, ds, ok = ray_steps(o, d, t_hit, 3.0, n)
-    r = np.linalg.norm(p, axis=-1)
-    ne = electron_density(star, np.where(ok[..., None], p, 1.5), star.at(t_days))
-    return np.sum(np.where(ok & (r > 1.001), (ne / 1e9)**2 * ds, 0), -1) * response(band, np.array(max(star.t_corona, 8e5))) * 1.0
+    p = np.where(ok[..., None], p, 1.5); r = np.maximum(np.linalg.norm(p, axis=-1), 1.0)
+    now = star.at(t_days); sh = now['field'].sheet(p)
+    n0 = sum(a * r**-k for a, k in BAUMBACH) * np.sqrt(np.clip(star.fx / 2.7e4, 1e-3, 1e4))
+    ne = n0 * (0.25 + 0.75 * np.exp(-(sh / 0.5)**2)) * (1 + 0.35 * fbm(p * 5, star.seed + 72, 3))     # holes are dark
+    return np.sum(np.where(ok & (r > 1.001), (ne / 1e9)**2 * ds, 0), -1) * response(band, np.array(max(star.t_corona, 8e5))) * 0.6
 
 
 def spicules(star, o, d, t_hit, t_days, pixel, view_up=np.array([0, 0, 1.0])):
@@ -156,7 +156,7 @@ def spicules(star, o, d, t_hit, t_days, pixel, view_up=np.array([0, 0, 1.0])):
     top = 38 * hp                                                            # solar: about 6-7 Mm
     side = unit(np.cross(d, view_up)); up = np.cross(side, d)
     ang = np.arctan2(np.sum(perp * up, -1), np.sum(perp * side, -1))
-    z = h - 1; out = np.zeros(h.shape); limb = (z > -0.2 * top) & (z < 3 * top)
+    z = h - 1; out = np.zeros(h.shape); limb = (z > -0.2 * top) & (z < 3 * top) & (b < 0)            # closest approach ahead of the eye
     if not np.any(limb): return out
     zz, aa = np.maximum(z[limb], 0) / top, ang[limb]
     width = max(0.09 * top, 0.75 * pixel); m = max(int(2 * np.pi / width), 8)
@@ -176,11 +176,11 @@ def prominence_list(star, t_days):
     """Cool sheets standing over the lines where the field changes sign: one beside each large bipole."""
     out = []
     for k, p in enumerate(star.at(t_days)['pairs']):
-        if rand(star.seed, 61, int(p.area * 1e9) % 100000) < 0.45: continue
+        if rand(star.seed, 61, p.uid) < 0.45: continue
         mid = unit(p.plus + p.minus); ax = unit(p.plus - p.minus); along = np.cross(mid, ax)
         sep = np.linalg.norm(p.plus - p.minus)
-        grow = 1.0
-        out.append((mid, ax, along, min(1.4 * sep + 0.05, 0.5) * grow, min(0.45 * sep + 0.03, 0.16) * grow, star.seed + k))
+        grow = float(smoothstep(0, 0.2, p.age / p.life) * smoothstep(1, 0.85, p.age / p.life)) + 1e-3
+        out.append((mid, ax, along, min(1.4 * sep + 0.05, 0.5) * grow, min(0.45 * sep + 0.03, 0.16) * grow, star.seed + p.uid))
     return out
 
 
@@ -222,7 +222,7 @@ def flares(star, t0, t1):
     """Flares between two times: (peak time d, energy erg, half-width d). Power law of index -1.8 up to the magnetic
     energy of the largest spot; the rate follows the X-ray output, so quiet stars rarely flare."""
     if star.spot_cover <= 0: return []
-    e_min = 1e30; frac = 0.1                                                  # share of the X-ray light carried by flares
+    e_min = 1e30; frac = 0.3                                                  # flare light over X-ray light; gives an active M dwarf ~18 a day
     amax = max([p.area for p in star.at(t0)['pairs']] + [1e-5])
     e_max = min(0.1 * SPOT_B2 * (amax * 4 * np.pi * star.rcm**2)**1.5, 1e37)
     a = 1.8

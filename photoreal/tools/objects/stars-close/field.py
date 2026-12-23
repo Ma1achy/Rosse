@@ -22,6 +22,7 @@ class Pair:
     area: float           # both spots, fraction of the sphere
     lat: float
     peak: float           # G at the spot centre
+    uid: int = 0          # fixed at birth: seeds every pattern that belongs to this pair
 
 
 class Field:
@@ -70,14 +71,16 @@ class Field:
     def sheet(self, p):
         """B_r on the source surface along the (wound) radial direction of p, over its rms: zero on the streamer belt."""
         r = np.linalg.norm(p, axis=-1)
+        if not hasattr(self, 'map'):                       # 128 x 256 map, baked once per time step
+            la = (np.arange(128) + 0.5) / 128 * np.pi - np.pi / 2; lo = np.arange(256) * 2 * np.pi / 256
+            n = np.stack([np.cos(la)[:, None] * np.cos(lo), np.cos(la)[:, None] * np.sin(lo), np.sin(la)[:, None] + 0 * lo], -1)
+            m = np.sum(self.inner(n * self.rss) * n, -1)
+            self.map = m / max(np.sqrt(np.average(m**2, weights=np.cos(la)[:, None] + 0 * m)), 1e-9)
         ang = self.omega * self.rcm / self.wind * np.maximum(r - self.rss, 0)
-        c, s = np.cos(ang), np.sin(ang)
-        f = np.stack([c * p[..., 0] - s * p[..., 1], s * p[..., 0] + c * p[..., 1], p[..., 2]], -1) * (self.rss / r)[..., None]
-        if not hasattr(self, 'rms'):
-            from shape import sphere
-            n, w = sphere(16, 32)
-            self.rms = np.sqrt(np.sum(w * np.sum(self.inner(n * self.rss) * n, -1)**2) / (4 * np.pi))
-        return np.sum(self.inner(f) * f, -1) / self.rss / max(self.rms, 1e-9)
+        u = np.remainder((np.arctan2(p[..., 1], p[..., 0]) + ang) / (2 * np.pi), 1) * 256
+        v = np.clip((np.arcsin(np.clip(p[..., 2] / r, -1, 1)) / np.pi + 0.5) * 128 - 0.5, 0, 126.9999)
+        i, j = v.astype(int), u.astype(int); fv, fu = v - i, u - j; j0, j1 = j % 256, (j + 1) % 256; m = self.map
+        return (m[i, j0] * (1 - fu) + m[i, j1] * fu) * (1 - fv) + (m[i + 1, j0] * (1 - fu) + m[i + 1, j1] * fu) * fv
 
     def trace(self, p, n=400, step=0.02):
         """Follow field lines both ways. Returns True where both ends reach the surface (closed)."""
@@ -146,5 +149,5 @@ def seed_pairs(seed, time_days, n_mean, lat0, lat_width, rotation, shear, joy=0.
             lead = e * np.cos(tilt) - nn * np.sin(tilt)
             sgn = polarity * north * (1 if np.floor(born / getattr(lat0, 'cycle', 1e12)) % 2 == 0 else -1)
             A, B = unit(up + lead * sep / 2) * (1 - d), unit(up - lead * sep / 2) * (1 - d)
-            out.append(Pair(A if sgn > 0 else B, B if sgn > 0 else A, q, age, this, a, lat, peak))
+            out.append(Pair(A if sgn > 0 else B, B if sgn > 0 else A, q, age, this, a, lat, peak, int(rand(seed, s, i, 40) * 1e6)))
     return out

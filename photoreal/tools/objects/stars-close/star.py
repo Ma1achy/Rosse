@@ -67,10 +67,12 @@ class Table:
 
 def granule_raw(p, seed, slot):
     """Bright cells with dark lanes. Raw value; Star uses the measured mean and rms below."""
-    q = p + 0.16 * np.stack([value_noise(p * 2.3 + k * 9.1, seed + k) for k in range(3)], -1)
+    q = p + 0.20 * np.stack([value_noise(p * 1.9 + k * 9.1, seed + k) for k in range(3)], -1)
+    q = q + 0.07 * np.stack([value_noise(p * 5.3 + k * 4.7, seed + 5 + k) for k in range(3)], -1)
     f1, f2, cid = worley(q, seed, slot)
-    edge = smoothstep(0.02, 0.30, f2 - f1)
-    return edge * (0.62 + 0.55 * cid) * (1 - 0.22 * np.exp(-(f1 / 0.28)**2)) + 0.10 * value_noise(p * 5.1, seed + 9)
+    e = f2 - f1
+    lane = 0.6 * np.exp(-(e / 0.11)**2) + 0.4 * np.exp(-(e / 0.33)**2)      # a sharp core and soft shoulders
+    return (0.60 + 0.60 * cid) * (1 - lane) - 0.12 * np.exp(-(f1 / 0.26)**2) + 0.12 * value_noise(p * 4.3, seed + 9)
 
 
 def _stats():
@@ -127,7 +129,7 @@ class Star:
         hi = self.t0 * (1.45 if not self.shape.sphere() else 1.30)
         if self.kind == 'protostar': hi = max(hi, 9500)
         self.table = Table(max(lo, 250), hi, np.clip(self.logg, -0.5, 9), np.clip(self.feh, -4, 0.5))
-        self._now = None
+        self._now = None; self._curve = {}
 
     def _period(self):
         u = float(rand(self.seed, 501))
@@ -169,6 +171,7 @@ class Star:
         self.gran_life = 420 * (GSUN / g) * np.sqrt(self.teff / TSUN) / DAY       # days
         self.super = min(30e8 / 1.35e8 * self.gran, 0.7)                          # solar ratio of the two scales
         if self.kind == 'brown_dwarf': self.gran_rms = 0
+        self.plume = 0.45 * self.gran_rms if self.logg < 1.5 else 0.0
         if self.teff > 18000 and self.kind != 'white_dwarf':
             self.gran, self.gran_rms = 0.12, 0.012                                # iron-bump convection, weak patches
 
@@ -246,13 +249,20 @@ class Star:
             fd = fade(self.gran)
             if np.max(fd) > 1e-3:
                 eps = eps + fd * self.gran_rms * cells(self.gran, self.gran_life, self.seed + 11)
+        def slots(life, fn):
+            """Blend a pattern between two hashed time slots so that nothing jumps at a slot edge."""
+            u = t_days / life; k = int(np.floor(u)); f = float(smoothstep(0, 1, u - k))
+            return (fn(k) * (1 - f) if f < 1 else 0) + (fn(k + 1) * f if f > 0 else 0)
+        if detail and self.plume > 0:                                               # hot plumes far larger than one cell
+            eps = eps + self.plume * slots(8 * self.gran_life, lambda k: (fbm(drift(k * 8 * self.gran_life) * 2.1 + 3.7, self.seed + 61 + k, 3) / 0.27))
         net = 0.35
         if detail and self.gran_rms > 0 and self.logg > 2:
             fd = fade(self.super)
             if np.max(fd) > 1e-3:
-                k = int(np.floor(t_days / 1.0))
-                f1, f2, _ = worley(drift(k) / self.super + 20.5, self.seed + 21, k)
-                net = 0.35 + fd * (np.exp(-((f2 - f1) / 0.10)**2) - 0.35)
+                def web(k):
+                    f1, f2, _ = worley(drift(k * 1.0) / self.super + 20.5, self.seed + 21, k)
+                    return np.exp(-((f2 - f1) / 0.10)**2)
+                net = 0.35 + fd * (slots(1.0, web) - 0.35)
         if self.kind == 'brown_dwarf':
             # Zonal cloud bands and storms, strongest across the L to T change (1100-1400 K).
             amp = 0.008 + 0.035 * np.exp(-((self.teff - 1250) / 200)**2)
@@ -270,8 +280,8 @@ class Star:
         fac = np.zeros(p.shape[:-1])
         if now['pairs']:
             f = now['field']
-            br = np.zeros(p.shape[:-1]); pen = br.copy(); umb = br.copy()
-            for q, at in zip(f.q, f.pos):
+            br = np.zeros(p.shape[:-1]); pen = br.copy(); umb = br.copy(); fibre = br.copy()
+            for j, (q, at) in enumerate(zip(f.q, f.pos)):
                 rs = np.linalg.norm(at); d = 1 - rs; c = np.sum(n * at, -1) / rs
                 near = c > np.cos(min(12 * d, 3.0))
                 if not np.any(near): continue
@@ -281,16 +291,24 @@ class Star:
                 # Penumbral filaments: noise along the radius from the pole, with a fixed physical width.
                 ax = unit(np.cross(at, [0.0, 0.3, 1.0])); ay = np.cross(at / rs, ax)
                 az = np.arctan2(np.sum(nn * ay, -1), np.sum(nn * ax, -1)); rho = np.arccos(np.clip(c[near], -1, 1)) / d
-                k = max(14, int(2 * np.pi * 0.9 * d / max(1.2 * self.gran, 0.02 * d)))
-                fil = value_noise(np.stack([np.cos(az) * k / 6.28, np.sin(az) * k / 6.28, rho * 1.6 + 0 * az], -1), self.seed + int(abs(q) * 7) % 1000)
-                fine = float(np.exp(-(np.min(footprint) / (0.25 * d))**2)) if detail else 0.0
-                bb = b * (1 + 0.16 * fine * fil)
+                k = max(40.0, 2 * np.pi * 0.9 * d / max(0.45 * self.gran, 0.006 * d))
+                sd = self.seed + 2 * now['pairs'][j // 2].uid + j % 2
+                fine = float(np.exp(-(np.min(footprint) / (0.2 * d))**2)) if detail else 0.0
+                fil = 0.0
+                if fine > 1e-3:
+                    ring = lambda f, w: value_noise(np.stack([np.cos(az) * f / 6.28, np.sin(az) * f / 6.28, rho * w], -1), sd)
+                    fil = 0.6 * ring(k, 2.6) + 0.5 * ring(0.4 * k, 1.7)
+                    lump = fbm((nn - unit(at)) / d * 0.9 + 9.5, sd, 3)                              # irregular outline
+                    edge = 1 + fine * (0.42 * lump + 0.15 * fil)
+                else: edge = 1.0
+                bb = b * edge
                 w = np.clip(np.max(np.atleast_1d(footprint)) / d, 0.03, 0.5) * 0.5
-                pen[near] = np.maximum(pen[near], smoothstep(PENUMBRA * (1 - w), PENUMBRA * (1 + w), bb) * (1 - 0.30 * fine * np.maximum(fil, 0)))
+                pen[near] = np.maximum(pen[near], smoothstep(PENUMBRA * (1 - w), PENUMBRA * (1 + w), bb))
                 umb[near] = np.maximum(umb[near], smoothstep(UMBRA * (1 - w), UMBRA * (1 + w), bb))
+                fibre[near] += fine * fil * (bb > 0.8 * PENUMBRA)
             ratio_p, ratio_u = self.t_pen / self.teff, self.t_umbra / self.teff
             q0 = now['quiet']
-            tp = (t / q0) * ratio_p; tu = self.t0 * flux**0.25 * ratio_u * np.maximum(1 + 0.25 * eps, 0.05)**0.25
+            quiet_t = self.t0 * flux**0.25; tp = quiet_t * ratio_p * (1 + 0.075 * np.clip(fibre, -1, 1)); tu = quiet_t * ratio_u * np.maximum(1 + 0.35 * eps, 0.05)**0.25
             t4 = t**4 * (1 - pen) + pen * ((1 - umb) * tp**4 + umb * tu**4)
             t = t4**0.25
             fac = smoothstep(0.004, 0.10, br) * (1 - pen) * (0.35 + 0.65 * net / 0.35 * 0.5)
@@ -302,7 +320,19 @@ class Star:
         t, fac = self.temperature(p, t_days, footprint, detail)
         # Hot walls of small flux tubes: brighter towards the limb, turning over near mu = 0.2.
         t = t * (1 + fac * (0.002 + 0.022 * (1 - mu) * smoothstep(0.0, 0.2, mu)))
-        return self.table(band, t, np.maximum(mu, 0.02))
+        out = self.table(band, t, np.maximum(mu, 0.02))
+        if detail and self.gran_rms > 0:
+            # A pattern with zero mean in bolometric flux is not zero-mean in one band. Take the excess out.
+            a2 = (self.gran_rms * np.exp(-(footprint / (0.45 * self.gran))**2))**2 + self.plume**2
+            out = out / (1 + self._curvature(band) * a2[..., None] if band == 'rgb' and np.ndim(a2) else 1 + self._curvature(band) * a2)
+        return out
+
+    def _curvature(self, band):
+        """Second-order response of a band to zero-mean flux ripples: <I(T(1+e)^1/4)> = I(T)(1 + k <e^2>)."""
+        if band not in self._curve:
+            e, m = 0.08, np.array([0.7]); f = lambda x: self.table(band, np.array([self.t0 * (1 + x)**0.25]), m)[0]
+            self._curve[band] = (f(e) + f(-e) - 2 * f(0.0)) / (2 * e * e * f(0.0))
+        return self._curve[band]
 
     def disc_flux(self, band, view, t_days, n=360, detail=False):
         """Integral of I cos dA over the visible surface divided by R^2: L_nu = 4 pi R^2 x its mean over directions.
