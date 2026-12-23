@@ -102,7 +102,7 @@ Beds are stand-ins for `planet-land`: beach with bars and rips, cove with reefs,
 
 ## 7. Light
 
-- `planet-water` has the record and tables: 31 bands from 400 to 700 nm, folded to colour for the star at hand. Depth takes red first; pigment, silt, dissolved matter and chalk are amounts. **Rivers and lakes should use it as it is** (`RIVER`, `LAKE`). `cloud/rivers-lakes` was not pushed when this was written.
+- `planet-water` has the record and tables: 31 bands from 400 to 700 nm, folded to colour for the star at hand. Depth takes red first; pigment, silt, dissolved matter and chalk are amounts. **Rivers and lakes should use it as it is** (`RIVER`, `LAKE`). `cloud/rivers-lakes` does: its copy of the optics is identical to this one, but its `planet-water/src/foam.rs` is from commit f3d17f02. **Take the newer file when merging:** it keeps the share right for faint foam and hides the square of the map.
 - **Light through crests:** single scattering along the bent line of sight, with the true way in from the lit side (reference), or a closed form (default).
 - **Nets of light:** star rays bent by the surface and dropped on level sheets at growing depths; energy is kept. They light the bed and the shafts.
 - **Sky:** `planet-clouds` fourth pass, drawn once as five square faces with clearness (`skies.sh`). The same cloud gives picture, mirror image and shadow on the sea. Shadows are read from the clearest spot within 4 km, as if the camera stood there; the sky picture stays the same (OURS). Views from orbit are drawn without cloud: the cloud pictures carry no clearness over ground, so they cannot be laid over. `cloud/sky-light` is a truth tracer and not yet a source of skies.
@@ -171,7 +171,7 @@ With one mirror direction the cheap setting was 19 % too bright with 1.66 times 
 
 **Build order.** 1. Slope-only sea from orbit with eddies. 2. Tiles, sharp patches, light. 3. Height page from the foot point. 4. Foam pages, lace, table. 5. Coast solve on the worker. 6. Bed through water, nets. 7. Under water, spray, ice.
 
-**Tests:** 13 in `planet-ocean`, 7 in `planet-water`, all pass. `planet-ocean check` prints the repeat and light tables. `steady.py` looks for pops in clips: over 72 frames each, the change from one frame to the next never exceeds 1.44 times its median in `surf`, `gale-boat` and `breeze-boat`.
+**Tests:** 13 in `planet-ocean`, 7 in `planet-water`, all pass. `planet-ocean check` prints the repeat and light tables. `steady.py` looks for pops in clips: over 72 frames each, the change from one frame to the next never exceeds 1.45 times its median in all five.
 
 ## 10. Exact and approximate
 
