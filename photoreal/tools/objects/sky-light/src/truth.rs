@@ -1,7 +1,7 @@
 //! The truth: light traced backward from the eye by chance, every scattering, no grid, no table of light. Null collisions (Woodcock 1965; Galtier 2013;
 //! spectral weights after Kutz et al. 2017): distances are drawn against an upper bound, so uneven cloud adds noise but no error.
 //! Free of bias but for three stated things: straight rays (no bending), no polarisation, and, unless `exact`, a phase function blurred by 1.2 degrees for
-//! starlight from the second scattering and by 5 degrees from the fourth when the eye looks more than
+//! starlight from the second scattering and by 5 degrees when the eye looks more than
 //! 35 degrees from the star (it removes rare bright specks; its effect is measured in the tests).
 use crate::{base::*, field::*};
 pub struct Way { pub exact: bool, /** 1.2 degrees of blur only */ pub tight: bool, /** 0: all orders */ pub orders: u32, /** starlight only, no light from sparks, ground glow or night */ pub plain: bool }
@@ -39,14 +39,14 @@ fn trace(sc: &Scene, o: V, d: V, way: &Way, rng: &mut Rng, count: &mut u32) -> B
             // ground or sea
             let q = mad(p, d, tg); let (al, n, wet) = sc.soil(q); let v = mul(d, -1.0); if let Some(g) = &sc.ground { if !way.plain { let a = sc.arc(q); let s = g.shine(a[0], a[1]); for b in 0..4 { l[b] += w[b] * s[b] * (1.0 / PI) } } } order += 1; if way.orders > 0 && order > way.orders { return l }
             let q = mad(q, sky.up(q), 2e-4); let up = sky.up(q); let fs = if wet { fresnel(dot(v, n)) } else { 0.0 };
-            for s in &sc.suns { let c = dot(n, s.d); if c <= 0.0 || (sc.ground.is_some() && sc.hit(q, s.d, 1e9).is_some()) { continue } let a = sky.sun(q, s.d); if bmax(a) <= 0.0 { continue } let x = clear(sc, q, s.d, 1e9, rng); let gl = if wet { glint(v, s.d, n, sc.waves + 2e-3) } else { 0.0 }; for b in 0..4 { l[b] += w[b] * s.e[b] * a[b] * x[b] * (al[b] * (1.0 - fs) * c / PI + gl) } }
+            for s in &sc.suns { let c = dot(n, s.d); if c <= 0.0 || (sc.ground.is_some() && sc.hit(q, s.d, 1e9).is_some()) { continue } let a = sky.sun_bare(q, s.d); if bmax(a) <= 0.0 { continue } let x = clear(sc, q, s.d, 1e9, rng); let gl = if wet { glint(v, s.d, n, sc.waves + 2e-3) } else { 0.0 }; for b in 0..4 { l[b] += w[b] * s.e[b] * a[b] * x[b] * (al[b] * (1.0 - fs) * c / PI + gl) } }
             if !way.plain { spark(sc, q, |_| None, &mut l, &w, Some((n, al)), rng) }
             if wet && rng.u() < 0.5 { let m2 = sc.waves + 2e-3; let r = (m2 * rng.log()).sqrt(); let (u, y) = around(n); let (sp, cp) = (2.0 * PI * rng.u()).sin_cos(); let h = unit(mad(mad(n, u, r * cp), y, r * sp)); let x = dot(v, h); if x <= 0.0 { return l } let i = mad(mul(v, -1.0), h, 2.0 * x); if dot(i, n) <= 1e-3 { return l } let k = 2.0 * fresnel(x) * (x / (dot(n, v).max(1e-3) * dot(h, n))).min(1.3); w = bk(w, k); d = unit(i) }
             else { let c = rng.u().sqrt(); d = turn(n, c, 2.0 * PI * rng.u()); if dot(d, up) <= 1e-4 && sc.ground.is_none() { return l } let k = if wet { 2.0 * (1.0 - fs) } else { 1.0 }; w = bmul(w, bk(al, k)) }
             p = q; if !live(&mut w, rng) { return l } continue
         };
         order += 1; *count = order;
-        for s in &sc.suns { let a = sky.sun(q, s.d); if bmax(a) <= 0.0 { continue } let c = dot(d, s.d); let mut j = B0; for i in 0..k.n { if bmax(k.s[i]) > 0.0 { let f = &sky.phase[i]; let v = if way.exact || order == 1 { f.at(c) } else { f.blur(c, order > 3 && !way.tight && dot(eye, s.d) < 0.82) }; for b in 0..4 { j[b] += k.s[i][b] * v[b] } } }
+        for s in &sc.suns { let a = sky.sun_bare(q, s.d); if bmax(a) <= 0.0 { continue } let c = dot(d, s.d); let mut j = B0; for i in 0..k.n { if bmax(k.s[i]) > 0.0 { let f = &sky.phase[i]; let v = if way.exact || order == 1 { f.at(c) } else { f.blur(c, !way.tight && dot(eye, s.d) < 0.82) }; for b in 0..4 { j[b] += k.s[i][b] * v[b] } } }
             // shadow rays that matter little are drawn rarely and count for more
             let y = bmap(|b| w[b] * j[b] * a[b] * s.e[b] * (0.25 / PI)); let keep = if order <= 2 { 1.0 } else { let v = sc.ext(q, 0.0); let g = v[0] + v[1]; if g > 0.5 { 0.35 } else { 1.0 } }; if keep < 1.0 && rng.u() > keep { continue } if sc.ground.as_ref().is_some_and(|g| g.hi > 0.0) && sc.hit(q, s.d, 1e9).is_some() { continue } let x = clear(sc, q, s.d, 1e9, rng); for b in 0..4 { l[b] += y[b] * x[b] / keep } }
         if !way.plain { spark(sc, q, |c| Some(bmap(|b| (0..k.n).map(|i| k.s[i][b] * sky.phase[i].blur(c, true)[b]).sum::<f32>() * (0.25 / PI))), &mut l, &w, None, rng) } let _ = d;

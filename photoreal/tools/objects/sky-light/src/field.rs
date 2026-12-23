@@ -6,13 +6,13 @@ pub const DROP: usize = 0; pub const ICE: usize = 1; pub const MIST: usize = 2;
 pub type M3 = [f32; 3];
 pub const KA: usize = 6;
 #[derive(Clone, Copy, Default)] pub struct Node { pub ext: B, pub sca: [B; KA] }
-pub struct Sky { pub solved: Option<air::Air>, pub nodes: Vec<Node>, cap: Vec<f32>, pub k: usize, /** air particles 0..k, then DROP, ICE, MIST */ pub phase: Vec<Phase>, pub r: f32, pub top: f32, pub e: B, pub albedo: B, pub rgb: [B; 3], /** colour of MIST: extinction by band, 1 at 561 nm */ pub mist: B, pub thick: Vec<f32> }
+pub struct Sky { pub solved: Option<air::Air>, /** its beam dimmed by all that is scattered, forward peak too: for the tracer. The one in `solved` keeps the peak in the beam */ bare: Option<air::Air>, pub nodes: Vec<Node>, cap: Vec<f32>, pub k: usize, /** air particles 0..k, then DROP, ICE, MIST */ pub phase: Vec<Phase>, pub r: f32, pub top: f32, pub e: B, pub albedo: B, pub rgb: [B; 3], /** colour of MIST: extinction by band, 1 at 561 nm */ pub mist: B, pub thick: Vec<f32> }
 const NN: usize = 768;
 impl Sky {
     pub fn load(dir: &str, name: &str, drop: &str, bend: bool) -> Sky { Sky::with(dir, name, drop, bend, 4) }
     pub fn with(dir: &str, name: &str, drop: &str, bend: bool, order: usize) -> Sky {
         let path = format!("{dir}/{name}.air"); let raw = air::Air::load(&path); let mut solved = air::Air::load(&path); solved.solve_kept(&air::Opt { nodes_mu: 40, ups: 8, around: 8, order, bend, delta: 1.0, beta: 0.7, quality: 0.6 }, &path);
-        let four = |v: &air::V| [v[0], v[1], v[2], v[3]]; let k = raw.scat.len(); assert!(k <= KA); let top = raw.top as f32 * 1e-3;
+        let mut bare = air::Air::load(&path); bare.solve_kept(&air::Opt { nodes_mu: 6, ups: 2, around: 2, order: 1, bend, delta: 0.0, beta: 0.0, quality: 0.6 }, &path); let four = |v: &air::V| [v[0], v[1], v[2], v[3]]; let k = raw.scat.len(); assert!(k <= KA); let top = raw.top as f32 * 1e-3;
         let nodes: Vec<Node> = (0..NN).map(|i| { let u = i as f32 / (NN - 1) as f32; let l = raw.local(raw.top as f32 * u * u * 0.999999); let mut n = Node { ext: bk(four(&l.ext), 1e3), ..Default::default() }; for c in 0..k { n.sca[c] = bk(four(&raw.scat[c].sca), l.sca[c] * 1e3) } n }).collect();
         let mut cap = vec![0f32; NN]; let mut m = 0f32; for i in (0..NN).rev() { m = m.max(bmax(nodes[i].ext)); cap[i] = m * 1.0001 }
         // height over which the air above thins by e: sets step sizes
@@ -20,10 +20,10 @@ impl Sky {
         let mut phase: Vec<Phase> = raw.scat.iter().map(|s| Phase::new(s.phase.iter().map(four).collect(), B1, true)).collect(); let mist_i = if k > 1 { 1 } else { 0 };
         phase.push(Phase::load(&format!("{dir}/{drop}.ph"))); let icy = format!("{dir}/ice.ph"); phase.push(if std::path::Path::new(&icy).exists() { Phase::load(&icy) } else { Phase::hg(0.75) }); phase.push(Phase::new(raw.scat[mist_i].phase.iter().map(four).collect(), B1, true));
         let s = four(&raw.scat[mist_i].sca); let mut rgb = [B0; 3]; for c in 0..3 { rgb[c] = bmap(|b| raw.rgb[c][b] * 4.0) }
-        Sky { r: raw.r as f32 * 1e-3, top, e: four(&raw.e), albedo: four(&raw.albedo), rgb, mist: bmap(|b| s[b] / s[2]), solved: Some(solved), nodes, cap, k, phase, thick }
+        Sky { r: raw.r as f32 * 1e-3, top, e: four(&raw.e), albedo: four(&raw.albedo), rgb, mist: bmap(|b| s[b] / s[2]), solved: Some(solved), bare: Some(bare), nodes, cap, k, phase, thick }
     }
     /// No air at all, for tests: a cloud of phase function `p` over a nearly flat black ground.
-    pub fn none(p: Phase) -> Sky { Sky { solved: None, nodes: vec![Node::default(); NN], cap: vec![0.0; NN], k: 0, phase: vec![p, Phase::hg(0.8), Phase::hg(0.6)], r: 1e7, top: 1.0, e: B1, albedo: B0, rgb: [B0; 3], mist: B1, thick: vec![1.0; NN] } }
+    pub fn none(p: Phase) -> Sky { Sky { solved: None, bare: None, nodes: vec![Node::default(); NN], cap: vec![0.0; NN], k: 0, phase: vec![p, Phase::hg(0.8), Phase::hg(0.6)], r: 1e7, top: 1.0, e: B1, albedo: B0, rgb: [B0; 3], mist: B1, thick: vec![1.0; NN] } }
     /// Height above the sphere, free of rounding near the ground.
     #[inline(always)] pub fn alt(&self, p: V) -> f32 { let q = p[0] * p[0] + p[1] * p[1] + p[2] * p[2]; let s = q + 2.0 * p[2] * self.r; s / ((s + self.r * self.r).sqrt() + self.r) }
     #[inline(always)] pub fn up(&self, p: V) -> V { unit([p[0], p[1], p[2] + self.r]) }
@@ -33,6 +33,8 @@ impl Sky {
     #[inline(always)] pub fn scale(&self, h: f32) -> f32 { self.thick[self.at(h).0] }
     /// Starlight at p along s, dimmed by the air alone, over the star's disc; 0 in the planet's shadow.
     #[inline(always)] pub fn sun(&self, p: V, s: V) -> B { let Some(a) = &self.solved else { return B1 }; let v = a.lit(self.alt(p).max(0.0) as f64 * 1e3, dot(self.up(p), s) as f64); [v[0], v[1], v[2], v[3]] }
+    /// The same without the haze's forward peak, which the tracer scatters itself.
+    #[inline(always)] pub fn sun_bare(&self, p: V, s: V) -> B { let Some(a) = &self.bare else { return B1 }; let v = a.lit(self.alt(p).max(0.0) as f64 * 1e3, dot(self.up(p), s) as f64); [v[0], v[1], v[2], v[3]] }
     /// Distance to the ground sphere (raised by `lift` km) and to the edge of the air. Double precision: rays come from orbit too.
     pub fn ends(&self, o: V, d: V, lift: f32) -> (Option<f32>, Option<(f32, f32)>) { let (r, x, y, z) = (self.r as f64, o[0] as f64, o[1] as f64, o[2] as f64); let b = x * d[0] as f64 + y * d[1] as f64 + (z + r) * d[2] as f64; let c = x * x + y * y + z * z + 2.0 * z * r; let hit = |l: f64| { let q = b * b - (c - 2.0 * r * l - l * l); if q < 0.0 { None } else { let s = q.sqrt(); Some((-b - s, -b + s)) } };
         let g = hit(lift as f64).and_then(|(a, e)| if a > -1e-6 && b < 0.0 { Some(a.max(0.0) as f32) } else if e > 0.0 && a < 0.0 && b < 0.0 && c < 0.0 { Some(0.0) } else { None }); (g, hit(self.top as f64).and_then(|(a, e)| if e <= 0.0 { None } else { Some((a.max(0.0) as f32, e as f32)) })) }
