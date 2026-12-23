@@ -120,7 +120,7 @@ The numbers were counted just before the last small changes (first-step offset, 
 | Feeding pair | 129 | 46 | disc noise |
 | AGB dust | 988 | 381 | clumps and shadows |
 
-Cheap against reference at full size (`cheap-*.png`, difference shown 30 times): the pair differs by 0.7 of 255 rms, the supergiant by 3.4, mostly one lost octave of fine mottle. Stills only; not yet compared in motion.
+Cheap against reference at full size (`cheap-*.png`, difference shown 30 times): the pair differs by 0.7 of 255 rms, the supergiant by 3.4, mostly an even brightness shift over the disc from the longer steps, which must be corrected before the setting can be used while zooming. Stills only; not yet compared in motion.
 
 **What the GPU version should do** (DERIVED): replace computed noise by reads of one shared 128^3 two-channel tile (8 MB, or the dust tile already in the engine). Then loops need about 2800 reads at the cheap setting, still too many at full size, so march the corona at half width and height with last-frame reuse. The rest falls to 400-700 reads.
 
