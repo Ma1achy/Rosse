@@ -4,7 +4,7 @@ import { BASALT, cool, crustOf, emissivity, glow, glowTable, skinT } from '../th
 import { SIGMA, planck } from '../../planet-surfaces/materials.ts';
 import { type LakeMap, type LakeSpec, solveLake } from '../lake.ts';
 import { erupt, newLand } from '../land.ts';
-import { LN, grid, irradiance } from '../trace.ts';
+import { BLOCK, LN, blockMax, grid, ground, irradiance, join } from '../trace.ts';
 import { shared } from '../fast.ts';
 import { wide } from '../scene-globe.ts';
 import { glare } from '../develop.ts';
@@ -34,3 +34,4 @@ test('light from a lake: a wide disc of patches gives pi L sin2', () => {
 test('wide star: whole-planet mean of the light is a quarter within 3 % (the strip sum is 2.2 % high for a star 48 degrees wide)', () => { for (const s of [0.001, 0.42]) { let e = 0; const n = 4000; for (let i = 0; i < n; i++) e += wide(-1 + 2 * (i + 0.5) / n, s) / n; near(e, 0.25, 0.03); } });
 test('glare moves light but keeps its sum', () => { const W = 200, H = 120, rgb = new Float32Array(W * H * 3); for (let k = 0; k < 3; k++) rgb[(60 * W + 100) * 3 + k] = 1000; const g = glare({ W, H, rgb }, 0.1, 0.5); let s = 0; for (let q = 0; q < rgb.length; q += 3) s += g.rgb[q]!; near(s, 1000, 0.03); const peak = g.rgb[(60 * W + 100) * 3]!; assert.ok(peak >= 900 && peak < 1000, String(peak)); });
 test('fountain: no clot rises above its throw height', () => { const D = clots([{ x: 0, y: 0, z: 0, height: 50, share: 1, tilt: [0, 0] }], 4000, 1, c, glowTable()); assert.ok(D.length > 10000); let top = 0; for (let q = 0; q < D.length; q += 10) top = Math.max(top, D[q + 2]!); assert.ok(top < 50 * 1.35 && top > 25, String(top)); });
+test('joined maps: stored maxima cover the blended ground everywhere', () => { const n = 64, a = { ...grid(n, 64, shared(n * n)), blend: 0.2 }, b = grid(n, 640, shared(n * n).fill(30)); blockMax(a); blockMax(b); const gs = join([a, b]); for (let k = 0; k < 4000; k++) { const x = -31.9 + 63.8 * ((k * 0.618034) % 1), y = -31.9 + 63.8 * ((k * 0.754877) % 1), q = Math.min(a.b - 1, (x + 32) / BLOCK | 0), r = Math.min(a.b - 1, (y + 32) / BLOCK | 0); assert.ok(ground(gs, x, y) <= a.max[r * a.b + q]! + 1.6, `${x} ${y}`); } });
