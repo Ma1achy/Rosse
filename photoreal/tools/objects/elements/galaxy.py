@@ -11,7 +11,7 @@ DT = .025; T = np.arange(DT / 2, 13.5, DT); R = np.linspace(.5, 20, 40); RET = .
 BIG_BANG = np.zeros(len(EL)); BIG_BANG[0], BIG_BANG[1] = .753, .247
 class Disc:
     """r_sun: radius that ends solar; slope: d[O/H]/dR of the gas, dex/kpc; tau: gas use time, Gyr."""
-    def __init__(s, oh0=.35, slope=-.044, breaks=((0, 3.5, .35), (14., 30, .3)), rd=2.6, tau0=2.0, rise=.12, yo=.013, age0=1.0, oh_scale=1.):
+    def __init__(s, oh0=.225, slope=-.037, breaks=((0, 3.5, .35), (14., 30, .3)), rd=2.6, tau0=2.0, rise=.12, yo=.013, age0=1.0, oh_scale=1.):
         # Slope 0.35 of its value inside the bar's reach and 0.3 beyond the break (Milky Way: Cepheids and clusters, PRIOR).
         g = np.full(R.size, slope)
         for a, b, f in breaks: g[(R >= a) & (R < b)] *= f

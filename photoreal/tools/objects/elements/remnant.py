@@ -50,7 +50,7 @@ class Remnant:
         v = np.clip(.5 * s.vb + 600, 700, 4000); Te = 1.5e7 * (v / 1500) ** 1.0; return tau, np.full(np.shape(m), Te), rho
 
 # Clumps of the inner layers thrown outwards. One rule for every kind: gas read at p shows what belongs at m + plume(p).
-MIXING = {"cc": dict(plume=.45, share=.30, jets=.6), "ia": dict(plume=.12, share=.15, jets=0.)}
+MIXING = {"cc": dict(plume=.85, jets=.6), "ia": dict(plume=.15, jets=0.)}
 NAMED = {  # observed anchors. tags in the document
  "Cas A": dict(kind="cc", star="IIb", m=18, age=340, n0=2.1, E51=2.3, Rb=2.5, Rr=1.7, vb=5200),
  "Tycho": dict(kind="ia", age=430, n0=.25, E51=1.2, Rb=3.3 * 1.0, Rr=3.3 * .71, vb=5000), "Kepler": dict(kind="ia", age=400, n0=2.5, E51=1.2, Rb=2.6, Rr=None, vb=4500),
