@@ -3,14 +3,16 @@
 import { type V3, NOISE_G2, Rand, cell, cells, clamp, cross, dot, fbm, hash4, len, lost, mad, mix, ng, noise, sat, scale, shown, smooth, sub, unit } from './core.ts';
 import { type Crater, type Ground, basins, exposure, gather, lostCraterSlope, stamp } from './craters.ts';
 import { Rivers, toSegment, type Node } from './network.ts';
+import { type Column, column, dig } from '../planet-elements/strata.ts';
 import { F, FIELDS, type World, macro, prepare, relief } from './worlds.ts';
 
 /** Channels of a page texel beside the height. */
-export const C = { slope: 0, a: 1, b: 2, c: 3, d: 4, e: 5 } as const;
-export const CHANNELS = 6;
+export const C = { slope: 0, a: 1, b: 2, c: 3, d: 4, e: 5, lower: 6, deep: 7 } as const;
+export const CHANNELS = 8;
 /** slope: variance of the slopes left out. Then by world:
  *  earth, ocean: a sea-level temperature, b rain, c river water, d sand, e rock or canopy (0..1, 2 = tree)
  *  mars, moon, rock: a flood or ice cap, b fresh ejecta, c rock, d sand, e exposure of the ground
+ *  worlds with strata: a lava, lower and deep: rock dug from below the upper crust and from the mantle
  *  ice: a stain, b chaos, c smooth band, d frost, e -
  *  lava: a base temperature, b molten share, c age of the crust in hours (log10), d ash, e - */
 export interface Out { h: number; c: Float64Array }
@@ -131,6 +133,36 @@ export class Patch {
     if (a.links.length) { const r = riverOf(w); this.links = a.links.map((L, n) => { const reach = rad + 0.45 * r.spacing(n) + 14000 * Math.min(1, r.spacing(n) / 3e4) + 0.25 * r.spacing(n); return L.filter(k => toSegment(p, k) < reach); }); }
   }
 
+  /** Airless ground in the order it was made: old craters, then lava up to its level, then young craters.
+   *  What each crater throws out comes from the column under it. */
+  strata(d: V3, p: V3, m: Float64Array, out: Out): void {
+    const { w, texel } = this, c = out.c, s = w.seed, nf = m[F.rain]!, level = m[F.aux]!, l = w.craters!, rock = w.kind === 'rock';
+    const col: Column = column(m[F.h]!, 0), S = [0, 0, 0], g: Ground = { h: 0, n1: m[F.n1]!, fresh: 0, cover: [] }, y: Ground = { h: 0, n1: 0, fresh: 0, cover: [] };
+    const run = (young: boolean, G: Ground, base: number) => { for (const k of this.craters) {
+      if (k.n1 <= nf !== young) continue; const dx = p[0] - k.c[0], dy = p[1] - k.c[1], dz = p[2] - k.c[2], q = dx * dx + dy * dy + dz * dz; if (q >= 9 * k.R * k.R) continue;
+      stamp(k, Math.sqrt(q), [dx, dy, dz], texel, G, base); if (G.w! > 0) dig(k, G.r!, G.w!, col, l, S);
+    } };
+    run(false, g, m[F.n1]!);
+    let h = m[F.h]! + g.h + fbm(p, rock ? w.R / 10 : 9000, rock ? w.R / 650 : 60, 0.92, texel, s + 100, 1);
+    const over = level - h, f = smooth(-0.5, 0.5, over / Math.max(16, 0.012 * texel)); col.lava = Math.max(0, over);
+    y.n1 = mix(g.n1, Math.min(g.n1, nf), f); S[0] = mix(S[0]!, 1, f); S[1]! *= 1 - f; S[2]! *= 1 - f;
+    if (f > 0) h = mix(h, level + 90 * smooth(0.5, 0, Math.abs(noise(p[0] / 1.6e5, p[1] / 1.6e5, p[2] / 1.6e5, s + 70)) * 4) * shown(2e4, texel) + fbm(p, 9000, 7, 0.92, texel, s + 100, 1), f);
+    run(true, y, 1e9); h += y.h + fbm(p, 1, 0.012, 0.75, texel, s + 130, 0.004);
+    lost.v += lostCraterSlope(texel, y.n1, l);
+    c[C.a] = S[0]!; c[C.lower] = S[1]!; c[C.deep] = S[2]!; c[C.b] = sat(g.fresh * (1 - f) + y.fresh); c[C.e] = y.n1; c[C.slope] = Math.min(lost.v, 0.6); this.rocks(p, rock ? 1 : 0.25 + 3 * c[C.b]!, out, h);
+  }
+  /** Stones on top: used by `strata`. */
+  rocks(p: V3, lim: number, out: Out, h: number): void {
+    let top = 0; const w = this.w;
+    for (const b of this.bumps) {
+      const dx = p[0] - b.p[0], dy = p[1] - b.p[1], dz = p[2] - b.p[2], q = dx * dx + dy * dy + dz * dz; if (q > b.r * b.r * 1.3 || ((b.id >>> 9) & 255) / 255 > lim) continue;
+      const f = 1 / b.r, n = 1 + 0.16 * noise(dx * f * 1.3, dy * f * 1.3, dz * f * 1.3, b.id), t = Math.sqrt(q) * f * n; if (t >= 1) continue;
+      let z = (1 - t ** 3.2) ** 0.55 * 1.05; const r = new Rand(b.id); for (let i = 0; i < 4; i++) { const v = r.dir(); z = Math.min(z, 0.62 + 0.3 * r.u() + 0.8 * (dx * v[0] + dy * v[1] + dz * v[2]) * f); }
+      z = Math.max(z, 0) * b.h * (0.9 + 0.1 * n); if (z > top) top = z;
+    }
+    if (top > 0) { h += top * shown(0.3, this.texel * 0.8); out.c[C.c] = sat(top * 14); } out.h = clamp(h, w.bottom, w.top);
+  }
+
   /** Height and channels at direction d (unit), given the large-scale fields there. */
   at(d: V3, m: Float64Array, out: Out): void {
     const { w, texel } = this, p = scale(d, w.R), s = w.seed, c = out.c, G = relief(w.g);
@@ -142,6 +174,7 @@ export class Patch {
       for (let l = 9e4; l > 700; l /= 3.1, k++) { const u = shown(l, texel) * l * 0.055, f = 1 / l; if (u > 0) { V[0] += u * noise(p[0] * f, p[1] * f, p[2] * f, s + 200 + k); V[1] += u * noise(p[0] * f + 9, p[1] * f, p[2] * f, s + 220 + k); V[2] += u * noise(p[0] * f, p[1] * f + 9, p[2] * f, s + 240 + k); } }
     }
     const g: Ground = { h: 0, n1: m[F.n1]!, fresh: 0, cover: [] };
+    if (w.geo?.strata) { this.strata(d, p, m, out); return; }
     if (this.craters.length) for (const k of this.craters) {
       const dx = p[0] - k.c[0], dy = p[1] - k.c[1], dz = p[2] - k.c[2], q = dx * dx + dy * dy + dz * dz;
       if (q < 9 * k.R * k.R) stamp(k, Math.sqrt(q), [dx, dy, dz], texel, g, m[F.n1]!);

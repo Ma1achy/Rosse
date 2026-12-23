@@ -12,11 +12,18 @@ export interface World {
   craters: CraterLaw | null; age: number;                  // oldest surface, Gyr
   top: number; bottom: number;                             // height bounds, m
   climate?: ClimateIn; zonal?: Climate; rain?: Float32Array[]; plates?: Plate[]; shift?: number;
+  geo?: GeoHook; body?: [number, number, number, number];     // small bodies: three axes and depth of the waist
   axis: V3;                                                // Mars: low pole of the dichotomy; lava: toward the star
 }
 /** Fields of `macro`, by index. */
 export const F = { h: 0, relief: 1, T: 2, rain: 3, n1: 4, sand: 5, flood: 6, aux: 7 } as const;
 export const FIELDS = 8;
+/** Ground made of minerals (planet-elements). Replaces hand-chosen colours where present. */
+export interface GeoHook {
+  /** Large-scale fields; if absent the kind's own are used. */ macro?: (w: World, d: V3, o: Float64Array, i: number) => void;
+  /** Craters dig through layers and lava fills low ground: `aux` of macro is the lava level, `rain` its exposure. */ strata?: boolean;
+  comps: unknown[];
+}
 interface Plate { c: V3; w: V3; land: number }
 
 const SUN = { T: 5772, flux: 1361, radius: 0.00465 };
@@ -127,6 +134,7 @@ void fromSector;
 const at = (seed: number, k: number): V3 => new Rand(hash4(k, 3, 1, seed)).dir();
 /** Large-scale state at a direction. */
 export function macro(w: World, d: V3, o: Float64Array, i = 0): void {
+  if (w.geo?.macro) { w.geo.macro(w, d, o, i); return; }
   const s = w.seed; let h = 0, rel = 0, T = 250, rain = 0, n1 = exposure(w.age), sand = 0, flood = 0, aux = 0;
   switch (w.kind) {
     case 'earth': {
@@ -183,8 +191,8 @@ export function macro(w: World, d: V3, o: Float64Array, i = 0): void {
     case 'ocean': h = -12000; T = zonalT(w.zonal!, d[2]) + 2.5 * noise(d[0] * 4, d[1] * 4, d[2] * 4, s + 90); rain = zonalRain(d[2], 0.8); break;
     case 'rock': {
       // long ellipsoid with a waist, as a height over the mean sphere
-      const [a, b, c] = [1.75, 0.92, 0.8], r = 1 / Math.hypot(d[0] / a, d[1] / b, d[2] / c);
-      const waist = 1 - 0.2 * Math.exp(-(((d[0] * r - 0.12) / 0.42) ** 2)), l = r * waist * (1 + 0.075 * fbm(d, 1.1, 1, 0.9, 0.05, s + 5));
+      const [a, b, c, cut] = w.body ?? [1.75, 0.92, 0.8, 0.2], r = 1 / Math.hypot(d[0] / a, d[1] / b, d[2] / c);
+      const waist = 1 - cut * Math.exp(-(((d[0] * r - 0.12) / 0.42) ** 2)), l = r * waist * (1 + 0.075 * fbm(d, 1.1, 1, 0.9, 0.05, s + 5));
       h = w.R * 0.82 * l - w.R; rel = 1; T = 250; break;
     }
   }

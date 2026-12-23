@@ -7,6 +7,7 @@ import { SPECTRA, SIGMA, VISIBLE, eye, hapke, hapkeWFast, planck, rough, sample,
 import { Surface } from './pages.ts';
 import * as S from './sea.ts';
 import { type World } from './worlds.ts';
+import { Skin } from '../planet-elements/skin.ts';
 
 export interface Light { dir: V3; E: Float64Array; radius: number }
 export interface View {
@@ -14,14 +15,14 @@ export interface View {
   sun: V3; width: number; height: number; spp: number; time: number; seed: number;
   um?: number[]; clouds: boolean; stars: boolean;
   extra?: { dir: V3; radius: number; lux: number; T: number }[];         // moons, parent planet: share of starlight, colour temperature
-  day?: number; subsolar?: boolean; detail?: number; airless?: boolean; seaSeed?: number; heatOnly?: boolean;
+  day?: number; subsolar?: boolean; detail?: number; airless?: boolean; /** Shows a quantity instead of light: writes it into out. */ probe?: (s: Scene, k: { p: V3; u: V3; n: V3; v: V3; ch: Float64Array; fp: number }, out: Float64Array) => void; seaSeed?: number; heatOnly?: boolean;
 }
 export const STATS = { steps: 0, rays: 0, shadow: 0, hits: 0 };
 const PIXEL = { fp: 0 };
 
 export class Scene {
   v: View; w: World; surf: Surface; um: number[]; n: number; air: Air | null; lights: Light[] = []; mats: Record<string, Float64Array> = {}; M: Float64Array;
-  sea: S.Sea | null = null; waves: S.Wave[] = []; anchor: V3 = [0, 0, 0]; ax: V3 = [1, 0, 0]; ay: V3 = [0, 1, 0]; water: Float64Array[] = []; day: DayTable | null = null; hot: boolean; alb = 0.12; shell: number;
+  sea: S.Sea | null = null; waves: S.Wave[] = []; anchor: V3 = [0, 0, 0]; ax: V3 = [1, 0, 0]; ay: V3 = [0, 1, 0]; water: Float64Array[] = []; day: DayTable | null = null; hot: boolean; skin: Skin | null = null; alb = 0.12; shell: number;
   constructor(v: View) {
     this.v = v; this.w = v.world; this.surf = new Surface(v.world); this.um = v.um ?? VISIBLE; this.n = this.um.length; const n = this.n;
     const star = v.world.star, solid = star.flux / (SIGMA * star.T ** 4), one = (x: number) => planck(x, star.T) * solid;
@@ -29,6 +30,7 @@ export class Scene {
     for (const e of v.extra ?? []) { const m = planck(0.55, e.T); this.lights.push({ dir: e.dir, radius: e.radius, E: Float64Array.from(this.um, x => one(0.55) * e.lux * planck(x, e.T) / m) }); }
     this.M = eye(one);
     for (const k of Object.keys(SPECTRA) as Material[]) this.mats[k] = Float64Array.from(this.um, x => sample(SPECTRA[k], x));
+    if (v.world.geo) this.skin = new Skin(v.world, this.um);
     const kind = AIR[v.world.kind]; this.air = kind && !v.airless ? new Air(kind, v.world.R, this.um) : null;
     if (this.w.sea) {
       this.sea = S.makeSea(this.w.wind, { ...S.WATER, g: this.w.g }); this.waves = S.waves(this.sea, v.seaSeed ?? 5, 110);
@@ -57,7 +59,8 @@ export class Scene {
       if (c2 <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, pm = mad(o, d, m); if (len(pm) - R - this.h(pm, fp0 + rate * m) > 0) a = m; else e = m; } return e; }
       last = t; const fall = -dot(p, d) / r; t += Math.max(c2 * 0.72 / Math.max(fall, 0.55), 0.5 * fp);
     }
-    return -1;
+    // out of steps while skimming the ground: ground, not sky (fix by the land job)
+    return t < end && dot(mad(o, d, t), d) < 0 ? t : -1;
   }
   /** Share of a light's disc seen from p. */
   seen(p: V3, l: Light, fp: number): number {
@@ -98,6 +101,7 @@ export class Scene {
     const h = (a: V3, k: number) => this.h(mad(p, a, k), fp), gx = (h(t1, e) - h(t1, -e)) / (2 * e), gy = (h(t2, e) - h(t2, -e)) / (2 * e), nn = unit([u[0] - gx * t1[0] - gy * t2[0], u[1] - gx * t1[1] - gy * t2[1], u[2] - gx * t1[2] - gy * t2[2]]);
     const ch = CH; this.surf.channels(p, fp, ch); const alt = len(p) - R, tan = Math.hypot(gx, gy);
     const alb = ALB, k = this.ground(p, u, alt, tan, ch, fp, alb); let var_ = Math.min(ch[C.slope]! + k.rough, 0.5);
+    if (this.v.probe) { this.v.probe(this, { p, u, n: nn, v, ch, fp }, out); return; }
     const [b1, b2] = basis(nn), vis = this.open(p, nn, fp, rnd.u()); void mv;
     let bounce = 0;
     for (const l of this.lights) {
@@ -139,6 +143,7 @@ export class Scene {
   ground(p: V3, u: V3, alt: number, tan: number, ch: Float64Array, fp: number, alb: Float64Array): Ground {
     const w = this.w, m = this.mats, n = this.n, k = GROUND, s = w.seed + 800; k.soil = false; k.rough = 0.02; k.surge = 1.6; k.width = 0.06;
     let mot = 0; { let l = 1.44e6, a = 0.55; for (let o = 0; o < 14; o++, l /= 3.1, a *= 0.92) { const q = shown(l, fp); if (q <= 0) break; mot += q * a * noise(p[0] / l, p[1] / l, p[2] / l, s + o); } }
+    if (this.skin) { this.skin.paint(p, u, alt, tan, ch, fp, mot, alb, k); return k; }
     const put = (x: Float64Array, q: number) => { for (let i = 0; i < n; i++) alb[i] = alb[i]! + (x[i]! - alb[i]!) * q; }, set = (x: Float64Array) => { for (let i = 0; i < n; i++) alb[i] = x[i]!; }, mul = (q: number) => { for (let i = 0; i < n; i++) alb[i]! *= q; };
     switch (w.kind) {
       case 'earth': {

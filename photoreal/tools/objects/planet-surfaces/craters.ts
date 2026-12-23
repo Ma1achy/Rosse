@@ -65,12 +65,13 @@ export function density(D: number, n1: number, l: CraterLaw): number {
   return N * Math.min(n1, lifetime(D * 1.35, l));
 }
 
-export interface Crater { c: V3; R: number; n1: number; depth: number; rim: number; complex: number; left: number; fresh: number; id: number; ph: number }
+const bite = (n: number) => { const q = Math.abs(n); return q < 0.9 ? 0.45 - q : -0.45; };
+export interface Crater { /** width in km of the lunar crater of the same type */ size: number; c: V3; R: number; n1: number; depth: number; rim: number; complex: number; left: number; fresh: number; id: number; ph: number }
 export const REACH = 3;          // ejecta drawn to three radii
 
 function make(c: V3, D: number, n1: number, l: CraterLaw, id: number): Crater {
   const s = shape(D, l);
-  return { c, R: D / 2, n1, depth: s.depth, rim: s.rim, complex: s.complex, left: wearLeft(wear(n1, D, l)),
+  return { size: D / 1000 * 18 / (transition(l) / 1000), c, R: D / 2, n1, depth: s.depth, rim: s.rim, complex: s.complex, left: wearLeft(wear(n1, D, l)),
     fresh: Math.exp(-n1 / Math.min(PER_GYR * 0.7, 0.06 * lifetime(D, l))) * smooth(30, 1500, D), id, ph: (id & 1023) / 163 };
 }
 
@@ -122,41 +123,72 @@ export function gather(c: V3, rad: number, R: number, n1: number, l: CraterLaw, 
   }
 }
 
+/** Craters dug by blocks thrown out of a larger one: chains and clusters along rays, 2 to 6 radii out. Shallow, and of
+ *  the parent's age. Numbers and sizes: largest about 4 % of the parent (Allen 1979, PRIOR); slope -4 (PRIOR). */
+export function secondaries(k: Crater, l: CraterLaw, R: number, c: V3, rad: number, dmin: number, out: Crater[]): void {
+  const D = 2 * k.R; if (k.left < 0.35 || k.size < 25 || 0.04 * D < dmin) return;
+  const r = new Rand(hash4(k.id | 0, 5, 5, 77)), n = scale(k.c, 1 / len(k.c)), e = Math.hypot(n[0], n[1]) || 1, E: V3 = [-n[1] / e, n[0] / e, 0], N: V3 = [-n[2] * n[0] / e, -n[2] * n[1] / e, e];
+  for (let q = 0; q < 90; q++) {
+    const a = 6.2832 * r.u(), r0 = 2 + 3.8 * r.u() ** 1.3, m = 4 + Math.floor(14 * r.u()), run = 0.05 + 0.5 * r.u() ** 2, turn = 0.25 * r.n(), big = 0.014 + 0.026 * r.u() ** 2;
+    for (let i = 0; i < m; i++) {
+      const d = D * big * (1 - r.u() * 0.75) ** 1.2 * Math.sqrt(3 / r0), t = r0 + run * i / m + 0.02 * r.n(), b = a + turn * 0.2 * i / m + 0.012 * r.n() / r0; if (d < dmin) continue;
+      const x = k.R * t * Math.cos(b) / R, y = k.R * t * Math.sin(b) / R, p: V3 = [n[0] + E[0] * x + N[0] * y, n[1] + E[1] * x + N[1] * y, n[2] + E[2] * x + N[2] * y], v = scale(p, R / len(p));
+      if (Math.hypot(v[0] - c[0], v[1] - c[1], v[2] - c[2]) > rad + 1.5 * d) continue; const s = make(v, d, k.n1 * 0.999, l, hash4(q, i, 6, k.id | 0)); s.depth *= 0.6; s.rim *= 0.7; s.fresh *= 0.3; out.push(s);
+    }
+  }
+}
+
 /** Running state at one point: height, exposure of the ground, ray brightness, and the younger craters covering it. */
-export interface Ground { h: number; n1: number; fresh: number; cover: number[] }
+export interface Ground { h: number; n1: number; fresh: number; cover: number[]; /** weight and place in radii of the last crater added, 0 if it did not show */ w?: number; r?: number }
 
 /** Adds one crater to a point at distance d. Craters come largest first, so what is already there is broader. */
 export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground, base: number): void {
-  let r = d / k.R;
+  let r = d / k.R; g.w = 0;
   if (r >= REACH) return;
   // Ground remade since this crater formed does not show it. Continuous, so no cliffs along the younger edge.
   let w = shown(k.R * 2, texel) * (1 - smooth(0.92, 1.08, k.n1 / base));
   for (let i = 0; i < g.cover.length && w > 0; i += 2) if (g.cover[i + 1]! < k.n1) w *= 1 - g.cover[i]!;
   if (w <= 0) return;
-  let a = 0;
-  if (r < 1.5) {
-    a = angle(k, along);
-    r /= 1 + (0.045 * Math.sin(3 * a + k.ph) + 0.03 * Math.sin(5 * a + 2.3 * k.ph) + 0.02 * Math.sin(9 * a + 1.7 * k.ph) + 0.012 * Math.sin(17 * a + 3.1 * k.ph)) * (1 - smooth(1.1, 1.5, r));
-  }
-  const f = k.left, D = k.depth, H = k.rim;
+  g.w = w; g.r = r;
+  // Directions round the crater as a point on a circle, so nothing jumps where an angle would wrap.
+  const f = k.left, D = k.depth, H = k.rim, cx = k.complex, I = k.id | 0, a = angle(k, along), ca = Math.cos(a), sa = Math.sin(a), det = shown(k.R * 0.12, texel), r0 = r;
+  // outline: broad bends, and in large craters bites where the wall slid
+  const bend = 0.03 * noise(ca * 1.1, sa * 1.1, k.ph, I) + 0.02 * noise(ca * 2.6, sa * 2.6, k.ph, I + 1) + cx * det * (0.05 * bite(noise(ca * 5, sa * 5, k.ph, I + 2)) + 0.022 * bite(noise(ca * 12, sa * 12, k.ph, I + 3)));
+  r /= 1 + bend * (1 - smooth(1.15, 1.7, r)) * smooth(0.25, 0.7, r);
+  const big = smooth(130, 230, k.size), basin = smooth(300, 500, k.size);
   let z: number;
   if (r < 1) {
-    const floor = 0.62 * k.complex, t = r <= floor ? 0 : (r - floor) / (1 - floor);      // floor radius grows with size
-    z = H - D + D * (k.complex > 0 ? t * t * (3 - 2 * t) * 0.35 + t * t * 0.65 : t * t);
-    if (k.complex > 0) {
-      const pk = r < 0.4 ? Math.exp(-((r / 0.12) ** 2)) * (1 + 0.5 * Math.sin(3 * a + k.ph)) * 0.32 * k.complex : 0;
-      const step = Math.sin(t * 19 + 2 * Math.sin(2 * a + k.ph) + 1.2 * Math.sin(7 * a + k.ph)) * 0.022 * k.complex * smooth(0, 0.15, t) * (1 - smooth(0.8, 1, t));
-      z += D * (pk + step);
+    const floor = 0.6 * cx + 0.12 * big, t = r <= floor ? 0 : (r - floor) / (1 - floor);
+    let wall = cx > 0 ? mix(t * t, 0.72 * t + 0.28 * t * t * t, cx) : t * t;
+    if (cx > 0.02 && t > 0) {
+      // terraces: slid blocks, three to five deep, each only part of the way round, treads leaning back
+      const u = t + 0.1 * noise(ca * 3.2, sa * 3.2, t * 1.6 + k.ph, I + 5) + 0.045 * noise(ca * 9, sa * 9, t * 3 + k.ph, I + 6), n = 4, v = Math.max(u, 0) * n, i = Math.floor(v), g = v - i, step = (i + (g < 0.6 ? -0.1 * g / 0.6 : -0.1 + 1.1 * smooth(0.6, 1, g))) / n, there = sat(0.75 + 0.5 * noise(ca * 2.5, sa * 2.5, i * 3.7 + k.ph, I + 7));
+      wall = mix(wall, Math.min(step, 1), cx * there * 0.85 * det * smooth(0, 0.12, t) * smooth(1, 0.9, t));
     }
-  } else z = H * (r ** -3 - REACH ** -3) / (1 - REACH ** -3);
+    z = H - D + D * wall;
+    if (cx > 0.02) {
+      const X = r * ca, Y = r * sa, on = cx * shown(k.R * 0.3, texel);
+      // middle: a cluster of blocks heaved up, which opens into a ring in the largest
+      const rough = 0.5 + 0.5 * noise(X * 9, Y * 9, k.ph, I + 8) * det, ringR = 0.5, ring = Math.exp(-(((r - ringR - 0.05 * noise(ca * 2, sa * 2, k.ph, I + 9)) / 0.075) ** 2)) * sat(0.6 + 0.7 * noise(ca * 6, sa * 6, k.ph, I + 10));
+      let pk = 0; for (let q = 0; q < 5; q++) { const h = hash4(q, 1, 2, I), px = ((h & 255) / 255 - 0.5) * 0.26, py = (((h >>> 8) & 255) / 255 - 0.5) * 0.26, w2 = 0.055 + 0.05 * ((h >>> 16) & 255) / 255, d = Math.sqrt((X - px) ** 2 + (Y - py) ** 2) / w2; if (d < 2.4) pk = Math.max(pk, Math.max(0, 1 - d / 2.4) ** 1.25 * (q ? 0.45 + 0.4 * (h >>> 24) / 255 : 1)); }
+      z += D * on * (0.42 * (1 - big) * pk * (0.7 + 0.45 * rough) + 0.26 * big * ring * (0.6 + 0.6 * rough));
+      // floor: smooth melt in the low parts, hummocks of broken rock near the walls and on one side
+      const hum = smooth(0.18, 0.6, r + 0.25 * noise(X * 2.2, Y * 2.2, k.ph, I + 11)) * smooth(0.9, 0.7, r);
+      if (det > 0) z += D * det * cx * hum * (0.011 * noise(X * 16, Y * 16, k.ph, I + 12) + 0.007 * noise(X * 37, Y * 37, k.ph, I + 13));
+    } else if (det > 0) z += D * det * 0.02 * noise(ca * 7, sa * 7, r * 1.5, I + 14) * smooth(0.2, 0.7, r) * smooth(1, 0.9, r);
+  } else {
+    z = H * (r ** -3 - REACH ** -3) / (1 - REACH ** -3);
+    // blanket: hummocks close in, then ridges that run outward
+    if (det > 0 && r < 2.4) { const l = Math.log2(r); z += H * det * (1 - smooth(1.6, 2.4, r)) * smooth(1, 1.12, r) * (0.12 * noise(ca * 9, sa * 9, l * 5 + k.ph, I + 15) + 0.08 * noise(ca * 21, sa * 21, l * 7, I + 16)) / r; }
+    if (basin > 0) z += basin * H * 0.55 * Math.exp(-(((r - 1.42 - 0.05 * noise(ca * 2, sa * 2, k.ph, I + 17)) / 0.07) ** 2)) * sat(0.6 + 0.5 * noise(ca * 5, sa * 5, k.ph, I + 18));
+  }
   // fully worn shape: a bowl that has lost no volume, z = -(1 - s) exp(-s), s = (r / 0.8)^2
   const s = (r / 0.8) ** 2, old = -(1 - s) * Math.exp(-s) * D * (1 - 0.35 * k.complex), worn = sat((1 - f) * 1.25);
   g.h += w * f * (z * (1 - worn) + old * worn);
   if (r < 1.6) { const c = (1 - smooth(1.0, 1.6, r)) * w; g.cover.push(c, k.n1); g.n1 = g.n1 + (Math.min(g.n1, k.n1) - g.n1) * c; }
   // bright rays: fresh rock from below the churned soil, so only from craters deep enough, and only while young
   if (k.fresh > 0.02) {
-    if (r >= 1.5) a = angle(k, along);
-    const ray = r < 1.1 ? 1 : 0.5 + 0.5 * noise(Math.cos(a) * 6, Math.sin(a) * 6, k.ph + r * 0.25, k.id | 0);
+    r = r0; const ray = r < 1.1 ? 1 : 0.5 + 0.5 * noise(ca * 6, sa * 6, k.ph + r * 0.25, I) + 0.2 * noise(ca * 17, sa * 17, k.ph + r * 0.6, I + 20);
     g.fresh += w * k.fresh * (r < 1 ? 1 : (r < 1.1 ? 1 : mix(0.25, 1, smooth(0.35, 0.8, ray))) * r ** -2.2 * (1 - smooth(2.2, REACH, r)));
   }
 }
