@@ -14,7 +14,7 @@ Light from any number of sources at every point, partly covered suns, eclipses, 
 | `src/wood.rs` | trees over a path: leaves as covers | trees are a stand-in |
 | `src/space.rs` | ringed giant, Earth before the Sun, red moon, close pair | |
 | `py/corona.py`, `py/rings.py` | maps from `cloud/stars-look-3` and `cloud/rings-ice` | |
-| `py/charts.py`, `py/clip.sh` | diagrams, clips | |
+| `py/charts.py`, `py/clip.py` | diagrams, clips | |
 
 The joined world (`../one-world/world`) includes the first five files by path and is lit by them.
 
