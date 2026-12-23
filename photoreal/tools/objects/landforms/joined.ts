@@ -16,9 +16,10 @@ export class SandedCliffs extends Cliffs {
   }
   sand(x: number, y: number, fp: number): number { const u = x - this.q.x, v = y - this.q.y, e = Math.min(u, v, this.L - u, this.L - v); if (e <= 0) return 0; return Math.max(0, this.drift.at(u, v, fp) - 0.05) * smooth(0, 200, e); }
   override height(x: number, y: number, fp: number): number { return super.height(x, y, fp) + this.sand(x, y, fp); }
+  override gap(x: number, y: number, z: number, fp: number): number { const a = super.gap(x, y, z, fp); if (a < 0) return a; const h = this.sand(x, y, fp); return h < 0.03 ? a : Math.min(a, z - super.height(x, y, fp) - h); }
   override stones(x: number, y: number): number { return super.stones(x, y) * smooth(0.25, 0.05, this.sand(x, y, 2)); }
   override clear(x: number, y: number, z: number): number { return super.clear(x, y, z - 45); }
   override look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void {
-    const h = this.sand(x, y, fp); super.look(x, y, z - h, steep, fp, o); const on = smooth(0.05, 0.5, h); if (on <= 0) return; const m = mottle(x, y, 90, fp, this.s.seed + 95); o.put('sand', on); o.put('redRock', on * sat(0.42 + 0.1 * m)); o.mul = o.mul * (1 - on) + on; o.rough = o.rough * (1 - on) + 0.012 * on;
+    const h = this.sand(x, y, fp); super.look(x, y, z - h, steep, fp, o); const on = smooth(0.05, 0.5, h); if (on <= 0) return; const m = mottle(x, y, 90, fp, this.s.seed + 95); o.loose = 1 - on; o.put('sand', on); o.put('redRock', on * sat(0.42 + 0.1 * m)); o.mul = o.mul * (1 - on) + on; o.rough = o.rough * (1 - on) + 0.012 * on;
   }
 }

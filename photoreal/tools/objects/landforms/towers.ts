@@ -1,7 +1,9 @@
 // Rock that overhangs: hoodoos and sandstone fins with arches. The ground stays a height; these are distances to solid rock,
 // asked only near the ground they stand on. In the engine each lives as a small distance brick in the octree cell that holds it.
 import { Rand, hash4, noise, sat, shown, smooth } from '../planet-surfaces/core.ts';
-import { DUSTY, type Ground, type Look, mottle } from './scene.ts';
+import { type Rock, faceOut } from '../terrain/face.ts';
+import { floorAt, top as open } from '../terrain/floor.ts';
+import { DUSTY, type Dress, type Ground, type Look, mottle } from './scene.ts';
 
 /** Strength of the bed at height z, -1 soft .. 1 hard; the same for every tower, so ledges line up from one to the next. */
 const bed = (z: number, s: number) => Math.max(-1, Math.min(1, 1.15 * noise(z / 3.1, 0.5, 0.5, s) + 0.6 * noise(z / 1.1, 7.5, 0.5, s + 1)));
@@ -10,27 +12,29 @@ const colours = (z: number, x: number, y: number, s: number, o: Look) => { const
 interface Tower { x: number; y: number; r: number; z0: number; top: number; cap: number; k: number; lean: number }
 /** Hoodoos. Water works down two sets of joints and leaves pillars on the ribs of a retreating edge; soft beds thin, hard ones stand out as rings and caps. */
 export class Hoodoos implements Ground {
-  air = DUSTY; top = 112; s: number; steep = true; stride = 0.3; memo = new Map<number, Tower | null>(); S = 7.5;
-  constructor(seed: number) { this.s = seed; }
+  air = DUSTY; top = 112; s: number; steep = true; stride = 0.3; dress: Dress; rock: Rock; memo = new Map<number, Tower | null>(); S = 7.5;
+  constructor(seed: number) { this.s = seed; this.rock = { bed: 1.7, joint: 2.6, massive: 0.45, relief: 0.2, stain: 0, strike: 0.9, seed: seed + 300 }; this.dress = { rock: this.rock, floor: { stone: 0.8, cover: 0.42, sharp: 0.75, wash: 0, shrub: 0.8, shrubs: 0.16, tuft: 0.05, rough: 0.06, seed: seed + 200 }, loose: (_x, _y, st) => smooth(1.1, 0.6, st), tilt: () => 0.45, stone: [['redRock', 0.6], ['limestone', 0.35]], sand: [['sand', 0.25]] }; }
   /** Rib strength: 1 on the crest of a spur, 0 in the gully between. */
   private rib(x: number, y: number): number { const w = x / 62 + 0.35 * noise(x / 90, y / 70, 0.5, this.s + 10); return 0.5 + 0.5 * Math.cos(2 * Math.PI * w); }
   private edge(x: number, y: number): number { return y - 260 - 40 * noise(x / 210, 0.5, 0.5, this.s + 11) - 32 * this.rib(x, y) * -1; }
   height(x: number, y: number, fp: number): number {
     const e = this.edge(x, y), t = e / 210, r = this.rib(x, y); let h = 8 + 84 * smooth(0, 1, t) + 9 * r * smooth(-0.25, 0.15, t) * smooth(1.05, 0.75, t);
-    for (const [l, a] of [[24, 1.7], [9, 0.75], [3.5, 0.28], [1.3, 0.1], [0.45, 0.035], [0.15, 0.012]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * (0.75 - Math.abs(noise(x / l, y / (1.8 * l), 0.5, this.s + 20 + l * 10))); } return h;
+    for (const [l, a] of [[24, 1.7], [9, 0.75], [3.5, 0.28], [1.3, 0.1], [0.45, 0.035], [0.15, 0.012]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * (0.75 - Math.abs(noise(x / l, y / (1.3 * l), 0.5, this.s + 20 + l * 10))); } if (fp < 1) { floorAt(this.dress.floor!, x, y, 0.45, 0, fp); h += open.h; } return h;
   }
   private tower(i: number, j: number): Tower | null {
     const key = (j + 5000) * 10000 + i + 5000; let t = this.memo.get(key); if (t !== undefined) return t; const r = new Rand(hash4(i, j, 3, this.s)), x = (i + 0.2 + 0.6 * r.u()) * this.S, y = (j + 0.2 + 0.6 * r.u()) * this.S, e = this.edge(x, y) / 210, on = smooth(-0.06, 0.14, e) * smooth(1.0, 0.72, e) * smooth(0.28, 0.85, this.rib(x, y)); t = null;
     if (r.u() < on * 0.92) { const z0 = this.height(x, y, 4), tall = (8 + 22 * r.u() ** 1.3) * (0.45 + 0.55 * on); t = { x, y, r: 1.55 + 1.25 * r.u() + 0.03 * tall, z0, top: z0 + tall, cap: r.u(), k: r.s & 1023, lean: 0.05 * r.n() }; } this.memo.set(key, t); return t;
   }
   solid(x: number, y: number, z: number, fine: number): number {
-    const g = this.S, i = Math.floor(x / g), j = Math.floor(y / g); let d = 5.5, near = 0; if (z > this.top + 6) return z - this.top;
+    const g = this.S, i = Math.floor(x / g), j = Math.floor(y / g); let d = 5.5, near = 0; if (z > this.top + 6) return z - this.top; let zg = 1e9;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
-      const t = this.tower(i + a, j + b); if (!t) continue; const u = z - t.z0, H = t.top - t.z0, q = Math.max(0, Math.min(1, u / H)), B = bed(z, this.s), X = x - t.x - t.lean * u, Y = y - t.y - t.lean * 0.6 * u, l = Math.hypot(X, Y); if (l > 9) continue;
-      let r = t.r * (1.32 - 0.62 * q + 0.27 * B * (0.4 + 0.6 * q)); r -= 0.32 * t.r * Math.exp(-(((q - 0.86) / 0.06) ** 2)) * t.cap; const wall = l - r, over = z - t.top + 0.35 * l; let v = Math.max(wall, over); if (wall > 0 && over > 0) v = Math.hypot(wall, over); v = Math.max(v, -u - 16);
+      const t = this.tower(i + a, j + b); if (!t) continue; const u = z - t.z0, H = t.top - t.z0, q = Math.max(0, Math.min(1, u / H)), B = bed(z, this.s), X = x - t.x - t.lean * u, Y = y - t.y - t.lean * 0.6 * u, l = Math.hypot(X, Y); if (l > 9) continue; if (zg > 1e8) zg = z - this.height(x, y, 3);
+      // the foot spreads over the slope that is really there, on every side, and goes down into it
+      const foot = smooth(4.5, -0.5, zg);
+      let r = 1.1 * t.r * foot * foot + t.r * (1.32 - 0.62 * q + 0.27 * B * (0.4 + 0.6 * q)); r *= 1 + 0.2 * noise(t.x, z / 6, t.y, this.s + 33); r -= 0.32 * t.r * Math.exp(-(((q - 0.86) / 0.06) ** 2)) * t.cap; const wall = l - r, over = z - t.top + 0.35 * l; let v = Math.max(wall, over); if (wall > 0 && over > 0) v = Math.hypot(wall, over); v = Math.max(v, -zg - 3);
       const m = 1.1, h = Math.max(0, 1 - Math.abs(d - v) / m); d = Math.min(d, v) - h * h * m * 0.25; near = 1;
     }
-    if (near && d < 1.4) { d += 0.26 * noise(x / 1.5, y / 1.5, z / 2.2, this.s + 30); if (fine < 0.3) d += 0.09 * noise(x / 0.5, y / 0.5, z / 0.32, this.s + 31); if (fine < 0.1) d += 0.03 * noise(x / 0.16, y / 0.16, z / 0.12, this.s + 32); } return d * 0.45;
+    if (near && d < 1.4) d -= faceOut(this.rock, x, y, z, Math.max(fine, 0.012)) - 0.12 * noise(x / 1.9, y / 1.9, z / 2.4, this.s + 30); return d * 0.45;
   }
   look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void { colours(z, x, y, this.s, o); const loose = smooth(0.9, 0.45, steep), m = mottle(x, y, 30, fp, this.s + 40), e = this.edge(x, y) / 210; o.put('sand', loose * 0.35); o.put('forest', loose * 0.8 * smooth(0.5, 1.1, m + 0.5 * shown(2.5, fp) * noise(x / 2.5, y / 2.5, 0.5, this.s + 41)) * Math.max(smooth(0.0, -0.35, e), smooth(0.95, 1.1, e))); o.rough = 0.06; }
 }

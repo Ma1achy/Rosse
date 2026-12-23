@@ -4,7 +4,9 @@ import { Rand, noise, sat, shown, smooth } from '../planet-surfaces/core.ts';
 import { type Bed, column } from '../planet-land/beds.ts';
 import { gullies } from '../planet-land/detail.ts';
 import { Solver, regular } from '../planet-land/solve.ts';
-import { DUSTY, type Ground, type Look, mottle } from './scene.ts';
+import { at as home, past } from '../terrain/edge.ts';
+import { floorAt, top as open } from '../terrain/floor.ts';
+import { DUSTY, type Dress, type Ground, type Look, mottle } from './scene.ts';
 import { keep } from './store.ts';
 import { Tile } from './tile.ts';
 
@@ -27,8 +29,9 @@ export function folds(x: number, y: number, seed: number): number {
 }
 export interface CrustSpec { kind: 'rift' | 'folds'; seed: number; n?: number; dx?: number; /** length of the wearing in solver time */ time: number; column: number }
 export class Crust implements Ground {
-  air = { ...DUSTY, mie: 1.4e-5 }; z: Tile; F: Tile; w: Tile; q: CrustSpec; top: number; L: number; beds: Bed[]; base: number;
+  steep = true; dress: Dress; air = { ...DUSTY, mie: 1.4e-5 }; z: Tile; F: Tile; w: Tile; q: CrustSpec; top: number; L: number; beds: Bed[]; base: number;
   constructor(q: CrustSpec) {
+    this.dress = { rock: { bed: 17, joint: 30, massive: 0.2, relief: 0.3, stain: 0, seed: q.seed + 90 }, floor: { stone: 1, cover: 0.3, sharp: 0.6, wash: 320, shrub: 0.6, shrubs: 0.2, tuft: 0.2, rough: 0.05, seed: q.seed + 200 }, loose: (_x, _y, st) => smooth(0.7, 0.25, st), stone: [['gravel', 0.6]], sand: [['sand', 0.3]] };
     const n = q.n ?? 512, dx = q.dx ?? 75, N = n * n, L = this.L = n * dx, s = q.seed; this.q = q; this.beds = column(q.column).beds; this.base = 900; const beds = this.beds, base = this.base;
     const soft = (c: number) => { let i = 0; const u = ((c % 3072) + 3072) % 3072; while (i < beds.length - 1 && beds[i]!.top < u) i++; return beds[i]!.hard; };
     const a = keep(`crust2-${q.kind}-${s}-${q.column}-${q.time}-${n}-${dx}`, () => {
@@ -43,14 +46,16 @@ export class Crust implements Ground {
       so.soften(1, 40); const o = new Float32Array(3 * N); for (let i = 0; i < N; i++) { o[i] = h[i]!; o[N + i] = G[i]!; o[2 * N + i] = so.A[i]! / run[0]!; } return o; });
     this.z = new Tile(a.subarray(0, N), n, dx, false); this.F = new Tile(a.subarray(N, 2 * N), n, dx, false); this.w = new Tile(a.subarray(2 * N), n, dx, false); let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, a[i]!); this.top = m + 160;
   }
+  /** Place in the map that stands for (x, y). The solver holds its outermost rows at base level, so the last twelve cells are never shown. */
+  private home(x: number, y: number): void { const m = 12 * this.z.dx; past({ size: this.L - 2 * m, seed: this.q.seed }, x - m, y - m); home.x += m; home.y += m; }
   private bed(x: number, y: number, z: number): Bed { let c = (this.base + z - this.F.at(x, y, 40)) % 3072; if (c < 0) c += 3072; for (const b of this.beds) if (c <= b.top) return b; return this.beds[0]!; }
-  height(x: number, y: number, fp: number): number {
-    const z = this.z.at(x, y, fp), e = 0.8 * this.z.dx; if (fp > 60) return z + 40; const gx = (this.z.at(x + e, y, e) - this.z.at(x - e, y, e)) / (2 * e), gy = (this.z.at(x, y + e, e) - this.z.at(x, y - e, e)) / (2 * e), st = Math.hypot(gx, gy); let h = z;
+  height(X: number, Y: number, fp: number): number {
+    this.home(X, Y); const x = home.x, y = home.y, z = this.z.at(x, y, fp), e = 0.8 * this.z.dx; if (fp > 60) return z + 40; const gx = (this.z.at(x + e, y, e) - this.z.at(x - e, y, e)) / (2 * e), gy = (this.z.at(x, y + e, e) - this.z.at(x, y - e, e)) / (2 * e), st = Math.hypot(gx, gy); let h = z;
     if (st > 0.1) { h += gullies([x, y, 0], [0, 0, 1], [gx, gy, 0], 240, fp, 3, this.q.seed + 30, 1); if (fp < 30) { const u = (this.base + z - this.F.at(x, y, 40)) / 34, f = u - Math.floor(u); h += 11 * smooth(0.25, 0.6, st) * (smooth(0.2, 0.8, f) - f); } }
-    for (const [l, a] of [[60, 1.5], [22, 0.6], [8, 0.22], [3, 0.08]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * (0.3 + 2 * sat(st)) * noise(x / l, y / l, 0.5, this.q.seed + 40 + l); } return h + 40;
+    for (const [l, a] of [[60, 1.5], [22, 0.6], [8, 0.22], [3, 0.08]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * (0.3 + 2 * sat(st)) * noise(x / l, y / l, 0.5, this.q.seed + 40 + l); } if (fp < 1.5) { floorAt(this.dress.floor!, X, Y, st, 0, fp); h += open.h; } return h + 40;
   }
-  look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void {
-    const s = this.q.seed, b = this.bed(x, y, z - 40), m = mottle(x, y, 900, fp, s + 50), thin = shown(30, fp) * noise(x / 400, y / 400, z / 12, s + 51), wash = smooth(20, 300, this.w.at(x, y, Math.max(fp, 40))), low = smooth(130, 20, z - 40);
+  look(X: number, Y: number, z: number, steep: number, fp: number, o: Look): void {
+    this.home(X, Y); const x = home.x, y = home.y, s = this.q.seed, b = this.bed(x, y, z - 40), m = mottle(x, y, 900, fp, s + 50), thin = shown(30, fp) * noise(x / 400, y / 400, z / 12, s + 51), wash = smooth(20, 300, this.w.at(x, y, Math.max(fp, 40))), low = smooth(130, 20, z - 40);
     if (b.kind === 0) { o.put('shale', 1); o.put('soil', 0.35); } else if (b.kind === 1) { o.put('redRock', 1); o.put('sand', 0.45 - 0.35 * b.tint); } else if (b.kind === 2) o.put('limestone', 1); else o.put('basalt', 1);
     const loose = smooth(0.5, 0.12, steep); o.put('gravel', loose * 0.4); o.put('soil', loose * 0.35); o.put('sand', loose * wash * 0.5 * smooth(0.3, 0.05, steep));
     if (this.q.kind === 'rift') { o.put('sand', low * loose * 0.4); o.put('snow', smooth(8, -2, z - 40 + 3 * m) * 0.75); } o.put('dryGrass', loose * (1 - wash) * sat(0.3 + 0.35 * m)); o.put('forest', loose * 0.5 * smooth(0.8, 1.6, m + 0.6 * shown(30, fp) * noise(x / 30, y / 30, 0.5, s + 53))); o.mul = 1 + 0.08 * thin + 0.05 * m; o.rough = 0.06;

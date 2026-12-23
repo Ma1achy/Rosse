@@ -100,7 +100,7 @@ export class Scene {
     this.h(p, fp); const wet = this.wet && !stone;
     out.fill(0); const v = scale(d, -1), mv = dot(u, v);
     if (wet) { this.shadeSea(p, u, d, fp, out, rnd); return; }
-    const foot = stone ? scale(u, R + this.h(p, fp)) : p, h = (a: V3, k: number) => this.h(mad(foot, a, k), fp), gx = (h(t1, e) - h(t1, -e)) / (2 * e), gy = (h(t2, e) - h(t2, -e)) / (2 * e), nn = stone ? stone.n : unit([u[0] - gx * t1[0] - gy * t2[0], u[1] - gx * t1[1] - gy * t2[1], u[2] - gx * t1[2] - gy * t2[2]]);
+    const foot = stone ? scale(u, R + this.h(p, fp)) : p, h = (a: V3, k: number) => this.h(mad(foot, a, k), fp), gx = (h(t1, e) - h(t1, -e)) / (2 * e), gy = (h(t2, e) - h(t2, -e)) / (2 * e), nn = stone ? stone.n : this.face(p, u, unit([u[0] - gx * t1[0] - gy * t2[0], u[1] - gx * t1[1] - gy * t2[1], u[2] - gx * t1[2] - gy * t2[2]]), fp);
     const ch = CH; this.surf.channels(p, fp, ch); const alt = len(p) - R, tan = Math.hypot(gx, gy);
     const alb = ALB, k = this.ground(p, u, alt, tan, ch, fp, alb); if (stone) this.stoneColour(p, stone.n, u, stone.id, alb, k); let var_ = Math.min(ch[C.slope]! + k.rough, 0.5);
     const [b1, b2] = basis(nn), vis = stone ? 0.5 + 0.5 * dot(nn, u) : this.open(p, nn, fp, rnd.u()) * (this.rocks ? this.rocks.shade(p) : 1); void mv;
@@ -124,6 +124,8 @@ export class Scene {
     if (this.v.stars) for (let i = 0; i < n; i++) out[i]! += alb[i]! * this.lights[0]!.E[i]! * 3e-10 * vis / Math.PI;
     if (this.hot) this.glow(p, u, ch, k, out);
   }
+  /** Normal with detail a height map cannot hold, such as on walls; plain worlds keep the one from the height. */
+  face(_p: V3, _u: V3, n: V3, _fp: number): V3 { return n; }
   cloudShade(p: V3, l: V3, fp: number): number {
     const R = this.w.R + 4000, b = dot(p, l), c = dot(p, p) - R * R, q = b * b - c; if (q <= 0) return 1; const t = -b + Math.sqrt(q); if (t < 0) return 1;
     const tau = this.cloud(unit(mad(p, l, t)), Math.max(fp, 300)); return Math.exp(-tau * 0.9) + (1 - Math.exp(-tau * 0.9)) * 0.35 * 2 / (2 + tau * 0.15);

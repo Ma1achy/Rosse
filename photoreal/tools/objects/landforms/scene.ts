@@ -1,16 +1,23 @@
 // A landform site seen with the planet's own light, air and materials: only the ground is ours.
-import { type V3, cross, dot, len, mad, noise, scale, sub, unit } from '../planet-surfaces/core.ts';
+import { type V3, cross, dot, len, mad, noise, scale, smooth, sub, unit } from '../planet-surfaces/core.ts';
 import { AIR, Air, type AirKind } from '../planet-surfaces/air.ts';
 import { Rocks } from '../planet-land/rocks.ts';
 import { type Light, STATS, Scene, type View } from '../planet-surfaces/render.ts';
 import { type Material } from '../planet-surfaces/materials.ts';
 import { heading } from '../planet-surfaces/views.ts';
+import { type Floor, floorAt, floorMost, top as T0 } from '../terrain/floor.ts';
+import { type Rock, face as F0, faceMost, faceNormal, faceOut, faceTone, solidGap } from '../terrain/face.ts';
+import { whiteCard } from '../terrain/exposure.ts';
 import { type Kind, type World, WORLDS } from '../planet-surfaces/worlds.ts';
 
 /** What the ground is made of at a point: materials put on in order, each over the last. */
-export class Look { mats: Material[] = []; share: number[] = []; mul = 1; rough = 0.03; soil = false; put(m: Material, s: number) { if (s > 0.002) { this.mats.push(m); this.share.push(s > 1 ? 1 : s); } } clear() { this.mats.length = this.share.length = 0; this.mul = 1; this.rough = 0.03; this.soil = false; } }
+export class Look { mats: Material[] = []; share: number[] = []; mul = 1; rough = 0.03; soil = false; /** share of the shared ground material still in sight, under drifts and the like */ loose = 1; put(m: Material, s: number) { if (s > 0.002) { this.mats.push(m); this.share.push(s > 1 ? 1 : s); } } clear() { this.mats.length = this.share.length = 0; this.mul = this.loose = 1; this.rough = 0.03; this.soil = false; } }
+/** The shared ground material (../terrain) with this landform's numbers and names. */
+export interface Dress { rock?: Rock; /** level the beds are counted from, m */ z0?: number; floor?: Floor; /** share of loose ground by fine slope and place */ loose(x: number, y: number, steep: number): number; /** slope at large, for sorting */ tilt?(x: number, y: number): number;
+  sand?: [Material, number][]; stone?: [Material, number][]; shrub?: Material; tuft?: Material; pale?: Material; run?: Material }
+export { floorMost };
 /** A finished landform, in metres on its own plane: x east, y north, height over the datum. */
-export interface Ground { /** air other than the planet's usual */ air?: AirKind; top: number; low?: number; /** has cliffs: march in shorter steps */ steep?: boolean; /** share of the clearance that is safe to step, for walls */ stride?: number; /** distance from a point in the air within which there is surely no ground */ clear?(x: number, y: number, z: number): number; /** distance to rock that overhangs, m: never more than the true one */ solid?(x: number, y: number, z: number, fine: number): number; /** how many loose stones, 1 = the usual count for this world */ stones?(x: number, y: number): number; height(x: number, y: number, fp: number): number; look(x: number, y: number, z: number, steep: number, fp: number, out: Look): void }
+export interface Ground { /** air other than the planet's usual */ air?: AirKind; top: number; low?: number; /** has cliffs: march in shorter steps */ steep?: boolean; /** share of the clearance that is safe to step, for walls */ stride?: number; /** distance from a point in the air within which there is surely no ground */ clear?(x: number, y: number, z: number): number; /** distance to rock that overhangs, m: never more than the true one */ solid?(x: number, y: number, z: number, fine: number): number; /** how many loose stones, 1 = the usual count for this world */ stones?(x: number, y: number): number; height(x: number, y: number, fp: number): number; look(x: number, y: number, z: number, steep: number, fp: number, out: Look): void; dress?: Dress; /** clearance in space, where the landform knows it better than its height map does */ gap?(x: number, y: number, z: number, fp: number): number }
 export interface Cam { x: number; y: number; /** over the ground */ up: number; az: number; el: number; fov: number; sunAz: number; sunEl: number; width?: number; height?: number; time?: number }
 /** Desert air: mineral dust, optical depth 0.10 at 0.55 micron, taking up blue more than red (PRIOR; 0.1 to 0.4 is usual over sand seas). */
 export const DUSTY: AirKind = { ...AIR.earth!, mie: 5e-5, hm: 2000, mieSlope: 0.4, ssa: um => Math.min(0.985, 0.86 + 0.25 * (um - 0.4)), g: 0.72, ground: 0.3 };
@@ -42,22 +49,41 @@ export class SiteScene extends Scene {
   private stride(p: V3, fp: number, c: number): number { const g = this.g; if (!g.clear) return Math.max((g.stride ?? 0.35) * c, 0.6 * fp); const [x, y, z] = this.flat(p); return Math.max(g.clear(x, y, z), Math.min(0.4 * c, 2.5), 0.6 * fp); }
   override trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number): number {
     if (!this.g.steep) return super.trace(o, d, tmin, tmax, fp0, rate); const R = this.w.R, rt = R + this.shell, b = dot(o, d), q = b * b - dot(o, o) + rt * rt; if (q <= 0) return -1; const s = Math.sqrt(q), end = Math.min(tmax, -b + s); let t = Math.max(tmin, -b - s), last = t; if (t >= end) return -1; STATS.rays++;
-    for (let i = 0; i < 1500 && t < end; i++) { STATS.steps++; const p = mad(o, d, t), fp = fp0 + rate * t, c = len(p) - R - this.h(p, fp); if (c <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, w = mad(o, d, m); if (len(w) - R - this.h(w, fp0 + rate * m) > 0) a = m; else e = m; } return e; } last = t; t += this.stride(p, fp, c); }
+    for (let i = 0; i < 1500 && t < end; i++) { STATS.steps++; const p = mad(o, d, t), fp = fp0 + rate * t, c = this.air0(p, fp); if (c <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, w = mad(o, d, m); if (this.air0(w, fp0 + rate * m) > 0) a = m; else e = m; } return e; } last = t; t += this.stride(p, fp, c); }
     return t < end && dot(mad(o, d, t), d) < 0 ? t : -1;
   }
   override seen(p: V3, l: Light, fp: number, stone = false): number {
     if (!this.g.steep || stone) return super.seen(p, l, fp, stone); const R = this.w.R, u = unit(p); if (dot(u, l.dir) < -0.1) return 0; let left = 1; if (this.rocks) { left = this.rocks.cast(mad(p, u, fp * 0.3), l.dir, fp, 1e9, 0.001, l.radius); if (left <= 0) return 0; }
     let t = 1.2 * fp, best = 1; const s0 = mad(p, u, 0.3 * fp);
-    for (let i = 0; i < 260; i++) { STATS.shadow++; const q = mad(s0, l.dir, t), r = len(q); if (r > R + this.shell) break; const c = r - R - this.h(q, fp) + 0.1 * fp; best = Math.min(best, c / (t * l.radius * 2 + 0.3 * fp) + 0.5); if (best <= 0) return 0; t += this.stride(q, fp, Math.max(c, 0)); }
+    for (let i = 0; i < 260; i++) { STATS.shadow++; const q = mad(s0, l.dir, t), r = len(q); if (r > R + this.shell) break; const c = this.air0(q, fp) + 0.1 * fp; best = Math.min(best, c / (t * l.radius * 2 + 0.3 * fp) + 0.5); if (best <= 0) return 0; t += this.stride(q, fp, Math.max(c, 0)); }
     return left * best * best * (3 - 2 * best);
   }
+  /** Luminance of a white card at the site, for the one exposure rule (terrain/exposure.ts). */
+  card(): number { const l = this.lights[0]!, mu = dot(PLACE, l.dir), n = this.n, T = new Float64Array(32).fill(1), K = new Float64Array(32); if (this.air) { this.air.sun(this.w.R + 2, mu, T, l.radius); this.air.skyE(mu, K); } const lum = (f: (i: number) => number) => { let y = 0; for (let j = 0; j < 3; j++) for (let i = 0; i < n; i++) y += [0.2126, 0.7152, 0.0722][j]! * this.M[j * n + i]! * f(i); return y; }; return whiteCard(lum(i => l.E[i]! * T[i]!), mu, lum(i => l.E[i]! * K[i]!)); }
   override h(p: V3, fp: number): number { const k = this.w.R / len(p), x = (p[0] * this.e[0] + p[1] * this.e[1] + p[2] * this.e[2]) * k, y = (p[0] * this.no[0] + p[1] * this.no[1] + p[2] * this.no[2]) * k; return this.g.height(x, y, fp); }
+  /** Beds, joints and run-off on faces; stones, sand, cracks and plants on open ground: the same for every landform. */
+  private over(x: number, y: number, z: number, steep: number, fp: number): void {
+    const k = this.lk, D = this.g.dress!, q = k.loose, L = D.floor ? D.loose(x, y, steep) * q : 0; if (q < 0.02) return;
+    if (D.rock && L < 0.98) { const R = D.rock, w = z - (D.z0 ?? 0), on = q - L; faceOut(R, x, y, w, Math.max(fp, 0.02)); faceTone(R, x, y, w, fp, 1 / Math.hypot(1, steep)); k.put(D.pale ?? 'limestone', on * 0.22 * Math.max(0, F0.pale)); k.put(D.run ?? 'basalt', on * 0.62 * F0.run); k.mul *= 1 + on * (0.20 * F0.tone - 0.42 * F0.crack); }
+    if (L > 0.02) { floorAt(D.floor!, x, y, D.tilt?.(x, y) ?? 0, 0, fp); const o = T0; for (const [m, s] of D.sand ?? [['sand', 0.55]] as [Material, number][]) k.put(m, L * o.sand * s); for (const [m, s] of D.stone ?? [['shale', 0.7]] as [Material, number][]) k.put(m, L * o.stone * s); k.put(D.tuft ?? 'dryGrass', L * o.tuft * 0.9); k.put(D.shrub ?? 'forest', L * o.plant * 0.88); k.mul *= 1 + L * (0.55 * o.tone * (1 - o.plant) + o.plant * 0.7 * (0.55 + o.leaf) - 0.45 * o.crack - 0.3 * (1 - o.occ)); k.rough = 0.02 + 0.05 * (1 - L); }
+  }
   private paint(x: number, y: number, z: number, steep: number, fp: number, alb: Float64Array): void {
-    const k = this.lk, n = this.n; k.clear(); this.g.look(x, y, z, steep, fp, k); alb.fill(0);
+    const k = this.lk, n = this.n; k.clear(); this.g.look(x, y, z, steep, fp, k); if (this.g.dress) this.over(x, y, z, steep, fp); alb.fill(0);
     for (let i = 0; i < k.mats.length; i++) { const m = this.mats[k.mats[i]!]!, s = k.share[i]!; for (let j = 0; j < n; j++) alb[j]! += (m[j]! - alb[j]!) * s; } for (let j = 0; j < n; j++) alb[j] = Math.min(0.97, Math.max(0.004, alb[j]! * k.mul));
   }
+  /** Clearance of a point over the drawn ground; near walls the rock itself is asked. */
+  private air0(p: V3, fp: number): number {
+    const g = this.g, R = g.dress?.rock; if (!R) return len(p) - this.w.R - this.h(p, fp); const [x, y, z] = this.flat(p); if (g.gap) return g.gap(x, y, z, fp); const h = g.height(x, y, fp), c = z - h; if (Math.abs(c) > 4 * faceMost(R)) return c > 0 ? c - 3.9 * faceMost(R) : c;
+    const e = Math.max(4, 2 * fp), s = Math.hypot(g.height(x + e, y, e) - g.height(x, y, e), g.height(x, y + e, e) - g.height(x, y, e)) / e; return solidGap(R, c, s, x, y, z - (g.dress!.z0 ?? 0), fp);
+  }
+  private lift = 1;
+  /** Walls are lit by the solid's own gradient (terrain/face.ts), not by a height map seen from above. */
+  override face(p: V3, u: V3, n: V3, fp: number): V3 {
+    const R = this.g.dress?.rock; this.lift = -1; if (!R) return n; const [x, y, z] = this.flat(p); { const q = Math.max(0.8 * fp, 0.03), c = this.air0(p, fp), d = (v: V3) => this.air0(mad(p, v, q), fp) - c; n = unit([0, 1, 2].map(i => d(this.e) * this.e[i]! + d(this.no) * this.no[i]! + d(u) * u[i]!) as V3); } const up = dot(n, u); this.lift = up; if (up > 0.8) return n; const e = Math.max(4, 3 * fp), g = this.g, a = (g.height(x + e, y, e) - g.height(x - e, y, e)) / (2 * e), b = (g.height(x, y + e, e) - g.height(x, y - e, e)) / (2 * e), l = 1 / Math.hypot(a, b, 1), w = smooth(0.8, 0.62, up), m: V3 = [dot(n, this.e) * (1 - w) - a * l * w, dot(n, this.no) * (1 - w) - b * l * w, up * (1 - w) + l * w];
+    faceNormal(R, x, y, z - (g.dress!.z0 ?? 0), fp, m, 0, w); return unit([0, 1, 2].map(i => m[0] * this.e[i]! + m[1] * this.no[i]! + m[2] * u[i]!) as V3);
+  }
   override ground(p: V3, u: V3, alt: number, tan: number, ch: Float64Array, fp: number, alb: Float64Array) {
-    const q = sub(p, this.o), k = this.lk; void u; void ch; this.paint(dot(q, this.e), dot(q, this.no), alt, tan, fp, alb);
+    const q = sub(p, this.o), k = this.lk; void u; void ch; if (this.lift > -1) tan = Math.min(9, Math.sqrt(Math.max(0, 1 - this.lift ** 2)) / Math.max(0.05, this.lift)); this.paint(dot(q, this.e), dot(q, this.no), alt, tan, fp, alb);
     return { rough: k.rough, soil: k.soil, surge: 0.8, width: 0.06 };
   }
 }

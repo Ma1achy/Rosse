@@ -3,7 +3,9 @@
 // The same map read at a later age turns canyons into mesas, mesas into buttes, buttes into a plain with a few towers.
 import { cell, cells, noise, sat, shown, smooth } from '../planet-surfaces/core.ts';
 import { type Bed, column } from '../planet-land/beds.ts';
-import { DUSTY, type Ground, type Look, mottle } from './scene.ts';
+import { DUSTY, type Dress, type Ground, type Look, mottle } from './scene.ts';
+import { type Rock, faceMost, faceOut } from '../terrain/face.ts';
+import { floorAt, top as open } from '../terrain/floor.ts';
 import { keep } from './store.ts';
 import { Tile } from './tile.ts';
 
@@ -44,20 +46,28 @@ export class Profile {
   bed(z: number): Step { for (const s of this.steps) if (z <= s.z) return s; return this.steps.at(-1)!; }
 }
 export class Cliffs implements Ground {
-  air = DUSTY; steep = true; T: Tile; p: Profile; s: CliffSpec; top: number;
-  constructor(s: CliffSpec) { const n = s.n ?? 1024, dx = s.dx ?? 6; this.s = s; this.T = new Tile(keep(`reach-${s.seed}-${n}-${dx}-${s.area ?? 2e5}`, () => reach(n, dx, s.seed, s.area ?? 2e5)), n, dx); this.p = new Profile(s.column ?? s.seed, s.relief); this.top = s.relief + 20; }
+  air = DUSTY; steep = true; dress: Dress; rock: Rock; T: Tile; p: Profile; s: CliffSpec; top: number;
+  constructor(s: CliffSpec) { const n = s.n ?? 1024, dx = s.dx ?? 6; this.s = s; this.T = new Tile(keep(`reach-${s.seed}-${n}-${dx}-${s.area ?? 2e5}`, () => reach(n, dx, s.seed, s.area ?? 2e5)), n, dx); this.p = new Profile(s.column ?? s.seed, s.relief); this.top = s.relief + 20; this.rock = { bed: 6.5, joint: 9, massive: 0.35, relief: 0.42, stain: 0.55, strike: 0.6, seed: s.seed };
+    const plant = s.plant ?? 0.25; this.dress = { rock: this.rock, z0: 5, floor: { stone: 1.1, cover: 0.42, sharp: 0.85, wash: 46, shrub: 0.55, shrubs: 0.55 * plant, tuft: 0.35 * plant, rough: 0.05, seed: s.seed + 200 }, loose: (_x, _y, st) => smooth(1.05, 0.5, st), tilt: (x, y) => this.tilt(x, y), sand: [['sand', 0.5]], stone: [['redRock', 0.75], ['shale', 0.4]], shrub: 'forest', tuft: 'dryGrass' }; }
+  /** Slope at large: apron and soft beds steep, plain and tops flat. */
+  tilt(x: number, y: number): number { const d = this.T.at(x, y, 8) - this.s.age; return 0.62 * smooth(-25, 12, d) * smooth(this.p.width + 4, this.p.width - 8, d); }
   /** Retreat distance left at a point: joints break hard rock into blocks, water ribs the soft slopes. */
   d(x: number, y: number, fp: number): number {
     let d = this.T.at(x, y, fp) - this.s.age; if (d < -60) return d; const s = this.s.seed;
-    if (d < this.p.width + 60) { for (const [l, a] of [[95, 15], [38, 7], [13, 2.4]] as const) { const w = shown(l * 0.6, fp); if (w <= 0) continue; const u = 0.82 * x + 0.57 * y, v = -0.57 * x + 0.82 * y; cells(u / l, v / l * 0.8, 0.5, s + l); const in_ = smooth(0, 0.2, cell.edge); d += w * a * (0.35 + 0.65 * sat(0.6 + 0.8 * noise(x / 160, y / 160, 0.5, s + l + 1))) * (in_ * (((cell.id >>> 5) & 255) / 255 - 0.5) * 1.3 - 0.8 * (1 - in_)); } const w = shown(4, fp); if (w > 0) d += w * 0.5 * noise(x / 4, y / 4, 0.5, s + 7); }
+    if (d < this.p.width + 60) { for (const [l, a] of [[95, 15], [38, 5]] as const) { const w = shown(l * 0.6, fp); if (w <= 0) continue; const u = 0.82 * x + 0.57 * y, v = -0.57 * x + 0.82 * y; cells(u / l, v / l * 0.8, 0.5, s + l); const in_ = smooth(0, 0.2, cell.edge); d += w * a * (0.35 + 0.65 * sat(0.6 + 0.8 * noise(x / 160, y / 160, 0.5, s + l + 1))) * (in_ * (((cell.id >>> 5) & 255) / 255 - 0.5) * 1.3 - 0.8 * (1 - in_)); } }
     return d;
   }
-  clear(x: number, y: number, z: number): number { const a = z - 14, p = this.p; if (a > p.top) return a - p.top; if (a < 0) return 0; return Math.max(0, (p.inv[Math.floor(a)]! - this.T.lin(x, y, 0) + this.s.age - 22) / 2.3); }
-  height(x: number, y: number, fp: number): number {
-    const d = this.d(x, y, fp); let h = this.p.at(d, fp); const s = this.s.seed;
-    // rubble apron and gullied slopes, the wash below
-    const slope = smooth(-40, 10, d) * smooth(this.p.width, this.p.width - 20, d); for (const [l, a] of [[60, 2.2], [22, 0.9], [8, 0.35], [2.5, 0.12], [0.8, 0.04]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * (0.25 + 0.75 * slope) * (Math.abs(noise(x / l, y / l, 0.5, s + 60 + l)) - 0.8); }
-    return h + 1.6 * noise(x / 500, y / 500, 0.5, s + 59) - 3 * smooth(-30, -200, d) + 5;
+  clear(x: number, y: number, z: number): number { const a = z - 14, p = this.p; if (a > p.top) return a - p.top; if (a < 0) return 0; return Math.max(0, (p.inv[Math.floor(a)]! - this.T.lin(x, y, 0) + this.s.age - 19 - faceMost(this.rock)) / 2.3); }
+  height(x: number, y: number, fp: number): number { const d = this.d(x, y, fp); return this.p.at(d, fp) + this.wear(x, y, d, fp); }
+  /** Rubble apron, gullied slopes, stones and the swell of the plain, added to the profile. */
+  private wear(x: number, y: number, d: number, fp: number): number {
+    const s = this.s.seed, slope = smooth(-40, 10, d) * smooth(this.p.width, this.p.width - 20, d); let h = 0; for (const [l, a] of [[60, 2.2], [22, 0.9], [8, 0.35], [2.5, 0.12], [0.8, 0.04]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * (0.15 + 0.85 * slope) * (Math.abs(noise(x / l, y / l, 0.5, s + 60 + l)) - 0.8); }
+    if (fp < 1.5) { floorAt(this.dress.floor!, x, y, this.tilt(x, y), 0, fp); h += open.h; } return h + 1.6 * noise(x / 500, y / 500, 0.5, s + 59) - 3 * smooth(-30, -200, d) + 5;
+  }
+  /** Clearance in space: on open ground height over it, at walls how far the point is in front of the bed at its own level. */
+  gap(x: number, y: number, z: number, fp: number): number {
+    const p = this.p; if (z > this.top + 12) return z - this.top - 10; const d = this.d(x, y, fp), M = faceMost(this.rock), lo = p.at(d - M, 1), hi = p.at(d + M, 1); if (z - 5 > hi + 5) return z - 5 - hi - 3; const w = this.wear(x, y, d, fp), v = z - w - p.at(d, fp), t = smooth(3, 8, hi - lo); if (t <= 0 || z - w < lo - 1) return v;
+    const q = z - w, i = Math.max(0, Math.min(p.inv.length - 1.001, q)), k = i | 0, r = q > p.top ? 1e3 : p.inv[k]! + (p.inv[k + 1]! - p.inv[k]!) * (i - k) - d - faceOut(this.rock, x, y, q, Math.max(fp, 0.04)); return v * (1 - t) + t * Math.max(Math.min(r, 6) * 1.2, q > p.top ? v : -1e9);
   }
   /** A place on the edge of the flat top nearest to (x, y), and the way the ground falls away, degrees from north. */
   rim(x: number, y: number, back = 6): { x: number; y: number; az: number } {
@@ -68,9 +78,8 @@ export class Cliffs implements Ground {
   look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void {
     const s = this.s.seed, sag = 5 * noise(x / 900, y / 900, 0.5, s + 80), zz = z - 5 + sag, q = this.p.bed(zz + 0.9 * noise(x / 15, y / 15, z / 9, s + 81)), b = q.bed, m = mottle(x, y, 120, fp, s + 82), fine = shown(3, fp) * noise(x / 40, y / 40, zz / 1.1, s + 83), thin = shown(9, fp) * noise(x / 90, y / 90, zz / 4.2, s + 84);
     if (b.kind === 0) { o.put('shale', 1); o.put('redRock', 0.35 + 0.4 * smooth(0.35, 0.75, b.tint + 0.06 * thin)); o.put('sand', 0.12); } else if (b.kind === 1) { o.put('redRock', 1); o.put('sand', 0.5 - 0.45 * b.tint + 0.07 * thin); } else if (b.kind === 2) { o.put('limestone', 1); o.put('redRock', 0.42 + 0.08 * thin); } else o.put('basalt', 1);
-    // dark varnish runs down old faces from their lips; loose sand and rubble take the colour of what fell
-    const face = smooth(1.2, 2.5, steep); o.put('basalt', 0.42 * face * smooth(0.1, 1.1, shown(2, fp / 2) * noise(x / 3.1, y / 3.1, z / 60, s + 85) + 0.7 * noise(x / 25, y / 25, z / 90, s + 86)));
-    const loose = smooth(1.05, 0.5, steep); o.put('redRock', 0.6 * loose); o.put('sand', loose * sat(0.42 + 0.2 * m)); const g = this.s.plant ?? 0.25; o.put('dryGrass', g * loose * smooth(0.1, 0.9, shown(5, fp) * noise(x / 5, y / 5, 0.5, s + 87) + 0.4 * m + 0.3)); o.put('forest', 0.6 * g * loose * smooth(0.9, 1.4, shown(4, fp) * noise(x / 3.3, y / 3.3, 0.5, s + 88) + 0.35 * m));
+    // loose sand and rubble take the colour of what fell
+    const loose = smooth(1.05, 0.5, steep); o.put('redRock', 0.6 * loose); o.put('sand', loose * sat(0.42 + 0.2 * m));
     o.mul = 1 + 0.07 * thin + 0.06 * fine + 0.05 * m; o.rough = 0.05 + 0.06 * (1 - loose);
   }
 }
