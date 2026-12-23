@@ -6,7 +6,7 @@ Owner of the section "Ground light and materials" in `docs/briefs/PLANETS.md`. C
 
 **What could not be done.** The machine this ran on could search the web but could not open any page: every fetch was refused by its network rules (first seen on arxiv.org). So no source below was read in full, and **no photograph was opened**. Comparisons with "the real thing" are against written facts and memory, never a picture on screen. Every source is marked SEARCH for that reason. To close this gap, allow the hosts in the environment's network settings and repeat the comparison.
 
-**State: draft.** Full-size pictures, clips and the cost curve are still being made; what is missing is marked *Pending*.
+**State: draft.** Pictures and clips are still being made; what is missing is marked *Pending*.
 
 ## 1. What was wrong, and what caused it
 
@@ -74,18 +74,22 @@ Each light is counted once: a cell's rays start where the short ray ends.
 2. *A wide cell's mean sunlight is that of its sunny side.* A ray that lands on it must find the sun for itself, and take only bounced light from the cell.
 3. *A rough matte face returns less than its reflectance* (0.455 for 0.5), since part of the light meets it twice. Using 0.5 for each bounce gave 30 % too much light in a slot.
 4. *A ray counts by its own height over the ground, not its texel's.* The sky is brightest at the horizon, where the difference is greatest.
-5. *A bounced ray that looks as sharply as the eye* took nearly all the time. It stands for an eighth of a radian and is now that wide.
+5. *A second copy of the law drifts.* The shader first had a quick formula of its own: gloss twice too strong on rough rock, soft light up to 14 % too strong. It now reads the CPU's table, and a test compares the two.
+6. *The outer face of a block is not a crack*, though it is a joint plane. Asking only for the nearest joint cut the soft light on every plain face to a third.
+7. *A bounced ray that looks as sharply as the eye* took nearly all the time. It stands for an eighth of a radian and is now that wide.
 
 **Against the many-ray truth** (every bounce traced, up to six meetings; MEASURED, linear light, after a 4-pixel blur that takes out the grain of both):
 
 | Place | Mean light | Median difference | Nine in ten below | Worst 1 % above |
 |---|---|---|---|---|
-| Nine materials in a row, cached (CPU) | +0.1 % | 0.3 % | 2.0 % | 9.7 % |
-| The same, compute passes | +1.6 % | 0.6 % | 5.6 % | 44 % (edges of the mirror and iron) |
+| Nine materials in a row, cached (CPU) | -0.2 % | 0.3 % | 2.0 % | 9.7 % |
+| The same, compute passes | +0.9 % | 0.5 % | 6.4 % | 40 % (edges of the mirror and iron) |
+| Sandstone wall at 20 m, cached (CPU) | +2.6 % | 2.8 % | 10.5 % | 24 % |
+| The same, compute passes | +7.7 % | 6.9 % | 34.5 % | 85 % |
 | Deep slot, no bumps, by eighths of the picture | 1 % to 7 % high | | | |
 | Ledge over sunlit ground, by eighths | 5 % to 9 % high | | | |
 
-The ledge's even 5 to 9 % is not explained. Open ground alone reads 3 % low.
+**The deepest shade is too bright**: in the darkest tenth of the sandstone the truth is 0.0028, the CPU cache gives 0.0044 and the compute passes 0.0052 (MEASURED with 16 rays a cell). In sunlight all three agree within 4 %. The ledge's even 5 to 9 % is not explained. Open ground alone reads 3 % low.
 
 ## 5. The compute passes
 
@@ -99,7 +103,22 @@ The ledge's even 5 to 9 % is not explained. Open ground alone reads 3 % low.
 | `smooth` | 4 x 9 reads | 36 reads a pixel |
 | `finish` | 1 | |
 
-**Pending:** counts and difference from the truth for each setting in `gpu/settings.json`. The runs are not finished.
+**Cost against difference from the truth** (COUNTED and MEASURED at 320 x 180, cells of fixed size in the eye). Rays, steps and reads are per pixel *of that small picture*. The cell work is a fixed number a picture, so at 3024 x 1890, 99 times the pixels, its share per pixel is 99 times smaller; reads on the picture stay the same per pixel.
+
+| Setting | Rays | Grid steps | Reads on the picture | Materials: median, nine in ten | Sandstone: median, nine in ten |
+|---|---|---|---|---|---|
+| reference (16,384 cells x 64 rays, 96 steps) | 18 to 27 | 276 to 418 | 10 | 0.5 %, 6.5 % | 7.2 %, 35 % |
+| **default** (4096 x 64, 48 steps) | 4.7 to 6.8 | 66 to 103 | 5 | 0.5 %, 6.4 % | 6.9 %, 35 % |
+| few-rays (4096 x 16) | 1.2 to 1.7 | 16 to 26 | 5 | 1.0 %, 6.6 % | 5.2 %, 28 % |
+| cheap (2048 x 16, 32 steps) | 0.7 to 0.9 | 9 to 13 | 3.4 | 1.5 %, 6.8 % | 4.1 %, 22 % |
+| wide-cells (48 pixels) | 2.3 to 3.6 | 30 to 50 | 5 | 0.5 %, 6.5 % | 6.9 %, 33 % |
+| no short ray | 4.8 to 6.8 | 67 to 103 | 0 to 0.5 | 0.5 %, 6.3 % | 6.6 %, 37 % |
+
+How to read it:
+- **More work does not help past `default`.** What is left is not noise, so more rays cannot remove it.
+- **`cheap` scoring best on the sandstone is not a win.** Fewer rays and steps lose some light, and that hides part of the excess. Two errors cancel.
+- **The short ray earns little here**, in the shader and in the CPU version alike. Keep it only if closer views need it.
+- **Coarse stored distances are part of the excess.** At the wall the grids step 0.4 to 0.8 m and the ledges are about 0.5 m deep. With steps 2.5 to 5 times finer, soft light in 11 shaded points fell from 2.0 to 1.35 times the truth on average. The live renderer's bricks should be no coarser than about half a cell. Why the rest remains is **not known**.
 
 **Memory** (DERIVED). Cells: 65,536 places at 312 bytes (names 8, place and light 48, map 256) = 20 MB. COUNTED: 13,000 to 20,000 are in use for one view, whatever the resolution. Per pixel the test uses 64 bytes of plain floats, which would be 366 MB at 3024 x 1890 and is only for testing; packed as shared-exponent colour the same data is 20 bytes, 114 MB. The nested distance grids are 12.6 MB here; in the live renderer they are the bricks of the one octree.
 
