@@ -1,6 +1,6 @@
 //! What an alien sea grows from. The numbers are those of the planet record in `cloud/planet-climate` (`record.rs`), under the same names,
 //! with what a sea needs added. Two of them are the switches shared with the job alien-lands, `imagined_life` and `imagined_land`;
-//! both are off unless set, and nothing else in the program asks whether a world is "alien".
+//! both are off unless set, and nothing else in the program asks whether a world is "alien", or what it is called.
 #[derive(Clone, Debug, PartialEq)] pub struct Star { /** W/m2 at the planet */ pub flux: f32, /** K */ pub teff: f32 }
 #[derive(Clone, Debug, PartialEq)] pub struct Moon { /** m */ pub radius: f32, /** kg */ pub mass: f32, /** m */ pub far: f32, /** place on its round now, rad */ pub at: f32, pub albedo: f32 }
 #[derive(Clone, Copy, Debug, PartialEq)] pub enum Solvent { Water, WaterAmmonia, Methane }
@@ -12,7 +12,7 @@ impl Solvent {
 pub struct World {
     pub name: String, pub seed: u32, /** m */ pub radius: f32, pub g: f32, pub stars: Vec<Star>, /** s */ pub day: f32, pub locked: bool, /** surface pressure, Pa */ pub p0: f32, /** mean temperature of the open sea's surface, K */ pub warmth: f32,
     pub solvent: Solvent, /** mean depth, m */ pub deep: f32, /** g/kg */ pub salt: f32, pub ph: f32, /** m of ice over the whole sea, 0 if open */ pub ice: f32, /** heat from the rock below, W/m2 */ pub heat: f32, /** ice under high pressure between sea and rock: nothing reaches the water from below */ pub sealed: bool, pub moons: Vec<Moon>,
-    /** plankton of the open sea, mg/m3 of pigment */ pub bloom: f32,
+    /** free oxygen in the water; without it light is taken by purple bacteria */ pub oxygen: bool, /** plankton of the open sea, mg/m3 of pigment */ pub bloom: f32,
     /** strange life, on worlds fit for it */ pub imagined_life: bool, /** ground and sea floor beyond what known physics gives */ pub imagined_land: bool,
 }
 pub const EARTH_MASS: f32 = 5.972e24; pub const G: f64 = 6.674e-11;
@@ -48,13 +48,13 @@ impl World {
 /// The worlds of the pictures. Both switches are off here too: a scene, or the user, turns them on.
 pub const WORLDS: &[&str] = &["earth", "anadyne", "murex", "lidded", "natron", "gaze", "dry", "steam"];
 pub fn world(name: &str) -> World {
-    let e = World { name: name.into(), seed: 21, radius: 6.371e6, g: 9.81, stars: vec![Star { flux: 1361.0, teff: 5772.0 }], day: 86400.0, locked: false, p0: 101325.0, warmth: 290.0, solvent: Solvent::Water, deep: 3700.0, salt: 35.0, ph: 8.1, ice: 0.0, heat: 0.087, sealed: false, moons: vec![Moon { radius: 1.737e6, mass: 7.35e22, far: 3.844e8, at: 0.7, albedo: 0.12 }], bloom: 0.2, imagined_life: false, imagined_land: false };
+    let e = World { name: name.into(), seed: 21, radius: 6.371e6, g: 9.81, stars: vec![Star { flux: 1361.0, teff: 5772.0 }], day: 86400.0, locked: false, p0: 101325.0, warmth: 290.0, solvent: Solvent::Water, deep: 3700.0, salt: 35.0, ph: 8.1, ice: 0.0, heat: 0.087, sealed: false, moons: vec![Moon { radius: 1.737e6, mass: 7.35e22, far: 3.844e8, at: 0.7, albedo: 0.12 }], oxygen: true, bloom: 0.2, imagined_life: false, imagined_land: false };
     match name {
         "earth" => e,
         // all sea, an orange star, two moons near enough to matter
         "anadyne" => World { seed: 4417, radius: 6.9e6, g: 9.0, stars: vec![Star { flux: 1240.0, teff: 4900.0 }], day: 1.35 * 86400.0, p0: 1.4e5, warmth: 294.0, deep: 5200.0, salt: 28.0, moons: vec![Moon { radius: 2.9e6, mass: 1.5e23, far: 1.6e8, at: 0.45, albedo: 0.20 }, Moon { radius: 7.4e5, mass: 5.0e21, far: 7.9e7, at: 1.02, albedo: 0.32 }], bloom: 0.10, ..e },
         // no free oxygen: light is taken by purple bacteria, sulphide reaches the sunlit water
-        "murex" => World { seed: 903, radius: 6.1e6, g: 9.4, stars: vec![Star { flux: 1180.0, teff: 5300.0 }], warmth: 303.0, deep: 2600.0, salt: 41.0, ph: 7.4, bloom: 2.0, ..e },
+        "murex" => World { seed: 903, radius: 6.1e6, g: 9.4, stars: vec![Star { flux: 1180.0, teff: 5300.0 }], warmth: 303.0, deep: 2600.0, salt: 41.0, ph: 7.4, oxygen: false, bloom: 2.0, ..e },
         // a moon-like world under a shell of ice, lit through a thin place
         "lidded" => World { seed: 611, radius: 2.4e6, g: 1.9, stars: vec![Star { flux: 240.0, teff: 5772.0 }], p0: 40.0, warmth: 120.0, deep: 60000.0, salt: 12.0, ice: 1.9, heat: 0.12, moons: vec![], bloom: 0.02, ..e },
         // warm, alkaline, carbonate-rich: springs of hard water build towers
