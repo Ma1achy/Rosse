@@ -1,6 +1,6 @@
 # Landforms made by water and ice
 
-23 Dec 2026. Code: `photoreal/tools/objects/landforms/` (shared: `interface.md`, `region.ts`, `relief.ts`, `view.ts`, `draw.ts`; this job: `water/`). Pictures: branch `cloud/landforms-water-images`.
+23 Dec 2026. Code: `photoreal/tools/objects/landforms-water/` (`README.md` there lists the files). The shared interface is the one `landforms-dry` pushed first; `ground.ts` hands our regions to it. Pictures: branch `cloud/landforms-water-images`.
 
 **Labels.** READ full text; ABSTRACT search text or abstract attributed to the source; SECONDHAND quoted by another; DERIVED our arithmetic or a test here; PRIOR memory; OURS our own choice. **This session's network refused every outside site, so nothing is READ and no photograph could be opened.** Shapes were judged against measured rules and memory of photographs, never beside one. That comparison is still owed for every landform.
 
@@ -24,6 +24,10 @@
 | Drumlins, esker, kettle ponds | vanished ice sheet on soft ground | glaciated lowlands | 250 to 1000 m long, 120 to 300 m wide (PRIOR) | first | 1 for 1024^2 | drumlins are closed shapes on a seeded lattice, not a flow run |
 | Titan's drowned methane valleys and sea | methane rain, ice rock, low gravity | Titan's poles | valley solver with weak uplift; waves almost none (`planet-surfaces.md`) | first | 9 for 1024^2 | no channels visible on land |
 | Carbon dioxide ice pits | sheet of dry ice losing ice from its walls each summer | Mars's south cap | 9 m sheet, OURS; same rule as limestone hollows | first | 3 for 1024^2 | rims lack the moat and steps |
+| River terraces | river cutting down in bursts, planing a floor in each quiet spell | uplifted or once-glaciated valleys | 6 steps of 21 m, OURS | good | 13 for 1024^2 | terrace edges not gullied |
+| Incised meanders | steady uplift under a meandering river, strong rock | plateaus; Mars's Nirgal-like valleys | 290 m deep, walls near 73 degrees, OURS | good | 16 for 1024^2 | walls evenly banded; no undercut alcoves or natural bridge |
+| Travertine pools | limey springs down a slope | limestone, hot springs | steps 1.5 m, OURS | first | under 1 for 1024^2 | pools from noise level sets, not from a growth run |
+| Tidewater front with bergs; ice-shelf edge | ice reaching deep water | cold seas | front 52 m, shelf 38 m above water, berg count area^-1.5 (PRIOR) | first | under 1 for 1024^2 | ice shows as curtains, few blue faces; bergs lack notches |
 
 ## 2. How each is made
 
@@ -47,7 +51,7 @@
 
 **Low coast** (`lowcoast.ts`), **falls** (`falls.ts`), **ice-sheet lowland** (`till.ts`). Dunes, inlets with sand shoals, marsh cut by creeks sized by the area they drain; a lip that bends upstream where most water goes, spray as closed-form normal clouds; blunt-nosed hills along the old flow.
 
-**Tests** (`tests/`, 12). The ice solver follows the exact spreading dome of Halfar (centre 538 m against 539) and keeps its volume to 0.01 %; weaker gravity gives thicker ice; bends match the measured radius; older limestone keeps less high ground; the lagoon is as deep as asked; same seed, same ground.
+**Tests** (`tests/`, 13). The ice solver follows the exact spreading dome of Halfar (centre 538 m against 539) and keeps its volume to 0.01 %; weaker gravity gives thicker ice; bends match the measured radius; older limestone keeps less high ground; the lagoon is as deep as asked; same seed, same ground. The first run found two faults, both mended: a lagoon twice too deep, and trees that popped by 5 m as the view came nearer (now 5 cm).
 
 ## 3. How others draw it, and what we take
 

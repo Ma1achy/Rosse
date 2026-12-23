@@ -1,4 +1,4 @@
-// node landforms/draw.ts scene[:view,view] ... [--scale .5] [--spp 4] [--out dir] [--fresh]
+// node landforms-water/draw.ts scene[:view,view] ... [--scale .5] [--spp 4] [--out dir] [--fresh]
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { COUNT, Drawer, type Look, type Prep, type View, horizon, light, prepare } from './view.ts';
@@ -41,7 +41,7 @@ if (!isMainThread && workerData?.lf) {
   for (;;) { const y = Atomics.add(next, 0, 1); if (y >= H) break; let s = (y * 7919 + 13) | 0; const rnd = () => { s = (Math.imul(s, 0x2c9277b5) + 0x3c6ef35f) | 0; let h = s; h = Math.imul(h ^ (h >>> 16), 0x7feb352d); h = Math.imul(h ^ (h >>> 15), 0x4cf5ad43); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }; for (let x = 0; x < W; x++) for (let i = 0; i < g * g; i++) { const a = (x + ((i % g) + rnd()) / g - W / 2) * k, b = (H / 2 - y - (((i / g) | 0) + rnd()) / g) * k, dx = f[0]! + a * R[0]! + b * U[0]!, dy = f[1]! + a * R[1]! + b * U[1]!, dz = f[2]! + a * R[2]! + b * U[2]!, l = 1 / Math.hypot(dx, dy, dz); D.ray(e[0], e[1], e[2], dx * l, dy * l, dz * l, k / Math.sqrt(g), rnd, c); for (let j = 0; j < 3; j++) all[(y * W + x) * 3 + j] += (Number.isFinite(c[j]!) ? Math.min(c[j]!, 60) : 0) / (g * g); } }
   parentPort!.postMessage({ ...COUNT });
 }
-if (isMainThread && process.argv[1]?.endsWith('landforms/draw.ts')) {
+if (isMainThread && process.argv[1]?.endsWith('landforms-water/draw.ts')) {
   const { SCENES } = await import('./scenes.ts'), out = arg('out', new URL('./out', import.meta.url).pathname), k = +arg('scale', '1'), spp = +arg('spp', '4'); mkdirSync(out, { recursive: true });
   for (const a of process.argv.slice(2)) { if (a.startsWith('--')) break; const [name, only] = a.split(':'), s = (SCENES as Record<string, Scene>)[name!]; if (!s) throw new Error('no scene ' + name); const r = kept(name!, s, process.argv.includes('--fresh')), look = s.look(r); console.log(name, JSON.stringify(r.seconds));
     if (process.argv.includes('--map')) { const n = r.n, q = new Uint8Array(n * n * 3); for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) { const i = (n - 1 - y) * n + x, h = (k: number) => r.rock[k]! + r.soil[k]! + r.ice[k]!, a = (h(i + 1) - h(i - 1)) / 2 / r.dx * +arg('z', '1'), b = (h(i + n) - h(i - n)) / 2 / r.dx * +arg('z', '1'), s0 = Math.max(0, (0.72 + 0.6 * a - 0.6 * b) / Math.sqrt(1 + a * a + b * b)), wt = r.water[i]! > h(i), o = (y * n + x) * 3, f = r.cover.forest?.[i] ?? 0, sn = r.cover.sand?.[i] ?? 0, ic = r.ice[i]! > 1 ? 1 : 0, c = wt ? [0.25, 0.45, 0.85] : ic ? [0.8, 0.9, 1] : [0.75 - 0.4 * f + 0.2 * sn, 0.75 - 0.15 * f + 0.1 * sn, 0.65 - 0.4 * f]; for (let k = 0; k < 3; k++) q[o + k] = Math.min(255, 255 * s0 * c[k]!); } writePng(`${out}/${name}-plan.png`, n, n, q); continue; }
