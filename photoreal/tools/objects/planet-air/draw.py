@@ -8,7 +8,7 @@ CI, AC = '9500:0.35:14000:0.40:1:6:21', '5200:3:2600:0.33:0:1.5:12'
 W = f'weather={HERE}/out/w20.map sheets=3500:1:0:0:0:1:0,10500:1:0:0:1:1:0'
 S = {   # name: (record, view options, develop options)
  'noon': ('earth', f'{COAST} sun=55 saz=-50', dict(ev=-0.2)),
- 'golden': ('earth', f'{COAST} sun=7 sheets={CI}', dict(ev=-0.5)),
+ 'golden': ('earth', f'{COAST} sun=7 sheets={CI}', dict(ev=-0.3)),
  'sunset': ('earth', f'{COAST} sun=0.4 sheets={CI}', dict(ev=-.3)),
  'dusk2': ('earth', f'{COAST} sun=-2 sheets={CI}', {}),
  'dusk4': ('earth', f'{COAST} sun=-4 sheets={CI}', {}),
@@ -16,7 +16,7 @@ S = {   # name: (record, view options, develop options)
  'dusk10': ('earth', f'{COAST} sun=-10', dict(stars=1, ev=-.8)),
  'belt': ('earth', f'{INLAND} sun=-1.6', dict(ev=-0.5)),
  'alpenglow': ('earth', f'{INLAND} sun=1.2', dict(ev=-0.5)),
- 'valley': ('earth', 'land=1 x=-9000 y=-3000 z=1300 fov=50 el=-3 az=-60 sun=7 saz=-25 fog=520 fogext=0.012', dict(ev=-0.2)),
+ 'valley': ('earth', 'land=1 x=-9000 y=-3000 z=1300 fov=50 el=-3 az=-60 sun=7 saz=-25 fog=520 fogext=0.012', dict(ev=0.25)),
  'limb-day': ('earth', f'alt=410000 el=-14 fov=50 sun=38 saz=70 spin=50 lon=30 {W}', dict(ev=-0.35)),
  'limb-dusk': ('earth', 'alt=410000 el=-18.6 fov=14 sun=-21.5 saz=4 shafts=0', dict(ev=-2.2, stars=1)),
  'terminator': ('earth', f'alt=410000 el=-26 fov=62 sun=1 saz=60 spin=48 lon=100 {W}', dict(ev=-0.2)),
@@ -56,5 +56,8 @@ def sheet(rnd, names, path, cols=3, w=640):
     for i, m in enumerate(im): o.paste(m.resize((w, h), Image.LANCZOS), (i % cols * w, i // cols * h))
     o.save(path)
 if __name__ == '__main__':
+    if sys.argv[1] == 'redo':       # develop kept light again: redo ROUND name ...
+        for n in sys.argv[3:]: finish(f'{HERE}/out/{sys.argv[2]}/{n}', n, float(dict(o.split('=', 1) for o in S[n][1].split()).get('fov', 70)))
+        sys.exit()
     rnd, sc = sys.argv[1], float(sys.argv[2]); names = [a for a in sys.argv[3:] if '=' not in a] or list(S); ex = ' '.join(a for a in sys.argv[3:] if '=' in a)
     for n in names: scene(rnd, n, sc, extra=ex)

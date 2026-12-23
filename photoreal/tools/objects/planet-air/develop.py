@@ -36,6 +36,7 @@ def film(x, toe=1.3, white=1.0, sat=1.18):
     so very bright colour runs to white through its own hue. sat: colour stocks and cameras deepen colour by about a fifth
     (inter-layer effect); set 1 for a plain record."""
     g = (x @ Y)[..., None]; x = np.maximum(g + (x - g) * sat, 0)
+    m = x.max(-1, keepdims=True); w = .5 * np.maximum(m - .8, 0) / (m + .8); x = x * (1 - w) + w * (.5 * m + .5 * (x @ Y)[..., None])      # bright light fills the neighbouring layers
     A = np.array([[.93, .05, .02], [.025, .95, .025], [.02, .05, .93]]); x = np.maximum(x @ A.T, 0); return 1 - np.exp(-white * x**toe * 1.05)
 def srgb(x): x = np.clip(x, 0, 1); return np.where(x < .0031308, 12.92 * x, 1.055 * np.maximum(x, 1e-9)**(1 / 2.4) - .055)
 def rods(x, L):

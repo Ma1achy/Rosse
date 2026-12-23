@@ -42,7 +42,7 @@
 ## What gives a drawn sky away, and the cause
 
 1. **Grey sky, white sun disc with no glow.** The sun is a million times brighter than the sky; without glare from its true brightness and a long film shoulder it is only a dot.
-2. **Three habit wavelengths** (440, 550, 680 nm): colours are off by 8 units on average and by up to 52 at low sun (3 is just seen; DERIVED).
+2. **Three habit wavelengths** (440, 550, 680 nm): colours are off by 8 units on average and by up to 50 at low sun (3 is just seen; DERIVED).
 3. **Later light treated as isotropic:** the sky near a low sun is wrong by a third to a half (DERIVED).
 4. **Haze as a grey veil.** Real haze has a layer top, a size, and shadows in it.
 5. **Straight sunlight.** Without bending and without the width of the sun, dusk starts a few minutes early and the ground's shadow has a hard edge.
