@@ -52,3 +52,10 @@ born in clumps that are not drawn, their fronts run out into thin gas, and littl
 cluster, so it is left for the owner to decide. With it a software-rendered frame of one region shows the bright walls the
 CPU picture has. Crafted pieces are placed by the drawn field either way. The CPU sheets use the default shear for both
 the births and the gas, so they show what the renderer would with the patch, not what it shows now.
+
+## Checked in the real renderer
+
+One region (seed 1719, cluster 833.0.0) at 300 x 300 on software Vulkan, in a scratch copy with `birth-shear.patch`: the
+cavity, walls and dark wedge fall where the CPU picture has them, and the frame's light with crafted pieces is 1.022
+times the light without. The real frame has more starlight on dust and a darker cavity than the CPU picture; the cause
+is not known. In a close crop round one trunk the light rose 1.8 times, with bright arcs away from the trunk; not explained.
