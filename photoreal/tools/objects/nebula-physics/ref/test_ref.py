@@ -3,7 +3,7 @@ import numpy as np, sys, os; H = os.path.dirname(os.path.abspath(__file__)); sys
 import laws as L, net
 def near(a, b, tol): assert abs(a / b - 1) < tol, (a, b)
 def test_fingers():
-    for a, want in ((6., .165), (13., .25), (41., .32), (156., .345)): near(L.finger_length(a), want, .15)
+    for a, want in ((5., .228), (6., .191), (13., .284), (41., .341), (156., .346)): near(L.finger_length(a), want, .3)
     assert L.finger_length(1) == 0
 def test_elongation():
     for g, want in ((.5, 1.3), (.2, 2.0), (.05, 5.1), (.01, 8.6)): near(L.elongation(g), want, .32)

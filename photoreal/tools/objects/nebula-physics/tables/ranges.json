@@ -5,7 +5,7 @@
    "low": 0.1,
    "high": 1,
    "level": "need",
-   "why": "threads near the edge point outward, not round the rim: +0.38 to +0.84 in our 3D runs [DERIVED]"
+   "why": "threads near the edge point outward, not round the rim: +0.38 to +0.92 in our 3D runs [DERIVED]"
   },
   {
    "key": "rim_over_middle",

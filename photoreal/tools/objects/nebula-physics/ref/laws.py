@@ -2,10 +2,10 @@
 import numpy as np
 def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
-# ---- pulsar nebulae (runs p128, pS: an eighth of a sphere, 128^3; steady power, uniform ejecta, no magnetic field)
+# ---- pulsar nebulae (runs p128, pS, p192: an eighth of a sphere, 128^3 and 192^3; steady power, uniform ejecta, no magnetic field)
 def finger_length(age_over_start):
     """Head of the bubbles to tips of the fingers, over the mean radius. age_over_start: age / time the push on cooled ejecta began (10-50 yr is usual [PRIOR])."""
-    return .35 * (1 - np.exp(-(np.log(np.maximum(age_over_start, 1)) / 2.4) ** 2))
+    return .35 * (1 - np.exp(-(np.log(np.maximum(age_over_start, 1)) / 2.0) ** 2))
 def crab_radius(t_kyr, r1=1.7): """Mean radius, pc, while the pulsar's power is steady: t^1.2; 1.7 pc at 1 kyr is the Crab's own size."""; return r1 * t_kyr ** 1.2
 
 # ---- bubbles in a star's own slow wind (run wA: cooled shell at Mach 7, slow wind ends at Rw)

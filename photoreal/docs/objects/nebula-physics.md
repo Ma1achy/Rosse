@@ -10,7 +10,7 @@ Branches checked: remnants b958b242, planetary cba02c50, pillars 8a14839b and 25
 
 | # | What is wrong | Where | How far off | Do this (all in `ref/`, tested) |
 |---|---|---|---|---|
-| 1 | **Pulsar nebula threads lie on the skin.** Each direction has one radius, and several unrelated nets are laid over each other. Near the edge they run round the rim | remnants: `remnant-build.wgsl:285-309`, `remnant.cpp:172-187` | Direction measure (+1 outward, -1 round the rim): theirs -0.61 to -0.79, our 3D runs +0.38 to +0.84. Tips hang 7 % of the radius; runs give 30-35 % | `net.py`: one set of cells, small cells inside big ones, walls hanging inward, dense fingers at the joints. Needs gas at several radii per direction: 7 numbers per direction and a formula in radius |
+| 1 | **Pulsar nebula threads lie on the skin.** Each direction has one radius, and several unrelated nets are laid over each other. Near the edge they run round the rim | remnants: `remnant-build.wgsl:285-309`, `remnant.cpp:172-187` | Direction measure (+1 outward, -1 round the rim): theirs -0.61 to -0.79, our 3D runs +0.38 to +0.92. Tips hang 7 % of the radius; runs give 30-35 % | `net.py`: one set of cells, small cells inside big ones, walls hanging inward, dense fingers at the joints. Needs gas at several radii per direction: 7 numbers per direction and a formula in radius |
 | 2 | **Cooled remnants shine on the wrong side.** The densest directions are always the bright ones | `remnant.cpp:111-113,121`; `remnant-build.wgsl:238-262` | True before the shell forms (correlation of light with density +0.9 to +0.97 at 0.25 of shell age). Reversed after it: -0.7 to -0.84 at 1.3 | `laws.when_bright`: each direction lights up at its own cooling age, then fades. Light per area ~ density^-0.2, not up to density^+0.4 |
 | 3 | **[O III] from shocks too strong and too late** | `remnant.ts` `shockO3` | Starts at 80 km/s and reaches 5. Cooling gas gives it from 60-70 km/s, at about 1.5. Whole Cygnus Loop 2.2 (ABSTRACT) | `laws.shock_o3`; keep 5 and more only for fronts that have not finished cooling |
 | 4 | **Wind bubbles look alike because their shape is drawn at random instead of following from age** | `remnants.ts:102-109` (kind from a random number, age fixed at 30 kyr); `remnant-build.wgsl:318-336` (one net for all) | In our run holes grow from 12 to 57 % of the sphere and the front's spread from 2 to 40 % as the bubble crosses the old slow wind | `laws.wind_stage(x)`, x = bubble radius / slow-wind radius: under 0.35 smooth shell; 0.35-0.7 net with bulges; over 0.7 loose fragments trailing outward |
@@ -59,13 +59,13 @@ Branches checked: remnants b958b242, planetary cba02c50, pillars 8a14839b and 25
 
 | Question | Run | Answer |
 |---|---|---|
-| Pulsar shell | eighth of a sphere, 128^3, in coordinates that expand with the ejecta | Head-to-tip length / radius 0.02, 0.09, 0.19, 0.28, 0.34, 0.35 at 1.5, 2.9, 6, 13, 41, 156 start times. Starting lumps of 3 % instead of 20 %: 0.30 at the end. Densest tenth of directions holds 36 % of the gas and 74 % of the light |
+| Pulsar shell | eighth of a sphere, 128^3 and 192^3, in coordinates that expand with the ejecta | Head-to-tip length / radius 0.02, 0.09, 0.19, 0.28, 0.34, 0.35 at 1.5, 2.9, 6, 13, 41, 156 start times. Starting lumps of 3 % instead of 20 %: 0.30 at the end. Densest tenth of directions holds 36 % of the gas and 74 % of the light |
 | Wolf-Rayet bubble | 128^3, slow wind to 0.55 of the box, shell at Mach 7 | Correction 4 |
 | Round planetary nebula | 128^3, shell at Mach 3 | Mottled, spread 13 %, few holes |
 | Bipolar shapes | 2D, 8 winds | Correction 7 |
 | One direction of a remnant | 1D, density 0.1 and 1 | Shell formation as Kim & Ostriker within 6 %; then radius ~ t^0.31 to 0.33 (2/7 is near enough); momentum 2.6e5 Msun km/s against their 2.8e5 |
 | Remnant in lumpy gas | 144^3, rms ln density 0.5, 1, 1.5 | Radii spread 0.11, 0.20, 0.30; radius ~ (density met)^-0.17 hot, -0.32 cooled. Half of the light from 6-27 % of directions, so their 12-60 % cover is fair |
-| Pillars | 2D, 6 clouds | 0.3-2.5 pc tall within 0.1-0.35 Myr, 0.05-0.3 pc wide, heads 1e4 to several 1e4 per cm3. Taller in lumpier gas. Loose globules 0.03-0.06 pc |
+| Pillars | 2D, 6 clouds; one in 3D (256 x 128 x 128) to 0.2 Myr | 0.3-2.5 pc tall within 0.1-0.35 Myr, 0.05-0.3 pc wide, heads 1e4 to several 1e4 per cm3. Taller in lumpier gas. Loose globules 0.03-0.06 pc. The 3D one agrees: 1.4 pc tall, 2e4 per cm3, globules 0.04 pc |
 
 **Light** (`light/`): a one-dimensional balance of ionisation and heat for H, He, C, N, O, Ne, S. Against the usual test nebulae (values PRIOR): star of 150,000 K, [O III] 18.0 for 15.6, He II 0.39 for about 0.33; star of 40,000 K, [O III] 1.47 for 2.18. So read any ratio as good to a factor of about 1.5. Orion's 3.84 falls between our 40,000 K (3.1) and 45,000 K (4.7) models. `tables/zones.json` holds lines against share of light left for 27 cases; `layers.json` holds layer radii.
 
@@ -108,7 +108,8 @@ Not checked: `cloud/nebulae` is the base of nebula-shapes and shares its rules. 
 
 ## 5. Where our runs cannot be trusted
 
-- **Number of cells.** Densest knots over the sphere: 1100-1300 with 64 cells across, 1000-1200 with 128. Steady, but knots are only a few cells wide, so the count of a real nebula stays a free number; take it from the Crab's cells. Fingers grow with finer cells: head to tip 0.26 (64) and 0.35 (128) at the end. The direction measure rises too: +0.45 (64), +0.84 (128). A coarse shell that has not yet grown fingers scores -0.4, so the direction test is only for nebulae past about 10 start times, as any we draw are.
+- **Number of cells.** Dense knots over the sphere: 1100-1300 with 64 cells across, 1000-1200 with 128, 960-1290 with 192. Steady, but knots are only a few cells wide and the start lumps are the same kind each time, so treat the count of a real nebula as free and take it from the Crab. Finger length has settled: head to tip 0.26 (64), 0.35 (128), 0.35 (192) at the end. The direction measure still rises: +0.45, +0.84, +0.92. A coarse shell without fingers yet scored -0.4, so the direction test is only for nebulae past about 10 start times.
+- The replacement net is too regular beside a real nebula: it still needs uneven ejecta (cells of mixed size, some sides fainter) and the field's pull.
 - Pulsar runs have no magnetic field, even ejecta and steady power. A field would stretch threads and widen the spacing, so real nebulae may score lower on the direction measure than our runs. The test therefore asks only for more than +0.1; no measured value of it exists.
 - Runs that fill an eighth show false patches along the three mirror planes; ignore those in the pictures.
 - Remnant light is all cooling light, not optical lines. The switch in row 2 is about cooling, and its strength in H-alpha alone is uncertain.

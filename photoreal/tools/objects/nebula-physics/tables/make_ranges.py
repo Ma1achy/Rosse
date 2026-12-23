@@ -2,7 +2,7 @@
 import json, os; B = 1e9
 def t(key, low, high, level, why): return dict(key=key, low=low, high=high, level=level, why=why)
 R = {
- 'pwn': [t('radial', .1, 1, 'need', 'threads near the edge point outward, not round the rim: +0.38 to +0.84 in our 3D runs [DERIVED]'), t('rim_over_middle', 1.2, 5, 'usual', '2.7-3.5 in the runs (threads fill the outer third) [DERIVED]'),
+ 'pwn': [t('radial', .1, 1, 'need', 'threads near the edge point outward, not round the rim: +0.38 to +0.92 in our 3D runs [DERIVED]'), t('rim_over_middle', 1.2, 5, 'usual', '2.7-3.5 in the runs (threads fill the outer third) [DERIVED]'),
    t('half_light_area', .05, .25, 'usual', '0.12-0.22 in the runs [DERIVED]'), t('elongation', 1.05, 1.8, 'usual', 'Crab 7.6 by about 5 arcmin [PRIOR]'), t('ends_per_joint', 0, 2.1, 'usual', '1.2-2.0 in the runs, seen in projection [DERIVED]'), t('O3_Hb', 3, 20, 'usual', 'Crab filaments [PRIOR]'), t('S2_Ha', .4, 3, 'usual', 'Crab filaments [PRIOR]'), t('radius_over_law', .4, 1.7, 'usual', '1.7 pc at 1 kyr, t^1.2 [PRIOR + DERIVED]')],
  'wind_clean': [t('radial', -1, .1, 'usual', 'smooth shell seen at its rim (stage under 0.35) [DERIVED]'), t('elongation', 1, 1.5, 'usual', '[PRIOR]')],
  'wind_broken': [t('radial', -.2, 1, 'need', 'once the shell has broken its fragments trail outward (stage over 0.6) [DERIVED]'), t('N2_Ha', .5, 4, 'usual', 'nitrogen 9 times Orion in NGC 6888 [ABSTRACT]'), t('half_light_area', .02, .22, 'usual', '[DERIVED]')],
