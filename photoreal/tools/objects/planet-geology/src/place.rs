@@ -1,6 +1,6 @@
 //! Finds places by what made them, and the table of views.
 /// Bump to choose places anew.
-pub const MARK: u32 = 7;
+pub const MARK: u32 = 8;
 use crate::{globe::*, grid::*, m::*, noise::hash, plates::*};
 /// The best place on the round for a wanted thing: a score from the maps, highest wins, ties by cell number.
 pub fn find(g: &Globe, what: &str) -> D3 {
@@ -11,6 +11,7 @@ pub fn find(g: &Globe, what: &str) -> D3 {
     if what == "ridge" { return s.cracks.iter().filter(|b| b.mid[2].abs() < 0.6 && b.kind == 1).max_by(|a, b| (a.high * a.when).partial_cmp(&(b.high * b.when)).unwrap()).unwrap().mid }
     // arcs and chains: the tallest young cone with the most company
     if what == "arc" || what == "chain" { let sea = what == "arc"; let v: Vec<&Vent> = s.vents.iter().filter(|v| v.kind == 1 && v.age < 1.7 && (s.rd(&s.thick, f3(v.d)) < 14.0) == sea && v.d[2].abs() < 0.7 && s.rd(&s.trench, f3(v.d)) > 0.0).collect(); let c = cos(2.6e5 / s.rc.radius); let f = |v: &Vent| { let t = s.rc.t_at(f3(v.d), 1500.0); let k = v.d; v.vol.min(400.0) * 0.004 / (1.0 + v.age) + 0.35 * s.vents.iter().filter(|o| o.kind == 1 && o.age < 1.7 && ddot(o.d, k) > c).count() as f32 - if sea { 0.0 } else { (t - 281.0).abs() * 0.12 } }; return v.iter().max_by(|a, b| f(a).partial_cmp(&f(b)).unwrap()).unwrap().d }
+    let pile = if what == "arch" { Some(crate::rock::Pile::new(s.rc.seed, false, false)) } else { None };
     let score = |i: usize| -> f32 { let d = g.dir[i]; let h = w.h[i]; let lat = d[2].abs(); let r = |a: &Vec<f32>| s.rd(a, d); let rain = runoff(&s.rc, d); let t = s.rc.t_at(d, h); let a = w.a[i]; let j = (hash(i as i32, 1, 1, 3) & 1023) as f32 * 1e-3;
         match what {
             "belt" => { if h < 1500.0 || lat > 0.62 || w.ice[i] > 0.0 { return -9.0 } rough(i) * 1e-3 + uplift(s, d) * 0.02 + r(&s.strain) * 0.05 + h * 2e-4 - (t - 283.0).abs() * 0.12 }
@@ -23,7 +24,7 @@ pub fn find(g: &Globe, what: &str) -> D3 {
             "inselberg" => { if h < 100.0 || lat > 0.6 || w.ice[i] > 0.0 { return -9.0 } let l = s.lie(d, 100.0); smooth(0.08, 0.35, l.pluton) * smooth(400.0, 60.0, l.cover) * 3.0 - (rain - 0.09).abs() * 6.0 - uplift(s, d) * 0.05 + (t > 285.0) as i32 as f32 - rough(i) * 1e-3 }
             "salt" => { if h < 60.0 || lat > 0.7 { return -9.0 } smooth(2600.0, 4200.0, r(&s.cover)) * 3.0 + 2.0 * smooth(0.22, 0.05, rain) - rough(i) * 6e-4 + j * 0.2 }
             "frost" => { if h < 60.0 || w.ice[i] > 0.0 { return -9.0 } -(t - 270.8).abs() * 0.5 - rough(i) * 4e-3 - uplift(s, d) * 0.05 }
-            "arch" => { if !(0.0..500.0).contains(&h) || lat > 0.8 || r(&s.trench).abs() < 6e5 { return -9.0 } let sea = g.net.nb[i].iter().filter(|q| **q != u32::MAX && w.h[**q as usize] <= 0.0).count() as f32; if sea < 1.0 { return -9.0 } let l = s.lie(d, 100.0); let u = l.start + l.top - 20.0; (l.cover > l.top) as i32 as f32 * 2.0 + if u > 0.0 && u < 39000.0 { let _ = u; 1.0 } else { 0.0 } + rough(i) * 3e-3 - (t - 285.0).abs() * 0.05 }
+            "arch" => { if !(0.0..500.0).contains(&h) || lat > 0.8 || r(&s.trench).abs() < 6e5 { return -9.0 } let sea = g.net.nb[i].iter().filter(|q| **q != u32::MAX && w.h[**q as usize] <= 0.0).count() as f32; if sea < 1.0 { return -9.0 } let l = s.lie(d, 100.0); if r(&s.thick) < 22.0 || w.laid.lava[i] < 1e8 || l.cover < l.top + 100.0 { return -9.0 } let u = l.start + l.top; let p = pile.as_ref().unwrap(); [4.0f32, 14.0, 24.0, 34.0].iter().filter(|z| p.at(u - *z).kind == crate::rock::Kind::Lime).count() as f32 * 1.5 + rough(i) * 3e-3 - (t - 285.0).abs() * 0.05 }
             "spring" => { if h < 300.0 || lat > 0.7 { return -9.0 } let x = r(&s.trench); smooth(3.0, 14.0, r(&s.speed)) * smooth(4.0e5, 2.5e5, x.abs()) * 2.0 - (t - 282.0).abs() * 0.1 - (rain - 0.15).abs() * 3.0 }
             "plain" => { if lat > 0.6 || w.laid.lava[i] < 1e8 { return -9.0 } -rough(i) * 1e-3 + j * 0.3 + s.rd(&s.fresh, d) * 2.0 }
             _ => panic!("no such place: {what}") } };
@@ -43,8 +44,14 @@ pub const VIEWS: &[View] = &[
 
 /// Bearing along a row of volcanoes: toward the most company.
 pub fn along(g: &Globe, d: D3) -> f64 { let e = dunit(dcross([0.0, 0.0, 1.0], d)); let n = dcross(d, e); let v: Vec<f64> = g.s.vents.iter().filter(|v| v.kind == 1 && v.age < 1.7).filter_map(|v| { let w = ddot(v.d, d); if w > cos(3.2e5 / g.s.rc.radius) && w < cos(1.5e4 / g.s.rc.radius) { Some(ddot(v.d, e).atan2(ddot(v.d, n))) } else { None } }).collect(); let mut b = (0, 0.0); for a in &v { let c = v.iter().filter(|x| (*x - a).cos() > 0.9).count(); if c > b.0 { b = (c, *a) } } b.1 }
+/// The best spot for a small form inside the finest square, m from its middle.
+pub fn spot(st: &crate::patch::Site, what: &str) -> (f64, f64) {
+    let p = st.p.last().unwrap(); let w = p.w as i64; let r = ((match what { "frost" => 22.0, "spring" => 110.0, "arch" => 60.0, _ => return (0.0, 0.0) }) / p.dx) as i64; let at = |x: i64, y: i64| p.h[(y.clamp(0, w - 1) * w + x.clamp(0, w - 1)) as usize]; let m = (w / 6).max(r + 1); let mut b = (-1e9f32, 0.0, 0.0);
+    for y in (m..w - m).step_by(3) { for x in (m..w - m).step_by(3) { let c = at(x, y); let (gx, gy) = ((at(x + r, y) - at(x - r, y)) / (2.0 * r as f32), (at(x, y + r) - at(x, y - r)) / (2.0 * r as f32)); let sl = (gx * gx + gy * gy).sqrt() / p.dx as f32; let mut bump = 0f32; let mut sea = 0f32; for k in 0..12 { let a = k as f64 * 0.5236; let (i, j) = ((cos(a) * r as f64) as i64, (sin(a) * r as f64) as i64); let z = at(x + i, y + j); bump = bump.max((z - c - gx * i as f32 - gy * j as f32).abs()); sea += (z <= 0.0) as i32 as f32 / 12.0 }
+        let v = match what { "frost" => -(sl - 0.012).abs() * 60.0 - bump - (c < 2.0) as i32 as f32 * 50.0 - p.wet[(y * w + x) as usize] * 20.0, "spring" => -(sl - 0.17).abs() * 30.0 - bump * 0.5 - (c < 3.0) as i32 as f32 * 50.0, _ => { if !(0.0..12.0).contains(&c) { continue } -(sea - 0.5).abs() * 10.0 + sl.min(0.7) * 3.0 } }; if v > b.0 { b = (v, (x as f64 + 0.5) * p.dx - p.half, (y as f64 + 0.5) * p.dx - p.half) } } } (b.1, b.2)
+}
 /// Bearing (from x toward y, rad) down to the sea on the finest square.
-pub fn seaward(st: &crate::patch::Site) -> f64 { let p = st.p.last().unwrap(); let (mut x, mut y) = (0f64, 0f64); for j in 0..p.w { for i in 0..p.w { let (a, b) = (i as f64 / p.w as f64 - 0.5, j as f64 / p.w as f64 - 0.5); let r = a * a + b * b; if r < 0.05 && r > 1e-4 && p.h[j * p.w + i] <= 0.0 { x += a; y += b } } } y.atan2(x) }
+pub fn seaward(st: &crate::patch::Site, o: (f64, f64)) -> f64 { let p = st.p.last().unwrap(); let (mut x, mut y) = (0f64, 0f64); for j in 0..p.w { for i in 0..p.w { let (a, b) = (i as f64 / p.w as f64 - 0.5 - o.0 / (2.0 * p.half), j as f64 / p.w as f64 - 0.5 - o.1 / (2.0 * p.half)); let r = a * a + b * b; if r < 0.02 && r > 1e-4 && p.h[j * p.w + i] <= 0.0 { x += a; y += b } } } y.atan2(x) }
 /// Moves from a 20 km cell to the thing itself: the best spot on the second square, by relief close round it.
 pub fn closer(st: &crate::patch::Site, what: &str) -> D3 {
     let p = st.p.last().unwrap(); let w = p.w; let r = ((if what == "inselberg" { 320.0 } else if ["spring", "frost", "arch"].contains(&what) { 190.0 } else if what == "canyon" { 1400.0 } else { 3000.0 }) / p.dx).ceil().max(2.0) as i64; let mut b = (-1e9f32, st.f.d); let lim = w as i64 / 5;
