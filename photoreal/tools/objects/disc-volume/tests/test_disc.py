@@ -75,6 +75,15 @@ class Turbulence(unittest.TestCase):
             return np.std(np.diff(v))
         a = [rough(t) for t in (0., 3e3, 1e5, 1e7, 1e9)]; self.assertLess(max(a) / min(a), 1.7)
 
+    def test_noise_is_the_plain_definition(self):
+        """The fast noise against the textbook sum over eight corners."""
+        G = [(1, 1, 0), (-1, 1, 0), (1, -1, 0), (-1, -1, 0), (1, 0, 1), (-1, 0, 1), (1, 0, -1), (-1, 0, -1), (0, 1, 1), (0, -1, 1), (0, 1, -1), (0, -1, -1), (1, 1, 0), (0, -1, 1), (-1, 1, 0), (0, -1, -1)]
+        fade = lambda x: x * x * x * (x * (x * 6 - 15) + 10); ny = 7
+        for x, y, z in np.random.default_rng(1).uniform(-20, 20, (400, 3)):
+            i, j, k = (int(math.floor(q)) for q in (x, y, z)); f = np.array([x - i, y - j, z - k]); o = 0.
+            for c in np.ndindex(2, 2, 2): w = np.prod([fade(f[n]) if c[n] else 1 - fade(f[n]) for n in range(3)]); o += w * np.dot(G[S._hash(i + c[0], (j + c[1]) % ny, k + c[2], 5) & 15], f - c)
+            self.assertAlmostEqual(S.noise(x, y, z, ny, 5), o * S.SCALE, 9)
+
     def test_smooth_in_time_and_seamless(self):
         W = np.empty((4, 4)); o = np.empty(4)
         def f(t, p): S.fields(3., p, .1, t, self.F, 0., W, o); return o[0]

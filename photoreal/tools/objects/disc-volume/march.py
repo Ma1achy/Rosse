@@ -33,6 +33,16 @@ def row(R, lr, lr0, dlr, k):
     return R[i, k] * (1 - x) + R[i + 1, k] * x
 
 
+@njit(**FM)
+def kap(lT, tau, gap):
+    """ln of opacity over that of hot gas, at surface temperature exp(lT) and depth tau (grey: T^4 = Ts^4 (3/4 tau + 1/2)). Free electrons go below
+    about 6000 K and leave only `gap` of the opacity; dust brings it back, threefold, below about 1500 K. The shape follows the known regimes; the
+    depth of the gap is softened on purpose (true gas this thin would be clearer still). APPROXIMATE."""
+    if gap <= 0: return 0.0
+    l = lT + .25 * math.log(.75 * min(tau, 60.0) + .5); x = min(max((l - 8.10) / .68, 0.0), 1.0); x = x * x * (3 - 2 * x)
+    return math.log(gap + (1 - gap) * x + 3 / (1 + math.exp(min(25 * (l - 7.31), 60.0))))
+
+
 def tops(U, Q, dr, tau=5e-4):
     """[upper or lower face, ln r, azimuth]: |z/H| above which less than `tau` of gas lies, the highest within one leap (0.06 r) around."""
     n = U.shape[2] // 2; q = Q * (np.arange(n) + 1.) / n; o = []
@@ -105,13 +115,14 @@ def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK):
             else: SW.fields(lr, phi, z * math.exp(-lr), t, F, foot, W, o)
             x = (F[18] - lr) / F[19] + F[20] * (o[2] + .6 * o[0]) - .25 * max(a - .8, 0.0)      # the rim is torn, not cut: gas thins, sinks and ends in lumps
         o[9] = o[3]
-        if x > -.25:
-            if x < 1: k = math.exp(-14 * (1 - x)**2)
+        end = 1 - math.sqrt(21.9 / F[25])                        # where e^-22 is left
+        if x > end:
+            if x < 1: k = math.exp(-F[25] * (1 - x)**2)
             if top > 0:
                 h = math.exp(F[16] * (1.8 - .8 * k) * o[2] + .07 * o[0]) * (.55 + .45 * k); s = F[10] + (top * (1.6 - .6 * k) - F[10]) * min(max(a / h / .9 - .2 + (1 - k), 0.0), 1.0)
                 w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - 0.5 * s * s * (1 - o[3])
             p = a / h
-        if x > -.25 and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
+        if x > end and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
             body = math.exp(lnprof(p, sk) + w) / h; above = body * h * ((sk if p < 2 else 1 / (1 / sk + 1.2 * (p - 2))) if p > 1 else sk + 1.5 * (1 - p))
             if F[17] > 0 and p > .8:                                           # over it a thin magnetised gas, hung in folded sheets
                 m = 1.0
@@ -139,10 +150,10 @@ def bake(R, lr0, dlr, F, t, r0, r1, nr, npn, nq, Q, E, PT, MP, MK):
     for i in prange(nr):
         lr = r0 + (r1 - r0) * (i + .5) / nr; dz = math.exp(row(R, lr, lr0, dlr, 1)) * 2 * Q / nq
         for j in range(npn):
+            s = 1e-6; lt = row(R, lr, lr0, dlr, 0); sT = row(R, lr, lr0, dlr, 4); lt -= 2 * sT * sT
+            for k in range(nq - 1, nq // 2 - 1, -1): A[i, j, k] = max(A[i, j, k] + kap(lt + sT * N[i, j, k], s, F[24]), -13.0); d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
             s = 1e-6
-            for k in range(nq - 1, nq // 2 - 1, -1): d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
-            s = 1e-6
-            for k in range(nq // 2): d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
+            for k in range(nq // 2): A[i, j, k] = max(A[i, j, k] + kap(lt + sT * N[i, j, k], s, F[24]), -13.0); d = math.exp(A[i, j, k]) * dz; U[i, j, k] = math.log(s + .5 * d); s += d
     return A, U, N
 
 
@@ -157,14 +168,16 @@ def tri(A, x, y, z):
 
 
 @njit(parallel=True, cache=True)
-def shadow(A, R, lr0, dlr, r0, r1, Q, zs, rs):
+def shadow(A, R, lr0, dlr, r0, r1, Q, zs, rs, half=1):
     """Share of the bright centre seen from each cell, kept as 1/(1 + optical depth) so that reading between cells stays smooth. The centre is a
-    source of real size, not a point: four places on it are tried (two sides, two heights), so shadows have the soft edge they should."""
-    nr, npn, nq = A.shape; O = np.zeros(A.shape, np.float32)
+    source of real size, not a point: four places on it are tried (two sides, two heights), so shadows have the soft edge they should.
+    half=2 finds it for every second azimuth and height only (the blur put on it afterwards is wider than that); see widen()."""
+    nr, npn, nq = A.shape; O = np.zeros((nr, npn // half, nq // half), np.float32)
     for i in prange(nr):
         lr = r0 + (r1 - r0) * (i + .5) / nr; r = math.exp(lr); H = math.exp(row(R, lr, lr0, dlr, 1))
-        for j in range(npn):
-            for k in range(nq):
+        for j_ in range(npn // half):
+            for k_ in range(nq // half):
+                j = (j_ + .5) * half - .5; k = (k_ + .5) * half - .5
                 z = H * Q * (2 * (k + .5) / nq - 1); up = 1.0 if z >= 0 else -1.0; see = 0.0
                 for v in range(4):
                     b = rs * (.8 if v & 1 else -.8) * (1.0 if v < 2 else .45); zt = up * zs * (.6 if v < 2 else 1.7); b = 0.0 if r < 2.5 * rs else b; s = 0.0; L = math.sqrt(r * r + (z - zt)**2); q = r
@@ -174,8 +187,15 @@ def shadow(A, R, lr0, dlr, r0, r1, Q, zs, rs):
                         if abs(u) < Q and l2 > r0: s += math.exp(tri(A, (l2 - r0) / (r1 - r0) * nr, j + .5 + math.atan2(side, q2) * npn / (2 * math.pi), (u / Q + 1) * .5 * nq)) * h * L / r
                         q -= h
                     see += .25 * math.exp(-min(s, 12.0))
-                O[i, j, k] = 1 / (1 - math.log(see))
+                O[i, j_, k_] = 1 / (1 - math.log(see))
     return O
+
+
+def widen(O, half):
+    """Back to the full grid, straight lines between cell centres; azimuth wraps."""
+    if half == 1: return O
+    n = O.shape[1]; x = (np.arange(n * half) + .5) / half - .5; i = np.floor(x).astype(int); f = (x - i)[None, :, None]; O = O[:, i % n] * (1 - f) + O[:, (i + 1) % n] * f
+    n = O.shape[2]; x = np.clip((np.arange(n * half) + .5) / half - .5, 0, n - 1.001); i = x.astype(int); f = x - i; return (O[..., i] * (1 - f) + O[..., i + 1] * f).astype(np.float32)
 
 
 @njit(**FM)
@@ -214,7 +234,7 @@ def chord(k, r, n0, n1, n2):
 
 
 # K row: 0 lr0, 1 dlr, 2 lr1, 3 innermost radius, 4 outermost, 5 spin, 6 last stable orbit, 7 Q, 8 r0 grid, 9 r1 grid, 10 step (of H),
-#        11 optical-depth step, 12 shift mode, 13 time, 14 light delay on, 15 stop at optical depth, 16, 17 radii of the self-light table, 18 highest |cos theta| with gas, 19 read the baked grid instead of the noise, 20 step in the skin before the ray is absorbed (of K10 H)
+#        11 optical-depth step, 12 shift mode, 13 time, 14 light delay on, 15 stop at optical depth, 16, 17 radii of the self-light table, 18 highest |cos theta| with gas, 19 read the baked grid instead of the noise, 20 step in the skin before the ray is absorbed (of K10 H), 21 leap on, 22 largest optical-depth step on first touching gas
 @njit(**FM)
 def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit, I, Tr, W, o, cnt, dbg, E, PT, ST, far, MP, MK, TOP):
     """One curved or straight piece of the ray. ST: path length, light delay and optical depth so far, azimuth of the frame; kept from piece to piece."""
@@ -254,8 +274,10 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
                 else: lk, q = density(lR, phi, r * nz, K[13] - ty * K[14], R, lr0, dlr, F, max(FP[i] + (FP[i + 1] - FP[i]) * y if FP[i0] >= 0 else pix * (run0 + pl), .28 * st / per) / r, W, o, E, PT, MP, MK); cnt[0] += 1
                 if lk < -25 or run0 + pl > far: d = 0.0; break
                 kr, kh = G.photon(s[0], s[5], nz, s[6], a); V = G.velocity(r, nz, a, K[6], 0.0, 0.0, 0.0); nu = max(G.rate(V, k0[11], kr, kh), 1e-3)
+                if F[24] > 0:                                             # cool gas is clear, dust is dark
+                    sT = row(R, lR, lr0, dlr, 4); kp = kap(row(R, lR, lr0, dlr, 0) + sT * (.55 * o[2] - .45 * o[0] + .70 * o[1]) - 2 * sT * sT + o[4], o[3], F[24]); lk += kp * (1 - o[6]) * (1 - o[8]); o[3] *= math.exp(kp)
                 d = math.exp(lk) * nu * (r * r + a * a * nz * nz) * h * st
-                cap = min(K[11], .05 + .4 * ts_)                               # tread lightly on first touching the gas: edges are where noise shows
+                cap = min(K[11], K[22] + .4 * ts_)                               # tread lightly on first touching the gas: edges are where noise shows
                 if d <= cap or ts_ > 4: break
                 st *= max(.7 * cap / d, .3)
             x += st
@@ -335,9 +357,10 @@ def leg(x, d, L, rmax, a, KN):
 @njit(parallel=True, cache=True)
 def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, N, U, O, O2, JT, beta, E_, PT, MP, MK, TOP):
     """Linear three-channel image, share of sky seen, final direction (for the sky), and per pixel (r, g, z/H, delay) where tau = 1."""
-    H = y1 - y0; img = np.zeros((H, w, 3), np.float32); tr = np.zeros((H, w), np.float32); D = np.zeros((H, w, 3)); rec = np.zeros((H, w, 4), np.float32); cn = np.zeros((H, 3)); n2 = ss * ss
+    H = y1 - y0; img = np.zeros((H, w, 3), np.float32); tr = np.zeros((H, w), np.float32); D = np.zeros((H, w, 3)); rec = np.zeros((H, w, 4), np.float32); cn = np.zeros((H, 3)); n2 = ss * ss; order = np.argsort((np.arange(H) % 29) * H + np.arange(H))
     b2 = beta[0]**2 + beta[1]**2 + beta[2]**2; gb = 1 / math.sqrt(1 - b2)
-    for j in prange(H):
+    for jj in prange(H):
+        j = order[jj]                            # rows dealt out like cards: the disc fills only the middle ones
         V = np.empty((4 * L.shape[0] + 8, 10)); KN = np.empty((6000, 13)); I = np.empty(3); Tr = np.empty(3); W = np.empty((4, 4)); o = np.empty(10); cnt = np.zeros(3); dbg = np.empty(4); LK = np.empty((64, 13)); K2 = np.empty((6000, 13)); V2 = V.copy(); FP = np.empty(6000); NO = -np.ones(64); ST = np.empty(4); Mz = P.rot_to(np.array([0., 0., K[5]]))[0]; az = math.atan2(Mz[1, 0], Mz[0, 0]); nn = np.empty(4); c3 = np.empty(3)
         for i in range(w):
             for k in range(n2):
@@ -381,12 +404,13 @@ def render(eye, B, p, w, h, y0, y1, ss, L, T, opt, K, R, S, C, F, A, N, U, O, O2
     return img, tr, D, rec, cn
 
 
+KEPT = {}                                     # light of the centre does not change with time: once a disc
 OPT = P.DENSE.copy(); OPT[6] = .01
 
 
 class Scene:
     """Disc + hole + baked light, ready to photograph."""
-    def __init__(s, d, t=1e5, band='eye', nr=224, npn=640, nq=56, Q=None, light=True, feed=None, rin=None):
+    def __init__(s, d, t=1e5, band='eye', nr=224, npn=640, nq=56, Q=None, light=True, feed=None, rin=None, half=2):
         from model import channel, self_light
         E, s.PT = feed if feed else (np.zeros(FD.NE), np.zeros((1, 6))); s.E = E.copy(); Q = Q or 7.; s.d, s.t, s.Q = d, t, Q
         if d.wind: s.E[21:24] = d.wind, 2 * d.ri, 1.5 * d.rout
@@ -394,19 +418,21 @@ class Scene:
         F = d.F.copy(); s.F = F
         s.A, s.U, s.N = bake(d.R, d.lr0, s.dlr, F, t, s.r0, s.r1, nr, npn, nq, Q, s.E, s.PT, *NOMAP); s.map = NOMAP; s.TOP = tops(s.U, Q, (s.r1 - s.r0) / nr); s.JT = np.full((2, 2, 3), -60.); s.O = np.zeros_like(s.A[:2]); s.j = (99., 100.)
         if F[11] > 0 and light:
-            s.O = shadow(s.A, d.R, d.lr0, s.dlr, s.r0, s.r1, Q, 4., 5.); s.O = gaussian_filter1d(gaussian_filter1d(s.O, npn / 230, 1, mode='wrap'), nr / 130, 0).astype(np.float32)      # the pattern crosses the cells at a slant: without this the shadow edge shows as beads
+            half = half if npn % half == 0 and nq % half == 0 else 1; s.O = widen(shadow(s.A, d.R, d.lr0, s.dlr, s.r0, s.r1, Q, 4., 5., half), half); s.O = gaussian_filter1d(gaussian_filter1d(s.O, npn / 230, 1, mode='wrap'), nr / 130, 0).astype(np.float32)      # the pattern crosses the cells at a slant: without this the shadow edge shows as beads
             w = float(np.median(d.H / np.exp(d.lr))); s.O2 = gaussian_filter1d(gaussian_filter1d(gaussian_filter1d(s.O, 1.2 * w * npn / 6.283, 1, mode='wrap'), 1.2 * w * nr / (s.r1 - s.r0), 0), .7 * nq / (2 * Q), 2).astype(np.float32)
-            s.JT, a, b = self_light(d, s.C); s.j = (a, b)
+            key = hash((band, d.a, d.rout, d.T.tobytes(), d.S.tobytes()))
+            if key not in KEPT: KEPT[key] = self_light(d, s.C)
+            s.JT, a, b = KEPT[key]; s.j = (a, b)
         else: F[11] = 0; s.O = s.O2 = s.A
 
     def store(s, nz=4, nr=1024, npn=1024, reach=2.5, shear=5., delay=0., turn=1., fine=5, reads=99):
         """Store the pattern as it is `delay` after the scene's time; the march then reads it instead of the noise."""
         MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
 
-    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False):
+    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False, touch=.05):
         import scene as SC
         d = s.d; eye = np.asarray(eye, float); look = -eye if look is None else np.asarray(look, float); cam = SC.camera(eye, look, up, fov, w, h); L, T = P.Lenses().add(P.hole((0, 0, 0), 1., (0, 0, d.a))).arrays()
-        K = np.array([d.lr0, s.dlr, d.lr1, d.rh * 1.02, max(d.rout * 1.5, 1.02 * s.E[1] * s.E[16]), d.a, d.ri, s.Q, s.r0, s.r1, step, dtau, mode, s.t + np.linalg.norm(eye), 1. if delay else 0., stop, *s.j, 2. if s.E[21] > 0 else min(LID * float((d.H / np.exp(d.lr)).max()), 2.), 1. if baked else 0., skin, 1. if leap else 0.], float)
+        K = np.array([d.lr0, s.dlr, d.lr1, d.rh * 1.02, max(d.rout * 1.5, 1.02 * s.E[1] * s.E[16]), d.a, d.ri, s.Q, s.r0, s.r1, step, dtau, mode, s.t + np.linalg.norm(eye), 1. if delay else 0., stop, *s.j, 2. if s.E[21] > 0 else min(LID * float((d.H / np.exp(d.lr)).max()), 2.), 1. if baked else 0., skin, 1. if leap else 0., touch], float)
         y0, y1 = rows or (0, h)
         return cam, render(cam[0], cam[1], cam[2], w, h, y0, y1, ss, L, T, OPT, K, d.R, d.S, s.C, s.F if s.map is NOMAP else s.F2, s.A, s.N, s.U, s.O, s.O2, s.JT, np.asarray(beta, float), s.E, s.PT, *s.map, s.TOP)
 

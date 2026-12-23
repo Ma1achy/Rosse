@@ -24,31 +24,29 @@ def _hash(i, j, k, s):
     return h ^ (h >> 16)
 
 
+SCALE = 3.72
+
+
 @njit(**FM)
-def _g(h, x, y, z):
-    """Gradient towards one of 12 cube edges (Perlin 2002 choice)."""
-    q = h & 15
-    u = x if q < 8 else y
-    v = y if q < 4 else (x if q == 12 or q == 14 else z)
-    return (u if q & 1 == 0 else -u) + (v if q & 2 == 0 else -v)
+def _corner(h, x, y, z):
+    """Hash of one cell corner (the end of _hash), then its gradient, towards one of 12 cube edges (Perlin 2002 choice), times the offset."""
+    h = np.uint32(h); h = np.uint32((h ^ (h >> np.uint32(15))) * np.uint32(2246822519)); h = np.uint32((h ^ (h >> np.uint32(13))) * np.uint32(3266489917)); h = np.uint32(h ^ (h >> np.uint32(16)))
+    q = h & np.uint32(15); u = x if q < 8 else y; v = y if q < 4 else (x if q == 12 or q == 14 else z)
+    return (-u if q & np.uint32(1) else u) + (-v if q & np.uint32(2) else v)
 
 
 @njit(**FM)
 def noise(x, y, z, ny, s):
-    """Gradient noise with period ny (whole cells) in y, scaled to variance 1. Mean 0."""
+    """Gradient noise with period ny (whole cells) in y, scaled to variance 1. Mean 0. 32-bit whole numbers only, as WGSL has."""
     fx, fy, fz = math.floor(x), math.floor(y), math.floor(z)
     i, j, k = int(fx), int(fy), int(fz); x -= fx; y -= fy; z -= fz
     a = x * x * x * (x * (x * 6 - 15) + 10); b = y * y * y * (y * (y * 6 - 15) + 10); c = z * z * z * (z * (z * 6 - 15) + 10)
-    j0 = j % ny; j1 = (j + 1) % ny; o = 0.0
-    for di in range(2):
-        wa = a if di else 1 - a
-        for dk in range(2):
-            wc = wa * (c if dk else 1 - c)
-            o += wc * ((1 - b) * _g(_hash(i + di, j0, k + dk, s), x - di, y, z - dk) + b * _g(_hash(i + di, j1, k + dk, s), x - di, y - 1, z - dk))
-    return o * SCALE
-
-
-SCALE = 3.72
+    if j < 0 or j >= ny: j = j % ny
+    J = 0 if j + 1 == ny else j + 1; m = 0xffffffff
+    i0 = (i * 374761393 + s * 1274126177) & m; i1 = (i0 + 374761393) & m; j0 = (j * 668265263) & m; j1 = (J * 668265263) & m; k0 = (k * 1440662683) & m; k1 = (k0 + 1440662683) & m; X = x - 1; Y = y - 1; Z = z - 1
+    p = _corner(i0 + j0 + k0, x, y, z) * (1 - b) + _corner(i0 + j1 + k0, x, Y, z) * b; q = _corner(i0 + j0 + k1, x, y, Z) * (1 - b) + _corner(i0 + j1 + k1, x, Y, Z) * b
+    r = _corner(i1 + j0 + k0, X, y, z) * (1 - b) + _corner(i1 + j1 + k0, X, Y, z) * b; t = _corner(i1 + j0 + k1, X, y, Z) * (1 - b) + _corner(i1 + j1 + k1, X, Y, Z) * b
+    return ((p * (1 - c) + q * c) * (1 - a) + (r * (1 - c) + t * c) * a) * SCALE
 
 
 @njit(**FM)

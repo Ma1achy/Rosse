@@ -44,13 +44,18 @@ def channel(kind):
 
 class Disc:
     def __init__(s, m=1e10, lam=.03, a=.7, rout=140., h=None, flare=.1, skin=(.05, .34), tau=3000., deta=.008, feed='nucleus', life=.8, sig=(.12, .95), sig_t=.17,
-                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0.):
+                 octaves=8, cells=5, slope=.62, warp=.45, seed=0, ridge=.45, irr=.45, taper=.6, wisps=.55, fold=.35, born=1.8, rough=.55, hump=.13, haze=2e-4, rim=.9, tear=.4, tall=3., crisp=.12, hin=1., wind=0., loss=0., rloss=12., gap=0., soft=14.):
+        """loss: a wind takes gas off on the way in, so the inflow outside rloss is lam (r/rloss)^loss and T falls as r^-(3-loss)/4, not r^-3/4.
+        gap: opacity left, as a share, where gas is too cool for free electrons and too hot for dust (0: opacity does not follow temperature).
+        soft: how fast gas thins past the start of the rim, e^(-soft (1-x)^2); small is a long soft end.
+        sig_t: spread of ln T, one number or (inside 10, outside 40 GM/c^2)."""
         if h is None: h = .095 * (max(lam, .003) / .01)**.3       # photosphere height over radius 0.11 at 1% of Eddington, 0.19 at 3%, 0.55 at 100% (Schnittman 2013), a slow law through them
         s.m, s.lam, s.a, s.rout, s.feed, s.wind = m, lam, a, rout, feed, wind; ri = s.ri = float(RY.isco(a)); s.rh = 1 + math.sqrt(1 - a * a)
         s.lr0, s.lr1 = math.log(s.rh * 1.005), math.log(rout * 1.6); lr = s.lr = np.linspace(s.lr0, s.lr1, NR); r = np.exp(lr)
         t = (np.maximum(flux(np.maximum(r, ri * 1.000001), a, m, lam, deta), 1e-300) / U.SIGMA)**.25
         if deta: t = np.where(r < ri, np.interp(ri * 1.001, r, t) * (r / ri)**.5, t)   # nearly flat inside (Zhu et al. 2012). APPROXIMATE
-        s.T = t
+        t = s.T = t * (1 + (r / rloss)**4)**(loss / 16)
+        st = sig_t if np.ndim(sig_t) == 0 else sig_t[0] + (sig_t[1] - sig_t[0]) * np.clip(np.log(r / 10) / math.log(4), 0, 1)
         hr = h * (np.maximum(r, ri) / 20)**flare; hr = np.where(r < ri, hr * (r / ri)**.5, hr); sink = np.clip((r / rout - .25) / .9, 0, 1); H = s.H = hr * r * hin * (1 - .72 * sink * sink * (3 - 2 * sink))
         # column: slow drift outside, stretched by the fall itself inside, so mass flows in at one rate
         tau_r = tau * (np.maximum(r, ri) / 20)**np.where(r > 20, -1., -.25) * (1 - .7 * np.exp(-np.clip((r - ri) / ri, 0, None) / .35)); vin = .004
@@ -59,8 +64,8 @@ class Disc:
         edge = 1 / (1 + np.exp(np.clip((r - rout * 1.25) / (taper * rout) * 4, -50, 50))); s.tau = tau_r * edge
         k = np.clip((r - 2.5 * ri) / (.9 * rout), 0, 1); sk = skin[0] + (skin[1] - skin[0]) * k * k * (3 - 2 * k)
         s.Z = H; H = s.H = H / (1 + sk * np.log(np.maximum(.24 * sk * s.tau, 1)))   # Z: where a smooth disc turns opaque; H: where its dense body ends
-        s.R = np.stack([np.log(t), np.log(H), np.log(np.maximum(s.tau, 1e-12)), np.where(r < ri, .7, 1.) * sig[1], np.full(NR, sig_t), sk], 1)
-        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99], float); s.law(feed)
+        s.R = np.stack([np.log(t), np.log(H), np.log(np.maximum(s.tau, 1e-12)), np.where(r < ri, .7, 1.) * sig[1], np.full(NR, st) if np.ndim(st) == 0 else st, sk], 1)
+        s.F = np.array([a, life, cells, octaves, slope, warp, .06, tall, ridge, seed, sig[0], irr, wisps, fold, born, rough, hump, haze, math.log(rout), rim, tear, crisp, 0, 99, gap, soft], float); s.law(feed)
 
     def law(s, feed):
         """[radius, ln T] -> ln w, ln f, u of the surface law I = w B(fT) (1-u+u mu)/(1-u/2) (disc-elements table). None: plain blackbody, u = 0.

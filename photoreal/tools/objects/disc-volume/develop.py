@@ -30,7 +30,7 @@ def lift(y, k):
     return np.clip((back(np.where(full, hi0, lo))**3) @ i1, 0, 1)
 
 
-def curve(x, contrast=.9, sat=1.35, top=1., toe=.02):
+def curve(x, contrast=1.2, sat=1.35, top=1., toe=.02):
     """Brightness (part brightest channel, part luminance) goes through y = n^c/(n^c + k); the ratio of the channels is kept. `sat` then lifts colour
     at constant hue (1 = as computed; a choice of look), easing to `top` in the highlights. `toe` lets the darkest glare fall to black, as film does."""
     x = np.maximum(x, 1e-9); l = (x @ LUMA)[..., None]; n0 = .6 * x.max(-1, keepdims=True) + .4 * l; n = n0 * n0 / (n0 + toe); p = n**contrast; y = p / (p + .18**contrast * (1 / .18 - 1))
@@ -54,10 +54,16 @@ def balance(im, amount=.8, exposure=1.):
     g = ((A @ np.ones(3)) / (A @ c))**amount; m = np.linalg.inv(A) @ np.diag(g) @ A; return m / (LUMA @ m @ c)
 
 
-def develop(im, sky=None, sky_ev=-7.6, ev=.9, a=.01, exposure=None, white=-.4, gains=None, **k):
+def kelvin(t):
+    """Gains of a camera whose white is set to a blackbody of t kelvin (von Kries, Bradford): a fixed setting, the same for every picture."""
+    import link, units as U
+    c = U.rgb_of(U.blackbody_xyz(np.array([float(t)])))[0]; return balance((c / c.max())[None, None], 1.)
+
+
+def develop(im, sky=None, sky_ev=-7.6, ev=2.4, a=.02, exposure=None, white=0., gains=None, **k):
     """sky_ev: where the mean sky sits, in stops from middle grey (free choice, always stated). Returns bytes, exposure."""
     e = meter(im, ev) if exposure is None else exposure
-    if gains is None and white: gains = balance(im, white, e)      # hand the same gains to every picture of a comparison
+    if gains is None and white: gains = kelvin(white) if white > 100 else balance(im, white, e)      # over 100: kelvin
     if gains is not None: im = np.maximum(im @ gains.T, 0)
     x = glare(im * e, a) if a else im * e
     if sky is not None: x = x + glare(sky * .18 * 2**sky_ev, .05)
