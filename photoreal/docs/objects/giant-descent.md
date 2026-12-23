@@ -156,7 +156,7 @@ Exposure per picture, lens glare, a film slope of 1.45 in the mid tones, white b
 
 ## 7. The pictures
 
-See the README on the images branch.
+All 1920 x 1080, on the images branch with linear light beside them: Jupiter from 40,000 km, from 1,000 km and over a storm from 330 km; the ammonia tops at a star height of 7 degrees; inside the first deck; between the first and second decks; a water-cloud storm with a scale, from above and from between the decks; deep twilight at 12 bar; lightning by night from above and from below; Saturn between decks, its rings through thin haze, and their shadows on cloud; Neptune above and below methane cloud; a hot giant above and below silicate cloud. Then the fall, 29.5 seconds, with and without a label.
 
 ## 8. What we must build
 
@@ -166,7 +166,7 @@ Paths under `photoreal/src/`. No second tree and no second renderer: clouds are 
 |---|---|---|---|---|---|---|---|---|
 | Record to decks | `model.py` | port to the worker | record | gas table 1400 x 50 x 4 B = 280 kB, 512 x 32 is enough: 64 kB | once a planet | over 1 px | `decks.py`, planet record | 3 bands / 4 (`planet-air.md`) |
 | Weather pages | `scene.py: amounts`; flow and origin pages of `planet-giants.md` | cube-sphere pages, 5 nested ones near the eye | flow, dyes | 8 channels x 1 B x 5 x 1024^2 = 42 MB | as origin pages, on the CPU ahead of the camera | over 20 px | flow worker | 3 pages / 5 |
-| Fill bricks with cloud | `volume.rs`; fill pass `shaders/photometric/volume/vt-fill.wgsl` | a fill kind GIANT: decks, plumes, what falls | pages, plume list by cell address | the pool of 1792 bricks of 18^3 (`photometric/volume/pool.ts:14`), 4 x 1 B = 42 MB | about 60 noise reads a voxel in cloud, once; 5832 voxels a brick; 20 new bricks a frame = 7 M noise reads | under 5000 km | pages | 48 px a voxel / 24 |
+| Fill bricks with cloud | `volume.rs`; fill pass `shaders/photometric/volume/vt-fill.wgsl` | a fill kind GIANT: decks, plumes, what falls | pages, plume list by cell address | the pool of 1792 bricks of 18^3 (`photometric/volume/pool.ts:14`), 4 x 1 B = 42 MB | about 60 noise reads a voxel in cloud, once; 5832 voxels a brick; 20 new bricks a frame = 7 M noise reads | under 5000 km | pages | 40 px a voxel / 24 |
 | Finest lumps | `noise.rs: Tile` | one repeating 128^3 texture | fixed seed | 2 MB at 1 B, 3 MB with mips | 1-3 reads in cloud | under 1000 km | - | 1 scale / 3 |
 | Beam grid | `lib.rs: beam`; light bricks (pool, 3072) | nested grids, one level a frame | star, bricks | 4 grids x 128^2 x 48 x 8 B (4 bands, 16 bit) = 25 MB | 0.8 M points x about 40 reads a grid; spread over 16 frames: 2 M reads a frame | over 20 px | bricks | 2 grids / 4 |
 | Later light | `light.rs` | multigrid in compute | beam | the same again, 25 MB, plus 60 MB to work in | 6 rounds x about 30 reads x 1.3 x 0.8 M = 190 M reads a grid; when the camera crosses a cell or the star moves, spread over 60 frames: 3 M a frame | under 5000 km | beam | columns only (one dimension) / 3D |
@@ -181,11 +181,37 @@ Paths under `photoreal/src/`. No second tree and no second renderer: clouds are 
 
 Counts, never times (`cost.py`). One read is one filtered fetch of a block or the detail tile; light at a step is three. Error: root mean square of exposed brightness over 4 x 4 blocks against half steps, every shadow, three samples.
 
-(being measured)
+| View | Setting | Steps | In cloud | Shadow points | Reads | Error | Bias |
+|---|---|---|---|---|---|---|---|
+| orbit 330 km | reference | 144 | 41 | 164 | 1058 | 0.00 % | +0.00 % |
+| orbit 330 km | full | 102 | 29 | 45 | 532 | 0.29 % | -0.15 % |
+| orbit 330 km | default | 85 | 22 | 36 | 427 | 0.52 % | -0.36 % |
+| orbit 330 km | cheap | 75 | 18 | 25 | 351 | 1.03 % | -0.76 % |
+| above the tops | reference | 358 | 74 | 296 | 2377 | 0.00 % | +0.00 % |
+| above the tops | full | 208 | 34 | 33 | 939 | 0.17 % | -0.09 % |
+| above the tops | default | 159 | 22 | 22 | 682 | 0.38 % | -0.26 % |
+| above the tops | cheap | 130 | 16 | 14 | 526 | 0.78 % | -0.56 % |
+| between decks | reference | 650 | 190 | 761 | 5183 | 0.00 % | +0.00 % |
+| between decks | full | 337 | 93 | 63 | 1691 | 0.20 % | -0.08 % |
+| between decks | default | 232 | 61 | 40 | 1142 | 0.40 % | -0.24 % |
+| between decks | cheap | 165 | 43 | 23 | 792 | 0.87 % | -0.53 % |
+| under water cloud | reference | 703 | 377 | 1508 | 7921 | 0.00 % | +0.00 % |
+| under water cloud | full | 345 | 179 | 59 | 1869 | 0.10 % | -0.08 % |
+| under water cloud | default | 224 | 113 | 33 | 1195 | 0.32 % | -0.26 % |
+| under water cloud | cheap | 150 | 74 | 17 | 780 | 0.66 % | -0.54 % |
+
+**Bricks held** (`bricks.py`; 16-cubed, in view with a 15 degree margin, holding cloud): orbit 330 km 1086 at 24 pixels a voxel, 424 at 36; above the tops 4653 at 24 pixels a voxel, 1700 at 36; between decks 4506 at 24 pixels a voxel, 1797 at 36; under water cloud 4267 at 24 pixels a voxel, 1721 at 36. At 8 pixels a voxel it would be over 70,000. So the pool of 1792 is just filled at 36 pixels a voxel, about 40 leaves room, and the read-time detail must carry everything finer. The pictures here use finer voxels near the eye than that, so **the look at 36-40 pixels a voxel has not been checked**.
 
 **Estimated time at 3024 x 1890, 5.7 M pixels** (DERIVED from counts; **not measured**; assumes 30 billion filtered reads a second on an M3 class GPU, PRIOR, wrong by up to three either way), one pixel in 16 a frame with the rest carried from the last frame, plus about 1 ms for that:
 
-(being measured)
+| View | full | default | cheap |
+|---|---|---|---|
+| orbit 330 km | 6.3 ms | 5.1 ms | 4.2 ms |
+| above the tops | 11.2 ms | 8.1 ms | 6.3 ms |
+| between decks | 20.1 ms | 13.6 ms | 9.4 ms |
+| under water cloud | 22.3 ms | 14.2 ms | 9.3 ms |
+
+**The 4 ms goal is met only from orbit, and only just, with the cheap setting. Between the decks it is missed by more than two times.** Two thirds to three quarters of all reads are the three light reads at every step, most of them in clear gas. Cut those first: gas and its light belong in the screen-aligned air grid of `planet-air.md` (one read a pixel), which would leave only the steps in cloud: about 60 of 230 between decks. Not tried.
 
 **Made ahead on the CPU** (four shared cores of this server, measured): weather pages 15-20 s for each 512^2; a 640^2 x 200 block with its storms about 15 s; the full light of four nested grids about 90 s in eight colours. A renderer wants a sixteenth of the voxels and half the colours, and spreads them over frames; that has not been tried.
 
@@ -234,9 +260,9 @@ It got worse twice: a flux limit in the light solver, and strong detail in the w
 
 ## 11. What still gives it away
 
-1. **No photograph could be opened**, so nothing here was compared with one.
+1. **No photograph could be opened**, so nothing here was compared with one. The near methane clouds on Neptune are too spiky for ice, by what is described.
 2. Under the second deck the light is up to twice too bright, more under storms (section 5).
-3. Storm towers a few hundred kilometres away show the voxels as small steps.
+3. Some storm walls between decks are combed into upright teeth, worst under a low star; the picture that showed it most was left out.
 4. Clouds do not move, and storms do not grow. Epochs of weather are not joined.
 5. Below the water cloud there is nothing to see but colour. True, perhaps, but empty for a film.
 6. Between decks the picture is nearly one hue. The gas and decks filter light that way; real decks surely vary more.
