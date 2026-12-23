@@ -11,3 +11,11 @@ The first compact-object pictures had tested physics and looked poor: plastic ba
 **7.** Views at least 1600 px wide, supersampled so edges are smooth; no blank black backgrounds: put a real star field or the parent galaxy behind.
 **8. It must glow.** Do not use an asinh or other survey stretch for the main picture: it lifts faint light, flattens bright light and makes everything look painted. Expose like a camera: linear light, wide-winged telescope or eye glare from the true brightness applied to everything (gas and surfaces, not only point stars), then a film-like curve whose highlights roll off towards white while the colour stays in the fall-off. Keep a survey-style version only as a second picture. The job `cloud/glow` is making a shared tool for this (`photoreal/tools/develop/`); use it once it is pushed.
 **9.** Save PNG files in full colour, never with a reduced palette. Keep the linear float image too, so it can be developed again.
+
+## Keep passing until it is really impressive
+
+Owner's standing order: keep doing passes, and keep researching online, until it looks really good. The number of rounds in a brief is the least, not the goal.
+
+Each pass: (1) put the newest picture beside real photographs and the best renders you have studied, at the same size and blur; (2) name the three things that give ours away; (3) search again for how others solved exactly those, papers and working renderers, and note the sources; (4) fix the cause, not the picture; (5) render the same views again, keep the old ones, and say plainly if it got worse. Go back if it did.
+
+Stop only when a careful person would not pick ours as the fake at first look, in every view, still and moving, or when two passes in a row bring nothing. Then write what still gives it away and what the next pass should try, so another job can carry on. Good looks never excuse wrong physics, and running cost is reported with every pass.
