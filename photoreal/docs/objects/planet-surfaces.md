@@ -121,7 +121,7 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 | Body frame and speed | nothing in this tree; frames on `cloud/nested-frames` (`src/rosse-core/frames.ts` there) | star-system and body frames as content, near plane per frame | system record | 0.5 kB per system | CPU only | all | nested frames merged | body fixed to stars; then spin |
 | `SOLID` record | record kinds `volume/layout.ts:62`, attach `volume/prims.ts:58` | the kind, radius bounds, light list | planet list of the star | 96 B record + 1 kB rows | one sphere test per ray | under 1e6 radii | body frame | sphere only |
 | Large-scale maps | none | plates, climate, regions, basins (`worlds.ts`, `climate.ts`) | mass, radius, age, star, seed | 6 x 256^2 x 16 B = 6 MB per body near by | 40 to 60 octaves a texel, once; the energy balance on the CPU | globe and closer | record | bake once; animate climate never |
-| Surface pages | slots `volume/pool.ts`; residency `volume/residency.ts` | a 2D page group, column keys, feedback of missing pages from the ray | maps + cell key + seed | 67^2 texels x 16 B = 72 kB; 1024 pages = 74 MB | bake 3 to 8 k operations a texel, 15 to 35 M a page; at most 8 a frame = 0.3 G | under 100 radii | maps | parent page resampled + one new octave (about 5 times cheaper) |
+| Surface pages | slots `volume/pool.ts`; residency `volume/residency.ts` | a 2D page group, column keys, feedback of missing pages from the ray | maps + cell key + seed | 67^2 texels x 8 B packed = 36 kB; **2048 to 3072 pages = 74 to 110 MB, and only with the savings below the table** | bake 3 to 8 k operations a texel, 15 to 35 M a page; at most 8 a frame = 0.3 G | under 100 radii | maps | parent page resampled + one new octave (about 5 times cheaper) |
 | Per-page lists | cloud attach on nodes `prims.ts:58` | craters, river links, cracks, stones per page, by CPU worker or a list pass | cell key + seed | 2 to 8 kB in flight | 10^3 to 10^4 cells per page | as pages | pages | craters and rivers first |
 | `solid` pass | ray set-up `dust-volume-march.wgsl:819` | full-resolution march over pages; last frame's distance as start; writes distance, coverage, normal, material | pages | 5.7 M x 16 B = 91 MB, or 46 MB packed | 100 operations a step; 2-12 steps from orbit, 20-50 at the ground without a start, aim 6 with one: 3.4 G a frame | under 1e4 radii | pages | half resolution inside, full on edges |
 | March stop | `dust-volume-march.wgsl:841`, knots `tile-radiative-raster.wgsl:31` | read farthest distance of 2 x 2, end the ray there | solid distance | none | 4 loads a ray; saves all steps behind the ground | any | solid pass | - |
@@ -132,6 +132,16 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 | Sea | none | spectrum table, drawn waves, glint, foam, ice (`sea.ts`) | wind, gravity, liquid | 160 floats; wave texture 3 x 256^2 x 8 B = 1.6 MB | reference: 110 waves x 25 = 2.8 k a point; with wave textures about 200; glint and sky 1.5 k a pixel | 0-20 km drawn, beyond that variance only | solid pass, air | variance only, no drawn waves |
 | Heat | dust infrared per band, `volume/dust-ir.wgsl` | temperature table, Planck by band, lava ages (`heat.ts`) | flux, albedo, day | 5 x 128 x 4 B | 30 operations a pixel | all; infrared bands from any distance | ground light | day and night values only |
 | Point and disc | point raster | phase table and hand-over | globe, once | 200 B per body | as a star | far | record | plain Lambert phase |
+
+**Page demand, counted.** The reference reads two blended levels, at about one texel a pixel, for the camera, shadow and sky rays. Distinct pages, one ray a pixel, Mars-like:
+
+| Pixels | Standing height | 90 km up |
+|---|---|---|
+| 400 x 250 | 760 | 224 |
+| 800 x 500 | 2006 | 711 |
+| 3024 x 1890 (extrapolated along the same power law) | about 13,000 | about 6,500 |
+
+That would be 470 MB at 8 B a texel, so the reference must not be copied as it is. Three savings, estimated and not tested: read one level and blend by dither over frames (about 2 to 3 times fewer); one texel per two pixels with slope variance carrying the rest (about 2.6 times, from the power law above); shadow and sky rays read only pages two levels coarser (their share was not counted). Together they aim at 2000 to 3000 pages. At 8 pages a frame a cold start takes 4 to 6 seconds at 60 frames a second, so coarse parents must stand in meanwhile.
 
 **Dependencies on others:** clouds, weather, haze and aurora from `planet-atmospheres`; ring shadow and moons as lights from `rings-small-bodies`; star disc size and spectrum from `stars-close`.
 
@@ -176,7 +186,7 @@ Operations are counted from the reference code. A noise octave is about 150 (as 
 ## 10. Weakest points
 
 1. **Nothing was READ.** Every outside number is from search text or memory. First to check: the crater polynomials, the lunar soil numbers, the reflectance spectra, the wave spectrum constants.
-2. **Page demand at the ground is the main risk.** See the page counts below. The pool, the bake rate and the parent-reuse trick must be tried on the GPU first.
+2. **Page demand at the ground is the main risk.** Copied directly, the reference would need about 13,000 pages (section 8). The savings, the pool, the bake rate and the parent-reuse trick must be tried on the GPU first.
 3. **Earth from space.** Clouds are flat stand-ins; geometric albedo is less than half the measured one. The atmosphere job must replace them.
 4. **Land forms.** Rivers have no water balance, lakes do not fill, plates do not drift, coasts have no cliffs or deltas, forests are colour and not trees. Mars's volcanoes and rift are placed by hand in the maps, not drawn from a population.
 5. **One height per direction.** Rock sides are stretched (visible in `mars-down` at 2 m); no arches, caves or overhanging ice. A distance field in a node is the next addition if wanted.
