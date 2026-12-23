@@ -124,7 +124,30 @@ A trodden track drinks a tenth of what the wood beside it does. That alone puts 
 
 ## 6. Cost
 
-@@COST@@
+Everything here is COUNTED by our own code or DERIVED from those counts. **No timing on a graphics card exists.** A frame of 3024 x 1890 has 5.7 M pixels.
+
+**The march.** Reads are of one 128^3 noise block (RGBA, 8 MB at 8 bits); a sample also reads the light grid 3 times. Counts are means over all rays of the full-size pictures, sky and ground alike.
+
+| Scene | Clear steps a ray | Lit samples | Extra for fine shade | Noise reads a sample | Noise reads a ray, about |
+|---|---|---|---|---|---|
+| Rain on the moor | 0 | 38 | 9 | 19 | 890 |
+| Moor after rain | 6 | 15 | 7 | 18 | 400 |
+| Shelf cloud | 6 | 35 | 10 | 21 | 950 |
+| **Shelf cloud, cheap** | 6 | 13 | 0 | 17 to 21 | **250** |
+| Tornado under its storm | 0 | 100 | 14 | 21 | 2400 |
+| **Tornado, cheap** | 0 | 38 | 0 | 17 to 21 | **720** |
+| Dust wall | 22 | 10 | 9 | 16 | 300 |
+| Blizzard | 0 | 46 | 19 | 23 | 1500 |
+| Fog over a ridge | 4 | 108 | 9 | 12, and 16 height reads near the crest | 1400 |
+| Hurricane from orbit | 10 | 10 | 5 | 40 | 600 |
+
+With the plan's one marched ray for 16 pixels, that is **25 to 150 noise reads a pixel at the default and 16 to 45 at the cheap setting**; the shelf is 59 and 16. The dearest case, a storm filling the sky, is too much. The largest item is the seven octaves of noise in each sample, and the cure is to keep the broad ones in the cloud columns and read only the last two or three near the eye. That should bring a sample to 4 to 6 reads (an estimate, not tried).
+
+**Cheap setting** (`CHEAP=1`): steps 2.4 times longer, detail finer than 2.5 pixels dropped, no fine shade. Side by side in `compare-shelf.png` and `compare-tornado.png`. Mean difference 1.2 of 255 for the tornado and 5.3 for the shelf. It keeps the shapes, but **cloud edges are visibly grainier and the shelf is a little darker and flatter**. It looks right only once the last frame is reused to smooth it, which this reference does not do.
+
+**The ground.** At first hit: wet skin about 120 operations and 2 reads (hollow, height over water); pool level 1 read, ring tile 3, one mirror ray with a depth march of about 12 reads. Pools covered 4 to 64 % of the near patch here. In heavy rain on the moor that is about 6 reads a ground pixel, and 15 more where water stands.
+
+**Drops drawn one by one** at 1600 x 1000: 5000 to 82 000 in rain, 300 000 to 520 000 in snow. That is a reference: most are under a tenth of a pixel wide, and the march already holds their light. Keep the few thousand strongest.
 
 ## 7. What we must build
 
@@ -156,7 +179,9 @@ Small pictures of every round are in `rounds/` on the images branch; the first n
 | 2 | drainage in rings round the camera; storm cut off by its box; rain cells all alike and none above the cloud's foot; waterspout in a white void | heights were read from the camera's own mesh, now from the ground on a level grid; ends and tails for the storm; graupel aloft (found on the **radar** sheet, not by eye); clouds had been grown at the planet's pole, where east has no meaning |
 | 3 | hurricane hidden behind a flat sea, its shield a perfect disc; valley fog missing; lightning drowns the scene; dust soft as wool | round sea and round air; torn outflow; a zero divided by zero and a step of the wrong sign; light in true proportion to the stroke; ten times more dust at the head |
 | 4 | a grey ring near the horizon from orbit; ridge fog with a seam; hanging drops the size of plums; forest too dark to see its puddles | distances were capped at 1000 km; the crest is now a weighted mean; nothing hangs nearer than 0.75 m; the wood stands back from the track, as woods do |
-| 5, small then full size | glaze without light; drying rock without contrast; sand like paper; iron rain invisible in its own glow; blizzard still too even | low sun for ice; more pore space in weathered granite; ripples and grit; falling iron is cooler than the deep it falls into, so it stands dark; stronger gusts |
+| 5, small | glaze without light; drying rock without contrast; sand like paper; iron rain invisible in its own glow; blizzard still too even | low sun for ice; more pore space in weathered granite; ripples and grit; falling iron is cooler than the deep it falls into, so it stands dark; stronger gusts |
+
+| 6, full size | pools ended on a straight line; steps like stairs along the shore; a rainbow and three storms crashed the tracer; a line across the hurricane; hail made of glass; a pale band over the storm from the air | the wide and fine water patches are joined, and the shore is where the level meets the finer ground; rays without a direction are dropped; fine shade fades with distance instead of switching off; hail is milky; clear air behind weather was counted twice |
 
 It got worse twice. A first cure for the seam in the ridge fog buried the whole view and was taken back. A brighter flash made the storm front look like snow.
 
@@ -188,8 +213,11 @@ It got worse twice. A first cure for the seam in the ridge fog buried the whole 
 13. **Lightning's decay in cloud** is unchecked, and the ground is not lit by the stroke itself, only by the lit cloud.
 14. **Places with plants work in visible light only.** The band sheet covers the air.
 15. **Venus, Jupiter, iron and diamond** are studies of light in a volume, with no ground detail. Iron and diamond are THEORY; so is most of what Jupiter's picture shows below the cloud tops.
-16. **No clip from pebble to orbit.** One storm is shown from below, from an aircraft and from orbit as stills.
-17. Far grass in the meadow is noisy, and the tor's blocks are the ground job's own, still a little like masonry.
+16. **In the rain clip, light jumps between frames** as cloud shadows come and go: frames lie 37 seconds apart.
+17. **No clip from pebble to orbit.** One storm is shown from below, from an aircraft and from orbit as stills.
+18. **Snow with large flakes over a bright sky** (`sleet`, `pass-snow`) is too dense and even.
+19. The diamond picture is nearly empty: specks in a glow.
+20. Far grass in the meadow is noisy, and the tor's blocks are the ground job's own, still a little like masonry.
 
 **Next pass:** photographs; `planet-climate`'s maps in place of the stand-in; ice and snow as real thickness on twigs and stones; plants that bend; threads that grow with time; the band sheet for a whole place.
 
