@@ -39,6 +39,8 @@ States: none, first (recognisable), good (a geologist would name it), finished (
 
 **Not started:** dome dunes, megadunes, blowouts, desert pavement, mushroom rocks, inselbergs, tafoni; dust storms, dust devils; strike-slip valleys, pull-apart basins, wrinkle ridges, thrust sheets; scree, creep lobes, rock glaciers; melt sheets, shatter, double and oblique impacts; swirls, sublimation pits; polygon plains; dust and weathering colours; more joined landscapes.
 
+**Faults seen in the full-size pictures:** fold, rift and slide maps end at their edge, and the ground beyond shows straight streaks towards the horizon; skies over airless worlds are plain black, since stars are too faint at a daylight exposure; the salt pan's old crust is browner than intended; the nearest canyon walls look like curtains; the yardang prow in the ground view is a flat cut face.
+
 ## How the main pieces work
 
 **Blown sand** (`sand.ts`). Each step: (1) a lid is laid over the ground that falls at most 14 degrees behind a crest, standing for the still air there; (2) drag over the lid from a Fourier transform, stronger on rising ground and leading the crest a little (factors 3.2 and 1.4, PRIOR); (3) the flux chases its full value over a catch-up length; what it gains is dug, what it loses is laid down, never more than is there; (4) sand slides sideways and down the slope; (5) anything steeper than 33.5 degrees slips. Solved on 256 or 512 cells, then refined twice or once to 1024 cells of 2 m. Approximate: no change of the wind by height or by the air layer above, so the largest dunes are not limited by the air's depth as real ones are.
