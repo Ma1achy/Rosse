@@ -126,14 +126,14 @@ No rendering paper could be opened; this section is PRIOR but for the numbers ci
 
 | Feature | Shown |
 |---|---|
-| Ionised skin, then H2, then PAH, then CO, in that order | TARGET |
-| [S II] tight on the front, [O III] nearer the star | TARGET |
-| Thin H2 rim facing the star | TARGET |
-| PAH brightest at the edge and fading inward | TARGET |
-| Flat CO interior, HCO+ picking out dense gas | TARGET |
-| Dark cloud body in visible light with stars behind dimmed and reddened | TARGET |
-| Pillars and shadows pointing away from the star | TARGET |
-| Free-free light only outside the cloud | TARGET |
+| Ionised skin, then H2, then PAH, then CO, in that order | partly: skin first and CO last are clear; H2 and PAH overlap in projection |
+| [S II] tight on the front, [O III] nearer the star | yes |
+| Thin H2 rim facing the star | partly: brightest on the lit side, but broad, because the skin is seen through many folds |
+| PAH brightest at the edge and fading inward | yes |
+| Flat CO interior, HCO+ picking out dense gas | yes |
+| Dark cloud body in visible light with stars behind dimmed and reddened | yes |
+| Pillars and shadows pointing away from the star | yes, short ones |
+| Free-free light only outside the cloud | yes, with the skin in front of the cloud |
 | Dark ice bands on stars | not shown |
 | Shocked H2 bows | not shown |
 
@@ -189,6 +189,7 @@ The search extracts mention averages over samples of other galaxies. None is use
 - Nothing here is READ. Rates, line strengths and most rows of the ranking marked PRIOR rest on memory.
 - H2 pumping yields are good to a factor 2, HCO+ and OH shares to a factor 5 to 10.
 - The scene is a still, not a flow. Star columns are followed in planes. Hydrogen fronts are in balance, which real fronts with moving gas are not.
+- Four picture rounds, not five. Fine contour lines still show in the visible view, where the skin crosses the planes the volume is cut into. The near view is a crop, not a new render.
 - TiO depths are assumed, not taken from a line list.
 - Discs, tori, winds, ejecta, comets and planets have rules but no picture.
 - Rendering research was not possible: no paper on drawing molecules could be opened.

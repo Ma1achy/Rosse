@@ -20,7 +20,7 @@ def main():
     d.save(d.film(d.glare(one(I[..., F7], (1., .72, .45)) + sky(z, k[[F7] * 3], I, .02, 60))), f"{O}/edge-pah.png", "F770W: PAH bands at 6.2 to 8.6 um")
     d.save(d.film(radio(R)), f"{O}/edge-radio.png", "Radio: CO 1-0 red, HCO+ 1-0 green, free-free 10 GHz blue")
     x, y = 640, 380; d.save(np.repeat(np.repeat(d.film(d.glare(near(I)))[y:y + 338, x:x + 600], 2, 0), 2, 1), f"{O}/edge-near-crop.png", "Near view, pixels doubled: Paschen-alpha skin, then H2 and PAH, then the shielded cloud")
-    H, W = I.shape[:2]; q = lambda a: a[:H // 4 * 4, :W // 4 * 4].reshape(H // 4, 4, W // 4, 4, -1).mean((1, 3)); far = [d.film(d.glare(f, .1, .5)) for f in (q(visible(I)), q(near(I)), q(one(I[..., F7], (1., .72, .45))), q(radio(R)))]; d.save(np.concatenate([np.concatenate(far[:2], 1), np.concatenate(far[2:], 1)]), f"{O}/edge-far.png", "Far view: visible, near infrared, 7.7 um, radio")
+    H, W = I.shape[:2]; q = lambda a: a[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2, -1).mean((1, 3)); far = [d.film(d.glare(f, .1, .5)) for f in (q(visible(I)), q(near(I)), q(one(I[..., F7], (1., .72, .45))), q(radio(R)))]; d.save(np.concatenate([np.concatenate(far[:2], 1), np.concatenate(far[2:], 1)]), f"{O}/edge-far.png", "Far view: visible, near infrared, 7.7 um, radio")
 def check():
     z = np.load("out/exact.npz"); rows = []
     import sheets as sh
