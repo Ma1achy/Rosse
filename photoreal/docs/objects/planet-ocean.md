@@ -124,7 +124,7 @@ Paths under `photoreal/src/`. Costs are operation counts, not timings.
 | Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
 |---|---|---|---|---|---|---|---|---|
 | Wind maps | `planet-wind`, CPU | upload; globe and nested pages | record, seed, climate | globe 6 x 128² x 8 B = 0.8 MB; 3 pages of 256² x 8 B = 1.6 MB | CPU worker: some 30 systems and up to 64 noise reads a texel; refresh a page every few seconds | always | land heights | globe only / pages |
-| Spectrum tiles | none | compute passes for start values, time step, Fourier transform, mips | wind, fetch, depth, seed | 5 x 256² x 24 B x 1.33 = 10 MB; 512²: 42 MB | 5 bands x 4 transforms of 256²: about 105 M flops a frame | under some 50 km | wind | 4 bands at 256² / 5 at 512² |
+| Spectrum tiles | none | compute passes for start values, time step, Fourier transform, mips | wind, fetch, depth, seed | 5 x 512² x 24 B x 1.33 = 42 MB; 256²: 10 MB | 5 bands x 4 transforms of 512²: about 470 M flops a frame; 256²: 105 M | under some 50 km | wind | 5 at 256² / 5 at 512² |
 | Patch reading | none | WGSL function | tiles, wind | - | a band: 3 patches x 2 maps = 6 filtered reads; 5 bands: 30 reads a sample | wherever a band is wider than a pixel | tiles | patches on the two longest bands only, 18 reads / all |
 | Surface | the hard surface chosen in `planet-surfaces.md` | the sea as a height page near the camera that is redrawn each frame; the ray meets it like land | tiles, surf, bed | 3 pages of 512² x 8 B = 6 MB | 0.8 M texels x 30 reads = 24 M reads a frame | under some 5 km; beyond it a smooth sphere with slopes | surface pages | 256² pages / 512² |
 | Foam pages | none | one pass a frame on 3 nested pages that follow the camera; rebuild after a jump from 11 steps | tiles | 3 x 512² x 2 B = 1.6 MB | 0.8 M texels x 18 reads | under some 6 km, wind above 3.5 m/s | tiles | law as a mean only / pages |
@@ -135,9 +135,17 @@ Paths under `photoreal/src/`. Costs are operation counts, not timings.
 
 No second tree and no separate renderer. The only new thing on the surface is a page that is redrawn each frame.
 
-**One frame at 3024 x 1890, sea over 60 % of it** (3.4 M pixels, one sample each): 103 M filtered tile reads, 3.4 to 10 M dome reads, plus 24 M for the height pages, 15 M for foam and 105 M flops for the transforms. The biggest item is patch reading. Cuts, in order: patches on two bands only (minus 40 %); skip bands finer than a pixel (at 1 km only two are left); light at half rate beyond 2 km.
+**One frame at 3024 x 1890, sea over 60 % of it** (3.4 M pixels, one sample each): 103 M filtered tile reads, 3.4 to 10 M dome reads, plus 24 M for the height pages, 15 M for foam and 470 M flops for the transforms. The biggest item is patch reading. Cuts, in order: patches on two bands only (minus 40 %); skip bands finer than a pixel (at 1 km only two are left); light at half rate beyond 2 km.
 
-**Settings** (`--tier`): 0 reference: 512² tiles, up to six light samples along the pixel, three mirror nodes. 1 default: 256², three samples, coarser mesh. 2 cheap: four bands, one sample, one node. See `tiers.png`.
+**Settings** (`--tier`), breeze from a boat, `tiers.png`:
+
+| Setting | Tiles | Light samples a pixel, up to | Mirror nodes | Mesh points | Beside the reference |
+|---|---|---|---|---|---|
+| 0 reference | 512² | 6 | 3 | 1 | - |
+| 1 default | 512² | 3 | 3 | 0.4 | same waves; mean difference 0.3 of 255 after a 16 px blur, nothing to see even raised 30 times |
+| 2 cheap | 256² | 1 | 2 | 0.17 | other waves from the same spectrum; 4 % brighter, 6 % more contrast, less fine texture near the eye |
+
+The comparison is of stills. The clips show motion at the default setting only.
 
 **CPU cost here** (4 threads of a shared server, 1600 x 900 with 4 samples a pixel): waves 0.6 s, foam 1 s a step, mesh 12 s, light 28 s; wind pages 1.2 s.
 

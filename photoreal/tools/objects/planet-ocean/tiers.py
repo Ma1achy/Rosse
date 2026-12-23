@@ -1,4 +1,4 @@
-"""python3 tiers.py ref.png default.png cheap.png out.png   settings side by side, and the difference from the reference times 30 / 10 under them."""
+"""python3 tiers.py ref.png default.png cheap.png out.png   settings side by side; under them the difference from the reference after a 16 px blur, times 30. The cheap one has other waves from the same spectrum, so there only the statistics compare."""
 import sys, numpy as np
 from PIL import Image
 a = [np.asarray(Image.open(p).convert('RGB'), float) for p in sys.argv[1:4]]; h, w = a[0].shape[:2]; c = slice(h // 5, h // 5 + h // 2); x = slice(w // 4, w // 4 + w // 2)
