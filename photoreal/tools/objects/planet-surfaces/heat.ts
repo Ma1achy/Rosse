@@ -1,6 +1,7 @@
 // Temperature of ground: conduction in airless soil through the day, and cooling lava crust.
 import { SIGMA } from './materials.ts';
 import { clamp } from './core.ts';
+import { cool, skinT } from '../planet-lava/thermal.ts';
 
 /** Surface temperature through one day, after enough days to settle. Soil after Hayne et al. 2017 (values PRIOR except the 7 cm scale). */
 export function dayCurve(o: { flux: number; albedo: number; day: number; lat: number; H?: number; heat?: number; steps?: number; days?: number; n?: number }): Float64Array {
@@ -32,9 +33,10 @@ export function lookup(t: DayTable, lat: number, h: number): number {
   const n = t.T[0]!.length, x = ((h / (2 * Math.PI)) % 1 + 1) % 1 * n, j = Math.floor(x) % n, k = (j + 1) % n, f = x - Math.floor(x), v = (T: Float64Array) => T[j]! + (T[k]! - T[j]!) * f, w = (a - t.lat[i]!) / (t.lat[i + 1]! - t.lat[i]!);
   return v(t.T[i]!) * (1 - w) + v(t.T[i + 1]!) * w;
 }
-/** Lava skin temperature, K, a time after it was exposed. First second: contact cooling from eruption heat (ours);
- *  then 303 - 140 log10(hours) C (Hon et al. 1994, quoted); joined where they meet; never below the ground's own balance. */
-export function crustT(hours: number, T0: number, erupt = 1420): number {
-  const h = Math.max(hours, 1e-7), hon = 576 - 140 * Math.log10(h), radiative = erupt * (1 + h * 3600 / 1.2) ** -0.105;
-  const T = Math.min(hon, radiative, erupt); return (Math.max(T, 0) ** 4 + T0 ** 4) ** 0.25;
+/** Lava skin temperature, K, a time after it was exposed. First hour: solved conduction, melting heat, radiation and air (planet-lava/thermal.ts, 1443 K melt);
+ *  then 303 - 140 log10(hours) C (Hon et al. 1994, quoted); the two agree within 2 K at one hour. Never below the ground's own balance. */
+let fresh: ReturnType<typeof cool> | undefined;
+export function crustT(hours: number, T0: number, erupt = 1443): number {
+  const h = Math.max(hours, 1e-7), T = h < 1 ? skinT(fresh ??= cool(), h * 3600) * erupt / 1443 : 576 - 140 * Math.log10(h);
+  return (Math.max(T, 0) ** 4 + T0 ** 4) ** 0.25;
 }

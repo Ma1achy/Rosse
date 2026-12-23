@@ -23,6 +23,8 @@ function drive(s: LakeSpec, x: number, y: number, t: number, o: number[]): void 
 }
 const kink = (x: number, seed: number) => { const i = Math.floor(x), f = x - i; return mix(rnd(i, seed, 5), rnd(i + 1, seed, 5), f) - 0.5; };
 
+/** Places on the sinking shore that spatter: x, y, radius (m), period (s). */
+export function spatter(s: LakeSpec): number[][] { const half = s.size / 2, h = s.size / s.n; return [0, 1, 2, 3].map(i => { const a0 = rnd(s.seed, 1, 1) * 6.283 + 3.64 + (rnd(i, s.seed, 6) - 0.5) * 2.6; let r = half; while (shoreAt(s, Math.cos(a0) * r, Math.sin(a0) * r) < s.size * 0.012) r -= h; return [Math.cos(a0) * r, Math.sin(a0) * r, s.size * (0.012 + 0.02 * rnd(i, s.seed, 7)), 25 + 50 * rnd(i, s.seed, 8)]; }); }
 export function solveLake(s: LakeSpec, onShot: (k: number, m: LakeMap) => void): { steps: number; plates: number } {
   const n = s.n, h = s.size / n, N = n + 2, half = s.size / 2, own = new Int16Array(n * n).fill(-1), nxt = new Int16Array(n * n).fill(-1), shore = new Float32Array(n * n), plates: Plate[] = [], o = [0, 0]; let ranks = 0;
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) shore[j * n + i] = shoreAt(s, (i + 0.5) * h - half, (j + 0.5) * h - half);
@@ -37,7 +39,7 @@ export function solveLake(s: LakeSpec, onShot: (k: number, m: LakeMap) => void):
   const K = s.plates, cs = Array.from({ length: K }, (_, i) => { const a = i * 2.4, r = half * 0.85 * Math.sqrt((i + 0.5) / K); return [Math.cos(a) * r, Math.sin(a) * r, make(Math.cos(a) * r, Math.sin(a) * r)]; });
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = j * n + i; if (shore[q]! <= 0) continue; const x = (i + 0.5) * h - half, y = (j + 0.5) * h - half, wx = x + 0.09 * s.size * fbm(x, y, s.seed, s.size / 6, 4, 0.5, h), wy = y + 0.09 * s.size * fbm(x, y, s.seed + 50, s.size / 6, 4, 0.5, h); let b = 1e9, w = 0; for (const c of cs) { const d = (wx - c[0]!) ** 2 + (wy - c[1]!) ** 2; if (d < b) { b = d; w = c[2]!; } } own[q] = w; const p = plates[w]!, k = cellOf(p, x, y); p.birth[k] = -60 - 900 * rnd(w, s.seed, 3); p.seen[k] = 0; }
   const B = 16, nb = Math.ceil(n / B), lists: number[][] = Array.from({ length: nb * nb }, () => []), steps = Math.round(s.time / s.dt); let shot = 0;
-  const sites = [0, 1, 2, 3].map(i => { const a0 = rnd(s.seed, 1, 1) * 6.283 + 3.64 + (rnd(i, s.seed, 6) - 0.5) * 2.6; let r = half; while (shoreAt(s, Math.cos(a0) * r, Math.sin(a0) * r) < s.size * 0.012) r -= h; return [Math.cos(a0) * r, Math.sin(a0) * r, s.size * (0.012 + 0.02 * rnd(i, s.seed, 7)), 25 + 50 * rnd(i, s.seed, 8)]; });
+  const sites = spatter(s);
   for (let st = 1; st <= steps; st++) {
     const t = st * s.dt, turn = s.overturn && t > s.overturn.t ? (t - s.overturn.t) * s.overturn.speed - half : -1e9, tc = Math.cos(s.overturn?.dir ?? 0), ts = Math.sin(s.overturn?.dir ?? 0);
     for (const p of plates) { if (!p.alive) continue; if (st > 1 && p.area < 4) { p.alive = false; continue; } p.sx = p.sy = p.svx = p.svy = p.sw = p.sr = p.area = 0; }

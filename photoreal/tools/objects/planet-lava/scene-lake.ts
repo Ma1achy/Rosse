@@ -1,6 +1,6 @@
 // A lava lake in a terraced pit: from the rim, and close over the crust.
 import { type Cooling, type Glow, glow, skinT } from './thermal.ts';
-import { fbm, mix, n3, rnd, ridge, sat, smooth } from './fast.ts';
+import { fbm, mix, n3, rnd, ridge, sat, smooth, worley } from './fast.ts';
 import { type LakeMap, type LakeSpec, shoreAt } from './lake.ts';
 import { K, heatAt, relief } from './crust.ts';
 import { type Frame, type Grid, type Hit, type Lights, type View, type Vol, ground, irradiance, rows, setTop } from './trace.ts';
@@ -14,7 +14,7 @@ function profile(d: number, x: number, y: number): number {
   const lip = 3.2 * smooth(0, 1.4, d) * (1 + 0.35 * n3(x / 5, y / 5, 2)) - 1.6 * smooth(3, 12, d), bench = 2.5 * smooth(8, k1, w), w1 = 44 * smooth(k1 - 2, k1 + 9, w) + 7 * smooth(k1 - 14, k1, w), t1 = 4 * smooth(k1 + 10, k2, w), w2 = 70 * smooth(k2 - 1, k2 + 15, w) + 9 * smooth(k2 - 18, k2, w), top = -0.03 * Math.max(0, w - k2 - 30);
   let h = lip + bench + w1 + t1 + w2 + top; const steep = smooth(k1 - 3, k1 + 2, w) * smooth(k1 + 14, k1 + 8, w) + smooth(k2 - 3, k2 + 3, w) * smooth(k2 + 22, k2 + 14, w);
   // the walls are cut through old flows: ledges a few metres thick
-  const T = 5.2 + 1.5 * n3(x / 90, y / 90, 3), q = (h + 2.2 * n3(x / 30, y / 30, 6)) / T, f = q - Math.floor(q); h += steep * T * (smooth(0.12, 0.62, f) - f) * 0.85; return h;
+  const T = 6.5 + 2 * n3(x / 90, y / 90, 3), q = (h + 2.2 * n3(x / 30, y / 30, 6)) / T, f = q - Math.floor(q); h += steep * T * (smooth(0.35, 0.72, f) - f) * 1.1; return h;
 }
 export function bake(a: { spec: LakeSpec; g: Grid; outer: boolean }, j0: number, j1: number): void {
   const { g, spec } = a, c = g.size / g.n; for (let j = j0; j < j1; j++) for (let i = 0; i < g.n; i++) { const x = g.cx + (i + 0.5) * c - g.size / 2, y = g.cy + (j + 0.5) * c - g.size / 2, r = Math.hypot(x, y); let h: number;
@@ -49,8 +49,8 @@ export function strip(A: LakeArgs, j0: number, j1: number): void { rows(make(A),
 export function gas(a: { v: Vol; spec: LakeSpec; t: number; k: number }, k0: number, k1: number): void {
   const { v, spec } = a, R = spec.size * 0.42, wind = [0.55, 0.22]; for (let k = k0; k < k1; k++) for (let j = 0; j < v.ny; j++) for (let i = 0; i < v.nx; i++) {
     const x = v.x0 + (i + 0.5) * v.dx, y = v.y0 + (j + 0.5) * v.dx, z = v.z0 + (k + 0.5) * v.dz, h = z - LEVEL; if (h < 0) { v.rho[(k * v.ny + j) * v.nx + i] = 0; continue; } const lean = Math.max(0, h - 60) ** 1.25 * 0.22, X = x - wind[0]! * lean, Y = y - wind[1]! * lean, up = a.t * 5.5;
-    const wx = X + 26 * n3(X / 70, Y / 70, (h - up) / 80), wy = Y + 26 * n3(X / 70 + 9, Y / 70, (h - up) / 80), r = Math.hypot(wx, wy) / (R * (0.75 + h / 420)), core = Math.exp(-2.1 * r * r), n = fbm(wx, wy, (h - up) * 0.75, 62, 5, 0.56, v.dx), n2 = fbm(wx + 300, wy, (h - up) * 0.6, 150, 3, 0.5, v.dx);
-    v.rho[(k * v.ny + j) * v.nx + i] = a.k * (core * smooth(-0.28, 0.75, n + 0.7 * n2) ** 1.3 * smooth(0, 10, h) * (1 + 1.2 * Math.exp(-h / 40)) / (1 + h / 260) + 0.035 * Math.exp(-h / 110));
+    const wx = X + 26 * n3(X / 70, Y / 70, (h - up) / 80), wy = Y + 26 * n3(X / 70 + 9, Y / 70, (h - up) / 80), r = Math.hypot(wx, wy) / (R * (0.75 + h / 420)), core = Math.exp(-2.1 * r * r), n = (0.9 * fbm(wx, wy, (h - up) * 0.75, 62, 5, 0.6, v.dx) + 0.55 * (0.55 - worley(wx / 44, wy / 44, (h - up) / 58, 2))), n2 = fbm(wx + 300, wy, (h - up) * 0.6, 150, 3, 0.5, v.dx);
+    v.rho[(k * v.ny + j) * v.nx + i] = a.k * (core * 1.9 * smooth(-0.12, 0.62, n + 0.8 * n2) ** 1.5 * smooth(0, 10, h) * (1 + 1.2 * Math.exp(-h / 40)) / (1 + h / 260) + 0.035 * Math.exp(-h / 110));
   }
 }
 void skinT;

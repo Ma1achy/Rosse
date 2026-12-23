@@ -234,20 +234,20 @@ export class Patch {
         h += (1 - melt) * (ridges(p, 26000, 420 * rel, 0.85, texel, s + 100, 50) + fbm(p, 30, 0.22, 0.8, texel, s + 130, 0.01) + 6 * smooth(0, 0.35, lobe) * shown(700, texel));
         if (has > 0) { h += has * (1 - melt) * (ld < 1.03 ? 0 : 160 * ld ** -2.2 * smooth(6, 2, ld)); h = mix(h, m[F.h]! - 240, pool); melt = Math.max(melt, pool); }
         // crust in plates of three sizes; walls between plates are where the melt shows
-        let gap = 0, old = 0, wsum = 0, mean = 0;
+        let gap = 0, old = 0, wsum = 0, mean = 0, seam = 9;   // seams open unevenly along their length; crust beside one is young
         for (const [S, wd, sh] of [[2600, 0.03, 1], [240, 0.035, 0.75], [17, 0.045, 0.5]] as [number, number, number][]) {
           const v = shown(S * 0.35, texel), whole = 1.7 * wd * sh; mean = 1 - (1 - mean) * (1 - whole);
           if (v > 0) {
             const j = 0.17 * noise(p[0] / S * 1.4, p[1] / S * 1.4, p[2] / S * 1.4, s + 84) + 0.03 * noise(p[0] / S * 6, p[1] / S * 6, p[2] / S * 6, s + 83); cells(p[0] / S + j, p[1] / S - j, p[2] / S, s + 85 + (S | 0));
-            const open2 = ((cell.id >>> 4) & 255) / 255 < sh ? 1 : 0.15, x = cell.edge / (wd * open2 + 1e-6), soft = Math.max(0.35, texel / (S * wd));
-            const e = smooth(1 + soft, 1 - Math.min(soft, 0.9), x); gap = Math.max(gap, mix(whole, e, v)); old += v * (cell.id & 255) / 255; wsum += v;
+            const open2 = ((cell.id >>> 4) & 255) / 255 < sh ? 1 : 0.15, x = cell.edge / (wd * open2 * (0.3 + 1.5 * sat(0.5 + 0.7 * noise(p[0] / S * 1.9, p[1] / S * 1.9, p[2] / S * 1.9, s + 95))) + 1e-6), soft = Math.max(0.35, texel / (S * wd));
+            const e = smooth(1 + soft, 1 - Math.min(soft, 0.9), x); gap = Math.max(gap, mix(whole, e, v)); old += v * (cell.id & 255) / 255; wsum += v; if (v > 0.5) seam = Math.min(seam, x);
             h += melt * v * Math.min(1.2, S * 0.002) * (smooth(0, 3, x) - 0.6);
           } else gap = Math.max(gap, whole);
         }
         const active = Math.max(melt, smooth(0.55, 0.9, m[F.aux]!), 0.5 * mix(0.03, smooth(1.6, 2.0, flow) * smooth(0.1, 0.5, lobe), fv * shown(4e3, texel)));
         // Lakes too small to draw: a slice through the 3D cells holds 4/3 pi <r^3> of its area in lakes, r their radius in cells.
         const hidden = (1 - melt) * (1 - sv0) * chance * 4.18879 * 4.83e-4;
-        c[C.a] = T0; c[C.b] = gap * active + hidden * mean; c[C.c] = active > 0.02 ? mix(4.5, -0.6 + 2.2 * (wsum > 0 ? old / wsum : 0.5), smooth(0, 0.35, active)) : hidden > 0 ? 5.5 : 6; c[C.d] = smooth(0.3, 2.2, 1.1 * noise(p[0] / 1.5e6, p[1] / 1.5e6, p[2] / 1.5e6, s + 87) + 0.6 * fbm(p, 4e5, 1, 0.6, texel, s + 88, 2e4)); lost.v = Math.min(lost.v, 0.3); stone = 1 - melt; break;
+        c[C.a] = T0; c[C.b] = gap * active + hidden * mean; c[C.c] = active > 0.02 ? mix(4.5, Math.min(-0.6 + 2.2 * (wsum > 0 ? old / wsum : 0.5), -2.4 + 0.42 * seam), smooth(0, 0.35, active)) : hidden > 0 ? 5.5 : 6; c[C.d] = smooth(0.3, 2.2, 1.1 * noise(p[0] / 1.5e6, p[1] / 1.5e6, p[2] / 1.5e6, s + 87) + 0.6 * fbm(p, 4e5, 1, 0.6, texel, s + 88, 2e4)); lost.v = Math.min(lost.v, 0.3); stone = 1 - melt; break;
       }
       case 'ocean': c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; break;
     }
