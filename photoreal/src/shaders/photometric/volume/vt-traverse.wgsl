@@ -20,16 +20,19 @@ const VT_SLOT_MASK: u32 = 0xFFFFFu;
 const VT_FLAT: u32 = 0x400000u;
 const VT_RESIDENT: u32 = 0x800000u;
 const VT_EMPTY: u32 = 0x1000000u;
+const VT_BOUNDED: u32 = 0x4000000u;
+const VT_BOUND_FP: f32 = 0.5;
 const VT_NONE: u32 = 0xFFFFFFFFu;
 // Rows of vt_tables (volume/layout.ts).
-const VT_FRAME_ROWS: u32 = 8u;
+const VT_FRAME_ROWS: u32 = 12u;
 const VT_GAS_TABLE: i32 = 64;
+const VT_GAS_HI: u32 = 133u;    // first row of hydrogen per dust in a gas block (64 values)
 const VT_SYS_NEB: u32 = 16u;  // system row: smooth H II (log U, age yr), DIG (log U, age yr)
 const VT_SYS_GAS: u32 = 17u;  // first gas row
 const VT_SYS_COMP: u32 = 145u; // preimage components (VT_COMP_ROWS each, up to VT_MAX_COMP)
 const VT_COMP_ROWS_SYS: u32 = 6u;
 const VT_MAX_COMP: u32 = 4u;
-const VT_GAS_BLOCK: u32 = 133u; // rows of one gas layer's GasMapParams in vt_tables
+const VT_GAS_BLOCK: u32 = 149u; // rows of one gas layer's GasMapParams in vt_tables
 // vt_frame.epoch.w bits.
 const VT_FLAG_COUNT: u32 = 0x80000000u;  // count spans and samples (telemetry runs only)
 
@@ -88,9 +91,8 @@ struct NebFrame {
 }
 @group(1) @binding(5) var<uniform> vt_comp: array<vec4f, VT_COMP_ROWS>;
 @group(1) @binding(6) var<uniform> vt_frame: VtFrame;
-// Binding 7 (C0, sheet amplitudes) is fill-side only: the sampler reads the gas maps directly.
+// Bindings 7 (C0) and 9 (C2) are unused: the sampler reads the gas maps directly; C1 holds halo-only r16float.
 @group(1) @binding(8) var t_c1: texture_3d<f32>;
-@group(1) @binding(9) var t_c2: texture_3d<f32>;
 @group(1) @binding(10) var t_s0: texture_3d<f32>;
 @group(1) @binding(11) var t_s1: texture_3d<f32>;
 @group(1) @binding(12) var t_s2: texture_3d<f32>;

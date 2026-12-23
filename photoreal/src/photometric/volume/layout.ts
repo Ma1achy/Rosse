@@ -63,17 +63,13 @@ export const VtPrimKind = { CLOUD: 1, CAVITY: 2, HII: 3, CLUSTER: 4 } as const;
 /**
  * Float offsets of the VtPrim slots per kind (BRICKS 4.5). rows[c] sits at
  * 4 + 4c (xyz), params at 16, params2 at 20. Lengths are local units.
- * HII shell (nebular agent's hiiShell; the octree packs it):
- *   rows[0] r_in, r_out, -        rows[1] log U, age (yr), total 12+log O/H
- *   rows[2] n_e (cm^-3), T_e (K), gas 12+log O/H of the ionised gas
- *   params  j_rec in the shell (system j unit), Q (1e49 s^-1), -, -
+ * HII: params x its first row in vt_tables, y pc per local unit, z attach radius (local)
  * CLUSTER (compact association with H II):
  *   rows[0..2] principal axes divided by their Gaussian sigma
  *   params  1/(2 pi sx sy sz), catalogue SED index, -, -
  * Readers go through these names, never raw offsets.
  */
 export const VtPrimSlot = {
-  hii: { rIn: 4, rOut: 5, logU: 8, ageYr: 9, ohTotal: 10, ne: 12, te: 13, ohGas: 14, jRec: 16, q49: 17 },
   cluster: { axes: 4, norm: 16, sed: 17 },
 } as const;
 
@@ -84,9 +80,12 @@ export const VtPrimSlot = {
  *   1 single-scattering albedo per band xyz, w multiple-scattering factor f_ms
  *   2 HG asymmetry g per band xyz, w light groups in use
  *   3 dust IR: band emission per unit absorbed power at U = 1 xyz, w U slope (log-log)
- *   4..7 reserved
+ *   4..5 reserved; 6 x gas view (0 light, 1 columns, 2 dust and what fronts moved); 7 light kept, 0..1: stars, ionised regions, diffuse ionised gas, dust
+ *   8..11 band light per 1e6 Lsun r of the H II line groups (high-ion, hydrogen + continuum, low-ion) and young stars
  */
-export const VT_FRAME_ROWS = 8;
+export const VT_FRAME_ROWS = 12;
+/** Rows of one H II region (hii-march.wgsl), after the gas blocks. */
+export const VT_HII_ROWS = 7;
 /**
  * System block (VT_SYSTEM_ROWS rows from VtSystem.tables.x):
  *   0..7   DustFieldParams (dust-field.wgsl, 8 vec4)
@@ -103,13 +102,13 @@ export const VT_FRAME_ROWS = 8;
  *          canon_from_local (4 rows), info (x gas layer, y flags bit 0 primary, z absolute vt_tables row
  *          of the layer's gas block, w component count on component 0), geom (x canonical length per
  *          local length, y amplitude)
- * Gas blocks (VT_GAS_BLOCK_ROWS each, one per gas layer: that layer's GasMapParams) sit anywhere in
+ * Gas blocks (VT_GAS_BLOCK_ROWS each, one per gas layer: that layer's GasMapParams, then 64 values of hydrogen per dust) sit anywhere in
  * vt_tables (the host places them after the light rows); components name them by absolute row.
  */
 export const VT_SYSTEM_ROWS = 169;
 export const VT_MAX_COMP = 4;
 export const VT_COMP_ROWS_SYS = 6;
-export const VT_GAS_BLOCK_ROWS = 133;
+export const VT_GAS_BLOCK_ROWS = 149;
 export const VtSysRow = { field: 0, shear: 8, misc: 12, gas: 13, misc2: 14, halo: 15, neb: 16, gasRows: 17, comps: 145 } as const;
 export const VT_GAS_TABLE = 64;
 /** Light groups: 2 rows each from VtSystem.tables.y: (centre xyz local, r_soft), (L per frame band xyz, L_bol). */
