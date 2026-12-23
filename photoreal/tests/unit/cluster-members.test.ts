@@ -41,7 +41,8 @@ describe('young cluster members', () => {
   it('keeps the same cluster split at the same eye regardless of the previous view', () => {
     const g = generateProceduralSplats(SCENARIO_BY_ID.get('milky_way')!.params);
     const co = new Float32Array(44);
-    co[17] = 1000; co[21] = 1; co[23] = 3; co[25] = 1; co[27] = 1;
+    // Deep enough to see the galaxy's own clusters: they follow the census now, with none of 10^6 Msun.
+    co[17] = 1e5; co[21] = 1; co[23] = 3; co[25] = 1; co[27] = 1;
     const base = toUnifiedPinholeCamera({...defaultCamera(1280,800), orbitDistance: 100, zoom: 8});
     const [x,y,z,w] = base.flyQuat!, c = Math.cos(.002), n = Math.sin(.002);
     // Yaw a little about the camera's own up axis, keeping the eye fixed.
@@ -63,7 +64,7 @@ describe('young cluster members', () => {
     expect(warm.sources.map(s => s.lum1e6LsunR)).toEqual(exact.sources.map(s => s.lum1e6LsunR));
     expect(warm.activeCount).toBe(exact.activeCount);
     // A step beyond 1% of the range integrates a new column.
-    const moved = step(3);
+    const moved = step(1.5);
     warm.update(moved,7,detectionLimit(co,4),4.73,4,{co,area:1});
     const fresh = new ClusterFrame(g.splats, g.structureCtx);
     fresh.update(moved,7,detectionLimit(co,4),4.73,4,{co,area:1});
@@ -111,7 +112,7 @@ describe('young cluster members', () => {
     const cached = new ClusterFrame(g.splats, g.structureCtx);
     update(cached, 1e22);
     const cold = new ClusterFrame(g.splats, g.structureCtx);
-    expect(update(cold,410)).toEqual(update(cached,410));
+    expect(update(cold,900)).toEqual(update(cached,900));
     expect(cold.activeCount).toBe(cached.activeCount);
     const demand = cold['beams'].reduce((sum, value) => sum + value, 0);
     expect(demand).toBeGreaterThan(cold.members.capacity - cold.sources.length);

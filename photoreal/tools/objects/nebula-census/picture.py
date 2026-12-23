@@ -1,4 +1,4 @@
-"""Linear frames of render.cpp to pictures. python develop.py FRAME.f32 W H OUT.png lines|visible [EXPOSURE] [BIN]
+"""Linear frames of render.cpp to pictures. python picture.py FRAME.f32 W H OUT.png lines|visible [EXPOSURE] [BIN]
 Exposure, telescope glare from the true brightness, then a film curve that rolls off to white; no survey stretch.
 lines: [S II] red, H-alpha green, [O III] blue. visible: starlight plus all lines in their own colours."""
 import os, sys

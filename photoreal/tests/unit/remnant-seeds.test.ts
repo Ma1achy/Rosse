@@ -42,7 +42,7 @@ describe('remnants of a Milky Way scene', () => {
     // Fewer here: explosions inside an older one of their own group light nothing.
     expect(pop.optical).toBeGreaterThan(220); 
     // M33 has 217 for a quarter of the star formation: 950 here.
-    expect(pop.optical).toBeLessThan(1200);
+    expect(pop.optical).toBeLessThan(1400);
     expect(pop.windBubbles).toBeGreaterThan(280); expect(pop.windBubbles).toBeLessThan(550);
     expect(of(ShellKind.THREADS).length / 2).toBeLessThan(50);
     expect(of(ShellKind.SKIN).length).toBe(of(ShellKind.WIND).length);

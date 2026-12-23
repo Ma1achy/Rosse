@@ -2,7 +2,7 @@
 //   g++ -O3 -march=native -fopenmp -I tools/remnants -o render tools/objects/nebula-census/render.cpp
 //   ./render SCENE.bin OUT.f32 W H PX_PC X0 Y0 INCL [STEPS]     centre in pc in the disc; INCL degrees from face-on
 // 7 floats a pixel, per pc^2 of sky: H-alpha, [O III], [N II], [S II] (1e36 erg/s), starlight (Lsun) red, green, blue.
-// Each region: the front is found in 24 x 24 to 96 x 96 directions through the same gas the dust is drawn from (its photons
+// Each region: the front is found in 24 x 24 to 192 x 192 directions through the same gas the dust is drawn from (its photons
 // against the recombinations they meet, held by the census's mean radius), and its light adds up to the census's.
 #include "gas.h"
 #include <cstring>
@@ -28,7 +28,7 @@ static Mean column(float x, float y) {
 static float meanAt(const Mean& m, float z) { float a = (z - m.z0) / m.s2, b = (z - m.z0) / m.si; return 0.3989f * (m.h2 / m.s2 * std::exp(-.5f * a * a) + m.hi / m.si * std::exp(-.5f * b * b)); }
 static float field(V3 p, float fp) { return G.at(p.x / 1000.0, p.y / 1000.0, p.z / 1000.0, fp / 1000); }
 // A cloud's edge is pushed about by the same eddies as its gas: a smooth ball of the right mass would show as a disc.
-static float cloudAt(const V3& p, const V3& c, float R, float n) { V3 d = p - c; if (dot(d, d) > 5 * R * R) return 0; V3 k = p * (0.85f / R); d = d + V3{Gas::noise(k.x, k.y, k.z) + .5f * Gas::noise(2.3f * k.x, 2.3f * k.y, 2.3f * k.z), Gas::noise(k.y + 31, k.z, k.x) + .5f * Gas::noise(2.3f * k.y + 7, 2.3f * k.z, 2.3f * k.x), Gas::noise(k.z, k.x + 57, k.y)} * (1.1f * R); float q = dot(d, d) / (R * R); return q > 2.2f ? 0 : 1.6f * n * (std::exp(-2.6f * q) - 0.0033f); }
+static float cloudAt(const V3& p, const V3& c, float R, float n) { V3 d = p - c; if (dot(d, d) > 4.4f * R * R) return 0; V3 k = p * (0.85f / R); d = d + V3{Gas::noise(k.x, k.y, k.z) + .5f * Gas::noise(2.3f * k.x, 2.3f * k.y, 2.3f * k.z), Gas::noise(k.y + 31, k.z, k.x) + .5f * Gas::noise(2.3f * k.y + 7, 2.3f * k.z, 2.3f * k.x), Gas::noise(k.z, k.x + 57, k.y)} * (1.1f * R); float q = dot(d, d) / (R * R); return q > 2.2f ? 0 : 1.6f * n * (std::exp(-2.6f * q) - 0.0033f); }
 
 static V3 octDir(float u, float v) { float x = 2 * u - 1, y = 2 * v - 1, z = 1 - std::fabs(x) - std::fabs(y); if (z < 0) { float a = x; x = (1 - std::fabs(y)) * (a >= 0 ? 1 : -1); y = (1 - std::fabs(a)) * (y >= 0 ? 1 : -1); } return norm({x, y, z}); }
 static void octUv(V3 d, float& u, float& v) { float s = 1 / (std::fabs(d.x) + std::fabs(d.y) + std::fabs(d.z)), x = d.x * s, y = d.y * s; if (d.z < 0) { float a = x; x = (1 - std::fabs(y)) * (a >= 0 ? 1 : -1); y = (1 - std::fabs(a)) * (y >= 0 ? 1 : -1); } u = .5f * x + .5f; v = .5f * y + .5f; }
@@ -48,7 +48,7 @@ static float glow(const Region& r, float x, float clump, float open) {
 }
 static float clumps(V3 p, float fp) { return clampf(field(p, fp) / std::max(0.03f, field(p, 60)), 0.05f, 12); }
 static void shape(Region& r, float px) {
-  r.n = r.R > 40 * px ? 96 : r.R > 12 * px ? 56 : 24; int n = r.n; r.front.assign(n * n, 0); r.used.assign(n * n, 1); Mean m = column(r.at.x, r.at.y); const int K = 30; vector<float> col(n * n * K);
+  r.n = r.R > 120 * px ? 192 : r.R > 40 * px ? 96 : r.R > 12 * px ? 56 : 24; int n = r.n; r.front.assign(n * n, 0); r.used.assign(n * n, 1); Mean m = column(r.at.x, r.at.y); const int K = 30; vector<float> col(n * n * K);
   // ln n met on the way out, on a grid of radii 0.12 to 2.4 R.
   for (int q = 0; q < n * n; q++) { V3 d = octDir((q % n + .5f) / n, (q / n + .5f) / n);
     for (int k = 0; k < K; k++) { float x = REACH * (k + 1) / K * r.R; V3 p = r.at + d * x; col[q * K + k] = field(p, std::max(3.5f / n * x, 0.03f * r.R)) * (meanAt(m, p.z) + cloudAt(p, r.cloud, r.cpc, r.cn)); } }
@@ -84,12 +84,12 @@ int main(int c, char** v) {
       float ds = dz; for (auto& h : hit) { float t = dot(regs[h.first].at - o, ez); float d = z - t; if (std::fabs(d) < h.second) ds = std::min(ds, std::max(0.045f * regs[h.first].R, 0.7f * px)); else if (d > h.second) ds = std::min(ds, std::max(d - h.second, 0.05f * regs[h.first].R)); }
       for (int q : Q) { float t = dot(clouds[q].at - o, ez), d = std::fabs(z - t), R = 2 * clouds[q].R; ds = std::min(ds, d < R ? std::max(.2f * clouds[q].R, .8f * px) : std::max(d - R, .2f * clouds[q].R)); }
       float zm = z - .5f * ds; V3 p = o + ez * zm; if (inc > 0.05f) m = column(p.x, p.y); float mean = meanAt(m, p.z), own = 0; for (int q : Q) own += cloudAt(p, clouds[q].at, clouds[q].R, clouds[q].n);
-      float fp = std::max(px, 0.35f * ds), f = mean + own > 2e-3f ? field(p, fp) : 0, n = f * (0.55f * mean + own), keep = 1; double e[7] = {0};
+      float fp = std::max(px, 0.35f * ds), f = mean + own > 2e-3f ? field(p, fp) : 0, n = f * (0.55f * mean + own), keep = 1, wide = -1; double e[7] = {0};
       for (auto& h : hit) { Region& r = regs[h.first]; V3 d = p - r.at; float l = len(d); if (l > 3.2f * r.R) continue; float fr = mapAt(r.front, r.n, d * (1 / std::max(l, 1e-4f))), x = l / fr; if (x > 1.9f) continue;
         keep *= smooth(0.8f, 1.12f, x); if (x > 1 && x < 1.35f) n += 0.6f * f * (mean + own) * (1 - (x - 1) / .35f);   // swept wall
-        float g = glow(r, x, clampf(f / std::max(0.03f, field(p, 60)), 0.05f, 12), fr / r.R) * r.norm; if (g <= 0) continue;
+        if (wide < 0) wide = std::max(0.03f, field(p, 60)); if (f <= 0) continue; float g = glow(r, x, clampf(f / wide, 0.05f, 12), fr / r.R) * r.norm; if (g <= 0) continue;
         // Light left at this depth: the inner part shines in [O III], the rim in [N II] and [S II].
-        float s = clampf(1.12f - x * x * x * (0.8f + 0.4f * std::min(2.f, f / std::max(.03f, field(p, 60)))) , 0.03f, 1), hi = 1 / (1 + std::exp((r.edge - s) / .08f)), lo = std::exp(-s / (.18f * std::max(r.edge, .1f) / .35f)), hm = .08f * std::log((1 + std::exp((1 - r.edge) / .08f)) / (1 + std::exp(-r.edge / .08f))), w = .18f * std::max(r.edge, .1f) / .35f, lm = w * (1 - std::exp(-1 / w));
+        float s = clampf(1.12f - x * x * x * (0.8f + 0.4f * std::min(2.f, f / wide)) , 0.03f, 1), hi = 1 / (1 + std::exp((r.edge - s) / .08f)), lo = std::exp(-s / (.18f * std::max(r.edge, .1f) / .35f)), hm = .08f * std::log((1 + std::exp((1 - r.edge) / .08f)) / (1 + std::exp(-r.edge / .08f))), w = .18f * std::max(r.edge, .1f) / .35f, lm = w * (1 - std::exp(-1 / w));
         e[0] += g; e[1] += g * r.o3 * hi / std::max(hm, .02f); e[2] += g * r.n2 * lo / lm; e[3] += g * r.s2 * lo / lm; }
       n *= keep; float dt = n * KV * ds, sr = std::hypot(p.x, p.y), star = old * (1 - head[11]) * std::exp(-sr / rd) / std::pow(std::cosh((p.z - m.z0) / 300), 2), rb = std::hypot(sr, p.z * 1.4f), core = .17f * rd;
       star += head[11] * head[10] * .45f / (8 * 3.14159f * core * core * core * .7f) * std::exp(-rb / core);
