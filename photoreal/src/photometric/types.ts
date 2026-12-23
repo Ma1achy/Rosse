@@ -308,6 +308,10 @@ export interface ObsState {
   /** Luminosity distance D_L in Mpc (converts intrinsic L_r -> observed nMgy). */
   distanceMpc: number;
   redshiftZ: number;
+  /** The camera's own motion and one hole (observer/state.ts). Absent or all off: ordinary flying. */
+  observer?: import('./observer/state').ObserverState | null;
+  /** Frequency ratio g the band tables are compiled for (observer/passes.ts only). */
+  slide?: number;
   exposureScale: number;
   enableDust: boolean;
   /** 0 = canonical linear fg splat output; 1 = HDR display tonemap; 2 = linear full-scene Mode A readback. */

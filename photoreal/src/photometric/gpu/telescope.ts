@@ -82,6 +82,8 @@ export class TelescopePass {
   private readonly pyramidBrightGather: GPUComputePipeline;
   private readonly brightExtractLayout: GPUBindGroupLayout;
   private readonly brightExtractPipe: GPUComputePipeline;
+  private readonly makeBright: (variant: (code: string) => string) => GPUComputePipeline;
+  private brightVariantPipe?: GPUComputePipeline;
   private readonly brightExtractParams: GPUBuffer;
   private pyrSumsExactBuf?: GPUBuffer;
   private pyrEnvKBuf?: GPUBuffer;
@@ -232,14 +234,12 @@ export class TelescopePass {
       size: 48,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
-    const brightModule = device.createShaderModule({
-      code: resolveWgslModule('telescope-bright.wgsl', {
-        'telescope-bright.wgsl': brightShader,
-        'splat-types.wgsl': splatTypes,
-        'generated/abi.wgsl': abiWgsl,
-        'generated/constants.wgsl': constantsWgsl,
-        'scene-buffers.wgsl': records,
-      }),
+    const brightCode = resolveWgslModule('telescope-bright.wgsl', {
+      'telescope-bright.wgsl': brightShader,
+      'splat-types.wgsl': splatTypes,
+      'generated/abi.wgsl': abiWgsl,
+      'generated/constants.wgsl': constantsWgsl,
+      'scene-buffers.wgsl': records,
     });
     this.brightExtractLayout = device.createBindGroupLayout({
       entries: [
@@ -256,10 +256,11 @@ export class TelescopePass {
         { binding: 12, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'unfilterable-float' } },
       ],
     });
-    this.brightExtractPipe = pipeline({
+    this.makeBright = (variant) => pipeline({
       layout: device.createPipelineLayout({ bindGroupLayouts: [this.brightExtractLayout] }),
-      compute: { module: brightModule, entryPoint: 'extractBrightStars' },
+      compute: { module: device.createShaderModule({ code: variant(brightCode) }), entryPoint: 'extractBrightStars' },
     });
+    this.brightExtractPipe = this.makeBright(code => code);
     // Six storage buffers: scene, result, scratch, sums, roots and the bins.
     const entry = (binding: number, type: GPUBufferBindingType, hasDynamicOffset = false) =>
       ({ binding, visibility: GPUShaderStage.COMPUTE, buffer: { type, hasDynamicOffset } });
@@ -919,6 +920,8 @@ export class TelescopePass {
   encodeExtractBrightStars(
     enc: GPUCommandEncoder,
     args: {
+      /** Changes to the shader (observer/variants.ts brightVariant): each star brings its own opacities. */
+      variant?: (code: string) => string;
       obsBuf: GPUBuffer;
       projPrimsBuf: GPUBuffer;
       tileBoundsBuf: GPUBuffer;
@@ -949,7 +952,7 @@ export class TelescopePass {
       ],
     });
     const pass = enc.beginComputePass({ label: 'Telescope bright-star extract' });
-    pass.setPipeline(this.brightExtractPipe);
+    pass.setPipeline(args.variant ? this.brightVariantPipe ??= this.makeBright(args.variant) : this.brightExtractPipe);
     pass.setBindGroup(0, bg);
     pass.dispatchWorkgroups(Math.ceil(args.activeSlots / 64));
     pass.end();

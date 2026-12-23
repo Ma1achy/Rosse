@@ -147,7 +147,7 @@ export class VtHost {
     this.systems = buf('vt systems', 256 * 4, S | CD);
     this.nodes = buf('vt nodes', MAX_NODES * VT_NODE_WORDS * 4, S | CD | CS);
     this.prims = buf('vt prims', 96 * 4096, S | CD);
-    this.tables = buf('vt tables', 16 * (VT_FRAME_ROWS + 4 * (VT_SYSTEM_ROWS + VT_LIGHT_ROWS + VT_GAS_BLOCK_ROWS)), S | CD);
+    this.tables = buf('vt tables', 16 * (VT_FRAME_ROWS + 4 * (VT_SYSTEM_ROWS + VT_LIGHT_ROWS + VT_GAS_BLOCK_ROWS)), S | CD | CS);
     this.comp = buf('vt comp', 16 * VT_COMP_ROWS, U | CD);
     this.frame = buf('vt frame', VT_FRAME_BYTES, U | CD);
     this.stats = buf('vt stats', VT_STATS_BYTES, S | CD | CS);
@@ -407,6 +407,22 @@ export class VtHost {
       sc.pendingLight = [];
     }
     (globalThis as { __vtReady?: boolean }).__vtReady = this.settled;
+  }
+
+  /** Where the light groups' band flux lies in the tables: row first + 16 s + 2 g + 1 for group g of system s. */
+  get lightRows() { return this.scene && { buffer: this.tables, first: VT_FRAME_ROWS + VT_SYSTEM_ROWS * this.scene.content.length, systems: this.scene.content.length }; }
+
+  /** Rewrite the frozen groups' band flux from `radiation`, for spectra tabled at another wavelength (observer/passes.ts). */
+  encodeGroupFlux(enc: GPUCommandEncoder, radiation: GPUBuffer) {
+    const sc = this.scene;
+    if (!sc?.lightsFrozen) return;
+    const p = enc.beginComputePass({ label: 'vt light groups, slid' });
+    p.setPipeline(this.lightGroupsPipe);
+    p.setBindGroup(0, this.device.createBindGroup({ layout: this.lgLayout, entries: [
+      { binding: 12, resource: { buffer: radiation } }, { binding: 13, resource: { buffer: this.lgParams[1]! } },
+      { binding: 14, resource: { buffer: this.tables } }, { binding: 15, resource: { buffer: this.systems } }] }));
+    p.dispatchWorkgroups(sc.content.length);
+    p.end();
   }
 
   private upload(sc: VtScene) {

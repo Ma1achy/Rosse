@@ -225,8 +225,10 @@ export function channelGrainOptics(obs: ObsState, restUm: readonly [number, numb
  * scene, so colours never shift in flight. Flux, scale, neighbours and the
  * deep field keep the true redshift, as does every instrument.
  */
-export function bandRedshift(obs: Pick<ObsState, 'look' | 'showAtRest' | 'redshiftZ'>): number {
-  return obs.look && obs.showAtRest ? 0 : obs.redshiftZ;
+export function bandRedshift(obs: Pick<ObsState, 'look' | 'showAtRest' | 'redshiftZ' | 'slide'>): number {
+  const z = obs.look && obs.showAtRest ? 0 : obs.redshiftZ;
+  // Light a moving camera sees at frequency ratio g was sent at 1/g of the frequency: (1 + z) / g in wavelength.
+  return obs.slide === undefined ? z : (1 + z) / obs.slide - 1;
 }
 
 export function observedFluxScale(distanceMpc: number, redshiftZ: number): number {
@@ -307,12 +309,13 @@ function interpBandZ(
   bandId: string,
   redshiftZ: number,
   fspsOnly = false,
+  gridOnly = false,
 ): { sc: number[][]; sn: number[][]; dd: number[][]; dp: number[][]; kExt: number } {
   const band = bands.get(bandId);
   if (!band) throw new Error('Unknown filter ' + bandId);
   // Preserve native FSPS/DL07 integrations only for the same SVO release.
   const b = fspsOnly ? raw.bands[bandId] : nativeProfiles.get(band.svoFilterId);
-  if (!b || (!fspsOnly && b.detector_type !== band.response)) {
+  if (!b || gridOnly || (!fspsOnly && b.detector_type !== band.response)) {
     const grid = SED_TABLE.scrubber.wavelength_um;
     const w = new Float64Array(grid.length);
     let kExt = 0;
@@ -541,7 +544,7 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
       const tabs = mixTerms.map((term) => {
         const t =
           bands.has(term.bandId)
-            ? interpBandZ(term.bandId, bandRedshift(obs))
+            ? interpBandZ(term.bandId, bandRedshift(obs), false, obs.slide !== undefined)
             : scrubberBandTables(obs.bandWavelengthsUm[c] ?? 0.55, bandRedshift(obs));
         if (!term.nebularDeltaOnly) {
           kWeighted += term.weight * t.kExt;
@@ -586,7 +589,7 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
       const layer = stock && layerBasis(stock,c,SED_TABLE.scrubber.wavelength_um,bandRedshift(obs));
       const tab = layer ? integrateSed(layer.weights,attenuationKLambda(layer.restUm)) :
         obs.surveyPreset !== 'custom_lambda' && bands.has(bid)
-          ? interpBandZ(bid, bandRedshift(obs), fspsOnly)
+          ? interpBandZ(bid, bandRedshift(obs), fspsOnly, obs.slide !== undefined)
           : scrubberBandTables(lam, bandRedshift(obs));
       kExt[c] = tab.kExt;
 

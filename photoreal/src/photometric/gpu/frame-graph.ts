@@ -71,6 +71,7 @@ export interface FrameBindings {
     projPrimsBuf: GPUBuffer;
     tileBoundsBuf: GPUBuffer;
     autoExpStateBuf: GPUBuffer;
+    variant?: (code: string) => string;
   };
 }
 
