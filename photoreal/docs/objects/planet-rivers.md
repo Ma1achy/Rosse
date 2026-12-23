@@ -147,7 +147,7 @@ No second tree and no separate renderer. New on the frame: the river's height pa
 
 ## 7. Tests
 
-`cargo test --release` (16): flow carried through a hydraulic section; depth against flow; slowest ripple 0.23 m/s; weak gravity widens and slows; nearest place on a course; **a thin river keeps its water within 20 % at any pixel size and its line has no gap**; bends grow; distance to the planet's river has no step; Fourier there and back; volume kept by the flow map; slack behind stones; standing waves of the right length and only downstream; slopes of unit spread; ripples carried by the flow with no jump; falling water followed from the lip.
+`cargo test --release` (17, all pass): flow carried through a hydraulic section; depth against flow; slowest ripple 0.23 m/s; weak gravity widens and slows; nearest place on a course; **a thin river keeps its water within 20 % at any pixel size and its line has no gap**; bends grow; distance to the planet's river has no step; Fourier there and back; volume kept by the flow map; slack behind stones; standing waves of the right length and only downstream; slopes of unit spread; ripples carried by the flow with no jump; falling water followed from the lip; bubbles never darken any water.
 
 Not tested: the join of flow map and section outside it; the delta's sharing of water; foam amount against measurement (none found).
 
