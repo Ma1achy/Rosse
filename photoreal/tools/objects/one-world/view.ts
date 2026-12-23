@@ -9,6 +9,8 @@ import type { V3 } from './galaxy';
 import { cross, lookAt, writeShot, type Region, type Shot } from './shots';
 import { eastNorth, skyAt } from './site';
 
+/** Albedo of the home planet as a lit ball, at 30 to 80 and at 120 degrees of phase. Measured on this planet; a phase curve from its maps would replace it. */
+const HOME_PHASE: V3[] = [[0.219, 0.245, 0.312], [0.326, 0.376, 0.486]];
 export interface Camera { name: string; eye: FramePosition; /** In the body frame at time t. */ fwd: V3; up: V3; fov: number; t: number; size: [number, number]; spp?: number; sub?: number; mag?: number; clouds?: boolean; list?: boolean; psf?: number; fine?: number; ground?: boolean; night?: number; airglow?: number }
 export interface Kit { place: Place; tables: Float32Array; regions: Region[]; target: number; dir: string }
 export interface Disc { dir: V3; radius: number; rgb: V3; sun: V3; what: string }
@@ -29,7 +31,10 @@ export function discs(k: Kit, cam: Camera): Disc[] {
   put([0, 0, 0], s.radiusAu * M, d => { void d; const q = a0 * a0 / (Math.PI * s.radiusAu ** 2); return [q, q, q]; }, 'star');
   // radiance of a lit matt surface: albedo E / pi, with E falling as 1 / r^2 from the star
   for (const p of s.planets) if (p !== home) { const o = orbitAt(p.orbit, cam.t), e = (a0 / Math.hypot(...o)) ** 2; put(o, p.radius, () => p.tint.map(x => x * p.albedo * e / Math.PI) as V3, `planet ${p.index} ${p.kind}`); }
-  const near = cam.ground ?? true, hp = orbitAt(home.orbit, cam.t); if (!near) put(hp, home.radius, () => [0.29, 0.31, 0.37].map(x => x * 1.0 / Math.PI * 1.5) as V3, 'home planet');
+  const near = cam.ground ?? true, hp = orbitAt(home.orbit, cam.t); if (!near) {
+    // the light of the marched planet itself, at three phases, as the albedo of an evenly lit ball (hand.py): sea glint and air make it brighter from behind
+    const v = eye.map((x, i) => x - hp[i]!), ph = Math.acos(-(v[0]! * hp[0] + v[1]! * hp[1] + v[2]! * hp[2]) / Math.hypot(...v) / Math.hypot(...hp)) * 57.29578, x = Math.min(1, Math.max(0, (ph - 80) / 40));
+    put(hp, home.radius, () => HOME_PHASE[0]!.map((q, i) => (q + (HOME_PHASE[1]![i]! - q) * x) / Math.PI) as V3, 'home planet'); }
   const h = orbitAt(home.orbit, cam.t), m = orbitAt(s.moon.orbit, cam.t); put([h[0] + m[0], h[1] + m[1], h[2] + m[2]], s.moon.radius, () => [1.04, 1, 0.94].map(x => x * s.moon.albedo / Math.PI) as V3, 'moon');
   return out;
 }

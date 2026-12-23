@@ -85,9 +85,9 @@ Approximate or absent: mean light for dust scattering is a coarse table by radiu
 
 | | Asked | Found (DERIVED) |
 |---|---|---|
-| a | same ground from orbit, plane, standing | one height function. Height differs by less than 1.05 x texel. The summit (5.3 km, 13.8 km from the place) moves 605 m between the 390 m map the orbiter reads and the 49 m map, and under 150 m between that and 12 m texels. The first figure is about two cells and is visible to a careful eye: finer maps run the erosion law again |
-| b | nebula's direction and light | direction from the turning ground equals the galaxy's to 2e-9 rad. Its line light, summed over the picture and times distance squared: 0.506, 0.511, 0.518 at 600, 1250, 5000 pc; 77 % of what its photons give (the rest is cut by the map's outer window) |
-| c | nothing jumps | frame changes agree to 1e-9 of the distance; largest camera turn under 6 degrees a frame at 480 frames; stars move by their parallax only |
+| a | same ground from orbit, plane, standing | one height function. Height differs by less than 1.05 x texel. The summit (4.1 km high, 16 km from the place) stays within two cells of the map each texel size reads. At an earlier site it moved 605 m between the 390 m and the 49 m map, which a careful eye can see: finer maps run the erosion law again |
+| b | nebula's direction and light | direction from the turning ground equals the galaxy's to 2e-9 rad. Its line light, summed over the picture and times distance squared, stays the same with distance: 0.765, 0.753, 0.749 at 600, 1250, 5000 pc (an older region: 0.506, 0.511, 0.518). But that is only 31 % of what its photons give (77 % for the older one): 40 % goes in the clump factor `vt_ion_clumps`, whose mean is taken as one although the gas round this region is thin, the rest mostly where the map's own directions use fewer photons than its mean says |
+| c | nothing jumps | planet as ground against planet as disc at 299 radii: within 3 % in three bands at phases 30, 80, 120 (`hand.py`; a guessed albedo had been 1.9 times too bright); frame changes agree to 1e-9 of the distance; largest camera turn under 6 degrees a frame at 480 frames; stars move by their parallax only |
 | d | out and back | same height and all channels, to the bit |
 | e | 1 cm and 10 kpc in one frame | 1 cm held to 1e-8 m beside a point 1e4 pc away |
 
@@ -97,7 +97,8 @@ Approximate or absent: mean light for dust scattering is a coarse table by radiu
 2. `planet-surfaces/height.ts`: the first question about a place made land maps, whose noise counted into the roughness of that place (0.6 instead of 0.005). Fixed.
 3. `planet-surfaces/air.ts`: sky light tables never reached zero, so night cloud glowed blue at night exposure. Now bounded by measured twilight.
 4. `vt_hii_glow` and `hii-build.wgsl` read the dust field at galaxy coordinates after the merge with nested frames. Fixed.
-5. Plate edges in the first terrain made 2.5 km walls; `planet-land` has replaced them.
+5. A land-map seam still shows as a thin straight wall in the 10 km picture, lower left (`planet-land`).
+6. Plate edges in the first terrain made 2.5 km walls; `planet-land` has replaced them.
 
 Reported, not changed, because the change moves every cluster of every galaxy: `birthplace.ts` and `hii-gpu.ts` call `dustField` without the galaxy's rotation table, the march reads it with the table. At 4000 points the two fields differ by a median factor of 25, so clusters are born in, and regions carved from, clumps that are not where the march draws them. With the table, the twin and the shader agree (median 0.3 %, largest 1.1 %, `run.ts field`).
 
@@ -127,6 +128,7 @@ CPU time of this reference, 4 cores: sky at 800 x 500 rays 25 to 60 s; ground 16
 
 - The clouds are the old single shell, thinned round the site so that this night is clear; from orbit that shows.
 - Plants, water and weather near the ground are only those of `planet-surfaces`.
+- The clip is 640 x 400 with one ground ray a pixel; the exposure and a turn of the head do much of the work between orbit and stars.
 - Time stands still during the flight.
 - Real photographs could not be opened here, so the pictures were compared with memory only.
 - The nebula's light sits in a smooth core plus 24 stars per cluster; from inside the core is a visible ball.
