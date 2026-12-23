@@ -1,0 +1,16 @@
+# the same world with a great eruption two days old, and the veil of an older one
+world=ash
+airs=$W/airs
+weather=$W/c192
+fine=$W/c192/fine.f32
+landmap=$W/land1152.f32
+grains=$W/grains.f32
+pages=$W/home
+lon=85.60
+lat=31.87
+sea=1
+flat=0.0033528
+fieldname=ash
+skykey=earth
+volcano=128:4:4
+soil=0.64

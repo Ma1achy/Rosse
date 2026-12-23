@@ -1,0 +1,8 @@
+# a large moon with a trace of nitrogen air. THEORETICAL, haze after Pluto and Triton
+world=moon
+airs=$W/airs
+grains=$W/grains.f32
+pages=$W/moon
+clouds=0
+lon=-73.12
+lat=-0.017
