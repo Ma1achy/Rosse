@@ -4,10 +4,10 @@
 mkdir -p $W/clip $W/final; k=$1
 if [ $k = down ]; then # every frame from the same pages and the same grown clouds, from 25,000 km to 60 m above the sea: nothing is swapped, so nothing can pop
 $B draw --frames ${N:-144} --name down --lon -68.02 --lat 7.45 --alt .06 --fov 62 --pitch 12 --head 285 --el 42 --az 250 --grow 13:520:4.5 --pages 11000:3600,2400:2400,520:2000,115:2000:10,30:1200 --q .6 --w 1280 --h 800 --scale .75 --spp 2 --out $W/c192 --land $W/land4k.f32 --air $W/air_earth.bin 2> $W/down.log
-for f in $W/c192/down*.lin; do python3 develop.py $f $W/clip/$(basename $f .lin).png --px .06 --ev .15; done; ffmpeg -y -loglevel error -framerate 24 -i $W/clip/down%03d.png -c:v libx264 -crf 17 -pix_fmt yuv420p $W/final/down.mp4; exit; fi
+for f in $W/c192/down*.lin; do python3 develop.py $f $W/clip/$(basename $f .lin).png --px .06 --ev .15; done; ffmpeg -y -loglevel error -framerate ${FPS:-12} -i $W/clip/down%03d.png -c:v libx264 -crf 17 -pix_fmt yuv420p $W/final/down.mp4; exit; fi
 N=${N:-120}; i=${FROM:-0}; while [ $i -lt $N ]; do n=$(printf $k%03d $i); if [ ! -s $W/clip/$n.png ]; then case $k in
-grow) h=$(python3 -c "print(48.0+$i/$N/6)"); px=.052; ev=.2; a="--lon -68.02 --lat 7.45 --alt 1.0 --fov 40 --pitch 7 --head 285 --el 38 --az 190 --grow 13:720:5:10 --plain 0 --pages 260:900:90,42:1000:22 --sun 14:560:50:6:10,220:360:30:18:80 --hours $h --q .6 --w 1280 --h 720 --scale .75 --spp 2";;
+grow) h=$(python3 -c "print(48.0+$i/$N/6)"); px=.052; ev=.2; a="--lon -68.02 --lat 7.45 --alt 1.0 --fov 40 --pitch 7 --head 285 --el 38 --az 190 --grow 13:720:5:10 --plain 0 --pages 260:900:90,42:1000:22 --sun 14:560:50:6:10,220:360:30:18:80 --hours $h --q .6 --page .6 --w 1280 --h 720 --scale .75 --spp 2";;
 pour) r=$(python3 -c "print(1.6+1.35*$i/$N)"); px=.047; ev=.6; a="--relief $W/R2.f32:80.1:35.85:0:1 --fog sea=.62,u=8,v=-8,run=$r,eat=25,cold=5,cell=4,clock=$r --lon 80.12 --lat 35.80 --above .7 --fov 60 --pitch -14 --head 20 --el 12 --az 285 --pages 700:400:200 --sun 60:200:30:14 --cache $W/pg --q .6 --w 1280 --h 800 --scale .75 --spp 2";;
 esac
 THREADS=${THREADS:-4} $B draw $a --grain $((i + 1)) --out $W/c192 --land $W/land4k.f32 --air $W/air_earth.bin --name $n > $W/clip/$n.log 2>&1 && python3 develop.py $W/c192/$n.lin $W/clip/$n.png --px $px --ev $ev; rm -f $W/c192/$n.lin; fi; i=$((i + 1)); done
-ffmpeg -y -loglevel error -framerate 12 -i $W/clip/$k%03d.png -vf "minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1" -c:v libx264 -crf 17 -pix_fmt yuv420p $W/final/$k.mp4
+ffmpeg -y -loglevel error -framerate $(python3 -c "print($N/10)") -i $W/clip/$k%03d.png -vf "minterpolate=fps=24:mi_mode=mci:mc_mode=aobmc:vsbmc=1" -c:v libx264 -crf 17 -pix_fmt yuv420p $W/final/$k.mp4

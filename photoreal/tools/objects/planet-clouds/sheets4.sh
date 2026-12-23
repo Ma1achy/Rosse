@@ -14,7 +14,7 @@ r sea-fog .037 .5 $C --fog sea=.42,u=7,v=-7,run=3,eat=40,cold=5,cell=4 --lon 80.
 r ridge-fog .037 .6 $C --fog sea=.45,u=7,v=-7,run=3,eat=40,cold=5,cell=4 --lon 80.12 --lat 35.80 --above .7 --fov 60 --pitch -14 --head 20 --el 12 --az 285 --h 1000
 r storm-day .03 .3 --lon 97.27 --lat 8.72 --alt 0.4 --fov 64 --pitch 16 --head 0 --el 32 --az 235 --tower 26:440:33 --pages 400:1500:130,52:1900:34 --sun 45:450:56:17:34,380:420:36:18:130 --h 1000
 r plane .036 .1 --lon -68 --lat 7.5 --alt 9 --fov 60 --pitch -6 --head 285 --el 30 --az 200 --grow 28:700:4.5:30 --pages 500:1700:200,110:3600:80 --sun 34:680:40:8:30,110:560:40:14:80,500:400:36:18:200 --h 900
-r trade .036 .3 --lon -68.02 --lat 7.45 --alt .35 --fov 58 --pitch 9 --head 320 --el 38 --az 190 --grow 13:720:4:10 --pages 260:900:90,42:1500:22 --sun 16:480:40:6:10,220:360:30:18:80 --h 900
+r trade .036 .3 --lon -68.3 --lat 7.3 --alt .4 --fov 58 --pitch 11 --head 340 --el 38 --az 190 --grow 13:720:4:10 --pages 260:900:90,42:1500:22 --sun 16:480:40:6:10,220:360:30:18:80 --h 900
 r wave-clouds .035 .2 --relief $W/R3.f32:-77:25:.6:1 --wave 19:-4:.9 --lon -77.4 --lat 25.1 --above .6 --fov 60 --pitch 17 --head 285 --el 12 --az 225 --pages 700:1000:200,60:1500:30 --sun 60:500:40:16:20 --h 1000
 r wave-orbit .03 .2 --relief $W/R3.f32:-77:25:.6:1 --wave 19:-4:.9 --lon -77.3 --lat 22.4 --alt 260 --fov 40 --pitch -42 --head 6 --el 35 --az 230 --pages 700:1200:250,75:1800:277 --sun 75:700:40:16:277 --h 1000
 r low-orbit .031 .5 --lon -69.5 --lat 4 --alt 380 --fov 45 --pitch -31 --head 318 --el 8 --az 240 --pages 1900:2400:900,540:3600:440 --sun 540:900:40:18:440,1900:700:30:18:900 --h 1000
