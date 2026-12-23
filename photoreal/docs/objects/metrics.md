@@ -124,7 +124,7 @@ Ergosphere: Kerr on the equator 2.0 for every spin. Kerr–Newman 1.714, Kerr–
 
 ### 4.3 Hypothetical (say so in the interface)
 - **Bardeen** m(r) = r³/(r² + g²)^1.5, **Hayward** m(r) = r³/(r³ + 2g²). Horizons only for g ≤ 4/√27 = 0.770, in both (tested). The spinning versions come from a recipe, not from a theory.
-- **Kerr–Sen.** Same pictures as Kerr–Newman to the eye. Highly charged holes of this type are disfavoured for M87* (SECONDHAND [5]).
+- **Kerr–Sen.** Pictures close to Kerr–Newman of similar charge. Highly charged holes of this type are disfavoured for M87* (SECONDHAND [5]).
 - **Johannsen.** α₁₃ changes the shadow size, α₂₂ its shape, α₅₂ only the radial step, ε₃ only gas and redshift, not light (DERIVED from the form: it sits in the conformal factor). Needs α₁₃ > −r₊³ (SECONDHAND [3], and the same as asking F > 0).
 - **Johannsen–Psaltis.** g_tt and g_rr multiplied by 1 + h, h = ε₃ r/Σ². With no spin the light ring is at 3 − ε₃/18 (SECONDHAND [4], reproduced). For ε₃ ≠ 0 with spin the horizon may be open or missing, so rays are stopped at 1.01 r₊ of Kerr. One search summary says the innermost orbit does not move from 6 without spin; the tracer gives 5.989 at ε₃ = 0.05. **Unresolved.**
 - **KRZ.** Only a reduced form: Kerr exactly at zero, with δ₁ on N², δ₂, δ₃ on W, δ₄, δ₅ on B. A published note says the original paper's expression misses the Kerr limit (SECONDHAND [3]). Take the corrected one before trusting a parameter value.
