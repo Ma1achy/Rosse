@@ -9,7 +9,7 @@ import develop as D
 
 def widen(a, half):
     """Continue the outer gas sideways to `half` cells from the axis, by the rule that made it; the flow's own light fades over the outer fifth of the solved box."""
-    nz, ny, nx = a['rho'].shape; p = half - ny // 2; w = ((p, p), (p, p), (0, 0)); Y, Z = np.abs(np.arange(ny) + .5 - ny / 2) / (ny / 2), np.abs(np.arange(nz) + .5 - nz / 2) / (nz / 2); r = np.sqrt(Y[None, :]**2 + Z[:, None]**2); f = np.clip((1 - r) / .3, 0, 1)[..., None].astype(np.float32); f = f * f * (3 - 2 * f); e = a['env']; amb = scenes.envelope((nz, ny, nx), a['dx'], e['seed'], e['amb'], e['clump'], e['cav'], p); amb[p:p + nz, p:p + ny] += (a['rho'] - amb[p:p + nz, p:p + ny]) * f; q = (np.arange(2 * half) + .5) / half - 1; amb *= np.exp(-(np.sqrt(q[None, :]**2 + q[:, None]**2) / .72)**5)[..., None].astype(np.float32)  # the parent cloud ends: softly, before the box does
+    nz, ny, nx = a['rho'].shape; p = half - ny // 2; w = ((p, p), (p, p), (0, 0)); Y, Z = np.abs(np.arange(ny) + .5 - ny / 2) / (ny / 2), np.abs(np.arange(nz) + .5 - nz / 2) / (nz / 2); r = np.sqrt(Y[None, :]**2 + Z[:, None]**2); f = np.clip((1 - r) / .5, 0, 1)[..., None].astype(np.float32); f = f * f * (3 - 2 * f); e = a['env']; amb = scenes.envelope((nz, ny, nx), a['dx'], e['seed'], e['amb'], e['clump'], e['cav'], p); amb[p:p + nz, p:p + ny] += (a['rho'] - amb[p:p + nz, p:p + ny]) * f; q = (np.arange(2 * half) + .5) / half - 1; amb *= np.exp(-(np.sqrt(q[None, :]**2 + q[:, None]**2) / .72)**5)[..., None].astype(np.float32)  # the parent cloud ends: softly, before the box does
     return dict(light=np.pad(a['light'] * f, ((0, 0),) + w), rho=amb, tr=np.pad(a['tr'] * f, w), dx=a['dx'])
 
 
