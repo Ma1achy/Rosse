@@ -28,7 +28,7 @@ export function bake(a: { g: Grid; seed: number }, j0: number, j1: number): void
   const { g, seed } = a, c = g.size / g.n; for (let j = j0; j < j1; j++) for (let i = 0; i < g.n; i++) { const x = g.cx + (i + 0.5) * c - g.size / 2, y = g.cy + (j + 0.5) * c - g.size / 2, wx = x + 260 * fbm(x, y, seed, 2600, 5, 0.5, c), wy = y + 260 * fbm(x, y, seed + 9, 2600, 5, 0.5, c), r = Math.hypot(wx, wy), th = Math.atan2(wy, wx);
     const cone = 2350 * Math.exp(-((r / 3600) ** 1.02)), gul = smooth(250, 1500, r) * smooth(9000, 2500, r), rib = 1 - Math.abs(n3(Math.cos(th) * 5.5, Math.sin(th) * 5.5, r / 5200 + seed)) * 2.2, rib2 = 1 - Math.abs(n3(Math.cos(th) * 14, Math.sin(th) * 14, r / 2600 + seed)) * 2.2; let h = Math.min(cone, 2220 - 0.0 * r) + gul * (150 * rib + 65 * rib2) * (cone / 1500 + 0.12) + 38 * fbm(x, y, seed, 520, 7, 0.55, c) + 260 * Math.max(0, fbm(x, y, seed + 3, 11000, 7, 0.5, c)) * smooth(5000, 14000, r); h -= 190 * smooth(330, 120, r); g.h[j * g.n + i] = h; }
 }
-export interface AshArgs { key: string; gs: Grid[]; lights: Lights; vols: Vol[]; dome: Dome | null; night: number; cam: Pick<View, 'eye' | 'f' | 'r' | 'u' | 'tan'>; F: Frame; seed: number; haze?: { beta: number[]; H: number } }
+export interface AshArgs { key: string; gs: Grid[]; lights: Lights; vols: Vol[]; dome: Dome | null; night: number; cam: Pick<View, 'eye' | 'f' | 'r' | 'u' | 'tan'>; F: Frame; seed: number; haze?: { beta: number[]; H: number; air?: number[] } }
 const cache = new Map<string, View>(), E = new Float64Array(3);
 export function make(A: AshArgs): View {
   const old = cache.get(A.key); if (old) return old; setTop(2600); const { gs } = A, S = A.dome?.sun ?? [0, 0, 0], sd = A.dome?.dir ?? [0, 0, 1], am = A.dome?.amb ?? [2.2e-4, 2.2e-4, 2.2e-4];

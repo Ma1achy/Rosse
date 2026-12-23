@@ -7,7 +7,7 @@ import { type Dome, galaxy, skyAt } from './sky.ts';
 
 /** One flow: rough 0 ropy .. 1 rubbly; age in years; hot: seconds since the skin of its slowest parts formed (0 = cold flow). */
 export interface Flow { rough: number; age: number; hot: number }
-export interface LandArgs { key: string; land: Land; flows: Flow[]; qmax: number; cool: Cooling; glow: Glow; gs: Grid[]; lights: Lights; vols: Vol[]; dome: Dome | null; night: number; cam: Pick<View, 'eye' | 'f' | 'r' | 'u' | 'tan'>; F: Frame; seed: number; t: number; haze?: { beta: number[]; H: number }; red: number[]; toes?: number; pit?: Pit; shimmer?: { amp: number; size: number } }
+export interface LandArgs { key: string; land: Land; flows: Flow[]; qmax: number; cool: Cooling; glow: Glow; gs: Grid[]; lights: Lights; vols: Vol[]; dome: Dome | null; night: number; cam: Pick<View, 'eye' | 'f' | 'r' | 'u' | 'tan'>; F: Frame; seed: number; t: number; haze?: { beta: number[]; H: number; air?: number[] }; red: number[]; toes?: number; pit?: Pit; shimmer?: { amp: number; size: number } }
 /** A fallen-in tube roof: a shaft of radius r with the stream running past, depth m below the rim. dir: the way the stream runs. */
 export interface Pit { x: number; y: number; r: number; depth: number; dir: number[] }
 const pitIn = (p: Pit, x: number, y: number) => { const a = Math.atan2(y - p.y, x - p.x); return p.r * (1 + 0.16 * n3(Math.cos(a) * 1.2, Math.sin(a) * 1.2, 4) + 0.08 * n3(Math.cos(a) * 4, Math.sin(a) * 4, 6)) + 0.25 * n3(x / 0.7, y / 0.7, 1) + 0.09 * n3(x / 0.2, y / 0.2, 3) - Math.hypot(x - p.x, y - p.y); };

@@ -58,7 +58,7 @@ export interface View {
   W: number; H: number; eye: number[]; f: number[]; r: number[]; u: number[]; tan: number; gs: Grid[]; add: number; far: number; planetR: number;
   /** Height with fine detail for a footprint, m. */ height: (x: number, y: number, fp: number) => number;
   /** Outgoing light at a hit. */ shade: (h: Hit, out: Float32Array) => void;
-  sky: (d: number[], out: Float32Array) => void; vols: Vol[]; haze?: { beta: number[]; H: number }; volStep?: number; /** Hot air: bends rays by this many radians near the horizon line below `top` m. */ shimmer?: { amp: number; size: number };
+  sky: (d: number[], out: Float32Array) => void; vols: Vol[]; haze?: { beta: number[]; H: number; /** Light the air scatters toward us; default the sky at the horizon. For a low sun give the mean sky. */ air?: number[] }; volStep?: number; /** Hot air: bends rays by this many radians near the horizon line below `top` m. */ shimmer?: { amp: number; size: number };
 }
 export interface Frame { W: number; H: number; rgb: Float32Array; t: Float32Array; knots: Float32Array; kd: number }
 export const KN = 8;
@@ -94,7 +94,7 @@ export function rows(v: View, F: Frame, j0: number, j1: number, seed = 1): void 
     if (t < 1e8) {
       h.t = t; h.x = v.eye[0]! + X * t; h.y = v.eye[1]! + Y * t; h.fp = px * l * t; h.z = v.height(h.x, h.y, h.fp); const e = Math.max(h.fp * 0.6, 0.002), gx = (v.height(h.x + e, h.y, h.fp) - v.height(h.x - e, h.y, h.fp)) / (2 * e), gy = (v.height(h.x, h.y + e, h.fp) - v.height(h.x, h.y - e, h.fp)) / (2 * e), n = 1 / Math.sqrt(1 + gx * gx + gy * gy);
       h.nx = -gx * n; h.ny = -gy * n; h.nz = n; h.dx = X; h.dy = Y; h.dz = Z; h.r = rnd(i, j, seed + 3); v.shade(h, col);
-      if (v.haze) { d[2] = Math.max(0.015, Z); const s = Math.hypot(d[0]!, d[1]!, d[2]!); d[0]! /= s; d[1]! /= s; d[2]! /= s; bg.fill(0); v.sky(d, bg); d[2] = Z; const Hh = v.haze.H, zz = Z * t / Hh, path = t * Math.exp(-Math.max(0, v.eye[2]!) / Hh) * (Math.abs(zz) > 1e-4 ? (1 - Math.exp(-zz)) / zz : 1); for (let c = 0; c < 3; c++) { const T = Math.exp(-v.haze.beta[c]! * path); col[c] = col[c]! * T + bg[c]! * (1 - T); } }
+      if (v.haze) { d[2] = Math.max(0.015, Z); const s = Math.hypot(d[0]!, d[1]!, d[2]!); d[0]! /= s; d[1]! /= s; d[2]! /= s; bg.fill(0); if (v.haze.air) for (let c = 0; c < 3; c++) bg[c] = v.haze.air[c]!; else v.sky(d, bg); d[2] = Z; const Hh = v.haze.H, zz = Z * t / Hh, path = t * Math.exp(-Math.max(0, v.eye[2]!) / Hh) * (Math.abs(zz) > 1e-4 ? (1 - Math.exp(-zz)) / zz : 1); for (let c = 0; c < 3; c++) { const T = Math.exp(-v.haze.beta[c]! * path); col[c] = col[c]! * T + bg[c]! * (1 - T); } }
     } else v.sky(d, col);
     // gas in front, nearest box last so the blend order holds for separate boxes
     const kn = !(i & 3) && !(j & 3) && (i >> 2) < W4 && (j >> 2) < H4 ? ((j >> 2) * W4 + (i >> 2)) * KN : -1; if (kn >= 0) for (let k = 0; k < KN; k++) F.knots[kn + k] = 1;
