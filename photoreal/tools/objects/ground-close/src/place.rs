@@ -25,9 +25,10 @@ pub const SOLID: f32 = 6.0;
 #[derive(Default)] pub struct Strewn { pub all: Vec<Stone>, map: HashMap<(i32, i32, i32), Vec<u32>>, lev: Vec<i32> }
 impl Strewn {
     fn cell(d: f32) -> i32 { d.log2().ceil() as i32 }
-    pub fn add(&mut self, s: Stone) { let l = Self::cell(s.d); if !self.lev.contains(&l) { self.lev.push(l); self.lev.sort_by(|a, b| b.cmp(a)); } let w = 2f32.powi(l) * 1.2; let k = self.all.len() as u32; let r = s.d * 0.75; for j in ((s.p.1 - r) / w).floor() as i32..=((s.p.1 + r) / w).floor() as i32 { for i in ((s.p.0 - r) / w).floor() as i32..=((s.p.0 + r) / w).floor() as i32 { self.map.entry((l, i, j)).or_default().push(k); } } self.all.push(s); }
+    pub fn add(&mut self, s: Stone) { let l = Self::cell(s.d); if !self.lev.contains(&l) { self.lev.push(l); self.lev.sort_by(|a, b| b.cmp(a)); } let w = 2f32.powi(l) * 1.2; let k = self.all.len() as u32; let r = s.d * 1.45; for j in ((s.p.1 - r) / w).floor() as i32..=((s.p.1 + r) / w).floor() as i32 { for i in ((s.p.0 - r) / w).floor() as i32..=((s.p.0 + r) / w).floor() as i32 { self.map.entry((l, i, j)).or_default().push(k); } } self.all.push(s); }
     /// Pieces that may reach a point, none narrower than `dmin`.
     pub fn near(&self, x: f32, y: f32, dmin: f32, mut f: impl FnMut(&Stone)) { for &l in &self.lev { let w = 2f32.powi(l); if w < dmin { break; } let w = w * 1.2; if let Some(v) = self.map.get(&(l, (x / w).floor() as i32, (y / w).floor() as i32)) { for &k in v { f(&self.all[k as usize]); } } } }
+    pub fn near_ids(&self, x: f32, y: f32, dmin: f32, out: &mut Vec<u32>) { for &l in &self.lev { let w = 2f32.powi(l); if w < dmin { break; } let w = w * 1.2; if let Some(v) = self.map.get(&(l, (x / w).floor() as i32, (y / w).floor() as i32)) { out.extend_from_slice(v); } } }
     /// Top of the heap at a point: the ground or the highest piece over it.
     pub fn top(&self, x: f32, y: f32, z: f32, dmin: f32) -> f32 { let mut o = z; self.near(x, y, dmin, |s| { if let Some(t) = s.top(x, y) { o = o.max(t); } }); o }
 }
