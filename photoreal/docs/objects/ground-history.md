@@ -168,11 +168,66 @@ Order in every history: small hits, decay, heat, frost, run-off, spray and waves
 
 The last row is the weakest: snow patches grow brighter by a fifth when they go below a pixel.
 
-@@WORLDS@@
+**One sandstone, eight histories** (`rock-*`; computed on a slope of 0.6; wear in micron a year)
+
+| Case | g | Air, bar | T, K | Rain, m/yr | Rain / take-up | Wind / threshold | Main wear and its rate | Skin age, yr | What changed and why |
+|---|---|---|---|---|---|---|---|---|---|
+| temperate | 9.81 | 1 | 283 | 1.4 | 2 | 3.7 | frost 63 | 4.7e+3 | soil and turf outpace loss; frost opens joints; scree half grown over |
+| desert | 9.81 | 1 | 299 | 0.05 | 0.025 | 3.6 | rot 3.1 | 9.8e+4 | no soil; salt holes along weak beds; varnish; lag stones and sand ripples |
+| mountain | 9.81 | 1 | 272 | 1.6 | 5.1 | 3.7 | frost 7.6e+2 | 4.0e+2 | frost opens joints to 0.4 m; scree; snow in hollows |
+| coast | 9.81 | 1 | 284 | 0.8 | 1.1 | 3.7 | rot 14 | 2.2e+4 | waves cut a step near the water; spray holes; washed stones |
+| mars | 3.71 | 0.007 | 215 | 0 | 0 | 1.9 | wind 4.7 | 6.4e+4 | wet past left holes and rust; since then wind only: cut stones, grooves, dust, large ripples of dark sand |
+| airless | 1.62 | 0 | 250 | 0 | 0 | 0 | heat 0.091 | 3.3e+6 | daily heat flakes, broken soil with small bowls, no polish, no rust |
+| dense | 8.9 | 92 | 735 | 0 | 0 | 2.3 | wind 0.00028 | 5.0e+8 | almost no wear in 5e8 yr; beds stay sharp; thin sand |
+| locked | 11.5 | 1.4 | 271 | 0.35 | 7.7 | 6 | frost 1.2e+3 | 2.5e+2 | no day, so no heat cracks; always just below freezing, so frost works all year; snow stays |
+
+**Titan is not quartz sandstone.** `rock-titan` is the matching case: water ice as bedrock with the same bedding and seed, and soot-like organic sand. At 94 K the ice does not melt, dissolve or decay, frost cannot work (liquid methane stands just above its freezing point and swings by 1 K), and air is thick enough to stop small hits. So walls stay square and sand fills the low ground.
+
+**One basalt flow, eight pictures** (`flow-*`). A year: ropes, crust plates, glass, bubbles. Ten thousand years: dry, sand and dust in the hollows, stones loose; wet, thin red-brown soil and turf with rock at the crests. Ten million and a billion look nearly alike in each climate, and should: by then the skin is as old as wear allows, not as old as the flow. The wet one ends in deep red soil.
+
+**Two worlds nobody chose** (`made-*`, from `derive()`). Set: gravity, air, star, liquid, day, age.
+| | heavy | light |
+|---|---|---|
+| Set | 17.5 m/s2, 6 bar, 4300 K star at 0.62 of our light, water, 7e9 yr, day of 1.9 of ours, granite | 2.9 m/s2, 0.22 bar, 3300 K star at 1.05, brine, 9e8 yr, day of 6, basalt |
+| Came out | 273 K, just frozen: no rain today; wet past; winds 3.5 x threshold | 282 K, 0.76 m of rain a year but the air could take up 4.5; winds 4.3 x threshold |
+| Odd | The stones are planed by wind in very thick slow air, over old rounded, rusted granite that needs a warmer past. The world sits within a degree of thawing, so a small change of its star would remake it | A world with rain and no puddles: rain fails to wet the ground, salt eats the rock, and fines blow off. Iron stain under a red star makes everything ochre. Whether so small a world could keep its air for 9e8 yr was not checked |
+
+`derive` gives Earth back as 293 K, 9 K swing, 0.70 m/s gusts, 0.90 m rain, and Mars as 215 K, 36 K, 2.2 m/s, no rain (DERIVED, test).
+
+**The walk** (`walk-*`): one carved map of 15 km, one granite, one world. Ridge at 2168 m, dry river with a gravel bed, salt basin at 118 m, dunes behind it. Only height, rain behind the range, drainage, the closed basin and sand supply change. The largest change of any share in a test strip is 0.03 in 0.1 m.
+
 
 ## 6. Cost
 
-@@COST@@
+**On the CPU, in the background, per page** (one core, TypeScript, `cost.ts`)
+
+| Page | Total | Wear | Hits, routing | Sand | Conditions and history | Kept |
+|---|---|---|---|---|---|---|
+| 512 cells | 4.2 to 4.4 s | 3.0 to 3.2 | 0.2 | 0.5 | 0.5 | 1.7 MB: height 16 bit, 71 numbers of 8 bit at a quarter of the size. Cover at full size adds 0.26 |
+| 256 cells | 0.8 s | 0.5 | 0.04 | 0.1 | 0.1 | 0.42 MB |
+
+Maps are kept as 32-bit floats here; the packed sizes are arithmetic.
+
+**One ask of the ground**, at pixel sizes 1 mm / 1 cm / 10 cm / 1 m (DERIVED counts)
+
+| Ground | Noise | Cell searches | Stone searches |
+|---|---|---|---|
+| Mud | 46 / 39 / 20 / 20 | 3 / 3 / 1 / 1 | 13 / 6 / 0 / 0 |
+| Dune | 17 / 17 / 12 / 5 | 2 / 0 / 0 / 0 | 8 / 5 / 1 / 0 |
+| Scree and frost | 82 / 72 / 47 / 16 | 11 / 4 / 2 / 0 | 8 / 5 / 1 / 0 |
+| Rock face | 42 / 39 / 28 / 17 | 4 / 4 / 3 / 1 | 0 |
+| Airless | 16 / 13 / 8 / 5 | 9 / 7 / 3 / 0 | 9 / 5 / 1 / 0 |
+| Turf | 71 / 62 / 40 / 27 | 9 / 5 / 2 / 0 | 7 / 5 / 1 / 0 |
+
+A noise is about 25 operations, a cell search about 120, a stone search about 200 (counted from the code by hand). A cm-sized ask therefore takes some 1.5 to 3.5 thousand operations and 4 to 6 texture reads for the state.
+
+| Setting at 3024 x 1890 | Asks a pixel | Rough total a frame |
+|---|---|---|
+| Reference: colour and slope asked at every pixel | 5 (4 for slope) | 5.7 M pixels x 5 x 2.5 k = 71 G operations. Too much for 60 fps |
+| Default: slope from the tile where a cell is under a pixel; one ask for colour | 1 | 14 G, before new tile rows |
+| Cheap: colour kept in the tile too, asked again only under 2 m from the eye | about 0.1 | 1.5 to 3 G with tile rows |
+
+These are counts turned into sums, not timings. Only the reference was drawn. The default and cheap versions are proposals, **not built and not compared side by side**.
 
 ## 7. What we must build
 
@@ -194,7 +249,26 @@ Build order: pattern library with its test; state packing; `ground()` in WGSL ag
 
 ## 9. What still gives it away
 
-@@GIVE@@
+**In the pictures**
+1. Turf is a stand-in: short bumps, not blades. It is the first thing the eye rejects in the temperate view. `living-ground` owns it.
+2. Everything is a height. Walls cannot overhang, so there is no sea notch, no undercut base, no hollow you could sit in, though wind and waves should leave them.
+3. Some lips drip: thin vertical streaks where flat ground turns into a wall within one cell.
+4. The same body in every picture shows the same outline. That is the point of the proof, but not of a planet.
+5. Far slopes on the 15 m map are smooth between their gullies.
+6. Overcast light has no traced bounce and looks flat in hollows.
+7. River gravel lies as separate stones, not packed and tilted.
+8. The sea is speckled and has no surf.
+
+**In the causes: looks still set by hand**
+- *Constants without a source*: strength of drawn relief (roughness 1.1 cm, step 3 cm for unbroken joints), curl of mud edges, height of salt rims (5 cm), share of joints that stay shut (a third), ripple height, density of small pits, rope width (8.5 cm), snow cup size (0.42 m), terrace step (7.5 cm).
+- *Rates tied to one number each*: heat stress, spray holes, regolith power, lag growth, dust in 50 years.
+- *World records*: temperature swings, gusts and `wetPast` of the named worlds are typed in; only made worlds derive them.
+- *Rain of the walk* follows a hand-drawn rain shadow; `planet-clouds` should give it. Dunes there are laid by a wave pattern, not by sand flow.
+- *How much rock comes off* is capped (1.5 m near, 5 to 6 m far) so that the body stays one body.
+- *Snow line, plant cover, lichen* are smooth steps in warmth and dryness, not growth.
+- *Lichen colours* and mineral spectra are from memory.
+- *Bands in a rock* (thickness, tone, sloping laminae) are rock properties here; the wind or river that laid them is not modelled.
+- *Not modelled*: glaciers moving, landslides, soil layers, burrowing, fire, carbon dioxide frost, tides, chemistry in hot dense air.
 
 ## 10. Not opened, and downloads to ask for
 
