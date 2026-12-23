@@ -16,6 +16,7 @@ Design, sources and the record layout: `photoreal/docs/objects/discs-systems.md`
 | `transfer.py` | Monte Carlo temperature and scattering, ray march |
 | `lines.py` | carbon monoxide channels |
 | `belts.py` | debris belts and zodiacal dust |
+| `hh30.py` | lane width by wavelength against HH 30 |
 | `cost.py` | error against steps and table size |
 | `pic.py`, `sheets.py` | glare, exposure, picture sheets: `python sheets.py bands 0.4` |
 

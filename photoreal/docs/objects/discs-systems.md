@@ -197,6 +197,8 @@ A system with 8 planets and 20 moons is 2.6 kB. Surfaces and air take seeds from
 | Thin dust temperature against quadrature | within 4 % |
 | Slab formula for scattered millimetre light | 2 to 17 % low, worst at albedo 0.95 and depth 1 |
 
+**HH 30, the hardest test, is only half passed** (`hh30.py`). Separation of the two bright cups at 0.6, 1.6 and 4.4 um: measured 0.88, 0.57, 0.42 arcsec (READ in the notes); a disc of 100 Mearth, 130 au, 5 % small grains gives 1.14, 0.64, 0.30. Size and order are right, the change with wavelength is too steep, and our millimetre line is 0.10 against 0.22 arcsec thick. Two grain sizes are too few: real surfaces also hold grains of a few microns. **Add a third population (about 1-10 um, settled slightly)** before trusting colours beyond 2 um.
+
 **Two methods worth keeping**
 - *Scattered light as one lobe.* Store mean light J and flux H per cell. Treat them as a Henyey-Greenstein lobe of sharpness |H|/J; scattering it with parameter g gives exactly a lobe of sharpness g |H|/J. Always positive, light conserved, 4 numbers a cell. The usual J + 3 g H form goes negative and added up to 25 %.
 - *Read logs.* Columns and J fall exponentially into the disc. Interpolating their logarithms removes a 4-7 % error.
@@ -221,7 +223,7 @@ Counts are arithmetic operations, estimated from the formulas, **not timings**. 
 
 | Piece | In our code already | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest that looks right / better |
 |---|---|---|---|---|---|---|---|---|
-| 1. System record | stars from hashed cells with light and age (`camera-starfield.ts:1109`, `:1249`); hash (`volume/lattice.ts:65`) | the generator in TypeScript; star mass; the 64-bit key | cell address, star index | 2.6 kB a system | about 1e5 per system, on the CPU, once | within about 5 pc; stars alone beyond | star record (`cloud/stars-close`) | this generator / better M dwarfs |
+| 1. System record | stars from hashed cells with light and age (`camera-starfield.ts:1109`, `:1249`); hash (`volume/lattice.ts:62`) | the generator in TypeScript; star mass; the 64-bit key | cell address, star index | 2.6 kB a system | about 1e5 per system, on the CPU, once | within about 5 pc; stars alone beyond | star record (`cloud/stars-close`) | this generator / better M dwarfs |
 | 2. Birth of stars | `associationClock` starts at full assembly; weight 0 at age 0 (`star-clusters.ts:30`) | embedded phase, a birth time per star | cluster id | 0 | none per frame | all | | as in the notes, still the first gain |
 | 3. System and body frames | on `cloud/nested-frames`: `rosse-core/frames.ts` (universe > galaxy > system > body); **not on this branch** | create a system frame from a record | record | 200 B a frame | none | inside a system | | required |
 | 4. Orbits and phase | `stellarTimeMyr` only, in Myr (`types.ts:136`) | integer ticks; positions, secular terms on the CPU | record, ticks | 16 B a body | about 200 per body per frame, 20 N for slow terms | inside a system | 1, 3 | fixed ellipses / secular |
@@ -229,8 +231,8 @@ Counts are arithmetic operations, estimated from the formulas, **not timings**. 
 | 6. Disc primitive | 96 B primitives in the one tree (`volume/layout.ts:59`, `prims.ts:15`), kinds 1-4 (`layout.ts:62`); samples at primitives already (`vt-sample.wgsl:678`) | kind 5, "disc", pointing to 256 B in `vt_tables` | disc record | 96 + 256 B | density 150-400 a sample (25 per gap near the point) | disc over 1 px | 3 | no noise, 4 gaps / wakes, warp, texture |
 | 7. Sample placement | the sheet step limits to a share of layer height (`dust-volume-march.wgsl:444`) | the same rule for the disc's own flared height, taking over inside its bounds | 6 | 0 | 40 a step | over 1 px | 6 | setting 0.5, jittered: 34-44 samples / 0.25 |
 | 8. Starlight in the disc | light volume for the galaxy (`dust-volume-march.wgsl:154`), far too coarse here | table of log dust columns from the star | 6 | 128 x 64 x 2 at 16 bit = 32 kB; with warp or wakes x 64 azimuths = 2 MB | built once: 1.6e4 cells x 3 samples (1e6 with azimuth); 1 read a sample | over 3 px | 6 | round table plus a formula for the tilted shadow / full table |
-| 9. Scattered light | one factor for multiple scattering (`layout.ts:66`, row 1) | 30 x 20 x 4 table | 6, 8 | 5 kB a band set (4 channels x 3 bands, 16 bit = 14 kB unpacked) | 1 to 3 reads a sample. Building: light passes over 600 cells, 16 directions, 6 rounds: about 1e7, spread over frames | over 10 px | 8 | shared table by (optical depth, H/r, albedo) / own solve |
-| 10. Dust heat | dust glow in infrared from starlight in the galaxy (`layout.ts:67`, row 3) | closed-form temperature and the slab formula | 6 | 0 | 60 a sample | infrared and millimetre views | 6 | closed form / table from a Monte Carlo bake |
+| 9. Scattered light | one factor for multiple scattering (`layout.ts:80`) | 30 x 20 x 4 table | 6, 8 | 14 kB (4 channels x 3 bands, 16 bit) | 1 to 3 reads a sample. Building: light passes over 600 cells, 16 directions, 6 rounds: about 1e7, spread over frames | over 10 px | 8 | shared table by (optical depth, H/r, albedo) / own solve |
+| 10. Dust heat | dust glow in infrared from starlight in the galaxy (`layout.ts:82`) | closed-form temperature and the slab formula | 6 | 0 | 60 a sample | infrared and millimetre views | 6 | closed form / table from a Monte Carlo bake |
 | 11. Large grains as a sheet | none | one plane crossing when their height is under a pixel | 6 | 0 | 100 per px | millimetre views | 6 | sheet / march |
 | 12. Disc to point | stars fade by size | add the disc's band light to the star's point; take it from the star | 6, 9 | 12 B a star | 10 a star | under 1-3 px | 6 | constant share (10-20 %) by angle / table |
 | 13. Envelope and cavity | cavity primitive (`prims.ts:22`), not falling gas | 2D table of the infall shape | record | 64 x 64 at 16 bit = 8 kB, shared by all | 1 read + 30 a sample | Class 0-I within about 100 pc | 6-9 | table / same |
@@ -265,6 +267,7 @@ Counts are arithmetic operations, estimated from the formulas, **not timings**. 
   4. Gap, wake and crescent profiles are drawn shapes, not solved flow.
   5. Migration and mergers are smooth paths to a drawn end, not dynamics.
   6. The disc's cost is not measured on any GPU.
+  7. Edge-on lanes shrink too fast from visible to 4.4 um (HH 30, section 5).
 
 ## 8. Downloads to ask for
 

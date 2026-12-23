@@ -62,10 +62,10 @@ def approach():
                     gaps=[(13, 3.2, .45, .06), (32, 5.0, .55, .10), (52, 7, .22, .03), (74, 6, .8, .35), (91, 7, .75, .2)])
     S = Scene(F, 1.6, 4400, VIS); out = []; w, h = 1600, 900
     for name, eye, tgt, fov, q, sub in (
-            ('0.6 light years', (0, -36000, 14000), (0, 0, 0), 24, None, 'a bright star; its disc is 25 pixels wide and lost in the glare'),
-            ('8,000 au', (0, -7300, 3300), (0, 0, 0), 14, 93, 'the disc is a small oval in the glare'),
+            ('0.6 light years', (0, -36000, 14000), (0, 0, 0), 24, None, 'a bright star; its disc is a smudge 25 pixels wide'),
+            ('8,000 au', (0, -7300, 3300), (0, 0, 0), 14, 93, 'the lit upper face, the dark lane, and the far side glowing below it'),
             ('700 au', (150, -640, 235), (0, 0, 0), 48, 82, 'rings, the bright near side, the far wall of each gap'),
-            ('75 au from the star, 22 au above the disc', (20, -72, 22), (-6, 0, 2), 62, 72, 'looking across the 52 au gap to the star')):
+            ('75 au from the star, 22 au above the disc', (20, -72, 22), (-6, 0, 2), 62, 86, 'looking across the 52 au gap to the star')):
         c = Camera(eye, tgt, (0, 0, 1), fov, px(w), px(h)); I = light(S, c, VIS, seed=8, density=1.0, fine=0.2)
         clean = S.render(c, 0.5)[0] / white(VIS); mid = level(clean, q) if q else 6e-11
         out.append(label(develop(glare(I, share=0.03, knee=2.0), mid, 60), name, "visible light: " + sub))
@@ -116,11 +116,11 @@ def cradle():
 def gas():
     """Carbon monoxide channel maps and the velocity field."""
     F = disc_params(90, 75, 0.3, h100=9.5, flare=1.22, h_mm=0.1, r_mm=85, noise_amp=0.0, gaps=[(48, 7, .2, .04), (85, 9, .4, .1)])
-    S = Scene(F, 1.8, 4500, (1.65,)); c = view(47, 20000, 3.0, 1000, 700, az=0); v = np.arange(-4.2, 4.21, 0.3)
+    S = Scene(F, 1.8, 4500, (1.65,)); c = view(47, 20000, 3.0, 1000, 700, az=0); v = np.round(np.arange(-4.2, 4.21, 0.2), 6)
     I, cont = lines.cube(S, c, 1.2, v, turb=0.06); T = np.maximum(lines.kelvin(I) - lines.kelvin(cont)[..., None], 0); T = beam(T, 2.0 * Q)
-    out = [label(heat(T[..., k], 0, 90, 0.8), f'{v[k]:+.1f} km/s', 'CO 2-1, 0 to 90 K' if k == 6 else '') for k in (6, 8, 10, 12, 14, 18)]
+    out = [label(heat(T[..., k], 0, 90, 0.8), f'{v[k] + 0.0:+.1f} km/s' if v[k] else 'at rest', 'CO 2-1, 0 to 90 K' if k == 9 else '') for k in (9, 12, 15, 18, 21, 27)]
     m0 = T.sum(-1); m1 = (T * v).sum(-1) / np.maximum(m0, 1e-9); cm = matplotlib.colormaps['RdBu_r'](np.clip(m1 / 5 + 0.5, 0, 1))[..., :3]
-    out.append(label(heat(m0 * 0.3, 0, np.percentile(m0, 99.7) * 0.3, 0.8), 'All velocities added', 'the two CO surfaces and the cold midplane'))
+    out.append(label(heat(m0, 0, np.percentile(m0, 99.7), 0.8), 'All velocities added', 'the two CO surfaces and the cold midplane'))
     out.append(label(cm * np.clip(m0 / np.percentile(m0, 75), 0, 1)[..., None], 'Mean velocity', 'red recedes, blue approaches, +-2.5 km/s'))
     save(grid(out, 4), 'gas-in-motion.jpg')
 
@@ -142,10 +142,10 @@ def debris():
     shot('A needle: edge-on belt with a second, tilted plane', 'visible light, star masked; 20 Myr, 1.75 suns', [row(R0=105, WIDTH=70, TAU=2.2e-3, HR=.035, HALO=.35), row(R0=62, WIDTH=50, TAU=1.6e-3, HR=.03, INC=math.radians(6), NODE=0.0)], c, 8.7, 8000, VIS, 97, 0, (200 / (6000 * c.scale), '200 au'))
     shot('A narrow, off-centre ring', 'visible light, star masked; the planet inside gives it e = 0.12', [row(R0=135, WIDTH=16, TAU=2e-3, HR=.02, ECC=.12, PERI=2.4, HALO=.10, LUMP=.35)], view(65, 6000, 5.2, 1600, 900, az=30), 16, 8600, VIS, 86, 0, None)
     shot('Two belts and clumps held by a planet', 'visible light, star masked', [row(R0=90, WIDTH=22, TAU=1.5e-3, CLUMP=.7, CLN=2, CLPHI=.8, HR=.03), row(R0=14, WIDTH=6, TAU=2e-3, HALO=0, INNER=2)], view(35, 5000, 4.6, 1600, 900), 6, 7500, VIS, 86, 0, None)
-    # From a planet at 1 au in a dusty system, looking 60 degrees from the sun just after dusk: 30 times our own zodiacal cloud.
-    z = row(); z[:] = 0; z[belts.R0], z[belts.TAU], z[belts.KINDB], z[belts.INNER], z[belts.WIDTH] = 1.0, 2.5e-6, 1, .03, 1
-    a = math.radians(38); e = np.array([0, -1.0, 0.004]); c = Camera(e, e + np.array([math.sin(a), math.cos(a), 0.30]), (0, 0, 1), 75, px(1600), px(900))
-    shot('Zodiacal light from 1 au, 30 times our own dust', 'visible light; the star is 38 degrees left of centre, out of view', [z], c, 1.0, 5772, VIS, 90, 0, None, 25, 96, 1.0)
+    # From a planet at 1 au in a dusty system, looking 60 degrees from the sun just after dusk: 5 times our own zodiacal cloud.
+    z = row(); z[:] = 0; z[belts.R0], z[belts.TAU], z[belts.KINDB], z[belts.INNER], z[belts.WIDTH] = 1.0, 2.0e-7, 1, .03, 1
+    a = math.radians(38); e = np.array([0, -1.0, 0.004]); c = Camera(e, e + np.array([math.sin(a), math.cos(a), 0.30]), (0, 0, 1), 62, px(1600), px(900))
+    shot('Zodiacal light from 1 au, 5 times our own dust', 'visible light; the star is 38 degrees left of centre, out of view', [z], c, 1.0, 5772, VIS, 90, 0, None, 25, 96, 1.0)
     save(grid(out, 2), 'debris-discs.jpg')
 
 
@@ -176,16 +176,16 @@ def ages():
             F = from_record(s, 0.25); L = s.lum + s.accretion_lum; far = 9000 if d.envelope > 0.05 else 2000; fov = 17 if far == 2000 else 38
             c = view(55, far, fov, w, h, az=20); bar = 1000 if far == 9000 else 100; au = bar / (far * c.scale)
             S = Scene(F, L, s.teff, NIR, nf=1 if not d.spirals else 64, t_packets=80000, packets=900000); I = light(S, c, NIR, cover=0.0 if far == 2000 else 1.0, density=0.12)
-            out.append(label(develop(glare(I, share=0.01), level(I, 88), 45), t, f'near infrared; {d.dust:.0f} Earth masses of dust, light {L:.1f} suns', (au, f'{bar} au')))
+            out.append(label(develop(glare(I, share=0.01), level(I, 94), 45), t, f'near infrared; {d.dust:.0f} Earth masses of dust, light {L:.1f} suns', (au, f'{bar} au')))
             c = view(55, 2000, 11, w, h, az=20); M = Scene(F, L, s.teff, MM, scat=False, t_packets=80000); K = beam(kelvin(M.render(c)[0][..., 0], 1250), 1.6 * Q)
             out.append(label(heat(K, 0, np.percentile(K, 99.8)), t, f'1.25 mm, 0 to {np.percentile(K, 99.8):.0f} K', (50 / (2000 * c.scale), '50 au')))
         else:
             B = belts.rows(s, zodi=0.0); R = max(b.r for b in s.belts); dist = 25 * R; c = view(55, dist, 8.5, w, h, az=20)
             bar = 50; au = bar / (dist * c.scale); peak = max(b.tau for b in s.belts)
             I = belts.image(B, c, s.lum, s.teff, VIS, 64)[0] / white(VIS); mid = level(I, 85); I = I + sky(c, VIS, 5, density=0.06)
-            out.append(label(develop(glare(I, share=0.01), mid, 40), t, f'visible light, star masked; belt dims the star\'s light by {max(b.lum for b in s.belts):.0e}', (au, '50 au')))
-            J = belts.image(B, c, s.lum, s.teff, (1250.0,), 64)[0][..., 0]; K = beam(kelvin(J, 1250) * 1e6, 3 * Q); mx = np.percentile(K, 99.8)
-            out.append(label(heat(K, 0, mx), t, f'1.25 mm, 0 to {mx:.2g} millionths of a kelvin', (au, '50 au')))
+            out.append(label(develop(glare(I, share=0.01), mid, 40), t, f'visible light, star masked; the brightest belt catches {1e6 * max(b.lum for b in s.belts):.2g} millionths of the starlight', (au, '50 au')))
+            J = belts.image(B, c, s.lum, s.teff, (1250.0,), 64)[0][..., 0]; K = beam(kelvin(J, 1250) * 1e3, 3 * Q); mx = np.percentile(K, 99.8)
+            out.append(label(heat(K, 0, mx), t, f'1.25 mm, 0 to {mx:.2g} mK', (au, '50 au')))
         out.append(orbits_map(s, t, w, h))
     _parts('ages', out, 3, 5, 3, 'one-system-five-ages.jpg')
 

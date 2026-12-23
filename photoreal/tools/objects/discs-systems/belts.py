@@ -35,7 +35,7 @@ def opacity(B, x, y, z):
             continue
         q = math.exp(-0.5 * d * d) if d < 0 else math.exp(-0.5 * min(d, 60.0)**2) * (1 - b[HALO]) + b[HALO] * (R / a)**-2.5 * (1 - math.exp(-0.5 * d * d) * 1.0)
         # Drag brings a little dust inwards, at constant optical depth.
-        if d < 0: q = max(q, 0.012 * (R > b[INNER]))
+        if d < 0: q = max(q, 0.012 / (1 + (b[INNER] / R)**8) if b[INNER] > 0 else 0.012)
         h = b[HR] * R * (1 + 0.4 * max(R / a - 1, 0.0))
         e = abs(w / h) ; q *= math.exp(-0.5 * e**1.6)
         if q < 1e-9: continue
