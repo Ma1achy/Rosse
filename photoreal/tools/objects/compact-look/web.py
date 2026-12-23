@@ -80,8 +80,9 @@ def crab_points(seed=1):
     return _w[seed]
 
 
-def split(p, cam, big=2.6, kids=6, rounds=3, wmax=1.):
+def split(p, cam, big=2.6, kids=6, rounds=3, wmax=1., lens=(.025, .10)):
     """Near the camera a strand is seen to be a braid of finer ones: replace wide points by `kids` thinner ones on smooth paths round the old one. Light and dust are kept."""
+    if lens[0] > .03: z = (p[:, :3] - cam.eye) @ cam.f; p = p[(z > lens[0]) | (z < 0)]      # nothing is made of gas that will not be drawn
     for lv in range(rounds):
         limit = 1.75 * (.0024, .0008, .00027)[lv]; v = p[:, :3] - cam.eye; z = v @ cam.f; near = (p[:, 3] < wmax) & (p[:, 3] / np.maximum(z, 1e-3) / cam.pix > big) & (z > .015) & (np.abs(v @ cam.r) < z * cam.pix * cam.w * .62 + 6 * p[:, 3]) & (np.abs(v @ cam.u) < z * cam.pix * cam.h * .62 + 6 * p[:, 3])
         if not near.any(): break
@@ -99,7 +100,7 @@ def split(p, cam, big=2.6, kids=6, rounds=3, wmax=1.):
         for j in range(kids):      # threads leave and rejoin the braid (slow large wander), break into gaps, differ in width and light: gas, not wire
             q, f = fine_q[int(j % 6 > 3)]; c = q.copy(); fray = .85 + 1.1 * np.maximum(nz(q[:, :3] + 3.3 * j, .04 / w, 991 + j, 2), 0); c[:, :3] += nz3(q[:, :3] + 17.3 * j, .10 / w, 951 + j + 50 * lv, 3, .55) * (fray * q[:, 3])[:, None]; b = np.exp(1.25 * nz(q[:, :3] + 9.1 * j, .13 / w, 981 + j, 4, .66) - .62) * (1.9, 1.3, 1., .8, .6, .4)[j % 6] / kids; c[:, 3] *= (.24, .30, .34, .42, .60, .95)[j % 6]; c[:, 4:] *= (b * f)[:, None]; out.append(c)
         p = np.concatenate(out)
-    z = (p[:, :3] - cam.eye) @ cam.f; k = np.clip((z - .025) / .075, 0, 1); close = (z > 0) & (k < 1); p[close, 4:] *= (k * k * (3 - 2 * k))[close, None]      # gas that would touch the lens fades out before it gets there
+    z = (p[:, :3] - cam.eye) @ cam.f; k = np.clip((z - lens[0]) / (lens[1] - lens[0]), 0, 1); close = (z > 0) & (k < 1); p[close, 4:] *= (k * k * (3 - 2 * k))[close, None]      # gas that would touch the lens fades out before it gets there
     return p
 
 
@@ -132,9 +133,9 @@ def glow_scale():
     return _u['g']
 
 
-def crab_light(c, lines=1., dust=1., **k):
+def crab_light(c, lines=1., dust=1., lens=(.025, .10), **k):
     """cd/m2. Threads and glow together give the Crab's visible light: 1.3e36 erg/s, LINES of it in the threads."""
-    k = {**dict(torus=2.4, skin=.22), **k}; p = crab_points().copy(); tot = L_NEB * 1e-7 * KCD / (4 * np.pi) / (R_NEB / 100)**2; gs = glow_scale(); p[:, 4:7] *= LINES / (1 - LINES) * gs * lines; p[:, 7] *= DUST * dust * 1.0; p = split(p, c); return draw(c, glow_of(**k), p) * tot * (1 - LINES) / gs
+    k = {**dict(torus=2.4, skin=.22), **k}; p = crab_points().copy(); tot = L_NEB * 1e-7 * KCD / (4 * np.pi) / (R_NEB / 100)**2; gs = glow_scale(); p[:, 4:7] *= LINES / (1 - LINES) * gs * lines; p[:, 7] *= DUST * dust * 1.0; p = split(p, c, lens=lens); return draw(c, glow_of(**k), p) * tot * (1 - LINES) / gs
 
 
 def at(e, target=(0, 0, 0), fov=45., up=(0, 0, 1)): return Camera(np.asarray(e, float), target, fov, S2.W_, S2.W_ * 9 // 16, up)

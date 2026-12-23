@@ -13,7 +13,7 @@ def smoothpath(K, u):
 
 
 def frame(i, linear=False):
-    u = i / (N - 1); c = at(smoothpath(KEYS, u), smoothpath(LOOK, u), 46. + 14 * u); im = crab_light(c, t=i / 30 * .05) + background(c, .35) + star_image(c, I_PSR, np.linalg.norm(c.eye) * R_NEB / 100); stops = .6 - 1.1 * min(1., max(0., (u - .25) / .5))
+    u = i / (N - 1); c = at(smoothpath(KEYS, u), smoothpath(LOOK, u), 46. + 14 * u); im = crab_light(c, t=i / 30 * .05, lens=(.07, .26)) + background(c, .35) + star_image(c, I_PSR, np.linalg.norm(c.eye) * R_NEB / 100); stops = .6 - 1.1 * min(1., max(0., (u - .25) / .5))
     return show3(im, SB_NEB, stops, None, c)
 
 

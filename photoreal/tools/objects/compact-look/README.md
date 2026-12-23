@@ -12,6 +12,9 @@ Newest design and sources: `photoreal/docs/objects/compact-look-4.md` (fourth pa
 | `scenes3.py`, `redevelop3.py` | **third pass:** companions, thin discs with spiral waves, daylight print | see `compact-look-3.md` |
 | `star3.cpp`, `star3.py` | **third pass:** smooth neutron star with measured caps; magnetar fireball; thin columns | paths and shifts exact |
 | `web.cpp`, `web.py` | **third pass:** pulsar nebula and nova shell as webs of curves | light kept, depth order exact to a slice |
+| `flight4.py` | **fourth pass:** ten second flight into the nebula, and the check for flicker | |
+| `cost4.py` | **fourth pass:** error against cost for the star, disc, fireball, nebula and nova shell | |
+| `../stars-look/donor.h` | **fourth pass:** the one surface of a lobe-filling star and its stream, shared with the star job | relief and mottling are chosen |
 | `cost3.py` | default against cheap at 3024×1890 | |
 | `brightness.py` | where every strength comes from | closed formulas |
 | `clips2.py`, `compare.py`, `redevelop.py`, `old2.py` | clips, cost settings, developing again, first-pass bursts | |

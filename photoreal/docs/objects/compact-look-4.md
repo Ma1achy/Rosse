@@ -58,7 +58,9 @@ Follows without being put in: hot feet and cooler tops, a photosphere that moves
 
 **How pops were tested.** For smooth motion, the second difference between frames falls 16 times when the time step falls 4 times. A pop does not fall. Between steps of 1/50 and 1/200 of a frame the largest jump (99.9th percentile) in the gas falls from 2.1% to 0.17% of full scale (DERIVED), so nothing pops at that scale. Sharing each point between its two depth slices halves what is left (0.34% without).
 
-At full speed a near thread moves many pixels a frame. That strobes, because the film has no motion blur. FLIGHT_RESULT
+At full speed a near thread moves many pixels a frame. That strobes, because the film has no motion blur.
+
+**Frame by frame** over all 300 frames: no frame's second difference is more than 3% above the median of its neighbours, so nothing pops or flashes. My first cut passed the same test but looked wrong: a finger that nearly touched the lens broke into fog and round dots (`rounds4/flight-round-2-dots-at-the-lens.png`). The film now fades gas out between 0.26 and 0.07 of the nebula's radius from the lens. The stills use 0.10 to 0.025. A soft red blob still passes the centre near frames 205 to 235.
 
 ### Rounds
 
@@ -143,7 +145,7 @@ These curves leave out splitting. The full-size pictures split near strands free
 
 `tests/test_look4.py`, 13 tests: baked star equals the full one, repeated pictures are identical, heated side, spot cover, density without steps, heat leaking outward, feet hotter than tops, volume against noise, merging and sharing keep light, splitting does not pop, belt and caps.
 
-TEST_RESULT
+All pass: 13 new, 18 of the third pass, 22 of the second, 18 of the first and 22 of the star job.
 
 Two faults the tests caught in this pass, both fixed:
 - The new crust heating warmed every neutron star, not only the flaring one.
@@ -163,7 +165,7 @@ The nebula from far and from its edge were drawn again beside the old ones. Far:
 2. **Companion:** the relief is far larger than a dwarf's true granules. It stands for slow, large-scale flows and is a choice taken over from the star job. Very close, spots have soft edges and no threads. No flares or prominences.
 3. **Fireball:** nothing moves, and the loops are too neat, like combed hair. Loads are chosen. The edge on the crust is still strong. The outflow that beams the light is missing.
 4. **Nova shell:** colours are strong and split cleanly into red and green. Large bright knots saturate into white patches. Caps are weaker than the belt.
-5. **Nebula:** the X-ray ring now reads as smooth arcs, with few separate knots. The second jet is visible but faint. Some thick strands inside still look like tangled yarn.
+5. **Nebula:** in the film, gas nearer the lens than about a tenth of the nebula's radius is faded out, because it still broke into dots there. From close by, the shock ring's knots look like soft pale blocks. The X-ray ring now reads as smooth arcs, with few separate knots. The second jet is visible but faint. Some thick strands inside still look like tangled yarn.
 6. **Column:** its top still shows teeth where gas is loaded unevenly. The wall itself is almost evenly bright: the bubbles hardly show.
 7. **Disc from above:** short hairs at the finest size, and the outer waves are blurred.
 8. **Stream:** a little like cotton; it should stretch more as it speeds up.
