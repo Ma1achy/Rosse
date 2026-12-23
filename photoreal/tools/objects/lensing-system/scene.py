@@ -263,8 +263,8 @@ def interp_knot(A, B, t, o):
 
 @njit(**FM)
 def disc_march(KN, i0, i1, D, TT, a, Ecam, I, Tr, cnt, ns):
-    """Samples only where the disc is: knot intervals that touch |z| < 5H, ns samples through each
-    crossing spaced evenly in the height coordinate z/H."""
+    """Samples only where the disc is: knot intervals that touch |z| < 5H, about ns samples through
+    each crossing, spaced by height, radius and optical depth."""
     o = np.empty(5)
     lim = 5 * D[5]
     for i in range(i0, i1 - 1):
@@ -272,19 +272,28 @@ def disc_march(KN, i0, i1, D, TT, a, Ecam, I, Tr, cnt, ns):
         za, zb = A[5], B[5]
         if (za > lim and zb > lim) or (za < -lim and zb < -lim): continue
         if max(A[1], B[1]) < 1 / D[3] and min(A[1], B[1]) < 0.5 / D[3]: continue
+        # steps even in z/H, halved where one step would hide more than `tmax` optical depth
         dz = abs(zb - za) / D[5]
-        n = int(min(max(math.ceil(dz * ns / 10), 2), 64))
-        h = (B[0] - A[0]) / n
-        for k in range(n):
-            interp_knot(A, B, (k + 0.5) / n, o)
+        lr = abs(math.log(max(B[1], 1e-4) / max(A[1], 1e-4)))   # and never far in radius (grazing views)
+        n = int(min(max(math.ceil(dz * ns / 10), math.ceil(lr * ns / 2), 1), 64))
+        tmax = 6.0 / ns
+        H = B[0] - A[0]; t = 0.0; dt = 1.0 / n; back = 0
+        while t < 1 - 1e-9:
+            st = min(dt, 1 - t)
+            interp_knot(A, B, t + 0.5 * st, o)
             r = 1 / max(o[0], 1e-9)
             nn = math.sqrt(o[1] ** 2 + o[2] ** 2 + o[3] ** 2)
             ph = math.atan2(o[2], o[1]) + o[4]
             al, s0, s1, s2, nu = disc_local(D, TT, r, o[3] / nn, ph, A[11], Ecam)
             cnt[1] += 1
-            if al <= 0: continue
             S = r * r + a * a * o[3] ** 2
-            x = al * nu / Ecam * S * h             # opacity x length in the gas frame
+            x = al * nu / Ecam * S * H * st        # opacity x length in the gas frame
+            if x > tmax and st > 1.0 / (n * 256) and back < 8:
+                dt = st * max(min(0.7 * tmax / x, 0.5), 0.1); back += 1; continue
+            back = 0
+            t += st
+            dt = 1.0 / n if x <= 0 else min(st * min(0.7 * tmax / x, 2.0), 1.0 / n)
+            if al <= 0: continue
             e = math.exp(-x)
             for b in range(3):
                 I[b] += Tr[b] * (1 - e) * (s0 if b == 0 else (s1 if b == 1 else s2))

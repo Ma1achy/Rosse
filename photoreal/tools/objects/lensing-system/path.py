@@ -5,7 +5,7 @@ stored as dense knots. Rules, in order along the ray:
 
   hole, closest approach > b_s : one bend. The closed first-order curve of a ray that
         starts anywhere (even past the hole) has asymptote exactly: turn by
-        (2m/b)(1 + S/r0) + second order, at distance b^2/(r0 + S) ahead,
+        (2m/b)(1 + S/r0) + second order, placed exactly r0 ahead of the present point,
         with S = distance to closest approach, r0 = present distance. S < 0 is allowed.
   hole, closer than b_s (or camera inside Rs) : first-order curve to the sphere, metric integrator inside, and after leaving
         the rule above again with S < 0. The bend is therefore split along the ray, never added twice.
@@ -25,6 +25,7 @@ FM = dict(cache=True, fastmath={'contract', 'arcp', 'nsz', 'reassoc'})
 
 # lens rows: 0-2 position, 3 m, 4 strong radius (length), 5-7 spin vector (a/m, along axis),
 #            8 kind (0 hole, 1 extended), 9 q, 10 first term, 11 end term, 12-14 long axis on sky,
+#            (16 for an extended lens: cluster plane id, members with one id are summed at one point)
 #            15 group (holes with the same group >= 0 share one medium sphere), 16 group radius,
 #            17-19 group centre, 20 core size used for the partial bend (extended) or, for a hole,
 #            the closest approach below which a ray from outside is integrated (default Rs/4)
@@ -52,9 +53,9 @@ class Lenses:
         self.rows, self.terms, self.n = [], [np.zeros((0, 2))], 0
     def add(self, row):
         self.rows.append(np.asarray(row, float)); return self
-    def extended(self, pos, terms, q=1.0, axis=(1, 0, 0), core=None):
+    def extended(self, pos, terms, q=1.0, axis=(1, 0, 0), core=None, plane=0):
         r = np.zeros(NL); r[:3] = pos; r[8] = 1; r[9] = min(q, 0.99999)
-        r[10], r[11] = self.n, self.n + len(terms); r[12:15] = axis; r[15] = -1
+        r[10], r[11] = self.n, self.n + len(terms); r[12:15] = axis; r[15] = -1; r[16] = plane
         r[3] = (np.pi * q * terms[:, 0] / terms[:, 1]).sum()
         w = terms[:, 0] / terms[:, 1]
         r[20] = core if core is not None else abs((w * terms[:, 1]).sum() / w.sum())
@@ -89,7 +90,7 @@ def bend_rule(m, spin, c, x, d):
     r = c - x
     S = r[0] * d[0] + r[1] * d[1] + r[2] * d[2]
     p = r - S * d                                  # from ray to hole at closest approach
-    b2 = p[0] ** 2 + p[1] ** 2 + p[2] ** 2
+    b2 = max(p[0] ** 2 + p[1] ** 2 + p[2] ** 2, 1e-300)
     b = math.sqrt(b2)
     r0 = math.sqrt(b2 + S * S)
     f = 1 + S / r0 if S > 0 else b2 / (r0 * (r0 - S))
@@ -102,8 +103,7 @@ def bend_rule(m, spin, c, x, d):
         wp = (w[0] * p[0] + w[1] * p[1] + w[2] * p[2]) / b2
         g = 2 * f * m * m / b2
         for i in range(3): k[i] -= g * (w[i] - 2 * wp * p[i])
-    s = b2 / (r0 + S) if S > 0 else r0 - S
-    return k, s, S, b
+    return k, r0, S, b                             # the asymptotes meet exactly r0 ahead
 
 
 @njit(**FM)
@@ -182,8 +182,19 @@ def trace(x, d, L, T, V, KN, opt):
             py = u[0] * e2[0] + u[1] * e2[1] + u[2] * e2[2]
             ax, ay = cse_bend(px, py, L[bi, 9], T, int(L[bi, 10]), int(L[bi, 11]))
             f = 0.5 * (1 + S / math.sqrt(S * S + px * px + py * py + L[bi, 20] ** 2))
+            dd = -e1 * (ax * f) - e2 * (ay * f); done[bi] = 1
+            if L[bi, 16] > 0:                       # members of one cluster: same plane, same point
+                for i in range(L.shape[0]):
+                    if done[i] or L[i, 8] != 1 or L[i, 16] != L[bi, 16]: continue
+                    e1 = L[i, 12:15]; e2 = np.cross(d, e1)
+                    u = y - L[i, :3]
+                    px = u[0] * e1[0] + u[1] * e1[1] + u[2] * e1[2]
+                    py = u[0] * e2[0] + u[1] * e2[1] + u[2] * e2[2]
+                    ax, ay = cse_bend(px, py, L[i, 9], T, int(L[i, 10]), int(L[i, 11]))
+                    f = 0.5 * (1 + S / math.sqrt(S * S + px * px + py * py + L[i, 20] ** 2))
+                    dd = dd - e1 * (ax * f) - e2 * (ay * f); done[i] = 1
             if S > 0: x = y
-            d = nrm(d - e1 * (ax * f) - e2 * (ay * f)); done[bi] = 1
+            d = nrm(d + dd)
         else:
             m = L[bi, 3]
             if L[bi, 15] >= 0:                      # several holes in one sphere
