@@ -18,7 +18,7 @@ Branch `cloud/galaxy-real`, from `backup/universe` as it stood on 23 December 20
 | Thin, even lane edge-on | Clouds all lay on one plane | .6 of the layer's height is displacement of whole patches; dust above the plane is drawn out upwards |
 | Upright pale bands near the ends of the disc | The map knows no heights, so each young group stood as a column through the layer | The map is read no finer than the layer is thick across the ray |
 
-**Is it good enough?** Not yet by the rule in LOOK.md. No judge took any picture for a photograph. Scores rose from 3 to 5 or 6 out of 10; all are in section 4.
+**Is it good enough?** Not yet by the rule in LOOK.md. No judge took any picture for a photograph. Scores rose from 3 to 5.5 (barred), 2 to 3.5 (edge-on, the weakest), 5 to 5.5 (tilted), 5 to 6 (flocculent), 3 to 4 (lenticular) and 4 to 6.5 (elliptical); all are in section 4.
 
 **Three things to know before using this**
 1. **No real photograph was seen.** The network settings of this environment refuse every image host. The 25 photographs are not collected and nothing was measured on them. Checks are against published numbers only, and those came from search extracts, since arXiv is blocked too.
@@ -45,7 +45,7 @@ Branch `cloud/galaxy-real`, from `backup/universe` as it stood on 23 December 20
 
 All 60 sources with links, what was read of each, and the numbers: `galaxy-real-sources.md`. Many of its samples are mixed: they may hold galaxies on the never-list and cannot be split without their tables. None of those galaxies was opened, named as a target or fitted.
 
-The asymmetry model of `backup/asymmetry` was not merged. Its idea (hidden causes drawn first, read by every part) is in `arm-state.ts`, for arms only. Lopsided discs, warps by class, bars off the centre and forks from that branch are **not** ported.
+The asymmetry model of `backup/asymmetry` was not merged. Its idea (hidden causes drawn first, read by every part) is in `arm-state.ts`, for arms only, and its effect at 0, 1 and 2 is small (`asymmetry.png`). Lopsided discs, warps by class, bars off the centre and forks from that branch are **not** ported.
 
 ## 2. How a picture is taken
 
@@ -73,23 +73,33 @@ Each judge was a fresh reader of the pictures only, not told what had changed. T
 
 | Round | Change | Barred | Edge-on | Tilted | Flocculent | Lenticular | Elliptical |
 |---|---|---|---|---|---|---|---|
-| 0 | the live engine's own tables | - | - | - | - | - | - |
+| 0 | the live engine's own tables | not judged | | | | | |
 | 1-5 | bar and lens, uneven arms, nests, regions, telescope | 3 | | | | | |
 | 6-8 | arm contrast, gas spread, layer width by slant | 4 | 2 | 5 | | | |
 | 9 | surfaces in the top band, torn layer, nuclear ring | not judged | | | | | |
 | 10 | lanes turn into the arms, small nests in thin gas, knots at their own depth in the dust | 5 | 4 | 6 | 5 | 3 | 4 |
 | 11 | globulars, cores without a clipped rim, finer star clouds | 5 | 3 | 6 | 5 | 4 | 6 |
-| 12 | star clouds without threads, edge-on at 89.6 degrees | JB | JE | JS | JF | JL | JX |
+| 12 | star clouds without threads, edge-on at 89.6 degrees | 5.5 | 3.5 | 5.5 | 6 | 4 | 6.5 |
 
 The owner asked for eight rounds on the barred spiral and four on each other type. The barred one had twelve; the others had at least four pictures each, but only two or three of those were judged.
 
 Measured on the barred galaxy before any telescope, against published means (extracts):
 
-TABLE
+| | Arm contrast I / V / B, mag | B-I (AB) at 0, 1, 2, 3 scale lengths |
+|---|---|---|
+| Published mean (scatter .3 to .5) | .81 / - / .93 | not found at these radii |
+| Round 0, live tables | .45 / .52 / .60 | not kept |
+| Round 6 | .40 / .58 / .68 | - |
+| Round 7 | .47 / .60 / .77 | 1.76, 1.29, 1.02, .94 |
+| Round 12, barred | .49 / .57 / .70 | 1.68, 1.26, .99, .95 |
+| Round 12, tilted spiral | .50 / .65 / .72 | 1.65, 1.14, 1.05, 1.02 |
+| Round 12, flocculent | .19 / .21 / .26 | 1.53, 1.13, 1.02, 1.05 |
+
+The arms are still weaker than the mean, most in I, inside the published scatter. Light over its own blur in the barred disc (rms, B, 1.2 to 3 scale lengths): .06 at 32 pc, .07 at 130 pc, .08 at 520 pc, .11 at 2 kpc. No photograph was measured to hold this against. Pitch scatter, bar profile, bulge shape, lane thickness and region counts were not put in this table.
 
 ## 5. Tests
 
-`tests/unit/galaxy-shape.test.ts` holds the CPU and shader forms together (constants, one definition for the structure, unit integrals, ring levels) and checks the dimension of the nests, whole shares of light and the size law. Shaders: 77 files validate. SUITE
+`tests/unit/galaxy-shape.test.ts` holds the CPU and shader forms together (constants, one definition for the structure, unit integrals, ring levels) and checks the dimension of the nests, whole shares of light and the size law. Shaders: 77 files validate. The whole unit suite passes on the last code: 1369 passed, 3 skipped.
 
 Tests changed on purpose, with the reason in each: catalogue hashes of gas discs and ellipticals; disc lengths of M31, the LMC, NGC 4565 and M106, 5 % longer and nearer the measured ones; M106 dust mass within 2 % instead of 1; molecular arm contrast up to 9.5 instead of 8; births on dense gas must beat chance by half (stricter), chance itself up to .45; the dust's length against the stars' over four seeds instead of one; small edits converge over two halvings, since an edit may move a whole birth complex.
 
@@ -105,6 +115,7 @@ Drawn by SwiftShader, the live engine **without any change of ours** leaves bloc
 - **Tilted:** star formation ends abruptly along an arm; single dust slashes with no lane they belong to.
 - **Flocculent:** knots are scattered like confetti rather than joined in arm pieces.
 - **Lenticular:** no clear step from bulge to disc, no small dust ring; a lone patch of blue stars far out.
+- **21 cm:** the bar lanes shine, though bars are poor in atomic gas: the lane law does not yet turn it into molecules.
 - **Elliptical:** exactly even light; its clusters stop too soon outwards.
 
 ## 8. What must still be built
