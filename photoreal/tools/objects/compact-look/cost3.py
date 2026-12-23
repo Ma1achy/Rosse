@@ -1,6 +1,6 @@
 """Cost at full size, 3024 x 1890, one ray a pixel, default against cheap: `python cost3.py OUT name`. CPU times on this machine; the counts beside them carry over to a GPU, the times do not."""
 from web import *
-import scenes3 as S3_, star3 as T3
+import scenes3 as S3_, star3 as T3, web as WB
 def full(c): c.pix *= c.w / 3024; c.w, c.h = 3024, 1890; return c
 def by(*a): return a
 
@@ -10,16 +10,16 @@ def binary(n, cheap):
 
 
 def flare_(cheap):
-    s = T3.fire(**(dict(rmed=8., halo=0.) if cheap else {})); s.pts = s.pts[:24] if cheap else s.pts; w = light(T3.HARD, 1.0e8)[1]; c = full(cam(polar(9.5, 72, 100), 62, target=(0, 0, .15))); t = time.time(); im = s.render(c, T3.HARD, 0., 1, stars=False); return im / w * 2**2.9, time.time() - t, 'steps a ray %.0f' % s.steps[0]
+    s = T3.fire(**(dict(rmed=8., halo=0.) if cheap else {})); s.pts = s.pts[:70] if cheap else s.pts; w = light(T3.HARD, 1.0e8)[1]; c = full(cam(polar(9.5, 72, 100), 62, target=(0, 0, .15))); t = time.time(); im = s.render(c, T3.HARD, 0., 1, stars=False); return im / w * 2**2.9, time.time() - t, 'steps a ray %.0f' % s.steps[0]
 
 
 def caps_(cheap): s = T3.Star3(T3.J0030, spin=205., T0=2.6e5, Teq=2.2e5); w = light(T3.COOL, 9.5e5)[1]; c = full(cam(polar(6.2, T3.INC, 0), 48)); t = time.time(); im = s.render(c, T3.COOL, 0., 1, stars=False); return im / w * 8, time.time() - t, 'no marching'
 
 
 def crab_(cheap):
-    c = full(at(VIEW * 4.2, fov=43.)); p = crab_points().copy(); glow_scale(); p[:, 4:7] *= LINES / (1 - LINES) * _u['g']; p[:, 7] *= DUST; n = len(p)
+    c = full(at(VIEW * 4.2, fov=43.)); p = crab_points().copy(); glow_scale(); p[:, 4:7] *= LINES / (1 - LINES) * WB._u['g']; p[:, 7] *= DUST; n = len(p)
     if cheap: p = p[::3].copy(); p[:, 4:] *= 3; p[:, 3] *= 1.25
-    t = time.time(); im = draw(c, glow_of(torus=2.4, skin=.22), p, *((10, 6) if cheap else (32, 2))); return im * (1 - LINES) / _u['g'] * L_NEB * 1e-7 * KCD / (4 * np.pi) / (R_NEB / 100)**2 / SB_NEB, time.time() - t, 'glow steps a pixel %.1f, points %d' % (draw.steps[0], len(p))
+    t = time.time(); im = draw(c, glow_of(torus=2.4, skin=.22), p, *((10, 6) if cheap else (32, 2))); return im * (1 - LINES) / WB._u['g'] * L_NEB * 1e-7 * KCD / (4 * np.pi) / (R_NEB / 100)**2 / SB_NEB, time.time() - t, 'glow steps a pixel %.1f, points %d' % (draw.steps[0], len(p))
 
 
 def nova_(cheap):

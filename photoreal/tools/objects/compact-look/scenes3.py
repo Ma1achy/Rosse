@@ -11,11 +11,11 @@ def polar(**k): return S2.polar_wd(**{**dict(lx=1.3e32), **k})
 
 
 def film3(x, keep=.62, dye=1.5):
-    """A long-shouldered print. Brightness follows y^1.65 / (y^1.65 + s), mid grey on 0.18: a hundred times mid grey is still below paper white, so the
-    inner disc keeps its shape. Colour keeps the light's own ratios up to mid tones and `keep` of its strength at full white: bright blue prints as blue-white, not white.
+    """A long-shouldered print. Mid grey sits on 0.18 with a slope of 1.65 there; one and a half stops above it the slope eases to 0.72, so light three hundred
+    times mid grey is still below paper white and the inner disc keeps its shape. Colour keeps the light's own ratios up to mid tones and `keep` of its strength at full white: bright blue prints as blue-white, not white.
     `dye` is the saturation of the film itself (slide film; 1 = a colorimeter). It acts on every colour alike and is the only liberty taken here."""
-    y = np.maximum(x @ D.LUM, 1e-9); a = 1.65; s = .18**a * .82 / .18; d = y**a / (y**a + s); r = np.maximum(1 + dye * (np.maximum(x, 0) / y[..., None] - 1), 0); c = 1 - (1 - keep) * np.clip((d - .30) / .70, 0, 1)**1.3
-    b = d[..., None] * (1 + (r - 1) * c[..., None]); top = b.max(-1); over = np.clip((top - 1) / np.maximum(top - d, 1e-6), 0, 1)[..., None]; b = np.maximum(.5 * (b + (d[..., None] - b) * over) + .5 * b / np.maximum(top, 1)[..., None], 0)      # colours too bright for paper: half give up colour, half give up light
+    y = np.maximum(x @ D.LUM, 1e-9); u = np.log(y / .18); u = 1.65 * u - (1.65 - .72) * .35 * np.logaddexp(0, (u - 1.1) / .35); d = 1 / (1 + (.82 / .18) * np.exp(-u)); r = np.maximum(1 + dye * (np.maximum(x, 0) / y[..., None] - 1), 0); c = 1 - (1 - keep) * np.clip((d - .30) / .70, 0, 1)**1.3
+    b = d[..., None] * (1 + (r - 1) * c[..., None]); top = b.max(-1); over = np.clip((top - 1) / np.maximum(top - d, 1e-6), 0, 1)[..., None]; b = np.maximum((.7 * (b + (d[..., None] - b) * over)) + .3 * b / np.maximum(top, 1)[..., None], 0)      # colours too bright for paper: seven tenths give up colour, the rest light
     return np.where(b <= .0031308, 12.92 * b, 1.055 * np.maximum(b, 1e-9)**(1 / 2.4) - .055)
 
 
@@ -25,10 +25,10 @@ def show3(im, w, stops, wb, c, glare=1., keep=.62):
 
 #        system, camera, reference temperature, stops, caption
 VIEWS3 = dict(
-    nova_mid=(nova, lambda: view(3.0, 62, -62, 38), 6000, .55, 'Dwarf nova in outburst, by eye, daylight white: white dwarf 0.81, companion 0.55 solar masses, 6.6 hour orbit'),
-    nova_near=(nova, lambda: view(1.05, 58, 62, 52, (.12, .06, 0)), 6000, .0, 'The same disc from above: two spiral waves raised by the companion, hot blue centre, cooler rim'),
+    nova_mid=(nova, lambda: view(3.0, 62, -62, 38), 6000, 1.1, 'Dwarf nova in outburst, by eye, daylight white: white dwarf 0.81, companion 0.55 solar masses, 6.6 hour orbit'),
+    nova_near=(nova, lambda: view(1.05, 58, 62, 52, (.12, .06, 0)), 6000, .4, 'The same disc from above: two spiral waves raised by the companion, hot blue centre, cooler rim'),
     nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 5200, 1.7, 'The companion: K dwarf of 4500 K, spun up to a 6.6 hour turn, its near face heated by the disc'),
-    donor_near=(nova, lambda: view(.30, 78, -104, 50, (.72, 0, -.10)), 5200, .3, 'Above the nose of the companion: weak gravity there swells the granules'),
+    donor_near=(nova, lambda: view(.30, 78, -104, 50, (.72, 0, -.10)), 5200, .8, 'Above the nose of the companion: weak gravity there swells the granules'),
     quiet_mid=(quiet, lambda: view(3.0, 62, -62, 38), 5200, 1.8, 'The same system between outbursts: a cool, thin disc and the bright spot where the stream lands'),
     polar_mid=(polar, lambda: view(2.1, 72, -70, 42, (.42, 0, 0)), 4300, 1.6, 'Magnetic white dwarf with no disc: the field catches the stream and leads it to the poles'),
 )
