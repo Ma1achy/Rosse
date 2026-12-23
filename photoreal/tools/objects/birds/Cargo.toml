@@ -1,0 +1,18 @@
+[package]
+name = "rosse-birds"
+version = "0.1.0"
+edition = "2021"
+[lib]
+path = "src/lib.rs"
+[[bin]]
+name = "birds"
+path = "src/main.rs"
+[dependencies]
+rosse-animals = { path = "../animals" }
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+codegen-units = 4
+[profile.test]
+opt-level = 2
