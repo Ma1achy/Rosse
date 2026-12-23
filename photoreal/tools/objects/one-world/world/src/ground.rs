@@ -27,8 +27,8 @@ impl Ground {
     #[inline] pub fn xy(&self, p: P3) -> (f64, f64) { let (x, y, z) = (dot(p, self.e), dot(p, self.n), dot(p, self.c)); let s = (x * x + y * y).sqrt(); if s < 1e-6 * z.abs() { return (x * self.r / z.abs(), y * self.r / z.abs()) } let k = s.atan2(z) / s * self.r; (x * k, y * k) }
     pub fn dir(&self, x: f64, y: f64) -> P3 { let l = x.hypot(y) / self.r; let k = if l < 1e-12 { 1. } else { l.sin() / l }; norm(add(add([self.c[0] * l.cos(), self.c[1] * l.cos(), self.c[2] * l.cos()], self.e, x / self.r * k), self.n, y / self.r * k)) }
     /// Finer of the two levels to read and the share of the coarser one: by footprint, then by which squares reach here.
-    #[inline] fn pick(&self, x: f64, y: f64, fp: f64) -> (usize, f32) { let k = self.lv.len(); let l = (fp / self.lv[0].t).log2().clamp(0., k as f64 - 1.001); let (mut i, mut t) = (l as usize, l.fract() as f32); loop { if i >= k - 2 { return (k - 2, if i > k - 2 { 1. } else { t }) } let e = self.lv[i].off(x, y); if e < 0.985 { t = t.max(sm(0.86, 0.975, e as f32)); return (i, t) } i += 1; t = 0.; } }
-    #[inline] pub fn height(&self, x: f64, y: f64, fp: f64) -> f32 { let (i, t) = self.pick(x, y, fp); let a = if t < 0.999 { self.lv[i].height(x, y) } else { 0. }; if t < 0.001 { return a } let b = self.lv[i + 1].height(x, y); a + (b - a) * t.min(1.) }
+    #[inline] fn pick(&self, x: f64, y: f64, fp: f64) -> (usize, f32) { let k = self.lv.len(); let l = (fp / self.lv[0].t).log2().clamp(0., k as f64 - 1.001); let (mut i, mut t) = (l as usize, l.fract() as f32); loop { if i > k - 2 { return (k - 2, 1.) } if i == k - 2 { return (i, t.max(sm(0.86, 0.975, self.lv[i].off(x, y) as f32))) } let e = self.lv[i].off(x, y); if e < 0.985 { t = t.max(sm(0.86, 0.975, e as f32)); return (i, t) } i += 1; t = 0.; } }
+    #[inline] pub fn height(&self, x: f64, y: f64, fp: f64) -> f32 { let (i, t) = self.pick(x, y, fp); let a = self.lv[i].height(x, y); if t < 0.001 { return a } let b = self.lv[i + 1].height(x, y); a + (b - a) * t.min(1.) }
     /// First meeting of a ray with land or sea: distance, and whether it is the sea.
     pub fn hit(&self, o: P3, d: P3, pix: f64, far: f64) -> Option<(f64, bool)> {
         let (b, oo) = (dot(o, d), dot(o, o)); let ball = |q: f64| -> Option<(f64, f64)> { let k = b * b - oo + q * q; if k <= 0. { None } else { Some((-b - k.sqrt(), -b + k.sqrt())) } }; let shell = ball(self.r + self.top as f64)?; if shell.1 <= 0. { return None } let sea = ball(self.r).and_then(|q| if q.0 > 0. { Some(q.0) } else { None }); let floor = if self.sea { sea } else { ball(self.r - 9000.).and_then(|q| if q.0 > 0. { Some(q.0) } else { None }) };
@@ -60,8 +60,8 @@ impl Ground {
     }
     /// Share of the star's face seen past the mountains from a height above the sea.
     #[inline] pub fn sunlit(&self, x: f64, y: f64, z: f32, fp: f64) -> f32 {
-        let (i, t) = self.pick(x, y, fp); let one = |l: &Level| -> f32 { if l.lo.is_empty() { return 1. } let (a, b) = (l.bil(&l.hi, x, y), l.bil(&l.lo, x, y)); let e = (0.35 * l.t) as f32; sm(0., 1., (z - a + e) / ((b - a).max(0.) + 2. * e)) };
-        let a = if t < 0.999 { one(&self.lv[i]) } else { 0. }; if t < 0.001 { return a } a + (one(&self.lv[i + 1]) - a) * t.min(1.)
+        let (i, t) = self.pick(x, y, fp); let one = |l: &Level| -> f32 { if l.lo.is_empty() { return 1. } let (a, b) = (l.bil(&l.hi, x, y), l.bil(&l.lo, x, y)); let e = (0.35 * l.t) as f32; sm(0., 1., (z - a + e) / ((b - a).max(0.) + e)) };
+        let a = one(&self.lv[i]); if t < 0.001 { return a } a + (one(&self.lv[i + 1]) - a) * t.min(1.)
     }
     /// Pools of cold air. The floor is the lowest ground within `reach`, spread smooth; fog fills up to `depth` above it.
     pub fn pool(&mut self, depth: f32, k: f32, reach: f64, sea: bool) {

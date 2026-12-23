@@ -41,7 +41,7 @@ impl Scene {
         self.depth(sky, p, self.s, 1.5, 9, 0.6, 0.5)
     }
     /// Depth marched directly: for cloud lit from close by, and beyond the maps. foot, first step in km.
-    fn depth(&self, sky: &Sky, p: P3, dir: P3, foot: f64, n: usize, first: f64, jit: f32) -> f32 {
+    pub fn depth(&self, sky: &Sky, p: P3, dir: P3, foot: f64, n: usize, first: f64, jit: f32) -> f32 {
         let p = km(p); let r = sky.r; let rr = dot(p, p).sqrt(); let m = dot(p, dir) / rr; let out = r + sky.top; let b2 = rr * rr * (1. - m * m); if rr > out { return 0. } let mut l = -rr * m + (out * out - b2).max(0.).sqrt(); if m < 0. && b2 < r * r { l = l.min(-rr * m - (r * r - b2).max(0.).sqrt()) } let l = l.min(420.); if l < 1e-4 { return 0. }
         let g = { let mut g = 1.05f64; for _ in 0..14 { let s = first * (g.powi(n as i32) - 1.) / (g - 1.); g *= (l / s).powf(1. / n as f64); g = g.max(1.0001) } g }; let mut t = 0.; let mut d = first; let mut s = 0f32; for i in 0..n { let j = (jit as f64 + i as f64 * 0.618).fract(); let (a, b, _, _) = sky.ext(add(p, dir, t + d * j), foot.max(d * 0.5)); s += (a + b) * d as f32; t += d; d *= g; if t >= l || s > 90. { break } } s
     }
