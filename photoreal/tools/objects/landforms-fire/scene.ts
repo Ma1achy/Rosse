@@ -123,7 +123,7 @@ export function make(A: SceneArgs): View {
     // plants: grass and moss low, trees where cover is dense
     if (ld > 0.01 && fp >= 1.5) { floorAt(lay(A, s), h.x, h.y, s, 0, fp); Object.assign(fl, T0); }
     if (Q.veg > 0.01) put([0, 1, 2].map(i => mix(L.grass[i]!, al[i]!, 0.35)), sat(Q.veg * 0.75) * smooth(0.6, 0.88, nzs) * (1 - 0.8 * steep) * (tree ? 0 : 1));     // litter and moss under the blades
-    if (ld > 0.01) { const B = L.beds[1]!, st = ld * fl.stone; put(L.grass.map((c, i) => c * 1.3 * (1 + 0.5 * fl.leaf * fl.plant + [0.25, 0.05, 0][i]! * fine)), ld * fl.tuft * (1 - fl.stone) * 0.95); put(B.map((c, i) => mix(c * 1.35, own[i]!, m === MAT.soil ? 0.1 : 0.55) * (1 + 0.8 * fl.tone)), st); put(L.tree.map((c, i) => c * [3.4, 2.7, 3.0][i]! * (1 + 0.7 * fl.leaf)), ld * fl.plant); for (let i = 0; i < 3; i++) al[i]! *= 1 - ld * 0.5 * fl.crack; }
+    if (ld > 0.01) { const B = L.beds[1]!, st = ld * fl.stone; put(L.grass.map((c, i) => c * 1.3 * (1 + 0.5 * fl.leaf * fl.plant + [0.25, 0.05, 0][i]! * fine)), ld * fl.tuft * (1 - fl.stone) * 0.95); put(B.map((c, i) => mix(c * 1.35, own[i]!, m === MAT.soil ? 0.1 : 0.55) * (1 + 0.8 * fl.tone)), st); put(L.tree.map((c, i) => c * [4.4, 3.5, 3.6][i]! * (1 + 0.7 * fl.leaf)), ld * fl.plant); for (let i = 0; i < 3; i++) al[i]! *= 1 - ld * 0.5 * fl.crack; }
     if (tree) for (let i = 0; i < 3; i++) al[i] = L.tree[i]! * LEAF[i]! * (seen > 0 ? 1.5 : 1);
     for (let i = 0; i < 3; i++) al[i]! *= v;
     const sn = smooth(0.25, 0.62, Q.snow + 0.22 * fbm(h.x, h.y, 6, 60, 6, 0.6, fp) + 0.45 * (nzs - 0.8)); if (sn > 0) put(L.snow, sn);
