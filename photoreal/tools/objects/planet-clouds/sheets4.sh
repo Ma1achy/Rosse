@@ -19,7 +19,7 @@ r wave-clouds .035 .2 --relief $W/R3.f32:-77:25:.6:1 --wave 19:-4:.9 --lon -77.4
 r wave-orbit .03 .2 --relief $W/R3.f32:-77:25:.6:1 --wave 19:-4:.9 --lon -77.3 --lat 22.4 --alt 260 --fov 40 --pitch -42 --head 6 --el 35 --az 230 --pages 700:1200:250,75:1800:277 --sun 75:700:40:16:277 --h 1000
 r low-orbit .031 .5 --lon -69.5 --lat 4 --alt 380 --fov 45 --pitch -31 --head 318 --el 8 --az 240 --pages 1900:2400:900,540:3600:440 --sun 540:900:40:18:440,1900:700:30:18:900 --h 1000
 r cells-orbit .034 .5 --lon -96 --lat -45 --alt 400 --fov 55 --pitch -36 --head 40 --el 20 --az 300 --pages 1900:2400:800,480:3600:380 --sun 480:900:40:18:380,1900:600:30:18:800 --h 1000
-r globe-full .0194 0 --lon -118 --lat -24 --alt 25000 --fov 31 --el 62 --az 290 --pages 11000:6000
+r globe-full .0194 0 --lon -118 --lat -24 --alt 25000 --fov 31 --el 62 --az 290 --pages 11000:2900
 r ground-noon .047 .4 --lon -21.3 --lat 31.9 --alt 0.03 --fov 75 --pitch 19 --head 20 --el 48 --az 290 --pages 300:1300:100,42:2800:24 --sun 42:560:60:7:24,250:500:36:18:80 --h 900
 S="--lon 97.27 --lat 8.72 --alt 0.4 --fov 64 --pitch 16 --head 0 --q .7 --tower 26:440:33 --pages 400:1500:130,52:1900:34"
 r storm-night .03 13.0 $S --el -30 --az 60 --flash 3 --reach 14 --ahead 33 --glow 6e-5 --h 1000
