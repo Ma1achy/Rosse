@@ -13,7 +13,7 @@ Labels: READ (full text), IN PART, ABSTRACT, SECONDHAND, RECALLED (memory), DERI
 - **Totality comes out right without tuning.** Our sky light at the middle of a total eclipse is **4.6 lux**; observers read 1 to 5 (SECONDHAND). Against the uncovered day the sky falls 2 700 times and all light 16 500 times; the published 3D simulation has about 2 100 and 23 000 at 0.5 um (ABSTRACT, Emde and Mayer 2007).
 - **Systems** of 1, 2, 3 and 6 stars run on closed-form nested orbits, hide each other, light the ground, and heat a small climate that hands its numbers to the weather simulation.
 - **WGSL twin** agrees with the reference to 5e-5 on 4 000 random cases, in a software WebGPU.
-- **Not done:** no GPU timing; leaves and trees are a stand-in; near infrared ground is extrapolated; thin cloud rings and ice haloes were not redrawn here (section 10).
+- **Not done:** no GPU timing; leaves and trees are a stand-in; near infrared ground is extrapolated; thin cloud rings and ice haloes were not redrawn here (section 10). No paper could be read in full (section 3).
 
 ## 2. What was there, what changed
 
@@ -100,7 +100,7 @@ APPROXIMATE: haze taken as scattering evenly after its forward peak; same spread
 |---|---|
 | one | 1 |
 | pair | 0.915, 0.085 |
-| wide (second star 24 AU off) | 0.9996, 0.0004: tens of full moons |
+| wide (second star 24 AU off) | 0.9996, 0.0004: some 160 full moons |
 | triple | 0.924, 0.076, 0.0001 |
 | six (three pairs, after Castor) | 0.945, 0.054, 0.0008, 0.00005, two more far below |
 
@@ -180,7 +180,7 @@ Small pictures of every round are in `rounds/` on the image branch. Compared wit
 - The corona is one view of one simulated star; prominences hardly show.
 - Black sky without stars beside sunlit bodies is honest exposure, but looks empty.
 - Near infrared ground is extrapolated (section 7).
-- Asked for and **not made here**: sun behind thin cloud, halo in ice cloud, a cumulus edge crossing the sun close up, light beams in mist between trunks. The phase tables for the first two exist in `planet-air`; `cloud/sky-light` is working on that sky.
+- Asked for and **not made here**: near infrared of every scene (only two suns and totality have it), a night in a true triple (the far-star night is set by hand), a full search of the leaf clip for sparkle (four frames were looked at), sun behind thin cloud, halo in ice cloud, a cumulus edge crossing the sun close up, light beams in mist between trunks. The phase tables for the first two exist in `planet-air`; `cloud/sky-light` is working on that sky.
 
 ## 11. What must be built for the live renderer
 
