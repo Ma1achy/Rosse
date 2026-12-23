@@ -7,7 +7,7 @@ import develop as D
 RED = np.array([1., .20, .030])                                                   # one line has no colour range; printed in the usual orange of H-alpha pictures (false colour)
 
 
-GOLD = np.array([1., .47, .10]) / (np.array([1., .47, .10]) @ D.LUM)                 # one narrow continuum band, printed gold as observatories do (false colour)
+GOLD = np.array([1., .34, .07]) / (np.array([1., .34, .07]) @ D.LUM)                 # one narrow continuum band, printed gold as observatories do (false colour)
 mono = lambda L, p: ((p[..., :3] / L.white * D.LUM).sum(-1) * (L.white @ D.LUM))[..., None] * GOLD
 
 
@@ -51,7 +51,7 @@ def v_sun_ha(z):
 def v_sun_multi(z):
     L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); np.save('/dev/shm/e.npy', e); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
 def v_spot(z):
-    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(.85 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(mono(L, L.photosphere(c)), 1.7, L.white.max(), c.deg * .5, 1., 1.9, fill=True), 'spots'
+    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(.85 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(mono(L, L.photosphere(c)), 1.4, L.white.max(), c.deg * .5, 1., 1.9, fill=True), 'spots'
 def v_spot_ha(z):
     L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(1.3 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.halpha(c)[..., :1] * RED, 2.6, .17, c.deg * .5, 1.2, 1.4, fill=True), 'spots H-alpha'
 def v_limb_ha(z):
@@ -59,7 +59,7 @@ def v_limb_ha(z):
 def v_grass(z):
     L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); c = limb_view(m, ax, .45, .004, 9., int(1800 * z), int(1000 * z), aim=.0035, ss=2); return D.develop(L.halpha(c)[..., :1] * RED, 3.2, .17, c.deg * .5, contrast=1.25), 'spicules'
 def v_granules(z, t=0.):
-    L = sun(t); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, int(1800 * z), int(1200 * z), tilt=.95); return D.develop(mono(L, L.photosphere(c, .16)), 1.3, L.white.max(), c.deg * .6, 1., 2.3, fill=True), 'granules'
+    L = sun(t); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, int(1800 * z), int(1200 * z), tilt=.95); return D.develop(mono(L, L.photosphere(c, .16)), .9, L.white.max(), c.deg * .6, 1., 2.7, fill=True), 'granules'
 def v_loops(z):
     L = sun(); m, ax, s = region(L); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = limb_view(m, ax, 1.2, .0, np.degrees(2 * np.arctan(1.6 * s / 1.2)), int(1800 * z), int(1200 * z), side=.5, aim=.4 * s, ss=2 if z > .5 else 1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 2.7, D.meter(x, .06), c.deg * .5))(composite(e, L.halpha(c))), 'loops'
 
@@ -140,7 +140,7 @@ def pair_setup(t=0., q=3.6, T1=3900., T2=13500., r2=.105, rd=.27, **k):
 
 
 def v_pair(z, t=0.):
-    P = pair_setup(t); c = Camera((1.75, -3.1, 1.35), (.56, -.03, -.03), fov=31, w=int(1800 * z), h=int(1125 * z), ss=2 if z > .5 else 1); o = run('pair', P, c, 5, COOL); W = cool(3900).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, .5, W, c.deg, 1.2, wb=light(6500)), 'mass transfer'
+    P = pair_setup(t); c = Camera((1.75, -3.1, 1.35), (.56, -.03, -.03), fov=31, w=int(1800 * z), h=int(1125 * z), ss=2 if z > .5 else 1); o = run('pair', P, c, 5, COOL); W = cool(3900).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, .7, W, c.deg, 1.4, 1.1, wb=light(9000)), 'mass transfer'
 
 
 def rope(direction, axis, height, width=.55, legs=.16, twist=1.2, n=48, mass=6e8, front=1., core=1., seed=5, fat=.36):
@@ -171,7 +171,7 @@ def v_mdwarf(z):
 def clip(name, out, n=48, w=.4):
     """Short films. The field and its baked lines are held for the few hours shown; every pattern on them moves with time."""
     import os; d = f'{out}/{name}'; os.makedirs(d, exist_ok=True); W, H = int(1800 * w), int(1200 * w); W -= W % 2; H -= H % 2
-    if name == 'granules': L = sun(); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, W, H, tilt=.95); dt = .5 / n; f = lambda: D.develop(mono(L, L.photosphere(c, .16)), 1.3, L.white.max(), c.deg * .6, 1., 2.3, fill=True)
+    if name == 'granules': L = sun(); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, W, H, tilt=.95); dt = .5 / n; f = lambda: D.develop(mono(L, L.photosphere(c, .16)), .9, L.white.max(), c.deg * .6, 1., 2.7, fill=True)
     if name == 'prominence': L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); P = [prom(m, ax * .9 + np.cross(m, ax) * .45, .26, .085, .009, 77, .1)]; c = limb_view(m, ax, .8, .0, 20, W, H, ss=1); dt = .8 / n; f = lambda: D.develop(L.halpha(c, P)[..., :1] * RED, 3.3, .17, c.deg * .5, 1.3, 1.45)
     if name == 'flare':
         L0 = sun(); m, ax, sp = region(L0); L = sun(flare=[*m, L0.t, .75 * sp, 1., 0, 0]); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), W, H, tilt=1.0, turn=.5, ss=1); dt = 2.4 / n; L.c.t = L0.t + .5; ref = D.meter(composite(L.euv(c, fine=5)), .05); L.c.t = L0.t; f = lambda: D.develop(composite(L.euv(c, fine=5)), 3.0, ref, c.deg * .6)
