@@ -24,10 +24,10 @@ export class Page {
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = j * n + i, div0 = (at(u, i + 1, j) - at(u, i - 1, j) + at(v, i, j + 1) - at(v, i, j - 1)) / (2 * dx); rhs[o] = (fu[o]! - (i ? fu[o - 1]! : fu[o]!) + fv[o]! - (j ? fv[o - n]! : fv[o]!)) / dx - D[o]! * div0; }
     solve(rhs, D, n, dx, L);
     const uu = new Float32Array(N), vv = new Float32Array(N); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = j * n + i; uu[o] = u[o]! - (at(L, i + 1, j) - at(L, i - 1, j)) / (2 * dx); vv[o] = v[o]! - (at(L, i, j + 1) - at(L, i, j - 1)) / (2 * dx); }
-    // shelter: walk upwind; ground standing above here casts a wake about ten heights long; crests above their surroundings run faster
-    const steps = 48; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    // shelter: walk upwind; ground standing above here casts a wake about ten heights long, and many times that when it stands through the whole mixed layer (trade-wind islands); crests above their surroundings run faster
+    const steps = 72; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const o = j * n + i; let x = i, y = j, sh = 0, dist = 0; const h0 = h[o]!; let up = 0, cnt = 0;
-      for (let q = 0; q < steps; q++) { const a = clamp(Math.round(y), 0, n - 1) * n + clamp(Math.round(x), 0, n - 1), U = Math.hypot(uu[a]!, vv[a]!) + 1e-6, st = 1 + q * 0.06; x -= uu[a]! / U * st; y -= vv[a]! / U * st; dist += st * dx; if (x < 0 || y < 0 || x > n - 1 || y > n - 1) break; const H = h[Math.round(y) * n + Math.round(x)]! - h0; if (H > 0) sh = Math.max(sh, 1 / (1 + (dist / (7 * H)) ** 2) * smooth(0, 0.08, H / dist)); if (q < 12) { up += h[Math.round(y) * n + Math.round(x)]!; cnt++; } }
+      for (let q = 0; q < steps; q++) { const a = clamp(Math.round(y), 0, n - 1) * n + clamp(Math.round(x), 0, n - 1), U = Math.hypot(uu[a]!, vv[a]!) + 1e-6, st = 1 + q * 0.06; x -= uu[a]! / U * st; y -= vv[a]! / U * st; dist += st * dx; if (x < 0 || y < 0 || x > n - 1 || y > n - 1) break; const H = h[Math.round(y) * n + Math.round(x)]! - h0; if (H > 0) sh = Math.max(sh, 1 / (1 + (dist / ((7 + 45 * smooth(0.3, 1.3, H / depth)) * H)) ** 2) * smooth(0, 0.08, H / dist)); if (q < 12) { up += h[Math.round(y) * n + Math.round(x)]!; cnt++; } }
       const crest = cnt ? clamp((h0 - up / cnt) / (dx * cnt) * 1.6, -0.3, 0.6) : 0, k = (1 - 0.72 * sh) * (1 + crest) * mix(1, 0.62, this.coast[o]!); u[o] = uu[o]! * k; v[o] = vv[o]! * k; this.stir[o] = 0.35 * sh;
     }
     // sea breeze: air moves from the cool to the warm side, most in the afternoon, within some 30 km; weaker against strong wind

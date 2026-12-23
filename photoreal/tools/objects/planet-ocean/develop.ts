@@ -13,9 +13,11 @@ export function glare(I: Img, share = 0.05): Img {
 export const lum = (a: ArrayLike<number>, o: number) => 0.2126 * a[o]! + 0.7152 * a[o + 1]! + 0.0722 * a[o + 2]!;
 /** Brightness that a share of the pixels lies under. */
 export function level(I: Img, share: number): number { const y = new Float32Array(I.W * I.H); for (let p = 0; p < y.length; p++) y[p] = lum(I.rgb, 3 * p); y.sort(); return y[Math.min(y.length - 1, Math.floor(y.length * share))]!; }
+/** Camera white balance from the light on level ground (sun part and sky part), done by `share`: 1 makes a white card white, less keeps some of the colour of the hour. */
+export function balance(light: ArrayLike<number>, sunZ: number, share: number, warm = 1): number[] { const g = [0, 1, 2].map(q => light[q]! * Math.max(sunZ, 0) + light[q + 3]!), k = g.map(x => (g[1]! / Math.max(x, 1e-9)) ** share); return [k[0]! * warm, k[1]!, k[2]! / warm]; }
 /** `mid` lands on middle grey. Layers see a little of each other, so highlights roll to white while the fall-off keeps its colour. `cool`: white balance, red over blue. */
-export function develop(I: Img, mid: number, warm = 1, cross = 0.03): Uint8Array {
-  const e = 0.18 / mid, out = new Uint8Array(I.rgb.length), cv = (v: number) => { v = Math.max(v, 0) * 0.9; return Math.min(1, v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14)); };
-  for (let p = 0; p < out.length; p += 3) { const r = Math.max(I.rgb[p]!, 0) * e * warm, g = Math.max(I.rgb[p + 1]!, 0) * e, b = Math.max(I.rgb[p + 2]!, 0) * e / warm, q = [r * (1 - 2 * cross) + (g + b) * cross, g * (1 - 2 * cross) + (r + b) * cross, b * (1 - 2 * cross) + (r + g) * cross]; for (let c = 0; c < 3; c++) { const x = cv(q[c]!), s = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055, d = ((Math.imul(p + c, 2654435761) >>> 16) & 255) / 256 - 0.5; out[p + c] = Math.max(0, Math.min(255, Math.round(255 * s + d))); } }
+export function develop(I: Img, mid: number, warm: number | readonly number[] = 1, cross = 0.03): Uint8Array {
+  const wb = typeof warm === 'number' ? [warm, 1, 1 / warm] : warm, e = 0.18 / mid, out = new Uint8Array(I.rgb.length), cv = (v: number) => { v = Math.max(v, 0) * 0.9; return Math.min(1, v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14)); };
+  for (let p = 0; p < out.length; p += 3) { const r = Math.max(I.rgb[p]!, 0) * e * wb[0]!, g = Math.max(I.rgb[p + 1]!, 0) * e * wb[1]!, b = Math.max(I.rgb[p + 2]!, 0) * e * wb[2]!, q = [r * (1 - 2 * cross) + (g + b) * cross, g * (1 - 2 * cross) + (r + b) * cross, b * (1 - 2 * cross) + (r + g) * cross]; for (let c = 0; c < 3; c++) { const x = cv(q[c]!), s = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055, d = ((Math.imul(p + c, 2654435761) >>> 16) & 255) / 256 - 0.5; out[p + c] = Math.max(0, Math.min(255, Math.round(255 * s + d))); } }
   return out;
 }
