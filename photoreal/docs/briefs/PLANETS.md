@@ -154,3 +154,30 @@ The owner: "you should be able to fly around the planets quickly, and go from li
 - A finer level must add detail without moving what is already seen. It fades in over a range of size on screen. Two levels of one thing must agree in mean height, slope, colour, roughness and shadow.
 - Positions are held against a nearby origin with double offsets. Nothing may shake or swim at pebble scale on the far side of a planet, or while the planet turns and orbits.
 - Show it: every job gives at least one clip through its own part of this move, up and down, and one at speed. Check it frame by frame for jumps. Give the pages asked for each frame, the latest a page arrived, and the memory held.
+
+## Ground light and materials (23 December)
+
+The owner, on our cliffs and rocks: "The rocks and faces look kind of flat and like a bit cartoonish and unnatural. Are we lacking like ambient occlusion ... bump maps or roughness and like, you know, physically based rendering? ... the giant causeway sort of stuff, the sides of the rocks, like the pillars, they're just like these stretching textures ... sometimes the rocks look a bit too like artificial with like these like stripes, like really like weird lines." And: "we should support reflections as well and like different types of surfaces ... specular and matte surfaces or like rough surfaces", "we can probably get away with like ray marching or ray tracing the lighting ... mixing in conventional techniques as well ... kind of like what video games do ... looking as best as possible. And also being optimized."
+
+`cloud/rock-look` owns the shared parts below. Others use them, and do not write a second copy.
+
+**One material record for every surface.** Shares of substances (so every band works), roughness, reflectance facing the surface (metals have a spectrum), relief at each size, wetness, coat, and how far light travels inside. Dry dust, polished rock, wet rock, ice, water, leaf and metal are values of this record, not separate shaders. Made by rule, never from a photo texture.
+
+**One reflection law.** A rough matte part that keeps its energy, plus a gloss part that keeps its energy, sharing the light between them. A white rough surface in even white light must vanish into it. Relief too small to draw becomes roughness, so a cliff keeps its tone and shine as the camera moves away.
+
+**Light that reaches a point:**
+1. Each sun: share of the disc seen, with shadows from the terrain and a short contact trace near the point, so cracks, ledges and pebbles cast shadows.
+2. The sky: which directions are open, not one openness number. An overhang sees the ground and not the sky; a north wall is blue and a wall facing sunlit sand is warm.
+3. Light bounced off nearby ground, in its own colour, on by default. One constant "surroundings" colour is not allowed in a finished picture.
+4. Small occlusion in cracks and between grains, from the same relief that gives the bumps. It dims only sky and bounced light, never direct sun, and allows for light bouncing inside a pale crack. Gloss gets its own occlusion.
+5. Light passing into ice, snow, leaves, salt and thin edges.
+
+**How to make it fast.** Trace a picture with many rays as the truth, then find the cheapest mix whose difference cannot be seen. The expected mix: march the stored terrain for what is large, a small cache of light in the world for bounced light and for what is off screen, a screen-space step for contact detail, and closed forms below that. Each source of light is counted once: say which sizes each method covers. Portable WebGPU compute only; no ray tracing hardware may be required, though it may be used later behind the same call.
+
+**Reflections: one call with a chain of answers.** Trace on screen first; where that has no answer march the stored terrain and water; then the light cache; then the sky with its clouds, suns, moons and rings. Rougher surfaces use a wider, cheaper lookup. Changing from one answer to the next must not show as an edge, and nothing may vanish from a reflection when it leaves the screen.
+
+**Walls.** Never take a wall's pattern from its position in plan: it stretches into vertical streaks. Ask the material in three dimensions, at the point on the rock, in the frame of the bed or joint it belongs to. Real cliffs need real relief: set-back ledges, missing blocks, overhangs and rubble at the foot, and not lines on a smooth sheet. Where a height map cannot hold the shape, use a body with sides.
+
+**No stamped lines.** Beds vary in thickness, hardness and colour, pinch out, are offset by faults and are hidden by rubble, dust and stains. Joints come in sets with a direction, stop at other joints, open and close, and round off with age. If a pattern can be seen to repeat, or to run at one width across a face, it is wrong. Basalt columns have mostly five to seven sides, uneven widths, cross joints at uneven heights, chipped edges, and growth bands across the column, not streaks down it.
+
+**Tests:** the same view in plain grey with light only, in flat light with colour only, and complete. If the grey picture looks flat, the light or the shape is at fault, not the colour. Also a furnace test, a mirror ball and a rough ball in the scene, a wall and a floor of the same rock side by side with the same grain size, and the difference from the many-ray truth.
