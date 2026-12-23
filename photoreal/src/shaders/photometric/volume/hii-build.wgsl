@@ -24,7 +24,7 @@ const HB_RMIN: f32 = 0.05;
 const HB_A: f32 = 7.61e-7;         // alphaB pc^3 / 1e49
 const HB_CII: f32 = 11.659;        // pc / Myr
 const HB_FLASH: f32 = 3068.0;
-const HB_OPEN_K: f32 = -4.0;
+const HB_OPEN_K: f32 = -6.0;
 const HB_WORK0: u32 = 49152u;      // 32 x 32 x 48
 
 fn hb_oct(u: vec2f) -> vec3f {
@@ -94,7 +94,7 @@ fn hb_advance(q: ptr<function, HbRay>, g: f32, e0: f32, e1: f32, c: f32, mean_r:
   let rs = sqrt(e0 * e1);
   let dr = e1 - e0;
   let n2 = c * pow(rs, -1.5);
-  let e = min(max(min(g, n_mean), n_mean * hb_outflow(rs / mean_r)), n2);
+  let e = min(max(min(g, n_mean), n_mean * hb_outflow(rs / mean_r) * clamp(pow(max(g, 1e-6) / n_mean, 0.35), 0.25, 2.0)), n2);
   let cube = (e1 * e1 * e1 - e0 * e0 * e0) / 3.0;
   let du = 12.566371 * HB_A * e * e * cube / qh;
   let flash = select(clamp((1.0 - (*q).thin) / max(du, 1e-20), 0.0, 1.0), 0.0, g > n2);
@@ -165,7 +165,7 @@ fn hb_mean(@builtin(local_invocation_index) li: u32) {
   if (li == 0u) {
     let qh = shared_r.y * job.q49;
     let n2 = sqrt(3.0 * qh / (12.566371 * HB_A)) * pow(shared_r.x, -1.5);
-    state[0] = vec4f(shared_r.x, qh, shared_r.w, 0.85 * job.r_max);
+    state[0] = vec4f(shared_r.x, qh, shared_r.w, 1.1 * job.r_max);
     state[1] = vec4f(shared_r.y, n2, max(acc[0].x / max(acc[0].y, 1e-20), 1e-3), 0.0);
   }
 }
@@ -187,9 +187,13 @@ fn hb_march(@builtin(global_invocation_id) id: vec3u) {
     hb_advance(&q, hb_gas(d, r, width * r), e0, e1, c, mean_r, state[1].y, qh);
   }
   let m = select(0.75, q.m1 / max(q.used, 1e-20) / q.r, q.used > 0.0);
-  if (q.hit == 0u) { q.r = m * q.r / job.open_x; }
+  if (q.hit == 0u) {
+    // The edge of the map bends this smoothly: a plain limit would put every open side on one sphere.
+    let far = m * q.r / job.open_x;
+    q.r = far / sqrt(1.0 + (far * far) / (1.21 * job.r_max * job.r_max));
+  }
   let o = hb_front(id.xy);
-  work[o] = min(q.r, 0.85 * job.r_max);
+  work[o] = min(q.r, 1.1 * job.r_max);
   work[o + 1u] = f32(q.hit);
   work[o + 2u] = m;
   work[o + 3u] = select(min(q.used, 1.0), 1.0, q.hit == 1u || q.thin >= 1.0);

@@ -183,8 +183,8 @@ const V_FLASH = 3e8;
  * against the wall's turbulent and magnetic support, sigma 2.5 km/s [A].
  */
 const WALL_SIGMA = 2.5e5;
-/** Outward fade of an open side, e-folds from the star to the end of the map: 0.02 of the light per volume is left there. */
-const OPEN_K = -4;
+/** Outward fade of an open side, e-folds from the star to the end of the map: 0.0025 of the light per volume is left there, so no edge shows. */
+export const OPEN_K = -6;
 /** Thickness of gas boiling off a convex wall: 0.12 of the radius of curvature (Henney+2005 [R]). */
 const CONVEX = 0.12;
 
@@ -223,8 +223,9 @@ export function buildFrontMap(src: FrontSource, density: GasDensity, n = 64, ste
       let time = 0, used = 0, thin = 0, R = src.rMax, hit = 0, m1 = 0;
       for (let s = 0; s < steps; s++) {
         const rs = r[s]!, dr = edge[s + 1]! - edge[s]!, g = gas[t * steps + s]!, nII = c * rs ** -1.5;
-        // A dense sector supplies the cavity's own density; a thin one what it has, or the outflow.
-        const e = Math.min(Math.max(Math.min(g, nMean), nMean * outflow(rs / meanR0)), nII), du = unit * e * e * (edge[s + 1]! ** 3 - edge[s]! ** 3) / 3 / qH;
+        // A dense sector supplies the cavity's own density; a thin one what it has, or the outflow, which keeps some of
+        // the gas's own contrast [A]: an even outflow ends at one radius all round, a sphere.
+        const e = Math.min(Math.max(Math.min(g, nMean), nMean * outflow(rs / meanR0) * Math.min(2, Math.max(0.25, (Math.max(g, 1e-6) / nMean) ** 0.35))), nII), du = unit * e * e * (edge[s + 1]! ** 3 - edge[s]! ** 3) / 3 / qH;
         // Thin gas is flashed through until it has used the photons; from there, and in dense gas, the front is pushed.
         const flash = g > nII ? 0 : Math.min(1, Math.max(0, (1 - thin) / du));
         const dt = (flash / V_FLASH + (1 - flash) * Math.max(1, Math.sqrt(g / nII)) / C_II) * dr * PC_CM;

@@ -112,7 +112,7 @@ fn hii_layers(s: f32) -> vec3f {
   return vec3f(hi / 0.6490, 1.0, lo / 0.1793);
 }
 
-// Radius (pc) that holds a mapped region's front and birth cloud; its light fades out over the last quarter.
+// Radius (pc) that holds a mapped region's front and birth cloud; its light fades out from 0.44 to 0.8 of it.
 fn hii_own(row: u32) -> f32 {
   return min(vt_tables[row + 5u].w, max(3.0 * vt_tables[row].x, 4.5 * vt_tables[row + 2u].w));
 }
@@ -217,7 +217,7 @@ fn hii_step(ray: VtRay, ta: f32, tb: f32, kd: f32) -> HiiLight {
     }
     let rs = length(star);
     if (rs > (*h).own) { (*h).held = false; continue; }
-    let window = 1.0 - smoothstep(0.75 * (*h).own, (*h).own, rs);
+    let window = 1.0 - smoothstep(0.55 * (*h).own, (*h).own, 1.25 * rs);
     let foot = (ray.fp0 + ray.fp_rate * max(t1, 0.0)) * (*h).scale / length(ray.d);
     if (!(*h).held) { (*h).knot = hii_knot(row, (*h).oc + t0 * (*h).dl, foot); }
     let A = (*h).knot;

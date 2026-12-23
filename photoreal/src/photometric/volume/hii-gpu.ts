@@ -6,7 +6,7 @@
 import { dustField } from '../physics/dust/field';
 import { sceneDust } from '../physics/gas/birthplace';
 import { HA_PER_PHOTON } from '../physics/gas/ionisation';
-import { shellVolume, spitzer } from '../physics/nebular/front';
+import { OPEN_K, shellVolume, spitzer } from '../physics/nebular/front';
 import { haPerMillionLsunR, NEBULA_LOG_AGE } from '../spectra';
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
 import { VT_HII_BUILD_WGSL } from './fill';
@@ -28,7 +28,9 @@ export interface HiiScene { regions: Region[]; prims: VtPrimSource[]; rows: Floa
 interface Region { c: HiiCluster; stars: number; ctx: GalaxyStructureContext; system: number; rMax: number; radius: number; pc: number; slot: Slot | null }
 interface Slot { x: number; y: number; n: number; region: Region | null }
 
-const rMaxOf = (c: HiiCluster) => Math.max(8 * c.sigmaPc, 2.5 * c.cloudPc, 30);
+/** How far out a region's light may reach, in rMax: its open sides must fade before this, or it draws a sphere. */
+export const HII_REACH = 1.5;
+export const rMaxOf = (c: HiiCluster) => Math.max(8 * c.sigmaPc, 2.5 * c.cloudPc, 30);
 
 /** Prims and first table rows of a galaxy's regions (system-local coordinates are the galaxy's own). */
 export function hiiScene(ctxs: GalaxyStructureContext[], firstRow: number): HiiScene {
@@ -42,9 +44,9 @@ export function hiiScene(ctxs: GalaxyStructureContext[], firstRow: number): HiiS
   });
   const rows = new Float32Array(4 * VT_HII_ROWS * regions.length);
   regions.forEach((r, i) => {
-    const o = 4 * VT_HII_ROWS * i, q49 = r.c.q / 1e49, reach = 1.2 * r.rMax, c = r.c.centre;
+    const o = 4 * VT_HII_ROWS * i, q49 = r.c.q / 1e49, reach = HII_REACH * r.rMax, c = r.c.centre;
     const e = (r.c.host ? Math.max(reach, Math.hypot(...r.c.cloudAt.map((x, a) => (x - c[a]!) * r.pc)) + 3 * r.c.cloudPc) : reach) / r.pc;
-    rows.set([r.radius, 0.7 * q49, 0.75, 0.85 * r.rMax], o);
+    rows.set([r.radius, 0.7 * q49, 0.75, 1.1 * r.rMax], o);
     rows.set([0, TAU_PER_H * 10 ** r.c.logZ, line, r.stars], o + 12);
     rows.set([0, 1, 0, reach], o + 20);
     prims.push({ kind: VtPrimKind.HII, centre: c, params: [firstRow + VT_HII_ROWS * i, r.pc, e, r.system],
@@ -141,19 +143,19 @@ export class VtHii {
     const { c, ctx, pc } = r, s = r.slot!, n = s.n, dust = sceneDust(ctx), Q = this.device.queue;
     const cloud = birthCloud(c, pc, (p, w) => dustField(dust, null, p, w), discMean(ctx, ctx.gas!));
     const d2g = 10 ** c.logZ, tau = TAU_PER_H * d2g, q49 = c.q / 1e49, width = Math.ceil((n + n / 2 + 4) / 32) * 32;
-    const V = shellVolume(-4, 0), levels = Math.log2(n / 8) + 1;
+    const V = shellVolume(OPEN_K, 0), levels = Math.log2(n / 8) + 1;
     const block = new ArrayBuffer(JOB_BYTES * 8), F = new Float32Array(block), U = new Uint32Array(block);
     for (let l = 0; l < levels; l++) {
       const o = l * JOB_BYTES / 4;
       F.set([...c.centre, pc, ...cloud.at, cloud.sigma, q49, Math.max(c.ageMyr, 0.02), r.rMax, d2g,
-        cloud.peak * tau, tau, (1 - 3 * V) / -4 / V], o);
+        cloud.peak * tau, tau, (1 - 3 * V) / OPEN_K / V], o);
       U.set([l, n, r.system, width], o + 15);
       F.set([cloud.giantPeak * tau, ...cloud.giantAt, c.cloudPc, cloud.wide, cloud.drawn], o + 19);
     }
     Q.writeBuffer(this.jobs, job * block.byteLength, block);
     const line = HA_PER_PHOTON * 1e49 / haPerMillionLsunR(NEBULA_LOG_AGE, 0);
     Q.writeBuffer(tables, row + 16, new Float32Array([s.x, s.y, n, 1, ...cloud.at, cloud.sigma, cloud.peak * tau, tau, line, r.stars,
-      ...cloud.giantAt, c.cloudPc, ...(c.host ? [cloud.giantPeak * tau, cloud.wide, cloud.drawn] : [0, 0, 0]), 1.2 * r.rMax]));
+      ...cloud.giantAt, c.cloudPc, ...(c.host ? [cloud.giantPeak * tau, cloud.wide, cloud.drawn] : [0, 0, 0]), HII_REACH * r.rMax]));
     const p = enc.beginComputePass({ label: 'hii front map' });
     p.setBindGroup(1, group);
     const run = (name: (typeof ENTRIES)[number], x: number, y: number, level = 0) => {
