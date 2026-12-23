@@ -53,10 +53,16 @@ fn ob_look(d: vec3f) -> ObLook {
   if (OB_SPIN) {
     let s = ob_trace(d);
     if (s.w <= 0.0) { return ObLook(d, 0.0, 1.0, 1.0, -1e6); }
-    // The bundle's size is taken from the round hole at the same place: it only sets how finely the sky is sampled.
-    var size = ob_look_round(d);
-    if (size.g <= 0.0) { size.sky = 4.0; size.wide = 4.0; }
-    return ObLook(s.xyz, (ob.true_e.w + dot(ob.true_e.xyz, d)) / s.w, size.sky, size.wide, 1e6);
+    // The bundle's size on the sky, from the rays two pixels beside.
+    let e1 = normalize(cross(d, select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(d.z) > 0.9))); let e2 = cross(d, e1);
+    let h = 2.0 / obs.reserved0.y;
+    let p = ob_trace(normalize(d + h * e1)); let q = ob_trace(normalize(d + h * e2));
+    var a = 4.0; var b = 4.0; var sky = 4.0;
+    if (min(p.w, q.w) > 0.0) {
+      let u = (p.xyz - s.xyz) / h; let v = (q.xyz - s.xyz) / h;
+      a = length(u); b = length(v); sky = length(cross(u, v));
+    }
+    return ObLook(s.xyz, (ob.true_e.w + dot(ob.true_e.xyz, d)) / s.w, max(sky, 1e-6), max(a, b), 1e6);
   }
   return ob_look_round(d);
 }
