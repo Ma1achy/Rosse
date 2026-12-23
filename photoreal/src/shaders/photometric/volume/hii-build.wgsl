@@ -266,8 +266,8 @@ fn hb_shape(@builtin(global_invocation_id) id: vec3u) {
   work[l] = log(r / mean_r);
   work[l + 1u] = 0.0;
   work[l + 2u] = k;
-  work[l + 3u] = w;
-  work[l + 4u] = work[o + 3u];
+  work[l + 3u] = work[o + 3u];
+  work[l + 4u] = w;
   work[l + 5u] = log(swept + 1e-3);
   work[l + 6u] = wall / r;
   work[l + 7u] = select(0.0, 1.0, kind == 1u);
