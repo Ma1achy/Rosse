@@ -4,7 +4,7 @@
  *  File, little-endian: 8 float64 (n, texel m, level, centre x y m, -, -, -), n*n float32 height, n*n*16 uint8 reflectance (255 q^0.5), n*n*4 uint8 (slope spread, fresh water, wood, wet or beach). */
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
-import { type V3, noise, scale, sat, smooth, shown } from '../../planet-surfaces/core.ts';
+import { type V3, fbm, noise, scale, sat, smooth, shown } from '../../planet-surfaces/core.ts';
 import { C, CHANNELS } from '../../planet-surfaces/height.ts';
 import { Scene, type View } from '../../planet-surfaces/render.ts';
 import { prepare } from '../../planet-surfaces/worlds.ts';
@@ -13,6 +13,7 @@ import { type Floor, floorAt, top } from '../../terrain/floor.ts';
 import { sample, SPECTRA } from '../../planet-surfaces/materials.ts';
 import { eastNorth, lonlat, num, place, readRec, worldOf } from './record.ts';
 import { keepPages } from './pagefile.ts';
+import { gullies } from '../../planet-land/detail.ts';
 import { ROCKS, face, lean, locate, place as spot } from '../../planet-land/walls.ts';
 import { faceOut, faceTone } from '../../terrain/face.ts';
 import { shore } from './shore.ts';
@@ -53,12 +54,14 @@ if (!isMainThread) {
         if (T < 0.21 * wood.H * 2 * 0.5) { let z = 1.14 * wood.H; for (let s = 0; s < 34 && z > 0.05; s++) { const gap = treeGap(wood, x, y, z, d, T); if (gap < 0.12 * T + 0.05) break; z -= Math.max(gap, 0.35 * T); } if (z > 0.3 && tree.kind) { leafTint(tone); h += z; const K = age; for (let q2 = 0; q2 < 16; q2++) alb[q2] = sample(SPECTRA.forest, LAM[q2]!) * tint3(tone, LAM[q2]!) * K * 1.12 * (1 + warm * smooth(0.5, 0.6, LAM[q2]!)); rough = 0.16; } else { canopy(wood, x, y, d, T); for (let q2 = 0; q2 < 16; q2++) alb[q2]! *= tree.floor; } }
         else { canopy(wood, x, y, d, T); if (tree.kind) { leafTint(tone); h += tree.h; for (let q2 = 0; q2 < 16; q2++) alb[q2] = sample(SPECTRA.forest, LAM[q2]!) * tint3(tone, LAM[q2]!) * 1.05 * age * (1 + warm * smooth(0.5, 0.6, LAM[q2]!)); rough = 0.2; } else for (let q2 = 0; q2 < 16; q2++) alb[q2]! *= tree.floor; }
       }
+      // ground with no roots to hold it is cut by every rain: planet-land's gullies again, wider, deeper and on gentler slopes; and broken stone between them
+      if (bare && w.kind === 'earth' && h0 > 1) { const dry = smooth(1, 12, h0) * (1 - river) * (1 - sat(ch[C.ice]!)), k = 2.3, cut = gullies(p, u, [0, 1, 2].map(q => k * (e[q]! * gx + n[q]! * gy)) as V3, 460, T, 3, 641, 1.25 * dry); h += cut; const lump = dry * fbm(p, 70, 1.5, 0.75, T, 642, 0.3); h += lump; const d = Math.exp(sat(Math.abs(cut) / 14) * (cut > 0 ? 0.22 : -0.4) + 0.10 * lump); for (let z = 0; z < 16; z++) alb[z] = alb[z]! * d; }
       // steep ground is the shared rock: its beds and joints, asked for in space, stand out of the slope; bare stone wears a coat of weather and lichen
-      if (h === h0 && tan > 0.45 && !(h0 < 0.5 && w.sea) && river < 0.5) {
+      if ((bare || h === h0) && tan > 0.45 && !(h0 < 0.5 && w.sea) && river < 0.5) {
         const ice = sat(ch[C.ice]!), stony = smooth(0.45, 0.85, tan) * (1 - wood_) * (1 - ice) * (1 - smooth(0.45, 0.7, alb[8]!)), coat = w.kind === 'earth' ? 0.55 * stony * (0.8 + 0.3 * noise(p[0] / 60, p[1] / 60, p[2] / 60, 521)) : 0; if (coat > 0) for (let z = 0; z < 16; z++) alb[z] = alb[z]! + (shaleA[z]! * (1 + 0.3 * noise(p[0] / 17, p[1] / 17, p[2] / 17, 522)) - alb[z]!) * sat(coat);
         const lw = lean(tan); if (T < 3.3 && lw > 0) { const rk = w.kind === 'mars' ? ROCKS.mars! : ice > 0.5 ? ROCKS.ice! : ch[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!, k = Math.min(1, lw / 0.9); locate(p, R + h0, R); const out = faceOut(rk, spot.x, spot.y, spot.z, T); h += lw * out; faceTone(rk, spot.x, spot.y, spot.z, T, 1 / Math.hypot(1, tan)); const q = Math.min(1.6, Math.max(0.25, 1 + k * (0.3 * face.tone + 0.16 * face.pale) - k * (0.55 * face.crack + 0.45 * face.run))); for (let z = 0; z < 16; z++) alb[z] = alb[z]! * q; }
       }
-      if (T < 2 && (h0 > 0.5 || !w.sea) && river < 0.5 && tan < 0.75 && h === h0) { // open ground: stones, washes, shrubs, tufts
+      if (T < 2 && (h0 > 0.5 || !w.sea) && river < 0.5 && tan < 0.75 && (bare || h === h0)) { // open ground: stones, washes, shrubs, tufts
         fl.shrubs = bare ? 0 : num(r, 'shrubs', 0.16); fl.tuft = bare ? 0 : num(r, 'tuft', 0.35); floorAt(fl, x, y, gx, gy, T); h += top.h; occ = top.occ; for (let z = 0; z < 16; z++) { let v = alb[z]!; if (!bare) { v += (dry[z]! - v) * 0.35 * top.tuft; v += (bush[z]! * (1 + 0.5 * top.leaf) - v) * top.plant; } v += (sandA[z]! - v) * 0.3 * top.sand * (bare ? 1 : 0.5); v += (stoneA[z]! * (1 + 0.5 * top.tone) - v) * 0.85 * top.stone; alb[z] = v * occ; }
       }
       H[o] = h; for (let z = 0; z < 16; z++) A[16 * o + z] = u8(alb[z]!); M[4 * o] = u8(rough); M[4 * o + 1] = Math.round(255 * river); M[4 * o + 2] = Math.round(255 * wood_); M[4 * o + 3] = Math.round(255 * wet);

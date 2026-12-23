@@ -24,3 +24,4 @@ fogk=0.026   # sight 150 m: measured valley fog holds 0.2 to 0.4 g of water a cu
 weather=$W/c192
 sky=300:700,60:700
 shade=30:300,150:300
+aa=3
