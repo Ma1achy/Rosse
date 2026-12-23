@@ -62,15 +62,16 @@ export class Scene {
   clear(p: V3, r: number, c: number, fp: number): number { if (c > this.reach || !this.solid || fp > this.fine) return c; const s = this.wall(p, fp); if (s <= 0) return c; locate(p, r, this.w.R); return gap(this.rock, c, s, fp); }
   reach = 0;
   /** First crossing along the ray, or -1. rate: pixel size per metre. */
-  trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number, pace = 0.72): number {
+  trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number, pace = 0.9): number {
     const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1;
     const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
-    let last = t, graze = -1;
+    let last = t, lastC = 1, graze = -1;
     for (let i = 0; i < 1100 && t < end; i++) {
       STATS.steps++; const p = mad(o, d, t), r = len(p), fp = fp0 + rate * t, c2 = this.clear(p, r, r - R - this.h(p, fp), fp);
-      if (c2 <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, pm = mad(o, d, m), rm = len(pm), fm = fp0 + rate * m; if (this.clear(pm, rm, rm - R - this.h(pm, fm), fm) > 0) a = m; else e = m; } return e; }
+      // where the two clearances say the ground is, not half-way; the end that stays put counts half (Illinois rule). Three or four looks instead of nine
+      if (c2 <= 0) { let a = last, e = t, A = lastC, E = c2, was = 0; for (let k = 0; k < 8 && e - a > 0.04 * fp; k++) { const m = a + (e - a) * clamp(A / (A - E), 0.05, 0.95), pm = mad(o, d, m), rm = len(pm), fm = fp0 + rate * m, v = this.clear(pm, rm, rm - R - this.h(pm, fm), fm); STATS.steps++; if (Math.abs(v) < 0.03 * fm) return m; if (v > 0) { a = m; A = v; if (was > 0) E *= 0.5; was = 1; } else { e = m; E = v; if (was < 0) A *= 0.5; was = -1; } } return e; }
       if (graze < 0 && c2 < 0.5 * fp && t > 50) graze = t;
-      last = t; const fall = -dot(p, d) / r; t += Math.max(c2 * pace / Math.max(fall, 0.55), (i < 250 ? 0.5 : i < 500 ? 1 : 2.5) * fp);
+      last = t; lastC = Math.max(c2, 1e-9); const fall = -dot(p, d) / r; t += Math.max(c2 * pace / Math.max(fall, 0.55), (i < 250 ? 0.5 : i < 500 ? 1 : 2.5) * fp);
     }
     // out of steps while skimming the ground, not out of the shell: this is ground, not sky (the old white specks on the horizon)
     return t < end && dot(mad(o, d, t), d) < 0 ? t : graze;      // passed within half a pixel of a crest: that is the crest
@@ -86,7 +87,7 @@ export class Scene {
       const fall = -(x * d[0] + y * d[1] + z * d[2]) / r; let t1 = t + go; const X = o[0] + d[0] * t1, Y = o[1] + d[1] * t1, Z = o[2] + d[2] * t1, r1 = Math.sqrt(X * X + Y * Y + Z * Z), low = Math.min(H, r1 - R) - (fall > 0 && r1 > r ? go * go / (2 * R) : 0);
       if (low > max || k === 0) {
         if (low <= max) {      // one texel left: is the ground itself crossed here?
-          const at = (u: number) => { STATS.steps++; const p = mad(o, d, u), rr = len(p), f = rate * u; return this.clear(p, rr, rr - R - this.h(p, f), f); }; const e = at(t1 = t + go); if (e <= 0) { let a = Math.max(tmin, t - 0.5 * go), z2 = t1; for (let n = 0; n < 5; n++) { const m = (a + z2) / 2; if (at(m) > 0) a = m; else z2 = m; } return z2; }
+          const at = (u: number) => { STATS.steps++; const p = mad(o, d, u), rr = len(p), f = rate * u; return this.clear(p, rr, rr - R - this.h(p, f), f); }; const e = at(t1 = t + go); if (e <= 0) { let a = Math.max(tmin, t - 0.5 * go), z2 = t1, A = at(a), E = e; if (A <= 0) return a; for (let n = 0; n < 4; n++) { const m = a + (z2 - a) * clamp(A / (A - E), 0.05, 0.95), v = at(m); if (Math.abs(v) < 0.03 * fp) return m; if (v > 0) { a = m; A = v; } else { z2 = m; E = v; } } return z2; }
           go = Math.max(go, 0.6 * e / Math.max(fall, 0.55)); }
 t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] * t; r = Math.sqrt(x * x + y * y + z * z); k = Math.min(16, k + Math.max(1, Math.min(4, Math.round(Math.log2(Math.max(low - max, 1e-3) / (fp * (1 << Math.min(k, 20)) * Math.max(fall, 0.1)))))));
       } else k = Math.max(0, k - (k > 7 ? 2 : 1));
