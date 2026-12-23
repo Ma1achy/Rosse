@@ -171,7 +171,7 @@ With one mirror direction the cheap setting was 19 % too bright with 1.66 times 
 
 **Build order.** 1. Slope-only sea from orbit with eddies. 2. Tiles, sharp patches, light. 3. Height page from the foot point. 4. Foam pages, lace, table. 5. Coast solve on the worker. 6. Bed through water, nets. 7. Under water, spray, ice.
 
-**Tests:** 13 in `planet-ocean`, 7 in `planet-water`, all pass. `planet-ocean check` prints the repeat and light tables.
+**Tests:** 13 in `planet-ocean`, 7 in `planet-water`, all pass. `planet-ocean check` prints the repeat and light tables. `steady.py` looks for pops in clips: over 72 frames each, the change from one frame to the next never exceeds 1.44 times its median in `surf`, `gale-boat` and `breeze-boat`.
 
 ## 10. Exact and approximate
 
@@ -181,7 +181,7 @@ Exact: dispersion, Fourier sum, variance kept by patches, mirror and bending, gl
 
 Judged in our own pictures at full size.
 
-1. **Gale from a boat.** Crests are too round and too few break near the eye; short waves still look a little like cloth. A real gale has steeper, broken crests and torn spray.
+1. **Gale from a boat.** Foam is convincing where a breaker has passed; between breakers crests are too round and short waves look a little like cloth. A real gale has steeper, broken crests and torn spray.
 2. **Hurricane.** Sea and air are white now, but the picture is flat: streaks are too parallel, spray is an even veil, not torn sheets, and big waves can hardly be told apart.
 3. **Reef and surf from above.** The front is right; the trail is still a fine stipple where the photograph has threads of 1 to 3 m. On the beach a faint line crosses the shallows where one wave hands over to the next.
 4. **Curl.** It hangs over and tears, but its tip falls as a sheet; no splash rises where it lands, and no spray blows back from the crest.
