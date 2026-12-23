@@ -84,7 +84,7 @@ def earth_globe(px=1100, lon=0., lat=15., phase=35., tilt=12., t=20 * DAY, seed=
         I = np.stack([[d(N[:, 0], N[:, 1]) for d in y] for y in D]); below = np.stack([[np.add(*x.irradiance(mu0)) / x.E for x in y] for y in T]); up = np.stack([[np.add(*x.irradiance(mu)) / x.E / np.maximum(mu, .02) for x in y] for y in T])
         pick = lambda A, h, q: _pick(A[h], q)
         low = pick(I, 0, q) * (1 - hi) + pick(I, 1, q) * hi; clear = I[0, 0]; cir = pick(I, 1, qc) - I[1, 0]
-        rock = np.interp(lam, [.39, .45, .5, .55, .6, .65, .7], [.03, .04, .05, .09, .075, .07, .22]); sand = np.interp(lam, [.39, .5, .6, .7], [.08, .19, .33, .40]); sea = np.interp(lam, [.39, .45, .5, .55, .6, .7], [.052, .046, .03, .014, .004, .001])
+        rock = np.interp(lam, [.39, .45, .5, .55, .6, .65, .7], [.025, .03, .04, .085, .06, .055, .22]); sand = np.interp(lam, [.39, .5, .6, .7], [.08, .19, .33, .40]); sea = np.interp(lam, [.39, .45, .5, .55, .6, .7], [.052, .046, .03, .014, .004, .001])
         A = np.where(land, rock * (1 - dry) + sand * dry, sea); A = A * (1 - snow) + np.interp(lam, [.39, .7], [.86, .80]) * snow
         Eg = pick(below, 0, q) * (1 - hi) + pick(below, 1, q) * hi; Tu = np.minimum(pick(up, 0, q) * (1 - hi) + pick(up, 1, q) * hi, 1)
         cl = np.clip(tau / 3, 0, 1); body = clear + (low - clear) * lit
@@ -151,12 +151,18 @@ def warm(what):
     else: giant_globe(what, px=16, ss=1)
 
 # ------------------------------------------------------------- photographs
-def develop(L, lams=LAM, exposure=None, key=.18, white=None, glare=0.):
-    """Spectral radiance to an sRGB picture: exposure, then a film shoulder on luminance that leaves hue alone. exposure in 1/(cd m^-2)."""
-    X = to_rgb(L, lams); Y = np.maximum(X @ np.array([.2126, .7152, .0722]), 1e-12); e = exposure or key / np.percentile(Y[Y > Y.max() * 1e-3], 50); X = X * e; Y = Y * e
+def white_exposure(E, lams=LAM, level=.8):
+    """Exposure that puts a white card facing the star at `level`."""
+    return level * np.pi / to_xyz(E, lams)[1]
+def develop(L, lams=LAM, exposure=None, key=.18, balance=True):
+    """Spectral radiance to an sRGB picture: daylight white balance, exposure in 1/(cd m^-2), then a film shoulder on
+    luminance that leaves hue alone. Nothing is added to the light."""
+    X = to_rgb(L, lams)
+    if balance: w = to_rgb(sun_irradiance(lams), lams); X = X * (w @ np.array([.2126, .7152, .0722]) / w)
+    Y = np.maximum(X @ np.array([.2126, .7152, .0722]), 1e-30); e = exposure or key / np.percentile(Y[Y > Y.max() * 1e-3], 50); X = X * e; Y = Y * e
     f = lambda y: np.where(y < .6, y, .6 + .4 * (1 - np.exp(-(y - .6) / .4))); X = X * (f(Y) / Y)[..., None]; m = X.max(-1, keepdims=True); g = f(Y)[..., None]
     X = np.where(m > 1, g + (X - g) * np.clip((1 - g) / np.maximum(m - g, 1e-6), 0, 1), X); X = np.clip(X, 0, 1)
-    return np.where(X < .0031308, 12.92 * X, 1.055 * X**(1 / 2.4) - .055)
+    return np.where(X < .0031308, 12.92 * X, 1.055 * np.maximum(X, 1e-9)**(1 / 2.4) - .055)
 def save(path, img, quality=93):
     from PIL import Image
     Image.fromarray((np.clip(img, 0, 1) * 255 + .5).astype('u1')).save(path, quality=quality)

@@ -127,12 +127,12 @@ def titan():
     return World('Titan', 2.575e6, 1.352, 1.467e5, {'N2': .95, 'CH4': .05}, [[1.467e5, 93.5], [2e4, 71], [5e3, 80], [1e3, 150], [10, 175], [.01, 160]], 6e5,
                  [Particles('haze', 7.5, lambda z, p: np.where(z < 8e4, 1., np.exp(-(z - 8e4) / 6.5e4)), table=haze)], methane_top=.015,
                  ground=[[.4, .04], [.5, .08], [.6, .14], [.7, .18], [.94, .2]], star=(5772., 1., 9.55))
-CHROMO = lambda red: [[.35, 1., 1 - .24 * red, .70], [.40, 1., 1 - .18 * red, .70], [.45, 1., 1 - .125 * red, .70], [.50, 1., 1 - .062 * red, .70],
-                      [.55, 1., 1 - .029 * red, .70], [.60, 1., 1 - .013 * red, .70], [.65, 1., 1 - .007 * red, .70], [.70, 1., 1 - .005 * red, .70], [1., .8, 1 - .004 * red, .65], [2., .5, 1 - .004 * red, .5]]
+CHROMO = lambda red: [[.35, 1., 1 - .24 * red, .70], [.40, 1., 1 - .18 * red, .70], [.45, 1., 1 - .125 * red, .70], [.50, 1., 1 - .072 * red, .70],
+                      [.55, 1., 1 - .040 * red, .70], [.60, 1., 1 - .017 * red, .70], [.65, 1., 1 - .007 * red, .70], [.70, 1., 1 - .005 * red, .70], [1., .8, 1 - .004 * red, .65], [2., .5, 1 - .004 * red, .5]]
 H2HE = {'H2': .862, 'He': .136}
 def jupiter(kind='mean'):
     """zone: thick bright ammonia cloud; belt: thin cloud, deep brown haze; spot: thick and high, reddest haze."""
-    tau, red, ph, deep = {'mean': (10., .55, .5, 12.), 'zone': (16., .30, .42, 12.), 'belt': (4., 1.1, .6, 12.), 'spot': (18., 2.0, .3, 12.), 'polar': (6., .9, .5, 12.)}[kind]
+    tau, red, ph, deep = {'mean': (10., .55, .5, 12.), 'zone': (16., .30, .42, 12.), 'belt': (3., 1.75, .6, 12.), 'spot': (18., 3.1, .3, 12.), 'polar': (6., .9, .5, 12.)}[kind]
     return World('Jupiter', 6.9911e7, 24.79, 5e5, {**H2HE, 'CH4': .0020}, [[5e5, 275], [1e5, 166], [1e4, 112], [1e3, 155], [10, 170], [.1, 400]], 3.2e5,
                  [Particles('ammonia cloud', tau, with_gas(.72, ph), (.9, .2, 1.43, 0.)), Particles('coloured haze', 2.2, with_gas(.72, .12), table=CHROMO(red)),
                   Particles('deep cloud', deep, with_gas(4., 1.6), table=[[.35, 1, .93, .75], [.45, 1, .975, .75], [.55, 1, .99, .75], [.7, 1, .996, .75], [2., .8, .996, .7]])], ground=[[.5, 0.]], star=(5772., 1., 5.203))
