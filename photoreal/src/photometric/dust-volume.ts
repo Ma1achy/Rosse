@@ -1,4 +1,3 @@
-import { gamerShader } from './volume/gamer';
 /**
  * The volume march. Dust, gas, their scattered light and IR are read through
  * the sparse brick tree (volume/host.ts, VolumeSampler); unresolved
@@ -15,10 +14,107 @@ import { stellarPattern, STELLAR_PATTERN_FLOATS } from './stellar-volume';
 import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
 import { VtHost, type VtSceneInput } from './volume/host';
+import { VolumeLayers } from './volume-layers';
 
 export const DV_N = 128;
 export const DV_NZ = 64;
 export const DV_LEVELS = 6;
+type LayerEye = { at: number[]; rows: number[][]; focal: number };
+/**
+ * How often each tile must look at each layer (march DvAcc.drift to past): the
+ * eye's step in view axes, scaled to texels over the shear allowed; each
+ * layer's parallax between its front and back; the camera's turn. Without a
+ * history, or after a large turn, every frame.
+ */
+function layerDrift(obs: Float32Array, L: { edges: number[]; shear: number; rest: number; ahead: number; fast: number; eye: LayerEye | null }, empty: boolean): number[] {
+  const dot = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!;
+  const shift = obs[26]!, focal = obs[49]!, rows = [0, 4, 8].map(r => [...obs.subarray(r, r + 3)]);
+  const now = { at: rows[2]!.map((a, k) => obs[15 + 4 * k]! + shift * a), rows, focal }, old = L.eye ?? now;
+  L.eye = now;
+  const scale = 0.5 * focal / L.shear, step = old.at.map((a, k) => a - now.at[k]!);
+  const turn = [dot(old.rows[0]!, rows[1]!), -dot(old.rows[0]!, rows[2]!), -dot(old.rows[1]!, rows[2]!)];
+  // The galaxy lies within 15 units of the point the depths start from.
+  const from = [0.3 * L.edges[0]!, ...L.edges].map(e => Math.max(e, shift - 15)), far = Math.max(15, shift + 15);
+  const shear = from.map((e, i) => 1 / e - 1 / (from[i + 1] ?? far));
+  for (let i = 2; i >= 0; i--) shear[i] = Math.max(shear[i]!, shear[i + 1]!);
+  return [...rows.map(r => scale * dot(r, step)), empty || Math.hypot(...turn) > 0.2 ? 1 : L.rest, ...shear, ...turn, 2 / L.shear, old.focal, 1 / scale, L.ahead, L.fast];
+}
+
+/**
+ * Sample point of one layered frame: an additive (R3) sequence. A layer seen
+ * in every 2nd, 4th or 8th frame still gets even samples, which a Halton
+ * sequence in base 2 would not give it.
+ */
+export function layerJitter(frame: number): [number, number, number] {
+  return [0.8191725134, 0.6710436067, 0.5497004779].map(a => (0.5 + (frame % 4096) * a) % 1) as [number, number, number];
+}
+/** Max 16x2 tiles per kernel-split stripe (1157 * 4 * 16000 = 70.6 MiB < 128 MiB default WebGPU limit). */
+const KS_MAX_TILES = 16000;
+const KS_TILE_U32S = 1157; // 1 tile_cls + 4 tile queues + 1152 Tile-SoA (m_cross[24], 3 layer fronts)
+/** Surface brightness runs from about 10 to 5000 per unit source area in every view; packed words hold 2^-24 to 2^16. */
+const LAYER_LIGHT_SCALE = 2 ** -8;
+const KS_PREP_WGSL = /* wgsl */`
+struct KsWork {
+  cnt: array<u32, 4>,
+  num: array<u32, 4>,
+  pad: array<u32, 8>,
+  data: array<u32>,
+}
+@group(0) @binding(0) var<storage, read_write> ks: KsWork;
+@group(0) @binding(1) var<storage, read_write> ind: array<u32, 16>;
+
+var<workgroup> wg_cnt: array<vec4u, 64>;
+var<workgroup> wg_off: array<vec4u, 64>;
+
+// Deterministic 2D-ordered tile compaction: preserves exact 2D screen order
+// across all four tile queues with zero global atomics.
+@compute @workgroup_size(64)
+fn prep_scan(@builtin(local_invocation_index) li: u32) {
+  let n_tiles = ks.pad[0];
+  let stride = ks.pad[1];
+  let chunk = (n_tiles + 63u) / 64u;
+  let lo = min(li * chunk, n_tiles);
+  let hi = min(lo + chunk, n_tiles);
+  var c = vec4u(0u);
+  for (var i = lo; i < hi; i++) {
+    let cls = ks.data[i];
+    if (cls == 1u) { c.x += 1u; }
+    else if (cls == 2u) { c.y += 1u; }
+    else if (cls == 3u) { c.z += 1u; }
+    else if (cls == 4u) { c.w += 1u; }
+  }
+  wg_cnt[li] = c;
+  workgroupBarrier();
+  if (li == 0u) {
+    var acc = vec4u(0u);
+    for (var k = 0u; k < 64u; k++) {
+      wg_off[k] = acc;
+      acc += wg_cnt[k];
+    }
+    ks.num[0] = acc.x; ks.num[1] = acc.y; ks.num[2] = acc.z; ks.num[3] = acc.w;
+    for (var q = 0u; q < 4u; q++) {
+      ind[4u * q + 0u] = ks.num[q];
+      ind[4u * q + 1u] = 1u;
+      ind[4u * q + 2u] = 1u;
+      ind[4u * q + 3u] = 0u;
+    }
+  }
+  workgroupBarrier();
+  var off = wg_off[li];
+  for (var i = lo; i < hi; i++) {
+    let cls = ks.data[i];
+    if (cls == 1u) { ks.data[stride + off.x] = i; off.x += 1u; }
+    else if (cls == 2u) { ks.data[2u * stride + off.y] = i; off.y += 1u; }
+    else if (cls == 3u) { ks.data[3u * stride + off.z] = i; off.z += 1u; }
+    else if (cls == 4u) { ks.data[4u * stride + off.w] = i; off.w += 1u; }
+  }
+}
+`;
+
+function defaultKernelSplit(): boolean {
+  if (typeof location === 'undefined') return true;
+  return new URLSearchParams(location.search).get('kernelSplit') !== '0';
+}
 /** Star map texels a side and the light-group regions' column grid (stellar-source.wgsl SS_MAP, SS_COLS). */
 export const SS_MAP = 1024;
 export const SS_COLS = 256;
@@ -60,6 +156,7 @@ export interface DustVolumeShaders {
   source: string;
   march: string;
   spatial: string;
+  layers: string;
 }
 
 export class DustVolume {
@@ -86,10 +183,26 @@ export class DustVolume {
   private blue: GPUBuffer | null = null;
   /** The field is flat (unit) until the worker's bake arrives. */
   private tileReady = false;
+  /** Exact per-band-prefix GAMER LUT upper bounds [all4, 1band, 2bands, 3bands]. */
+  private gamerBounds: [number, number, number, number] | null = null;
   radiation: GPUBuffer | null = null;
   /** Band SEDs of the eight populations (peak[8..31]). */
   starPeak: GPUBuffer | null = null;
   private marchPipe: GPUComputePipeline | null = null;
+  private ksPipes: {
+    prepScan: GPUComputePipeline;
+    classify: GPUComputePipeline; light: GPUComputePipeline; dense1: GPUComputePipeline;
+    denseN: GPUComputePipeline; prim: GPUComputePipeline;
+  } | null = null;
+  private ksBandLayout: GPUBindGroupLayout | null = null;
+  private ksPrepBg: GPUBindGroup | null = null;
+  private ksWorkBuf: GPUBuffer | null = null;
+  private ksIndirectBuf: GPUBuffer | null = null;
+  private ksStripeBufs = new Map<string, { buf: GPUBuffer; bg: GPUBindGroup }>();
+  private ksStripeRows = 0;
+  private ksMaxTiles = 0;
+  /** Split the march by work (light / dense-no-prim / prim) via indirect dispatch. ON by default; ?kernelSplit=0 reverts to monolithic. */
+  kernelSplit = defaultKernelSplit();
   private spatialPipe: GPUComputePipeline | null = null;
   /** The 3 x 3 tent publishes from mean into the raster's set. */
   private tentBg: GPUBindGroup | null = null;
@@ -126,8 +239,27 @@ export class DustVolume {
   private marchCode = '';
   private marchLayout: GPUBindGroupLayout | null = null;
   private bandLayout: GPUBindGroupLayout | null = null;
-  /** Reprojection depth of this frame's march (reconstruction contract; not accumulated). */
-  depth: GPUTexture | null = null;
+  /** Each depth layer's own light, of a layered march (volume-layers.wgsl). */
+  private layerLight: GPUTexture | null = null;
+  /** The display's temporal average, and what the march is given for it. */
+  layers: VolumeLayers | null = null;
+  layered = {
+    on: true,
+    /** Distance from the eye where layers 1..3 begin (world units). */
+    edges: [0.1, 0.35, 1.2],
+    /** Each layer's step length. */
+    pace: [1, 1, 1, 1],
+    /** A layer is looked at again before it shears by `shear` texels or the eye crosses `ahead` of its depth, or after `rest` frames (1, 2, 4 or 8). */
+    shear: 8, rest: 8, ahead: 0.15,
+    /** Step length, times `pace`, in a layer that shears more than 2 texels a frame. */
+    fast: 2,
+    eye: null as LayerEye | null,
+    /** Dust filter as a fraction of the step. */
+    filter: 0.03,
+    frame: 0, key: '', active: false,
+    /** The march's light per unit source area, in the packed words' range. */
+    scale: 1,
+  };
   /**
    * Light froxel (FRAME-ARCH 5; march light_froxel): `cells` across the
    * view (a fixed angular cell, so the cost does not grow with the device
@@ -190,6 +322,7 @@ export class DustVolume {
   private dataVersion = 0;
   /** What the deposit reads from the volumetric and observation uniforms. */
   private depKeyIn = '';
+  private layerKeyIn = '';
   /** Everything the march reads from them (camera, screen, source area, phase). */
   private marchKeyIn = '';
   private lodCopy = new Float32Array(0);
@@ -214,13 +347,18 @@ export class DustVolume {
       this.lodCopy = grown;
     }
     const common = Math.max(0, Math.min(n, this.lodCount));
-    let first = common, end = n > common ? n : 0;
-    for (let i = 0; i < n; i++) {
-      if (!Object.is(this.lodCopy[i], w[i])) {
-        first = Math.min(first, i);
-        end = Math.max(end, i + 1);
-        this.lodCopy[i] = w[i]!;
+    // Population normalization can change the entire catalogue between
+    // two moving cuts. Mirror exactly the contiguous span we will upload.
+    // New slots need a write even if the old shadow already has their value.
+    const prev = this.lodCopy;
+    let first = 0, end = 0;
+    while (first < common && Object.is(prev[first], w[first])) first++;
+    if (first < n) {
+      end = n;
+      if (n === common) {
+        while (end > first + 1 && Object.is(prev[end - 1], w[end - 1])) end--;
       }
+      prev.set(w.subarray(first, end), first);
     }
     if (n !== this.lodCount || first < end) this.dataVersion++;
     this.lodCount = n;
@@ -242,6 +380,9 @@ export class DustVolume {
     // Deposit: enable dust (31), supplementary LUT (27), k(lambda) and the
     // provenance filter (36..39), active count, mode and debug word.
     let dep = `${obs[71]}|${obs[27]},${obs[31]}|${j(obs.subarray(36, 40))}|${counts[2]},${counts[3]}`;
+    // What the temporal average must not mix. Nothing here may follow the camera
+    // (obs[71] and the optics do), or every moving frame would start again.
+    this.layerKeyIn = `${obs[27]},${obs[31]}|${j(obs.subarray(36, 40))}|${counts[2]},${counts[3]}`;
     // Not the exposure (reserved0.w) or the noise seed (counts.y).
     this.marchKeyIn = `${vol ? j(vol) : ''}|${j(obs.subarray(0, 32))}|${obs[48]},${obs[49]},${obs[50]}`;
     // Detection uses range and the fixed instrument, independent of
@@ -308,7 +449,7 @@ export class DustVolume {
         { binding: 0, resource: { buffer: this.clipBuf! } }, { binding: 2, resource: { buffer: this.radiation } },
         { binding: 6, resource: { buffer: this.columns } }] }),
     };
-    this.marchCode = gamerShader(shaders.march);
+    this.marchCode = shaders.march;
     const tex = (binding: number, sampleType: GPUTextureSampleType, viewDimension: GPUTextureViewDimension): GPUBindGroupLayoutEntry =>
       ({ binding, visibility: C, texture: { sampleType, viewDimension } });
     const store = (binding: number): GPUBindGroupLayoutEntry =>
@@ -321,7 +462,7 @@ export class DustVolume {
       tex(20, 'float', '2d-array'), { binding: 21, visibility: C, sampler: { type: 'filtering' } },
       buf(26, 'uniform'),
       tex(27, 'unfilterable-float', '2d'), tex(28, 'unfilterable-float', '2d'), tex(29, 'unfilterable-float', '2d'),
-      store(30), buf(31, 'uniform'),
+      { binding: 30, visibility: C, storageTexture: { access: 'write-only', format: 'rgba32uint', viewDimension: '2d' } }, buf(31, 'uniform'),
       tex(32, 'float', '3d'),
     ] });
     this.froxelLayout = device.createBindGroupLayout({ label: 'light froxel', entries: [
@@ -329,13 +470,16 @@ export class DustVolume {
       { binding: 33, visibility: C, storageTexture: { access: 'write-only', format: 'rgba16float', viewDimension: '3d' } },
     ] });
     this.bandLayout = device.createBindGroupLayout({ label: 'dust march band', entries: [buf(0, 'uniform')] });
+    this.ksBandLayout = device.createBindGroupLayout({ label: 'dust march ks band', entries: [buf(0, 'uniform'), buf(1, 'storage')] });
     this.spatialPipe = pipe(shaders.spatial);
+    this.layers = new VolumeLayers(device, shaders.layers);
     for (let j = 0; j < DV_ACC_FRAMES; j++) {
-      const b = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-      // cfg: the field filter as a fraction of the step (an eighth on the
-      // resolved first frame, a thirty-third on averaged frames); step scale 1;
-      // the light froxel's cell width in half-resolution texels.
-      device.queue.writeBuffer(b, 0, Float32Array.of(...dvJitter(j), 1 / (j + 1), j === 0 ? 0.12 : 0.03, 1, 0, 0));
+      const b = device.createBuffer({ size: 128, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      // cfg: the field filter as a fraction of the step, the same on every
+      // frame: a narrower one on averaged frames brightens a view when the
+      // camera stops (mean transmittance over sharper samples; Sun x1.11);
+      // step scale 1; the light froxel's cell width in half-resolution texels.
+      device.queue.writeBuffer(b, 0, Float32Array.of(...dvJitter(j), 1 / (j + 1), 0.12, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1));
       this.accBufs.push(b);
     }
     this.ensureHalf(64, 64);
@@ -352,7 +496,25 @@ export class DustVolume {
     // Baked at build time (tools/gamer-lut.ts), 128 KiB. Until it arrives the
     // field is flat (unit mean), which is the right image for that moment.
     void fetch(gamerLutUrl).then(r => r.arrayBuffer()).then(buf => {
-      device.queue.writeTexture({ texture: this.tile! }, new Uint16Array(buf), { bytesPerRow: LUT_N * 2, rowsPerImage: LUT_N }, [LUT_N, LUT_N, LUT_NA]);
+      const u16 = new Uint16Array(buf);
+      device.queue.writeTexture({ texture: this.tile! }, u16, { bytesPerRow: LUT_N * 2, rowsPerImage: LUT_N }, [LUT_N, LUT_N, LUT_NA]);
+      const slice = LUT_N * LUT_N;
+      const logs = [0, 0, 0, 0];
+      for (let b = 0; b < LUT_NA; b++) {
+        let hi = 0;
+        for (let i = 0; i < slice; i++) {
+          const h = u16[b * slice + i]!, e = (h >> 10) & 31, m = h & 1023;
+          const v = (h >= 32768 ? -1 : 1) * (e === 0 ? m * 2 ** -24 : (1024 + m) * 2 ** (e - 25));
+          if (Number.isFinite(v) && v > hi) hi = v;
+        }
+        logs[b] = hi;
+      }
+      const p1 = Math.exp(logs[0]!) * 1.0002;
+      const p2 = Math.exp(logs[0]! + logs[1]!) * 1.0002;
+      const p3 = Math.exp(logs[0]! + logs[1]! + logs[2]!) * 1.0002;
+      const p4 = Math.exp(logs[0]! + logs[1]! + logs[2]! + logs[3]!) * 1.0002;
+      this.gamerBounds = [p4, p1, p2, p3];
+      this.vt?.setGamerBounds(this.gamerBounds);
       this.tileReady = true;
       // Redraw on arrival: an idle on-demand view would otherwise keep the flat field.
       (globalThis as { __dustFieldReady?: boolean }).__dustFieldReady = true;
@@ -402,8 +564,8 @@ export class DustVolume {
     }));
     this.half = make();
     this.mean = make();
-    this.depth?.destroy();
-    this.depth = this.device!.createTexture({ size: [w, h, 1], format: 'rgba32float',
+    this.layerLight?.destroy();
+    this.layerLight = this.device!.createTexture({ size: [w, h, 1], format: 'rgba32uint',
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
     this.froxelTex?.destroy();
     const T = this.froxel.tile = Math.max(1, Math.ceil(w / this.froxel.cells));
@@ -412,9 +574,46 @@ export class DustVolume {
       size: [Math.ceil(w / T), Math.ceil(h / T), this.froxel.slices],
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
     this.halfW = w;
+    this.layers?.reset();
     this.halfH = h;
+    this.ensureKsBuffers(w, h);
     this.invalidate();
     return true;
+  }
+
+  private ensureKsBuffers(w: number, h: number): void {
+    const dev = this.device;
+    if (!dev || !this.ksBandLayout) return;
+    const gx = Math.max(1, Math.ceil(w / 16));
+    const maxGy = Math.max(1, Math.floor(KS_MAX_TILES / gx));
+    const stripeRows = Math.min(h, maxGy * 2);
+    const maxTiles = Math.ceil((gx * Math.ceil(stripeRows / 2)) / 64) * 64;
+    if (this.ksWorkBuf && this.ksMaxTiles === maxTiles && this.ksStripeRows === stripeRows) return;
+    this.ksWorkBuf?.destroy();
+    this.ksIndirectBuf?.destroy();
+    for (const { buf } of this.ksStripeBufs.values()) buf.destroy();
+    this.ksStripeBufs.clear();
+    this.ksStripeRows = stripeRows;
+    this.ksMaxTiles = maxTiles;
+    const workBytes = 64 + KS_TILE_U32S * 4 * maxTiles;
+    this.ksWorkBuf = dev.createBuffer({ label: 'ks work', size: workBytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
+    this.ksIndirectBuf = dev.createBuffer({ label: 'ks indirect', size: 64, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST });
+    this.ksPrepBg = null;
+  }
+
+  private ksStripeBg(y0: number, rows: number): GPUBindGroup {
+    const key = `${y0}:${rows}`;
+    const hit = this.ksStripeBufs.get(key);
+    if (hit) return hit.bg;
+    const dev = this.device!;
+    const buf = dev.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    dev.queue.writeBuffer(buf, 0, Uint32Array.of(y0, rows, this.ksMaxTiles, this.halfW));
+    const bg = dev.createBindGroup({
+      layout: this.ksBandLayout!,
+      entries: [{ binding: 0, resource: { buffer: buf } }, { binding: 1, resource: { buffer: this.ksWorkBuf! } }],
+    });
+    this.ksStripeBufs.set(key, { buf, bg });
+    return bg;
   }
 
   invalidate(): void {
@@ -431,7 +630,7 @@ export class DustVolume {
 
   /** The march is still accumulating frames: keep drawing until it holds. */
   get accumulating(): boolean {
-    return this.enabled && ((this.lastMarch !== '' && this.accFrames < DV_ACC_FRAMES) || (this.vt !== null && !this.vt.settled));
+    return this.enabled && ((this.lastMarch !== '' && this.accFrames < (this.layered.active ? this.layerFrames : DV_ACC_FRAMES)) || (this.vt !== null && !this.vt.settled));
   }
 
   /** Raster bindings 19..21. */
@@ -445,6 +644,7 @@ export class DustVolume {
     if (this.marchBgs.length) return;
     if (!this.vt) {
       this.vt = new VtHost(dev, this.tile!, turbulence, repeat);
+      if (this.gamerBounds) this.vt.setGamerBounds(this.gamerBounds);
       this.vt.onReady = () => globalThis.dispatchEvent?.(new Event('rosse:vt-ready'));
       if (this.pendingScene) this.vt.setScene(this.pendingScene);
       const module = dev.createShaderModule({ code: this.marchCode, label: 'dust march' });
@@ -452,6 +652,26 @@ export class DustVolume {
         layout: dev.createPipelineLayout({ bindGroupLayouts: [this.marchLayout!, this.vt.layout, this.bandLayout!] }),
         compute: { module, entryPoint: 'main' },
       });
+      const ksLayout = dev.createPipelineLayout({ bindGroupLayouts: [this.marchLayout!, this.vt.layout, this.ksBandLayout!] });
+      const ksPipe = (entryPoint: string) => dev.createComputePipeline({
+        layout: ksLayout,
+        compute: { module, entryPoint },
+      });
+      const prepMod = dev.createShaderModule({ code: KS_PREP_WGSL, label: 'ks prep' });
+      const prepLayout = dev.createBindGroupLayout({ label: 'ks prep', entries: [
+        { binding: 0, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+        { binding: 1, visibility: GPUShaderStage.COMPUTE, buffer: { type: 'storage' } },
+      ] });
+      const prepPL = dev.createPipelineLayout({ bindGroupLayouts: [prepLayout] });
+      const prepPipe = (entryPoint: string) => dev.createComputePipeline({ layout: prepPL, compute: { module: prepMod, entryPoint } });
+      this.ksPipes = {
+        prepScan: prepPipe('prep_scan'),
+        classify: ksPipe('ks_classify'),
+        light: ksPipe('ks_light'),
+        dense1: ksPipe('ks_dense1'),
+        denseN: ksPipe('ks_denseN'),
+        prim: ksPipe('ks_prim'),
+      };
       this.froxelPipe = dev.createComputePipeline({
         layout: dev.createPipelineLayout({ bindGroupLayouts: [this.froxelLayout!, this.vt.layout] }),
         compute: { module, entryPoint: 'light_froxel' },
@@ -493,7 +713,7 @@ export class DustVolume {
           { binding: 26, resource: { buffer: acc } },
           ...prev.map((t, i) => ({ binding: 27 + i, resource: t.createView() })),
           { binding: 31, resource: { buffer: this.blue! } },
-          { binding: 30, resource: this.depth!.createView() },
+          { binding: 30, resource: this.layerLight!.createView() },
           { binding: 32, resource: this.froxelTex!.createView() },
         ],
       });
@@ -658,6 +878,19 @@ export class DustVolume {
       this.vt.encode(enc, this.eye, this.velocity, 2 / Math.max(focal, 1e-6), this.radiation, deposited, this.radiationValid, this.vtCount);
       this.vt.selectIr(enc, layer < 0 ? 0 : layer + 1);
     }
+    const wasLayered = this.layered.active;
+    if (this.setLayered(cacheable && layer < 0 && !shared && !this.converge)) {
+      // One march a frame with fresh jitter, moving or still, until the held view has every phase.
+      if (march) this.accFrames = 0;
+      else if (this.accFrames >= this.layerFrames) return { deposited, marched: false };
+      const still = this.accFrames;
+      this.accFrames = 0;
+      const plan = marchPlan(this.clock.marchMs(this.halfW * this.halfH));
+      this.encodeMarches(enc, 1, { ...plan, bands: Math.ceil(this.halfH / bandRows(this.halfH, plan.bands)) }, marchTimestamps, deposited, cut, defer);
+      this.accFrames = still + 1;
+      return { deposited, marched: true };
+    }
+    if (wasLayered) this.accFrames = this.stillFrames = 0;
     // A change restarts the running mean; once it holds every frame, the
     // march stops and the result stays bit-identical.
     if (march) this.accFrames = this.stillFrames = 0;
@@ -675,6 +908,23 @@ export class DustVolume {
     plan.bands = Math.ceil(this.halfH / bandRows(this.halfH, plan.bands));
     const batch = this.converge ? DV_ACC_FRAMES : this.accFrames ? plan.perSubmit : 1;
     const frames = cacheable ? Math.min(batch, DV_ACC_FRAMES - this.accFrames) : 1;
+    this.encodeMarches(enc, frames, plan, marchTimestamps, deposited, cut, defer);
+    if (shared) {
+      // The layer's copy holds the whole mean: after the last deferred group.
+      const frames = this.accFrames;
+      if (this.deferred.length) this.keepAfter = { layer, key: marchKey, frames };
+      else this.keep(enc, layer, marchKey, frames);
+    }
+    if (cacheable && this.filtered) {
+      this.filtered = false;
+      this.accFrames = DV_ACC_FRAMES;
+    }
+    return { deposited, marched: true };
+  }
+
+  /** Encode `frames` marches from accFrames on, in submits of at most one budget each. */
+  private encodeMarches(enc: GPUCommandEncoder, frames: number, plan: ReturnType<typeof marchPlan>,
+    marchTimestamps: GPUComputePassTimestampWrites | undefined, deposited: boolean, cut: SubmitCut | undefined, defer: boolean): void {
     const groups = marchGroups(this.accFrames, frames, plan);
     this.timedFrame = this.accFrames;
     this.accFrames += frames;
@@ -698,17 +948,38 @@ export class DustVolume {
       if (split && cut) cut('march', pixels * this.clock.msPerPixel, pixels, this.groupBand(groups[g]!));
       else this.frameMarch = { pixels: this.frameMarch.pixels + pixels, band: this.groupBand(groups[g]!) };
     }
-    if (shared) {
-      // The layer's copy holds the whole mean: after the last deferred group.
-      const frames = this.accFrames;
-      if (this.deferred.length) this.keepAfter = { layer, key: marchKey, frames };
-      else this.keep(enc, layer, marchKey, frames);
+  }
+
+  /** Frames a still view takes to fill the history, seen once every `rest`. */
+  private get layerFrames(): number {
+    return this.layers!.settings.frames * this.layered.rest / 2;
+  }
+
+  /** Point the first march's uniform at this frame's layered or plain march. */
+  private setLayered(display: boolean): boolean {
+    const L = this.layered, q = this.device!.queue, obs = this.obsNow;
+    const counts = obs ? new Uint32Array(obs.buffer, obs.byteOffset + 240, 4) : [0, 0, 2, 0];
+    const on = L.on && display && this.enabled && counts[2] !== 2 && counts[3] === 0 && this.kernelSplit && this.layers !== null;
+    if (on) {
+      const key = `${this.layerKeyIn}|${this.lutKey}|${this.vt?.sceneKey ?? ''}`;
+      if (key !== L.key) { L.key = key; this.layers!.reset(); }
+      L.frame++;
+      L.scale = LAYER_LIGHT_SCALE / obs![29]!;
+      q.writeBuffer(this.accBufs[0]!, 0, Float32Array.of(...layerJitter(L.frame), 1, L.filter, 1, this.froxel.tile, L.scale, ...L.edges, L.frame % 8, ...L.pace,
+...layerDrift(obs!, L, this.layers!.empty)));
+    } else if (L.active) {
+      q.writeBuffer(this.accBufs[0]!, 0, Float32Array.of(...dvJitter(0), 1, 0.12, 1, this.froxel.tile, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1));
+      this.layers!.reset();
+      L.key = '';
     }
-    if (cacheable && this.filtered) {
-      this.filtered = false;
-      this.accFrames = DV_ACC_FRAMES;
-    }
-    return { deposited, marched: true };
+    return L.active = on;
+  }
+
+  private encodeLayers(pass: GPUComputePassEncoder): void {
+    const o = this.obsNow!, row = (i: number) => [o[i]!, o[i + 1]!, o[i + 2]!] as const;
+    this.layers!.encode(pass, [...this.mean, this.layerLight!], this.half,
+      { rows: [row(0), row(4), row(8)], origin: [o[15]!, o[19]!, o[23]!], cx: o[3]!, cy: o[7]!, focal: o[49]!, shift: o[26]! },
+      this.layered.edges, [o[36]!, o[37]!, o[38]!], this.layered.scale);
   }
 
   private keepAfter: { layer: number; key: string; frames: number } | null = null;
@@ -816,12 +1087,60 @@ export class DustVolume {
         p.setBindGroup(1, this.vt!.bindGroup()!);
         p.dispatchWorkgroups(Math.ceil(this.froxelTex.width / 8), Math.ceil(this.froxelTex.height / 8), this.froxelTex.depthOrArrayLayers);
       }
-      p.setPipeline(this.marchPipe!);
-      p.setBindGroup(0, this.marchBgs[j]!);
-      p.setBindGroup(1, this.vt!.bindGroup()!);
-      p.setBindGroup(2, this.bandBgs[b]!);
-      p.dispatchWorkgroups(Math.ceil(this.halfW / 16), Math.ceil(rows / 2), 1);
-      if (j === 0 && last) {
+      const useKs = this.kernelSplit && this.ksPipes && this.ksWorkBuf && this.ksIndirectBuf && !(globalThis as { __dispatch11?: unknown }).__dispatch11;
+      if (useKs) {
+        const kp = this.ksPipes!;
+        if (!this.ksPrepBg) {
+          this.ksPrepBg = this.device!.createBindGroup({
+            layout: kp.prepScan.getBindGroupLayout(0),
+            entries: [
+              { binding: 0, resource: { buffer: this.ksWorkBuf! } },
+              { binding: 1, resource: { buffer: this.ksIndirectBuf! } },
+            ],
+          });
+        }
+        const mBg = this.marchBgs[j]!;
+        const vBg = this.vt!.bindGroup()!;
+        const pBg = this.ksPrepBg;
+        const ind = this.ksIndirectBuf!;
+        const sStep = Math.max(this.ksStripeRows, 2);
+        for (let sy = 0; sy < rows; sy += sStep) {
+          const sRows = Math.min(sStep, rows - sy);
+          const sBg = this.ksStripeBg(y0 + sy, sRows);
+          const gx = Math.ceil(this.halfW / 16);
+          const gy = Math.ceil(sRows / 2);
+          p.setPipeline(kp.classify);
+          p.setBindGroup(0, mBg);
+          p.setBindGroup(1, vBg);
+          p.setBindGroup(2, sBg);
+          p.dispatchWorkgroups(gx, gy, 1);
+
+          p.setPipeline(kp.prepScan);
+          p.setBindGroup(0, pBg);
+          p.dispatchWorkgroups(1, 1, 1);
+
+          p.setBindGroup(0, mBg);
+          p.setBindGroup(1, vBg);
+          p.setBindGroup(2, sBg);
+          p.setPipeline(kp.light);
+          p.dispatchWorkgroupsIndirect(ind, 0);
+          p.setPipeline(kp.dense1);
+          p.dispatchWorkgroupsIndirect(ind, 16);
+          p.setPipeline(kp.denseN);
+          p.dispatchWorkgroupsIndirect(ind, 32);
+          p.setPipeline(kp.prim);
+          p.dispatchWorkgroupsIndirect(ind, 48);
+        }
+      } else {
+        p.setPipeline(this.marchPipe!);
+        p.setBindGroup(0, this.marchBgs[j]!);
+        p.setBindGroup(1, this.vt!.bindGroup()!);
+        p.setBindGroup(2, this.bandBgs[b]!);
+        p.dispatchWorkgroups(Math.ceil(this.halfW / 16), Math.ceil(rows / 2), 1);
+      }
+      if (j === 0 && last && this.layered.active) {
+        this.encodeLayers(p);
+      } else if (j === 0 && last) {
         p.setPipeline(this.spatialPipe!);
         p.setBindGroup(0, this.tentBg!);
         p.dispatchWorkgroups(Math.ceil(this.halfW / 8), Math.ceil(this.halfH / 8), 1);
