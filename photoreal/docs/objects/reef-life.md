@@ -186,7 +186,7 @@ Checked by eye at full size, not beside photographs. Most telling first in each 
 | Bleached patch | whites take on the water's cyan more than cameras usually leave; whole colonies bleach evenly, few half-bleached ones |
 | Kelp forest | blades all lean one way at even gaps, so the plants look combed; the bottom is rocks with patches of colour, not a real understorey |
 | Seagrass | one kind of blade, clean and evenly green; no crusts or fine weed on the old tips; bed lies too flat |
-| Fish school | fish spread as an even ball; near ones do not flash as they turn; one size |
+| Fish school | fish spread as an even ball with a clean edge; one size; ray and reef life stand still in the clip |
 | Vent colony | edges of the white and orange mats are square at full size; worms too straight and clean; smoke too thin to look black |
 | Night, blue light | whole kinds glow and their neighbours do not; a real reef has every degree |
 | Drifters | jellyfish glows all over, where most real ones light at the rim; threads too straight |
@@ -197,7 +197,8 @@ Checked by eye at full size, not beside photographs. Most telling first in each 
 **Weak in general**
 
 - Colours rest on measured numbers for brown coral only. Every other pigment strength is PRIOR.
-- Swaying things take one of a few poses, so a slow clip can step from pose to pose.
+- Swaying things take one of a few poses, so a slow clip can step from pose to pose. In the surge clip only the seagrass moves; turtle and fish hang still.
+- The clip of rising from the garden into the air is written (`clip.ts`, `rise`) but was not drawn, so "no visible change between levels" rests on the tests of cover, outline and tone and on stills, not on film.
 - Fish scales do not hang upright, so silver fish darken when they roll.
 - Nothing grows over its neighbour in shape: colonies touch and lean, but have no fight line between them.
 
