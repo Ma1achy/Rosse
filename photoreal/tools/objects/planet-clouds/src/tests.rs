@@ -1,0 +1,25 @@
+//! cargo test --release        Known limits. The heavier ones build a small world of their own from a made-up land map.
+use crate::{clouds::*, gcm::*, m, noise::*, weather::*};
+fn land(w: usize) -> Vec<f32> { (0..w * w / 2).flat_map(|q| { let (x, y) = (q % w, q / w); let d = lonlat((x as f64 + 0.5) * 360.0 / w as f64 - 180.0, 90.0 - (y as f64 + 0.5) * 360.0 / w as f64); let h = 900.0 * (fbm(d, 1.6, 0.05, 0.02, 0.8, 3).0 - 0.55); [h, 0.3, 288.0, 1.0, 0.0, 0.0] }).collect() }
+fn small(threads: &str, days: f64) -> Gcm { std::env::set_var("THREADS", threads); let l = land(256); let h: Vec<f32> = l.chunks(6).map(|c| c[0]).collect(); let w: Vec<f32> = l.chunks(6).map(|c| c[3]).collect(); let mut g = Gcm::new(earth(), 64, &h, 256, &w, 5); let mut b = vec![]; while g.time < days * 86400.0 { g.step(&mut b); } g }
+fn mass(g: &Gcm) -> f64 { let mut s = 0.0; let mut a = 0.0; for j in 0..g.ny { let c = ((j as f64 + 0.5) / g.ny as f64 * std::f64::consts::PI).sin(); for i in 0..g.nx { s += c * g.ps[j * g.nx + i] as f64; a += c; } } s / a }
+
+#[test] fn own_functions_match() { for i in -200..200 { let x = i as f32 * 0.11; assert!((m::exp(x) / x.exp() - 1.0).abs() < 3e-6, "exp {x}"); } for i in 1..500 { let x = i as f32 * i as f32 * 0.013; assert!((m::ln(x) - x.ln()).abs() < 3e-6 * (1.0 + x.ln().abs()), "ln {x}"); let y = i as f64 * 0.037 - 7.0; assert!((m::sin(y) - y.sin()).abs() < 1e-9); } }
+#[test] fn noise_has_the_stated_variance() { let (mut s, mut a, n) = (0.0f64, 0.0f64, 200000); for i in 0..n { let h = |k| hash(i, k, 7, 1) as f64 / 4.0e9 * 5000.0; let v = noise([h(1), h(2), h(3)], 4) as f64; s += v; a += v * v; } assert!((s / n as f64).abs() < 0.02); assert!((a / n as f64 / VAR - 1.0).abs() < 0.04, "variance {}", a / n as f64); }
+#[test] fn octaves_left_out_are_counted() { // drawn variance plus the stated rest is the whole
+    for cut in [0.4, 3.0, 12.0] { let (mut a, mut l, n) = (0f64, 0f32, 60000); for i in 0..n { let h = |k| hash(i, k, 9, 2) as f64 / 4.0e9 * 50000.0; let (v, r) = fbm([h(1), h(2), h(3)], 170.0, 0.35, cut, 0.46, 13); a += (v * v) as f64; l = r; } let t = a / n as f64 + l as f64; assert!((t / VAR - 1.0).abs() < 0.10, "cut {cut} total {t}"); } }
+#[test] fn soft_edge_is_the_mean_over_missing_noise() { for a in [-1.0f32, -0.2, 0.0, 0.4, 1.5] { let v = 0.3f32; let mut s = 0.0; let n = 4000; for i in 0..n { let x = quantile((i as f32 + 0.5) / n as f32); s += (a + v.sqrt() * x).max(0.0); } assert!((soft(a, v) - s / n as f32).abs() < 0.012, "{a} {} {}", soft(a, v), s / n as f32); } }
+#[test] fn air_mass_is_kept_and_winds_are_earthly() { let g = small("4", 0.02); let m0 = mass(&g); let g = small("4", 4.0); let m1 = mass(&g); assert!((m1 / m0 - 1.0).abs() < 0.02, "mass changed by {}", m1 / m0 - 1.0); let u = g.u.iter().fold(0f32, |a, b| a.max(b.abs())); assert!(u > 5.0 && u < 220.0, "wind {u}"); let (lo, hi) = g.q.iter().fold((1f32, 0f32), |(a, b), &q| (a.min(q), b.max(q))); assert!(lo > -1e-4 && hi < 0.06, "water {lo} {hi}"); }
+#[test] fn same_bits_with_one_or_four_threads() { let (a, b) = (small("1", 0.5), small("4", 0.5)); assert!(a.u.iter().zip(&b.u).all(|(x, y)| x.to_bits() == y.to_bits())); assert!(a.q.iter().zip(&b.q).all(|(x, y)| x.to_bits() == y.to_bits())); }
+/// The same weather everywhere, drawn with texels of 1.5 to 24 km: mean albedo must agree, or the planet would change brightness on the way down.
+fn keeps_light(name: &str, set: &[(usize, f32)], tol: f32) {
+    let mut f = [0f32; C]; for &(k, v) in &[(ch::RH, 0.85), (ch::RH + 1, 0.6), (ch::RH + 2, 0.4), (ch::RH + 3, 0.4), (ch::LTS, 14.0), (ch::TS, 299.0), (ch::UL, 5.0), (ch::UH, 25.0), (ch::SEA, 1.0)] { f[k] = v } for &(k, v) in set { f[k] = v }
+    let sky = Sky { fine: Fine { w: 2, d: vec![0.0; 2 * C] }, model: Model::empty(earth()), r: 6371.0, land: Land { w: 4, d: vec![-3000.0; 4 * 2 * 6] }, pages: vec![], kind: 0, top: 19.0, hours: 48.0 }; let mut al = vec![];
+    for tx in [1.5f64, 6.0, 24.0] { let n = 170; let mut s = 0.0; for j in 0..n { for i in 0..n { let d = lonlat(20.0 + i as f64 * 0.17, -14.0 + j as f64 * 0.17); let mut g = f; for k in 0..3 { g[ch::XL + k] = d[k] as f32; g[ch::XH + k] = d[k] as f32; } let c = sky.column(d, tx, &g); let t: f32 = LAY.iter().map(|&l| c[l + 2] * (c[l + 1] - c[l])).sum(); s += t / (t + 7.7); } } al.push(s / (n * n) as f32); }
+    println!("{name}: mean cloud albedo at 1.5, 6, 24 km: {al:?}"); for a in &al { assert!((a / al[0] - 1.0).abs() < tol, "{name} {al:?}"); }
+}
+#[test] fn light_is_kept_cumulus() { keeps_light("trade cumulus", &[], 0.12) }
+#[test] fn light_is_kept_sheet() { keeps_light("sheet", &[(ch::LTS, 23.0), (ch::OM, 0.05), (ch::RH + 1, 0.4), (ch::TS, 289.0)], 0.12) }
+#[test] fn light_is_kept_open_cells() { keeps_light("cold air", &[(ch::DT, 9.0), (ch::UL, 13.0), (ch::TS, 280.0)], 0.12) }
+#[test] fn light_is_kept_storms() { keeps_light("storms", &[(ch::CR, 12.0), (ch::RH + 1, 0.9), (ch::RH + 2, 0.7), (ch::TS, 301.0)], 0.15) }
+#[test] fn light_is_kept_front() { keeps_light("front", &[(ch::W + 1, 0.3), (ch::W + 2, 0.2), (ch::RH + 1, 0.95), (ch::RH + 2, 0.9), (ch::RH + 3, 0.9), (ch::TS, 281.0)], 0.12) }

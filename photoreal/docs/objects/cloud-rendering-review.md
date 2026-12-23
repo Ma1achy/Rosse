@@ -1,0 +1,110 @@
+# How others draw clouds, and what clouds are
+
+23 Dec 2026. For `planet-clouds.md`. Labels as in `COMMON.md`.
+
+**Access.** This session's network allowed web search and GitHub's raw files. arXiv, journals, talk slides, agency image sites and Wikipedia were refused. So READ means a page opened in full on GitHub. ABSTRACT means the search tool returned text of the paper or talk itself. SECONDHAND means another page says it. PRIOR is memory, and needs one look before a number is frozen into a shader. No photograph could be opened here: the comparison with satellite pictures is with descriptions and with memory of well-known images, not side by side.
+
+## 1. Film and games
+
+| Source | What looks good | Method | Reported cost | What is wrong or missing | What we take |
+|---|---|---|---|---|---|
+| Schneider 2015, Horizon | cauliflower tops, dark bases | 2D weather map, height profile per type, noise eroded at the edge, march | under 2 ms on PS4 (ABSTRACT) | one layer; a dome, not a planet | type decides profile |
+| Schneider 2017, Nubis | authored skies | same, better noise | 0.2 to 5 ms for the line of work (ABSTRACT) | needs an artist's map | - |
+| Schneider 2022, Nubis Evolved | storms, flying near | height range per place in a 2D field | about 2 ms for the definitions (ABSTRACT) | still 2.5D | base and top stored per column |
+| Schneider 2023, Nubis Cubed | flight through cloud | true voxels, light sampled on a voxel grid | on PS5; number not found | authored volumes, local | light depth from a coarse grid near the eye |
+| Student version of it, "Frostnova" | close to the talk | three channels: profile, detail type, density scale; 128^3 noise, two "billow" and two "wispy" channels | - | README only (READ) | one repeating 128^3 noise block |
+| "Meteoros" | Horizon look | one frame in sixteen reprojected | under 3 ms at 1080p, GTX 1070 laptop (READ) | flat world | cost guide |
+| Hillaire 2016, Frostbite | right brightness steps | energy-keeping step integral, two-lobe phase, several damped "octaves" for multiple scattering | not found | octave sum 68 % off in flux against our truth (DERIVED by planet-atmospheres) | the step integral |
+| Hillaire 2020, Unreal | sky from ground to space | small tables | iPhone 6s to PC (ABSTRACT) | thick air goes dark (DERIVED, same source) | layout; closure replaced |
+| Unreal volumetric cloud docs | works from ground to orbit | march plus Beer shadow map; ground light optional | one octave advised for games (ABSTRACT) | material is up to the user | sun depth can be a map |
+| Unity HDRP cloud docs | storm, sparse, overcast presets | cloud map with cumulus, alto and cumulonimbus channels; density, erosion and shade curves by height | - | tiled map; no view from space described (READ) | separate layers with own maps |
+| Bauer 2019, Red Dead Redemption 2 | distance haze and cloud agree | march; extra octaves of direct light (SECONDHAND through a Disney paper) | not found | details not reachable | one light model for air and cloud |
+| Flight Simulator 2020 | real weather | forecast sections drive the cloud, not airport reports (SECONDHAND, forum) | not found | method unpublished as far as we found | clouds must come from a weather state |
+| Far Cry 6 | tropical states | scattering, volumetric cloud and fog set by weather state (SECONDHAND) | - | no method given | - |
+| takram three-geospatial clouds | large scenes on a real globe | four layers in one texture, cascaded Beer shadow maps, temporal upscaling | M3 Max, 4K: 92-95 frames/s "High" with upscaling, 31 without (READ) | weather tiled, seams at cube edges; every base at one height; no view from space yet (their own list) | the best cost guide we have; avoid their three faults |
+| leoawen planetary clouds | orbit to ground in a browser | noise baked at start, one global map (READ) | - | no weather, no measured light | - |
+| Michelic 2018; Kerbl 2019 | ground to space, shadows, shafts | tiled cloud map on a procedural planet (ABSTRACT) | not found | repeats | proof that one march can do it |
+| Loboda 2025 | world-size skies in WebGPU | simple, non-physical light (ABSTRACT) | not found | light | - |
+
+## 2. Papers on light in cloud
+
+| Source | What it gives | Limits | What we take |
+|---|---|---|---|
+| Wrenninge, Kulla, Lundqvist 2013 | multiple scattering as a sum of softened single scatterings; thick cloud needs 100 bounces (ABSTRACT) | fitted by eye | replaced by a diffusion source |
+| Bouthors, Neyret, Lefebvre 2006 | layer clouds: Mie scattering many times, light bouncing between ground and base, in real time (ABSTRACT) | flat layers | sky and ground light belong on the base |
+| Bouthors et al. 2008 | each pixel gets a slab fitted to the "collector area" where its light entered (ABSTRACT) | 2-10 frames/s in 2008 | slab solutions are the right building block |
+| Kallweit et al. 2017 | names the look: dark edges, silver lining, white inside; a network predicts the light (ABSTRACT) | seconds a frame; large network | our check list of features |
+| Novák, Selle, Jarosz 2014 | ratio and residual tracking: transmittance without bias (ABSTRACT) | noise | for the truth tracer |
+| Georgiev et al. 2019 | transmittance as integrals; null scattering is a control variate (ABSTRACT) | - | same |
+| Miller, Georgiev, Jarosz 2019 | paths through null collisions can be weighted together (ABSTRACT) | - | same |
+| Bitterli et al. 2018 | light in media whose gaps are correlated, so not exponential (ABSTRACT) | no real-time use | **the reason a mean density is wrong for broken cloud**: sections 4 and 6 of the design |
+| Kutz et al. 2017 | many wavelengths in one path (title only) | - | - |
+| Bruneton & Neyret 2008; Proland | air from ground to space, with cloud and planet terrain | cloud details not found | - |
+| DreamWorks 2012; Disney 2021 (Raya) | artists shape light with a few numbers (ABSTRACT) | taste, not physics | - |
+| Hädrich et al. 2020; Amador Herrera et al. 2021; "Cyclogenesis" 2024 | simulated thunderheads, fronts, hurricanes (ABSTRACT) | regions, not a planet | simulation is what makes weather look like weather |
+
+## 3. Clouds from orbit, and their physics
+
+| Fact | Value | Label and source |
+|---|---|---|
+| Global cover | 0.686 all, 0.374 high, 0.266 middle, 0.353 low (March 2008, lidar); four long records about 0.65 | ABSTRACT, CALIPSO product notes; Karlsson & Devasthale 2018 |
+| By latitude | high cloud falls from the tropics to the poles; low and middle cloud grows | ABSTRACT, ISCCP |
+| Sizes | one power law, exponent 1.66 +- 0.04, from 0.1 to 1500 km; fewer above | ABSTRACT, Wood & Field 2011 |
+| Caution | the picture's own size bends such laws | ABSTRACT, DeWitt & Garrett 2024 |
+| Perimeter dimension | 1.35 +- 0.05 | SECONDHAND, from `planet-atmospheres.md` |
+| Cells over sea | open and closed, 10-40 km; closed turns to open downwind, with rain | ABSTRACT, McCoy et al.; Wood et al. 2011 |
+| Cloud streets | spacing 2-6 times the depth of the mixed layer (1-2 km); up to 10-20 times over winter seas; widen downwind | ABSTRACT / SECONDHAND, Renfrew & Moore 1999 and others |
+| Trade cumulus | "sugar, gravel, fish, flowers"; gravel arcs about 20 km, flowers 100-200 km | ABSTRACT, Stevens et al. 2020 and an EGU abstract |
+| Storm clusters | tops below -70 C over 1e5 km2, far more than one storm; anvils often only 1-2 thick at their edges | ABSTRACT, Houze 2004; anvil study |
+| Overshooting tops | colder than the air around | ABSTRACT, NOAA |
+| Hurricane eye | 20-65 km typical, 4 to 370 seen; wall slopes outward, more for large eyes | SECONDHAND, NOAA, NPS; ABSTRACT 2014 radar study |
+| Comma cloud | warm air rides over the front and wraps round the low; dry air from above cuts the slot | ABSTRACT, Eumetsat manual, Reading |
+| Limb by day's end | orange lowest layer, a thin brown edge at its top, then white to blue, then black | SECONDHAND, NASA |
+| Earth's brightness near full phase | mean reflectance 0.35 at 340 nm, 0.28 at 443, 0.22 at 680, 0.25 at 780 | ABSTRACT, DSCOVR EPIC study (PMC6800679) |
+| Global models at 5 km or finer | hard to tell from a satellite picture | ABSTRACT, DYAMOND (Max Planck) |
+| Lightning | the light source is small, median 3 km; one flash lit 10,600 km2 | ABSTRACT, Peterson 2021 |
+| Titan | methane cloud near the summer pole and at 30-38 and 44-50 degrees; 7-10 m/s | SECONDHAND, NASA 2017 |
+| Venus | deck top near 70 km, drops 1-3 um | SECONDHAND, MPS lecture |
+| Mars | water ice near aphelion and over high ground | SECONDHAND, NASA |
+| Hot giants | clouds expected on the night side | ABSTRACT |
+
+## 4. Weather from coarse models
+
+| Source | What it gives |
+|---|---|
+| Held & Suarez 1994 | a whole circulation from a temperature relaxation and surface drag (ABSTRACT) |
+| Thatcher & Jablonowski 2016 | the same with water: condensation, mixing, exchange with the sea (ABSTRACT) |
+| Frierson 2007 | simple convection: relax toward the lifted parcel's path (PRIOR) |
+| Pierrehumbert & Yang 1993; Sutton et al. 1994; Hu & Pierrehumbert 2001 | coarse winds alone hold the fine filaments: follow the air backward from every fine point (ABSTRACT / SECONDHAND) |
+| Two-layer models (Lapeyre; Venaille) | cheapest storms, but fail near the equator, where rotation has no hold (ABSTRACT) |
+
+## 5. What procedural versions get wrong
+
+1. Noise decides where cloud is. Then no picture reads as weather, whatever the shading.
+2. The noise is stretched by a long trace and then cut at one level: marbled paper. This was our own first globe.
+3. One height and one thickness. Real pictures are mostly thin cloud, with a few very thick places.
+4. One texture for all kinds.
+5. Every base at the same height, every edge equally soft.
+6. The mean density of broken cloud is used as if it were even: too bright from afar, and a jump on approach.
+7. Clouds and air lit by different rules, so cloud never sinks into haze.
+8. Seams at cube faces, and visible repeats.
+9. Patterns that boil, or shear into threads, when time runs.
+
+## 6. Ranked choice
+
+1. **Simulate the weather, coarsely, with real equations.** One global state decides everything. (Chosen.)
+2. **Sharpen it by following air backward**, not by adding noise. (Chosen.)
+3. **Give each kind of air its own small-scale pattern**, with sizes from measurement. (Chosen.)
+4. **March one field everywhere**, columns with base, top and density, plus solid billows near the eye. (Chosen.)
+5. **Light by a slab diffusion source** with two depths, fitted to path tracing. (Taken from `planet-atmospheres`.)
+6. Voxel storms from a local simulation, as Nubis Cubed or Stormscapes: best close up, heavy, and it must agree with the page. A later step for hero storms.
+7. A network for the light: good, but memory, portability and trust speak against it.
+8. Octave sums: cheap, wrong by tens of percent.
+
+## 7. Target list, from the sources above
+
+Dark edges; silver lining toward the star; white interior; flat dark base; hard cauliflower side against soft ice; thin cloud commoner than thick; comma storms with a dry slot; open and closed cells; streets; anvils with fibres downwind; overshooting lumps; an eye with a clear centre; blue haze over far cloud; shadows on sea and lower cloud; red light at the day-night line; layered limb. `planet-clouds.md` marks which are shown.
+
+## 8. Downloads to ask for
+
+Access to arXiv, `advances.realtimerendering.com`, NASA Worldview and Earth Observatory pictures, ERA5 zonal means, and EPIC disc spectra. Each would replace a PRIOR or ABSTRACT number with a read one, and the pictures would allow a real side-by-side.
