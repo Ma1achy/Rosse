@@ -35,6 +35,10 @@ def check():
     d.save(np.concatenate(rows)[::2, ::2], f"{O}/check-sheet.png", "Exact, tables, difference x 30. Rows: visible, near infrared, radio")
 def clumps():
     z = np.load("out/clumps.npz"); e = z["exact"][..., :3].astype(float); k = .5 / np.percentile(e, 97, (0, 1)); up = lambda a: np.repeat(np.repeat(a[..., :3], 32, 0), 32, 1); p = [d.film(v * k) for v in (e, up(z["truth"]), up(z["mean"]), up(z["factor"]), up(z["spread"]))]
-    gap = np.ones((576, 8, 3)) * .25; d.save(np.concatenate([np.concatenate([p[0], gap, p[1], gap, p[4]], 1), np.ones((8, 1024 * 3 + 16, 3)) * .25, np.concatenate([p[2], gap, p[3], gap, np.zeros((576, 1024, 3)) + .02], 1)]), f"{O}/clumps.png", "Top: every clump exact | the same, averaged over samples | spread axis, one sample each.   Bottom: mean density | mean density x clumping factor")
+    t, q = p[1], p[4]; D = np.abs(d.srgb(q) - d.srgb(t)) * 5; D = np.clip(np.where(D > .04045, ((D + .055) / 1.055) ** 2.4, D / 12.92), 0, 1); from PIL import Image, ImageDraw, ImageFont
+    im = Image.new("RGB", (2048 + 8, 3 * 584), (60, 60, 60)); f = ImageFont.load_default(size=24); dr = ImageDraw.Draw(im)
+    for n, (a, l) in enumerate(((p[0], "every clump, exact"), (t, "the same, averaged over samples: the truth"), (q, "spread axis, one read a sample"), (D, "spread axis minus truth, raised 5 times"), (p[2], "mean density"), (p[3], "mean density x clumping factor"))):
+        x, y = n % 2 * 1032, n // 2 * 584; im.paste(Image.fromarray((np.clip(d.srgb(a), 0, 1) * 255 + .5).astype(np.uint8)), (x, y)); dr.rectangle((x, y, x + 24 + dr.textlength(l, font=f), y + 40), fill=(0, 0, 0)); dr.text((x + 12, y + 6), l, fill=(235, 235, 235), font=f)
+    im.save(f"{O}/clumps.png")
 if __name__ == "__main__":
     for f in sys.argv[2:] or ("main", "check", "clumps"): globals()[f]()
