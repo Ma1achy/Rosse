@@ -1,6 +1,6 @@
 # Fire landforms: volcanoes, calderas, hot water, magma bodies, ice volcanoes
 
-23 Dec 2026. Job `landforms-fire`. Code: `photoreal/tools/objects/landforms-fire/`, tests in its `tests/` (20, all passing). Pictures: branch `cloud/landforms-fire-images`.
+23 Dec 2026. Job `landforms-fire`. Code: `photoreal/tools/objects/landforms-fire/`, tests in its `tests/` (21, all passing). Pictures: branch `cloud/landforms-fire-images`.
 
 **Labels.** ABSTRACT: a search summary of the paper or its own page. SECONDHAND: quoted by another source. PRIOR: from memory. OURS: our choice. **This session could search but not open any outside page** (every host refused by the network rules), so nothing here is READ, and the numbers should be checked against the papers. Real photographs could not be opened either: comparisons below are against memory, not side by side.
 
@@ -99,9 +99,12 @@ State: none, first (drawn once), good (named at a glance by us), finished (a geo
 | Explosive eruption, pyroclastic flow | gas-rich stiff magma | good | |
 | Dome with spine | stiffest magma, slow supply | good | sides too straight |
 | Fissure row | crack fed along its length | good | |
-| Geyser on its cone | ground water, heat, narrow pipe | good | one moment; clock not built |
+| Geyser on its cone | ground water, heat, narrow pipe | good | plays by a seeded clock (`clock.ts`), clip made; trees behind are lumps |
 | Mud pots, sulphur ground | acid gas, little water | good | |
 | Lava tube with fallen roof | long steady runny flow | first | pits only, no way in |
+| Tuff cone at a shore | sea water meets magma | good | furrows a little even |
+| Sill with columns | magma between beds, tilted, uncovered | good | |
+| Layered intrusion | slow settling in a big chamber | good | layers too few |
 | Hot-spot island chain | fixed source, moving plate | first | relief faint from high up |
 | Atoll | sunk volcano, warm sea, life | good | |
 | Sea-floor pillows and smokers | runny lava under water, ridge | first | smoke starts above the mouths |
@@ -110,7 +113,11 @@ State: none, first (drawn once), good (named at a glance by us), finished (a geo
 | **Joined:** volcanic island with reef and lava shore | | good | |
 | **Joined:** hot-spring caldera with lake and domes | | good | |
 
-Still to do: tuff rings, sea-mount chains, lahars, plugs, sills, layered intrusions, long channels, ammonia flows, Mars's other giants, clips of things that move, near views of the off-Earth forms.
+Still to do: sea-mount chains, lahars, plugs, long channels, ammonia flows, Mars's other giants, more clips, near views of the off-Earth forms.
+
+**Weakest now, next pass in this order:** black smokers (chimney tips break up, smoke starts above them); shield from high up (flows do not stand apart); island chain (relief faint); Enceladus (cracks black, should be blue-green); Olympus Mons (needs a near view of the cliff: `olympus-scarp` is set up but not drawn).
+
+**Asked by the brief and not done:** catalogue pages with scale bars; both an air and a ground view of every form; the same process beside Earth's on one sheet; linear float copies of the pictures; comparison beside real photographs; land maps wired in.
 
 ## 5. Occurrence
 
