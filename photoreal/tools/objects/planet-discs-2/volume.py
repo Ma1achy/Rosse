@@ -167,10 +167,13 @@ def surroundings(P, ST, x, y, z, r, o1):
         if r < ST[k, 0, 3] or i >= ST.shape[1] - 2: continue
         f = a - i; dx = ST[k, i, 0] * (1 - f) + ST[k, i+1, 0] * f; dy = ST[k, i, 1] * (1 - f) + ST[k, i+1, 1] * f; dz = ST[k, i, 2] * (1 - f) + ST[k, i+1, 2] * f
         w = ST[k, 1, 3] * (r / 300.0)**-0.35                                             # angular half width: opens slowly outward in au
-        c = math.sqrt((ux - dx)**2 + (uy - dy)**2 + (uz - dz)**2) / w
+        # True distance to the path: where it runs sideways (near its lowest point) the offset along it counts less.
+        tx, ty, tz = (ST[k, i+1, 0] - ST[k, i, 0]) / 0.06, (ST[k, i+1, 1] - ST[k, i, 1]) / 0.06, (ST[k, i+1, 2] - ST[k, i, 2]) / 0.06; T2 = tx*tx + ty*ty + tz*tz + 1e-9
+        ex, ey, ez = ux - dx, uy - dy, uz - dz; al = (ex*tx + ey*ty + ez*tz)**2 / T2; c = math.sqrt(max(ex*ex + ey*ey + ez*ez - al, 0.0) + al / (1 + T2)) / w
         if c > 4: continue
-        n = fbm(math.log(r) * 2.2, (ux - dx) / w * 1.3 + 3 * k, (uy - dy + uz - dz) / w * 1.3, 0, 3, sd + 60 + k)
-        out += ST[k, 2, 3] * (r / 300.0)**-1.2 * math.exp(-0.5 * (c * (1 + 1.2 * n))**2) * math.exp(2.4 * n)
+        n = fbm(math.log(r) * 2.2 + 3 * k, ux * 5, (uy + uz) * 5, 0, 3, sd + 60 + k)
+        fd = min(max((r / ST[k, 0, 3] - 1.02) / 0.35, 0.0), 1.0)                          # it lands: lost in the disc
+        out += fd * ST[k, 2, 3] * (r / 300.0)**-1.2 * math.exp(-0.5 * (c * (1 + 1.2 * n))**2) * math.exp(2.4 * n)
     if P[ENV] > 0 or P[CLOUD] > 0:
         s = 1.0 / 900; qx = gnoise(x * s, y * s, z * s, 0, sd + 80); qy = gnoise(x * s + 9, y * s, z * s, 0, sd + 81)
         lr = math.log(r + 1.0)                                                    # lumps grow with distance, equally long in every direction
