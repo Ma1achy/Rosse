@@ -111,7 +111,7 @@ impl Air {
             let (mut p0, mut p1) = (0f32, pmm); for l in q..=n { b[k] = p1 * w; k += 1; let (lf, qf) = (l as f32, q as f32); let d = ((lf + 1.) * (lf + 1.) - qf * qf).sqrt(); let t = ((2. * lf + 1.) * m * p1 - (lf * lf - qf * qf).sqrt() * p0) / d; p0 = p1; p1 = t }
         }
     }
-    fn setup(&mut self, o: &Opt) {
+    pub fn setup(&mut self, o: &Opt) {
         self.n = o.order; self.nc = (o.order + 1) * (o.order + 2) / 2; self.quality = o.quality; self.beta = o.beta; let n = o.order; let nt = 4096;
         for s in self.scat.iter_mut() { let mut chi = vec![ZERO; n + 2]; let np = s.phase.len(); let mut tot = ZERO;
             for k in 0..nt { let th = std::f32::consts::PI * ((k as f32 + 0.5) / nt as f32).powi(2); let dth = std::f32::consts::PI * 2. * (k as f32 + 0.5) / (nt * nt) as f32; let u = ((k as f32 + 0.5) / nt as f32) * (np - 1) as f32; let i = (u as usize).min(np - 2); let f = u - i as f32; let mu = th.cos(); let w = 0.5 * th.sin() * dth; let (mut a, mut b) = (1f32, mu); for l in 0..n + 2 { for q in 0..NL { chi[l][q] += w * a * (s.phase[i][q] + f * (s.phase[i + 1][q] - s.phase[i][q])) } let t = ((2 * l + 3) as f32 * mu * b - (l + 1) as f32 * a) / (l + 2) as f32; a = b; b = t } }
@@ -129,6 +129,11 @@ impl Air {
         let (i, f) = self.z_at(z); let (j, g) = self.mu_at(ms); let m = self.ax.len(); let nc = self.nc; let mut b = [0f32; 91]; self.basis(up, cosp, &mut b); let base = |i: usize, j: usize| (i * m + j) * nc; let (p, q, r, s) = ((1. - f) * (1. - g), (1. - f) * g, f * (1. - g), f * g); let (a0, a1, a2, a3) = (&a[base(i, j)..][..nc], &a[base(i, j + 1)..][..nc], &a[base(i + 1, j)..][..nc], &a[base(i + 1, j + 1)..][..nc]);
         let mut per = [ZERO; 14]; let mut k = 0; for q0 in 0..=self.n { for l in q0..=self.n { let w = b[k]; for x in 0..NL { per[l][x] += w * (p * a0[k][x] + q * a1[k][x] + r * a2[k][x] + s * a3[k][x]) } k += 1 } }
         let mut o = ZERO; for (c, sc) in self.scat.iter().enumerate() { let d = loc.sca[c]; if d < 1e-20 { continue } for l in 0..=self.n { let w = d * (2 * l + 1) as f32; let ch = &sc.chi[l]; for x in 0..NL { o[x] += w * ch[x] * sc.sca[x] * per[l][x] } } } for x in 0..NL { o[x] = o[x].max(0.) } o
+    }
+    /// The light field at a place, summed for one direction, order by order: any mix of particles can then turn it into light sent that way.
+    pub fn harm(&self, z: f32, up: f32, ms: f32, cosp: f32) -> [V; 5] {
+        let (i, f) = self.z_at(z); let (j, g) = self.mu_at(ms); let m = self.ax.len(); let nc = self.nc; let mut b = [0f32; 91]; self.basis(up, cosp, &mut b); let base = |i: usize, j: usize| (i * m + j) * nc; let (p, q, r, s) = ((1. - f) * (1. - g), (1. - f) * g, f * (1. - g), f * g); let a = &self.a; let (a0, a1, a2, a3) = (&a[base(i, j)..][..nc], &a[base(i, j + 1)..][..nc], &a[base(i + 1, j)..][..nc], &a[base(i + 1, j + 1)..][..nc]);
+        let mut per = [ZERO; 5]; let mut k = 0; for q0 in 0..=self.n { for l in q0..=self.n { let w = b[k]; for x in 0..NL { per[l][x] += w * (p * a0[k][x] + q * a1[k][x] + r * a2[k][x] + s * a3[k][x]) } k += 1 } } per
     }
     pub fn ground_sky(&self, ms: f32) -> V { let (j, g) = self.mu_at(ms); let mut o = ZERO; for l in 0..NL { o[l] = self.gd[j][l] * (1. - g) + self.gd[j + 1][l] * g } o }
 

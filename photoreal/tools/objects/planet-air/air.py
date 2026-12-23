@@ -60,16 +60,18 @@ def pieces(w):
         f = np.full_like(n, w.mix['CH4'])
         if w.methane_top is not None: f = np.where(p < 1.3e5 if w.p0 > 2e5 else z > 3e4, w.methane_top, f)
         ab.append((at(n * f) * 1e-29, O.methane_sigma(LAM) * 1e29))
+    if w.alkali: ab.append((at(n * w.alkali) * 1e-24, O.sodium_sigma(LAM) * 1e24))
     for q in w.particles:
         s = np.maximum(q.shape(z, p), 0); v = [W.optics_of(q, l) for l in LAM]; e = np.array([a[0] for a in v]); om = np.array([a[1] for a in v])
         P = np.stack([np.interp(THETA, O.THETA, a[3]) for a in v], 1); sc.append((at(q.tau * s / np.trapezoid(s, z)), e * om, e * (1 - om), P))
     refr = O.refractivity(w.mix, LAM) * n[0] / O.LOSCHMIDT if not comet else np.zeros(NL)
     return zz, at(n / n[0]), refr, ab, sc
 
-def export(w, path, nodes=None):
+def export(w, path, nodes=None, zn=None):
+    """zn: heights of the solver's shells, when several airs of one planet must share them."""
     nodes = nodes or (100 if w.name == 'Venus' else 44)                  # 90 bars need finer steps in height
     zz, dens, refr, ab, sc = pieces(w)
-    L = W.layers(w, .5, nodes - 1); zn = L.r - w.radius; T, rs, au = w.star
+    zn = W.layers(w, .5, nodes - 1).r - w.radius if zn is None else zn; nodes = len(zn); T, rs, au = w.star
     with open(path, 'wb') as f:
         np.array([NL, NZ, NT, len(sc), len(ab), nodes], '<u4').tofile(f); F = lambda a: np.asarray(a, '<f4').tofile(f)
         F([w.radius, w.top, rs * RSUN_AU / au, 0.]); F(LAM); F(w.irradiance(LAM)); F(w.ground_albedo(LAM)); F(refr); F(dens); F(zn); F(O._quad(LAM) @ O.XYZ2RGB.T)
