@@ -9,5 +9,6 @@ sun=10
 saz=88
 shutter=0.003
 pitch=-3
-az=60
+az=55
 alt=1.7
+fov=60
