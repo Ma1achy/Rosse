@@ -1,0 +1,57 @@
+import path, unittest, numpy as np
+import galaxy as G, finder as F, single
+from units import *
+
+ST = F.star_field(1.087, -2.389, .5, 200000); FD = F.Field()
+
+
+class T(unittest.TestCase):
+    def test_rng(self):
+        """Same bits as src/rosse-core/rng.ts (values worked by plain integer arithmetic)."""
+        def ref(a, b, c, d):
+            m = 0xffffffff; x, y, z, w = [(v * 1664525 + 1013904223) & m for v in (a, b, c, d)]
+            for r in range(2):
+                x = (x + y * w) & m; y = (y + z * x) & m; z = (z + x * y) & m; w = (w + y * z) & m
+                if r == 0: x ^= x >> 16; y ^= y >> 16; z ^= z >> 16; w ^= w >> 16
+            return x, y, z, w
+        for k in ((1, 2, 3, 4), (4294967295, 7, 0, 99)): self.assertEqual(tuple(int(v) for v in F.pcg4d(*k)), ref(*k))
+        u = F.unit(5, np.arange(200000), 1, 2)[0]; k = F.poisson(np.full(200000, 3.3), u); self.assertAlmostEqual(k.mean(), 3.3, 1); self.assertAlmostEqual(k.var(), 3.3, 1)
+
+    def test_only_time_and_camera_matter(self):
+        """Forwards, backwards, from a long window or a single instant: the same lenses, to the last bit."""
+        t = [900., 20., -4000., 900.3]; a = [FD.active(ST, G.SUN, x) for x in t]; b = [FD.active(ST, G.SUN, x) for x in t[::-1]][::-1]
+        for x, y in zip(a, b): np.testing.assert_array_equal(x['id'], y['id']); np.testing.assert_array_equal(x['u'], y['u'])
+        wide = FD.candidates(ST, G.SUN, 0., 1000.); c = FD.active(ST, G.SUN, 900., wide); o, p = np.argsort(c['id']), np.argsort(a[0]['id'])
+        np.testing.assert_array_equal(c['id'][o], a[0]['id'][p]); np.testing.assert_allclose(c['u'][o], a[0]['u'][p], rtol=1e-9); self.assertGreater(len(o), 1)
+
+    def test_rate_and_depth(self):
+        """The drawn events have the rate, durations and optical depth of the direct integral."""
+        yr = 30; e = FD.events(ST, G.SUN, 0, yr * YR); r = G.sightline(1.087, -2.389); n = len(e['t0']); g = n / 200000 / yr
+        self.assertLess(abs(g / r['gamma'] - 1), 3.5 / n**.5 + .03); tau = np.sum(np.pi / 2 * e['te']) / 200000 / (yr * YR); s = np.sqrt(np.sum(e['te']**2)) / np.sum(e['te'])
+        self.assertLess(abs(tau / r['tau'] - 1), 3.5 * s + .06); self.assertLess(FD.stats['lost'] / FD.stats['want'], .02)
+        u = np.sort(e['u0']); self.assertLess(np.abs(u - (np.arange(n) + .5) / n).max(), 1.7 / n**.5)       # impact parameters uniform
+
+    def test_flight_is_smooth(self):
+        """Fly 60 AU across many patch borders in a field made absurdly dense on purpose, then close in on the twelve largest
+        changes of light by halving. A pop would keep its size; every one of these shrinks away."""
+        n = 800; st = {k: v[:n] for k, v in ST.items()}; st['cell'] = np.zeros(n, int); fd = F.Field(H=8., edge=.12, pbh=3000., mpbh=.5); fd.cls = fd.cls[-1:]
+        def light(x):
+            a = fd.active(st, G.SUN + np.array([0, x, 0]) / KPC_AU, 50., umax=30.); f = np.zeros(n); np.add.at(f, a['star'], single.excess(np.maximum(a['u'], .5))); return f
+        f = np.array([light(x) for x in range(61)]); d = np.abs(np.diff(f, axis=0)); self.assertGreater((f > .05).sum(), 100)
+        for k in np.argsort(-d.ravel())[:12]:
+            i, s = divmod(k, n); lo, hi, a, b = float(i), i + 1., f[i, s], f[i + 1, s]
+            for _ in range(9):
+                m = (lo + hi) / 2; c = light(m)[s]
+                if abs(a - c) > abs(b - c): hi, b = m, c
+                else: lo, a = m, c
+            self.assertLess(abs(a - b), .02 * d[i, s])
+
+    def test_pairs_against_all(self):
+        rng = np.random.default_rng(4); n = 4000; d = rng.uniform(.05, .5, 60); L, B = rng.uniform(.6, 1.6, 60), rng.uniform(-2.9, -1.9, 60)
+        lens = dict(x=G.SUN + d[:, None] * G.direction(L, B), v=G.VSUN + rng.normal(0, 40, (60, 3)), m=rng.uniform(1e4, 1e7, 60)); st = dict(x=ST['x'][:n], v=ST['v'][:n])
+        p, t, u, tests = F.pairs(lens, st, G.SUN, 0., 20 * YR); q = np.stack(np.meshgrid(np.arange(60), np.arange(n), indexing='ij'), -1).reshape(-1, 2)
+        t2, u2 = F.closest(lens, st, q, G.SUN, 0., 20 * YR); s = u2 < F.UMAX; self.assertGreater(s.sum(), 50); self.assertEqual({tuple(a) for a in p}, {tuple(a) for a in q[s]}); self.assertLess(tests, 60 * n / 4)
+
+    def test_primordial_default_off(self):
+        self.assertEqual(FD.pbh, 0); st = {k: v[:50000] for k, v in ST.items()}
+        e = F.Field(pbh=1., mpbh=.1).events(st, G.SUN, 0, 40 * YR); self.assertGreater((e['kind'] == G.PBH).sum(), 3)
