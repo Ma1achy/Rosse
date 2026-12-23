@@ -28,6 +28,11 @@
 | Incised meanders | steady uplift under a meandering river, strong rock | plateaus; Mars's Nirgal-like valleys | 290 m deep, walls near 73 degrees, OURS | good | 16 for 1024^2 | walls evenly banded; no undercut alcoves or natural bridge |
 | Travertine pools | limey springs down a slope | limestone, hot springs | steps 1.5 m, OURS | first | under 1 for 1024^2 | pools from noise level sets, not from a growth run |
 | Tidewater front with bergs; ice-shelf edge | ice reaching deep water | cold seas | front 52 m, shelf 38 m above water, berg count area^-1.5 (PRIOR) | first | under 1 for 1024^2 | ice shows as curtains, few blue faces; bergs lack notches |
+| **Joined:** snowfields, glacier, end-moraine lake, braided plain, sea | snow line, then melt water and rock flour, then slope | cold mountain coasts | as its parts; trough filled with gravel to the river's own slope | good | 32 for 1024^2 | ice front ends in a straight line at the lake |
+| Badlands | soft banded clay, dry climate, bare slopes | dry plains with weak rock | valley solver at 1.6 m cells | good | 13 for 1024^2 | few mud cracks and rills at the foot |
+| Outburst-flood scabland | failed ice or rubble dam above jointed lava | Earth, Mars's outflow channels | islands three times as long as wide (Baker, PRIOR); flood 58 m deep, OURS | first | 1 for 1024^2 | channels from stretched noise, not a flood run; no great dry fall in frame |
+| Mars: layered polar ice, spring jets, spider channels | seasonal dry ice over layered ice and dust | Mars's poles | layers 3 to 22 m, OURS; jets by theory of Kieffer (PRIOR) | first | 1 for 1024^2 | spiders faint |
+| Pluto: nitrogen ice cells, pits, water-ice mountains | thick soft nitrogen ice warmed from below | Pluto, Triton | cells about 26 km, set within 10 to 40 km (PRIOR) | first | 6 for 1024^2 | mountains too fine; no floating blocks |
 
 ## 2. How each is made
 
@@ -51,7 +56,11 @@
 
 **Low coast** (`lowcoast.ts`), **falls** (`falls.ts`), **ice-sheet lowland** (`till.ts`). Dunes, inlets with sand shoals, marsh cut by creeks sized by the area they drain; a lip that bends upstream where most water goes, spray as closed-form normal clouds; blunt-nosed hills along the old flow.
 
-**Tests** (`tests/`, 13). The ice solver follows the exact spreading dome of Halfar (centre 538 m against 539) and keeps its volume to 0.01 %; weaker gravity gives thicker ice; bends match the measured radius; older limestone keeps less high ground; the lagoon is as deep as asked; same seed, same ground. The first run found two faults, both mended: a lagoon twice too deep, and trees that popped by 5 m as the view came nearer (now 5 cm).
+**Tests** (`tests/`, 14). The ice solver follows the exact spreading dome of Halfar (centre 538 m against 539) and keeps its volume to 0.01 %; weaker gravity gives thicker ice; bends match the measured radius; older limestone keeps less high ground; the lagoon is as deep as asked; same seed, same ground. The first run found two faults, both mended: a lagoon twice too deep, and trees that popped by 5 m as the view came nearer (now 5 cm).
+
+**Rivers that cut down** (`terraces.ts`). One rule, two histories: the meandering river planes a floor wherever it goes; let it sink in bursts and it leaves terraces, let it sink steadily in strong rock and the bends become gorges. **Joined landscape** (`joined` in `scenes.ts`): nothing in it is placed except the first valley line; the ice, its lake, the moraine and the river follow from heights and climate. The ice solver hung on 14 m cells while this was made; mended and tested.
+
+**Left to do, in this order:** caves and natural bridges, limestone pavement, tidal flats and estuaries, wave- and tide-shaped deltas, spits as a growth run, ice caps and piedmont lobes, icefalls with towers, cirque close-ups, snow drifts and avalanche tracks, springs and brooks, marsh and lake shores, slot canyons, flood routing for scabland; motion (tides, breakers, calving, thaw).
 
 ## 3. How others draw it, and what we take
 

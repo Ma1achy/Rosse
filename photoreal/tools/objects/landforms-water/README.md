@@ -9,6 +9,7 @@ The shared interface is `photoreal/tools/objects/landforms/interface.md` on `clo
 | `region.ts` | a square of ground as planes: rock, soil, ice, liquid, current, silt, covers |
 | `relief.ts` | mountains and valleys with `planet-land`'s solver, coarse to fine |
 | `water/` | one file per process, its cause rule at the top; `scenes.ts` lists the pictures |
+| `catalogue.py` | plan maps by group with scale bars |
 | `view.ts`, `draw.ts` | reference ray march with liquids, ice, spray, beds, haze |
 
 ```sh

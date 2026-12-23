@@ -6,11 +6,11 @@
 import { type Region, Rand, clamp, cover, f2, mix, n2, smooth, spread } from '../region.ts';
 import { type Path, along, curvature, migrate, path } from './meander.ts';
 
-export interface BraidIn { axis: (x: number) => number; width: number; W: number; D: number; threads: number; ages: number; bed: (x: number, y: number) => number; milk: number; green: number }
+export interface BraidIn { axis: (x: number) => number; width: number; W: number; D: number; threads: number; ages: number; bed: (x: number, y: number) => number; milk: number; green: number; from?: number }   // from: x where the river begins (an ice front)
 /** Lays the braid plain where `bed` is the plain's mean surface; writes only inside the belt. Returns the belt weight. */
 export function braided(r: Region, q: BraidIn): Float32Array {
   const { n, dx } = r, N = n * n, S = n * dx, g = new Rand(r.seed + 77), z = new Float32Array(N), age = new Float32Array(N).fill(99), wat = new Float32Array(N), belt = new Float32Array(N), best = new Float32Array(N), stamp = new Int32Array(N).fill(-1), gravel = cover(r, 'gravel'), sand = cover(r, 'sand'), grass = cover(r, 'grass'), forest = r.cover.forest; let mark = 0;
-  for (let i = 0; i < N; i++) { const x = (i % n + 0.5) * dx, y = (((i / n) | 0) + 0.5) * dx, d = Math.abs(y - q.axis(x)) / (q.width / 2 * (1 + 0.16 * n2(x / (q.width * 0.8), y > q.axis(x) ? 3.3 : 7.7, r.seed + 9))); belt[i] = smooth(1.03, 0.97, d); if (belt[i]! > 0) z[i] = q.D * (0.35 * n2(x / q.W / 2.6, y / q.W / 1.1, r.seed + 2) + 0.18 * n2(x / q.W, y / q.W / 0.45, r.seed + 3)); }
+  for (let i = 0; i < N; i++) { const x = (i % n + 0.5) * dx, y = (((i / n) | 0) + 0.5) * dx, d = Math.abs(y - q.axis(x)) / (q.width / 2 * (1 + 0.16 * n2(x / (q.width * 0.8), y > q.axis(x) ? 3.3 : 7.7, r.seed + 9))); belt[i] = smooth(1.03, 0.97, d) * (q.from === undefined ? 1 : smooth(q.from - 40, q.from + 60, x)) * (r.ice[i]! > 0 ? 0 : 1); if (belt[i]! > 0) z[i] = q.D * (0.35 * n2(x / q.W / 2.6, y / q.W / 1.1, r.seed + 2) + 0.18 * n2(x / q.W, y / q.W / 0.45, r.seed + 3)); }
   const vx = new Float32Array(N), vy = new Float32Array(N);
   for (let a = q.ages; a >= 0; a--) {
     const list: { p: Path; W: number; D: number }[] = []; const lay = (share: number, k: number) => {

@@ -13,7 +13,7 @@ export interface View {
   on?: Cover;                                 // stand on the nearest dry place with this cover, instead of the exact eye point
 }
 /** Titan's lower air: thick orange haze, the blue taken out. Depths PRIOR, thinned so that the ground shows from a few km. */
-const AIRS: Record<string, AirKind> = { ...AIR, titan: { top: 300e3, ray: 5e-6, hr: 20000, mie: 1.7e-5, hm: 45000, mieSlope: 1.6, ssa: (um: number) => clamp(0.30 + 2.6 * (um - 0.4), 0.30, 0.975), g: 0.6, ozone: 0, ground: 0.12 } };
+const AIRS: Record<string, AirKind> = { ...AIR, /** a hundred-thousandth of Earth's air, a thin blue haze (PRIOR) */ pluto: { top: 200e3, ray: 1.2e-10, hr: 50000, mie: 1.5e-8, hm: 50000, mieSlope: 2.5, ssa: () => 0.95, g: 0.7, ozone: 0, ground: 0.5 }, titan: { top: 300e3, ray: 5e-6, hr: 20000, mie: 1.7e-5, hm: 45000, mieSlope: 1.6, ssa: (um: number) => clamp(0.30 + 2.6 * (um - 0.4), 0.30, 0.975), g: 0.6, ozone: 0, ground: 0.12 } };
 export type RGB = [number, number, number];
 const EYE = eye(() => 1), NV = VISIBLE.length;
 const toRgb = (f: (um: number) => number): RGB => [0, 1, 2].map(j => { let s = 0; for (let i = 0; i < NV; i++) s += EYE[j * NV + i]! * f(VISIBLE[i]!); return Math.max(s, 0.001); }) as RGB;
