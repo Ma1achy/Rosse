@@ -24,5 +24,5 @@ Drawn by the CPU reference in `photoreal/tools/objects/planet-ocean/src/alien/` 
 | `bodies.png` | close views of drifters, fin swimmers, walkers and standing life |
 | `bands/` | two places in near infrared: 700 to 767, 767 to 833 and 833 to 900 nm as blue, green and red. Water is nearly black within metres |
 | `clips/pulse.mp4` | a wave of light crossing a meadow at 760 m |
-| `clips/dive.mp4` | a dive through the zones: seven places joined by short fades, not one unbroken take |
+| `clips/dive.mp4` | a dive through the zones: nine places joined by short fades, not one unbroken take |
 | `rounds/` | sheets from the rounds, to show what changed |
