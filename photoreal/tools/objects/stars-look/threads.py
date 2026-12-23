@@ -114,14 +114,14 @@ def spicules(L, cam, reach=.17, n=None, m=14, seed=0, depth=1.):
     return np.concatenate([P, w[..., None], tau[..., None], (tau * src)[..., None]], -1)
 
 
-def rope_threads(R, eye, n=1500, m=150, seed=0, core=1., wisps=1.):
+def rope_threads(R, eye, n=1500, m=260, seed=0, core=1., wisps=1.):
     """Lines of a twisted rope, bright where cool dense gas lies in them. The core is a few tangled strands low in the rope, wound about each other;
     the cavity holds only a sparse net of thin threads that follow the same twist and run down into the legs. Channel: electron-scattering column."""
     g = np.random.default_rng([R.seed, 80, seed]); A = np.ctypeslib.as_array(R.p, (R.n, 8)).astype(float); s0 = A[:, 3]; x = np.linspace(0, 1, m); sv = x * s0[-1]; at = lambda k: np.interp(sv, s0, A[:, k]); c = np.stack([at(i) for i in range(3)], -1); a = at(4); no = unit(np.stack([at(i) for i in (5, 6, 7)], -1)); tan = unit(np.gradient(c, axis=0)); no = unit(no - tan * np.sum(no * tan, -1, keepdims=True)); bi = np.cross(tan, no)
     nc = int(n * .62); K = 9; own = g.integers(0, K, nc); own[: nc // 3] = g.integers(0, 3, nc // 3); ck = wave(g, K, m, 6) * .11; cs = wave(g, K, m, 6) * .11; ph = g.random(K) * 2 * np.pi; rk = g.uniform(.05, .24, K); tw = R.twist * sv
-    sag = -.42 + .10 * wave(g, 1, m, 3); ang = ph[:, None] + 2.4 * tw * (1 - rk[:, None]); X = sag + rk[:, None] * np.cos(ang) + ck; Y = rk[:, None] * np.sin(ang) + cs                                                          # strand axes
-    sub = g.normal(0, 1, (nc, 2)) * g.uniform(.012, .055, (nc, 1)); sa = 5 * tw + g.random((nc, 1)) * 6.28; X1 = X[own] + sub[:, :1] * np.cos(sa) - sub[:, 1:] * np.sin(sa) + .012 * wave(g, nc, m, 9); Y1 = Y[own] + sub[:, :1] * np.sin(sa) + sub[:, 1:] * np.cos(sa) + .012 * wave(g, nc, m, 9)
-    patch = np.exp(1.0 * wave(g, K, m, 11))[own] * np.exp(.8 * wave(g, nc, m, 14)); E1 = 11 * core * patch * np.exp(g.normal(0, .7, nc))[:, None] * (.18 + .82 * np.exp(-((x - .5) / .30)**2)); W1 = np.full((nc, 1), .0085)
+    sag = -.42 + .10 * wave(g, 1, m, 3); ang = ph[:, None] + 1.7 * tw * (1 - rk[:, None]); X = sag + rk[:, None] * np.cos(ang) + ck; Y = rk[:, None] * np.sin(ang) + cs                                                          # strand axes
+    sub = g.normal(0, 1, (nc, 2)) * g.uniform(.012, .055, (nc, 1)); sa = 2.4 * tw + g.random((nc, 1)) * 6.28; X1 = X[own] + sub[:, :1] * np.cos(sa) - sub[:, 1:] * np.sin(sa) + .006 * wave(g, nc, m, 7); Y1 = Y[own] + sub[:, :1] * np.sin(sa) + sub[:, 1:] * np.cos(sa) + .006 * wave(g, nc, m, 7)
+    patch = np.exp(1.0 * wave(g, K, m, 6))[own] * np.exp(.8 * wave(g, nc, m, 9)); E1 = 3.6 * core * patch * np.exp(g.normal(0, .7, nc))[:, None] * (.18 + .82 * np.exp(-((x - .5) / .30)**2)); W1 = np.full((nc, 1), .0085)
     nw = n - nc; rs = np.sqrt(g.uniform(.05, .85, 26)); own2 = g.integers(0, 26, nw); th0 = (g.random(26) * 6.28)[own2] + g.normal(0, .22, nw); r2 = rs[own2] + g.normal(0, .022, nw); a2 = th0[:, None] + tw * (1.25 - .45 * r2[:, None]**2) + .05 * wave(g, 26, m, 5)[own2]; X2 = r2[:, None] * np.cos(a2) + .008 * wave(g, nw, m, 5); Y2 = r2[:, None] * np.sin(a2) + .008 * wave(g, nw, m, 5)
     E2 = 1.5 * wisps * np.exp(.8 * wave(g, 26, m, 5)[own2] + g.normal(-.3, .8, (nw, 1)) + .35 * wave(g, nw, m, 6)); W2 = np.full((nw, 1), .0075); X, Y, E, W = np.r_[X1, X2], np.r_[Y1, Y2], np.r_[E1, E2], np.r_[W1, W2]
     P = c[None] + (a[:, None] * no)[None] * X[..., None] + (a[:, None] * bi)[None] * Y[..., None]; r = np.linalg.norm(P, axis=-1); los = unit(P - np.asarray(eye)); cs = np.sum(los * P, -1) / r; rr = np.maximum(r, 1.001); bm = np.sqrt(1 - 1 / rr**2); k = 6.652e-25 * .5 * (1 - bm) * ((1 - bm) + bm * .75 * (1 + cs**2)) * 695.7e8
