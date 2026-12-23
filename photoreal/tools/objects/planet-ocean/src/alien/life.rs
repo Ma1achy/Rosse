@@ -31,6 +31,8 @@ impl Life {
     pub fn ready(&mut self, sun: Option<(V3, [f32; 2])>, eye: V3, water: &Water, floor: &(dyn Fn(V3, V3) -> f32 + Sync), reach: f32) {
         let b: Vec<_> = self.inst.iter().map(|i| self.boxed(i)).collect(); self.tree = Tree::new(&b, 1); self.sky = Some(Open::new(self, eye, reach, floor)); if !self.inst.is_empty() { if let Some((s, lean)) = sun { self.sun = Some(SunMap::new(self, s, lean, eye, reach)); } } if !self.embers.is_empty() { self.glow = Some(Glow::new(&self.embers, water)); }
     }
+    /// Boxes and triangles looked at by one line of sight.
+    pub fn tally(&self, o: V3, d: V3, far: f32) -> (usize, usize) { let far = self.first(o, d, far).map_or(far, |h| h.t); let (mut b, mut t) = (0, 0); let top = self.tree.tally(o, d, far, &mut |k| { let i = &self.inst[k as usize]; b += self.meshes[i.mesh as usize].tree.tally(i.m.home(o), i.m.back(d), far / i.m.s, &mut |_| t += 1); }); (top + b, t) }
     /// First thing met.
     pub fn first(&self, o: V3, d: V3, far: f32) -> Option<Hit> {
         let mut best: Option<(f32, u32, u32, f32, f32)> = None; self.tree.walk(o, d, far, &mut |k, far| { let i = &self.inst[k as usize]; let m = &self.meshes[i.mesh as usize]; let (a, b) = (i.m.home(o), i.m.back(d)); let mut near = far / i.m.s; m.tree.walk(a, b, near, &mut |t, f| { if let Some((x, u, v)) = cut(m, t, a, b) { if x < f && x * i.m.s > 1e-4 { best = Some((x * i.m.s, k, t, u, v)); near = x; return x; } } f }); near * i.m.s });

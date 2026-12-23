@@ -25,7 +25,7 @@ Water worlds with imagined life, from sunlit shallows to the dark. Code: `photor
 | Gives | what `Make::fill` grows from seed, depth, light, ground | `Form::Hoops`; refused with a reason otherwise |
 | Seed | the planet's: the same planet always grows the same life | the same |
 
-`World` (`world.rs`) uses the names of `Rec` in `cloud/planet-climate:.../record.rs` (seed, radius, g, stars, day, locked, p0) and adds what a sea needs: solvent, depth, salt, acidity, ice, heat from below, whether high-pressure ice seals the sea from the rock, moons, plankton. **To join:** move the two switches and these fields into `Rec`, or into `BodyRecord` of `planet-architecture.md` 2.6. The job alien-lands had pushed nothing when this was written, so the names are this job's proposal.
+`World` (`world.rs`) uses the names of `Rec` in `cloud/planet-climate:.../record.rs` (seed, radius, g, stars, day, locked, p0) and adds what a sea needs: solvent, depth, salt, acidity, ice, heat from below, whether high-pressure ice seals the sea from the rock, moons, plankton. **To join:** move the two switches and these fields into `Rec`, or into `BodyRecord` of `planet-architecture.md` 2.6. The job alien-lands had pushed nothing when this was written, so the names are this job's proposal. **Hook to the reef:** `Dive.life` holds the Earth-like corals of `reef-life`, `Dive.alien` the life of this job; both can stand in one scene.
 
 `habitable()` gives a reason when it says no: no sea, frozen, boiled away, too hot (above 122 C, the highest growth known, PRIOR), no light and no heat from below. The last one matters for deep ocean planets, where ice under high pressure may cut the water off from the rock [1, 2, 3].
 
@@ -103,3 +103,88 @@ A black thing is lost to sight at about 4.8 over the beam loss [15]: 40 to 70 m 
 | Open dark | their own | meadow of lamps, swimmers with rows of lights, wakes |
 | Ice roof | through ice and cracks | curtains and hangers rooted in the ice, walkers on the ceiling |
 | Soda sea | green, soft | towers of carbonate with turf and domes |
+
+## 6. How others do it, and what is taken
+
+| Source | Method | Taken | Not taken |
+|---|---|---|---|
+| Abzu, as told in the Godot manual [16] | schools as copies of one still mesh, bent in the vertex shader by a few waves, each with its own phase | the same idea for the live version: 12 stored steps of one beat stand in for the shader here | - |
+| Abzu's talk [17] | clear places with their own light, colour and outline | zones as places | painted colour and fog |
+| Runions et al. 2007 [18] | branches compete for marked empty space | considered for roots | one recursive rule is enough here and cheaper |
+| Sims 1994, and the review of Lai et al. 2021 [19, 20] | bodies from graphs of repeated parts | plates, legs, lobes and barrels as repeated parts with numbers | evolution of bodies: too slow, too wild |
+
+## 7. Detail and cost
+
+**The knob** is `--err`, the error allowed on screen in pixels. A shape is asked for with the error in metres at its place, which sets sides, segments, orders of branching and which small parts are made at all. It is made once for each halving. There is no distance in it (tested).
+
+**Down the sizes:** solid with pores and small parts, solid without them, branches left out below a fifth of the error, then a share of cover in the floor's own colour (`Ground.film`, `other`), then the mean colour of the sea. **Not done:** the last solid step does not yet hand its cover to the floor's share by a fixed law, so a far slope is a little barer than a near one. From orbit the sea has one colour; blooms of `planet-ocean` are not joined to `bloom` of the world.
+
+COST_TABLE
+
+**For the live renderer.** The counts are of the CPU reference, which traces rays. On a GPU the copies would be drawn as instances; "in view" is before anything hidden is dropped. What must be made each frame: poses of the few near animals, the store of living light (90 000 cells), the sun map (640 x 640 x 16) and openness (44 x 44 x 28). The first can be a vertex shader; the others change slowly and can be spread over frames. A band switch changes only tissue and light by band, no shape. All of this is DERIVED; nothing here has run on a GPU.
+
+**Against the plan** (`planet-architecture.md`):
+- Life is instances and cells of the row *Plants, scatter* (2.2). Placing by seed and ground fits; nothing is placed by the camera.
+- `LightList` (2.5) is a short sorted list of suns, moons and discs. **A meadow of ten thousand lamps does not fit it.** Proposal: a second kind of source beside the list, a *field of small lights* stored in cells as here, that `light_at` adds as soft light. Lava, fire and town lights need the same thing.
+- Tissue should become a `Substance`: pigment bands with sources, not eight fixed bands.
+- The openness and sun maps belong with *star depth*: one store of what stands in the way, for leaves, cloud and mats alike.
+
+## 8. Rounds
+
+| Round | Worst faults | Cure |
+|---|---|---|
+| 1 | leaves pale grey; glowing meadow like snow; vents in blue fog with tubes on chimney tops; giant hardly there; cave without light and shade; deep water violet | pigments moved to the short side of the light; lamps in patches, most at rest; ground rule for tubes; giant inside the sighting distance |
+| 2 (close views) | walkers with faces like toy beetles; hammered skins; mint-green growths; swimmers gone from the frame | shields with plates and a skirt, no face; relief at three sizes; duller bone; motion counted from the picture's own moment |
+| 3 | bounce light in the cave ignored the roof; violet at depth; soda sea a green fog | bounce follows openness; dissolved matter takes the violet; clearer water |
+| 4 | living light grey and orange; purple too blue; moons lost in the day sky | the 1e-12 floor in the shared colour function; stronger green absorption; evening light |
+| 5 | rafts with clean scalloped rims; giant's paddles cut off square, mouth like a shuttlecock; beads for skin | fringes; rounded worn paddles, basket of plates; weaker cups |
+
+One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a fractional power of it is not a number. One such point made rays run for ever, and drawing some 60 times slower. Shapes now drop such points and a test counts the work of a ray.
+
+## 9. What still gives each picture away
+
+FAULTS
+
+## 10. Next
+
+1. Join the switches and sea numbers to the shared planet record, with alien-lands.
+2. Hand cover from the last solids to the floor's share by a law, and blooms to the orbit colour.
+3. Slow sway: stalks and tufts stand still in clips; only swimmers, light and water move.
+4. Shadows of living light. Today it passes through bodies.
+5. The same views in near infrared and thermal infrared. Tissue is known only between the pigment bands given; no measured value exists for imagined life, so the interface must say so.
+
+## 11. Sources
+
+No paper site could be opened from here. Everything marked SUMMARY was seen only as a search summary, and the numbers taken from it are marked by that. Open the paper before relying on one.
+
+1. Rigby and Madhusudhan 2024, On the Ocean Conditions of Hycean Worlds. https://arxiv.org/abs/2402.12330 SUMMARY
+2. How Deep Is the Ocean? 2021. https://arxiv.org/abs/2106.02061 SUMMARY
+3. The unstable CO2 feedback cycle on ocean planets, 2015. https://arxiv.org/abs/1507.01727 SUMMARY (title only)
+4. Kiang et al. 2007, Spectral signatures of photosynthesis II. https://arxiv.org/abs/astro-ph/0701391 SUMMARY
+5. Constraints on Aquatic Photosynthesis for Terrestrial Planets Around Other Stars, 2019. https://arxiv.org/abs/1912.04301 SUMMARY
+6. Coelho et al. 2024, Purple is the new green. https://arxiv.org/abs/2404.10105 SUMMARY; the band positions are PRIOR
+7. Haddock, Moline and Case 2010, Bioluminescence in the Sea. https://core.ac.uk/download/19158042.pdf SUMMARY
+8. Haddock and Case 1999, Bioluminescence spectra of shallow and deep-sea gelatinous zooplankton. https://link.springer.com/doi/10.1007/s002270050497 SUMMARY
+9. Ocean Optics Web Book, Bioluminescence. https://oceanopticsbook.info/view/light-and-radiometry/level-2/bioluminescence SUMMARY
+10. Gazzola, Argentina and Mahadevan 2014, Scaling macroscopic aquatic locomotion. https://www.doi.org/10.1038/NPHYS3078 SUMMARY; the factor .03 is PRIOR
+11. Sanchez-Rodriguez, Raufaste and Argentina 2023, scaling of swimming speed. https://arxiv.org/abs/2301.10466 SUMMARY
+12. Bale et al. 2015, Convergent Evolution of Mechanically Optimal Locomotion. https://pmc.ncbi.nlm.nih.gov/articles/PMC4412495 SUMMARY
+13. Jellyfish propulsion, jetting and rowing. https://pmc.ncbi.nlm.nih.gov/articles/PMC6458386 SUMMARY
+14. Gemmell et al. 2013, Passive energy recapture in jellyfish. https://pmc.ncbi.nlm.nih.gov/articles/PMC3816424 SUMMARY
+15. Zaneveld and Pegau 2003, Robust underwater visibility parameter. https://misclab.umeoce.maine.edu/ftp/classes/OO2017/readings/Zaneveld_visibility_OX2003.pdf SUMMARY
+16. Godot manual, Animating thousands of fish. https://docs.godotengine.org/en/stable/tutorials/3d/vertex_animation/animating_thousands_of_fish.html SUMMARY
+17. Nava 2017, Creating the Art of Abzu. https://gdcvault.com/play/1024409/Creating-the-Art-of-ABZ SUMMARY (existence only)
+18. Runions, Lane and Prusinkiewicz 2007, Modeling Trees with a Space Colonization Algorithm. https://www.algorithmicbotany.org/papers/colonization.egwnp2007.pdf SUMMARY
+19. Sims 1994, Evolving Virtual Creatures. https://www.cs.swarthmore.edu/~meeden/DevelopmentalRobotics/sims.pdf SUMMARY
+20. Lai et al. 2021, Virtual Creature Morphology, a review. https://eprints-gro.gold.ac.uk/30008/1/review_virtualcreatures_cameraready.pdf SUMMARY
+21. NOAA, The Brine Pool. https://oceanexplorer.noaa.gov/explorations/02mexico/background/brinepool/brinepool.html SUMMARY: a surface, a shoreline, mussels along it
+22. NOAA, How sulfide chimneys grow. https://pmel.noaa.gov/eoi/nemo/explorer/concepts/sulfides.html SUMMARY: a collar of anhydrite first, sulfides inside later, over 10 m high, then collapse
+23. New type of hydrothermal vent looms large (Lost City, to 60 m). https://www.sciencenews.org/article/new-type-hydrothermal-vent-looms-large SUMMARY
+24. Kempe et al. 1991, Largest known microbialites, Lake Van. https://www.nature.com/articles/349605a0.pdf SUMMARY; a 2023 study found 9 and 15 m: https://archimer.ifremer.fr/doc/00859/97072
+25. Ikaite tufa towers in Ikka Fjord. https://archives.datapages.com/data/sepm/journals/v72/data/071/071001/0176.htm SUMMARY: to 18 m
+26. Hu and Yang 2014, ocean heat transport on tidally locked planets. https://pmc.ncbi.nlm.nih.gov/articles/PMC3896211 SUMMARY: open water stretched along the equator
+27. Johnsen 2005, The Red and the Black. https://complete.bioone.org/journals/integrative-and-comparative-biology/volume-45/issue-2/45.2.234/The-Red-and-the-Black--Bioluminescence-and-the-Color/10.1093/icb/45.2.234.full SUMMARY: deep animals red, black or clear
+28. Ice algae and platelet ice. https://www.sciencelearn.org.nz/resources/antarctic-life-microalgae SUMMARY
+29. Giant kelp canopy: .03 to 8 m2 of blade a m2 of sea, light under it down to 10 %. https://int-res.com/abstracts/meps/v375/p101-112 SUMMARY
+
+READ in the repository: `COMMON.md`, `LOOK.md`, `PLANETS.md`, `planet-architecture.md`, the code of `underwater`, `planet-ocean` and `planet-water`; in part `universe-architecture.md`, `reef-life`, `planet-clouds` and `planet-climate`.
