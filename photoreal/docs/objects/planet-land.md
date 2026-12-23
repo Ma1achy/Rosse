@@ -247,7 +247,7 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 What still gives it away, worst first:
 
 1. **Mars-like ground:** soil between the stones is one smooth skin; real soil has crusts, clods, and lag gravel sorted by wind. Stones all carry the same rock.
-2. **Lava:** one colour. Real crust runs from silver sheen on fresh ropes to rust on old rubble. Shadows on an airless world are black, which is right but hides half the picture.
+2. **Lava:** seen standing, shadows between the ropes are beaded: the last of the saw-tooth rows, from relief as fine as a few texels read bilinearly (cubic reads, or ropes as a shape at the ray, would end it). Sides of some slabs are smooth and streaked, since rock faces are too coarse for them. Rubble between the drawn stones is one even lumpiness; it needs many more small solids.
 3. **Snow and ice from the air:** snow is one white with soft noise; no wind crust, avalanche tracks or dirty bands, and glaciers lack moraine lines where streams join.
 4. **Range from 7 km:** crags are bumps of one family; faces need the beds and gullies that only show from nearer than 2 km now.
 5. **Dunes at standing height:** ripples are even over tens of metres; real ones break up near footslopes and stones.
@@ -261,7 +261,7 @@ What the model still lacks, in the order to do it:
 3. Eight per cent of large-river cells still lie more than 0.8 km from the coarser map's course, on plains where the bends are free.
 4. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.
 5. Scree exists only in the finest maps, so cones appear as one comes within some 5 km.
-6. Sky light and shadow are now three quarters of all reads. Shadow could be kept from the last frame, sky light kept in the page (section 5b).
+6. Sky light and shadow are still a third to two thirds of all reads. Shadow could be kept from the last frame, sky light kept in the page (section 5b).
 7. Plate and climate inputs, and the places of volcanoes, still use the engine's `exp`, `acos` and `sin`; they must move to `det.ts` before two machines can be promised equal rivers.
 8. Wind is plain zonal wind. Dunes, ripples, sand tails and yardangs should all read `planet-ocean`'s shared wind field.
 9. Not built: pedestal craters, plateaus of flood lava on Earth, star dunes, sorted stone rings.
