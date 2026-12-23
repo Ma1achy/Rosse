@@ -5,3 +5,4 @@ Our own renders only, from `photoreal/tools/planetary` on branch `cloud/planetar
 
 - `1-first`: first version, before looking for faults.
 - `2-better`: rims, layers, waists and threads corrected; 24 objects at 1000 x 1000 (`narrow`) and both sheets.
+- `3-renderer`: frames from the WebGPU renderer itself (software graphics, 256 x 256), ideal camera, F625W, F555W, F435W.
