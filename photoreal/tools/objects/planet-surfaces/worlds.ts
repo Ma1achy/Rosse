@@ -12,6 +12,7 @@ export interface World {
   craters: CraterLaw | null; age: number;                  // oldest surface, Gyr
   top: number; bottom: number;                             // height bounds, m
   climate?: ClimateIn; zonal?: Climate; rain?: Float32Array[]; plates?: Plate[]; shift?: number;
+  /** Share of the round under sea (0.71 if not given), and of plates that carry a continent. */ seaShare?: number; landPlates?: number; /** Rain is given from outside (planet-climate): do not make the simple belts here. */ given?: boolean;
   axis: V3;                                                // Mars: low pole of the dichotomy; lava: toward the star
 }
 /** Fields of `macro`, by index. */
@@ -45,7 +46,7 @@ function makePlates(w: World): Plate[] {
   const r = new Rand(w.seed * 7 + 1), out: Plate[] = [];
   for (let i = 0; i < 600 && out.length < 15; i++) {
     const c = r.dir(); if (out.some(p => dot(p.c, c) > 0.86)) continue;
-    out.push({ c, w: scale(r.dir(), 0.4 + 0.9 * r.u()), land: r.u() < 0.45 ? 1 : 0 });
+    out.push({ c, w: scale(r.dir(), 0.4 + 0.9 * r.u()), land: r.u() < (w.landPlates ?? 0.45) ? 1 : 0 });
   }
   return out;
 }
@@ -98,7 +99,7 @@ export function prepare(w: World): World {
   w.plates = makePlates(w);
   const r = new Rand(99), v: number[] = [];
   for (let i = 0; i < 6000; i++) v.push(continent(w, r.dir()));
-  v.sort((a, b) => a - b); w.shift = v[Math.floor(0.71 * v.length)]! ;       // 71 % sea
+  v.sort((a, b) => a - b); w.shift = v[Math.floor((w.seaShare ?? 0.71) * v.length)]!; if (w.given) return w;
   const hm: Float32Array[] = [], P: Float32Array[] = [];
   for (let f = 0; f < 6; f++) { const m = new Float32Array(N * N); for (let k = 0; k < N * N; k++) m[k] = earthHeight(w, faceDir(f, k)).h; hm.push(m); }
   const H = (d: V3) => mapAt(hm, d);

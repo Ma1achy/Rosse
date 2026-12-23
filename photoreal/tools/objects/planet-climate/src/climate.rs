@@ -9,7 +9,7 @@ pub struct Climate {
     pub r: Rec, pub g: Grid, /** ground above the sea, m (0 at sea); sea depth, m; share of sea in the cell */ pub h: F, pub depth: F, pub sea: F,
     /** by month: temperature of the ground, K; rain and snow together, evaporation, possible evaporation, kg/m2/s; vapour column, kg/m2; snow on the ground, kg/m2; soil water 0..1; cloud share; column humidity 0..1 */
     pub t: Vec<F>, pub rain: Vec<F>, pub evap: Vec<F>, pub pet: Vec<F>, pub vap: Vec<F>, pub snow: Vec<F>, pub soil: Vec<F>, pub cloud: Vec<F>, pub hum: Vec<F>, pub wind: Vec<Vec<V>>, pub gust: Vec<F>, /** share of the month's water that falls as snow */ pub flake: Vec<F>, pub run: Vec<F>,
-    pub cur: Vec<V>, /** ice gained a year, kg/m2 */ pub ice: F, /** water rising from below, m/s */ pub rise: F, pub bud: Budget, pub upslope: Vec<F>, tower: Tower, /** kg/m2 */ pub ground: F, pub balance: f32, pub secs: Vec<(String, f64)>,
+    pub cur: Vec<V>, /** ice gained a year, kg/m2 */ pub ice: F, /** water rising from below, m/s */ pub rise: F, pub bud: Budget, pub upslope: Vec<F>, tower: Tower, /** kg/m2 */ pub ground: F, pub balance: f32, /** sea-level warmth at the year's end, K; how parched the country is; heat given back where water sinks */ pub low: F, pub parch: F, pub back: f32, store: F, pub secs: Vec<(String, f64)>,
 }
 /// Saturated vapour density, kg/m3 (Magnus form over water, WMO; PRIOR).
 #[inline(always)] pub fn qsat(t: f32) -> f32 { let c = (t - 273.15).clamp(-90.0, 90.0); 611.2 * exp(17.62 * c / (243.12 + c)) / (461.5 * t.max(120.0)) }
@@ -23,7 +23,7 @@ pub fn snow_albedo(red: f32) -> f32 { mix(0.68, 0.40, red.clamp(0.0, 1.0)) } pub
 fn sink(t: f32) -> f32 { smooth(290.0, 276.0, t) * smooth(264.0, 271.0, t) + 1e-3 }
 const SPREAD: f32 = 4.5; // K, day-to-day weather within a month (PRIOR; 3 to 6 in positive-degree-day melt models)
 impl Climate {
-    pub fn new(r: Rec, n: usize, h: F, depth: F, sea: F) -> Climate { let g = Grid::new(n); let c = g.c; let tower = Tower::new(&g); let z = || vec![vec![0f32; c]; M]; Climate { h, depth, sea, t: z(), rain: z(), evap: z(), pet: z(), vap: z(), snow: z(), soil: z(), cloud: vec![vec![0.42; c]; M], hum: z(), wind: vec![vec![[0.0; 3]; c]; M], gust: z(), flake: z(), run: z(), cur: vec![[0.0; 3]; c], ice: vec![0.0; c], rise: vec![0.0; c], bud: Budget::default(), upslope: z(), tower, ground: vec![0.0; c], balance: 0.0, secs: vec![], r, g } }
+    pub fn new(r: Rec, n: usize, h: F, depth: F, sea: F) -> Climate { let g = Grid::new(n); let c = g.c; let tower = Tower::new(&g); let z = || vec![vec![0f32; c]; M]; Climate { h, depth, sea, t: z(), rain: z(), evap: z(), pet: z(), vap: z(), snow: z(), soil: z(), cloud: vec![vec![0.42; c]; M], hum: z(), wind: vec![vec![[0.0; 3]; c]; M], gust: z(), flake: z(), run: z(), cur: vec![[0.0; 3]; c], ice: vec![0.0; c], rise: vec![0.0; c], bud: Budget::default(), upslope: z(), tower, ground: vec![0.0; c], balance: 0.0, low: vec![], parch: vec![], back: 0.0, store: vec![], secs: vec![], r, g } }
     /// Mean starlight on level ground at the top of the air over a month, W/m2, and the mean height of the star while it is up (sine).
     pub fn sun(&self, d: V, m: usize) -> (f32, f32) {
         let r = &self.r; if r.locked { let mu = d[0].max(0.0); return (r.flux() * mu, mu.max(0.05)) } let pi = std::f64::consts::PI; let (mut s, mut w, mut up) = (0f64, 0f64, 0f64);
@@ -43,7 +43,15 @@ impl Climate {
     }
     fn warm(&self, i: usize) -> f32 { let mut a = 0f32; for m in 0..M { a = a.max(self.t[m][i]) } a }
     /// Runs the year round `years` times and keeps the last.
-    pub fn run_all(&mut self, years: usize) {
+    pub fn run_all(&mut self, years: usize) { self.run(years, true) }
+    /// Settles on a grid half as fine first, then two more years here.
+    pub fn quick(r: Rec, n: usize, h: F, depth: F, sea: F) -> Climate {
+        let half = |a: &F, land_only: Option<&F>| -> F { let m = n / 2; let mut o = vec![0f32; 6 * m * m]; let mut w = vec![0f32; o.len()]; for i in 0..a.len() { let k = i / (n * n) * m * m + i / n % n / 2 * m + i % n / 2; let q = land_only.map_or(1.0, |s| 1.0 - s[i] + 1e-6); o[k] += a[i] * q; w[k] += q } for i in 0..o.len() { o[i] /= w[i] } o };
+        let s2: F = half(&sea, None).iter().map(|x| if *x > 0.5 { 1.0 } else { 0.0 }).collect(); let mut a = Climate::new(r.clone(), n / 2, half(&h, Some(&sea)).iter().zip(&s2).map(|(h, s)| h * (1.0 - s)).collect(), half(&depth, None), s2); a.run(6, true);
+        let mut b = Climate::new(r, n, h, depth, sea); let up = |x: &F, b: &Climate| -> F { (0..b.g.c).map(|i| a.g.read(x, b.g.dir[i])).collect() }; for m in 0..M { b.t[m] = up(&a.t[m], &b); for i in 0..b.g.c { b.t[m][i] += b.r.lapse() * (a.g.read(&a.h, b.g.dir[i]) - b.h[i]) } b.snow[m] = up(&a.snow[m], &b); b.soil[m] = up(&a.soil[m], &b); b.cloud[m] = up(&a.cloud[m], &b); b.vap[m] = up(&a.vap[m], &b); b.wind[m] = (0..b.g.c).map(|i| { let (k, w) = a.g.four(b.g.dir[i]); let mut v = [0.0; 3]; for q in 0..4 { v = mad(v, a.wind[m][k[q]], w[q]) } v }).collect(); b.gust[m] = up(&a.gust[m], &b); }
+        b.low = up(&a.low, &b); b.parch = up(&a.parch, &b); b.ground = up(&a.ground, &b); b.store = up(&a.store, &b); b.ice = up(&a.ice, &b); b.back = a.back; b.secs = a.secs.iter().filter(|x| x.0 == "climate, all").map(|x| ("coarse start".into(), x.1)).collect(); b.run(2, false); b
+    }
+    fn run(&mut self, years: usize, fresh: bool) {
         let c = self.g.c; let r = self.r.clone(); let red = r.red(); let a2 = r.radius * r.radius; let lapse = r.lapse(); let dt = r.year / M as f32; let clock = std::time::Instant::now(); let mut spent = [0f64; 5];
         let sun: Vec<Vec<[f32; 2]>> = (0..M).map(|m| (0..c).map(|i| { let s = self.sun(self.g.dir[i], m); [s.0, s.1] }).collect()).collect();
         // sharing of heat between neighbours, W/m2/K on the unit sphere. 0.44 for Earth (FIT, near North's 0.55 with the currents taken out); by pressure, heat capacity and spin after Williams & Kasting 1997
@@ -54,13 +62,13 @@ impl Climate {
         // heat held: air column, 2 m of ground, and the mixed top 60 m of sea (Earth-like depth; PRIOR 50 to 75)
         let air = r.p0 / r.g * r.cp; let hold: Vec<f32> = (0..c).map(|i| air + mix(4.0e6, 4.1e6 * 60.0, self.sea[i])).collect(); let area = self.g.area.clone();
         // start: yearly mean balance
-        let mut sl = vec![0f32; c]; for i in 0..c { let s: f32 = (0..M).map(|m| sun[m][i][0]).sum::<f32>() / M as f32; sl[i] = 262.0 + 38.0 * (s / 420.0).min(1.0); } let nil = vec![[0f32; 4]; c];
-        for m in 0..M { for i in 0..c { self.t[m][i] = sl[i] - lapse * self.h[i]; self.soil[m][i] = 0.4 } }
-        for _ in 0..5 { let (mut b, mut own) = (vec![0f32; c], vec![0f32; c]); for i in 0..c { let mut s = 0.0; for m in 0..M { s += sun[m][i][0] * (1.0 - self.albedo(i, m, sun[m][i][1], red)) / M as f32 } let (l, k) = self.lost(sl[i] - 0.4 * lapse * self.h[i]); own[i] = k * area[i]; b[i] = (s - l + k * sl[i]) * area[i]; }
+        let mut sl = vec![0f32; c]; if !fresh { sl = self.low.clone() } else { for i in 0..c { let s: f32 = (0..M).map(|m| sun[m][i][0]).sum::<f32>() / M as f32; sl[i] = 262.0 + 38.0 * (s / 420.0).min(1.0); } } let nil = vec![[0f32; 4]; c];
+        if fresh { for m in 0..M { for i in 0..c { self.t[m][i] = sl[i] - lapse * self.h[i]; self.soil[m][i] = 0.4 } } }
+        for _ in 0..if fresh { 5 } else { 0 } { let (mut b, mut own) = (vec![0f32; c], vec![0f32; c]); for i in 0..c { let mut s = 0.0; for m in 0..M { s += sun[m][i][0] * (1.0 - self.albedo(i, m, sun[m][i][1], red)) / M as f32 } let (l, k) = self.lost(sl[i] - 0.4 * lapse * self.h[i]); own[i] = k * area[i]; b[i] = (s - l + k * sl[i]) * area[i]; }
             self.tower.solve(&dif, &nil, &own, &b, &mut sl, 4); for m in 0..M { for i in 0..c { self.t[m][i] = sl[i] - lapse * self.h[i] } } }
-        let mut hold_soil = vec![75f32; c]; let mut snow = vec![0f32; c]; let mut vap: F = (0..c).map(|i| 0.5 * self.vapour_full(self.t[0][i])).collect(); let mut adv = nil.clone(); let mut cool = vec![0f32; c]; let mut deep = vec![0f32; c]; let mut back = 0f32;
-        let mut parch = vec![0.4f32; c];
-        let g_nb = self.g.nb.clone(); let near: F = self.g.blur(&self.sea, 12 * (self.g.n / 32) * (self.g.n / 32)).iter().map(|s| 0.05 + smooth(0.95, 0.4, *s)).collect();
+        let mut hold_soil = vec![75f32; c]; let mut snow = vec![0f32; c]; let mut vap: F = (0..c).map(|i| 0.5 * self.vapour_full(self.t[0][i])).collect(); let mut adv = nil.clone(); let mut cool = vec![0f32; c]; let mut deep = vec![0f32; c]; let mut back = self.back; if !fresh { hold_soil = self.store.clone(); snow = self.snow[M - 1].clone(); vap = self.vap[M - 1].clone(); self.currents(&mut adv, &mut cool, &mut deep, &sl); }
+        let mut parch = if fresh { vec![0.4f32; c] } else { self.parch.clone() };
+        let g_nb = self.g.nb.clone(); let near: F = self.g.wide(&self.sea, 12 * (self.g.n / 32) * (self.g.n / 32)).iter().map(|s| 0.05 + smooth(0.95, 0.4, *s)).collect();
         for yr in 0..years { let last = yr + 1 == years; let snow0 = snow.clone(); let (soil0, vap0, ground0) = (hold_soil.clone(), vap.clone(), self.ground.clone()); let mut bud = Budget::default(); let mut gain = 0f64; let mut left = vec![0f32; c]; let mut held = vec![0f32; c];
             for m in 0..M { let c0 = clock.elapsed().as_secs_f64();
                 // --- heat
@@ -79,14 +87,15 @@ impl Climate {
                 for i in 0..c { let _ = 0; let icy = self.sea[i] * share_below(before[i] - 270.6, 2.2); left[i] += (sl[i] - before[i]) * mix(hold[i], air + 3.0e7, icy) * area[i] / r.year; held[i] += self.lost(sl[i]).1 / M as f32; } if last { for i in 0..c { gain += (area[i] * (sun[m][i][0] * (1.0 - self.albedo(i, m, sun[m][i][1], red)) - self.lost(sl[i] - 0.4 * lapse * self.h[i]).0)) as f64 } }
             }
             // snow left after a full year turns to ice and leaves the count as growth of glaciers, which on Earth breaks off or melts at the snout
-            for i in 0..c { let left = (snow[i] - snow0[i]).max(0.0).min(snow[i]); self.ice[i] = if yr == 0 { 0.0 } else { left }; if snow[i] > 300.0 { let x = snow[i] - 300.0; snow[i] = 300.0; bud.ice_growth += (x * area[i] * a2) as f64 } }
+            for i in 0..c { let left = (snow[i] - snow0[i]).max(0.0).min(snow[i]); self.ice[i] = if yr == 0 && fresh { 0.0 } else { left }; if snow[i] > 300.0 { let x = snow[i] - 300.0; snow[i] = 300.0; bud.ice_growth += (x * area[i] * a2) as f64 } }
             let tot = |a: &F, b: &F, land: bool| -> f64 { let mut s = 0f64; for i in 0..c { s += ((a[i] - b[i]) * area[i] * a2 * if land { 1.0 - self.sea[i] } else { 1.0 }) as f64 } s }; bud.ground_change = tot(&hold_soil, &soil0, true) + tot(&self.ground, &ground0, true) + { let mut s = 0f64; for i in 0..c { s += ((snow[i] - snow0[i]) * area[i] * a2) as f64 } s }; bud.air_change = tot(&vap, &vap0, false); self.bud = bud; self.balance = (gain / M as f64 / (4.0 * std::f64::consts::PI)) as f32;
             // how parched the country is, over some 500 km and the whole year, half from the year before
-            let now: F = (0..c).map(|i| 1.0 - smooth(0.05, 0.6, (0..M).map(|m| self.soil[m][i]).sum::<f32>() / M as f32)).collect(); let now = self.g.blur(&now, 4 * (self.g.n / 32) * (self.g.n / 32)); for i in 0..c { parch[i] = 0.5 * (parch[i] + now[i]) }
+            let now: F = (0..c).map(|i| 1.0 - smooth(0.05, 0.6, (0..M).map(|m| self.soil[m][i]).sum::<f32>() / M as f32)).collect(); let now = self.g.wide(&now, 4 * (self.g.n / 32) * (self.g.n / 32)); for i in 0..c { parch[i] = 0.5 * (parch[i] + now[i]) }
             // the sea takes decades to settle: move at once to the yearly balance that the heat still flowing in points to
-            if yr + 3 < years { let own: F = (0..c).map(|i| held[i] * area[i] + adv[i].iter().sum::<f32>()).collect(); let mut up = vec![0f32; c]; self.tower.solve(&dif, &adv, &own, &left, &mut up, 5); for i in 0..c { sl[i] += up[i].clamp(-12.0, 12.0) * 0.9 } }
+            if fresh && yr + 3 < years { let own: F = (0..c).map(|i| held[i] * area[i] + adv[i].iter().sum::<f32>()).collect(); let mut up = vec![0f32; c]; self.tower.solve(&dif, &adv, &own, &left, &mut up, 5); for i in 0..c { sl[i] += up[i].clamp(-12.0, 12.0) * 0.9 } }
             let c3 = clock.elapsed().as_secs_f64(); if !last { self.currents(&mut adv, &mut cool, &mut deep, &sl); } spent[3] += clock.elapsed().as_secs_f64() - c3;
         }
+        self.low = sl; self.parch = parch; self.back = back; self.store = hold_soil;
         for (k, n) in ["heat", "wind", "water", "currents"].iter().enumerate() { self.secs.push((n.to_string(), spent[k])) } self.secs.push(("climate, all".into(), clock.elapsed().as_secs_f64()));
     }
     /// Vapour a full column holds, kg/m2: density at the ground times the height over which it thins, about 2.5 km on Earth (PRIOR).
@@ -94,7 +103,7 @@ impl Climate {
     fn blow(&mut self, m: usize, sl: &F) {
         let (g, r) = (&self.g, &self.r); let c = g.c; let om = r.omega(); let rho = r.rho(); let pi = std::f32::consts::PI; const B: usize = 90;
         // zonal means and their departures, both smoothed: the lowest air feels some hundreds of km
-        let wide = g.blur(sl, 9 * (g.n / 32) * (g.n / 32)); let mut z = [0f32; B]; let mut w = [0f32; B]; for i in 0..c { let k = (((g.dir[i][2] + 1.0) * 0.5 * B as f32) as usize).min(B - 1); z[k] += wide[i] * g.area[i]; w[k] += g.area[i]; } for k in 0..B { z[k] /= w[k].max(1e-9) } for _ in 0..3 { let q = z; for k in 0..B { z[k] = 0.5 * q[k] + 0.25 * (q[k.saturating_sub(1)] + q[(k + 1).min(B - 1)]) } }
+        let wide = g.wide(sl, 9 * (g.n / 32) * (g.n / 32)); let mut z = [0f32; B]; let mut w = [0f32; B]; for i in 0..c { let k = (((g.dir[i][2] + 1.0) * 0.5 * B as f32) as usize).min(B - 1); z[k] += wide[i] * g.area[i]; w[k] += g.area[i]; } for k in 0..B { z[k] /= w[k].max(1e-9) } for _ in 0..3 { let q = z; for k in 0..B { z[k] = 0.5 * q[k] + 0.25 * (q[k.saturating_sub(1)] + q[(k + 1).min(B - 1)]) } }
         let zone = |s: f32| { let x = ((s + 1.0) * 0.5 * B as f32 - 0.5).clamp(0.0, B as f32 - 1.001); let i = x as usize; z[i] + (z[i + 1] - z[i]) * (x - i as f32) };
         // rising belt: where the zonal warmth peaks, held back toward the equator (it follows the warmest sea by about half; FIT)
         const Q: usize = 36; let mut mt = [[0f32; 2]; Q]; let peak = z.iter().cloned().fold(0.0, f32::max); let sector = |d: V| (atan2(d[1], d[0]) / (2.0 * pi) + 0.5) * Q as f32;
