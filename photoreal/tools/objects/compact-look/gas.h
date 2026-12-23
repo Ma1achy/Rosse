@@ -5,7 +5,7 @@
 #include <omp.h>
 #include <cstring>
 struct Sys { // read by name from feed2.py: keep one `float` list
-    float q, t, rd, hr, tau, tex, heat, shock, bulge, phi_i, r_i, spot_T, spray, warp, warp_ph, wind, wL0, wL1, wL2, st_w, st_tau, st_T, over, rin, rwd, Twd, pot0, xl1, lit, t2, M, grav, shutter, dtex, levels, prom, bh, gm, line, mag, mag_x, mag_y, mag_z, mag_w, mag_a, mag_T, mag_s, mag_i0, mag_i1, step_k;
+    float q, t, rd, hr, tau, tex, heat, shock, bulge, phi_i, r_i, spot_T, spray, warp, warp_ph, wind, wL0, wL1, wL2, st_w, st_tau, st_T, over, rin, rwd, Twd, pot0, xl1, lit, t2, M, grav, shutter, dtex, levels, prom, bh, gm, line, mag, mag_x, mag_y, mag_z, mag_w, mag_a, mag_T, mag_s, mag_i0, mag_i1, step_k, soft, wave;
 };
 struct Maps { const uint8_t *flow; int nf, nu, np; float span; const float *Tr; int nr; const float *path; int npath; const float *near_; int ng; const float *tab; int nt; float lt0, lt1; const float *heat; int hv, hu; const Star *star; const float *gal; float sky; int seed; float star_unit; };
 struct Cam2 { f32 eye[3], f[3], r[3], u[3], pix; int w, h, ss; };
@@ -45,9 +45,9 @@ static f32 donor_hit(const Sys &P, V o, V d) {
 }
 struct Shape { f32 z0, H, sh, d; };
 static Shape shape(const Sys &P, f32 r, f32 ph) {
-    f32 x = r / P.rd; f32 H = P.hr * r * powf(x, .125f); f32 u = 2 * (ph - .9f + 3.1f * logf(x) + .30f * noise(v3(3.1f * cosf(ph), 3.1f * sinf(ph), 5 * x), 301)) / (2 * PI); u -= floorf(u);        // two trailing arms raised by the companion's tide: sharp front, slow fall
-    f32 sh = P.shock * smooth(.16f, .8f, x) * (expf(-u / .16f) * smooth(0, .07f, u) + .10f * expf(-(1 - u) / .03f)); f32 d = wrap(ph - P.phi_i), g = P.bulge * .75f * (d > 0 ? expf(-sq(d / 1.25f)) : expf(-sq(d / .55f))) * smooth(.60f, .97f, x), m = P.bulge * .35f * expf(-sq(wrap(d - 3.3f) / .7f)) * smooth(.7f, 1, x);
-    return {r * P.warp * powf(x, 1.5f) * sinf(ph - P.warp_ph), max(H * (1 + .45f * sh + g + m) * sqrtf(max(1 - smooth(.90f, 1.15f, x), .06f)), 2e-7f), sh, d};
+    f32 x = r / P.rd; f32 H = P.hr * r * powf(x, .125f); f32 u = 2 * (ph - .9f + 3.1f * logf(x) + (P.wave > 0 ? .11f : .30f) * noise(v3(3.1f * cosf(ph), 3.1f * sinf(ph), 5 * x), 301)) / (2 * PI); u -= floorf(u);        // two trailing arms raised by the companion's tide: sharp front, slow fall
+    f32 sh = P.shock * smooth(.16f, .8f, x) * (expf(-u / .16f) * smooth(0, .07f, u) + .10f * expf(-(1 - u) / .03f)); if (P.wave > 0) { f32 fr = 1.35f * smooth(0, .20f, u) * expf(-max(u - .10f, 0.f) / .24f); sh = P.shock * smooth(.10f, .55f, x) * smooth(1.12f, .85f, x) * fr * (1 + .22f * noise(v3(1.5f * cosf(ph), 1.5f * sinf(ph), 3 * x), 302)); } f32 d = wrap(ph - P.phi_i), g = P.bulge * .75f * (d > 0 ? expf(-sq(d / 1.25f)) : expf(-sq(d / .55f))) * smooth(.60f, .97f, x), m = P.bulge * .35f * expf(-sq(wrap(d - 3.3f) / .7f)) * smooth(.7f, 1, x);
+    return {r * P.warp * powf(x, 1.5f) * sinf(ph - P.warp_ph), max(H * (1 + (P.wave > 0 ? .16f : .45f) * sh + g + m) * sqrtf(max(1 - smooth(.90f, 1.15f, x) * (P.soft > 0 ? .75f : 1.f), .06f)), 2e-7f), sh, d};
 }
 // A magnetic white dwarf: the field (a dipole that turns with the orbit) takes the stream over along a stretch of its path. Each point of that
 // stretch feeds the field line through it, so the falling gas is a curtain: a curve in the plane of (line size L, magnetic longitude), swept along the lines.
@@ -69,12 +69,12 @@ static Gas gas(const Sys &P, const Maps &m, V p, double t, V k, f32 px) {
             f32 lr = logf(x), pi = ph + (f32)fmod(t, 2 * M_PI); int lev = P.levels; f32 hz = zz * S.H / r; Eddy e = eddies(P, m, lr - 1.1f * fabsf(hz), pi - .25f * fabsf(hz) + (hz < 0 ? 1.7f : 0.f) * smooth(.6f, 1, x), t, lev); f32 rim = smooth(.70f, 1.f, x);
             f32 imp = expf(-sq(S.d / .34f) * (S.d < 0 ? 9.f : .45f) - sq((r - P.r_i) / (.085f * rd)) - .16f * zz * zz);                                              // where the stream lands
             f32 lump = clamp(e.d, -2.6f, 3.f); f32 Hl = 1 + P.tex * (.20f * lump) * (1 - .3f * rim) + .35f * imp * (1 + .5f * lump); zz /= max(Hl, .3f);
-            f32 edge = 1 - smooth(.90f, 1.10f, x * (1 - .050f * lump) - .08f * imp + .012f * zz * zz), inner = smooth(P.rin * .97f, P.rin * 1.12f, r);
+            f32 edge = 1 - smooth(.90f, 1.10f, x * (1 - .050f * lump) - .08f * imp + .012f * zz * zz), inner = smooth(P.rin * .97f, P.rin * 1.12f, r); if (P.soft > 0) edge = expf(-powf(max(x * (1 - .022f * lump) - .05f * imp - .74f, 0.f) / .165f, 2.f)) * smooth(1.31f, 1.16f, x);      // the rim thins out over a sixth of the radius; nothing tears it
             f32 body = expf(-.5f * zz * zz) + .010f * P.dtex * expf(-fabsf(zz) * 1.35f + 1.1f * e.fine) * smooth(6.2f, 4.f, fabsf(zz));                                             // gas, and a thin torn atmosphere held up by field
             f32 rho = body * edge * inner * expf(P.tex * 1.0f * lump); if (rho > 1e-6f) {
                 f32 tau = P.tau * min(powf(x, -.75f), 12.f), al = 2 * tau / (2.5066f * S.H) * rho; f32 az = fabsf(zz), up = tau * edge * expf(-.5f * zz * zz) / (az * .7f + sqrtf(.12f * zz * zz + .64f)) * .8f * expf(.5f * P.tex * lump);
                 f32 f = -lr * ((m.nr - 1) / 13.8155f); int i = clamp(floorf(f), 0, m.nr - 2); f = clamp(f - i, 0, 1); f32 Te = m.Tr[i] * (1 - f) + m.Tr[i + 1] * f;
-                f32 T = Te * powf(.75f * (min(up, 2.2f) + .6667f), .25f) * max(1 + P.heat * clamp(e.s, -2.2f, 3.2f) + .26f * S.sh, .35f);
+                f32 T = Te * powf(.75f * (min(up, 2.2f) + .6667f), .25f) * max(1 + P.heat * clamp(e.s, -2.2f, 3.2f) + (P.wave > 0 ? P.wave : .26f) * S.sh, .35f);
                 if (P.lit > 0) { const f32 b = .965f; Eddy q = eddies(P, m, lr + logf(b), pi, t, min(lev, 2)); Shape S1 = shape(P, r * b, ph); f32 rel = 1.25f * P.tex * (lump - clamp(q.d, -2.6f, 3.f)) + 7 * clamp(S.H / S1.H - 1 - .045f, -.1f, .12f), away = 1 - .90f * smooth(.74f, 1.02f, x);
                     T *= powf(max(clamp(1 + P.lit * rel * away, .08f, 2.f) * (1 - P.lit * (1 - away)), .035f), .25f); }                                         // slopes that face the centre catch its light; past the thickest ring none do
                 if (imp > .002f) T = powf(sq(sq(T)) + sq(sq(P.spot_T * (1 + .10f * lump + .06f * e.fine))) * imp * sqrtf(imp), .25f);

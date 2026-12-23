@@ -12,6 +12,7 @@ struct Star {
     f32 t0, tu, tp, bpeak, qnet;           // K: quiet, umbra, penumbra; spot peak field; quiet network field
     const f32 *tab; int nT, nM; f32 x0, dx; // rgb table [T][mu][3], 1/T spacing
     f32 heat, tcor;                        // coronal heating scale, quiet corona temperature
+    f32 spic;                              // spicule scale against the Sun
     f32 flare[8];                          // position xyz (unit), start time (h), size (radii), strength, -, -
 };
 static inline V table(const Star &S, f32 T, f32 mu) {
@@ -19,7 +20,7 @@ static inline V table(const Star &S, f32 T, f32 mu) {
     for (int c = 0; c < 3; c++) { const f32 *r = S.tab + c; int n = S.nM * 3; q[c] = expf(mix(mix(r[i * n + j * 3], r[i * n + j * 3 + 3], b), mix(r[(i + 1) * n + j * 3], r[(i + 1) * n + j * 3 + 3], b), a)); }
     return o;
 }
-static V Bfield(const Star &S, V p) {
+static V Bfield(const Star &S, V p) { TALLY(nF);
     f32 r2 = dot(p, p), r = sqrtf(r2); V b = p * (3 * dot(p, S.m) / (r2 * r2 * r)) - S.m * (1 / (r2 * r) - 1 / (S.rss * S.rss * S.rss));
     f32 bx = 0, by = 0, bz = 0; const f32 *X = S.px, *Y = S.py, *Z = S.pz, *Q = S.pq;
 #pragma omp simd reduction(+ : bx, by, bz)
@@ -60,7 +61,7 @@ static Line trace(const Star &S, V p) {
 // Horizontal field of the low canopy: the regions' own field plus the quiet network, whose potential is a smooth noise.
 static V canopy(const Star &S, V n, f32 h) {
     V b = Bfield(S, n * (1 + h)); f32 k = 1 / (S.super_ * 1.15f); f32 e = .06f / k; V a, c; frame(n, a, c); u32 s = S.seed + 211; V N = n * k + noise3(n * (k * .45f), s + 9) * .35f;
-    f32 f0 = fbm(N, s, 2), fa = fbm(N + a * (e * k), s, 2), fc = fbm(N + c * (e * k), s, 2); V g = (a * (fa - f0) + c * (fc - f0)) * (1 / (e * k));
+    f32 f0 = fbm(N, s, 2, .3f), fa = fbm(N + a * (e * k), s, 2, .3f), fc = fbm(N + c * (e * k), s, 2, .3f); V g = (a * (fa - f0) + c * (fc - f0)) * (1 / (e * k));
     return b - n * dot(b, n) - g * (S.qnet);
 }
 // Threads combed along a tangent field: average isotropic noise along the stream line (line integral convolution). Unit variance.
@@ -82,11 +83,11 @@ static f32 granules(const Star &S, V n, f32 foot, f32 *height = 0) {
     V p = n * (1 / g); u32 s = S.seed + 11; V w = noise3(p * .55f, s + 1) * .20f; V q = p + w + noise3(p * 2.1f + w, s + 2) * .085f;
     f32 fine = expf(-sq(foot / (.12f * g))); if (fine > .02f) q += noise3(p * 6.3f, s + 3) * (.022f * fine);
     Cell c = cells(q * .80f, s + 4, S.t / S.gran_life * .5f);
-    f32 lane = .15f + .17f * (.5f + .5f * clamp(noise(p * .7f, s + 5), -1, 1));                              // lanes open and close
+    f32 lane = .20f + .20f * (.5f + .5f * clamp(noise(p * .7f, s + 5), -1, 1));                              // lanes open and close
     f32 up = 1 - expf(-sq(max(c.e, 0.f) / lane)); f32 split = smooth(.55f, .85f, c.phase) * (c.id > .45f) * expf(-sq(c.d / .17f)) * .75f;   // old large cells darken in the middle and break
     f32 body = .70f + .62f * c.id + .16f * noise(p * 2.7f + w * 3, s + 6) + .06f * fine * noise(p * 7.1f, s + 7); f32 rim = .10f * expf(-sq((c.e - 1.7f * lane) / (.8f * lane)));
     f32 v = up * (body - split + rim) + (1 - up) * (.12f + .16f * noise(p * 1.7f, s + 8)); f32 meso = .10f * noise(p * .23f, s + 9);
-    if (height) *height = up * (1 - split); return fade * ((v - .64f) / .37f + meso);
+    if (height) *height = up * (1 - split); return fade * ((v - 0.4651f) / 0.3673f + meso);
 }
 static f32 network(const Star &S, V n, f32 sharp) {   // bright web where supergranules meet; broken into clumps
     V p = n * (1 / S.super_); V q = p + noise3(p * 1.3f, S.seed + 21) * .22f + noise3(p * 4.1f, S.seed + 22) * .07f; Cell c = cells(q * .8f, S.seed + 23, S.t / 30.f);
@@ -101,12 +102,12 @@ static Surf surface(const Star &S, V n, f32 foot, f32 mu, f32 *relief = 0) {
         auto dir = [&](V p) { V q = Bfield(S, p); return unit(q - p * dot(q, p)); };
         fil = comb(n, w, w * 13, S.seed + 33, S.t * .22f, dir); f32 fil2 = comb(n, w * 2.6f, w * 26, S.seed + 34, 0, dir);
         f32 e = ab * (1 + .20f * lump) + .016f * fil + .028f * fil2; pen = smooth(.215f, .275f, e);
-        f32 bridge = ridge(n * (kd * .62f), S.seed + 36, 2, .5f, 1.6f); f32 u = ab * (1 + .16f * lump) - .30f * smooth(.45f, .8f, bridge) + .03f * fil + .025f * fil2; um = smooth(.50f, .66f, u);
+        f32 bridge = ridge(n * (kd * .62f), S.seed + 36, 2, .5f, 1.0f); f32 u = ab * (1 + .16f * lump) - .34f * smooth(.60f, .88f, bridge) + .03f * fil + .025f * fil2; um = smooth(.50f, .66f, u);
         fil = .72f * fil + .5f * fil2;
     }
     f32 quiet = 1 - pen; f32 T4 = sq(sq(S.t0)) * max(1 + S.gran_rms * g * quiet, .25f);
     f32 inner = smooth(.28f, .6f, ab); f32 tp4 = sq(sq(S.tp)) * max(.92f + .30f * clamp(fil, -1.6f, 1.6f) * (.8f + .5f * inner), .30f);
-    f32 dots = max(0.f, noise(n * (1 / (.00055f * 696 / S.mm)), S.seed + 37) - .9f); f32 tu4 = sq(sq(S.tu)) * (1 + .55f * dots + .22f * lump);
+    f32 dots = max(0.f, noise(n * (1 / (.00055f * 696 / S.mm)), S.seed + 37) - 1.2f); f32 tu4 = sq(sq(S.tu)) * (1 + .55f * dots + .22f * lump);
     T4 = T4 * (1 - pen) + pen * (tp4 * (1 - um) + um * max(tu4, .3f * sq(sq(S.tu)))); o.T = powf(T4, .25f);
     // Faculae: small flux tubes in the lanes around spots and along the network, bright toward the limb.
     f32 web = network(S, n, .16f); f32 plage = smooth(.006f, .10f, ab) * (1 - pen); f32 clump = sat(.5f + .5f * fbm(n * (1 / (.35f * S.super_)), S.seed + 38, 3));

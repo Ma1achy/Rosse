@@ -1,10 +1,14 @@
 """Named views. python scenes.py OUT [scale] name...  scale 1 is the full size; smaller is a quick look."""
-import sys, time
+import os, sys, time
 import numpy as np
 from look import *
 import develop as D
 
-RED = np.array([1., .012, .006])                                                  # 656.3 nm in linear sRGB, clipped at the gamut edge
+RED = np.array([1., .20, .030])                                                   # one line has no colour range; printed in the usual orange of H-alpha pictures (false colour)
+
+
+GOLD = np.array([1., .34, .07]) / (np.array([1., .34, .07]) @ D.LUM)                 # one narrow continuum band, printed gold as observatories do (false colour)
+mono = lambda L, p: ((p[..., :3] / L.white * D.LUM).sum(-1) * (L.white @ D.LUM))[..., None] * GOLD
 
 
 def proms(star, n=9, seed=0):
@@ -36,24 +40,28 @@ def over_view(m, ax, height, fov, w, h, tilt=0., turn=0., ss=2):
 def composite(e, ha=None, on=None):
     """Observatory-style false colour from linear band light: 30.4 nm and H-alpha red-orange, 17.1 gold, 19.3 green-bronze, 21.1 violet, 9.4 blue-white.
     One fixed gain per band, no local contrast filter."""
-    C = np.array([[1., .20, .05], [1., .60, .10], [.35, .95, .42], [.62, .30, 1.], [.30, .75, 1.]]); G = np.array([3.0, 24., 30., 42., 34.]); o = (e[..., :5] * G) @ C
+    C = np.array([[1., .20, .05], [1., .62, .08], [.30, .85, .52], [.50, .22, 1.], [.20, .70, 1.]]); G = np.array([3.0, 34., 11., 11., 30.]); o = (e[..., :5] * G) @ C
     if ha is not None: o = o * .75 + ha[..., :1] * np.array([1., .10, .03]) * 2.6
     return o
 
 
-def v_sun_eye(z): L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=26, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.photosphere(c)[..., :3], 4.2, L.white.max(), c.deg, 1.5, wb=light(5900)), 'the Sun by eye'
+def v_sun_eye(z): L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=26, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.photosphere(c)[..., :3], 4.5, L.white.max(), c.deg, 1.7, wb=light(6300)), 'the Sun by eye'
 def v_sun_ha(z):
-    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=20, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.halpha(c, proms(L.star, 14, 2))[..., :1] * RED, 3.3, .17, c.deg), 'H-alpha'
+    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=20, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.halpha(c, proms(L.star, 14, 2))[..., :1] * RED, 2.9, .17, c.deg, 1.3, 1.45), 'H-alpha'
 def v_sun_multi(z):
-    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); np.save('/dev/shm/e.npy', e); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
+    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); np.save('/dev/shm/e.npy', e); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
 def v_spot(z):
-    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(.85 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.photosphere(c)[..., :3], 2.1, L.white.max(), c.deg * .4), 'spots'
+    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(.85 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(mono(L, L.photosphere(c)), 1.4, L.white.max(), c.deg * .5, 1., 1.9, fill=True), 'spots'
 def v_spot_ha(z):
-    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(1.3 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.halpha(c)[..., :1] * RED, 3.2, .17, c.deg * .4), 'spots H-alpha'
+    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(1.3 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.halpha(c)[..., :1] * RED, 2.6, .17, c.deg * .5, 1.2, 1.4, fill=True), 'spots H-alpha'
 def v_limb_ha(z):
-    L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); P = [prom(m, ax * .9 + np.cross(m, ax) * .45, .26, .085, .009, 77, .1)]; c = limb_view(m, ax, .8, .0, 20, int(1800 * z), int(1100 * z)); return D.develop(L.halpha(c, P)[..., :1] * RED, 3.4, .17, c.deg * .5), 'prominence'
+    L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); P = [prom(m, ax * .9 + np.cross(m, ax) * .45, .26, .085, .009, 77, .1)]; c = limb_view(m, ax, .8, .0, 20, int(1800 * z), int(1100 * z)); return D.develop(L.halpha(c, P)[..., :1] * RED, 3.3, .17, c.deg * .5, 1.3, 1.45), 'prominence'
+def v_grass(z):
+    L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); c = limb_view(m, ax, .45, .004, 9., int(1800 * z), int(1000 * z), aim=.0035, ss=2); return D.develop(L.halpha(c)[..., :1] * RED, 3.2, .17, c.deg * .5, contrast=1.25), 'spicules'
+def v_granules(z, t=0.):
+    L = sun(t); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, int(1800 * z), int(1200 * z), tilt=.95); return D.develop(mono(L, L.photosphere(c, .16)), .9, L.white.max(), c.deg * .6, 1., 2.7, fill=True), 'granules'
 def v_loops(z):
-    L = sun(); m, ax, s = region(L); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = limb_view(m, ax, 1.2, .0, np.degrees(2 * np.arctan(1.6 * s / 1.2)), int(1800 * z), int(1200 * z), side=.5, aim=.4 * s, ss=1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 3.4, D.meter(x, .06), c.deg * .5))(composite(e, L.halpha(c))), 'loops'
+    L = sun(); m, ax, s = region(L); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = limb_view(m, ax, 1.2, .0, np.degrees(2 * np.arctan(1.6 * s / 1.2)), int(1800 * z), int(1200 * z), side=.5, aim=.4 * s, ss=2 if z > .5 else 1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 2.7, D.meter(x, .06), c.deg * .5))(composite(e, L.halpha(c))), 'loops'
 
 
 
@@ -75,10 +83,10 @@ light = lambda T: np.exp(np.array([np.interp(np.log(T), np.linspace(np.log(500),
 
 
 def cool_table(logg=0.):
-    """Brightness from the parent's molecular atmospheres; hue of a black body 10 % cooler, which matches the B - V of 1.8 to 1.9 of real
-    red supergiants (from memory). The parent's own molecular curves leak too much blue here, a fault its document lists."""
+    """Brightness from the parent's molecular atmospheres; hue of a cooler black body. Betelgeuse's magnitudes
+    (B 2.27, V 0.42, R -1.17, from memory) give 2950 K from B/V and 2840 K from V/R at a surface of 3600 K, so the factor there is 0.80. The parent's own molecular curves leak too much blue here, a fault its document lists."""
     from atmosphere import atmosphere
-    ts = np.geomspace(2000, 5200, 14); c = np.array([visible(lambda u, a=atmosphere(round(float(t), 0), logg): a.flux_at(u) / np.pi) for t in ts]) / 1e6; y = c @ D.LUM; c = np.array([light(t * .90) for t in ts]); c *= (y / (c @ D.LUM))[:, None]; T = np.exp(np.linspace(np.log(500), np.log(200000), 256)); o = np.log(BB).copy()
+    ts = np.geomspace(2000, 5200, 14); c = np.array([visible(lambda u, a=atmosphere(round(float(t), 0), logg): a.flux_at(u) / np.pi) for t in ts]) / 1e6; y = c @ D.LUM; c = np.array([light(t * np.interp(t, [2600, 3600, 4800], [.80, .80, 1.])) for t in ts]); c *= (y / (c @ D.LUM))[:, None]; T = np.exp(np.linspace(np.log(500), np.log(200000), 256)); o = np.log(BB).copy()
     k = (T > 2000) & (T < 5200); m = np.stack([np.interp(np.log(T), np.log(ts), np.log(c[:, i])) for i in range(3)], -1); o[T <= 2000] += m[k][0] - o[k][0]; o[k] = m[k]; return o
 
 
@@ -102,7 +110,7 @@ def sky(cam, seed=4, level=1., band=None):
 
 
 def v_giant(z):
-    c = Camera((0, -9, 1.2), fov=30, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); g = Giant(3650, .020, .85, .60, .045, 6.5, 2.4, .16, 1., 3.3, 21); o = run('giant', g, c, 5, COOL); W = cool(3650).max(); return D.develop(o[..., :3] + sky(c) * o[..., 4:5] * W * .5, 2.5, W, c.deg, 1.3), 'red supergiant'
+    c = Camera((0, -9, 1.2), fov=30, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); g = Giant(3600, .022, .60, .46, .040, 6.5, 2.4, .16, 1., 3.3, 21); o = run('giant', g, c, 5, COOL); W = cool(3600).max(); return D.develop(o[..., :3] + sky(c) * o[..., 4:5] * W * .5, 4.4, W, c.deg, 2.4, 1.2, wb=light(9000)), 'red supergiant'
 def v_rgb(z):
     c = Camera((0, -9, 1.2), fov=30, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); g = Giant(4300, .006, .16, .42, .008, 4., 3, .0, 1., 1.3, 5); o = run('giant', g, c, 5, COOL); W = cool(4300).max(); return D.develop(o[..., :3] + sky(c, 5) * o[..., 4:5] * W * .5, 3.6, W, c.deg, 1.4), 'red giant'
 
@@ -116,23 +124,23 @@ def fast(w):
 def v_ostar(z):
     R, g = fast(.55); c = Camera((-3, -22, 4.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(36000, .035, .010, .02, .85, 2.6, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', w, c, 6); W = light(36000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([1., .12, .28]) * 3.2 + o[..., 4:5] * np.array([.25, .45, 1.]) * 2.2); return D.develop(o3 + sky(c, 6) * o[..., 5:6] * W * .25, 5.2, W, c.deg, 1.6), 'O star'
 def v_be(z):
-    R, g = fast(.92); c = Camera((-2, -20, 5.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(17000, .004, .002, .0, .7, 0, 9, .32, 2.3, .8, 0, 1.1, R, g, 12); o = run('wind', w, c, 6); W = light(17000).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * .5 + sky(c, 7) * o[..., 5:6] * W * .3, 4.2, W, c.deg, 1.4), 'Be star'
+    R, g = fast(.92); c = Camera((-2, -20, 5.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(17000, .004, .002, .0, .7, 0, 9, .32, 2.3, .8, 0, 2.2, R, g, 12); o = run('wind', w, c, 6); W = light(17000).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.1 + sky(c, 7) * o[..., 5:6] * W * .3, 5.0, W, c.deg, 1.4), 'Be star'
 def v_wr(z):
-    c = Camera((-3, -46, 6), fov=36, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(90000, 1.1, .30, .5, 1.25, .8, 26, .22, 9.1, 1., 1, 0, Roche(), 1, 17); o = run('wind', w, c, 6); W = light(50000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([.35, .62, 1.]) * .9 + o[..., 4:5] * np.array([1., .42, .16]) * 1.1); return D.develop(o3 + sky(c, 8) * o[..., 5:6] * W * .1, 4.4, W, c.deg, 1.5), 'Wolf-Rayet'
+    c = Camera((-3, -46, 6), fov=36, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(90000, 1.1, .30, .5, 1.1, 1.6, 24, .22, 9.1, 1., 1, 0, Roche(), 1, 17); o = run('wind', w, c, 6); W = light(50000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([.40, .66, 1.]) * .22 + o[..., 4:5] * np.array([1., .32, .10]) * .34); return D.develop(o3 + sky(c, 8) * o[..., 5:6] * W * .07, 6.0, W, c.deg, 1.5), 'Wolf-Rayet'
 def v_agb(z):
-    c = Camera((-30, -190, 40), fov=36, w=int(1800 * z), h=int(1200 * z), ss=1); s = Shell(2600, 4.5, 62, 1.5, 6.5, 2., .5, 31); o = run('shell', s, c, 4, COOL); W = cool(2600).max(); return D.develop(o[..., :3] + sky(c, 9) * o[..., 3:4] * W * .02, 9.5, W, c.deg, 1.), 'AGB'
+    c = Camera((-20, -120, 25), fov=38, w=int(1800 * z), h=int(1200 * z), ss=1); s = Shell(2600, 4.5, 62, 2.2, 6.5, 2., .5, 31); o = run('shell', s, c, 4, COOL); W = cool(2600).max(); return D.develop(o[..., :3] + sky(c, 9) * o[..., 3:4] * W * .004, 12.0, W, c.deg, 1.), 'AGB'
 
 
-def pair_setup(t=0., q=3.6, T1=4700., T2=13500., r2=.115, rd=.30, **k):
+def pair_setup(t=0., q=3.6, T1=3900., T2=13500., r2=.105, rd=.27, **k):
     from shape import Roche as PR; from vary import stream
     r = PR(1 + q, q, 1.0, level=1.0); x = np.linspace(.05, .97, 4000); p = np.zeros((4000, 3)); p[:, 0] = x; v = r.pot(p); L1 = x[np.argmin(v)]; lev = v.min(); R = Roche(1 + q, q, 1, q / (1 + q), lev * (1 + 1e-4), L1 + .002)
     s = stream(q, n=1500, dt=.002); d = np.linalg.norm(s[:, :2] - [1, 0], axis=1); k_ = np.argmax(d < rd * .97) if (d < rd * .97).any() else np.argmin(d); s = s[:k_ + 1]; ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(s, axis=0), axis=1))]); u = np.linspace(0, ln[-1], 36); P = np.stack([np.interp(u, ln, s[:, 0]), np.interp(u, ln, s[:, 1]), u, u * 0], -1); path = arr(P)
     n = unit(np.random.default_rng(2).normal(size=(3000, 3))); g1 = np.mean([np.linalg.norm(r.grad(a * .27)) for a in n[:400]])
-    a = Pair2(R, T1, float(g1), T2, r2, rd, .10, 42., 120., t, .6, 36, path[1], 13); a.keep = path; return a
+    a = Pair2(R, T1, float(g1), T2, r2, rd, .10, 42., 120., t, .95, 36, path[1], 13); a.keep = path; return a
 
 
 def v_pair(z, t=0.):
-    P = pair_setup(t); c = Camera((-1.35, -3.0, 1.45), (.60, 0, -.03), fov=33, w=int(1800 * z), h=int(1125 * z), ss=2 if z > .5 else 1); o = run('pair', P, c, 5); W = light(4700).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, 1.7, W, c.deg, 1.3, wb=light(8500)), 'mass transfer'
+    P = pair_setup(t); c = Camera((1.75, -3.1, 1.35), (.56, -.03, -.03), fov=31, w=int(1800 * z), h=int(1125 * z), ss=2 if z > .5 else 1); o = run('pair', P, c, 5, COOL); W = cool(3900).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, .7, W, c.deg, 1.4, 1.1, wb=light(9000)), 'mass transfer'
 
 
 def rope(direction, axis, height, width=.55, legs=.16, twist=1.2, n=48, mass=6e8, front=1., core=1., seed=5, fat=.36):
@@ -153,13 +161,27 @@ def v_eclipse(z):
 def v_cme(z):
     R = rope(unit(np.array([.35, -1, .30])), (0, .35, 1), 5.6, width=.5, twist=1.5, mass=9e6, core=2.4, front=.8); L, c, o = eclipse(z, [R], dist=30, fov=26, rmax=11); x = (np.arange(c.w) + .5 - c.w / 2) * c.pix; y = (np.arange(c.h) + .5 - c.h / 2) * c.pix; rho = np.hypot(*np.meshgrid(x, y)) * 30; m = smoothstep(1.55, 1.75, rho)[..., None]; img = (o[..., :1] + o[..., 2:3]) * np.array([1., .985, .96]); return D.develop(img * m + sky(c, 15) * 4e-10 * m, 4.9, 6e-8, c.deg, .6), 'ejection'
 def v_flare(z):
-    s = CloseStar(1, 4570, seed=3); L0 = sun(); m, ax, sp = region(L0); f = [*m, L0.t - .55, .75 * sp, 1., 0, 0]; L = sun(flare=f); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), int(1800 * z), int(1200 * z), tilt=1.0, turn=.5, ss=1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 3.6, D.meter(x, .05), c.deg * .6))(composite(e, L.halpha(c))), 'flare'
+    s = CloseStar(1, 4570, seed=3); L0 = sun(); m, ax, sp = region(L0); f = [*m, L0.t - .55, .75 * sp, 1., 0, 0]; L = sun(flare=f); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), int(1800 * z), int(1200 * z), tilt=1.0, turn=.5, ss=2 if z > .5 else 1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 3.6, D.meter(x, .05), c.deg * .6))(composite(e, L.halpha(c))), 'flare'
 def mdwarf(t=0., flare=True):
     s = CloseStar(.2, 1200, period_days=.8, seed=5); L = Look(s, t_hours=t); m, ax, sp = region(L, 0); L.m, L.ax, L.sp = m, ax, sp; return L
 def v_mdwarf(z):
-    L = mdwarf(); v = unit(L.m * .75 + np.cross(L.m, L.ax) * .9 + L.ax * .2); c = Camera(v * 6.2, fov=28, w=int(1800 * z), h=int(1800 * z), ss=1); L.bake(near=v, n=60, nh=32, ng=70, ngh=24); p = L.photosphere(c); P = proms(L.star, 10, 3); h = L.halpha(c, P); e = L.euv(c, reach=2.2, fine=5); np.save('/dev/shm/m.npy', e); W = L.white.max(); img = p[..., :3] * .75 + W * h[..., :1] * np.array([1., .10, .20]) * 1.2 + composite(e) * W * .10; return D.develop(img + sky(c, 16) * (1 - h[..., 1:2]) * W * .3, 3.0, W, c.deg, 1.3), 'M dwarf'
+    L = mdwarf(); v = unit(L.m * .75 + np.cross(L.m, L.ax) * .9 + L.ax * .2); c = Camera(v * 6.2, fov=28, w=int(1800 * z), h=int(1800 * z), ss=1); L.bake(near=v, n=60, nh=32, ng=70, ngh=24); p = L.photosphere(c); P = proms(L.star, 10, 3); h = L.halpha(c, P); e = L.euv(c, reach=2.2, fine=5); np.save('/dev/shm/m.npy', e); W = L.white.max(); hue = cool(3300); hue = hue / (hue @ D.LUM); img = (p[..., :3] @ D.LUM)[..., None] * hue * .45 * (.3 + 4.2 * h[..., :1]) + W * h[..., :1] * np.array([1., .10, .20]) * 1.6 + (lambda x: x / D.meter(x, .05))(composite(e)) * W * .55; return D.develop(img + sky(c, 16) * (1 - h[..., 1:2]) * W * .3, 3.0, W, c.deg, 1.3), 'M dwarf'
+
+
+def clip(name, out, n=48, w=.4):
+    """Short films. The field and its baked lines are held for the few hours shown; every pattern on them moves with time."""
+    import os; d = f'{out}/{name}'; os.makedirs(d, exist_ok=True); W, H = int(1800 * w), int(1200 * w); W -= W % 2; H -= H % 2
+    if name == 'granules': L = sun(); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, W, H, tilt=.95); dt = .5 / n; f = lambda: D.develop(mono(L, L.photosphere(c, .16)), .9, L.white.max(), c.deg * .6, 1., 2.7, fill=True)
+    if name == 'prominence': L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); P = [prom(m, ax * .9 + np.cross(m, ax) * .45, .26, .085, .009, 77, .1)]; c = limb_view(m, ax, .8, .0, 20, W, H, ss=1); dt = .8 / n; f = lambda: D.develop(L.halpha(c, P)[..., :1] * RED, 3.3, .17, c.deg * .5, 1.3, 1.45)
+    if name == 'flare':
+        L0 = sun(); m, ax, sp = region(L0); L = sun(flare=[*m, L0.t, .75 * sp, 1., 0, 0]); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), W, H, tilt=1.0, turn=.5, ss=1); dt = 2.4 / n; L.c.t = L0.t + .5; ref = D.meter(composite(L.euv(c, fine=5)), .05); L.c.t = L0.t; f = lambda: D.develop(composite(L.euv(c, fine=5)), 3.0, ref, c.deg * .6)
+    t0 = L.c.t
+    for i in range(n): L.c.t = t0 + i * dt; D.save(f'{d}/{i:03d}.png', f())
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '16', '-i', f'{d}/%03d.png', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', f'{out}/clip-{name}.mp4'], check=True)
 
 
 if __name__ == '__main__':
     out = sys.argv[1]; z = float(sys.argv[2]); names = sys.argv[3:] or [k[2:] for k in list(globals()) if k.startswith('v_')]
+    LIB.quality(f32(float(os.environ.get('LOOK_Q', 1))))
+    if names[0].startswith('clip-'): clip(names[0][5:], out, w=z); sys.exit()
     for n in names: t = time.time(); im, note = globals()['v_' + n](z); D.save(f'{out}/{n}.png', im); np.savez(f'/dev/shm/{n}.npz', **D.LAST); print(n, im.shape, f'{time.time() - t:.0f} s', flush=True)

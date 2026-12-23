@@ -29,7 +29,7 @@ class Donor(LK.CloseStar):
     shows a high-latitude spot, but also spots at most latitudes and a chain reaching down to the inner point, 18-25 % of the hemisphere in all.
     So: the parent's own groups, thinned; smaller groups from a slower twin at lower latitudes; and a chain on the side that faces the accretor."""
 
-    def __init__(self, *a, chain=9, low=26, **k): super().__init__(*a, **k); slow = dict(k, period_days=9., seed=k["seed"] + 71); _, self.chain, self.low = a, chain, low; self._donor_twin = LK.CloseStar(*a, **slow); self._donor_now = {}
+    def __init__(self, *a, chain=7, low=64, **k): super().__init__(*a, **k); slow = dict(k, period_days=9., seed=k["seed"] + 71); _, self.chain, self.low = a, chain, low; self._donor_twin = LK.CloseStar(*a, **slow); self._donor_now = {}
 
     def at(self, t_days):
         import copy
@@ -41,19 +41,21 @@ class Donor(LK.CloseStar):
             for k in ('plus', 'minus'):
                 v = R @ getattr(p, k); r = np.linalg.norm(v); u = v / r; u = LK.unit(to + (u - to * (u @ to)) * size); setattr(q, k, u * (1 - (1 - r) * size))
             q.q = p.q * size**2; q.area = p.area * size**2; q.uid = uid; out.append(q)
-        for i, p in enumerate(own[::2]): m = LK.unit(p.plus + p.minus); put(p, m, .80, int(p.uid))
+        for i, p in enumerate(own):      # the high-latitude spot seen in the maps is taken as a cluster of ordinary groups, not one sheet
+            m = LK.unit(p.plus + p.minus)
+            for j in range(2): put(p, m + g.normal(0, .16, 3), .34 * g.lognormal(-.15, .6), int(p.uid) + 100000 * j, g.normal(0, .6))
         src = sorted(self._donor_twin.at(t_days)['pairs'], key=lambda p: -p.q) or own
-        for i in range(self.low if src else 0): p = src[i % len(src)]; lat = np.clip(g.normal(0, .55), -1.1, 1.1); lon = g.uniform(-np.pi, np.pi); put(p, [np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], np.sqrt(max(p.q, 1e-3)**-1 * 9 * g.lognormal(0, .9)) , 5000 + i, g.normal(0, .3))
-        for i in range(self.chain if src else 0): p = src[(i + 5) % len(src)]; lat = 1.15 * (1 - i / self.chain) + g.normal(0, .06); lon = np.pi + .55 * np.sin(2.2 * lat) + g.normal(0, .12); put(p, [np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], np.sqrt(max(p.q, 1e-3)**-1 * 8 * g.lognormal(0, .5)), 6000 + i, g.normal(0, .5))
+        for i in range(self.low if src else 0): p = src[i % len(src)]; lat = np.clip(g.normal(0, .55), -1.1, 1.1); lon = g.uniform(-np.pi, np.pi); put(p, [np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], np.sqrt(max(p.q, 1e-3)**-1 * 1.15 * g.lognormal(0, 1.4)) , 5000 + i, g.normal(0, .3))
+        for i in range(self.chain if src else 0): p = src[(i + 5) % len(src)]; lat = 1.15 * (1 - i / self.chain) + g.normal(0, .06); lon = np.pi + .55 * np.sin(2.2 * lat) + g.normal(0, .12); put(p, [np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)], np.sqrt(max(p.q, 1e-3)**-1 * 2.2 * g.lognormal(0, .8)), 6000 + i, g.normal(0, .5))
         now['pairs'] = out; self._donor_now[t_days] = now; return now
 
 
 class System:
     """m1, m2 in solar masses, P in hours, mdot in g/s through the disc, lx in erg/s of central X-rays. Every other number is a field of `Sys`."""
 
-    def __init__(self, m1, m2, p_hr, mdot, lx=0., kind='wd', t2=None, rdisc=1., t=0., albedo=.5, mdot_tr=None, flat=None, seed=1, rin=None, spot=None, star_seed=5, star_age=1500., star_period=None, disc=True, **k):
-        self.a = a = B.separation(m1, m2, p_hr); q = m2 / m1; self.q, self.kind, self.lx, self.seed = q, kind, lx, seed; P = self.P = CSys()
-        d = dict(hr=.035, tau=30., tex=.55, heat=.12, shock=.8, bulge=.9, spray=5., warp=0., warp_ph=.6, wind=0., st_w=.0085, st_tau=.9, over=.15, Twd=16000., dtex=1., levels=2, line=.12, mag=0., mag_w=.10, mag_a=.032, mag_T=12500., mag_s=.35, mag_x=0., mag_y=0., mag_z=1., mag_i0=0., mag_i1=1., step_k=1., shutter=0., prom=0., bh=1. if kind == 'bh' else 0., gm=float(1 / np.sqrt(1 + q))); d.update(k)
+    def __init__(self, m1, m2, p_hr, mdot, lx=0., kind='wd', t2=None, rdisc=1., t=0., albedo=.5, mdot_tr=None, flat=None, seed=1, rin=None, spot=None, star_seed=5, star_age=1500., star_period=None, disc=True, layer=0., **k):
+        self.layer = layer; self.a = a = B.separation(m1, m2, p_hr); q = m2 / m1; self.q, self.kind, self.lx, self.seed = q, kind, lx, seed; P = self.P = CSys()
+        d = dict(hr=.035, tau=30., tex=.55, heat=.12, shock=.8, bulge=.9, spray=5., warp=0., warp_ph=.6, wind=0., st_w=.0085, st_tau=.9, over=.15, Twd=16000., dtex=1., levels=2, line=.12, mag=0., mag_w=.10, mag_a=.032, mag_T=12500., mag_s=.35, mag_x=0., mag_y=0., mag_z=1., mag_i0=0., mag_i1=1., step_k=1., soft=0., wave=0., shutter=0., prom=0., bh=1. if kind == 'bh' else 0., gm=float(1 / np.sqrt(1 + q))); d.update(k)
         xl = B.l1(q); rd = rdisc * B.tidal_radius(q); path = B.stream(q, .05 * rd); r = np.hypot(path[:, 0], path[:, 1]); far = np.argmax(np.diff(r) > 0) if (np.diff(r) > 0).any() else len(r); path, r = path[:far], r[:far]; i = np.argmax(r < 1.0 * rd)
         sp = np.hypot(path[:, 2], path[:, 3]); ds = np.hypot(*np.diff(path[:, :2], axis=0).T); tf = np.concatenate([[0], np.cumsum(ds / np.maximum(.5 * (sp[1:] + sp[:-1]), .30))])      # flight time, with a floor on the speed: near the inner point the gas crawls and beads would be squeezed to nothing
         L = np.concatenate([[0], np.cumsum(ds)])
@@ -73,7 +75,7 @@ class System:
         mt = mdot if mdot_tr is None else mdot_tr; self.spot = U.G * U.MSUN * m1 * mt / (2 * rd * a); ts = spot or np.clip((self.spot / (U.SIGMA * 2 * (.30 * rd * a) * (.10 * rd * a)))**.25, 6500, 22000); d.update(spot_T=ts); d.setdefault('st_T', min(max(.52 * ts, 4300), 9000))
         lv = np.stack([[light(EYE, T)[c] for T in self.Tr] for c in range(3)], 1) * out[:, None]; d.update({'wL%d' % c: float(np.pi * np.trapezoid(lv[::-1, c] * 2 * np.pi * (rc[::-1] / a), rc[::-1] / a)) for c in range(3)})
         self.t2 = d['t2'] = t2 or T_MS(m2); g = [B.gradient(self._lobe_points(xl, d['pot0'], q), q)]; d['grav'] = float(np.linalg.norm(g[0], axis=-1).mean()); self.set(**d); self.m2, self.p_hr = m2, p_hr
-        s = (Donor if self.t2 < 6900 else LK.CloseStar)(min(m2, 3.), star_age, period_days=(star_period or p_hr / 24), seed=star_seed, teff=float(self.t2)); self.rs = rs = .5 * (1 - xl) * 1.5; self.look = LK.Look(s, t_hours=0., mm=rs * a / 1e8); self.star = s
+        s = (Donor if self.t2 < 6900 else LK.CloseStar)(min(m2, 3.), star_age, period_days=(star_period or p_hr / 24), seed=star_seed, teff=float(self.t2)); self.rs = rs = .5 * (1 - xl) * 1.5; self.look = LK.Look(s, t_hours=0., mm=rs * a / 1e8); self.star = s; self.look.c.tp = s.t0 - .22 * (s.t0 - s.t_umbra)      # a penumbra lies nearer the quiet surface than the umbra (Sun: 5770, 5400, 4000 K)
         self._heat(albedo)
 
     def _lobe_points(self, xl, p0, q, nv=64):
@@ -89,7 +91,7 @@ class System:
         from scipy.ndimage import gaussian_filter
         q, a = self.q, self.a; p = self._lobe_points(self.P.xl1, self.P.pot0, q, 128); src = np.array([[x * .10, y * .10, z] for x, y in ((0, 0), (.5, .3), (-.4, .5), (.1, -.6)) for z in np.array([-1.5, -.8, -.3, .3, .8, 1.5]) * self.P.hr], np.float32); s = np.zeros(p.shape[0] * p.shape[1], np.float32); pf = arr(p.reshape(-1, 3))
         LIB.shadow(ct.byref(self.P), len(s), pf[1], len(src), arr(src)[1], s.ctypes.data_as(fp)); s = np.minimum(2 * s.reshape(p.shape[:2]), 1); self.share = s; g = B.gradient(p, q); gn = np.linalg.norm(g, axis=-1); r = np.linalg.norm(p, axis=-1); mu = np.maximum(-(p * g).sum(-1) / r / gn, 0); r_acc = r      # a flat disc shines as the cosine from its axis: little along its own plane; .3 for the hot inner edge
-        uv = 2 * np.trapezoid(self.lit_r[::-1] * U.SIGMA * self.Tr0[::-1]**4 * 2 * np.pi * self.r_cm[::-1], self.r_cm[::-1]) if self.kind == 'wd' else 0.; self.lum = self.lx + uv; fx = (1 - albedo) * (self.lx + uv * (2 * np.abs(p[..., 2]) / r_acc + .3)) * mu * s / (4 * np.pi * (r * a)**2)
+        uv = 2 * np.trapezoid(self.lit_r[::-1] * U.SIGMA * self.Tr0[::-1]**4 * 2 * np.pi * self.r_cm[::-1], self.r_cm[::-1]) * (1 + self.layer) if self.kind == 'wd' else 0.; self.lum = self.lx + uv; fx = (1 - albedo) * (self.lx + uv * (2 * np.abs(p[..., 2]) / r_acc + .3)) * mu * s / (4 * np.pi * (r * a)**2)
         # Surface flows carry part of the heat over the edge of the lit side; the reach grows as the lit gas gets hotter than the star (a named guess: a tenth of the radius).
         b = lambda f, k: gaussian_filter(f, k, mode=('nearest', 'wrap')); self.heat = (.80 * b(fx, 2.5) + .14 * b(fx, 8) + .06 * b(fx, 22)) / U.SIGMA
 

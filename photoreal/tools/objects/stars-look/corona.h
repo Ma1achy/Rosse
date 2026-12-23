@@ -21,14 +21,16 @@ static f32 prom_density(const Star &S, const Prom &P, V p, f32 px, f32 &shade) {
     auto threads = [&](u32 sd) { V a = v3(q.x / tw, q.y / (2.2f * tw), (q.z + fall) / (13 * tw)); f32 lean = noise(v3(q.x / 14, 0, q.z / 11), s + 7); a.x += lean * 2.6f; return .75f * noise(a, sd + 11) + .6f * noise(a * v3(.37f, .5f, .55f), sd + 12) + .6f * noise(a * v3(.13f, .4f, .3f), sd + 13); };
     f32 n = threads(s); f32 fine = noise(v3(q.x / (tw * .5f), q.y / tw, q.z / (tw * 3)), s + 14); f32 d = expf(1.75f * n + .3f * fine - 1.35f); shade = zz; return env * d;
 }
-// Spicules and fibrils standing in the low shell. Threads start at the network, lean with the canopy field and thin out with height.
+// Spicules: separate jets on a jittered lattice of feet, about one per square megametre. Heights are exponential, so the grass thins
+// upward and single blades show at the top even though a tangent ray crosses 150 Mm of it. Each lives 7 minutes; bushes share a lean.
 static f32 spicule_density(const Star &S, V p, f32 px, V lean) {
-    f32 h = (len(p) - 1) * S.mm; if (h < 0 || h > 14) return 0; V n = unit(p);
-    f32 k = h / S.mm; V foot = unit(n - lean * (k * (.55f + .05f * h))); f32 w = max(.26f, .7f * px * S.mm) / S.mm;
-    f32 web = sat(.5f + .5f * noise(foot * (1.6f / S.super_), S.seed + 52)); f32 bush = .5f * noise(foot * (1 / (.0032f * 696 / S.mm)), S.seed + 53);
-    f32 top = 3.6f + 5.0f * web + 2.2f * bush; f32 base = expf(-sq(h / 1.3f)) * .9f; f32 tm = S.t;
-    f32 v = slots(tm, .14f, S.seed + 51, [&](u32 s) { return noise(foot * (1 / w), s) + .5f * noise(foot * (.41f / w), s + 3); }); f32 rise = slots(tm, .14f, S.seed + 57, [&](u32 s) { return noise(foot * (.6f / w), s); });
-    f32 t = smooth(1.0f, 1.9f, v) * 3.2f; f32 ht = top * (.75f + .45f * rise); return base + 1.15f * t * smooth(ht, .35f * ht, h) * expf(-h / 6.5f);
+    f32 mm = S.mm, k = S.spic, h = (len(p) - 1) * mm / k; if (h < 0 || h > 14) return 0; V n = unit(p); V q = n * (mm / k);
+    V tilt = noise3(q * .22f, S.seed + 51) * .20f + lean * .22f; tilt = tilt - n * dot(tilt, n); V foot = q - tilt * h; f32 web = .55f + .75f * sat(.5f + .5f * noise(foot * .045f, S.seed + 52));
+    f32 w = max(.13f, .55f * px * mm / k), o = .9f * expf(-sq(h / 1.5f)); if (h < .3f) return o; int X = (int)floorf(foot.x - .5f), Y = (int)floorf(foot.y - .5f), Z = (int)floorf(foot.z - .5f);
+    for (int m = 0; m < 8; m++) { int a = X + (m & 1), b = Y + ((m >> 1) & 1), c = Z + (m >> 2); u32 h0 = hash(a, b, c, S.seed + 55); f32 u = S.t / .117f + h01(h0), g = floorf(u), f = u - g; u32 h1 = hash(a, b, c, S.seed + 56 + (u32)((int)g) * 977u);
+        f32 top = (1.2f - 1.9f * logf(max(h01(h1), 1e-4f))) * web * 4 * f * (1 - f); if (h > top) continue; u32 h2 = h1 * 0x9e3779b1u ^ (h1 >> 13); V s = v3(a + h01(h2), b + h01(h2 * 0x2c1b3c6du), c + h01(h2 * 0x297a2d39u)); V d = foot - s; d = d - n * dot(d, n); V e = v3(h01(h2 * 0x8da6b343u) - .5f, h01(h2 * 0xd8163841u) - .5f, h01(h2 * 0xcb1ab31fu) - .5f); d = d - e * (h * .16f);
+        f32 r2 = dot(d, d) / (w * w); if (r2 < 6) o += 5.f * expf(-r2) * smooth(top, .6f * top, h) * (.13f / w); }
+    return o;
 }
 struct Hot { f32 em, T, hp; V foot; f32 fb; Line l; bool live; };
 // State of the gas on one field line: heating follows the foot's field over the length; pressure and temperature by the loop scaling law.
@@ -44,7 +46,7 @@ static bool box_coord(const Box &B, V p, f32 &a, f32 &b, f32 &c) {
     f32 z = dot(p, B.k); if (z <= .05f) return false; a = dot(p, B.e) / z / B.half; b = dot(p, B.f) / z / B.half; f32 h = len(p) - 1; if (fabsf(a) >= .999f || fabsf(b) >= .999f || h >= B.top) return false;
     a = (a * .5f + .5f) * (B.n - 1); b = (b * .5f + .5f) * (B.n - 1); c = sqrtf(max(h, 0.f) / B.top) * (B.nh - 1); return true;
 }
-static Hot loop_state(const Star &S, V p) {
+static Hot loop_state(const Star &S, V p) { TALLY(nL);
     for (const Box &B : boxes) {
         f32 a, b, c; if (!box_coord(B, p, a, b, c)) continue; int i = min((int)a, B.n - 2), j = min((int)b, B.n - 2), k = min((int)c, B.nh - 2); f32 x = a - i, y = b - j, z = c - k; f32 o[10] = {0}, near_ = -1; const f32 *q0 = 0; f32 spread = 0; bool mixd = false; const f32 *q[8]; f32 w[8];
         for (int m = 0; m < 8; m++) { q[m] = &B.v[10 * (((size_t)(k + (m >> 2)) * B.n + j + ((m >> 1) & 1)) * B.n + i + (m & 1))]; w[m] = ((m & 1) ? x : 1 - x) * ((m & 2) ? y : 1 - y) * ((m & 4) ? z : 1 - z); if (w[m] > near_) near_ = w[m], q0 = q[m]; }
@@ -61,7 +63,7 @@ static void hot_gas(const Star &S, const Hot &H, f32 h, f32 px, f32 along, f32 *
     f32 ar = smooth(12, 160, b) * mix(.15f, 1.f, spot);
     f32 w = max(w0, .45f * px);
     auto strands = [&](u32 s) { V q = f * (1 / w); return .55f * noise(q, s) + .75f * noise(q * .42f, s + 1) + .75f * noise(q * .15f, s + 2); };
-    f32 sv = slots(S.t, .9f, S.seed + 71, strands), tv = slots(S.t, 1.6f, S.seed + 75, [&](u32 s) { V q = f * (1 / w); return .8f * noise(q * .8f, s) + .6f * noise(q * .2f, s + 1); });
+    bool idle = Q < 1 && ar < .02f && !H.l.open; f32 sv = idle ? .6f * noise(f * (.3f / w), S.seed + 71) : slots(S.t, .9f, S.seed + 71, strands), tv = idle ? 0 : slots(S.t, 1.6f, S.seed + 75, [&](u32 s) { V q = f * (1 / w); return .8f * noise(q * .8f, s) + .6f * noise(q * .2f, s + 1); });
     f32 act = expf(1.35f * sv - .85f); f32 half = .5f * L * S.mm * 1e8f;
     if (!H.l.open) {
         f32 F = 1.25e7f * S.heat * powf(b / 300, .9f) * powf(.09f / max(L, .02f), .65f) * act; F *= ar; F += 2.2e5f * powf(S.heat, .5f) * (.6f + .8f * smooth(4, 40, b)) * expf(.5f * sv);
@@ -71,10 +73,10 @@ static void hot_gas(const Star &S, const Hot &H, f32 h, f32 px, f32 along, f32 *
         f32 foot = expf(-sq((h * mm - 2.2f) / 1.6f)) * smooth(1.6e6f, 3e6f, T);                                                 // moss: the thin cool feet of hot loops, spongy
         if (foot > .01f) { f32 sp = smooth(-.5f, 1.1f, noise(f * (mm / 1.6f), S.seed + 79)); respond(7.5e5f, em * foot * 1.3f * sp, o); respond(1.2e6f, em * foot * .6f * sp, o); }
         // Rain: some strands cool all the way and drop beads along the line.
-        f32 wet = smooth(.75f, 1.5f, tv + .3f) * smooth(.05f, .14f, L) * ar; if (wet > 0) { f32 x = (H.l.s * mm + S.t * 260) / 3.2f; f32 bead = smooth(.4f, 1.6f, noise(v3(x, f.x / w * .7f, f.y / w * .7f + f.z / w * .7f), S.seed + 81)); o[B304] += 26 * wet * bead * act; o[BHA] += .9f * wet * bead; }
+        f32 wet = smooth(.75f, 1.5f, tv + .3f) * smooth(.05f, .14f, L) * smooth(.75f, .4f, L) * ar; if (wet > 0) { f32 x = (H.l.s * mm + S.t * 260) / 3.2f; f32 bead = smooth(.4f, 1.6f, noise(v3(x, f.x / w * .7f, f.y / w * .7f + f.z / w * .7f), S.seed + 81)); o[B304] += 6 * wet * bead * act; o[BHA] += .9f * wet * bead; }
     } else {
         f32 pl = fbm(f * (mm / 9.f), S.seed + 83, 3), ray = noise(f * (mm / 2.6f), S.seed + 84); f32 em = .014f * expf(1.1f * pl + .5f * ray) * expf(-2 * h * mm / 42.f); respond(8.5e5f, em, o);
-        f32 fan = smooth(25, 260, b) * spot; f32 em2 = 26 * powf(S.heat, .6f) * fan * expf(1.5f * sv - .9f) * expf(-2 * h * mm / (34.f)); respond(7.2e5f * expf(.12f * tv), em2, o);          // cool fans at region edges
+        f32 fan = smooth(25, 260, b) * spot; f32 em2 = 26 * powf(S.heat, .25f) * fan * expf(1.5f * sv - .9f) * expf(-2 * h * mm / (34.f)); respond(7.2e5f * expf(.12f * tv), em2, o);          // cool fans at region edges
     }
 }
 // Flare: the lines that reconnect at time tr(L) have length L. Feet of lines reconnecting now are the ribbons; lines done earlier

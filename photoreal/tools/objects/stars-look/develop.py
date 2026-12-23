@@ -24,7 +24,7 @@ def glare(img, deg, strength=1., pad=.5, veil=.012):
 
 
 # Dye layers overlap: strong red light also reaches the green layer, then the blue one. Rows sum to 1, so grey stays grey.
-MIX = np.array([[.90, .08, .02], [.075, .86, .065], [.030, .095, .875]]); UN = np.linalg.inv(MIX * .6 + np.eye(3) * .4)
+MIX = np.array([[.90, .08, .02], [.075, .86, .065], [.030, .095, .875]]); UN = np.linalg.inv(MIX * 1.15 - np.eye(3) * .15)              # the couplers in the film put the colour back, a little more than fully
 
 
 def film(x, contrast=1.):
@@ -42,11 +42,14 @@ def meter(img, share):
 LAST = {}
 
 
-def develop(img, stops, white, deg, strength=1., contrast=1., wb=None):
+def develop(img, stops, white, deg, strength=1., contrast=1., wb=None, fill=False):
     """img: linear light. white: the light level called 1. stops: how many stops above mid grey that level is printed.
-    wb: linear RGB of the light that should print neutral (the camera's white balance); None is daylight, 6500 K."""
+    fill: the scene goes on past the frame, so glare also arrives from outside. wb: linear RGB of the light that should print neutral (the camera's white balance); None is daylight, 6500 K."""
     if wb is not None: wb = np.asarray(wb, float); img = img / (wb / (wb @ LUM))
-    LAST.update(img=np.asarray(img, np.float32), white=white, deg=deg); x = img / white * .18 * 2.0**stops; return film(glare(x.astype(np.float64), deg, strength) if strength else x, contrast)
+    LAST.update(img=np.asarray(img, np.float32), white=white, deg=deg); x = img / white * .18 * 2.0**stops; 
+    if fill: p = max(x.shape[:2]) // 5; x = glare(np.pad(x.astype(np.float64), ((p, p), (p, p), (0, 0)), 'reflect'), deg, strength)[p:-p, p:-p]
+    elif strength: x = glare(x.astype(np.float64), deg, strength)
+    return film(x, contrast)
 
 
 def save(path, rgb, note=None):
