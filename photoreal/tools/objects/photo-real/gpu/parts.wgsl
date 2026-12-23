@@ -30,15 +30,15 @@ fn gap(e: f32, w: f32, fp: f32) -> f32 { let q = max(w, 0.6 * fp); let t = e / q
 fn face(s: f32, z: f32, fp0: f32, dip: f32, sd: u32) -> Face {
   let fp = fp0 * knob.e; let y = z + dip * s + 3.0 * gn(vec3f(s / 260.0, z / 500.0, 1.5), sd + 1u) + 0.25 * gn(vec3f(s / 9.0, z / 14.0, 0.5), sd + 2u); var b = beds[find(y)];
   if (bit(b.id, 31u) < 0.22 && gn(vec3f(s / (30.0 * max(b.thick, 0.5)), bit(b.id, 32u) * 60.0, 0.5), sd + 41u) > 0.05) { b = beds[find(max(b.z - 0.01, beds[0].z))]; }
-  let u = units[b.unit]; let up = min((y - b.z) / b.thick, 1.0); let h = b.id; var f = Face(0.0, 0.0, 0.0, h, u.kind, u.hard, up);
+  let u = units[b.unit]; let up = min((y - b.z) / b.thick, 1.0); let h = b.id; var f = Face(0.0, 0.0, 0.0, select(h, hash(i32(b.unit), 1, 1, sd), u.kind == 2u), u.kind, u.hard, up);
   let scar = fbm(vec3f(s / 38.0, z / 26.0, 4.5), 0.55, 0.1, sd + 3u); let wear = fbm(vec3f(s / 14.0, z / 6.0, 9.5), 0.6, 0.15, sd + 4u);
   let w1 = 17.0; let r1 = row((s + 0.10 * z + 1.6 * gn(vec3f(s / 21.0, z / 17.0, 2.5), sd + 5u)) / w1, 0.8, sd + 6u); let w2 = 5.3; let r2 = row((s - 0.17 * z + 0.8 * gn(vec3f(s / 8.0, z / 9.0, 3.5), sd + 7u)) / w2, 0.85, sd + 8u);
   let g1 = hash(i32(r1.x), i32(b.unit), 1, sd + 9u); let g2 = hash(i32(r2.x), i32(b.unit) * 3, 2, sd + 9u); let big = u.hard;
   f.out += big * (1.9 * bell(g1, 1u) + 0.75 * bell(g2, 1u)) + big * ((r1.y - r1.z) * 0.5 * w1 * 0.10 * bell(g1, 2u) + (r2.y - r2.z) * 0.5 * w2 * 0.10 * bell(g2, 2u));
   let a1 = 0.10 + 0.5 * pow(bit(hash(i32(r1.x), 3, 3, sd), 1u), 3.0); let a2 = 0.05 + 0.18 * pow(bit(hash(i32(r2.x), 4, 3, sd), 1u), 3.0); let j1 = gap(min(r1.y, r1.z) * w1, a1, fp) * big; let j2 = gap(min(r2.y, r2.z) * w2, a2, fp) * big; f.out += 4.2 * a1 * j1 + 3.0 * a2 * j2;
-  let t = min(b.thick, 2.2); f.out += t * 0.20 * bell(h, 1u) * (0.5 + u.hard) + 0.12 * t * gn(vec3f(s / 11.0, bit(h, 4u) * 90.0, 0.5), sd + 10u);
+  let t = min(b.thick, 2.2); f.out += t * 0.30 * bell(h, 1u) * (0.5 + u.hard) + 0.12 * t * gn(vec3f(s / 11.0, bit(h, 4u) * 90.0, 0.5), sd + 10u);
   let w = max(b.thick * (0.7 + 1.1 * bit(h, 5u)), 0.22);
-  if (w > 1.5 * fp) { let r = row((s + 0.12 * (y - b.z) * bell(h, 6u)) / w + 31.0 * bit(h, 7u), 0.75, h); let q = hash(i32(r.x), 0, 7, h); let lost = 0.10 + 0.55 * sm(0.05, 0.55, scar) + 0.18 * clamp(wear, 0.0, 1.0); let gone = select(0.0, 1.0, bit(q, 1u) < lost); f.out += t * (0.10 * bell(q, 2u) + gone * (0.18 + 0.55 * bit(q, 3u))); f.fresh = gone * (0.3 + 0.7 * bit(q, 4u)) * sm(-0.1, 0.5, scar);
+  if (w > 1.5 * fp) { let r = row((s + 0.12 * (y - b.z) * bell(h, 6u)) / w + 31.0 * bit(h, 7u), 0.75, h); let q = hash(i32(r.x), 0, 7, h); let lost = 0.10 + 0.55 * sm(0.05, 0.55, scar) + 0.18 * clamp(wear, 0.0, 1.0); let gone = select(0.0, 1.0, bit(q, 1u) < lost); f.out += t * (0.10 * bell(q, 2u) + gone * (0.25 + 0.85 * bit(q, 3u))); f.fresh = gone * (0.3 + 0.7 * bit(q, 4u)) * sm(-0.1, 0.5, scar);
     f.out += (r.y - r.z) * 0.5 * w * 0.16 * bell(q, 5u) + (up - 0.5) * t * 0.14 * bell(q, 6u); let e = min(r.y, r.z) * w; let a = 0.015 + 0.05 * pow(bit(q, 7u), 2.0); let j = gap(e, a, fp); f.out += 2.6 * a * j; f.crack = j; let c = min(e, min(up, 1.0 - up) * b.thick); let rr = 0.05 + 0.10 * bit(q, 8u); if (c < rr) { let v = 1.0 - c / rr; f.out += 0.55 * rr * v * v; } }
   let e = min(up, 1.0 - up) * b.thick; let ih = hash(i32(select(b.z + b.thick, b.z, up < 0.5) * 50.0), 0, 9, sd); let a = 0.012 + 0.09 * pow(bit(ih, 1u), 3.0) * (0.4 + min(b.thick, 1.0)); let j = gap(e, a, fp) * sm(-0.6, 0.2, gn(vec3f(s / 5.0, bit(ih, 2u) * 70.0, 0.5), sd + 11u) + 0.35); f.out += 3.2 * a * j; f.crack = max(max(f.crack, j), max(0.8 * j1, 0.6 * j2));
   let k = 0.4 + 0.6 * u.hard; var ls = array<vec2f, 4>(vec2f(9.0, 1.5), vec2f(3.4, 0.62), vec2f(1.3, 0.26), vec2f(0.5, 0.11)); for (var i = 0; i < 4; i++) { let l = ls[i]; if (l.x > 2.5 * fp) { f.out += k * l.y * sm(2.5, 5.0, l.x / fp) * facet(vec3f(s / l.x, z / (l.x * 0.8), l.x), 1.1, sd + 14u + u32(l.x * 10.0)); } }
@@ -49,6 +49,13 @@ fn carbonate(p: vec3f, lived: vec4f, more: vec2f, kind: u32, bed: u32, fp0: f32,
 fn bank(d: f32, side: f32, tall: f32, lobe: f32) -> vec2f { let q = 0.6 + 0.4 * lobe; let t = max(d - 0.75, 0.0) / 0.42; let f = exp(-t * t); return vec2f(tall * (0.20 - 0.13 * side) * q * f, clamp(f * (0.7 - 0.4 * side) * q, 0.0, 1.0)); }
 /// Share of light let through by a straight stretch t from height h0 (above the sea), climbing `up` a metre: closed form for each layer of the air.
 fn thru(h0: f32, up: f32, t: f32, mie: vec3f, hm: f32) -> vec3f { var col = vec2f(0.0); let hs = vec2f(8000.0, hm); for (var i = 0; i < 2; i++) { let a = exp(-h0 / hs[i]); let k = up / hs[i]; col[i] = select(a * (1.0 - exp(-k * t)) / k, a * t, abs(k * t) < 1e-3); } return exp(-(vec3f(5.802e-6, 13.558e-6, 33.1e-6) * col.x + mie * 1.087 * col.y)); }
+/// Light the air adds between the eye and a point, for one or a few places on the way. `pass`: passage of the sun to height y; `even`: later scattering there (two small tables, read outside);
+/// lit: share of the sun seen from that place, from the shadow test. mu: cosine between the view and the sun.
+fn between(h0: f32, up: f32, t: f32, x: f32, mu: f32, star: vec3f, passed: vec3f, even: vec3f, lit: f32, mie: vec3f, hm: f32) -> vec3f { let y = max(h0 + up * x, 0.0); let r = vec3f(5.802e-6, 13.558e-6, 33.1e-6) * exp(-y / 8000.0); let m = mie * exp(-y / hm); let g = 0.76; let pr = 0.0596831 * (1.0 + mu * mu); let pm = 0.1193662 * (1.0 - g * g) / (2.0 + g * g) * (1.0 + mu * mu) / pow(max(1.0 + g * g - 2.0 * g * mu, 1e-4), 1.5); return star * ((r * pr + m * pm) * passed * lit + (r + m) * even) * thru(h0, up, x, mie, hm) * t; }
+/// Where the stored sky (512 x 256, finer toward the level) is read for a direction: texture coordinates 0..1.
+fn sky_uv(d: vec3f) -> vec2f { return vec2f(fract(atan2(d.y, d.x) / 6.2831853 + 1.0), sqrt(asin(min(abs(d.z), 1.0)) / 1.5707964) * sign(d.z) * 0.5 + 0.5); }
+/// Loose pieces too small to draw. Twin of noise::grain.
+fn grain(p: vec3f, big: f32, fp: f32, s: u32) -> f32 { return 0.62 * fbm(p / big, 0.90, 0.6 * fp / big, s); }
 /// The camera's curve: grey .18 stays, contrast 1.45, long shoulder. Twin of camera.curve.
 fn film(x: vec3f) -> vec3f { let w = 5.5; let k = 0.82; let t = 0.18 * pow(max(x, vec3f(1e-7)) / 0.18, vec3f(1.45)); return clamp(t * (1.0 + t / (w * w)) / (k + t) * ((k + 0.18) / (1.0 + 0.18 / (w * w))), vec3f(0.0), vec3f(1.0)); }
 
@@ -56,5 +63,5 @@ fn film(x: vec3f) -> vec3f { let w = 5.5; let k = 0.82; let t = 0.18 * pow(max(x
   case 0u: { let f = face(q.x, q.y, q.z, 0.13, 11u); answer[id.x] = vec4f(f.out, f.fresh, f.crack, bit(f.bed, 1u)); }
   case 1u: { answer[id.x] = vec4f(gn(vec3f(q.xyz) * 1.7, 5u), fbm(q.xyz * 0.3, 0.6, 0.02, 6u), facet(q.xyz * 0.4, 1.1, 7u), 0.0); }
   case 2u: { answer[id.x] = vec4f(carbonate(q.xyz, vec4f(0.3, 0.1, 0.2, 0.1), vec2f(0.5, 0.12), 0u, 12345u, 0.05, 81u), 0.0); }
-  case 3u: { answer[id.x] = vec4f(thru(1900.0, q.y * 0.001, abs(q.x) * 20.0, vec3f(5e-5), 1300.0), 0.0); }
+  case 3u: { answer[id.x] = vec4f(thru(1900.0, 0.12, q.x * 20.0, vec3f(5e-5), 1300.0), grain(q.xyz, 1.6, 0.05, 75u) + 0.0 * (sky_uv(vec3f(0.6, 0.0, 0.8)).x + between(1900.0, 0.1, 10.0, 5.0, 0.5, vec3f(1.0), vec3f(1.0), vec3f(0.1), 1.0, vec3f(5e-5), 1300.0).x)); }
   default: { answer[id.x] = vec4f(film(abs(q.xyz) * 0.004), 0.0); } } }

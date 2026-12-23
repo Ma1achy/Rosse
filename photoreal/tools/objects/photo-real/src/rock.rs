@@ -22,7 +22,7 @@ impl Strata {
 impl Strata {
     /// Form of the rock face at s along and z up, detail down to `fp` metres. The mean over blocks is near zero, so far and near agree.
     pub fn face(&self, s: f32, z: f32, fp: f32) -> Face {
-        let sd = self.seed; let y = z + self.dip * s + 3.0 * gn(V(s / 260.0, z / 500.0, 1.5), sd + 1) + 0.25 * gn(V(s / 9.0, z / 14.0, 0.5), sd + 2); let b = self.find(y); let b = if bit(b.id, 31) < 0.22 && gn(V(s / (30.0 * b.thick.max(0.5)), bit(b.id, 32) * 60.0, 0.5), sd + 41) > 0.05 { self.find((b.z - 0.01).max(self.bed[0].z)) } else { b }; let u = &self.unit[b.unit as usize]; let up = ((y - b.z) / b.thick).min(1.0); let h = b.id; let mut f = Face { bed: h, kind: u.kind, hard: u.hard, up, ..Face::default() };
+        let sd = self.seed; let y = z + self.dip * s + 3.0 * gn(V(s / 260.0, z / 500.0, 1.5), sd + 1) + 0.25 * gn(V(s / 9.0, z / 14.0, 0.5), sd + 2); let b = self.find(y); let b = if bit(b.id, 31) < 0.22 && gn(V(s / (30.0 * b.thick.max(0.5)), bit(b.id, 32) * 60.0, 0.5), sd + 41) > 0.05 { self.find((b.z - 0.01).max(self.bed[0].z)) } else { b }; let u = &self.unit[b.unit as usize]; let up = ((y - b.z) / b.thick).min(1.0); let h = b.id; let mut f = Face { bed: if u.kind == 2 { hash(b.unit as i32, 1, 1, sd) } else { h }, kind: u.kind, hard: u.hard, up, ..Face::default() };
         // scars: where rock has fallen lately, blocks are missing together
         let scar = fbm(V(s / 38.0, z / 26.0, 4.5), 0.55, 0.1, sd + 3); let wear = fbm(V(s / 14.0, z / 6.0, 9.5), 0.6, 0.15, sd + 4);
         // master joints cut many beds; two sets that lean apart
@@ -32,10 +32,10 @@ impl Strata {
         let e1 = l1.min(r1) * w1; let e2 = l2.min(r2) * w2; let gap = |e: f32, w: f32| (-(e / w.max(0.6 * fp)).powi(2)).exp() * (w / w.max(0.6 * fp));
         let a1 = 0.10 + 0.5 * bit(hash(p1, 3, 3, sd), 1).powi(3); let a2 = 0.05 + 0.18 * bit(hash(p2, 4, 3, sd), 1).powi(3); let j1 = gap(e1, a1) * big; let j2 = gap(e2, a2) * big; f.out += 1.4 * a1 * 3.0 * j1 + a2 * 3.0 * j2;
         // beds stand out or back, by their own hardness, changing along the wall
-        let t = b.thick.min(2.2); f.out += t * 0.20 * bell(h, 1) * (0.5 + u.hard) + 0.12 * t * gn(V(s / 11.0, bit(h, 4) * 90.0, 0.5), sd + 10);
+        let t = b.thick.min(2.2); f.out += t * 0.30 * bell(h, 1) * (0.5 + u.hard) + 0.12 * t * gn(V(s / 11.0, bit(h, 4) * 90.0, 0.5), sd + 10);
         // blocks of one bed: joints at about the bed's own thickness
         let w = (b.thick * (0.7 + 1.1 * bit(h, 5))).max(0.22); if w > 1.5 * fp { let (k, l, r) = row((s + 0.12 * (y - b.z) * bell(h, 6)) / w + 31.0 * bit(h, 7), 0.75, h); let q = hash(k, 0, 7, h); let lost = 0.10 + 0.55 * smooth(0.05, 0.55, scar) + 0.18 * sat(wear); let gone = (bit(q, 1) < lost) as i32 as f32;
-            f.out += t * (0.10 * bell(q, 2) + gone * (0.18 + 0.55 * bit(q, 3))); f.fresh = f.fresh.max(gone * (0.3 + 0.7 * bit(q, 4)) * smooth(-0.1, 0.5, scar));
+            f.out += t * (0.10 * bell(q, 2) + gone * (0.25 + 0.85 * bit(q, 3))); f.fresh = f.fresh.max(gone * (0.3 + 0.7 * bit(q, 4)) * smooth(-0.1, 0.5, scar));
             f.out += (l - r) * 0.5 * w * 0.16 * bell(q, 5) + (up - 0.5) * t * 0.14 * bell(q, 6); let e = l.min(r) * w; let a = 0.015 + 0.05 * bit(q, 7).powi(2); let j = gap(e, a); f.out += 2.6 * a * j; f.crack = f.crack.max(j);
             let c = e.min(up.min(1.0 - up) * b.thick); let rr = 0.05 + 0.10 * bit(q, 8); if c < rr { f.out += 0.55 * rr * (1.0 - c / rr).powi(2); } }
         // partings: soft seams between beds, deeper where the change is great
