@@ -134,16 +134,17 @@ One observer for the frame today: three bands at one redshift, fixed before anyt
 | Where | Today | Change |
 |---|---|---|
 | `src/photometric/spectra.ts:507` `compileBandLut` | 331 rows for one `redshiftZ` | same rows × 98 steps of log g. The redshift control is the same slide |
-| `src/photometric/spectra.ts:299`, `:310` | band weights and lines at one z | call per row; lines come out exact, because the filter curve is read at λ/g |
+| `src/photometric/spectra.ts:299`, `:315` | band weights and lines at one z | call per row; lines come out exact, because the filter curve is read at λ/g |
 | `src/photometric/spectra.ts:490` `transportKey` | a new z rebuilds tables and re-deposits dust | speed must NOT be in this key |
 | `src/shaders/photometric/tile-cull-count.wgsl:70` | star light from the one table | add the g row per star |
 | `src/shaders/photometric/tile-cull-count.wgsl:315` | drops everything behind the camera plane | boost first, then test: at 0.9c stars up to 154° from the flight line appear in the front half |
 | `src/shaders/photometric/dust-volume-march.wgsl:826` and `:162`, `:507` | ray direction from the camera matrix | one boost after it; same eye |
 | `src/shaders/photometric/stellar-field.wgsl:75`, `:200` | `Light` = 3 observed bands; one spectrum per population | read the ray's g row once per ray |
 | `src/photometric/renderer.ts:1587`, `src/photometric/volume/layout.ts:79` | one dust extinction per band per frame | extinction by the ray's g row |
-| `src/shaders/photometric/volume/vt-fill.wgsl:394`, `:428` | light groups hold band flux in *observed* bands | hold 4 rest-band groups; slide when read |
+| `src/shaders/photometric/volume/vt-fill.wgsl:394`, `:428`, `src/photometric/volume/layout.ts:114` | light groups hold band flux in *observed* bands | hold 4 rest-band groups; slide when read |
 | `src/shaders/photometric/volume/dust-ir.wgsl:7`, `src/photometric/volume/dust-ir.ts` | dust glow from the same table | same new axis; it already reaches 1000 µm |
-| `src/shaders/photometric/sky-and-lensing/sky-layers.wgsl:248` | nearby galaxies: fixed RGB each | two or three component spectra each |
+| `src/shaders/photometric/sky-and-lensing/sky-layers.wgsl:255` | nearby galaxies: fixed RGB each | two or three component spectra each |
+| `src/photometric/physics/nebular/fields.ts:127` `nebBandTable`, `src/shaders/photometric/volume/vt-traverse.wgsl:84` | glowing gas as light per frame band | same new axis, lines at λ/g |
 | `src/photometric/deep-field.ts:313` | colours baked by redshift grid | store against (1+z)/g |
 
 Note the units: the `dust_diff` rows are already on the *stellar* flux scale. `units.lum_1e6_lsun_bol_to_nmgy_mpc2` must not be applied to them again (TESTED: 1e6 L☉ in gives 1e6 L☉ out).
@@ -168,7 +169,7 @@ Error, mean over six real spectra (worst spectrum in brackets), `results/bands.j
 The worst case is always old stars behind dust, in the far ultraviolet, seen behind the ship where little light is left.
 
 ### Stars coming into view
-At speed the front of the sky fills with stars from the side and rear, and faint cool ones brighten: visible light per star rises by about g^1 to g^4 depending on temperature. The list of drawn stars must be chosen by brightness *as seen from the ship*, so the limiting magnitude moves with direction. Take each star out of the diffuse light as it becomes a point, as `tile-cull-count.wgsl:237` does now.
+At speed the front of the sky fills with stars from the side and rear, and cool ones brighten enormously. A star does not brighten for ever: once gT is well above 10⁴ K its visible light *falls* as 1/g, since the eye is then on the red tail of its spectrum. The list of drawn stars must be chosen by brightness *as seen from the ship*, so the limiting magnitude moves with direction. Take each star out of the diffuse light as it becomes a point, as `tile-cull-count.wgsl:237` does now.
 
 ### Cost (operation counts, not timings)
 
@@ -215,7 +216,7 @@ Approximate: spectra of single stars as blackbodies; dust loss without light sca
 
 1. No outside source was read in full.
 2. The galaxy, sky dust and planet are stand-ins made for these pictures, not the engine's own models. The first 8,785 stars are real.
-3. The spectra tables begin at 0.1 µm. X-rays from hot gas and stellar crowns would be seen *behind* a ship above about 0.95c; they are missing. Radio light beyond 1 mm would matter ahead above γ ≈ 900; also missing, but the microwave background outshines it there (PRIOR).
+3. The spectra tables begin at 0.1 µm. X-rays from hot gas and stellar crowns would be seen *behind* a ship above about 0.999c; they are missing. Radio light beyond 1 mm would matter ahead above γ ≈ 900; also missing, but the microwave background outshines it there (PRIOR).
 4. Light bricks in rest bands were designed, not tested.
 5. Glare from the spot ahead at 0.9999c depends on wing strengths set from memory.
 6. No GPU timings.

@@ -9,7 +9,7 @@ W0, H0 = 1280, 720; CEN = H.CEN; NF = int(os.environ.get('FRAMES', 0)); STILLS =
 
 class Film:
     """Meters every frame like a camera with a slow iris, and says nothing with sudden jumps."""
-    def __init__(self, name, fps=24): self.name, self.fps, self.k, self.p, self.i = name, fps, None, None, 0
+    def __init__(self, name, fps=20): self.name, self.fps, self.k, self.p, self.i = name, fps, None, None, 0
     def add(self, xyz, cam, pc, note=''):
         from PIL import Image, ImageDraw, ImageFont
         Y = xyz[..., 1]; key = float(np.percentile(Y[Y > 0], pc)) if np.isscalar(pc) else pc[0]; self.k = key if self.k is None or STILLS else float(np.exp(.8 * np.log(self.k) + .2 * np.log(key))); im, _ = C.develop(xyz, cam.pix, 0, self.k)
@@ -29,14 +29,14 @@ def smooth(x): x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
 
 def speed_up():
     """Steady felt thrust from rest to 0.9999 c, looking ahead."""
-    f = Film('clip-speed-up'); s = H.sky(); n = NF or 216; cam = C.Camera(CEN, fov=90, w=W0, h=H0)
+    f = Film('clip-speed-up'); s = H.sky(); n = NF or 168; cam = C.Camera(CEN, fov=90, w=W0, h=H0)
     for w in 4.952 * smooth(np.linspace(-.04, 1.04, n))**1.0: b = np.tanh(w); f.add(K.flat_view(s, cam, CEN * b, ss=1), cam, np.interp(w, [0, .55, 1.47, 2.65, 4.0, 4.95], [86, 88, 93, 98.2, 99.5, 99.93]), f'{b:.4f} c')
     f.end()
 
 
 def galaxy_pass():
     """Past the spiral at 0.7 c, turning to keep it in view. Each frame is the still view from that event, boosted."""
-    f = Film('clip-galaxy-pass'); g, pts = H.gal(); far = H.field(); n = NF or 168; fl = O.unit([-.35, 1., -.06]); mid = np.array([10.5, -3., 3.6])
+    f = Film('clip-galaxy-pass'); g, pts = H.gal(); far = H.field(); n = NF or 120; fl = O.unit([-.35, 1., -.06]); mid = np.array([10.5, -3., 3.6])
     for u in np.linspace(-20, 17, n):
         e = mid + fl * u; c = O.unit(np.array([1.5, 0, 0]) - e); d = O.to_ship(c[None], fl * .7)[0][0]; cam = C.Camera(d, fov=72, w=W0, h=H0); x = X.galaxy_view(g, e, fl * .7, cam, ss=1, points=pts); far.draw(x, cam, fl * .7); f.add(x, cam, 90, '0.7 c')
     f.end()
@@ -44,7 +44,7 @@ def galaxy_pass():
 
 def planet_pass():
     """Past the ocean world at 0.6 c. It turns, reddens and swells as it falls behind."""
-    f = Film('clip-planet-pass'); s = H.sky(); n = NF or 144; fl = np.array([0, 1., 0]); b = .6
+    f = Film('clip-planet-pass'); s = H.sky(); n = NF or 96; fl = np.array([0, 1., 0]); b = .6
     for u in 9 * np.sinh(np.linspace(-1.5, 1.5, n)) / np.sinh(1.5) + 1.5:
         e = np.array([2.7, 0, .45]) + fl * u; r = np.linalg.norm(e); d, g = O.to_ship(O.unit(-e)[None], fl * b); cam = C.Camera(d[0], fov=62, w=W0, h=H0); x = P.view(cam, e, fl * b, O.unit([.9, -.55, .3]), s); th = min(np.arcsin(1 / r) / g[0], .5); yy, xx = np.mgrid[0:H0, 0:W0]; on = np.hypot(xx - W0 / 2, yy - H0 / 2) * cam.pix < th * .7
         f.add(x, cam, [max(float(np.percentile(x[..., 1][on], 75)), 1.) * .9], f'0.6 c')
@@ -53,7 +53,7 @@ def planet_pass():
 
 def let_go():
     """Held still at r = 9 above a hole without spin, lowered to 4, then dropped to the edge."""
-    f = Film('clip-let-go'); s = H.sky(); n = NF or 216; m = n * 5 // 12; T = H.TURN; tau, r, v = D.drop(4.)
+    f = Film('clip-let-go'); s = H.sky(); n = NF or 168; m = n * 5 // 12; T = H.TURN; tau, r, v = D.drop(4.)
     for i in range(n):
         if i < m: R = 9 - 5 * smooth(i / (m - 1)); b = 0.; note = f'held still at r = {R:.2f} GM/c2'
         else: q = tau[-1] * ((i - m) / (n - 1 - m)); R = float(np.interp(q, tau, r)); b = -float(np.interp(q, tau, v)); note = f'falling, r = {R:.2f} GM/c2, {-b:.2f} c past those held still'
@@ -68,7 +68,7 @@ def modes(u):
 
 
 def hand_over():
-    f = Film('clip-hand-over'); s = H.sky(); n = NF or 216; span = 60.; T = D.axis_frame(CEN); look = O.unit(CEN + .75 * np.cross([0, 0, 1], CEN)); cam = C.Camera(look, fov=118, w=W0, h=H0)
+    f = Film('clip-hand-over'); s = H.sky(); n = NF or 168; span = 60.; T = D.axis_frame(CEN); look = O.unit(CEN + .75 * np.cross([0, 0, 1], CEN)); cam = C.Camera(look, fov=118, w=W0, h=H0)
     for i in range(n):
         u = i / (n - 1); b, v = modes(u); t = u * span
         if v == 0: x = K.flat_view(s, cam, CEN * b, ss=1); note = f'ordinary flight, {b:.2f} c'
