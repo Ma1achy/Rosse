@@ -33,8 +33,8 @@ impl Shelf { pub fn new(b: &Bands) -> Shelf { Shelf { t: ALL.iter().map(|c| b.me
 #[derive(Clone, Copy)] pub struct Coat { pub r: S, pub shine: f32, pub width: f32 }
 impl Floor {
     /// Mean of the floor for the light in the water.
-    pub fn mean(&self, m: &Shelf) -> S { match self.p.kind { Kind::Lagoon => smix(m.get(SHELL_SAND), m.get(TURF), 0.22), Kind::Bank => smix(m.get(SHELL_SAND), m.get(TURF), 0.5), Kind::Spurs => smix(m.get(SHELL_SAND), m.get(TURF), 0.6), Kind::Wall => sk(m.get(TURF), 0.6), Kind::Boulders | Kind::Shelf => smix(m.get(QUARTZ_SAND), m.get(TURF), 0.6), Kind::River | Kind::Mud => m.get(MUD), Kind::Pillows | Kind::Vents => m.get(BASALT), Kind::Nodules | Kind::Fall => m.get(RED_CLAY), Kind::IceMoon => m.get(SULPHIDE), Kind::Methane => m.get(TAR) } }
-    pub fn coat(&self, m: &Shelf, p: V3, n: V3, what: u8, id: u32, fp: f32) -> Coat {
+    pub fn mean(&self, m: &Shelf) -> S { if let Some(l) = &self.p.land { return l.0.mean(m); } match self.p.kind { Kind::Lagoon => smix(m.get(SHELL_SAND), m.get(TURF), 0.22), Kind::Bank => smix(m.get(SHELL_SAND), m.get(TURF), 0.5), Kind::Spurs => smix(m.get(SHELL_SAND), m.get(TURF), 0.6), Kind::Wall => sk(m.get(TURF), 0.6), Kind::Boulders | Kind::Shelf => smix(m.get(QUARTZ_SAND), m.get(TURF), 0.6), Kind::River | Kind::Mud => m.get(MUD), Kind::Pillows | Kind::Vents => m.get(BASALT), Kind::Nodules | Kind::Fall => m.get(RED_CLAY), Kind::IceMoon => m.get(SULPHIDE), Kind::Methane => m.get(TAR) } }
+    pub fn coat(&self, m: &Shelf, p: V3, n: V3, what: u8, id: u32, fp: f32) -> Coat { if let Some(l) = &self.p.land { return l.0.coat(m, p, n, what, id, fp); }
         let s = self.p.seed; let o = |l: f32, q: u32| { let f = smooth(0.8, 0.25, fp / l); if f > 0.0 { f * grad3(p[0] / l, p[1] / l, p[2] / l, s ^ q) } else { 0.0 } }; let up = n[2]; let k = self.p.kind; let reef = matches!(k, Kind::Lagoon | Kind::Bank | Kind::Spurs | Kind::Wall);
         if what == 3 { return Coat { r: m.get(WATER_ICE), shine: 0.0, width: 0.3 }; }
         if what == 0 { // loose ground: tones by patch, by trough and crest, and by single grains
