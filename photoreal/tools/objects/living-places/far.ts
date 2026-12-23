@@ -4,6 +4,7 @@ import { grown } from '../living-ground/place.ts';
 import { ready, type Kit, type Look } from '../living-ground/tree.ts';
 import { volume } from '../living-ground/levels.ts';
 import type { Species, Place } from '../living-ground/grow.ts';
+import { keep, spell } from '../living-ground/keep.ts';
 import type { Stem } from '../living-ground/place.ts';
 import { type Land, type Recipe, wood } from './stand.ts';
 import { closure } from './cause.ts';
@@ -11,7 +12,7 @@ const U = (id: number, k: number) => (hash4(id, k, 5, 3) & 0xffffff) / 0x1000000
 export interface Tiles { sides: [number, number, number][]; count: number; trees: number }
 /** A far tree of the shared set: its cells, once for each kind, age and shape. */
 export class Crowns { sc: Scene; kits = new Map<string, Kit>(); vols = new Map<string, number>(); constructor(sc: Scene) { this.sc = sc; }
-  part(s: Stem, look: Look, n: number): Part { const kk = s.S.name + JSON.stringify(look); let k = this.kits.get(kk); if (!k) { k = ready(this.sc, s.S, look); this.kits.set(kk, k); } let ag = 0; while (ag < 4 && s.age > (AGE[ag]! + AGE[ag + 1]!) / 2) ag++; if (s.bush) ag = 3; const cr = s.crowd > 0.45 ? 1 : 0, v = s.id % 3, key = `${kk}/${ag}/${cr}/${v}/${n}/${s.snag ? 1 : 0}`, mid = s.bush ? 0.8 : AGE[ag]!; let id = this.vols.get(key); if (id === undefined) { const E: Place = { age: mid, seed: v * 37 + ag + 5, crowd: cr * 0.8, ...(s.snag ? { snag: true } : {}) } as Place, K = grown(s.S as Species, E), q = volume(k, { obj: 0, K, tris: 0, shoots: 0 }, n, s.S.evergreen ? 0 : look.bare ?? 0); this.sc.vol.push({ ...q, leaf: k.leaf, wood: k.plain }); id = this.sc.vol.length - 1; this.vols.set(key, id); }
+  part(s: Stem, look: Look, n: number): Part { const kk = s.S.name + JSON.stringify(look); let k = this.kits.get(kk); if (!k) { k = ready(this.sc, s.S, look); this.kits.set(kk, k); } let ag = 0; while (ag < 4 && s.age > (AGE[ag]! + AGE[ag + 1]!) / 2) ag++; if (s.bush) ag = 3; const cr = s.crowd > 0.45 ? 1 : 0, v = s.id % 3, key = `${kk}/${ag}/${cr}/${v}/${n}/${s.snag ? 1 : 0}`, mid = s.bush ? 0.8 : AGE[ag]!; let id = this.vols.get(key); if (id === undefined) { const E: Place = { age: mid, seed: v * 37 + ag + 5, crowd: cr * 0.8, ...(s.snag ? { snag: true } : {}) } as Place, off = s.S.evergreen ? 0 : look.bare ?? 0, q = keep('vol' + spell(s.S) + spell(E) + n + '/' + off + '/' + spell(look), () => volume(k, { obj: 0, K: grown(s.S as Species, E), tris: 0, shoots: 0 }, n, off)); this.sc.vol.push({ ...q, leaf: k.leaf, wood: k.plain }); id = this.sc.vol.length - 1; this.vols.set(key, id); }
     const f = Math.max(0.6, Math.min(1.35, (s.age / mid) ** 0.45)), a = s.yaw, C = Math.cos(a) * f, S = Math.sin(a) * f, t = 0.80 + 0.40 * U(s.id, 21), y = U(s.id, 22); return { vol: id, m: [C, -S, 0, s.x, S, C, 0, s.y, 0, 0, f, s.z - 0.05], tint: [t * (0.88 + 0.30 * y), t, t * (1.08 - 0.22 * y)] }; } }
 /** Lays squares of wood from r0 to r1 round the eye. `share(x, y)`: how much of the full wood stands there. Bushes too, where a place is made of them. */
 export function tiles(sc: Scene, L: Land, r: Recipe, o: { eye: V3; dir: number; half: number; r0: number; r1: number; look: (s: Stem) => Look; share: (x: number, y: number) => number; high: (x: number, y: number) => number; crowns: Crowns; below?: number }): Tiles {

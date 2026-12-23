@@ -46,6 +46,7 @@ export class Scene {
   object(p: Part[]): number { this.obj.push(p); return this.obj.length - 1; }
   /** An object that is one mesh. */ single(m: Mesh): number { return this.object([{ mesh: this.add(m), m: UNIT }]); }
   put(obj: number, m: Affine, tint: V3 = [1, 1, 1], share: [number, number] = [0, 1]): void { const o = 18 * this.ni++; if (o + 18 > this.ins.length) { const b = new Float64Array(this.ins.length * 2); b.set(this.ins); this.ins = b; } this.ins[o] = obj; for (let i = 0; i < 12; i++) this.ins[o + 1 + i] = m[i]!; for (let i = 0; i < 3; i++) this.ins[o + 13 + i] = tint[i]!; this.ins[o + 16] = share[0]; this.ins[o + 17] = share[1]; }
+  /** Lets a placed thing lean: sideways metres for each metre of its height, over what it was placed with. */ lean(i: number, x: number, y: number, was?: [number, number]): void { const o = 18 * i; this.ins[o + 3] = (was?.[0] ?? 0) + x * this.ins[o + 11]!; this.ins[o + 7] = (was?.[1] ?? 0) + y * this.ins[o + 11]!; }
   instances(f: (obj: number, m: Affine) => void): void { for (let i = 0; i < this.ni; i++) f(this.ins[18 * i]!, Array.from(this.ins.subarray(18 * i + 1, 18 * i + 13))); }
   write(path: string): void {
     const fd = openSync(path, 'w'), U = (...v: number[]) => writeSync(fd, new Uint8Array(new Uint32Array(v).buffer)), F = (v: ArrayLike<number>) => { const a = Float32Array.from(v); writeAll(fd, new Uint8Array(a.buffer)); }, B = (b: Uint8Array) => { writeAll(fd, b); const r = b.length % 4; if (r) writeSync(fd, new Uint8Array(4 - r)); };

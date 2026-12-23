@@ -27,7 +27,7 @@ export interface Canopy { /** trunks a hectare of canopy trees */ n: number; /**
 export function canopy(c: Cause, S: Species): Canopy {
   const f = closure(c), size = Math.max(0.03, width(S, c.age)), old = smooth(110, 260, c.age);
   // crowns must also find room: open woods hold as many as their cover needs, closed ones as many as thinning lets live
-  const R = S.R * Math.min(1, size) ** 0.7 * mix(1, 0.62, f), room = 1e4 * -Math.log(1 - Math.min(0.97, f)) / (Math.PI * R * R), n = Math.min(trunks(S, S.D * size, mix(0.52, 0.30, smooth(0.8, 1.8, S.D * size))), room);
+  const R = S.R * Math.min(1, size) ** 0.7 * mix(1, 0.62, f), room = 1e4 * -Math.log(1 - Math.min(0.97, f)) / (Math.PI * R * R), n = Math.min(trunks(S, S.D * size, S.form === 'whorl' ? 0.62 : S.form === 'palm' ? 0.2 : mix(0.50, 0.30, smooth(0.8, 1.8, S.D * size))), room);
   return { n, size, spread: mix(0.14, 0.34, old), gaps: old * 0.09 + 0.015 };
 }
 /** Dead wood, m3 a hectare: living volume times yearly death over yearly rot (steady state), rot faster where warm and moist. Old beech reserves hold 130 in the mean, 25 to 45 % standing (Christensen 2005, SEARCH). */

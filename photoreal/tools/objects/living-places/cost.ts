@@ -1,0 +1,11 @@
+// What a frame would ask of the engine at 3024 x 1890, counted from what is really seen and never given as a time: node cost.ts place[,place] [err=1]. Counting is done by the drawing program (`tally`), one ray a pixel, by depth.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { build } from './build.ts';
+import { PLACES } from './places.ts';
+import './more.ts';
+const dir = mkdtempSync(`${tmpdir()}/cost-`), M = (v: number) => v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : v >= 1e3 ? (v / 1e3).toFixed(0) + ' k' : v.toFixed(0), err = (process.argv[3] ?? 'err=1').split('=')[1]!;
+for (const n of (process.argv[2] ?? 'meadow').split(',')) { const v = build(PLACES[n]!(), 0), f = `${dir}/${n}`; v.scene.write(f + '.scene'); let bytes = 0; const used = new Set<number>(); v.scene.instances(o => used.add(o)); const parts = new Set<number>(), vols = new Set<number>(); for (const o of used) for (const p of v.scene.obj[o]!) if (p.vol !== undefined) vols.add(p.vol); else parts.add(p.mesh!); for (const m of parts) { const q = v.scene.mesh[m]!; bytes += q.nv * 12 + q.nt * 3 * (q.nv < 65536 ? 2 : 4); } let cells = 0; for (const c of vols) { const q = v.scene.vol[c]!; cells += q.n[0] * q.n[1] * q.n[2] * 4; }
+  writeFileSync(f + '.view', Object.entries({ ...v.view, size: [3024, 1890], tally: err }).map(([a, b]) => `${a} ${Array.isArray(b) ? b.join(' ') : b}`).join('\n')); const log = execFileSync(`${import.meta.dirname}/../living-ground/draw/target/release/living-draw`, [f + '.scene', f + '.view', f + '.raw']).toString(); console.log(`${n}: placed ${M(v.scene.ni)}, shapes in this reference ${(bytes / 1e6).toFixed(0)} MB, cells ${(cells / 1e6).toFixed(1)} MB, draw list ${(v.scene.ni * 32 / 1e6).toFixed(1)} MB`); for (const l of log.split('\n')) { const q = /to (\S+) m: pieces (\d+) triangles (\d+) crowns (\d+) cellreads (\d+) pixels (\d+)/.exec(l); if (q) console.log(`  to ${q[1] === '1000000000' ? 'the end' : q[1] + ' m'}: pieces seen ${M(+q[2]!)}, triangles they can bear ${M(+q[3]!)}, crowns as cells ${M(+q[4]!)}, cells read ${M(+q[5]!)} (${(+q[5]! / 5715360).toFixed(1)} a pixel), pixels covered ${M(+q[6]!)}`); } }
+rmSync(dir, { recursive: true });
