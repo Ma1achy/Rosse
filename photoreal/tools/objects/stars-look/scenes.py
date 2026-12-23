@@ -1,0 +1,165 @@
+"""Named views. python scenes.py OUT [scale] name...  scale 1 is the full size; smaller is a quick look."""
+import sys, time
+import numpy as np
+from look import *
+import develop as D
+
+RED = np.array([1., .012, .006])                                                  # 656.3 nm in linear sRGB, clipped at the gamut edge
+
+
+def proms(star, n=9, seed=0):
+    """Filaments and prominences: along the lines between the old, spread-out fields of either sign, mostly at middle latitudes."""
+    g = np.random.default_rng([star.seed, seed]); out = []
+    for i in range(n):
+        lat = np.radians(g.choice([-1, 1]) * g.uniform(18, 62)); lon = g.uniform(0, 2 * np.pi); m = np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)]); e = np.array([-np.sin(lon), np.cos(lon), 0]); nn = np.cross(m, e)
+        a = g.normal(0, .35) - np.sign(lat) * .3; out.append(prom(m, e * np.cos(a) + nn * np.sin(a), g.uniform(.12, .5), g.uniform(.045, .11), g.uniform(.006, .011), g.integers(1, 9999), g.normal(0, .25)))
+    return out
+
+
+def sun(t=0., seed=3, **k):
+    s = CloseStar(1, 4570, seed=seed); return Look(s, t_hours=(s.cycle * .35 + 3) * 24 + t, **k)
+
+
+def region(L, k=0, facing=None):
+    q = [p for p in L.star.at(L.t / 24)['pairs']]; q.sort(key=lambda p: -p.area); p = q[k]; m = unit(p.plus + p.minus); a = unit(p.plus - p.minus); return m, unit(a - m * (a @ m)), np.linalg.norm(p.plus - p.minus)
+
+
+def limb_view(m, ax, dist, up_off=.0, fov=8., w=1600, h=1000, side=0., ss=2, aim=.03):
+    """Look along the surface so that point m stands on the horizon, turned by `side` round the vertical at m."""
+    b = np.cross(m, ax); t = np.cos(side) * b + np.sin(side) * ax; eye = m * (1 + up_off) + t * dist; return Camera(eye, m * (1 + aim), fov, w, h, up=m, ss=ss)
+
+
+def over_view(m, ax, height, fov, w, h, tilt=0., turn=0., ss=2):
+    b = np.cross(m, ax); c = np.cos(turn) * ax + np.sin(turn) * b; s = np.cross(m, c); eye = m * (1 + height * np.cos(tilt)) - s * height * np.sin(tilt); return Camera(eye, m, fov, w, h, up=s + m * 1e-3, ss=ss)
+
+
+def composite(e, ha=None, on=None):
+    """Observatory-style false colour from linear band light: 30.4 nm and H-alpha red-orange, 17.1 gold, 19.3 green-bronze, 21.1 violet, 9.4 blue-white.
+    One fixed gain per band, no local contrast filter."""
+    C = np.array([[1., .20, .05], [1., .60, .10], [.35, .95, .42], [.62, .30, 1.], [.30, .75, 1.]]); G = np.array([3.0, 24., 30., 42., 34.]); o = (e[..., :5] * G) @ C
+    if ha is not None: o = o * .75 + ha[..., :1] * np.array([1., .10, .03]) * 2.6
+    return o
+
+
+def v_sun_eye(z): L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=26, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.photosphere(c)[..., :3], 4.2, L.white.max(), c.deg, 1.5, wb=light(5900)), 'the Sun by eye'
+def v_sun_ha(z):
+    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=20, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.halpha(c, proms(L.star, 14, 2))[..., :1] * RED, 3.3, .17, c.deg), 'H-alpha'
+def v_sun_multi(z):
+    L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); np.save('/dev/shm/e.npy', e); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
+def v_spot(z):
+    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(.85 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.photosphere(c)[..., :3], 2.1, L.white.max(), c.deg * .4), 'spots'
+def v_spot_ha(z):
+    L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(1.3 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.halpha(c)[..., :1] * RED, 3.2, .17, c.deg * .4), 'spots H-alpha'
+def v_limb_ha(z):
+    L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); P = [prom(m, ax * .9 + np.cross(m, ax) * .45, .26, .085, .009, 77, .1)]; c = limb_view(m, ax, .8, .0, 20, int(1800 * z), int(1100 * z)); return D.develop(L.halpha(c, P)[..., :1] * RED, 3.4, .17, c.deg * .5), 'prominence'
+def v_loops(z):
+    L = sun(); m, ax, s = region(L); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = limb_view(m, ax, 1.2, .0, np.degrees(2 * np.arctan(1.6 * s / 1.2)), int(1800 * z), int(1200 * z), side=.5, aim=.4 * s, ss=1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 3.4, D.meter(x, .06), c.deg * .5))(composite(e, L.halpha(c))), 'loops'
+
+
+
+# ---- stars that are mostly gas -----------------------------------------------------------------------------------------------
+class Giant(ct.Structure): _fields_ = [(k, f32) for k in 'T H cell contrast lump env rin dust life t'.split()] + [('seed', ct.c_uint32)]
+class Roche(ct.Structure): _fields_ = [(k, f32) for k in 'o2 q a xc lev lim'.split()]
+class Wind(ct.Structure): _fields_ = [(k, f32) for k in 'T tau_e line uv clump spiral rmax spin t beta wr disc'.split()] + [('R', Roche), ('dark', f32), ('seed', ct.c_uint32)]
+class Shell(ct.Structure): _fields_ = [(k, f32) for k in 'T rin rout tau pitch t bipolar'.split()] + [('seed', ct.c_uint32)]
+class Pair2(ct.Structure): _fields_ = [('R', Roche)] + [(k, f32) for k in 'T1 g1 T2 r2 rd Hd taud mdot t alb'.split()] + [('ns', ct.c_int), ('path', fp), ('seed', ct.c_uint32)]
+class Rope(ct.Structure): _fields_ = [('n', ct.c_int), ('p', fp), ('twist', f32), ('mass', f32), ('front', f32), ('core', f32), ('seed', ct.c_uint32), ('dir', f32 * 3)]
+
+from core import planck_nu
+from star import CIE, FINE
+_nu = 2.99792458e14 / FINE
+BB = np.array([np.maximum(visible(lambda u, T=T: planck_nu(2.99792458e14 / u, T)), 0) / 1e6 for T in np.exp(np.linspace(np.log(500), np.log(200000), 256))])
+_y = BB @ D.LUM; BB = np.maximum(BB, _y[:, None] * .004 + 1e-30)                  # colours outside the screen's range are pulled just inside it
+TAB = arr(np.log(BB))
+light = lambda T: np.exp(np.array([np.interp(np.log(T), np.linspace(np.log(500), np.log(200000), 256), np.log(BB[:, c])) for c in range(3)]))
+
+
+def cool_table(logg=0.):
+    """Brightness from the parent's molecular atmospheres; hue of a black body 10 % cooler, which matches the B - V of 1.8 to 1.9 of real
+    red supergiants (from memory). The parent's own molecular curves leak too much blue here, a fault its document lists."""
+    from atmosphere import atmosphere
+    ts = np.geomspace(2000, 5200, 14); c = np.array([visible(lambda u, a=atmosphere(round(float(t), 0), logg): a.flux_at(u) / np.pi) for t in ts]) / 1e6; y = c @ D.LUM; c = np.array([light(t * .90) for t in ts]); c *= (y / (c @ D.LUM))[:, None]; T = np.exp(np.linspace(np.log(500), np.log(200000), 256)); o = np.log(BB).copy()
+    k = (T > 2000) & (T < 5200); m = np.stack([np.interp(np.log(T), np.log(ts), np.log(c[:, i])) for i in range(3)], -1); o[T <= 2000] += m[k][0] - o[k][0]; o[k] = m[k]; return o
+
+
+COOL = arr(cool_table())
+cool = lambda T: np.exp(np.array([np.interp(np.log(T), np.linspace(np.log(500), np.log(200000), 256), COOL[0][:, c]) for c in range(3)]))
+
+
+def run(fn, st, cam, n, tab=None): o = np.zeros((cam.h, cam.w, n), np.float32); getattr(LIB, fn)(ct.byref(st), (tab or TAB)[1], ct.byref(cam.c), o.ctypes.data_as(fp)); return o
+
+
+HAL = np.array([1., .10, .22])                                                     # hydrogen glow as the eye sees it: H-alpha with some H-beta and H-gamma
+
+
+def sky(cam, seed=4, level=1., band=None):
+    """A star field with the real counts' slope, light per pixel in arbitrary units; stars are points and get their look from the glare."""
+    g = np.random.default_rng(seed); n = int(26000 * (cam.w * cam.h * cam.deg**2) / 900); n = min(max(n, 1500), 60000); X, Y = g.uniform(0, cam.w, n), g.uniform(0, cam.h, n); F = np.minimum(g.random(n)**-.95 * .0022, 3.) * level * (cam.w / 1600)**2; T = np.exp(g.normal(np.log(6200), .32, n)); o = np.zeros((cam.h, cam.w, 3)); C = np.array([light(min(max(t, 3000), 25000)) for t in T]); C /= (C @ D.LUM)[:, None]
+    s = .55 * cam.w / 1600 + .15
+    for a in range(-1, 3):
+        for b in range(-1, 3): ix, iy = np.floor(X - .5).astype(int) + a, np.floor(Y - .5).astype(int) + b; ok = (ix >= 0) & (iy >= 0) & (ix < cam.w) & (iy < cam.h); w = np.exp(-((ix + .5 - X)**2 + (iy + .5 - Y)**2) / (2 * s * s)) / (2 * np.pi * s * s); np.add.at(o, (iy[ok], ix[ok]), (F * w)[ok, None] * C[ok])
+    return o
+
+
+def v_giant(z):
+    c = Camera((0, -9, 1.2), fov=30, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); g = Giant(3650, .020, .85, .60, .045, 6.5, 2.4, .16, 1., 3.3, 21); o = run('giant', g, c, 5, COOL); W = cool(3650).max(); return D.develop(o[..., :3] + sky(c) * o[..., 4:5] * W * .5, 2.5, W, c.deg, 1.3), 'red supergiant'
+def v_rgb(z):
+    c = Camera((0, -9, 1.2), fov=30, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); g = Giant(4300, .006, .16, .42, .008, 4., 3, .0, 1., 1.3, 5); o = run('giant', g, c, 5, COOL); W = cool(4300).max(); return D.develop(o[..., :3] + sky(c, 5) * o[..., 4:5] * W * .5, 3.6, W, c.deg, 1.4), 'red giant'
+
+
+def fast(w):
+    """Roche shape in polar-radius units for a spin of w times critical at the equator."""
+    from shape import rotating
+    s = rotating(w); n = unit(np.random.default_rng(1).normal(size=(4000, 3))); p = n * s.radius(n)[:, None]; return Roche(s.o2, 0, 1e6, 0, s.level, 1.02 * s.req), float(np.mean(np.linalg.norm(s.grad(p), axis=1)))
+
+
+def v_ostar(z):
+    R, g = fast(.55); c = Camera((-3, -22, 4.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(36000, .035, .010, .02, .85, 2.6, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', w, c, 6); W = light(36000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([1., .12, .28]) * 3.2 + o[..., 4:5] * np.array([.25, .45, 1.]) * 2.2); return D.develop(o3 + sky(c, 6) * o[..., 5:6] * W * .25, 5.2, W, c.deg, 1.6), 'O star'
+def v_be(z):
+    R, g = fast(.92); c = Camera((-2, -20, 5.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(17000, .004, .002, .0, .7, 0, 9, .32, 2.3, .8, 0, 1.1, R, g, 12); o = run('wind', w, c, 6); W = light(17000).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * .5 + sky(c, 7) * o[..., 5:6] * W * .3, 4.2, W, c.deg, 1.4), 'Be star'
+def v_wr(z):
+    c = Camera((-3, -46, 6), fov=36, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(90000, 1.1, .30, .5, 1.25, .8, 26, .22, 9.1, 1., 1, 0, Roche(), 1, 17); o = run('wind', w, c, 6); W = light(50000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([.35, .62, 1.]) * .9 + o[..., 4:5] * np.array([1., .42, .16]) * 1.1); return D.develop(o3 + sky(c, 8) * o[..., 5:6] * W * .1, 4.4, W, c.deg, 1.5), 'Wolf-Rayet'
+def v_agb(z):
+    c = Camera((-30, -190, 40), fov=36, w=int(1800 * z), h=int(1200 * z), ss=1); s = Shell(2600, 4.5, 62, 1.5, 6.5, 2., .5, 31); o = run('shell', s, c, 4, COOL); W = cool(2600).max(); return D.develop(o[..., :3] + sky(c, 9) * o[..., 3:4] * W * .02, 9.5, W, c.deg, 1.), 'AGB'
+
+
+def pair_setup(t=0., q=3.6, T1=4700., T2=13500., r2=.115, rd=.30, **k):
+    from shape import Roche as PR; from vary import stream
+    r = PR(1 + q, q, 1.0, level=1.0); x = np.linspace(.05, .97, 4000); p = np.zeros((4000, 3)); p[:, 0] = x; v = r.pot(p); L1 = x[np.argmin(v)]; lev = v.min(); R = Roche(1 + q, q, 1, q / (1 + q), lev * (1 + 1e-4), L1 + .002)
+    s = stream(q, n=1500, dt=.002); d = np.linalg.norm(s[:, :2] - [1, 0], axis=1); k_ = np.argmax(d < rd * .97) if (d < rd * .97).any() else np.argmin(d); s = s[:k_ + 1]; ln = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(s, axis=0), axis=1))]); u = np.linspace(0, ln[-1], 36); P = np.stack([np.interp(u, ln, s[:, 0]), np.interp(u, ln, s[:, 1]), u, u * 0], -1); path = arr(P)
+    n = unit(np.random.default_rng(2).normal(size=(3000, 3))); g1 = np.mean([np.linalg.norm(r.grad(a * .27)) for a in n[:400]])
+    a = Pair2(R, T1, float(g1), T2, r2, rd, .10, 42., 120., t, .6, 36, path[1], 13); a.keep = path; return a
+
+
+def v_pair(z, t=0.):
+    P = pair_setup(t); c = Camera((-1.35, -3.0, 1.45), (.60, 0, -.03), fov=33, w=int(1800 * z), h=int(1125 * z), ss=2 if z > .5 else 1); o = run('pair', P, c, 5); W = light(4700).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, 1.7, W, c.deg, 1.3, wb=light(8500)), 'mass transfer'
+
+
+def rope(direction, axis, height, width=.55, legs=.16, twist=1.2, n=48, mass=6e8, front=1., core=1., seed=5, fat=.36):
+    """A loop-shaped rope: two legs on the star, a round top at `height`. Rows of the kernel's path."""
+    k = unit(np.array(direction, float)); a = np.array(axis, float); a = unit(a - k * (a @ k)); u = np.linspace(-1, 1, n); h = height; y = np.sin(np.pi * .5 * u) * legs * (1 - np.abs(u)**6 * 0); ang = u * (np.pi * .5 + .55); cen = 1 + (h - 1) * .58; rad = (h - 1) * .42
+    x = np.where(np.abs(u) < .62, cen + rad * np.cos(ang), 0); y = np.where(np.abs(u) < .62, rad * np.sin(ang) * width * 2, 0); i = np.abs(u) >= .62; e0 = cen + rad * np.cos(.62 * (np.pi * .5 + .55)); e1 = rad * np.sin(.62 * (np.pi * .5 + .55)) * width * 2; f = (np.abs(u) - .62) / .38; x = np.where(i, e0 + (.97 - e0) * f, x); y = np.where(i, np.sign(u) * (e1 + (legs - e1) * (3 * f * f - 2 * f**3)), y)
+    p = x[:, None] * k + y[:, None] * a; s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); r = np.linalg.norm(p, axis=1); w = fat * rad * 1.35 * (.16 + .84 * smoothstep(1., .55 * h + .5, r)) + .03; t = np.gradient(p, axis=0); nr = unit(np.cross(np.cross(a, k), t)); nr *= np.sign(np.sum(nr * (p - k * cen), 1, keepdims=True) + 1e-9)
+    P = arr(np.concatenate([p, s[:, None], w[:, None], nr], 1)); o = Rope(n, P[1], twist, mass, front, core, seed, (f32 * 3)(*k)); o.keep = P; return o
+
+
+def eclipse(z, ropes=(), rmax=9., fov=26, dist=22., t=0., w=1800, h=1200, view=(1, .2, .12), max_=.35):
+    s = CloseStar(1, 4570, seed=3); L = Look(s, t_hours=(s.cycle * max_ + 3) * 24 + t); L.bake(count=0, ng=int(110), ngh=44); c = Camera(unit(np.array(view, float)) * dist, fov=fov, w=int(w * z), h=int(h * z), ss=2 if z > .5 else 1); n = unit(np.random.default_rng(3).normal(size=(3000, 3))); b = np.zeros((3000, 3), np.float32); LIB.field_at(ct.byref(L.c), 3000, arr(n * L.c.rss * .98)[1], b.ctypes.data_as(fp)); rms = float(np.sqrt(np.mean(np.sum(b * n, 1)**2)))
+    o = np.zeros((c.h, c.w, 3), np.float32); R = (Rope * max(len(ropes), 1))(*ropes); LIB.whitelight(ct.byref(L.c), ct.byref(c.c), f32(rmax), f32(rms), len(ropes), R, o.ctypes.data_as(fp)); return L, c, o
+
+
+def v_eclipse(z):
+    L, c, o = eclipse(z, dist=16, fov=26); x = (np.arange(c.w) + .5 - c.w / 2) * c.pix; y = (np.arange(c.h) + .5 - c.h / 2) * c.pix; rho = np.hypot(*np.meshgrid(x, y)) * 16; moon = rho > 1.025; P = proms(L.star, 14, 2); h = L.halpha(c, P)[..., :1] * (rho > 1.0)[..., None]; img = o[..., :1] * np.ones(3) * np.array([1., .99, .97]) + h * 1.4e-5 * 9 * np.array([1., .16, .32]); img = img * moon[..., None]; return D.develop(img + sky(c, 14) * 2.5e-9 * moon[..., None], 4.3, 1e-6, c.deg, .6), 'eclipse'
+def v_cme(z):
+    R = rope(unit(np.array([.35, -1, .30])), (0, .35, 1), 5.6, width=.5, twist=1.5, mass=9e6, core=2.4, front=.8); L, c, o = eclipse(z, [R], dist=30, fov=26, rmax=11); x = (np.arange(c.w) + .5 - c.w / 2) * c.pix; y = (np.arange(c.h) + .5 - c.h / 2) * c.pix; rho = np.hypot(*np.meshgrid(x, y)) * 30; m = smoothstep(1.55, 1.75, rho)[..., None]; img = (o[..., :1] + o[..., 2:3]) * np.array([1., .985, .96]); return D.develop(img * m + sky(c, 15) * 4e-10 * m, 4.9, 6e-8, c.deg, .6), 'ejection'
+def v_flare(z):
+    s = CloseStar(1, 4570, seed=3); L0 = sun(); m, ax, sp = region(L0); f = [*m, L0.t - .55, .75 * sp, 1., 0, 0]; L = sun(flare=f); L.bake(n=80, nh=44, near=m, count=2, ng=60, ngh=20); c = over_view(m, ax, 1.2, np.degrees(2 * np.arctan(1.5 * sp / 1.2)), int(1800 * z), int(1200 * z), tilt=1.0, turn=.5, ss=1); e = L.euv(c, fine=7); return (lambda x: D.develop(x, 3.6, D.meter(x, .05), c.deg * .6))(composite(e, L.halpha(c))), 'flare'
+def mdwarf(t=0., flare=True):
+    s = CloseStar(.2, 1200, period_days=.8, seed=5); L = Look(s, t_hours=t); m, ax, sp = region(L, 0); L.m, L.ax, L.sp = m, ax, sp; return L
+def v_mdwarf(z):
+    L = mdwarf(); v = unit(L.m * .75 + np.cross(L.m, L.ax) * .9 + L.ax * .2); c = Camera(v * 6.2, fov=28, w=int(1800 * z), h=int(1800 * z), ss=1); L.bake(near=v, n=60, nh=32, ng=70, ngh=24); p = L.photosphere(c); P = proms(L.star, 10, 3); h = L.halpha(c, P); e = L.euv(c, reach=2.2, fine=5); np.save('/dev/shm/m.npy', e); W = L.white.max(); img = p[..., :3] * .75 + W * h[..., :1] * np.array([1., .10, .20]) * 1.2 + composite(e) * W * .10; return D.develop(img + sky(c, 16) * (1 - h[..., 1:2]) * W * .3, 3.0, W, c.deg, 1.3), 'M dwarf'
+
+
+if __name__ == '__main__':
+    out = sys.argv[1]; z = float(sys.argv[2]); names = sys.argv[3:] or [k[2:] for k in list(globals()) if k.startswith('v_')]
+    for n in names: t = time.time(); im, note = globals()['v_' + n](z); D.save(f'{out}/{n}.png', im); np.savez(f'/dev/shm/{n}.npz', **D.LAST); print(n, im.shape, f'{time.time() - t:.0f} s', flush=True)
