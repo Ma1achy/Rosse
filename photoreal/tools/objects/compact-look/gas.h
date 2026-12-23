@@ -100,7 +100,7 @@ static Gas gas(const Sys &P, const Maps &m, V p, double t, V k, f32 px) {
 }
 static f32 step_length(const Sys &P, V p, V d) {
     f32 r = sqrtf(p.x * p.x + p.y * p.y), rd = P.rd, x = r / rd; f32 H = P.hr * max(r, P.rin) * powf(min(max(x, 1e-7f), 1.2f), .125f), top = 5.2f * H * (1 + 1.1f * P.bulge * smooth(.6f, .95f, x)) + fabsf(P.warp) * r * powf(min(x, 1.3f), 1.5f), h = .2f, az = fabsf(p.z), dz = fabsf(d.z);
-    if (x > 1.32f) h = min(h, max(.6f * (r - 1.31f * rd), .010f)); else if (P.tau > 0 && r > P.rin * .8f) { if (az > top) h = min(h, max((az - top) / (dz + .12f), .4f * H)); else h = min(h, .26f * P.step_k * H / (dz + .20f)); } else h = min(h, max(.35f * P.rin, .5f * az));
+    if (x > 1.32f) h = min(h, max(.6f * (r - 1.31f * rd), .010f)); else if (P.tau > 0 && r > P.rin * .8f) { if (az > top) h = min(h, max((az - top) / (dz + .12f), .4f * H)); else h = min(h, .26f * P.step_k * H * (1 - .55f * smooth(.78f, .98f, x)) / (dz + .20f)); } else h = min(h, max(.35f * P.rin, .5f * az));
     if (P.st_tau > 0 && p.x > -.25f && p.x < 1 && p.y > -.35f && p.y < .3f && az < .13f) h = min(h, az > 5 * P.st_w ? max((az - 4.5f * P.st_w) / (dz + .1f), .006f) : .45f * P.st_w + (x < .8f ? .01f : 0));
     if (P.mag > 0) { f32 R = len(p); if (R < 1.8f * P.mag) h = min(h, max(.045f * R, .10f * P.rwd)); else h = min(h, .6f * (R - 1.75f * P.mag)); }
     if (P.wind > 0) h = min(h, .03f + .08f * len(p)); if (P.spray > 0 && x > .7f && x < 1.35f && az < .3f && fabsf(wrap(atan2f(p.y, p.x) - P.phi_i) - .8f) < 1.15f) h = min(h, .013f);

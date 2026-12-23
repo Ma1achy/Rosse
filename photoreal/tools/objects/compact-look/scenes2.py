@@ -38,9 +38,9 @@ def hole_view(name, spp=None, t=0., cam=None, shutter=0.):
 #        system, camera, white temperature, stops, white balance, sky, caption
 VIEWS = dict(
     nova_mid=(nova, lambda: view(3.0, 66, -62, 38), 9000, 3.0, 9500, 'Dwarf nova late in outburst, by eye: white dwarf 0.8, companion 0.55 solar masses, 6.6 hour orbit'),
-    nova_near=(nova, lambda: view(1.05, 68, 62, 52, (.12, .06, 0)), 9000, 2.7, 9500, 'The same disc from above the rim, where the stream lands'),
+    nova_near=(nova, lambda: view(1.05, 68, 62, 52, (.12, .06, 0)), 9000, 3.0, 8800, 'The same disc from above the rim, where the stream lands'),
     quiet_mid=(quiet, lambda: view(3.0, 66, -62, 38), 5200, 1.9, 6200, 'The same system between outbursts'),
-    wide_mid=(wide, lambda: view(3.0, 66, -118, 38), 12000, 2.7, 10000, 'Black hole (7) feeding on a subgiant (2.3 solar masses), 2.6 day orbit'),
+    wide_mid=(wide, lambda: view(3.0, 66, -118, 38), 12000, 2.7, 10000, 'Black hole (7 solar masses) feeding on a subgiant (2.3 solar masses), 2.6 day orbit'),
     nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 5200, 1.5, 6000, 'The same system with the spotted companion near: K dwarf, 4500 K, spun up to a 6.6 hour turn'),
     polar_mid=(polar_wd, lambda: view(2.1, 72, -70, 42, (.42, 0, 0)), 4300, 1.9, 6000, 'Magnetic white dwarf with no disc: the field catches the stream and leads it to the poles'),
     polar_near=(polar_wd, lambda: view(.62, 74, -50, 52, (.07, 0, .03)), 5200, 1.7, 7500, 'The curtain of falling gas and its landing arcs'),
@@ -56,10 +56,10 @@ def shot(name, **k):
     s, c, wt, stops, wb, note = VIEWS[name]; s = s(**k); c = c(); w = light(EYE, wt)[1]; im = s.render(c, SPP, sky(), w * 2e-4); return s, c, im, w, stops, wb, note
 
 
-def film2(x, keep=.75, contrast=1.05, vivid=1.32):
+def film2(x, keep=.75, contrast=1.05, vivid=1.):
     """Film curve with the eye's colour kept: part of each colour follows its own dye layer (highlights bleach), part keeps the ratio of the
     linear light, so a 5000 K surface prints as orange beside a 12000 K one as it is, not as beige. Bleaching wins above three stops over grey."""
-    y = x @ D.LUM; x = np.maximum(y[..., None] + vivid * (x - y[..., None]), .02 * y[..., None] + 1e-9)      # colour film and cameras both print colours about a third stronger than the light has them
+    y = x @ D.LUM; x = np.maximum(y[..., None] + vivid * (x - y[..., None]), .02 * y[..., None] + 1e-9)      # 1: print the light's own colour ratios (within 7 %, tested); more would flatter
     y = x @ D.LUM; lin = lambda v: np.where(v <= .04045, v / 12.92, ((v + .055) / 1.055)**2.4); srgb = lambda v: np.where(v <= .0031308, 12.92 * v, 1.055 * np.maximum(v, 1e-9)**(1 / 2.4) - .055)
     a = lin(D.film(x, contrast)); g = lin(D.film(np.repeat(y[..., None], 3, -1), contrast)); r = x / y[..., None]; b = g * r; top = b.max(-1, keepdims=True); over = np.maximum(top - 1, 0) / np.maximum(top - g, 1e-6); b = b + (g - b) * np.clip(over, 0, 1)
     k = keep * np.clip(1.25 - y / 1.8, 0, 1)[..., None]; return np.clip(srgb(a * (1 - k) + b * k), 0, 1)

@@ -87,17 +87,18 @@ def crust_near(): return *isolated(cam(polar(2.1, 118, 8), 62, target=(.25, -.1,
 def crust_mid(): return *isolated(cam(polar(6.2, 108, 22), 40), SOFT, 1.0e6, 2.5, 2e-4), 'The same star from 60 km; bent light shows 75% of its surface'
 def crust_far(): return *isolated(cam(polar(34, 100, 30), 22, target=(0, 3, 0)), SOFT, 1.0e6, 2.5, 4e-5), 'From 400 km'
 def crust_eye(): return *isolated(cam(polar(6.2, 108, 22), 40), EYE, 1.0e6, 1.2, 2e-4), 'By eye'
-def glitch(): return *isolated(cam(polar(4.2, 96, 40), 44), SOFT, 1.0e6, 2.5, 2e-4, fault=1.6), 'Ten days after a glitch: heat from the slipped fault reaches the surface'
+def glitch(): return *isolated(cam(polar(4.2, 96, 40), 44), SOFT, 1.0e6, 2.5, 2e-4, fault=FAULT), 'Ten days after a glitch: heat from the slipped fault reaches the surface'
 
 
 def fed(rin=9., rout=34., t=0., near=False):
     """An X-ray pulsar near its Eddington rate per pole: disc cut off by the field, curtains, and a column with height on each pole."""
     a = near_hole(hr=.055, levels=3, tex=.7, heat=.11, tau=60., dtex=1.); s = a; s.set(M=0, bh=0, rin=s.P.rd * rin / rout, lit=.5); r = np.exp(-np.arange(NR) * 13.8155 / (NR - 1)); s.Tr = 7.5e6 * (r * rout / rin)**-.75 * np.maximum(1 - .9 * np.sqrt(np.minimum(rin / rout / r, 1)), .05)**.25 * 1.35; s.set(t=t)
     m = heat_map(seed=8, Tp=8e6, floor=.6, nv=512); return Pulsar(m, s, tilt=.42, col_h=.24, col_w=.055, col_T=6.2e7, col_a=70., bub=.34, rin=rin, disc=rout, fun_a=60., fun_w=.085, fun_T=1.1e7, arc=.42, irr=1., rmed=rout * 1.35, t=t)
-def column_near(): s = fed(); c = cam(polar(4.4, 72, -40), 42, target=(.35, -.05, .75)); w = light(COL, 2.6e7)[1]; return s, c, s.render(c, COL, w * 1e-4), w, 1.9, 'Accretion column on a magnetic pole, 3.6 km high: gas falls at half the speed of light, stops in a shock and sinks, shining through its sides. 0.5-3, 3-8, 8-30 keV'
+def column_near(): s = fed(); c = cam(polar(4.4, 72, -40), 42, target=(.35, -.05, .75)); w = light(COL, 2.6e7)[1]; return s, c, s.render(c, COL, w * 1e-4), w, 1.9, 'Accretion column on a magnetic pole, 2.9 km high: gas falls at half the speed of light, stops in a shock and sinks, shining through its sides. 0.5-3, 3-8, 8-30 keV'
 def column_mid(): s = fed(); c = cam(polar(27, 66, -40), 44); w = light(MID, 1.05e7)[1]; return s, c, s.render(c, MID, w * 6e-6), w, 1.6, 'Accreting pulsar: the field cuts the disc off and guides its gas to both poles. 0.5-2, 2-5, 5-12 keV'
 
 
+FAULT = .55
 ALL = 'crust_near crust_mid crust_far crust_eye glitch column_near column_mid'.split()
 if __name__ == '__main__':
     o = sys.argv[1]; os.makedirs(o, exist_ok=True)

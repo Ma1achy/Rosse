@@ -16,7 +16,7 @@ SB_NEB = L_NEB * 1e-7 * KCD / (4 * np.pi) / (np.pi * (R_NEB / 100)**2) ; SB_STAR
 _vol = {}
 def volume(seed, cells, shock, n=int(os.environ.get('VOL', 352)), half=1.16):
     """The still part of the nebula, made once (about 15 s) and kept on disc."""
-    key = 'neb2_%g_%g_%g_%d' % (seed, cells, shock, n)
+    key = 'neb8_%g_%g_%g_%d' % (seed, cells, shock, n)
     if key not in _vol:
         f = os.path.join(HERE, '.cache', key + '.npy')
         if not os.path.exists(f): N = CNeb(); [setattr(N, a, float(b)) for a, b in dict(ax=AXIS[0], ay=AXIS[1], az=AXIS[2], seed=seed, cells=cells, shock=shock).items()]; v = np.zeros((n, n, n, 4), np.float32); NLIB.bake(ct.byref(N), n, f32(half), v.ctypes.data_as(fp)); os.makedirs(os.path.dirname(f), exist_ok=True); np.save('%s.%d.npy' % (f, os.getpid()), v); os.replace('%s.%d.npy' % (f, os.getpid()), f)

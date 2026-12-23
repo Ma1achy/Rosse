@@ -1,0 +1,74 @@
+# Compact objects, second pass (23 Dec 2026)
+
+Follows `compact-look.md`. Code: `photoreal/tools/objects/compact-look/`. Pictures, clips and every round: branch `cloud/compact-look-2-images`.
+
+**Labels.** SECONDHAND: seen in a search extract, page not opened · DERIVED: computed or measured by our code · PRIOR: memory. **Nothing is READ.** The network rules again refused arXiv, journals and agency sites; only a search service answered. Check any SECONDHAND number before using it as a hard limit.
+
+## Main results
+
+1. **A real flow replaces noise in the disc.** A small gas simulation runs once per object (14 s on four cores) and is kept as looping maps. The renderer reads those same maps at up to three sizes, so fine detail is also flow. The marcher now does 16 map reads a sample, against 24 to 40 noise octaves before.
+2. **One density function serves every feeding disc**, from the rim of a binary to three Schwarzschild radii from the hole, and round an X-ray pulsar (`gas.h`). Its inputs are in section 3.
+3. **The view near a black hole bends light and is one-sided**, by exact paths and shifts. The dark disc has the right size to 3% (tested).
+4. **Colour was hidden by white balance and by hot rims, not by the film curve.** The old balance, 6500 K, sat close to the rim's own colour, and the first systems had rims near 6000 K. A balance near the disc's mean (9500 K) and a dwarf nova late in outburst (4550 K rim) show the range. The old film curve bleached mid tones by under 20%. The new one prints the light's own red to blue ratio within 7% (tested), so nothing is painted.
+5. **A bug had made discs 800 times too bright as lamps.** While this pass was being built, the disc's light was summed down inside the white dwarf. It lit companions wrongly until fixed; a test now holds the sum to GMṁ/2R.
+6. **Strengths that were chosen by eye are now tied to physics** (section 5).
+
+## 1. How others solved the same faults
+
+| Fault | Source | What we take | Label |
+|---|---|---|---|
+| Companion surface | Roche tomography of AE Aqr and BV Cen, Watson and others [1] | 18% and 25% of the northern hemisphere spotted; a large high-latitude spot, off the pole; spots at nearly all latitudes; a chain down to the inner point | SECONDHAND |
+| Disc texture | Shearing-box studies, Guan and others [2] | density is made of narrow filaments swept back into trailing spirals; the pattern is local; density lives longer than velocity or field | SECONDHAND |
+| Disc shocks | Ju, Stone and Zhu 2016, 2017 [3] | spiral shocks matter most in hot discs, turbulence in cool ones; effective viscosity 0.02 to 0.05 | SECONDHAND |
+| Moving texture | Water flow by Vlachos 2010 [4] | two copies half a cycle apart pulse. We carry neighbouring frames of one real flow toward each other instead, so nothing pulses | SECONDHAND |
+| Near the hole | Bruneton 2020; NASA disc film [5] | stars stay points; knots shear into light and dark lanes; the side coming toward us is brighter | SECONDHAND |
+| Star's heat | De Grandis; Igoshev [6] | many small hot regions far apart; hot regions deform along the field | SECONDHAND |
+| Stream | Lubow and Shu, as cited in [7]; ZEUS-3D study [7] | narrow, nearly ballistic; the splash is uneven and part flows over the rim | SECONDHAND |
+| Column | Zhang, Blaes and others [8] | a shock over a sinking zone; light leaves through the sides; the shock bobs at 10 to 25 kHz; photon bubbles | SECONDHAND |
+| Magnetic white dwarf | HU Aqr maps; CYCLOPS [9] | the curtain rises from footpoints all along the stream | SECONDHAND |
+| Nova shell | GK Per, Shara; Liimets; Harvey [10] | near a thousand comet-like knots pointing at the star, wavy tails, a boxy cylinder-like outline | SECONDHAND |
+| Pulsar nebula | Porth and others 2014 [11]; `nebula-physics.md` | torus, ring, knot and jets from one flow; wisps leave the shock; threads hang inward | SECONDHAND |
+| Glitch | Vela after large glitches [12] | no change above 3% was ever seen, so our heat is kept below that (tested) | SECONDHAND |
+
+## 2. The flow (`flow.cpp`)
+
+Two-dimensional gas in (ln r, angle) over the full circle and |ln r| < 0.5, thickness 0.055 r. Orbital motion is removed exactly by sliding rows; the rest is second-order finite volumes, so waves steepen into thin fronts. A heat tracer is carried along and cools.
+
+**The approximation, by name:** magnetic turbulence cannot last in two dimensions. Its stress is replaced by random stirring of about one thickness that rides with the gas for about an orbit. Raw spread of ln(density): 0.39 (DERIVED).
+
+**At any time, with no history.** The disc is cut into rings half a unit of ln r wide. Each runs the stored loop on its own orbital clock and two rings overlap. Between stored frames, the earlier one is carried forward and the later one back by the orbital speed. Tested: contrast and fineness are the same at t = 0 and 10⁶, wakes trail, eddies ride at the orbital rate within 12%, and the loop closes.
+
+Maps: 20 frames × 160 × 1024 × 2 bytes = 6.6 MB. Half size in each direction and 10 frames is 0.8 MB, which is the version for the engine; not yet compared by eye.
+
+## 3. Inputs of the shared disc function
+
+`rd, rin` size · `hr` thickness · `tau` depth at the rim · `tex, heat, levels, dtex` strength and sizes of eddies, torn atmosphere · `shock` spiral arms · `bulge, phi_i, r_i, spot_T, spray, over` landing stream · `warp, warp_ph` · `lit` share of heat from the centre · `Tr` temperature table · `wind` · `line` hydrogen light · `mag…` magnetic white dwarf · `M, bh` hole, bending and shifts · `shutter` motion blur · `step_k` cost. Only `Tr`, `hr`, `tau` and `M` should need to change for a giant hole.
+
+## 4. What was built
+
+| Piece | How | Exact or approximate |
+|---|---|---|
+| Companion | shape of its lobe; surface from `stars-look`; spots thinned at the pole, added at lower latitudes and in a chain to the inner point; gravity darkening; shadow band; heated face without a hard edge | shape exact; spot layout made up to fit tomography |
+| Stream and splash | four braided strands that break into beads; thrown-up gas on tilted orbits, so it arcs and rains back half a turn on | path exact; strands approximate |
+| Hydrogen glow | thin gas shines in Balmer lines, opaque gas does not | strength chosen |
+| Neutron star | field of about 5600 poles buried along arcs; T⁴ follows the field's angle; heat spread sideways by 80 m; hot spots with soft edges | field exact for its poles; layout made up |
+| Glitch | heat along one slipped fault | shape made up, total held below 3% |
+| Fed poles | curtains, a shock at 2.9 km, an opaque glowing wall below with rising bubbles, light on the crust | paths exact; column approximate |
+| Magnetic white dwarf | each point of the stream feeds the field line through it | dipole exact; taking-over approximate |
+| Nova shell | knots a hundredth of the radius across, with wavy tails | made up to fit GK Per |
+| Pulsar in its nebula | threads baked in one volume; ring, wisps, torus, jets, knot; `wind.py` inside; one path over ten decades | light totals tied to the Crab |
+
+## 5. Where the strengths come from (`brightness.py`, tested)
+
+| Thing | From physics | Drawn |
+|---|---|---|
+| Burst flame | 2.55×10⁷ K, Eddington limit for helium | 2.35×10⁷ |
+| Swollen star at 66 km | 1.03×10⁷ K, same limit | 0.8×10⁷ |
+| Fireball | 1.27×10⁸ K for 3×10⁴¹ erg/s | 0.83×10⁸ |
+| Column wall | 6.0×10⁷ K for 2.5×10³⁸ erg/s a pole | 5.0×10⁷ |
+| Curtain of the magnetic white dwarf | as bright as a 4200 K surface | set near that by its depth, not measured |
+| Pulsar and nebula | 6×10³³ and 1.3×10³⁶ erg/s of visible light (PRIOR) | scaled to them |
+
+The nebula and the pulsar's own light differ by some 10¹⁸ in surface brightness, so each has its own exposure; in the dive clip it closes smoothly.
+
+**Still not true:** stars behind bright surfaces are shown far too bright, as before.  The hydrogen glow, wind haze and torus-to-filling ratio are chosen.
