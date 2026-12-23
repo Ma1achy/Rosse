@@ -437,6 +437,16 @@ The fog view lost accuracy in the thin ice round a low star. The lean rule is no
 
 **WGSL.** `wgsl/column.wgsl` (page pass) and `wgsl/shadow.wgsl` (clear table, star depth) use only core WGSL: 32-bit floats, storage buffers, no optional features. `wgsl/match.mjs` runs them in Chromium's software WebGPU and holds them against the Rust code for stratocumulus, trade cumulus, storms and a front. Mean light of a column differs by at most .0003 (of .05 to .43); under 0.1 % of texels differ by more than .02; the clear table is equal to the last bit printed; light toward the star differs by at most .0004 on average, .026 at worst. A wrong constant put in on purpose makes it fail. **Not in WGSL:** hurricanes, hill clouds, other worlds, billows near the eye in the star block (so blocks with cells under a km differ), slopes, spreading of heights, packing, grown clouds, fog. Texels under 50 m would need an origin of their own, as floats run out.
 
+### Clips
+
+| Clip | What | Notes |
+|---|---|---|
+| `grow` | ten minutes of one cumulus in ten seconds | 40 frames drawn, the rest filled in by following motion; that cloud is placed by hand (`--hero`), its neighbours by the weather |
+| `pour` | a deep layer of sea fog comes over a ridge, 24 minutes in ten seconds | 60 frames drawn; the flow is solved again for every frame |
+| `down` | 25,000 km to 60 m above the sea | 96 frames, one set of pages and voxels throughout, so nothing is swapped |
+
+Continuity of `down`, MEASURED on small grey copies: the change from frame to frame is even (1 to 28 of 255) but for one frame, 55. That is the 0.3 km deck of middle cloud at 6.6 km, entered and left within two frames because the eye falls 1.2 km a frame there. It is a real crossing and no fault of the levels, but it reads as a blink; the flight should slow down there.
+
 ### 11.6 Rounds
 
 | Round | Worst faults seen | What was changed |
@@ -461,15 +471,16 @@ Light kept between texels of 1.5, 6 and 24 km: 14 % at worst for a breaking shee
 2. The globe: edges of sheets are still a little torn, and fronts lack the long smooth veils of real ones. The hurricane still looks like a small bright sticker; `cyclone.rs` was not touched.
 3. Shade inside storms is one flat blue-grey in all pictures but the two drawn with the light of `cloud/sky-light`, which cures it. One limit was mended here: thin cloud that absorbs nothing must show the brightness around it, and our sky term gave .65 of it.
 4. The anvil seen from the side: its plume downwind is a soft band; pouches hardly show; beside the core a smooth lobe of page ice stands behind the grown, knuckled part.
-5. Shelf and wall cloud are in the shape but do not read as such in any picture. The plume above the anvil is not drawn.
-6. Closed sheets are a third too rough below 7 km, and some borders between open and closed patterns are too sharp.
-7. Lens clouds have a slightly saw-toothed rim, and their moisture was set by hand.
-8. Fog: ground under it is bare and even, with no trees standing out; there is none in the global pages; ground mist is a faint streak; the river-cut land has too even a spacing of valleys.
-9. Wisps passing the eye inside fog are faint at this strength of fog.
-10. Grown clouds carry over to page clouds at the edge of their block without a blend; a camera that flies far needs blocks that follow it. Not tested.
-11. Night storm: the rain lit by the flash is a bright strip at the horizon with square ends, and a few far heaps beside it are still boxes.
-12. Roll clouds, fallstreak holes, virga and billows are in the field, but no picture was found or made that shows them.
-13. Venus and Titan still have no simulated weather.
-14. All times are estimates from counts. No graphics card has run this.
+5. The cumulus of the clip grows top-heavy, like a mushroom: its later thermals widen too much for the stem they leave.
+6. Shelf and wall cloud are in the shape but do not read as such in any picture. The plume above the anvil is not drawn.
+7. Closed sheets are a third too rough below 7 km, and some borders between open and closed patterns are too sharp.
+8. Lens clouds have a slightly saw-toothed rim, and their moisture was set by hand.
+9. Fog: ground under it is bare and even, with no trees standing out; there is none in the global pages; ground mist is a faint streak; the river-cut land has too even a spacing of valleys.
+10. Wisps passing the eye inside fog are faint at this strength of fog.
+11. Grown clouds carry over to page clouds at the edge of their block without a blend; a camera that flies far needs blocks that follow it. Not tested.
+12. Night storm: the rain lit by the flash is a bright strip at the horizon with square ends, and a few far heaps beside it are still boxes.
+13. Roll clouds, fallstreak holes, virga and billows are in the field, but no picture was found or made that shows them.
+14. Venus and Titan still have no simulated weather.
+15. All times are estimates from counts. No graphics card has run this.
 
 **Next pass should try:** building the light grid of `cloud/sky-light` into `render.rs`; the hurricane and fronts on the globe; blending voxel blocks into pages in flight; fog in the global pages by valley share and humidity; steps close to storms (nearest: half-size rays inside thick cloud); a jump-flood distance pass and the voxel splat in WGSL.
