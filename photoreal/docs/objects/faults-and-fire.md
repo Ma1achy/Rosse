@@ -69,7 +69,21 @@ Stretched beyond their range: the lava opening law on ice; Earth's cone shapes o
 
 ## 4. Tests
 
-TESTS
+`cargo test --release`: 14 tests, all pass, about 3 s once the globe is on disk. Values DERIVED.
+
+| Asked | Test | Found |
+|---|---|---|
+| Every fault lies on a cause | no pull gives no break; breaks stay where the pull is; the ridge has a parting speed behind it and quiet ground far from any edge has none | pass |
+| Lengths follow the law | whole breaks longer than 250, 500, 1000, 2000 m on ten squares | exponents 1.57, 1.72, 1.78 for a wanted 1.7 |
+| Openings add up to the pull | widths times lengths against the stretching asked for | 1.22 of it: **22 % too much**, from the scatter given to each break |
+| The Thingvellir swarm | mean length from its shortest and longest by our law | 134 m; **measured 620 m.** One law from 57 m up makes too many short breaks. The test only asks for the right order of size |
+| Tips that pass | overlap over step, 522 pairs | median 3.4 (published mean 4.2) |
+| No seams | the same ground asked from two squares 6 km apart, 6000 places | none differ by over 5 cm. Only breaks over 150 m: shorter ones are made near the middle of a square only, so **two squares do differ in small cracks** |
+| Levels agree | wide cell against the mean of its fine ones | equal to rounding |
+| Same seed, same ground | every bit of two bakes | equal |
+| Walls keep rays out | 0.7 of the distance given, in random directions from 3900 places | 31 of 54 922 steps end in rock (0.06 %); seen as rare dots |
+| Columns | sides counted on 240 cells | five 22 %, six 63 %, seven 12 %, four 3 % |
+| Streams bend | 80 m of sliding | they bend by 80 m; without it 0 |
 
 ## 5. What each picture shows, and what still gives it away
 
@@ -77,15 +91,50 @@ STATE
 
 ## 6. Rounds
 
-ROUNDS
+| Round | Worst faults | Cause, and cure |
+|---|---|---|
+| 1 | speckled walls; ridge opening at 88 km/Myr; camera inside the crack | speed read from the slope of a rough map; now from the plates |
+| 2 | pepper on every wall | each piece was judged from where the ray stood, and the noise that shapes alcoves was cut off below its own size. Judged at the piece's middle, noise bounded |
+| 3 | pyramids for cones; columns in loose soil; brick neck; pale fog from the air | heaps added up instead of the higher one standing; loose ground and massive rock got their own faces |
+| 4 | loose scarp like television noise; neck sliced into plates | a pattern's scale changed from place to place; steps too long beside near-upright ground |
+| 5 | flakes hanging in cracks | layers thinner than the ray's stop distance passed for a touch |
+| 6 | slots pitch black; white continents and a square island from orbit | light rays too wide to enter a slot, now narrow; the whole globe had been given one place's climate; wide pixels stopped high above the sea |
+
+Small sheets of the rounds are in the images branch under `rounds/`.
 
 ## 7. Cost
 
-COST
+**No graphics card has run this.** Counts are from the reference tracer, for one eye ray at 1600 x 1000; a frame of 3024 x 1890 is 5.7 M pixels.
+
+PERPIX
+
+A *step* reads one page (four cells of 21 numbers). A *wall* asks for 9 pieces in one or two layers; whether a piece stands is remembered, so most cost a hash and a table look-up. *Stones* looks up four cells for each halving of size that a pixel can show.
+
+| Item | Made on the CPU | Memory |
+|---|---|---|
+| Pages of 1024^2, six levels | 2 to 6 s on 4 shared cores | 84 bytes a cell as floats: 88 MB a level. Packed for the engine: 14 bytes, 15 MB a level (DERIVED, not built) |
+| River square 1200^2, 24 steps | 12 to 20 s, mostly one core | 24 bytes a cell, 35 MB |
+| Lava flow, 5200 lobes on 1040^2 | about 1 s, one core | 16 bytes a cell, 17 MB; can be dropped after the bake |
+| Break list, some 7000 to 13 000 breaks | under 0.5 s | 80 bytes each, 1 MB |
+| Ash column, 200 cells wide | about 4 s on 4 cores | 12 bytes a cell, 96 MB as floats; about 1/12 packed |
+| Edges of plates (`Slide`) | 6 s, once a world, kept on disk | 25 MB |
+
+**Where it is too dear.** Beside a crack an eye ray asks for a wall 100 to 290 times, bounce and shadow rays included. In the engine, walls near the eye should be marched only for the eye ray and the sun, with sky light from the page, and beyond about 200 m they should be bumps in the page. That cut is not built or shown here, nor are the three settings LOOK.md asks for.
+
+**One knob:** a piece, stone or grain is drawn while it is wider than a set number of pixels (2.5 for blocks, .75 for stones, 2 for grain), each fading over a range of sizes.
 
 ## 8. Asked for and not done
 
-NOTDONE
+**Built but shown in no finished picture:** steam alone, wrinkle ridges' neighbours, thrust faults (`Kind::Thrust` exists; the fold belt is planet-geology's own ground drawn by us).
+
+**Not built:**
+- Pulling apart: hot springs, mud pots, vents and pillow lava on the sea floor. `landforms-fire` has first versions.
+- Pressing together: overturned beds, uplifted shore terraces, a thrust scarp of its own.
+- Cracks: frost wedges and drying after repeated wetting. Joint sets are only the walls' own.
+- Volcanoes: domes, tuyas, tubes beyond their roof holes, glowing rivers of lava, fountains.
+- Worlds: Io's sunk craters up close, torn ice bands, long troughs on a still lid.
+- A clip of long time running fast; earth movement is only a formula of the clock.
+- The common light module, water module and noise of the plan: light here is this tracer's own, with one sun.
 
 ## 9. What we must build for the live renderer
 
