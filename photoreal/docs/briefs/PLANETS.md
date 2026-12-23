@@ -143,3 +143,14 @@ Extra pictures: sun through an oak crown, forest floor in leaf light at noon and
 ## The plan for the live renderer (23 December)
 
 `photoreal/docs/planet-architecture.md` on this branch is the plan for turning all planet work into one system: parts and who owns what, data contracts, light, bands, the octree, budgets, tests and build order. Read the sections on your part before you design an interface. Hand over in its forms: shares of substances, not colours; one light list; one water module; one ground state; one noise. If your work shows the plan is wrong, say so in your document with the reason, and the plan will be changed. Look comes first in the pictures; the plan decides how the pieces join.
+
+## From a pebble to space, and fast flight
+
+The owner: "you should be able to fly around the planets quickly, and go from like a pebble into space seamlessly."
+
+- One unbroken move from a pebble at the eye, to standing height, to the hills, the coast, the clouds, the whole globe, its moons and the stars, and back down to the same pebble. No loading, cut, fade, pop, or change of place, shape, colour or total light. The pebble, the field it lies in and the brown patch seen from orbit are one thing.
+- Fast flight anywhere: low along a valley, round the globe in under a minute, a steep dive from orbit. The natural speed follows the height above the ground, so one control works from walking to orbit; the user can go faster or slower.
+- Detail follows size on screen only. There is always a coarser answer already in memory under every place, for ground, water, plants, clouds and air, so a page that is late is a little soft and never a hole. Pages ahead on the path are asked for early, coarse ones first, with a fixed amount of work a frame.
+- A finer level must add detail without moving what is already seen. It fades in over a range of size on screen. Two levels of one thing must agree in mean height, slope, colour, roughness and shadow.
+- Positions are held against a nearby origin with double offsets. Nothing may shake or swim at pebble scale on the far side of a planet, or while the planet turns and orbits.
+- Show it: every job gives at least one clip through its own part of this move, up and down, and one at speed. Check it frame by frame for jumps. Give the pages asked for each frame, the latest a page arrived, and the memory held.
