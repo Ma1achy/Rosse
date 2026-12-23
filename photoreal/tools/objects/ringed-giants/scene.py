@@ -95,11 +95,20 @@ def clumps(r, phi, w, t):
         if L < 1.2 * w: break
         wrap = max(6, int(6.2831853 * 2. / (L * (5.5 + 2 * k)))) ; age = t * .62**k; ps = (phi - age * (om - .35)) / 6.2831853 * wrap
         v = vn2(ps + 13.7 * k, r / L, 71 + k, wrap); v = v if k % 3 != 1 else .55 - 1.5 * abs(v); s += a * v * min(1., L / (1.2 * w) - 1.); a *= .86
+    for k in range(3):                                                # fresh knots, only a little drawn out: about as long as wide times four
+        L = (.021, .0095, .0042)[k]
+        if L < 1.2 * w: break
+        wrap = int(6.2831853 * 1.9 / (L * 4)); x, y = (phi - 2.2 * (r**-1.5 - .35)) / 6.2831853 * wrap, r / L; i, j = int(np.floor(x)), int(np.floor(y)); v = 0.
+        for m in range(9):
+            a_, b_ = (i + m % 3 - 1), j + m // 3 - 1; c = a_ % wrap; q = _h(c, b_, 131 + k)
+            if q < .62: continue
+            dx, dy = x - a_ - _h(c, b_, 141 + k), y - b_ - _h(c, b_, 151 + k); g = .10 + .28 * _h(c, b_, 161 + k)**2; v += (q - .5) * 2.4 * np.exp(-((dx + .5 * dy)**2 + dy * dy) / (g * g))
+        s += 2.4 * v * min(1., L / (1.2 * w) - 1.)
     # big pieces still feeding the ring: a knot, a trailing and a leading stream drawn out by shear, and a thin swept lane beside each
     for k in range(26):
         ri = 1.5 + 1.15 * _h(k, 1, 5); d = r - ri; h = .006 + .013 * _h(k, 2, 5)**2
         if abs(d) > 7 * h: continue
-        f = (phi - 6.2831853 * _h(k, 3, 5) + 9.42477796) % 6.2831853 - 3.14159265; W = max(h, .7 * w); fade = min(1., (h / W)); L = .35 + .9 * _h(k, 4, 5); q = d + .5 * h * np.tanh(f / .05) + .028 * h / .01 * f * .3; s += fade * (2.1 * np.exp(-(q / W)**2 - np.abs(f) / L) - 1.5 * np.exp(-((q - 2.4 * W * np.sign(f)) / (1.1 * W))**2 - np.abs(f) / (.6 * L)) + 1.6 * np.exp(-(d / (1.4 * W))**2 - (f * r / (2.2 * W))**2))
+        f = (phi - 6.2831853 * _h(k, 3, 5) + 9.42477796) % 6.2831853 - 3.14159265; W = max(h, .7 * w); fade = min(1., (h / W)); L = .35 + .9 * _h(k, 4, 5); q = d + .5 * h * np.tanh(f / .05) + .028 * h / .01 * f * .3; s += fade * (3.0 * np.exp(-(q / W)**2 - np.abs(f) / L) - 1.5 * np.exp(-((q - 2.4 * W * np.sign(f)) / (1.1 * W))**2 - np.abs(f) / (.6 * L)) + 1.6 * np.exp(-(d / (1.4 * W))**2 - (f * r / (2.2 * W))**2))
     return s
 
 @njit(cache=True, fastmath=True)
@@ -174,14 +183,14 @@ def ring_light(sh, mus, cn, power, surge, kind, par, x, y, vx, vy, vz, s, w, t):
     T = o[0]; X = o[1] * B + o[4] * D * wd[0] + o[5]; Y = o[2] * B + o[4] * D * wd[1] + o[6]; Z = o[3] * B + o[4] * D * wd[2] + o[7]
     if g != 1.: T = max(T, 1e-9)**g; k = (1 - T) / max(1 - o[0], 1e-9) if o[0] < 1 - 1e-9 else g; X *= k; Y *= k; Z *= k
     if kind == 4:                                                       # sheared clumps act on depth: scale by how light saturates
-        q = 1.15 * clumps(r, phi, w, t) - .45; g = np.exp(q); T1 = max(T, 1e-6)**g; k = (1 - T1) / max(1 - T, 1e-6) if face == 0 else g * T1 / max(T, 1e-6); k = min(k, 6.); X *= k; Y *= k; Z *= k; T = T1
+        q = 1.25 * clumps(r, phi, w, t) - 1.0; g = np.exp(q); T1 = max(T, 1e-6)**g; k = (1 - T1) / max(1 - T, 1e-6) if face == 0 else g * T1 / max(T, 1e-6); k = min(k, 6.); X *= k; Y *= k; Z *= k; T = T1
     i = int((r - sh[0]) / sh[1])
     if 0 <= i < sh[2] and sh[6][i] > 0:                                 # leaning wakes: two-fold change round the ring, fading as the eye climbs
         along = (-y * vx + x * vy) / r; out = (x * vx + y * vy) / r; h = np.sqrt(along * along + out * out) + 1e-9; a = np.arctan2(along, out) - np.radians(68); m = sh[6][i] * np.cos(2 * a) * min(1., .45 / max(mu, .2)); k = 1 + .22 * m * (1 if face == 0 else -1); X *= k; Y *= k; Z *= k; T = max(T, 1e-9)**(1 + .3 * m)
     return T, X, Y, Z
 
 @njit(cache=True, fastmath=True)
-def globe_light(M, TB, ph, x, y, z, n, vx, vy, vz, s, relief, gain):
+def globe_light(M, TB, ph, x, y, z, n, vx, vy, vz, s, relief, gain, cast=0.):
     """Colour of the globe at a surface point with unit normal n, seen along v."""
     ny = M.shape[0] - 2; dl = np.pi / ny; c = np.sqrt(n[0]**2 + n[1]**2); g = (np.arctan2(n[1], n[0]) % 6.283185307179586) / dl + .5; f = (np.arcsin(min(max(n[2], -1.), 1.)) + np.pi / 2) / dl + .5; I, J = min(int(g), 2 * ny), min(int(f), ny); g -= I; f -= J
     p = np.zeros(4)
@@ -197,6 +206,10 @@ def globe_light(M, TB, ph, x, y, z, n, vx, vy, vz, s, relief, gain):
     x0 = m0 / .025; L = .025 * (np.log1p(np.exp(-abs(x0))) + max(x0, 0.))
     if c > 1e-3:                                                        # slope light, faded out before the day's edge and the limb
         se = (-n[1] * s[0] + n[0] * s[1]) / c; sn = -n[2] * (n[0] * s[0] + n[1] * s[1]) / c + c * s[2]; q = min(max((m0 - .04) / .25, 0.), 1.) * min(max((m1 - .1) / .3, 0.), 1.); L *= min(max(1 - relief * q * (p[2] * se + p[3] * sn) / max(m0, .06), .35), 1.7)
+    if cast > 0 and m0 > .03:                                           # white cloud high above the deck: its shadow lies down-sun
+        for e in range(3):
+            q = cast * (.55 + .45 * e) / max(m0, .12); a_, b_, c_ = n[0] + (s[0] - m0 * n[0]) * q, n[1] + (s[1] - m0 * n[1]) * q, n[2] + (s[2] - m0 * n[2]) * q; g = (np.arctan2(b_, a_) % 6.283185307179586) / dl + .5; f = (np.arcsin(min(max(c_ / np.sqrt(a_ * a_ + b_ * b_ + c_ * c_), -1.), 1.)) + np.pi / 2) / dl + .5; I, J = min(int(g), 2 * ny), min(int(f), ny); g -= I; f -= J
+            h = (1 - f) * ((1 - g) * M[J, I, 0] + g * M[J, I + 1, 0]) + f * ((1 - g) * M[J + 1, I, 0] + g * M[J + 1, I + 1, 0]); L *= 1 - .17 * min(max((h - p[0] - .25) / 1.2, 0.), 1.) * min(m1 / .2, 1.)
     return X * L * gain[0], Y * L * gain[1], Z * L * gain[2], p[0], p[1], m1
 
 @njit(cache=True, fastmath=True)
@@ -238,7 +251,7 @@ def planetshine(M, TB, ph, s, inv, gain, warm, nr, na, rin, rout, nl, nh):
     return E
 
 @njit(parallel=True, cache=True, fastmath=True)
-def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, gain, a_, c0_, c1_, b0_, b1_, w0_, w1_, d_, p0_, p1_, mus, cn, power, surge, kind, par, moons, malb, Er, Ep, prin, prout, pxr, t, warm, jit, hide):
+def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, gain, a_, c0_, c1_, b0_, b1_, w0_, w1_, d_, p0_, p1_, mus, cn, power, surge, kind, par, moons, malb, Er, Ep, prin, prout, pxr, t, warm, jit, hide, cast):
     out = np.zeros((Hh, W, 3), np.float32); cov = np.zeros((Hh, W), np.float32); A = np.zeros((Hh, W, 2), np.float32); q2 = inv * inv - 1
     e2 = eye[0]**2 + eye[1]**2 + (eye[2] * inv)**2 - 1
     for py in prange(Hh):
@@ -274,11 +287,11 @@ def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, 
                         L0 += T * X * S; L1 += T * Y * S; L2 += T * Z * S; T *= Tm
                 if who == -1:
                     x, y, z = eye[0] + tp * d[0], eye[1] + tp * d[1], eye[2] + tp * d[2]; n = np.array([x, y, z * inv * inv]); n /= np.sqrt(n[0]**2 + n[1]**2 + n[2]**2)
-                    X, Y, Z, p0, p1, m1 = globe_light(M, TB, ph, x, y, z, n, v[0], v[1], v[2], s, relief, gain); S = moon_shadow(x, y, z, s, moons, theta); m0 = n[0] * s[0] + n[1] * s[1] + n[2] * s[2]
+                    X, Y, Z, p0, p1, m1 = globe_light(M, TB, ph, x, y, z, n, v[0], v[1], v[2], s, relief, gain, cast); S = moon_shadow(x, y, z, s, moons, theta); m0 = n[0] * s[0] + n[1] * s[1] + n[2] * s[2]
                     ts = -z / s[2] if s[2] != 0 else -1.
                     if ts > 0 and m0 > -.12:                              # the rings' shadow: averaged over the pixel and the star's disc
                         a0, a1 = x + ts * s[0], y + ts * s[1]; r = np.sqrt(a0 * a0 + a1 * a1); ra = abs(a0 * s[0] + a1 * s[1]) / r; ms = max(abs(s[2]), 1e-4); w = np.sqrt((pxr * tp / max(m1, .15) * ra / ms)**2 * .5 + (1.6 * theta * ts * np.sqrt((ra / ms)**2 + 1))**2); r1, g = modulate(kind, r, np.arctan2(a1, a0), w, par)
-                        for m in range(len(sheets)): sh = sheets[m]; Ts = box(sh[5], r1, w, sh[0], sh[1], sh[2], 1.); Ts = max(Ts, 1e-9)**(g * (np.exp(1.15 * clumps(r, np.arctan2(a1, a0), w, t) - .45) if kind == 4 and m == 0 else 1.)); S *= Ts
+                        for m in range(len(sheets)): sh = sheets[m]; Ts = box(sh[5], r1, w, sh[0], sh[1], sh[2], 1.); Ts = max(Ts, 1e-9)**(g * (np.exp(1.25 * clumps(r, np.arctan2(a1, a0), w, t) - 1.) if kind == 4 and m == 0 else 1.)); S *= Ts
                     X *= S; Y *= S; Z *= S
                     # ringshine, sent back by the local cloud colour at a middling angle
                     la = (np.arcsin(min(max(n[2], -1.), 1.)) / np.pi + .5) * (Er.shape[0] - 1); lo = np.arctan2(n[1], n[0]) / 6.283185307 * Er.shape[1]; i, j = min(int(p0), TB.shape[1] - 2), min(int(p1), TB.shape[2] - 2); fi, fj = p0 - i, p1 - j; K = .75 + .25 * m1
@@ -300,7 +313,7 @@ def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, 
 def jitter(ss):
     """Fixed offsets inside each sub-cell, shuffled so rows and columns are all different."""
     g = np.random.default_rng(4); a = (np.argsort(g.random((ss, ss)), 1) + .5) / ss; b = (np.argsort(g.random((ss, ss)), 1) + .5) / ss; return np.stack([a.ravel(), b.T.ravel()], 1)
-def render(v, M, TB, system, flat, H, moons=(), relief=1., gain=(1., 1., 1.), warm=(0., 0., 0.), t=11., shine=True, hide=False):
+def render(v, M, TB, system, flat, H, moons=(), relief=1., gain=(1., 1., 1.), warm=(0., 0., 0.), t=11., shine=True, hide=False, cast=0.):
     """Linear XYZ picture [h, w, 3] and the share of background still seen. H: scale height of the edge air in radii."""
     from globe import half
     eye = np.asarray(v.eye, float); F, R, U = v.frame(); tx = np.tan(np.radians(v.fov) / 2); s = norm(v.sun); inv = 1 / (1 - flat); pxr = 2 * tx / v.w / v.ss * 1.15; dist = max(np.linalg.norm(eye) - 1, .02)
@@ -313,4 +326,4 @@ def render(v, M, TB, system, flat, H, moons=(), relief=1., gain=(1., 1., 1.), wa
     C = M
     while C.shape[0] > 300: C = half(C)
     Ep = planetshine(C, TB, PHASES, s, inv, g, np.asarray(warm, float), 28, 72, rin, rout, 24, 48) if shine else np.zeros((2, 2, 2, 3))
-    return _render(v.w, v.h, v.ss, eye, F, R, U, tx, s, v.theta, inv, H, M, TB, PHASES, relief, g, *tab.pack, mus, tab.cn, system.power, system.surge, system.kind, system.par, ma, mal, Er, Ep, rin, rout, pxr, t, np.asarray(warm, float), jitter(v.ss), hide)
+    return _render(v.w, v.h, v.ss, eye, F, R, U, tx, s, v.theta, inv, H, M, TB, PHASES, relief, g, *tab.pack, mus, tab.cn, system.power, system.surge, system.kind, system.par, ma, mal, Er, Ep, rin, rout, pxr, t, np.asarray(warm, float), jitter(v.ss), hide, cast)

@@ -78,15 +78,15 @@ def uranus(n=131072):
     R = 25559.; s = lines(R, URANUS, n, 41000, 51600, .055 * tint(.92, .95, .98, 1., 1.02, 1.03), background=[(37000, 41350, 1.5e-4), (43000, 43700, 2e-5)]); return System('uranus', R, [s], kind=2, par=np.array([51149 / R, .00794, 38. / 58, 60 / R] + [0.] * 12), power=2.6)
 def neptune(n=131072):
     """Two thin dusty rings, two faint broad ones, and the arcs."""
-    R = 24764.; s = lines(R, [(62933, 26., .0045, .4), (53200, 110., .0032, .5), (57200, 100., .0009, .5)], n, 40700, 63600, .06 * tint(.85, .9, .95, 1., 1.05, 1.08), background=[(40900, 42900, 8e-5), (53250, 57200, 1.5e-4)]); s.w_dust = tint(.55, .62, .70, .78, .84, .88)
+    R = 24764.; s = lines(R, [(62933, 26., .0045, .4), (53200, 110., .0032, .5), (57200, 100., .0009, .5)], n, 40700, 63600, .06 * tint(.85, .9, .95, 1., 1.05, 1.08), background=[(40900, 42900, 8e-5), (53250, 57200, 8e-5)]); s.w_dust = tint(.55, .62, .70, .78, .84, .88)
     return System('neptune', R, [s], kind=3, par=np.array([62933 / R, 40 / R] + [0.] * 14), power=2.6)
 def wide(seed=3, n=65536):
     """After the reading of J1407b by Kenworthy & Mamajek 2015: rings to 0.6 AU, a clean gap at 0.4 AU, tens of bands. THEORETICAL. Radii in planet radii (one Jupiter: 71,492 km)."""
-    r = np.linspace(8., 1256., n); g = np.random.default_rng(seed); t = np.zeros(n); e = np.concatenate([[14], np.sort(g.uniform(20, 1250, 44)), [1256]])
-    for a, b in zip(e[:-1], e[1:]): t += np.exp(g.normal(-.7, 1.1)) * (step(r, a, .25 + a * .0008) - step(r, b, .25 + a * .0008))
-    x = r / 1256.; t *= np.exp(.35 * noise(r, 26., seed, 8, .8) + .22 * noise(r, 3., seed + 5, 5, .8)); t *= 1 - .998 * step(r, 838, .8) * step(-r, -871, .8)
+    r = np.linspace(2.1, 1256., n); g = np.random.default_rng(seed); t = np.zeros(n); e = np.concatenate([np.geomspace(2.3, 40, 16) * np.exp(g.uniform(-.06, .06, 16)), np.sort(g.uniform(45, 1250, 42)), [1256]]); hue = np.zeros(n)
+    for a, b in zip(e[:-1], e[1:]): m = step(r, a, .02 + a * .0008) - step(r, b, .02 + a * .0008); t += np.exp(g.normal(-1.0, 1.35)) * m; hue += g.normal(0, 1) * m
+    x = r / 1256.; t *= np.exp(.35 * noise(r, 26., seed, 8, .8) + .25 * noise(np.log(r) * 40, 1., seed + 5, 7, .8)); t *= 1 - .998 * step(r, 838, .8) * step(-r, -871, .8)
     for q in (118., 236., 402., 575., 1043.): h = q * .011; t *= 1 - .985 * step(r, q - h, .3) * step(-r, -q - h, .3)
-    t = np.minimum(t, 5.) * (.25 + .75 * step(r, 60, 20)) * step(-r, -1250, 1.5); w = (.46 + .10 * noise(r, 90., seed + 9, 5, .6)).clip(.2, .7)[:, None] * (tint(.46, .60, .74, .87, 1., 1.06) * (1 - x[:, None]) + tint(.66, .78, .88, .95, 1., 1.02) * x[:, None])
+    t = np.minimum(t, 5.) * step(-r, -1250, 1.5); w = (.60 + .09 * hue + .05 * noise(r, 90., seed + 9, 5, .6)).clip(.3, .85)[:, None]; q = np.clip(1.1 * x + .22 * hue, 0, 1)[:, None]; w = w * (tint(.34, .50, .67, .84, 1., 1.08) * (1 - q) + tint(.74, .84, .91, .96, 1., 1.01) * q)
     return System('wide', 71492., [Sheet(r[0], r[1] - r[0], t, w, np.full(n, .12), w_dust=tint(.6, .7, .8, .88, .95, 1.))], kind=5, power=2.6)
 def rock(seed=11, n=32768):
     """A rock ring round a warm planet, inside the Roche limit for rock. THEORETICAL (Schlichting & Chang 2011; Tomkins 2024 for one round Earth)."""
@@ -94,5 +94,5 @@ def rock(seed=11, n=32768):
     w = (.40 + .05 * noise(r, .08, seed + 2, 6, .75))[:, None] * tint(.50, .64, .78, .90, 1., 1.05); return System('rock', 6900., [Sheet(r[0], r[1] - r[0], t, w, np.full(n, .05), w_dust=tint(.7, .8, .88, .94, 1., 1.02))], power=2.8)
 def young(seed=5, n=32768):
     """A moon torn apart some hundred orbits ago: mean depth here, clumps and arcs in scene.modulate (kind 4). THEORETICAL."""
-    r = np.linspace(1.25, 3.1, n); t = np.interp(r, [1.25, 1.4, 1.6, 1.85, 2.0, 2.2, 2.5, 2.8, 3.1], [0, .06, .35, .9, 1.2, .8, .35, .1, 0]) * np.exp(.25 * noise(r, .07, seed, 7, .8)); w = (.62 + .08 * noise(r, .1, seed + 2, 6, .75))[:, None] * tint(.62, .74, .85, .93, 1., 1.02)
+    r = np.linspace(1.25, 3.1, n); t = np.interp(r, [1.25, 1.4, 1.6, 1.85, 2.0, 2.2, 2.5, 2.8, 3.1], [0, .05, .25, .55, .75, .5, .24, .08, 0]) * np.exp(.25 * noise(r, .07, seed, 7, .8)); w = (.62 + .08 * noise(r, .1, seed + 2, 6, .75))[:, None] * tint(.62, .74, .85, .93, 1., 1.02)
     return System('young', 60268., [Sheet(r[0], r[1] - r[0], t, w, np.full(n, .22), w_dust=tint(.75, .82, .9, .95, 1., 1.))], kind=4)

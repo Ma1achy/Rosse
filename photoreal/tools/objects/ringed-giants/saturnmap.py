@@ -14,7 +14,7 @@ def saturn(P, c, d, h, o):
 def neptune(P, c, d, h, o):
     """Fainter belts under the haze, sharper white streaks lying along the wind, a brighter south polar cap spot."""
     la = np.degrees(np.arcsin(np.clip(P[:, 2], -1, 1))); n1, n2, n3 = o['n']; q = la + 1.2 * n1.clip(-2, 2); b = .5 * np.sin(q * .21 + .6) + .35 * np.sin(q * .43 + 2.) + .2 * np.sin(q * .9); d = np.clip(d + .55 * b + .12 * n1 + .10 * n2, 0, 5.5)
-    band = np.exp(-((la + 43) / 5.)**2) + .8 * np.exp(-((la - 30) / 5.)**2) + .7 * np.exp(-((la + 28) / 3.)**2) + .45 * np.exp(-((la + 70) / 2.2)**2); s = smooth(.75 * n1 + .5 * n2 + .35 * n3, .95, 2.3) * band; c = c * .8 + .75 * s; return c, d, h + 40 * s
+    band = np.exp(-((la + 43) / 5.)**2) + .8 * np.exp(-((la - 30) / 5.)**2) + .7 * np.exp(-((la + 28) / 3.)**2) + .45 * np.exp(-((la + 70) / 2.2)**2); s = smooth(.75 * n1 + .5 * n2 + .35 * n3, .95, 2.3) * band; c = c * .8 + .75 * s; return c, d, h + 9 * s
 def uranus(P, c, d, h, o):
     """The bright northern cap with its collar at 45 degrees; a whisper of bands; two or three small white clouds."""
     la = np.degrees(np.arcsin(np.clip(P[:, 2], -1, 1))); n1, n2, n3 = o['n']; cap = smooth(la + .6 * n1.clip(-2, 2), 41, 52); b = .16 * np.sin(la * .32) + .10 * np.sin(la * .74 + 1) + .05 * np.sin(la * 1.7); s = smooth(.7 * n1 + .5 * n2 + .3 * n3, 1.7, 2.7) * (np.exp(-((la - 33) / 4.)**2) + .6 * np.exp(-((la + 30) / 4.)**2)); return c + .075 * cap + .03 * np.exp(-((la - 47) / 4.)**2) + .5 * s, np.clip(d + .9 * b - 1.1 * cap, 0, 5.5), h

@@ -21,6 +21,11 @@ def stars(v, sigma=.62):
         for b in range(-3, 4): G[a, b] = np.exp(-((i + a - Y)**2 + (j + b - X)**2) / (2 * sigma**2)); W = W + G[a, b]
     for (a, b), g in G.items(): np.add.at(out, (i + a, j + b), c * (f * g / W)[:, None])
     return out
+def star_disc(v, sun, theta):
+    """The planet's own star as a true disc in the frame, against a white surface facing it (1 / theta^2 brighter). Shown through the same lens as all else."""
+    F, R, U = v.frame(); t = np.tan(np.radians(v.fov) / 2); z = sun @ F
+    if z < .05: return np.zeros((v.h, v.w, 1))
+    x, y = np.meshgrid(((np.arange(v.w) + .5) / v.w * 2 - 1) * t, (v.h / 2 - np.arange(v.h) - .5) * 2 / v.w * t); d = np.hypot(x - (sun @ R) / z, y - (sun @ U) / z); px = 2 * t / v.w; r = max(theta, .8 * px); return (np.clip((r - d) / px + .5, 0, 1) * (theta / r)**2 / theta**2)[..., None]
 def picture(img, cov, v, au, ev=.55, scatter=.012, sky=True, extra=None, sat=1., knee=.45):
     """img in units of a white surface facing the star. ev: how bright that white surface is exposed before the shoulder."""
     L = screen(img) * SUNLUX / au**2 / np.pi
