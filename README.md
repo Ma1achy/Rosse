@@ -15,4 +15,4 @@ Scene `triple`, pose 26, 3024x1890:
   the dust halo's ellipsoid.
 
 One galaxy, after the fix; normal, x30 and log scale: `spiral-edge-after.png`, `spiral-face-after.png`.
-`sun-after.png`: from inside the Milky Way disc, normal and x30.
+`sun-after.png`: from inside the Milky Way disc, normal, x30, and local contrast x30.
