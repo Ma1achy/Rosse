@@ -33,7 +33,7 @@ class Flow:
         s.shk = np.zeros(shape, np.uint8); s.quiet = quiet; s.act = np.ones(tuple((k + 15) // 16 for k in shape), np.uint8); s.threads = threads or os.cpu_count(); s.vmax, s.rhomin, s.pmin = vmax, rhomin, pmin; s.src = Src(Tfl=1, Tu=1); s.light = None; s.local = False; s.eps = 1e-3; s.keep = None  # keep: blocks never skipped, where gas enters
 
     def dt_max(s):
-        c = lib().speed(I(s.nx), I(s.ny), I(s.nz), ptr(s.q), F(s.gam), s.threads, ptr(s.act, PB), F(s.quiet if s.quiet else -1.), F(s.eps)); s.ch = max(c, 1e-6)
+        c = lib().speed(I(s.nx), I(s.ny), I(s.nz), ptr(s.q), F(s.gam), s.threads, ptr(s.act, PB), F(-1. if s.quiet is None else s.quiet), F(s.eps)); s.ch = max(c, 1e-6)
         if s.keep is not None: s.act |= s.keep
         for p in s.plane:
             if p is not None: s.ch = max(s.ch, float(np.abs(p[U:W + 1]).max()) * 1.1)
@@ -41,8 +41,8 @@ class Flow:
 
     def step(s, dt=None, cmin=0.):
         m = s.dt_max(); s.ch = max(s.ch, cmin); m = min(m, s.cfl * s.dx / s.ch); dt = m if dt is None else min(dt, m); pl = (PF * 6)(*[ptr(p) if p is not None else PF() for p in s.plane]); bc = (ctypes.c_int * 6)(*s.bc)
-        lib().step(I(s.nx), I(s.ny), I(s.nz), s.ns, ptr(s.q), F(dt), F(s.dx), F(s.ch), F(s.gam), F(s.rhomin), F(s.pmin), F(s.vmax), s.threads, bc, pl, ptr(s.act, PB) if s.quiet else None, ptr(s.shk, PB), s.n)
-        if s.local: lib().sources(I(s.nx), I(s.ny), I(s.nz), s.ns, ptr(s.q), F(dt), F(s.dx), F(s.gam), ctypes.byref(s.src), ptr(s.light), ptr(s.act, PB) if s.quiet else None, s.threads)
+        lib().step(I(s.nx), I(s.ny), I(s.nz), s.ns, ptr(s.q), F(dt), F(s.dx), F(s.ch), F(s.gam), F(s.rhomin), F(s.pmin), F(s.vmax), s.threads, bc, pl, ptr(s.act, PB) if s.quiet is not None else None, ptr(s.shk, PB), s.n)
+        if s.local: lib().sources(I(s.nx), I(s.ny), I(s.nz), s.ns, ptr(s.q), F(dt), F(s.dx), F(s.gam), ctypes.byref(s.src), ptr(s.light), ptr(s.act, PB) if s.quiet is not None else None, s.threads)
         s.t += dt; s.n += 1; return dt
 
     def totals(s):
@@ -54,4 +54,5 @@ class Flow:
         for ax in (1, 2, 3):
             a = np.moveaxis(q, ax, -1); d = np.zeros_like(a); l, r = a[..., 1:-1] - a[..., :-2], a[..., 2:] - a[..., 1:-1]; d[..., 1:-1] = np.where(l * r > 0, np.where(np.abs(l) < np.abs(r), l, r), 0); o = np.empty(a.shape[:-1] + (2 * a.shape[-1],), np.float32); o[..., ::2] = a - .25 * d; o[..., 1::2] = a + .25 * d; q = np.moveaxis(o, -1, ax)
         s.q = np.ascontiguousarray(q); s.nz, s.ny, s.nx = s.q.shape[1:]; s.dx /= 2; s.shk = np.zeros(s.q.shape[1:], np.uint8); s.act = np.ones(tuple((k + 15) // 16 for k in s.q.shape[1:]), np.uint8)
+        s.keep = None if s.keep is None else np.ones_like(s.act) * 0
         if s.light is not None: s.light = np.zeros((3,) + s.q.shape[1:], np.float32)

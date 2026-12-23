@@ -129,8 +129,8 @@ static void sweep(Grid &G, int dir, float dt, float dx, float ch) {
         float b21 = B2 - h * (u * d[6][i] + B2 * du - B1 * d[2][i]), b31 = B3 - h * (u * d[7][i] + B3 * du - B1 * d[3][i]);
         float dr = d[0][i], dp = d[4][i]; dr = mx(mn(dr, 1.6f * r1), -1.6f * r1); dp = mx(mn(dp, 1.6f * p1), -1.6f * p1);
         wl[0][i] = r1 - .5f * dr; wr[0][i] = r1 + .5f * dr; wl[1][i] = u1 - .5f * du; wr[1][i] = u1 + .5f * du; wl[2][i] = v1 - .5f * d[2][i]; wr[2][i] = v1 + .5f * d[2][i]; wl[3][i] = w1 - .5f * d[3][i]; wr[3][i] = w1 + .5f * d[3][i];
-        wl[4][i] = p1 - .5f * dp; wr[4][i] = p1 + .5f * dp; wl[5][i] = B1 - .5f * d[5][i]; wr[5][i] = B1 + .5f * d[5][i]; wl[6][i] = b21 - .5f * d[6][i]; wr[6][i] = b21 + .5f * d[6][i]; wl[7][i] = b31 - .5f * d[7][i]; wr[7][i] = b31 + .5f * d[7][i];
-        wl[8][i] = q0[8][i] - .5f * d[8][i]; wr[8][i] = q0[8][i] + .5f * d[8][i];
+        wl[4][i] = p1 - .5f * dp; wr[4][i] = p1 + .5f * dp; { const float c1 = B1 - h * d[8][i], s1 = q0[8][i] - h * ch * ch * d[5][i]; wl[5][i] = c1 - .5f * d[5][i]; wr[5][i] = c1 + .5f * d[5][i]; wl[8][i] = s1 - .5f * d[8][i]; wr[8][i] = s1 + .5f * d[8][i]; } // the cleaning pair needs its half step too, or it grows
+         wl[6][i] = b21 - .5f * d[6][i]; wr[6][i] = b21 + .5f * d[6][i]; wl[7][i] = b31 - .5f * d[7][i]; wr[7][i] = b31 + .5f * d[7][i];
       }
       for (int v = NM; v < nv; v++) for (int i = 0; i < W; i++) { float z = q0[v][i] - h * q0[1][i] * d[v][i]; wl[v][i] = z - .5f * d[v][i]; wr[v][i] = z + .5f * d[v][i]; }
     }
@@ -182,10 +182,10 @@ void step(I nx, I ny, I nz, int ns, float *q, float dt, float dx, float ch, floa
   const float dmp = std::exp(-dt * ch / dx * .18f); const I N = nx * ny * nz; float *psi = q + 8 * N; run(threads, nz, [&](I z) { for (I i = z * nx * ny; i < (z + 1) * nx * ny; i++) psi[i] *= dmp; });
 }
 
-// Largest signal speed. Also marks blocks that move, or whose pressure is not p0 (pass p0 < 0 to mark all), widened by one block.
+// Largest signal speed. Also marks blocks that move, or whose pressure is not p0 (p0 = 0: speed alone; p0 < 0: mark all), widened by one block.
 float speed(I nx, I ny, I nz, const float *q, float gam, int threads, uint8_t *act, float p0, float eps) {
   const I N = nx * ny * nz, bx = (nx + BL - 1) / BL, by = (ny + BL - 1) / BL, bz = (nz + BL - 1) / BL; std::vector<float> m(bz, 0); std::vector<uint8_t> A(bx * by * bz, 0);
-  run(threads, bz, [&](I k) { float M = 0; for (I z = k * BL; z < std::min(nz, (k + 1) * BL); z++) for (I y = 0; y < ny; y++) { const I o = (z * ny + y) * nx; for (I b = 0; b < bx; b++) { float mm = 0, dv = 0; for (I x = b * BL; x < std::min(nx, (b + 1) * BL); x++) { const I i = o + x; float r = q[i], u = std::fabs(q[N + i]), v = std::fabs(q[2 * N + i]), w = std::fabs(q[3 * N + i]), p = q[4 * N + i], b2 = q[5 * N + i] * q[5 * N + i] + q[6 * N + i] * q[6 * N + i] + q[7 * N + i] * q[7 * N + i]; float s = mx(u, mx(v, w)); mm = mx(mm, s + std::sqrt((gam * p + b2) / r)); dv = mx(dv, mx(s, std::fabs(p / p0 - 1))); }
+  run(threads, bz, [&](I k) { float M = 0; for (I z = k * BL; z < std::min(nz, (k + 1) * BL); z++) for (I y = 0; y < ny; y++) { const I o = (z * ny + y) * nx; for (I b = 0; b < bx; b++) { float mm = 0, dv = 0; for (I x = b * BL; x < std::min(nx, (b + 1) * BL); x++) { const I i = o + x; float r = q[i], u = std::fabs(q[N + i]), v = std::fabs(q[2 * N + i]), w = std::fabs(q[3 * N + i]), p = q[4 * N + i], b2 = q[5 * N + i] * q[5 * N + i] + q[6 * N + i] * q[6 * N + i] + q[7 * N + i] * q[7 * N + i]; float s = mx(u, mx(v, w)); mm = mx(mm, s + std::sqrt((gam * p + b2) / r)); dv = mx(dv, p0 > 0 ? mx(s, std::fabs(p / p0 - 1)) : s); }
           M = mx(M, mm); if (dv > eps || p0 < 0) A[(k * by + y / BL) * bx + b] = 1; } } m[k] = M; });
   if (act) { std::memset(act, 0, bx * by * bz); for (I z = 0; z < bz; z++) for (I y = 0; y < by; y++) for (I x = 0; x < bx; x++) if (A[(z * by + y) * bx + x]) for (I c = std::max<I>(0, z - 1); c < std::min(bz, z + 2); c++) for (I b = std::max<I>(0, y - 1); b < std::min(by, y + 2); b++) for (I a = std::max<I>(0, x - 1); a < std::min(bx, x + 2); a++) act[(c * by + b) * bx + a] = 1; }
   return *std::max_element(m.begin(), m.end());
