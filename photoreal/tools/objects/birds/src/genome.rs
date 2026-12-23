@@ -59,9 +59,8 @@ fn gauss(r: &mut Rng) -> f32 { ((-2.0 * (1.0 - r.u()).max(1e-6).ln()).sqrt() * (
 impl Genome {
     /// Volume of the whole bird in its feathers, m3: flesh plus the air its plumage holds.
     pub fn volume(&self) -> f32 { self.t.mass / (self.t.dense * 1000.0) * (1.0 + self.t.fluff) }
-    /// Trunk length in feathers, m: what is left when neck and head are taken from the volume. The trunk fills 0.56 of its box (COUNTED on our own shape).
-    pub fn trunk(&self) -> f32 { let t = &self.t; let head = 4.19 * t.head.powi(3) * t.long * 1.05; ((self.volume() - head).max(self.volume() * 0.7) / (0.545 * t.wide * t.deep + 0.5 * t.neck * (t.head * t.throat / self.guess()).powi(2) * 3.14)).powf(1.0 / 3.0) }
-    fn guess(&self) -> f32 { (self.volume() / (0.6 * self.t.wide * self.t.deep)).powf(1.0 / 3.0) }
+    /// Trunk length in feathers, m: the length at which trunk, neck and head together fill the volume. The trunk fills 0.545 of its box, the neck is a rod that flares into the breast (both COUNTED on our own shape).
+    pub fn trunk(&self) -> f32 { let t = &self.t; let v = self.volume(); let head = 4.19 * t.head.powi(3) * t.long * 0.80; let rm = t.head * t.throat; let fill = |l: f32| 0.545 * t.wide * t.deep * l.powi(3) + 3.14 * t.neck * l * (rm * rm + 0.16 * (0.43 * t.deep * l).powi(2)) + head; let (mut a, mut b) = (0.0, 4.0 * v.powf(1.0 / 3.0)); for _ in 0..30 { let m = 0.5 * (a + b); if fill(m) < v { a = m; } else { b = m; } } a.max(0.8 * v.powf(1.0 / 3.0)) }
     pub fn area(&self) -> f32 { self.t.span * self.t.span / self.t.aspect }
     /// Stroke angle in degrees, 67 b^-0.24, and beats a second from a Strouhal number of 0.21 (Nudds, Taylor and Thomas 2004, SEARCH: abstract).
     pub fn stroke(&self) -> f32 { (67.0 * self.t.span.powf(-0.24)).min(130.0) }
