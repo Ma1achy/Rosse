@@ -1,4 +1,4 @@
-"""proto.py march <capture tag> <out dir>      : the CPU marches of a view: 16 frames as shipped, 16 with one field filter, a fine-step reference.
+"""proto.py march <capture tag> <out dir>      : the CPU marches of a view: 16 frames as shipped, 16 with the first frame's field filter (the noise reference), a fine-step reference.
 proto.py planes <capture tag> <out dir> <share> [film variance r,g,b] : the half-resolution planes the raster reads, for inject.js, and what the budget decided.
 Marches cover a centred 1024 x 640 pixel window; outside it every picture shows frame 0. The budget is dust-volume-spatial.wgsl and tile_class (dust-volume.ts), in numpy."""
 import sys
@@ -53,7 +53,7 @@ def planes(t,o,share,film=None,state=None):
     """Write <t>.<variant>.planes for inject.js; print the budget's decisions."""
     c=Cap(t); x,y,w,h=window(c); z=np.load(f'{o}/{t}.zero.npy')[:c.H//2,:c.W//2,0]; S,T=load(t,o,'same'),load(t,o,'today'); S=[S[:,:,j] for j in range(16)]; T=[S[0]]+[T[:,:,j] for j in range(1,16)]
     if state is None: q=blur(rebuild(z[...,1:4].astype('f8'))[:c.H,:c.W],c.psf,'edge'); state=meter(c,q)
-    ref=[np.load(f'{o}/{t}.ref{k}.npy')[:,:,0] for k in range(3)]; first,last,n=budget(c,state,S,share,film); same=average(S,False); R0=ratio(c,state,S[0],film)
+    ref=[np.load(f'{o}/{t}.ref{k}.npy')[:,:,0] for k in range(3)]; first,last,n=budget(c,state,T,share,film); same=average(S,False); R0=ratio(c,state,S[0],film)
     V={'today-moving':tented(S[0]),'new-moving':first,'today-still':average(T),'new-still':last,'same-step':same,'truth':average(ref,False)}
     for k,a in V.items():
         q=(tented(z) if k.startswith('today') else z).copy(); q[y:y+h,x:x+w]=a[:h,:w]; q.astype('f4').tofile(f'{D}/{t}.{k}.planes')

@@ -153,6 +153,6 @@ it('leaves settled tiles alone after the first frame of a budgeted view', () => 
     // The third frame writes the other set of planes: settled tiles must already hold the mean there.
     ['mean0>half0', 'prep settled', 'half0>mean0', 'tent budget'],
   ]);
-  // One field filter for all sixteen frames: tiles that stop early are as bright as those that go on.
-  expect(writes.filter(([, at]) => at === 16).map(([, , v]) => v[0])).toEqual(Array(15).fill(Math.fround(.12)));
+  // Tiles that go on march exactly as they do without a budget.
+  expect(writes.some(([, at]) => at === 16)).toBe(false);
 });

@@ -976,14 +976,7 @@ export class DustVolume {
     const key = values.join();
     if (key === this.budgetKey || !this.device) return;
     this.budgetKey = key;
-    const on = share > 0;
     this.device.queue.writeBuffer(this.budgetBuf!, 0, Float32Array.from(values));
-    // One field filter for every frame while a budget is set. The averaged
-    // frames' finer one is brighter in clumpy dust (docs/noise-budget.md),
-    // and tiles that stopped early would stand out as patches.
-    if (on !== this.budgetShare > 0) {
-      for (let j = 1; j < DV_ACC_FRAMES; j++) this.device.queue.writeBuffer(this.accBufs[j]!, 16, Float32Array.of(on ? 0.12 : 0.03));
-    }
     this.budgetShare = share;
     this.lastMarch = '';
   }
