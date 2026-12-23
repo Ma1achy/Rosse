@@ -78,6 +78,8 @@ export const pass = (f0: number, a: number, mi: number, mo: number) => (1 - glos
 export function matteAll(rho: number, r: number, f0: number, a: number, mo: number): number {
   const A = 1 / (1 + C1 * r), avg = A * (1 + C2 * r), e = matteE(mo, r); return (rho * e + rho * rho * avg / (1 - rho * (1 - avg)) * (1 - e)) * (1 - glossE(f0, a, mo));
 }
+/** Share of all light a face sends back, whichever way it came and went: what a bounce is multiplied by. A rough face returns less than its rho, for part of the light meets it twice. */
+export function returns(rho: number, r: number, f0: number, a: number): number { const avg = (1 + C2 * r) / (1 + C1 * r), g = glossMean(f0, a); return (rho * avg + rho * rho * avg / (1 - rho * (1 - avg)) * (1 - avg)) * (1 - g) + g; }
 /** Relief too small to draw, given as the variance of its slopes, widens the gloss: slope variances add, and GGX's alpha^2 stands for twice the variance (its core, not its endless tail). Also the matte roughness grows. */
 export const widen = (a: number, slope2: number) => Math.min(1, Math.sqrt(a * a + 2 * Math.min(slope2, 0.5)));
 export const rougher = (r: number, slope2: number) => Math.min(1, Math.sqrt(r * r + 2 * Math.min(slope2, 0.5)));

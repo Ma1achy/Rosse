@@ -2,8 +2,8 @@
 import { COST, bit, hash, mix, n2, n3, sat, smooth } from './lib.ts';
 import { type RGB, type Sky, type SkyKind, type Water, skyAt, waterTable, wx } from './light.ts';
 import { type Out, Place, QR, type Shape, type Tiles, blank, levelOf, read, readQ, reset } from './tiles.ts';
-import { type Face, facet, ggxV, glossE, look, matteAll, reflect, rougher, schlick, widen, T as TAB } from '../rock-look/law.ts';
-import { type CellStore, REC, addLight, claim, halfDir, levelFor, lightFrom, nameOf, near } from '../rock-look/cells.ts';
+import { type Face, facet, ggxV, glossE, look, matteAll, reflect, returns, rougher, schlick, widen, T as TAB } from '../rock-look/law.ts';
+import { type CellStore, RAYS, REC, SIDE, arriving, claim, halfDir, mapDir, levelFor, lightFrom, nameOf, near, GRAIN, setWidth } from '../rock-look/cells.ts';
 export interface Cam { x: number; y: number; /** height above the ground, m */ up: number; /** degrees, 0 looks along +x, 90 along +y */ yaw: number; pitch: number; fov: number }
 export interface Land extends Shape {
   R?: number; sky: SkyKind; sun: [number, number]; cam: Cam; c0?: number; K?: number; exposure?: number;
@@ -24,12 +24,15 @@ export const BIG = 1e12;
 export class Renderer {
   L: Land; T: Tiles; S: Sky; px: number; inv: number; Q: Place; s: Out = blank(); t: Out = blank(); C: CellStore | undefined; frame = 0; /** times no cell was found */ miss = 0; eye: number[]; f: number[]; r: number[]; u: number[]; W: number; H: number; wt?: { T: Float64Array; S: Float64Array }; far: number; tall: number; rnd = 0; seq = 0; F: Fog | undefined;
   constructor(L: Land, T: Tiles, S: Sky, W: number, H: number, F?: Fog, C?: CellStore) {
-    this.C = C;
+    this.C = C; setWidth(W);
     this.F = F; this.L = L; this.T = T; this.S = S; this.W = W; this.H = H; const c = L.cam, y = c.yaw * Math.PI / 180, p = c.pitch * Math.PI / 180, tan = Math.tan(c.fov * Math.PI / 360); this.px = 2 * tan / W; this.inv = 1 / (2 * (L.R ?? 6371e3)); this.Q = new Place(T);
     this.f = [Math.cos(p) * Math.cos(y), Math.cos(p) * Math.sin(y), Math.sin(p)]; this.r = [Math.sin(y), -Math.cos(y), 0]; this.u = [-Math.sin(p) * Math.cos(y), -Math.sin(p) * Math.sin(y), Math.cos(p)]; this.eye = [c.x, c.y, read(T, T.H, levelOf(T, c.x, c.y), c.x, c.y) + c.up];
     if (L.water) { this.wt = waterTable(L.water); this.eye[2] = Math.max(this.eye[2]!, L.water.level(c.x, c.y) + c.up); } this.far = T.c0 * 2 ** (T.K - 1) * T.n; this.tall = L.tall ?? 0;
   }
-  rand(): number { this.seq++; const v = this.rnd + this.seq * 0.754877666; return v - Math.floor(v); }
+  /** Start the numbers of one sample. */
+  seed(a: number, b: number, c: number): void { this.rnd = hash(a, b, c); this.seq = 0; }
+  /** 0..1, each draw independent of the last: a step by a constant would put every pair of draws, so every direction, on one curve. */
+  rand(): number { return (hash(this.rnd, ++this.seq, 77) >>> 0) / 4294967296; }
   gap(k: number, x: number, y: number, z: number, fp: number): number { const g = z - read(this.T, this.T.H, k, x, y); return this.L.solid && (g < this.tall || this.L.roof) ? this.L.solid(x, y, z, g, fp) : g; }
   /** Distance to the ground, or -1. */
   march(o: number[], dx: number, dy: number, dz: number, t0: number, tmax: number, dry = true): number {
@@ -97,14 +100,16 @@ export class Renderer {
   /** Light sent out by the ground at p, per sr, from the cache; false when no cell is near. */
   sent(p: readonly number[], n: readonly number[], fp: number, out: Float64Array): boolean { const C = this.C!, i = near(C, p[0]!, p[1]!, p[2]!, n[0]!, n[1]!, n[2]!, levelFor(fp, this.rand() - 0.5)); if (i < 0) { out[0] = out[1] = out[2] = 0; this.miss++; return false; } out[0] = C.out[i * 3]!; out[1] = C.out[i * 3 + 1]!; out[2] = C.out[i * 3 + 2]!; return true; }
   /** The cell to ask for far light, picked with a little scatter so that borders between cells melt. */
-  cellFor(F: Point, fp: number): number { const j = this.rand() - 0.5, l = levelFor(fp, j), s = 2 ** l, u = (this.rand() - 0.5) * s, v = (this.rand() - 0.5) * s, w = (this.rand() - 0.5) * s, g = F.g, q = u * g[0]! + v * g[1]! + w * g[2]!; return near(this.C!, F.p[0]! + u - q * g[0]!, F.p[1]! + v - q * g[1]!, F.p[2]! + w - q * g[2]!, g[0]!, g[1]!, g[2]!, l); }
-  /** Soft light from direction d at a point: a short ray for what is near, the cell's own light by direction for what is further. blur: how wide the look is, 0 sharp .. 1. */
-  soft(F: Point, cell: number, d: Float64Array, fp: number, out: Float64Array): void {
+  cellFor(F: Point, fp: number): number { for (let q = 0; q < 3; q++) { const i = this.tryCell(F, fp); if (i >= 0) return i; } const g = F.g; return near(this.C!, F.p[0]!, F.p[1]!, F.p[2]!, g[0]!, g[1]!, g[2]!, levelFor(fp), true); }
+  private tryCell(F: Point, fp: number): number { const j = this.rand() - 0.5, l = levelFor(fp, j), s = 2 ** l, u = (this.rand() - 0.5) * s, v = (this.rand() - 0.5) * s, w = (this.rand() - 0.5) * s, g = F.g, q = u * g[0]! + v * g[1]! + w * g[2]!; return near(this.C!, F.p[0]! + u - q * g[0]!, F.p[1]! + v - q * g[1]!, F.p[2]! + w - q * g[2]!, g[0]!, g[1]!, g[2]!, l, true); }
+  /** Soft light from direction d at a point: a short ray for what is near, the cell's own light by direction for what is further. all: give the light from every direction on the pixel's own facing instead; the one short ray then only corrects that sum for what stands near, so it stays quiet where nothing does. */
+  soft(F: Point, cell: number, d: Float64Array, fp: number, out: Float64Array, all = false): void {
+    if (all && cell >= 0) { arriving(this.C!, cell, F.n, out); this.G3[0] = out[0]!; this.G3[1] = out[1]!; this.G3[2] = out[2]!; }
     const s = 2 ** levelFor(fp), t = this.march(F.p as unknown as number[], d[0]!, d[1]!, d[2]!, 0.4 * F.lift, s); 
-    if (t >= 0 && t < s) { const q = [F.p[0]! + d[0]! * t, F.p[1]! + d[1]! * t, F.p[2]! + d[2]! * t], n = this.broad(q, fp); if (n[0]! * d[0]! + n[1]! * d[1]! + n[2]! * d[2]! < 0.2 && this.sent(q, n, fp, out)) return; }
-    if (cell >= 0) lightFrom(this.C!.sh, cell * 27, d[0]!, d[1]!, d[2]!, 1, 1, out); else { this.miss++; skyAt(this.S, d[0]!, d[1]!, Math.max(d[2]!, 0), out); }
+    if (t >= 0 && t < s) { const q = [F.p[0]! + d[0]! * t, F.p[1]! + d[1]! * t, F.p[2]! + d[2]! * t], n = this.broad(q, fp); if (n[0]! * d[0]! + n[1]! * d[1]! + n[2]! * d[2]! < 0.2 && this.sent(q, n, fp, out)) { if (all && cell >= 0) { lightFrom(this.C!, cell, d[0]!, d[1]!, d[2]!, this.H3); for (let i = 0; i < 3; i++) out[i] = this.G3[i]! + out[i]! - this.H3[i]!; } return; } if (all && cell >= 0) { for (let i = 0; i < 3; i++) out[i] = this.G3[i]!; return; } } if (all && cell >= 0) return;
+    if (cell >= 0) lightFrom(this.C!, cell, d[0]!, d[1]!, d[2]!, out); else { this.miss++; out[0] = out[1] = out[2] = 0; }
   }
-  private B = new Float64Array(3);
+  private B = new Float64Array(3); private G3 = new Float64Array(3); private H3 = new Float64Array(3);
   /** Broad facing of the ground at a point. */
   broad(p: readonly number[], fp: number): Float64Array {
     const L = this.L, T = this.T, k = Math.min(levelOf(T, p[0]!, p[1]!), T.K - 1), c = T.c[k]!, o = this.B; if (L.solid) { const g = p[2]! - read(T, T.H, k, p[0]!, p[1]!); if (g > 0.6 * c + 2 * fp || L.solid(p[0]!, p[1]!, p[2]!, g, fp) < g - 1e-4 || g < -0.6 * c - 2 * fp) { const e = Math.max(fp, 0.004), S = (x: number, y: number, z: number) => L.solid!(x, y, z, z - read(T, T.H, k, x, y), fp), h = S(p[0]!, p[1]!, p[2]!); o[0] = S(p[0]! + e, p[1]!, p[2]!) - h; o[1] = S(p[0]!, p[1]! + e, p[2]!) - h; o[2] = S(p[0]!, p[1]!, p[2]! + e) - h; const l = 1 / (Math.hypot(o[0]!, o[1]!, o[2]!) || 1); o[0]! *= l; o[1]! *= l; o[2]! *= l; return o; } }
@@ -113,34 +118,34 @@ export class Renderer {
   // ---- filling the cache. Every worker calls these with its own share of the work; draw.ts puts a barrier between them.
   private F1 = point();
   /** Write a candidate: where, facing, colour and the sunlight there. */
-  private record(p: readonly number[], d: readonly number[], fp: number, t: number, R: Float32Array, o: number): void {
-    const F = this.F1, u = this.U; this.face(p, d[0]!, d[1]!, d[2]!, fp, t, F, true, 1); R[o] = F.p[0]!; R[o + 1] = F.p[1]!; R[o + 2] = F.p[2]!; for (let i = 0; i < 3; i++) { R[o + 3 + i] = F.g[i]!; R[o + 6 + i] = F.rho[i]! + F.f0[i]! * 0.8; u[i] = 0; }
-    for (const s of this.S.suns) { const m = F.n[0]! * s.dir[0]! + F.n[1]! * s.dir[1]! + F.n[2]! * s.dir[2]!; if (m > 0 && this.sunny(F.p as unknown as number[], s, 0.4 * F.lift)) for (let i = 0; i < 3; i++) u[i]! += m * s.light[i]!; } for (let i = 0; i < 3; i++) R[o + 9 + i] = u[i]!; R[o + 12] = fp;
+  private record(p: readonly number[], d: readonly number[], fp: number, t: number, R: Float32Array, o: number, wide = fp): void {
+    const F = this.F1, u = this.U; this.face(p, d[0]!, d[1]!, d[2]!, fp, t, F, true, 1); R[o] = F.p[0]!; R[o + 1] = F.p[1]!; R[o + 2] = F.p[2]!; for (let i = 0; i < 3; i++) { R[o + 3 + i] = F.g[i]!; const v = returns(F.rho[i]!, F.r, F.f0[i]!, F.a); R[o + 6 + i] = v * F.open / (1 - v * (1 - F.open)); u[i] = 0; }
+    for (const s of this.S.suns) { const m = F.n[0]! * s.dir[0]! + F.n[1]! * s.dir[1]! + F.n[2]! * s.dir[2]!; if (m > 0 && this.sunny(F.p as unknown as number[], s, 0.4 * F.lift)) for (let i = 0; i < 3; i++) u[i]! += m * s.light[i]!; } for (let i = 0; i < 3; i++) R[o + 9 + i] = u[i]!; R[o + 12] = wide;
   }
   private U = new Float64Array(3);
   /** Candidates of picture row j of a thin first look: the ground seen, and the ground mirrored in water. */
   first(j: number, step: number, R: Float32Array): void {
     const w = Math.ceil(this.W / step), d = new Float64Array(3); for (let i = 0; i < w; i++) for (let q = 0, o = this.eye, dx = 0, dy = 0, dz = 0, t0 = 0; q < 2; q++) {
-      const id = (j * w + i) * 2 + q, at = id * REC; R[at + 12] = 0; this.rnd = bit(hash(id, 5, 17), 0); this.seq = 0; if (q === 0) { this.ray((i + 0.5) * step, (j + 0.5) * step, d); dx = d[0]!; dy = d[1]!; dz = d[2]!; }
+      const id = (j * w + i) * 2 + q, at = id * REC; R[at + 12] = 0; this.seed(id, 5, 17); if (q === 0) { this.ray((i + 0.5) * step, (j + 0.5) * step, d); dx = d[0]!; dy = d[1]!; dz = d[2]!; }
       const t = this.reach(o, dx, dy, dz, t0); if (t < 0) break; const p = [o[0]! + dx * t, o[1]! + dy * t, o[2]! + dz * t + t * t * this.inv], fp = Math.max(this.px * (t + t0), 1e-6); if (!this.hitW) { this.record(p, [dx, dy, dz], fp, t, R, at); break; } if (q) break;
       R[at + 12] = 0; o = [p[0]!, p[1]!, p[2]! + 0.002 + 0.2 * fp]; dz = Math.abs(dz) + 1e-3; t0 = 0.01; } }
   ray(u: number, v: number, d: Float64Array): void { const a = (u - this.W / 2) * this.px, b = (this.H / 2 - v) * this.px, x = this.f[0]! + this.r[0]! * a + this.u[0]! * b, y = this.f[1]! + this.r[1]! * a + this.u[1]! * b, z = this.f[2]! + this.r[2]! * a + this.u[2]! * b, l = 1 / Math.hypot(x, y, z); d[0] = x * l; d[1] = y * l; d[2] = z * l; }
   /** Name the cells of candidate `id`, at two levels, so that a place where the level changes has both. */
   file(id: number, R: Float32Array, gen: number): void { const o = id * REC, fp = R[o + 12]!; if (fp <= 0) return; const l = levelFor(fp, -0.25); for (let q = 0; q < 2; q++) claim(this.C!, nameOf(R[o]!, R[o + 1]!, R[o + 2]!, R[o + 3]!, R[o + 4]!, R[o + 5]!, l + q), id, gen, R, o); }
-  /** Rays of one cell. A ray that meets the sky keeps its light in LT; one that meets ground writes a candidate (gen 0) or the cell found there (gen 1). */
+  /** Rays of one cell. They start half a cell away: what is nearer is met by the short ray of each pixel, so every size counts once. A ray that meets the sky keeps its light in LT; one that meets ground writes a candidate (gen 0) or the cell found there (gen 1). */
   spread(slot: number, gen: number, i0: number, n: number, R: Float32Array | undefined, P: Float32Array, HIT: Int32Array, LT: Float32Array): void {
-    const C = this.C!, o = Math.imul(slot, 7), d = this.D3, q = this.V3, id = Atomics.load(C.own, slot), a = id * REC, A = C.at; for (let i = 0; i < 6; i++) A[o + i] = P[a + i]!; const fp = A[o + 6] = P[a + 12]!, turn = 6.283 * bit(C.key[slot]!, 5), p = [A[o]!, A[o + 1]!, A[o + 2]!], t0 = PIXR * fp; this.rnd = bit(C.key[slot]!, 11); this.seq = 0;
-    for (let i = 0; i < n; i++) { halfDir(i, n, turn, A[o + 3]!, A[o + 4]!, A[o + 5]!, d); const at = i0 + i; if (R) R[at * REC + 12] = 0; const t = this.march(p, d[0]!, d[1]!, d[2]!, t0, this.far); if (t < 0) { this.air(d[0]!, d[1]!, Math.max(d[2]!, 0), q, false); if (d[2]! < 0) { q[0] = q[1] = q[2] = 0; } LT[at * 3] = q[0]!; LT[at * 3 + 1] = q[1]!; LT[at * 3 + 2] = q[2]!; HIT[at] = -1; continue; }
-      const h = [p[0]! + d[0]! * t, p[1]! + d[1]! * t, p[2]! + d[2]! * t], f = Math.max(fp, t * 0.05); LT[at * 3] = LT[at * 3 + 1] = LT[at * 3 + 2] = 0; if (R) { this.record(h, [d[0]!, d[1]!, d[2]!], f, t, R, at * REC); HIT[at] = -3; } else { const g = this.broad(h, f); HIT[at] = near(C, h[0]! + g[0]! * 0.7 * f, h[1]! + g[1]! * 0.7 * f, h[2]! + g[2]! * 0.7 * f, g[0]!, g[1]!, g[2]!, levelFor(f)); } } }
+    const C = this.C!, o = Math.imul(slot, 7), d = this.D3, q = this.V3, id = Atomics.load(C.own, slot), a = id * REC, A = C.at; for (let i = 0; i < 6; i++) A[o + i] = P[a + i]!; const fp = A[o + 6] = P[a + 12]!, turn = 6.283 * bit(C.key[slot]!, 5), p = [A[o]!, A[o + 1]!, A[o + 2]!], t0 = 0.5 * GRAIN.cell * fp; this.seed(C.key[slot]!, 11, 5);
+    for (let i = 0; i < n; i++) { if (gen) halfDir(i, n, turn, A[o + 3]!, A[o + 4]!, A[o + 5]!, d); else { const h = hash(i, C.key[slot]!, 3); mapDir((i % SIDE + bit(h, 0)) / SIDE, ((i / SIDE | 0) + bit(h, 10)) / SIDE, A[o + 3]!, A[o + 4]!, A[o + 5]!, d); } const at = i0 + i; if (R) R[at * REC + 12] = 0; const t = this.march(p, d[0]!, d[1]!, d[2]!, t0, this.far); if (t < 0) { this.air(d[0]!, d[1]!, Math.max(d[2]!, 0), q, false); if (d[2]! < 0) { q[0] = q[1] = q[2] = 0; } LT[at * 3] = q[0]!; LT[at * 3 + 1] = q[1]!; LT[at * 3 + 2] = q[2]!; HIT[at] = -1; continue; }
+      const h = [p[0]! + d[0]! * t, p[1]! + d[1]! * t, p[2]! + d[2]! * t], fine = Math.max(fp, t * 0.004), f = Math.max(fp, FAR * t / GRAIN.cell);   // cells met from afar are as wide as a tenth of the way
+      LT[at * 3] = LT[at * 3 + 1] = LT[at * 3 + 2] = 0; if (R) { this.record(h, [d[0]!, d[1]!, d[2]!], fine, t, R, at * REC, f); HIT[at] = -3; const k = at * REC + 6; for (let c = 0; c < 3; c++) LT[at * 3 + c] = R[k + c]! * R[k + 3 + c]! / Math.PI; } else { const g = this.broad(h, fine); HIT[at] = near(C, h[0]! + g[0]! * 0.7 * fine, h[1]! + g[1]! * 0.7 * fine, h[2]! + g[2]! * 0.7 * fine, g[0]!, g[1]!, g[2]!, levelFor(f)); } } }
   private D3 = new Float64Array(3); private V3 = new Float64Array(3);
   /** Where the rays that wrote candidates ended, once every cell has a name. */
   settle(at: number, R: Float32Array, HIT: Int32Array): void { if (HIT[at] !== -3) return; const o = at * REC; HIT[at] = near(this.C!, R[o]!, R[o + 1]!, R[o + 2]!, R[o + 3]!, R[o + 4]!, R[o + 5]!, levelFor(R[o + 12]!)); }
-  /** One bounce: light sent out = colour x (sun + what the rays bring). last: also keep the light by direction. */
-  bounce(slot: number, i0: number, n: number, HIT: Int32Array, LT: Float32Array, last: boolean): void {
-    const C = this.C!, o = slot * 7, c = Math.max(1, C.sum[o + 6]!) * 4096, A = C.at, d = this.D3, turn = 6.283 * bit(C.key[slot]!, 5), g = slot * 27; let e0 = 0, e1 = 0, e2 = 0; if (last) C.sh.fill(0, g, g + 27);
-    for (let i = 0; i < n; i++) { const at = i0 + i, h = HIT[at]!, z = (i + 0.5) / n; let r = LT[at * 3]!, q = LT[at * 3 + 1]!, b = LT[at * 3 + 2]!; if (h >= 0) { r = C.out[h * 3]!; q = C.out[h * 3 + 1]!; b = C.out[h * 3 + 2]!; } else if (h === -2) this.miss++; e0 += r * z; e1 += q * z; e2 += b * z; if (last) { halfDir(i, n, turn, A[o + 3]!, A[o + 4]!, A[o + 5]!, d); const w = 6.2831853 / n; addLight(C.sh, g, d[0]!, d[1]!, d[2]!, r, q, b, w); } }
-    const E = [e0, e1, e2]; for (let k = 0; k < 3; k++) C.next[slot * 3 + k] = C.sum[o + k]! / c / Math.PI * (C.sum[o + 3 + k]! / c + E[k]! * 6.2831853 / n);
-    if (last) for (let i = 0; i < 12; i++) { halfDir(i, 12, turn, -A[o + 3]!, -A[o + 4]!, -A[o + 5]!, d); addLight(C.sh, g, d[0]!, d[1]!, d[2]!, C.next[slot * 3]!, C.next[slot * 3 + 1]!, C.next[slot * 3 + 2]!, 6.2831853 / 12); }
+  /** One bounce: light sent out = colour x (sun + what the rays bring). last: also keep the light by direction. R: the rays know the sunlight where they landed, and take only softer light from the cell there: a wide cell's mean sunlight is mostly that of its sunny side, which a point deep in a crack cannot see. */
+  bounce(slot: number, i0: number, n: number, HIT: Int32Array, LT: Float32Array, last: boolean, R: boolean): void {
+    const C = this.C!, o = slot * 7, c = Math.max(1, C.sum[o + 6]!) * 4096, p = R ? C.page[slot]! * RAYS * 3 : 0; let e0 = 0, e1 = 0, e2 = 0, w = 0;
+    for (let i = 0; i < n; i++) { const at = i0 + i, h = HIT[at]!, z = R ? COSINE[i]! : (i + 0.5) / n; let r = LT[at * 3]!, q = LT[at * 3 + 1]!, b = LT[at * 3 + 2]!; if (h >= 0) { const G = R ? C.soft : C.out; r += G[h * 3]!; q += G[h * 3 + 1]!; b += G[h * 3 + 2]!; } else if (h === -2) this.miss++; if (R) { const v = hash(i, C.key[slot]!, 3), k = 1 / z * (1 - Math.max(Math.abs((i % SIDE + bit(v, 0)) / SIDE * 2 - 1), Math.abs(((i / SIDE | 0) + bit(v, 10)) / SIDE * 2 - 1)) ** 2); r *= k; q *= k; b *= k; } w += z; e0 += r * z; e1 += q * z; e2 += b * z; if (last && R) { C.map[p + i * 3] = r; C.map[p + i * 3 + 1] = q; C.map[p + i * 3 + 2] = b; } }
+    const E = [e0 / w, e1 / w, e2 / w]; for (let k = 0; k < 3; k++) { const rho = C.sum[o + k]! / c, e = rho * E[k]!; C.next[slot * 3 + k] = rho / Math.PI * C.sum[o + 3 + k]! / c + e; C.soft2[slot * 3 + k] = e; }
   }
   // ---- light leaving the ground towards the eye
   private P: Point[] = [point(), point(), point(), point(), point(), point(), point(), point()];
@@ -154,9 +159,9 @@ export class Renderer {
       const k = (ml + wrap) / (1 + wrap); if (ml > 0.001) { reflect(F, n as unknown as number[], s.dir, o, m, g); const q = k / ml, dim = 1 - film; for (let i = 0; i < 3; i++) out[i]! += s.light[i]! * (m[i]! * q + Math.min(g[i]!, 60) * dim); } else for (let i = 0; i < 3; i++) out[i]! += s.light[i]! * F.rho[i]! / Math.PI * k;
       if (coat) { this.level(F, FILM); reflect(FILM.face, FILM.n, s.dir, o, m, g); for (let i = 0; i < 3; i++) out[i]! += s.light[i]! * Math.min(g[i]!, 60) * film; } }
     // soft light: one direction over the cosine. Small pores hold back sky and bounced light only, and a pale pore lights itself
-    const d = this.dirs[Math.min(depth, 7)]!, q = this.light[Math.min(depth, 7)]!; this.cosine(n, d); const cell = this.C && !LOOK.truth ? this.cellFor(F, fp) : -1, turn = LOOK.truth && depth > 0 ? (this.rand() < 0.75 ? 1 : 2) : 0; if (turn === 2) q[0] = q[1] = q[2] = 0; else if (LOOK.truth) { if (depth < 6) this.trace(F.p as unknown as number[], d[0]!, d[1]!, d[2]!, q, depth + 1, 0.4 * F.lift, false); else q[0] = q[1] = q[2] = 0; } else this.soft(F, cell, d, fp, q);
-    for (let i = 0; i < 3; i++) { const rho = F.rho[i]!, a = (turn === 1 ? 4 / 3 : 1) * F.open / (1 - rho * (1 - F.open)), A = matteAll(rho, F.r, F.f0[i]!, F.a, mo) * a; if (keep) { keep.a[i] = A; keep.e[i] = q[i]!; } else out[i]! += A * q[i]!; }
-    if (keep) { keep.n[0] = F.g[0]!; keep.n[1] = F.g[1]!; keep.n[2] = F.g[2]!; }
+    const d = this.dirs[Math.min(depth, 7)]!, q = this.light[Math.min(depth, 7)]!; this.cosine(n, d); const cell = this.C && !LOOK.truth ? this.cellFor(F, fp) : -1, turn = LOOK.truth && depth > 0 ? (this.rand() < 0.75 ? 1 : 2) : 0; if (turn === 2) q[0] = q[1] = q[2] = 0; else if (LOOK.truth) { if (depth < LOOK.depth) this.trace(F.p as unknown as number[], d[0]!, d[1]!, d[2]!, q, depth + 1, 0.4 * F.lift, false); else q[0] = q[1] = q[2] = 0; } else this.soft(F, cell, d, fp, q, true);
+    for (let i = 0; i < 3; i++) { const rho = F.rho[i]!, a = (turn === 1 ? 4 / 3 : 1) * F.open / (1 - rho * (1 - F.open)), A = matteAll(rho, F.r, F.f0[i]!, F.a, mo) * a; if (keep) { keep.a[i] = A; keep.e[i] = q[i]!; } else out[i]! += A * Math.max(0, q[i]!); }
+    if (keep) { keep.ok = cell >= 0 || LOOK.truth; keep.n[0] = F.g[0]!; keep.n[1] = F.g[1]!; keep.n[2] = F.g[2]!; }
     // gloss of the face, then of the film over it. The eye of a rough face sees a wide patch: no ray is worth sending
     if (turn !== 1) { const by = turn ? 4 : 1; this.shine(F, F, n, o, mo, (1 - film) * by, cell, fp, t, out, depth); if (coat) { this.level(F, FILM); this.shine(F, FILM.face, FILM.n, o, Math.max(0.02, FILM.n[0]! * o[0]! + FILM.n[1]! * o[1]! + FILM.n[2]! * o[2]!), film * by, cell, fp, t, out, depth); } }
     if (this.L.own) { const Q = this.Q; Q.x = p[0]!; Q.y = p[1]!; Q.z = p[2]!; this.L.own(Q, out); }
@@ -172,10 +177,10 @@ export class Renderer {
     const nx = n[0]!, ny = n[1]!, nz = n[2]!, s = nz >= 0 ? 1 : -1, k = -1 / (s + nz), b = nx * ny * k, ax = 1 + s * nx * nx * k, ay = s * b, az = -s * nx, bx = b, by = s + ny * ny * k, bz = -ny, vx = o[0]! * ax + o[1]! * ay + o[2]! * az, vy = o[0]! * bx + o[1]! * by + o[2]! * bz;
     facet(vx, vy, mo, a, this.rand(), this.rand(), f); const vh = vx * f[0]! + vy * f[1]! + mo * f[2]!, lx = 2 * vh * f[0]! - vx, ly = 2 * vh * f[1]! - vy, lz = 2 * vh * f[2]! - mo; if (lz <= 0) return; const d = new Float64Array([lx * ax + ly * bx + lz * nx, lx * ay + ly * by + lz * ny, lx * az + ly * bz + lz * nz]), a2 = a * a, w = 2 * lz * ggxV(lz, mo, a) * (mo + Math.sqrt(a2 + (1 - a2) * mo * mo)) * share, back = d[0]! * F.g[0]! + d[1]! * F.g[1]! + d[2]! * F.g[2]!;
     if (back < 0.01) { const m = 0.02 - back; for (let i = 0; i < 3; i++) d[i]! += m * F.g[i]!; }                // a leaning small face cannot look into its own ground
-    if (LOOK.truth) { if (depth < 5) this.trace(F.p as unknown as number[], d[0]!, d[1]!, d[2]!, q, depth + 1, 0.4 * F.lift, false); else q.fill(0); }
+    if (LOOK.truth) { if (depth < LOOK.depth) this.trace(F.p as unknown as number[], d[0]!, d[1]!, d[2]!, q, depth + 1, 0.4 * F.lift, false); else q.fill(0); }
     else if (a < 0.55 && depth < 3) { const far = this.reach(F.p as unknown as number[], d[0]!, d[1]!, d[2]!, 0.4 * F.lift); if (far < 0) this.air(d[0]!, d[1]!, Math.max(d[2]!, 0.001), q, false); else { const h = [F.p[0]! + d[0]! * far, F.p[1]! + d[1]! * far, F.p[2]! + d[2]! * far], wide = fp + far * (this.px + a * a * 0.7); if (this.hitW) this.pool(h, d[0]!, d[1]!, d[2]!, wide, t + far, q, depth + 1); else if (a < 0.2 && depth < 2) this.ground(h, d[0]!, d[1]!, d[2]!, wide, t + far, q, depth + 1); else { const g = this.broad(h, wide); this.sent([h[0]! + g[0]! * 0.5 * wide, h[1]! + g[1]! * 0.5 * wide, h[2]! + g[2]! * 0.5 * wide], g, wide, q); } this.haze(d, far, h[2]!, q); } }
     else this.soft(F, cell, d, fp, q);
-    look(mo, a); const E = TAB.A + TAB.B, op = F.open; for (let i = 0; i < 3; i++) { const f0 = G.f0[i]!, one = f0 * TAB.A + TAB.B, up = one > 1e-6 ? glossE(f0, a, mo) / one : 1; out[i]! += Math.min(q[i]!, 40) * w * schlick(f0, vh) * up * op; } void E;
+    look(mo, a); const E = TAB.A + TAB.B, op = F.open; for (let i = 0; i < 3; i++) { const f0 = G.f0[i]!, one = f0 * TAB.A + TAB.B, up = one > 1e-6 ? glossE(f0, a, mo) / one : 1; out[i]! += Math.min(Math.max(0, q[i]!), 40) * w * schlick(f0, vh) * up * op; } void E;
   }
   private light2 = Array.from({ length: 8 }, () => new Float64Array(3));
   haze(d: ArrayLike<number>, t: number, z1: number, q: Float64Array): void { const b = this.S.beta; if (b[1]! <= 0 || t < 50) return; const Hh = this.S.hazeH, zz = d[2]! * t / Hh, path = t * Math.exp(-Math.max(0, z1 - d[2]! * t - this.eye[2]! + this.L.cam.up) / Hh) * (Math.abs(zz) > 1e-4 ? (1 - Math.exp(-zz)) / zz : 1); skyAt(this.S, d[0]!, d[1]!, Math.max(d[2]!, 0.03), this.D); for (let i = 0; i < 3; i++) { const T = Math.exp(-b[i]! * path); q[i] = q[i]! * T + this.D[i]! * (1 - T); } }
@@ -199,25 +204,32 @@ export class Renderer {
   }
   /** One row of the picture. img: everything but soft matte light; A: its colour; E: the light itself, to be smoothed; G: facing and distance, to know where to stop smoothing. */
   row(j: number, spp: number, B: Buffers): void {
-    const o = new Float64Array(3), d = new Float64Array(3), W = this.W, m = Math.ceil(Math.sqrt(spp)), K: Keep = { a: new Float64Array(3), e: new Float64Array(3), n: new Float64Array(3) };
-    for (let i = 0; i < W; i++) { const k = (j * W + i) * 3, s = new Float64Array(12); let dist = 0, seen = 0;
-      for (let q = 0; q < spp; q++) { this.rnd = bit(hash(i, j, 991 + q + this.frame * 64), 0); this.seq = 0; this.ray(i + ((q % m) + this.rand()) / m, j + (((q / m) | 0) + this.rand()) / Math.ceil(spp / m), d); const t = this.trace(this.eye, d[0]!, d[1]!, d[2]!, o, 0, 0, true, K);
+    const o = new Float64Array(3), d = new Float64Array(3), W = this.W, m = Math.ceil(Math.sqrt(spp)), K: Keep = { a: new Float64Array(3), e: new Float64Array(3), n: new Float64Array(3), ok: true };
+    for (let i = 0; i < W; i++) { const k = (j * W + i) * 3, s = new Float64Array(12); let dist = 0, seen = 0, told = 0;
+      for (let q = 0; q < spp; q++) { this.seed(hash(i, j, 991 + q), this.frame, 3); this.ray(i + ((q % m) + this.rand()) / m, j + (((q / m) | 0) + this.rand()) / Math.ceil(spp / m), d); const t = this.trace(this.eye, d[0]!, d[1]!, d[2]!, o, 0, 0, true, K);
         if (this.L.steam) { const v = this.V3; for (let c = 0; c < 3; c++) { v[c] = o[c]! + K.a[c]! * K.e[c]!; K.a[c] = 0; } this.vapour(d[0]!, d[1]!, d[2]!, t, v); o[0] = v[0]!; o[1] = v[1]!; o[2] = v[2]!; }
-        const top = Math.max(o[0]!, o[1]!, o[2]!), c = top > 12 ? 12 / top : 1, u = K.a[0]! + K.a[1]! + K.a[2]!; for (let h = 0; h < 3; h++) { s[h]! += o[h]! * c; s[3 + h]! += K.a[h]!; if (u > 0) { s[6 + h]! += Math.min(K.e[h]!, 12); s[9 + h]! += K.n[h]!; } } if (u > 0) { seen++; dist += t; } }
-      for (let h = 0; h < 3; h++) { B.img[k + h] = s[h]! / spp; B.A[k + h] = s[3 + h]! / spp; B.E[k + h] = seen ? s[6 + h]! / seen : 0; } { const l = 1 / (Math.hypot(s[9]!, s[10]!, s[11]!) || 1); for (let h = 0; h < 3; h++) B.N[k + h] = s[9 + h]! * l; } B.Z[j * W + i] = seen ? dist / seen : -1; } }
+        const top = Math.max(o[0]!, o[1]!, o[2]!), c = top > 12 ? 12 / top : 1, u = K.a[0]! + K.a[1]! + K.a[2]!; for (let h = 0; h < 3; h++) { s[h]! += o[h]! * c; s[3 + h]! += K.a[h]!; if (u > 0) { if (K.ok) s[6 + h]! += Math.min(K.e[h]!, 12); s[9 + h]! += K.n[h]!; } } if (u > 0) { seen++; if (K.ok) told++; dist += t; } }
+      for (let h = 0; h < 3; h++) { B.img[k + h] = s[h]! / spp; B.A[k + h] = s[3 + h]! / spp; B.E[k + h] = told ? s[6 + h]! / told : 0; } { const l = 1 / (Math.hypot(s[9]!, s[10]!, s[11]!) || 1); for (let h = 0; h < 3; h++) B.N[k + h] = s[9 + h]! * l; } B.Z[j * W + i] = seen ? dist / seen : -1; B.T[j * W + i] = told / spp; } }
 }
 /** What the law and the rays need to know of a place. p: where rays may start; n: facing with all relief; g: broad facing. */
 export interface Point extends Face { p: Float64Array; n: Float64Array; g: Float64Array; rho: Float64Array; f0: Float64Array; lift: number; wet: number; soft: number; open: number; lost: number }
 export const point = (): Point => ({ p: new Float64Array(3), n: new Float64Array(3), g: new Float64Array(3), rho: new Float64Array(3), f0: new Float64Array(3), r: 1, a: 1, lift: 0, wet: 0, soft: 0, open: 1, lost: 0 });
-export interface Keep { a: Float64Array; e: Float64Array; n: Float64Array }
-export interface Buffers { img: Float32Array; A: Float32Array; E: Float32Array; N: Float32Array; Z: Float32Array }
+export interface Keep { a: Float64Array; e: Float64Array; n: Float64Array; /** was there an answer? where not, neighbours fill in */ ok: boolean }
+export interface Buffers { img: Float32Array; A: Float32Array; E: Float32Array; N: Float32Array; Z: Float32Array; /** share of samples that got an answer for soft light */ T: Float32Array }
 /** Test looks. grey: one plain reflectance, light only. flat: colour only. truth: every bounce traced, no cache. */
-export const LOOK = { grey: false, flat: false, truth: false }; const GREY = 0.35;
+export const LOOK = { grey: false, flat: false, truth: false, /** meetings a traced path may have */ depth: 6 }; const GREY = 0.35;
 const FILM = { n: [0, 0, 1], face: { rho: [0, 0, 0], r: 0, f0: [0.02, 0.02, 0.02], a: 0.05 } as Face }, lumOf = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-/** Rays of a cell start this many pixels away: what is nearer is met by the short ray of each pixel, so every size counts once. */
-const PIXR = 12;
+/** Mean height of each texel over the cell's level. A ray counts by its own height, not the texel's: the sky is brightest low down, where the difference tells. */
+const COSINE = Float64Array.from({ length: RAYS }, (_, i) => { const d = new Float64Array(3); mapDir((i % SIDE + 0.5) / SIDE, ((i / SIDE | 0) + 0.5) / SIDE, 0, 0, 1, d); return d[2]!; });
+/** Width of a cell met by a bounced ray, over the length of the ray. */
+const FAR = 0.1;
 /** Smooth the soft light over neighbours that face the same way at the same distance (Dammertz and others 2010, holes growing 1, 2, 4). */
-export function smoothLight(B: Buffers, W: number, H: number, passes = 4): void {
-  let a = B.E, b = new Float32Array(a.length); const K = [0.375, 0.25, 0.0625]; for (let q = 0; q < passes; q++) { const h = 1 << q; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = j * W + i, z = B.Z[o]!; if (z < 0) continue; const nx = B.N[o * 3]!, ny = B.N[o * 3 + 1]!, nz = B.N[o * 3 + 2]!; let w = 0, r = 0, g = 0, l = 0;
-    for (let v = -2; v < 3; v++) { const J = j + v * h; if (J < 0 || J >= H) continue; for (let u = -2; u < 3; u++) { const I = i + u * h; if (I < 0 || I >= W) continue; const p = J * W + I, Z = B.Z[p]!; if (Z < 0) continue; const c = nx * B.N[p * 3]! + ny * B.N[p * 3 + 1]! + nz * B.N[p * 3 + 2]!; if (c < 0.8 && p !== o) continue; const dz = Math.abs(Z - z) / z, e = K[Math.abs(u)]! * K[Math.abs(v)]! * (p === o ? 1 : (c * c) ** 8) * Math.exp(-dz * 60 / (1 + h * 0.5)); w += e; r += e * a[p * 3]!; g += e * a[p * 3 + 1]!; l += e * a[p * 3 + 2]!; } }
-    b[o * 3] = r / w; b[o * 3 + 1] = g / w; b[o * 3 + 2] = l / w; } const t = a; a = b; b = t; } if (a !== B.E) B.E.set(a); for (let i = 0; i < B.img.length; i++) B.img[i]! += B.A[i]! * B.E[i]!; }
+export function smoothLight(B: Buffers, W: number, H: number, passes = Math.max(1, Math.round(4 + Math.log2(W / 1600)))): void {
+  let a = B.E, b = new Float32Array(a.length), s = B.T, t = new Float32Array(s.length); const K = [0.375, 0.25, 0.0625];
+  for (let q = 0; q < passes; q++) { const h = 1 << q; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const o = j * W + i, z = B.Z[o]!; if (z < 0) continue; const nx = B.N[o * 3]!, ny = B.N[o * 3 + 1]!, nz = B.N[o * 3 + 2]!; let w = 0, r = 0, g = 0, l = 0;
+    for (let v = -2; v < 3; v++) { const J = j + v * h; if (J < 0 || J >= H) continue; for (let u = -2; u < 3; u++) { const I = i + u * h; if (I < 0 || I >= W) continue; const p = J * W + I, Z = B.Z[p]!; if (Z < 0 || s[p]! <= 0) continue; const c = nx * B.N[p * 3]! + ny * B.N[p * 3 + 1]! + nz * B.N[p * 3 + 2]!; if (c < 0.8 && p !== o) continue; const dz = Math.abs(Z - z) / z, e = K[Math.abs(u)]! * K[Math.abs(v)]! * (p === o ? 1 : (c * c) ** 8) * Math.exp(-dz * 60 / (1 + h * 0.5)) * s[p]!; w += e; r += e * a[p * 3]!; g += e * a[p * 3 + 1]!; l += e * a[p * 3 + 2]!; } }
+    if (w > 0) { b[o * 3] = r / w; b[o * 3 + 1] = g / w; b[o * 3 + 2] = l / w; t[o] = 1; } else t[o] = 0; } [a, b] = [b, a]; [s, t] = [t, s]; }
+  for (let i = 0; i < B.img.length; i++) B.img[i]! += B.A[i]! * Math.max(0, a[i]!);
+}
+/** Buffers of a picture, shared by workers. */
+export const makeBuffers = (W: number, H: number): Buffers => { const f = (n: number) => new Float32Array(new SharedArrayBuffer(4 * n * W * H)); return { img: f(3), A: f(3), E: f(3), N: f(3), Z: f(1), T: f(1) }; };

@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { type Face, facet, glossE, glossMean, matteAll, reflect, widen } from '../law.ts';
+import { type Face, facet, glossE, glossMean, matteAll, reflect, returns, widen } from '../law.ts';
 const S = (m: number, p: number) => { const s = Math.sqrt(1 - m * m); return [s * Math.cos(p), s * Math.sin(p), m]; }, n = [0, 0, 1];
 let q = 7; const rnd = () => (q = (q * 48271) % 2147483647) / 2147483647;
 /** Whole light returned in even light: matte by cosine samples, gloss by visible-normal samples of the first bounce plus cosine samples of the rest are avoided: a plain fine grid. */
@@ -13,3 +13,4 @@ test('visible normals: the sampler agrees with the law it stands for', () => { c
 test('soft-light factor equals the law summed over the whole sky', () => { const m = new Float64Array(1), g = new Float64Array(1); for (const [rho, r, a, mo] of [[0.3, 0.8, 0.6, 0.6], [0.7, 1, 0.9, 0.3], [0.9, 0.2, 0.3, 0.9]] as const) { let s = 0; for (let i = 0; i < 300; i++) for (let j = 0; j < 60; j++) { reflect({ rho: [rho], r, f0: [0.04], a }, n, S(Math.sqrt((i + 0.5) / 300), Math.PI * (j + 0.5) / 60), S(mo, 0), m, g); s += m[0]! / Math.sqrt((i + 0.5) / 300) * Math.PI / 18000; } const e = matteAll(rho, r, 0.04, a, mo); assert.ok(Math.abs(s / e - 1) < 0.03, `${s} ${e}`); } });
 test('rough ground darkens less towards its rim than smooth ground, as the full Moon does', () => { const m = new Float64Array(1), g = new Float64Array(1), f = (r: number, mu: number) => { const d = S(mu, 0); reflect({ rho: [0.12], r, f0: [0], a: 1 }, n, d, d, m, g); return m[0]!; }; assert.ok(f(1, 0.3) / f(1, 1) > 1.25 * f(0, 0.3) / f(0, 1)); });
 test('relief that is lost becomes roughness, and none becomes none', () => { assert.equal(widen(0.3, 0), 0.3); assert.ok(widen(0.3, 0.05) > 0.4 && widen(0.9, 9) === 1); assert.ok(glossMean(0.04, 0.5) < 0.12); });
+test('what a bounce returns is the mean of what is seen from every side', () => { for (const [rho, r, a] of [[0.5, 1, 1], [0.2, 0.6, 0.5], [0.9, 1, 0.8]] as const) { let s = 0; for (let i = 0; i < 24; i++) s += returned({ rho: [rho], r, f0: [0.04], a }, Math.sqrt((i + 0.5) / 24)) / 24; assert.ok(Math.abs(s / returns(rho, r, 0.04, a) - 1) < 0.02, `${s} ${returns(rho, r, 0.04, a)}`); } });
