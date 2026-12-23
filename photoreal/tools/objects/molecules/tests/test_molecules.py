@@ -54,3 +54,11 @@ def test_recommended_sheet():
     for k in ("narrow", "sdss"): W = bd.matrix(bd.SETS[k], so.UM); d = s.delta_e(X @ W.T, s.read(L @ W.T, (a.rows, a.u, a.v), (r, U, n), "sqrt", True)); assert np.percentile(d, 95) < 1.6
 def test_redshift_moves_the_line():
     assert bd.weight("nb.ha", .65628) > 0 and bd.weight("nb.ha", .65628, z=.02) == 0 and bd.weight("sdss.i", .65628, z=.1) > 0 and bd.weight("sdss.r", .65628, v_kms=300.) > 0
+def test_small_scene_table_against_exact():
+    import scene
+    r = scene.run(160, 3, both=True); a, b_ = r["I"][True].astype(float), r["I"][False].astype(float)
+    for k in range(a.shape[2]): on = a[..., k] > .02 * a[..., k].max(); assert np.percentile(np.abs(b_[..., k] / a[..., k] - 1)[on], 95) < .08; assert abs(b_[..., k].sum() / a[..., k].sum() - 1) < .03
+def test_scene_spends_no_more_light_than_the_star_has():
+    import scene as S
+    W, H = 200, 112; px = 2.4 / W; xs, ys = .4, .27; L, q = S.gas(.05, W, H, px, xs, ys, 5); F = S.plane(.05, L, q, px, xs, ys, 400, 180, px).astype(float); left = F[1]; assert left.max() <= 1
+    for t in range(0, 400, 37): on = left[t] > 0; v = left[t][on]; assert np.all(np.diff(v) <= 1e-6)

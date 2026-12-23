@@ -8,7 +8,8 @@ def glare(I, share=.12, core=.7):
     c = np.exp(-r2 / (2 * core * core)); k = (1 - share) * c / c.sum() + share * k; f = np.fft.rfft2(k); out = np.stack([np.fft.irfft2(np.fft.rfft2(P[..., b]) * f, s=(h, w)) for b in range(I.shape[2])], -1); return np.maximum(out[H // 2:H // 2 + H, W // 2:W // 2 + W], 0)
 def film(x):
     """Linear in the middle, shoulder to white; bright colours lose colour as they saturate."""
-    l = x.max(-1, keepdims=True); m_ = l / (1 + l) * (1 + l / 16) ; m_ = np.minimum(m_, 1); w = np.clip((l - .8) / 12, 0, 1) ** .6; return np.clip(x / np.maximum(l, 1e-12) * m_ * (1 - w) + w * m_, 0, 1)
+    l = x.max(-1, keepdims=True); m_ = 1 - np.exp(-1.15 * l); w = 1 - np.exp(-(l / 5.) ** 1.6)       # no kink: colour leaves slowly, then fast
+    return np.clip(x / np.maximum(l, 1e-12) * m_ * (1 - w) + w * m_, 0, 1)
 def srgb(x): return np.where(x < .0031308, 12.92 * x, 1.055 * np.maximum(x, 1e-9) ** (1 / 2.4) - .055)
 def save(x, path, label=None):
     im = Image.fromarray((np.clip(srgb(x), 0, 1) * 255 + .5).astype(np.uint8))

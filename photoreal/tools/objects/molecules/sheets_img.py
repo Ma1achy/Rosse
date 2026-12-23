@@ -7,15 +7,16 @@ def sky(z, kext, I, faint, star=60.):
     """Background stars and the lighting star, in units of the picture's own exposure (set per band)."""
     H, W = z["Av"].shape; o = d.stars((H, W), z["Av"], kext) * faint; x, y = z["pos"][:2]; o[int(y), int(x)] += star; return o
 def expose(I, ref, w): return I / np.percentile(I[..., ref], 97.5) * np.asarray(w)
-def visible(I): return expose(I[..., :3].astype(float), 1, (2.6, .62, 1.15))          # [S II], H-alpha, [O III] to red, green, blue
-def near(I): J = np.stack([I[..., F3], I[..., F2], I[..., F1]], -1).astype(float); return J / np.percentile(J.reshape(-1, 3), 97.5, 0) * (.9, .75, .9)
+def visible(I): return expose(I[..., :3].astype(float), 1, (6.5, .5, 1.5))          # [S II], H-alpha, [O III] to red, green, blue
+def h2only(I): return I[..., b("h2.line")].astype(float)
+def near(I): J = np.stack([I[..., F3], h2only(I), I[..., F1]], -1).astype(float); return J / np.percentile(J.reshape(-1, 3), 97.5, 0) * (.8, .75, .8)
 def one(I, tint): J = np.asarray(I, float)[..., None] / np.percentile(I, 98) * 1.1; return J * np.asarray(tint)
 def radio(R, ref=None): J = np.stack([R[..., 0], R[..., 2], R[..., 3]], -1).astype(float); q = np.percentile((J if ref is None else np.stack([ref[..., 0], ref[..., 2], ref[..., 3]], -1)).reshape(-1, 3), 98, 0); return J / q * (.85, .8, .9)
 def main():
     z = np.load("out/main.npz"); I, R = z["I"], z["R"]; k = S.KEXT
     d.save(d.film(d.glare(visible(I) + sky(z, k[:3], I, .5, 2500))), f"{O}/edge-visible.png", "Visible, narrow filters: [S II] red, H-alpha green, [O III] blue")
-    d.save(d.film(d.glare(near(I) + sky(z, k[[F3, F2, F1]], I, .35, 1200))), f"{O}/edge-near-infrared.png", "Near infrared: PAH 3.3 um red, H2 2.12 um green, Paschen-alpha blue")
-    d.save(d.film(d.glare(one(I[..., F2], (.75, 1., .8)) + sky(z, k[[F2] * 3], I, .3, 900))), f"{O}/edge-h2.png", "F212N: H2 1-0 S(1), with small grains, He and starlight")
+    d.save(d.film(d.glare(near(I) + sky(z, k[[F3, F2, F1]], I, .35, 1200))), f"{O}/edge-near-infrared.png", "Near infrared: PAH 3.3 um red, H2 2.12 um line green, Paschen-alpha blue")
+    d.save(d.film(d.glare(one(h2only(I), (.75, 1., .8)) + sky(z, k[[F2] * 3], I, .3, 900))), f"{O}/edge-h2.png", "H2 1-0 S(1) line at 2.12 um alone")
     d.save(d.film(d.glare(one(I[..., F7], (1., .72, .45)) + sky(z, k[[F7] * 3], I, .02, 60))), f"{O}/edge-pah.png", "F770W: PAH bands at 6.2 to 8.6 um")
     d.save(d.film(radio(R)), f"{O}/edge-radio.png", "Radio: CO 1-0 red, HCO+ 1-0 green, free-free 10 GHz blue")
     x, y = 640, 380; d.save(np.repeat(np.repeat(d.film(d.glare(near(I)))[y:y + 338, x:x + 600], 2, 0), 2, 1), f"{O}/edge-near-crop.png", "Near view, pixels doubled: Paschen-alpha skin, then H2 and PAH, then the shielded cloud")
@@ -23,7 +24,7 @@ def main():
 def check():
     z = np.load("out/exact.npz"); rows = []
     import sheets as sh
-    for name, f, a, bb in (("visible", lambda I: visible(I), z["Ix"], z["I"]), ("near infrared", lambda I: near(I), z["Ix"], z["I"]), ("radio", lambda R: radio(R, z["Rx"]), z["Rx"], z["R"])):
+    for name, f, a, bb in (("visible", lambda I: visible(I), z["Ix"], z["I"]), ("near infrared", lambda I: (lambda J: J / np.percentile(J.reshape(-1, 3), 97.5, 0) * .8)(I[..., [F3, F2, F1]].astype(float)), z["Ix"], z["I"]), ("radio", lambda R: radio(R, z["Rx"]), z["Rx"], z["R"])):
         e, t = a.astype(float), bb.astype(float)
         if name == "radio": x, y = f(e), f(t)
         else:

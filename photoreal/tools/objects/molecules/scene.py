@@ -102,9 +102,9 @@ def to_image(F, xs, ys, W, H, px, dr):
             if not near: O[3, j, i] = c.pdr_T(float(O[0, j, i]), float(O[2, j, i]), float(O[4, j, i]), CAB * float(O[5, j, i]), OAB, float(O[8, j, i]))
     return O
 # ------------------------------------------------------------ the pictures' bands
-LINE_BANDS = ["nb.sii", "nb.ha", "nb.oiii", "sdss.i", "sdss.r", "sdss.g", "jwst.nircam.f187n", "jwst.nircam.f212n", "jwst.nircam.f335m", "jwst.miri.f770w"]
+LINE_BANDS = ["nb.sii", "nb.ha", "nb.oiii", "sdss.i", "sdss.r", "sdss.g", "jwst.nircam.f187n", "jwst.nircam.f212n", "jwst.nircam.f335m", "jwst.miri.f770w", "h2.line"]
 RADIO = ["CO10", "CO32", "HCO10", "ff10GHz", "CII158", "HI21"]
-KEXT = np.array([.74, .82, 1.13, .60, .85, 1.18, .145, .115, .058, .05])     # A(band)/A(V): Fitzpatrick 1999, silicate-free mid-infrared (PRIOR)
+KEXT = np.array([.74, .82, 1.13, .60, .85, 1.18, .145, .115, .058, .05, .115])     # A(band)/A(V): Fitzpatrick 1999, silicate-free mid-infrared (PRIOR)
 WL = bd.matrix(LINE_BANDS, so.UM) * 1e-4 / m.C                     # line erg to band-mean per Hz
 WH2 = bd.matrix(LINE_BANDS, [m.h2_um(k) for k in m.H2L]) * 1e-4 / m.C; H2ON = [k for i, k in enumerate(m.H2L) if WH2[:, i].max() > 0]; WH2 = WH2[:, [i for i, k in enumerate(m.H2L) if k in H2ON]]
 def _dust():
@@ -114,7 +114,7 @@ def _dust():
     for a, q in enumerate((6, 0)):
         for b, n in enumerate(LINE_BANDS):
             x, t, _ = bd.CURVES[n]
-            if x[0] < 1.: continue
+            if x[0] < 1. or n == "h2.line": continue          # the last band is the bare H2 line: no grains, no starlight
             w = t / x; f = 10 ** np.array([np.interp(np.log(x), np.log(lam), L[u, q]) for u in range(len(U))]); out[a, :, b] = np.trapezoid(f * w, x, axis=1) / np.trapezoid(w, x) * P[:, q]
     return U, out
 DU, DB = _dust()
@@ -158,7 +158,7 @@ def star_nu(um):
 def run(W=800, nz=32, exact=False, both=False, depth=1.1, fine=7, keep=None):
     H = W * 9 // 16; px = WIDTH_PC / W; xs, ys = .17 * WIDTH_PC, .20 * WIDTH_PC * 9 / 16; GW, GH = int(W * 1.18), int(H * 1.3); rmax = np.hypot(GW * px - xs, GH * px - ys) + 5 * px; nr = int(rmax / px); nth = int(4 * nr)
     tab = tables(); kinds = [False, True] if both else [exact]; B = len(LINE_BANDS); I = {k: np.zeros((H * W, B)) for k in kinds}; Rr = {k: np.zeros((H * W, len(RADIO))) for k in kinds}; tau = np.zeros((H, W)); dz = depth / nz
-    um = np.array([bd.CURVES[b][0].mean() for b in LINE_BANDS]); star = np.array([star_nu(u) for u in um]); alb = np.where(um < 1, .62, np.where(um < 2.5, .25, 0.)); tms = 0.; ice = np.zeros((H, W)); mid = None
+    um = np.array([bd.CURVES[b][0].mean() for b in LINE_BANDS]); star = np.array([star_nu(u) for u in um]); alb = np.where(um < 1, .62, np.where(um < 2.5, .25, 0.)); alb[LINE_BANDS.index("h2.line")] = 0; tms = 0.; ice = np.zeros((H, W)); mid = None
     yy, xx = np.mgrid[:H, :W]; r2 = ((xx + .5) * px - xs) ** 2 + ((yy + .5) * px - ys) ** 2
     for k in range(nz):
         z = -(depth / 2) + (k + .5) * dz; L0, tex = gas(z, GW, GH, px, xs, ys, fine); F = to_image(plane(z, L0, tex, px, xs, ys, nth, nr, px), xs, ys, W, H, px, px).astype(float).view(Fields); d2 = r2 + z * z; F.phi = Q0 * np.asarray(F[1]) / (4 * np.pi * d2 * PC ** 2); dA = np.asarray(F[0] * np.where(F[1] > 0, .5, 1.)) * dz * PC * AV_H
