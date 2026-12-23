@@ -1,5 +1,10 @@
 # the night side by moonlight, from 400 km
 use=orbit.rec
+x=-250000
+y=-900000
+alt=400000
+az=17
+pitch=-27
 sun=-27
 saz=285
 moon=48:150:2.4e-6

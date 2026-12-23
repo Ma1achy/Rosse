@@ -1,11 +1,15 @@
-# and from 400 km
+# and from 330 km, earlier the same afternoon, when the land still shows its colours
 use=coast.rec
-x=-250000
-y=-900000
-alt=400000
+sun=24
+saz=255
+x=-20000
+y=-215000
+alt=300000
 abs=1
-az=17
-pitch=-27
-fov=55
+az=10
+pitch=-55
+fov=42
 ax=0
 ay=-60000
+sky=2600:1800,700:1800:0:-20
+shade=260:640:0:-20,900:640,2600:512
