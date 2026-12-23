@@ -57,6 +57,17 @@ class Reflection(unittest.TestCase):
         for thick in (False, True): f = L.smooth(L.kepler_profile(v, vout, i, thick=thick), 9); sep = v[600:][np.argmax(f[600:])] - v[:601][np.argmax(f[:601])]; self.assertLess(abs(sep / (2 * vout * np.sin(i)) - 1), .06); self.assertLess(f[600], .8)
 
 
+class Cold(unittest.TestCase):
+    def test_ice_lines(self):
+        """CO between 21 and 32 K for its two binding energies (published), water near 150 K and a few au."""
+        import cold
+        a, b, w = (cold.freeze_temperature(n) for n in ('CO pure', 'CO on water ice', 'H2O')); self.assertTrue(17 < a < 25 and 26 < b < 38 and 125 < w < 175, (a, b, w)); self.assertTrue(1.5 < cold.ice_radius('H2O') < 5)
+
+    def test_r_process(self):
+        import cold
+        self.assertGreater(cold.r_process_opacity(.15) / cold.r_process_opacity(.4), 20)
+
+
 class Balance(unittest.TestCase):
     def test_critical_temperatures(self):
         """Hot-state limit within 25% of the published fits; helium about 1.9 times hydrogen."""

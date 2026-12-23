@@ -81,6 +81,13 @@ class Grid(unittest.TestCase):
         from grid import Surface
         j = lambda n: (lambda i: i[1] / i[0])(Surface(n).intensity([3.30, 3.50], 1e4, 4., .5)[0]); self.assertLess(j('solar'), .75); self.assertGreater(j('he_wd'), .85)
 
+    def test_composition_weights(self):
+        """The corners map to themselves, weights add to 1, and an evolved star is mostly hydrogen with some helium."""
+        import engine as En
+        for n in En.BASIS: self.assertGreater(En.weights(mass=F.mass_fractions(n)).get(n, 0), .93, n)
+        for n in F.FEEDS: self.assertAlmostEqual(sum(En.weights(mass=F.mass_fractions(n)).values()), 1, 6)
+        w = En.weights(mass=F.mass_fractions('tde')); self.assertTrue(.15 < w['he_wd'] < .35)
+
     def test_shift_rule(self):
         """g^3 B(e/g, T) = B(e, gT), so shading with g f T is exact for any fitted skin."""
         import engine as En

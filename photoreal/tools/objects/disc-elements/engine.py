@@ -6,7 +6,7 @@ with ln w, ln f, u stored on (basis mix, log T, gravity). The observer at freque
 so the existing blackbody-to-RGB table (one read at g f T) is all the shading needs. Windows overlap in rest energy so
 that g from 0.3 to 1.6 stays inside. Lines are never put in here: they live in a list (LineRecord)."""
 import numpy as np
-import atmosphere as A, plasma as P
+import atmosphere as A, feeds as F, plasma as P
 from grid import Surface, LT, GC, E
 
 WINDOWS = {'visible': (1.05, 5.5), 'ultraviolet': (3.5, 13.5), 'X-ray': (200., 8000.)}
@@ -14,6 +14,17 @@ CORE = [(1.65, 3.3), (4.1, 13.), (300., 5000.)]
 BASIS = ['solar', 'nucleus', 'he_wd', 'co_wd', 'rock']  # five corners; other feeds are weights over these
 NT = LT.size  # every reference temperature
 BLEND = {'poor': {'solar': 1.}, 'tde': {'solar': .78, 'he_wd': .22}, 'he_star': {'he_wd': .85, 'co_wd': .15}, 'fallback': {'co_wd': .65, 'rock': .35}, **{b: {b: 1.} for b in BASIS}}
+
+
+def weights(per_h=None, mass=None):
+    """Any composition -> weights over BASIS. Give numbers per hydrogen atom {'O': 4.9e-4, ...} as the elements job does, or
+    mass fractions in feeds.EL order. Hydrogen decides the hydrogen share; what is left goes to helium, C+O and rock."""
+    if mass is None: n = {'H': 1., **per_h}; mass = np.array([n.get(e, 0.) * a for e, a in zip(F.EL, F.A)]); mass = mass / mass.sum()
+    s = F.SUN / F.SUN.sum(); h = min(mass[0] / s[0], 1.); rest = np.maximum(mass - h * s, 0); z = {e: rest[i] for i, e in enumerate(F.EL)}; rock = z['Mg'] + z['Si'] + z['S'] + z['Ca'] + z['Fe']
+    ox = min(z['O'], rock * .45); parts = np.array([z['He'], z['C'] + z['N'] + z['O'] - ox + z['Ne'], rock + ox]); tot = parts.sum()
+    if h > .5:  # hydrogen-rich: metals move along solar -> 3 x solar, the rest of the excess is helium
+        k = np.clip((mass[2:].sum() / mass[0] * s[0] / s[2:].sum() - 1) / 2, 0, 1); he = min(1 - h, z['He']); return {'solar': (1 - he) * (1 - k), 'nucleus': (1 - he) * k, 'he_wd': he}
+    p = parts / tot * (1 - h); return {'solar': h, 'he_wd': p[0], 'co_wd': p[1], 'rock': p[2]}
 
 
 def lnb(e, t): u = np.minimum(e / (P.KB * t / P.EV), 600); return 3 * np.log(e) - np.log(np.expm1(u)) + np.log(2 * P.HP * (P.EV / P.HP)**3 / P.CL**2)

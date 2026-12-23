@@ -27,9 +27,10 @@ M5, LAM, SPIN = 1e5, .3, .7  # a hole that can tear apart ordinary stars and whi
 
 
 def hole_light(feed, half, band, inc=70, rmax=300.):
-    st = rays_for(half, inc, SPIN, rmax); ss = 2
+    ss = 2 if band == 'eye' else 1; st = rays_for(half, inc, SPIN, rmax, ss)
     if band == 'eye': return bin2(U_xyz(DS.shade(st, feed, M5, LAM, SPIN, DS.WAVE_E[::4])), H, W, ss)
-    e = np.geomspace(*DS.BANDS[band], 7); i = DS.shade(st, feed, M5, LAM, SPIN, e); return bin2(np.trapezoid(i, e * P.EV / P.HP, axis=1), H, W, ss)[..., 0]
+    e = np.geomspace(*DS.BANDS[band], 40); i = DS.shade(st, feed, M5, LAM, SPIN, e)  # 40 energies: absorption edges sweep through the band with g
+    return np.trapezoid(i, e * P.EV / P.HP, axis=1).reshape(H, W)
 
 
 def U_xyz(i4):
@@ -65,16 +66,20 @@ def views():
     for feed in ('solar', 'he_wd'):
         for half, tag in ((14, 'near: 28 r_g across'), (110, 'middle: 220 r_g across'), (1600, 'far: 3200 r_g across')):
             rm = 900. if half > 100 else 300.; st = rays_for(half, 72, SPIN, rm); v = bin2(U_xyz(DS.shade(st, feed, M5, LAM, SPIN, DS.WAVE_E[::4])), H, W, 2); y = v[..., 1]; wt = np.percentile(y[y > 0], 90) / 1.5
-            b = band_light(st['dir']) * ~st['hit'][0] * ~st['cap']; b = bin2(b, H, W, 2) * wt * .22 * (blackbody_xyz(np.array(4800.)) / blackbody_xyz(np.array(4800.))[1]); out.append(caption(tone(v + b, wt, .15), f'{NAME[feed]}, {tag}', 'by eye, exposed for each view; background: made-up band of starlight, bent by the hole'))
+            b = sky(st, half) * ~st['hit'][0] * ~st['cap']; b = bin2(b, H, W, 2) * wt * .35 * (blackbody_xyz(np.array(4800.)) / blackbody_xyz(np.array(4800.))[1]); out.append(caption(tone(v + b, wt, .15), f'{NAME[feed]}, {tag}', 'by eye, exposed for each view; background: made-up stars, bent by the hole'))
     return {'views.png': stack(out, 3)}
 
 
-def band_light(d):
-    """Soft band with dust, made up, periodic in angle."""
-    t = np.array([[1, 0, 0], [0, .5, -.866], [0, .866, .5]]); b = d @ t; z, p = b[..., 2], np.arctan2(b[..., 1], b[..., 0]) + 0.7; r = np.random.default_rng(5); o = 0
-    for k in range(60):
-        f = r.integers(2, 40); o = o + np.cos(f * p + r.uniform(4, 60) * z * r.choice([-1, 1]) + r.uniform(0, 6.28)) / f**.6
-    dust = np.clip(.35 * o, 0, 1) * np.exp(-(z / .10)**2); return (np.exp(-np.abs(z) / .16) * (1 - .8 * dust) + .03)**1.3
+def sky(st, half):
+    """Made-up sky by final ray direction: soft dusty band and point stars. The camera's rays are parallel, so a 50 degree
+    fan is added to the background directions; the hole's bending of them is real."""
+    from scipy.spatial import cKDTree
+    n = st['size']; w = W * 2; y, x = np.divmod(np.arange(n), w); d = st['dir'].copy(); s = .93 / w; i = np.radians(72)
+    d += ((x - w / 2) * s)[:, None] * np.array([0, 1., 0]) + ((H - y) * s)[:, None] * np.array([-np.cos(i), 0, np.sin(i)]); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    r = np.random.default_rng(5); v = r.normal(size=(60000, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; f = 10**(r.exponential(.5, 60000) - 1.2); q, k = cKDTree(v).query(d); star = np.minimum(f[k], 60) * np.exp(-(q / 7e-4)**2)
+    t = np.array([[1, 0, 0], [0, .5, -.866], [0, .866, .5]]); b = d @ t; z, p = b[:, 2] + .15, np.arctan2(b[:, 1], b[:, 0]) + .7; o = 0
+    for j in range(60): g = r.integers(3, 50); o = o + np.cos(g * p + r.uniform(4, 60) * z * r.choice([-1, 1]) + r.uniform(0, 6.28)) / g**.6
+    dust = np.clip(.45 * o, 0, 1) * np.exp(-(z / .12)**2); return .16 * np.exp(-np.abs(z) / .15) * (1 - .8 * dust) + star
 
 
 def whitedwarf():
@@ -130,22 +135,29 @@ def spectra():
     return {'spectra.png': stack(ch, 2)}
 
 
+WAVES = np.linspace(3900, 6900, 3001)
+
+
+def line_spectrum(n):
+    r, t, g = DS.white_dwarf(1e17, rout=1.2e10, n=18); wave = WAVES; inc = np.radians(30); vk = np.sqrt(G * MSUN * .8 / r) * np.sin(inc) / C
+    x = F.mass_fractions(n); w = 2 * np.pi * r * np.gradient(r); num = np.zeros_like(wave); den = np.zeros_like(wave)
+    for k in range(0, r.size):
+        if t[k] < 5012: continue
+        s = A.solve(t[k], A.gravity(g[k], t[k]), x); c = DS.light(n, DS.HC * 1e4 / wave, t[k:k + 1], g[k], np.cos(inc))[0]; d = np.zeros_like(wave)
+        for q, L_ in V.LINES.items():
+            if not wave[0] - 100 < L_[0] < wave[-1] + 100: continue
+            ew, u, p = V.width(q, s, 3)
+            if u is None or abs(ew) < .01: continue
+            for a in np.linspace(0, 2 * np.pi, 48, endpoint=False): d += np.interp(wave / (1 + vk[k] * np.sin(a)), u, 1 - p) / 48
+        num += w[k] * c * np.maximum(1 - d, .05); den += w[k] * c
+    return num / den
+
+
 def lines():
     """Visible spectra with the thermal lines, spread by the disc's own turning."""
-    out = []; r, t, g = DS.white_dwarf(1e17, rout=1.2e10, n=26); wave = np.linspace(3900, 6900, 3001); inc = np.radians(30); vk = np.sqrt(G * MSUN * .8 / r) * np.sin(inc) / C
-    for n in ('solar', 'he_wd', 'co_wd', 'rock'):
-        x = F.mass_fractions(n); w = 2 * np.pi * r * np.gradient(r); num = np.zeros_like(wave); den = np.zeros_like(wave)
-        for k in range(0, r.size):
-            if t[k] < 5012: continue
-            s = A.solve(t[k], A.gravity(g[k], t[k]), x); c = DS.light(n, DS.HC * 1e4 / wave, t[k:k + 1], g[k], np.cos(inc))[0]; d = np.zeros_like(wave)
-            for q, L_ in V.LINES.items():
-                if not wave[0] - 100 < L_[0] < wave[-1] + 100: continue
-                ew, u, p = V.width(q, s, 3)
-                if u is None or abs(ew) < .01: continue
-                ph = np.linspace(0, 2 * np.pi, 48, endpoint=False)
-                for a in ph: d += np.interp(wave / (1 + vk[k] * np.sin(a)), u, 1 - p) / 48
-            num += w[k] * c * np.maximum(1 - d, .05); den += w[k] * c
-        out.append((NAME[n], wave, num / den))
+    from concurrent.futures import ProcessPoolExecutor
+    fs = ('solar', 'he_wd', 'co_wd', 'rock')
+    with ProcessPoolExecutor(4) as ex: out = [(NAME[n], WAVES, y) for n, y in zip(fs, ex.map(line_spectrum, fs))]
     offs = [(n, x_, y + .25 * (3 - i)) for i, (n, x_, y) in enumerate(out)]; marks = [(6563, 1.80, 'H alpha'), (4861, 1.80, 'H beta'), (4340, 1.80, 'H gamma'), (4471, 1.53, 'He I 4471'), (5876, 1.53, 'He I 5876'), (6678, 1.53, 'He I 6678'), (4267, 1.28, 'C II 4267'), (4481, 1.03, 'Mg II 4481'), (3945, 1.03, 'Ca II'), (6355, 1.03, 'Si II 6355')]
     c1 = chart('Lines in the visible spectrum of a bright white-dwarf disc, by feed', 'smooth light divided out, each spectrum shifted up by 0.25; thermal dark lines; real discs add emission from irradiated and thin gas', 'wavelength, Angstrom', 'relative light + offset', offs, (3900, 6900), (.75, 1.9), marks=marks)
     v = np.linspace(-2500, 2500, 501); k = [(f'{a} degrees', v, L.smooth(L.kepler_profile(v, 700., np.radians(a)), 5)) for a in (20, 50, 80)]; c2 = chart('Emission line of a thin turning disc', 'outer edge turning at 700 km/s; peaks sit at the outer edge speed times sin(angle)', 'km/s', 'light, peak = 1', k, (-2500, 2500), (0, 1.1)); return {'lines.png': stack([c1, c2])}
