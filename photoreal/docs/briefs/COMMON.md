@@ -108,3 +108,22 @@ Found in the owner's review of a river seen from the air: trees stood in the riv
 - Test: at three distances (50 m, 1 km, 20 km), count stems whose foot lies under water and whose kind cannot stand there. The count must be 0.
 
 **If your job is living-places:** make this fix first, and show the same river bank from the ground and from the air.
+
+## Life is grown, not drawn (owner's direction, 23 December)
+
+The owner's words: "get really creative with your alien life. Figure out as well how you can make it sort of like procedural as well, and it still look good. So then like the creatures and plant life is like procedural as well."
+
+This holds for every job that makes animals or plants, imagined or Earth-like. A list of hand-made forms with changed sizes does not meet it. A new seed must be able to give a creature nobody on the job has seen.
+
+1. **A plan as data.** One compact record (the genome) describes a body: symmetry (two-sided, radial, spiral, branching, colony, none), axes and segments, what grows on each segment and how it changes along the body, skeleton (inner, outer, water-filled, none), skin, openings, senses, lamps. Plants use the same record with their own growth rules. Shape comes from running growth on the record, not from a function per animal.
+2. **The world narrows it.** Gravity, density and stickiness of the medium, light by wavelength, pressure, temperature, chemistry, food and predators set limits: leg thickness by weight, fin and wing area by speed and density, eye size by light, pigment by the light left, armour by predators. State each as a law with its source, or label it OURS.
+3. **Kinship.** A world has a few founding plans. Families, species and single animals branch from them by small changes, so life on one world looks related and two worlds look unlike each other. Parts are reused for new purposes: a leg becomes a feeler, a leaf becomes a trap.
+4. **Movement follows the body.** Gait, stroke, sway and breathing are found from the skeleton, mass and medium, never one clip per kind. Feet do not slide, joints do not pass through the body.
+5. **Good looks are part of the generator.** Joined parts blend, with muscle, folds and tapering; no balls and tubes stuck together. One clear outline, large forms first, then middle, then fine detail, with quiet areas between. Patterns grow over the finished skin (reaction and diffusion, growth lines, scales sized by curvature), follow the body, and come from few pigments and thin layers. Add age, scars, wear, left-right differences.
+6. **Weak ones are thrown out by measure.** Grow many, then test: does it stand or float level, reach its food, move without cutting through itself, read as an outline at 64 px, differ enough from its neighbours? Keep the scores in a table. The choice is made from the seed, so the same planet always has the same life. An image network may help to judge offline; it never makes a shape and never ships.
+7. **Be bold.** Go beyond fish, jellies, insects and trees: animals that are colonies, plants that walk between seasons, living sails, bodies that fold flat, forests that are one creature, life that builds. Take moods, never designs, from films and games.
+8. **Every wavelength, every size.** Store properties, not colours. One error knob from pore to herd seen from orbit.
+
+**Show it honestly.** A sheet of 48 creatures and a sheet of 48 plants from seeds 1 to 48 in order, none removed after the measured test, each with its seed; the share the test rejected; one family tree drawn with its animals; one plan grown in four different worlds; and then the best ones in their places. Judge the sheet as a whole: if two in three are dull or broken, the generator is not done.
+
+**One system.** The first of earth-animals, alien-lands, alien-seas-2 to push a genome and growth core owns it, at `photoreal/tools/objects/life-core/`, with a short `README.md` on its record. Later jobs look for it on the other branches first and build on it. Earth-like life is the same generator with Earth's founding plans and limits.
