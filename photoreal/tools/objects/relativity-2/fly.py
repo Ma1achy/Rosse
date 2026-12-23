@@ -36,3 +36,26 @@ def meter(x, pc=90, head=30.):
     y = x[..., 1]; y = y[y > 0]
     if y.size < 100: return 1e-6
     a, b, c = np.percentile(y, [pc, 99.5, 99.95]); return float(max(a, b / head, c / (head * 25)))
+
+
+# ---- glare with no edges: light just outside the frame still scatters into it -----------------------------------------------------
+def around(cam, render, ss=2):
+    """The same view, twice as wide, at an eighth of the sharpness. render(cam, ss) -> XYZ."""
+    w = C.Camera.__new__(C.Camera); w.__dict__.update(cam.__dict__); w.w, w.h, w.pix = cam.w // 4, cam.h // 4, cam.pix * 8; return render(w, ss)
+
+
+def _kernel(h, w, step, amount, total=None):
+    y = np.minimum(np.arange(h), h - np.arange(h))[:, None]; x = np.minimum(np.arange(w), w - np.arange(w))[None]; t = np.hypot(x, y) * step * 57.3; q = [(t**2 + .06**2)**-1.5, 1 / (t**2 + .35**2), np.exp(-t / 9.)]; s = total or [v.sum() for v in q]; return sum(amount * a * v / z for a, v, z in zip((.055, .04, .012), q, s)), s
+
+
+def glare(x, pix, amount, wide=None):
+    """First pass's glare (camera.glare), without wrapping round the picture's edges and with the light of the surroundings."""
+    x = np.nan_to_num(np.maximum(x, 0)).astype(np.float32); h, w = x.shape[:2]; step = min(pix, 1.2e-3); k, s = _kernel(2 * h, 2 * w, step, amount); k[0, 0] += 1 - k.sum(); K = np.fft.rfft2(k.astype(np.float32)); o = np.stack([np.fft.irfft2(np.fft.rfft2(x[..., c], (2 * h, 2 * w)) * K, (2 * h, 2 * w))[:h, :w] for c in range(3)], -1)
+    if wide is not None:
+        q = np.nan_to_num(np.maximum(wide, 0)).astype(np.float32); a, b = q.shape[:2]; q[a // 4:a - a // 4, b // 4:b - b // 4] = 0; k, _ = _kernel(2 * a, 2 * b, step * 8, amount, [v / 64 for v in s]); K = np.fft.rfft2(k); g = np.stack([np.fft.irfft2(np.fft.rfft2(q[..., c], (2 * a, 2 * b)) * K, (2 * a, 2 * b))[:a, :b] for c in range(3)], -1).clip(0)
+        v, u = np.clip((np.arange(h) + .5) / 8 + a / 2 - h / 16 - .5, 0, a - 1.001), np.clip((np.arange(w) + .5) / 8 + b / 2 - w / 16 - .5, 0, b - 1.001); j, i = v.astype(int), u.astype(int); v, u = (v - j)[:, None, None], (u - i)[None, :, None]; o += ((g[j][:, i] * (1 - u) + g[j][:, i + 1] * u) * (1 - v) + (g[j + 1][:, i] * (1 - u) + g[j + 1][:, i + 1] * u) * v).astype(np.float32)
+    return o.clip(0)
+
+
+def develop(x, pix, key, amount=.35, wide=None): return C.film(S.rgb(glare(x, pix, amount, wide)) / _WHITE * (.18 / key))
+_w = S.rgb(S.blackbody(5500.)); _WHITE = _w / (_w @ [.2126, .7152, .0722])
