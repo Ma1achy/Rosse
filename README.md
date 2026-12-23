@@ -16,4 +16,6 @@ Made by `photoreal/tools/objects/ground-close/` on `cloud/ground-close` (design:
 | `glacier`, `glacier-near`, `snow`, `snow-near` | moraines, crevasses, blue ice; wind-shaped snow under a low sun |
 | `mars`, `moon`, `titan`, `europa`, `io` | standing height |
 
+`descent.mp4`: from 1500 m to 10 cm above the same spot, 960 x 600, 24 frames a second. `rounds/descent-stills.png` shows twelve of its frames.
+
 `rounds/`: a sheet from every round, faults included.
