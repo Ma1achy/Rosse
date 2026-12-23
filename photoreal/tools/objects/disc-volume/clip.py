@@ -14,7 +14,10 @@ def main(out, job, limit=1e9):
         if time.time() - t0 > float(limit): sys.exit(7)
         if sc is None or p.get('dt', 0): sc = X.Scene(disc, t=1e5 + p.get('dt', 0) * i, **p.get('scene', {}))
         v = dict(S.VIEWS[p['view']] if isinstance(p['view'], str) else p['view']); eye = X.orbit_eye(v.pop('dist'), v.pop('inc') + p.get('dinc', 0) * np.sin(2 * np.pi * i / N), v.pop('az', 90.) + p.get('daz', 0) * i / N)
-        cam, (im, tr, D, rec, cn) = sc.shoot(eye, w=w, h=w * 9 // 16, ss=p.get('ss', 1), **v, **p.get('shoot', {})); e = f'{d}/exposure.json'
+        cam, (im, tr, D, rec, cn) = sc.shoot(eye, w=w, h=w * 9 // 16, ss=p.get('ss', 1), **v, **p.get('shoot', {}))
+        if p.get('edge', 4):                             # more rays on the photon ring and hard edges, or it shows as beads
+            q = X.edges(im, S.tone(im, p)['exposure'], most=.02); x = sc.shoot(eye, w=w, h=w * 9 // 16, ss=p.get('edge', 4), todo=q, **v, **p.get('shoot', {}))[1]; im[q] = x[0][q]; tr[q] = x[1][q]
+        e = f'{d}/exposure.json'
         if not os.path.exists(e): json.dump([float(S.tone(im, p)['exposure'])], open(e, 'w'))
         e = json.load(open(e))[0]; k = S.tone(im, p); k['exposure'] = e; Image.fromarray(V.develop(im, K.sky(D, tr, cam[2], st), **k)[0]).save(f); open(f'{d}/light.txt', 'a').write(f'{i} {float(im.mean()):.5g}\n')      # light.txt: total light, to see a pulse or a jump
     print(p['name'], 'done', flush=True)
