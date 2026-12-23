@@ -3,7 +3,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, s
 import { SIDE, type Map2 } from './land.ts';
 
 const NAP = new Int32Array(new SharedArrayBuffer(4)), PLANES = ['h', 'A', 'U', 'water', 'soil', 'ice', 'fresh'] as const;
-/** Bump when the law or its constants change. */ export const VERSION = 'v5';
+/** Bump when the law or its constants change. */ export const VERSION = 'v6';
 export class Store {
   dir: string;
   constructor(root: string, name: string) { this.dir = `${root}/${name}-${VERSION}`; mkdirSync(this.dir, { recursive: true }); }

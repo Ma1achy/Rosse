@@ -42,7 +42,7 @@ export interface Fields {
   run: Float32Array;            // water shed per cell: cell area times runoff (1 = 1 m a year)
   kappa: Float32Array | null;   // soil creep over softness, m^(2m+1)
   limit: Float32Array;          // steepest slope that holds
-  fix: Uint8Array;              // 1: outlet or sea, held as it is
+  fix: Uint8Array;              // 1: outlet or sea, held as it is. 2: wall, no water crosses (the outer frame)
   bed?: ((i: number, h: number) => number) | undefined;   // softness of the bed met at this height, times K
 }
 export class Solver {
@@ -94,7 +94,7 @@ export class Solver {
       const i = order[k]!; if (fix[i]) continue;
       const r = rec[i]!, L = len[i]!, z = h[i]!, level = fill[i]!, hr = h[r]! > fill[r]! ? h[r]! : fill[r]!;
       const lift = z <= 0 ? 1 : Math.max(0, 1 - (z / this.roof) * (z / this.roof)), zu = z + dt * U[i]! * lift;
-      if (level > zu + 0.01) { h[i] = zu + (level - zu) * silt; fill[i] = h[i]! > hr ? h[i]! : level; continue; }
+      if (level > zu + 0.01) { h[i] = zu + (level - zu) * silt; fill[i] = Math.max(h[i]!, hr, h[i]! > hr ? 0 : level); continue; }
       const a = A[i]!, start = kappa ? 0.25 * dpow(kappa[i]! / K[i]!, 1.0526) : 0, s = K[i]! * (bed ? bed(i, z) : 1) * dt * dpow(a, M) / L * (a / (a + start)), top = hr + limit[i]! * dpow(1 + A[i]! * 1e-3, HOLLOW) * L;
       // soil creep acts in the same step, or each cut would run ahead of the filling; big channels clear what falls in
       const c = kappa ? 4 * kappa[i]! * dt * cell * (start / (a + start)) : 0;
