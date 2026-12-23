@@ -34,6 +34,7 @@ import { caseBPerPhoton, lineRestUm } from './physics/gas/lines';
 import { bandGrainOptics, grainK, grainOptics, type BandOptics } from './physics/dust/grain';
 import { NEBULAR_LINES, continuumOverHa, nebularLines, nebularRestUm, stromgrenLogU } from './physics/gas/nebula';
 import { lineFilterWeight } from './physics/gas/lines';
+import { coneBands } from './physics/cones';
 import { params as gasParams } from './physics/data/params';
 
 interface BakedBandEntry {
@@ -73,7 +74,7 @@ interface SedTableV2 {
   };
 }
 
-const bands = new Map(REGISTERED_BANDS.map(b => [b.id, b]));
+const bands = new Map([...REGISTERED_BANDS, ...coneBands(sedTableRaw.scrubber.wavelength_um)].map(b => [b.id, b as RegisteredBandInfo]));
 // MaStar red-optical extension, matched in intrinsic SDSS g/r at
 // fixed age. See tools/phase0/mastar.py and public/mastar.txt.
 const raw: SedTableV2 = sedTableRaw;
@@ -213,9 +214,19 @@ export function channelGrainOptics(obs: ObsState, restUm: readonly [number, numb
   const mixed = obs.presentMode === 1 && !!preset?.channelMix;
   return restUm.map((lam, c) => {
     const id = obs.bandIds[c] ?? '';
-    const band = !mixed && obs.surveyPreset !== 'custom_lambda' && bands.has(id) ? bandGrainOptics(id, obs.redshiftZ) : null;
+    const band = !mixed && obs.surveyPreset !== 'custom_lambda' && bands.has(id) ? bandGrainOptics(id, bandRedshift(obs)) : null;
     return band ?? grainOptics(lam);
   }) as [BandOptics, BandOptics, BandOptics];
+}
+
+/**
+ * Redshift at which the light of the scene's own galaxies meets the bands. A
+ * developed look may show them at rest with the viewer. It is constant for a
+ * scene, so colours never shift in flight. Flux, scale, neighbours and the
+ * deep field keep the true redshift, as does every instrument.
+ */
+export function bandRedshift(obs: Pick<ObsState, 'look' | 'showAtRest' | 'redshiftZ'>): number {
+  return obs.look && obs.showAtRest ? 0 : obs.redshiftZ;
 }
 
 export function observedFluxScale(distanceMpc: number, redshiftZ: number): number {
@@ -252,14 +263,46 @@ const LINE_SHARE = raw.grids.log10_z_solar.map(logZ => raw.grids.log10_age_yr.ma
   return NEBULAR_LINES.map(name => [nebularRestUm(name), l[name] * nebularRestUm(name) / (l.Ha * nebularRestUm('Ha'))] as const);
 }));
 
+// Lines by the zone of an ionised region they come from; everything else is hydrogen-like.
+const HIGH_ION = /^(OIII|NeIII|HeI)/, LOW_ION = /^(OII|OI|NII|SII)\d/;
+type NebularGroup = 'high' | 'low' | 'none' | null;
+/** Set only inside nebularGroupLight: the lines nebularTable counts (null: all, with the continuum). */
+let nebularGroup: NebularGroup = null;
+const inGroup = NEBULAR_LINES.map(n => HIGH_ION.test(n) ? 'high' : LOW_ION.test(n) ? 'low' : 'mid');
+
+/**
+ * Band light per 1e6 Lsun r of young gas at log age 6.3 and solar metals: the high-ion lines, hydrogen with the
+ * nebular continuum, the low-ion lines, then the stars. The three gas rows add up to the table the packets use.
+ */
+export function nebularGroupLight(obs: ObsState): Float32Array {
+  const rowOf = (group: NebularGroup) => {
+    nebularGroup = group;
+    try { return youngLight(compileBandLut(obs).lut); } finally { nebularGroup = null; }
+  };
+  const all = rowOf(null), none = rowOf('none'), high = rowOf('high'), low = rowOf('low');
+  const out = new Float32Array(16);
+  for (let c = 0; c < 3; c++) {
+    const h = high.gas[c]! - none.gas[c]!, l = low.gas[c]! - none.gas[c]!;
+    out[c] = h; out[4 + c] = all.gas[c]! - h - l; out[8 + c] = l; out[12 + c] = all.stars[c]!;
+  }
+  return out;
+}
+export const NEBULA_LOG_AGE = 6.3;
+/** Gas and star rows of a compiled band table at NEBULA_LOG_AGE and solar metals. */
+export function youngLight(lut: Float32Array) {
+  const at = (offset: number, c: number) => stellarGrid(NEBULA_LOG_AGE, 0, 0, SED_TABLE.grids.log10_z_solar.map((_, z) =>
+    SED_TABLE.grids.log10_age_yr.map((_a, a) => lut[4 * (offset + z * BAND_LUT_N_AGE + a) + c]!)));
+  return { stars: [0, 1, 2].map(c => at(BAND_LUT_HEADER_VEC4S, c)), gas: [0, 1, 2].map(c => at(BAND_LUT_HEADER_VEC4S + BAND_LUT_N_STAR, c)) };
+}
+
 function nebularTable(lineWeight: (restUm: number) => number, contWeights: Float64Array) {
   return LINE_SHARE.map((row, iz) => row.map((lines, ia) => {
     let cont = 0;
     const spec = NEB_CONT[iz]![ia]!;
     for (let l = 0; l < contWeights.length; l++) cont += spec[l]! * contWeights[l]!;
     let line = 0;
-    for (const [um, share] of lines) line += share * lineWeight(um);
-    return (raw.grids.log10_age_yr[ia]! <= NEB_MAX_LOG_AGE ? cont : 0) + (HA_E[iz]?.[ia] ?? 0) * line;
+    lines.forEach(([um, share], i) => { if (!nebularGroup || inGroup[i] === nebularGroup) line += share * lineWeight(um); });
+    return (!nebularGroup && raw.grids.log10_age_yr[ia]! <= NEB_MAX_LOG_AGE ? cont : 0) + (HA_E[iz]?.[ia] ?? 0) * line;
   }));
 }
 
@@ -457,7 +500,7 @@ const NARROWBAND_DISPLAY = [1, 0, 0] as const;
  */
 export function transportKey(obs: ObsState): string {
   return [obs.filmDevice ?? '', obs.presentMode, obs.surveyPreset, obs.bandIds.join(','),
-    obs.bandWavelengthsUm.join(','), obs.distanceMpc, obs.redshiftZ, obs.halphaNarrowbandWeight ?? ''].join(':');
+    obs.bandWavelengthsUm.join(','), obs.distanceMpc, obs.redshiftZ, bandRedshift(obs), obs.halphaNarrowbandWeight ?? ''].join(':');
 }
 
 /** Display-only stretch terms, evaluated every frame from the observation. */
@@ -512,7 +555,7 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
     : 0;
   const haSn =
     halphaWeight > 0 && preset?.halphaBandId
-      ? displayLine(preset.halphaBandId, obs.redshiftZ)
+      ? displayLine(preset.halphaBandId, bandRedshift(obs))
       : null;
 
   for (let c = 0; c < 3; c++) {
@@ -524,8 +567,8 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
       const tabs = mixTerms.map((term) => {
         const t =
           bands.has(term.bandId)
-            ? interpBandZ(term.bandId, obs.redshiftZ)
-            : scrubberBandTables(obs.bandWavelengthsUm[c] ?? 0.55, obs.redshiftZ);
+            ? interpBandZ(term.bandId, bandRedshift(obs))
+            : scrubberBandTables(obs.bandWavelengthsUm[c] ?? 0.55, bandRedshift(obs));
         if (!term.nebularDeltaOnly) {
           kWeighted += term.weight * t.kExt;
           wNorm += term.weight;
@@ -566,11 +609,11 @@ export function compileBandLut(obs: ObsState, fspsOnly = false): CompiledBandLut
     } else {
       const bid = obs.bandIds[c] ?? '';
       const lam = obs.bandWavelengthsUm[c] ?? 0.55;
-      const layer = stock && layerBasis(stock,c,SED_TABLE.scrubber.wavelength_um,obs.redshiftZ);
+      const layer = stock && layerBasis(stock,c,SED_TABLE.scrubber.wavelength_um,bandRedshift(obs));
       const tab = layer ? integrateSed(layer.weights,attenuationKLambda(layer.restUm)) :
         obs.surveyPreset !== 'custom_lambda' && bands.has(bid)
-          ? interpBandZ(bid, obs.redshiftZ, fspsOnly)
-          : scrubberBandTables(lam, obs.redshiftZ);
+          ? interpBandZ(bid, bandRedshift(obs), fspsOnly)
+          : scrubberBandTables(lam, bandRedshift(obs));
       kExt[c] = tab.kExt;
 
       // Rest-frame narrowband supplement in the red display channel.
@@ -723,9 +766,9 @@ export function displaySupplements(obs: ObsState) {
       const band = bands.get(term.bandId);
       const wavelength = band?.effectiveWavelengthUm ?? obs.bandWavelengthsUm[c]!;
       const tab = band
-        ? interpBandZ(term.bandId, obs.redshiftZ)
-        : scrubberBandTables(wavelength, obs.redshiftZ);
-      if (narrow && term.nebularDeltaOnly) tab.sn = displayLine(term.bandId, obs.redshiftZ);
+        ? interpBandZ(term.bandId, bandRedshift(obs))
+        : scrubberBandTables(wavelength, bandRedshift(obs));
+      if (narrow && term.nebularDeltaOnly) tab.sn = displayLine(term.bandId, bandRedshift(obs));
       let offset = BAND_LUT_HEADER_VEC4S * 4 + c;
       for (const table of [tab.sc, tab.sn, tab.dd, tab.dp]) {
         for (const row of table)

@@ -1,4 +1,5 @@
 import type { CameraState } from '../rosse-core/camera';
+import type { LookId } from '../graph/looks';
 
 import {
   RADIATIVE_SPLAT_3D_FLOATS, SHIFT_FLAGS, SplatFlags, SplatEmitterFamily, withClassId, withComponent, withProvenance,
@@ -174,6 +175,8 @@ export interface ProceduralGalaxyParams {
   enableDiffuseStellar?: boolean;
   enableFractalDust?: boolean;
   enableHiiNebulae?: boolean;
+  /** Crafted pillars, globules and lanes in star-forming regions, on top of what the dust gives by itself (physics/nebular/crafted.ts). */
+  craftedGas?: boolean;
   enableStarClusters?: boolean;
   enableCameraStars?: boolean;
   /** Sample the local faint-star luminosity function in camera cells. */
@@ -185,6 +188,8 @@ export interface ProceduralGalaxyParams {
   bpPseudobulge?: number;
   /** Local Bubble around the Sun (0 none, 1 measured size); Milky Way only. */
   localBubble?: number;
+  /** Time since the bar formed, Gyr (default 8, the Milky Way's): how far it has emptied its gas. */
+  barAgeGyr?: number;
   /** Milky Way molecular profile: CMZ, inner deficit and 4-6 kpc ring (Heyer & Dame 2015), not an exponential. */
   molecularRing?: number;
   /** Measured molecular share of the gas mass (H2 / (HI + H2), both with helium); overrides the scaling relation. */
@@ -469,6 +474,11 @@ export interface ObsState {
   enableSaturationBleed?: boolean;
   /** Unset follows the instrument. Keep the saved filmic_aces ID for ACES 2. */
   displayGamut?: 'srgb' | 'display-p3';
+  /** Developed look (src/graph/looks.ts) that replaces the camera's own tone curve. */
+  look?: LookId;
+  /** With a look: colour the scene's galaxies as if at rest with the viewer, as they are for anyone near them.
+   *  Background galaxies, brightness and scale keep the true redshift. */
+  showAtRest?: boolean;
   tonemapMode?: 'cinematic_asinh' | 'lupton_asinh' | 'filmic_aces';
   /** Enable GPU log2-luminance histogram auto-exposure. */
   autoExposure?: boolean;
