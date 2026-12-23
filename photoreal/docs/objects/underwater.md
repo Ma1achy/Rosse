@@ -55,6 +55,7 @@ A place is numbers: depth, waves over it, grain, gravity, temperature, kind of r
 | Nodules | dark potatoes sunk in pale clay, in patches |
 | Under ice | an uneven underside, broken slabs pushed down along ridges, cracks that leak light, brown algae in patches |
 | Ice moon | the same vents on dark rock under 30 km of water and weak gravity (.113 m/s2); clear water with a little silica dust. Theoretical |
+| Breaking wave overhead | a rolling cloud of air, thick at the front, sinking and thinning behind it; it turns all colours alike, and shades itself |
 | Methane lake | rounded ice stones in dark organic sludge, orange light. Water optics here are PRIOR: no visible-light data for the liquid was found |
 
 **For living things.** `Floor::site(x, y, z, light)` looks down from height z and answers: depth, normal, slope, rock or sand, grain, light by band, speed and width of the water's swing, temperature. Give it `Dive::daylight` for the light. Under ledges it is asked from below the ledge, so every storey has its own answer. `planet-ocean dive NAME --spots N --csv FILE` writes many such places at once.
@@ -63,7 +64,7 @@ A place is numbers: depth, waves over it, grain, gravity, temperature, kind of r
 
 ## 4. Bands
 
-Nothing is stored as a colour. `--band nir` (700 to 900 nm) and `--band uv` (300 to 400 nm) redo only the light; shape, waves and nets stay. Expected and seen: in near infrared the water is black beyond a metre or two and reef algae are bright; in ultraviolet clear water carries far and the bottom is dull. Screen mapping: the long third of the band is red, the middle green, the short blue. **Thermal infrared:** water is opaque within a tenth of a millimetre, so a picture there is one even glow at the temperature of the water touching the lens; no picture is drawn. **Radio:** the same within millimetres to centimetres in salt water. **Missing:** reflectance outside 350 to 900 nm; the curves in `matter.rs` are PRIOR in shape and level.
+Nothing is stored as a colour. `--band nir` (700 to 900 nm) and `--band uv` (300 to 400 nm) redo only the light; shape, waves and nets stay. Seen in `bands.png` (300 to 400 nm above, visible in the middle, 700 to 900 nm below): in ultraviolet the water is pale with its own scattered light, sand and nets still show, corals are dark; in near infrared light is gone within a few metres, only the shortest part of the band is left, and the near flakes outshine the reef. Screen mapping: the long third of the band is red, the middle green, the short blue. **Thermal infrared:** water is opaque within a tenth of a millimetre, so a picture there is one even glow at the temperature of the water touching the lens; no picture is drawn. **Radio:** the same within millimetres to centimetres in salt water. **Missing:** reflectance outside 350 to 900 nm; the curves in `matter.rs` are PRIOR in shape and level.
 
 ## 5. Cost at 3024 x 1890, as counts
 
@@ -131,3 +132,45 @@ What the drawing sources gave (all SEARCH, none opened):
 
 **Downloads to ask for:** papers 8, 10, 17 and 20 in full; reflectance spectra of carbonate sand, turf algae and coralline crust; water absorption 725 to 1000 nm; a set of dive photographs to compare with.
 
+## 7. Rounds
+
+Each round: draw, look at size, write the worst faults, fix the cause.
+
+| Round | Worst faults seen | Cause and cure |
+|---|---|---|
+| 0 | the six in the brief | - |
+| 1 | black lamps, white wall picture, floating reef, phantom columns, blurred nets | lamp direction reversed; balance divided by no red; distance to sparse stones too large |
+| 2 | nets still soft; black patches far down; popcorn rubble | wind ripples smear the focus (section 2); numbers lose millimetres at 2200 m, so deep places keep a near frame; rubble made of sticks and flat bits |
+| 3 | purple sky, flat-topped lava, smoke in grains, shell-like ice | sky colour to spectrum by a power law of wavelength; each lava sack stands on its own spot; each plume stepped where the ray meets it; ice as broken slabs |
+| 4 | zebra stripes on rock and sand | the remover of loose pieces shaved the skin of held rock |
+| 5 | rows and contour lines on rock, sand like cloth, a line where nets change | lattice turned off the axes; relief between 1 mm and 5 cm added; larger near net |
+| 6 | black slits under lamps, stones hovering, outlines | rays stopped 3 to 4 cm inside the rock; stones did not know of the scour round rocks; bumps changed sign from cell to cell. Found with `--probe`, held by the test `a_ray_stops_at_the_skin` |
+| 7 | bare reef, empty green water | corals, kelp and small life of `cloud/reef-life` on this floor |
+| 8 | sweet-shop mixture, flat coloured discs, straight step in the sand, river as olive soup | kinds clump; sun-cup corals never grown so coarsely that they lose their cups; stored rock made exact within 1.75 m; brown matter instead of silt |
+
+## 8. What still gives each picture away
+
+**All.** No photograph was at hand to compare with. Light that bounces between stones is one mean colour of the floor. Sunlit edges have no colour fringe. Nothing moves in the wash except leaves given a fixed bend.
+
+- **Lagoon, lagoon with corals:** the patches of sky seen in the surface show rings like a contour map; the far reef is plainer than the near one; corals stand on the rock without a dead rim or shade line where they join it; no fish.
+- **Reef wall:** the sun is one white disc of glitter without separate sparks; the shaded face has almost no detail; the edge of the bright window is soft and only partly in view.
+- **Sunbeams:** beams are a little too even in width; one small piece of reef still hangs free.
+- **Waterline:** the water film is a smooth band made by rule, not a bent picture; no drops on the glass; the sky has no cloud, because the stored skies live on another branch.
+- **Sand at 1 m:** ripples run too evenly and hardly fork; few shells, no weed scraps. **Sand at 10 cm:** grains are of one family, with no clear shell shards or glassy grains; stones look like clay.
+- **Kelp coast:** leaves are too stiff and alike and stand out level; the canopy hardly shades the floor below.
+- **River:** one brown for everything; no drifting leaves, no soft silt cloud near the bed.
+- **Night:** floating bits are too even in size; the lamp's cone has no visible edge in the water and casts no shadow in it.
+- **Vents, ice moon:** spires are lumpy columns, without the thin pipes and overhanging flanges of real ones; smoke widens too straight and lacks rolling edges; colours lie in blots; the whole reads as lit by one flat lamp.
+- **Under ice:** slabs too few and too clean; the bright crack swells into a blurred blot near the eye; no brine tubes, ice needles or trapped air.
+- **Methane:** ice stones all of one roundness; the liquid's clearness is a guess.
+- **Pillow lava, nodules, deep plain:** glassy crust and cracks missing on the lava; nodules evenly scattered; the plain has no whale bones, only the dark plain itself.
+
+- **Breaker from below:** the cloud of air stands where a line says, not where the surface really breaks; it has no trails of rising bubbles; its underside is grainy.
+
+**Not built:** froth driven by the breaking record of `foam.rs`; sea grass on the bank floor and a picture of it; mud as a picture; quality tiers for the cheap version; living light beyond single sparks; more than one sun; swinging weed driven by `site`. The floor still starts from a named kind; the planet plan wants conditions only.
+
+**Clips, frame by frame** (mean change between neighbours, of 255, at 240 x 135): moving light 9 to 13; the dive 6 to 20, highest while the water line rolls up the glass and nowhere a single jump. A first version crossed the surface in one frame (43 against about 15 around it) and was redone. Each clip has one sample a pixel, so fine glitter shimmers a little.
+
+## 9. Tests
+
+`cargo test --release dive` (25 tests, about a minute). They hold: scattering adds up to one; water types against the measured table; daylight falls at the measured rate; no light is made without a source; nets keep the light and still water draws none; the maps are the same surface as the wave sum; a line meets the water from both sides; ripples follow the swing and vanish in still or deep water; rock overhangs; rays stop at the skin; the way through the surface has no jump; the window is 97 degrees wide; red light goes first at a site; the same numbers give the same picture; the search tree for corals finds what a full search finds; froth needs a breaking wave and stays near the surface.

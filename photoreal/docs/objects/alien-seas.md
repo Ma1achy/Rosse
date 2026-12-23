@@ -25,7 +25,7 @@ Water worlds with imagined life, from sunlit shallows to the dark. Code: `photor
 | Gives | what `Make::fill` grows from seed, depth, light, ground | `Form::Hoops`; refused with a reason otherwise |
 | Seed | the planet's: the same planet always grows the same life | the same |
 
-`World` (`world.rs`) uses the names of `Rec` in `cloud/planet-climate:.../record.rs` (seed, radius, g, stars, day, locked, p0) and adds what a sea needs: solvent, depth, salt, acidity, ice, heat from below, whether high-pressure ice seals the sea from the rock, moons, plankton. **To join:** move the two switches and these fields into `Rec`, or into `BodyRecord` of `planet-architecture.md` 2.6. The job alien-lands had pushed nothing when this was written, so the names are this job's proposal. **Hook to the reef:** `Dive.life` holds the Earth-like corals of `reef-life`, `Dive.alien` the life of this job; both can stand in one scene.
+`World` (`world.rs`) uses the names of `Rec` in `cloud/planet-climate:.../record.rs` (seed, radius, g, stars, day, locked, p0) and adds what a sea needs: solvent, depth, salt, acidity, ice, heat from below, whether high-pressure ice seals the sea from the rock, moons, plankton. **To join:** move the two switches and these fields into `Rec`, or into `BodyRecord` of `planet-architecture.md` 2.6. The job alien-lands has since taken the same names (`imaginedLife`, `imaginedLand` in its TypeScript `World`) and the same rule of fitness, in code of its own. The two `World` records still have to become one. **Hook to the reef:** `Dive.life` holds the Earth-like corals of `reef-life`, `Dive.alien` the life of this job; both can stand in one scene.
 
 `habitable()` gives a reason when it says no: no sea, frozen, boiled away, too hot (above 122 C, the highest growth known, PRIOR), no light and no heat from below. The last one matters for deep ocean planets, where ice under high pressure may cut the water off from the rock [1, 2, 3].
 
@@ -159,6 +159,8 @@ COUNTED for a picture 3024 pixels wide (3024 x 1701; at 3024 x 1890 the same sha
 
 One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a fractional power of it is not a number. One such point made rays run for ever, and drawing some 60 times slower. Shapes now drop such points and a test counts the work of a ray.
 
+**Clips.** The dive is nine places joined by fades of half a second, 16 frames a second, not one unbroken take. Between frames the pulse clip changes evenly (largest step 1.6 times the mean), so nothing pops across the whole picture; small changes of detail were not looked for. The full-size stills and clips were drawn before the last merge from `underwater`; four places were drawn again small after it and look the same.
+
 ## 9. What still gives each picture away
 
 - **All of them:** plants do not sway together with the swell; near skins repeat one kind of bump; animals are sound but plain, with no wear, scars or growth on them.
@@ -182,7 +184,7 @@ One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a
 
 ## 10. Next
 
-1. Join the switches and sea numbers to the shared planet record, with alien-lands.
+1. Make one record of the two `World`s, here and in alien-lands, inside the shared planet record. Their night light and this one's store of living light should also become one.
 2. Hand cover from the last solids to the floor's share by a law, and blooms to the orbit colour.
 3. Slow sway: stalks and tufts stand still in clips; only swimmers, light and water move.
 4. Shadows of living light. Today it passes through bodies.

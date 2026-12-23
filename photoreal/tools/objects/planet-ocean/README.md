@@ -37,6 +37,6 @@ $B dive lagoon --spots 26000 --csv spots.csv && REEF=<checkout of cloud/reef-lif
 $B dive lagoon --life reef.scene --out out/reef                                              # the same place with corals
 $B alien stalks --k 0.4 --ss 1 --out out/alien && sh dive.sh out/alien stalks                # a place in an alien sea; names in src/alien/seas.rs; --life off for the empty sea; --err 0.35 is the one knob
 $B alien dark --frames 120 --fps 20 --path 2,0,0.2,0,0 --k 0.4 --out out/clip && python3 alien-clip.py out/dark.mp4 20 out/clip:dark:-1.5:.8
-sh same.sh 3d8170a2 out/same                                                                  # both switches off: same bits as before
+sh same.sh 1d5cc38d out/same                                                                  # both switches off: same bits as before
 $B dive lagoon --probe "0.4,0.8"                                                             # what lies under a place of the picture
 ```
