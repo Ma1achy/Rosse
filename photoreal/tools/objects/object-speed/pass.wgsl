@@ -12,6 +12,7 @@ fn main(@builtin(workgroup_id) wg: vec3u, @builtin(local_invocation_id) l: vec3u
   if (f32(at.x) >= om.width || f32(at.y) >= om.height) { return; }
   let i = 2u * (at.x + at.y * u32(om.width));
   let dir = om_ray(vec2f(at) + 0.5);
+  om_set = (at.x & 1u) + 2u * (at.y & 1u);
   om_dither = om.dither * fract(52.9829189 * fract(dot(vec2f(at), vec2f(0.06711056, 0.00583715))));
   var c = vec3f(0.0);
   var tr = vec3f(1.0);

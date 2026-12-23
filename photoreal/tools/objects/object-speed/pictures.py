@@ -47,12 +47,12 @@ def crowd(): L = np.load('.cache/crowd.npy'); w = np.percentile((L @ Y)[(L @ Y) 
 
 
 def sizes():
-    from same_light import KIND, view
+    from same_light import KIND, view, gains
     rows = []
     for k, (o, mk, R, _) in KIND.items():
         jobs = []; 
         for px in (240, 60, 24, 12, 6, 4, 2): c, a = view(R, px, 480 if px == 240 else 160); jobs.append((c, a, px))
-        c, a = view(R, 40, 96); m = run([dict(cam=c, objects=[dict(o, total=[0, 0, 0])])], mk)[0]['light']; tot = m.sum((0, 1)) * a; Lm = m @ Y; y, x = np.indices(Lm.shape) - 47.5; sp = float(np.sqrt((Lm * (x * x + y * y)).sum() / Lm.sum() / 2 * a)); res = run([dict(cam=c, objects=[dict(o, total=tot.tolist(), spread=sp)]) for c, a, _ in jobs], mk); w = np.percentile((res[0]['light'] @ Y)[(res[0]['light'] @ Y) > 0], 85)
+        c, a = view(R, 40, 96); m = run([dict(cam=c, objects=[dict(o, total=[0, 0, 0])])], mk)[0]['light']; tot = m.sum((0, 1)) * a; o = dict(o, gain=gains(o, mk, R)[0]) if k == 'bricks' else o; Lm = m @ Y; y, x = np.indices(Lm.shape) - 47.5; sp = float(np.sqrt((Lm * (x * x + y * y)).sum() / Lm.sum() / 2 * a)); res = run([dict(cam=c, objects=[dict(o, total=tot.tolist(), spread=sp)]) for c, a, _ in jobs], mk); w = np.percentile((res[0]['light'] @ Y)[(res[0]['light'] @ Y) > 0], 85)
         tiles = [np.asarray(Image.fromarray(rgb8(show(z['light'], None, w, 1.8, .0004))).resize((480, 480), Image.NEAREST)) if z['light'].shape[0] < 480 else rgb8(show(z['light'], None, w, 1.8, .0004)) for z in res]; im = Image.fromarray(np.concatenate(tiles, 1)); note(im, *[(14, '')]); d = ImageDraw.Draw(im); [d.text((480 * i + 14, 14), 'radius %d px%s' % (px, '' if i == 0 else ', shown 3x'), fill=(215, 215, 215), font=ImageFont.load_default(size=22)) for i, (_, _, px) in enumerate(jobs)]; rows.append(np.asarray(im))
     Image.fromarray(np.concatenate(rows)).save(O + '/sizes.png')
 

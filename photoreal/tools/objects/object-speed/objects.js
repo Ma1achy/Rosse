@@ -81,9 +81,9 @@ export class Objects {
     const { P, unit: u } = x, r = new Float32Array(4 * ROWS);
     r.set([...at.map(v => v / size), 1, ...X, size, ...Y, 1.25 * P.rd / u, ...total, spread, P.rd / u, P.rin / u, P.hr, P.tau, P.tex, P.heat, P.dtex, .26, P.lit, P.spot_T, P.line, x.t % TAU, x.i, 2 * x.i, 2 * x.i, x.steep, x.low, 1 / x.span, TAU / this.cols, 0, P.bh > 0 ? P.M / u : 0, P.levels > 2 ? 1 : 0, 0, 0, P.phi_i, P.r_i / P.rd, P.spot_T > 0 && P.bulge > 0 ? 1 : 0, 0, x.fine0 ?? 0, x.fineRow ?? 0, x.j.span / this.loopDims[0], .5 / this.loopDims[2] + dimsShift(this)]); return r;
   }
-  bricks({ total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
+  bricks({ gain = [1, 1, 1, 1], total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours, kappa = [.8, 1.03, 1.3], tint = [1, 1, 1] }) {
     const h = this.jet, r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => h.total[0] * colours[0][c] + h.total[1] * colours[1][c] + h.total[2] * colours[2][c] + h.total[3 + c] * tint[c]);
-    r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...(total ?? g), spread ?? Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); r.set([...h.core, h.core_radius], 60); return r;
+    r.set([...at.map(v => v / size), 2, ...X, size, ...Y, Math.hypot(...h.cells) / 2, ...(total ?? g), spread ?? Math.sqrt((h.spread[0] + h.spread[1] + h.spread[2]) / 3), ...h.cells, h.levels, ...colours[0], kappa[0], ...colours[1], kappa[1], ...colours[2], kappa[2], 1, ...tint, ...gain]); h.first.forEach((f, l) => r.set(f, 40 + 4 * l)); r.set([...h.core, h.core_radius], 60); return r;
   }
   sheet(i, { total, spread, at = [0, 0, 0], size = 1, X = [1, 0, 0], Y = [0, 1, 0], colours }) {
     const s = this.shells[i], r = new Float32Array(4 * ROWS), g = [0, 1, 2].map(c => colours[0][c] + colours[1][c]);

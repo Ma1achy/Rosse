@@ -42,6 +42,8 @@ var<private> om_reads: f32;
 var<private> om_places: f32;
 // 0 to 1, different in neighbouring pixels: turns the faint contours that equal steps leave on a disc into fine grain.
 var<private> om_dither: f32;
+// Which of four sets of places a volume uses: neighbours in a square of 2 x 2 rays differ, once a cell is smaller than a pixel.
+var<private> om_set: u32;
 var<private> om_pix: f32;     // angle between rays; smaller while a pixel sends several
 fn om_note(reads: f32) { if (OM_COUNT) { om_reads += reads; } }
 fn om_place() { if (OM_COUNT) { om_places += 1.0; } }
@@ -382,6 +384,8 @@ fn om_pull(K: f32, p: vec3f) -> f32 { let r2 = dot(p, p); return K / (r2 * r2 * 
 //   4 cells along x y z (finest), levels      5 colour of channel 0, opacity's share in red
 //   6 colour of channel 1, in green           7 colour of channel 2, in blue
 //   8 opacity, tint of the second page (rgb gains)
+//   9 gains of scattered light for tables 1 to 4, measured by this march itself from the direction it is seen: wide cells mix a star with
+//     the dust that hides it, so coarse levels would show too much of it
 //   10.. per table: first index cell x y z, -        15 light packed round the star at the centre, its radius
 // A table's entry is a skip distance, or: brick number (24 bits), whether a second page follows (bit 24), the brick's level (bits 26-28), OM_FULL.
 // Sample places lie on spheres round the eye, the same for every pixel, and each sphere reads the volume with its own small offset. The offsets
@@ -409,14 +413,21 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let c1 = om_rec[b + 6u];
   let c2 = om_rec[b + 7u];
   let kap = vec3f(c0.w, c1.w, c2.w);
-  let tint = om_rec[b + 8u];
+  var tint = om_rec[b + 8u];
   // Level whose cell is as wide as the pixel where the ray enters; between two levels, each sphere picks one, in proportion.
   let want = clamp(log2(max(om_pix * max(ta, 1e-3) * 1.2, 1.0)), 0.0, N.w - 1.0);
   let base = u32(want);
   let part = want - f32(base);
+  let gains = om_rec[b + 9u];
+  var g0 = 1.0;
+  if (base > 0u) { g0 = gains[min(base, 4u) - 1u]; }
+  tint = vec4f(tint.x, tint.yzw * mix(g0, gains[min(base, 3u)], part));
   let cell = exp2(want);
   let ds = om.step_k * cell;
-  var i = u32(ceil(ta / ds - 0.5));
+  let kind = select(0u, om_set & 3u, want > 0.0);
+  let phase = (f32(kind) + 0.5) * 0.25;
+  let start = kind * 7919u;
+  var i = u32(max(ceil(ta / ds - phase), 0.0));
   let texels = vec3f(textureDimensions(om_atlas));
   let across = vec3u(textureDimensions(om_atlas)) / 10u;
   // The peak round the star is a small Gaussian, one event at its own depth.
@@ -426,15 +437,14 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
   let s2 = star.w * star.w + 0.25 * om_pix * om_pix * ts * ts;
   var peak = select(0.0, exp(-min(0.5 * dot(off, off) / s2, 60.0)) / (OM_TAU * s2), ts > 0.0 && star.w > 0.0);
   for (var n = 0u; n < 400u; n++) {
-    let t = (f32(i) + 0.5) * ds;
-    if (peak > 0.0 && t > ts) { o.c += o.tr * star.xyz * tint.yzw * peak; peak = 0.0; }
+    let t = (f32(i) + phase) * ds;
     if (t >= tb) { break; }
-    let coarse = part > 0.0 && fract(f32(i) * 0.7548777) < part;
+    let coarse = part > 0.0 && fract(f32(i + 5u * kind) * 0.7548777) < part;
     let level = base + select(0u, 1u, coarse);
     let size = exp2(f32(level));
     let grid = max(N.xyz / size, vec3f(1.0));
     let q = (o0 + t * d0 + half) / size;
-    let at = clamp(q + om.cubic * om_tent(i), vec3f(0.0), grid - 0.001);
+    let at = clamp(q + om.cubic * om_tent(i + start), vec3f(0.0), grid - 0.001);
     let bc = vec3u(at) / 8u;
     let first = vec3u(om_rec[b + 10u + level].xyz);
     let slot = textureLoad(om_index, first + bc, 0).x;
@@ -446,7 +456,7 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
       let w1 = (vec3f(bc) * 8.0 + side + 1.0 - q) * inv;
       let w = max(w0, w1);
       let far = max(min(w.x, min(w.y, w.z)), 0.0) * size;
-      i = max(i + 1u, u32(ceil((t + far) / ds - 0.5)));
+      i = max(i + 1u, u32(ceil((t + far) / ds - phase)));
       continue;
     }
     om_place();
@@ -472,10 +482,17 @@ fn om_bricks(b: u32, o0: vec3f, d0: vec3f) -> OmSum {
       let from_star = o0 + (t + mid) * d0;
       j += (f * om_scale[2u * num + 2u]).xyz * tint.yzw / select(1.0, dot(from_star, from_star) + 2.25, level + up == 0u);
     }
-    om_thin(&o, j, kap * (v.w * tint.x), len, t + mid);
+    let a = kap * (v.w * tint.x);
+    if (peak > 0.0 && t + mid + 0.5 * len > ts) {
+      // Dimmed by the part of this step that lies before it: the star sits in the densest dust there is.
+      o.c += o.tr * exp(-a * clamp(ts - (t + mid - 0.5 * len), 0.0, len)) * star.xyz * tint.yzw * peak;
+      peak = 0.0;
+    }
+    om_thin(&o, j, a, len, t + mid);
     if (om_done(&o)) { break; }
     i += m;
   }
+  if (peak > 0.0) { o.c += o.tr * star.xyz * tint.yzw * peak; }
   return o;
 }
 
@@ -645,6 +662,7 @@ fn om_object(id: u32, eye: vec3f, dir: vec3f) -> OmHit {
     om_pix = om.pix / n;
     var sum = OmSum(vec3f(0.0), vec3f(0.0), vec2f(0.0));
     for (var k = 0u; k < many * many; k++) {
+      om_set = k % many + 2u * (k / many);
       let q = ((vec2f(f32(k % many), f32(k / many)) + 0.5) / n - 0.5) * om.pix;
       let e = normalize(dir + q.x * om.right + q.y * om.up);
       let l = vec3f(dot(e, X.xyz), dot(e, Y.xyz), dot(e, Z));
