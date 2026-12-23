@@ -84,7 +84,7 @@ pub fn gamut(v: V3) -> V3 {
     let y = (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]).max(0.0);
     let m = v[0].min(v[1]).min(v[2]);
     if m >= 0.0 { return v; }
-    let k = y / (y - m).max(1e-12);
+    let k = y / (y - m).max(1e-30); // living light is a billionth of sunlight: no floor above that
     [y + (v[0] - y) * k, y + (v[1] - y) * k, y + (v[2] - y) * k]
 }
 
