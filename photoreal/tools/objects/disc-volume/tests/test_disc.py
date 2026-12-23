@@ -92,4 +92,12 @@ class Turbulence(unittest.TestCase):
         print('total light by seed', np.array(L) / np.mean(L)); self.assertLess(np.std(L) / np.mean(L), .10)
 
 
+class Law(unittest.TestCase):
+    def test_hero_keeps_its_light(self):
+        """Heat pattern moves light about and makes none: each ring of the real hero record, not of an easy one."""
+        import shots as S, rings as Q, swirl as SW
+        d = M.Disc(**S.HERO); v = SW._heats(d.F, d.a, 60000); s = d.R[200, 4]; m = np.mean(np.exp(4 * (s * v - d.R[200, 6]))); L = Q.over_law(d); print('mean of T^4', m, 'rings over the law', L)
+        self.assertAlmostEqual(m, 1, delta=.05); self.assertGreater(L.mean(), .7); self.assertLess(L.mean(), 1.25)
+
+
 if __name__ == '__main__': unittest.main()

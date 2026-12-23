@@ -81,8 +81,8 @@ slow threads; a 1600 px picture with 2x2 rays has 5.8 million, so about 1 thread
 | Low view with photon ring | solved by a smaller disc round a still hole (view `arc`): image above, image below, black hole. The thin ring itself is about one pixel at 480 px | S4-arc at 1600 px; for the ring alone, the same record with `fov=14` and 3x3 rays |
 | Left over right against g^4 | done: 40.18 / 14.85 / 6.18 against 40.07 / 14.93 / 6.17 at r = 6, 10, 20, on a smooth disc | none; rerun `sided.py` after changes to `gas.py` |
 | Turning clip | only an old 560 px preview | `jobs/turn.json`. Look for flicker where patches change over; exposure is held |
-| Under 8 ms | not met by count: a ray per pixel is about 7 times over; a ray for every 8 pixels fits on paper | WGSL version with leaping and the stored pattern, then real timing |
-| Light lost with the stored pattern near the hole | -22% in the near view (+4% in a crop farther out). Likely cause: blending two heights lowers contrast, and hot spots carry much light. A cure is in `stored` (contrast given back) | Not yet measured: `RUN stored.py OUT near:0,8 "9 of 4, leaping"` should give a mean near 0 |
+| Under 8 ms | measured, not met: 1.1 to 1.5 s for a ray per pixel in the first WGSL version, 0.2 to 0.3 s for a ray per 8 pixels | being worked on in `gpu/`: gas and source baked in one volume, one read a sample |
+| Light lost with the stored pattern near the hole | -20% in the near view; giving contrast back in the blend did not cure it | `rings.py` compares the light of each ring in the gas frame, no bending. Being worked on |
 | Hot discs, 10 to 1e8 solar masses | blue-white and chalky by eye, true to nature | show the X-ray band (`M-mass-*-xray`), do not force colour |
 | Contrast stretched 30 times | not done | develop the linear files at `ev` +5 and look for cells, seams and rings |
 | Far view | not redone since the first round before this note | judge S4-far; it should read as one glowing body, not as lines |

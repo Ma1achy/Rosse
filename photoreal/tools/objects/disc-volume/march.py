@@ -134,7 +134,7 @@ def bake(R, lr0, dlr, F, t, r0, r1, nr, npn, nq, Q, E, PT, MP, MK):
         for j in range(npn):
             for k in range(nq):
                 A[i, j, k] = density(lr, (j + .5) * 2 * math.pi / npn, H * Q * (2 * (k + .5) / nq - 1), t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK)[0]; A[i, j, k] = max(A[i, j, k], -13.0)
-                N[i, j, k] = .55 * o[2] - .45 * o[0] + .70 * o[1]
+                N[i, j, k] = SW.heat(o)
     U = np.empty_like(A)
     for i in prange(nr):
         lr = r0 + (r1 - r0) * (i + .5) / nr; dz = math.exp(row(R, lr, lr0, dlr, 1)) * 2 * Q / nq
@@ -214,7 +214,7 @@ def chord(k, r, n0, n1, n2):
 
 
 # K row: 0 lr0, 1 dlr, 2 lr1, 3 innermost radius, 4 outermost, 5 spin, 6 last stable orbit, 7 Q, 8 r0 grid, 9 r1 grid, 10 step (of H),
-#        11 optical-depth step, 12 shift mode, 13 time, 14 light delay on, 15 stop at optical depth, 16, 17 radii of the self-light table, 18 highest |cos theta| with gas, 19 read the baked grid instead of the noise, 20 step in the skin before the ray is absorbed (of K10 H)
+#        11 optical-depth step, 12 shift mode, 13 time, 14 light delay on, 15 stop at optical depth, 16, 17 radii of the self-light table, 18 highest |cos theta| with gas, 19 read the baked grid instead of the noise, 20 step in the skin before the ray is absorbed (of K10 H), 21 leap, 22 pixel size without lensing (as the first GPU version)
 @njit(**FM)
 def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit, I, Tr, W, o, cnt, dbg, E, PT, ST, far, MP, MK, TOP):
     """One curved or straight piece of the ray. ST: path length, light delay and optical depth so far, azimuth of the frame; kept from piece to piece."""
@@ -251,7 +251,7 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
                     q = r * nz / math.exp(row(R, lR, lr0, dlr, 1)); lk = -50.0; o[:] = 0.0
                     if abs(q) < Q: gx, gy, gz = (lR - K[8]) / (K[9] - K[8]) * nr, phi / (2 * math.pi) * npn, (q / Q + 1) * .5 * nq; lk = tri(A, gx, gy, gz); o[3] = math.exp(tri(U, gx, gy, gz)); o[2] = tri(N, gx, gy, gz) / .55
                     cnt[0] += 1
-                else: lk, q = density(lR, phi, r * nz, K[13] - ty * K[14], R, lr0, dlr, F, max(FP[i] + (FP[i + 1] - FP[i]) * y if FP[i0] >= 0 else pix * (run0 + pl), .28 * st / per) / r, W, o, E, PT, MP, MK); cnt[0] += 1
+                else: lk, q = density(lR, phi, r * nz, K[13] - ty * K[14], R, lr0, dlr, F, max(FP[i] + (FP[i + 1] - FP[i]) * y if FP[i0] >= 0 and K[22] == 0 else pix * (run0 + pl), .28 * st / per) / r, W, o, E, PT, MP, MK); cnt[0] += 1
                 if lk < -25 or run0 + pl > far: d = 0.0; break
                 kr, kh = G.photon(s[0], s[5], nz, s[6], a); V = G.velocity(r, nz, a, K[6], 0.0, 0.0, 0.0); nu = max(G.rate(V, k0[11], kr, kh), 1e-3)
                 d = math.exp(lk) * nu * (r * r + a * a * nz * nz) * h * st
@@ -262,8 +262,8 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
             if d <= 1e-7: continue
             gx, gy, gz = (lR - K[8]) / (K[9] - K[8]) * nr, phi / (2 * math.pi) * npn, (q / Q + 1) * .5 * nq
             tmid = math.exp(row(R, lR, lr0, dlr, 2)); tu = min(o[3], tmid)
-            sT = row(R, lR, lr0, dlr, 4); n = .55 * o[2] - .45 * o[0] + .70 * o[1]     # heat is let go in thin current sheets, and light leaks out where the column is thin
-            lT = row(R, lR, lr0, dlr, 0) + sT * n - 2 * sT * sT + o[4]; lT += .5 * min(slope(C, lT + math.log(Efac / nu)), 6.0) * sT * sT * o[9]                       # mean of T^4 kept
+            sT = row(R, lR, lr0, dlr, 4); n = SW.heat(o); hn = row(R, lR, lr0, dlr, 6)      # hn: see swirl.heat_norm
+            lT = row(R, lR, lr0, dlr, 0) + sT * n - hn + o[4]; lT += .25 * min(slope(C, lT + math.log(Efac / nu)), 6.0) * hn * o[9]                       # mean of T^4 kept
             wi = 0.0; tc = 0.0; lT0 = lT
             if F[11] > 0 and lR > K[16]:                                              # light of the centre: F[11] of it scattered, the rest absorbed and given out again as heat
                 lj = min((lR - K[16]) / (K[17] - K[16]) * (JT.shape[0] - 1), JT.shape[0] - 1.001); ij = int(lj); lj -= ij; an = min(abs(nz) / .8 * (JT.shape[1] - 1), JT.shape[1] - 1.001); ia = int(an); an -= ia
@@ -272,7 +272,7 @@ def disc_march(KN, i0, i1, FP, K, R, S, C, F, A, N, U, O, O2, JT, Efac, pix, jit
                 al = F[11] / (1 + math.exp(8 * (8.85 - lT)))       # free electrons scatter; below about 7000 K hydrogen takes them back and the gas only absorbs
                 lT = .25 * math.log(math.exp(4 * lT) + (1 - al) * 4 * m0 * math.exp(q3[2]) * (.5 * ex + .5 * math.exp(-s2) + .5 * m0))     # half the warming comes at second hand, from lit gas about one height away
                 wi *= (1 - o[8]) * al * (ex + 2 * m0 + 3 * m0 * m0 * (1 - ex)) + o[8] * ex
-            lT += .35 * sT * (n - .35 * sT) * min(max((lT - lT0) * 4, 0.0), 1.0)      # warmed gas keeps some of the pattern: thin columns let more out
+            lT += (.35 * sT * n - .1225 * hn) * min(max((lT - lT0) * 4, 0.0), 1.0)      # warmed gas keeps some of the pattern: thin columns let more out
             if o[5] > 1: lT = .25 * math.log(math.exp(4 * lT) + o[5])
             law(S, lR, lr0, lr1, lT, q3); w, f, ul = q3[0], q3[1], q3[2]
             if K[12] == 0: gg = Efac
@@ -403,10 +403,10 @@ class Scene:
         """Store the pattern as it is `delay` after the scene's time; the march then reads it instead of the noise."""
         MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
 
-    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False):
+    def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False, plain_foot=False):
         import scene as SC
         d = s.d; eye = np.asarray(eye, float); look = -eye if look is None else np.asarray(look, float); cam = SC.camera(eye, look, up, fov, w, h); L, T = P.Lenses().add(P.hole((0, 0, 0), 1., (0, 0, d.a))).arrays()
-        K = np.array([d.lr0, s.dlr, d.lr1, d.rh * 1.02, max(d.rout * 1.5, 1.02 * s.E[1] * s.E[16]), d.a, d.ri, s.Q, s.r0, s.r1, step, dtau, mode, s.t + np.linalg.norm(eye), 1. if delay else 0., stop, *s.j, 2. if s.E[21] > 0 else min(LID * float((d.H / np.exp(d.lr)).max()), 2.), 1. if baked else 0., skin, 1. if leap else 0.], float)
+        K = np.array([d.lr0, s.dlr, d.lr1, d.rh * 1.02, max(d.rout * 1.5, 1.02 * s.E[1] * s.E[16]), d.a, d.ri, s.Q, s.r0, s.r1, step, dtau, mode, s.t + np.linalg.norm(eye), 1. if delay else 0., stop, *s.j, 2. if s.E[21] > 0 else min(LID * float((d.H / np.exp(d.lr)).max()), 2.), 1. if baked else 0., skin, 1. if leap else 0., 1. if plain_foot else 0.], float)
         y0, y1 = rows or (0, h)
         return cam, render(cam[0], cam[1], cam[2], w, h, y0, y1, ss, L, T, OPT, K, d.R, d.S, s.C, s.F if s.map is NOMAP else s.F2, s.A, s.N, s.U, s.O, s.O2, s.JT, np.asarray(beta, float), s.E, s.PT, *s.map, s.TOP)
 

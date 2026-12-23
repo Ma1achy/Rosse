@@ -117,26 +117,27 @@ last point below).
 - *Store.* The four coarse octaves of the present moment go into one map: 9 heights x 512 radii x 512 azimuths x 4 channels, 9.4 MB at 8 bits. The four fine octaves are added at each sample from the repeating texture. The large error is not loss: lumps sit slightly elsewhere between stored heights. By eye it is the same disc, a little rounder in its strands.
 - *Slant the map.* Its columns must lie along the mean arm (azimuth + 5 ln r). With straight columns saw teeth come back.
 - *Turn it back for light delay.* The map is of one moment; each sample turns it by orbital rate x delay. Leaving this out moves everything (error 1.6, light -42%).
-- Blending two stored heights gives a pattern with less contrast than either, and the hottest spots carry much of the light, so light is lost. `stored` now gives the contrast back. That cure has not been measured yet.
+- Blending two stored heights gives a pattern with less contrast than either, and the hottest spots carry much of the light, so light is lost. Giving the contrast back in the blend did not cure it (still -20%). RINGS
 - One height only (a flat map, as a sheet or a relief would use) gives error 1.4: walls and overhangs smear into columns.
 
-**Against 8 ms for a disc filling 3024 x 1890.** This takes the budget of the sibling job `cloud/object-speed`, whose card speeds are assumptions, not
-timings: 4e12 operations and 1.07e11 texture reads a second.
+**Against 8 ms for a disc filling 3024 x 1890: measured.** An earlier table here counted reads and operations against assumed card speeds and said "about seven times
+over". It was wrong by a factor of twenty or more. Measured with `gpu/bench.mjs` on an Apple M3 shared with other work, median of 8 frames, runs scattering by
+up to 2 or 3 times:
 
-| Stage | Reads | Operations |
+| First WGSL version: leaping, stored coarse pattern, fine noise computed live | Hero view | Near view |
 |---|---|---|
-| Lay the map, once a frame | 2.4e6 cells x 8 = 1.9e7, 0.2 ms | small |
-| Refresh depth, shadow and top maps, 1/60 a frame | 0.3 ms | |
-| One ray: 79 full samples x 12, 35 leaps x 1 | about 980 | about 40,000, of them 4,000 for bending |
-| All pixels, a ray each | 52 ms | 57 ms |
-| A ray for every 4 pixels | 13 ms | 14 ms |
-| A ray for every 8 pixels | 7 ms | 7 ms |
+| A ray for every pixel | 1526 ms | 1134 ms |
+| A ray for every 4 pixels, and the fill | 377 + 12 ms | 479 + 6 ms |
+| A ray for every 8 pixels, and the fill | 195 + 23 ms | 297 + 22 ms |
+| Bending the ray only | 16 ms | 65 ms |
+| No live fine noise | 418 ms | 349 ms |
+| 320 x 180, a ray for every pixel | 10 ms | 7.3 ms |
 
-So **a ray per pixel does not fit, by about seven times.** One ray for every 8 pixels a frame, with the temporal reuse and denoiser that the march
-already has, fits on paper. When the disc covers a tenth of the view, every pixel can have its ray. No time on a real card has been measured, and the
-counts per sample (12 reads, 450 operations) are my own count of this code, not a compiled shader.
+The path is cheap; the gas samples are the cost, and about three quarters of that is noise computed on the fly.
 
-The sibling job's layer method finds the top in closed form and takes 29 reads and about 2,500 operations a pixel, 13 to 30 times less than this. It can,
+BAKED
+
+The sibling job's layer method finds the top in closed form and takes 29 reads and about 2,500 operations a pixel. Measured on the same machine at a ray a pixel: 14.5 ms for a disc filling the view, 36 ms beside a hole. It can,
 because it draws one height per place: no overhangs, no gaps seen through, no separate depth of torn sheets. A sound split: its layer for the middle
 distance, this march when the camera is close enough to see depth between sheets, the thin sheet beyond. All three read the same record and, now that
 the pattern is stored, the same map. The hand-over between the layer and the march is not built or tested.
@@ -156,7 +157,7 @@ No second tree: the disc is one entry in the one octree, a node with a bound (to
 | Disc record | `model.py` `Disc` | Rust/TS version, buffer layout | m, rate, spin, size, feed, seed | 512 x 6 floats = 12 KB a disc | once per disc, CPU | all | units, disc-elements table | shared unit-free tables by spin |
 | Surface law and colour | `model.py` `channel`, `law`; `spectra.wgsl` | blackbody LUT per band; f16 textures | band set | 2048 x 3 + 24 x 160 x 3 | 2 fetches | all | band colours | one LUT per band set |
 | Moving pattern | `swirl.py`; `bake-turbulence-3d.wgsl` | repeating 3D texture holding 4 octaves of rounded, ridge and coarse fields | seed | 128^3 x 4 x 8 bit = 8 MB, shared by all discs | 4 to 8 fetches | near, middle | - | 2 patches, 4 octaves; 4 patches, 8 octaves |
-| Stored moment and top map | `march.py` `lay`, `levels`, `tops` | compute pass each frame | pattern, record, time | 9 x 512 x 512 x 4 x 8 bit = 9.4 MB, a third more with smaller sizes; top 0.3 MB | 0.2 ms by count | near, middle | pattern | 5 heights; 9 heights |
+| Stored moment and top map | `march.py` `lay`, `levels`, `tops` | compute pass each frame | pattern, record, time | 9 x 512 x 512 x 4 x 8 bit = 9.4 MB, a third more with smaller sizes; top 0.3 MB | see section 5 | near, middle | pattern | 5 heights; 9 heights |
 | Depth and shadow grid | `march.py` `bake`, `shadow` | compute pass, refreshed a slice at a time | record, time | 224 x 768 x 64 x 2 x 16 bit = 44 MB; half size 5.5 MB | full refresh about 1.1e7 cells x 200 steps, so spread over 60 frames | near, middle | pattern | quarter grid; full |
 | Light of the centre | `model.py` `self_light` | background job | record | 22 x 14 x 3 | some seconds in Python, once a disc (17 s measured on two shared threads) | near, middle | path | as is |
 | Companion, stream, wind | `feed.py` | WGSL; stream as a distance to a stored curve | masses, period, seed | 420 x 6 floats | stream: about 80 distance tests, so bound it | near, middle | stars-close surface | bulge and shocks only; all |
