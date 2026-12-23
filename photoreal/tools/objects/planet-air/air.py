@@ -66,7 +66,8 @@ def pieces(w):
     refr = O.refractivity(w.mix, LAM) * n[0] / O.LOSCHMIDT if not comet else np.zeros(NL)
     return zz, at(n / n[0]), refr, ab, sc
 
-def export(w, path, nodes=44):
+def export(w, path, nodes=None):
+    nodes = nodes or (100 if w.name == 'Venus' else 44)                  # 90 bars need finer steps in height
     zz, dens, refr, ab, sc = pieces(w)
     L = W.layers(w, .5, nodes - 1); zn = L.r - w.radius; T, rs, au = w.star
     with open(path, 'wb') as f:

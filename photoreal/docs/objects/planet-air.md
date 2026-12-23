@@ -45,7 +45,7 @@ At each of 44 heights and 59 star angles the light field is held as A_lm, its mo
 
     j = sum over particles c of  density_c sca_c  sum_l (2l+1) chi_cl  sum_m B_lm(direction) A_lm
 
-chi_cl are the Legendre moments of the phase function. Order 2 is **exact** for molecules, whose phase function has only l = 0 and 2; the earlier three-number closure stopped at l = 1 and missed that. Each sweep carries light once through the whole sphere; Anderson mixing brings 6-9 sweeps for thin air, 16-20 for Titan and thick hydrogen. Venus stops at the limit of 60 sweeps and **is not shown to have converged**.
+chi_cl are the Legendre moments of the phase function. Order 2 is **exact** for molecules, whose phase function has only l = 0 and 2; the earlier three-number closure stopped at l = 1 and missed that. Each sweep carries light once through the whole sphere; Anderson mixing brings 6-9 sweeps for thin air, 16-20 for Titan and thick hydrogen. Venus settles only slowly, to 4e-5 of the whole after 160 sweeps, and is **not accurate at its ground** (section 7).
 
 **Forward peak** (delta-M: f = chi at order N+1). The peak stays in the beam while solving. In the picture the full phase function is used, so the glow is right. Close to the star, light that left the beam is dimmed by 0.7 of the peak's depth, fading out over about 6.5 degrees. Those two constants are FITTED to the tracer on Earth and Mars; Titan and hydrogen were not used in the fit.
 
@@ -99,7 +99,7 @@ Check values that came out unasked: halo peak 22.0 degrees; bow at 138.7 degrees
 
 - **Mars**: blue glow close to the low sun, butterscotch by day, from dust alone. Dust 1.5 um (PRIOR).
 - **Titan**: even golden haze, pale outer shell. Our record has haze depth 7.5 at 0.55 um; Huygens gives about 4.5 at 531 nm (ABSTRACT). **The record should be corrected**, which will change its fitted albedo.
-- **Venus**: tan light under cloud. Light at the surface bends more than the ground curves, so a level ray never leaves; the ray tracer stops such rays. Brightness was not checked against Venera's 6,900-10,500 lux (ABSTRACT), and the solution may not have converged.
+- **Venus**: tan light under cloud. At the ground, star at 40 degrees, against the tracer (noise 12 % blue, 9 % green, 6 % red): with 44 heights blue is 53 % too dark, green 26 %, red right within 6 %; with 100 heights 37 %, 13 % and 4 %. So the ground picture is too orange, and thick air wants its own height grid. Light there bends more than the ground curves, so a level ray never leaves; the tracer of bent rays stops such rays. Brightness was not checked against Venera's 6,900-10,500 lux (ABSTRACT).
 - **Ten-bar hydrogen world** (THEORETICAL): yellow sky, because the blue is scattered away on the long path; thick blue limb from space.
 - **Red dwarf world**: to a daylight camera the sky is amber; to an eye used to that light it is a dull blue. Both are shown.
 - **Comet**: 1/r^2 dust with the nucleus's shadow through it. No jets.
@@ -148,13 +148,14 @@ View steps against 4 times finer ones: 53 steps 1.0 % rms; half that 3.3 %; a qu
 | 3 | overexposed Mars, banded comet shadow, Venus never finishing | exposure; finer steps; trapped rays |
 | 4 | no glory, weak sun glare | right law for light turned back by thick cloud; stronger glare |
 | 5 | Mars wrong by a third against the tracer; flat fog | peak counted once; fog as its own layer |
-| 6 | night and backlit scenes blown out | fixed exposure |
+| 6 | night and backlit scenes blown out; neon blue-green in the twilight arc | fixed exposure; bright light spreads to neighbouring film layers |
+| 7, full size | lit sea on the night side; straight edge on clouds at the day-night line | sea from orbit reflects its own sky; clouds pass smoothly from lit above to lit below |
 
 ## 10. Weak points
 
 1. No real photograph or measured sky could be set beside ours in this session. Every "looks right" rests on descriptions and memory.
 2. Haze sizes, ozone and solar tables are PRIOR.
-3. Venus unproven; Titan's haze depth disagrees with Huygens.
+3. Venus at its ground is too dark in blue by a third; Titan's haze depth disagrees with Huygens and it looks too pale from space.
 4. Later light ignores mountains and clouds: valleys in shadow are a little too bright.
 5. Ground, sea, cirrus and globe clouds are stand-ins, and show it near the eye.
 6. Air is the same all round a planet; no haze plumes, city or desert sources.
