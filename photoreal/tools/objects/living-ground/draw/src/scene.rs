@@ -8,8 +8,8 @@ impl Tex { /// albedo (square-root coded) and height, wrapping, bilinear
 pub struct Mesh { tri: Vec<[f32; 9]>, pub idx: Vec<[u32; 3]>, pub mat: Vec<u32>, pub pos: Vec<V>, pub nrm: Vec<V>, pub uv: Vec<[f32; 2]>, pub col: Vec<[u8; 4]>, b: Bvh, hull: Vec<V> }
 pub struct Vol { n: [usize; 3], lo: V, hi: V, dens: Vec<f32>, pub col: Vec<[u8; 4]>, pub leaf: usize, pub wood: usize }
 pub struct Part { id: u32, inv: M, tint: V }
-pub struct Obj { parts: Vec<Part>, b: Bvh }
-pub struct Inst { obj: u32, inv: M, tint: V, a: f32, b: f32 }   // drawn for the share a .. b of the samples: two levels of one tree blend without a jump
+pub struct Obj { pub parts: Vec<Part>, b: Bvh }
+pub struct Inst { pub obj: u32, inv: M, tint: V, a: f32, b: f32 }   // drawn for the share a .. b of the samples: two levels of one tree blend without a jump
 pub struct Scene { pub tex: Vec<Tex>, pub mat: Vec<Mat>, pub mesh: Vec<Mesh>, pub vol: Vec<Vol>, pub obj: Vec<Obj>, pub inst: Vec<Inst>, b: Bvh, pub tris: u64 }
 #[derive(Clone, Copy)] pub struct Hit { pub t: f32, pub inst: u32, pub part: u32, pub tri: u32, pub u: f32, pub v: f32 }
 /// What a hit is made of, in world space.
