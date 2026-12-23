@@ -44,6 +44,25 @@ describe('VolumeSampler v1 twin', () => {
     expected.forEach((t, i) => expect(result[i]).toBeCloseTo(t, 5));
   });
 
+  test('a point outside the root grid is shadowed from where its line to the centre enters it', () => {
+    const { twin: data, tree } = buildFixture();
+    const { dims, lo, level } = tree.roots[0]!, e = VtTwin.edge(level);
+    const points: V3[] = [[0.3, -0.7, 0.1], [9, 1, 0.2], [-9, 1, 0.2], [2, -20, 0], [0.1, 0.1, 30], [e * (lo[0] + dims[0]) * 1.0001, 0, 0]];
+    const result = new Float32Array(4 * points.length).fill(NaN);
+    const code = `${traverse.replace(/atomic<u32>/g, 'u32')}
+@group(0) @binding(0) var<storage, read_write> result: array<vec4f>;
+@compute @workgroup_size(1) fn main() { ${points.map((p, i) => `{ let q = vt_root_entry(0u, vec3f(${p})); result[${i}] = vec4f(q, f32(vt_root_node(0u, q) != VT_NONE)); }`).join('\n')} }`;
+    new WgslExec(new WgslParser().parse(code)).dispatchWorkgroups('main', 1, { 0: [result], 1: [data.systems.slice(), data.nodes.slice()] });
+    points.forEach((p, i) => {
+      const q = result.slice(4 * i, 4 * i + 3), k = Math.hypot(...q) / Math.hypot(...p);
+      expect(result[4 * i + 3], `point ${p} lands inside`).toBe(1);
+      p.forEach((x, a) => expect(q[a]).toBeCloseTo(k * x, 4));
+      const out = p.some((x, a) => x < e * lo[a]! || x > e * (lo[a]! + dims[a]!));
+      if (out) expect(Math.min(...p.flatMap((_, a) => [q[a]! - e * lo[a]!, e * (lo[a]! + dims[a]!) - q[a]!]))).toBeLessThan(1e-3);
+      else expect(k).toBeCloseTo(1, 6);
+    });
+  });
+
   test('WGSL and the CPU twin agree on spans, samples, columns, emission and prims', () => {
     const fx = buildFixture();
     const at = fx.twin.atlas;

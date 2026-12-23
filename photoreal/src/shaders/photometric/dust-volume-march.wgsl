@@ -179,8 +179,12 @@ fn light_froxel(@builtin(global_invocation_id) g: vec3<u32>) {
   let p = eye + dir * (a - shift);
   let fp = a * d_len * 2.0 / focal;
   var j = vec3f(0.0);
-  for (var s = 0u; s < vt_frame.epoch.z; s++) {
-    let pl = vt_to_local(s, p);
+  // No dust outside every system's grid. Inside one, every system's light arrives,
+  // also from beyond that system's own grid: ending it there drew the grid's edge.
+  var dusty = false;
+  for (var s = 0u; s < vt_frame.epoch.z; s++) { dusty = dusty || vt_root_node(s, vt_to_local(s, p)) != VT_NONE; }
+  for (var s = 0u; dusty && s < vt_frame.epoch.z; s++) {
+    let pl = vt_root_entry(s, vt_to_local(s, p));
     let root = vt_root_node(s, pl);
     if (root == VT_NONE) { continue; }
     // The light bricks as vt_sample reads them (level from the footprint,
