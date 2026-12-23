@@ -1,10 +1,11 @@
 //! The truth: light traced backward from the eye by chance, every scattering, no grid, no table of light. Null collisions (Woodcock 1965; Galtier 2013;
 //! spectral weights after Kutz et al. 2017): distances are drawn against an upper bound, so uneven cloud adds noise but no error.
 //! Free of bias but for three stated things: straight rays (no bending), no polarisation, and, unless `exact`, a phase function blurred by 1.2 degrees for
-//! starlight after the second scattering (it removes rare bright specks; its effect is measured in the tests).
+//! starlight from the second scattering and by 5 degrees from the fourth when the eye looks more than
+//! 35 degrees from the star (it removes rare bright specks; its effect is measured in the tests).
 use crate::{base::*, field::*};
-pub struct Way { pub exact: bool, /** 0: all orders */ pub orders: u32, /** starlight only, no light from sparks, ground glow or night */ pub plain: bool }
-impl Default for Way { fn default() -> Way { Way { exact: false, orders: 0, plain: false } } }
+pub struct Way { pub exact: bool, /** 1.2 degrees of blur only */ pub tight: bool, /** 0: all orders */ pub orders: u32, /** starlight only, no light from sparks, ground glow or night */ pub plain: bool }
+impl Default for Way { fn default() -> Way { Way { exact: false, tight: false, orders: 0, plain: false } } }
 /// Share of light that gets from p to infinity along d through the volumes, without bias; the air is not counted.
 fn clear(sc: &Scene, p: V, d: V, far: f32, rng: &mut Rng) -> B {
     let mut p = p; let mut w = B1; let mut left = far.min(sc.sky.ends(p, d, 0.0).1.map_or(0.0, |x| x.1)); let mut n = 0;
@@ -19,8 +20,11 @@ pub fn glint(v: V, i: V, n: V, m2: f32) -> f32 { let h = unit([v[0] + i[0], v[1]
 struct Kinds { s: [B; KA + 3], n: usize }
 fn kinds(sc: &Scene, p: V, m: M3) -> (Kinds, B) { let k = sc.sky.k; let node = sc.sky.node(sc.sky.alt(p)); let mut s = [B0; KA + 3]; let mut e = node.ext; for i in 0..k { s[i] = node.sca[i] } for q in 0..sc.sky.phase.len() - k { let c = if q == MIST { bk(sc.sky.mist, m[q]) } else { [m[q]; 4] }; badd(&mut e, c, 1.0); s[k + q] = bmul(c, sc.sky.phase[k + q].omega) } (Kinds { s, n: sc.sky.phase.len() }, e) }
 /// Radiance arriving at o from direction d, per band.
-pub fn radiance(sc: &Scene, o: V, d: V, way: &Way, rng: &mut Rng) -> B {
-    let sky = &sc.sky; let mut l = B0; let mut w = B1; let (mut p, mut d) = (o, d); let mut order = 0u32;
+pub fn radiance(sc: &Scene, o: V, d: V, way: &Way, rng: &mut Rng) -> B { traced(sc, o, d, way, rng).0 }
+/// The same, with the number of scatterings.
+pub fn traced(sc: &Scene, o: V, d: V, way: &Way, rng: &mut Rng) -> (B, u32) { let mut n = 0; let l = trace(sc, o, d, way, rng, &mut n); (l, n) }
+fn trace(sc: &Scene, o: V, d: V, way: &Way, rng: &mut Rng, count: &mut u32) -> B {
+    let sky = &sc.sky; let mut l = B0; let mut w = B1; let (mut p, mut d) = (o, d); let mut order = 0u32; let eye = d;
     if sky.alt(p) > sky.top { match sky.ends(p, d, 0.0).1 { Some((a, _)) => p = mad(p, d, a * 1.000001 + 1e-4), None => return l } }
     loop {
         // fly to the next real collision, the ground, or out
@@ -41,11 +45,11 @@ pub fn radiance(sc: &Scene, o: V, d: V, way: &Way, rng: &mut Rng) -> B {
             else { let c = rng.u().sqrt(); d = turn(n, c, 2.0 * PI * rng.u()); if dot(d, up) <= 1e-4 && sc.ground.is_none() { return l } let k = if wet { 2.0 * (1.0 - fs) } else { 1.0 }; w = bmul(w, bk(al, k)) }
             p = q; if !live(&mut w, rng) { return l } continue
         };
-        order += 1;
-        for s in &sc.suns { let a = sky.sun(q, s.d); if bmax(a) <= 0.0 { continue } let c = dot(d, s.d); let mut j = B0; for i in 0..k.n { if bmax(k.s[i]) > 0.0 { let f = &sky.phase[i]; let v = if way.exact || order <= 2 { f.at(c) } else { f.blur(c) }; for b in 0..4 { j[b] += k.s[i][b] * v[b] } } }
+        order += 1; *count = order;
+        for s in &sc.suns { let a = sky.sun(q, s.d); if bmax(a) <= 0.0 { continue } let c = dot(d, s.d); let mut j = B0; for i in 0..k.n { if bmax(k.s[i]) > 0.0 { let f = &sky.phase[i]; let v = if way.exact || order == 1 { f.at(c) } else { f.blur(c, order > 3 && !way.tight && dot(eye, s.d) < 0.82) }; for b in 0..4 { j[b] += k.s[i][b] * v[b] } } }
             // shadow rays that matter little are drawn rarely and count for more
             let y = bmap(|b| w[b] * j[b] * a[b] * s.e[b] * (0.25 / PI)); let keep = if order <= 2 { 1.0 } else { let v = sc.ext(q, 0.0); let g = v[0] + v[1]; if g > 0.5 { 0.35 } else { 1.0 } }; if keep < 1.0 && rng.u() > keep { continue } if sc.ground.as_ref().is_some_and(|g| g.hi > 0.0) && sc.hit(q, s.d, 1e9).is_some() { continue } let x = clear(sc, q, s.d, 1e9, rng); for b in 0..4 { l[b] += y[b] * x[b] / keep } }
-        if !way.plain { spark(sc, q, |c| Some(bmap(|b| (0..k.n).map(|i| k.s[i][b] * sky.phase[i].blur(c)[b]).sum::<f32>() * (0.25 / PI))), &mut l, &w, None, rng) } let _ = d;
+        if !way.plain { spark(sc, q, |c| Some(bmap(|b| (0..k.n).map(|i| k.s[i][b] * sky.phase[i].blur(c, true)[b]).sum::<f32>() * (0.25 / PI))), &mut l, &w, None, rng) } let _ = d;
         if way.orders > 0 && order >= way.orders { return l }
         // turn
         let mut c = [0f32; KA + 3]; let mut tot = 0.0; for i in 0..k.n { tot += w[0] * k.s[i][0] + w[1] * k.s[i][1] + w[2] * k.s[i][2] + w[3] * k.s[i][3]; c[i] = tot } if tot <= 0.0 { return l } let u = rng.u() * tot; let i = c[..k.n].iter().position(|x| *x > u).unwrap_or(k.n - 1); let pick = (c[i] - if i > 0 { c[i - 1] } else { 0.0 }) / tot; let (cs, v) = sky.phase[i].draw(rng.u()); for b in 0..4 { w[b] *= k.s[i][b] * v[b] / pick } d = turn(d, cs, 2.0 * PI * rng.u()); p = q; if !live(&mut w, rng) { return l }

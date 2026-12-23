@@ -23,7 +23,7 @@ impl Sky {
         Sky { r: raw.r as f32 * 1e-3, top, e: four(&raw.e), albedo: four(&raw.albedo), rgb, mist: bmap(|b| s[b] / s[2]), solved: Some(solved), nodes, cap, k, phase, thick }
     }
     /// No air at all, for tests: a cloud of phase function `p` over a nearly flat black ground.
-    pub fn none(p: Phase) -> Sky { Sky { solved: None, nodes: vec![Node::default(); NN], cap: vec![0.0; NN], k: 0, phase: vec![p], r: 1e7, top: 1.0, e: B1, albedo: B0, rgb: [B0; 3], mist: B1, thick: vec![1.0; NN] } }
+    pub fn none(p: Phase) -> Sky { Sky { solved: None, nodes: vec![Node::default(); NN], cap: vec![0.0; NN], k: 0, phase: vec![p, Phase::hg(0.8), Phase::hg(0.6)], r: 1e7, top: 1.0, e: B1, albedo: B0, rgb: [B0; 3], mist: B1, thick: vec![1.0; NN] } }
     /// Height above the sphere, free of rounding near the ground.
     #[inline(always)] pub fn alt(&self, p: V) -> f32 { let q = p[0] * p[0] + p[1] * p[1] + p[2] * p[2]; let s = q + 2.0 * p[2] * self.r; s / ((s + self.r * self.r).sqrt() + self.r) }
     #[inline(always)] pub fn up(&self, p: V) -> V { unit([p[0], p[1], p[2] + self.r]) }
@@ -69,6 +69,10 @@ impl Cloud {
         let g = s + t * (0.35 + 0.65 * calm) * (1.0 - 0.5 * dry) + 1.5 * dry * fray - 0.35 * dry * c; let soft = (0.008 + 0.35 * foot + 0.5 * lost.sqrt() + 0.8 * dry * c.max(0.05)).min(0.6); let e = smooth(-0.7 * soft, soft, g) * smooth(-0.01, 0.05, hz + 0.06 * (t / c.max(0.02)).clamp(-1.0, 1.0)); if e <= 0.0 { return 0.0 }
         e * (water(hz) * (0.45 + 0.55 * smooth(0.0, 0.25, g)) * (1.0 - 0.65 * dry)).min(80.0)
     }
+    /// Whether the box of side h with low corner q can hold cloud.
+    pub fn may(&self, q: V, h: f32) -> bool { let s = BK as f32 * self.cell; let lo = [-self.half + self.at[0], -self.half + self.at[1], 0.0]; let mut a = [0usize; 3]; let mut b = [0usize; 3]; for x in 0..3 { let (u, v) = ((q[x] - lo[x]) / s, (q[x] + h - lo[x]) / s); if v < 0.0 || u >= self.m[x] as f32 { return false } a[x] = u.max(0.0) as usize; b[x] = (v as usize).min(self.m[x] - 1) } for k in a[2]..=b[2] { for j in a[1]..=b[1] { for i in a[0]..=b[0] { if self.cap[(k * self.m[1] + j) * self.m[0] + i] > 0.0 { return true } } } } false }
+    /// Clear way round a place outside the hull, km; 0 in or near it.
+    #[inline] pub fn way(&self, q: V) -> f32 { let c = self.cell; let (u, v, w) = ((q[0] - self.at[0] + self.half) / c - 0.5, (q[1] - self.at[1] + self.half) / c - 0.5, q[2] / c); let n = self.nx; if !(u >= 0.0 && v >= 0.0 && w >= 0.0 && u < n as f32 - 1.01 && v < n as f32 - 1.01 && w < self.nz as f32 - 1.01) { return 1e3 } let o = ((w + 0.5) as usize * n + (v + 0.5) as usize) * n + (u + 0.5) as usize; (-self.d[o][0] - 1.7 * c - 0.05).max(0.0) }
     #[inline] fn bound(&self, q: V, d: V) -> (f32, f32) { let s = BK as f32 * self.cell; let (b, t) = walk([q[0] - self.at[0], q[1] - self.at[1], q[2]], d, [-self.half, -self.half, 0.0], [s; 3], self.m); (b.map_or(0.0, |b| self.cap[b]), t) }
 }
 #[inline(always)] fn water(hz: f32) -> f32 { 10.0 + 62.0 * smooth(0.0, 2.2, hz).powf(0.67) }
@@ -80,6 +84,7 @@ pub struct Dense { pub kind: usize, pub lo: V, pub size: V, pub n: [usize; 3], p
 impl Dense {
     pub fn new(kind: usize, lo: V, size: V, n: [usize; 3], ground: bool, f: impl Fn(V) -> f32 + Sync) -> Dense { let mut d = vec![0f32; n[0] * n[1] * n[2]]; fill(&mut d, n[0], |r, row| { let (j, k) = (r % n[1], r / n[1]); for (i, x) in row.iter_mut().enumerate() { *x = f([lo[0] + (i as f32 + 0.5) * size[0], lo[1] + (j as f32 + 0.5) * size[1], lo[2] + (k as f32 + 0.5) * size[2]]).max(0.0) } }); Dense::of(kind, lo, size, n, ground, d) }
     pub fn of(kind: usize, lo: V, size: V, n: [usize; 3], ground: bool, d: Vec<f32>) -> Dense { let m = n.map(|x| x.div_ceil(BK)); let mut cap = vec![0f32; m[0] * m[1] * m[2]]; { let d = &d; fill(&mut cap, 1, |o, r| { let b = [o % m[0], o / m[0] % m[1], o / m[0] / m[1]]; let lo = |a: usize| (b[a] * BK).saturating_sub(1); let hi = |a: usize| ((b[a] + 1) * BK + 1).min(n[a]); let mut x = 0f32; for k in lo(2)..hi(2) { for j in lo(1)..hi(1) { for i in lo(0)..hi(0) { x = x.max(d[(k * n[1] + j) * n[0] + i]) } } } r[0] = x * 1.0001 }) } Dense { kind, lo, size, n, d, cap, m, ground } }
+    #[inline] pub fn near(&self, q: V) -> bool { let mut o = 0; let mut m = 1; for a in 0..3 { let u = (q[a] - self.lo[a]) / self.size[a]; if u < 0.0 || u >= self.n[a] as f32 { return false } o += (u as usize / BK) * m; m *= self.m[a] } self.cap[o] > 0.0 }
     #[inline] pub fn read(&self, q: V) -> f32 { let n = self.n; let mut i = [0usize; 3]; let mut f = [0f32; 3]; for a in 0..3 { let u = (q[a] - self.lo[a]) / self.size[a] - 0.5; if u < -0.5 || u > n[a] as f32 - 0.5 { return 0.0 } let u = u.clamp(0.0, n[a] as f32 - 1.001); i[a] = u as usize; f[a] = u - i[a] as f32 } let o = (i[2] * n[1] + i[1]) * n[0] + i[0]; let d = &self.d; let (sx, sy, sz) = (if n[0] > 1 { 1 } else { 0 }, if n[1] > 1 { n[0] } else { 0 }, if n[2] > 1 { n[0] * n[1] } else { 0 }); let r = |o: usize| (d[o] * (1.0 - f[0]) + d[o + sx] * f[0]) * (1.0 - f[1]) + (d[o + sy] * (1.0 - f[0]) + d[o + sy + sx] * f[0]) * f[1]; r(o) * (1.0 - f[2]) + r(o + sz) * f[2] }
 }
 /// The step cloud of the I3RC, case 1: 0.5 km period, 0.25 km thick, depth 2 then 18; ground dark, no air.
