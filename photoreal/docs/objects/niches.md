@@ -234,7 +234,8 @@ Judged by eye; no photograph could be opened to compare with.
 15. **Grain** in the cave and in deep shade: too few light samples.
 16. **A straight seam** crosses the valley in the land tool's finest height patch (7.8 m); the valley sheets use the next patch (30 m) so that it does not show. To be mended in planet-land.
 17. **Heat picture:** the haze below the horizon ends in a straight line.
-18. **Numbers from memory.** The 97 rows marked E have not been checked against a table.
+18. **The clip jumps in its second half.** Plants change by size and the tree share by at most .10 a frame, but whole crowns next to the eye come and go, and the lake at the end fills within a few frames and shows steps in its edge.
+19. **Numbers from memory.** The 97 rows marked E have not been checked against a table.
 
 ## 13. To be fetched by someone with access
 
