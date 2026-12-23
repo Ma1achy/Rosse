@@ -8,7 +8,7 @@ import { DUSTY, type Dress, type Ground, type Look, mottle } from './scene.ts';
  *  Plan: a body with a blunt head into the wind (from -x) and a long tail, 3 to 4.5 times as long as wide (Lut mean 3.5; Ward and Greeley's least-drag shape 4).
  *  Beds, joints and ledges come from the shared rock (terrain/face.ts). */
 export class Yardangs implements Ground {
-  air = DUSTY; steep = true; stride = 0.24; H: number; W: number; s: number; top: number; age: number; dress: Dress;
+  air = DUSTY; steep = true; stride = 0.3; H: number; W: number; s: number; top: number; age: number; dress: Dress;
   constructor(o: { H: number; /** width between gaps, m */ W: number; seed: number; /** 0 fresh .. 1 nearly gone */ age: number }) { this.H = o.H; this.W = o.W; this.s = o.seed; this.age = o.age; this.top = o.H * 1.35 + 14;
     this.dress = { rock: { bed: o.H / 9, joint: o.H / 5, massive: 0.15, relief: 0.34, stain: 0.12, strike: 0.2, seed: o.seed + 3 }, floor: { stone: 0.5, cover: 0.34, sharp: 0.9, wash: 0, plate: 0.9, shrub: 0.3, shrubs: 0, tuft: 0, rough: 0.045, seed: o.seed + 200 }, loose: (x, y, st) => smooth(0.75, 0.3, st) * (0.15 + 0.85 * smooth(0.35, 0.12, this.body(x, y, 1))), stone: [['shale', 0.4]], sand: [['sand', 0.6]] }; }
   /** Share of the full height, 0 in the gaps. */
@@ -24,7 +24,7 @@ export class Yardangs implements Ground {
     for (const [l, a] of [[17, 0.5], [6, 0.2], [2.1, 0.07]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * on * (0.7 - Math.abs(flat(x / (2.4 * l), y / l, s + 60 + l))); }      // flutes along the wind
     if (fp < 1.5 && b < 0.4) { floorAt(this.dress.floor!, x, y, 0, 0, fp); h += open.h * (1 - on); }
     // sand lies in the lee and along the gaps in long low streaks
-    return h + 3 + 0.03 * H * flat(x / (9 * this.W), y / (1.2 * this.W), s + 9) + (1 - on) * shown(6, fp) * 0.22 * flat(x / 22, y / 5, s + 10);
+    return h + 3 + 0.03 * H * flat(x / (9 * this.W), y / (1.2 * this.W), s + 9) + (1 - on) * shown(6, fp) * 0.07 * flat(x / 22, y / 5, s + 10);
   }
   look(x: number, y: number, z: number, steep: number, fp: number, o: Look): void {
     const s = this.s, b = this.body(x, y, fp), low = smooth(0.12, 0.0, b), bed = noise(x / 400, y / 400, z / (this.H / 7), s + 20), m = mottle(x / 6, y, 60, fp, s + 22);

@@ -75,8 +75,10 @@ export class SiteScene extends Scene {
   private air0(p: V3, fp: number): number {
     const g = this.g, R = g.dress?.rock; if (!R) return len(p) - this.w.R - this.h(p, fp); const [x, y, z] = this.flat(p); if (z > g.top + 1) return z - g.top; if (g.gap) return g.gap(x, y, z, fp); const M = faceMost(R), level = g.reach ? g.reach(x, y) > 5 : false; if (fp < 1.6 && g.dress!.floor) { const a = z - g.height(x, y, 1.6); if (a > 1.7 && (level || a > 4 * M + 1.7)) return level ? a - 0.9 : a - 3.9 * M; }      // well above stones and plants: they need not be read
     const h = g.height(x, y, fp), c = z - h; if (level) return c; if (Math.abs(c) > 4 * M) return c > 0 ? c - 3.9 * M : c;
-    const e = Math.max(4, 2 * fp), s = Math.hypot(g.height(x + e, y, e) - g.height(x, y, e), g.height(x, y + e, e) - g.height(x, y, e)) / e; return solidGap(R, c, s, x, y, z - (g.dress!.z0 ?? 0), fp);
+    if (R.bed * 0.75 < 2 * fp) return c; const e = Math.max(4, 2 * fp), k = this.sl; if (Math.abs(x - k.x) + Math.abs(y - k.y) > 0.25 * e || k.e !== e) { const q = g.height(x, y, e); k.x = x; k.y = y; k.e = e; k.s = Math.hypot(g.height(x + e, y, e) - q, g.height(x, y + e, e) - q) / e; } const s = k.s; return solidGap(R, c, s, x, y, z - (g.dress!.z0 ?? 0), fp);
   }
+  /** The slope at large changes little over a metre: kept from one step to the next. */
+  private sl = { x: 1e30, y: 0, e: 0, s: 0 };
   private lift = 1;
   /** Walls are lit by the solid's own gradient (terrain/face.ts), not by a height map seen from above. */
   override face(p: V3, u: V3, n: V3, fp: number): V3 {
