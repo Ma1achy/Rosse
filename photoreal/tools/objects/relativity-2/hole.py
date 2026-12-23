@@ -152,7 +152,7 @@ def begin(s, d, a, f, l, dr, r):
 @njit(**J)
 def trace(s, d, a, geo, N, o):
     """o: sky direction (3), E, steps. E <= 0 marks dark."""
-    r, f, l, dr, uh = geo; E, L, td, rr, c, sn, cp, sp = begin(s, d, a, f, l, dr, r); o[3] = 0.; o[4] = 0.
+    r, f, l, dr, uh = geo; E, L, td, rr, c, sn, cp, sp = begin(s, d, a, f, l, dr, r); o[:4] = 0.; o[4] = 0.
     if E <= 0: return
     L /= E; td /= E; rr /= E; K = td * td + (a * sn - L / sn)**2; q = K + 2 * a * L - a * a; al = a * a - a * L; eta = K - (L - a)**2; A2 = a * a; c1 = A2 - q
     if r < 1 / uh and 1 + al * uh * uh <= 0: return

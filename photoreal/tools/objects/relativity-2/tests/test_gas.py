@@ -16,4 +16,9 @@ class Gas(unittest.TestCase):
                 for d in dirs(5):
                     p = s[1] - np.einsum('i,ij->j', d, s[2:]); f = H.ks(*s[0, 1:], a); e = H.begin(s, d, a, f[1], f[2], f[5], r); El, Ll, td, rr = e[:4]; K = td**2 + (a * El - Ll)**2; Al = El * (r * r + a * a) - a * Ll - rr
                     if Al > 1e-3 * r * r: self.assertAlmostEqual(((Al * ((a * E - L)**2 + r * r) / A + K / Al * A) / 2 - (Ll - a * El) * (L - a * E)) / r / r, 1., 6)
+    def test_ring_seen_from_the_pole(self):
+        """Light leaving a ring straight up the axis: g = 1/(u^t) = sqrt(1 - 3/r) without spin; with spin 1/u^t = q/(1 + a/r^1.5)."""
+        for a in (0., .9):
+            g = G.Gas(a); r = 11.; K = 60.; P = r * r + a * a; rr = math.sqrt(P * P - (r * r - 2 * r + a * a) * K); k = (P + rr) / (r * r - 2 * r + a * a)
+            self.assertAlmostEqual(1 / G.gasnu(r, 0., rr / r / r, k, 1., a * a, 0., g.p), math.sqrt(1 - 3 / r + 2 * a / r**1.5) / (1 + a / r**1.5), 12)
 if __name__ == '__main__': unittest.main()

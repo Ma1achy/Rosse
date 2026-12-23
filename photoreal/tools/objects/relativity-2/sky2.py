@@ -30,9 +30,15 @@ def beyond():
 BL, BI = beyond()
 
 
+def _calm(l):
+    """The made-up sky has one glowing cloud 20 degrees wide at 3000 rayleigh in H alpha; the real sky keeps such light to a degree or so
+    (PRIOR). Bright line light is held back smoothly above 250 rayleigh, all lines together so their ratios stay."""
+    R = 1e6 / (4 * np.pi) * 3.03e-12; return (l / (1 + l[..., :1] / (250 * R))**.8).astype(np.float32)
+
+
 class Sky:
     def __init__(self, w=3072, faint=11.5):
-        s = K.Sky(w, faint); self.s = s; self.lb, self.ll = tuple(s.lb), tuple(s.l); self.um0 = math.log2(s.B.um[0]); self.per = float(s.B.per); h = 512; f = os.path.join(S.HERE, 'cache', f'starmap2-{w}-{faint}.npy')
+        s = K.Sky(w, faint); s._bins(512); self.s = s; self.lb, self.ll = tuple(s.lb), tuple(_calm(x) for x in s.l); self.um0 = math.log2(s.B.um[0]); self.per = float(s.B.per); h = 512; f = os.path.join(S.HERE, 'cache', f'starmap2-{w}-{faint}.npy')
         if os.path.exists(f): b = np.load(f)
         else:                                                # stars into a map of 0.35 degrees
             b = np.zeros((h, 2 * h, s.B.n), np.float32); la = np.arcsin(np.clip(s.n[:, 2], -1, 1)); j = np.minimum(((np.pi / 2 - la) / np.pi * h).astype(int), h - 1); i = np.minimum(((np.arctan2(s.n[:, 1], s.n[:, 0]) + np.pi) / (2 * np.pi) * 2 * h).astype(int), 2 * h - 1); om = np.cos(np.pi / 2 - (j + .5) / h * np.pi) * 0 + (np.cos(j / h * np.pi) - np.cos((j + 1) / h * np.pi)) * np.pi / h
@@ -110,6 +116,16 @@ def feet(f, cam, d, x, y, e=.5, ref=None):
     return np.stack(out, -2)
 
 
+def _edge(cam, f, k, x, y, Q, g, dark, tr, gas, n=8):
+    """Pixels on the edge of the dark: 8 more rays each. Changes the arrays in place, returns the share of the pixel that sees sky."""
+    b = np.zeros(dark.shape, bool); d = dark
+    for ax in (0, 1): c = np.diff(d, axis=ax); b |= np.pad(c, [(0, 1), (0, 0)] if ax == 0 else [(0, 0), (0, 1)]) | np.pad(c, [(1, 0), (0, 0)] if ax == 0 else [(0, 0), (1, 0)])
+    cov = np.ones(d.shape); j, i = np.nonzero(b)
+    if not len(j): return cov
+    u = (np.arange(n) + .5) / n - .5; v = (np.arange(n) * .618) % 1 - .5; q, _ = cam.rays(x[j, i][:, None] + u, y[j, i][:, None] + v); Q2, g2, k2, t2, c2 = f(q, k); cov[j, i] = (~k2).mean(1); s = np.argmin(k2, 1); a = np.arange(len(j)); any_ = ~k2.all(1)
+    Q[j, i] = np.where(any_[:, None], Q2[a, s], Q[j, i]); g[j, i] = np.where(any_, g2[a, s], g[j, i]); dark[j, i] = ~any_; tr[j, i] = np.where(any_, (t2 * ~k2).sum(1) / np.maximum((~k2).sum(1), 1), 0); gas[j, i] = c2.mean(1); return cov
+
+
 def view(sky, cam, f, colour=1., beaming=1., ss=1, m=3, sig=.5, turn=None, stars=True, pool=1):
     """f(d, seed) -> Q, g, dark, let, gas. The one drawing call: sky through a map, dimmed by what is in front, plus the gas."""
     T = np.eye(3) if turn is None else turn; W, Hh = cam.w, cam.h; img = np.zeros((Hh, W, 3)); let = np.zeros((Hh, W)); X, Y = np.meshgrid(np.arange(-m, W + 2 * m, m) * 1., np.arange(-m, Hh + 2 * m, m) * 1.); V, okv = cam.rays(X, Y); Qm, gm, km, _, _ = f(V, -1); Qm = Qm @ T.T; km = km | ~okv
@@ -120,16 +136,68 @@ def view(sky, cam, f, colour=1., beaming=1., ss=1, m=3, sig=.5, turn=None, stars
         for s_ in (a, b): e[tuple(s_)] = np.maximum(e[tuple(s_)], D)
     e = e / m; z = np.clip((np.log2(e + 1e-12) - math.log2(math.radians(.35))) / 2., 0, 1); shm = z * z * (3 - 2 * z)
     for k in range(ss):
-        ox, oy = ((k + .5) / ss, ((k * .618) % 1 + .5 / ss) % 1) if ss > 1 else (.5, .5); x, y = np.meshgrid(np.arange(W) + ox, np.arange(Hh) + oy); d, ok = cam.rays(x, y); Q, g, dark, tr, gas = f(d, k); Q = Q @ T.T; g = np.where(dark, 1, g)
+        ox, oy = ((k + .5) / ss, ((k * .618) % 1 + .5 / ss) % 1) if ss > 1 else (.5, .5); x, y = np.meshgrid(np.arange(W) + ox, np.arange(Hh) + oy); d, ok = cam.rays(x, y); Q, g, dark, tr, gas = f(d, k); cov = _edge(cam, f, k, x, y, Q, g, dark, tr, gas); Q = Q @ T.T; g = np.where(dark, 1, g)
         F = np.empty(Q.shape[:-1] + (2, 3))                   # neighbour differences, one-sided next to the dark
         for ax, c in ((1, 0), (0, 1)):
             D = np.diff(Q, axis=ax); good = ~(np.take(dark, range(1, Q.shape[ax]), ax) | np.take(dark, range(Q.shape[ax] - 1), ax)); z0 = [(0, 0)] * 3; z1 = [(0, 0)] * 3; z0[ax] = (0, 1); z1[ax] = (1, 0); D = D * good[..., None]; a, b = np.pad(D, z0), np.pad(D, z1); ga, gb = np.pad(good, z0[:2]), np.pad(good, z1[:2]); c_ = ga * 1. + gb; F[..., c, :] = (a + b) / np.maximum(c_, 1)[..., None]; F[..., c, :][c_ == 0] = .3
         u, v = (x + m) / m, (y + m) / m; i, j = u.astype(int), v.astype(int); u -= i; v -= j; w = (shm[j, i] * (1 - u) + shm[j, i + 1] * u) * (1 - v) + (shm[j + 1, i] * (1 - u) + shm[j + 1, i + 1] * u) * v
-        gc = g**colour; gain = np.where(dark | ~ok, 0, g**(4 * beaming) / gc) * tr; img += (sky.diffuse(Q, gc, gain, F, w if stars else None) + gas * ok[..., None]) / ss; let += tr / ss
+        gc = g**colour; gain = np.where(dark | ~ok, 0, g**(4 * beaming) / gc) * tr * cov; img += (sky.diffuse(Q, gc, gain, F, w if stars else None) + gas * ok[..., None]) / ss; let += tr / ss
     if stars:
         s = sky.s; idx, x, y, gg, mu = _find(Qm, gm, ~km & (shm < 1), V, X, Y, s.n, s.start, s.nl); gc = gg**colour; gain = gg**(4 * beaming) / gc; u, v = (x + m) / m, (y + m) / m; i, j = np.clip(u.astype(int), 0, X.shape[1] - 2), np.clip(v.astype(int), 0, X.shape[0] - 2); u -= i; v -= j
         w = 1 - ((shm[j, i] * (1 - u) + shm[j, i + 1] * u) * (1 - v) + (shm[j + 1, i] * (1 - u) + shm[j + 1, i + 1] * u) * v); tr = let[np.clip(y.astype(int), 0, Hh - 1), np.clip(x.astype(int), 0, W - 1)]; c = s.star_light(idx, gc) * (gain / gc**3 * mu * w * tr)[:, None]; C.splat(img, x, y, c / cam.omega(x, y)[:, None], sig)
     return img
 
 
-_find = K._find
+
+@njit(inline='always', **J)
+def _tri(a, b, c): return a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])
+
+
+@njit(**J)
+def _row(j, Q, g, ok, V, X, Y, n, start, nl, out, at):
+    """Stars inside the mapped triangles of mesh row j. Counts only when out is empty."""
+    w = Q.shape[1]; nw = 2 * nl; k0 = at; fill = out.shape[0] > 0
+    for i in range(w - 1):
+        for t in range(2):
+            if t: bj, bi = j + 1, i
+            else: bj, bi = j, i + 1
+            if not (ok[j, i] and ok[bj, bi] and ok[j + 1, i + 1]): continue
+            A, B, D = Q[j, i], Q[bj, bi], Q[j + 1, i + 1]; m0, m1, m2 = A[0] + B[0] + D[0], A[1] + B[1] + D[1], A[2] + B[2] + D[2]; r = math.sqrt(m0 * m0 + m1 * m1 + m2 * m2)
+            if r < 1e-6: continue
+            m0 /= r; m1 /= r; m2 /= r; co = min(A[0] * m0 + A[1] * m1 + A[2] * m2, B[0] * m0 + B[1] * m1 + B[2] * m2, D[0] * m0 + D[1] * m1 + D[2] * m2)
+            if co < .2: continue
+            dt = _tri(A, B, D)
+            if dt == 0: continue
+            rad = math.acos(min(co, 1.)) + 1e-7; lat = math.asin(min(max(m2, -1.), 1.)); lon = math.atan2(m1, m0)
+            r0 = max(int((math.pi / 2 - lat - rad) / math.pi * nl), 0); r1 = min(int((math.pi / 2 - lat + rad) / math.pi * nl), nl - 1); full = abs(lat) + rad >= math.pi / 2 - .01; dl = math.pi if full else math.asin(min(math.sin(rad) / math.cos(lat), 1.)); c0 = int(math.floor((lon - dl + math.pi) / (2 * math.pi) * nw)); c1 = int(math.floor((lon + dl + math.pi) / (2 * math.pi) * nw))
+            if full or c1 - c0 >= nw - 1: c0 = 0; c1 = nw - 1
+            for y in range(r0, r1 + 1):
+                for x in range(c0, c1 + 1):
+                    z = y * nw + x % nw
+                    for s in range(start[z], start[z + 1]):
+                        p = n[s]
+                        if p[0] * m0 + p[1] * m1 + p[2] * m2 < co - 1e-7: continue
+                        u = _tri(p, B, D) / dt
+                        if u < 0: continue
+                        v = _tri(p, D, A) / dt
+                        if v < 0: continue
+                        q = _tri(p, A, B) / dt
+                        if q < 0: continue
+                        if fill:
+                            k = u + v + q; o = out[at]; o[0] = s; o[1] = (u * X[j, i] + v * X[bj, bi] + q * X[j + 1, i + 1]) / k; o[2] = (u * Y[j, i] + v * Y[bj, bi] + q * Y[j + 1, i + 1]) / k; o[3] = (u * g[j, i] + v * g[bj, bi] + q * g[j + 1, i + 1]) / k; o[4] = abs(_tri(V[j, i], V[bj, bi], V[j + 1, i + 1]) / dt)
+                        at += 1
+    return at - k0
+
+
+@njit(parallel=True, **J)
+def _find2(Q, g, ok, V, X, Y, n, start, nl):
+    h = Q.shape[0] - 1; c = np.zeros(h + 1, np.int64); e = np.empty((0, 5))
+    for j in prange(h): c[np.int64(j) + 1] = _row(np.int64(j), Q, g, ok, V, X, Y, n, start, nl, e, 0)
+    c = np.cumsum(c); o = np.empty((c[-1], 5))
+    for j in prange(h): _row(np.int64(j), Q, g, ok, V, X, Y, n, start, nl, o, c[j])
+    return o
+
+
+def _find(Q, g, ok, V, X, Y, n, start, nl):
+    """Every image of every star through the mesh: star, place on the screen, g, solid angle seen / on the sky."""
+    o = _find2(np.ascontiguousarray(Q), g, ok, np.ascontiguousarray(V), X, Y, n, start, nl); return o[:, 0].astype(np.int64), o[:, 1], o[:, 2], o[:, 3], o[:, 4]

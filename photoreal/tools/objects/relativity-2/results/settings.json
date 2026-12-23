@@ -1,0 +1,152 @@
+{
+ "spin 0 r 6 reference": {
+  "cell": 1,
+  "N": 40,
+  "steps": 44.784683333333334,
+  "traced_in_full": 1.0,
+  "ops_per_pixel": 6777.7025,
+  "sky_error_px_median": 0.000229712426199331,
+  "sky_error_px_95": 0.00032531903652393857,
+  "dark_wrong": 0.0
+ },
+ "spin 0 r 6 default": {
+  "cell": 8,
+  "N": 20,
+  "steps": 22.661892197512252,
+  "traced_in_full": 0.11569888152166634,
+  "ops_per_pixel": 944.2168591984893,
+  "sky_error_px_median": 0.0038067660175025034,
+  "sky_error_px_95": 0.060184872741627135,
+  "dark_wrong": 0.0
+ },
+ "spin 0 r 6 cheap": {
+  "cell": 12,
+  "N": 14,
+  "steps": 16.060730355234046,
+  "traced_in_full": 0.09513763311231666,
+  "ops_per_pixel": 584.8613332391765,
+  "sky_error_px_median": 0.010767765457387411,
+  "sky_error_px_95": 0.19246675582725697,
+  "dark_wrong": 0.0
+ },
+ "spin 0 r 1 reference": {
+  "cell": 1,
+  "N": 40,
+  "steps": 28.809933333333333,
+  "traced_in_full": 1.0,
+  "ops_per_pixel": 4381.49,
+  "sky_error_px_median": 0.00019057702539252236,
+  "sky_error_px_95": 0.006111948671335816,
+  "dark_wrong": 0.0
+ },
+ "spin 0 r 1 default": {
+  "cell": 8,
+  "N": 20,
+  "steps": 14.543081084676615,
+  "traced_in_full": 0.0845891099055656,
+  "ops_per_pixel": 662.719213056573,
+  "sky_error_px_median": 0.01687336630756757,
+  "sky_error_px_95": 0.13916358082377972,
+  "dark_wrong": 0.0
+ },
+ "spin 0 r 1 cheap": {
+  "cell": 12,
+  "N": 14,
+  "steps": 10.318417977974992,
+  "traced_in_full": 0.06720916214587101,
+  "ops_per_pixel": 409.0314869131457,
+  "sky_error_px_median": 0.046172698260567385,
+  "sky_error_px_95": 0.5543429321711781,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 6 reference": {
+  "cell": 1,
+  "N": 40,
+  "steps": 52.3833,
+  "traced_in_full": 1.0,
+  "ops_per_pixel": 7917.495,
+  "sky_error_px_median": 0.0002515128694371502,
+  "sky_error_px_95": 0.0003719369222767108,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 6 default": {
+  "cell": 8,
+  "N": 20,
+  "steps": 26.47156382341855,
+  "traced_in_full": 0.12544370772218874,
+  "ops_per_pixel": 1066.1368060988243,
+  "sky_error_px_median": 0.0038581288666684754,
+  "sky_error_px_95": 0.05808331036928544,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 6 cheap": {
+  "cell": 12,
+  "N": 14,
+  "steps": 18.71014492753623,
+  "traced_in_full": 0.1011402451275869,
+  "ops_per_pixel": 656.4240322559904,
+  "sky_error_px_median": 0.011709564554977524,
+  "sky_error_px_95": 0.20956871027982554,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 1.5 reference": {
+  "cell": 1,
+  "N": 40,
+  "steps": 46.4289,
+  "traced_in_full": 1.0,
+  "ops_per_pixel": 7024.335,
+  "sky_error_px_median": 0.0004111702664022888,
+  "sky_error_px_95": 0.004047312976302257,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 1.5 default": {
+  "cell": 8,
+  "N": 20,
+  "steps": 23.537659918848806,
+  "traced_in_full": 0.07828232089835466,
+  "ops_per_pixel": 716.3132344578441,
+  "sky_error_px_median": 0.018574962365109266,
+  "sky_error_px_95": 0.12028890855193328,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 1.5 cheap": {
+  "cell": 12,
+  "N": 14,
+  "steps": 16.658314067665994,
+  "traced_in_full": 0.060829817158931085,
+  "ops_per_pixel": 418.2426695298293,
+  "sky_error_px_median": 0.05879401998141943,
+  "sky_error_px_95": 0.45814263730814625,
+  "dark_wrong": 2.5e-05
+ },
+ "spin 0.9 r 0.8 reference": {
+  "cell": 1,
+  "N": 40,
+  "steps": 38.815733333333334,
+  "traced_in_full": 1.0,
+  "ops_per_pixel": 5882.36,
+  "sky_error_px_median": 0.0030931017762667727,
+  "sky_error_px_95": 0.04115014085140387,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 0.8 default": {
+  "cell": 8,
+  "N": 20,
+  "steps": 19.53734950444558,
+  "traced_in_full": 0.0771883999732101,
+  "ops_per_pixel": 744.5652648251938,
+  "sky_error_px_median": 0.06766860700016117,
+  "sky_error_px_95": 0.6542635533503911,
+  "dark_wrong": 0.0
+ },
+ "spin 0.9 r 0.8 cheap": {
+  "cell": 12,
+  "N": 14,
+  "steps": 13.827628209908768,
+  "traced_in_full": 0.06057866184448463,
+  "ops_per_pixel": 442.550452791477,
+  "sky_error_px_median": 0.24439835292972753,
+  "sky_error_px_95": 2.678401608739634,
+  "dark_wrong": 7.5e-05
+ }
+}
