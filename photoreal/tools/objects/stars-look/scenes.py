@@ -68,9 +68,19 @@ def v_grass(z):
     L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); c = limb_view(m, ax, .45, .004, 9., int(1800 * z), int(1000 * z), aim=.0035, ss=1); return D.develop(ha(L, c) * RED, 2.8, .17, c.deg * .5, contrast=1.1), 'spicules'
 def v_granules(z, t=0.):
     L = sun(t); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, int(1800 * z), int(1200 * z), tilt=.95); return D.develop(mono(L, L.photosphere(c, .16)), .9, L.white.max(), c.deg * .6, 1., 2.7, fill=True), 'granules'
+HALF = 900          # wider pictures march the smooth gas at half width and height; threads always get every pixel
+
+
+def half(c, march):
+    """March at half size (four rays a pixel there) and enlarge smoothly."""
+    q = Camera(c.eye, c.eye + c.f, c.fov, (c.w + 1) // 2, (c.h + 1) // 2, up=c.u, ss=2); q.pix = q.c.pix = c.pix * 2; e = march(q); o = e
+    for ax, n in ((0, c.h), (1, c.w)): x = np.clip((np.arange(n) + .5) / 2 - .5 + (e.shape[ax] - n / 2) / 2, 0, e.shape[ax] - 1.001); i = x.astype(int); w = (x - i).reshape((-1, 1, 1) if ax == 0 else (1, -1, 1)).astype(np.float32); o = np.take(o, i, ax) * (1 - w) + np.take(o, i + 1, ax) * w
+    return o
+
+
 def corona(L, c, m, ax, s, n=130, others=2, haze=.05, fine=2, flare=False, far=.9, share=3, **k):
     """Marched smooth gas plus thread bundles of the chosen region and its neighbours."""
-    LIB.haze(f32(haze)); hold = L.c.flare[5]; L.c.flare[5] = hold * 0.; e = L.euv(c, fine=fine); L.c.flare[5] = hold; LIB.haze(f32(1)); V = [TH.bundles(L, m, ax, s, n=n, **k)]; near = [p for p in L.star.at(L.t / 24)['pairs'] if .02 < np.linalg.norm(unit(p.plus + p.minus) - m) < far]; near.sort(key=lambda p: -p.area)
+    LIB.haze(f32(haze)); hold = L.c.flare[5]; L.c.flare[5] = hold * 0.; e = half(c, lambda q: L.euv(q, fine=fine)) if c.w > HALF else L.euv(c, fine=fine); L.c.flare[5] = hold; LIB.haze(f32(1)); V = [TH.bundles(L, m, ax, s, n=n, **k)]; near = [p for p in L.star.at(L.t / 24)['pairs'] if .02 < np.linalg.norm(unit(p.plus + p.minus) - m) < far]; near.sort(key=lambda p: -p.area)
     for i, p in enumerate(near[:others]): a = unit(p.plus + p.minus); b = unit(p.plus - p.minus); V.append(TH.bundles(L, a, unit(b - a * (a @ b)), np.linalg.norm(p.plus - p.minus), n=n // share, seed=i + 1))
     if flare: V.append(TH.arcade(L))
     for v in V: e = e + TH.draw(c, v)
@@ -218,7 +228,7 @@ def kind(name, w, ss=2, h=None, zoom=1., t=0.):
     if name == 'white dwarf': o = ball(cam((0, -7, .9), 30), 24000, 0, 0); return o[..., :3], light(24000), 3.0, o[..., 4:], 1.
 
 
-def star_view(name, z, w=1700, h=1700): x, W, st, tr, gl = kind(name, int(w * z), 2, int(h * z)); c = Camera((0, -7, 0), fov=30, w=int(w * z), h=int(h * z)); return D.develop(x + sky(c, 30 + KINDS.index(name)) * tr * W.max() * .25, st, W.max(), c.deg, gl, 1.1), name
+def star_view(name, z, w=1700, h=1700): c = Camera((0, -7, 0), fov=30, w=int(w * z), h=int(h * z)); x, W, st, tr, gl = kind(name, int(w * z), 2, int(h * z)); return D.develop(x + sky(c, 30 + KINDS.index(name)) * tr * W.max() * .25, st, W.max(), c.deg, gl, 1.1), name
 def v_dwarf(z): return star_view('red dwarf', z)
 def v_young(z): return star_view('young star', z, 1800, 1200)
 def v_fast(z): return star_view('fast hot star', z)

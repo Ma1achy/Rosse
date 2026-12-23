@@ -19,7 +19,7 @@ def draw(cam, v, ball=1., axes=None, blur=.72):
     """Column of every channel. v: [curves, points, 4 + channels] or a list of such arrays."""
     if SHARE < 1 and len(v) > 50:
         d = np.linalg.norm(v[:, :, :3] - cam.eye, axis=-1); wide = float(np.median(v[..., 3] / d) / cam.pix)
-        if wide < .5: k = np.floor(np.arange(len(v)) * SHARE); keep = np.diff(k, prepend=-1) > 0; f = v[..., 4:].sum((0, 1)) / np.maximum(v[keep][..., 4:].sum((0, 1)), 1e-30); v = v[keep].copy(); v[..., 4:] *= f
+        if wide < .8: k = np.floor(np.arange(len(v)) * SHARE); keep = np.diff(k, prepend=-1) > 0; f = v[..., 4:].sum((0, 1)) / np.maximum(v[keep][..., 4:].sum((0, 1)), 1e-30); v = v[keep].copy(); v[..., 4:] *= f
         if np.median(np.linalg.norm(np.diff(v[..., :3], axis=1), axis=-1) / d[0].min()) / cam.pix < 2.5: v = v[:, ::2]
     n, m, c = v.shape; o = np.zeros((cam.h, cam.w, c - 4), np.float32); a = arr(v.reshape(-1, c)); st = (ct.c_int * (n + 1))(*range(0, n * m + 1, m))
     LIB.threads(ct.byref(cam.c), n, st, c - 4, a[1], f32(ball), arr(axes)[1] if axes is not None else None, f32(blur), o.ctypes.data_as(fp)); return o

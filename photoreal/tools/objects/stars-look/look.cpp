@@ -33,7 +33,7 @@ void photosphere(const Star *Sp, const Cam *C, f32 relief_mm, f32 *out) {
 void halpha(const Star *Sp, const Cam *C, int nprom, const Prom *P, f32 *out) {
     const Star &S = *Sp; pixels(*C, 2, out, [&](V o, V d, f32 jit, f32 *q) {
         f32 t0, t1, a0, a1; bool on = sphere(o, d, 1, t0, t1) && t0 > 0; f32 I = 0, tr = 1, px = 0;
-        f32 top = 14.f * S.spic / S.mm; bool sh = sphere(o, d, 1 + top, a0, a1); f32 end = on ? t0 : a1;
+        f32 top = (BLADES ? 14.f : 5.5f) * S.spic / S.mm; bool sh = sphere(o, d, 1 + top, a0, a1); f32 end = on ? t0 : a1;
         // Prominences first need their own, higher shell.
         f32 Hm = 0; for (int i = 0; i < nprom; i++) Hm = max(Hm, P[i].H * 1.7f); f32 p0, p1; f32 base = 0;
         px = (on ? t0 : -dot(o, d)) * C->pix / C->ss;
@@ -54,7 +54,7 @@ void halpha(const Star *Sp, const Cam *C, int nprom, const Prom *P, f32 *out) {
         }
         if (sh) { // the thin hairy shell; only marched where the line of sight is slanted enough to see it
             f32 b = max(a0, 0.f); V nm = unit(o + d * (on ? end : -dot(o, d))); f32 mu = on ? -dot(nm, d) : 0; if (mu < .45f) {
-                V ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); f32 ds0 = max(.30f * S.spic / S.mm, .8f * px); int N = clamp((end - b) / ds0, 8, 620); f32 ds = (end - b) / N; f32 fade = smooth(.40f, .10f, mu);
+                V ln = {0, 0, 0}; if (BLADES) { ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); } f32 ds0 = max((BLADES ? .30f : 1.1f) * S.spic / S.mm, .8f * px) / Q; int N = clamp((end - b) / ds0, 8, 620); f32 ds = (end - b) / N; f32 fade = smooth(.40f, .10f, mu);
                 for (int k = 0; k < N; k++) { V p = o + d * (b + (k + jit) * ds); f32 den = spicule_density(S, p, px, ln); if (den <= 0) continue; f32 dt = den * ds * S.mm / S.spic * (on ? .030f : .16f) * fade; f32 h = (len(p) - 1) * S.mm; f32 src = .085f + .035f * expf(-h / (3 * S.spic)); I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } } }
         q[0] = I + tr * base; q[1] = on ? 1 : 0; });
 }

@@ -35,7 +35,7 @@ static void giant_ray(const Giant &G, const f32 *tab, V o, V d, f32 jit, f32 pix
     if (in) {
         f32 t = s0; for (int i = 0; i < 260 && t < s1; i++) { V p = o + d * t; f32 r = len(p); V n = p * (1 / r); if (r < 1 - 3 * G.lump - 6 * G.H) { hit = 1; break; }
             f32 R0 = 1 + G.lump * .9f * noise(n * (.75f / G.cell) + v3(0, G.t / G.life * .3f, 0), G.seed + 5); f32 clear = (r - R0 - .54f * G.lump) / G.H; if (clear > 5.5f) { t += max(.3f * (clear - 5.f), .3f) * G.H * (i == 0 ? jit + .05f : 1); continue; }      /* still transparent: no pattern needed */ f32 fl = giant_flux(G, p, t * pix); f32 R = R0 + G.lump * .45f * clamp(fl, -1, 1.2f); f32 x = (r - R) / G.H; f32 ds = G.H * clamp(.45f + .32f * max(x, 0.f), .3f, 3.f); ds *= (i == 0) ? jit + .05f : 1; ds /= .3f + .7f * Q; if (x > 9) { t += ds; continue; }
-            f32 tau = expf(-x); f32 dt = min(tau / G.H * ds, 6.f); f32 F = max(1 + G.contrast * fl, .10f); f32 T = G.T * powf(F * .75f * (min(tau, 4.f) + .60f), .25f); V sr = bb(tab, T); f32 low = smooth(3150, 2500, T); sr = sr * v3(1 - .15f * low, 1 - .35f * low, 1 - .55f * low);
+            f32 g = clamp(-dot(n, d) * ds / G.H, -4.f, 4.f); f32 tau = expf(-x) * (fabsf(g) > .02f ? (expf(g) - 1) / g : 1 + .5f * g); f32 dt = min(tau / G.H * ds, 6.f);      /* mean depth over the step, closed form */ f32 F = max(1 + G.contrast * fl, .10f); f32 T = G.T * powf(F * .75f * (min(tau, 4.f) + .60f), .25f); V sr = bb(tab, T); f32 low = smooth(3150, 2500, T); sr = sr * v3(1 - .15f * low, 1 - .35f * low, 1 - .55f * low);
             add(I, tr, v3(dt, dt, dt), sr); hit = 1 - tr.y; if (tr.y < .004f) break; t += ds; }
         if (tr.y > .004f && s1 < a1 && hit < .5f) veil(s1, a1);
     }
