@@ -15,7 +15,7 @@ const WEED = blend({ humus: 0.5, moss: 0.42, goethite: 0.2 }), TAR = blend({ lic
 export interface Shore { /** water level, m */ sea: number; /** height the swell wets, m */ wet: number }
 /** Column faces: level growth bands on the sides, a little lichen on tops; near the sea weed, then a black lichen belt, then grey and gold crusts, as on every rocky shore (marlin.ac.uk and EUNIS habitat pages, search summaries). */
 export function columnSkin(Q: Site, S: Out, s: number, sea?: Shore): void {
-  const { x, y, fp } = Q, z = Q.at, w = PILLAR.width, id = PILLAR.id, side = Math.abs(Q.nz) < 0.6; P.id = PILLAR.piece; P.edge = Math.min(PILLAR.joint, 9); P.hard = 0.5; P.bed = PILLAR.piece & 1023; P.age = 0.3 + 0.7 * bit(PILLAR.piece, 5); rock(BASALT, Q, S, s, 0.9, P);
+  const { x, y, fp } = Q, z = Q.at, w = PILLAR.width, id = PILLAR.id, side = Math.abs(Q.nz) < 0.6; P.id = PILLAR.piece; P.edge = Math.max(PILLAR.joint, 0.004); P.hard = 0.5; P.bed = PILLAR.piece & 1023; P.age = 0.3 + 0.7 * bit(PILLAR.piece, 5); rock(BASALT, Q, S, s, 0.9, P);
   if (side) { const L = 0.085 * w / 0.5 * (0.8 + 0.5 * bit(hash(id, PILLAR.face, 3), 0)); if (L > 2.5 * fp) { bed(z + 0.012 * n3(x / 0.12, y / 0.12, z / 0.12, s + 61), L, hash(id, PILLAR.face, 7)); const k = smooth(2.5, 6, L / fp) * (0.4 + 0.6 * sat(0.5 + n3(x / 0.4, y / 0.4, z / 0.3, s + 62))); S.h += k * L * (0.022 * smooth(0, 0.5, BD.t) * smooth(1, 0.8, BD.t) + 0.016 * (bit(BD.id, 0) - 0.5)); } }
   const base = 0.9 + 0.2 * bit(id, 10); S.r *= base; S.g *= base; S.b *= base;
   const up = sea ? z - sea.sea + 0.25 * n3(x / 1.4, y / 1.4, z / 0.8, s + 63) + 0.12 * n3(x / 0.3, y / 0.3, z / 0.3, s + 64) : 9, top = sea ? sea.wet : -9; if (sea) {
