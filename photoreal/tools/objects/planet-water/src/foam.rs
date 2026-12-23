@@ -16,7 +16,7 @@ impl Lace {
         for j in 0..N { for i in 0..N {
             let (x, y) = (i as f32 / N as f32, j as f32 / N as f32);
             let wx = 0.030 * grad2w(x * 7.0, y * 7.0, seed + 1, 7) + 0.012 * grad2w(x * 23.0, y * 23.0, seed + 2, 23); let wy = 0.030 * grad2w(x * 7.0, y * 7.0, seed + 3, 7) + 0.012 * grad2w(x * 23.0, y * 23.0, seed + 4, 23);
-            let mut s = 0.0; for (c, w, q) in [(9, 0.42, 5), (21, 0.34, 6), (52, 0.20, 7), (120, 0.10, 8)] { let (a, b, id) = cells((x + wx) * c as f32, (y + wy) * c as f32, seed + q, c); let big = 0.55 + 0.9 * unit(id.wrapping_mul(0x9E3779B1)); s += w * ((b - a) * 1.6 * big).min(1.3); }
+            let mut s = 0.0; for (c, w, q) in [(7, 0.40, 5), (13, 0.30, 9), (29, 0.26, 6), (61, 0.16, 7), (127, 0.09, 8)] { let (a, b, id) = cells((x + wx) * c as f32, (y + wy) * c as f32, seed + q, c); let big = 0.35 + 1.5 * unit(id.wrapping_mul(0x9E3779B1)); s += w * ((b - a) * 1.6 * big).min(1.3); }
             s += 0.16 * grad2w(x * 13.0, y * 13.0, seed + 10, 13);
             v[j * N + i] = s;
         } }
@@ -50,7 +50,7 @@ impl Lace {
     pub fn cover(&self, x: f32, y: f32, life: f32, fp: f32) -> (f32, f32) {
         if life <= 2e-4 { return (0.0, 0.0); } let (u, w, lump) = self.both(x, y, fp);
         // patches with no period at all: life moves about its mean
-        let life = if fp > 0.1 { let m = 0.6 * grad2(x / 9.7, y / 9.7, 91) + 0.6 * grad2(x / 3.9, y / 3.9, 92) + 0.4 * grad2(x / 1.7, y / 1.7, 95); (life + 2.8 * life * (1.0 - life) * m).clamp(0.0, 1.0) } else { life };
+        let life = { let m = 0.6 * grad2(x / 9.7, y / 9.7, 91) + 0.6 * grad2(x / 3.9, y / 3.9, 92) + 0.4 * grad2(x / 1.7, y / 1.7, 95); (life + 2.8 * life * (1.0 - life) * m).clamp(0.0, 1.0) };
         let f = (2.0 * (fp.max(1e-4).log2() + 8.0)).clamp(0.0, NF as f32 - 1.001); let i = f as usize; let f = f - i as f32; let t = place(life) * (NL - 1) as f32; let j = (t as usize).min(NL - 2); let t = t - j as f32; let q = |i: usize| self.level[i * NL + j] * (1.0 - t) + self.level[i * NL + j + 1] * t; let l = q(i) * (1.0 - f) + q(i + 1) * f;
         (((l - u) / w + 0.5).clamp(0.0, 1.0), lump)
     }
