@@ -25,25 +25,48 @@ light. The same code, with other numbers, draws a disc round a 6.6e10 solar mass
 - **Unresolved detail keeps its light.** Hot spots smaller than a pixel are averaged with the local slope of brightness against temperature. Without this the disc got 22% fainter when the pixel doubled; now 3%.
 - **Time.** Every sample is taken at its own earlier time. Clock rate against flat path length is smooth, so pieces of ray can be long: 8 knots a ray give the clock to about 1 GM/c^3 (median 0.5) and radius to 3e-4.
 
+**One side brighter: checked on one line through the hole** (`sided.py`: smooth flat disc, 74 deg from face-on, all light, no noise):
+
+| r, GM/c^2 | g left, right | Left over right, rendered | g^4 ratio | Eye light |
+|---|---|---|---|---|
+| 6 | 1.283, 0.509 | 40.18 | 40.07 | 32.0 |
+| 10 | 1.249, 0.636 | 14.85 | 14.93 | 15.9 |
+| 20 | 1.191, 0.755 | 6.18 | 6.17 | 13.2 |
+
+The film curve hides most of this in a developed picture, as it does in a photograph.
+
 **How the shift is split** (a convention; only the total can be measured): "clocks only" uses g = 1/u^t, "motion only" uses u^t/(emitted/seen). Their product is the full g.
 
 ## 3. Shape
 
-- **Height.** Radiation holds the inner disc up to H = (3/2)(lambda/eta) GM/c^2 (DERIVED, agrees with the brief), only 0.09 to 0.1 GM/c^2 for the hero. Simulated discs turn opaque much higher, held by magnetic pressure: height/radius 0.11, 0.19, 0.31, 0.43, 0.55 at 1, 3, 10, 30, 100% of Eddington (Schnittman et al. 2013, READ). `model.py` follows a slow power law through those. The hero uses 0.13 at 0.6%, a little higher than that law: a choice for relief.
-- **Skin.** Even density in the body, then an exponential skin; both heights set so that a smooth disc turns opaque at the height above.
+- **Height.** Radiation holds the inner disc up to H = (3/2)(lambda/eta) GM/c^2 (DERIVED, agrees with the brief), only 0.09 to 0.1 GM/c^2 for the hero. Simulated discs turn opaque much higher, held by magnetic pressure: height/radius 0.11, 0.19, 0.31, 0.43, 0.55 at 1, 3, 10, 30, 100% of Eddington (Schnittman et al. 2013, READ). `model.py` follows a slow power law through those. The hero uses 0.10 at 0.6%.
+- **Skin.** Even density in the body, an exponential skin, then a steeper Gaussian fall higher up, with a scale height that varies with the turbulence. No cut: the gas is thinner by e^-15 where the code stops looking. Heights are set so that a smooth disc turns opaque at the height above.
 - **The outer edge.** There is no wall. Beyond some tens to hundreds of GM/c^2 discs of the heaviest holes are held together by their own gravity and should break into lumps (PRIOR; not re-read for this radius). So the rim thins, sinks and is torn by the turbulence itself. Where exactly is not known; 66 GM/c^2 is a choice. In a binary the edge is the tidal limit, which is known.
-- **Pattern.** Patches in (ln r, azimuth, height), 8 octaves, born slightly sheared, then sheared by the real orbital rate, dead after half a local orbit. Two generations in two rings overlap, with weights whose squares add to one. So it needs no history, never winds up and never pulses. Density is log-normal, contrast growing with height. Heat goes to thin sheets and to thin columns.
+- **Pattern.** Patches in (ln r, azimuth, height), 8 octaves, born sheared, then sheared by the real orbital rate, dead after 0.6 of a local orbit. Rare values beyond 3 sigma are held near 3. Two generations in two rings overlap, with weights whose squares add to one. So it needs no history, never winds up and never pulses. Density is log-normal, contrast growing with height. Heat goes to thin sheets and to thin columns.
 
 Measured on the hero at r = 20 (`stats.py`), Z being the height where it turns opaque:
 
 | | Ours | Published |
 |---|---|---|
-| Density length along, across | 4.3, 0.51 Z | 3, 0.38 H (Beckwith et al. 2011, READ) |
-| Tilt from the orbit | 14 deg | 9 deg density, 15 to 18 deg field (same; Davis et al. 2010) |
-| Azimuth reach | 32 deg | 25 deg lumps (Schnittman et al. 2006, READ) |
-| Midplane contrast | 0.64 rms | at most 2 between high and low (Hirose et al. 2009, READ) |
-| Contrast at the photosphere | 3.6 rms, over 10 times each way | 10 times each way (Blaes et al. 2007, READ) |
-| Life | 0.5 orbit | 0.3 orbit for lumps, 0.05 to 0.5 for turbulence |
+| Density length along, across | 5.0, 0.43 Z | 3, 0.38 H (Beckwith et al. 2011, READ) |
+| Tilt from the orbit | 10 deg | 9 deg density, 15 to 18 deg field (same; Davis et al. 2010) |
+| Azimuth reach | 28 deg | 25 deg lumps (Schnittman et al. 2006, READ) |
+| Midplane contrast | 0.58 rms | at most 2 between high and low (Hirose et al. 2009, READ) |
+| Contrast at the photosphere | 4.9 rms, about 10 times each way | 10 times each way (Blaes et al. 2007, READ) |
+| Life | 0.6 orbit | 0.3 orbit for lumps, 0.05 to 0.5 for turbulence |
+
+Ours is longer along the orbit than the first source and lives longer than the third.
+
+**What lights the outer gas** (middle view, share of eye light):
+
+| r, GM/c^2 | 8-15 | 15-25 | 25-35 | 35-45 | 45-60 | 60-90 |
+|---|---|---|---|---|---|---|
+| Its own heat | 95% | 67% | 31% | 26% | 38% | 40% |
+| Heat taken from the centre's light and given out again | 5% | 33% | 69% | 74% | 62% | 60% |
+| Scattered light | 0 | 0 | 0 | 0 | 0 | 0 |
+
+So nothing is lit like a cloud, but much of the outer glow is second-hand heat. Shares of heat itself are more even, since eye light rises very steeply
+with temperature here. Half of that warming is taken to come from lit gas about one height away, which softens lit tops (the half is PRIOR).
 
 ## 4. Feeds: one system from 8 to 6.6e10 solar masses
 
@@ -56,33 +79,67 @@ A torn star uses the same stream on a near-parabola. Its disc is drawn round, th
 
 ## 5. Cost
 
-Same rays, against a fine march of 861 samples; hero view, 320 px wide, error = rms of ln(brightness) after a 3x3 mean. Measured counts.
+Same rays, against a fine march of 1378 samples; hero view, 320 px wide, error = rms of ln(brightness) after a 3x3 mean. Measured counts.
 
 | Setting | Gas samples a ray | Knots a ray | Error | Mean shift |
 |---|---|---|---|---|
-| used for the sheets | 266 | 15 | 0.08 | -0.2% |
-| coarser | 175 | 15 | 0.15 | -1% |
-| coarse | 119 | 15 | 0.27 | -3% |
-| coarser still | 91 | 15 | 0.42 | -7% |
-| cheapest | 71 | 15 | 0.63 | -13% |
-| 7 knots a ray | 266 | 7 | 0.19 | -1% |
-| 5 octaves instead of 8 | 266 | 15 | 0.20 | -5% |
-| 3 octaves | 267 | 15 | 0.73 | -27% |
+| used for the sheets | 424 | 15 | 0.02 | +0.6% |
+| coarser | 277 | 15 | 0.05 | +1% |
+| coarse | 187 | 15 | 0.14 | +1% |
+| coarser still | 144 | 15 | 0.28 | -2% |
+| cheapest | 116 | 15 | 0.46 | -8% |
+| 7 knots a ray | 424 | 7 | 0.16 | 0 |
+| 5 octaves instead of 8 | 424 | 15 | 0.17 | -8% |
+| 3 octaves | 424 | 15 | 0.60 | -31% |
+| baked grid only | 439 | 15 | 1.97 | -81% |
 
 By eye "coarse" still looks right; its error is grain, which a denoiser removes. "Cheapest" does not.
 
 **A baked density grid alone is not good enough.** With 224 x 768 x 64 cells the edges turn to teeth, because the sheared pattern crosses the cells at a
-slant, and the light falls by half. The grid is right for shadows and depth, which are smooth, not for the gas itself.
+slant, and most of the light is lost. The grid is right for shadows and depth, which are smooth, not for the gas itself.
 
-**A few milliseconds at 3024 x 1890: the counts do not support it yet.** One sample needs up to 4 patches x 8 octaves. With the octaves held in one repeating
-3D texture (4 per fetch) that is 8 fetches plus 3 for light, about 11. Then 119 samples a ray is about 1300 fetches, and 5.7 million rays is 7.5e9
-fetches a frame. At a PRIOR 2e10 useful 3D fetches a second that is about 0.4 s. What could close the gap, not tested:
+**What closes most of the gap: leap, and store the pattern** (`stored.py`, measured). Crops at the pixel size of a 1600 px picture, on lit gas in the
+hero view, against the plain march on the same rays:
 
-1. Find the surface first from a small map of greatest height, then spend samples only around optical depth 0.1 to 4. Expect 25 to 35 samples.
-2. One ray for every 4 pixels, with the existing temporal reuse and denoiser.
-3. Two patches instead of four where one weight is small; fewer octaves when the footprint hides them (already in the code).
+| | Samples a ray | of them only leaps | Error, pixel by pixel | Mean light |
+|---|---|---|---|---|
+| plain march | 352 | 0 | - | - |
+| leaping | 183 | 39 | 0.06 | 0 |
+| leaping, coarser steps | 116 | 35 | 0.17 | +1% |
+| pattern stored, no leaping | 352 | 0 | 0.78 | +4% |
+| stored and leaping | 182 | 39 | 0.78 | +4% |
+| **stored, leaping, coarser** | **114** | 35 | 0.82 | +3% |
 
-Together about 0.4 s x (30/119) x (1/4) x 0.7 = 18 ms with the disc filling the view, less in proportion to its area.
+Near view, whole frame: leaping alone 311 to 146 samples, error 0.02, no light lost. With the stored pattern 22% of the light goes missing there (see the
+last point below).
+
+- *Leap.* From the depth grid keep, for each (radius, azimuth) and face, the greatest height with gas, widened by one leap. Above it a ray jumps 0.8 of the way down. Without the widening, black pits appear beside tall lanes.
+- *Store.* The four coarse octaves of the present moment go into one map: 9 heights x 512 radii x 512 azimuths x 4 channels, 9.4 MB at 8 bits. The four fine octaves are added at each sample from the repeating texture. The large error is not loss: lumps sit slightly elsewhere between stored heights. By eye it is the same disc, a little rounder in its strands.
+- *Slant the map.* Its columns must lie along the mean arm (azimuth + 5 ln r). With straight columns saw teeth come back.
+- *Turn it back for light delay.* The map is of one moment; each sample turns it by orbital rate x delay. Leaving this out moves everything (error 1.6, light -42%).
+- Blending two stored heights gives a pattern with less contrast than either, and the hottest spots carry much of the light, so light is lost. `stored` now gives the contrast back. That cure has not been measured yet.
+- One height only (a flat map, as a sheet or a relief would use) gives error 1.4: walls and overhangs smear into columns.
+
+**Against 8 ms for a disc filling 3024 x 1890.** This takes the budget of the sibling job `cloud/object-speed`, whose card speeds are assumptions, not
+timings: 4e12 operations and 1.07e11 texture reads a second.
+
+| Stage | Reads | Operations |
+|---|---|---|
+| Lay the map, once a frame | 2.4e6 cells x 8 = 1.9e7, 0.2 ms | small |
+| Refresh depth, shadow and top maps, 1/60 a frame | 0.3 ms | |
+| One ray: 79 full samples x 12, 35 leaps x 1 | about 980 | about 40,000, of them 4,000 for bending |
+| All pixels, a ray each | 52 ms | 57 ms |
+| A ray for every 4 pixels | 13 ms | 14 ms |
+| A ray for every 8 pixels | 7 ms | 7 ms |
+
+So **a ray per pixel does not fit, by about seven times.** One ray for every 8 pixels a frame, with the temporal reuse and denoiser that the march
+already has, fits on paper. When the disc covers a tenth of the view, every pixel can have its ray. No time on a real card has been measured, and the
+counts per sample (12 reads, 450 operations) are my own count of this code, not a compiled shader.
+
+The sibling job's layer method finds the top in closed form and takes 29 reads and about 2,500 operations a pixel, 13 to 30 times less than this. It can,
+because it draws one height per place: no overhangs, no gaps seen through, no separate depth of torn sheets. A sound split: its layer for the middle
+distance, this march when the camera is close enough to see depth between sheets, the thin sheet beyond. All three read the same record and, now that
+the pattern is stored, the same map. The hand-over between the layer and the march is not built or tested.
 
 **Far away.** When H is under a pixel, the sheet takes over: same record, same surface law, same shift, one crossing. The thin-limit test is the hand-over
 test: shift within 0.4%, light within 1%. The blend itself, and a check that it does not pop, are not built.
@@ -99,6 +156,7 @@ No second tree: the disc is one entry in the one octree, a node with a bound (to
 | Disc record | `model.py` `Disc` | Rust/TS version, buffer layout | m, rate, spin, size, feed, seed | 512 x 6 floats = 12 KB a disc | once per disc, CPU | all | units, disc-elements table | shared unit-free tables by spin |
 | Surface law and colour | `model.py` `channel`, `law`; `spectra.wgsl` | blackbody LUT per band; f16 textures | band set | 2048 x 3 + 24 x 160 x 3 | 2 fetches | all | band colours | one LUT per band set |
 | Moving pattern | `swirl.py`; `bake-turbulence-3d.wgsl` | repeating 3D texture holding 4 octaves of rounded, ridge and coarse fields | seed | 128^3 x 4 x 8 bit = 8 MB, shared by all discs | 4 to 8 fetches | near, middle | - | 2 patches, 4 octaves; 4 patches, 8 octaves |
+| Stored moment and top map | `march.py` `lay`, `levels`, `tops` | compute pass each frame | pattern, record, time | 9 x 512 x 512 x 4 x 8 bit = 9.4 MB, a third more with smaller sizes; top 0.3 MB | 0.2 ms by count | near, middle | pattern | 5 heights; 9 heights |
 | Depth and shadow grid | `march.py` `bake`, `shadow` | compute pass, refreshed a slice at a time | record, time | 224 x 768 x 64 x 2 x 16 bit = 44 MB; half size 5.5 MB | full refresh about 1.1e7 cells x 200 steps, so spread over 60 frames | near, middle | pattern | quarter grid; full |
 | Light of the centre | `model.py` `self_light` | background job | record | 22 x 14 x 3 | some seconds in Python, once a disc (17 s measured on two shared threads) | near, middle | path | as is |
 | Companion, stream, wind | `feed.py` | WGSL; stream as a distance to a stored curve | masses, period, seed | 420 x 6 floats | stream: about 80 distance tests, so bound it | near, middle | stars-close surface | bulge and shocks only; all |
@@ -106,14 +164,15 @@ No second tree: the disc is one entry in the one octree, a node with a bound (to
 | Point light | - | total light by angle, table of 16 inclinations x bands | record | 1 KB | 1 fetch | very far | sheet | as is |
 | Glare and curve | `telescope*.wgsl`, `film.wgsl`, `halation.wgsl` | the hue-keeping curve as an option | exposure | exists | exists | all | - | as is |
 
-Order: path knots; record and colour; march with smooth disc (pass the thin and slab tests); pattern texture; surface finder; depth and shadow; sheet
+Order: path knots; record and colour; march with smooth disc (pass the thin and slab tests); pattern texture; stored moment and leaping; depth and shadow; sheet
 hand-over; feeds; refresh budget and denoiser guides (first-surface radius, height and motion of the gas, not of the pixel).
 
 Portable WGSL only: no 64-bit, no subgroups needed. Time must be wrapped by patch clock on the CPU, since 32-bit time loses the phase.
 
 ## 7. Not physical, or not known
 
-- Colour strength is lifted 1.6 times and white is set part of the way to the disc's own light. Both are switches in `develop.py`; `sat=1, white=0` gives the plain daylight picture.
+- Colour strength is lifted 1.35 times at constant hue and lightness (Oklab), and white is set a little cooler than daylight, away from the disc's own colour, so gold stays gold. Both are switches in `develop.py` (`sat`, `white`); `sat=1, white=0` gives the plain daylight picture.
+- Glare is 1% of the light, less than an ordinary lens has (10 to 15%), and a soft toe takes the faintest light to black, so that the hole reads black. `a=.1, toe=0` gives the ordinary lens, and then the hole fills with haze.
 - The star field is lifted far above its true level beside such a disc (`sky_ev`): a real exposure would show no stars.
 - The pattern imitates measured statistics. It is not a solved flow, so arms do not push gas about.
 - Gas off the midplane turns at the rate of the plane below it. Turbulent speeds do not enter the shift.

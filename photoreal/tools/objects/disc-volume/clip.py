@@ -1,0 +1,23 @@
+"""Frames of a clip; finished frames are kept, so the same line goes on after a stop. python clip.py OUT jobs/NAME.json [seconds]. Exit 7: run it again.
+Keys: name, view, frames, dt (GM/c^3 of disc time a frame), daz (degrees the camera goes round in all), dinc, w, ss, disc, scene, shoot, ev. Exposure is held from frame 0."""
+import json, os, sys, time
+import numpy as np
+from PIL import Image
+import link, shots as S, march as X, model as M, sky as K, develop as V
+
+
+def main(out, job, limit=1e9):
+    p = json.load(open(job)); t0 = time.time(); d = f"{out}/{p['name']}"; os.makedirs(d, exist_ok=True); N = p['frames']; w = p.get('w', 960); st = K.Stars(); sc = None; disc = M.Disc(**{**S.HERO, **p.get('disc', {})})
+    for i in range(N):
+        f = f'{d}/{i:03d}.png'
+        if os.path.exists(f): continue
+        if time.time() - t0 > float(limit): sys.exit(7)
+        if sc is None or p.get('dt', 0): sc = X.Scene(disc, t=1e5 + p.get('dt', 0) * i, **p.get('scene', {}))
+        v = dict(S.VIEWS[p['view']] if isinstance(p['view'], str) else p['view']); eye = X.orbit_eye(v.pop('dist'), v.pop('inc') + p.get('dinc', 0) * np.sin(2 * np.pi * i / N), v.pop('az', 90.) + p.get('daz', 0) * i / N)
+        cam, (im, tr, D, rec, cn) = sc.shoot(eye, w=w, h=w * 9 // 16, ss=p.get('ss', 1), **v, **p.get('shoot', {})); e = f'{d}/exposure.json'
+        if not os.path.exists(e): json.dump([float(V.meter(im, p.get('ev', .8)))], open(e, 'w'))
+        e = json.load(open(e))[0]; Image.fromarray(V.develop(im, K.sky(D, tr, cam[2], st), exposure=e)[0]).save(f)
+    print(p['name'], 'done', flush=True)
+
+
+if __name__ == '__main__': main(*sys.argv[1:])

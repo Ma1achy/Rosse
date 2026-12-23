@@ -1,0 +1,4 @@
+[
+ {"name": "Q-far", "view": "far", "dev": {"ev": 1.0}, "w": 480, "ss": 1, "strips": 1, "scene": {"nr": 112, "npn": 512, "nq": 64}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}},
+ {"name": "Q-near", "view": "near", "dev": {"ev": 0.8}, "w": 480, "ss": 1, "strips": 1, "scene": {"nr": 112, "npn": 512, "nq": 64}, "shoot": {"step": 0.4, "dtau": 0.45, "stop": 6.0, "leap": true}}
+]

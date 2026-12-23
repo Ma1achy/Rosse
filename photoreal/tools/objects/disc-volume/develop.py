@@ -9,7 +9,7 @@ from scipy import fft
 LUMA = np.array([.2126, .7152, .0722])
 
 
-def glare(im, a=.1, core=.0012, slope=2., near=.45):
+def glare(im, a=.1, core=.0012, slope=2., near=.8):
     """core: radius (of picture width) where the wing flattens. near: part of the glare in a tight halo (r^-3.5) next to the light."""
     h, w = im.shape[:2]; H, W = fft.next_fast_len(2 * h), fft.next_fast_len(2 * w); y = np.minimum(np.arange(H), H - np.arange(H))[:, None]; x = np.minimum(np.arange(W), W - np.arange(W))[None]
     r2 = (x * x + y * y) / w**2; k1 = (1 + r2 / core**2)**(-slope / 2) * np.exp(-r2 / .5); k2 = (1 + r2 / (1.6 * core)**2)**-1.75; k = (1 - near) * k1 / k1.sum() + near * k2 / k2.sum(); K = fft.rfft2(k.astype(np.float32), workers=4); o = np.empty_like(im, np.float32)
@@ -17,11 +17,24 @@ def glare(im, a=.1, core=.0012, slope=2., near=.45):
     return np.maximum(o, 0)
 
 
-def curve(x, contrast=.9, sat=1.6, top=.35):
-    """Brightness (part brightest channel, part luminance) goes through y = n^c/(n^c + k); the hue is kept, so an orange stays orange instead of
-    turning brown or yellow as it would channel by channel. `sat` lifts colour (1 = as computed, a choice of look); it falls to `top` in the highlights."""
-    x = np.maximum(x, 1e-9); l = (x @ LUMA)[..., None]; n = .6 * x.max(-1, keepdims=True) + .4 * l; p = n**contrast; y = p / (p + .18**contrast * (1 / .18 - 1))
-    o = np.maximum(1 + (x / l - 1) * (sat * (1 - y**5) + top * y**5), 0) * y * l / n; return np.clip(o + .3 * np.maximum(o.max(-1, keepdims=True) - 1, 0), 0, 1)
+_M1 = np.array([[.4122214708, .5363325363, .0514459929], [.2119034982, .6806995451, .1073969566], [.0883024619, .2817188376, .6299787005]])
+_M2 = np.array([[.2104542553, .7936177850, -.0040720468], [1.9779984951, -2.4285922050, .4505937099], [.0259040371, .7827717662, -.8086757660]])
+
+
+def lift(y, k):
+    """Colour strength times k at the same hue and lightness (Oklab, Ottosson 2020). Out-of-range colours are pulled back towards grey, not clipped,
+    so an orange stays orange."""
+    q = np.cbrt(np.maximum(y, 0) @ _M1.T) @ _M2.T; i2, i1 = np.linalg.inv(_M2).T, np.linalg.inv(_M1).T; back = lambda c: np.concatenate([q[..., :1], q[..., 1:] * c], -1) @ i2
+    lo, hi = np.zeros(y.shape[:-1] + (1,)), np.broadcast_to(k, y.shape[:-1] + (1,)).copy(); hi0 = hi.copy(); ok = lambda c: (lambda r: ((r > -1e-3) & (r < 1.001)).all(-1, keepdims=True))((back(c)**3) @ i1); full = ok(hi0)
+    for _ in range(9): m = (lo + hi) / 2; g = ok(m); lo = np.where(g, m, lo); hi = np.where(g, hi, m)
+    return np.clip((back(np.where(full, hi0, lo))**3) @ i1, 0, 1)
+
+
+def curve(x, contrast=.9, sat=1.35, top=1., toe=.02):
+    """Brightness (part brightest channel, part luminance) goes through y = n^c/(n^c + k); the ratio of the channels is kept. `sat` then lifts colour
+    at constant hue (1 = as computed; a choice of look), easing to `top` in the highlights. `toe` lets the darkest glare fall to black, as film does."""
+    x = np.maximum(x, 1e-9); l = (x @ LUMA)[..., None]; n0 = .6 * x.max(-1, keepdims=True) + .4 * l; n = n0 * n0 / (n0 + toe); p = n**contrast; y = p / (p + .18**contrast * (1 / .18 - 1))
+    o = x / n0 * y; o = np.clip(o + .3 * np.maximum(o.max(-1, keepdims=True) - 1, 0), 0, 1); return lift(o, sat * (1 - y**5) + top * y**5)
 
 
 def srgb8(y):
@@ -41,10 +54,11 @@ def balance(im, amount=.8, exposure=1.):
     g = ((A @ np.ones(3)) / (A @ c))**amount; m = np.linalg.inv(A) @ np.diag(g) @ A; return m / (LUMA @ m @ c)
 
 
-def develop(im, sky=None, sky_ev=-7.6, ev=.9, a=.05, exposure=None, white=.1, **k):
+def develop(im, sky=None, sky_ev=-7.6, ev=.9, a=.01, exposure=None, white=-.4, gains=None, **k):
     """sky_ev: where the mean sky sits, in stops from middle grey (free choice, always stated). Returns bytes, exposure."""
     e = meter(im, ev) if exposure is None else exposure
-    if white: im = np.maximum(im @ balance(im, white, e).T, 0)
+    if gains is None and white: gains = balance(im, white, e)      # hand the same gains to every picture of a comparison
+    if gains is not None: im = np.maximum(im @ gains.T, 0)
     x = glare(im * e, a) if a else im * e
     if sky is not None: x = x + glare(sky * .18 * 2**sky_ev, .05)
     return srgb8(curve(x, **k)), e

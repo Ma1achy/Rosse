@@ -12,7 +12,7 @@ def patch(r0, n, w, zh, t, R, lr0, dlr, F, E, PT):
     o_ = np.empty((n, n, 2))
     for i in prange(n):
         W = np.empty((4, 4)); o = np.empty(10); lr = math.log(r0) + w * ((i + .5) / n - .5)
-        for j in range(n): z = zh * math.exp(X.row(R, lr, lr0, dlr, 1)); o_[i, j, 0] = X.density(lr, w * j / n, z, t, R, lr0, dlr, F, 0., W, o, E, PT)[0]; o_[i, j, 1] = o[0]
+        for j in range(n): z = zh * math.exp(X.row(R, lr, lr0, dlr, 1)); o_[i, j, 0] = X.density(lr, w * j / n, z, t, R, lr0, dlr, F, 0., W, o, E, PT, *X.NOMAP)[0]; o_[i, j, 1] = o[0]
     return o_
 
 

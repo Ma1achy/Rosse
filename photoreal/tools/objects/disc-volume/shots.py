@@ -6,7 +6,7 @@ import link, model as M, march as X, sky as K, develop as V
 
 HERO = dict(h=.1, m=6.6e10, lam=.006, a=.7, rout=66., slope=.33, sig=(.12, 1.25), sig_t=.62, life=.6, born=1.6, tau=700., skin=(.1, .42), flare=0., hump=.12, tall=1.8, cells=10, ridge=.6, seed=1, tear=.27)
 # azimuth 90 unless given
-VIEWS = dict(hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=225, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
+VIEWS = dict(arc=dict(dist=60, inc=84, fov=36), arc2=dict(dist=60, inc=78, fov=30), ring=dict(dist=60, inc=80, fov=26), under=dict(dist=190, inc=88.6, fov=13), hero=dict(dist=150, inc=74, fov=46), low=dict(dist=95, inc=78, fov=60), mid=dict(dist=130, inc=60, fov=50), face=dict(dist=225, inc=12, fov=50), edge=dict(dist=190, inc=88.5, fov=48),
              near=dict(dist=24, inc=68, fov=74), far=dict(dist=500, inc=70, fov=36))
 _stars = None
 

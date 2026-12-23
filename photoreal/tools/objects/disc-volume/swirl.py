@@ -76,19 +76,20 @@ def tame(v):
 
 # f row: 0 spin, 1 life (orbits), 2 cells round the disc in the first octave, 3 octaves, 4 amplitude ~ 2^(-slope*octave),
 #        5 warp, 6 rise (height/r per orbit), 7 cells stretched in height by, 14 mean shear a patch is born with (an eddy is never seen round); it differs from patch to patch,
+#        22, 23 first octave and the one after the last (to store the coarse ones and add the fine ones later),
 #        21 slope of the ridge field, 15 how much calm and torn lanes differ
 @njit(**FM)
 def fields(lr, phi, zr, t, F, foot, W, o):
     """o[0] rounded field, o[1] filament (ridge) field, o[2] largest two octaves of o[0]; each mean 0, variance 1.
     foot = pixel size / r: cells too small to see fade; o[3] = share of the variance of o[0] lost that way."""
     a = F[0]; m = patches(lr, a, t, F[1], W, int(F[9])); Om = 1 / (math.exp(1.5 * lr) + a); n0 = int(F[2]); noct = int(F[3]); slope = F[4]; TP = 2 * math.pi
-    s0 = s1 = s2 = 0.0; tot = 0.0; kept = 0.0; tof = 0.0
+    e0, e1 = int(F[22]), min(int(F[23]), noct); s0 = s1 = s2 = 0.0; tot = 0.0; kept = 0.0; tof = 0.0
     for e in range(noct): tot += 2.0 ** (-2 * slope * e); tof += 2.0 ** (-2 * F[21] * e)
     for p in range(m):
         w, age, sd = W[p, 0], W[p, 1], int(W[p, 2]); born = F[14] * (0.4 + 1.2 * ((sd * 7919 & 1023) / 1023.0)); y0 = (phi - Om * age + born * lr) / TP; y0 -= math.floor(y0)
         sh = born + TP * 1.5 * W[p, 3]; st = math.sqrt(1 + sh * sh); x0 = lr / TP; z0 = (zr - F[6] * W[p, 3]) / (TP * F[7])
         dx = dy = 0.0; c = f = big = 0.0; rough = 1.0
-        for e in range(noct):
+        for e in range(e0, e1):
             N = n0 << e; am = 2.0 ** (-slope * e); fd = 1.0
             if foot > 0:
                 fd = 1.5 - 2.2 * foot * N * st / TP; fd = 0.0 if fd < 0 else (1.0 if fd > 1 else fd)
@@ -103,4 +104,5 @@ def fields(lr, phi, zr, t, F, foot, W, o):
                 dx += F[5] * v / N / st; dy += F[5] * noise(x0 * N + 91.7, y0 * N, z0 * N + 3.3, N, sd + 977 + e) / N
         s0 += w * c; s1 += w * f; s2 += w * big
     k = 1 / math.sqrt(tot)
+    if e0 > 2: o[0] = s0 * k; o[1] = s1 / math.sqrt(tof); o[2] = 0.0; o[3] = kept / tot; return
     o[0] = tame(s0 * k); o[1] = tame(s1 / math.sqrt(tof)); o[2] = tame(s2 / math.sqrt(1 + 2.0 ** (-2 * slope))); o[3] = max(1 - kept / tot, 0.0)
