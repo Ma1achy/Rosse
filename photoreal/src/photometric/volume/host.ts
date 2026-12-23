@@ -17,7 +17,7 @@ import { VT_FILL_COMP_FLOATS, type VtIsm, vtFillComp, vtFillData, vtFillRows, vt
 import { VT_FILL_WGSL, VtFill } from './fill';
 import { VtGasMaps } from './gas';
 import { VT_LIGHT_STORED, vtCellSize, vtLevel, vtRootLevel } from './lattice';
-import { VT_EMPTY, VT_FRAME_ROWS, VT_GAS_BLOCK_ROWS, VT_LIGHT_GROUPS, VT_LIGHT_ROWS, VT_NODE_WORDS, VT_SYSTEM_ROWS, VtNodeWord } from './layout';
+import { VT_EMPTY, VT_FRAME_ROWS, VT_GAS_BLOCK_ROWS, VT_LIGHT_GROUPS, VT_LIGHT_ROWS, VT_NODE_WORDS, VT_SYSTEM_ROWS, VtNodeWord, VtPrimKind } from './layout';
 import { VtPool, type VtPoolBudget } from './pool';
 import { attachPrims, cavityPrim, cloudPrims, type VtPrimSource } from './prims';
 import { VtResidency, discContent, type V3, type VtContent, type VtEye, type VtFillJob } from './residency';
@@ -62,6 +62,17 @@ export interface VtSceneInput {
   lBol: number;
 }
 
+/**
+ * The volumetric uniform a tree is built from: with the dust's own strength
+ * (float 3) whatever the display's dust switch says. The switch acts per frame
+ * (writeFrame), so it never rebuilds the tree.
+ */
+export function vtSceneVolume(vol: Float32Array, dust: number): Float32Array {
+  const out = vol.slice();
+  out[3] = Math.max(dust, 0);
+  return out;
+}
+
 /** Explicit layout of group VT_GROUP (shared by the march and the light fill). */
 export function vtBindGroupLayout(device: GPUDevice): GPUBindGroupLayout {
   const C = GPUShaderStage.COMPUTE, B = VT_BINDINGS;
@@ -104,6 +115,8 @@ interface VtScene {
   key: string;
   tree: VtTree; pool: VtPool; res: VtResidency; fill: VtFill; gas: VtGasMaps;
   content: VtContent[]; prims: VtPrimSource[][]; fillData: GPUBuffer; kpcPerUnit: number; lBol: number;
+  /** The catalogue the cluster prims index. */
+  records?: Float32Array;
   lightRow: number; lightsFrozen: boolean; pendingLight: VtFillJob[]; primsAt: number; maxLevel: number;
   bg?: GPUBindGroup;
   /** Writes this scene's rows into the buffers every scene shares. Only for the scene that is shown. */
@@ -197,6 +210,14 @@ export class VtHost {
   setScene(inp: VtSceneInput): void {
     if (inp.key === this.building) return;
     this.building = inp.key;
+    // Cluster prims name catalogue records, whose light the march reads from
+    // the current catalogue's packets. Until the new tree is ready the old
+    // prims would shine with other records' light: leave them out.
+    const old = this.scene;
+    if (old && old.records !== inp.catalogue?.splats) {
+      old.prims = old.prims.map(l => l.filter(p => p.kind !== VtPrimKind.CLUSTER));
+      old.primsAt = -1;
+    }
     this.built = this.build(inp).then(sc => {
       if (this.building !== inp.key) { if (sc) this.destroyScene(sc); return; }
       if (this.scene) this.destroyScene(this.scene);
@@ -306,7 +327,7 @@ export class VtHost {
         Q.writeBuffer(b, 16, new Float32Array([inp.lBol, 0, 0, 0]));
       }
     };
-    return { key: inp.key, tree, pool, res, fill, gas, content, prims, fillData, kpcPerUnit: k, lBol: inp.lBol,
+    return { key: inp.key, records: inp.catalogue?.splats, tree, pool, res, fill, gas, content, prims, fillData, kpcPerUnit: k, lBol: inp.lBol,
       lightRow, lightsFrozen: false, pendingLight: [], primsAt: -1, maxLevel, commit };
   }
 
