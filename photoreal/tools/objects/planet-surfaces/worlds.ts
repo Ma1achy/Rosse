@@ -165,9 +165,9 @@ export function macro(w: World, d: V3, o: Float64Array, i = 0): void {
     }
     case 'moon': {
       const q = warpV(d, 2.6, 0.1, s), side = dot(q, w.axis), m = fbm(q, 0.9, 1, 0.8, 0.03, s + 3) + 1.5 * side;
-      flood = smooth(1.35, 1.5, m); h = 1500 * fbm(d, 1.2, 1, 0.9, 0.05, s + 6) * (1 - 0.6 * flood) - 1500 * smooth(0.7, 1.5, m);
-      h = mix(h, -2300 + 200 * noise(d[0] * 3, d[1] * 3, d[2] * 3, s + 8), flood); n1 = mix(exposure(w.age), exposure(3.3 + 0.12 * noise(d[0] * 4, d[1] * 4, d[2] * 4, s + 9)), flood);
-      rel = 1 - flood; T = 250; break;
+      flood = smooth(1.0, 1.5, m); h = 1500 * fbm(d, 1.2, 1, 0.9, 0.05, s + 6) * (1 - 0.6 * flood) - 1500 * smooth(0.7, 1.5, m);
+      h = mix(h, -3500 + 200 * noise(d[0] * 3, d[1] * 3, d[2] * 3, s + 8), flood); n1 = exposure(w.age); aux = exposure(3.3 + 0.12 * noise(d[0] * 4, d[1] * 4, d[2] * 4, s + 9)); sand = -2600 + 180 * noise(d[0] * 2, d[1] * 2, d[2] * 2, s + 11);      // age of the plains, and the height lava filled to
+      rel = 1; T = 250; break;
     }
     case 'ice': {
       const c = noise(d[0] * 3.3, d[1] * 3.3, d[2] * 3.3, s + 1) + 0.6 * noise(d[0] * 9, d[1] * 9, d[2] * 9, s + 2) + 0.35 * noise(d[0] * 27, d[1] * 27, d[2] * 27, s + 3);

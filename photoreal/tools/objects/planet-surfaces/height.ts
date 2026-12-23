@@ -7,13 +7,15 @@ import { type Ground as MapGround, ground } from '../planet-land/sample.ts';
 import { Land } from '../planet-land/land.ts';
 import { Store } from '../planet-land/store.ts';
 import { earthSource } from '../planet-land/sources.ts';
+import { windEast } from './climate.ts';
 import { gullies, lostSlope } from '../planet-land/detail.ts';
+import { lattice } from '../planet-land/rocks.ts';
 import { bedAt, column, fold } from '../planet-land/beds.ts';
 import { F, FIELDS, type World, macro, prepare, relief } from './worlds.ts';
 
 /** Channels of a page texel beside the height. */
-export const C = { slope: 0, a: 1, b: 2, c: 3, d: 4, e: 5, tint: 6, crystal: 7, ice: 8, fresh: 9 } as const;
-export const CHANNELS = 10;
+export const C = { slope: 0, a: 1, b: 2, c: 3, d: 4, e: 5, tint: 6, crystal: 7, ice: 8, fresh: 9, stone: 10 } as const;
+export const CHANNELS = 11;
 /** slope: variance of the slopes left out. Then by world:
  *  earth, ocean: a sea-level temperature, b rain, c river water, d sand, e rock or canopy (0..1, 2 = tree)
  *  mars, moon, rock: a flood or ice cap, b fresh ejecta, c rock, d sand, e exposure of the ground
@@ -56,6 +58,7 @@ function ridges(p: V3, l0: number, a0: number, H: number, texel: number, seed: n
   return s;
 }
 
+const bitten = (n: number) => -Math.max(0, Math.abs(n) - 1.1);
 /** Double ridge across its axis: two crests, a notch between them, a shallow moat outside. t in half widths. */
 const twin = (t: number) => { const a = (t - 0.55) / 0.34, b = t / 0.2, c = (t - 1.75) / 0.45; return Math.exp(-a * a) - 0.4 * Math.exp(-b * b) - 0.1 * Math.exp(-c * c); };
 const RIDGE_AXES: V3[] = Array.from({ length: 9 }, (_, i) => { const r = new Rand(3100 + i * 17); return r.dir(); });
@@ -69,6 +72,22 @@ function dunes(p: V3, wind: V3, l: number, texel: number, seed: number, lee = 0.
   const x = dot(p, wind) / l + bend, t = x - Math.floor(x), L = Math.min(0.4, H * 1.0 / (lee * l));
   const z = t < 1 - L ? smooth(0, 1, t / (1 - L)) * 0.35 + 0.65 * t / (1 - L) : 1 - (t - 1 + L) / L;
   return w * H * amp * (z - 0.48);
+}
+
+/** A sand sea. Crests lie across the wind, bend and break into linked crescents, and are lower where they bulge ahead;
+ *  smaller dunes ride the long side; ripples ride those. Where winds change through the year (`turn`) long symmetric
+ *  ridges take over. Heights near a fifteenth of the spacing; lee faces at the angle of rest. Mean height near 0.
+ *  The phase is taken from longitude and latitude, so crests follow the zonal wind without a break. */
+function sandSea(p: V3, d: V3, R: number, east: number, l: number, turn: number, texel: number, seed: number): number {
+  const lat = Math.asin(clamp(d[2], -1, 1)), lon = Math.atan2(d[1], d[0]); let h = 0;
+  for (let o = 0; o < 4; o++) {
+    const L = [l, l / 6.5, l / 41, 0.13][o]!, on = shown(L * 0.6, texel); if (on <= 0) { lost.v += o === 3 ? 0.004 : 0.02; continue; }
+    const a = R * (0.94 * east * lon * Math.cos(lat) + 0.34 * lat + 0.12 * o * lat), q = 1 / L, b1 = noise(p[0] * q * 0.62, p[1] * q * 0.62, p[2] * q * 0.62, seed + o * 9), b2 = noise(p[0] * q * 0.17, p[1] * q * 0.17, p[2] * q * 0.17, seed + 1 + o * 9), x = a * q + 0.2 * b1 + 0.6 * b2, t = x - Math.floor(x), H = L / (o === 3 ? 22 : 14), lee = Math.min(0.42, H / (0.62 * L)), amp = sat(0.72 - 0.3 * b1 + 0.22 * b2);
+    const up = t / (1 - lee), z = t < 1 - lee ? up * up * (1.9 - 0.9 * up) : 1 - (t - 1 + lee) / lee; let v = Math.max(0, z * (0.3 + 0.7 * amp) - 0.14);
+    if (o === 0 && turn > 0) { const y = R * (0.94 * lat - 0.3 * lon * east) * q * 0.8 + 0.5 * b2 + 0.12 * b1, s = Math.abs((y - Math.floor(y)) * 2 - 1); v = mix(v, Math.max(0, 1.25 * s ** 1.6 * (0.8 + 0.3 * b1) - 0.1), turn); }
+    h += on * H * v * (o === 1 ? 0.42 : o === 2 ? 0.6 : 1);
+  }
+  return h - l / 14 * 0.25;
 }
 
 export class Patch {
@@ -109,22 +128,8 @@ export class Patch {
   /** Rocks, blocks and tree crowns: domes from the lattice, by size octave. */
   stones(c: V3, rad: number, o: Float64Array): void {
     const { w, texel } = this; if (texel > 3 || w.kind === 'ocean') return;
-    // Share of ground covered by stones wider than D: k exp(-(1.79 + 0.152/k) D).
-    const k = { earth: 0.03, mars: 0.09, moon: 0.035, ice: 0.07, lava: 0.05, ocean: 0, rock: 0.16 }[w.kind], q = 1.79 + 0.152 / k;
-    void o;
-    for (let D = 4; D > Math.max(0.014, 2.5 * texel); D /= 2) {
-      const cover = k * (Math.exp(-q * D / 2) - Math.exp(-q * D)) + (w.kind === 'rock' ? 0.012 : 0), S = 3 * D;
-      const mean = cover / (Math.PI / 4 * (0.72 * D) ** 2) * S * S, reach = rad + D;
-      const n = unit(c);
-      for (let z = Math.floor((c[2] - reach) / S); z <= (c[2] + reach) / S; z++) for (let y = Math.floor((c[1] - reach) / S); y <= (c[1] + reach) / S; y++) for (let x = Math.floor((c[0] - reach) / S); x <= (c[0] + reach) / S; x++) {
-        const m = [(x + 0.5) * S, (y + 0.5) * S, (z + 0.5) * S]; if (Math.abs(m[0]! * n[0] + m[1]! * n[1] + m[2]! * n[2] - w.R) > S * 1.4 + rad * rad / w.R) continue;
-        const r = new Rand(hash4(x, y, z, w.seed + 700 + Math.round(D * 8)));
-        for (let i = r.poisson(mean); i > 0; i--) {
-          const p: V3 = [(x + r.u()) * S, (y + r.u()) * S, (z + r.u()) * S], l = len(p), d = D * (0.5 + 0.5 * r.u()), tall = 0.3 + 0.42 * r.u();
-          if (Math.abs(l - w.R) < S / 2) this.bumps.push({ p: scale(p, w.R / l), r: d / 2, h: d * tall, id: r.s });
-        }
-      }
-    }
+    void o; if (w.kind === 'ice' && o[F.aux]! < 0.02) return;
+    for (let D = 4; D > Math.max(0.014, 2.5 * texel); D /= 2) lattice(w.kind, w.R, w.seed, D, c, rad + D, s => this.bumps.push(s));
   }
 
   /** Narrow the lists to what can touch a ball inside the patch. Links are kept if within one valley of the nearest one. */
@@ -148,10 +153,11 @@ export class Patch {
       for (let l = 9e4; l > 700; l /= 3.1, k++) { const u = shown(l, texel) * l * 0.055, f = 1 / l; if (u > 0) { V[0] += u * noise(p[0] * f, p[1] * f, p[2] * f, s + 200 + k); V[1] += u * noise(p[0] * f + 9, p[1] * f, p[2] * f, s + 220 + k); V[2] += u * noise(p[0] * f, p[1] * f + 9, p[2] * f, s + 240 + k); } }
     }
     const g: Ground = { h: 0, n1: m[F.n1]!, fresh: 0, cover: [] };
-    if (this.craters.length) for (const k of this.craters) {
+    const plainAge = w.kind === 'moon' && m[F.flood]! > 0.001 ? m[F.aux]! : 0, hit = (from: number, to: number) => { for (const k of this.craters) { if (k.n1 <= from || k.n1 > to) continue;
       const dx = p[0] - k.c[0], dy = p[1] - k.c[1], dz = p[2] - k.c[2], q = dx * dx + dy * dy + dz * dz;
       if (q < 9 * k.R * k.R) stamp(k, Math.sqrt(q), [dx, dy, dz], texel, g, m[F.n1]!);
-    }
+    } };
+    hit(plainAge, 1e30);
     let stone = 0;
     const valley = (amp: number, top: number, wet: boolean) => {
       const r = riverOf(w), q: V3 = [p[0] + V[0], p[1] + V[1], p[2] + V[2]];
@@ -174,12 +180,12 @@ export class Patch {
         const inp = land.inputs(d);
         if (h > 0) {
           const icy = smooth(2, 25, g.ice), sharp = (1 - 0.85 * sand) * (1 - icy), wet = g.water;
-          h += gullies(p, d, g.g, Math.min(4.5 * g.dx, 260), texel, 1.2, s + 100, sharp * (1 - wet)); lost.v += lostSlope;
+          h += gullies(p, d, g.g, Math.min(4.5 * g.dx, 260), texel, 1.2, s + 100, sharp * (1 - wet) * (1 + 0.9 * inp.arid)); lost.v += lostSlope;
           // beds: hard ones stand out of steep ground
-          const col = column(s), y = h - fold(p, inp.along, inp.strain, s), b = col.beds[bedAt(col, y)]!, soft = 1 - inp.crystal, on = shown(30, texel) * smooth(0.45, 0.8, slope) * soft * (1 - icy); if (on > 0) h += on * 5 * (b.hard - 0.6);
+          const col = column(s), y = h - fold(p, inp.along, inp.strain, s), b = col.beds[bedAt(col, y)]!, soft = 1 - inp.crystal, on = shown(30, texel) * smooth(0.45, 0.8, slope) * soft * (1 - icy); if (on > 0) h += on * 9 * (b.hard - 0.6) * smooth(0, 3, Math.min(b.top - ((y % 3072) + 3072) % 3072, ((y % 3072) + 3072) % 3072 - b.top + b.thick));
           c[C.tint] = b.tint; c[C.crystal] = inp.crystal;
-          h += fbm(p, 22, 0.05 + 1.1 * smooth(0.4, 1.1, slope) * sharp, 0.8, texel, s + 130, 0.01);
-          if (sand > 0) { const wind = unit(cross(d, [0.3, 0.2, 1])); h += sand * (dunes(p, wind, 1700, texel, s + 140) * 1.5 + dunes(p, unit(mad(wind, d, 0.02)), 170, texel, s + 143) + dunes(p, wind, 0.14, texel, s + 146) * 0.6); }
+          h += fbm(p, 22, 0.06 + 1.9 * smooth(0.35, 1.0, slope) * sharp, 0.8, texel, s + 130, 0.01);
+          if (sand > 0) { h += smooth(0.05, 0.6, sand) * 1.25 * sandSea(p, d, w.R, windEast(d[2], 1), 1150, smooth(0.3, 0.9, noise(p[0] / 1.3e5, p[1] / 1.3e5, p[2] / 1.3e5, s + 147)), texel, s + 140); }
           if (icy > 0) h += icy * (ridges(p, 420, 5, 0.8, texel, s + 160, 8) + 0.6 * gullies(p, d, cross(d, g.g), 90, texel, 20, s + 161, 0.35 * smooth(0.05, 0.25, slope)));      // swells, and crevasses across the flow
           c[C.c] = wet; c[C.ice] = icy; c[C.fresh] = g.fresh;
         } else { h += fbm(p, 9000, 40, 0.8, Math.max(texel, 50), s + 100, 100) * smooth(0, -200, h); lost.v = 0; }
@@ -192,16 +198,19 @@ export class Patch {
         if (this.links.length && rel > 0.05) h += 0.55 * valley(rel * 0.16 * (1 - cut) + 0.8 * cut * smooth(1, 0.8, cut), 4, false);
         c[C.c] = 0;
         h += ridges(p, 12000, 260 * Math.max(rel, 0.03), 0.9, texel, s + 100, 40) + fbm(p, 40, 0.5 * (0.35 + rel), 0.8, texel, s + 130, 0.01);
-        if (sand > 0) { const wind = unit(cross(d, [0.2, -0.3, 1])); h += sand * (dunes(p, wind, 520, texel, s + 140) * smooth(0.5, 0.8, sand) + dunes(p, wind, 3.1, texel, s + 143) * 0.7 + dunes(p, wind, 0.13, texel, s + 146) * 0.5); }
+        if (sand > 0) { h += smooth(0.5, 0.8, sand) * sandSea(p, d, w.R, 1, 520, 0, texel, s + 140) + sand * 0.22 * sandSea(p, d, w.R, 1, 3.1, 0, texel, s + 143); }
         if (cap > 0) { const L = 260; h += cap * (L * 0.12 * Math.sin((h + 300 * noise(p[0] / 9e4, p[1] / 9e4, p[2] / 9e4, s + 61)) / L * 6.283)); }
         lost.v += lostCraterSlope(texel, g.n1, w.craters!) * (1 - cap);
         stone = 1 - 0.85 * sand; c[C.a] = cap; c[C.b] = sat(g.fresh); c[C.d] = sand; c[C.e] = g.n1; break;
       }
       case 'moon': case 'rock': {
-        const mare = m[F.flood]!;
-        h += g.h;
-        // buried old ground and wrinkle ridges on the plains; rolling soil everywhere
-        if (mare > 0) h += mare * 130 * smooth(0.5, 0, Math.abs(noise(p[0] / 1.6e5, p[1] / 1.6e5, p[2] / 1.6e5, s + 70)) * 4) * shown(2e4, texel);
+        let mare = 0; h += g.h;
+        if (plainAge > 0) {
+          // lava stood at one level: it fills what lies lower, older craters with it, and leaves their rims as islands
+          const lv = m[F.sand]!, soft = Math.max(12, texel * 0.05); mare = smooth(-soft, soft, lv - h) * smooth(0.02, 0.1, m[F.flood]!); const sunk = 45 * (1 - Math.exp(-Math.max(0, lv - h) / 900)) * mare;     // settled over deep fill
+          h = mix(h, lv - sunk, mare); if (mare > 0) h += mare * 120 * smooth(0.5, 0, Math.abs(noise(p[0] / 1.6e5, p[1] / 1.6e5, p[2] / 1.6e5, s + 70)) * 4) * (1 + 0.4 * noise(p[0] / 9000, p[1] / 9000, p[2] / 9000, s + 72)) * shown(2e4, texel);      // wrinkle ridges
+          g.h = 0; g.fresh *= 1 - mare; g.cover.length = 0; g.n1 = mix(g.n1, plainAge, mare); hit(-1, plainAge); h += g.h;
+        }
         h += fbm(p, w.kind === 'rock' ? 900 : 9000, w.kind === 'rock' ? 14 : mix(60, 7, mare), 0.92, texel, s + 100, 1) + fbm(p, 1, 0.012, 0.75, texel, s + 130, 0.004);
         lost.v += lostCraterSlope(texel, g.n1, w.craters!);
         stone = w.kind === 'rock' ? 1 : 0.25 + 3 * sat(g.fresh); c[C.a] = mare; c[C.b] = sat(g.fresh); c[C.e] = g.n1; break;
@@ -256,6 +265,15 @@ export class Patch {
         const pool = has * smooth(1.03, 0.97, ld);
         const fv = shown(6e4, texel), flow = fv * noise(p[0] / 6e4, p[1] / 6e4, p[2] / 6e4, s + 80), lobe = noise(p[0] / 2100 + flow, p[1] / 2100, p[2] / 2100, s + 81);
         h += (1 - melt) * (ridges(p, 26000, 420 * rel, 0.85, texel, s + 100, 50) + fbm(p, 30, 0.22, 0.8, texel, s + 130, 0.01) + 6 * smooth(0, 0.35, lobe) * shown(700, texel));
+        // cold crust close up: toes that swelled and stopped against each other, split along their tops, with skin dragged into ropes
+        if (melt < 0.99) for (const [S, k] of [[95, 0], [19, 1], [4.2, 2], [1.05, 3]] as const) {
+          const v = shown(S * 0.5, texel) * (1 - melt); if (v <= 0) { lost.v += 0.012; continue; }
+          const j = 0.22 * noise(p[0] / S * 1.7, p[1] / S * 1.7, p[2] / S * 1.7, s + 185 + k); cells(p[0] / S + j, p[1] / S - j, p[2] / S + 0.5 * j, s + 190 + k); const e = Math.min(cell.edge / 0.32, 1), id = cell.id, f1 = cell.f1, high = 0.6 + 0.8 * (id & 255) / 255;
+          h += v * S * [0.014, 0.035, 0.085, 0.1][k]! * high * (Math.sqrt(e * (2 - e)) - 0.7);
+          if (k === 1 || k === 2) { const crack = Math.abs(noise(p[0] / S * 1.3, p[1] / S * 1.3, p[2] / S * 1.3, s + 195 + k)), w2 = 0.035; if ((id >>> 8 & 255) / 255 > 0.45) h -= v * S * 0.05 * smooth(w2 * 1.6, w2 * 0.4, crack) * smooth(0.25, 0.6, e); }
+          if (k >= 2) { const rope = shown(S * 0.07, texel); if (rope > 0 && (id >>> 16 & 255) / 255 > 0.35) { const x = f1 * 13 + 1.4 * noise(p[0] / S * 3, p[1] / S * 3, p[2] / S * 3, s + 199), t = x - Math.floor(x); h += v * rope * S * 0.011 * (Math.sqrt(Math.max(0, 4 * t * (1 - t))) - 0.7) * smooth(0.1, 0.5, e); } }
+        }
+        h += (1 - melt) * (fbm(p, 0.9, 0.022, 0.62, texel, s + 131, 0.004) + 0.03 * bitten(noise(p[0] / 0.55, p[1] / 0.55, p[2] / 0.55, s + 132)) * shown(0.4, texel));
         if (has > 0) { h += has * (1 - melt) * (ld < 1.03 ? 0 : 160 * ld ** -2.2 * smooth(6, 2, ld)); h = mix(h, m[F.h]! - 240, pool); melt = Math.max(melt, pool); }
         // crust in plates of three sizes; walls between plates are where the melt shows
         let gap = 0, old = 0, wsum = 0, mean = 0;
@@ -282,16 +300,16 @@ export class Patch {
         const dx = p[0] - b.p[0], dy = p[1] - b.p[1], dz = p[2] - b.p[2], q = dx * dx + dy * dy + dz * dz, R2 = b.r * 1.75; if (q > R2 * R2) continue;
         if (((b.id >>> 9) & 255) / 255 > stone) continue;
         const f = 1 / b.r, X = dx * f, Y = dy * f, Z = dz * f, r = new Rand(b.id), ax = r.dir(), lng = 0.55 + 0.4 * r.u(), k0 = X * ax[0] + Y * ax[1] + Z * ax[2], wob = shown(b.r * 1.1, texel) * 0.13 * noise(X * 1.6, Y * 1.6, Z * 1.6, b.id), t = Math.sqrt(Math.max(0, q * f * f + (1 / (lng * lng) - 1) * (q * f * f - k0 * k0))) * (1 + wob);
-        if (t < 1.75) bank = Math.max(bank, 0.16 * b.h * smooth(1.75, 0.9, t)); if (t >= 1.02) continue;
+        if (t < 1.75) bank = Math.max(bank, 0.16 * b.h * smooth(1.75, 0.9, t)); if (t >= 1.02) continue; const far = 1 - smooth(3.5, 6.5, 2 * b.r / texel); if (far <= 0) continue;      // nearer, the stone is a solid (planet-land/rocks.ts)
         // smooth least of a dome and four to seven faces
         const K = 11; let e = Math.exp(-K * Math.max(0, 1 - t ** 5) ** 0.45); const faces = 4 + (b.id & 3), worn = 0.7 + 0.25 * r.u();
         for (let i = 0; i < faces; i++) { const v = r.dir(), steep = 0.25 + 1.15 * r.u() ** 1.5; e += Math.exp(-K * (worn + 0.25 * r.u() + steep * (0.22 - (X * v[0] + Y * v[1] + Z * v[2])))); }
         const skin = 0.05 * noise(X * 3.1, Y * 3.1, Z * 3.1, b.id + 1) * shown(b.r * 0.6, texel) + 0.028 * noise(X * 7.3, Y * 7.3, Z * 7.3, b.id + 2) * shown(b.r * 0.27, texel) + 0.014 * noise(X * 17, Y * 17, Z * 17, b.id + 3) * shown(b.r * 0.12, texel);
-        const z = b.h * (Math.max(0, -Math.log(e) / K) + skin * smooth(1.02, 0.8, t)); if (z > top) top = z;
+        const z = far * b.h * (Math.max(0, -Math.log(e) / K) + skin * smooth(1.02, 0.8, t)); if (z > top) top = z;
       }
       const on = shown(0.12, texel * 0.8); if (top > bank || bank > 0) { h += Math.max(top, bank) * on; const i = w.kind === 'earth' ? C.e : C.c; if (w.kind !== 'ice' && w.kind !== 'lava') c[i] = Math.max(c[i]!, smooth(0, 0.012, top - bank) * on); }
     }
-    c[C.slope] = Math.min(lost.v, 0.6); out.h = clamp(h, w.bottom, w.top);
+    c[C.stone] = stone; c[C.slope] = Math.min(lost.v, 0.6); out.h = clamp(h, w.bottom, w.top);
   }
 }
 

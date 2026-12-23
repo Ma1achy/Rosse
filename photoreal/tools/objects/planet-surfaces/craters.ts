@@ -162,9 +162,9 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
     if (cx > 0.02 && t > 0) {
       // terraces: slid blocks, three to five deep, each only part of the way round, treads leaning back
       const u = t + 0.1 * noise(ca * 3.2, sa * 3.2, t * 1.6 + k.ph, I + 5) + 0.045 * noise(ca * 9, sa * 9, t * 3 + k.ph, I + 6), n = 4, v = Math.max(u, 0) * n, i = Math.floor(v), g = v - i, step = (i + (g < 0.6 ? -0.1 * g / 0.6 : -0.1 + 1.1 * smooth(0.6, 1, g))) / n, there = sat(0.75 + 0.5 * noise(ca * 2.5, sa * 2.5, i * 3.7 + k.ph, I + 7));
-      wall = mix(wall, Math.min(step, 1), cx * there * 0.85 * det * smooth(0, 0.12, t) * smooth(1, 0.9, t));
+      wall = mix(wall, Math.min(step, 1), cx * there * (0.85 - 0.6 * big) * det * smooth(0, 0.12, t) * smooth(1, 0.9, t));
     }
-    z = H - D + D * wall;
+    z = H - D + D * wall; if (big > 0 && det > 0 && t > 0) z += D * 0.1 * big * det * smooth(0, 0.2, t) * smooth(1.02, 0.85, t) * (noise(r * ca * 7, r * sa * 7, k.ph, I + 21) + 0.5 * noise(r * ca * 17, r * sa * 17, k.ph, I + 22));      // basin walls: slumped massifs, not neat steps
     if (cx > 0.02) {
       const X = r * ca, Y = r * sa, on = cx * shown(k.R * 0.3, texel);
       // middle: a cluster of blocks heaved up, which opens into a ring in the largest
