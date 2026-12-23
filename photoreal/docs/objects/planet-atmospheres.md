@@ -197,7 +197,7 @@ In transit, refraction stops an Earth twin around a Sun from showing its lowest 
 | orbit to ground | the same, deeper bricks; noise octaves enter as they pass a pixel, each with zero mean in optical depth |
 | inside a cloud | same march; near samples from the finest octaves; visibility 10-100 m |
 
-**Keeping light.** Mean transmittance of a patch is not the transmittance of its mean cover. Store with each coarse page the cover fraction and the mean of log depth, and mix clear and cloudy columns. The disc integral then changes by the stated error, not by a jump. The planet's light is debited from its star's: reflected flux is at most 1e-4 of the star for a hot giant.
+**Keeping light.** Mean transmittance of a patch is not the transmittance of its mean cover. Store with each coarse page the cover fraction and the mean of log depth, and mix clear and cloudy columns. The disc integral then changes by the stated error, not by a jump. Test (sheet `approach`): the Earth-like globe drawn separately at 512, 256, 128, 64 and fewer pixels, each with its own noise cut-off, keeps its total light within 0.5 % (DERIVED). The planet's light is debited from its star's: reflected flux is at most 1e-4 of the star for a hot giant.
 
 ## 9. What we must build
 
