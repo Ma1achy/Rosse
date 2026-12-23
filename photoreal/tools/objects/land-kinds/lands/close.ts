@@ -13,6 +13,6 @@ const ITEMS: Record<string, Item> = {
 };
 export const CLOSE: Record<string, Entry> = {};
 for (const [name, it] of Object.entries(ITEMS)) for (const [tag, el] of [['low', 22], ['high', 58]] as const) CLOSE[`m-${name}-${tag}`] = { make: (): Land => ({
-  sky: { kind: 'air' }, sun: [el, 168], cam: { x: 0, y: 0, up: 0.62, yaw: 90, pitch: -27, fov: 58 }, K: 9, c0: 0.0006, spp: 5, around: [0.25, 0.23, 0.2],
+  sky: { kind: 'air' }, sun: [el, 168], cam: { x: 0, y: 0, up: 0.62, yaw: 90, pitch: -27, fov: 58 }, K: 9, c0: 0.0006, spp: 5, ...(/snow|salt|ice/.test(name) ? { exposure: 0.74 } : {}), around: [0.25, 0.23, 0.2],
   base: (x, y, fp) => (it.lump ?? 0.05) * (1.0 * f2(x, y, 2.3, 1.1, fp, 3, 4) + 2 * smooth(6, 120, Math.hypot(x, y)) * n2(x / 60, y / 60, 4)) + (it.tilt ?? 0) * y * smooth(30, 0, Math.abs(y)), matter: it.m }) };
 void mix; void over; void COL;
