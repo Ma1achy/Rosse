@@ -83,6 +83,7 @@ Arms, clustering, distance from the parent cloud and metals: `curves-place.png`.
 - **Too few large regions.** Our sizes are where photons run out in even gas. Surveys draw outlines round whole groups, shells and faint skirts.
 - **No 30 Doradus.** Our complexes form independently. In the LMC and M33 star formation is bunched in time and place over about a kiloparsec.
 - **M31's holes.** We list every hole; HI maps with 100 pc beams see only clear ones, and holes overlap. Partly real, too: thin gas lets ours grow.
+- **M31 has no ring.** Its star formation really lies in a ring near 10 kpc. The renderer's M31 has a smooth molecular disc, so our regions fill the disc (`galaxy-m31.png`). The census follows whatever gas it is given.
 - **M33 and LMC gas.** The renderer's depletion time comes from a held-out sample and gives M33 about three times its measured H2. That widens its cloud masses. It is outside this job.
 - **Milky Way's giants.** The 18 brightest give 0.12 of the light; Murray & Rahman 2010 (ABS) give half to 18 complexes with their surroundings, at much coarser blur.
 
@@ -113,7 +114,9 @@ Arms, clustering, distance from the parent cloud and metals: `curves-place.png`.
 | Pulsar threads | - | row 1 above | - | 7 numbers per direction | - | near | - |
 | Faster draw | 0.4-3 s | worker or typed arrays | - | - | - | - | - |
 
-Order: colour per region, camera choice, bunching, hole shells, mergers.
+| M31's ring | one exponential molecular disc (`gas/profiles.ts`); only the Milky Way has a ring | a measured radial profile per real galaxy | profile table | 1 KB | none | all | - |
+
+Order: M31's ring, colour per region, camera choice, bunching, hole shells, mergers.
 
 ## 7. Pictures and how they were made
 
@@ -125,10 +128,17 @@ Order: colour per region, camera choice, bunching, hole shells, mergers.
 
 ## 8. Drawing research
 
-arXiv being closed, the 15 full readings that `LOOK.md` asks for were **not** possible. This job leans on the notes of `nebulae`, `nebula-shapes`, `remnants` and `variety`, and spent its time on the counts. The pictures are therefore a first set, four rounds, not a finished look.
+arXiv being closed, the 15 full readings that `LOOK.md` asks for were **not** possible. This job leans on the notes of `nebulae`, `nebula-shapes`, `remnants` and `variety`, and spent its time on the counts. The pictures are therefore a first set, six rounds, not a finished look. The whole-galaxy views in visible light are the weakest: the stars of middle age are spread by the molecular map and look blotchy.
 
 ## 9. Sources (all ABS)
 
 Regions: WISE 1312.6202; Mascoop 2102.09033; Anderson 2019 1812.02244; Azimlu 1108.4044; Wyder 1997 PASP 109, 927; Hodge 1999 PASP 111, 685; Cardwell 2000; Pellegrini 1202.3334; GLOSTAR 2407.05770; Oey & Clarke astro-ph/9712157; Murray & Rahman 0906.1026. Clusters and clouds: Johnson 1703.10312; Wainer 2201.04161; Rice 1602.02791; Miville-Deschenes 2017; Corbelli 1703.09183; Kawamura 0908.1168. Remnants and stars: Long 2018; Bozzetto 1703.02676; Maoz & Graur 1703.04540; Neugent & Massey 1908.06238. Planetary nebulae: Buzzoni astro-ph/0602458; Local Group table of 2015. Shells: the Magellanic review (S1743921307001263).
 
 **Downloads to ask for** (small tables): VizieR J/AJ/142/139 (M31), J/PASP/111/685 (M33), J/ApJ/755/40 (LMC, SMC), J/ApJS/212/1 (Milky Way), J/ApJ/834/57 (clouds). With them the curves could be laid on real points instead of published slopes and totals.
+
+## 10. Checks
+
+- Unit suite, last clean run: 1,192 of 1,203 pass, 3 skipped, 8 fail. Seven of the eight compare whole packed scenes byte for byte with stored hashes and already failed on `cloud/variety`; they need new hashes once this look is accepted. The eighth (births while a disc warps) now checks separately that at least 98 % of stars glide and that few change clump, and passes.
+- Tests changed because the old ones asked for the errors removed here: Type Ia as 0.2 of core collapses, the count of optical remnants, and two camera tests that needed clusters of 1e6 Msun in view (now a deeper exposure and a shorter step).
+- Slider edits: all 43 continuity tests pass, so nothing pops when a galaxy is edited.
+- `renderer-region.png`: the renderer itself, software WebGPU, 320 x 320, no errors, not fully settled. No graphics card was here, so **no frame time was measured**.

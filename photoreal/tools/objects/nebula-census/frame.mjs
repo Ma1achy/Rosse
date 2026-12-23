@@ -15,10 +15,10 @@ try {
   await page.waitForFunction(() => window.__galaxySession);
   await page.evaluate(({ preset, n, near }) => {
     const s = window.__galaxySession; s.setScene({ preset }); s.setInstrument({ obs: { freezeDetectorNoise: true } });
-    if (near) { const [x, y, z, d] = near.split(',').map(Number); s.setCamera({ mode: 'fly', flyPos: [x, y, z + d], flyQuat: [1, 0, 0, 0], fovYDeg: 40, flyVel: [0, 0, 0] }); }
+    if (near) { const [x, y, z, d] = near.split(',').map(Number); s.setCamera({ mode: 'fly', flyPos: [x, y, z + d], flyQuat: [0, 0, 0, 1], fovYDeg: 40, flyVel: [0, 0, 0] }); }
     s.setCamera({ width: n, height: n });
   }, { preset, n, near });
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 24; i++) {
     await page.waitForTimeout(15000);
     const t = await page.evaluate(() => { const x = window.__galaxySession.telemetry(); return x && { dust: x.dustAccumulating, vt: globalThis.__vtReady }; });
     console.log(((Date.now() - t0) / 1000).toFixed(0), 's', JSON.stringify(t)); if (t && !t.dust && t.vt !== false && i > 5) break;

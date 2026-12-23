@@ -74,7 +74,7 @@ int main(int c, char** v) {
   fprintf(stderr, "%zu regions with a front of %zu\n", big.size(), regs.size());
   vector<float> out(size_t(W) * H * 7, 0.f), depth(size_t(W) * H * 9, 0.f);  // depth: optical depth (V) at 8 heights and behind all, for the point lights
   const float KV = 5.3e-22f * 3.086e18f, kr[7] = {.81f, 1.12f, .81f, .79f, .76f, 1.06f, 1.35f}; float rd = head[9], old = head[10] / (2 * 3.14159f * rd * rd * 600) * 0.45f; const float oldc[3] = {1.2f, .95f, .68f}, midc[3] = {.8f, 1, 1.25f};
-  { double h = 0; int nr = head[0], np = head[1]; for (int a = 0; a < nr; a++) for (int b = 0; b < np; b++) h += std::pow(M[(size_t(a) * np + b) * 5], .6) * (a + .5) * std::pow(head[2] * 1000 / nr, 2) * 6.2832 / np; head[13] = .30f * .45f * head[10] / (h * 300); }
+  { double h = 0; int nr = head[0], np = head[1]; for (int a = 0; a < nr; a++) for (int b = 0; b < np; b++) h += std::pow(M[(size_t(a) * np + b) * 5], .6) * (a + .5) * std::pow(head[2] * 1000 / nr, 2) * 6.2832 / np; head[13] = (regs.empty() ? 0.f : .30f) * .45f * head[10] / (h * 300); }
   #pragma omp parallel for schedule(dynamic, 4)
   for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
     double E[7] = {0}; float tau = 0; auto& R = tr[(j / T) * tw + i / T]; auto& Q = tc[(j / T) * tw + i / T]; V3 o = C + ex * ((i + .5f - .5f * W) * px) + ey * ((.5f * H - j - .5f) * px); o = o + ez * (-(o.z - C.z) / ez.z); size_t at = size_t(j) * W + i;
