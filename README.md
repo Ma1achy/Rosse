@@ -25,3 +25,5 @@ Light is linear and spectral (16 wavelengths), then: glare on everything, daylig
 `rounds/` keeps a sheet from each round, with the faults of its time.
 
 **Known faults:** globe clouds torn into even scraps with hard edges; Titan paler than in true-colour spacecraft pictures; fog without billows; glory and second rainbow faint; near ground blurred; stars barely seen in `backlit`; a slight teal tone high in `golden`, which the full spectrum also gives; the brightest cirrus in `dusk2` is blown out.
+
+`linear/`: five scenes as linear sRGB light at half precision, stored as cd/m2 divided by 16 and cut at 1e6 cd/m2 (only the sun's disc is brighter). The rest can be made again with `draw.py`.
