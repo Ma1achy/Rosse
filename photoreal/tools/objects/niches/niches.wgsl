@@ -19,7 +19,8 @@ fn weigh(k: Kind, A: vec4f, B: vec4f, C: vec4f, D: vec4f, tree: f32) -> f32 {
   var f = exp(-0.5 * d2) * sm(k.l.w - 5.0, k.l.w + 0.5, C.x) * sm(k.a.x - 0.14, k.a.x + 0.02, B.y) * (1.0 - sm(k.l.z - 0.2, k.l.z + 1.8, B.z)) * (1.0 - sm(k.a.w - 0.4, k.a.w + 0.9, B.w));
   f *= (1.0 - 0.985 * (1.0 - k.a.y) * sm(0.05, 0.6, C.y)) * (1.0 - 0.97 * (1.0 - k.a.z) * sm(0.1, 0.7, C.z)) * (1.0 - 0.85 * (1.0 - k.b.x) * sm(0.45, 1.15, C.w)) * (1.0 - 0.9 * (1.0 - k.b.y) * sat(D.x * 4.0));
   f *= mix(sm(0.0, k.c.x, D.y), mix(k.c.z, 1.0, D.w), k.c.y); let s = (D.z - k.b.z) / 0.42; let v = f * k.b.w * (0.12 + 0.88 * exp(-0.5 * s * s)); if (v <= 0.0) { return 0.0; }
-  let over = select(1.0, pow(k.c.w / (k.c.w + 5.0), 1.6 * tree), page.tall > 0.5); return pow(v, 1.7) * over;
+  let chill = select(1.0, 1.0 - sm(7.0, 13.0, C.x), page.tall > 0.5 && k.l.w <= -7.0); // trees of cold winters need one
+  let over = select(1.0, pow(k.c.w / (k.c.w + 5.0), 1.6 * tree), page.tall > 0.5); return pow(v * chill, 1.7) * over;
 }
 fn hash(p: vec3u) -> f32 { var v = p * 1664525u + 1013904223u; v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y; v ^= v >> vec3u(16u); v.x += v.y * v.z; return f32(v.x >> 8u) / 16777216.0; }
 fn field(p: vec2f, s: u32) -> f32 { let i = floor(p); let f = p - i; let u = f * f * (3.0 - 2.0 * f); let q = vec2u(vec2i(i) + vec2i(1 << 20)); let a = mix(hash(vec3u(q, s)), hash(vec3u(q + vec2u(1u, 0u), s)), u.x); let b = mix(hash(vec3u(q + vec2u(0u, 1u), s)), hash(vec3u(q + vec2u(1u, 1u), s)), u.x); return mix(a, b, u.y) * 2.0 - 1.0; }

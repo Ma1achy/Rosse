@@ -12,6 +12,8 @@ fn fits(k: &Kind, p: &Place, lf: f32) -> f32 {
     let sq = |x: f32, w: Want, z: f32| { let d = (x - w.b) / (w.t * z); d * d }; let d2 = sq(p.t, k.t, 1.0) + sq(p.f, k.f, 1.0) + sq(p.r, k.r, 1.0) + sq(p.n, k.n, 1.0) + sq(lf, k.l, if lf > k.l.b { 1.15 + 1.1 * smooth(0.55, 0.9, p.hum) } else { 1.0 }); if d2 > 26.0 || p.s > k.salt + 1.8 || p.cold < k.cold - 5.0 || p.hum < k.hum - 0.14 || p.snow > k.snow + 0.9 { return 0.0 } let mut f = exp(-0.5 * d2);
     f *= smooth(k.cold - 5.0, k.cold + 0.5, p.cold) * smooth(k.hum - 0.14, k.hum + 0.02, p.hum) * smooth(k.salt + 1.8, k.salt - 0.2, p.s) * smooth(k.snow + 0.9, k.snow - 0.4, p.snow);
     f *= (1.0 - 0.985 * (1.0 - k.met) * smooth(0.05, 0.6, p.metal)) * (1.0 - 0.97 * (1.0 - k.gyp) * smooth(0.1, 0.7, p.gyps)) * (1.0 - 0.85 * (1.0 - k.wind) * smooth(0.45, 1.15, p.wind)) * (1.0 - 0.9 * (1.0 - k.fire) * sat(p.fire * 4.0).max(if k.layer == Layer::Herb { smooth(0.6, 0.9, p.graze) } else { 0.0 })); // what sprouts again from the ground after fire does so after grazing
+    // trees of cold winters need one: buds that had no months of chill open late or not at all (known; the figures 7 to 13 C are OURS)
+    if k.layer == Layer::Tree && k.cold <= -7.0 { f *= smooth(13.0, 7.0, p.cold) }
     // ground from below hotter than some 45 C kills roots
     if p.heat > 0.0 { f *= smooth(46.0, 30.0, p.heat) } // and scalds lichens; what lives in it has rows of its own
     f * match k.on { On::Soil => smooth(0.0, 0.10 + 0.035 * k.h.min(14.0), p.soil), On::Rock => mix(if k.layer == Layer::Herb || k.layer == Layer::Shrub { 0.30 } else { 0.55 }, 1.0, p.rock), On::Water => smooth(8.6, 9.8, p.f) * smooth(2.4, 1.2, p.pond), On::Wood => sat(1.3 * p.stage - 0.2), _ => 1.0 }

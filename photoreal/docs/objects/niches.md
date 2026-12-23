@@ -7,7 +7,7 @@
 ## 1. In short
 
 - No place owns a list of plants any more. `places.ts` and `scenes.ts` in living-ground state conditions and ask; the two plant tables in planet-climate's `kinds` command are gone too.
-- **A place** is one record of some 35 numbers (`place.rs`). **A kind** is one row of numbers (`kinds.tsv`, 227 rows: every plant of plant-kinds and 44 new ones). **Growing** is one rule (`rule.rs`): how well each kind fits, how strong it is, who gets the light.
+- **A place** is one record of some 35 numbers (`place.rs`). **A kind** is one row of numbers (`kinds.tsv`, 228 rows: every plant of plant-kinds and 47 new ones). **Growing** is one rule (`rule.rs`): how well each kind fits, how strong it is, who gets the light.
 - Totals are `cover()`'s. On old, ordinary ground they are equal to within 1.2 % of the ground (tested); where rock, age, light, heat, snow or grazing forbid what the climate allows, stated laws take from the total and the layer below gets the room.
 - Small climates come from the height map alone (`shape.rs`): sun by slope and season with shadows, sky seen, cold air, water, snow drift, shelter. The same code runs from 24 m a cell to 4.5 cm.
 - **Twenty odd corners come out unasked** (section 6), each held by a test that looks for the plants where the cause is and for their absence where it is not.
@@ -63,14 +63,14 @@ Sites that refused: cs.purdue.edu, ecoevorxiv.org, biodiversitylibrary.org; afte
 | Water from above | run-off x upslope area over slope (TOPMODEL's idea) | carrying power 2 600 m2/yr OURS |
 | Standing water | fills a hollow until the air takes what the catchment sends | same law as planet-climate's lakes |
 | Water figure | 12 x (share of the want met, surplus, ground water, damp air) | OURS, set on 13 climates |
-| Soil depth | `cover()`'s depth x rock, never more than rock can have rotted since it was bare (77 m a million years); bare smooth rock 8 times slower; fines and cracks gather some | 77 from Heimsath as in planet-climate; factor 8 OURS |
+| Soil depth | `cover()`'s depth x rock, never more than rock can have rotted since it was bare (77 m a million years); bare smooth rock 25 times slower and grit stays on it some 1 500 years; fines and cracks gather some | 77 from Heimsath as in planet-climate; 25 and 1 500 OURS |
 | Reaction | rock (from its minerals), less what rain washes out, plus lime left in dry soil and brought by limy water, less needle litter; peat goes to pH 3.7 | shape PRIOR, sizes OURS |
 | Food | rock's decay rate, silt, litter; a fifth of it on new rock (no nitrogen yet); a tenth on peat | OURS |
 | Salt | what stays where only the air takes water away; dry closed hollows, salt rock, sea spray over 60 m | OURS |
 | Metals, gypsum | from the rock's minerals | OURS |
 | Air humidity | climate, then walls that shut out sky beside wet ground, wood, spray, fog | OURS |
 | Wind | climate's gusts by shelter; broken by plants near by | OURS |
-| Snow | degree days, with drift by shelter | melt as planet-climate |
+| Snow | degree days, with drift by shelter; drifts outlast level snow | melt as planet-climate |
 | Fog | caught where wind drives it into a slope, more by wood than by herbs | OURS within the nets' range |
 | Heat from below | hot water spreads over its pool, brims, runs down and cools by the area crossed, 60 W/m2/K | PRIOR 40 to 100 |
 | Time | years bare, scaled by growth, give a place in succession 0 to 1 | OURS |
@@ -82,7 +82,7 @@ Rocks (`rock.rs`) are shares of calcite, gypsum, halite and serpentine with a de
 One row: layer, what it roots in; best value and tolerance for warmth, light, water, reaction, food; the most salt, cold, metal, gypsum, snow, wind and fire it bears; the least damp it needs; place in succession; strength; height, width, clump, life span; warmth of ground for hot places; the shape that draws it.
 
 - **97 rows marked E** carry light, water, reaction and food after Ellenberg's table **typed from memory**. They have not been checked against the table; do that first when it can be opened.
-- 118 rows P: field-guide knowledge from memory. 4 rows O (litter and seedlings): ours. 8 rows I: invented life.
+- 119 rows P: field-guide knowledge from memory. 4 rows O (litter and seedlings): ours. 8 rows I: invented life.
 - **Bearing a poison costs.** Strength = C x (1 - .42 metal) (1 - .30 gypsum) (1 - .52 salt^1.3). So serpentine and salt plants lose on ordinary ground, as they do in nature. The direction is known, the sizes are OURS.
 
 ## 5. The rule
@@ -97,10 +97,105 @@ One row: layer, what it roots in; best value and tolerance for warmth, light, wa
 8. **A plant reads the ground at its own size.** Trees and shrubs on a fine map take their share from the coarser one; a tree does not live by one crack.
 9. **Coarse.** `coarse()` asks the same rule at twelve typical squares inside the footprint. Hills of 4 m squares against one answer for all: trees .907 and .944, herbs .047 and .023, tree kinds differ by .070 of the ground in all. Lakes must be told apart: the coarse question does not know them.
 
-@@CORNERS@@
+## 6. Odd corners, and which rule makes each
+
+None is placed. Each made-up land in `lands.rs` gives climate, heights, rock, age and where water or heat comes out; it names no plant. The numbers are from `src/tests.rs` (COUNTED).
+
+| Corner | What makes it | Counted |
+|---|---|---|
+| Ferns in lime pavement | a crack holds soil, damp and shade; the scraped top holds grit for only 1 500 years | ferns .158 of the ground in cracks, .029 on top |
+| Serpentine barren | metal thins every layer by law; kinds that bear it are weak elsewhere | wood .01 on it, .33 beside; its own kinds .90 against .03 |
+| Salt pan rings | salt stays where only the air takes water; each kind has a most-salt | crust at 7.5 of 9; samphire and saltgrass thickest at 3, saltbush at 2, joshua tree at 0 |
+| Hanging garden | water leaves the rock at a tight bed; wet rock counts as a ledge | green .38 at the seep, .10 away; ferns .65 of it |
+| Two sides of a gorge | sun path, sky seen, damp walls | shaded: water 5.7; sunny: 3.2 |
+| Sinkhole wood | shelter, near water and washed-in soil on the floor; dry thin soil above | wood .69 on the floor, .19 on the plateau |
+| Fog oasis | fog caught where wind meets the slope, between two heights | green .00 below, .45 in it, .00 above |
+| Rock pools on a dome | rain beats what a sealed hollow loses in the wet season; bare rock keeps no soil | pools found; herbs .12 on rock, .89 in grit |
+| Cushions on a crest | wind takes tall kinds; snow blown off leaves frost | .34 on the crest, .00 in the hollow |
+| Snow beds, red snow | drift by shelter; melt by degree days; an alga that wants old wet snow | snow-bed kinds .37 where snow lies over 9 months, .14 under 7.5 |
+| Tree islands | wind, snow and a short season switch on the neighbour rule | 3 % of the slope in islands, 74 % open |
+| Hot-spring bands | water cools by area crossed; each mat has a best warmth | mats at 69, 57, 45 and 33 C; none above 75 |
+| Cave mouth | the seen sky shrinks with depth | herbs .17, .17, .00 inward; moss .32, .59, .66 |
+| Fairy rings | 22 cm outward a year, never back | all 19 ring mushrooms on a front |
+| Bog pools | sour wet peat switches on the neighbour rule; moss lifts what it covers | pools .40; heath .99 on hummocks, bog moss 1.00 in the wet |
+| Tufa garden | limy water at the surface sets reaction to 8.1 | lime moss .12 in the flow, .00 beside |
+| Varnish and lichen | stone out of the sun stays wet longer after dew | varnish .50 in sun, .09 in shade; lichen .06 and .09 |
+| Plants on branches | damp air, bark, old wood | bark hidden .87 in cloud wood, .00 in a dry one |
+| Lava to old wood | years bare, faster on broken ground and in warmth | crusts first; wood 0, 0, .70, .95 at about 5, 60, 450, 10 000 years |
+| Mown or grazed turf | teeth keep wood out and favour what sprouts from the ground | closed turf, trees 1 % |
+
+**Rules found missing because a corner did not come out:** water balance for lakes (pools brimmed in deserts); grit washing off bare rock (domes were green); a wet season filling pools; dew lasting on shaded stone (varnish and lichen did not part); drifts outlasting level snow; peat filling shallow water; turf closing under grazing; heat killing lichens, not only roots; no light-fed life above 75 C. Some showed as failing tests, some in pictures.
 
 ## 7. Other worlds
 
 The same code reads star, gravity, air and liquid from the record. The rows were measured under one sun. Outside 5 000 to 6 600 K, 0.75 to 1.3 g, or without water, **nothing grows unless `imaginedLife` is on; it is off by default** (tested). With it on, trees come only from rows marked I and from `invent.ts`; small plants also from the known rows. Tall kinds lose under strong gravity, squat ones under weak. On planet-climate's globe: `--niches 1 --imagined 1`.
 
-@@REST@@
+## 8. Checks
+
+`cargo test --release` (35 tests, about 4 minutes on 4 threads), `node tests/shader.mjs`.
+
+| Check | Result (COUNTED) |
+|---|---|
+| Right plants in 13 climates | leading kinds as expected in each; the list is in the test |
+| Totals against `cover()` on old ordinary ground | within .012 |
+| Shares of land, generated Earth-like world | see below |
+| Kinds in 400 m2 | open lime land 43, oak wood 36, tundra 12, desert 0. Published plots of that size mostly hold 10 to 60 (PRIOR). **We have too few in rich places:** the table has 228 rows for a planet |
+| North and south faces, 38 degrees north | water 3.7 against 1.5, trees .27 against .00; the same figures swapped at 38 south |
+| Lime plants on sour rock | none among the leaders; sour plants the other way round likewise |
+| Only the rock changed | 51 to 93 % of the plant cover changes hands between rock pairs |
+| No edges between classes | walk from taiga to tropics in 400 steps: largest change in any kind's share .057 |
+| Same seed, same place | equal to the bit, whatever the number of threads |
+| No made-up life by default | nothing grows under a red sun until `imaginedLife` is on |
+| Pattern keeps the mean | .300 before and after |
+
+@@SHARES@@
+
+## 9. Cost
+
+**Processor, one thread** (COUNTED here): asking for one place 8 us, one full answer with clumps 35 to 55 us. A 512 x 512 page with three passes: 262 144 x 3 x about 60 us = 47 s of one core, 12 s on four. A page is made once and kept. Shape maps (horizons, sun, flood, cold air) are a tenth of that.
+
+**What the engine should do instead.** Totals, light, water, soil on the processor or in slow compute, once a page; the choice of kinds in `niches.wgsl`.
+
+| Item, 3024 x 1890 | Count |
+|---|---|
+| Pages alive (4 nested sizes, 512 x 512) | 4 of place, 1 to 2 redone a second when walking |
+| One page through `niches.wgsl` | 262 144 texels x (5 texture reads + 7 vec4 reads and 2 noise a kind x 12 to 30 kinds on the page) = 1.3 M texture reads, 22 to 55 M buffer reads, no steps |
+| Memory | five rgba16f maps a page = 10.5 MB; four kinds and shares packed in 8 bytes = 2 MB; 4 pages: 50 MB. The table: 228 x 112 bytes = 26 kB |
+| At drawing time | 2 reads a pixel for the ground (who, how much): 11.4 M reads a frame. The rule itself never runs a pixel |
+| Plants placed | our pictures hold 500 to 78 000 ground plants and up to some 5 000 trees near the eye; one candidate per lattice cell, 8 bytes each: under 1 MB |
+| Processor a frame | none; page work in the background |
+
+**One error knob:** the plant size, in pixels, below which a kind is drawn as colour in the ground instead of as itself. Lattice spacing, reach and page size follow from it. The switch keeps the mean because both take the same share.
+
+No GPU timing was made. The shader was run in software only, for right answers.
+
+## 10. What the engine takes over
+
+| Stays as it is | Build new | Leave behind |
+|---|---|---|
+| `kinds.tsv`, `rock.rs`, the laws in `place.rs`, `rule.rs`, `niches.wgsl` | place maps as pages of the planet's cube grid; horizons from the coarser page; background queue | our path tracer, 0.1 m height sheets for cliffs, `lands.rs` |
+
+Order: (1) totals and place maps for coarse pages, colour only; (2) `niches.wgsl` for the tree layer and instances; (3) herbs and coats near the eye; (4) pattern and rings; (5) other worlds.
+
+Knobs: `imaginedLife` (off), the error knob, `pool` (which kinds ever arrived in a province), grazing, seed.
+
+## 11. Rounds
+
+@@ROUNDS@@
+
+## 12. What still gives it away
+
+@@FAULTS@@
+
+## 13. To be fetched by someone with access
+
+- **Hosts to allow:** cs.purdue.edu, ecoevorxiv.org, www.biodiversitylibrary.org.
+- **Tables to check rows against (do not commit):** Ellenberg-type values for Europe (zenodo.org/records/7538305); sPlot plot counts for kinds per area.
+- **Photographs to judge against:** lime pavement, serpentine edge, tufa spring, lava of known age, one tree line, one salt pan.
+
+## 14. Corrections made on the way
+
+- The place lists in living-ground and the two plant tables in planet-climate are gone; planet-climate's `clip.rs` lost `Site::read` to `planet.rs` so that both tools share it.
+- Desert had trees because a fixed share of young trees was added everywhere. Now it follows the wood that is there.
+- Salt sat in every small hollow of rock. It needs loose ground, depth and dry air.
+- Hot pools ran dry where their spill was thin; still water now stays.
