@@ -5,6 +5,7 @@ import { Cliffs } from './scarps.ts';
 import { SaltPan, Yardangs } from './wear.ts';
 import { IceGround } from './ice.ts';
 import { Slide } from './slide.ts';
+import { Crust } from './crust.ts';
 import { SandSea } from './dunes.ts';
 export interface Site { world: Kind; ground: () => Ground; cam: Cam | ((g: Ground) => Cam); note: string; exposure?: number; pct?: number }
 const memo = new Map<string, Ground>(); const once = (k: string, f: () => Ground) => () => { let g = memo.get(k); if (!g) memo.set(k, g = f()); return g; };
@@ -19,7 +20,10 @@ export function facing(g: Ground, w: { x: number; y: number; r: number }, from: 
 const para = once('para', () => new SandSea({ regime: 'parabolic', ...gold, floor: [['soil', 1]], green: [['dryGrass', 1], ['forest', 0.35]] }));
 const canyon = once('canyon', () => new Cliffs({ seed: 21, age: 20, relief: 620, column: 3, area: 2.4e6, dx: 10 })), mesas = once('mesas', () => new Cliffs({ seed: 21, age: 330, relief: 300, column: 5, area: 5e5, dx: 8 })), buttes = once('buttes', () => new Cliffs({ seed: 21, age: 560, relief: 260, column: 10, area: 5e5, dx: 8, plant: 0.35 }));
 const yard = once('yard', () => new Yardangs({ H: 45, W: 150, seed: 4, age: 0.35 })), salt = once('salt', () => new SaltPan({ seed: 6 })), chaos = once('chaos', () => new IceGround({ seed: 12, chaos: 1 })), slideE = once('slideE', () => new Slide({ seed: 8, n: 384, dx: 8, H: 420, g: 9.81, mu: 0.2, world: 'earth' })), slideM = once('slideM', () => new Slide({ seed: 15, n: 384, dx: 120, H: 6000, g: 3.71, mu: 0.12, world: 'mars' }));
+const riftG = once('rift', () => new Crust({ kind: 'rift', seed: 5, time: 14, column: 10 })), foldG = once('folds', () => new Crust({ kind: 'folds', seed: 9, time: 60, column: 5 }));
 export const SITES: Record<string, Site> = {
+  'rift-air': { world: 'earth', ground: riftG, cam: { x: 20500, y: 7000, up: 2300, az: -42, el: -10, fov: 55, sunAz: 100, sunEl: 21 }, note: '' },
+  'folds-air': { world: 'earth', ground: foldG, cam: { x: 19000, y: 4500, up: 5200, az: 14, el: -23, fov: 50, sunAz: 282, sunEl: 19 }, note: '' },
   'yardangs-air': { world: 'earth', ground: yard, cam: { x: 1500, y: 900, up: 210, az: 52, el: -13, fov: 50, sunAz: 330, sunEl: 21 }, note: '' },
   'yardangs-ground': { world: 'earth', ground: yard, cam: g => facing(g, { x: 1500, y: 900, r: 500 }, 285, 420, 5, { fov: 58, sunAz: 200, sunEl: 27, el: 3 }), note: '' },
   'salt-ground': { world: 'earth', ground: salt, cam: { x: 200, y: 100, up: 1.6, az: 8, el: -9, fov: 58, sunAz: 292, sunEl: 11 }, note: '' },
