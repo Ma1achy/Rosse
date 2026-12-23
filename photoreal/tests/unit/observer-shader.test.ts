@@ -138,4 +138,13 @@ describe('a hole with spin, traced', () => {
     both.forEach((b, i) => { if (b.flux > 1e-3) expect(angle(back[i]!.dir, stars[i >> 1]!)).toBeLessThan(3e-3); });
     expect(both.filter((b, i) => i % 2 === 0 && b.flux > 0)).toHaveLength(stars.length);
   });
+  // Every first image is found. Of the second ones, about 1% as bright, some next to the winding edge of the dark are not.
+  it.each([[12, 0.95, 0.9], [60, 0.9, 0.95]])('keeps the images of an even sky from %i masses, spin %f', (D, spin, faint) => {
+    const f = spinning(D, spin), n = 150, stars = Array.from({ length: n }, (_, i) => { const z = 1 - (2 * i + 1) / n, q = Math.sqrt(1 - z * z); return [q * Math.cos(i * 2.399963), q * Math.sin(i * 2.399963), z]; });
+    const both = trace('image', f, stars.flatMap(s => [[...s, 0], [...s, 1]])), found = [0, 1].map(k => both.filter((b, i) => i % 2 === k && b.flux > 0).length / n);
+    expect(found[0]).toBeGreaterThan(0.99);
+    expect(found[1]).toBeGreaterThan(faint);
+    // The two images of a star are not one image found twice.
+    for (let i = 0; i < n; i++) if (both[2 * i]!.flux > 0 && both[2 * i + 1]!.flux > 0) expect(angle(both[2 * i]!.dir, both[2 * i + 1]!.dir)).toBeGreaterThan(1e-3);
+  }, 60000);
 });

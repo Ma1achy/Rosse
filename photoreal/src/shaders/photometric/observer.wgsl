@@ -227,26 +227,49 @@ fn ob_trace(d: vec3f) -> vec4f {
   }
   return vec4f(0.0);
 }
-// A star's image: from the round hole's, closed in on the traced map (Newton, slopes from two rays beside).
+// A star's image: from the round hole's, closed in on the traced map by Newton's rule, slopes from two rays beside. Spin
+// can drag an image a good part of the ring's width, so steps may be long; one that lands in the dark is halved.
 fn ob_image_spin(s: vec3f, first: ObImage) -> ObImage {
   let s1 = normalize(cross(s, select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(s.z) > 0.9))); let s2 = cross(s, s1);
-  var d = first.dir; var flux = 0.0; var E = 1.0; var off = 1.0;
-  let reach = clamp(length(vec2f(0.02 * first.flux, 0.004)), 0.0005, 0.05);
-  for (var i = 0; i < 6; i++) {
+  let x = max(acos(clamp(dot(first.dir, ob.hole.xyz), -1.0, 1.0)), 1e-5);
+  let reach = 0.3 * x;
+  let h = clamp(0.02 * (x - 0.98 * ob.hole.w), 0.0008 * x, 0.004);
+  // To first order spin only slides the whole round picture sideways, by 2 a / r along (spin x line of sight).
+  let slid = first.dir - 2.0 * ob.spin[4].w * ob.spin[4].x * cross(vec3f(ob.spin[6].z, ob.spin[7].z, ob.spin[8].z), ob.hole.xyz);
+  // A faint image sits close to the dark, where the sky winds up: start a little outside, where the map is gentle.
+  let side = first.dir - dot(first.dir, ob.hole.xyz) * ob.hole.xyz;
+  var d = normalize(slid + select(0.0, 0.12 * x, first.flux < 0.3) * normalize(side)); var good = d; var move = vec3f(0.0); var lit = false;
+  var off = 9.0; var flux = 0.0; var E = 1.0; var best = good;
+  for (var i = 0; i < 28; i++) {
+    let p = ob_trace(d);
+    if (p.w <= 0.0) {
+      // Too far in: half the way back, or, if the first guess itself is dark, outwards from the hole.
+      if (lit) { move *= 0.5; d = normalize(good + move); } else { d = normalize(d + 0.05 * x * normalize(d - dot(d, ob.hole.xyz) * ob.hole.xyz)); }
+      continue;
+    }
+    // How far the light seen here is from the star, as an angle and a direction round the star.
+    let c = clamp(dot(p.xyz, s), -1.0, 1.0); let t = vec2f(dot(p.xyz, s1), dot(p.xyz, s2)); let l = max(length(t), 1e-12);
+    let now = atan2(l, c); let r = t * (now / l);
+    if (lit && now > 1.5 * off) { move *= 0.5; d = normalize(good + move); continue; }
+    lit = true; good = d; E = p.w;
     let e1 = normalize(cross(d, select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(d.z) > 0.9))); let e2 = cross(d, e1);
-    let h = 0.02 * reach;
-    let p = ob_trace(d); let a = ob_trace(normalize(d + h * e1)); let b = ob_trace(normalize(d + h * e2));
-    if (min(p.w, min(a.w, b.w)) <= 0.0) { return ObImage(vec3f(0.0), 0.0, 1.0); }
-    E = p.w;
-    let r = vec2f(dot(p.xyz, s1), dot(p.xyz, s2));
-    let ja = vec2f(dot(a.xyz - p.xyz, s1), dot(a.xyz - p.xyz, s2)) / h; let jb = vec2f(dot(b.xyz - p.xyz, s1), dot(b.xyz - p.xyz, s2)) / h;
+    let a = ob_trace(normalize(d + h * e1)); let b = ob_trace(normalize(d + h * e2));
+    if (min(a.w, b.w) <= 0.0) { d = normalize(d + 2.0 * h * normalize(d - dot(d, ob.hole.xyz) * ob.hole.xyz)); off = 9.0; continue; }
+    let u = a.xyz - p.xyz; let v = b.xyz - p.xyz;
+    let m1 = select(s1, (t.x * s1 + t.y * s2) / l, now > 0.3); let axis = p.xyz;
+    // Slopes in the plane at the light's own direction, turned to the frame of r.
+    let q1 = normalize(s1 - dot(s1, axis) * axis); let q2 = cross(axis, q1);
+    let ja = vec2f(dot(u, q1), dot(u, q2)) / h; let jb = vec2f(dot(v, q1), dot(v, q2)) / h;
+    let to = normalize(s - c * axis + 1e-12 * m1); let w = -now * vec2f(dot(to, q1), dot(to, q2));   // the star, seen from the light's direction
     let det = ja.x * jb.y - ja.y * jb.x;
-    flux = 1.0 / max(abs(det), 1e-5);
-    off = select(length(r), 2.0, dot(p.xyz, s) < 0.0);
-    var step = -vec2f(r.x * jb.y - r.y * jb.x, ja.x * r.y - ja.y * r.x) / select(det, 1e-6, abs(det) < 1e-6);
+    off = now; flux = 1.0 / max(abs(det), 1e-5); best = d;
+    if (now < 2e-5) { break; }
+    var step = -vec2f(w.x * jb.y - w.y * jb.x, ja.x * w.y - ja.y * w.x) / select(det, select(-1e-4, 1e-4, det >= 0.0), abs(det) < 1e-4);
     step *= min(1.0, reach / max(length(step), 1e-12));
-    if (i < 5) { d = normalize(d + step.x * e1 + step.y * e2); }
+    move = step.x * e1 + step.y * e2;
+    d = normalize(d + move);
   }
-  if (off > 2e-3) { return ObImage(vec3f(0.0), 0.0, 1.0); }
-  return ObImage(d, flux, (ob.true_e.w + dot(ob.true_e.xyz, d)) / E);
+  // An image that ended on the other side of the (slid) hole is the star's other image, already drawn.
+  if (off > 1e-3 || dot(best - normalize(slid - first.dir + ob.hole.xyz), side) < 0.0) { return ObImage(vec3f(0.0), 0.0, 1.0); }
+  return ObImage(best, flux, (ob.true_e.w + dot(ob.true_e.xyz, best)) / E);
 }
