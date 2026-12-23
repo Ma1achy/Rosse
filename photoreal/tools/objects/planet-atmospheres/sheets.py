@@ -41,11 +41,11 @@ def jupiter_bands():
 
 def family():
     """Solved from gas, haze and ground alone; no pattern."""
-    px = 380; names = [('venus', .7233), ('mars', 1.524), ('titan', 9.55), ('saturn', 9.58), ('uranus', 19.2), ('neptune', 30.1), ('jupiter', 5.203), ('hot_jupiter', None)]; tiles = []; u, v = G.grid(px * 3, 1.1); s = G.star_dir(42, 12)
+    px = 380; names = [('venus', .7233), ('mars', 1.524), ('titan', 9.55), ('saturn', 9.58), ('uranus', 19.2), ('neptune', 30.1), ('jupiter', 5.203), ('hot_jupiter', None)]; tiles = []; u, v = G.grid(px * 2, 1.1); s = G.star_dir(42, 12)
     for n, d in names:
-        w = worlds.ALL[n](); L = np.zeros((px * 3, px * 3, len(LAM)))
+        w = worlds.ALL[n](); L = np.zeros((px * 2, px * 2, len(LAM)))
         for k, lam in enumerate(LAM): sky = G.Saved(f'fam-{n}', worlds.ALL[n], lam); o = np.stack([u * sky.r[0], v * sky.r[0], np.full(u.shape, 3 * sky.r[-1])], -1).reshape(-1, 3); near = (u * u + v * v).ravel() < (sky.r[-1] / sky.r[0])**2; J = np.zeros(u.size); J[near] = sky.radiance(o[near], np.array([0, 0, -1.]), s)[0]; L[..., k] = J.reshape(u.shape)
-        E = w.irradiance(LAM); X = L.reshape(px, 3, px, 3, -1).mean((1, 3)); tiles.append(G.develop(X, exposure=1.15 * np.pi / to_xyz(E)[1], balance=n != 'hot_jupiter'))
+        E = w.irradiance(LAM); X = L.reshape(px, 2, px, 2, -1).mean((1, 3)); tiles.append(G.develop(X, exposure=1.15 * np.pi / to_xyz(E)[1], balance=n != 'hot_jupiter'))
     s = np.concatenate([np.concatenate(tiles[:4], 1), np.concatenate(tiles[4:], 1)], 0); write('family', s, [(10 + px * (i % 4), 8 + px * (i // 4), n[0].replace('_', ' ')) for i, n in enumerate(names)], 20)
 
 def _panorama(w, key, el, W=1600, H=300, fov=150., eye=2., pitch=20., lams=LAM):

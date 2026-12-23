@@ -148,5 +148,5 @@ def neptune():
                  [Particles('haze', .22, with_gas(1.3, .02), table=ICE_HAZE), Particles('cloud', 2.0, with_gas(3.3, 1.5), table=ICE_HAZE)], methane_top=1e-3, ground=[[.38, .25], [.5, .3], [.7, .3]], star=(5772., 1., 30.1))
 def hot_jupiter(clouds=True):
     P = [Particles('silicate haze', .5, with_gas(.1, 1e-5), (.06, .3, 1.65, 1e-4)), Particles('silicate cloud', 4., with_gas(.2, .01), (.6, .3, 1.65, 1e-4))] if clouds else []
-    return World('Hot Jupiter', 7.9e7, 21.4, 1e6, H2HE, [[1e6, 1900], [1e5, 1500], [1e4, 1250], [1e2, 1000], [1., 950], [.01, 1500]], 9e6, P, alkali=2e-6, ground=[[.5, 0.]], star=(5050., .78, .0313))
+    return World('Hot Jupiter', 7.9e7, 21.4, 1e6, H2HE, [[1e6, 1900], [1e5, 1500], [1e4, 1250], [1e2, 1000], [1., 950], [.01, 1500]], 3.6e6, P, alkali=2e-6, ground=[[.5, 0.]], star=(5050., .78, .0313))
 ALL = dict(earth=earth, mars=mars, venus=venus, titan=titan, jupiter=jupiter, saturn=saturn, uranus=uranus, neptune=neptune, hot_jupiter=hot_jupiter)
