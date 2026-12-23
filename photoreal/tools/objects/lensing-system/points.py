@@ -95,7 +95,7 @@ def refine(eye, B, p, w, h, L, T, opt, X, e1, e2, px, py, rad, out, n):
         k = min(1.0, 6.0 / l) if l > 0 else 1.0
         px += ux * k; py += uy * k
         if l < 1e-5: break
-    if l > 1e-2 or c < 0: return n
+    if not (l <= 1e-2) or not (c > 0): return n
     for i in range(n):
         if (out[i, 0] - px) ** 2 + (out[i, 1] - py) ** 2 < 1e-4: return n
     if n >= out.shape[0]: return n
@@ -146,7 +146,6 @@ def splat(img, im, cnt, stars, planck, size=0.75, gain=1.0, g=1.0, halo=0.0):
         for k in range(cnt[i]):
             x, y, a = im[i, k, :3]
             F = gain * stars[i, 3] * a
-            a_cap = math.pi and F
             for s, f in ((size, 1 - halo), (size * 4, halo)):
                 if f == 0: continue
                 r = int(5 * s + 2)

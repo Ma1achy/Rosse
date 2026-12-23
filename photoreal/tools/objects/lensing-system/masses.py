@@ -64,6 +64,30 @@ def cse_bend(x, y, q, terms, i0, i1):
     return 4 * math.pi * gx, 4 * math.pi * gy
 
 
+@njit(cache=True, fastmath=True)
+def cse_bend_part(x, y, q, terms, i0, i1, S):
+    """As cse_bend, but only the part still ahead of a ray that has S to go to closest approach.
+    Per term the share is (1 + G(S)/G(inf))/2 with, for a round term and exact there,
+        G(z) = z atan(r/s)/(s r) - atan(z/a)/a,   r^2 = b^2+z^2,  a^2 = b^2+s^2."""
+    gx = gy = 0.0
+    e = 1.0 - q * q
+    base = q * q * x * x + y * y
+    b2 = x * x + y * y
+    r = math.sqrt(b2 + S * S)
+    for i in range(i0, i1):
+        w, s = terms[i, 0], terms[i, 1]
+        psi = math.sqrt(q * q * s * s + base)
+        c = psi + s
+        k = w * q / (s * (c * c + e * x * x))
+        a = math.sqrt(b2 + s * s)
+        gi = 0.5 * math.pi * b2 / (s * a * (a + s))
+        f = 0.5 * (1 + min(max((S * math.atan(r / s) / (s * r) - math.atan(S / a) / a) / gi, -1.0), 1.0)) if gi > 1e-7 / s else 0.5 + (S * a / (a * a + S * S) + math.atan(S / a)) / math.pi
+        t = c / psi
+        gx += f * k * (t * q * q + e) * x
+        gy += f * k * t * y
+    return 4 * math.pi * gx, 4 * math.pi * gy
+
+
 @njit(cache=True)
 def cse_field(x, y, q, terms):
     """(ax, ay, axx, axy, ayy, Sigma) of a term list."""

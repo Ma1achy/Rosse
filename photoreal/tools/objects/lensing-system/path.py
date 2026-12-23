@@ -10,7 +10,7 @@ stored as dense knots. Rules, in order along the ray:
   hole, closer than b_s (or camera inside Rs) : first-order curve to the sphere, metric integrator inside, and after leaving
         the rule above again with S < 0. The bend is therefore split along the ray, never added twice.
   holes whose strong spheres touch : one common sphere, optical-medium integrator inside.
-  extended mass : one bend at closest approach, times the share of the bend that lies ahead.
+  extended mass : one bend at closest approach, of the part that lies ahead of the camera.
 
 Space is flat comoving space (exact for a flat universe), so a lens at redshift z enters with its size
 multiplied by (1+z) and the same angles.
@@ -18,7 +18,7 @@ multiplied by (1+z) and the same angles.
 import math
 import numpy as np
 from numba import njit
-from masses import cse_bend
+from masses import cse_bend, cse_bend_part
 import metrics as K
 
 FM = dict(cache=True, fastmath={'contract', 'arcp', 'nsz', 'reassoc'})
@@ -27,7 +27,7 @@ FM = dict(cache=True, fastmath={'contract', 'arcp', 'nsz', 'reassoc'})
 #            8 kind (0 hole, 1 extended), 9 q, 10 first term, 11 end term, 12-14 long axis on sky,
 #            (16 for an extended lens: cluster plane id, members with one id are summed at one point)
 #            15 group (holes with the same group >= 0 share one medium sphere), 16 group radius,
-#            17-19 group centre, 20 core size used for the partial bend (extended) or, for a hole,
+#            17-19 group centre, 20 for a hole,
 #            the closest approach below which a ray from outside is integrated (default Rs/4)
 NL = 21
 
@@ -53,12 +53,10 @@ class Lenses:
         self.rows, self.terms, self.n = [], [np.zeros((0, 2))], 0
     def add(self, row):
         self.rows.append(np.asarray(row, float)); return self
-    def extended(self, pos, terms, q=1.0, axis=(1, 0, 0), core=None, plane=0):
+    def extended(self, pos, terms, q=1.0, axis=(1, 0, 0), plane=0):
         r = np.zeros(NL); r[:3] = pos; r[8] = 1; r[9] = min(q, 0.99999)
         r[10], r[11] = self.n, self.n + len(terms); r[12:15] = axis; r[15] = -1; r[16] = plane
         r[3] = (np.pi * q * terms[:, 0] / terms[:, 1]).sum()
-        w = terms[:, 0] / terms[:, 1]
-        r[20] = core if core is not None else abs((w * terms[:, 1]).sum() / w.sum())
         self.terms.append(np.asarray(terms, float)); self.n += len(terms); self.rows.append(r)
         return self
     def arrays(self):
@@ -126,7 +124,13 @@ def curve_to(m, c, x, d, s1):
     return x + d * s1 + p * y, nrm(d + p * sl)
 
 
-VMAX = 400
+@njit(**FM)
+def member_bend(px, py, l, T, S):
+    """Whole bend when the camera is far outside the mass (20 core sizes and offsets), else the part ahead."""
+    i0, i1 = int(l[10]), int(l[11])
+    if S * S > 400 * (px * px + py * py + T[i1 - 1, 1] ** 2) and S > 0:
+        return cse_bend(px, py, l[9], T, i0, i1)
+    return cse_bend_part(px, py, l[9], T, i0, i1, S)
 
 
 @njit(**FM)
@@ -180,9 +184,8 @@ def trace(x, d, L, T, V, KN, opt):
             u = y - c
             px = u[0] * e1[0] + u[1] * e1[1] + u[2] * e1[2]
             py = u[0] * e2[0] + u[1] * e2[1] + u[2] * e2[2]
-            ax, ay = cse_bend(px, py, L[bi, 9], T, int(L[bi, 10]), int(L[bi, 11]))
-            f = 0.5 * (1 + S / math.sqrt(S * S + px * px + py * py + L[bi, 20] ** 2))
-            dd = -e1 * (ax * f) - e2 * (ay * f); done[bi] = 1
+            ax, ay = member_bend(px, py, L[bi], T, S)
+            dd = -e1 * ax - e2 * ay; done[bi] = 1
             if L[bi, 16] > 0:                       # members of one cluster: same plane, same point
                 for i in range(L.shape[0]):
                     if done[i] or L[i, 8] != 1 or L[i, 16] != L[bi, 16]: continue
@@ -190,9 +193,8 @@ def trace(x, d, L, T, V, KN, opt):
                     u = y - L[i, :3]
                     px = u[0] * e1[0] + u[1] * e1[1] + u[2] * e1[2]
                     py = u[0] * e2[0] + u[1] * e2[1] + u[2] * e2[2]
-                    ax, ay = cse_bend(px, py, L[i, 9], T, int(L[i, 10]), int(L[i, 11]))
-                    f = 0.5 * (1 + S / math.sqrt(S * S + px * px + py * py + L[i, 20] ** 2))
-                    dd = dd - e1 * (ax * f) - e2 * (ay * f); done[i] = 1
+                    ax, ay = member_bend(px, py, L[i], T, S)
+                    dd = dd - e1 * ax - e2 * ay; done[i] = 1
             if S > 0: x = y
             d = nrm(d + dd)
         else:
@@ -339,3 +341,22 @@ def final(x, d, L, T, opt):
     V = np.empty((4 * L.shape[0] + 8, 10)); KN = np.empty((1, 13))
     n, st, ns, E, _ = trace(x, d, L, T, V, KN, opt)
     return st, V[n - 1, :3].copy(), V[n - 1, 3:6].copy(), ns, E
+
+
+def light_time(x, X, m, c):
+    """Extra light travel time (as a length) past a weak mass between two points: the geometric detour is
+    in the path's own length; this is the clock part, 2m ln[(r0+S)(r1+S1)/b^2]."""
+    x, X, c = (np.asarray(v, float) for v in (x, X, c))
+    d = (X - x) / np.linalg.norm(X - x)
+    S, S1 = (c - x) @ d, (X - c) @ d
+    r0, r1 = np.linalg.norm(c - x), np.linalg.norm(X - c)
+    b2 = r0 * r0 - S * S
+    f = lambda r, s: r + s if s > 0 else b2 / (r - s)
+    return 2 * m * math.log(f(r0, S) * f(r1, S1) / b2)
+
+
+def image_motion(J, dbeta):
+    """Motion vector of a lensed image: the source's own shift through the inverse map. Returns the
+    vector and det J; history is rejected where |det J| is small."""
+    det = J[0, 0] * J[1, 1] - J[0, 1] * J[1, 0]
+    return np.linalg.solve(J, dbeta), det
