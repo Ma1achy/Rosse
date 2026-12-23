@@ -13,7 +13,6 @@ SHOTS = {
     'jupiter-between-decks': ('wake', (25, 100), 'FULL', (51, -93, -3, 70, 4, 78), .22, [], None),
     'jupiter-deep-twilight': ('wake', (25, 100), 'FULL', (60, -20, -88, 60, 20, 80), .11, [], None),
     'jupiter-tops-low-star': ('wake', (7, 75), 'NEAR', (60, -110, 45, 10, -12, 65), .22, [], None),
-    'jupiter-between-low-star': ('wake', (7, 75), 'NEAR', (100, -60, 4, -50, 4, 70), .22, [], None),
     'jupiter-tower': ('tower', (34, 165), 'NEAR', (70, 70, 34, 280, -8, 60), .24, [], (-39, 90, 0, 40)),
     'jupiter-tower-between': ('tower', (34, 165), 'NEAR', (60, 40, 2, 298, 6, 70), .22, [], None),
     'jupiter-lightning': ('tower', (-28, 165), 'NEAR', (70, 70, 34, 280, -6, 60), .10, [(-39, 88, -20, 1, 1.), (-60, 10, -45, 2, .5), (-30, 70, 6, 4, .25)], None),
@@ -37,7 +36,7 @@ def bar(s, img, x, y, z0, z1):
 def shoot(s, out, name, cam, level, flashes=(), rule=None, W=1920, H=1080, spp=3, q=1.):
     t = time.time(); amp = []
     for x, y, z, seed, a in flashes: s.flash(x, y, z, seed=seed); amp.append(a)
-    A = s.raw(W, H, *cam[:3], yaw=cam[3], pitch=cam[4], fov=cam[5], spp=spp, q=q, flash=[0.] * (s.nflash - len(amp)) + amp); X = s.light(A); e = SC.meter(X, level); im = SC.develop(X, e); s.at = cam[:3]; SC.save(f'{out}/{name}.png', im if rule is None else bar(s, im, *rule)); os.makedirs(f'{out}/linear', exist_ok=True); np.savez_compressed(f'{out}/linear/{name}.npz', light=X[::2, ::2].astype(np.float16), exposure=e)
+    A = s.raw(W, H, *cam[:3], yaw=cam[3], pitch=cam[4], fov=cam[5], spp=spp, q=q, flash=[0.] * (s.nflash - len(amp)) + amp); X = s.light(A); e = SC.meter(X, level); im = SC.develop(X, e); s.at = cam[:3]; SC.save(f'{out}/{name}.png', im if rule is None else bar(s, im, *rule)); os.makedirs(f'{out}/linear', exist_ok=True); np.savez_compressed(f'{out}/linear/{name}.npz', light=np.clip(X[::2, ::2], -65000, 65000).astype(np.float16), exposure=e)
     c = s.count; print(f'{name}: {s.bar(cam[2]):.3g} bar, {s.kelvin(cam[2]):.0f} K, {time.time() - t:.0f} s; a ray: {c[1] / c[0]:.0f} steps, {c[2] / c[0]:.0f} in cloud, {c[4] / c[0]:.0f} shadow points, {c[3] / c[0]:.0f} block reads', flush=True)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); have = {}
