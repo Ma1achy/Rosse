@@ -28,7 +28,7 @@ Checked in the code of `land-kinds` as it stood, and each now has a test.
 |---|---|---|
 | `law.ts` | The reflection law. Matte: energy-preserving Oren-Nayar (EON). Gloss: GGX with the light of later bounces put back by a reciprocal lobe. The two share the light | Reciprocal exactly. Furnace within 3 % (MEASURED, tests) |
 | `cells.ts`, `fill.ts` | The light cache | Approximate; see section 4 |
-| `bricks.ts` | Stored distances, so that rays leap through air | Safe to 5 cm (MEASURED: deepest point reached 0.048 m) |
+| `bricks.ts` | Stored distances, so that rays leap through air | Safe to 5 cm (MEASURED: deepest point reached 0.041 m) |
 | `blocks.ts` | Rock cut by beds and two joint sets; blocks there or gone | OURS, from the rules in section 3 |
 | `columns.ts` | Cooling columns: many-sided, uneven, cross joints at uneven heights | OURS |
 | `boulders.ts` | Fallen pieces: flat-faced, lying on their broad side, part buried | OURS |
@@ -48,7 +48,7 @@ Checked in the code of `land-kinds` as it stood, and each now has a test.
 1. An **outline** says how far the rock reaches. It may come from any map.
 2. **Beds** have uneven thickness, and some partings are missing, so thin beds lie beside massive ones. Granite has no beds: there the upright joints come first and the flat ones stop at them (`stand`).
 3. **Joints** stop at beds. Their spacing goes with bed thickness (SEARCH: a joint-spacing paper at Penn State finds joint growth "commonly confined" to the bed, with spacing following its thickness; USGS reports agree). In most beds they carry on from the bed below; in the rest they shift.
-4. A block stands if its middle is inside the outline, less a set-back for soft beds, less a slow random field, so that **neighbours go together**. With one random number a block, the first try looked like masonry.
+4. A block stands if its middle is inside the outline, less a set-back for soft beds, less a slow random field, so that **neighbours go together**. With one random number a block, the first try looked like masonry. It must also be **held**: by a standing block under its middle, asked in turn all the way down, or in some cases by the rock behind. MEASURED: loose rock is 7 of 229,056 cubes on the sandstone top and 23 of 309,527 on the chalk stack, crumbs only; it was blocks of 18 cubic metres. Most of those came from one mistake: the slant of the second joint set was left out when a block's middle was worked out, an error that grows with distance from the origin.
 5. Six joints in ten are hairlines. The others open by different amounts.
 6. Where the cliff's face cuts a block, it parts along flat facets. A smooth cut looked melted.
 7. At the foot: pieces at their angle of rest, larger ones further down (SEARCH: Bithell et al. 2014 and a French Alps study: about 35 degrees, coarser downslope).
@@ -63,7 +63,7 @@ Columns: 160 looked at: 48 with five sides, 101 with six, 7 with seven, 4 others
 | Large, down to half a cell | Rays from each cell through stored distances, one for each of 64 directions | Kept |
 | Half a cell (12 pixels at 1600 wide) down to a pixel | One short ray a pixel. It only *corrects* the cell's sum, so it is quiet where nothing is near | Per pixel |
 | Below a pixel | Closed forms: `open` for pores, with the light a pale pore throws on itself; `lost` widens the gloss and roughens the matte part | Per pixel |
-| Each sun | A ray over its whole way, to a random point of its disc | Per pixel |
+| Each sun | Rays over their whole way to two opposite points of its disc, and to six more only where those two disagree | Per pixel |
 
 Each light is counted once: a cell's rays start where the short ray ends.
 
@@ -138,7 +138,22 @@ No code was copied. All methods were written from their published ideas, and non
 
 NVIDIA's SHaRC, AMD's Capsaicin and Intel's XeGTAO were seen as names in search results; their code was not opened.
 
-## 7. Sources, and what each gave
+## 7. Rounds
+
+No photograph could be opened, so each round was judged against the written facts in section 8 and memory. That is weaker than the brief asked for.
+
+| Round | Worst faults | What was done |
+|---|---|---|
+| 1 | Grain over everything; light leaking into the slot; streaks down the columns | Random draws that are independent; 64 directions a cell; patterns asked in space |
+| 2 | Blocks like masonry; cut faces that looked melted; every joint open by the same amount | Neighbours go together; faces part along flat planes; six joints in ten are hairlines |
+| 3 | Mars wall still a smooth sheet; sand on its steep faces; the coast still a height map | `sides()` for any map; sand slides off in tongues; coast as a body with notch, arch and stacks |
+| 4 | Distant 40 m cliff like brickwork; carved grooves on columns; layers like stripes | Thick benches with big flat faces; softer facets; layers fainter and patchy |
+| 5 | Shade on blocks far too dark and patchy; shader too bright; two laws again | An outer face is no crack; the shader reads the one table |
+| 6 | Chips in the sky; soil smeared before the granite; a net of ridges on granite | Slivers removed; gentler bank; lower steps between facets |
+| 7 | Slot canyon speckled, blotched and brown; a hazy wall in its gap of sky; cloud-like patches in the ice roof | Half shadow from two to eight points of the sun; soft light from four cells; more red pigment; the floor's parabola ended; the scallops shape the ice |
+| 8 | Slabs still hanging on both cliffs | A block's middle found exactly, and support asked for block by block |
+
+## 8. Sources, and what each gave
 
 All SEARCH: read as search summaries, not in full. Formulas used from memory are marked PRIOR in the code or here.
 

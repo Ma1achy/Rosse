@@ -16,7 +16,7 @@ struct Params {
 }
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read> G: array<u32>;             // 8 words a pixel: distance; broad facing; facing; colour and open; f0 and gloss roughness; direct light x3 (f32)
-@group(0) @binding(2) var<storage, read> W: array<u32>;             // nested grids: distance (f32) then colour, each SIDE^3 a level; then the sky, 40 x 40 x 4 f32
+@group(0) @binding(2) var<storage, read> W: array<u32>;             // nested grids: distance (f32) then colour and roughness, each SIDE^3 a level; then the sky, 40 x 40 x 4 f32
 @group(0) @binding(3) var<storage, read_write> K: array<atomic<u32>>;    // names of the cells, then the pictures each has been traced in
 @group(0) @binding(4) var<storage, read_write> C: array<vec4f>;          // 3 a cell: place and pixel size; facing; light sent out
 @group(0) @binding(5) var<storage, read_write> M: array<u32>;            // 64 a cell: light by direction, shared-exponent colour
@@ -46,6 +46,9 @@ fn levelOf(p: vec3f) -> u32 { for (var l = 0u; l < LEVELS; l++) { let q = (p - P
 fn at(l: u32, q: vec3u) -> u32 { return l * SIDE * SIDE * SIDE * 2u + (q.z * SIDE + q.y) * SIDE + q.x; }
 fn clear(p: vec3f, l: u32) -> f32 { let g = (p - P.grid[l].xyz) / P.grid[l].w; let i = vec3u(g); let f = g - vec3f(i); var v: array<f32, 8>; for (var k = 0u; k < 8u; k++) { v[k] = bitcast<f32>(W[at(l, i + vec3u(k & 1u, (k >> 1u) & 1u, k >> 2u))]); } let a = mix(vec4f(v[0], v[2], v[4], v[6]), vec4f(v[1], v[3], v[5], v[7]), f.x); let b = mix(a.xz, a.yw, f.y); return mix(b.x, b.y, f.z); }
 fn facing(p: vec3f, l: u32) -> vec3f { let e = P.grid[l].w * 0.75; return normalize(vec3f(clear(p + vec3f(e, 0.0, 0.0), l) - clear(p - vec3f(e, 0.0, 0.0), l), clear(p + vec3f(0.0, e, 0.0), l) - clear(p - vec3f(0.0, e, 0.0), l), clear(p + vec3f(0.0, 0.0, e), l) - clear(p - vec3f(0.0, 0.0, e), l)) + vec3f(0.0, 0.0, 1e-6)); }
+/** Matte rock sends more of the sun back toward it than away (EON): how much more, or less, toward v than on average. r: roughness. */
+fn shape(r: f32, n: vec3f, l: vec3f, v: vec3f) -> f32 { let a = max(dot(n, l), 0.0); let b = max(dot(n, v), 0.0); let s = dot(l, v) - a * b; var q = s; if (s > 0.0) { q = s / max(max(a, b), 1e-3); } return max(1.0 + r * q, 0.0) / (1.0 + 0.0724882 * r); }
+fn roughAt(p: vec3f, l: u32) -> f32 { let g = vec3u((p - P.grid[l].xyz) / P.grid[l].w + 0.5); return unpack4x8unorm(W[at(l, g) + SIDE * SIDE * SIDE]).w; }
 fn colourAt(p: vec3f, l: u32) -> vec3f { let g = vec3u((p - P.grid[l].xyz) / P.grid[l].w + 0.5); return unpack4x8unorm(W[at(l, g) + SIDE * SIDE * SIDE]).xyz; }
 struct Hit { t: f32, level: u32 }   // t < 0: nothing met
 /** At most `steps` steps. A ray that runs out of steps counts as met where it stands: it was skimming a surface. */
@@ -86,12 +89,13 @@ fn pixel(i: vec2u) -> Pixel { let o = (i.y * P.size.x + i.x) * 8u; var q: Pixel;
 /** Light on a face turned to n, over pi, from cell c. */
 fn arriving(c: u32, n: vec3f) -> vec3f { let g = C[c * 3u + 1u].xyz; let m = transpose(basis(g)) * n; var e = vec3f(0.0); var w = 0.0; for (var i = 0u; i < RAYS; i += 1u) { let d = mapDir((vec2f(f32(i & 7u), f32(i >> 3u)) + 0.5) / 8.0); let k = max(dot(d, m), 0.0); w += k; e += k * unpack9(M[c * RAYS + i]); } let low = 0.5 * (1.0 - m.z); return e / max(w, 1e-4) * (1.0 - low) + low * C[c * 3u + 2u].xyz; }
 fn lightFrom(c: u32, d: vec3f) -> vec3f { let l = transpose(basis(C[c * 3u + 1u].xyz)) * d; if (l.z <= 0.0) { return C[c * 3u + 2u].xyz; } return unpack9(M[c * RAYS + texel(l)]); }
-/** Everything a lit place sends out: the sun there, and the cell's bounced light. */
-fn sent(p: vec3f, n: vec3f, l: u32, fp: f32) -> vec3f { var r = colourAt(p, l) / PI * P.sunlight.xyz * sunny(p, n, l, P.look.z); let c = ask(p, n, side(fp, 0.0)); if (c >= 0) { r += C[u32(c) * 3u + 2u].xyz; } else { atomicAdd(&N[3], 1u); } return r; }
+/** Everything a lit place sends out toward v: the sun there, and the cell's bounced light. */
+fn sent(p: vec3f, n: vec3f, l: u32, fp: f32, v: vec3f) -> vec3f { var r = colourAt(p, l) / PI * P.sunlight.xyz * sunny(p, n, l, P.look.z) * shape(roughAt(p, l), n, P.sun.xyz, v); let c = ask(p, n, side(fp, 0.0)); if (c >= 0) { r += C[u32(c) * 3u + 2u].xyz; } else { atomicAdd(&N[3], 1u); } return r; }
 
 struct Seen { hit: bool, sure: f32, light: vec3f }
 /** Along a reflected ray on the picture itself. sure: 0 near the picture's edge or where the ray passes behind something, so that the next answer takes over smoothly. */
-fn screen(o: vec3f, d: vec3f, start: f32, seed: f32) -> Seen { var t = start * (1.0 + seed); var last = t; for (var i = 0u; i < P.look.y; i++) { atomicAdd(&N[4], 1u); let v = o + d * t - P.eye.xyz; let z = dot(v, P.ahead.xyz); if (z <= 0.01) { break; } let x = vec2f(dot(v, P.right.xyz), -dot(v, P.up.xyz)) / (z * P.ahead.w) + 0.5 * vec2f(P.size.xy); if (any(x < vec2f(0.0)) || any(x >= vec2f(P.size.xy))) { break; } let o2 = (u32(x.y) * P.size.x + u32(x.x)); let s = bitcast<f32>(G[o2 * 8u]); let r = length(v); let behind = r - s; let thick = 0.06 * r + (t - last); if (s > 0.0 && behind > 0.0) { if (behind < thick) { let e = min(x, vec2f(P.size.xy) - x) / (0.08 * vec2f(P.size.xy)); let q = pixel(vec2u(x)); let sure = clamp(min(e.x, e.y), 0.0, 1.0) * smoothstep(1.0, 0.5, behind / thick) * smoothstep(-0.1, 0.15, -dot(q.g, d)); return Seen(true, sure, q.direct + q.rho * q.open * L[o2 * 4u].xyz); } break; } last = t; t *= 1.0 + 6.0 / f32(P.look.y); } return Seen(false, 0.0, vec3f(0.0)); }
+fn screen(o: vec3f, d: vec3f, start: f32, seed: f32) -> Seen { var t = start * (1.0 + seed); var last = t; for (var i = 0u; i < P.look.y; i++) { atomicAdd(&N[4], 1u); let v = o + d * t - P.eye.xyz; let z = dot(v, P.ahead.xyz); if (z <= 0.01) { break; } let x = vec2f(dot(v, P.right.xyz), -dot(v, P.up.xyz)) / (z * P.ahead.w) + 0.5 * vec2f(P.size.xy); if (any(x < vec2f(0.0)) || any(x >= vec2f(P.size.xy))) { break; } let o2 = (u32(x.y) * P.size.x + u32(x.x)); let s = bitcast<f32>(G[o2 * 8u]); let r = length(v); let behind = r - s; let thick = 0.06 * r + (t - last); if (s > 0.0 && behind > 0.0) { if (behind < thick) { let e = min(x, vec2f(P.size.xy) - x) / (0.08 * vec2f(P.size.xy)); let q = pixel(vec2u(x)); let sure = clamp(min(e.x, e.y), 0.0, 1.0) * smoothstep(1.0, 0.5, behind / thick) * smoothstep(-0.1, 0.15, -dot(q.g, d)); let turn = shape(q.a, q.n, P.sun.xyz, -d) / max(shape(q.a, q.n, P.sun.xyz, -q.d), 0.1);   // the picture holds the sun's light toward the eye; the ray looks from elsewhere
+      return Seen(true, sure, q.direct * turn + q.rho * q.open * L[o2 * 4u].xyz); } break; } last = t; t *= 1.0 + 6.0 / f32(P.look.y); } return Seen(false, 0.0, vec3f(0.0)); }
 
 // ---- the law of law.ts: the same table, the same matte formula
 fn tab(k: u32) -> f32 { return bitcast<f32>(W[LEVELS * SIDE * SIDE * SIDE * 2u + SKY * SKY * 4u + k]); }
@@ -112,7 +116,7 @@ fn albedoMatte(rho: vec3f, r: f32, m: f32) -> vec3f { let q = 1.0 - clamp(m, 0.0
   if (max(F.x, max(F.y, F.z)) > 0.004) { let B = basis(q.n); let v = transpose(B) * o; let hv = facet(v, q.a, j.zw); let r = B * reflect(-v, hv); var d = r; let b = dot(d, q.g); if (b < 0.02) { d = normalize(d + (0.03 - b) * q.g); }
     if (q.a > 0.55) { if (c >= 0) { g = lightFrom(u32(c), d); } } else {
       let see = screen(lift, d, 3.0 * q.fp + 0.01, j.x); if (see.hit) { atomicAdd(&N[5], 1u); g = see.light * see.sure; } who = see.sure;
-      if (see.sure < 0.999) { let l0 = levelOf(lift); var v0 = 0.0; if (l0 < LEVELS) { v0 = P.grid[l0].w; } let m = march(lift + q.g * v0, d, v0, 1e4, P.look.z); var x: vec3f; if (m.t >= 0.0) { atomicAdd(&N[6], 1u); let p = lift + d * m.t; x = sent(p, facing(p, m.level), m.level, q.fp + m.t * (P.ahead.w + 0.7 * q.a * q.a)); } else { atomicAdd(&N[7], 1u); x = skyAt(vec3f(d.xy, max(d.z, 0.001))); } g += (1.0 - see.sure) * x; } }
+      if (see.sure < 0.999) { let l0 = levelOf(lift); var v0 = 0.0; if (l0 < LEVELS) { v0 = P.grid[l0].w; } let m = march(lift + q.g * v0, d, v0, 1e4, P.look.z); var x: vec3f; if (m.t >= 0.0) { atomicAdd(&N[6], 1u); let p = lift + d * m.t; x = sent(p, facing(p, m.level), m.level, q.fp + m.t * (P.ahead.w + 0.7 * q.a * q.a), -d); } else { atomicAdd(&N[7], 1u); x = skyAt(vec3f(d.xy, max(d.z, 0.001))); } g += (1.0 - see.sure) * x; } }
     g *= F * q.open; }
   L[at0 + 2u] = vec4f(g, who);
 }
