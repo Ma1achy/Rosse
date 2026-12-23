@@ -139,3 +139,22 @@ This holds for every job that makes animals or plants, imagined or Earth-like. A
 **Show it honestly.** A sheet of 48 creatures and a sheet of 48 plants from seeds 1 to 48 in order, none removed after the measured test, each with its seed; the share the test rejected; one family tree drawn with its animals; one plan grown in four different worlds; and then the best ones in their places. Judge the sheet as a whole: if two in three are dull or broken, the generator is not done.
 
 **One system.** The first of earth-animals, alien-lands, alien-seas-2 to push a genome and growth core owns it, at `photoreal/tools/objects/life-core/`, with a short `README.md` on its record. Later jobs look for it on the other branches first and build on it. Earth-like life is the same generator with Earth's founding plans and limits.
+
+## Imagined worlds may start from Earth's life (owner's direction, 23 December)
+
+The owner's words: "part of the like alien stuff as well is it should be able to use you know, life from Earth as well, but like modify it or recolor it. It's like the same sort of like base as well. So then you might get like planets which are like similar to Earth but like a bit different. I don't know. Just get creative with it, dude."
+
+1. **One number, from Earth to strange.** `kinship` runs from 1 (Earth's own plans) to 0 (founding plans grown from nothing). Between them a world takes Earth's genomes and lets them drift. It is one generator and one record, never a second set of kinds.
+2. **Drift is evolution, not a tint.** Move the genome and grow the body again: other leg counts, extra or lost wings, longer necks, new uses for old parts, trees with other branching, flowers as large as trees, grass that is a colony. A plain change of colour is allowed as the smallest step, never as the whole difference.
+3. **Colour has a cause.** Leaves follow the star's light and the pigments that use it: near black under a red dwarf, red, purple or gold under others. Coats and petals follow the eyes that look at them, the background and the light. Store pigments and layers, so every wavelength works.
+4. **The world changes the familiar.** The same deer in low gravity is tall and thin-legged; in thick air it may glide; under a dim star its eyes are large. State each as a law with its source, or label it OURS.
+5. **It must look like a place that could exist.** At first glance Earth, at second glance not. Keep one or two bold changes in view and the rest quiet; a picture where everything is odd reads as noise.
+6. It stays under `imaginedLife`: off by default, only on habitable worlds, and off leaves the planet identical.
+
+This holds for alien-lands, alien-seas-2, birds, earth-animals and earth-cousins from their next round on. **If your job is earth-cousins:** you own `kinship` and the drift.
+
+## Cliffs and mountains need depth (owner's direction, 23 December)
+
+The owner on the finished lake picture: "Keep improving the cliffs and mountains. They look a bit weird", lacking in texture or definition, "they're like flat in this lake shot".
+
+What to look for in every picture with rock in it: a wall must read as a solid with depth at every scale: buttresses, gullies, chimneys and ledges at 100 m, joints, overhangs and fallen blocks at 10 m, broken faces and cracks at 1 m. It needs its own cast shadows, dark in the clefts with light bounced from the lit side, stains from water, lichen and fresh scars. Flat front light hides all of that, so judge rock with the sun at 20, 45 and 80 degrees from the view. **If your job is crags:** this is your job.
