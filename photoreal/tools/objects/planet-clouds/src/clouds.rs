@@ -93,6 +93,8 @@ impl Sky {
             let h = p.size as f64 * 0.5; let e = (1.0 - ((u - h).abs().max((v - h).abs())) / h) as f32; if e > 0.12 { return (c, p.texel) } got = Some((c, p.texel, smooth(0.0, 0.12, e))); } }
         match got { Some((c, t, _)) => (c, t), None => ([0.0; K], 1e9) } }
 
+    /// Weather that has moved on: every page is carried by (de, dn) km about its own middle, the billows with it (`hours` says how far those have drifted).
+    pub fn carry(&mut self, de: f64, dn: f64, hours: f64) { self.hours += hours; for p in self.pages.iter_mut() { let l = de.hypot(dn) / self.r; if l < 1e-12 { continue } let t = unit(add(sc(p.e, de), p.n, dn)); let side = cross(p.c, t); let (s, c) = l.sin_cos(); let turn = |v: V| { let (a, b, w) = (dot(v, p.c), dot(v, t), dot(v, side)); add(add(sc(p.c, a * c - b * s), t, a * s + b * c), side, w) }; let (x, y, z) = (turn(p.c), turn(p.e), turn(p.n)); p.c = x; p.e = y; p.n = z } }
     /// Direction of a cloud face from its slope in the page that covers d.
     pub fn face(&self, d: V, sx: f32, sy: f32) -> V { for p in &self.pages { if p.at(d).is_some() { let (e, n) = p.axes(d); return unit(add(add(d, e, -sx as f64), n, -sy as f64)) } } d }
     /// Decks of the other worlds, in the same three layers. 1 Mars, 2 Venus, 3 Titan, 4 hot giant.

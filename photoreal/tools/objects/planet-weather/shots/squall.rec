@@ -1,0 +1,11 @@
+# the day of the squall line, for every storm picture: its own line of thunderstorms inland of the coast, evening sun
+use=../../one-world/world/shots/home.rec
+bow=$W/rain.f32
+weather=$W/d38
+fine=f33g.f32
+wind=wind33.f32
+hours=33
+breeze=14:48
+shear=20:70
+squall=0:20:90:70:14:300
+soakmap=1

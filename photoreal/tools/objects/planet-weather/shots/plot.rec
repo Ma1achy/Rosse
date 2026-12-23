@@ -1,0 +1,11 @@
+# rocky ground at standing height, 6 mm texels: the same place dry, in rain and after it
+use=../../one-world/world/shots/home.rec
+pages=$W/plot
+bow=$W/rain.f32
+ground=rock
+sun=34
+saz=160
+alt=1.6
+fov=62
+ss=3
+shade=20:256

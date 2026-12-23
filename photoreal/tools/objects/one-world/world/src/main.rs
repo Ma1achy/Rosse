@@ -6,5 +6,5 @@
 pub fn writef(p: &str, d: &[f32]) { let b: Vec<u8> = d.iter().flat_map(|x| x.to_le_bytes()).collect(); let t = format!("{p}.tmp"); std::fs::write(&t, b).unwrap(); std::fs::rename(t, p).unwrap() }
 fn main() {
     let a: Vec<String> = std::env::args().collect(); if a.len() < 3 { panic!("world draw|film|wind|probe SHOT ...") } let mut r = record::Rec::read(&a[2]); for x in &a[3..] { if let Some((k, v)) = x.split_once('=') { r.set(k, v) } }
-    match a[1].as_str() { "draw" => paint::draw(&r), "film" => paint::film(&r), "wind" => join::wind(&r), "probe" => join::probe(&r), _ => panic!("draw | film | wind | probe") }
+    match a[1].as_str() { "draw" => paint::draw(&r), "film" => paint::film(&r), "wind" => join::wind(&r), "probe" => join::probe(&r), "rain" => join::rain_map(&r), "bows" => join::bow_spots(&r), _ => panic!("draw | film | wind | probe") }
 }
