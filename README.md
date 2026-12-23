@@ -6,3 +6,5 @@ What each shows is explained in `photoreal/docs/objects/variety-2.md` on the bra
 - `close/`: chosen seeds at 1600 pixels, true colour left, narrowband right.
 - `bands.png`: remnants in true colour, X-rays (0.5-1.2, 1.2-2, 2-7 keV as red, green, blue) and radio, from the same model.
 - `in-scene/`: the whole renderer flown up to one of its own objects, in software.
+
+`in-scene/` pictures are 256 pixels, enlarged three times, broadband camera light. The remnant (64 pc, faint) cannot be told from the starlit disc behind it; the bubble (2.5 pc) shows as red clumped gas among lit dust, though part of that red may be the H II region around it.
