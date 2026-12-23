@@ -10,7 +10,7 @@ Drawn by `photoreal/tools/objects/planet-clouds` on branch `cloud/planet-clouds-
 | `rain` | under its edge, the foot of a rainbow in the rain |
 | `low-orbit` | storm belt from 380 km, Sun 8 degrees up: fibres of the anvils lie on the outflow |
 | `cells-orbit` | stratocumulus from 400 km: one creased sheet, rifts and pockets of open cells |
-| `storm-sky-light`, `field-sky-light` | our cloud shapes with the new light grid of `cloud/sky-light`, through its viewer; all other pictures use the older light |
+| `storm-sky-light`, `field-sky-light`, `valley-fog-sky-light` | our cloud shapes with the new light grid of `cloud/sky-light`, through its viewer; all other pictures use the older light |
 | `glory` | a stratocumulus top from an aircraft, with a glory round the point opposite the Sun |
 | `plane`, `trade` | trade cumulus from 9 km and from 1.2 km |
 | `wave-clouds`, `wave-orbit` | lens clouds and wave trains made by the ground below them (moist layer set by hand) |
