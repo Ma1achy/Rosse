@@ -3,7 +3,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from compare import HA, SURVEY, load, seen, shells
+from compare import HA, SURVEY, load, near, seen, shells
 INK, SOFT, GRID = '#191919', '#666666', '#e4e4e4'
 SETS = (('before-first', 'First pass', '#f47230'), ('after', 'Now (seeds: band)', '#257de0'))
 plt.rcParams.update({'font.size': 11, 'axes.edgecolor': GRID, 'axes.labelcolor': SOFT, 'xtick.color': SOFT, 'ytick.color': SOFT, 'text.color': INK, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.titlesize': 12, 'axes.titleweight': 'bold', 'axes.titlelocation': 'left'})
@@ -65,14 +65,14 @@ def page(name, data, out):
     f.tight_layout(rect=(0, 0, 1, .9), h_pad=2.5, w_pad=2); f.savefig(f'{out}/curves-{name}.png', dpi=100, facecolor='white'); plt.close(f)
 def overall(all_, out):
     f, A = plt.subplots(2, 2, figsize=(16, 12)); A = A.ravel()
-    style(A[0], 'Brightest region against star formation', 'star formation (Msun/yr)', 'H-alpha of the brightest region (erg/s)'); style(A[1], 'Remnants against star formation', 'star formation (Msun/yr)', 'optical remnants')
+    style(A[0], 'Brightest region against star formation', 'star formation (Msun/yr)', 'H-alpha of the brightest 370 pc (erg/s); measured M31: one region'); style(A[1], 'Remnants against star formation', 'star formation (Msun/yr)', 'optical remnants')
     style(A[2], 'Wolf-Rayet stars against star formation', 'star formation (Msun/yr)', 'Wolf-Rayet stars'); style(A[3], 'Diffuse share of H-alpha', 'star formation (Msun/yr)', 'share outside regions', ly=False); A[3].set_ylim(0, 1)
     sfr = {n: all_['after'][n][0]['sfr'] for n in all_['after']}
     for stem, lab, col in SETS:
         first = True
         for n, gs in all_[stem].items():
             if sfr.get(n, 0) <= 0: continue
-            top = [max(seen(g, *SURVEY.get(n, (5, 1e35))[:2])[:, 2]) for g in gs]; m = dict(marker='o', ms=8, ls='', color=col, mec='white', mew=1.2, label=lab.split(' (')[0] if first else None); first = False
+            top = [near(g) for g in gs]; m = dict(marker='o', ms=8, ls='', color=col, mec='white', mew=1.2, label=lab.split(' (')[0] if first else None); first = False
             A[0].plot([sfr[n]] * len(top), top, **m); A[1].plot([sfr[n]] * len(gs), [len(shells(g)) for g in gs], **m); A[3].plot([sfr[n]] * len(gs), [g['diffuse'] for g in gs], **m)
             if stem == 'after':
                 A[2].plot([sfr[n]] * len(gs), [g['wr'] for g in gs], **m); A[2].annotate(NAMES[n], (sfr[n], gs[0]['wr']), xytext=(9, -11), textcoords='offset points', fontsize=9, color=SOFT)

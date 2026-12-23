@@ -1,90 +1,100 @@
 # Nebula census: the right nebulae, in the right numbers, sizes and places
 
-23 Dec 2026. Tags: **ABS** abstract or a search tool's extract of the paper, not opened by us; **P** memory, unchecked; **D** derived; **A** assumed; **M** measured on our own scenes. **Nothing here is READ**: arXiv, ADS, VizieR and the journals are closed to this machine, so every published number should be checked once they open. No held-out galaxy, and no fit made on one, was used. The Milky Way, M31, M33, LMC and SMC are the only checks.
+23 Dec 2026, second pass (`cloud/nebula-census-2`). Tags: **ABS** abstract or a search tool's extract of the paper, not opened by us; **P** memory, unchecked; **D** derived; **A** assumed; **M** measured on our own scenes. **Nothing here is READ**: arXiv, ADS, VizieR and the journals are closed to this machine, so every published number should be checked once they open. No held-out galaxy, and no fit made on one, was used. The Milky Way, M31, M33, LMC and SMC are the only checks.
 
 ## 1. The owner's question, answered
 
-**Was the spread of nebulae accurate? No.** Before, a Milky Way had about 400 star-forming regions (270 in `cloud/variety`), and every galaxy had about the same 200-400, whatever its star formation. Surveys list about 8,400 in the Milky Way and 3,691 in M31. The brightest were 10-20 times too bright in M31. The small ones, which are most of them, did not exist. Old galaxies had no Type Ia remnants at all.
+**Is the spread of nebulae right now?** In numbers, mostly: 7,900-8,600 regions in the Milky Way (about 8,400 with candidates), 3,400-3,500 in M31 (3,691), 216 Wolf-Rayet stars in M33 (206), 180-215 remnants there (217). In place, much better than before: births come in bursts, sit in complexes along the arms, and age downstream of them. **Three things are still wrong:** the brightest region of the LMC is usually 3-4 times too faint, that of M31 is now about 4 times too bright, and large regions are too few.
 
-**The causes, in order of harm.**
-1. *The number of complexes came from the quality setting* (1,134 slots), not from the galaxy. A Milky Way's star formation cut into 1,134 pieces makes each one 20,000 to 2,000,000 Msun of stars. Real ones start near 100.
-2. *A cluster's light was a fixed amount per solar mass.* Real massive stars come one at a time, so a small cluster may have none.
-3. *The upper mass was the same everywhere.* Real galaxies with thin star formation (M31) make only small clusters.
-4. *Sizes followed one smooth density law*, with offsets capped at 165 pc.
-5. *Explosions had their own dice*: a fixed share outside cavities, and Type Ia as 0.2 of core collapses, so a dead galaxy had none.
+**What this pass found and changed.**
+1. *Black squares and the infinite H-alpha label.* One cause: 32-bit floats. Starlight was multiplied by 3.83e33 before it was divided by 1e36, so any pixel above about 9e4 Lsun became infinite, and the glare filter spread it over a square. The label did the same with 4e38. The last commits of the first pass had changed both lines, but nothing guarded them. Now a light that is not finite is refused at every step, and tests hold the cause.
+2. *Starlight edge-on, clusters at 45 degrees.* Rays started on a flat sheet through the centre and not where they meet the disc, so off the middle they missed it. Also fixed in the first pass's last commit, but four of its six galaxy pictures were older. This pass found three more faults of the same kind: rays now start on the warped mid-plane; old stars no longer follow the ripples of the young gas (they showed as bands); old groups of young stars were drawn as balls up to 150 pc thick and are now flat.
+3. *White starlight, yellow veil.* The exposure was set on the wrong level. The total of diffuse light was right (0.35-0.45 of H-alpha), its place was not: an even sheet over the disc. It now lies within some hundred pc of the regions that lost it (light ~ exp(-d / 350 pc) [A]) and follows the gas. The yellow came from [S II] drawn red and as strong as in the Milky Way at every metallicity.
+4. *Brightest regions, Wolf-Rayet stars*: section 4.
+5. *Confetti.* Two causes. Complexes were born independently of each other. And they drifted off their birthplaces at about 150-200 km/s: a speed without units was read as if per 20 Myr. The right speed at 6 kpc of the grand spiral is 83 km/s, near its corotation nil.
 
-**Is it right now?** Mostly. One chain of causes, with one set of numbers for all galaxies, gives (observed in brackets): M31's brightest region log L 38.5-38.7 (38.34) and diffuse share 0.40 (0.40); M33's remnants 180-206, median 41 pc (217, 44); M31's 183-214, 49 pc (156 known, 48); Wolf-Rayet stars 162-179 in M33 (206) and 13-21 in the SMC (12 P); clouds without stars yet 0.28 (M33 0.32, LMC about 0.23); Milky Way clouds above 3e4 Msun 4,300 (about 4,700).
-
-**What is still wrong**, with causes in section 4: the bright end of the luminosity function is too flat for M31 and M33 (1.9 against 2.5 and 2.4), large regions are too few, the LMC has no 30 Doradus, and M31 has too many bubbles.
+A sixth fault turned up in the curves: regions *shrank* with age, since the cloud round them never went away. Now it does.
 
 ## 2. Law, source, before, after
 
-Ours were blurred and cut as each survey was: regions closer than 3-8 pc on the sky count as one, with its luminosity limit and an emission measure above 20 [A]. *Base*: `cloud/octree-base`. *Variety*: `cloud/variety`. Ranges are 2-3 seeds.
+Ours were blurred and cut as each survey was: regions whose outlines touch count as one, with its luminosity limit and an emission measure above 20 [A]. *First* is `cloud/nebula-census` seen in the same way. Ranges: 2-3 seeds; "of 12" is the median and range of 12 seeds.
 
-| Quantity | Measured, source | Base | Variety | Census | Verdict |
-|---|---|---|---|---|---|
-| Regions, Milky Way | 2,210 known, 8,400 with candidates (WISE, Anderson 2014, v2.2 ABS) | 383-402 | 263-279 | 11,400-11,800 | within 1.5; WISE misses some, ours counts B0 stars |
-| Regions, M31, L > 1e34 | 3,691 (Azimlu 2011 ABS) | 383-423 | 161-191 | 5,630-5,760 | 1.5 high, no dust applied |
-| Regions, M33 | 2,338, incomplete (Hodge 1999); 9,190 (Cardwell 2000) ABS | 394-420 | 185-207 | 4,910-5,160 | between |
-| Slope, Milky Way | 1.75 +- 0.01 (Mascoop 2021 ABS) | 1.31 | 1.30 | 1.64 | near |
-| Slope, LMC, SMC, above 1e37 | 1.75 +- 0.15, 1.88 +- 0.09 (ABS) | 1.65, 2.05 | 1.76, 2.10 | 1.97, 1.97 | LMC 0.2 steep, SMC right |
-| Slope, M31, above 10^36.7 | 2.52 +- 0.07 (ABS) | 1.51 | 1.51 | 1.88 | **too flat** |
-| Slope, M33 | 2.40 +- 0.15 (Wyder 1997 ABS) | 1.45 | 1.55 | 1.86 | **too flat** |
-| Brightest, M31 (log erg/s) | 38.34 (ABS) | 39.4 | 39.1 | 38.5-38.7 | 0.15-0.35 high |
-| Brightest, M33 | about 39.6 (P) | 39.3 | 39.1 | 38.9-39.3 | 0.3-0.7 low |
-| Brightest, LMC | 39.7 (ABS) | 39.1 | 38.8 | 38.6-38.9 | **0.8 low** |
-| Diffuse share, M31, M33 | 0.40, 0.35-0.45 (ABS) | 0.16, 0.20 | 0.66, 0.64 | 0.40, 0.35 | right (set on them) |
-| Size e-fold, M33 | 32 +- 1 pc (Wyder 1997 ABS) | 20 | 50 | 14-18 | **half** |
-| n_e with size | D^-0.7 to D^-1.3 (GLOSTAR, MeerKAT, Hunt & Hirashita, ABS) | -0.3 | -1.2 | -0.6 to -1.2 | slope right, value 2-5 low above 40 pc |
-| Height, Milky Way | 30 pc (Anderson 2019 ABS) | 54 | 62 | 38 | near (set on it) |
-| Remnants, M33 | 217, median 44 pc (ABS) | - | 119-142, 36 pc | 180-206, 41 pc | right |
-| Remnants, M31 | 156 (P), peak 48 pc (ABS) | - | 55-78, 43 pc | 183-214, 49 pc | right |
-| Remnants, LMC | 59, mean 39 pc (ABS) | - | 53-69, 39 pc | 75-80, 40 pc | near |
-| Type Ia, elliptical | about 0.04 a century per 1e10 Msun (P) | - | 0 | 0.03 | right |
-| Wolf-Rayet stars | M33 206, LMC 154 (ABS), M31 154+, SMC 12 (P) | - | rings only | 162-179, 75-106, 152-211, 13-21 | LMC low |
-| Planetary nebulae | LMC 740 at 80 %, SMC 105, M31 2,766 bright (ABS) | - | LMC 1,107, SMC 185 | same | 1.2-1.8 high |
-| ... red ellipticals | 5-7 times fewer per light (Buzzoni 2006 ABS) | - | 44,800 | 7,500 | fixed |
-| Clouds, Milky Way > 3e4 Msun | about 4,700 (8,107, median 3.8e4, ABS) | - | - | 4,300 | right |
-| Clouds without stars | M33 0.32 (Corbelli 2017), LMC 0.23 (Kawamura 2009) ABS | - | - | 0.28 | right (built in) |
-| Holes over 100 pc | LMC 124, SMC part of 509, M33 148 (P), M31 141 (P) | - | - | 242, 161, 379, 1,190 | M31 **8 times high** |
-| Clouds lit only by B stars | no complete count found | - | - | 4,965 in the Milky Way | unchecked |
+| Quantity | Measured, source | First pass | Now | Verdict |
+|---|---|---|---|---|
+| Regions, Milky Way | 2,210 known, 8,400 with candidates (WISE ABS) | 11,100-11,400 | 7,880-8,640 | right |
+| Regions, M31, L > 1e34 | 3,691 (Azimlu 2011 ABS) | 5,680-5,740 | 3,390-3,520 | right, no dust applied |
+| Regions, M33 | 2,338 incomplete; 9,190 (ABS) | 4,820-5,060 | 3,600-4,020 | between |
+| Slope, Milky Way | 1.75 +- 0.01 (ABS) | 1.63 | 1.61 | near |
+| Slope, LMC; SMC | 1.75 +- 0.15; 1.88 +- 0.09 (ABS) | 1.97; 1.9-2.0 | 1.9-2.0; 2.0-2.1 | 0.2 steep |
+| Slope, M31; M33 | 2.52 +- 0.07; 2.40 +- 0.15 (ABS) | 1.88; 1.84 | 1.85; 1.85 | **too flat, unchanged** |
+| Brightest 370 pc, LMC, log erg/s | 39.71 (30 Doradus, ABS) | 38.99 (38.7-39.25) of 12 | 39.14 (38.9-39.5) of 12 | **low; 2 seeds of 12 above 39.5** |
+| Brightest 370 pc, M33 | 39.5-39.6 (NGC 604, ABS) | 39.35 (39.0-39.6) of 12 | 39.45 (39.2-40.0) of 12 | right |
+| Brightest region, M31 | 38.34, not freed of dust (ABS) | 38.5 | 38.97 (38.6-39.5) of 12 | **worse: 2-4 times high after dust** |
+| Wolf-Rayet stars, M33 | 206 (ABS) | 173 of 12 | 216 (146-336) of 12 | right |
+| ... LMC | 154 (ABS) | 77 of 12 | 90 (43-178) of 12 | **low**, inside the range |
+| ... SMC; M31 | 12; 154+ (P) | 15; 196 | 16; 224 | near; M31 perhaps high |
+| Diffuse share, M31; M33 | 0.40; 0.35-0.45 (ABS) | 0.40; 0.35 | 0.43-0.47; 0.38 | near |
+| Size e-fold, M33 | 32 +- 1 pc (ABS) | 15-18 | 15-17 | **half, unchanged** |
+| n_e with size | D^-0.7 to D^-1.3 (ABS) | M33 +0.2, others -0.6 to -1.0 | M33 -0.4, others -0.8 to -1.0 | better; value 2-5 low above 40 pc |
+| Pairs: dimension D at 60-500 pc, M33 | 1.48 +- 0.08, 617 bright regions (Sanchez+2010 ABS) | 1.20 | 1.28 | 0.2 low |
+| ... SMC, LMC, M33, M31, young stars | 1.8, 1.6, 1.4, 1.0 (Odekon 2008, SECONDHAND) | 1.0, 1.15, 1.2, 0.7 | 1.26, 1.25, 1.28, 0.88 | right order for M31; dwarfs too clumped |
+| Age difference of LMC births with distance | 3.3 S^0.33 Myr (Efremov & Elmegreen 1998 ABS) | none | 16 -> 20 Myr from 20 pc to 1 kpc | **right sense, too weak** |
+| Height, Milky Way | 30 pc (ABS) | 38 | 38-41 | near |
+| Remnants, M33; M31; LMC | 217, 44 pc; 156, 48 pc; 59, 39 pc (ABS, P) | 205; 200; 78 | 179-214, 42 pc; 201-216, 49 pc; 70-80, 40 pc | right |
+| Clouds without stars | M33 0.32, LMC 0.23 (ABS) | 0.28 | 0.28 | right (built in) |
+| Holes over 100 pc, M31 | 141 (P) | 1,190 | 1,220 | **8 times high, untouched** |
 
-Arms, clustering, distance from the parent cloud and metals: `curves-place.png`. Regions stay within 15 pc of their cloud's middle for 3 Myr and reach 150 pc at 9 Myr; pairs are 10-20 times more common than chance at 10-40 pc and reach chance near 1 kpc in the grand spiral, 250 pc in M33; two thirds of the grand spiral's light lies on its crests. No uniform numbers for these were found for the five safe galaxies, so they are shown, not judged.
+Not touched, so as in the first pass: planetary nebulae (LMC 1,107 against 740 at 80 %), Type Ia rates, bubbles' laws.
 
-**Which kinds in which galaxy** [M]: the elliptical has no star-forming region, 0.31 Type Ia a century, 7,500 planetary nebulae. The lenticular has about 520 faint regions. The starburst dwarf has 630-720, up to log L 39.7, with 0.69 of its light diffuse. The merger's two discs together have 34,800, up to 39.7.
+**How the census changes with a galaxy** (`curves-evolution.png`, `ages.png`) [M]. *Age*, 3.3e10 Msun of gas turning into stars over 5 Gyr: from 4 to 13 Gyr star formation falls from 4.9 to 0.8 Msun/yr, regions from 28,800 to 6,300, optical remnants from 2,070 to 370, the brightest 370 pc by 2.3 times only, while planetary nebulae grow from 7,500 to 12,500 and Type Ia from a tenth of core collapses to a quarter. *Gas share*, 0.03 to 0.6 at the same stars: regions 1,900 to 41,800, brightest 1.3e39 to 2.2e40 erg/s; planetary nebulae do not care. *Size*, 0.5 to 2 times, same rate: numbers stay, the brightest falls by half, since thin star formation makes only small clusters. *Mass*, 1e8 to 1e11 Msun: 160 to 15,200 regions, and seeds of the smallest differ by several times. Median sizes hardly move (12-15 pc) in any row: nothing published was found to check that.
 
 ## 3. The chain
 
-`physics/nebular/chain.ts` holds the laws, `physics/nebular/census.ts` the draw. Everything follows from the galaxy's record, its seed and the time.
+`physics/nebular/chain.ts` holds the laws, `bunch.ts` the bursts, `census.ts` the draw. Everything follows from the galaxy's record, its seed and the time.
 
 | Step | Law | Basis |
 |---|---|---|
 | Star formation -> complexes | one per slot every 72 Myr, dN/dm ~ m^-2 from 100 Msun, as ranks of a Poisson process, so that small edits never add or remove one | Rice 2016 ABS (-1.6 to -2.2); lower end A |
-| Upper mass | clusters 3.8e6 Msun x star formation per kpc^2 there; complexes ten times that | linear law ABS; constant set on M31 and M33 |
+| Upper mass | clusters 5.7e3 Msun x (star formation per kpc^2 there and then / 1.5e-3)^1.1, bursts included; complexes ten times that | power ABS (Johnson 2017, Wainer 2022); constant set on M31 and M33 |
 | Clouds | stars / (what 14 Myr of the depletion time leaves), at most 1.5e6-1e7 Msun; 100 Msun/pc^2 | Corbelli 2017, Rice 2016 ABS |
-| Place | follows H2; spread 0.34 kpc across an arm at the Sun's radius; half the height of the gas; then a dense clump of the dust field | Reid 2019 P; Anderson 2019 ABS |
-| Clusters | m^-2 from 50 Msun, formed over one crossing time of the cloud | ABS; A |
+| Bursts | ln(rate) is a sum of five octaves of a random field, 1,024 to 64 pc, variance 0.55 each, each lasting 3.3 S^0.33 Myr. A slot is born where round its site the field is high at its own time, and its mass goes with the field's mean there | sizes, strength A within Odekon 2008; times ABS |
+| Place | follows H2; spread 0.34 kpc across an arm at the Sun's radius; half the height of the gas; then a dense clump of the dust field; never inside a hole an older complex has blown, but on its wall | Reid 2019 P; Anderson 2019 ABS; wall A |
+| Drift | with the rotation curve against the pattern, once the cloud lets go | D |
+| Clusters | m^-2 from 50 Msun, formed over one crossing time of the cloud, ever faster (stars ~ t^2) | ABS; Lee 2016 P |
 | Stars | each above 8 Msun drawn from Kroupa's function; the count is Poisson | D |
 | Light | table by mass (Martins 2005 P), falling tenfold over the last 0.7 of a life | A; gives 1.3 times Kennicutt & Evans |
-| Size | warm gas, light and winds push until the cloud's pressure holds; past the edge the gas streams out | D; pressure profile A, set on n_e D = 630 |
+| Size | warm gas, light and winds push until the cloud's pressure holds; the cloud wears away from 3 to 10 Myr, and an old cluster lights ever thinner gas; past the edge the gas streams out. Fronts that touch become one, gone over until none is left | D; pressure profile A, set on n_e D = 630; cloud life ABS |
 | Leak | 25 % at once, 75 % once open | A, set on the diffuse share |
-| Later | explosions where and when those stars die; Wolf-Rayet rings by the star's own time in that phase; holes from the same clusters | D |
+| Later | explosions where and when those stars die; Wolf-Rayet stars from 18, 23, 37 Msun at the metals of the Milky Way, LMC, SMC, for up to 0.5 Myr; holes from the same clusters | Shenar 2020 ABS; time A, counts are the test |
 | Type Ia | 1.3e-3 per Msun, t^-1.1, over the galaxy's history | Maoz & Graur 2017 ABS |
 
-**Totals.** Stars formed match the galaxy's rate within 0.4-7 % (12 draws): the scatter of the few heaviest complexes. Quieter galaxies scatter more, as real ones do. Light is brought to the galaxy's own H-alpha by one factor for all regions (0.7-0.9 before dust, given as `scale`). Regions, leak and remainder add up to it; a test checks this.
+**Totals.** Stars formed match the galaxy's rate within 1-5 % in large galaxies and 20 % in the SMC, whose few heaviest complexes decide. Light is brought to the galaxy's own H-alpha by one factor for all regions (0.7-0.9 before dust, given as `scale`). Regions, leak and remainder add up to it; a test checks this.
 
 **Memory.** A region is about 16 numbers (64 bytes packed), so 12,000 cost 0.8 MB. In our code they are JavaScript objects, several times that. No grids. The march holds the 4,096 brightest (112 bytes of table each, 16 more than before); fainter ones, 1-10 % of the light, stay in the smooth young layer. That choice does not depend on the camera, so nothing changes as it moves.
 
-**Cost** [M, this machine, one core]: the full draw takes 0.4 s (LMC) to 3 s (Milky Way), its first 1,134 slots 0.5 s; a whole scene 1.6-9 s against 1.4-8 s before. Per pixel nothing new, except one table row read per region step.
+**Cost** [M, this machine, one core, other jobs running]: drawing the complexes takes 1.1 s (LMC), 2 s (M33), 6 s (grand spiral), 9 s (Milky Way), its first 1,134 slots 0.5 s. **That is some three times the first pass**, all of it the burst field (20 tries of 2-3 octaves for each slot). A worker, or a table of the two widest octaves, would win it back. Per pixel nothing new.
 
-## 4. Gaps and their causes
+**Edits.** A slot's birth time never depends on its place, and its place is a steep mean of its tries, not the best one; so a small edit moves regions smoothly and none comes or goes (`ism-continuity.test.ts`). The pattern repeats after 72 Myr, as every slot does.
 
-- **Bright end too flat in M31 and M33.** Ours bends at the light of the single brightest star (about 2e37 erg/s here); below that the m^-2 law shows through. Real M31 already bends at 4e36. Its brightest stars may be fainter, its regions may leak more as they brighten (seen in the LMC and SMC, ABS), or dust hides them. A leak that grows with light would steepen the curve; it was not added, because it would be tuned on two galaxies.
-- **Too few large regions.** Our sizes are where photons run out in even gas. Surveys draw outlines round whole groups, shells and faint skirts.
-- **No 30 Doradus.** Our complexes form independently. In the LMC and M33 star formation is bunched in time and place over about a kiloparsec.
-- **M31's holes.** We list every hole; HI maps with 100 pc beams see only clear ones, and holes overlap. Partly real, too: thin gas lets ours grow.
-- **M33 and LMC gas.** The renderer's depletion time comes from a held-out sample and gives M33 about three times its measured H2. That widens its cloud masses. It is outside this job.
-- **Milky Way's giants.** The 18 brightest give 0.12 of the light; Murray & Rahman 2010 (ABS) give half to 18 complexes with their surroundings, at much coarser blur.
+## 4. Fault 4 taken apart: why the brightest regions were too faint
+
+`giants.ts` follows the brightest complex from its stars to the survey. Of the suspects:
+- **Cluster mass function and its cut-off: not the main fault.** The LMC's heaviest living complex has about 1.5e5 Msun, enough for 39.4-39.6 if all its stars were young at once.
+- **Births in time: a fault.** They were spread evenly over up to 10 Myr, which costs a factor of 2-3 of the peak. They now quicken.
+- **Births in space and time: a fault.** Without bursts the neighbourhood's rate was always the mean, and so was the cut-off. This gives the LMC its gain of 0.15 dex in the median and 0.3 at the top.
+- **Escape of ionising light: small,** 0.1-0.15 dex.
+- **How it was measured: a large part, for M33 all of it.** NGC 604 and 30 Doradus are quoted for some 370-400 pc; we compared single fronts. In one aperture the first pass's M33 was only 0.2 low.
+- **What is left in the LMC is its input.** Its record holds the mean rate of 5 Gyr, 0.2 Msun/yr, and the scene's activity setting takes 15 % off that. Both H-alpha and Wolf-Rayet stars say that it forms about 1.5 times more today: 154 Wolf-Rayet stars against M33's 206 is a ratio of 0.75, our rates give 0.45. Raising it for this galaxy alone would be tuning, so it stands. 30 Doradus is then a burst that 2 of our 12 LMCs have.
+
+## 4b. Other gaps and their causes
+
+- **M31's brightest region got worse.** Bursts lift the cut-off everywhere, and M31's thin disc has more room for rare ones. A stronger answer to thin star formation, or shear that tears patches apart in M31 but not in the LMC, would part them. Not tried.
+- **Bright end too flat in M31 and M33.** As before: ours bends at the light of the brightest single star (2e37 erg/s), M31's at 4e36.
+- **Too few large regions; density low.** Surveys draw outlines round faint skirts and shells; ours stop where the cluster's photons do.
+- **Clumping: too strong below 100 pc, too weak in time.** One heavy complex gives many separate regions, which drags D down, most of all in the dwarfs. And pairs born together by chance of place, at any time, blur the age difference.
+- **M31's gas map has no ring at 10 kpc**, so its regions fill the middle. That map is outside this job.
+- **Holes** are listed whole; HI maps see only clear ones.
+- **The same speed without units** is still read as 20 Myr in `star-clusters.ts` (two fall-back paths), `camera-starfield.ts` and `hii-nebulae.ts` when a scene has no potential table. Not touched: they are not used once a census is there.
 
 ## 5. The ten corrections of `nebula-physics.md`
 
@@ -107,28 +117,28 @@ Arms, clustering, distance from the parent cloud and metals: `curves-place.png`.
 |---|---|---|---|---|---|---|---|
 | Regions chosen by the camera | fixed 4,096 (`hii-clusters.ts` `hiiClusters`) | swap by apparent size, groups for the rest, as `pn-gpu.ts` | census | +0.4 MB | one sort per move | under 3 kpc | raise the limit to 1e47 near the eye / groups with no jump |
 | A colour per region | shared palette | [O III] and [N II] totals by star, metals and age (`nebula.ts` has them) | census | 16 bytes each | 1 row read | all | two factors per region / full line set |
-| Bunched star formation | independent complexes | parents of about 1 kpc and 30 Myr | seed, HI | none | none | all | shared birth times / superbubble triggering |
+| Faster bursts | `bunch.ts` | the two widest octaves as a table; a worker | seed | 0.1 MB | 3 times less per slot | none | table / typed arrays |
 | Shells for holes | radii only | walls lit by the cluster inside, gas removed | census | 32 bytes each | one sheet per ray | under 10 kpc | ellipsoid cavity / swept front |
 | Mergers | census works on each disc | interacting scenes carry no gas field, so the renderer still uses the old packets | tidal map | as now | as now | all | place drawn regions through the map |
 | Pulsar threads | - | row 1 above | - | 7 numbers per direction | - | near | - |
 | Faster draw | 0.4-3 s | worker or typed arrays | - | - | - | - | - |
 
-Order: colour per region, camera choice, bunching, hole shells, mergers.
+Order: faster draw and bursts, colour per region, camera choice, hole shells, mergers.
 
 ## 7. Pictures and how they were made
 
-`tools/objects/nebula-census/render.cpp` marches the scene's own gas field on the CPU. Each region's front is found through that gas in 576 to 36,864 directions, and its light adds up to the census's. It is not the renderer: single scattering is left out, remnants are modulated rings, and stars below 9 Msun are smooth light. Shown in true linear light with glare and a film curve.
+`tools/objects/nebula-census/render.cpp` marches the scene's own gas field on the CPU; `picture.py` develops it: linear light, a telescope's blur and glare, a film curve, no survey stretch. One exposure for both tilts of a galaxy. It is not the renderer: single scattering is left out, remnants are modulated rings.
 
-**Shown / not shown** in the final views: 1 regions strung along arms, yes; 2 most of them tiny, yes; 3 blue-white cores and red rims, yes; 4 ragged edges set by the gas, yes; 5 dark lanes across them, yes; 6 open sides fading, partly; 7 clusters inside, yes; 8 groups that merge, yes; 9 pillars and bright-edged fingers, no; 10 filaments inside giants, weak; 11 remnants as thin broken shells, weak; 12 diffuse gas between, yes, too even.
+Five rounds (`2-round-*.png` in the images branch). 1: right tilt; green cast, white dots, brown stars. 2: H-alpha rose, stars of 0.1-1 Gyr by the star formation rate, groups as single stars; bands at 45 degrees. 3: bands gone; grain like noise, hard outlines from the film curve. 4: inner structure visible; the curves beside it showed the drift and the shrinking. 5: both fixed; lumpy outer arm, fixed for the final set.
 
-**What gives them away:** regions look like separate blobs where real giants are webs of loops; clouds are lumps, not filaments; the diffuse light has no holes. Next pass: shells round older clusters, and fronts with folds.
+**What still gives them away:** giants are clusters of blobs, not webs of loops with cavities; nearly all fronts are drawn out along the same shear direction; dust lanes along the arms are weak; most regions show an [O III] core, while real spirals of solar metals are redder; seen whole, regions are white dots; galaxies of the same seed share their gas pattern (M33 and the LMC look like sisters). Next: shells round older clusters, a colour per region, fronts with folds.
 
 ## 8. Drawing research
 
-arXiv being closed, the 15 full readings that `LOOK.md` asks for were **not** possible. This job leans on the notes of `nebulae`, `nebula-shapes`, `remnants` and `variety`, and spent its time on the counts. The pictures are therefore a first set, four rounds, not a finished look.
+arXiv being closed, the 15 full readings that `LOOK.md` asks for were again **not** possible. Work went into the causes and the counts.
 
 ## 9. Sources (all ABS)
 
-Regions: WISE 1312.6202; Mascoop 2102.09033; Anderson 2019 1812.02244; Azimlu 1108.4044; Wyder 1997 PASP 109, 927; Hodge 1999 PASP 111, 685; Cardwell 2000; Pellegrini 1202.3334; GLOSTAR 2407.05770; Oey & Clarke astro-ph/9712157; Murray & Rahman 0906.1026. Clusters and clouds: Johnson 1703.10312; Wainer 2201.04161; Rice 1602.02791; Miville-Deschenes 2017; Corbelli 1703.09183; Kawamura 0908.1168. Remnants and stars: Long 2018; Bozzetto 1703.02676; Maoz & Graur 1703.04540; Neugent & Massey 1908.06238. Planetary nebulae: Buzzoni astro-ph/0602458; Local Group table of 2015. Shells: the Magellanic review (S1743921307001263).
+Regions: WISE 1312.6202; Mascoop 2102.09033; Anderson 2019 1812.02244; Azimlu 1108.4044; Wyder 1997 PASP 109, 927; Hodge 1999 PASP 111, 685; Cardwell 2000; Pellegrini 1202.3334; GLOSTAR 2407.05770; Oey & Clarke astro-ph/9712157; Murray & Rahman 0906.1026. Clusters and clouds: Johnson 1703.10312; Wainer 2201.04161; Rice 1602.02791; Miville-Deschenes 2017; Corbelli 1703.09183; Kawamura 0908.1168. Remnants and stars: Long 2018; Bozzetto 1703.02676; Maoz & Graur 1703.04540; Neugent & Massey 1908.06238. Planetary nebulae: Buzzoni astro-ph/0602458; Local Group table of 2015. Clustering: Sanchez 1007.3621; Odekon 0804.4607; Efremov & Elmegreen astro-ph/9805259; Bastian 0912.1745. Wolf-Rayet limits: Shenar 2001.04476; Neugent 1807.01209. NGC 604: 2510.03144. LMC rate: 0709.1990, Harris & Zaritsky 0908.1422. Shells: the Magellanic review (S1743921307001263).
 
 **Downloads to ask for** (small tables): VizieR J/AJ/142/139 (M31), J/PASP/111/685 (M33), J/ApJ/755/40 (LMC, SMC), J/ApJS/212/1 (Milky Way), J/ApJ/834/57 (clouds). With them the curves could be laid on real points instead of published slopes and totals.

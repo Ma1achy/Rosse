@@ -9,7 +9,7 @@ from picture import bar, colours, develop, frame
 def exposure(a, kind):
     y = np.sort(a.mean(-1).ravel()); half = np.cumsum(y) / y.sum()
     # Lines: half their light is in a few bright pixels, so the level is taken from the area: the brightest tenth of the disc's gas.
-    return .035 / np.percentile(y, 90) if kind == 'lines' else .15 / y[np.searchsorted(half, .5)]
+    return .035 / np.percentile(y, 90) if kind == 'lines' else .22 / y[np.searchsorted(half, .5)]
 if __name__ == '__main__':
     stem, n, px, out, name, pc = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), sys.argv[4], sys.argv[5], float(sys.argv[6]); sheet = Image.new('RGB', (2 * n + 6, 2 * n + 6), (12, 12, 12))
     for i, kind in enumerate(('lines', 'visible')):

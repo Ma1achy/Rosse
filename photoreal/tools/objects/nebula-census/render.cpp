@@ -107,7 +107,7 @@ int main(int c, char** v) {
   fprintf(stderr, "%zu regions with a front of %zu\n", big.size(), regs.size());
   vector<float> mid0(size_t(W) * H, 0.f), out(size_t(W) * H * 7, 0.f), depth(size_t(W) * H * 9, 0.f);  // depth: optical depth (V) at 8 heights and behind all, for the point lights
   const float KV = 5.3e-22f * 3.086e18f, kr[7] = {.81f, 1.12f, .81f, .79f, .76f, 1.06f, 1.35f}; float rd = head[9], old = head[10] / (2 * 3.14159f * rd * rd * 600) * 0.45f; const float zm = clampf(head[14], .15f, 1.2f), oldc[3] = {1.08f + .12f * zm, .97f, .84f - .16f * zm}, midc[3] = {.8f, 1, 1.3f};
-  { double h = 0; int nr = head[0], np = head[1]; for (int a = 0; a < nr; a++) for (int b = 0; b < np; b++) h += std::pow(M[(size_t(a) * np + b) * 5], .85) * (a + .5) * std::pow(head[2] * 1000 / nr, 2) * 6.2832 / np; head[13] = 3 * .9e9 * head[15] / (h * 300);   // stars born 0.1 to 1 Gyr ago at today's rate, 3 Lsun a Msun [P]
+  { double h = 0; int nr = head[0], np = head[1]; for (int a = 0; a < nr; a++) for (int b = 0; b < np; b++) h += M[(size_t(a) * np + b) * 5] * smooth(nr - 1, .8f * nr, a) * (a + .5) * std::pow(head[2] * 1000 / nr, 2) * 6.2832 / np; head[13] = 3 * .9e9 * head[15] / (h * 300);   // stars born 0.1 to 1 Gyr ago at today's rate, 3 Lsun a Msun [P]
      }
   #pragma omp parallel for schedule(dynamic, 4)
   for (int j = 0; j < H; j++) for (int i = 0; i < W; i++) {
@@ -128,7 +128,7 @@ int main(int c, char** v) {
       n *= keep; float dt = n * KV * ds, zo = inc > .05f ? oldAt(p.x, p.y) : z00, sr = std::hypot(p.x, p.y), star = old * (1 - head[11]) * std::exp(-sr / rd) / std::pow(std::cosh((p.z - zo) / 300), 2), rb = std::hypot(sr, p.z * 1.4f), core = .17f * rd;
       star += head[11] * head[10] * .45f / (8 * 3.14159f * core * core * core * .7f) * std::exp(-rb / core);
       // Stars of 0.1 to 1 Gyr: a thinner, bluer disc that still leans to the gas they came from.
-      float mid = head[13] * std::pow(m.h2, .85f) / std::pow(std::cosh((p.z - zo) / 150), 2);
+      float mid = head[13] * m.h2 * smooth(1, .8f, std::hypot(p.x, p.y) / 1000 / head[2]) / std::pow(std::cosh((p.z - zo) / 150), 2);
       // Diffuse light: what the regions lost, stopped by the thin gas near them; layer of 250 pc (sech^2). A floor of a fifth is smoother than a pixel's sheets.
       float dig = leakMap.at(p.x, p.y) / (2 * LAYER_PC) / std::pow(std::cosh((p.z - m.z0) / LAYER_PC), 2) * (.2f + .8f * webOf(f > 0 ? f : field(p, fp)) / webMean);
       e[0] += dig; e[1] += .3f * dig; e[2] += .45f * head[14] * dig; e[3] += .38f * std::sqrt(head[14]) * dig; for (int k = 0; k < 3; k++) e[4 + k] = star * oldc[k] + mid * midc[k];

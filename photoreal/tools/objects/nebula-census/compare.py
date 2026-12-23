@@ -29,6 +29,11 @@ def seen(g, res, lmin=0., em_min=20., limit=60000):
     o = np.array(out); em = 3 * o[:, 2] / HA / (4 * np.pi * 2.59e-13 * (o[:, 3] * 3.0857e18) ** 3) * 4 / 3 * o[:, 3]
     return o[(o[:, 2] >= lmin) & (em > em_min)]
 
+def near(g, reach=185):
+    """The most light inside a circle of that radius, pc."""
+    r = np.array(g['regions'], float)
+    if not len(r): return np.nan
+    x = r[:, :2] * 1000 * g['kpc']; return max(r[np.hypot(*(x - c).T) < reach, 3].sum() for c in x[np.argsort(-r[:, 3])[:60]])
 def slope(L, lo, hi=np.inf):
     """dN/dL ~ L^-a above lo, by maximum likelihood; error a/sqrt(N)."""
     x = L[(L > lo) & (L < hi)]

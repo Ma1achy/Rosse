@@ -42,7 +42,7 @@ def bar(im, px_pc, pc, text):
     d = ImageDraw.Draw(im); n = int(pc / px_pc); x, y = 40, im.height - 50; d.rectangle((x, y, x + n, y + 4), fill=(235, 235, 235)); d.text((x, y - 30), f"{pc / 1000:g} kpc" if pc >= 1000 else f'{pc:g} pc', fill=(235, 235, 235), font=font(20)); d.text((40, 28), text, fill=(235, 235, 235), font=font(22)); return im
 if __name__ == '__main__':
     p, W, H, out, kind = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5]; b = int(sys.argv[7]) if len(sys.argv) > 7 else 1
-    a = colours(frame(p, W, H, b), kind); e = float(sys.argv[6]) if len(sys.argv) > 6 and sys.argv[6] != 'auto' else (.09 / np.percentile(a.mean(-1), 98) if kind == 'lines' else .08 / np.median(a.mean(-1)))
+    a = colours(frame(p, W, H, b), kind); e = float(sys.argv[6]) if len(sys.argv) > 6 and sys.argv[6] != 'auto' else (.09 / np.percentile(a.mean(-1), 98) if kind == 'lines' else .11 / np.median(a.mean(-1)))
     im = Image.fromarray(develop(a, e)); print(out, 'exposure', f'{e:.3g}')
     if len(sys.argv) > 10: bar(im, float(sys.argv[8]) * b, float(sys.argv[9]), sys.argv[10])
     im.save(out)
