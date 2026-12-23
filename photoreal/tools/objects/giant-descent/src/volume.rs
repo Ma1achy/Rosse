@@ -36,11 +36,11 @@ fn plumes(q: &Shape, lv: &Level, org: (f32, f32)) -> Vec<Plume> {
 }
 /// How far inside a rising plume a point lies, in plume radii (negative outside).
 #[inline(always)] fn inside(p: &Plume, q: &Shape, x: f32, y: f32, z: f32) -> f32 {
-    let t = (z - p.z0) / (p.z1 - p.z0); if t < -0.02 || z > p.z1 + 0.9 * p.r { return -9. } let up = z - p.z0; let hgt = p.z1 - p.z0;
+    let t = (z - p.z0) / (p.z1 - p.z0); if t < -0.15 || z > p.z1 + 0.9 * p.r { return -9. } let up = z - p.z0; let hgt = p.z1 - p.z0;
     let lean = up * (0.35 + 0.65 * t); let (dx, dy) = (x - p.x - p.lx * lean, y - p.y - p.ly * lean); let bu = 0.86 + 0.20 * pn(z / (1.1 * p.r) + 7., p.s as f32 * 0.13, 0.5, p.s, 0) + 0.10 * pn(z / (0.45 * p.r), p.s as f32 * 0.17, 1.5, p.s, 0);
     // outflow: where the rise dies the plume swells into a thick dome, drawn out down the shear
     let o = (z - (p.z1 - 0.42 * hgt.min(3. * p.r))) / (0.42 * hgt.min(3. * p.r)); let sw = p.spread * st(0., 0.55, o); let dn = (dx * p.lx + dy * p.ly) / (p.lx * p.lx + p.ly * p.ly).sqrt().max(1e-4); let r = p.r * (bu + sw + 0.8 * sw * st(0., 2. * p.r, dn));
-    let r = r * (0.72 + 0.28 * st(0.0, 0.5, t)); let cap = p.r * (0.9 + 0.5 * sw); let zc = p.z1 - cap; let h2 = dx * dx + dy * dy; let k = if z > zc { ((z - zc) / cap).powi(2) } else { 0. }; let _ = q; 1. - (h2 / (r * r) + k).sqrt()
+    let r = r * (0.72 + 0.28 * st(0.0, 0.5, t)); let cap = p.r * (0.9 + 0.5 * sw); let zc = p.z1 - cap; let h2 = dx * dx + dy * dy; let k = if z > zc { ((z - zc) / cap).powi(2) } else { 0. }; let _ = q; 1. - (h2 / (r * r) + k).sqrt() - 4. * (0.12 - t).max(0.)
 }
 pub fn build(lv: &mut Level, q: &Shape, org: (f32, f32)) {
     let (n, nz, cell) = (lv.n, lv.nz, lv.cell); let half = n as f32 * cell * 0.5; let u = q.u; let nd = q.d.len(); let mut cols = vec![[Col { base: 0., top: 0., m: 0., w: 1., rain: 0. }; 3]; n * n]; let page = &lv.page;
