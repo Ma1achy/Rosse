@@ -164,6 +164,8 @@ Small pictures of every round are in `rounds/` on the images branch, numbered by
 | 5 | snow like corduroy; dotted rings on the ground; blizzard darker than its snow, and endless to compute | cubic instead of straight reading between pages; **a fault in one-world's ground**: a page share under 0.001 was dropped from the height, worth over a metre at 2300 m; even light in white air; a negative step below coarse ground |
 | 6, full size | gravel's grit seen through the snow; grit runs down stones like hair; a stroke 100 times too bright, then drawn over the cloud that should hide it; water painted on a stone where two pages meet | grit ends under snow and is asked for in space; a stroke's light set from megajoules, dimmed by the cloud in front; the greater share decides between stone and pool |
 
+The first shower clip lost its whole sky half way: the axes of the drifting cloud pages went out of square and the error grew each frame. They are squared after each move now (test).
+
 It got worse twice: smoothing the snow first made straight stripes, and the first true whiteout showed nothing at all. The whiteout is kept as `whiteout.rec`; the picture is a ground blizzard.
 
 **Target list, judged in our own pictures**
@@ -200,7 +202,10 @@ It got worse twice: smoothing the snow first made straight stripes, and the firs
 9. **Storms drift as fixed patterns**, without growing or dying. In the shower clip the clouds keep their shape.
 10. **Wet ground under a grey sky looks like felt**: too little mirror on the stones, and grit of one kind everywhere.
 11. Lightning's decay in cloud is unchecked. It should be set against the path tracer of `planet-atmospheres`.
-12. No GPU version, so no timing. The 1.5 ms is a count.
+12. In the Titan picture one stone in the right-hand pool is still striped, where two land pages of different fineness meet.
+13. The shower clip shows ten minutes of drift: the bow fades, but the storm does not clear the view. Its near ground does not change with the rain.
+14. `storm-front`, `rainbow`, `snowfield`, `dust-front`, `before-rain` and the puddle clip were drawn some small fixes before the last commit; a new drawing will differ a little.
+15. No GPU version, so no timing. The 1.5 ms is a count.
 
 **Next pass:** photographs; plants when they arrive; flow along the tree of hollows, which already knows every brim; snow, lifted snow and mist from temperature, wind and soil; virga and Venus pictures; hail and dust devils.
 
