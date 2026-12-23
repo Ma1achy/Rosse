@@ -151,7 +151,7 @@ def fe_bump(e_ev, eos):
     Rosseland mean at 1.8e5 K, 1e-8 g/cm3 is about twice scattering (PRIOR target; tested to lie in 1.5-3)."""
     f = eos['frac'].get('Fe')
     if f is None: return np.zeros((eos['ne'].size, np.size(e_ev)))
-    act = f[:, 5:14].sum(1); return (eos['per_gram'][-1] * act)[:, None] * 1.1e-18 * np.exp(-.5 * (np.log(e_ev / 75.) / .55)**2)
+    act = f[:, 5:14].sum(1); return (eos['per_gram'][-1] * act)[:, None] * 5e-20 * np.exp(-.5 * (np.log(e_ev / 75.) / .55)**2)
 
 
 def opacity(x, t, e_ev, p=None, rho=None, bump=True, parts=False):

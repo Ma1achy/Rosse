@@ -11,13 +11,13 @@ E = P.common_energies(); E = E[E < 6e4]
 
 def build(name):
     """ln(I / B(Teff)) on E for each (T, gravity, angle). Outside the solved band: held at the edge value."""
-    x = F.mass_fractions(name); out = np.zeros((LT.size, GC.size, 5, E.size), np.float32); err = np.zeros((LT.size, GC.size, 2))
+    x = F.mass_fractions(name); out = np.zeros((LT.size, GC.size, 5, E.size), np.float32); err = np.zeros((LT.size, GC.size, 3))
     for i, lt in enumerate(LT):
         for k, g in enumerate(GC):
             T = 10**lt; s = A.solve(T, A.gravity(g, T), x); b = np.log(np.maximum(A.planck(s.e, np.array([T]))[0], 1e-290)); scale = np.log(P.SB * T**4 / s.flux)
             for m in range(5): out[i, k, m] = np.interp(np.log(E), np.log(s.e), np.log(np.maximum(s.up[m], 1e-290)) - b + scale)
-            err[i, k] = s.surface_err, s.err
-    np.savez(os.path.join(OUT, name + '.npz'), r=out, err=err); return name, err[..., 0].max(), err[..., 1].max()
+            err[i, k] = abs(s.flux / (P.SB * T**4) - 1), s.err, s.clear
+    np.savez(os.path.join(OUT, name + '.npz'), r=out, err=err); return name, err[..., 0].max(), err[..., 1].max(), (err[..., 2] > .3).sum()
 
 
 class Surface:
@@ -43,6 +43,15 @@ class Surface:
         t = np.atleast_1d(np.asarray(t, float)); e2 = np.broadcast_to(np.atleast_2d(e), (t.size, np.atleast_2d(e).shape[1]))
         nu = e2 * P.EV / P.HP; u = np.minimum(e2 / (P.KB * t[:, None] / P.EV), 680)
         return 2 * P.HP * nu**3 / P.CL**2 / np.expm1(u) * np.exp(np.clip(self.ratio(e2, t, g, mu), -60, 60))
+
+
+def energy(name):
+    """Flux of the stored table / sigma T^4 for every cell: must be 1."""
+    d = np.load(os.path.join(OUT, name + '.npz'))['r']; q = np.zeros(d.shape[:2])
+    for i, lt in enumerate(LT):
+        b = A.planck(E, np.array([10**lt]))[0]
+        for k in range(GC.size): q[i, k] = 2 * np.pi * sum(w * m * np.trapezoid(np.exp(d[i, k, n]) * b, E * P.EV / P.HP) for n, (m, w) in enumerate(zip(A.MU, A.WM))) / (P.SB * 10**(4 * lt))
+    return q
 
 
 if __name__ == '__main__':

@@ -21,7 +21,7 @@ def feautrier(ka, sc, b, m, h_bot=None, iters=6, f=None, fh=None):
     ka, sc, b: [d, f]; m: column [d]. Returns J, H (Eddington flux at mid points and surface), f, fh, I(mu) up."""
     chi = ka + sc; eps = ka / chi; dt = np.maximum((chi[1:] + chi[:-1]) / 2 * np.diff(m)[:, None], 1e-30); nd, nf = b.shape
     if f is None: f = np.full((nd, nf), 1 / 3); fh = np.full(nf, .5)
-    dbdt_b = (b[-1] - b[-2]) / dt[-1]
+    dbdt_b = np.clip((b[-1] - b[-2]) / dt[-1], -.5 * b[-1], .5 * b[-1])  # where the column is transparent the slope is meaningless: bounded
     for _ in range(iters):
         # moment equation d2(fJ)/dtau2 = eps (J - B)
         a = np.zeros((nd, nf)); c = a.copy(); d = a.copy(); r = a.copy(); dm = (dt[1:] + dt[:-1]) / 2
@@ -86,12 +86,13 @@ def solve(teff, g_net, x, nd=80, iters=90, tol=4e-3, grey=None, verbose=False):
     def depth(ka, sc, t):
         kr = ross(ka, sc, t); return kr, kr[0] * m[0] + np.concatenate([[0], np.cumsum((kr[1:] + kr[:-1]) / 2 * np.diff(m))])
     if grey is None:  # start: grey T(tau) on the real Rosseland depth, column cut where light is well thermalised
-        for k in range(14):
+        for k in range(20):
             ka, sc = kap(t); kr, tau = depth(ka, sc, t); t = .4 * t + .6 * teff * (.75 * (tau + .6))**.25
-            if k in (2, 5, 8, 11):
-                bb = planck(e, t); th = np.sqrt(3 * kr * np.trapezoid(ka * bb, e, axis=1) / np.trapezoid(bb, e, axis=1))
+            if teff < 6e4: t = convect(t, np.log(m[1] / m[0]))[0]
+            if k in (2, 5, 8, 11, 14, 17):
+                bb = planck(e, t); th = np.trapezoid(bb, e, axis=1) / np.trapezoid(bb / np.sqrt(3 * ka * (ka + sc)), e, axis=1)  # harmonic: set by the clearest window
                 star = np.concatenate([[0], np.cumsum((th[1:] + th[:-1]) / 2 * np.diff(m))]); deep = np.minimum(tau / 40, star / 10)
-                last = np.nonzero(deep > 1)[0]; mb = m[last[0]] if last.size else m[-1] * 10; mt = m[max(np.searchsorted(tau, 3e-6) - 1, 0)]
+                last = np.nonzero(deep > 1)[0]; mb = min(m[last[0]] if last.size else m[-1] * 10, 1e5); mt = m[max(np.searchsorted(tau, 3e-6) - 1, 0)]
                 new = np.geomspace(max(mt, mb * 1e-9), mb, nd); t = np.interp(np.log(new), np.log(m), t); m = new
     for it in range(iters):
         ka, sc = kap(t); b = planck(e, t); j, h, f, fh, up = feautrier(ka, sc, b, m, iters=5 if it == 0 else 2, f=f, fh=fh)
@@ -112,7 +113,9 @@ def solve(teff, g_net, x, nd=80, iters=90, tol=4e-3, grey=None, verbose=False):
         if conv.any(): t = t * np.clip(h0 / ht[0], .5, 2)**.1  # a convective layer below carries what is asked: shift it whole
         if grey is None and teff < 6e4: t, conv = convect(t, np.log(m[1] / m[0]))
     err, t, j, h, up, ka, sc, heat, err_h, ht = best
-    o = Slab(); o.e, o.t, o.m, o.j, o.up, o.h = e, t, m, j, up, h[0]; o.flux = 4 * np.pi * ht[0]; o.err = err_h.max(); o.surface_err = err_h[0]
+    o = Slab(); o.e, o.t, o.m, o.j, o.up, o.h = e, t, m, j, up, h[0]; o.flux = 2 * np.pi * sum(w * mu * (u @ wt) for w, mu, u in zip(WM, MU, up))  # what really leaves, from the angles
+    o.clear = (up[2] * np.exp(-np.sqrt(3 * ka * (ka + sc))[:-1].T @ np.diff(m))) @ wt / (up[2] @ wt)  # share of light from below the column: large = result depends on the disc's real thickness
+    o.err = err_h.max(); o.surface_err = err_h[0]
     o.heat = heat.max(); o.teff, o.g, o.x = teff, g_net, x; o.ka, o.sc = ka, sc; return o
 
 

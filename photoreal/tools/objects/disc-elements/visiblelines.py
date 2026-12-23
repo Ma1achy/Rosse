@@ -26,7 +26,7 @@ def shape(name, wave, t, ne, turb=10e5):
     lam, el, st, _, _, _, w17, pw, kind = LINES[name]; mass = F.A[F.EL.index(el)] * 1.6605e-24; dop = lam * np.sqrt(2 * P.KB * t / mass + turb**2) / P.CL
     g = w17 * (ne / 1e17)**pw / 2; x = wave[None] - lam; s = np.sqrt(g**2 + dop**2)[:, None]
     core = np.exp(-(x / dop[:, None])**2) / (np.sqrt(np.pi) * dop[:, None]); f = (g / (g + dop))[:, None]
-    wing = .8717 / s / (1 + (x / s)**2)**1.25 / 2.0914 if kind == 'stark' else s / np.pi / (x**2 + s**2)  # Holtsmark wing x^-5/2, or Lorentz x^-2
+    wing = 1 / (2.3963 * s) / (1 + (x / s)**2)**1.25 if kind == 'stark' else s / np.pi / (x**2 + s**2)  # Holtsmark wing x^-5/2, or Lorentz x^-2
     return ((1 - f) * core + f * wing) * lam**2 / (P.CL * 1e8)
 
 
