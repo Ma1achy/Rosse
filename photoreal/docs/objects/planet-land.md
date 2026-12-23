@@ -136,7 +136,7 @@ Two walls in the first pictures were not a limit of heights at all but steps in 
 | Mars-like crater from 24 km | 26.7, 53 | 11.3, 22 | 9.4, 19 | 8.2, 16 | 30.4, 33 | 0.02 px |
 | Lava plain from 75 m | 61.0, 126 | 29.1, 60 | 24.6, 51 | 20.6, 43 | 49.5, 60 | 0.08 px |
 | Mars-like plain, standing | 90.5, 217 | 42.4, 102 | 35.3, 85 | 28.5, 69 | 105, 153 | 0.02 px |
-@@RANGEROW@@
+| Snowy range from 7 km | 30.2, 60 | 13.3, 26 | 11.3, 23 | 9.8, 19 | 34.0, 37 | 0.04 px (0.23 at pace 1.4) |
 The first version walked at 0.72 with nine halvings: 44.6 reads on the first view. No ray ended on the wrong side of the horizon.
 
 | View | Reads a pixel: reference | default | cheap | Split of the default | Reads a frame at 3024 x 1890, default |
@@ -144,14 +144,16 @@ The first version walked at 0.72 with nine halvings: 44.6 reads on the first vie
 | Crater from 24 km | 146 (first version 168) | 93 | 88 | finding the ground 24 %, shadow 38, sky light 27, slope and colour 11 | 0.53 G |
 | Lava plain from 75 m | 165 | 117 | 112 | 41, 29, 21, 9 | 0.67 G |
 | Mars-like plain, standing | 200 | 166 | 164 | 61, 28, 8, 3 | 0.95 G |
-@@RANGECOST@@
+| Snowy range from 7 km | 95 | 65 | 60 | 33, 26, 29, 12 | 0.37 G |
+
+50 to 80 rays a view, sky included. The first three rows were counted at pace 0.9 and before the slope behind walls was read without jumps (four reads near steep ground, not one); the range is the final code at pace 1.2.
 
 - **What was slow was not the walk but its end.** Nine halvings (18 reads) followed every hit. The two last clearances say where the ground is; three or four secant looks find it to 0.03 pixel. On a hilly test view (`trace.test.ts`): 55 reads a ray before, 33 after.
 - **Longer steps cost nothing in accuracy** up to 1.4 times the clearance over the fall, once the end is found that way. Default 1.2.
 - **A second tracer** walks the page's pyramid of maxima (Tevs and others 2008) and climbs to coarser pages while it is high up. It cannot step over a thin crest, but needs as many reads or more. It stays as the check on the walk.
-- **Three settings** (`Scene.care`). *Reference* blends both page levels everywhere. *Default* reads the nearer level for shadow beyond the first three steps and for sky light: a sixth to a third fewer reads, light off by under 0.1 % rms. *Cheap* also takes longer shadow steps and looks four ways for the sky.
+- **Three settings** (`Scene.care`). *Reference* blends both page levels everywhere. *Default* reads the nearer level for shadow beyond the first three steps and for sky light: a sixth to a third fewer reads, light off by 0.02 to 0.34 % rms. *Cheap* also takes longer shadow steps and looks four ways for the sky.
 - **Next cuts,** by size: start the walk from last frame's depth (most of a standing view's steps lie in the first metres and the skim to the horizon); keep sky light in the page, since it does not change with the view; one shadow ray for four pixels where the ground is smooth.
-- At 60 frames a second the default asks for some 30 to 60 G page reads a second at full resolution. That is more than a laptop card can spend on land alone (PRIOR). With shared shadow, stored sky light and a start from the last frame, about a third is left (DERIVED from the split; to be measured).
+- At 60 frames a second the default asks for some 22 to 57 G page reads a second at full resolution. That is more than a laptop card can spend on land alone (PRIOR). With shared shadow, stored sky light and a start from the last frame, about a third is left (DERIVED from the split; to be measured).
 
 ## 6. What we must build
 
@@ -187,32 +189,33 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 
 | Stage | Globe, 6 x 384^2 | Map at 3.5 km | 440 m | 55 m | 7 m |
 |---|---|---|---|---|---|
-| Inputs and start surface | in total | 1.2 s | 1.5 | 1.3 | 1.9 |
-| Erosion, coarse to fine in the map | in total | 2.7 | 4.1 | 5.6 | 5.6 |
-| Ice | - | - | 1.6 | 2.0 | from the 55 m map |
-| Rivers, mouths, dams, lakes | - | 0.01 | 1.5 | 1.5 | 1.0 |
-| Shelf | - | 0.07 | 0.04 | 0 | 0 |
-| **Total** | **13 s** | **4.0** | **8.8** | **10.6** | **8.6** |
+| Inputs and start surface | in total | in total | 1.6 s | about 1.8 | 1.9 |
+| Erosion, coarse to fine in the map | in total | in total | 4.0 | about 3.7 | 4.5 |
+| Ice | - | - | 1.5 | about 1.7 | from the 55 m map |
+| Rivers, mouths, dams, lakes; scree at 7 m | - | 0.3 | 1.4 | about 1.3 | 2.2 |
+| **Total for one map** | **18 s** | **4.3** | **8.6** | **10.4** | **8.7** |
 
-- **Disk:** 15.9 MB a map as stored here (8 planes of 32 bits); 4.5 MB packed as in section 6. A view from the ground uses 50 to 80 maps.
+The 55 m column's split is a third of the time for that map and two neighbours made with it. One map costs what it did; four colours and wider rivers change how many are needed, not each one. **Maps a view rests on, first visit: glacier 174 (59 before), dunes 176, range 277.** With four threads on this machine each took about 14 s of a core, so a first visit is 6 to 16 minutes here.
+
+- **Disk:** 19.8 MB a map as stored here (10 planes of 32 bits); about 5.5 MB packed as in section 6, with the two ice planes at 8 bits.
 - **Fast descent, 1000 km to 2 m in 60 s, 3024 x 1890, one texel a pixel** (`descent.ts stream`, geometry only): 6,300 pages in view with two levels blended, about 500 new pages a second (8 a frame) after the first view, 3,100 in the worst second. At 1.5 pixels a texel both fall by about 2.2. At 16 bytes a texel one-to-one sharpness is 450 MB of pages; **1.5 pixels a texel and 8 packed bytes, 100 MB, is the sane target.**
 - The same descent asks for 401 land maps, 111 in one second. At 8 s each that is close to an hour of one core. **This does not keep up.** Until a finer map is ready the coarser one carries on (with its slope variance), so nothing is missing or wrong, only smoother. Three remedies, in order: start on the likely landing place early; make a first visit use one level fewer; port the solver to Rust.
 - **Twenty planets near:** each needs only its globe map: 20 x 13 s and 220 MB at full size, or 20 x 1.4 s and 24 MB at 6 x 128^2. Nested maps are made for the one being approached.
 
 ## 8. Results
 
-`node --test tests/*.test.ts` in `planet-land` (12 tests) and `planet-surfaces` (27) pass.
+`node --test tests/*.test.ts` in `planet-land` (25 tests), `planet-surfaces` (29) and `terrain` (11) pass.
 
 | Quantity (`measure.ts`, four places) | 440 m map | 55 m map | Measured on Earth | |
 |---|---|---|---|---|
-| Hack exponent, length against area | 0.54-0.55 | 0.43-0.47 | 0.5-0.7, or 0.45-0.7 (ABSTRACT) | good; low side at 55 m, where basins are cut by the map |
-| Concavity, slope against area | 0.29-0.45 | 0.20-0.28 | median 0.425 (ABSTRACT) | **low**: the ground is still adjusting, and is held to the coarser map |
-| Drainage density | 0.14-0.17 km/km2 for channels over 20 km2 | 1.0-1.2 for channels over 0.5 km2 | 1-10 by map scale (PRIOR) | plausible; set mostly by the threshold |
-| Hypsometric integral | 0.22-0.29 | 0.29-0.49 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
-| Slope, median and 95 %, wet range | 13, 29 degrees | 20, 42 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
-| River links that run uphill | 0-2.2 % | 0.1-3.3 % | 0 | over ice-carved hollows and lakes; few on the plain |
+| Hack exponent, length against area | 0.53-0.56 | 0.43-0.47 | 0.5-0.7, or 0.45-0.7 (ABSTRACT) | good; low side at 55 m, where basins are cut by the map |
+| Concavity, slope against area | 0.27-0.45 | 0.25-0.32 | median 0.425 (ABSTRACT) | **low**: the ground is still adjusting, and is held to the coarser map |
+| Drainage density | 0.15-0.17 km/km2 for channels over 20 km2 | 1.0-1.2 for channels over 0.5 km2 | 1-10 by map scale (PRIOR) | plausible; set mostly by the threshold |
+| Hypsometric integral | 0.22-0.30 | 0.34-0.50 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
+| Slope, median and 95 %, wet range | 13, 29 degrees | 22, 43 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
+| River links that run uphill | 0-2.6 % | 0.1-3.8 % | 0 | over ice-carved hollows and lakes; few on the plain |
 | Difference between neighbours across the blend (`join.ts`, 12 joins at six places) | before: median 98 m, 95 % 632 m, worst 1,911 m. **Now 0.0, 0.0, 0.0** | same rule | 0 | equal by construction; no step has moved into the later map either (mean step across the line where given ground ends is that of its surroundings) |
-| Large-river cells at a join that are missing in the neighbour | before 34 of 94. **Now 0 of 84** | - | 0 | |
+| Large-river cells at a join that are missing in the neighbour | before 34 of 94. **Now 0 of 82** | - | 0 | |
 | Large-river cells found again one level finer within 14 cells, 0.8 km (`carry.ts 9 12`, the four maps about one mountain corner) | - | before 81 % of 779, worst 13 km. **Now 92 % of 629, worst 2.1 km** | 100 % | the rest are shifted, not lost |
 | Height change between page levels, rms | - | - | 0 | under 0.2 texel everywhere on Moon, Mars and ice, 1.0 on Earth at the 24 to 12 m step |
 | Slope variance kept between levels | - | - | same | within 8 % (Moon), 5 % (Mars), 20 % at worst (ice at 95 m, Earth at 97 m) |
@@ -252,7 +255,7 @@ What still gives it away, worst first:
 4. **Range from 7 km:** crags are bumps of one family; faces need the beds and gullies that only show from nearer than 2 km now.
 5. **Dunes at standing height:** ripples are even over tens of metres; real ones break up near footslopes and stones.
 6. **Rampart crater:** the plain round it is bare and evenly coloured; real ones are streaked and cratered.
-7. **Water** seen from near is tinted ground, for `planet-ocean`; grass at a kilometre is an even speckle, for `planet-plants`.
+7. **River country:** from 1100 m the river is lost in the near half of the valley and shows as a dry trench, and pale streaks lie on some crags. **Water** seen from near is tinted ground, for `planet-ocean`; grass at a kilometre is an even speckle, for `planet-plants`.
 
 What the model still lacks, in the order to do it:
 
