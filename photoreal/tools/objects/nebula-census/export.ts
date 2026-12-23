@@ -8,6 +8,7 @@ import { dustFieldUniform } from '../../../src/photometric/physics/dust/field';
 import { sceneDust } from '../../../src/photometric/physics/gas/birthplace';
 import { HA_PER_PHOTON } from '../../../src/photometric/physics/gas/ionisation';
 import { nebularLines } from '../../../src/photometric/physics/gas/nebula';
+import { oh12 } from '../../../src/photometric/physics/gas/metallicity';
 import { verticalAt } from '../../../src/photometric/physics/gas/vertical';
 import { stellarBudget } from '../../../src/photometric/physics/galaxy-model';
 import { drawCensus, eachHeavyStar, memberRandom } from '../../../src/photometric/physics/nebular/census';
@@ -33,7 +34,7 @@ const regions: number[] = [], stars: number[] = [], clouds: number[] = [], shell
 for (const r of c.regions) {
   const x = c.complexes[r.complex]!, U = Math.max(-4, Math.min(-1.5, ionParameter(r.held, r.radiusPc, r.n))), oh = Math.max(7.5, x.logZ + 8.69);
   const l = nebularLines({ q: r.held, log10U: U, oh, ageYr: Math.max(1e6, r.ageMyr * 1e6), neCm3: Math.max(r.n, 1) }) as Record<string, number>, ha = l['Ha']!, get = (re: RegExp) => Object.entries(l).filter(([n]) => re.test(n)).reduce((a, [, v]) => a + v, 0) / ha;
-  regions.push(...r.at.map(v => v * pc), r.radiusPc, r.held * unit / 1e36, r.ageMyr, get(/^O(3|III)/i), get(/^N(2|II)/i), get(/^S(2|II)/i), o3Edge(starKelvin(r.star), U), ...x.at.map(v => v * pc), x.cloudPc, x.cloudN, x.slot % 65536);
+  regions.push(...r.at.map(v => v * pc), r.radiusPc, r.held * unit / 1e36, r.ageMyr, get(/^O(3|III)/i), get(/^N(2|II)/i), get(/^S(2|II)/i), o3Edge(starKelvin(r.star), U), ...x.at.map(v => v * pc), x.cloudPc, x.cloudN, (r.q - r.held) * unit / 1e36);
   for (const m of r.members) eachHeavyStar(s0, x, m.k, m.msun, (mass, j) => {
     if (starLife(mass) < m.ageMyr || mass < 9) return;
     const [a, b, e, f] = memberRandom(s0, x, m.k, 8 + j), g = Math.sqrt(-2 * Math.log(a)), h = Math.sqrt(-2 * Math.log(e));
@@ -45,7 +46,10 @@ for (const x of c.complexes) { const w = associationLight(x.ageMyr); if (w > 0.0
 for (const s of remnants(ctx, gas, dust, c, discMean(ctx, gas)).shells) shells.push(...s.centre.map(v => v * pc), s.kind, s.radiusPc, s.ha / 1e36, s.o3 / 1e36, s.n, s.key % 65536);
 const pn = planetaryNebulae(ctx);
 for (let i = 0; i < pn.count; i++) { const o = i * PN_FLOATS, d = pn.data; pns.push(d[o]! * pc, d[o + 1]! * pc, d[o + 2]! * pc, d[o + 3]!, d[o + 5]! / 1e36, d[o + 4]! / 1e36, d[o + 6]! / 1e36); }
-const head = [nr, np, rMax, regions.length / 16, stars.length / 5, clouds.length / 5, shells.length / 9, pns.length / 7, young.length / 6, rd * 1000, stellarMass, bulgeFraction, c.leaked * absorbed() / 1e36, 0, 0, 0];
+const head = [nr, np, rMax, regions.length / 16, stars.length / 5, clouds.length / 5, shells.length / 9, pns.length / 7, young.length / 6, rd * 1000, stellarMass, bulgeFraction, c.leaked * absorbed() / 1e36, 0, 10 ** (oh12(gas.tables.profiles, rd) - 8.69), c.sfr];
 function absorbed() { return c.q * unit; }
-writeFileSync(file!, Float32Array.from([...u.slice(0, 32), ...GAMER_ROTATIONS.flat(), ...GAMER_LACUNARITY, ...GAMER_OFFSETS.flat(), ...lut, ...head].concat(map, regions, stars, clouds, shells, pns, young)));
+const all = Float32Array.from([...u.slice(0, 32), ...GAMER_ROTATIONS.flat(), ...GAMER_LACUNARITY, ...GAMER_OFFSETS.flat(), ...lut, ...head].concat(map, regions, stars, clouds, shells, pns, young));
+const bad = all.findIndex(x => !Number.isFinite(x));
+if (bad >= 0) throw new Error(`number ${bad} of the scene does not fit a 32-bit float`);
+writeFileSync(file!, all);
 console.log(name, head.map(x => Number(x.toPrecision(4))).join(' '));

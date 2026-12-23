@@ -137,7 +137,9 @@ it('keeps compact clusters and expanding associations at physical sizes', () => 
     const i = Math.floor(q * small.length);
     expect(small[i]).toBeGreaterThan(lo);
     expect(small[i]).toBeLessThan(hi);
-    expect(large[i]).toBeCloseTo(small[i]!, 4);
+    // Parsecs, not scene units: three times the size leaves them be. Bursts of star formation are patches of fixed kiloparsecs, so
+    // the larger galaxy draws other masses and the quantiles agree as two draws do, not to the digit.
+    expect(large[i]! / small[i]!).toBeGreaterThan(.88); expect(large[i]! / small[i]!).toBeLessThan(1.14);
   }
 });
 

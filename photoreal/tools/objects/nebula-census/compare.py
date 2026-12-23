@@ -1,7 +1,8 @@
 """Our nebulae against the surveys, each seen with that survey's own blur and limits.
-python compare.py table DIR   (DIR holds before-octree-base-*.json, before-variety-*.json, after-*.json from dump.ts)"""
+python compare.py table DIR   (DIR holds before-first-*.json, made by dump.ts on cloud/nebula-census, and after-*.json)"""
 import glob, json, sys
 import numpy as np
+TOUCH = 0.8  # outlines this near, in sums of radii, cannot be parted by an isophote [A]
 HA = 1.366e-12  # erg of H-alpha per ionising photon used by hydrogen, 1e4 K
 
 def load(d, stem):
@@ -10,18 +11,21 @@ def load(d, stem):
     return out
 
 def seen(g, res, lmin=0., em_min=20., limit=60000):
-    """The regions a survey would list: regions closer on the sky than `res` pc, or inside a brighter one, are one. em_min: faintest mean emission measure, pc cm^-6 [A]."""
+    """The regions a survey would list: outlines on the sky that touch a brighter region's, or lie closer than `res` pc to it, are one with it (an isophote cannot part them). em_min: faintest mean emission measure, pc cm^-6 [A]."""
     r = np.array(g['regions'], float)
     if not len(r): return np.zeros((0, 6))
     r = r[np.argsort(-r[:, 3])][:limit]; pc = 1000 * g['kpc']; x, y, L, R = r[:, 0] * pc, r[:, 1] * pc, r[:, 3].copy(), r[:, 4].copy()
     from scipy.spatial import cKDTree
-    t, gone, out = cKDTree(np.c_[x, y]), np.zeros(len(r), bool), []
-    for i in range(len(r)):
-        if gone[i]: continue
-        near = [j for j in t.query_ball_point((x[i], y[i]), max(res, R[i])) if j > i and not gone[j]]
-        gone[near] = True; l = L[i] + L[near].sum()
-        rad = max(R[i], max((np.hypot(x[j] - x[i], y[j] - y[i]) + 0.5 * R[j] for j in near), default=0)) if near else R[i]
-        out.append((x[i], y[i], l, np.hypot(rad, 0.5 * res), r[i, 5], r[i, 2] * pc))
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    # Pairs that touch: small ones by the tree at a common reach, the few wide ones one by one.
+    t, wide = cKDTree(np.c_[x, y]), 25.; p = t.query_pairs(max(res, 2 * wide), output_type='ndarray'); p = p[(R[p] <= wide).all(1)]; p = [p]
+    for i in np.where(R > wide)[0]: q = np.array(t.query_ball_point((x[i], y[i]), max(res, R[i] + min(R.max(), 300)))); p.append(np.c_[np.full(len(q), i), q])
+    p = np.concatenate(p).astype(int); d = np.hypot(x[p[:, 0]] - x[p[:, 1]], y[p[:, 0]] - y[p[:, 1]]); p = p[d < np.maximum(res, R[p].sum(1) * TOUCH)]
+    lab = connected_components(coo_matrix((np.ones(len(p)), (p[:, 0], p[:, 1])), shape=(len(r),) * 2), directed=False)[1]
+    lum = np.bincount(lab, L); first = np.unique(lab, return_index=True)[1]; out = np.c_[x[first], y[first], lum, np.zeros(len(first)), r[first, 5], r[first, 2] * pc]
+    # Size: of the circle with the outlines' joint area, at most their sum.
+    area = np.bincount(lab, R ** 2); reach = np.zeros(len(first)); np.maximum.at(reach, lab, np.hypot(x - x[first][lab], y - y[first][lab]) + R); out[:, 3] = np.hypot(np.minimum(np.sqrt(area), reach), .5 * res)
     o = np.array(out); em = 3 * o[:, 2] / HA / (4 * np.pi * 2.59e-13 * (o[:, 3] * 3.0857e18) ** 3) * 4 / 3 * o[:, 3]
     return o[(o[:, 2] >= lmin) & (em > em_min)]
 
@@ -68,16 +72,16 @@ def shells(g):
     s = s[np.isin(s[:, 3], (0, 1, 2))]; sb = s[:, 5] / (4 * np.pi ** 2 * (s[:, 4] * 3.0857e18) ** 2) / 2.41e-7
     return s[(sb > 4) | (s[:, 7] < 5)]
 if __name__ == '__main__':
-    d = sys.argv[2]; base, var, new = load(d, 'before-octree-base'), load(d, 'before-variety'), load(d, 'after')
+    d = sys.argv[2]; old, new = load(d, 'before-first'), load(d, 'after')
     for g in new:
-        A, B, C = ([row(g, x) for x in t.get(g, [])] for t in (base, var, new)); print(f'\n== {g}')
+        A, C = ([row(g, x) for x in t.get(g, [])] for t in (old, new)); print(f'\n== {g}')
         for k in ('number', '>1e37', 'slope', 'log L max', 'diffuse', 'D med', 'D0 pc', 'n~D^', 'L~D^', 'height pc', 'top 18'):
-            print(f"{k:10s} obs {OBS.get((g, k), '-'):34s} base {spread(A, k):13s} variety {spread(B, k):13s} census {spread(C, k)}")
-        for t, tag in ((var, 'variety'), (new, 'census')):
+            print(f"{k:10s} obs {OBS.get((g, k), '-'):34s} first {spread(A, k):13s} now {spread(C, k)}")
+        for t, tag in ((old, 'first'), (new, 'now')):
             if g not in t: continue
             x = t[g]; s = [shells(i) for i in x]
             print(f"  {tag:8s} remnants {[len(i) for i in s]} D med {[round(2 * med(i[:, 4])) if len(i) else 0 for i in s]} cc {np.mean([i['cc'] for i in x]):.2f} ia {np.mean([i['ia'] for i in x]):.2f} wr {[i.get('wr') for i in x]} rings {[i['wind'] for i in x]} pn {x[0]['pn']}", end='')
-            if tag == 'census':
+            if True:
                 c = np.array(x[0]['clouds'], float); h = np.array(x[0]['holes'], float)
                 if len(c): b = c[c[:, 2] > 3e4]; print(f" | clouds {len(c)} >3e4 {len(b)} idle {1 - b[:, 4].mean():.2f} med {med(c[:, 2]):.0f} reflect {int(c[:, 5].sum())} | holes>50 {int((h[:, 2] > 50).sum())} >100 {int((h[:, 2] > 100).sum())} >360 {int((h[:, 2] > 360).sum())}", end='')
             print()

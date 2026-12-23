@@ -13,6 +13,7 @@ import { MILKY_WAY } from '../../milky-way';
 import { oh12 } from '../gas/metallicity';
 import { verticalAt } from '../gas/vertical';
 import { evalSpiralKinematics, evalYoungMidplaneZ, smoothstep01, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
+import { burst, PATCHES, stream, WIDE } from './bunch';
 import * as L from './chain';
 
 type V3 = [number, number, number];
@@ -40,6 +41,8 @@ export interface Complex {
   cloudMsun: number; cloudPc: number; cloudN: number; discN: number; top: number; logZ: number;
   /** 0 between the arms, 1 on the crest. */
   ridge: number;
+  /** Star formation of its neighbourhood (about a kpc) when it was born, over the usual there. */
+  surge: number;
 }
 export interface Region {
   complex: number;
@@ -94,12 +97,41 @@ export const BIRTH_HEIGHT = 0.5;
 /** This many of the heaviest complexes are placed in a clump found coarse to fine [A]. */
 const DENSE = 1200;
 
+/** Tries for a birth's place: round its site by the big patches, then close by for the small ones. */
+const WIDE_TRIES = 12, NEAR_TRIES = 8, STEEP = 5, NEAR_KPC = 0.12;
+/** Means of the wide tries above this are too rare to look for among the lightest complexes. */
+const WIDE_MOST = 5;
+interface Birth { x: number; y: number; surge: number; share: number }
+/**
+ * Where round its site a slot's complexes are born, given when in the cycle (w): drawn with chance ~ the burst field there and
+ * then. share: the field's mean over the wide tries, by which the slot's chance of forming stars goes, so that births are as
+ * many times the usual as the field says, and not only sorted among themselves. A slot's time never depends on its place:
+ * then an edit that moves the gas moves births, but ages no star.
+ */
+function birthOf(seed: number, slot: number, r: number, phi: number, w: number): Birth {
+  const next = stream(seed, slot), wide = L.armSpread(r), myr = -w * L.CYCLE;
+  let x = r * Math.cos(phi), y = r * Math.sin(phi), surge = 0, share = 0;
+  // A try wins with chance ~ v if v / -ln(a number of its own) is the highest. A steep power mean in place of the highest
+  // gives the winner nearly alone, and moves smoothly from one to another as an edit of the galaxy shifts the field.
+  for (const [tries, scatter, from, to] of [[WIDE_TRIES, wide, 0, WIDE], [NEAR_TRIES, NEAR_KPC, WIDE, PATCHES.length]] as const) {
+    let all = 0, sx = 0, sy = 0, sv = 0, sum = 0;
+    for (let j = 0; j < tries; j++) {
+      const g = Math.sqrt(-2 * Math.log(next())) * scatter, a = 2 * Math.PI * next(), dx = g * Math.cos(a), dy = g * Math.sin(a), v = burst(seed, x + dx, y + dy, myr, from, to), p = (v / -Math.log(next())) ** STEEP;
+      sum += v; all += p; sx += p * dx; sy += p * dy; sv += p * v;
+    }
+    x += sx / all; y += sy / all;
+    if (!from) { surge = sv / all; share = sum / tries; }
+  }
+  return { x, y, surge, share };
+}
+
 /** The first slots are listed whatever their mass, so that slot i is list entry i for the star clusters of the scene. */
 export const SLOTS_KEPT = 16384;
 const SAMPLE = 4096;
+const NONE = {} as never;
 /**
  * Complexes of one cycle, alive or not, in slot order: all of them, or the first `only` slots. Their masses add up to the star
- * formation of the cycle, but for the scatter of the few heaviest and about 1 % of sampling.
+ * formation of the cycle, but for the scatter of the few heaviest and 1-2 % in the lightest, which are not looked for to the last.
  *
  * dN/dm ~ m^-2 means N(> m) = B / m: a Poisson process in rank, G_1 < G_2 < ..., gives masses B / G_i, heaviest first. A place
  * that forms stars with chance w scales its mass by w, which for this law is the same as keeping it with chance w - but
@@ -111,29 +143,31 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
   const want = sfr * 1e6 * L.CYCLE, list: Complex[] = [];
   if (!(want > L.COMPLEX_MIN)) return { list, slots: 0 };
   // Stars per cloud: what a cloud's life at the galaxy's own depletion time leaves.
-  const efficiency = Math.min(0.3, sfr * 1e6 * L.CLOUD_ALL / (L.CLOUD_SHARE * t.mH2)), least = L.meanMass(L.COMPLEX_MIN, 4 * L.COMPLEX_MIN);
-  const chance = (i: number) => {
-    const site = molecularSite(gas, i, seed), column = Math.max(0, gas.sigma('H2', site.r, site.phi));
+  const efficiency = Math.min(0.3, sfr * 1e6 * L.CLOUD_ALL / (L.CLOUD_SHARE * t.mH2)), least0 = L.meanMass(L.COMPLEX_MIN, 4 * L.COMPLEX_MIN);
+  // least: the chance below which this slot's complex is too light to list; the dear part is skipped as soon as that is sure.
+  const chance = (i: number, least = 0) => {
+    const site = molecularSite(gas, i, seed), column = Math.max(0, gas.sigma('H2', site.r, site.phi)), base = birthChance(ctx, column, site.r / k);
+    if (base * WIDE_MOST < least) return null;
+    const w = four(seed, i, 1)[2], born = birthOf(seed, i, site.r, site.phi, w);
     // Star formation per kpc^2: the local gas over the galaxy's depletion time.
-    const top = L.clusterTop(column * 1e6 * sfr / t.mH2), hi = Math.max(4 * L.COMPLEX_MIN, L.COMPLEX_OVER_CLUSTER * top);
+    const top = L.clusterTop(column * 1e6 * sfr / t.mH2 * born.surge), hi = Math.max(4 * L.COMPLEX_MIN, L.COMPLEX_OVER_CLUSTER * top);
     // Fewer, heavier complexes where the limit is high, so that stars still follow the gas.
-    return { site, column, top, hi, chance: birthChance(ctx, column, site.r / k) * least / L.meanMass(L.COMPLEX_MIN, hi) };
+    return { site, born, column, top, hi, chance: born.share * base * least0 / L.meanMass(L.COMPLEX_MIN, hi) };
   };
-  const look = Array.from({ length: SAMPLE }, (_, i) => chance(i)), best = look.map(x => x.chance).sort((x, y) => y - x)[SAMPLE >> 7]!;
+  const look = Array.from({ length: SAMPLE }, (_, i) => chance(i)!), best = look.map(x => x.chance).sort((x, y) => y - x)[SAMPLE >> 7]!;
   if (!(best > 0)) return { list, slots: 0 };
   // Sum of B w / (G + B w / h) over ranks, from the least mass up.
   const B = want * SAMPLE / look.reduce((s, x) => s + x.chance * Math.log(x.hi / L.COMPLEX_MIN), 0);
-  const slots = Math.min(4e6, Math.max(SLOTS_KEPT, Math.ceil(1.1 * B * best / L.COMPLEX_MIN))), sun = Math.min(1, Math.max(0, ctx.params.localIsm ?? 0));
-  for (let slot = 0, G = 0; slot < Math.min(only, slots); slot++) {
+  const slots = Math.min(4e6, Math.max(SLOTS_KEPT, Math.ceil(0.65 * B * best / L.COMPLEX_MIN))), sun = Math.min(1, Math.max(0, ctx.params.localIsm ?? 0));
+  for (let slot = 0, G = 0; slot < Math.min(Math.max(only, SWEEPERS), slots); slot++) {
     const [u, , w, x] = four(seed, slot, 1);
     G -= Math.log(u);
-    // Past the kept slots most ranks are too light wherever they are.
-    if (slot >= SLOTS_KEPT && G * L.COMPLEX_MIN > 1.6 * B * best) break;
-    const { site, column, top, hi, chance: p } = look[slot] ?? chance(slot);
+    const { site, born, column, top, hi, chance: p } = look[slot] ?? chance(slot, slot < SLOTS_KEPT ? 0 : G * L.COMPLEX_MIN / B) ?? NONE;
+    if (!site) continue;
     let msun = 1 / (G / (B * Math.max(p, 1e-30)) + 1 / hi);
     if (msun < L.COMPLEX_MIN && slot >= SLOTS_KEPT) continue;
-    // The gas map's crest is a line; births spread round it.
-    const [s0, s1, s2, s3] = four(seed, slot, 0), wide = L.armSpread(site.r), sx = site.r * Math.cos(site.phi) + wide * gauss(s0, s1), sy = site.r * Math.sin(site.phi) + wide * gauss(s2, s3);
+    // The gas map's crest is a line; births spread round it, in bursts.
+    const { x: sx, y: sy } = born;
     const rKpc = Math.hypot(sx, sy), phi = Math.atan2(sy, sx);
     // The Sun's own neighbourhood is filled by hand from the real associations (gas/reynolds.ts).
     if (sun > 0) msun *= 1 - sun * (1 - smoothstep01(1.2, 1.6, Math.hypot(sx - MILKY_WAY.r0Kpc, sy)));
@@ -148,7 +182,7 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
     const at: V3 = [radius * Math.cos(phi + turn) + gauss(c, d) * speed, radius * Math.sin(phi + turn) + gauss(e, f) * speed, z0 + gauss(g, h) * speed * .32];
     list.push({ slot, generation, msun, rank: 100 / (1 + slot), ageMyr, r: rKpc, phi: phi, zPc, at, moved: [at[0] - x0, at[1] - y0, at[2] - z0], wanderPc: speed / pc * Math.hypot(gauss(c, d), gauss(e, f), .32 * gauss(g, h)), cloudMsun, cloudPc,
       cloudN: L.cloudDensity(cloudMsun), discN: Math.max(0.05, (column / layer.H2.rms + gas.sigma('HI', rKpc, phi) / layer.HI.rms) / Math.sqrt(2 * Math.PI) * L.H_PER_MSUN_PC3 * Math.exp(-0.5 * (zPc / layer.HI.rms) ** 2)),
-      top, logZ: oh12(t.profiles, rKpc) - 8.69, ridge: site.ridge });
+      top, logZ: oh12(t.profiles, rKpc) - 8.69, ridge: site.ridge, surge: born.surge });
   }
   // The first slots hold the heaviest: they get a dense clump of the scene's own dust field as birthplace, small young ones a denser spot near by.
   const dust = sceneDust(ctx);
@@ -159,7 +193,34 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
     c.at = [born[0] + c.moved[0], born[1] + c.moved[1], born[2] + c.moved[2]];
     c.zPc = (born[2] - evalYoungMidplaneZ(ctx, c.r / k, c.phi)) / pc;
   });
+  sweep(list, pc);
+  if (only < SWEEPERS) list.length = Math.min(list.length, only);
   return { list, slots };
+}
+
+/** This many of the heaviest slots may blow holes that later births feel, if they made this many stars (Msun). */
+const SWEEPERS = 400, SWEEP_MASS = 3000;
+/** Winds and explosions of an older complex have swept its gas into a wall: what would be born inside its hole is born on the wall. */
+function sweep(list: Complex[], pc: number) {
+  const free = (age: number) => age * smoothstep01(3, L.CLOUD_ALL, age), old = list.slice(0, SWEEPERS).filter(p => p.msun > SWEEP_MASS && p.ageMyr > 3 && p.ageMyr < 50);
+  // Oldest first, each where it was drawn, so that the answer does not hang on the order of the list.
+  const holes = old.map(p => ({ p, at: [...p.at] as V3 })).sort((a, b) => b.p.ageMyr - a.p.ageMyr);
+  for (const c of list) {
+    if (c.ageMyr > 40) continue;
+    let x = c.at[0] - c.moved[0], y = c.at[1] - c.moved[1]; const x0 = x, y0 = y;
+    for (const { p, at } of holes) {
+      const then = p.ageMyr - c.ageMyr;
+      if (then < 3) break;
+      if (p === c) continue;
+      const k = free(then) / Math.max(1e-6, free(p.ageMyr)), px = at[0] - p.moved[0] * (1 - k), py = at[1] - p.moved[1] * (1 - k), dx = x - px, dy = y - py, d = Math.hypot(dx, dy);
+      if (d > 600 * pc || !(d > 0)) continue;
+      // Holes open and close smoothly in age and mass, and the wall is where their inside ends.
+      const real = smoothstep01(3, 6, then) * smoothstep01(SWEEP_MASS, 2 * SWEEP_MASS, p.msun) * (1 - smoothstep01(40, 50, p.ageMyr)), R = Math.min(600, L.bubbleRadius(p.msun, then, p.discN)) * real * pc;
+      if (d < R) { const f = (0.85 * R + 0.15 * d) / d; x = px + dx * f; y = py + dy * f; }
+    }
+    if (x === x0 && y === y0) continue;
+    c.at = [c.at[0] + x - x0, c.at[1] + y - y0, c.at[2]]; c.r = Math.hypot(x, y) / (1000 * pc); c.phi = Math.atan2(y, x);
+  }
 }
 
 interface Cluster extends Member { q: number; star: number; radius: number }
@@ -222,7 +283,7 @@ export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, ac
       rank -= Math.log(u);
       const law = 1 / (rank / A + 1 / top), m = law < L.CLUSTER_MIN ? left : Math.min(left, law);
       left -= m;
-      const age = c.ageMyr - spread * v;
+      const age = c.ageMyr - spread * L.birthStage(v);
       if (age <= 0) continue;
       const [a, b, g] = four(seed, c.slot, 17 + 8 * (c.generation & 1023) + 8192 * (k + 1));
       // Stars follow the cloud's gas, density ~ r^-2: even in radius, so they crowd round the middle where the heaviest sits.
@@ -232,7 +293,7 @@ export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, ac
       eachHeavyStar(seed, c, k, m, (M, j) => {
         const life = L.starLife(M);
         out.stars++;
-        if (age < life) { q += L.starQ(M) * L.starFade(age / life); if (M > star) star = M; if (M > L.wrFrom(c.logZ) && age > life - L.WR_MYR) out.wolfRayet.push({ complex: index, at, msun: M, sinceMyr: age - life + L.WR_MYR }); }
+        if (age < life) { q += L.starQ(M) * L.starFade(age / life); if (M > star) star = M; const wr = L.wrTime(M, c.logZ); if (wr && age > life - wr) out.wolfRayet.push({ complex: index, at, msun: M, sinceMyr: age - life + wr }); }
         else {
           if (age - life < 5) dying++;
           if (1e3 * (age - life) < BLAST_WINDOW) {
@@ -250,14 +311,21 @@ export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, ac
     out.q += total;
     if (cloud) { cloud.active = here.length > 0 || c.ageMyr > 0; cloud.reflects = total > 0 && total < 1e47; }
     if (c.ageMyr > 3 && L.HEAVY_PER_MSUN * c.msun * Math.min(1, c.ageMyr / 40) > 3) { const r = L.bubbleRadius(c.msun, c.ageMyr, c.discN); if (r > 30) out.holes.push({ complex: index, radiusPc: r }); }
-    // Fronts that overlap are one region round the brightest cluster, as catalogues count them.
+    // Fronts that overlap are one region round the brightest cluster. Its joined light pushes the front out, which may
+    // reach the next cluster: gone over until none is left to join.
     here.sort((a, b) => b.q - a.q);
-    const found: Region[] = [];
-    for (const x of here) {
-      const host = found.find(r => Math.hypot(...r.at.map((y, a) => y - x.at[a]!)) / pc < r.radiusPc + x.radius);
-      const own: Member = { k: x.k, msun: x.msun, ageMyr: x.ageMyr, at: x.at };
-      if (host) { host.members.push(own); host.q += x.q; host.msun += x.msun; host.clusters++; host.radiusPc = Math.max(host.radiusPc, L.regionRadius(host.q, host.ageMyr, c.cloudPc, c.cloudN, c.discN)); }
-      else found.push({ complex: index, at: x.at, radiusPc: x.radius, q: x.q, held: 0, ageMyr: x.ageMyr, msun: x.msun, clusters: 1, star: x.star, n: 0, members: [own] });
+    let found: Region[] = here.map(x => ({ complex: index, at: x.at, radiusPc: x.radius, q: x.q, held: 0, ageMyr: x.ageMyr, msun: x.msun, clusters: 1, star: x.star, n: 0, members: [{ k: x.k, msun: x.msun, ageMyr: x.ageMyr, at: x.at }] }));
+    for (let joined = found.length > 1; joined;) {
+      joined = false;
+      const kept: Region[] = [];
+      for (const x of found) {
+        const host = kept.find(r => Math.hypot(r.at[0] - x.at[0], r.at[1] - x.at[1], r.at[2] - x.at[2]) / pc < r.radiusPc + x.radiusPc);
+        if (!host) { kept.push(x); continue; }
+        joined = true;
+        host.members.push(...x.members); host.q += x.q; host.msun += x.msun; host.clusters += x.clusters; host.star = Math.max(host.star, x.star);
+        host.radiusPc = Math.max(Math.cbrt(host.radiusPc ** 3 + x.radiusPc ** 3), L.regionRadius(host.q, host.ageMyr, c.cloudPc, c.cloudN, c.discN));
+      }
+      found = kept;
     }
     for (const r of found) {
       r.held = r.q * L.heldShare(r.radiusPc, c.cloudPc); r.n = L.ionisedN(r.held, r.radiusPc);

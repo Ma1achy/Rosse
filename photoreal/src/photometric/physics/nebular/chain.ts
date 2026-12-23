@@ -30,13 +30,14 @@ export const H_PER_MSUN_PC3 = 1.98847e33 / (1.36 * 1.67356e-24 * PC_CM ** 3);
 /** Smallest complex, smallest cluster, Msun [A]. */
 export const COMPLEX_MIN = 100, CLUSTER_MIN = 50;
 /**
- * Upper mass of a cluster per star formation in 1 kpc^2 round it (Msun over Msun/yr/kpc^2). Linear, as found over many
- * galaxies (Johnson+2017 ABS); the constant is the middle of what M31 (8.5e3 Msun) and M33 (1.7e4, Wainer+2022 ABS) ask of our own gas maps.
+ * Upper mass of a cluster, Msun, by the star formation in 1 kpc^2 round it when it was born, bursts included (Msun/yr/kpc^2).
+ * Power 1.1, as found over many galaxies (Johnson+2017, Wainer+2022 ABS); the constant is the one number set on M31 (8.5e3 Msun
+ * over its disc) and M33 (1.7e4), whose bursts now carry their heaviest.
  */
-export const TOP_PER_SFR = 3.8e6;
+export const TOP_AT = 1.5e-3, TOP_MASS = 5.7e3, TOP_POWER = 1.1;
 /** A complex holds up to this many times its heaviest cluster [A]. */
 export const COMPLEX_OVER_CLUSTER = 10;
-export const clusterTop = (sfrPerKpc2: number) => Math.min(1e6, Math.max(500, TOP_PER_SFR * sfrPerKpc2));
+export const clusterTop = (sfrPerKpc2: number) => Math.min(1e6, Math.max(500, TOP_MASS * (sfrPerKpc2 / TOP_AT) ** TOP_POWER));
 
 /** dN/dm ~ m^-2 between lo and hi (clouds: -1.6 to -2.2, Rice+2016 ABS; clusters -2, ABS). Inverse of its distribution. */
 export const massOf = (u: number, lo: number, hi: number) => 1 / (1 / lo - u * (1 / lo - 1 / hi));
@@ -46,6 +47,9 @@ export const meanMass = (lo: number, hi: number) => hi > lo * 1.0001 ? Math.log(
 export const cloudTop = (column: number) => 1.5e6 * (1e7 / 1.5e6) ** smooth(Math.log(1.5), Math.log(10), Math.log(Math.max(column, 1e-3)));
 /** Cloud of a complex: its stars over the usual share, levelling off at the heaviest cloud, which then turns more of its gas into stars. */
 export const cloudMass = (stars: number, efficiency: number, top: number) => Math.max(stars / 0.3, 1 / (efficiency / stars + 1 / top));
+
+/** When in that time a cluster forms, 0-1 from the first: ever faster, stars made ~ t^2, as a cloud falling in on itself does (Lee+2016 P). */
+export const birthStage = (u: number) => Math.sqrt(u);
 
 /** Radius (pc) and mean density (cm^-3) of a cloud of the column above. */
 export const cloudRadius = (msun: number) => Math.sqrt(msun / (Math.PI * CLOUD_COLUMN));
@@ -79,9 +83,14 @@ export function dyingMass(ageMyr: number) {
   for (let i = 0; i < 40; i++) { const m = Math.sqrt(lo * hi); if (starLife(m) > ageMyr) lo = m; else hi = m; }
   return Math.sqrt(lo * hi);
 }
-/** Wolf-Rayet stars: those born above this mass, over the end of their life [A; counts are the test]. Metal-poor stars keep their envelopes. */
-export const WR_MYR = 0.4;
-export const wrFrom = (logZ: number) => 25 * 10 ** (-0.35 * Math.min(0, logZ));
+/**
+ * Wolf-Rayet stars: least mass at birth 18, 23 and 37 Msun at the metals of the Milky Way, LMC and SMC (Shenar+2020 ABS:
+ * below, a stripped star's wind is too thin to show). The phase takes up to WR_MYR, nothing at that least mass and
+ * most of it at twice as much [A: helium burning, a tenth of a life of 4-8 Myr].
+ */
+export const WR_MYR = 0.5;
+export const wrFrom = (logZ: number) => Math.exp(table([[-0.85, Math.log(37)], [-0.37, Math.log(23)], [0, Math.log(18)]], logZ));
+export const wrTime = (msun: number, logZ: number) => { const from = wrFrom(logZ); return msun > from ? WR_MYR * (1 - (from / msun) ** 2) : 0; };
 
 /**
  * Ionising light over a star's life, as a share of its start: whole for 0.3 of it, then falling tenfold as the star swells
