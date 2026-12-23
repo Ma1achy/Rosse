@@ -18,7 +18,7 @@ def develop(L, ev=0., px=.03, strength=.035, key=None):
     G = glare(L, px, strength); Y = G @ [.2126, .7152, .0722]; k = key or 1.30 / 28000.; x = G * k * 2.**ev; m = np.array([[.90, .08, .02], [.04, .92, .04], [.02, .08, .90]]); return film(x @ m.T)     # slight cross-talk between layers
 def detail(L, k):
     """Contrast of small features raised k times over a smooth fit to the disc, as mission teams do for hazy worlds. Always named in the caption."""
-    h, w = L.shape[:2]; Y = L[..., 1]; m = Y > .12 * np.percentile(Y, 99); y, x = np.nonzero(m); cx, cy, R = x.mean(), y.mean(), np.sqrt(m.sum() / np.pi); in_ = np.hypot(x - cx, y - cy) < .95 * R; u, v = (x - cx) / R, (y - cy) / R; B = np.stack([u**i * v**j for i in range(8) for j in range(8 - i)], -1); s = np.flatnonzero(in_)[::max(1, in_.sum() // 40000)]; fade = np.clip((.95 - np.hypot(u, v)) / .12, 0, 1)
+    h, w = L.shape[:2]; Y = L[..., 1]; m = Y > .12 * np.percentile(Y, 99); y, x = np.nonzero(m); cx, cy, R = x.mean(), y.mean(), np.sqrt(m.sum() / np.pi); in_ = np.hypot(x - cx, y - cy) < .80 * R; u, v = (x - cx) / R, (y - cy) / R; B = np.stack([u**i * v**j for i in range(7) for j in range(7 - i)], -1); s = np.flatnonzero(in_)[::max(1, in_.sum() // 40000)]; fade = np.clip((.80 - np.hypot(u, v)) / .16, 0, 1)
     for c in range(3): z = np.log(np.maximum(L[y, x, c], 1e-9)); q = np.linalg.lstsq(B[s], z[s], rcond=None)[0]; f = B @ q; L[y, x, c] = np.exp(z + (k - 1) * fade * np.clip(z - f, -.5, .5))
     return L
 def srgb(x): x = np.clip(x, 0, 1); return np.where(x < .0031308, 12.92 * x, 1.055 * x**(1 / 2.4) - .055)
