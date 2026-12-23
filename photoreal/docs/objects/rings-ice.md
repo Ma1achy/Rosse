@@ -188,7 +188,7 @@ A trap worth knowing: Numba does not notice changes in functions called from ano
 ## 10. What still gives it away
 
 1. **Too many small round balls.** Loose pieces under half a metre are nearly spheres and float free in strings. Real ones are probably more ragged, and more of them stuck on.
-2. **Large lumps look like plaster or cauliflower from a few metres.** There is no true fluff: no overhangs, no hollow between grains, one kind of lump at three sizes.
+2. **Large lumps look like plaster or cauliflower from a few metres** (`close-frost` is the weakest picture: blotchy and soft). There is no true fluff: no overhangs, no hollow between grains, one kind of lump at three sizes.
 3. **Round shadow holes.** A small ball in front of a large one leaves a dark disc that reads as a hole.
 4. **Pieces do not move.** They should turn slowly, drift past each other at millimetres a second and shear with the orbit. In the flight they stand still.
 5. **Wakes are soft streaks of noise**, not the knotted ropes that collision simulations show; no two streaks ever join.
