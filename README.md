@@ -14,6 +14,7 @@ Drawn by `photoreal/tools/objects/planet-surfaces/draw.ts` on `cloud/planet-surf
 | [mars-orbit](mars-orbit.jpg) | Mars-like, the great rift from 90 km up. |
 | [mars-rim](mars-rim.jpg) | Mars-like, over the rim of the rift, through dusty air. |
 | [mars-ground](mars-ground.jpg) | Mars-like, standing height. Rock sizes follow the lander counts. |
+| [mars-down](mars-down.jpg) | One place on the Mars-like body from 12,000 km down to 2 m. Same functions and seed at every step. |
 | [moon-globe](moon-globe.jpg) | Moon-like globe: old highland, younger flooded plains. |
 | [moon-orbit](moon-orbit.jpg) | Moon-like, 70 km up at low sun: terraces, central peaks, overlapping rims. |
 | [moon-heat](moon-heat.jpg) | Moon-like at 10 micron, by brightness temperature (90 to 400 K), half lit. |
