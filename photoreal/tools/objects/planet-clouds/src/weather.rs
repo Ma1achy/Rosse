@@ -47,7 +47,7 @@ impl Model {
     /// The grid is too coarse to make them itself; their vortex is added (Holland profile).
     fn find_storms(&mut self) {
         let mut c: Vec<(f32, V)> = vec![]; if self.r.name != "earth" { return }
-        for j in 0..self.ny / 2 { for i in 0..self.nx / 2 { let (lo, la) = (-180.0 + (i as f64 + 0.5) * 720.0 / self.nx as f64, -90.0 + (j as f64 + 0.5) * 360.0 / self.ny as f64); if la.abs() < 9.0 || la.abs() > 26.0 { continue } let d = lonlat(lo, la);
+        for j in 0..self.ny / 2 { for i in 0..self.nx / 2 { let (lo, la) = (-180.0 + (i as f64 + 0.5) * 720.0 / self.nx as f64, -90.0 + (j as f64 + 0.5) * 360.0 / self.ny as f64); if la.abs() < 13.0 || la.abs() > 26.0 { continue } let d = lonlat(lo, la);
             let sea = (0..9).map(|q| { let a = q as f64 * 0.785; let (e, n) = frame(d); self.now(4, if q == 8 { d } else { unit(add(add(d, e, 0.07 * a.cos()), n, 0.07 * a.sin())) }) }).fold(1f32, f32::min); let ts = self.now(6, d); let (a, b) = (self.state(d, 0.25), self.state(d, 0.85)); let sh = ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt(); let rh = { let m = self.state(d, 0.6); m[4] / self.qsat(m[3], 6e4) };
             c.push((smooth(0.75, 0.98, sea) * smooth(297.0, 300.5, ts) * exp(-sh / 14.0) * (0.3 + rh), d)); } }
         c.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap()); let mut n = 0; for (s, d) in c { if n >= 3 || s < 0.04 { break } if self.storms.iter().any(|q| dot(q.c, d) > 0.75) { continue } let k = [1.0, 0.6, 0.8][n]; self.storms.push(Storm { c: d, rm: 32e3 + 14e3 * n as f64, vmax: 62.0 * k, sign: d[2].signum(), size: 1.0 + 0.15 * n as f64, seed: 77 + n as u32 }); n += 1; eprintln!("storm at lon {:.1} lat {:.1} score {s:.2}", d[1].atan2(d[0]).to_degrees(), d[2].asin().to_degrees()); }

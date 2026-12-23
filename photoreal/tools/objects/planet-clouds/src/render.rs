@@ -1,0 +1,106 @@
+//! One march through air and cloud to the ground, ten wavelengths at once. Air light comes from the solved tables of
+//! planet-atmospheres (all orders); cloud light is its fitted two-depth diffusion source, with both depths marched through the same field.
+use crate::clouds::*; use crate::m::{mix, smooth, par, P}; use crate::noise::*; use crate::weather::*;
+pub const N: usize = 10; pub type S = [f32; N];
+#[inline(always)] fn xe(x: f32) -> f32 { crate::m::exp(x) }
+pub struct Air { pub r: Vec<f64>, at: Vec<f32>, ax: Vec<f32>, th: Vec<f32>, pub lam: Vec<f32>, pub rgb: [[f32; 3]; N], pub e: S, ground: S, ext: Vec<S>, om: Vec<S>, g3: Vec<S>, sca: Vec<Vec<S>>, tau: Vec<S>, m: Vec<[S; 3]>, gd: Vec<S>, ph: Vec<Vec<S>>, pub drop: Vec<f32>, pub ice: Vec<f32>, pub wd: S, pub wi: S, nat: usize, nax: usize }
+impl Air {
+    pub fn load(p: &str) -> Air {
+        let f: Vec<f32> = std::fs::read(p).unwrap().chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect(); let mut o = 0; let mut t = |n: usize| { o += n; f[o - n..o].to_vec() }; let h = t(7); let (nl, nr, nat, nax, nc, nth) = (h[0] as usize, h[1] as usize, h[2] as usize, h[3] as usize, h[4] as usize, h[5] as usize); assert_eq!(nl, N);
+        let r32 = t(nr); let r: Vec<f64> = r32.iter().map(|&x| x as f64 * 1e-3).collect(); let (at, ax, th, lam) = (t(nat), t(nax), t(nth), t(nl)); let mt = t(nl * 3); let mut rgb = [[0f32; 3]; N]; for i in 0..N { for k in 0..3 { rgb[i][k] = mt[i * 3 + k]; } }
+        let z = [0f32; N]; let mut a = Air { r, at, ax, th, lam, rgb, e: z, ground: z, ext: vec![z; nr - 1], om: vec![z; nr - 1], g3: vec![z; nr - 1], sca: vec![vec![z; nr - 1]; nc], tau: vec![z; nr * nat], m: vec![[z; 3]; nr * nax], gd: vec![z; nax], ph: vec![vec![z; nth]; nc], drop: vec![], ice: vec![], wd: z, wi: z, nat, nax };
+        for l in 0..N { let v = t(2); a.e[l] = v[0]; a.ground[l] = v[1]; let x = t(nr - 1); let s = t(nr - 1); let g = t(nr - 1); for k in 0..nr - 1 { a.ext[k][l] = x[k] * 1e3; a.om[k][l] = s[k] / x[k].max(1e-30); a.g3[k][l] = g[k]; } for c in 0..nc { let s = t(nr - 1); for k in 0..nr - 1 { a.sca[c][k][l] = s[k] * 1e3; } }
+            let x = t(nr * nat); for k in 0..nr * nat { a.tau[k][l] = x[k]; } let x = t(nr * nax * 3); for k in 0..nr * nax { for q in 0..3 { a.m[k][q][l] = x[k * 3 + q]; } } let x = t(nax); for k in 0..nax { a.gd[k][l] = x[k]; } let x = t(nc * nth); for c in 0..nc { for k in 0..nth { a.ph[c][k][l] = x[c * nth + k]; } } }
+        a.drop = t(nth); a.ice = t(nth); let (x, y) = (t(nl), t(nl)); for l in 0..N { a.wd[l] = x[l]; a.wi[l] = y[l]; }
+        // the camera is balanced for its star: a white card in open space comes out white, luminance unchanged
+        let mut w = [0f32; 3]; for l in 0..N { for k in 0..3 { w[k] += a.e[l] * a.rgb[l][k]; } } let y = 0.2126 * w[0] + 0.7152 * w[1] + 0.0722 * w[2]; for l in 0..N { for k in 0..3 { a.rgb[l][k] *= y / w[k]; } } a
+    }
+    fn loc(ax: &[f32], x: f32) -> (usize, f32) { let i = ax.partition_point(|&a| a < x).clamp(1, ax.len() - 1) - 1; (i, ((x - ax[i]) / (ax[i + 1] - ax[i])).clamp(0.0, 1.0)) }
+    fn shell(&self, r: f64) -> (usize, f32) { let n = self.r.len(); let i = self.r.partition_point(|&a| a <= r).clamp(1, n - 1) - 1; (i, (((r - self.r[i]) / (self.r[i + 1] - self.r[i])) as f32).clamp(0.0, 1.0)) }
+    pub fn angle(&self, cs: f32) -> (usize, f32) { Air::loc(&self.th, cs.clamp(-1.0, 1.0).acos()) }
+    pub fn phase(&self, t: &[f32], cs: f32) -> f32 { let (i, f) = self.angle(cs); t[i] * (1.0 - f) + t[i + 1] * f }
+    /// Share of the star's disc above the horizon of a round planet, and its light after the air, per unit irradiance outside.
+    pub fn sun(&self, r: f64, mu: f32) -> S {
+        let h = (1.0 - (self.r[0] / r.max(self.r[0])).powi(2)).max(0.0).sqrt() as f32; let lit = smooth(-0.0052, 0.0052, mu + h); let mut o = [0f32; N]; if lit <= 0.0 { return o } let (k, a) = self.shell(r); let (j, f) = Air::loc(&self.at, mu); let (t0, t1, t2, t3) = (&self.tau[k * self.nat + j], &self.tau[k * self.nat + j + 1], &self.tau[(k + 1) * self.nat + j], &self.tau[(k + 1) * self.nat + j + 1]);
+        for l in 0..N { o[l] = lit * xe(-((t0[l] * (1.0 - f) + t1[l] * f) * (1.0 - a) + (t2[l] * (1.0 - f) + t3[l] * f) * a)); } o
+    }
+    /// Mean and flux of the diffuse light: J, F up, F toward the star.
+    pub fn diffuse(&self, r: f64, mu: f32) -> [S; 3] { let (k, a) = self.shell(r); let (j, f) = Air::loc(&self.ax, mu); let (m0, m1, m2, m3) = (&self.m[k * self.nax + j], &self.m[k * self.nax + j + 1], &self.m[(k + 1) * self.nax + j], &self.m[(k + 1) * self.nax + j + 1]); let mut o = [[0f32; N]; 3]; let (w0, w1, w2, w3) = ((1.0 - a) * (1.0 - f), (1.0 - a) * f, a * (1.0 - f), a * f); for q in 0..3 { for l in 0..N { o[q][l] = m0[q][l] * w0 + m1[q][l] * w1 + m2[q][l] * w2 + m3[q][l] * w3; } } o }
+    pub fn skyfall(&self, mu: f32) -> S { let (j, f) = Air::loc(&self.ax, mu); let mut o = [0f32; N]; for l in 0..N { o[l] = self.gd[j][l] * (1.0 - f) + self.gd[j + 1][l] * f; } o }
+}
+/// Fitted constants of planet-atmospheres/clouds.py.
+const FIT: [f32; 8] = [0.738, 0.841, 0.996, 0.481, 0.674, 0.064, 0.970, 1.177];
+fn hg(mu: f32, g: f32) -> f32 { (1.0 - g * g) / (1.0 + g * g - 2.0 * g * mu).powf(1.5) }
+/// Diffusion solution of a slab: 4 pi / 3 times the mean scattered light at transport depth t of T, star at cosine m.
+#[inline] fn eddington(t: f32, tt: f32, m: f32) -> f32 { let e = xe(-tt / m); let b = -m * (m * (1.0 - e) + 2.0 / 3.0 * (1.0 + e)) / (tt + 4.0 / 3.0); let a = m * m + 2.0 / 3.0 * (b + m); (a + b * t - m * m * xe(-t / m)).max(0.0) }
+
+pub struct Cam { pub o: V, pub f: V, pub u: V, pub fov: f64, pub w: usize, pub h: usize, pub spp: usize }
+pub struct Flash { pub p: V, pub e: f32 }
+pub struct Scene<'a> { pub sky: &'a Sky, pub air: &'a Air, pub s: V, pub q: f32, pub clouds: bool, pub flash: Vec<Flash>, pub shafts: bool }
+const TOP: f64 = 19.0;
+
+impl<'a> Scene<'a> {
+    /// Optical depth from a point along +s (to the star) or -s (onward), water and ice together.
+    fn depth(&self, p: V, dir: V, foot: f64, n: usize, first: f64, jit: f32) -> f32 {
+        let r = self.sky.r; let rr = dot(p, p).sqrt(); let m = dot(p, dir) / rr; let out = r + TOP; let b2 = rr * rr * (1.0 - m * m); if rr > out { return 0.0 } let mut l = -rr * m + (out * out - b2).max(0.0).sqrt(); if m < 0.0 && b2 < r * r { l = l.min(-rr * m - (r * r - b2).max(0.0).sqrt()) } let l = l.min(420.0); if l < 1e-4 { return 0.0 }
+        // steps grow geometrically from `first` to fill the way out
+        let g = { let mut g = 1.05f64; for _ in 0..14 { let s = first * (g.powi(n as i32) - 1.0) / (g - 1.0); g *= (l / s).powf(1.0 / n as f64); g = g.max(1.0001) } g }; let mut t = 0.0; let mut d = first; let mut s = 0f32; for i in 0..n { let j = (jit as f64 + i as f64 * 0.618).fract(); let x = t + d * j; let (a, b, _, _) = self.sky.ext(add(p, dir, x), foot.max(d * 0.35)); s += (a + b) * d as f32; t += d; d *= g; if t >= l || s > 400.0 { break } } s
+    }
+    fn ground(&self, p: V, d: V, foot: f64, t: f32) -> S {
+        let a = self.air; let n0 = unit(p); let r = self.sky.r; let mu0 = dot(n0, self.s) as f32; let mut f = [0f32; C]; self.sky.fine.read(n0, &mut f); let ld = self.sky.land.read(n0); let v = sc(d, -1.0); let mv = (dot(n0, v) as f32).max(0.02); let pk = sc(n0, r); let mut out = [0f32; N]; let _ = t;
+        let ts = if mu0 > -0.12 && self.clouds { self.depth(add(p, n0, 0.01), self.s, foot, 12, (0.12 + foot * 0.02).min(1.0), 0.5) } else { 0.0 }; let sun = a.sun(r + 0.02, mu0); let dif = a.skyfall(mu0); let thru = 1.0 / (1.0 + 0.105 * ts * mu0.max(0.1)); let beam = xe(-ts * 0.55); let mv0 = mu0.max(0.0);
+        // height, coast and cover, with finer detail than the map
+        let (n1, _) = fbm(pk, 60.0, 0.05, foot, 0.55, 301); let (n2, _) = fbm(pk, 9.0, 0.05, foot, 0.4, 311); let h = ld[0] + if ld[0].abs() < 700.0 { 90.0 * n1 * (1.0 - (ld[0].abs() / 700.0)) } else { 0.0 }; let ts_ = f[ch::TS]; let tl = ts_ - 6.5e-3 * h.max(0.0); let rain = ld[3] * (1.0 + 0.25 * n1).max(0.2);
+        let lerp = |x: &[f32; 4], l: f32| { let q = [0.40f32, 0.50, 0.60, 0.70]; let i = if l < 0.5 { 0 } else if l < 0.6 { 1 } else { 2 }; x[i] + (x[i + 1] - x[i]) * ((l - q[i]) / 0.1).clamp(-0.2, 1.0) };
+        if h > 0.0 {
+            let snow = smooth(272.5, 266.0, tl + 2.0 * n1); let green = smooth(0.30, 1.0, rain) * smooth(268.0, 280.0, tl); let trees = green * smooth(0.8, 2.0, rain + 0.3 * n2); let slope = { let e = 25.0 / 6371.0; let (ea, no) = frame(n0); let q = |x: f64, y: f64| self.sky.land.read(unit(add(add(n0, ea, x), no, y)))[0]; [(q(e, 0.0) - q(-e, 0.0)) / 50e3, (q(0.0, e) - q(0.0, -e)) / 50e3] }; let (ea, no) = frame(n0); let rough = (ld[1].min(1.0) * 0.16) as f64; let nn = unit(add(add(n0, ea, -(slope[0] as f64) * 3.0 + rough * noise(sc(pk, 1.0 / 14.0), 330) as f64), no, -(slope[1] as f64) * 3.0 + rough * noise(sc(pk, 1.0 / 14.0), 331) as f64)); let m = (dot(nn, self.s) as f32).max(0.0) * smooth(-0.02, 0.06, mu0);
+            for l in 0..N { let lm = a.lam[l]; let soil = lerp(&[0.085, 0.165, 0.30, 0.36], lm) * (1.0 + 0.10 * n1 + 0.06 * n2); let grass = lerp(&[0.030, 0.060, 0.065, 0.10], lm) * (1.0 + 0.15 * n2); let gp = (-(((lm - 0.552) / 0.03) as f32).powi(2)).exp(); let grass = grass + 0.035 * gp; let tree = lerp(&[0.018, 0.026, 0.026, 0.055], lm) + 0.018 * gp; let g = mix(mix(soil, grass, green), tree, trees); let al = mix(g, lerp(&[0.80, 0.82, 0.80, 0.77], lm), snow); out[l] = al / std::f32::consts::PI * (sun[l] * m * thru + dif[l] * (0.35 + 0.65 * thru)); }
+        } else {
+            let ice = smooth(271.5, 267.5, ts_ + 1.2 * n1 + 0.8 * n2); let depth = -h; let shallow = xe(-depth / 25.0); let w = (f[ch::UL].powi(2) + f[ch::UL + 1].powi(2)).sqrt().clamp(1.5, 16.0) * (1.0 + 0.12 * n1); let m2 = 0.003 + 0.00512 * w; let hv = unit(add(v, self.s, 1.0)); let cb = (dot(hv, n0) as f32).max(1e-3); let ci = (dot(hv, v) as f32).clamp(0.0, 1.0); let fr = |c: f32| 0.02 + 0.98 * (1.0 - c).max(0.0).powi(5); let pr = xe(-((1.0 - cb * cb) / (cb * cb)) / m2) / (std::f32::consts::PI * m2); let gl = if mu0 > 0.0 { fr(ci) * pr / (4.0 * (mv + 0.03) * cb.powi(4)) } else { 0.0 }; let foam = (2.95e-6 * w.powf(3.52)).min(0.05) * 0.5; let fs = 0.02 + 0.98 * (1.0 - mv).powi(5) / (1.0 + 22.0 * m2 * (1.0 - mv)); let sky = a.diffuse(r + 0.02, mu0);
+            for l in 0..N { let lm = a.lam[l]; let deep = lerp(&[0.050, 0.022, 0.0025, 0.0004], lm); let turq = lerp(&[0.10, 0.20, 0.10, 0.03], lm); let wat = mix(deep, turq, shallow * 0.7) + foam; let up = sun[l] * mv0 * thru + dif[l] * (0.35 + 0.65 * thru); let s = wat / std::f32::consts::PI * up + sun[l] * beam * gl + fs * sky[0][l] * 1.4 * (0.3 + 0.7 * thru); out[l] = mix(s, lerp(&[0.62, 0.66, 0.60, 0.50], lm) / std::f32::consts::PI * up, ice); }
+        }
+        out
+    }
+    /// Radiance per wavelength (star irradiance included) and what is left of a beam to infinity.
+    pub fn ray(&self, o: V, d: V, px: f64, jit: f32) -> (S, f32) {
+        let a = self.air; let r0 = self.sky.r; let atop = *a.r.last().unwrap(); let mut l_ = [0f32; N]; let mut ta = [1f32; N]; let od = dot(o, d); let oo = dot(o, o); let b2 = oo - od * od; let da = atop * atop - b2; if da <= 0.0 || (od > 0.0 && oo > atop * atop) { return (l_, 1.0) }
+        let t0 = (-od - da.sqrt()).max(0.0); let hit = b2 < r0 * r0 && od < 0.0; let t1 = if hit { -od - (r0 * r0 - b2).sqrt() } else { -od + da.sqrt() }; let cs = dot(d, self.s) as f32; let (ia, fa) = a.angle(cs); let nc = a.ph.len();
+        let src = |ph: f32| -> [f32; 3] { let q = 1.0 / (4.0 * std::f32::consts::PI); [FIT[4] * ph * q, FIT[5] * hg(cs, FIT[6]) * q, FIT[2] * hg(cs, FIT[3]) * q] }; let (sw, si) = (src(a.phase(&a.drop, cs)), src(a.phase(&a.ice, cs))); let (q0, q2) = (1.0 - FIT[0], 1.0 - FIT[1]); let q1 = (q0 * q2).sqrt();
+        let mut t = t0; let mut tc = 0f32; // depth of cloud so far
+        let mut next = -1.0; let mut sa = [0f32; N]; let mut sun = [0f32; N]; let mut dj = [[0f32; N]; 3]; let mut kx = 0usize; let mut n = 0; let mut hz = jit as f64; let mut last_z = -99.0; let mut gone = [1f32; 3];
+        while t < t1 - 1e-6 && n < 4000 { n += 1;
+            let p = add(o, d, t); let rr = dot(p, p).sqrt(); let z = rr - r0; let up = sc(p, 1.0 / rr); let mv = dot(up, d); let foot = (t * px).max(0.004); let am = mv.abs().max(0.012);
+            // step for the air: a part of the local scale height, straight or slanted
+            let mut dt = ((0.9 + 0.16 * z.max(0.0)) / am).min(9.0 + 0.6 * z.max(0.0)); let mut e = (0f32, 0f32); let mut cl = false; let mut tx = 0.0; let mut c = [0f32; K];
+            if z < TOP && self.clouds && tc * q2 < 7.0 { let near_ = foot < 1.2; let mg = if near_ { 0.9 } else { 0.0 }; let q = self.sky.read(up); c = q.0; tx = q.1; let zf = z as f32; let slab = [(c[0], c[1], c[2]), (c[3], c[4], c[5]), (c[6], c[7], c[8])]; let mut gap = 1e9f64; let mut inn = 1e9f64;
+                for (b, h, k) in slab { if k <= 0.0 { continue } let (b, h) = (b - mg * 0.4, h + mg); if zf >= b && zf <= h { inn = inn.min((h - b) as f64) } else { gap = gap.min(if zf > h { (zf - h) as f64 } else { (b - zf) as f64 }) } }
+                let fine = (0.016 + 0.75 * foot) * (1.0 + 0.25 * (tc as f64).min(8.0)) / self.q as f64; let side = (0.10 + 0.012 * t).min(0.6 * tx.max(0.1)).max(fine);
+                if inn < 1e8 { let v = inn / 13.0 / am / self.q as f64; dt = dt.min(if near_ { v.min(fine) } else { v.min(tx * 1.2) }); let x = add(p, d, dt * hz); let f = self.sky.ext(x, foot); e = (f.0, f.1); cl = e.0 + e.1 > 1e-5; }
+                else { let v = (gap * 0.92 / am).max(0.03); dt = dt.min(if near_ { v.min(side) } else { v.min(tx * 1.5) }); } }
+            else if z >= TOP && mv < 0.0 { dt = dt.min(((z - TOP) / am).max(0.05) + 0.01) }
+            let dt = dt.min(t1 - t); hz = (hz + 0.618_034).fract();
+            if t >= next || (z - last_z).abs() > 0.25 + 0.06 * z.abs() { let m = add(p, d, 0.5 * dt); let rm = dot(m, m).sqrt().max(r0 + 0.001); let um = sc(m, 1.0 / rm); let ms = dot(um, self.s) as f32; sun = a.sun(rm, ms); dj = a.diffuse(rm, ms); let (k, _) = a.shell(rm); kx = k; let dz = dot(um, d) as f32; let dh = (cs - ms * dz) / (1.0 - ms * ms).max(1e-9).sqrt(); let shade = if self.shafts && z < TOP { let s = self.depth(m, self.s, 0.3 + foot, 6, 0.5, jit); 0.25 / (1.0 + 0.1 * s) + 0.75 * xe(-0.5 * s) } else { 1.0 };
+                for l in 0..N { let mut s = 0.0; for c in 0..nc { s += a.sca[c][k][l] * (a.ph[c][ia][l] * (1.0 - fa) + a.ph[c][ia + 1][l] * fa); } sa[l] = s / (4.0 * std::f32::consts::PI * a.ext[k][l].max(1e-12)) * sun[l] * shade + a.om[k][l] * (dj[0][l] - a.g3[k][l] * (dj[1][l] * dz + dj[2][l] * dh)).max(0.0); } next = t + ((0.9 + 0.16 * z.max(0.0)) / am).min(9.0 + 0.6 * z.max(0.0)); last_z = z; }
+            // air over this step, seen through the cloud passed so far
+            let tcl = xe(-tc); let tcs = tcl.max(xe(-tc * q2) * 0.0); for l in 0..N { let w = 1.0 - xe(-a.ext[kx][l] * dt as f32); l_[l] += ta[l] * tcs * w * sa[l]; ta[l] *= 1.0 - w; }
+            if cl { let x = add(p, d, dt * hz); let k = e.0 + e.1; let dd = k * dt as f32; let ms = dot(unit(x), self.s) as f32; let wi = e.1 / k; let first = (0.03 + 0.4 * foot).min(0.6); let nl = if foot < 1.2 { 9 } else { 7 };
+                let ts = if ms > -0.13 { self.depth(x, self.s, foot, nl, first, jit) } else { 300.0 }; let tb = if ms > -0.13 { if foot > 2.0 { let zz = (dot(x, x).sqrt() - r0) as f32; let mut s = 0.0; for (b, h, kk) in [(c[0], c[1], c[2]), (c[3], c[4], c[5]), (c[6], c[7], c[8])] { s += kk * (zz.min(h) - b).max(0.0) } s / ms.max(0.08) } else { self.depth(x, sc(self.s, -1.0), foot * 2.0, 4, first * 1.6, jit) } } else { 0.0 };
+                let heap = (if (dot(x, x).sqrt() - r0) as f32 > c[1] { c[9] } else { c[10] }) * (1.0 - 0.5 * smooth(1.0, 6.0, foot as f32)) * (1.0 - wi); let flat = ms.max(0.05); let m0 = mix(flat, flat.max(0.30 + 0.65 * xe(-ts * q2)), heap); let ew = [gone[0], gone[1], gone[2]]; let step = [xe(-q0 * dd), xe(-q1 * dd), xe(-q2 * dd)]; let w = [ew[0] * (1.0 - step[0]) / q0, ew[1] * (1.0 - step[1]) / q1, ew[2] * (1.0 - step[2]) / q2]; for i in 0..3 { gone[i] *= step[i] }
+                let s = [mix(sw[0], si[0], wi), mix(sw[1], si[1], wi), mix(sw[2], si[2], wi)]; let q2i = q2 * mix(1.0, 1.35, wi); let sharp = w[0] * s[0] * xe(-q0 * ts) + w[1] * s[1] * xe(-q1 * ts) + w[2] * q2 * s[2] * xe(-q2 * ts); let soft = w[2] * q2 * FIT[7] / (1.0 + 0.15 * heap * ts * q2) * 3.0 / (4.0 * std::f32::consts::PI) * eddington(ts * m0 * q2i, (ts + tb) * m0 * q2i, m0);
+                let f = tcl * (1.0 - xe(-dd)); let msp = ms.max(0.0); let amb = 0.55 / (1.0 + 0.10 * ts * msp.max(0.15)) + 0.12; let bounce = f * 0.05 * msp / (2.0 * std::f32::consts::PI) / (1.0 + 0.10 * tb * msp); let bd = ts * m0 * q2;
+                for l in 0..N { let al = mix(a.wd[l], a.wi[l], wi); let loss = if al < 0.99995 { let k = (3.0 * (1.0 - al) * (1.0 - al * 0.8)).sqrt(); xe(-k * (bd * 6.0).min(40.0) - 2.6 * ((1.0 - al) / (1.0 - 0.8 * al)).sqrt()) } else { 1.0 }; l_[l] += ta[l] * (sun[l] * (sharp + soft * loss + bounce) + f * amb * dj[0][l] * loss); }
+                for fl in &self.flash { let v = add(x, fl.p, -1.0); let r2 = dot(v, v); if r2 < 3600.0 { let rad = r2.sqrt() as f32; let kd = (0.45 * k * q2 * 3.0).min(3.0); let g = fl.e * f / (4.0 * std::f32::consts::PI * (r2 as f32 + 0.6)) * xe(-rad * (0.10 + 0.05 * kd)); for l in 0..N { l_[l] += ta[l] * g * mix(1.25, 0.8, l as f32 / 9.0); } } }
+                tc += dd; }
+            t += dt; }
+        if hit { let g = self.ground(add(o, d, t1), d, (t1 * px).max(0.004), t1 as f32); let c = xe(-tc); for l in 0..N { l_[l] += ta[l] * c * g[l]; } return (self.lit(l_), 0.0) }
+        let c = xe(-tc) * ta[4]; (self.lit(l_), c)
+    }
+    fn lit(&self, mut l: S) -> S { for i in 0..N { l[i] *= self.air.e[i]; } l }
+    /// Linear colour in cd/m2 and the share of the background seen, four floats a pixel.
+    pub fn draw(&self, c: &Cam) -> Vec<f32> {
+        let mut out = vec![0f32; c.w * c.h * 4]; let p = P(out.as_mut_ptr()); let rt = unit(cross(c.f, c.u)); let up = cross(rt, c.f); let k = (c.fov.to_radians() * 0.5).tan() * 2.0 / c.w as f64; let ns = c.spp;
+        par(c.h, |j| { let row = p.slice(j * c.w * 4, c.w * 4); for i in 0..c.w { let mut s = [0f32; 4]; for q in 0..ns { let h = hash(i as i32, j as i32, q as i32, 9); let (hx, hy) = ((h & 0xffff) as f64 / 65536.0, (h >> 16) as f64 / 65536.0); let m = (ns as f64).sqrt().round().max(1.0); let (sx, sy) = if m * m == ns as f64 { (((q as f64 % m) + hx) / m, ((q as f64 / m).floor() + hy) / m) } else { (hx, hy) };
+                    let x = (i as f64 + sx - c.w as f64 * 0.5) * k; let y = (c.h as f64 * 0.5 - j as f64 - sy) * k; let d = unit(add(add(c.f, rt, x), up, y)); let g = (hash(i as i32, j as i32, 77, 5) & 0xffff) as f32 / 65536.0; let (l, t) = self.ray(c.o, d, k, (g + q as f32 * 0.618_034).fract()); for w in 0..N { for z in 0..3 { s[z] += l[w] * self.air.rgb[w][z]; } } s[3] += t; } for z in 0..4 { row[i * 4 + z] = s[z] / ns as f32; } } });
+        out
+    }
+}

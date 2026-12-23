@@ -1,4 +1,4 @@
-mod m; mod gcm; mod noise; mod weather;
+mod m; mod gcm; mod noise; mod weather; mod clouds; mod render; mod views;
 use gcm::*;
 fn readf(p: &str) -> Vec<f32> { std::fs::read(p).unwrap_or_else(|e| panic!("{p}: {e}")).chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() }
 pub fn writef(p: &str, d: &[f32]) { let b: Vec<u8> = d.iter().flat_map(|x| x.to_le_bytes()).collect(); std::fs::write(p, b).unwrap() }
@@ -7,7 +7,8 @@ fn main() {
     match a[1].as_str() {
         "climate" => climate(&arg("--land", ""), &arg("--out", "w"), arg("--nx", "128").parse().unwrap(), arg("--days", "30").parse().unwrap(), arg("--seed", "1").parse().unwrap()),
         "fine" => { let m = weather::Model::load(&arg("--out", "w"), earth()); let t = std::time::Instant::now(); let f = weather::Fine::build(&m, arg("--w", "1024").parse().unwrap()); eprintln!("fine page {:?}", t.elapsed()); writef(&format!("{}/fine.f32", arg("--out", "w")), &f.d); }
-        _ => panic!("climate | fine"),
+        "draw" => views::draw(&arg), "map" => views::map(&arg),
+        _ => panic!("climate | fine | draw"),
     }
 }
 /// Spin up, then keep a two-day history for the fine weather page.
