@@ -19,6 +19,6 @@ Code and document: branch `cloud/ringed-giants`, `photoreal/docs/objects/ringed-
 | `wide`, `wide-in` | **theoretical**: rings to 0.6 au round a young giant still glowing |
 | `young`, `young-close` | **theoretical**: a ring still full of clumps |
 | `dusk`, `night` | **theoretical**: a warm rocky world; at night its shadow cuts the ring |
-| `flight-*`, `flight.mp4` | one dive from 90,000 km down to boulders |
+| `flight-*`, `flight.mp4` | one dive from 90,000 km down to boulders; 9 s, 960 x 540. The three nearer stills were made before a fix to the path, so their boulders differ from the clip |
 
 `rounds/` keeps small pictures from every round, with the faults named in the document.
