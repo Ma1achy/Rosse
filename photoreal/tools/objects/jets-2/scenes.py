@@ -17,8 +17,9 @@ def wander(g, n, tau, dt):
 class YoungStar:
     """Jet of a young star into its envelope. Units: 100 au, 100 km/s (time 4.74 yr), density 1 = n0 H per cm3."""
     Tu = 7.9e5
-    def __init__(s, n=320, seed=1, length=192., n0=1000., v=3., amp=.17, period=9., fast=2.2, turn=.045, wide=.3, rj=1.05, amb=.06, clump=.75, contrast=1., bj=0., cav=1.):
-        g = np.random.default_rng(seed); s.g = g; nx = n; ny = nz = int(round(n * wide / 16)) * 16; dx = length / nx; s.v, s.amp, s.turn, s.seed, s.rj = v, amp, turn, seed, max(rj, 1.9 * dx); f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=2.2 * v, rhomin=1e-4, pmin=2 / s.Tu); q = f.q
+    def __init__(s, n=320, seed=1, length=192., n0=1000., v=3., amp=.19, period=9., fast=2.2, turn=.045, wide=.3, rj=1.05, amb=.06, clump=.75, contrast=1.5, bj=0., cav=1., side=0, tmax=0.):
+        g = np.random.default_rng(seed); s.g = g; seed0, seed = seed, seed + 1000 * side; s.tmax = tmax; nx = n;  # both sides share the launch history, not the gas they meet
+        ny = nz = int(round(n * wide / 16)) * 16; dx = length / nx; s.v, s.amp, s.turn, s.seed, s.rj = v, amp, turn, seed, max(rj, 1.9 * dx); f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 0, 0, 0, 0, 0), vmax=2.2 * v, rhomin=1e-4, pmin=2 / s.Tu); q = f.q
         z, y, x = np.meshgrid(*[(np.arange(m) + .5 - o) * dx for m, o in ((nz, nz / 2), (ny, ny / 2), (nx, 0))], indexing='ij', sparse=True); r = np.sqrt(y * y + z * z); R = np.sqrt(r * r + x * x) + 1.
         # envelope thins outward; an older, slower wind has cleared a bowl in it
         env = (R / 20)**-1.5 + .35; bowl = r - cav * (2.2 * np.sqrt(x + 1.5)); wob = noise3((nz, ny, nx), seed + 11, kmin=2.5); wall = 1 / (1 + np.exp(-(bowl + .7 * wob) / .8)); fade = 1 / (1 + (R / 75)**4); wall = 1 - (1 - wall) * fade
@@ -27,7 +28,8 @@ class YoungStar:
         f.src = Src(Tu=s.Tu, kc=n0 * 6.4e-5, Tfl=7000., tmin=.6 * dx / .15, loss0=0, reacc=0); f.local = True; f.light = np.zeros((3, nz, ny, nx), np.float32)
         # history of the source: a slow beat, a quick one and a random part, for speed; the axis wanders
         s.dt = .1; N = 4096; t = np.arange(N) * s.dt; a = wander(g, N, period * .35, s.dt) * .8; saw = lambda P, ph: 1 - 2 * ((t / P + ph + .22 * np.sin(2 * np.pi * t / P / 3.7 + ph * 9)) % 1)
-        s.vt = v * np.clip(1 + amp * (.55 * saw(period * g.uniform(.8, 1.25), g.random()) + .5 * a + contrast * .32 * np.sin(2 * np.pi * t / fast + 3 * wander(g, N, fast, s.dt))), .45, 1.6); s.rt = np.exp(.45 * wander(g, N, fast * .5, s.dt)); s.ay = turn * wander(g, N, period * 1.6, s.dt); s.az = turn * wander(g, N, period * 1.6, s.dt)
+        s.vt = v * np.clip(1 + amp * (.55 * saw(period * g.uniform(.8, 1.25), g.random()) + .5 * a + contrast * .32 * np.sin(2 * np.pi * t / fast + 3 * wander(g, N, fast, s.dt))), .45, 1.6); s.rt = np.exp(.45 * wander(g, N, fast * .5, s.dt)); s.ay = turn * wander(g, N, period * 1.6, s.dt); s.az = turn * wander(g, N, period * 1.6, s.dt); s.ay, s.az = [a * (-1 if side else 1) for a in (s.ay, s.az)]
+        if side: h = np.random.default_rng(seed); s.vt *= 1 + .03 * wander(h, N, fast, s.dt); s.rt *= np.exp(.3 * wander(h, N, fast * .5, s.dt))
         k = 64; s.nz = noise3((k * 4, k, k), seed + 3, slope=-3., kmin=2.); s.y, s.z = [np.broadcast_to(a, (nz, ny)) for a in (y[0, :, 0][None, :], z[:, 0, 0][:, None])]; s.tile = k
         f.plane[0] = np.ascontiguousarray(q[:, :, :, 0].copy()); s.amb = f.plane[0].copy(); f.keep = np.zeros_like(f.act); f.keep[(np.sqrt(z * z + y * y)[::16, ::16, 0] < s.rj * 4 + 16 * dx), 0] = 1; s.inlet()
 
@@ -38,7 +40,9 @@ class YoungStar:
 
     def step(s): s.inlet(); return s.f.step()
 
-    def done(s, stop=None): return s.f.n % 20 == 0 and s.head() > (stop or .93)
+    def done(s, stop=None): return s.f.t > s.tmax if s.tmax else s.f.n % 20 == 0 and s.head() > (stop or .93)
+    def refine(s):
+        f = s.f; f.refine(); up = lambda a: np.repeat(np.repeat(a, 2, -2), 2, -1); s.amb = up(s.amb); f.plane[0] = s.amb.copy(); y, z = [(np.arange(m) + .5 - m / 2) * f.dx for m in (f.ny, f.nz)]; s.y, s.z = [np.broadcast_to(a, (f.nz, f.ny)) for a in (y[None, :], z[:, None])]; f.keep = np.zeros_like(f.act); f.keep[((s.y**2 + s.z**2)[::16, ::16] < (4 * s.rj + 16 * f.dx)**2), 0] = 1; f.src.tmin /= 2
     def keep(s): f = s.f; m = f.light.max(); return dict(light=(f.light / m * 3e4).astype(np.float32), scale=m / 3e4, rho=f.q[RHO], tr=f.q[TR], u=f.q[U], T4=f.q[P] / f.q[RHO] * s.Tu / 1e4)
 
     def head(s): m = np.nonzero(np.abs(s.f.q[U]).max((0, 1)) > .1)[0]; return m.max() / s.f.nx if len(m) else 0.
@@ -101,3 +105,48 @@ class BentTail(RadioJets):
         S = {RHO: s.p['rho'], P: .6 * s.over, U: v * (sg * d[0] + w[0] * .5), V: v * sg * d[1], W: v * (sg * d[2] + w[1]), BX: b * (d[1] * pz - d[2] * py), BY: b * (d[2] * px - d[0] * pz), BZ: b * (d[0] * py - d[1] * px), PSI: 0., TR: 1., LOSS: 0.}
         for k, a in S.items(): q[k][m] = np.broadcast_to(a, m.shape)[m]
         return f.step(cmin=s.v * 1.3)
+
+
+class Front:
+    """One front of a young star's jet, followed at its own speed: the jet comes in at the left, the outer gas at the right. Units as YoungStar."""
+    Tu = YoungStar.Tu
+    def __init__(s, n=256, seed=1, length=30., n0=400., vj=3., vf=2.1, rj=1.3, amb=.22, wide=.75, clump=.9, amp=.30):
+        g = np.random.default_rng(seed + 50); nx = n; ny = nz = int(round(n * wide / 16)) * 16; dx = length / nx; f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(1, 1, 0, 0, 0, 0), vmax=8., rhomin=1e-4, pmin=2 / s.Tu); s.vj, s.vf, s.rj, s.amb = vj, vf, rj, amb
+        s.nl = 4; s.nn = np.exp(clump * noise3((nz, ny, nx * 2), seed + 5, slope=-3.1, kmin=3.) - clump**2 / 2); q = f.q; s.p0 = amb * 1500 / s.Tu; q[RHO] = amb * s.nn[..., :nx]; q[P] = s.p0; q[U] = -vf; f.src = Src(Tu=s.Tu, kc=n0 * 6.4e-5, Tfl=7000., tmin=.6 * dx / .15); f.local = True; f.light = np.zeros((3, nz, ny, nx), np.float32); f.pmin = 2 / s.Tu
+        s.y, s.z = np.meshgrid((np.arange(ny) + .5 - ny / 2) * dx, (np.arange(nz) + .5 - nz / 2) * dx); s.jn = noise3((256, 96, 96), seed + 3, slope=-3., kmin=2.); s.dt = .05; N = 4096; s.ay, s.az = [.05 * wander(g, N, 2.5, s.dt) for _ in (0, 1)]; s.vt = np.clip(1 + amp * wander(g, N, 1.1, s.dt), .55, 1.6); s.rt = np.exp(.8 * wander(g, N, .8, s.dt)); s.inlet()
+
+    def inlet(s):
+        f = s.f; i = min(int(f.t / s.dt), 4095); Y, Z = s.y, s.z; r = np.hypot(Y, Z) / s.rj; w = 1 / (1 + np.exp(np.clip((r - 1) * 8, -50, 50))); a = np.ascontiguousarray(f.q[..., 0].copy()); a[U] = np.minimum(a[U], 0); n = s.jn[int(f.t * s.vj / s.rj * 12) % 256][(Z / s.rj * 16).astype(int) % 96, (Y / s.rj * 16).astype(int) % 96]; v = s.vj * s.vt[i]
+        a[RHO] = a[RHO] * (1 - w) + w * s.rt[i] * np.exp(.9 * n - .4); a[U] = a[U] * (1 - w) + w * (v * (1 + .06 * n) - s.vf); a[V] = w * v * s.ay[i]; a[W] = w * v * s.az[i]; a[P] = a[P] * (1 - w) + w * s.rt[i] * 8000 / s.Tu; a[TR] = w; a[LOSS] = 0; f.plane[0] = a
+        x = (f.nx + s.vf * f.t / f.dx) % (2 * f.nx); k = int(x); c = x - k; b = np.zeros_like(a); b[RHO] = s.amb * (s.nn[..., k] * (1 - c) + s.nn[..., (k + 1) % (2 * f.nx)] * c); b[U] = -s.vf; b[P] = s.p0; f.plane[1] = b
+
+    def step(s): s.inlet(); return s.f.step()
+    def head(s): return s.f.t / 40.
+    def done(s, stop=None): return s.head() > (stop or 1.)
+    keep = YoungStar.keep
+
+
+class LitGas:
+    """Gas of a galaxy's inner kiloparsecs, stirred by rotation and pushed by a wide wind from the nucleus. Units: kpc, 100 km/s (9.8 Myr), density 1 = 1 H per cm3."""
+    Tu = YoungStar.Tu
+    def __init__(s, n=224, seed=1, length=8., vw=14., tilt=.6, open_=.75, n0=1., thick=.13, clump=1.5, vrot=2.1):
+        nx = ny = n; nz = int(round(n * .62 / 16)) * 16; dx = length / n; f = s.f = Flow((nz, ny, nx), ns=2, dx=dx, bc=(0,) * 6, vmax=3 * vw, rhomin=1e-5, pmin=2 / s.Tu); q = f.q; z, y, x = np.meshgrid(*[(np.arange(m) + .5 - m / 2) * dx for m in (nz, ny, nx)], indexing='ij', sparse=True); r = np.sqrt(x * x + y * y); s.x, s.y, s.z = x, y, z
+        c = np.exp(clump * noise3((nz, ny, nx), seed + 5, slope=-3.3, kmin=5.) - clump**2 / 2); arm = np.exp(.9 * np.cos(2 * np.arctan2(y, x) - 5. * np.log(r + .25) + 1.3 * noise3((nz, ny, nx), seed + 6, kmin=2.))); h = thick * (1 + .35 * r); d = 6 * np.exp(-r / 2.2) * np.exp(-np.abs(z) / h) * c * arm / 1.3; q[RHO] = np.maximum(d, .004 * (1 + r * r + z * z)**-.75); vc = vrot * r / np.sqrt(r * r + .15); disc = d > .05; q[U] = np.where(disc, -vc * y / np.maximum(r, 1e-3), 0); q[V] = np.where(disc, vc * x / np.maximum(r, 1e-3), 0); q[P] = .004 * (1 + r * r + z * z)**-.75 * 5e6 / s.Tu
+        t = tilt; s.ax = np.array([np.sin(t), 0, np.cos(t)]); f.src = Src(Tu=s.Tu, kc=n0 * 132., Tfl=8000., tmin=.02); f.local = True; f.light = np.zeros((3, nz, ny, nx), np.float32); s.vrot, s.vw, s.open = vrot, vw, open_; R = np.sqrt(r * r + z * z) + 1e-6; mu = np.abs(x * s.ax[0] + z * s.ax[2]) / R; s.core = (R < 4.5 * dx); s.R = np.maximum(R, .5 * dx); s.wm = 1 / (1 + np.exp(-(mu - np.cos(open_)) / .06)); s.gx = -vrot**2 * x / (r * r + .15 + 2 * z * z); s.gy = -vrot**2 * y / (r * r + .15 + 2 * z * z)
+    def step(s):
+        f = s.f; q = f.q; dt = f.step(); q[U] += dt * s.gx; q[V] += dt * s.gy; m = s.core
+        for k, a in ((U, s.x), (V, s.y), (W, s.z)): q[k][m] = np.broadcast_to(s.vw * a / s.R * s.wm, m.shape)[m]
+        q[RHO][m] = .06; q[P][m] = 2e6 / s.Tu * .06; q[TR][m] = 1; return dt
+    def head(s): return s.f.t / .45
+    def done(s, stop=None): return s.head() > (stop or 1.)
+    keep = YoungStar.keep
+
+
+def vary(kind, seed):
+    """What differs between two objects of one kind, drawn from the seed. Ranges are PRIOR, set to cover the observed spread."""
+    g = np.random.default_rng(seed * 7919 + 13); L = lambda a, b: float(np.exp(g.uniform(np.log(a), np.log(b)))); Un = lambda a, b: float(g.uniform(a, b))
+    if kind == 'YoungStar': return dict(v=Un(2.2, 4.), amp=L(.09, .32), period=L(4.5, 18.), fast=L(1.3, 3.6), turn=L(.012, .13), amb=L(.03, .22), clump=Un(.45, 1.15), contrast=Un(.4, 1.7), rj=L(.8, 1.7), cav=L(.5, 1.7))
+    if kind == 'double': return dict(v=Un(18, 28), rho=L(.005, .03), wob=L(.02, .16), core=L(8, 30), beta=Un(.4, .7), rj=Un(.8, 1.3), bj=Un(.3, .8))
+    if kind == 'plume': return dict(v=Un(6, 11), rho=L(.02, .08), wob=L(.05, .22), core=L(5, 16), beta=Un(.35, .55), rj=Un(.9, 1.5), over=Un(1., 2.2))
+    if kind == 'tail': return dict(wind=Un(.9, 2.6), tilt=Un(-.7, .7), gust=Un(.2, .8), v=Un(12, 20), rho=L(.012, .04), wob=L(.05, .2))
+    return {}

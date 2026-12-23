@@ -6,6 +6,7 @@ from flow import *
 
 
 def go(kind, seed, n, out, limit=3600, frames=0, stop=None, refine=0., **kw):
+    if kw.pop('vary', 0): kw = {**scenes.vary(kw.get('kind', 'tail' if kind == 'BentTail' else kind), seed), **kw}
     s = getattr(scenes, kind)(n=n, seed=seed, **kw); t0 = t1 = time.time(); fr = []
     while not s.done(stop) and time.time() - t0 < limit:
         s.step()
