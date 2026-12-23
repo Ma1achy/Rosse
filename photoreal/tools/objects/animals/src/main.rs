@@ -1,0 +1,13 @@
+use rosse_animals::{body::*, coat::*, deer::*, gait::*, m::*, out::*, skin::*};
+struct Flat; impl Way for Flat { fn at(&self, s: f32) -> (f32, f32, f32) { (s, 0.0, 0.0) } fn high(&self, _: f32, _: f32) -> f32 { 0.0 } }
+/// animals OUT key=value ...: one animal on a plain floor, for looking at the body itself.
+fn main() {
+    let a: Vec<String> = std::env::args().collect(); let g = |n: &str, d: f32| a.iter().find_map(|x| x.strip_prefix(&format!("{n}=")).map(|v| v.parse().unwrap())).unwrap_or(d); let t0 = std::time::Instant::now(); let p = Plan::deer(&Build::ONE); let r = Body::rest(&p); let h = g("cell", 0.007); let s = grow(&r, h, 2);
+    let mut k = Pack::default(); let mt = Mats::new(&mut k); let clay = k.material(Mat { kind: 4.0, refl: V::all(0.42), tran: V::all(0.0), rough: 0.6, f0: 0.04, bump: 0.0, spot: 0.0 }); let floor = k.material(Mat { kind: 4.0, refl: V::all(0.25), tran: V::all(0.0), rough: 0.9, f0: 0.02, bump: 0.0, spot: 0.0 });
+    let mut fl = Geo::default(); for q in [V(-60.0, -60.0, 0.0), V(60.0, -60.0, 0.0), V(60.0, 60.0, 0.0), V(-60.0, 60.0, 0.0)] { fl.vert(q, V(0.0, 0.0, 1.0), [0.0; 2], V::all(1.0)); } fl.tri(0, 1, 2, floor); fl.tri(0, 2, 3, floor); k.geo.push(fl); k.put.push((false, 0, ID));
+    let speed = g("speed", 0.0); let (q, m) = if speed == 0.0 { (Pose::stand(&p), ID) } else { moving(&p, &stride(speed), &Flat, g("t", 0.0), 0.0) }; let (b, short) = bones(&p, &q); eprintln!("short {short:?}"); let b = Body::new(&p, b); let (v, nn) = s.posed(&b, h); let mut o = Geo::default(); let fur = g("fur", 0.0);
+    let c = if g("winter", 0.0) > 0.0 { Coat::WINTER } else { Coat { spots: g("spots", 0.0), ..Coat::SUMMER } }; let sp = dress(&p, &c, &s); for j in 0..v.len() { o.vert(v[j], nn[j], [0.0; 2], if fur > 0.0 { tint(sp[j].pig) * 0.8 } else { V::all(1.0) }); }
+    for t in &s.f { let st = t.map(|x| sp[x as usize].stuff); let w = |x: Stuff| st.iter().filter(|q| **q == x).count() > 1; let mm = if w(Stuff::Nose) { mt.nose } else if w(Stuff::Hoof) { mt.hoof } else if w(Stuff::Rim) { mt.rim } else { mt.skin }; o.tri(t[0], t[1], t[2], if fur > 0.0 { mm } else { clay }); }
+    let mut hr = vec![]; if fur > 0.0 { hr = hairs(&p, &c, &s, &sp, &v, &nn, fur * 0.001, g("cover", 4.0)); } extras(&p, &c, &b, &q, &mt, &mut o, &mut hr, fur.max(0.6) * 0.001, 4.0); eprintln!("{} points {} triangles {} hairs {:.2?}", o.p.len(), o.f.len(), hr.len(), t0.elapsed());
+    k.geo.push(o); let mut m = m; m.0[3] = 0.32; m.0[7] = 0.0; k.put.push((false, 1, m)); if fur > 0.0 { k.fur.push(hr); k.put.push((true, 0, m)); } k.write(&a[1]); eprintln!("{:.2?}", t0.elapsed());
+}

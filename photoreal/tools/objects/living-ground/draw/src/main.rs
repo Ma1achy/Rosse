@@ -1,4 +1,4 @@
-// Reference pictures of plants: paths of light through real leaf shapes. living-draw SCENE VIEW OUT. The view is lines of "key numbers".
+// Reference pictures of plants: paths of light through real leaf shapes. living-draw SCENE VIEW OUT [ANIMALS ...]. The view is lines of "key numbers".
 #![allow(non_snake_case)]
 mod bvh; mod calm; mod m; mod scene; mod sky;
 use m::*; use scene::*; use sky::Sky; use std::collections::HashMap; use std::sync::{atomic::{AtomicUsize, Ordering}, Mutex};
@@ -28,12 +28,17 @@ fn dress(sc: &Scene, s: &Surf, p: V, env: &Env) -> Lit { let time = env.time;
         2 => { let k = 1.0 + 0.30 * fbm(p * 1.1, 3) + 0.45 * fbm(p * 17.0, 5); refl = refl * k; if m.bump > 0.0 { let e = 0.004; let f = |q: V| fbm(q * 14.0, 6) + 0.5 * fbm(q * 1.7, 3); let h = f(p); n = (n - V(f(p + V(e, 0.0, 0.0)) - h, f(p + V(0.0, e, 0.0)) - h, f(p + V(0.0, 0.0, e)) - h) * (m.bump / e)).unit(); }
             if m.moss > 0.0 { let l = fbm(p * 9.0, 5) + 0.5 * n.2; let w = smooth(0.35, 0.5, l - 0.5 + m.moss); refl = mix(refl, if noise(p * 5.0) > 0.1 { V(0.24, 0.26, 0.19) } else { V(0.07, 0.10, 0.025) }, w * 0.85); } }
         3 => { let q = |f: f32, a: f32, s: f32| { let x = V(p.0 * f + time * s, p.1 * f * 0.7, time * 0.7 + f); V(noise(x), noise(x + V(31.0, 7.0, 3.0)), 0.0) * a }; n = (n + q(1.6, m.bump, 0.9) + q(5.3, m.bump * 0.7, 1.6) + q(17.0, m.bump * 0.4, 3.0)).unit(); }
+        5 => {} // hair: a round rod, its colour from its own pigment
+        6 => { // eye: a slit of a pupil lying level, brown iris with radial threads, dark white of the eye at the rim, all under a clear wet front
+            let (u, v) = (s.uv[0], s.uv[1]); let r = (u * u + v * v).sqrt(); let pu = ((u / 0.44).powi(4) + (v / 0.25).powi(4)).powf(0.25); let a = v.atan2(u); let th = noise(V(a * 9.0, r * 3.0, 1.0)) * 0.35; refl = refl * (1.0 + th) * (1.0 - 0.6 * smooth(0.52, 0.70, r)); refl = mix(V(0.004, 0.0045, 0.006), refl, smooth(0.92, 1.12, pu)); refl = mix(refl, V(0.05, 0.035, 0.028), smooth(0.74, 0.84, r)); }
+        7 => { // bare wet nose: small rounded plates with furrows between
+            let q = p * 520.0; let c = cells(q.0 + 0.4 * q.1, q.2 + 0.3 * q.1); let e = V(noise(q), noise(q + V(9.0, 3.0, 1.0)), noise(q + V(2.0, 8.0, 5.0))); n = (n + e * (0.22 * smooth(0.35, 0.0, c) + 0.05)).unit(); refl = refl * (0.6 + 0.6 * sat(c * 2.0)); rough = m.rough + 0.25 * smooth(0.25, 0.0, c); }
         _ => { rough = m.rough; if m.spot > 0.0 { let q = p * 55.0; let g = fbm(q, 4); let e = V(noise(p * 210.0), noise(p * 210.0 + V(9.0, 3.0, 1.0)), noise(p * 210.0 + V(2.0, 8.0, 5.0))); refl = refl * (1.0 + m.spot * (0.9 * g + 0.25 * e.0)); n = (n + e * (0.16 * m.spot)).unit(); rough = (rough + 0.15 * g).max(0.15).min(1.0); } }
     }
     if env.snow > 0.0 && m.kind != 3 { let k = n.2 + 0.22 * noise(p * 3.0) + 0.16 * noise(p * 17.0) + if m.kind == 2 { 0.6 } else if m.kind == 0 { 0.30 } else { 0.05 }; if m.kind == 2 { n = (n + s.ng * 2.2).unit(); } let w = smooth(0.92 - 0.75 * env.snow, 1.08 - 0.75 * env.snow, k); if w > 0.0 { refl = mix(refl, V(0.84, 0.86, 0.885), w); tran = tran * (1.0 - 0.7 * w); rough = rough * (1.0 - w) + 0.7 * w; let q = p * 60.0; n = (n + V(noise(q), noise(q + V(9.0, 3.0, 1.0)), 0.0) * (0.12 * w)).unit(); } }
     if env.band == 1 && m.kind != 3 { let l = refl.lum(); let snowy = l > 0.7; if m.kind == 0 && !snowy { let g = sat(1.6 * (refl.1 - 0.6 * refl.0) / refl.1.max(1e-4)); refl = V::all(0.40 + 0.07 * g); tran = V::all(0.36 + 0.08 * g); } else if !snowy { refl = V::all((0.10 + 1.25 * l).min(0.55)); } else { refl = V::all(0.78); } }
     if n.dot(s.ng) < 0.05 { n = (n + s.ng * (0.05 - n.dot(s.ng))).unit(); }
-    let c = refl.max(tran); let top = c.0.max(c.1).max(c.2); let lim = if env.snow > 0.0 { 0.90 } else { 0.66 }; let sum = (refl.0 + tran.0).max(refl.1 + tran.1).max(refl.2 + tran.2); if top > lim { refl = refl * (lim / top); tran = tran * (lim / top); } else if sum > 0.95 { refl = refl * (0.95 / sum); tran = tran * (0.95 / sum); } Lit { n, refl, tran, rough, f0: m.f0 }
+    let c = refl.max(tran); let top = c.0.max(c.1).max(c.2); let lim = if env.snow > 0.0 || m.kind == 5 { 0.90 } else { 0.66 }; let sum = (refl.0 + tran.0).max(refl.1 + tran.1).max(refl.2 + tran.2); if top > lim { refl = refl * (lim / top); tran = tran * (lim / top); } else if sum > 0.95 { refl = refl * (0.95 / sum); tran = tran * (0.95 / sum); } Lit { n, refl, tran, rough, f0: m.f0 }
 }
 #[derive(Default, Clone, Copy)] struct First { dir: V, alb: V, nrm: V, dep: f32 }
 struct Cam { eye: V, f: V, r: V, u: V, tan: f32, lens: f32, focus: f32 }
@@ -68,7 +73,7 @@ impl Job<'_> {
 fn main() {
     let a: Vec<String> = std::env::args().collect(); let mut k: HashMap<String, Vec<f32>> = HashMap::new(); for l in std::fs::read_to_string(&a[2]).unwrap().lines() { let mut p = l.split_whitespace(); if let Some(n) = p.next() { k.insert(n.into(), p.filter_map(|x| x.parse().ok()).collect()); } }
     let g = |n: &str, d: &[f32]| k.get(n).cloned().unwrap_or(d.to_vec()); let one = |n: &str, d: f32| g(n, &[d])[0]; let vv = |x: Vec<f32>| V(x[0], x[1], x[2]);
-    let t0 = std::time::Instant::now(); let sc = Scene::read(&a[1]); let t1 = t0.elapsed().as_secs_f32();
+    let t0 = std::time::Instant::now(); let sc = Scene::read(&a[1], &a[4..]); let t1 = t0.elapsed().as_secs_f32();
     let (az, el) = { let s = g("sun", &[200.0, 40.0]); (s[0].to_radians(), s[1].to_radians()) }; let mut sky = Sky::new(V(az.cos() * el.cos(), az.sin() * el.cos(), el.sin()), vv(g("star", &[20.0, 19.6, 18.4])), one("thick", 1.0), one("haze", 0.12), one("cloud", 0.22)); sky.airlit = one("airlit", 1.0); sky.wind = one("cloudseed", 0.0);
     let (w, h) = { let s = g("size", &[1600.0, 1000.0]); (s[0] as usize, s[1] as usize) }; let eye = vv(g("eye", &[0.0, -10.0, 2.0])); let f = (vv(g("look", &[0.0, 0.0, 2.0])) - eye).unit(); let r = f.cross(V(0.0, 0.0, 1.0)).unit(); let c = Cam { eye, f, r, u: r.cross(f), tan: (one("fov", 60.0).to_radians() * 0.5).tan(), lens: one("lens", 0.0), focus: one("focus", 10.0) };
     let spp = one("spp", 16.0) as usize; let job = Job { sc: &sc, sky: &sky, sunr: one("sunr", 0.00465), bounces: one("bounces", 8.0) as usize, clampv: one("clamp", 5.0), engine: one("engine", 0.0) > 0.0, env: Env { snow: one("snow", 0.0), band: one("band", 0.0) as u32, time: one("time", 0.0) }, mist: { let m = g("mist", &[0.0]); m.iter().sum::<f32>() / m.len() as f32 }, dim: { let m = g("mist", &[0.0]); if m.len() > 2 { V(m[0], m[1], m[2]) } else { V::all(m[0]) } }, glow: { let m = g("mist", &[0.0]); let a = g("scatter", &m); if a.len() > 2 { V(a[0], a[1], a[2]) } else { V::all(a[0]) } }, mistg: one("mistg", 0.72) }; let seed = one("seed", 1.0) as u64;
