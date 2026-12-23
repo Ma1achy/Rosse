@@ -3,7 +3,7 @@
 use crate::core::*;
 /// Along, around, how thin (1: a film), how much of the hide's own light.
 pub type Q = [f32; 4];
-#[derive(Clone, Default)] pub struct Mesh { pub p: Vec<V3>, pub n: Vec<V3>, pub q: Vec<Q>, pub f: Vec<[u32; 3]>, /** hide of each triangle */ pub h: Vec<u16>, pub tree: Tree }
+#[derive(Clone, Default)] pub struct Mesh { pub p: Vec<V3>, pub n: Vec<V3>, pub q: Vec<Q>, pub f: Vec<[u32; 3]>, /** hide of each triangle */ pub h: Vec<u16>, pub tree: Tree, /** the same points at rest, where a body moves: marks are read there, so they stay on the skin. Empty: as `p` */ pub r: Vec<V3> }
 /// Sides a round part of radius r needs when one pixel covers `e`: the flat side leaves the circle by less than e.
 pub fn sides(r: f32, e: f32, most: usize) -> usize { let k = (1.0 - (e / r.max(1e-9)).min(0.9)).acos(); ((std::f32::consts::PI / k.max(1e-3)).ceil() as usize).clamp(3, most) }
 impl Mesh {
@@ -11,6 +11,8 @@ impl Mesh {
     pub fn tri(&mut self, a: u32, b: u32, c: u32, h: u16) { self.f.push([a, b, c]); self.h.push(h); }
     /// Normals from the faces, over the vertices from v0 on; pairs in `seam` are one point stored twice.
     fn smooth(&mut self, v0: usize, f0: usize, seam: &[(u32, u32)]) { for f in &self.f[f0..] { let [a, b, c] = f.map(|i| self.p[i as usize]); let n = cross(add(b, a, -1.0), add(c, a, -1.0)); for i in f { self.n[*i as usize] = add(self.n[*i as usize], n, 1.0); } } for (a, b) in seam { let s = add(self.n[*a as usize], self.n[*b as usize], 1.0); self.n[*a as usize] = s; self.n[*b as usize] = s; } for n in self.n[v0..].iter_mut() { *n = unit(*n); } }
+    /// All normals again from the faces, after the points were moved; points that lie on each other share one.
+    pub fn again(&mut self) { for n in self.n.iter_mut() { *n = [0.0; 3]; } for f in &self.f { let [a, b, c] = f.map(|i| self.p[i as usize]); let n = cross(add(b, a, -1.0), add(c, a, -1.0)); for i in f { self.n[*i as usize] = add(self.n[*i as usize], n, 1.0); } } let mut at: std::collections::HashMap<[u32; 3], V3> = std::collections::HashMap::new(); let key = |p: V3| p.map(|x| (x + 0.0).to_bits()); for (p, n) in self.p.iter().zip(&self.n) { let k = at.entry(key(*p)).or_insert([0.0; 3]); if dot(*k, *n) >= 0.0 { *k = add(*k, *n, 1.0); } } for (p, n) in self.p.iter().zip(self.n.iter_mut()) { let k = at[&key(*p)]; *n = unit(if dot(k, *n) > 0.0 { k } else { *n }); } }
     /// A sheet: f(u, v) for u, v in 0..1; `round` joins v = 0 to v = 1.
     pub fn sheet(&mut self, nu: usize, nv: usize, h: u16, round: bool, f: &dyn Fn(f32, f32) -> (V3, f32, f32)) {
         let (v0, f0) = (self.p.len(), self.f.len()); for i in 0..=nu { for j in 0..=nv { let (u, v) = (i as f32 / nu as f32, j as f32 / nv as f32); let (p, thin, glow) = f(u, if round && j == nv { 0.0 } else { v }); self.at(p, [u, v, thin, glow]); } }
