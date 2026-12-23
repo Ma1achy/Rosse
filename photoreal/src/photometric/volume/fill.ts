@@ -6,6 +6,11 @@
  */
 import fillSrc from '../../shaders/photometric/volume/vt-fill.wgsl?raw';
 import sampleSrc from '../../shaders/photometric/volume/vt-sample.wgsl?raw';
+import hiiSrc from '../../shaders/photometric/volume/hii-march.wgsl?raw';
+import buildSrc from '../../shaders/photometric/volume/hii-build.wgsl?raw';
+import craftGasSrc from '../../shaders/photometric/volume/crafted-gas.wgsl?raw';
+import craftBuildSrc from '../../shaders/photometric/volume/crafted-build.wgsl?raw';
+import craftMarchSrc from '../../shaders/photometric/volume/crafted-march.wgsl?raw';
 import traverseSrc from '../../shaders/photometric/volume/vt-traverse.wgsl?raw';
 import nebSrc from '../../shaders/photometric/volume/vt-neb.wgsl?raw';
 import dustIrSrc from '../../shaders/photometric/volume/dust-ir.wgsl?raw';
@@ -20,7 +25,8 @@ const strip = (s: string) => s.replace(/^\/\/\s*#import.*$/gm, '');
 /** vt-fill.wgsl source with its imports inlined (dependency order). */
 export const VT_FILL_WGSL = [fieldSrc, traverseSrc, nebSrc, dustIrSrc, sampleSrc, densitySrc, fillSrc].map(strip).join('\n');
 /** The VolumeSampler library without dust-field.wgsl (for hosts whose resolver supplies it). */
-export const VT_SAMPLER_WGSL = [traverseSrc, nebSrc, dustIrSrc, sampleSrc].map(strip).join('\n');
+export const VT_HII_BUILD_WGSL = [fieldSrc, traverseSrc, nebSrc, dustIrSrc, sampleSrc, buildSrc, craftGasSrc, craftBuildSrc].map(strip).join('\n');
+export const VT_SAMPLER_WGSL = [traverseSrc, nebSrc, dustIrSrc, sampleSrc, hiiSrc, craftGasSrc, craftMarchSrc].map(strip).join('\n');
 
 const STAGE_BRICK_BYTES = 18 * 18 * 256;
 const ACC_JOB_BYTES = 5832 * 12 * 4;
@@ -31,7 +37,7 @@ export interface VtFillInputs {
   /** The tree's buffers (group 1, VT_BINDINGS systems, nodes, tables). */
   systems: GPUBuffer; tables: GPUBuffer;
   /** vt-fill.wgsl f_data (fill-tables.ts vtFillData). */
-  data: GPUBuffer; gasMaps: GPUTexture;
+  data: GPUBuffer; gasMaps: GPUTexture; gasBounds?: GPUBuffer;
   wisp: GPUTextureView; wispSampler: GPUSampler;
   nodes: GPUBuffer;
 }
@@ -49,14 +55,14 @@ export class VtFill {
   constructor(private device: GPUDevice, private pool: VtPool) {
     const S = GPUBufferUsage.STORAGE;
     this.jobs = device.createBuffer({ label: 'vt fill jobs', size: 16 * VT_FILL_BATCH, usage: S | GPUBufferUsage.COPY_DST });
-    this.staging = device.createBuffer({ label: 'vt fill staging', size: 3 * STAGE_BRICK_BYTES * VT_FILL_BATCH, usage: S | GPUBufferUsage.COPY_SRC });
+    this.staging = device.createBuffer({ label: 'vt fill staging', size: STAGE_BRICK_BYTES * VT_FILL_BATCH, usage: S | GPUBufferUsage.COPY_SRC });
     this.acc = device.createBuffer({ label: 'vt fill acc', size: (ACC_JOB_BYTES + 16) * VT_FILL_BATCH, usage: S });
     const module = device.createShaderModule({ code: VT_FILL_WGSL, label: 'vt-fill' });
     const C = GPUShaderStage.COMPUTE;
     const ro = (binding: number): GPUBindGroupLayoutEntry => ({ binding, visibility: C, buffer: { type: 'read-only-storage' } });
     const rw = (binding: number): GPUBindGroupLayoutEntry => ({ binding, visibility: C, buffer: { type: 'storage' } });
     const gas = (binding: number): GPUBindGroupLayoutEntry => ({ binding, visibility: C, texture: { sampleType: 'float', viewDimension: '2d-array' } });
-    this.bgl0 = device.createBindGroupLayout({ label: 'vt fill g0', entries: [ro(0), rw(1), ro(3), gas(5),
+    this.bgl0 = device.createBindGroupLayout({ label: 'vt fill g0', entries: [ro(0), rw(1), ro(3), gas(5), ro(6),
       { binding: 8, visibility: C, texture: { viewDimension: '3d' } }, { binding: 9, visibility: C, sampler: {} }, rw(10)] });
     this.bgl1 = device.createBindGroupLayout({ label: 'vt fill g1', entries: [ro(0), ro(1), ro(3)] });
     this.bglApply = device.createBindGroupLayout({ label: 'vt apply g0', entries: [ro(0), rw(10), rw(11)] });
@@ -83,6 +89,7 @@ export class VtFill {
         { binding: 1, resource: { buffer: this.staging } },
         { binding: 3, resource: { buffer: inp.data } },
         { binding: 5, resource: inp.gasMaps.createView({ dimension: '2d-array' }) },
+        { binding: 6, resource: { buffer: inp.gasBounds ?? inp.data } },
         { binding: 8, resource: inp.wisp },
         { binding: 9, resource: inp.wispSampler },
         { binding: 10, resource: { buffer: this.acc } },
@@ -105,9 +112,9 @@ export class VtFill {
         const slot = j.slot & VT_SLOT_MASK, flat = (j.slot & VT_FLAT) !== 0, sub = (j.slot >>> VT_SUB_SHIFT) & 3;
         const o = this.pool.origin({ group: 'dust', slot, sub, flat });
         const depth = flat ? VT_FLAT_STORED_Z : VT_STORED;
-        [this.pool.c0, this.pool.c1, this.pool.c2].forEach((t, a) => enc.copyBufferToTexture(
-          { buffer: this.staging, offset: (3 * i + a) * STAGE_BRICK_BYTES, bytesPerRow: 256, rowsPerImage: VT_STORED },
-          { texture: t, origin: o }, [VT_STORED, VT_STORED, depth]));
+        enc.copyBufferToTexture(
+          { buffer: this.staging, offset: i * STAGE_BRICK_BYTES, bytesPerRow: 256, rowsPerImage: VT_STORED },
+          { texture: this.pool.c1, origin: o }, [VT_STORED, VT_STORED, depth]);
       });
     }
   }

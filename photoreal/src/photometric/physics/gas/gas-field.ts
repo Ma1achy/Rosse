@@ -432,6 +432,12 @@ function laneGeometryWithWeights(field: AnalyticDiscGas) {
   return armPatterns(field.frame).map(({ ctx, weight }) => ({ ...laneGeometry(ctx, field), weight }));
 }
 
+/**
+ * Star-forming clouds scatter across an arm by about 0.2 kpc rms (Sagittarius arm, BeSSeL parallaxes; widths grow by 42 pc per
+ * kpc of radius, Reid+2014 [R, abstracts]). Capture reaches 1.2 kpc across the arm, 0.48 kpc rms, so moving clouds 0.6 of the
+ * way to the front leaves 0.19. At 0.99 all of them stood on one line, which drew a hair-thin straight lane.
+ */
+const ARM_GATHER = 0.6;
 export function shockSite(field: AnalyticDiscGas, r: number, phi: number, feather: boolean, upstreamMyr = 0, stream = 0) {
   let patterns = geometry.get(field);
   if (!patterns) geometry.set(field, patterns = laneGeometryWithWeights(field));
@@ -448,10 +454,11 @@ export function shockSite(field: AnalyticDiscGas, r: number, phi: number, feathe
     const activity = weight * (1 - barred) * (.94 + .06 * kin.shockGate) *
       smoothstep01(0, .78, c.params.armStrength) * (1 - .9 * c.wFlocc);
     const base = -c.winding * pitch;
-    function attract(d: number, reach: number, strength: number, tangent: number) {
+    // gather: share of the way to the front that captured material moves; the rest is the lane's own width.
+    function attract(d: number, reach: number, strength: number, tangent: number, gather = 1) {
       if (Math.abs(d) >= reach) return;
       const w = strength * (1 - smoothstep01(.68, 1, Math.abs(d) / reach));
-      delta += w * d;
+      delta += w * gather * d;
       ridge += w;
       bend += w * (tangent - base);
     }
@@ -534,7 +541,7 @@ export function shockSite(field: AnalyticDiscGas, r: number, phi: number, feathe
         const d = offset(angle);
         if (Math.abs(d) >= reach) continue;
         const slope = (front(c, k, r + .02, next.dustPhaseRad + lead) - angle) / .02;
-        attract(d, reach, .99 * activity, -c.winding * Math.atan2(1, c.winding * r * slope));
+        attract(d, reach, .99 * activity, -c.winding * Math.atan2(1, c.winding * r * slope), ARM_GATHER);
       }
     }
   }
@@ -690,24 +697,31 @@ export type GasFieldTables = ReturnType<typeof buildTables>;
 export const ringIndex = (t: GasFieldTables, r: number) =>
   Math.min(bins - 1, Math.floor(bins * (r / t.maxR) ** (2 / 3)));
 
-function weight(a: Float64Array, phi: number) {
-  const u = (phi / turn % 1 + 2) * bins - .5;
+function weight(a: Float64Array, u: number) {
   const i = Math.floor(u);
   return a[i % bins]! * (1 - u + i) + a[(i + 1) % bins]! * (u - i);
+}
+
+function blendRings(a: Float64Array, b: Float64Array, f: number, u: number) {
+  return (1 - f) * weight(a, u) + f * weight(b, u);
 }
 
 // Interpolate between centres (not edges) of the stretched mesh.
 // Use these same two rows for the inverse angular CDF and opacity.
 export function radialPair(t: GasFieldTables, r: number) {
-  const i = ringIndex(t, r);
-  const j = Math.max(0, Math.min(bins - 2, r < t.rings[i]!.r ? i - 1 : i));
+  // Estimate the lower centre by inverting the stretched grid. The
+  // actual centres bracket the radius, even at a rounded index boundary.
+  const x = r / t.maxR;
+  let j = Math.max(0, Math.min(bins - 2, Math.floor(bins * Math.cbrt(x*x) - .5)));
+  while (j > 0 && r < t.rings[j]!.r) j--;
+  while (j < bins - 2 && r >= t.rings[j+1]!.r) j++;
   const a = t.rings[j]!, b = t.rings[j + 1]!;
   const f = Math.max(0, Math.min(1, (r - a.r) / (b.r - a.r)));
   return { a, b, f, dg: a.dg + f * (b.dg - a.dg) };
 }
 
 export function modulation(row: ReturnType<typeof radialPair>, key: 'W' | 'HI' | 'H2' | 'carrying' | 'cold', phi: number) {
-  return (1 - row.f) * weight(row.a[key], phi) + row.f * weight(row.b[key], phi);
+  return blendRings(row.a[key], row.b[key], row.f, (phi / turn % 1 + 2) * bins - .5);
 }
 
 export function azimuth(row: ReturnType<typeof radialPair>, atomic: boolean, q: number) {
@@ -757,41 +771,58 @@ export function localBubble(ctx: GalaxyStructureContext, kpcPerUnit: number): Bu
 // Density multiplier: empty inside the cavity, full beyond its wall.
 export function bubbleFactor(b: Bubble | null, x: number, y: number, z: number) {
   if (!b) return 1;
-  const dz = z - b.centre[2];
-  const q = Math.hypot(Math.hypot(x - b.centre[0], y - b.centre[1]) / b.radius, dz / (dz > 0 ? b.north : b.south));
+  const dx = x - b.centre[0], dy = y - b.centre[1], dz = z - b.centre[2];
+  // Along every radial line the shell ends within one shell thickness
+  // of the longest semiaxis. The smoothstep has a minimum width of 1e-6.
+  const outside = Math.max(b.radius, b.north, b.south) + Math.max(b.shell, 1e-6);
+  if (Math.abs(dx) > outside || Math.abs(dy) > outside || Math.abs(dz) > outside) return 1;
+  const plane = dx * dx + dy * dy, h = dz / (dz > 0 ? b.north : b.south);
+  const q = Math.sqrt(plane / (b.radius * b.radius) + h * h);
   if (!q) return 0;
-  const offset = Math.hypot(x - b.centre[0], y - b.centre[1], dz) * (1 - 1 / q);
+  const offset = Math.sqrt(plane + dz * dz) * (1 - 1 / q);
   return smoothstep01(-b.shell / 2, b.shell / 2, offset);
 }
 
+type Layer = ReturnType<typeof verticalPair>['a']['HI'];
+function slope(a: Float64Array, b: Float64Array, blend: number, i: number) {
+  return (1 - blend) * (a[i + 1]! - a[i]!) + blend * (b[i + 1]! - b[i]!);
+}
+
+function layerDensity(a: Layer, b: Layer, blend: number, height: number, sigma: number) {
+  const step = a.step + blend * (b.step - a.step);
+  const u = height / step - .5, j = Math.floor(u);
+  if (j >= 15) return 0;
+  const left = slope(a.cdf, b.cdf, blend, Math.max(j, 0));
+  const right = j >= 14 ? 0 : slope(a.cdf, b.cdf, blend, j + 1);
+  return sigma * (left + (u - j) * (right - left)) / (2 * step);
+}
+
 function density(t: GasFieldTables, ctx: GalaxyStructureContext, x: number, y: number, z: number,
-  phase?: Phase, bubble?: Bubble | null) {
-  const radius = Math.hypot(x, y), r = radius * t.kpcPerUnit, phi = Math.atan2(y, x);
-  const height = Math.abs(z - evalYoungMidplaneZ(ctx, radius, phi)) * t.kpcPerUnit * 1000;
+  phase?: Phase, bubble?: Bubble | null, radius = Math.hypot(x, y)) {
+  const r = radius * t.kpcPerUnit, phi = Math.atan2(y, x);
+  const height = Math.abs(z - evalYoungMidplaneZ(ctx, radius, phi, x, y)) * t.kpcPerUnit * 1000;
   const v = verticalPair(t.vertical, r), pair = radialPair(t, r);
+  // atan2 is already within half a turn. Share both interpolation
+  // coordinates across the atomic, molecular and dust carrier fields.
+  const u = (phi / turn + 2) * bins - .5;
+  const {a, b, f} = pair;
+  const hi = phase === undefined || phase === 'HI' ?
+    layerDensity(v.a.HI, v.b.HI, v.blend, height, blendRings(a.HI,b.HI,f,u) * atomicColumn(t.profiles,r)) : 0;
+  if (phase === 'HI') return hi;
   // H2 and lifted dust share the same molecular surface profile.
-  const molecular = phase === 'HI' ? 0 : molecularShare(t.profiles, r, phi, pair);
-  const layer = (k: 'HI' | 'H2') => {
-    const a = v.a[k], b = v.b[k];
-    const step = a.step + v.blend * (b.step - a.step);
-    const u = height / step - .5, j = Math.floor(u);
-    if (j >= 15) return 0;
-    const slope = (i: number) => i >= 15 ? 0 :
-      (1 - v.blend) * (a.cdf[i + 1]! - a.cdf[i]!) + v.blend * (b.cdf[i + 1]! - b.cdf[i]!);
-    const left = slope(Math.max(j, 0));
-    const sigma = k === 'HI' ? column(t, k, r, phi, pair) : molecularPhase(t, k, pair, molecular);
-    return sigma * (left + (u - j) * (slope(j + 1) - left)) / (2 * step);
-  };
-  if (phase === 'HI' || phase === 'H2') return layer(phase);
+  const molecular = blendRings(a.H2,b.H2,f,u) * molecularColumn(t.profiles,r) / t.profiles.masses.mH2;
+  const h2 = phase === 'ep' ? 0 :
+    layerDensity(v.a.H2, v.b.H2, v.blend, height, molecularPhase(t, 'H2', pair, molecular));
+  if (phase === 'H2') return h2;
   const ep = molecularPhase(t, 'ep', pair, molecular) * Math.exp(-height / (1000 * t.epHeight)) / (2000 * t.epHeight);
   if (phase === 'ep') return ep;
   const cavity = bubble === undefined ? localBubble(ctx, t.kpcPerUnit) : bubble;
-  const disc = layer('HI') * modulation(pair, 'carrying', phi) + layer('H2');
+  const disc = hi * blendRings(a.carrying, b.carrying, f, u) + h2;
   return pair.dg * ((1 - t.ep) * disc + ep) * bubbleFactor(cavity, x, y, z);
 }
 
-export function localDust(ctx: GalaxyStructureContext, x: number, y: number, z: number, bubble?: Bubble | null) {
-  return density(ctx.gas!.tables, ctx, x, y, z, undefined, bubble);
+export function localDust(ctx: GalaxyStructureContext, x: number, y: number, z: number, bubble?: Bubble | null, radius?: number) {
+  return density(ctx.gas!.tables, ctx, x, y, z, undefined, bubble, radius);
 }
 
 export class AnalyticDiscGas implements GasField {
@@ -799,7 +830,7 @@ export class AnalyticDiscGas implements GasField {
   referenceDensity = 0;
   // Unattenuated, pre-template ionisation ledger. The emitting regions
   // are sub-resolution tracers, not additional gravitating mass.
-  ionised = { photons: 0, diffuse: 0, ha: 0, hb: 0, hydrogen: 0 };
+  ionised = { photons: 0, diffuse: 0, ha: 0, hb: 0, hydrogen: 0, mapped: 0, mappedStars: 0 };
   catalogue?: ReturnType<typeof import('../../subsystems/gas-dust').emitGasFieldDust>['diagnostics'];
   readonly tables: GasFieldTables;
   readonly kpcPerUnit: number;
