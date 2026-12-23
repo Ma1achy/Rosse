@@ -1,0 +1,9 @@
+# the same place in steady rain
+use=plot.rec
+steady=11:0.95:4.6:20
+rained=11:80:0
+rainrate=11
+gust=3.5:100
+mist=0.0012
+sky=70:700
+shade=20:256

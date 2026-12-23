@@ -1,0 +1,13 @@
+# the same shelf in a cloudburst, low over a puddle, short exposure
+use=rain.rec
+steady=45:0.95:6.5:30
+rained=45:40:0
+rainrate=45
+gust=5:110
+shutter=0.002
+x=-1250.2
+y=2400.6
+alt=0.8
+az=26
+pitch=-13
+fov=46

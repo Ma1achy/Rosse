@@ -1,0 +1,8 @@
+# the shelf under half a metre of new snow
+use=plot.rec
+snow=0.45
+freeze=-1
+gust=5:115
+sun=13
+saz=115
+pitch=-7
