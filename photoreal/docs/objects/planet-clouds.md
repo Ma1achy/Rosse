@@ -390,7 +390,7 @@ Tested: 6 hours of night put 204 m of cold air on a valley floor and 16 m on the
 
 | Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
 |---|---|---|---|---|---|---|---|---|
-| Grown clouds | `grow.rs` | compute pass: puffs, splat, distance sweep (jump flood) | cloud seeds from the page pass, clock | 2 numbers of 8 bits: 520 x 520 x 81 = 44 MB; 300 x 300 x 50 = 9 MB | about 0.1 s on four CPU cores for 110 clouds or one storm, with 8,000 to 10,000 puffs, before the distance sweep was added; one read and up to 7 block reads a sample | under 40 km; a storm under 80 km | pages | small block, two generations / as here |
+| Grown clouds | `grow.rs` | compute pass: puffs, splat, distance sweep (jump flood) | cloud seeds from the page pass, clock | 2 numbers of 8 bits: 520 x 520 x 81 = 44 MB; 300 x 300 x 50 = 9 MB | about 0.1 s on four CPU cores for 110 clouds or one storm, with 8,000 to 10,000 puffs, in the first version; with the sweep and three times the lobes 1 to 2.5 s, most of it the sweep on one core; one read and up to 7 block reads a sample | under 40 km; a storm under 80 km | pages | small block, two generations / as here |
 | Anvil | `anvil.rs`, WGSL | - | storm seed, winds | none | 10 to 20 noise reads a texel near a storm | any | pages | - |
 | Fog flow | `fog.rs` | WASM worker | ground, wind, hours of night | 4 x 16 bits x 450^2 = 1.6 MB; star map 9 levels at 8 bits, 1.8 MB | 450^2 cells, 8 h of night: 7 s on four CPU cores; at 225^2: 2 s | under 100 km | land pages | 225^2 / 900^2 |
 | Fog in the march | `fog.rs: ext, stride` | WGSL | same | - | 2 reads of maps and 2 to 14 of the block a sample | same | - | 3 sizes of texture / as here |
@@ -402,7 +402,23 @@ Tested: 6 hours of night put 204 m of cold air on a valley floor and 16 m on the
 
 **Reads per ray.** Now: grown clouds are leapt by true distance; thin ice is walked once, by its own depth, and shaded from its column; two star reads instead of four once deep in cloud; rays stop when one part in 67 of the slowest-fading light is left, not one in 245.
 
-@@COUNTS@@
+At full picture size (1600 wide, `--q .6`). The third pass was counted at `--q 1` (storm .7), so part of each gain is the setting:
+
+| View | Steps | In cloud | Shadow reads | All reads | Third pass, all reads |
+|---|---|---|---|---|---|
+| Low orbit, Sun 8 degrees up | 45 | 6 | 5 | **50** | 76 |
+| Cells from orbit | 37 | 4 | 5 | 42 | 51 |
+| From an aircraft | 110 | 7 | 23 | **133** | 193 |
+| Trade cumulus, low | 100 | 9 | 26 | 126 | - |
+| Ground, noon, high cloud | 262 | 76 | 90 | **352** | 644 |
+| Thunderstorm, side | 177 | 50 | 119 | **296** | 557 |
+| Thunderstorm, 10 km | 201 | 47 | 95 | 296 | - |
+| Sea fog on a coast | 87 | 24 | 78 | 165 | - |
+| Valley fog, low star | 83 | 25 | 245 | 328 | - |
+| Inside fog | 81 | 42 | 110 | 191 | - |
+| Globe | 45 | 12 | 101 | 146 | 205 |
+
+A sample in a grown cloud costs one voxel read and up to seven of the billow block. A step in fog also reads ground and fog maps.
 
 Error against cost, against 1.6 times the reference's steps, four samples a pixel, old march, no short cuts. Pictures 288 wide. Error: root mean square of exposed brightness in blocks of 4 x 4 pixels, white is 100 %. Measured before the leap by true distance, which cut steps further without touching what is sampled.
 
@@ -415,7 +431,7 @@ Error against cost, against 1.6 times the reference's steps, four samples a pixe
 
 The fog view lost accuracy in the thin ice round a low star. The lean rule is now off within 37 degrees of the star; that column was not measured again.
 
-**Estimated, not measured on a graphics card** (assumptions of section 6, wrong by up to three either way): @@TIME@@
+**Estimated, not measured on a graphics card** (assumptions of section 6, wrong by up to three either way): low orbit 50 reads x 6 texture reads x 5.7 million pixels is 57 ms, **about 3.6 ms** at one pixel in 16 a frame. From an aircraft, 30 reads in or for cloud at 8 texture reads and 103 clear steps at one is 65 ms, **about 4 ms**; if every clear step cost a full column, 13 ms. By the same rule a thunderstorm close by is 10 to 14 ms and valley fog against the Sun 15 ms or more: **both miss the budget.** Rebuilding pixels from the last frame adds about 1 ms (PRIOR).
 
 **Page memory: 100 MB** for four pages of 1024^2, against 190. A texel is 24 bytes: one rgba16float and four rgba8unorm, all formats every WebGPU device can filter. Loss MEASURED on whole pictures: 0.46 % from an aircraft, 0.22 % from orbit. All pictures of this pass were drawn from packed pages.
 
@@ -429,15 +445,30 @@ The fog view lost accuracy in the thin ice round a low star. The lean rule is no
 | 2 | tower stood apart from its anvil; curtains in the ice; closed cells as floes | anvil as outflow; ice bulges; one creased sheet, weights set by GOES-16 |
 | 3 | fog in threads and cottage cheese; white caps of fog on spurs; waves from the rim of the patch | texture on a fixed lattice; level surface over true ground; hill waves without a rim |
 | 4 | globe one even crumb; cumulus lost half their light at coarse texels; lamp in the night storm; blank glory | sheets thin along the wind; light tests set again; flash through cloud; rolling tops |
-| 5 | slit in the anvil upwind; leaps into cloud; thin ice skipped | found by the new tests, not by eye: limit of the outline, true distances, shorter ice steps |
+| 5 | slit in the anvil upwind; leaps into cloud; thin ice skipped; specks on fog | first two found by the new tests, not by eye: limit of the outline, true distances; shorter steps in ice and under the fog's lid |
+| 6 | anvils from orbit like cobbles; cumulus like smooth balls; middle cloud all grain | bulging of ice only near the eye; 32 lobes a puff, not 15; water as thick as lifted air holds (65 a km at 300 m; it was 18); decks of drops entered with short steps |
 
-It got worse twice: the first creased sheet was all fine contrast (round 2), and the first repaired fog texture was as lumpy as cumulus (round 3). Both were set back by measurement or by eye.
+It got worse three times: anvils from low orbit (round 5, mended in 6), the first creased sheet was all fine contrast (round 2), and the first repaired fog texture was as lumpy as cumulus (round 3). All were set back by measurement or by eye. The cobbles were missed at first because the preview was half size and hid them.
 
 ### 11.7 Tests
 
-`cargo test --release`: 24 tests, about 15 seconds. New: outline of the anvil; cold air pools; sea fog takes the gap; carved ground has few hollows and is hit where a fine search hits it (32 m at worst, on 150 m cells); grown clouds have a flat base and safe leaps; no hills, no waves. `node wgsl/match.mjs PROGRAM WEATHER LAND.f32`: shaders against Rust.
-Light kept between texels of 1.5, 6 and 24 km: within 15 % for a breaking sheet and for storms, 12 % for cumulus, 7 % for the rest. **That is looser than the third pass for cumulus and storms**, since clumps and wide thin ice are harder to stand in for.
+`cargo test --release`: 25 tests, about 7 seconds alone on four cores. New: outline of the anvil; cold air pools; sea fog takes the gap; carved ground has few hollows and is hit where a fine search hits it (32 m at worst, on 150 m cells); grown clouds have a flat base and safe leaps; no hills, no waves. `node wgsl/match.mjs PROGRAM WEATHER LAND.f32`: shaders against Rust.
+Light kept between texels of 1.5, 6 and 24 km: measured differences are 18 % at most for a breaking sheet (its limit is 15 % against the finest texel), 8 % for storms, 13 % for cumulus and 7 % for the rest.
 
 ### 11.8 What still gives it away
 
-@@LEFT@@
+1. **No ground or aircraft photograph has been held beside these.** Only satellite pictures could be opened.
+2. The globe: edges of sheets are still a little torn, and fronts lack the long smooth veils of real ones. The hurricane still looks like a small bright sticker; `cyclone.rs` was not touched.
+3. Shade inside storms is one flat blue-grey. That is light, not shape: `cloud/sky-light`. One limit was mended here: thin cloud that absorbs nothing must show the brightness around it, and our sky term gave .65 of it.
+4. The anvil seen from the side: its plume downwind is a soft band; pouches hardly show; beside the core a smooth lobe of page ice stands behind the grown, knuckled part.
+5. Shelf and wall cloud are in the shape but do not read as such in any picture. The plume above the anvil is not drawn.
+6. Closed sheets are a third too rough below 7 km, and some borders between open and closed patterns are too sharp.
+7. Lens clouds have a slightly saw-toothed rim, and their moisture was set by hand.
+8. Fog: ground under it is bare and even, with no trees standing out; there is none in the global pages; ground mist is a faint streak; the river-cut land has too even a spacing of valleys.
+9. Wisps passing the eye inside fog are faint at this strength of fog.
+10. Grown clouds carry over to page clouds at the edge of their block without a blend; a camera that flies far needs blocks that follow it. Not tested.
+11. Roll clouds, fallstreak holes, virga and billows are in the field, but no picture was found or made that shows them.
+12. Venus and Titan still have no simulated weather.
+13. All times are estimates from counts. No graphics card has run this.
+
+**Next pass should try:** the hurricane and fronts on the globe; blending voxel blocks into pages in flight; fog in the global pages by valley share and humidity; steps close to storms (nearest: half-size rays inside thick cloud); a jump-flood distance pass and the voxel splat in WGSL; the light of `cloud/sky-light` when it is ready.
