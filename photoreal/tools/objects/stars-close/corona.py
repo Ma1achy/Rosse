@@ -262,6 +262,10 @@ def ejection(star, o, d, t_hit, front, direction, half_angle=0.5, n=96, mass=5e1
     front is the distance of the leading edge in stellar radii; mass in grams. Units of mean disc intensity."""
     direction = unit(np.asarray(direction, float))
     rad = front * np.sin(half_angle) / (1 + np.sin(half_angle)); cen = direction * (front - rad)
+    c = cen - o; near = np.linalg.norm(c - np.sum(c * d, -1)[..., None] * d, axis=-1) < 1.25 * rad      # only rays that meet it
+    out = np.zeros(d.shape[:-1])
+    if not np.any(near): return out
+    d, t_hit = d[near], np.broadcast_to(t_hit, near.shape)[near]
     p, ds, ok = ray_steps(o, d, t_hit, front * 1.15, n)
     r = np.linalg.norm(p, axis=-1); x = (p - cen); q = np.linalg.norm(x, axis=-1) / rad
     rough = 1 + 0.9 * fbm(unit(x) * 3.5, star.seed + 91, 4)
@@ -270,7 +274,8 @@ def ejection(star, o, d, t_hit, front, direction, half_angle=0.5, n=96, mass=5e1
     core = 2.2 * np.exp(-(np.linalg.norm(x + 0.45 * rad * direction, axis=-1) / (0.30 * rad))**2) * np.maximum(1 + 1.8 * fbm(p / rad * 7, star.seed + 92, 4), 0)
     volume = 4 * np.pi * rad**3 * (0.95**2 * 0.07 * 1.77 * 0.65 + 0.33 * 0.30**3 * 1.33 * 2.2)
     ne0 = mass / (1.17 * MP) / (volume * star.rcm**3)
-    return np.sum(np.where(ok, SIGMA_T * ne0 * (shell + core) * dilution(r) * ds, 0), -1) * star.rcm
+    out[near] = np.sum(np.where(ok, SIGMA_T * ne0 * (shell + core) * dilution(r) * ds, 0), -1) * star.rcm
+    return out
 
 
 # ---- extended envelopes ------------------------------------------------------------------------------------------------

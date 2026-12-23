@@ -154,11 +154,11 @@ def loops(out, name):
 
 
 def flare(out, name):
-    s = sun(); T = maximum(s); cam = Camera([0, -60, 6], fov=0.30, width=1400); v = View(s, cam, T)
-    k = v.k_corona(n=48); r = np.linalg.norm(cam.eye) * np.arccos(np.clip(np.sum(cam.d * unit(-cam.eye), -1), -1, 1))
-    e = v.layer(lambda o, d, t: co.ejection(s, o, d, t, 6.0, unit(np.array([1.0, -0.15, 0.32])), 0.5))
-    x = np.where(r < 1.7, 0, k + co.f_corona(r) + e) * np.maximum(r, 1)**2.0
-    save(f'{out}/{name}.jpg', develop(x, np.percentile(x, 99.3)), 'mass ejection, 5e15 g, front at 6 radii; coronagraph blocks the inner 1.7 radii. Brightness x r^2')
+    s = sun(); T = maximum(s); cam = Camera([0, -60, 6], fov=0.30, width=1000); v = View(s, cam, T)
+    k = v.k_corona(n=40, reach=14.0); r = np.linalg.norm(cam.eye) * np.arccos(np.clip(np.sum(cam.d * unit(-cam.eye), -1), -1, 1))
+    e = v.layer(lambda o, d, t: co.ejection(s, o, d, t, 6.0, spin(unit(np.array([1.0, -0.15, 0.32])), -s.omega * DAY * T), 0.5))
+    x = np.where(r < 1.7, 0, 0.2 * k + e) * np.maximum(r, 1)**2.0
+    save(f'{out}/{name}.jpg', develop(x, np.percentile(x, 99.0)), 'mass ejection, 5e15 g, front at 6 radii. Inner 1.7 radii blocked, dust and 80 % of\nthe steady corona subtracted. Brightness x r^2')
 
 
 def exposure(out, name):
