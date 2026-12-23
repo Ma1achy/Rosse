@@ -19,9 +19,9 @@ const apron = (y: number, foot: number, h: number, t = 0.68) => { const d = foot
 // ---- jointed granite: an old sea-side or hill crag; blocks a metre or two wide, corners rounded by time, grus and turf at the foot
 const GRAN: Rock = { ...ROCK.granite!, crack: undefined, rust: 0.14, dark: 0.3, lichen: 0.5, mottle: 0.12, rough: 0.009 } as unknown as Rock;
 const gFront = (x: number, z: number) => 9 + 1.7 * n2(x / 6.5, 2, 511) + 0.8 * n2(x / 2.4, 5, 512) + 0.13 * z + 0.5 * n2(x / 5, z / 4, 513), gTop = (x: number, y: number) => 9.5 + 2.2 * n2(x / 7, y / 9, 514) + 0.8 * n2(x / 2.6, y / 2.6, 515);
-const GCUT: Cut = { seed: 510, stand: true, bed: 1.5, uneven: 1, wide: 1.1, long: 1.3, way: 0.12, angle: 1.45, dip: 0.07, dipWay: 1.2, back: 0.35, ragged: 1.9, open: 0.04, worn: 0.09, rough: 0.03, outline: (x, y, z) => Math.max((gFront(x, z) - y) * 0.97, z - gTop(x, y)) };
-const gFloor = (x: number, y: number, fp: number) => 0.55 * f2(x, y, 7, 0.9, fp, 516, 6) + 0.9 * smooth(3, 10, y) + 0.02 * y;
-const GHEAP: Heap = { seed: 520, sizes: [1.5, 0.7, 0.32], worn: 0.10, rough: 0.012, ground: (x, y) => gFloor(x, y, 0.3), cover: (x, y, k) => [0.18, 0.28, 0.35][k]! * smooth(2.5, 7.5, y + 1.2 * n2(x / 4, y / 4, 517)) + 0.02 };
+const GCUT: Cut = { seed: 510, stand: true, bed: 1.5, uneven: 1, wide: 1.1, long: 1.3, way: 0.12, angle: 1.45, dip: 0.07, dipWay: 1.2, back: 0.35, ragged: 1.9, open: 0.04, worn: 0.09, rough: 0.018, outline: (x, y, z) => Math.max((gFront(x, z) - y) * 0.97, z - gTop(x, y)) };
+const gFloor = (x: number, y: number, fp: number) => 0.20 * f2(x, y, 7, 0.95, fp, 516, 5) + 0.9 * smooth(1, 10, y) + 0.02 * y;
+const GHEAP: Heap = { seed: 520, sizes: [1.5, 0.7, 0.32], worn: 0.06, rough: 0.02, ground: (x, y) => gFloor(x, y, 0.3), cover: (x, y, k) => [0.18, 0.28, 0.35][k]! * smooth(2.5, 7.5, y + 1.2 * n2(x / 4, y / 4, 517)) + 0.02 };
 const heath = (Q: Site, S: Out) => { earth(SOIL.brown, 0.02, Q, S, 530, ROCK.granite!, 0.10); turf(blend({ grass: 0.55, dryGrass: 0.45 }), 0.07, Q, reset(B), 531); lay(S, B, smooth(-0.5, 0.35, f2(Q.x, Q.y, 2.6, 0.5, Q.fp, 532, 7) + 0.5 - 0.10 * Q.y), true); };
 const GRANITE = (cam: Partial<Cam> = {}, sky = AIR, sun: [number, number] = [27, 205]) => wall({ cut: GCUT, rock: GRAN, ground: gFloor, floor: heath, heap: GHEAP, roof: (x, y) => (y > 5.5 ? 13.5 : -1e9) }, { sky, sun, cam: { x: 0, y: -7, up: 1.65, yaw: 88, pitch: 10, fov: 62, ...cam }, ...(sky === OVER ? { exposure: 0.9 } : {}) });
 
