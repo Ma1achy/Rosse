@@ -128,7 +128,7 @@ def gamer(field, octv, lut, turn, smax, x, y, z, r, fp, sheets):
             zr = math.hypot(z0, z1); su = min(1., math.sqrt(.5 * (u0 / d0 + u1 / d1)))
         else:
             z1 = 0.; zr = abs(z0); su = min(1., math.sqrt(u0 / d0))
-        phi += lut_read(lut, b, zr, su)
+        phi += lut_read(lut, 4 if b < sheets else b, zr, su)
         mx += (.36 * z0 + .8 * z1) * .03 / freq0; my += (.48 * z0 - .6 * z1) * .03 / freq0; mz += .8 * z0 * .03 / freq0
         if b == 0: large = phi
     return math.exp(phi), math.exp(large)
@@ -327,7 +327,7 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
     gp = g.get('gasParams') if gas else np.zeros(1000)
     region = g.get('regions'); rl = g.get('regionLight')[:, at] if len(region) else np.zeros((0, 2, 3))
     img, front, total = march(P, g.get('bar').copy(), g.get('hydrogen') if gas else np.zeros(64), light, kext, gp, g.get('gasMap') if gas else empty, g.get('gasAux') if gas else empty,
-        g.get('field') if gas else np.zeros(32), g.get('octaves') if gas else np.zeros((16, 13)), g.get('lut') if gas else np.zeros((4, 64, 64)),
+        g.get('field') if gas else np.zeros(32), g.get('octaves') if gas else np.zeros((16, 13)), g.get('lut') if gas else np.zeros((5, 64, 64)),
         g.get('shear') if gas else np.zeros(16), M.get('shearMax', 1.), M.get('calm', 0.), M.get('calmLoss', 0.),
         g.get('layers'), smap, M['discHalf'], skirt[:, :, None], box, cam, w, h, pix, incl, dust and gas, M.get('sheets', 0), np.zeros(3), 0.)
     img[:6] *= pix**2

@@ -83,7 +83,7 @@ export interface GamerParams {
   decay: number;
   /** Amplitude index, filament power and core floor of the first band (350 to 44 pc). */
   topNu: number; topAlpha: number; topFloor: number;
-  /** Bands, from the first, that peak on surfaces (one sum) and not on lines (two). Default GAMER_SHEETS. */
+  /** Bands, from the first, that peak on surfaces (one sum) and not on lines (two): 0 or 1, 0 by default. */
   sheets?: number;
 }
 // Against Planck's dust column of Ophiuchus (GNILC, 140 pc), rms of ln column
@@ -101,12 +101,13 @@ export const GAMER_PAIR = [[0, 3], [1, 2]] as const;
 /**
  * How many bands, from the coarsest, use one sum. Lines at 350 to 44 pc show
  * from outside as separate short dashes; surfaces seen from the side join into the long broken
- * lanes of real discs, and the lines of the finer bands fray them. 0: two sums in every band.
+ * lanes of real discs, and the lines of the finer bands fray them. For galaxies seen from outside; the Milky Way's
+ * scene keeps the lines (0), which are fitted to its clouds from within (field.ts DustFieldParams.sheets).
  */
 export const GAMER_SHEETS = 1;
 const ONE = [[0, 1, 2, 3]] as const;
 /** The octaves of band b that make each of its sums. */
-export const gamerSums = (g: Pick<GamerParams, 'sheets'>, b: number): readonly (readonly number[])[] => b < (g.sheets ?? GAMER_SHEETS) ? ONE : GAMER_PAIR;
+export const gamerSums = (g: Pick<GamerParams, 'sheets'>, b: number): readonly (readonly number[])[] => b < (g.sheets ?? 0) ? ONE : GAMER_PAIR;
 /** Octaves per GAMER band; GAMER_K / GAMER_BAND bands multiply. */
 export const GAMER_BAND = 4;
 export const GAMER_BANDS = 4;
@@ -206,7 +207,8 @@ export interface GamerSample { zr: number; su: number }
  * contributes w a P to z_r and (1 - w^2) a^2 rms^2 to the unresolved variance.
  * `warp`: the footprint whose sums place the finer bands (dust_pair shares the finer read's).
  */
-export function gamerSum(p: DustFieldParams, g: GamerParams, world: readonly [number, number, number], footprint: number, shear?: ShearFn, warp = footprint): GamerSample[] {
+export function gamerSum(p: DustFieldParams, given: GamerParams, world: readonly [number, number, number], footprint: number, shear?: ShearFn, warp = footprint): GamerSample[] {
+  const g = { ...given, sheets: p.sheets ?? given.sheets };
   const { f, band } = gamerSpectrum(g, p.ratio);
   const twist = eddyShear(p, world, shear);
   // The coarser strands' shift, added in each octave's own frame.
@@ -280,8 +282,10 @@ export function gamerG(r: number, su: number, g: GamerParams, sums = 2) {
 // sum is the convolution of its scaled single-octave densities (FFT on the
 // fine grid), and that of the length follows from the two.
 
-/** LUT: one slice per band, baked at that band's exact alpha (no alpha interpolation). */
-export const LUT_N = 64, LUT_NA = GAMER_BANDS, LUT_ZMAX = 8;
+/** LUT: one slice per band, baked at that band's exact alpha (no alpha interpolation), and one for the first band on surfaces. */
+export const LUT_N = 64, LUT_NA = GAMER_BANDS + 1, LUT_ZMAX = 8;
+/** Slice of a band: its own, or the last for the first band where it peaks on surfaces. */
+export const lutSlice = (band: number, sheets = 0) => band < sheets ? GAMER_BANDS : band;
 const ZG = 10, NG = 4001, DG = 2 * ZG / (NG - 1);
 /** The fine z grid (z_i = -ZG + i DG, i < NG) of gamerSumDensity. */
 export const GAMER_FINE_GRID = { ZG, NG, DG } as const;
@@ -484,7 +488,8 @@ export function rowReadMean(row: ArrayLike<number>, mass: Float64Array, n: numbe
 export function gamerLut(g: GamerParams, ratio = 2, n = LUT_N, na = LUT_NA) {
   const out = new Float32Array(4 * n * n * na);
   for (let k = 0; k < na; k++) {
-    const t = gamerTable(gamerBandOf(g, k), ratio, k);
+    // The last slice is the first band on surfaces.
+    const t = k < GAMER_BANDS ? gamerTable(gamerBandOf({ ...g, sheets: 0 }, k), ratio, k) : gamerTable(gamerBandOf({ ...g, sheets: 1 }, 0), ratio, 0);
     for (let j = 0; j < n; j++) {
       const row = new Float64Array(n);
       for (let i = 0; i < n; i++) {
@@ -503,6 +508,6 @@ export function gamerLut(g: GamerParams, ratio = 2, n = LUT_N, na = LUT_NA) {
 }
 
 /** Continuous LUT coordinates for a sample (same mapping as the shader, before clamping). */
-export function gamerLutCoord(s: GamerSample, band: number) {
-  return [Math.sqrt(Math.min(Math.abs(s.zr), LUT_ZMAX) / LUT_ZMAX), (s.su * (LUT_N - 1) + 0.5) / LUT_N, (band + 0.5) / LUT_NA] as const;
+export function gamerLutCoord(s: GamerSample, band: number, sheets = 0) {
+  return [Math.sqrt(Math.min(Math.abs(s.zr), LUT_ZMAX) / LUT_ZMAX), (s.su * (LUT_N - 1) + 0.5) / LUT_N, (lutSlice(band, sheets) + 0.5) / LUT_NA] as const;
 }

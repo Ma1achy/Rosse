@@ -17,6 +17,7 @@
  * follow a ripple and keep the warp.
  */
 import { evalDiscWarpZ, evalYoungMidplaneZ, type GalaxyStructureContext } from '../subsystems/galaxy-field';
+import { layerRipple, rippleHeight } from './gas/ripple';
 import { dispersionH2, verticalAt } from './gas/vertical';
 import { lightPerFormed } from './galaxy-model';
 import { params as measured } from './data/params';
@@ -51,13 +52,13 @@ export function youngHeight(ctx: GalaxyStructureContext): (r: number) => readonl
 }
 
 /** x mid-plane of the stars under 100 Myr, y of the older disc, z and w the heights of those under 100 Myr and of 100 Myr to 1 Gyr; at the points `at` gives. */
-export function starLayers(ctx: GalaxyStructureContext | undefined, n: number, at: (i: number) => readonly [number, number]): Float32Array<ArrayBuffer> {
+export function starLayers(ctx: GalaxyStructureContext | undefined, n: number, at: (i: number) => readonly [number, number], cell = 0): Float32Array<ArrayBuffer> {
   const out = new Float32Array(4 * n);
   if (!ctx) return out.fill(.01);
   const height = youngHeight(ctx);
   for (let i = 0; i < n; i++) {
     const [x, y] = at(i), r = Math.hypot(x, y), phi = Math.atan2(y, x);
-    out[4 * i] = evalYoungMidplaneZ(ctx, r, phi, x, y);
+    out[4 * i] = evalYoungMidplaneZ(ctx, r, phi, x, y) + layerRipple(ctx, r * ctx.units.kpcPerUnit, phi, cell);
     out[4 * i + 1] = evalDiscWarpZ(ctx, r, phi);
     out.set(height(r), 4 * i + 2);
   }
@@ -68,14 +69,17 @@ export function starLayers(ctx: GalaxyStructureContext | undefined, n: number, a
 export function layerReach(ctx: GalaxyStructureContext, radius: number): number {
   const start = ctx.warpStart ?? 1.25, dr = Math.max(0, Math.min(radius, 14.4) - start), w = ctx.params.warpStrength ?? 0;
   const c = ctx.corrugation, ripple = c?.amplitudePc ? c.amplitudePc * c.waves.length / 3 / 1000 / ctx.units.kpcPerUnit : 0;
-  return Math.max(0, w) * dr * dr / (1 + (ctx.warpLimit ?? .45) * dr * dr) + ripple;
+  // Patches of a torn layer: four rms of the highest (gas/ripple.ts).
+  let torn = 0;
+  for (let i = 1; i <= 16; i++) torn = Math.max(torn, rippleHeight(ctx.gas?.tables, Math.min(radius, 14.4) * i / 16 * ctx.units.kpcPerUnit));
+  return Math.max(0, w) * dr * dr / (1 + (ctx.warpLimit ?? .45) * dr * dr) + ripple + 4 * torn;
 }
 
 /** Texels a side of the march's face-on map of them. */
 export const LAYER_MAP = 256;
 export function starLayerFace(ctx: GalaxyStructureContext | undefined, half: number): Uint16Array<ArrayBuffer> {
   const n = LAYER_MAP, d = 2 * half / n;
-  return toHalf(starLayers(ctx, n * n, i => [(i % n + .5) * d - half, (Math.floor(i / n) + .5) * d - half]));
+  return toHalf(starLayers(ctx, n * n, i => [(i % n + .5) * d - half, (Math.floor(i / n) + .5) * d - half], d * (ctx?.units.kpcPerUnit ?? 1)));
 }
 
 function toHalf(v: Float32Array): Uint16Array<ArrayBuffer> {

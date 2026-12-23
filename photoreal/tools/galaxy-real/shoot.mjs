@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { freePort } from '../free-port.mjs';
 
 const args = process.argv.slice(2).filter((a) => a !== '--split'), split = process.argv.includes('--split'), at = args.indexOf('--only'), only = new RegExp(at < 0 ? '.' : args.splice(at, 2)[1]);
 const [out, jobFile] = args;
@@ -22,7 +23,7 @@ const patient = { name: 'patient-start', enforce: 'pre', transform(code, id) {
 } };
 const server = await createServer({ root, configFile: false, envFile: false, plugins: [patient], cacheDir: join(tmpdir(), 'vite-galaxy-real-' + process.pid),
   define: { __ROSSE_VERSION__: '"0"', __ROSSE_BUILD_SOURCE__: JSON.stringify({ mode: 'development' }) },
-  server: { host: '127.0.0.1', port: 0, hmr: false, watch: null, fs: { strict: false } }, logLevel: 'error' });
+  server: { host: '127.0.0.1', port: await freePort(), strictPort: true, hmr: false, watch: null, fs: { strict: false } }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog',
   '--enable-features=Vulkan', '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--use-vulkan=swiftshader', '--no-sandbox'] });

@@ -49,7 +49,7 @@ export const barRelative = (u: number, v: number, q: number) => barShape(u, v, q
  */
 export function barShare(bar: number, bulge: number): number {
   const v = Math.min(Math.max(bar, 0), 1), ramp = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  return v * (.14 + .12 * ramp(.1, .9, v)) * (1 - ramp(.78, .96, bulge));
+  return v * (.17 + .09 * ramp(.1, .9, v)) * (1 - ramp(.78, .96, bulge));
 }
 
 /** Quantiles of a density on 0 to 1, by the midpoint rule on `n` cells. */

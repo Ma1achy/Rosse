@@ -488,7 +488,7 @@ export class DustVolume {
       const u16 = new Uint16Array(buf);
       device.queue.writeTexture({ texture: this.tile! }, u16, { bytesPerRow: LUT_N * 2, rowsPerImage: LUT_N }, [LUT_N, LUT_N, LUT_NA]);
       const slice = LUT_N * LUT_N;
-      const logs = [0, 0, 0, 0];
+      const logs = Array<number>(LUT_NA).fill(0);
       for (let b = 0; b < LUT_NA; b++) {
         let hi = 0;
         for (let i = 0; i < slice; i++) {
@@ -498,6 +498,8 @@ export class DustVolume {
         }
         logs[b] = hi;
       }
+      // The first band peaks on lines or on surfaces, by galaxy: the higher bounds both.
+      logs[0] = Math.max(logs[0]!, logs[LUT_NA - 1]!);
       const p1 = Math.exp(logs[0]!) * 1.0002;
       const p2 = Math.exp(logs[0]! + logs[1]!) * 1.0002;
       const p3 = Math.exp(logs[0]! + logs[1]! + logs[2]!) * 1.0002;

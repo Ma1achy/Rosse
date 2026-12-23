@@ -213,7 +213,7 @@ export class VtTwin {
     this.sysRow = r;
     const [r0, r1, r2, r7] = [this.row(r), this.row(r + 1), this.row(r + 2), this.row(r + 7)];
     this.field = { topPeriod: r0[0], ratio: r0[1], shear: r0[2], vertical: r0[3], strength: r1[0], core: r1[1],
-      regime: 1, phase: [r2[0], r2[1], r2[2]], drive: [r1[2], r1[3]], rise: r2[3] };
+      regime: 1, phase: [r2[0], r2[1], r2[2]], drive: [r1[2], r1[3]], rise: r2[3], sheets: r7[3] };
     this.gamer = this.tree.gamer?.[s] ?? { ...GAMER_DEFAULTS, alpha: r7[0], decay: r7[2] };
     const cfg = this.row(r + 12);
     const node = (i: number) => this.row(r + 8 + (i >> 2))[i & 3]!;
@@ -243,7 +243,8 @@ export class VtTwin {
     const p = this.field!;
     if (!(p.strength > 0)) return [1, 1, 1, 1];
     const [a, b] = fp.map(x => gamerSum(p, this.gamer, pl, x, this.shear, fp[0])) as [GamerSample[], GamerSample[]];
-    return [gamerPhi(a, this.gamer, p.ratio), gamerPhi(b, this.gamer, p.ratio), gamerPhi(a[0]!, this.gamer, p.ratio), gamerPhi(b[0]!, this.gamer, p.ratio)];
+    const g = { ...this.gamer, sheets: p.sheets };
+    return [gamerPhi(a, g, p.ratio), gamerPhi(b, g, p.ratio), gamerPhi(a[0]!, g, p.ratio), gamerPhi(b[0]!, g, p.ratio)];
   }
 
   // ---------------------------------------------------------- reconstruction kernels

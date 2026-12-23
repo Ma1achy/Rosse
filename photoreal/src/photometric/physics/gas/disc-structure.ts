@@ -37,6 +37,9 @@ export const SHIFT_GAIN = STRUCTURE_PERIODS.map((_, k) => SHIFT_FALL ** k / (shi
  * (fill-tables.ts, gamer.ts); at .22 the turbulent field alone was seen, as even small dashes over a smooth disc.
  */
 export const LOG_SIGMA = { HI: .4, H2: .8 } as const;
+/** The Milky Way's scene, fitted from within, keeps its own. */
+const LOG_SIGMA_HOME = { HI: .15, H2: .22 } as const;
+export const logSigma = (s: DiscStructure) => s.sun ? LOG_SIGMA_HOME : LOG_SIGMA;
 /** More of it along an arm's lane, which gathers into cloud complexes with gaps between them (assumed). */
 export const LANE_SIGMA = .65;
 
@@ -56,8 +59,6 @@ export const wanderWidth = (r: number) => Math.sqrt(1 - ARM_CORE ** 2) * armScat
  * (the structure's shift field, .5 to 8 kpc), the rest their own thickness, so the layer is as high as before but torn. Assumed.
  */
 export const RIPPLE = .6;
-/** What the thickness keeps. */
-export const RIPPLE_REST = Math.sqrt(1 - RIPPLE ** 2);
 /** Bending of the pattern, kpc: over what length and how far (rms). Assumed. */
 export const STRUCTURE_BEND = { period: 2.6, reach: .75 } as const;
 
@@ -93,7 +94,7 @@ const ridge = (n: number) => (RIDGE.mean - Math.abs(n + RIDGE.off)) * (STRUCTURE
 export function structureAt(s: DiscStructure, r: number, phi: number, cell: number) {
   const angle = phi + s.twist * Math.log(r), x0 = r * Math.cos(angle), y0 = r * Math.sin(angle);
   // Streaming bends the pattern over a few kpc, or its long lanes would run side by side like grooves.
-  const wx = x0 / STRUCTURE_BEND.period + s.offset[0], wy = y0 / STRUCTURE_BEND.period + s.offset[1], reach = STRUCTURE_BEND.reach * step(.5, 3, r) / STRUCTURE_RMS;
+  const wx = x0 / STRUCTURE_BEND.period + s.offset[0], wy = y0 / STRUCTURE_BEND.period + s.offset[1], reach = (1 - s.sun) * STRUCTURE_BEND.reach * step(.5, 3, r) / STRUCTURE_RMS;
   const x = x0 + reach * gamerNoise(wx, wy, 60.5), y = y0 + reach * gamerNoise(wx, wy, 61.5);
   let shift = 0, log = 0, kept = 0;
   for (const [k, period] of STRUCTURE_PERIODS.entries()) {

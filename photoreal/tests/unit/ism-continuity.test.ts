@@ -1,3 +1,4 @@
+import { BIRTH_LIFE } from '../../src/photometric/physics/young-stars';
 import { legacyCatalogueBytes } from './volume-catalogue';
 import { createHash } from 'node:crypto';
 import { generateProceduralSplats } from '../../src/photometric/procedural';
@@ -176,15 +177,15 @@ describe('gas-backed catalogue', () => {
     }
   });
 
-  it('joins cavities to the observed OB rank even after drift and replacement', () => {
+  it('puts each cavity on the young group that blew it', () => {
     for (const stellarTimeMyr of [0, 21, 73]) {
-      const a = generateProceduralSplats({ ...p, stellarTimeMyr }, { obRootDonorSceneRevision: 'test' });
-      const donors = new Map(a.obRootDonors!.map(d => [d.id.candidateIndex, d]));
+      const a = generateProceduralSplats({ ...p, stellarTimeMyr });
+      const births = new Map(a.structureCtx.births!.map(b => [b.id, b]));
       expect(a.structureCtx.superbubbles.length).toBeGreaterThan(0);
       for (const b of a.structureCtx.superbubbles) {
-        const d = donors.get(b.parentRank!)!;
-        expect(d.logAgeYr).toBeLessThan(6 + Math.log10(12));
-        expect(d.positionHr.slice(0, 3)).toEqual([b.x, b.y, b.z]);
+        const d = births.get(b.parentRank!)!;
+        expect(d.ageMyr).toBeLessThan(BIRTH_LIFE);
+        expect([d.x, d.y, d.z]).toEqual([b.x, b.y, b.z]);
       }
     }
   });

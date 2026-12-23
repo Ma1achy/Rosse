@@ -14,7 +14,7 @@
  *    stars and clusters in galaxies (1.5 +- .15). Nests also stand alone at each size, about as many stars at each (assumed): a few great complexes, many small ones. The great ones are near .6 kpc across, as M31's. A nest is drawn out
  *    along the arm. Ages are close within one: 20 Myr over a complex, 7 over nine groups (Efremov & Elmegreen
  *    1998 find age spread growing with size to the power .3; the number 81 is assumed).
- *  * Group masses: dN/dM ~ M^-2 up to 3e5 Msun [assumed; R136 in the LMC has at least
+ *  * Group masses: dN/dM ~ M^-2 up to 1e5 Msun [assumed; R136 in the LMC has at least
  *    2.2e4 inside 4.7 pc, Andersen+2009]. Below 1e3 Msun groups are not told apart.
  *  * Motion since birth, in the frame of the arm pattern: rotation, and an epicycle from
  *    the clouds' own random speed, 7.8 km/s (Stark & Brand 1989).
@@ -23,6 +23,7 @@
  *    they shear into a stream, followed as STREAMS parts once past 10 Myr.
  */
 import { gathered, molecularSite, random } from './gas/clouds';
+import { layerRipple } from './gas/ripple';
 import { modulation, radialPair } from './gas/gas-field';
 import { KNOT_LIFE, lightPerFormed, youngPlace, YOUNG_LIFE } from './galaxy-model';
 import { MYR_PER_KPC_PER_KMS } from './units';
@@ -33,7 +34,7 @@ import { birthFactor } from '../subsystems/star-clusters';
 import { youngHeight } from './stellar-layers';
 import { memberPlace } from './member-place';
 
-export const GROUP_MIN = 1e3, GROUP_MAX = 3e5;
+export const GROUP_MIN = 1e3, GROUP_MAX = 1e5;
 const CLOUD_SPEED = 7.8, LEAVE_SPEED = 3, BIRTH_SIZE = .011;
 /** Most groups followed. A galaxy that forms more has each stand for several. */
 const MOST = 40000, STREAMS = 4;
@@ -127,7 +128,7 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
       rows.push(x, y, old && part >= STREAMS / 2 ? Math.max(size, HAZE / k) : size, old ? 0 : l, old ? l : 0);
       // The young layer's own height and mid-plane, as in the field (stellar-field.wgsl disc_density).
       const u = 2 * randF32(seed, STREAM_PHOTO_KNOTS, stars.length / 2, 90) - 1;
-      stars.push(6 + Math.log10(Math.max(1, age)), evalYoungMidplaneZ(ctx, r, phi, x, y) + height(r)[0] * Math.atanh(Math.max(-.999, Math.min(.999, u))));
+      stars.push(6 + Math.log10(Math.max(1, age)), evalYoungMidplaneZ(ctx, r, phi, x, y) + layerRipple(ctx, r * k, phi) + height(r)[0] * Math.atanh(Math.max(-.999, Math.min(.999, u))));
       total[old ? 1 : 0]! += l;
       if (age < BIRTH_LIFE && l > 0) births.push({ x, y, z: stars.at(-1)!, ageMyr: age, mass: mass * rich * birthFactor(ctx, r0, x, y), id: i });
     }

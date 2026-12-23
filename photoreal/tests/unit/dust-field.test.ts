@@ -8,7 +8,7 @@ import { anchorWgsl } from './anchor-wgsl';
 import { defaultDustFieldParams, dustField, dustFieldUniform, type DustFieldParams } from '../../src/photometric/physics/dust/field';
 import {
   GAMER_BANDS, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OCTAVE_RMS, GAMER_ROTATIONS, LUT_N, LUT_NA, LUT_ZMAX, gamerG, gamerLogPhi, gamerLutCoord, gamerMean,
-  gamerNoise, gamerSum, gamerT, gamerBandOf, gamerLengthMass, gamerWeights, RG,
+  gamerNoise, gamerSum, gamerT, gamerBandOf, gamerLengthMass, gamerWeights, lutSlice, RG,
 } from '../../src/photometric/physics/dust/gamer';
 
 const P: DustFieldParams = defaultDustFieldParams(4.737963903587083);
@@ -53,7 +53,8 @@ describe('GAMER dust field', () => {
       const lo = 0.5 / LUT_N;
       expect(gpu[2 * i]).toBeCloseTo(Math.min(1 - lo, Math.max(lo, u)), 5);
     });
-    expect(LUT_NA).toBe(GAMER_BANDS);
+    // One slice a band, and one for the first band on surfaces.
+    expect(LUT_NA).toBe(GAMER_BANDS + 1);
   });
 
   test('the first unresolved octave bounds the whole band at the shader cutoff', () => {
@@ -150,12 +151,12 @@ describe('GAMER dust field', () => {
       return (1 - fy) * ((1 - fx) * at(i, j) + fx * at(i + 1, j)) + fy * ((1 - fx) * at(i, j + 1) + fx * at(i + 1, j + 1));
     };
     let worst = 0;
-    for (let e = -5; e <= 0; e += 0.1) {
+    for (const sheets of [0, 1]) for (let e = -5; e <= 0; e += 0.1) {
       let prod = 1;
       for (let b = 0; b < GAMER_BANDS; b++) {
-        const { sums, su } = gamerWeights(G, 2, b, 10 ** e);
+        const { sums, su } = gamerWeights({ ...G, sheets }, 2, b, 10 ** e);
         if (su >= 1) continue;
-        const m = gamerLengthMass(sums).reduce((s, v, i) => s + (v > 0 ? v * Math.exp(read(i * i * RG, su, b)) : 0), 0);
+        const m = gamerLengthMass(sums).reduce((s, v, i) => s + (v > 0 ? v * Math.exp(read(i * i * RG, su, lutSlice(b, sheets))) : 0), 0);
         expect(Math.abs(m - 1)).toBeLessThan(2e-3);
         prod *= m;
       }

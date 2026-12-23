@@ -667,6 +667,7 @@ fn vt_dust_field(sys_row: u32, rel: vec3f, footprint: f32) -> vec2f {
   if (vt_tables[sys_row + 1u].x == 0.0) { return vec2f(1.0); }
   let scale = vt_tables[sys_row];
   let gamer_y = vt_tables[sys_row + 7u].y;
+  gamer_sheets = u32(vt_tables[sys_row + 7u].w);
   let drive = vt_tables[sys_row + 1u].zw;
   let at = dust_place(rel, scale);
   var moved = vec3f(0.0);

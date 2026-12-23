@@ -11,6 +11,7 @@
  */
 import { randF32 } from '../../../rosse-core/rng';
 import { STREAM_PHOTO_VARIATION } from '../../../rosse-core/streams';
+import { SCENE_RD } from '../units';
 import { gamerNoise } from '../dust/gamer';
 import { boxMullerF32, smoothstep01, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
 
@@ -20,8 +21,8 @@ export const ARM_RUN = { strength: [5, 1.8], width: 3.2, sigma: [.38, .3], sprea
 const RMS = .2863;
 export interface ArmState { gain: number; width: number }
 
-/** Strength of the departures: 0 none, 1 like measured discs, 2 doubled. */
-export const armScale = (ctx: GalaxyStructureContext) => ctx.params.scaffoldOnly ? 0 : Math.max(0, Math.min(3, ctx.params.asymmetry ?? 1));
+/** Strength of the departures: 0 none, 1 like measured discs, 2 doubled. The Milky Way's arms are measured, so 0 there. */
+export const armScale = (ctx: GalaxyStructureContext) => ctx.params.scaffoldOnly ? 0 : Math.max(0, Math.min(3, ctx.params.asymmetry ?? ((ctx.params.localBubble ?? 0) > 0 ? 0 : 1)));
 
 export function armState(ctx: GalaxyStructureContext, arm: number, kpc: number): ArmState {
   const s = armScale(ctx);
@@ -35,6 +36,6 @@ export function armState(ctx: GalaxyStructureContext, arm: number, kpc: number):
   // A gap is a place where a slow draw falls low: short, and never whole.
   const gap = 1 - .8 * smoothstep01(.9, 1.7, n(ARM_RUN.gap, 2)) * Math.min(1, s);
   // Each arm fades at its own radius.
-  const end = (3.1 + 1.7 * u(3)) * (ctx.gas?.model.rd ?? .55 * ctx.units.kpcPerUnit), fade = 1 - .85 * smoothstep01(.75 * end, 1.25 * end, kpc) * Math.min(1, s);
+  const end = (3.1 + 1.7 * u(3)) * SCENE_RD * ctx.units.kpcPerUnit, fade = 1 - .85 * smoothstep01(.75 * end, 1.25 * end, kpc) * Math.min(1, s);
   return { gain: Math.exp(s * (own + wave) - .5 * s * s * (a * a + b * b)) * gap * fade, width: Math.exp(s * ARM_RUN.spread * n(ARM_RUN.width, 3)) };
 }

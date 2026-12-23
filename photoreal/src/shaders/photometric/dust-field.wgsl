@@ -39,7 +39,7 @@ struct DustFieldParams {
   shape: vec4f,   // x structure on (0 = flat field), y core radius of the log-spiral default shear (scene units), z radius where the largest eddies reach the top period (scene units, 0 everywhere), w their size at the centre over that
   phase: vec4f,   // xyz noise phase (seed), w height above which the pattern is drawn out upwards
   amp: array<vec4f, 4>, // GAMER octave amplitudes a_k / sigma_total (16)
-  gamer: vec4f,   // x alpha, y unresolved-rms factor (octave rms / sigma_total), z band decay (host only), w unused
+  gamer: vec4f,   // x alpha, y unresolved-rms factor (octave rms / sigma_total), z band decay (host only), w bands on surfaces
 }
 
 const DUST_TILE_SPAN: f32 = 4.0;
@@ -241,9 +241,10 @@ fn gamer_drive(b: u32, r: f32, drive: vec2f, frequency: f32) -> f32 {
 // octaves (driven) divides it. Returns the pair's length and rms unresolved sigma.
 // Each sum is first standardised (gamer_unit).
 // Which of the two sums octave j belongs to, as a unit vector (no indexing by a variable: slow in registers).
-// The first GAMER_SHEETS bands have one sum and peak on surfaces (gamer.ts GAMER_SHEETS): their second sum stays 0.
-const GAMER_SHEETS: u32 = 1u;
-fn gamer_own(b: u32, j: u32) -> vec2f { return select(vec2f(1.0, 0.0), vec2f(0.0, 1.0), b >= GAMER_SHEETS && ((j ^ (j >> 1u)) & 1u) != 0u); }
+// The first bands up to this many have one sum and peak on surfaces (gamer.ts GAMER_SHEETS): their second sum stays 0.
+// Set by the hosts below from the galaxy's row (u_dust_field.gamer.w).
+var<private> gamer_sheets: u32 = 0u;
+fn gamer_own(b: u32, j: u32) -> vec2f { return select(vec2f(1.0, 0.0), vec2f(0.0, 1.0), b >= gamer_sheets && ((j ^ (j >> 1u)) & 1u) != 0u); }
 fn gamer_unit(sums: vec2f, driven: vec2f, octave_rms: f32) -> vec2f { return sums * inverseSqrt(max(driven, vec2f(1e-20))) / octave_rms; }
 
 // Small strands run along the large ones they belong to. The finer bands are read
@@ -333,6 +334,7 @@ fn gamer_band(rel: vec3f, world_xy: vec2f, r: f32, moved: vec3f, fp: vec2f, sh: 
 
 // Per-band (z_r, sigma_u) for the parity spec: band b at an offset from the origin.
 fn gamer_sum(rel: vec3f, footprint: f32, b: u32) -> vec2f {
+  gamer_sheets = u32(u_dust_field.gamer.w);
   let at = dust_place(rel, u_dust_field.scale);
   let fp = vec2f(max(footprint, 0.0));
   var moved = vec3f(0.0);
@@ -346,11 +348,11 @@ fn gamer_sum(rel: vec3f, footprint: f32, b: u32) -> vec2f {
 // alpha: exp of the LUT's ln(G / M). Texel centres are clamped because the
 // host sampler repeats.
 const GAMER_LUT_N: f32 = 64.0;
-const GAMER_LUT_NA: f32 = 4.0;
+const GAMER_LUT_NA: f32 = 5.0;
 // One LUT slice per band, baked at that band's filament power and floor.
 fn gamer_phi(zs: vec2f, band: u32) -> f32 {
   let u = sqrt(min(zs.x, 8.0) / 8.0);
-  let w = (f32(band) + 0.5) / GAMER_LUT_NA;
+  let w = (select(f32(band), 4.0, band < gamer_sheets) + 0.5) / GAMER_LUT_NA;
   // Rows sit at sigma_u = j / (N - 1), so sigma_u maps to texel centres exactly.
   let v = (clamp(zs.y, 0.0, 1.0) * (GAMER_LUT_N - 1.0) + 0.5) / GAMER_LUT_N;
   let lo = vec3f(0.5 / GAMER_LUT_N, 0.5 / GAMER_LUT_N, 0.5 / GAMER_LUT_NA);
@@ -364,6 +366,7 @@ fn gamer_phi(zs: vec2f, band: u32) -> f32 {
 // footprints, zw: the first band alone, 350 to 44 pc.
 fn dust_pair(rel: vec3f, footprint: vec2f) -> vec4f {
   if (u_dust_field.shape.x == 0.0) { return vec4f(1); }
+  gamer_sheets = u32(u_dust_field.gamer.w);
   let scale = u_dust_field.scale;
   let at = dust_place(rel, scale);
   var fp = max(footprint, vec2f(0));

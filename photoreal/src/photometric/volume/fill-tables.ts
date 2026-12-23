@@ -5,6 +5,7 @@
  * version from the galaxy's field contracts, never from packets.
  */
 import { defaultDustFieldParams, dustFieldUniform, inverseWeight, RISE_KPC } from '../physics/dust/field';
+import { GAMER_SHEETS } from '../physics/dust/gamer';
 import { solarLayer } from '../physics/dust/density';
 import { CALM_LOSS, GAS_PARAM_VEC4, HALPHA_PER_SFR, HALPHA_UNIT, GAS_TABLE } from '../physics/dust/gas-maps';
 import { SFR_SUN } from '../physics/gas/disc-structure';
@@ -64,7 +65,7 @@ export function vtDustField(ctx: GalaxyStructureContext, ism: VtIsm, lutReady: b
   }
   fp.regime *= fieldStretch(ma) / fieldStretch(gasPriors.alfvenMach);
   fp.strength *= columnSigma(10, b) / columnSigma(10, gasPriors.drivingB);
-  if (external) fp.rise = RISE_KPC / kpcPerUnit;
+  if (external) { fp.rise = RISE_KPC / kpcPerUnit; fp.sheets = GAMER_SHEETS; }
   if (gasParams) fp.drive = eddyDrive(gasParams, fp.topPeriod);
   if (!lutReady) fp.strength = 0;
   return dustFieldUniform(fp);

@@ -10,7 +10,7 @@ import { compileBandLut } from '../../src/photometric/spectra';
 import { buildGasMaps, hydrogenPerDust } from '../../src/photometric/physics/dust/gas-maps';
 import { vtDustField, calmLoss } from '../../src/photometric/volume/fill-tables';
 import { VT_CALM } from '../../src/photometric/volume/sample-twin';
-import { GAMER_BAND, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OFFSETS, GAMER_ROTATIONS, GAMER_SHEETS, gamerLut } from '../../src/photometric/physics/dust/gamer';
+import { GAMER_BAND, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OFFSETS, GAMER_ROTATIONS, gamerLut } from '../../src/photometric/physics/dust/gamer';
 import { stellarPattern } from '../../src/photometric/stellar-volume';
 import { discSurface } from '../../src/photometric/physics/stellar-disc';
 import { barShape, BAR_Q } from '../../src/photometric/physics/stellar-bar';
@@ -79,8 +79,9 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
   if (gas?.tables) {
     const size = job.map ?? 1024, maps = buildGasMaps(gas, ctx, size, size), k = gas.kpcPerUnit;
     put('hydrogen', hydrogenPerDust(gas, maps.rMin, maps.lnSpan), [64]); put('gasParams', maps.params, [maps.params.length]); put('gasMap', maps.map, [size, size, 4]); put('gasAux', maps.aux, [size, size, 4]);
-    put('field', vtDustField(ctx, params, true, maps.params), [32]); meta.sheets = GAMER_SHEETS;
-    put('lut', gamerLut(GAMER_DEFAULTS).filter((_, i) => i % 4 === 0), [4, 64, 64]);
+    const field = vtDustField(ctx, params, true, maps.params);
+    put('field', field, [32]); meta.sheets = field[31];
+    put('lut', gamerLut(GAMER_DEFAULTS).filter((_, i) => i % 4 === 0), [5, 64, 64]);
     put('octaves', GAMER_ROTATIONS.flatMap((r, i) => [...r, GAMER_LACUNARITY[i]!, ...GAMER_OFFSETS[i]!]), [GAMER_ROTATIONS.length, 13]);
     const shear = gas.tables.shear;
     if (shear) { put('shear', shear.turn, [shear.turn.length]); meta.shearMax = shear.maxR / k; }

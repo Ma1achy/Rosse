@@ -171,6 +171,8 @@ export interface DustFieldParams {
   /** Length of path one read stands for (gamer_depth in dust-field.wgsl); 0, the default, for a point. */
   depth?: number;
   drive?: [number, number];
+  /** Coarsest bands that peak on surfaces (gamer.ts GAMER_SHEETS). */
+  sheets?: number;
   /** Height over the plane (scene units) past which the pattern is drawn out upwards (dustRise). */
   rise?: number;
 }
@@ -192,9 +194,9 @@ export function inverseWeight(stars: number, r25Kpc: number) {
 export const DUST_FIELD_FLOATS = 32;
 /** dust-field.wgsl DustFieldParams: scale, shape, phase, amp[4] (16 x a_k / sigma_band), gamer (alpha, octave rms, band decay). */
 export function dustFieldUniform(p: DustFieldParams, g: GamerParams = GAMER_DEFAULTS) {
-  const { band } = gamerSpectrum(g, p.ratio);
+  const { band } = gamerSpectrum({ ...g, sheets: p.sheets ?? 0 }, p.ratio);
   return Float32Array.of(p.topPeriod, p.ratio, p.shear, p.vertical, p.strength > 0 ? 1 : 0, p.core, ...(p.drive ?? [0, 0]), ...p.phase, p.rise ?? 0,
-    ...band, g.alpha, GAMER_OCTAVE_RMS, g.decay, 0);
+    ...band, g.alpha, GAMER_OCTAVE_RMS, g.decay, p.sheets ?? 0);
 }
 
 
@@ -281,7 +283,7 @@ export const RISE_KPC = .16;
 /** CPU twin of dust_field (dust-field.wgsl): GAMER structure filtered to the footprint. The tile argument is unused. */
 export function dustField(p: DustFieldParams, _tile: TileSampler | null, world: readonly [number, number, number], footprint: number, shear?: ShearFn, g: GamerParams = GAMER_DEFAULTS, warp = footprint) {
   if (p.strength === 0) return 1;
-  return gamerPhi(gamerSum(p, g, world, footprint, shear, warp), g, p.ratio);
+  return gamerPhi(gamerSum(p, g, world, footprint, shear, warp), { ...g, sheets: p.sheets ?? g.sheets }, p.ratio);
 }
 
 /** Defaults in kpc, converted to scene units. */

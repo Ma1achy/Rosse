@@ -10,7 +10,7 @@ import { dustToGas, KAPPA_D, oh12 } from './metallicity';
 import { leroyPressure } from './pressure';
 import { atomicColumn, molecularColumn, NUCLEAR_RING, type GasProfiles } from './profiles';
 import { dispersionHI, solveVertical, verticalPair } from './vertical';
-import { complexesAt, discStructure, holesAt, holeSetting, LANE_SIGMA, laneWidth, LOG_SIGMA, patchGain, STRUCTURE_RMS, SUN_COLUMN, structureAt, wanderWidth } from './disc-structure';
+import { complexesAt, discStructure, holesAt, holeSetting, LANE_SIGMA, laneWidth, logSigma, patchGain, STRUCTURE_RMS, SUN_COLUMN, structureAt, wanderWidth } from './disc-structure';
 import { featherSum, feathersAt, type Crossing } from './feathers';
 import { armState } from './arm-state';
 import { gamerNoise } from '../dust/gamer';
@@ -404,12 +404,13 @@ export function ringWeights(ctx: GalaxyStructureContext, m: GalaxyPotential, g: 
       cold[i] = (ambient * cold[i]! + shocked) / HI[i]!;
     }
   }
+  const spread = logSigma(structure);
   // Patches and gaps between the arm spacing and the turbulent field, ring by
   // ring, so the measured radial profiles stay as they are.
   for (let i = 0; i < n; i++) {
     // Round the Sun the arm rules give way too, to the measured columns.
-    HI[i] = SUN_COLUMN[0] + near[i]! * (HI[i]! * hole[i]! * patchGain(LOG_SIGMA.HI, patch[i]!, gates[i]!) - SUN_COLUMN[0]);
-    H2[i] = SUN_COLUMN[1] + near[i]! * (H2[i]! * hole[i]! * patchGain(LOG_SIGMA.H2, patch[i]!, gates[i]!) - SUN_COLUMN[1]);
+    HI[i] = SUN_COLUMN[0] + near[i]! * (HI[i]! * hole[i]! * patchGain(spread.HI, patch[i]!, gates[i]!) - SUN_COLUMN[0]);
+    H2[i] = SUN_COLUMN[1] + near[i]! * (H2[i]! * hole[i]! * patchGain(spread.H2, patch[i]!, gates[i]!) - SUN_COLUMN[1]);
   }
   normalise(HI);
   normalise(H2);
