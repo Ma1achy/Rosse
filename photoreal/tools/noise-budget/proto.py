@@ -48,5 +48,16 @@ def average(fr,first=True):
     for j in range(1,len(fr)): m=fold(m,fr[j],1/(j+1))
     return m
 def load(t,o,n): return np.concatenate([np.load(f'{o}/{t}.{n}{k}.npy') for k in range(4)],2)
+def planes(t,o,share,film=None,state=None):
+    """Write <t>.<variant>.planes for inject.js; print the budget's decisions."""
+    c=Cap(t); x,y,w,h=window(c); z=np.load(f'{o}/{t}.zero.npy')[:c.H//2,:c.W//2,0]; S,T=load(t,o,'same'),load(t,o,'today'); S=[S[:,:,j] for j in range(16)]; T=[S[0]]+[T[:,:,j] for j in range(1,16)]
+    if state is None: q=blur(rebuild(z[...,1:4].astype('f8'))[:c.H,:c.W],c.psf,'edge'); state=meter(c,q)
+    ref=[np.load(f'{o}/{t}.ref{k}.npy')[:,:,0] for k in range(3)]; first,last,n=budget(c,state,S,share,film); same=average(S,False); R0=ratio(c,state,S[0],film)
+    V={'today-moving':tented(S[0]),'new-moving':first,'today-still':average(T),'new-still':last,'same-step':same,'truth':average(ref,False)}
+    for k,a in V.items():
+        q=(tented(z) if k.startswith('today') else z).copy(); q[y:y+h,x:x+w]=a[:h,:w]; q.astype('f4').tofile(f'{D}/{t}.{k}.planes')
+    lit=S[0][...,1:4].sum(-1)>1e-3*np.median(S[0][...,1:4].sum(-1)[S[0][...,1:4].sum(-1)>0]); print(f"{t} {c.j['name']} share {share} state {np.round(state[:5],3)}: lit texels {100*lit.mean():.0f}%; ratio median {np.median(R0[lit]):.3g}; first frame within budget {100*(R0[lit]<=share).mean():.1f}% of texels; marches per tile over 16 frames: mean {n[lit].mean():.2f}, one frame {100*(n[lit]==1).mean():.0f}%, all sixteen {100*(n[lit]==16).mean():.0f}%",flush=True)
+    return V,n,state
 if __name__=='__main__':
     if sys.argv[1]=='march': do_march(*sys.argv[2:4])
+    else: planes(sys.argv[2],sys.argv[3],float(sys.argv[4]),[float(v) for v in sys.argv[5].split(',')] if len(sys.argv)>5 else None)

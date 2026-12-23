@@ -29,7 +29,7 @@
 @group(0) @binding(7) var<uniform> camera: CameraOpticsUniform;
 @group(0) @binding(8) var<storage, read> exposure: array<f32>;
 // Per half march tile (8 x 2 texels), row by row: 1 once it needs no more frames.
-// Cleared before a view's first frame.
+// Cleared before a view's first two frames.
 @group(0) @binding(9) var<storage, read_write> settled: array<u32>;
 
 const BLOCK_ROWS: u32 = 4u;

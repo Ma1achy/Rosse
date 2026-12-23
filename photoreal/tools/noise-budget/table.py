@@ -35,7 +35,7 @@ def one(t):
         vl,pl,_,_=camera_variance(c,st,mb); over=float((np.abs(z)>2*np.sqrt(vl)).any(-1).mean())
         V,p,ne,ke=camera_variance(c,st,M); psd=S*Hp*n*n # nMgy^2 px^2
         k=np.hypot(*np.meshgrid(np.fft.fftfreq(n),np.fft.fftfreq(n))); low=(k<.06)&(k>0)
-        rows.append(dict(over=over,rare=hit,kept=part.tolist(),flux=M.tolist(),ray=(one/M).tolist(),rebuilt=(np.sqrt(v0)/M).tolist(),blurred=(np.sqrt(v1)/M).tolist(),march_e=(np.sqrt(vp)*ke).tolist(),camera_e=(np.sqrt(V)*ke).tolist(),electrons=ne.tolist(),
+        from proto import detector_power; rows.append(dict(budget=float((4*one**2/np.maximum(detector_power(c,st,M),1e-60)).max()),over=over,rare=hit,kept=part.tolist(),flux=M.tolist(),ray=(one/M).tolist(),rebuilt=(np.sqrt(v0)/M).tolist(),blurred=(np.sqrt(v1)/M).tolist(),march_e=(np.sqrt(vp)*ke).tolist(),camera_e=(np.sqrt(V)*ke).tolist(),electrons=ne.tolist(),
             raw_e=(np.sqrt(vr)*ke).tolist(),ratio=(vp/V).tolist(),ratio_raw=(vr/V).tolist(),lowf=[float(psd[i][low].mean()/(V[i]*p*p)) for i in range(3)],corr=[float(X[0]/np.sqrt(vp[0]*vp[1]+1e-60)),float(X[1]/np.sqrt(vp[0]*vp[2]+1e-60)),float(X[2]/np.sqrt(vp[1]*vp[2]+1e-60))]))
         mont.append((rebuild(mu),rebuild(mu+e[:,:,0])))
     J=lambda k:blur(np.concatenate([np.concatenate([mont[3*a+q][k] for q in range(3)],1) for a in range(2)]),c.psf if c.psf.shape[-1]<=33 else None)
@@ -52,4 +52,4 @@ if __name__=='__main__':
         try: R[t]=one(t)
         except Exception as e: print(t,'FAILED',repr(e)[:200],flush=True); continue
         r=R[t]; md=lambda k:np.median([np.mean(q[k]) for q in r['rows']]); json.dump(R,open(o+'.part','w')); os.replace(o+'.part',o)
-        print(f"{t:9s} {r['name'][:34]:34s} pitch {r['pitch']:8.4f} fwhm {r['fwhm'][1]:6.2f} N {r['count']:4d} | e- {md('electrons'):9.3g} camera {md('camera_e'):9.3g} march {md('march_e'):9.3g} ratio {md('ratio'):9.3g} no tent {md('ratio_raw'):9.3g} low f {md('lowf'):9.3g} over {100*np.mean([q['over'] for q in r['rows']]):5.1f}% rare {100*np.mean([q['rare'] for q in r['rows']]):4.1f}% | levels march {np.median(r['march_level']):6.2f} camera {np.median(r['camera_level']):6.2f} | {time.time()-t0:.0f} s",flush=True)
+        print(f"{t:9s} {r['name'][:34]:34s} pitch {r['pitch']:8.4f} fwhm {r['fwhm'][1]:6.2f} N {r['count']:4d} | e- {md('electrons'):9.3g} camera {md('camera_e'):9.3g} march {md('march_e'):9.3g} ratio {md('ratio'):9.3g} no tent {md('ratio_raw'):9.3g} low f {md('lowf'):9.3g} budget {np.median([q['budget'] for q in r['rows']]):9.3g} over {100*np.mean([q['over'] for q in r['rows']]):5.1f}% rare {100*np.mean([q['rare'] for q in r['rows']]):4.1f}% | levels march {np.median(r['march_level']):6.2f} camera {np.median(r['camera_level']):6.2f} | {time.time()-t0:.0f} s",flush=True)

@@ -1222,7 +1222,14 @@ export class DustVolume {
       // start as the mean. The second frame writes the mean itself.
       const stops = this.budgeting && j > 0;
       if (stops && j > 1 && b === 0) this.copyPlanes(enc, this.mean, this.half);
-      if (this.budgeting && j === 0 && b === 0) enc.clearBuffer(this.settledBuf!);
+      if (this.budgeting && j < 2 && b === 0) enc.clearBuffer(this.settledBuf!);
+      if (stops && j === 1 && b === 0) {
+        // The first frame was judged by the previous view's exposure. The
+        // meter has read this view since: judge it again before any tile stops.
+        const t = enc.beginComputePass();
+        this.tent(t);
+        t.end();
+      }
       const p = enc.beginComputePass({ timestampWrites: ts && (ts.beginningOfPassWriteIndex !== undefined || ts.endOfPassWriteIndex !== undefined) ? ts : undefined });
       const y0 = b * this.bandHeight;
       const rows = bands > 1 ? Math.min(this.bandHeight, this.halfH - y0) : this.halfH;

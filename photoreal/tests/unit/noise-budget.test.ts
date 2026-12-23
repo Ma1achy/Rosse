@@ -147,7 +147,8 @@ it('leaves settled tiles alone after the first frame of a budgeted view', () => 
   const { phases, writes } = trace(.1);
   expect(phases).toEqual([
     ['clear settled', 'prep all', 'tent budget'],
-    ['prep settled', 'tent budget'],
+    // The meter has read this view by now: the first frame is judged again before tiles stop.
+    ['clear settled', 'tent budget', 'prep settled', 'tent budget'],
     // The third frame writes the other set of planes: settled tiles must already hold the mean there.
     ['mean0>half0', 'prep settled', 'half0>mean0', 'tent budget'],
   ]);
