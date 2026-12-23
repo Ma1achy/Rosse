@@ -1,4 +1,5 @@
 // #import ./tile-sort.wgsl
+// #import ./dust-volume-fine-read.wgsl
 // #import ./sky-and-lensing/hash.wgsl
 
 // Only resolved sources reach the tile lists. The march supplies the sky and column.
@@ -49,6 +50,7 @@ fn dv_setup(px: u32, py: u32) -> vec4f {
     m_lo += wt * textureLoad(t_dv_a, j, 0);
     m_hi += wt * textureLoad(t_dv_b, j, 0);
   }
+  if (u_fine.x > 0.) { sum = dv_fine(vec2u(px, py)); }
   // Depths: start, q1..q6, end. Segment k runs from depth k-1 to depth k.
   let d_lo = m_lo / max(mass, 1e-20);
   var d_hi = m_hi / max(mass, 1e-20);

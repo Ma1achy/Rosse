@@ -2,6 +2,9 @@ import { metaArchetype, RADIATIVE_SPLAT_3D_FLOATS, SplatArchetype, Word } from '
 import { VtPrimKind } from './layout';
 import type { VtPrimSource } from './prims';
 
+/** Floats of one complex as dust-volume-clusters.wgsl draws it: centre and chord norm, then three rows (row 0 with its catalogue index). */
+export const CLUSTER_FLOATS = 16;
+
 /** Compact complexes from emitIonisedGas. Their packet is the coeval
  * continuum and its H II light in one SED, evaluated in the active band
  * by tile-cull-count. The point catalogue has no role in this reduction.
