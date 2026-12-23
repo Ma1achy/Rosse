@@ -17,7 +17,7 @@ def jupiter(ny=1024, seed=5, **kw):
     V += [[10., 89.4, 1.5e6, 1., -85., .20]] + [[i * 45 + g.normal() * 2, 83.4 + .7 * (-1)**i, 1.45e6, 1., -80., .20] for i in range(8)]
     V += [[200., -88.8, 2.0e6, 1., -85., .20]] + [[i * 72 + 15 + g.normal() * 2, -83.6, 1.95e6, 1., -80., .20] for i in range(5)]
     lat = [[-90, .15], [-80, .3], [-72, 1.4], [-50, 1.5], [-42, .8], [-30, .4], [-24, .2], [-19, 1.6], [-14, 1.3], [-9, .3], [0, .1], [8, .5], [12, 1.4], [17, 1.2], [21, .3], [26, .5], [32, .9], [40, 1.], [50, 1.5], [72, 1.5], [80, .3], [90, .15]]
-    return Flow('jupiter', 7.0e7, 1.7585e-4, JUP, vortices=V, storm_lat=lat, storms=150., storm_q=.35, wakes=[[-92., 24., -16.5, 2.6, 22.]], seed=seed, ny=ny, **kw)
+    return Flow('jupiter', 7.0e7, 1.7585e-4, JUP, vortices=V, storm_lat=lat, storms=150., storm_q=.35, wakes=[[-92., 24., -16.5, 2.4, 14.]], seed=seed, ny=ny, **kw)
 def saturn(ny=1024, seed=5, **kw):
     g = np.random.default_rng(seed); V = [[g.uniform(0, 360), la, g.uniform(.5, 1.3) * 1e6, 1.3, 35., 0.] for la in (-42, -41, -55, 41, 42, 55, 55, 69, -68)] + [[0, 89.7, 1.3e6, 1., -110., .1], [0, -89.7, 1.6e6, 1., -110., .1]]
     return Flow('saturn', 5.82e7, 1.6378e-4, SAT, Ld=1.9e6, vortices=V, storms=60., storm_q=.2, storm_r=(4e5, 1.1e6), drag=60., seed=seed, ny=ny, storm_lat=[[-90, .3], [-60, 1], [-35, 1.6], [-20, .2], [20, .2], [35, 1.6], [60, 1.], [74, .1], [90, .1]], **kw)

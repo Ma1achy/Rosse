@@ -57,7 +57,7 @@ def _trace(P, t, n, stops, psi, src, t0, dtf, table, dlt, R, dl, waves, wsrc, ed
             f = (lat + np.pi / 2) / dlt; J = min(int(f), table.shape[0] - 2); f -= J; w = np.exp(-(i + .5) * h / mem[0]); w2 = np.exp(-(i + .5) * h / mem[1])
             clear = 0.
             for v in range(waves.shape[0]):
-                if wsrc[v] != 0.: g = (lat - waves[v, 0] - .1 * waves[v, 1]) / (1.0 * waves[v, 1]); clear += wsrc[v] * np.exp(-.5 * g * g) * max(0., np.cos(waves[v, 3] * (lon - waves[v, 4] * tm)))**1.5
+                if wsrc[v] != 0.: g = (lat - waves[v, 0] - .1 * waves[v, 1]) / (.62 * waves[v, 1]); lc = lon - waves[v, 4] * tm; clear += wsrc[v] * np.exp(-.5 * g * g) * max(0., np.cos(waves[v, 3] * lc))**3 * max(0., .62 + .38 * np.sin(3 * lc + 1.) + .3 * np.sin(4 * lc + 4.))
             g = lon / dl + 1.5; ff = (lat + np.pi / 2) / dl + 1.5
             out[q, 0] += w * (table[J, 0] * (1 - f) + table[J + 1, 0] * f); out[q, 1] += w * (table[J, 1] * (1 - f) + table[J + 1, 1] * f)
             fresh = sample(src[k, 0], g, ff); turn = sample(src[k, 1], g, ff)
@@ -100,7 +100,7 @@ class Weather:
         import flow; s.F = F; r = flow.run(F); s.run = r; s.psi = np.stack([pad(p) for p in r['psi']]).astype(np.float32); s.src = sources(r, F); s.dl = np.pi / r['psi'].shape[1]; s.window = window
         L = np.linspace(-90, 90, 1441); T = np.array(table, float); s.table = np.stack([np.interp(L, T[:, 0], T[:, i]) for i in (1, 2, 3)], 1); s.dlt = np.pi / 1440
         s.waves = np.array(waves, float).reshape(-1, 5); s.wsrc = np.array(list(wave_clear) or [0.] * len(s.waves), float); s.eddies = [(F.R / a, v, l * DAY) for a, v, l in eddies]; s.mem = np.array(memory) * DAY; s.t0 = r['t'][0]; s.dtf = r['t'][1] - r['t'][0]; s.t1 = r['t'][-1]
-    def __call__(s, P, t=None, px_km=80., lives=(6., 2.5, .8)):
+    def __call__(s, P, t=None, px_km=80., lives=(6., 2.5, .8), scale=1.):
         """P unit vectors. Returns dict: cloud, dye, fresh, turn, clear, now, and noise at three scales."""
         t = s.t1 if t is None else t; n = int(s.window * DAY / s.dtf); assert t - n * s.dtf >= s.t0 - 1, 'time outside the stored window'
         E = np.array([e for e in s.eddies if s.F.R / e[0] / 1e3 > 1.5 * px_km] or np.zeros((0, 3))).reshape(-1, 3); gens = [generations(t, l * DAY) for l in lives]
@@ -108,12 +108,12 @@ class Weather:
         d, X = _trace(np.ascontiguousarray(P, np.float64), t, n, stops, s.psi, s.src, s.t0, s.dtf, s.table, s.dlt, s.F.R, s.dl, s.waves, s.wsrc, E, s.mem, s.F.seed)
         out = dict(zip(('cloud', 'dye', 'fresh', 'turn', 'clear', 'now'), d.T)); i = 0; out['n'] = []
         for k, (G, size) in enumerate(zip(gens, (4.5e6, 1.6e6, 5e5))):
-            v = 0; oc = int(np.clip(np.log2(size / 1e3 / px_km), 1, 7))
-            for g in G: v = v + g[2] * _noise(X[:, np.searchsorted(stops, st[i])], s.F.R / size, s.F.seed + 5003 * g[0] + 97 * k, oc); i += 1
+            size = size * scale; v = 0; oc = int(np.clip(np.log2(size / 1e3 / px_km), 1, 7))
+            for g in G: v = v + g[2] * _noise(X[:, np.searchsorted(stops, st[i])], s.F.R / size, s.F.seed + 5003 * g[0] + 97 * k, oc, (.62, .55, .5)[k]); i += 1
             out['n'].append(v)
         return out
 @njit(parallel=True, cache=True, fastmath=True)
-def _noise(X, fr, seed, oc):
+def _noise(X, fr, seed, oc, gain):
     o = np.empty(X.shape[0], np.float32)
-    for q in prange(X.shape[0]): o[q] = fbm(X[q, 0] * fr, X[q, 1] * fr, X[q, 2] * fr * 1.5, seed, oc, .6)
+    for q in prange(X.shape[0]): o[q] = fbm(X[q, 0] * fr, X[q, 1] * fr, X[q, 2] * fr * 1.5, seed, oc, gain)
     return o

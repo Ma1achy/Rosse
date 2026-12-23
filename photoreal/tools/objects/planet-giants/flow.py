@@ -160,7 +160,7 @@ def storm_rows(F, t0, t1, rng_seed):
             u = g.uniform(size=6); la = np.interp(u[0], cdf, L); r = F.storm_r[0] * (F.storm_r[1] / F.storm_r[0])**(u[2]**1.6)
             sign = 1. if u[3] > F.cyclones else -1.; out.append([(d + u[4]) * DAY, u[1] * 360, la, r, sign, .5 + u[5]])
         for lo, dlo, la, dla, rate in F.wakes:
-            for _ in range(g.poisson(rate)): u = g.uniform(size=4); out.append([(d + u[0]) * DAY, lo + dlo * (2 * u[1] - 1), la + dla * (2 * u[2] - 1), F.storm_r[0] * (1 + u[3]), 1., 1.3])
+            for _ in range(g.poisson(rate)): u = g.uniform(size=4); out.append([(d + u[0]) * DAY, lo + dlo * (2 * u[1] - 1), la + dla * (2 * u[2] - 1), F.storm_r[0] * (1 + u[3]), 1. if g.uniform() > .5 else -1., .8 + .5 * u[3]])
     o = np.array(out).reshape(-1, 6); return o[(o[:, 0] >= t0) & (o[:, 0] < t1)]
 
 class Solver:
