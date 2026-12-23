@@ -35,6 +35,7 @@ export interface Stuff { base?: Spec; p1?: Spec; p2?: Spec; fluo?: { ex: Spec; e
 const TAB = new WeakMap<Scene, { name: string; s: Stuff }[]>();
 /** Material number for a stuff in this scene. */
 export function stuff(sc: Scene, name: string, s: () => Stuff): number { let t = TAB.get(sc); if (!t) TAB.set(sc, t = []); return sc.material('sea-' + name, () => { const v = s(); t!.push({ name, s: v }); return { kind: v.skin === 1 ? 11 : 10, refl: [0.3, 0.3, 0.3], nv: t!.length - 1, rough: v.rough ?? 0.8, f0: v.f0 ?? 0.001 }; }); }
+export const table = (sc: Scene) => TAB.get(sc) ?? [];
 export const record = (v: Stuff): number[] => [...(v.base ?? BASE.tissue), ...(v.p1 ?? PIG.none), ...(v.p2 ?? PIG.none), ...(v.fluo ?? FLUO.none).ex, ...(v.fluo ?? FLUO.none).em, ...(v.glow ?? PIG.none), v.thin ?? 0, v.mfp ?? 0, v.mirror ?? 0, v.rough ?? 0.8, v.f0 ?? 0.001, v.bump ?? 0.15, v.fine ?? 300, v.skin ?? 0];
 /** The scene file with its spectra after it. */
 export function write(sc: Scene, path: string): void { sc.write(path); appendFileSync(path, new Uint8Array(Float32Array.from((TAB.get(sc) ?? []).flatMap(t => record(t.s))).buffer)); }
