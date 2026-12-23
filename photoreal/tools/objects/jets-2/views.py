@@ -4,7 +4,7 @@ Snapshots (run.py KIND SEED N OUT key=value ...):
   near0/near1   YoungStar 12 400 length=64. n0=2500. amb=.05 wide=.28 tmax=40 side=0 / side=1
   front         Front 1 152 refine=.36 stop=.5
   double        RadioJets 21 / 22 144 kind=double refine=.5
-  plume         RadioJets 2 128 kind=plume refine=.6
+  plume         RadioJets 31 / 32 128 kind=plume refine=.6 stop=.88
   tail          BentTail 2 144 refine=.6
   m87           RadioJets 6 416 kind=kpc over=1.8
   lit           LitGas 1 240 stop=1.3
@@ -62,4 +62,4 @@ def litgas(out, a):
 
 
 if __name__ == '__main__':
-    n, out, *f = sys.argv[1:]; {'far': lambda: young(out, *f, half_w=112, frac=1., star=6., expo=65.), 'middle': lambda: young(out, *f), 'near': lambda: young(out, *f, half_w=100, frac=.36, off=.06, star=1.5, expo=110.), 'front': lambda: front(out, *f), 'double': lambda: pair(out, *f), 'plume': lambda: pair(out, *f, th=60., beam=.8, pct=97.5, gal=.45), 'xray': lambda: xray(out, *f), 'tail': lambda: tail(out, *f), 'm87': lambda: m87(out, *f), 'lit': lambda: litgas(out, *f)}[n]()
+    n, out, *f = sys.argv[1:]; {'far': lambda: young(out, *f, half_w=112, frac=1., star=6., expo=65.), 'middle': lambda: young(out, *f), 'near': lambda: young(out, *f, half_w=100, frac=.36, off=.06, star=1.5, expo=110.), 'front': lambda: front(out, *f), 'double': lambda: pair(out, *f), 'plume': lambda: pair(out, *f, th=60., beam=.8, pct=94.5, gal=.45), 'xray': lambda: xray(out, *f), 'tail': lambda: tail(out, *f), 'm87': lambda: m87(out, *f), 'lit': lambda: litgas(out, *f)}[n]()
