@@ -139,7 +139,7 @@ impl Air {
 
     /// Tables kept on disk under the name of their settings, as the background worker would.
     pub fn solve_kept(&mut self, o: &Opt, path: &str) {
-        let key = format!("{path}.{}-{}-{}-{}-{}-{}-{}-{}.tab2", o.nodes_mu, o.ups, o.around, o.order, o.bend, o.delta, o.beta, o.quality); let new = |p: &str| std::fs::metadata(p).and_then(|m| m.modified()).ok();
+        let key = format!("{path}.{}-{}-{}-{}-{}-{}-{}-{}{}.tab2", o.nodes_mu, o.ups, o.around, o.order, o.bend, o.delta, o.beta, o.quality, if self.sun == 0. { "-point" } else { "" }); let new = |p: &str| std::fs::metadata(p).and_then(|m| m.modified()).ok();
         if new(&key).is_some() && new(&key) > new(path) { let b = std::fs::read(&key).unwrap(); let f: Vec<f32> = b.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect(); self.setup(o); let v = |f: &[f32]| -> Vec<V> { f.chunks_exact(NL).map(|c| c.try_into().unwrap()).collect() }; let (p, q0) = (self.tz, self.tz + self.tz * self.tm * NL); let q = q0 + self.tz * self.tm * NL; let r = q + self.ax.len() * NL; self.tglow = v(&f[q0..q]); self.emin = f[..p].to_vec(); self.tsun = v(&f[p..q0]); self.gd = v(&f[q..r]); self.a = v(&f[r..]); return }
         self.solve(o); let mut b: Vec<u8> = vec![]; for x in self.emin.iter().chain(self.tsun.iter().flatten()).chain(self.tglow.iter().flatten()).chain(self.gd.iter().flatten()).chain(self.a.iter().flatten()) { b.extend(x.to_le_bytes()) } let _ = std::fs::write(&key, b);
     }

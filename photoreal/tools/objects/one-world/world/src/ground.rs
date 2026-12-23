@@ -3,7 +3,7 @@
 use crate::air::{add, cross, dot, norm, par, Out, NL, P3, V, ZERO};
 /// Rays sent at the land and the steps they took.
 pub static COUNT: [std::sync::atomic::AtomicU64; 2] = [const { std::sync::atomic::AtomicU64::new(0) }; 2];
-pub struct Level { pub n: usize, pub t: f64, pub cx: f64, pub cy: f64, pub h: Vec<f32>, a: Vec<u8>, m: Vec<u8>, lo: Vec<f32>, hi: Vec<f32> }
+pub struct Level { pub n: usize, pub t: f64, pub cx: f64, pub cy: f64, pub h: Vec<f32>, a: Vec<u8>, m: Vec<u8>, /** tops of the mountains' shadow for the lower and the upper edge of each source */ dark: Vec<(Vec<f32>, Vec<f32>)> }
 pub struct Ground { pub r: f64, pub c: P3, pub e: P3, pub n: P3, pub lv: Vec<Level>, pub top: f32, pub fog: Option<Fog>, sq: [f32; 256], /** false: no sea on this world */ pub sea: bool }
 /// Cold air pooled in valleys: height of its flat top over a coarse grid, extinction per metre at its foot.
 pub struct Fog { pub n: usize, pub t: f64, pub top: Vec<f32>, pub k: f32 }
@@ -11,7 +11,7 @@ pub struct Fog { pub n: usize, pub t: f64, pub top: Vec<f32>, pub k: f32 }
 /// What the land is at one place and footprint.
 pub struct Here { pub h: f32, pub n: P3, pub alb: V, pub rough: f32, pub water: f32, pub wood: f32, pub wet: f32, pub open: f32 }
 impl Level {
-    fn load(p: &str) -> Option<Level> { let b = std::fs::read(p).ok()?; let d: Vec<f64> = b[..40].chunks(8).map(|c| f64::from_le_bytes(c.try_into().unwrap())).collect(); let n = d[0] as usize; let q = n * n; Some(Level { n, t: d[1], cx: d[3], cy: d[4], h: b[64..64 + 4 * q].chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect(), a: b[64 + 4 * q..64 + 20 * q].to_vec(), m: b[64 + 20 * q..64 + 24 * q].to_vec(), lo: vec![], hi: vec![] }) }
+    fn load(p: &str) -> Option<Level> { let b = std::fs::read(p).ok()?; let d: Vec<f64> = b[..40].chunks(8).map(|c| f64::from_le_bytes(c.try_into().unwrap())).collect(); let n = d[0] as usize; let q = n * n; Some(Level { n, t: d[1], cx: d[3], cy: d[4], h: b[64..64 + 4 * q].chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect(), a: b[64 + 4 * q..64 + 20 * q].to_vec(), m: b[64 + 20 * q..64 + 24 * q].to_vec(), dark: vec![] }) }
     pub fn half(&self) -> f64 { self.n as f64 * self.t * 0.5 }
     #[inline] pub fn off(&self, x: f64, y: f64) -> f64 { (x - self.cx).abs().max((y - self.cy).abs()) / self.half() }
     #[inline] fn uv(&self, x: f64, y: f64) -> (usize, usize, f32, f32) { let g = |a: f64| { let u = (a / self.t + self.n as f64 * 0.5 - 0.5).clamp(0., self.n as f64 - 1.001); let i = u as usize; (i, (u - i as f64) as f32) }; let ((i, u), (j, v)) = (g(x - self.cx), g(y - self.cy)); (i, j, u, v) }
@@ -51,21 +51,24 @@ impl Ground {
     }
     /// The page's x and y directions as seen at a place (they turn slowly away from the middle).
     pub fn axes(&self, d: P3) -> (P3, P3) { let e = norm(add(self.e, d, -dot(self.e, d))); (e, cross(d, e)) }
-    /// Shadow tops, coarse to fine. s: direction to the star; rho: its angular radius.
-    pub fn shadows(&mut self, s: P3, rho: f64) {
-        let (sx, sy, sz) = (dot(s, self.e), dot(s, self.n), dot(s, self.c)); let el = sz.asin(); let (az, r) = (sy.atan2(sx), self.r); let k = self.lv.len(); for l in self.lv.iter_mut() { l.lo.clear(); l.hi.clear(); } if el < -0.35 { return }
-        for i in (0..k).rev() { if self.lv[i].half() > 7e5 { continue } let l = &self.lv[i]; let up = if i + 1 < k && !self.lv[i + 1].lo.is_empty() { Some(&self.lv[i + 1]) } else { None }; let (n, t) = (l.n, l.t); let (dx, dy) = (az.cos(), az.sin()); let q = dx.abs().max(dy.abs()); let (ux, uy) = (dx / q, dy / q); let row = dy.abs() > dx.abs(); let fwd = if row { uy > 0. } else { ux > 0. };
+    /// Shadow tops, coarse to fine, of source `q`. s: direction to it; rho: its angular radius.
+    pub fn shadows(&mut self, q: usize, s: P3, rho: f64) {
+        for l in self.lv.iter_mut() { while l.dark.len() <= q { l.dark.push((vec![], vec![])) } }
+        let (sx, sy, sz) = (dot(s, self.e), dot(s, self.n), dot(s, self.c)); let el = sz.asin(); let (az, r) = (sy.atan2(sx), self.r); let k = self.lv.len(); for l in self.lv.iter_mut() { l.dark[q] = (vec![], vec![]) } if el < -0.35 { return }
+        for i in (0..k).rev() { if self.lv[i].half() > 7e5 { continue } let l = &self.lv[i]; let up = if i + 1 < k && !self.lv[i + 1].dark[q].0.is_empty() { Some(&self.lv[i + 1]) } else { None }; let (n, t) = (l.n, l.t); let (dx, dy) = (az.cos(), az.sin()); let qq = dx.abs().max(dy.abs()); let (ux, uy) = (dx / qq, dy / qq); let row = dy.abs() > dx.abs(); let fwd = if row { uy > 0. } else { ux > 0. };
             let one = |sg: f64| -> Vec<f32> { let mut o = l.h.clone(); if !self.sea { } else { for v in o.iter_mut() { *v = v.max(0.) } } let pt = Out::new(&mut o); let rd = o.as_ptr() as usize; let _ = &pt; let get = |i: usize| unsafe { *(rd as *const f32).add(i) };
                 // the edge the light comes in by takes its first shadow from the coarser square
-                let first = if fwd { n - 1 } else { 0 }; if let Some(c) = up { let m = if sg < 0. { &c.lo } else { &c.hi }; for b in 0..n { let (x, y) = if row { (b, first) } else { (first, b) }; let w = |a: usize, c: f64| (a as f64 + 0.5 - n as f64 * 0.5) * t + c; let v = c.bil(m, w(x, l.cx), w(y, l.cy)); let k = y * n + x; if v > get(k) { unsafe { pt.set(k, v) } } } }
-                for a in 1..n { let a = if fwd { n - 1 - a } else { a }; let p = if fwd { a + 1 } else { a - 1 }; for b in 0..n { let (x, y) = if row { (b, a) } else { (a, b) }; let (wx, wy) = ((x as f64 - n as f64 * 0.5) * t + l.cx, (y as f64 - n as f64 * 0.5) * t + l.cy); let here = el + sg * rho + (wx * dx + wy * dy) / r; let drop = (here.tan() * t / q) as f32; let z = b as f64 + if row { ux } else { uy }; let v = if z < 0. || z > (n - 1) as f64 { match up { Some(c) => { let m = if sg < 0. { &c.lo } else { &c.hi }; let (qx, qy) = if row { (z, p as f64) } else { (p as f64, z) }; c.bil(m, (qx + 0.5 - n as f64 * 0.5) * t + l.cx, (qy + 0.5 - n as f64 * 0.5) * t + l.cy) } None => -9e3 } } else { let j = (z as usize).min(n - 2); let f = (z - j as f64) as f32; let g = |j: usize| get(if row { p * n + j } else { j * n + p }); g(j) + (g(j + 1) - g(j)) * f } - drop; let k = y * n + x; if v > get(k) { unsafe { pt.set(k, v) } } } } o };
-            let (mut lo, mut hi) = (vec![], vec![]); std::thread::scope(|s| { let a = s.spawn(|| one(-1.)); hi = one(1.); lo = a.join().unwrap() }); self.lv[i].lo = lo; self.lv[i].hi = hi; }
+                let first = if fwd { n - 1 } else { 0 }; if let Some(c) = up { let m = if sg < 0. { &c.dark[q].0 } else { &c.dark[q].1 }; for b in 0..n { let (x, y) = if row { (b, first) } else { (first, b) }; let w = |a: usize, c: f64| (a as f64 + 0.5 - n as f64 * 0.5) * t + c; let v = c.bil(m, w(x, l.cx), w(y, l.cy)); let k = y * n + x; if v > get(k) { unsafe { pt.set(k, v) } } } }
+                for a in 1..n { let a = if fwd { n - 1 - a } else { a }; let p = if fwd { a + 1 } else { a - 1 }; for b in 0..n { let (x, y) = if row { (b, a) } else { (a, b) }; let (wx, wy) = ((x as f64 - n as f64 * 0.5) * t + l.cx, (y as f64 - n as f64 * 0.5) * t + l.cy); let here = el + sg * rho + (wx * dx + wy * dy) / r; let drop = (here.tan() * t / qq) as f32; let z = b as f64 + if row { ux } else { uy }; let v = if z < 0. || z > (n - 1) as f64 { match up { Some(c) => { let m = if sg < 0. { &c.dark[q].0 } else { &c.dark[q].1 }; let (qx, qy) = if row { (z, p as f64) } else { (p as f64, z) }; c.bil(m, (qx + 0.5 - n as f64 * 0.5) * t + l.cx, (qy + 0.5 - n as f64 * 0.5) * t + l.cy) } None => -9e3 } } else { let j = (z as usize).min(n - 2); let f = (z - j as f64) as f32; let g = |j: usize| get(if row { p * n + j } else { j * n + p }); g(j) + (g(j + 1) - g(j)) * f } - drop; let k = y * n + x; if v > get(k) { unsafe { pt.set(k, v) } } } } o };
+            let (mut lo, mut hi) = (vec![], vec![]); std::thread::scope(|s| { let a = s.spawn(|| one(-1.)); hi = one(1.); lo = a.join().unwrap() }); self.lv[i].dark[q] = (lo, hi); }
     }
-    /// Share of the star's face seen past the mountains from a height above the sea.
-    #[inline] pub fn sunlit(&self, x: f64, y: f64, z: f32, fp: f64) -> f32 {
-        let (i, t) = self.pick(x, y, fp); let one = |l: &Level| -> f32 { if l.lo.is_empty() { return 1. } let (a, b) = (l.bil(&l.hi, x, y), l.bil(&l.lo, x, y)); let e = (0.35 * l.t) as f32; sm(0., 1., (z - a + e) / ((b - a).max(0.) + e)) };
+    /// Part of source `q`'s height hidden from below by the mountains, 0..1, at a height above the sea. The ridge is taken as level across the disc.
+    #[inline] pub fn ridge(&self, q: usize, x: f64, y: f64, z: f32, fp: f64) -> f32 {
+        let (i, t) = self.pick(x, y, fp); let one = |l: &Level| -> f32 { let d = match l.dark.get(q) { Some(d) if !d.0.is_empty() => d, _ => return 0. }; let (a, b) = (l.bil(&d.1, x, y), l.bil(&d.0, x, y)); let e = (0.35 * l.t) as f32; 1. - ((z - a + e) / ((b - a).max(0.) + e)).clamp(0., 1.) };
         let a = one(&self.lv[i]); if t < 0.001 { return a } a + (one(&self.lv[i + 1]) - a) * t.min(1.)
     }
+    /// Share of a plain disc seen past the mountains.
+    #[inline] pub fn sunlit(&self, q: usize, x: f64, y: f64, z: f32, fp: f64) -> f32 { sm(0., 1., 1. - self.ridge(q, x, y, z, fp)) }
     /// Pools of cold air. The floor is the lowest ground within `reach`, spread smooth; fog fills up to `depth` above it.
     pub fn pool(&mut self, depth: f32, k: f32, reach: f64, sea: bool) {
         let n = 512usize; let l = self.lv.iter().position(|l| l.half() > 45e3).unwrap(); let t = 2. * self.lv[l].half().min(6e4) / n as f64; let w = |i: usize| (i as f64 + 0.5 - n as f64 * 0.5) * t; let mut h: Vec<f32> = (0..n * n).map(|q| self.height(w(q % n), w(q / n), t).max(0.)).collect(); let m = (reach / t).round().max(1.) as usize;
