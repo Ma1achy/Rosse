@@ -51,11 +51,11 @@ function makePlates(w: World): Plate[] {
 }
 
 /** Ridges, trenches and mountain belts at one place. Speeds in cm/yr, lengths in m. */
-const tect = { land: 0, age: 0, belt: 0, trench: 0, rift: 0 };
+export const tect = { land: 0, age: 0, belt: 0, trench: 0, rift: 0, along: 0 };
 function tectonics(w: World, d: V3): void {
   const P = w.plates!, q = warpV(d, 3.1, 0.07, w.seed + 40), W = P.map(p => Math.acos(clamp(dot(p.c, q), -1, 1)));
   let i = 0; for (let j = 1; j < P.length; j++) if (W[j]! < W[i]!) i = j;
-  let ws = 1, land = P[i]!.land, age = 120, belt = 0, trench = 0, rift = 0;
+  let ws = 1, land = P[i]!.land, age = 120, belt = 0, trench = 0, rift = 0, along = 0, top = 0;
   const vi = cross(P[i]!.w, d);
   for (let j = 0; j < P.length; j++) {
     if (j === i) continue;
@@ -64,23 +64,24 @@ function tectonics(w: World, d: V3): void {
     const n = unit(add(P[j]!.c, scale(P[i]!.c, -1))), vj = cross(P[j]!.w, d);
     const close = (dot(vi, n) - dot(vj, n)) * 6;                       // cm/yr, positive when they meet
     if (close < 0) { age = Math.min(age, b / (Math.max(-close, 0.7) / 2 * 1e4)); rift = Math.max(rift, Math.exp(-((b / 6e4) ** 2)) * sat(-close / 3)); }
-    else { belt += sat(close / 6) * Math.exp(-(((b - 2.2e5) / 2.6e5) ** 2)); trench = Math.max(trench, sat(close / 3) * Math.exp(-((b / 5e4) ** 2))); }
+    else { const k = sat(close / 6) * Math.exp(-(((b - 2.2e5) / 2.6e5) ** 2)); belt += k; if (k > top) { top = k; along = b; } trench = Math.max(trench, sat(close / 3) * Math.exp(-((b / 5e4) ** 2))); }
   }
-  tect.land = land / ws; tect.age = age; tect.belt = Math.min(belt, 1.2); tect.trench = trench; tect.rift = rift;
+  tect.land = land / ws; tect.age = age; tect.belt = Math.min(belt, 1.2); tect.trench = trench; tect.rift = rift; tect.along = along;
 }
 const continent = (w: World, d: V3) => {
   tectonics(w, d);
   return 0.9 * (tect.land - 0.45) + 0.55 * fbm(d, 1.1, 1, 0.72, 0.002, w.seed + 60);
 };
 
-function earthHeight(w: World, d: V3): { h: number; belt: number; land: number } {
+/** `bare`: the ground before mountains are raised on it, which is what the land maps start from. */
+export function earthHeight(w: World, d: V3, bare = false): { h: number; belt: number; land: number; inland: number } {
   const c = continent(w, d) - w.shift!, land = smooth(-0.12, 0.05, c);
   const old = Math.max(0, noise(d[0] * 5, d[1] * 5, d[2] * 5, w.seed + 71)) * Math.max(0, 1 - Math.abs(noise(d[0] * 3, d[1] * 3, d[2] * 3, w.seed + 70)) * 2.2);
   const belt = land * Math.min(1.1, tect.belt * 1.15 + 0.22 * old + 0.03);
   const floor = -Math.min(5200, 2500 + 215 * Math.sqrt(tect.age)) - 4200 * tect.trench + 250 * fbm(d, 0.05, 1, 0.8, 0.02, w.seed + 81);
-  const inland = 60 + 520 * smooth(0, 0.9, c) + 2300 * belt * smooth(0.0, 0.16, c) + 130 * fbm(d, 0.14, 1, 0.8, 0.02, w.seed + 80) * smooth(0, 0.25, c) - 700 * tect.rift * land;
+  const inland = 60 + 520 * smooth(0, 0.9, c) + (bare ? 0 : 2300) * belt * smooth(0.0, 0.16, c) + 130 * fbm(d, 0.14, 1, 0.8, 0.02, w.seed + 80) * smooth(0, 0.25, c) - 700 * tect.rift * land;
   const shelf = mix(-160, inland, smooth(-0.03, 0.03, c));
-  return { h: mix(floor, shelf, land), belt, land };
+  return { h: mix(floor, shelf, land), belt, land, inland: c };
 }
 
 const N = 96;                                                          // rain map: 6 x 96 x 96
@@ -117,7 +118,7 @@ function faceDir(f: number, k: number): V3 {                           // gnomon
   const u = ((k % N) + 0.5) / N * 2 - 1, v = (Math.floor(k / N) + 0.5) / N * 2 - 1, s = f & 1 ? -1 : 1;
   return unit(f < 2 ? [s, u, v] : f < 4 ? [v, s, u] : [u, v, s]);
 }
-function mapAt(m: Float32Array[], d: V3): number {
+export function mapAt(m: Float32Array[], d: V3): number {
   const f = sector(d), w = Math.max(Math.abs(d[0]), Math.abs(d[1]), Math.abs(d[2]));
   const x = clamp((su / w + 1) / 2 * N - 0.5, 0, N - 1.001), y = clamp((sv / w + 1) / 2 * N - 0.5, 0, N - 1.001), i = Math.floor(x), j = Math.floor(y), a = m[f]!;
   return mix(mix(a[j * N + i]!, a[j * N + i + 1]!, x - i), mix(a[j * N + N + i]!, a[j * N + N + i + 1]!, x - i), y - j);

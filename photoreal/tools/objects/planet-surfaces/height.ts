@@ -3,11 +3,17 @@
 import { type V3, NOISE_G2, Rand, cell, cells, clamp, cross, dot, fbm, hash4, len, lost, mad, mix, ng, noise, sat, scale, shown, smooth, sub, unit } from './core.ts';
 import { type Crater, type Ground, basins, exposure, gather, lostCraterSlope, stamp } from './craters.ts';
 import { Rivers, toSegment, type Node } from './network.ts';
+import { type Ground as MapGround, ground } from '../planet-land/sample.ts';
+import { Land } from '../planet-land/land.ts';
+import { Store } from '../planet-land/store.ts';
+import { earthSource } from '../planet-land/sources.ts';
+import { gullies, lostSlope } from '../planet-land/detail.ts';
+import { bedAt, column, fold } from '../planet-land/beds.ts';
 import { F, FIELDS, type World, macro, prepare, relief } from './worlds.ts';
 
 /** Channels of a page texel beside the height. */
-export const C = { slope: 0, a: 1, b: 2, c: 3, d: 4, e: 5 } as const;
-export const CHANNELS = 6;
+export const C = { slope: 0, a: 1, b: 2, c: 3, d: 4, e: 5, tint: 6, crystal: 7, ice: 8 } as const;
+export const CHANNELS = 9;
 /** slope: variance of the slopes left out. Then by world:
  *  earth, ocean: a sea-level temperature, b rain, c river water, d sand, e rock or canopy (0..1, 2 = tree)
  *  mars, moon, rock: a flood or ice cap, b fresh ejecta, c rock, d sand, e exposure of the ground
@@ -24,6 +30,12 @@ const riverOf = (w: World) => {
   if (!r) { const o = new Float64Array(FIELDS); r = new Rivers(w.R, w.seed + 5, w.kind === 'earth' ? 243e3 : 162e3, d => { macro(w, d, o); return o[0]!; }); rivers.set(w, r); }
   return r;
 };
+const lands = new Map<World, Land>();
+/** The planet's land maps, made on first use and kept on disk. */
+export const landOf = (w: World): Land => {
+  let l = lands.get(w); if (!l) { l = new Land(earthSource(w), 384, () => {}, new Store(new URL('../planet-land/.cache', import.meta.url).pathname, w.name.toLowerCase().replace(/\W+/g, '-'))); lands.set(w, l); } return l;
+};
+const MG: MapGround = { h: 0, A: 0, water: 0, soil: 0, ice: 0, dx: 1, slope: 0, g: [0, 0, 0] };
 const LEVELS = 6;
 const RELIEF = [1500, 1300, 850, 520, 300, 170];                       // m of valley depth per level on full mountains at 1 g (ours)
 
@@ -67,8 +79,8 @@ export class Patch {
       gather(c, rad, w.R, exposure(w.age), w.craters, w.seed + 901, 2 * texel, this.craters);
       this.craters.sort((x, y) => y.R - x.R);
     }
-    if (w.kind === 'earth' || w.kind === 'mars') {
-      const r = riverOf(w), top = w.kind === 'earth' ? LEVELS : 4;
+    if (w.kind === 'mars') {
+      const r = riverOf(w), top = 4; void LEVELS;
       for (let n = 0; n < top; n++) this.links.push(r.spacing(n) > 2.5 * texel ? r.near(n, c, rad * 1.1 + r.spacing(n) * 0.3) : []);
     }
     if (w.kind === 'ice') this.cracks(c, rad);
@@ -164,19 +176,19 @@ export class Patch {
     };
     switch (w.kind) {
       case 'earth': {
-        const land = m[F.aux]!, sand = m[F.sand]!, amp = rel, plain = 0.06;
-        if (land > 0.02) {
-          const near = smooth(-40, 250, h);
-          h += near * valley(Math.max(amp, plain * 0.4), LEVELS, m[F.rain]! > 0.18 && m[F.T]! - 0.0065 * Math.max(h, 0) > 268);
-          const rough = Math.max(amp, plain * 0.55) * (1 - 0.9 * sand) * land;
-          h += ridges(p, 9000, 330 * rough, 0.85, texel, s + 100, 60) * mix(0.25, 1, near);
-          h += fbm(p, 60, 1.9 * Math.min(1, rough * 1.6 + 0.05), 0.85, texel, s + 130, 0.02);
-          if (sand > 0) {
-            const wind = unit(cross(d, [0.3, 0.2, 1]));
-            h += sand * (dunes(p, wind, 1700, texel, s + 140) * 1.5 + dunes(p, unit(mad(wind, d, 0.02)), 170, texel, s + 143) + dunes(p, wind, 0.14, texel, s + 146) * 0.6);
-          }
-        } else { h += fbm(p, 9000, 60, 0.8, Math.max(texel, 50), s + 100, 100); lost.v = 0; }
-        stone = sat(rel * 4 + 0.1) * (1 - sand);
+        const land = landOf(w), g = ground(land, d, texel, MG), slope = len(g.g), sand = m[F.sand]!; h = g.h;
+        const inp = land.inputs(d);
+        if (h > 0) {
+          const sharp = 1 - 0.85 * sand, wet = g.water;
+          h += gullies(p, d, g.g, Math.min(4.5 * g.dx, 260), texel, 1.2, s + 100, sharp * (1 - wet)); lost.v += lostSlope;
+          // beds: hard ones stand out of steep ground
+          const col = column(s), y = h - fold(p, inp.along, inp.strain, s), b = col.beds[bedAt(col, y)]!, soft = 1 - inp.crystal, on = shown(30, texel) * smooth(0.45, 0.8, slope) * soft; if (on > 0) h += on * 5 * (b.hard - 0.6);
+          c[C.tint] = b.tint; c[C.crystal] = inp.crystal;
+          h += fbm(p, 22, 0.05 + 1.1 * smooth(0.4, 1.1, slope) * sharp, 0.8, texel, s + 130, 0.01);
+          if (sand > 0) { const wind = unit(cross(d, [0.3, 0.2, 1])); h += sand * (dunes(p, wind, 1700, texel, s + 140) * 1.5 + dunes(p, unit(mad(wind, d, 0.02)), 170, texel, s + 143) + dunes(p, wind, 0.14, texel, s + 146) * 0.6); }
+          c[C.c] = wet; c[C.ice] = g.ice;
+        } else { h += fbm(p, 9000, 40, 0.8, Math.max(texel, 50), s + 100, 100) * smooth(0, -200, h); lost.v = 0; }
+        stone = smooth(0.2, 0.6, slope) * (1 - sand) + 0.04;
         c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = sand; break;
       }
       case 'mars': {
