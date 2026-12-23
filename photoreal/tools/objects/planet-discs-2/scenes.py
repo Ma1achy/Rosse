@@ -31,7 +31,7 @@ def heavy(shape=(NR, NT, NF), **k):
 
 def broken(shape=(NR, NT, NF), **k):
     """A cleared cavity with a tilted inner disc that throws two shadow lanes; hotter star."""
-    p = dict(sig_s=9e-4, sig_m=3e-3, rs=60, rd=120, h100=8.0, rmap=85, contrast=1.0, gapmin=0.004, turb=0.36, cloud=1e-10, rbreak=36.0, tiltin=math.radians(42), tiltnode=0.5, inner_tilt=0.0, hin=0.05, tau_in=6e-4, seed=33); p.update(k.pop('params', {}))
+    p = dict(sig_s=9e-4, sig_m=3e-3, rs=60, rd=120, h100=8.0, rmap=85, contrast=1.0, gapmin=0.004, turb=0.36, cloud=1e-10, rbreak=36.0, tiltin=math.radians(74), tiltnode=0.5, inner_tilt=0.0, hin=0.05, tau_in=6e-4, seed=33); p.update(k.pop('params', {}))
     k.setdefault('planets', bodies('cavity', p['rmap'], p.get('rot', 0)))
     return Scene(p, flow='cavity', shape=shape, lum=9.0, teff=7600, rim=0.15, **k)
 

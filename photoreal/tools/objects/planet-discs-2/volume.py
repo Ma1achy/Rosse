@@ -133,9 +133,9 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     phi = math.atan2(y, x); lr = math.log(R); lm = lr - math.log(P[RMAP]); ph = phi - P[ROT]; sd = int(P[SEED])
     # High above the midplane waves push gas to and fro by a share of its height, so rings lean and blur and never stand as pillars.
     hi = min(abs(ze) / 4.5, 1.0); sh = 0.0
-    if hi > 0.1: sh = h * abs(ze) * (0.14 + 0.20 * gnoise(lr / (2.2 * h), phi / (2 * math.pi) * 6 + lr * 1.5, ze * 0.35, 6, sd + 60))
+    if hi > 0.1: sh = h * abs(ze) * (0.14 + 0.26 * gnoise(lr / (2.2 * h), phi / (2 * math.pi) * 6 + lr * 1.5, ze * 0.35, 6, sd + 60))
     q = map_at(M, lm - sh, ph) if P[CONTRAST] > 0 else 1.0
-    q = max(q, P[GAPMIN])**(P[CONTRAST] * (1 - 0.25 * hi * hi))
+    q = max(q, P[GAPMIN])**(P[CONTRAST] * (1 - 0.35 * hi * hi))
     if HT.shape[0] > 1: ze /= math.sqrt(min(max(map_at(HT, lm, ph), 0.6), 3.0))
     # The outer edge is torn, not ruled.
     e = gnoise(lr * 3.1, ph / (2 * math.pi) * 5 + lr * 2, 0.0, 5, sd + 900) + 0.5 * gnoise(lr * 7.1, ph / (2 * math.pi) * 14 + lr * 5, 0.0, 14, sd + 901)
@@ -169,7 +169,7 @@ def surroundings(P, ST, x, y, z, r, o1):
         w = ST[k, 1, 3] * (r / 300.0)**-0.35                                             # angular half width: opens slowly outward in au
         c = math.sqrt((ux - dx)**2 + (uy - dy)**2 + (uz - dz)**2) / w
         if c > 4: continue
-        n = fbm(math.log(r) * 2.2, (ux - dx) / w * 1.3 + 3 * k, (uy - dy + uz - dz) / w * 1.3, 0, min(o1, 5), sd + 60 + k)
+        n = fbm(math.log(r) * 2.2, (ux - dx) / w * 1.3 + 3 * k, (uy - dy + uz - dz) / w * 1.3, 0, 3, sd + 60 + k)
         out += ST[k, 2, 3] * (r / 300.0)**-1.2 * math.exp(-0.5 * (c * (1 + 1.2 * n))**2) * math.exp(2.4 * n)
     if P[ENV] > 0 or P[CLOUD] > 0:
         s = 1.0 / 900; qx = gnoise(x * s, y * s, z * s, 0, sd + 80); qy = gnoise(x * s + 9, y * s, z * s, 0, sd + 81)
