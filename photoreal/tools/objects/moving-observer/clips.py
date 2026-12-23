@@ -57,7 +57,7 @@ def let_go():
     for i in range(n):
         if i < m: R = 9 - 5 * smooth(i / (m - 1)); b = 0.; note = f'held still at r = {R:.2f} GM/c2'
         else: q = tau[-1] * ((i - m) / (n - 1 - m)); R = float(np.interp(q, tau, r)); b = -float(np.interp(q, tau, v)); note = f'falling, r = {R:.2f} GM/c2, {-b:.2f} c past those held still'
-        cam = C.Camera([-1, .22, 0], fov=112, w=W0, h=H0); Q, g, k, mesh = D.still_hole(cam, max(R, 2.02), b, turn=T); f.add(K.map_view(s, cam, Q, g, k, mesh, 4), cam, 90, note)
+        cam = C.Camera([-1, 1.25, 0], fov=112, w=W0, h=H0); Q, g, k, mesh = D.still_hole(cam, max(R, 2.02), b, turn=T); f.add(K.map_view(s, cam, Q, g, k, mesh, 4), cam, 90, note)
     f.end()
 
 

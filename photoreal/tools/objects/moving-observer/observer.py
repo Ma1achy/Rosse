@@ -22,7 +22,7 @@ from dataclasses import dataclass
 import os, sys
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'compact-objects'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'compact-objects'))   # last, so our own file names win
 import rays as K
 
 

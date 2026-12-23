@@ -55,7 +55,7 @@ def axis_frame(f, up=(0, 0, 1)):
     f = O.unit(f); s = O.unit(np.cross(up, f)); return np.stack([f, s, np.cross(f, s)])
 
 
-def still_table(r, n=6000):
+def still_table(r, n=2400):
     """A hole without spin, seen from r: everything is one table over the angle from straight up (away from the hole).
     Returns angle, sky angle (unwrapped), dark. For a camera at rest there; a moving one boosts first."""
     from rays import Rays, camera_local
