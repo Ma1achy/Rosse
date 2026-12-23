@@ -184,7 +184,7 @@ def second_order(lo, n, level, seed):
 
 # --- haloes -------------------------------------------------------------------
 RADII = (2.5198421, 3.1748021, 4.0)          # cells; each step doubles the mass
-BARRIER = (0.80, 0.30, 0.615)                # first two tuned to the halo counts, z = 0-10
+BARRIER = (0.76, 0.30, 0.615)                # first two tuned to the halo counts, z = 0-10
 
 
 @lru_cache(maxsize=None)
@@ -398,8 +398,12 @@ def halos(lo, size, finest, seed, coarsest=6, z_min=0.0, second=7):
     best = np.zeros(n)
     for i in np.argsort(-M):
         p = par[i]
-        if p >= 0 and M[i] > best[p]:
+        # the past of a patch must have formed before it
+        if p >= 0 and M[i] > best[p] and D[i] < D[p]:
             best[p], main[p] = M[i], i
+    # it turns into the larger patch the moment that one forms: never both
+    j = main[main >= 0]
+    end[j] = D[par[j]]
     # second order from a coarse lattice, interpolated linearly
     h2 = spacing(min(second, finest))
     a = np.floor(q.min(0) / h2).astype(int) - 1
@@ -431,11 +435,12 @@ def mass_now(H, i, z):
     f = ~ok                                  # towards the next rung, still ahead
     k = i[f]
     t = np.clip(np.log(D / H.D[k]) / np.log(np.minimum(H.D_next[k], 20) / H.D[k]), 0, 1)
-    M[f] *= 2.0**t
+    # past that rung with no patch of its own: slow growth of the outskirts
+    M[f] *= 2.0**t * np.maximum(D / np.maximum(H.D_next[k], H.D[k]), 1.0) ** 0.7
     # masses come from a ladder with steps of two: spread each line within its
     # step, by one factor for its whole life, so no rung shows in the counts
     r = H.root[i]
-    u = _hash01(H.cell[r], H.level[r])
+    u = _hash01(H.cell[r], rung(H, r))
     return M * 2.0 ** (u - 0.5)
 
 
@@ -467,9 +472,14 @@ def _axis(ids, lane):
 
 
 def names(H, i, seed=1):
+    """64-bit names from level, rung and cell of the last patch of the line."""
     import galaxies as ga
     r = H.root[i]
-    return ga.identity(H.level[r], H.cell[r], seed)
+    return ga.identity(rung(H, r), H.cell[r], seed)
+
+
+def rung(H, i):
+    return np.round(3 * np.log2(TOP * RADII[0] / H.R[i])).astype(int)
 
 
 def growth_rate_of(H, i, z):
@@ -482,7 +492,7 @@ def growth_rate_of(H, i, z):
     M = mass_now(H, i, z)
     own = np.maximum(mass_now(H, i, z2) - mass_now(H, i, z1), 0) / ((co.age(z2) - co.age(z1)) * 1e9)
     mean = ga.mean_growth(M, z)
-    return np.sqrt(np.clip(own, 0.15 * mean, 6 * mean) * mean)
+    return np.sqrt(np.clip(own, 0.5 * mean, 5 * mean) * mean)
 
 
 def members(H, z):
@@ -529,7 +539,7 @@ def members(H, z):
     e2 = ax / (np.linalg.norm(ax, axis=1) + 1e-9)[:, None]
     ph = 2 * np.pi * np.log1p((t - tin) / (4 * tdyn)) * 2.0
     rad = rv * np.sqrt(left) * (0.45 + 0.55 * eta[s])
-    blend = np.exp(-(t - tin) / tdyn)
+    blend = np.exp(-3 * (t - tin) / tdyn)
     rad = rad * (1 - blend) + r0 * blend
     off = rad[:, None] * (e1 * np.cos(ph)[:, None] + e2 * np.sin(ph)[:, None])
     vc = co.v200(H.M[host], z) * np.sqrt(2) / 1.5

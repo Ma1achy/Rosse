@@ -128,6 +128,8 @@ def record(ids, Mh, dMdt, z, infall=None):
     tau = np.clip(0.04 * t, 0.01, 0.3)
     burst = sb * time_noise(ids, 10, t, 0.03 if z > 4 else 0.15)
     sfr = star_formation(Mh, dMdt, z) * scatter
+    # gas given back by old stars keeps discs going when little falls in
+    sfr = sfr + 2e-11 * (1 + min(z, 2)) * Ms * (Ms > 1e7)
     sfr = sfr * 10 ** (burst - np.log(10) / 2 * sb**2)
     # quiet: the halo passes a personal mass above which gas stays hot
     Mq = 10 ** (12.05 + 0.33 * normal(ids, 2) + 0.16 * min(z, 6))

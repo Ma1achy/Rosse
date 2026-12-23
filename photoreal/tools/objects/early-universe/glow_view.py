@@ -134,7 +134,7 @@ def _march(g, W, H, eye, R, tanx, src, core, det, seed, front, e_ion, e_neu, e_r
             if t1 <= t0:
                 continue
             dt = (t1 - t0) / steps
-            jit = (((px * 12.9898 + py * 78.233) % 1.0) * 43758.5453) % 1.0
+            jit = ((np.sin(px * 12.9898 + py * 78.233) * 43758.5453) % 1.0 + 1.0) % 1.0
             T = np.ones(3)
             c = np.zeros(3)
             for i in range(steps):

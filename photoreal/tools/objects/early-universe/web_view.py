@@ -37,7 +37,7 @@ def _own(q0, h, n, hq, hR, hx, hrv, hw, order_big):
 
 
 @njit(parallel=True, fastmath=True)
-def _splat(psi, D, D2, psi2, own, q0, h, sub, hq, hR, hx, hrv, hT, W, H, eye, R, tanx, near, far, fade, chunks):
+def _splat(psi, D, D2, psi2, own, q0, h, sub, hq, hR, hx, hrv, hT, W, H, eye, R, tanx, near, far, fade, chunks, soft):
     """Accumulates column (relative to the mean, per cMpc) and column * heat."""
     n = psi.shape[1:]
     buf = np.zeros((chunks, H, W, 2), np.float32)
@@ -65,7 +65,7 @@ def _splat(psi, D, D2, psi2, own, q0, h, sub, hq, hR, hx, hrv, hT, W, H, eye, R,
                         det *= max(abs(g), 0.18)
                         wide = max(wide, abs(g))
                     # as wide as the widest gap between neighbours: no stripes
-                    rad = 0.52 * h * k * wide
+                    rad = soft * h * k * wide
                     for s in range(sub**3):
                         u, v, w = ((s % sub) + 0.5) * k, ((s // sub % sub) + 0.5) * k, ((s // (sub * sub)) + 0.5) * k
                         p = np.empty(3)
@@ -170,7 +170,7 @@ class Region:
         self.H = web.halos((self.lo * self.h).tolist(), self.n * self.h, halo_level or level, seed, coarsest=coarsest)
         self.q0 = (self.lo * self.h).astype(float)
 
-    def matter(self, z, eye, R, W, H, tanx, near=2.0, far=200.0, fade=90.0, sub=2, chunks=2):
+    def matter(self, z, eye, R, W, H, tanx, near=2.0, far=200.0, fade=90.0, sub=2, chunks=2, soft=0.52):
         D, D2 = float(co.growth(z)), float(co.growth2(z))
         Hh = self.H
         a = web.alive(Hh, z)
@@ -184,7 +184,7 @@ class Region:
         T[a] = co.t_virial(M, z) / 1e6
         own = _own(self.q0, self.h, self.n, Hh.q, Hh.R, hx, rv, T, order)
         return _splat(self.psi, D, D2, self.psi2, own, self.q0, self.h, sub, Hh.q, Hh.R, hx, rv, T, W, H,
-                      np.array(eye, float), R, tanx, near, far, fade, chunks)
+                      np.array(eye, float), R, tanx, near, far, fade, chunks, soft)
 
     def galaxies(self, z):
         m = web.members(self.H, z)
@@ -265,3 +265,50 @@ def _stamps(img, x, y, f, s, q, a):
                     elif 0 <= yy < H and 0 <= xx < W:
                         for c in range(3):
                             img[yy, xx, c] += f[i, c] * e / tot
+
+
+def draw_streaks(img, m, r, z, eye0, eye1, R, tanx, unit, near=1.2, far=55.0, fade=34.0):
+    """Galaxies during a fast frame: each a continuous line of its own light,
+    from where it stood when the shutter opened to where it closed."""
+    H, W = img.shape[:2]
+    foc = W / 2 / tanx
+    a, b = (m.x - eye0) @ R.T, (m.x - eye1) @ R.T
+    ok = np.flatnonzero((a[:, 2] > near) & (b[:, 2] < far))
+    c = galaxy_rgb({k: (v[ok] if isinstance(v, np.ndarray) else v) for k, v in r.items()}, z) * m.fade[ok, None] * unit
+    _lines(img, a[ok], b[ok], c, foc, near, fade)
+    return len(ok)
+
+
+@njit(fastmath=True)
+def _at(a, b, t, foc, W, H):
+    z = a[2] + t * (b[2] - a[2])
+    return W / 2 + foc * (a[0] + t * (b[0] - a[0])) / z - 0.5, H / 2 - foc * (a[1] + t * (b[1] - a[1])) / z - 0.5
+
+
+@njit(fastmath=True)
+def _lines(img, a, b, c, foc, near, fade):
+    H, W = img.shape[:2]
+    for i in range(len(a)):
+        t1 = 1.0 if b[i, 2] > near else (a[i, 2] - near) / (a[i, 2] - b[i, 2])
+        # steps even on the picture, light even in time
+        s0, s1 = _at(a[i], b[i], 0.0, foc, W, H), _at(a[i], b[i], t1, foc, W, H)
+        n = min(int(np.hypot(s1[0] - s0[0], s1[1] - s0[1]) * 1.3) + 2, 3000)
+        z0, z1 = a[i, 2], a[i, 2] + t1 * (b[i, 2] - a[i, 2])
+        last = 0.0
+        for k in range(n):
+            f = (k + 1.0) / n
+            zz = 1 / ((1 - f) / z0 + f / z1)
+            t = (zz - z0) / (b[i, 2] - z0) if b[i, 2] != z0 else f
+            dt, last = t - last, t
+            x, y = _at(a[i], b[i], t, foc, W, H)
+            x0, y0 = int(np.floor(x)), int(np.floor(y))
+            if x0 < 0 or y0 < 0 or x0 >= W - 1 or y0 >= H - 1:
+                continue
+            fx, fy = x - x0, y - y0
+            w = dt / zz**2 * np.exp(-((zz / fade) ** 2))
+            for q in range(3):
+                v = c[i, q] * w
+                img[y0, x0, q] += v * (1 - fx) * (1 - fy)
+                img[y0, x0 + 1, q] += v * fx * (1 - fy)
+                img[y0 + 1, x0, q] += v * (1 - fx) * fy
+                img[y0 + 1, x0 + 1, q] += v * fx * fy

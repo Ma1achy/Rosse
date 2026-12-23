@@ -1,0 +1,11 @@
+F606W 22-23: ours     2.6  measured     2.0 per arcmin^2  ratio 1.30
+F606W 23-24: ours    10.6  measured     9.7 per arcmin^2  ratio 1.09
+F606W 24-25: ours    18.2  measured    20.1 per arcmin^2  ratio 0.90
+F606W 25-26: ours    36.3  measured    37.4 per arcmin^2  ratio 0.97
+F606W 26-27: ours    55.2  measured    69.6 per arcmin^2  ratio 0.79
+F606W 27-28: ours    81.7  measured   129.6 per arcmin^2  ratio 0.63
+F606W 28-29: ours   116.5  measured   234.4 per arcmin^2  ratio 0.50
+F606W 29-30: ours   195.2  measured   383.7 per arcmin^2  ratio 0.51
+redshifts of F606W < 28.5: [0.02359882 0.09587021 0.1120944  0.16814159 0.24926254 0.23746313
+ 0.11061947 0.00294985 0.        ]
+z>6 with F200W<29.5: 30.26481715006305 per arcmin^2; red dots 11 of 8321

@@ -74,6 +74,8 @@ def develop(img, exposure=None, share=0.02, key=0.18, pct=99.0, sat=1.35, **kw):
         exposure = key / np.percentile(y, pct)
     n = np.random.default_rng(0).random(g.shape) - 0.5
     g = vivid(g, sat)
+    # film layers leak a little into each other, so a pure colour can whiten
+    g = g * 0.93 + 0.07 * g.max(-1, keepdims=True)
     return (srgb(curve(g * exposure)) * 255 + 0.5 + n * 0.9).clip(0, 255).astype(np.uint8), exposure
 
 

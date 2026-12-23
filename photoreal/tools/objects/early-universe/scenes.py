@@ -77,12 +77,13 @@ def find(z, Mh, want, tries=4000, seed=5):
     return int(np.argmax(np.where(np.isfinite(s), s, -np.inf))), r
 
 
-def _close(name, z, Mh, want, title, incl=50, az=20, key=0.75, pct=99.2, ss=2, steps_=200, width=None, change=None):
+def _close(name, z, Mh, want, title, incl=50, az=20, key=0.75, pct=99.2, ss=2, steps_=110, width=None, change=None, wide=None):
     import galaxy_view as gv
     i, r = find(z, Mh, want)
     g = gv.pick(r, i)
     if change:
         g.update(change(g))
+    width = wide * g["re"] / 1.68 if wide else width
     img, tr, s = gv.render(g, W, H, incl=incl, az=az, ss=ss, steps=steps_, width_kpc=width)
     img = background(img, tr, i, z)
     u, _ = film.develop(img, key=key, pct=pct)
@@ -99,12 +100,13 @@ def _close(name, z, Mh, want, title, incl=50, az=20, key=0.75, pct=99.2, ss=2, s
 HB = 1.24e-25                     # erg cm^3/s, H-beta at 10^4 K
 
 
-def biggest(lo, size, level, z, coarsest):
+def biggest(lo, size, level, z, coarsest, target=None):
     H_ = web.halos(lo, size, level, 1, coarsest=coarsest)
     i = web.alive(H_, z)
     M = web.mass_now(H_, i, z)
-    k = i[np.argmax(M)]
-    return H_, k, H_.position(np.array([k]), z)[0], M.max()
+    j = np.argmax(M) if target is None else np.argmin(abs(np.log(M / target)))
+    k = i[j]
+    return H_, k, H_.position(np.array([k]), z)[0], M[j]
 
 
 def _put_star(img, eye, R, tanx, at, L_lam_rgb, n0, box_cm, eps):
@@ -170,12 +172,12 @@ def _first_near(dead=False):
         # 25,000 years after a pair-instability explosion: ejecta in free flight
         # plow into the thin gas; the first oxygen glows green, hydrogen red
         rs = 0.105
-        shell = np.array([0.0, 1.0, 1.0, rs, 14.0])
+        shell = np.array([1e-6, 1.0, 1.0, rs, 9.0])
         d2 = np.array([1.5, 16.0])
         one = np.full((128, 256), 0.9)
         eo = 0.7 * gl.nebula_rgb(1.5e4, 28.0, 0.5, metals=6.0) / 28 + 0.55 * gl.nebula_rgb(1e4)
         thin = np.full((8, 8, 8), 0.0, np.float32)
-        a, _ = gl._march(thin, W, H, eye, R, tanx, src, shell, d2, 23, one, eo * 0.35, zero, zero, zero, steps(420), 1.4, np.array([0, 0, 1.0]), 1.0, 0.02, 0.0)
+        a, _ = gl._march(thin, W, H, eye, R, tanx, src, shell, d2, 23, one, eo * 0.24, zero, zero, zero, steps(420), 1.4, np.array([0, 0, 1.0]), 1.0, 0.02, 0.0)
         img = img * 0.30 + a
         title = ["The first explosion", "25,000 years after a star of 200 Msun tore itself apart: the first oxygen (green) and hydrogen (red); the old nebula fades behind"]
     else:
@@ -201,6 +203,7 @@ def _bubble():
     b = gl.block(c, L, 12, z, N=200, sub=2)
     Lp = L / (1 + z) * 1e3
     n0 = co.NH0 * (1 + z) ** 3
+    H_ = web.halos((c - 6.5).tolist(), 13.0, 13, 1, coarsest=8)         # fainter ones, same universe
     m = web.members(H_, z)
     r = ga.record(web.names(H_, m.i), m.M, m.growth, z, m.infall)
     x = (m.x - c) / L + 0.5
@@ -209,12 +212,12 @@ def _bubble():
     src = np.array([0.5, 0.5, 0.5])
     core, det = np.zeros(5), np.array([0.25, 16.0])
     fr = gl._fronts(b, src, core, det, 5, n0, Lp * gl.KPC, Q, 1.2e8 * 3.156e7, 3.0, 128, 256, np.array([0, 0, 1.0]), 1.0)
-    eye = np.array([0.40, 0.27, 0.55])
-    R, tanx = wv.look(eye, [0.5, 0.5, 0.49]), 0.80
+    eye = np.array([0.455, 0.385, 0.535])
+    R, tanx = wv.look(eye, [0.5, 0.5, 0.495]), 0.95
     neu = np.array([0.08, 0.20, 0.52])
-    rim = np.array([1.0, 0.42, 0.62]) * 1.6
+    rim = np.array([1.0, 0.42, 0.62]) * 0.75
     img, tr = gl._march(b, W, H, eye, R, tanx, src, core, det, 5, fr, np.array([0.02, 0.02, 0.03]) * 0.4, neu, rim, np.array([1.6, 1.3, 1.0]) * 1.5, steps(220), 1.2,
-                        np.array([0, 0, 1.0]), 1.0, 0.04, 0.0)
+                        np.array([0, 0, 1.0]), 1.0, 0.022, 0.0)
     g = np.zeros_like(img)
     ok = np.all((x > 0.02) & (x < 0.98), 1)
     d = (x[ok] - eye) @ R.T
@@ -222,13 +225,13 @@ def _bubble():
     col = wv.galaxy_rgb({q: (v[ok][ok2] if isinstance(v, np.ndarray) else v) for q, v in r.items()}, z)
     d = d[ok2]
     px, py = (d[:, 0] / d[:, 2] / tanx + 1) * W / 2, (1 - d[:, 1] / d[:, 2] / tanx * W / H) * H / 2
-    f = col / col.max() / (d[:, 2] / 0.25)[:, None] ** 2 * 900
+    f = col / col.max() / (d[:, 2] / 0.13)[:, None] ** 2 * 900
     wv._stamps(g, px, py, f, np.full(len(px), 0.9), np.ones(len(px)), np.zeros(len(px)))
     img = img + g * np.sqrt(tr)
     u, _ = film.develop(img, key=0.5, pct=97, share=0.06)
     u = film.label(u, ["A first galaxy in the bubble it has cleared", f"z = {z:g}, {age_text(z)} after the start. {int(near.sum())} galaxies made it; radius {np.median(fr) * Lp:.0f} kpc",
                        "blue fog: neutral hydrogen, pink skin: gas being ionised now (labelled view). Galaxies: their own light"],
-                   bar=(int(W / 2 / tanx / 0.25 / Lp * 100), "100 kpc at the galaxy"))
+                   bar=(int(W / 2 / tanx / 0.128 / Lp * 50), "50 kpc at the galaxy"))
     film.save(f"{OUT}/first_galaxy_bubble.png", u, img)
     print("halo", f"{M:.2e}", "sfr", r["sfr"][near].sum(), "front kpc", np.percentile(fr, [5, 50, 95]) * Lp, "galaxies", len(px), flush=True)
 
@@ -236,15 +239,15 @@ def _bubble():
 def _quasar():
     import glow_view as gl
     z = 3.1
-    H_, k, c, M = biggest([300, 0, 0], 72.0, 9, z, 6)
+    H_, k, c, M = biggest([300, 0, 0], 72.0, 9, z, 6, 4e12)
     L = 1.5                                                    # cMpc: 366 kpc
     b = gl.block(c, L, 14, z, N=200, sub=2)
     Lp = L / (1 + z) * 1e3
     rv = co.r200(M, z) * 1e3
     src = np.array([0.5, 0.5, 0.5])
     # cold gas in the halo: r^-2 clumps and streams, two cones lit
-    core = np.array([900.0, 0.02, 0.95, 0.0, 0.0])
-    det = np.array([1.35, 7.0])
+    core = np.array([900.0, 0.014, 0.98, 0.0, 0.0])
+    det = np.array([1.05, 8.0])
     axis = np.array([0.55, -0.35, 0.76])
     axis /= np.linalg.norm(axis)
     fr = gl._fronts(b, src, core, det, 31, 1e-5, Lp * gl.KPC, 1e57, 1e6 * 3.156e7, 0.0, 128, 256, axis, 0.45)
@@ -253,7 +256,7 @@ def _quasar():
     e = gl.nebula_rgb(1.5e4, 0.0, 0.0, shift=z, lya=23.0) * 0.02
     from scipy.ndimage import gaussian_filter
     fr = gaussian_filter(fr, (3, 4), mode=("nearest", "wrap"))
-    img, tr = gl._march(np.minimum(b, 60), W, H, eye, R, tanx, src, core, det, 31, fr, e, e * 0.0, e * 0.0, np.zeros(3), steps(260), 1.4, axis, 0.45, 0.12, 0.22)
+    img, tr = gl._march(0.12 * np.minimum(b, 25), W, H, eye, R, tanx, src, core, det, 31, fr, e, e * 0.0, e * 0.0, np.zeros(3), steps(260), 1.4, axis, 0.45, 0.12, 0.22)
     img = img / np.percentile(img.max(-1), 99) * 1.0
     import galaxy_view as gv
     q = film.to_rgb(light.WAVE, light.quasar(), z)
@@ -271,7 +274,7 @@ def _quasar():
     wv._stamps(img, (d[:, 0] / d[:, 2] / tanx + 1) * W / 2, (1 - d[:, 1] / d[:, 2] / tanx * W / H) * H / 2,
                col / col.max() / (d[:, 2] / 0.5)[:, None] ** 2 * 300, np.maximum(r["re"][ok][s] / Lp / d[:, 2] / tanx * W / 2, 0.7), np.full(len(d), 0.7), r["roll"][ok][s])
     img = background(img, np.ones_like(img), 4, 3.1, 0.12)
-    u, _ = film.develop(img, exposure=0.95, share=0.03)
+    u, _ = film.develop(img, exposure=1.7, share=0.03, sat=0.9)
     u = film.label(u, ["A quasar lights its halo", f"z = 3.1, {age_text(3.1)} after the start, colours as they reach us: Lyman-alpha arrives as blue-green light",
                        f"halo of {M:.1e} Msun, radius {rv:.0f} kpc; two cones are lit, the rest lies in the shadow of the torus"],
                    bar=(int(W / 2 / tanx / 0.5 / Lp * 50), "50 kpc"))
@@ -288,14 +291,32 @@ def line_of(H_, k, z):
     return k
 
 
-def life(target=1.6e12, box=20.0, level=11, lo=(420, 0, 0)):
-    """A present-day galaxy of about this halo mass with a quiet recent past."""
-    H_ = web.halos(list(lo), box, level, 1, coarsest=6)
+def life(target=1.5e12, box=64.0, lo=(400, 0, 0)):
+    """Present-day galaxies near this halo mass, each followed on a finer
+    ladder. The coarse and fine lists share their addresses: same galaxy."""
+    H_ = web.halos(list(lo), box, 10, 1, coarsest=6)
     a = web.alive(H_, 0.0)
+    a = a[np.all((H_.q[a] > np.array(lo) + 6) & (H_.q[a] < np.array(lo) + box - 6), 1)]
     M = web.mass_now(H_, a, 0.0)
-    early = np.array([(line_of(H_, k, 5.0) >= 0) for k in a])
-    s = abs(np.log(M / target)) + 5.0 * ~early
-    return H_, a[np.argsort(s)[:12]]
+    early = np.array([(line_of(H_, k, 2.2) >= 0) for k in a])
+    pick_ = a[np.argsort(abs(np.log(M / target)) + 3.0 * ~early)[:14]]
+    ids = web.names(H_, pick_)
+    r = ga.record(ids, web.mass_now(H_, pick_, 0.0), np.full(len(ids), 60.0), 0.0)
+    s = r["quiet"] * 4 - 1.0 * r["arms"] + abs(np.log10(r["Ms"]) - 10.6) + 0.5 * r["bar"]
+    best = None
+    for k in pick_[np.argsort(s)[:4]]:
+        q = H_.q[k]
+        F = web.halos((q - 2.4).tolist(), 4.8, 12, 1, coarsest=6)
+        same = np.flatnonzero((F.level == H_.level[k]) & np.all(F.cell == H_.cell[k], 1) & (abs(F.R - H_.R[k]) < 1e-6))
+        if not len(same):
+            continue
+        M_ = [web.mass_now(F, np.array([j]), z)[0] if (j := line_of(F, same[0], z)) >= 0 else 0 for z in co.z_at_age(np.array(AGES))]
+        M_ = np.array([m for m in M_ if m > 0])
+        jump = np.log(M_[1:] / M_[:-1]).max() + 0.8 * (len(AGES) - len(M_))
+        print("candidate", k, len(M_), round(float(jump), 2), flush=True)
+        if best is None or jump < best[0]:
+            best = (jump, F, same)
+    return best[1], best[2]
 
 
 AGES = (0.45, 0.75, 1.2, 1.8, 2.6, 3.8, 5.5, 8.0, 10.8, 13.7)
@@ -323,13 +344,12 @@ def _ages():
     best, rec = None, None
     for k in ks:                                   # a galaxy like ours: still forming stars, long traced
         q = life_records(H_, k)
-        n = sum(v is not None for v in q)
-        s = n - 4 * float(q[-1][1]["quiet"][0]) + 2 * float(q[-1][1]["arms"][0])
+        s = sum(v is not None for v in q)
         if best is None or s > best:
             best, rec = s, q
     w, h = W * 2 // 5, int(W * 2 // 5 * 0.8)
     tiles = []
-    width = 34.0
+    width = 44.0
     for t, q in zip(AGES, rec):
         if q is None:
             tiles.append(film.label(np.zeros((h, w, 3), np.uint8), [f"{t:g} billion years", "still below our mass limit"], size=20))
@@ -337,7 +357,7 @@ def _ages():
         z, r = q
         g = gv.pick(r, 0)
         # one true scale for all; the march is confined to the galaxy itself
-        img, tr, s = gv.render(g, w, h, incl=38, az=30, ss=1 if STEP < 1 else 2, steps=int(170 * STEP), width_kpc=width)
+        img, tr, s = gv.render(g, w, h, incl=42, az=30, ss=1 if STEP < 1 else 2, steps=int(120 * STEP), width_kpc=width)
         img = background(img, tr, 5, z, 0.3)
         u, _ = film.develop(img, key=0.9, pct=99.6 if g["re"] > 2 else 99.9)
         tiles.append(film.label(u, [f"{t:g} billion years   z = {z:.1f}", f"halo {g['Mh']:.1e}  stars {g['Ms']:.1e} Msun", f"{g['sfr']:.2g} Msun a year, {'settled disc' if g['settled'] > .7 else 'unsettled'}"],
@@ -347,7 +367,7 @@ def _ages():
 
 
 # --- the same sky as an infrared deep field ---------------------------------------------
-def cone(pattern="out/cone_*.npz"):
+def cone(pattern="out/cone_[0-9].npz"):
     import glob
     f = [np.load(p) for p in sorted(glob.glob(pattern))]
     return {k: np.concatenate([q[k] for q in f]) for k in f[0].files}
@@ -358,7 +378,7 @@ def cone_records(c):
     order = np.argsort(c["z"])
     c = {k: v[order] for k, v in c.items()}
     parts, flux = [], []
-    bands = ("f090w", "f115w", "f200w", "f444w")
+    bands = ("f090w", "f115w", "f200w", "f444w", "f606w")
     edges = np.unique(np.searchsorted(c["z"], np.expm1(np.arange(0.0, 2.8, 0.02))))
     edges = np.append(edges, len(c["z"]))
     for a, b in zip(edges[:-1], edges[1:]):
@@ -409,7 +429,7 @@ def _deep():
     noise = np.array([0.16, 0.11, 0.11]) * px / 0.08
     lin = img + rng.normal(size=img.shape) * noise
     # equal weights in f_nu, as such composites are made
-    u, _ = film.develop(np.maximum(lin * np.array([0.8, 1.0, 1.25]) + 0.10, 0), exposure=0.42, share=0.02, sat=1.35)
+    u, _ = film.develop(np.maximum(lin * np.array([0.8, 1.0, 1.25]) + 0.02, 0), exposure=0.30, share=0.02, sat=1.45)
     n = int((f[:, 2] > 5).sum())
     u = film.label(u, ["The same universe as an infrared deep field", f"130 x 73 arcsec along +x; red 4.4, green 2.0, blue 0.9-1.15 micron; {n} galaxies above 5 nJy at 2 micron",
                        f"most distant drawn: z = {c['z'].max():.1f}"], bar=(int(10 / px), "10 arcsec"))
@@ -417,13 +437,36 @@ def _deep():
     print(len(x), "objects", n, flush=True)
 
 
+def _eye():
+    """The same galaxies as seen from here: by eye, and by a camera whose bands
+    move with redshift. Dimming with distance is taken out in both rows."""
+    import galaxy_view as gv
+    zs = (0.2, 0.8, 1.6, 3.0, 5.0, 8.0)
+    w, h = W // 4, W // 4
+    top, bot = [], []
+    for z in zs:
+        Mh = 10 ** np.interp(z, [0, 2, 8], [12.0, 11.9, 11.1])
+        i, r = find(z, Mh, lambda r: np.log10(r["sfr"]) - 3 * r["quiet"] - abs(np.log10(r["auv"] / 0.8)))
+        a = {}
+        for sh in (0.0, z):
+            g = gv.pick(r, i)
+            g["shift"] = sh
+            a[sh], _, s = gv.render(g, w, h, incl=40, ss=1 if STEP < 1 else 2, steps=int(110 * STEP))
+        u0, ex = film.develop(a[0.0], key=0.75, pct=98.5)
+        # the eye keeps the exposure of the shifting camera: same surface light
+        u1, _ = film.develop(a[z], exposure=ex)
+        bot.append(film.label(u0, [f"z = {z:g}, camera shifted"], size=17, at=(14, 12)))
+        top.append(film.label(u1, [f"z = {z:g}, by eye", "" if z < 6 else "no light left in the visible"], size=20, at=(14, 12)))
+    film.save(f"{OUT}/eye_and_camera.png", np.vstack([np.hstack(top), np.hstack(bot)]))
+
+
 SCENES = {
-    "first": _first_wide, "firstnear": _first_near, "firstbang": lambda: _first_near(True), "bubble": _bubble, "quasar": _quasar, "ages": _ages, "deep": _deep,
-    "web0": lambda: _web(0, 10), "web1": lambda: _web(1, 10), "web3": lambda: _web(3, 10), "web6": lambda: _web(6, 10, 2.0), "web12": lambda: _web(12, 10, 4.0),
-    "clumpy": lambda: _close("clumpy_disc", 2.2, 6e11, lambda r: r["clumpy"] - 3 * abs(r["settled"] - 0.6) + 0.3 * np.log10(r["sfr"]), "Clumpy, gas-rich disc", incl=42),
-    "edge": lambda: _close("thick_disc", 1.8, 8e11, lambda r: r["clumpy"] + r["mu"] * 0.2 - 2 * r["quiet"], "Thick clumpy disc from the side", incl=84, az=50),
+    "first": _first_wide, "firstnear": _first_near, "firstbang": lambda: _first_near(True), "bubble": _bubble, "quasar": _quasar, "ages": _ages, "deep": _deep, "eye": _eye,
+    "web0": lambda: _web(0, 10), "web1": lambda: _web(1, 10), "web3": lambda: _web(3, 10), "web6": lambda: _web(6, 10, 2.0), "web12": lambda: _web(12, 10, 3.0),
+    "clumpy": lambda: _close("clumpy_disc", 2.2, 3e11, lambda r: r["clumpy"] - 3 * abs(r["settled"] - 0.6) + 0.5 * np.log10(r["re"]), "Clumpy, gas-rich disc", incl=42, key=1.0),
+    "edge": lambda: _close("thick_disc", 1.8, 2.2e11, lambda r: r["clumpy"] + 1.5 * np.log10(r["re"]) - 2 * r["quiet"], "Thick clumpy disc from the side", incl=86, az=50, key=0.9),
     "dusty": lambda: _close("dusty_giant", 2.6, 6e12, lambda r: np.log10(r["sfr"]) + 0.5 * np.log10(r["mu"]) - 4 * r["quiet"], "Dusty giant", incl=60),
-    "burst": lambda: _close("compact_starburst", 7, 2.5e11, lambda r: np.log10(r["sfr"]) - 3 * np.log10(r["re"]), "Compact starburst", incl=55, key=0.6, pct=98.5),
+    "burst": lambda: _close("compact_starburst", 7, 2.5e11, lambda r: np.log10(r["sfr"]) - 3 * np.log10(r["re"]), "Compact starburst", incl=50, key=0.8, pct=99.0, wide=19),
     "dwarf": lambda: _close("blue_dwarf", 5, 3e10, lambda r: np.log10(r["sfr"] / r["Ms"]) - abs(np.log10(r["re"] / 0.8)) * 2, "Faint blue dwarf", incl=60),
 }
 

@@ -75,7 +75,7 @@ def _fields(x, y, z, p, c, octv, seed, out):
         amp = min(1.0, R / (0.7 * Rd)) * np.exp(-((R / (4.2 * Rd)) ** 4))
         s = s + 0.25 * s * abs(s)
         arm = 1 + 0.30 * amp * s
-        armg = np.exp(1.9 * amp * (s - 0.6))
+        armg = np.exp(1.9 * amp * (1 - 0.8 * bury) * (s - 0.6))
     disc = np.exp(-np.sqrt(R2 + 0.01 * Rd * Rd) / Rd)
     if R > 3.6 * Rd:                       # discs end: a break, not a haze
         disc *= np.exp(-0.55 * (R / Rd - 3.6) - 0.3 * (R / Rd - 3.6) ** 2)
@@ -94,7 +94,7 @@ def _fields(x, y, z, p, c, octv, seed, out):
     hg = h * (0.35 + 0.45 * (1 - settled) + 1.7 * bury)          # deep columns bury the stars
     vg = np.exp(-0.5 * (z / hg) ** 2) / hg
     if vg * hg < 1e-4:
-        out[1] = out[2] = out[3] = 0.0
+        out[1] = out[2] = out[3] = out[4] = 0.0
         return
     k = 1.0 / (0.42 * Rd * (0.5 + 0.8 * clumpy))
     # shear winds the texture of rotating discs into feathers
@@ -107,14 +107,14 @@ def _fields(x, y, z, p, c, octv, seed, out):
     dg = np.exp(-R / (1.5 * Rd)) * vg * (1 - 0.8 * np.exp(-((R / (0.45 * Rd)) ** 2)) * (settled if bulge > 0.1 else 0.0))
     if R > 3.2 * Rd:
         dg *= np.exp(-0.8 * (R / Rd - 3.2) ** 2)
-    gas = dg * np.exp(sg * n - 0.5 * sg * sg) * (0.35 + 2.6 * r * r) * armg
+    gas = dg * np.exp(sg * n - 0.5 * sg * sg) * (0.35 + 0.5 * bury + 2.6 * r * r) * armg
     young = dg * np.exp(1.4 * (sg * n - 0.7 * sg * sg)) * armg**1.4 * (0.25 + 2.2 * r) * np.exp(-R / (3 * Rd))
     cl, ne, hole = 0.0, 0.0, 1.0
     for i in range(c.shape[0]):
         s = c[i, 3]
         # no clump is thicker than the layer it formed in
-        fl = max(1.0, s / (1.3 * h))
-        dx, dy, dz = x - c[i, 0], y - c[i, 1], (z - c[i, 2]) * fl
+        fl = max(1.0, s / (1.3 * h * (1 - 0.75 * bury)))
+        dx, dy, dz = x - c[i, 0], y - c[i, 1], (z - c[i, 2] * (1 - 0.85 * bury)) * fl
         d2 = (dx * dx + dy * dy + dz * dz) / (s * s)
         if d2 > 40:
             continue
@@ -125,7 +125,7 @@ def _fields(x, y, z, p, c, octv, seed, out):
         d = np.sqrt(d2)
         ne += b * 0.6 + c[i, 4] / (30.0 * s**3) * np.exp(-((d - 1.6 - 0.7 * c[i, 5]) / 0.75) ** 2) * (0.05 + 3.5 * r * r)
         hole *= 1 - 0.8 * (1 - 0.85 * bury) * np.exp(-0.5 * d2 / 1.6)
-        gas += 0.22 * c[i, 4] / (30.0 * s**3) * np.exp(-((d - 2.0 - 0.7 * c[i, 5]) / 0.8) ** 2) * (0.1 + 3.0 * r * r)
+        gas += (0.22 + 1.6 * bury * bury) * c[i, 4] / (30.0 * s**3) * np.exp(-((d - 2.0 - 0.7 * c[i, 5]) / 0.8) ** 2) * (0.1 + 3.0 * r * r)
     out[1] = young
     out[2] = ne
     out[3] = gas * hole
@@ -172,7 +172,7 @@ def _march(W, H, eye, right, up, fwd, tanh, p, c, seed, nrm, E, kap, steps, rmax
             if t1 <= t0:
                 continue
             L = t1 - t0
-            jit = (((px * 12.9898 + py * 78.233) % 1.0) * 43758.5453) % 1.0
+            jit = ((np.sin(px * 12.9898 + py * 78.233) * 43758.5453) % 1.0 + 1.0) % 1.0
             dt = L / steps
             T = np.ones(3)
             col = np.zeros(3)
@@ -191,7 +191,8 @@ def _march(W, H, eye, right, up, fwd, tanh, p, c, seed, nrm, E, kap, steps, rmax
                     # light of the smooth disc scattered once by the dust
                     em += 0.45 * ka * J0[a] * np.exp(-np.sqrt(x * x + y * y) / p[0])
                     tr = np.exp(-ka * dt)
-                    col[a] += T[a] * em * dt * (0.5 + 0.5 * tr)
+                    # exact for a uniform step: a thick one shows only its face
+                    col[a] += T[a] * em * ((1 - tr) / ka if ka * dt > 1e-4 else dt)
                     T[a] *= tr
                 if T[1] < 1e-3:
                     break
@@ -243,8 +244,10 @@ def setup(g):
     # A_V per gas column: 1.9e21 H/cm2 per mag at solar metals, He included
     col = 1.36 * 1.6726e-24 * 1.9e21 / 1.989e33 * (3.0857e21) ** 2     # Msun/kpc2 per mag
     logz = float(light.metals(g["Ms"], g["z"]))
-    kap = 0.4 * np.log(10) * Mgas / col * 10**logz * KRGB / KRGB[1]
-    av0 = kap[1] / (4 * np.pi * Rd * Rd)
+    # dust as strong as it is where that light was made
+    krgb = np.interp(RGB_LAM / (1 + float(g.get('shift', 0.0))), light.WAVE, light.K_EXT) / KRGB[1]
+    kap = 0.4 * np.log(10) * Mgas / col * 10**logz * krgb
+    av0 = 0.4 * np.log(10) * Mgas / col * 10**logz / (4 * np.pi * Rd * Rd)
     bury = av0 / (av0 + 25)
     p = np.array([Rd, g["thick"], g["settled"], arms, np.tan(np.radians(12 + 14 * h(71))), 0.5 * float(g["bar"]), bulge,
                   max(0.35 * Rd, 0.15), 0.55 + 0.4 * h(72), g["clumpy"], sg * (1 - 0.4 * bury), 2 * np.pi * h(73), bury], float)
@@ -264,11 +267,16 @@ def setup(g):
     birth = 10 ** (-0.4 * 0.6 * g["auv"] / np.interp(0.15, lam, light.K_EXT) * light.K_EXT)
     stars, neb, mid = stars * birth, neb * birth, mid * np.sqrt(birth)
     share = float(c[:, 4].sum())
-    E = np.stack([film.to_rgb(lam, old), film.to_rgb(lam, stars * 0.65 + mid) * (1 - share),
-                  film.to_rgb(lam, neb), film.to_rgb(lam, stars * 0.65 + mid) * share])
+    sh = float(g.get("shift", 0.0))                              # seen from afar without a shifting camera
+    rgb = lambda q: film.to_rgb(lam, q, sh)
+    if sh > 0:
+        import gas
+        old, stars, neb, mid = (q * gas.transmission(lam * (1 + sh), sh) for q in (old, stars, neb, mid))
+    E = np.stack([rgb(old), rgb(stars * 0.65 + mid) * (1 - share),
+                  rgb(neb), rgb(stars * 0.65 + mid) * share])
     tau0 = kap / (4 * np.pi * Rd * Rd)
     J0 = E.sum(0) / (4 * np.pi * Rd * Rd) * 0.25 / (1 + 1.5 * tau0)
-    return dict(p=p, c=c, seed=seed, nrm=nrm, E=E, kap=kap, J0=J0, Rd=Rd, stars=film.to_rgb(lam, stars) * 0.35, nuc=film.to_rgb(lam, nuc), g=g,
+    return dict(p=p, c=c, seed=seed, nrm=nrm, E=E, kap=kap, J0=J0, Rd=Rd, stars=rgb(stars) * 0.35, nuc=rgb(nuc), g=g,
                 gas=Mgas, logz=logz)
 
 
@@ -282,7 +290,9 @@ def clusters(s, n=900):
     k = np.minimum(np.searchsorted(cum / share, u / np.minimum(share * 1.5, 0.9)), len(c) - 1)
     inn = u < np.minimum(share * 1.5, 0.9)
     off = np.stack([ga.normal(ids, 81 + a) for a in range(3)], 1)
-    x = c[k, :3] + off * c[k, 3:4] * 0.8
+    b = s["p"][12]
+    flat = np.array([1, 1, 1 - 0.85 * b])                  # buried with their clump
+    x = c[k, :3] * flat + off * c[k, 3:4] * 0.8 * flat
     R = s["Rd"] * -np.log(ga.hash01(ids, 85) * ga.hash01(ids, 86)) * 0.75
     ph = 2 * np.pi * ga.hash01(ids, 87)
     if s["p"][3] > 0:                                   # sit on the arms
@@ -317,7 +327,7 @@ def render(g, W=1600, H=900, dist=None, incl=50, az=20, fov=26, steps=170, ss=1,
     px = ((d @ right) / zc / (tanh * W / H) + 1) * W / 2 - 0.5
     py = (1 - (d @ up) / zc / tanh) * H / 2 - 0.5
     area = (2 * zc * tanh / H) ** 2
-    ext = np.exp(-tau[:, None] * KRGB / KRGB[1])
+    ext = np.exp(-tau[:, None] * s["kap"] / s["kap"][1])
     light_ = np.concatenate([L[:, None] * s["stars"], s["nuc"][None]]) * ext / area[:, None]
     add_points(img, px, py, light_)
     return img, tr, dict(s, dist=dist, width=2 * dist * tanh * W / H, tau_nuc=float(tau[-1]))
