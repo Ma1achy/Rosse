@@ -101,7 +101,9 @@ export class Drawer {
       const d = this.r.dip, k0 = rest * smooth(0.25, 0.6, sl); let Z = b + h - (d ? X * d[0] + Y * d[1] : 0) + 2.2 * n2(x / 70, y / 70, 71); for (let l = 23, k = 0; k < 4 && l > fp * 2.5; l *= 0.37, k++) { const u = Z / l + 0.25 * n2(Z / l / 3.1, k * 3.7, 74), f = u - Math.floor(u), sh = 0.5 + 0.32 * n2(Math.floor(u) * 1.37, k + 0.5, 75), g = f < sh ? f * 0.35 / sh : 0.35 + (f - sh) * 0.65 / (1 - sh), c = smooth(0.3, 0.55, sh), e = k0 * l * (smooth(0.12, 0.88, f) * 0.75 + g * 0.25 - f) * (0.55 + 0.45 * c) * smooth(2.5, 5, l / fp); h += e; Z += e; }
     }
     if (rest > 0.05 && sl > 0.35 && fp < 4) { const k = rest * smooth(0.35, 0.9, sl) * Math.min(sl, 2.5) * smooth(-0.7, 1.0, n2(x / 47, y / 47, 78)); for (let l = 9, j = 0; j < 4 && l > fp * 2; j++, l *= 0.4) h += k * l * 0.22 * (this.block(x / l, y / l, 81 + j) - 0.5) * smooth(2, 4, l / fp); }
-    this.crack = 0; const ii = this.iceAt; if (ii >= 0 && this.bil(this.cv[ii]!, X, Y) > 0.4) { if (fp < 5) { const c = this.cracks(x, y, fp); if (c > 0) { h -= c; this.crack = c; this.occ *= Math.exp(-c / 9); st *= 0.3; } } if (fp < 8) h += 0.7 * this.streak(x, y, 60, 5, 640) * w[ii]! * smooth(8, 3, fp); }
+    this.crack = 0; const ii = this.iceAt; if (ii >= 0 && this.bil(this.cv[ii]!, X, Y) > 0.4) { if (fp < 5) { const c = this.cracks(x, y, fp); if (c > 0) { h -= c; this.crack = c; this.occ *= Math.exp(-c / 9); st *= 0.3; } } if (fp < 8) h += 0.7 * this.streak(x, y, 60, 5, 640) * w[ii]! * smooth(8, 3, fp);
+      if (fp < 0.6) { // melting ice close by: sharp hummocks, melt runnels down the flow, stones let down onto it
+        const k = w[ii]! * smooth(0.6, 0.25, fp), a = n2(x / 3.1, y / 3.1, 645), b = n2(x / 0.9, y / 0.9, 646), rn = this.streak(x, y, 34, 2.6, 647), run = smooth(0.16, 0.02, Math.abs(rn)); h += k * (0.42 * (0.7 - Math.abs(a) * 1.5) + 0.13 * (0.6 - Math.abs(b) * 1.3) - 0.55 * run); this.crack = Math.max(this.crack, k * run * 3.2); st = Math.max(st, 0.10 * k * smooth(0.1, 1.0, n2(x / 13, y / 13, 648))); } }
     if (st > 0.02) h += this.stones(x, y, fp, st * this.k.stones);
     this.dense = tr > 0.03; if (tr > 0.03) { const t = this.trees(x, y, fp, sp, H, tr); if (t > h) { h = t; } }
     return b + h;
@@ -178,6 +180,7 @@ export class Drawer {
     if (w[15]! > 0.004) { if (this.r.beds) { this.bedColour(x, y, z, this.bd); const f = (1 + 0.12 * spot(3, 31) + 0.1 * spot(0.4, 32)) * (steep > 1.3 && fp < 12 ? 1 - 0.32 * smooth(0.2, 1.1, n2(x / 5, y / 5, 33) + 0.5 * n2(x / 1.7, y / 1.7, 34)) : 1); for (let k = 0; k < 3; k++) c[k]! += w[15]! * this.bd[k]! * f; } else add(this.k.rock, w[15]!, 190); }
     const ii = this.iceAt; if (ii >= 0 && w[ii]! > 0.05) { // old ice: dirt in streaks along the flow, blue where it is fresh and deep
       const g = fp < 30 ? 0.6 * this.streak(x, y, 260, 16, 641) + 0.4 * this.streak(x, y, 90, 5, 642) * smooth(9, 4, fp) : 0.6 * this.streak(x, y, 420, 45, 643), f = w[ii]! * 0.42 * smooth(-0.3, 1.3, g); for (let k = 0; k < 3; k++) c[k] = c[k]! * (1 - f) + f * DIRT[k]!; }
+    if (ii >= 0 && this.stone && w[ii]! > 0.3) { const m = this.k.cover.debris, f = 0.8 + 0.7 * tone; for (let k = 0; k < 3; k++) c[k] = m.a[k]! * f; }
     if (this.crack > 0.4) { const f = 1 - Math.exp(-this.crack / 5); for (let k = 0; k < 3; k++) c[k] = mix(c[k]!, BLUE[k]!, f); }
     if (this.wall) { const f = clamp(1 - 0.42 * this.wall + 0.10 * n2((x + y) / 14, z / 60, 660), 0.45, 1.3); for (let k = 0; k < 3; k++) c[k] = c[k]! * f; }
     if (wet > 0) for (let k = 0; k < 3; k++) c[k] = c[k]! * mix(1, 0.32 + 0.35 * c[k]!, wet); void steep; return c;
