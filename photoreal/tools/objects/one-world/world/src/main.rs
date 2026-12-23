@@ -1,7 +1,7 @@
 //! One world: planet-air's light, planet-clouds' weather, the pages of the land and the samples of the sea, joined in one march.
 //! world draw SHOT [key=value ...]   world film SHOT FRAMES OUTDIR [only=a-b]   world wind SHOT OUT   world probe SHOT
 #![allow(dead_code)]
-#[path = "../../../planet-clouds/src/m.rs"] mod m; #[path = "../../../planet-clouds/src/gcm.rs"] mod gcm; #[path = "../../../planet-clouds/src/noise.rs"] mod noise; #[path = "../../../planet-clouds/src/weather.rs"] mod weather; #[path = "../../../planet-clouds/src/clouds.rs"] mod clouds;
+#[path = "../../../planet-clouds/src/m.rs"] mod m; #[path = "../../../planet-clouds/src/gcm.rs"] mod gcm; #[path = "../../../planet-clouds/src/noise.rs"] mod noise; #[path = "../../../planet-clouds/src/weather.rs"] mod weather; #[path = "../../../planet-clouds/src/cyclone.rs"] mod cyclone; #[path = "../../../planet-clouds/src/clouds.rs"] mod clouds;
 #[path = "../../../planet-air/src/air.rs"] mod air; mod ground; mod march; mod paint; mod join; mod record; #[cfg(test)] mod tests;
 pub fn writef(p: &str, d: &[f32]) { let b: Vec<u8> = d.iter().flat_map(|x| x.to_le_bytes()).collect(); let t = format!("{p}.tmp"); std::fs::write(&t, b).unwrap(); std::fs::rename(t, p).unwrap() }
 fn main() {

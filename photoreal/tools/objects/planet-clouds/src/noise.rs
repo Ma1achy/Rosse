@@ -33,6 +33,12 @@ pub fn worley(p: [f64; 3], s: u32) -> (f32, f32, u32) {
     for dz in -1..=1 { for dy in -1..=1 { for dx in -1..=1 { let h = hash(i + dx, j + dy, k + dz, s); let u = dx as f32 + (h & 1023) as f32 / 1023.0 - x; let v = dy as f32 + ((h >> 10) & 1023) as f32 / 1023.0 - y; let w = dz as f32 + ((h >> 20) & 1023) as f32 / 1023.0 - z; let d = u * u + v * v + w * w; if d < a { b = a; a = d; id = h } else if d < b { b = d } } } }
     (a.sqrt(), b.sqrt(), id)
 }
+/// Distances to the three nearest scattered points (cell units).
+pub fn worley3(p: [f64; 3], s: u32) -> (f32, f32, f32) {
+    let f = [p[0].floor(), p[1].floor(), p[2].floor()]; let (i, j, k) = (f[0] as i32, f[1] as i32, f[2] as i32); let (x, y, z) = ((p[0] - f[0]) as f32, (p[1] - f[1]) as f32, (p[2] - f[2]) as f32); let mut b = [9f32; 3];
+    for dz in -1..=1 { for dy in -1..=1 { for dx in -1..=1 { let h = hash(i + dx, j + dy, k + dz, s); let u = dx as f32 + (h & 1023) as f32 / 1023.0 - x; let v = dy as f32 + ((h >> 10) & 1023) as f32 / 1023.0 - y; let w = dz as f32 + ((h >> 20) & 1023) as f32 / 1023.0 - z; let d = u * u + v * v + w * w; if d < b[0] { b = [d, b[0], b[1]] } else if d < b[1] { b = [b[0], d, b[1]] } else if d < b[2] { b[2] = d } } } }
+    (b[0].sqrt(), b[1].sqrt(), b[2].sqrt())
+}
 /// Standard normal cumulative (logistic fit, error under 0.01) and its inverse.
 #[inline] pub fn cdf(x: f32) -> f32 { 1.0 / (1.0 + (-1.5976 * x - 0.07056 * x * x * x).exp()) }
 pub fn quantile(p: f32) -> f32 { let p = p.clamp(0.001, 0.999); let (q, s) = if p < 0.5 { (p, -1.0) } else { (1.0 - p, 1.0) }; let t = (-2.0 * q.ln()).sqrt(); s * (t - (2.30753 + 0.27061 * t) / (1.0 + 0.99229 * t + 0.04481 * t * t)) }

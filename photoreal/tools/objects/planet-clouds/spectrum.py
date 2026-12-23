@@ -6,7 +6,7 @@ from scipy.ndimage import gaussian_filter as G
 Image.MAX_IMAGE_PIXELS = None
 def load(a):
     if '.f32' in a:
-        p, w = a.split(':'); m = np.fromfile(p, 'f4').reshape(-1, int(w), 16); t = sum(m[..., k + 2] * (m[..., k + 1] - m[..., k]) for k in (0, 3, 6, 12)); return (t / (t + 7.7)).astype(float)
+        p, w = a.split(':'); m = np.fromfile(p, 'f4').reshape(-1, int(w), 23); t = sum(m[..., k + 2] * (m[..., k + 1] - m[..., k]) for k in (0, 3, 6, 12)); return (t / (t + 7.7)).astype(float)
     return np.asarray(Image.open(a).convert('L')).astype(float) / 255
 for a in sys.argv[1:]:
     A = load(a); H, W = A.shape; km = 40030 / W; print(a, A.shape)
