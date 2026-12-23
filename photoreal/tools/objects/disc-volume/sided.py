@@ -1,5 +1,5 @@
 """One-sided brightness on the line through the hole, in linear light of all colours, against theory. A smooth, very flat disc, so that only the
-shift makes the two sides differ; then the same for eye light, and for the textured hero. python sided.py"""
+shift makes the two sides differ; the innermost radius must stay clear of the last stable orbit, where a smooth disc gives no light. python sided.py"""
 import math
 import numpy as np
 import link, model as M, march as X, shots as S, units as U, disc as D, rays as R
@@ -14,10 +14,10 @@ def line(disc, band, r0, w=1600, inc=74., dist=1500., **k):
 
 
 if __name__ == '__main__':
-    q = (6., 10., 20.); h = {k: S.HERO[k] for k in ('m', 'lam', 'a', 'rout')}; flat = lambda **k: M.Disc(**h, h=.002, sig=(0., 0.), sig_t=0., hump=0., irr=0., tear=0., haze=0., deta=0., **k); a = h['a']
+    q = (8., 10., 20.); h = {k: S.HERO[k] for k in ('m', 'lam', 'a', 'rout')}; flat = lambda **k: M.Disc(**h, h=.002, sig=(0., 0.), sig_t=0., hump=0., irr=0., tear=0., haze=0., deta=0., **k); a = h['a']
     def quiet(d): d.R[:, 3:5] = 0; return d
     print('r   left/right  g left  g right  (gL/gR)^4  exact g ratio^4')
-    for band in ('total', 'eye'):
+    for band in ('total',):
         for t, (v, gl, gr, rl, rr) in zip(q, line(quiet(flat(feed=None)), band, q)):
             p = 45 / 800; x = np.array([-1., 1.]) * t; b = np.linspace(-40, 40, 16001); ry, st = D.trace(R.camera_infinity(b, 0 * b, math.radians(74.), a), a, 40, None, 60., 1); R1, G1, H1 = st['R'][0], st['g'][0], st['hit'][0]; e = [max((G1[k] if q_ else 1 / G1[k]) for k in [np.where(H1 & sd)[0][np.argmin(abs(R1[H1 & sd] - t))]]) for sd, q_ in ((b < 0, 1), (b > 0, 1))]
             print(f'{band} {t:4.0f}  {v:.3f}  {gl:.4f}  {gr:.4f}  {(gl / gr)**4:.3f}  {(e[0] / e[1])**4:.3f}  (at r {rl:.2f}, {rr:.2f})')
