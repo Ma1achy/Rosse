@@ -5,15 +5,17 @@
  *
  * Mottling: stars of 100 Myr to 1 Gyr were born in gas as patchy as today's, and their nests have
  * since spread along the disc's shear, so their light keeps the gas's long patches at less contrast. A spread of
- * .36 in ln is assumed for them and .07 for the old stars (which answer to the clouds' pull only).
+ * .30 in ln is assumed for them and .07 for the old stars (which answer to the clouds' pull only).
  */
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
 import { armState } from './gas/arm-state';
 import { discStructure, structureAt } from './gas/disc-structure';
 
-export const MOTTLE = { old: .07, middle: .36 } as const;
+export const MOTTLE = { old: .07, middle: .3 } as const;
 /** Strain of the mottling over the gas's: star clouds are rounder than lanes. Assumed. */
-export const MOTTLE_TWIST = .6;
+export const MOTTLE_TWIST = .35;
+/** Star clouds are this much smaller than the gas's patches: single complexes, not whole spurs. Assumed. */
+export const MOTTLE_FINE = 1.8;
 /** Where in the noise the older births lie: another place of the same law. */
 export const MOTTLE_OFFSET = [23.7, 41.3] as const;
 const K = 1.5, MEAN = .367425;
@@ -40,7 +42,7 @@ function reader(ctx: GalaxyStructureContext, pattern: Float32Array) {
       ridge = Math.max(ridge, g * Math.exp(K * (Math.cos(2 * Math.PI * e) - 1)) * smooth(a, a + 1, arms));
     }
     const v = Math.min(Math.max(64 * r - .5, 0), 254.999), p = Math.floor(v), h = v - p, at = 20 + 12 * p + 10;
-    const live = Math.min(1, arms) * smooth(.7 * start, start + .22, r), { log } = structureAt(s, Math.max(r * k, .05), angle, cell);
+    const live = Math.min(1, arms) * smooth(.7 * start, start + .22, r), { log } = structureAt(s, MOTTLE_FINE * Math.max(r * k, .05), angle, MOTTLE_FINE * cell);
     return [MOTTLE.old, MOTTLE.middle].map((spread, c) => {
       const depth = pattern[at + c]! + h * (pattern[at + 12 + c]! - pattern[at + c]!), sigma = spread * smooth(.15, .6, r);
       return Math.max(.1, 1 + (ridge / MEAN - 1) * depth * live) * Math.exp(sigma * log - .5 * sigma * sigma);

@@ -202,7 +202,7 @@ def spheroid(P, barmap, x, y, z, voxel, dz):
 
 
 @njit(parallel=True, fastmath=True)
-def march(P, barmap, hyd, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, loss, layers, smap, half, skirt, box, cam, w, h, pix, incl, dust, sheets, hii, dig):
+def march(P, barmap, hyd, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, loss, layers, smap, half, skirt, box, cam, w, h, pix, incl, dust, sheets, hii, dig, cube, deepest):
     img = np.zeros((8, h, w)); front = np.zeros((h, w)); total = np.zeros((h, w))
     ex, ey, ed = cam[0], cam[1], cam[2]
     r0, ln = gp[0], gp[1]; hthin = max(.01, P[11]); cosi = abs(ed[2]); reach = 5.2
@@ -217,7 +217,7 @@ def march(P, barmap, hyd, light, kext, gp, gmap, gaux, field, octv, lut, turn, s
             half2 = reach * reach - (px * px + py * py + pz * pz - b * b)
             if half2 <= 0: continue
             t, end = -b - math.sqrt(half2), -b + math.sqrt(half2)
-            tau, passed = 0., False
+            tau, passed = 0., False; bi = 0; s0 = b
             deep = np.zeros(3)
             jitter = rng / 0x7fffffff
             while t < end:
@@ -279,26 +279,30 @@ def march(P, barmap, hyd, light, kext, gp, gmap, gaux, field, octv, lut, turn, s
                     deep[c] += e
                 if not passed and (pz + (t + step) * ed[2]) * zq <= 0: front[j, i] = tau + .5 * dt; passed = True
                 tau += dt; t += step
+                while bi < cube.shape[2] and (bi / (cube.shape[2] - 1) * 2 - 1) * deepest <= s0 + t: cube[j, i, bi] = tau; bi += 1
                 if min(deep[0], min(deep[1], deep[2])) > 7: break
             total[j, i] = tau
+            while bi < cube.shape[2]: cube[j, i, bi] = tau; bi += 1
             if not passed: front[j, i] = tau
     return img, front, total
 
 
 @njit(parallel=True, fastmath=True)
-def lay_blobs(rows, flux, w, h, front, total, kext):
-    """Gaussians (x, y, sigma px, share of the dust in front 0..1) added at the picture's resolution."""
+def lay_blobs(rows, flux, w, h, front, total, kext, cube=np.zeros((1, 1, 0), np.float32)):
+    """Gaussians (x, y, sigma px, share of the dust in front 0..1) added at the picture's resolution. With `cube`, the dust in front is read at the row's own depth (-1..1)."""
+    deep = cube.shape[2] > 0
     bands = np.zeros((3, h, w))
     for c in prange(3):
         for n in range(rows.shape[0]):
             x, y, s, side = rows[n, 0], rows[n, 1], max(rows[n, 2], .45), rows[n, 3]
             if x < -3 * s or y < -3 * s or x > w + 3 * s or y > h + 3 * s or flux[n, c] <= 0: continue
             reach = 3.2 * s; i0, i1 = max(0, int(x - reach)), min(w - 1, int(x + reach)); j0, j1 = max(0, int(y - reach)), min(h - 1, int(y + reach))
-            norm = flux[n, c] / (6.283185 * s * s)
+            norm = flux[n, c] / (6.283185 * s * s); k = 0; f = 0.
+            if deep: f = min(max((side + 1) / 2, 0.), .9999) * (cube.shape[2] - 1); k = int(f); f -= k
             for j in range(j0, j1 + 1):
                 for i in range(i0, i1 + 1):
                     q = ((i + .5 - x) ** 2 + (j + .5 - y) ** 2) / (s * s)
-                    if q < 10.3: bands[c, j, i] += norm * math.exp(-.5 * q) * math.exp(-kext[c] * (front[j, i] + side * (total[j, i] - front[j, i])))
+                    if q < 10.3: bands[c, j, i] += norm * math.exp(-.5 * q) * math.exp(-kext[c] * (cube[j, i, k] + f * (cube[j, i, k + 1] - cube[j, i, k]) if deep else front[j, i] + side * (total[j, i] - front[j, i])))
     return bands
 
 
@@ -326,23 +330,27 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
     empty = np.zeros((2, 2, 4))
     gp = g.get('gasParams') if gas else np.zeros(1000)
     region = g.get('regions'); rl = g.get('regionLight')[:, at] if len(region) else np.zeros((0, 2, 3))
+    # Near edge-on the dust in front of a star depends on its depth: 96 readings along each ray.
+    steep = incl > 72; cube = np.zeros((h, w, 96 if steep else 0), np.float32)
     img, front, total = march(P, g.get('bar').copy(), g.get('hydrogen') if gas else np.zeros(64), light, kext, gp, g.get('gasMap') if gas else empty, g.get('gasAux') if gas else empty,
         g.get('field') if gas else np.zeros(32), g.get('octaves') if gas else np.zeros((16, 13)), g.get('lut') if gas else np.zeros((5, 64, 64)),
         g.get('shear') if gas else np.zeros(16), M.get('shearMax', 1.), M.get('calm', 0.), M.get('calmLoss', 0.),
-        g.get('layers'), smap, M['discHalf'], skirt[:, :, None], box, cam, w, h, pix, incl, dust and gas, M.get('sheets', 0), np.zeros(3), 0.)
+        g.get('layers'), smap, M['discHalf'], skirt[:, :, None], box, cam, w, h, pix, incl, dust and gas, M.get('sheets', 0), np.zeros(3), 0., cube, box)
     img[:6] *= pix**2
     def project(p, s):
-        side = np.where(p[:, 2] * -cam[2][2] > 0, .15, .85)
+        side = p @ cam[2] / box if steep else np.where(p[:, 2] * -cam[2][2] > 0, .15, .85)
         return np.column_stack([w / 2 + p @ cam[0] / pix, h / 2 - p @ cam[1] / pix, s / pix, side])
     knots = young[young[:, 3] > 0]; kp = np.column_stack([knots[:, 0], knots[:, 1], g.get('youngZ')[young[:, 3] > 0]])
-    img[3:6] += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext)
+    img[3:6] += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext, cube)
+    if g.has('globulars') and len(g.get('globulars')):
+        gc = g.get('globulars'); img[:3] += lay_blobs(project(gc, np.full(len(gc), .45 * pix)), g.get('globularLight')[:, at], w, h, front, total, kext, cube)
     line = np.zeros((h, w))
     if len(region):
         at3 = project(region[:, :3], np.cbrt(np.prod(region[:, 3:6], 1)))
-        img[:3] += lay_blobs(at3, rl.sum(1), w, h, front, total, kext)
+        img[:3] += lay_blobs(at3, rl.sum(1), w, h, front, total, kext, cube)
         n = list(M['bands']).index('line') if 'line' in M['bands'] else None
         # The line alone through F658N, as after taking the continuum off.
-        if n is not None: line = lay_blobs(at3, g.get('regionLight')[:, n, 1], w, h, front, total, np.array(M['kExt']['line']))[0]
+        if n is not None: line = lay_blobs(at3, g.get('regionLight')[:, n, 1], w, h, front, total, np.array(M['kExt']['line']), cube)[0]
     # Old and young stars apart: their light comes from very different numbers of stars (develop.py grain).
     return np.concatenate([img[:6], line[None], img[6:]]), total
 

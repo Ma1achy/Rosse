@@ -126,7 +126,9 @@ export const ARM_SHARE = .7;
  * 60 pc (1 sigma), whole from the nuclear ring to where the bar's end joins the arms' own lanes. Assumed; gas simulations of bars put a thin shock there
  * and empty the rest of the bar (Athanassoula 1992 MNRAS 259 345).
  */
-const BAR_LANE = { share: .65, width: .06 } as const;
+const BAR_LANE = { share: .6, width: .06 } as const;
+/** Past .7 of the bar the lane turns back round its end to the arm that feeds it: angle (rad) at 1.1 of the bar. Assumed. */
+const BAR_TURN = .6;
 interface Lane { r: number[]; theta: number[] }
 const lanesOf = new WeakMap<BarFlow, Lane>();
 function barCourse(flow: BarFlow, nuclear: number): Lane {
@@ -176,8 +178,8 @@ export function barFront(ctx: GalaxyStructureContext, flow: BarFlow | null, scen
     // The width is across the lane; the ring crosses it at a slant. Lanes thicken outwards, where the gas joins them.
     const thick = BAR_LANE.width * (.7 + .9 * u) * patchGain(BAR_WIDTH_SIGMA, rough(100), 1);
     const wander = 1.3 * BAR_LANE.width * rough(110) / at;
-    return { centre: ctx.barAngleRad + side * Math.PI + barSense(ctx) * (angle + wander), width: Math.min(.5 * at, thick * Math.hypot(1, at * slope)),
-      front: .5 * BAR_LANE.share * ctx.wBar * Math.min(1.8, patchGain(BAR_LANE_SIGMA, rough(120), 1)) * smoothstep01(r[0]!, 1.1 * r[0]!, at) * (1 - smoothstep01(.8, 1.1, u)) };
+    return { centre: ctx.barAngleRad + side * Math.PI + barSense(ctx) * (angle + wander - BAR_TURN * smoothstep01(.7, 1.1, u) ** 1.5), width: Math.min(.5 * at, thick * Math.hypot(1, at * slope)),
+      front: .5 * BAR_LANE.share * ctx.wBar * Math.min(1.8, patchGain(BAR_LANE_SIGMA, rough(120), 1)) * smoothstep01(r[0]!, 1.1 * r[0]!, at) * (1 - .5 * smoothstep01(.4, .9, u)) * (1 - smoothstep01(.8, 1.1, u)) };
   }) as [BarCrossing, BarCrossing];
 }
 

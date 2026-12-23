@@ -188,6 +188,8 @@ export interface GalaxyStructureContext {
   young?: Float32Array;
   /** log10 age (yr) of each of its rows. */
   youngStars?: Float32Array;
+  /** The young groups whole; `young` has the brightest in parts. */
+  youngWhole?: Float32Array;
   /** The groups young enough to light their gas (physics/young-stars.ts). */
   births?: { x: number; y: number; z: number; ageMyr: number; mass: number; id: number }[];
   /** Disc light by radius and age (physics/stellar-ages.ts), kept by the generator. */

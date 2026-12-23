@@ -46,7 +46,7 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
   let at = 0;
   const put = (name: string, a: ArrayLike<number>, shape: number[]) => { const f = Float32Array.from(a); arrays[name] = { at, shape }; parts.push(f); at += f.length; };
   const luts = Object.fromEntries(Object.entries(BAND_SETS).map(([k, bandIds]) => [k, compileBandLut({ ...base.obs, distanceMpc: 20, redshiftZ: 0, surveyPreset: 'custom_bands', bandIds, presentMode: 2 } as ObsState)]));
-  const words = new Uint32Array(cat.splats.buffer, cat.splats.byteOffset, cat.splats.length), light: Record<string, number[][]> = {}, regions: number[] = [], places: number[] = [];
+  const words = new Uint32Array(cat.splats.buffer, cat.splats.byteOffset, cat.splats.length), light: Record<string, number[][]> = {}, regions: number[] = [], places: number[] = [], globulars: number[] = [], globularLight: number[] = [];
   for (const k in luts) light[k] = Array.from({ length: 8 }, () => [0, 0, 0]);
   let nRegions = 0;
   for (let i = 0; i < cat.count; i++) {
@@ -62,12 +62,19 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
       nRegions++;
       continue;
     }
+    if (kind === VolumeKind.CLUSTER && part === SplatComponent.HALO) {
+      // Globular clusters: 3 pc across, so points at any distance here.
+      for (let k = 0; k < 3; k++) globulars.push(cat.splats[o + k]!);
+      for (const k in luts) globularLight.push(...flux(luts[k]!.lut, l, age, z)[0]!);
+      continue;
+    }
     const pop = youngClass(part === SplatComponent.CLUMP && kind === VolumeKind.CLUSTER ? 5 : kind !== VolumeKind.STELLAR ? 8
       : part === SplatComponent.BULGE ? 0 : part === SplatComponent.HALO ? 1 : part === SplatComponent.BAR ? 2 : part === SplatComponent.DISC ? (id % 5 === 0 ? 4 : 3) : 8, id, age);
     if (pop > 7) continue;
     for (const k in luts) flux(luts[k]!.lut, l, age, z)[0]!.forEach((v, c) => { light[k]![pop]![c]! += v; });
   }
   put('regions', places, [nRegions, 10]); put('regionLight', regions, [nRegions, Object.keys(luts).length, 2, 3]);
+  put('globulars', globulars, [globulars.length / 3, 3]); put('globularLight', globularLight, [globulars.length / 3, Object.keys(luts).length, 3]);
   const meta: Record<string, unknown> = {};
   const box = 8, pattern = stellarPattern(ctx, box);
   put('bar', Float32Array.from({ length: 256 * 256 }, (_, i) => barShape((i % 256) / 255, Math.floor(i / 256) / 255, params.barWidth ?? BAR_Q)), [256, 256]);
@@ -90,5 +97,5 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
   writeFileSync(join(out, job.id + '.bin'), Buffer.concat(parts.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength))));
   writeFileSync(join(out, job.id + '.json'), JSON.stringify({ job, params, kpcPerUnit: ctx.units.kpcPerUnit, winding: ctx.winding, box, distanceMpc: 20, ...meta,
     bands: BAND_SETS, kExt: Object.fromEntries(Object.entries(luts).map(([k, l]) => [k, l.kExt])), light, arrays }));
-  console.log(job.id, cat.count, 'rows', nRegions, 'regions', young.length / 5, 'groups', ((Date.now() - t0) / 1000).toFixed(1), 's');
+  console.log(job.id, cat.count, 'rows', nRegions, 'regions', young.length / 5, 'groups', globulars.length / 3, 'globulars', ((Date.now() - t0) / 1000).toFixed(1), 's');
 }

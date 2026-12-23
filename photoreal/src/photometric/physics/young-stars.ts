@@ -68,13 +68,16 @@ export const GROUP_LIGHT = (() => {
   return out;
 })();
 
+/** First id of the groups' members (subsystems/near-groups.ts). */
+export const GROUP_ID = 60000;
+
 /** A group young enough to light its gas: place (scene units), age (Myr), mass formed (Msun, relative), and its own number. */
 export interface Birth { x: number; y: number; z: number; ageMyr: number; mass: number; id: number }
 /** Oldest group listed in `births`, Myr. */
 export const BIRTH_LIFE = 8;
 
-/** `rows`: x, y, sigma (scene units) and the shares of the knots' and of the skirt's light (each adds to 1); `stars`: log10 yr and height (scene units) of each row. */
-export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; stars: Float32Array; births: Birth[] } | undefined {
+/** `parts`: the rows for a light map, the brightest groups in pieces; `rows`: whole groups, x, y, sigma (scene units) and the shares of the knots' and of the skirt's light (each adds to 1); `stars`: log10 yr and height (scene units) of each part, the first of them the rows'. */
+export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; parts: Float32Array; stars: Float32Array; births: Birth[] } | undefined {
   const gas = ctx.gas;
   if (!gas?.tables) return undefined;
   const seed = ctx.params.seed >>> 0, k = gas.kpcPerUnit;
@@ -98,6 +101,9 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
         sum += w;
         if (random(seed, id, 50 + p) * sum <= w) site = { r: s.r, phi: s.phi };
       }
+      // Thin gas has no great complexes: the largest cloud goes with the column (assumed linear).
+      const column = gas.sigma('H2', site.r, site.phi) / FULL_COLUMN;
+      while (nest > 3 && nest / COMPLEX > 2 * column) nest /= 3;
       // Few rich complexes, many poor ones.
       wealth = Math.exp(.7 * normal(id, 60)) * Math.min(1, gas.sigma('H2', site.r, site.phi) / POOR_COLUMN);
     }
@@ -133,13 +139,14 @@ export function youngGroups(ctx: GalaxyStructureContext): { rows: Float32Array; 
       if (age < BIRTH_LIFE && l > 0) births.push({ x, y, z: stars.at(-1)!, ageMyr: age, mass: mass * rich * birthFactor(ctx, r0, x, y), id: i });
     }
   }
-  split(rows, stars, seed);
   for (let i = 0; i < rows.length; i += 5) { rows[i + 3]! /= total[0]! || 1; rows[i + 4]! /= total[1]! || 1; }
-  return { rows: Float32Array.from(rows), stars: Float32Array.from(stars), births };
+  const whole = Float32Array.from(rows);
+  split(rows, stars, seed, k);
+  return { rows: whole, parts: Float32Array.from(rows), stars: Float32Array.from(stars), births };
 }
 
-/** Replace the brightest rows by parts that add up to them. */
-function split(rows: number[], stars: number[], seed: number) {
+/** Replace the brightest rows by parts that add up to them, at the places of their brightest members (subsystems/near-groups.ts), so a knot has the same clumps from near and far. */
+function split(rows: number[], stars: number[], seed: number, kpc: number) {
   const n = rows.length / 5, order = Array.from({ length: n }, (_, i) => i).sort((a, b) => rows[5 * b + 3]! + rows[5 * b + 4]! - rows[5 * a + 3]! - rows[5 * a + 4]!);
   const at: [number, number, number] = [0, 0, 0];
   for (const i of order.slice(0, SPLIT)) {
@@ -147,7 +154,7 @@ function split(rows: number[], stars: number[], seed: number) {
     const w = Array.from({ length: PARTS }, (_, j) => 10 ** (1.3 * random(seed, 9e6 + i, 70 + j))), sum = w.reduce((a, b) => a + b, 0);
     for (let j = 0; j < PARTS; j++) {
       // Shares of the scatter fall by .379 a level, so .42 of sigma is what one part keeps.
-      memberPlace(seed, 9e6 + i, j, 1e9, 1, at);
+      memberPlace(seed, GROUP_ID + i, j, sigma * 1000 * kpc, 10 ** (age - 6), at);
       const o = j ? rows.length : 5 * i, q = j ? stars.length : 2 * i;
       [x + sigma * at[0], y + sigma * at[1], sigma * (.16 + .4 * random(seed, 9e6 + i, 90 + j)), knot * w[j]! / sum, skirt * w[j]! / sum].forEach((v, c) => { rows[o + c] = v; });
       stars[q] = age; stars[q + 1] = z;

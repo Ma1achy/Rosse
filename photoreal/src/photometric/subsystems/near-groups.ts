@@ -21,7 +21,7 @@ import { memberPlace } from '../physics/member-place';
 export { memberPlace };
 import { ownedByCatalogue } from '../scene/solar-neighbourhood';
 import { NEAR_ROWS } from '../stellar-volume';
-import { GROUP_LIGHT, GROUP_MAX, GROUP_MIN } from '../physics/young-stars';
+import { GROUP_ID, GROUP_LIGHT, GROUP_MAX, GROUP_MIN } from '../physics/young-stars';
 import { historyOf, KNOT_LIFE, lightPerFormed, youngPlace, YOUNG_LIFE } from '../physics/galaxy-model';
 import { RADIATIVE_SPLAT_3D_FLOATS as STRIDE, SplatArchetype, SplatComponent, Word } from '../types';
 import { clusterLuminosityFunction, memberRankStep } from './cluster-frame';
@@ -123,9 +123,9 @@ export const pictureLimit = (pixel: number, detected: number) => Math.min(LIMIT 
 
 export function nearInput(ctx?: GalaxyStructureContext, splats?: Float32Array, count = 0): NearInput | undefined {
   const t = ctx?.gas?.tables;
-  if (!ctx?.young || !ctx.youngStars || !t || ctx.params.scaffoldOnly) return undefined;
+  if (!ctx?.youngWhole || !ctx.youngStars || !t || ctx.params.scaffoldOnly) return undefined;
   const rate = t.mH2 / t.depletion / 1e6, { births } = historyOf(ctx.params);
-  return { rows: ctx.young, stars: ctx.youngStars, light: [rate * births[0] * GROUP_LIGHT[0], rate * births[1] * GROUP_LIGHT[1]],
+  return { rows: ctx.youngWhole, stars: ctx.youngStars, light: [rate * births[0] * GROUP_LIGHT[0], rate * births[1] * GROUP_LIGHT[1]],
     seed: ctx.params.seed, kpcPerUnit: ctx.gas!.kpcPerUnit, reach: REACH / ctx.gas!.kpcPerUnit, real: !!ctx.params.solarNeighbourhood,
     field: splats && fieldInput(ctx, splats, count) };
 }
@@ -195,7 +195,7 @@ export class NearStars {
 
   /** Draw the group's next star. Ranks run from the brightest down. */
   private next(g: Group) {
-    const seed = this.n.seed, id = 60000 + g.id, j = g.stars;
+    const seed = this.n.seed, id = GROUP_ID + g.id, j = g.stars;
     g.t += memberRankStep(seed, id, j);
     const raw = Math.min(g.lf.luminosity(g.t), g.left);
     if (!(raw > 1e-9)) { g.done = true; return 0; }

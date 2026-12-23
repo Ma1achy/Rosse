@@ -479,7 +479,8 @@ export function generateGalaxySplats(
       exactBudgetMode,
     }, capture);
     const young = youngGroups(ctx);
-    ctx.young = young?.rows;
+    ctx.young = young?.parts;
+    ctx.youngWhole = young?.rows;
     ctx.youngStars = young?.stars;
     ctx.births = young?.births;
   }

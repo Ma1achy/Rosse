@@ -6,7 +6,7 @@ import { NUCLEAR_RING } from '../../src/photometric/physics/gas/profiles';
 import { LOG_GAIN, LOG_TOTAL, SHIFT_GAIN, STRUCTURE_BEND, STRUCTURE_PERIODS } from '../../src/photometric/physics/gas/disc-structure';
 import { dustRise } from '../../src/photometric/physics/dust/field';
 import { regionDiameter } from '../../src/photometric/subsystems/hii-nebulae';
-import { MOTTLE, MOTTLE_OFFSET, discSurface } from '../../src/photometric/physics/stellar-disc';
+import { MOTTLE, MOTTLE_FINE, MOTTLE_OFFSET, discSurface } from '../../src/photometric/physics/stellar-disc';
 import { stellarPattern } from '../../src/photometric/stellar-volume';
 import { generateProceduralSplats } from '../../src/photometric/procedural';
 import { findScenario } from '../../src/photometric/presets';
@@ -45,6 +45,7 @@ describe('structure shared by the gas maps and the star map', () => {
     expect(number(code, 'BEND_PERIOD')).toBe(STRUCTURE_BEND.period);
     expect(number(code, 'BEND_REACH')).toBe(STRUCTURE_BEND.reach);
     expect(list(wgsl('stellar-source'), 'MOTTLE')).toEqual([MOTTLE.old, MOTTLE.middle]);
+    expect(number(wgsl('stellar-source'), 'MOTTLE_FINE')).toBe(MOTTLE_FINE);
     expect(list(wgsl('stellar-source'), 'MOTTLE_OFFSET')).toEqual([...MOTTLE_OFFSET]);
     expect(wgsl('gas-maps')).toContain('// #import ./disc-structure.wgsl');
   });

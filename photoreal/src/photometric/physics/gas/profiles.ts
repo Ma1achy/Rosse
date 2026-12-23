@@ -68,7 +68,7 @@ function milkyWayMolecular(mH2: number) {
  * barFront) and new stars form. Measured rings are up to a quarter of the bar (search extract of the abstract); the middle of that range, the
  * width (1 sigma) and the share of the core's gas are assumed.
  */
-export const NUCLEAR_RING = { radius: .12, width: .024, share: .8 } as const;
+export const NUCLEAR_RING = { radius: .12, width: .034, share: .7 } as const;
 export interface Bar { length: number; strength: number; ageGyr: number }
 const SWEEP_GYR = 1 / Math.LN10, SWEEP_WIDTH = 1.3 / 5, SWEPT_CORE = .05;
 export const sweptShare = (bar: Bar) => 1 - Math.exp(-(bar.strength ** 2) * Math.max(0, bar.ageGyr) / SWEEP_GYR);

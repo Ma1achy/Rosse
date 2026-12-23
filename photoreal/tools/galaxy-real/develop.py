@@ -100,14 +100,15 @@ def with_line(img, share=.3):
     return out
 
 
-def colour(img, white=WHITE, level=None, soft=130., sat=1.6, black=.001):
+def colour(img, white=WHITE, level=None, soft=250., sat=2.2, black=.001):
     """Each filter through its own asinh curve, then red, green, blue, and a little saturation: how observatories make their
     colour pictures (stretch the filters one by one, then colour them). One curve for all three (Lupton+ 2004) keeps every hue at full strength instead."""
-    x = img * white[:, None, None]; level = level or np.percentile(x.mean(0), 99.97)
+    x = img * white[:, None, None]; level = level or np.percentile(x.mean(0), 99.9)
     y = np.arcsinh(soft * np.maximum(x / level - black, 0)) / math.asinh(soft)
-    m = y.mean(0); y = m + sat * (y - m); top = y.max(0); over = np.maximum(top - 1, 0)
-    # Past white the picture goes white, not to a pure colour.
-    y = np.where(top > 1, y / np.maximum(top, 1e-9) + (1 - y / np.maximum(top, 1e-9)) * np.minimum(over, 1), y)
+    # A shoulder from .75 up: a core grades into white instead of ending in a flat disc.
+    m = y.mean(0); d = y - m; f = np.where(m > .75, .75 + .25 * (1 - np.exp(-(m - .75) / .25)), m)
+    # Weak hues are raised most; a reddened lane is already strong in colour and is held. White has no hue.
+    y = f + sat * d / (1 + (sat - 1) * np.minimum(np.abs(d).max(0) / np.maximum(m, 1e-9) / .5, 1.5)) * np.clip((1.05 - f) / .4, 0, 1)
     return np.clip(y, 0, 1)
 
 
