@@ -16,9 +16,9 @@ SRC = ['base.h', 'solar.h', 'corona.h', 'look.cpp']
 
 def build():
     """Compile the kernels when a source is newer than the library."""
-    src = sorted(f for f in os.listdir(HERE) if f.endswith(('.h', '.cpp'))); so = os.path.join(HERE, '_look.so')
+    src = sorted(f for f in os.listdir(HERE) if f.endswith(('.h', '.cpp'))); count = bool(os.environ.get('LOOK_COUNT')); so = os.path.join(HERE, '_look_count.so' if count else '_look.so')
     if not os.path.exists(so) or any(os.path.getmtime(os.path.join(HERE, s)) > os.path.getmtime(so) for s in src):
-        subprocess.run(['g++', '-O3', '-march=native', '-ffast-math', '-fno-finite-math-only', '-fopenmp', '-shared', '-fPIC', '-w', '-o', so + '.tmp', os.path.join(HERE, 'look.cpp')], check=True); os.replace(so + '.tmp', so)
+        subprocess.run(['g++', '-O3', '-march=native', '-ffast-math', '-fno-finite-math-only', '-fopenmp', '-shared', '-fPIC', '-w', *(['-DCOUNT'] if count else []), '-o', so + '.tmp', os.path.join(HERE, 'look.cpp')], check=True); os.replace(so + '.tmp', so)
     return ct.CDLL(so)
 
 
@@ -86,7 +86,12 @@ class Look:
         c.gran, c.gran_rms, c.gran_life = star.gran, star.gran_rms, star.gran_life * 24; c.super_ = star.super; c.fib = .18 / mm if star.radius < 3 else .16 * star.gran; c.t0 = star.t0 * now['quiet']; c.tu, c.tp, c.bpeak = star.t_umbra, star.t_pen, 3000.
         c.qnet = 14. if star.convective > .5 and star.logg > 2 else 0.; c.tab = self.tab[1]; c.nT, c.nM = tab.shape[:2]; c.x0, c.dx = T.x[0], T.x[1] - T.x[0]; c.heat = star.heat if heat is None else heat; c.tcor = star.t_corona; c.spic = float(np.clip((10**(4.44 - star.logg)) * star.teff / 5772, .05, 50)); c.flare = (f32 * 8)(*(flare or [0] * 8))
         for a, b in over.items(): setattr(c, a, b)
-        self.c = c; self.white = self.center()
+        self.c = c; self.balance(); self.white = self.center()
+
+    def balance(self, n=30000):
+        """Set the quiet temperature so that the mean of sigma T^4 over the sphere is the star's luminosity, spots and all."""
+        i = np.arange(n) + .5; z = 1 - 2 * i / n; a = np.pi * (1 + 5**.5) * i; s = np.sqrt(1 - z * z); p = np.stack([s * np.cos(a), s * np.sin(a), z], -1)
+        for _ in range(2): self.c.t0 *= (self.star.t0**4 / np.mean(self.surface(p, 1e-3)[:, 0].astype(float)**4))**.25
 
     def center(self): return self.star.table('rgb', np.array([self.star.t0]), np.array([1.]))[0] / self.unit
 
@@ -117,3 +122,8 @@ class Look:
 
 def prom(mid, along, L, H, W, seed, tilt=0., phase=0.):
     mid = unit(np.asarray(mid, float)); ax = np.asarray(along, float); ax = unit(ax - mid * (ax @ mid)); return [*mid, *ax, 0, 0, 0, L, H, W, tilt, seed, phase]
+
+
+def match_point_light(img, cam, flux):
+    """Scale the star's own linear light, band by band, so that its sum over the picture equals the point star's flux (the parent's q)."""
+    q = np.asarray(flux, float) / np.maximum(img.reshape(-1, img.shape[-1]).sum(0, dtype=float) * cam.pix**2, 1e-300); return img * q, q

@@ -39,8 +39,15 @@ static inline f32 corner(int i, int j, int k, u32 s, f32 x, f32 y, f32 z) {
     u32 h = hash(i, j, k, s);
     return ((h & 1023) * (2 / 1023.f) - 1) * x + (((h >> 10) & 1023) * (2 / 1023.f) - 1) * y + (((h >> 20) & 1023) * (2 / 1023.f) - 1) * z;
 }
+#ifdef COUNT
+static long long nN, nC, nF, nL; 
+#define TALLY(x) x++
+#else
+#define TALLY(x)
+#endif
+static f32 Q = 1;          // 1 reference; below 1: fewer steps in proportion, one octave less, no fine strands where nothing is heated
 // Gradient noise: zero mean, unit variance (bounded near +-3).
-static f32 noise(V p, u32 s) {
+static f32 noise(V p, u32 s) { TALLY(nN);
     f32 X = floorf(p.x), Y = floorf(p.y), Z = floorf(p.z); int i = (int)X, j = (int)Y, k = (int)Z; f32 x = p.x - X, y = p.y - Y, z = p.z - Z;
     f32 u = x * x * x * (x * (x * 6 - 15) + 10), v = y * y * y * (y * (y * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10);
     f32 a = mix(corner(i, j, k, s, x, y, z), corner(i + 1, j, k, s, x - 1, y, z), u), b = mix(corner(i, j + 1, k, s, x, y - 1, z), corner(i + 1, j + 1, k, s, x - 1, y - 1, z), u);
@@ -48,7 +55,7 @@ static f32 noise(V p, u32 s) {
     return mix(mix(a, b, v), mix(c, d, v), w) * 5.2f;
 }
 static f32 fbm(V p, u32 s, int oct, f32 gain = .5f) {
-    f32 a = 1, t = 0, n = 0;
+    f32 a = 1, t = 0, n = 0; if (Q < 1 && oct > 2) oct--;
     for (int o = 0; o < oct; o++) { t += a * noise(p, s + 101 * o); n += a * a; p = v3(p.x * 2.03f + 17.1f, p.y * 2.03f + 5.3f, p.z * 2.03f + 9.7f); a *= gain; }
     return t / sqrtf(n);
 }
@@ -66,7 +73,7 @@ template <class F> static f32 slots(f32 t, f32 life, u32 s, F fn) {
 }
 // Convection cells. Sites are born, swell, are squeezed out and replaced; e is the distance to the wall, id the cell's own number.
 struct Cell { f32 e, d, id, phase; };
-static Cell cells(V p, u32 s, f32 t) {
+static Cell cells(V p, u32 s, f32 t) { TALLY(nC);
     int i = (int)floorf(p.x), j = (int)floorf(p.y), k = (int)floorf(p.z); f32 a = 9, b = 9; Cell c = {0, 0, 0, 0};
     for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) {
         u32 h0 = hash(i + x, j + y, k + z, s); f32 u = t + h01(h0) * 1.f, g = floorf(u), f = u - g; u32 h = hash(i + x, j + y, k + z, s + 31 + (u32)((int)g) * 977u), h2 = h * 0x9e3779b1u ^ (h >> 13);

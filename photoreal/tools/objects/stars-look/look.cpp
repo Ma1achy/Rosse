@@ -14,6 +14,7 @@ template <class F> static void pixels(const Cam &C, int nch, f32 *out, F fn) {
     }
 }
 extern "C" {
+void quality(f32 q) { Q = q; }
 // Photosphere in linear sRGB radiance, plus the flare's white-light kernels.
 void photosphere(const Star *Sp, const Cam *C, f32 relief_mm, f32 *out) {
     const Star &S = *Sp; pixels(*C, 4, out, [&](V o, V d, f32 j, f32 *q) {
@@ -60,7 +61,7 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
         // absorbing cool gas: prominences are dark in front of the disc in these bands
         f32 t = a0; Hot prev; bool have = false; f32 tp = t; int guard = 0;
         while (t < end && guard++ < 900) {
-            V p = o + d * t; f32 h = max(len(p) - 1, 0.f); f32 ds = clamp(.055f * h + .0032f, .0032f, .05f); ds = min(ds, end - t + 1e-5f);
+            V p = o + d * t; f32 h = max(len(p) - 1, 0.f); f32 ds = clamp(.055f * h + .0032f, .0032f, .05f) / Q; ds = min(ds, end - t + 1e-5f);
             Hot H = loop_state(S, p); f32 e[NB] = {0};
             bool near_ = have && len(H.foot - prev.foot) < .05f && H.l.open == prev.l.open; bool lively = near_ && (H.fb > 14 || prev.fb > 14); int K = lively ? clamp(max(len(H.foot - prev.foot) / (.55f / S.mm), (t - tp) / .0016f), 1, fine) : 1;
             if (have) for (int k = 0; k < K; k++) { f32 u = (k + jit) / K; Hot M = u > .5f ? H : prev; V pm = mix(o + d * tp, p, u); if (near_) { M.foot = unit(mix(prev.foot, H.foot, u)); M.l.other = unit(mix(prev.l.other, H.l.other, u)); M.fb = mix(prev.fb, H.fb, u); M.l.L = mix(prev.l.L, H.l.L, u); M.l.s = mix(prev.l.s, H.l.s, u); }
@@ -87,6 +88,9 @@ void bake(const Star *S, int nb, const f32 *spec, int n, int nh, int ng, int ngh
             f32 *q = &B.v[10 * (((size_t)k * B.n + j) * B.n + i)]; q[0] = H.foot.x; q[1] = H.foot.y; q[2] = H.foot.z; q[3] = H.l.other.x; q[4] = H.l.other.y; q[5] = H.l.other.z; q[6] = H.l.s; q[7] = H.l.L; q[8] = H.fb; q[9] = H.l.open; } }
     boxes.swap(made);
 }
+#ifdef COUNT
+void tally(long long *o) { o[0] = nN; o[1] = nC; o[2] = nF; o[3] = nL; nN = nC = nF = nL = 0; }
+#endif
 void sample_surface(const Star *S, int n, const f32 *p, f32 foot, f32 mu, f32 *out) {
 #pragma omp parallel for
     for (int i = 0; i < n; i++) { Surf s = surface(*S, unit(vv(p + 3 * i)), foot, mu); out[4 * i] = s.T; out[4 * i + 1] = s.fac; out[4 * i + 2] = s.bz; out[4 * i + 3] = s.um + 2 * s.pen; }

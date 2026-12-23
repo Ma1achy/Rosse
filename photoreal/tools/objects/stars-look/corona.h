@@ -46,7 +46,7 @@ static bool box_coord(const Box &B, V p, f32 &a, f32 &b, f32 &c) {
     f32 z = dot(p, B.k); if (z <= .05f) return false; a = dot(p, B.e) / z / B.half; b = dot(p, B.f) / z / B.half; f32 h = len(p) - 1; if (fabsf(a) >= .999f || fabsf(b) >= .999f || h >= B.top) return false;
     a = (a * .5f + .5f) * (B.n - 1); b = (b * .5f + .5f) * (B.n - 1); c = sqrtf(max(h, 0.f) / B.top) * (B.nh - 1); return true;
 }
-static Hot loop_state(const Star &S, V p) {
+static Hot loop_state(const Star &S, V p) { TALLY(nL);
     for (const Box &B : boxes) {
         f32 a, b, c; if (!box_coord(B, p, a, b, c)) continue; int i = min((int)a, B.n - 2), j = min((int)b, B.n - 2), k = min((int)c, B.nh - 2); f32 x = a - i, y = b - j, z = c - k; f32 o[10] = {0}, near_ = -1; const f32 *q0 = 0; f32 spread = 0; bool mixd = false; const f32 *q[8]; f32 w[8];
         for (int m = 0; m < 8; m++) { q[m] = &B.v[10 * (((size_t)(k + (m >> 2)) * B.n + j + ((m >> 1) & 1)) * B.n + i + (m & 1))]; w[m] = ((m & 1) ? x : 1 - x) * ((m & 2) ? y : 1 - y) * ((m & 4) ? z : 1 - z); if (w[m] > near_) near_ = w[m], q0 = q[m]; }
@@ -63,7 +63,7 @@ static void hot_gas(const Star &S, const Hot &H, f32 h, f32 px, f32 along, f32 *
     f32 ar = smooth(12, 160, b) * mix(.15f, 1.f, spot);
     f32 w = max(w0, .45f * px);
     auto strands = [&](u32 s) { V q = f * (1 / w); return .55f * noise(q, s) + .75f * noise(q * .42f, s + 1) + .75f * noise(q * .15f, s + 2); };
-    f32 sv = slots(S.t, .9f, S.seed + 71, strands), tv = slots(S.t, 1.6f, S.seed + 75, [&](u32 s) { V q = f * (1 / w); return .8f * noise(q * .8f, s) + .6f * noise(q * .2f, s + 1); });
+    bool idle = Q < 1 && ar < .02f && !H.l.open; f32 sv = idle ? .6f * noise(f * (.3f / w), S.seed + 71) : slots(S.t, .9f, S.seed + 71, strands), tv = idle ? 0 : slots(S.t, 1.6f, S.seed + 75, [&](u32 s) { V q = f * (1 / w); return .8f * noise(q * .8f, s) + .6f * noise(q * .2f, s + 1); });
     f32 act = expf(1.35f * sv - .85f); f32 half = .5f * L * S.mm * 1e8f;
     if (!H.l.open) {
         f32 F = 1.25e7f * S.heat * powf(b / 300, .9f) * powf(.09f / max(L, .02f), .65f) * act; F *= ar; F += 2.2e5f * powf(S.heat, .5f) * (.6f + .8f * smooth(4, 40, b)) * expf(.5f * sv);

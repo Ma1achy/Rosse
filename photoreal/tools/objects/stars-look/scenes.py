@@ -1,5 +1,5 @@
 """Named views. python scenes.py OUT [scale] name...  scale 1 is the full size; smaller is a quick look."""
-import sys, time
+import os, sys, time
 import numpy as np
 from look import *
 import develop as D
@@ -41,7 +41,7 @@ def composite(e, ha=None, on=None):
     return o
 
 
-def v_sun_eye(z): L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=26, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.photosphere(c)[..., :3], 4.5, L.white.max(), c.deg, 1.7, wb=light(6900)), 'the Sun by eye'
+def v_sun_eye(z): L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=26, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.photosphere(c)[..., :3], 4.5, L.white.max(), c.deg, 1.7, wb=light(6300)), 'the Sun by eye'
 def v_sun_ha(z):
     L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=20, w=int(1800 * z), h=int(1800 * z), ss=2); return D.develop(L.halpha(c, proms(L.star, 14, 2))[..., :1] * RED, 2.9, .17, c.deg, 1.3, 1.45), 'H-alpha'
 def v_sun_multi(z):
@@ -178,5 +178,6 @@ def clip(name, out, n=48, w=.4):
 
 if __name__ == '__main__':
     out = sys.argv[1]; z = float(sys.argv[2]); names = sys.argv[3:] or [k[2:] for k in list(globals()) if k.startswith('v_')]
+    LIB.quality(f32(float(os.environ.get('LOOK_Q', 1))))
     if names[0].startswith('clip-'): clip(names[0][5:], out, w=z); sys.exit()
     for n in names: t = time.time(); im, note = globals()['v_' + n](z); D.save(f'{out}/{n}.png', im); np.savez(f'/dev/shm/{n}.npz', **D.LAST); print(n, im.shape, f'{time.time() - t:.0f} s', flush=True)

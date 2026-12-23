@@ -20,7 +20,7 @@ static inline V table(const Star &S, f32 T, f32 mu) {
     for (int c = 0; c < 3; c++) { const f32 *r = S.tab + c; int n = S.nM * 3; q[c] = expf(mix(mix(r[i * n + j * 3], r[i * n + j * 3 + 3], b), mix(r[(i + 1) * n + j * 3], r[(i + 1) * n + j * 3 + 3], b), a)); }
     return o;
 }
-static V Bfield(const Star &S, V p) {
+static V Bfield(const Star &S, V p) { TALLY(nF);
     f32 r2 = dot(p, p), r = sqrtf(r2); V b = p * (3 * dot(p, S.m) / (r2 * r2 * r)) - S.m * (1 / (r2 * r) - 1 / (S.rss * S.rss * S.rss));
     f32 bx = 0, by = 0, bz = 0; const f32 *X = S.px, *Y = S.py, *Z = S.pz, *Q = S.pq;
 #pragma omp simd reduction(+ : bx, by, bz)
@@ -87,7 +87,7 @@ static f32 granules(const Star &S, V n, f32 foot, f32 *height = 0) {
     f32 up = 1 - expf(-sq(max(c.e, 0.f) / lane)); f32 split = smooth(.55f, .85f, c.phase) * (c.id > .45f) * expf(-sq(c.d / .17f)) * .75f;   // old large cells darken in the middle and break
     f32 body = .70f + .62f * c.id + .16f * noise(p * 2.7f + w * 3, s + 6) + .06f * fine * noise(p * 7.1f, s + 7); f32 rim = .10f * expf(-sq((c.e - 1.7f * lane) / (.8f * lane)));
     f32 v = up * (body - split + rim) + (1 - up) * (.12f + .16f * noise(p * 1.7f, s + 8)); f32 meso = .10f * noise(p * .23f, s + 9);
-    if (height) *height = up * (1 - split); return fade * ((v - .64f) / .37f + meso);
+    if (height) *height = up * (1 - split); return fade * ((v - .546f) / .394f + meso);
 }
 static f32 network(const Star &S, V n, f32 sharp) {   // bright web where supergranules meet; broken into clumps
     V p = n * (1 / S.super_); V q = p + noise3(p * 1.3f, S.seed + 21) * .22f + noise3(p * 4.1f, S.seed + 22) * .07f; Cell c = cells(q * .8f, S.seed + 23, S.t / 30.f);
