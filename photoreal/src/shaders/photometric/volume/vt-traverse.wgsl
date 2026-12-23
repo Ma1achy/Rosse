@@ -20,6 +20,8 @@ const VT_SLOT_MASK: u32 = 0xFFFFFu;
 const VT_FLAT: u32 = 0x400000u;
 const VT_RESIDENT: u32 = 0x800000u;
 const VT_EMPTY: u32 = 0x1000000u;
+const VT_BOUNDED: u32 = 0x4000000u;
+const VT_BOUND_FP: f32 = 0.5;
 const VT_NONE: u32 = 0xFFFFFFFFu;
 // Rows of vt_tables (volume/layout.ts).
 const VT_FRAME_ROWS: u32 = 8u;
@@ -88,9 +90,8 @@ struct NebFrame {
 }
 @group(1) @binding(5) var<uniform> vt_comp: array<vec4f, VT_COMP_ROWS>;
 @group(1) @binding(6) var<uniform> vt_frame: VtFrame;
-// Binding 7 (C0, sheet amplitudes) is fill-side only: the sampler reads the gas maps directly.
+// Bindings 7 (C0) and 9 (C2) are unused: the sampler reads the gas maps directly; C1 holds halo-only r16float.
 @group(1) @binding(8) var t_c1: texture_3d<f32>;
-@group(1) @binding(9) var t_c2: texture_3d<f32>;
 @group(1) @binding(10) var t_s0: texture_3d<f32>;
 @group(1) @binding(11) var t_s1: texture_3d<f32>;
 @group(1) @binding(12) var t_s2: texture_3d<f32>;
@@ -141,6 +142,19 @@ fn vt_root_node(sys: u32, p: vec3f) -> u32 {
   if (any(c < vec3i(0)) || any(c >= vec3i(s.root.yzw))) { return VT_NONE; }
   let u = vec3u(c);
   return s.root.x + u.x + s.root.y * (u.y + s.root.z * u.z);
+}
+
+// Where a local point's line to the system's centre enters the root grid (the point
+// itself inside it). A system's dust ends there, so what shadows its light on the
+// way to a point beyond is what shadows it here.
+fn vt_root_entry(sys: u32, p: vec3f) -> vec3f {
+  let s = vt_systems[sys];
+  let e = vt_edge(s.root_lo.w);
+  let lo = vec3f(s.root_lo.xyz) * e;
+  let hi = lo + vec3f(s.root.yzw) * e;
+  let k = max(p / hi, p / lo);
+  let m = max(k.x, max(k.y, k.z));
+  return p * select(1.0, 0.99999 / m, m > 0.99999);
 }
 
 // Deepest node holding p no finer than `level`, starting from `start` (any
