@@ -110,7 +110,7 @@ A surface is a base, two pigments, a protein and a glow, each in 16 bands of 20 
 2. every kind gets a score from its liking for those, times its own patches;
 3. one is drawn; it needs room, but may lean over its neighbour, and small ones may live under tables.
 
-**One field, four forms**, picked by size on screen with one knob: every cup a shape; fewer sides; cups as relief; a few hundred triangles. Below that a colony is a share of ground (`cover`), with colour, height and roughness. Tests hold that the near and far forms have the same share of coral to within 0.10, and that the same colonies stand there from another eye.
+**One field, six forms**, picked by size on screen with one knob: every cup a shape; fewer sides; cups as relief; then three steps in which corners that share a cell become one (`thin.ts`), down to some forty triangles. Thin twigs become crossed strips as wide as their skin says. A test holds outline and tone to within 25 %. Below that a colony is a share of ground (`cover`), with colour, height and roughness. Tests hold that the near and far forms have the same share of coral to within 0.10, and that the same colonies stand there from another eye.
 
 ## 7. The water we used, and how to change it
 
@@ -137,7 +137,17 @@ BUDGET
 
 ## 10. Rounds
 
-ROUNDS
+Judged by eye and memory. Small pictures of each round are in `rounds/` on the images branch.
+
+| Round | Worst faults | Cause and fix |
+|---|---|---|
+| 1, single kinds | bushes of a dozen bare sticks; domes with a point; glow like paint; cups that did not touch | forks came too late and starts were too few; domes were taller than wide; glow set to the measured 4 to 6 %; cells with shared walls |
+| 2, first garden | toys set out evenly on sand; blue-white sky; 2 800 starfish in view | sand lay too high; missed rays returned 1 instead of water; ground animals were rated like corals; young corals of every kind added; stronger patches |
+| 3 | flat yellow boulders; vent hidden behind a hill; wall drowned in pink fog; kelp black | pigments halved; ground lowered; lamp light scattered back the wrong way round in the code; sun moved behind the camera |
+| 4 | table corals like mushrooms; tan warts on pink branches; orange cup corals as smooth balls; square foam | sprigs were buried in the plate; cups had no host pigment; far form too coarse for crowns; finer lace |
+| 5 | far colonies cost 14 000 triangles each; stretched ground on the wall; pink too pure | merged corners; lower lumps on steep ground; host pigment halved |
+
+Two bugs were found by tests and not by eye: every branch surface was inside out, so its cups grew inward; and the far form held half the coral of the near one.
 
 ## 11. What still gives each picture away
 
