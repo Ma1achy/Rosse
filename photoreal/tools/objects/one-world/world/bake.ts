@@ -14,8 +14,8 @@ import { sample, SPECTRA } from '../../planet-surfaces/materials.ts';
 import { eastNorth, lonlat, num, place, readRec, worldOf } from './record.ts';
 import { keepPages } from './pagefile.ts';
 import { gullies } from '../../planet-land/detail.ts';
-import { ROCKS, face, lean, locate, place as spot } from '../../planet-land/walls.ts';
-import { faceOut, faceTone } from '../../terrain/face.ts';
+import { ROCKS, face, gap, lean, locate, place as spot } from '../../planet-land/walls.ts';
+import { faceTone } from '../../terrain/face.ts';
 import { shore } from './shore.ts';
 import { ahead } from '../../planet-land/ahead.ts';
 import { CORE, LEVELS, closure } from '../../planet-land/land.ts';
@@ -59,7 +59,7 @@ if (!isMainThread) {
       // steep ground is the shared rock: its beds and joints, asked for in space, stand out of the slope; bare stone wears a coat of weather and lichen
       if ((bare || h === h0) && tan > 0.45 && !(h0 < 0.5 && w.sea) && river < 0.5) {
         const ice = sat(ch[C.ice]!), stony = smooth(0.45, 0.85, tan) * (1 - wood_) * (1 - ice) * (1 - smooth(0.45, 0.7, alb[8]!)), coat = w.kind === 'earth' ? 0.55 * stony * (0.8 + 0.3 * noise(p[0] / 60, p[1] / 60, p[2] / 60, 521)) : 0; if (coat > 0) for (let z = 0; z < 16; z++) alb[z] = alb[z]! + (shaleA[z]! * (1 + 0.3 * noise(p[0] / 17, p[1] / 17, p[2] / 17, 522)) - alb[z]!) * sat(coat);
-        const lw = lean(tan); if (T < 3.3 && lw > 0) { const rk = w.kind === 'mars' ? ROCKS.mars! : ice > 0.5 ? ROCKS.ice! : ch[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!, k = Math.min(1, lw / 0.9); locate(p, R + h0, R); const out = faceOut(rk, spot.x, spot.y, spot.z, T); h += lw * out; faceTone(rk, spot.x, spot.y, spot.z, T, 1 / Math.hypot(1, tan)); const q = Math.min(1.6, Math.max(0.25, 1 + k * (0.3 * face.tone + 0.16 * face.pale) - k * (0.55 * face.crack + 0.45 * face.run))); for (let z = 0; z < 16; z++) alb[z] = alb[z]! * q; }
+        const lw = lean(tan); if (T < 3.3 && lw > 0) { const rk = w.kind === 'mars' ? ROCKS.mars! : ice > 0.5 ? ROCKS.ice! : ch[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!, k = Math.min(1, lw / 0.9); locate(p, R + h0, R); h -= gap(rk, 0, tan, T); faceTone(rk, spot.x, spot.y, spot.z, T, 1 / Math.hypot(1, tan)); const q = Math.min(1.6, Math.max(0.25, 1 + k * (0.3 * face.tone + 0.16 * face.pale) - k * (0.55 * face.crack + 0.45 * face.run))); for (let z = 0; z < 16; z++) alb[z] = alb[z]! * q; }
       }
       if (T < 2 && (h0 > 0.5 || !w.sea) && river < 0.5 && tan < 0.75 && (bare || h === h0)) { // open ground: stones, washes, shrubs, tufts
         fl.shrubs = bare ? 0 : num(r, 'shrubs', 0.16); fl.tuft = bare ? 0 : num(r, 'tuft', 0.35); floorAt(fl, x, y, gx, gy, T); h += top.h; occ = top.occ; for (let z = 0; z < 16; z++) { let v = alb[z]!; if (!bare) { v += (dry[z]! - v) * 0.35 * top.tuft; v += (bush[z]! * (1 + 0.5 * top.leaf) - v) * top.plant; } v += (sandA[z]! - v) * 0.3 * top.sand * (bare ? 1 : 0.5); v += (stoneA[z]! * (1 + 0.5 * top.tone) - v) * 0.85 * top.stone; alb[z] = v * occ; }
