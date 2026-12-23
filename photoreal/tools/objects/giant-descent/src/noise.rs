@@ -10,8 +10,8 @@ pub fn pn(x: f32, y: f32, z: f32, s: u32, p: i32) -> f32 {
     let l = |a: f32, b: f32, t: f32| a + (b - a) * t; 3.4 * l(l(l(o[0], o[1], u), l(o[2], o[3], u), v), l(l(o[4], o[5], u), l(o[6], o[7], u), v), t)
 }
 #[inline(always)] pub fn n2(x: f32, y: f32, s: u32) -> f32 { pn(x, y, (s % 17) as f32 * 0.37 + 0.31, s, 0) }
-/// Rounded lumps with sharp creases between them: mean zero, about -1.3 to 1.1.
-#[inline(always)] pub fn lump(n: f32) -> f32 { let a = n.abs(); 1.05 - 1.45 * (a * a + 0.015).sqrt() }
+/// Rounded lumps with sharp creases between them: mean near zero, about -0.9 to 1.6.
+#[inline(always)] pub fn lump(n: f32) -> f32 { let a = n.abs(); 1.45 * (a * a + 0.004).sqrt() - 0.98 }
 pub struct Tile { pub n: usize, pub v: Vec<f32> }
 impl Tile {
     pub fn new(n: usize) -> Tile {

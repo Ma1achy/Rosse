@@ -94,11 +94,11 @@ class Scene:
         walk(np.array([x, y, z], float), np.array([g.normal(), g.normal(), g.normal() * .5]), 18, 1.); P = np.array(P, np.float32); P[:, 3] *= joules * 24 / P[:, 3].sum() / .30 / 1e6 ; r = _L.scene_flash(s.h, len(P), _p(P)); s.nflash += 1; return r             # W per um over 0.3 um, per km2 -> per m2
     def probe(s, l, x, y, z): z = np.ascontiguousarray(z, np.float32); o = np.zeros((len(z), 20), np.float32); _L.scene_probe(s.h, l, x, y, len(z), _p(z), _p(o)); return o
     def budget(s): o = np.zeros(32, np.float32); _L.scene_budget(s.h, _p(o)); return o.reshape(4, 8)
-    def raw(s, W, H, x=0., y=0., z=0., yaw=0., pitch=0., fov=60., roll=0., q=1., spp=2, flash=(), seed=0, shadow=True):
+    def raw(s, W, H, x=0., y=0., z=0., yaw=0., pitch=0., fov=60., roll=0., q=1., spp=2, flash=(), seed=0, shadow=True, save=.03, done=.006):
         """Mean of spp passes: light on LAM, sky share, depth, distance, cos to the star. yaw from north to east; fov across."""
         a = np.hypot(x, y) / s.R; k = np.sin(a) / max(np.hypot(x, y), 1e-9); U = np.array([x * k, y * k, np.cos(a)]); eye = U * (s.R + z); E = np.array([1., 0, 0]) - U[0] * U; E /= np.linalg.norm(E); N = np.cross(U, E); ya, pi, ro = np.radians([yaw, pitch, roll]); f = np.cos(pi) * (np.sin(ya) * E + np.cos(ya) * N) + np.sin(pi) * U; r = np.cos(ya) * E - np.sin(ya) * N; up = np.cross(r, f); r, up = np.cos(ro) * r + np.sin(ro) * up, np.cos(ro) * up - np.sin(ro) * r
         s.cam = (eye, r, up, f, np.tan(np.radians(fov) / 2)); amp = np.zeros(16, np.float32); amp[:len(flash)] = flash; A = 0; s.count = np.zeros(8)
-        for i in range(spp): o = np.zeros((H, W, 20), np.float32); c = np.zeros(8); cam = np.array([*eye, *r, *up, *f, s.cam[4], q, seed * 131 + i, shadow, 0, 0, 0, 0, 0, 0], float); _L.scene_render(s.h, W, H, _p(cam), _p(amp), _p(o), _p(c)); A = A + o; s.count += c
+        for i in range(spp): o = np.zeros((H, W, 20), np.float32); c = np.zeros(8); cam = np.array([*eye, *r, *up, *f, s.cam[4], q, seed * 131 + i, shadow, save, done, 0, 0], float); _L.scene_render(s.h, W, H, _p(cam), _p(amp), _p(o), _p(c)); A = A + o; s.count += c
         return A / spp
     def dirs(s, W, H):
         eye, r, up, f, tn = s.cam; a = ((np.arange(W) + .5) / W * 2 - 1) * tn; b = (H / W - (np.arange(H) + .5) / W * 2) * tn; d = f + a[None, :, None] * r + b[:, None, None] * up; return d / np.linalg.norm(d, axis=-1, keepdims=True)
