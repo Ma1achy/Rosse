@@ -122,11 +122,11 @@ export const ARM_SHARE = .7;
  * from the bar's end inwards, offset to the leading side; where that ridge
  * leaves the lane for its own inner ring, the lane curves on through a quarter
  * turn into the nuclear ring. The flow's linear orbits cannot shock, so the
- * lane's share of the cold gas and its width are set: half the ring's gas, in
- * 70 pc (1 sigma), fading where the bar's end joins the arms. Assumed; gas simulations of bars put a thin shock there
+ * lane's share of the cold gas and its width are set: two thirds of the ring's gas, in
+ * 60 pc (1 sigma), whole from the nuclear ring to where the bar's end joins the arms' own lanes. Assumed; gas simulations of bars put a thin shock there
  * and empty the rest of the bar (Athanassoula 1992 MNRAS 259 345).
  */
-const BAR_LANE = { share: .5, width: .07 } as const;
+const BAR_LANE = { share: .65, width: .06 } as const;
 interface Lane { r: number[]; theta: number[] }
 const lanesOf = new WeakMap<BarFlow, Lane>();
 function barCourse(flow: BarFlow, nuclear: number): Lane {
@@ -156,7 +156,7 @@ interface BarCrossing { centre: number; front: number; width: number }
 /** Length along a bar lane over which its width and strength change, kpc: the Jeans-like spacing of the arms' feathers near the centre. Assumed. */
 const BAR_PATCH = .8;
 /** Spread (ln) of a lane's gas and of its width along it. Assumed. */
-const BAR_LANE_SIGMA = .7, BAR_WIDTH_SIGMA = .45;
+const BAR_LANE_SIGMA = .4, BAR_WIDTH_SIGMA = .45;
 export function barFront(ctx: GalaxyStructureContext, flow: BarFlow | null, sceneR: number, ringed = false): [BarCrossing, BarCrossing] {
   const none = { front: 0, centre: 0, width: 1 }, length = Math.max(ctx.params.barLen, p.barMinimum);
   if (!flow || !ctx.wBar || flow.ridge.length < 2 || sceneR >= 1.1 * length) return [none, none];
@@ -177,7 +177,7 @@ export function barFront(ctx: GalaxyStructureContext, flow: BarFlow | null, scen
     const thick = BAR_LANE.width * (.7 + .9 * u) * patchGain(BAR_WIDTH_SIGMA, rough(100), 1);
     const wander = .5 * BAR_LANE.width * rough(110) / at;
     return { centre: ctx.barAngleRad + side * Math.PI + barSense(ctx) * (angle + wander), width: Math.min(.5 * at, thick * Math.hypot(1, at * slope)),
-      front: .5 * BAR_LANE.share * ctx.wBar * Math.min(1.8, patchGain(BAR_LANE_SIGMA, rough(120), 1)) * smoothstep01(r[0]!, 1.5 * r[0]!, at) * (1 - smoothstep01(.5, 1.05, u)) };
+      front: .5 * BAR_LANE.share * ctx.wBar * Math.min(1.8, patchGain(BAR_LANE_SIGMA, rough(120), 1)) * smoothstep01(r[0]!, 1.1 * r[0]!, at) * (1 - smoothstep01(.8, 1.1, u)) };
   }) as [BarCrossing, BarCrossing];
 }
 

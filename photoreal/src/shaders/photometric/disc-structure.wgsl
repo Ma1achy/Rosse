@@ -30,7 +30,7 @@ const SHIFT_GAIN = array<f32, 5>(2.530381, 1.771267, 1.239887, 0.867921, 0.60754
 const LOG_TOTAL = 3.492840;
 const RIDGE_GAIN = 1.510021;
 const BEND_PERIOD = 2.6;
-const BEND_REACH = .45;
+const BEND_REACH = .75;
 // x displacement normal to the arm and y log density, both of unit rms, z how far the random field counts here.
 // r and cell in kpc.
 fn structure_at(r: f32, phi: f32, twist: f32, offset: vec2f, cell: f32, sun: f32) -> vec3f {

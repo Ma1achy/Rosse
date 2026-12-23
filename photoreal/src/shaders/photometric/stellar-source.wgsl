@@ -27,7 +27,7 @@ fn ss_half() -> f32 { return SS_SPAN * clips[stellar_sys].cfg.w; }
 
 // Patches the stars keep from the gas they were born in: spread of ln light over 1 Gyr (x) and of 100 Myr to 1 Gyr (y).
 // Twin: physics/stellar-disc.ts discSurface.
-const MOTTLE = vec2f(.07, .26);
+const MOTTLE = vec2f(.07, .36);
 const MOTTLE_OFFSET = vec2f(23.7, 41.3);
 fn mottle(p: vec2f, texel: f32) -> vec2f {
   let q = look[stellar_sys].at;

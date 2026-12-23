@@ -36,7 +36,7 @@ export const SHIFT_GAIN = STRUCTURE_PERIODS.map((_, k) => SHIFT_FALL ** k / (shi
  * nearly as much of its variance above 0.5 kpc as in the four octaves below it, whose spread is near 0.7 in molecular gas
  * (fill-tables.ts, gamer.ts); at .22 the turbulent field alone was seen, as even small dashes over a smooth disc.
  */
-export const LOG_SIGMA = { HI: .32, H2: .6 } as const;
+export const LOG_SIGMA = { HI: .4, H2: .8 } as const;
 /** More of it along an arm's lane, which gathers into cloud complexes with gaps between them (assumed). */
 export const LANE_SIGMA = .65;
 
@@ -59,7 +59,7 @@ export const RIPPLE = .6;
 /** What the thickness keeps. */
 export const RIPPLE_REST = Math.sqrt(1 - RIPPLE ** 2);
 /** Bending of the pattern, kpc: over what length and how far (rms). Assumed. */
-export const STRUCTURE_BEND = { period: 2.6, reach: .45 } as const;
+export const STRUCTURE_BEND = { period: 2.6, reach: .75 } as const;
 
 export interface DiscStructure { twist: number; offset: readonly [number, number]; sun: number }
 export function discStructure(ctx: GalaxyStructureContext): DiscStructure {

@@ -2,7 +2,7 @@
 
     python3 tools/galaxy-real/preview.py DIR ID OUT.npy [--incl 20] [--az 18] [--width 1600] [--height 1000] [--fov 34] [--bands opt] [--nodust]
 
---fov: picture width in kpc. Writes linear light (7, h, w): three bands of the older stars and gas, three of stars under 100 Myr, and H-alpha alone through F658N, in nMgy per pixel, before any telescope. Same laws as stellar-field.wgsl,
+--fov: picture width in kpc. Writes linear light (7, h, w): three bands of the older stars and gas, three of stars under 100 Myr, H-alpha alone through F658N, then 21 cm and cool dust (0.25 mm) in units of their own, in nMgy per pixel, before any telescope. Same laws as stellar-field.wgsl,
 dust-density.wgsl, vt-sample.wgsl and dust-field.wgsl for one undistorted galaxy: scattered light only as a weaker extinction (SCREEN), no named clouds,
 no bubble. Young groups and ionised regions are drawn one by one at the picture's own resolution, each behind the dust above it.
 """
@@ -12,9 +12,9 @@ from numba import njit, prange
 
 SECH2 = 1.4426950
 # Dust among the stars also scatters: with albedo .6 and g .5 light dims as sqrt((1 - a)(1 - a g)) of the extinction. The engine scatters properly.
-SCREEN = .62
+SCREEN = .7
 # Variance of the columns below a pixel and a step (the engine takes it from the octaves the footprint leaves out). Assumed.
-CLUMPS = .8
+CLUMPS = .5
 
 
 class Galaxy:
@@ -202,8 +202,8 @@ def spheroid(P, barmap, x, y, z, voxel, dz):
 
 
 @njit(parallel=True, fastmath=True)
-def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, loss, layers, smap, half, skirt, box, cam, w, h, pix, incl, dust, sheets, hii, dig):
-    img = np.zeros((6, h, w)); front = np.zeros((h, w)); total = np.zeros((h, w))
+def march(P, barmap, hyd, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, calm0, loss, layers, smap, half, skirt, box, cam, w, h, pix, incl, dust, sheets, hii, dig):
+    img = np.zeros((8, h, w)); front = np.zeros((h, w)); total = np.zeros((h, w))
     ex, ey, ed = cam[0], cam[1], cam[2]
     r0, ln = gp[0], gp[1]; hthin = max(.01, P[11]); cosi = abs(ed[2]); reach = 5.2
     for j in prange(h):
@@ -232,7 +232,7 @@ def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, 
                 j0 = light[0, 0] * bu + light[1, 0] * ha + light[2, 0] * ba
                 j1 = light[0, 1] * bu + light[1, 1] * ha + light[2, 1] * ba
                 j2 = light[0, 2] * bu + light[1, 2] * ha + light[2, 2] * ba
-                rho = 0.; yg = 0.
+                rho = 0.; yg = 0.; warmth = 0.
                 if abs(z) < 1.2 and r < box * .98:
                     thick = math.exp(-r / .423) * sheet(z, 2.15 * SECH2 * hthin, dz) / (6.283185 * .423**2)
                     s2[:] = 0.
@@ -262,6 +262,10 @@ def march(P, barmap, light, kext, gp, gmap, gaux, field, octv, lut, turn, smax, 
                                     full, first = gamer(field, octv, lut, turn, smax, x, y, dn, r, pix, sheets)
                                     calm = calm0 * math.exp(-loss * a[2])
                                     rho = (((m[0] + a[3]) * lh + m[1] * lc + lift) * full + m[2] * lw * (full + (first - full) * calm)) * edge
+                                    # Hydrogen's 21 cm column (thin gas), and cool dust: its glow goes as the light that warms it to the power .35.
+                                    warmth = max(j1, 1e-9) ** .35
+                                    img[6, j, i] += (m[1] * lc * full + m[2] * gp[-2] * lw * (full + (first - full) * calm)) * edge * hyd[k] * step
+                                    img[7, j, i] += rho * warmth * step
                                 g = dig * a[1] * math.exp(-abs(d) / gp[14]) / (2 * gp[14]) * edge
                                 j0 += hii[0] * g; j1 += hii[1] * g; j2 += hii[2] * g
                 dt = rho * step
@@ -322,16 +326,16 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
     empty = np.zeros((2, 2, 4))
     gp = g.get('gasParams') if gas else np.zeros(1000)
     region = g.get('regions'); rl = g.get('regionLight')[:, at] if len(region) else np.zeros((0, 2, 3))
-    img, front, total = march(P, g.get('bar').copy(), light, kext, gp, g.get('gasMap') if gas else empty, g.get('gasAux') if gas else empty,
+    img, front, total = march(P, g.get('bar').copy(), g.get('hydrogen') if gas else np.zeros(64), light, kext, gp, g.get('gasMap') if gas else empty, g.get('gasAux') if gas else empty,
         g.get('field') if gas else np.zeros(32), g.get('octaves') if gas else np.zeros((16, 13)), g.get('lut') if gas else np.zeros((4, 64, 64)),
         g.get('shear') if gas else np.zeros(16), M.get('shearMax', 1.), M.get('calm', 0.), M.get('calmLoss', 0.),
         g.get('layers'), smap, M['discHalf'], skirt[:, :, None], box, cam, w, h, pix, incl, dust and gas, M.get('sheets', 0), np.zeros(3), 0.)
-    img *= pix**2
+    img[:6] *= pix**2
     def project(p, s):
         side = np.where(p[:, 2] * -cam[2][2] > 0, .15, .85)
         return np.column_stack([w / 2 + p @ cam[0] / pix, h / 2 - p @ cam[1] / pix, s / pix, side])
     knots = young[young[:, 3] > 0]; kp = np.column_stack([knots[:, 0], knots[:, 1], g.get('youngZ')[young[:, 3] > 0]])
-    img[3:] += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext)
+    img[3:6] += lay_blobs(project(kp, knots[:, 2]), knots[:, 3:4] * light[5][None], w, h, front, total, kext)
     line = np.zeros((h, w))
     if len(region):
         at3 = project(region[:, :3], np.cbrt(np.prod(region[:, 3:6], 1)))
@@ -340,7 +344,7 @@ def draw(g, incl=20., az=18., w=1600, h=1000, fov=34., bands='opt', dust=True, p
         # The line alone through F658N, as after taking the continuum off.
         if n is not None: line = lay_blobs(at3, g.get('regionLight')[:, n, 1], w, h, front, total, np.array(M['kExt']['line']))[0]
     # Old and young stars apart: their light comes from very different numbers of stars (develop.py grain).
-    return np.concatenate([img, line[None]]), total
+    return np.concatenate([img[:6], line[None], img[6:]]), total
 
 
 if __name__ == '__main__':

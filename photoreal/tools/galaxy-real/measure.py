@@ -16,7 +16,7 @@ def deproject(shape, incl, az, fov, kpc):
     return np.hypot(q[..., 0], q[..., 1]), np.arctan2(q[..., 1], q[..., 0]), pix
 
 def measure(img, incl, az, fov, kpc, rd=.55):
-    light = img[:3] + img[3:6] if len(img) == 7 else img[:3]; r, phi, pix = deproject(light.shape[1:], incl, az, fov, kpc); out = {}
+    light = img[:3] + img[3:6] if len(img) >= 7 else img[:3]; r, phi, pix = deproject(light.shape[1:], incl, az, fov, kpc); out = {}
     arms = {b: [] for b in 'IVB'}; wide = .35 / kpc / pix
     for c, b in enumerate('IVB'):
         s = gaussian_filter(light[c], wide)

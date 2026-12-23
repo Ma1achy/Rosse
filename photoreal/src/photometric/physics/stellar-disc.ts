@@ -5,13 +5,13 @@
  *
  * Mottling: stars of 100 Myr to 1 Gyr were born in gas as patchy as today's, and their nests have
  * since spread along the disc's shear, so their light keeps the gas's long patches at less contrast. A spread of
- * .26 in ln is assumed for them and .07 for the old stars (which answer to the clouds' pull only).
+ * .36 in ln is assumed for them and .07 for the old stars (which answer to the clouds' pull only).
  */
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
 import { armState } from './gas/arm-state';
 import { discStructure, structureAt } from './gas/disc-structure';
 
-export const MOTTLE = { old: .07, middle: .26 } as const;
+export const MOTTLE = { old: .07, middle: .36 } as const;
 /** Strain of the mottling over the gas's: star clouds are rounder than lanes. Assumed. */
 export const MOTTLE_TWIST = .6;
 /** Where in the noise the older births lie: another place of the same law. */

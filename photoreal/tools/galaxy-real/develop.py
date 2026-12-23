@@ -36,7 +36,7 @@ FLUCTUATION = {'old': (-1.7, -.4, .7), 'young': (-4.6, -4.4, -4.4)}
 
 
 def grain(nmgy, distance_mpc, seed=1):
-    """(7, h, w) of preview.py to four bands, with the light of finitely many stars: each pixel is a gamma draw of its mean and L^2 sum."""
+    """(9, h, w) of preview.py to four bands, with the light of finitely many stars: each pixel is a gamma draw of its mean and L^2 sum."""
     rng = np.random.default_rng(seed); out = np.empty((4,) + nmgy.shape[1:])
     shared = {k: rng.random(nmgy.shape[1:]) for k in FLUCTUATION}
     from scipy.special import gammaincinv
@@ -69,7 +69,14 @@ def field(shape, pixel_arcsec, seed=1, stars_per_arcmin2=1.2):
         lay(rng.random() * w, rng.random() * h, r, .3 + .7 * rng.random(), math.pi * rng.random(), (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I))
     for _ in range(rng.poisson(area * stars_per_arcmin2)):
         m = 25 - 9 * rng.random() ** 1.6; t = rng.random(); vi, bv = (.3 + 1.1 * t ** 2, .3 + .8 * t); I = 10 ** (.4 * (22.5 - m))
-        lay(rng.random() * w, rng.random() * h, 0, 1, 0, (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I))
+        x, y, f = rng.random() * w, rng.random() * h, (I, I * 10 ** (-.4 * vi), I * 10 ** (-.4 * (vi + bv)), I)
+        lay(x, y, 0, 1, 0, f)
+        # Four spikes of the mirror's supports, a few per cent of the light, falling as one over distance.
+        for a in (.6, .6 + math.pi / 2, .6 + math.pi, .6 + 1.5 * math.pi) if m < 19 else ():
+            for d in np.arange(1.5, min(w / 8, 60), .5):
+                i, j = int(x + d * math.cos(a)), int(y + d * math.sin(a))
+                if 0 <= i < w and 0 <= j < h:
+                    for c in range(4): out[c, j, i] += .003 * f[c] / d
     return out
 
 
@@ -93,10 +100,10 @@ def with_line(img, share=.3):
     return out
 
 
-def colour(img, white=WHITE, level=None, soft=300., sat=2.3, black=.0005):
+def colour(img, white=WHITE, level=None, soft=70., sat=1.6, black=.001):
     """Each filter through its own asinh curve, then red, green, blue, and a little saturation: how observatories make their
     colour pictures (stretch the filters one by one, then colour them). One curve for all three (Lupton+ 2004) keeps every hue at full strength instead."""
-    x = img * white[:, None, None]; level = level or np.percentile(x.mean(0), 99.95)
+    x = img * white[:, None, None]; level = level or np.percentile(x.mean(0), 99.97)
     y = np.arcsinh(soft * np.maximum(x / level - black, 0)) / math.asinh(soft)
     m = y.mean(0); y = m + sat * (y - m); top = y.max(0); over = np.maximum(top - 1, 0)
     # Past white the picture goes white, not to a pure colour.
@@ -123,7 +130,7 @@ if __name__ == '__main__':
     q.add_argument('--minutes', type=float, default=40.); q.add_argument('--stretch', default='colour'); o = q.parse_args()
     img = np.load(o.image) if o.image.endswith('.npy') else None
     if o.made: img = img * (o.made / o.distance) ** 2
-    if len(img) == 7: img = grain(img, o.distance)
+    if len(img) == 9: img = grain(img, o.distance)
     arcsec = o.pixel / (o.distance * 1e6) * 206264.8
     seen = expose(img, arcsec, o.telescope, o.minutes)
     if len(seen) == 4: seen = with_line(seen)

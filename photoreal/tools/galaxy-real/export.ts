@@ -7,7 +7,7 @@ import { findScenario } from '../../src/photometric/presets';
 import { generateProceduralSplats } from '../../src/photometric/procedural';
 import { defaultSessionState } from '../../src/session/renderer-session';
 import { compileBandLut } from '../../src/photometric/spectra';
-import { buildGasMaps } from '../../src/photometric/physics/dust/gas-maps';
+import { buildGasMaps, hydrogenPerDust } from '../../src/photometric/physics/dust/gas-maps';
 import { vtDustField, calmLoss } from '../../src/photometric/volume/fill-tables';
 import { VT_CALM } from '../../src/photometric/volume/sample-twin';
 import { GAMER_BAND, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OFFSETS, GAMER_ROTATIONS, GAMER_SHEETS, gamerLut } from '../../src/photometric/physics/dust/gamer';
@@ -24,6 +24,7 @@ export const BAND_SETS: Record<string, [string, string, string]> = {
   opt: ['hst.acs.f814w', 'hst.acs.f555w', 'hst.acs.f435w'],
   line: ['hst.acs.f658n', 'hst.acs.f658n', 'hst.acs.f658n'],
   uv: ['hst.wfc3.f336w', 'galex.nuv', 'galex.fuv'],
+  nir: ['2mass.ks', '2mass.h', '2mass.j'],
 };
 const [out, jobFile] = process.argv.slice(-2) as [string, string];
 mkdirSync(out, { recursive: true });
@@ -77,7 +78,7 @@ for (const job of JSON.parse(readFileSync(jobFile, 'utf8')) as { id: string; pre
   put('layers', starLayers(ctx, 256 * 256, (i) => [((i % 256) + .5) / 128 * box - box, (Math.floor(i / 256) + .5) / 128 * box - box]), [256, 256, 4]);
   if (gas?.tables) {
     const size = job.map ?? 1024, maps = buildGasMaps(gas, ctx, size, size), k = gas.kpcPerUnit;
-    put('gasParams', maps.params, [maps.params.length]); put('gasMap', maps.map, [size, size, 4]); put('gasAux', maps.aux, [size, size, 4]);
+    put('hydrogen', hydrogenPerDust(gas, maps.rMin, maps.lnSpan), [64]); put('gasParams', maps.params, [maps.params.length]); put('gasMap', maps.map, [size, size, 4]); put('gasAux', maps.aux, [size, size, 4]);
     put('field', vtDustField(ctx, params, true, maps.params), [32]); meta.sheets = GAMER_SHEETS;
     put('lut', gamerLut(GAMER_DEFAULTS).filter((_, i) => i % 4 === 0), [4, 64, 64]);
     put('octaves', GAMER_ROTATIONS.flatMap((r, i) => [...r, GAMER_LACUNARITY[i]!, ...GAMER_OFFSETS[i]!]), [GAMER_ROTATIONS.length, 13]);

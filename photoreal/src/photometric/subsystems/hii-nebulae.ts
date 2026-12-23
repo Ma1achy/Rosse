@@ -63,11 +63,14 @@ function emitBirthRegions(writer: SplatBufferWriter, ctx: GalaxyStructureContext
     if (ctx.anchors.length < 1600) ctx.anchors.push({ x: b.x, y: b.y, z: b.z, radius: r / pc, lum1e6Lsun: light * share, logAge: 6 + Math.log10(Math.max(1, b.ageMyr)), logZ: 0, kind: 2 });
     // Uneven parts: each takes a share that spans a factor of ten.
     const w = Array.from({ length: n }, (_, k) => 10 ** (1.2 * v(10 + k))), sum = w.reduce((a, c) => a + c, 0);
+    // Part one is the region's faint body, and holds a third of its light.
+    if (n > 1) w[0] = .5 * (sum - w[0]!);
+    const whole = w.reduce((a, c) => a + c, 0);
     for (let k = 0; k < n; k++) {
       // Shells are broken: the parts cover from a third to most of the way round, some of them stand off it.
-      const open = shell ? .35 + .55 * v(3) : 1, a = turn + 2 * Math.PI * open * (k + .9 * (v(150 + k) - .5)) / n, far = n === 1 ? 0 : shell ? r * (.55 + .65 * v(170 + k) ** .5) * (1 + .35 * Math.cos(a - 7 * v(4))) : r * .9 * v(170 + k) ** .8 * (k ? 1 : .2);
-      const size = n === 1 ? .42 * r : shell ? r * (.07 + .11 * v(230 + k)) : r * (.08 + .28 * v(230 + k) ** 2);
-      emit(b, b.x + far * Math.cos(a) / pc, b.y + far * Math.sin(a) / pc, b.z, size, 1 + (shell ? .9 : .7) * v(190 + k), shell ? a + Math.PI / 2 : Math.PI * v(210 + k), share * w[k]! / sum, false, slot++);
+      const open = shell ? .35 + .55 * v(3) : 1, a = turn + 2 * Math.PI * open * (k + .9 * (v(150 + k) - .5)) / n, far = n === 1 || !k ? .15 * r : shell ? r * (.55 + .65 * v(170 + k) ** .5) * (1 + .35 * Math.cos(a - 7 * v(4))) : r * .9 * v(170 + k) ** .8 * (k ? 1 : .2);
+      const size = n === 1 || !k ? .42 * r : shell ? r * (.07 + .11 * v(230 + k)) : r * (.08 + .28 * v(230 + k) ** 2);
+      emit(b, b.x + far * Math.cos(a) / pc, b.y + far * Math.sin(a) / pc, b.z, size, 1 + (shell ? .9 : .7) * v(190 + k), shell ? a + Math.PI / 2 : Math.PI * v(210 + k), share * w[k]! / whole, false, slot++);
     }
   });
   const near = all.slice(0, glows), glow = near.reduce((s, b) => s + Math.sqrt(b.w), 0);
