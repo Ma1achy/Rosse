@@ -87,7 +87,35 @@ Stretched beyond their range: the lava opening law on ice; Earth's cone shapes o
 
 ## 5. What each picture shows, and what still gives it away
 
-STATE
+Judged by us only, against memory. Nobody outside has looked. Worst fault first in each row.
+
+| Picture | Cause that placed it | What still gives it away |
+|---|---|---|
+| `ridge-stand` a crack to stand beside | plates part at 5.5 km/Myr | lava top too even and grey, with little moss for so wet a place; column rows too straight |
+| `ridge-down` a crack looking down into | same | water a flat teal with no floor to be seen; near rim cut in saw teeth |
+| `columns` | the largest drop of that swarm | too many short rows of columns at one height; few fallen columns at the foot |
+| `scarp` fresh step across a plain | slip of the last 6000 years | the bank is one brown mass without layers of gravel; stones too much of one kind |
+| `rift-air` | 5 km/Myr of pull, 2 million years of slip | a long wall at one height along the main fault; ground soft and pale; no plants; furrows of one size |
+| `rift-fly` clip | same | as above |
+| `mud` | widest dried pond of the rift | ground between cracks a little smeared; no curled flakes |
+| `ridge-air` ridge above the sea | parting plates | flows are blurred patches from this height; ground lacks forms of 10 to 100 m |
+| `maar` | melt meeting wet ground on a crack | wall thin and even; no layers of ash |
+| `lake`, `skylight` | largest crack; young flow | crust is cells and not moving plates; ledges almost black; wall in the skylight smeared |
+| `rope`, `rope-close` | youngest smooth flow | ropes comb-straight in places; at 10 cm the skin looks like cast metal, with dimples too round |
+| `slip`, `slip-stand` | plates slide at 9 km/Myr, 45 000 years | hills round and like fur; washes one pale ribbon; the trace itself hardly shows from the air |
+| `folds` | country shortened by 22 km of thickening | seen as a cut plateau: the folds' noses do not read. **Beds, folds and wear are planet-geology's**, only drawn by us |
+| `cone` at dawn | young arc volcano on land | less steep than the finest real cones; no forest; far hills like cloth |
+| `ash` | same volcano, 3 million kg/s, 11 km high | cloud edge too much like cotton balls; no ash falling out |
+| `neck` | the one vent on land older than 1.5 Myr | dikes are rows of pillars and not walls; plain too bare; body lacks upright jointing |
+| `shield-space`, `shield-rim` | giant shield on a still lid | flows are plain rays; crater rims drawn thin; rim ground ridged like bark |
+| `wrinkle` | a cooling still lid. **Its place and strike are ours, not read from a map**, for planet-geology keeps no stress there | lost among craters; ridge broken up |
+| `ice` | main ridge of the ice shell | blocks as clean as cut glass; no rubble in the slot; light inside ice is only a tint |
+| `io` | foot of the highest block | mountain smooth as clay; flow edge without lobes; plain pale, not varied |
+| `ladder-0` to `-4` | the ridge | places agree; from orbit there is no cloud and coasts are hard |
+
+**Common to all:** clean sky without cloud; no plants; colours of rock too alike within a picture; loose ground lacks grass, tracks and drift.
+
+**Not from a cause:** which side of a break is higher (86 % toward the middle, OURS), the number of cones in a row, the neck's height and its four dikes, the four sunk craters of the giant shield, and which hour the volcano erupts.
 
 ## 6. Rounds
 
@@ -100,7 +128,7 @@ STATE
 | 5 | flakes hanging in cracks | layers thinner than the ray's stop distance passed for a touch |
 | 6 | slots pitch black; white continents and a square island from orbit | light rays too wide to enter a slot, now narrow; the whole globe had been given one place's climate; wide pixels stopped high above the sea |
 
-Small sheets of the rounds are in the images branch under `rounds/`.
+Only the last rounds were kept as pictures (`rounds/` in the images branch); the earlier drafts were overwritten.
 
 ## 7. Cost
 
@@ -125,7 +153,7 @@ A *step* reads one page (four cells of 21 numbers). A *wall* asks for 9 pieces i
 
 ## 8. Asked for and not done
 
-**Built but shown in no finished picture:** steam alone, wrinkle ridges' neighbours, thrust faults (`Kind::Thrust` exists; the fold belt is planet-geology's own ground drawn by us).
+**Built but shown in no finished picture:** thrust faults (`Kind::Thrust` exists; the fold belt is planet-geology's own ground drawn by us).
 
 **Not built:**
 - Pulling apart: hot springs, mud pots, vents and pillow lava on the sea floor. `landforms-fire` has first versions.
