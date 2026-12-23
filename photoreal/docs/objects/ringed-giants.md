@@ -115,6 +115,8 @@ Paths under `photoreal/src/`. No second tree, no new renderer: a ring is one clo
 3. **Got worse:** cloud relief plus cloud shadows made Neptune look like plaster, and put dark specks on Uranus. Relief removed there, shadows halved and faded near the day's edge, Uranus's turned off.
 4. Neptune paler. Backlit Saturn moved fully into shadow (the star had been just past the limb). Craters added to moons.
 
+5. The dive flickered: brightness jumped by up to 7.6 of 255 levels between frames. The path swung the whole distance flown round with the heading, moving the ring sideways by kilometres a frame. Now each frame adds only its own step, and a test guards it. The large flight stills were made before this fix: same place and height, slightly different boulders from the clip.
+
 **Three clearest differences from real pictures now (from memory):** Saturn's globe has slightly stronger, smoother bands than natural-colour views; the lit A ring is too even; Neptune's clouds are too many and too evenly spread.
 
 ## 7. Cost of each pass

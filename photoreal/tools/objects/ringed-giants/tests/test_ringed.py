@@ -31,3 +31,7 @@ def test_boulders_block_the_right_share():
         n = 40000; o = np.array([[*g.uniform(-4e3, 4e3, 2), 60.] for _ in range(n)]); m = sum(B.hit(o[i], d, 0., 200., 2, 1., tk, 0., 0., 3, 0.)[0] < 1e29 for i in range(n)); T = 1 - m / n; assert abs(-np.log(T) * abs(d[2]) / tk - 1) < .13, (tk, T)
 def test_ring_seen_edge_on_vanishes_but_holds_light():
     t = np.array([slab.first(1., .3, m, True) for m in (.01, .1, .5)]); assert t[0] > t[1] > t[2]
+def test_flight_moves_smoothly():
+    """The path once swung the whole flown distance round with the heading, which made the ring jump by kilometres a frame."""
+    import flight as F
+    p = np.array([F.travelled(i) for i in range(F.N)]); step = np.linalg.norm(np.diff(p, axis=0), axis=1); a = np.array([F.path(i / (F.N - 1))[0] for i in range(F.N - 1)]); assert np.all(step < .0095 * a + .01); assert np.abs(np.diff(step)).max() < 60
