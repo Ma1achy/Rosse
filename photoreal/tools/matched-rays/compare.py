@@ -11,9 +11,9 @@ def cached(f,make):
     return pickle.load(open(f,'rb'))
 WIDE={2:'rubin-1',4:'rubin-1',8:'rubin-0.25'}                                       # the spread each spacing's places are solved for
 def places(s,noise=.3): return cached(f'{D}/tab/places-{s}-{noise}.pkl',lambda:solve_table(S.load(KD+WIDE[s]+'.f32'),s,noise=noise,weights=False))
-def table(s,sg,noise=.3,wn=3.):
+def table(s,sg,noise=.3,wn=3.,kn=1.):
     """places are one set a spacing; weights depend on the spot's width and the rays' own noise only"""
-    t=places(s,noise); return cached(f'{D}/tab/w-{s}-{sg:.3f}-{noise}-{wn}.pkl',lambda:solve_table(None,s,sigma_a=sg,noise=wn,given=t))
+    t=places(s,noise); return cached(f'{D}/tab/w-{s}-{sg:.3f}-{noise}-{wn}-{kn}.pkl',lambda:solve_table(None,s,sigma_a=sg,noise=wn,kept_noise=kn,given=t))
 def scene_lib(v,kind='march',opts={},tag=''):
     from library import WIN,dense
     x0,y0=WIN[v]; M.BLUE=blue(v); return M.Traced(dense(v,'true'),dense(v,kind),MAR,v,(x0+MAR/2,y0+MAR/2),opts,tag)
@@ -46,5 +46,7 @@ if __name__=='__main__':
     for name in sys.argv[2:] or ALL:
         f=f'{D}/{tag}-{v}-{name}.json'
         if os.path.exists(f) and not os.environ.get('AGAIN'): continue
-        t=time.time(); R=run(v,name,mixes,float(os.environ.get('NOISE','.3')),os.environ.get('WHICH','ABCEFG')); json.dump(R,open(f,'w'),indent=0); print(v,name,'spot',R['spot'],'light',np.round(R['light'],4),'dense',{k:round(x,2) for k,x in R['dense']['true'].items()},round(time.time()-t),'s',flush=True)
+        t=time.time(); w=os.environ.get('WHICH','ABCEFG'); R=run(v,name,mixes,float(os.environ.get('NOISE','.3')),w)
+        if os.path.exists(f): R['rows']=[r for r in json.load(open(f))['rows'] if r['version'] not in w]+R['rows']      # AGAIN with WHICH replaces those versions only
+        json.dump(R,open(f,'w'),indent=0); print(v,name,'spot',R['spot'],'light',np.round(R['light'],4),'dense',{k:round(x,2) for k,x in R['dense']['true'].items()},round(time.time()-t),'s',flush=True)
         if os.environ.get('SHOW'): [print(line(r)) for r in R['rows']]

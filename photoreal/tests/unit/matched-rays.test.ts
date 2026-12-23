@@ -32,26 +32,36 @@ describe('finishing blur', () => {
   });
 });
 
-describe('solved table', () => {
-  const file = readFileSync(new URL('../../src/photometric/physics/data/matched-rays.bin', import.meta.url));
+describe.each([[2, 8], [4, 4], [8, 4]])('solved table, a ray per %i pixels', (spacing, across) => {
+  const file = readFileSync(new URL(`../../src/photometric/physics/data/matched-rays-${spacing}.bin`, import.meta.url));
   const data = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
-  const words = 16 * 256 * 9, entries = new Uint16Array(data, 0, 2 * words), cover = new Float32Array(data, 4 * words, 4096);
-  const places = new Uint16Array(data, 4 * words + 4 * 4096, 1024);
+  const pixels = (spacing * across) ** 2, words = 16 * pixels * 9;
+  const entries = new Uint16Array(data, 0, 2 * words), cover = new Float32Array(data, 4 * words, 16 * pixels);
+  const places = new Uint16Array(data, 4 * (words + 16 * pixels), 1024);
   it('covers every pixel once over the cycle', () => {
-    expect(data.byteLength).toBe(4 * words + 4 * 4096 + 2048);
-    for (let p = 0; p < 256; p++) expect(cover[15 * 256 + p]!).toBeCloseTo(1, 1);
-    for (let p = 0; p < 4096; p++) {
+    expect(data.byteLength).toBe(4 * (words + 16 * pixels) + 2048);
+    let furthest = 0, worst = 0, window = 0;
+    for (let p = 0; p < pixels; p++) furthest = Math.max(furthest, Math.abs(cover[15 * pixels + p]! - 1));
+    for (let p = 0; p < 16 * pixels; p++) {
       let alone = 0;
       for (let k = 5; k < 17; k++) alone += (entries[18 * p + k]! >> 5) / 2047;
-      expect(alone).toBeCloseTo(1, 2);
-      for (let k = 0; k < 17; k++) expect(entries[18 * p + k]! & 31).toBeLessThan(25);
+      worst = Math.max(worst, Math.abs(alone - 1));
+      for (let k = 0; k < 17; k++) window = Math.max(window, entries[18 * p + k]! & 31);
     }
+    expect(furthest).toBeLessThan(0.02);
+    expect(worst).toBeLessThan(0.005);
+    expect(window).toBeLessThan(25);
   });
-  it('spreads the step phases of a frame', () => {
+  it('keeps each ray in its block and spreads the steps of a frame', () => {
+    const n = across * across;
     for (let f = 0; f < 16; f++) {
       const seen = new Set<number>();
-      for (let i = 0; i < 64; i++) seen.add((places[64 * f + i]! >> 7) & 7);
-      expect(seen.size).toBe(8);
+      for (let i = 0; i < n; i++) {
+        const e = places[n * f + i]!;
+        expect(Math.max(e & 15, (e >> 4) & 15)).toBeLessThan(2 * spacing);
+        seen.add(e >> 11);
+      }
+      expect(seen.size).toBeGreaterThanOrEqual(6);
     }
   });
 });
