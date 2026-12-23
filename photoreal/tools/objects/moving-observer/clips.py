@@ -38,7 +38,7 @@ def galaxy_pass():
     """Past the spiral at 0.7 c, turning to keep it in view. Each frame is the still view from that event, boosted."""
     f = Film('clip-galaxy-pass'); g, pts = H.gal(); far = H.field(); n = NF or 120; fl = O.unit([-.35, 1., -.06]); mid = np.array([10.5, -3., 3.6])
     for u in np.linspace(-20, 17, n):
-        e = mid + fl * u; c = O.unit(np.array([1.5, 0, 0]) - e); d = O.to_ship(c[None], fl * .7)[0][0]; cam = C.Camera(d, fov=72, w=W0, h=H0); x = X.galaxy_view(g, e, fl * .7, cam, ss=1, points=pts); far.draw(x, cam, fl * .7); f.add(x, cam, 90, '0.7 c')
+        e = mid + fl * u; c = O.unit(np.array([1.5, 0, 0]) - e); d = O.to_ship(c[None], fl * .7)[0][0]; cam = C.Camera(d, fov=72, w=W0, h=H0); x = X.galaxy_view(g, e, fl * .7, cam, ss=1, points=pts); far.draw(x, cam, fl * .7); Y = x[..., 1]; lit = Y[Y > .02 * np.percentile(Y, 99.5)]; f.add(x, cam, [float(np.percentile(lit, 62))], '0.7 c')   # meter the galaxy, not the empty sky
     f.end()
 
 

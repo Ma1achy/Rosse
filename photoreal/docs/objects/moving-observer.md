@@ -79,7 +79,7 @@ Nothing can move faster than light through flat space, so no "view at 2c" exists
 **B. "Ignore relativity".** All four switches at zero. The camera is simply placed along the path. Label it as a travel aid, not physics.
 
 **Changing mode without a jump.**
-- *Rocket to bubble:* brake to rest, then raise v from zero. At the join both are plain flat space at rest, so pictures and first changes agree (TESTED to 3×10⁻⁵). Both can overlap: apply the boost first, then the bubble map.
+- *Rocket to bubble:* brake to rest, then raise v from zero. At the join both are plain flat space at rest, so pictures and first changes agree (TESTED to 3×10⁻⁵). In `clip-hand-over` the picture changes least at the join: 0.2 grey levels a frame against 11 while braking. Both can overlap: apply the boost first, then the bubble map.
 - *Rocket to B:* every switch is a number from 0 to 1. Slide all four down over about a second at fixed speed, then let the speed pass c. The light never sees a β of 1 or more: hold it at the last real value while the switches are above zero.
 - *B to bubble:* B at zero switches is the still view, which is also the bubble at v = 0.
 - Exposure must follow with a lag. The scene's brightness changes by up to 10⁸.
@@ -211,6 +211,8 @@ No new pipeline, tree or renderer is needed.
 `photoreal/tools/objects/moving-observer/` (see its README). 30 tests: the textbook formulas, energy of a boosted uniform bath, solid angles, two boosts in a row, round outline of a fast ball, moving ship against moving ball, blackbody and line rules, all rows of the hole table, bubble laws inside and outside, mode change, stars through the mesh.
 
 Approximate: spectra of single stars as blackbodies; dust loss without light scattered back in; band strengths of the planet's air; faint stars and galaxy shapes made up; the glare amounts.
+
+Pictures, clips and the marked list of target features: branch `cloud/moving-observer-images`. The shared `cloud/glow` tool had not been pushed, so `camera.py` holds its own glare and film.
 
 ## 8. Weakest points
 
