@@ -20,13 +20,12 @@ def read(T, p):
     for m in range(8):
         w = 1.; ix = []
         for d in range(3): b = m >> d & 1; w = w * (f[d] if b else 1 - f[d]); ix.append((i[d] + b) % n)
-        o = o + w * T[ix[2], ix[1], ix[0]]
+        o = o + (w * T[ix[2], ix[1], ix[0]]).astype(np.float32)
     return o.astype(np.float32)
 
 
 def sharpen(light, labels, dx, k=2, size=1.6, amp=.8, seed=5, n=96):
     """light [c][z][y][x] and labels [3][z][y][x] -> light k times finer with detail. Mean light kept locally to first order."""
     T = tile(n, seed); L = [up(a, k) for a in labels]; h = dx / k; g = np.zeros_like(L[0])
-    for a in L:
-        for ax in range(3): g += np.gradient(a, h, axis=ax)**2
+    for a in labels: g += up(sum(np.gradient(a, dx, axis=ax)**2 for ax in range(3)).astype(np.float32), k)
     cell = size / (n / 8); s = np.sqrt(g / 3) * h / cell; a = amp * np.exp(-(s / 1.6)**2); e = np.exp(a * read(T, [c / cell for c in L]) - .5 * a * a); return np.stack([up(c, k) * e for c in light])
