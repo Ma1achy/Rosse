@@ -137,11 +137,11 @@ export const WATER: Record<string, Scene> = {
     views: [{ name: 'air', eye: [500, 120, 230], at: [840, 700, 0], fov: 60, sun: [300, 24] }, { name: 'map', eye: [820, 640, 700], at: [820, 820, 0], fov: 62, sun: [300, 28] }, { name: 'ground', on: 'grass', eye: [700, 500, 3.5], at: [900, 900, 0], fov: 62, sun: [290, 20] }],
   },
   atoll: {
-    build() { const r = region('atoll', 1024, 9, 101), S = 9216; timed(r, 'reef', () => atoll(r, { x: S / 2, y: S / 2, rim: a => 3050 * (1 + 0.16 * Math.cos(2 * a + 0.6) + 0.07 * n2(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 4)), peak: 0, sunk: 900, wind: 0.6, lagoon: 26 })); r.outside = 'edge'; return r; }, look: () => tropic(),
+    build() { const r = region('atoll', 1024, 9, 101), S = 9216; timed(r, 'reef', () => atoll(r, { x: S / 2, y: S / 2, rim: a => 3050 * (1 + 0.16 * Math.cos(2 * a + 0.6) + 0.07 * n2(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 4)), sunk: 900, wind: 0.6, lagoon: 26 })); r.outside = 'edge'; return r; }, look: () => tropic(),
     views: [{ name: 'air', eye: [4600, -400, 2700], at: [4600, 3900, 0], fov: 64, sun: [130, 52] }, { name: 'low', eye: [7700, 3000, 160], at: [7100, 5400, 0], fov: 66, sun: [240, 40] }],
   },
   barrier: {
-    build() { const r = region('barrier', 1024, 9, 103), S = 9216; timed(r, 'reef', () => atoll(r, { x: S / 2, y: S / 2, rim: a => 3350 * (1 + 0.10 * Math.cos(2 * a + 2) + 0.07 * n2(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 9)), peak: 1050, sunk: 330, wind: 2.2, lagoon: 30 })); r.outside = 'edge'; return r; }, look: () => tropic(),
+    build() { const r = region('barrier', 1024, 9, 103), S = 9216; const hill = timed(r, 'old volcano worn by rivers', () => { const d = (x: number, y: number) => Math.hypot(x - S / 2, y - S / 2) * (1 + 0.14 * n2(x / 2600, y / 2600, 7)); relief(r, { uplift: (x, y) => 105 * smooth(3300, 500, d(x, y)) * (1 + 0.35 * n2(x / 1500, y / 1500, 8)) + 14, start: (x, y) => 900 * smooth(3300, 0, d(x, y)), fix: (x, y) => d(x, y) > 3300 ? 0 : null, limit: 1.1, steps: [100, 40, 16, 6] }); return r.rock.slice(); }); timed(r, 'reef', () => atoll(r, { x: S / 2, y: S / 2, rim: a => 3350 * (1 + 0.10 * Math.cos(2 * a + 2) + 0.07 * n2(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 9)), island: hill, sunk: 250, wind: 2.2, lagoon: 30 })); r.outside = 'edge'; return r; }, look: () => tropic(),
     views: [{ name: 'air', eye: [2600, -300, 1700], at: [4700, 4300, 0], fov: 60, sun: [120, 46] }],
   },
   fan: {
