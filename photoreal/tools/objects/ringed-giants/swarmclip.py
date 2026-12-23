@@ -2,8 +2,8 @@
 import sys, os, numpy as np, swarmviews as V, ringmodel as RM, views as VW, scene as S, develop as DV
 # speed: ring seconds per second of film
 CLIP = {
- 'drift': dict(ring='A', alt=9., heading=165., pitch=-9., ev=1.5, sun=(24, 74), lon=150., secs=7, speed=700., t0=52000.),
- 'shear': dict(ring='A', alt=300., heading=100., pitch=-62., ev=2.0, sun=(24, 74), lon=150., secs=8, speed=3000., t0=40000., fade=(.2, .6)),
+ 'drift': dict(ring='A', alt=9., heading=165., pitch=-9., ev=1.5, sun=(24, 74), lon=150., secs=6, speed=700., t0=52000.),
+ 'shear': dict(ring='A', alt=300., heading=100., pitch=-62., ev=2.0, sun=(24, 74), lon=150., secs=6, speed=3000., t0=40000., fade=(.2, .6)),
  'retro': dict(ring='A', alt=300., heading=100., pitch=-62., ev=2.0, sun=(24, 74), lon=150., secs=6, speed=3000., t0=40000., fade=(.2, .6), dirn=-1),
 }
 FPS = 24
