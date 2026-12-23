@@ -69,3 +69,37 @@ Faults seen in our own pictures today, to be fixed by whichever job owns them:
 - Titan: one flat orange with a hard horizon; storm clouds: folded foil
 
 **The test, every round.** Put the picture beside three real photographs of the same kind of place, at the same size, or, if no photograph can be opened, beside the measured facts for it. Write what a geologist would call wrong and what a photographer would. Fix the worst first. Photographs are for checking only: never commit them and never use them as textures.
+
+## Ground comes from its history (owner's design, 23 December)
+
+The owner: do not treat each material as its own procedural shader. Couple materials to the environmental processes that made them, so the same rock comes out differently on Earth, Mars, Titan or an invented world. "The distinction is between generating something that looks like sandstone and generating sandstone-like morphology because the environmental conditions favour its formation and erosion."
+
+**Where we stand.** Already caused: rivers, slopes, glaciers and dunes on the maps; the colours of hot springs from water temperature; crater counts from surface age. Not caused: a material's cracks, holes, coats and stones are typed in by hand in its record (`land-kinds/matter.ts`), and a table picks which land and which record a place gets. That last link is to be replaced.
+
+**The chain.** World -> conditions at a place -> history -> surface. One chain for all worlds, with no branch for a named planet.
+
+1. *World*: gravity, air (pressure, density, make-up), sunlight and its cycle, which liquid can exist, volatiles, crust chemistry, inner heat, age, life or none.
+2. *Conditions*, from the CPU maps, once per page: temperature and its daily and yearly swing; crossings of the melting point of whatever liquid is there; rain and run-off; evaporation against supply; wind drag against the threshold to move grains, with its main directions; impacts since the surface was laid; uplift, burial and erosion rate, hence how long this face has been bare; hot water nearby.
+3. *History*: a short ordered list of episodes, each with a process, a strength, a length of time and a direction. Order matters: sand laid, buried and cemented, lifted, cut by water, dried, then blasted by wind. Older marks survive only where younger ones have not removed them.
+4. *Surface*: each process is one operator that changes the same ground state: height, crack sets, grain and stone sizes, rounding, cement or strength, coats, minerals, wetness, loose cover. The renderer reads that state and knows no process names.
+
+| Process | Needs | Leaves |
+|---|---|---|
+| Drying | fine sediment that shrinks, and a liquid that comes and goes | crack plates whose width goes with layer thickness; curled edges when thin |
+| Wind abrasion | an atmosphere, grains it can move, time | polished faces and grooves on the windward side, undercut bases, lag stones |
+| Frost cracking | pore liquid, and time spent in the cracking range below its melting point; crossings alone are not enough | angular blocks along joints, scree, sorted ground where it also thaws |
+| Heat stress | a large, fast temperature swing; works without air | thin flakes, split boulders |
+| Chemical precipitation | a dissolved mineral and a cause to drop it: evaporation, loss of gas, cooling | terraces, crusts, cement, veins, varnish |
+| Volcanic cooling | melt, thickness, cooling rate, gas, water or air | columns (faster cooling, thinner columns), glassy skin, bubbles, clinker |
+| Hot-water flow | heat, liquid, open cracks | mineral zones ordered by temperature; living mats only where the world has life |
+| Small impacts | little or no air, time | broken fine soil whose depth grows with age, rounded edges, glass, darkening |
+| Rain and run-off | a liquid that falls, slope, gravity | rills, sediment sorted by size, washed gravel, bare rock |
+| Chemical decay | liquid, warmth, time | clay, rounded core stones, rust, soil depth |
+
+**Rules.**
+- *Similar shapes can have different causes.* Crack plates come from drying, from cooling ice and from salt. Use one crack-pattern operator with different drivers, scale and depth.
+- *Use ratios, so that other worlds follow without tuning:* wind drag over the threshold drag, bed drag over what moves a grain, fall speed over turbulence, crack spacing over layer depth, erosion rate over weathering rate. Gravity, density and viscosity enter there. Give the source of each law, its range, and say where it is stretched beyond it.
+- *A process with no means must leave nothing:* no drying cracks where no liquid was ever present, no wind polish without air, no frost blocks without a liquid that froze, no mats without life. These are tests.
+- *It must stay cheap.* Not a simulation while running. Conditions and history are solved on the CPU per page, in the background, and kept as a few small maps. The operators are closed forms or short passes when a tile is made. The picture reads the finished state.
+- *Same seed, same ground*, at every distance and on every visit. Where an operator's marks are smaller than a pixel, their mean colour, shade and roughness must carry on.
+- *Looks still decide.* If a true cause gives a poor picture, find the missing process or the wrong strength; do not paint over it.
