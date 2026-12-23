@@ -57,7 +57,7 @@ def _paint(kind, P, W, t, px_km):
             if abs(v[1]) > 80:                                      # polar cyclones: a clear eye and cloud arms wound the way the wind turns
                 x = r[k]; b = o['ang'][k]; arm = np.sin(3 * b + np.sign(v[1]) * 5.5 * np.log(np.maximum(x, .05)) + .7 * n1); q = np.exp(-(x / 1.45)**4); c += q * (.30 * arm * smooth(x, .1, .4) + .16) - .5 * np.exp(-(x / .16)**2); d *= 1 - .45 * q; continue
             x = r[k] * (1 + .02 * n1.clip(-2, 2)); core = np.exp(-(x / 1.02)**6)
-            if v[2] > 4e6: ring = np.exp(-((x - 1.32) / .2)**2); c = c * (1 - .7 * ring) + .9 * .7 * ring; d *= 1 - .8 * ring; c = c * (1 - core) + core * (.92 + .06 * n2); d = d * (1 - core) + core * np.maximum(4.0 + .8 * np.sin(2 * ANG[k] + 5. * np.log(np.maximum(x, .08)) + .8 * n1) * smooth(x, .1, .4) + .7 * n1 + .55 * n2 + .3 * n3 - .9 * np.exp(-((x - .55) / .22)**2) + .5 * np.exp(-(x / .25)**2), .8)
+            if v[2] > 4e6: ring = np.exp(-((x - 1.32) / .2)**2); c = c * (1 - .7 * ring) + .9 * .7 * ring; d *= 1 - .8 * ring; c = c * (1 - core) + core * (.92 + .06 * n2); d = d * (1 - core) + core * np.maximum(4.9 + .8 * np.sin(2 * ANG[k] + 5. * np.log(np.maximum(x, .08)) + .8 * n1) * smooth(x, .1, .4) + .7 * n1 + .55 * n2 + .3 * n3 - .9 * np.exp(-((x - .55) / .22)**2) + .5 * np.exp(-(x / .25)**2), .8)
             elif v[2] > 2.4e6: c = c * (1 - core) + core * .9; d = d * (1 - core) + core * (.35 + 1.1 * np.exp(-((x - .55) / .22)**2) + .1 * n2)
             elif v[4] > 0: c = c * (1 - .9 * core) + .9 * core * (.95 + .04 * n2); d *= 1 - .85 * core
             else: c = c * (1 - core) + core * (.08 + .03 * n2); d = d * (1 - core) + core * (3.0 + .3 * n2)
@@ -124,4 +124,4 @@ def globe(kind='jupiter', px=1000, lon=0., lat=0., phase=20., tilt=8., t=None, h
         r2 = ((u - mx)**2 + (v - my)**2) / mr**2; k = (r2 < 1) & (mz > zz); w = np.sqrt(1 - r2[k]); m0 = np.maximum((u[k] - mx) / mr * s[0] + (v[k] - my) / mr * s[1] + w * s[2], 0); out[k] = rgb(sun_irradiance(C.LAM) / g.au**2 / np.pi * np.array(al))[None] * (m0 / (m0 + w + 1e-3) * 2)[:, None]        # rough airless ground (Lommel-Seeliger)
     img = out.reshape(px, ss, px, ss, 3).mean((1, 3)); cover = (on if rings is None else on | (rings.cover(u, v, Cm) > .3)).reshape(px, ss, px, ss).mean((1, 3)); img += stars(px, px, spx * ss / g.distance, star_seed) * (1 - cover)[..., None]
     return (img, dict(c=c, d=d, h=h, o=o, on=on, P=P, N=N, L=L)) if parts else img
-def exposure(kind, level=.62): return level / (133000 / GIANTS[kind].au**2 * .62 / np.pi)
+def exposure(kind, level=.50): return level / (133000 / GIANTS[kind].au**2 * .62 / np.pi)

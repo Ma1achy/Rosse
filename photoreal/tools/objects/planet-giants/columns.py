@@ -15,13 +15,13 @@ def dye(red, scale=1.): return [[l, 1., 1 - min(red * a * scale, .75), .70] for 
 DYES = (0., .5, 1.3, 2.8, 5.5); DEPTHS = (1.2, 4., 12., 36.)
 
 def jupiter(tau, red):
-    w = worlds.jupiter('mean'); w.particles = [Particles('ammonia cloud', tau, with_gas(.72, .45), (.9, .2, 1.43, 0.)), Particles('dyed haze', 1.8, with_gas(.6, .12), table=dye(red + .10)),
-        Particles('hydrosulphide cloud', 14., with_gas(3.5, 1.4), table=[[.35, 1, .86, .75], [.44, 1, .91, .75], [.52, 1, .940, .75], [.6, 1, .958, .75], [.69, 1, .966, .75]])]; return w
+    w = worlds.jupiter('mean'); w.particles = [Particles('ammonia cloud', tau, with_gas(.72, .45), (.9, .2, 1.43, 0.)), Particles('dyed haze', 1.8, with_gas(.6, .12), table=dye(red + .10, .42)),
+        Particles('hydrosulphide cloud', 20., with_gas(3.5, 1.4), table=[[.35, 1, .90, .75], [.44, 1, .958, .75], [.52, 1, .984, .75], [.6, 1, .994, .75], [.69, 1, .996, .75]])]; return w
 def clearing(tau, red):
     """A dry down-draught: no ammonia cloud, little below; blue air over a dark deep."""
-    w = jupiter(.05, 0.); w.particles[0].tau = max(tau, .02); w.particles[1].tau = .35 + .5 * red; w.particles[2].tau = 1.6; w.ground = [[.4, .05], [.7, .10]]; return w
+    w = jupiter(.05, 0.); w.particles[2].table = [[.35, 1, .86, .75], [.52, 1, .94, .75], [.69, 1, .966, .75]]; w.particles[0].tau = max(tau, .02); w.particles[1].tau = .35 + .5 * red; w.particles[2].tau = 1.6; w.ground = [[.4, .05], [.7, .10]]; return w
 def saturn(tau, red):
-    w = worlds.saturn(); w.particles = [Particles('ammonia haze', tau * 1.4, with_gas(1.5, .2), (.8, .2, 1.43, 0.)), Particles('dyed haze', 4., with_gas(.9, .05), table=dye(red * .55 + .22))]; return w
+    w = worlds.saturn(); w.particles = [Particles('ammonia haze', tau * 1.4, with_gas(1.5, .2), (.8, .2, 1.43, 0.)), Particles('dyed haze', 4., with_gas(.9, .05), table=dye(red + .4, .22)), Particles('deep cloud', 14., with_gas(4., 1.7), table=[[.35, 1, .93, .75], [.44, 1, .975, .75], [.52, 1, .99, .75], [.69, 1, .997, .75]])]; return w
 ICE = [[.38, 1.2, .955, .62], [.44, 1.12, .980, .62], [.50, 1.05, .989, .62], [.56, 1., .990, .62], [.62, .9, .985, .60], [.70, .8, .975, .6]]
 def ice(kind):
     base = worlds.uranus() if kind == 'uranus' else worlds.neptune()
@@ -32,7 +32,7 @@ def ice(kind):
     return f
 MAKE = dict(jupiter=(jupiter, DEPTHS, DYES), clearing=(clearing, (.02, 1.2), (0., 1.)), saturn=(saturn, DEPTHS, DYES), uranus=(ice('uranus'), (0., .15, .6, 3.), (0., 2.7, 5.5)), neptune=(ice('neptune'), (0., .15, .6, 3.), (0., 2.7, 5.5)))
 
-def sky(kind, i, j, lam, version=2):
+def sky(kind, i, j, lam, version=3):
     f = f'{CACHE}/col{version}-{kind}-{i}-{j}-{lam:.3f}.npz'; S = cheap.Sky.__new__(cheap.Sky)
     if os.path.exists(f):
         z = np.load(f); S.__dict__.update({k: (float(z[k]) if z[k].ndim == 0 else z[k]) for k in z.files}); return S
