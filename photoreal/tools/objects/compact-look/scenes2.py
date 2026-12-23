@@ -21,6 +21,7 @@ def wide(**k): return System(7., 2.3, 62., 1.2e18, **{**dict(lx=1.5e37, kind='bh
 def nstar(**k): return System(1.4, .5, 5., 1e17, **{**dict(lx=1.2e37, kind='ns', hr=.06, shock=.6, bulge=1.1, warp=.05, wind=.12, spray=5.), **k})
 
 
+def polar_wd(**k): b = LK.unit(np.array([.42, .30, 1.])); return System(.75, .25, 3.1, 1e15, **{**dict(kind='wd', t2=3300., hr=.02, tau=0., wind=0., spray=0., Twd=22000., mag=.30, mag_x=b[0], mag_y=b[1], mag_z=b[2], st_T=7500., st_tau=1.6, line=.5, over=0., shock=0., bulge=0.), **k})
 XB = xray_table([(.3, 1.2), (1.2, 4.), (4., 12.)], .50)                                # soft, middle and hard X-rays as red, green, blue
 def near_hole(**k): return System(8., .7, 8., 4e17, **{**dict(lx=0., kind='bh', hr=.055, shock=0., bulge=0., wind=0., spray=0., st_tau=0., levels=3, tex=.75, heat=.13, dtex=1.2, tau=60., line=0.), **k})
 
@@ -41,6 +42,8 @@ VIEWS = dict(
     quiet_mid=(quiet, lambda: view(3.0, 66, -62, 38), 5200, 1.9, 6200, 'The same system between outbursts'),
     wide_mid=(wide, lambda: view(3.0, 66, -118, 38), 12000, 2.7, 10000, 'Black hole (7) feeding on a subgiant (2.3 solar masses), 2.6 day orbit'),
     nova_star=(nova, lambda: view(1.45, 80, -78, 50, (.62, 0, .0)), 5200, 1.5, 6000, 'The same system with the spotted companion near: K dwarf, 4500 K, spun up to a 6.6 hour turn'),
+    polar_mid=(polar_wd, lambda: view(2.1, 72, -70, 42, (.42, 0, 0)), 7000, 1.6, 6500, 'Magnetic white dwarf with no disc: the field catches the stream and leads it to the poles'),
+    polar_near=(polar_wd, lambda: view(.62, 74, -50, 52, (.07, 0, .03)), 9000, 1.3, 7500, 'The curtain of falling gas and its landing arcs'),
     hole_mid=(hole, lambda: view(3.2, 66, -118, 36), 17000, 1.0, 9000, 'Black hole (8 solar masses) feeding on a 0.7 solar mass star, in outburst'),
 )
 
