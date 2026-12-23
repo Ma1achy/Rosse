@@ -633,22 +633,80 @@ the 64-bin mesh, the clouds and the young stars, so they stay together:
   336 + 36 (R - 8.15) pc, the scatter of Milky Way masers about their arms
   (Reid+2019, measured). 95 pc of it at the Sun is the thickness of the lane
   (assumed), which the molecular and the cold atomic front share.
-- **Patches.** A lognormal field with periods 8, 4, 2 and 1 kpc, wound by the
-  strain of one epicycle (derived), with a power slope between the LMC's and
-  M31's (measured). Every ring keeps its mass, so the radial profiles do not move.
+- **Patches.** Ridged noise with periods 8, 4, 2 and 1 kpc (none longer than the
+  orbit round the centre), wound by the strain of one epicycle (derived), with a
+  power slope between the LMC's and M31's (measured). Every ring keeps its mass, so the radial profiles do not move.
 - Within 0.8 kpc of the Sun both fade out: that dust is measured.
 
-| Face-on dust column, 4 to 12 kpc | before | now | measured |
+| Face-on dust column, now | 3-7 kpc | 7-12 kpc | measured |
 |---|---|---|---|
-| slope of the power, 0.15-1.5 kpc | 1.55 | 2.23 | LMC 2.18, M31 2.46, M33 1.11 |
-| slope, 0.4-10 kpc | 1.91 | 2.05 | same, single laws |
-| spread at 167 pc, ring means removed | 0.18 dex | 0.26 dex | M31 0.26 (160 um), 0.20 (A_V) |
-| 16-84 % width at 167 pc | 0.60 dex | 0.68 dex | LMC 0.68, M31 0.58, M33 0.48 |
+| spread at 167 pc, ring means removed | 0.31 dex | 0.28 dex | M31 0.26 (160 um), 0.20 (A_V) |
+| spread below 167 pc | 0.14 dex | 0.11 dex | LMC 0.19 |
+| slope of the power, 0.15-1.5 kpc | 2.40 | 2.43 | LMC 2.18, M31 2.46, M33 1.11 |
 
-Sources: Koch+2020 (1912.09459), Utomo+2019, Berkhuijsen & Fletcher 2015. The
-spread of the patches (0.40 in ln for atomic, 0.65 for molecular gas) is
-**fitted** to the third and fourth rows; the slope is not fitted. M33 is flatter
-than any setting here gives.
+Before this section's work the slope was 1.55 and the spread 0.18 dex, over 4 to
+12 kpc. Sources: Koch+2020 (1912.09459), Utomo+2019, Berkhuijsen & Fletcher
+2015. The strength of the patches was **set** by looking at the spread; the
+slopes are results. M33 is flatter than any setting here gives.
+
+**The gas turns against its winding.** Trailing arms run outwards in the
+direction of `winding`, so the disc turns the other way. The arm's wake, the
+winding of patches and holes, and the frame of the map had the opposite sign:
+gas was drawn upstream of its arm and patches as leading arms, which made the
+disc a net of round cells. Stars, clusters, H II regions, the bar's flow and the
+shear of the small dust pattern already had the right sign.
+
+**Feathers** (`gas/feathers.ts`). A lump in the arm keeps the gas's speed along
+the arm and sheds gas that then circles at its own radius. The curve it draws
+leaves the arm at right angles and trails with the shear (Kim & Ostriker 2002),
+so there is no free angle. Spacing 0.36 + 0.073 R kpc (Mandowara+2022, table 4
+without held-out galaxies). Reach (0.3 to 0.95 of the gap, at most 3 kpc),
+contrast (0.8 to 3.2) and thickness (100 pc at the Sun) are assumed. They cost
+the march nothing: they are in the map.
+
+**Atomic or molecular.** Each ring keeps its measured H2 and HI. Inside a ring
+H2/HI goes as (column / shielding column)^1.3; the index is Gnedin & Draine
+2014 (1406.4129, eq. 9: 1.26 at the Sun's ultraviolet, 1.35 at ten times it),
+the column is solved per ring. The relation was fitted at 0.5 kpc and coarser;
+its use on 0.1 kpc cells is assumed. A denser cell also holds more of its H2 in
+clouds. Below a map cell both phases still share one pattern.
+
+**Largest eddies** are 3.7 times the molecular layer's rms height (350 pc at the
+Sun, assumed to hold elsewhere), so the thin inner disc has finer grain, without
+an edge.
+
+**Complexes.** Gas gathers into few large and many small complexes, 0.3 to
+2.3 kpc across before shear, by the mass spectrum of the Milky Way's clouds
+(dN/dM ~ M^-1.6, Rice+2016 1602.02791, at one surface density). They hold 0.3
+of a ring's gas at up to four times the gas around: assumed. The lognormal
+patches are weaker in return (0.2 and 0.3 in ln).
+
+**Shells.** The rim of a superbubble hole is broken: from nothing to about three
+times the even rim along it.
+
+**Bars.** Two lanes on the bar's leading sides follow the ridge of the bar's flow
+and turn through a quarter circle into the nuclear ring (150 pc in the Milky
+Way, measured). They hold about half the ring's cold gas in 50 to 110 pc
+(1 sigma); each has its own gaps and bulges, short feathers on the side the gas
+comes from, and fades where the arm begins. All of these sizes are assumed, as
+linear orbits cannot shock.
+
+**Gas swept from the bar.** The molecular gas between the nuclear ring and the
+bar's end is emptied by 1 - exp(-strength^2 x age / 0.43 Gyr); the time is from
+simulations (Khoperskov+2018: star formation down tenfold in under 1 Gyr), the
+square because a lasting torque is second order in the force. The emptied shape
+is the Milky Way's measured one in bar lengths, so the Milky Way is no test of
+it. M31 is a weak one: with its 4.6 kpc bar the law leaves little gas inside
+3 kpc, where its CO begins. It also puts a twentieth of the gas in the nucleus,
+more than M31 shows. Age: 8 Gyr unless given (`barAgeGyr`; Sanders+2024 for the
+Milky Way). Atomic gas is not swept.
+
+**Mergers.** These maps are each galaxy's own disc. A tidal map is cut to its
+rigid core, so tails carry no gas or dust, and the inflow to the centre only
+raises the star formation, not the gas map.
+
+**Height.** The small pattern is read at the height above the warped midplane
+(`dust_point`), so a change of warp carries the structure with the disc.
 
 The map's rows are stored in a frame wound half as much as the arms. In the old
 frame the height of the plane at the Sun read 48 pc off after interpolation; now
@@ -659,3 +717,88 @@ along their length. The radial profile already fell off smoothly. The Milky Way
 had no warp; it now has the Cepheids' (Skowron+2019, z = 0.0152 (R - 8)^2 kpc
 about nodes at -28 degrees), bent over beyond 20 kpc to stay near the atomic
 warp's 1-2 kpc (Levine+2006; the bend is assumed).
+
+## 15. Gas in mergers (proposed, not built)
+
+**What is known now.** `TidalMap` (scene/deformation.ts) moves any point of a
+disc to its place in the merger: a smooth map with exact derivatives over 26 x 72
+nodes a disc, with the phase of torn rings (`psi`) and the settling into the
+remnant, where gas takes a disc and stars a spheroid. Stars, clusters and packets
+already go through it. The march, the node bounds and the starlight table use
+only the rigid core. Counted for the Antennae preset (gas of both discs):
+
+| time | gas more than 2 kpc from where it is drawn now | torn off | on 1 / 2 / 3 / more sheets |
+|---|---|---|---|
+| 3 | 0.06-0.14 | 0 | 1 / 0 / 0 / 0 |
+| 10 (the preset) | 0.93-0.95 | 0.39-0.41 | .62-.68 / .15-.18 / .06-.08 / .10-.13 |
+| 25 | 0.84-0.90 | 0.40-0.44 | .57-.62 / .21-.24 / .09-.14 / .05-.08 |
+
+A sheet is counted per half-kpc cell, two if the gas in it came from places more
+than 2 kpc apart.
+
+**Reading the pattern where the gas came from.** The march needs the map
+backwards. Each octree node that a moved sheet crosses gets a small brick (8^3
+and a halo, rgba16float): the node's own affine row plus the residual to the
+original place (x, y), the height above the sheet, and the log of the column's
+gain. The sample is `q = A p + brick(p)`; from there on it is today's code: the
+same gas maps, noise and layers, read at q.
+
+- The column is divided by the area stretch, so mass is kept.
+- Neighbouring bricks sample the same map at shared points, so they meet.
+- Up to two sheets a brick are drawn with their patterns. The rest add to the
+  gain: gas cannot pass through gas, so a pattern for each would be wrong too.
+- **Which sheet is which.** A sheet is named by where its gas came from: the
+  disc, and the piece of that disc's own (ring, azimuth) surface that is
+  connected inside the brick without crossing a fold. Two neighbouring bricks
+  share their face texels and find the same pieces there, from the same map, so
+  what they draw on the face is the same sum whatever slot each piece has.
+  Inside a brick one slot never mixes two pieces, because q is only
+  interpolated between texels of the same piece.
+- **No swap that shows.** A sheet's pattern counts by how far its column stands
+  above the third strongest: contrast = smoothstep(1, 1.5, own / third). When
+  the third overtakes the second, both are at contrast 0, plain mean gas, so
+  the exchange of slots changes nothing. The same holds between time steps and
+  along a face. The columns themselves are always all added.
+- Kiloparsec structure stretches in full. Eddies are remade each turnover, so
+  each noise octave stretches only by the strain of one turnover, as its shear
+  already does; otherwise tails turn to threads.
+- The footprint is scaled by the brick's larger stretch, for the right mip.
+- Height: the layer keeps its thickness along the sheet's normal. A tail's own
+  thickening is left out until there is a measured rule.
+
+**Same tree.** The bricks hang on the octree's own nodes as the existing
+"preimage components" (vt_tables rows 145-168, up to four a system, summed by
+`vt_gas_direct`), but per node and not per system. Identity and rigid galaxies
+write no brick and keep their present rows. No second tree.
+
+**What else assumes a rigid disc.** Node bounds (`vt_bound_disc` already refuses
+any other frame, so such nodes take the general bound; it must read the gain),
+which nodes exist (the tails need nodes), and the starlight table: its grid
+follows the core, so tails would be lit by the core's falloff. First version:
+tails take the light of the table's edge plus their own young stars. A tail's
+own old stars are left out there, to be measured before a finer answer.
+
+**Gas driven inward.** The simulation moves 10 x 40 sticky gas parcels a spiral.
+Their radii against the undisturbed ones give the share that has sunk, ring by
+ring. It enters `GasProfiles` as the bar's sweep does: taken from the rings,
+laid in the nucleus, total kept, times the gas the burst has left
+(`gasFraction`). 400 parcels are noisy, so one smooth curve is fitted. The maps
+are rebuilt as for any edit.
+
+**Regions, birth clouds, drifted stars.** Points take the forward map at their
+own place, as stars do; their size takes its local stretch only up to the age of
+the region. Same call, so they stay on their gas.
+
+**Cost.** Undisturbed: no brick, no read, and the shader branch is on a flag the
+system row already has. Disturbed: one more texture read a sample for a sheet,
+and the maps and noise again for a second one (about a third of the gas).
+Memory: about 2,000 bricks a disc at the preset time, 16 MB each disc, estimated
+from the cells above. Refill on a time step: about 2 million texels a disc,
+sliced at 5 ms; the time is not measured, and it decides how smoothly the
+timeline plays. If it is too slow, only bricks whose map moved by more than half
+a map cell are refilled.
+
+**Tests.** Zero companion mass gives today's digests. Mass in tails and discs
+against the map's own. Round trip q -> world -> q under a quarter of a map cell.
+No step across brick faces. The stars' forward map and the dust's backward map
+agree at the star packets. Pictures: the Antennae only.

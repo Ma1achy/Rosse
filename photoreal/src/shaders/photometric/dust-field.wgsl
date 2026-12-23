@@ -25,10 +25,10 @@
 
 struct DustFieldParams {
   scale: vec4f,   // x top period (scene units), y period ratio, z shear multiplier (turnovers; B stretch), w vertical compression
-  shape: vec4f,   // x structure on (0 = flat field), y core radius of the log-spiral default shear (scene units), z unused, w unused
+  shape: vec4f,   // x structure on (0 = flat field), y core radius of the log-spiral default shear (scene units), z radius where the largest eddies reach the top period (scene units, 0 everywhere), w their size at the centre over that
   phase: vec4f,   // xyz noise phase (seed), w unused
   amp: array<vec4f, 4>, // GAMER octave amplitudes a_k / sigma_total (16)
-  gamer: vec4f,   // x alpha, y unresolved-rms factor (octave rms / sigma_total), z unused, w unused
+  gamer: vec4f,   // x alpha, y unresolved-rms factor (octave rms / sigma_total), z band decay (host only), w unused
 }
 
 const DUST_TILE_SPAN: f32 = 4.0;
@@ -160,6 +160,22 @@ fn gamer_resolve(width: f32) -> f32 {
   return 1.0 - smoothstep(0.25, 0.5, width);
 }
 
+// The largest eddies follow the layer's height, close to a straight line in
+// radius (drive: shape.zw). Octaves wider than they are drop out and the rest
+// take their variance (gamer_norm): the same turbulence, driven at a smaller
+// size. Twin: gamerDrive in gamer.ts.
+fn gamer_drive(b: u32, r: f32, drive: vec2f, frequency: f32) -> f32 {
+  if (b > 0u || r >= drive.x) { return 1.0; }
+  return 1.0 - smoothstep(1.0, 2.0, 1.0 / (max(mix(drive.y, 1.0, r / drive.x), 0.125) * frequency));
+}
+
+fn gamer_norm(b: u32, driven: f32, octave_rms: f32) -> f32 { return select(1.0, 1.0 / (octave_rms * sqrt(driven)), b == 0u); }
+
+// Length of path one read stands for (scene units), 0 for a point. An octave of
+// period p keeps p / (p + depth) of its variance in a mean over that path and
+// the rest counts as unresolved, so walls seen in projection are soft.
+var<private> gamer_depth: f32 = 0.0;
+
 // The local shell and measured clouds need two conditional means at
 // the same position. The broader footprint can only remove octaves.
 // Share all eight lattice hashes per octave and filter each sum separately.
@@ -174,13 +190,15 @@ fn gamer_band(q: vec3f, fp: vec2f, stretch: f32, b: u32, f0: f32) -> GamerBand {
   let scale = u_dust_field.scale;
   var sum = vec2f(0);
   var unresolved = vec2f(0);
+  var driven = 0.0;
   var frequency = f0;
   var resolved = vec2<bool>(false);
   for (var j = 0u; j < 4u; j++) {
     let k = 4u * b + j;
-    let ak = u_dust_field.amp[b][j];
+    let ak = u_dust_field.amp[b][j] * gamer_drive(b, length(q.xy) * scale.x, u_dust_field.shape.zw, frequency);
+    driven += ak * ak;
     let width = fp * stretch * frequency;
-    let w = vec2f(gamer_resolve(width.x), gamer_resolve(width.y));
+    let w = vec2f(gamer_resolve(width.x), gamer_resolve(width.y)) * inverseSqrt(1.0 + gamer_depth / scale.x * frequency);
     unresolved += (1.0 - w * w) * ak * ak;
     if (w.x > 0.0) {
       resolved.x = true;
@@ -189,7 +207,9 @@ fn gamer_band(q: vec3f, fp: vec2f, stretch: f32, b: u32, f0: f32) -> GamerBand {
     }
     frequency *= scale.y * GAMER_LAC[k];
   }
-  let sigma = min(vec2f(1), sqrt(unresolved) * u_dust_field.gamer.y);
+  let norm = gamer_norm(b, driven, u_dust_field.gamer.y);
+  sum *= norm;
+  let sigma = min(vec2f(1), sqrt(unresolved) * u_dust_field.gamer.y * norm);
   return GamerBand(vec2f(sum.x,sigma.x), vec2f(sum.y,sigma.y), select(-1., frequency, resolved.x), resolved.y);
 }
 
@@ -209,8 +229,10 @@ fn gamer_sum(world: vec3f, footprint: f32, b: u32) -> vec2f {
 const GAMER_LUT_N: f32 = 64.0;
 const GAMER_LUT_NA: f32 = 4.0;
 // One LUT slice per band, baked at that band's filament power.
+// The first band peaks off its noise's zero surfaces, which close round cells (gamer.ts topLevel).
+const GAMER_TOP_LEVEL: f32 = 0.7;
 fn gamer_phi(zs: vec2f, band: u32) -> f32 {
-  let u = sqrt(min(abs(zs.x), 8.0) / 8.0);
+  let u = sqrt(min(abs(zs.x + select(0.0, GAMER_TOP_LEVEL, band == 0u)), 8.0) / 8.0);
   let w = (f32(band) + 0.5) / GAMER_LUT_NA;
   // Rows sit at sigma_u = j / (N - 1), so sigma_u maps to texel centres exactly.
   let v = (clamp(zs.y, 0.0, 1.0) * (GAMER_LUT_N - 1.0) + 0.5) / GAMER_LUT_N;
@@ -246,6 +268,12 @@ fn dust_pair(world: vec3f, footprint: vec2f) -> vec2f {
   }
   return phi;
 }
+
+// Where a galaxy-frame point sits in the pattern. The gas is made in its own
+// layer, so its height is taken above the warped midplane (gas map aux.x):
+// a change of warp then carries the disc's structure with it. A named cloud
+// takes the height above its own centre, which moves with the midplane too.
+fn dust_point(p: vec3f, height: f32) -> vec3f { return vec3f(p.xy, height); }
 
 fn dust_field(world: vec3f, footprint: f32) -> f32 {
   return dust_pair(world, vec2f(footprint)).x;
