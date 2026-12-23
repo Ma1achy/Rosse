@@ -153,6 +153,8 @@ Not built as kinds of their own: peat, laterite soil, volcanic ash falls, firn, 
 | Columns | sides in the cooling net | 71 % six, 16 % five, 13 % seven |
 | Closed bodies | open edges over all kinds | none, in all 34 kinds |
 
+**The clip** (`descent.mp4`, 144 frames, 1500 m to 10 cm, `jumps.py`): each frame enlarged to the scale of the next and compared by coarse shapes changes by 4 of 255 at the median and 12.5 at worst, near 1.2 m, where near stones slide past far ones. The large changes form one broad hump; no single frame stands out. **What this does not show:** a stone still changes from bump to solid within one frame, at 6 pixels wide. That is too small for this measure, and there is no cross-fade yet.
+
 **What the colour test found.** Stones drawn as bumps covered 30 % less ground than the same stones as solids, so they would shrink at the change. Cracks grew wider with the pixel but not fainter, so far ground went dark. Overlap of crowded stones was missing from the far mean. All three are cured.
 
 **Not measured:** roughness from far. The sheet drops slope finer than its points and does not add it to the gloss, so the brief's "same average roughness" is **not met** (section 11, ground pages).

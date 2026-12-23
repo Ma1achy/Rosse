@@ -9,6 +9,7 @@ node land.ts dry                           # once, about two minutes: the solved
 node wood.ts FOLDER_OF_LIVING_GROUND       # once: trees, plants and leaves for forest-floor (from cloud/living-ground)
 ./target/release/ground-close film out/clip 216 0.5 6      # frames from 1500 m down to 10 cm
 ./target/release/ground-close cost mars spot-1m            # counts for a 3024 x 1890 frame
+python3 jumps.py out/clip                                   # develops the frames and looks for jumps
 cargo test --release
 ```
 
