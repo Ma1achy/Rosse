@@ -247,6 +247,8 @@ Off by default: `?matchedRays=S` with S = 2, 4 or 8 pixels between rays; the ste
 
 | spacing | frames | median difference, dust depth | light | ratio of means |
 |--:|--:|--:|--:|--:|
+| 4 | 3 | 0.6% | 2.0% | 0.997 |
+| 4 | 16 | 0.4% | 1.2% | 0.996 |
 | 8 | 3 | 1.0% | 3.6% | 0.995 |
 | 8 | 16 | 0.7% | 2.2% | 0.995 |
 
@@ -287,4 +289,5 @@ The CPU replay's own error per ray in this view is 0.4% and 1.6%, and longer at 
     python3 test_matched.py                                    # solver against known limits
     python3 library.py sun face edge star disc                 # truth and rays: about 2 hours on 4 cores
     python3 compare.py sun; python3 report.py                  # section 4
+    # other studies: ablate.py filtered.py longer.py extras.py shipped.py budget.py blurs.py sheets.py
     python3 export.py ../../src/photometric/physics/data       # tables for the shader
