@@ -35,7 +35,7 @@ class Sky:
         # stars nearer than the map's start are extra, so at most the drawn share is removed
         keep = np.clip(1 - min(self.share, .75) * np.exp(-(np.log(self.B.um / .55) / 1.6)**2), .25, 1); self.b = [np.maximum(b * keep.astype(np.float32), 0)]; self.l = [l]
         for _ in range(7): self.b.append(half(self.b[-1])); self.l.append(half(self.l[-1]))
-        self.lb = [np.log(np.maximum(x, 1e-38)).astype(np.float32) for x in self.b]; self._bins()
+        self.lb = [np.log(np.maximum(x, 1e-38)).astype(np.float32) for x in self.b]; self.res = self.b[0].shape[0]; self.b = None; self._bins()
 
     def _bins(self, nl=256):
         n = self.n; la = np.minimum(((np.pi / 2 - np.arcsin(np.clip(n[:, 2], -1, 1))) / np.pi * nl).astype(int), nl - 1); lo = np.minimum(((np.arctan2(n[:, 1], n[:, 0]) + np.pi) / (2 * np.pi) * 2 * nl).astype(int), 2 * nl - 1); key = la * 2 * nl + lo; o = np.argsort(key, kind='stable')
@@ -45,7 +45,7 @@ class Sky:
     def diffuse(self, q, gc, gain, foot):
         """XYZ for sky directions q. foot: angle on the sky covered by a pixel, for the choice of map level. The three numbers
         (gc, gain, foot) are everything a pixel needs to know about motion, gravity or a bubble."""
-        s = q.shape[:-1]; q = q.reshape(-1, 3); gc, gain, foot = (np.broadcast_to(a, s).ravel().astype(float) for a in (gc, gain, foot)); h = self.b[0].shape[0]; lev = np.clip(np.log2(np.maximum(foot, 1e-9) / (np.pi / h)), 0, len(self.b) - 1.001)
+        s = q.shape[:-1]; q = q.reshape(-1, 3); gc, gain, foot = (np.broadcast_to(a, s).ravel().astype(float) for a in (gc, gain, foot)); h = self.res; lev = np.clip(np.log2(np.maximum(foot, 1e-9) / (np.pi / h)), 0, len(self.lb) - 1.001)
         I, L = _read(q, lev, gc, tuple(self.lb), tuple(self.l), np.log2(self.B.um[0]), float(self.B.per), LAM); o = (I * gain[:, None]) @ WEYE.T
         for k, um in enumerate(G.LINES[:, 0]): o += (L[:, k] * gain * gc)[:, None] * U.cie(um / gc) * 683e-3
         o += (gain / np.maximum(gc, 1e-9)**3)[:, None] * S.blackbody(S.T_CMB * gc); return o.reshape(s + (3,))

@@ -76,6 +76,14 @@ class Delay(unittest.TestCase):
         d1, _ = O.to_ship(O.unit(p), b); x0 = p / [ga, 1, 1]; te = O.emission_time_uniform(x0, -b, np.zeros(500), np.zeros(3)); np.testing.assert_allclose(O.unit(x0 - np.outer(te, b)), d1, atol=1e-10)
 
 
+class Drawing(unittest.TestCase):
+    def test_star_mesh_agrees_with_exact_places(self):
+        """Stars found through the mesh of a direction map: same places and light as the closed form (flat space, 0.8 c)."""
+        import sky as K, camera as C
+        s = K.Sky.__new__(K.Sky); n = 3000; s.n = D[np.arange(n)]; s.T = np.full(n, 6000.); s.av = np.zeros(n); s.disc = np.full(n, 1e-15); s._bins(); cam = C.Camera([1, .3, .2], fov=90, w=640, h=360); b = np.array([.8, 0, 0]); X, Y = np.meshgrid(np.arange(0, 641, 4), np.arange(0, 361, 4)); Q, g = O.to_stars(cam.rays(X, Y)[0], b)
+        a, c = np.zeros((360, 640, 3)), np.zeros((360, 640, 3)); s.stars_flat(a, cam, b); s.stars_mesh(c, cam, Q, g, np.ones(g.shape, bool), 4); self.assertAlmostEqual(a.sum() / c.sum(), 1, 1); self.assertLess(np.abs(a - c).sum() / a.sum(), .06)
+
+
 class Light(unittest.TestCase):
     def test_blackbody_slides_to_blackbody(self):
         for T in (2.7255, 300., 5772., 3e4):
@@ -155,6 +163,15 @@ class Warp(unittest.TestCase):
         for v in (1.5, 3.):
             a, sky, g, b = W.bridge_table(W.steady(v), n=720); self.assertTrue(b[-1]); self.assertLess(sky[~b].max(), np.arccos(-1 / v) + 1e-6); self.assertGreater(sky[~b].max(), np.arccos(-1 / v) - .02)
         self.assertFalse(W.bridge_table(W.steady(.9), n=90)[3].any())
+
+    def test_camera_outside(self):
+        """Beside the line, any speed: 1 + v cos(theta) here = (1 + v cos(theta_sky)) / g, also for the image that runs backwards in the dark."""
+        for v in (.7, 2.):
+            a = np.radians(np.linspace(-80, 60, 90)); d = np.stack([np.sin(a), -np.cos(a), 0 * a], -1); q, g, b = W.view(d, W.steady(v), s=6., t=2.6, x=[0., 3., 0.]); np.testing.assert_allclose((1 + v * q[~b, 0]), g[~b] * (1 + v * d[~b, 0]), atol=2e-4)
+
+    def test_change_of_mode_has_no_jump(self):
+        """Rocket at rest and bubble at rest are the same picture; so are a bubble just raised and none at all."""
+        q, g, b = W.view(D[:300], W.ramp(lambda t: 1e-6 * max(t, 0), -30, 30), t=10.); np.testing.assert_allclose(q, D[:300], atol=3e-5); np.testing.assert_allclose(g, 1, atol=3e-5)
 
     def test_wall_does_not_matter_for_the_shift(self):
         q, g, b = W.view(D[:200], W.steady(2.), s=20.); np.testing.assert_allclose(g[~b], 1 + 2 * q[~b, 0], atol=1e-3)

@@ -9,7 +9,7 @@ import math, os
 import numpy as np
 from numba import njit, prange
 import spectra as S, units as U
-from noise import noise, fbm, ridge, F
+from noise import noise, fbm, ridge, u01, F
 import observer as O
 
 HALF, N = 18., 3600                                       # face-on maps: +-18 kpc
@@ -73,7 +73,9 @@ class Galaxy:
         OUT of the smooth young disc (scale[1] is lowered), so the total does not change."""
         g = np.random.default_rng(seed); p = self.M[..., 0].ravel().astype(float); p = p * (.35 + np.minimum(self.M[..., 2].ravel() / self.M[..., 2].mean(), 30) * .12); k = np.searchsorted(np.cumsum(p) / p.sum(), g.random(n)); m = self.M.shape[0]
         x = ((k % m) + g.random(n)) * 2 * HALF / m - HALF; y = ((k // m) + g.random(n)) * 2 * HALF / m - HALF; z = .05 * np.arctanh(np.clip(g.uniform(-1, 1, n), -.999, .999))
-        L = (1 / g.uniform(1 / 400., 1, n)); L *= share * L_YOUNG / L.sum(); self.scale[1] *= 1 - share; t = np.where(g.random(n) < .82, 10**g.normal(4.12, .16, n), 10**g.normal(3.58, .03, n)); return np.stack([x, y, z], -1), L, t
+        L = (1 / g.uniform(1 / 400., 1, n)); L *= share * L_YOUNG / L.sum(); self.scale[1] *= 1 - share; t = np.where(g.random(n) < .82, 10**g.normal(4.12, .16, n), 10**g.normal(3.58, .03, n)); 
+        m = 170; v = O.unit(g.normal(size=(m, 3))) * np.minimum(5.5 * g.random(m)**1.5 / np.maximum(1 - g.random(m), .12)**.45, 45)[:, None]   # old round clusters of the halo (PRIOR)
+        return np.concatenate([np.stack([x, y, z], -1), v]), np.concatenate([L, 10**g.normal(-1.05, .45, m)]), np.concatenate([t, g.normal(5000, 200, m)])
 
     def pack(self): return self.M, self.par, self.scale, self.tab, self.lt0, self.dlt, self.kline
 
@@ -83,8 +85,9 @@ def sech2(x): c = math.cosh(min(abs(x), 40.)); return 1 / (c * c)
 
 
 @njit(**F)
-def dens(x, y, z, M, par, sc, lod, o):
-    """o = old, young, dust tau_V/kpc, cool glow, warm glow, line light. lod: size of the smallest wanted detail, kpc."""
+def dens(x, y, z, M, par, sc, lod, o, hot=1.):
+    """o = old, young, dust tau_V/kpc, cool glow, warm glow, line light. lod: size of the smallest wanted detail, kpc.
+    hot: how much of the dust's cloudiness to use (above 1 for the view from inside, where single clouds are seen)."""
     n = M.shape[0]; u = (x + HALF) * n / (2 * HALF) - .5; v = (y + HALF) * n / (2 * HALF) - .5; R = math.sqrt(x * x + y * y); bar = par[0]
     ca, sa = math.cos(par[1]), math.sin(par[1]); bu = x * ca + y * sa; bv = -x * sa + y * ca
     m = math.sqrt((bu / 1.35)**2 + (bv / .62)**2 + (z / .52)**2); bul = math.exp(-1.9 * m) + .055 * math.exp(-(abs(bu) / bar)**4 - (bv / .55)**2 - (z / .3)**2)
@@ -97,10 +100,14 @@ def dens(x, y, z, M, par, sc, lod, o):
     az = abs(z)
     if az < .75:
         oc = min(max(math.log2(.45 / max(lod, 1e-4)), 0.), 7.); w = .035 * noise(x * .9, y * .9, 3., 77) + .03 * noise(x * 3.1, y * 3.1, 5., 78); zz = z - w
-        f = fbm(x * 2.2, y * 2.2, z * 3.2, 91, oc, .68) if oc > 0 else 0.; vf = 1.0 * oc / 7; g = math.exp(1.0 * f * (vf + .25) - .5 * (vf + .25)**2)
+        f = fbm(x * 2.2, y * 2.2, z * 3.2, 91, oc, .68) if oc > 0 else 0.; vf = 1.0 * oc / 7; q = hot * (vf + .25); g = math.exp(f * q - .5 * q * q)
         dd = d0 * sech2(zz / (.085 * fl)) * g; o[2] = sc[2] * dd
+        
+        if hot > 1:                                        # from inside: thread the clouds, on the scales a nearby cloud shows
+            g = math.exp(.8 * f * q / hot - .3) * (.22 + 11. * ridge(x * 3.1 + .35 * f, y * 3.1 - .3 * f, z * 4.6 + .25 * f, 95, 7, .74)**2.4)
+            dd = d0 * sech2(zz / (.085 * fl)) * g; o[2] = sc[2] * dd
         o[1] = sc[1] * y0 * sech2(zz / .055); o[3] = sc[3] * dd * math.exp(-R / 5.); o[4] = sc[4] * dd * y0
-        if h0 > 0: o[5] = sc[5] * h0 * sech2(zz / .045) * math.exp(.9 * f * vf - .4 * vf * vf)
+        if h0 > 0: o[5] = sc[5] * h0 * sech2(zz / .045) * math.exp(1.5 * f * vf - 1.1 * vf * vf)
 
 
 @njit(**F)
@@ -125,7 +132,8 @@ def ray(e, d, tmax, lam, M, par, sc, tab, lt0, dlt, kl, ha, px, jit, near, I, L,
     while t < t1:
         z = e[2] + t * d[2]; w = abs(z); h = step * min((.018 + .22 * max(w - .05, 0.)) / max(abs(d[2]), .02), .02 + .03 * t + .1 * w); h = min(max(h, .0015), .30)
         if first: t += h * (jit - 1); first = False
-        s = t + h / 2 if t + h / 2 > t0 else t0; dens(e[0] + s * d[0], e[1] + s * d[1], e[2] + s * d[2], M, par, sc, max(s * px, .0015), o); dt = o[2] * h; act = 0.
+        s = t + h / 2 if t + h / 2 > t0 else t0; dens(e[0] + s * d[0], e[1] + s * d[1], e[2] + s * d[2], M, par, sc, max(s * px, .0015), o, 1.9 if near > 0 else 1.); dt = o[2] * h; act = 0.
+        if near > 0: q = min(s / .9, 1.); q = q * q * (3 - 2 * q); o[1] *= q; o[5] *= q; q = min(s / .35, 1.); o[0] *= q * q   # nearer light is the star catalogue's
         for k in range(n):
             x = dt * J[k, 4]; T = math.exp(-tau * J[k, 4]); f = 1 - .5 * x if x < .02 else (1 - math.exp(-x)) / x
             I[k] += T * f * h * (o[0] * J[k, 0] + o[1] * J[k, 1] + o[3] * J[k, 2] + o[4] * J[k, 3]); act = max(act, T)
@@ -138,7 +146,7 @@ def ray(e, d, tmax, lam, M, par, sc, tab, lt0, dlt, kl, ha, px, jit, near, I, L,
 @njit(**F)
 def _one(i, E, D, LAM, tmax, M, par, sc, tab, lt0, dlt, kl, ha, px, seed, near, step, I, L):
     e = E[i] if E.shape[0] > 1 else E[0]; lam = LAM[i] if LAM.shape[0] > 1 else LAM[0]; tm = tmax[i] if tmax.shape[0] > 1 else tmax[0]
-    return ray(e, D[i], tm, lam, M, par, sc, tab, lt0, dlt, kl, ha, px, (i * .6180339887 + seed * .7548776662) % 1., near, I[i], L[i], np.empty(6), step)
+    return ray(e, D[i], tm, lam, M, par, sc, tab, lt0, dlt, kl, ha, px, u01(i, seed, 7, 3), near, I[i], L[i], np.empty(6), step)
 
 
 @njit(parallel=True, **F)
@@ -174,12 +182,12 @@ def direction(lon, lat): return np.stack([np.cos(lat) * np.cos(lon), np.cos(lat)
 
 def panorama(w=3072, G=None):
     """Bands (h, w, n) and lines (h, w, m) of the whole sky, in half precision of the log. Cached."""
-    B = S.Bands(LO, HI, PER); f = os.path.join(S.HERE, 'cache', f'sky-{w}.npz')
+    B = S.Bands(LO, HI, PER); f = os.path.join(S.HERE, 'cache', f'sky4-{w}.npz')
     if os.path.exists(f): z = np.load(f); return B, z['bands'], z['lines']
     G = G or Galaxy(arms=4, pitch=12.5, seed=8, bar=3.4); h = w // 2; lon = (np.arange(w) + .5) / w * 2 * np.pi - np.pi; lat = np.pi / 2 - (np.arange(h) + .5) / h * np.pi
     a = np.zeros((h, w, B.n), np.float32); l = np.zeros((h, w, len(LINES)), np.float32)
     for j in range(0, h, 64):
         d = direction(*np.meshgrid(lon, lat[j:j + 64]))
-        for k in range(2):                                 # two sets of steps, offset
-            I, L, _ = look(G, SUN, d, B.um, px=2 * np.pi / w, seed=j + k, near=.12); a[j:j + 64] += (I / 2).reshape(d.shape[:2] + (-1,)); l[j:j + 64] += (L / 2).reshape(d.shape[:2] + (-1,))
+        for k in range(3):                                 # three sets of steps, offset
+            I, L, _ = look(G, SUN, d, B.um, px=2 * np.pi / w, seed=j * 3 + k, near=.12); a[j:j + 64] += (I / 3).reshape(d.shape[:2] + (-1,)); l[j:j + 64] += (L / 3).reshape(d.shape[:2] + (-1,))
     np.savez(f, bands=a, lines=l); return B, a, l

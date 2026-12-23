@@ -1,0 +1,26 @@
+{
+ "2 per octave": {
+  "rows": 26,
+  "rms_mean": 0.09514,
+  "rms_worst": 0.18078,
+  "worst": "very_young"
+ },
+ "4 per octave": {
+  "rows": 50,
+  "rms_mean": 0.04766,
+  "rms_worst": 0.1062,
+  "worst": "very_young"
+ },
+ "8 per octave": {
+  "rows": 98,
+  "rms_mean": 0.0219,
+  "rms_worst": 0.08065,
+  "worst": "very_young"
+ },
+ "16 per octave": {
+  "rows": 195,
+  "rms_mean": 0.01579,
+  "rms_worst": 0.08152,
+  "worst": "very_young"
+ }
+}

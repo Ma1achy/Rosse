@@ -77,11 +77,12 @@ def film(rgb):
     s = lambda v: 1 / (1 + np.exp(-8.2 * (v - p))); d = (s(t) - s(0)) / (s(1) - s(0)); m = (s(p) - s(0)) / (s(1) - s(0)); d = d**(np.log(.42) / np.log(m)); y = d.mean(-1, keepdims=True); return np.clip(y + (d - y) * 1.7, 0, 1)
 
 
-def develop(xyz, pix, stops=0., key=None, amount=1.):
-    """key: light level (cd/m2) printed at middle grey; None meters the glared picture. Returns display values and the key."""
+def develop(xyz, pix, stops=0., key=None, amount=1., white=5500.):
+    """key: light level (cd/m2) printed at middle grey; None meters the glared picture.
+    white: the light the film is balanced for, kelvin (daylight film). Returns display values and the key."""
     g = glare(np.nan_to_num(np.maximum(xyz, 0)), pix, amount); Y = g[..., 1]
     if key is None: key = np.exp(np.mean(np.log(np.clip(Y, np.percentile(Y, 30), np.percentile(Y, 99.5)) + 1e-30)))
-    return film(S.rgb(g) * (.18 * 2.0**stops / key)), key
+    w = S.rgb(S.blackbody(white)); w = w / (w @ [.2126, .7152, .0722]); return film(S.rgb(g) / w * (.18 * 2.0**stops / key)), key
 
 
 def survey(xyz, lo, hi):

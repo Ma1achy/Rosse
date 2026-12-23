@@ -1,0 +1,36 @@
+{
+ "f32": {
+  "0.5": {
+   "naive": 1.79212228612613e-07,
+   "stable": 1.7987527178853213e-07
+  },
+  "0.9": {
+   "naive": 7.497829005442824e-07,
+   "stable": 2.7559050175263167e-07
+  },
+  "0.99": {
+   "naive": 6.593943386423717e-06,
+   "stable": 2.81014213010522e-07
+  },
+  "0.9999": {
+   "naive": 0.0004630219291416049,
+   "stable": 2.682254498509451e-07
+  },
+  "0.9999999": {
+   "naive": 0.2737805582786319,
+   "stable": 2.3281879946157602e-07
+  }
+ },
+ "ops": {
+  "flat-space direction and g": "1 dot, 1 cross-axis length, 1 reciprocal, 9 multiply-adds: about 25",
+  "constant switches (powers of g)": "2 exp2, 2 log2: about 10",
+  "march, shift known first": "one extra table blend per material change: about 8 per channel set; no extra bands",
+  "stored bands -> eye, 4 per octave, linear": "3 channels x about 5 bands touched x (fetch + multiply-add), weights fetched by log g: about 15 fetch-adds in 5 band layers",
+  "line (each)": "1 divide, 3 curve look-ups in one fetch, g^4 = 2 multiplies: about 8",
+  "microwave background": "1 look-up by g T",
+  "bubble from the bridge": "1 look-up in a 1024-entry table (angle -> sky angle, g) + 12; table: 1024 rays x about 300 steps x 4 x 45 = 55 million, only when speed changes",
+  "bubble from outside": "2D table over (angle to flight line, angle about it) for a given place and moment; or about 300 steps x 180 = 54 000 per pixel inside its outline",
+  "hole": "as black-holes.md 3.1; this job adds one boost before it (25)",
+  "point star": "inverse boost 25, light by g T 1 look-up, gain 4: about 35, and no cull before the boost"
+ }
+}
