@@ -13,7 +13,7 @@ import type { Winds } from './winds.ts';
 export interface Cam { z: number; f: V3; r: V3; u: V3; tan: number; W: number; H: number; /** samples a pixel side */ ss: number }
 export function camera(z: number, az: number, pitch: number, fov: number, W: number, H: number, ss: number, roll = 0): Cam { const a = az * Math.PI / 180, p = pitch * Math.PI / 180, q = roll * Math.PI / 180, f: V3 = [Math.cos(p) * Math.cos(a), Math.cos(p) * Math.sin(a), Math.sin(p)], r0: V3 = [Math.sin(a), -Math.cos(a), 0], u0: V3 = [r0[1] * f[2] - r0[2] * f[1], r0[2] * f[0] - r0[0] * f[2], r0[0] * f[1] - r0[1] * f[0]], c = Math.cos(q), s = Math.sin(q); return { z, f, r: r0.map((x, i) => x * c + u0[i]! * s) as V3, u: u0.map((x, i) => x * c - r0[i]! * s) as V3, tan: Math.tan(fov * Math.PI / 360), W, H, ss }; }
 /** Everything one frame needs; arrays are shared. g: per sample t, qx, qy, X, Y, Z. */
-export interface Frame { cam: Cam; sea: Sea; winds: Winds; foam: Foam; sky: SkyPlan; g: Float32Array; rgb: Float32Array; water: { R: V3; a: V3; bubble: V3 }; n: number; seed: number; mesh: boolean; /** water in the air at the surface, extinction per m */ spray: number; flat?: boolean; /** measuring: no air in front */ bare?: boolean; beach?: Beach; t: number; isles?: Isle[]; /** cover of pack ice */ ice?: number; /** share of cloud seen from above */ deck?: number; skyimg: Float32Array }
+export interface Frame { cam: Cam; sea: Sea; winds: Winds; foam: Foam; sky: SkyPlan; g: Float32Array; rgb: Float32Array; water: { R: V3; a: V3; bubble: V3 }; n: number; seed: number; mesh: boolean; /** water in the air at the surface, extinction per m */ spray: number; flat?: boolean; /** 0 reference, 1 default, 2 cheap */ tier?: number; /** measuring: no air in front */ bare?: boolean; beach?: Beach; t: number; isles?: Isle[]; /** cover of pack ice */ ice?: number; /** share of cloud seen from above */ deck?: number; skyimg: Float32Array }
 const F = 6;
 /** Pool task: strips of sample columns, 0..cols/64. */
 export function lay(fr: Frame, i0: number, i1: number): void { for (let i = i0; i < i1; i++) direct(fr, i * 64, Math.min((i + 1) * 64, fr.cam.W * fr.cam.ss)); }
@@ -27,11 +27,11 @@ function direct(fr: Frame, c0: number, c1: number): void {
 }
 /** Rows of the mesh by distance, in blocks that share a margin (sample columns) for sideways displacement. */
 export interface Block { rows: Float64Array; m: number; cnt: number; V: Float32Array; clear: boolean }
-const STEP = 1.25, CAP = 160;
+const STEPS3 = [1.25, 2, 3], CAP = 160; const stepOf = (fr: Frame) => STEPS3[fr.tier ?? 0]!;
 export function planMesh(fr: Frame): { rows: Float64Array; m: number; cnt: number }[] {
   const { cam, sea, sky } = fr, w = cam.W * cam.ss, h = cam.H * cam.ss, px = 2 * cam.tan / h, R = sky.R, Dm = 0.75 * sea.Hs + 0.05, sp = Math.max(-cam.f[2], -0.999), He = Math.max(cam.z + 0.35 * sea.Hs, 0.3), end = Math.sqrt(2 * R * Math.max(cam.z, 0.5)) + Math.sqrt(2 * R * sea.Hs) + 50, th = Math.min(Math.asin(clamp(sp, -1, 1)) + Math.atan(cam.tan * Math.hypot(1, w / h)) + 0.02, 1.53);
-  const rows: number[] = []; let d = Math.max(He / Math.tan(Math.max(th, 0.05)) - Dm, 0.12 * He); while (d < end && rows.length < 20000) { rows.push(d); d += Math.max(Math.min(px * (d * d + He * He) / He * 1.1, 6 * d * px), 1e-3); } rows.push(end);
-  const out: { rows: Float64Array; m: number; cnt: number }[] = [], mar = (x: number) => 2 ** Math.ceil(Math.log2(Math.min(Dm / Math.max(x - 0.7 * Dm, 0.35 * x) / px + 3, 1.2 * w))); let i = 0; while (i < rows.length - 1) { const m = mar(rows[i]!); let j = i + 1; while (j < rows.length - 1 && j - i < CAP - 1 && mar(rows[j]!) === m) j++; out.push({ rows: Float64Array.from(rows.slice(i, j + 1)), m, cnt: Math.ceil((w + 2 * m) / STEP) + 1 }); i = j; } return out;
+  const rows: number[] = []; let d = Math.max(He / Math.tan(Math.max(th, 0.05)) - Dm, 0.12 * He); while (d < end && rows.length < 20000) { rows.push(d); d += Math.max(Math.min(px * (d * d + He * He) / He * 0.88 * stepOf(fr), 4.8 * stepOf(fr) * d * px), 1e-3); } rows.push(end);
+  const out: { rows: Float64Array; m: number; cnt: number }[] = [], mar = (x: number) => 2 ** Math.ceil(Math.log2(Math.min(Dm / Math.max(x - 0.7 * Dm, 0.35 * x) / px + 3, 1.2 * w))); let i = 0; while (i < rows.length - 1) { const m = mar(rows[i]!); let j = i + 1; while (j < rows.length - 1 && j - i < CAP - 1 && mar(rows[j]!) === m) j++; out.push({ rows: Float64Array.from(rows.slice(i, j + 1)), m, cnt: Math.ceil((w + 2 * m) / stepOf(fr)) + 1 }); i = j; } return out;
 }
 export const MESHN = 7;
 /** Tiles plus surf: place and height of the water, or of the sand where it stands higher. */
@@ -40,7 +40,7 @@ function whole(fr: Frame, x: number, y: number, fp: number): void {
 }
 /** Pool task: moves the points of some rows. V: screen x, y, 1/depth, rest x, y, and place X, Y (Z comes back from the ray). */
 export function meshRows(a: { fr: Frame; b: Block }, i0: number, i1: number): void {
-  const { fr, b } = a, { cam, sea, winds, sky } = fr, w = cam.W * cam.ss, h = cam.H * cam.ss, px = 2 * cam.tan / h, R = sky.R, sp = Math.max(-cam.f[2], -0.999), cp = Math.hypot(cam.f[0], cam.f[1]), hx = cam.f[0] / cp, hy = cam.f[1] / cp, He = Math.max(cam.z + 0.35 * sea.Hs, 0.3), V = b.V;
+  const { fr, b } = a, STEP = stepOf(fr), { cam, sea, winds, sky } = fr, w = cam.W * cam.ss, h = cam.H * cam.ss, px = 2 * cam.tan / h, R = sky.R, sp = Math.max(-cam.f[2], -0.999), cp = Math.hypot(cam.f[0], cam.f[1]), hx = cam.f[0] / cp, hy = cam.f[1] / cp, He = Math.max(cam.z + 0.35 * sea.Hs, 0.3), V = b.V;
   for (let r = i0; r < i1; r++) { const dist = b.rows[r]!, th = He / dist, fp = Math.max(dist * px * 1.2, 0.004); for (let k = 0; k < b.cnt; k++) {
     const uc = (k * STEP - b.m - w / 2) * px, K = Math.sqrt(1 + uc * uc * cp * cp), ph = Math.atan(uc * cp) + Math.asin(clamp(uc * th * sp / K, -1, 1)), c = Math.cos(ph), s = Math.sin(ph), x = dist * (hx * c + hy * s), y = dist * (hy * c - hx * s), o = MESHN * (r * b.cnt + k);
     if (fr.flat || (sea.Hs < 0.3 * dist * px && !fr.beach && !fr.ice)) { geoOut.h = geoOut.x = geoOut.y = 0; } else whole(fr, x, y, fp);
@@ -48,7 +48,7 @@ export function meshRows(a: { fr: Frame; b: Block }, i0: number, i1: number): vo
 }
 /** Pool task: fills triangles of the block into strips of 64 sample columns. */
 export function meshFill(a: { fr: Frame; b: Block }, i0: number, i1: number): void {
-  const { fr, b } = a, { cam, g } = fr, w = cam.W * cam.ss, h = cam.H * cam.ss, st = MESHN * b.cnt; for (let q = i0; q < i1; q++) { const c0 = q * 64, c1 = Math.min(c0 + 64, w); if (b.clear) for (let j = 0; j < h; j++) for (let i = c0; i < c1; i++) g[F * (j * w + i)] = 1e30;
+  const { fr, b } = a, STEP = stepOf(fr), { cam, g } = fr, w = cam.W * cam.ss, h = cam.H * cam.ss, st = MESHN * b.cnt; for (let q = i0; q < i1; q++) { const c0 = q * 64, c1 = Math.min(c0 + 64, w); if (b.clear) for (let j = 0; j < h; j++) for (let i = c0; i < c1; i++) g[F * (j * w + i)] = 1e30;
     const k0 = Math.max(0, Math.floor(c0 / STEP) - 1), k1 = Math.min(b.cnt - 1, Math.ceil((c1 + 2 * b.m) / STEP) + 1); for (let r = 0; r < b.rows.length - 1; r++) for (let k = k0; k < k1; k++) { const o = r * st + MESHN * k, x0 = b.V[o]!, x1 = b.V[o + MESHN]!, x2 = b.V[o + st]!, x3 = b.V[o + st + MESHN]!; if ((x0 < c0 && x1 < c0 && x2 < c0 && x3 < c0) || (x0 > c1 && x1 > c1 && x2 > c1 && x3 > c1)) continue; tri(g, w, h, c0, c1, b.V, o, o + MESHN, o + st); tri(g, w, h, c0, c1, b.V, o + MESHN, o + st + MESHN, o + st); } }
 }
 /** Pool task: height above the sea level from where the ray met the mesh. */
@@ -83,7 +83,7 @@ export function shade(fr: Frame, j0: number, j1: number): void {
       const o = F * ((j * ss + (q / ss | 0)) * w + i * ss + q % ss), t = g[o]!; if (t > 1e29) { r += fr.skyimg[po]!; gg += fr.skyimg[po + 1]!; b += fr.skyimg[po + 2]!; continue; }
       const qx = g[o + 1]!, qy = g[o + 2]!, X = g[o + 3]!, Y = g[o + 4]!, Zc = g[o + 5]!, gd = Math.hypot(X, Y) + 1e-9, z = Zc - gd * gd / (2 * sky.R) - cam.z, T = Math.hypot(gd, z), up: V3 = [X / sky.R, Y / sky.R, Math.sqrt(Math.max(1 - (gd / sky.R) ** 2, 1e-4))], v: V3 = [-X / T, -Y / T, -z / T], a = T * px; let shd = 1; const ex = X / gd, ey = Y / gd;
       if (fr.deck) { const hz1 = 1600, tg = 1 / Math.max(S[2], 0.15); shd = 1 - 0.8 * deck(fr.deck, X + S[0] * tg * hz1, Y + S[1] * tg * hz1, a); }
-      const cm = Math.max(v[0] * up[0] + v[1] * up[1] + v[2], 1e-4); slopes(sea, winds, qx, qy, Math.max(a * 6, 0.02)); const cL = clamp((cm - (lightOut.sx * v[0] + lightOut.sy * v[1])) , 0.02, 1), long = Math.min(a / cL, 40 * a), K = Math.max(1, Math.min(Math.ceil(long / (1.8 * a)), 6)), fp = Math.max(a, long / K) * 1.05, jit = (hash4(i, j, q, 3) & 1023) / 1024; c[0] = c[1] = c[2] = 0; const sun = sunShare(sky, X, Y) * shd;
+      const cm = Math.max(v[0] * up[0] + v[1] * up[1] + v[2], 1e-4); slopes(sea, winds, qx, qy, Math.max(a * 6, 0.02)); const cL = clamp((cm - (lightOut.sx * v[0] + lightOut.sy * v[1])) , 0.02, 1), long = Math.min(a / cL, 40 * a), K = Math.max(1, Math.min(Math.ceil(long / (1.8 * a)), [6, 3, 1][fr.tier ?? 0]!)), fp = Math.max(a, long / K) * 1.05, jit = (hash4(i, j, q, 3) & 1023) / 1024; c[0] = c[1] = c[2] = 0; const sun = sunShare(sky, X, Y) * shd;
       for (let k = 0; k < K; k++) { const u = ((k + (K > 1 ? jit : 0.5)) / K - 0.5) * long; one(fr, qx + ex * u, qy + ey * u, fp, v, up, ex, ey, Zc, sun, c, S, E, n1, X3, W3); }
       if (fr.spray > 0) { spray(fr, X, Y, Zc, T, v, sun); for (let e = 0; e < 3; e++) c[e] = c[e]! * sprayT + K * sprayS[e]!; }
       if (fr.deck) { const hc = 1600, xc = X - v[0] * -hc / Math.max(v[2], 0.05), yc = Y - v[1] * -hc / Math.max(v[2], 0.05), d0 = deck(fr.deck, xc, yc, a); if (d0 > 0.002) { const d1 = deck(fr.deck, xc + S[0] * 500, yc + S[1] * 500, a), lit = 0.62 + 0.5 * (d0 - d1), br = 0.75 * d0 ** 0.4; for (let e = 0; e < 3; e++) c[e] = c[e]! * (1 - d0) + K * d0 * br / Math.PI * (E[e]! * Math.max(S[2], 0) * clamp(lit * 1.3, 0.3, 1.25) + E[3 + e]!); } }
@@ -109,7 +109,7 @@ function one(fr: Frame, x: number, y: number, fp: number, v: V3, up: V3, ex: num
   const a = 1 + O.xx, d = 1 + O.yy, bq = O.xy, det = Math.max(a * d - bq * bq, 0.3), sx = clamp((d * O.sx - bq * O.sy) / det, -3, 3) - up[0] / up[2], sy = clamp((a * O.sy - bq * O.sx) / det, -3, 3) - up[1] / up[2], G = O.G;
   // spread along the view (1) and across (2)
   const vv = O.vxx, vw = O.vyy, vx = O.vxy, v1 = vv * ex * ex + 2 * vx * ex * ey + vw * ey * ey + 1e-6, v2 = vv * ey * ey - 2 * vx * ex * ey + vw * ex * ex + 1e-6, s1 = sx * ex + sy * ey, s2 = -sx * ey + sy * ex, sd = Math.sqrt(v1), hv = -Math.hypot(v[0], v[1]), wid = 2 * Math.sqrt(v2) * (v[2] + 0.12);
-  let R0 = 0, R1 = 0, R2 = 0, Fr = 0, sw = 0; const nodes = sd < 0.004 ? 1 : 3; for (let q = 0; q < nodes; q++) {
+  let R0 = 0, R1 = 0, R2 = 0, Fr = 0, sw = 0; const nodes = sd < 0.004 || (fr.tier ?? 0) > 1 ? 1 : 3; for (let q = 0; q < nodes; q++) {
     const m1 = s1 + (nodes === 1 ? 0 : X3[q]! * sd), wq = nodes === 1 ? 1 : W3[q]!, il = 1 / Math.sqrt(1 + m1 * m1 + s2 * s2), ch = (v[2] - hv * m1) * il; if (ch <= 0.001) continue; const F0 = fresnel(ch, n1), k = 2 * ch * il, nx = -(m1 * ex - s2 * ey), ny = -(m1 * ey + s2 * ex); let rx = k * nx - v[0], ry = k * ny - v[1], rz = k - v[2], dimm = 1; const wt = wq * ch / il; if (rz < 0.01) { dimm = 1 - 0.55 * smooth(0.01, -0.35, rz); rz = Math.abs(rz) + 0.02; } dome(sky, rx, ry, rz, wid + (nodes === 1 ? 0 : 0.9 * sd)); void rx; void ry; R0 += wt * F0 * dimm * dm[0]!; R1 += wt * F0 * dimm * dm[1]!; R2 += wt * F0 * dimm * dm[2]!; Fr += wt * F0; sw += wt;
   }
   if (sw > 0) { R0 /= sw; R1 /= sw; R2 /= sw; Fr /= sw; }
