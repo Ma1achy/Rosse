@@ -200,3 +200,5 @@ The owner: "Could even do stuff like silicon based aliens and other weird and wh
 - Say in one line for each what is known, what is a published guess and what is ours.
 
 **If your job is other-life:** this is your job. Others may use your chemistries but do not write a second set.
+
+Life that lives on stars has its own brief: `STAR-LIFE.md`.
