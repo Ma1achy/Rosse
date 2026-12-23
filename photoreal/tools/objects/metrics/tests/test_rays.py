@@ -64,6 +64,17 @@ class Exact(unittest.TestCase):
     def test_weak_field(self):
         for b in (300., 1000.): R, a = self.bend(S.schwarzschild(), b, 1e6); self.assertAlmostEqual(abs(a) / (4 / b + 15 * math.pi / 4 / b**2 + 128 / 3 / b**3), 1, delta=5e-6)
 
+    def test_far_kick(self):
+        """The hand-over rule: 4/b + (15 pi/4 -+ 4 a - 3 pi Q^2/4)/b^2, minus for light going round with the spin."""
+        a, Q, b = .8, .5, 400.; m = S.pd_record(1, a, Q)
+        for s in (1, -1):  # b > 0 in bend() has positive azimuthal momentum of the backward ray: the photon goes the other way
+            x = np.array([1e6, 0, 0.]); R, c = self.bend(m, s * b, 1e6); c = abs(math.atan2(R.dir[0][1], -R.dir[0][0])) + b / 1e6
+            k = 4 / b + (15 * math.pi / 4 + s * 4 * a - .75 * math.pi * Q * Q) / b**2; self.assertLess(abs(c - k) * b**2, .25)  # the next term is of order 60/b
+
+    def test_measured_kick(self):
+        for m, second, spin in ((S.schwarzschild(), 15 * math.pi / 4, 0), (S.kerr(.9), 15 * math.pi / 4, 3.6), (S.pd_record(1, .5, .8), 15 * math.pi / 4 - .48 * math.pi, 2.), (S.wormhole(1.), math.pi / 4, 0)):
+            k = T.far_kick(m); self.assertAlmostEqual(k[1], second, delta=.03); self.assertAlmostEqual(k[2], spin, delta=.03)
+
     def test_ellis_wormhole_deflection(self):  # massless: bend = 2 K(k) - pi with k = throat/b
         b, th = 4., 1.; k = th / b; t = (np.arange(4000) + .5) / 4000 * math.pi / 2; K = np.mean(1 / np.sqrt(1 - (k * np.sin(t))**2)) * math.pi / 2
         R, a = self.bend(S.wormhole(th), b); self.assertAlmostEqual(abs(a), 2 * K - math.pi, delta=2e-6)
@@ -103,6 +114,10 @@ class Coordinates(unittest.TestCase):
 
     def test_superposition_with_one_hole(self): compare(self, fan(S.schwarzschild())[1], fan(S.binary(m1=1., m2=0.))[1], 1e-6)
 
+    def test_leave(self):  # position and direction handed back to the march do not depend on the slicing
+        m = S.kerr(.9); d = np.array([[-1, .1, .2]]) / math.sqrt(1.05); o = [T.leave(k, T.launch(k, T.place(k, 60., 1.2), d)[0]) for k in (m, m.with_chart(0.))]
+        self.assertLess(max(np.abs(o[0][i] - o[1][i]).max() for i in range(3)), 1e-10)
+
     def test_isotropic(self):  # radius differs: r = R (1 + 1/2R)^2
         m, k = S.schwarzschild(), S.weak([[0, 0, 0, 1.]]); r = 40.; R = (r - 1 + math.sqrt(r * r - 2 * r)) / 2; d = [[-1, .02, .2]]; d = np.array(d) / np.linalg.norm(d)
         a = T.trace(m, T.launch(m, T.place(m, r, 1.2), d), 1e-11); b = T.trace(k, T.launch(k, R * T.place(m, r, 1.2) / r, d), 1e-11)
@@ -138,6 +153,15 @@ class Fast(unittest.TestCase):
     def test_single_precision(self):
         m = S.kerr(.9); Y, R = fan(m, n=400); a, b = F.Rays(m, Y, 20).run(), F.Rays(m, Y, 20, np.float32).run(); ok = a.done & b.done
         self.assertEqual(b.dir.dtype, np.float32); self.assertLess(np.quantile(np.linalg.norm(a.dir - b.dir, axis=1)[ok], .99), 2e-5)
+
+    def test_baked_table(self):  # a 32 x 8 table of the seven functions stands in for a metric that does not separate
+        m = S.krz(.6, .6, 0, 0, .3, 0); Y, R = fan(m, n=300); B = T.trace(S.bake(m, 32, 8, rmin=1.83), Y, 1e-8); compare(self, R, B, 2e-5, 300)
+
+    def test_gas_on_a_ring(self):  # g from (p, u) alone against the closed Kerr form
+        m = S.kerr(.9); x = T.place(m, 1e4, 1.); d = T.image_dirs(40, 24, 15., 1e4).reshape(-1, 3); R = T.trace(m, T.launch(m, x, d), 1e-9, disc=(3., 20.)); H = R.hits[:, 0]; ok = H[:, 0] > 0
+        r, lam = H[ok, 0], -H[ok, 4] / -H[ok, 3]; w, ut, *_ = np.array([O.circular(m, v) for v in r]).T; g = 1 / (ut * (H[ok, 3] + w * H[ok, 4]))
+        om = 1 / (r**1.5 + .9); u = (1 + .9 * r**-1.5) / np.sqrt(1 - 3 / r + 1.8 * r**-1.5); lam = -H[ok, 4] / H[ok, 3]
+        self.assertGreater(ok.sum(), 100); self.assertLess(np.abs(g - 1 / (u * (1 - om * lam)) / H[ok, 3]).max(), 1e-6)
 
     def test_shadow_with_lambda(self):
         m = S.pd_record(1, .5, Lam=1e-3); Y, R = fan(m, r=20., n=400); f = F.Rays(m, Y, 40).run(); self.assertEqual(((R.status == 1) != f.cap).sum(), 0)

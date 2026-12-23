@@ -1,0 +1,384 @@
+{
+"kerr0": {
+"horizons": [
+2.0
+],
+"light": [
+3.0
+],
+"retro": [
+3.0
+],
+"isco": 6.0,
+"isco_retro": 6.0,
+"ergo": null,
+"shadow": 10.3923,
+"eff": 0.0572
+},
+"kerr6": {
+"horizons": [
+1.8,
+0.2
+],
+"light": [
+2.1889
+],
+"retro": [
+3.6298
+],
+"isco": 3.8291,
+"isco_retro": 7.8507,
+"ergo": 2.0,
+"shadow": 10.1541,
+"eff": 0.0912
+},
+"kerr9": {
+"horizons": [
+1.4359,
+0.5641
+],
+"light": [
+1.5579
+],
+"retro": [
+3.9103
+],
+"isco": 2.3209,
+"isco_retro": 8.7174,
+"ergo": 2.0,
+"shadow": 9.6767,
+"eff": 0.1558
+},
+"minkowski": {
+"horizons": [],
+"light": [],
+"retro": [],
+"isco": 45.2534,
+"isco_retro": 45.2534,
+"ergo": null,
+"shadow": null,
+"eff": -0.0
+},
+"halo": {
+"horizons": [
+2.0
+],
+"light": [
+3.0028
+],
+"retro": [
+3.0028
+],
+"isco": 5.8552,
+"isco_retro": 5.8552,
+"ergo": null,
+"shadow": 11.4901,
+"eff": 0.1419
+},
+"kds": {
+"horizons": [
+98.9846,
+1.8007,
+0.2
+],
+"light": [
+2.1895
+],
+"retro": [
+3.6286
+],
+"isco": 3.8605,
+"isco_retro": 9.2607,
+"ergo": 2.0009,
+"shadow": 10.1698,
+"eff": 0.0935
+},
+"rn": {
+"horizons": [
+1.3122,
+0.6878
+],
+"light": [
+2.1671
+],
+"retro": [
+2.1671
+],
+"isco": 4.2801,
+"isco_retro": 4.2801,
+"ergo": null,
+"shadow": 8.3523,
+"eff": 0.077
+},
+"kn": {
+"horizons": [
+1.3873,
+0.6127
+],
+"light": [
+1.5944
+],
+"retro": [
+3.3128
+],
+"isco": 2.5519,
+"isco_retro": 7.1529,
+"ergo": 1.7141,
+"shadow": 8.951,
+"eff": 0.134
+},
+"nut": {
+"horizons": [
+1.9434,
+0.0566
+],
+"light": [
+2.4366
+],
+"retro": [
+3.8263
+],
+"isco": 4.4859,
+"isco_retro": 8.3832,
+"ergo": 2.118,
+"shadow": 10.889,
+"eff": 0.0777
+},
+"cmetric": {
+"horizons": [
+83.3333,
+1.8,
+0.2
+],
+"light": [
+2.1886
+],
+"retro": [
+3.6268
+],
+"isco": 3.8658,
+"isco_retro": null,
+"ergo": 2.0001,
+"shadow": 10.4128,
+"eff": 0.0934
+},
+"melvin": {
+"horizons": [
+2.0
+],
+"light": [
+3.002
+],
+"retro": [
+3.002
+],
+"isco": 5.8344,
+"isco_retro": 5.8344,
+"ergo": null,
+"shadow": 10.3818,
+"eff": 0.0522
+},
+"bardeen": {
+"horizons": [
+1.299,
+0.8736
+],
+"light": [
+2.3575
+],
+"retro": [
+2.3575
+],
+"isco": 4.8977,
+"isco_retro": 4.8977,
+"ergo": null,
+"shadow": 9.1442,
+"eff": 0.0677
+},
+"hayward": {
+"horizons": [
+1.5,
+1.1514
+],
+"light": [
+2.6768
+],
+"retro": [
+2.6768
+],
+"isco": 5.6084,
+"isco_retro": 5.6084,
+"ergo": null,
+"shadow": 9.8696,
+"eff": 0.0601
+},
+"sen": {
+"horizons": [
+1.0,
+0.36
+],
+"light": [
+1.155
+],
+"retro": [
+2.9274
+],
+"isco": 1.91,
+"isco_retro": 6.6543,
+"ergo": 1.36,
+"shadow": 8.6085,
+"eff": 0.1546
+},
+"johannsen": {
+"horizons": [
+1.8,
+0.2
+],
+"light": [
+2.5861
+],
+"retro": [
+3.9084
+],
+"isco": 5.3917,
+"isco_retro": 8.8494,
+"ergo": 2.0,
+"shadow": 11.3295,
+"eff": 0.0633
+},
+"jp": {
+"horizons": [
+1.703,
+1.041
+],
+"light": [
+1.8844
+],
+"retro": [
+3.5699
+],
+"isco": 2.8679,
+"isco_retro": 7.5247,
+"ergo": 2.0,
+"shadow": 9.4394,
+"eff": 0.1265
+},
+"krz": {
+"horizons": [
+1.8
+],
+"light": [
+2.1454
+],
+"retro": [
+3.406
+],
+"isco": 3.2501,
+"isco_retro": 7.1487,
+"ergo": 1.9429,
+"shadow": 9.4944,
+"eff": 0.1231
+},
+"rnnaked": {
+"horizons": [],
+"light": [
+1.7946,
+1.2054
+],
+"retro": [
+1.7946,
+1.2054
+],
+"isco": 3.7229,
+"isco_retro": 3.7229,
+"ergo": null,
+"shadow": 7.6282,
+"eff": 0.0862
+},
+"kerrnaked": {
+"horizons": [],
+"light": [],
+"retro": [
+4.0442
+],
+"isco": 0.6762,
+"isco_retro": 9.1403,
+"ergo": 2.118,
+"shadow": null,
+"eff": 1.119
+},
+"jnw": {
+"horizons": [],
+"light": [],
+"retro": [],
+"isco": 5.4707,
+"isco_retro": 5.4707,
+"ergo": null,
+"shadow": null,
+"eff": 0.0791
+},
+"boson": {
+"horizons": [],
+"light": [],
+"retro": [],
+"isco": null,
+"isco_retro": null,
+"ergo": null,
+"shadow": null,
+"eff": null
+},
+"gravastar": {
+"horizons": [],
+"light": [
+3.0,
+2.1
+],
+"retro": [
+3.0,
+2.1
+],
+"isco": 6.0,
+"isco_retro": 6.0,
+"ergo": null,
+"shadow": 10.3923,
+"eff": 0.0572
+},
+"teo": {
+"horizons": [],
+"light": [],
+"retro": [
+1.7394
+],
+"isco": null,
+"isco_retro": 4.9196,
+"ergo": null,
+"shadow": null,
+"eff": null
+},
+"ellis": {
+"horizons": [],
+"light": [],
+"retro": [],
+"isco": null,
+"isco_retro": null,
+"ergo": null,
+"shadow": null,
+"eff": null
+},
+"qk": {
+"horizons": [
+1.9539,
+0.0461
+],
+"light": [],
+"retro": [
+3.1371,
+2.2725
+],
+"isco": 4.1013,
+"isco_retro": 6.7107,
+"ergo": 2.1491,
+"shadow": null,
+"eff": 0.0782
+}
+}

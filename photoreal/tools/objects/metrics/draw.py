@@ -49,7 +49,7 @@ def _noise(x, y, z, s):
     return a
 
 
-NP_ = np.array([.32, .55, .77]); NP_ /= np.linalg.norm(NP_)  # pole of the band; tilted so that it crosses behind the hole
+NP_ = np.array([-.13, .62, .77]); NP_ /= np.linalg.norm(NP_)  # pole of the band; tilted so that it crosses behind the hole
 
 
 @njit(parallel=True, cache=False)
@@ -58,14 +58,14 @@ def haze(D, side, pole):
     for i in prange(D.shape[0]):
         x, y, z = D[i]; b = x * pole[0] + y * pole[1] + z * pole[2]; n = _noise(x, y, z, 3 + side); d = _noise(x * 1.7, y * 1.7, z * 1.7, 11 + side)
         g = math.exp(-(b / .2)**2) * (.35 + 1.3 * n * n) + .05 * n; dust = math.exp(-5 * max(d - .42, 0) * math.exp(-(b / .1)**2) * 3)
-        c = (1., .86, .72) if side == 0 else (.45, .9, 1.)
-        for k in range(3): o[i, k] = .16 * g * c[k] * dust**(1 + (.3 * k if side == 0 else .1))
+        c = (1., .93, .88) if side == 0 else (.45, .9, 1.)
+        for k in range(3): o[i, k] = .2 * g * c[k] * dust**(.8 + (.18 * k if side == 0 else .1))
     return o
 
 
 def star_catalogue(n=26000, seed=7, side=0, pole=NP_):
     r = np.random.default_rng(seed + side); d = r.normal(size=(2 * n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]
-    keep = r.random(2 * n) < .3 + .7 * np.exp(-((d @ pole) / .25)**2); d = d[keep][:n]; f = .012 * r.random(len(d))**(-1 / 1.35); f = np.minimum(f, 25.)
+    keep = r.random(2 * n) < .3 + .7 * np.exp(-((d @ pole) / .25)**2); d = d[keep][:n]; f = .03 * r.random(len(d))**(-1 / 1.35); f = np.minimum(f, 25.)
     t = np.exp(r.normal(math.log(5800 if side == 0 else 11000), .35, len(d))); c = blackbody_rgb(t); c = np.maximum(c, 0); c /= (c @ [.2126, .7152, .0722])[:, None]
     return d, f[:, None] * c
 
@@ -112,12 +112,6 @@ class Sky:
         for side in (0, 1):
             d, f = star_catalogue(n, side=side); o, st = _grid(d); self.s.append((d[o], f[o], st))
 
-    def __call__(self, D, ok, w, h, area, g, side=0, sigma=.62, stars=1.):
-        """Light of the sky per pixel. g is the frequency ratio; haze and stars both treated as 5800 K-like light."""
-        t = 5800. * g; k = glow(t) / glow(np.full(1, 5800.)); out = np.where(ok[:, None], haze(D, side, NP_ if side == 0 else np.array([.9, .1, .42]) / np.linalg.norm([.9, .1, .42])) * k, 0)
-        if stars: d, f, st = self.s[side]; out += stars * splat(D, ok, w, h, d, f, st, 48, sigma, area, np.ones(len(D))) * k
-        return out
-
 
 # ---- scene --------------------------------------------------------------------------------------------------------------
 class Disc:
@@ -133,30 +127,53 @@ class Disc:
     def light(self, rho, phi, pt, L, t):
         c = self.m.P[0]; r = rho - c / rho; f = lambda y: np.interp(r, self.r, y); g = 1 / (f(self.ut) * (pt + f(self.w) * L)); ok = (r > self.r[0]) & (r < self.r[-1])
         # faint spiral texture carried by the orbit, only to make the mapping readable
-        n = 1 + .10 * np.sin(6 * np.log(np.maximum(r, .1)) * 3 + 2 * phi) + .06 * np.sin(23 * np.log(np.maximum(r, .1)) + 1.)
+        n = 1 + .035 * np.sin(6 * np.log(np.maximum(r, .1)) * 3 + 2 * phi) + .02 * np.sin(23 * np.log(np.maximum(r, .1)) + 1.)
         e = np.clip((self.r[-1] - r) / 1.5, 0, 1); return np.where(ok[:, None], glow(np.maximum(g, 1e-3) * f(self.T) * n) * e[:, None], 0), ok
 
 
-def view(m, disc, sky, nx=1000, ny=600, half=22., r=50., inc=80., ss=2, look=(0., 0.), frame='static', tol=1e-7, nh=3, dirs=None, surface=None, stars=1., opaque=True, t=0., phi=0., **kw):
-    """Linear light, shape (ny, nx, 3), plus statistics. ss x ss rays per pixel."""
-    w, h = nx * ss, ny * ss; x = T.place(m, r, math.radians(inc), phi); d = T.image_dirs(w, h, half, r, look) if dirs is None else dirs(w, h)
-    Y = T.launch(m, x, d.reshape(-1, 3), t=t, frame=frame, **kw); c = m.P[0] if m.kind < 20 else 0
-    f = lambda q: (q + math.sqrt(q * q + 4 * c)) / 2
-    R = T.trace(m, Y, tol, nh=nh, disc=(f(disc.r[0]), f(disc.r[-1])) if disc else (0, 0), surface=surface or (0, 0), steps=4000)
-    I = np.zeros((w * h, 3)); clear = np.ones(w * h, bool)
+def _light(m, disc, sky, d, x, tol, nh, sf, t, frame, opaque, grid_, stars, kw):
+    """Light along view directions d (n, 3). grid_ = (w, h, solid angle) adds point stars; None leaves them out."""
+    Y = T.launch(m, x, d, t=t, frame=frame, **kw); c = m.P[0] if m.kind < 20 else 0; f = lambda q: (q + math.sqrt(q * q + 4 * c)) / 2; n = len(d)
+    R = T.trace(m, Y, tol, nh=nh, disc=(f(disc.r[0]), f(disc.r[-1])) if disc else (0, 0), surface=sf or (0, 0), steps=3000)
+    I = np.zeros((n, 3)); clear = np.ones(n, bool)
     if disc:
         for j in range(nh):
             H = R.hits[:, j]; on = clear & (H[:, 0] > 0)
             if on.any(): e, ok = disc.light(H[on, 0], H[on, 1], H[on, 3], H[on, 4], H[on, 2]); I[on] += e; k = np.nonzero(on)[0]; clear[k[ok]] = not opaque
-    gs = 1 / np.maximum(Y[:, 4], 1e-9); D = R.dir if m.flat or m.kind == S.WORMHOLE else R.y[:, 1:4] / np.linalg.norm(R.y[:, 1:4], axis=1)[:, None]
-    if disc is None or True:
-        q = d.reshape(h, w, 3); area = np.linalg.norm(np.cross((q[h // 2, w // 2 + 1] - q[h // 2, w // 2]), (q[h // 2 + 1, w // 2] - q[h // 2, w // 2])))
-        for st, side in ((T.ESCAPED, 0), (T.FARSKY, 1)):
-            ok = clear & (R.status == st)
-            if ok.any(): I += np.where(ok[:, None], sky(D, (R.status == st) & clear, w, h, area, gs if m.flat else np.ones(w * h), side, stars=stars * ss * ss * .5), 0)
-    if surface:  # a warm, plain, limb-darkened star
-        on = clear & (R.status == T.SURFACE); I[on] += glow(np.full(on.sum(), 7000.) * gs[on]) * surface_grid(R.y[on])
-    img = I.reshape(ny, ss, nx, ss, 3).mean((1, 3)); return img, R
+    gs = 1 / np.maximum(Y[:, 4], 1e-9) if m.flat else np.ones(n); St = np.zeros((n, 3))
+    for st, side in ((T.ESCAPED, 0), (T.FARSKY, 1)):
+        ok = clear & (R.status == st)
+        if not ok.any(): continue
+        t0 = 5800. * gs; k = glow(t0) / glow(np.full(1, 5800.)); I[ok] += haze(R.dir[ok], side, POLES[side]) * k[ok]
+        if grid_ and stars: w, h, area = grid_; q = sky.s[side]; St += stars * splat(R.dir, ok, w, h, *q, 48, .62, area, np.ones(n)) * k
+    if sf: on = clear & (R.status == T.SURFACE); I[on] += glow(9000. * surface_shift(m, R, on, disc)) * surface_grid(R.y[on])
+    return I, St, R, clear
+
+
+POLES = [np.array([-.13, .62, .77]) / np.linalg.norm([-.13, .62, .77]), np.array([.9, .1, .42]) / np.linalg.norm([.9, .1, .42])]
+
+
+def surface_shift(m, R, on, spin):
+    """g for a surface at rest or turning rigidly (spin = m.surface_omega): 1/(u^t (p_t + Omega L))."""
+    y = R.y[on]; w = getattr(m, 'surface_omega', 0.); L = y[:, 1] * y[:, 6] - y[:, 2] * y[:, 5]; r = np.linalg.norm(y[:, 1:4], axis=1); z = y[:, 3] / r
+    ut = np.array([(lambda g: (-(g[0] + 2 * g[1] * w + g[2] * w * w).real)**-.5)(m.cov(a, b)) for a, b in zip(np.round(r, 2), np.round(z, 2))]); return 1 / (ut * (y[:, 4] + w * L))
+
+
+def view(m, disc, sky, nx=1000, ny=600, half=22., r=50., inc=80., look=(0., 0.), frame='static', tol=1e-6, nh=3, dirs=None, surface=None, stars=1.6,
+         opaque=True, t=0., phi=0., ss=3, x=None, **kw):
+    """Linear light (ny, nx, 3). One ray a pixel, then ss x ss rays wherever neighbours differ (shadow and disc edges, thin rings)."""
+    x = T.place(m, r, math.radians(inc), phi) if x is None else x
+    dfun = dirs or (lambda w, h: T.image_dirs(w, h, half, r, look)); d = dfun(nx, ny); q = d[ny // 2 - 1:ny // 2 + 1, nx // 2 - 1:nx // 2 + 1]
+    area = np.linalg.norm(np.cross(q[0, 1] - q[0, 0], q[1, 0] - q[0, 0])); a = (m, disc, sky)
+    I, St, R, clear = _light(*a, d.reshape(-1, 3), x, tol, nh, surface, t, frame, opaque, (nx, ny, area), stars, kw)
+    lum = 1 - np.exp(-(I @ [.2126, .7152, .0722])); k = (lum + 2. * R.status + 4. * clear).reshape(ny, nx); e = np.zeros((ny, nx), bool)
+    dx = np.abs(np.diff(k, axis=1)) > .06; dy = np.abs(np.diff(k, axis=0)) > .06; e[:, 1:] |= dx; e[:, :-1] |= dx; e[1:] |= dy; e[:-1] |= dy; e = e.ravel()
+    I = np.where(np.isfinite(I), I, 0)
+    if ss > 1 and e.any():
+        dd = dfun(nx * ss, ny * ss).reshape(ny, ss, nx, ss, 3).transpose(0, 2, 1, 3, 4).reshape(ny * nx, ss * ss, 3)[e]
+        J, _, _, cl = _light(*a, dd.reshape(-1, 3), x, tol, nh, surface, t, frame, opaque, None, 0, kw)
+        J = np.where(np.isfinite(J), J, 0); I[e] = J.reshape(-1, ss * ss, 3).mean(1); St[e] *= cl.reshape(-1, ss * ss).mean(1)[:, None]
+    R.refined = e.mean(); return (I + St).reshape(ny, nx, 3), R
 
 
 def surface_grid(y):

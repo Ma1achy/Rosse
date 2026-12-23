@@ -1,0 +1,106 @@
+{
+"kerr0": {
+"ops": 248,
+"functions": 1
+},
+"kerr6": {
+"ops": 248,
+"functions": 1
+},
+"kerr9": {
+"ops": 248,
+"functions": 1
+},
+"minkowski": {
+"ops": 248,
+"functions": 1
+},
+"halo": {
+"ops": 116,
+"functions": 3
+},
+"kds": {
+"ops": 248,
+"functions": 1
+},
+"rn": {
+"ops": 248,
+"functions": 1
+},
+"kn": {
+"ops": 248,
+"functions": 1
+},
+"nut": {
+"ops": 253,
+"functions": 1
+},
+"cmetric": {
+"ops": 248,
+"functions": 1
+},
+"melvin": {
+"ops": 125,
+"functions": 0
+},
+"bardeen": {
+"ops": 234,
+"functions": 2
+},
+"hayward": {
+"ops": 229,
+"functions": 1
+},
+"sen": {
+"ops": 190,
+"functions": 1
+},
+"johannsen": {
+"ops": 250,
+"functions": 1
+},
+"jp": {
+"ops": 265,
+"functions": 0
+},
+"krz": {
+"ops": 338,
+"functions": 0
+},
+"rnnaked": {
+"ops": 248,
+"functions": 1
+},
+"kerrnaked": {
+"ops": 299,
+"functions": 1
+},
+"jnw": {
+"ops": 57,
+"functions": 3
+},
+"gravastar": {
+"ops": 49,
+"functions": 1
+},
+"teo": {
+"ops": 142,
+"functions": 2
+},
+"ellis": {
+"ops": 142,
+"functions": 2
+},
+"quasikerr": {
+"ops": 448,
+"functions": 2
+},
+"kndsnut": {
+"ops": 253,
+"functions": 1
+},
+"dneg": {
+"ops": 170,
+"functions": 3
+}
+}

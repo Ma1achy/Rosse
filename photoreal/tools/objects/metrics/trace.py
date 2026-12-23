@@ -87,7 +87,7 @@ def ray(kind, P, tab, y0, opt, hits, path):
     if nut and sg < 0: flip_nut(P, y, 1.)
     rhs(kind, P, tab, y, sg, k[0]); ev = 1; nh = 0; near = 1e30; far = P[0] / opt[2] if P[0] != 0 else 0.
     rho = math.sqrt(y[1]**2 + y[2]**2 + y[3]**2)
-    v = math.sqrt(k[0, 1]**2 + k[0, 2]**2 + k[0, 3]**2); h = opt[8] * rho / v; n = 0; p0 = abs(y[4])
+    v = math.sqrt(k[0, 1]**2 + k[0, 2]**2 + k[0, 3]**2); h = opt[8] * rho / v; n = 0; p0 = abs(y[4]); pi = math.sqrt(y[4]**2 + y[5]**2 + y[6]**2 + y[7]**2)
     while n < opt[5]:
         dp5(kind, P, tab, y, h, k, sg, y1, e); ev += 6; n += 1
         r1 = math.sqrt(y1[1]**2 + y1[2]**2 + y1[3]**2); sp = tol * (p0 + math.sqrt(y[5]**2 + y[6]**2 + y[7]**2)); sx = tol * min(rho, r1); er = 0.
@@ -113,6 +113,13 @@ def ray(kind, P, tab, y0, opt, hits, path):
                 hits[nh, 4] = yh[1] * yh[6] - yh[2] * yh[5]
                 if nut and sg < 0: hits[nh, 4] -= 4 * P[8] / P[11] * yh[4]
                 nh += 1
+        if opt[2] < 1e4 and r1 > opt[2] > rho:  # a sky at finite distance must be hit exactly or step lengths show as rings
+            kh[0] = k[0]; hh = h * (opt[2] - rho) / (r1 - rho)
+            for _ in range(6):
+                dp5(kind, P, tab, y, hh, kh, sg, yh, e); ev += 6; r1 = math.sqrt(yh[1]**2 + yh[2]**2 + yh[3]**2)
+                d = (r1 - opt[2]) * r1 / (kh[6, 1] * yh[1] + kh[6, 2] * yh[2] + kh[6, 3] * yh[3]); hh -= d
+                if abs(d) < 1e-10 * abs(h): break
+            y1[:] = yh; k[6] = kh[6]; r1 = opt[2] * (1 + 1e-12)
         y[:] = y1; k[0] = k[6]; rho = r1; near = min(near, rho); v = math.sqrt(k[0, 1]**2 + k[0, 2]**2 + k[0, 3]**2)
         if path.shape[0] > n: path[n, :8] = y
         vr = k[0, 1] * y[1] + k[0, 2] * y[2] + k[0, 3] * y[3]
@@ -120,7 +127,7 @@ def ray(kind, P, tab, y0, opt, hits, path):
         if opt[6] > 0 and rho < opt[6] * (1 + opt[7] * (y[3] / rho)**2): return SURFACE, y, n, ev, sg, near
         if rho > opt[2] and vr > 0: return ESCAPED, y, n, ev, sg, near
         if rho < far and vr < 0: return FARSKY, y, n, ev, sg, near
-        if opt[9] > 0 and math.sqrt(y[5]**2 + y[6]**2 + y[7]**2) > opt[9] * p0: return CAPTURED, y, n, ev, sg, near
+        if opt[9] > 0 and math.sqrt(y[5]**2 + y[6]**2 + y[7]**2) > opt[9] * pi: return CAPTURED, y, n, ev, sg, near
         if nut and y[3] * sg < -.1 * rho: flip_nut(P, y, sg); sg = -sg; rhs(kind, P, tab, y, sg, k[0]); ev += 1
         h *= min(5., max(.3, .9 * (er + 1e-12)**-.2))
         lim = .5 * rho / v  # never jump over the hole
@@ -149,16 +156,21 @@ def options(m, tol=1e-9, sky=None, disc=(0, 0), steps=20000, surface=(0, 0), cap
     if m.kind == S.PD and m.P[6] < 0 and not m.flat: sky = min(sky, .98 * m.horizons()[0])  # inside the cosmological horizon
     ex = 0.
     if capture is None:
-        h = m.horizons() if m.kind < 20 else []
+        h = m.horizons() if m.kind < 20 and m.kind != S.BAKED else []
         if m.kind == S.PD and m.P[6] < 0 and h: h = h[1:]; ex = 0.  # outermost zero is the cosmological or acceleration horizon
-        if m.kind == S.QUASIKERR: capture = 2.2  # the exterior solution breaks down at r = 2; it belongs outside a star
+        if m.kind == S.BAKED: capture = 1.0001 / m.P[6]
+        elif m.kind == S.QUASIKERR: capture = 2.2  # the exterior solution breaks down at r = 2; it belongs outside a star
+        elif h and m.P[1] < 0:  # falling-in slicing: rays from the hole's past pile up on a horizon with growing momentum
+            capture, ex = .01, 3e3
+        elif m.kind in (S.JP, S.KRZ):  # not regular at the horizon; and with a deviation the horizon may be open or missing
+            capture = 1.01 * max(h[0] if h else 0., 1 + math.sqrt(max(1 - m.P[3]**2, 0)))
         elif h: capture = h[0] * (.98 if m.P[1] > 0 else 1.0005)
         elif m.kind == S.KERRSCHILD: capture = (1 + math.sqrt(max(1 - m.P[3]**2, 0))) * .95
         elif m.kind == S.VAIDYA: capture = .5 * min(m.P[2], m.P[3])
         elif m.kind in (S.BINARY, S.MP, S.WEAK): capture, ex = 0., 60.
         elif m.kind == S.STATIC and m.P[2] == S.JNW: capture = 2 / m.P[4] * 1.0005
         elif m.kind == S.STATIC or m.kind == S.WORMHOLE: capture = 0.
-        else: capture = .02
+        else: capture = .02 if m.P[0] == 0 else 0.
     return np.array([tol, capture, sky, disc[0], disc[1], steps, surface[0], surface[1], .02, ex])
 
 
@@ -184,7 +196,7 @@ def inverse_at(m, x, t=0.):
 
 def azimuth_offset(m, rho):
     """phi(chart) - phi(Boyer-Lindquist) = int_inf^rho T/D: keeps the sky lined up between slicings."""
-    if m.kind >= 20 or m.P[1] == 0 or not m.flat: return 0.
+    if m.kind >= 20 or m.P[1] == 0 or not m.flat or any(rho <= h for h in m.horizons()): return 0.
     x, w = np.polynomial.legendre.leggauss(80); u = (x + 1) / 2 / rho; w = w / 2 / rho; tot = 0
     for ui, wi in zip(u, w): c = m.coef(1 / ui); tot -= wi * (c[5] / c[3]).real / ui**2
     return tot
@@ -201,7 +213,7 @@ def tetrad(m, x, frame='static', omega=0., E=1., t=0., boost=None):
     # the radial axis is the raised GRADIENT of r. The coordinate vector d/dr tilts by a/r between slicings
     # and would slide the whole picture sideways by about one spin length
     dr = n if m.kind != S.KERRSCHILD else np.array([S.ks_null(*(x + 1e-30j * v), m.P[3])[0].imag / 1e-30 for v in np.eye(3)])
-    er = gi @ np.array([0, *dr]); er *= np.sign(er[1:] @ n) or 1.; ph = np.array([0, -x[1], x[0], 0]) if s > 1e-12 else np.array([0, 0, 1., 0])
+    er = gi @ np.array([0, *dr]); ph = np.array([0, -x[1], x[0], 0]) if s > 1e-12 else np.array([0, 0, 1., 0])
     th = np.array([0, n[2] * n[0] / s, n[2] * n[1] / s, -s]) if s > 1e-12 else np.array([0, 1., 0, 0])
     tt = np.array([1., 0, 0, 0])
     if frame == 'fall':
@@ -211,7 +223,7 @@ def tetrad(m, x, frame='static', omega=0., E=1., t=0., boost=None):
         for sn in (1, -1):
             k = (-b + sn * rt) / (2 * a) if abs(a) > 1e-12 else -c / b
             v = gi @ (p + k * q)
-            if v[0] > 0 and (best is None or v[1:] @ n < best[1:] @ n) or best is None: best = v
+            if best is None or v[1:] @ n < best[1:] @ n: best = v  # the infalling root; time order cannot pick it inside
         u = best
     else:
         if frame == 'zamo': omega = -dot(g, tt, ph) / dot(g, ph, ph)
@@ -253,3 +265,33 @@ def image_dirs(nx, ny, half, dist, look=(0., 0.)):
     camera seen with the spin axis up, up = -theta."""
     px = 2 * half / nx; y, x = np.mgrid[0:ny, 0:nx]; a = ((x + .5) - nx / 2) * px / dist + look[0]; b = (ny / 2 - (y + .5)) * px / dist + look[1]
     d = np.stack([-np.ones_like(a), -b, a], -1); return d / np.linalg.norm(d, axis=-1, keepdims=True)
+
+
+# ---- joining the weak field ------------------------------------------------------------------------------
+
+def leave(m, y, sg=1.):
+    """State -> what the ordinary march wants: position with the radius made isotropic (r -> (r - M + sqrt(r^2 - 2 M r))/2,
+    which is where flat straight lines and the first-order kick are most accurate), unit direction in the frame of the
+    observer at rest there, and p_t. The direction is chart-free."""
+    x = y[1:4]; u, B, g = tetrad(m, x, t=y[0]); d = np.array([y[4:] @ b for b in B]); d /= np.linalg.norm(d); n = x / np.linalg.norm(x)
+    if m.kind < 20:
+        c = m.P[0]; rho = np.linalg.norm(x); ph = math.atan2(x[1], x[0]) - azimuth_offset(m, rho); s = math.hypot(n[0], n[1]); n = np.array([s * math.cos(ph), s * math.sin(ph), n[2]])
+        r = rho - c / rho; M = mass(m); R = (r - M + math.sqrt(max(r * r - 2 * M * r, 0))) / 2
+    else: R = np.linalg.norm(x)
+    s = math.hypot(n[0], n[1]); ph = np.array([-n[1], n[0], 0]) / s; th = np.array([n[2] * n[0] / s, n[2] * n[1] / s, -s]); return R * n, d[0] * n + d[1] * th + d[2] * ph, y[4]
+
+
+def mass(m):
+    """Mass felt far away: half the 1/r part of -g_tt."""
+    if m.kind >= 20: return float(m.P[2]) if m.kind == S.KERRSCHILD else float('nan')
+    r = 1e7; return float((1 + m.cov(r)[0].real) * r / 2) if m.flat else float('nan')
+
+
+def far_kick(m, b=3000.):
+    """(first, second, spin): bend = first/b + (second -+ spin)/b^2 for light far outside, - for light going round with the
+    spin. Measured by tracing two rays in 64-bit when a slider moves, so it holds for every flat metric without a formula."""
+    far = 1e7; x = np.array([far, 0, 0.]); o = []; m = m.with_chart(0.) if m.kind < 20 else m  # the null slicing turns the azimuth by a/far
+    for s in (1, -1):
+        Y = launch(m, x, [[-math.sqrt(1 - (b / far)**2), 0, s * b / far]]); L = abs(Y[0, 1] * Y[0, 6] / Y[0, 4]); R = trace(m, Y, 1e-13, sky=far)
+        o.append((b / far - s * math.atan2(R.dir[0, 1], -R.dir[0, 0]), L))
+    M = mass(m); q = [(a - 4 * M / L) * L * L for a, L in o]; k3 = 128 / 3 * M**3 / b; return 4 * M, (q[0] + q[1]) / 2 - k3, (q[0] - q[1]) / 2

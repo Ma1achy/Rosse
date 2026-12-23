@@ -20,6 +20,7 @@ import numpy as np
 from numba import njit
 
 PD, REGULAR, SEN, JOHANNSEN, JP, KRZ, QUASIKERR, STATIC, MELVIN, WORMHOLE = range(10)
+BAKED = 10
 WEAK, KERRSCHILD, VAIDYA, BINARY, MP = 20, 21, 22, 23, 24
 JNW, HALO, GRAVASTAR, STAR, TABLE = range(5)
 NP = 28
@@ -89,6 +90,40 @@ def wormhole_r(P, l):
 
 
 @njit(error_model='numpy')
+def _baked(P, tab, r, z):
+    """Any stationary axisymmetric metric from a small table in (1/r, z^2), bicubic. P: 2 M, 3 a, 4 rows, 5 columns,
+    6 largest 1/r. The Kerr zero of Delta is divided out, so the stored numbers are smooth and of order one."""
+    m, a, n, k, um = P[2], P[3], int(P[4]), int(P[5]), P[6]; x = 1 / r / um * (n - 1); y = z * z * (k - 1); w = np.zeros(5, np.complex128)
+    i = min(max(int(x.real), 0), n - 2); j = min(max(int(y.real), 0), k - 2); s, t = x - i, y - j
+    for p in range(4):
+        q = s - (p - 1); A = 1 + 0 * s
+        for c in range(4):
+            if c != p: A = A * (s - (c - 1)) / (p - c)
+        for q in range(4):
+            B = 1 + 0 * t
+            for c in range(4):
+                if c != q: B = B * (t - (c - 1)) / (q - c)
+            e = ((i + p) * (k + 2) + j + q)  # one ring of padding on every side
+            for c in range(5): w[c] += A * B * tab[e, c]
+    dl = 1 - 2 * m / r + a * a / (r * r); o = 0 * r
+    return w[0] / dl, w[1] / (dl * r**3), w[2] / (dl * r**4), w[3] * dl, o, o, w[4] / (r * r)
+
+
+def bake(m, n=64, k=16, rmin=None):
+    """Table of a Boyer-Lindquist-like metric. Rebuild cost: (n + 2)(k + 2) evaluations of the seven functions."""
+    M, a = m.P[2] if m.kind not in (STATIC,) else 1., m.P[3] if m.kind in (JP, KRZ, QUASIKERR, REGULAR, SEN, JOHANNSEN) else (m.P[7] if m.kind == PD else 0.)
+    M = -m.P[3] / 2 if m.kind == PD else M; b = m if m.P[1] == 0 else m.with_chart(0.); rmin = rmin or 1.008 * (M + math.sqrt(max(M * M - a * a, 0))); um = 1 / rmin; T = np.zeros(((n + 2) * (k + 2), 5))
+    for i in range(-1, n + 1):
+        u = um * i / (n - 1)
+        for j in range(k + 2):
+            z2 = (j - 1) / (k - 1); ue = u if abs(u) > 1e-9 else 1e-5 * um
+            # padding outside [0, 1] continues the functions analytically
+            z = np.sqrt(complex(z2 if z2 != 1 else 1 - 1e-7)); r = 1 / ue; c = b.coef(r, z).real; dl = 1 - 2 * M / r + a * a / r**2
+            T[(i + 1) * (k + 2) + j] = c[0] * dl, c[1] * dl * r**3, c[2] * dl * r**4, c[3] / dl, c[6] * r * r
+    o = Metric(m.name + ', baked', BAKED, [M, a, n, k, um], 0., tab=T, status=m.status); return o
+
+
+@njit(error_model='numpy')
 def coef(kind, P, tab, rho, z, sg):
     """The seven functions at (rho, z). sg = +-1 picks the NUT gauge regular on that half of the axis."""
     c = P[0]; s = P[1]; r = rho - c / rho if c != 0 else rho
@@ -138,6 +173,7 @@ def coef(kind, P, tab, rho, z, sg):
         # g^pp = L^2/(r^2 s2); minus g^thth/s2 leaves (L^4 - 1)/(L^2 r^2 s2), regular
         cpp = v / (r * r) * k * (2 + k * s2) * (lam * lam + 1)
         o = (-v / f if s == 0 else q, q, cpp, f * v, s * v, q, v / (r * r))
+    elif kind == BAKED: o = _baked(P, tab, r, z)
     else:  # WORMHOLE. P: 2 throat, 3 half-length, 4 M_dneg, 5 redshift mass m, 6 J. Rotation as Teo: w = 2J/R^3
         R = wormhole_r(P, r); N = np.exp(-P[5] / R); w = 2 * P[6] / R**3; v = 1 / (N * N)
         o = (-v, w * v, -w * w * v, 1 + 0 * R, 0 * R, 0 * R, 1 / (R * R))
