@@ -19,7 +19,7 @@ def test_updraught(J): assert 60 < J.decks[2].rise < 200 and J.decks[0].rise < 4
 def test_blue_goes_first_by_scattering(J):
     k = np.argmin(abs(J.p - 5)); assert J.sca[k, 1] > 2.3 * J.sca[k, 4] > 4 * J.sca[k, 7]
 def test_methane_takes_red():
-    n = M.Model(M.WORLDS['neptune']); k = np.argmin(abs(n.p - 5)); assert n.abs[k, 7] > 20 * n.abs[k, 2]
+    n = M.Model(M.WORLDS['neptune']); k = np.argmin(abs(n.p - 5)); own = n.abs - M.RAMAN * n.sca; assert own[k, 7] > 20 * own[k, 2]
 @pytest.mark.parametrize('w', list(M.WORLDS))
 def test_any_giant(w):
     m = M.Model(M.WORLDS[w]); assert len(m.decks) >= 1; z = [d.z for d in m.decks]; assert z == sorted(z, reverse=True); t = m.table(m.z[-1], (m.z[0] - m.z[-1]) / 400, 401); assert np.isfinite(t).all() and (t[:, :48] >= 0).all()

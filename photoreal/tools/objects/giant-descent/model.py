@@ -40,6 +40,8 @@ def bandmean(f, N, w=.02):
 # light taken by colliding hydrogen, cm-1 amagat-2: feet of the 0.82 and 0.63 um overtone bands. PRIOR, order of magnitude only
 CIA = np.array([1e-12, 2e-12, 5e-12, 1e-11, 1.5e-11, 6e-11, 1.6e-10, 9e-11])
 
+RAMAN = .02                                  # share of hydrogen's scattering that shifts light by a whole vibration, 4155 cm-1 (PRIOR)
+
 class Model:
     def __init__(s, w, pmax=1000.):
         r = w.rec; s.w = w; s.rec = r; p, T = decks.profile(r, n=1400); s.R = r.radius / 1e3; mu = r.mu * 1e-3
@@ -53,6 +55,7 @@ class Model:
         x = np.minimum(w.CH4, sat('CH4')) if w.CH4 else 0 * p; x = np.minimum.accumulate(x[::-1])[::-1]; s.xch4 = x                                   # methane: rained out above its own cloud
         mix = {'H2': .864, 'He': .136}; s.sca = np.outer(n, rayleigh_sigma(mix, LAM)) * 1e3 * (1 + 9 * x[:, None])
         s.abs = np.outer(am * x, bandmean(lambda l: methane_sigma(l) * LOSCHMIDT * 1e3, 4.)) + np.outer(am**2, CIA) * 1e5
+        s.abs += RAMAN * s.sca                                      # light shifted a band or more to the red leaves its own band; what the next band gains is not followed
         hot = 1 / (1 + np.exp(-(T - 1050) / 40)); s.abs += np.stack([np.interp(LAM[i], LAM, np.ones(8)) * 0 + n * hot * w.alkali * r.metals**.5 * np.array([np.mean(sodium_sigma(np.linspace(LAM[i] - .02, LAM[i] + .02, 21), t, min(b, 30.)) ) for t, b in zip(T[::20], p[::20])]).repeat(20)[:len(p)] * 1e3 for i in range(8)], 1)
         s.planck = np.stack([planck(l, np.maximum(T, 40.)) for l in LAM], 1); s.nu = refractivity(mix, .56) * am
         s.E = star_irradiance(LAM, *w.star)

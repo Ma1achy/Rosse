@@ -31,7 +31,7 @@ fn plumes(q: &Shape, lv: &Level, org: (f32, f32)) -> Vec<Plume> {
         let str_ = (ch * (0.5 + 0.8 * r(3))).min(1.).max(0.15); let big = (4.5 + 13. * r(4) * r(4) * r(4) + 5. * str_) * u; let ztop = d.z + (zt - d.z) * (0.62 + 0.62 * str_ * (0.5 + 0.5 * r(5))) + 0.35 * big * str_; let ztop = ztop.min(q.top - 0.6 * big); let n = 5 + (r(6) * 7.) as i32;
         let th = r(7) * 6.28;                          // members of one storm are strung out along a line, old and low at one end
         for k in 0..n { let rr = |m: i32| rnd(i * 31 + k, j * 17 + m, k, q.seed + 991); let t = k as f32 / n as f32; let a = th + (rr(0) - 0.5) * 2.4; let ds = if k == 0 { 0. } else { big * (0.55 + 3.0 * t) }; let f = if k == 0 { 1. } else { (1. - 0.75 * t * (0.5 + rr(1))).max(0.22) };
-            let rad = big * if k == 0 { 1. } else { (0.24 + 0.55 * rr(2) * (1. - 0.4 * t)).max(0.2) }; let top = d.z + 0.2 * d.h + (ztop - d.z) * f; out.push(Plume { x: x + ds * a.cos(), y: y + ds * a.sin(), r: rad, z0: d.z - 0.1 * d.h, z1: top, lx: p[5], ly: p[6], spread: if top > q.d[0].z + 0.2 * q.d[0].h { 0.55 + 0.7 * rr(4) } else { 0.1 }, s: (rr(5) * 9999.) as u32 }) }
+            let rad = big * if k == 0 { 1. } else { (0.24 + 0.55 * rr(2) * (1. - 0.4 * t)).max(0.2) }; let top = d.z + 0.2 * d.h + (ztop - d.z) * f; let rad = rad.max(0.15 * (top - d.z)); out.push(Plume { x: x + ds * a.cos(), y: y + ds * a.sin(), r: rad, z0: d.z - 0.1 * d.h, z1: top, lx: p[5], ly: p[6], spread: if top > q.d[0].z + 0.2 * q.d[0].h { 0.55 + 0.7 * rr(4) } else { 0.1 }, s: (rr(5) * 9999.) as u32 }) }
     } } out
 }
 /// How far inside a rising plume a point lies, in plume radii (negative outside).

@@ -8,19 +8,20 @@ import scene as SC
 FPS, W, H = 24, 1280, 720
 # second, height km, x east, y north, yaw, pitch, field of view
 KEYS = np.array([[0, 52000, 0, -7000, -8, -74, 62], [3.0, 14000, 0, -4200, 0, -60, 62], [6.0, 2600, 0, -900, 14, -44, 62], [8.4, 420, 20, -260, 30, -26, 64], [10.4, 78, 40, -110, 40, -13, 68], [12.2, 34, 52, -84, 48, -9, 72], [13.8, 13, 62, -66, 56, -4, 74], [15.0, 1., 70, -56, 62, 1, 76],
-    [17.4, -9, 78, -42, 66, 4, 76], [19.6, -30, 80, -36, 60, 6, 76], [21.6, -56, 78, -32, 54, 8, 76], [23.4, -84, 74, -28, 50, 12, 76], [25.4, -150, 70, -26, 48, 14, 76], [27.4, -250, 68, -24, 46, 8, 76], [29.4, -345, 66, -22, 45, 0, 76], [31.0, -392, 65, -21, 44, -6, 76]], float)
-FLASH = [(95, 10, -48, 3), (60, 45, -40, 5), (110, -60, -52, 8)]; STROKES = [(22.9, 0, 1.), (23.05, 0, .5), (24.5, 1, 1.), (24.62, 1, .7), (24.9, 1, .4), (26.3, 2, 1.4), (26.42, 2, .8), (27.9, 0, 1.6), (28.02, 0, .8)]
+    [17.4, -9, 78, -42, 66, 4, 76], [19.6, -30, 80, -36, 60, 6, 76], [21.6, -56, 78, -32, 54, 8, 76], [23.2, -84, 74, -28, 50, 14, 76], [24.8, -150, 70, -26, 48, 20, 76], [26.6, -260, 68, -24, 46, 14, 76], [28.2, -350, 66, -22, 45, 2, 76], [29.5, -385, 65, -21, 44, -4, 76]], float)
+FLASH = [(95, 10, -48, 3), (60, 45, -40, 5), (110, -60, -52, 8)]; STROKES = [(21.9, 1, .12), (22.04, 1, .07), (23.0, 0, .16), (23.14, 0, .08), (24.1, 1, .5), (24.22, 1, .3), (24.5, 1, .2), (25.2, 2, .8), (25.3, 2, .5), (25.9, 0, 1.), (26.02, 0, .6), (26.7, 1, 4.), (26.8, 1, 2.5)]
 END = KEYS[-1, 0]; N = int(END * FPS) + 1
 _z = P(KEYS[:, 0], np.arcsinh(KEYS[:, 1] / 25.)); _o = [P(KEYS[:, 0], np.arcsinh(KEYS[:, k] / 40.)) for k in (2, 3)] + [P(KEYS[:, 0], KEYS[:, k]) for k in (4, 5, 6)]
 def cam(t): t = min(t, END); return float(40 * np.sinh(_o[0](t))), float(40 * np.sinh(_o[1](t))), float(25 * np.sinh(_z(t))), *(float(f(t)) for f in _o[2:])
 def flashes(t): a = np.zeros(len(FLASH)); [a.__setitem__(k, a[k] + s * np.exp(-(t - t0) / .05)) for t0, k, s in STROKES if t >= t0 - 1e-6]; return list(np.where(a > .004, a, 0))
 def scene(): s = SC.Scene('jupiter', -92.55, -17.2, (25, 100), blocks=SC.FULL, zdeep=-560.); [s.flash(*f[:3], seed=f[3]) for f in FLASH]; return s
 def draw(s, t, w, h, spp, q, fl=None, seed=0): x, y, z, ya, pi, fo = cam(t); return s.light(s.raw(w, h, x, y, z, yaw=ya, pitch=pi, fov=fo, spp=spp, q=q, flash=flashes(t) if fl is None else fl, seed=seed, save=.05, done=.012))
-MOST = 90.                         # widest the eye opens: light level over 0.0025 cd/m2, about a moonless night with stars
+MOST, DUSK = 2.5, 20.              # widest the eye opens (mid grey at 0.1 cd/m2, dim indoor light), and the scene light in cd/m2 below which it falls behind: dim stays dim
+def eye(X, level=.25): e = SC.meter(X, level); Y = level / e; return min(e * min(1., (Y / DUSK)**.22), MOST)
 def meter(s, f):
     """Exposure for the whole fall from small frames without lightning, then smoothed over a second."""
     if os.path.exists(f): return np.load(f)
-    T = np.arange(0, END + .01, .25); e = np.array([SC.meter(draw(s, t, 128, 72, 1, 2., [0.] * len(FLASH)), .25) for t in T]); l = np.log(np.minimum(e, MOST)); k = np.exp(-.5 * (np.arange(-6, 7) / 2.2)**2); l = np.convolve(np.pad(l, 6, mode='edge'), k / k.sum(), 'valid'); np.save(f, np.stack([T, np.exp(l)])); return np.load(f)
+    T = np.arange(0, END + .01, .25); e = np.array([eye(draw(s, t, 128, 72, 1, 2., [0.] * len(FLASH))) for t in T]); l = np.log(e); k = np.exp(-.5 * (np.arange(-6, 7) / 2.2)**2); l = np.convolve(np.pad(l, 6, mode='edge'), k / k.sum(), 'valid'); np.save(f, np.stack([T, np.exp(l)])); return np.load(f)
 def label(img, s, z):
     from PIL import Image, ImageDraw, ImageFont
     im = Image.fromarray(img); d = ImageDraw.Draw(im); p = s.bar(z) if z < s.top else 0.; T = s.kelvin(z) if z < s.top else 0.; pt = 'below 0.0001 bar' if p < 1e-4 else f'{p:.4f} bar' if p < .01 else f'{p:.2f} bar' if p < 10 else f'{p:.0f} bar'
