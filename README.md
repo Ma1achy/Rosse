@@ -1,26 +1,23 @@
-# planet-ocean pictures
+# Seas, second pass: pictures
 
-Code and design: branch `cloud/planet-ocean`. 1600 x 900, four samples a pixel. Linear light, white-balanced, with 5 % lens glare and a film-like curve. `linear/` keeps the light before glare and film (Radiance RGBE, gzip), over the star's own irradiance. Sky and cloud are stand-ins.
+Drawn by `photoreal/tools/objects/planet-ocean/` on branch `cloud/ocean-2`. Design, numbers and faults: `photoreal/docs/objects/planet-ocean.md`. 1600 x 900, 4 samples a pixel. Everything is procedural; skies come from `planet-clouds`. No photograph is used in any picture. The pictures of the first pass are on `cloud/planet-ocean-images`.
 
-**Judged against written descriptions only:** the network here refused every photograph site.
-
-| Picture | Shows |
+| Picture | What it shows |
 |---|---|
-| `calm-boat`, `calm-cliff`, `calm-plane`, `calm-orbit` | light air: cloud images drawn out in glass, old swell, slicks |
-| `breeze-boat`, `breeze-cliff`, `breeze-plane` | wind 7 m/s: short crests in groups, first white caps, glitter |
-| `gale-boat`, `gale-cliff`, `gale-plane`, `gale-orbit` | wind 21 m/s, waves 7 m: breaking crests, foam rows |
-| `hurricane-boat`, `hurricane-cliff`, `hurricane-plane` | wind 42 m/s, waves 12 m: streaks of foam, flying spray |
-| `hurricane-orbit` | the sea under a hurricane with the cloud taken away: rough and dull all round, the smooth eye glints (a diagram more than a view) |
-| `orbit` | glitter from 400 km: wind shadows and slicks around islands |
-| `gust-front` | a gust front crossing a calm sea |
-| `cross` | swell under a wind sea at another angle |
-| `surf` | swell turning, breaking and running up a beach |
-| `sunset` | glitter path |
-| `ice` | broken pack ice |
-| `titan` | methane sea on Titan (theoretical) |
-| `strip` | straight down from 3 km, where a repeat would show |
-| `tiers` | reference, default and cheap settings, with their differences raised 30 times below |
-| `*.mp4` | three seconds each from the boat: calm, breeze, gale, hurricane (960 x 540, default setting; the calm one with smaller 256² tiles) |
+| `breeze-hand` | 14 cm above the water |
+| `calm-boat`, `breeze-boat`, `gale-boat`, `hurricane-boat` | from a boat |
+| `calm-cliff`, `breeze-cliff`, `gale-cliff`, `hurricane-cliff` | from 60 m |
+| `calm-plane`, `breeze-plane`, `gale-plane`, `hurricane-plane` | from 380 to 2600 m |
+| `orbit`, `trains`, `bloom` | from 250 to 700 km: slicks drawn out by eddies, internal wave trains, plankton. No cloud |
+| `barrel`, `surf`, `glow` | inside a breaker; a beach; the same beach by moonlight with glowing plankton |
+| `cove`, `islands`, `rocks` | reef break from above; swell bending and crossing behind islands; wash among rocks |
+| `lagoon`, `under`, `window` | clear shallows; below them; looking up at the bright window |
+| `sunset`, `moon`, `fog` | low star, full moon, sea fog |
+| `floes`, `pancakes` | pack ice; pancakes in grease ice |
+| `titan`, `heavy`, `red-dwarf`, `thick`, `lava` | other worlds, theoretical: only numbers in the record change |
+| `tiers-2` | left to right: reference, default, cheap. Breeze above, gale below |
+| `*.mp4` | three seconds at the default setting, 960 x 540 |
+| `linear/` | light before the camera, shared-exponent HDR, gzipped |
+| `rounds/o2-*` | small sheets from the rounds of this pass, r1 to r8 |
 
-- `repeat/`: old and new sea from straight above, 8 km long in two rows. The old one matches itself at 0.46 after 2.4 km, the new one nowhere above 0.025. `strip-new-one-tile` shows the new tiles without patches: the repeat comes back.
-- `rounds/`: a sheet from each of eight rounds.
+Some views were drawn by builds a few commits apart; foam in `barrel`, `surf`, `glow`, `cove`, `rocks` and `islands` is from the last one.
