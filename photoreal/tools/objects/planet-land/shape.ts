@@ -152,9 +152,9 @@ export function lakes(s: Site, S: Solver, wet: (i: number) => number): void {
 export function scree(s: Site, S: Solver): void {
   const { W, H, h } = s, n = h.length, st = Math.sqrt(s.cell), cliff = new Float64Array(n), z = new Float64Array(n).fill(-1e9); let any = false;
   for (let k = S.count - 1; k >= 0; k--) {
-    const i = S.order[k]!; if (S.f.fix[i]) continue; const r = S.rec[i]!, steep = (h[i]! - h[r]!) / S.len[i]!; if (steep > 0.8) cliff[i]! += s.cell; if (cliff[i]! <= 0) continue;
+    const i = S.order[k]!; if (S.f.fix[i]) continue; const r = S.rec[i]!, steep = (h[i]! - h[r]!) / S.len[i]!; if (steep > 0.95) cliff[i]! += s.cell; if (cliff[i]! <= 0) continue;
     if (steep > 0.6) { if (!S.f.fix[r]) cliff[r]! += cliff[i]!; continue; }
-    if (cliff[i]! > 900 && S.A[i]! < 2.5e6 && s.water[i]! < 0.2 && s.ice[i]! < 1) { z[i] = h[i]! + Math.min(34, 0.2 * Math.sqrt(cliff[i]!)); any = true; }
+    if (cliff[i]! > 900 && S.A[i]! < 2.5e6 && s.water[i]! < 0.2 && s.ice[i]! < 1) { const frost = smooth(9, 0, s.T0(i) - s.lapse * h[i]!); z[i] = h[i]! + (0.2 + 0.8 * frost) * Math.min(26, 0.17 * Math.sqrt(cliff[i]!)); any = true; }      // frost is what breaks cliffs up; under warm wet hills little gathers
   }
   // a neighbour's cone goes on into this map from the join
   for (let i = 0; i < n; i++) if (S.f.fix[i] && s.fresh[i]! > 0.3) { z[i] = h[i]! + s.ice[i]!; any = true; }
