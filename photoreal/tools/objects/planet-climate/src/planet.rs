@@ -4,7 +4,7 @@ use std::sync::Arc;
 /// A square of finer land round a site, in metres east and north of it (gnomonic), written by site.ts from planet-land's nested maps.
 pub struct Patch { pub n: usize, /** m from the middle to the edge */ pub half: f64, pub h: Vec<f32>, /** log2 of the land draining through, m2 */ pub a: Vec<f32>, pub water: Vec<f32>, pub ice: Vec<f32> }
 pub struct Site { pub d: [f64; 3], pub e: [f64; 3], pub n: [f64; 3], pub p: Vec<Patch> }
-pub struct Planet { pub r: Rec, pub cg: Grid, pub t: Vec<Vec<f32>>, pub p: Vec<Vec<f32>>, pub e: Vec<Vec<f32>>, pub hum: Vec<f32>, pub gust: Vec<f32>, pub ch: Vec<f32>, pub ice: Vec<f32>, pub cl: Climate, /** land grid */ pub n: usize, pub h: Vec<f32>, pub rough: Vec<f32>, pub riv: Rivers, pub site: Option<Arc<Site>> }
+pub struct Planet { pub r: Rec, pub cg: Grid, pub t: Vec<Vec<f32>>, pub p: Vec<Vec<f32>>, pub e: Vec<Vec<f32>>, pub hum: Vec<f32>, pub gust: Vec<f32>, pub ch: Vec<f32>, pub ice: Vec<f32>, pub cl: Climate, /** land grid */ pub n: usize, pub h: Vec<f32>, pub rough: Vec<f32>, pub riv: Rivers, pub site: Option<Arc<Site>>, /** highest ground, m */ pub top: f64 }
 #[derive(Clone, Copy, Default, Debug)] pub struct Ground { pub h: f64, /** slope to the east and north */ pub ge: f32, pub gn: f32, /** water level above which this place stands, or NAN; share of water */ pub water: f32, pub level: f32, /** log2 m2 */ pub area: f32, pub rough: f32, pub ice: f32 }
 type D3 = [f64; 3];
 #[inline(always)] pub fn f3(d: D3) -> V { [d[0] as f32, d[1] as f32, d[2] as f32] }
@@ -26,7 +26,7 @@ impl Planet {
         let lv = |v: &Vec<Vec<f32>>| -> Vec<Vec<f32>> { v.iter().map(land).collect() };
         // steepness between cells: standard spread of height within a neighbourhood
         let c = 6 * n * n; let mut rough = vec![0f32; c]; let rp = P(rough.as_mut_ptr()); let hr = &h; par(24, |t| for i in t * c / 24..(t + 1) * c / 24 { let (y, x) = (i / n % n, i % n); let (mut s, mut s2, mut w) = (0.0, 0.0, 0.0); for b in -1i32..=1 { for a in -1i32..=1 { let (p, q) = (x as i32 + a, y as i32 + b); if p < 0 || q < 0 || p >= n as i32 || q >= n as i32 { continue } let v = hr[i / (n * n) * n * n + q as usize * n + p as usize].max(0.0); s += v; s2 += v * v; w += 1.0 } } rp.slice(i, 1)[0] = (s2 / w - (s / w) * (s / w)).max(0.0).sqrt() });
-        Planet { t: lv(&cl.t), p: mul(&lv(&cl.rain)), e: mul(&lv(&cl.pet)), hum: land(&mean(&cl.hum)), gust: mean(&cl.gust), ch: land(&cl.h), ice: land(&cl.ice), r: cl.r.clone(), cg: g, cl, n, h, rough, riv, site: None }
+        Planet { t: lv(&cl.t), p: mul(&lv(&cl.rain)), e: mul(&lv(&cl.pet)), hum: land(&mean(&cl.hum)), gust: mean(&cl.gust), ch: land(&cl.h), ice: land(&cl.ice), r: cl.r.clone(), cg: g, cl, n, top: h.iter().fold(0.0f32, |a, b| a.max(*b)) as f64 + 300.0, h, rough, riv, site: None }
     }
     pub fn clim(&self, d: V) -> Clim { let (k, w) = self.cg.four(d); let g = |a: &Vec<f32>| a[k[0]] * w[0] + a[k[1]] * w[1] + a[k[2]] * w[2] + a[k[3]] * w[3]; let mut c = Clim { t: [0.0; 12], p: [0.0; 12], e: [0.0; 12], hum: g(&self.hum), gust: g(&self.gust), h0: g(&self.ch), lapse: self.r.lapse(), ice: g(&self.ice) }; for m in 0..12 { c.t[m] = g(&self.t[m]); c.p[m] = g(&self.p[m]); c.e[m] = g(&self.e[m]); } c }
     /// Height alone. fp: size of the asking pixel on the ground, m. Broad shape from maps; below their cells, seeded relief whose strength follows the maps' own steepness.

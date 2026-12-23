@@ -9,6 +9,8 @@ pub const SB: f32 = 5.670_374e-8;
 impl Rec {
     /// Turning rate against the stars, 1/s. A locked world turns once a year.
     pub fn omega(&self) -> f32 { let t = 2.0 * std::f32::consts::PI; if self.locked { t / self.year } else { t / self.day + t / self.year } }
+    /// The stretch one round of the climate covers, s: a year, or on a locked world, which has no seasons, an Earth year for settling.
+    pub fn span(&self) -> f32 { if self.locked { 365.25 * 86400.0 } else { self.year } }
     pub fn rho(&self) -> f32 { self.p0 / (self.rgas * 285.0) }
     /// Cooling with height in moist air, K/m: 6.5 K/km on Earth, by g/cp.
     pub fn lapse(&self) -> f32 { 0.0065 * (self.g / 9.81) * (1004.6 / self.cp) }
@@ -29,7 +31,7 @@ pub fn world(name: &str) -> Rec {
         // six-hour day: narrow belts
         "swift" => Rec { seed: 58, radius: 5.6e6, g: 8.9, day: 0.29 * D, tilt: 12.0, year: 290.0 * D, stars: vec![Star { flux: 1390.0, teff: 5900.0, ..sun }], plates: 18, land: 0.36, ..e },
         // one face to a red dwarf
-        "eyeball" => Rec { seed: 35, radius: 6.9e6, g: 10.8, locked: true, day: 11.2 * D, year: 11.2 * D, tilt: 0.0, ecc: 0.0, stars: vec![Star { flux: 1240.0, teff: 3050.0, width: 0.028, lag: 0.0, turns: 0.0 }], green: 0.95, plates: 11, land: 0.42, ..e },
+        "eyeball" => Rec { seed: 35, radius: 6.9e6, g: 10.8, locked: true, day: 11.2 * D, year: 11.2 * D, tilt: 0.0, ecc: 0.0, stars: vec![Star { flux: 960.0, teff: 3050.0, width: 0.028, lag: 0.0, turns: 0.0 }], green: 0.95, plates: 11, land: 0.42, ..e },
         // little water, inland seas
         "dune" => Rec { seed: 77, radius: 5.9e6, g: 8.7, tilt: 19.0, day: 1.3 * D, stars: vec![Star { flux: 1330.0, teff: 5500.0, ..sun }], green: 0.93, sea: 0.13, plates: 12, land: 0.80, ..e },
         // strong tilt under two suns, one white-yellow, one orange, a close pair
