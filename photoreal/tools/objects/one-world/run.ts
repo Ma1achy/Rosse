@@ -32,12 +32,12 @@ else if (cmd === 'views') { const { stills } = await import('./journey'); stills
 else if (cmd === 'clip') { const { clip } = await import('./journey'); clip(load(a[0]!), a[1]!, +a[2]!, +a[3]!, +a[4]!, [+(a[5] ?? 640), +(a[6] ?? 400)], +(a[7] ?? 1)); }     // clip GAL OUT frames from to [w h step]
 else if (cmd === 'stand') {                     // the best standing place within 40 km of the home address: low, open in front, a peak under the nebula
   const { heightAt } = await import('../planet-surfaces/height'), { resolve, latlon } = await import('./address'), { HOME, TARGET } = await import('./journey'), { regions } = load(a[0]!), { eastNorth, skyAt, altAz } = await import('./site');
-  const p = resolve(HOME), w = p.system.world, u0 = latlon(p.lat, p.lon), day = 2 * Math.PI / p.system.planets[p.system.home]!.spin, T = +(a[1] ?? 20893259.8), res: { s: number; t: string }[] = [];
+  const p = resolve(a[2] ?? HOME), w = p.system.world, u0 = latlon(p.lat, p.lon), day = 2 * Math.PI / p.system.planets[p.system.home]!.spin, T = +(a[1] ?? 20893259.8), res: { s: number; t: string }[] = [];
   const step = (u: V3, x: number, y: number): V3 => { const [e, n] = eastNorth(u), v = u.map((q, i) => q + (e[i]! * x + n[i]! * y) / w.R) as V3, l = Math.hypot(...v); return v.map(q => q / l) as V3; };
   const N = 41, G = 2000, H = new Float64Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) H[j * N + i] = heightAt(w, step(u0, (i - 20) * G, (j - 20) * G), 700).h;
   const at = (x: number, y: number) => { const X = Math.min(39.99, Math.max(0, x / G + 20)), Y = Math.min(39.99, Math.max(0, y / G + 20)), i = X | 0, j = Y | 0, f = X - i, g = Y - j; return (H[j * N + i]! * (1 - f) + H[j * N + i + 1]! * f) * (1 - g) + (H[j * N + N + i]! * (1 - f) + H[j * N + N + i + 1]! * f) * g; };
   for (let d = 0; d < 366; d += 3) for (let k = 0; k < 24; k++) {                       // hours of the year when it is dark, moonless and the nebula stands well
-    const t = T + (d + k / 24) * day, sky = skyAt(p.galaxy, p.system, t, regions[TARGET]!.centre), [sa] = altAz(u0, sky.sun), [ma] = altAz(u0, sky.moon), [al, az] = altAz(u0, sky.target); if (sa > -20 || ma > -5 || al < 12 || al > 34) continue;
+    const t = T + (d + k / 24) * day, sky = skyAt(p.galaxy, p.system, t, regions[+(a[3] ?? TARGET)]!.centre), [sa] = altAz(u0, sky.sun), [ma] = altAz(u0, sky.moon), [al, az] = altAz(u0, sky.target); if (sa > -20 || ma > -5 || al < 12 || al > 34) continue;
     const c = Math.cos(az / 57.29578), q = Math.sin(az / 57.29578);
     for (let y = -26e3; y <= 26e3; y += 1000) for (let x = -26e3; x <= 26e3; x += 1000) {
       const h = at(x, y); if (h < 5) continue; let top = 0, pk = 0, near = -9, dist = 0; for (let r = 1000; r < 32e3; r += 1000) { const z = at(x + q * r, y + c * r), e = Math.atan((z - h - r * r / 2 / w.R) / r) * 57.3; if (r <= 4000) near = Math.max(near, e); if (e > top) { top = e; pk = z; dist = r; } }

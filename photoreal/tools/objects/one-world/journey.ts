@@ -10,9 +10,9 @@ import type { V3 } from './galaxy';
 import { unit } from '../planet-surfaces/core';
 import type { Region } from './shots';
 
-export const HOME = 'OW1:4711/15.-386.-310.6.27/2@-3.6674,-152.2684', TARGET = 204, NIGHT = 25289135;
-/** The mountain of the pictures: 9 km off, under the nebula. */
-export const PEAK = { az: 121, d: 9000 };
+export const HOME = 'OW1:4711/13.467.-227.-9.13/2@-27.3121,14.7540', TARGET = 284, NIGHT = 26639803;
+/** The mountain of the pictures: the highest summit of the range under the nebula. */
+export const PEAK = { az: 125, d: 13800 };
 const RAD = Math.PI / 180;
 export function kit(d: { tables: Float32Array; regions: Region[] }, dir: string): Kit { mkdirSync(dir, { recursive: true }); return { place: resolve(HOME), ...d, target: TARGET, dir }; }
 /** First time after NIGHT when the star stands at this height (degrees) at the site, rising or setting. */
@@ -24,7 +24,7 @@ export function cameras(k: Kit): Record<string, () => Camera> {
   const u = latlon(k.place.lat, k.place.lon), sky = skyAt(k.place.galaxy, k.place.system, NIGHT, k.regions[TARGET]!.centre), [alt, az] = altAz(u, sky.target);
   const size: [number, number] = [1600, 1000], day = whenSun(k, 27, false), R = k.place.system.world.R, b = bodyFrame(k.place.system, day), to = heading(u, PEAK.az, 0), peak = unit(u.map((x, i) => x + to[i]! * PEAK.d / R) as V3);
   // the same peak from `h` metres up and `back` metres short of it
-  const pos = (h: number, back: number): V3 => { const f = heading(peak, PEAK.az, 0), q = unit(peak.map((x, i) => x * Math.cos(back / R) - f[i]! * Math.sin(back / R)) as V3); return q.map(x => x * (R + h)) as V3; }, up = (h: number, back: number) => at(b, pos(h, back)), aim = (h: number, back: number): V3 => { const p = pos(h, back); return unit(peak.map((x, i) => x * (R + 3000) - p[i]!) as V3); };
+  const pos = (h: number, back: number): V3 => { const f = heading(peak, PEAK.az, 0), q = unit(peak.map((x, i) => x * Math.cos(back / R) - f[i]! * Math.sin(back / R)) as V3); return q.map(x => x * (R + h)) as V3; }, up = (h: number, back: number) => at(b, pos(h, back)), aim = (h: number, back: number): V3 => { const p = pos(h, back); return unit(peak.map((x, i) => x * (R + 4300) - p[i]!) as V3); };
   return {
     night: () => ({ name: 'night', eye: over(k, NIGHT, 1.7), fwd: heading(u, az - 4, alt - 1), up: u, fov: 48 * RAD, t: NIGHT, size, mag: 9 }),
     standing: () => ({ name: 'standing', eye: over(k, day, 1.7), fwd: heading(u, az - 4, 8), up: u, fov: 48 * RAD, t: day, size }),
@@ -68,9 +68,9 @@ export function flight(k: Kit, l: Line, x: number, name: string, size: [number, 
 /** Views of the nebula at five distances (pc from its stars), and back from inside. */
 export function nebulaViews(k: Kit): Record<string, () => Camera> {
   const l = line(k), size: [number, number] = [1600, 1000], from = (left: number) => along(k, l, l.total - left * M_PER_PC), out: Record<string, () => Camera> = {};
-  ([[1240, 9], [420, 17], [160, 38], [60, 62], [12, 75]] as const).forEach(([pc, fov], i) => { out[`neb${i + 1}`] = () => ({ name: `neb${i + 1}`, eye: from(pc), fwd: l.nB, up: l.u, fov: fov * RAD, t: NIGHT, size, mag: 9.5, sub: i > 1 ? 1 : 2, ground: false }); });
-  out.back = () => ({ name: 'back', eye: from(60), fwd: l.nB.map(q => -q) as V3, up: l.u, fov: 52 * RAD, t: NIGHT, size, mag: 9.5, ground: false });
-  out.backzoom = () => ({ name: 'backzoom', eye: from(60), fwd: l.nB.map(q => -q) as V3, up: l.u, fov: 0.35 * RAD, t: NIGHT, size, mag: 17.5, sub: 4, ground: false });
+  ([[445, 26], [220, 40], [100, 58], [45, 72], [12, 80]] as const).forEach(([pc, fov], i) => { out[`neb${i + 1}`] = () => ({ name: `neb${i + 1}`, eye: from(pc), fwd: l.nB, up: l.u, fov: fov * RAD, t: NIGHT, size, mag: 9.5, sub: i > 1 ? 1 : 2, ground: false }); });
+  out.back = () => ({ name: 'back', eye: from(16), fwd: l.nB.map(q => -q) as V3, up: l.u, fov: 52 * RAD, t: NIGHT, size, mag: 9.5, ground: false });
+  out.backzoom = () => ({ name: 'backzoom', eye: from(16), fwd: l.nB.map(q => -q) as V3, up: l.u, fov: 0.35 * RAD, t: NIGHT, size, mag: 17.5, sub: 4, ground: false });
   return out;
 }
 export function stills(d: { tables: Float32Array; regions: Region[] }, dir: string, names?: string, scale = 1) {

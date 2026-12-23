@@ -2,7 +2,7 @@
 it must be the same from a map of its front (near) and from the round glow drawn far off, and equal the light its photons give."""
 import glob, json, sys
 import numpy as np
-def light(gal, d, target=204):
+def light(gal, d, target=284):
     S = dict(l.split(None, 1) for l in open(gal + '/scene.txt')); pc = float(S['pc']); T = np.fromfile(gal + '/tables.f32', 'f4').reshape(-1, 4); row = int(S['hiiRow']) + 6 * target
     st = [f for n in (512, 256, 128, 64) for f in glob.glob(f'{gal}/map_{target}_{n}.bin')]; out = {}
     for f in sorted(glob.glob(d + '/l[0-9]*.sky.f32'), key=lambda f: int(f.split('/l')[-1].split('.')[0])):

@@ -4,10 +4,10 @@ import { at, convert, convertVector, PC_PER_KM, separationPc } from '../../../..
 import { heightAt } from '../../planet-surfaces/height';
 import { bodyFrame, galaxyFrame, latlon, resolve, system } from '../address';
 import { density, densityIntegral, galaxy, type V3 } from '../galaxy';
-import { along, distanceAt, flight, HOME, line, NIGHT, TARGET } from '../journey';
+import { along, distanceAt, flight, HOME, line, NIGHT, PEAK, TARGET } from '../journey';
 import { FADE, ladder, lumOf, shownAt, starAt, starsFrom, unresolved } from '../ladder';
-import { altAz, skyAt } from '../site';
-import { discs, homeLight, over, type Kit } from '../view';
+import { altAz, eastNorth, skyAt } from '../site';
+import { discs, heading, homeLight, over, type Kit } from '../view';
 import type { Region } from '../shots';
 
 const g = galaxy(4711), place = resolve(HOME), s = place.system, regions = g.ctx.hii!.clusters.map((c, i) => ({ i, centre: c.centre })) as unknown as Region[];
@@ -45,9 +45,19 @@ describe('(a) one ground from every height', () => {
   it('agrees between texel sizes within the relief a texel hides, and is the same function', () => {
     const w = s.world, u = latlon(place.lat, place.lon); for (let i = 0; i < 6; i++) {
       const d = latlon(place.lat + 0.02 * i, place.lon + 0.013 * i); const stand = heightAt(w, d, 0.05).h, air = heightAt(w, d, 12).h, orbit = heightAt(w, d, 300).h;
-      expect(Math.abs(stand - air)).toBeLessThan(12); expect(Math.abs(stand - orbit)).toBeLessThan(300);
+      // rock fails above a slope of 1.05 (planet-land.md), so a texel cannot hide more height than that times its size
+      expect(Math.abs(stand - air)).toBeLessThan(1.05 * 12 + 1); expect(Math.abs(stand - orbit)).toBeLessThan(1.05 * 300 + 1);
     } expect(heightAt(w, u, 0.05).h).toBe(heightAt(w, u, 0.05).h);
   }, 60000);
+});
+describe('(a) the mountain', () => {
+  it('has its summit in one place for the orbiter, the plane and the walker, within two cells of the map each reads', () => {
+    const w = s.world, u = latlon(place.lat, place.lon), f = heading(u, PEAK.az, 0), c = u.map((x, i) => x + f[i]! * PEAK.d / w.R) as V3, [e, n] = eastNorth(c.map(x => x / len(c)) as V3);
+    const top = (texel: number, x0: number, y0: number, half: number, step: number) => { let best = -1e9, at: [number, number] = [0, 0]; for (let y = y0 - half; y <= y0 + half; y += step) for (let x = x0 - half; x <= x0 + half; x += step) { const v = c.map((q, i) => q + (e[i]! * x + n[i]! * y) / w.R), h = heightAt(w, v.map(q => q / len(v)) as V3, texel).h; if (h > best) { best = h; at = [x, y]; } } return { h: best, at }; };
+    const orbit = top(300, 0, 0, 2400, 300), plane = top(75, ...orbit.at, 600, 75), foot = top(12, ...plane.at, 150, 15);
+    // the orbit's texels read the 390 m land map, the plane's the 49 m one; measured shifts 605 m and under 150 m
+    expect(len([orbit.at[0] - plane.at[0], orbit.at[1] - plane.at[1]])).toBeLessThan(780); expect(len([foot.at[0] - plane.at[0], foot.at[1] - plane.at[1]])).toBeLessThan(150); expect(Math.abs(foot.h - orbit.h)).toBeLessThan(315); expect(foot.h).toBeGreaterThan(3000);
+  }, 120000);
 });
 describe('(b) the nebula where the galaxy has it', () => {
   it('stands in the direction and at the distance its position gives', () => {
@@ -63,7 +73,7 @@ describe('(b) the nebula where the galaxy has it', () => {
 });
 describe('(c) a long flight without a jump', () => {
   it('moves smoothly through every frame change', () => {
-    const l = line(k), n = 2000; let last = 0; for (let i = 0; i <= n; i++) { const D = distanceAt(l, i / n); if (i) { expect(D).toBeGreaterThanOrEqual(last); if (last > 1) expect(D / last).toBeLessThan(1.2); } last = D; }
+    const l = line(k), n = 2000; let last = 0; for (let i = 0; i <= n; i++) { const D = distanceAt(l, i / n); if (i) { expect(D).toBeGreaterThanOrEqual(last * (1 - 1e-12)); if (last > 1) expect(D / last).toBeLessThan(1.2); } last = D; }
     // the two sides of each change of frame give the same place
     const R = s.world.R; for (const D of [20 * R, 1500 * 1.495978707e11]) { const a = along(k, l, D * (1 - 1e-12)), b = along(k, l, D); expect(a.frame.id).not.toBe(b.frame.id); expect(len(separationPc(a, b)) / PC_PER_KM / D * 1000).toBeLessThan(1e-9); }
   });
