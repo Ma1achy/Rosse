@@ -2,6 +2,7 @@
 # name	r	g	b	nir
 lichen	.235	.250	.205	.36
 map-lichen	.200	.225	.085	.34
+lava-lichen	.345	.360	.300	.50
 orange-lichen	.360	.185	.045	.42
 white-lichen	.440	.435	.395	.52
 shade-lichen	.215	.235	.190	.36

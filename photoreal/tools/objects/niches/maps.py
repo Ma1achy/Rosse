@@ -22,6 +22,6 @@ f.suptitle(f'The valley: what each place is like ({2 * half:.0f} km across, nort
 f, ax = plt.subplots(3, 5, figsize=(20, 13.2), dpi=100); f.subplots_adjust(.02, .04, .98, .92, .05, .19)
 for q, v, k in zip(ax.flat, kinds, names): panel(q, v, k, 'of the ground', green, 0, max(.02, np.percentile(v, 99.5)))
 f.suptitle('The valley: where the leading kinds stand (trees, then shrubs, then herbs)', x=.02, ha='left', fontsize=17); f.savefig(out + '-plants.png'); plt.close(f)
-c = np.stack([M['cr'], M['cg'], M['cb']], -1) * (shade[..., None] * 2.3); c = np.where(M['pond'][..., None] > .05, [.03, .06, .08], c); c = np.clip(c, 0, 1) ** (1 / 2.2); f = plt.figure(figsize=(16, 16), dpi=100); x = f.add_axes([0, 0, 1, 1]); x.imshow(c, origin='lower', extent=ext); x.axis('off')
+c = np.stack([M['cr'], M['cg'], M['cb']], -1) * (shade[..., None] * 2.3); c = np.where(M['pond'][..., None] > .05, [.03, .06, .08], c); c = (1 - np.exp(-c * 1.35)) / (1 - np.exp(-1.35 * 1.6)); c = np.clip(c, 0, 1) ** (1 / 2.2); f = plt.figure(figsize=(16, 16), dpi=100); x = f.add_axes([0, 0, 1, 1]); x.imshow(c, origin='lower', extent=ext); x.axis('off')
 for i, s in enumerate(spots): x.plot(float(s[0]) / 1000, float(s[1]) / 1000, 'o', ms=9, mfc='w', mec='k'); x.annotate(f'{i + 1} {s[2]}', (float(s[0]) / 1000, float(s[1]) / 1000), xytext=(9, 7), textcoords='offset points', fontsize=14, color='w', fontweight='bold')
 f.savefig(out + '-above.png'); plt.close(f)
