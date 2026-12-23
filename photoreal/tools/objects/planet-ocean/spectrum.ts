@@ -42,4 +42,4 @@ export const slopeOf = (s: SeaState) => { const q = shape(s); return bandOf(q, q
 /** Swell energy in the same unit, per ln k and per radian. */
 export function swellB(w: Swell, k: number, a: number): number { let d = a - w.dir; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); const x = Math.log(k * w.L / (2 * Math.PI)) / w.width; return k * k * w.Hs * w.Hs / 16 * Math.exp(-0.5 * x * x) / (Math.sqrt(2 * Math.PI) * w.width) * Math.exp(-0.5 * (d / w.spread) ** 2) / (Math.sqrt(2 * Math.PI) * w.spread); }
 /** Whitecap share of the sea (Monahan and O'Muircheartaigh 1980), held below the levels seen in hurricanes. */
-export const whitecaps = (U: number) => (U < 3.5 ? 0 : Math.min(0.55, 3.84e-6 * U ** 3.41 * smooth(3.5, 5.5, U)));
+export const whitecaps = (U: number) => (U < 3.5 ? 0 : 0.6 * (1 - Math.exp(-3.84e-6 * U ** 3.41 * smooth(3.5, 5.5, U) / 0.6)));

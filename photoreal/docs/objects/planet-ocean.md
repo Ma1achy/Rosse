@@ -73,7 +73,7 @@ Weak: north and south alike; no seasons; monsoons only through climate maps; isl
 
 - One number per place, `G = max over ages of (-J - age x rate)`, where J is the stretch of the surface by waves over about 1 m. Stepping frame by frame and rebuilding from the last 9 s give the same number.
 - Foam lies where G passes a level read from G's own distribution, so the cover follows Monahan and O'Muircheartaigh's law for the local wind. Near the eye, cover comes out between 0.6 and 1.7 times the law (`measure-foam.ts`), mostly too much at middle distances.
-- That law passes 100 % near 39 m/s. We hold it at 55 % (OURS); the review suggests 4 % with streaks and spray on top. In strong wind foam gathers in rows along the wind.
+- That law passes 100 % near 39 m/s. We bend it so it never passes 60 % (OURS); the review suggests 4 % with streaks and spray on top. In strong wind foam gathers in rows along the wind.
 - Reflectance 0.25 for old foam to 0.60 for fresh, before texture. Measured life average is 0.22, fresh about 0.5 (SECONDHAND), so ours is on the bright side.
 - Spray above 14 m/s: a scattering layer, thicker behind breaking crests, streaked along the wind. Density is tuned by eye.
 
