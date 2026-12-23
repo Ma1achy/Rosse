@@ -204,3 +204,16 @@ This holds for rocks, pebbles, grass, bushes, trees, coral, foam, ice blocks and
 - Work is bounded by pixels, not by pieces. Say how many solids and bumps are drawn at 3024x1890 at eye height, and show that the number stays about level however far one sees.
 
 **Tests and pictures:** a plain at eye height out to the horizon, with hills behind, sun low in front and sun behind; the same from 100 m and 10 km. Give the mean and the fine contrast of the picture in rows from near to far: neither may step. Compare with a many-ray picture in which every piece is a solid. A clip that flies forward, checked frame by frame for lines that move with the eye.
+
+## Life follows conditions (owner's design, 23 December)
+
+The owner: "add more microbiomes, microclimates and weird niche stuff, and have it all be procedural, so this stuff happens naturally: this grows in these conditions, in this type of rock or this type of environment and light and humidity or weather or climate. So then you just get the biomes, the vegetation, all of that, naturally. Considering geography and geology."
+
+**No place owns a list of plants.** A biome is a name read off afterwards. `planet-climate` already works this way for cover (`cover()` in `life.rs`: shares of trees, shrubs, herbs, moss and bare ground, never a biome). The kinds of plant do not yet: `plant-kinds` still picks them from a table for each place. `cloud/niches` owns the missing link; everyone else asks it.
+
+1. **The place says what it is.** One record at any point and any size: warmth through the year with frost and heat, sunlight reaching the ground through the seasons (slope, aspect, horizon, canopy above), water in soil and air, standing or moving water, rock and what it gives the soil (lime, acid, salt, iron, metals, nutrients), soil depth and grain, wind, snow lying, fire, grazing, spray, warmth from below, time since the ground was last laid bare.
+2. **A kind says what it needs.** For each of these a best value, a tolerance and a cost, plus how it grows, spreads and competes. A new kind is one row of numbers; it then turns up wherever it fits, on any world.
+3. **Kinds compete.** What fits, reaches the place and stands the shade and the crowd takes its share. Shares go to `cover()` totals, so the two never disagree.
+4. **Life changes the place back.** Trees shade and damp the ground, moss holds water, roots hold slopes, litter turns soil acid, dead wood feeds fungi. Two or three passes are enough.
+5. **Small climates come from shape.** Cold air pools in hollows, sunny and shaded slopes differ, gorges stay damp, cave mouths are cool and dim, spray zones are wet, stones hold heat, dark rock warms, fog lies under a ridge. Never placed by hand.
+6. **At every size.** From a crack in a stone to a continent, by the same rule; the coarse answer is the mean of the fine ones.
