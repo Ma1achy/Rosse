@@ -57,7 +57,8 @@ export class Scene {
       if (c2 <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, pm = mad(o, d, m); if (len(pm) - R - this.h(pm, fp0 + rate * m) > 0) a = m; else e = m; } return e; }
       last = t; const fall = -dot(p, d) / r; t += Math.max(c2 * 0.72 / Math.max(fall, 0.55), 0.5 * fp);
     }
-    return -1;
+    // out of steps while skimming the ground, not out of the shell: this is ground, not sky (the old white specks on the horizon)
+    return t < end && dot(mad(o, d, t), d) < 0 ? t : -1;
   }
   /** Share of a light's disc seen from p. */
   seen(p: V3, l: Light, fp: number): number {
@@ -150,11 +151,11 @@ export class Scene {
         const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.18 * mot) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
         put(m.sand!, Math.max(sat(ch[C.d]!) * dry, smooth(7, 2, alt + 1.5 * mot) * smooth(0.25, 0.08, tan) * 0.9)); const stone = sat(ch[C.e]!); put(m.granite!, stone * 0.9);
         const riv = sat(ch[C.c]!); if (riv > 0) { for (let i = 0; i < n; i++) alb[i] = mix(alb[i]!, 0.03 + 0.6 * this.water[2]![i]!, riv); k.rough *= 1 - riv; }
-        const ice = sat(ch[C.ice]!); const snow = smooth(-1.5, -6, T) * smooth(1.25, 0.65, tan) * smooth(0.02, 0.12, r + 0.1); put(m.snow!, snow * 0.97); k.rough = mix(k.rough, 0.015, snow); void ice; break;
+        const bar = sat(ch[C.fresh]!) * (1 - sat(ch[C.c]!)); put(m.gravel!, bar * 0.85); const ice = sat(ch[C.ice]!); if (ice > 0) { put(m.oldSnow!, ice * 0.9); put(m.blueIce!, ice * smooth(-3, 1, T) * 0.35); put(m.shale!, ice * 0.55 * smooth(0.2, 1.4, noise(p[0] / 160, p[1] / 160, p[2] / 160, s + 40) + 0.6 * smooth(-4, 2, T)) * smooth(-6, -1, T)); } const snow = smooth(-3.5, -8.5, T + 2.5 * tan) * smooth(1.05, 0.6, tan) * smooth(0.02, 0.12, r + 0.1); put(m.snow!, snow * 0.97); k.rough = mix(k.rough, 0.015, snow); void ice; break;
       }
       case 'mars': {
-        const dust = sat(0.72 + this.albedoMap(u, fp) + 0.05 * mot - 0.9 * smooth(0.32, 0.62, tan + 0.05 * mot));
-        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * 0.65); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f);
+        const dust = sat(0.72 + this.albedoMap(u, fp) + 0.05 * mot - 0.85 * smooth(0.5, 1.1, tan + 0.05 * mot));
+        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * (0.45 + 0.45 * smooth(0.25, 0.9, tan))); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f);
         const cap = sat(ch[C.a]! * 1.3 - 0.4 * smooth(0.12, 0.3, tan)); put(m.co2Ice!, cap); k.soil = true; k.surge = 0.9; k.width = 0.07; k.rough = 0.05; break;
       }
       case 'moon': case 'rock': {

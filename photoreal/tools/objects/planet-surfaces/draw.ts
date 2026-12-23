@@ -4,6 +4,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { Scene, STATS, strip, type View } from './render.ts';
 import { SHEETS, type Sheet } from './sheets.ts';
 import { writePng } from './png.ts';
+import { ahead, needed } from '../planet-land/ahead.ts';
+import { landOf } from './height.ts';
+import { type V3, len, unit } from './core.ts';
 
 const arg = (k: string, d: string) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1]! : d; };
 function prepareView(name: string, scale: number, spp: number): { v: View; s: Sheet } {
@@ -21,10 +24,12 @@ export function tone(rgb: Float32Array, exposure: number): Uint8Array {
 if (isMainThread && process.argv[1]?.endsWith('draw.ts')) {
   const dir = arg('out', 'out'), k = +arg('scale', '1'), spp = +arg('spp', '0'), th = +arg('threads', '4'); mkdirSync(dir, { recursive: true });
   for (const name of process.argv[2]!.split(',')) {
-    const t0 = performance.now(), { v, s } = prepareView(name, k, spp), n = (v.um ?? new Array(10)).length, W = v.width, H = v.height, all = new Float32Array(W * H * n), step = Math.max(8, Math.ceil(W / 24)); let next = 0; const st = { steps: 0, rays: 0, shadow: 0, hits: 0, pages: 0 } as Record<string, number>; let M: Float64Array | null = null;
-    await Promise.all(Array.from({ length: th }, () => new Promise<void>((ok, bad) => {
+    const t0 = performance.now(), { v, s } = prepareView(name, k, spp); let maps = 0; if (v.world.kind === 'earth') { const g = Math.max(0, landOf(v.world).globe.height(unit(v.eye) as V3)), keys = needed(v.world.R, { ...v, detail: v.detail ?? 1 }, [0, 0.5 * g, g, 1.5 * g, 2.2 * g, 3 * g].filter(h => v.world.R + h < len(v.eye))); maps = await ahead(v.world.kind, keys, th); console.log(name, keys.length, 'maps', maps.toFixed(0), 's'); }
+    const n = (v.um ?? new Array(10)).length, W = v.width, H = v.height, all = new Float32Array(W * H * n), step = Math.max(8, Math.ceil(W / 24)); const lane: number[][] = Array.from({ length: th }, () => []); for (let x = 0; x < W; x += step) lane[Math.min(th - 1, Math.floor(x / W * th))]!.push(x); const st = { steps: 0, rays: 0, shadow: 0, hits: 0, pages: 0 } as Record<string, number>; let M: Float64Array | null = null;
+    await Promise.all(Array.from({ length: th }, (_, me) => new Promise<void>((ok, bad) => {
       const w = new Worker(new URL(import.meta.url), { workerData: { name, k, spp } });
-      const give = () => { if (next < W) { w.postMessage([next, Math.min(W, next + step)]); next += step; } else w.postMessage(null); };
+      // each worker starts in its own part of the picture, so that few pages are made twice, and helps out when done
+      const give = () => { let q = me; for (let i = 0; i < th; i++) { const k = (me + i) % th; if (lane[k]!.length > (i ? lane[q]!.length : -1)) q = k; if (!i && lane[me]!.length) break; } const x = q === me ? lane[q]!.shift() : lane[q]!.pop(); if (x !== undefined) w.postMessage([x, Math.min(W, x + step)]); else w.postMessage(null); };
       w.on('message', m => { if (m.x0 !== undefined) { const d = m.data as Float32Array; for (let x = m.x0; x < m.x1; x++) for (let y = 0; y < H; y++) for (let i = 0; i < n; i++) all[(y * W + x) * n + i] = d[((x - m.x0) * H + y) * n + i]!; } if (m.stats) { for (const q in m.stats) st[q]! += m.stats[q]; M = m.M; ok(); void w.terminate(); } else give(); }); w.on('error', bad);
     })));
     const rgb = new Float32Array(W * H * 3); if (s.colour) s.colour(all, n, rgb); else for (let p = 0; p < W * H; p++) for (let j = 0; j < 3; j++) { let z = 0; for (let i = 0; i < n; i++) z += M![j * n + i]! * all[p * n + i]!; rgb[p * 3 + j] = z; }
