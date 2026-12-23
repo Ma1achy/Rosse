@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { delaySteady, G_NODES, G_UNITY, gNode, hoverState, lookRound, observerFrame, observing, OBSERVER_OFF, rainState, type ObserverState } from '../../src/photometric/observer/state';
 import { bend, carlsonRF, darkEdge } from '../../src/photometric/observer/round';
 import { carry, dot, freeCamera, metric, radius, rows, settle } from '../../src/photometric/observer/kerr';
+import { Fall, holeAhead, startFall } from '../../src/photometric/observer/fall';
 import { defaultCamera, type CameraState } from '../../src/rosse-core/camera';
 
 const camera: CameraState = { ...defaultCamera(800, 500), mode: 'fly', flyPos: [1, 0.2, 0.05], flyQuat: [0, 0, 0, 1] };
@@ -128,5 +129,21 @@ describe('the carried camera', () => {
     const p = [0, 1, 2, 3].map(i => s[4 + i]! - d[0]! * s[8 + i]! - d[1]! * s[12 + i]! - d[2]! * s[16 + i]!);
     expect(e[3]! + d[0]! * e[0]! + d[1]! * e[1]! + d[2]! * e[2]!).toBeCloseTo(-dot([1, 0, 0, 0], p, m), 10);
     expect(l[3]! + d[0]! * l[0]! + d[1]! * l[1]! + d[2]! * l[2]!).toBeCloseTo(dot([0, -s[2]!, s[1]!, 0], p, m), 10);
+  });
+  it('drops from where it hovers, and circles where it is sent round', () => {
+    const drop = new Fall(startFall([0, 0, 6], 'here'), 1e-9), before = drop.r;
+    drop.step(1);
+    // First moments of a drop: r'' = -1 / r^2 in proper time.
+    expect(before - drop.r).toBeCloseTo(0.5 / 36, 4);
+    const ring = new Fall(startFall([10, 0, 0], 'orbit'), 1e-9);
+    ring.step(2 * Math.PI * Math.sqrt(1000) * Math.sqrt(1 - 3 / 10) / 4);
+    expect(ring.r).toBeCloseTo(10, 5);
+    expect(Math.abs(ring.state[1]!)).toBeLessThan(1e-4); // a quarter turn in proper time (T / 4) sqrt(1 - 3 / r)
+  });
+  it('puts the hole on the line of sight', () => {
+    const h = holeAhead(camera, 1e-9, 30), f = observerFrame({ ...OBSERVER_OFF, hole: h }, camera, flat);
+    expect(f.r).toBeCloseTo(30, 5);
+    expect(lookRound(f.f32, [0, 0, -1])).toBeNull();
+    expect(holeAhead(camera, 1e-9, 1).camera).toHaveLength(20);
   });
 });
