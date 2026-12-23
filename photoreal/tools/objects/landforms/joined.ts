@@ -16,6 +16,7 @@ export class SandedCliffs extends Cliffs {
   }
   sand(x: number, y: number, fp: number): number { const u = x - this.q.x, v = y - this.q.y, e = Math.min(u, v, this.L - u, this.L - v); if (e <= 0) return 0; return Math.max(0, this.drift.at(u, v, fp) - 0.05) * smooth(0, 200, e); }
   override height(x: number, y: number, fp: number): number { return super.height(x, y, fp) + this.sand(x, y, fp); }
+  protected override buried(x: number, y: number): boolean { return this.sand(x, y, 2) > 0.35; }
   override gap(x: number, y: number, z: number, fp: number): number { const a = super.gap(x, y, z, fp); if (a < 0) return a; const h = this.sand(x, y, fp); return h < 0.03 ? a : Math.min(a, z - super.height(x, y, fp) - h); }
   override stones(x: number, y: number): number { return super.stones(x, y) * smooth(0.25, 0.05, this.sand(x, y, 2)); }
   override clear(x: number, y: number, z: number): number { return super.clear(x, y, z - 45); }

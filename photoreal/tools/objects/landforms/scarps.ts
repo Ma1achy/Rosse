@@ -63,8 +63,10 @@ export class Cliffs implements Ground {
   /** Rubble apron, gullied slopes, stones and the swell of the plain, added to the profile. */
   private wear(x: number, y: number, d: number, fp: number, near = true): number {
     const s = this.s.seed, slope = smooth(-40, 10, d) * smooth(this.p.width, this.p.width - 20, d); let h = 0; for (const [l, a] of [[60, 2.2], [22, 0.9], [8, 0.35], [2.5, 0.12], [0.8, 0.04]] as const) { const w = shown(l, fp); if (w > 0) h += w * a * (0.15 + 0.85 * slope) * (Math.abs(flat(x / l, y / l, s + 60 + l)) - 0.8); }
-    if (near && fp < 1.5) { floorAt(this.dress.floor!, x, y, this.tilt(x, y), 0, fp); h += open.h; } return h + 1.6 * flat(x / 500, y / 500, s + 59) - 3 * smooth(-30, -200, d) + 5;
+    if (near && fp < 1.5 && !this.buried(x, y)) { floorAt(this.dress.floor!, x, y, this.tilt(x, y), 0, fp); h += open.h; } return h + 1.6 * flat(x / 500, y / 500, s + 59) - 3 * smooth(-30, -200, d) + 5;
   }
+  /** Ground hidden under something looser shows none of its stones and washes. */
+  protected buried(_x: number, _y: number): boolean { return false; }
   /** Clearance in space: on open ground height over it, at walls how far the point is in front of the bed at its own level. */
   gap(x: number, y: number, z: number, fp: number): number {
     const p = this.p; if (z > this.top + 12) return z - this.top - 10; const d = this.d(x, y, fp), M = faceMost(this.rock), lo = p.at(d - M, 1), hi = p.at(d + M, 1); if (z - 5 > hi + 5) return z - 5 - hi - 3; const p0 = p.at(d, fp); let w = this.wear(x, y, d, fp, false), v = z - w - p0; const t = smooth(3, 8, hi - lo); if (v < 1.6 && v > -0.5 || v > 0 && t > 0 && v < 4) { w = this.wear(x, y, d, fp); v = z - w - p0; } else if (v > 0) v -= 0.8; if (t <= 0 || z - w < lo - 1) return v;

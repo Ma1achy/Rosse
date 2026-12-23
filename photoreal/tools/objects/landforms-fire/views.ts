@@ -109,7 +109,7 @@ const SHOTS: Record<string, Shot> = {
   'strato-air': { page: strato, far: F.country(4), clim: green, eye: [-5200, -8200, 1500], at: [0, 0, -700], fov: 44, sun: 24, az: 4.6 },
   'strato-ground': { page: strato, far: F.country(4), clim: green, eye: [2600, -8200, 2.5], perch: 900, clear: 170, at: [0, 0, -750], fov: 46, sun: 21, az: 4.4 },
   'cinder-air': { page: cinder, far: F.country(11, 0.6), clim: dry, eye: [-900, -2500, 800], at: [0, -200, -60], fov: 44, sun: 26, az: 4.5 },
-  'cinder-ground': { page: cinder, far: F.country(11, 0.6), clim: dry, eye: [650, -1050, 2], perch: 120, at: [20, 150, 40], fov: 48, sun: 23, az: 4.3 },
+  'cinder-ground': { page: cinder, far: F.country(11, 0.6), clim: dry, eye: [650, -1050, 2], perch: 120, clear: 190, at: [20, 150, 40], fov: 48, sun: 23, az: 4.3 },
   'caldera-lake-air': { page: lake, far: F.country(9), clim: { tree: 1500, snow: 1500, lush: 1 }, eye: [2600, -6600, 2100], at: [-200, 0, -300], fov: 50, sun: 34, az: 4.4 },
   'caldera-lake-ground': { page: lake, far: F.country(9), clim: { tree: 1500, snow: 1500, lush: 1 }, eye: [500, -4000, 20], perch: 900, sees: true, clear: 300, at: [-300, 300, 8], fov: 60, sun: 30, az: 4.6 },
   'helens-air': { page: helens, far: F.country(21), clim: { tree: 900, snow: 1700, lush: 1 }, years: 60, eye: [-3300, 8600, 1500], at: [0, 600, -300], fov: 46, sun: 28, az: 5.2 },
