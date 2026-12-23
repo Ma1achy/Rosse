@@ -73,15 +73,15 @@ def N_(ring, alt, heading, pitch, ev, sun=(24, 74), **k): return dict(ring=ring,
 V = {  # the first pass's views, same places and cameras
  'h10km': N_('A', 1e4, 150, -52, 2.2, lon=150., fade=(.35, 1.)), 'h1km': N_('A', 1e3, 150, -42, 2.1, lon=150., fade=(.12, .4)), 'h100m': N_('A', 100, 158, -24, 1.9, lon=150.), 'h100m-b': N_('B', 100, 158, -24, 1.6, lon=150.), 'h10m': N_('A', 13, 165, -9, 1.5, lon=150.), 'h10m-b': N_('B', 14, 165, -9, 1.35, lon=150.),
  'sun-behind': N_('B', 10, 205, -9, 1.2), 'sun-side': N_('A', 7, 118, -4, 1.9, roll=5, drift=(140., -75.)), 'sun-ahead': N_('A', 6, 30, 4, 1.35, star=True, fov=66, scatter=.0022, drift=(140., -75.)),
- 'planet-from-among': N_('A', 5, 172, 6, 1.4, fov=72, drift=(140., -75.)), 'c-ring': N_('C', 5, 160, -7, 1.8), 'division': N_('CD', 6, 130, -10, 7.), 'a-unlit': N_('A', -11, 140, 8, 6., drift=(140., -75.)), 'close-frost': N_('B', 9.5, 130, -30, 1.6, fov=40), 'c-wide': N_('C', 60, 165, -20, 1.8),
- 'sun-ahead-dark': N_('A', 6, -92, 5, 1.5, star=True, fov=66, scatter=.0022, lon=170., drift=(140., -75.)), 'in-shadow': N_('B', 9, 178, 1, 60., lon=250., sun=(10, 74), fov=72, scatter=.004),
+ 'planet-from-among': N_('A', 5, 172, 6, 1.4, fov=72, drift=(140., -75.)), 'c-ring': N_('C', 5, 160, -7, 1.8), 'division': N_('CD', 6, 130, -10, 3.6), 'a-unlit': N_('A', -11, 140, 8, 2.6, drift=(140., -75.)), 'close-frost': N_('B', 9.5, 130, -30, 1.6, fov=40), 'c-wide': N_('C', 60, 165, -20, 1.8),
+ 'sun-ahead-dark': N_('A', 6, -92, 5, 1.5, star=True, fov=66, scatter=.0022, lon=170., drift=(140., -75.)), 'in-shadow': N_('B', 9, 178, 1, 260., ss=5, lon=250., sun=(10, 74), fov=72, scatter=.004),
  # the camera looks away from Uranus here, so its own globe (not solved in this session) is not needed; its light is given its colour
  'uranus-away': N_('uranus', 8, 100, -8, 14., sun=(31, 74), sys='uranus', r=51149e3, au=19.2, gp=(.30, .44, .48)),
  'rock-among': N_('rock', 7, 160, -7, 1.9, sun=(22, 74), sys='rock', r=6900e3 * 1.74, au=.06, gain=(.24, .27, .38), star_size=.0040, gp=(.12, .12, .12)),
  'sun-side-nir': N_('A', 7, 118, -4, 2.4, roll=5, drift=(140., -75.), band='nir'), 'sun-side-heat': N_('A', 7, 118, -4, .42, roll=5, drift=(140., -75.), band='heat'),
  'two-suns': N_('A', 7, 118, -4, 1.7, roll=5, drift=(140., -75.), suns=[(sun_at(9, 178), .004, (.75, .30, .12))]),
- 'c-wide-along': N_('C', 60, 90, -14, 1.8), 'a-wide-along': N_('A', 60, 90, -10, 1.6), 'a-wide-across': N_('A', 60, 0, -10, 1.9), 'b-wide-along': N_('B', 60, 90, -10, 1.4),
- 'young-among': N_('young', 9, 150, -8, 1.1, sun=(27, 74), sys='young'),
+ 'c-wide-along': N_('C', 60, 90, -14, 1.8), 'a-wide-along': N_('A', 60, 90, -10, 1.6), 'a-wide-across': N_('A', 60, 0, -10, 1.9), 'b-wide-along': N_('B', 60, 90, -10, 1.4, lon=150.),
+ 'young-among': N_('young', 9, 150, -8, 1.1, sun=(27, 74), sys='young', drift=(90., 40.)),
 }
 def near(name, out, w, tag='', ss=None, **o):
     import views as VW; v = dict(V[name], **o); pk = v.get('planet', 'saturn'); s = getattr(RM, v.get('sys', 'saturn'))(); s.kind = s.kind if s.kind == 1 else 0; au = v.get('au', 9.58); t0 = time.time()

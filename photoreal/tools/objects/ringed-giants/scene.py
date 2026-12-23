@@ -192,7 +192,7 @@ def ring_light(sh, mus, cn, power, surge, kind, par, x, y, vx, vy, vz, s, w, t):
     if 0 <= i < sh[2] and sh[6][i] > 0:                                 # leaning wakes: two-fold change round the ring, fading as the eye climbs
         along = (-y * vx + x * vy) / r; out = (x * vx + y * vy) / r; h = np.sqrt(along * along + out * out) + 1e-9; a = np.arctan2(along, out) - np.radians(68); m = sh[6][i] * np.cos(2 * a) * min(1., .45 / max(mu, .2)); k = 1 + .22 * m * (1 if face == 0 else -1); X *= k; Y *= k; Z *= k; T = max(T, 1e-9)**(1 + .3 * m)
     if spoke > 0:                                                       # spokes: dust over the lit face darkens it from behind the Sun's side and shines against the light
-        m0 = max(abs(s[2]), .02); e = np.exp(-spoke * (1 / mu + 1 / m0)); a = spoke / mu * D / 4 * .9; f = 1. if face == 0 else .5 * T; X = X * e + a * f; Y = Y * e + a * f; Z = Z * e + a * f; T *= np.exp(-spoke / mu)
+        m0 = max(abs(s[2]), .02); e = np.exp(-spoke * (1 / mu + 1 / m0)); a = -np.expm1(-spoke / mu) * D / 4 * .9; f = 1. if face == 0 else .5 * T; X = X * e + a * f; Y = Y * e + a * f; Z = Z * e + a * f; T *= np.exp(-spoke / mu)
     return T, X, Y, Z
 
 @njit(cache=True, fastmath=True)

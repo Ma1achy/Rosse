@@ -68,7 +68,7 @@ def scene(name, out, w, t=0., save=True, ss=3):
     h = w * 5 // 8 // 2 * 2; rock = (.36, .29, .215)
     if name == 'retro-warped':
         # all of it runs against the planet's spin. Inner part held to the equator by the bulge; the outer edge leans to the orbit's plane, pulled by the near star
-        p = WARM; rg = [Ring(1.38, 2.35, bands(1.38, 2.35, .9, 3, ((1.83, 1.86),)), rock, .03, -1, 'laplace', clump=.12, seed=3), Ring(2.42, 5.3, bands(2.42, 5.3, .42, 5, ((3.02, 3.08), (4.3, 4.34)), .55), (.42, .345, .26), .10, -1, 'laplace', clump=.30, seed=4)]; e = np.radians(p.tilt); q = np.radians(-58.); s = np.array([np.sin(q) * np.cos(e), np.cos(q), -np.sin(q) * np.sin(e)]); eye = norm([.42, .80, .40]) * 23; fov, look, gain, ev, rad = 28., (0, 0, .1), BLUE, 1.5, .00465 / p.au
+        p = WARM; rg = [Ring(1.38, 2.35, bands(1.38, 2.35, .9, 3, ((1.83, 1.86),)), rock, .03, -1, 'laplace', clump=.12, seed=3), Ring(2.42, 5.3, bands(2.42, 5.3, .42, 5, ((3.02, 3.08), (4.3, 4.34)), .55), (.42, .345, .26), .10, -1, 'laplace', clump=.30, seed=4)]; e = np.radians(p.tilt); q = np.radians(-58.); s = np.array([np.sin(q) * np.cos(e), np.cos(q), -np.sin(q) * np.sin(e)]); eye = norm([.42, .80, .40]) * 32; fov, look, gain, ev, rad = 28., (0, 0, .1), BLUE, 2.0, .00465 / p.au
     elif name == 'two-ways':
         p = SATURN; rg = [Ring(1.45, 1.92, bands(1.45, 1.92, .16, 7), (.62, .58, .52), .25, 1, 'equator', clump=.75, seed=7), Ring(2.5, 2.95, bands(2.5, 2.95, .12, 9), (.50, .40, .30), .3, -1, 'free', incl=31., node=-70., ecc=.10, peri=30., clump=.85, seed=9, t=t)]; s = norm([-.20, .85, .42]); eye = norm([.60, .60, .36]) * 17; fov, look, gain, ev, rad = 24., (0, 0, 0), GOLD, 1.7, 4.9e-4
     elif name == 'neptune-like':

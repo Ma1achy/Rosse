@@ -2,8 +2,8 @@
 The same pieces as swarm.py, sorted by size on a 3024 x 1890 screen: near ones as meshes in steps of detail, small ones as points holding a ball, the rest as the sheet."""
 import numpy as np, swarm as W, swarmviews as V
 W0, H0 = 3024, 1890
-STEPS = ((60, 1e9, 5120, 'mesh 5120'), (22, 60, 1280, 'mesh 1280'), (8, 22, 320, 'mesh 320'), (3, 8, 80, 'mesh 80'), (.8, 3, 0, 'point, lit ball'), (0, .8, 0, 'point, one pixel'))      # radius in pixels from, to; triangles
-def count(ring, alt, heading, pitch, fov=60., fade=(.25, .8), tau=None, cap=2.4):
+STEPS = ((60, 1e9, 1280, 'mesh 1280'), (22, 60, 320, 'mesh 320'), (8, 22, 80, 'mesh 80'), (.8, 8, 0, 'point, lit ball'), (0, .8, 0, 'point, one pixel'))      # radius in pixels from, to; triangles. Relief finer than the mesh comes from the shader
+def count(ring, alt, heading, pitch, fov=60., fade=(.5, 1.3), tau=None, cap=2.4):
     k = W.KIND[ring]; tau = tau or dict(A=.459, B=5.7, C=.0833)[ring]; r = V.AT[ring]; om, ka, nu = W.rates('saturn', r, 60268e3); K = W.pack(k, min(tau, cap), om, ka, nu, 1, 7, W.eta(ring)); c = W.look((0, 0, alt), heading, pitch, fov); t = np.tan(np.radians(fov / 2)); pix = 2 * t / W0
     b = W.pieces(K, W.want(c['eye'], c['F'][:2] / np.hypot(*c['F'][:2]), min(np.radians(fov / 2) / max(np.cos(np.radians(abs(pitch) + 18)), .2) + .05, np.pi), 60., pix, 1.2e4, fade), 0., 0); p = b['p'] - [0, 0, alt]; z = p @ c['F']; x, y = p @ c['R'], p @ c['U']; vis = (z > 0) & (abs(x) < z * t + b['r'] * 1.3) & (abs(y) < z * t * H0 / W0 + b['r'] * 1.3); d = np.linalg.norm(p, axis=1); px = b['r'] / (d * pix); o = []
     for lo, hi, tri, n in STEPS: q = vis & (px >= lo) & (px < hi); o.append((n, int(q.sum()), int(q.sum()) * tri, float((np.pi * np.minimum(px[q], 2000)**2 * K[15]).sum()) / (W0 * H0)))
