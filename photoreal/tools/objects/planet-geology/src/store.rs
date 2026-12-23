@@ -1,0 +1,16 @@
+//! Finished globes on disk, keyed by world, size and the code's own version, so that a world is made once. Raw little-endian arrays; thrown away and made again at will.
+use crate::{globe::*, ice::Crack, patch::Patch, plates::*, record::*};
+use std::io::{Read, Write};
+/// Bump when a law or number changes. (Pictures made while working also pass the program's own time stamp.)
+pub const VERSION: u32 = 1;
+fn put<T: Copy>(f: &mut impl Write, v: &[T]) { f.write_all(&(v.len() as u64).to_le_bytes()).unwrap(); f.write_all(unsafe { std::slice::from_raw_parts(v.as_ptr() as *const u8, std::mem::size_of_val(v)) }).unwrap() }
+fn get<T: Copy>(f: &mut impl Read) -> Vec<T> { let mut b = [0u8; 8]; f.read_exact(&mut b).unwrap(); let n = u64::from_le_bytes(b) as usize; let mut v: Vec<T> = Vec::with_capacity(n); unsafe { let s = std::slice::from_raw_parts_mut(v.as_mut_ptr() as *mut u8, n * std::mem::size_of::<T>()); f.read_exact(s).unwrap(); v.set_len(n) } v }
+fn stamp() -> u64 { std::env::current_exe().and_then(|p| p.metadata()).and_then(|m| m.modified()).map(|t| t.duration_since(std::time::UNIX_EPOCH).unwrap().as_secs()).unwrap_or(0) }
+fn key(rc: &Rec, n: usize) -> String { format!("out/globe-{}-{}-{}{}.bin", rc.name, n, VERSION, if std::env::var("KEEP").is_ok() { String::new() } else { format!("-{}", stamp()) }) }
+#[derive(Clone, Copy)] struct Vb(Vent);
+pub fn globe(rc: &Rec, n: usize) -> Globe {
+    let p = key(rc, n); if let Ok(f) = std::fs::File::open(&p) { let mut f = std::io::BufReader::with_capacity(1 << 20, f); let m: Vec<u64> = get(&mut f); let sn = m[0] as usize; let mut s = Struct { rc: rc.clone(), lid: rc.lid(), n: sn, dir: get(&mut f), float: get(&mut f), thick: get(&mut f), trench: get(&mut f), speed: get(&mut f), rift: get(&mut f), open: get(&mut f), strain: get(&mut f), built: get(&mut f), fold: get(&mut f), cover: get(&mut f), bared: get(&mut f), floor: get(&mut f), vents: get(&mut f), blocks: vec![], cracks: vec![], fresh: get(&mut f), sea: 0.0 }; s.sea = get::<f32>(&mut f)[0]; s.blocks = get(&mut f); s.cracks = get::<Crack>(&mut f);
+        let mut l = || get::<f32>(&mut f); let laid = Laid { h: l(), lava: l(), ray: l(), stain: l(), melt: l(), sulph: l(), young: l() }; let w = Worn { h: l(), form: l(), a: l(), lake: l(), silt: l(), ice: l(), rec: get(&mut f), laid, book: { let b = get::<f64>(&mut f); [b[0], b[1], b[2]] } }; let dir = dirs(n); let net = net(n, rc.radius, &dir); return Globe { s, n, net, dir, w, secs: vec![] } }
+    let g = Globe::new(rc, n); let t = format!("{p}.{}", std::process::id()); { let mut f = std::io::BufWriter::with_capacity(1 << 20, std::fs::File::create(&t).unwrap()); let s = &g.s; put(&mut f, &[s.n as u64]); put(&mut f, &s.dir); for a in [&s.float, &s.thick, &s.trench, &s.speed, &s.rift, &s.open, &s.strain, &s.built, &s.fold, &s.cover, &s.bared, &s.floor] { put(&mut f, a) } put(&mut f, &s.vents); put(&mut f, &s.fresh); put(&mut f, &[s.sea]); put(&mut f, &s.blocks); put(&mut f, &s.cracks); let w = &g.w; let l = &w.laid; for a in [&l.h, &l.lava, &l.ray, &l.stain, &l.melt, &l.sulph, &l.young, &w.h, &w.form, &w.a, &w.lake, &w.silt, &w.ice] { put(&mut f, a) } put(&mut f, &w.rec); put(&mut f, &w.book); } std::fs::rename(&t, &p).unwrap(); g
+}
+#[allow(dead_code)] fn _u(_: Vb, _: &Patch) {}

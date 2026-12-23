@@ -43,7 +43,7 @@ impl Struct {
         let s = self.rc.seed; if self.lid.plates == 1 { return Lie { top: self.base(d, 3e4) + 2500.0, cover: 2.0e4, start: 6000.0 + 5000.0 * swell(d, 3000.0, s + 530), pluton: -1.0, grain: 0.0 } }
         let x = self.rd(&self.fold, d); let st = self.rd(&self.strain, d); let bared = self.rd(&self.bared, d); let cover = self.rd(&self.cover, d); let flat = self.rd(&self.float, d) + self.sea + 170.0 * swell(d, 2600.0, s + 340) + 120.0 * swell(d, 900.0, s + 341); let r = self.rd(&self.rift, d); let o = self.rd(&self.open, d); let g = if r.abs() < 3.5e5 && o > 0.2 { self.graben(d, r, o) } else { 0.0 };
         let p = |f: f64| { let p = d3(d); let k = self.rc.radius / f; [p[0] * k, p[1] * k, p[2] * k] }; let gr = noise(p(3.4e4), s + 540) + 0.4 * noise(p(1.1e4), s + 541) + 0.35 * smooth(0.0, 12.0, st) - 0.5; let tilt = 60.0 * swell(d, 300.0, s + 531) + 90.0 * swell(d, 120.0, s + 532);
-        Lie { top: flat + 260.0 + bared + self.folds(d, x, st, dx) + self.breaks(d) + g + tilt, cover, start: 14000.0 + 9000.0 * swell(d, 5200.0, s + 533) , pluton: gr, grain: x * 0.85 + 2600.0 * swell(d, 70.0, s + 534) + 500.0 * swell(d, 14.0, s + 535) }
+        Lie { top: flat + 260.0 + self.lift(d) + bared + self.folds(d, x, st, dx) + self.breaks(d) + g + tilt, cover, start: 14000.0 + 9000.0 * swell(d, 5200.0, s + 533) , pluton: gr, grain: x * 0.85 + 2600.0 * swell(d, 70.0, s + 534) + 500.0 * swell(d, 14.0, s + 535) }
     }
 }
 /// A point of rock.

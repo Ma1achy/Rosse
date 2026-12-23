@@ -85,6 +85,6 @@ pub fn run(rc: &Rec, n: usize) -> Crust {
     // the crust as it lies today
     let cell: Vec<Cell> = (0..cells).map(|i| { let p = &plates[owner[i] as usize]; let c = p.c[g.cell(f3(back(&p.r, d3(g.dir[i]))))]; if c.on { c } else { let mut b = Cell { on: true, born: now - 40.0, built: -1500.0, torn: -1500.0, ..Cell::default() }; for q_ in 0..4 { let j = g.nb[i][q_] as usize; if owner[j] == owner[i] { let z = p.c[g.cell(f3(back(&p.r, d3(g.dir[j]))))]; if z.on { b = z } } } b } }).collect();
     let mut vents: Vec<Vent> = trail.into_iter().filter_map(|(p, d, t, v)| { let w = dunit(turn(&plates[p].r, d)); let i = g.cell(f3(w)); if owner[i] as usize == p { Some(Vent { d: w, age: (now - t).max(0.05), vol: v, kind: 0 }) } else { None } }).collect();
-    if np == 1 { for (d, v) in &spots { let a = (rc.age * 1000.0).min(3600.0); vents.push(Vent { d: *d, age: 1.0 + a * 0.2 * q.u() * q.u(), vol: v * a * smooth(0.008, 0.022, rc.heat), kind: 0 }); } }
+    if np == 1 { for (d, v) in &spots { let a = (rc.age * 1000.0).min(3600.0); vents.push(Vent { d: *d, age: 1.0 + a * 0.2 * q.u() * q.u(), vol: 0.12 * v * a * smooth(0.008, 0.022, rc.heat), kind: 0 }); } }
     let close = g.blur(&close, ((260.0 / size) * (260.0 / size) * 1.6) as usize + 1); Crust { n, owner, cell, plates, now, close, vents, land0: rc.land, g }
 }
