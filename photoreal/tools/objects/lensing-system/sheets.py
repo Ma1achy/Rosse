@@ -105,7 +105,7 @@ def companion():
     L = P.Lenses().add(P.hole((0, 0, 0), 1.0)); st = stars(2500, 1e9, 1e12, 9, 0.05, centre=(1, 0, 0), spread=0.8); rows = []
     for y in (90000, 45000, 0):
         cam = S.camera((-420, 0, 0), (1, 0, 0), fov=62, w=W, h=640)
-        sp = [[1.9e5, y, 9000 if y else 0, 47000, 4900, 0.75, 3]]
+        sp = [[1.9e5, y, 9000 if y else 0, 47000, 4600, 6.0, 3]]
         rows.append(pair(cam, L, 1.0, '10 Msun hole 6200 km away; Sun-like star passing behind, %.1f of its radii off centre' % (y / 47000), sph=sp, starset=st, ss=3))
     sheet('03-companion-star-passing-behind', rows)
 
@@ -134,11 +134,11 @@ def cluster():
 
 def ring():
     rows = []
-    k = dict(fov=11, w=1200, h=1000, ss=3, seed=23, dens=0.10)
-    c = C.Cluster(zl=0.3, m200=1.6e13, c=8, n=0, bcg=5e11, second=0, subhaloes=False, q=0.86)
-    for off, t in ((0.05, 'source almost straight behind'), (0.42, 'source 0.4 arcsec off')):
-        e = [(off, 0.3 * off, 2, 0.30, 9500, 1.1, 0.7)]
-        rows.append([label(C.tone(C.picture(c, bend=b, extra=e, lum=0.40, **k), 1.6), ('Bending on' if b else 'Bending off') + '\nelliptical galaxy, z = 0.3, ' + t + ', z = 1.6; 11 arcsec wide') for b in (False, True)])
+    k = dict(fov=7.5, w=1200, h=1000, ss=3, seed=23, dens=0.10)
+    c = C.Cluster(zl=0.3, m200=1.6e13, c=8, n=0, bcg=5.5e11, second=0, subhaloes=False, q=0.86, bcg_a=0.0045, bcg_re=0.0035)
+    for off, t in ((0.03, 'source almost straight behind'), (0.40, 'source 0.4 arcsec off')):
+        e = [(off, 0.3 * off, 2, 0.10, 9500, 1.5, 0.7)]
+        rows.append([label(C.tone(C.picture(c, bend=b, extra=e, lum=0.55, **k), 1.5), ('Bending on' if b else 'Bending off') + '\nelliptical galaxy, z = 0.3, ' + t + ', z = 1.6; 7.5 arcsec wide') for b in (False, True)])
     sheet('06-galaxy-ring', rows)
 
 
@@ -148,13 +148,14 @@ def member_hole():
     i = 9 if len(L) > 9 else 3
     best = min(range(2, len(L)), key=lambda j: abs(math.hypot(L[j, 0], L[j, 1]) / a.D / C.ARCSEC - 27) + 3 * (L[j, 2] < np.median(L[:, 2])))
     x, y = L[best, 0], L[best, 1]; c = (x / a.D / C.ARCSEC, y / a.D / C.ARCSEC)
+    sx, sy = C.behind(a, c[0] + 0.12, c[1] + 0.05, 2); e = [(sx, sy, 2, 0.10, 9000, 1.3, 0.7)]
     rows = [[], []]
     for on in (False, True):
         cl = C.Cluster()
         if on: cl.L.add(P.hole((x, y, a.D), 4e10 * M.MSUN_MPC * 1.35))
         t = 'member galaxy ' + ('with a 40 billion Msun hole' if on else 'without a central hole')
-        rows[0].append(label(C.tone(C.picture(cl, fov=24, w=1200, h=800, ss=3, centre=c), 2.0), t + '\n24 arcsec wide, cluster lens on'))
-        rows[1].append(label(C.tone(C.picture(cl, fov=5, w=1200, h=800, ss=3, centre=c, lum=0.35), 2.0), t + '\n5 arcsec wide, member light dimmed to show what is behind'))
+        rows[0].append(label(C.tone(C.picture(cl, fov=24, w=1200, h=800, ss=3, centre=c, extra=e), 2.0), t + '\n24 arcsec wide, cluster lens on'))
+        rows[1].append(label(C.tone(C.picture(cl, fov=4, w=1200, h=800, ss=3, centre=c, lum=0.10, extra=e), 2.0), t + '\n4 arcsec wide, member light cut to a tenth; one small blue galaxy placed behind'))
     sheet('07-hole-in-cluster-member', rows)
 
 
@@ -178,7 +179,7 @@ def stored():
     g = np.clip(e / 0.10, 0, 1)[..., None] * 255 * np.ones(3)
     k = np.array([[25, 60, 110], [240, 170, 40], [0, 0, 0]], np.uint8)[cl]
     sheet('09-stored-sky', [[label(S.tone(t, 2.2), 'Galaxy marched along every bent ray\n%.0f gas samples a ray' % (n / cl.size / 4)), label(S.tone(im, 2.2), 'Stored sky looked up along the same rays\n%.1f gas samples a ray' % (cnt / cl.size))],
-                            [label(g.astype(np.uint8), 'Brightness error: black 0, white 10% or more\nmedian %.2f%%' % (100 * np.median(e))), label(k, 'Blue: from the store. Orange: magnified too far, real galaxy marched')]])
+                            [label(g.astype(np.uint8), 'Brightness error: black 0, white 10%% or more\nmedian %.2f%%' % (100 * np.median(e))), label(k, 'Blue: from the store. Orange: magnified too far, real galaxy marched')]])
 
 
 def disc():

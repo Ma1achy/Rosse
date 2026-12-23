@@ -25,7 +25,7 @@ def member_mass(sig):
 
 
 class Cluster:
-    def __init__(s, zl=0.35, m200=1.4e15, c=5.5, n=90, seed=4, bcg=1.3e12, second=0.22, stars=True, subhaloes=True, q=0.78):
+    def __init__(s, zl=0.35, m200=1.4e15, c=5.5, n=90, seed=4, bcg=1.3e12, second=0.22, stars=True, subhaloes=True, q=0.78, bcg_a=0.018, bcg_re=0.030):
         rng = np.random.default_rng(seed)
         s.D = chi(zl); s.zl = zl; k = 1 + zl       # comoving size and mass factor
         s.L = P.Lenses(); s.light = []
@@ -47,12 +47,12 @@ class Cluster:
             m, cut = member_mass(sg)
             if i == 0 or (second and i == 1):
                 if not stars: continue
-                t = M.hernquist(bcg * (1 if i == 0 else 0.5) * M.MSUN_MPC * k, 0.018 * k, 8)
+                t = M.hernquist(bcg * (1 if i == 0 else 0.5) * M.MSUN_MPC * k, bcg_a * k, 8)
             else:
                 t = M.dpie(m * M.MSUN_MPC * k, 1e-4 * k, cut / 1e3 * k, 7)
             s.L.extended((x * k, y * k, s.D), t, qq, (math.cos(ang), math.sin(ang), 0), plane=1)
             if stars:
-                re = (0.030 if i == 0 else 0.022) if i < (2 if second else 1) else 0.0042 * (sg / 200) ** 1.6
+                re = (bcg_re if i == 0 else 0.022) if i < (2 if second else 1) else 0.0042 * (sg / 200) ** 1.6
                 s.light.append((x * k, y * k, re * k, qq, ang, (0.9 if i < 2 else 2.6), 3900 + 500 * rng.random()))
         s.light = np.array(s.light) if s.light else np.zeros((0, 7))
     def arrays(s): return s.L.arrays()
@@ -86,6 +86,7 @@ def src(x, y, D, lay, seed, dens, out):
                 n = fbm(X, Y, k * 90, 1.1, 0.0, seed, 3)
                 f = 0.8 * br * math.exp(-1.25 * r) * math.exp(2.2 * n) * (1 + 0.8 * math.exp(-5 * r))
             nz = planck(T, 1) + 1e-6
+            f *= min((5 - r) / 2.5, 1.0)                # soft outline
             for e in range(3): out[e] += f * (planck(T, e) / nz) ** 0.8
 
 
@@ -129,7 +130,7 @@ def render(L, T, light, Dl, chis, cx, cy, pix, w, h, ss, bend, seed, dens, lum, 
                         dx = ((V[leg, 0] + V[leg, 3] * t) / z / ARCSEC - q[0]) / q[3]; dy = ((V[leg, 1] + V[leg, 4] * t) / z / ARCSEC - q[1]) / (q[3] * q[6])
                         r = math.sqrt(dx * dx + dy * dy)
                         if r < 6:
-                            f = q[5] * math.exp(-1.4 * r) * (1 + 3 * math.exp(-6 * r)) * math.exp(1.8 * fbm(dx, dy, 3.3, 1.3, 0.0, seed, 4)) / (ss * ss)
+                            f = q[5] * min((6 - r) / 3, 1.0) * math.exp(-1.4 * r) * (1 + 3 * math.exp(-6 * r)) * math.exp(1.8 * fbm(dx, dy, 3.3, 1.3, 0.0, seed, 4)) / (ss * ss)
                             for b in range(3): im[j, i, b] += f * (planck(q[4], b) / planck(q[4], 1)) ** 0.8
     return im
 
@@ -140,3 +141,11 @@ ZS = (0.75, 1.1, 1.6, 2.2, 3.2, 5.0)
 def picture(cl, fov=100.0, w=1200, h=900, centre=(0, 0), bend=True, ss=2, seed=11, dens=0.34, lum=1.0, extra=None):
     L, T = cl.arrays()
     return render(L, T, cl.light, cl.D, np.array([chi(z) for z in ZS]), centre[0], centre[1], fov / w, w, h, ss, bend, seed, dens, lum, np.zeros((0, 7)) if extra is None else np.array(extra, float))
+
+
+def behind(cl, x, y, lay):
+    """Where on source layer `lay` the picture position (x, y) arcsec comes from, in arcsec."""
+    L, T = cl.arrays(); d = np.array([x * ARCSEC, y * ARCSEC, 1.0]); d /= np.linalg.norm(d)
+    st, p, e, _, _ = P.final(np.zeros(3), d, L, T, P.FAST); z = chi(ZS[lay])
+    q = p + e * (z - p[2]) / e[2]
+    return q[0] / z / ARCSEC, q[1] / z / ARCSEC
