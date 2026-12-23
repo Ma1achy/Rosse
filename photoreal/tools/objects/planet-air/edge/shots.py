@@ -17,9 +17,10 @@ S = {
  'earth-10km': ('earth', 'x=17000 y=-56000 alt=10000 az=343 pitch=-9 fov=60 sun=38 saz=250 sky=900:1100,220:1400:0:10 shade=90:640:0:-20,260:512,900:400 finest=3 pano=1 ax=8000 ay=-40000', dict(expo=2.1)),
  'earth-10km-dusk': ('earth', 'x=17000 y=-56000 alt=10000 az=275 pitch=-2 fov=60 sun=1.5 saz=280 sky=900:1100,220:1400:0:10 shade=90:640:0:-20,260:512,900:400 finest=3 pano=1 ax=8000 ay=-40000', dict(meter=1.)),
  'earth-ground': ('earth', f'x=8800 y=-24600 alt=300 abs=1 az=335 pitch=-3 fov=62 sun=24 saz=250 {COAST}', dict(meter=.8)),
- 'earth-ground-shafts': ('earth', f'x=8800 y=-24600 alt=45 az=292 pitch=8 fov=62 sun=9 saz=291 {COAST}', dict(meter=.8)),
+ 'earth-low-sun': ('earth', f'x=8800 y=-24600 alt=45 az=292 pitch=8 fov=62 sun=9 saz=291 {COAST}', dict(meter=.8)),
  'earth-valley': ('earth', 'pages=$W/valley x=13500 y=22600 alt=1780 abs=1 az=347 pitch=-7 fov=64 sun=8 saz=124 fog=230:0.02:5000 sky=300:700,60:700 shade=30:300,150:300 pano=1 ax=12500 ay=29000 landfar=400000', dict(meter=1.)),
- 'earth-belt': ('earth', f'x=8800 y=-24600 alt=120 abs=1 az=100 pitch=7 fov=62 sun=-3.2 saz=280 clouds=0 {COAST}', dict(meter=.42)),
+ 'earth-shafts': ('earth', 'pages=$W/valley x=12500 y=25000 alt=1250 abs=1 az=130 pitch=8 fov=64 sun=12 saz=124 fog=230:0.0022:5000 sky=300:700,60:700 shade=30:300,150:300 pano=1 ax=12500 ay=29000 landfar=400000', dict(meter=.8)),
+ 'earth-belt': ('earth', f'x=6000 y=-30000 alt=420 abs=1 az=80 pitch=7 fov=58 sun=-1.8 saz=262 clouds=0 {COAST}', dict(meter=.55, sat=1.2)),
  # --- Mars: the front of a dust storm
  'mars-globe': ('mars', 'x=600000 y=-300000 alt=7000000 pitch=-90 fov=69 sun=25 saz=100 shafts=0', dict(expo=3.2)),
  'mars-edge': ('mars', 'x=700000 y=500000 alt=320000 edge=-6 az=222 fov=46 sun=24 saz=280 shafts=0', dict(expo=2.4)),
