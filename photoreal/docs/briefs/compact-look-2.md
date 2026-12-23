@@ -1,0 +1,18 @@
+# compact-look-2: second pass on pulsars, neutron stars and feeding binaries
+
+Read `COMMON.md`, `LOOK.md` and `photoreal/docs/objects/compact-look.md`. Start from `cloud/compact-look` and improve in place. The owner on the first pass: "It just needs more iteration, more work, more polish." It was a large step up from the version turned down; the thick torn discs and the folded pulsar wind are worth keeping. Now make it good enough that nobody calls it a first try.
+
+**Faults seen in the pictures, worst first**
+1. The companion star is a smooth egg with hard daisy-shaped spots. Use the newest star surface on `cloud/stars-look`, or `cloud/stars-close` if that has not pushed: small spots with ragged, soft penumbrae in groups, granulation where it can be resolved, faculae at the limb, filaments and prominences, a soft limb, gravity darkening, and a heated face that blends in. In a tight binary the star is fast-spinning and active; look up what Doppler maps show.
+2. The neutron star reads as stretched fire noise. The hot spot has a scalloped, cauliflower edge. Its patches should follow the field with many poles: long belts, sharp dark lanes, small hot patches, and an edge that fades over a real heat-conduction length. Make it feel solid, dense and hugely bright, with bent light making more than half of it visible.
+3. Disc grooves are too even, all one width, brushed round like a record. The report itself says the turbulence is noise and not a flow. Replace it: run a small shearing-disc flow in the background once per object (two-dimensional, on the CPU, seconds at most), store it as a few maps, and let fine detail follow it. Published shearing-box and global runs give the spectrum, the pitch, the contrast and the life of eddies. Grooves need many widths, gaps, joins and clumps that shear apart.
+4. Colour hardly changes with radius. Temperature must show: hot blue-white inside, yellow to red at the rim when cool enough, dark cool lanes. Do not paint it; check whether the exposure or the white balance hides it.
+5. The stream starts as a clean cone. It should leave the star as a thin, ragged thread, break into blobs, and splash with a bright, uneven spot and spray over and under the rim.
+6. Black hole systems show no bending or one-sided brightness near the hole. Close views must show both, using the engine's one lensing system.
+7. Quiet, dim systems look grey and flat. Show what is really bright in them.
+
+**Not done in the first pass, do now:** accretion columns with height on a magnetic neutron star; a magnetic white dwarf fed along its field with no disc; a nova shell; a glitch; true brightness for the burst, fireball, funnel and pulsar wind, which were chosen by eye. A pulsar inside its own nebula, with torus and jets, using `cloud/variety` and the thread rule in `nebula-physics.md` (threads point inward, not along the skin), seen from far to near in one continuous path.
+
+**Share, do not fork.** The disc is being rebuilt as one system from stellar mass to giant holes. Keep yours as one density function with parameters so the two can be joined, and list its inputs. Jets belong to `jets-2`, planet-forming discs to `planet-discs-2`.
+
+**Method.** Follow "Keep passing until it is really impressive" in `LOOK.md`. Before each round search for how others solved the three worst faults. At least eight rounds, and keep them. Look at full size, at a quarter of the size (does it read at a glance?), and with contrast raised 30 times. Views: near, middle, far, and one with the companion filling a third of the frame, at 1920 px, plus three clips of 10 seconds in which the disc shears and never swims or pulses. Report cost with each round, and the cheapest version that still looks right.

@@ -1,0 +1,11 @@
+# planet-kinds: one description for every world, ordinary or extreme
+
+Read `PLANETS.md`. Branch from `origin/cloud/planet-surfaces`. You own the shared body record. Push `photoreal/tools/objects/planet-kinds/body.ts` and its Python reader within the first hour, with a page explaining each field, because three other jobs depend on it.
+
+**1. From record to world.** Published relations with short solvers, not named cases: mass, radius and composition; gravity; shape under spin, tide and strength (sphere, spheroid, stretched, lumpy, contact pair); equilibrium and surface temperature with greenhouse; which substance is solid, liquid or gas where; ocean depth and high-pressure ice; what condenses as cloud; tidal locking, resonance and heating; volcanism and plates; crater age; magnetic field; escape of air. Say which are solid, rough or guesses, and keep every result inside physical limits.
+**2. A population.** Draw systems with the observed spread of sizes, orbits, stars and compositions, corrected for what surveys miss, so ordinary worlds are common and strange ones appear at fair rates.
+**3. Cover, as presets of the one record:** Earth, Mars, Moon, Mercury, Venus, Titan, Io, Europa, Enceladus, Ganymede, Triton, Pluto, Ceres, Haumea, an asteroid, a contact pair, a comet body; ocean world, super-Earth, eyeball world locked to a red star, snowball, desert, lava world, carbon world, iron core left bare, world raining molten rock or glass, steam world, hycean, disintegrating planet with a tail, egg-shaped world near break-up by tides, double planet, pulsar planet, sunless wanderer, planet round two stars, moon of a giant with a thick air, ring world of debris after an impact. Label the theoretical ones and cite the theory.
+**4. Limits.** Fuzz the record over its whole range, 10,000 random bodies: nothing breaks, no nonsense, no missing values. Report the oddest that are still allowed.
+**5. Drawing.** Call the land, cloud and giant code through the record. Where a kind needs something none of them has, build it if small, or list it with its cost.
+
+**Pictures:** 100 unpicked bodies on one sheet; every preset at 1000 px; the 12 strangest in close-up with a view from the ground or cloud tops.
