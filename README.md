@@ -12,4 +12,4 @@ Made by `photoreal/tools/objects/ground-history/` on branch `cloud/ground-histor
 | `made-heavy`, `made-light` | Two worlds set by gravity, air, star, liquid, day and age alone |
 | `c-*` | One process each: drying mud and salt, wind, lag stones, frost, heat, running water, cooling (top, columns, glass), small hits, crusts, a hot spring, decay |
 | `compare/` | Weak close-ups of `land-kinds`, old left, new right |
-| `rounds/` | Small sheets from earlier rounds |
+| `rounds/` | A small sheet from round 5, the only one kept |
