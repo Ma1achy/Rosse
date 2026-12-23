@@ -53,7 +53,7 @@ if which == 'shapes':
     import re; b = ax[1]; x = np.linspace(1.05, 250, 300); b.plot(x, laws.finger_length(x), color=C[0], label='fitted law')
     from shell_stats import stats
     for n, c in (('p128', C[1]), ('pS', C[2]), ('p192', C[3])):
-        log = f'{RUN}/{n}.txt' if n == 'p128' else f'{RUN}/qa.txt'; T = [float(m) for m in re.findall(rf'^{n} shot \d+ step \d+ t \S+ real (\S+)', open(log).read(), re.M)]; pts = []
+        log = f'{RUN}/{n}.txt' if n == 'p128' else f'{RUN}/qd.txt' if n == 'p192' else f'{RUN}/qa.txt'; T = [float(m) for m in re.findall(rf'^{n} shot \d+ step \d+ t \S+ real (\S+)', open(log).read(), re.M)]; pts = []
         for k, t in enumerate(T):
             if os.path.exists(f'{RUN}/{n}.{k}.bin'): s = stats(f'{RUN}/{n}.{k}.bin')[0]; pts.append((t, max(s['reach'] - 1 + s['finger98'], 0), s['nodes']))
         if pts: p = np.array(pts); b.plot(p[:, 0], p[:, 1], 'o', ms=10, color=c, label={'p128': '128 cells, lumpy 20 %', 'pS': '128 cells, lumpy 3 %', 'p192': '192 cells, lumpy 20 %'}[n]); print(n, np.round(p, 3).tolist())

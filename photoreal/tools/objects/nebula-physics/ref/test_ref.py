@@ -12,6 +12,8 @@ def test_density_power():
     for a, want in ((.25, .174), (.71, .274), (1.3, .33), (2., .317)): near(L.density_power(a), want, .16)
 def test_bright_order():      # early the dense side shines, late the thin side (snr runs: correlation +0.95, then -0.75)
     n = np.exp(np.linspace(-1.5, 1.5, 21)); early, late = L.when_bright(n, .3), L.when_bright(n, 2.); assert np.corrcoef(np.log(n), early)[0, 1] > .5 and np.corrcoef(np.log(n), late)[0, 1] < -.5
+def test_wind_stage():
+    for x, spread, clumped, holes in ((.25, .024, .21, .12), (.36, .047, .26, .24), (.52, .123, .48, .37), (.73, .225, .58, .375), (.92, .408, .745, .57)): w = L.wind_stage(x); assert abs(w['spread'] - spread) < .08 and abs(w['clumped'] - clumped) < .14 and abs(w['holes'] - holes) < .16, (x, w)
 def test_net_is_one_piece():
     from measure import network; from skimage.morphology import skeletonize
     r = np.random.default_rng(1); z0 = np.linspace(-.6, .6, 700); ph = np.linspace(0, 1.4, 700); z, p = np.meshgrid(z0, ph, indexing='ij'); s = np.sqrt(1 - z * z); d = np.stack([s * np.cos(p), s * np.sin(p), z], -1)
