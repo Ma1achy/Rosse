@@ -29,6 +29,7 @@ r storm-below .05 1.0 --lon 97.27 --lat 8.93 --alt 0.05 --fov 80 --pitch 24 --he
 r rain .018 .9 --lon 97.13 --lat 9.0 --alt 0.15 --fov 34 --pitch 7 --head 87 --el 13 --az 229 --q .7 --tower 26:440:20 --pages 300:1100:60,34:2000:14 --sun 40:480:50:17:20,300:400:36:18:60 --h 1000
 r glory .03 .0 --lon -96 --lat -45 --alt 2.6 --fov 50 --pitch -38 --head 60 --el 38 --az 240 --pages 200:1300:20,30:2600:7 --sun 30:600:40:4:7,200:500:30:18:20 --h 1000
 r ground-mist .035 .5 --relief $W/R4.f32:-125:38:.36:1 --fog night=4,make=4.5,k=16,cell=2 --pages 700:900:200 --sun 60:400:30:14 --lon -125 --lat 38 --above .09 --fov 55 --pitch -7 --head 105 --el 9 --az 62 --h 1000
+r fog-spill .031 .3 --relief $W/R2.f32:80.1:35.85:0:1 --fog sea=.86,u=8,v=-8,run=.24,eat=25,cold=5,cell=3,clock=.24 --lon 80.50 --lat 36.03 --above .6 --fov 50 --pitch -13 --head 297 --el 24 --az 250 --pages 700:1000:200,60:1200:30 --sun 60:400:30:14 --h 1000
 r steam-fog .035 .4 $C --fog steam=20,u=3,v=-1,sea=0,night=.01 --lon 79.9 --lat 35.95 --alt .02 --fov 60 --pitch -1 --head 150 --el 7 --az 110 --h 1000
 # other worlds: M weather folder, AIR air tables. Venus and Titan have no simulated weather: the Mars run only fills the slot
 patch4(){ [ -s $W/$5.f32 ] || node relief.ts $1 $2 $3 $4 $W/$5.f32 $6; }
