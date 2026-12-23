@@ -45,7 +45,7 @@ def paint(kind, P, W, t, px_km, part=1500000):
     """In parts, to hold memory down. Returns cloud, dye, height, a few extras, and per-vortex radii (only for small calls)."""
     if len(P) <= part: return _paint(kind, P, W, t, px_km)
     Q = [_paint(kind, P[a:a + part], W, t, px_km) for a in range(0, len(P), part)]; f = lambda i: np.concatenate([np.asarray(q[i], np.float32) for q in Q])
-    return f(0), f(1), f(2), dict(open=np.concatenate([np.asarray(q[3]['open'], np.float32) for q in Q]), n=[np.concatenate([q[3]['n'][i] for q in Q]) for i in range(3)]), [np.concatenate([np.asarray(np.min(q[4], 0), np.float32) for q in Q])]
+    return f(0), f(1), f(2), dict(open=np.concatenate([np.asarray(q[3]['open'], np.float32) for q in Q]), n=[np.concatenate([q[3]['n'][i] for q in Q]) for i in range(3)]), ([np.concatenate([np.asarray(np.min(q[4], 0), np.float32) for q in Q])] if len(Q[0][4]) else [])
 def _paint(kind, P, W, t, px_km):
     """Cloud depth axis (0-1), dye axis (0 up) and cloud-top height (km) for points P."""
     o = W(P, t, px_km); n1, n2, n3 = o['n']; la = np.degrees(np.arcsin(np.clip(P[:, 2], -1, 1))); g = GIANTS[kind]; r = inside(P, W.F, W.t1 if t is None else t)
