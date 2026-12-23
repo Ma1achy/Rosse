@@ -32,7 +32,7 @@ impl SunVol {
                     // clear air is leapt over
                     if let Some(way) = sky.clear(d, v.z[k], dz / l) { if way > l { *out = far; continue } }
                     let ns = (l / (1.4 * cell)).ceil().clamp(1.0, 24.0) as usize; let mut t = 0f32;
-                    for a in 0..ns { let x = sky.ext(add(p, s, l * (a as f64 + 0.5) / ns as f64), cell * 0.6); t += x.0 + x.1; if x.2[11] > 0.5 { t += sky.rain(add(p, s, l * (a as f64 + 0.5) / ns as f64), cell * 0.6, &x.2) } }
+                    for a in 0..ns { let x = sky.cloud(add(p, s, l * (a as f64 + 0.5) / ns as f64), cell * 0.6); t += x.0 + x.1; if x.2[11] > 0.5 { t += sky.rain(add(p, s, l * (a as f64 + 0.5) / ns as f64), cell * 0.6, &x.2) } }
                     q += ns as u64; *out = far + t * (l / ns as f64) as f32;
                 }
                 count.fetch_add(q, std::sync::atomic::Ordering::Relaxed);
@@ -40,6 +40,8 @@ impl SunVol {
         }
         v.reads = count.into_inner(); v
     }
+    /// All levels, lowest first: for comparison with the compute shader.
+    pub fn raw(&self) -> &[f32] { &self.d }
     fn dir(&self, x: f64, y: f64) -> V { let (x, y) = (x / self.r, y / self.r); let t = (x * x + y * y).sqrt().max(1e-12); let k = t.sin() / t; unit(add(add(sc(self.c, t.cos()), self.e, x * k), self.n, y * k)) }
     fn uv(&self, p: V) -> Option<(f64, f64)> {
         let (x, y, z) = (dot(p, self.e), dot(p, self.n), dot(p, self.c)); if z <= 0.0 { return None }
