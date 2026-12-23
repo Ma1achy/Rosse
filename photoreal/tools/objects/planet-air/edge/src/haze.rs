@@ -10,16 +10,16 @@ pub type Q = [f32; NK];
 #[inline] fn mix(a: f32, b: f32, t: f32) -> f32 { a + (b - a) * t }
 fn bell(x: f64) -> f32 { (-0.5 * x * x).exp() as f32 }
 
-pub struct Haze { pub w: usize, pub h: usize, pub nz: usize, pub top: f64, pub pow: f64, pub r: f64, pub d: Vec<Q>, pub sun: Vec<Q>, /** depth of all haze above the ground */ pub aod: Vec<f32>, /** height of the tropopause, m */ pub trop: Vec<f32>, /** brightness of what lies below: ground, sea and cloud, over some 100 km */ pub below: Vec<f32> }
+pub struct Haze { pub w: usize, pub h: usize, pub nz: usize, pub top: f64, pub pow: f64, pub r: f64, pub d: Vec<Q>, pub sun: Vec<Q>, /** depth of all haze above the ground */ pub aod: Vec<f32>, /** height of the tropopause, m */ pub trop: Vec<f32>, /** brightness of what lies below: ground, sea and cloud, over some 100 km */ pub below: Vec<f32>, /** one filtered fetch in place of the smooth read */ pub quick: bool }
 /// Weights of a smooth (quadratic B-spline) read: three texels, or two filtered fetches an axis on a graphics card.
 #[inline] fn b3(u: f64) -> (i64, [f32; 3]) { let i = (u + 0.5).floor(); let f = (u - i) as f32; (i as i64, [0.5 * (0.5 - f).powi(2), 0.75 - f * f, 0.5 * (0.5 + f).powi(2)]) }
 impl Haze {
-    pub fn new(w: usize, nz: usize, top: f64, pow: f64, r: f64) -> Haze { let h = w / 2; Haze { w, h, nz, top, pow, r, d: vec![[0.; NK]; w * h * nz], sun: vec![], aod: vec![0.; w * h], trop: vec![0.; w * h], below: vec![0.1; w * h] } }
+    pub fn new(w: usize, nz: usize, top: f64, pow: f64, r: f64) -> Haze { let h = w / 2; Haze { w, h, nz, top, pow, r, d: vec![[0.; NK]; w * h * nz], sun: vec![], aod: vec![0.; w * h], trop: vec![0.; w * h], below: vec![0.1; w * h], quick: false } }
     pub fn z(&self, k: usize) -> f64 { self.top * (k as f64 / (self.nz - 1) as f64).powf(self.pow) }
     pub fn dir(&self, q: usize) -> P3 { lonlat(((q % self.w) as f64 + 0.5) * 360. / self.w as f64 - 180., 90. - ((q / self.w) as f64 + 0.5) * 180. / self.h as f64) }
     #[inline] fn uv(&self, d: P3) -> (f64, f64) { ((d[1].atan2(d[0]) / std::f64::consts::TAU + 0.5) * self.w as f64 - 0.5, (0.5 - d[2].clamp(-1., 1.).asin() / std::f64::consts::PI) * self.h as f64 - 0.5) }
     /// Nine texels round a direction and their weights.
-    #[inline] fn tap(&self, d: P3) -> [(usize, f32); 9] { let (u, v) = self.uv(d); let ((i, a), (j, b)) = (b3(u), b3(v)); let mut o = [(0, 0.); 9]; for y in 0..3 { for x in 0..3 { let (mut jj, mut ii) = (j + y as i64 - 1, i + x as i64 - 1); if jj < 0 { jj = -1 - jj; ii += self.w as i64 / 2 } if jj >= self.h as i64 { jj = 2 * self.h as i64 - 1 - jj; ii += self.w as i64 / 2 } o[y * 3 + x] = (jj as usize * self.w + ii.rem_euclid(self.w as i64) as usize, a[x] * b[y]) } } o }
+    #[inline] fn tap(&self, d: P3) -> [(usize, f32); 9] { let (u, v) = self.uv(d); let ((i, a), (j, b)) = if self.quick { let l = |u: f64| { let i = u.floor(); let f = (u - i) as f32; (i as i64, [0., 1. - f, f]) }; (l(u), l(v)) } else { (b3(u), b3(v)) }; let mut o = [(0, 0.); 9]; for y in 0..3 { for x in 0..3 { let (mut jj, mut ii) = (j + y as i64 - 1, i + x as i64 - 1); if jj < 0 { jj = -1 - jj; ii += self.w as i64 / 2 } if jj >= self.h as i64 { jj = 2 * self.h as i64 - 1 - jj; ii += self.w as i64 / 2 } o[y * 3 + x] = (jj as usize * self.w + ii.rem_euclid(self.w as i64) as usize, a[x] * b[y]) } } o }
     pub fn flat(&self, m: &[f32], d: P3) -> f32 { self.tap(d).iter().map(|(q, w)| m[*q] * w).sum() }
     #[inline] fn vol(&self, m: &[Q], d: P3, z: f64) -> Q { let u = (z.max(0.) / self.top).powf(1. / self.pow) * (self.nz - 1) as f64; let k = (u as usize).min(self.nz - 2); let f = (u - k as f64).min(1.) as f32; let mut o = [0f32; NK]; for (q, w) in self.tap(d) { let (a, b) = (&m[q * self.nz + k], &m[q * self.nz + k + 1]); for c in 0..NK { o[c] += w * (a[c] + (b[c] - a[c]) * f) } } o }
     /// Extinction of each kind at a place, per metre. `d`: unit direction in the body frame.

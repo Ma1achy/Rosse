@@ -1,6 +1,8 @@
 //! One shot file to one scene. Keys are listed in README.md.
 use crate::air::*; use crate::clouds::{self, Land, Sky}; use crate::gcm; use crate::ground::Ground; use crate::haze::{self, Haze, Land6, NK}; use crate::march::{Airs, Scene}; use crate::record::Rec; use crate::weather::{self, lonlat, Fine, Model, C}; use crate::worlds;
 pub fn floats(p: &str) -> Vec<f32> { std::fs::read(p).unwrap_or_else(|e| panic!("{p}: {e}")).chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() }
+/// Star height and bearing as seen from below the camera (or from the record's site with `sunsite=1`).
+pub fn star_of(r: &Rec, g: &Ground, el: f64, az: f64) -> P3 { if r.num("sunsite", 0.) > 0. { return toward(g, el, az) } let u = g.dir(r.num("x", 0.), r.num("y", 0.)); let (e, n) = weather::frame(u); let (h, a) = (el.to_radians(), az.to_radians()); norm(add(add([u[0] * h.sin(), u[1] * h.sin(), u[2] * h.sin()], e, h.cos() * a.sin()), n, h.cos() * a.cos())) }
 pub fn toward(g: &Ground, el: f64, az: f64) -> P3 { let (e, a) = (el.to_radians(), az.to_radians()); norm(add(add([g.c[0] * e.sin(), g.c[1] * e.sin(), g.c[2] * e.sin()], g.e, e.cos() * a.sin()), g.n, e.cos() * a.cos())) }
 /// A world without a surface to show: two flat pages, so that every ray meets the same code.
 fn plain(dir: &str) { std::fs::create_dir_all(dir).unwrap(); for l in 0..3 { let p = format!("{dir}/L{l}.pg"); if std::path::Path::new(&p).exists() { continue } let n = 64usize; let mut b: Vec<u8> = vec![]; for x in [n as f64, 1e6 * 2f64.powi(l), l as f64, 0., 0., 0., 0., 0.] { b.extend(x.to_le_bytes()) } b.extend(vec![0u8; 4 * n * n]); b.extend(vec![128u8; 16 * n * n]); b.extend(vec![0u8; 4 * n * n]); std::fs::write(p, b).unwrap() } }
@@ -9,7 +11,7 @@ fn pair(r: &Rec, k: &str) -> Option<Vec<f64>> { r.str(k).map(|v| v.split(':').ma
 pub fn load(r: &Rec) -> Scene {
     let t = std::time::Instant::now(); let world = r.str("world").unwrap_or("earth").to_string(); let air = Airs::load(r.str("airs").unwrap(), &world, 4); let rad = air.gas.r;
     let pages = r.str("pages").map(|s| s.to_string()).unwrap_or_else(|| { let d = format!("{}/plain", r.str("airs").unwrap()); if !std::path::Path::new(&format!("{d}/L0.pg")).exists() { plain(&d) } d });
-    let gr = Ground::load(&pages, rad, r.num("lon", 0.), r.num("lat", 0.), r.num("sea", 0.) > 0., r.num("finest", 0.)); let squash = 1. - r.num("flat", 0.); let st = toward(&gr, r.must("sun"), r.must("saz")); let s = norm([st[0], st[1], st[2] / squash]);
+    let gr = Ground::load(&pages, rad, r.num("lon", 0.), r.num("lat", 0.), r.num("sea", 0.) > 0., r.num("finest", 0.)); let squash = 1. - r.num("flat", 0.); let st = star_of(r, &gr, r.must("sun"), r.must("saz")); let s = norm([st[0], st[1], st[2] / squash]);
     let land = r.str("landmap").map(|p| { let d = floats(p); Land6 { w: ((d.len() / 6 * 2) as f64).sqrt() as usize, d } }); let gz = floats(r.str("grains").unwrap()); let v: Vec<V> = gz.chunks_exact(NL).map(|c| c.try_into().unwrap()).collect(); let half = v.len() / 2;
     let fine = r.str("fine").map(|p| { let d = floats(p); Fine { w: ((d.len() / C * 2) as f64).sqrt() as usize, d } });
     // cloud over each place, for the light that comes back up; then the clouds themselves
@@ -26,6 +28,7 @@ pub fn load(r: &Rec) -> Scene {
     eprintln!("field ready {:.1} s", t.elapsed().as_secs_f32()); hz.light(s); eprintln!("its shade {:.1} s", t.elapsed().as_secs_f32());
     let even = pair(r, "even").map(|q| ([q[0] as f32, q[1] as f32, q[2] as f32, q[3] as f32], q[4]));
     let mut sc = Scene { a: air, haze: hz, sky, ground: gr, s, st, squash, drop: v[..half].to_vec(), ice: v[half..].to_vec(), deep: vec![], pano: None, q: r.num("q", 1.), clear: vec![], aa: r.num("aa", 1.) as usize, gain: 1., glow: r.num("glow", 0.) as f32, heat: pair(r, "heat").map(|q| (q[0], q[1])).unwrap_or((0., 0.)), even, plain: None, shafts: r.num("shafts", 1.) > 0., billow: r.num("billow", 0.) as f32, rain: r.num("rain", 1.) as f32 };
+    if r.num("nobend", 0.) > 0. { sc.a.rise.clear() } if let Some(b) = r.str("below") { let b = b.parse().unwrap(); sc.haze.below.iter_mut().for_each(|v| *v = b) }
     if let Some(f) = pair(r, "fog") { sc.ground.pool(f[0] as f32, f[1] as f32, f[2], false) }
     if let Some(k) = &mut sc.sky { let mut f = [0f32; C]; k.fine.read(sc.ground.c, &mut f); let (e, n) = weather::frame(sc.ground.c); for i in 0..3 { k.flow[i] = 3.6 * (e[i] * f[weather::ch::UL] as f64 + n[i] * f[weather::ch::UL + 1] as f64) }
         let c = crate::paint::cam_of(r, &sc.ground, squash); let km = rad * 1e-3; let need = |d: P3| -> bool { let half = (c.tan * (1. + (c.h as f64 / c.w as f64).powi(2)).sqrt()).atan() + 0.09; for z in [0.5, 7., 16.] { let q = [d[0] * (km + z), d[1] * (km + z), d[2] * (km + z)]; for l in [0., 25., 70.] { let v = add(add(q, s, -l), c.o, -1e-3); let n = dot(v, v).sqrt(); if n < 60. || dot(v, c.f) / n > half.cos() { return true } } } false };

@@ -20,7 +20,8 @@ def ash_world():
 def mars():
     m = A.mars(); return replace(m, particles=[], top=1.1e5), [(1.5, .3, 1.5, W.DUST_K), (1.2, .2, 1.31, 0.), (1.8, .3, 1.5, W.DUST_K)], [([.95, .05, 0.], lambda z, p: np.exp(.05 * (1 - np.exp(z / 11e3)) - z / 11e3)), ([.99, .01, 0.], lambda z, p: np.exp(.012 * (1 - np.exp(z / 11e3)) - z / 14e3))], (.35, 4.), None
 def titan():
-    t = W.titan(); main = t.particles[0].table; thin = [[.38, 2.6, .93, .35], [.55, 1., .96, .30], [.7, .5, .97, .25]]
+    t = W.titan(); main = [[.38, 1.65, .62, .66], [.44, 1.38, .735, .66], [.50, 1.16, .835, .65], [.55, 1., .890, .65], [.60, .87, .930, .64], [.70, .67, .957, .63]];           # darker than the shared record: the disc then has the measured albedo and colour, .09, .20 and .27 at .45, .55 and .65 um (PRIOR)
+    thin = [[.38, 2.6, .93, .35], [.55, 1., .96, .30], [.7, .5, .97, .25]]
     return replace(t, particles=[]), [('t', main), ('t', thin)], [([.995, .005], lambda z, p: np.where(z < 8e4, 1., np.exp(-(z - 8e4) / 6.5e4)))] * 2, (3.6, 5.4), None           # depth 4.5 at .53 um, from the Huygens probe (ABSTRACT)
 def venus():
     v = W.venus(); ab = v.particles[2].table; top = lambda z, p: W.slab(48.5e3, 200e3, 500)(z, p) * np.where(z < 64e3, 1., np.exp(-(z - 64e3) / 4e3)); return replace(v, particles=[], top=1.1e5), [(1.4, .1, 1.44, 0.), (.25, .1, 1.44, 0.), ('t', ab)], [([.95, .02, .03], top)] * 2, (25., 34.), None

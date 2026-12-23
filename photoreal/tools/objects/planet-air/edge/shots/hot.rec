@@ -1,0 +1,10 @@
+# a hot hydrogen giant, one face to its star. THEORETICAL
+world=hot
+airs=$W/airs
+grains=$W/grains.f32
+clouds=0
+flat=0.01
+heat=1950:1350
+lon=0
+lat=0
+sunsite=1
