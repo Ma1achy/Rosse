@@ -43,7 +43,7 @@ def page(name, data, out):
         curves(A[2], data, lambda g: running(2 * cat(g)[:, 3], cat(g)[:, 2], D[::6]) if len(cat(g)) else None, D[::6]); curves(A[3], data, lambda g: running(2 * cat(g)[:, 3], dens(cat(g)), D[::6]) if len(cat(g)) else None, D[::6])
         z = np.linspace(0, 250, 60); curves(A[4], data, lambda g: above(np.abs(cat(g)[:, 5] - np.median(cat(g)[:, 5])), z) / len(cat(g)) if len(cat(g)) else None, z)
         A[0].set_ylim(.7, None); A[1].set_ylim(.7, None); A[4].set_ylim(5e-3, 1.1)
-        A[3].plot(D, 630 / D, color=INK, ls=(0, (5, 3)), lw=1.4); A[3].text(3, 330, 'Galactic law, n D = 630\n(Hunt & Hirashita 2009)', fontsize=9.5, va='bottom')
+        A[3].plot(D, 630 / D, color=INK, ls=(0, (5, 3)), lw=1.4); A[3].text(.42, .72, 'Galactic law, n D = 630\n(Hunt & Hirashita 2009)', fontsize=9.5, transform=A[3].transAxes)
         if name == 'milky_way': A[4].plot(z, np.exp(-z / 30), color=INK, ls=(0, (5, 3)), lw=1.4); A[4].text(100, .045, 'scale height 30 pc\n(Anderson+2019)', fontsize=9.5)
     else:
         for a in A[:5]: a.text(.5, .5, 'no star-forming region', transform=a.transAxes, ha='center', color=SOFT)
@@ -52,7 +52,7 @@ def page(name, data, out):
         A[0].plot(k, N0 * (k / lo) ** (1 - s), color=INK, ls=(0, (5, 3)), lw=1.6); i = len(k) // 3
         A[0].annotate(f'measured slope {s} ± {e}\n(height set to ours)', (k[i], N0 * (k[i] / lo) ** (1 - s)), xytext=(.05, .16), textcoords='axes fraction', fontsize=9.5, arrowprops=dict(arrowstyle='-', color=SOFT))
     if 'top' in obs: A[0].plot(obs['top'], 1, 'D', ms=9, color=INK, mec='white', mew=2); A[0].annotate('brightest\nmeasured', (obs['top'], 1), xytext=(8, 10), textcoords='offset points', fontsize=9.5)
-    if 'number' in obs: n, l, t = obs['number']; A[0].plot(l, n, 'o', ms=10, color=INK, mec='white', mew=2); A[0].annotate(f'{n} ({t})', (l, n), xytext=(10, 14), textcoords='offset points', fontsize=9.5)
+    if 'number' in obs: n, l, t = obs['number']; A[0].plot(l, n, 'o', ms=10, color=INK, mec='white', mew=2); A[0].annotate(f'{n} ({t})', (l, n), xytext=(12, -18), textcoords='offset points', fontsize=9.5)
     if 'efold' in obs: o = 2 * cat(data['after'][0])[:, 3]; k = D[(D > 30) & (D < 250)]; A[1].plot(k, (o > 30).sum() * np.exp(-(k - 30) / obs['efold']), color=INK, ls=(0, (5, 3)), lw=1.6); A[1].text(.05, .12, f"measured e-fold {obs['efold']} pc\n(height set to ours)", transform=A[1].transAxes, fontsize=9.5)
     curves(A[5], data, lambda g: above(2 * shells(g)[:, 4], D) if 'shells' in g and len(g['shells']) and len(shells(g)) else None, D)
     if 'snr' in obs: n, d = obs['snr']; A[5].plot(d, n / 2, 'o', ms=10, color=INK, mec='white', mew=2); A[5].annotate(f'measured: {n} known,\nhalf wider than {d} pc', (d, n / 2), xytext=(16, 14), textcoords='offset points', fontsize=9.5)
@@ -60,9 +60,9 @@ def page(name, data, out):
     h, l = A[0].get_legend_handles_labels() if has else A[5].get_legend_handles_labels()
     f.legend(h, l, loc='upper right', ncol=3, frameon=False, bbox_to_anchor=(.99, .985)); x = data['after'][0]
     f.suptitle(f"{NAMES[name]}: star formation {x['sfr']:.2g} Msun/yr, stars {x['stars']:.1e} Msun", x=.012, y=.985, ha='left', fontsize=16, weight='bold')
-    f.text(.012, .938, f"Ours seen as the survey sees: regions within {res} pc on the sky are one, H-alpha above {lmin:.0e} erg/s, emission measure above 20. Diffuse share: census {np.mean([g['diffuse'] for g in data['after']]):.2f}. "
+    f.text(.012, .905, f"Ours seen as the survey sees: regions within {res} pc on the sky are one, H-alpha above {lmin:.0e} erg/s, emission measure above 20.\nDiffuse share: census {np.mean([g['diffuse'] for g in data['after']]):.2f}. "
            + f"Planetary nebulae {x['pn']}, Type Ia {x['ia']:.2f} and core collapses {x['cc']:.2f} a century, Wolf-Rayet stars {x['wr']}.", color=SOFT, fontsize=10.5)
-    f.tight_layout(rect=(0, 0, 1, .935), h_pad=2.5, w_pad=2); f.savefig(f'{out}/curves-{name}.png', dpi=100, facecolor='white'); plt.close(f)
+    f.tight_layout(rect=(0, 0, 1, .9), h_pad=2.5, w_pad=2); f.savefig(f'{out}/curves-{name}.png', dpi=100, facecolor='white'); plt.close(f)
 def overall(all_, out):
     f, A = plt.subplots(2, 2, figsize=(16, 12)); A = A.ravel()
     style(A[0], 'Brightest region against star formation', 'star formation (Msun/yr)', 'H-alpha of the brightest region (erg/s)'); style(A[1], 'Remnants against star formation', 'star formation (Msun/yr)', 'optical remnants')

@@ -31,6 +31,8 @@ export interface Complex {
   r: number; phi: number; zPc: number;
   /** Where its stars are now, scene units, and how far that is from the birthplace. */
   at: V3; moved: V3;
+  /** Its own drift through the gas, pc. Its cloud goes round the galaxy with it; `moved` counts from the arms. */
+  wanderPc: number;
   /** Its cloud: Msun, pc, cm^-3; the disc's own density there; most massive cluster; [O/H]. */
   cloudMsun: number; cloudPc: number; cloudN: number; discN: number; top: number; logZ: number;
   /** 0 between the arms, 1 on the crest. */
@@ -112,18 +114,21 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
     if (v * best > p) continue;
     const msun = L.massOf(u, L.COMPLEX_MIN, hi);
     made += msun;
+    // The gas map's crest is a line; births spread round it.
+    const [s0, s1, s2, s3] = four(seed, slot, 0), wide = L.armSpread(site.r), sx = site.r * Math.cos(site.phi) + wide * gauss(s0, s1), sy = site.r * Math.sin(site.phi) + wide * gauss(s2, s3);
+    const rKpc = Math.hypot(sx, sy), phi = Math.atan2(sy, sx);
     const phase = w * L.CYCLE + now, generation = Math.floor(phase / L.CYCLE), ageMyr = phase - generation * L.CYCLE;
-    const cloudMsun = L.cloudMass(msun, efficiency, L.cloudTop(column)), cloudPc = L.cloudRadius(cloudMsun), radius = site.r / k;
-    const [a, b, c, d] = four(seed, slot, 2 + 8 * generation), layer = verticalAt(t.vertical, site.r);
+    const cloudMsun = L.cloudMass(msun, efficiency, L.cloudTop(column)), cloudPc = L.cloudRadius(cloudMsun), radius = rKpc / k;
+    const [a, b, c, d] = four(seed, slot, 2 + 8 * generation), layer = verticalAt(t.vertical, rKpc);
     const zPc = gauss(a, b) * layer.H2.rms * BIRTH_HEIGHT;
     // They stay with the cloud while it lives, then drift downstream and apart.
     const free = ageMyr * smoothstep01(3, L.CLOUD_ALL, ageMyr), turn = evalSpiralKinematics(ctx, radius).driftPerUnitTime * free / 20;
     const [e, f, g, h] = four(seed, slot, 3 + 8 * generation), speed = (.007 + .014 * x) * free / k;
-    const z0 = evalYoungMidplaneZ(ctx, radius, site.phi) + zPc * pc, y0 = radius * Math.sin(site.phi), x0 = radius * Math.cos(site.phi);
-    const at: V3 = [radius * Math.cos(site.phi + turn) + gauss(c, d) * speed, radius * Math.sin(site.phi + turn) + gauss(e, f) * speed, z0 + gauss(g, h) * speed * .32];
-    list.push({ slot, generation, msun, ageMyr, r: site.r, phi: site.phi, zPc, at, moved: [at[0] - x0, at[1] - y0, at[2] - z0], cloudMsun, cloudPc,
-      cloudN: L.cloudDensity(cloudMsun), discN: Math.max(0.05, (column / layer.H2.rms + gas.sigma('HI', site.r, site.phi) / layer.HI.rms) / Math.sqrt(2 * Math.PI) * L.H_PER_MSUN_PC3 * Math.exp(-0.5 * (zPc / layer.HI.rms) ** 2)),
-      top, logZ: oh12(t.profiles, site.r) - 8.69, ridge: site.ridge });
+    const z0 = evalYoungMidplaneZ(ctx, radius, phi) + zPc * pc, y0 = radius * Math.sin(phi), x0 = radius * Math.cos(phi);
+    const at: V3 = [radius * Math.cos(phi + turn) + gauss(c, d) * speed, radius * Math.sin(phi + turn) + gauss(e, f) * speed, z0 + gauss(g, h) * speed * .32];
+    list.push({ slot, generation, msun, ageMyr, r: rKpc, phi: phi, zPc, at, moved: [at[0] - x0, at[1] - y0, at[2] - z0], wanderPc: speed / pc * Math.hypot(gauss(c, d), gauss(e, f), .32 * gauss(g, h)), cloudMsun, cloudPc,
+      cloudN: L.cloudDensity(cloudMsun), discN: Math.max(0.05, (column / layer.H2.rms + gas.sigma('HI', rKpc, phi) / layer.HI.rms) / Math.sqrt(2 * Math.PI) * L.H_PER_MSUN_PC3 * Math.exp(-0.5 * (zPc / layer.HI.rms) ** 2)),
+      top, logZ: oh12(t.profiles, rKpc) - 8.69, ridge: site.ridge });
   }
   // Heaviest first. Those get a dense clump of the scene's own dust field as birthplace, small young ones a denser spot near by.
   list.sort((a, b) => b.msun - a.msun || a.slot - b.slot);

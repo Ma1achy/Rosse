@@ -55,6 +55,9 @@ export const spreadMyr = (cloudPc: number) => Math.min(CLOUD_ALL - CLOUD_WAIT, 1
 
 // ------------------------------------------------------------ stars
 
+/** Spread of births across an arm, kpc (1 sigma) by radius: 0.34 at the Sun, more outside, less inside (masers, Reid+2019 P). */
+export const armSpread = (rKpc: number) => Math.min(0.6, Math.max(0.05, Math.min(0.336 + 0.036 * (rKpc - 8.15), 0.12 * rKpc)));
+
 /** Kroupa's mass function: stars of 8-120 Msun per Msun formed, and their slope [D]. */
 export const HEAVY_PER_MSUN = 0.0105, HEAVY_MIN = 8, HEAVY_MAX = 120, IMF_SLOPE = 1.3;
 const hiEdge = HEAVY_MAX ** -IMF_SLOPE, loEdge = HEAVY_MIN ** -IMF_SLOPE;
@@ -113,6 +116,11 @@ export const ionisedN = (q: number, r: number) => Math.sqrt(3 * q / (4 * Math.PI
 /** Pressure that holds a cloud up against its own weight, (pi/2) G column^2 [D], dyn/cm^2: 4.6e-11 for 100 Msun/pc^2. */
 const G_CGS = 6.674e-8, GRAM_CM2 = 1.98847e33 / PC_CM ** 2;
 export const CLOUD_PRESSURE = Math.PI / 2 * G_CGS * (CLOUD_COLUMN * GRAM_CM2) ** 2;
+/**
+ * Nearer the cluster the gas is denser and holds harder: pressure ~ r^-0.7 round that value at 18.5 pc, so that regions at
+ * rest have n_e ~ D^-0.7 through the Galactic law n_e D = 630 at 37 pc (Hunt & Hirashita 2009; slopes from -0.7 to -1.3, ABS) [A].
+ */
+const HOLD_PC = 18.5, HOLD_POWER = 0.7;
 /** Push of a cluster's light and winds, dyn per photon/s: twice the light's own momentum; a star of 40,000 K gives 6e-11 erg per ionising photon [D]. */
 const PUSH_PER_Q = 2 * 6e-11 / 2.998e10;
 /**
@@ -129,7 +137,8 @@ export function regionRadius(q: number, t: number, cloudPc: number, nCloud: numb
   const K = nCloud * cloudPc, g = Math.sqrt(3 * q / (4 * Math.PI * ALPHA_B * PC_CM ** 3));   // nII = g R^-1.5
   const r0 = Math.max(1e-3, Math.min((g / K) ** 2, cloudPc)), a = 1.25 * C_II * Math.sqrt(g / K);
   const push = PUSH_PER_Q * q, sec = 3.156e13;
-  const warmEnd = (g * 2.2 * 1.38e-16 * 1e4 / CLOUD_PRESSURE) ** (2 / 3), pushEnd = Math.sqrt(push / (4 * Math.PI * CLOUD_PRESSURE)) / PC_CM;
+  const hold = CLOUD_PRESSURE * HOLD_PC ** HOLD_POWER;
+  const warmEnd = (g * 2.2 * 1.38e-16 * 1e4 / hold) ** (1 / (1.5 - HOLD_POWER)), pushEnd = (push / (4 * Math.PI * hold * PC_CM ** 2)) ** (1 / (2 - HOLD_POWER));
   const at = (x: number) => {
     const warm = Math.min((r0 ** 1.25 + a * x) ** 0.8, Math.max(r0, warmEnd));
     const pushed = Math.min(Math.cbrt(3 * push * (x * sec) ** 2 / (2 * Math.PI * CLOUD_COLUMN * GRAM_CM2)) / PC_CM, pushEnd);

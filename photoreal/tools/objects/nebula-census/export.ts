@@ -1,6 +1,6 @@
 /**
  * A galaxy for render.cpp: npx vite-node tools/objects/nebula-census/export.ts OUT.bin m33 1
- * Float32: the gas field (gas.h, world in kpc), then counts, a polar map of the disc, and lists of regions, clouds, stars, shells and planetary nebulae in pc.
+ * Float32: the gas field (gas.h, world in kpc), then counts, a polar map of the disc, and lists of regions, clouds, stars, shells and planetary nebulae in pc, luminosities in 1e36 erg/s.
  */
 import { writeFileSync } from 'node:fs';
 import { gamerLut, GAMER_DEFAULTS, GAMER_LACUNARITY, GAMER_OFFSETS, GAMER_ROTATIONS } from '../../../src/photometric/physics/dust/gamer';
@@ -33,19 +33,19 @@ const regions: number[] = [], stars: number[] = [], clouds: number[] = [], shell
 for (const r of c.regions) {
   const x = c.complexes[r.complex]!, U = Math.max(-4, Math.min(-1.5, ionParameter(r.held, r.radiusPc, r.n))), oh = Math.max(7.5, x.logZ + 8.69);
   const l = nebularLines({ q: r.held, log10U: U, oh, ageYr: Math.max(1e6, r.ageMyr * 1e6), neCm3: Math.max(r.n, 1) }) as Record<string, number>, ha = l['Ha']!, get = (re: RegExp) => Object.entries(l).filter(([n]) => re.test(n)).reduce((a, [, v]) => a + v, 0) / ha;
-  regions.push(...r.at.map(v => v * pc), r.radiusPc, r.held * unit, r.ageMyr, get(/^O(3|III)/i), get(/^N(2|II)/i), get(/^S(2|II)/i), o3Edge(starKelvin(r.star), U), ...[0, 1, 2].map(a => (x.at[a]! - x.moved[a]!) * pc), x.cloudPc, x.cloudN, x.slot % 65536);
+  regions.push(...r.at.map(v => v * pc), r.radiusPc, r.held * unit / 1e36, r.ageMyr, get(/^O(3|III)/i), get(/^N(2|II)/i), get(/^S(2|II)/i), o3Edge(starKelvin(r.star), U), ...x.at.map(v => v * pc), x.cloudPc, x.cloudN, x.slot % 65536);
   for (const m of r.members) eachHeavyStar(s0, x, m.k, m.msun, (mass, j) => {
     if (starLife(mass) < m.ageMyr || mass < 9) return;
     const [a, b, e, f] = memberRandom(s0, x, m.k, 8 + j), g = Math.sqrt(-2 * Math.log(a)), h = Math.sqrt(-2 * Math.log(e));
     stars.push(m.at[0] * pc + g * Math.cos(6.2832 * b), m.at[1] * pc + g * Math.sin(6.2832 * b), m.at[2] * pc + h * Math.cos(6.2832 * f), 1200 * (Math.min(mass, 120) / 15) ** 1.6, starKelvin(mass));
   });
 }
-for (const x of c.clouds) { const q = c.complexes[x.complex]!; if (x.msun > 1e4) clouds.push(...[0, 1, 2].map(a => (q.at[a]! - q.moved[a]!) * pc), x.radiusPc, q.cloudN); }
+for (const x of c.clouds) { const q = c.complexes[x.complex]!; if (x.msun > 1e4) clouds.push(...q.at.map(v => v * pc), x.radiusPc, q.cloudN); }
 for (const x of c.complexes) { const w = associationLight(x.ageMyr); if (w > 0.01 && x.msun > 200) young.push(...x.at.map(v => v * pc), 8 + 2 * x.ageMyr, x.msun * w * 25, x.ageMyr); }
-for (const s of remnants(ctx, gas, dust, c, discMean(ctx, gas)).shells) shells.push(...s.centre.map(v => v * pc), s.kind, s.radiusPc, s.ha, s.o3, s.n, s.key % 65536);
+for (const s of remnants(ctx, gas, dust, c, discMean(ctx, gas)).shells) shells.push(...s.centre.map(v => v * pc), s.kind, s.radiusPc, s.ha / 1e36, s.o3 / 1e36, s.n, s.key % 65536);
 const pn = planetaryNebulae(ctx);
-for (let i = 0; i < pn.count; i++) { const o = i * PN_FLOATS, d = pn.data; pns.push(d[o]! * pc, d[o + 1]! * pc, d[o + 2]! * pc, d[o + 3]!, d[o + 5]!, d[o + 4]!, d[o + 6]!); }
-const head = [nr, np, rMax, regions.length / 16, stars.length / 5, clouds.length / 5, shells.length / 9, pns.length / 7, young.length / 6, rd * 1000, stellarMass, bulgeFraction, c.leaked * absorbed(), 0, 0, 0];
+for (let i = 0; i < pn.count; i++) { const o = i * PN_FLOATS, d = pn.data; pns.push(d[o]! * pc, d[o + 1]! * pc, d[o + 2]! * pc, d[o + 3]!, d[o + 5]! / 1e36, d[o + 4]! / 1e36, d[o + 6]! / 1e36); }
+const head = [nr, np, rMax, regions.length / 16, stars.length / 5, clouds.length / 5, shells.length / 9, pns.length / 7, young.length / 6, rd * 1000, stellarMass, bulgeFraction, c.leaked * absorbed() / 1e36, 0, 0, 0];
 function absorbed() { return c.q * unit; }
 writeFileSync(file!, Float32Array.from([...u.slice(0, 32), ...GAMER_ROTATIONS.flat(), ...GAMER_LACUNARITY, ...GAMER_OFFSETS.flat(), ...lut, ...head].concat(map, regions, stars, clouds, shells, pns, young)));
 console.log(name, head.map(x => Number(x.toPrecision(4))).join(' '));
