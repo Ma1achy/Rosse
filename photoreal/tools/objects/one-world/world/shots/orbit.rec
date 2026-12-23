@@ -1,0 +1,11 @@
+# and from 400 km
+use=coast.rec
+x=-250000
+y=-900000
+alt=400000
+abs=1
+az=17
+pitch=-27
+fov=55
+ax=0
+ay=-60000

@@ -1,0 +1,6 @@
+# the night side by moonlight, from 400 km
+use=orbit.rec
+sun=-27
+saz=285
+moon=48:150:2.4e-6
+glow=1.6e-4

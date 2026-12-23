@@ -1,0 +1,10 @@
+# the same coast from 10 km, the same evening
+use=coast.rec
+x=16000
+y=-70000
+alt=10000
+az=347
+pitch=-11
+fov=60
+ax=8000
+ay=-40000

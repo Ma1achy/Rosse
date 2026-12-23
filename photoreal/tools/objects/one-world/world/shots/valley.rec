@@ -1,0 +1,21 @@
+# a mountain valley with fog at dawn: the same world 60 km inland
+use=home.rec
+pages=$W/valley
+air=$W/dawn.air
+fx=12500
+fy=30000
+gx=12700
+gy=27000
+sun=9
+saz=108
+x=14300
+y=22800
+alt=1650
+abs=1
+az=346
+pitch=-6
+fov=58
+ax=12500
+ay=29000
+fog=230
+fogk=0.026   # visibility 150 m: 0.2 to 0.4 g of water a cubic metre in measured valley fog, thinned for its edges

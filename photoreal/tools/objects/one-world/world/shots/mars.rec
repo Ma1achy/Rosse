@@ -1,0 +1,12 @@
+# a Mars-like world, sunset from the rim of its great rift
+land=mars
+sea=0
+seed=4
+R=3.3895e6
+air=$W/mars.air
+grains=$W/grains.f32
+pages=$W/mars
+stone=0.35
+stones=0.09
+lon=-72.87
+lat=-1.91

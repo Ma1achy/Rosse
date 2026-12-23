@@ -8,7 +8,7 @@ import { type V3, unit } from '../../planet-surfaces/core.ts';
 import { WORLDS, type Kind, type World } from '../../planet-surfaces/worlds.ts';
 export type Rec = Record<string, string>;
 export function readRec(file: string, o: Rec = {}): Rec {
-  for (const l of readFileSync(file, 'utf8').split('\n')) { const q = l.split('#')[0]!.trim(), i = q.indexOf('='); if (i < 0) continue; const k = q.slice(0, i).trim(), v = q.slice(i + 1).trim(); if (k === 'use') readRec(resolve(dirname(file), v), o); else o[k] = v; }
+  for (const l of readFileSync(file, 'utf8').split('\n')) { const q = l.split('#')[0]!.trim(), i = q.indexOf('='); if (i < 0) continue; const k = q.slice(0, i).trim(), v = q.slice(i + 1).trim(); if (k === 'use') readRec(resolve(dirname(file), v), o); else o[k] = v.replace('$W', process.env.W ?? 'work'); }
   return o;
 }
 export const num = (r: Rec, k: string, d = NaN): number => { const v = r[k] === undefined ? d : +r[k]!; if (Number.isNaN(v)) throw new Error(`record lacks ${k}`); return v; };
