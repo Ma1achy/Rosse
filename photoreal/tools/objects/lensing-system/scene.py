@@ -106,13 +106,15 @@ def sample(v, x, y, z, fp, o):
         r2 = x * x + y * y + z * z
         if r2 < 1:
             r = math.sqrt(r2)
-            n = fbm(x, y, z, 2.6, fp, s, 6)
-            d = max(1 - r + 0.9 * n - 0.32, 0.0)
-            shell = math.exp(-((r - 0.62 - 0.5 * n) / 0.13) ** 2)
-            edge = min((1 - r) * 4, 1.0)
-            o[2] = edge * (0.35 * d + 0.85 * shell * max(0.6 + n, 0.0))
-            o[1] = edge * 0.12 * d
-            o[3] = edge * 5.0 * d * max(0.35 + 1.5 * n, 0.0)
+            wx = 0.35 * fbm(x, y, z, 1.7, fp, s + 40, 2); wy = 0.35 * fbm(x, y, z, 1.7, fp, s + 50, 2)
+            n = fbm(x + wx, y + wy, z, 2.3, fp, s, 6)
+            e = fbm(x + wy, y - wx, z + wx, 4.1, fp, s + 9, 6)
+            edge = min((1 - r) * 3, 1.0)
+            fil = math.exp(-(e / 0.05) ** 2)            # thin sheets where the noise passes zero
+            d = max(0.75 - r + 1.3 * n, 0.0)
+            o[2] = edge * d * (0.25 + 2.6 * fil)
+            o[1] = edge * 0.35 * d * d * max(0.3 - n, 0.0) * 3
+            o[3] = edge * 9.0 * max(n - 0.10, 0.0) * (0.4 + 1.5 * max(0.5 + e, 0.0))
 
 
 @njit(**FM)
@@ -231,7 +233,7 @@ def disc_local(D, TT, r, nz, ph, lam, Ecam):
     if D[9] > 0:
         # turbulence sheared by the orbit: keyed to the gas's own azimuth
         p2 = ph - Om * D[10]
-        n = fbm(math.log(r) * 9, 3.2 * math.cos(p2), 3.2 * math.sin(p2), 1.6, 0.0, 5, 4) + 0.35 * math.sin(p2 * 2 + 5 * math.log(r))
+        n = fbm(math.log(r) * 14, 3.6 * math.cos(p2), 3.6 * math.sin(p2) + 4 * q * D[5], 1.7, 0.0, 5, 5) + 0.35 * math.sin(p2 * 2 + 5 * math.log(r))
         tau0 *= math.exp(D[9] * 2.0 * n)
     al = tau0 / (2.5066 * H) * math.exp(-0.5 * q * q)
     x = (r - TT[0, 0]) / (TT[1, 0] - TT[0, 0]); i = min(max(int(x), 0), TT.shape[0] - 2)
@@ -492,6 +494,23 @@ def render(eye, B, p, w, h, ss, L, T, vols, sph, D, TT, Ecam, bend, opt, level, 
                 for b in range(3): out[y, x, b] += I[b] / (ss * ss)
         cnts[y] = cnt
     return out, cnts
+
+
+@njit(parallel=True, cache=True)
+def transmittance(eye, B, p, w, h, L, T, vols, opt, pts, q):
+    """Dust along the bent path at given picture positions: point stars go through the same gas."""
+    out = np.ones((pts.shape[0], 3)); W = weights(1.0)
+    for i in prange(pts.shape[0]):
+        V = np.empty((4 * L.shape[0] + 8, 10)); KN = np.empty((3000, 13)); I = np.zeros(3); Tr = np.ones(3); cnt = np.zeros(3)
+        n, st, _, _, _ = P.trace(eye, pixel_dir(B, p, w, h, pts[i, 0], pts[i, 1]), L, T, V, KN, opt)
+        dist = 0.0
+        for k in range(n):
+            if V[k, 6] != 0: continue
+            a = V[k, :3].copy(); ln = 1e30
+            if k + 1 < n: c = V[k + 1, :3] - a; ln = math.sqrt(c[0] ** 2 + c[1] ** 2 + c[2] ** 2)
+            march(a, V[k, 3:6].copy(), ln, vols, W, dist, p, I, Tr, cnt, q); dist += ln
+        out[i] = Tr
+    return out
 
 
 def cam_energy(eye, L):

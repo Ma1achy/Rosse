@@ -172,6 +172,7 @@ def trace(x, d, L, T, V, KN, opt):
                 if s < best: best = s; bi = i; typ = 3
         if bi < 0: break
         V[n, :3] = x; V[n, 3:6] = d; V[n, 6] = 0; n += 1
+        x, d = pull(x, d, best, L, done, bi)
         if typ == 1:
             k, s, S, b = bend_rule(L[bi, 3], L[bi, 5:8], L[bi, :3], x, d)
             x = x + d * s; d = nrm(d + k); done[bi] = 1
@@ -225,6 +226,23 @@ def trace(x, d, L, T, V, KN, opt):
     if status == 0:
         V[n, :3] = x; V[n, 3:6] = d; V[n, 6] = 0; n += 1
     return n, status, steps, E, nk
+
+
+@njit(**FM)
+def pull(x, d, s, L, done, bi):
+    """Holes still to come already pull on this leg of length s. Moving the start by their first-order
+    curves (minus the straight run) keeps every later rule exact to first order in all masses."""
+    ex = np.zeros(3); ed = np.zeros(3); any_ = False
+    for k in range(L.shape[0]):
+        if L[k, 8] != 0 or done[k] == 1 or k == bi: continue
+        if L[k, 15] >= 0 and L[k, 15] == L[bi, 15]: continue
+        y, e = curve_to(L[k, 3], L[k, :3], x, d, s)
+        f = e[0] * d[0] + e[1] * d[1] + e[2] * d[2]
+        for i in range(3): ex[i] += y[i] - x[i] - d[i] * s; ed[i] += e[i] / f - d[i]
+        any_ = True
+    if not any_: return x, d
+    # same end point and slope after the straight run that follows
+    return x + ex - ed * s, nrm(d + ed)
 
 
 @njit(**FM)

@@ -52,8 +52,8 @@ class Cluster:
                 t = M.dpie(m * M.MSUN_MPC * k, 1e-4 * k, cut / 1e3 * k, 7)
             s.L.extended((x * k, y * k, s.D), t, qq, (math.cos(ang), math.sin(ang), 0), plane=1)
             if stars:
-                re = (0.030 if i == 0 else 0.022) if i < (2 if second else 1) else 0.0032 * (sg / 200) ** 1.6
-                s.light.append((x * k, y * k, re * k, qq, ang, (0.9 if i < 2 else 1.5), 3900 + 500 * rng.random()))
+                re = (0.030 if i == 0 else 0.022) if i < (2 if second else 1) else 0.0042 * (sg / 200) ** 1.6
+                s.light.append((x * k, y * k, re * k, qq, ang, (0.9 if i < 2 else 2.6), 3900 + 500 * rng.random()))
         s.light = np.array(s.light) if s.light else np.zeros((0, 7))
     def arrays(s): return s.L.arrays()
 
@@ -90,7 +90,7 @@ def src(x, y, D, lay, seed, dens, out):
 
 
 @njit(parallel=True, cache=True)
-def render(L, T, light, Dl, chis, cx, cy, pix, w, h, ss, bend, seed, dens, lum):
+def render(L, T, light, Dl, chis, cx, cy, pix, w, h, ss, bend, seed, dens, lum, extra):
     """cx, cy: centre in arcsec; pix in arcsec."""
     im = np.zeros((h, w, 3))
     opt = P.FAST
@@ -123,12 +123,20 @@ def render(L, T, light, Dl, chis, cx, cy, pix, w, h, ss, bend, seed, dens, lum):
                     t = (z - V[leg, 2]) / V[leg, 5]
                     src(V[leg, 0] + V[leg, 3] * t, V[leg, 1] + V[leg, 4] * t, z, lay, seed, dens, o)
                     for b in range(3): im[j, i, b] += o[b] / (ss * ss)
+                    for g in range(extra.shape[0]):         # named sources: x", y", layer, r_e", T, brightness, axis ratio
+                        q = extra[g]
+                        if int(q[2]) != lay: continue
+                        dx = ((V[leg, 0] + V[leg, 3] * t) / z / ARCSEC - q[0]) / q[3]; dy = ((V[leg, 1] + V[leg, 4] * t) / z / ARCSEC - q[1]) / (q[3] * q[6])
+                        r = math.sqrt(dx * dx + dy * dy)
+                        if r < 6:
+                            f = q[5] * math.exp(-1.4 * r) * (1 + 3 * math.exp(-6 * r)) * math.exp(1.8 * fbm(dx, dy, 3.3, 1.3, 0.0, seed, 4)) / (ss * ss)
+                            for b in range(3): im[j, i, b] += f * (planck(q[4], b) / planck(q[4], 1)) ** 0.8
     return im
 
 
 ZS = (0.75, 1.1, 1.6, 2.2, 3.2, 5.0)
 
 
-def picture(cl, fov=100.0, w=1200, h=900, centre=(0, 0), bend=True, ss=2, seed=11, dens=0.55, lum=1.0):
+def picture(cl, fov=100.0, w=1200, h=900, centre=(0, 0), bend=True, ss=2, seed=11, dens=0.34, lum=1.0, extra=None):
     L, T = cl.arrays()
-    return render(L, T, cl.light, cl.D, np.array([chi(z) for z in ZS]), centre[0], centre[1], fov / w, w, h, ss, bend, seed, dens, lum)
+    return render(L, T, cl.light, cl.D, np.array([chi(z) for z in ZS]), centre[0], centre[1], fov / w, w, h, ss, bend, seed, dens, lum, np.zeros((0, 7)) if extra is None else np.array(extra, float))
