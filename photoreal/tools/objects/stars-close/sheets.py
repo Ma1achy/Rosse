@@ -114,9 +114,9 @@ def eclipse(out, name):
     cam = Camera([0, -40, 3], fov=0.20, width=1400); v = View(s, cam, T)
     k = v.k_corona(n=48); r = np.linalg.norm(cam.eye) * np.arccos(np.clip(np.sum(cam.d * unit(-cam.eye), -1), -1, 1))
     x = np.where(v.on, 0, k + co.f_corona(r)); ha = np.where(v.on, 0, v.h_alpha()) * 0.02
-    flat = x * np.maximum(r, 1)**2.3; w = np.percentile(flat[~v.on], 96)
+    flat = x * np.maximum(r, 1)**2.3; flat = np.maximum(flat - 0.75 * np.percentile(flat[~v.on], 2), 0); w = np.percentile(flat[~v.on], 99.7); flat = w * (flat / w)**0.6
     rgb = flat[..., None] / w * np.array([1.0, 0.99, 0.97]) + (ha / 0.12)[..., None] * np.array([1.0, 0.22, 0.30]) * 8
-    save(f'{out}/{name}.jpg', develop(rgb, 1.0), f'eclipsed Sun, spot {"maximum" if name.endswith("maximum") else "minimum"}: scattered white light x r^2.3, H-alpha limb in red')
+    save(f'{out}/{name}.jpg', develop(rgb, 1.0), f'eclipsed Sun, spot {"maximum" if name.endswith("maximum") else "minimum"}: scattered white light x r^2.3, compressed; H-alpha limb in red')
 
 
 def approach(out, name):
@@ -143,9 +143,11 @@ def approach(out, name):
 
 
 def loops(out, name):
-    s = sun(); T = maximum(s); n, ax, al, q = region(s, T)
-    b = name.split('-')[-1]; side = 'limb' in name
-    eye = unit(n * 0.42 + al) * 2.2 if side else n * 1.1 + (n * 1.3 + al * 0.6)
+    s = sun(); T = maximum(s); b = name.split('-')[-1]
+    ps = sorted(s.at(T)['pairs'], key=lambda p: -p.area)
+    k = next((i for i, p in enumerate(ps) if rand(s.seed, 61, p.uid) >= 0.45), 0) if b == 'halpha' else 0      # one that carries a prominence
+    n, ax, al, q = region(s, T, k); side = 'limb' in name
+    eye = unit(n * 0.42 + (ax if b == 'halpha' else al)) * 2.2 if side else n * 1.1 + (n * 1.3 + al * 0.6)
     v = View(s, Camera(eye, n * (1.06 if side else 1.03), fov=0.26 if side else 0.30, width=1100, up=n), T)
     if b == 'halpha': x = v.h_alpha(); save(f'{out}/{name}.jpg', tint(x, 0.5, 'ha'), 'H-alpha at the limb: spicules and a hanging prominence'); return
     x = v.loops(b, n=110) + v.hot(b); save(f'{out}/{name}.jpg', tint(x, np.percentile(x, 99.6), b, 2.8), f'magnetic loops over an active region, {b} band')

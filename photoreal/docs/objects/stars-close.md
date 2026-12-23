@@ -33,7 +33,7 @@ A population is a hot part plus a cool part, so no single star fits it away from
 
 **Point to disc.** Below 1 pixel diameter all light stays in the point; between 1 and 3 pixels it moves over with a smoothstep; above 3 pixels all is disc. The disc in this range is smooth limb darkening times edge coverage. Measured error of the total with 16 sub-rays and no correction: under 1.4 % (DERIVED, sheet `curves`). On the GPU use closed-form edge coverage or divide by the drawn sum. Detail (granules, spots) fades in by its own size against the pixel, each about a zero mean, so it carries no light with it.
 
-**Closest approach today** is limited by `nearClip`, floored at 1.5e-4 scene units (`src/photometric/renderer.ts:1473`), which is of order half a parsec. Positions are 32-bit kiloparsec-scale floats with one origin residue (`splat-types.wgsl:106`). A solar radius is 2.3e-11 kpc. Nothing here can be drawn without the nested frames.
+**Closest approach today** is limited by `nearClip`, floored at 1.5e-4 scene units (`src/photometric/renderer.ts:1473`), which is 0.7 parsec in the Milky Way (4.7 kpc a unit). Positions are 32-bit kiloparsec-scale floats with one origin residue (`splat-types.wgsl:106`). A solar radius is 2.3e-11 kpc. Nothing here can be drawn without the nested frames.
 
 ## 2. Surface rules
 
@@ -59,10 +59,10 @@ A population is a hot part plus a cool part, so no single star fits it away from
 | Cycle length | 11 yr x sqrt(P/25.4 d) | OURS. Published laws disagree; do not trust it |
 | Gravity darkening | flux = g_eff (tan V / tan theta)^2 | Espinosa Lara & Rieutord 2011, equations PRIOR, checked: Achernar T ratio 0.742 against 0.740 measured (Domiciano de Souza et al. 2014, SECONDHAND) |
 
-**Atmospheres** (`atmosphere.py`). Hydrostatic, local equilibrium, our own opacities: H-minus (John 1988, PRIOR), hydrogen and ionised helium, scattering, smooth curves for metal lines, TiO, water, methane, sodium, potassium, hydrogen pairs and a silicate cloud. A star takes about 15 ms (measured, one CPU core, NumPy).
+**Atmospheres** (`atmosphere.py`). Hydrostatic, local equilibrium, our own opacities: H-minus (John 1988, PRIOR), hydrogen and ionised helium, scattering, smooth curves for metal lines, TiO, water, methane, sodium, potassium, hydrogen pairs and a silicate cloud. A star takes about 60 ms (measured, one CPU core, NumPy).
 - Solar limb darkening against the Neckel 2005 fit (SECONDHAND): within 0.045 from 0.5 to 1.0 micron and 0.065 at 0.45, always too dark at the edge.
 - Before scaling, the integrated flux misses sigma T^4 by 3-4 % for hot stars, 13 % for the Sun and 21-27 % for cool ones. It is then scaled to be exact, so shape errors remain, not total light.
-- Optical AB colours of 2900, 5772 and 9800 K dwarfs come out within 0.35 mag. L dwarfs are red and T dwarfs blue in J - K, as observed.
+- B - V of 2900, 5772 and 9800 K dwarfs comes out within 0.35 mag of known types (PRIOR); V - I within 0.2 for the hotter two but about 0.9 mag too blue at 2900 K. L dwarfs are red and T dwarfs blue in J - K, as observed.
 - Molecular curves are ours, tuned to those colours. **They are the first thing to replace** with published spectra.
 
 Quadratic limb-darkening terms u1/u2 (DERIVED):
@@ -75,7 +75,7 @@ Quadratic limb-darkening terms u1/u2 (DERIVED):
 | 9800, 4 | .33/.31 | .27/.23 | .17/.15 | .07/.05 |
 | 40,000, 4 | .10/.11 | .08/.08 | .05/.05 | .02/.01 |
 
-**Energy.** Mean sigma T^4 over the surface is L at all times. Light blocked by spots is given to the quiet surface, in closed form from the spot areas. A pattern with zero mean in total flux is not zero-mean in one band, because band light curves upward with temperature; a second-order term takes that out. Without it a supergiant's V light was wrong by several per cent; with it 1.3 % in V and 0.3 % in K (DERIVED).
+**Energy.** Mean sigma T^4 over the surface is L at all times. Light blocked by spots is given to the quiet surface, in closed form from the spot areas. A pattern with zero mean in total flux is not zero-mean in one band, because band light curves upward with temperature; a second-order term takes that out. For a supergiant it is a 4.7 % correction in V and none in K; what remains is 1.3 % in V and 0.3 % in K (DERIVED).
 
 ## 3. Magnetic field
 
@@ -111,7 +111,7 @@ Quadratic limb-darkening terms u1/u2 (DERIVED):
 | Radio | millimetre: about 6500-7500 K disc, bright limb | 7700 K at 115 GHz SECONDHAND. Metre waves exceed 1e6 K, ABSTRACT: **not drawn** |
 | Gamma rays | quiet disc and flares: a faint point source is enough | halo 6.8e-7 /cm2/s above 100 MeV within 20 degrees (1104.2093, ABSTRACT) |
 
-Loops are drawn with four times the light of the diffuse corona or more, so the active regions carry the X-ray picture, as on the Sun. Absolute X-ray surface brightness is **not** tied to Lx yet: the shapes and temperatures follow it, the integral does not.
+Absolute X-ray surface brightness is **not** tied to Lx yet: the shapes and temperatures follow it, the integral does not.
 
 ## 5. Kinds
 

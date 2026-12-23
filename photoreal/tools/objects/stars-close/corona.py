@@ -126,7 +126,8 @@ def loops(star, o, d, t_hit, t_days, band, n=120, detail=True, footprint=0.0):
                 patch = value_noise(np.stack([la * 0.16, lb * 0.12, 0 * la + 0.5], -1), star.seed + pair.uid + 5)      # uneven arcades
                 fill = fill * np.exp(1.6 * patch)
                 # Strands are heated in bursts and cool through the bands, so one flux surface holds many temperatures.
-                temp = temp * heat**0.9; ne = ne * heat**(4 / 7)
+                cool = np.exp(1.5 * value_noise(q * 0.9 + np.array([31.7, 31.7, t_days % 4096 / 0.4]), star.seed + pair.uid + 7) - 0.45)**blur
+                temp = temp * cool; ne = ne * heat**(4 / 7)
             hp = 5.0e9 * (temp / 1e6) * (GSUN / 10**star.logg) / star.rcm         # pressure falls with height
             ne = ne * np.exp(-0.5 * np.maximum(r - 1, 0) / hp)
             g = response(band, temp)
@@ -154,7 +155,7 @@ def spicules(star, o, d, t_hit, t_days, pixel, view_up=np.array([0, 0, 1.0])):
     b = np.sum(o * d, -1); perp = o - b[..., None] * d; h = np.linalg.norm(perp, axis=-1)
     hp = 1.8e7 * (star.teff / TSUN) * (GSUN / 10**star.logg) / star.rcm        # low-atmosphere scale height
     top = 38 * hp                                                            # solar: about 6-7 Mm
-    side = unit(np.cross(d, view_up)); up = np.cross(side, d)
+    axis = unit(-np.asarray(o, float)); side = unit(np.cross(axis, view_up)); up = np.cross(side, axis)     # one frame for all rays
     ang = np.arctan2(np.sum(perp * up, -1), np.sum(perp * side, -1))
     z = h - 1; out = np.zeros(h.shape); limb = (z > -0.2 * top) & (z < 3 * top) & (b < 0)            # closest approach ahead of the eye
     if not np.any(limb): return out
@@ -201,13 +202,16 @@ def prominences(star, o, d, t_hit, t_days, footprint=0.0):
         ok = (t > 0) & (t < t_hit + 1e-6) & (np.abs(x) < length / 2) & (z > 0) & (z < height * 1.3) & (np.sum(p * mid, -1) > 0)
         if not np.any(ok): continue
         xx, zz = x[ok] / height, z[ok] / height
-        arch = 0.55 + 0.45 * np.cos(2 * np.pi * xx * 1.1 + sd) if length > 3 * height else 1.0
-        q = np.stack([xx * 11, zz * 2.6, np.full(xx.shape, sd * 1.7)], -1)
-        th = 0.5 + 0.9 * fbm(q, sd + 5, 4) + 0.5 * fbm(q * np.array([1, 3, 1]), sd + 6, 3)
-        prof = smoothstep(1.05, 0.5, zz + 0.25 * fbm(q * 0.3, sd + 8, 2)) * smoothstep(0.5, 0.36, np.abs(x[ok]) / length)
-        prof = prof * np.maximum(smoothstep(0.1, 0.5, zz), arch * smoothstep(0.6, 0.9, arch))
+        u = 2 * x[ok] / length                                                    # -1 to 1 along the sheet
+        one = lambda f, sa: value_noise(np.stack([xx * f + 0.31 * sd, 0 * xx + 0.5, 0 * xx + 0.5], -1), sa)
+        top = np.sqrt(np.maximum(1 - u * u, 0)) * (0.62 + 0.45 * one(1.3, sd + 8) + 0.22 * one(5.0, sd + 9))
+        foot = 0.55 * np.abs(np.sin(np.pi * (xx * 0.9 + 0.35 * one(0.8, sd + 10) + 0.37)))    # open arches between the legs
+        q = np.stack([xx * 15 + 1.5 * np.sin(2.2 * zz + sd), zz * 1.7, np.full(xx.shape, 0.5)], -1)
+        th = np.exp(1.7 * fbm(q, sd + 5, 4) + 0.9 * value_noise(q * np.array([0.25, 1.2, 1]), sd + 6) - 0.55)
+        prof = smoothstep(1.0, 0.45, zz / np.maximum(top, 1e-3)) * smoothstep(-0.25, 0.10, zz - foot * smoothstep(1.0, 0.6, np.abs(u)))
+        prof = prof * smoothstep(1.0, 0.75, np.abs(u))
         lean = np.minimum(1 / np.maximum(np.abs(den[ok]), 0.12), 8)
-        tau[ok] += 1.6 * np.maximum(th, 0) * prof * lean**0.7
+        tau[ok] += 1.1 * th * prof * lean**0.7
     return tau
 
 
