@@ -1,6 +1,6 @@
 // Reference pictures of plants: paths of light through real leaf shapes. living-draw SCENE VIEW OUT. The view is lines of "key numbers".
 #![allow(non_snake_case)]
-mod bvh; mod calm; mod m; mod scene; mod sky;
+mod bvh; mod calm; mod m; mod scene; mod sea; mod sky;
 use m::*; use scene::*; use sky::Sky; use std::collections::HashMap; use std::sync::{atomic::{AtomicUsize, Ordering}, Mutex};
 struct Lit { n: V, refl: V, tran: V, rough: f32, f0: f32 }
 fn ggx(nh: f32, a: f32) -> f32 { let a2 = a * a; let q = nh * nh * (a2 - 1.0) + 1.0; a2 / (3.14159265 * q * q) }
@@ -66,7 +66,7 @@ impl Job<'_> {
 fn main() {
     let a: Vec<String> = std::env::args().collect(); let mut k: HashMap<String, Vec<f32>> = HashMap::new(); for l in std::fs::read_to_string(&a[2]).unwrap().lines() { let mut p = l.split_whitespace(); if let Some(n) = p.next() { k.insert(n.into(), p.filter_map(|x| x.parse().ok()).collect()); } }
     let g = |n: &str, d: &[f32]| k.get(n).cloned().unwrap_or(d.to_vec()); let one = |n: &str, d: f32| g(n, &[d])[0]; let vv = |x: Vec<f32>| V(x[0], x[1], x[2]);
-    let t0 = std::time::Instant::now(); let sc = Scene::read(&a[1]); let t1 = t0.elapsed().as_secs_f32();
+    let t0 = std::time::Instant::now(); let sc = Scene::read(&a[1]); let t1 = t0.elapsed().as_secs_f32(); if k.contains_key("sea") { return sea::draw(&sc, &k, &a[3], t1); }
     let (az, el) = { let s = g("sun", &[200.0, 40.0]); (s[0].to_radians(), s[1].to_radians()) }; let mut sky = Sky::new(V(az.cos() * el.cos(), az.sin() * el.cos(), el.sin()), vv(g("star", &[20.0, 19.6, 18.4])), one("thick", 1.0), one("haze", 0.12), one("cloud", 0.22)); sky.airlit = one("airlit", 1.0); sky.wind = one("cloudseed", 0.0);
     let (w, h) = { let s = g("size", &[1600.0, 1000.0]); (s[0] as usize, s[1] as usize) }; let eye = vv(g("eye", &[0.0, -10.0, 2.0])); let f = (vv(g("look", &[0.0, 0.0, 2.0])) - eye).unit(); let r = f.cross(V(0.0, 0.0, 1.0)).unit(); let c = Cam { eye, f, r, u: r.cross(f), tan: (one("fov", 60.0).to_radians() * 0.5).tan(), lens: one("lens", 0.0), focus: one("focus", 10.0) };
     let spp = one("spp", 16.0) as usize; let job = Job { sc: &sc, sky: &sky, sunr: one("sunr", 0.00465), bounces: one("bounces", 8.0) as usize, clampv: one("clamp", 5.0), engine: one("engine", 0.0) > 0.0, env: Env { snow: one("snow", 0.0), band: one("band", 0.0) as u32, time: one("time", 0.0) }, mist: { let m = g("mist", &[0.0]); m.iter().sum::<f32>() / m.len() as f32 }, dim: { let m = g("mist", &[0.0]); if m.len() > 2 { V(m[0], m[1], m[2]) } else { V::all(m[0]) } }, glow: { let m = g("mist", &[0.0]); let a = g("scatter", &m); if a.len() > 2 { V(a[0], a[1], a[2]) } else { V::all(a[0]) } }, mistg: one("mistg", 0.72) }; let seed = one("seed", 1.0) as u64;

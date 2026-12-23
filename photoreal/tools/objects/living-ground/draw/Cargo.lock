@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "living-draw"
 version = "0.1.0"
+dependencies = [
+ "planet-water",
+]
+
+[[package]]
+name = "planet-water"
+version = "0.1.0"

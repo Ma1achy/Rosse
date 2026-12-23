@@ -3,6 +3,7 @@ name = "living-draw"
 version = "0.1.0"
 edition = "2021"
 [dependencies]
+planet-water = { path = "../../planet-water" }
 [profile.release]
 opt-level = 3
 debug = false
