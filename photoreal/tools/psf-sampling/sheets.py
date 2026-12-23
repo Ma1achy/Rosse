@@ -1,7 +1,7 @@
 """sheets.py <out dir> <view> <spread> <spacing> <frames> [versions]: truth, versions and their difference from truth, every view 1152 px wide (3 x the pixels, not smoothed)."""
 import sys, os, numpy as np, psf as M, scene as S, real as R
 from PIL import Image, ImageDraw, ImageFont
-NAME = dict(A='A  today: rays averaged in 2 x 2 blocks, stepped up, then the whole blur', B='B  each block of pixels aims its own rays by the spread', C='C  every ray spread by the telescope\'s own blur', E='E  core by rays, wings by a blur', F='F  today\'s rays, then only the blur still missing', H='H  every ray with the stars\' small spot, then one shared finishing blur')
+NAME = dict(A='A  today: rays averaged in blocks, stepped up, then the whole blur', B='B  each block of pixels aims its own rays by the spread', C='C  every ray spread by the telescope\'s own blur', E='E  core by rays, wings by a blur', F='F  today\'s rays, then only the blur still missing', H='H  every ray with the stars\' small spot, then one shared finishing blur')
 def tone(T): m = T.mean((0, 1)); k = np.quantile((T / m).mean(-1), .995); return lambda I: np.clip(np.arcsinh(6 * np.maximum(I / m, 0) / k) / np.arcsinh(6), 0, 1) * 255
 def cell(a, s, z=3):
     im = Image.fromarray(np.clip(np.round(a), 0, 255).astype('u1')).resize((a.shape[1] * z, a.shape[0] * z), 0); o = Image.new('RGB', (im.width, im.height + 40), (18, 18, 18)); o.paste(im, (0, 40)); ImageDraw.Draw(o).text((10, 7), s, fill=(235, 235, 235), font=ImageFont.load_default(22)); return o

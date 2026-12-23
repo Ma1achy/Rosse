@@ -1,0 +1,230 @@
+{
+ "colours hst": {
+  "aimed_variance_factor": [
+   1.26821,
+   1.01879,
+   1.14571
+  ],
+  "largest_weight": [
+   3.29803,
+   1.23108,
+   2.4055
+  ],
+  "pixels_under_the_spread": [
+   41.35781,
+   15.77283,
+   10.61162
+  ]
+ },
+ "colours jwst": {
+  "aimed_variance_factor": [
+   1.46141,
+   1.03765,
+   1.38208
+  ],
+  "largest_weight": [
+   4.18383,
+   1.33566,
+   7.53171
+  ],
+  "pixels_under_the_spread": [
+   52.12356,
+   20.95252,
+   10.97704
+  ]
+ },
+ "colours roman": {
+  "aimed_variance_factor": [
+   1.39687,
+   1.03759,
+   1.61162
+  ],
+  "largest_weight": [
+   3.66908,
+   1.35715,
+   3.39438
+  ],
+  "pixels_under_the_spread": [
+   192.96819,
+   100.57398,
+   34.00323
+  ]
+ },
+ "colours sdss": {
+  "aimed_variance_factor": [
+   1.0013,
+   1.00002,
+   1.00394
+  ],
+  "largest_weight": [
+   1.18908,
+   1.01983,
+   1.12773
+  ],
+  "pixels_under_the_spread": [
+   38.34636,
+   40.45254,
+   43.84134
+  ]
+ },
+ "colours ideal": {
+  "aimed_variance_factor": [
+   1.1668,
+   1.0097,
+   1.13474
+  ],
+  "largest_weight": [
+   4.70367,
+   1.20492,
+   1.61535
+  ],
+  "pixels_under_the_spread": [
+   13.7913,
+   8.09519,
+   5.31658
+  ]
+ },
+ "motion: new frame weight 0.0625, shift 0.5": {
+  "bilinear_px2": 3.75,
+  "formula": 3.75
+ },
+ "motion: new frame weight 0.0625, shift 0.2": {
+  "bilinear_px2": 2.4,
+  "formula": 2.4
+ },
+ "motion: new frame weight 0.1, shift 0.5": {
+  "bilinear_px2": 2.25,
+  "formula": 2.25
+ },
+ "motion: new frame weight 0.1, shift 0.2": {
+  "bilinear_px2": 1.44,
+  "formula": 1.44
+ },
+ "motion: new frame weight 0.25, shift 0.5": {
+  "bilinear_px2": 0.75,
+  "formula": 0.75
+ },
+ "motion: new frame weight 0.25, shift 0.2": {
+  "bilinear_px2": 0.48,
+  "formula": 0.48
+ },
+ "spot fwhm3: light misplaced, [blurred twice as today, with the finish B]": {
+  "star_spline": [
+   0.06561,
+   0.00141
+  ],
+  "today_held": [
+   0.18325,
+   0.07428
+  ],
+  "today_first": [
+   0.37577,
+   0.25
+  ]
+ },
+ "spot fwhm2: light misplaced, [blurred twice as today, with the finish B]": {
+  "star_spline": [
+   0.12697,
+   0.0126
+  ],
+  "today_held": [
+   0.31229,
+   0.1691
+  ],
+  "today_first": [
+   0.54123,
+   0.48507
+  ]
+ },
+ "spot fwhm1: light misplaced, [blurred twice as today, with the finish B]": {
+  "star_spline": [
+   0.29043,
+   0.08304
+  ],
+  "today_held": [
+   0.55018,
+   0.50971
+  ],
+  "today_first": [
+   0.75364,
+   0.74405
+  ]
+ },
+ "spot fwhm05: light misplaced, [blurred twice as today, with the finish B]": {
+  "star_spline": [
+   0.44503,
+   0.33564
+  ],
+  "today_held": [
+   0.69991,
+   0.67989
+  ],
+  "today_first": [
+   0.86084,
+   0.85818
+  ]
+ },
+ "stars behind dust: rms error / mean": {
+  "dimmed_after_the_blur": 0.55553
+ },
+ "stars behind dust: read from rays 2 px apart, 1 frames": {
+  "error": 0.76081
+ },
+ "stars behind dust: read from rays 2 px apart, 16 frames": {
+  "error": 0.67242
+ },
+ "stars behind dust: read from rays 4 px apart, 16 frames": {
+  "error": 0.84831
+ },
+ "page, texel 1 px: rms error": {
+  "blurred_again": 0.00273,
+  "finish_knows_it": 0.00205
+ },
+ "page, texel 2 px: rms error": {
+  "blurred_again": 0.03595,
+  "finish_knows_it": 0.00977
+ },
+ "page, texel 4 px: rms error": {
+  "blurred_again": 0.10774,
+  "finish_knows_it": 0.07321
+ },
+ "page baked with the spread, view 1.5 times closer": {
+  "width_wrong_by": 0.5,
+  "error": 0.09246
+ },
+ "lens: rms error, 4 rays a pixel": {
+  "C": 0.01466,
+  "H": 0.01437,
+  "today": 0.03364,
+  "blur_put_on_the_sky_before_bending": 0.11941
+ },
+ "normalise dust 2 px 1 frames": {
+  "divided": 0.09416,
+  "not_divided": 0.16634,
+  "brightness_divided": 1.0023
+ },
+ "normalise dust 2 px 16 frames": {
+  "divided": 0.0142,
+  "not_divided": 0.01906,
+  "brightness_divided": 1.00021
+ },
+ "normalise edge 2 px 1 frames": {
+  "divided": 0.49879,
+  "not_divided": 0.51554,
+  "brightness_divided": 0.98816
+ },
+ "normalise edge 2 px 16 frames": {
+  "divided": 0.06737,
+  "not_divided": 0.06881,
+  "brightness_divided": 0.99667
+ },
+ "field varying: even light under it": {
+  "smallest": 0.99496,
+  "largest": 1.01454
+ },
+ "field varying: rms error": {
+  "one_kernel_for_the_frame": 0.09082,
+  "each_ray_its_own_kernel": 0.02311,
+  "five_shared_blurs_mixed_by_place": 0.02368
+ }
+}
