@@ -103,7 +103,8 @@ def draw(w=2400, h=1350, ss=2, fov=92., lat=27., sun_lat=11., depth=5.2, pitch=1
     big = lambda A: np.stack([np.asarray(zoom(A[..., c], (h / A.shape[0], w / A.shape[1]), order=1, grid_mode=True, mode='nearest')) for c in range(A.shape[-1])], -1)[:h, :w]
     Lsky = big(xyz(sky)); T3 = big(xyz(Tr) / xyz(np.ones(8))); stars = DV.stars(v) / (DV.SUNLUX / .8**2 / np.pi); full = rays(w, h); el = np.arcsin(np.clip(full @ up, -1, 1)); from optics import xyz_to_rgb
     A = (ring + 0.) * T3 + Lsky; j0 = np.argmin(np.abs(el - .012), 0); haze = np.stack([Lsky[j0[i], i] for i in range(w)]); amb = Lsky[el > .1].mean(0) * 1.2 + Ls.sum(0) * .10; print('ring light', Ls.sum(0), 'sky', amb, 'haze', haze[::w // 5], flush=True)
-    alb = xyz(np.interp(LAM, [.4, .5, .6, .7], [.10, .17, .30, .38])); L = ground(A.astype(np.float32), haze, loc(F), loc(Rt), loc(U), np.tan(np.radians(fov) / 2), eyez, lamps, Ls, amb, alb, S.jitter(ss), ss, R)
+    alb = xyz(np.interp(LAM, [.4, .5, .6, .7], [.15, .25, .41, .50])); L = ground(A.astype(np.float32), haze, loc(F), loc(Rt), loc(U), np.tan(np.radians(fov) / 2), eyez, lamps, Ls, amb, alb, S.jitter(ss), ss, R)
     return L, cov * (el > .02), v
+VIEWS = dict(dusk=(dict(depth=2.4, yaw=36., pitch=11., fov=98.), 11.), night=(dict(depth=21., yaw=-20., pitch=13., fov=98., eyez=30.), 13.))
 if __name__ == '__main__':
-    o, w = sys.argv[1], int(sys.argv[2]); L, cov, v = draw(w=w, h=w * 9 // 16); np.save(o[:-4] + '.npy', L.astype(np.float32)); DV.save(o, DV.picture(L, cov, v, .8, 4.2, scatter=.02)[0])
+    o, w, k = sys.argv[1], int(sys.argv[2]), sys.argv[3]; a, ev = VIEWS[k]; L, cov, v = draw(w=w, h=w * 9 // 16, **a); np.save(f'{o}/{k}.npy', L.astype(np.float32)); DV.save(f'{o}/{k}.png', DV.picture(L, cov, v, .8, ev, scatter=.02)[0])

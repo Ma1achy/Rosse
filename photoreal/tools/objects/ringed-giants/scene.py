@@ -35,7 +35,7 @@ class RingTab:
                 m = np.sqrt(mu * mu + S.thick**2)
                 for face in (0, 1):
                     g = slab.first(t, m0, m, face == 0); M = ms[face, :, :, k]; B = M[i] * (1 - f)[:, None] + M[i + 1] * f[:, None]; r = np.arange(n)[:, None]; L = (B[r, wi] * (1 - wf) + B[r, wi + 1] * wf) * thin[:, None]
-                    A[face, k, :, 0] = np.exp(-t / m); A[face, k, :, 1:4] = big * (g * (1 - S.dust) / 4)[:, None]; A[face, k, :, 4] = g * S.dust / 4; A[face, k, :, 5:8] = xyz(L) * crowd
+                    A[face, k, :, 0] = np.exp(-t / m); A[face, k, :, 1:4] = big * (g * (1 - S.dust) / 4)[:, None]; A[face, k, :, 4] = g * S.dust / 4; X = xyz(L) * crowd; A[face, k, :, 5:8] = .6 * X + .4 * X[:, 1:2] * xyz(np.ones(8))     # shaded, rough bodies repeat their colour less than smooth grains
             c = np.zeros((2, K, n + 1, 8)); np.cumsum(A * S.dr, axis=2, out=c[:, :, 1:]); c0 = np.concatenate([[0], np.cumsum(T0) * S.dr]); wk = np.zeros(n) if S.wake is None else S.wake
             ps = np.concatenate([np.zeros((1, 3)), np.cumsum(big * (-np.expm1(-2 * t))[:, None], 0) * S.dr])
             s.sheets.append((S.r0, S.dr, n, S.thick, c, c0, wk, wd, ps))
@@ -94,7 +94,12 @@ def clumps(r, phi, w, t):
         L = .16 * .58**k                                                            # radial size of this generation
         if L < 1.2 * w: break
         wrap = max(6, int(6.2831853 * 2. / (L * (5.5 + 2 * k)))) ; age = t * .62**k; ps = (phi - age * (om - .35)) / 6.2831853 * wrap
-        s += a * vn2(ps + 13.7 * k, r / L, 71 + k, wrap) * min(1., L / (1.2 * w) - 1.); a *= .86
+        v = vn2(ps + 13.7 * k, r / L, 71 + k, wrap); v = v if k % 3 != 1 else .55 - 1.5 * abs(v); s += a * v * min(1., L / (1.2 * w) - 1.); a *= .86
+    # big pieces still feeding the ring: a knot, a trailing and a leading stream drawn out by shear, and a thin swept lane beside each
+    for k in range(26):
+        ri = 1.5 + 1.15 * _h(k, 1, 5); d = r - ri; h = .006 + .013 * _h(k, 2, 5)**2
+        if abs(d) > 7 * h: continue
+        f = (phi - 6.2831853 * _h(k, 3, 5) + 9.42477796) % 6.2831853 - 3.14159265; W = max(h, .7 * w); fade = min(1., (h / W)); L = .35 + .9 * _h(k, 4, 5); q = d + .5 * h * np.tanh(f / .05) + .028 * h / .01 * f * .3; s += fade * (2.1 * np.exp(-(q / W)**2 - np.abs(f) / L) - 1.5 * np.exp(-((q - 2.4 * W * np.sign(f)) / (1.1 * W))**2 - np.abs(f) / (.6 * L)) + 1.6 * np.exp(-(d / (1.4 * W))**2 - (f * r / (2.2 * W))**2))
     return s
 
 @njit(cache=True, fastmath=True)
@@ -104,7 +109,7 @@ def pbig(ca, cn, power, surge):
 def pdust(ca):
     """Dust by phase angle: strong forward lobe (Henyey-Greenstein sum, OURS)."""
     c = -ca; o = 0.
-    for g, f in ((.93, .22), (.70, .38), (.15, .40)): o += f * (1 - g * g) / (1 + g * g - 2 * g * c)**1.5
+    for g, f in ((.985, .10), (.93, .16), (.70, .36), (.15, .38)): o += f * (1 - g * g) / (1 + g * g - 2 * g * c)**1.5
     return o
 
 @njit(cache=True, fastmath=True)
@@ -134,7 +139,7 @@ def planet_shadow(x, y, z, s, inv, theta, H):
         if f <= 0: continue
         if f >= SHADOW.size - 1: o += w; continue
         i = int(f); f -= i; o += w * (SHADOW[i] * (1 - f) + SHADOW[i + 1] * f)
-    return min(o, 1.)
+    o = min(o, 1.); return o if p <= 1 else 1 - (1 - o) / (p * p)          # far off the star is wider than the globe
 @njit(cache=True, fastmath=True)
 def moon_shadow(x, y, z, s, moons, theta):
     o = 1.
@@ -217,7 +222,7 @@ def ringshine(a_, c0_, c1_, b0_, b1_, w0_, w1_, d_, p0_, p1_, mus, cn, power, su
                     T, p0, p1, p2 = ring_light(sh, mus, cn, power, surge, kind, par, x, y, -a / d, -b / d, -c / d, s, dr, t); w = S * m * abs(c) / d / d2 * r * dr * da / np.pi; E[q, h, 0] += w * p0; E[q, h, 1] += w * p1; E[q, h, 2] += w * p2
     return E
 @njit(parallel=True, cache=True, fastmath=True)
-def planetshine(M, TB, ph, s, inv, gain, nr, na, rin, rout, nl, nh):
+def planetshine(M, TB, ph, s, inv, gain, warm, nr, na, rin, rout, nl, nh):
     """Globe light falling on each face of the ring: [face, radius, longitude, 3] / pi."""
     E = np.zeros((2, nr, na, 3))
     for q in prange(nr * na):
@@ -226,10 +231,10 @@ def planetshine(M, TB, ph, s, inv, gain, nr, na, rin, rout, nl, nh):
             la = -np.pi / 2 + np.pi * (e + .5) / nl; cl = np.cos(la)
             for h in range(nh):
                 lo = 2 * np.pi * (h + .5) / nh; n = np.array([cl * np.cos(lo), cl * np.sin(lo), np.sin(la)]); m0 = n[0] * s[0] + n[1] * s[1] + n[2] * s[2]
-                if m0 < -.05: continue
+                if m0 < -.05 and warm[1] == 0.: continue
                 a, b, c = x - n[0], y - n[1], -n[2] / inv; d2 = a * a + b * b + c * c; d = np.sqrt(d2); m = (a * n[0] + b * n[1] + c * n[2]) / d
                 if m <= 0: continue
-                X, Y, Z, _, _, _ = globe_light(M, TB, ph, 0., 0., 0., n, a / d, b / d, c / d, s, 0., gain); w = m * abs(c) / d / d2 * cl * (np.pi / nl) * (2 * np.pi / nh) / np.pi; k = 0 if n[2] > 0 else 1; E[k, i, j, 0] += w * X; E[k, i, j, 1] += w * Y; E[k, i, j, 2] += w * Z
+                X, Y, Z, _, _, _ = globe_light(M, TB, ph, 0., 0., 0., n, a / d, b / d, c / d, s, 0., gain); X += .8 * warm[0]; Y += .8 * warm[1]; Z += .8 * warm[2]; w = m * abs(c) / d / d2 * cl * (np.pi / nl) * (2 * np.pi / nh) / np.pi; k = 0 if n[2] > 0 else 1; E[k, i, j, 0] += w * X; E[k, i, j, 1] += w * Y; E[k, i, j, 2] += w * Z
     return E
 
 @njit(parallel=True, cache=True, fastmath=True)
@@ -281,7 +286,7 @@ def _render(W, Hh, ss, eye, F, R, U, tanx, s, theta, inv, H, M, TB, ph, relief, 
                         e = grid2(Er[:, :, c], la, lo); al = 0.
                         for g in range(4): al += (fi if g & 1 else 1 - fi) * (fj if g & 2 else 1 - fj) * TB[4, i + (g & 1), j + (g >> 1), 12, NU // 2, c]
                         e *= al * K * gain[c] * (1 - np.exp(-4 * m1)); X += e if c == 0 else 0.; Y += e if c == 1 else 0.; Z += e if c == 2 else 0.
-                    L0 += T * (X + warm[0]); L1 += T * (Y + warm[1]); L2 += T * (Z + warm[2]); T = 0.
+                    hot = (.35 + .65 * m1) * np.exp(1.1 * (1 - p0)); L0 += T * (X + warm[0] * hot); L1 += T * (Y + warm[1] * hot); L2 += T * (Z + warm[2] * hot); T = 0.   # own heat, brighter where cloud is thin
                 elif who >= 0:
                     x, y, z = eye[0] + tp * d[0], eye[1] + tp * d[1], eye[2] + tp * d[2]; mr = moons[who, 3]; n = np.array([(x - moons[who, 0]) / mr, (y - moons[who, 1]) / mr, (z - moons[who, 2]) / mr]); sd = int(moons[who, 4]); hz = moons[who, 5]; g0 = n[0]; g1 = n[1]; g2 = n[2]; alb = 1.
                     if hz == 0.:                                          # bumps and pits
@@ -307,5 +312,5 @@ def render(v, M, TB, system, flat, H, moons=(), relief=1., gain=(1., 1., 1.), wa
     else: Er = np.zeros((2, 2, 3))
     C = M
     while C.shape[0] > 300: C = half(C)
-    Ep = planetshine(C, TB, PHASES, s, inv, g, 28, 72, rin, rout, 24, 48) if shine else np.zeros((2, 2, 2, 3))
+    Ep = planetshine(C, TB, PHASES, s, inv, g, np.asarray(warm, float), 28, 72, rin, rout, 24, 48) if shine else np.zeros((2, 2, 2, 3))
     return _render(v.w, v.h, v.ss, eye, F, R, U, tx, s, v.theta, inv, H, M, TB, PHASES, relief, g, *tab.pack, mus, tab.cn, system.power, system.surge, system.kind, system.par, ma, mal, Er, Ep, rin, rout, pxr, t, np.asarray(warm, float), jitter(v.ss), hide)

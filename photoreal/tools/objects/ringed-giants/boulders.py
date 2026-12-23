@@ -15,11 +15,26 @@ def wakes(x, y, w, strength):
     for k in range(4):
         L = (190., 82., 37., 16.)[k]; f = min(max(L / (1.6 * w) - .6, 0.), 1.); g = (.62, .62, .42, .3)[k] * strength * f
         if f > 0: q += g * vn2(a / L + 7.7 * k, b / (L * 5.5), 90 + k) * 1.7; v += g * g
-    return np.exp(q - .45 * v)
+    return np.exp(q - .295 * v)
 @njit(cache=True, fastmath=True)
 def _cdf(z):
     """Normal distribution function, good to 1e-5 or so."""
     t = 1 / (1 + .33267 * abs(z)); p = 1 - np.exp(-.5 * z * z) * .3989423 * t * (.4361836 + t * (-.1201676 + t * .9372980)); return p if z > 0 else 1 - p
+@njit(cache=True, fastmath=True)
+def shape(m0, m1, m2, id_, oc):
+    """Radius of a boulder along a direction over that of its bounding ball: a loose heap, blunt and lopsided."""
+    a, b, c = id_ * .37 % 97, id_ * .73 % 89, id_ * .11 % 83; ax = .5 + .5 * np.sin(a + 2 * m0 + 1.3 * m1) ; return .80 + .07 * ax + .20 * vn3(m0 * 1.15 + a, m1 * 1.15 + b, m2 * 1.15 + c, 5, oc) * .8
+BALL = .84                                                            # mean radius of a heap over its bounding ball
+@njit(cache=True, fastmath=True)
+def heap(o, d, c0, c1, c2, r, h, id_, oc):
+    """Walk from the bounding ball to the real surface. Returns distance or 1e30."""
+    t = h; end = h + 2.05 * r
+    for i in range(44):
+        x, y, z = (o[0] + d[0] * t - c0) / r, (o[1] + d[1] * t - c1) / r, (o[2] + d[2] * t - c2) / r; q = np.sqrt(x * x + y * y + z * z) + 1e-9; g = q - min(shape(x / q, y / q, z / q, id_, oc), 1.)
+        if g < .004: return t
+        t += max(.55 * g, .004) * r
+        if q > 1.02 and i > 2 and x * d[0] + y * d[1] + z * d[2] > 0 or t > end: return 1e30
+    return t
 @njit(cache=True, fastmath=True)
 def hit(o, d, t0, t1, k, share, tau, px, strength, seed, cone0):
     """First boulder of octave k along a ray inside the slab. Returns distance, centre, radius, id. share: drawn part."""
@@ -32,7 +47,7 @@ def hit(o, d, t0, t1, k, share, tau, px, strength, seed, cone0):
     for step in range(4000):
         te = min(nx, ny); f = share if px == 0. else min(max((.62 * a1 / (px * max(t, .5)) - .45) / .9, 0.), 1.)          # drawn once near a pixel wide
         if f <= 0. and px > 0.: break
-        p = 25 * 1.35 * tau / 3.14159265 / 3 * wakes((i + .5) * L, (j + .5) * L, .5 * L, strength)                        # chance in each of three seats
+        p = 25 / (3 * 3.14159265 * .541 * BALL * BALL) * tau * wakes((i + .5) * L, (j + .5) * L, .5 * L, strength)                        # chance in each of three seats
         for s in range(3):
             q = seed + 13 * k + 101 * s
             if _h(i, j, q) > p or _h(i, j, q + 1) > f: continue
@@ -41,8 +56,11 @@ def hit(o, d, t0, t1, k, share, tau, px, strength, seed, cone0):
             m0, m1, m2 = (i + r / L + (1 - 2 * r / L) * _h(i, j, q + 5)) * L, (j + r / L + (1 - 2 * r / L) * _h(i, j, q + 6)) * L, g * SIG * (.8 if k < 2 else 1.)
             e0, e1, e2 = o[0] - m0, o[1] - m1, o[2] - m2; b = e0 * d[0] + e1 * d[1] + e2 * d[2]; D = b * b - (e0 * e0 + e1 * e1 + e2 * e2 - r * r)
             if D <= 0: continue
-            h = -b - np.sqrt(D)
-            if cone0 < h < best and h < t1: best = h; cx, cy, cz, a = m0, m1, m2, r; ident = (i * 7 + j * 131 + s * 17 + k * 1009) & 0xffff
+            h = -b - np.sqrt(D); q = (i * 7 + j * 131 + s * 17 + k * 1009) & 0xffff
+            if not (cone0 < h < best and h < t1): continue
+            if px > 0. and r > 4 * px * h: h = heap(o, d, m0, m1, m2, r, h, q, min(3, 1 + int(r / (px * h) / 12)))
+            else: D += r * r * (BALL * BALL - 1); h = -b - np.sqrt(D) if D > 0 else 1e30
+            if h < best and h < t1: best = h; cx, cy, cz, a = m0, m1, m2, r; ident = q
         if best < te or te > t1: break
         t = te
         if nx < ny: nx += dx; i += sx
@@ -66,7 +84,7 @@ def render(W, Hh, ss, eye, F, R, U, tanx, s, tau, col, dcol, ms, cn, power, surg
                 if wt <= 0: continue
                 ta = 0.; tb = 1e30
                 if d[2] != 0.: q0, q1 = (-Hs - eye[2]) / d[2], (Hs - eye[2]) / d[2]; ta = max(min(q0, q1), 0.); tb = max(q0, q1)
-                tb = min(tb, 6 * far); best = 1e30; cx = cy = cz = ra = 0.; ident = 0; pt = pix / ss * 1.2
+                tb = min(tb, 6 * far); best = 1e30; cx = cy = cz = ra = 0.; ident = 0; pt = pix * 1.1
                 for k in range(NK):
                     if drawn(k, pt, ta) <= 0: break
                     h = hit(eye, d, ta, min(tb, best), k, 1., tk, pt, strength, seed, .05)
@@ -79,7 +97,8 @@ def render(W, Hh, ss, eye, F, R, U, tanx, s, tau, col, dcol, ms, cn, power, surg
                     dt = abs(_cdf(z1 / SIG) - _cdf(z0 / SIG)) / max(abs(d[2]), 1e-9) if abs(d[2]) > 1e-6 else np.exp(-.5 * (eye[2] / SIG)**2) * .39894 / SIG * (t1 - t0); dt *= fog * g; zs = sg * .5 * (z0 + z1) / SIG; Ts = np.exp(-tau * g * (1 - _cdf(zs)) / ms0); e = 1 - np.exp(-dt); I = T * e * P * Ts
                     L0 += I * col[0] + T * e * ms[0]; L1 += I * col[1] + T * e * ms[1]; L2 += I * col[2] + T * e * ms[2]; T *= 1 - e
                 if best < 1e29:
-                    x, y, z = eye[0] + d[0] * best, eye[1] + d[1] * best, eye[2] + d[2] * best; m = np.array([(x - cx) / ra, (y - cy) / ra, (z - cz) / ra]); big = ra / (pt * best)
+                    x, y, z = eye[0] + d[0] * best, eye[1] + d[1] * best, eye[2] + d[2] * best; m = np.array([(x - cx) / ra, (y - cy) / ra, (z - cz) / ra]); m /= np.sqrt(m[0]**2 + m[1]**2 + m[2]**2); big = ra / (pt * best)
+                    if big > 4: e = .04; sh = shape(m[0], m[1], m[2], ident, 3); g_ = np.array([shape(m[0] + e, m[1], m[2], ident, 3) - sh, shape(m[0], m[1] + e, m[2], ident, 3) - sh, shape(m[0], m[1], m[2] + e, ident, 3) - sh]) / e / sh; g_ -= m * (g_[0] * m[0] + g_[1] * m[1] + g_[2] * m[2]); m = m - g_ * min((big - 4) / 4, 1.); m /= np.sqrt(m[0]**2 + m[1]**2 + m[2]**2)
                     if big > 1.5:                                   # lumps, pits and grain as slopes, down to the pixel
                         oc = min(max(int(np.log2(big)) + 1, 1), 6); f = 1.6; o1, o2, o3 = ident * .37 % 97, ident * .73 % 89, ident * .11 % 83; e = .03; h0 = vn3(m[0] * f + o1, m[1] * f + o2, m[2] * f + o3, 5, oc); gx = vn3((m[0] + e) * f + o1, m[1] * f + o2, m[2] * f + o3, 5, oc) - h0; gy = vn3(m[0] * f + o1, (m[1] + e) * f + o2, m[2] * f + o3, 5, oc) - h0; gz = vn3(m[0] * f + o1, m[1] * f + o2, (m[2] + e) * f + o3, 5, oc) - h0; m = m - slope * np.array([gx, gy, gz]) / e * min(1., (big - 1.5) / 3); m /= np.sqrt(m[0]**2 + m[1]**2 + m[2]**2)
                     else: h0 = 0.
@@ -88,7 +107,7 @@ def render(W, Hh, ss, eye, F, R, U, tanx, s, tau, col, dcol, ms, cn, power, surg
                         o = np.array([x, y, z]) + 1e-3 * ra * m; S = 1.; g = wakes(x, y, 8., strength); lim = (Hs * 1.3 - sg * z) / ms0; fg = 0.
                         for k in range(NK):
                             if 6. * AMAX * .5**k < .35 * ra or drawn(k, pt, best) <= 0: fg += tk; continue
-                            h = hit(o, s, 0., min(lim, 900.), k, drawn(k, pt, best), tk, 0., strength, seed, 1e-3 * ra); fg += tk * (1 - drawn(k, pt, best))
+                            h = hit(o, s, 0., min(lim, 900.), k, drawn(k, pt, best), tk, 0., strength, seed, .02 * ra); fg += tk * (1 - drawn(k, pt, best))
                             if h[0] < 1e29: S = 0.; break
                         if S > 0: S = np.exp(-fg * g * (1 - _cdf(sg * z / SIG)) / ms0)
                         I = c0 * S * min(pbig(ca, cn, power, surge) / lam, 2.2) * 1.0
