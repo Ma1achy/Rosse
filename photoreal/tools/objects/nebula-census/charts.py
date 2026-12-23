@@ -5,7 +5,7 @@ import numpy as np, matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from compare import HA, SURVEY, load, seen, shells
 INK, SOFT, GRID = '#191919', '#666666', '#e4e4e4'
-SETS = (('before-octree-base', 'Before: octree-base', '#00b894'), ('before-variety', 'Before: variety', '#f47230'), ('after', 'Census (seeds: band)', '#257de0'))
+SETS = (('before-first', 'First pass', '#f47230'), ('after', 'Now (seeds: band)', '#257de0'))
 plt.rcParams.update({'font.size': 11, 'axes.edgecolor': GRID, 'axes.labelcolor': SOFT, 'xtick.color': SOFT, 'ytick.color': SOFT, 'text.color': INK, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.titlesize': 12, 'axes.titleweight': 'bold', 'axes.titlelocation': 'left'})
 NAMES = dict(milky_way='Milky Way', m31='M31', m33='M33', lmc='LMC', smc='SMC', grand_spiral='Grand spiral', flocculent='Flocculent spiral', barred='Barred spiral', lenticular='Lenticular', elliptical='Dead elliptical', starburst_dwarf='Starburst dwarf', merger='Merger (long tails)')
 # Observed: (slope, error, fitted above), brightest region, number of regions (limit), remnants (number, median diameter), size e-fold. Sources in docs/objects/nebula-census.md.
@@ -68,7 +68,7 @@ def overall(all_, out):
     style(A[0], 'Brightest region against star formation', 'star formation (Msun/yr)', 'H-alpha of the brightest region (erg/s)'); style(A[1], 'Remnants against star formation', 'star formation (Msun/yr)', 'optical remnants')
     style(A[2], 'Wolf-Rayet stars against star formation', 'star formation (Msun/yr)', 'Wolf-Rayet stars'); style(A[3], 'Diffuse share of H-alpha', 'star formation (Msun/yr)', 'share outside regions', ly=False); A[3].set_ylim(0, 1)
     sfr = {n: all_['after'][n][0]['sfr'] for n in all_['after']}
-    for stem, lab, col in SETS[1:]:
+    for stem, lab, col in SETS:
         first = True
         for n, gs in all_[stem].items():
             if sfr.get(n, 0) <= 0: continue
@@ -81,23 +81,7 @@ def overall(all_, out):
         for j, (n, v) in enumerate(pts.items()): a.plot(sfr[n], v, label='Measured' if j == 0 else None, **D); a.annotate(NAMES[n], (sfr[n], v), xytext=(-9, 7), ha='right', textcoords='offset points', fontsize=10)
         a.legend(frameon=False, loc='upper left' if i < 3 else 'upper right')
     f.suptitle('All twelve galaxies: one set of laws, no tuning per galaxy', x=.012, ha='left', fontsize=16, weight='bold'); f.tight_layout(rect=(0, 0, 1, .965)); f.savefig(f'{out}/curves-all.png', dpi=100, facecolor='white')
-def place(all_, out):
-    """Where regions are: arms, clouds, clustering, metals (grand spiral and M33)."""
-    f, A = plt.subplots(2, 2, figsize=(16, 12)); A = A.ravel()
-    style(A[0], 'Distance from the birth cloud against age', 'age (Myr)', 'median distance (pc)', False, False); style(A[1], 'Clustering of regions', 'separation (pc)', 'pairs over a random disc'); style(A[2], 'Closeness to the arm crest', 'nearness to crest (0 between arms, 1 on it)', 'share of regions', False, False); style(A[3], 'Brightest tenth against metals', '[O/H]', 'H-alpha (erg/s)', False)
-    for n, col in (('grand_spiral', '#257de0'), ('flocculent', '#f47230'), ('m33', '#00b894')):
-        r = np.array(all_['after'][n][0]['regions'], float); pc = 1000 * all_['after'][n][0]['kpc']; t = np.linspace(0, 12, 13)
-        A[0].plot(t[:-1] + .5, running(r[:, 5], r[:, 9], t)[:-1], color=col, lw=2, label=NAMES[n])
-        b = r[np.argsort(-r[:, 3])][:3000]; from scipy.spatial import cKDTree
-        rng = np.random.default_rng(1); s = np.logspace(1, 3.5, 16); rad = np.hypot(b[:, 0], b[:, 1]) * pc; x = np.c_[b[:, 0], b[:, 1]] * pc; k = 6; ph = rng.uniform(0, 2 * np.pi, (k, len(b))); R = rng.permuted(np.tile(rad, (k, 1)), axis=1)
-        dd = np.diff(cKDTree(x).count_neighbors(cKDTree(x), s).astype(float)); rr = np.mean([np.diff(cKDTree(np.c_[R[i] * np.cos(ph[i]), R[i] * np.sin(ph[i])]).count_neighbors(cKDTree(np.c_[R[i] * np.cos(ph[i]), R[i] * np.sin(ph[i])]), s).astype(float)) for i in range(k)], 0)
-        A[1].plot(np.sqrt(s[:-1] * s[1:]), np.where((dd > 0) & (rr > 3), dd / np.maximum(rr, 1), np.nan), color=col, lw=2, label=NAMES[n])
-        h, e = np.histogram(r[:, 10], np.linspace(0, 1, 11), weights=r[:, 3]); A[2].stairs(h / h.sum(), e, color=col, lw=2, label=NAMES[n])
-        z = np.linspace(r[:, 11].min(), r[:, 11].max(), 9); y = [np.percentile(r[(r[:, 11] >= a) & (r[:, 11] < b_), 3], 90) if ((r[:, 11] >= a) & (r[:, 11] < b_)).sum() > 20 else np.nan for a, b_ in zip(z[:-1], z[1:])]; A[3].plot(.5 * (z[:-1] + z[1:]), y, color=col, lw=2, marker='o', ms=7, label=NAMES[n])
-    A[2].set_ylabel('share of H-alpha'); A[1].axhline(1, color=SOFT, lw=1)
-    for a in A: a.legend(frameon=False)
-    f.suptitle('Where the regions are', x=.012, ha='left', fontsize=16, weight='bold'); f.tight_layout(rect=(0, 0, 1, .965)); f.savefig(f'{out}/curves-place.png', dpi=100, facecolor='white')
 if __name__ == '__main__':
     d, out = sys.argv[1:3]; all_ = {s[0]: load(d, s[0]) for s in SETS}
     for n in (sys.argv[3].split(',') if len(sys.argv) > 3 else []): page(n, {s: all_[s].get(n, []) for s in all_}, out)
-    if len(sys.argv) <= 3: overall(all_, out); place(all_, out)
+    if len(sys.argv) <= 3: overall(all_, out)

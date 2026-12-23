@@ -10,9 +10,10 @@ import { molecularSite } from '../gas/clouds';
 import type { AnalyticDiscGas } from '../gas/gas-field';
 import { ABSORBED_PER_SFR, absorbedRate } from '../gas/ionisation';
 import { MILKY_WAY } from '../../milky-way';
+import { MYR_PER_KPC_PER_KMS } from '../units';
 import { oh12 } from '../gas/metallicity';
 import { verticalAt } from '../gas/vertical';
-import { evalSpiralKinematics, evalYoungMidplaneZ, smoothstep01, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
+import { evalYoungMidplaneZ, smoothstep01, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
 import { burst, PATCHES, stream, WIDE } from './bunch';
 import * as L from './chain';
 
@@ -75,6 +76,7 @@ export interface Census {
 }
 /** Regions with less light than this stay in the mean: about one B0 star. */
 export const Q_LIMIT = 1e47;
+const HOSTS = 24;
 /** Remnants older than this are gone, kyr. */
 export const BLAST_WINDOW = 500;
 
@@ -159,6 +161,9 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
   // Sum of B w / (G + B w / h) over ranks, from the least mass up.
   const B = want * SAMPLE / look.reduce((s, x) => s + x.chance * Math.log(x.hi / L.COMPLEX_MIN), 0);
   const slots = Math.min(4e6, Math.max(SLOTS_KEPT, Math.ceil(0.65 * B * best / L.COMPLEX_MIN))), sun = Math.min(1, Math.max(0, ctx.params.localIsm ?? 0));
+  // Radians per Myr by which gas overtakes the arms, from the gas model's own rotation curve in km/s. (evalSpiralKinematics works in
+  // units of its own when a scene has no potential table: read as 20 Myr they gave drifts near 150 km/s where some 40 are due.)
+  const pattern = gas.model.sample('omega', ctx.rCorotation * k), drift = (r: number) => -ctx.winding * (gas.model.sample('omega', r) - pattern) / MYR_PER_KPC_PER_KMS;
   for (let slot = 0, G = 0; slot < Math.min(Math.max(only, SWEEPERS), slots); slot++) {
     const [u, , w, x] = four(seed, slot, 1);
     G -= Math.log(u);
@@ -176,7 +181,7 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
     const [a, b, c, d] = four(seed, slot, 2 + 8 * generation), layer = verticalAt(t.vertical, rKpc);
     const zPc = gauss(a, b) * layer.H2.rms * BIRTH_HEIGHT;
     // They stay with the cloud while it lives, then drift downstream and apart.
-    const free = ageMyr * smoothstep01(3, L.CLOUD_ALL, ageMyr), turn = evalSpiralKinematics(ctx, radius).driftPerUnitTime * free / 20;
+    const free = ageMyr * smoothstep01(3, L.CLOUD_ALL, ageMyr), turn = drift(rKpc) * free;
     const [e, f, g, h] = four(seed, slot, 3 + 8 * generation), speed = (.007 + .014 * x) * free / k;
     const z0 = evalYoungMidplaneZ(ctx, radius, phi) + zPc * pc, y0 = radius * Math.sin(phi), x0 = radius * Math.cos(phi);
     const at: V3 = [radius * Math.cos(phi + turn) + gauss(c, d) * speed, radius * Math.sin(phi + turn) + gauss(e, f) * speed, z0 + gauss(g, h) * speed * .32];
@@ -315,11 +320,14 @@ export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, ac
     // reach the next cluster: gone over until none is left to join.
     here.sort((a, b) => b.q - a.q);
     let found: Region[] = here.map(x => ({ complex: index, at: x.at, radiusPc: x.radius, q: x.q, held: 0, ageMyr: x.ageMyr, msun: x.msun, clusters: 1, star: x.star, n: 0, members: [{ k: x.k, msun: x.msun, ageMyr: x.ageMyr, at: x.at }] }));
-    for (let joined = found.length > 1; joined;) {
+    // Clusters too faint to be listed look for a host among the brightest HOSTS only: a heavy complex holds thousands.
+    for (let joined = found.length > 1, pass = 0; joined && pass < 6; pass++) {
       joined = false;
       const kept: Region[] = [];
       for (const x of found) {
-        const host = kept.find(r => Math.hypot(r.at[0] - x.at[0], r.at[1] - x.at[1], r.at[2] - x.at[2]) / pc < r.radiusPc + x.radiusPc);
+        const reach = x.q < Q_LIMIT ? Math.min(HOSTS, kept.length) : kept.length;
+        let host: Region | undefined;
+        for (let i = 0; i < reach && !host; i++) { const r = kept[i]!; if (Math.hypot(r.at[0] - x.at[0], r.at[1] - x.at[1], r.at[2] - x.at[2]) / pc < r.radiusPc + x.radiusPc) host = r; }
         if (!host) { kept.push(x); continue; }
         joined = true;
         host.members.push(...x.members); host.q += x.q; host.msun += x.msun; host.clusters += x.clusters; host.star = Math.max(host.star, x.star);

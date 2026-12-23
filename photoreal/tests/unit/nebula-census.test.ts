@@ -3,6 +3,8 @@ import { discs } from '../../tools/objects/nebula-census/galaxies';
 import { absorbedRate } from '../../src/photometric/physics/gas/ionisation';
 import { sceneDust } from '../../src/photometric/physics/gas/birthplace';
 import { drawCensus, eachHeavyStar, Q_LIMIT, type Census } from '../../src/photometric/physics/nebular/census';
+import { burst, PATCH_VAR, PATCHES, stream } from '../../src/photometric/physics/nebular/bunch';
+import { MYR_PER_KPC_PER_KMS } from '../../src/photometric/physics/units';
 import * as L from '../../src/photometric/physics/nebular/chain';
 import { shellTime } from '../../src/photometric/physics/nebular/remnant';
 import { carryFront, SECTORS, type Surroundings } from '../../src/photometric/physics/nebular/surroundings';
@@ -47,6 +49,23 @@ describe('laws of the chain', () => {
   });
 });
 
+describe('bursts of star formation', () => {
+  const next = stream(1, 1), places = Array.from({ length: 30000 }, () => [40 * next() - 20, 40 * next() - 20, -72 * next(), 2 * Math.PI * next()] as const);
+  const pairs = (kpc: number, myr = 0) => places.reduce((s, [x, y, t, a]) => s + burst(7, x, y, t) * burst(7, x + kpc * Math.cos(a), y + kpc * Math.sin(a), t + myr), 0) / places.length;
+  it('leaves the mean alone, and gathers births as young stars are gathered', () => {
+    expect(places.reduce((s, [x, y, t]) => s + burst(7, x, y, t), 0) / places.length).toBeCloseTo(1, 0);
+    const near = pairs(0.1), mid = pairs(0.4), far = pairs(3);
+    // Power of the pair excess with separation: young stars of the SMC, LMC, M33 and M31 have -0.2 to -1.0 (Odekon 2008).
+    const slope = Math.log(near / mid) / Math.log(0.1 / 0.4);
+    expect(slope).toBeLessThan(-0.2); expect(slope).toBeGreaterThan(-1); expect(far).toBeGreaterThan(0.8); expect(far).toBeLessThan(1.2);
+    expect(near).toBeLessThan(Math.exp(PATCH_VAR * PATCHES.length));
+    expect(pairs(0.1, 25)).toBeLessThan(0.75 * near);
+  });
+  it('is smooth in place, and comes round with the cycle', () => {
+    for (const [x, y, t] of places.slice(0, 300)) { expect(Math.abs(Math.log(burst(7, x + 1e-5, y, t) / burst(7, x, y, t)))).toBeLessThan(2e-3); expect(burst(7, x, y, t + L.CYCLE)).toBeCloseTo(burst(7, x, y, t), 6); }
+  });
+});
+
 describe('corrections of nebula-physics.md that newer code already holds', () => {
   const ramp: Surroundings = { slope: { dir: [0, 0, 1], perPc: 0.05 }, layer: { z: 0, height: 1e6 }, grain: 1 };
   const corr = (x: number[], y: number[]) => { const m = (a: number[]) => a.reduce((s, v) => s + v, 0) / a.length, p = m(x), q = m(y); let a = 0, b = 0, c = 0; x.forEach((v, i) => { a += (v - p) * (y[i]! - q); b += (v - p) ** 2; c += (y[i]! - q) ** 2; }); return a / Math.sqrt(b * c); };
@@ -88,6 +107,20 @@ describe('the census of a small spiral', () => {
     expect(c.q * c.scale / absorbedRate(gas, activity)).toBeCloseTo(1, 9);
     expect(c.regions.reduce((a, r) => a + r.q, 0) + c.faintQ).toBeCloseTo(c.q, -Math.floor(Math.log10(c.q)) + 6);
     expect(c.regions.every(r => r.q >= Q_LIMIT && r.held <= r.q && r.radiusPc > 0)).toBe(true);
+  });
+  it('carries its births downstream at the speed of its own rotation curve', () => {
+    const k = gas.kpcPerUnit, pattern = gas.model.sample('omega', ctx.rCorotation * k); let seen = 0;
+    for (const x of c.complexes.slice(0, 3000)) {
+      if (x.ageMyr < 14 || x.r < 1) continue;
+      const x0 = x.at[0] - x.moved[0], y0 = x.at[1] - x.moved[1], turn = Math.atan2(x0 * x.at[1] - y0 * x.at[0], x0 * x.at[0] + y0 * x.at[1]), want = -ctx.winding * (gas.model.sample('omega', x.r) - pattern) / MYR_PER_KPC_PER_KMS * x.ageMyr;
+      // Its own drift, some 20 km/s at most, blurs this.
+      expect(Math.abs(Math.atan2(Math.sin(turn - want), Math.cos(turn - want))) * x.r).toBeLessThan(0.15 * x.ageMyr + 0.3); seen++;
+    }
+    expect(seen).toBeGreaterThan(1000);
+  });
+  it('has old regions larger and thinner than young ones', () => {
+    const med = (a: number[]) => a.sort((p, q) => p - q)[a.length >> 1]!, of = (lo: number, hi: number) => c.regions.filter(r => r.ageMyr > lo && r.ageMyr < hi && r.q < 1e49), a = of(0.5, 2), b = of(7, 12);
+    expect(med(b.map(r => r.radiusPc))).toBeGreaterThan(1.3 * med(a.map(r => r.radiusPc))); expect(med(b.map(r => r.n))).toBeLessThan(0.6 * med(a.map(r => r.n)));
   });
   it('explodes at the rate its star formation gives', () => { expect(c.ccRate / (c.sfr * 100 * L.HEAVY_PER_MSUN)).toBeCloseTo(1, 0); });
   it('leaves about a third of its clouds without stars yet, as M33 has (0.32)', () => {

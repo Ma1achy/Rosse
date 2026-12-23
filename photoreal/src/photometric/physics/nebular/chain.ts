@@ -138,10 +138,18 @@ const PUSH_PER_Q = 2 * 6e-11 / 2.998e10;
  *  - Warm gas pushes the front: dR/dt = c sqrt(nII / n), so R^(5/4) = R0^(5/4) + (5/4) c q'^(1/4) K^(-1/2) t, until its
  *    pressure 2 nII k T has fallen to the cloud's own.
  *  - Light and winds push the shell of a big cluster: R^3 = 3 p t^2 / (2 pi column), until p / 4 pi R^2 has.
+ * The cloud itself wears away between CLEAR[0] and CLEAR[1] Myr (M33: gone 10 Myr after its first stars, Corbelli+2017 ABS), so
+ * an old cluster lights ever thinner gas: its region is larger, emptier and fainter than a young one's.
  * Past the cloud's edge the gas streams out at twice the sound speed until the light runs out (Stromgren's radius in the
  * disc's gas).
  */
+const CLEAR = [3, CLOUD_ALL - CLOUD_WAIT] as const;
 export function regionRadius(q: number, t: number, cloudPc: number, nCloud: number, nDisc: number) {
+  const r = frontIn(q, t, cloudPc, nCloud, nDisc), gone = smooth(CLEAR[0], CLEAR[1], t);
+  if (!(r > 0) || !(gone > 0)) return r;
+  return Math.max(r, Math.min(stromgren(q, nDisc * (nCloud / nDisc) ** (1 - gone)), frontIn(q, CLEAR[0], cloudPc, nCloud, nDisc) + 2 * C_II * (t - CLEAR[0])));
+}
+function frontIn(q: number, t: number, cloudPc: number, nCloud: number, nDisc: number) {
   if (!(q > 0) || t <= 0) return 0;
   const K = nCloud * cloudPc, g = Math.sqrt(3 * q / (4 * Math.PI * ALPHA_B * PC_CM ** 3));   // nII = g R^-1.5
   const r0 = Math.max(1e-3, Math.min((g / K) ** 2, cloudPc)), a = 1.25 * C_II * Math.sqrt(g / K);

@@ -53,9 +53,9 @@ static const float REACH = 2.4f;
 // and the scene's own clumps show through. x: r over the front. Two decades of detail come from the field at the sample's size.
 // Past the front light still leaks: a faint skirt, longest on the open sides, where no wall holds the gas. open: front over the mean.
 static float glow(const Region& r, float x, float clump, float open) {
-  if (x > 1.9f) return 0; float hole = 0.12f + 0.35f * smooth(0.5f, 5, r.age), in = 0.08f + 0.92f * smooth(hole * 0.5f, hole * 1.7f, x), way = smooth(0.95f, 1.7f, open);
+  if (x > 1.9f) return 0; float hole = 0.15f + 0.45f * smooth(0.5f, 4, r.age), in = 0.08f + 0.92f * smooth(hole * 0.5f, hole * 1.7f, x), way = smooth(0.95f, 1.7f, open);
   float body = (0.3f + 0.7f * x * x) * (1 - way * 0.75f * smooth(0.2f, 1, x)) * (1 - smooth(0.86f - 0.35f * way, 1.10f + 0.15f * way, x)), skirt = 0.05f * std::exp(-3.2f * std::max(0.f, x - 0.8f)) * (1 - smooth(1.2f, 1.9f, x));
-  return in * (body + skirt) * std::pow(clump, 1.35f);
+  return in * (body + skirt) * std::pow(clump, 1.75f);
 }
 static float clumps(V3 p, float fp) { return clampf(field(p, fp) / std::max(0.03f, field(p, 60)), 0.05f, 12); }
 static void shape(Region& r, float px) {
