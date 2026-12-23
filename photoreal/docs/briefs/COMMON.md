@@ -202,3 +202,5 @@ The owner: "Could even do stuff like silicon based aliens and other weird and wh
 **If your job is other-life:** this is your job. Others may use your chemistries but do not write a second set.
 
 Life that lives on stars has its own brief: `STAR-LIFE.md`.
+
+The silicone world of living rock, and the sound view, have their own brief: `ROCK-WORLD.md`.
