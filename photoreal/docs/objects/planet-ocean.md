@@ -8,7 +8,7 @@ Second pass, 23 Dec 2026. Code: `photoreal/tools/objects/planet-ocean/` (Rust), 
 2. **A breaker has a hard front and leaves its swept path behind it as lace.** The white share follows the measured law: 0.81 to 0.96 of it, near and far (it was 0.6 to 1.7).
 3. **Any coast.** One wave solve on the bed gives turning, bending round headlands, crossing behind islands, where waves break and for how long. Curl, bore, foam and wash follow in closed form.
 4. **Below the surface:** the bed through moving water, nets of light, shafts, the bright window overhead, colour lost with depth.
-5. **Cheaper.** 23 map reads a pixel at the default setting and 8 at the cheap one, against 127 for the reference. The cuts add no visible repeat.
+5. **Read cuts are built.** One look at the sea takes 8 to 12 map reads instead of 30. The cheap setting takes one look a pixel, 8 reads, and still looks right; the default takes 2.5 looks, 24 to 33 reads. The cuts add no repeat. Nothing was timed on a GPU.
 6. **Light is the same from 60 m to 15 km** within 2 % in the glitter and 5 % beside it.
 
 ## 2. Compared with photographs
@@ -81,7 +81,7 @@ No paper host opened (section 12), so nothing here was read in full; ABSTRACT me
 - **Birth.** A page keeps the strongest fold of the last 11 s and its age. Where the fold passed a level, that place broke.
 - **Life** falls from 0.96 to 0 in 7 s from the moment of breaking, whatever the strength. So the whole path of a crest stays white and opens toward the back.
 - **Lace.** Every place of one 1024² map has a number u spread evenly over 0 to 1: the life at which it goes bare. Cell walls last longest. Sheet, holes, lace, threads and dots are one map at falling life.
-- **Right share by construction.** The level for breaking is solved from a wide sample of the same sea, with the tearing noise in it. The level for the lace is a table of 27 footprints x 33 shares. Test: asked for 0.4, 5, 30, 60 and 90 %, at footprints from 1 cm to 8 m, it gives them within 1.1 points.
+- **Right share by construction.** The level for breaking is solved from a wide sample of the same sea, with the tearing noise in it. The level for the lace is a table of 27 footprints x 33 shares. Test: asked for 0.4, 5, 30, 60 and 90 %, at footprints from 1 cm to 8 m, it gives them within 1.5 points.
 - **Beyond the pages** breakers are lumps of moving noise with the same share.
 - **Hurricane:** streaks of old foam from 18 m/s, drawn out along the wind, over the whitecaps.
 - **Plume:** bubbles 1 to 2 m deep; pale green round the foam.
@@ -105,7 +105,7 @@ Beds are stand-ins for `planet-land`: beach with bars and rips, cove with reefs,
 - `planet-water` has the record and tables: 31 bands from 400 to 700 nm, folded to colour for the star at hand. Depth takes red first; pigment, silt, dissolved matter and chalk are amounts. **Rivers and lakes should use it as it is** (`RIVER`, `LAKE`). `cloud/rivers-lakes` was not pushed when this was written.
 - **Light through crests:** single scattering along the bent line of sight, with the true way in from the lit side (reference), or a closed form (default).
 - **Nets of light:** star rays bent by the surface and dropped on level sheets at growing depths; energy is kept. They light the bed and the shafts.
-- **Sky:** `planet-clouds` fourth pass, drawn once as five square faces with clearness (`skies.sh`). The same cloud gives picture, mirror image and shadow on the sea. Three views from orbit have its cloud laid over (`cloud.py`). `cloud/sky-light` is a truth tracer and not yet a source of skies.
+- **Sky:** `planet-clouds` fourth pass, drawn once as five square faces with clearness (`skies.sh`). The same cloud gives picture, mirror image and shadow on the sea. Shadows are read from the clearest spot within 4 km, as if the camera stood there; the sky picture stays the same (OURS). Views from orbit are drawn without cloud: the cloud pictures carry no clearness over ground, so they cannot be laid over. `cloud/sky-light` is a truth tracer and not yet a source of skies.
 
 **Same light at every height** (default setting, no air; over the 60 m value)
 
@@ -153,14 +153,25 @@ Paths under `photoreal/src/`. Costs are counts, not timings. No GPU version exis
 |---|---|---|---|---|---|
 | 0 reference | 512² | 7.3 | 3 | 127 | 117 |
 | 1 default, full patches everywhere | 512² | 2.5 | 3 | 35 | 41 |
-| 1 default | 512² | 2.5 | 3 | **23** | GALE1 |
-| 2 cheap | 256² | 1.0 | 1 | **7.9** | GALE2 |
+| 1 default | 512² | 2.5 | 3 | **24** | **33** |
+| 2 cheap | 256² | 1.0 | 2 | **8.5** | **7.5** |
 
-**One frame at 3024 x 1890, sea over 60 %** (3.4 M pixels, one sample each, the rest left to the frame before): default 80 M tile reads, cheap 27 M; the first pass needed 103 M at a single look. With light at half rate beyond 2 km the default falls to about 50 M. Whether that is 4 ms on a laptop is **not known**: nothing ran on a real GPU. 4 ms over 3.4 M pixels is 1.2 ns a pixel, which few reads fit into. Try the cheap setting first and keep the default for stills.
+Beside the reference (`tiers-2.png`, lower half of the picture):
 
-**Cheapest setting that still looks right:** 2, beyond some 20 m from the eye. Nearer, its waves are softer and the mirror is flatter (`tiers.png`).
+| Setting | Brightness, breeze and gale | Fine contrast | To the eye |
+|---|---|---|---|
+| 1 default | 0.92, 0.96 | 1.08, 1.09 | same waves and foam; crests less green |
+| 2 cheap | 1.10, 0.86 | 1.06, 0.86 | other waves from the same spectrum; fewer small ones near the eye |
+
+With one mirror direction the cheap setting was 19 % too bright with 1.66 times the fine contrast, and looked like wire. The second direction costs one dome read.
+
+**One frame at 3024 x 1890, sea over 60 %** (3.4 M pixels, one sample each, the rest left to the frame before): cheap 27 M tile reads, default 80 to 110 M. The first pass needed 103 M at a single look, so the cheap setting is the real saving: a quarter. Light at half rate beyond 2 km is **not built**. Whether any of this is 4 ms on a laptop is **not known**: nothing ran on a real GPU, and 4 ms over 3.4 M pixels is only 1.2 ns a pixel.
+
+**Cheapest setting that still looks right: 2.** Use 1 for stills and within some 5 m of the water.
 
 **Build order.** 1. Slope-only sea from orbit with eddies. 2. Tiles, sharp patches, light. 3. Height page from the foot point. 4. Foam pages, lace, table. 5. Coast solve on the worker. 6. Bed through water, nets. 7. Under water, spray, ice.
+
+**Tests:** 13 in `planet-ocean`, 7 in `planet-water`, all pass. `planet-ocean check` prints the repeat and light tables.
 
 ## 10. Exact and approximate
 
@@ -170,7 +181,21 @@ Exact: dispersion, Fourier sum, variance kept by patches, mirror and bending, gl
 
 Judged in our own pictures at full size.
 
-WEAK
+1. **Gale from a boat.** Crests are too round and too few break near the eye; short waves still look a little like cloth. A real gale has steeper, broken crests and torn spray.
+2. **Hurricane.** Sea and air are white now, but the picture is flat: streaks are too parallel, spray is an even veil, not torn sheets, and big waves can hardly be told apart.
+3. **Reef and surf from above.** The front is right; the trail is still a fine stipple where the photograph has threads of 1 to 3 m. On the beach a faint line crosses the shallows where one wave hands over to the next.
+4. **Curl.** It hangs over and tears, but its tip falls as a sheet; no splash rises where it lands, and no spray blows back from the crest.
+5. **Rocks** are stand-ins: spikes and a stretched look on steep faces, since the height map cannot hold overhangs. Water meets them without splash.
+6. **From orbit** slicks still look a little like marbled paper, and there is no cloud. The bloom is too even in colour.
+7. **Calm sea from an aircraft** is nearly empty: swell and haze only.
+8. **Under water** coral is lumps with colour; there are no branches, no fish, no sea fans. Specks are round dots.
+9. **Lava** has bright flakes on a dark sea instead of cracks between plates. `planet-lava` does it better.
+10. **Ice.** Pancake rims are too clean. Floes lack snow drifts at true size.
+11. **Fog** is even; there are no banks. `planet-clouds` pass 4 has them.
+12. **Wakes behind rocks, tide lines and drifting currents** are not built. Rips exist only as gaps in the bar where waves break less; swell bends and crosses behind islands.
+13. The sky comes from one stored place, so its cloud stands still in the clips.
+
+**Next pass:** photographs of gales and hurricanes first; then crests that lean and spill in the open sea, using the surf's front; spray as sheets from those fronts; foam threads that follow the flow; real coasts from `planet-land`; then the GPU version of steps 1 to 4.
 
 ## 12. What could not be opened
 

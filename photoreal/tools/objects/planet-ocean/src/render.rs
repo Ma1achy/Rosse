@@ -5,7 +5,7 @@ use planet_water::{foam::Lace, mirror, noise::{grad3, hash}, phase, refract, Opt
 pub struct Quality { /** mesh step, samples */ pub mesh: f32, /** light reads a sample along a grazing footprint, up to */ pub long: usize, /** mirror directions */ pub nodes: usize, /** steps for light through crests; 0: closed form */ pub crest: usize, /** bands read with full patches */ pub patched: usize }
 pub const REFERENCE: Quality = Quality { mesh: 1.25, long: 6, nodes: 3, crest: 5, patched: 99 };
 pub const DEFAULT: Quality = Quality { mesh: 2.0, long: 3, nodes: 3, crest: 0, patched: 2 };
-pub const CHEAP: Quality = Quality { mesh: 3.0, long: 1, nodes: 1, crest: 0, patched: 0 };
+pub const CHEAP: Quality = Quality { mesh: 3.0, long: 1, nodes: 2, crest: 0, patched: 0 };
 pub struct Scene { pub sea: Sea, pub winds: Winds, pub foam: Foam, pub sky: Sky, pub water: Optics, pub lace: Lace, pub cam: Cam, pub q: Quality, pub radius: f32, /** water in the air at the surface, 1/m */ pub spray: f32, pub t: f64, pub mesh: bool, pub shore: Option<Shore>, pub nets: Option<Nets>, pub ice: Option<Ice>, pub flow: Option<Eddies>, /** water by plankton factor, 9 steps of a quarter in log10 */ pub blooms: Vec<Optics>, /** light of stirred plankton over starlight on a white card */ pub alive: f32, /** melt, K; 0: cold */ pub heat: f32, /** tile map reads by the light, samples lit, light reads of the sea */ pub count: [std::sync::atomic::AtomicU64; 3] }
 /// A sample: distance along the camera axis, rest place, place.
 #[derive(Clone, Copy)]
