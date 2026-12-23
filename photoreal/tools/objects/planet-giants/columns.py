@@ -30,7 +30,7 @@ def ice(kind):
         w = replace(base); d = min(red / 5.5, 1.); haze, deep = (.40, 2.6) if kind == 'uranus' else (.24, 1.9)
         w.particles = [Particles('haze', haze, with_gas(1.3, .02), table=ICE), Particles('deep layer', deep * (1 - .8 * d), with_gas(2.8, 1.3), table=ICE)] + ([Particles('methane ice', tau, with_gas(.55, .15), (2.5, .2, 1.3, 0.))] if tau > 0 else []); w.ground = [[.38, .30 - .2 * d], [.5, .34 - .22 * d], [.7, .3 - .2 * d]]; return w
     return f
-MAKE = dict(jupiter=(jupiter, DEPTHS, DYES), clearing=(clearing, (.02, 1.2), (0., 1.)), saturn=(saturn, DEPTHS, DYES), uranus=(ice('uranus'), (0., .15, .6, 3.), (0., 2.7, 5.5)), neptune=(ice('neptune'), (0., .15, .6, 3.), (0., 2.7, 5.5)))
+MAKE = dict(jupiter=(jupiter, DEPTHS, DYES), clearing=(clearing, (.02, 1.2), (0., 1.)), saturn=(saturn, DEPTHS, DYES), uranus=(ice('uranus'), (0., .3, 1.6, 9.), (0., 2.7, 5.5)), neptune=(ice('neptune'), (0., .3, 1.6, 9.), (0., 2.7, 5.5)))
 
 def sky(kind, i, j, lam, version=3):
     f = f'{CACHE}/col{version}-{kind}-{i}-{j}-{lam:.3f}.npz'; S = cheap.Sky.__new__(cheap.Sky)

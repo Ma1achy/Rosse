@@ -24,7 +24,7 @@ class Giant:
 GIANTS = dict(
     jupiter=Giant('jupiter', .0649, JUP, 5.2, waves=[[np.radians(7.4), np.radians(2.1), 1.5e8, 10., 103 / 7e7]], wave_clear=[1.], eddies=[(1.1e6, 11., 1.), (5e5, 7., .5), (2.3e5, 4., .25)]),
     saturn=Giant('saturn', .098, SAT, 9.58, waves=[[np.radians(76.), np.radians(3.2), 1.15e8, 6., 0.]], wave_clear=[0.], eddies=[(9e5, 5., 1.), (4e5, 3., .5)], relief=30.),
-    neptune=Giant('neptune', .0171, NEP, 30.1, eddies=[(1.4e6, 22., .8), (6e5, 12., .4)], memory=(3., .8), window=5., relief=50.),
+    neptune=Giant('neptune', .0171, NEP, 30.1, eddies=[(1.4e6, 22., .8), (6e5, 12., .4)], memory=(3., .8), window=5., relief=14.),
     uranus=Giant('uranus', .0229, URA, 19.2, eddies=[(1.4e6, 9., 1.5), (6e5, 5., .7)], memory=(4., 1.), window=5., relief=20.))
 _W = {}
 def weather(kind, **kw):
@@ -70,7 +70,7 @@ def _paint(kind, P, W, t, px_km):
             else: c += .22 * core; d -= .6 * core
         h = g.relief * c
     else:
-        band = o['cloud']; nep = kind == 'neptune'; streak = smooth(.62 * n1 + .62 * n2 + .22 * n3 + 9 * o['turn'], *((.75, 2.6) if nep else (1.9, 3.4))); c = (.10 if nep else 1.3) * band * (1 + (.3 if nep else .06) * n1) + streak * band * (10. if nep else 3.) + (3. * o['fresh'] if nep else .7 * o['fresh']) * smooth(n2, -.6, 1.4)
+        band = o['cloud']; nep = kind == 'neptune'; streak = smooth(.62 * n1 + .62 * n2 + .22 * n3 + 9 * o['turn'], *((.45, 3.1) if nep else (1.9, 3.6))); c = (.05 if nep else 1.5) * band * (1 + (.3 if nep else .06) * n1) + streak * band * (8. if nep else 1.6) + (3. * o['fresh'] if nep else .7 * o['fresh']) * smooth(n2, -.6, 1.4)
         d = o['dye'] + (.05 * n1 + .03 * n2) * (1 if nep else .5) - .8 * o['turn']
         for k, v in enumerate(W.F.vortices):
             if v[2] > 2.5e6: core = np.exp(-(r[k] / .95)**6); d = d * (1 - core) + core * (.98 + .05 * n2); c *= 1 - core; south = smooth(-(la - v[1]) * np.radians(1) * W.F.R / v[2], .15, .9); c += np.exp(-((r[k] - 1.18) / .16)**2) * south * smooth(n2 + .4 * n3, -.5, 1.3) * .8

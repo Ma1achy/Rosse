@@ -8,7 +8,7 @@ python3 fly.py canyon 2000 1125 $O/cloud-canyon.png
 python3 near.py spot 2000 1200 $O/great-spot.png
 python3 near.py southpole 2000 2000 $O/jupiter-south-pole.png 1.3
 python3 r2.py $O/saturn-full.png 2000 2
-python3 r2.py $O/saturn-crescent.png 2000 2 "phase=128,lon=60,lat=14,tilt=12"
+python3 r2.py $O/saturn-crescent.png 2000 2 "phase=122,lon=60,lat=14,tilt=32,ex=1.8"
 python3 near.py hexagon 2000 2000 $O/saturn-hexagon.png 1.3
 python3 r1.py $O/neptune-full.png "kind='neptune',px=2000,ss=2,lon=-20,lat=-22,phase=18"
 python3 r1.py $O/neptune-crescent.png "kind='neptune',px=2000,ss=2,lon=-10,lat=-15,phase=125"
@@ -18,3 +18,4 @@ for n in hot puffy subneptune helium spinner dwarf; do python3 beyond.py $n $O/$
 python3 beyond.py losing $O/losing-air.png 2000 "half=2.6,phase=95"
 python3 near.py festoon 2000 1200 $O/festoons.png
 python3 clips.py turn $O; python3 clips.py spot $O
+python3 bands.py greatstorm $O/saturn-storm.png 1800; python3 bands.py bands $O/jupiter-bands.png 1000; python3 bands.py night $O/jupiter-night.png 2000

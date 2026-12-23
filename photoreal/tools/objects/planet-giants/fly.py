@@ -130,4 +130,4 @@ if __name__ == '__main__':
     import time; t = time.time(); which, W, H, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; ss = int(sys.argv[5]) if len(sys.argv) > 5 else 1
     if which == 'towers': v = towers_scene(); L = 448.; s = SC.star(7., 78.); eye, fov, pitch, yaw = (L / 2 + 30, L / 2 - 128, 76.), 64, -3., -9.
     else: v = canyon_scene(); L = 448 * .8; s = SC.star(24., 74.); eye, fov, pitch, yaw = (L / 2 + 4, 6., 57.), 66, -7., 4.
-    li = v.light(s, True); print('light', time.time() - t, flush=True); X = view(v, li, eye, s, W, H, fov, pitch, yaw, air(), 'jupair2', ss); print('view', time.time() - t); np.save(out + '.npy', X.astype('f4')); Y = X @ LUM; e = .27 / np.median(Y); print('median', np.median(Y)); save(out, film(glare(X), e))
+    li = v.light(s, True); print('light', time.time() - t, flush=True); X = view(v, li, eye, s, W, H, fov, pitch, yaw, air(), 'jupair2', ss); print('view', time.time() - t); np.save(out + '.npy', X.astype('f4')); Y = X @ LUM; e = .40 / np.median(Y); print('median', np.median(Y)); save(out, film(glare(X), e, sat=1.15))

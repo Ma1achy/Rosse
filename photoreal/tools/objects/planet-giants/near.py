@@ -55,7 +55,7 @@ def view(p, eye, look, fov, W, H, ss=2, roll=0., up=None, far=None):
     if p['kind'] == 'jupiter': q = np.clip(g('open'), 0, 1)[:, None]; L = L * (1 - q) + G.shade('clearing', Ne, se, 0 * q[:, 0], np.clip(.8 + .2 * g('n2'), 0, 1)) * q
     mu0 = Nn @ s; L = L * (C.soft(mu0) / np.maximum(C.soft(Ne @ se), 1e-4)).clip(0, 4)[:, None] * g('lit')[:, None]; out = np.zeros((len(d), 3)); out[on] = G.rgb(L)
     # thin air above the edge
-    au = G.GIANTS[p['kind']].au; m = np.sqrt(np.maximum(o @ o - b * b, 0)); off = ~on & (b < 0); Es = sun_irradiance(C.LAM) / au**2; y = (m[off] - R - 20) / 27.; Pm = (o + d * -b[:, None])[off]; Pm /= np.linalg.norm(Pm, axis=1, keepdims=True); tau = np.exp(-np.clip(y, 0, 60)) * 1.2; out[off] += G.rgb((1 - np.exp(-tau[:, None] * (.55 / C.LAM)**2.5)) * Es / (4 * np.pi) * 1.3 * G.smooth(Pm @ s, -.03, .05)[:, None])
+    au = G.GIANTS[p['kind']].au; m = np.sqrt(np.maximum(o @ o - b * b, 0)); off = ~on & (b < 0); Es = sun_irradiance(C.LAM) / au**2; y = (m[off] - R - 20) / 27.; Pm = (o + d * -b[:, None])[off]; Pm /= np.linalg.norm(Pm, axis=1, keepdims=True); tau = np.exp(-np.clip(y, 0, 60)) * 1.2; out[off] += G.rgb((1 - np.exp(-tau[:, None] * (.55 / C.LAM)**2.5)) * Es / (4 * np.pi) * 1.3 * G.smooth(Pm @ s, .0, .25)[:, None])
     img = out.reshape(H, ss, W, ss, 3).mean((1, 3)); cv = on.reshape(H, ss, W, ss).mean((1, 3)); return img + stars(H, W, 2 * k / W, 9) * (1 - cv)[..., None]
 
 def sun_at(lon, lat): return unit(lon, lat)
