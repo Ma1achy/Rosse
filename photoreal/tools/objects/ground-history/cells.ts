@@ -25,6 +25,6 @@ export function clast(x: number, y: number, D: number, share: number, rnd: numbe
     let z = tall * (1 + 0.42 * (bit(h3, 0) - 0.5) * u * 2 + 0.42 * (bit(h3, 10) - 0.5) * v * 2); for (let e = 0; e < N7; e++) { const w = ((h4 >>> (e * 4)) & 15) / 15, a = CA[e]!, b = SA[e]!, w2 = ((h3 >>> (e * 3 + 2)) & 7) / 7, d = 0.70 + 0.28 * w, st = 0.55 + 2.6 * w2 * w2, f = (d - (u * a + v * b) - 0.12 * w * (u * b - v * a)) * st + 0.12 * tall; if (f < z) z = f; }
     if (cut > 0) { const wu = -(wx * c + wy * n), wv = -(wy * c - wx * n), f = (0.55 - (u * wu + v * wv)) * 0.62 + 0.10; z = Math.min(z, mix(9, f, cut > 0.35 ? 1 : 0) + (1 - cut)); }
     if (rnd > 0) { const r = Math.sqrt(u * u + v * v) / 0.93, ball = r < 1 ? tall * 1.12 * Math.sqrt(1 - r * r) : tall * 3 * (1 - r); z = mix(z, ball, rnd < 0.5 ? rnd : smooth(-0.1, 0.9, rnd)); if (rnd < 0.5) { const d = z - ball; void d; } }
-    const t0 = z - sunk * tall, top = t0 * R; if (top > CL.h) { CL.h = top; CL.id = m | 1; CL.top = z / tall; } if (t0 < 0 && 0.5 * t0 > CL.foot) CL.foot = 0.5 * t0;
+    const t0 = z - sunk * tall, top = t0 * R; if (top > CL.h) { CL.h = top; CL.id = m | 1; CL.top = z / tall; } if (t0 < 0 && 0.2 * t0 > CL.foot) CL.foot = 0.2 * t0;
   } CL.D = D;
 }
