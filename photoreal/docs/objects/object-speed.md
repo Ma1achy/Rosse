@@ -8,7 +8,7 @@ Code: `src/shaders/photometric/volume/object-march.wgsl` (the march), `object-ba
 
 1. **Three stored forms cover every object**: a thin LAYER (discs), sparse BRICKS (jets, lobes, nebulae), a folded SHEET (remnants, bubbles). They share one record, one light sum, one step rule, one hand-over to a point and one way out. No noise is computed in the march.
 2. **A feeding disc costs 29 stored reads and about 2,500 operations a covered pixel**, against about 26,000 operations at the cheapest before (DERIVED). One ray a pixel is enough.
-3. **A jet costs 63 reads a covered pixel, and 12 to 16 when rays are matched to its cells.** Matching lost nothing we could measure (section 4).
+3. **A jet costs 69 reads a covered pixel, and 12 to 17 when rays are matched to its cells.** Matching lost nothing we could measure (section 4).
 4. **A remnant costs 40 reads and about 7,000 operations.** That is over budget when it fills the view.
 5. **300 small objects at once cost 3.3 reads a pixel of the full 3024 x 1890 frame** (DERIVED).
 6. **Light is the same at every size**, to 8 % at worst and mostly 3 % (section 6). The test for this found four real faults, one of which halved a small disc's light.
@@ -53,11 +53,11 @@ Counts a covered pixel (reads / operations, DERIVED by `count.py` and `ops.py`; 
 | Feeding disc | 0 reads, one Gaussian | 238 / 21,000 on some 600 pixels | 28 / 2,500 | 29 / 2,500 | 26,000 operations at the cheapest | reads fit; operations a tenth over, and a disc rarely covers every pixel |
 | Disc lit from the centre | same | same way | - | 42 / 2,900 | 40 noise octaves a place | operations a third over |
 | Disc beside a black hole | - | - | - | 73 / 6,800, of it 2,200 for bending | 15 places in gas x 9 rays | 3 times over in operations |
-| Jet, one ray a pixel | 0 | 83 | 51 / 5,000 | 63 / 6,000 | 8 cubic reads a step on a dense volume | over |
-| Jet, rays matched to cells | 0 | - | - | 12 to 16 / 1,500 | - | fits |
+| Jet, one ray a pixel | 0 | 82 | 58 / 5,000 | 69 / 6,000 | 8 cubic reads a step on a dense volume | over |
+| Jet, rays matched to cells | 0 | - | - | 12 to 17 / 1,500 | - | fits |
 | Remnant | 0 | 14 | 20 / 5,500 | 40 / 7,000 | 35 to 57 reads mean, 186 most (`variety`) | 3 times over in operations |
 
-Three settings: **reference** (`step` 0.5), **default** (1), **cheap** (1.5, stops at 1 % left). Reads for a disc 44, 29, 23; a jet about 120, 63, 44; a remnant 64, 40, 36.
+Three settings: **reference** (`step` 0.5), **default** (1), **cheap** (1.5, stops at 1 % left). Reads for a disc 44, 29, 23; a jet 131, 69, 48; a remnant 64, 40, 36.
 
 **Plan for what is over.** Beside a hole: replace the 25 small legs by the 4 to 6 large steps of `lensing-system`, and keep the light path while the camera rests. Remnant: neighbouring pieces work out the same error function twice; share it, and use a ray for 2 x 2 pixels where the map is coarse and no fold is near. Neither is built.
 
