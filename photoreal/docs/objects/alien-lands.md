@@ -183,3 +183,25 @@ COST_TABLE
 | 1 | island like coral; falls in scraps; small pieces like evenly spread birds; clouds like pancakes; animals all one tan maze; fat clay plants | rock cut by joints and beds, not by noise; falls followed by birth time with drag; splinters hang beside the piece they broke from; softer edges of cloud; posture, pigments and marking added to the record; stems as thin as the weight allows |
 | 2 | camera under ground; checks in the falls; caps with facets and no skin; glow like neon; heavy world with tall trees; canyon like clay | heights counted from the ore below; noise turned a different way for each size; soft tissue with fibres, scales and bruises; fewer, joined lamps and a darker exposure; wind load of thick air; canyon in joints |
 | 3 | one lonely mountain at dawn; forest hiding the view from the rim; drifters like potatoes; mats like one hedge; stray shelf over the lens | hilltops searched for six pieces in frame; a gap where the rim slipped; bags as thin ribbed film; higher eye and wider water; a log without shelves |
+| 4 | glow flat and burnt out; plank tips in the air; fungus wood of crumpled cloth; eclipse meadow inside a wood, with neither flowers nor giant in sight | glow uneven by age and thread, less where skin turns away; the foot of a giant set by the lowest ground under its planks; great caps calmer, because a wide sheet cannot carry small waves; trees kept out of the meadow; spores under ripe caps |
+
+ROUND5
+
+## 11. What we must build
+
+Order is by picture gained for work spent. Memory and counts are at 3024 x 1890.
+
+| # | Piece | Exists | Missing | Inputs | Memory | Distances | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|---|
+| 1 | The two switches in the body record | `world.ts`, tests | the fields in the engine's body record and settings page | planet seed, field, air, solvent, star | under 1 KB a planet | all | body record | flags only / with the reason shown to the player |
+| 2 | Raster pass for grown meshes | asked for by `living-ground` | the pass itself, in the depth of the march | mesh pages, instances | see section 9 | leaf to 3 km | - | opaque, one shadow map / light through leaves |
+| 3 | Floating rock as pages | `body()`, `bake.ts` | cutting it into pages by error; streaming; the shader form of `rock()` | piece seed, belt | near piece 5 to 40 MB, 24 far shapes shared | from 40 pixels up | 2 | one mesh a piece / pages by error |
+| 4 | Shadow and sky shade of a piece on the land | tracer only | a height interval (foot, top) in the shadow march | list of pieces | 64 bytes a piece | all | 1 | an ellipsoid / the interval map |
+| 5 | Plants of the plan on the card | `life-core`, `sow.ts` | placing on the card, by the same hash | plan, ground, light | shapes shared by kind | to 2 pixels, then colour | 2 | placed on the CPU by cells / on the card |
+| 6 | Falls and cloud as march primitives | `more.rs` | port to the shader | lip, flow, air, wind | 64 bytes each | all | march | a still fall / drops by birth time |
+| 7 | Lamps by resampling | `more.rs`, one frame, no history | reuse over time and neighbours | lamps in cells | 32 bytes a lamp | near lamps, then joined | alien-seas asks for the same | 16 nearest / resampling with reuse |
+| 8 | Animals | `beast.ts`, gait, `herd.ts` | bones on the card, a mind, sound | plan, ground, time | 1 to 4 MB a near kind | to 2 pixels | 2, 5 | still shapes swapped / skinned with feet on the ground |
+| 9 | Colour from orbit | `orbit.ts` | the same spectra in the live planet shader | star, plant pigments | none | orbit | body record | mean colour / with season and hour |
+
+**Cheapest version that still reads as the place:** 1, 2, 3 with one mesh a piece, 6 with still falls. Glow, animals and plans on the card can follow in any order.
+

@@ -4,6 +4,8 @@ use crate::m::*;
 #[derive(Clone, Copy)] pub struct Lamp { pub p: V, pub r: f32, /** radiant intensity, three bands */ pub i: V }
 #[derive(Clone, Copy)] pub struct Fog { pub kind: u32, pub c: V, pub r: V, pub dens: f32, pub size: f32, pub seed: f32, pub q: [f32; 6] }
 pub struct More { /** light given off by a square metre of each material, per steradian; true when lamps already stand for it */ pub emit: Vec<(V, bool)>, pub lamps: Vec<Lamp>, pub fog: Vec<Fog>, cell: f32, grid: std::collections::HashMap<(i32, i32, i32), Vec<u32>>, sum: Vec<f32>, full: Vec<V>, rest: f32, touch: Vec<(V, f32, f32)> }
+/// Living tissue does not shine evenly: old and young patches, threads, and less where the skin turns away. Mean about a half; the lamps stand for the same mean.
+pub fn alive(p: V, nv: f32, fp: f32) -> f32 { let mut a = 0.5 + 0.55 * noise(p * 9.0) + 0.4 * noise(p * 37.0) * (1.0 - fp * 30.0).max(0.0); if fp < 0.002 { a += 0.45 * noise(p * 310.0) * (1.0 - fp * 500.0); } a.max(0.06).min(1.3) * (0.4 + 0.6 * nv) }
 impl More {
     /// How awake living light is at a place: a resting share, and more where something has just touched it (place, reach, strength).
     pub fn awake(&self, p: V) -> f32 { let mut a = self.rest; for (c, r, s) in &self.touch { let q = p - *c; a += s * (-q.dot(q) / (r * r)).exp(); } a.min(1.0) }
