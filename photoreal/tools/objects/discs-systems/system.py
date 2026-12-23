@@ -141,7 +141,7 @@ def _compact(rng, m, feh, a_max):
     n = 2 + poisson(rng.u(S.INNER, 0, 0), 2.9 - 1.3 * smoothstep(0.35, 0.95, m), 7)
     p = 10**(0.95 + 0.42 * rng.n(S.INNER, 0, 1)) * m**0.15
     p = max(p, 0.6)
-    size = math.log10(6.0 * m**0.55) + 0.36 * rng.n(S.INNER, 0, 2)          # log10 of this family's typical core, Mearth
+    size = math.log10(4.7 * m**0.5) + 0.34 * rng.n(S.INNER, 0, 2)          # log10 of this family's typical core, Mearth
     gap = 21.0 * math.exp(0.30 * rng.n(S.INNER, 0, 3))                       # typical spacing, mutual Hill radii
     out, a = [], kepler_au(p, m)
     for k in range(n):
@@ -210,6 +210,24 @@ def _settle_down(bodies, m):
     return bodies
 
 
+def _calm(rng, bodies, m):
+    """Giants force eccentricities on the rest over 1e4 years. Take the largest each will reach from secular theory and require
+    orbits to stay 3 mutual Hill radii apart even then: first calm the pair's giants, then drop the lighter body."""
+    for tries in range(8):
+        if len(bodies) < 2: break
+        node = [_axis(rng, S.ORBIT, k, 6) for k in range(len(bodies))]
+        e = orbits.Secular(m, [b['m'] / MSUN_E for b in bodies], [b['a'] for b in bodies], [b['e'] for b in bodies], [0.0] * len(bodies), node, [0.0] * len(bodies)).e_max()
+        bad = None
+        for i in range(len(bodies) - 1):
+            p, q = bodies[i], bodies[i + 1]
+            if q['a'] * (1 - e[i + 1]) - p['a'] * (1 + e[i]) < 3 * hill_mutual(p['m'], q['m'], p['a'], q['a'], m): bad = i; break
+        if bad is None: break
+        if tries < 3:
+            for b in bodies: b['e'] *= 0.6
+        else: del bodies[bad + 1 if bodies[bad + 1]['m'] <= bodies[bad]['m'] else bad]
+    return bodies
+
+
 def _axis(rng, *addr):
     return 2 * math.pi * rng.u(*addr)
 
@@ -248,6 +266,7 @@ def mature(m, feh, key):
             b['e'] = min(rayleigh(rng.u(S.ORBIT, j, 0), sig_e), 0.7)
             if b['a'] < 0.05: b['e'] *= 0.2                                  # tides
     bodies = _settle_down(bodies, m)
+    if giants: bodies = _calm(rng, bodies, m)
     sig_i = clamp(math.radians(1.8) * (max(n, 1) / 5)**-1.9, math.radians(0.5), math.radians(18))
     chain = compact and rng.u(S.ARCH, 0, 5) < 0.85                           # born in a resonant chain
     keeps = chain and rng.u(S.ARCH, 0, 6) < 0.06                             # and still in it
@@ -256,29 +275,34 @@ def mature(m, feh, key):
         b['inc'] = rayleigh(rng.u(S.ORBIT, j, 1), sig_i)
         b['node'], b['peri'] = _axis(rng, S.ORBIT, j, 2), _axis(rng, S.ORBIT, j, 3)
         planets.append(_planet(rng, b, j, m, feh))
-    small = [p for p in planets if p.kind == COMPACT]
-    if keeps: _chain(small, m, 1.0)
-    sysm = dict(planets=planets, arch=arch, chain=chain, keeps=keeps)
+    shift = _chain([p for p in planets if p.kind == COMPACT], m) if chain else {}
+    if keeps:
+        for p in planets:
+            if p.index in shift:
+                f, p.resonance = shift[p.index]; p.a *= f; p.period = kepler_days(p.a, m); p.rate = orbits.rate_word(p.period * DAY)
+    sysm = dict(planets=planets, arch=arch, chain=chain, keeps=keeps, shift=shift)
     sysm['heavy'] = sum(p.mass * (1 - p.gas) + p.mass * p.gas * p.metals for p in planets)
     return sysm
 
 
-RATIOS = ((2, 1), (3, 2), (4, 3), (5, 4), (5, 3))
+RATIOS = ((2, 1), (3, 2), (4, 3), (5, 4))
 
 
-def _chain(ps, m, weight):
-    """Move neighbours onto the nearest first-order ratio, a little wide of it (+0.4 %), inner planet fixed."""
-    for p, q in zip(ps, ps[1:]):
-        r = q.period / p.period
-        if r > 2.6: continue
-        u, v = min(RATIOS[:4], key=lambda x: abs(math.log(r * x[1] / x[0])))
-        new = p.period * (u / v * 1.004)
-        # Never tighter than the two-planet limit with a margin.
-        a_new = kepler_au(new, m)
-        if a_new - p.a < 6 * hill_mutual(p.mass, q.mass, p.a, a_new, m): continue
-        q.period = q.period**(1 - weight) * new**weight
-        q.a = kepler_au(q.period, m); q.rate = orbits.rate_word(q.period * DAY)
-        q.resonance = f'{u}:{v}'
+def _chain(ps, m):
+    """Where each planet would sit in a resonant chain, as {index: (factor on a, 'u:v')}. Each neighbour goes to the nearest
+    first-order ratio, 0.4 % wide of it. Worked out once from the mature layout, so it cannot flip while planets move."""
+    out, inner = {}, None
+    for q in ps:
+        a = q.a
+        if inner is not None:
+            r = q.period / inner[1]
+            u, v = min(RATIOS, key=lambda x: abs(math.log(r * x[1] / x[0])))
+            t = inner[1] * u / v * 1.004; a_new = kepler_au(t, m)
+            # Too far to have been caught, or tighter than two planets can bear: left alone.
+            if r < 2.6 and a_new - inner[0] > 6 * hill_mutual(inner[2], q.mass, inner[0], a_new, m):
+                out[q.index] = (a_new / q.a, f'{u}:{v}'); a = a_new
+        inner = (a, kepler_days(a, m), q.mass)
+    return out
 
 
 def _planet(rng, b, j, m, feh):
@@ -292,7 +316,7 @@ def _planet(rng, b, j, m, feh):
         # Dry inside, a few per cent of water-rich migrants among the larger ones.
         water = 0.0003 * 10**(0.8 * pre[1]) if rng.u(S.PLANET, j, 4) > (0.15 if kind == COMPACT else 0.03) else 0.05 + 0.4 * rng.u(S.PLANET, j, 5)
         if mass > 1.2:
-            gas = clamp(0.017 * (mass / 5)**0.35 * 10**(0.32 * pre[2]), 0.001, 0.15)
+            gas = clamp(0.012 * (mass / 4)**0.35 * 10**(0.32 * pre[2]), 0.001, 0.15)
             mass = mass / (1 - gas)
     elif kind == ICY:
         water = 0.35 + 0.3 * rng.u(S.PLANET, j, 5)
@@ -357,7 +381,7 @@ def strip_time(rng, p, m):
     if p.gas <= 0 or p.kind not in (COMPACT, ROCKY): return math.inf
     solid = p.mass * (1 - p.gas)
     r_core = core_radius(solid, p.iron / (1 - p.gas), p.water / (1 - p.gas))
-    edge = valley(p.period, m) * 10**(0.022 * rng.n(S.PLANET, p.index, 6))
+    edge = 0.88 * valley(p.period, m) * 10**(0.030 * rng.n(S.PLANET, p.index, 6))
     if r_core > edge: return math.inf
     return clamp(60 * math.exp(9 * (r_core / edge - 0.8)), 10, 3000)
 
@@ -381,7 +405,14 @@ def at(sysm, m, feh, key, age, belts=True):
         g = smoothstep(0, 1, (age - 0.4 * t0) / max(min(3 * t0, life) - 0.4 * t0, 0.1)) if age < life else 1.0
         x = smoothstep(math.log(0.3 * life), math.log(life), math.log(max(age, 1e-3)))
         p.a = math.exp(math.log(p.a_birth) * (1 - x) + math.log(p.a) * x) * adia
-        p.mass = p0.mass * max(g, 1e-3)**1.5
+        if p.index in sysm['shift'] and not sysm['keeps']:                    # held in the chain until it breaks
+            w = 1 - smoothstep(math.log(chain_end) - 0.5, math.log(chain_end) + 0.5, math.log(max(age, 1e-3)))
+            f, name = sysm['shift'][p.index]; p.a *= f**w
+            if w > 0.9: p.resonance = name
+        # Solids first, gas last: an envelope only gathers on a nearly finished core.
+        gas = p0.mass * p0.gas * smoothstep(0.55, 1.0, g); solid = p0.mass * (1 - p0.gas) * max(g, 1e-3)**1.5
+        p.mass = solid + gas; k = solid / p.mass / max(1 - p0.gas, 1e-9)
+        p.iron, p.rock, p.water, p.gas = p0.iron * k, p0.rock * k, p0.water * k, gas / p.mass
         if g <= 0: continue
         young.append((p, p0, g))
     out = []
@@ -411,9 +442,6 @@ def at(sysm, m, feh, key, age, belts=True):
     planets = [p for p, _ in out]
     for p in planets:
         p.period = kepler_days(p.a, max(now, 0.02) if age < 1 else star.mass or m); p.rate = orbits.rate_word(p.period * DAY)
-    if sysm['chain'] and not sysm['keeps'] and 0.3 * life < age:
-        w = 1 - smoothstep(math.log(chain_end) - 0.7, math.log(chain_end) + 0.7, math.log(age))
-        if w > 0.02: _chain([p for p in planets if p.kind == COMPACT], m, w)
     r_star_au = rad * RSUN / AU
     keep = []
     for p in planets:
@@ -454,6 +482,8 @@ def _climate(rng, p, m, lum, rad, teff, age, life):
             p.mass = solid / (1 - env) if env < 1 else solid
             k = (1 - env) / s
             p.iron, p.rock, p.water, p.gas = p.iron * k, p.rock * k, p.water * k, env
+    if 0 < p.gas and p.mass * (1 - p.gas) < 0.9:                              # too light to hold hydrogen while warm
+        k = 1 / (1 - p.gas); p.mass /= k; p.iron, p.rock, p.water, p.gas = p.iron * k, p.rock * k, p.water * k, 0.0
     solid = max(1 - p.gas, 1e-9)
     u = rng.u(S.AIR, p.index & 63, 0)
     t0 = t_equilibrium(lum, a, 0.0, p.e)
@@ -660,8 +690,8 @@ def _belts(rng, sysm, planets, m, feh, age, life, budget, lum):
     z = lambda k: rng.n(S.BELT, 0, k)
     def belt(r, width, m0, ice, parent, k, planet=None):
         # Collisional grinding: M = M0 / (1 + t/tc). The dust share is set so 17 % of old Sun-like stars pass 5e-6 (OURS).
-        tc = 250 * (r / 40)**3.5 * (m0 / 1.0)**-1 * m**-1.2 if parent == 'icy' else 60 * (r / 3)**3.5 * (m0 / 1e-3)**-1
-        dust = 7.5e-5 * m0 / (1 + (age - life) / max(tc, 1.0)) if parent == 'icy' else 2e-3 * m0 / (1 + (age - life) / max(tc, 1))
+        tc = 250 * 10**(0.6 * rng.n(S.BELT, k, 5)) * (r / 40)**3.5 * (m0 / 1.0)**-1 * m**-1.2 if parent == 'icy' else 60 * (r / 3)**3.5 * (m0 / 1e-3)**-1
+        dust = 3.2e-4 * m0 / (1 + (age - life) / max(tc, 1.0)) if parent == 'icy' else 2e-3 * m0 / (1 + (age - life) / max(tc, 1))
         kappa = 9.0                                                          # m2/kg of dust up to 1 cm, slope -3.5, smallest 1 um (DERIVED)
         sigma = kappa * dust * MEARTH / (2 * math.pi * r * width * AU * AU)
         frac = sigma * width / (2 * r) / 1.0                                 # light caught: covered part of the sky seen from the star

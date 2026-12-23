@@ -64,12 +64,16 @@ def radius(m, iron, water, env, flux, age_myr, t_eq):
     thin = giant = None
     if env < 0.5:
         f = min(env, 0.2)
-        gyr5 = clamp(age_myr, 10, 1.2e4) / 5000
+        gyr5 = clamp(age_myr, 100, 1.2e4) / 5000                              # the fit starts at 100 Myr
         r_env = 2.06 * clamp(m, 0.8, 60)**-0.21 * (f / 0.05)**0.59 * clamp(flux, 1e-3, 1000)**0.044 * gyr5**-0.18
         # Radiative skin above the convective zone, nine scale heights to the transit level, mu = 2.3.
         grav = G * m * MEARTH / ((solid + r_env) * REARTH)**2
         skin = 9 * KB * t_eq / (MU * grav) / REARTH
         thin = solid + r_env + min(skin, 1.0)
+        # Boil-off: right after the gas disc goes, layers beyond about a fifth of the Bondi radius fly away (Owen & Wu 2016, PRIOR).
+        bondi = G * m * MEARTH * MU / (2 * KB * max(t_eq, 30)) / REARTH
+        thin = min(thin, max(1.2 * solid, 0.2 * bondi))
+        thin = min(thin, 4.0 * solid)                                         # the fluffiest known planets
     if env > 0.2:
         cold_r = ((env * hhe_radius(m)**3) + (1 - env) * core_radius(m, iron, water)**3)**(1 / 3)
         hot = 0.45 * RJUP_VOL * smoothstep(1000, 2300, t_eq) * clamp((m / MJUP)**-0.3, 0.6, 1.5)   # hot Jupiters are swollen
