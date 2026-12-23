@@ -18,6 +18,6 @@ Drawn by `photoreal/tools/objects/planet-ocean/` on branch `cloud/ocean-2`. Desi
 | `tiers-2` | left to right: reference, default, cheap. Breeze above, gale below |
 | `*.mp4` | three seconds at the default setting, 960 x 540 |
 | `linear/` | light before the camera, shared-exponent HDR, gzipped |
-| `rounds/o2-*` | small sheets from the rounds of this pass, r1 to r8 |
+| `rounds/o2-*` | small sheets from the rounds of this pass, r1 to r9 |
 
 Some views were drawn by builds a few commits apart; foam in `barrel`, `surf`, `glow`, `cove`, `rocks` and `islands` is from the last one.
