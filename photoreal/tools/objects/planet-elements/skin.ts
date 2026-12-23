@@ -17,6 +17,8 @@ export interface Geo {
 export const REFL = Float64Array.from({ length: 513 }, (_, i) => reflectance(Math.min(i / 512, 0.99995)));
 const reflectFast = (w: number) => { const x = clamp(w, 0, 0.9999) * 512, i = x | 0; return REFL[i]! + (REFL[i + 1]! - REFL[i]!) * (x - i); };
 
+/** Cheaper setting: only the strongest rocks at a place, and every other exposure step. 0: all. Set with SKIN=4 (or 3). */
+export const LESS = { keep: +(process.env.SKIN ?? 0) };
 export class Skin {
   w: World; geo: Geo; um: number[]; tab: Table[]; el: Float64Array[]; min: Float64Array[]; cf: number[]; s: Float64Array; age = 1;
   constructor(w: World, um: number[]) {
@@ -34,12 +36,13 @@ export class Skin {
   }
   /** Reflectance in each band from the current shares and exposure. */
   colour(alb: Float64Array): void {
-    const n = this.um.length, s = this.s, c = this.geo.comps, x = this.age * (NODES - 1), a = Math.min(x | 0, NODES - 2), f = x - a; let over = 0;
+    const n = this.um.length, c = this.geo.comps, hop = LESS.keep ? 2 : 1, x = this.age * (NODES - 1) / hop, a0 = Math.min(x | 0, (NODES - 1) / hop - 1), f = x - a0, a = a0 * hop; let s = this.s, over = 0;
+    if (LESS.keep) { s = s.slice(); const cut = Array.from(s).sort((p, q) => q - p)[LESS.keep - 1]!; let t = 0, left = LESS.keep; for (let j = 0; j < s.length; j++) { if (s[j]! < cut || !left) s[j] = 0; else if (s[j]! > 0) left--; t += s[j]!; } for (let j = 0; j < s.length; j++) s[j]! /= t; }
     for (let j = 0; j < s.length; j++) if (c[j]!.areal) over += s[j]!;
     for (let i = 0; i < n; i++) {
       let q = 0, w = 0, r = 0;
       for (let j = 0; j < s.length; j++) {
-        const sj = s[j]!; if (sj < 1e-5) continue; const t = this.tab[j]!, o = a * n + i, Q = t.q[o]! + (t.q[o + n]! - t.q[o]!) * f, W = t.w[o]! + (t.w[o + n]! - t.w[o]!) * f;
+        const sj = s[j]!; if (sj < 1e-5) continue; const t = this.tab[j]!, o = a * n + i, up = o + n * hop, Q = t.q[o]! + (t.q[up]! - t.q[o]!) * f, W = t.w[o]! + (t.w[up]! - t.w[o]!) * f;
         if (c[j]!.areal) r += sj * reflectFast(W); else { q += sj * Q; w += sj * Q * W; }
       }
       alb[i] = clamp((q > 0 ? (1 - over) * reflectFast(w / q) : 0) + r, 0.003, 0.985);

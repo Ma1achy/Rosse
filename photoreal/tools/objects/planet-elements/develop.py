@@ -55,7 +55,7 @@ def paint(x, body, lo, hi, name, relief=None):
 def bar(im, lo, hi, name, unit, head, sub=""):
     """Title, then scale and a short note below the picture."""
     W, H = im.size; o = title(im, head, sub); d = ImageDraw.Draw(o); s = W / 800; x0, x1, y0 = int(W * .60), int(W * .95), H + int(58 * s); c = ramp(name); t = np.linspace(0, len(c) - 1.0001, x1 - x0); i = t.astype(int); f = (t - i)[:, None]; g = srgb((c[i] * (1 - f) + c[i + 1] * f)[None].repeat(int(16 * s), 0)); o.paste(Image.fromarray(g), (x0, y0))
-    fm = lambda v: f"{v:.3g}"
+    fm = lambda v: f"{v:.0f}" if abs(v) >= 1000 else f"{v:.3g}"
     for q, a in ((0, "lm"), (.5, "mm"), (1, "rm")): d.text((x0 + q * (x1 - x0), y0 + int(31 * s)), fm(lo + q * (hi - lo)) + (" " + unit if q == 1 else ""), font=font(int(19 * s)), fill=(200, 198, 192), anchor=a)
     return o
 def title(im, t, sub=""):

@@ -18,4 +18,5 @@ Review: `photoreal/docs/objects/surface-composition-review.md`. Design, build ta
     node --test tests/elements.test.ts
     node check.ts moon          # or clementine, mercury, mars
     sh run.sh out 0.3 1 moon moon-map && python3 develop.py out quick 1 moon
+    node cheap.ts 100 moon      # cost against looks
     sh finals.sh out && python3 sheets.py out pictures
