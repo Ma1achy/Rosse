@@ -153,7 +153,7 @@ Order in every history: small hits, decay, heat, frost, run-off, spray and waves
 
 ## 5. Results
 
-19 tests, 2 s: `node --test tests/*.test.ts`. The older sets still pass with both branches joined: land-kinds 19, terrain 12, planet-surfaces 29, planet-land 25.
+20 tests, 2 s: `node --test tests/*.test.ts`. The older sets still pass with both branches joined: land-kinds 19, terrain 12, planet-surfaces 29, planet-land 25.
 
 **Brightness at every distance** (DERIVED, test: within 22 %)
 
@@ -257,6 +257,20 @@ Build order: pattern library with its test; state packing; `ground()` in WGSL ag
 | 8 | loose ground hung down walls like icicles; scree like sand | cover is read at full size and ends at the wall; large stones count fully in scree |
 | 9 | no rust or varnish on any wall; pale Mars | found in the table of numbers, not in a picture: decay wiped its own coat, sand scoured whole walls. Dust now falls last |
 | 10 | zigzag bands in Titan's ice | a bend typed in by hand; now it follows the tilt of the layers |
+
+| 11 | white specks in lava cracks, collars round cobbles, lichen on ice, grainy old snow | an amount of zero still drew frost in deep cracks (now a test); sand banks fit the stone; lichen needs rock; snow cups are wide and smooth |
+
+**The weak close-ups named in the brief, judged by us alone**
+
+| Subject | Now | Left to do |
+|---|---|---|
+| Granite | better: joints, crystals, lichen, half buried stones | corners could be rounder |
+| Salt | better: tilted plates, broken rims, real cracks | dust in low places |
+| Glacier ice | better: layers and blue depth, no plaster or round holes | light inside the ice is a surface trick, not traced |
+| Old snow | better: smooth cups, no popcorn | seams between cups too sharp in places |
+| Sandstone holes | follow beds, but few and small in the close-up | larger hollows need solids |
+| Slate | sheets and ragged ends, hidden by soil and lichen | little better than before |
+| Obsidian | mirror shine and dust in hollows, but it **still looks like loose curved tiles** | chips must be cut from a solid block, not laid on a height |
 
 Sheets of some rounds are in `rounds/` on the images branch; the earliest were drawn again from their commits.
 
