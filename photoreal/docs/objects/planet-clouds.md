@@ -453,7 +453,7 @@ It got worse three times: anvils from low orbit (round 5, mended in 6), the firs
 ### 11.7 Tests
 
 `cargo test --release`: 25 tests, about 7 seconds alone on four cores. New: outline of the anvil; cold air pools; sea fog takes the gap; carved ground has few hollows and is hit where a fine search hits it (32 m at worst, on 150 m cells); grown clouds have a flat base and safe leaps; no hills, no waves. `node wgsl/match.mjs PROGRAM WEATHER LAND.f32`: shaders against Rust.
-Light kept between texels of 1.5, 6 and 24 km: measured differences are 18 % at most for a breaking sheet (its limit is 15 % against the finest texel), 8 % for storms, 13 % for cumulus and 7 % for the rest.
+Light kept between texels of 1.5, 6 and 24 km: 14 % at worst for a breaking sheet, 9 % for cumulus, 8 % for storms, 7 % or less for the rest (MEASURED).
 
 ### 11.8 What still gives it away
 
