@@ -1,5 +1,18 @@
 # Disc volume: handoff
 
+**Round 4, branch `cloud/disc-volume-4`.** Read sections 0a to 0f of `disc-volume.md` first; what follows below is the older state. New since then: `shots.STATES` (thin, opaque, thick), `TONE` and `TONES`
+(film settings), `finish.py` (one exposure a state, and the comparison sheet), `thincost.py`, `rings.py`, `jobs/{thin,opaque,thick}[-xray].json`, `jobs/turn-{v5,v30}.json`.
+
+```
+RUN job.py OUT jobs/thin.json        # five views, 1600 px, about 30 minutes on 4 cores; the same for opaque, thick, *-xray
+RUN finish.py OUT ; RUN finish.py OUT sheet
+RUN clip.py OUT jobs/turn-v30.json   # 240 frames
+RUN thincost.py 200 ; RUN sided.py ; RUN tests/test_disc.py ; RUN tests/test_gas.py
+```
+
+**Trap:** numba keeps old machine code of `march.py` and `rings.py` when only `swirl.py` has changed. Delete `__pycache__/*.nb?` after editing `swirl.py`.
+
+
 State of the work on `exp/disc-volume`, for whoever renders next. Design: `disc-volume.md`. Sources: `disc-rendering-review.md`.
 CPU Python only. Nothing is in the renderer, and no time on a real graphics card has been measured.
 

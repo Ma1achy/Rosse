@@ -34,8 +34,8 @@ spills in the lens before the film clips it.
 | Not hot | light spread 1%, hue-keeping curve | 8% glare on linear light; each dye layer has its own curve, so rising light runs red, orange, gold, white; exposure puts the 99th percentile 8 times over white |
 | Beige | gas at 3000 to 7000 K is pale whatever the film does | lower rate: 1600 K outside to 3900 K inside before the thin-gas and lump corrections, which add up to about 40%; `deep` 1.6 for warm colours only (a choice) |
 | Clean-cut holes | wide log-normal lows | 6% of the gas is spread evenly (`floor`), long thin tail |
-| Too little streak in the low view | patterns differed from height to height and averaged out | patterns twice as tall as wide; longer born shear (`born` 7), flatter spectrum (`slope` .15) |
-| Picket fence at the ends of the low view | patterns too tall (8 and more) | `tall` 2 |
+| Too little streak in the low view | patterns differed from height to height and averaged out | patterns as tall as wide (`tall` 1.2); longer born shear (`born` 7), flatter spectrum (`slope` .15) |
+| Picket fence at the ends of the low view | patterns stood upright | sheets lean in and out by about 2.5 in radius for 1 in height (`lean`), so they show as curling filaments |
 
 ## 0c. Three states, one model
 
@@ -44,18 +44,18 @@ spills in the lens before the film clips it.
 | | `thin` (hero) | `opaque` | `thick` |
 |---|---|---|---|
 | Physics | a drained disc: little gas left, so it is seen through | the standard thin disc (Shakura and Sunyaev 1973; Page and Thorne) with a skin and glowing gas above | near the Eddington limit, held up by its own light |
-| Mass, rate (Eddington = 1) | 4.5e10 suns, 1e-4 | 4.5e10, 6e-4 | 9e10, 0.7 |
+| Mass, rate (Eddington = 1) | 4.5e10 suns, 1e-4 | 4.5e10, 6e-4 | 9e10, 0.4 |
 | Depth to the middle | 0.4 | 1500 | 300 |
-| Height over radius | .035 | .03 | .24 |
+| Height over radius | .035 | .03 | .2 at 20 GM/c^2, falling outwards |
 | Physical | heat by radius, shift, depth, dimming, light out = heat in, orbits, fall inside the last orbit | the same, and the surface law with depth | the same; height from (3/2) rate/efficiency, close to simulations |
-| Choice | the depth itself; rim at 26 GM/c^2; contrast of the lanes; black-body light from thin gas | amount of gas above the surface; rim | spread of ln T .16; rim at 34 GM/c^2; white point 14,000 K. The flow's own loss of heat into the hole is not in it |
+| Choice | the depth itself; rim at 26 GM/c^2; contrast of the lanes; black-body light from thin gas | amount of gas above the surface; rim | spread of ln T .2; rim at 60 GM/c^2; film white at 13,000 K and warm colours deepened 2.6 times. The flow's own loss of heat into the hole is not in it |
 
 **The law used for `thin`: a black body for each piece of gas, made hotter until the heat gets out.** This is a drained disc, whose ions and electrons share one temperature. It is not a hot
 two-temperature flow: that shines by synchrotron and scattered light, has no colour by temperature, and is mostly seen in radio and X-rays. Real gas this thin and cool would also have an
 opacity that changes with colour. Not modelled.
 
 **A quasar-sized disc gives no thermal X-rays.** The X-ray pictures show the same three states round a hole of 10 suns, whose gas is about 260 times hotter or more at the same rate, with
-photon energies divided by 1000. The rates there are .022, .13 and .7.
+photon energies divided by 1000. The rates there are .022, .13 and .4.
 
 ## 0d. The light law
 
@@ -76,6 +76,41 @@ its heat by construction. The other error, 8% too bright at depth 1.7, came from
 Lumps need two more corrections. The two noise fields are not independent, so taking off half the variance lost gas: `mass_norm` measures what to take off. And lumps hide part of their own light: `settle` measures
 that ring by ring (the hero lets out 0.44 to 0.53) and raises the temperature to match. The heat pattern's norm is `heat_norm`, ported from `backup/disc-volume`. Gas falling inside the last stable orbit makes no
 heat; it loses the thin-gas excess over a tenth of that radius (a choice).
+
+**Checks repeated after all this** (`sided.py`, `tests/`): left over right 24.62, 15.96, 6.28 at r = 8, 10, 20, against the fourth power of the shift 24.65, 15.97, 6.28 in the same picture and
+24.57, 15.96, 6.27 from an independent tracer. Innermost photon ring at 5.184 to 5.186 for a critical 5.196 x sqrt(1 - 2/1000) = 5.191.
+
+## 0e. Speed
+
+Thin hero, 200 px wide, against steps of 0.4 H; light delay off (`thincost.py`, counted, not timed). Light is in closed form inside each step.
+
+| | Gas samples a ray, 30 / 5 deg | Leaps | Error | Light |
+|---|---|---|---|---|
+| reference | 195 / 344 | 38 / 67 | - | - |
+| coarse (clips) | 52 / 80 | 29 / 46 | .01 / .02 | -0.3 / -0.5% |
+| coarser | 42 / 57 | 25 / 38 | .03 / .05 | -1.7 / -1.6% |
+| coarser, gas stored in a map of 5 heights | 40 / 58 | 24 / 38 | .34 / .25 | -21 / -4% |
+
+Averages are over the whole frame; gas covers 39% and 21% of it.
+
+- **The stored volume** for the thin state: 5 heights x 1024 radii x 3072 azimuths, one 16-bit number, 31 MB (half that at 8 bits). It must hold the *amount* of gas, not the noise, because amounts can be averaged without loss.
+- **Fault, open:** the map picture is up to 21% too faint at 30 degrees, though the gas in it is right to 2% at every height. The cause is not found. No picture here uses the map.
+- **Per ray** with the map (my own count): 52 samples x 4 reads + 29 leaps = about 240 reads; 52 x 200 operations + 4,000 for bending = about 15,000.
+- **At 3024x1890**, on the assumed card of the sibling job (1.07e11 reads and 4e12 operations a second): a ray for every pixel 13 ms of reads or 21 ms of arithmetic; one for every 4 pixels, 3 and 5 ms; one for every 8, 2 and 3 ms. Laying the map
+  costs about 2 ms if all done in one frame, 0.3 ms if an eighth is renewed each frame. So 8 ms is met on paper with a ray for every 4 pixels, and 4 ms with one for every 8, both leaning on reuse of the last frame. **Nothing has been timed on a card.**
+
+## 0f. What still gives it away
+
+1. Lanes are long, smooth and all of one kind. NASA's have knots and broken ends; ours look a little like grooves, most of all face-on.
+2. The hole is dark grey, not black, when the disc is exposed to blaze. This is honest lens glare, but it reads as haze.
+3. Stars shine through bright gas. The depth allows it, but a real exposure of such a disc would show no stars.
+4. At the far left and right of the 5 degree view the filaments still bunch into scallops.
+5. A faint speckle where the arch crosses the front of the disc, at the left of the hole (the light bends hardest there).
+6. The thick state shows little of its depth: no funnel light, no billows. It is the weakest of the three.
+7. Glare is round wings only: no measured lens pattern, no streaks or ghosts.
+8. The disc's total gas wanders by about 30% from moment to moment, because contrast is high and there are few large rings.
+9. Not done: gas stream from a star with the new light law, and a disc tilted to the hole's spin. The hero's hole does not spin, so for it a tilt is only a turn of the camera.
+10. The papers were not read in full (0a).
 
 Code: `photoreal/tools/objects/disc-volume/`. Research behind it: `disc-rendering-review.md`. Labels: READ, ABSTRACT, SECONDHAND, DERIVED, PRIOR.
 Everything below is a CPU reference in Python. Nothing here runs in the renderer yet. Costs are counts, not timings, unless they say measured.
