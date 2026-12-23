@@ -103,6 +103,23 @@ def split(p, cam, big=2.6, kids=6, rounds=3, wmax=1.):
     return p
 
 
+def merged(p, k):
+    """Every k neighbours on a strand become one point at their centre of light, wide enough to cover them. Light and dust are kept exactly. Neighbours that are not on one strand stay apart."""
+    if k == 1: return p
+    d = np.linalg.norm(np.diff(p[:, :3], axis=0), axis=1); run = np.concatenate([[0], np.cumsum(d > 3 * p[1:, 3] + 1e-4)]); at = np.arange(len(p)); first = np.concatenate([[0], np.nonzero(np.diff(run))[0] + 1]); g = run * 0 + (at - first[run]) // k; key = np.concatenate([[0], np.cumsum((np.diff(run) != 0) | (np.diff(g) != 0))]); n = key[-1] + 1
+    S = lambda v: np.bincount(key, v, n); l = p[:, 4:7] @ D.LUM + 1e-3 * p[:, 7] / max(p[:, 7].max(), 1e-30) * 1e-9 + 1e-20; L = S(l); x = np.stack([S(l * p[:, i]) / L for i in range(3)], 1); r2 = ((p[:, :3] - x[key])**2).sum(1); w = np.sqrt(S(l * (p[:, 3]**2 + r2 * .5)) / L); return np.concatenate([x, w[:, None]] + [S(p[:, i])[:, None] for i in range(4, 8)], 1).astype(np.float32)
+
+
+_m = {}
+def level(p, name, dist, pix, target=1.1):
+    """Points for a view from `dist`: the two merged levels whose spacing is nearest `target` pixels, faded into each other, so nothing jumps as the camera moves."""
+    u = np.clip(np.log2(max(target * pix * dist / .0016, 1.)), 0, 4.999); a = int(u); f = u - a; f = f * f * (3 - 2 * f)
+    for i in (a, a + 1):
+        if (name, i) not in _m: _m[name, i] = merged(p, 2**i)
+    if f < .02: return _m[name, a]
+    q, r = _m[name, a].copy(), _m[name, a + 1].copy(); q[:, 4:] *= 1 - f; r[:, 4:] *= f; return np.concatenate([q, r])
+
+
 def draw(cam, G, pts, slices=32, half=2, zmin=.02, rad=1.25):
     c = CCam((f32 * 3)(*cam.eye), (f32 * 3)(*cam.f), (f32 * 3)(*cam.r), (f32 * 3)(*cam.u), cam.pix, cam.w, cam.h, 1); im = np.zeros((cam.h, cam.w, 3), np.float32); n = np.zeros(2); p = arr(pts); WL.web(ct.byref(G), ct.byref(c), len(pts), p[1], slices, f32(rad), half, f32(zmin), im.ctypes.data_as(fp), n.ctypes.data_as(ct.c_void_p)); draw.steps = tuple(n); return im.astype(float)
 
@@ -139,7 +156,7 @@ def nova_points(seed=4, density=1.):
     def radius(d): m = d @ A; return 1 / np.sqrt((1 - m**2) / .80**2 + m**2) * (1 - .050 * np.exp(-(m / .16)**2)) * (1 + .020 * nz(d, 1.7, 1005, 2) + .014 * nz(d, 4.3, 1011, 3))      # pinched a little at the belt; dented
     def mask(d):      # where the gas is: belt, two tropic rings, caps, and patches that leave real holes
         m = d @ A + .016 * nz(d, 2.7, 1013, 2); p = nz(d, 1.55, 1001 + seed, 3); belt = np.exp(-(m / .048)**2) * (.85 + .35 * nz(d, 3.3, 1015, 2)).clip(.35); trop = sum(np.exp(-((m - s * .56) / .045)**2) for s in (-1, 1)) * (.35 + .7 * nz(d, 2.4, 1016, 2)).clip(0); cap = 1 / (1 + np.exp(-(np.abs(m) - .865) / .022)) * (.75 + .5 * nz(d, 4.1, 1017, 2)).clip(.1)
-        return 4.2 * belt + .9 * trop + 1.15 * cap + .42 * np.exp(1.15 * p - .35), belt, cap
+        return 4.8 * belt + .9 * trop + 1.15 * cap + .42 * np.exp(1.15 * p - .35), belt, cap
     def hue(d, belt, cap): return np.clip(.20 + .42 * cap - .10 * belt + .16 * nz(d, 2.2, 1019, 3), .05, .75)[:, None]
     def warp(d): return LK.unit(d + nz3(d, 2.3, 1021, 3) * .10 + nz3(d, 8., 1023, 3) * .026)
     def add(x, w, l, h): x = np.asarray(x); f = lambda a: np.broadcast_to(np.asarray(a, float), len(x))[:, None]; P.append(np.concatenate([x, f(w), f(l) * (red * (1 - h) + teal * h), np.zeros((len(x), 1))], 1))

@@ -75,8 +75,8 @@ def fed3(rin=9., rout=34., t=0.):
     """An X-ray pulsar near its Eddington rate per pole, second look: a thin calm disc, thin curtains, and walls of light that fade at the top."""
     a = near_hole(hr=.034, levels=3, tex=.22, heat=.05, tau=60., dtex=.4, soft=1.); a.set(M=0, bh=0, rin=a.P.rd * rin / rout, lit=.5); r = np.exp(-np.arange(NR) * 13.8155 / (NR - 1)); a.Tr = 7.5e6 * (r * rout / rin)**-.75 * np.maximum(1 - .9 * np.sqrt(np.minimum(rin / rout / r, 1)), .05)**.25 * 1.35; a.set(t=t)
     th = np.pi * (np.arange(512) + .5) / 512; ph = 2 * np.pi * (np.arange(1024) + .5) / 1024; x = np.stack([np.sin(th)[:, None] * np.cos(ph), np.sin(th)[:, None] * np.sin(ph), np.broadcast_to(np.cos(th)[:, None], (512, 1024))], -1).reshape(-1, 3); m = Star3([], T0=8.5e6, Teq=6.5e6, tilt=.42).T(x).reshape(512, 1024)
-    return Pulsar(m, a, tilt=.42, col_h=.26, col_w=.026, col_T=6.4e7, col_a=150., bub=.10, rin=rin, disc=rout, fun_a=95., fun_w=.040, fun_T=1.1e7, arc=.42, irr=1.4, rmed=rout * 1.35, t=t, thin=1.)
-def column_near(): s = fed3(); c = cam(polar(4.0, 70, -48), 42, target=(.35, -.05, .75)); w = light(COL, 2.6e7)[1]; return s, c, s.render(c, COL, w * 1e-4), w, 1.6, 'Accretion column on a magnetic pole, 3 km high: gas falls at half the speed of light, stops, and sinks as a thin curved wall that shines through its sides. 0.5-3, 3-8, 8-30 keV'
+    return Pulsar(m, a, tilt=.42, col_h=.27, col_w=.026, col_T=6.4e7, col_a=120., bub=.13, rin=rin, disc=rout, fun_a=60., fun_w=.040, fun_T=1.1e7, arc=.42, irr=1.4, rmed=rout * 1.35, t=t, thin=2.)
+def column_near(): s = fed3(); c = cam(polar(4.0, 70, -48), 33, target=(.42, -.05, .86)); w = light(COL, 2.6e7)[1]; return s, c, s.render(c, COL, w * 1e-4), w, .5, 'Accretion column on a magnetic pole, 3 km high: gas falls at half the speed of light, stops, and sinks as a thin curved wall that shines through its sides. 0.5-3, 3-8, 8-30 keV'
 def column_mid(): s = fed3(); c = cam(polar(27, 66, -40), 44); w = light(MID, 1.05e7)[1]; return s, c, s.render(c, MID, w * 6e-6), w, .8, 'Accreting pulsar: the field cuts the disc off and guides its gas to both poles. 0.5-2, 2-5, 5-12 keV'
 
 

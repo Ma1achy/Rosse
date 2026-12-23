@@ -30,10 +30,23 @@ static const f32 EB[3] = {5, 17, 50};      // keV, middle of each band
 static f32 cyc_keV(const NS &N, f32 r, f32 mu) { return 11.6f * N.B12 * .5f * sqrtf(1 + 3 * mu * mu) / (r * r * r); }
 static f32 kx(const NS &N, f32 E, f32 ec) { return .0004f + min(sq(E / ec), 1.f); }      // the floor: a little X light turns into O light and back
 struct Plasma { f32 al, T; };
+// What the lines carry does not depend on the view and hardly on time, so it can be read from a small volume in (longitude, line size, place along the line): one read for 17 noise octaves.
+static std::vector<uint8_t> LOAD; static int LP = 0, LL = 0, LM = 0; static const f32 PH1 = 2.6f, L1 = 6.f;
+static void load_of(f32 ph, f32 l, f32 mu, f32 t, f32 &A, f32 &B);
+static bool load_map(f32 ph, f32 l, f32 mu, f32 &A, f32 &B) {
+    if (!LP || fabsf(ph) >= PH1 || l >= L1) return false; f32 x = (ph / PH1 * .5f + .5f) * LP - .5f, y = sqrtf(max(l, 0.f) / L1) * LL - .5f, z = (mu * .5f + .5f) * LM - .5f; x = clamp(x, 0, LP - 1.001f); y = clamp(y, 0, LL - 1.001f); z = clamp(z, 0, LM - 1.001f); int i = x, j = y, k = z; x -= i; y -= j; z -= k; f32 o[2] = {0, 0};
+    for (int c = 0; c < 8; c++) { f32 w = (c & 1 ? x : 1 - x) * (c & 2 ? y : 1 - y) * (c & 4 ? z : 1 - z); const uint8_t *q = &LOAD[2 * (((size_t)(k + (c >> 2)) * LL + j + (c >> 1 & 1)) * LP + i + (c & 1))]; o[0] += w * q[0]; o[1] += w * q[1]; } A = (o[0] - 128) / 32; B = (o[1] - 128) / 640; return true; }
+static void load_of(f32 ph, f32 l, f32 mu, f32 t, f32 &A, f32 &B) {
+    V q = v3(ph * 5.5f, l * 6.5f, mu * .55f + t); f32 a = fbm(q + noise3(q * .6f, 901) * .35f, 902, 6, .68f), b = fbm(v3(ph * 23, l * 19, mu * .9f + 2 * t), 903, 4, .66f), c = fbm(v3(ph * 4.f, l * 5.f, mu * 3.2f - t), 904, 4, .6f);      // load of each bundle of lines, almost even along it
+    A = 1.05f * a + .38f * b + .45f * c; B = .055f * a + .05f * b;
+}
+extern "C" void bake_load(int np, int nl, int nm) { LP = 0; if (!np) return; LOAD.assign((size_t)2 * np * nl * nm, 0);
+#pragma omp parallel for schedule(dynamic, 2)
+    for (int j = 0; j < nl; j++) for (int k = 0; k < nm; k++) for (int i = 0; i < np; i++) { f32 A, B; load_of(((i + .5f) / np * 2 - 1) * PH1, sq((j + .5f) / nl) * L1, (k + .5f) / nm * 2 - 1, 0, A, B); uint8_t *q = &LOAD[2 * (((size_t)k * nl + j) * np + i)]; q[0] = clamp(A * 32 + 128.5f, 0, 255); q[1] = clamp(B * 640 + 128.5f, 0, 255); }
+    LL = nl; LM = nm; LP = np; }
 static Plasma plasma(const NS &N, const Fire &f, f32 r, f32 t) {
-    V q = v3(f.ph * 5.5f, (f.L - 1) * 6.5f, f.mu * .55f + t); f32 a = fbm(q + noise3(q * .6f, 901) * .35f, 902, 6, .68f), b = fbm(v3(f.ph * 23, (f.L - 1) * 19, f.mu * .9f + 2 * t), 903, 4, .66f), c = fbm(v3(f.ph * 4.f, (f.L - 1) * 5.f, f.mu * 3.2f - t), 904, 4, .6f);      // load of each bundle of lines, almost even along it
-    f32 load = expf(N.thread * (1.05f * a + .38f * b + .45f * c)), e = expf(-max(f.s - .55f, 0.f) / N.soft), al = N.fa * e * load, dl = N.soft * f.w * f.perp, ec = cyc_keV(N, r, f.mu), k = kx(N, 22, ec);
-    f32 tau = al * k * dl * (1 + max(.55f - f.s, 0.f) / N.soft), core = N.fa * load * k * dl * (1 + .45f / N.soft); return {al, N.fT * powf((tau + .667f) / (max(core, tau) + .667f), .25f) * expf(N.thread * (.055f * a + .05f * b))};      // bundles with more heat of their own
+    f32 A, B; if (!load_map(f.ph, f.L - 1, f.mu, A, B)) load_of(f.ph, f.L - 1, f.mu, t, A, B); f32 load = expf(N.thread * A), e = expf(-max(f.s - .55f, 0.f) / N.soft), al = N.fa * e * load, dl = N.soft * f.w * f.perp, ec = cyc_keV(N, r, f.mu), k = kx(N, 22, ec);
+    f32 tau = al * k * dl * (1 + max(.55f - f.s, 0.f) / N.soft), core = N.fa * load * k * dl * (1 + .45f / N.soft); return {al, N.fT * powf((tau + .667f) / (max(core, tau) + .667f), .25f) * expf(N.thread * B)};      // bundles with more heat of their own
 }
 extern "C" void star3(const NS *Np, const Cap *C, int nc, const Maps *mp, const Cam2 *K_, const f32 *fpt, int nf, f32 *img, f32 *see, double *count) {
     const NS &N = *Np; const Maps &m = *mp; f32 M = N.M; double nst = 0, nr = 0;
@@ -59,7 +72,7 @@ extern "C" void star3(const NS *Np, const Cap *C, int nc, const Maps *mp, const 
                 p = n; v = u; r = rn; if (hit) break; }
             if (hit && tr.x + tr.y + tr.z > .004f) {
                 f32 ca = clamp(-dot(p, v), 0, 1), q1 = sqrtf(1 - 2 * M); V tt = v * -1.f - p * ca; V kk = p * ca + tt * q1; f32 be = 2 * PI * N.spin * N.look / q1; f32 g = 1 / sqrtf(1 - be * be * (p.x * p.x + p.y * p.y)), D = 1 / (g * (1 - be * (-p.y * kk.x + p.x * kk.y))), mu = clamp(ca * D, 0.f, 1.f); f32 an = -2 * PI * (f32)fmod((double)N.spin * N.t, 1.0); V X = N.fire > 0 ? p : rotz(p, an); f32 t4 = cap_T4(N, C, nc, X);
-                if (N.irr > 0) { f32 e = 0; for (int i = 0; i < nf; i++) { V x = vv(fpt + 3 * i) - p; f32 e2 = dot(x, x) + .045f; e += max(dot(x, p) / sqrtf(e2) + .03f, 0.f) / e2; } t4 += sq(sq(N.fT * .42f)) * N.irr * (e / max(nf, 1) + .0035f);      /* the last term: light that the halo sends back to every side */ }
+                if (N.irr > 0 && N.fire > 0) { f32 e = 0; for (int i = 0; i < nf; i++) { V x = vv(fpt + 3 * i) - p; f32 e2 = dot(x, x) + .045f; e += max(dot(x, p) / sqrtf(e2) + .03f, 0.f) / e2; } t4 += sq(sq(N.fT * .42f)) * N.irr * (e / max(nf, 1) + .0035f);      /* the last term: light that the halo sends back to every side */ }
                 f32 T = powf(t4, .25f); V L = light(m, T * D * q1); V H = {powf(.03f + .97f * mu, N.hr) * (1 + .5f * N.hr), powf(.03f + .97f * mu, N.hg) * (1 + .5f * N.hg), powf(.03f + .97f * mu, N.hb) * (1 + .5f * N.hb)}; c += L * H * tr;      // hydrogen atmosphere: darker toward the limb, more so for hard photons; each band keeps its flux
                 if (N.grid > 0) { f32 la = asinf(clamp(X.z, -1, 1)) * (12 / PI), lo = atan2f(X.y, X.x) * (12 / PI), fl = K_->pix * len(vv(K_->eye)) * 4, cs = sqrtf(max(1 - X.z * X.z, 1e-4f)); f32 g1 = fabsf(la - floorf(la + .5f)), g2 = fabsf(lo - floorf(lo + .5f)) * cs; f32 w = max(smooth(1.6f * fl, .5f * fl, g1), fabsf(la) < 5.5f ? smooth(1.6f * fl, .5f * fl, g2) : 0); c += v3(.55f, .75f, 1.f) * (w * N.grid); }
             } else if (tr.x + tr.y + tr.z > .004f) { for (int i = 0; i < 40 && len(p) < 400; i++) { f32 h = .25f * len(p), r2; V mid = p + v * (.5f * h); r2 = dot(mid, mid); V ac = mid * (K / (r2 * r2 * sqrtf(r2))); p += v * h + ac * (.5f * h * h); v += ac * h; } c += milky(m.gal, unit(v)) * tr * m.sky; sn += tr.y; }
