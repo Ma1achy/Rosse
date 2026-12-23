@@ -2350,6 +2350,7 @@ export class RenderResources {
     const data = this.currentData!;
     const w = Math.max(64, Math.floor(camera.width));
     const h = Math.max(64, Math.floor(camera.height));
+    this.dustVolume.matchedAllowed = !!obs.filmDevice && obs.filmDevice !== 'telescope' || !displaySupplements(obs).length;
     const { tilesX, tilesY, numTiles, halfW, halfH } = this.ensureViewportBuffers(w, h, obs.shaderDebugMode === 5, true);
     const film = obs.filmDevice && obs.filmDevice !== 'telescope' && !obs.shaderDebugMode
       ? obs.filmDevice : undefined;

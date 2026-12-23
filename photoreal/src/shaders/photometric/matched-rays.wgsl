@@ -4,8 +4,8 @@
 // tent and the raster's bilinear step. The result is light blurred by exactly
 // the stars' own spline, so one finishing blur gives both the telescope's.
 //
-// One ray per 2 x 2 pixels, positions repeating over 8 x 8 rays (16 x 16
-// pixels) and 16 frames. Each table entry holds a ray (bits 0..4: its place in
+// One ray per MR_GAP x MR_GAP pixels, positions repeating over MR_TILE pixels
+// and 16 frames. Each table entry holds a ray (bits 0..4: its place in
 // the 5 x 5 cells about the pixel's) and a weight (bits 5..15, of 2047).
 // Per frame and pixel: 5 "kept" entries, solved for all 16 frames together
 // (they sum to 1 over the cycle), then 12 "alone" entries (sum 1), for a
@@ -13,7 +13,8 @@
 const MR_KEPT: u32 = 5u;
 const MR_ALONE: u32 = 12u;
 const MR_WORDS: u32 = 9u;
-const MR_TILE: u32 = 16u;
+override MR_GAP: u32 = 2u;
+override MR_TILE: u32 = 16u;
 // Weight at which the first frame's own rebuild stays in the sum, for pixels
 // no kept ray has reached yet.
 const MR_PRIOR: f32 = 0.1;
@@ -47,7 +48,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
   let size = textureDimensions(mr_out);
   if (any(id.xy >= size)) { return; }
   let dims = vec2<i32>(textureDimensions(mr_mean));
-  let c = vec2<i32>(id.xy / 2u);
+  let c = vec2<i32>(id.xy / MR_GAP);
   let place = (id.y % MR_TILE) * MR_TILE + id.x % MR_TILE;
   let at = (mr.frame * MR_TILE * MR_TILE + place) * MR_WORDS;
   var kept = vec4f(0.0);
@@ -82,7 +83,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 fn expand(@builtin(global_invocation_id) id: vec3<u32>) {
   if (any(id.xy >= textureDimensions(mr_out))) { return; }
   let dims = vec2<i32>(textureDimensions(mr_mean));
-  let u = vec2f(id.xy) * 0.5 - 0.25;
+  let u = (vec2f(id.xy) + 0.5) / f32(MR_GAP) - 0.5;
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
   var sum = vec4f(0.0);

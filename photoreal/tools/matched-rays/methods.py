@@ -5,11 +5,11 @@ import numpy as np, functools
 from scipy.fft import rfft2,irfft2,next_fast_len
 import solve as S
 from scipy.ndimage import map_coordinates
-FW=4
+FW=1
 def conv(img,ker):
     """img (h,w[,3]) with centred ker (n,n) or (3,n,n); edges reflected"""
     r=ker.shape[-1]//2; r=min(r,img.shape[0]//2,img.shape[1]//2,120); c=ker.shape[-1]//2; k=ker[...,c-r:c+r+1,c-r:c+r+1]; k=k/k.sum((-1,-2),keepdims=True)
-    a=np.pad(img,((r,r),(r,r))+((0,0),)*(img.ndim-2),'reflect'); sh=(next_fast_len(a.shape[0]+r),next_fast_len(a.shape[1]+r)); out=np.empty_like(img)
+    a=np.pad(img.astype('f4'),((r,r),(r,r))+((0,0),)*(img.ndim-2),'reflect'); k=k.astype('f4'); sh=(next_fast_len(a.shape[0]+r),next_fast_len(a.shape[1]+r)); out=np.empty_like(img)
     for b in range(1 if img.ndim==2 else img.shape[2]):
         x=a if img.ndim==2 else a[...,b]; q=k if k.ndim==2 else k[b]
         y=irfft2(rfft2(x,sh,workers=FW)*rfft2(q,sh,workers=FW),sh,workers=FW)[2*r:2*r+img.shape[0],2*r:2*r+img.shape[1]]
@@ -36,7 +36,7 @@ class Traced(Lib):
         f=f"{scene.D}/rays/{s.view}{s.tag}-{key}-{off[0]}_{off[1]}.npy"
         if not os.path.exists(f):
             h,w=ky.shape; H,W=-(-h//2)*2,-(-w//16)*16; pad=lambda a:np.pad(a,((0,H-h),(0,W-w)),'edge'); q=scene.tiles(H,W); r=np.stack([s.c[0]+.5*(pad(kx)+off[1]),s.c[1]+.5*(pad(ky)+off[0]),pad(p)],-1).reshape(-1,3)[q]
-            a=scene.rays(s.view,1280,800,r,**{'fp':2,'y':1,'x':.12,**s.o}); z=np.empty_like(a); z[q]=a; os.makedirs(scene.D+'/rays',exist_ok=True); np.save(f+'.part.npy',z.reshape(H,W,5)[:h,:w]); os.rename(f+'.part.npy',f)
+            a=scene.rays(s.view,1280,800,r,**{'fp':2,'y':1,'x':.12,**s.o}); z=np.empty_like(a); z[q]=a; os.makedirs(scene.D+'/rays',exist_ok=True); p_=f'{f}.{os.getpid()}.npy'; np.save(p_,z.reshape(H,W,5)[:h,:w]); os.rename(p_,f)
         return np.load(f)[...,s.ch].astype('f8')
     ch=slice(1,4)
 def up(V,s,h,w,shift=0.):
@@ -93,9 +93,11 @@ class B:
 class C:
     name='C spread rays'
     def __init__(s,P,sp,**k): s.sp=sp; s.P=P; g=S.gaussian(.6*sp,int(5*sp)); s.g=np.stack([g]*3); s.K=P
-    def px(s,lib,j,off):
-        ky,kx,p=lattice(j,s.sp,lib.h,lib.w); V=lib.take(ky,kx,p,off,f'L{s.sp}-{j%16}'); z=np.zeros((2*lib.h,2*lib.w,6)); ok=(ky<2*lib.h)&(kx<2*lib.w); z[ky[ok],kx[ok],:3]=V[ok]; z[ky[ok],kx[ok],3:]=1; q=(2*s.sp)**2
-        return np.concatenate([q*conv(z[...,a:a+3],K)[1::2,1::2] for K in (s.K,s.g) for a in (0,3)],-1)
+    def raw(s,lib,j,off):
+        """the frame's rays on the half-pixel lattice: light and a count"""
+        ky,kx,p=lattice(j,s.sp,lib.h,lib.w); V=lib.take(ky,kx,p,off,f'L{s.sp}-{j%16}'); z=np.zeros((2*lib.h,2*lib.w,4),'f4'); ok=(ky<2*lib.h)&(kx<2*lib.w); z[ky[ok],kx[ok],:3]=V[ok]; z[ky[ok],kx[ok],3]=(2*s.sp)**2; z[...,:3]*=(2*s.sp)**2; return z
+    def spread(s,z): c=np.repeat(z[...,3:],3,-1); return np.concatenate([conv(q,K)[1::2,1::2] for K in (s.K,s.g) for q in (z[...,:3],c)],-1)
+    def px(s,lib,j,off): return s.spread(s.raw(lib,j,off))
     def fin(s,a,n):
         # where the spread has not reached a ray yet, a wider one does
         d=np.maximum(a[...,3:6],1e-12); t=np.clip(4*n*d-.0,0,1); return a[...,:3]/d*t+(1-t)*a[...,6:9]/np.maximum(a[...,9:],1e-12)
@@ -153,11 +155,12 @@ class G:
     def fin(s,a,n,first=None): return conv(s.merge(a,n,a[...,:3] if first is None else first),s.B)
 # ---- playing frames
 def still(m,lib,ns=(16,)):
-    acc=0; out={}
+    """held view after n frames; sums are linear, so what is spread or stretched afterwards is done once"""
+    acc=0; out={}; late=isinstance(m,C)
     for j in range(max(ns)):
-        q=m.px(lib,j,(0,0)); acc=acc+q
+        q=m.raw(lib,j,(0,0)) if late else m.px(lib,j,(0,0)); acc=acc+q
         if j==0: x=dict(first=q[...,:3]) if isinstance(m,G) else {}
-        if j+1 in ns: out[j+1]=m.fin(acc/(j+1),j+1,**x)
+        if j+1 in ns: q=acc/(j+1); out[j+1]=m.fin(m.spread(q) if late else q,j+1,**x)
     return out
 def cubic(a,dy,dx):
     """a(y+dy, x+dx): the Catmull-Rom history fetch"""
@@ -168,10 +171,12 @@ def cubic(a,dy,dx):
     return a
 def path(v=(1,3),frames=14): return [(t,((t-frames+1)*v[0],(t-frames+1)*v[1])) for t in range(frames)]
 def moving(m,lib,v=(1,3),frames=14,keep=.1):
-    """a panning camera, v half pixels a frame, older rays carried in the running sum; the last frame lands on off = 0"""
-    acc=None
+    """A panning camera, v half pixels a frame, older rays carried in the running sum; the last frame lands on off = 0. Spread rays keep their exact places; the others fetch their history with a cubic."""
+    acc=None; late=isinstance(m,C)
     for t,o in path(v,frames):
-        q=m.px(lib,t,o)
-        if acc is None: acc=q
-        else: a=max(1/(t+1),keep); acc=(1-a)*cubic(acc,v[0]/2,v[1]/2)+a*q
-    return m.fin(acc,min(frames,16))
+        q=m.raw(lib,t,o) if late else m.px(lib,t,o); a=max(1/(t+1),keep)
+        if acc is None: acc=q; continue
+        if late: h=np.zeros_like(acc); h[:-v[0] or None,:-v[1] or None]=acc[v[0]:,v[1]:]
+        else: h=cubic(acc,v[0]/2,v[1]/2)
+        acc=(1-a)*h+a*q
+    return m.fin(m.spread(acc) if late else acc,min(frames,16))

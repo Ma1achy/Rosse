@@ -11,6 +11,7 @@
 int main(int c,char**v){if(c<8)return 1;loadScene(v[1],v[2]);loadFrame(atoi(v[3]));int W=atoi(v[4]),H=atoi(v[5]);
  std::map<std::string,double>o={{"fp",2},{"x",.12},{"y",1},{"ph",1},{"dx",0},{"dy",0},{"dz",0},{"zoom",1},{"froxel",0}};
  for(int i=8;i<c;i++){std::string a=v[i];auto p=a.find('=');auto k=a.substr(0,p);if(!o.count(k)){fprintf(stderr,"option? %s\n",v[i]);return 1;}o[k]=atof(a.c_str()+p+1);}
+ u_acc.grid=float4{2,0,0,0}; // captures older than this field hold nothing there
  // the full frame around the captured centre
  obs.cam_r0.w+=.5f*(W-obs.screen_cfg.x);obs.cam_r1.w+=.5f*(H-obs.screen_cfg.y);obs.screen_cfg.x=W;obs.screen_cfg.y=H;obs.reserved0.y*=o["zoom"];
  float3 right{obs.inv_cam_r0.x,obs.inv_cam_r1.x,obs.inv_cam_r2.x},down{obs.inv_cam_r0.y,obs.inv_cam_r1.y,obs.inv_cam_r2.y},fwd{-obs.inv_cam_r0.z,-obs.inv_cam_r1.z,-obs.inv_cam_r2.z};

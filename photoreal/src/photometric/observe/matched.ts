@@ -1,9 +1,18 @@
 import type { Kernel } from './psf';
 
-/** Matched rays (docs/matched-rays.md): off unless the page asks (?matchedRays=1). */
-export function matchedRaysWanted(): boolean {
-  if (typeof location === 'undefined') return false;
-  return new URLSearchParams(location.search).get('matchedRays') === '1';
+export type MatchedSpacing = 2 | 4 | 8;
+
+/**
+ * Matched rays (docs/matched-rays.md): off unless the page asks. ?matchedRays=S
+ * draws one ray per S x S pixels (2, 4 or 8) with steps so much shorter that a
+ * frame costs no more than today's; ?matchedStep sets the step scale by hand.
+ */
+export function matchedRaysWanted(): { spacing: MatchedSpacing; step: number } | null {
+  if (typeof location === 'undefined') return null;
+  const q = new URLSearchParams(location.search), spacing = Number(q.get('matchedRays'));
+  if (spacing !== 2 && spacing !== 4 && spacing !== 8) return null;
+  const step = Number(q.get('matchedStep'));
+  return { spacing, step: step > 0 && step <= 1 ? step : 4 / spacing ** 2 };
 }
 
 const SPLINE = [1 / 6, 2 / 3, 1 / 6] as const;

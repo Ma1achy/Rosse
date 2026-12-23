@@ -10,8 +10,10 @@ import { cameraEye, type CameraState } from '../rosse-core/camera';
 import { LUT_N, LUT_NA } from './physics/dust/gamer';
 import { blueNoiseRanks } from './generated/blue-noise';
 import gamerLutUrl from './physics/data/gamer-lut.r16f?url';
-import matchedTableUrl from './physics/data/matched-rays.bin?url';
-import { matchedRaysWanted } from './observe/matched';
+import matched2 from './physics/data/matched-rays-2.bin?url';
+import matched4 from './physics/data/matched-rays-4.bin?url';
+import matched8 from './physics/data/matched-rays-8.bin?url';
+import { matchedRaysWanted, type MatchedSpacing } from './observe/matched';
 import { stellarPattern, STELLAR_PATTERN_FLOATS } from './stellar-volume';
 import type { GalaxyStructureContext } from './subsystems/galaxy-field';
 import { GpuClock, bandRows, marchGroups, marchPlan, type BandPart, type SubmitCut } from './gpu/submit-budget';
@@ -98,6 +100,7 @@ function defaultKernelSplit(): boolean {
   if (typeof location === 'undefined') return true;
   return new URLSearchParams(location.search).get('kernelSplit') !== '0';
 }
+const MATCHED_TABLES = { 2: matched2, 4: matched4, 8: matched8 } as const;
 /** Star map texels a side (stellar-source.wgsl SS_MAP). */
 export const SS_MAP = 1024;
 /** Catalogue slices of the spectra pass (stellar-spectra.wgsl SLICES). */
@@ -198,7 +201,13 @@ export class DustVolume {
   private matched: {
     table: GPUBuffer; places: GPUBuffer; params: GPUBuffer[]; rebuild: GPUComputePipeline; expand: GPUComputePipeline;
     sum?: GPUBuffer; out?: GPUTexture; bgs: GPUBindGroup[]; expandBg?: GPUBindGroup; fresh: boolean;
+    /** Pixels between rays, step length scale, rays across the repeating tile. */
+    spacing: MatchedSpacing; step: number; across: number;
   } | null = null;
+  /** Off while a survey draws filter layers: they march at half resolution. */
+  matchedAllowed = true;
+  private get solved() { return this.matchedAllowed ? this.matched : null; }
+  private solvedNow = false;
   private wide: [number, number] = [1, 1];
   /** The 3 x 3 tent publishes from mean into the raster's set. */
   private tentBg: GPUBindGroup | null = null;
@@ -460,11 +469,11 @@ export class DustVolume {
     this.ksBandLayout = device.createBindGroupLayout({ label: 'dust march ks band', entries: [buf(0, 'uniform'), buf(1, 'storage')] });
     this.spatialPipe = pipe(shaders.spatial);
     for (let j = 0; j < DV_ACC_FRAMES; j++) {
-      const b = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      const b = device.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       // cfg: the field filter as a fraction of the step (an eighth on the
       // resolved first frame, a thirty-third on averaged frames); step scale 1;
       // the light froxel's cell width in half-resolution texels.
-      device.queue.writeBuffer(b, 0, Float32Array.of(...dvJitter(j), 1 / (j + 1), j === 0 ? 0.12 : 0.03, 1, 0, 0));
+      device.queue.writeBuffer(b, 0, Float32Array.of(...dvJitter(j), 1 / (j + 1), j === 0 ? 0.12 : 0.03, 1, 0, 0, 2, 0, 0, 0));
       this.accBufs.push(b);
     }
     this.ensureHalf(64, 64);
@@ -478,7 +487,8 @@ export class DustVolume {
     const ranks = blueNoiseRanks();
     this.blue = device.createBuffer({ size: ranks.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     device.queue.writeBuffer(this.blue, 0, ranks);
-    if (matchedRaysWanted()) void this.loadMatched(shaders.matched);
+    const wanted = matchedRaysWanted();
+    if (wanted) void this.loadMatched(shaders.matched, wanted.spacing, wanted.step);
     // Baked at build time (tools/gamer-lut.ts), 128 KiB. Until it arrives the
     // field is flat (unit mean), which is the right image for that moment.
     void fetch(gamerLutUrl).then(r => r.arrayBuffer()).then(buf => {
@@ -508,9 +518,9 @@ export class DustVolume {
     }).catch(() => { /* keep the flat field */ });
   }
 
-  private async loadMatched(code: string): Promise<void> {
+  private async loadMatched(code: string, spacing: MatchedSpacing, step: number): Promise<void> {
     const device = this.device!;
-    const data = await fetch(matchedTableUrl).then(r => r.arrayBuffer());
+    const data = await fetch(MATCHED_TABLES[spacing]).then(r => r.arrayBuffer());
     if (this.device !== device) return;
     const words = data.byteLength - 2048;
     const table = device.createBuffer({ label: 'matched rays weights', size: words, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
@@ -523,14 +533,14 @@ export class DustVolume {
       const v = new DataView(new ArrayBuffer(16));
       v.setUint32(0, j, true); v.setFloat32(4, 1 / (j + 1), true);
       device.queue.writeBuffer(b, 0, v.buffer);
-      device.queue.writeBuffer(this.accBufs[j]!, 28, Float32Array.of(j + 1));
       return b;
     });
+    const across = spacing === 2 ? 8 : 4;
+    const constants = { MR_GAP: spacing, MR_TILE: across * spacing };
     const module = device.createShaderModule({ label: 'matched rays', code });
-    const pipe = (entryPoint: string) => device.createComputePipeline({ label: 'matched rays ' + entryPoint, layout: 'auto', compute: { module, entryPoint } });
-    this.matched = { table, places, params, rebuild: pipe('main'), expand: pipe('expand'), bgs: [], fresh: false };
-    this.makeWide();
-    this.invalidate();
+    const pipe = (entryPoint: string) => device.createComputePipeline({ label: 'matched rays ' + entryPoint, layout: 'auto', compute: { module, entryPoint, constants: entryPoint === 'main' ? constants : { MR_GAP: spacing } } });
+    this.matched = { table, places, params, rebuild: pipe('main'), expand: pipe('expand'), bgs: [], fresh: false, spacing, step, across };
+    this.ensureHalf(this.halfW, this.halfH, ...this.wide);
     this.onMatched?.();
   }
 
@@ -538,7 +548,7 @@ export class DustVolume {
   onMatched?: () => void;
 
   private makeWide(): void {
-    const m = this.matched, [w, h] = this.wide;
+    const m = this.solved, [w, h] = this.wide;
     if (!m) return;
     m.sum?.destroy(); m.out?.destroy();
     m.sum = this.device!.createBuffer({ label: 'matched rays sum', size: 16 * w * h, usage: GPUBufferUsage.STORAGE });
@@ -605,10 +615,19 @@ export class DustVolume {
 
   /** Half-resolution march outputs. Returns true when reallocated. */
   ensureHalf(w: number, h: number, width = 2 * w, height = 2 * h): boolean {
-    const wider = this.wide[0] !== width || this.wide[1] !== height;
+    const solved = this.solved, gap = solved?.spacing ?? 2;
+    const wider = this.wide[0] !== width || this.wide[1] !== height, turned = this.solvedNow !== !!solved;
     this.wide = [width, height];
+    this.solvedNow = !!solved;
+    if (gap !== 2) { w = Math.ceil(width / gap); h = Math.ceil(height / gap); }
+    if (turned) {
+      this.accBufs.forEach((b, j) => {
+        this.device!.queue.writeBuffer(b, 20, Float32Array.of(solved?.step ?? 1));
+        this.device!.queue.writeBuffer(b, 32, Float32Array.of(gap, solved ? j + 1 : 0, solved?.across ?? 0, 0));
+      });
+    }
     if (this.half.length && this.halfW === w && this.halfH === h) {
-      if (!wider || !this.matched) return false;
+      if (!turned && !(wider && solved)) return false;
       this.makeWide();
       this.invalidate();
       return true;
@@ -627,10 +646,12 @@ export class DustVolume {
     this.depth = this.device!.createTexture({ size: [w, h, 1], format: 'rgba32float',
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
     this.froxelTex?.destroy();
-    const T = this.froxel.tile = Math.max(1, Math.ceil(w / this.froxel.cells));
+    // Cells are counted in half-resolution texels whatever the rays' spacing.
+    const fw = gap === 2 ? w : Math.ceil(width / 2), fh = gap === 2 ? h : Math.ceil(height / 2);
+    const T = this.froxel.tile = Math.max(1, Math.ceil(fw / this.froxel.cells));
     for (const b of this.accBufs) this.device!.queue.writeBuffer(b, 24, Float32Array.of(T));
     this.froxelTex = this.device!.createTexture({ label: 'light froxel', dimension: '3d', format: 'rgba16float',
-      size: [Math.ceil(w / T), Math.ceil(h / T), this.froxel.slices],
+      size: [Math.ceil(fw / T), Math.ceil(fh / T), this.froxel.slices],
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC });
     this.halfW = w;
     this.halfH = h;
@@ -696,7 +717,7 @@ export class DustVolume {
 
   /** Raster bindings 19..21. */
   rasterEntries(): GPUBindGroupEntry[] {
-    const set = this.matched ? [this.half[0]!, this.half[1]!, this.matched.out!] : this.half;
+    const set = this.solved ? [this.half[0]!, this.half[1]!, this.solved.out!] : this.half;
     return set.map((t, i) => ({ binding: 19 + i, resource: t.createView() }));
   }
 
@@ -776,7 +797,7 @@ export class DustVolume {
       { binding: 21, resource: this.mapSampler! },
       { binding: 26, resource: { buffer: acc } },
       ...prev.map((t, i) => ({ binding: 27 + i, resource: t.createView() })),
-      { binding: 31, resource: { buffer: this.matched?.places ?? this.blue! } },
+      { binding: 31, resource: { buffer: this.solved?.places ?? this.blue! } },
       { binding: 30, resource: this.depth!.createView() },
       { binding: 32, resource: froxel.createView() },
     ] });
@@ -1059,7 +1080,7 @@ export class DustVolume {
    * Returns which of the two passes ran; a skipped pass writes no timestamps.
    */
   encode(...args: Parameters<DustVolume['encodeFrame']>): { deposited: boolean; marched: boolean } {
-    const m = this.matched;
+    const m = this.solved;
     if (m) {
       m.fresh = false;
       this.rebuilding = args[4] !== false && (args[5] ?? -1) < 0 && !this.filtered;
@@ -1186,7 +1207,7 @@ export class DustVolume {
       const k = this.keepAfter;
       this.keepAfter = null;
       if (k) this.keep(enc, k.layer, k.key, k.frames);
-      if (this.matched && !this.rebuilding) this.expand(enc);
+      if (this.solved && !this.rebuilding) this.expand(enc);
     }
     return { pixels: this.groupPixels(group), band: this.groupBand(group) };
   }
@@ -1313,9 +1334,9 @@ export class DustVolume {
       }
       p.end();
       if (!last) continue;
-      if (this.matched && this.rebuilding && !layers) {
+      if (this.solved && this.rebuilding && !layers) {
         this.rebuild(enc, j);
-        this.matched.fresh = true;
+        this.solved.fresh = true;
       }
       // Phase zero already published the tent. Phase one reads that
       // result even across submit boundaries, then leaves the mean in place.

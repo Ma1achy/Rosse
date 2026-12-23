@@ -1,6 +1,6 @@
 """check_gpu.py <view>: the light the shader rebuilt (gpu.js) against this folder's own rebuild of the same rays, after one frame and after sixteen. 256 x 256 px."""
 import sys; from scene import *; import methods as M; from compare import table
-v=sys.argv[1]; t=table(2,.577,.3); cy,cx=np.mgrid[:128,:128]; py,px=np.mgrid[:256,:256]; first=None; S={}; acc=0; den=0; q=tiles(128,128)
+v=sys.argv[1]; t=table(2,.577); cy,cx=np.mgrid[:128,:128]; py,px=np.mgrid[:256,:256]; first=None; S={}; acc=0; den=0; q=tiles(128,128)
 for j in range(16):
     r=np.stack([2*cx+.5*t['x'][j][cy%8,cx%8],2*cy+.5*t['y'][j][cy%8,cx%8],t['ph'][j][cy%8,cx%8]/64],-1).reshape(-1,3)[q]; a=rays(v,256,256,r,x=.12 if j==0 else .03); V=np.empty_like(a); V[q]=a; V=V.reshape(128,128,5)[...,:4].astype('f8')
     def add(k,w):

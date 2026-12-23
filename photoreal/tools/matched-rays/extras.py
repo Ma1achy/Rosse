@@ -20,7 +20,7 @@ def g_merge(g,a,first): g_=g.prior/16; return (a[...,1:2]+g_*first)/(a[...,-1:]+
 def fly(v,step,frames=12,keep=.1):
     """the eye slides right by `step` a frame and ends on the still view. A pixel's older light is fetched where its mean light depth says it was."""
     import os
-    focal=float(np.fromfile(f'{SC}/{v}.0.obs','f4')[49]); base=scene_lib(v); P=S.load(KD+'rubin-1.f32'); T=base.true(P); J=Judge(T,Tone(T),bias_field(base.L,base.dense)); R=[]
+    focal=float(np.fromfile(f'{SC}/{v}.0.obs','f4')[49]); base=scene_lib(v); P=S.load(KD+'rubin-1.f32'); T=base.true(P); J=Judge(T,Tone(T)); R=[]
     for s in (2,4):
         a=M.A(P,s); g=M.G(P,s,table(s,.577),M.spot(P)[1]); c=M.C(P,s)
         for m,keeps in ((a,False),(a,True),(g,False),(g,True)):

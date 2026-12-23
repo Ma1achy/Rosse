@@ -46,9 +46,13 @@
 // field filter as a fraction of the step (0.12 on a resolved first frame,
 // 0.03 on frames that are averaged); cfg.y = step length scale (1 marches
 // every step; the reconstruction may take fewer samples).
+// grid (matched rays, docs/matched-rays.md): x = pixels between rays (2),
+// y = frame + 1 when the places are solved (0: blue noise), z = rays across
+// their repeating tile.
 struct DvAcc {
   jit: vec4<f32>,
   cfg: vec4<f32>,
+  grid: vec4<f32>,
 }
 @group(0) @binding(26) var<uniform> u_acc: DvAcc;
 @group(0) @binding(27) var prev_a: texture_2d<f32>;
@@ -242,6 +246,8 @@ const DV_CROSS: u32 = 24u;
 fn dv_cross_level(j: u32) -> f32 { return 0.002 * pow(1.5, f32(j)); }
 // Hang guard (counted: step-cap hits are telemetry, never a correctness device).
 const DV_MAX_STEPS: u32 = 1024u;
+// Shorter steps (cfg.y) may take as many more.
+fn dv_max_steps() -> u32 { return u32(f32(DV_MAX_STEPS) / min(u_acc.cfg.y, 1.0)); }
 // A step cut short by a cell edge goes on in the next cell: 'left' is its
 // remaining length in ray t. Restarting there would put neighbouring rays on
 // one sampling pattern, which aliases against the tightly wound dust near the
@@ -289,7 +295,7 @@ fn star_gap(eye: vec3f, dir: vec3f, d_len: f32, begin: f32, end: f32, tau: f32, 
   let gap_trans = m_trans;
   var j = l_zero();
   var t = begin;
-  for (var i = 0u; i < DV_MAX_STEPS && t < end; i++) {
+  for (var i = 0u; i < dv_max_steps() && t < end; i++) {
     let fp = max(t + obs.screen_cfg.z, 0.) * fp_rate;
     let step = max(2. * occ_grow(tau) * dv_level_w(eye+dir*t) / d_len, fp / d_len) * u_acc.cfg.y;
     let dt = min(step, end - t);
@@ -487,8 +493,8 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
     let focal = obs.reserved0.y;
     let jit = dv_jitter(gid.xy);
     m_jit = jit.x;
-    let xp = f32(gid.x) * 2.0 + 2.0 * jit.y;
-    let yp = f32(gid.y) * 2.0 + 2.0 * jit.z;
+    let xp = (f32(gid.x) + jit.y) * u_acc.grid.x;
+    let yp = (f32(gid.y) + jit.z) * u_acc.grid.x;
     let d_v = vec3<f32>((xp - obs.cam_r0.w) / focal, (yp - obs.cam_r1.w) / focal, -1.0);
     let d_len = length(d_v);
     let dir = vec3<f32>(dot(obs.inv_cam_r0.xyz, d_v), dot(obs.inv_cam_r1.xyz, d_v), dot(obs.inv_cam_r2.xyz, d_v));
@@ -548,7 +554,7 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
       gas_dig = l_peak(3u);
       var mhits: VtMarchHits;
       loop {
-        if (steps >= DV_MAX_STEPS || k_term * m_tau > term_tau) { break; }
+        if (steps >= dv_max_steps() || k_term * m_tau > term_tau) { break; }
         let span = vt_next(&cur, false);
         if (span.n == 0u) {
           if (span.t1 >= ray.t1) { break; }
@@ -597,7 +603,7 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
         var hi = 0u;
         let inv_dlen = 1.0 / d_len;
         while (t < t_end) {
-          if (steps >= DV_MAX_STEPS) { break; }
+          if (steps >= dv_max_steps()) { break; }
           steps += 1u;
           let fp = span_fp(ray, t);
           let along = 1.4 * max(fp, dv_level_w(eye + dir * t));
@@ -654,7 +660,7 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
       }
       m_tau = deep;
     }
-    if (steps >= DV_MAX_STEPS && (vt_frame.epoch.w & VT_FLAG_COUNT) != 0u) { atomicAdd(&vt_stats.overlap_drop, 0x10000u); }
+    if (steps >= dv_max_steps() && (vt_frame.epoch.w & VT_FLAG_COUNT) != 0u) { atomicAdd(&vt_stats.overlap_drop, 0x10000u); }
     // The deposit and the light rows are per unit source area.
     emis_scale = obs.flux_cfg.y / (d_len * d_len * d_len);
     m_emis *= emis_scale;
@@ -806,8 +812,8 @@ struct KsGeom {
 fn ks_ray_geom_basic(gid: vec2<u32>) -> KsGeom {
   let focal = obs.reserved0.y;
   let jit = dv_jitter(gid);
-  let xp = f32(gid.x) * 2.0 + 2.0 * jit.y;
-  let yp = f32(gid.y) * 2.0 + 2.0 * jit.z;
+  let xp = (f32(gid.x) + jit.y) * u_acc.grid.x;
+  let yp = (f32(gid.y) + jit.z) * u_acc.grid.x;
   let d_v = vec3f((xp - obs.cam_r0.w) / focal, (yp - obs.cam_r1.w) / focal, -1.0);
   let d_len = length(d_v);
   let dir = vec3f(dot(obs.inv_cam_r0.xyz, d_v), dot(obs.inv_cam_r1.xyz, d_v), dot(obs.inv_cam_r2.xyz, d_v));
@@ -828,8 +834,8 @@ fn ks_ray_geom_basic(gid: vec2<u32>) -> KsGeom {
 fn ks_ray_geom(gid: vec2<u32>) -> KsGeom {
   let g = ks_ray_geom_basic(gid);
   let jit = dv_jitter(gid);
-  let xp = f32(gid.x) * 2.0 + 2.0 * jit.y;
-  let yp = f32(gid.y) * 2.0 + 2.0 * jit.z;
+  let xp = (f32(gid.x) + jit.y) * u_acc.grid.x;
+  let yp = (f32(gid.y) + jit.z) * u_acc.grid.x;
   dv_ref = g.near;
   occ_k = g.k_term;
   dv_fr = dv_froxel_range();
@@ -1001,7 +1007,7 @@ fn ks_write_output(gid: vec2<u32>, tile_wg: u32, li: u32, steps: u32, g: KsGeom)
     }
     m_tau = deep;
   }
-  if (steps >= DV_MAX_STEPS && (vt_frame.epoch.w & VT_FLAG_COUNT) != 0u) { atomicAdd(&vt_stats.overlap_drop, 0x10000u); }
+  if (steps >= dv_max_steps() && (vt_frame.epoch.w & VT_FLAG_COUNT) != 0u) { atomicAdd(&vt_stats.overlap_drop, 0x10000u); }
   let emis_scale = obs.flux_cfg.y / (g.d_len * g.d_len * g.d_len);
   m_emis *= emis_scale;
   let last_cx = select(m_start, ks_cross_r(tile_wg, li, max(m_k, 1u) - 1u), m_k > 0u);
@@ -1107,7 +1113,7 @@ fn ks_star_gap_outer(eye: vec3f, dir: vec3f, d_len: f32, begin: f32, end: f32, t
   let inv_dlen = 1.0 / d_len;
   var j = l_zero();
   var t = begin;
-  for (var i = 0u; i < DV_MAX_STEPS && t < end; i++) {
+  for (var i = 0u; i < dv_max_steps() && t < end; i++) {
     var seg_end = end;
     var in_box = false;
     var next_enter = end;
@@ -1754,7 +1760,7 @@ fn ks_light(
     var cur = vt_begin(ray);
     if (cur.n_inst == 0u && m_cursor >= m_far) { return; }
     loop {
-      if (steps >= DV_MAX_STEPS || g.k_term * m_tau > g.term_tau) { break; }
+      if (steps >= dv_max_steps() || g.k_term * m_tau > g.term_tau) { break; }
       let span = vt_next(&cur, false);
       if (span.n == 0u) {
         if (span.t1 >= ray.t1) { break; }
@@ -1848,7 +1854,7 @@ fn ks_dense1(
     var t_cur = select(t_in, max(t_in, g.near + vt_nudge(g.near, reach)), t_in > g.near);
     var c_node = VT_NONE;
     for (var it = 0; it < 256; it++) {
-      if (t_cur >= t_out || steps >= DV_MAX_STEPS || g.k_term * m_tau > g.term_tau) { break; }
+      if (t_cur >= t_out || steps >= dv_max_steps() || g.k_term * m_tau > g.term_tau) { break; }
       let tq = t_cur + vt_nudge(t_cur, reach);
       let fp_q = g.fp0 + g.fp_rate * tq;
       let lev = i32(floor(vt_level(fp_q * lw, sys)));
@@ -1898,7 +1904,7 @@ fn ks_dense1(
       let fade = ks_fade(tile_id);
       var gas = 0.0;
       while (t < s_t1) {
-        if (steps >= DV_MAX_STEPS) { break; }
+        if (steps >= dv_max_steps()) { break; }
         steps += 1u;
         let fp = max(g.fp0 + g.fp_rate * t, 0.0);
         let along = 1.4 * max(fp, dv_level_w(g.eye + g.dir * t)) * ks_far_step(fade, t, gas);
@@ -1970,7 +1976,7 @@ fn ks_denseN(
   var steps = 0u;
   var left = 0.0;
   loop {
-    if (steps >= DV_MAX_STEPS || g.k_term * m_tau > g.term_tau) { break; }
+    if (steps >= dv_max_steps() || g.k_term * m_tau > g.term_tau) { break; }
     let span = vt_next(&cur, false);
     if (span.n == 0u) {
       if (span.t1 >= ray.t1) { break; }
@@ -2018,7 +2024,7 @@ fn ks_denseN(
     let fade = ks_fade(tile_id);
     var gas = 0.0;
     while (t < t_end) {
-      if (steps >= DV_MAX_STEPS) { break; }
+      if (steps >= dv_max_steps()) { break; }
       steps += 1u;
       let fp = max(g.fp0 + g.fp_rate * t, 0.0);
       let along = 1.4 * max(fp, dv_level_w(g.eye + g.dir * t)) * ks_far_step(fade, t, gas);
@@ -2088,7 +2094,7 @@ fn ks_prim(
   var left = 0.0;
   var mhits: VtMarchHits;
   loop {
-    if (steps >= DV_MAX_STEPS || g.k_term * m_tau > g.term_tau) { break; }
+    if (steps >= dv_max_steps() || g.k_term * m_tau > g.term_tau) { break; }
     let span = vt_next(&cur, false);
     if (span.n == 0u) {
       if (span.t1 >= ray.t1) { break; }
@@ -2143,7 +2149,7 @@ fn ks_prim(
     let fade = ks_fade(tile_id);
     var gas = 0.0;
     while (t < t_end) {
-      if (steps >= DV_MAX_STEPS) { break; }
+      if (steps >= dv_max_steps()) { break; }
       steps += 1u;
       let fp = span_fp(ray, t);
       let along = 1.4 * max(fp, dv_level_w(g.eye + g.dir * t)) * ks_far_step(fade, t, gas);

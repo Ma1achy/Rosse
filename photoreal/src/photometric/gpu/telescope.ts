@@ -376,7 +376,7 @@ export class TelescopePass {
     const kernelScale = deferred ? 2 ** (Math.round(Math.log2(scale) * 64) / 64) : scale;
     const optics = [
       ghost,
-      grid.bypass, grid.monochromatic, matchedRaysWanted(),
+      grid.bypass, grid.monochromatic, !!matchedRaysWanted(),
       camera.presetId, grid.survey.id,
       camera.aureoleCorePx,
       camera.aureoleEnergyFrac,
@@ -403,7 +403,7 @@ export class TelescopePass {
     }
     const at = 0;
     const family = JSON.stringify(optics);
-    const kernelGrid = { ...grid, pixelScaleArcsec: kernelScale, splined: matchedRaysWanted() };
+    const kernelGrid = { ...grid, pixelScaleArcsec: kernelScale, splined: !!matchedRaysWanted() };
     let plan = this.plans.get(key);
     if (plan) {
       this.plans.delete(key);

@@ -17,4 +17,4 @@ s,m=re.subn(r'textureStore\(out_froxel, g, (.*?)\);\n',r'{float4 q=\1;for(int c=
 s,m=re.subn(r'DV_MAX_STEPS = 1024u','DV_MAX_STEPS = 1048576u',s); assert m==1   # the truth takes more steps than the shader's cap
 open('build/march.gen.hpp','w').write(s); print('footprints patched',n)
 P
-${CXX:-clang++} -std=c++20 -O3 -march=native -fno-math-errno -ffp-contract=fast -w '-DGEN="build/march.gen.hpp"' rays.cpp -o build/rays
+${CXX:-clang++} -std=c++20 -O3 -march=native -fno-math-errno -ffp-contract=fast -w '-DGEN="build/march.gen.hpp"' rays.cpp -o ${OUT:-build/rays}

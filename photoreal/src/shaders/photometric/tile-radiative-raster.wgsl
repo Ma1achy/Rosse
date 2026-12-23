@@ -33,7 +33,8 @@ var<private> dv_inv_hi: vec4f;
 fn dv_setup(px: u32, py: u32) -> vec4f {
   let dims = vec2<i32>(textureDimensions(t_dv_a));
   let whole = textureDimensions(t_dv_t).x != textureDimensions(t_dv_a).x;
-  let u = vec2f(f32(px), f32(py)) * 0.5 - 0.25;
+  let gap = round(obs.screen_cfg.x / f32(dims.x));
+  let u = select(vec2f(f32(px), f32(py)) * 0.5 - 0.25, (vec2f(f32(px), f32(py)) + 0.5) / gap - 0.5, whole);
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
   var sum = vec4f(0.);
@@ -45,7 +46,7 @@ fn dv_setup(px: u32, py: u32) -> vec4f {
     let j = clamp(j0 + off, vec2<i32>(0), dims - 1);
     let wv = select(1. - fr, fr, off == vec2<i32>(1));
     let w = wv.x * wv.y;
-    let tt = textureLoad(t_dv_t, select(j, min(2 * j + 1, vec2<i32>(textureDimensions(t_dv_t)) - 1), whole), 0);
+    let tt = textureLoad(t_dv_t, select(j, min(vec2<i32>((vec2f(j) + 0.5) * gap), vec2<i32>(textureDimensions(t_dv_t)) - 1), whole), 0);
     sum += w * tt;
     let wt = w * tt.x;
     mass += wt;

@@ -143,7 +143,8 @@ fn white_span(fluxScale: f32) -> f32 {
 fn dvTauAt(pxf: f32, pyf: f32, depth: f32) -> f32 {
   let dims = vec2<i32>(textureDimensions(t_dv_a));
   let whole = textureDimensions(t_dv_t).x != textureDimensions(t_dv_a).x;
-  let u = vec2<f32>(pxf, pyf) * 0.5f - 0.25f;
+  let gap = round(f32(textureDimensions(t_dv_t).x) / f32(dims.x));
+  let u = select(vec2<f32>(pxf, pyf) * 0.5f - 0.25f, (vec2<f32>(pxf, pyf) + 0.5f) / gap - 0.5f, whole);
   let j0 = vec2<i32>(floor(u));
   let fr = u - floor(u);
   var sumTau = 0.0f;
@@ -155,7 +156,7 @@ fn dvTauAt(pxf: f32, pyf: f32, depth: f32) -> f32 {
     let j = clamp(j0 + off, vec2<i32>(0), dims - 1);
     let wv = select(1.0f - fr, fr, off == vec2<i32>(1));
     let w = wv.x * wv.y;
-    let tt = textureLoad(t_dv_t, select(j, min(2 * j + 1, vec2<i32>(textureDimensions(t_dv_t)) - 1), whole), 0);
+    let tt = textureLoad(t_dv_t, select(j, min(vec2<i32>((vec2<f32>(j) + 0.5f) * gap), vec2<i32>(textureDimensions(t_dv_t)) - 1), whole), 0);
     sumTau += w * tt.x;
     let wt = w * tt.x;
     mass += wt;
