@@ -171,7 +171,7 @@ impl Sky {
         if core_ > 0.0 { let t = 9.0 * core_ * core_; c[0] = 0.4; c[1] = 1.3; c[2] = (t / 0.9).max(c[2] * 0.2); c[10] = 0.8; }
         // ---- fronts and lifted air: water the simulation condensed along each parcel's path, drawn out by the flow
         let trop = 8.6 + 6.8 * smooth(278.0, 300.0, ts); let lw = (w[0] * 0.4 + w[1] + w[2]) * calm * (1.0 - 0.94 * smooth(288.0, 296.5, ts)); let rh = 0.55 * smooth(0.72, 1.0, rh1) + 0.45 * smooth(0.70, 1.0, rh2);
-        let af = 0.40 * (lw.max(1e-5) * 9.0).ln().clamp(-5.0, 2.4) + 0.85 * (rh - 0.45) + 0.42 * gx + 0.36 * gl + 0.16 * gm + 0.02; let fr = soft(af, 0.012 + vm * 0.026); let mut tf = (5.5 * fr.powf(1.25) * (0.95 * fr.min(2.4)).exp()).min(130.0);
+        let af = 0.40 * (lw.max(1e-5) * 9.0).ln().clamp(-5.0, 2.4) + 0.85 * (rh - 0.45) + 0.42 * gx + 0.36 * gl + 0.27 * gm + 0.12; let fr = soft(af, 0.012 + vm * 0.073); let mut tf = (5.5 * fr.powf(1.25) * (0.95 * fr.min(2.4)).exp()).min(130.0);
         let sq = if tf > 1.0 && w[1] + w[2] > 0.12 { let v = seen(13.0); if v > 0.0 { v * (smooth(0.0, 0.4, hour(&|q, s| cells(q, 13.0, s), ul, vl)) - 0.55) } else { 0.0 } } else { 0.0 }; let burst = smooth(0.12, 0.6, w[1] + w[2]) * smooth(0.8, 1.6, fr); tf *= (0.9 * sq * burst).exp();
         let topf = (3.0 * w[1] + 6.0 * w[2] + 9.4 * w[3] + 0.08) / (w[1] + w[2] + w[3] + 0.02) + 1.1 * (fr - 0.7).clamp(-1.0, 1.4) + 0.45 * gm + 1.8 * sq * burst + 0.5 * gx;
         // ---- storms one by one: towers under ice that spreads downwind. They crowd where the simulation rains and leave gaps between
@@ -190,12 +190,12 @@ impl Sky {
         // ---- middle cloud: moist sheets near fronts and storms, broken into rows by waves in the sheared air, and lee waves behind ranges
         let up = |k: f64| self.land.read(unit(add(d, wl, -k / r))); let lee = if tx < 6.0 && spl > 4.0 { let q = up(45.0); smooth(0.7, 2.2, (q[0] * 1e-3).max(0.0) - hgt + 0.5 * q[1].min(1.0)) * smooth(0.35, 0.7, rh1) } else { 0.0 };
         let vs = seen(8.0); let shear = unit(add(add([0.0; 3], wh, ((uh * uh + vh * vh) as f64).sqrt()), wl, -spl as f64)); let across = unit(cross(d, if lee > 0.3 { wl } else { shear })); let rip = if vs > 0.0 { 1.49 * hour(&|q, s| streak(warp(q, 2.0, 40.0, 84), across, 2.4, 6.0, tx, 0.45, 81u32.wrapping_add(s)), 0.6 * ul, 0.6 * vl) } else { 0.0 };
-        let am = 1.9 * (0.5 * rh1 + 0.5 * rh2 - 0.70) + 0.20 * (w[1].max(w[2]).max(1e-5) * 14.0).ln().clamp(-3.0, 1.0) + 0.50 * gx + 0.22 * gl + 0.95 * lee - 0.52; let patch = smooth(0.5, 1.4, gh - 0.5 * gl + 0.4 * gm + 1.5 * lee); let ta = soft(am + (0.55 * rip * vs * patch) + 0.22 * patch + 0.20 * gm * (1.0 - 0.4 * patch), 0.02 + 0.03 * vm + 0.08 * (1.0 - vs)) * calm;
+        let am = 1.9 * (0.5 * rh1 + 0.5 * rh2 - 0.70) + 0.20 * (w[1].max(w[2]).max(1e-5) * 14.0).ln().clamp(-3.0, 1.0) + 0.50 * gx + 0.22 * gl + 0.95 * lee - 0.50 - 0.22 * warm; let patch = smooth(0.5, 1.4, gh - 0.5 * gl + 0.4 * gm + 1.5 * lee); let ta = soft(am + (0.55 * rip * vs * patch) + 0.22 * patch + 0.20 * gm * (1.0 - 0.4 * patch), 0.02 + 0.03 * vm + 0.08 * (1.0 - vs)) * calm;
         if ta > 0.004 { let z = 3.4 + 2.4 * warm + 0.5 * gl + 0.12 * rip * patch * vs + hgt * 0.6; let th = 0.25 + 0.35 * ta.min(1.6); c[12] = z; c[13] = z + th; c[14] = (6.5 * ta.powf(1.3)).min(22.0) / th; }
         // ---- ice: moist upper air, ahead of fronts, off the storms, combed by the jet
         let st = 1.49 * day(&|q, s| streak(q, wh, 6.0, 60.0, ch_, 0.38, 71u32.wrapping_add(s)), ch::XH, ch::XH2) * 0.6 + 0.8 * 1.49 * hour(&|q, s| streak(warp(q, 5.0, 60.0, 74), wh, 7.0, 26.0, tx, 0.36, 72u32.wrapping_add(s)), uh, vh) * smooth(-1.2, 0.8, gh);
-        let ic = 3.6 * (rh3 - 0.84) + 0.40 * (w[3].max(1e-5) * 22.0).ln().clamp(-3.0, 1.8) + 0.50 * gh + 0.30 * gx + 0.36 * st + 0.10 * gm - 0.22; let ti = (1.25 * soft(ic, 0.03 + vm * 0.02).powf(1.35)).min(5.0) * calm;
-        let hi = ti + an + hi_; if hi > 0.004 { let ta_ = trop - 1.6 + 0.35 * gh; let s = smooth(0.0, 0.95, acl); let mut top = mix(ta_, atop.max(ta_ - 1.0), s); if hi_ > 0.02 { top = mix(top, htop.max(13.0), hi_ / hi) } let th = 0.45 + 2.6 * (an / (an + 7.0)) + 1.2 * (hi_ + ti) / (hi_ + ti + 3.0); c[6] = top - th; c[7] = top; c[8] = hi / th; }
+        let ic = 3.6 * (rh3 - 0.84) + 0.40 * (w[3].max(1e-5) * 22.0).ln().clamp(-3.0, 1.8) + 0.50 * gh + 0.30 * gx + 0.36 * st + 0.17 * gm - 0.14 - 0.24 * warm; let ti = (1.25 * soft(ic, 0.03 + vm * 0.02).powf(1.35)).min(5.0) * calm;
+        let hi = ti + an + hi_; if hi > 0.004 { let ta_ = trop - 1.6 + 0.35 * gh; let s = smooth(0.0, 0.95, acl); let mut top = mix(ta_, atop.max(ta_), s); if hi_ > 0.02 { top = mix(top, htop.max(13.0), hi_ / hi) } let th = 0.45 + 2.6 * (an / (an + 7.0)) + 1.2 * (hi_ + ti) / (hi_ + ti + 3.0); c[6] = top - th; c[7] = top; c[8] = hi / th; }
         c[11] = td + 0.6 * ht; c
     }
 }
