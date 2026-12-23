@@ -56,26 +56,32 @@ def puffs(lr, phi, ze, h, t, o0, o1, seed):
 
 
 @njit(cache=True, fastmath=True)
+def front(R, phi, c, i, depth, sd):
+    """What the i-th ice front does to the dust: a gap where grains break or stick, a ridge just outside. Unequal, soft, not quite round."""
+    w = 1 + 0.012 * math.cos(phi - 2.0 * i) + 0.030 * gnoise(3.3 * i, phi / 6.2831853 * 5, 0.5, 5, sd + 300) + 0.016 * gnoise(3.3 * i + 9, phi / 6.2831853 * 17, 0.5, 17, sd + 301)
+    u = (R * w / c - 1) / (0.10 + 0.045 * i); v = 1 - depth * (0.86 + 0.07 * i) * math.exp(-0.5 * abs(u)**2.6); return v * v + 0.5 * depth * math.exp(-0.5 * ((u - 2.3) / 0.9)**2)
+
+
+@njit(cache=True, fastmath=True)
 def disc_at(P, M, HT, x, y, z, r, o0, o1):
     """(small, medium) grains of the disc at a point, g/cm2 per au."""
     x, y, z = tilted(P, r, x, y, z); R = math.sqrt(x*x + y*y) + 1e-9
     if R < P[RIN] * 0.9 or R > P[RD] * 5: return 0.0, 0.0
     hh = P[H100] / 100; h = hh * (R / 100)**P[FLARE]; H = h * R; ze = z / H; az = abs(ze)
-    if az > 9: return 0.0, 0.0
+    if az > 6.6: return 0.0, 0.0                                              # under 1e-9 of the middle layer
     phi = math.atan2(y, x); lr = math.log(R); lm = lr - math.log(P[RMAP]); ph = phi - P[ROT]; sd = int(P[SEED]); tp = 6.2831853
     hi = min(az / 4.5, 1.0)
     nw = 0.0
-    if P[RAG] > 0 and lm > -1.3 and az < 4.5:                                # walls of gaps are eaten into by the same billows, at every height
+    if P[RAG] > 0 and lm > -1.3 and lm < 0.55 and az < 4.0:                                # walls of gaps are eaten into by the same billows, at every height
         nw = puffs(lr, phi, ze * 0.8 + 90.0, h, P[TIME], o0, o1, sd + 5)
     if P[CONTRAST] > 0:
         q = map_at(M, max(lm - 0.10 * h * az + P[RAG] * 1.5 * h * nw, -1.58), ph + P[RAG] * 0.8 * h * nw); u = min(max((lm + 1.75) / 0.40, 0.0), 1.0); u = u * u * (3 - 2 * u); q = 1 - u + u * q
     else: q = 1.0
-    q = min(max(q, P[GAPMIN]), 1.5)**(P[CONTRAST] * (1 - 0.3 * hi * hi))
+    q = min(max(q, P[GAPMIN]), 1.5 if P[CONTRAST] > 2.5 else 3.5)**(P[CONTRAST] * (1 - 0.3 * hi * hi))
     if P[SNOWD] > 0:                                                       # snow lines: grains stick or break at three radii of their own; unequal, soft, slightly off-centre
         for i in range(3):
             c = P[SNOW1 + i]
-            if c > 0:
-                u = (R * (1 + 0.012 * math.cos(phi - 2.0 * i)) / c - 1) / (0.09 + 0.05 * i); v = 1 - P[SNOWD] * (1.0 - 0.04 * i) * math.exp(-0.5 * u**4); q *= v * v + 0.5 * P[SNOWD] * math.exp(-0.5 * ((u - 2.3) / 0.9)**2)
+            if c > 0: q *= front(R, phi, c, i, P[SNOWD], sd)
     if HT.shape[0] > 1: ze /= math.sqrt(min(max(map_at(HT, lm, ph), 0.6), 3.0))
     e = gnoise(lr * 2.1, ph / tp * 3 + lr, 0.0, 3, sd + 900) + 0.5 * gnoise(lr * 5.1, ph / tp * 9 + lr * 3, 0.0, 9, sd + 901)
     X = R / P[RD] * (1 + P[EDGEW] * e); s = (R / P[RS])**-P[GAM] * math.exp(-X**(2.2)) + P[HALO] * (R / P[RS])**-2.2 * math.exp(-(R / (P[RD] * 2.5))**2)
@@ -85,7 +91,7 @@ def disc_at(P, M, HT, x, y, z, r, o0, o1):
     if s < 1e-9: return 0.0, 0.0
     # Slow swells, two or three round the disc, unlike in every quarter: one side stands taller and shades what lies behind it.
     ze /= 1 + P[CORR] * (gnoise(lr * 1.3, ph / tp * 2 + lr * 0.7, 0.5, 2, sd + 50) * 1.3 + 0.9 * gnoise(lr * 3.3, ph / tp * 7 + lr * 2.0, 1.5, 7, sd + 51)); az = abs(ze)
-    if az > 7.5: return 0.0, 0.0
+    if az > 5.9: return 0.0, 0.0
     up = min(max((az - 0.6) / 1.8, 0.0), 1.0); up = up * up * (3 - 2 * up); n = 0.0
     if up > 0 and P[BILLOW] > 0:
         side = 40.0 if ze > 0 else 0.0

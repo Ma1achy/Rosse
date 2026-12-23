@@ -11,6 +11,7 @@ for _f in glob.glob(os.path.join(HERE, '__pycache__', 'light.*.nb[ic]')):       
         if os.path.getmtime(_f) < max(os.path.getmtime(os.path.join(HERE, a)) for a in ('disc.py', 'light.py')): os.remove(_f)
     except FileNotFoundError: pass                                                         # another run removed it first
 from disc import *
+from disc import front as D_front
 import dust
 from core import AU, C, RSUN
 from transfer import planck, scatter_mc
@@ -195,10 +196,14 @@ class Scene:
             import flows; f = np.load(os.path.join(CACHE, f'flow-{flow}.npz')); rc = f['rc']; b = rc**-1.0 * np.exp(-(rc / flows.flow.LIBRARY[flow].get('edge', 2.2))**2) + 2e-4; b = (b / b[np.argmin(abs(rc - 1))])[:, None]
             cav = flows.flow.LIBRARY[flow].get('cavity'); q = f['S'].astype('f8') / np.maximum(b, 2e-3); sm = lambda a: a * a * (3 - 2 * a); wide = np.clip((rc[:, None] - 0.26) / 0.08, 0, 1) if not cav else 1
             q = 1 + (q - 1) * wide * sm(np.clip((3.9 - rc[:, None]) / 1.6, 0, 1)); self.M = np.where(q > 3, 3 + 3 * np.tanh((q - 3) / 3), q).astype('f4'); self.D = np.minimum(f['D'].astype('f8') / np.maximum(b, 2e-3), 40).astype('f4'); self.HT = f['T'].astype('f4')
+            k = sm(np.clip((rc[:, None] - 0.24) / 0.16, 0, 1)); self.D = (1 + (self.D - 1) * k).astype('f4')                 # sand heaped at the solver's inner wall is not real
             phm = (np.arange(self.M.shape[1]) + 0.5) / self.M.shape[1] * 2 * math.pi
             for a, m, p in f['planets']:                                                      # a planet's gas is its own small disc, drawn apart: take the peak out of the map
                 hill = a * (m / 3)**(1 / 3); d = np.hypot(rc[:, None] * np.cos(phm) - a * math.cos(p), rc[:, None] * np.sin(phm) - a * math.sin(p)) / hill
                 k = np.clip(1.6 - d, 0, 1) if m < 0.05 else np.clip(2.5 - 2 * d, 0, 1); self.M = (self.M * (1 - k) + np.minimum(self.M, np.median(self.M, 1)[:, None]) * k).astype('f4')
+        if base.get('snowd', 0):                                                       # the same fronts move the sand: emptied gaps, narrow ridges
+            lr = np.log(.2) + np.log(25) * (np.arange(320) + .5) / 320; ph = (np.arange(512) + .5) / 512 * 2 * math.pi; R = np.exp(lr) * base['rmap']
+            self.D = np.array([[np.prod([D_front(r, p, base[f'snow{i + 1}'], i, .97, int(base['seed']))**2.2 for i in range(3)]) for p in ph] for r in R], 'f4')
         self.ST = np.array(streams) if len(streams) else np.zeros((0, 4, 4)); around = base.get('env', 0) + base.get('cloud', 0) > 0 or len(streams) > 0
         self.G = np.empty(shape + (4,), np.float32); build(self.p, self.M, self.HT, self.ST, self.G, r0, self.dl, octaves, base['rd'] * 5, bool(around)); self.crs = coarsen(self.G, *((9, 4, 16) if shape[2] >= 512 else (6, 3, 8))); self.W, self.w0 = np.zeros((1, 1, 1, 4), 'f4'), np.zeros(5)
         if verbose: print(f'grid {time.time() - t:.0f} s', flush=True)
