@@ -166,6 +166,8 @@ Blue is right, red about 12 % low. The first globe of `planet-atmospheres` gave 
 
 **Tests** (`cargo test --release`, seconds): own functions against the library; noise variance; variance left out; soft edge against its integral; air mass and wind range; same bits on one and four threads; light kept across texel sizes. The noise test caught an error of ours: the spread was 0.67, not 1 as claimed. The statement was corrected and the pictures kept.
 
+**Motion, measured on `weather-12h.mp4`** (48 frames, 12 hours, middle of the disc): mean brightness stays within 4 %, contrast within 7 %; a frame resembles the next at 0.99, and the first at 0.78 after 3 hours and 0.41 after 12. So the pattern renews without pulsing. On `approach.mp4` (96 frames) mean brightness moves by 2.3 of 255 a frame, at most 7, where bright towers enter the view; no page change could be seen in frames looked at.
+
 **Rounds.** Small copies in `rounds/` on the images branch.
 
 | Round | Worst faults seen | Cause fixed |
@@ -178,6 +180,7 @@ Blue is right, red about 12 % low. The first globe of `planet-atmospheres` gave 
 | 6 | grain in shadows; globe too dark | thin decks integrated in closed form; more shadow steps toward a low star |
 | 7 | cobbles in rain bands; ring seams; rings in the sky | billows fade in with distance; pages blend; air steps jittered |
 | 8 | cones, spray, smooth walls on towers | see 4; heaped flag no longer diluted by thin fronts |
+| 9 | one tower wall still a smooth curtain | walls could only be eaten into; air beside a tower is now marked, so they bulge outward too (after the clips and the other near views were drawn) |
 
 Round 5 made nothing worse. Round 4 did twice (hills, then cliffs), and those steps were undone.
 
