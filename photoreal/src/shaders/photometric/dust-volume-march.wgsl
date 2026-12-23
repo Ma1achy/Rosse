@@ -651,6 +651,7 @@ fn main(@builtin(global_invocation_id) local_gid: vec3<u32>) {
           let step_w = dt * d_len;
           let fpg = max(fp, u_acc.cfg.x * step_w);
           let pt = eye + dir * tm;
+          vt_ahead = t + dt - tm;
           let ms = vt_sample_march(s_n, s_sys, s_node, pt, fpg, mask, pc);
           vert = DV_STEP_V * max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x);
           let kd = ms.kd;
@@ -1810,6 +1811,23 @@ fn ks_light(
 // this many steps. Averaged over the jitter that is exact; interpolating
 // between fixed points is not, across a thin disc.
 const KS_STAR_STEPS: u32 = 2u;
+// The point in use, and the ray t its share of the ray ends at.
+struct KsStar { j: Light, end: f32 }
+// Starlight of the step [t, t + dt]: each point weighs exactly the length it was drawn
+// from. Counting steps instead gave it whatever length they had: near a sheet they
+// shrink, and the error drew evenly spaced lines along the faces the rays came in by.
+fn ks_starlight(s: ptr<function, KsStar>, g: KsGeom, t: f32, dt: f32, step_t: f32, t1: f32, fp: f32) -> Light {
+  let e = t + dt;
+  var j = (*s).j * clamp((*s).end - t, 0.0, dt);
+  if (e - (*s).end > 1e-3 * dt) {
+    let a = max((*s).end, t);
+    let dg = min(max(step_t * f32(KS_STAR_STEPS), e - a), t1 - a);
+    (*s).j = star_emis(g.eye + g.dir * (a + g.jit_x * dg), max(fp, u_acc.cfg.x * dg * g.d_len));
+    (*s).end = a + dg;
+    j += (*s).j * (e - a);
+  }
+  return j * g.d_len;
+}
 
 // Queue 1 (HOT): single-system prim-free dense dust tiles (intact 16x2 screen tiles).
 // 100% scalar cursor (zero VtCursor/VtSpan/VtMarchHits/m_cross/knots/u_dust_field/
@@ -1903,8 +1921,7 @@ fn ks_dense1(
       var t = s_t0;
       vt_sys_row = vt_systems[sys].tables.x;
       var vert = m_sheet_step(sys, ol + dl * t, dl, max(g.fp0 + g.fp_rate * t, 0.0) * lw);
-      var held = 0u;
-      var j_star = l_zero();
+      var star = KsStar(l_zero(), t);
       let fade = ks_fade(tile_id);
       var gas = 0.0;
       while (t < s_t1) {
@@ -1921,20 +1938,16 @@ fn ks_dense1(
         let fpg = max(fp, u_acc.cfg.x * step_w);
         let pt = g.eye + g.dir * tm;
         vt_noise = ks_noise(fade, tm);
+        vt_ahead = t + dt - tm;
         let ms = vt_sample_dense1(sys, c_node, pt, fpg, mask, pc);
         vert = DV_STEP_V * max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x);
         let kd = ms.kd;
         var add = l_zero();
-        if (g.stars_on && held == 0u) {
-          let dg = min(plan + step_t * f32(KS_STAR_STEPS - 1u), s_t1 - t);
-          let tg = t + g.jit_x * dg;
-          j_star = star_emis(g.eye + g.dir * tg, max(fp, u_acc.cfg.x * dg * g.d_len));
-        }
-        held = select(held + 1u, 0u, held + 1u == KS_STAR_STEPS);
         if (g.stars_on) {
+          let starlight = ks_starlight(&star, g, t, dt, step_t, s_t1, fp);
           let j_gas = ms.neb.x * gas_hii + ms.neb.y * gas_dig;
-          gas = ks_gas_share(j_gas, j_star);
-          add = (j_star + j_gas) * step_w;
+          gas = ks_gas_share(j_gas, star.j);
+          add = starlight + j_gas * step_w;
         }
         if (kd > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) { add += dv_froxel(tm) * (kd * step_w); }
         if (kd > 0.0 || g.stars_on) {
@@ -2023,8 +2036,7 @@ fn ks_denseN(
       let d = vt_dir_to_local(j, g.dir);
       vert = min(vert, m_sheet_step(j, vt_to_local(j, g.eye) + d * t, d, max(g.fp0 + g.fp_rate * t, 0.0) * vt_local_per_world(j)));
     }
-    var held = 0u;
-    var j_star = l_zero();
+    var star = KsStar(l_zero(), t);
     let fade = ks_fade(tile_id);
     var gas = 0.0;
     while (t < t_end) {
@@ -2041,20 +2053,16 @@ fn ks_denseN(
       let fpg = max(fp, u_acc.cfg.x * step_w);
       let pt = g.eye + g.dir * tm;
       vt_noise = ks_noise(fade, tm);
+      vt_ahead = t + dt - tm;
       let ms = vt_sample_dense(s_n, s_sys, s_node, pt, fpg, mask, pc);
       vert = DV_STEP_V * max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x);
       let kd = ms.kd;
       var add = l_zero();
-      if (g.stars_on && held == 0u) {
-        let dg = min(plan + step_t * f32(KS_STAR_STEPS - 1u), t_end - t);
-        let tg = t + g.jit_x * dg;
-        j_star = star_emis(g.eye + g.dir * tg, max(fp, u_acc.cfg.x * dg * g.d_len));
-      }
-      held = select(held + 1u, 0u, held + 1u == KS_STAR_STEPS);
       if (g.stars_on) {
+        let starlight = ks_starlight(&star, g, t, dt, step_t, t_end, fp);
         let j_gas = ms.neb.x * gas_hii + ms.neb.y * gas_dig;
-        gas = ks_gas_share(j_gas, j_star);
-        add = (j_star + j_gas) * step_w;
+        gas = ks_gas_share(j_gas, star.j);
+        add = starlight + j_gas * step_w;
       }
       if (kd > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) { add += dv_froxel(tm) * (kd * step_w); }
       if (kd > 0.0 || g.stars_on) {
@@ -2148,8 +2156,7 @@ fn ks_prim(
       vert = min(vert, m_sheet_step(j, vt_to_local(j, g.eye) + d * t, d, span_fp(ray, t) * vt_local_per_world(j)));
     }
     var hi = 0u;
-    var held = 0u;
-    var j_star = l_zero();
+    var star = KsStar(l_zero(), t);
     let fade = ks_fade(tile_id);
     var gas = 0.0;
     while (t < t_end) {
@@ -2170,20 +2177,16 @@ fn ks_prim(
       let fpg = max(fp, u_acc.cfg.x * step_w);
       let pt = g.eye + g.dir * tm;
       vt_noise = ks_noise(fade, tm);
+      vt_ahead = t + dt - tm;
       let ms = vt_sample_march(s_n, s_sys, s_node, pt, fpg, mask, pc);
       vert = DV_STEP_V * max(vt_hint.z * vt_hint.y, 0.5 * vt_hint.x);
       let kd = ms.kd;
       var add = l_zero();
-      if (g.stars_on && held == 0u) {
-        let dg = min(plan + step_t * f32(KS_STAR_STEPS - 1u), t_end - t);
-        let tg = t + g.jit_x * dg;
-        j_star = star_emis(g.eye + g.dir * tg, max(fp, u_acc.cfg.x * dg * g.d_len));
-      }
-      held = select(held + 1u, 0u, held + 1u == KS_STAR_STEPS);
       if (g.stars_on) {
+        let starlight = ks_starlight(&star, g, t, dt, step_t, t_end, fp);
         let j_gas = ms.neb.x * gas_hii + ms.neb.y * gas_dig;
-        gas = ks_gas_share(j_gas, j_star);
-        add = (j_star + j_gas) * step_w + m_glow(&mhits, t + dt);
+        gas = ks_gas_share(j_gas, star.j);
+        add = starlight + j_gas * step_w + m_glow(&mhits, t + dt);
       }
       if (kd > 0.0 && (dust_on > 0.0 || obs.counts_pad.z == 2u)) { add += dv_froxel(tm) * (kd * step_w); }
       if (kd > 0.0 || g.stars_on) {

@@ -155,6 +155,10 @@ struct VtGasDirect { a: vec4f, clumped: f32, d: f32, young: f32 }
 // and vt_sample the thinnest layer height (local units) in vt_hint.z.
 var<private> world_direction: vec3f; var<private> vt_hint_dl: vec3f;
 var<private> vt_hint: vec3f;
+// Ray t from the sample to where its step ends (set by the march). The distance in
+// the hint is taken there, so the next step's length does not follow the jitter: a
+// partition that does leaves an error that repeats with the ray's entry into a node.
+var<private> vt_ahead: f32 = 0.0;
 // Face-on amplitudes per phase (H2, cold, warm, lifted; local units), clumped
 // H2, and d = z - z0 of the primary sheet at local pl, footprint fpl (local).
 fn vt_gas_direct(sys: u32, pl: vec3f, fpl: f32) -> VtGasDirect {
@@ -231,9 +235,9 @@ fn vt_gas_direct_with_heights(sys: u32, pl: vec3f, fpl: f32) -> VtGasAndHeights 
     let map = vt_gas_sample(2u * info.x, u, v, lod);
     let aux = vt_gas_sample(2u * info.x + 1u, u, v, lod);
     let edge = clamp((1.0 - u) * geom.z, 0.0, 1.0) * geo.y;
-    let rate = abs(dot(vec3f(vt_tables[cr].z, vt_tables[cr + 1u].z, vt_tables[cr + 2u].z), vt_hint_dl)) / geo.x;
-    let inv_rate = 1.0 / max(rate, 1e-30);
-    hx = min(hx, abs(q.z - aux.x) / geo.x * inv_rate);
+    let rate = dot(vec3f(vt_tables[cr].z, vt_tables[cr + 1u].z, vt_tables[cr + 2u].z), vt_hint_dl) / geo.x;
+    let inv_rate = 1.0 / max(abs(rate), 1e-30);
+    hx = min(hx, abs((q.z - aux.x) / geo.x + rate * vt_ahead) * inv_rate);
     hy = min(hy, inv_rate);
     g.a += map * edge;
     g.clumped += aux.w * edge;
