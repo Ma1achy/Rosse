@@ -39,6 +39,8 @@ Where light runs outwards the old form is used. The same trick gives the gas's f
 
 **Which directions are dark:** energy at infinity E ≤ 0; or, inside, 2r₊ − aλ ≤ 0; or a backward ray that comes down on the horizon.
 
+**"Dark" means no star, not no gas.** With spin, gas dragged round just outside the horizon sends light whose energy counted from far away is negative. It still reaches a camera inside. Only light with 2r₊E − aL ≤ 0 can be dropped there. Our first cut dropped both, and part of the gas vanished at the crossing; a test now watches this.
+
 **The camera** carries position, velocity and three axes together by parallel transport in Kerr–Schild coordinates. So the sky neither jumps nor spins by itself. Without any repair, lengths and angles hold to 3×10⁻⁵ from r = 12 to just above the inner horizon (TESTED).
 
 **For the shader** E, λ, θ′ and r′ are *linear* in the view direction. Four rows of four numbers per frame, made on the CPU in 64 bits, replace the metric entirely.
@@ -74,7 +76,7 @@ In a real hole the inner horizon is where in- and outgoing streams blue-shift ea
 - Approximate: grey gas, temperature law r^−0.42 (gentler than a plain thin disc), off-plane gas moving like the gas below it, no light scattered from gas to gas.
 
 ### Light beyond the visible
-Stored sky 0.1–1000 µm in real spectra, plus closed forms outside it: X-ray background, warm local gas, radio sky, microwave background (levels PRIOR). Between 0.0912 and 0.01 µm the Galaxy is opaque and little is known: treated as dark. Exposure follows the scene with a lag of about ten frames.
+Stored sky 0.1–1000 µm in real spectra, plus closed forms outside it: X-ray background, warm local gas, radio sky, microwave background (levels PRIOR). Between 0.0912 and 0.01 µm the Galaxy is opaque and little is known: treated as dark. Exposure follows the scene with a lag of about eight frames. Glare must include light just outside the frame, faded in gently; otherwise the picture jumps when the ring comes into view.
 
 ## 4. Faster than light
 
