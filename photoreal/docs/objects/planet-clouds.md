@@ -1,6 +1,6 @@
 # Planet clouds and weather
 
-23 Dec 2026, third pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-3-images` (earlier passes: `cloud/planet-clouds-2-images`, `cloud/planet-clouds-images`). **Third pass: section 10.** Labels as in `COMMON.md`; OURS marks a choice of our own.
+23 Dec 2026, fourth pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-4-images` (earlier passes: `-3-images`, `-2-images`, `cloud/planet-clouds-images`). **Fourth pass, newest: section 11. Fog: 11.3. Third pass: section 10.** Where sections differ, the later one holds. Labels as in `COMMON.md`; OURS marks a choice of our own.
 
 ## 1. In short
 
@@ -175,8 +175,8 @@ Reprojection adds about 1 ms (PRIOR). So the cheap setting fits an 8 ms budget f
 | Cloud bow, rainbow | in the light, tested; faint in the pictures |
 | Shafts of light | computed; not shown well |
 | Red light at the day-night line, blue limb | yes |
-| Lee waves | code is there, no picture shows them clearly |
-| Fog in valleys | **no** |
+| Lee waves | yes, from real ground, section 11.2 |
+| Fog in valleys | yes, section 11.3 |
 | Lightning, airglow | yes; channels with branches |
 
 ## 8. Known faults after the second pass
@@ -327,3 +327,117 @@ It got worse twice, in rounds 2 and 6, and both were undone.
 12. The clips are drawn at 12 frames a second and doubled by following motion; grain is visible.
 
 **Next pass should try:** photographs; light from the sky by direction (a small table of sky brightness above each column); towers carved in the coarse page too; a shelf and wall cloud; shafts under a cumulus field with uneven haze; a WGSL port of the pages, the clear table and the star block, to replace the estimated times with measured ones.
+
+## 11. Fourth pass: shape, placement, motion, fog
+
+Light inside clouds belongs to `cloud/sky-light`. When this pass ended that branch held a truth tracer and measured ice crystals, but no new light law for this march, so none was merged.
+
+### 11.1 Compared with real pictures, for the first time
+
+NOAA's store of GOES-16 data was open. Six windows at 0.5 km a pixel were read and set beside our maps at the same scale and grey law (review, section 10). Contrast of a closed sheet by size (spread of log brightness between blurs, MEASURED on both):
+
+| Width of the parts, km | 1.6 | 3 | 6.5 | 13 | 26 | 50 | mean reflectance |
+|---|---|---|---|---|---|---|---|
+| GOES-16, off Chile, 17 Oct 2020 | .037 | .048 | .065 | .090 | .106 | .117 | .40 |
+| Ours, at first this pass | .081 | .101 | .117 | .118 | .097 | .073 | .41 |
+| Ours now | .046 | .069 | .089 | .102 | .105 | .102 | .39 |
+
+So the sheet agrees within 15 % from 13 to 50 km and is still a third too rough below 7 km. The grey law of our map is a rule of thumb, not the full light model. **Still not compared:** ground and aircraft photographs. Every such site was refused again.
+
+### 11.2 What was built
+
+| Fault given | Cause found | Cure | Where |
+|---|---|---|---|
+| Storm: squat block, lumps of one size, flat cut base | a storm was a set of columns | **grown from thermals**: bubbles that leave the ground in turn, widen by .15 to .20 of their rise, leave a stem, roll their lobes outward and down, throw lobes in three generations, dry from the rim. Written into voxels as distance and dryness; finer lobes come from the billow block | `grow.rs` |
+| Anvil: smeared slab, no fibres, no spreading upwind | a stretched ellipse | **outflow in a steady wind**, a source in a stream: outline and streamlines in closed form. Blunt upwind edge, fan, fibres that lie on streamlines, pouches, rings round the dome | `anvil.rs` |
+| Anvil: curtains | columns pulled straight up | thick ice is read at places moved by billows, differently at each height | `clouds.rs: pages_at` |
+| Rain view: boxes, blank walls, blue patch | the same columns | grown towers; rain fades in without a threshold; a rainbow's foot now stands in it | same |
+| Night storm: white lamp, cut edge | flash light ignored the cloud in its way | five steps toward the flash; what is stopped seeps on as 1 / depth (OURS) | `render.rs` |
+| Cells: equal grey flakes | cells were cut out of clear sea | one layer; nested domes 64 to 0.15 km that bend one another; creases open only where the whole layer thins, or in pockets | `clouds.rs: column` |
+| Trade cumulus spread evenly | probability too smooth | clumps and arcs 40-200 km across; small ones everywhere, large ones only inside | same |
+| Globe: torn edges | cells cut holes at every size | sheets thin over hundreds of km along the threads of the wind | same |
+| Glory over a blank sheet | no relief below 700 m | rolling tops a tenth as high as wide | same |
+| Upright tears where a deck's height jumps (third pass, no. 10) | filtering mixed heights of cloud and of clear texels | clear texels take over their neighbours' heights | `Page::spread` |
+| Lee waves, lens, cap and banner cloud | needed real ground | waves summed from every slope upwind, one trapped mode of length 2 pi U / N; plates where crests pass saturation; cloud where a slope lifts air to its base | `relief.rs`, `column` |
+| Missing kinds | - | fallstreak holes with their feather, virga under middle cloud, roll clouds | `column`, `pages_at` |
+
+EXACT: outline and streamlines of the anvil (tested: stops at 9.00 km for 9, reaches 26.7 km to each side for 26.7), one wave mode over low hills, distances that rays leap by (never too long, tested). APPROXIMATE: all else. OURS: number and timing of thermals, sizes of lobes, thinning of ice, shelf and wall cloud, moisture for the wave pictures (set by hand to .9, the weather there was dry).
+
+**Placement stays with the weather.** The same seeds that place a cloud on a page are collected and grown; those clouds are then left out of the page. A cloud is therefore the same one from orbit and from beside it. Only its fine shape changes hands; near the edge of the voxel block this could show. Clip `down` keeps one block for the whole flight, so nothing is swapped there.
+
+**Real ground.** `relief.ts` reads a square of the planet's own height map, 100 m a texel. That map has hills but no valleys, so `relief.rs` lets rivers cut it (stream power law, priority flood). `planet-land` owns the final land; its pages should replace this.
+
+### 11.3 Fog
+
+**Yes: it varies along the ground as well as with height.** Fog is a thin layer of cold, heavy, wet air that flows like slow water (shallow water with the weight of its own excess density, wind above, drag below). One solver makes four kinds:
+
+| Kind | What the solver is told | What comes out by itself |
+|---|---|---|
+| Valley fog | every clear hour of night makes some 5 to 14 m of cold air everywhere | it drains, joins, fills hollows with a level top, leaves ridges bare |
+| Ground mist | the same, young | a few metres in the dips between low hills |
+| Sea fog | a layer stands ready over cold sea; wind; warm ground eats it | it presses on the coast, enters gaps, spills over saddles |
+| Fog over a ridge | the same, deeper | clip `pour` |
+
+Two more need no flow: **steam** over warm water (closed form: cells drawn along the wind, height by temperature difference) and **hill fog**, which is cloud meeting the slope.
+
+The solver leaves four numbers a cell: depth, two speeds, height of the surface. The fog keeps its level surface and takes its depth from the true ground below, so spurs stand out and gullies fill. Texture rides on the solved flow, tops tear, edges fray. After sunrise the base lifts, the top is eaten and holes grow (`day=` hours). It has its own map of depth toward the star, with levels that follow the ground, and one map of the height of the hills' shadow, which also shades air and cloud.
+
+Fields are the same at every distance. It was drawn from inside, from a hill, from the air. **From orbit it is only drawn inside a solved patch;** there is no fog in the global weather pages yet.
+
+Tested: 6 hours of night put 204 m of cold air on a valley floor and 16 m on the ridge, where 84 m were made everywhere; it drains downhill; sea fog 250 m deep passes a gap and not a 600 m wall; same bits for one and four threads.
+
+### 11.4 What we must build: new rows
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|---|
+| Grown clouds | `grow.rs` | compute pass: puffs, splat, distance sweep (jump flood) | cloud seeds from the page pass, clock | 2 numbers of 8 bits: 520 x 520 x 81 = 44 MB; 300 x 300 x 50 = 9 MB | about 0.1 s on four CPU cores for 110 clouds or one storm, with 8,000 to 10,000 puffs, before the distance sweep was added; one read and up to 7 block reads a sample | under 40 km; a storm under 80 km | pages | small block, two generations / as here |
+| Anvil | `anvil.rs`, WGSL | - | storm seed, winds | none | 10 to 20 noise reads a texel near a storm | any | pages | - |
+| Fog flow | `fog.rs` | WASM worker | ground, wind, hours of night | 4 x 16 bits x 450^2 = 1.6 MB; star map 9 levels at 8 bits, 1.8 MB | 450^2 cells, 8 h of night: 7 s on four CPU cores; at 225^2: 2 s | under 100 km | land pages | 225^2 / 900^2 |
+| Fog in the march | `fog.rs: ext, stride` | WGSL | same | - | 2 reads of maps and 2 to 14 of the block a sample | same | - | 3 sizes of texture / as here |
+| Hill shadow | `relief.rs: cast` | compute pass | land, star | 2 bytes a texel | one march a texel when the star moves | any ground view | land pages | - |
+| Lee waves | `relief.rs: wave` | worker | land, wind | 3 x 8 bits, coarse | about 250 reads a coarse cell | under 500 km | land pages | - |
+| Page pass, clear table, star depth | **WGSL, tested** | dispatch in the engine | - | below | below | - | - | - |
+
+### 11.5 Speed
+
+**Reads per ray.** Now: grown clouds are leapt by true distance; thin ice is walked once, by its own depth, and shaded from its column; two star reads instead of four once deep in cloud; rays stop when one part in 67 of the slowest-fading light is left, not one in 245.
+
+@@COUNTS@@
+
+Error against cost, against 1.6 times the reference's steps, four samples a pixel, old march, no short cuts. Pictures 288 wide. Error: root mean square of exposed brightness in blocks of 4 x 4 pixels, white is 100 %. Measured before the leap by true distance, which cut steps further without touching what is sampled.
+
+| `--q` | Ground, noon: old reads, error | lean | Aircraft: old | lean | Valley fog: old | lean |
+|---|---|---|---|---|---|---|
+| .35 | 139, 1.79 % | 119, 1.73 | 82, 1.61 | 79, 1.63 | 116, 2.24 | 94, 2.82 |
+| **.5** | 183, 1.14 | **155, 1.21** | 90, 1.22 | **86, 1.21** | 120, 1.62 | 101, 2.18 |
+| .7 | 241, .77 | 203, .93 | 100, .93 | - | 136, 1.25 | - |
+| 1 | 329, .56 | 270, .77 | - , .65 | - , .65 | - , 1.10 | 157, 1.64 |
+
+The fog view lost accuracy in the thin ice round a low star. The lean rule is now off within 37 degrees of the star; that column was not measured again.
+
+**Estimated, not measured on a graphics card** (assumptions of section 6, wrong by up to three either way): @@TIME@@
+
+**Page memory: 100 MB** for four pages of 1024^2, against 190. A texel is 24 bytes: one rgba16float and four rgba8unorm, all formats every WebGPU device can filter. Loss MEASURED on whole pictures: 0.46 % from an aircraft, 0.22 % from orbit. All pictures of this pass were drawn from packed pages.
+
+**WGSL.** `wgsl/column.wgsl` (page pass) and `wgsl/shadow.wgsl` (clear table, star depth) use only core WGSL: 32-bit floats, storage buffers, no optional features. `wgsl/match.mjs` runs them in Chromium's software WebGPU and holds them against the Rust code for stratocumulus, trade cumulus, storms and a front. Mean light of a column differs by at most .0003 (of .05 to .43); under 0.1 % of texels differ by more than .02; the clear table is equal to the last bit printed; light toward the star differs by at most .0004 on average, .026 at worst. A wrong constant put in on purpose makes it fail. **Not in WGSL:** hurricanes, hill clouds, other worlds, billows near the eye in the star block (so blocks with cells under a km differ), slopes, spreading of heights, packing, grown clouds, fog. Texels under 50 m would need an origin of their own, as floats run out.
+
+### 11.6 Rounds
+
+| Round | Worst faults seen | What was changed |
+|---|---|---|
+| 1 | storm a stack of blocks; ground without valleys; fog missed by the leaps, full of grain | thermals in voxels; rivers; fog asked before leaping, steps by its own depth |
+| 2 | tower stood apart from its anvil; curtains in the ice; closed cells as floes | anvil as outflow; ice bulges; one creased sheet, weights set by GOES-16 |
+| 3 | fog in threads and cottage cheese; white caps of fog on spurs; waves from the rim of the patch | texture on a fixed lattice; level surface over true ground; hill waves without a rim |
+| 4 | globe one even crumb; cumulus lost half their light at coarse texels; lamp in the night storm; blank glory | sheets thin along the wind; light tests set again; flash through cloud; rolling tops |
+| 5 | slit in the anvil upwind; leaps into cloud; thin ice skipped | found by the new tests, not by eye: limit of the outline, true distances, shorter ice steps |
+
+It got worse twice: the first creased sheet was all fine contrast (round 2), and the first repaired fog texture was as lumpy as cumulus (round 3). Both were set back by measurement or by eye.
+
+### 11.7 Tests
+
+`cargo test --release`: 24 tests, about 15 seconds. New: outline of the anvil; cold air pools; sea fog takes the gap; carved ground has few hollows and is hit where a fine search hits it (32 m at worst, on 150 m cells); grown clouds have a flat base and safe leaps; no hills, no waves. `node wgsl/match.mjs PROGRAM WEATHER LAND.f32`: shaders against Rust.
+Light kept between texels of 1.5, 6 and 24 km: within 15 % for a breaking sheet and for storms, 12 % for cumulus, 7 % for the rest. **That is looser than the third pass for cumulus and storms**, since clumps and wide thin ice are harder to stand in for.
+
+### 11.8 What still gives it away
+
+@@LEFT@@

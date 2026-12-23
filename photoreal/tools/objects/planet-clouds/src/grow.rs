@@ -6,7 +6,7 @@
 //! that rays may leap), and how dry its edge is. Lobes finer than a voxel come from the billow block. (Idea of a hierarchy of blobs: Bouthors
 //! & Neyret 2004; voxels with detail added on reading: Schneider 2023, both ABSTRACT.) Shapes and rates are OURS, set to measured sizes.
 use crate::{m::*, noise::*, weather::{add, dot, frame, unit, V}};
-#[derive(Clone, Copy, Debug)] pub struct Seed { pub d: V, pub base: f32, /** half width and height above base, km */ pub rad: f32, pub top: f32, /** 0 born, 1 gone */ pub life: f32, /** lean, km sideways a km up, east and north */ pub lean: [f32; 2], /** wind near the ground, unit */ pub wind: [f32; 2], pub id: u32, /** 0 cumulus, 1 thunderstorm */ pub kind: u8 }
+#[derive(Clone, Copy, Debug)] pub struct Seed { pub d: V, pub base: f32, /** half width and height above base, km */ pub rad: f32, pub top: f32, /** 0 born, 1 gone */ pub life: f32, /** lean, km sideways a km up, east and north */ pub lean: [f32; 2], /** wind near the ground, unit */ pub wind: [f32; 2], pub id: u32, /** storms: how far upwind their ice gets, km */ pub stop: f32, /** 0 cumulus, 1 thunderstorm */ pub kind: u8 }
 #[derive(Clone, Copy)] pub struct Puff { pub p: [f32; 3], pub r: f32, /** height over width */ pub q: f32, pub dry: f32, pub base: f32 }
 #[inline] fn h01(h: u32, i: u32, k: i32) -> f32 { (hash(h as i32, i as i32, k, 0x71) & 0xffff) as f32 / 65535.0 }
 
@@ -36,6 +36,11 @@ fn skirts(s: &Seed, out: &mut Vec<Puff>) { let l = (s.lean[0] * s.lean[0] + s.le
     for tier in 0..3 { let rt = r * (1.42 - 0.13 * tier as f32); let n = 46; for i in 0..n { let a = (i as f32 / (n - 1) as f32 - 0.5) * 2.3; let wob = 1.0 + 0.10 * noise([a as f64 * 1.7, 0.3, tier as f64], s.id); let (c, sn) = (a.cos() * rt * wob, a.sin() * rt * wob * 1.15); let end = smooth(1.15, 0.75, a.abs()); let w = 0.05 * r * (0.8 + 0.5 * h01(s.id, i, 31 + tier)); out.push(Puff { p: [ux * c - uy * sn, uy * c + ux * sn, 0.48 * s.base + (0.22 + 0.24 * tier as f32) * s.base + 0.10 * noise([a as f64 * 3.0, 7.0, tier as f64], s.id)], r: (w * 1.7 + 0.22) * end, q: 0.42, dry: 0.10, base: 0.40 * s.base }); } }
     for i in 0..14 { let a = 6.2832 * h01(s.id, i, 41); let d = 0.17 * r * h01(s.id, i, 42).sqrt(); out.push(Puff { p: [-ux * 0.42 * r + uy * 0.30 * r + d * a.cos(), -uy * 0.42 * r - ux * 0.30 * r + d * a.sin(), s.base - 0.10 - 0.25 * h01(s.id, i, 43)], r: 0.34 + 0.30 * h01(s.id, i, 44), q: 0.8, dry: 0.35, base: 0.50 * s.base }); } }
 
+/// The ice where it pushes against the wind: air still rising as it spreads, so its edge is a row of knuckles, thick and firm, one behind another.
+fn collar(s: &Seed, out: &mut Vec<Puff>) { let [ux, uy] = s.wind; let zt = s.base + s.top; let l = |z: f32| { let k = z * (0.35 + 0.65 * z / s.top.max(0.1)); [s.lean[0] * k, s.lean[1] * k] }; let o = l(s.top * 0.8); for i in 0..64u32 { let far = (0.25 + 0.75 * h01(s.id, i, 51)).sqrt(); let a = std::f32::consts::PI + (h01(s.id, i, 52) - 0.5) * 3.9; let q = (std::f32::consts::PI - a).abs().max(0.02); let rim = (s.stop * q / q.sin().max(0.12)).min(1.7 * s.stop); let d = rim * far * 0.97; let r = (0.17 * s.stop * (0.55 + 0.75 * h01(s.id, i, 53))) * (1.15 - 0.45 * far); let (x, y) = (d * a.cos(), d * a.sin());
+        // the sheet thins outward: its underside climbs
+        let z = zt - 0.75 - (0.1 + 1.6 * h01(s.id, i, 54)) * (1.0 - 0.75 * far) - 0.25 * far; out.push(Puff { p: [ux * x + uy * y + o[0] * 0.6, uy * x - ux * y + o[1] * 0.6, z], r, q: 0.62, dry: 0.30 + 0.35 * far, base: s.base }); } }
+
 /// A block of voxels standing on the round planet: equal distances about `c`.
 pub struct Vox { pub c: V, e: V, n: V, pub r: f64, pub half: f64, pub nx: usize, pub nz: usize, pub cell: f64, /** depth km, dryness, base km */ d: Vec<[f32; 2]>, foot: Vec<f32>, pub puffs: usize }
 const FAR: f32 = 0.7;
@@ -43,7 +48,7 @@ impl Vox {
     pub fn build(c: V, r: f64, half: f64, nx: usize, top: f64, clouds: &[Seed], clock: f64) -> Vox {
         let (e, n) = frame(c); let cell = 2.0 * half / nx as f64; let nz = (top / cell).ceil() as usize + 1; let far = FAR.max(4.0 * cell as f32); let mut v = Vox { c, e, n, r, half, nx, nz, cell, d: vec![[-far, 0.0]; nx * nx * nz], foot: vec![1.0; nx * nx], puffs: 0 };
         let lists: Vec<std::sync::Mutex<Vec<Puff>>> = clouds.iter().map(|_| std::sync::Mutex::new(vec![])).collect();
-        par(clouds.len(), |i| { let s = &clouds[i]; let mut a = vec![]; thermals(s, &mut a); if s.kind == 1 { skirts(s, &mut a) } let (x, y) = v.xy(s.d); let big = s.kind == 1; for q in a.iter_mut() { q.p[0] += x; q.p[1] += y; }
+        par(clouds.len(), |i| { let s = &clouds[i]; let mut a = vec![]; thermals(s, &mut a); if s.kind == 1 { skirts(s, &mut a); collar(s, &mut a) } let (x, y) = v.xy(s.d); let big = s.kind == 1; for q in a.iter_mut() { q.p[0] += x; q.p[1] += y; }
             // three generations of lobes, down to the size of a voxel
             let mut from = 0; let mut all = a; let turn = if big { 2.4 } else { 7.0 }; for g in 0..3 { let to = all.len(); let mut more = vec![]; for j in from..to { let q = all[j]; if q.r > 3.6 * cell as f32 && q.dry < 0.9 && q.q > 0.5 { lobes(&q, hash(j as i32, s.id as i32, g, 5), (clock * turn * (1.0 + g as f64)).fract() as f32, &mut more); } } if more.len() > 400_000 { break } from = to; all.extend(more); } *lists[i].lock().unwrap() = all; });
         let puffs: Vec<Puff> = lists.into_iter().flat_map(|l| l.into_inner().unwrap()).collect(); v.puffs = puffs.len();
