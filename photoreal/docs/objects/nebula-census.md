@@ -133,7 +133,7 @@ Five rounds (`2-round-*.png` in the images branch). 1: right tilt; green cast, w
 
 **What still gives them away:** giants are clusters of blobs, not webs of loops with cavities; nearly all fronts are drawn out along the same shear direction; dust lanes along the arms are weak; most regions show an [O III] core, while real spirals of solar metals are redder; seen whole, regions are white dots; galaxies of the same seed share their gas pattern (M33 and the LMC look like sisters). Next: shells round older clusters, a colour per region, fronts with folds.
 
-**Tests.** `python -m unittest discover -s tools/objects/nebula-census` holds the picture faults: finite light, the label, one view for stars, gas and clusters, flat young groups. Run on the old renderer, its three view tests fail. `nebula-census.test.ts` holds the bursts, the drift and the ageing of regions. Ten golden-copy tests of other code (`abi-v2`, `galaxy-scene`, `ism-continuity`, `splat`) were stale before this job and still are.
+**Tests.** `python -m unittest discover -s tools/objects/nebula-census` holds the picture faults: finite light, the label, one view for stars, gas and clusters, flat young groups. Run on the old renderer, its three view tests fail. `nebula-census.test.ts` holds the bursts, the drift and the ageing of regions. Nine tests of other code (golden copies in `abi-v2`, `galaxy-scene` and `ism-continuity`, two of `splat`) failed before this job and still do.
 
 ## 8. Drawing research
 

@@ -112,7 +112,8 @@ describe('young cluster members', () => {
     const cached = new ClusterFrame(g.splats, g.structureCtx);
     update(cached, 1e22);
     const cold = new ClusterFrame(g.splats, g.structureCtx);
-    expect(update(cold,900)).toEqual(update(cached,900));
+    // Deep enough at this eye that the clusters ask for more members than fit (checked last).
+    expect(update(cold,1100)).toEqual(update(cached,1100));
     expect(cold.activeCount).toBe(cached.activeCount);
     const demand = cold['beams'].reduce((sum, value) => sum + value, 0);
     expect(demand).toBeGreaterThan(cold.members.capacity - cold.sources.length);
