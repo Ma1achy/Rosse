@@ -71,3 +71,32 @@
 
 ## Searched, not found
 Measured twilight brightness against depression angle; error figures of Bruneton 2017; size of the Prague data; angular width of Mars's blue glow; frame times for epipolar shafts. One search, for haze size tables, was refused by the search tool, so haze sizes are PRIOR.
+
+## Second pass, 23 Dec 2026 (`planet-air-2`)
+
+Again **nothing could be opened**: some 35 paper, journal, agency, picture and encyclopaedia sites were tried by name and refused, by the shell and by the page reader. Raw files on GitHub answer, but reading other people's repositories was outside this session's permission, so they were left alone. All rows below are ABSTRACT (search text attributed to the source) unless marked.
+
+| # | Source | What it says | What we take |
+|---|---|---|---|
+| 33 | SCIAMACHY and OSIRIS limb papers (McLinden 2012; Bourassa 2011; Malinina and others) | the edge in visible light falls exponentially with height; a "knee" where the line of sight turns thick; low light at 600 nm in the lower stratosphere from ozone; stray light matters above 35 km | shape of our own profile; no table of numbers was found |
+| 34 | NASA captions of edge photographs (ISS023-E-57948, ISS066-E-86970) | orange-red to about 6-20 km from dust, smoke and smog; brown line at the tropopause; pink to white, then blue to about 50 km; ash layers at 20-25 km | order and heights of the layers at twilight |
+| 35 | UARS/WINDII papers | green line near 95 km; 20 rayleigh/nm at the edge at 95 km, 4 at 110 km (background) | airglow shell |
+| 36 | NASA on airglow; DLR on station pictures | sodium 85-90 km, yellow-orange; oxygen 557.7 nm green; faint red band higher | colours and order of the shells |
+| 37 | Kinne et al. 2006; GOCART study 2009 | global depth at 550 nm 0.11-0.14; shares: sulphate 37 %, dust 30 %, salt 16 %, organic 13 %, black carbon 4 % | means our field is scaled to |
+| 38 | CALIPSO type papers | marine, dusty marine, dust, smoke told apart by height and kind; dust carried over the sea above the marine layer | four kinds; two or more levels |
+| 39 | Moody et al. 2005 | method only, no numbers in the text found | - |
+| 40 | EPIC and EPOXI papers | sea darkens steadily toward red; bare soil brightens; geometric albedo .35 at 350 nm to .14 at 950 nm | check of surface colour, in kind only |
+| 41 | Cassini: detached haze near 500 km (West 2011, 2018; Lavvas 2009) | thin layer above a depleted gap; sank to 380 km at equinox | Titan field |
+| 42 | New Horizons (Gladstone 2016; Cheng 2017; Young 2018) | about 20 sheets, not quite parallel, over hundreds of km; to 200 km; scale height 50 km falling to 30; stronger in the north | thin-aired moon |
+| 43 | Voyager on Triton | depth .002-.004, scale height 11 km | lower bound for that moon |
+| 44 | Venus Express SPICAV, VMC | haze 70-90 km; scale height 2-5.5 km; detached layers 80-90 km, mostly at the day-night line | Venus field |
+| 45 | Mars: MCS, TES, CRISM; ESA CaSSIS 2024 pictures | detached dust near 50-60 km over Tharsis; global storms lift dust to 75 km; sheets from 15 to 55 km, dust below 40, ice above | Mars field |
+| 46 | Evans et al. 2013 | HD 189733b: geometric albedo .40 at 290-450 nm, under .12 at 450-570: deep blue, sodium | hot giant; ours comes out deep blue unasked |
+| 47 | Hunga Tonga papers | layer to 36-50 km, sheets that part in height over months | ash world |
+| 48 | Epic's documentation of its sky | cinematic quality means switching its tables off and marching each pixel; one worked example has .6 ms for sky and cloud | our fast way must not need that switch |
+| 49 | AirGuanZ's renderer of Hillaire's method (SECONDHAND) | sky table .036 ms, air grid .03 ms on a GTX 1060; planet scale "not considered" | the scale of cost of small tables |
+| 50 | Sakmary 2023, Vulkan | Hillaire's tables with clouds | - |
+| 51 | Schneegans et al. 2024 | tabulated Mie, Mars; one haze for the whole planet | - |
+| 52 | Scatterer for Kerbal Space Program (forum, releases) | Bruneton's tables; users report the horizon line, and that a haze right at the ground is wrong from orbit | one field for both views is the cure |
+
+**No real-time method was found whose haze changes from place to place by weather.** Every one keeps one profile for the whole planet, which is why every limb they draw is the same all along. Searched for and not found: Space Engine's method; numbers for flight simulators; a table of measured limb radiance; desert and sea reflectance at the satellite by band.

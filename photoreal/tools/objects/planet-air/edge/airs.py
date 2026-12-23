@@ -24,7 +24,8 @@ def titan():
     thin = [[.38, 2.6, .93, .35], [.55, 1., .96, .30], [.7, .5, .97, .25]]
     return replace(t, particles=[]), [('t', main), ('t', thin)], [([.995, .005], lambda z, p: np.where(z < 8e4, 1., np.exp(-(z - 8e4) / 6.5e4)))] * 2, (3.6, 5.4), None           # depth 4.5 at .53 um, from the Huygens probe (ABSTRACT)
 def venus():
-    v = W.venus(); ab = v.particles[2].table; top = lambda z, p: W.slab(48.5e3, 200e3, 500)(z, p) * np.where(z < 64e3, 1., np.exp(-(z - 64e3) / 4e3)); return replace(v, particles=[], top=1.1e5), [(1.4, .1, 1.44, 0.), (.25, .1, 1.44, 0.), ('t', ab)], [([.95, .02, .03], top)] * 2, (25., 34.), None
+    v = W.venus(); ab = [[.37, 1., .60, .73], [.40, .9, .72, .73], [.45, .75, .87, .73], [.50, .65, .930, .73], [.55, .55, .962, .73], [.60, .52, .984, .73], [.65, .5, .994, .73], [.72, .5, .998, .73]];           # cream, not olive: the planet brightens steadily from .45 to .65 um (PRIOR)
+    top = lambda z, p: W.slab(48.5e3, 200e3, 500)(z, p) * np.where(z < 64e3, 1., np.exp(-(z - 64e3) / 4e3)); return replace(v, particles=[], top=1.3e5), [(1.4, .1, 1.44, 0.), (.25, .1, 1.44, 0.), ('t', ab)], [([.95, .02, .03], top)] * 2, (25., 34.), None
 def hot():
     h = W.hot_jupiter(False); sil = (.6, .3, 1.65, 1e-4); return replace(h, p0=3e5, T=[[3e5, 1750], [1e5, 1500], [1e4, 1250], [1e2, 1000], [1., 950], [.01, 1500]], top=3.4e6, ground=[[.5, 0.]]), [sil, (.06, .3, 1.65, 1e-4)], [([.5, .5], W.with_gas(.2, .003)), ([.9, .1], W.with_gas(.2, .003))], (.15, 4.), None
 def moon():
@@ -35,7 +36,7 @@ WORLDS = dict(earth=earth, ash=ash_world, mars=mars, titan=titan, venus=venus, h
 def part(i, m, tau, shape): return Particles(f'kind {i}', tau, shape, table=m[1]) if m[0] == 't' else Particles(f'kind {i}', tau, shape, m)
 def make(name, out):
     g, kinds, mix, load, alb = WORLDS[name](); os.makedirs(out, exist_ok=True); f = f'{out}/{name}'
-    mid = replace(g, particles=[part(i, m, a * (load[0] * load[1])**.5, mix[0][1]) for i, (m, a) in enumerate(zip(kinds, mix[0][0])) if a > 0]); zn = W.layers(mid, .5, 99 if name == 'venus' else 47).r - g.radius
+    mid = replace(g, particles=[part(i, m, a * (load[0] * load[1])**.5, mix[0][1]) for i, (m, a) in enumerate(zip(kinds, mix[0][0])) if a > 0]); zn = W.layers(mid, .5, 75 if name == 'venus' else 47).r - g.radius
     A.export(g, f + '-gas.air', zn=zn); A.export(replace(g, particles=[part(i, m, 1., one) for i, m in enumerate(kinds)]), f + '-kinds.air', zn=zn)
     for q in (0, 1):
         for b in (0, 1): w = replace(g, particles=[part(i, m, a * load[q], mix[q][1]) for i, (m, a) in enumerate(zip(kinds, mix[q][0])) if a > 0], ground=g.ground if alb is None else [[.55, alb[b]]]); A.export(w, f'{f}-m{q}{"db"[b]}.air', zn=zn)
