@@ -1,6 +1,6 @@
 # Landforms made by water and ice: pictures
 
-Drawn by `photoreal/tools/objects/landforms/draw.ts` on `cloud/landforms-water`; the document is `photoreal/docs/objects/landforms-water.md`. Every shape comes from a process run from a seed. Exposure by grey card, glare, film curve; no survey stretch. No photograph was used, and none could be opened in this session to compare with. Trees are stand-ins.
+Drawn by `photoreal/tools/objects/landforms-water/draw.ts` on `cloud/landforms-water`; the document is `photoreal/docs/objects/landforms-water.md`. Every shape comes from a process run from a seed. Exposure by grey card, glare, film curve; no survey stretch. No photograph was used, and none could be opened in this session to compare with. Trees are stand-ins.
 
 | Picture | Shows |
 |---|---|
