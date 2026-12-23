@@ -9,6 +9,7 @@
 #[path = "../../planet-clouds/src/clouds.rs"] mod clouds;
 #[path = "../../planet-clouds/src/cyclone.rs"] mod cyclone;
 #[path = "../../planet-clouds/src/grow.rs"] mod grow;
+#[path = "../../planet-clouds/src/anvil.rs"] mod anvil;
 #[path = "../../planet-clouds/src/relief.rs"] mod relief;
 #[path = "../../planet-clouds/src/fog.rs"] mod fog;
 mod base; mod ice; mod phase; mod field; mod truth; mod grid; mod diffuse; mod look; mod scenes;
