@@ -30,4 +30,10 @@ export function find(k: Kind, score: (m: Float64Array, u: V3, near: (d: number, 
   }
   return at;
 }
+/** Azimuth (degrees) with the best score of the map around a place. */
+export function facing(k: Kind, u: V3, score: (near: (d: number) => Float64Array) => number): number {
+  const w = prepare(WORLDS[k]); let best = -1e30, az = 0;
+  for (let a = 0; a < 360; a += 10) { const s = score(d => { const q = new Float64Array(FIELDS); macro(w, unit(mad(u, heading(u, a, 0), d / w.R)), q); return q; }); if (s > best) { best = s; az = a; } }
+  return az;
+}
 export { F, dot, basis, latlon, deg };

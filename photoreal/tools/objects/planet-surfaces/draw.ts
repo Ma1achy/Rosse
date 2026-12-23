@@ -28,7 +28,7 @@ if (isMainThread && process.argv[1]?.endsWith('draw.ts')) {
       w.on('message', m => { if (m.x0 !== undefined) { const d = m.data as Float32Array; for (let x = m.x0; x < m.x1; x++) for (let y = 0; y < H; y++) for (let i = 0; i < n; i++) all[(y * W + x) * n + i] = d[((x - m.x0) * H + y) * n + i]!; } if (m.stats) { for (const q in m.stats) st[q]! += m.stats[q]; M = m.M; ok(); void w.terminate(); } else give(); }); w.on('error', bad);
     })));
     const rgb = new Float32Array(W * H * 3); if (s.colour) s.colour(all, n, rgb); else for (let p = 0; p < W * H; p++) for (let j = 0; j < 3; j++) { let z = 0; for (let i = 0; i < n; i++) z += M![j * n + i]! * all[p * n + i]!; rgb[p * 3 + j] = z; }
-    let ex = s.exposure ?? 0; if (!ex) { const y = new Float32Array(W * H); for (let p = 0; p < W * H; p++) y[p] = 0.2126 * rgb[p * 3]! + 0.7152 * rgb[p * 3 + 1]! + 0.0722 * rgb[p * 3 + 2]!; const u = y.filter(x => x > 0).sort(); ex = 0.95 / (u[Math.floor(u.length * (s.pct ?? 0.95))]! + 1e-30); }
+    let ex = s.exposure ?? 0; if (!ex) { const y = new Float32Array(W * H); for (let p = 0; p < W * H; p++) y[p] = 0.2126 * rgb[p * 3]! + 0.7152 * rgb[p * 3 + 1]! + 0.0722 * rgb[p * 3 + 2]!; const u = y.filter(x => x > 0).sort(); ex = 0.62 / (u[Math.floor(u.length * (s.pct ?? 0.95))]! + 1e-30); }
     writePng(`${dir}/${name}.png`, W, H, tone(rgb, ex)); if (arg('linear', '') === '1') writeFileSync(`${dir}/${name}.f32`, Buffer.from(rgb.buffer));
     console.log(JSON.stringify({ name, s: +((performance.now() - t0) / 1000).toFixed(1), exposure: +ex.toExponential(2), stepsPerRay: +(st.steps! / st.rays!).toFixed(1), shadowPerHit: +(st.shadow! / (st.hits! || 1)).toFixed(1), pages: st.pages }));
   }

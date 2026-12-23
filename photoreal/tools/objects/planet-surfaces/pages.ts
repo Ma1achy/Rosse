@@ -24,7 +24,11 @@ export function bake(w: World, f: number, level: number, i: number, j: number): 
   const coarse = texel * SIZE > w.R / 160, M = 8, K = M + 3, grid = new Float64Array(K * K * FIELDS), m = new Float64Array(FIELDS);
   if (!coarse) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) macro(w, at((a - 1) * SIZE / M, (b - 1) * SIZE / M), grid, (b * K + a) * FIELDS);
   let hi = -1e30, lo = 1e30;
-  for (let y = 0; y < STORE; y++) for (let x = 0; x < STORE; x++) {
+  const BL = 9;                                                  // work in blocks, each with its own short lists
+  for (let by = 0; by < STORE; by += BL) for (let bx = 0; bx < STORE; bx += BL) {
+    const q0 = at(bx - 1 + BL / 2, by - 1 + BL / 2); let br = 0; for (const [a, b] of [[0, 0], [BL, 0], [0, BL], [BL, BL]]) { const e = at(bx - 1 + a!, by - 1 + b!); br = Math.max(br, Math.hypot(e[0] - q0[0], e[1] - q0[1], e[2] - q0[2])); }
+    patch.focus(q0, br * w.R * 1.02);
+  for (let y = by; y < Math.min(by + BL, STORE); y++) for (let x = bx; x < Math.min(bx + BL, STORE); x++) {
     const d = at(x - 1, y - 1);
     if (coarse) macro(w, d, m);
     else {
@@ -36,7 +40,7 @@ export function bake(w: World, f: number, level: number, i: number, j: number): 
     }
     patch.at(d, m, out);
     const o = y * STORE + x; h[o] = out.h; c.set(out.c, o * CHANNELS); if (out.h > hi) hi = out.h; if (out.h < lo) lo = out.h;
-  }
+  } }
   return { h, c, hi, lo, step, u0, v0 };
 }
 /** Catmull-Rom weights. */
@@ -47,7 +51,7 @@ export function cubic(t: number): [number, number, number, number] {
 
 export class Surface {
   w: World; memo: Map<number, Page>[] = []; lastLevel = -1; baked = 0; reads = 0; limit: number; last: Page | null = null; lastKey = -1;
-  constructor(w: World, limit = 1500) { this.w = prepare(w); this.limit = limit; }
+  constructor(w: World, limit = 500) { this.w = prepare(w); this.limit = limit; }
   page(f: number, level: number, i: number, j: number): Page {
     const key = (j * 33554432 + i) * 6 + f;                   // exact in a double to level 24
     if (key === this.lastKey && level === this.lastLevel) return this.last!;

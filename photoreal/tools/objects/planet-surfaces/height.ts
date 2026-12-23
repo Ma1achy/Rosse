@@ -85,7 +85,7 @@ export class Patch {
       if (len(sub(p, c)) < rad + a.half + 4 * a.w) this.arcs.push(a);
     };
     const r = new Rand(w.seed + 300);
-    for (let i = 0; i < 70; i++) put(scale(r.dir(), w.R), r, w.R * 1.5, 7000, 150);
+    for (let i = 0; i < 120; i++) put(scale(r.dir(), w.R), r, w.R * (0.5 + 1.3 * r.u()), 3000 + 9000 * r.u() ** 3, 150);
     for (let L = 4e5, o = 0; L > 60; L /= 2.6, o++) {
       const W = L / 70, S = L * 1.6; if (W * 2 < texel) break;
       const q = rad + L * 0.8;
@@ -121,6 +121,16 @@ export class Patch {
     }
   }
 
+  /** Narrow the lists to what can touch a ball inside the patch. Links are kept if within one valley of the nearest one. */
+  all: { craters: Crater[]; links: Node[][]; arcs: Arc[]; bumps: Bump[] } | null = null;
+  focus(d: V3, rad: number): void {
+    const a = this.all ??= { craters: this.craters, links: this.links, arcs: this.arcs, bumps: this.bumps }, w = this.w, p = scale(d, w.R), far = (q: V3) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+    this.craters = a.craters.filter(k => far(k.c) < rad + 3 * k.R);
+    this.arcs = a.arcs.filter(k => { const l = far(k.c); if (l > rad + k.half + 5 * k.w) return false; const q0 = dot(k.c, k.pole) / w.R; return Math.abs(dot(d, k.pole) - q0) * w.R / Math.sqrt(Math.max(1 - q0 * q0, 0.05)) < rad * 3 + 5 * k.w + 0.12 * Math.min(k.half, 3e5); });
+    this.bumps = a.bumps.filter(k => far(k.p) < rad + 1.2 * k.r);
+    if (a.links.length) { const r = riverOf(w); this.links = a.links.map((L, n) => { const reach = rad + 0.45 * r.spacing(n) + 14000 * Math.min(1, r.spacing(n) / 3e4) + 0.25 * r.spacing(n); return L.filter(k => toSegment(p, k) < reach); }); }
+  }
+
   /** Height and channels at direction d (unit), given the large-scale fields there. */
   at(d: V3, m: Float64Array, out: Out): void {
     const { w, texel } = this, p = scale(d, w.R), s = w.seed, c = out.c, G = relief(w.g);
@@ -143,7 +153,7 @@ export class Patch {
       for (let n = 0; n < top; n++) {
         const L = this.links[n]!, S = r.spacing(n), half = 0.42 * S, wide = 2.6 * (S / 1000) ** 1.25;
         const A = RELIEF[n]! * G * amp; let t = 0.62;
-        if (L.length) {
+        if (S > 2.5 * texel) {
           let dd = 1e30; for (const k of L) { const e = toSegment(q, k); if (e < dd) dd = e; }
           const x = Math.max(0, dd - wide * 3) / half; t = x >= 1 ? 1 : x ** 0.85 * (1.35 - 0.35 * x);
           if (wet && dd < wide * 1.5 + texel) water = Math.max(water, sat((wide - dd) / Math.max(texel, 0.2 * wide) + 0.5) * Math.min(1, wide / texel * 1.5));
@@ -154,7 +164,7 @@ export class Patch {
     };
     switch (w.kind) {
       case 'earth': {
-        const land = m[F.aux]!, sand = m[F.sand]!, amp = rel, plain = 0.035;
+        const land = m[F.aux]!, sand = m[F.sand]!, amp = rel, plain = 0.06;
         if (land > 0.02) {
           const near = smooth(-40, 250, h);
           h += near * valley(Math.max(amp, plain * 0.4), LEVELS, m[F.rain]! > 0.18 && m[F.T]! - 0.0065 * Math.max(h, 0) > 268);
@@ -190,7 +200,7 @@ export class Patch {
         stone = w.kind === 'rock' ? 1 : 0.25 + 3 * sat(g.fresh); c[C.a] = mare; c[C.b] = sat(g.fresh); c[C.e] = g.n1; break;
       }
       case 'ice': {
-        const chaos = m[F.aux]!; h += g.h; let stain = 0.18 * m[F.flood]!, band = 0;
+        const chaos = m[F.aux]!; h += g.h; let stain = 0.05 + 0.3 * m[F.flood]!, band = 0;
         const slow = (l: number, k: number) => noise(p[0] / l, p[1] / l, p[2] / l, s + k);
         const wob = [1, 0.35, 0.12].map((q, i) => q * slow(3e5 * q, 400 + i));
         for (const a of this.arcs) {
@@ -199,10 +209,10 @@ export class Patch {
           const taper = smooth(1, 0.6, Math.abs(u) / a.half), q = d[0] * a.pole[0] + d[1] * a.pole[1] + d[2] * a.pole[2], q0 = (a.c[0] * a.pole[0] + a.c[1] * a.pole[1] + a.c[2] * a.pole[2]) / w.R;
           const bend = (wob[0]! * 0.02 + wob[1]! * 0.02 + wob[2]! * 0.02) * Math.min(a.half, 3e5);
           const off = Math.abs((q - q0) * w.R / Math.sqrt(Math.max(1 - q0 * q0, 0.05)) + bend), t = off / a.w; if (t > 4) continue;
-          const v = shown(a.w * 2, texel) * taper, H = Math.min(a.H, 220) ;
+          const v = shown(a.w * 2, texel) * taper, H = Math.min(a.H, 220);
           // two crests with a trough between; what lay under it is remade
           const pr = Math.exp(-(((t - 0.55) / 0.3) ** 2)) * 1.0 - 0.35 * Math.exp(-((t / 0.22) ** 2)) - 0.12 * Math.exp(-(((t - 1.6) / 0.5) ** 2));
-          const over = v * smooth(1.2, 0.7, t); h = mix(h, m[F.h]! + g.h * 0.2, over * 0.8); h += v * H * pr;
+          const over = v * smooth(1.2, 0.7, t); h += v * H * pr;
           stain = Math.max(stain * (1 - over * 0.6), taper * Math.min(1, a.w * 3 / texel) * a.tint * (0.95 * smooth(2.6, 0.5, t) + 0.12 * smooth(4, 2, t))); band = Math.max(band * (1 - over), over * (a.tint < 0.25 ? 1 : 0));
         }
         if (chaos > 0) {
@@ -212,13 +222,17 @@ export class Patch {
           const mat = -60 + ridges(p, 2500, 34, 0.7, texel, s + 415, 5) * 1.3;
           h = mix(h, m[F.h]! + mix(mat, lift + 0.6 * (h - m[F.h]!), raft), chaos * v); stain = mix(stain, mix(0.75, stain, raft), chaos); if (v < 1) lost.v += 0.02 * chaos;
         }
-        h += ridges(p, 700, 5, 0.8, texel, s + 420, 2) * (1 - 0.7 * band) + fbm(p, 2, 0.05, 0.8, texel, s + 430, 0.01);
+        h += ridges(p, 700, 3.2, 0.85, texel, s + 420, 2) * (1 - 0.7 * band) + fbm(p, 2, 0.016, 0.8, texel, s + 430, 0.01);
         lost.v += 0.004; stone = 0.35; c[C.a] = sat(stain * (0.82 + 0.18 * slow(4e4, 425))); c[C.b] = chaos; c[C.c] = band; break;
       }
       case 'lava': {
-        const melt = m[F.flood]!, T0 = m[F.T]!;
-        const flow = noise(p[0] / 6e4, p[1] / 6e4, p[2] / 6e4, s + 80), lobe = noise(p[0] / 2100 + flow, p[1] / 2100, p[2] / 2100, s + 81);
-        h += (1 - melt) * (ridges(p, 26000, 420 * rel, 0.85, texel, s + 100, 50) + fbm(p, 30, 0.9, 0.75, texel, s + 130, 0.01) + 6 * smooth(0, 0.35, lobe) * shown(700, texel));
+        const T0 = m[F.T]!; let melt = m[F.flood]!;
+        // open lakes in pits, one per 45 km cell at most, commoner where the ground is young
+        const LS = 45e3; cells(p[0] / LS, p[1] / LS, p[2] / LS, s + 90); const lid = cell.id, lr = LS * (0.035 + 0.075 * ((lid >>> 8) & 255) / 255), ld = cell.f1 * LS * (1 + 0.13 * noise(p[0] / 5000, p[1] / 5000, p[2] / 5000, s + 91)) / lr, has = (lid & 255) / 255 < 0.15 + 0.9 * rel ? shown(lr * 1.5, texel) : 0;
+        const pool = has * smooth(1.03, 0.97, ld);
+        const fv = shown(6e4, texel), flow = fv * noise(p[0] / 6e4, p[1] / 6e4, p[2] / 6e4, s + 80), lobe = noise(p[0] / 2100 + flow, p[1] / 2100, p[2] / 2100, s + 81);
+        h += (1 - melt) * (ridges(p, 26000, 420 * rel, 0.85, texel, s + 100, 50) + fbm(p, 30, 0.22, 0.8, texel, s + 130, 0.01) + 6 * smooth(0, 0.35, lobe) * shown(700, texel));
+        if (has > 0) { h += has * (1 - melt) * (ld < 1.03 ? 0 : 160 * ld ** -2.2 * smooth(6, 2, ld)); h = mix(h, m[F.h]! - 240, pool); melt = Math.max(melt, pool); }
         // crust in plates of three sizes; walls between plates are where the melt shows
         let gap = 0, old = 0, wsum = 0, mean = 0;
         for (const [S, wd, sh] of [[2600, 0.03, 1], [240, 0.035, 0.75], [17, 0.045, 0.5]] as [number, number, number][]) {
@@ -230,7 +244,7 @@ export class Patch {
             h += melt * v * Math.min(1.2, S * 0.002) * (smooth(0, 3, x) - 0.6);
           } else gap = Math.max(gap, whole);
         }
-        const active = Math.max(melt, smooth(0.55, 0.9, m[F.aux]!), 0.5 * smooth(1.15, 1.5, flow) * smooth(0.1, 0.5, lobe));
+        const active = Math.max(melt, smooth(0.55, 0.9, m[F.aux]!), 0.5 * mix(0.03, smooth(1.6, 2.0, flow) * smooth(0.1, 0.5, lobe), fv * shown(4e3, texel)));
         c[C.a] = T0; c[C.b] = gap * active; c[C.c] = active > 0.02 ? mix(4.5, -0.6 + 2.2 * (wsum > 0 ? old / wsum : 0.5), smooth(0, 0.35, active)) : 6; c[C.d] = smooth(0.2, 1.2, noise(p[0] / 1.4e5, p[1] / 1.4e5, p[2] / 1.4e5, s + 88)); stone = 1 - melt; break;
       }
       case 'ocean': c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; break;

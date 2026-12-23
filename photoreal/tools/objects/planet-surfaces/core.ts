@@ -8,7 +8,7 @@ export const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 export const scale = (a: V3, s: number): V3 => [a[0] * s, a[1] * s, a[2] * s];
 export const mad = (a: V3, b: V3, s: number): V3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
 export const len = (a: V3) => Math.hypot(a[0], a[1], a[2]);
-export const unit = (a: V3): V3 => scale(a, 1 / len(a));
+export const unit = (a: V3): V3 => scale(a, 1 / (len(a) || 1));
 export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 export const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 export const sat = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);

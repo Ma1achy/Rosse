@@ -85,9 +85,9 @@ export class Scene {
     const w = this.w, T = w.zonal ? 0 : 0, s = w.seed + 500; void T; const lat = Math.asin(clamp(d[2], -1, 1)) * 57.3, tm = this.v.time * 1e-6;
     const sw: V3 = [d[0] + 0.035 * noise(d[0] * 5, d[1] * 5, d[2] * 5 + tm, s) + 0.012 * noise(d[0] * 17, d[1] * 17, d[2] * 17, s + 1), d[1] + 0.035 * noise(d[0] * 5 + 7, d[1] * 5, d[2] * 5 + tm, s + 2) + 0.012 * noise(d[0] * 17, d[1] * 17 + 5, d[2] * 17, s + 3), d[2]];
     let v = 0.75 * noise(sw[0] * 4, sw[1] * 4, sw[2] * 8, s + 4) + 0.55 * noise(sw[0] * 11, sw[1] * 11, sw[2] * 15, s + 5), l = 1 / 26, a = 0.42;
-    for (let o = 0; o < 9; o++, l *= 0.47, a *= 0.7) { const k = shown(l * w.R, fp); if (k <= 0) break; v += k * a * noise(sw[0] / l, sw[1] / l, sw[2] / l, s + 10 + o); }
+    for (let o = 0; o < 9; o++, l *= 0.47, a *= 0.76) { const k = shown(l * w.R, fp); if (k <= 0) break; v += k * a * noise(sw[0] / l, sw[1] / l, sw[2] / l, s + 10 + o); }
     const belt = 0.55 * Math.exp(-(((lat - 6) / 9) ** 2)) + 0.75 * Math.exp(-(((Math.abs(lat) - 55) / 17) ** 2)) - 0.75 * Math.exp(-(((Math.abs(lat) - 24) / 10) ** 2));
-    return Math.max(0, v + belt - 0.45) ** 1.4 * 16;
+    const c = Math.max(0, v + belt - 0.12); return 1.1 * c + 5.5 * c ** 3;
   }
   /** Light leaving the ground at p toward -d. */
   shade(p: V3, d: V3, fp: number, out: Float64Array, rnd: Rand): void {
@@ -152,12 +152,12 @@ export class Scene {
         const snow = smooth(-1.5, -6, T) * smooth(1.25, 0.65, tan) * smooth(0.02, 0.12, r + 0.1); put(m.snow!, snow * 0.97); k.rough = mix(k.rough, 0.015, snow); break;
       }
       case 'mars': {
-        const dust = sat(0.62 + 0.30 * noise(u[0] * 2.4, u[1] * 2.4, u[2] * 2.4, s + 21) + 0.2 * noise(u[0] * 8, u[1] * 8, u[2] * 8, s + 22) + 0.1 * mot - 0.9 * smooth(0.45, 0.9, tan));
-        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * 0.65); const f = sat(ch[C.b]!); mul(1 - 0.18 * f);
+        const dust = sat(0.72 + this.albedoMap(u, fp) + 0.05 * mot - 0.9 * smooth(0.32, 0.62, tan + 0.05 * mot));
+        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * 0.65); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f);
         const cap = sat(ch[C.a]! * 1.3 - 0.4 * smooth(0.12, 0.3, tan)); put(m.co2Ice!, cap); k.soil = true; k.surge = 0.9; k.width = 0.07; k.rough = 0.05; break;
       }
       case 'moon': case 'rock': {
-        set(m.highland!); put(m.mare!, sat(ch[C.a]!)); mul((w.kind === 'rock' ? 0.55 : 0.92) * (1 + 0.06 * mot)); put(m.fresh!, sat(ch[C.b]! * 0.65 + 0.35 * smooth(0.5, 0.75, tan) + 0.2 * sat(ch[C.c]!))); k.soil = true; k.rough = 0.06; break;
+        set(m.highland!); put(m.mare!, sat(ch[C.a]!)); mul((w.kind === 'rock' ? 0.36 : 0.5) * (1 + 0.06 * mot)); put(m.fresh!, 0.6 * sat(ch[C.b]! * 0.65 + 0.3 * smooth(0.5, 0.75, tan) + 0.2 * sat(ch[C.c]!))); k.soil = true; k.rough = 0.06; break;
       }
       case 'ice': {
         set(m.oldIce!); mul(0.9 + 0.05 * mot); put(m.stain!, sat(ch[C.a]! * 0.95)); put(m.blueIce!, 0.25 * smooth(0.3, 0.7, tan)); const f = sat(ch[C.b]!); void f; k.soil = true; k.surge = 0.5; k.width = 0.02; k.rough = 0.03; break;
@@ -167,6 +167,12 @@ export class Scene {
     }
     for (let i = 0; i < n; i++) alb[i] = clamp(alb[i]!, 0.005, 0.985);
     return k;
+  }
+  /** Dark plains and bright dust, streaked along the wind (east-west). */
+  albedoMap(u: V3, fp: number): number {
+    const s = this.w.seed + 821, x = u[0] + 0.12 * noise(u[0] * 4, u[1] * 4, u[2] * 9, s + 1), y = u[1] + 0.12 * noise(u[0] * 4, u[1] * 4 + 5, u[2] * 9, s + 2), z = u[2] + 0.03 * noise(u[0] * 6, u[1] * 6, u[2] * 6, s + 3);
+    let v = 0.30 * noise(x * 1.7, y * 1.7, z * 3.2, s + 4), a = 0.15, f = 5; for (let o = 0; o < 6; o++, f *= 2.6, a *= 0.62) { const q = shown(this.w.R / f, fp); if (q <= 0) break; v += q * a * noise(x * f, y * f, z * f * 2, s + 5 + o); }
+    return smooth(-0.55, 0.35, v) * 0.75 - 0.55;
   }
   shadeSea(p: V3, u: V3, d: V3, fp: number, out: Float64Array, rnd: Rand): void {
     const sea = this.sea!, n = this.n, w = this.w, q = sub(p, this.anchor), far = fp > 60, v = scale(d, -1), mv = Math.max(dot(u, v), 0.01);
@@ -213,7 +219,7 @@ export class Scene {
     const hazeOver = (t0: number, t1: number) => { AC.fill(0); TC.fill(1); let first = true; for (const l of this.lights) { this.air!.segment(o, d, t0, t1, l.dir, HZ, HT, 24); for (let i = 0; i < n; i++) { AC[i]! += HZ[i]! * l.E[i]!; if (first) TC[i] = HT[i]!; } first = false; } for (let i = 0; i < n; i++) L[i] = AC[i]! + TC[i]! * L[i]!; };
     if (tc > 0 && tau > 0.01) {
       hazeOver(tc, end); const p = mad(o, d, tc), u = unit(p), mu = dot(u, sun.dir), below = len(o) < w.R + 4500, g = tau * 0.15; let refl = g / (1.6 + g); const cov = 1 - Math.exp(-tau * 1.2 / Math.max(Math.abs(dot(u, d)), 0.25));
-      const slope = tau - this.cloud(unit(mad(p, sun.dir, 9000 + 2 * alpha * tc)), Math.max(alpha * tc, 1500)); refl *= clamp(1 + 0.09 * slope, 0.55, 1.35); if (below) refl = Math.max(0.12, 1 - refl) * 0.55;
+      const slope = tau - this.cloud(unit(mad(p, sun.dir, 9000 + 2 * alpha * tc)), Math.max(alpha * tc, 1500)); refl *= clamp(1 + 0.05 * slope, 0.72, 1.2); if (below) refl = Math.max(0.12, 1 - refl) * 0.55;
       this.air.sun(w.R + 6000, mu, TS, sun.radius); this.air.skyE(mu, SK); for (let i = 0; i < n; i++) L[i] = L[i]! * (1 - cov) + cov * E[i]! / Math.PI * (Math.max(mu, 0) * TS[i]! * refl * 1.6 + SK[i]! * 0.6); hazeOver(0, tc);
     } else hazeOver(0, end);
     for (let i = 0; i < n; i++) out[i] = L[i]!; return t;

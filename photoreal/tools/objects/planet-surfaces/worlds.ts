@@ -77,7 +77,7 @@ function earthHeight(w: World, d: V3): { h: number; belt: number; land: number }
   const c = continent(w, d) - w.shift!, land = smooth(-0.12, 0.05, c);
   const old = Math.max(0, noise(d[0] * 5, d[1] * 5, d[2] * 5, w.seed + 71)) * Math.max(0, 1 - Math.abs(noise(d[0] * 3, d[1] * 3, d[2] * 3, w.seed + 70)) * 2.2);
   const belt = land * Math.min(1.1, tect.belt * 1.15 + 0.22 * old + 0.03);
-  const floor = -Math.min(5300, 2600 + 270 * Math.sqrt(tect.age)) - 4200 * tect.trench + 250 * fbm(d, 0.05, 1, 0.8, 0.02, w.seed + 81);
+  const floor = -Math.min(5200, 2500 + 215 * Math.sqrt(tect.age)) - 4200 * tect.trench + 250 * fbm(d, 0.05, 1, 0.8, 0.02, w.seed + 81);
   const inland = 60 + 520 * smooth(0, 0.9, c) + 2300 * belt * smooth(0.0, 0.16, c) + 130 * fbm(d, 0.14, 1, 0.8, 0.02, w.seed + 80) * smooth(0, 0.25, c) - 700 * tect.rift * land;
   const shelf = mix(-160, inland, smooth(-0.03, 0.03, c));
   return { h: mix(floor, shelf, land), belt, land };
@@ -153,7 +153,7 @@ export function macro(w: World, d: V3, o: Float64Array, i = 0): void {
       // one great rift, running away from the bulge along a gentle arc
       const p = unit(cross(b, unit(add(e1, scale(e2, -0.12))))), along = Math.atan2(dot(d, unit(cross(p, b))), dot(d, b)), wob = 0.016 * noise(d[0] * 9, d[1] * 9, d[2] * 9, s + 55) + 0.008 * noise(d[0] * 23, d[1] * 23, d[2] * 23, s + 56);
       const off = Math.asin(clamp(dot(d, p), -1, 1)) + wob, half = 0.028 * smooth(0.3, 0.55, along) * smooth(1.32, 0.9, along) * (1 + 0.45 * noise(along * 9, 0.5, 0.5, s + 57));
-      const cut = half > 0.001 ? smooth(1.12, 0.72, Math.abs(off) / half) : 0;
+      const bite = half > 0.001 ? 0.0032 * noise(d[0] * 90, d[1] * 90, d[2] * 90, s + 65) + 0.0016 * Math.abs(noise(d[0] * 260, d[1] * 260, d[2] * 260, s + 66)) : 0, cut = half > 0.001 ? smooth(half + 0.0035, half - 0.0055, Math.abs(off) + bite) : 0;
       h -= 6800 * cut * smooth(0.3, 0.6, along); aux = cut; n1 = mix(n1, exposure(0.7), cut); rel = Math.max(rel, 0.55 * smooth(0, 0.2, cut) * smooth(1, 0.7, cut));
       T = 215 - 55 * d[2] * d[2]; const cap = smooth(0.965, 0.985, Math.abs(d[2]) + 0.006 * noise(d[0] * 25, d[1] * 25, d[2] * 25, s + 58)); h += 2200 * cap; n1 *= 1 - 0.999 * cap; flood = cap; rel *= 1 - cap;
       sand = smooth(0.5, 1.4, noise(d[0] * 11, d[1] * 11, d[2] * 11, s + 59) + 1.2 * cut) * (1 - cap) * 0.9; rain = 0; break;

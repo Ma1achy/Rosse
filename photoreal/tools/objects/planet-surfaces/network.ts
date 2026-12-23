@@ -52,7 +52,6 @@ export class Rivers {
   nearest(n: number, p: V3): { d: number; at: V3 } {
     let d = 1e30, at: V3 = p;
     for (let l = n; l >= 0; l--) {
-      if (d < this.spacing(l) * 0.05) break;
       for (const s of this.near(l, p, 0)) { const r = toSegment(p, s); if (r < d) { d = r; at = [hit[0], hit[1], hit[2]]; } }
     }
     return { d, at };
