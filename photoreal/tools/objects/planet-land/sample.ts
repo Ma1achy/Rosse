@@ -22,7 +22,7 @@ export function ground(land: Land, d: V3, texel: number, o: Ground): Ground {
   const H = land.hold(L, f, u, v), edge = H.edge; let du = 0, dv = 0;
   for (let c = 0; c < H.n; c++) {
     const m = H.m[c]!, M = mip(m, k), w = H.w[c]!, px = (H.x[c]! + 0.5) / M.q - 0.5, py = (H.y[c]! + 0.5) / M.q - 0.5, z = m.step * M.q * 2; o.dx = m.dx;
-    o.h += w * rd(M, k, m, px, py); o.A += w * bil(M.p[1]!, M.n, px, py); o.water += w * bil(M.p[2]!, M.n, px, py); o.arm += w * bil(M.p[3]!, M.n, px, py); o.ice += w * bil(M.p[4]!, M.n, px, py); o.fresh += w * bil(M.p[5]!, M.n, px, py);
+    o.h += w * rd(M, k, m, px, py); o.A += w * bil(M.p[1]!, M.n, px, py); o.water += w * bil(M.p[2]!, M.n, px, py); o.arm += w * bil(M.p[3]!, M.n, px, py); o.ice += w * bil(M.p[4]!, M.n, px, py); { const Q = mip(m, k + 1); o.fresh += w * bil(Q.p[5]!, Q.n, (H.x[c]! + 0.5) / Q.q - 0.5, (H.y[c]! + 0.5) / Q.q - 0.5); }
     { const Q = mip(m, k + 2), qx = (H.x[c]! + 0.5) / Q.q - 0.5, qy = (H.y[c]! + 0.5) / Q.q - 0.5; o.Aw += w * bil(Q.p[1]!, Q.n, qx, qy); }
     du += w * (rd(M, k, m, px + 1, py) - rd(M, k, m, px - 1, py)) / z; dv += w * (rd(M, k, m, px, py + 1) - rd(M, k, m, px, py - 1)) / z;
   }

@@ -42,3 +42,9 @@ test('neighbouring maps meet: no wall where two of them, or two of their parents
   // sector 1, on the join of two level 3 maps, over hills: steps across it are no larger than steps beside it
   const R = land.s.R, step = 900 / R; for (const v of [-0.31, -0.33]) { let worst = 0, sum = 0, k = 0; for (let i = -200; i < 200; i++) { const a = land.field(3, 1, 0.25 + i * step, v), b = land.field(3, 1, 0.25 + (i + 1) * step, v), d = Math.abs(a - b); worst = Math.max(worst, d); sum += d; k++; } assert.ok(worst < 900 * 0.6, `${worst}`); assert.ok(worst < 14 * sum / k + 30, `${worst} beside ${sum / k}`); }
 });
+test('a large river of a coarse map is there in the finer map below it', async () => {
+  const { Land, SIDE, APRON, CORE } = await import('../land.ts'), { earthSource } = await import('../sources.ts'), { WORLDS } = await import('../../planet-surfaces/worlds.ts'), land = new Land(earthSource(WORLDS.earth), 96), P = land.map(3, 1, 6, 4);
+  // the four 64 x 64 blocks away from the rim with the most water; at least three must keep it (parents may disagree at their joins)
+  const best: { a: number; i: number; j: number }[] = []; for (let j = 1; j < 7; j++) for (let i = 1; i < 7; i++) { let a = 0; for (let y = 8; y < 56; y++) for (let x = 8; x < 56; x++) { const c = (APRON + j * 64 + y) * SIDE + APRON + i * 64 + x; if (P.h[c]! > 5) a = Math.max(a, P.A[c]!); } best.push({ a, i, j }); } best.sort((p, q) => q.a - p.a);
+  let kept = 0; for (const b of best.slice(0, 4)) { const m = land.map(6, 1, P.i * 8 + b.i, P.j * 8 + b.j); let a = 0; for (let y = APRON; y < APRON + CORE; y++) for (let x = APRON; x < APRON + CORE; x++) a = Math.max(a, m.A[y * SIDE + x]!); if (a > 0.5 * b.a) kept++; } assert.ok(kept >= 3, `${kept} of 4`);
+});

@@ -111,16 +111,16 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
     }
     // rivers that enter from the coarser map
     const inflow = new Float64Array(N), load = new Float64Array(N);
-    const enter = (x: number, y: number, A: number, Q: number) => { let xi = Math.round(x), yi = Math.round(y); if (xi < 3 || yi < 3 || xi > n - 4 || yi > n - 4) return; let b = -1, z = 1e30; for (let q = -5; q <= 5; q++) for (let p = -5; p <= 5; p++) { const X = xi + p, Y = yi + q; if (X < 2 || Y < 2 || X > n - 3 || Y > n - 3) continue; const v = h0[Y * n + X]!; if (v < z) { z = v; b = Y * n + X; } } if (b >= 0) { inflow[b]! += A; load[b]! += Q; } };
+    const enter = (x: number, y: number, A: number, Q: number) => { let xi = Math.round(x), yi = Math.round(y); if (xi < 3 || yi < 3 || xi > n - 4 || yi > n - 4) return; let b = -1, z = 1e30; for (let q = -5; q <= 5; q++) for (let p = -5; p <= 5; p++) { const X = xi + p, Y = yi + q; if (X < 2 || Y < 2 || X > n - 3 || Y > n - 3) continue; const v = h0[Y * n + X]!; if (v < z) { z = v; b = Y * n + X; } } if (b >= 0) { gates.push([b % n, (b / n) | 0, A]); inflow[b]! += A; load[b]! += Q; } };
     const goal = h0.slice(); for (let c = 0; c < N; c++) goal[c] = goal[c]! + unseen(U1[c]!, dx * 8) * smooth(0, 60, goal[c]!);                                   // broad heights to keep
     // The coarser map's rivers: those crossing the frame bring their water, and all of them are pressed into the start
     // surface as shallow valleys, so that this map's rivers take the same way.
     const trunk = new Float64Array(N).fill(1e16), press = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) => { const l = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))) + 1; if (l > 4 * n) return; for (let t = 0; t <= l; t++) { const x = Math.round(x0 + (x1 - x0) * t / l), y = Math.round(y0 + (y1 - y0) * t / l); if (x < 0 || y < 0 || x >= n || y >= n) continue; const c = y * n + x; trunk[c] = Math.min(trunk[c]!, z0 + (z1 - z0) * t / l); } }, inn = (a: number, b: number) => a > 5 && b > 5 && a < n - 6 && b < n - 6, near = (a: number, b: number) => a > -n / 4 && b > -n / 4 && a < 1.25 * n && b < 1.25 * n;
-    const outs: [number, number][] = [];                       // where the coarser map's water leaves this one
+    const gates: [number, number, number][] = []; let outs: [number, number, number][] = [];                       // where the coarser map's water leaves this one
     const link = (cx: number, cy: number, rx: number, ry: number, zc: number, zr: number, A: number, Um: number, big: boolean) => {
       if (!near(cx, cy) && !near(rx, ry)) return; const un = (x: number, y: number): [number, number] => { const d = dir(x, y), p: V3 = [d[0] * R, d[1] * R, d[2] * R]; return [x - wob(p, 0) / dx0, y - wob(p, 1) / dx0]; }, a = un(cx, cy), b = un(rx, ry);
-      if (big) press(a[0], a[1], zc, b[0], b[1], Math.min(zc, zr)); if (!inn(cx, cy) && inn(rx, ry)) enter(b[0], b[1], A, A * Um);
-      if (inn(cx, cy) && !inn(rx, ry)) for (let t = 0; t < 4 * n; t++) { const l = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1e-6), x = a[0] + (b[0] - a[0]) * t / l, y = a[1] + (b[1] - a[1]) * t / l; if (x <= 1.5 || y <= 1.5 || x >= n - 2.5 || y >= n - 2.5) { const X = clamp(Math.round(x), 1, n - 2), Y = clamp(Math.round(y), 1, n - 2); outs.push([Y * n + X, mix(zc, Math.min(zr, zc), Math.min(1, t / l))]); break; } }
+      if (big) press(a[0], a[1], zc, b[0], b[1], Math.min(zc, zr)); if (!inn(a[0], a[1]) && inn(b[0], b[1])) enter(b[0], b[1], A, A * Um);      // tested after the bend, or rivers fall between the two frames
+      if (big && inn(a[0], a[1]) && !inn(b[0], b[1])) for (let t = 0; t < 4 * n; t++) { const l = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1e-6), x = a[0] + (b[0] - a[0]) * t / l, y = a[1] + (b[1] - a[1]) * t / l; if (x <= 1.5 || y <= 1.5 || x >= n - 2.5 || y >= n - 2.5) { const X = clamp(Math.round(x), 1, n - 2), Y = clamp(Math.round(y), 1, n - 2); outs.push([Y * n + X, mix(zc, Math.min(zr, zc), Math.min(1, t / l)), A]); break; } }
     };
     if (parent) {
       // every coarse cell speaks for the map whose core it lies in, so two neighbours here hear of the same rivers
@@ -132,6 +132,8 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
     tick('start');
     // delta channels of the coarser map become channels here: a line one cell wide there, smoothed, cut at 0.4 of its height
     if (parent && s.sea && L > 6 && parent.level === 6) for (let c = 0; c < N; c++) { if (h0[c]! > 8) continue; const x = c % n, y = (c / n) | 0, d = dir(x, y), p: V3 = [d[0] * R, d[1] * R, d[2] * R], z = 4.2 * pdx, more = (e: number) => 0.75 * pdx * noise(p[0] / z, p[1] / z, p[2] / z, sd + 58 + e), q = this.hold(6, f, u0 + x * step + (wob(p, 0) + more(0)) / R, v0 + y * step + (wob(p, 1) + more(1)) / R); let k = 0; for (let a = 0; a < q.n; a++) k += q.w[a]! * spline(q.m[a]!.arm, SIDE, q.x[a]!, q.y[a]!); if (k > 0.36) h0[c] = Math.min(h0[c]!, -0.4 - 5 * smooth(0.36, 0.6, k)); else if (k > 0.05 && h0[c]! > -1.5 && h0[c]! < 0.6) h0[c] = 0.6; }
+    // A river must not slip out by a side door: outlets near its entry that belong to far smaller streams are shut.
+    outs = outs.filter(([c, , A]) => !gates.some(([x, y, B]) => B > 1.5 * A && Math.max(Math.abs(x - c % n), Math.abs(y - ((c / n) | 0))) < (B > 30 * A ? 260 : 90)));
     const col = column(sd), bedOn = smooth(200, 60, dx);
     const low = L <= 6 ? LOW : 0; let W = 0, h = h0, sol: Solver | null = null;
     // coarse to fine inside the map: long rivers settle on the small grids

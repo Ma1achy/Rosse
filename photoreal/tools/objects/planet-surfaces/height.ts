@@ -190,7 +190,8 @@ export class Patch {
           if (icy > 0) h += icy * (ridges(p, 420, 5, 0.8, texel, s + 160, 8) + 0.6 * gullies(p, d, cross(d, g.g), 90, texel, 20, s + 161, 0.35 * smooth(0.05, 0.25, slope)));      // swells, and crevasses across the flow
           c[C.c] = wet; c[C.ice] = icy; c[C.fresh] = g.fresh; c[C.damp] = g.A > 0 ? smooth(6.5, 15, 0.35 * g.A + 0.65 * g.Aw - Math.log2(g.dx) - Math.log2(Math.max(slope, 0.03))) : 0.35;      // topographic wetness: water gathered per width over slope
         } else { h += fbm(p, 9000, 40, 0.8, Math.max(texel, 50), s + 100, 100) * smooth(0, -200, h); lost.v = 0; }
-        stone = smooth(0.2, 0.6, slope) * (1 - sand) + 0.04;
+        stone = (smooth(0.2, 0.6, slope) + 0.12 + 0.6 * sat(c[C.fresh]!)) * (1 - sand) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!));
+        if (h > 0 && texel < 0.6) h += (1 - sand) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!)) * (0.045 * noise(p[0] / 0.42, p[1] / 0.42, p[2] / 0.42, s + 861) * shown(0.42, texel) + 0.02 * noise(p[0] / 0.13, p[1] / 0.13, p[2] / 0.13, s + 862) * shown(0.13, texel) + 0.09 * noise(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, s + 863));      // tussocks and clods
         c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = sand; break;
       }
       case 'mars': {
@@ -202,6 +203,7 @@ export class Patch {
         if (sand > 0) { h += smooth(0.5, 0.8, sand) * sandSea(p, d, w.R, 1, 520, 0, texel, s + 140) + sand * 0.22 * sandSea(p, d, w.R, 1, 3.1, 0, texel, s + 143); }
         if (cap > 0) { const L = 260; h += cap * (L * 0.12 * Math.sin((h + 300 * noise(p[0] / 9e4, p[1] / 9e4, p[2] / 9e4, s + 61)) / L * 6.283)); }
         lost.v += lostCraterSlope(texel, g.n1, w.craters!) * (1 - cap);
+        { const v = shown(0.05, texel) * (1 - sand); if (v > 0) h += v * 0.012 * smooth(0.9, 1.7, noise(p[0] / 0.03, p[1] / 0.03, p[2] / 0.03, s + 851)) * smooth(-0.6, 0.9, noise(p[0] / 2.3, p[1] / 2.3, p[2] / 2.3, s + 850)); }
         stone = 1 - 0.85 * sand; c[C.a] = cap; c[C.b] = sat(g.fresh); c[C.d] = sand; c[C.e] = g.n1; break;
       }
       case 'moon': case 'rock': {

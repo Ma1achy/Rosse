@@ -7,7 +7,7 @@
 ## 1. In short
 
 - Land is now made by a model, not by noise: uplift from plates, rivers that cut, sediment that settles, soil that creeps, slopes that fail, ice that carves, sea that drowned the valleys. It runs on the CPU, once, into maps.
-- Maps are nested: a globe (26 km cells), then squares of 512 x 512 cells at about 3.1 km, 390 m, 49 m and 6 m. Each starts from the coarser ground, receives its rivers, and runs the same law. So a river seen from orbit is the river you stand beside.
+- Maps are nested: a globe (26 km cells), then squares of 512 x 512 cells at about 3.1 km, 390 m, 49 m and 6 m. Each starts from the coarser ground, receives its rivers, and runs the same law. So a river seen from orbit is meant to be the river you stand beside; measured, 86 % of large-river cells are found again in the next finer map, usually shifted by 0.2 to 2 km (section 8).
 - Below 6 m the detail is closed functions that follow the maps: gullies down the mapped slope, ledges of the same beds, dunes along the mapped wind, stones by measured counts.
 - A river leaves where the coarser map says it does, and the broad height is held to the coarser map. Without those rules neighbouring maps disagreed by most of a kilometre (section 5).
 
@@ -86,7 +86,8 @@ One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest p
 
 - **Mean height.** A coarse cell holds the river, not the ground between the streams, so finer maps would stand higher. Each level therefore adds the height its children will gain, min(3.2 U, 0.12 cell) (fitted to free runs, OURS), and children are held to it.
 - **Same bent coordinates.** A finer map reads its parent slightly beside the place, so square river steps become curves. The renderer must read the coarser map the same way; before it did, ground moved by 4.3 texels rms at the 24 to 12 m step, now 1.0 (DERIVED).
-- **Edges.** Maps carry 96 spare cells on each side; neighbours blend over 60. A child starts from the *blended* parents, not from its own parent alone, and takes rivers from whichever map owns them. Without this a wall of up to 740 m stood wherever two parents joined; the worst join of the finest maps is now 9 m before blending. Along the edges of the six cube sectors each level fades into its parent.
+- **Handing rivers down.** The crossing of the frame must be tested *after* the bend of the coordinates, small streams must not open outlets, and outlets beside an entry that carry far less than what enters must be shut. Before these three rules **only 5 % of large-river cells reached the finer map**: rivers were dropped at the frame or left at once by a side door, and a river seen from high up became a dry flat on approach. The statistics of section 8 did not show it, since they judge each map alone. `carry.ts` now measures it and a test guards it.
+- **Edges.** Maps carry 96 spare cells on each side; neighbours blend over 60. A child starts from the *blended* parents, not from its own parent alone, and takes rivers from whichever map owns them. Without this a wall of up to 740 m stood wherever two parents joined; the worst join of the finest maps was then 9 m before blending. Along the edges of the six cube sectors each level fades into its parent.
 
 ## 6. What we must build
 
@@ -136,17 +137,18 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 
 ## 8. Results
 
-`node --test tests/*.test.ts` in `planet-land` (11 tests) and `planet-surfaces` (27) pass.
+`node --test tests/*.test.ts` in `planet-land` (12 tests) and `planet-surfaces` (27) pass.
 
 | Quantity (`measure.ts`, four places) | 440 m map | 55 m map | Measured on Earth | |
 |---|---|---|---|---|
-| Hack exponent, length against area | 0.53-0.56 | 0.43-0.46 | 0.5-0.7, or 0.45-0.7 (ABSTRACT) | good; low side at 55 m, where basins are cut by the map |
-| Concavity, slope against area | 0.29-0.44 | 0.26-0.35 | median 0.425 (ABSTRACT) | **low**: the ground is still adjusting, and is held to the coarser map |
-| Drainage density | 0.15-0.17 km/km2 for channels over 20 km2 | 1.0-1.15 for channels over 0.5 km2 | 1-10 by map scale (PRIOR) | plausible; set mostly by the threshold |
-| Hypsometric integral | 0.21-0.29 | 0.28-0.47 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
-| Slope, median and 95 %, wet range | 13, 29 degrees | 22, 43 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
-| River links that run uphill | 0.3-1.6 % | 0-3.5 % | 0 | over ice-carved hollows and lakes; none on the plain |
-| Difference between neighbours at a join, before blending, median and worst | 320, 344 m in hills | 18, 40 m (7 m maps: 1.5, 9 m) | 0 | the 440 m maps are the weak point: blended over 26 km it is a slope of about 1 % |
+| Hack exponent, length against area | 0.54-0.55 | 0.43-0.47 | 0.5-0.7, or 0.45-0.7 (ABSTRACT) | good; low side at 55 m, where basins are cut by the map |
+| Concavity, slope against area | 0.29-0.45 | 0.20-0.28 | median 0.425 (ABSTRACT) | **low**: the ground is still adjusting, and is held to the coarser map |
+| Drainage density | 0.14-0.17 km/km2 for channels over 20 km2 | 1.0-1.2 for channels over 0.5 km2 | 1-10 by map scale (PRIOR) | plausible; set mostly by the threshold |
+| Hypsometric integral | 0.22-0.29 | 0.29-0.49 | 0.3-0.6 in young ranges, less in old (PRIOR) | fair |
+| Slope, median and 95 %, wet range | 13, 29 degrees | 20, 42 | threshold 30-40 (SECONDHAND) | cliffs of bare rock pass it |
+| River links that run uphill | 0-2.2 % | 0.1-3.3 % | 0 | over ice-carved hollows and lakes; few on the plain |
+| Difference between neighbours at a join, before blending, median and worst | 210, 340 m (11 joins) | 28, 124 m (5 joins; 7 m maps before the river fix: 1.5, 9 m) | 0 | blended over 26 km at 440 m |
+| Large-river cells found again one level finer, 440 to 55 m (`carry.ts`, 12 maps, 544 cells) | - | 86 % present; 48 % within 14 cells (0.8 km) | 100 % | **weak**: parents disagree where a river crosses their join |
 | Height change between page levels, rms | - | - | 0 | under 0.2 texel everywhere on Moon, Mars and ice, 1.0 on Earth at the 24 to 12 m step |
 | Slope variance kept between levels | - | - | same | within 8 % (Moon), 5 % (Mars), 20 % at worst (ice at 95 m, Earth at 97 m) |
 
@@ -173,6 +175,7 @@ One core of a 2.1 GHz Xeon, TypeScript on Node 22, measured with other work runn
 
 ## 9. Weakest points and next pass
 
+0. **Rivers across joins.** One large-river cell in seven is not in the finer map, because two parent maps put the crossing in different places. Cure: solve the maps of a level in a fixed order of four colours, each taking its neighbours' finished crossings and divides as given. That stays the same on every machine, and also cures point 1.
 1. Neighbouring 440 m maps disagree by hundreds of metres on ridges between their rivers. Blending over 26 km hides it, at the price of softer ridges in that band. Better: fix the divides as well as the rivers from the coarser map.
 2. Speed (section 7).
 3. Concavity is low; more steps at the finest grid or an analytic river pass would fix it.

@@ -54,14 +54,15 @@ export class Scene {
   trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number): number {
     const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1;
     const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
-    let last = t;
+    let last = t, graze = -1;
     for (let i = 0; i < 700 && t < end; i++) {
       STATS.steps++; const p = mad(o, d, t), r = len(p), fp = fp0 + rate * t, c2 = r - R - this.h(p, fp);
       if (c2 <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, pm = mad(o, d, m); if (len(pm) - R - this.h(pm, fp0 + rate * m) > 0) a = m; else e = m; } return e; }
+      if (graze < 0 && c2 < 0.5 * fp && t > 50) graze = t;
       last = t; const fall = -dot(p, d) / r; t += Math.max(c2 * 0.72 / Math.max(fall, 0.55), 0.5 * fp);
     }
     // out of steps while skimming the ground, not out of the shell: this is ground, not sky (the old white specks on the horizon)
-    return t < end && dot(mad(o, d, t), d) < 0 ? t : -1;
+    return t < end && dot(mad(o, d, t), d) < 0 ? t : graze;      // passed within half a pixel of a crest: that is the crest
   }
   /** Share of a light's disc seen from p. */
   seen(p: V3, l: Light, fp: number, stone = false): number {
@@ -160,12 +161,13 @@ export class Scene {
         const bare = smooth(0.12, 0.42, tan + 0.06 * mot); put(m.sand!, soft * dry * (0.5 - 0.42 * bare)); put(m.dryGrass!, soft * grow * smooth(0.12, 0.3, r) * 0.85); put(m.grass!, soft * grow * smooth(0.26, 0.55, r + 0.04 * mot) * 0.9);
         const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.05 * mot + 0.1 * clump) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
         put(m.sand!, Math.max(sat(ch[C.d]!) * dry, 0.9 * smooth(3.4, 1.2, alt + 0.5 * mot) * smooth(0.09, 0.03, tan) * smooth(-0.1, 0.7, noise(p[0] / 7000, p[1] / 7000, p[2] / 7000, s + 41) + 0.4 * noise(p[0] / 1500, p[1] / 1500, p[2] / 1500, s + 42)) * Math.min(1, 60 / fp))); const stone = sat(ch[C.e]!); put(m.granite!, stone * 0.9);
+        if (fp < 9) { let v = 0; for (const [l, a, e] of [[11, 0.16, 0], [2.6, 0.17, 63], [0.42, 0.17, 61], [0.13, 0.14, 62], [0.04, 0.12, 64]] as const) { const q = shown(l, fp); if (q > 0) v += q * a * noise(p[0] / l, p[1] / l, p[2] / l, s + e); } mul(Math.max(0.35, 1 + v)); put(m.dryGrass!, soft * grow * smooth(0.05, 0.4, v) * 0.3); put(m.soil!, soft * smooth(0.12, 0.42, -v) * 0.5); }      // tufts, dead leaves, bare patches
         const riv = sat(ch[C.c]!); if (riv > 0) { for (let i = 0; i < n; i++) alb[i] = mix(alb[i]!, 0.03 + 0.6 * this.water[2]![i]!, riv); k.rough *= 1 - riv; }
         const bar = sat(ch[C.fresh]!) * (1 - sat(ch[C.c]!)); put(m.gravel!, bar * 0.85); const ice = sat(ch[C.ice]!); if (ice > 0) { put(m.oldSnow!, ice * 0.9); put(m.blueIce!, ice * smooth(-3, 1, T) * 0.35); put(m.shale!, ice * 0.55 * smooth(0.2, 1.4, noise(p[0] / 160, p[1] / 160, p[2] / 160, s + 40) + 0.6 * smooth(-4, 2, T)) * smooth(-6, -1, T)); } const snow = smooth(-3.5, -8.5, T + 2.5 * tan) * smooth(1.05, 0.6, tan) * smooth(0.02, 0.12, r + 0.1); put(m.snow!, snow * 0.97); k.rough = mix(k.rough, 0.015, snow); void ice; break;
       }
       case 'mars': {
         const dust = sat(0.72 + this.albedoMap(u, fp) + 0.05 * mot - 0.85 * smooth(0.5, 1.1, tan + 0.05 * mot));
-        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * (0.45 + 0.45 * smooth(0.25, 0.9, tan))); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f);
+        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * (0.45 + 0.45 * smooth(0.25, 0.9, tan))); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f); { const v = shown(0.05, fp); if (v > 0) { const bed = smooth(-0.6, 0.9, noise(p[0] / 2.3, p[1] / 2.3, p[2] / 2.3, s + 50)); put(m.marsRock!, v * bed * 0.75 * smooth(1.05, 1.5, noise(p[0] / 0.03, p[1] / 0.03, p[2] / 0.03, s + 51))); put(m.marsRock!, shown(0.02, fp) * bed * 0.6 * smooth(1.1, 1.6, noise(p[0] / 0.011, p[1] / 0.011, p[2] / 0.011, s + 52))); } }      // gravel
         const cap = sat(ch[C.a]! * 1.3 - 0.4 * smooth(0.12, 0.3, tan)); put(m.co2Ice!, cap); k.soil = true; k.surge = 0.9; k.width = 0.07; k.rough = 0.05; break;
       }
       case 'moon': case 'rock': {
