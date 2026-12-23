@@ -3,6 +3,7 @@
 #include "solar.h"
 static f32 HAZE = 1;      // below 1: threads (threads.h) carry the strands, the march only the smooth gas between them, at this share
 static int HAIR = 1;        // 0: H-alpha fibrils are threads, the surface keeps only what lies under them
+static int PART = 0, AWAY = 0;
 static int BLADES = 1;    // 0: spicules are threads, the march keeps the uneven layer they grow from
 enum { B304, B171, B193, B211, B094, BHA, NB };
 static const f32 RC[5] = {4.85f, 5.88f, 6.17f, 6.28f, 6.90f}, RW[5] = {.20f, .13f, .13f, .12f, .15f}, RA[5] = {2.2f, 3.0f, 1.0f, .6f, .055f};

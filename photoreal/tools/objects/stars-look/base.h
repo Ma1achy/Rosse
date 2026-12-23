@@ -40,14 +40,42 @@ static inline f32 corner(int i, int j, int k, u32 s, f32 x, f32 y, f32 z) {
     return ((h & 1023) * (2 / 1023.f) - 1) * x + (((h >> 10) & 1023) * (2 / 1023.f) - 1) * y + (((h >> 20) & 1023) * (2 / 1023.f) - 1) * z;
 }
 #ifdef COUNT
-static long long nN, nC, nF, nL, nD, nW; 
+static long long nN, nC, nF, nL, nD, nW, nT, nM, nBake;
 #define TALLY(x) x++
 #else
 #define TALLY(x)
 #endif
+// Work done while tracing curves is counted apart too: it is redone about once an hour of star time, not per pixel.
+struct Aside {
+#ifdef COUNT
+    long long k[6] = {nN, nC, nF, nT, nL, nM}; ~Aside() { nN = k[0]; nC = k[1]; nF = k[2]; nT = k[3]; nL = k[4]; nM = k[5]; }
+#endif
+};
 static f32 Q = 1;          // 1 reference; below 1: fewer steps in proportion, one octave less, no fine strands where nothing is heated
+// The fast setting. TILE: noise is read from one shared periodic 128^3 tile (two channels: one octave, and three octaves already summed) instead of computed.
+// MAPS: patterns that depend only on a direction (surface light, or anything carried along field lines from their feet) are read from cube maps baked beforehand.
+static int TILE = 0, MAPS = 0;
+static std::vector<f32> tileA, tileB; static const int TN = 128;
+static inline f32 tile_read(const std::vector<f32> &t, V p, u32 s) { TALLY(nT); const f32 k = TN / 16.f; u32 h = s * 0x9e3779b1u; h ^= h >> 15; f32 x = p.x * k + (h & 127), y = p.y * k + ((h >> 7) & 127), z = p.z * k + ((h >> 14) & 127); f32 X = floorf(x), Y = floorf(y), Z = floorf(z); int i = (int)X, j = (int)Y, l = (int)Z; x -= X; y -= Y; z -= Z; auto g = [&](int a, int b, int c) { return t[(((size_t)(c & 127) * TN) + (b & 127)) * TN + (a & 127)]; };
+    return mix(mix(mix(g(i, j, l), g(i + 1, j, l), x), mix(g(i, j + 1, l), g(i + 1, j + 1, l), x), y), mix(mix(g(i, j, l + 1), g(i + 1, j, l + 1), x), mix(g(i, j + 1, l + 1), g(i + 1, j + 1, l + 1), x), y), z); }
+// Cube map with ch values a texel, bilinear, faces overlapping by a texel.
+struct Cube { int n = 0, ch = 0; std::vector<f32> v;
+    static V dir(int f, f32 a, f32 b) { V k = v3(0, 0, 0); f32 s = (f & 1) ? -1 : 1; if (f < 2) k = v3(s, a, b); else if (f < 4) k = v3(a, s, b); else k = v3(a, b, s); return unit(k); }
+    template <class F> void bake(int N, int C, F fn) { n = N; ch = C; v.assign((size_t)6 * n * n * ch, 0);
+#ifdef COUNT
+        long long keep[4] = {nN, nC, nF, nT};      // baking is counted apart: it is shared by every pixel and by many frames
+#endif
+#pragma omp parallel for schedule(dynamic, 8) collapse(2)
+        for (int f = 0; f < 6; f++) for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) fn(dir(f, tanf((i * 2.f / (N - 1) - 1) * PI / 4), tanf((j * 2.f / (N - 1) - 1) * PI / 4)), &v[(((size_t)f * n + j) * n + i) * ch]);
+#ifdef COUNT
+        nBake += ((nN - keep[0]) * 120 + (nC - keep[1]) * 1200 + (nF - keep[2]) * 500 + (nT - keep[3]) * 50); nN = keep[0]; nC = keep[1]; nF = keep[2]; nT = keep[3];
+#endif
+    }
+    void read(V d, f32 *o) const { TALLY(nM); f32 ax = fabsf(d.x), ay = fabsf(d.y), az = fabsf(d.z); int f; f32 a, b, m; if (ax >= ay && ax >= az) { f = d.x < 0; m = ax; a = d.y; b = d.z; } else if (ay >= az) { f = 2 + (d.y < 0); m = ay; a = d.x; b = d.z; } else { f = 4 + (d.z < 0); m = az; a = d.x; b = d.y; }
+        f32 x = clamp((atanf(a / m) * 4 / PI * .5f + .5f) * (n - 1), 0, n - 1.001f), y = clamp((atanf(b / m) * 4 / PI * .5f + .5f) * (n - 1), 0, n - 1.001f); int i = (int)x, j = (int)y; x -= i; y -= j; const f32 *q = &v[(((size_t)f * n + j) * n + i) * ch], *r = q + (size_t)n * ch; for (int c = 0; c < ch; c++) o[c] = mix(mix(q[c], q[c + ch], x), mix(r[c], r[c + ch], x), y); } };
+static Cube cubeA, cubeB;
 // Gradient noise: zero mean, unit variance (bounded near +-3).
-static f32 noise(V p, u32 s) { TALLY(nN);
+static f32 noise(V p, u32 s) { if (TILE) return tile_read(tileA, p, s); TALLY(nN);
     f32 X = floorf(p.x), Y = floorf(p.y), Z = floorf(p.z); int i = (int)X, j = (int)Y, k = (int)Z; f32 x = p.x - X, y = p.y - Y, z = p.z - Z;
     f32 u = x * x * x * (x * (x * 6 - 15) + 10), v = y * y * y * (y * (y * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10);
     f32 a = mix(corner(i, j, k, s, x, y, z), corner(i + 1, j, k, s, x - 1, y, z), u), b = mix(corner(i, j + 1, k, s, x, y - 1, z), corner(i + 1, j + 1, k, s, x - 1, y - 1, z), u);
@@ -55,6 +83,7 @@ static f32 noise(V p, u32 s) { TALLY(nN);
     return mix(mix(a, b, v), mix(c, d, v), w) * 5.2f;
 }
 static f32 fbm(V p, u32 s, int oct, f32 gain = .5f) {
+    if (TILE && oct >= 3) { f32 a = tile_read(tileB, p, s); if (oct == 3) return a; f32 g3 = gain * gain * gain, c = tile_read(tileB, p * 8.f, s + 303); return (a + g3 * c) / sqrtf(1 + g3 * g3); }      /* six octaves in two reads */
     f32 a = 1, t = 0, n = 0; if (Q < 1 && oct > 2) oct--;
     for (int o = 0; o < oct; o++) { t += a * noise(p, s + 101 * o); n += a * a; p = v3(p.x * 2.03f + 17.1f, p.y * 2.03f + 5.3f, p.z * 2.03f + 9.7f); a *= gain; }
     return t / sqrtf(n);
@@ -83,3 +112,9 @@ static Cell cells(V p, u32 s, f32 t) { TALLY(nC);
     }
     c.e = b - a; return c;
 }
+
+static void make_tiles() { if (!tileA.empty()) return; int hold = TILE; TILE = 0; std::vector<f32> A((size_t)TN * TN * TN), B(A.size());
+    auto per = [](V p, u32 s, int P) { f32 X = floorf(p.x), Y = floorf(p.y), Z = floorf(p.z); int i = (int)X, j = (int)Y, k = (int)Z; f32 x = p.x - X, y = p.y - Y, z = p.z - Z; f32 u = x * x * x * (x * (x * 6 - 15) + 10), v = y * y * y * (y * (y * 6 - 15) + 10), w = z * z * z * (z * (z * 6 - 15) + 10); int M = P - 1; auto c = [&](int a, int b, int d) { return corner((i + a) & M, (j + b) & M, (k + d) & M, s, x - a, y - b, z - d); }; return mix(mix(mix(c(0, 0, 0), c(1, 0, 0), u), mix(c(0, 1, 0), c(1, 1, 0), u), v), mix(mix(c(0, 0, 1), c(1, 0, 1), u), mix(c(0, 1, 1), c(1, 1, 1), u), v), w) * 5.2f; };
+#pragma omp parallel for
+    for (int k = 0; k < TN; k++) for (int j = 0; j < TN; j++) for (int i = 0; i < TN; i++) { V p = v3(i, j, k) * (16.f / TN); f32 a = per(p, 1, 16); A[((size_t)k * TN + j) * TN + i] = a; B[((size_t)k * TN + j) * TN + i] = (per(p, 2, 16) + .6f * per(p * 2.f, 3, 32) + .36f * per(p * 4.f, 4, 64)) / sqrtf(1 + .36f + .1296f); }
+    tileA.swap(A); tileB.swap(B); TILE = hold; }

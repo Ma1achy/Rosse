@@ -55,7 +55,7 @@ def v_sun_multi(z):
     L = sun(); c = Camera(unit(np.array([1, .2, .12])) * 7, fov=21, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); P = proms(L.star, 14, 2); e = L.euv(c); h = L.halpha(c, P); return D.develop(composite(e, h), 2.6, .8, c.deg), 'composite'
 def whole_sun(z, t=0., w=1600, seed=12, frac=.42, view=(1, .2, .12)):
     """The whole Sun at 17.1 nm: quiet corona with channels, filaments, holes and bright points on the surface; every region with its own bundles, fans and links as threads."""
-    L = sun(t, seed, frac=frac); c = Camera(unit(np.array(view, float)) * 7, fov=22, w=int(w * z), h=int(w * z), ss=1); L.bake(near=c.eye, n=40, nh=24, ng=80, ngh=24); near = unit(c.eye); LIB.haze(f32(.05)); e = half(c, lambda q: L.euv(q, fine=2)) if c.w > HALF else L.euv(c, fine=2); LIB.haze(f32(1.)); th = 0
+    L = sun(t, seed, frac=frac); c = Camera(unit(np.array(view, float)) * 7, fov=22, w=int(w * z), h=int(w * z), ss=1 if DIV > 2 else 2); L.bake(near=c.eye, n=40, nh=24, ng=80, ngh=24); near = unit(c.eye); LIB.haze(f32(.05)); LIB.away(1); e = sum(split(c, lambda q: L.euv(q, fine=2))); LIB.haze(f32(1.)); LIB.away(0); th = 0
     P = [p for p in L.star.at(L.t / 24)['pairs'] if unit(p.plus + p.minus) @ near > -.35]; P.sort(key=lambda p: -p.area)
     for i, p in enumerate(P[:14]): m = unit(p.plus + p.minus); s = np.linalg.norm(p.plus - p.minus); a = unit(p.plus - p.minus); a = unit(a - m * (a @ m)); th = th + TH.draw(c, TH.bundles(L, m, a, s, n=int(np.clip(1500 * s, 18, 170)), seed=i, storm=.55)) + TH.draw(c, TH.fans(L, m, a, s, seed=i))
     return L, c, e + th + TH.draw(c, TH.links(L, P))
@@ -66,7 +66,7 @@ def v_spot_ha(z):
     L = sun(); m, ax, s = region(L); c = over_view(m, ax, .35, np.degrees(2 * np.arctan(1.3 * s / .35)), int(1800 * z), int(1200 * z), tilt=.35); return D.develop(L.halpha(c)[..., :1] * RED, 2.6, .17, c.deg * .5, 1.2, 1.4, fill=True), 'spots H-alpha'
 def cool_view(L, c, sheets=(), fib=1., grass=True):
     """H-alpha with all cool gas as curves: soft floor, fibrils, spicules, then the hanging sheets from back to front."""
-    LIB.blades(0); LIB.hair(0); b = L.halpha(c)[..., :1]; LIB.blades(1); LIB.hair(1); on = TH.limb_share(c)
+    LIB.blades(0); LIB.hair(0); b = (half(c, lambda q: L.halpha(q), 1) if DIV > 2 else L.halpha(c))[..., :1]; LIB.blades(1); LIB.hair(1); on = TH.limb_share(c)
     if fib: b = TH.over(b, TH.draw(c, CH.fibrils(L, c)))
     if grass: b = TH.over(b, TH.draw(c, TH.spicules(L, c)), on)
     for v in sheets:
@@ -75,29 +75,42 @@ def cool_view(L, c, sheets=(), fib=1., grass=True):
 def limb_ha(z, t=0., w=1600, h=980):
     """A quiescent prominence standing on the horizon behind a small active region: plage, spots, a filament and fibrils in front."""
     L = sun(t, 12, frac=.42); q, a, s = region(L, 3); e = unit(np.cross([0, 0, 1], q)); b = np.cross(q, e); T = lambda d, k=0: unit(np.cos(np.radians(d)) * q - np.sin(np.radians(d)) * b + np.radians(k) * e)      # b points to the camera; T(d) lies d degrees behind the region
-    m = T(6.5, 1.5); c = Camera(m * 1.17 + unit(b - m * (b @ m)) * .8, m * 1.026, 17, int(w * z), int(h * z), up=m, ss=1); p = T(17.5, 1.5); f = T(6.5, 6.0)
+    m = T(6.5, 1.5); c = Camera(m * 1.17 + unit(b - m * (b @ m)) * .8, m * 1.026, 17, int(w * z), int(h * z), up=m, ss=2); p = T(17.5, 1.5); f = T(6.5, 6.0)
     return L, c, [CH.prominence(L, p, e * .97 + b * .22, 150, 52, seed=3), CH.prominence(L, f, e * .75 - b * .65, 75, 9, 1.8, 2500, 40, seed=8, depth=2.6)]
 def v_limb_ha(z): L, c, P = limb_ha(z); return D.develop(cool_view(L, c, P) * RED, 2.45, .17, c.deg * .5, .9, 1.4), 'prominence'
 def ha(L, c, P=()):
     """H-alpha with the spicules laid over it as threads."""
     LIB.blades(0); h = L.halpha(c, P); LIB.blades(1); return TH.over(h[..., :1], TH.draw(c, TH.spicules(L, c)), TH.limb_share(c))
 def v_grass(z):
-    L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); c = limb_view(m, ax, .45, .004, 9., int(1800 * z), int(1000 * z), aim=.0035, ss=1); return D.develop(ha(L, c) * RED, 2.8, .17, c.deg * .5, contrast=1.1), 'spicules'
+    L = sun(); m = unit(np.array([1, -.6, .62])); ax = unit(np.cross([0, 0, 1], m)); c = limb_view(m, ax, .45, .004, 9., int(1800 * z), int(1000 * z), aim=.0035, ss=1); return D.develop(cool_view(L, c) * RED, 2.8, .17, c.deg * .5, contrast=1.1), 'spicules'
 def v_granules(z, t=0.):
     L = sun(t); q = unit(np.array([.35, -1, .08])); c = over_view(q, unit(np.cross([0, 0, 1], q)), .06, 26, int(1800 * z), int(1200 * z), tilt=.95); return D.develop(mono(L, L.photosphere(c, .16)), .9, L.white.max(), c.deg * .6, 1., 2.7, fill=True), 'granules'
 HALF = 900          # wider pictures march the smooth gas at half width and height; threads always get every pixel
 
 
+DIV = 2             # 4 in the fast setting
+
+
+def split(c, march, ss=2):
+    """Gas on the coarse grid, the star's own surface at every pixel."""
+    LIB.part(1); g = half(c, march, ss); LIB.part(2); s = march(c); LIB.part(0); return g, s
+
+
 def half(c, march, ss=2):
-    """March at half size (four rays a pixel there, or one) and enlarge smoothly."""
-    q = Camera(c.eye, c.eye + c.f, c.fov, (c.w + 1) // 2, (c.h + 1) // 2, up=c.u, ss=ss); q.pix = q.c.pix = c.pix * 2; e = march(q); o = e
-    for ax, n in ((0, c.h), (1, c.w)): x = np.clip((np.arange(n) + .5) / 2 - .5 + (e.shape[ax] - n / 2) / 2, 0, e.shape[ax] - 1.001); i = x.astype(int); w = (x - i).reshape((-1, 1, 1) if ax == 0 else (1, -1, 1)).astype(np.float32); o = np.take(o, i, ax) * (1 - w) + np.take(o, i + 1, ax) * w
+    """March on a coarser grid (half size, a quarter in the fast setting) and enlarge smoothly. The star's own edge is never made here."""
+    d = DIV; q = Camera(c.eye, c.eye + c.f, c.fov, -(-c.w // d), -(-c.h // d), up=c.u, ss=ss if d == 2 else 1); q.pix = q.c.pix = c.pix * d; e = march(q); o = e
+    for ax, n in ((0, c.h), (1, c.w)): x = np.clip((np.arange(n) + .5) / d - .5 + (e.shape[ax] - n / d) / 2, 0, e.shape[ax] - 1.001); i = x.astype(int); w = (x - i).reshape((-1, 1, 1) if ax == 0 else (1, -1, 1)).astype(np.float32); o = np.take(o, i, ax) * (1 - w) + np.take(o, i + 1, ax) * w
     return o
+
+
+def fast_mode(on=True, q=.4, size=1024):
+    """The setting meant for the real frame: tiles and maps for all patterns, coarse march, fewer threads where they are thinner than a pixel."""
+    global DIV, HALF; LIB.fast(3 if on else 0, size); LIB.quality(f32(q if on else 1.)); TH.SHARE = .35 if on else 1.; DIV = 4 if on else 2; HALF = 0 if on else 900
 
 
 def corona(L, c, m, ax, s, n=130, others=2, haze=.05, fine=2, flare=False, far=.9, share=3, **k):
     """Marched smooth gas plus thread bundles of the chosen region and its neighbours."""
-    LIB.haze(f32(haze)); hold = L.c.flare[5]; L.c.flare[5] = hold * 0.; e = half(c, lambda q: L.euv(q, fine=fine)) if c.w > HALF else L.euv(c, fine=fine); L.c.flare[5] = hold; LIB.haze(f32(1)); V = [TH.bundles(L, m, ax, s, n=n, **k)]; near = [p for p in L.star.at(L.t / 24)['pairs'] if .02 < np.linalg.norm(unit(p.plus + p.minus) - m) < far]; near.sort(key=lambda p: -p.area)
+    LIB.haze(f32(haze)); hold = L.c.flare[5]; L.c.flare[5] = hold * 0.; e = sum(split(c, lambda q: L.euv(q, fine=fine))); L.c.flare[5] = hold; LIB.haze(f32(1)); V = [TH.bundles(L, m, ax, s, n=n, **k)]; near = [p for p in L.star.at(L.t / 24)['pairs'] if .02 < np.linalg.norm(unit(p.plus + p.minus) - m) < far]; near.sort(key=lambda p: -p.area)
     for i, p in enumerate(near[:others]): a = unit(p.plus + p.minus); b = unit(p.plus - p.minus); V.append(TH.bundles(L, a, unit(b - a * (a @ b)), np.linalg.norm(p.plus - p.minus), n=n // share, seed=i + 1))
     if flare: V.append(TH.arcade(L))
     for v in V: e = e + TH.draw(c, v)
@@ -156,7 +169,7 @@ def sky(cam, seed=4, level=1., band=None):
 
 
 def v_giant(z):
-    c = Camera((0, -9, 1.2), fov=24, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); g = Giant(3600, .045, .85, .62, .016, 6.5, 2.4, .16, 1., 3.3, 21, .55); o = run('giant', g, c, 5, COOL); W = cool(3600).max(); return D.develop(o[..., :3] + sky(c) * o[..., 4:5] * W * .5, 3.0, W, c.deg, 1.8, 1.2, wb=light(6500)), 'red supergiant'
+    c = Camera((0, -9, 1.2), fov=24, w=int(1800 * z), h=int(1800 * z), ss=2 if z > .5 else 1); g = Giant(3600, .045, .85, .62, .016, 6.5, 2.4, .16, 1., 3.3, 21, .55); o = half(c, lambda q: run('giant', g, q, 5, COOL)) if DIV > 2 else run('giant', g, c, 5, COOL); W = cool(3600).max(); return D.develop(o[..., :3] + sky(c) * o[..., 4:5] * W * .5, 3.0, W, c.deg, 1.8, 1.2, wb=light(6500)), 'red supergiant'
 def v_rgb(z): return star_view('red giant', z)
 def fast(w):
     """Roche shape in polar-radius units for a spin of w times critical at the equator."""
@@ -166,8 +179,8 @@ def fast(w):
 
 def v_ostar(z):
     """O star with its wind. Colour: blue starlight scattered by electrons (as density), H-alpha red and ionised helium 468.6 nm blue (as density squared)."""
-    R, g = fast(.55); c = Camera((-4, -17, 13), fov=32, w=int(1600 * z), h=int(1067 * z), ss=1); w = Wind(36000, .035, .010, .02, .80, 5.0, 16, .32, 7.3, .8, 0, 0, R, g, 9); W = light(36000).max(); q = run('wind', w, Camera(c.eye, c.eye + c.f, 32, c.w, c.h, up=c.u, ss=2), 6) if z <= .5 else None
-    if q is None: s = Wind.from_buffer_copy(w); s.tau_e = s.line = s.uv = 0; hard = run('wind', w, c, 6); q = half(c, lambda k: run('wind', w, k, 6), 2); on = hard[..., 5:6] <= 0; q = np.where(on, hard, q)
+    R, g = fast(.55); c = Camera((-4, -17, 13), fov=32, w=int(1600 * z), h=int(1067 * z), ss=1); w = Wind(36000, .035, .010, .02, .80, 5.0, 16, .32, 7.3, .8, 0, 0, R, g, 9); W = light(36000).max()
+    g_, hard = split(c, lambda k: run('wind', w, k, 6)); q = g_.copy(); q[..., :3] += hard[..., :3]; q[..., 5:6] *= hard[..., 5:6]
     l = q[..., 3:4]; glow = q[..., :3] * (1 + 1.2 * (q[..., 5:6] > 0)); o3 = glow + W * (q[..., 5:6] * 0 + l * (np.array([1., .10, .07]) * .10 + np.array([.10, .22, 1.]) * .05) + (q[..., 5:6] > 0) * 0); return D.develop(o3 + sky(c, 6) * q[..., 5:6] * W * .10, 6.0, W, c.deg, .8), 'O star'
 def v_be(z):
     R, g = fast(.92); c = Camera((-2, -20, 5.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(17000, .004, .002, .0, .7, 0, 9, .32, 2.3, .8, 0, 2.2, R, g, 12); o = run('wind', w, c, 6); W = light(17000).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.1 + sky(c, 7) * o[..., 5:6] * W * .3, 5.0, W, c.deg, 1.4), 'Be star'
@@ -175,7 +188,7 @@ def v_wr(z):
     c = Camera((-3, -46, 6), fov=36, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(90000, 1.1, .30, .5, 1.1, 1.6, 24, .22, 9.1, 1., 1, 0, Roche(), 1, 17); o = run('wind', w, c, 6); W = light(50000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([.40, .66, 1.]) * .22 + o[..., 4:5] * np.array([1., .32, .10]) * .34); return D.develop(o3 + sky(c, 8) * o[..., 5:6] * W * .07, 6.0, W, c.deg, 1.5), 'Wolf-Rayet'
 def v_carbon(z):
     """Carbon star in its dust: deep red star (carbon molecules take out blue and green), thin broken shells lit from inside and, far out, by the light of the sky."""
-    c = Camera((-20, -230, 40), fov=36, w=int(1600 * z), h=int(1200 * z), ss=1); s = Shell(2600, 5., 95, 2.6, 7.5, 2., .5, 31); o = half(c, lambda q: run('shell', s, q, 4, COOL), 1) if c.w > HALF else run('shell', s, c, 4, COOL); W = cool(2600).max(); hue = np.array([1., .62, .36]); return D.develop(o[..., :3] * hue + sky(c, 9) * o[..., 3:4] * W * .002, 13.0, W, c.deg, .8), 'carbon star'
+    c = Camera((-20, -230, 40), fov=36, w=int(1600 * z), h=int(1200 * z), ss=1); s = Shell(2600, 5., 95, 2.6, 7.5, 2., .5, 31); g, o = split(c, lambda q: run('shell', s, q, 4, COOL), 1); on = o[..., :1] > 0; o[..., :3] = o[..., :3] * g[..., 3:4] + g[..., :3]; o[..., 3:4] = g[..., 3:4] * ~on; W = cool(2600).max(); hue = np.array([1., .62, .36]); return D.develop(o[..., :3] * hue + sky(c, 9) * o[..., 3:4] * W * .002, 13.0, W, c.deg, .8), 'carbon star'
 
 
 def pair_setup(t=0., q=3.6, T1=3900., T2=13500., r2=.105, rd=.27, **k):
@@ -188,7 +201,7 @@ def pair_setup(t=0., q=3.6, T1=3900., T2=13500., r2=.105, rd=.27, **k):
 
 def v_donor(z): return v_pair(z, eye=((.02, -.03, -.03), 12, 1500, 1500, 1.9))
 def v_pair(z, t=0., eye=((.56, -.03, -.03), 31, 1800, 1125, .7)):
-    P = pair_setup(t); at, fov, w, h, st = eye; c = Camera((1.75, -3.1, 1.35), at, fov=fov, w=int(w * z), h=int(h * z), ss=2 if z > .5 else 1); o = run('pair', P, c, 5, COOL); W = cool(3900).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, st, W, c.deg, 1.4, 1.1, wb=light(7500)), 'mass transfer'
+    P = pair_setup(t); at, fov, w, h, st = eye; c = Camera((1.75, -3.1, 1.35), at, fov=fov, w=int(w * z), h=int(h * z), ss=2 if z > .5 else 1); o = half(c, lambda q: run('pair', P, q, 5, COOL)) if DIV > 2 else run('pair', P, c, 5, COOL); W = cool(3900).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.2 + sky(c, 11) * o[..., 4:5] * W * .3, st, W, c.deg, 1.4, 1.1, wb=light(7500)), 'mass transfer'
 class Front(ct.Structure): _fields_ = [('k', f32 * 3), ('a', f32 * 3)] + [(k, f32) for k in 'nose wa wb mass shock'.split()] + [('seed', ct.c_uint32)]
 def front(k, a, nose, wa, wb, mass, shock=1.17, seed=5): k = unit(np.array(k, float)); a = np.array(a, float); a = unit(a - k * (a @ k)); return Front((f32 * 3)(*k), (f32 * 3)(*a), nose, wa, wb, mass, shock, seed)
 def rope(direction, axis, height, width=.55, legs=.16, twist=1.2, n=48, mass=6e8, front=1., core=1., seed=5, fat=.36):
@@ -271,7 +284,7 @@ def kind(name, w, ss=2, h=None, zoom=1., t=0.):
         c = cam((3.5, -23, 9.5), 32); m = SpotSet(seed=26, cover=.15, t_star=4100, size=.13, belts=(15, 60)); v, land, a = TH.funnels(tilt=.32, azimuth=-1.1, n=6000, rin=4.6); hot = [[*unit(p), .040, 7600, 1.6, .055 * k, 0] for p, k in zip(land[::25], a[::25])]; o = ball(c, 4100, .02, .06, spots=m, hot=hot, disc=(5., 17., 1500., 5.), seed=6, tab=COOL); g = TH.draw(c, v); W = cool(4100); x = 1 - np.exp(-g * 3.4); return o[..., :3] * (1 - .35 * x) + W.max() * x * np.array([1., .30, .34]) * .42, W, 3.4, o[..., 4:], .9
     if name == 'pulsating star': r, T = cepheid(t); o = ball(cam((0, -7 / r, 1 / r), np.degrees(2 * np.arctan(np.tan(np.radians(15)) * r / 1.0)) if 0 else 30), T, .030, .10, life=.4, t=t, seed=9); return o[..., :3], light(T), 2.8, o[..., 4:], 1.
     if name == 'red giant': o = ball(cam((0, -7, .9), 24), 4300, .046, .17, life=1., t=1.3, seed=5, tab=COOL); return o[..., :3], cool(4300), .85, o[..., 4:], 1.      # 13 solar masses of light at log g 1.6: granules follow T / g, so a twentieth of the radius
-    if name == 'supergiant': g = Giant(3600, .045, .85, .62, .016, 6.5, 2.4, .16, 1., 3.3, 21, .55); o = run('giant', g, cam((0, -7.4, 1.), 30), 5, COOL); return o[..., :3], cool(3600), 3.0, o[..., 4:], 1.5
+    if name == 'supergiant': g = Giant(3600, .045, .85, .62, .016, 6.5, 2.4, .16, 1., 3.3, 21, .55); k = cam((0, -7.4, 1.), 30); o = half(k, lambda q: run('giant', g, q, 5, COOL)) if DIV > 2 else run('giant', g, k, 5, COOL); return o[..., :3], cool(3600), 3.0, o[..., 4:], 1.5
     if name == 'fast hot star': R, g = fast(.955); W_ = Wind(15500, .0010, 0, .0, 0, 0, 9, .32, 2.3, .8, 0, 9., R, g, 12); o = run('wind', W_, cam((-1.6, -9.0, 3.1), 38), 6); W = light(15500); return o[..., :3] + W.max() * o[..., 3:4] * HAL * .22, W, 2.0, o[..., 5:6], .8
     if name == 'O star': R, g = fast(.5); W_ = Wind(36000, .035, .010, .02, .85, 2.6, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', W_, cam((-3, -13, 2.7), 30), 6); W = light(36000); return o[..., :3] + W.max() * (o[..., 3:4] * np.array([1., .12, .28]) * .5 + o[..., 4:5] * np.array([.25, .45, 1.]) * .6), W, 4.6, o[..., 5:6], 1.2
     if name == 'white dwarf': o = ball(cam((0, -7, .9), 30), 24000, 0, 0); return o[..., :3], light(24000), 3.0, o[..., 4:], 1.
@@ -313,6 +326,7 @@ def clip(name, out, n=48, w=.4):
 
 if __name__ == '__main__':
     out = sys.argv[1]; z = float(sys.argv[2]); names = sys.argv[3:] or [k[2:] for k in list(globals()) if k.startswith('v_')]
+    if os.environ.get('LOOK_Q') == 'fast': fast_mode(); os.environ['LOOK_Q'] = '.4'
     LIB.quality(f32(float(os.environ.get('LOOK_Q', 1)))); TH.SHARE = 1. if float(os.environ.get('LOOK_Q', 1)) >= 1 else .35
     if names[0].startswith('clip-'): clip(names[0][5:], out, w=z); sys.exit()
     for n in names: t = time.time(); im, note = globals()['v_' + n](z); D.save(f'{out}/{n}.png', im); np.savez(f'/dev/shm/{n}.npz', **D.LAST); print(n, im.shape, f'{time.time() - t:.0f} s', flush=True)

@@ -16,11 +16,15 @@ template <class F> static void pixels(const Cam &C, int nch, f32 *out, F fn) {
     }
 }
 extern "C" {
+static int MAPN = 1024;      // texels along a cube face
 void quality(f32 q) { Q = q; }
+void fast(int on, int n) { if (on) make_tiles(); TILE = on & 1; MAPS = on >> 1; if (n) MAPN = n; }      // 1: the tile only, 3: tile and maps
 void haze(f32 q) { HAZE = q; }
+void part(int p) { PART = p; }      // 0: all, 1: gas only (coarse grid), 2: the star's own surface only (every pixel)
+void away(int q) { AWAY = q; }      // 1: seen whole, 0: seen close
 void blades(int q) { BLADES = q; }
 void hair(int q) { HAIR = q; }
-void canopy_at(const Star *S, int n, const f32 *p, f32 h, f32 *out) {
+void canopy_at(const Star *S, int n, const f32 *p, f32 h, f32 *out) { Aside aside; 
 #pragma omp parallel for schedule(dynamic, 64)
     for (int i = 0; i < n; i++) { V b = canopy(*S, unit(vv(p + 3 * i)), h); out[3 * i] = b.x; out[3 * i + 1] = b.y; out[3 * i + 2] = b.z; } }
 // Photosphere in linear sRGB radiance, plus the flare's white-light kernels.
@@ -61,29 +65,30 @@ void halpha(const Star *Sp, const Cam *C, int nprom, const Prom *P, f32 *out) {
         }
         if (sh) { // the thin hairy shell; only marched where the line of sight is slanted enough to see it
             f32 b = max(a0, 0.f); V nm = unit(o + d * (on ? end : -dot(o, d))); f32 mu = on ? -dot(nm, d) : 0; if (mu < .45f) {
-                V ln = {0, 0, 0}; if (BLADES) { ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); } f32 ds0 = max((BLADES ? .30f : 1.1f) * S.spic / S.mm, .8f * px) / Q; int N = clamp((end - b) / ds0, 8, 620); f32 ds = (end - b) / N; f32 fade = smooth(.40f, .10f, mu);
+                V ln = {0, 0, 0}; if (BLADES) { ln = canopy(S, nm, .006f * 696 / S.mm); f32 l = len(ln); ln = ln * (1 / (l + 12)); } f32 ds0 = max((BLADES ? .30f : 1.1f) * S.spic / S.mm, .8f * px) / Q; int N = clamp((end - b) / ds0, 8, TILE ? 40 : 620); f32 ds = (end - b) / N; f32 fade = smooth(.40f, .10f, mu);
                 for (int k = 0; k < N; k++) { V p = o + d * (b + (k + jit) * ds); f32 den = spicule_density(S, p, px, ln); if (den <= 0) continue; f32 dt = den * ds * S.mm / S.spic * (on ? .030f : .16f) * fade; f32 h = (len(p) - 1) * S.mm; f32 src = .085f + .035f * expf(-h / (3 * S.spic)); I += tr * (1 - expf(-dt)) * src; tr *= expf(-dt); if (tr < .01f) break; } } }
         q[0] = I + tr * base; q[1] = on ? 1 : 0; });
 }
 // Extreme ultraviolet and X-ray bands (and cool rain): emission summed along the ray, through loops found by following field lines.
 void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Prom *P, f32 *out) {
-    const Star &S = *Sp; pixels(*C, NB, out, [&](V o, V d, f32 jit, f32 *q) {
+    const Star &S = *Sp; if (MAPS) cubeA.bake(MAPN, 3, [&](V n, f32 *q) { Quiet a = quiet_corona(S, n, 1.6f / MAPN, fabsf(dot(Bfield(S, n), n))); q[0] = a.light; q[1] = a.hole; q[2] = a.fil; });
+    pixels(*C, NB, out, [&](V o, V d, f32 jit, f32 *q) {
         f32 t0, t1, a0, a1; if (!sphere(o, d, reach, a0, a1)) return; bool on = sphere(o, d, 1.0006f, t0, t1) && t0 > 0; f32 end = on ? t0 : a1; a0 = max(a0, 0.f); f32 tc = -dot(o, d), px = max(on ? t0 : tc, a0) * C->pix / C->ss; f32 b0 = 1e9;
         // absorbing cool gas: prominences are dark in front of the disc in these bands
         f32 t = a0 + jit * clamp(.055f * (len(o + d * a0) - 1) + .0032f, .0032f, .05f) / Q; Hot prev; bool have = false; f32 tp = t; int guard = 0;
-        while (t < end && guard++ < 900) {
+        while (PART != 2 && t < end && guard++ < 900) {
             V p = o + d * t; f32 h = max(len(p) - 1, 0.f); f32 ds = clamp(.055f * h + .0032f, .0032f, .05f) / Q; ds = min(ds, end - t + 1e-5f);
             Hot H = loop_state(S, p); f32 e[NB] = {0};
             bool near_ = have && len(H.foot - prev.foot) < .05f && H.l.open == prev.l.open; bool lively = near_ && (H.fb > 14 || prev.fb > 14); int K = lively ? clamp(max(len(H.foot - prev.foot) / (.55f / S.mm), (t - tp) / .0016f), 1, fine) : 1;
             if (have) for (int k = 0; k < K; k++) { f32 u = (k + jit) / K; Hot M = u > .5f ? H : prev; V pm = mix(o + d * tp, p, u); if (near_) { M.foot = unit(mix(prev.foot, H.foot, u)); M.l.other = unit(mix(prev.l.other, H.l.other, u)); M.fb = mix(prev.fb, H.fb, u); M.l.L = mix(prev.l.L, H.l.L, u); M.l.s = mix(prev.l.s, H.l.s, u); }
                 f32 hm = max(len(pm) - 1, 0.f); f32 g[NB] = {0}; if (hm > .0012f) { hot_gas(S, M, hm, px, 0, g); flare_gas(S, M, pm, hm, px, g); if (HAZE < 1) { f32 e2 = smooth(reach - 1, .55f * (reach - 1), hm); for (int b = 0; b < NB; b++) g[b] *= e2; } } f32 w = (t - tp) / K; for (int b = 0; b < NB; b++) e[b] += g[b] * w; }
-            if (have && HAZE < 1 && px * S.mm > .35f && h < .5f) { f32 rays = expf(.55f * noise(H.foot * 8, S.seed + 351) + .40f * noise(H.foot * 23, S.seed + 352) + .3f * noise(H.foot * 61, S.seed + 353) - .25f); f32 o = smooth(.5f, 1.f, H.l.apex); f32 c0 = .0080f * expf(-h / .052f) * rays * mix(1.f, .22f, o) * (t - tp); e[B171] += c0; e[B193] += .5f * c0; e[B211] += .25f * c0; }      /* the even quiet corona: scale height fitted to the fall-off beyond the limb in a real 17.1 nm frame */
+            if (have && HAZE < 1 && AWAY && h < .5f) { f32 rays = expf(.55f * noise(H.foot * 8, S.seed + 351) + .40f * noise(H.foot * 23, S.seed + 352) + .3f * noise(H.foot * 61, S.seed + 353) - .25f); f32 o = smooth(.5f, 1.f, H.l.apex); f32 c0 = .0080f * expf(-h / .052f) * rays * mix(1.f, .22f, o) * (t - tp); e[B171] += c0; e[B193] += .5f * c0; e[B211] += .25f * c0; }      /* the even quiet corona: scale height fitted to the fall-off beyond the limb in a real 17.1 nm frame */
             for (int b = 0; b < NB; b++) q[b] += e[b]; prev = H; have = true; tp = t; t += ds;
         }
-        if (on) { // the chromosphere and low quiet corona, thinner than a step
-            V n = unit(o + d * t0); f32 mu = max(-dot(n, d), .12f); auto dir = [&](V p) { return unit(canopy(S, p, .008f * 696 / S.mm)); }; f32 w = max(.9f / S.mm, 1.3f * px); bool away = HAZE < 1 && px * S.mm > .35f; f32 f1 = away ? 0 : comb(n, w, w * 9, S.seed + 61, S.t * .8f, dir), f2 = away ? 0 : comb(n, w * 3.2f, w * 22, S.seed + 62, S.t * .4f, dir); f32 big = fbm(n * (1 / (1.6f * S.super_)), S.seed + 63, 3);
+        if (on && PART != 1) { // the chromosphere and low quiet corona, thinner than a step
+            V n = unit(o + d * t0); f32 mu = max(-dot(n, d), .12f); auto dir = [&](V p) { return unit(canopy(S, p, .008f * 696 / S.mm)); }; f32 w = max(.9f / S.mm, 1.3f * px); bool away = HAZE < 1 && AWAY; f32 f1 = away ? 0 : comb(n, w, w * 9, S.seed + 61, S.t * .8f, dir), f2 = away ? 0 : comb(n, w * 3.2f, w * 22, S.seed + 62, S.t * .4f, dir); f32 big = fbm(n * (1 / (1.6f * S.super_)), S.seed + 63, 3);
             f32 web = network(S, n, .26f), bz = fabsf(dot(Bfield(S, n), n)); f32 pl = smooth(25, 300, bz) * smooth(S.bpeak * .8f, S.bpeak * .4f, bz); f32 hole; if (HAZE < 1 && !boxes.empty()) hole = mix(1.f, .24f, smooth(-.45f, .55f, loop_state(S, n * 1.02f).l.apex - .55f + .22f * fbm(n * (1 / (1.3f * S.super_)), S.seed + 66, 4, .6f))); else { Line l = trace(S, n * 1.004f); hole = l.open ? .30f : mix(1.f, .30f, smooth(.25f, 1.45f, l.apex)); }
-            f32 absorb = 1; f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); if (away) { Quiet Qc = quiet_corona(S, n, px, bz); g = .55f * Qc.light; hole = 1; web = 0; absorb = 1 - .72f * Qc.fil * (1 - Qc.hole); for (int b = 0; b < NB; b++) q[b] *= mix(1.f, absorb, .6f); }
+            f32 absorb = 1; f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); if (away) { Quiet Qc; if (MAPS) cubeA.read(n, &Qc.light); else Qc = quiet_corona(S, n, px, bz); g = .55f * Qc.light; hole = 1; web = 0; absorb = 1 - .72f * Qc.fil * (1 - Qc.hole); for (int b = 0; b < NB; b++) q[b] *= mix(1.f, absorb, .6f); }
             else if (HAZE < 1) { f32 sp = fbm(n * (S.mm / 5.f) + noise3(n * (S.mm / 11.f), S.seed + 65) * .5f, S.seed + 64, 4, .62f); g = .42f * expf(.62f * sp + .20f * f1 + .10f * f2 + .55f * big - .35f); } f32 lim = 1 / (mu + .15f);
             f32 fl = 0, k = 0; if (S.flare[5] > 0) fl = ribbon(S, n, px, k) + 2 * k;
             q[B304] += (.020f * g * (1 + 3.0f * web) + (HAZE < 1 ? .07f : .16f) * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * absorb * (1 + .8f * web) * (away ? .55f + .16f * lim : lim * .7f) + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
@@ -102,22 +107,22 @@ void bake(const Star *S, int nb, const f32 *spec, int n, int nh, int ng, int ngh
     boxes.swap(made);
 }
 #ifdef COUNT
-void tally(long long *o) { o[0] = nN; o[1] = nC; o[2] = nF; o[3] = nL; o[4] = nD; o[5] = nW; nN = nC = nF = nL = nD = nW = 0; }
+void tally(long long *o) { o[0] = nN; o[1] = nC; o[2] = nF; o[3] = nL; o[4] = nD; o[5] = nW; o[6] = nT; o[7] = nM; o[8] = nBake; nBake = 0; nN = nC = nF = nL = nD = nW = nT = nM = 0; }
 #endif
 void sample_surface(const Star *S, int n, const f32 *p, f32 foot, f32 mu, f32 *out) {
 #pragma omp parallel for
     for (int i = 0; i < n; i++) { Surf s = surface(*S, unit(vv(p + 3 * i)), foot, mu); out[4 * i] = s.T; out[4 * i + 1] = s.fac; out[4 * i + 2] = s.bz; out[4 * i + 3] = s.um + 2 * s.pen; }
 }
 void threads(const Cam *C, int nl, const int *start, int nch, const f32 *v, f32 ball, const f32 *axes, f32 blur, f32 *out) { lay_threads(C->eye, C->f, C->r, C->u, C->pix, C->w, C->h, nl, start, nch, v, ball, axes, blur, out); }
-void lines_at(const Star *S, int n, const f32 *p, int m, f32 *out, f32 *info) {
+void lines_at(const Star *S, int n, const f32 *p, int m, f32 *out, f32 *info) { Aside aside; 
 #pragma omp parallel for schedule(dynamic, 8)
     for (int i = 0; i < n; i++) line_points(*S, vv(p + 3 * i), m, out + (size_t)3 * m * i, info + 4 * i); }
-void sample_network(const Star *S, int n, const f32 *p, f32 sharp, f32 *out) { for (int i = 0; i < n; i++) out[i] = network(*S, unit(vv(p + 3 * i)), sharp); }
+void sample_network(const Star *S, int n, const f32 *p, f32 sharp, f32 *out) { Aside aside;  for (int i = 0; i < n; i++) out[i] = network(*S, unit(vv(p + 3 * i)), sharp); }
 void sample_spots(const SpotMap *M, int n, const f32 *p, f32 foot, f32 *out) {
 #pragma omp parallel for schedule(dynamic, 64)
     for (int i = 0; i < n; i++) { Spot s = spot_at(*M, unit(vv(p + 3 * i)), foot); f32 *q = out + 5 * i; q[0] = s.T4; q[1] = s.um; q[2] = s.pen; q[3] = s.plage; q[4] = s.bz; } }
 #include "others_api.h"
-void field_at(const Star *S, int n, const f32 *p, f32 *out) { for (int i = 0; i < n; i++) { V b = Bfield(*S, vv(p + 3 * i)); out[3 * i] = b.x; out[3 * i + 1] = b.y; out[3 * i + 2] = b.z; } }
+void field_at(const Star *S, int n, const f32 *p, f32 *out) { Aside aside;  for (int i = 0; i < n; i++) { V b = Bfield(*S, vv(p + 3 * i)); out[3 * i] = b.x; out[3 * i + 1] = b.y; out[3 * i + 2] = b.z; } }
 void trace_at(const Star *S, int n, const f32 *p, f32 *out) {
 #pragma omp parallel for
     for (int i = 0; i < n; i++) { Line l = trace(*S, vv(p + 3 * i)); f32 *q = out + 10 * i; q[0] = l.foot.x; q[1] = l.foot.y; q[2] = l.foot.z; q[3] = l.other.x; q[4] = l.other.y; q[5] = l.other.z; q[6] = l.s; q[7] = l.L; q[8] = l.apex; q[9] = l.open; } }

@@ -9,8 +9,8 @@ static f32 cell_flux(V n, f32 cell, u32 s, f32 t, f32 foot) {
 }
 // ---- brown dwarf ----------------------------------------------------------------------------------------------------------------
 struct Brown { f32 tdeep, ttop, bands, t, tilt, az, oval, glow; u32 seed; };
-static void brown_ray(const Brown &B, const f32 *tab, V o, V d, f32 pix, f32 *q) {
-    f32 s0, s1; if (!sphere_hit(o, d, 1, s0, s1) || s0 < 0) { q[4] = 1; return; } V n = unit(o + d * s0); f32 mu = sat(-dot(n, d)), foot = s0 * pix / max(mu, .15f); u32 s = B.seed;
+static void brown_map(const Brown &B, V n, f32 foot, f32 *out) {      // cloud deck height and aurora light at a direction
+    u32 s = B.seed;
     // jets: winds of alternating sign shear the clouds; two lives of the pattern are cross-faded so nothing winds up
     auto jet = [&](f32 z) { return noise(v3(3.3f, 1.7f, z * B.bands * .5f), s + 1); }; f32 sum = 0, sw = 0, wv = 0, storm = 0;
     for (int m = 0; m < 2; m++) { f32 u = B.t / 30 + .5f * m, k = floorf(u); u -= k; f32 w = sinf(PI * u); if (w < .02f) continue; u32 sk = s + (u32)((int)k * 17 + m) * 91u; f32 a = .55f * jet(n.z) * (u + .6f); V p = rotz(n, a); V g = noise3(p * v3(4, 4, 7), sk + 2) * .055f + noise3(p * v3(11, 11, 20), sk + 3) * .022f; V e = p + g;
@@ -18,10 +18,15 @@ static void brown_ray(const Brown &B, const f32 *tab, V o, V d, f32 pix, f32 *q)
         sum += w * (f + .45f * turb * smooth(-.4f, 1.f, noise(p * 3, sk + 11))); sw += w * w; wv += w * (g.z * 3);
         for (int i = 0; i < 7; i++) { f32 z = 1.5f * (rnd(i, 1, 2, s) - .5f), lo = 6.283f * rnd(i, 3, 4, s + (u32)(int)k), r = .030f + .07f * sq(rnd(i, 5, 6, s)); V c = v3(sqrtf(1 - z * z) * cosf(lo), sqrtf(1 - z * z) * sinf(lo), z); V x = p - c; f32 along = dot(x, unit(cross(v3(0, 0, 1), c))); f32 r2 = (sq(along * .55f) + dot(x, x) - along * along) / (r * r); if (r2 < 5) storm += w * (expf(-r2) * 1.7f - .9f * expf(-sq(sqrtf(r2) - 1.25f) * 6)) * (rnd(i, 7, 8, s) < .65f ? 1 : -1); } }
     f32 lat = n.z + .05f * wv; f32 belt = .85f * noise(v3(7.1f, 2.2f, lat * B.bands * .55f), s + 21) + .55f * noise(v3(1.9f, 5.5f, lat * B.bands * 1.35f), s + 22); belt *= smooth(1.f, .72f, fabsf(n.z)); f32 deck = belt + .55f * sum / sqrtf(max(sw, .05f)) + storm * .8f;      // + thick cloud, - gaps that show the hot deep layers
-    f32 gap = smooth(.55f, -1.5f, deck); f32 T4 = mix(sq(sq(B.ttop)), sq(sq(B.tdeep)), gap * (.35f + .65f * mu)) * (1 - .10f * clamp(deck, 0, 2)); f32 T = powf(T4, .25f); V c = bb(tab, T); c = limb_law(2600, mu, c);
+    f32 gap = smooth(.55f, -1.5f, deck); out[0] = gap; out[1] = clamp(deck, 0, 2);
     // the oval: a folded thin arc round a tilted magnetic pole, brighter on one side, with a companion's spot and trail; hydrogen light
     V k = rotz(v3(sinf(B.tilt), 0, cosf(B.tilt)), B.az), e1, f1; frame(k, e1, f1); f32 th = acosf(clamp(dot(n, k), -1, 1)), ph = atan2f(dot(n, f1), dot(n, e1)); V u = v3(cosf(ph), sinf(ph), B.t * .4f); f32 r0 = B.oval * (1 + .10f * noise(u * 1.3f, s + 31) + .035f * noise(u * v3(7, 7, 1), s + 32) + .014f * noise(u * v3(23, 23, 1), s + 33)); f32 ray = expf(.8f * noise(u * v3(38, 38, 2), s + 34) + .7f * noise(u * v3(5, 5, 1), s + 35) + .4f * cosf(ph - 1.f) - .5f); f32 w1 = max(.0055f, .7f * foot), x = (th - r0) / w1;
     f32 a = expf(-sq(x)) * ray * (.0055f / w1) * 1.6f; f32 x2 = (th - r0 * (.84f + .05f * noise(u * 2.1f, s + 36))) / (.8f * w1); a += .35f * expf(-sq(x2)) * expf(noise(u * v3(16, 16, 1), s + 37)) * smooth(-.2f, .9f, noise(u * 1.9f, s + 38)); a += .022f * smooth(r0, .5f * r0, th) * expf(.8f * noise(n * 26, s + 39)) + .035f * (x < 0 ? expf(x / 5) : expf(-x / 2.5f)) * expf(.6f * noise(u * v3(9, 9, 1), s + 40)); f32 dp = ph - 2.2f; dp -= 6.283f * roundf(dp / 6.283f); a += 2.5f * expf(-sq((th - 1.22f * r0) / .012f)) * (expf(-sq(dp / .03f)) + .22f * expf(-max(dp, 0.f) / .35f) * (dp > 0));
+    out[2] = a;
+}
+static void brown_ray(const Brown &B, const f32 *tab, V o, V d, f32 pix, f32 *q) {
+    f32 s0, s1; if (!sphere_hit(o, d, 1, s0, s1) || s0 < 0) { q[4] = 1; return; } V n = unit(o + d * s0); f32 mu = sat(-dot(n, d)), foot = s0 * pix / max(mu, .15f), m[3]; if (MAPS) cubeA.read(n, m); else brown_map(B, n, foot, m); f32 gap = m[0], deck = m[1], a = m[2];
+    f32 T4 = mix(sq(sq(B.ttop)), sq(sq(B.tdeep)), gap * (.35f + .65f * mu)) * (1 - .10f * clamp(deck, 0, 2)); f32 T = powf(T4, .25f); V c = bb(tab, T); c = limb_law(2600, mu, c);
     q[0] = c.x; q[1] = c.y; q[2] = c.z; q[3] = a * B.glow / (mu + .18f); q[4] = 0;
 }
 // ---- white dwarf with a flat ring of rubble: tidally torn asteroids, solid and opaque like planetary rings, evaporating at the inner edge ----------

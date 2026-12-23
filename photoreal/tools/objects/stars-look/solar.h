@@ -66,7 +66,7 @@ static V canopy(const Star &S, V n, f32 h) {
 }
 // Threads combed along a tangent field: average isotropic noise along the stream line (line integral convolution). Unit variance.
 template <class D> static f32 comb(V n, f32 w, f32 L, u32 s, f32 shift, D dir) {
-    int N = (int)clamp(L / (w * .75f), 3, 22); f32 ds = L / N, sum = 0, ww = 0; f32 k = 1 / w;
+    int N = (int)clamp(L / (w * .75f), 3, TILE ? 7 : 22); f32 ds = L / N, sum = 0, ww = 0; f32 k = 1 / w;
     for (int sg = -1; sg <= 1; sg += 2) {
         V p = n, d = dir(p) * (f32)sg;
         for (int i = (sg < 0); i <= N; i++) {
