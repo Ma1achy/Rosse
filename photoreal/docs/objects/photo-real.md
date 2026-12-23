@@ -143,7 +143,10 @@ For long the percentage hardly moved, but what was named did. At first it was th
 | 3 | Calm and ruffled lanes; stands of different age, larch-like trees, dead groups, avalanche tracks, boulders and trunks on the far shore; thin cloud | - |
 | 4 | Sample sets scrambled | - |
 | 5 | Rays into deep water had been given bright sky from below: that was the grey band | - |
-| 6 | Nearer ripples, less turquoise, dry shore | @@C6@@ |
+| 6 | Nearer ripples, less turquoise, dry shore | rendering, 93 % |
+| 7, 8 | Gullies two and a half times as far apart, so the wall is no curtain; scrub and rock in the clearings; softer wind lanes | - |
+| 9 | Fans measured from the ground they lie on, with a test for steps | - |
+| Final | Second camera curve, 3024 x 1890, 64 samples (283 rays) a pixel | rendering, **88 %.** "A strong one: at thumbnail size it could pass" |
 
 **Faults of our own worth knowing**
 
@@ -186,7 +189,24 @@ For long the percentage hardly moved, but what was named did. At first it was th
 
 Not measured, though the brief asks: spread of slopes, and counts of the sizes and gaps of stones, leaves and trees beside photographs. Ours follow stated laws; there was no photograph to count.
 
-@@GIVES@@
+## 6. What still gives each picture away
+
+In the order the last judges named them, and what we think the cause is.
+
+**A, valley** (85 %)
+1. *First second:* very little. The thin cloud is brushed, all streaks of one softness; the ground is one grey-beige.
+2. *Five seconds:* the back wall's ribs and ledges keep too even a beat, and snow lies on them as white dashes. Cause: every unit of beds is drawn from one spread; real walls have a few great beds that rule the face, and fallen bays.
+3. The scree at its foot is soft, streaked cones. Cause: no stones are drawn beyond 2.6 km, and the speckle there is too fine and too weak.
+4. *Long look:* soft benches smear beside crisp blocks; pale pebbles of one size like confetti at the right; foreground stones too alike in colour and form, without clean breaks.
+
+**B, wood** (@@BW@@)
+@@BG@@
+
+**C, lake** (88 %)
+1. *First second:* the cliff is pale, evenly ribbed and as crisp as the near trees. Same cause as A2; and no dark water stains large enough to see from there.
+2. *Five seconds:* scree under the cliff is smooth mounds; trees are one narrow kind, evenly packed; clearings are felt.
+3. The reflected gap of sky is a soft blue stain. Cause: waves too small to draw become a spread of slopes, so the reflection blurs where a real one breaks into slivers. Middle waves need their own form.
+4. *Long look:* no dark damp band where stones leave the water; nets of light on the bed too faint; far shore a thin straight line; cloud as in A.
 
 ## 7. What to do next
 
