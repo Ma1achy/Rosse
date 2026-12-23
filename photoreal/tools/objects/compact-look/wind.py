@@ -41,7 +41,8 @@ def _row(iy, img, see, cam, w, h, spp, t, al, gal, gain):
             for k in range(1200):
                 if s > e: break
                 x = ox + s * dx; y = oy + s * dy; z = oz + s * dz; r = max(np.sqrt(x * x + y * y + z * z), .0078); j0, j1, j2, d, wd = plasma(x, y, z, r, -dx, -dy, -dz, t - s + np.sqrt(rr), al)
-                H = min(max(.55 * d, .45 * wd), .05 + .10 * r); H = min(H, .25 * r + .004) ; f = H * (1 - smooth(9., 14., r)); c0 += f * j0; c1 += f * j1; c2 += f * j2; s += H
+                H = min(max(.55 * d, .45 * wd), .05 + .10 * r); H = min(H, .25 * r + .004) ; f = H * (1 - smooth(min(9., .55 * np.sqrt(rr)), min(14., .85 * np.sqrt(rr)), r))   # the drawn wind ends short of the camera
+                c0 += f * j0; c1 += f * j1; c2 += f * j2; s += H
             if hit: c0 += 45.; c1 += 60.; c2 += 95.
             else: milky(dx, dy, dz, gal, sky); c0 += gain * sky[0]; c1 += gain * sky[1]; c2 += gain * sky[2]; see[iy, ix] += 1 / (spp * spp)
             n = 1 / (spp * spp); img[iy, ix, 0] += c0 * n; img[iy, ix, 1] += c1 * n; img[iy, ix, 2] += c2 * n

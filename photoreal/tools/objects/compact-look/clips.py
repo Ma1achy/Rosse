@@ -10,14 +10,14 @@ _one = {}; COUNT = dict(burst=72, pulsar=72, binary=72)
 def frame(name, i):
     if name == 'burst':                              # 2.4 s of burst at true speed; the 300 Hz spin is averaged out, only the front moves
         im, w = N.burst(.08 + i / 30., N.cam(N.polar(6.4, 70, 28), 40)); return im, w
-    if name == 'pulsar': return N.pulsar_wind(2 * np.pi * i / 72)       # one turn: 33 ms shown in 2.4 s, 73 times slower than real
+    if name == 'pulsar': im, w = N.pulsar_wind(2 * np.pi * i / 72, N.cam(N.polar(15, 62, -35), 30)); return im, 4.5 * w       # one turn: 33 ms shown in 4.8 s, 145 times slower than real, so its two pulses do not flash
     s = _one.setdefault(0, None) or F.hole(); _one[0] = s; s.t = np.pi * i / 72; s.set(t=s.t); return F.shot(s, F.view(3.6, 62, -118 - 180 * i / 72., 38, (0, 0, 0)), 23000)      # half an orbit in 2.4 s; the frame turns, so a camera at rest in space turns backward in it
 
 
 if __name__ == '__main__':
     o, name = sys.argv[1:3]; d = '%s/%s' % (o, name); os.makedirs(d, exist_ok=True)
     if sys.argv[3:] == ['join']:
-        subprocess.check_call(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '30', '-i', d + '/%03d.png', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '%s/%s.mp4' % (o, name)]); sys.exit()
+        subprocess.check_call(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '15' if name == 'pulsar' else '30', '-i', d + '/%03d.png', '-c:v', 'libx264', '-crf', '16', '-pix_fmt', 'yuv420p', '%s/%s.mp4' % (o, name)]); sys.exit()
     k, n = (int(v) for v in sys.argv[3:5]) if len(sys.argv) > 4 else (0, 1)
     for i in range(k, COUNT[name], n):
         f = '%s/%03d.png' % (d, i)

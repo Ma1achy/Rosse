@@ -63,7 +63,7 @@ Condensed iron surfaces and polarisation are not modelled.
 - *Fireball:* closed field lines in one sector, thick, with a scattering skirt; it lights the crust beside it.
 - *Accretion:* marched disc cut off at the field, curtains along field lines with density B/v, arc-shaped spots.
 
-**Pulsar (`wind.py`).** Unit: the light cylinder. Inside, the last closed field lines. Outside, the sheet is the surface where the *retarded* magnetic latitude is zero; that is the exact surface of the oblique split monopole. Ropes and knots are noise in (direction, r − ct), so they ride out for ever without history. Flow at 0.88c, boosted by D³. Real pairs are much faster, so a real view would show narrower patches.
+**Pulsar (`wind.py`).** Unit: the light cylinder. Inside, the last closed field lines. Outside, the sheet is the surface where the *retarded* magnetic latitude is zero; that is the exact surface of the oblique split monopole. Ropes and knots are noise in (direction, r − ct), so they ride out for ever without history. Flow at 0.88c, boosted by D³. Real pairs are much faster, so a real view would show narrower patches. When the sheet crosses the line of sight the picture brightens strongly, twice a turn: the two pulses appear unforced (`clips/pulsar.mp4`).
 
 **Binary (`feed.py`).** One density function: disc, two shocks, bulge, spray, stream, wind.
 - Vertical temperature follows the Eddington law, so limb darkening and the soft rim need no extra rule.
@@ -133,11 +133,12 @@ At 24 steps and 3 octaves a lit disc costs about 24 × 12 × 90 ≈ 26,000 opera
 3. Path cut at closest approach, rounded rims, relief from the centre's light. Worst: flecks, bands on the far rim, torn shell on the fireball.
 4. Jitter, softer fireball, pulsar sheet added. Worst: rim lit from nowhere, sheet too faint.
 5. Rim shaded, sheet raised. Worst: noise at the rim, bright clumps in shade, stream brighter than its star.
-6. Smaller steps at the rim, shade by position only, stream starts cool, companion heat corrected (it was half).
+6. Smaller steps at the rim, shade by position only, stream starts cool, companion heat corrected (it was half), background stars restored close to the star (the lens table had lost them).
+7. Clips: camera and sky set at rest while the binary turns; pulsar camera moved out of the wind, which had fogged the view.
 
 ## Weakest points
 
-Bright features outside discs and surfaces have chosen strengths (section 6). Discs can still read as cloud, because turbulence is noise and not a flow. Opacity is grey. Bulge and warp are shapes, not solutions. The flame has no shear instability.
+Bright features outside discs and surfaces have chosen strengths (section 6). Discs can still read as cloud, because turbulence is noise and not a flow. Opacity is grey. Bulge and warp are shapes, not solutions. The flame has no shear instability, and its ash still looks a little like marbled paper. Large bright pulses of the pulsar need the display rule of CO 2.2.
 
 ## Sources
 
