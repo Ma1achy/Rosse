@@ -8,7 +8,7 @@ each is drawn at its own redshift from the same seeded field as every other
 picture. Speed varies: slow where there is something to see, fast in between,
 with true motion blur.
 
-usage: flight.py frames OUTDIR PART/PARTS [WIDTH HEIGHT]   then   flight.py film OUTDIR FILE.mp4"""
+usage: flight.py frames OUTDIR PART/PARTS [WIDTH HEIGHT]   then   flight.py opening OUTDIR   then   flight.py film OUTDIR FILE.mp4"""
 from __future__ import annotations
 import pathlib
 import sys
@@ -62,7 +62,7 @@ def block(k, fast):
         z = float(co.z_at_comoving((k + 0.5) * BLOCK))
         D = float(co.growth(z))
         fine = 9 if not fast else 8
-        hl = 8 if fast else (11 if z > 6 else 10 if z > 1.5 else 9)
+        hl = 9 if fast else (11 if z > 6 else 10)
         r = wv.Region(lo, np.array([BLOCK + 6 + 2 * fast, side, side * (0.62)]), fine, coarsest=6, halo_level=hl, refine=1 if fast else 2)
         m, rec = r.galaxies(z)
         _blocks[key] = (r, z, m, rec)
@@ -190,7 +190,7 @@ def frames(out, part, parts, W, H):
             if w < 1:
                 d, _, _ = dark_frame(0, N - nlit, X[nlit], W, H)
                 img = img * w + d * (1 - w)
-            u, _ = film.develop(img, exposure=1.35, share=0.035, sat=1.2)
+            u, _ = film.develop(img, exposure=1.35 * np.interp(z, [0, 1.5], [2.0, 1.0]), share=0.035, sat=1.2)
             u = film.label(u, words(z, V[i], n), size=max(14, W // 70), at=(W // 55, H // 36))
         else:
             img, z, t21 = dark_frame(i - nlit, N - nlit, X[i], W, H)
@@ -199,11 +199,55 @@ def frames(out, part, parts, W, H):
         film.save(f, u)
 
 
+def opening(out, W, H, n=84):
+    """Leaving home: pull back from a spiral of our own galaxy's mass until it is
+    a dot. One march, then scaled: perspective inside the galaxy is frozen.
+    Ends in a slow dissolve to the outward view (the camera turns round)."""
+    import galaxies as ga
+    import galaxy_view as gv
+    import scenes
+    from PIL import Image
+    H_, ks = scenes.life()
+    z, r = scenes.life_records(H_, ks[0])[-1]
+    g = gv.pick(r, 0)
+    w0 = 46.0
+    img, tr, _ = gv.render(g, 2 * W, 2 * H, incl=52, az=30, ss=1, steps=150, width_kpc=w0)
+    _, ex = film.develop(img, key=0.9, pct=99.4)
+    img = img * ex / 1.35
+    np.save(pathlib.Path(out) / "home.npy", img.astype(np.float32))
+    rng = np.random.default_rng(8)
+    first = np.asarray(Image.open(pathlib.Path(out) / "f00000.png")).astype(float)
+    # neighbours: far enough to stay put while home shrinks
+    m = 260
+    M = 10 ** rng.uniform(10.6, 12.6, m)
+    q = ga.record(rng.integers(1, 2**62, m).astype(np.uint64), M, ga.mean_growth(M, 0.0), 0.0)
+    c = wv.galaxy_rgb(q, 0.0)
+    pos = rng.random((m, 2))
+    dist = 8 + 60 * rng.random(m) ** (1 / 3)
+    for i in range(n):
+        s = np.exp(np.log(130.0) * (i / (n - 1)) ** 1.5)            # field of view in units of w0
+        fr = np.zeros((H, W, 3), np.float32)
+        w, h = max(int(round(W / s)), 2), max(int(round(H / s)), 2)
+        lay = [np.asarray(Image.fromarray(img[..., k].astype(np.float32)).resize((w, h), Image.BOX if s > 1 else Image.BICUBIC)) for k in range(3)]
+        x0, y0 = (W - w) // 2, (H - h) // 2
+        fr[y0:y0 + h, x0:x0 + w] = np.stack(lay, -1)
+        b = np.zeros((H, W, 3))
+        wv._stamps(b, pos[:, 0] * W, pos[:, 1] * H, c / c.mean() / (dist / 40)[:, None] ** 2 * 0.8,
+                   np.clip(9 * q["re"] / dist * 0.12, 0.55, 5), np.maximum(abs(q["face"]), 0.25), q["roll"])
+        u, _ = film.develop(fr + b * (0.25 + 0.75 * i / n), exposure=1.35, share=0.03)
+        u = film.label(u, ["today: a spiral of the Milky Way's mass, in our made universe", f"view {w0 * s:,.0f} kpc wide"], size=max(14, W // 70), at=(W // 55, H // 36))
+        k = np.clip((i - n + 20) / 20, 0, 1)
+        u = (u * (1 - k) + first * k).astype(np.uint8)
+        film.save(pathlib.Path(out) / f"a{i:05d}.png", u)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "frames":
         p, n = map(int, sys.argv[3].split("/"))
         W, H = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (1280, 720)
         frames(sys.argv[2], p, n, W, H)
+    elif sys.argv[1] == "opening":
+        opening(sys.argv[2], 1280, 720)
     elif sys.argv[1] == "one":
         W, H = 1280, 720
         X, nlit = path()
@@ -211,5 +255,5 @@ if __name__ == "__main__":
         print(len(X), "frames,", nlit, "lit; top speed", V.max())
     else:
         import subprocess
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", f"{sys.argv[2]}/f%05d.png", "-c:v", "libx264", "-crf", "20",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-pattern_type", "glob", "-i", f"{sys.argv[2]}/[af]*.png", "-c:v", "libx264", "-crf", "20",
                         "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", sys.argv[3]], check=True)

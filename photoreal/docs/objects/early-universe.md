@@ -1,6 +1,6 @@
 # Early universe: fly outward, back in time (23 Dec 2026)
 
-**In one paragraph.** There is now one seeded universe in code. Any place, at any cosmic time, can be asked for directly: no box edges, no repeats, no stored history. Matter, haloes, mergers, galaxies, gas and light all follow from the seed. The same galaxy is a smudge in the deep field, a point in the web and a marched disc close up. Without tuning to them, its galaxy counts match Hubble's within about 10% between magnitudes 23 and 26. The weakest parts are halo clustering (10 to 35% low in bias), faint counts (half the measured number at magnitude 28 and beyond, a mass limit) and everything before the first galaxies, which nobody has seen.
+**In one paragraph.** There is now one seeded universe in code. Any place, at any cosmic time, can be asked for directly: no box edges, no repeats, no stored history. Matter, haloes, mergers, galaxies, gas and light all follow from the seed. The same galaxy is a smudge in the deep field, a point in the web and a marched disc close up. Without tuning to them, its galaxy counts match Hubble's within about 30% between magnitudes 23 and 27. The weakest parts are halo clustering (10 to 35% low in bias), faint counts (about half the measured number at magnitude 28 and beyond, a mass limit) and everything before the first galaxies, which nobody has seen.
 
 **Labels.** READ = full text. ABSTRACT = abstract or an excerpt of the paper returned by a search. SECONDHAND = quoted by another paper or page. DERIVED = my own calculation. PRIOR = from memory. **This machine could not open arXiv or any paper site, only a search tool. So no paper here is READ, and every formula typed from memory is PRIOR**, tested numerically where a known answer exists. The first job for a later pass is to check the PRIOR formulas against their papers.
 
@@ -131,7 +131,7 @@ Star spectra are the repository's own table, so near and far agree. Included: re
 It stops at z = 8.8, has one 29.8 magnitude limit, and fits one patch. Plan:
 1. Keep its measured counts as the *target*, not as the source of objects.
 2. Beyond the live radius, bake per sky cell (about 1 arcmin, HEALPix-like) a list from the light cone of §4.2, sorted by brightness.
-3. Below the halo limit of the cone, add its present random draw, with the missing number only. Our cone gives what is missing: 0% to magnitude 26, 20% at 26 to 27, 37% at 27 to 28, 50% beyond. Give those faint ones the positions of web cells, so they cluster.
+3. Below the halo limit of the cone, add its present random draw, with the missing number only. Our cone gives what is missing: about 15% at magnitude 24 to 27, 28% at 27 to 28, 45% beyond. Give those faint ones the positions of web cells, so they cluster.
 4. On approach, replace a baked entry by the same named galaxy. Its flux is identical because both call one record.
 
 ### 4.6 The flight (`flight.py`)
@@ -154,7 +154,7 @@ It stops at z = 8.8, has one 29.8 magnitude limit, and fits one patch. Plan:
 | Halo bias | 9% low at 4×10¹⁴ M☉ today, 15 to 35% low at smaller masses and at z = 1 and 4 (`results/bias.txt`). **A real shortfall** |
 | Ultraviolet luminosity function | within about 0.3 dex of Bouwens+ (PRIOR) from M = −17 to −21 at z = 4 to 8; bright end too rich at −22 by 0.5 to 0.9 dex |
 | Star formation density, log M☉/yr/cMpc³ | −1.5, −1.3, −1.4, −1.8, −2.3, −2.8 at z = 0, 2, 4, 6, 8, 10 |
-| Counts at 0.6 μm per arcmin² | ratio to measured 1.30, 1.09, 0.90, 0.97, 0.79, 0.63, 0.50 from magnitude 22 to 29 (`results/counts.txt`). The first bin holds only 7 galaxies |
+| Counts at 0.6 μm per arcmin² | ratio to measured 2.04, 1.28, 0.83, 0.91, 0.85, 0.72, 0.52, 0.58 for each magnitude from 22 to 30 (`results/counts.txt`). One small field; the first bin holds only 11 galaxies. An earlier run, before a double-counting bug in the trees was fixed, looked better (within 10% at 23 to 26); that was partly luck |
 | Reionisation | half done at z = 6.3, complete near 5.4; optical depth 0.045 (Planck 0.054 ± 0.007, so 1.3σ low) |
 | 21 cm | −41 mK at z = 88; −54 mK at z = 14.5, just shallower than the published range |
 | First star's bubble | 2.8 kpc median (published 2.5 to 5) |

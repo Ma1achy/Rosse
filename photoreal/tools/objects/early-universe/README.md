@@ -20,5 +20,6 @@ for p in 0 1 2 3; do NUMBA_NUM_THREADS=1 EU_WORKERS=1 python lightcone.py out/co
 python scenes.py out/final deep web0 clumpy                # names are listed in scenes.py
 python quick.py out/try dusty                              # small and fast
 for p in 0 1 2 3; do NUMBA_NUM_THREADS=1 python flight.py frames out/fly $p/4 & done; wait
+python flight.py opening out/fly
 python flight.py film out/fly out/flight.mp4
 ```
