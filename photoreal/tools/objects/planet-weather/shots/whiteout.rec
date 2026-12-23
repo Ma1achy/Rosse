@@ -1,0 +1,9 @@
+# the same snow in a gale: falling and lifted snow together
+use=snow.rec
+steady=3.5:0.75:5:14
+rainrate=3.5
+gust=17:115
+lifts=16
+sky=70:700
+shutter=0.004
+sun=24

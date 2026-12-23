@@ -1,0 +1,19 @@
+# rain on a pool, close: every ring is a drop. Clip: world film puddle.rec
+use=rain.rec
+steady=4:0.95:5:20
+rained=14:80:0
+rainrate=4
+gust=2:100
+shutter=0.006
+mist=0
+x=-1249.3
+y=2401.6
+alt=0.62
+az=25
+pitch=-19
+fov=44
+ss=3
+w=1280
+h=720
+fps=24
+path=0:-1249.3:2401.6:2293.869:25:-20:36;4:-1249.2:2401.68:2293.869:25.5:-20:36

@@ -1,0 +1,21 @@
+# morning star behind the viewer, the squall line leaving over the mountains: a bow where its light meets the rain
+use=squall.rec
+pages=$W/bow
+fx=47000
+fy=23000
+gx=47000
+gy=23000
+hx=47000
+hy=23000
+sun=12
+saz=120
+x=48000
+y=24000
+alt=60
+az=318
+pitch=12
+fov=80
+sky=40:900:44:25,300:700
+shade=30:512:44:25,150:256
+ax=46000
+ay=25000

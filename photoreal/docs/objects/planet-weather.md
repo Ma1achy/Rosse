@@ -96,3 +96,57 @@ The film also mirrors: Fresnel's law at the liquid's own index, blurred by the r
 - **Mist** off warm wet ground, in torn sheets under 100 m. Amount set by hand.
 - **Lightning.** Forked channel, and light led through the cloud by a decay law (APPROXIMATE, not checked).
 - **Near drops.** A lattice of cells falls with each size of drop. A drop's strength is its width over the path it draws while the shutter is open, so at 1/125 s rain is faint, as in real photographs. Lens blur included. Flakes swing.
+
+## 8. Exact and approximate
+
+| Part | State |
+|---|---|
+| Fall speed, sizes, extinction | standard laws, tested; other worlds' size spectra scaled by the largest drop (OURS) |
+| Bow and second bow | exact ray optics for round drops, Airy's waves joined on between 4 and 9 degrees; flat drops, polarised light and twinned bows left out |
+| Past of the rain | exact for weather that drifts unchanged |
+| Hollows, spilling, joining | exact for even run-off; water does not flow over time, it arrives at once |
+| Wet darkening | closed forms of two real effects, one constant FITTED |
+| Rings | exact small waves; one depth for all pools; no echo from the banks |
+| Rain in the march | one turn of light plus an even share for the rest |
+| Mist, lifted snow | even light from all sides; amounts OURS |
+| Dust wall | shape by rule, light by the cloud law with absorbing grains |
+| Splash | ballistic drops from a crown, numbers OURS |
+| Streams, mud, dew, ice glaze, hail, drips from trees | **not built** (section 11) |
+
+## 9. What we must build
+
+Paths under `photoreal/src/`. S is `shaders/photometric/`. Nothing was timed on a graphics card. A 3024 x 1890 frame has 5.7 M pixels.
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|---|
+| Weather map | cloud pages with rain (`planet-clouds`) | one more target: rain, snow line, film, pores, run-off | cloud page, wind | 512^2 x 8 B = 2 MB, two nested: 4 MB | 0.26 M texels x 3 filters x about 6 operations, one row after another; once per weather minute | under 100 km | cloud pages | one filter / three |
+| Rain in the air | light froxels `S/dust-volume-march.wgsl:71-117` | rain, mist and dust added to the same grid | weather map | none new | 0.66 M cells x 1 read and about 25 operations | everywhere below cloud | map | - |
+| Bow | none | one row table, read once a pixel in rain | liquid | 1024 x 1 x 8 B = 8 kB | 1 read, 4 operations | rain in star light | froxels | same |
+| Wet ground | hard surface of `planet-surfaces.md` | wet reflectance, film mirror, glint | map, material | none | 1 map read, 1 blurred sky read, about 90 operations a pixel | under 50 km | sky dome | no film beyond 200 m / all |
+| Pool levels | none | worker builds the tree of hollows for the four finest pages; upload of levels | height pages | 4 x 1024^2 x 2 B = 8 MB | sort and one pass a page on the CPU; then only when run-off changes by a millimetre | under 100 m; beyond, share of area | pages | two pages / four |
+| Rings | none | compute pass on one tile | time, rate | 256^2 x 4 B with mips = 0.35 MB, plus ring table 160 x 64 x 6 x 2 B = 0.12 MB | about 400 drops x 1500 texels = 0.6 M writes a frame at 10 mm/h; the loudest 200 in a cloudburst | under 15 m | - | 32 stored frames, 2.8 MB, no pass / live |
+| Pool mirror | none | march of the mirror ray over height pages | pages | none | pools cover some 5 % of a wet view: 0.3 M pixels x 12 steps x 1 read | under 60 m | pages | sky only / march |
+| Streaks | sprite pass of the stars | cells round the camera, drawn as instanced quads | time, wind, rate | none (hash in the vertex stage) | counted by `cargo run` from drop sizes, below | under 20 m | sky table by direction, 48 x 24 | three scrolling layers at half rate, 3 reads a pixel |
+| Splashes | same | the same pass with other paths | time | none | up to 8000 points | under 8 m | pools | none |
+| Snow cover | none | thickness and share in the page bake | map | 1 byte a texel | page bake: two blurs | under 5 km | pages | colour only / height |
+| Dust wall | cloud primitive | density rule of `Dust::at` | seed, bearing | the 128^3 billow block of `planet-clouds` instead of cell noise | 4 to 5 block reads a sample, in froxels near and march far | storms | froxels | - |
+| Point and phase curve | - | nothing: weather is under a pixel | - | - | - | - | - | - |
+
+**One frame in heavy rain at 3024 x 1890**, half of it ground, by count:
+
+| Item | Texture reads | Operations |
+|---|---|---|
+| Froxels, rain and mist | 0.7 M | 17 M |
+| Bow, one read a pixel | 5.7 M | 23 M |
+| Wet ground, 2.9 M pixels | 5.7 M | 260 M |
+| Pools: level, rings (3 reads), mirror | 0.3 M x 17 = 5 M | 60 M |
+| Ring tile | - | 0.6 M blended texels |
+| Streaks in 50 mm/h: 300 stronger than 4 % at 1/125 s, 39,000 stronger than 6 % at 1/500 s | 0.04 M | 0.04 to 1.0 M blended pixels |
+| Splashes | - | 0.1 M blended pixels |
+| **Sum** | **about 17 M** | **about 360 M** |
+
+That is 3 reads and 63 operations a pixel. We believe it can fit 1.5 ms on an M3, but **this is a count, not a timing**; blending and bandwidth decide it. **Cheap version:** no pool mirror ray, stored rings, three rain layers at half rate, film only within 200 m: about 11 M reads. New memory about 15 MB, cheap version 8 MB. All within WebGPU's default limits: 8- and 16-bit formats, no atomics, no subgroup features.
+
+The CPU reference draws far more: every drop within 22 m, several hundred thousand. Most are under a tenth of a pixel wide; the march already holds their light.
+
+**Build order.** 1 weather map and its filters. 2 wet reflectance and film. 3 rain and bow in the froxels. 4 pool levels and rings. 5 streaks and splashes. 6 snow cover. 7 dust wall. 8 what section 11 lists.
