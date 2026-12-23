@@ -7,9 +7,9 @@ use crate::{m::*, noise::*};
 pub struct Strata { pub unit: Vec<Unit>, pub bed: Vec<Bed>, pub dip: f32, pub seed: u32 }
 impl Strata {
     /// Limestone or dolomite with marl: cliff-makers, bedded steps and soft benches in uneven turn.
-    pub fn carbonate(seed: u32, dip: f32, lo: f32, hi: f32) -> Strata {
+    pub fn carbonate(seed: u32, dip: f32, lo: f32, hi: f32, big: f32) -> Strata {
         let (mut unit, mut bed) = (vec![], vec![]); let mut z = lo; let mut last = 9; let mut i = 0; while z < hi { let h = hash(i, 71, 0, seed); let r = bit(h, 1); let kind = if last == 2 { if r < 0.55 { 0 } else { 1 } } else if last == 0 { if r < 0.45 { 2 } else { 1 } } else if r < 0.42 { 0 } else if r < 0.7 { 2 } else { 1 };
-            let q = (0.55 * bell(h, 2)).exp(); let (thick, slope, b, vary, hard) = match kind { 0 => (62.0 * q, 1.52, 4.6, 0.75, 1.0), 1 => (24.0 * q, 1.12, 0.9, 0.7, 0.6), _ => (13.0 * q, 0.70, 0.22, 0.6, 0.15) };
+            let q = (0.65 * bell(h, 2)).exp(); let (thick, slope, b, vary, hard) = match kind { 0 => (62.0 * q * big, 1.52, 4.6 * big, 0.8, 1.0), 1 => (24.0 * q * big, 1.12, 0.9 * big, 0.7, 0.6), _ => (13.0 * q * big, 0.70, 0.22 * big, 0.6, 0.15) };
             unit.push(Unit { z, thick, slope: slope + 0.05 * bell(h, 3), bed: b, vary, hard, kind }); let u = unit.len() as u32 - 1; let mut y = z; let mut k = 0; while y < z + thick { let g = hash(i, k, 5, seed); let t = (b * (vary * bell(g, 1)).exp()).min(z + thick - y).max(0.02); bed.push(Bed { z: y, thick: t, unit: u, id: g }); y += t; k += 1; }
             z += thick; last = kind; i += 1; }
         Strata { unit, bed, dip, seed }
@@ -22,7 +22,7 @@ impl Strata {
 impl Strata {
     /// Form of the rock face at s along and z up, detail down to `fp` metres. The mean over blocks is near zero, so far and near agree.
     pub fn face(&self, s: f32, z: f32, fp: f32) -> Face {
-        let sd = self.seed; let y = z + self.dip * s + 3.0 * gn(V(s / 260.0, z / 500.0, 1.5), sd + 1) + 0.25 * gn(V(s / 9.0, z / 14.0, 0.5), sd + 2); let b = self.find(y); let u = &self.unit[b.unit as usize]; let up = (y - b.z) / b.thick; let h = b.id; let mut f = Face { bed: h, kind: u.kind, hard: u.hard, up, ..Face::default() };
+        let sd = self.seed; let y = z + self.dip * s + 3.0 * gn(V(s / 260.0, z / 500.0, 1.5), sd + 1) + 0.25 * gn(V(s / 9.0, z / 14.0, 0.5), sd + 2); let b = self.find(y); let b = if bit(b.id, 31) < 0.22 && gn(V(s / (30.0 * b.thick.max(0.5)), bit(b.id, 32) * 60.0, 0.5), sd + 41) > 0.05 { self.find((b.z - 0.01).max(self.bed[0].z)) } else { b }; let u = &self.unit[b.unit as usize]; let up = ((y - b.z) / b.thick).min(1.0); let h = b.id; let mut f = Face { bed: h, kind: u.kind, hard: u.hard, up, ..Face::default() };
         // scars: where rock has fallen lately, blocks are missing together
         let scar = fbm(V(s / 38.0, z / 26.0, 4.5), 0.55, 0.1, sd + 3); let wear = fbm(V(s / 14.0, z / 6.0, 9.5), 0.6, 0.15, sd + 4);
         // master joints cut many beds; two sets that lean apart

@@ -1,6 +1,6 @@
 // Eight-wide boxes in a tree, built by binned surface area; used three times over: ground instances, parts of a plant, triangles.
 use crate::m::*;
-#[derive(Clone, Copy)] pub struct Box3 { pub a: V, pub b: V }
+#[derive(Clone, Copy, Debug)] pub struct Box3 { pub a: V, pub b: V }
 impl Box3 { pub const NONE: Box3 = Box3 { a: V(1e30, 1e30, 1e30), b: V(-1e30, -1e30, -1e30) };
     #[inline(always)] pub fn add(&mut self, o: &Box3) { self.a = self.a.min(o.a); self.b = self.b.max(o.b); }
     #[inline(always)] pub fn pt(&mut self, p: V) { self.a = self.a.min(p); self.b = self.b.max(p); }

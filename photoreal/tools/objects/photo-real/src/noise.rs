@@ -16,7 +16,7 @@ pub fn gn(p: V, s: u32) -> f32 {
 /// Sum of noise from size 1 down to size `fp` (the footprint), each half as wide and `h` as strong. Self-affine with Hurst exponent -log2(h).
 pub fn fbm(mut p: V, h: f32, fp: f32, s: u32) -> f32 { let (mut a, mut l, mut o) = (1.0f32, 1.0f32, 0.0f32); for k in 0..14 { if l < 2.0 * fp { break; } let w = sat(l / (2.0 * fp) - 1.0).min(1.0); o += a * w * gn(p, s + k); a *= h; l *= 0.5; p = turn(p); } o }
 /// Ridged sum: sharp crests, wide hollows. 0..1 about.
-pub fn ridge(mut p: V, h: f32, n: u32, s: u32) -> f32 { let (mut a, mut o, mut t) = (1.0f32, 0.0f32, 0.0f32); let mut w = 1.0; for k in 0..n { let r = 1.0 - gn(p, s + k).abs() * 1.6; let r = r.max(0.0).powi(2); o += a * r * w; t += a; w = sat(r * 1.6); a *= h; p = turn(p); } o / t }
+pub fn ridge(mut p: V, h: f32, n: u32, s: u32) -> f32 { let (mut a, mut o, mut t) = (1.0f32, 0.0f32, 0.0f32); let mut w = 1.0; for k in 0..n { let r = 1.0 - (gn(p, s + k).powi(2) + 0.006).sqrt() * 1.6; let r = r.max(0.0).powi(2); o += a * r * w; t += a; w = sat(r * 1.6); a *= h; p = turn(p); } o / t }
 /// Nearest cell in the plane: distance, distance to the edge between the two nearest, hash, and the way to its middle.
 pub fn cell2(x: f32, y: f32, jit: f32, s: u32) -> (f32, f32, u32, f32, f32) {
     let (i, j) = (x.floor() as i32, y.floor() as i32); let mut b = (9.0f32, 0u32, 0.0f32, 0.0f32); let mut c = [(0.0f32, 0.0f32); 25]; let mut n = 0;
@@ -29,3 +29,5 @@ pub fn facet(p: V, tilt: f32, s: u32) -> f32 {
     let (i, j, k) = (p.0.floor() as i32, p.1.floor() as i32, p.2.floor() as i32); let (mut b, mut o) = (9.0f32, 0.0f32);
     for c in -1..=1 { for q in -1..=1 { for a in -1..=1 { let h = hash(i + a, j + q, k + c, s); let d = V(p.0 - (i + a) as f32 - 0.1 - 0.8 * bit(h, 1), p.1 - (j + q) as f32 - 0.1 - 0.8 * bit(h, 2), p.2 - (k + c) as f32 - 0.1 - 0.8 * bit(h, 3)); let l = d.dot(d); if l < b { b = l; o = (bit(h, 4) - 0.5) + tilt * (d.0 * (bit(h, 5) - 0.5) + d.1 * (bit(h, 6) - 0.5) + d.2 * (bit(h, 7) - 0.5)) * 2.0; } } } } o
 }
+/// Hollows that meet in sharp crests, without jumps: the lowest of many bowls. About 0 in a hollow to 0.6 on a crest. For forms too large to break off in one step.
+pub fn crest2(x: f32, y: f32, s: u32) -> f32 { let (i, j) = (x.floor() as i32, y.floor() as i32); let mut b = 9.0f32; for q in -2..=2 { for a in -2..=2 { let h = hash(i + a, j + q, 3, s); let (dx, dy) = ((i + a) as f32 + bit(h, 1) - x, (j + q) as f32 + bit(h, 2) - y); b = b.min(dx * dx + dy * dy + 0.45 * bit(h, 3)); } } (b - 0.2).max(0.0).min(1.2) }

@@ -11,7 +11,8 @@ LUM = np.array([.2126, .7152, .0722], np.float32)
 def load(path):
     b = np.fromfile(path, np.uint8)
     w, h = np.frombuffer(b[:8].tobytes(), np.uint32)
-    return np.frombuffer(b[8:].tobytes(), np.float32).reshape(h, w, 3).copy()
+    f = np.frombuffer(b[8:].tobytes(), np.float32); n = int(h) * int(w) * 3
+    load.light = f[n:n + 3].copy() if len(f) >= n + 3 else None; return f[:n].reshape(h, w, 3).copy()
 
 
 def blur(a, s):
@@ -42,12 +43,12 @@ def curve(x):
     return np.clip(t * (1 + t / w ** 2) / (k + t) * (k + .18) / (1 + .18 / w ** 2), 0, 1)
 
 
-def develop(x, stops=0., white=.75, lens=28., noise=.0035, seed=1):
+def develop(x, stops=0., white=.75, lens=28., noise=.0035, seed=1, light=None):
     x = np.nan_to_num(np.maximum(x, 0)); x = falloff(glare(x), lens)
     l = x @ LUM; key = np.exp(np.mean(np.log(l + 1e-6)))
     # the meter: middle of the frame's light to a middle grey, but the brightest part keeps its texture
-    e = min(.21 / key, .95 / np.percentile(l, 98.5)) * 2 ** stops; x = x * e
-    m = np.percentile(l, 60); near = (l > m) & (l < np.percentile(l, 97)); t = x[near].mean(0); t /= t @ LUM; x = x / (1 + white * (t - 1))
+    e = min(.21 / key, .95 / np.percentile(l, 98.5)) * 2. ** stops; x = x * e
+    t = light if light is not None else np.ones(3, np.float32); t = t / (t @ LUM); x = x / (1 + white * (t - 1))
     r = np.random.default_rng(seed); g = r.normal(size=x.shape).astype(np.float32); x = np.maximum(x + g * np.sqrt(noise ** 2 * .1 + noise * .02 * x), 0)
     # the shoulder works on brightness first, then pulls strong lights toward white, so colour does not break
     y = curve(x); l = (x @ LUM)[..., None]; k = curve(l) / np.maximum(l, 1e-6); y = .55 * y + .45 * np.clip(x * k, 0, 1)
@@ -58,5 +59,5 @@ def srgb(y): return np.where(y <= .0031308, 12.92 * y, 1.055 * np.maximum(y, 1e-
 
 
 if __name__ == '__main__':
-    a = sys.argv; y = develop(load(a[1]), float(a[3]) if len(a) > 3 else 0., float(a[4]) if len(a) > 4 else .75)
+    a = sys.argv; x = load(a[1]); y = develop(x, float(a[3]) if len(a) > 3 else 0., float(a[4]) if len(a) > 4 else .75, light=load.light)
     Image.fromarray((np.clip(srgb(y), 0, 1) * 255 + .5).astype(np.uint8)).save(a[2])

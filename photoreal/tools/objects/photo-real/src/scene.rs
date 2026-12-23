@@ -7,7 +7,7 @@ pub struct Inst { pub mesh: u32, inv: M, pub tint: V }
 #[derive(Default)] pub struct Build { pub mesh: Vec<Mesh>, pub put: Vec<(u32, M, V)> }
 pub struct Scene { pub mesh: Vec<Mesh>, pub inst: Vec<Inst>, b: Bvh }
 #[derive(Clone, Copy)] pub struct Hit { pub t: f32, pub inst: u32, pub tri: u32, pub u: f32, pub v: f32 }
-pub struct Surf { pub p: V, pub n: V, pub ng: V, pub col: V, pub w: f32, pub kind: Kind, pub back: bool }
+pub struct Surf { /** place in the piece's own frame, and how large it was made; 0 for the land */ pub own: V, pub big: f32, pub p: V, pub n: V, pub ng: V, pub col: V, pub w: f32, pub kind: Kind, pub back: bool }
 pub const ONE: M = M([1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]);
 #[inline] pub fn code(c: V, w: f32) -> [u8; 4] { let q = |x: f32| (sat(x).sqrt() * 255.0 + 0.5) as u8; [q(c.0), q(c.1), q(c.2), (sat(w) * 255.0 + 0.5) as u8] }
 fn normals(pos: &[V], idx: &[[u32; 3]]) -> Vec<V> { let mut n = vec![V::default(); pos.len()]; for t in idx { let (a, b, c) = (pos[t[0] as usize], pos[t[1] as usize], pos[t[2] as usize]); let g = (b - a).cross(c - a); for &k in t { n[k as usize] += g; } } n.into_iter().map(|v| v.unit()).collect() }
@@ -26,7 +26,7 @@ impl Build {
             if flip { for t in r.idx.iter_mut() { t.swap(1, 2); } } if r.idx.is_empty() { None } else { Some(Mesh::new(r)) } });
         for m in made.into_iter().flatten() { self.mesh.push(m); self.put.push((self.mesh.len() as u32 - 1, ONE, V::all(1.0))); }
     }
-    pub fn done(self) -> Scene { let bx: Vec<Box3> = self.put.iter().map(|(k, m, _)| { let h = self.mesh[*k as usize].b.all; if m.0 == ONE.0 { return h; } let mut o = Box3::NONE; for k in 0..8 { o.pt(m.pt(V(if k & 1 > 0 { h.a.0 } else { h.b.0 }, if k & 2 > 0 { h.a.1 } else { h.b.1 }, if k & 4 > 0 { h.a.2 } else { h.b.2 }))); } o }).collect(); let b = Bvh::new(&bx, 1); Scene { mesh: self.mesh, inst: self.put.into_iter().map(|(mesh, m, tint)| Inst { mesh, inv: m.inv(), tint }).collect(), b } }
+    pub fn done(self) -> Scene { let bx: Vec<Box3> = self.put.iter().map(|(k, m, _)| { let h = self.mesh[*k as usize].b.all; if m.0 == ONE.0 { return h; } let mut o = Box3::NONE; for k in 0..8 { o.pt(m.pt(V(if k & 1 > 0 { h.a.0 } else { h.b.0 }, if k & 2 > 0 { h.a.1 } else { h.b.1 }, if k & 4 > 0 { h.a.2 } else { h.b.2 }))); } o }).collect(); if std::env::var("BOXES").is_ok() { let bad = self.put.iter().filter(|p| p.1.0.iter().any(|v| !v.is_finite())).count(); eprintln!("bad matrices {bad}"); let mut lo = std::collections::BTreeMap::new(); for (q, p) in bx.iter().zip(&self.put) { let k = self.mesh[p.0 as usize].idx.len(); let e = lo.entry(k).or_insert((0usize, 1e9f32, -1e9f32)); e.0 += 1; e.1 = e.1.min(q.a.2); e.2 = e.2.max(q.b.2); } for (k, v) in lo { eprintln!("faces {k}: {v:?}"); } } let b = Bvh::new(&bx, 1); Scene { mesh: self.mesh, inst: self.put.into_iter().map(|(mesh, m, tint)| Inst { mesh, inv: m.inv(), tint }).collect(), b } }
 }
 impl Scene {
     pub fn tris(&self) -> (u64, u64) { (self.mesh.iter().map(|m| m.idx.len() as u64).sum(), self.inst.iter().map(|i| self.mesh[i.mesh as usize].idx.len() as u64).sum()) }
@@ -41,6 +41,6 @@ impl Scene {
         let i = &self.inst[h.inst as usize]; let m = &self.mesh[i.mesh as usize]; let t = m.idx[h.tri as usize]; let w = [1.0 - h.u - h.v, h.u, h.v]; let (mut n, mut c) = (V::default(), [0f32; 4]); for k in 0..3 { let q = t[k] as usize; n += m.nrm[q] * w[k]; for z in 0..3 { let x = m.col[q][z] as f32 * (1.0 / 255.0); c[z] += x * x * w[k]; } c[3] += m.col[q][3] as f32 * (w[k] / 255.0); }
         let a = m.pos[t[0] as usize]; let g = (m.pos[t[1] as usize] - a).cross(m.pos[t[2] as usize] - a); let mut ng = i.inv.tdir(g).unit(); let mut n = i.inv.tdir(n).unit(); let back = ng.dot(d) > 0.0; if back { ng = -ng; } if n.dot(ng) < 0.0 { n = -n; }
         // a face seen edge on may have a corner normal that points away: lean it back
-        let c1 = -n.dot(d); if c1 < 0.02 { n = (n - d * (0.02 - c1)).unit(); } Surf { p: o + d * h.t, n, ng, col: V(c[0], c[1], c[2]) * i.tint, w: c[3], kind: m.kind, back }
+        let c1 = -n.dot(d); if c1 < 0.02 { n = (n - d * (0.02 - c1)).unit(); } let (own, big) = if i.inv.0 == ONE.0 { (V::default(), 0.0) } else { (i.inv.pt(o + d * h.t), 1.0 / V(i.inv.0[0], i.inv.0[4], i.inv.0[8]).len()) }; Surf { own, big, p: o + d * h.t, n, ng, col: V(c[0], c[1], c[2]) * i.tint, w: c[3], kind: m.kind, back }
     }
 }

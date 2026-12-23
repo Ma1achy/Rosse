@@ -3,7 +3,7 @@
 use crate::m::*;
 pub const R0: f32 = 6.36e6; const TOP: f32 = 1.0e5;
 const RAY: V = V(5.802e-6, 13.558e-6, 33.1e-6); const OZ: V = V(0.650e-6, 1.881e-6, 0.085e-6);
-#[derive(Clone)] pub struct Air { pub alt: f32, pub sun: V, pub star: V, /** haze scattering at sea level, 1/m */ pub mie: V, pub mie_abs: f32, pub hm: f32, pub g: f32, tr: Vec<V>, ms: Vec<V>, sky: Vec<V>, pub width: f32, pub even: V, /** share of the direct sun, 1 clear */ pub clear: f32 }
+#[derive(Clone)] pub struct Air { pub alt: f32, pub sun: V, pub star: V, /** haze scattering at sea level, 1/m */ pub mie: V, pub mie_abs: f32, pub hm: f32, pub g: f32, tr: Vec<V>, ms: Vec<V>, sky: Vec<V>, pub width: f32, pub even: V, /** share of the direct sun, 1 clear */ pub clear: f32, /** share of the sky's light that reaches the air near the eye: 1 in the open, less under trees */ pub shade: f32 }
 const TW: usize = 128; const TH: usize = 48; const MW: usize = 32; const MH: usize = 16; const SW: usize = 512; const SH: usize = 256;
 fn out(h: f32, mu: f32) -> f32 { let r = R0 + h; let b = r * mu; let c = r * r - (R0 + TOP) * (R0 + TOP); -b + (b * b - c).max(0.0).sqrt() }
 fn ground(h: f32, mu: f32) -> Option<f32> { let r = R0 + h; let b = r * mu; let c = r * r - R0 * R0; let q = b * b - c; if mu < 0.0 && q > 0.0 { Some(-b - q.sqrt()) } else { None } }
@@ -11,7 +11,7 @@ fn at(h: f32, mu: f32, t: f32) -> f32 { let r = R0 + h; (r * r + t * t + 2.0 * r
 impl Air {
     pub fn new(alt: f32, sun: V, star: V, haze: f32, hm: f32) -> Air {
         // haze: extinction at 550 nm at the eye's height, falls as wavelength^-1.3
-        let sea = haze * (alt / hm).exp(); let mie = V(0.80, 1.0, 1.30) * (sea * 0.92); let mut a = Air { alt, sun, star, mie, mie_abs: sea * 0.08, hm, g: 0.76, tr: vec![], ms: vec![], sky: vec![], width: 0.00465, even: V::default(), clear: 1.0 };
+        let sea = haze * (alt / hm).exp(); let mie = V(0.80, 1.0, 1.30) * (sea * 0.92); let mut a = Air { alt, sun, star, mie, mie_abs: sea * 0.08, hm, g: 0.76, tr: vec![], ms: vec![], sky: vec![], width: 0.00465, even: V::default(), clear: 1.0, shade: 1.0 };
         a.tr = (0..TW * TH).map(|q| { let (i, j) = (q % TW, q / TW); let h = (j as f32 / (TH - 1) as f32).powi(2) * TOP * 0.8; let x = i as f32 / (TW - 1) as f32 * 2.0 - 1.0; let mu = x * x * x.signum(); if mu < -0.2 { return V::default(); } let l = out(h, mu); let n = 200; let mut s = V::default(); for k in 0..n { let t = ((k as f32 + 0.5) / n as f32).powi(2) * l; let dt = 2.0 * (k as f32 + 0.5) / (n * n) as f32 * l; let y = at(h, mu, t); if y < -3000.0 { return V::default(); } s += a.ext(y.max(0.0)) * dt; } (-s).exp() }).collect();
         a.ms = (0..MW * MH).map(|q| { let (i, j) = (q % MW, q / MW); let mus = i as f32 / (MW - 1) as f32 * 1.4 - 0.4; let h = (j as f32 / (MH - 1) as f32).powi(2) * 6.0e4; a.later(h, mus) }).collect();
         a.sky = { let b = &a; let rows: Vec<Vec<V>> = std::thread::scope(|s| { let hs: Vec<_> = (0..4).map(|w| s.spawn(move || (0..SH).filter(|j| j % 4 == w).map(|j| (j, (0..SW).map(|i| b.look(dir_of(i as f32 + 0.5, j as f32 + 0.5))).collect::<Vec<_>>())).collect::<Vec<_>>())).collect(); let mut r = vec![vec![]; SH]; for h in hs { for (j, v) in h.join().unwrap() { r[j] = v; } } r }); rows.concat() };
@@ -35,7 +35,7 @@ impl Air {
         if hit.is_some() { o += t * (self.star * self.pass(0.0, self.sun.2) * (self.sun.2.max(0.0) * 0.12 / 3.14159)); } o
     }
     /// Light sent toward the eye by a metre of air at height y, and what that metre takes away. `lit`: share of the sun seen there.
-    #[inline] fn glow(&self, y: f32, x: f32, d: V, pr: f32, pm: f32, lit: f32) -> (V, V) { let r = RAY * (-y / 8000.0).exp(); let m = self.mie * (-y / self.hm).exp(); let e = self.ext(y); let mu = ((R0 + self.alt) * self.sun.2 + x * d.dot(self.sun)) / (R0 + y); (self.star * ((r * pr + m * pm) * self.pass(y, mu) * (lit * self.clear) + (r + m) * self.even_at(y, mu)), e) }
+    #[inline] fn glow(&self, y: f32, x: f32, d: V, pr: f32, pm: f32, lit: f32) -> (V, V) { let r = RAY * (-y / 8000.0).exp(); let m = self.mie * (-y / self.hm).exp(); let e = self.ext(y); let mu = ((R0 + self.alt) * self.sun.2 + x * d.dot(self.sun)) / (R0 + y); (self.star * ((r * pr + m * pm) * self.pass(y, mu) * (lit * self.clear) + (r + m) * self.even_at(y, mu) * if lit >= 0.0 && x < 200.0 { self.shade } else { 1.0 }), e) }
     pub fn sky(&self, d: V) -> V { let u = (d.1.atan2(d.0) / 6.2831853 + 1.0).fract() * SW as f32 - 0.5; let v = ((d.2.abs().min(1.0).asin() / 1.5707964).sqrt() * d.2.signum() * 0.5 + 0.5) * SH as f32 - 0.5; let j = v.floor().max(0.0).min(SH as f32 - 2.0); let q = sat(v - j); let i = u.floor(); let p = u - i; let g = |a: i32, b: usize| self.sky[b * SW + a.rem_euclid(SW as i32) as usize]; let (i, j) = (i as i32, j as usize); mix(mix(g(i, j), g(i + 1, j), p), mix(g(i, j + 1), g(i + 1, j + 1), p), q) }
     /// Sunlight on a face square to the sun at height z above the eye's datum.
     pub fn beam(&self, z: f32) -> V { self.star * self.pass(self.alt + z, self.sun.2) * self.clear }
