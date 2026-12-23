@@ -1,6 +1,6 @@
 """Rings of ice, second pass: whole pictures. python3 swarmviews.py OUTDIR WIDTH name [name ...]  (names: keys of V)
 Planet, sky and far sheet come from scene.py; single pieces, their motion and light from swarm/. One exposure per picture, no other touching up."""
-import sys, os, time, numpy as np, swarm as W, scene as S, ringmodel as RM, develop as DV
+import sys, os, time, numpy as np, nearby, swarm as W, scene as S, ringmodel as RM, develop as DV      # nearby: clears stale Numba files
 from globe import xyz, screen
 from scene import sun_at, View, norm
 _S = screen(np.eye(3)[None])[0]; _SI = np.linalg.inv(_S); rgb = lambda X: np.asarray(X) @ _S; toxyz = lambda c: np.asarray(c) @ _SI
@@ -46,6 +46,8 @@ V = {  # the first pass's views, same places and cameras
  'h10km': N_('A', 1e4, 150, -52, 2.2, lon=150., fade=(.12, .4)), 'h1km': N_('A', 1e3, 150, -42, 2.1, lon=150., fade=(.12, .4)), 'h100m': N_('A', 100, 158, -24, 1.9, lon=150.), 'h100m-b': N_('B', 100, 158, -24, 1.6, lon=150.), 'h10m': N_('A', 13, 165, -9, 1.5, lon=150.), 'h10m-b': N_('B', 14, 165, -9, 1.35, lon=150.),
  'sun-behind': N_('B', 10, 205, -9, 1.2), 'sun-side': N_('A', 7, 118, -4, 1.9, roll=5, drift=(140., -75.)), 'sun-ahead': N_('A', 6, 30, 4, 1.35, star=True, fov=66, scatter=.0022, drift=(140., -75.)),
  'planet-from-among': N_('A', 5, 172, 6, 1.4, fov=72, drift=(140., -75.)), 'c-ring': N_('C', 5, 160, -7, 1.8), 'division': N_('CD', 6, 130, -10, 7.), 'a-unlit': N_('A', -11, 140, 8, 6., drift=(140., -75.)), 'close-frost': N_('B', 9.5, 130, -30, 1.6, fov=40), 'c-wide': N_('C', 60, 165, -20, 1.8),
+ 'sun-ahead-dark': N_('A', 6, -92, 5, 1.5, star=True, fov=66, scatter=.0022, lon=170., drift=(140., -75.)), 'in-shadow': N_('B', 9, 178, 1, 30., lon=250., sun=(10, 74), fov=72, scatter=.004),
+ 'c-wide-along': N_('C', 60, 90, -14, 1.8), 'a-wide-along': N_('A', 60, 90, -10, 1.6), 'a-wide-across': N_('A', 60, 0, -10, 1.9), 'b-wide-along': N_('B', 60, 90, -10, 1.4),
  'young-among': N_('young', 9, 150, -8, 1.1, sun=(27, 74), sys='young'),
 }
 def near(name, out, w, tag='', ss=None, **o):

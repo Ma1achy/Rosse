@@ -14,12 +14,15 @@ EDGE_B = 117500.                                                       # where r
 @njit(cache=True, fastmath=True)
 def wrap(a): return (a + np.pi) % (2 * np.pi) - np.pi
 @njit(cache=True, fastmath=True)
-def propeller(x, y, h):
-    """Log-depth and height round a buried moonlet. x outward, y along the orbit: the inner arm runs ahead, the outer one trails."""
-    s = 1. if x > 0 else -1.; X = abs(x); q = 0.; z = 0.
-    if y * s < 2 * h:                                                 # its own arm
-        Y = abs(y); d = np.exp(-Y / (240 * h)); c = 1.9 * h; q -= 2.6 * d * np.exp(-((X - c) / (.95 * h * (.35 + .65 * min(Y / (6 * h), 1.))))**2); q += .9 * np.exp(-Y / (420 * h)) * np.exp(-((X - 3.9 * h) / (.8 * h))**2) + .55 * np.exp(-Y / (160 * h)) * np.exp(-((X - .35 * h) / (.5 * h))**2)
-    b = np.exp(-(x * x + (y / 2.2)**2) / (h * h)); return q + 1.3 * b, .7 * h * np.exp(-(x * x + (y / 6)**2) / (1.3 * h)**2)
+def propeller(x, y, h, k=0):
+    """Log-depth and height round a buried moonlet. x outward, y along the orbit: the inner arm runs ahead, the outer one trails. k: seed; no two are alike:
+    the arms differ in length, depth and reach, the body is off centre between them (Seiler and others 2018 model such uneven ones), and the passing moonlet leaves ripples 3 pi x distance long."""
+    s = 1. if x > 0 else -1.; X = abs(x); q = 0.; m = 21 if s > 0 else 41; u, v, w = _h(k, m, 811), _h(k, m, 812), _h(k, m, 813)
+    e = min(max((2.6 * h - y * s) / (4.5 * h), 0.), 1.); e = e * e * (3 - 2 * e)      # an arm begins softly beside the body
+    if e > 0:
+        Y = max(-y * s, 0.) + .5 * h; n = 1 + .16 * vn2(Y / (9 * h), .5, 821 + k, 0) + .10 * vn2(Y / (2.6 * h), .5, 822 + k, 0); c = (1.7 + .5 * u) * h * n; W = (.70 + .45 * v) * h * (.45 + .55 * min(Y / (8 * h), 1.)) * n; L = (130 + 190 * w) * h; q -= e * (2.1 + 1.0 * u) * np.exp(-Y / L) * np.exp(-((X - c) / W)**2)
+        q += e * (.75 + .4 * v) * np.exp(-Y / (1.7 * L)) * np.exp(-((X - 3.7 * h * n) / (.75 * h))**2) + e * .5 * np.exp(-Y / (.6 * L)) * np.exp(-((X - .35 * h) / (.5 * h))**2); D = max(X, 1.6 * h); q += e * .55 * np.exp(-Y / (60 * h)) * np.sin(2 * Y / (3 * D) * 2.2 + 6 * u) * np.exp(-((X - 4.2 * h) / (2.2 * h))**2)
+    f = 1 + .5 * vn2(x / h * 1.3, y / h * .8, 823 + k); b = np.exp(-(x * x + (y / (1.8 + 1.4 * u))**2) / (h * h) * f); return q + 1.3 * b, .7 * h * np.exp(-(x * x + (y / 6)**2) / (1.3 * h)**2)
 @njit(cache=True, fastmath=True)
 def form(r, phi, w, t):
     r1 = r; q = 0.; z = 0.; dust = 0.
@@ -42,16 +45,16 @@ def form(r, phi, w, t):
             if abs(x) > 9 * h or w > 6 * h: continue
             y = wrap(phi - PROP[m, 1]) * PROP[m, 0]
             if abs(y) > 2200 * h: continue
-            a, b = propeller(x, y, h); q += a * min(1., 1.2 * h / w); z += b
+            a, b = propeller(x, y, h, m); q += a * min(1., 1.2 * h / w); z += b
     if w < .35 and 126750 < r < 132000:                               # belts of small ones: one seat every 3 x 60 km, body 30 to 120 m
         i, j = int(np.floor(r / 3.)), int(np.floor(phi * 129000 / 60.))
         for b in range(-1, 2):
             if _h(i, j + b, 501) > .4: continue
-            h = .03 + .09 * _h(i, j + b, 502)**3; x = r - (i + .25 + .5 * _h(i, j + b, 503)) * 3.; y = (phi * 129000 / 60. - j - b - _h(i, j + b, 504)) * 60.; a, c = propeller(x, y, h); q += a; z += c
+            h = .03 + .09 * _h(i, j + b, 502)**3; x = r - (i + .25 + .5 * _h(i, j + b, 503)) * 3.; y = (phi * 129000 / 60. - j - b - _h(i, j + b, 504)) * 60.; a, c = propeller(x, y, h, (i * 31 + j + b) & 1023); q += a; z += c
     x = EDGE_B - r
     if -400 < x < 1200:                                               # outer edge of the B ring: two broad lobes, and tall heaps along part of it
         k = np.exp(-max(x, 0.) / 500.); r1 += -(38. * np.cos(2 * (phi - .55)) + 9 * vn2(phi * 40, 1.5, 611)) * k; e = EDGE_B - r1; L = phi * EDGE_B; on = min(max(1.5 * vn2(L / 9000., .5, 612) + .75, 0.), 1.)
-        if -4 < e < 60 and w < 40: v = max(vn2(L / 34., .5, 613) * .7 + vn2(L / 11., .5, 614) * .6 + .12, 0.); f = min(max((e + 1.5) / 4., 0.), 1.); f = f * f * (3 - 2 * f); on *= f; z += 3.1 * on * v**1.25 * (1 + .3 * vn2(L / 4., e / 6., 615)) * np.exp(-max(e, 0.) / 9.); q += on * (.9 * v - .1) * np.exp(-max(e, 0.) / 14.)
+        if -4 < e < 60 and w < 40: g_ = vn2(L / 260., .5, 616); v = max(vn2((L + 1.5 * e) / (26. + 14 * g_), .5, 613) * .6 + vn2((L + 2 * e) / 9., .5, 614) * .45 + .35 * vn2((L + 2.5 * e) / 3.1, e / 9., 617) + .20 * vn2((L + 2.5 * e) / 1.3, e / 4., 618) + .10 + .25 * g_, 0.); f = min(max((e + 1.5) / 4., 0.), 1.); f = f * f * (3 - 2 * f); on *= f; z += 3.1 * on * v**1.25 * (1 + .45 * vn2(L / 4., e / 6., 615) + .3 * vn2(L / 1.7, e / 2.2, 619)) * np.exp(-max(e, 0.) / (7. + 5 * g_)); q += on * (.9 * v - .1) * np.exp(-max(e, 0.) / 14.)
     if w < 6 and 122100 < r < 136700:                                 # straw: loose bunches, km wide, drawn out and leaning; strong in the troughs of the great waves
         s = .22
         for m in range(3):
