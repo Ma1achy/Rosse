@@ -2,7 +2,7 @@
 use crate::m::*;
 #[inline(always)] pub fn hash(x: i32, y: i32, z: i32, s: u32) -> u32 { let mut h = (x as u32).wrapping_mul(0x8da6b343) ^ (y as u32).wrapping_mul(0xd8163841) ^ (z as u32).wrapping_mul(0xcb1ab31f) ^ s.wrapping_mul(0x9e3779b1); h = (h ^ (h >> 15)).wrapping_mul(0x2c1b3c6d); h = (h ^ (h >> 12)).wrapping_mul(0x297a2d39); h ^ (h >> 15) }
 /// The k-th free number in 0..1 that belongs to a hash.
-#[inline(always)] pub fn bit(h: u32, k: u32) -> f32 { let q = (h ^ k.wrapping_mul(0x9e3779b9)).wrapping_mul(0x85ebca6b); let q = (q ^ (q >> 13)).wrapping_mul(0xc2b2ae35); ((q ^ (q >> 16)) >> 8) as f32 * (1.0 / 16777216.0) }
+#[inline(always)] pub fn bit(h: u32, k: u32) -> f32 { let q = h.wrapping_add(k.wrapping_mul(0x9e3779b9)); let q = (q ^ (q >> 16)).wrapping_mul(0x85ebca6b); let q = (q ^ (q >> 13)).wrapping_mul(0xc2b2ae35); ((q ^ (q >> 16)) >> 8) as f32 * (1.0 / 16777216.0) }
 #[inline(always)] fn grad(h: u32, x: f32, y: f32, z: f32) -> f32 { let (u, v) = match h & 3 { 0 => (x, y), 1 => (y, z), 2 => (z, x), _ => (x + 0.3 * z, y - 0.3 * z) }; (if h & 4 > 0 { u } else { -u }) + (if h & 8 > 0 { v } else { -v }) }
 #[inline(always)] fn quint(t: f32) -> f32 { t * t * t * (t * (t * 6.0 - 15.0) + 10.0) }
 /// Gradient noise in space, about -1..1, standard deviation about 0.32.
@@ -45,16 +45,17 @@ pub fn waves(x: f32, y: f32, dir: f32, spread: f32, s: u32) -> (f32, f32) {
     let a = im.atan2(re) / 6.2831853; (a - a.floor(), (re * re + im * im).sqrt() / sum.max(1e-6))
 }
 /// Crack net made in order: each new crack starts from an old one and stops square against the next (first drying). Plates are stored as polygons in a square of side `size`.
-pub struct Plates { polys: Vec<Vec<(f32, f32)>>, grid: Vec<Vec<u32>>, n: usize, size: f32, pub width: f32 }
+pub struct Plates { pub polys: Vec<Vec<(f32, f32)>>, grid: Vec<Vec<u32>>, n: usize, pub size: f32, pub width: f32 }
 impl Plates {
     pub fn new(size: f32, width: f32, seed: u64) -> Plates {
         let mut r = Rng::new(seed, 77); let mut todo = vec![vec![(0.0, 0.0), (size, 0.0), (size, size), (0.0, size)]]; let mut done: Vec<Vec<(f32, f32)>> = vec![];
-        while let Some(p) = todo.pop() {
+        let mut cuts = 0;
+        while let Some(p) = if cuts < 260 && !todo.is_empty() { Some(todo.remove(0)) } else { todo.pop() } { cuts += 1;
             let area = { let mut a = 0.0; for k in 0..p.len() { let (b, c) = (p[k], p[(k + 1) % p.len()]); a += b.0 * c.1 - c.0 * b.1; } a.abs() * 0.5 };
             let goal = width * width * (0.35 + 1.5 * r.u() * r.u()); if area < goal.max(1e-9) || p.len() < 3 { done.push(p); continue; }
             // a crack opens across the longest way of the plate, near its middle, square to one side
             let mut e = 0; let mut l = 0.0; for k in 0..p.len() { let (b, c) = (p[k], p[(k + 1) % p.len()]); let q = (b.0 - c.0).hypot(b.1 - c.1); if q > l { l = q; e = k; } }
-            let (b, c) = (p[e], p[(e + 1) % p.len()]); let t = 0.5 + 0.42 * (r.u() - 0.5); let at = (b.0 + (c.0 - b.0) * t, b.1 + (c.1 - b.1) * t); let a = ((c.1 - b.1).atan2(c.0 - b.0)) + 1.5708 + 0.34 * (r.u() - 0.5); let nrm = (-(a.sin()), a.cos());
+            let (b, c) = (p[e], p[(e + 1) % p.len()]); let t = 0.5 + 0.36 * (r.u() - 0.5); let at = (b.0 + (c.0 - b.0) * t, b.1 + (c.1 - b.1) * t); let wild = if cuts < 60 { 1.9 } else { 0.55 }; let a = ((c.1 - b.1).atan2(c.0 - b.0)) + 1.5708 + wild * (r.u() - 0.5); let nrm = (-(a.sin()), a.cos());
             let side = |q: (f32, f32)| (q.0 - at.0) * nrm.0 + (q.1 - at.1) * nrm.1; let (mut u, mut v) = (vec![], vec![]);
             for k in 0..p.len() { let (b, c) = (p[k], p[(k + 1) % p.len()]); let (sb, sc) = (side(b), side(c)); if sb >= 0.0 { u.push(b); } else { v.push(b); } if (sb >= 0.0) != (sc >= 0.0) { let t = sb / (sb - sc); let m = (b.0 + (c.0 - b.0) * t, b.1 + (c.1 - b.1) * t); u.push(m); v.push(m); } }
             if u.len() < 3 || v.len() < 3 { done.push(p); continue; } todo.push(u); todo.push(v);

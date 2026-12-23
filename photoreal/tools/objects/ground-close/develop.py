@@ -13,7 +13,8 @@ def calm(a):
     """Single grains of the sampler: a pixel brighter or darker than all but one of its eight neighbours is brought to them. Shapes two pixels wide are untouched."""
     l = a @ np.array([.2126, .7152, .0722]); p = np.pad(l, 1, mode='edge'); h, w = l.shape; n = np.sort(np.stack([p[1 + y:1 + y + h, 1 + x:1 + x + w] for y in (-1, 0, 1) for x in (-1, 0, 1) if x or y]), 0); return a * (np.clip(l, n[1], n[6]) / np.maximum(l, 1e-9))[..., None]
 def film(img, m, stops=0.0, adapt=0.0):
-    lum = np.array([.2126, .7152, .0722]); sun, sky, s = m[:3], m[3:6], m[6]; card = (sun @ lum * max(s, 0.5) + sky @ lum * np.pi) / np.pi / 1.5; a = np.minimum(img[..., :3], 60 * card).astype(np.float64); a = glare(calm(a)) / card * 2 ** (stops + 0.45)
+    lum = np.array([.2126, .7152, .0722]); sun, sky, s = m[:3], m[3:6], m[6]; card = (sun @ lum * max(s, 0.5) + sky @ lum * np.pi) / np.pi / 1.5; a = np.minimum(img[..., :3], 60 * card).astype(np.float64); a = glare(calm(a)) / card * 2 ** stops   # no extra light: the ground is what the meter's rule was made for
+
     if adapt: t = sun * max(s, 0.5) + sky * np.pi; g = (t / (t @ lum)); a = a / g ** adapt
     y = (a @ lum)[..., None]; q = 1.06 * a * a / (a + 0.012); f = np.where(q < .30, q, .30 + .70 * (1 - np.exp(-(q - .30) / .70))); y2 = f @ lum; f = f + 0.0 * y; v = np.clip(f, 0, 1); v = np.where(v <= .0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - .055)
     d = np.random.default_rng(1).random(v.shape) - .5; return np.clip(v * 255 + d + .5, 0, 255).astype(np.uint8)
