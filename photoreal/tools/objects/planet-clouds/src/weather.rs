@@ -18,6 +18,7 @@ pub struct Model { pub r: Rec, pub nx: usize, pub ny: usize, pub nt: usize, h: V
 #[inline] fn bs(t: f32) -> [f32; 4] { let u = 1.0 - t; [u * u * u / 6.0, (4.0 - 6.0 * t * t + 3.0 * t * t * t) / 6.0, (4.0 - 6.0 * u * u + 3.0 * u * u * u) / 6.0, t * t * t / 6.0] }
 #[derive(Clone, Copy)] struct Tap { x: [usize; 4], y: [usize; 4], wx: [f32; 4], wy: [f32; 4] }
 impl Model {
+    #[cfg(test)] pub fn empty(r: Rec) -> Model { Model { r, nx: 4, ny: 2, nt: 2, h: vec![], now: vec![], sf: [0.0; L], storms: vec![] } }
     pub fn load(dir: &str, r: Rec) -> Model {
         let rd = |p: &str| -> Vec<f32> { std::fs::read(format!("{dir}/{p}")).unwrap().chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect() };
         let mut h = rd("hist.f32"); let now = rd("now.f32"); let nx = now[0] as usize; let ny = nx / 2; let n2 = nx * ny; let nt = h.len() / (6 * L * n2);

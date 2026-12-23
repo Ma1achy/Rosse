@@ -24,5 +24,7 @@ def stars(L, px, seed=4):
     for a, b, q in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)): np.add.at(out, (j + b, i + a), (lux / om * q)[:, None] * c)
     return L[..., :3] + out[:h, :w] * L[..., 3:]
 if __name__ == '__main__':
-    a = sys.argv; g = lambda k, d: float(a[a.index(k) + 1]) if k in a else d; L = load(a[1]); px = g('--px', .03); L3 = stars(L, px) if g('--stars', 1) else L[..., :3]; im = srgb(develop(L3, g('--ev', 0.), px, g('--glare', .035)))
+    a = sys.argv; g = lambda k, d: float(a[a.index(k) + 1]) if k in a else d; L = load(a[1]); L[..., :3] *= g('--gain', 1.)
+    if '--add' in a: Q = load(a[a.index('--add') + 1]); L[..., :3] += Q[..., :3] * g('--addgain', 1.)
+    px = g('--px', .03); L3 = stars(L, px) if g('--stars', 1) else L[..., :3]; im = srgb(develop(L3, g('--ev', 0.), px, g('--glare', .035)))
     r = np.random.default_rng(0); Image.fromarray(np.clip(im * 255 + r.random(im.shape) - .0, 0, 255).astype('u1')).save(a[2])

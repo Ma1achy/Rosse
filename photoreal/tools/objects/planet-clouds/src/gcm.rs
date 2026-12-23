@@ -15,6 +15,13 @@ pub const L: usize = 9;
 pub fn earth() -> Rec { Rec { name: "earth".into(), radius: 6.371e6, omega: 7.292e-5, g: 9.81, p0: 1.0e5, rgas: 287.0, cp: 1004.6, t_eq: 301.5, t_pole: 246.0, t_strat: 200.0, dtheta: 10.0,
     ka: 1.0 / 40.0 / 86400.0, ks: 1.0 / 4.0 / 86400.0, e0: 611.0, t0: 273.16, lat: 2.5e6, rv: 461.5, wet: 1.0, declination: 0.12, locked: 0.0, kf: 1.0 / 86400.0 } }
 
+/// Records of the other worlds that are simulated (values: planet-atmospheres/worlds.py and textbook numbers, PRIOR).
+pub fn record(name: &str) -> Rec { let e = earth(); match name {
+    // thin carbon dioxide, no sea: a trace of water from the ground makes ice cloud
+    "mars" => Rec { name: name.into(), radius: 3.3895e6, omega: 7.088e-5, g: 3.71, p0: 610.0, rgas: 189.0, cp: 770.0, t_eq: 232.0, t_pole: 150.0, t_strat: 140.0, dtheta: 12.0, ka: 1.0 / 3.0 / 86400.0, ks: 1.0 / 86400.0, lat: 2.83e6, wet: 0.5, declination: 0.2, ..e },
+    // hydrogen, one face always to the star; heated and cooled within a day or so near 0.1 bar
+    "hot" => Rec { name: name.into(), radius: 7.9e7, omega: 2.08e-5, g: 21.4, p0: 1.0e5, rgas: 3700.0, cp: 13000.0, t_eq: 1950.0, t_pole: 950.0, t_strat: 600.0, dtheta: 10.0, ka: 8.0e-6, ks: 8.0e-6, wet: 0.0, locked: 1.0, declination: 0.0, kf: 2.0e-6, ..e },
+    _ => e } }
 pub struct Snap { pub u: Vec<f32>, pub v: Vec<f32>, pub w: Vec<f32>, pub t: Vec<f32>, pub q: Vec<f32>, pub s: Vec<f32> }
 pub struct Gcm {
     pub r: Rec, pub nx: usize, pub ny: usize, pub sh: Vec<f32>, pub sf: Vec<f32>, ds: Vec<f32>,
@@ -49,7 +56,7 @@ impl Gcm {
             for i in 0..nx { if sea[j * nx + i] < 0.5 { continue } let mut d = 99.0f32; for s in 1..(40.0 / dl) as usize { if sea[j * nx + (i + s) % nx] < 0.5 { d = s as f32 * dl; break } } dts[j * nx + i] = -6.0 * band * exp(-d / 13.0); } }
         let n = n2 * L; let mut g = Gcm { nx, ny, sh, sf, ds, cosc, cosv, fv, u: vec![0.0; n], v: vec![0.0; n], t: vec![0.0; n], q: vec![0.0; n], ps: vec![0.0; n2], phis, sea, dts, soil, cond: vec![0.0; n], crain: vec![0.0; n2], lrain: vec![0.0; n2], wdot: vec![0.0; n + n2], filt,
             dt: 0.0, time: 0.0, mean: vec![0.0; ny * 8 * L], nmean: 0.0, nstep: 0, tacc: 0.0, ctop: vec![0.0; n2], r };
-        let cs = (g.r.rgas * g.r.t_eq * 1.4).sqrt(); g.dt = 0.55 * g.r.radius * dphi as f32 * cc / cs;
+        let cs = (g.r.rgas * g.r.t_eq * 1.4).sqrt(); g.dt = if g.r.locked > 0.0 { 0.28 } else { 0.55 } * g.r.radius * dphi as f32 * cc / cs;
         let mut s = seed as u64 * 7919 + 17; for j in 0..ny { for i in 0..nx { let c = j * nx + i; let tl = g.tsurf(i, j); g.ps[c] = g.r.p0 * exp(-g.phis[c] / (g.r.rgas * tl.max(100.0)));
             for k in 0..L { s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); let e = ((s >> 40) as f32 / 16777216.0 - 0.5) * 1.5; let p = g.ps[c] * g.sf[k]; let t = g.teq(i, j, p) + e; g.t[k * n2 + c] = t; g.q[k * n2 + c] = 0.5 * g.qsat(t, p) * g.r.wet; } } }
         g
@@ -58,7 +65,7 @@ impl Gcm {
     fn sinlat(&self, j: usize) -> f32 { 0.5 * (self.fv[j] + if j == 0 { -2.0 * self.r.omega } else { self.fv[j - 1] }) / (2.0 * self.r.omega) }
     pub fn tsurf(&self, i: usize, j: usize) -> f32 {
         let r = &self.r; let s = self.sinlat(j); let c = self.cosc[j];
-        if r.locked > 0.0 { let lo = (i as f64 + 0.5) / self.nx as f64 * 2.0 * std::f64::consts::PI; let mu = (-cos(lo) as f32 * c).max(0.0); return r.t_pole + (r.t_eq - r.t_pole) * mu.sqrt() }
+        if r.locked > 0.0 { let lo = (i as f64 + 0.5) / self.nx as f64 * 2.0 * std::f64::consts::PI; let mu = (-cos(lo) as f32 * c).max(0.0); return r.t_pole + (r.t_eq - r.t_pole) * mu.sqrt().sqrt() }
         let x = s - r.declination; r.t_eq - (r.t_eq - r.t_pole) * x * x * (0.6 + 0.4 * x * x) + self.dts[j * self.nx + i]
     }
     #[inline(always)] fn teq(&self, i: usize, j: usize, p: f32) -> f32 {

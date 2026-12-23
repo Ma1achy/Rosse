@@ -11,7 +11,7 @@ def world(name):
     if name == 'mars': return worlds.mars(.35)
     if name == 'venus': w = worlds.venus(); w.particles = w.particles[1:] ; return w
     if name == 'titan': return worlds.titan()
-    if name == 'hot': return worlds.hot_jupiter(False)
+    if name == 'hot': w = worlds.hot_jupiter(False); w.particles = [worlds.Particles('thin haze', .03, lambda z, p: p**.5, (.06, .3, 1.65, 1e-4))]; return w
     if name == 'jupiter': w = worlds.jupiter('mean'); w.particles = [p for p in w.particles if 'haze' in p.name]; return w
 def grain(name):
     """Droplets or crystals: phase functions at .55 um (low deck, high deck), and single-scattering albedo by wavelength."""
