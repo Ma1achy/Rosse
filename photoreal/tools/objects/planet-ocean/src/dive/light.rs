@@ -18,23 +18,20 @@ pub type S = [f32; N];
 #[inline] pub fn exp(x: f32) -> f32 { let y = x.clamp(-80.0, 80.0) * std::f32::consts::LOG2_E; let i = y.floor(); let f = y - i; let p = 1.0 + f * (0.693_147 + f * (0.240_227 + f * (0.055_504 + f * (0.009_618 + f * 0.001_504)))); p * f32::from_bits(((i as i32 + 127) as u32) << 23) }
 /// The eight bands and how they become red, green and blue.
 #[derive(Clone)]
-pub struct Bands { pub name: &'static str, pub lo: f32, pub hi: f32, to: [S; 3], /** exp basis for `lift` */ q: [S; 3] }
+pub struct Bands { pub name: &'static str, pub lo: f32, pub hi: f32, to: [S; 3], /** wavelength over 550 nm, as a logarithm */ ln: S, /** for power laws of wavelength from -9 to 9: blue over red as a logarithm, and brightness */ law: Vec<[f32; 2]> }
 impl Bands {
     pub fn new(name: &str, star: f32) -> Bands {
         let (name, lo, hi) = match name { "nir" => ("nir", 700.0, 900.0), "uv" => ("uv", 300.0, 400.0), _ => ("visible", 400.0, 700.0) }; let mut to = [[0.0; N]; 3];
         if name == "visible" { let w = eye(star); for q in 0..3 { for i in 0..BANDS { let u = ((lambda(i) - lo) / (hi - lo) * N as f32 - 0.5).clamp(0.0, N as f32 - 1.0); let j = (u as usize).min(N - 2); let f = u - j as f32; to[q][j] += w[q][i] * (1.0 - f); to[q][j + 1] += w[q][i] * f; } } }
         else { for q in 0..3 { for i in 0..N { let u = (i as f32 + 0.5) / N as f32; let m = [0.83, 0.5, 0.17][q]; to[q][i] = (1.0 - ((u - m) / 0.33).abs()).max(0.0); } let s: f32 = to[q].iter().sum(); for v in to[q].iter_mut() { *v /= s; } } }
-        // a smooth spectrum through three given values, as a curve in log-log
-        let (x, l) = ([605.0f32.ln(), 545f32.ln(), 460f32.ln()], |i: usize| (lo + (hi - lo) * (i as f32 + 0.5) / N as f32).ln()); let q = [0, 1, 2].map(|a| { let (b, c) = ((a + 1) % 3, (a + 2) % 3); each(|i| { let y = l(i).clamp(442f32.ln(), 640f32.ln()); (y - x[b]) * (y - x[c]) / ((x[a] - x[b]) * (x[a] - x[c])) }) });
-        Bands { name, lo, hi, to, q }
+        let ln = each(|i| ((lo + (hi - lo) * (i as f32 + 0.5) / N as f32).max(400.0) / 550.0).ln()); let mut b = Bands { name, lo, hi, to, ln, law: vec![] }; let v = if name == "visible" { None } else { Some(Bands::new("visible", star)) }; let v = v.as_ref().unwrap_or(&b); let law = (0..73).map(|i| { let p = -9.0 + 0.25 * i as f32; let c = v.rgb(&each(|k| exp(-p * v.ln[k]))); [(c[2].max(1e-4) / c[0].max(1e-4)).ln(), lum(c)] }).collect(); b.law = law; b
     }
     pub fn nm(&self, i: usize) -> f32 { self.lo + (self.hi - self.lo) * (i as f32 + 0.5) / N as f32 }
     /// Mean of a curve over each band.
     pub fn mean(&self, f: impl Fn(f32) -> f32) -> S { let w = (self.hi - self.lo) / N as f32; each(|i| (0..5).map(|k| f(self.lo + w * (i as f32 + (k as f32 + 0.5) / 5.0))).sum::<f32>() / 5.0) }
     #[inline] pub fn rgb(&self, s: &S) -> V3 { let mut c = [0.0; 3]; for q in 0..3 { for i in 0..N { c[q] += self.to[q][i] * s[i]; } } gamut(c) }
-    /// A smooth spectrum with this colour (sky light, whose store is rgb).
-    #[inline] pub fn lift(&self, c: V3) -> S { let d = self.rgb(&self.raw(c)); self.raw([0, 1, 2].map(|q| c[q] * (c[q] / d[q].max(1e-9)).clamp(0.5, 2.0))) }
-    #[inline] fn raw(&self, c: V3) -> S { let l = c.map(|v| v.max(1e-9).ln()); each(|i| exp(l[0] * self.q[0][i] + l[1] * self.q[1][i] + l[2] * self.q[2][i])) }
+    /// A smooth spectrum with this colour (sky light, whose store is rgb): the power of wavelength with the same blue over red and brightness.
+    #[inline] pub fn lift(&self, c: V3) -> S { let y = lum(c); if y <= 0.0 { return [0.0; N]; } let q = (c[2].max(1e-3 * y) / c[0].max(1e-3 * y)).ln(); let t = &self.law; let (mut a, mut b) = (0, t.len() - 1); while b - a > 1 { let m = (a + b) / 2; if t[m][0] <= q { a = m; } else { b = m; } } let f = sat((q - t[a][0]) / (t[b][0] - t[a][0]).max(1e-6)); let p = -9.0 + 0.25 * (a as f32 + f); let k = y / mix(t[a][1], t[b][1], f); each(|i| k * exp(-p * self.ln[i])) }
 }
 // ---- what the water is made of ----
 const AW: [f32; 43] = [0.00467, 0.00236, 0.00147, 0.00107, 0.00085, 0.00089, 0.00106, 0.00124, 0.00143, 0.00170, 0.0045, 0.00473, 0.00454, 0.00495, 0.00635, 0.00922, 0.00979, 0.0106, 0.0127, 0.0150, 0.0204, 0.0325, 0.0409, 0.0434, 0.0474, 0.0565, 0.0619, 0.0695, 0.0896, 0.1351, 0.2224, 0.2644, 0.2755, 0.2916, 0.3108, 0.340, 0.410, 0.439, 0.465, 0.516, 0.624, 0.827, 1.231];
@@ -79,8 +76,8 @@ mod tests { use super::*; use planet_water::SEA;
     pub fn vis() -> Bands { Bands::new("visible", 5778.0) }
     #[test] fn exp_is_close() { for i in -4000..1000 { let x = i as f32 * 0.02; assert!((exp(x) / x.exp() - 1.0).abs() < 2e-4, "{x}"); } }
     #[test] fn white_stays_white() { let c = vis().rgb(&[1.0; N]); for q in c { assert!((q - 1.0).abs() < 1e-3, "{c:?}"); } }
-    /// Good to 13 % for a strong blue; the red share is the weak one.
-    #[test] fn lifted_colour_comes_back() { let b = vis(); for c in [[0.3f32, 0.4, 0.7], [0.5, 0.5, 0.5], [0.8, 0.6, 0.4]] { let d = b.rgb(&b.lift(c)); for q in 0..3 { assert!((d[q] / c[q] - 1.0).abs() < 0.13, "{c:?} {d:?}"); } } }
+    /// Skies: clear overhead, near the horizon, grey, low sun.
+    #[test] fn lifted_colour_comes_back() { let b = vis(); for c in [[0.0047f32, 0.0088, 0.0199], [0.0197, 0.0319, 0.0501], [0.5, 0.5, 0.5], [0.767, 0.703, 0.505]] { let d = b.rgb(&b.lift(c)); for q in 0..3 { assert!((d[q] / c[q] - 1.0).abs() < 0.10, "{c:?} {d:?}"); } } }
     #[test] fn scattering_is_whole() { let p = Phase::new(); let n = 40000; let (mut s, mut m) = (0.0f64, 0.0f64); for i in 0..n { let c = -1.0 + 2.0 * (i as f32 + 0.5) / n as f32; s += (p.dust(c) as f64) * 4.0 * std::f64::consts::PI / n as f64; m += molecular(c) as f64 * 4.0 * std::f64::consts::PI / n as f64; } assert!((s + p.cut as f64 - 1.0).abs() < 0.03, "{s} {}", p.cut); assert!((m - 1.0).abs() < 0.01); }
     /// Against Solonenko and Mobley 2015 at 450, 500, 550 nm, types I to 3C: absorption of the mixtures used in the pictures.
     #[test] fn water_types_are_in_the_measured_range() { let at = |r: &Record, l: f32| pure(l) + pigment(l, r.chl) + r.cdom * (-0.014f32 * (l - 440.0)).exp(); let clear = Record { chl: 0.05, ..SEA }; for (l, a) in [(450.0, 0.0205), (500.0, 0.0275), (550.0, 0.062)] { let v = at(&clear, l); assert!(v / a > 0.6 && v / a < 1.35, "{l} {v} {a}"); } let coast = Record { chl: 1.6, cdom: 0.06, ..SEA }; for (l, a) in [(450.0, 0.13), (500.0, 0.072), (550.0, 0.079)] { let v = at(&coast, l); assert!(v / a > 0.6 && v / a < 1.6, "{l} {v} {a}"); } }
