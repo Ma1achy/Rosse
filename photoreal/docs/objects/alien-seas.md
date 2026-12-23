@@ -119,7 +119,25 @@ A black thing is lost to sight at about 4.8 over the beam loss [15]: 40 to 70 m 
 
 **Down the sizes:** solid with pores and small parts, solid without them, branches left out below a fifth of the error, then a share of cover in the floor's own colour (`Ground.film`, `other`), then the mean colour of the sea. **Not done:** the last solid step does not yet hand its cover to the floor's share by a fixed law, so a far slope is a little barer than a near one. From orbit the sea has one colour; blooms of `planet-ocean` are not joined to `bloom` of the world.
 
-COST_TABLE
+COUNTED for a picture 3024 pixels wide (3024 x 1701; at 3024 x 1890 the same shapes stand in a view 11 % higher). Nothing hidden is dropped.
+
+| Place | Error, pixels | Shapes kept | Triangles kept | Memory | Copies in view | Triangles in view | Small lights | A line of sight: boxes, triangles tested |
+|---|---|---|---|---|---|---|---|---|
+| Shallows | .35 | 341 | 1.80 M | 124 MB | 15 892 | 25.2 M | - | 116, 5.7 |
+| | 1 | 337 | 1.05 M | 75 MB | 15 890 | 8.9 M | - | 116, 6.2 |
+| | 2 | 337 | .63 M | 47 MB | 15 887 | 6.8 M | - | 116, 6.6 |
+| Stalk forest | .35 | 343 | 3.14 M | 214 MB | 1 812 | 17.2 M | - | 351, 11.1 |
+| | 1 | 326 | 1.67 M | 119 MB | 1 812 | 9.2 M | - | 351, 12.2 |
+| | 2 | 326 | 1.09 M | 80 MB | 1 812 | 6.7 M | - | 356, 13.1 |
+| Rafts | 1 | 175 | .59 M | 39 MB | 5 525 | 1.4 M | - | 108, 8.1 |
+| Vents | 1 | 164 | .59 M | 40 MB | 3 138 | 5.1 M | - | 56, 1.8 |
+| Dark meadow | 1 | 51 | .03 M | 3 MB | 4 823 | .73 M | 2 726 | 35, .6 |
+| Ice roof | 1 | 202 | .26 M | 19 MB | 1 345 | 1.3 M | - | 82, 3.6 |
+
+- `.35` is the reference, `1` the default meant for the live renderer, `2` the cheap one. The pictures use `.35`.
+- Shallows and forest are **too dear at any setting**: 7 to 9 million triangles against perhaps 2 million a frame that a laptop should spend here (OURS). From 1 to 2 pixels little is saved, because tufts and blades have a least number of parts. They need a far form for whole clumps, and hidden ones dropped.
+- A sample of a picture also costs 40 light steps and, by place, 1 to 60 steps to find the floor; those belong to the water job.
+- Copies cost 72 bytes each, and a shape is made in under a tenth of a second, in the background.
 
 **For the live renderer.** The counts are of the CPU reference, which traces rays. On a GPU the copies would be drawn as instances; "in view" is before anything hidden is dropped. What must be made each frame: poses of the few near animals, the store of living light (90 000 cells), the sun map (640 x 640 x 16) and openness (44 x 44 x 28). The first can be a vertex shader; the others change slowly and can be spread over frames. A band switch changes only tissue and light by band, no shape. All of this is DERIVED; nothing here has run on a GPU.
 
