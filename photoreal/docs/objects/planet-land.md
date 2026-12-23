@@ -1,15 +1,16 @@
 # Planet land: carved ground, stones, craters, coasts
 
-23 Dec 2026. Code: `photoreal/tools/objects/planet-land/`, built into `photoreal/tools/objects/planet-surfaces/`. Pictures: branch `cloud/planet-land-images`. Read `planet-surfaces.md` first: the choice of a marched height field, the pages and the light law stand as written there.
+23 Dec 2026, second pass (`cloud/planet-land-2`). Code: `photoreal/tools/objects/planet-land/`, built into `photoreal/tools/objects/planet-surfaces/`; rock faces and pebbles from `photoreal/tools/objects/terrain/`, owned by `terrain-shared` and copied unchanged. Pictures: `cloud/planet-land-2-images` (this pass), `cloud/planet-land-images` (first). Read `planet-surfaces.md` first: the choice of a marched height field, the pages and the light law stand as written there.
 
-**Labels.** READ: full text opened. ABSTRACT: search text attributed to the paper or its record. SECONDHAND: another source quotes it. DERIVED: our arithmetic or a measurement of our own code. PRIOR: from memory. OURS: a choice of our own. **Every outside site refused this session, so nothing is READ.** PRIOR and SECONDHAND numbers need one look at the paper before they are frozen.
+**Labels.** READ: full text opened. SEARCH: read only as a search summary. ABSTRACT: search text attributed to the paper or its record. SECONDHAND: another source quotes it. DERIVED: our arithmetic or a measurement of our own code. PRIOR: from memory. OURS: a choice of our own. **In both passes every outside site refused, so nothing is READ and no photograph could be opened; search summaries were all there was.** PRIOR and SECONDHAND numbers need one look at the paper before they are frozen.
 
 ## 1. In short
 
 - Land is now made by a model, not by noise: uplift from plates, rivers that cut, sediment that settles, soil that creeps, slopes that fail, ice that carves, sea that drowned the valleys. It runs on the CPU, once, into maps.
-- Maps are nested: a globe (26 km cells), then squares of 512 x 512 cells at about 3.1 km, 390 m, 49 m and 6 m. Each starts from the coarser ground, receives its rivers, and runs the same law. So a river seen from orbit is meant to be the river you stand beside; measured, 86 % of large-river cells are found again in the next finer map, usually shifted by 0.2 to 2 km (section 8).
+- Maps are nested: a globe (26 km cells), then squares of 512 x 512 cells at about 3.1 km, 390 m, 49 m and 6 m. Each starts from the coarser ground, receives its rivers, and runs the same law. So a river seen from orbit is meant to be the river you stand beside; measured in the hardest corner found, 92 % of large-river cells are found again within 0.8 km in the next finer map and the rest within 2.1 km (81 % and 13 km before this pass, section 8).
 - Below 6 m the detail is closed functions that follow the maps: gullies down the mapped slope, ledges of the same beds, dunes along the mapped wind, stones by measured counts.
-- A river leaves where the coarser map says it does, and the broad height is held to the coarser map. Without those rules neighbouring maps disagreed by most of a kilometre (section 5).
+- A river leaves where the coarser map says it does, and the broad height is held to the coarser map. Maps of a level are solved in four colours, each taking its finished neighbours' ground as given, so **neighbours are now equal to the last bit where they are blended** (section 5).
+- Near the camera, what must stand upright is a solid: rock faces with beds and joints, stones, slabs, rubble. The height map no longer has to hold a wall.
 
 ## 2. How others draw ground
 
@@ -64,7 +65,16 @@
 | Coast | rivers cut to a sea 35 m lower, then the sea rises: bays and islands follow the valleys | 120 m on Earth, mostly silted since (PRIOR) |
 | Shelf | 2 % for 500 m, then 0.35 % | OURS |
 | Stones | area covered by stones wider than D: k exp(-(1.79 + 0.152/k) D) | Golombek and Rapp 1997 (ABSTRACT) |
-| Stone shape | 11-14 facets joined softly, worn, pitted; long : wide : tall about 1 : 0.62-0.92 : 0.4-0.9; about a third buried; soil banked against them | OURS; no measured height ratio could be opened |
+| Where stones are | cover k varies by place, 0.01 to 0.3: noise at 71, 19 and 4.7 m, more round young craters (falls off over 0.4 radii from the rim) and near ledges, almost none on drifts. The same law with a larger k also gives larger stones | the same curves fit from orbit and on the ground (Golombek et al. 2021, SEARCH); dense fields round craters 30-90 %, ground between 0-10 % (Phoenix sites, SEARCH); noise sizes OURS |
+| Stone shape | four kinds: slab off a bed, block, worn, keeled by wind; height 0.18 to 0.78 of length; 8 to 80 % of the height buried, leaning; larger stones often lie among 2 to 8 pieces broken off them; sand tail of 3 to 7.5 radii downwind, hollow in front | OURS; no measured height ratio could be opened |
+| Bedrock on Mars-like plains | patches of flat plates in two sizes (1.5 and 0.4 m), a few cm proud, sand in the joints | OURS |
+| Dunes | slip face as long as its height needs at 33 degrees, whatever the spacing; lesser dunes only on the long side; a sand sea buries the valleys under it | 32-34 degrees SEARCH |
+| Ripples | wind less 1.73 times the slope sets their direction; none on slip faces; 0.11 m on open sand, 0.33 m where coarse sand gathers in troughs, 2.1 m megaripples in patches between dunes | deflection under 17 degrees on slopes under 10 (Howard 1977, SEARCH); lengths OURS |
+| Lava crust | ropy, slabby, blocky in patches with crooked margins; sheets lifted by melt with hollows between; ridges split along the top; fallen roofs 5-18 m wide; cooling cracks | tumuli 1-10 m high (SEARCH, Walker 1991 second hand); the rest OURS |
+| Yardangs | blunt head, drawn-out tail, 2.4 to 5 times as long as wide; spacing with width, height with its square root | Lut 3.5, Qaidam mean 3.56 of 2.3-6.1, end state 4 (SEARCH); scaling Pelletier et al. 2018 (SEARCH) |
+| Scree | at the foot of every chute a cone at 0.68 (34 degrees), highest of all cones wins; thins on ground too steep to hold it; larger stones toward the toe | about 35 degrees (SEARCH); a 2021 lidar study found sorting on only some cones (SEARCH) |
+| Rampart craters | Mars-like, 3.5 to 60 km wide, three in four: lobed sheets to 1.6 or 2.2 radii, edge ridge 20-180 m, steeper outside; a quarter have two sheets | Mouginis-Mark and Baloga 2006 (SEARCH) |
+| Volcano chains | arcs: cones 45-85 km apart on a line 230 km inland of a trench, 1.4-3.2 km high; hot-spot tracks: two lines, about 54 km apart along each, older ones lower | Hawaii 40-60 km along each line (SEARCH); arcs OURS. Cones are raised in the 3.5 km and 440 m maps and then worn like all other land |
 | Craters | wall in 4 broken terraces, bites in the rim, peak cluster that opens into a ring above 130-230 km (lunar), hummocks on part of the floor, ridged blanket, outer ring above 300-500 km | ring half the rim width near 300 km: D_ring = 0.14 D^1.21 (Baker et al. 2011, ABSTRACT) |
 | Ejecta | rim height x r^-3 | mean exponent 2.8 +- 0.1 over 73 craters (2024 study, ABSTRACT) |
 | Secondaries | chains and clusters 2 to 6 radii out, up to 4 % of the parent, 0.6 of normal depth | PRIOR |
@@ -87,7 +97,14 @@ One continuous scheme. The wanted texel is one pixel (or 1.5); the two nearest p
 - **Mean height.** A coarse cell holds the river, not the ground between the streams, so finer maps would stand higher. Each level therefore adds the height its children will gain, min(3.2 U, 0.12 cell) (fitted to free runs, OURS), and children are held to it.
 - **Same bent coordinates.** A finer map reads its parent slightly beside the place, so square river steps become curves. The renderer must read the coarser map the same way; before it did, ground moved by 4.3 texels rms at the 24 to 12 m step, now 1.0 (DERIVED).
 - **Handing rivers down.** The crossing of the frame must be tested *after* the bend of the coordinates, small streams must not open outlets, and outlets beside an entry that carry far less than what enters must be shut. Before these three rules **only 5 % of large-river cells reached the finer map**: rivers were dropped at the frame or left at once by a side door, and a river seen from high up became a dry flat on approach. The statistics of section 8 did not show it, since they judge each map alone. `carry.ts` now measures it and a test guards it.
-- **Edges.** Maps carry 96 spare cells on each side; neighbours blend over 60. A child starts from the *blended* parents, not from its own parent alone, and takes rivers from whichever map owns them. Without this a wall of up to 740 m stood wherever two parents joined; the worst join of the finest maps was then 9 m before blending. Along the edges of the six cube sectors each level fades into its parent.
+- **Joins.** Maps carry 96 spare cells on each side; neighbours blend over 60. Maps of a level have four colours, `(i & 1) + 2 (j & 1)`, solved in that order.
+  1. A map takes from every *edge* neighbour of a lower colour all cells out to 40 past the join. They keep their height and the cell they drain to, and they are part of the drainage tree: water runs through them, in and out as often as the neighbour's river does. What the neighbour's river brings from beyond the frame enters where it does there.
+  2. Corners need no rule: the four colours meet at every corner, and 1 and 2 both copy colour 0 there. So a map rests on at most the 3 x 3 block about it, never on a chain across the planet.
+  3. Over the next 48 cells the neighbour's ground is what the later map starts from, rivers and divides alike, and the two are mixed over 26 after each grid.
+  4. The coarser map's main divides are handed down as well as its rivers: ground is numbered by the way out it belongs to, and water changes sides only if its own way out would drown it deeper than 0.12 of a cell. A divide steeper than rock can stand gives way. A number is used only if its way out really is in this map; without that check basins silted up to their passes and stood as mesas.
+  5. Ice streams cross joins and frames like rivers (two more planes in a map: ice carried in the ice age and now).
+  What failed first, so that nobody tries it again: treating the given cells as outlets and inlets. A river that weaves over the join then drains into given ground that sends it back upstream, and its water is lost; rivers carried fell from 81 to 42 %.
+  Along the edges of the six cube sectors each level still fades into its parent; the four colours do not reach across.
 
 ## 6. What we must build
 

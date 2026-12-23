@@ -7,7 +7,8 @@ import { type World, prepare } from '../planet-surfaces/worlds.ts';
 import { M, Solver, regular, type Net } from './solve.ts';
 import { CYCLE, column, fold } from './beds.ts';
 import { dexp, dpow } from './det.ts';
-import { type Site, breach, envelope, deltas, glaciers, lakes, rivers, shelf } from './shape.ts';
+import { type Site, breach, envelope, deltas, glaciers, lakes, rivers, scree, shelf } from './shape.ts';
+import { type Cone, coneAt, coneShare } from './forms.ts';
 
 /** The sea stood lower while the rivers cut, then rose: valleys near the coast are drowned. m; 120 m on Earth, but silt has filled most. */
 export const LOW = -35;
@@ -18,7 +19,7 @@ export const GIVEN = 40;
 const LEAD = 48;
 export interface Inputs { base: number; ksn: number; strain: number; along: number; run: number; T: number; crystal: number; arid: number }
 /** What the land worker needs to know of a planet at a place, smooth over tens of km. */
-export interface Source { w: World; R: number; seed: number; sea: boolean; gscale: number; /** K per m */ lapse: number; /** how much colder the ice age was, K */ cooling: number; at(d: V3, o: Inputs): void }
+export interface Source { w: World; R: number; seed: number; sea: boolean; gscale: number; /** K per m */ lapse: number; /** how much colder the ice age was, K */ cooling: number; /** volcanoes, raised on the first two levels and worn with the rest */ cones: Cone[]; at(d: V3, o: Inputs): void }
 export interface Map2 {
   level: number; f: number; i: number; j: number; dx: number; n: number; step: number; u0: number; v0: number;   // sector coordinate of cell (0, 0)
   h: Float32Array; A: Float32Array; rec: Int32Array; U: Float32Array; water: Float32Array; /** 1 on the channels of a delta, for finer maps to dig */ arm: Float32Array; ice: Float32Array; fresh: Float32Array; /** ice carried by the drainage tree in the ice age and today, m3 a year; levels 6 and 9 */ past: Float32Array; now: Float32Array; seconds: number;
@@ -66,7 +67,7 @@ export function blur(a: Float64Array, w: number, r: number): Float64Array {
 export const stage: Record<string, number> = {};
 let clock = 0; const tick = (k: string) => { const t = performance.now(); if (k) stage[k] = (stage[k] ?? 0) + t - clock; clock = t; };
 export class Land {
-  keep = 45; s: Source; maps = new Map<string, Map2>(); globe: Globe; log: (t: string) => void;
+  keep = 80; s: Source; maps = new Map<string, Map2>(); globe: Globe; log: (t: string) => void;
   store: Keep | null;
   constructor(s: Source, N = 384, log: (t: string) => void = () => {}, store: Keep | null = null) { this.s = s; this.log = log; this.store = store; this.globe = new Globe(s, N, log, store); }
 
@@ -119,10 +120,11 @@ export class Land {
       const p: V3 = [d[0] * R, d[1] * R, d[2] * R], a = wob(p, 0) / dx0, b = wob(p, 1) / dx0; wa[y * n + x] = a; wb[y * n + x] = b;
 return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) : this.globe.height(dir(x + a, y + b));
     };
+    const wide = 0.75 * n * dx, cones = s.cones.filter(k => len([k.c[0] - mid[0] * R, k.c[1] - mid[1] * R, k.c[2] - mid[2] * R]) < 1.3 * k.r + wide + 3 * pdx);
     const N = n * n, h0 = new Float64Array(N), U1 = new Float32Array(N), K1 = new Float32Array(N), run1 = new Float32Array(N), kap1 = new Float32Array(N), lim1 = new Float32Array(N), fold1 = new Float32Array(N), beds1 = new Float32Array(N);
     let anyStrain = 0;
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      const c = y * n + x, d = dir(x, y), p: V3 = [d[0] * R, d[1] * R, d[2] * R]; read(x, y); const h = from(x, y, d);
+      const c = y * n + x, d = dir(x, y), p: V3 = [d[0] * R, d[1] * R, d[2] * R]; read(x, y); let h = from(x, y, d); const vol = cones.length ? coneShare(cones, p) : 0; if (vol > 0 && L <= 6) { h += coneAt(cones, p, dx); if (parent) { const q = dir(x + wa[c]!, y + wb[c]!); h -= coneAt(cones, [q[0] * R, q[1] * R, q[2] * R], pdx); } } if (vol > 0) { o.ksn += 60 * vol; o.crystal = Math.max(o.crystal, vol); o.strain *= 1 - vol; }
       h0[c] = h; U1[c] = o.ksn * structure(p, o, sd, dx); anyStrain = Math.max(anyStrain, o.strain);
       const l1 = 5 * dx, l2 = 14 * dx; K1[c] = dexp(0.45 * noise(p[0] / l1, p[1] / l1, p[2] / l1, sd + 60) + 0.35 * noise(p[0] / l2, p[1] / l2, p[2] / l2, sd + 61)); run1[c] = Math.max(o.run, 0.02) * cell;
       kap1[c] = 15000 * mix(1, 0.04, o.arid) * smooth(262, 276, o.T - 0.0065 * h + 6) + 350; lim1[c] = mix(0.72, 1.05, sat(o.crystal + 0.5 * o.arid)) * (1 + 0.2 * noise(p[0] / l2, p[1] / l2, p[2] / l2, sd + 62) + 0.12 * noise(p[0] / l1, p[1] / l1, p[2] / l1, sd + 63));
@@ -148,14 +150,14 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
       for (let b = Math.max(1, gy); b < Math.min(max - 1, gy + w); b++) for (let a = Math.max(1, gx); a < Math.min(max - 1, gx + w); a++) {
         const P = this.map(L - 3, f, Math.floor(a / CORE), Math.floor(b / CORE)), c = (b - P.j * CORE + APRON) * SIDE + a - P.i * CORE + APRON, r = P.rec[c]!; if (r === c) continue; const X = (q: number) => ((P.u0 + (q % SIDE) * P.step) - u0) / step, Yy = (q: number) => ((P.v0 + ((q / SIDE) | 0) * P.step) - v0) / step; link(X(c), Yy(c), X(r), Yy(r), P.h[c]!, P.h[r]!, P.A[c]!, P.U[c]!, P.A[c]! > many, P.past[c]!, P.now[c]!); }
     } else this.globe.feed(f, u0, v0, step, link);
-    // The neighbours' word comes first: their cells are held, their rivers cross the join where they put them, and near the
-    // join this map starts from their ground, rivers and divides alike.
-    outs = outs.filter(([c]) => own[c]! < 0); const feeder = new Map<number, number>(), shutAt = new Uint8Array(N), minor = 40 * dx * dx * 64;
-    if (beside.length) for (let c = 0; c < N; c++) if (lead[c]! >= 0 && away[c]! < LEAD && inside(c, lead[c]!)) { const t = theirs(c, lead[c]!), P = beside[lead[c]!]!.m; trunk[c] = P.A[t]! > minor && P.h[t]! > 0 ? P.h[t]! : 1e16; }
-    for (let y = 1; y < n - 1; y++) for (let x = 1; x < n - 1; x++) {
-      const c = y * n + x, q = own[c]!; if (q < 0) continue; let seam = false; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (own[c + b * n + a]! < 0) seam = true; if (!seam) continue;
-      const P = beside[q]!.m, t = theirs(c), r = P.rec[t]!, r2 = c + r - t; if (r !== t && own[r2]! < 0) { shutAt[c] = 1; inflow[r2]! += P.A[t]!; load[r2]! += P.A[t]! * P.U[t]!; icePast[r2]! += P.past[t]!; iceNow[r2]! += P.now[t]!; if (P.A[t]! > (feeder.has(r2) ? beside[own[feeder.get(r2)!]!]!.m.A[theirs(feeder.get(r2)!)]! : 0)) feeder.set(r2, c); if (P.A[t]! > minor) gates.push([x, y, P.A[t]!]); }
-      else if (P.A[t]! > minor) outs.push([c, P.h[t]!, P.A[t]!]);
+    // The neighbours' word comes first: their cells keep their height and the way they drain, and near the join this map starts
+    // from their ground, rivers and divides alike. Water they bring from beyond this frame enters where it does in their map.
+    outs = outs.filter(([c]) => own[c]! < 0); const minor = 40 * dx * dx * 64, held0 = new Int32Array(beside.length ? N : 0), run0 = (c: number) => run1[c]!;
+    if (beside.length) {
+      for (let c = 0; c < N; c++) if (lead[c]! >= 0 && away[c]! < LEAD && inside(c, lead[c]!)) { const t = theirs(c, lead[c]!), P = beside[lead[c]!]!.m; trunk[c] = P.A[t]! > minor && P.h[t]! > 0 ? P.h[t]! : 1e16; }
+      const more = new Float64Array(N); for (let c = 0; c < N; c++) { const q = own[c]!; if (q < 0) continue; const P = beside[q]!.m, t = theirs(c), r = P.rec[t]!, X = c % n + r % n - t % n, Y = ((c / n) | 0) + ((r / n) | 0) - ((t / n) | 0); held0[c] = r === t || X < 0 || Y < 0 || X >= n || Y >= n ? c : Y * n + X; more[c]! += P.A[t]! - run0(c); }
+      for (let q = 0; q < beside.length; q++) { const P = beside[q]!.m, b = beside[q]!; for (let y = Math.max(0, b.oy); y < Math.min(n, n + b.oy); y++) for (let x = Math.max(0, b.ox); x < Math.min(n, n + b.ox); x++) { const c = y * n + x, t = theirs(c, q), r = P.rec[t]!; if (r === t) continue; const X = x + r % n - t % n, Y = y + ((r / n) | 0) - ((t / n) | 0); if (X < 0 || Y < 0 || X >= n || Y >= n) continue; if (own[Y * n + X] === q) more[Y * n + X]! -= P.A[t]!; } }
+      for (let c = 0; c < N; c++) if (own[c]! >= 0 && more[c]! > run0(c)) { const P = beside[own[c]!]!.m, t = theirs(c); inflow[c] = more[c]!; load[c] = more[c]! * P.U[t]!; }
     }
     // main divides of the coarser map: ground on either side of one belongs to different ways out, and water may not change sides
     let side: Int32Array | null = null;
@@ -173,8 +175,13 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
     }
     { const e = envelope(trunk, n, n, 0.004 / (8 * dx), metric(1, 0), metric(0, 1)), lowest = s.sea && L > 6 ? 0.2 : -1e9; for (let c = 0; c < N; c++) if (h0[c]! > (s.sea ? (L > 6 ? 0 : LOW) : -1e9) && e[c]! < h0[c]!) h0[c] = Math.max(e[c]!, lowest); }
     const near2 = new Float64Array(N); if (beside.length) for (let c = 0; c < N; c++) { const q = own[c]! >= 0 ? own[c]! : lead[c]!; if (q < 0 || away[c]! >= LEAD || own[c]! < 0 && !inside(c, q)) continue; const z = beside[q]!.m.h[theirs(c, q)]!, w = own[c]! >= 0 ? 1 : smooth(LEAD, 0, away[c]!); near2[c] = z; h0[c] = mix(h0[c]!, z, w); goal[c] = mix(goal[c]!, z, w); }
-    // coarser cells inside the map: water runs in or out as the larger stream does
-    const held = (q: number, w: number) => { const t = new Uint8Array(w * w), big = new Float64Array(w * w); if (beside.length) for (let c = 0; c < N; c++) if (own[c]! >= 0) { const k = ((c / n / q) | 0) * w + ((c % n) / q | 0), a = beside[own[c]!]!.m.A[theirs(c)]!; if (!t[k]) t[k] = 1; if (a > big[k]! && (shutAt[c] || c % n > 0)) { big[k] = a; t[k] = shutAt[c] ? 2 : 1; } } return t; };
+    // On the coarser grids inside the map a block drains the way its largest stream does when it leaves the block for good. Water only grows on the way, so no ring can close.
+    const given = (q: number, w: number) => {
+      const best = new Int32Array(w * w).fill(-1), to = new Int32Array(w * w).fill(-1), of = (c: number) => ((c / n / q) | 0) * w + ((c % n) / q | 0), Ao = (c: number) => beside[own[c]!]!.m.A[theirs(c)]!;
+      for (let c = 0; c < N; c++) if (own[c]! >= 0) { const k = of(c); if (best[k]! < 0 || Ao(c) > Ao(best[k]!)) best[k] = c; }
+      for (let k = 0; k < w * w; k++) { let c = best[k]!; if (c < 0) continue; let next = k; for (let g = 0; g < 40 * q; g++) { if (own[c]! < 0) break; const r = held0[c]!; if (r === c) break; if (of(c) === k && of(r) !== k) next = of(r); else if (of(r) === k) next = k; c = r; } to[k] = next; }
+      return { best, to };
+    };
     tick('start');
     // delta channels of the coarser map become channels here: a line one cell wide there, smoothed, cut at 0.4 of its height
     if (parent && s.sea && L > 6 && parent.level === 6) for (let c = 0; c < N; c++) { if (h0[c]! > 8 || own[c]! >= 0) continue; const x = c % n, y = (c / n) | 0, d = dir(x, y), p: V3 = [d[0] * R, d[1] * R, d[2] * R], z = 4.2 * pdx, more = (e: number) => 0.75 * pdx * noise(p[0] / z, p[1] / z, p[2] / z, sd + 58 + e), q = this.hold(6, f, u0 + x * step + (wob(p, 0) + more(0)) / R, v0 + y * step + (wob(p, 1) + more(1)) / R); let k = 0; for (let a = 0; a < q.n; a++) k += q.w[a]! * spline(q.m[a]!.arm, SIDE, q.x[a]!, q.y[a]!); if (k > 0.36) h0[c] = Math.min(h0[c]!, -0.4 - 5 * smooth(0.36, 0.6, k)); else if (k > 0.05 && h0[c]! > -1.5 && h0[c]! < 0.6) h0[c] = 0.6; }
@@ -186,18 +193,18 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
     const plan: [number, number, number][] = parent ? [[4, 8, 1.5], [2, 6, 1], [1, L >= 12 ? 9 : 7, L >= 12 ? 0.5 : 1]] : [[4, 14, 3], [2, 8, 2], [1, 7, 1.5]];
     let last: Float64Array | null = null;
     for (const [q, it, dt] of plan) {
-      const w = n / q, T = w * w, hh = new Float64Array(T), U = new Float32Array(T), K = new Float32Array(T), run = new Float32Array(T), kap = new Float32Array(T), lim = new Float32Array(T), fo = new Float32Array(T), be = new Float32Array(T), go = new Float64Array(T), fix = new Uint8Array(T), fl = new Float64Array(T), lo = new Float64Array(T), kept = held(q, w), part = side ? new Int32Array(T) : undefined;
+      const w = n / q, T = w * w, hh = new Float64Array(T), U = new Float32Array(T), K = new Float32Array(T), run = new Float32Array(T), kap = new Float32Array(T), lim = new Float32Array(T), fo = new Float32Array(T), be = new Float32Array(T), go = new Float64Array(T), fix = new Uint8Array(T), fl = new Float64Array(T), lo = new Float64Array(T), kept = beside.length ? given(q, w) : null, held = kept?.to, part = side ? new Int32Array(T) : undefined;
       for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
         const c = y * w + x; let a = 0, b = 0, e = 0, g = 0, k = 0, l = 0, z = 0, zz = 0; for (let Y2 = 0; Y2 < q; Y2++) for (let X2 = 0; X2 < q; X2++) { const t = (y * q + Y2) * n + x * q + X2; a += h0[t]!; b += U1[t]!; e += K1[t]!; g += run1[t]!; k += kap1[t]!; l += lim1[t]!; z += fold1[t]!; zz += beds1[t]!; go[c]! += goal[t]!; fl[c]! += inflow[t]!; lo[c]! += load[t]!; }
         const v = 1 / (q * q); go[c]! *= v; hh[c] = a * v; U[c] = b * v; K[c] = e * v; run[c] = g; kap[c] = k * v; lim[c] = l * v; fo[c] = z * v; be[c] = zz * v;
-        const edge = !x || !y || x === w - 1 || y === w - 1; if (part) part[c] = side![(y * q + (q >> 1)) * n + x * q + (q >> 1)]!; if (kept[c]) { fix[c] = kept[c] === 2 && !(s.sea && hh[c]! <= 0) ? 2 : 1; continue; } fix[c] = edge ? 2 : s.sea && hh[c]! <= low ? 1 : 0;
+        const edge = !x || !y || x === w - 1 || y === w - 1; if (part) part[c] = side![(y * q + (q >> 1)) * n + x * q + (q >> 1)]!; if (kept && kept.best[c]! >= 0) { const m = kept.best[c]!, P = beside[own[m]!]!.m, t = theirs(m); if (P.A[t]! > minor) hh[c] = P.h[t]!; fix[c] = held![c] === c || s.sea && hh[c]! <= low ? 1 : 3; continue; } fix[c] = edge ? 2 : s.sea && hh[c]! <= low ? 1 : 0;
         if (last && !fix[c]) { const d = dir(x * q + q / 2, y * q + q / 2), l = 3 * dx * q; hh[c] = spline(last, W, (x - 0.5) / 2, (y - 0.5) / 2) + rough(U[c]!, dx * q) * 0.5 * noise(d[0] * R / l, d[1] * R / l, d[2] * R / l, sd + 70 + q); const m0 = (y * q + (q >> 1)) * n + x * q + (q >> 1); if (beside.length && away[m0]! < LEAD && near2[m0]) hh[c] = mix(hh[c]!, h0[m0]!, smooth(LEAD, 0, away[m0]!)); if (s.sea && hh[c]! < low + 0.3) hh[c] = low + 0.3; }
         else if (!edge && !fix[c]) { const d = dir(x * q, y * q), l = 4 * dx * q; hh[c]! += rough(U[c]!, dx * q) * noise(d[0] * R / l, d[1] * R / l, d[2] * R / l, sd + 71); if (s.sea && hh[c]! < low + 0.3) hh[c] = low + 0.3; }
       }
-      for (const [c, z] of outs) { const x = clamp(Math.floor(c % n / q), 1, w - 2), y = clamp(Math.floor(((c / n) | 0) / q), 1, w - 2), t = y * w + x; if (fix[t] === 1 && hh[t]! <= low || fix[t] === 2 && kept[t]) continue; hh[t] = fix[t] === 1 ? Math.min(hh[t]!, z) : z; fix[t] = 1; }
+      for (const [c, z] of outs) { const x = clamp(Math.floor(c % n / q), 1, w - 2), y = clamp(Math.floor(((c / n) | 0) / q), 1, w - 2), t = y * w + x; if (fix[t] === 1 && hh[t]! <= low || fix[t] === 3) continue; hh[t] = fix[t] === 1 ? Math.min(hh[t]!, z) : z; fix[t] = 1; }
       if (!fix.includes(1)) { let b = w + 1; for (let k = 1; k < w - 1; k++) for (const c of [w + k, (w - 2) * w + k, k * w + 1, k * w + w - 2]) if (hh[c]! < hh[b]!) b = c; fix[b] = 1; }
       const net = regular(w, w, (a, b) => metric(a, b) * q), bed = bedOn > 0 ? (c: number, z: number) => { const t = be[c]! * bedOn; if (t <= 0) return 1; let y = Math.floor(z - fo[c]!) % CYCLE; if (y < 0) y += CYCLE; const H = col.beds[col.look[y]!]!.hard; return 1 + t * (0.35 / (H * H) - 1); } : undefined;
-      sol = new Solver(net, { h: hh, U, K, run, kappa: kap, limit: lim, fix, bed, side: part }, sd + q, 0.6); sol.roof = 8200 * s.gscale; if (s.sea) sol.base = low + 0.1;
+      sol = new Solver(net, { h: hh, U, K, run, kappa: kap, limit: lim, fix, bed, side: part, held }, sd + q, 0.6); sol.roof = 8200 * s.gscale; if (s.sea) sol.base = low + 0.1;
       for (let k = 0; k < it; k++) { if (dx * q < 100) sol.creep(dt); sol.route(); sol.gather(fl, lo); sol.erode(dt, q > 1 && k < 4 ? 1 : 0.5); 
         // Finer maps see small slopes the coarser one could not, and would stand higher everywhere. The broad height is the
         // coarser map's, so that neighbours meet and nothing rises as one comes near: uplift gives way until it is.
@@ -209,13 +216,13 @@ return parent ? this.field(L - 3, f, u0 + (x + a) * step, v0 + (y + b) * step) :
       last = hh; h = hh; W = w;
     }
     tick('erosion');
-    const S = sol!, water = new Float32Array(N), ice = new Float32Array(N), fresh = new Float32Array(N), arm = new Float32Array(N), site: Site = { W: n, H: n, dx: metric(1, 0), dy: metric(0, 1), cell, seed: sd + 300, h, place: c => dir(c % n, (c / n) | 0), T0: c => { read(c % n, (c / n) | 0); return o.T - 273.15; }, water, ice, fresh, arm, lapse: s.lapse, gx: i * CORE, gy: j * CORE, away, feeder, past: new Float64Array(N), now: new Float64Array(N), icePast, iceNow };
+    const S = sol!, water = new Float32Array(N), ice = new Float32Array(N), fresh = new Float32Array(N), arm = new Float32Array(N), site: Site = { W: n, H: n, dx: metric(1, 0), dy: metric(0, 1), cell, seed: sd + 300, h, place: c => dir(c % n, (c / n) | 0), T0: c => { read(c % n, (c / n) | 0); return o.T - 273.15; }, water, ice, fresh, arm, lapse: s.lapse, gx: i * CORE, gy: j * CORE, away, past: new Float64Array(N), now: new Float64Array(N), icePast, iceNow };
     if (beside.length) for (let c = 0; c < N; c++) if (own[c]! >= 0) { const t = theirs(c), P = beside[own[c]!]!.m; h[c] = P.h[t]!; site.past[c] = P.past[t]!; site.now[c] = P.now[t]!; }
-    if (s.sea) { S.base = 0.1; for (let c = 0; c < N; c++) if (h[c]! <= 0 && S.f.fix[c] !== 2) S.f.fix[c] = 1; }
-    const again = () => { S.route(); S.gather(inflow, load); for (const c of feeder.values()) S.A[c] = beside[own[c]!]!.m.A[theirs(c)]!; };
+    if (s.sea) { S.base = 0.1; for (let c = 0; c < N; c++) if (h[c]! <= 0 && S.f.fix[c] !== 2) S.f.fix[c] = 1; }      // the sea is up
+    const again = () => { S.route(); S.gather(inflow, load); };
     if (parent && L <= 9) { again(); glaciers(site, S, s.cooling); tick('ice'); again(); for (let c = 0; c < N; c++) if (h[c]! > 0 && S.fill[c]! > h[c]! + 40) h[c] = S.fill[c]! - 40; }
-    else if (L > 9) for (let c = 0; c < N; c++) { const u = u0 + (c % n) * step, v = v0 + ((c / n) | 0) * step, q = this.hold(L - 3, f, u, v); let t = 0, g = 0; for (let k = 0; k < q.n; k++) { t += q.w[k]! * bilinear(q.m[k]!.ice, SIDE, q.x[k]!, q.y[k]!); g += q.w[k]! * bilinear(q.m[k]!.h, SIDE, q.x[k]!, q.y[k]!); } if (t > 1) ice[c] = Math.max(0, g + t - h[c]!); }
-    if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.008, L === 6 ? 8e9 : 4e8, inflow); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; }
+    else if (L > 9) for (let c = 0; c < N; c++) { const u = u0 + (c % n) * step, v = v0 + ((c / n) | 0) * step, q = this.hold(L - 3, f, u, v); let t = 0, g = 0; for (let k = 0; k < q.n; k++) { t += q.w[k]! * bilinear(q.m[k]!.ice, SIDE, q.x[k]!, q.y[k]!); g += q.w[k]! * bilinear(q.m[k]!.h, SIDE, q.x[k]!, q.y[k]!); } ice[c] = Math.max(0, Math.min(g + t - h[c]!, 2.2 * t)); }      // thins to nothing where the coarser map's ice does: no wall at its edge
+    if (parent) { again(); const past = -5.5 + s.cooling; for (let q = 0; q < 2; q++) { breach(site, S, c => { read(c % n, (c / n) | 0); return Math.max(smooth(past + 2, past, o.T - 273.15 - s.lapse * h[c]!), o.arid > 0.75 ? 1 : 0); }); again(); } rivers(site, S, L === 6 ? 300 : L === 9 ? 34 : 5, L === 6 ? 3000 : L === 9 ? 600 : 40); if (s.sea && L <= 9) deltas(site, S, 0.008, L === 6 ? 8e9 : 4e8, inflow); again(); lakes(site, S, c => { read(c % n, (c / n) | 0); return 1 - o.arid; }); for (let c = 0; c < N; c++) if (ice[c]! > 5) water[c] = 0; if (L >= 12) scree(site, S); }
     tick('rivers and mouths'); if (s.sea) shelf(site); tick('shelf');
     const out: Map2 = { level: L, f, i, j, dx, n, step, u0, v0, h: Float32Array.from(h), A: Float32Array.from(S.A), rec: S.rec, U: Float32Array.from(S.Q, (x, c) => x / S.A[c]!), water, arm, ice, fresh, past: Float32Array.from(site.past), now: Float32Array.from(site.now), seconds: 0 };
     if (beside.length) for (let c = 0; c < N; c++) if (own[c]! >= 0) { const t = theirs(c), P = beside[own[c]!]!.m, r = c + P.rec[t]! - t, x = c % n + P.rec[t]! % n - t % n; for (const k of ['h', 'A', 'U', 'water', 'arm', 'ice', 'fresh', 'past', 'now'] as const) out[k][c] = P[k][t]!; out.rec[c] = r >= 0 && r < N && x >= 0 && x < n ? r : c; }

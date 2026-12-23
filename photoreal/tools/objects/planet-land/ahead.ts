@@ -15,7 +15,7 @@ export function needed(R: number, v: Cam, heights: number[]): [number, number, n
 }
 /** One colour of one level is independent work: that is what the threads share. */
 export async function ahead(world: string | World, keys: [number, number, number, number][], threads = 4): Promise<number> {
-  const t0 = performance.now(), ws = Array.from({ length: threads }, () => new Worker(new URL(import.meta.url), { workerData: { ahead: world } }));
+  const t0 = performance.now(), ws = Array.from({ length: threads }, () => new Worker(new URL(import.meta.url), { workerData: { ahead: world } }).setMaxListeners(0));
   for (const L of LEVELS) for (let c = 0; c < 4; c++) { const todo = keys.filter(k => k[0] === L && colour(k[2], k[3]) === c); if (!todo.length) continue; await Promise.all(ws.map(w => new Promise<void>((ok, bad) => { const next = () => { const k = todo.shift(); if (k) w.postMessage(k); else { w.removeAllListeners('message'); ok(); } }; w.once('error', bad); w.on('message', next); next(); }))); }
   for (const w of ws) await w.terminate(); return (performance.now() - t0) / 1000;
 }

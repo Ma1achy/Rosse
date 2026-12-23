@@ -4,9 +4,11 @@ import { AIR, Air } from './air.ts';
 import { type DayTable, crustT, dayTable, lookup } from './heat.ts';
 import { C, CHANNELS } from './height.ts';
 import { SPECTRA, SIGMA, VISIBLE, eye, hapke, hapkeWFast, planck, rough, sample, type Material } from './materials.ts';
-import { Surface } from './pages.ts';
+import { Surface, levelFor } from './pages.ts';
 import * as S from './sea.ts';
 import { Rocks } from '../planet-land/rocks.ts';
+import { ROCKS, carve, face, gap, lean, locate, most, place } from '../planet-land/walls.ts';
+import type { Rock } from '../terrain/face.ts';
 import { type World } from './worlds.ts';
 
 export interface Light { dir: V3; E: Float64Array; radius: number }
@@ -38,7 +40,7 @@ export class Scene {
     }
     if (this.w.kind === 'moon' || this.w.kind === 'ice') this.day = dayTable(star.flux, this.w.kind === 'moon' ? 0.11 : 0.62, v.day ?? 2.55e6);
     this.hot = this.um.some(x => x > 2.5) || this.w.kind === 'lava'; this.shell = this.w.sea ? Math.max(this.w.top, 40) : this.w.top;
-    this.w = v.world;
+    this.w = v.world; const wk = v.world.kind; this.solid = wk === 'earth' || wk === 'mars' || wk === 'lava'; if (wk !== 'earth') this.rock = wk === 'mars' ? ROCKS.mars! : ROCKS.lava!; if (wk === 'lava') this.fine = 0.12; this.reach = most(wk === 'earth' ? ROCKS.massive! : this.rock); this.wallAt = Math.round(Math.log2(2 * v.world.R / (64 * (wk === 'lava' ? 0.6 : 5))));
     if (v.world.kind !== 'ocean' && len(v.eye) - v.world.R - this.surf.height(v.eye, 1) < 60) { const D = new Float64Array(CHANNELS); this.rocks = new Rocks(v.world.kind, v.world.R, v.world.seed, v.eye, 2 * Math.tan(v.fov / 2) / v.height, (p, t) => this.surf.height(p, t), p => { this.surf.channels(p, 1.5, D); return D[C.stone]!; }); }
   }
   rocks: Rocks | null = null;
@@ -50,19 +52,46 @@ export class Scene {
     let s = 0; if (fp < 60) { const q = sub(p, this.anchor); S.surface(this.waves, this.sea, dot(q, this.ax), dot(q, this.ay), this.v.time, fp); s = S.at.h * smooth(0, 6, -g); }
     this.wet = g <= s; return Math.max(g, s);
   }
+  /** Slope, over some metres, of ground near enough for its walls to have a shape of their own; 0 elsewhere. Sets `rock`. */
+  rock: Rock = ROCKS.bedded!; wallAt = -1; solid: boolean; /** pixel size, m, above which walls are plain */ fine = 3.2;
+  wall(p: V3, fp: number): number {
+    if (!this.solid || fp > this.fine) return 0; let s = this.surf.slope(p, this.wallAt); if (s <= 0.66) return 0; if (this.w.kind === 'lava') s = Math.min(s - 0.25, 1.1);
+    if (this.w.kind === 'earth') { this.surf.channels(p, 8, WC); this.rock = WC[C.ice]! > 0.5 ? ROCKS.ice! : WC[C.crystal]! > 0.5 ? ROCKS.massive! : ROCKS.bedded!; if (WC[C.d]! > 0.3) return 0; } return s;
+  }
+  /** Clearance c of a point, with the rock's own shape where it is steep. */
+  clear(p: V3, r: number, c: number, fp: number): number { if (c > this.reach || !this.solid || fp > this.fine) return c; const s = this.wall(p, fp); if (s <= 0) return c; locate(p, r, this.w.R); return gap(this.rock, c, s, fp); }
+  reach = 0;
   /** First crossing along the ray, or -1. rate: pixel size per metre. */
-  trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number): number {
+  trace(o: V3, d: V3, tmin: number, tmax: number, fp0: number, rate: number, pace = 0.72): number {
     const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1;
     const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
     let last = t, graze = -1;
-    for (let i = 0; i < 700 && t < end; i++) {
-      STATS.steps++; const p = mad(o, d, t), r = len(p), fp = fp0 + rate * t, c2 = r - R - this.h(p, fp);
-      if (c2 <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, pm = mad(o, d, m); if (len(pm) - R - this.h(pm, fp0 + rate * m) > 0) a = m; else e = m; } return e; }
+    for (let i = 0; i < 1100 && t < end; i++) {
+      STATS.steps++; const p = mad(o, d, t), r = len(p), fp = fp0 + rate * t, c2 = this.clear(p, r, r - R - this.h(p, fp), fp);
+      if (c2 <= 0) { let a = last, e = t; for (let k = 0; k < 9; k++) { const m = (a + e) / 2, pm = mad(o, d, m), rm = len(pm), fm = fp0 + rate * m; if (this.clear(pm, rm, rm - R - this.h(pm, fm), fm) > 0) a = m; else e = m; } return e; }
       if (graze < 0 && c2 < 0.5 * fp && t > 50) graze = t;
-      last = t; const fall = -dot(p, d) / r; t += Math.max(c2 * 0.72 / Math.max(fall, 0.55), 0.5 * fp);
+      last = t; const fall = -dot(p, d) / r; t += Math.max(c2 * pace / Math.max(fall, 0.55), (i < 250 ? 0.5 : i < 500 ? 1 : 2.5) * fp);
     }
     // out of steps while skimming the ground, not out of the shell: this is ground, not sky (the old white specks on the horizon)
     return t < end && dot(mad(o, d, t), d) < 0 ? t : graze;      // passed within half a pixel of a crest: that is the crest
+  }
+  /** The same crossing by walking the ground's own ladder of maxima (Tevs, Ihrke and Seidel 2008, SEARCH): each block of 2^k texels knows its
+   *  highest point, so a ray above it goes straight to the block's far side; one that dips below is asked about the four smaller blocks.
+   *  One level of page for a step, the one whose texel fits the pixel there; the last texel is solved on the blended height. */
+  quick(o: V3, d: V3, tmin: number, tmax: number, rate: number): number {
+    const R = this.w.R, rt = R + this.shell, b = dot(o, d), c = dot(o, o) - rt * rt, q = b * b - c; if (q <= 0) return -1; const s = Math.sqrt(q); let t = Math.max(tmin, -b - s); const end = Math.min(tmax, -b + s); if (t >= end) return -1; STATS.rays++;
+    const lad = this.surf, sea = this.sea ? 6 : -1e9; let k = 5, x = o[0] + d[0] * t, y = o[1] + d[1] * t, z = o[2] + d[2] * t, r = Math.sqrt(x * x + y * y + z * z);
+    for (let i = 0; i < 700 && t < end; i++) {
+      STATS.steps++; const fp = rate * t, L = Math.min(24, Math.max(0, Math.round(levelFor(this.w, fp)))), top = lad.block([x, y, z], r, d, L, k), H = r - R; let go = lad.span; const max = Math.max(top, sea) + (this.solid && fp < this.fine ? 0.35 * this.reach : 0);
+      const fall = -(x * d[0] + y * d[1] + z * d[2]) / r; let t1 = t + go; const X = o[0] + d[0] * t1, Y = o[1] + d[1] * t1, Z = o[2] + d[2] * t1, r1 = Math.sqrt(X * X + Y * Y + Z * Z), low = Math.min(H, r1 - R) - (fall > 0 && r1 > r ? go * go / (2 * R) : 0);
+      if (low > max || k === 0) {
+        if (low <= max) {      // one texel left: is the ground itself crossed here?
+          const at = (u: number) => { STATS.steps++; const p = mad(o, d, u), rr = len(p), f = rate * u; return this.clear(p, rr, rr - R - this.h(p, f), f); }; const e = at(t1 = t + go); if (e <= 0) { let a = Math.max(tmin, t - 0.5 * go), z2 = t1; for (let n = 0; n < 5; n++) { const m = (a + z2) / 2; if (at(m) > 0) a = m; else z2 = m; } return z2; }
+          go = Math.max(go, 0.6 * e / Math.max(fall, 0.55)); }
+        t += go + 1e-3 * fp; x = o[0] + d[0] * t; y = o[1] + d[1] * t; z = o[2] + d[2] * t; r = Math.sqrt(x * x + y * y + z * z); if (k < 6) k++;
+      } else k = Math.max(0, k - (low < max - 4 * go ? 2 : 1));
+    }
+    return -1;
   }
   /** Share of a light's disc seen from p. */
   seen(p: V3, l: Light, fp: number, stone = false): number {
@@ -71,7 +100,7 @@ export class Scene {
     let t = fp * 1.5, best = 1; const h0 = len(p) - R;
     for (let i = 0; i < 90; i++) {
       STATS.shadow++; const q = mad(p, l.dir, t), r = len(q); if (r > R + this.shell && dot(q, l.dir) > 0) break;
-      const f = Math.max(fp, t * Math.max(l.radius * 0.5, 0.004)), c = r - R - this.h(q, f) + (i < 4 ? fp * 0.15 : 0) + 0.7 * (f - fp);      // coarser reads differ a little from the ground they stand for: without the margin they shade it in bands
+      const f = Math.max(fp, t * Math.max(l.radius * 0.5, 0.004)), c = this.clear(q, r, r - R - this.h(q, f), f) + (i < 4 ? fp * 0.15 : 0) + 0.7 * (f - fp);      // coarser reads differ a little from the ground they stand for: without the margin they shade it in bands
       best = Math.min(best, c / (t * l.radius * 2) + 0.5); if (best <= 0) return 0;
       t += Math.max(c * 0.8, fp, t * 0.045); if (t > 3 * R) break;
     }
@@ -101,9 +130,10 @@ export class Scene {
     this.h(p, fp); const wet = this.wet && !stone;
     out.fill(0); const v = scale(d, -1), mv = dot(u, v);
     if (wet) { this.shadeSea(p, u, d, fp, out, rnd); return; }
-    const foot = stone ? scale(u, R + this.h(p, fp)) : p, h = (a: V3, k: number) => this.h(mad(foot, a, k), fp), gx = (h(t1, e) - h(t1, -e)) / (2 * e), gy = (h(t2, e) - h(t2, -e)) / (2 * e), nn = stone ? stone.n : this.face(p, u, unit([u[0] - gx * t1[0] - gy * t2[0], u[1] - gx * t1[1] - gy * t2[1], u[2] - gx * t1[2] - gy * t2[2]]), fp);
+    const foot = stone ? scale(u, R + this.h(p, fp)) : p, h = (a: V3, k: number) => this.h(mad(foot, a, k), fp), gx = (h(t1, e) - h(t1, -e)) / (2 * e), gy = (h(t2, e) - h(t2, -e)) / (2 * e); let nn = stone ? stone.n : this.face(p, u, unit([u[0] - gx * t1[0] - gy * t2[0], u[1] - gx * t1[1] - gy * t2[1], u[2] - gx * t1[2] - gy * t2[2]]), fp);
+    const ws = stone ? 0 : this.wall(p, fp), wl = ws > 0 ? Math.min(1, lean(ws) / 0.9) : 0; if (wl > 0) nn = carve(this.rock, p, nn, len(p), R, fp, wl);
     const ch = CH; this.surf.channels(p, fp, ch); const alt = len(p) - R, tan = Math.hypot(gx, gy);
-    const alb = ALB, k = this.ground(p, u, alt, tan, ch, fp, alb); if (stone) this.stoneColour(p, stone.n, u, stone.id, alb, k); let var_ = Math.min(ch[C.slope]! + k.rough, 0.5);
+    const alb = ALB, k = this.ground(p, u, alt, tan, ch, fp, alb); if (stone) this.stoneColour(p, stone.n, u, stone.id, alb, k); else if (wl > 0) { const t = clamp(1 + wl * (0.3 * face.tone + 0.16 * face.pale) - wl * (0.55 * face.crack + 0.45 * face.run), 0.25, 1.6); for (let i = 0; i < this.n; i++) alb[i]! *= t; } let var_ = Math.min(ch[C.slope]! + k.rough, 0.5);
     const [b1, b2] = basis(nn), vis = stone ? 0.5 + 0.5 * dot(nn, u) : this.open(p, nn, fp, rnd.u()) * (this.rocks ? this.rocks.shade(p) : 1); void mv;
     let bounce = 0;
     for (const l of this.lights) {
@@ -158,7 +188,7 @@ export class Scene {
       case 'earth': {
         const T = ch[C.a]! - 273.15 - 0.0065 * Math.max(alt, 0) + 0.8 * mot, damp = sat(ch[C.damp]!), r = ch[C.b]! * (1 + 0.05 * mot) * (0.72 + 0.9 * damp), steep = smooth(0.62, 1.0, tan + 0.09 * mot), soft = 1 - steep;
         const tint = sat(ch[C.tint]!), crys = sat(ch[C.crystal]!);
-        set(m.limestone!); put(m.redRock!, smooth(0.25, 0.8, tint)); put(m.shale!, 0.75 * smooth(0.35, 0.55, tint) * smooth(0.72, 0.58, tint)); put(m.granite!, crys); put(m.basalt!, crys * sat(0.3 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.85 + 0.1 * mot); put(m.soil!, 0.12 + 0.4 * soft * smooth(0.5, 0.15, tan));
+        set(m.limestone!); put(m.redRock!, smooth(0.25, 0.8, tint)); put(m.shale!, 0.75 * smooth(0.35, 0.55, tint) * smooth(0.72, 0.58, tint)); put(m.granite!, crys); put(m.basalt!, smooth(1.1, 1.7, ch[C.tint]!)); put(m.basalt!, crys * sat(0.3 + 0.35 * noise(p[0] / 8e4, p[1] / 8e4, p[2] / 8e4, s + 20))); mul(0.85 + 0.1 * mot); put(m.soil!, 0.12 + 0.4 * soft * smooth(0.5, 0.15, tan));
         const clump = noise(p[0] / 420, p[1] / 420, p[2] / 420, s + 43) * shown(420, fp) + 0.6 * noise(p[0] / 95, p[1] / 95, p[2] / 95, s + 44) * shown(95, fp), dry = smooth(0.5, 0.15, r), grow = smooth(-3, 5, T);
         const bare = smooth(0.12, 0.42, tan + 0.06 * mot); put(m.sand!, soft * dry * (0.5 - 0.42 * bare)); put(m.dryGrass!, soft * grow * smooth(0.12, 0.3, r) * 0.85); put(m.grass!, soft * grow * smooth(0.26, 0.55, r + 0.04 * mot) * 0.9);
         const wood = soft * smooth(1, 7, T) * smooth(0.48, 0.85, r + 0.05 * mot + 0.1 * clump) * smooth(3, 25, alt); put(m.forest!, wood * 0.93); k.rough = 0.02 + 0.22 * wood;
@@ -169,7 +199,7 @@ export class Scene {
       }
       case 'mars': {
         const dust = sat(0.72 + this.albedoMap(u, fp) + 0.05 * mot - 0.85 * smooth(0.5, 1.1, tan + 0.05 * mot));
-        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * (0.45 + 0.45 * smooth(0.25, 0.9, tan))); const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f); { const v = shown(0.05, fp); if (v > 0) { const bed = smooth(-0.6, 0.9, noise(p[0] / 2.3, p[1] / 2.3, p[2] / 2.3, s + 50)); put(m.marsRock!, v * bed * 0.75 * smooth(1.05, 1.5, noise(p[0] / 0.03, p[1] / 0.03, p[2] / 0.03, s + 51))); put(m.marsRock!, shown(0.02, fp) * bed * 0.6 * smooth(1.1, 1.6, noise(p[0] / 0.011, p[1] / 0.011, p[2] / 0.011, s + 52))); } }      // gravel
+        set(m.marsRock!); put(m.marsDust!, dust); put(m.marsSand!, sat(ch[C.d]!) * smooth(0.95, 0.55, dust)); put(m.marsRock!, sat(ch[C.c]!) * (0.45 + 0.45 * smooth(0.25, 0.9, tan))); { const b = sat(ch[C.tint]!); const patch = shown(11, fp) * 0.5 * noise(p[0] / 11, p[1] / 11, p[2] / 11, s + 53) + shown(2.3, fp) * 0.35 * noise(p[0] / 2.3, p[1] / 2.3, p[2] / 2.3, s + 54); put(m.marsSand!, 0.55 * sat(ch[C.damp]! + 0.3 * patch * (1 - b)) * (1 - b)); put(m.shale!, 0.55 * b); put(m.redRock!, 0.3 * b); mul(1 + 0.07 * patch); } const f = sat(ch[C.b]!); mul(1.12 - 0.18 * f);
         const cap = sat(ch[C.a]! * 1.3 - 0.4 * smooth(0.12, 0.3, tan)); put(m.co2Ice!, cap); k.soil = true; k.surge = 0.9; k.width = 0.07; k.rough = 0.05; break;
       }
       case 'moon': case 'rock': {
@@ -178,7 +208,7 @@ export class Scene {
       case 'ice': {
         set(m.oldIce!); mul(0.9 + 0.05 * mot); put(m.stain!, sat(ch[C.a]! * 0.95)); put(m.blueIce!, 0.25 * smooth(0.3, 0.7, tan)); const f = sat(ch[C.b]!); void f; k.soil = true; k.surge = 0.5; k.width = 0.02; k.rough = 0.03; break;
       }
-      case 'lava': set(m.lavaRock!); put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul(1 + 0.12 * mot); k.rough = 0.08; break;
+      case 'lava': set(m.lavaRock!); put(m.ash!, sat(ch[C.d]!) * smooth(0.5, 0.2, tan) * (1 - sat(ch[C.c]! < 4 ? 1 : 0)) * 0.55 * (1 - sat(ch[C.b]! * 20))); mul((1 + 0.12 * mot) * (1 + 0.55 * ch[C.tint]!) * (1 - 0.45 * sat(ch[C.damp]!))); k.rough = 0.08; break;
       case 'ocean': set(m.seaIce!); break;
     }
     for (let i = 0; i < n; i++) alb[i] = clamp(alb[i]!, 0.005, 0.985);
@@ -251,10 +281,10 @@ export class Scene {
   }
 }
 interface Ground { rough: number; soil: boolean; surge: number; width: number }
-const GROUND: Ground = { rough: 0, soil: false, surge: 0, width: 0 }, B = () => new Float64Array(32), CH = new Float64Array(CHANNELS), ALB = B(), TS = B(), SK = B(), SL = B(), ACC = B(), LS = B(), AC = B(), TC = B(), HZ = B(), HT = B();
+const GROUND: Ground = { rough: 0, soil: false, surge: 0, width: 0 }, B = () => new Float64Array(32), CH = new Float64Array(CHANNELS), WC = new Float64Array(CHANNELS), ALB = B(), TS = B(), SK = B(), SL = B(), ACC = B(), LS = B(), AC = B(), TC = B(), HZ = B(), HT = B();
 import { lambda as S_lam } from './materials.ts';
 const S_lambda = (mu: number, v: number) => S_lam(mu, Math.sqrt(v));
-void crustT;
+void crustT; void place;
 
 /** Render columns x0..x1 of a view into linear light, one row of n values per pixel. */
 export function strip(sc: Scene, x0: number, x1: number, out: Float32Array, depth?: Float32Array): void {
