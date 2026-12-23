@@ -1,8 +1,13 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { WgslExec, WgslParser } from 'wgsl_reflect/wgsl_reflect.module.js';
+import { autoExposurePass } from '../../src/photometric/gpu/frame-graph';
+import { TelescopePass } from '../../src/photometric/gpu/telescope';
 import { SUMS_CORE, buildSumsTable, sumsStrideFor } from '../../src/photometric/gpu/telescope-pyramid';
+import { TELESCOPE_PRESETS } from '../../src/photometric/observe/telescope';
 import bright from '../../src/shaders/photometric/telescope-bright.wgsl?raw';
 import pyramid from '../../src/shaders/photometric/telescope-pyramid.wgsl?raw';
+
+afterEach(() => { vi.unstubAllGlobals(); });
 
 const R = 150, SIDE = 2 * R + 1, W = 211, H = 171;
 /** A steep core with a wide, lopsided aureole, unit integral. */
@@ -60,4 +65,39 @@ it('keeps the mass tables within the default binding at every radius', () => {
     const s = sumsStrideFor(r), half = s === 1 ? r : SUMS_CORE + Math.ceil((r - SUMS_CORE) / s);
     expect(3 * (2 * half + 2) ** 2 * 4, `radius ${r}`).toBeLessThan(128 * 2 ** 20);
   }
+});
+
+function device() {
+  const live = new Set<{ size: number }>();
+  const d = {
+    limits: { minUniformBufferOffsetAlignment: 256, maxComputeWorkgroupsPerDimension: 65535, maxBufferSize: 2 ** 28, maxStorageBufferBindingSize: 2 ** 27 },
+    createTexture: vi.fn(), createShaderModule: vi.fn(), createBindGroupLayout: vi.fn(), createPipelineLayout: vi.fn(),
+    createComputePipeline: ({ compute }: { compute: { entryPoint: string } }) => compute.entryPoint,
+    createBuffer: ({ size }: { size: number }) => {
+      const b = { size, destroy: () => { live.delete(b); } };
+      live.add(b);
+      return b;
+    },
+    createBindGroup: () => ({}), queue: { writeBuffer: () => {} },
+  };
+  vi.stubGlobal('GPUBufferUsage', { STORAGE: 128, UNIFORM: 64, COPY_DST: 8, COPY_SRC: 4 }).stubGlobal('GPUTextureUsage', {}).stubGlobal('GPUShaderStage', {});
+  return { device: d as unknown as GPUDevice, live };
+}
+
+it('fills the meter itself when a detector-only frame meters the image again', () => {
+  const { device: d } = device();
+  const { camera, survey } = TELESCOPE_PRESETS.hst;
+  const pass = new TelescopePass(d, 64, 64);
+  pass.prepare({ camera: { ...camera, presetId: 'ideal_space', virtualCamera: true, apertureDiameterM: 24 }, survey });
+  pass.bindMeter({} as GPUBuffer, {} as GPUBuffer, {} as GPUBuffer);
+  let log: string[] = [];
+  const enc = { beginComputePass: () => ({ setPipeline: (n: string) => log.push(n), setBindGroup() {}, dispatchWorkgroups() {}, end() {} }) } as unknown as GPUCommandEncoder;
+  const ctx = { telescope: pass, b: { autoExpHistPipe: 'histogram', autoExpAdaptPipe: 'adapt' }, timestampWrites() {}, width: 64, height: 64 } as unknown as Parameters<typeof autoExposurePass.encode>[1];
+  pass.encode(enc, undefined, undefined, undefined, true, true);
+  expect(pass.metered).toBe(true);
+  log = [];
+  autoExposurePass.encode(enc, ctx);
+  expect(log).toEqual(['adapt']);         // binned by the telescope's last pass
+  autoExposurePass.encode(enc, ctx);      // the reduction emptied those bins
+  expect(log).toEqual(['adapt', 'histogram', 'adapt']);
 });

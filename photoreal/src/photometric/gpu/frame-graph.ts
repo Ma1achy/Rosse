@@ -419,6 +419,9 @@ export const autoExposurePass: FramePass = {
     p.setBindGroup(0, b.autoExpAdaptBg);
     p.dispatchWorkgroups(1);
     p.end();
+    // The reduction empties the bins. A detector-only frame that meters the
+    // same image again (a new pattern) must fill them itself.
+    if (ctx.telescope) ctx.telescope.metered = false;
   },
 };
 
