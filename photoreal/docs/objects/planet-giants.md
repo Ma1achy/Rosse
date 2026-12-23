@@ -105,7 +105,7 @@ Hydrogen sulphide probably comes out too deep: retrievals put a deck at 2-7 bar.
 | `light.py` | glare, film, star field | glare and film are kept apart from the light |
 | `decks.py`, `validate.py`, `tests/` | cloud bases; comparison; 12 tests | - |
 
-**Drawn, not solved.** The arms inside polar cyclones and the turn inside the Great Red Spot are helped by a drawn spiral. The Red Spot, the larger ovals and the polar cyclones are held on set tracks. The hot-spot wave and Saturn's hexagon are standing waves added to the flow. Spot colours are set by the kind of vortex. Escaping gas is drawn far brighter than it would be.
+**Drawn, not solved.** The arms inside polar cyclones and the turn inside the Great Red Spot are helped by a drawn spiral. The Red Spot, the larger ovals and the polar cyclones are held on set tracks. The hot-spot wave and Saturn's hexagon are standing waves added to the flow. Spot colours are set by the kind of vortex. Escaping gas is drawn far brighter than it would be. The spiral drawn in the Red Spot stands still while the texture round it moves. Ringshine is a rough sum with half the star's light assumed, and is probably too strong. Views from space keep the clouds as a height field; only `fly.py` marches a volume, so the globes do not meet the rule that volumes are marched.
 
 ## 5. Checked against measurement
 
@@ -116,7 +116,7 @@ DERIVED with `validate.py`; measured albedos PRIOR (Mallama 2017).
 | Jupiter | .32 .40 .47 | .44 .54 .51 | .86 .98 1.03 |
 | Saturn | .33 .41 .48 | .34 .50 .57 | .84 .98 1.03 |
 | Uranus | .53 .45 .30 | .56 .49 .26 | .79 .76 .53 |
-| Neptune | .53 .43 .26 | .56 .44 .23 | .78 .73 .49 |
+| Neptune | .53 .43 .27 | .56 .44 .23 | .78 .73 .49 |
 
 - Colours of cloud and dye were adjusted by hand, so this is a fit, not a prediction. **Jupiter is still about a quarter too dark in green and blue, Saturn a sixth in green and red.** The first version was 45 % too dark; the check found it.
 - Winds, day-39 mean against the input table: rms 4.4 m/s on Jupiter, 2.6 Saturn, 7.3 Neptune, 0.1 Uranus. The jets are pulled toward the table, so this shows only that storms do not wreck them. Smoothing lowers Jupiter's peak at 23.7 N well below 158 m/s.
@@ -149,7 +149,11 @@ DERIVED with `validate.py`; measured albedos PRIOR (Mallama 2017).
 2. Round 2: one-signed storms merged into a second giant spot; clearings were pale; far cloud was lost in false haze, because the ratio of two vanishing transmittances was used.
 3. Round 3: clearings looked like holes full of sky; the patch ended before the horizon; small clouds looked like orange peel; no polar arms.
 4. Round 4: Jupiter and Saturn far too dark against measured albedo; ring detail too weak; far worlds speckled by noise of one size.
-5. Round 5: natural Jupiter colours; the night side was drowned by glare; the Saturn storm hardly showed.
+5. Round 5: colours came right for Jupiter; the night side was drowned by glare; the Saturn storm hardly showed; Neptune's clouds looked embossed. All three were changed afterwards.
+
+Comparison was from memory and written descriptions: no photograph could be opened in this session, so nothing was set side by side with a real picture.
+
+Pictures were drawn over about three hours while settings changed, so a few finals (Jupiter, Saturn full, great spot) come from slightly earlier versions of the code than the last commit.
 
 ## 8. What we must build
 
