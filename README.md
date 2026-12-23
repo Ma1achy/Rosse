@@ -7,3 +7,7 @@ Drawn by `photoreal/tools/objects/landforms/draw.ts` on `cloud/landforms-water`;
 | braid-air, braid-low, braid-ground | A braided river of rock-flour water in a mountain valley: from 900 m, from 130 m, and standing on a bar |
 | canyon-air, canyon-rim, canyon-river | A stepped canyon 1300 m deep in layered rock: from 2 km up, from the brink, and from a sand bank at the river |
 | meander-air, meander-low, meander-ground | A meandering river with sand bars, bar ridges and cut-off lakes, forest by age of the ground |
+| karst-air, karst-low, karst-ground | Limestone towers and cones round a river plain; the ground is older toward the river |
+| delta-air, delta-orbit | A bird's-foot delta with its brown plume |
+| glacier-air | Valley glaciers with middle moraines from each junction |
+| atoll-air, fan-air | A ring reef with palm islands; fans at a dry mountain front |
