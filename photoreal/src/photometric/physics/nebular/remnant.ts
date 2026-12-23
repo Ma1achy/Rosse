@@ -3,18 +3,17 @@
  * Units: kyr, pc, km/s, H per cm^3, erg/s; E in 1e51 erg.
  */
 const PC_CM = 3.0857e18, KMS = 977.8;   // pc per kyr in km/s
-/** Core collapses per Msun formed: Kroupa's mass function, 8-100 Msun [M, pop.py]. */
-export const CC_PER_MSUN = 0.0105;
-/** Stars of 8-100 Msun die between these ages, Myr [U]. */
-export const CC_FROM = 3, CC_UNTIL = 40;
-/** Type Ia per core collapse in a galaxy like the Milky Way [M]. */
-export const IA_PER_CC = 0.2;
-/** Share of core collapses outside older cavities, which alone make an optical shell. Published: 6-50 %; the notes use 40-50 %. */
-export const OUTSIDE = 0.45;
 /** A shock slower than this no longer shows in optical lines [A]. */
 export const OPTICAL_KMS = 70;
-/** Wolf-Rayet stars per Msun/yr and the share of them with a ring. */
-export const WR_PER_SFR = 700, WR_RINGS = 0.31;
+/**
+ * A shell whose mean H-alpha brightness has fallen to that of the diffuse gas is no longer an object: 2 rayleighs [A].
+ * erg/s/cm^2/sr.
+ */
+export const FADED = 2 * 2.41e-7;
+/** Mean H-alpha brightness of a whole cooled shell: both sides, over its disc. */
+export const shellBrightness = (v: number, n: number) => HA_PER_HB * shockHbeta(Math.min(v, 150), n * Math.max(1, (v / 150) ** 2)) / Math.PI;
+/** Share of Wolf-Rayet stars with a ring. */
+export const WR_RINGS = 0.31;
 
 /** Shell formation in even gas (Kim & Ostriker 2015). */
 export const shellTime = (n: number, E = 1) => 44 * E ** 0.22 * n ** -0.55;

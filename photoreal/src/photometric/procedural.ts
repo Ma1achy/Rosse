@@ -3,6 +3,7 @@ export { f16BitsToF32 };
 import { clusterStarLum, discMean, hiiClusters } from './volume/hii-clusters';
 import { remnants } from './volume/remnants';
 import { sceneDust } from './physics/gas/birthplace';
+import { galaxyCensus } from './physics/nebular/census';
 import { VolumeKind } from './types';
 import { emitFractalDustSubsystem as emitS0Dust } from './subsystems/s0-dust';
 import { absorbedLuminosity } from './physics/dust-budget';
@@ -472,8 +473,9 @@ export function generateGalaxySplats(
   }
 
   if (ctx.gas?.tables?.mH2 && nHiiMax && capture) {
-    ctx.hii = hiiClusters(ctx.gas, sceneDust(ctx), capture.records);
-    ctx.remnants = remnants(ctx.gas, sceneDust(ctx), capture.records, discMean(ctx, ctx.gas));
+    const census = galaxyCensus(ctx, ctx.gas, sfActivity);
+    if (census.regions.length) ctx.hii = hiiClusters(ctx.gas, census);
+    ctx.remnants = remnants(ctx, ctx.gas, sceneDust(ctx), census, discMean(ctx, ctx.gas));
   }
 
   if (early) {

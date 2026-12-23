@@ -32,7 +32,7 @@ export function ionisingSite(field: AnalyticDiscGas, donor: ObRootDonor) {
   // Confined birth clouds intercept more of the ionising flux.
   // Use the natal compression, retaining the donor's drift and the
   // integrated photon budget when normalising over all associations.
-  const birth = molecularSite(field, donor.id.candidateIndex, field.frame.params.seed >>> 0);
+  const birth = molecularSite(field, donor.slot, field.frame.params.seed >>> 0);
   // A drifting cluster illuminates less of the natal complex.
   // Model its projected covering with a 210 pc Gaussian and retain
   // a diffuse floor even after the association has left the cloud.

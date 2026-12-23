@@ -5,6 +5,7 @@
  */
 import { pcg4d } from '../../../rosse-core/rng';
 import { stellarBudget } from '../galaxy-model';
+import { birthplace, clump, sceneDust } from '../gas/birthplace';
 import { molecularSite } from '../gas/clouds';
 import type { AnalyticDiscGas } from '../gas/gas-field';
 import { ABSORBED_PER_SFR, absorbedRate } from '../gas/ionisation';
@@ -43,7 +44,10 @@ export interface Region {
   q: number; held: number; ageMyr: number; msun: number; clusters: number;
   /** Heaviest living star, Msun; ionised density, cm^-3. */
   star: number; n: number;
+  members: Member[];
 }
+/** A cluster of a region: rank in its complex (names its stars), Msun, Myr, place. */
+export interface Member { k: number; msun: number; ageMyr: number; at: V3 }
 export interface Blast { complex: number; at: V3; ageKyr: number; msun: number }
 export interface Census {
   complexes: Complex[]; regions: Region[]; blasts: Blast[];
@@ -76,6 +80,9 @@ export function birthChance(ctx: GalaxyStructureContext, column: number, radius:
   const edge = smoothstep01(1.05, 2.35, radius), stir = Math.max(open(p.collisionalRing), open(p.ramPressure), open(p.polarRing), smoothstep01(0, .45, p.mergerSep ?? 0));
   return (.00001 + .99999 * formation) * column / (column + 5) * quench * (1 - .86 * shear * (1 - ctx.wEllip)) * (1 - .94 * edge * (1 - stir));
 }
+
+/** This many of the heaviest complexes are placed in a clump found coarse to fine [A]. */
+const DENSE = 1200;
 
 /** All complexes of one cycle, alive or not. Their masses add up to the star formation of the cycle. */
 export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, sfr: number): { list: Complex[]; slots: number } {
@@ -114,13 +121,48 @@ export function drawComplexes(ctx: GalaxyStructureContext, gas: AnalyticDiscGas,
       cloudN: L.cloudDensity(cloudMsun), discN: Math.max(0.05, (column / layer.H2.rms + gas.sigma('HI', site.r, site.phi) / layer.HI.rms) / Math.sqrt(2 * Math.PI) * L.H_PER_MSUN_PC3 * Math.exp(-0.5 * (zPc / layer.HI.rms) ** 2)),
       top, logZ: oh12(t.profiles, site.r) - 8.69, ridge: site.ridge });
   }
+  // Heaviest first. Those get a dense clump of the scene's own dust field as birthplace, small young ones a denser spot near by.
+  list.sort((a, b) => b.msun - a.msun || a.slot - b.slot);
+  const dust = sceneDust(ctx);
+  list.forEach((c, i) => {
+    const old: V3 = [c.at[0] - c.moved[0], c.at[1] - c.moved[1], c.at[2] - c.moved[2]];
+    if (i >= DENSE && (c.msun < 300 || c.ageMyr > 12)) return;
+    const born = i < DENSE ? birthplace(ctx, gas, dust, c.slot, c.generation, c.r, c.phi) : clump(dust, seed, 65536 * (c.generation & 4095) + c.slot, old, pc, [{ n: 6, scatter: 40, width: 16, height: 10 }]);
+    c.at = [born[0] + c.moved[0], born[1] + c.moved[1], born[2] + c.moved[2]];
+    c.zPc = (born[2] - evalYoungMidplaneZ(ctx, c.r / k, c.phi)) / pc;
+  });
   return { list, slots: slot };
 }
 
-interface Cluster { msun: number; ageMyr: number; at: V3; q: number; star: number; radius: number }
+interface Cluster extends Member { q: number; star: number; radius: number }
+
+/** Every star above 8 Msun of the k-th cluster of a complex, one by one. The count is Poisson, so a small cluster may have none. */
+export function eachHeavyStar(seed: number, c: { slot: number; generation: number }, k: number, msun: number, fn: (mass: number, j: number) => void) {
+  const mean = L.HEAVY_PER_MSUN * msun;
+  for (let j = 0, sum = 0; j < 200000; j += 2) {
+    const s = four(seed ^ 0x5a17, c.slot + (c.generation & 255) * 0x1000000, 65536 * k + j);
+    for (const o of [0, 2]) {
+      sum -= Math.log(s[o]!);
+      if (sum > mean) return;
+      fn(L.starMass(s[o + 1]!), j + o / 2);
+    }
+  }
+}
+/** Lanes 0-3 of a complex's cluster, for whoever draws more of it. */
+export const memberRandom = (seed: number, c: { slot: number; generation: number }, k: number, lane: number) => four(seed ^ 0x71c3, c.slot + (c.generation & 255) * 0x1000000, 4096 * k + lane);
 
 /** Stars formed today, Msun/yr, by the scene's own bookkeeping. */
 export const censusSfr = (gas: AnalyticDiscGas, activity: number) => absorbedRate(gas, activity) / ABSORBED_PER_SFR;
+
+const drawn = new WeakMap<AnalyticDiscGas, { key: string; census: Census }>();
+/** The census of a galaxy's disc, drawn once for its gas, activity and time. */
+export function galaxyCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, activity: number): Census {
+  const p = ctx.params, key = JSON.stringify([activity, p, sceneDust(ctx)]), known = drawn.get(gas);
+  if (known?.key === key) return known.census;
+  const census = drawCensus(ctx, gas, activity);
+  drawn.set(gas, { key, census });
+  return census;
+}
 
 export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, activity: number): Census {
   const sfr = gas.tables?.mH2 ? censusSfr(gas, activity) : 0, seed = gas.frame.params.seed >>> 0, pc = 1 / (1000 * gas.kpcPerUnit);
@@ -148,31 +190,22 @@ export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, ac
       // Stars follow the cloud's gas, density ~ r^-2: even in radius, so they crowd round the middle where the heaviest sits.
       const far = k ? c.cloudPc * a * pc : 0, z = 2 * b - 1, across = far * Math.sqrt(1 - z * z);
       const at: V3 = [c.at[0] + across * Math.cos(2 * Math.PI * g), c.at[1] + across * Math.sin(2 * Math.PI * g), c.at[2] + 0.6 * far * z];
-      // Massive stars one by one: the count is Poisson, so a small cluster may have none.
-      const mean = L.HEAVY_PER_MSUN * m;
-      let q = 0, star = 0, sum = 0;
-      for (let j = 0; j < 200000; j += 2) {
-        const s = four(seed ^ 0x5a17, c.slot + (c.generation & 255) * 0x1000000, 65536 * k + j);
-        let done = false;
-        for (const o of [0, 2]) {
-          sum -= Math.log(s[o]!);
-          if (sum > mean) { done = true; break; }
-          const M = L.starMass(s[o + 1]!), life = L.starLife(M);
-          out.stars++;
-          if (age < life) { q += L.starQ(M) * L.starFade(age / life); if (M > star) star = M; if (M > L.wrFrom(c.logZ) && age > life - L.WR_MYR) out.wolfRayet.push({ complex: index, at, msun: M }); }
-          else {
-            if (age - life < 5) dying++;
-            if (1e3 * (age - life) < BLAST_WINDOW) {
-              // Leaves home at some 4.5 km/s each way, a tenth of them much faster.
-              const [d, e, f2, i] = four(seed ^ 0x3b1a, c.slot, 131072 * k + j + o / 2), go = (i < 0.1 ? 25 : 4.5) * life * pc;
-              const [p2, r2] = four(seed ^ 0x3b1b, c.slot, 131072 * k + j + o / 2);
-              out.blasts.push({ complex: index, ageKyr: 1e3 * (age - life), msun: M, at: [at[0] + gauss(d, e) * go, at[1] + gauss(f2, p2) * go, at[2] + 0.5 * gauss(p2, r2) * go] });
-            }
+      let q = 0, star = 0;
+      eachHeavyStar(seed, c, k, m, (M, j) => {
+        const life = L.starLife(M);
+        out.stars++;
+        if (age < life) { q += L.starQ(M) * L.starFade(age / life); if (M > star) star = M; if (M > L.wrFrom(c.logZ) && age > life - L.WR_MYR) out.wolfRayet.push({ complex: index, at, msun: M }); }
+        else {
+          if (age - life < 5) dying++;
+          if (1e3 * (age - life) < BLAST_WINDOW) {
+            // Leaves home at some 4.5 km/s each way, a tenth of them much faster.
+            const [d, e, f2, i] = four(seed ^ 0x3b1a, c.slot, 131072 * k + j), go = (i < 0.1 ? 25 : 4.5) * life * pc;
+            const [p2, r2] = four(seed ^ 0x3b1b, c.slot, 131072 * k + j);
+            out.blasts.push({ complex: index, ageKyr: 1e3 * (age - life), msun: M, at: [at[0] + gauss(d, e) * go, at[1] + gauss(f2, p2) * go, at[2] + 0.5 * gauss(p2, r2) * go] });
           }
         }
-        if (done) break;
-      }
-      if (q > 0) here.push({ msun: m, ageMyr: age, at, q, star, radius: L.regionRadius(q, age, c.cloudPc, c.cloudN, c.discN) });
+      });
+      if (q > 0) here.push({ k, msun: m, ageMyr: age, at, q, star, radius: L.regionRadius(q, age, c.cloudPc, c.cloudN, c.discN) });
     }
     out.ccRate += dying / 5e4;
     const total = here.reduce((s, x) => s + x.q, 0);
@@ -184,8 +217,9 @@ export function drawCensus(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, ac
     const found: Region[] = [];
     for (const x of here) {
       const host = found.find(r => Math.hypot(...r.at.map((y, a) => y - x.at[a]!)) / pc < r.radiusPc + x.radius);
-      if (host) { host.q += x.q; host.msun += x.msun; host.clusters++; host.radiusPc = Math.max(host.radiusPc, L.regionRadius(host.q, host.ageMyr, c.cloudPc, c.cloudN, c.discN)); }
-      else found.push({ complex: index, at: x.at, radiusPc: x.radius, q: x.q, held: 0, ageMyr: x.ageMyr, msun: x.msun, clusters: 1, star: x.star, n: 0 });
+      const own: Member = { k: x.k, msun: x.msun, ageMyr: x.ageMyr, at: x.at };
+      if (host) { host.members.push(own); host.q += x.q; host.msun += x.msun; host.clusters++; host.radiusPc = Math.max(host.radiusPc, L.regionRadius(host.q, host.ageMyr, c.cloudPc, c.cloudN, c.discN)); }
+      else found.push({ complex: index, at: x.at, radiusPc: x.radius, q: x.q, held: 0, ageMyr: x.ageMyr, msun: x.msun, clusters: 1, star: x.star, n: 0, members: [own] });
     }
     for (const r of found) {
       r.held = r.q * L.heldShare(r.radiusPc, c.cloudPc); r.n = L.ionisedN(r.held, r.radiusPc);

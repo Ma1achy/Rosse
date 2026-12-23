@@ -1,14 +1,18 @@
 /**
  * Where a galaxy's remnants and wind bubbles are, how old and how bright: the counts and rules of
- * docs/objects/dying-stars.md sections 1 and 2, drawn from the scene's own clusters, old disc and gas.
+ * docs/objects/dying-stars.md sections 1 and 2, for the explosions and Wolf-Rayet stars of the scene's own census, its old stars and gas.
  * Shapes come later, from the gas, on the GPU (remnant-build.wgsl).
  */
 import { dustField, type DustFieldParams } from '../physics/dust/field';
 import { random } from '../physics/gas/clouds';
 import type { AnalyticDiscGas } from '../physics/gas/gas-field';
-import { blastRadius, CC_FROM, CC_PER_MSUN, CC_UNTIL, HA_PER_HB, IA_PER_CC, opticalUntil, OUTSIDE, pulsarRadius, WR_PER_SFR, WR_RINGS } from '../physics/nebular/remnant';
+import { blastRadius, blastSpeed, FADED, HA_PER_HB, opticalUntil, pulsarRadius, shellBrightness, WR_RINGS } from '../physics/nebular/remnant';
 import { carryFront, FEW, sectorLight, type Surroundings } from '../physics/nebular/surroundings';
-import type { ObRootDonor } from '../subsystems/star-clusters';
+import type { Census } from '../physics/nebular/census';
+import { bubbleRadius } from '../physics/nebular/chain';
+import { stellarBudget } from '../physics/galaxy-model';
+import { SCENE_RD } from '../physics/units';
+import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
 import type { SceneMean } from './hii-clusters';
 
 type V3 = [number, number, number];
@@ -53,12 +57,12 @@ const unit = (seed: number, i: number, l: number): V3 => {
 /** Whole number whose mean is x, from one random number. */
 const count = (x: number, u: number) => Math.floor(x) + (u < x - Math.floor(x) ? 1 : 0);
 
-export function remnants(gas: AnalyticDiscGas, dust: DustFieldParams, donors: readonly ObRootDonor[], mean: SceneMean): RemnantPopulation {
+export function remnants(ctx: GalaxyStructureContext, gas: AnalyticDiscGas, dust: DustFieldParams, census: Census, mean: SceneMean): RemnantPopulation {
   const seed = (gas.frame.params.seed ^ 0x5e4a) >>> 0, pc = 1 / (1000 * gas.kpcPerUnit), shells: Shell[] = [];
-  const out: RemnantPopulation = { shells, ccRate: 0, iaRate: 0, optical: 0, hidden: 0, windBubbles: 0 };
+  const out: RemnantPopulation = { shells, ccRate: census.ccRate, iaRate: census.iaRate, optical: 0, hidden: 0, windBubbles: 0 };
   // Gas around a blast: the disc's mean, part of it the smooth warm gas that fills the space between the clouds (0.3 [A]),
-  // the rest the field averaged over the remnant's size.
-  const around = (p: V3) => Math.min(30, Math.max(0.03, mean(p) * (0.3 + 0.7 * dustField(dust, null, p, 20 * pc))));
+  // the rest the field averaged over the remnant's size. Off the disc: the hot halo, 0.003 per cm^3 [A].
+  const around = (p: V3) => Math.min(30, Math.max(0.003, mean(p) * (0.3 + 0.7 * dustField(dust, null, p, 20 * pc))));
   const logn = (key: number, l: number, mid: number, sigma: number) => mid * Math.exp(sigma * Math.max(-2.2, Math.min(2.2, normal(seed, key, l))));
   const times = (v: V3, s: number) => v.map(x => x * s) as V3;
   const plain = (centre: V3): Surroundings => ({ layer: { z: centre[2] / pc, height: 120 }, grain: 1 });
@@ -97,15 +101,15 @@ export function remnants(gas: AnalyticDiscGas, dust: DustFieldParams, donors: re
   /** Pulsar speed, km/s: two Maxwellians, 42 % slow (128) and the rest fast (298). */
   const kick = (key: number) => { const s = random(seed, key, 90) < 0.42 ? 128 : 298; return s * Math.hypot(normal(seed, key, 91), normal(seed, key, 93), normal(seed, key, 95)); };
 
-  /** Whether a place lies in one of the old holes that fill much of a disc: the likelier the thinner its gas. */
-  const hollow = (key: number, at: V3) => random(seed, key, 20) >= 1 / (1 + (1 / OUTSIDE - 1) * (0.4 / around(at)) ** 1.2);
-  const ageOf = (key: number) => Math.max(0.15, WINDOW * random(seed, key, 1));
+  const aged = new Map<number, number>(), ageOf = (key: number) => aged.get(key) ?? Math.max(0.15, WINDOW * random(seed, key, 1));
   /** older: the group's remnants still standing when this one goes off. Returns its own radius now, pc. */
   const explode = (key: number, centre: V3, mass: number, older: readonly { at: V3; radius: number }[] = []): number => {
     const ia = !mass, age = ageOf(key), n = around(centre);
     const E = Math.exp(Math.log(0.6) + 0.6 * Math.max(-1.5, Math.min(1.5, normal(seed, key, 2)))), M = ia ? 1.4 : mass > 30 ? 6 : Math.max(5, 0.75 * mass);
     // Walls and clouds keep a front shining for longer than the plain gas would.
     if (age > 1.6 * opticalUntil(n, E)) return blastRadius(age, n, E, M);
+    // Young ones are found by their X-rays, ejecta or hydrogen light; old ones only while they outshine the diffuse gas.
+    if (age > 20 && shellBrightness(blastSpeed(age, n, E, M), n) < FADED) { out.hidden++; return blastRadius(age, n, E, M); }
     const b = base(key, centre), e = causes(key, centre, n, mass, blastRadius(age, n, E, M)), soft = 0.55 + 0.4 * random(seed, key, 11);
     // The nearest older remnant of the group: this front meets its wall, then its empty inside.
     const beside = older.map(o => ({ radius: o.radius, at: o.at.map((x, i) => (x - centre[i]!) / pc) as V3 })).sort((a, b) => Math.hypot(...a.at) - a.radius - Math.hypot(...b.at) + b.radius)[0];
@@ -141,34 +145,33 @@ export function remnants(gas: AnalyticDiscGas, dust: DustFieldParams, donors: re
     return f.radius;
   };
 
-  // Core collapse, in the clusters whose stars of 8-100 Msun are dying now.
-  const blown: { at: V3; radius: number }[] = [];
-  for (const d of donors) {
-    const slot = 65537 * d.id.candidateIndex + 257 * (d.id.generation ?? 0);
-    if (d.ageMyr >= CC_FROM && d.ageMyr < CC_UNTIL) {
-      const rate = CC_PER_MSUN * d.birthMsun / ((CC_UNTIL - CC_FROM) * 1e3);   // per kyr
-      out.ccRate += 100e-3 * rate;
-      // Stars leave their birthplace at some 4.5 km/s each way before they die.
-      const wide = Math.hypot(40, 4.6 * d.ageMyr), high = Math.min(90, Math.hypot(20, 2.3 * d.ageMyr));
-      const group: { key: number; at: V3; age: number }[] = [], standing: { at: V3; radius: number }[] = [];
-      for (let k = 0, m = count(rate * WINDOW, random(seed, slot, 0)); k < m; k++) {
-        const key = 0x100000 + 97 * slot + k;
-        // The rest go off inside the hole made by the cluster's earlier ones and light no shell until they reach its wall.
-        const at = d.positionHr.map((x, a) => x + (a < 2 ? wide : high) * pc * normal(seed, key, 22 + 2 * a)) as V3;
-        // Thin gas is what those holes are made of, so the share outside them follows the density: OUTSIDE at 0.4 per cm^3 [A].
-        if (hollow(key, at)) { out.hidden++; continue; }
-        group.push({ key, age: ageOf(key), at });
-      }
-      for (const g of group.sort((a, b) => b.age - a.age)) {
-        // Inside an older remnant there is next to no gas left to light.
-        if (standing.some(o => Math.hypot(...g.at.map((x, i) => x - o.at[i]!)) / pc < o.radius)) { out.hidden++; continue; }
-        // The stars that die now are the heaviest left: 100 Msun at 3 Myr, 8 at 40.
-        standing.push({ at: g.at, radius: explode(g.key, g.at, 8 * (CC_UNTIL / d.ageMyr) ** 0.975 * (0.9 + 0.2 * random(seed, g.key, 21)), standing) });
-      }
+  // Core collapse: the census's own stars, each with its place, mass and time since it went off.
+  const groups = new Map<number, { key: number; at: V3; age: number; mass: number }[]>();
+  // A number of its own for each explosion or ring of a complex.
+  const counts = new Map<number, number>(), next = (complex: number) => { const n = counts.get(complex) ?? 0; counts.set(complex, n + 1); return 1009 * census.complexes[complex]!.slot + n; };
+  for (const b of census.blasts) {
+    const c = census.complexes[b.complex]!, key = 0x100000 + next(b.complex);
+    // Inside the hole that its own group has blown there is next to no gas left to light, up to the wall.
+    const hole = c.msun > 300 ? bubbleRadius(c.msun, c.ageMyr, c.discN) : 0;
+    if (Math.hypot(...b.at.map((x, a) => x - c.at[a]!)) / pc < 0.9 * hole) { out.hidden++; continue; }
+    aged.set(key, Math.max(0.15, b.ageKyr));
+    const g = { key, at: b.at, age: b.ageKyr, mass: b.msun }, list = groups.get(b.complex);
+    if (list) list.push(g); else groups.set(b.complex, [g]);
+  }
+  for (const group of groups.values()) {
+    const standing: { at: V3; radius: number }[] = [];
+    for (const g of group.sort((a, b) => b.age - a.age)) {
+      // Nor inside an older remnant.
+      if (standing.some(o => Math.hypot(...g.at.map((x, i) => x - o.at[i]!)) / pc < o.radius)) { out.hidden++; continue; }
+      standing.push({ at: g.at, radius: explode(g.key, g.at, g.mass, standing) });
     }
-    // Wolf-Rayet stars live in clusters of 3-6 Myr.
-    if (d.ageMyr >= 3 && d.ageMyr < 6) for (let k = 0, m = count(WR_PER_SFR * WR_RINGS * d.birthMsun / 3e6, random(seed, slot, 30)); k < m; k++) {
-      const key = 0x8000000 + 97 * slot + k, at = d.positionHr.map((x, a) => x + 15 * pc * normal(seed, key, 22 + 2 * a)) as V3, b = base(key, at);
+  }
+  // Rings round Wolf-Rayet stars.
+  const blown: { at: V3; radius: number }[] = [];
+  census.wolfRayet.forEach(w => {
+    const key = 0x8000000 + next(w.complex);
+    if (random(seed, key, 47) >= WR_RINGS) return;
+    const at = w.at.map((x, a) => x + 15 * pc * normal(seed, key, 22 + 2 * a)) as V3, b = base(key, at);
       // Radii 1.5-12 pc, log-normal about 5.5 (mean diameter 12 pc); shapes 29 % clean, 39 % broken, 32 % mixed. The star's
       // light, about 1e49 photons/s, is what makes them shine; a thin shell takes some 5 % of it [A].
       const L = (l: number) => random(seed, key, l), n = around(at), u = L(7), ha = logn(key, 12, 7e35, 0.6), kind = u < 0.29 ? 0 : u < 0.68 ? 1 : 2, soft = [0.3, 0.95, 0.65][kind]!;
@@ -177,11 +180,11 @@ export function remnants(gas: AnalyticDiscGas, dust: DustFieldParams, donors: re
       if (L(13) < 0.08) {
         // A runaway: its wind meets the gas head-on, a bow instead of a bubble. Stand-off 0.2-1.5 pc.
         shells.push({ ...b, id: `w${key}`, kind: ShellKind.BOW, axis: way, radiusPc: 2.2 * 0.2 * 7.5 ** L(6), ageKyr: 100, speed: 60, n, ha: 0.1 * ha, o3: 0.03 * ha, cover: 1, soft: 0.3, slope: 0.05 });
-        out.windBubbles++; continue;
+        out.windBubbles++; return;
       }
       const R = Math.min(12, Math.max(1.5, logn(key, 6, 5.5, 0.4)));
       // Stars closer than their bubbles share one hole, and the ring round them belongs to the first.
-      if (blown.some(o => Math.hypot(...at.map((x, i) => x - o.at[i]!)) / pc < 0.8 * (o.radius + R))) continue;
+      if (blown.some(o => Math.hypot(...at.map((x, i) => x - o.at[i]!)) / pc < 0.8 * (o.radius + R))) return;
       blown.push({ at, radius: R });
       // The star's own motion, 5-40 km/s, and the gas around thin the shell on one side; a partner or fast spin makes it long.
       e.slope = { dir: way, perPc: logn(key, 16, 0.55, 0.7) / R };
@@ -191,16 +194,20 @@ export function remnants(gas: AnalyticDiscGas, dust: DustFieldParams, donors: re
       shells.push({ ...shell, id: `w${key}`, kind: ShellKind.WIND, radiusPc: R, ha, o3: 0.4 * o * HA_PER_HB * ha, cover: [0.95, 0.35 + 0.2 * L(31), 0.65][kind]!, slope: 0.03 + 0.05 * L(32) },
         { ...shell, id: `o${key}`, kind: ShellKind.SKIN, radiusPc: R * (1.03 + 0.17 * L(9)), ha: 0, o3: (0.1 + 0.6 * o) * ha, cover: 0.5, soft: 0.7 * soft, slope: 0.04 });
       out.windBubbles++;
-    }
-  }
-  // Type Ia follow the old disc: half thin, half 800 pc high; scale length from the galaxy's own frame.
-  out.iaRate = IA_PER_CC * out.ccRate;
-  const Rd = 2.9 / gas.kpcPerUnit;
+  });
+  // Type Ia follow the old stars: the spheroid's share round the middle, the disc's half thin, half 800 pc high.
+  const { bulgeFraction } = stellarBudget(ctx.params);
   for (let k = 0, m = count(out.iaRate * 10 * WINDOW, random(seed, 0, 3)); k < m; k++) {
-    const key = 0x4000000 + k, u = Math.max(1e-6, random(seed, key, 30) * random(seed, key, 31)), r = -Rd * Math.log(u), t = 2 * Math.PI * random(seed, key, 32);
-    const h = random(seed, key, 33) < 0.5 ? 300 : 800, z = random(seed, key, 34) - 0.5;
-    const at: V3 = [r * Math.cos(t), r * Math.sin(t), -h * pc * Math.sign(z) * Math.log(Math.max(1e-6, 1 - 2 * Math.abs(z)))];
-    if (hollow(key, at)) { out.hidden++; continue; }
+    const key = 0x4000000 + k, t = 2 * Math.PI * random(seed, key, 32), z = random(seed, key, 34) - 0.5;
+    let at: V3;
+    if (random(seed, key, 35) < bulgeFraction) {
+      // As the planetary nebulae (planetary/population.ts).
+      const q = Math.sqrt(0.694 * random(seed, key, 30)), r = 0.2 * SCENE_RD * q / (1 - q), h = r * Math.sqrt(1 - 4 * z * z);
+      at = [h * Math.cos(t), h * Math.sin(t), 0.7 * 2 * z * r];
+    } else {
+      const r = -SCENE_RD * Math.log(Math.max(1e-6, random(seed, key, 30) * random(seed, key, 31))), h = random(seed, key, 33) < 0.5 ? 300 : 800;
+      at = [r * Math.cos(t), r * Math.sin(t), -h * pc * Math.sign(z) * Math.log(Math.max(1e-6, 1 - 2 * Math.abs(z)))];
+    }
     explode(key, at, 0);
   }
   return out;
