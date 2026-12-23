@@ -1,4 +1,4 @@
-mod air; mod bvh; mod draw; mod m; mod noise; mod rock; mod scene; mod stone; mod tint; mod valley;
+mod air; mod bvh; mod contact; mod draw; mod m; mod noise; mod rock; mod scene; mod stone; mod tint; mod valley;
 use draw::*;
 // photo-real SCENE WIDTH SPP OUT [look] [detail] [step]
 fn main() {

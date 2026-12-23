@@ -29,6 +29,7 @@ pub fn draw(sc: &Scene, air: &Air, cam: &Cam, spp: u32, look: Look, water: V) ->
                     let e = 2e-4 + ht.t * 2e-5;
                     if s.kind == Kind::Water { let n = 1.333; let c = -s.n.dot(d); let f = if inside { let q = 1.0 - n * n * (1.0 - c * c); if q <= 0.0 { 1.0 } else { fresnel(q.sqrt(), n) } } else { fresnel(c.max(0.0), n) };
                         if rng.u() < f { d = (d + s.n * (2.0 * c)).unit(); if d.dot(s.ng) < 0.0 { d = (d - s.ng * (d.dot(s.ng) * 1.02)).unit(); } o = s.p + s.ng * e; } else { let r = if inside { n } else { 1.0 / n }; let q = (1.0 - r * r * (1.0 - c * c)).max(0.0).sqrt(); d = (d * r + s.n * (r * c - q)).unit(); o = s.p - s.ng * e; inside = !inside; } continue; }
+                    if s.back && s.kind == Kind::Ground { break; } // inside the rock: no light
                     let col = if look == Look::Grey { V::all(0.35) } else { s.col }; let v = -d; let sg = 0.7 * (1.0 - s.w); let (u1, u2) = pair(k, id, 20 + 2 * b); let (sx, sy) = disc(u1, u2); let sd = (air.sun + (st * sx + sb * sy) * air.width).unit();
                     // passes light: a leaf seen from its shaded side
                     let thin = s.kind == Kind::Leaf; let (cs, cg) = (s.n.dot(sd), s.ng.dot(sd)); let tr = if thin { V(col.0 * 0.75, col.1 * 0.95, col.2 * 0.45) } else { V::default() };
