@@ -13,14 +13,18 @@ def glare(L, px, share):
 def film(x):
     """Straight through the middle, a long shoulder: grey .18 to .17, a white card to .62 (screen .81), eight times white to .95."""
     a = np.maximum(x, 0)**1.35; return a / (a + .50)
-def develop(L, card, px, ev=0., wb=1.05, auto=False, share=.03):
+def develop(L, card, px, ev=0., wb=1.05, auto=False, share=.03, fixed=None):
     G = glare(L, px, share); Y = G @ np.array([.2126, .7152, .0722], 'f4'); cy = float(card @ [.2126, .7152, .0722])
     # a camera does not follow the card alone: bright sky or sparkle that fills the frame pulls it down
     cy = max(cy, np.percentile(Y, 90) / 2.6)
     if auto: cy = max(np.percentile(Y, 50) / .16, np.percentile(Y, 98) / 1.1)
+    if fixed is not None: cy = fixed.setdefault('cy', cy)   # one exposure for a whole clip
     bal = (cy / np.maximum(card * (cy / float(card @ [.2126, .7152, .0722])), 1e-30))**wb; x = G * (.80 * 2.**ev / cy) * bal; m = np.array([[.93, .055, .015], [.03, .94, .03], [.015, .065, .92]], 'f4'); y = np.clip(film(x @ m.T), 0, 1)
     return np.where(y < .0031308, 12.92 * y, 1.055 * y**(1 / 2.4) - .055)
 if __name__ == '__main__':
     a = sys.argv; g = lambda k, d: float(a[a.index(k) + 1]) if k in a else d
     def one(i, o): L, card, px = load(i); im = develop(L, card, px, g('--ev', 0.), g('--wb', 1.05), g('--auto', 0) > 0); r = np.random.default_rng(0); Image.fromarray(np.clip(im * 255 + r.random(im.shape), 0, 255).astype('u1')).save(o)
-    one(a[1], a[2])
+    if a[1] == '--clip':   # frames IN-0000.lin ... to OUT-0000.png, all exposed like the first
+        import glob; keep = {}; r = np.random.default_rng(0)
+        for f in sorted(glob.glob(a[2] + '-????.lin')): L, card, px = load(f); im = develop(L, card, px, fixed=keep); Image.fromarray(np.clip(im * 255 + r.random(im.shape), 0, 255).astype('u1')).save(a[3] + f[-9:-4] + '.png')
+    else: one(a[1], a[2])
