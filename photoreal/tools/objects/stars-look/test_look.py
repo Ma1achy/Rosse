@@ -62,4 +62,49 @@ class Gas(unittest.TestCase):
         f = lambda t: .35 + 1.05 * (1 - np.exp(-t / .35)) + .1 * t; self.assertTrue(np.all(np.diff(f(np.linspace(0, 5, 100))) > 0))
 
 
+class Threads(unittest.TestCase):
+    def setUp(self): self.m, self.ax, self.s = region(SUN); self.v = TH.bundles(SUN, self.m, self.ax, self.s, n=30)
+
+    def test_light_is_kept_when_thin(self):
+        """A thread's light is the same whether it is wide or far thinner than a pixel, and equals the volume integral."""
+        c = Camera((0, -5, 0), fov=20, w=200, h=200); x = np.linspace(-.4, .4, 30); out = []
+        for w in (2e-4, 2e-3, 2e-2): v = np.zeros((1, 30, 5)); v[0, :, 0] = x; v[0, :, 3] = w; v[0, :, 4] = 1 / w**2; out.append(TH.draw(c, v, ball=0).sum() * c.pix**2 * 25)
+        print(f'\n  thread light over pi w^2 L: {np.array(out) / (np.pi * .8)}'); self.assertTrue(np.allclose(out, np.pi * .8, rtol=.03))
+
+    def test_star_hides_what_is_behind(self):
+        c = Camera((0, -5, 0), fov=40, w=100, h=100); v = np.zeros((1, 9, 5)); v[0, :, 0] = np.linspace(-.3, .3, 9); v[0, :, 3] = .01; v[0, :, 4] = 1; v[0, :, 1] = 1.2; self.assertEqual(TH.draw(c, v).sum(), 0); v[0, :, 1] = -1.2; self.assertGreater(TH.draw(c, v).sum(), 0)
+
+    def test_feet_in_opposite_polarity(self):
+        g = G.normal(size=(500, 3)) * .05; p = unit(self.m + g); P, I = TH.lines(SUN, p * 1.0004, 40); k = I[:, 1] < .5; self.assertGreater(k.sum(), 100); self.assertTrue(np.all(I[k, 2] * I[k, 3] < 0))
+
+    def test_bundles_keep_their_width(self):
+        """Thread width varies by a quarter from foot to top; a bare flux tube of this region would widen several times."""
+        w = self.v[..., 3]; self.assertLess(np.median(w.max(1) / w.min(1)), 1.4); self.assertGreater(len(self.v), 200)
+
+    def test_spicules_like_hinode(self):
+        L = sun(); c = limb_view(unit(np.array([1, -.6, .62])), np.array([.5, .8, 0.]), .45, .004, 9., 900, 500, aim=.0035); v = TH.spicules(L, c); h = (np.linalg.norm(v[:, -1, :3], axis=1) - 1) * L.c.mm; d = v[:, -1, :3] - v[:, 0, :3]; a = np.degrees(np.arccos(np.clip(np.sum(unit(d) * unit(v[:, 0, :3]), 1), -1, 1))); w = v[:, 3, 3] * L.c.mm * 1.665e3
+        print(f'\n  spicules: height {h.mean():.1f} +- {h.std():.1f} Mm, lean {a.mean():.0f} degrees, width at half depth {w.mean():.0f} km'); self.assertTrue(2.5 < h.mean() < 6.5 and 8 < a.mean() < 22 and 150 < w.mean() < 350)
+
+
+class SpotsTest(unittest.TestCase):
+    def test_cover_and_shape(self):
+        for cover, comp in ((.02, None), (.13, (1, 0, 0))): m = SpotSet(seed=13, cover=cover, t_star=4500, companion=comp, size=.07); a, u = m.covered(); print(f'\n  asked {cover:.3f}, spotted {a:.3f}, umbra share {u:.2f}'); self.assertTrue(.5 < a / cover < 2.2); self.assertTrue(.10 < u < .45)
+
+    def test_leaders_nearer_the_equator(self):
+        s = [];
+        for seed in range(12):
+            m = SpotSet(seed=seed, cover=.02, size=.03); g = np.random.default_rng(seed)
+            for k in range(40): m.poles = []; lat = np.radians(g.uniform(10, 35)) * g.choice([-1, 1]); m._group(g, lat, 0., .03); p = np.array([q[0] for q in m.poles]); z = np.array([q[1] for q in m.poles]); h = np.sign(lat); f = lambda i: np.average(np.arcsin(p[i, 2] / np.linalg.norm(p[i], axis=1)), weights=np.abs(z[i])); s.append(h * (f(z * h < 0) - f(z * h > 0)))
+        self.assertGreater(np.mean(s), 0)
+
+    def test_no_pop(self):
+        n = unit(G.normal(size=(6000, 3))); a = [SpotSet(seed=3, cover=.05, days=d).sample(n)[:, 0] for d in np.arange(0, 12, .75)]; d = [np.mean(np.abs(x - y)) for x, y in zip(a, a[1:])]; print(f'\n  mean change of spot light in 18 hours: median {np.median(d):.5f}, worst {max(d):.5f}'); self.assertLess(max(d), 8 * np.median(d) + 1e-4)
+
+    def test_flux_never_exceeds_quiet(self): o = SpotSet(seed=3, cover=.1).sample(unit(G.normal(size=(5000, 3)))); self.assertTrue((o[:, 0] > 0).all() and (o[:, 0] < 1.3).all())
+
+
+class Cycle(unittest.TestCase):
+    def test_pulse_repeats(self): self.assertTrue(np.allclose(cepheid(0.), cepheid(1.))); r = [cepheid(x)[0] for x in np.linspace(0, 1, 400, endpoint=False)]; self.assertLess(abs(np.mean(r) - 1), .02)
+
+
 if __name__ == '__main__': unittest.main()

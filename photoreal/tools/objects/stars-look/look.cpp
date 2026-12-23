@@ -93,7 +93,7 @@ void bake(const Star *S, int nb, const f32 *spec, int n, int nh, int ng, int ngh
     boxes.swap(made);
 }
 #ifdef COUNT
-void tally(long long *o) { o[0] = nN; o[1] = nC; o[2] = nF; o[3] = nL; nN = nC = nF = nL = 0; }
+void tally(long long *o) { o[0] = nN; o[1] = nC; o[2] = nF; o[3] = nL; o[4] = nD; o[5] = nW; nN = nC = nF = nL = nD = nW = 0; }
 #endif
 void sample_surface(const Star *S, int n, const f32 *p, f32 foot, f32 mu, f32 *out) {
 #pragma omp parallel for

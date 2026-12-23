@@ -14,7 +14,7 @@ static Spot spot_at(const SpotMap &M, V n, f32 foot) {   // n: direction from th
         auto dir = [&](V p) { V q = pole_field(M, p); return unit(q - p * dot(q, p)); }; f32 w = max(M.width, .85f * foot), seen = smooth(1.6f * M.width * 6, M.width * 1.5f, foot); f32 f1 = 0, f2 = 0;
         if (seen > .01f) { f1 = comb(n, w, w * 11, M.seed + 33, 0, dir) * seen; f2 = comb(n, w * 2.4f, w * 22, M.seed + 34, 0, dir) * seen; }
         f32 fil = .72f * f1 + .5f * f2; o.pen = smooth(.17f, .27f, ab * (1 + .18f * lump) + .005f * f1 + .010f * f2); f32 br = ridge(n * (k * .62f), M.seed + 36, 2, .5f, 1.f) * smooth(4 * M.width * 6, M.width * 4, foot); o.um = smooth(.54f, .72f, ab * (1 + .15f * lump) - .25f * smooth(.6f, .88f, br) + .028f * f1 + .024f * f2);
-        f32 dots = max(0.f, noise(n * (.5f / M.width), M.seed + 37) - 1.2f) * seen; f32 p4 = sq(sq(M.tp)) * max(1 + .24f * clamp(fil, -1.6f, 1.6f), .4f), u4 = sq(sq(M.tu)) * (1 + .5f * dots + .2f * lump); o.T4 = mix(mix(1.f, p4, o.pen), max(u4, .02f), o.um);
+        f32 dots = max(0.f, noise(n * (.5f / M.width), M.seed + 37) - 1.2f) * seen; f32 p4 = sq(sq(M.tp)) * max(1 + .15f * clamp(fil, -1.6f, 1.6f), .4f), u4 = sq(sq(M.tu)) * (1 + .5f * dots + .2f * lump); o.T4 = mix(mix(1.f, p4, o.pen), max(u4, .02f), o.um);
     }
     o.plage *= 1 - o.pen; return o;
 }

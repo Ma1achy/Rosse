@@ -12,8 +12,15 @@ RC = np.array([4.85, 5.88, 6.17, 6.28, 6.90]); RW = np.array([.20, .13, .13, .12
 def respond(T, em): l = np.log10(np.maximum(T, 1e4))[..., None]; return em[..., None] * RA * np.exp(-.5 * ((l - RC) / RW)**2)
 
 
-def draw(cam, v, ball=1., axes=None, blur=.55):
+SHARE = 1.          # below 1 (the cheap setting): where threads are thinner than half a pixel, this share of them carries the light of all
+
+
+def draw(cam, v, ball=1., axes=None, blur=.72):
     """Column of every channel. v: [curves, points, 4 + channels] or a list of such arrays."""
+    if SHARE < 1 and len(v) > 50:
+        d = np.linalg.norm(v[:, :, :3] - cam.eye, axis=-1); wide = float(np.median(v[..., 3] / d) / cam.pix)
+        if wide < .5: k = np.floor(np.arange(len(v)) * SHARE); keep = np.diff(k, prepend=-1) > 0; f = v[..., 4:].sum((0, 1)) / np.maximum(v[keep][..., 4:].sum((0, 1)), 1e-30); v = v[keep].copy(); v[..., 4:] *= f
+        if np.median(np.linalg.norm(np.diff(v[..., :3], axis=1), axis=-1) / d[0].min()) / cam.pix < 2.5: v = v[:, ::2]
     n, m, c = v.shape; o = np.zeros((cam.h, cam.w, c - 4), np.float32); a = arr(v.reshape(-1, c)); st = (ct.c_int * (n + 1))(*range(0, n * m + 1, m))
     LIB.threads(ct.byref(cam.c), n, st, c - 4, a[1], f32(ball), arr(axes)[1] if axes is not None else None, f32(blur), o.ctypes.data_as(fp)); return o
 
@@ -99,7 +106,7 @@ def spicules(L, cam, reach=.17, n=None, m=14, seed=0, depth=1.):
     if D > 1.6: c = np.cos(th)[:, None] * near + np.sin(th)[:, None] * (np.cos(az)[:, None] * a + np.sin(az)[:, None] * b)
     else: p0 = unit(np.cos(tan) * near + np.sin(tan) * a); e2 = np.cross(p0, b); c = unit(p0 + g.uniform(-reach, reach, nb * 5)[:, None] * e2 + az[:, None] * b)
     c = c[network(L, c, .20) > g.random(len(c)) * 1.05][:nb]; e, f = tangent_frame(c); num = np.clip(np.exp(g.normal(np.log(9), .7, len(c))).astype(int), 2, 40); own = np.repeat(np.arange(len(c)), num); N = len(own)
-    lean = g.normal(0, .20, (len(c), 2)); q = g.normal(0, 1, (N, 2)); size = np.exp(g.normal(0, .35, len(c)))[own][:, None]; foot = unit(c[own] + 1.5 * size / mm * (q[:, :1] * e[own] + q[:, 1:] * f[own])); d = lean[own] + .15 * q + g.normal(0, .07, (N, 2))
+    lean = g.normal(0, .19, (len(c), 2)) + g.normal(0, .06, 2); q = g.normal(0, 1, (N, 2)); size = np.exp(g.normal(0, .35, len(c)))[own][:, None]; foot = unit(c[own] + 1.5 * size / mm * (q[:, :1] * e[own] + q[:, 1:] * f[own])); d = lean[own] + .10 * q + g.normal(0, .045, (N, 2))
     life = np.exp(g.normal(np.log(.045), .4, N)); ph = L.c.t / life + g.random(N); ph -= np.floor(ph); fall = g.random(N) < .35; grow = np.where(fall, 4 * ph * (1 - ph), np.minimum(1, ph * 1.9)); alive = np.where(fall, 1., np.clip((1 - ph) / .35, 0, 1))
     tall = np.exp(np.clip(g.normal(np.log(4.6), .34, N), 0, np.log(9))) * np.exp(g.normal(0, .22, len(c)))[own] * np.clip(grow, .05, 1); u = np.linspace(0, 1, m)[None]; z = u * tall[:, None]; bend = g.normal(0, .016, (N, 2)); sway = .17 * np.sin(2 * np.pi * (u * .9 + g.random((N, 1)))) * u
     off = [(d[:, j:j + 1] * z + bend[:, j:j + 1] * z**2 + sway * q[:, j:j + 1]) / mm for j in (0, 1)]; P = foot[:, None] * (1 + z / mm)[..., None] + off[0][..., None] * e[own][:, None] + off[1][..., None] * f[own][:, None]
@@ -135,6 +142,6 @@ def limb_share(cam):
 def funnels(tilt=.35, azimuth=0., rin=5., n=900, m=70, seed=0, warp=.08, rate=1.):
     """Accretion streams of a young star: gas leaves the disc's inner edge, follows a tilted dipole and falls on two arcs near the poles. Density
     rises inward as the stream narrows (r**-2.5). Channels: hydrogen glow. Also returns the landing places."""
-    g = np.random.default_rng([90, seed]); up = np.arange(n) % 2 * 2 - 1; ax = np.array([np.sin(tilt) * np.cos(azimuth), np.sin(tilt) * np.sin(azimuth), np.cos(tilt)]); e = unit(np.cross([0, 1., 0], ax)); f = np.cross(ax, e); K = 34; own = g.integers(0, K, n) * 2 + (up > 0); cl = g.normal(0, .62, 2 * K); ph = cl[own] + g.normal(0, .035, n) + np.where(up > 0, np.pi, 0.); rmax = rin * (1 + .10 * g.normal(size=2 * K)[own] + .012 * g.normal(size=n))
+    g = np.random.default_rng([90, seed]); up = np.arange(n) % 2 * 2 - 1; ax = np.array([np.sin(tilt) * np.cos(azimuth), np.sin(tilt) * np.sin(azimuth), np.cos(tilt)]); e = unit(np.cross([0, 1., 0], ax)); f = np.cross(ax, e); K = 60; own = g.integers(0, K, n) * 2 + (up > 0); cl = g.normal(0, .62, 2 * K); ph = cl[own] + g.normal(0, .05, n) + np.where(up > 0, np.pi, 0.); rmax = rin * (1 + .10 * g.normal(size=2 * K)[own] + .03 * g.normal(size=n))
     base = np.arcsin(np.sqrt(1 / rmax)); lam = np.linspace(0, 1, m)[None]; end = np.pi / 2 - .10; th = base[:, None] + (end - base[:, None]) * lam**.8; r = rmax[:, None] * np.sin(th)**2; wob = warp * wave(g, 2 * K, m, 4)[own] * lam; az = ph[:, None] + wob + .25 * lam**2                     # the disc end trails
-    z = up[:, None] * np.cos(th); P = r[..., None] * (np.sin(th)[..., None] * (np.cos(az)[..., None] * e + np.sin(az)[..., None] * f) + z[..., None] * ax); w = .013 * r**.9; em = rate * np.exp(g.normal(0, .8, 2 * K))[own][:, None] * np.exp(g.normal(0, .5, n))[:, None] * r**-3.4 * np.exp(.45 * wave(g, 2 * K, m, 9)[own]) * smoothstep(1.0, .86, lam); v = np.concatenate([P, w[..., None], em[..., None]], -1); return v, P[:, 0], np.exp(g.normal(0, .3, n))
+    z = up[:, None] * np.cos(th); P = r[..., None] * (np.sin(th)[..., None] * (np.cos(az)[..., None] * e + np.sin(az)[..., None] * f) + z[..., None] * ax); w = .0055 * r**1.0; em = rate * np.exp(g.normal(0, .8, 2 * K))[own][:, None] * np.exp(g.normal(0, .5, n))[:, None] * r**-3.4 * np.exp(.45 * wave(g, 2 * K, m, 9)[own]) * smoothstep(1.0, .86, lam); v = np.concatenate([P, w[..., None], em[..., None]], -1); return v, P[:, 0], np.exp(g.normal(0, .3, n))

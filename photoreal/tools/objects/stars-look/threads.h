@@ -17,7 +17,7 @@ static void lay_threads(const f32 *eye, const f32 *F, const f32 *R, const f32 *U
             for (int j = 0; j < n; j++) { f32 t = (j + .5f) / n; V p = mix(A, B, t); f32 z = mix(za, zb, t), w = mix(a[3], b[3], t); f32 q = z * pix, wp = sqrtf(sq(w / q) + blur * blur); V d = p - E; f32 zz = dot(d, f); f32 x = W * .5f + dot(d, r) / zz / pix, y = H * .5f - dot(d, u) / zz / pix;
                 if (ball > 0) { V o2 = E * iv, d2 = p * iv - o2; f32 L = len(d2); d2 = d2 * (1 / L); f32 bb = dot(o2, d2), c = dot(o2, o2) - ball * ball, h = bb * bb - c; if (h > 0) { f32 t0 = -bb - sqrtf(h); if (t0 > 0 && t0 < L * .99999f) continue; } }
                 f32 g = w * w * dl / (q * q * wp * wp), k2 = 1 / (wp * wp); int x0 = max((int)floorf(x - 2.5f * wp), 0), x1 = min((int)ceilf(x + 2.5f * wp), W - 1), Y0 = max((int)floorf(y - 2.5f * wp), y0), Y1 = min((int)ceilf(y + 2.5f * wp), y1 - 1); f32 e[16]; for (int c = 0; c < nch; c++) e[c] = g * mix(a[4 + c], b[4 + c], t);
-                TALLY(nL); for (int Y = Y0; Y <= Y1; Y++) for (int X = x0; X <= x1; X++) { f32 m = expf(-(sq(X + .5f - x) + sq(Y + .5f - y)) * k2); TALLY(nN); f32 *o = out + ((size_t)Y * W + X) * nch; for (int c = 0; c < nch; c++) o[c] += e[c] * m; } } } }
+                TALLY(nD); for (int Y = Y0; Y <= Y1; Y++) for (int X = x0; X <= x1; X++) { f32 m = expf(-(sq(X + .5f - x) + sq(Y + .5f - y)) * k2); TALLY(nW); f32 *o = out + ((size_t)Y * W + X) * nch; for (int c = 0; c < nch; c++) o[c] += e[c] * m; } } } }
 }
 // The field line through a point as m places evenly spaced in length, from the + foot to the - foot. info: length, open, field at both feet.
 static void line_points(const Star &S, V p, int m, f32 *out, f32 *info) {

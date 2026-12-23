@@ -34,12 +34,13 @@ class SpotSet:
         g = np.random.default_rng([seed, 5]); got = 0.; k = 0
         if polar: r = np.sqrt(polar * want / np.pi); self._spot(g, self._dir(np.radians(72), self.pole_lon), r, 1, broken=.5); got += np.pi * r * r
         while got < want and k < 400:
-            e = np.random.default_rng([seed, 11, k]); age = days / life + e.random(); gen = int(np.floor(age)); f = age - gen; e = np.random.default_rng([seed, 12, k, gen]); k += 1; grow = min(1., f / .12) * min(1., (1 - f) / .5)      # quick to appear, slow to decay
-            r = min(size * np.exp(e.normal(0, .55)), .35 * np.sqrt(want)); lat = np.radians(np.clip(e.normal(np.mean(belts), np.ptp(belts) / 2.6), belts[0] - 6, belts[1] + 12)) * e.choice([-1, 1]); lon = e.uniform(0, 2 * np.pi)
+            e = np.random.default_rng([seed, 11, k]); r = min(size * np.exp(e.normal(0, .55)), .35 * np.sqrt(want)); age = days / life + e.random(); gen = int(np.floor(age)); f = age - gen; e = np.random.default_rng([seed, 12, k, gen]); k += 1; grow = min(1., f / .12) * min(1., (1 - f) / .5)      # quick to appear, slow to decay
+            lat = np.radians(np.clip(e.normal(np.mean(belts), np.ptp(belts) / 2.6), belts[0] - 6, belts[1] + 12)) * e.choice([-1, 1]); lon = e.uniform(0, 2 * np.pi)
             if self.lon0 is not None and e.random() < .5: lon = self.lon0 + e.normal(0, .55); lat *= e.uniform(.2, 1.)
-            got += np.pi * r * r * 1.75; self._group(e, lat, lon, r * np.sqrt(max(grow, .05)))
+            got += np.pi * r * r * 2.5                                 # sizes belong to the slot, not the generation, so the list never reshuffles
+            if grow > 1e-3: self._group(e, lat, lon, r * np.sqrt(grow))
         p = np.array([q[0] for q in self.poles], np.float32).reshape(-1, 3); q = np.array([q[1] for q in self.poles], np.float32); self.keep = [arr(p[:, i]) for i in range(3)] + [arr(q)]; tu, tp = contrast(t_star); self.t = t_star
-        a = self.keep; self.width = width or size * .035; self.c = CSpots(len(q), a[0][1], a[1][1], a[2][1], a[3][1], B, tu, tp, self.width, seed)
+        a = self.keep; self.width = width or size * .022; self.c = CSpots(len(q), a[0][1], a[1][1], a[2][1], a[3][1], B, tu, tp, self.width, seed)
 
     @staticmethod
     def _dir(lat, lon): return np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)])
