@@ -1,6 +1,8 @@
 // Ray kernels. Each pixel is a sum over sub-rays; all light is linear and developed later in Python.
 #include "corona.h"
+#include "spots.h"
 #include "others.h"
+#include "threads.h"
 #include <omp.h>
 struct Cam { f32 eye[3], f[3], r[3], u[3]; f32 pix; int w, h, ss; };
 static inline V vv(const f32 *a) { return {a[0], a[1], a[2]}; }
@@ -15,6 +17,8 @@ template <class F> static void pixels(const Cam &C, int nch, f32 *out, F fn) {
 }
 extern "C" {
 void quality(f32 q) { Q = q; }
+void haze(f32 q) { HAZE = q; }
+void blades(int q) { BLADES = q; }
 // Photosphere in linear sRGB radiance, plus the flare's white-light kernels.
 void photosphere(const Star *Sp, const Cam *C, f32 relief_mm, f32 *out) {
     const Star &S = *Sp; pixels(*C, 4, out, [&](V o, V d, f32 j, f32 *q) {
@@ -71,9 +75,9 @@ void euv(const Star *Sp, const Cam *C, f32 reach, int fine, int nprom, const Pro
         if (on) { // the chromosphere and low quiet corona, thinner than a step
             V n = unit(o + d * t0); f32 mu = max(-dot(n, d), .12f); auto dir = [&](V p) { return unit(canopy(S, p, .008f * 696 / S.mm)); }; f32 w = max(.9f / S.mm, 1.3f * px); f32 f1 = comb(n, w, w * 9, S.seed + 61, S.t * .8f, dir), f2 = comb(n, w * 3.2f, w * 22, S.seed + 62, S.t * .4f, dir); f32 big = fbm(n * (1 / (1.6f * S.super_)), S.seed + 63, 3);
             f32 web = network(S, n, .26f), bz = fabsf(dot(Bfield(S, n), n)); f32 pl = smooth(25, 300, bz) * smooth(S.bpeak * .8f, S.bpeak * .4f, bz); Line l = trace(S, n * 1.004f); f32 hole = l.open ? .30f : mix(1.f, .30f, smooth(.25f, 1.45f, l.apex));
-            f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); f32 lim = 1 / (mu + .15f);
+            f32 g = expf(.55f * f1 + .55f * f2 + .50f * big - .45f); if (HAZE < 1) { f32 sp = fbm(n * (S.mm / 5.f) + noise3(n * (S.mm / 11.f), S.seed + 65) * .5f, S.seed + 64, 4, .62f); g = .42f * expf(.62f * sp + .20f * f1 + .10f * f2 + .55f * big - .35f); }     /* seen from far the quiet corona is spongy, not combed */ f32 lim = 1 / (mu + .15f);
             f32 fl = 0, k = 0; if (S.flare[5] > 0) fl = ribbon(S, n, px, k) + 2 * k;
-            q[B304] += (.020f * g * (1 + 3.0f * web) + .16f * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * (1 + .8f * web) * lim * .7f + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
+            q[B304] += (.020f * g * (1 + 3.0f * web) + (HAZE < 1 ? .07f : .16f) * pl * expf(.5f * f1) + 9.f * fl) * (.5f + .5f * lim * .6f); q[B171] += .0062f * g * hole * (1 + .8f * web) * lim * .7f + 5 * fl; q[B193] += .0024f * g * hole * lim * .6f + 2.2f * fl; q[B211] += .0013f * g * hole * lim * .6f + 1.1f * fl; q[B094] += .5f * fl;
         }
     });
 }
@@ -95,6 +99,14 @@ void sample_surface(const Star *S, int n, const f32 *p, f32 foot, f32 mu, f32 *o
 #pragma omp parallel for
     for (int i = 0; i < n; i++) { Surf s = surface(*S, unit(vv(p + 3 * i)), foot, mu); out[4 * i] = s.T; out[4 * i + 1] = s.fac; out[4 * i + 2] = s.bz; out[4 * i + 3] = s.um + 2 * s.pen; }
 }
+void threads(const Cam *C, int nl, const int *start, int nch, const f32 *v, f32 ball, const f32 *axes, f32 blur, f32 *out) { lay_threads(C->eye, C->f, C->r, C->u, C->pix, C->w, C->h, nl, start, nch, v, ball, axes, blur, out); }
+void lines_at(const Star *S, int n, const f32 *p, int m, f32 *out, f32 *info) {
+#pragma omp parallel for schedule(dynamic, 8)
+    for (int i = 0; i < n; i++) line_points(*S, vv(p + 3 * i), m, out + (size_t)3 * m * i, info + 4 * i); }
+void sample_network(const Star *S, int n, const f32 *p, f32 sharp, f32 *out) { for (int i = 0; i < n; i++) out[i] = network(*S, unit(vv(p + 3 * i)), sharp); }
+void sample_spots(const SpotMap *M, int n, const f32 *p, f32 foot, f32 *out) {
+#pragma omp parallel for schedule(dynamic, 64)
+    for (int i = 0; i < n; i++) { Spot s = spot_at(*M, unit(vv(p + 3 * i)), foot); f32 *q = out + 5 * i; q[0] = s.T4; q[1] = s.um; q[2] = s.pen; q[3] = s.plage; q[4] = s.bz; } }
 #include "others_api.h"
 void field_at(const Star *S, int n, const f32 *p, f32 *out) { for (int i = 0; i < n; i++) { V b = Bfield(*S, vv(p + 3 * i)); out[3 * i] = b.x; out[3 * i + 1] = b.y; out[3 * i + 2] = b.z; } }
 void trace_at(const Star *S, int n, const f32 *p, f32 *out) {
