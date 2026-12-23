@@ -150,11 +150,11 @@ class Law(unittest.TestCase):
             self.assertLessEqual(np.exp(d.R[i, 0]).max(), np.exp(d.R[k:k + 2, 0]).max() * 1.001, name)
 
     def test_every_record_keeps_its_light(self):
-        """Heat pattern moves light about and makes none: each ring of every real record, not of an easy one."""
+        """Heat pattern moves light about and makes none: each ring outside the last stable orbit of every real record, not of an easy one."""
         import shots as S, rings as Q, swirl as SW
         for name, rec in S.STATES.items():
-            d = M.Disc(**rec); v = SW._heats(d.F, d.a, 60000); s = d.R[200, 4]; m = np.mean(np.exp(4 * (s * v - d.R[200, 6]))); L = Q.over_law(d, radii=(5, 7, 10, 15, 20)); print(name, 'mean of T^4', m, 'rings over the law', L.round(2))
-            self.assertAlmostEqual(m, 1, delta=.05); self.assertGreater(L.mean(), .7); self.assertLess(L.mean(), 1.25)
+            d = M.Disc(**rec); v = SW._heats(d.F, d.a, 60000); s = d.R[200, 4]; m = np.mean(np.exp(4 * (s * v - d.R[200, 6]))); L = Q.over_law(d, radii=(6.5, 8, 10, 15, 20)); print(name, 'mean of T^4', m, 'rings over the law', L.round(2))
+            self.assertAlmostEqual(m, 1, delta=.05); self.assertGreater(L.min(), .75); self.assertLess(L.max(), 1.25)
 
 
 if __name__ == '__main__': unittest.main()

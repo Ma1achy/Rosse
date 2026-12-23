@@ -80,6 +80,9 @@ heat and carries in the correction it had at that orbit.
 **Two false bright rings, found in the X-ray pictures and cured.** (1) The falling gas was given the correction for its own small depth, as if it were heated: up to three times too hot. The first hero pictures of this
 round had blue-white rings close to the hole for this reason. A test now covers it. (2) X-ray pictures read the surface law fitted for visible light, which breaks near 5e6 K; they now read the X-ray one (`window`).
 
+**Clip** (`turn-v30.mp4`, `turn-v5.mp4`: 200 frames, 10 s, 360 GM/c^3, true relative rates). In the 30 degree one total light changes by at most 1.7% from frame to frame and 19% over the whole clip; picture change
+per frame stays between 1.4 and 2.0 grey levels. So no jump when patterns renew.
+
 **Checks repeated after all this** (`sided.py`, `tests/`): left over right 24.62, 15.96, 6.28 at r = 8, 10, 20, against the fourth power of the shift 24.65, 15.97, 6.28 in the same picture and
 24.57, 15.96, 6.27 from an independent tracer. Innermost photon ring at 5.184 to 5.186 for a critical 5.196 x sqrt(1 - 2/1000) = 5.191.
 
@@ -113,7 +116,8 @@ Averages are over the whole frame; gas covers 39% and 21% of it.
 7. Glare is round wings only: no measured lens pattern, no streaks or ghosts.
 8. The disc's total gas wanders by about 30% from moment to moment, because contrast is high and there are few large rings.
 9. Not done: gas stream from a star with the new light law, and a disc tilted to the hole's spin. The hero's hole does not spin, so for it a tilt is only a turn of the camera.
-10. The papers were not read in full (0a).
+10. The thick state's far view is cut off at its left rim, and a faint small ring shows at the picture centre of its inside view, where a ray runs straight at the hole.
+11. The papers were not read in full (0a).
 
 Code: `photoreal/tools/objects/disc-volume/`. Research behind it: `disc-rendering-review.md`. Labels: READ, ABSTRACT, SECONDHAND, DERIVED, PRIOR.
 Everything below is a CPU reference in Python. Nothing here runs in the renderer yet. Costs are counts, not timings, unless they say measured.
