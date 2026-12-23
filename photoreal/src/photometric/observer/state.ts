@@ -6,7 +6,7 @@
  * never builds or binds any of this (observing() is false). What belongs to an object, like the bending round a hole, is
  * not a switch here: it follows from the object being there.
  */
-import { cameraFrame, cameraRotationMatrix, type CameraState } from '../../rosse-core/camera';
+import { cameraFocalPx, cameraFrame, cameraRotationMatrix, type CameraState } from '../../rosse-core/camera';
 import { roundTable, ROUND_N, ROUND_W } from './round';
 import { boosted, dot, freeCamera, horizon, metric, rows, settle, tidy, type State } from './kerr';
 
@@ -49,9 +49,22 @@ const on = (x: number | undefined) => Math.min(Math.max(Number.isFinite(x) ? x! 
 /** Does the picture differ from the plain camera's at all? Only then is any observer pipeline made, bound or run. */
 export function observing(o: ObserverState | null | undefined): o is ObserverState {
   if (!o) return false;
-  if (o.hole && o.hole.mass > 0) return true;
-  return o.beta > 0 && (on(o.direction) > 0 || on(o.colour) > 0 || on(o.brightness) > 0);
+  return !!(o.hole && o.hole.mass > 0) || moving(o);
 }
+
+/** The bend, in pixels, below which a ray far from a hole goes straight. */
+export const STRAIGHT = 0.05;
+/**
+ * Can the frame show anything of the observer? A hole so far that its ring is under half a pixel bends nothing one could
+ * see (it can still brighten a star behind it, which is left out): the frame is then the ordinary one, at no cost.
+ */
+export function noticeable(o: ObserverState | null | undefined, camera: CameraState): o is ObserverState {
+  if (!observing(o)) return false;
+  if (!o.hole || o.hole.camera || moving(o)) return true;
+  const r = Math.hypot(...holeNow(o, cameraFrame(camera).eye)) / o.hole.mass;
+  return 4 / r > (0.5 / cameraFocalPx(camera)) ** 2;
+}
+const moving = (o: ObserverState) => o.beta > 0 && (on(o.direction) > 0 || on(o.colour) > 0 || on(o.brightness) > 0);
 
 /** Colour nodes: log2 g from -3.5 to 6, a node at g = 1. Outside, the engine has no light to show (see gBands). */
 export const G_STEP = 1 / 6, G_LOW = -21, G_NODES = 58, G_UNITY = -G_LOW;
@@ -112,7 +125,7 @@ export function observerFrame(o: ObserverState, camera: CameraState, kExt: (node
   const beta = Math.min(Math.max(o.beta || 0, 0), BETA_MAX), axis = unit(o.axis ?? [-R[6]!, -R[7]!, -R[8]!]);
   const s = beta * on(o.direction), gamma = 1 / Math.sqrt((1 - s) * (1 + s)), full = 1 / Math.sqrt((1 - beta) * (1 + beta));
   const c = on(o.colour), b = on(o.brightness);
-  f32.set([...axis, s, 1 - s, gamma, gamma * s, 0, 1 - beta, full, beta, 0], 0);
+  f32.set([...axis, s, 1 - s, gamma, gamma * s, 1e9, 1 - beta, full, beta, 0], 0);
   f32.set([c, 4 * b - c, 0, 0, G_LOW, 1 / G_STEP, G_NODES, G_UNITY], 12);
   let gMin = full * (1 - beta), gMax = full * (1 + beta), legs = false, r: number | undefined, edge: number | undefined;
   const hole = o.hole && o.hole.mass > 0 ? o.hole : null;
@@ -143,6 +156,9 @@ export function observerFrame(o: ObserverState, camera: CameraState, kExt: (node
     edge = t.edge;
     legs = r * M > (camera.nearClip ?? 0.012);
     f32.set([...unit(to), edge], 40);
+    // A hovering camera's ray at angle x is moved by 4 / (r sin x) at most: below 1/20 pixel it needs no bending.
+    const far = 4 * cameraFocalPx(camera) / (r * STRAIGHT);
+    if (!held && !spins(o) && !moving(o) && far < 0.5) f32[7] = 4 * Math.sin(Math.asin(far) / 2) ** 2;
     f32.set([Math.sqrt(2 / r), r * M, ROUND_W, legs ? 2 : 1], 44);
     if (spins(o)) spinRows(f32, o, x, own => beta > 0 ? boosted(own, turnTo(axisTurn(hole), axis), Math.atanh(beta)) : own);
     if (c > 0) [gMin, gMax] = slideRange(f32);

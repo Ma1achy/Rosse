@@ -5,7 +5,7 @@
 // to sent frequency, and the share of sky one unit of view holds. After relativity-2 gpu/observer.wgsl.
 struct Observer {
   axis: vec4f,                 // flight direction, w = beta shown
-  boost: vec4f,                // 1 - beta, gamma, gamma beta of the shown motion
+  boost: vec4f,                // 1 - beta, gamma, gamma beta of the shown motion; w: squared chord from the hole beyond which its bend is under 1/20 pixel
   own: vec4f,                  // 1 - beta, gamma, beta of the true motion
   on: vec4f,                   // colour share, power of g on the brightness
   nodes: vec4f,                // colour nodes: first (in steps of log2 g), steps per octave, count, the one at g = 1
@@ -77,6 +77,8 @@ fn ob_look_round(d: vec3f) -> ObLook {
     let s = n + ob.axis.xyz;
     return ObLook(n, ob.own.y * (ob.own.x + ob.own.z * 0.5 * dot(s, s)), g * g, g, 1e6);
   }
+  let chord = d - ob.hole.xyz;
+  if (dot(chord, chord) > ob.boost.w) { return ObLook(d, 1.0, 1.0, 1.0, 1e6); }   // far from the hole: the plain ray
   let E = ob.e.w + dot(ob.e.xyz, d);
   let q = vec3f(ob.x.w + dot(ob.x.xyz, d), ob.y.w + dot(ob.y.xyz, d), ob.z.w + dot(ob.z.xyz, d)) / E;
   let mu = dot(q, ob.hole.xyz);

@@ -22,7 +22,7 @@ import { VT_BOL_PER_LR } from './volume/host';
 import { VT_SAMPLER_WGSL } from './volume/fill';
 import { ObserverPasses, type ObserverEntries } from './observer/passes';
 import { brightVariant } from './observer/variants';
-import { observing, spins } from './observer/state';
+import { noticeable, observing, spins } from './observer/state';
 import { sourceCamera } from './observer/source-camera';
 import { configureOutput, wantsExtended, loadDisplayLut, type DisplayGamut, type CanvasOutput } from './gpu/display';
 import { Prefetch } from './prefetch';
@@ -627,8 +627,8 @@ export class RenderResources {
    * scene's first frames, and those must be the ordinary ones to the last bit.
    */
   private seen = false;
-  private noteObserver(obs: ObsState): void {
-    this.seen = observing(obs.observer) && this.dustVolume.lit;
+  private noteObserver(obs: ObsState, camera: CameraState): void {
+    this.seen = noticeable(obs.observer, camera) && this.dustVolume.lit;
     this.ensureImages(obs);
   }
 
@@ -2484,7 +2484,7 @@ export class RenderResources {
     const geometryPolicy = obs.presentMode === 1 ? 'native' : 'literal';
     const effCam = resolveCameraGeometry(camera, geometryPolicy, data.structureCtx.anchors);
 
-    this.noteObserver(obs);
+    this.noteObserver(obs, effCam);
     const tCpu0 = performance.now();
     const macroAndLodSlots = data.count + this.hierarchy.childPoolCapacity;
     const hierRes = this.hierarchy.update(effCam, this.lodWeightsCpu, collectDebug);
@@ -3422,7 +3422,7 @@ export class RenderResources {
     this.rebuildModelIfNeeded(params);
     const data = this.currentData!;
     const camLocal = resolveCameraGeometry({ ...camera, width: w, height: h }, geometryPolicy, data.structureCtx.anchors);
-    this.noteObserver(linearSceneObs);
+    this.noteObserver(linearSceneObs, camLocal);
     const { tilesX, tilesY, numTiles, halfW, halfH } = this.ensureViewportBuffers(w, h);
     const macroAndLodSlots = data.count + this.hierarchy.childPoolCapacity;
     let activeTotalSlots = macroAndLodSlots;

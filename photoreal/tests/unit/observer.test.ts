@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { delaySteady, G_NODES, G_UNITY, gNode, hoverState, lookRound, observerFrame, observing, OBSERVER_OFF, rainState, type ObserverState } from '../../src/photometric/observer/state';
+import { noticeable, delaySteady, G_NODES, G_UNITY, gNode, hoverState, lookRound, observerFrame, observing, OBSERVER_OFF, rainState, type ObserverState } from '../../src/photometric/observer/state';
 import { bend, carlsonRF, darkEdge } from '../../src/photometric/observer/round';
 import { carry, dot, freeCamera, metric, radius, rows, settle } from '../../src/photometric/observer/kerr';
 import { Fall, holeAhead, startFall } from '../../src/photometric/observer/fall';
@@ -19,6 +19,12 @@ describe('the observer is off by default', () => {
     expect(observing({ ...OBSERVER_OFF, beta: 0.99 })).toBe(false); // fast, but every switch off
     expect(observing({ ...OBSERVER_OFF, direction: 1, colour: 1, brightness: 1 })).toBe(false); // on, but at rest
     expect(observing({ ...OBSERVER_OFF, beta: 0.5, direction: 1 })).toBe(true);
+  });
+  it('is the ordinary frame again when the hole is too far to show', () => {
+    const o = (D: number): ObserverState => ({ ...OBSERVER_OFF, hole: { at: [1, 0.2, 0.05 - D * 1e-15], mass: 1e-15 } });
+    expect(noticeable(o(1e6), camera)).toBe(true);
+    expect(noticeable(o(1e9), camera)).toBe(false);
+    expect(noticeable({ ...o(1e9), beta: 0.5, direction: 1 }, camera)).toBe(true);
   });
   it('has a colour node exactly at rest', () => {
     expect(gNode(G_UNITY)).toBe(1);

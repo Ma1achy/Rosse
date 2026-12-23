@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import observer from '../../src/shaders/photometric/observer.wgsl?raw';
 import { withSpin } from '../../src/photometric/observer/variants';
 import { lookRound, observerFrame, OBSERVER_OFF, type ObserverState } from '../../src/photometric/observer/state';
-import { defaultCamera, type CameraState } from '../../src/rosse-core/camera';
+import { cameraFocalPx, defaultCamera, type CameraState } from '../../src/rosse-core/camera';
 
 // The shader's functions, run by the WGSL interpreter on the block the host writes.
 const camera: CameraState = { ...defaultCamera(800, 500), mode: 'fly', flyPos: [1, 0, 0], flyQuat: [0, 0, 0, 1] };
@@ -81,6 +81,13 @@ describe('the bent map in the shader', () => {
       const side = b.dir[0]! * s[0]! + b.dir[1]! * s[1]!;
       expect(i % 2 ? side < 0 : side > 0).toBe(true);
     });
+  });
+  it('leaves rays far from a distant hole exactly alone, and bends the others without a step', () => {
+    const f = hole(1e8), x = 2 * Math.asin(Math.sqrt(f[7]!) / 2) * 180 / Math.PI, [near, far] = run('look', f, [at(x * 0.99, 1), at(x * 1.01, 1)]);
+    expect(x).toBeLessThan(1);
+    expect(far!.dir).toEqual(Array.from(Float32Array.from(at(x * 1.01, 1)))); // not a bit changed
+    expect(angle(near!.dir, at(x * 0.99, 1)) * cameraFocalPx(camera)).toBeLessThan(0.1); // pixels
+    expect(hole(100)[7]).toBe(1e9); // close by, every ray bends
   });
   it('has the weak lens in its limit: images at (b +- sqrt(b^2 + 4 e^2)) / 2 and their brightness', () => {
     // From 10^6 masses, a star at the edge of the ring: 1.34 times as bright in all (Paczynski).
