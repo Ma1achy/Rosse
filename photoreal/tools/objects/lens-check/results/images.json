@@ -9,35 +9,35 @@
  "point far behind, 1 deg off from 10000, 2nd image": {
   "at_deg": -0.7598324824688544,
   "off_px": 0.0003939100190593029,
-  "light_ratio_minus_1": -8.070979810759216e-05,
+  "light_ratio_minus_1": -8.070979698548975e-05,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point far behind, 20 deg off from 10000, 1st image": {
   "at_deg": 19.870703611266382,
   "off_px": 3.621122304329505e-06,
-  "light_ratio_minus_1": 5.519218760907663e-06,
+  "light_ratio_minus_1": 5.519221711436373e-06,
   "parity": "ok",
   "extra_images": -1.0
  },
  "point far behind, 20 deg off from 10000, 2nd image": {
   "at_deg": -0.08321973890322963,
   "off_px": 1005.6777332274262,
-  "light_ratio_minus_1": 72257.78377740197,
+  "light_ratio_minus_1": 72257.78377761517,
   "parity": "WRONG",
   "extra_images": -1.0
  },
  "point close behind (r = 2000), 5 deg off from 10000, 1st image": {
   "at_deg": 1.0449476931214865,
   "off_px": 0.009323490230288573,
-  "light_ratio_minus_1": 0.00042154597974586316,
+  "light_ratio_minus_1": 0.0004215459806200528,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point close behind (r = 2000), 5 deg off from 10000, 2nd image": {
   "at_deg": -0.22412233375382024,
-  "off_px": 0.0007927149441432349,
-  "light_ratio_minus_1": 0.0048848485338002234,
+  "off_px": 0.0007927149441332161,
+  "light_ratio_minus_1": 0.004884848525783747,
   "parity": "ok",
   "extra_images": 0.0
  },
@@ -63,15 +63,15 @@
  },
  "point far behind, 1 deg off from 1000, 1st image": {
   "at_deg": 4.227660490953063,
-  "off_px": 0.0002122653670479809,
-  "light_ratio_minus_1": 1.4688617983482644e-05,
+  "off_px": 0.00021226536692775592,
+  "light_ratio_minus_1": 1.4688665122442046e-05,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point far behind, 1 deg off from 1000, 2nd image": {
   "at_deg": -3.2525068100203436,
-  "off_px": 0.00019227834702342667,
-  "light_ratio_minus_1": -2.3700093520484522e-05,
+  "off_px": 0.0001922783472037641,
+  "light_ratio_minus_1": -2.3700072524168725e-05,
   "parity": "ok",
   "extra_images": 0.0
  },
@@ -85,21 +85,21 @@
  "point far behind, 20 deg off from 1000, 2nd image": {
   "at_deg": -0.8090106508928998,
   "off_px": 6.488272875201492e-05,
-  "light_ratio_minus_1": -0.0010487476184699585,
+  "light_ratio_minus_1": -0.0010487476203957513,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point close behind (r = 2000), 5 deg off from 1000, 1st image": {
   "at_deg": 5.104570753764165,
-  "off_px": 0.031652997462516555,
-  "light_ratio_minus_1": 0.0008194992826431324,
+  "off_px": 0.031652997462596706,
+  "light_ratio_minus_1": 0.0008194993144572393,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point close behind (r = 2000), 5 deg off from 1000, 2nd image": {
   "at_deg": -1.8570758164567644,
-  "off_px": 0.00393230083371326,
-  "light_ratio_minus_1": 0.0018068370256354438,
+  "off_px": 0.003932300833673185,
+  "light_ratio_minus_1": 0.001806837010692064,
   "parity": "ok",
   "extra_images": 0.0
  },
@@ -117,7 +117,7 @@
   "true_shift_px": 0.2883392984115603
  },
  "point beside, camera 1000, placed by the first-order curve": {
-  "misses_px": 0.007462002273547317
+  "misses_px": 0.007462002273547362
  },
  "point beside, camera 1000": {
   "ours_misses_px": 1.6859487984829555,
@@ -125,29 +125,29 @@
  },
  "point far behind, 1 deg off from 100, 1st image": {
   "at_deg": 12.762670238904267,
-  "off_px": 0.00041789357982240956,
-  "light_ratio_minus_1": 2.0612004818953977e-05,
+  "off_px": 0.00041789358022315947,
+  "light_ratio_minus_1": 2.061203069003703e-05,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point far behind, 1 deg off from 100, 2nd image": {
   "at_deg": -11.843553630983024,
-  "off_px": 0.0004224160968315144,
-  "light_ratio_minus_1": -2.106589592731911e-05,
+  "off_px": 0.00042241609707196435,
+  "light_ratio_minus_1": -2.1065895694727388e-05,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point far behind, 20 deg off from 100, 1st image": {
   "at_deg": 25.414000623690242,
-  "off_px": 0.000327579248061535,
-  "light_ratio_minus_1": 1.3087218522445099e-05,
+  "off_px": 0.0003275792477409351,
+  "light_ratio_minus_1": 1.3087202874073611e-05,
   "parity": "ok",
   "extra_images": 0.0
  },
  "point far behind, 20 deg off from 100, 2nd image": {
   "at_deg": -6.6734082452786225,
   "off_px": 0.00010206470717894206,
-  "light_ratio_minus_1": -0.00015506328949688175,
+  "light_ratio_minus_1": -0.00015506328895475985,
   "parity": "ok",
   "extra_images": 0.0
  },
@@ -160,8 +160,8 @@
  },
  "point close behind (r = 2000), 5 deg off from 100, 2nd image": {
   "at_deg": -10.082352571410677,
-  "off_px": 0.004743301680577034,
-  "light_ratio_minus_1": 0.0010179357341069117,
+  "off_px": 0.004743301680336585,
+  "light_ratio_minus_1": 0.0010179357372075426,
   "parity": "ok",
   "extra_images": 0.0
  },
@@ -182,62 +182,62 @@
   "misses_px": 0.48698865847161144
  },
  "point beside, camera 100": {
-  "ours_misses_px": 0.001604954991185519,
+  "ours_misses_px": 0.0016049549913458266,
   "true_shift_px": 57.66485747144352
  },
  "point far behind, 1 deg off from 30, 1st image": {
   "at_deg": 24.135305789022684,
   "off_px": 3.114216060929391e-05,
-  "light_ratio_minus_1": 2.7545873117373887e-05,
+  "light_ratio_minus_1": 2.7545885396662584e-05,
   "parity": "ok",
   "extra_images": -2.0
  },
  "point far behind, 1 deg off from 30, 2nd image": {
   "at_deg": -23.291528622654138,
-  "off_px": 5.941295979930621e-05,
-  "light_ratio_minus_1": -2.701232336776993e-05,
+  "off_px": 5.94129594787063e-05,
+  "light_ratio_minus_1": -2.7012326136111042e-05,
   "parity": "ok",
   "extra_images": -2.0
  },
  "point far behind, 1 deg off from 30, 3rd image": {
   "at_deg": 9.643171350559834,
   "off_px": 730.4036068406882,
-  "light_ratio_minus_1": 5794.20353009056,
+  "light_ratio_minus_1": 5794.203530161719,
   "parity": "ok",
   "extra_images": -2.0
  },
  "point far behind, 1 deg off from 30, 4th image": {
   "at_deg": -9.642812253042825,
-  "off_px": 687.89536444137,
-  "light_ratio_minus_1": 5485.8394815843085,
+  "off_px": 687.8953644413697,
+  "light_ratio_minus_1": 5485.839481569118,
   "parity": "ok",
   "extra_images": -2.0
  },
  "point far behind, 20 deg off from 30, 1st image": {
   "at_deg": 34.528674275954614,
   "off_px": 5.376627234375016e-06,
-  "light_ratio_minus_1": 2.237849098252198e-05,
+  "light_ratio_minus_1": 2.2378498847341888e-05,
   "parity": "ok",
   "extra_images": -2.0
  },
  "point far behind, 20 deg off from 30, 2nd image": {
   "at_deg": -17.399824192616673,
   "off_px": 0.0003647374222555854,
-  "light_ratio_minus_1": -9.047544406948216e-05,
+  "light_ratio_minus_1": -9.047544824158926e-05,
   "parity": "ok",
   "extra_images": -2.0
  },
  "point far behind, 20 deg off from 30, 3rd image": {
   "at_deg": 9.647292223830672,
   "off_px": 1254.021660803674,
-  "light_ratio_minus_1": 8674.414657785102,
+  "light_ratio_minus_1": 8674.414657853333,
   "parity": "ok",
   "extra_images": -2.0
  },
  "point far behind, 20 deg off from 30, 4th image": {
   "at_deg": -9.639961584065844,
   "off_px": 391.09744020838417,
-  "light_ratio_minus_1": 3162.720228996801,
+  "light_ratio_minus_1": 3162.7202289836005,
   "parity": "ok",
   "extra_images": -2.0
  },
@@ -285,7 +285,7 @@
   "misses_px": 0.31833449658684654
  },
  "point in front, camera 30": {
-  "ours_misses_px": 0.0003676252686778406,
+  "ours_misses_px": 0.00036762526876851575,
   "true_shift_px": 9.931393492059359
  },
  "point beside, camera 30, placed by the first-order curve": {

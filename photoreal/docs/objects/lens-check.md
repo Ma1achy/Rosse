@@ -17,7 +17,7 @@ Tests `cloud/lensing-system` (LS), `cloud/metrics` and parts of `cloud/compact-o
 
 | # | Fault | Size before | After | Where |
 |---|---|---|---|---|
-| 1 | Rays called captured 1.5% outside the horizon. At spin 0.998 that is outside the innermost photon orbit | shadow edge 0.2 px off at r = 10, 1.1 px at 2.1 | 0.006 | `metrics.py`, `path.py`, `speed.py` |
+| 1 | Rays called captured 1.5% outside the horizon. At spin 0.998 that is outside the innermost photon orbit | shadow edge 0.2 px off at r = 10, 1.1 px at 2.1 | 0.002 | `metrics.py`, `path.py`, `speed.py` |
 | 2 | sin² taken as 1 − cos² | camera 10⁻⁷ rad from the spin axis: thousands of px. **In 32-bit this starts near 10⁻³ rad** | 0.0002 | `metrics.py` |
 | 3 | Second-order bend shared along the ray like the first | 0.024 px on *every* ray leaving the sphere; steps of 0.13–0.18 px at the joins | 0.001; steps ≤ 0.03 | `path.py` `turn_rule` |
 | 4 | Direction at the sphere's edge taken from the first-order curve | camera just outside 600: 0.2 px | 0.02 | `path.py` `enter` |
@@ -39,8 +39,8 @@ Typical / worst, in screen pixels unless noted. "Ours" is LS after the fixes.
 |---|---|---|---|
 | Still hole, r = 1000 to 2.1, no spin | elliptic integral (Darwin), Carlson form | 0.0003 / 0.002 | pass |
 | Shadow edge, same | Synge | 0.0006 | pass |
-| Spin 0.5, 0.9, 0.998; equator, 30°, pole; same distances | analytic Kerr rays | 0.001 / 0.04 | pass |
-| Shadow edge, same | Bardeen, Grenzebach et al. | ≤ 0.006 | pass |
+| Spin 0.5, 0.9, 0.998; equator, 30°, pole; same distances | analytic Kerr rays | 0.001 / 0.008. Exactly on the axis a few rays differ by up to 0.17, which is rounding in the *reference*: 10⁻⁵ rad off the axis the same rays agree to 0.002 | pass |
+| Shadow edge, same | Bardeen, Grenzebach et al. | ≤ 0.008 | pass |
 | Einstein rings of order 1, 2 | closed form at finite distance | on the exact lines | pass |
 | Order 3 | same | 2×10⁻⁴ rad inside order 2 at r = 30, not resolved | not drawn |
 | Uniform sky, far viewer or no spin | constant | exact: brightness follows direction only | pass |
@@ -50,7 +50,7 @@ Typical / worst, in screen pixels unless noted. "Ours" is LS after the fixes.
 | Falling in, r = 30 to 0.3 | free fall from rest | `cloud/metrics`: 2×10⁻⁶ sky / 0.07 | pass there; **LS cannot move the camera** |
 | Hole crossing at 0.2c | still hole + aberration | reference only | **LS treats every hole as still: wrong by about v/c of the bend** |
 | Hard surface at 6 and 4 | exact sweep to the surface | 10⁻⁵ / 0.04 with dense knots | pass |
-| same, steps only | | 0.003 / 0.8 at the limb | **fail; use dense knots** |
+| same, steps only | | 0.003 / 0.8 at the limb. For a disc, 99% 0.01 but single rays up to 66 | **fail; use dense knots** |
 | Disc, first and second crossing, spin 0 to 0.998 | exact crossings | 10⁻⁵ / 0.005 | pass |
 | Disc colour shift | Cunningham | 10⁻¹⁵ | pass |
 | Star far behind, two images: place, light, mirror | exact lens at finite distance | 0.001; light to 0.1%; handedness right | pass |
@@ -116,9 +116,9 @@ Error maps before and after: sheet `joins-before-after`.
 |---|---|---|
 | Taylor 10⁻⁶ | 0.001 / 0.03 | pass |
 | Taylor 10⁻⁷ | 0.0002 / 0.003 | pass |
-| **RK4, N = 10** (LS's choice for the sky) | up to 0.10 / **0.39** at r = 3 | **fail**: use Taylor 10⁻⁶, 1.8 times the operations, or N = 15 |
-| Every 8th pixel + cubic, Taylor, 64-bit | see `results/grid.json` | pass |
-| Same with RK4 N = 10 | 0.10 / 0.12 | limited by RK4 |
+| **RK4, N = 10** (LS's choice for the sky) | 0.10 / 0.11 at r = 100, 0.02 / **0.39** at r = 3 | **fail**: use Taylor 10⁻⁶, 1.8 times the operations, or N = 15 |
+| Every 8th pixel + cubic, Taylor, 64-bit only | 0.0003–0.003 / 0.04 at r = 30 and 100; 99% 0.016, worst **0.12** at 1000 | pass, but tighten the filling rule |
+| Same with RK4 N = 10, 32-bit | 0.10 / 0.12 | fail: limited by RK4 |
 
 - 32-bit integration gives the same answers as 64-bit. **The set-up of the ray was still done in 64-bit**, in LS's own test and here. Do it on the CPU in doubles, or test it.
 - The filling rule compares linear with cubic to half a *footprint*. In 32-bit, where the sky is strongly magnified, rounding alone breaks that and far more cells are traced (5% → 30% at r = 30). Compare in small offsets from the cell's own corner.
@@ -182,6 +182,7 @@ Order: test sky and reference tests; joins; curve; moving camera; nearby objects
 
 - The reference formulas are from memory. Two independent routes agree for spinning and charged holes, but both could share a wrong *convention*; the prograde side being flat, on the left with spin up, is the check on that.
 - No truth for a real, moving, close pair. That needs numerical relativity data.
+- Tests: 53 pass (22 here, 31 in `lensing-system`).
 - Everything is CPU double precision, apart from the 32-bit integrator test.
 - The spinning-hole sheets were drawn just before fix 8. It does not change r = 10 visibly.
 - The magnified, filtered look (footprints, shimmer in motion) was not tested.

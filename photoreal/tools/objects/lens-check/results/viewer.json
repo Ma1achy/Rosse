@@ -27,26 +27,26 @@
  "constants kept, spin 0 (sense 0): worst relative drift": {
   "median": 5.383304485062144e-08,
   "p99": 1.511126442304767e-06,
-  "worst": 2.803929697088704e-06
+  "worst": 2.803929696977678e-06
  },
  "constants kept, spin 0.9 (sense 0.9): worst relative drift": {
-  "median": 1.8306739746412116e-07,
+  "median": 1.8306739746409866e-07,
   "p99": 0.5177062011816834,
-  "worst": 1.0503083199388346
+  "worst": 1.0503083199388348
  },
  "constants kept, spin 0.9 (sense -0.9): worst relative drift": {
-  "median": 1.052536555983329e-07,
-  "p99": 6.395141322366294e-07,
-  "worst": 9.169547591710775e-07
+  "median": 1.0525365565388191e-07,
+  "p99": 6.395141323448799e-07,
+  "worst": 9.169547590600377e-07
  },
  "constants kept, spin 0.998 (sense 0.998): worst relative drift": {
   "median": 2.0574372694148718e-07,
-  "p99": 0.8841600645037135,
+  "p99": 0.884160064503714,
   "worst": 2.142807407335793
  },
  "constants kept, spin 0.998 (sense -0.998): worst relative drift": {
   "median": 1.00329893045129e-07,
-  "p99": 6.734282761993397e-07,
+  "p99": 6.734282766389881e-07,
   "worst": 3.5681329162518616e-06
  }
 }

@@ -40,7 +40,7 @@ def dots(out):
             n += 1; g.ellipse([x - 13, y - 13, x + 13, y + 13], outline=(255, 255, 255), width=1); dd = np.hypot(im[i, :c[i], 0] - x, im[i, :c[i], 1] - y) if c[i] else np.array([1e9]); j = dd.argmin()
             if dd[j] < 1: worst = max(worst, dd[j] * p / (1 + (x - w / 2) ** 2 * p * p) / S.PIX); xx, yy = im[i, j, :2]; s = 7 if k < 2 else 4; g.ellipse([xx - s, yy - s, xx + s, yy + s], fill=cl); g.text((xx + 15, yy - 13), '%d%s' % (i + 1, 'abcd'[k]), font=f, fill=cl)
             else: miss += 1; g.ellipse([x - 13, y - 13, x + 13, y + 13], outline=(255, 60, 60), width=2)
-    S.sheet(out + '/dots.png', [[S.label(np.asarray(free) / 255., 'Numbered far points, no lens', 'Point 1 is 0.8° from dead behind the hole, point 11 is 1° from dead behind the camera (not in view)'), S.label(np.asarray(can) / 255., 'Every image of every point, r = 30 GM/c²', 'Filled: ours. White circle: exact. a, b first pair of images, c, d after one more turn. Worst miss %.4f px; %d of %d not found (red circles, all of the second pair, thousands of times fainter)' % (worst, miss, n))]])
+    S.sheet(out + '/dots.png', [[S.label(np.asarray(free) / 255., 'Numbered far points, no lens', 'Point 1 is 0.8° from dead behind the hole, point 11 is 1° from dead behind the camera (not in view)'), S.label(np.asarray(can) / 255., 'Every image of every point, r = 30 GM/c²', 'Filled: ours. White circle: exact. a, b first pair of images, c, d after one more turn. Worst miss %.4f px\nRed: %d of %d not found, all of the second pair, thousands of times fainter' % (worst, miss, n))]])
 
 
 def charged(out):
