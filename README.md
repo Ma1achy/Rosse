@@ -1,6 +1,6 @@
 # Jets, lobes, tori and winds: pictures
 
-Drawn on the CPU by `photoreal/tools/objects/jets-nuclei/views.py` on the branch `cloud/jets-nuclei`. All views are 1600 px wide with 4 rays a pixel. Every volume is marched. "By eye" means visible light with daylight as white, at an exposure no eye would need to share. Radio, infrared and X-ray pictures are coloured by real spectra: the caption under each says which band is which colour. Where stars or a galaxy lie behind a radio picture, they are a second, optical exposure.
+Drawn on the CPU by `photoreal/tools/objects/jets-nuclei/views.py` on the branch `cloud/jets-nuclei`. All views are 1600 px wide with 4 rays a pixel; the clip is 1280 px with 1 ray. Every volume is marched. "By eye" means visible light with daylight as white, at an exposure no eye would need to share. Radio, infrared and X-ray pictures are coloured by real spectra: the caption under each says which band is which colour. Where stars or a galaxy lie behind a radio picture, they are a second, optical exposure.
 
 Order of the light: linear scene, telescope glare, exposure, film curve. Wide-range radio maps also use an asinh stretch, as surveys do.
 
