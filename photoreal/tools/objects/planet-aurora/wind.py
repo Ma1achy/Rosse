@@ -56,3 +56,10 @@ def substorm(t, onset):
     """Storm clock: minutes from onset to a set of drivers. Growth 60 min, brightening 3 min, expansion 30-60 min, recovery 2 h (Akasofu's cycle)."""
     m = (t - onset) / 60.; S = lambda a, b: float(np.clip((m - a) / (b - a), 0, 1)**2 * (3 - 2 * np.clip((m - a) / (b - a), 0, 1)))
     return dict(minutes=m, growth=S(-60, 0), bright=S(-.5, 2.5) * (1 - .6 * S(25, 70)) , fold=S(0, 5) * (1 - S(35, 80)), expand=S(1, 30), patches=S(25, 60) * (1 - S(120, 180)), end=S(60, 150))
+
+def air_loss(mass, radius, rmp, w, c=1., pressure_pa=None):
+    """Mass of air carried off by the wind (kg/s) and, given the surface pressure, the age of the air against it (Gyr). For the body record.
+    A share of the wind's power on the obstacle lifts air to escape: 0.4 % for a bare planet, 0.002 % of the far larger magnetosphere of a shielded one
+    (set to Mars, 2-3 kg/s, and Earth, 1-2 kg/s; PRIOR). So a field changes how air leaves more than how much: about equal for Earth and Mars today."""
+    G = 6.674e-11; lift = G * mass / radius; f = .5 * MP * w['n'] * 1e6 * (w['v'] * 1e3)**3; bare = rmp <= 1.02; A = np.pi * ((1.2 if bare else 1.0 * rmp) * radius)**2; rate = f * A * (.004 if bare else 2e-5 * max(c, .1)) / lift
+    return rate, (None if pressure_pa is None else pressure_pa * 4 * np.pi * radius**2 / (G * mass / radius**2) / max(rate, 1e-9) / 3.156e16)

@@ -34,6 +34,8 @@ def airborne(P, at, alt, az, el, fov, w, h, t=0., seed=7, roll=0.):
     """From a plane or a spacecraft: planet below is dark cloud and snow lit by the sky above it."""
     D, (F, Rr, U, f) = R.camera(w, h, fov, az, el, roll); d = D.reshape(-1, 3); a, b = at[0] / 6371., at[1] / 6371.; M = np.array([[np.cos(a), -np.sin(a)*np.sin(b), np.sin(a)*np.cos(b)], [0, np.cos(b), np.sin(b)], [-np.sin(a), -np.cos(a)*np.sin(b), np.cos(a)*np.cos(b)]]); o = M @ np.array([0, 0, 6371. + alt]) - np.array([0, 0, 6371.])
     W = d @ M.T; I = R.sky(P, o, W, t=t, pixel=1 / f, step=.6); oz = o + np.array([0, 0, 6371.]); B = W @ oz; q = B*B - oz @ oz + 6371.**2; hit = (q > 0) & (B < 0); s = -B - np.sqrt(np.maximum(q, 0)); per = np.sqrt(np.maximum(oz @ oz - B*B, 0)) - 6371.
+    g_ = None
+    if alt < 30: up = np.maximum(B / 6371., 0); g_ = I[up > .05].mean(0) * .8; m_ = np.minimum(1 / (up + .025 * np.exp(-11 * up)), 38)[:, None] * np.exp(-alt / 8.); t_ = np.exp(-np.array([.13, .14, .27, .19, .12, .15, .23]) * m_); I = np.where(hit[:, None], I, I * t_ + g_ * (1 - t_))
     # stars dim through the air at the edge
     T = np.where(hit, 0, 1 - np.exp(-np.maximum(per, 0) / 9.) if alt > 30 else 1.); T = np.where(B > 0, 1., T); I += (G.SKYBG * T[:, None]); I = I.reshape(h, w, 7) + G.stars((h, w), F, Rr, U, f, seed, updown=False) * T.reshape(h, w, 1)
     # ground light: one coarse map of what the sky sends down, by looking up from cloud height along 40 directions
@@ -43,28 +45,35 @@ def airborne(P, at, alt, az, el, fov, w, h, t=0., seed=7, roll=0.):
         rng = np.random.default_rng(1); acc = 0; e = np.cross(n, [0, 1., 0]); e /= np.linalg.norm(e, axis=1)[:, None]; g = np.cross(n, e); K = 40
         for i in range(K): u = ((i + .5) / K)**.5; c = i * 2.399963; dirs = u*np.cos(c)*e + u*np.sin(c)*g + (1 - u*u)**.5 * n; acc = acc + R.sky(P, n * 6374. - np.array([0, 0, 6371.]), dirs, t=t, pixel=.12, step=1.5) + G.SKYBG
         E = (acc / K).reshape(*gx.shape, 7); fx = np.clip((X + 1600) / 40, 0, gx.shape[1] - 1.01); fy = np.clip((Y + 1500) / 40, 0, gx.shape[0] - 1.01); i, j = fx.astype(int), fy.astype(int); a, b = (fx - i)[:, None], (fy - j)[:, None]; L = (E[j, i]*(1-a) + E[j, i+1]*a)*(1-b) + (E[j+1, i]*(1-a) + E[j+1, i+1]*a)*b
-        c = clouds(X, Y, s[k] / f); mu = np.abs((W[k] * r).sum(1)); air = np.exp(-.14 / np.maximum(mu, .03))[:, None]; J = I.reshape(-1, 7); J[k] += L * (c[:, None] * air + (1 - air) * .5)
+        c = clouds(X, Y, s[k] / f, 330. if alt > 30 else 14.); mu = np.abs((W[k] * r).sum(1)); air = np.exp(-.14 / np.maximum(mu, .03))[:, None]; J = I.reshape(-1, 7); T2 = np.exp(-s[k] / 210.)[:, None]; J[k] += L * c[:, None] * T2 + g_ * (1 - T2) if g_ is not None else L * (c[:, None] * air + (1 - air) * .5)
     return I
 @R.njit(cache=True, parallel=True)
-def clouds(X, Y, px):
+def clouds(X, Y, px, top=330.):
     """Reflectance from above: broken cloud over dark sea and snow (a stand-in for the weather maps)."""
     out = np.empty(X.shape[0])
     for q in R.prange(X.shape[0]):
-        x, y = X[q], Y[q]; x, y = x + 60 * R.gn(x / 210., y / 210., 61), y + 60 * R.gn(x / 210., y / 210., 62); v = 0.; a = 1.; L = 330.
-        for k in range(11):
-            if L < 2.5 * px[q]: break
+        x, y = X[q], Y[q]; x, y = x + 60 * R.gn(x / 210., y / 210., 61), y + 60 * R.gn(x / 210., y / 210., 62); v = 0.; a = 1.; L = top
+        for k in range(13):
+            if L < 1.6 * px[q]: break
             v += a * R.gn(x / L, y / L, 63 + k); a *= .56; L *= .47
         c = min(1., max(0., .5 + 1.1 * v)); out[q] = .05 + .62 * c * c * (3 - 2*c) * (.8 + .4 * min(1., max(-1., v)))
     return out
 VIEWS = {
- 'plane': lambda w: (airborne(world(5, 6, 0., (0, 0)), (0, -190), 11., 25, 9, 78, w, w * 9 // 16, t=360.), 55.),
+ 'plane': lambda w: (airborne(world(5, 6, 0., (0, 0)), (0, -190), 11., 25, 9, 78, w, w * 9 // 16, t=360.), 26.),
  'orbit': lambda w: (airborne(world(2, 9, 0., (0, 0), near=.45, size=2000, far=(-1500, -700, 1900, 1100, 1.6), expose=.2), (-420, -900), 415., 24, -15.5, 62, w, w * 9 // 16, t=540., roll=0), 45.),
  'quiet': lambda w: (standing(world(5, -12, 0., (20, -30)), (20, -340), 4, 7, 72, w, w * 9 // 16, rough=.022, kind=2, tree=120), 215.),
  'breakup': lambda w: (standing(world(2, 4, 0., (0, 0)), (0, -128), 10, 29, 100, w, w * 9 // 16, t=240.), 75.),
  'ribbon': lambda w: (standing(world(5, 10, 0., (0, 0), near=.12, size=1800), (0, -12), 180, 74, 104, w, w * 9 // 16, tree=0, kind=1), 60.),
  'corona': lambda w: (standing(world(11, 12, 0., (0, 0), near=.12, size=1800, arcs=crowd(11), dif=(1.2, -20., 90., 0.)), (0, 0), 180, 77, 112, w, w * 9 // 16, tree=0, kind=1), 42.),
 }
-if __name__ == '__main__':
+def clip(out, t0=60., t1=400., n=170, w=960, h=540):
+    """Frames of a break-up from one spot; the scene's ground light is redone every frame."""
+    T = R.tables()
+    for i in range(n):
+        if os.path.exists(f'{out}/{i:04d}.png'): continue
+        t = t0 + (t1 - t0) * i / (n - 1); I = standing(world(2, t / 60., near=.3, size=900, expose=1., tab=T), (0, -128), 10, 29, 100, w, h, t=t); V.save(f'{out}/{i:04d}.png', V.camera(I, 60.)); print(i, flush=True)
+if __name__ == '__main__' and sys.argv[1:2] == ['clip']: clip(sys.argv[2])
+elif __name__ == '__main__':
     n = sys.argv[1:] or [print(list(VIEWS))] and []; t0 = time.time()
     if n:
         w = int(n[1]) if len(n) > 1 else 960; o = n[2] if len(n) > 2 else '.'; I, ex = VIEWS[n[0]](w); np.savez_compressed(f'{o}/{n[0]}.npz', I=I.astype(np.float16) if I.max() < 0 else I.astype(np.float32)); V.save(f'{o}/{n[0]}.png', V.camera(I, ex)); n[0] in ('quiet', 'breakup') and V.save(f'{o}/{n[0]}_eye.png', V.eye(I)); print(n[0], round(time.time() - t0, 1), 's; Y percentiles', np.percentile(I[..., 1], [5, 50, 90, 99, 100]))

@@ -20,7 +20,7 @@ def camera(I, exposure, share=.10, seed=0):
 def eye(I, scale=None):
     """What a dark-adapted person sees: rods without colour below about 0.003 cd/m^2, cones above 3 (CIE 191 mix, simplified)."""
     G = glare(I[..., :4], .14); Y = np.maximum(G[..., 1], 1e-9); m = np.clip((np.log10(Y) + 3.0) / 3.3, 0, 1)[..., None]; rgb = gamut(G[..., :3] @ XYZ2RGB.T); rod = G[..., 3:4] * .42 * np.array([.92, 1., 1.10]); x = m * rgb + (1 - m) * rod
-    if scale is None: scale = .30 / max(np.percentile(x[..., 1], 97), 2e-4)**.75 / 6
+    if scale is None: scale = .5 / max(np.percentile(x[..., 1], 97), 2e-4)**.9               # the eye adapts, not quite fully
     n = np.random.default_rng(0).uniform(-.5, .5, x.shape) / 255; return np.clip(np.round((srgb(film(x * scale)) + n) * 255), 0, 255).astype(np.uint8)
 def down(I, ss): h, w, c = I.shape; return I.reshape(h // ss, ss, w // ss, ss, c).mean((1, 3))
 def save(path, img):

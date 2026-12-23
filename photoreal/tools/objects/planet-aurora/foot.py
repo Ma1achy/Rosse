@@ -58,10 +58,10 @@ def _rows(a, t, h, n, X0, m):
     for k in prange(2 * n + 1):
         tt = t - .5 * h * k
         for i in range(m):
-            x = X0 + i; T[k, i, 0] = wander(x, a, tt); env = np.exp(-((x + .15 * a[13]) / a[13])**2) if wide else 1.
+            x = X0 + i; T[k, i, 0] = wander(x, a, tt); env = np.exp(-((x + .15 * a[13]) / a[13])**2) * min(1.2, max(0., .55 + 1.5 * n2(x / 620., .5, s + 6))) if wide else 1.
             for lev in range(2):
                 d = a[5] if lev == 0 else a[5] * .2; L = d * 2 * np.pi; U = a[4] * (1. if lev == 0 else .62); T[k, i, 1 + 2*lev] = env * (a[6] if lev == 0 else a[7]) * .82 * (.5 + .5 * n2(x / (L * 2.6) - a[10] * tt / (L * 2.6), .3 + tt / (9. * L / U), s + 11 + lev))
-                T[k, i, 2 + 2*lev] = 2.6 * n2(x / (L * 1.7) - a[10] * tt / (L * 1.7), .7, s + 21 + lev) - a[10] * tt / d
+                T[k, i, 2 + 2*lev] = (8. if wide else 2.6) * n2(x / (L * 1.7) - a[10] * tt / (L * 1.7), .7, s + 21 + lev) - a[10] * tt / d
     return T
 @njit(cache=True, fastmath=True)
 def _vel(x, y, T, k, X0, a):

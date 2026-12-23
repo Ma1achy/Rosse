@@ -26,7 +26,7 @@ def oval_map(body, star, storm, seed, n=1500, h0=.017, colat=None, width=None, f
         # a wide even band under the arcs, patches toward morning
         X = np.broadcast_to(mlt, V.shape); band = np.exp(-(y / (.55 * H))**2)
         fx, fy = (x - x0) / dx, (y - y0) / dx; ok = (o == s_) & (fx > 0) & (fx < nx - 1.01) & (fy > 0) & (fy < ny - 1.01); i, j = fx[ok].astype(int), fy[ok].astype(int); a, b = fx[ok] - i, fy[ok] - j; v = (f[j, i]*(1-a) + f[j, i+1]*a)*(1-b) + (f[j+1, i]*(1-a) + f[j+1, i+1]*a)*b
-        night = noon + (1 - noon) * (.5 + .5 * np.cos(X - .15))**1.3; out[..., 0][ok] += v * night[ok] * flux / 30.; out[..., 0] += (o == s_) * band * night * flux * .05 * (1 + .6 * gn_many(X * 2.2 + 7, y / (.5 * H), seed + 9))
+        night = noon + (1 - noon) * (.5 + .5 * np.cos(X - .15))**1.3; out[..., 0][ok] += v * night[ok] * flux / 30.; out[..., 0] += (o == s_) * band * night * flux * .075 * (1 + .6 * gn_many(X * 2.2 + 7, y / (.5 * H), seed + 9))
     out[..., 1] = np.log2(energy) + .25 * np.log2(np.maximum(out[..., 0] / flux, .15)); return out, mlt, V
 
 @njit(cache=True, parallel=True)

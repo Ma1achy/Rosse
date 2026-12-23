@@ -50,3 +50,5 @@ def test_ibc():
     c = L.line_colours([.5577])[0]; assert .015 < c[1] * 100 < .025                                 # IBC III green is about 0.02 cd/m^2
 def test_camera_white():
     c = L.star_colours(4000.)[0]; assert np.allclose(c[4:], L.MIX.sum(1), rtol=.01)
+def test_air_loss():
+    m = W.air_loss(6.42e23, 3.39e6, 0., dict(n=2.8, v=400.))[0]; e = W.air_loss(5.97e24, 6.371e6, 10., dict(n=6., v=400.))[0]; assert 1 < m < 4 and .5 < e < 4

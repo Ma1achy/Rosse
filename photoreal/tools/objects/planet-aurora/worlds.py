@@ -7,7 +7,7 @@ def behind(cam, deg, about):
     """Star direction nearly behind the planet as seen from cam, `deg` off, turned toward `about`."""
     c = unit(*cam); p = np.array(about, float); p -= c * (p @ c); p /= np.linalg.norm(p); a = np.radians(deg); return -np.cos(a) * c + np.sin(a) * p
 def earth_oval(w):
-    b = B('earth', 6371.); star = sph(-23.4, 72); wd = dict(v=620., n=9., B=14., clock=2.6, pdyn=5.8); rmp = W.magnetopause(np.linalg.norm(F.dipole(b['g'], b['h'])), wd); kp = W.storm_index(W.coupling(wd)); a, e = W.oval(rmp, min(kp, 7.)); p = W.substorm(1500., 0.); M, _, _ = Q.oval_map(b, star, p, 7, colat=.55*a + .45*e, width=(e - a) * .8, flux=70., energy=6., t=1500.); print('rmp', rmp, 'kp', kp, 'oval', a, e)
+    b = B('earth', 6371.); star = sph(-23.4, 72); wd = dict(v=620., n=9., B=14., clock=2.6, pdyn=5.8); rmp = W.magnetopause(np.linalg.norm(F.dipole(b['g'], b['h'])), wd); kp = W.storm_index(W.coupling(wd)); a, e = W.oval(rmp, min(kp, 7.)); p = W.substorm(1500., 0.); M, _, _ = Q.oval_map(b, star, p, 7, colat=.55*a + .45*e, width=(e - a) * .8, flux=70., energy=10., t=1500.); print('rmp', rmp, 'kp', kp, 'oval', a, e)
     return Q.view(b, star, M, Q.earth_tables(), sph(38, -104, 3.4), sph(66, -95, .50), 33, w, w * 10 // 16, up=(0, 0, 1)), 30.
 def jupiter(w, uv):
     b = B('jupiter', 71492.); p = W.substorm(700., 0.); t = 700.; star = sph(3, 150) if uv else behind(sph(52, 172), 14, sph(0, 260)); inv = Q.invariant(b['g'], b['h'], F.NOCR, .004); M, mlt, Vv = Q.oval_map(b, star, p, 3, h0=.004, colat=15.8, width=3.2, flux=130., energy=25., t=t, noon=.55, inv=inv, broad=1.7); P = Q.equirect(M.shape[0])
