@@ -1,7 +1,8 @@
 //! Weather as fields of properties. Metres, x east, y north, z up over the ground at the origin. Each field is a function of place and time; noise blocks and grown clouds are those of ../planet-clouds.
 use crate::{air::Field, optics::Stuff}; use ground_close::m::*; use planet_clouds::{grow, noise::Block};
+#[cfg(test)] thread_local! { pub static READS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 /// Four noises at once from the shared block: a round-lump value and three smooth ones, for a wavelength l.
-#[inline] pub fn lump(p: V, l: f32, off: f32) -> [f32; 4] { let k = 1.0 / l as f64; Block::get().read([p.0 as f64 * k + off as f64, p.1 as f64 * k - 0.7 * off as f64, p.2 as f64 * k + 0.31 * off as f64]) }
+#[inline] pub fn lump(p: V, l: f32, off: f32) -> [f32; 4] { #[cfg(test)] READS.with(|c| c.set(c.get() + 1)); let k = 1.0 / l as f64; Block::get().read([p.0 as f64 * k + off as f64, p.1 as f64 * k - 0.7 * off as f64, p.2 as f64 * k + 0.31 * off as f64]) }
 /// Octaves of the smooth noise from l down to the footprint; `h` falls by this a halving. About -1..1.
 pub fn wisp(p: V, l: f32, fp: f32, many: usize, h: f32, off: f32) -> f32 { let (mut s, mut a, mut l, mut w) = (0.0, 1.0, l, 0.0); for i in 0..many { if l < 1.6 * fp { break; } let f = smooth(1.6, 3.5, l / fp); let q = V(0.8 * p.0 + 0.6 * p.1, 0.8 * p.1 - 0.6 * p.0, p.2); let r = if i & 1 == 0 { p } else { q }; s += f * a * lump(r, l, off + 3.7 * i as f32)[1 + i % 3]; w += a * a; a *= h; l *= 0.47; } s / f32::sqrt(w.max(1e-6)) * 0.9 }
 /// Billows: lumps on lumps, 0 on creases to about .5 on crowns.
