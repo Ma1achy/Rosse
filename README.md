@@ -20,7 +20,7 @@ Code and design: branch `cloud/planet-ocean`. 1600 x 900, four samples a pixel. 
 | `titan` | methane sea on Titan (theoretical) |
 | `strip` | straight down from 3 km, where a repeat would show |
 | `tiers` | reference, default and cheap settings, with their differences raised 30 times below |
-| `*.mp4` | three seconds each from the boat: calm, breeze, gale, hurricane (default setting) |
+| `*.mp4` | three seconds each from the boat: calm, breeze, gale, hurricane (960 x 540, default setting; the calm one with smaller 256² tiles) |
 
 - `repeat/`: old and new sea from straight above, 8 km long in two rows. The old one matches itself at 0.46 after 2.4 km, the new one nowhere above 0.025. `strip-new-one-tile` shows the new tiles without patches: the repeat comes back.
 - `rounds/`: a sheet from each of eight rounds.
