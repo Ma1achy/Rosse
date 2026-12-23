@@ -95,14 +95,18 @@ def fourkinds(n=4):
     out.append(radio_view('restarted', 'Restarted source: a young pair inside a dying one', J, 350, (1, 0, .2), 420, (12., -23., .75, 2.), scale=200, soft=.02, seed=14)[0]); return out
 
 
-def base():
+def base_wide(): return base((2, 3))
+
+
+def base(which=(0, 1, 2, 3)):
     """86, 230 and 345 GHz. Units: r_g."""
     import base as B
     w, h, ss = size(); out = []; J = '86, 230, 345 GHz as red, green, blue; a flat spectrum is white, thin light is orange, self-absorbed light blue.'
-    for name, d, inc, half, roll, aim, soft, tau, ttl in (('near', 600., 72., 17., -52., 5., .05, .005, 'The foot of the jet and the hole: 34 r_g across, seen 72 degrees from the axis'), ('m87', 2000., 17., 15., -70., 0., .05, .0012, 'The same foot from 17 degrees, as M87 is seen: ring, shadow and the wide near jet'), ('middle', 4000., 60., 130., -60., 45., .22, .005, 'Middle: 260 r_g across. The edge that turns toward us is brightest, the far jet dimmer'), ('far', 40000., 60., 1900., -60., 900., .30, .005, 'Far: 3800 r_g across. The parabola starts to look like a cone')):
+    for i in which:
+        name, d, inc, half, roll, aim, soft, tau, ttl = (('near', 600., 72., 17., -52., 5., .05, .005, 'The foot of the jet and the hole: 34 r_g across, seen 72 degrees from the axis'), ('m87', 2000., 17., 15., -70., 0., .05, .0012, 'The same foot from 17 degrees, as M87 is seen: down the near jet, whose light partly fills the shadow'), ('middle', 4000., 60., 130., -60., 45., .22, .005, 'Middle: 260 r_g across. The edge that turns toward us is brightest, the far jet dimmer'), ('far', 40000., 60., 1900., -60., 900., .30, .005, 'Far: 3800 r_g across. The parabola starts to look like a cone'))[i]
         t = time.time(); _, o = B.view(w, h, d, inc, half, ss=ss, roll=roll, aim=aim, tau0=tau, rmax=2.6 * half); o = o.reshape(h, ss, w, ss, -1).mean((1, 3)); keep('base-' + name, o); v = o[..., :3]; v = K.glare(v / np.percentile(v[..., 1], 96.5 if half < 50 else 98.8), 1.5, .02); g = v.mean(-1, keepdims=True); v = np.maximum(g + (v - g) * 2., 0)
-        bg = K.film(K.glare(K.sky(w, h, .05, 33 + len(out), stars=5000 if half > 50 else 0, faint=25, gal=0), 1.8, .02) * K.D65 / 60.) * o[..., 6:7] * .8; r = K.film(K.rgb_stretch(v, soft) * .95)
-        out.append(K.label(K.to8(1 - (1 - bg) * (1 - r)), ttl, J + (' Stars: another exposure.' if half > 50 else ''), ((10, 5, 50, 1000)[len(out)] / (2 * half) * w, '%g r_g' % (10, 5, 50, 1000)[len(out)]))); print(name, '%.0f s' % (time.time() - t), flush=True)
+        bg = K.film(K.glare(K.sky(w, h, .05, 33 + i, stars=5000 if half > 50 else 0, faint=25, gal=0, bright=17.), 1.8, .02) * K.D65 / 60.) * o[..., 6:7] * .8; r = K.film(K.rgb_stretch(v, soft) * .95)
+        out.append(K.label(K.to8(1 - (1 - bg) * (1 - r)), ttl, J + (' Stars: another exposure.' if half > 50 else ''), ((10, 5, 50, 1000)[i] / (2 * half) * w, '%g r_g' % (10, 5, 50, 1000)[i]))); print(name, '%.0f s' % (time.time() - t), flush=True)
     return out
 
 
@@ -110,7 +114,7 @@ def nucleus(which=(0, 1, 2, 3, 4, 5)):
     import nucleus as N
     w, h, ss = size(); out = []
     for i in which:
-        inc, half, ir, ttl = ((24., 5., False, 'By eye, 24 degrees from the axis: the bare nucleus, its broad-line clouds and the inner dust'), (64., 13., False, 'By eye, 64 degrees: the near dust hides the nucleus, light escapes through the open cone'), (88., 17., False, 'By eye, edge-on: two lit cones and a ragged dark lane'), (24., 5., True, 'Infrared (3.6, 12, 30 micron), 24 degrees'), (64., 13., True, 'Infrared (3.6, 12, 30 micron), 64 degrees: dust in the wall of the cone outshines the disc'), (88., 17., True, 'Infrared (3.6, 12, 30 micron), edge-on'))[i]
+        inc, half, ir, ttl = ((24., 5., False, 'By eye, 24 degrees from the axis: the bare nucleus, its broad-line clouds and the inner dust'), (64., 13., False, 'By eye, 64 degrees: the near dust hides the nucleus, light escapes through the open cone'), (88., 17., False, 'By eye, edge-on: two lit cones and a ragged dark lane'), (24., 5., True, 'Infrared (3.6, 12, 30 micron), 24 degrees'), (64., 13., True, 'Infrared (3.6, 12, 30 micron), 64 degrees: hot inner edge, warm cone wall, cool disc'), (88., 17., True, 'Infrared (3.6, 12, 30 micron), edge-on'))[i]
         m, tc, rd, _ = N.nucleus(w, h, inc, half, ss=ss, ir=ir, grid=(720, 360, 240)); keep('nucleus-%d%s' % (inc, 'ir' if ir else ''), m); v = m[..., :3]; q = v / np.percentile(v, 96.5, axis=(0, 1)) if ir else v / np.percentile(v[..., 1], 95 if inc > 40 else 93) * K.D65; q = K.glare(q, 1.8, .02, 0)
         st = K.glare(K.sky(w, h, .06, 40 + i, stars=22000, faint=25, gal=0), 1.8, .02, .01) * K.D65 / 14.; g = np.random.default_rng(i); front = K.glare(K.sky(w, h, .06, 60 + i, stars=3500, faint=24, gal=0), 1.8, .02, .01) * K.D65 / 14.; bg = K.film(st * m[..., 3:6] + front) if not ir else 0 * st
         r = K.film(K.rgb_stretch(q, .03 if not ir else .06) * .9); out.append(K.label(K.to8(1 - (1 - bg) * (1 - r)), ttl, ('Scattered light and the red glow of 1500 K dust. Optical depth to the nucleus %.1f. Stars of the bulge are a second, longer exposure.' % tc) if not ir else 'Heat of the dust alone. Each band is scaled by itself: blue is hot dust near the edge of melting, red is cool dust in shadow.', (((1, 5, 5) * 2)[i] / (2 * half) * w, '%g pc' % ((1, 5, 5) * 2)[i]))); print(ttl, tc, flush=True)
