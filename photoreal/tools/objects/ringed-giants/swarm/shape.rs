@@ -25,8 +25,8 @@ impl Shape {
         let mut g = Rng(mix(id as u64 ^ 0x77aa_0000_0000)); let rock = k.rock as f32; let mut pl = [[0f32; 4]; NP]; let n = 7 + (g.u() * 6.0) as usize;
         // faces spread over the sphere (each new one keeps away from the last ones), at unequal depths: ragged blocks, slabs and wedges
         for i in 0..n { let mut best = [0f32; 3]; let mut bd = 9f32; for _ in 0..5 { let z = 2.0 * g.u() - 1.0; let a = std::f64::consts::TAU * g.u(); let s = (1.0 - z * z).sqrt(); let v = [(s * a.cos()) as f32, (s * a.sin()) as f32, z as f32]; let m = pl[..i].iter().map(|p| p[0] * v[0] + p[1] * v[1] + p[2] * v[2]).fold(-1.0, f32::max); if m < bd { bd = m; best = v; } } pl[i] = [best[0], best[1], best[2], (0.55 + 0.37 * g.u()) as f32]; }
-        let big = ((r / 0.5).max(0.02).ln() * 0.10).clamp(-0.12, 0.2); let wear = ((k.wear as f32 + big) + 0.42 * (g.u() as f32 - 0.5)).clamp(0.03, 1.0);
-        let mut sc = [[0f32; 4]; 4]; let ns = (g.u() * 4.5 * (1.0 - 0.4 * wear as f64)) as usize; for i in 0..ns.min(4) { let z = 2.0 * g.u() - 1.0; let a = std::f64::consts::TAU * g.u(); let s = (1.0 - z * z).sqrt(); let rr = 0.25 + 0.55 * g.u(); let d = 0.72 + rr * (0.62 + 0.25 * g.u()); sc[i] = [(s * a.cos() * d) as f32, (s * a.sin() * d) as f32, (z * d) as f32, rr as f32]; }
+        let big = ((r / 0.5).max(0.02).ln() * 0.10).clamp(-0.16, 0.14); let wear = ((k.wear as f32 + 1.6 * big) + 0.42 * (g.u() as f32 - 0.5)).clamp(0.03, 1.0);
+        let mut sc = [[0f32; 4]; 4]; let ns = (g.u() * 3.6 * (1.0 - 0.4 * wear as f64)) as usize; for i in 0..ns.min(4) { let z = 2.0 * g.u() - 1.0; let a = std::f64::consts::TAU * g.u(); let s = (1.0 - z * z).sqrt(); let rr = 0.25 + 0.55 * g.u(); let d = 0.72 + rr * (0.62 + 0.25 * g.u()); sc[i] = [(s * a.cos() * d) as f32, (s * a.sin() * d) as f32, (z * d) as f32, rr as f32]; }
         let (a, b) = (0.74 + 0.26 * g.u() as f32, 0.62 + 0.38 * g.u() as f32); let frost = ((k.frost as f32) * (0.25 + 1.35 * g.u() as f32) * (0.35 + 0.9 * wear)).clamp(0.0, 1.0); let fr = if g.u() < 0.75 { 1 } else { 2 + (g.u() * 2.0) as usize }; let mut fresh = 0u32; for _ in 0..fr { if g.u() < (1.15 - wear as f64) { fresh |= 1 << (g.u() * n as f64) as u32; } }
         Shape { id, n, pl, round: 0.015 + 0.24 * wear, sc, ns: ns.min(4), ax: [1.0, a, b], wear, frost, rough: (if rock > 0.5 { 0.085 } else { 0.10 }) * (1.25 - 0.45 * wear), off: [(g.u() * 97.0) as f32, (g.u() * 97.0) as f32, (g.u() * 97.0) as f32], s: (id >> 7) ^ id, grain: (0.05 / r.max(0.05)).clamp(0.012, 0.10), fresh, clear: (k.clear * (0.3 + 1.4 * g.u())).min(1.0) as f32, warp: 0.10 + 0.10 * g.u() as f32, r }
     }
@@ -36,7 +36,7 @@ impl Shape {
         let (wa, wb) = (gn(q, self.s), gn([q[1] + 7.7, q[2] - 3.1, q[0] + 1.9], self.s ^ 5)); let p = [(p0[0] + w * wa) / self.ax[0], (p0[1] + w * wb) / self.ax[1], (p0[2] - w * wa) / self.ax[2]];
         let mut d = -9f32; let mut f = 0; let mut m = -9f32; for i in 0..self.n { let a = &self.pl[i]; let e = a[0] * p[0] + a[1] * p[1] + a[2] * p[2] - a[3]; if e > m { m = e; f = i; } d = smax(d, e, self.round); }
         d = smax(d, (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]).sqrt() - 1.0, 0.16) * self.ax[2];          // corners knocked off, before the roughness goes on: no trace of the ball is left
-        for i in 0..self.ns { let c = &self.sc[i]; let e = ((p0[0] - c[0]).powi(2) + (p0[1] - c[1]).powi(2) + (p0[2] - c[2]).powi(2)).sqrt() - c[3]; if -e > d { f = 31; } d = smax(d, -e, 0.02 + 0.5 * self.round * 0.5); }
+        for i in 0..self.ns { let c = &self.sc[i]; let z = 1.0 + 0.8 * wa; let e = ((p0[0] - c[0] + 0.22 * wb).powi(2) * z + (p0[1] - c[1] - 0.22 * wa).powi(2) + (p0[2] - c[2] + 0.2 * wb).powi(2) / z).sqrt() - c[3]; if -e > d { f = 31; } d = smax(d, -e, 0.02 + 0.5 * self.round * 0.5); }
         if oct > 0 && d > 0.30 { return (d - 0.22, f); }                    // still far: the roughness cannot reach here
         // broken skin: each finer layer .57 as high (H = .8); ridged in the coarse layers, so it steps and splinters
         if oct > 0 && d < 0.35 {
@@ -52,6 +52,6 @@ impl Shape {
         (d.max((p0[0] * p0[0] + p0[1] * p0[1] + p0[2] * p0[2]).sqrt() - 1.0), f)
     }
     /// How far the skin stands from the centre along a direction.
-    pub fn reach(&self, v: [f32; 3]) -> f32 { let mut t = 1.0f32; for _ in 0..14 { let d = self.at([v[0] * t, v[1] * t, v[2] * t], 0).0; if d < 0.01 { break; } t -= d.max(0.01); if t < 0.2 { break; } } t }
+    pub fn reach(&self, v: [f32; 3]) -> f32 { let mut t = 1.0f32; for _ in 0..6 { let d = self.at([v[0] * t, v[1] * t, v[2] * t], 0).0; if d < 0.02 { break; } t -= 1.1 * d; if t < 0.25 { break; } } t }
     pub fn radius(&self) -> f32 { self.r }
 }

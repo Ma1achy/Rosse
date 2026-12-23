@@ -126,10 +126,27 @@ pub fn par<T: Send, F: Fn(usize) -> T + Sync>(n: usize, f: F) -> Vec<T> {
 }
 
 /// Every piece near the viewer at time t (s). Positions are relative to (eye.x, eye.y, 0).
+///
+/// The bumps are worked out only at fixed moments, BEAT seconds apart, and blended between them with a cubic B-spline of time. In a crowded rope a
+/// hair's difference can send a piece left or right of its neighbour; blended, that is a slow slide and never a hop. Orbits and wakes stay exact.
+/// A live renderer keeps the last four sets, so it works out bumps once a BEAT and not once a frame.
+pub const BEAT: f64 = 150.0;
 pub fn swarm(k: &Kind, w: &Want, t: f64, steps: usize) -> Vec<Body> {
+    if steps < 100 { return once(k, w, t, steps).0; }                      // steps + 100: blended
+    let st = steps - 100; let u = t / BEAT; let j = u.floor(); let f = u - j; let wt = [(1.0 - f).powi(3) / 6.0, (3.0 * f.powi(3) - 6.0 * f * f + 4.0) / 6.0, (-3.0 * f.powi(3) + 3.0 * f * f + 3.0 * f + 1.0) / 6.0, f.powi(3) / 6.0];
+    static KEEP: std::sync::Mutex<Vec<(u64, std::sync::Arc<Shifts>)>> = std::sync::Mutex::new(Vec::new());
+    let mut b = once(k, w, t, 0).0; let mut add: Vec<[f32; 3]> = vec![[0.0; 3]; b.len()]; let mut un: Vec<usize> = Vec::new(); for i in 0..b.len() { un.push(if b[i].main == 1 { i } else { *un.last().unwrap() }); }
+    for q in 0..4 { if wt[q] < 1e-9 { continue; } let m = j + q as f64 - 1.0; let raw = unsafe { (std::slice::from_raw_parts(k as *const Kind as *const u64, 22), std::slice::from_raw_parts(w as *const Want as *const u64, 11)) }; let ky = raw.0.iter().chain(raw.1).fold(mix(m.to_bits() ^ st as u64), |a, x| mix(a ^ x)); let hit = KEEP.lock().unwrap().iter().find(|x| x.0 == ky).map(|x| x.1.clone());
+        let sh = hit.unwrap_or_else(|| { let s = std::sync::Arc::new(once(k, w, m * BEAT, st).1); let mut c = KEEP.lock().unwrap(); c.push((ky, s.clone())); if c.len() > 5 { c.remove(0); } s }); for i in 0..b.len() { if un[i] == i { if let Some(v) = sh.get(&(b[i].cl, b[i].id)) { for z in 0..3 { add[i][z] += v[z] * wt[q] as f32; } } } } }
+    for i in 0..b.len() { let a = add[un[i]]; for z in 0..3 { b[i].p[z] += a[z]; } } b
+}
+pub type Shifts = std::collections::HashMap<(u32, u32), [f32; 3]>;
+fn once(k: &Kind, w: &Want, t: f64, steps: usize) -> (Vec<Body>, Shifts) {
+    let mut moved = Shifts::new();
     let cls = k.classes(); let nc = cls.len(); let far = |c: usize| (cls[c].b / (w.fade[0] * w.pix)).min(w.far); let fmax = (0..nc).map(far).fold(0.0, f64::max) + 60.0; let d = k.dir;
     let wk = Wakes::new(k, [w.eye[0] - fmax, w.eye[0] + fmax, d * w.eye[1] - fmax, d * w.eye[1] + fmax], t);
     let mut bod: Vec<Body> = Vec::new(); let mut lev: Vec<Vec<u32>> = vec![Vec::new(); nc]; let mut fixed: Vec<Level> = Vec::new();
+    let prof = std::env::var("RINGS_PROF").is_ok(); let t0 = std::time::Instant::now(); if prof { eprintln!("wakes made"); }
     for c in 0..nc {
         let cl = &cls[c]; let dm = far(c); let pad = 4.0 * cl.sig + if wk.on { 0.6 * k.lam } else { 0.0 } + 3.0 * cl.b; let ey = d * w.eye[1];
         let i0 = ((w.eye[0] - dm - pad) / cl.w).floor() as i64; let i1 = ((w.eye[0] + dm + pad) / cl.w).ceil() as i64;
@@ -170,14 +187,18 @@ pub fn swarm(k: &Kind, w: &Want, t: f64, steps: usize) -> Vec<Body> {
             }
             (us, bs)
         });
+        if prof { eprintln!("class {c} made {:.2}", t0.elapsed().as_secs_f64()); }
         // gather
         let base = bod.len(); let mut un: Vec<Unit> = Vec::new(); for (us, bs) in made { let o = bod.len() as u32; for mut u in us { u.first += o; let q = un.len() as u32 + 0x1000000 * c as u32; for b in 0..u.n { let _ = b; } un.push(u); let _ = q; } bod.extend(bs); }
         for (n, u) in un.iter().enumerate() { for b in u.first..u.first + u.n { bod[b as usize].unit = (c as u32) << 26 | n as u32; } }
+        if steps == 0 { continue; }
         if un.is_empty() { fixed = levels(&bod, &cls); continue; }
         // bumps: who can meet whom (found once, with room to move), then a fixed number of steps
         let slack = 0.8 * cl.b as f32; let mut own: Vec<Vec<u32>> = vec![Vec::new(); nc]; for b in base..bod.len() { own[bod[b].cl as usize].push(b as u32); } let own: Vec<Level> = own.into_iter().enumerate().filter(|x| !x.1.is_empty()).map(|(l, v)| Level::new(&bod, v, cls[l].b as f32)).collect();
         let br = &bod; let lim = if c + 2 < nc { cls[c + 2].b as f32 } else { 0.0 }; let nu = un.len(); let nb = 2048usize;
-        let near: Vec<Vec<(u32, u32, u32)>> = par(nu.div_ceil(nb), |q| { let mut o = Vec::new(); for u in q * nb..((q + 1) * nb).min(nu) { for b in un[u].first..un[u].first + un[u].n { let me = br[b as usize]; if me.main == 0 && me.r < lim { continue; } for (own_, set) in [(false, &fixed), (true, &own)] { for l in set.iter() { if l.rmax < 0.2 * me.r { continue; } l.near(br, me.p, me.r + l.rmax + slack, &mut |x| { let ob = br[x as usize]; if ob.unit == me.unit { return; } let e = [ob.p[0] - me.p[0], ob.p[1] - me.p[1], ob.p[2] - me.p[2]]; let rr = (ob.r + me.r) * CONTACT + slack; if e[0] * e[0] + e[1] * e[1] + e[2] * e[2] < rr * rr { o.push((u as u32, b, x | if own_ { 1 << 31 } else { 0 })); } }); } } } } o });
+        let near: Vec<Vec<(u32, u32, u32)>> = par(nu.div_ceil(nb), |q| { let mut o = Vec::new(); for u in q * nb..((q + 1) * nb).min(nu) { let m0 = br[un[u].first as usize]; if (m0.r as f64) < 0.9 * w.pix * ((m0.p[0] * m0.p[0] + m0.p[1] * m0.p[1]) as f64).sqrt() { continue; }      // under a pixel: a bump would not be seen
+                for b in un[u].first..un[u].first + un[u].n { let me = br[b as usize]; if me.main == 0 && me.r < lim { continue; } for (own_, set) in [(false, &fixed), (true, &own)] { for l in set.iter() { if l.rmax < 0.34 * me.r { continue; } l.near(br, me.p, me.r + l.rmax + slack, &mut |x| { let ob = br[x as usize]; if ob.unit == me.unit { return; } let e = [ob.p[0] - me.p[0], ob.p[1] - me.p[1], ob.p[2] - me.p[2]]; let rr = (ob.r + me.r) * CONTACT + slack; if e[0] * e[0] + e[1] * e[1] + e[2] * e[2] < rr * rr { o.push((u as u32, b, x | if own_ { 1 << 31 } else { 0 })); } }); } } } } o });
+        if prof { eprintln!("  pairs {:.2} n {}", t0.elapsed().as_secs_f64(), near.iter().map(|x| x.len()).sum::<usize>()); }
         let mut sh: Vec<[f32; 3]> = vec![[0.0; 3]; nu];
         for _ in 0..steps {
             let (rs, un_, br) = (&sh, &un, &bod);
@@ -186,17 +207,16 @@ pub fn swarm(k: &Kind, w: &Want, t: f64, steps: usize) -> Vec<Body> {
                     if u != cur { if cur != u32::MAX && n > 0.0 { o.push((cur, a)); } cur = u; a = [0.0; 3]; n = 0.0; }
                     let own_ = x >> 31 == 1; let x = (x & 0x7fffffff) as usize; let (me, ob) = (br[b as usize], br[x]); let s = rs[u as usize]; let v = if own_ { (ob.unit & 0x3ffffff) as usize } else { 0 }; let so = if own_ { rs[v] } else { [0.0; 3] };
                     let e = [me.p[0] + s[0] - ob.p[0] - so[0], me.p[1] + s[1] - ob.p[1] - so[1], me.p[2] + s[2] - ob.p[2] - so[2]]; let d = (e[0] * e[0] + e[1] * e[1] + e[2] * e[2]).sqrt() + 1e-6; let ov = (me.r + ob.r) * CONTACT - d; if ov <= 0.0 { continue; }
-                    let wt = if own_ { let (m, k) = (un_[u as usize].m, un_[v].m); (k / (m + k)) as f32 } else { 1.0 }; let f = 0.62 * ov * wt / d; for q in 0..3 { a[q] += f * e[q]; } n += 1.0;
+                    let wt = if own_ { let (m, k) = (un_[u as usize].m, un_[v].m); (k / (m + k)) as f32 } else { 1.0 }; let u = (d / ((me.r + ob.r) * CONTACT * 0.30)).min(1.0); let f = 0.62 * ov * wt / d * u * u * (3.0 - 2.0 * u);     // two paths that run head on into each other: let them merge for a while rather than flip sides at once
+                     for q in 0..3 { a[q] += f * e[q]; } n += 1.0;
                 }
                 if cur != u32::MAX && n > 0.0 { o.push((cur, a)); } o });
             let cap = 0.7 * cl.b as f32; for l in upd { for (u, a) in l { let m = (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]).sqrt(); let f = if m > cap { cap / m } else { 1.0 }; for q in 0..3 { sh[u as usize][q] += a[q] * f; } } }
         }
-        for (n, u) in un.iter().enumerate() { for b in u.first..u.first + u.n { for q in 0..3 { bod[b as usize].p[q] += sh[n][q]; } } }
-        fixed = levels(&bod, &cls);
+        for (n, u) in un.iter().enumerate() { if sh[n] != [0.0; 3] { let m = bod[u.first as usize]; moved.insert((m.cl, m.id), sh[n]); } for b in u.first..u.first + u.n { for q in 0..3 { bod[b as usize].p[q] += sh[n][q]; } } }
+        fixed = levels(&bod, &cls); if prof { eprintln!("  pushed {:.2} units {}", t0.elapsed().as_secs_f64(), nu); }
     }
-    let _ = &mut lev; for b in bod.iter_mut() { b.r = b.r.max(0.0); } bod.retain(|b| b.r > 1e-4);
-    if d < 0.0 { /* y was mirrored for the wakes and drift only; positions above are already in the true frame */ }
-    bod
+    let _ = &mut lev; bod.retain(|b| b.r > 1e-4); (bod, moved)
 }
 fn levels(bod: &[Body], cls: &[Class]) -> Vec<Level> { let mut l: Vec<Vec<u32>> = vec![Vec::new(); cls.len()]; for (i, b) in bod.iter().enumerate() { l[b.cl as usize].push(i as u32); } l.into_iter().enumerate().filter(|x| !x.1.is_empty()).map(|(c, v)| Level::new(bod, v, cls[c].b as f32)).collect() }
 fn unitv(g: &mut Rng) -> [f64; 3] { let z = 2.0 * g.u() - 1.0; let a = 2.0 * PI * g.u(); let s = (1.0 - z * z).sqrt(); [s * a.cos(), s * a.sin(), z] }

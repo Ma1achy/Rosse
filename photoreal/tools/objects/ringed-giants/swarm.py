@@ -6,7 +6,7 @@ packets instead of a simulation; bumps by a fixed number of push-apart steps; li
 import os, ctypes as C, hashlib, subprocess, numpy as np
 D_ = os.path.dirname(os.path.abspath(__file__)); CACHE = os.environ.get('ROSSE_GIANT_CACHE', os.path.join(os.environ.get('TMPDIR', '/tmp'), 'rosse-giant')); os.makedirs(CACHE, exist_ok=True)
 def _build():
-    src = [os.path.join(D_, 'swarm', f) for f in ('lib.rs', 'place.rs', 'shape.rs', 'light.rs')]; h = hashlib.md5(b''.join(open(f, 'rb').read() for f in src)).hexdigest()[:12]; so = os.path.join(CACHE, f'librings-{h}.so')
+    src = [os.path.join(D_, 'swarm', f) for f in ('lib.rs', 'place.rs', 'shape.rs', 'light.rs', 'wide.rs')]; h = hashlib.md5(b''.join(open(f, 'rb').read() for f in src)).hexdigest()[:12]; so = os.path.join(CACHE, f'librings-{h}.so')
     if not os.path.exists(so): subprocess.run(['rustc', '--edition', '2021', '-C', 'opt-level=3', '-C', 'target-cpu=native', '--crate-type', 'cdylib', '-A', 'warnings', src[0], '-o', so + f'.{os.getpid()}'], check=True); os.replace(so + f'.{os.getpid()}', so)
     return C.CDLL(so)
 LIB = _build(); P = lambda a, t: a.ctypes.data_as(C.POINTER(t)); dbl, flt = C.c_double, C.c_float
@@ -17,7 +17,7 @@ GM = dict(saturn=3.7931e16, uranus=5.794e15, neptune=6.8365e15, rock=5.2e15, you
 # pile: share of the smaller pieces stuck to larger ones; spin: turns per orbit of the largest; wear: 0 fresh break .. 1 rounded; frost: grains lying on it; rock: 1 rock; clear: clean ice in fresh faces
 # dirt: unevenness; ell: how far light creeps, m; trans: light let through a thin edge
 KIND = {
- 'A': dict(rmax=5., q=2.9, ncl=5, sig=3.2, sigz=2.4, wake=.80, lam=55., pile=.74, spin=.9, wear=.42, frost=.55, rock=0, clear=.15, dirt=.38, ell=.035, trans=.5),
+ 'A': dict(rmax=5., q=2.9, ncl=5, sig=3.2, sigz=2.6, wake=.70, lam=55., pile=.74, spin=.9, wear=.42, frost=.55, rock=0, clear=.15, dirt=.38, ell=.035, trans=.5),
  'B': dict(rmax=3.5, q=2.9, ncl=5, sig=3.0, sigz=4.6, wake=.42, lam=46., pile=.68, spin=.9, wear=.50, frost=.62, rock=0, clear=.12, dirt=.32, ell=.04, trans=.5),
  'C': dict(rmax=4., q=3.1, ncl=9, sig=2.6, sigz=2.2, wake=0., lam=50., pile=.45, spin=.9, wear=.55, frost=.35, rock=0, clear=.05, dirt=.55, ell=.012, trans=.3),
  'CD': dict(rmax=5., q=2.8, ncl=8, sig=3.0, sigz=2.4, wake=.12, lam=50., pile=.50, spin=.9, wear=.50, frost=.40, rock=0, clear=.06, dirt=.50, ell=.016, trans=.35),
@@ -36,8 +36,8 @@ def eta(k):
         a = pack(KIND[k], 1., 1e-4, 1., 1., 1, 1, .6); g = np.random.default_rng(1); _eta[k] = float(np.mean([LIB.rings_shape(P(a, dbl), C.c_uint32(int(i)), dbl(float(r)), C.c_int64(400)) for i, r in zip(g.integers(1, 2**32 - 1, 300), 10**g.uniform(-1, .6, 300))]))
     return _eta[k]
 def pack(k, tau, om, kap, nu, dirn, seed, et): return np.array([dict(k, tau=tau, om=om, kap=kap, nu=nu, dir=dirn, seed=seed, eta=et, lane=2.3, push=0.)[f] if f in ('tau', 'om', 'kap', 'nu', 'dir', 'seed', 'eta', 'lane', 'push') else k[f] for f in FIELDS], float)
-def want(eye, heading=(1., 0.), half=np.pi, near=60., pix=6e-4, far=2.5e4, fade=(.25, .8)): return np.array([*eye, *heading, np.cos(min(half, np.pi)) if half < np.pi else -2., near, pix, far, *fade], float)
-def pieces(K, W, t=0., steps=10):
+def want(eye, heading=(1., 0.), half=np.pi, near=60., pix=6e-4, far=1.2e4, fade=(.25, .8)): return np.array([*eye, *heading, np.cos(min(half, np.pi)) if half < np.pi else -2., near, pix, far, *fade], float)
+def pieces(K, W, t=0., steps=112):
     """All pieces wanted at time t, as a record array. Places relative to (eye x, eye y, 0)."""
     n = LIB.rings_swarm(P(K, dbl), P(W, dbl), dbl(t), C.c_int64(steps), None, C.c_int64(0)); o = np.zeros(n, BODY); LIB.rings_swarm(P(K, dbl), P(W, dbl), dbl(t), C.c_int64(steps), o.ctypes.data_as(C.c_void_p), C.c_int64(n)); return o
 def crowd(K, x, y, t=0.):
@@ -45,12 +45,12 @@ def crowd(K, x, y, t=0.):
 def quantiles(K, n=24):
     if K[FIELDS.index('wake')] <= 0: return np.ones(1)
     g = np.random.default_rng(3); return np.sort(crowd(K, g.uniform(-3e3, 3e3, 12000), g.uniform(-3e3, 3e3, 12000)))[250::500]
-def render(K, cam, lamps, stuff, w, h, ss, back=None, ring=None, t=0., steps=10, bounces=3, near=70., far=2.5e4, fade=(.25, .8), smooth=2, seed=1, half=None):
+def render(K, cam, lamps, stuff, w, h, ss, back=None, ring=None, t=0., steps=112, bounces=3, near=70., far=1.2e4, fade=(.25, .8), smooth=2, seed=1, half=None):
     """cam: dict(eye (x, y, z) m, F, R, U in the local frame, fov deg). Returns linear picture, open share, info."""
     F, R, U = cam['F'], cam['R'], cam['U']; tan = np.tan(np.radians(cam['fov']) / 2); hd = np.array(F[:2]) / max(np.hypot(*F[:2]), 1e-9)
     # half angle of the view in the plane, all four corners
-    X = np.array([F + a * tan * R + b * tan * h / w * U for a in (-1, 1) for b in (-1, 1)]); el = np.degrees(np.arcsin(X[:, 2] / np.linalg.norm(X, axis=1))); a = np.arccos(np.clip((X[:, :2] @ hd) / np.hypot(X[:, 0], X[:, 1]), -1, 1)).max() if half is None else half; a = np.pi if min(el.min(), 90) < -80 else min(a + .06, np.pi)
-    W = want(cam['eye'], hd, a, near, 2 * tan / w, far, fade); c = np.array([cam['eye'][2], *F, *R, *U, tan, seed, bounces, far, 0.], float); L = np.array([[*l['dir'], l['rad'], *l['rgb'], 0.] for l in lamps], np.float32); s = np.array(stuff, np.float32); b = np.zeros((h, w, 3), np.float32) if back is None else np.ascontiguousarray(back, np.float32); r = np.zeros((h, w, 3), np.float32) if ring is None else np.ascontiguousarray(ring, np.float32); q = quantiles(K); o = np.zeros((h, w, 14), np.float32); info = np.zeros(10)
+    X = np.array([F + a * tan * R + b * tan * h / w * U for a in (-1, 1) for b in (-1, 1)]); el = np.degrees(np.arcsin(X[:, 2] / np.linalg.norm(X, axis=1))); a = np.arccos(np.clip((X[:, :2] @ hd) / np.hypot(X[:, 0], X[:, 1]), -1, 1)).max() if half is None else half; a = np.pi if min(el.min(), 90) < -80 and half is None else min(a + .06, np.pi)
+    W = want(cam['eye'], hd, a, near, 2 * tan / w, far, fade); c = np.array([cam['eye'][2], *F, *R, *U, tan, seed, bounces, far, 0.], float); L = np.array([[*l['dir'], l['rad'], *l['rgb'], 0.] for l in lamps], np.float32); s = np.array(stuff, np.float32); b = np.zeros((h, w, 3), np.float32) if back is None else np.ascontiguousarray(back, np.float32); r = np.zeros((h, w, 4), np.float32) if ring is None else np.ascontiguousarray(ring, np.float32); q = quantiles(K); o = np.zeros((h, w, 14), np.float32); info = np.zeros(10)
     LIB.rings_render(P(K, dbl), P(W, dbl), dbl(t), C.c_int64(steps), P(c, dbl), L.ctypes.data_as(C.c_void_p), C.c_int64(len(L)), s.ctypes.data_as(C.c_void_p), C.c_int64(w), C.c_int64(h), C.c_int64(ss), P(b, flt), P(r, flt), P(q, dbl), C.c_int64(q.size), P(o, flt), P(info, dbl))
     if smooth: LIB.rings_smooth(P(o, flt), C.c_int64(w), C.c_int64(h), C.c_int64(smooth))
     return o[..., :3] + o[..., 3:6] * o[..., 6:9], o[..., 13], dict(zip('pieces place_s tree_s rays_s nodes balls skins hits'.split(), info.round(3)))

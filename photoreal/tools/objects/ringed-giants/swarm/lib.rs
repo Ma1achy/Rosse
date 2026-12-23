@@ -1,6 +1,6 @@
 //! Rings made of single pieces, anywhere, at any time. C interface for Python (see ../swarm.py). No dependencies.
 #![allow(clippy::all)]
-pub mod place; pub mod shape; pub mod light;
+pub mod place; pub mod shape; pub mod light; pub mod wide;
 use place::*;
 /// Fill `out` (n x 12 floats: x y z r, quaternion, id unit class main as bits) and return how many pieces there are.
 #[no_mangle] pub extern "C" fn rings_swarm(kind: *const f64, want: *const f64, t: f64, steps: i64, out: *mut Body, cap: i64) -> i64 {
