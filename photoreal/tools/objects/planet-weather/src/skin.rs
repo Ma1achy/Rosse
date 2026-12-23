@@ -10,7 +10,7 @@ fn soaked(c: V, s: &Soak, porous: f32) -> V { V(wet::wet(c.0, s, porous, 1.331),
 fn flat(p: V, n: V) -> (f32, f32) { let a = V(n.0.abs(), n.1.abs(), n.2.abs()); if a.2 >= a.0 && a.2 >= a.1 { (p.0, p.1) } else if a.0 >= a.1 { (p.1, p.2) } else { (p.0, p.2) } }
 fn lift(n: V, u: f32, v: f32) -> V { let a = V(n.0.abs(), n.1.abs(), n.2.abs()); if a.2 >= a.0 && a.2 >= a.1 { V(u, v, 0.0) } else if a.0 >= a.1 { V(0.0, u, v) } else { V(u, 0.0, v) } }
 impl Cloak {
-    fn flow(&self, x: f32, y: f32) -> Option<(&Flow, f32)> { if let Some(f) = &self.near { let r = f.rim(x, y); if r < 0.97 { return Some((f, r)); } } self.wide.as_ref().and_then(|f| if f.rim(x, y) < 0.98 { Some((f, 0.0)) } else { None }) }
+    fn flow(&self, x: f32, y: f32) -> Option<(&Flow, f32)> { if let Some(f) = &self.near { let r = f.rim(x, y); if r < 0.985 { return Some((f, r)); } } self.wide.as_ref().and_then(|f| if f.rim(x, y) < 0.98 { Some((f, 0.0)) } else { None }) }
 }
 impl Over for Cloak {
     fn share(&self, p: V) -> f32 { self.open * self.air.as_ref().map_or(1.0, |a| a.share(p)) }

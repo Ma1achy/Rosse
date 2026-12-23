@@ -148,15 +148,50 @@ Paths under `photoreal/src/`; S is `shaders/photometric/`. The table of the firs
 
 ## 8. Rounds
 
-@@ROUNDS@@
+Small pictures of every round are in `rounds/` on the images branch; the first number is the round.
+
+| Round | Worst faults seen | Cause, and what was done |
+|---|---|---|
+| 1 | rain skies blown out; white sparkle on every wet stone; pools glow beige under trees; storm front lit like a wall of foam; no funnel, no bow, no fog | one meter for all light; a mirror left to chance. Wet surfaces now follow their mirror for every sample; silt is lit by what its spot really receives; clear air stands in the storm's shadow; things finer than the light grid announce themselves |
+| 2 | drainage in rings round the camera; storm cut off by its box; rain cells all alike and none above the cloud's foot; waterspout in a white void | heights were read from the camera's own mesh, now from the ground on a level grid; ends and tails for the storm; graupel aloft (found on the **radar** sheet, not by eye); clouds had been grown at the planet's pole, where east has no meaning |
+| 3 | hurricane hidden behind a flat sea, its shield a perfect disc; valley fog missing; lightning drowns the scene; dust soft as wool | round sea and round air; torn outflow; a zero divided by zero and a step of the wrong sign; light in true proportion to the stroke; ten times more dust at the head |
+| 4 | a grey ring near the horizon from orbit; ridge fog with a seam; hanging drops the size of plums; forest too dark to see its puddles | distances were capped at 1000 km; the crest is now a weighted mean; nothing hangs nearer than 0.75 m; the wood stands back from the track, as woods do |
+| 5, small then full size | glaze without light; drying rock without contrast; sand like paper; iron rain invisible in its own glow; blizzard still too even | low sun for ice; more pore space in weathered granite; ripples and grit; falling iron is cooler than the deep it falls into, so it stands dark; stronger gusts |
+
+It got worse twice. A first cure for the seam in the ridge fog buried the whole view and was taken back. A brighter flash made the storm front look like snow.
 
 ## 9. Faults of the first pass
 
-@@OLD@@
+| Fault named in the brief | Now | Pictures |
+|---|---|---|
+| 1 Smeared, clay-like ground of one kind | six real places, two more for storms and dust | all |
+| 2 Puddles as flat cut-outs | real hollows, threads, soaking by soil, damp rims, silt, rings that grow and fade, true reflections | `track-rain`, `wash-rain`, `wash-after` |
+| 3 Fronts like folded curtains | shelf in tiers with a torn underside; uneven slanting shafts that fade in dry air; light through gaps | `shelf`, `virga`, `bow`, `lightning` |
+| 4 Lump trees and streaked cloud by the bow | grown trees; no streaks; two bows | `bow`, `tornado` |
+| 5 Blue spot in the blizzard | gone with the old march; streams, plumes and an uneven far view | `blizzard` |
+| 6 Even lines of rain | streaks by exposure, size and wind, lit by what each drop bends | `leaves`, `moor-rain`, `monsoon` |
 
 ## 10. What still gives it away
 
-@@FAULTS@@
+1. **No photograph was set beside ours.** This remains the largest risk.
+2. **Rain over a bright sky is nearly invisible.** True to life, but people expect to see it. Only dark backgrounds show the streaks.
+3. **Rain skies are too plain.** A deep deck under heavy rain is one grey; real ones show faint darker bellies.
+4. **Cloud edges are grainy** in broken decks at full size, and the shelf's upper edge is lumpier than the smoothest real ones.
+5. **Water still arrives all at once.** Threads have the right place, depth and width, but do not lengthen over time; the flood's surface is a closed form, not a flow, and carries no branches.
+6. **Glaze is a coat, not a thickness.** Twigs do not grow fatter; icicles are few, because only edges that a ray from below finds can carry them. Frost has no needles, only colour and sparkle.
+7. **Snow on stones is painted**, up to a few centimetres deep in truth and none in outline. On the ground it is real height.
+8. **Plants do not bend** under rain, wind or snow, though `living-ground/sway.ts` could do it.
+9. **Drops hang where rays find an edge**, not at leaf tips; none run along branches.
+10. **The waterspout and tornado are symmetrical in their threads**; no smaller vortices, no flying debris one by one.
+11. **The hurricane's bands are too smooth at 1 km**, and its sea has no swell or whitecaps.
+12. **Hand-set amounts** remain (section 2). The climate stand-in is not yet the source of every number.
+13. **Lightning's decay in cloud** is unchecked, and the ground is not lit by the stroke itself, only by the lit cloud.
+14. **Places with plants work in visible light only.** The band sheet covers the air.
+15. **Venus, Jupiter, iron and diamond** are studies of light in a volume, with no ground detail. Iron and diamond are THEORY; so is most of what Jupiter's picture shows below the cloud tops.
+16. **No clip from pebble to orbit.** One storm is shown from below, from an aircraft and from orbit as stills.
+17. Far grass in the meadow is noisy, and the tor's blocks are the ground job's own, still a little like masonry.
+
+**Next pass:** photographs; `planet-climate`'s maps in place of the stand-in; ice and snow as real thickness on twigs and stones; plants that bend; threads that grow with time; the band sheet for a whole place.
 
 ## 11. Files and commands
 
