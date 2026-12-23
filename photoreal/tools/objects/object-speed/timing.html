@@ -57,7 +57,7 @@ try {
   const mid = a => a.length ? [...a].sort((x, y) => x - y)[a.length >> 1] : 0, sets = Object.entries(SETS).filter(([k]) => q.get('set') ? has('set', k) : MODE === 'fps' ? k !== 'before' : true), table = (head, line) => { $('#t').innerHTML = '<tr>' + head.map(h => `<th>${h}`).join('') + rows.map(r => '<tr>' + line(r).map(x => `<td>${typeof x === 'number' ? x.toFixed(2) : x}`).join('')).join(''); }, paste = () => $('#out').textContent = JSON.stringify({ page: 2, card: info, mode: MODE, clock: clock ? 'timestamps' : 'wall', size: [W, H], frames: N, settings: Object.fromEntries(sets), rows });
   const jobs = scenes.flatMap(s => (s.cards ? [['cards', {}]] : sets).filter(([k]) => !(k === 'before' && (/300 px/.test(s.name) || d.limits.maxStorageBufferBindingSize < 32 * W * H))).map(([k, set]) => [s, k, set]));
   if (MODE === 'time') for (const [s, k, set] of jobs) {
-    start(s, set); const got = PASS.map(() => []), wall = [], warm = Math.max(16, 2 * (set.block ? set.block[0] * set.block[1] : 1)) * num('warm', 1);
+    start(s, set); const got = PASS.map(() => []), wall = [], warm = Math.max(s.cards ? 26 : 16, 2 * (set.block ? set.block[0] * set.block[1] : 1)) * num('warm', 1);
     for (let i = 0; i < N + warm; i++) {
       const e = encode(s, set, i); let r; if (clock) { e.resolveQuerySet(qs, 0, 10, rb, 0); r = d.createBuffer({ size: 80, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST }); e.copyBufferToBuffer(rb, 0, r, 0, 80); }
       const t0 = performance.now(); d.queue.submit([e.finish()]); await d.queue.onSubmittedWorkDone(); if (i >= warm) wall.push(performance.now() - t0);
