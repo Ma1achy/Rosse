@@ -1,6 +1,6 @@
 # Planet clouds and weather
 
-23 Dec 2026, second pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-3-images` (earlier passes: `cloud/planet-clouds-2-images`, `cloud/planet-clouds-images`). **Third pass: section 10.** Labels as in `COMMON.md`; OURS marks a choice of our own.
+23 Dec 2026, third pass. Sources: `cloud-rendering-review.md`. Code: `photoreal/tools/objects/planet-clouds/`. Pictures: branch `cloud/planet-clouds-3-images` (earlier passes: `cloud/planet-clouds-2-images`, `cloud/planet-clouds-images`). **Third pass: section 10.** Labels as in `COMMON.md`; OURS marks a choice of our own.
 
 ## 1. In short
 
@@ -159,8 +159,8 @@ Reprojection adds about 1 ms (PRIOR). So the cheap setting fits an 8 ms budget f
 | Feature | Shown |
 |---|---|
 | Comma storms with dry slot, long fronts | yes |
-| Open and closed cells, sheets thinning to scattered cells | yes; rims still a little tidy |
-| Streets | in cold air only |
+| Open and closed cells, sheets thinning to scattered cells | yes |
+| Streets | cold air, and cumulus rows |
 | Broken storm belt, separate storms with gaps | yes |
 | Anvils leaning downwind, towers through them, long shadows | yes |
 | Several kinds at several heights in one view | yes: cumulus, middle deck, anvils, cirrus |
@@ -168,13 +168,20 @@ Reprojection adds about 1 ms (PRIOR). So the cheap setting fits an 8 ms budget f
 | Fields of cumulus on one flat base, many sizes | yes |
 | High thin cloud above them | yes |
 | Cauliflower against soft ice | yes |
-| Dark base | in part; no rain curtains |
+| Dark base, rain curtains | yes |
+| Eye with a sloping wall, spokes at the shield edge | yes |
+| Closed cells turning to open | yes |
+| Silver edges, glory | yes |
+| Cloud bow, rainbow | in the light, tested; faint in the pictures |
+| Shafts of light | computed; not shown well |
 | Red light at the day-night line, blue limb | yes |
 | Lee waves | code is there, no picture shows them clearly |
 | Fog in valleys | **no** |
-| Lightning, airglow | yes, simple |
+| Lightning, airglow | yes; channels with branches |
 
-## 8. Known faults
+## 8. Known faults after the second pass
+
+The list after the third pass is in section 10.
 
 - **No photographs could be opened.** Every photo site is blocked in this environment. The one real picture studied was NASA's cloud mosaic from a public package. Aircraft, ground and probe views were judged against written captions and memory. The brief asked for more.
 - Too little fine texture at 40-200 km, and too little cloud at 35-60 N (section 4).
@@ -208,3 +215,115 @@ It got worse once: in round 3 stronger noise made the lace, and that was undone.
 **The descent.** `steady.py` compares frames taken straight down, each 1.5 times lower than the last, from 2,600 to 20 km. Best offset is zero pixels in eleven of twelve steps and one pixel in the last, where parallax between heights begins. Brightness changes by at most 2.5 % a step, and the match is 0.96-0.99. `descent.png` shows sixteen frames from 25,000 km to 0.3 km; no jump was seen in them. Frames were drawn from one set of pages; swapping pages while flying was not tested.
 
 **Next pass should try:** real photographs once the network allows; fog, rain curtains and lee waves; more cloud in the northern storm track; the truth tracer on these fields; `planet-land` for the ground; swapping pages during the descent.
+
+## 10. Third pass
+
+**No photograph could be opened again** (review, section 9): the pictures were judged against measured numbers, written descriptions and memory. This is the largest gap in the pass.
+
+### What was built
+
+| Fault given | Cause found in the code | Cure |
+|---|---|---|
+| Hurricane: equal white grains | centres of closed cells drawn over warm sea; cumulus of a few fixed sizes | cells only where a sheet exists; every size within a family; rows along the storm's own wind |
+| Hurricane: flat white plate | light treated every cloud top as level | pages store the slope of the top, and light meets the tilted face |
+| Hurricane: ragged hole of an eye | a threshold on noise | `cyclone.rs`: a bowl whose wall climbs outward at 35 degrees from level (tested), scalloped rim, low cloud turning on the floor, overshooting tops, fibres 10-20 km apart leaving the shield, bands at some 15 degrees, cells large inside and small outside |
+| Cells like torn paper | one brightness, one height, cut by noise | water grows as the square of height; three sizes of lump; the pattern turns inside out from closed to open |
+| Square cloud bases, straight steps | thin skirts of a second density round each heap; nothing moved sideways at the base | one density per heap; drawn in under the shoulder, ragged by about 50 m, thinning over 160 m |
+| Checkered high sheet | "streaks" were averages of points a whole wavelength apart | noise stretched along the wind from a lattice of anchors (tested: alike 6 km along, unlike 6 km across); trails that follow falling crystals |
+| Light | one phase function for all colours; no rain | phase tables by wavelength for drops of 9 um and rain of 180 um |
+| Storm from the side | a stack of columns | clusters, flanking line, carved turrets, thick windward anvil, rain, lightning channels with branches |
+| Motion | texture stood still while clouds drifted; heaps only faded over six hours | texture carried by the wind and rising 1 m/s; each heap has its own life; hurricane cells ride on turning rings, so shear never smears them |
+
+EXACT: drop phase functions (Lorentz-Mie), the turning of the rings, the star depth in the limit of small cells. APPROXIMATE: everything else. OURS: band shape, cell sizes by radius, lives of heaps, overshoot heights, rain shaft shape, all lightning geometry.
+
+Bows and glory (tested, `test_light.py`): rainbow at 40.0 degrees in violet and 42.0 in red from the point opposite the Sun (known: 40.5 and 42.4); cloud bow at 38; glory ring 1.3 degrees in blue and 2.1 in red.
+
+### Speed: where it goes, and what was cut
+
+Counted, not timed on a graphics card. A step reads one column; a shadow read is one more. Rays that meet the air only.
+
+**1. Shadow reads** were the largest item in cloud. `sunvol.rs` stores depth toward the star on a block over each page, filled from the top down with one or two reads a point; a sample then marches four short steps and reads the rest.
+**2. Steps through clear air** were the largest item near the ground: 234 steps, 3 in cloud. The table of clear blocks merged all layers, so nothing between cumulus and cirrus could be leapt. It now keeps four layers at three block sizes: 133 steps at the same error.
+
+Error against cost, 1 sample a pixel, against twice the steps, every shadow marched and 6 samples. Error is the root mean square of exposed brightness, white being 100 %, over blocks of 4 x 4 pixels, so that grain counts little. "Small block" has 8 to 10 times fewer points.
+
+| Steps (`--q`) | Orbit, marched: reads, error | Orbit, stored | Orbit, small block | Ground, marched | Ground, stored | Ground, small block |
+|---|---|---|---|---|---|---|
+| 0.35 | 123, 0.82 % | 44, 1.27 % | 44, 1.83 % | 97, 1.32 % | 83, 1.65 % | 83, 1.68 % |
+| 0.5 | 157, 0.73 | **50, 1.18** | 50, 1.76 | 119, 0.92 | **101, 1.31** | 101, 1.36 |
+| 0.7 | 204, 0.69 | 57, 1.16 | 57, 1.74 | 140, 0.59 | 119, 1.01 | 119, 1.08 |
+| 1 | 273, 0.68 | 67, 1.14 | 68, 1.73 | 173, 0.42 | 144, 0.91 | 144, 0.99 |
+| 1.5 | 390, 0.67 | 85, 1.15 | 86, 1.73 | 223, 0.29 | 182, 0.81 | 182, 0.92 |
+
+- Below 0.5 the error climbs; above it, more steps from orbit buy nothing. **Default: 0.5 with the stored block.** Reference: 1.5 or more, marched. Cheap: 0.35 with the small block.
+- Bias is 0.2 to 0.6 % too dark with the block (up to 1.0 % with the small one). It replaces the old `--cheap`, which was 8 to 13 % too bright.
+- Pictures were 320 and 256 pixels wide. The ground view holds little cloud, so its shadow cost, and the block's gain, are understated.
+
+At full picture size, `--q` 1 unless said:
+
+| View | Steps | In cloud | Shadow reads | Second pass, all reads |
+|---|---|---|---|---|
+| Globe (marched: no block) | 52 | 20 | 153 | 196 |
+| Hurricane, 900 km | 58 | 12 | 23 | 246 (59 + 187) |
+| Eye, 400 km | 44 | 14 | 22 | - |
+| Cells | 42 | 5 | 9 | - |
+| Low orbit, Sun 8 degrees up | 58 | 10 | 18 | 212 (800 wide) |
+| From an aircraft | 133 | 16 | 60 | 423 |
+| Ground, noon | 233 | 103 | 411 | 1146 |
+| Ground, against the Sun, with shafts | 267 | 130 | 518 | - |
+| Thunderstorm, side, 0.7 | 223 | 86 | 334 | - |
+
+**Estimated time at 3024 x 1890** (DERIVED; assumptions of section 6, which could be wrong by three either way; **not measured**). Orbit at 0.5 with the block, at full size: about 60 reads x 6 texture reads x 5.7 million pixels is 68 ms, or **about 4 ms** at one pixel in 16 a frame. From an aircraft, about 135 reads at 0.5 (scaled from the counts below): **13 ms** if every step costs a full column, **about 5 ms** if a step in clear air reads only the small table, as it should. Rebuilding pixels from the last frame adds about 1 ms (PRIOR), refreshing the block about 0.2 ms if a sixteenth is renewed each frame. So orbit is just above the 3 to 4 ms goal, and the aircraft view misses it even on the kinder count. **Inside or close to a thunderstorm it is several times over**: 223 steps, 86 in cloud, 334 shadow reads.
+
+What it holds: pages have 23 channels now (16 before), about 190 MB for four pages of 1024^2 at 16 bits, too much; slopes, rain and tower depth pack into 8 bits, about 110 MB. Star depth, 512^2 x 40 at 8 bits: 10 MB a block.
+
+### New rows for "What we must build"
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
+|---|---|---|---|---|---|---|---|---|
+| Star depth block | `sunvol.rs` | compute pass, one level a dispatch, top down | pages, star | 10 MB a block, two blocks | 1-2 reads a point | under 3000 km | pages | 300^2 x 20 / 700^2 x 40 |
+| Clear table | `clouds.rs: bound` | compute pass; three levels, four layers | pages | under 2 MB a page | one pass over the page | always | pages | one level / three |
+| Top slopes | `clouds.rs: slopes` | same pass | pages | 4 bytes a texel | 5 reads a texel | orbit | pages | - |
+| Storm core | `cyclone.rs` | WGSL port | storm list | none | about 80 noise reads a texel in the storm only | any | fine page | fewer cell sizes |
+| Drop colours | `export_air.py: drops` | texture 233 x 10 x 2 | drop size | 9 kB at 16 bits | 1 read a ray | under 100 km | - | - |
+| Rain | `clouds.rs: rain` | in the march | page channel | in page | 1-4 noise reads a step below a storm | under 300 km | pages | no texture / as here |
+| Lightning channel | `render.rs: channel` | line list with glow | storm seed, clock | 20 kB a flash | tested per pixel here; draw as lines | night | rain channel | - |
+
+### Tests
+
+`cargo test --release`: 18 tests, about 6 seconds. New: eye is a bowl; the storm keeps ordinary weather out of its core and lets it back without an edge; a minute of hurricane changes no more than 6 % of its light; streaks follow the wind; stored star depth against a fine march; cumulus change by less than 8 % in 15 s; light kept for a breaking sheet. `python3 test_light.py`: bows and glory.
+Light is kept between texels of 1.5, 6 and 24 km within 13 % for storms and for a breaking sheet, and 6 % or better for the other four. The storm case is **looser than the second pass (7 %)**, because towers now fade out before they become white specks.
+Three of these tests found real faults: cumulus vanished in dead calm, the storm cleared the weather outside itself instead of inside, and light drifted between levels.
+
+### Rounds
+
+| Round | Worst faults seen | What was changed |
+|---|---|---|
+| 1 | cells smooth balls; shield flat; page edge | clumps; slopes of the top |
+| 2 | net of open cells over the tropics, like lace; bubbles for overshooting tops | open cells only in thin cool sheets; ragged edges |
+| 3 | cells flat grey pads with grain | lumps, water by height, exact depth within a sheet |
+| 4 | shadow cost; pencil towers; net of slivers on the anvil | star depth block; height tied to width; thin ice reads only thin ice |
+| 5 | anvil hollow at its windward rim; no colours opposite the Sun | thick rim; phase by wavelength |
+| 6 | low orbit got worse: anvils like plaster | pouches no longer shift the lit face; fibres; exact depth in ice |
+| 7 | even flakes round the hurricane | they were cells, not cumulus: gated by the sheet |
+| 8 | an arc of bare sea round the storm | weights were upside down |
+| 9 | white specks, then beads, on the globe; tower walls like poured plaster | towers and cells keep an even tone until a texel can show them; billows bite deeper |
+
+It got worse twice, in rounds 2 and 6, and both were undone.
+
+### What still gives it away
+
+1. **Nobody has held it beside a photograph.** This comes first for the next pass.
+2. The eye's wall is too smooth: no curved grooves, no steps.
+3. Some anvils from low orbit have bright raised rims, like a pie. Real ones thin away.
+4. Towers in the far distance are smooth pegs, where the near page ends and the coarse one takes over.
+5. The shaded side of a tower is one flat blue-grey: light from sky and neighbours is a single number.
+6. Thunderstorm bases are low and flat; no shelf, no wall cloud, pouches under the anvil barely seen.
+7. The rainbow is there but faint, seen in one patch of rain, and that view has boxy gaps between towers. The glory lacks its outer rings.
+8. Shafts of light are computed, but no picture shows them well: the haze is even, and the broken cloud found so far stands too far away.
+9. Lightning lights cloud as if from a lamp: no light through many scatterings, and the sea is not lit by it.
+10. Heaps close overhead have pale, see-through rims, and high cloud from the ground has a few upright tears where its height jumps. Lumps on closed cells are too alike from one cell to the next.
+11. Sea has no waves near the camera (`planet-ocean`), which makes ground views look unfinished.
+12. The clips are drawn at 12 frames a second and doubled by following motion; grain is visible.
+
+**Next pass should try:** photographs; light from the sky by direction (a small table of sky brightness above each column); towers carved in the coarse page too; a shelf and wall cloud; shafts under a cumulus field with uneven haze; a WGSL port of the pages, the clear table and the star block, to replace the estimated times with measured ones.
