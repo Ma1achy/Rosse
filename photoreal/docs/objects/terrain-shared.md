@@ -138,8 +138,9 @@ Biggest item: `faceNormal`, four full reads of the solid. An analytic gradient w
 8. **Far walls of the canyon** show pale upright bands, from the slow bends of the cliff line.
 9. **The mirrored country past a map's edge** can be recognised from high up if one looks for it.
 10. **Trees** are shaped but have no leaves or branches, and no wind.
-11. Scree begins at a visible line on the near canyon slope.
-12. **The fire renderer still mixes colours by hand** in red, green and blue; the other two start from spectra.
+11. **The canyon plateau** (`incised-rim`) lost its spots but is now rather plain; its shrubs are below a pixel from there. Solved maps are cached by name, so a changed recipe needs `--fresh`: that hid this fault for three rounds.
+12. Scree begins at a visible line on the near canyon slope.
+13. **The fire renderer still mixes colours by hand** in red, green and blue; the other two start from spectra.
 
 Checked at small size only, not judged at 1600 px: the other 54 landform views. A few there want attention: `canyon-rim` has a large smooth boulder-like knob, and airless ice worlds print very contrasty.
 
