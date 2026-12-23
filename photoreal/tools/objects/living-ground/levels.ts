@@ -20,7 +20,8 @@ export function volume(k: Kit, T: Tree, n = 20, bare = 0): Volume {
     const o = (z * N[1] + y) * N[0] + x; let lf = 0, wd = 0, s = 0; const g = (a: number, b: number, c: number) => { const i = ((z * Q + c) * W[1] + y * Q + b) * W[0] + x * Q + a; return (F[i]! + D[i]!) / vol * h; };
     for (let c = 0; c < Q; c++) for (let b = 0; b < Q; b++) for (let a = 0; a < Q; a++) { const i = ((z * Q + c) * W[1] + y * Q + b) * W[0] + x * Q + a; lf += F[i]!; wd += D[i]!; } if (lf + wd <= 0) continue;
     for (let ax = 0; ax < 3; ax++) { let T0 = 0; for (let i = 0; i < Q; i++) for (let j = 0; j < Q; j++) { let t = 0; for (let l = 0; l < Q; l++) t += ax === 0 ? g(l, i, j) : ax === 1 ? g(i, l, j) : g(i, j, l); T0 += Math.exp(-t) / (Q * Q); } s += -Math.log(Math.max(T0, 1e-6)) / size / 3; }
-    dens[o] = s * (n > 40 ? 0.92 : 0.78); const lit = (0.84 + 0.10 * sat(z / N[2])) * (n > 40 ? 0.95 : 0.88);   // measured against the whole tree: measure.py col[4 * o] = col[4 * o + 1] = col[4 * o + 2] = 128 * lit; col[4 * o + 3] = Math.min(255, 255 * wd / (lf + wd));
+    // the last factors are measured against the whole tree: measure.py
+    dens[o] = s * (n > 40 ? 0.92 : 0.78); const lit = (0.84 + 0.10 * sat(z / N[2])) * (n > 40 ? 0.95 : 0.88); col[4 * o] = col[4 * o + 1] = col[4 * o + 2] = 128 * lit; col[4 * o + 3] = Math.min(255, 255 * wd / (lf + wd));
   }
   return { n: N, lo, hi: [lo[0] + N[0] * size, lo[1] + N[1] * size, N[2] * size], dens, col, leaf: k.leaf, wood: k.plain };
 }

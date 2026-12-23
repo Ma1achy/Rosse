@@ -17,7 +17,7 @@ export function half(s: LeafSpec, v: number): number {
 /** Rows of the blade at a level: 0 whole, 1 four triangles, 2 two triangles. */
 const ROWS = (s: LeafSpec, level: number) => level ? (level === 1 ? 2 : 1) : s.shape === 'lobed' ? 7 * (s.lobes ?? 4) : s.lobes ? 2 * s.lobes : s.shape === 'linear' ? 6 : 6;
 /** Mean of `half` over the length, by which a simple blade must be narrowed to keep the area. */
-export function fill(s: LeafSpec): number { let a = 0; for (let i = 0; i < 64; i++) a += half(s, (i + 0.5) / 64) / 64; return a; }
+export function fill(s: LeafSpec): number { const n = ROWS(s, 0), h = (i: number) => half(s, Math.min(Math.max(i / n, 1e-4), 1 - 1e-4)); let a = 0; for (let i = 0; i < n; i++) a += (h(i) + h(i + 1)) / 2 / n; return a; }
 /** Puts one leaf at m: z along the leaf, x its upper face. k scales it. */
 export function leaf(M: Mesh, s: LeafSpec, m: Affine, mat: number, k = 1, col: V3 = [1, 1, 1], level = 0, wood = mat, open = 1): void {
   const L = s.L * k, W = s.W * k / 2;
@@ -26,6 +26,7 @@ export function leaf(M: Mesh, s: LeafSpec, m: Affine, mat: number, k = 1, col: V
   if (s.shape === 'fan') { fan(M, s, m, mat, k, col, level, open); return; }
   const st = (s.stalk ?? 0) * L, n = ROWS(s, level), F = s.fold ?? 0.25, C = s.curl ?? 0.4, wv = s.wave ?? 0, nar = level ? fill(s) / (level === 1 ? 0.5 : 0.5) : 1; let pl = -1, pm = -1, pr = -1;
   if (st && level === 0) { const r = Math.max(0.0006, L * 0.008), a = at(m, [r, 0, 0]), b = at(m, [r, 0, st]), y: V3 = scale([m[1]!, m[5]!, m[9]!], r * 1.6), x: V3 = [m[0]!, m[4]!, m[8]!], i = [M.vert(sub(a, y), x, 0, 0, col, open), M.vert(mad(a, y, 1), x, 0, 0, col, open), M.vert(mad(b, y, 1), x, 0, 0, col, open), M.vert(sub(b, y), x, 0, 0, col, open)]; M.tri(i[0]!, i[1]!, i[2]!, wood); M.tri(i[0]!, i[2]!, i[3]!, wood); }
+  if (level === 2) { const w = W * nar, x: V3 = unit([m[0]!, m[4]!, m[8]!]), b = C * 0.5, k = [M.vert(at(m, [0, 0, st]), x, 0, 0, col, open), M.vert(at(m, [-L * b * 0.25, -w, st + L * 0.5]), x, -1, 0.5, col, open), M.vert(at(m, [-L * b, 0, st + L * Math.cos(b * 0.6)]), x, 0, 1, col, open), M.vert(at(m, [-L * b * 0.25, w, st + L * 0.5]), x, 1, 0.5, col, open)]; M.tri(k[0]!, k[1]!, k[2]!, mat); M.tri(k[0]!, k[2]!, k[3]!, mat); return; }
   for (let i = 0; i <= n; i++) {
     const v = i / n, a = C * v, z = st + (C > 1e-3 ? L * Math.sin(a) / C : L * v), x = C > 1e-3 ? -L * (1 - Math.cos(a)) / C : 0, w = level ? (level === 1 ? (i === 1 ? W * nar : 0) : W * nar * 0.5) : W * half(s, Math.min(Math.max(v, 1e-4), 1 - 1e-4)), rip = wv * W * Math.sin(v * 17 + 1), up = w * Math.sin(F), sd = w * Math.cos(F), nx = Math.cos(a), nz = Math.sin(a);
     const P = (yy: number, h: number): V3 => at(m, [x + h * nx, yy, z + h * nz]), N = (q: number): V3 => { const f = q * F; return unit([m[0]! * nx * Math.cos(f) + m[1]! * -Math.sin(f) + m[2]! * nz * Math.cos(f), m[4]! * nx * Math.cos(f) + m[5]! * -Math.sin(f) + m[6]! * nz * Math.cos(f), m[8]! * nx * Math.cos(f) + m[9]! * -Math.sin(f) + m[10]! * nz * Math.cos(f)]); };
@@ -70,10 +71,10 @@ export function shoot(S: ShootSpec, l: LeafSpec, seed: number): Shoot {
   };
   stem([0, 0, 0], [0, 0, 1], S.len, S.r, 0); return out;
 }
-/** The shoot as triangles. Levels: 0 every leaf whole; 1 every leaf, few triangles; 2 a quarter of the leaves, four times the area; 3 a fourteenth. Area is kept, so cover and colour are too.
+/** The shoot as triangles. Levels: 0 every leaf whole; 1 every leaf, few triangles; 2 a quarter of the leaves, four times the area (needles: a fourteenth); 3 a fourteenth (needles: a seventieth). Area is kept, so cover and colour are too.
  *  `bare`: share of leaves already fallen. `inner`: how open the shoot's leaves are to the sky at its base. */
 export function drawShoot(s: Shoot, mat: { leaf: number; wood: number; extra?: number }, level: number, bare = 0, M = new Mesh()): Mesh {
-  const keep = [1, 1, 0.25, 0.07][level]!, L = s.spec.len, full = s.leaves.filter(l => l.rank * 0.999 >= bare), want = Math.max(Math.min(3, full.length), Math.round(full.length * keep)), left = keep === 1 ? full : Array.from({ length: want }, (_, i) => full[Math.floor((i + 0.5) / want * full.length)]!), sq = (a: LeafAt[]) => a.reduce((q, l) => q + l.k * l.k, 0), grow = Math.sqrt(sq(s.leaves) * (1 - bare) / Math.max(1e-6, sq(left)));
+  const keep = (s.leaf.shape === 'needle' ? [1, 1, 0.07, 0.014] : [1, 1, 0.25, 0.07])[level]!, L = s.spec.len, full = s.leaves.filter(l => l.rank * 0.999 >= bare), want = Math.max(Math.min(3, full.length), Math.round(full.length * keep)), left = keep === 1 ? full : Array.from({ length: want }, (_, i) => full[Math.floor((i + 0.5) / want * full.length)]!), sq = (a: LeafAt[]) => a.reduce((q, l) => q + l.k * l.k, 0), grow = Math.sqrt(sq(s.leaves) * (1 - bare) / Math.max(1e-6, sq(left)));
   s.stems.forEach((t, i) => { if (level === 3 || (level === 2 && i > 1)) return; tube(M, level ? [t.p[0]!, t.p[t.p.length >> 1]!, t.p[t.p.length - 1]!] : t.p, level ? [t.r[0]!, t.r[t.r.length >> 1]!, t.r[t.r.length - 1]!] : t.r, level ? 3 : 5, mat.wood, { per: 0.3, open: 0.8 }); });
   for (const l of left) { const z = sat(l.m[11]! / L); leaf(M, s.leaf, l.m, mat.leaf, l.k * grow, l.col, level === 0 ? 0 : level === 1 ? 1 : 2, mat.wood, 0.6 + 0.4 * z); }
   const e = s.spec.extra; if (e && level < 3) { const R = new Rand(99); for (const t of s.ends) { if (R.u() > e.share) continue; tip(M, e.kind, t.p, t.d, e.size, mat.extra ?? mat.wood, mat.leaf, level, R); } } return M;
