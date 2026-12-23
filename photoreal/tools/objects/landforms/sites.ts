@@ -7,6 +7,7 @@ import { IceGround } from './ice.ts';
 import { Slide } from './slide.ts';
 import { Crust } from './crust.ts';
 import { Fins, Hoodoos } from './towers.ts';
+import { ColdGround } from './cold.ts';
 import { SandSea } from './dunes.ts';
 export interface Site { world: Kind; ground: () => Ground; cam: Cam | ((g: Ground) => Cam); note: string; exposure?: number; pct?: number }
 const memo = new Map<string, Ground>(); const once = (k: string, f: () => Ground) => () => { let g = memo.get(k); if (!g) memo.set(k, g = f()); return g; };
@@ -23,7 +24,16 @@ const canyon = once('canyon', () => new Cliffs({ seed: 21, age: 20, relief: 620,
 const yard = once('yard', () => new Yardangs({ H: 45, W: 150, seed: 4, age: 0.35 })), salt = once('salt', () => new SaltPan({ seed: 6 })), chaos = once('chaos', () => new IceGround({ seed: 12, chaos: 1 })), slideE = once('slideE', () => new Slide({ seed: 8, n: 384, dx: 8, H: 420, g: 9.81, mu: 0.2, world: 'earth' })), slideM = once('slideM', () => new Slide({ seed: 15, n: 384, dx: 120, H: 6000, g: 3.71, mu: 0.12, world: 'mars' }));
 const riftG = once('rift', () => new Crust({ kind: 'rift', seed: 5, time: 14, column: 10 })), foldG = once('folds', () => new Crust({ kind: 'folds', seed: 9, time: 60, column: 5 }));
 const hood = once('hood', () => new Hoodoos(3)), fins = once('fins', () => new Fins(14));
+const cold = (k: 'blades' | 'grooves' | 'cantaloupe' | 'hollows', s: number) => once(k, () => new ColdGround(k, s));
+/** Titan: thick orange haze over dark sand. The air is a stand-in on an Earth-sized globe until the air job's Titan can be read. */
+const TITAN = { top: 250e3, ray: 2.2e-6, hr: 21e3, mie: 1.3e-5, hm: 55e3, mieSlope: 1.2, ssa: (um: number) => Math.min(0.97, 0.55 + 1.6 * (um - 0.4)), g: 0.6, ozone: 0, ground: 0.1 };
+const titan = once('titan', () => { const g = new SandSea({ regime: 'linear', size: 4, turn: 0, sand: [['soil', 1], ['basalt', 0.5]], floor: [['shale', 1], ['oldIce', 0.22]], seed: 31 }); g.air = TITAN; return g; });
 export const SITES: Record<string, Site> = {
+  'ice-blades': { world: 'ice', ground: cold('blades', 4), cam: { x: 0, y: 0, up: 3800, az: 40, el: -23, fov: 50, sunAz: 285, sunEl: 20 }, note: '' },
+  'ice-grooves': { world: 'ice', ground: cold('grooves', 6), cam: { x: -9000, y: -16000, up: 9500, az: 20, el: -28, fov: 50, sunAz: 292, sunEl: 17 }, note: '' },
+  'ice-cantaloupe': { world: 'ice', ground: cold('cantaloupe', 8), cam: { x: -20000, y: -60000, up: 60000, az: 18, el: -40, fov: 52, sunAz: 290, sunEl: 9 }, note: '' },
+  'hollows': { world: 'moon', ground: cold('hollows', 11), cam: { x: 0, y: 0, up: 1700, az: 30, el: -30, fov: 52, sunAz: 300, sunEl: 28 }, note: '' },
+  'dunes-titan': { world: 'earth', ground: titan, cam: { x: 300, y: 200, up: 900, az: 72, el: -13, fov: 52, sunAz: 165, sunEl: 32 }, note: '' },
   'hoodoos': { world: 'earth', ground: hood, cam: { x: 60, y: 165, up: 30, az: 20, el: 3, fov: 55, sunAz: 142, sunEl: 34 }, note: '' },
   'arch': { world: 'earth', ground: fins, cam: { x: -20, y: -58, up: 1.7, az: 20, el: 8, fov: 58, sunAz: 232, sunEl: 22 }, note: '' },
   'rift-air': { world: 'earth', ground: riftG, cam: { x: 20500, y: 7000, up: 2300, az: -42, el: -10, fov: 55, sunAz: 100, sunEl: 21 }, note: '' },
