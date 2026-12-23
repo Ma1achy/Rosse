@@ -55,7 +55,7 @@ impl Model {
         c.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap()); let mut n = 0; for (s, d) in c { if n >= 3 || s < 0.04 { break } if self.storms.iter().any(|q| dot(q.c, d) > 0.75) { continue } let k = [1.0, 0.6, 0.8][n]; self.storms.push(Storm { c: d, rm: 32e3 + 14e3 * n as f64, vmax: 62.0 * k, sign: d[2].signum(), size: 1.0 + 0.15 * n as f64, seed: 77 + n as u32 }); n += 1; eprintln!("storm at lon {:.1} lat {:.1} score {s:.2}", d[1].atan2(d[0]).to_degrees(), d[2].asin().to_degrees()); }
     }
     /// Velocity of the air, m/s as a tangent vector, with the storms' own winds; `up` turns them round (outflow).
-    fn wind(&self, d: V, u: f32, v: f32, s: f32) -> V {
+    pub fn wind(&self, d: V, u: f32, v: f32, s: f32) -> V {
         let (e, n) = frame(d); let mut w = add([0.0; 3], e, u as f64); w = add(w, n, v as f64);
         for q in &self.storms { let c = dot(d, q.c); if c < 0.965 { continue } let r = c.acos() * self.r.radius as f64; let b = 1.31; let x = (q.rm / r.max(q.rm * 0.8)).powf(b); let sp = q.vmax * (x * (1.0 - x).exp()).sqrt() * (-(r / 9e5).powi(2)).exp() * q.sign; let t = unit(cross(q.c, d)); let h = smooth(0.25, 0.75, s) as f64; let out = add(d, q.c, -c); let out = unit(out);
             w = add(w, t, sp * (1.25 * h - 0.25)); w = add(w, out, sp.abs() * (0.30 * (1.0 - h) - 0.12 * h)); }
