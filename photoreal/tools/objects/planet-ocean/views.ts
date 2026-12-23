@@ -24,7 +24,7 @@ export const VIEWS: Record<string, ViewSpec> = {
   'hurricane-boat': { ...cane, low: true, z: 6, ride: true, az: 10, pitch: -2, fov: 55, sunAz: 60, note: 'Hurricane' },
   'hurricane-cliff': { ...cane, z: 60, az: 10, pitch: -10, fov: 48, sunAz: 60, note: '' },
   'hurricane-plane': { ...cane, z: 380, az: 10, pitch: -22, fov: 55, sunAz: 60, note: '' },
-  'sunset': { U: 5.5, fetch: 2e5, wind: 150, swells: [far(0.9, 110, 185)], film: 0.5, layers: [ci(0.42), cu(0.34, { base: 1500, top: 2700 })], sunEl: 3, wb: 0.2, warm: 1.12, haze: 1.1, C: 0.1, t: 50, seed: 17, z: 6, az: 40, pitch: -4, fov: 40, sunAz: 42, note: 'Sunset glitter' },
+  'sunset': { U: 5.5, fetch: 2e5, wind: 150, swells: [far(0.9, 110, 185)], film: 0.5, layers: [ci(0.42), cu(0.27, { base: 1500, top: 2700, seed: 14 })], sunEl: 3.4, wb: 0.2, warm: 1.12, haze: 1.1, C: 0.1, t: 50, seed: 17, z: 6, az: 40, pitch: -4, fov: 40, sunAz: 42, note: 'Sunset glitter' },
   'surf': { U: 4, fetch: 2e4, wind: 250, swells: [], layers: [cu(0.36, { base: 1300, top: 2100 }), ci(0.4)], sunEl: 33, sunAz: 100, C: 0.5, silt: 0.6, t: 47, seed: 21, z: 8, az: 12, pitch: -6, fov: 45, beach: { at: 10, out: 70 * rad, slope: 0.026, H: 1.7, T: 10.5, ang: 0.28 }, note: 'Surf beach' },
   'gust-front': { U: 2.4, fetch: 4e4, wind: 200, swells: [far(0.5, 100, 170)], film: 0.7, layers: [ci(0.35)], sunEl: 40, sunAz: 62, C: 0.12, t: 60, seed: 23, z: 180, az: 20, pitch: -9, fov: 55, pools: [{ x: 9600, y: 3500, age: 2600, life: 6000, jump: 11, reach: 14000 }], note: 'Gust front coming' },
   'cross': { U: 9.5, fetch: 1.5e5, hours: 8, wind: 255, swells: [far(3.2, 230, 160)], layers: [cu(0.42), ci(0.5)], sunEl: 27, sunAz: 65, C: 0.15, t: 70, seed: 25, z: 40, az: 10, pitch: -8, fov: 50, note: 'Swell crossing wind sea' },
