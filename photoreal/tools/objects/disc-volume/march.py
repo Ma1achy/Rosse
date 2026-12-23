@@ -68,10 +68,17 @@ def tops(U, Q, dr, tau=1e-4):
     return np.array(o, np.float32)
 
 
+@njit(**FM)
+def amount(o, a, k, h, top, F):
+    """Gas here over that of the smooth disc, mean 1. a: height over H, k: thinning of the rim, top: contrast high up, h: local stretch of the height."""
+    s = F[10] + (top * (1.6 - .6 * k) - F[10]) * min(max(a / h / .9 - .2 + (1 - k), 0.0), 1.0)
+    return F[28] + (1 - F[28]) * math.exp(s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - s * s * (F[26] + F[27] * s) * (1 - o[3]))
+
+
 NOMAP = np.zeros((1, 1, 1, 1, 4), np.float32), np.zeros(12)
 
 
-# MK: 0 ln r of the first row, 1 of the last, 2 time of the map, 3 shear of its columns, 4 heights reach from -this to +this H, 5 azimuth cell, 6 turns the gas on for the light delay, 8-10 likeness of neighbouring heights
+# MK: 0 ln r of the first row, 1 of the last, 2 time of the map, 3 shear of its columns, 4 heights reach from -this to +this H, 5 azimuth cell, 6 turns the gas on for the light delay, 8-10 likeness of neighbouring heights, 11 channel 1 holds the amount of gas in place of o1: gas blends without loss, its logarithm does not
 @njit(parallel=True, cache=True)
 def lay(R, lr0, dlr, F, MK, nz, nr, npn):
     """The pattern of the present moment, stored: [height, ln r, azimuth sheared to lie along the mean arm]. o0, o1, o2 and the variance too fine to store."""
@@ -82,6 +89,7 @@ def lay(R, lr0, dlr, F, MK, nz, nr, npn):
             q = 0.0 if nz == 1 else MK[4] * (2 * k / (nz - 1) - 1)
             for j in range(npn):
                 SW.fields(lr, (j + .5) * 2 * math.pi / npn - MK[3] * (lr - MK[0]), q * H, MK[2], F, max(.45 * dr, 1e-9), W, o)
+                if MK[11] > 0: o[1] = amount(o, abs(q), 1.0, 1.0, row(R, lr, lr0, dlr, 3), F)
                 for b in range(4): M[k, i, j, b] = o[b]
     return M
 
@@ -127,7 +135,7 @@ def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK):
         hs = math.exp(-(dd / .30)**2 * (6. if dd < 0 else .5) - ((math.exp(lr) / E[15] - E[8]) / .10)**2); o[5] = E[9]**4 * hs * hs
     a = abs(z) / H
     if a <= LID:
-        top = row(R, lr, lr0, dlr, 3); sk = row(R, lr, lr0, dlr, 5); base = row(R, lr, lr0, dlr, 2) - math.log(H * column(0.0, sk)); h = 1.0; e = 0.0; k = 1.0; w = 0.0; x = 9.0; p = 99.0
+        top = row(R, lr, lr0, dlr, 3); sk = row(R, lr, lr0, dlr, 5); base = row(R, lr, lr0, dlr, 2) - math.log(H * column(0.0, sk)); h = 1.0; e = 0.0; k = 1.0; w = 1.0; x = 9.0; p = 99.0
         if top > 0:
             if MP.shape[0] > 1: stored(MP, MK, lr, phi, z / H, z * math.exp(-lr), t, F, foot, W, o)
             else: SW.fields(lr, phi, z * math.exp(-lr), t, F, foot, W, o)
@@ -137,11 +145,12 @@ def density(lr, phi, z, t, R, lr0, dlr, F, foot, W, o, E, PT, MP, MK):
         if x > end:
             if x < 1: k = math.exp(-F[25] * (1 - x)**2)
             if top > 0:
-                h = math.exp(F[16] * (1.8 - .8 * k) * o[2] + .07 * o[0]) * (.55 + .45 * k); s = F[10] + (top * (1.6 - .6 * k) - F[10]) * min(max(a / h / .9 - .2 + (1 - k), 0.0), 1.0)
-                w = s * (o[0] * math.sqrt(1 - F[8]) - o[1] * math.sqrt(F[8])) - s * s * (F[26] + F[27] * s) * (1 - o[3])
+                h = math.exp(F[16] * (1.8 - .8 * k) * o[2] + .07 * o[0]) * (.55 + .45 * k)
+                if MP.shape[0] > 1 and MK[11] > 0: w = max(o[1], 1e-6); o[1] = -math.log(w) / 1.5      # back to a field for heat()
+                else: w = amount(o, a, k, h, top, F)
             p = a / h
         if x > end and p < 5:                                                 # by here the profile has fallen by e^-15: no edge to see
-            body = math.exp(lnprof(p, sk)) * (F[28] + (1 - F[28]) * math.exp(w)) / h; above = body * h * column(p, sk) / math.exp(lnprof(p, sk))
+            body = math.exp(lnprof(p, sk)) * w / h; above = body * h * column(p, sk) / math.exp(lnprof(p, sk))
             if F[17] > 0 and p > .8:                                           # over it a thin magnetised gas, hung in folded sheets
                 m = 1.0
                 if top > 0: w2 = F[13] * F[13]; m = (1 - F[12]) + F[12] * math.exp(-o[0] * o[0] / w2) * math.sqrt(1 + 2 / w2)
@@ -445,9 +454,9 @@ class Scene:
             s.JT, a, b = KEPT[key]; s.j = (a, b)
         else: F[11] = 0; s.O = s.O2 = s.A
 
-    def store(s, nz=4, nr=1024, npn=1024, reach=2.5, shear=5., delay=0., turn=1., fine=5, reads=99):
+    def store(s, nz=4, nr=1024, npn=1024, reach=2.5, shear=5., delay=0., turn=1., fine=5, reads=99, gas=False):
         """Store the pattern as it is `delay` after the scene's time; the march then reads it instead of the noise."""
-        MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
+        MK = np.array([s.r0, s.r1, s.t + delay, shear, reach, 0., turn, 0., 0., 0., 0., 1. if gas else 0.]); F = s.F.copy(); F[23] = fine; s.map = levels(lay(s.d.R, s.d.lr0, s.dlr, F, MK, nz, nr, npn)), MK; m = s.map[0][0]; MK[8:11] = [np.mean(m[1:, :, :, b] * m[:-1, :, :, b]) / np.mean(m[..., b]**2) if nz > 1 and not gas else 1. for b in range(3)]; s.F2 = s.F.copy(); s.F2[22] = 0 if fine > s.F[3] - 1 else fine; return s
 
     def shoot(s, eye, look=None, fov=50., w=480, h=270, ss=1, step=.24, dtau=.3, mode=3, delay=True, stop=8., beta=(0, 0, 0), up=(0, 0, 1), rows=None, baked=False, skin=.12, leap=False, touch=.05, todo=None):
         import scene as SC

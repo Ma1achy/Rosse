@@ -18,9 +18,9 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
-   "stop": 5.0,
+   "step": 1.2,
+   "dtau": 0.6,
+   "stop": 4.5,
    "leap": true
   },
   "edge": 5
@@ -44,9 +44,9 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
-   "stop": 5.0,
+   "step": 1.2,
+   "dtau": 0.6,
+   "stop": 4.5,
    "leap": true
   },
   "edge": 5
@@ -70,9 +70,9 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
-   "stop": 5.0,
+   "step": 1.2,
+   "dtau": 0.6,
+   "stop": 4.5,
    "leap": true
   },
   "edge": 5
@@ -96,9 +96,9 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
-   "stop": 5.0,
+   "step": 1.2,
+   "dtau": 0.6,
+   "stop": 4.5,
    "leap": true
   },
   "edge": 5
@@ -122,9 +122,9 @@
    "nq": 48
   },
   "shoot": {
-   "step": 0.7,
-   "dtau": 0.4,
-   "stop": 5.0,
+   "step": 1.2,
+   "dtau": 0.6,
+   "stop": 4.5,
    "leap": true
   },
   "edge": 5

@@ -1,5 +1,82 @@
 # The disc as a marched body: design
 
+> **Round 4 (branch `cloud/disc-volume-4`).** The hero is now thin, glowing gas, not a thick surface. Sections 0a to 0f are the present state; sections 1 to 7 describe the
+> machinery, which is still used, and the old hero, which the owner rejected (kept as `OLD` in `shots.py`). Where they differ, 0a to 0f win.
+
+## 0a. How the good ones are drawn: comparison
+
+**What could be read.** arXiv, NASA's and Bruneton's own pages were closed to this session's network, so nothing below is READ. ABSTRACT means an abstract or search extract of
+the source itself; SECONDHAND means someone's description of it; BRIEF means a finding handed over with the job; PRIOR is memory. No page was opened in full. This part of the job is **not done**
+as asked, and should be repeated where arxiv.org, svs.gsfc.nasa.gov and ebruneton.github.io can be reached.
+
+| Source | Gas | Temperature and colour | Structure | Glow | What we take | Label |
+|---|---|---|---|---|---|---|
+| James, von Tunzelmann, Franklin, Thorne 2015 (1502.03808), appendix | volume made in Houdini, about 17 million voxels, each an optical density and a colour; the beam is dimmed by the depth it crosses; two nearest mip sizes read by beam width | set by artists; shifts handled in the code and shown apart. The film's version left them out (PRIOR) | painted and simulated detail | lens flare simulated; measured from a real lens (BRIEF) | density and depth, not a surface; filter by beam width | ABSTRACT, SECONDHAND |
+| NASA, Schnittman 2019 | thin, seen through near the edges | hot centre, orange to red outwards (PRIOR) | bright knots, sheared into light and dark lanes by faster inner gas; they form and fade | little | lanes from shear, one-sided brightness, several photon rings | ABSTRACT |
+| NASA, Schnittman and Powell 2024 | a flat, glowing cloud, still hole of 4.3 million suns; about 10 TB, 5 days on 0.3% of 129,000 processors | as above | as above | as above | - | ABSTRACT |
+| Bruneton 2020 (2010.08735) | a sheet with opacity, built from many procedural particles on near-circular orbits | black-body table read by temperature; shift by T times the shift | particles, plus noise | bloom | shift through temperature, which we already do exactly; curved beams from tables, constant time a pixel | ABSTRACT |
+| Real-time discs on the web (three.js, Unity, WebGPU, Rust) | either a sheet crossed by the ray, or fixed steps with Beer's law | black body with shift | fbm noise turned by the orbital rate | mip bloom, then ACES | emission times density times noise; bloom before the curve. One author had to stop bloom filling the hole | SECONDHAND |
+| Blender and Houdini artists | volume scatter, emission and absorption | hand-set ramp | simulated particles or noise | node glow | critique met twice: too even; wants finer and finer rings towards the centre | SECONDHAND |
+| Dexter and Agol 2011 (1012.3169) | thin, opaque | spread of 0.35 to 0.50 dex in T, in 100 to 1000 zones per factor 2 in radius, to fit quasar sizes | independent zones | - | upper end only. A later study (1503.00001) finds that this model cannot give the tight link between bands. We use 0.02 in ln T: the gas amount varies instead | ABSTRACT |
+| Jiang, Blaes, Stone, Davis 2019 (1904.01674) | at 7 and 20% of Eddington: held up by magnetic pressure, much thicker and with much less gas than the standard disc; more gas at a higher rate | hot thin gas above, more of it at the lower rate; over half the inflow runs through it there | - | - | licence for low column and for glowing gas over the surface | ABSTRACT |
+| Magnetically raised and puffy discs (Mishra et al. 2019; Lancova et al. 2019) | dense body of H/r about 0.1, light leaving at height about r | - | inflow in the surface layers | - | thin body, tall skin | ABSTRACT |
+| Yuan and Narayan 2014 (1401.0586) | hot flow, clear, geometrically thick; cut-off cool disc outside it | electrons far hotter than any black body | - | - | why our `thin` state is **not** called a hot flow, see 0c | ABSTRACT |
+
+**The rule they share:** the eye reads hot gas from three things: light through gaps and over edges (depth near 1), a run of colour with radius that no lane breaks, and light that
+spills in the lens before the film clips it.
+
+## 0b. What was wrong, and the cure
+
+| Fault seen | Cause (tested) | Cure |
+|---|---|---|
+| Black lines | temperature noise on the steep side of the spectrum | spread of ln T .5 to .02; noise moves gas, not heat |
+| No translucency | depth 700 | depth to the middle 0.4 |
+| Not hot | light spread 1%, hue-keeping curve | 8% glare on linear light; each dye layer has its own curve, so rising light runs red, orange, gold, white; exposure puts the 99th percentile 8 times over white |
+| Beige | gas at 3000 to 7000 K is pale whatever the film does | lower rate: 1600 K outside to 3900 K inside before the thin-gas and lump corrections, which add up to about 40%; `deep` 1.6 for warm colours only (a choice) |
+| Clean-cut holes | wide log-normal lows | 6% of the gas is spread evenly (`floor`), long thin tail |
+| Too little streak in the low view | patterns differed from height to height and averaged out | patterns twice as tall as wide; longer born shear (`born` 7), flatter spectrum (`slope` .15) |
+| Picket fence at the ends of the low view | patterns too tall (8 and more) | `tall` 2 |
+
+## 0c. Three states, one model
+
+`shots.STATES`. Same code; only the record differs.
+
+| | `thin` (hero) | `opaque` | `thick` |
+|---|---|---|---|
+| Physics | a drained disc: little gas left, so it is seen through | the standard thin disc (Shakura and Sunyaev 1973; Page and Thorne) with a skin and glowing gas above | near the Eddington limit, held up by its own light |
+| Mass, rate (Eddington = 1) | 4.5e10 suns, 1e-4 | 4.5e10, 6e-4 | 9e10, 0.7 |
+| Depth to the middle | 0.4 | 1500 | 300 |
+| Height over radius | .035 | .03 | .24 |
+| Physical | heat by radius, shift, depth, dimming, light out = heat in, orbits, fall inside the last orbit | the same, and the surface law with depth | the same; height from (3/2) rate/efficiency, close to simulations |
+| Choice | the depth itself; rim at 26 GM/c^2; contrast of the lanes; black-body light from thin gas | amount of gas above the surface; rim | spread of ln T .16; rim at 34 GM/c^2; white point 14,000 K. The flow's own loss of heat into the hole is not in it |
+
+**The law used for `thin`: a black body for each piece of gas, made hotter until the heat gets out.** This is a drained disc, whose ions and electrons share one temperature. It is not a hot
+two-temperature flow: that shines by synchrotron and scattered light, has no colour by temperature, and is mostly seen in radio and X-rays. Real gas this thin and cool would also have an
+opacity that changes with colour. Not modelled.
+
+**A quasar-sized disc gives no thermal X-rays.** The X-ray pictures show the same three states round a hole of 10 suns, whose gas is about 260 times hotter or more at the same rate, with
+photon energies divided by 1000. The rates there are .022, .13 and .7.
+
+## 0d. The light law
+
+Two-sided grey layer (Hubeny 1990), with t the depth from the nearer face and t0 the depth to the middle:
+
+    b(t) = ((1-u) + u t (1 - t/2t0)) / (1-u/2)        F = (1-u/3)/(1-u/2)
+    source = B(T_eff) x (b + F/(4 t0)) / N(t0, u)
+    N = [ ((1-u) Q0 + u Q1)/(1-u/3) + Q0/(4 t0) ]      Q0, Q1: light leaving one face, over all angles, for sources 1 and t (1 - t/2t0)
+
+It is put in as temperature, not as brightness, so colour follows. **N is new.** Without it the formula alone gives 0.87 to 1.18 of the heat between depths 0.03 and 30 (computed for u from 0 to .6). With it a flat layer returns
+its heat by construction. The other error, 8% too bright at depth 1.7, came from the quick formula for the depth above a place; `column()` is now the exact integral.
+
+| Check (`tests/test_disc.py`, class `Law`) | Result |
+|---|---|
+| Real march, all angles, no shift, depth 0.17 / 1.7 / 100 | 1.013 / 1.005 / 1.003 of the heat |
+| Layer sum, six depths, three darkening laws, two skins | within 1.2% |
+
+Lumps need two more corrections. The two noise fields are not independent, so taking off half the variance lost gas: `mass_norm` measures what to take off. And lumps hide part of their own light: `settle` measures
+that ring by ring (the hero lets out 0.44 to 0.53) and raises the temperature to match. The heat pattern's norm is `heat_norm`, ported from `backup/disc-volume`. Gas falling inside the last stable orbit makes no
+heat; it loses the thin-gas excess over a tenth of that radius (a choice).
+
 Code: `photoreal/tools/objects/disc-volume/`. Research behind it: `disc-rendering-review.md`. Labels: READ, ABSTRACT, SECONDHAND, DERIVED, PRIOR.
 Everything below is a CPU reference in Python. Nothing here runs in the renderer yet. Costs are counts, not timings, unless they say measured.
 
