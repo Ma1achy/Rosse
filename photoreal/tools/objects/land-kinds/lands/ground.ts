@@ -1,6 +1,6 @@
 // How materials meet: rock where it is steep, broken rock under it, soil and sand where it is flat and hollow. The borders follow relief and are broken at every size.
 import { C, ST, bit, c2, f2, n2, sat, smooth, stone } from '../lib.ts'; import { type Rock, lay, rock, rubble } from '../matter.ts'; import { blend } from '../light.ts'; import { type Out, type Site, blank, over, tint } from '../tiles.ts';
-export const fresh = (o: Out): Out => { o.h = 0; o.a = 1; o.f0 = 0.04; o.wet = 0; o.soft = 0; return o; };
+export const fresh = (o: Out): Out => { return reset(o); };
 const R1 = blank(), R2 = blank();
 export interface Country { rock: Rock; big?: number; /** slope at which soil no longer holds */ bare?: number; /** largest fallen block, m; 0 none */ scree?: number; soil(Q: Site, S: Out): void; /** scale of cliffs, m */ R?: number; seed?: number; screeC?: readonly number[]; kinds?: readonly Rock[] }
 export const seen = { rock: 0, scree: 0 };
