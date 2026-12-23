@@ -14,8 +14,11 @@ impl Land {
         for k in 0..6 { let g = |x: usize, y: usize| self.d[(y * w + x) * 6 + k]; o[k] = (g(i0, j0) * (1.0 - fx) + g(i1, j0) * fx) * (1.0 - fy) + (g(i0, j1) * (1.0 - fx) + g(i1, j1) * fx) * fy; } o }
 }
 /// A square of columns about a centre, equal distances outward (azimuthal equidistant), texel in km.
-pub struct Page { pub c: V, e: V, n: V, pub texel: f64, pub size: usize, r: f64, d: Vec<f32> }
+pub struct Page { pub c: V, e: V, n: V, pub texel: f64, pub size: usize, r: f64, d: Vec<f32>, /** Lowest base and highest top in and around each block of BL texels: rays leap over clear air. */ span: Vec<[f32; 2]> }
+const BL: usize = 16;
 impl Page {
+    fn bound(&mut self) { let m = self.size / BL + 1; let mut a = vec![[1e9f32, -1e9f32]; m * m]; for j in 0..self.size { for i in 0..self.size { let c = &self.d[(j * self.size + i) * K..]; let q = &mut a[j / BL * m + i / BL]; for l in 0..3 { if c[l * 3 + 2] > 0.0 { q[0] = q[0].min(c[l * 3]); q[1] = q[1].max(c[l * 3 + 1]); } } } }
+        self.span = (0..m * m).map(|q| { let (x, y) = (q % m, q / m); let mut o = [1e9f32, -1e9f32]; for v in y.saturating_sub(1)..(y + 2).min(m) { for u in x.saturating_sub(1)..(x + 2).min(m) { let b = a[v * m + u]; o[0] = o[0].min(b[0]); o[1] = o[1].max(b[1]); } } o }).collect(); }
     #[inline] pub fn at(&self, d: V) -> Option<(f64, f64)> {
         let (x, y, z) = (dot(d, self.e), dot(d, self.n), dot(d, self.c)); let s = (x * x + y * y).sqrt(); if z < -0.2 { return None } let k = if s < 1e-9 { 1.0 } else { s.atan2(z) / s } * self.r / self.texel; let h = self.size as f64 * 0.5; let (u, v) = (x * k + h - 0.5, y * k + h - 0.5);
         if u < 1.0 || v < 1.0 || u >= h * 2.0 - 2.0 || v >= h * 2.0 - 2.0 { None } else { Some((u, v)) }
@@ -36,9 +39,11 @@ fn streak(p: V, along: V, aspect: f64, long: f64, cut: f64, h: f64, s: u32) -> f
 }
 
 impl Sky {
-    pub fn add_page(&mut self, c: V, half: f64, size: usize) { let (e, n) = frame(c); let mut p = Page { c, e, n, texel: 2.0 * half / size as f64, size, r: self.r, d: vec![0f32; size * size * K] }; let out = P(p.d.as_mut_ptr()); let h = size as f64 * 0.5; let me = &*self; let tx = p.texel;
+    pub fn add_page(&mut self, c: V, half: f64, size: usize) { let (e, n) = frame(c); let mut p = Page { c, e, n, texel: 2.0 * half / size as f64, size, r: self.r, d: vec![0f32; size * size * K], span: vec![] }; let out = P(p.d.as_mut_ptr()); let h = size as f64 * 0.5; let me = &*self; let tx = p.texel;
         par(size, |j| { let row = out.slice(j * size * K, size * K); let mut f = [0f32; C]; for i in 0..size { let (x, y) = ((i as f64 + 0.5 - h) * tx / me.r, (j as f64 + 0.5 - h) * tx / me.r); let t = (x * x + y * y).sqrt(); if t > 1.75 { continue } let k = if t < 1e-12 { 1.0 } else { t.sin() / t }; let d = add(add([c[0] * t.cos(), c[1] * t.cos(), c[2] * t.cos()], e, x * k), n, y * k); me.fine.read(d, &mut f); row[i * K..(i + 1) * K].copy_from_slice(&me.column(d, tx, &f)); } });
-        self.pages.push(p); self.pages.sort_by(|a, b| a.texel.partial_cmp(&b.texel).unwrap()); }
+        p.bound(); self.pages.push(p); self.pages.sort_by(|a, b| a.texel.partial_cmp(&b.texel).unwrap()); }
+    /// How far a ray may go from height z over d without meeting cloud: sideways distance and heights that are clear, km.
+    pub fn clear(&self, d: V, z: f32) -> Option<(f64, f64)> { for p in &self.pages { if let Some((u, v)) = p.at(d) { let h = p.size as f64 * 0.5; if ((u - h).abs().max((v - h).abs())) / h > 0.85 { continue } let m = p.size / BL + 1; let q = p.span[v as usize / BL * m + u as usize / BL]; let g = if z > q[1] + 1.0 { z - q[1] - 1.0 } else if z < q[0] - 0.4 { q[0] - 0.4 - z } else { return None }; return Some((p.texel * BL as f64, g as f64)) } } None }
     #[inline] pub fn read(&self, d: V) -> (Col, f64) { let mut got: Option<(Col, f64, f32)> = None;
         for p in &self.pages { if let Some((u, v)) = p.at(d) { let c = p.read(u, v); if let Some((a, t, w)) = got { let mut o = a; for k in 0..K { o[k] = mix(c[k], a[k], w); } return (o, mix(p.texel as f32, t as f32, w) as f64) } // the outer tenth of a page fades into the next one, so that no edge shows
             let h = p.size as f64 * 0.5; let e = (1.0 - ((u - h).abs().max((v - h).abs())) / h) as f32; if e > 0.12 { return (c, p.texel) } got = Some((c, p.texel, smooth(0.0, 0.12, e))); } }
@@ -102,7 +107,7 @@ impl Sky {
         // ---- deep convection: clusters of towers under spreading ice
         let cr = 1.2 * f[ch::CR] + (22.0 * w[2] + 14.0 * w[1] + 10.0 * w[3]) * smooth(291.0, 298.0, f[ch::TS]); let conv = 0.46 * (1.0 - (-(cr / 13.0).powf(1.2)).exp()) * smooth(0.45, 0.9, rh1) * calm; let mut td = 0f32; let mut ad = 0f32; let mut dtop = 0f32; let mut lump = 0f32;
         if conv > 0.01 { let gc = big(&|q, s| fbm(warp(q, 22.0, 90.0, 51), 330.0, 40.0, cut, 0.55, 52u32.wrapping_add(s)).0, ul, vl); let z = -quantile(conv); let core = gc * 0.86 + 0.50 * gd - z; lump = tiny(&|q, s| (0.62 - worley(sc(warp(q, 3.0, 14.0, 57), 1.0 / 17.0), 58u32.wrapping_add(s)).0).max(-0.3), ul, vl) * (1.0 - smooth(4.0, 9.0, tx as f32)); let co = soft(core + 0.55 * lump, vd * if tx < 1.6 { 0.13 } else { 0.40 }); td = 260.0 * if tx < 1.6 { (2.2 * co).min(1.0).max(co).min(1.4) } else { co.min(1.4) } * (1.0 + 0.5 * lump);
-            let anv = gc * 0.92 + 0.38 * gh + 0.13 * tiny(&|q, s| streak(q, wh, 4.0, 60.0, cut, 0.45, 61u32.wrapping_add(s)), uh, vh) - z + 0.42; ad = 7.5 * soft(anv, 0.02 + vm * 0.044).powf(1.3); dtop = trop * (0.74 + 0.26 * smooth(0.0, 0.6, co)) + 2.2 * lump * smooth(0.0, 0.5, co); if co < 0.25 { dtop = dtop.min(2.0 + if tx < 1.6 { 110.0 } else { 48.0 } * co) } }
+            let anv = gc * 0.92 + 0.38 * gh + 0.13 * tiny(&|q, s| streak(q, wh, 4.0, 60.0, cut, 0.45, 61u32.wrapping_add(s)), uh, vh) - z + 0.42; ad = 7.5 * soft(anv, 0.02 + vm * 0.044).powf(1.3); dtop = trop * (0.74 + 0.26 * smooth(0.0, 0.6, co)) + 2.2 * lump * smooth(0.0, 0.5, co); if tx < 1.6 { dtop = dtop.min(trop * (0.30 + 0.70 * smooth(-0.35, 0.50, core)) + 1.6 * lump) } else if co < 0.25 { dtop = dtop.min(2.0 + 48.0 * co) } }
         let tm = tf + td + ht; if tm > 0.02 { let wa = [tf / tm, td / tm, ht / tm]; let b = mix(mix(1.4, 0.8, warm), 2.6, smooth(0.0, 0.7, (w[2] + w[3]) / (w[0] + w[1] + w[2] + w[3] + 1e-4) - 0.5)); c[3] = wa[0] * b + (wa[1] + wa[2]) * 0.7 + hgt; let t = wa[0] * topf.clamp(b + 0.7, trop) + wa[1] * dtop + wa[2] * htop.max(3.0); c[4] = t.max(c[3] + 0.5); c[5] = tm / (c[4] - c[3]); c[9] = (wa[0] * 0.35 + wa[1] + wa[2] * 0.6).min(1.0); }
         // ---- ice streaks: moist upper air, ahead of fronts, off the anvils, combed by the jet
         let st = big(&|q, s| streak(q, wh, 5.0, 90.0, cut, 0.45, 71u32.wrapping_add(s)), uh, vh); let ic = 1.25 * (rh3 - 0.86) * 5.0 + 0.8 * (w[3].max(1e-5) * 22.0).ln().clamp(-3.0, 1.6) * 0.8 + 0.55 * gh + 0.62 * st + 0.18 * gm - 0.05; let ti = 1.15 * soft(ic, 0.02 + vm * 0.22) * calm;
@@ -117,13 +122,14 @@ impl Sky {
         if near { // solid billows. First the place of reading moves, so walls bulge and overhang; then see `fill`
             let l0 = mix(0.85, 3.4, big) as f64; let mut l = l0; let (mut am, mut tot, mut lost) = (0f32, 0f32, 0f32); let mut a = 1.0f64; let mut v = [0f64; 3];
             for o in 0..6 { let fade = ((l / foot - 2.2) / 2.6).clamp(0.0, 1.0); tot += (a * a) as f32; lost += (a * a * (1.0 - fade * fade)) as f32; if fade > 0.0 { let g = 1.0 / l; let q = [(0.8 * p[0] + 0.6 * p[1]) * g + 5.1 * o as f64, (0.8 * p[1] - 0.6 * p[0]) * g, p[2] * g - 3.3 * o as f64]; let b = blk.read(q); let k = fade * a; am += b[0] * k as f32; if o < 4 { for i in 0..3 { v[i] += b[1 + i] as f64 * k; } } } a *= 0.58; l /= 2.17; }
+            if big > 0.05 { let b = blk.read(sc(p, 1.0 / 9.7)); for i in 0..3 { v[i] += b[1 + i] as f64 * 1.15 * big as f64; } }
             u = 1.0 - cdf(am / (0.165 * tot.sqrt())); wd = 0.09 + 0.6 * (lost / tot).sqrt(); let hs = c[10].max(big) as f64; let s = l0 * 0.30 * hs * (1.0 - 0.75 * smooth(0.30, 1.0, foot as f32)) as f64; let q = [p[0] + v[0] * s, p[1] + v[1] * s, p[2] + v[2] * s]; let rq = dot(q, q).sqrt(); if hs > 0.05 { let (c2, t2) = self.read(sc(q, 1.0 / rq)); if t2 < 1e8 { c = c2; tx = t2; zz = z + ((rq - rr) * 0.8) as f32; } } }
         // Mean extinction k times a profile becomes cloud of a natural density in a matching share of the space: the mean stays, the edge turns hard
         let nw = 1.0 - smooth(0.30, 0.95, foot as f32); // one size of lump at the edge of sight would look like cobbles
         let fill = |k: f32, prof: f32, heap: f32, solid: f32| -> f32 { let m = k * prof; let heap = heap.min(1.0) * nw; if !near || heap < 0.02 || m <= 0.0 { return m } let ks = solid.max(1.25 * k); let f = ((m / ks - 0.13) * 3.4 + 0.10).clamp(0.0, 1.15); let e = ks * smooth(-wd, wd, f - u) * smooth(0.0, 0.12, f); mix(m, e, heap.min(1.0)) };
         let prof = |b: f32, t: f32, rb: f32, rt: f32| -> f32 { if zz <= b || zz >= t { return 0.0 } ((zz - b) / rb).min(1.0) * ((t - zz) / rt).min(1.0) }; let (h1, h2) = (c[1] - c[0], c[4] - c[3]);
-        let lo = if c[2] > 0.0 && h1 > 0.0 { let (rb, rt) = (0.12 * h1, mix(0.20, 0.34, c[10]) * h1); fill(c[2], prof(c[0], c[1], rb, rt) * h1 / (h1 - 0.5 * (rb + rt)), c[10] * 1.3, 48.0) } else { 0.0 };
-        let de = if c[5] > 0.0 && h2 > 0.0 { let (rb, rt) = ((0.10 * h2).min(0.5), (0.14 * h2).min(1.1)); fill(c[5], prof(c[3], c[4], rb, rt) * h2 / (h2 - 0.5 * (rb + rt)), smooth(0.36, 0.6, c[9]), 26.0) } else { 0.0 };
+        let lo = if c[2] > 0.0 && h1 > 0.0 { let (rb, rt) = (0.12 * h1, mix(0.20, 0.34, c[10]) * h1); fill(c[2], prof(c[0], c[1], rb, rt) * h1 / (h1 - 0.5 * (rb + rt)), c[10] * 1.3, 32.0) } else { 0.0 };
+        let de = if c[5] > 0.0 && h2 > 0.0 { let (rb, rt) = ((0.10 * h2).min(0.5), (0.14 * h2).min(1.1)); fill(c[5], prof(c[3], c[4], rb, rt) * h2 / (h2 - 0.5 * (rb + rt)), smooth(0.36, 0.6, c[9]), 17.0) } else { 0.0 };
         let hi = if c[8] > 0.0 && z > c[6] && z < c[7] { let x = (z - c[6]) / (c[7] - c[6]); c[8] * 6.0 * x * (1.0 - x) } else { 0.0 };
         let ice = if self.kind > 0 { 0.0 } else { smooth(6.0, 10.0, z) }; (lo + de * (1.0 - ice), hi + de * ice, c, tx)
     }

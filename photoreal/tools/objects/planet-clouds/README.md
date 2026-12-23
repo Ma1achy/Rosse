@@ -1,0 +1,32 @@
+# Planet clouds and weather: CPU reference
+
+Design, numbers and faults: `../../../docs/objects/planet-clouds.md`. Sources: `cloud-rendering-review.md` there. Pictures: branch `cloud/planet-clouds-images`.
+Rust without crates (the worker language allowed in `PLANETS.md`), Node 22 for the land map, Python 3 with NumPy, SciPy, Numba, Pillow, Matplotlib for air tables and pictures.
+
+| File | What | Exact or approximate |
+|---|---|---|
+| `src/m.rs` | own exp, ln, sin; threads | exact to 3e-6 relative; same bits everywhere by design |
+| `src/gcm.rs` | climate and weather simulation; records of Earth, Mars, hot giant | approximate |
+| `src/weather.rs` | fine page by following air backward; hurricanes; pattern generations | approximate |
+| `src/clouds.rs` | cloud kinds, column pages, density at a point, decks of other worlds | approximate; light kept between levels within 7 % |
+| `src/noise.rs` | seeded noise, the billow block | exact statistics, tested |
+| `src/render.rs` | the march: air, cloud, ground, lightning | approximate; air tables and cloud source from `../planet-atmospheres` |
+| `src/views.rs` | cameras, maps, the approach | - |
+| `src/tests.rs` | known limits | - |
+| `land.ts` | land maps from `../planet-surfaces` | - |
+| `export_air.py` | air tables from `../planet-atmospheres` | - |
+| `develop.py`, `hdr.py` | camera: glare, exposure, film, stars; linear files | - |
+| `climate.py`, `mapview.py`, `measure.py`, `scout.sh` | charts, cover by latitude, albedo, finding places | - |
+
+```sh
+cargo build --release && cargo test --release
+export W=out B=target/release/planet-clouds; mkdir -p $W
+node land.ts 1152 $W/land1152.f32; node land.ts 4096 $W/land4k.f32          # seconds
+python3 export_air.py earth $W/air_earth.bin                                  # half a minute
+$B climate --land $W/land1152.f32 --out $W/c192 --nx 192 --days 26            # 3 to 4 minutes on 4 threads
+$B fine --out $W/c192 --w 2048                                                # half a minute
+./draw.sh globe .0194 0 --lon -118 --lat -24 --alt 25000 --fov 31 --el 62 --az 290 --pages 11000:6000
+./sheets.sh; ./clips.sh approach; ./clips.sh motion                          # every picture; hours
+```
+`--pages half:size[:ahead]` lists the square pages in km, coarse to fine. `--el`, `--az` place the star at the point below the camera.
+`sheets.sh` also needs `air_mars.bin`, `air_venus.bin`, `air_titan.bin`, `air_hot.bin`, and Mars and hot-giant runs in `$W/mars`, `$W/hot` (`--world mars`, `--world hot --nx 64 --days 14`), with fine pages made with the same `--world`. The clips read `$W/m`, a copy of `$W/c192` with its own fine page.
