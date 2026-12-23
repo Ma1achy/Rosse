@@ -138,7 +138,7 @@ def fast(w):
 
 
 def v_ostar(z):
-    R, g = fast(.55); c = Camera((-3, -22, 4.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(36000, .035, .010, .02, .85, 2.6, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', w, c, 6); W = light(36000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([1., .12, .28]) * 3.2 + o[..., 4:5] * np.array([.25, .45, 1.]) * 2.2); return D.develop(o3 + sky(c, 6) * o[..., 5:6] * W * .25, 5.2, W, c.deg, 1.6), 'O star'
+    R, g = fast(.55); c = Camera((-3, -22, 4.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(36000, .035, .010, .02, .85, 2.6, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', w, c, 6); W = light(36000).max(); o3 = o[..., :3] + W * (o[..., 3:4] * np.array([1., .12, .28]) * .7 + o[..., 4:5] * np.array([.25, .45, 1.]) * 1.1); return D.develop(o3 + sky(c, 6) * o[..., 5:6] * W * .25, 5.6, W, c.deg, 1.6), 'O star'
 def v_be(z):
     R, g = fast(.92); c = Camera((-2, -20, 5.5), fov=34, w=int(1800 * z), h=int(1200 * z), ss=2 if z > .5 else 1); w = Wind(17000, .004, .002, .0, .7, 0, 9, .32, 2.3, .8, 0, 2.2, R, g, 12); o = run('wind', w, c, 6); W = light(17000).max(); return D.develop(o[..., :3] + W * o[..., 3:4] * HAL * 1.1 + sky(c, 7) * o[..., 5:6] * W * .3, 5.0, W, c.deg, 1.4), 'Be star'
 def v_wr(z):
@@ -180,7 +180,7 @@ def v_flare(z, age=.9):
 def mdwarf(t=0., flare=True):
     s = CloseStar(.2, 1200, period_days=.8, seed=5); L = Look(s, t_hours=t); m, ax, sp = region(L, 0); L.m, L.ax, L.sp = m, ax, sp; return L
 def v_mdwarf(z):
-    L = mdwarf(); v = unit(L.m * .75 + np.cross(L.m, L.ax) * .9 + L.ax * .2); c = Camera(v * 6.2, fov=28, w=int(1800 * z), h=int(1800 * z), ss=1); L.bake(near=v, n=40, nh=24, ng=60, ngh=20); p = L.photosphere(c); P = proms(L.star, 10, 3); h = L.halpha(c, P); e = corona(L, c, L.m, L.ax, L.sp, n=110, others=8, far=9, share=2); W = L.white.max(); hue = cool(3300); hue = hue / (hue @ D.LUM); img = (p[..., :3] @ D.LUM)[..., None] * hue * .45 * (.3 + 4.2 * h[..., :1]) + W * h[..., :1] * np.array([1., .10, .20]) * 1.6 + (lambda x: x / D.meter(x, .05))(composite(e)) * W * .55; return D.develop(img + sky(c, 16) * (1 - h[..., 1:2]) * W * .3, 3.0, W, c.deg, 1.3), 'M dwarf'
+    L = mdwarf(); v = unit(L.m * .75 + np.cross(L.m, L.ax) * .9 + L.ax * .2); c = Camera(v * 6.2, fov=28, w=int(1800 * z), h=int(1800 * z), ss=1); L.bake(near=v, n=40, nh=24, ng=60, ngh=20); p = L.photosphere(c); P = proms(L.star, 10, 3); h = L.halpha(c, P); e = corona(L, c, L.m, L.ax, L.sp, n=110, others=8, far=9, share=2, haze=.012); W = L.white.max(); hue = cool(3300); hue = hue / (hue @ D.LUM); img = (p[..., :3] @ D.LUM)[..., None] * hue * .45 * (.3 + 4.2 * h[..., :1]) + W * h[..., :1] * np.array([1., .10, .20]) * 1.6 + (lambda x: x / D.meter(x, .05))(composite(e)) * W * .55; return D.develop(img + sky(c, 16) * (1 - h[..., 1:2]) * W * .3, 3.0, W, c.deg, 1.3), 'M dwarf'
 
 
 # ---- one picture frame for every kind ------------------------------------------------------------------------------------------
@@ -213,7 +213,7 @@ def kind(name, w, ss=2, h=None, zoom=1., t=0.):
     if name == 'pulsating star': r, T = cepheid(t); o = ball(cam((0, -7 / r, 1 / r), np.degrees(2 * np.arctan(np.tan(np.radians(15)) * r / 1.0)) if 0 else 30), T, .030, .10, life=.4, t=t, seed=9); return o[..., :3], light(T), 2.8, o[..., 4:], 1.
     if name == 'red giant': g = Giant(4300, .012, .13, .27, .004, 3., 3, .0, 1., 1.3, 5, .05); o = run('giant', g, cam((0, -7, .9), 30), 5, COOL); return o[..., :3], cool(4300), 2.7, o[..., 4:], 1.
     if name == 'supergiant': g = Giant(3600, .045, .85, .62, .016, 6.5, 2.4, .16, 1., 3.3, 21, .55); o = run('giant', g, cam((0, -7.4, 1.), 30), 5, COOL); return o[..., :3], cool(3600), 3.0, o[..., 4:], 1.5
-    if name == 'fast hot star': R, g = fast(.955); W_ = Wind(15500, .0010, .00012, .0, .7, 0, 9, .32, 2.3, .8, 0, .30, R, g, 12); o = run('wind', W_, cam((-1.6, -9.0, 1.6), 30), 6); W = light(15500); return o[..., :3] + W.max() * o[..., 3:4] * HAL * .8, W, 3.0, o[..., 5:6], .8
+    if name == 'fast hot star': R, g = fast(.955); W_ = Wind(15500, .0010, 0, .0, 0, 0, 9, .32, 2.3, .8, 0, .30, R, g, 12); o = run('wind', W_, cam((-1.6, -9.0, 1.6), 30), 6); W = light(15500); return o[..., :3] + W.max() * o[..., 3:4] * HAL * .8, W, 2.5, o[..., 5:6], .8
     if name == 'O star': R, g = fast(.5); W_ = Wind(36000, .035, .010, .02, .85, 2.6, 16, .32, 7.3, .8, 0, 0, R, g, 9); o = run('wind', W_, cam((-3, -13, 2.7), 30), 6); W = light(36000); return o[..., :3] + W.max() * (o[..., 3:4] * np.array([1., .12, .28]) * .5 + o[..., 4:5] * np.array([.25, .45, 1.]) * .6), W, 4.6, o[..., 5:6], 1.2
     if name == 'white dwarf': o = ball(cam((0, -7, .9), 30), 24000, 0, 0); return o[..., :3], light(24000), 3.0, o[..., 4:], 1.
 

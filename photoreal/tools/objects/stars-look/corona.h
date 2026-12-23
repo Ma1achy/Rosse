@@ -56,7 +56,7 @@ static Hot loop_state(const Star &S, V p) { TALLY(nL);
         // The smooth haze has no strands to break, so it takes the plain average.
         if (HAZE >= 1 && (mixd || spread > 14 * B.half * 2 / B.n)) { if (box_exact && B.half < .6f) return loop_exact(S, p); for (int m = 0; m < 10; m++) o[m] = q0[m]; }
         else for (int m = 0; m < 8; m++) for (int l = 0; l < 10; l++) o[l] += w[m] * q[m][l];
-        Hot H; H.live = true; H.l.foot = H.foot = unit(v3(o[0], o[1], o[2])); H.l.other = v3(o[3], o[4], o[5]); H.l.s = o[6]; H.l.L = o[7]; H.fb = o[8]; H.l.open = o[9] > .5f; H.l.apex = 0; return H;
+        Hot H; H.live = true; H.l.foot = H.foot = unit(v3(o[0], o[1], o[2])); H.l.other = v3(o[3], o[4], o[5]); H.l.s = o[6]; H.l.L = o[7]; H.fb = o[8]; H.l.open = o[9] > .5f; H.l.apex = o[9]; return H;
     }
     return loop_exact(S, p);
 }
@@ -72,14 +72,14 @@ static void hot_gas(const Star &S, const Hot &H, f32 h, f32 px, f32 along, f32 *
         f32 F = 1.25e7f * S.heat * powf(b / 300, .9f) * powf(.09f / max(L, .02f), .65f) * act; F *= ar; F += 2.2e5f * powf(S.heat, .5f) * (.6f + .8f * smooth(4, 40, b)) * expf(.5f * sv);
         f32 e = F / half, pr = powf(e * powf(half, .833f) / 9.8e4f, .857f), T = 1400 * cbrtf(pr * half) * expf(.42f * tv), ne = pr / (2 * 1.38e-16f * T); ne = min(ne, 6e10f);
         f32 Hp = 47.f * (T / 1e6f); f32 em = sq(ne / 1e9f) * expf(-2 * h * mm / Hp);
-        if (HAZE < 1) { em *= HAZE; em = em / (1 + em / 9.f); }
+        if (HAZE < 1) { em *= HAZE * (1 - smooth(.02f, .45f, H.l.apex));     /* apex holds the open share of the box cell: fade, so no speckle where closed meets open */ em = em / (1 + em / 9.f); }
         respond(T, em, o);
         f32 foot = expf(-sq((h * mm - 2.2f) / 1.6f)) * smooth(1.6e6f, 3e6f, T);                                                 // moss: the thin cool feet of hot loops, spongy
         if (foot > .01f) { f32 sp = smooth(-.5f, 1.1f, noise(f * (mm / 1.6f), S.seed + 79)); respond(7.5e5f, em * foot * 1.3f * sp, o); respond(1.2e6f, em * foot * .6f * sp, o); }
         // Rain: some strands cool all the way and drop beads along the line.
         f32 wet = smooth(.75f, 1.5f, tv + .3f) * smooth(.05f, .14f, L) * smooth(.75f, .4f, L) * ar; if (wet > 0 && HAZE >= 1) { f32 x = (H.l.s * mm + S.t * 260) / 3.2f; f32 bead = smooth(.4f, 1.6f, noise(v3(x, f.x / w * .7f, f.y / w * .7f + f.z / w * .7f), S.seed + 81)); o[B304] += 6 * wet * bead * act; o[BHA] += .9f * wet * bead; }
     } else {
-        f32 pl = fbm(f * (mm / 9.f), S.seed + 83, 3), ray = noise(f * (mm / 2.6f), S.seed + 84); f32 em = .014f * expf(1.1f * pl + .5f * ray) * expf(-2 * h * mm / 42.f); respond(8.5e5f, em, o);
+        f32 pl = fbm(f * (mm / 9.f), S.seed + 83, 3), ray = noise(f * (mm / 2.6f), S.seed + 84); f32 em = (HAZE < 1 ? .0011f * smooth(.4f, 1.f, H.l.apex) : .014f) * expf(1.1f * pl + .5f * ray) * expf(-2 * h * mm / 42.f); respond(8.5e5f, em, o);
         f32 fan = smooth(25, 260, b) * spot; f32 em2 = (HAZE < 1 ? 0.f : 1.f) * 26 * powf(S.heat, .25f) * fan * expf(1.5f * sv - .9f) * expf(-2 * h * mm / (34.f)); respond(7.2e5f * expf(.12f * tv), em2, o);          // cool fans at region edges
     }
 }

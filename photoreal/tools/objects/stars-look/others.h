@@ -27,7 +27,7 @@ static void giant_ray(const Giant &G, const f32 *tab, V o, V d, f32 jit, f32 pix
         int N = (int)(Q * 110); f32 b = -dot(o, d); V c = o + d * b; f32 h = max(len(c), .8f); f32 u0 = asinhf((from - b) / h), u1 = asinhf((to - b) / h);
         for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = len(p); if (r < 1.01f) continue; V n = p * (1 / r);
             f32 drift = G.t * .02f; V qn = n * 2.1f + noise3(n * 1.7f + v3(logf(r) * .8f, 0, 0), G.seed + 21) * .35f; f32 plume = smooth(-.3f, 1.7f, fbm(qn + n * (.35f * logf(r)), G.seed + 22, 4, .55f)); f32 arc = expf(.95f * fbm(v3(n.x * 3.2f, n.y * 3.2f, n.z * 3.2f) + n * (2.6f * logf(r) - drift) + noise3(p * .9f, G.seed + 23) * .3f, G.seed + 24, 5, .6f) - .4f);
-            f32 shell1 = expf(-sq((r - 1.10f - .05f * noise(n * 1.9f, G.seed + 26)) / .10f)), shell2 = expf(-sq((r - 1.34f - .10f * noise(n * 1.5f, G.seed + 27)) / .13f)); f32 mol = G.mol * (.75f * shell1 + .42f * shell2 * (.35f + 1.2f * plume) + .20f * expf(-(r - 1) / .22f)) * (.55f + .75f * arc); f32 gas = .07f * powf(r, -2.4f) * arc * (.15f + 2.2f * plume * plume) * smooth(G.env, .55f * G.env, r); f32 du = G.dust * smooth(G.rin, G.rin * 1.35f, r) * powf(r / G.rin, -2.f) * sq(arc) * (.08f + 1.8f * plume * plume) * smooth(G.env, .5f * G.env, r) / G.rin;
+            f32 shell1 = expf(-sq((r - 1.12f - .05f * noise(n * 1.9f, G.seed + 26)) / .10f)), shell2 = expf(-sq((r - 1.34f - .10f * noise(n * 1.5f, G.seed + 27)) / .13f)); f32 mol = G.mol * (.75f * shell1 + .42f * shell2 * (.35f + 1.2f * plume) + .20f * expf(-(r - 1) / .22f)) * (.55f + .75f * arc); f32 gas = .07f * powf(r, -2.4f) * arc * (.15f + 2.2f * plume * plume) * smooth(G.env, .55f * G.env, r); f32 du = G.dust * smooth(G.rin, G.rin * 1.35f, r) * powf(r / G.rin, -2.f) * sq(arc) * (.08f + 1.8f * plume * plume) * smooth(G.env, .5f * G.env, r) / G.rin;
             f32 W = dilute(max(r, 1.f)); f32 cs = -dot(n, d); f32 ph = .75f * (1 + cs * cs), hg = .55f + 1.1f * sq(sat(.5f - .5f * dot(n, d) * -1)); V ex = v3(.55f, 1.f, 1.45f) * (mol + du) + v3(1, 1, 1) * (.25f * gas); V em = Jc * (W * ph * .9f) * (gas + mol * .55f) + Jc * v3(.62f, .55f, .42f) * (W * hg * 1.6f * du);
             V dt = ex * ds; V sr = {em.x / max(ex.x, 1e-6f), em.y / max(ex.y, 1e-6f), em.z / max(ex.z, 1e-6f)}; add(I, tr, dt, sr); }
     };
@@ -51,7 +51,7 @@ static bool rhit(const Roche &R, V o, V d, f32 &t) {
 }
 // ---- hot winds ------------------------------------------------------------------------------------------------------------------
 struct Wind { f32 T, tau_e, line, uv, clump, spiral, rmax, spin, t, beta, wr, disc; Roche R; f32 dark; u32 seed; };
-static f32 wind_density(const Wind &W, V p, f32 r, f32 &shock) {   // rho r^2 v / const, with spiral arms from spots on the surface and clumps that ride out and stretch
+static f32 wind_density(const Wind &W, V p, f32 r, f32 &shock) { if (W.clump <= 0) { shock = 0; return 1 / (r * r * max(powf(max(1 - .99f / r, .01f), W.beta), .03f)); }   // rho r^2 v / const, with spiral arms from spots on the surface and clumps that ride out and stretch
     V n = p * (1 / r); f32 v = max(powf(max(1 - .99f / r, .01f), W.beta), .03f); f32 lr = logf(r); f32 tr = (r - 1) + 2.2f * logf(max(r, 1.f));                       // travel time from the surface in crossing times
     f32 adv = tr - W.t; V m = rotz(n, W.spin * (tr)); f32 lat = 1 - .75f * n.z * n.z;
     f32 az = atan2f(m.y, m.x) - W.spin * W.t; f32 cir = 0; if (W.spiral > 0) for (int i = 0; i < 4; i++) { f32 a = az - 6.283f * rnd(i, 3, 7, W.seed); a -= 6.283f * roundf(a / 6.283f); f32 w = .10f + .05f * tr; cir += expf(-sq(a / w)) * (.5f + rnd(i, 5, 7, W.seed)) * expf(-sq((asinf(clamp(n.z, -1, 1)) - (rnd(i, 9, 7, W.seed) - .5f) * .6f) / .50f)); }
@@ -136,7 +136,7 @@ static f32 ejecta(const Rope &R, V p) {
     f32 slow = noise(k * .9f, R.seed + 1), mid = noise(k * 2.1f + v3(0, 0, 4), R.seed + 2), fine = fbm(k * 4.6f, R.seed + 8, 3, .6f); f32 rf = 1.17f + .17f * slow + .022f * mid; (void)fine; f32 x = rho - rf;                     // the wind ahead is uneven, so the front is dented
     f32 layer = noise(v3(rho * 13 + .7f * mid, .8f * psi, s * 1.1f), R.seed + 9), layer2 = noise(v3(rho * 27 + .9f * mid, 1.7f * psi, s * 2.3f), R.seed + 10); f32 ahead = smooth(-.55f, .75f, c + .30f * slow);
     f32 front = (x < 0 ? expf(-sq(x / .085f)) : expf(-x / .085f)) * expf(.55f * layer + .35f * layer2 + .45f * mid + .5f * slow - .15f) * ahead; f32 wave = .10f * smooth(1.88f, 1.5f, rho) * (x > 0) * ahead * expf(.4f * slow); f32 cav = .030f * smooth(-.95f, -.2f, c) * smooth(1.1f, .8f, rho) * expf(.5f * layer);
-    return R.front * (front + wave + cav) * smooth(0, .30f, gap) * R.mass / (a * a);
+    return R.front * (front + wave + cav) * smooth(.05f, .75f, gap) * R.mass / (a * a);
 }
 // Radial field on the source surface, on a latitude-longitude map made once per time step: zero along the streamer belt.
 static std::vector<f32> beltmap;
