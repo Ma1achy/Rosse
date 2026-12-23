@@ -28,5 +28,5 @@ case " $want " in "  "|*" storm-night "*) ./draw.sh night-moon $(python3 -c "pri
 r storm-below .05 1.0 --lon 97.27 --lat 8.93 --alt 0.05 --fov 80 --pitch 24 --head 5 --el 38 --az 235 --q .7 --tower 26:440:10 --pages 400:1300:60,52:1900:14 --sun 40:450:56:17:12,380:420:36:18:60 --h 1000
 r rain .018 .9 --lon 97.13 --lat 9.0 --alt 0.15 --fov 34 --pitch 7 --head 87 --el 13 --az 229 --q .7 --tower 26:440:20 --pages 300:1100:60,34:2000:14 --sun 40:480:50:17:20,300:400:36:18:60 --h 1000
 r glory .03 .0 --lon -96 --lat -45 --alt 2.6 --fov 50 --pitch -38 --head 60 --el 38 --az 240 --pages 200:1300:20,30:2600:7 --sun 30:600:40:4:7,200:500:30:18:20 --h 1000
-r ground-mist .035 .2 --relief $W/R4.f32:-125:38:.36:1 --fog night=4,make=3.5,k=16,cell=2 --pages 700:900:200 --sun 60:400:30:14 --lon -125 --lat 38 --above .09 --fov 55 --pitch -5 --head 100 --el 6 --az 75 --h 1000
+r ground-mist .035 .5 --relief $W/R4.f32:-125:38:.36:1 --fog night=4,make=4.5,k=16,cell=2 --pages 700:900:200 --sun 60:400:30:14 --lon -125 --lat 38 --above .09 --fov 55 --pitch -7 --head 105 --el 9 --az 62 --h 1000
 r steam-fog .035 .4 $C --fog steam=20,u=3,v=-1,sea=0,night=.01 --lon 79.9 --lat 35.95 --alt .02 --fov 60 --pitch -1 --head 150 --el 7 --az 110 --h 1000

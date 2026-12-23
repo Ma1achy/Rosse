@@ -40,6 +40,8 @@ impl SunVol {
         }
         v.reads = count.into_inner(); v
     }
+    /// All levels, lowest first: for comparison with the compute shader.
+    pub fn raw(&self) -> &[f32] { &self.d }
     fn dir(&self, x: f64, y: f64) -> V { let (x, y) = (x / self.r, y / self.r); let t = (x * x + y * y).sqrt().max(1e-12); let k = t.sin() / t; unit(add(add(sc(self.c, t.cos()), self.e, x * k), self.n, y * k)) }
     fn uv(&self, p: V) -> Option<(f64, f64)> {
         let (x, y, z) = (dot(p, self.e), dot(p, self.n), dot(p, self.c)); if z <= 0.0 { return None }

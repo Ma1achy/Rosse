@@ -51,6 +51,8 @@ impl Page {
             self.span.push((0..m * m).map(|q| { let (x, y) = (q % m, q / m); let mut o = NO; for v in y.saturating_sub(1)..(y + 2).min(m) { for u in x.saturating_sub(1)..(x + 2).min(m) { join(&mut o, &a[v * m + u]); } } o }).collect());
             fine = a; m0 = m; }
     }
+    /// The numbers and the clear table: for comparison with the compute shader.
+    pub fn raw(&self) -> (&[f32], &Vec<Vec<[f32; 8]>>) { (&self.d, &self.span) }
     #[inline] pub fn at(&self, d: V) -> Option<(f64, f64)> {
         let (x, y, z) = (dot(d, self.e), dot(d, self.n), dot(d, self.c)); let s = (x * x + y * y).sqrt(); if z < -0.2 { return None } let k = if s < 1e-9 { 1.0 } else { s.atan2(z) / s } * self.r / self.texel; let h = self.size as f64 * 0.5; let (u, v) = (x * k + h - 0.5, y * k + h - 0.5);
         if u < 1.0 || v < 1.0 || u >= h * 2.0 - 2.0 || v >= h * 2.0 - 2.0 { None } else { Some((u, v)) }
