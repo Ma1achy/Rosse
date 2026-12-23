@@ -40,7 +40,7 @@ static inline f32 corner(int i, int j, int k, u32 s, f32 x, f32 y, f32 z) {
     return ((h & 1023) * (2 / 1023.f) - 1) * x + (((h >> 10) & 1023) * (2 / 1023.f) - 1) * y + (((h >> 20) & 1023) * (2 / 1023.f) - 1) * z;
 }
 #ifdef COUNT
-static long long nN, nC, nF, nL; 
+static long long nN, nC, nF, nL, nD, nW; 
 #define TALLY(x) x++
 #else
 #define TALLY(x)

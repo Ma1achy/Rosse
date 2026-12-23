@@ -2,6 +2,8 @@
 
 23 Dec 2026. Reference code: `photoreal/tools/objects/stars-close/`. Pictures: branch `cloud/stars-close-images`.
 
+**Newer pictures:** how these stars are drawn so that they glow, with a marched atmosphere, is in `stars-look.md`.
+
 **Labels.** READ: full text opened. ABSTRACT: search text attributed to the paper itself. SECONDHAND: another source quotes it. CODE: seen in a published package that cites the paper. DERIVED: our arithmetic or test. PRIOR: from memory. OURS: a choice or fit of our own. **arXiv and most journal sites were refused by this session's network, so nothing is READ.** Numbers marked PRIOR or SECONDHAND need one look at the paper before they are frozen into the shader.
 
 **Main result.** One generator takes mass, age, metallicity, spin and seed, and gives surface and corona in bands from ultraviolet to infrared, plus H-alpha, extreme ultraviolet, X-ray and millimetre pictures. Eleven kinds come from the same surface function; two more add a wind integral and one a dust integral. Every pattern is a closed function of time. A single procedural magnetic field, divergence-free in closed form, places the spots, bends the loops, stands up the prominences, shapes the streamers and winds the solar wind.

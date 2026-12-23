@@ -1,6 +1,7 @@
 // Stars whose look is their gas: giants, hot winds, Wolf-Rayet stars, dusty shells, feeding pairs, eclipse corona and ejections.
 #pragma once
 #include "corona.h"
+#include "spots.h"
 struct Bb { const f32 *t; };                                   // log linear-sRGB of a black body, 256 steps in log T from 500 K to 200,000 K
 static V bb(const f32 *t, f32 T) { f32 u = clamp((logf(max(501.f, T)) - 6.214608f) / 5.991465f * 255, 0, 254.99f); int i = (int)u; f32 f = u - i; const f32 *a = t + 3 * i; return {expf(mix(a[0], a[3], f)), expf(mix(a[1], a[4], f)), expf(mix(a[2], a[5], f))}; }
 static inline f32 dilute(f32 r) { return .5f * (1 - sqrtf(max(1 - 1 / (r * r), 0.f))); }
@@ -9,13 +10,15 @@ static inline void add(V &I, V &tr, V dtau, V src) { V e = {expf(-dtau.x), expf(
 // ---- giants: the whole outer star is a volume --------------------------------------------------------------------------------
 static inline V vv3(const f32 *a) { return {a[0], a[1], a[2]}; }
 static inline bool sphere_hit(V o, V d, f32 R, f32 &t0, f32 &t1) { f32 b = dot(o, d); V c = o - d * b; f32 h2 = R * R - dot(c, c); if (h2 <= 0) return false; f32 s = sqrtf(h2); t0 = -b - s; t1 = -b + s; return t1 > 0; }
-struct Giant { f32 T, H, cell, contrast, lump, env, rin, dust, life, t; u32 seed; };
-// Flux pattern: a few huge soft upwellings with smaller cells riding inside them; warped, so no outlines.
+struct Giant { f32 T, H, cell, contrast, lump, env, rin, dust, life, t; u32 seed; f32 mol; };
+// Flux pattern, after the published supergiant models: a few huge upwellings with broad soft dark lanes; smaller cells ride inside and fade
+// into the lanes; lanes hold thin darker threads where the falling gas gathers. No outlines: every edge is warped and wide.
 static f32 giant_flux(const Giant &G, V n, f32 foot) {
-    f32 k = 1 / G.cell; f32 u = G.t / G.life;
-    auto lay = [&](f32 f, u32 s, f32 lw) { V p = n * (k * f); V q = p + noise3(p * .8f + v3(0, 0, u * .6f), s) * .20f + noise3(p * 2.3f, s + 5) * .08f; Cell c = cells(q * .8f, s + 9, u * f * .5f); f32 e = max(c.e, 0.f); return (1 - expf(-sq(e / lw))) * (.55f + .75f * c.id) - .10f * sq(c.d) - .50f; };
-    f32 a = lay(1, G.seed, .42f), b = lay(2.7f, G.seed + 40, .34f), c = foot < .12f * G.cell ? lay(6.5f, G.seed + 80, .45f) : 0; f32 big = noise(n * (.55f * k) + v3(u * .2f, 0, 0), G.seed + 3) * .30f, tur = fbm(n * (3.2f * k), G.seed + 4, 4, .55f);
-    return 1.45f * a * (1 + .35f * b) + .38f * b + .13f * c + 1.3f * big + .13f * tur;
+    f32 k = 1 / G.cell; f32 u = G.t / G.life; V w0 = noise3(n * (k * .9f) + v3(0, 0, u * .4f), G.seed + 1) * .22f + noise3(n * (k * 2.6f), G.seed + 2) * .10f;
+    auto lay = [&](f32 f, u32 s, f32 wp, f32 &id) { V p = n * (k * f) + w0 * (.6f * f); V q = p + noise3(p * 1.7f, s) * wp; Cell c = cells(q * .8f, s + 9, u * f * .5f); id = c.id; return max(c.e, 0.f); };
+    f32 ia, ib, ic; f32 ea = lay(1, G.seed, .16f, ia), eb = lay(2.9f, G.seed + 40, .20f, ib); f32 ec = foot < .10f * G.cell ? lay(7.5f, G.seed + 80, .22f, ic) : (ic = .5f, .3f);
+    f32 A = 1 - expf(-sq(ea / .36f)), B = 1 - expf(-sq(eb / .36f)), D = 1 - expf(-sq(ec / .34f)); f32 thread = expf(-sq(ea / .050f)) ; f32 tur = fbm(n * (4.2f * k) + w0 * 3, G.seed + 4, 4, .58f), big = noise(n * (.5f * k) + v3(u * .2f, 0, 0), G.seed + 3);
+    f32 up = (.22f + .78f * A) * (.62f + .75f * ia); f32 v = up * (.62f + .38f * B * (.55f + .9f * ib)) * (.86f + .20f * D * (.5f + ic)) - .05f * thread; return 1.7f * (v - .46f) + .30f * big + .10f * tur * (.4f + A);
 }
 static void giant_ray(const Giant &G, const f32 *tab, V o, V d, f32 jit, f32 pix, f32 *q) {
     V I = {0, 0, 0}, tr = {1, 1, 1}; f32 a0, a1; if (!sphere_hit(o, d, G.env, a0, a1)) { q[4] = 1; return; } a0 = max(a0, 0.f);
@@ -24,15 +27,15 @@ static void giant_ray(const Giant &G, const f32 *tab, V o, V d, f32 jit, f32 pix
         int N = (int)(Q * 110); f32 b = -dot(o, d); V c = o + d * b; f32 h = max(len(c), .8f); f32 u0 = asinhf((from - b) / h), u1 = asinhf((to - b) / h);
         for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = len(p); if (r < 1.01f) continue; V n = p * (1 / r);
             f32 drift = G.t * .02f; V qn = n * 2.1f + noise3(n * 1.7f + v3(logf(r) * .8f, 0, 0), G.seed + 21) * .35f; f32 plume = smooth(-.3f, 1.7f, fbm(qn + n * (.35f * logf(r)), G.seed + 22, 4, .55f)); f32 arc = expf(.95f * fbm(v3(n.x * 3.2f, n.y * 3.2f, n.z * 3.2f) + n * (2.6f * logf(r) - drift) + noise3(p * .9f, G.seed + 23) * .3f, G.seed + 24, 5, .6f) - .4f);
-            f32 mol = .55f * expf(-(r - 1) / .16f) * (.4f + 1.3f * plume); f32 gas = .17f * powf(r, -2.4f) * arc * (.15f + 2.2f * plume * plume) * smooth(G.env, .55f * G.env, r); f32 du = G.dust * smooth(G.rin, G.rin * 1.35f, r) * powf(r / G.rin, -2.f) * sq(arc) * (.08f + 1.8f * plume * plume) * smooth(G.env, .5f * G.env, r) / G.rin;
+            f32 shell1 = expf(-sq((r - 1.12f - .05f * noise(n * 1.9f, G.seed + 26)) / .10f)), shell2 = expf(-sq((r - 1.34f - .10f * noise(n * 1.5f, G.seed + 27)) / .13f)); f32 mol = G.mol * (.75f * shell1 + .42f * shell2 * (.35f + 1.2f * plume) + .20f * expf(-(r - 1) / .22f)) * (.55f + .75f * arc); f32 gas = .07f * powf(r, -2.4f) * arc * (.15f + 2.2f * plume * plume) * smooth(G.env, .55f * G.env, r); f32 du = G.dust * smooth(G.rin, G.rin * 1.35f, r) * powf(r / G.rin, -2.f) * sq(arc) * (.08f + 1.8f * plume * plume) * smooth(G.env, .5f * G.env, r) / G.rin;
             f32 W = dilute(max(r, 1.f)); f32 cs = -dot(n, d); f32 ph = .75f * (1 + cs * cs), hg = .55f + 1.1f * sq(sat(.5f - .5f * dot(n, d) * -1)); V ex = v3(.55f, 1.f, 1.45f) * (mol + du) + v3(1, 1, 1) * (.25f * gas); V em = Jc * (W * ph * .9f) * (gas + mol * .55f) + Jc * v3(.62f, .55f, .42f) * (W * hg * 1.6f * du);
             V dt = ex * ds; V sr = {em.x / max(ex.x, 1e-6f), em.y / max(ex.y, 1e-6f), em.z / max(ex.z, 1e-6f)}; add(I, tr, dt, sr); }
     };
     veil(a0, stop); f32 hit = 0;
     if (in) {
         f32 t = s0; for (int i = 0; i < 260 && t < s1; i++) { V p = o + d * t; f32 r = len(p); V n = p * (1 / r); if (r < 1 - 3 * G.lump - 6 * G.H) { hit = 1; break; }
-            f32 fl = giant_flux(G, n, t * pix); f32 R = 1 + G.lump * (.9f * noise(n * (.75f / G.cell) + v3(0, G.t / G.life * .3f, 0), G.seed + 5) + .45f * clamp(fl, -1, 1.2f)); f32 x = (r - R) / G.H; f32 ds = G.H * clamp(.45f + .32f * max(x, 0.f), .3f, 3.f); ds *= (i == 0) ? jit + .05f : 1; ds /= .3f + .7f * Q; if (x > 9) { t += ds; continue; }
-            f32 tau = expf(-x); f32 dt = min(tau / G.H * ds, 6.f); f32 F = max(1 + G.contrast * fl, .10f); f32 T = G.T * powf(F * .75f * (min(tau, 4.f) + .60f), .25f); V sr = bb(tab, T); f32 low = smooth(3150, 2500, T); sr = sr * v3(1 - .15f * low, 1 - .35f * low, 1 - .55f * low);
+            f32 R0 = 1 + G.lump * .9f * noise(n * (.75f / G.cell) + v3(0, G.t / G.life * .3f, 0), G.seed + 5); f32 clear = (r - R0 - .54f * G.lump) / G.H; if (clear > 5.5f) { t += max(.3f * (clear - 5.f), .3f) * G.H * (i == 0 ? jit + .05f : 1); continue; }      /* still transparent: no pattern needed */ f32 fl = giant_flux(G, p, t * pix); f32 R = R0 + G.lump * .45f * clamp(fl, -1, 1.2f); f32 x = (r - R) / G.H; f32 ds = G.H * clamp(.45f + .32f * max(x, 0.f), .3f, 3.f); ds *= (i == 0) ? jit + .05f : 1; ds /= .3f + .7f * Q; if (x > 9) { t += ds; continue; }
+            f32 g = clamp(-dot(n, d) * ds / G.H, -4.f, 4.f); f32 tau = expf(-x) * (fabsf(g) > .02f ? (expf(g) - 1) / g : 1 + .5f * g); f32 dt = min(tau / G.H * ds, 6.f);      /* mean depth over the step, closed form */ f32 F = max(1 + G.contrast * fl, .10f); f32 T = G.T * powf(F * .75f * (min(tau, 4.f) + .60f), .25f); V sr = bb(tab, T); f32 low = smooth(3150, 2500, T); sr = sr * v3(1 - .15f * low, 1 - .35f * low, 1 - .55f * low);
             add(I, tr, v3(dt, dt, dt), sr); hit = 1 - tr.y; if (tr.y < .004f) break; t += ds; }
         if (tr.y > .004f && s1 < a1 && hit < .5f) veil(s1, a1);
     }
@@ -48,7 +51,7 @@ static bool rhit(const Roche &R, V o, V d, f32 &t) {
 }
 // ---- hot winds ------------------------------------------------------------------------------------------------------------------
 struct Wind { f32 T, tau_e, line, uv, clump, spiral, rmax, spin, t, beta, wr, disc; Roche R; f32 dark; u32 seed; };
-static f32 wind_density(const Wind &W, V p, f32 r, f32 &shock) {   // rho r^2 v / const, with spiral arms from spots on the surface and clumps that ride out and stretch
+static f32 wind_density(const Wind &W, V p, f32 r, f32 &shock) { if (W.clump <= 0) { shock = 0; return 1 / (r * r * max(powf(max(1 - .99f / r, .01f), W.beta), .03f)); }   // rho r^2 v / const, with spiral arms from spots on the surface and clumps that ride out and stretch
     V n = p * (1 / r); f32 v = max(powf(max(1 - .99f / r, .01f), W.beta), .03f); f32 lr = logf(r); f32 tr = (r - 1) + 2.2f * logf(max(r, 1.f));                       // travel time from the surface in crossing times
     f32 adv = tr - W.t; V m = rotz(n, W.spin * (tr)); f32 lat = 1 - .75f * n.z * n.z;
     f32 az = atan2f(m.y, m.x) - W.spin * W.t; f32 cir = 0; if (W.spiral > 0) for (int i = 0; i < 4; i++) { f32 a = az - 6.283f * rnd(i, 3, 7, W.seed); a -= 6.283f * roundf(a / 6.283f); f32 w = .10f + .05f * tr; cir += expf(-sq(a / w)) * (.5f + rnd(i, 5, 7, W.seed)) * expf(-sq((asinf(clamp(n.z, -1, 1)) - (rnd(i, 9, 7, W.seed) - .5f) * .6f) / .50f)); }
@@ -59,7 +62,8 @@ static void wind_ray(const Wind &W, const f32 *tab, V o, V d, f32 jit, f32 *q) {
     f32 ts = 1e9; V I = {0, 0, 0}; V st = {0, 0, 0}; bool on = false;
     if (W.R.o2 > 0) on = rhit(W.R, o, d, ts); else { f32 a, b; on = sphere_hit(o, d, 1, a, b) && a > 0; ts = a; }
     V Jc = bb(tab, W.T);
-    if (on) { V p = o + d * ts, n; f32 T = W.T; if (W.R.o2 > 0) { V g = rgrad(W.R, p); f32 gm = len(g); n = g * (-1 / gm); T *= powf(gm / W.dark, .25f); } else n = unit(p); f32 mu = sat(-dot(n, d)); T *= 1 + .006f * fbm(unit(p) * 5, W.seed + 71, 4, .6f); st = bb(tab, T) * ((1 - .35f * (1 - mu)) / .883f); }
+    if (on) { V p = o + d * ts, n; f32 T = W.T; if (W.R.o2 > 0) { V g = rgrad(W.R, p); f32 gm = len(g); n = g * (-1 / gm); T *= powf(gm / W.dark, .25f - .333f * (1 - 1.02f / W.R.lim));      /* the exponent falls with flattening (Espinosa Lara and Rieutord 2011, from memory) */
+        } else n = unit(p); f32 mu = sat(-dot(n, d)); T *= 1 + .006f * fbm(unit(p) * 5, W.seed + 71, 4, .6f); st = bb(tab, T) * ((1 - .35f * (1 - mu)) / .883f); }
     f32 a0, a1; if (sphere_hit(o, d, W.rmax, a0, a1)) { a0 = max(a0, 0.f); f32 e = on ? ts : a1; f32 b = -dot(o, d); f32 h = max(len(o + d * b), .35f); f32 u0 = asinhf((a0 - b) / h), u1 = asinhf((e - b) / h); int N = (int)(Q * 170); f32 tr = 1; f32 ha = 0, uv = 0;
         for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = len(p), sh; if (W.R.o2 > 0) { f32 z2 = sq(p.z / r), rq = W.R.lim / 1.02f; r *= sqrtf((1 - z2) / (rq * rq) + z2 * W.R.lev * W.R.lev); } r = max(r, 1.004f); f32 rho = wind_density(W, p, r, sh); f32 edge = smooth(W.rmax, .45f * W.rmax, r); rho *= edge;
             f32 dt = rho * W.tau_e * ds; f32 Wd = dilute(r); f32 cs = dot(p, d) / r; f32 ph = .75f * (1 + cs * cs);
@@ -83,10 +87,10 @@ static void shell_ray(const Shell &G, const f32 *tab, V o, V d, f32 jit, f32 *q)
     f32 s0, s1, a0, a1; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; V I = {0, 0, 0}, tr = {1, 1, 1}; if (!sphere_hit(o, d, G.rout, a0, a1)) return; a0 = max(a0, 0.f); f32 e = on ? s0 : a1, b = -dot(o, d), h = max(len(o + d * b), .5f * G.rin); f32 u0 = asinhf((a0 - b) / h), u1 = asinhf((e - b) / h); V Js = bb(tab, G.T); const V k = v3(.72f, 1.f, 1.42f); int N = (int)(Q * 150);
     for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = len(p); if (r < G.rin * .9f) continue; f32 dn = shell_density(G, p, r) * G.tau * smooth(G.rout, .55f * G.rout, r); V n = p * (1 / r);
         f32 sh = 0; for (int j = 0; j < 3; j++) { f32 x = G.rin * powf(r / G.rin, (j + .5f) / 3.f); sh += shell_density(G, n * x, x, 2) * x * logf(max(r / G.rin, 1.f)) / 3.f; } sh *= G.tau; f32 cs = dot(n, d), g = .45f; f32 hg = (1 - g * g) / powf(1 + g * g - 2 * g * cs, 1.5f); V lit = Js * v3(expf(-k.x * sh), expf(-k.y * sh), expf(-k.z * sh)) * (dilute(max(r, 1.f)) * hg * .62f); f32 td = max(G.T * powf(.5f / r, .4f), 501.f); V th = bb(tab, td) * .4f; add(I, tr, k * (dn * ds), lit + th); }
-    if (on) { V n = unit(o + d * s0); f32 mu = sat(-dot(n, d)); Giant g = {G.T, .01f, .5f, .5f, 0, 1, 1, 0, 1, 0, G.seed + 50}; f32 fl = giant_flux(g, n, .01f); I += tr * bb(tab, G.T * powf(max(1 + .4f * fl, .2f), .25f)) * (.35f + .65f * mu); } q[0] = I.x; q[1] = I.y; q[2] = I.z; q[3] = on ? 0 : tr.y;
+    if (on) { V n = unit(o + d * s0); f32 mu = sat(-dot(n, d)); Giant g = {G.T, .01f, .5f, .5f, 0, 1, 1, 0, 1, 0, G.seed + 50, 0}; f32 fl = giant_flux(g, n, .01f); I += tr * bb(tab, G.T * powf(max(1 + .4f * fl, .2f), .25f)) * (.35f + .65f * mu); } q[0] = I.x; q[1] = I.y; q[2] = I.z; q[3] = on ? 0 : tr.y;
 }
 // ---- a feeding pair ---------------------------------------------------------------------------------------------------------------
-struct Pair2 { Roche R; f32 T1, g1, T2, r2, rd, Hd, taud, mdot, t, alb; int ns; const f32 *path; u32 seed; };     // donor at the origin, gainer at (1,0,0); path: x y s speed
+struct Pair2 { Roche R; f32 T1, g1, T2, r2, rd, Hd, taud, mdot, t, alb; int ns; const f32 *path; u32 seed; const SpotMap *spots; };     // donor at the origin, gainer at (1,0,0); path: x y s speed
 static f32 path_near(const Pair2 &P, V p, f32 &s, f32 &side) { f32 best = 1e9; s = 0; side = 0; f32 pre = 0; for (int i = 0; i + 1 < P.ns; i++) { const f32 *a = P.path + 4 * i, *b = a + 4; f32 ex = b[0] - a[0], ey = b[1] - a[1], l2 = ex * ex + ey * ey, u = clamp(((p.x - a[0]) * ex + (p.y - a[1]) * ey) / l2, 0.f, 1.f); f32 dx = p.x - a[0] - u * ex, dy = p.y - a[1] - u * ey, d2 = dx * dx + dy * dy; if (d2 < best) { best = d2; s = mix(a[2], b[2], u); side = (dx * -ey + dy * ex) / sqrtf(l2); } } (void)pre; return sqrtf(best); }
 // Noise carried by the disc's own shear, no winding up: two hashed lifetimes cross-faded.
 static f32 disc_noise(const Pair2 &P, V x, f32 r, f32 f, int oct) { f32 w = 5.2f * powf(r / .15f, -1.5f); f32 o = 0; for (int m = 0; m < 2; m++) { f32 life = 1.1f, u = P.t / life + .5f * m, k = floorf(u); u -= k; f32 wt = sinf(PI * u); if (wt < .01f) continue; V y = rotz(x, -w * (u + .30f) * life); o += wt * fbm(v3(y.x, y.y, y.z * 1.6f) * f, P.seed + 200 + (u32)((int)k * 31 + m), oct, .60f); } return o; }
@@ -110,7 +114,7 @@ static void pair_gas(const Pair2 &P, V p, f32 &den, f32 &T, f32 &haze, f32 &lift
 static void pair_ray(const Pair2 &P, const f32 *tab, V o, V d, f32 jit, f32 pix, f32 *q) {
     f32 t1 = 1e9, a, b; bool h1 = rhit(P.R, o, d, t1); V c2 = v3(1, 0, 0); f32 t2 = 1e9; bool h2 = sphere_hit(o - c2, d, P.r2, a, b) && a > 0; if (h2) t2 = a; f32 e = min(t1, t2); V st = {0, 0, 0}; V Lh = bb(tab, P.T2); f32 ha = 0;
     if (h1 && t1 < t2) { V p = o + d * t1; V g = rgrad(P.R, p); f32 gm = len(g); V n = g * (-1 / gm); f32 mu = sat(-dot(n, d)); V u = unit(p); f32 tb = 0; Cell c = cells(u * 26 + noise3(u * 14, P.seed + 1) * .3f, P.seed + 2, P.t * .3f); f32 gr = (1 - expf(-sq(max(c.e, 0.f) / .62f))) * (.55f + .8f * c.id) - .50f + .22f * noise(u * 41, P.seed + 4); tb = fbm(u * 7, P.seed + 3, 4, .6f);
-        f32 F = powf(gm / P.g1, .32f) * (1 + .34f * gr + .10f * tb); f32 sf = fbm(u * 2.6f + v3(3.1f, 0, 0), P.seed + 5, 5, .6f) + .5f * smooth(.5f, .95f, u.z); f32 pen = smooth(1.55f, 1.85f, sf + .08f * gr), um = smooth(1.95f, 2.3f, sf); F *= 1 - .45f * pen - .28f * um; V l = c2 - p; f32 dl = len(l); l = l * (1 / dl); f32 ci = dot(n, l);
+        f32 F = powf(gm / P.g1, .32f) * (1 + .20f * gr + .07f * tb); if (P.spots) { Spot sp = spot_at(*P.spots, u, t1 * pix / max(len(p), .1f)); F *= sp.T4 * (1 + .05f * sp.plage); } V l = c2 - p; f32 dl = len(l); l = l * (1 / dl); f32 ci = dot(n, l);
         f32 shade = 1 - .85f * expf(-sq((p.z) / (.040f + .02f * noise(v3(p.y * 30, p.z * 30, P.t), P.seed + 7)))); f32 irr = P.alb * sq(sq(P.T2 / P.T1)) * sq(P.r2 / dl) * smooth(-.06f, .5f, ci) * max(ci + .06f, 0.f) * shade * (1 + .35f * tb + .30f * gr); f32 T = P.T1 * powf(max(F + irr, .05f), .25f); st = bb(tab, T) * (.30f + .70f * mu); ha = .10f * (1 + 6 * irr) * (1 + .5f * tb) * (1 + 2.5f * powf(1 - mu, 4)); }
     else if (h2) { V n = (o + d * t2 - c2) * (1 / P.r2); f32 mu = sat(-dot(n, d)); f32 bl = expf(-sq(n.z / .16f)); st = bb(tab, P.T2 * (1 + .16f * bl)) * ((.62f + .38f * mu) / .87f); }
     V I = {0, 0, 0}, tr = {1, 1, 1}; f32 hz = 0; f32 a0, a1; if (sphere_hit(o - v3(.55f, 0, 0), d, 2.4f, a0, a1)) { a0 = max(a0, 0.f); a1 = min(a1, e); f32 t = a0; int g = 0;
@@ -121,16 +125,19 @@ static void pair_ray(const Pair2 &P, const f32 *tab, V o, V d, f32 jit, f32 pix,
 }
 // ---- electron-scattered corona, streamers, and a mass ejection as a twisted rope --------------------------------------------------------
 struct Rope { int n; const f32 *p; f32 twist, mass, front, core; u32 seed; f32 dir[3]; };      // path rows: x y z s radius nx ny nz (normal points away from the star's side of the loop)
-static bool rope_at(const Rope &R, V p, f32 &rho, f32 &psi, f32 &s, f32 &a) {
-    f32 best = 1e9; int bi = -1; f32 bu = 0; for (int i = 0; i + 1 < R.n; i++) { const f32 *A = R.p + 8 * i, *B = A + 8; V u = vv3(A), w = vv3(B) - u; f32 t = clamp(dot(p - u, w) / dot(w, w), 0.f, 1.f); V c = u + w * t; f32 rad = mix(A[4], B[4], t); f32 x = len(p - c) / rad; if (x < best) { best = x; bi = i; bu = t; } }
-    if (best > 1.9f) return false; const f32 *A = R.p + 8 * bi, *B = A + 8; V c = mix(vv3(A), vv3(B), bu), n = unit(mix(vv3(A + 5), vv3(B + 5), bu)), ax = unit(vv3(B) - vv3(A)); n = unit(n - ax * dot(n, ax)); V m = cross(ax, n), x = p - c; a = mix(A[4], B[4], bu); s = mix(A[3], B[3], bu); rho = best; psi = atan2f(dot(x, m), dot(x, n)); return true;
+static bool rope_at(const Rope &R, V p, f32 &rho, f32 &psi, f32 &s, f32 &a, f32 &gap) {   // gap: how much farther the other leg is, so nothing jumps where the nearest leg changes
+    f32 best = 1e9; int bi = -1; f32 bu = 0; for (int i = 0; i < R.n; i += 5) best = min(best, len(p - vv3(R.p + 8 * i)) / R.p[8 * i + 4]); if (best > 6) return false; best = 1e9;      // far from every fifth node: outside
+    for (int i = 0; i + 1 < R.n; i++) { const f32 *A = R.p + 8 * i, *B = A + 8; V u = vv3(A), w = vv3(B) - u; f32 t = clamp(dot(p - u, w) / dot(w, w), 0.f, 1.f); V c = u + w * t; f32 rad = mix(A[4], B[4], t); f32 x = len(p - c) / rad; if (x < best) { best = x; bi = i; bu = t; } }
+    if (best > 1.9f) return false; f32 sec = 9; for (int i = 0; i < R.n; i++) if (abs(i - bi) > R.n / 5) sec = min(sec, len(p - vv3(R.p + 8 * i)) / R.p[8 * i + 4]); gap = sec - best; const f32 *A = R.p + 8 * bi, *B = A + 8; V c = mix(vv3(A), vv3(B), bu), n = unit(mix(vv3(A + 5), vv3(B + 5), bu)), ax = unit(vv3(B) - vv3(A)); n = unit(n - ax * dot(n, ax)); V m = cross(ax, n), x = p - c; a = mix(A[4], B[4], bu); s = mix(A[3], B[3], bu); rho = best; psi = atan2f(dot(x, m), dot(x, n)); return true;
 }
+// What the march carries of an ejection: the swept-up front (a stack of thin folded layers, uneven, open at the back), its faint outer wave, and
+// the nearly empty cavity. The core and all threads of the rope are curves (threads.py: rope_threads).
 static f32 ejecta(const Rope &R, V p) {
-    f32 rho, psi, s, a; if (!rope_at(R, p, rho, psi, s, a)) return 0; f32 c = rho * cosf(psi), q = rho * sinf(psi); f32 lump = fbm(unit(p) * 6, R.seed + 1, 4, .6f), rip = fbm(unit(p) * 21, R.seed + 2, 4, .6f);
-    f32 rf = 1.10f + .10f * lump; f32 front = expf(-sq((rho - rf) / .10f)) * smooth(-.9f, .5f, c) * expf(.9f * lump + .45f * rip) + .30f * smooth(1.75f, 1.05f, rho) * (rho > rf) * smooth(-.5f, .8f, c) * expf(.8f * rip);      // swept-up corona: sharp inside, soft outside
-    f32 tw = psi + R.twist * s; V hq = v3(cosf(tw) * rho * 4.2f, sinf(tw) * rho * 4.2f, s * 1.3f); f32 thr = expf(1.5f * noise(hq * v3(2.6f, 2.6f, .8f), R.seed + 3) + .9f * noise(hq * v3(6, 6, 1.6f), R.seed + 4) - 1.3f); f32 cav = .10f * thr * smooth(1.05f, .75f, rho);
-    f32 cx = c + .50f, cy = q; f32 cr = sqrtf(cx * cx + cy * cy); f32 ct = atan2f(cy, cx) + 2.6f * R.twist * s; V cq = v3(cosf(ct) * cr * 5, sinf(ct) * cr * 5, s * 1.7f) + noise3(p * (1.3f / a), R.seed + 5) * .55f; f32 fil = expf(1.9f * noise(cq * v3(1, 1, .7f), R.seed + 6) + .7f * noise(cq * v3(2.1f, 2.1f, .8f), R.seed + 7) - 1.5f); f32 core = R.core * expf(-sq(cr / (.30f + .10f * lump))) * fil;
-    return (R.front * front + cav + core) * R.mass / (a * a);
+    f32 rho, psi, s, a, gap; if (!rope_at(R, p, rho, psi, s, a, gap)) return 0; f32 c = cosf(psi), q = sinf(psi); V k = v3(1.3f * c, 1.3f * q, s * .9f);
+    f32 slow = noise(k * .9f, R.seed + 1), mid = noise(k * 2.1f + v3(0, 0, 4), R.seed + 2), fine = fbm(k * 4.6f, R.seed + 8, 3, .6f); f32 rf = 1.17f + .17f * slow + .022f * mid; (void)fine; f32 x = rho - rf;                     // the wind ahead is uneven, so the front is dented
+    f32 layer = noise(v3(rho * 13 + .7f * mid, .8f * psi, s * 1.1f), R.seed + 9), layer2 = noise(v3(rho * 27 + .9f * mid, 1.7f * psi, s * 2.3f), R.seed + 10); f32 ahead = smooth(-.55f, .75f, c + .30f * slow);
+    f32 front = (x < 0 ? expf(-sq(x / .085f)) : expf(-x / .085f)) * expf(.55f * layer + .35f * layer2 + .45f * mid + .5f * slow - .15f) * ahead; f32 wave = .10f * smooth(1.88f, 1.5f, rho) * (x > 0) * ahead * expf(.4f * slow); f32 cav = .030f * smooth(-.95f, -.2f, c) * smooth(1.1f, .8f, rho) * expf(.5f * layer);
+    return R.front * (front + wave + cav) * smooth(.05f, .75f, gap) * R.mass / (a * a);
 }
 // Radial field on the source surface, on a latitude-longitude map made once per time step: zero along the streamer belt.
 static std::vector<f32> beltmap;
@@ -139,11 +146,28 @@ static void bake_belt(const Star &S) { beltmap.assign(128 * 256, 0);
     for (int i = 0; i < 128; i++) for (int j = 0; j < 256; j++) { f32 la = (i / 127.f - .5f) * PI, lo = j / 256.f * 2 * PI; V n = v3(cosf(la) * cosf(lo), cosf(la) * sinf(lo), sinf(la)); beltmap[i * 256 + j] = dot(Bfield(S, n * (S.rss * .98f)), n); } }
 static f32 belt_at(V, V n) { f32 u = (atan2f(n.y, n.x) / (2 * PI) + 1) * 256, v = clamp((asinf(clamp(n.z, -1, 1)) / PI + .5f) * 127, 0, 126.99f); int j = (int)u, i = (int)v; f32 a = u - j, b = v - i; auto g = [&](int y, int x) { return beltmap[y * 256 + (x & 255)]; }; return mix(mix(g(i, j), g(i, j + 1), a), mix(g(i + 1, j), g(i + 1, j + 1), a), b); }
 static void corona_ray(const Star &S, V o, V d, f32 jit, f32 rmax, f32 rms, int nr, const Rope *R, f32 *q) {
-    f32 s0, s1, a0, a1; if (!sphere_hit(o, d, rmax, a0, a1)) return; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; q[1] = on; a0 = max(a0, 0.f); f32 e = on ? s0 : a1, b = -dot(o, d), h = max(len(o + d * b), .6f); f32 u0 = asinhf((a0 - b) / h), u1 = asinhf((e - b) / h); int N = (int)(Q * 150); f32 I = 0, Ic = 0;
+    f32 s0, s1, a0, a1; if (!sphere_hit(o, d, rmax, a0, a1)) return; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; q[1] = on; a0 = max(a0, 0.f); f32 e = on ? s0 : a1, b = -dot(o, d), h = max(len(o + d * b), .6f); f32 u0 = asinhf((a0 - b) / h), u1 = asinhf((e - b) / h); int N = (int)(Q * (nr ? 280 : 150)); f32 I = 0, Ic = 0;
     for (int i = 0; i < N; i++) { f32 u = mix(u0, u1, (i + jit) / N), t = b + h * sinhf(u), ds = h * coshf(u) * (u1 - u0) / N; V p = o + d * t; f32 r = max(len(p), 1.001f); V n = p * (1 / r), at = r > S.rss * .985f ? n * (S.rss * .985f) : p; Hot H = loop_state(S, at);
         f32 ne = 2.99e8f * powf(r, -16) + 1.55e8f * powf(r, -6) + .036e8f * powf(r, -1.5f); V bn = n * (S.rss * .98f); f32 br = belt_at(bn, n) / rms; f32 belt = expf(-sq(br / (.10f + .26f * smooth(2.6f, 1.2f, r)))); V f = H.foot;
         f32 fine = .55f * noise(f * 42, S.seed + 601) + .55f * noise(f * 19, S.seed + 602) + .6f * noise(f * 7.5f, S.seed + 603) + .35f * noise(f * 95, S.seed + 604); V nb = n + noise3(n * 3, S.seed + 605) * .03f; f32 sheet = .6f * noise(nb * 26, S.seed + 606) + .6f * noise(nb * 60, S.seed + 607);
         f32 w = .22f * expf(.85f * fine) + 2.4f * belt * expf(.7f * sheet) * smooth(1.2f, 2.5f, r); if (!H.l.open) w += (.45f + 1.3f * smooth(.4f, 1.6f, H.l.L)) * smooth(4.4f, 1.5f, H.l.L) * expf(.8f * fine);      // both sides meet at the outermost closed line
         f32 cs = dot(n, d), bm = sqrtf(max(1 - 1 / (r * r), 0.f)); f32 k = 6.652e-25f * dilute(r) * ((1 - bm) + bm * .75f * (1 + cs * cs)) * ds * S.mm * 1e8f; I += ne * w * k; if (nr) { f32 c = 0; for (int j = 0; j < nr; j++) c += ejecta(R[j], p); Ic += c * k; } }
     q[0] = I; q[2] = Ic;
+}
+
+// ---- a plain star with spots, landing patches and a dusty disc ---------------------------------------------------------------------------
+static void ball_ray(const Ball &B, const f32 *tab, V o, V d, f32 jit, f32 pix, f32 *q) {
+    f32 s0, s1; bool on = sphere_hit(o, d, 1, s0, s1) && s0 > 0; V I = {0, 0, 0}, tr = {1, 1, 1}; V Js = bb(tab, B.T);
+    auto disc = [&]() { // a thin flared sheet: thermal glow of the hot inner rim, scattered starlight, clumps sheared by the turning
+        if (B.rin <= 0 || fabsf(d.z) < 1e-4f) return; const int K = 5; for (int k = 0; k < K; k++) { f32 lay = (k + jit) / K * 2 - 1; if (d.z > 0) lay = lay; else lay = -lay; f32 t = -o.z / d.z; V a = o + d * t; f32 R = sqrtf(a.x * a.x + a.y * a.y); if (R > B.rout * 1.2f || R < B.rin * .6f) continue; f32 H = .035f * R * powf(R / B.rin, .2f); t = (lay * 1.6f * H - o.z) / d.z; if (t < 0 || (on && t > s0)) continue; a = o + d * t; R = sqrtf(a.x * a.x + a.y * a.y); f32 az = atan2f(a.y, a.x);
+            f32 wind = az + 2.2f * logf(R / B.rin); V p = v3(cosf(wind) * 2.4f, sinf(wind) * 2.4f, 3.4f * logf(R)); f32 n = fbm(p * 1.8f, B.seed + 61, 5, .62f), n2 = fbm(v3(a.x, a.y, lay) * .55f, B.seed + 62, 4, .55f); f32 in = smooth(.94f, 1.05f, R / B.rin * (1 + .035f * n2)), out = smooth(B.rout, B.rout * .45f, R); f32 dn = in * out * expf(.55f * n + .30f * n2 - .2f) * powf(R / B.rin, -.7f) * expf(-sq(lay * 1.2f)); f32 tau = B.taudisc * dn / max(fabsf(d.z), .12f) / K;
+            f32 rim = expf(-sq((R / B.rin - 1.0f) / .10f)); f32 Td = B.tdust * powf(B.rin / R, .55f) * (1 + .05f * n); V th = bb(tab, max(Td, 501.f)); f32 cs = (a.x * d.x + a.y * d.y) / R; f32 ph = .7f + .6f * sq(sat(.5f + .5f * cs)); V sc = Js * v3(1.f, .92f, .82f) * (.25f / (R * R) * (.10f + .55f * rim) * ph * 1.4f * (1 + .35f * n)); add(I, tr, v3(tau * .8f, tau, tau * 1.25f), th * .8f + sc); } };
+    f32 td = fabsf(d.z) > 1e-4f ? -o.z / d.z : -1; bool front = td > 0 && (!on || td < s0); if (front || !on) disc();
+    if (on) { V n = unit(o + d * s0); f32 mu = sat(-dot(n, d)), foot = s0 * pix; f32 F = 1, T = B.T; 
+        if (B.cell > 0) { V p = n * (1 / B.cell); f32 see = expf(-sq(foot / (.6f * B.cell))); f32 v = 0; if (see > .02f) { V w = noise3(p * .55f, B.seed + 1) * .25f + noise3(p * 2.1f, B.seed + 2) * .09f; Cell c = cells((p + w) * .8f, B.seed + 4, B.t / B.life * .5f); f32 up = 1 - expf(-sq(max(c.e, 0.f) / .30f)); v = (up * (.70f + .6f * c.id + .15f * noise(p * 2.7f, B.seed + 6)) - .47f) / .36f * see; } F += B.rms * (v + .35f * fbm(p * .16f, B.seed + 7, 3)); }
+        Spot sp = {1, 0, 0, 0, 0}; if (B.spots) { sp = spot_at(*B.spots, n, foot); F = mix(F, 1.f, sp.pen) * sp.T4 * (1 + .10f * sp.plage * (1.1f - mu)); } T *= powf(max(F, .02f), .25f);
+        f32 ld = .58f * clamp(5800 / B.T, .35f, 1.5f); V c = bb(tab, T); V k = v3(ld * .8f, ld, ld * 1.2f); c = c * (v3(1, 1, 1) - k * (1 - mu));
+        for (int i = 0; i < B.nhot; i++) { const f32 *h = B.hot + 8 * i; V a = vv3(h); V df = n - a; f32 z = df.z * h[5]; f32 r2 = (sq(df.x) + sq(df.y) + z * z) / sq(h[3]); if (r2 > 9) continue; f32 tx = expf(.5f * fbm(n * 22, B.seed + 81, 4, .6f)); f32 g = expf(-r2) * tx; c += bb(tab, h[4]) * (g * h[6]); }
+        I += tr * c; tr = v3(0, 0, 0); }
+    q[0] = I.x; q[1] = I.y; q[2] = I.z; q[3] = on ? 1 : 0; q[4] = tr.y;
 }
