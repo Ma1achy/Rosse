@@ -14,7 +14,7 @@ pub fn face(pl: &Plan, q: V, d: f32) -> f32 {
     d = melt(d, bar(p, V(0.255, 0.0, 0.0235 * m), V(0.17, 0.0, 0.036), 0.006), 0.016);      // bridge of the nose
     let e = V(pl.eye.0, pl.eye.1 / pl.b.skull, pl.eye.2); let (o, l, u) = eye_axes(pl); d = melt(d, (p - e).len() - (pl.eye_r + 0.0026), 0.010);
     d = melt(d, bar(p, e + u * 0.0150 - l * 0.014 + o * 0.0035, e + u * 0.0150 + l * 0.010 + o * 0.0035, 0.0056), 0.010); // brow
-    let r = (p - e - o * pl.eye_r * 1.05) - V::all(0.0); let (a, b, c) = (r.dot(l), r.dot(u), r.dot(o)); let slit = egg(V(a, b + 0.0018 + 9.0 * a * a, c), V::all(0.0), V(0.0192, 0.0134 * (1.0 - 0.10 * pl.b.front), 0.0200) * (er / 0.0182)); d = carve(d, slit, 0.0022);
+    let r = (p - e - o * pl.eye_r * 1.05) - V::all(0.0); let (a, b, c) = (r.dot(l), r.dot(u), r.dot(o)); let slit = egg(V(a, b + 0.0018 + 9.0 * a * a, c), V::all(0.0), V(0.0186, 0.0116 * (1.0 - 0.10 * pl.b.front), 0.0200) * (er / 0.0182)); d = carve(d, slit, 0.0022);
     d = carve(d, bar(p, e + l * 0.0165 + o * 0.0125, e + l * 0.0275 + o * 0.0070 - u * 0.0045, 0.0014), 0.0045); // tear corner
     { let a = pl.ear_root; d = melt(d, bar(p, a - V(0.004, 0.012, 0.010), a + V(-0.006, 0.010, 0.010), 0.0135), 0.016); } // gristle at the foot of the ear
     if pl.b.paw > 0.0 { return dog_nose(p, d, m); }
