@@ -177,7 +177,7 @@ export class Patch {
     };
     switch (w.kind) {
       case 'earth': {
-        const land = landOf(w), g = ground(land, d, texel, MG), sand = m[F.sand]!; let talus = 0; h = g.h;
+        const land = landOf(w), g = ground(land, d, texel, MG), sand = m[F.sand]!; let talus = 0; const buried = smooth(0.02, 0.3, sand); h = g.h;
         if (sand > 0.03 && h > 0 && texel < 200) { const { water, ice } = g, low = ground(land, d, 420, MG2); if (low.h > 0) { const k = smooth(0.03, 0.3, sand) * (1 - sat(water)) * (1 - smooth(2, 25, ice)); h = mix(h, low.h, k); for (let q = 0; q < 3; q++) g.g[q] = mix(g.g[q]!, low.g[q]!, k); g.broad = mix(g.broad, low.broad, k); g.A = mix(g.A, 0, k); } }      // a sand sea buries the valleys beneath it
         const inp = land.inputs(d), slope = len(g.g);
         if (h > 0) {
@@ -186,7 +186,7 @@ export class Patch {
           // beds: hard ones stand out of steep ground
           const col = column(s), y = h - fold(p, inp.along, inp.strain, s), b = col.beds[bedAt(col, y)]!, soft = 1 - inp.crystal, on = shown(30, texel) * smooth(0.45, 0.8, slope) * smooth(0.12, 0.4, g.broad) * soft * (1 - icy); if (on > 0) h += on * 9 * (b.hard - 0.6) * smooth(0, 3, Math.min(b.top - ((y % 3072) + 3072) % 3072, ((y % 3072) + 3072) % 3072 - b.top + b.thick));
           const vol = this.cones.length ? coneShare(this.cones, p) : 0; c[C.tint] = b.tint + 2 * vol * smooth(0.1, 0.3, vol); c[C.crystal] = Math.max(inp.crystal, smooth(0.1, 0.3, vol));
-          h += fbm(p, 22, 0.06 + 1.9 * smooth(0.35, 1.0, slope) * smooth(0.05, 0.3, g.broad) * sharp, 0.8, texel, s + 130, 0.01);
+          h += fbm(p, 22, 0.06 * (1 - 0.97 * buried) + 1.9 * smooth(0.35, 1.0, slope) * smooth(0.05, 0.3, g.broad) * sharp, 0.8, texel, s + 130, 0.01);
           { const rocky = smooth(0.3, 0.7, g.broad) * smooth(0.2, 0.5, slope) * sharp * (1 - 0.7 * wet) * (0.35 + 0.65 * Math.max(inp.crystal, 0.6 * inp.arid)); if (rocky > 0.02) h += rocky * ridges(p, 210, 15, 0.82, texel, s + 170, 3); }      // buttresses and chutes of bare rock
           downwind(d, w.R, windEast(d[2], 1) >= 0 ? 1 : -1);
           if (sand > 0) { const on = smooth(0.03, 0.35, sand); sandSea(wind.x, wind.y, 1150, smooth(0.5, 0.9, noise(p[0] / 1.3e5, p[1] / 1.3e5, p[2] / 1.3e5, s + 147)), texel, s + 140); h += on * SAND.h; lost.v += on * SAND.lost; c[C.fresh] = 0; c[C.tint] = b.tint; g.fresh = 0; c[C.damp] = 0; }
@@ -196,7 +196,7 @@ export class Patch {
           c[C.c] = wet; c[C.ice] = icy; c[C.fresh] = g.fresh; c[C.damp] = g.A > 0 ? smooth(6.5, 15, 0.35 * g.A + 0.65 * g.Aw - Math.log2(g.dx) - Math.log2(Math.max(slope, 0.03))) : 0.35;      // topographic wetness: water gathered per width over slope
         } else { h += fbm(p, 9000, 40, 0.8, Math.max(texel, 50), s + 100, 100) * smooth(0, -200, h); lost.v = 0; }
         stone = (0.16 * smooth(0.25, 0.7, slope) + 0.02 + 0.3 * sat(c[C.fresh]!) + talus * (0.35 + 0.65 * smooth(0.72, 0.6, slope))) * (1 - sat(3 * sand)) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!));
-        if (h > 0 && texel < 0.6) h += (1 - sand) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!)) * (0.045 * noise(p[0] / 0.42, p[1] / 0.42, p[2] / 0.42, s + 861) * shown(0.42, texel) + 0.02 * noise(p[0] / 0.13, p[1] / 0.13, p[2] / 0.13, s + 862) * shown(0.13, texel) + 0.09 * noise(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, s + 863));      // tussocks and clods
+        if (h > 0 && texel < 0.6) h += (1 - buried) * (1 - sat(c[C.c]!)) * (1 - sat(c[C.ice]!)) * (0.045 * noise(p[0] / 0.42, p[1] / 0.42, p[2] / 0.42, s + 861) * shown(0.42, texel) + 0.02 * noise(p[0] / 0.13, p[1] / 0.13, p[2] / 0.13, s + 862) * shown(0.13, texel) + 0.09 * noise(p[0] / 2.6, p[1] / 2.6, p[2] / 2.6, s + 863));      // tussocks and clods
         c[C.a] = m[F.T]!; c[C.b] = m[F.rain]!; c[C.d] = smooth(0.02, 0.3, sand); break;
       }
       case 'mars': {
