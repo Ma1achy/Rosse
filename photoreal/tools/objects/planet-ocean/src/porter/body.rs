@@ -39,6 +39,8 @@ impl Porter {
     /// Half width of a chamber at share u of its length, over its radius.
     fn wide(&self, u: f32) -> f32 { (PI * u.clamp(0.0, 1.0).powf(self.shift)).sin().max(0.0).powf(self.blunt) }
 }
+/// A share 0..1 that belongs to number `k` of a thing with this address: the address is stirred again, for flipping its low bits would leave the share as it was.
+pub fn pick(id: u32, k: u32) -> f32 { frac(hash(id as i32, k as i32, 17, 0x4546)) }
 /// Rows crowd toward both ends, where a chamber closes.
 fn cap(u: f32) -> f32 { mix(u, 0.5 - 0.5 * (PI * u).cos(), 0.85) }
 fn r_(q: &mut Rand, a: f32, b: f32) -> f32 { r(q, a, b) }
