@@ -28,7 +28,7 @@ def main(name, out, W, a=0, b=None):
         lead = moving(c, t)
         if q.get('ride'): y = np.radians(lead[0]['yaw']); go = q['ride'] * t / 1e3 * np.array([np.sin(y), np.cos(y)]); cam[0] += go[0]; cam[1] += go[1]; lead[0]['x'] += go[0]; lead[0]['y'] += go[1]                # the eye flies beside the lead animal; all else goes by
         A = K.node('herd.ts', json.dumps(dict(t=t, herds=c['herds']))) + lead; h = D.Herd(s, A, cam); amp = np.array(c.get('amp', ())); amp = tuple(amp * (.35 + 2.2 * bolt(5, u, len(amp)))) if q.get('storm') else tuple(amp)
-        X = s.light(s.look(W, H, cam, h, spp=2, more=3, q=1.2, seed=i, flash=amp))
+        X = s.light(s.look(W, H, cam, h, spp=1, more=3, q=1.2, seed=i, flash=amp))
         if not os.path.exists(ex): from light import LUM; Y = np.maximum(X @ LUM, 0); np.save(ex, c.get('level', .22) / np.percentile(Y[Y > .02 * np.percentile(Y, 99)], c.get('pct', 50)))
         K.save(f, V.develop(q['scene'], X, float(np.load(ex)))); print(name, i, f'{time.time() - t0:.1f} s', flush=True)
     if all(os.path.exists(f'{out}/{i:04d}.png') for i in range(n)): subprocess.run(f'ffmpeg -y -loglevel error -framerate {FPS} -i {out}/%04d.png -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart {out}.mp4'.split(), check=True)
