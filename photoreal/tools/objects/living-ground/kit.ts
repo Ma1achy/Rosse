@@ -1,5 +1,5 @@
 // Meshes, placements and the scene file read by draw/. z is up; metres.
-import { closeSync, openSync, writeSync } from 'node:fs';
+import { closeSync, fstatSync, openSync, writeSync } from 'node:fs';
 import { type V3, Rand, basis, cross, dot, mad, scale, sub, unit } from '../planet-surfaces/core.ts';
 export { type V3, Rand, basis, cross, dot, mad, scale, sub, unit };
 export { add, len, mix, sat, smooth, clamp, hash4, noise } from '../planet-surfaces/core.ts';
@@ -9,7 +9,7 @@ export const TAU = 2 * Math.PI, GOLD = 2.399963;
 class Nums { a = new Float32Array(256); n = 0; push3(x: number, y: number, z: number): void { if (this.n + 3 > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; } this.a[this.n++] = x; this.a[this.n++] = y; this.a[this.n++] = z; } get(): Float32Array { return this.a.subarray(0, this.n); } }
 /** Triangles with smooth normals, leaf or bark coordinates, colour factors (1 = as the material) and an openness 0..1 to the sky. */
 export class Mesh {
-  p = new Nums(); q = new Nums(); t = new Nums(); c = new Nums(); o = new Nums(); f = new Nums(); m: number[] = []; nv = 0;
+  p = new Nums(); q = new Nums(); t = new Nums(); c = new Nums(); o = new Nums(); f = new Nums(); m: number[] = []; nv = 0; /** Of a moving skin: place of each point at rest, and 16 bytes on what the skin is like there (life-core/body.ts). */ rest?: Float32Array; aux?: Uint8Array;
   vert(p: V3, n: V3, u: number, v: number, col: V3 = [1, 1, 1], open = 1): number { this.p.push3(p[0], p[1], p[2]); this.q.push3(n[0], n[1], n[2]); this.t.push3(u, v, open); this.c.push3(col[0], col[1], col[2]); return this.nv++; }
   tri(a: number, b: number, c: number, mat: number): void { this.f.push3(a, b, c); this.m.push(mat); }
   get nt(): number { return this.m.length; }
@@ -40,10 +40,12 @@ export interface Lamp { p: V3; r: number; i: V3 }
 /** A body of fog, or falling water: see draw/src/more.rs. kind 0 puff, 1 fall, 2 layer. */
 export interface Fog { kind: number; c: V3; r: V3; dens: number; size: number; seed: number; q?: number[] }
 export interface Skin { w: number; h: number; d: Uint8Array }
-export interface Part { mesh?: number; vol?: number; m: Affine; tint?: V3 }
+/** Hair: strands of four points, width at the root, and two square-root coded colours. */
+export interface Rods { n: number; p: Float32Array; w: Float32Array; c: Uint8Array; mat: number }
+export interface Part { mesh?: number; vol?: number; rods?: number; m: Affine; tint?: V3 }
 export interface Volume { n: [number, number, number]; lo: V3; hi: V3; dens: Float32Array; col: Uint8Array; leaf: number; wood: number }
 export class Scene {
-  tex: Skin[] = []; mat: Material[] = []; mesh: Mesh[] = []; vol: Volume[] = []; obj: Part[][] = []; private ins = new Float64Array(18 * 1024); ni = 0; private mats = new Map<string, number>(); /** Only imagined worlds fill these. Empty, the file is what it always was. */ lamps: Lamp[] = []; fog: Fog[] = []; lampCell = 3;
+  tex: Skin[] = []; mat: Material[] = []; mesh: Mesh[] = []; vol: Volume[] = []; rods: Rods[] = []; obj: Part[][] = []; private ins = new Float64Array(18 * 1024); ni = 0; private mats = new Map<string, number>(); /** Only imagined worlds fill these. Empty, the file is what it always was. */ lamps: Lamp[] = []; fog: Fog[] = []; lampCell = 3;
   material(name: string, m: () => Material): number { let i = this.mats.get(name); if (i === undefined) { const v = m(); i = this.mat.length; this.mat.push(v); this.mats.set(name, i); } return i; }
   skin(s: Skin): number { this.tex.push(s); return this.tex.length - 1; }
   add(m: Mesh): number { this.mesh.push(m); return this.mesh.length - 1; }
@@ -58,9 +60,10 @@ export class Scene {
     U(this.mat.length); for (const m of this.mat) F([m.kind, ...m.refl, ...(m.tran ?? [0, 0, 0]), m.rough ?? 0.6, m.f0 ?? 0.04, m.vein ?? 0, m.nv ?? 8, m.tex ?? 0, m.bump ?? 0, m.moss ?? 0, m.spot ?? 0, m.lichen ?? 0]);
     U(this.mesh.length); for (const m of this.mesh) { U(m.nv, m.nt); F(m.p.get()); F(m.q.get()); const uv = new Float32Array(2 * m.nv), c = new Uint8Array(4 * m.nv); for (let i = 0; i < m.nv; i++) { uv[2 * i] = m.t.a[3 * i]!; uv[2 * i + 1] = m.t.a[3 * i + 1]!; for (let k = 0; k < 3; k++) c[4 * i + k] = Math.min(255, Math.max(0, m.c.a[3 * i + k]! * 128)); c[4 * i + 3] = m.t.a[3 * i + 2]! * 128; } F(uv); B(c); writeAll(fd, new Uint8Array(Uint32Array.from(m.f.get()).buffer)); writeAll(fd, new Uint8Array(Uint32Array.from(m.m).buffer)); }
     U(this.vol.length); for (const v of this.vol) { U(...v.n, v.leaf, v.wood); F(v.lo); F(v.hi); F(v.dens); B(v.col); }
-    U(this.obj.length); for (const o of this.obj) { U(o.length); const b = new Float32Array(16 * o.length), u = new Uint32Array(b.buffer); o.forEach((p, i) => { u[16 * i] = p.vol !== undefined ? (p.vol | 0x80000000) >>> 0 : p.mesh!; b.set(p.m, 16 * i + 1); b.set(p.tint ?? [1, 1, 1], 16 * i + 13); }); writeAll(fd, new Uint8Array(b.buffer)); }
+    U(this.obj.length); for (const o of this.obj) { U(o.length); const b = new Float32Array(16 * o.length), u = new Uint32Array(b.buffer); o.forEach((p, i) => { u[16 * i] = p.vol !== undefined ? (p.vol | 0x80000000) >>> 0 : p.rods !== undefined ? (p.rods | 0x40000000) >>> 0 : p.mesh!; b.set(p.m, 16 * i + 1); b.set(p.tint ?? [1, 1, 1], 16 * i + 13); }); writeAll(fd, new Uint8Array(b.buffer)); }
     U(this.ni); const b = new Float32Array(this.ins.subarray(0, 18 * this.ni)), u = new Uint32Array(b.buffer); for (let i = 0; i < this.ni; i++) u[18 * i] = this.ins[18 * i]!; writeAll(fd, new Uint8Array(b.buffer));
     if (this.lamps.length || this.fog.length || this.mat.some(m => m.emit)) { writeSync(fd, 'MOR1'); F([this.mat.length]); F(this.mat.flatMap(m => [...(m.emit ?? [0, 0, 0]), m.held ? 1 : 0])); F([this.lamps.length]); F(this.lamps.flatMap(l => [...l.p, l.r, ...l.i])); F([this.fog.length]); F(this.fog.flatMap(f => [f.kind, ...f.c, ...f.r, f.dens, f.size, f.seed, ...[0, 1, 2, 3, 4, 5].map(i => f.q?.[i] ?? 0)])); F([this.lampCell]); }
+    if (this.rods.length || this.mesh.some(m => m.rest)) { const at = fstatSync(fd).size / 4, l = this.mesh.map((m, i) => [m, i] as const).filter(([m]) => m.rest); U(l.length); for (const [m, i] of l) { U(i, m.nv); F(m.rest!); writeAll(fd, m.aux!); } U(this.rods.length); for (const r of this.rods) { U(r.n, r.mat); F(r.p); F(r.w); writeAll(fd, r.c); } U(at); writeSync(fd, 'RST1'); } // moving skins and hair, found from the end of the file
     closeSync(fd);
   }
 }
