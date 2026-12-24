@@ -1,28 +1,28 @@
 # name | scene | render keys | develop keys : six places of four views, then the making and the leaving
 wheel-1-whole|wheel|ex=1420 ey=820 ez=-1330 wx=-.7 wy=-.8 wz=.55 ly=120 turn=2.2|ev=1.3
 wheel-2-dock|wheel|ex=190 ey=-390 ez=-150 ly=-265 lx=0 lz=0 wx=-.5 wy=-.25 wz=.8|ev=1.2
-wheel-3-day|valley|ev=18 eu=20 eh=9 dv=-.12 share=.8 lean=.25 dh=.16|ev=3.1
+wheel-3-day|valley|ev=18 eu=20 eh=9 dv=-.12 share=.8 lean=.25 dh=.16|ev=3.5
 wheel-4-night|valley|ev=30 eu=47 eh=9 dv=-.55 dh=.03 night=1 cap=0.015 haze=.5 corner=1|ev=11.3
 pair-1-whole|pair|ex=-7500 ey=9800 ez=5200 lx=2200 ly=700 wx=1 wy=-1.1 wz=-.7 t=.9 turn=2.2|ev=1.6
 pair-2-dock|pair|ex=-190 ey=6330 ez=250 lx=30 ly=6030 lz=0 wx=.9 wy=-.9 wz=-.6 t=.9|ev=1.2
-pair-3-day|drumland|eh=22 much=.16 eu=1500 ev=-300 du=-1 dv=-.1 open=30 haze=.4 dh=.16 tu=1290 tv=-330|ev=2.6
+pair-3-day|drumland|eh=22 much=.16 eu=1500 ev=-300 du=-1 dv=-.1 open=26 haze=.4 dh=.16 tu=1290 tv=-330|ev=2.6
 pair-4-night|drumland|night=1 cap=0.015 eh=20 eu=-1500 ev=-300 dh=.10 tu=-1290 tv=-330 corner=1|ev=11.0
 bag-1-whole|bag|ex=2150 ey=500 ez=2500 ly=170 wx=-.6 wy=-.35 wz=-1 far=9e6|ev=2.0
-bag-2-dock|bag|ex=330 ey=-1390 ez=330 lx=30 ly=-1125 lz=60 wx=-.8 wy=.2 wz=-.9 far=8e6|ev=1.7
-bag-3-day|bagland|sill=0 eh=44 dh=.05 lean=.5 haze=3|ev=3.4
-bag-4-night|bagland|night=1 cap=0.015 eh=40 dh=-.02 su=-5.7 sh=1.75 px=8.6|ev=11.4
-raft-1-whole|raft|er=1300 ez=30 ea=235 lz=-165 sunaz=140 sunup=8|ev=.8
+bag-2-dock|bag|ex=420 ey=-1560 ez=330 lx=20 ly=-1080 lz=30 wx=-.75 wy=.25 wz=-.9 far=8e6|ev=1.7
+bag-3-day|bagland|sill=0 eh=44 dh=.05 lean=.5 haze=3|ev=3.7
+bag-4-night|bagland|night=1 cap=0.015 eh=40 dh=-.02 su=-5.7 sh=1.9 px=7.4|ev=11.6
+raft-1-whole|raft|er=1250 ez=170 ea=235 lz=-175 sunaz=150 sunup=20|ev=.8
 raft-2-dock|raft|er=275 ez=-446 ea=196 lx=-120 ly=-60 lz=-440 sunaz=110 sunup=9|ev=1.3
 raft-3-day|raft|er=300 ez=-196 ea=150 sunaz=60 sunup=20 lz=-225|ev=1.7
 raft-4-night|raft|er=300 ez=-195 ea=199 night=1 cap=0.015 lz=-222 corner=1|ev=11.3
 vault-1-whole|vault|sunup=17 sunaz=215 eh=75 ey=-190 ex=-190 wx=.8 wy=.95 wz=.10|ev=2
 vault-2-dock|vault|ex=-327 ey=74 eh=2.0 lx=-300 ly=91 lz=6 sunaz=255 sunup=17 wx=.55 wy=.80 wz=.2|ev=1.8
-vault-3-day|cave|eu=330 ev=70 eh=26 dv=-.18 dh=.05|ev=4.6
-vault-4-night|cave|night=1 cap=0.015 eu=430 ev=106 eh=12 dv=-.5 dh=.05 corner=1|ev=11.8
+vault-3-day|cave|eu=330 ev=70 eh=26 dv=-.18 dh=.17|ev=4.6
+vault-4-night|cave|night=1 cap=0.015 eu=430 ev=106 eh=12 dv=-.5 dh=.05 corner=1|ev=12.4
 cycler-1-whole|cycler|wx=-.5 wy=-.5 wz=-1 far=1.1e7 ex=105 ey=110 ez=170|ev=1.4
 cycler-2-dock|cycler|ex=34 ey=58 ez=32 lx=2 ly=27 lz=0 wx=-.8 wy=-.6 wz=-.8 far=9e6|ev=1.3
-cycler-3-day|longhall|eu=-7 ev=2.6 dv=-.3 sy=-.55|ev=3.6
-cycler-4-night|longhall|night=1 cap=0.015 sun=0 eu=2 eh=1.3|ev=11.4
+cycler-3-day|longhall|eu=-7 ev=2.6 dv=-.3 sx=.75 sy=-.28|ev=3.4
+cycler-4-night|longhall|night=1 cap=0.015 sun=0 eu=2 eh=1.3|ev=12.1
 yard|yard2|wx=-.1 wy=-.9 wz=-.6 far=8.5e6 turn=1.9|ev=1.3
 left-1-whole|cycler|left=300 wx=-.4 wy=-.4 wz=-1 far=8e6 sx=.4 sz=1 ex=90 ey=80 ez=150|ev=1.4
-left-2-hall|longhall|left=300 eu=0 sy=-.55|ev=3.0
+left-2-hall|longhall|left=300 eu=-7 ev=2.6 dv=-.3 sx=.75 sy=-.28|ev=2.9
