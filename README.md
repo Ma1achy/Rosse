@@ -10,9 +10,11 @@ Living planets in the engine: sea, clouds, air, rivers and belts from one record
 | 02 | OLD left, NEW right |
 | 03 | One view in five sets of wavelengths. 220 K and 291 K are the 2nd and 98th hundredth of the pixels at 10.8 um |
 | 04 | Descent over one place |
-| 05, 06 | The sea by day and at dusk. 06 is an early form, drawn small |
+| 05, 06 | The sea by day and at dusk, 06 drawn small |
 | 07 | A range. Clouds off |
 | 08 | A giant with rings |
 | 09 | Thick air. Too clear and too dark: see the faults in the document |
+| 10 | The dry world |
+| engine-giant, engine-orbit, engine-coast | The whole engine, 448 x 280, enlarged. The dim small ball beside the planet is the camera's own lens ghost |
 
 White dots in clouds are rays not yet averaged: most pictures hold two or three passes over the cloud.
