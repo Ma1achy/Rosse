@@ -1,13 +1,25 @@
 # Settlements
 
-People on the land: ways, fields, plots and the plans of settlements, grown by history on our own land. Node 22.18 or later, no packages. Work in progress.
+People on the land: ways, fields, plots and the plans of settlements, grown by history on our own solved land. Design, sources, checks, costs and faults: `photoreal/docs/objects/settlements.md`. Pictures: branch `cloud/settlements-images`.
 
-| File | Holds |
-|---|---|
-| `people.ts`, `records/` | **the record of a people**, version 1: read by settlements, buildings, other peoples and builders in space. `records/index.json` lists what there is and what each is a good base for |
-| `plot.ts` | **the interface to buildings**, version 1: `PlotFile` with plots and works (bridges, locks, tunnels, quays), and `Built`, what a builder says back |
-| `example.ts`, `example-plots.json` | four plots and a bridge written by hand, to build against before the first settlement is grown |
+Node 22.18 or later, no packages; Rust for the drawing tool of `../living-ground`; Python with NumPy and Pillow for the film step; ffmpeg for clips; Playwright only to turn plans into pictures.
 
-Changing either interface: add fields, never change what a field means; raise the version if you must. If your people need something the record cannot say, add an optional field and list it at the top of your document.
+```
+(cd ../living-ground/draw && cargo build --release); (cd ../planet-climate && cargo build --release && ./make.sh terra 256)
+cd ../planet-climate                                              # the solved land these regions lie on, 2 to 4 minutes each
+node site.ts out/terra 256 -19.4745 40.437 out/terra/bay.site
+node site.ts out/terra 256 -27.19 28.04 out/terra/dryvale.site
+node site.ts out/terra 256 -52.0 -8.3 out/terra/wethills.site
+cd ../settlements; export KEEP=/some/scratch/folder               # grown regions and trees are kept there; may be thrown away
+node five.ts five.svg && node shot.cjs five.svg five.png          # one region at five dates
+node why.ts bay                                                   # why each place stands where it does
+node plots.ts out.json bay 0 1300                                 # plots and works for a builder: land, place, year
+node shoot.ts OUT lane,canal size=800x500 spp=5                   # any view of views.ts
+node clip.ts OUT years 1000 2020 12 && python3 clip.py OUT years 5
+node clip.ts OUT dive 264 && python3 clip.py OUT dive 1
+node --test tests/*.test.ts                                       # tests of grown regions are skipped without the solved land
+```
 
-`node example.ts` writes the example, `node --test tests/*.test.ts` runs the tests.
+**Two interfaces others build on**, both version 1: `people.ts` with `records/` (the record of a people; `records/index.json` lists them) and `plot.ts` (plots and works; `example-plots.json` was written by hand). Add optional fields, never change what a field means, and raise the version if you must. `builder.ts` turns our plot into the plot of `../buildings`.
+
+What each file holds is in the document, section 2.

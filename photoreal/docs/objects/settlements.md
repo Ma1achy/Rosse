@@ -93,7 +93,26 @@ Also used, all SEARCH: Parish and Müller 2001 (global aims, local limits); Webe
 | tallest, storeys | 3 | 3 | 4 | 94 |
 | plots over 20 storeys | 0 | 0 | 0 | 3 372 |
 
-@@COST@@
+## 6. Cost, as counts
+
+At 3024x1890, one ray a pixel, COUNTED by the reference tracer (`tally 2`): a piece counts when it has a pixel to its name, and gets at most one triangle for each eight pixels it covers. These say what a frame shows, not what a graphics card was seen to do; nothing here was timed on one.
+
+| View | Pieces | Triangles needed | Far crowns and hedge cells | Cell reads, all | Cell reads a covered pixel |
+|---|---|---|---|---|---|
+| `lane` | 39 260 | 578 000 | 715 | 88 M | 20 |
+| `canal` | 39 751 | 516 000 | 921 | 32 M | 8 |
+| `steps` | 71 892 | 605 000 | 3 698 | 166 M | 33 |
+| `air1300` | 18 | 556 000 | 39 499 | 62 M | 12 |
+| `air1900` | 47 | 552 000 | 30 750 | 64 M | 12 |
+| `rail` | 20 | 325 000 | 12 255 | 62 M | 15 |
+| `city` | 107 | 364 000 | 29 710 | 7.5 M | 2 |
+
+- **Dearest item:** reads in far crowns, hedges above all. At 12 to 33 a pixel before any light is asked for, this is over what eight milliseconds can hold; far hedges need one cell for a stretch, not one a bush.
+- **Second:** what a scene holds, not what it shows. The reference keeps 4 to 7 million ground triangles and, in the city, 3.2 million of plain houses (125 each) where 364 000 would do.
+- **Making a region (processor, one thread, 23 km):** two runs of least-first search over 590 000 cells for each place, some 100 line searches, 4 334 pieces and 7 650 closes, 120 586 plots tested along their whole edge every 4 m. Time grows with places times cells. Here 27 to 60 s, which must run in the background, once.
+- **A picture's cover and heights:** one lookup in fields, ways, streets and plots for each ground vertex, 2 to 3.5 million a scene.
+- Three settings: reference as here; default with blocks past 170 m and shared hedge cells; cheap with ground tones only past 1 km. **Only the reference is built.**
+
 
 ## 7. What works, what does not
 
