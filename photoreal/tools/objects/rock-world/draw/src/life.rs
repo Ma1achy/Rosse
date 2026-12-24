@@ -96,8 +96,8 @@ pub fn chimney(seed: u64, cell: f32) -> Mesh {
         let c = V(0.16 * noise(V(0.0, 0.0, p.2 * 2.1) + o), 0.16 * noise(V(5.0, 0.0, p.2 * 2.1) + o), 0.0) * p.2.max(0.0);
         let q = p - c;
         let rho = (q.0 * q.0 + q.1 * q.1).sqrt();
-        let foot = 0.10 + 0.24 * (-p.2.max(0.0) * 5.0).exp() + 0.06 * (1.0 - p.2);
-        let ring = 0.007 * ((p.2 + 0.03 * noise(p * 3.0 + o)) * 55.0).sin() + 0.02 * noise(V(q.0 * 2.0, q.1 * 2.0, p.2 * 11.0) + o); let lump = ring + 0.055 * noise(p * 5.0 + o) + 0.035 * noise(p * V(13.0, 13.0, 8.0) + o) + 0.018 * noise(p * 31.0 + o);
+        let flute = 0.016 * (q.1.atan2(q.0) * 5.0 + 4.0 * noise(V(0.0, 1.0, p.2 * 1.6) + o)).sin(); let foot = 0.055 + flute + 0.26 * (-p.2.max(0.0) * 4.0).exp() + 0.10 * (1.0 - p.2);
+        let ring = 0.007 * ((p.2 + 0.03 * noise(p * 3.0 + o)) * 55.0).sin() + 0.02 * noise(V(q.0 * 2.0, q.1 * 2.0, p.2 * 11.0) + o); let lump = ring + 0.030 * noise(p * 5.0 + o) + 0.026 * noise(p * V(13.0, 13.0, 8.0) + o) + 0.018 * noise(p * 31.0 + o);
         (rho - foot - lump).max(p.2 - 0.97 - 0.05 * noise(p * 9.0)).max(-(rho - 0.045 + 0.02 * noise(p * 8.0)).max(0.55 - p.2)) * 0.8
     }, V(-0.6, -0.6, -0.05), V(0.6, 0.6, 1.1), cell, 1.6)
 }
