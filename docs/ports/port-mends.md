@@ -54,7 +54,7 @@ Up to twelve bands in one picture, each with a colour and a strength. Data: `obs
 
 Three palettes follow published lists: JWST NIRCam wide bands of the Cosmic Cliffs, JWST NIRCam narrow bands of the Carina jets (the colour keys printed on the NASA and STScI compass images), and the five bands of PHANGS-HST. Oxygen III and sulphur II filters are not registered, so the well known Hubble palette is missing.
 
-Colours mix as light does, and a source as bright in every band is white. The palette becomes the mix of bands per channel that a few surveys already had, so nothing in the shaders changed. Unset, the mix is the survey's own.
+Colours mix as light does, and the balance shows sunlike starlight (5900 K) white, as published composites are balanced; without that every galaxy of old stars took the colour of the short bands. The palette becomes the mix of bands per channel that a few surveys already had, so nothing in the shaders changed. Unset, the mix is the survey's own.
 
 Cost: bands cost rows in tables, not marches. A channel's four strongest bands keep a point spread of their own; those beyond share the strongest's. That is up to three more layers in the one march of all layers. Bound: `BAND_LAYERS` (3).
 
@@ -74,15 +74,17 @@ Cost at 3024 x 1890 with 16: once a scene and region 4356 directions of 46 sampl
 
 Hooks: `dust-volume.ts` (`setShafts`, the pass in `fillRegions`, keys), `volume/host.ts` (`brightRegions`), `renderer.ts` (one line before the planes are sized), `types.ts`, `export.ts`, `ui/schema.ts`.
 
-Weak points: only star-forming regions throw shadows, not older clusters or single field stars, whose light is in the smooth table. A direction is 3 degrees wide, so a shaft 500 pc out is no sharper than 30 pc. Light scattered twice is left out, as before. Shadows of named clouds (the Milky Way's) are missing, and the shadows stand still while the eddies move.
+What it changes, in software pictures: near the centre of a spiral, where a region stands in 2 to 4 magnitudes of dust on average and from 0 to 40 by direction, up to 28 of 255 levels, with light reaching along open lanes; out in the disc, where a region has 0.2 to 0.6 magnitudes about it, at most 7 levels: hardly visible. The shafts are soft, not the sharp beams of a photograph.
+
+Weak points: only star-forming regions throw shadows, not older clusters or single field stars, whose light is in the smooth table. A direction is 3 degrees wide, so a shaft 500 pc out is no sharper than 30 pc. Light scattered twice is left out, as before. Shadows of named clouds (the Milky Way's) are missing, the shadows stand still while the eddies move, and galaxies whose gas is carried by an encounter are drawn without them.
 
 ## 7. Zodiacal light round stars with dust
 
 A record `dust: [{ star, level, pole, centre?, inner?, outer? }]` in a star system's scene gives any star the smooth cloud of Kelsall and others (1998), scaled by `level` (1 is the Sun's) and turned to `pole`. Each ray sums 24 steps of scattered light and heat towards the first body or the sky. The sky toward the ecliptic pole of the Sun's own cloud comes out at 23.3 mag per square arcsecond in V, and the fall with the angle from the Sun lies within a factor 0.7 to 1.45 of the measured table.
 
-Switch: the record. Without one the body shader's text is the old one, line for line. Cost: 24 steps a pixel and star with a record (at most four), inside the picture of the star system only; one buffer of 2.4 KB. Bound: `ZODI_STEPS`.
+Switch: the record. Without one the body shader's text is the old one, line for line. Cost: 24 steps a pixel and star with a record (at most four), inside the picture of the star system only; one uniform buffer of 2.4 KB. Bound: `ZODI_STEPS`.
 
-Hooks: `body/trace.wgsl` (marked lines), `body/pass.ts`, `body/frame.ts`, `body/scene.ts`. Weak points: no asteroid bands, no ring of the Earth, no gap a planet clears; the cloud does not dim what lies behind it.
+It is a part of the body trace like rings and holes (`body/parts.ts`): place `end`, binding 23, last in the order. Hooks: `body/pass.ts` (one line in the list of parts), `body/parts.ts`, `body/scene.ts`. Seen 40 degrees from a sun it is brighter than the Milky Way behind it, as from the Earth's orbit, and the meter shortens the exposure for it, so the Milky Way fades. Weak points: no asteroid bands, no ring of the Earth, no gap a planet clears; the cloud does not dim what lies behind it.
 
 ## 8. Young clusters keep their places
 
