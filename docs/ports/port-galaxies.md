@@ -119,11 +119,11 @@ Kernels that do not compile leave the discs at rest and say so once. A field tha
 
 ## Sent back at the join (24 December 2026)
 
-Joined at 02c387adf. Nothing here held the join up; each belongs in a later commit of this port.
+Joined at 02c387adf. Points 1 to 3 are done since; what was done stands with each. Nothing here held the join up; each belongs in a later commit of this port.
 
-1. **A group stops the page.** MEASURED on the shared Mac with `buildGalaxyScene`: three galaxies take .4 s at 600 Myr and 2.1 s at 3000; four take .7 s and 3.2 s. The catalogue worker does that work, but `camera-starfield.ts` builds the same scene again on the page's own thread, when the camera comes near the stars. Hand the finished maps over from the worker, or work out `groupFlow` in slices.
-2. **Stars near the eye in a group.** `camera-starfield.ts` takes the density of a whole scene for mergers and for `placements` (`isDynamicalMergerEnabled(...) || placements`). Say in a test that groups, rings, polar rings and jellyfish get theirs too.
-3. **Playing a group** works the whole tide out anew at every step, so it gets slower with age. Keep the state of the last moment and go on from there.
+1. **A group stops the page.** MEASURED on the shared Mac with `buildGalaxyScene`: three galaxies take .4 s at 600 Myr and 2.1 s at 3000; four take .7 s and 3.2 s. The catalogue worker does that work, but `camera-starfield.ts` builds the same scene again on the page's own thread, when the camera comes near the stars. Hand the finished maps over from the worker, or work out `groupFlow` in slices. **Done:** the worker hands the tides over with the scene (`groupTides`, `takeTides`), and the page makes the same scene from them.
+2. **Stars near the eye in a group.** `camera-starfield.ts` takes the density of a whole scene for mergers and for `placements` (`isDynamicalMergerEnabled(...) || placements`). Say in a test that groups, rings, polar rings and jellyfish get theirs too. **Done:** `isComposed` is the one question all of them ask; it was a fault, their resolved stars stood in the disc at rest. Test in `group.test.ts`.
+3. **Playing a group** works the whole tide out anew at every step, so it gets slower with age. Keep the state of the last moment and go on from there. **Done:** a disc's state is kept every 300 Myr and at the last moment, 130 KB each, and the next moment goes on from there to the same numbers (test).
 4. **Exact text.** `carried-wgsl.ts` and `withUneven` find their places in shared shaders by exact text. The split of the march (`docs/modules.md`, H2) turns those places into marked lines; `tests/unit/carried.test.ts` is one of its checks. Add no further ones.
 5. **Pictures.** Ellipticals, rings, polar rings, jellyfish and mergers look different after this join. They need OLD | NEW from a graphics card before they are published.
 6. Closure pages and the far sky are left out while a scene carries gas, because `cl_build` is compiled without it.

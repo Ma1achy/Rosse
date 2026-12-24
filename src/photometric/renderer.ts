@@ -6,6 +6,7 @@ import { PopulationWeights } from './scene/stellar-partition';
 import { FIELD_CAP, StellarField, projectedFraction } from './scene/stellar-footprint';
 import { exposureLimits, meterResponse, shutter } from './observe/exposure';
 import type { PreparedScene } from './catalogue-worker';
+import { takeTides } from './scene/galaxy-spec';
 import { EditCache } from './scene/edit-cache';
 import { coneBytes, coneFade, drawnMean, projectCone, skyTravel, sourceShare, unresolvedMean, type Pointing } from './light-cone';
 import { fieldBytes, fieldTable, localBytes, localTable } from './deep-field';
@@ -2322,6 +2323,7 @@ export class RenderResources {
         if ('share' in event.data) { if (this.awaited) this.tellMade(event.data.share); return; }
         this.pendingSince = 0;
         this.tellMade(1);
+        takeTides(event.data.tides);
         this.prepared = event.data;
         const ready = this.editReady;
         this.editReady = undefined;
@@ -2348,6 +2350,7 @@ export class RenderResources {
         if (this.sketcher !== worker) return;
         this.sketcher = undefined;
         if (this.pendingKey !== of || !this.pendingSince) return;
+        takeTides(event.data.tides);
         this.sketch = { ...event.data, of };
         this.owner.onOpticsReady?.();
       };
