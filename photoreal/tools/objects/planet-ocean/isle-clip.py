@@ -8,5 +8,10 @@ for f in F: a = np.load(f)[::3, ::3].astype(float); g.append(D.exposure(a, D.Fil
 g = np.exp(gaussian_filter1d(np.log(np.array(g)), 9 if len(g) > 30 else 1, mode='nearest')); wet = gaussian_filter1d((np.array(z) < 0).astype(float), 8 if len(g) > 30 else 1, mode='nearest')
 hold = float(sys.argv[6]) if len(sys.argv) > 6 else 0.
 if hold > 0 and wet.max() > .5: k = int(np.argmax(wet > .98)); g[k:] = g[k] * (g[k:] / g[k]) ** (1 - hold * np.clip((np.arange(len(g) - k)) / 60, 0, 1))
-for i, f in enumerate(F): Image.fromarray(D.develop(np.load(f), D.Film(gain=float(g[i]), white='living', warm=float(.5 * wet[i]), light=(.35, .85, 1.), seed=i))).save(f[:-4] + '.png')
+def film(f, w):
+    # one band of blue is all that is left deep down, a colour no screen has; every real sensor lets some of it into its green, so the hue holds still
+    a = np.load(f)
+    if hold > 0 and w > 0: b = a.copy(); b[..., 1] = np.hypot(a[..., 1], .035 * a[..., 2]); b[..., 0] = np.minimum(a[..., 0], np.maximum(.008 * a[..., 2], a[..., 1])); a = a + (b - a) * w
+    return a
+for i, f in enumerate(F): Image.fromarray(D.develop(film(f, float(wet[i])), D.Film(gain=float(g[i]), white='living', warm=float(.5 * wet[i]), light=(.35, .85, 1.), seed=i))).save(f[:-4] + '.png')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', fps, '-i', f'{d}/{n}-%04d.png', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], check=True); print(out, len(F), 'frames')
