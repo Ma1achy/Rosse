@@ -9,7 +9,7 @@
  * where the sun has, or where finer ground has come; at most BUDGET a frame, all at once after a cut. A sun's disc has no width here: the
  * edge of a shadow is as soft as a texel, or as the step of haze it is averaged over. For the ground itself `land_edge` asks the exact way.
  *
- * COUNTS (no timings): 6 sheets of 256 x 256, rgba32float, 6.3 MB. A sheet is 65,536 lines of at most 96 steps, a step reads the height at two
+ * COUNTS (no timings): 6 sheets of 256 x 256, rgba32float, 6.3 MB. A sheet is 65,536 lines of at most 288 steps, a step reads the height at two
  * levels. In the haze: 4 loads a step and sun, so 96 more a pixel and sun with the trace's 24 steps; on the ground 4 where there is a veil.
  */
 import sunviewMakeWgsl from '../../shaders/photometric/body/sunview-make.wgsl?raw';

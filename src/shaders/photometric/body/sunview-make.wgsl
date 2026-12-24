@@ -1,7 +1,7 @@
 // Fills the sheets of sunview.wgsl. Put after the text of the body trace, whose readers of the ground it uses; a pass of its own.
 @group(1) @binding(1) var<uniform> sun_job: vec4u;   // the first layer; 1: the ball has ground, with its row in y; -
 @group(1) @binding(2) var sun_out: texture_storage_2d_array<rgba32float, write>;
-const SUN_STEPS = 96u;
+const SUN_STEPS = 288u;
 
 // A veil's depth on the line `o + way w` between w0 (nearer the sun) and w1, and where it begins and ends. A world with weather puts its own text
 // in place of this line (withVeil in sunview.ts).
@@ -40,13 +40,16 @@ fn sun_view_make(@builtin(global_invocation_id) id: vec3u) {
       var w = from_;
       var last = vec2f(w, 0.0);
       for (var i = 0u; i < SUN_STEPS; i++) {
-        let h = sun_height(o + way * w, cell);
+        // A sun low in the sky throws the shadow of a ridge a hundred km. What stands that far off is read coarser and stepped wider, by its distance
+        // from the sheet's own ground: one part in 30.
+        let off = max(abs(w) - half, 0.0) * 0.033;
+        let h = sun_height(o + way * w, max(cell, off * 0.5));
         let gap = h.y - h.x;
         if (gap <= 0.0) { found.x = select(w, mix(w, last.x, -gap / max(last.y - gap, 1e-9)), last.y > 0.0); break; }
         if (w <= to) { found.x = select(-1e9, to, low * low > side); break; }
         last = vec2f(w, gap);
         // A slope of 45 degrees met by a level line is the worst that is looked for; the last steps are longer, so that a grazing line ends.
-        w = max(w - max(gap * 0.7, cell * 0.35 * exp2(f32(max(i, 48u) - 48u) / 8.0)), to);
+        w = max(w - max(gap * 0.7, max(cell * 0.5, off) * exp2(f32(max(i, 240u) - 240u) / 8.0)), to);
         if (i + 1u == SUN_STEPS) { found.x = select(-1e9, w, low * low > side); }
       }
     }

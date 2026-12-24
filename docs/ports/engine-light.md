@@ -22,7 +22,7 @@ Branch `cloud/engine-light`, from `foundation-next` 2952a7db. What was missing s
 
 | Pass | When | Work |
 |---|---|---|
-| Sun view | after a cut 6 sheets, in flight at most 2 a frame, at rest none | 65,536 lines a sheet, at most 96 steps a line, a height at two levels a step |
+| Sun view | after a cut 6 sheets, in flight at most 2 a frame, at rest none | 65,536 lines a sheet, at most 288 steps a line, a height at two levels a step |
 | Haze | in air near ground | 4 more texture loads a step and sun: 96 a ray for one sun, 192 for two |
 | Ground | in air | 4 loads for the veil; with lamps 3 + 16 |
 | Lamps | none of its own | a table of 64 x 35 texels a frame from the processor |
