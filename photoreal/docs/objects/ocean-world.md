@@ -209,8 +209,9 @@ Fresh judges (language models shown only the pictures, never the notes) answered
 | 8 | eaves 7 "could pass as a photograph", planet 6, dawn 5: beaches "grey-green plastic"; calm 3: leaves "in grid-like rows", island "a cut-out" | leaves stood on a lattice with a little jitter; sun behind the island; sand had no marks larger than a hand | leaves of three ages thrown and kept where they fit; sun from the side; tide lines, dark fans and old weed on sand |
 | 9 | animals 4: skin "painted clay", family 5: "too much one asset", stack at night 6 | one relief of a hundredth of the body length made every skin lumpy | relief at a third of the size and under half the depth, for this world's animals only |
 | own 5 | storm belt "without rain", kites like buds, foam like camouflage | seen from down wind; foam knew no wind | seen across the wind; rain from one number; foam in rows along the gale |
+| 10 | climbing stone 7 "show first", keel at night 7 "I want to see what is above and below", quarry, still and Bench 6; keel by day 4 "render noise", porter near 4 "a red lump like a placeholder", White Roof 3 "paper cut-outs" | far bodies are thinner than a pixel and drawn by chance; the gland is one plain lump; ice has no thickness | keel drawn with four times the samples; gland and ice left open |
 
-The judges stayed strict: every picture was still called a rendering. Marks rose from 4 to 6 (keel), 4 to 6 (quarry), 6 to 7 (climbing stone), 4 to 6 (still).
+The judges stayed strict: every solid picture was called a rendering, once was `eaves` said to pass as a photograph. Marks from first to last: climbing stone 6 to 7, keel at night 4 to 7, quarry 4 to 6, still 4 to 6, dawn 5 to 7 by different judges, keel by day 4 to 6 and back to 4. Judges differ by about two marks on the same picture, so steps of one mean little.
 
 ## 10. Cost, as counts
 
