@@ -6,7 +6,7 @@ from PIL import Image
 TINY = ((96, 8., 24, 48, 16), (96, 40., 16, 48, 12))
 def studio(world='fairlead', sun=(24, 60)): return K.Sky(world, [('cover', 0, .25, 0)], sun, blocks=TINY, verbose=False, rounds=6)
 def shot(s, a, W, H, yaw=0., pitch=4., spp=4, zoom=1., level=.2, black=False, at=None):
-    h = D.Herd(s, [dict(a, x=0, y=0, z=30.)]); q = h.S.info[0]; k = q['size'] * a.get('size', 1.) / 1e3; lo, hi = q['low'] * k, q['high'] * k; c = (lo + hi) / 2; r = np.linalg.norm(hi - lo) / 2; A = D.axes(a.get('yaw', 0.)); c = c @ A if at is None else np.array(at) * k @ A; fov = 30.; d = r / np.tan(np.radians(fov / 2)) * W / H * .80 / zoom; ya, pi = np.radians([yaw, pitch]); f = np.array([np.cos(pi) * np.sin(ya), np.cos(pi) * np.cos(ya), np.sin(pi)]); e = c - f * d + [0, 0, 30.]
+    h = D.Herd(s, [dict(a, x=0, y=0, z=30.)]); q = h.S.info[0]; k = q['size'] * a.get('size', 1.) / 1e3; lo, hi = q['low'] * k, q['high'] * k; c = (lo + hi) / 2; r = np.linalg.norm(hi - lo) / 2; A = D.axes(a.get('yaw', 0.)); c = c @ A if at is None else np.array(at) * k @ A; fov = 30.; d = r / np.tan(np.radians(fov / 2)) * 1.02 / zoom; ya, pi = np.radians([yaw, pitch]); f = np.array([np.cos(pi) * np.sin(ya), np.cos(pi) * np.cos(ya), np.sin(pi)]); e = c - f * d + [0, 0, 30.]
     A = s.look(W, H, (*e, yaw, pitch, fov), h, spp=2, more=0 if black else spp); X = s.light(A)
     if black: return np.repeat(np.exp(-0 * A[..., 19:20]) * (A[..., 19:20] < .5), 3, -1), 2 * r * 1e3
     return K.develop(X, level=level), 2 * r * 1e3

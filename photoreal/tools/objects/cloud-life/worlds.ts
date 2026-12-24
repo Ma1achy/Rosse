@@ -8,8 +8,8 @@ export const SKIES: Record<string, Sky> = {
     decks: [{ stuff: 'acid', p: .32, tau: 7, h: .42, warm: .9, r: 1.6, ink: [9e-4, 1.6e-4, 2e-5] }, { stuff: 'acid', p: 1.35, tau: 16, h: .5, warm: 2.6, r: 3.5, ink: [6e-4, 1.4e-4, 2e-5] }] },
   rubicel: { air: 'neptunian', R: 15300, mix: { H2: .8, He: .14, H2O: .05, CH4: .01 }, star: [3500, .42, .16], pTop: 2e-5, tMin: 190, pMax: 40, haze: { tau: .35, red: .9, p: [.12, .004], r: .25 }, bloom: { retinal: 1., melanin: .25 }, film: .55, note: 'water cloud in hydrogen under a red dwarf',
     decks: [{ stuff: 'H2O', p: .30, tau: 3, h: .3, warm: 1.2, r: 9, ink: [0, 0, 0] }, { stuff: 'H2O', p: 1.7, tau: 24, h: .55, warm: 5.5, r: 12, ink: [0, 0, 0] }] },
-  fairlead: { air: 'thick', R: 4300, mix: { N2: .82, CO2: .1, O2: .08 }, star: [5400, .9, 1.02], pTop: 5e-4, tMin: 175, pMax: 6, haze: { tau: .10, red: .15, p: [5.5, 1.2], r: .3 }, bloom: { chlorin: 1., carotene: .5 }, film: .8, note: 'six bar of air on a small rock; sea far below, never reached',
-    decks: [{ stuff: 'H2O', p: .9, tau: 1.6, h: .22, warm: .8, r: 12, ink: [0, 0, 0] }, { stuff: 'H2O', p: 4.1, tau: 26, h: .42, warm: 4.5, r: 11, ink: [0, 0, 0] }] },
+  fairlead: { air: 'thick', R: 4300, mix: { N2: .82, CO2: .1, O2: .08 }, star: [5400, .9, 1.02], pTop: 5e-4, tMin: 175, pMax: 4, haze: { tau: .03, red: .15, p: [3.5, .8], r: .3 }, bloom: { chlorin: 1., carotene: .5 }, film: .8, note: 'four bar of air on a small rock; sea far below, never reached',
+    decks: [{ stuff: 'H2O', p: .7, tau: 1.4, h: .22, warm: .8, r: 12, ink: [0, 0, 0] }, { stuff: 'H2O', p: 2.6, tau: 24, h: .42, warm: 4.5, r: 11, ink: [0, 0, 0] }] },
   ember: { air: 'dwarf', R: 68000, mix: { H2: .864, He: .136 }, star: [3000, .1, 1e4], pTop: 2e-4, tMin: 90, pMax: 60, haze: { tau: .05, red: .5, p: [.5, .05], r: .2 }, bloom: { retinal: 1. }, film: 0, note: 'no star; lightning and own light only',
     decks: [{ stuff: 'NH3', p: .45, tau: 4, h: .4, warm: .6, r: 6, ink: [0, 0, 0] }, { stuff: 'H2O', p: 4.4, tau: 30, h: .55, warm: 3.2, r: 14, ink: [0, 0, 0] }] },
 };

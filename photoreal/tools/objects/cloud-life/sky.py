@@ -53,6 +53,7 @@ def weather(causes, u, seed=1):
             elif k == 'clear': cx, cy, r, decks = v; g = 1 - np.exp(-(np.hypot(x - cx, y - cy) / r * (1 + .25 * fbm(x / r * 2, y / r * 2, seed + 40, 3)))**5); [P.__setitem__((..., d), P[..., d] * g) for d in decks]
             elif k == 'wave': L, th, deep, d = v; t = np.radians(th); ph = ((x * np.sin(t) + y * np.cos(t)) / L + .35 * fbm(x / (5 * L), y / (5 * L), seed + 50, 3)) * 2 * np.pi; keep = 1 - S(.2, .5, np.full_like(x, 1 / (low * L))); P[..., d] = np.clip(P[..., d] + deep * keep * (np.sin(ph) + .25 * np.sin(2 * ph + 1)), 0, 1.15)
             elif k == 'bloom': s, cx, cy, th, wd, ln = v; t = np.radians(th); al = ((x - cx) * np.sin(t) + (y - cy) * np.cos(t)) / ln; ac = ((x - cx) * np.cos(t) - (y - cy) * np.sin(t)) / wd; ac = ac + .55 * fbm(al * 2.2, ac * .7, seed + 60, 4); q = np.exp(-ac**2 - al**4); th_ = fbm(al * 5 + .6 * ac, ac * 7, seed + 66, 6); P[..., 4] += s * q * np.clip(.45 + 1.5 * th_, 0.02, 2.2)
+            elif k == 'belts': L, deep, off, decks = v; yy = y / L + off + .10 * fbm(x / (2.2 * L), y / (.8 * L), seed + 70, 6) + .05 * fbm(x / (.35 * L), y / (.2 * L), seed + 71, 5); g = np.sin(2 * np.pi * yy) + .45 * np.sin(2 * np.pi * 2.3 * yy + 1.) + .25 * fbm(x / (.5 * L), y / (.06 * L), seed + 72, 5); [P.__setitem__((..., d), np.clip(P[..., d] + deep * g, 0, 1.15)) for d in decks]
             elif k == 'wind': P[..., 5], P[..., 6] = v
             elif k == 'haze': P[..., 7] = v[0]
         return P

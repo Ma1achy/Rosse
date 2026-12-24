@@ -38,7 +38,7 @@ pub fn render_with(s: &Scene, w: usize, h: usize, cam: &[f64], amp: &[f32], out:
                 let c2 = lm.corners(x + sl[0] * len, y + sl[1] * len, z + sl[2] * len); let far = Lamp::mix(&lm.beam, &c2); let e = expn(&tau); // later light has detail below the grid too: where the near march finds more or less cover than the grid did, the first few scatterings follow it
                 let k = 0.30; let lift = |t: f32| 1. + 2.4 * t.max(1e-9).powf(k); let old = bm; for b in 0..8 { bm[b] = far[b] * e[b]; keep[b] = (bm[b] / old[b].max(1e-9)).min(20.) } kf = lift(bm[4]) / lift(old[4]); for b in 0..8 { ph[b] *= kf } } } }
             loc[3] += rd as u64;
-            if let Some(t) = things { let k = t.shade(s, &p, seed ^ (loc[1] as u32).wrapping_mul(2654435761)); if k < 1. { for b in 0..8 { bm[b] *= k } } }
+            if let Some(t) = things.filter(|_| tr[4].max(tr[7]) * bm[4].max(bm[7]) > 0.002) { let k = t.shade(s, &p, seed ^ (loc[1] as u32).wrapping_mul(2654435761)); if k < 1. { for b in 0..8 { bm[b] *= k } } }
             // sources
             let ray = 0.75 * (1. + mu * mu) / PI4; let hh = hg(mu, s.haze_g / (1. + s.haze_g)); let cl = 0.63 * hg(mu, 0.80) + 0.37 * hg(mu, -0.12); let toward = -(f3[0] * dl[0] + f3[1] * dl[1] + f3[2] * dl[2]); let asym = 1. + 3. * 0.46 * toward; let mut ex = [0f32; 8]; let mut so = [0f32; 8];
             let mut fl = [0f32; 8]; if nf > 0 && l == 0 { for k in 0..nf { if amp[k] > 0. { let v = Lamp::mix(&lm.flash[k], &cor); for b in 0..8 { fl[b] += amp[k] * v[b] } } } }

@@ -67,7 +67,7 @@ Records: `red-deer` (worked on), `lizard pigeon trout six-legs` (plans only, to 
 | Line | Words and keys |
 |---|---|
 | `cell NAME` | a gas cell held by ribs: `gores lobe twist t skin n nv`, with sections as indented lines `BONE t radius-front radius-out [shift]`; radius 0 shuts an end |
-| `film NAME CHAIN : CHAIN` | a sail or curtain between two chains: `billow scallop holds ripple from=a,b t skin n=along,across` |
+| `film NAME CHAIN : CHAIN` | a sail or curtain between two chains: `billow scallop holds trim (how far the hem is drawn back between the two tips) ripple from=a,b t skin n=along,across` |
 | `cord NAME CHAIN` | a thread or tentacle: `r=start,..,end beads bulge skin n nu` |
 
 `film::films(&body, &frames, fine, &state)` gives them as meshes that follow any pose; `state` says how full each cell is and how far it is squeezed.
