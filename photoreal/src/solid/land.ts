@@ -14,12 +14,15 @@ const KEEP = 2048;
 export function landRelief(w: World): Relief {
   const cells = new Map<string, Float64Array>(), R = w.radiusM;
   const coarse = (d: V3, reach: number): number => {
-    let level = 0; while (level < 20 && texelM(R, level) > reach) level++;
+    // Every second level is enough, and is made half as often.
+    let level = 0; while (level < 20 && texelM(R, level) > reach) level += 2;
     const { face, u, v } = faceOf(d); let n = CELLS / 2; for (let k = 0; k < level; k++) n *= 2;
-    const x = (u + 1) * n, y = (v + 1) * n, i = Math.min(Math.floor(x), 2 * n - 1), j = Math.min(Math.floor(y), 2 * n - 1), key = `${level}/${face}/${i}/${j}`;
+    // Sixteen cells a side at once: far cheaper than one by one.
+    const x = (u + 1) * n, y = (v + 1) * n, i = Math.min(Math.floor(x), 2 * n - 1), j = Math.min(Math.floor(y), 2 * n - 1), a = i >> 4, b = j >> 4, key = `${level}/${face}/${a}/${b}`;
     let h = cells.get(key);
-    if (!h) { h = sheet(w, face, level, i, j, 2, 2).h; if (cells.size >= KEEP) cells.delete(cells.keys().next().value!); cells.set(key, h); }
-    return Math.max(h[0]!, h[1]!, h[2]!, h[3]!);
+    if (!h) { h = sheet(w, face, level, 16 * a, 16 * b, 17, 17).h; if (cells.size >= KEEP) cells.delete(cells.keys().next().value!); cells.set(key, h); }
+    const o = 17 * (j & 15) + (i & 15);
+    return Math.max(h[o]!, h[o + 1]!, h[o + 17]!, h[o + 18]!);
   };
   return {
     radiusM: R, most: TOP_M, least: BOTTOM_M,

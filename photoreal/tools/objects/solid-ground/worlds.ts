@@ -2,7 +2,7 @@
  * Small worlds for the tests and the clips of solid-ground. They are scenery to walk on, not a proposal for how land is made: plain noise,
  * bowls, one kind of cliff. What matters is that each says how high it can be within a reach, by a proof and not by a measurement.
  */
-import { direction, nodeAt } from '../../../src/photometric/body/land/cube';
+import { direction, faceOf, nodeAt } from '../../../src/photometric/body/land/cube';
 import { hash4 } from '../../../src/photometric/body/land/noise';
 import { Ground, type Matter, type Relief } from '../../../src/solid/ground';
 import { upright, type Shape } from '../../../src/solid/shapes';
@@ -113,11 +113,21 @@ export class Wood implements Strewn {
     return { foot, up, high, r, seed: q, shapes };
   }
   in(face: number, n: number, i: number, j: number): readonly Shape[] { return this.tree(face, n, i, j)?.shapes ?? []; }
+  /** Those within `reach` m, for drawing. */
+  private readonly kept = new Map<number, Tree | undefined>();
+  near(d: V3, reach: number): Tree[] { const list: Tree[] = []; around(this.g, this.cellM, d, reach, (f, n, i, j) => { const k = (f * n + j) * n + i; if (!this.kept.has(k)) this.kept.set(k, this.tree(f, n, i, j)); const t = this.kept.get(k); if (t) list.push(t); }); return list; }
+}
+function around(g: Ground, cellM: number, d: V3, reach: number, each: (face: number, n: number, i: number, j: number) => void) {
+  const R = g.relief.radiusM; let n = 1; while (Math.PI / 2 * R / (2 * n) >= cellM) n *= 2;
+  const { face, u: x, v: y } = faceOf(d), k = Math.ceil(reach / (2 * R / n) * 3), a = Math.floor((x + 1) / 2 * n), b = Math.floor((y + 1) / 2 * n);
+  for (let j = b - k; j <= b + k; j++) for (let i = a - k; i <= a + k; i++) if (i >= 0 && j >= 0 && i < n && j < n && len(sub(direction(face, 2 * (i + 0.5) / n - 1, 2 * (j + 0.5) / n - 1), d)) * R < reach) each(face, n, i, j);
 }
 /** Boulders, half sunk, few large and many small. */
 export class Stones implements Strewn {
   readonly cellM: number; readonly tall: number; readonly wide: number;
   constructor(private readonly g: Ground, private readonly seed: number, private readonly share: number, private readonly big: number, private readonly ok: (d: V3, h: number) => boolean = () => true) { this.cellM = 5 * big; this.tall = 1.2 * big; this.wide = 1.7 * big; }
+  private readonly kept = new Map<number, readonly Shape[]>();
+  near(d: V3, reach: number): Shape[] { const list: Shape[] = []; around(this.g, this.cellM, d, reach, (f, n, i, j) => { const k = (f * n + j) * n + i; let q = this.kept.get(k); if (!q) this.kept.set(k, q = this.in(f, n, i, j)); list.push(...q); }); return list; }
   in(face: number, n: number, i: number, j: number): readonly Shape[] {
     const q = hash4(i, j, face, this.seed);
     if (u(q, 3) > this.share) return [];

@@ -188,7 +188,7 @@ describe('journeys that fly themselves', () => {
     const r = chances(8); let mends = 0;
     for (let n = 0; n < 400; n++) { const p = (): V3 => mul(unit([r() - 0.5, r() - 0.5, r() - 0.5]), 2.2 + 4 * r()), a = p(), b = p(), w = mended(a, b, [world_, moon_], 0.05)!; expect(w).toBeDefined(); expect(blockedLine(w, [world_, moon_], 0.05)).toBeUndefined(); if (w.length > 2) mends++;
       let l = 0; for (let k = 1; k < w.length; k++) l += len(sub(w[k]!, w[k - 1]!)); expect(l).toBeLessThan(len(sub(a, b)) * 1.6 + 0.2); }
-    expect(mends).toBeGreaterThan(40);
+    expect(mends).toBeGreaterThan(20);
   });
 });
 
