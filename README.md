@@ -19,3 +19,5 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `orbit.png` | the whole region in 2020 from 400 km up with a long lens: harbour city, container port, fields, river. A faint edge shows where the grown region ends |
 | **`lane.png`** | 3024x1890. Lane into a village of 1300 |
 | `air1900.png` | the same place in 1900: old village, old lanes, terraces laid field by field in the closes |
+| **`steps.png`** | 3024x1890. Hill village on stilts among its rice steps, 1700. Far beds break into dashes: the ground mesh there is coarser than a bed |
+| **`city.png`** | 3024x1890. The harbour city of 2020 over old docks, terraces and hills left green because too steep. Weakest of the three: towers are plain blocks, glass is dark and reflects no neighbours, streets show no traffic |
