@@ -261,6 +261,7 @@ Not mended: see the next section.
 - *Microraptor*: the wing root still shows a bare upper arm from below, and the leg feathers in the run come near the ground. Vanes are too few within a metre.
 - Skin is one coat with relief; no wet lips, no veins, no slack that swings. Heads of the imagined ones are plain cones close by.
 - The walker keeps bodies very level: the drop of the hips over the bearing leg is less than in elephants and large birds.
+- The nest clip is nearly still: she bends over the bowl and looks, but brings and turns nothing. The clips have no motion blur.
 - Teeth, tongue and the inside of a mouth are not drawn.
 - Two imagined kinds still lean on known ones: twintail on a two-legged hunter, tallwalker on a crane. The laws behind their numbers are good to a factor of two.
 - Plants of the three ages are living kin with changed sizes; ferns of w34 are ours, only the trees are made for that world.
