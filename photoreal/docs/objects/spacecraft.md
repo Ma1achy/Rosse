@@ -1,6 +1,6 @@
 # Spacecraft: everything that flies in space, grown from its task
 
-Status: 24 December 2026, first full pass. Code: `photoreal/tools/objects/spacecraft/`. Pictures and two clips: branch `cloud/spacecraft-images`. Everything stands under `people` or `imaginedPeople` and is off by default; nothing here touches the engine.
+Status: 24 December 2026, first full pass, nine rounds. Code: `photoreal/tools/objects/spacecraft/`. Pictures and two clips: branch `cloud/spacecraft-images`. Everything stands under `people` or `imaginedPeople` and is off by default; nothing here touches the engine.
 
 A craft is a record: a task (what to bring, from where to where, with whom, at what level of technology, built by whom). A maker works out stages, tanks, engines, wings, coolers and legs, flies or sums it to see that it closes, and only then grows a form. The same task at another date, or for another body, gives another craft.
 
@@ -118,7 +118,7 @@ Printed by `craft table`. "Left" is speed still in the tanks after the flown rid
 | still-heart | 7 | 426.1 | 320.6 | 0.000e0 | 0.000e0 | size 1.600e2 |  | 69648 |
 | mountain-lamp | 7 | 1339.1 | 1416.8 | 0.000e0 | 0.000e0 | size 7.000e2 |  | 611752 |
 | runaway-pair | 7 | 1208.4 | 258.0 | 0.000e0 | 0.000e0 | size 4.200e2 |  | 57000 |
-| starling | 7 | 1748.2 | 454.1 | 0.000e0 | 0.000e0 | size 5.000e2 |  | 244800 |
+| starling | 7 | 1748.2 | 454.1 | 0.000e0 | 0.000e0 | size 5.000e2 |  | 240000 |
 | carried-door | 7 | 145.2 | 375.8 | 0.000e0 | 0.000e0 | size 1.200e2 |  | 61984 |
 | moon-car | 2 | 2.5 | 3.2 | 8.005e-1 | 0.000e0 |  |  | 23190 |
 | red-crawler | 4 | 2.3 | 2.2 | 2.205e-1 | 0.000e0 |  |  | 9926 |
@@ -130,14 +130,14 @@ Printed by `craft table`. "Left" is speed still in the tanks after the flown rid
 | five-round | 2 | 29.6 | 5.4 | 1.370e2 | 9.315e2 | kerosene 5x r0.64; hydrogen 1x r1.23 | 270 | 220028 |
 | squat-hammer | 2 | 38.2 | 7.8 | 4.789e2 | 1.261e4 | kerosene 2x r3.56; hydrogen 2x r3.56; hydrogen 1x r1.85; hydrogen 1x r1.25 | 2348 | 181032 |
 | snow-lantern | 2 | 9.9 | 1.9 | 1.633e1 | 2.757e1 | kerosene 1x r0.91 | 109 | 57384 |
-| five-down | 2 | 4.7 | 8.6 | 7.651e0 | 1.473e1 |  |  | 45452 |
+| five-down | 2 | 5.1 | 8.6 | 7.651e0 | 1.473e1 |  |  | 67360 |
 | kite-home | 3 | 31.9 | 28.2 | 4.726e2 | 3.572e3 | kerosene 2x r1.31; hydrogen 1x r2.18 | 305 | 384438 |
 | ice-return | 4 | 37.1 | 4.6 | 1.809e2 | 2.361e3 | methane 16x r1.93; methane 1x r1.25 | 575 | 264068 |
 | kiln-barge | 5 | 64.4 | 18.8 | 5.695e2 | 1.261e2 | jet 5.610e8, cool 3.852e0, ratio 1.754e0, arm 0.000e0, closes 1.000e0 |  | 62332 |
 | hung-reef | 5 | 54.4 | 38.2 | 1.018e3 | 6.936e2 | jet 3.086e9, cool 7.516e1, ratio 1.658e0, arm 0.000e0, closes 1.000e0 |  | 181564 |
-| seed-of-many | 6 | 779.9 | 183.1 | 4.535e5 | 2.077e4 | jet 1.038e14, cool 4.684e4, ratio 2.460e0, arm 0.000e0, closes 1.000e0 |  | 167872 |
+| seed-of-many | 6 | 779.9 | 185.9 | 4.535e5 | 2.077e4 | jet 1.038e14, cool 4.684e4, ratio 2.460e0, arm 0.000e0, closes 1.000e0 |  | 167872 |
 | wind-petal | 6 | 64.3 | 2213.6 | 3.802e0 | 0.000e0 | area 6.682e5, hot 2.515e2 |  | 47672 |
-| quiet-flock | 7 | 3301.0 | 835.9 | 0.000e0 | 0.000e0 | size 9.000e2 |  | 856800 |
+| quiet-flock | 7 | 3301.0 | 835.9 | 0.000e0 | 0.000e0 | size 9.000e2 |  | 840000 |
 | grown-shell | 7 | 1598.0 | 1204.4 | 0.000e0 | 0.000e0 | size 6.000e2 |  | 53880 |
 | stone-boat | 1 | 2.0 | 0.0 | 7.239e-4 | 4.235e-2 | solid, 1x r0.01 | rides up only | 11504 |
 
