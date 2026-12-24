@@ -271,6 +271,7 @@ $B porter one --who "stair porter" --rel 3 --out out && sh isle.sh out one    # 
 $B porter beasts --who prybar --out out                           # animals from records/beasts.txt
 $B porter rise --k 1 --ss 3 --err 0.8 --out out && sh isle.sh out rise   # a place; names in src/porter/zones.rs; --life off for the empty sea
 $B porter clip takeoff --frames 120 --out out && python3 isle-clip.py out takeoff out/takeoff.mp4
+$B porter clip dive --frames 144 --more 96 --out out && python3 isle-clip.py out dive out/dive.mp4 24 -0.6 0.5   # 240 frames, 2 m up to 110 m down; the last number lets it go dark
 cargo test --release porter
 ```
 `isle.sh` needs NumPy, SciPy and Pillow; the animal generator Node 22.18. The planet from space needs `planet-clouds` of `cloud/planet-clouds-4` with a map that is sea everywhere: `climate`, `fine`, `draw`, then `alien globe ... --world 4546B` lays in the moons.
