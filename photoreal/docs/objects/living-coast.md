@@ -158,7 +158,8 @@ The same map and the same closed forms draw the water line, the cliff, 300 m (`s
 8. **Wash** does not move sand or stones, does not sink into shingle except by drying fast, and cusps do not steer it beyond their height.
 9. **Sky** is one stored moment: clouds stand still in the clips. Some small clouds are round discs.
 10. **Bands:** colours are visible light only. No infrared or radio sheet was made.
-11. The clips are 960 px wide, drawn at two looks a side; stills are 1920 px.
+11. **Island:** the sheltered side is nearly as white as the weather side (`isle`); its foam follows breaking relative to the local height, not the energy left.
+12. The clips are 960 px wide, drawn at two looks a side; stills are 1920 px.
 
 **Next pass:** a lip that varies along the crest and is lit through; a connected sheet at walls before it breaks into packets; map solved at three tides and blended; coarse pages for the air and orbit; land worn by its own map.
 
