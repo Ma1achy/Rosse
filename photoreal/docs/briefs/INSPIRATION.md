@@ -41,3 +41,15 @@ The owner on Subnautica: "a really good reference ... because it has a lot of va
 - **Variety by zone:** every few hundred metres of depth or kilometres of land another place: its own light, colour, ground, sound, danger and residents, known at a glance. One world should hold a dozen such places, not one look repeated.
 - **Small life that makes big land:** creatures as builders of the world. Take the idea freely; the creature, its body and its name are ours.
 - **Be bold.** For each world bring at least three ideas of your own that no source gave you, follow each to its end, and show them early, also the mad ones. A strange idea carried through with care beats a safe one. Keep every design and polish it (`POLISH.md`).
+
+## Living oceans: Subnautica is the main reference (owner, 24 December)
+
+"For ocean worlds that have life, just use Subnautica as a reference, because it's probably the best reference you can have for like inspiration of the biomes, environments, and of course you can come up with stuff yourself as well."
+
+This holds for every sea with life, not only the all-sea world. Study both games closely: maps, guides, interviews and talks by their makers, films of dives. Take what makes each zone work and answer it with our own forms, creatures, plants, colours and names:
+- **Every zone is known in one second**, by one colour of light, one ruling shape, one sound, one kind of ground.
+- **Depth is the story.** Bright and playful at the top, then green, then violet and strange, then black with its own lights, then hot. Each step down asks for a decision.
+- **Doors between zones:** a cave mouth, a drop-off, a gap in the kelp, a river of heavier water along the bottom.
+- **Things at three sizes** in every view: something for the hand, something to swim round, something far off that may be alive.
+- **Light comes from life and heat** where the sun ends. **Residents do something readable:** graze, guard, clean, hunt, migrate, sleep.
+- **Unease without gore:** open water with nothing below, a far call, a shape that turns away.
