@@ -257,6 +257,7 @@ COUNTED for a picture of 3024 x 1890, with the option `--count --high 1200 --k 1
 - **Twilight:** baskets with thick walls; lamp colour near the lamp.
 - **Dark:** same look; lamps now stand in colonies with gaps, lanes, runners and ages.
 - **Surface:** three views with waves, sails and pads, and the line between air and water.
+- **View modes:** who lives in a sea is asked of its visible light, whatever band is drawn. Until the last day the near infrared view showed other animals; a test now holds all three bands to the same life in the same places.
 - **Divers** are an option of the picture tool, off by default.
 - **Tools:** `pair.py`, `--hour --divers --lucky --first --high --fast`, study sheets of plans, bodies and growth.
 
@@ -292,7 +293,7 @@ Second pass, judged at full size. Weakest first.
 - **Purple sea** is still close to a filter. Its animals are right for a sea without oxygen; its light is one hue.
 - **Twilight:** combs are flat plates with straight edges near the eye. The slope between the growths is bare.
 - **Shallows:** near the eye every living skin has the same kind of cup; tall sifters in the back are dark drums. Colonies meet the sand without a drift or shade line.
-- **Great one:** its eye is small and in shade, its tail end is plain, and sail and skin have no fine wear below about 10 cm.
+- **Great one:** its eye is too small and shaded to find, the tail fan joins the body in a hard dark collar, and sail and skin have no fine wear below about 10 cm.
 - **Ice:** strands are rooted and vary in age, but the ice itself still lacks fine crystals close by. Animals under a bright roof are only outlines, as they would be.
 - **Dark meadow:** bells are dim glass and their rims hardly glow. The lamps of a colony are still round dots far off.
 - **Climbing layer:** thinly peopled, as the web gives it; at dusk it reads as a few groups and scattered specks and not as a layer.
