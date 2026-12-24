@@ -157,7 +157,7 @@ Counts for a screen 3024 wide with a 60 degree lens (`node cost.ts`, COUNTED; se
 
 - About half of a mesh faces away or stands indoors, so a street at eye height should draw near half of these numbers (DERIVED).
 - Pyramid, temple, courtyard house, tower and housing do not thin out with distance as they should: their blocks, drums and panes have no far form yet. That is the first thing to mend.
-- Thatch near by is mostly loose straws: 230 k of the cottage's 367 k triangles or so. A page of relief would carry it from 4 m on.
+- Thatch near by is mostly loose straws: 900 straws a square metre over some 110 m2, two triangles each, is near 200 k of the cottage's 367 k (DERIVED). A page of relief would carry it from 4 m on.
 - A boat's motion costs one pass over some 370 waves on the processor for each boat and frame, about 30 k sines and cosines; a hull far off needs only the longest twenty.
 
 ## 10. For the engine
@@ -175,3 +175,36 @@ Counts for a screen 3024 wide with a 60 degree lens (`node cost.ts`, COUNTED; se
 | Boats | hull, floating, motion as closed forms | reading waves from the engine's own tiles; wake in the water module | water module |
 
 Build order: interface; wall pages with the middle form; near stones; roofs; windows; far blocks; boats; ruins. The first thing to test is a wall seen at a low angle from 1 m to 1 km with raised contrast, since joints are the likeliest thing to shimmer.
+
+## 11. Rounds
+
+1. Grey sheet and first cottage. Wrong: far too much lichen, plastic eaves, pyramid gaps into nothing, no lamp tower at all.
+2. Kinds in their land. Wrong: suns behind the houses, milky sea (rays going down came back with horizon light), stretched cliff, reeds before the bridge.
+3. Ruins, other bodies, wreck. Wrong: old tower untouched by a thousand years, arches as thin hoops, shutters through the roof.
+4. Lane, 24 seeds, clips. Wrong: all seeds one household in one colour, camera through a tree, mortar in front of brick.
+5. Repairs and full-size pictures. Wrong: planks and stones in the air, a street that ended in nothing, sheared courses on the bridge. Mended.
+
+No photographs could be opened from here, so nothing was laid beside a real one, and no fresh judge has seen the pictures. The judging is the maker's own.
+
+## 12. What works, what does not
+
+**Works**: walls, roofs and hulls hold up from a kilometre to an arm's length; houses follow climate, stuff, purse and land price and differ for a reason; everything passes the structural check; one abbey at any year; boats at their true waterline, leaning to their sails, riding the picture's own waves; the same seed gives the same mesh bit for bit.
+
+**Does not, or not yet**
+- *Thatch*: brows and eaves look moulded from 10 m; the cut edge should show thousands of ends.
+- *Timber frames*: braces meet posts without joints or pegs; some studs taper oddly at windows.
+- *Glass towers*: too dark and too much alike along a street; no signs, doors, shops or street life. The street picture is the weakest of the city.
+- *Freighter and ferry*: clean, simple masses; no plates' seams seen, few fittings, no crew. They read as models at a second look.
+- *Wreck*: planks end square and thin; real ones split and curl.
+- *Pyramid*: blocks too even in tone, no slope of rubble at the foot.
+- *Mud and lime coats*: soft clouds of tone; no cracks, no flakes with an edge, no drips from the poles.
+- *Lighthouse shelf*: the seaward edge is still a height map and smears; it needs rock with sides from `cloud/rock-look`.
+- *Lane*: one far cell of bushes hangs like green mist before the church.
+- *Castle*: only its gate side has been looked at; the yard is empty.
+- *Not drawn*: smoke, worn steps, people, beasts, lit rooms, furniture beyond curtains, dormers in stiff roofs, vaults under the abbey roof, a watermill.
+- *Settlement check*: the picture of a village here is laid out by hand and should be replaced by theirs.
+- *Kinds other than dwellings* take their sizes from their records, not from a `Plot`.
+- *Physics*: hand formulas without earthquakes, snow drifts or settling ground; ruin rates are ours.
+- *Wavelengths*: walls and hulls keep three colour numbers, not spectra. In the near infrared they are guessed from brightness and the sky is left in colour; the thermal sheet uses one warming figure for every built stuff.
+
+**Clips**: `boats-in-a-breeze.mp4`, 120 frames, each from its time alone. `kilometre-to-latch.mp4`, 216 frames, five levels of the house blended by size on screen; land and trees keep one level throughout, so it proves the house, not the forest.
