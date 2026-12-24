@@ -106,3 +106,7 @@ Joined at 74f8ecfb. What the join asked for, and what became of it:
 5. *`sceneState` reads cache keys:* it still has two callers, `show` and `arrive`.
 6. *Tables:* filled.
 7. *`turn` as radians:* not done. It must change in `cloud/names-and-search` in the same commit, and this job may push only to its own branches.
+
+## Tests
+
+On this branch merged with c498408d: `npm run typecheck` and the shader check pass (127 files). Unit tests: 2423 pass, 3 fail (`ism-continuity`, barred association median; `soft-browser`, no shell to refuse on this machine; `splat`, test 4). The same three fail with the same numbers on `foundation-next` 2952a7db without this branch. Own tests: `universe-sky`, `universe-session`, `universe-glow`, `census-mass`; in a browser `tools/universe/store-check.mjs`.
