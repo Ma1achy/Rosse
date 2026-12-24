@@ -16,7 +16,7 @@ interface Part { m: number; z: number; l: number }
 export function fly(k: Rocket, keep = .5): Flight {
   const S = k.stages.slice(0, k.goal === 'hop' ? 1 : k.stages.findIndex(s => s.use === 'push') + 1), has = (f: string) => k.faults.includes(f as never), c = (n: string) => chance(k.seed, 'fly', n), hop = k.goal === 'hop';
   const fuel = S.map(s => s.prop), nb = k.boosters?.n ?? 0, B = k.boosters?.stage; let bFuel = B ? B.prop : 0, bOn = nb, cur = 0, topMass = k.payload; const ev: Event[] = [], path: Sample[] = [];
-  let r = R0, a = 0, vr = 0, va = SPIN * R0, th = 0, om = 0, bend = 0, bv = 0, t = 0, lit = false, liftAt = -1, high = 0, fast = 0, push = 0, qMax = 0, qTold = false, turns = 0, end: End | null = null, cause = '', crewDown = 0, dead = false, still = false, headless = false, separated = -99, apoTold = false, thruNow = 0; const lengths = S.map(s => s.len), topLen = Math.max(3, k.height - k.stages.reduce((q, s) => q + s.len, 0) + k.stages.slice(S.length).reduce((q, s) => q + s.len, 0));
+  let orb: Flight['orbit']; let r = R0, a = 0, vr = 0, va = SPIN * R0, th = 0, om = 0, bend = 0, bv = 0, t = 0, lit = false, liftAt = -1, high = 0, fast = 0, push = 0, qMax = 0, qTold = false, turns = 0, end: End | null = null, cause = '', crewDown = 0, dead = false, still = false, headless = false, separated = -99, apoTold = false, thruNow = 0; const lengths = S.map(s => s.len), topLen = Math.max(3, k.height - k.stages.reduce((q, s) => q + s.len, 0) + k.stages.slice(S.length).reduce((q, s) => q + s.len, 0));
   // stiffness: struts help; soft joints hurt. Lowest wave of a free rod goes down with length.
   const wave0 = (3.4 + 1.1 * Math.min(1, k.struts / 40)) * (45 / Math.max(20, k.height)) * (has('soft') ? .30 + .12 * c('soft') : 1) * 2 * PI, bias = has('fin') ? .05 + .22 * c('fin') : .002 * (c('b') - .5), deadB = has('booster-dead') ? 1 : 0, sign = has('gyro') ? -1 : 1;
   const say = (what: What, note?: string) => { ev.push({ t: Math.round(t * 100) / 100, what, h: r - R0, v: Math.sqrt(vr * vr + (va - SPIN * r) ** 2), ...(note && { note }) }); };
@@ -77,6 +77,5 @@ export function fly(k: Rocket, keep = .5): Flight {
   const fire = fuel.slice(cur).reduce((x, y) => x + y, 0) + bOn * bFuel; crewDown = end === 'orbit' || end === 'lost' ? 0 : crewDown || landing(H.g, RHO) * between(.85, 1.1, k.seed, 'down');
   return { end: end!, events: ev, path, lasts: t, high, east: (a - SPIN * t) * R0, fast, push, stage: cur + 1, fire, ...(orb && { orbit: orb }), cause, down: crewDown, turns };
 }
-let orb: Flight['orbit'];
 const angle = (x: number) => x - 2 * PI * Math.round(x / (2 * PI));
 const asinc = (x: number) => atan2(x, Math.sqrt(1 - x * x));

@@ -39,7 +39,7 @@ const L: World[] = [
     changes: [c('distance', '20 radii of Here', '43 radii', 'at 20 radii on a world that turns in six hours the tides would drive it off by 3 m a year; it could be only 5 million years old')] }),
   made('second', H, { name: 'Second Go', gloss: 'there had been a first', mean: 120, e: .02, inc: 174, albedo: .38, relief: 5e3, a: 6.1e8,
     changes: [c('way round', 'with the others, leaning 6 degrees', 'against them, leaning 6 degrees', 'with Nearly moved out, no orbit the right way round is safe from both Nearly and the star; backwards it is, and says that it was caught'),
-      c('distance', '78 radii of Here', '98 radii', 'the same')] }),
+      c('distance', '78 radii of Here', '98 radii', 'the same: room from Nearly, and a hold on Here')] }),
   made('further', 'lamp', { name: 'Further', gloss: 'a compromise between two crews', mean: 180, lean: 0, albedo: .22, tau: .13, relief: 9e3, day: 211398, locked: true, air: { CO2: 6400, N2: 260, Ar: 90 },
     changes: [c('day', '18 hours, the same as its moon\'s round', '58.7 hours, the same as its moon\'s round', 'the lock is kept; at real size the round takes longer')] }),
   made('elbow', 'further', { name: 'Elbow', gloss: 'always in the way', mean: 0, albedo: .10, relief: 6e3, locked: true }),
