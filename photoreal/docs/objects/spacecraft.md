@@ -213,7 +213,9 @@ Small copies are in `rounds/` of the picture branch.
 7. Thick smoke by the two-stream law; young puffs smaller than the net no longer vanish; traffic in view.
 8. Full size: foil crumpled finer, moon and coast framed again; the five-hands lander lost its face and its porch; plates of grown hulls close at their corners; the ship in the yard is really unfinished; entry seen from ahead. A key shared by two programs had let craft go 2.2 s too early; it has its own name now and a test.
 
-Only round 3 was judged by someone else; the rest by the maker.
+9. A second fresh judge on ten finished pictures took none of them for a photograph at second glance (one passed for a second, two were called close). Weakest: the ice world under the grown ship, the entry, the grown shell. Then: another world, a glow that hugs the shield and spills over its rim, plates a third of the size, duller shell without square lights, softer flame, side rails on the rungs. Left as they are: black shadows with too little light from the world below, the stiff suited figure and flat clouds (shared parts), plain spheres in the yard, a flame brighter than the hull above it seems to say.
+
+Rounds 3 and 9 were judged by someone else; the rest by the maker.
 
 ## 13. Tests
 
