@@ -4,7 +4,7 @@ import numpy as np
 import dense, label
 from quartz import ink
 B = dense.BOHR if hasattr(dense, 'BOHR') else .529177210903
-def seen(f, field, W, H, deep, n=160, tilt=.35):
+def seen(f, field, W, H, deep, n=70, tilt=.35):
     """|psi|^2 added up along the line of sight. field in bohr."""
     x, y = np.meshgrid((np.arange(W) + .5 - W / 2) * field / W, (H / 2 - np.arange(H) - .5) * field / W); c, s = math.cos(tilt), math.sin(tilt); out = np.zeros((H, W))
     for z in (np.arange(n) + .5 - n / 2) * 2 * deep / n: out += f(x, y * s + z * c, y * c - z * s) ** 2

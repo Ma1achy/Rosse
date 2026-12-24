@@ -7,21 +7,22 @@ from scope import *
 from quartz import ink, warm, scale01, trace, probe_atoms
 SEED = 21
 def plane(field, W, H): return np.meshgrid((np.arange(W) + .5 - W / 2) * field / W, (H / 2 - np.arange(H) - .5) * field / W)
+def bend(Y): return 2600 * np.sin(Y / 38000 + .4)
 def veins(x, y, px):
     """Share of vein, 0..1, by order: midrib, side veins, net, fine net. Each order's width follows what it must feed."""
-    X, Y = x + 23000., y + 6000.; wx, wy = X + 900 * fbm(X / 9000, Y / 9000, 31, 3), Y + 900 * fbm(X / 9000, Y / 9000, 41, 3); out = np.zeros_like(x)
-    def lay(d, w): return soft(w + px * .7, max(w * .35, 0) - px * .2, d) * min(1, w / (px * .7)) if w < px else soft(w * 1.25 + px * .5, w * .55, d)
+    X, Y = x + 23000., y + 6000.; X = X + bend(Y) - bend(6000.); wx, wy = X + 900 * fbm(X / 9000, Y / 9000, 31, 3), Y + 900 * fbm(X / 9000, Y / 9000, 41, 3); out = np.zeros_like(x)
+    def lay(d, w): return soft(w * 1.25 + px * .6, w * .55 - px * .2, d) * np.minimum(1, w / (px * .7))
     mid = np.abs(X); out = np.maximum(out, lay(mid, 520 - .004 * np.abs(Y).mean()))
     sp = 9500.; wy = wy + 2600 * fbm(X * 0 + np.sign(X) * 3, Y / 21000, 33, 2) + 900 * fbm(X / 13000, Y / 13000, 35, 3); s = (wy - .62 * np.abs(X) - 5e-6 * X * X * np.sign(1)) / sp + .5 * (X > 0) * .8; k = np.floor(s); d = np.abs(s - k - .5) * sp * .82; out = np.maximum(out, lay(d, 210 * (1 - .55 * np.clip(np.abs(X).mean() / 42000, 0, 1))))
     for size, w, sd in ((2100., 70., 51), (640., 26., 61)):
-        d1, d2, *_ = cells(wx / size, wy / size + .3 * wx / size, sd); gap = (d2 - d1) * size * .5; free = 1.; out = np.maximum(out, lay(gap, w) * (.8 if w > 50 else .6))
+        d1, d2, I, J, vx, vy = cells(wx / size, wy / size + .3 * wx / size, sd); gap = (d2 - d1) * size * .5; out = np.maximum(out, lay(gap, w * (.55 + .9 * vhash(I // 2, J // 2, sd + 5))) * (.8 if w > 50 else .6)) if w > 50 else np.maximum(out, np.maximum(lay(gap, w), lay(np.where(vx * np.cos(6.28 * vhash(I, J, 67)) + vy * np.sin(6.28 * vhash(I, J, 67)) > -.05, np.abs(vy * np.cos(6.28 * vhash(I, J, 67)) - vx * np.sin(6.28 * vhash(I, J, 67)) + .05 * np.sin(vx * 9)) * size, 1e6), w * .55) * (vhash(I, J, 69) < .7)) * .6)      # the finest end blind among the cells
     return out
 def outline(x, y):
     """Under 0 on the leaf: an egg with small teeth."""
-    X, Y = x + 23000., y + 6000.; t = np.clip((Y + 62000) / 124000, 0, 1); w = 40000 * (np.sin(math.pi * t ** .8) ** .8) + 1; u = Y / 3300 + .25 * lattice_noise(Y / 5000, X * 0, 17); u = u - np.floor(u); saw = np.minimum(u / .82, (1 - u) / .18); return np.abs(X + 1500 * np.sin(Y / 30000)) - w - 800 * saw * (w > 4000) - 700 * fbm(Y / 9000, X * 0 + np.sign(X), 19, 3)
+    X, Y = x + 23000., y + 6000.; t = np.clip((Y + 62000) / 124000, 0, 1); w = 40000 * (np.sin(math.pi * t ** .8) ** .8) + 1; u = Y / 3300 + .25 * lattice_noise(Y / 5000, X * 0, 17); u = u - np.floor(u); saw = np.minimum(u / .82, (1 - u) / .18); return np.abs(X + bend(Y) - bend(6000.)) - w - 800 * saw * (w > 4000) - 700 * fbm(Y / 9000, X * 0 + np.sign(X), 19, 3)
 def tissue(x, y, px, holes=True):
     """Pigment and scatter of the green layer by place: cells with their chloroplasts once a pixel can tell them."""
-    m = 1 + .10 * fbm(x / 1500, y / 1500, 71, 4, px / 1500)
+    m = 1 + .10 * fbm(x / 1500, y / 1500, 71, 4, px / 1500) + .16 * fbm(x / 130, y / 130, 73, 4, px / 130)
     if px < 12: d1, d2, I, J, *_ = cells(x / 38., y / 38., 81); e = (d2 - d1) * 38 / 2; vis = np.clip((12 - px) / 8, 0, 1); m = m * (1 - vis * (.75 * soft(5, 0, e) + .35 * (vhash(I, J, 82) - .5)))
     return m
 def against_light(field, W, H):
@@ -51,9 +52,9 @@ def grains(k, n=11):
     return [(side, -1.15 + 2.3 * (i + .5 + .7 * (u01(SEED, k, side, i, 5) - .5)) / n, u01(SEED, k, side, i, 6), 2.0 + 1.0 * u01(SEED, k, side, i, 7), (u01(SEED, k, side, i, 8) - .5) * 6) for side in (-1, 1) for i in range(n)]
 def skin(field, W, H, mode):
     v = View(field, W, H, na=1.2 if field < 90 else .75, planes=5, deep=8); x, y = plane(field, W, H); I, J, e = jigsaw(x, y); P = pores(field); near = np.full(x.shape, 1e9)
-    for (a, b, t) in P: near = np.minimum(near, np.hypot((x - a) * math.cos(t) + (y - b) * math.sin(t), 1.25 * ((y - b) * math.cos(t) - (x - a) * math.sin(t))) - 14.5)
-    e = np.minimum(e, np.maximum(near, 0)); body = near > 0; dome = np.where(body, 9 * np.sqrt(np.clip(e / 9, 0, 1)), 0); v.phase[2] += .028 * dome; wall = soft(max(1.4, 1.3 * v.px), .4, e) * body; v.phase[2] += .10 * wall * 2.2; v.take[2] += (wall * .34)[..., None] * np.array([.55, .6, .95]) * (mode != 'glow'); v.phase[3] += .012 * 6 * fbm(x / 7, y / 7, 111, 4, v.px / 7)
-    if mode != 'glow': under = np.exp(-(tissue(x, y, v.px) * .55)[..., None] * GREEN * 1.1); v.take[0] += -np.log(under) * (.55 + .45 * blur(np.maximum(0, fbm(x / 34, y / 34, 113, 2)), 12 / v.px))[..., None]
+    for (a, b, t) in P: near = np.minimum(near, np.hypot((x - a) * math.cos(t) + (y - b) * math.sin(t), 1.62 * ((y - b) * math.cos(t) - (x - a) * math.sin(t))) - 16.)
+    e = np.minimum(e, np.maximum(near, 0)); body = near > 0; dome = np.where(body, 9 * np.sqrt(np.clip(e / 9, 0, 1)), 0); v.phase[2] += .028 * dome; wall = soft(max(1.4, 1.3 * v.px), .4, e) * body; v.phase[2] += .10 * wall * 1.3; v.take[2] += (wall * .22)[..., None] * np.array([.55, .6, .95]) * (mode != 'glow'); v.phase[3] += .012 * 6 * fbm(x / 7, y / 7, 111, 4, v.px / 7)
+    if mode != 'glow': under = np.exp(-(tissue(x, y, v.px) * .62 * (1 - .8 * blur(veins(x, y, v.px), 9 / v.px)))[..., None] * GREEN * 1.1); v.take[0] += -np.log(under) * (.55 + .45 * blur(np.maximum(0, fbm(x / 34, y / 34, 113, 2)), 12 / v.px))[..., None]
     if mode == 'glow': v.glow[2] += (wall * .9)[..., None] * np.array([.05, .55, .75]) * .55
     for k, (a, b, t) in enumerate(P):
         w = v.at(a, b, t, 20)
@@ -93,7 +94,7 @@ def plastid(field, W, H, seed=3):
     x, y = plane(field, W, H); px = field / W; bx = x + .0; by = y - .10 * (x / 2.6) ** 2; q = np.sqrt((bx / 2.75) ** 2 + (by / 1.16) ** 2) + .018 * fbm(x / .6, y / .6, 131, 3); inside = q < 1; edge = (q - 1) * 1.16
     cyt = .27 + .10 * fbm(x / .25, y / .25, 181, 3); wl = y - 1.62 - .12 * np.sin(x * .9) - .05 * fbm(x / .5, y / .5, 183, 3); vac = y + 1.42 + .10 * np.sin(x * 1.3 + 1) + .05 * fbm(x / .6, y / .6, 185, 3); cyt = np.where(wl > 0, .34 + .05 * np.sin(wl * 60 + 2 * fbm(x / .4, y / .4, 187, 2)), cyt); cyt = np.where(vac < 0, .055, cyt)
     for c, wd in ((wl + .035, .0045), (vac - .0, .0045)): cyt = cyt + .45 * np.exp(-(c / max(wd, px * .6)) ** 2) * min(1, .0075 / px)
-    mx, my = x - 2.62, y + .93; mq = np.sqrt((mx / .52) ** 2 + (my / .30) ** 2) + .05 * fbm(x / .3, y / .3, 189, 2); mito = mq < 1; cyt = np.where(mito, .46 + .22 * (np.sin(mx * 62 + 3 * fbm(x / .3, y / .3, 191, 2)) > .55), cyt); cyt = cyt + .40 * np.exp(-((mq - 1) * .3 / max(.006, px * .7)) ** 2) * min(1, .012 / px); rb2 = cells(x / .045, y / .045, 193); free = (wl < -.05) & (vac > .03) & ~mito & ~inside; cyt = cyt + np.where(free & (vhash(rb2[2], rb2[3], 195) < .33), .33 * soft(.40, .2, rb2[0]), 0); a = np.where(inside, .30, cyt) + .05 * fbm(x / .06, y / .06, 133, 5, px / .06) * np.where(inside, 1, .8) * (vac > 0); rib = cells(x / .034, y / .034, 137); a += np.where(inside & (vhash(rib[2], rib[3], 139) < .24), .30 * soft(.42, .25, rib[0]), 0)
+    mx, my = x - 2.62, y + .93; mq = np.sqrt((mx / .52) ** 2 + (my / .30) ** 2) + .05 * fbm(x / .3, y / .3, 189, 2); mito = mq < 1; cyt = np.where(mito, .46 + .22 * soft(.35, .75, np.sin(mx * 48 + 7 * fbm(x / .22, y / .22, 191, 2))) * (np.abs(my + .05 * np.sin(mx * 20)) < .30 * (.35 + .65 * lattice_noise(mx * 8, my * 0, 192) ** 2)), cyt); cyt = cyt + .40 * np.exp(-((mq - 1) * .3 / max(.006, px * .7)) ** 2) * min(1, .012 / px); rb2 = cells(x / .045, y / .045, 193); free = (wl < -.05) & (vac > .03) & ~mito & ~inside; cyt = cyt + np.where(free & (vhash(rb2[2], rb2[3], 195) < .33), .33 * soft(.40, .2, rb2[0]), 0); a = np.where(inside, .30, cyt) + .05 * fbm(x / .06, y / .06, 133, 5, px / .06) * np.where(inside, 1, .8) * (vac > 0); rib = cells(x / .034, y / .034, 137); a += np.where(inside & (vhash(rib[2], rib[3], 139) < .24), .30 * soft(.42, .25, rib[0]), 0)
     for off in (0., .021): a += .42 * np.exp(-((edge - .012 + off) / max(.0045, px * .6)) ** 2) * min(1., .0075 / px)
     st = np.hypot((x + .95) / .52, (y - .28) / .22) + .05 * fbm(x / .4, y / .4, 141, 2); star = soft(1.03, .97, st); a = a * (1 - star) + (.15 + .03 * fbm(x / .3, y / .3, 197, 3) + .10 * np.exp(-((st - 1) / .03) ** 2)) * star
     # single membranes that join the piles
