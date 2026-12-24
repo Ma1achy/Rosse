@@ -40,3 +40,69 @@ The five ways in `materials/land-notes.md` ('Five ways that should become the sh
    - Relatives, children of two, and a walk between two materials that is believable at every step.
    - Taste: a cheap score that throws out mud, noise and glare, learned from the quality marks of this catalogue and from judges; a dial from quiet to strange. Show 200 unpicked ones on one sheet, then the share a fresh judge calls real, and beautiful.
    - Cost stays the same however many there are: the engine holds families and numbers, never one shader for each kind.
+
+## The interface for the engine (from SPINE.md beside this page; `src/engine/matter/`)
+The spine's builder writes types, row, `plain` and `matter_light` on his own branch. If they are not on origin/foundation-next yet, write the same files with the same names; they will be joined. Your part: `families/`, `substances`, `tiles`.
+
+**Two tables.** A **substance** is what something is made of: spectra with a source. A **material** says how substances lie at a point: a family plus numbers. Hundreds of materials must not mean hundreds of shaders.
+
+```wgsl
+struct Matter {
+  sub: vec4u,      // substance rows, 0xffffffff = none
+  share: vec4f,    // sum 1
+  n: vec3f,        // shading normal, item frame
+  rough: f32,      // spread of slope, INCLUDING relief lost below fp
+  kelvin: f32,     // 0 = the engine's own temperature
+  shade: f32,      // grey factor from piece to piece, about 1
+  open: f32,       // share of the sky its own relief leaves free
+  wet: f32,        // 0..1, from water and weather, never from the material
+  film: u32, film_um: f32,   // thin coat: varnish, oxide, lichen, ice
+  thick_m: f32,    // way through for light; 0 = opaque
+  below: u32,      // row to show where this one is worn through
+}
+fn mat_at(row: u32, p: vec3f, n: vec3f, fp: f32, cause: Cause) -> Matter   // p: metres, item's REST frame; fp: metres a pixel
+struct Cause { edge: f32, own: f32, up: f32, age: f32 }   // near an edge, this piece's own number, facing up, share of its life
+fn mat_<family>(r: MaterialRow, p: vec3f, n: vec3f, fp: f32, c: Cause) -> Matter   // materials job writes these
+```
+
+**Material row: 16 words, 64 bytes**
+
+| Word | Holds |
+|---|---|
+| 0 | family 8 bits, form 8, flags 16 |
+| 1 | seed |
+| 2, 3 | four substances, u16 each |
+| 4 | their shares, unorm8x4 |
+| 5 | film substance u16, film thickness in um f16 |
+| 6 | rough f16, relief in m f16 |
+| 7, 8 | piece length, height, depth, joint, in m, f16 |
+| 9, 10 | how strongly it answers to heat, water, wind, life; touch, time, radiation, spare: unorm8x4 |
+| 11-15 | ten f16 numbers of the family |
+
+**Substance row on the GPU: 4 x vec4f, made again only when the band changes**
+
+| vec4f | rgb | w |
+|---|---|---|
+| 0 | share sent back | refractive index |
+| 1 | mirror share of a metal | 1 = metal |
+| 2 | loss per m | scatter per m |
+| 3 | 1 - share sent back (heat glow) | thermal inertia |
+
+```ts
+interface Substance { id: string; um: number[]; sent: number[]; metal?: { n: number[]; k: number[] };
+  lossPerM?: number[]; scatterPerM?: number; index: number; inertia: number; source: string; measured: boolean }
+interface Family { id: string; wgsl: string; twin(r: MaterialRow, p: V3, n: V3, fp: number, c: Cause): Matter; numbers: string[] }
+const material: (seed: number, place: PlaceFacts) => MaterialRow;   // the endless maker: seed + place in, row out
+```
+
+**Rules**
+- Never a colour. One substance table for the whole engine.
+- `src/photometric/body/land/spectra.ts` says its own numbers were typed from memory. Bring them in with `measured: false`.
+- A family returns the **mean over fp**. Relief smaller than fp goes into `rough`: `rough² += variance of the lost slope`.
+- Wear needs a cause from `Cause`. No free noise: drop `wearOf`.
+- The switch over families is generated from the list. A kind never branches on a family.
+
+**Tests:** row packs and unpacks to the same bytes; shares sum to 1; twin against WGSL on 4096 points; mean at 8 fp equals the mean of 64 samples at fp; no share sent back above 1; every substance has a source.
+
+**Spine's part:** a `plain` family, one grey substance, and `matter_light`. The materials job replaces nothing, it only adds.
+
