@@ -7,3 +7,4 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `rounds/01-first-plans.png` | the chief town of one region in 1300, 1700, 1900 and 2020. Wrong: most blocks of 2020 are empty, there is no harbour, the town wall crosses water |
 | `rounds/02-plans.png` | with harbour, piers, container port, channel, buoys and a light. Wrong: a town of mixed ages is still too even |
 | `rounds/03-first-land.png` | first drawings in light, at draft size: open fields of 1300, fishing village, railway, lane, city of today. Wrong: hedges as tall as houses, towers all of one height in one clump, city seen into the sun |
+| `rounds/04-steps-city-dry-plan.png` | rice steps on wet hills, a tower city, plans of a dry-land and a wet-hill town. Wrong: steps have saw-tooth water edges, towers stand everywhere at the same height, haze too heavy |
