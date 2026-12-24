@@ -13,13 +13,13 @@
  "plan": {
   "kind": "house",
   "w": [
-   8,
-   11
+   6.5,
+   9.5
   ],
   "d": 9,
   "storeys": [
-   4,
-   7
+   3,
+   8
   ],
   "high": 3.1,
   "grow": 1,
@@ -47,17 +47,17 @@
  },
  "open": {
   "head": "round",
-  "w": 0.8,
-  "h": 1.35,
-  "sill": 0.7,
+  "w": 0.72,
+  "h": 1.15,
+  "sill": 0.6,
   "share": 0.85,
   "fill": "casement",
   "grid": [
    2,
    3
   ],
-  "rise": 0.05,
-  "hood": "frame",
+  "rise": 0.07,
+  "hood": "fan",
   "hoodOf": "limewash",
   "door": {
    "w": 1.1,
@@ -89,11 +89,11 @@
     "bend": 0.5,
     "n": 3
    },
-   "cell": 0.55,
+   "cell": 0.42,
    "of": [
     "flatbrick",
     "limewash",
-    "limewash"
+    "flatbrick*0.300/0.150/0.090"
    ],
    "depth": 0.012,
    "from": 0.1
@@ -102,16 +102,16 @@
    "on": "cornice",
    "craft": "paint",
    "motif": {
-    "rule": "chevron",
+    "rule": "diamond",
     "fold": 8,
     "bend": 0.5,
     "n": 3
    },
-   "cell": 0.55,
+   "cell": 0.42,
    "of": [
     "flatbrick",
     "limewash",
-    "limewash"
+    "flatbrick*0.300/0.150/0.090"
    ],
    "depth": 0.012,
    "from": 0
@@ -164,7 +164,7 @@
     0.18
    ]
   ],
-  "alike": 0.7
+  "alike": 0.2
  },
  "near": [
   "brick-plain",

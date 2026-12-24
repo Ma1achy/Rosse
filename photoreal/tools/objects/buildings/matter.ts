@@ -69,6 +69,7 @@ export const MATTER = {
   lamp: { weight: 8, press: 0, bend: 0, stiff: 0, years: 1, tone: { bed: g(1), spread: 0 }, skin: { kind: 5, refl: [60, 52, 38] } },
   rope: { weight: 8, press: 0, bend: 0, stiff: 1, years: 8, tone: { bed: g(1), spread: 0.1 }, skin: wood([0.26, 0.205, 0.13], { lichen: 0, moss: 0 }) },
   dim: { weight: 5, press: 1, bend: 1, stiff: 1, years: 30, tone: { bed: g(1), spread: 0 }, skin: stone([0.10, 0.080, 0.060], { moss: 0, lichen: 0, bump: 0 }) },
+  bedleaf: { weight: 8, press: 0, bend: 0, stiff: 0, years: 1, tone: { bed: [[1, 1, 1], [1.3, 1.2, 0.8]], spread: 0.3 }, skin: { kind: 0, refl: [0.075, 0.135, 0.035], tran: [0.08, 0.16, 0.03], rough: 0.5 } },
   // added by cloud/architecture: what other ways of building use
   cells: { weight: 25, press: 30, bend: 25, stiff: 70, years: 30, tone: { bed: g(1), spread: 0 }, skin: { kind: 7, refl: [0.035, 0.045, 0.075], tran: [0.01, 0.01, 0.015], rough: 0.05, f0: 0.05, bump: 0.05 } },
   felt: { weight: 4, press: 0, bend: 0, stiff: 0, years: 6, swell: 0.02, tone: { bed: g(1), spread: 0.05 }, skin: { kind: 6, refl: [0.60, 0.57, 0.49], rough: 1, vein: 7, bump: 0.10, spot: 0.9 } },
