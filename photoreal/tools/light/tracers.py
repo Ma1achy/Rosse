@@ -29,14 +29,19 @@ class Living:
             if not keep: [os.remove(f + e) for e in ('.view', '.raw', '.raw.aov')]
         return o
 class Builders:
-    """../objects/space-builders: things under a hard sun. Its scenes hold their own camera, so only the sun is free: name the scene and its keys; `sun` becomes sunaz and sunup. eye, look and lens of the view are for scoring only and must be those of the scene."""
+    """../objects/space-builders: things under a hard sun. base: the scene's own keys. Two ways to light: where the scene takes a sun (sunaz, sunup) the sun is free and the camera is the scene's own; where its sun is fixed (sun=its direction, degrees) the place to stand is free, given to the scene as ex ey ez and lx ly lz.
+    seen: whether the sun reaches a face is judged from the light itself, more than .45 of what a bare sun would give."""
     kind = 'space'
-    def __init__(self, scene, base, prog=None): self.scene, self.base = scene, base; self.prog = prog or os.environ.get('BUILDERS') or OBJ + '/space-builders/target/release/builders'; self.dir = tempfile.mkdtemp(prefix='light-')
+    def __init__(self, scene, base, prog=None, sun=None): self.scene, self.base, self.sun = scene, base, sun; self.prog = prog or os.environ.get('BUILDERS') or OBJ + '/space-builders/target/release/builders'; self.dir = tempfile.mkdtemp(prefix='light-')
     def draw(self, views, w, h, spp, more=None, keep=None):
-        o = []
-        for v in views:
-            f = keep or self.dir + '/a'; k = {**self.base, 'sunaz': v['sun'][0], 'sunup': v['sun'][1], 'w': w, 'h': h, 'spp': spp, 'depth': 1, **(more or {})}; r = subprocess.run([self.prog, self.scene, f + '.f32', *[f'{a}={b}' for a, b in k.items()]], capture_output=True, text=True, cwd=os.path.dirname(self.prog) + '/../..')
+        o = []; run = lambda k, f: subprocess.run([self.prog, self.scene, f + '.f32', *[f'{a}={b}' for a, b in {**self.base, 'w': w, 'h': h, 'spp': spp, 'depth': 1, **k, **(more or {})}.items()]], capture_output=True, text=True, cwd=os.path.dirname(self.prog) + '/../..'); names = [keep if keep and len(views) == 1 else f'{self.dir}/{i}' for i in range(len(views))]
+        if self.sun is not None:      # one growing of the scene for all eyes (switch/space-builders-views.patch)
+            open(self.dir + '/list', 'w').write('\n'.join(' '.join([f + '.f32', *map(str, (*v['eye'], *v['look']))]) for f, v in zip(names, views))); r = run(dict(views=self.dir + '/list'), self.dir + '/none')
             if r.returncode: raise RuntimeError(r.stderr[-800:])
-            l, _ = F.load(f + '.f32'); q = np.fromfile(f + '.f32.aov', '<f4').reshape(h, w, 7).astype(float); a, e = (math.radians(x) for x in v['sun']); s = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)]); c = q[..., 3:6] @ s; alb = q[..., :3] @ F.LUM; dep = np.where(q[..., 6] > 0, q[..., 6], 1e9); full = 133 / np.pi * np.maximum(alb, .02) * np.maximum(c, .02); seen = np.stack([(l @ F.LUM > .45 * full) & (c > .05), c > .05, alb, dep], -1).astype(float); o.append((l, seen))      # sun arriving is judged from the light itself: more than .45 of what a bare sun would give
+        for f, v in zip(names, views):
+            if self.sun is None:
+                r = run(dict(sunaz=v['sun'][0], sunup=v['sun'][1]), f)
+                if r.returncode: raise RuntimeError(r.stderr[-800:])
+            l, _ = F.load(f + '.f32'); q = np.fromfile(f + '.f32.aov', '<f4').reshape(h, w, 7).astype(float); a, e = (math.radians(x) for x in v['sun']); s = np.array([math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)]); c = q[..., 3:6] @ s; alb = q[..., :3] @ F.LUM; dep = np.where(q[..., 6] > 0, q[..., 6], 1e9); full = 133 / np.pi * np.maximum(alb, .02) * np.maximum(c, .02); o.append((l, np.stack([(l @ F.LUM > .45 * full) & (c > .05), c > .05, alb, dep], -1).astype(float)))
             if not keep: os.remove(f + '.f32'); os.remove(f + '.f32.aov')
         return o

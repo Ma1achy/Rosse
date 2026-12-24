@@ -23,6 +23,7 @@ class Thing:
     look: tuple | None = None
     lens: float | None = None      # focal length on 36 mm that must be kept
     eyes: float = 1.6              # height of the eye over the ground, m
+    up: tuple = (0., 0., 1.)       # in space: the thing's own upright, which the picture keeps upright
 @dataclasses.dataclass
 class Place:
     lat: float = 45.; decl: float = 10.        # latitude; how far the sun stands north of the equator that day, degrees. Any world: tilt times the sine of its season
@@ -88,7 +89,9 @@ def stands(tracer, thing, kind):
     """Places to stand: all round, a long lens from afar and a wide one near, on open ground at the height of an eye."""
     if thing.eye: return [dict(eye=thing.eye, look=thing.look or thing.at, lens=thing.lens or 35.)]
     o = []; b = thing.box or (thing.size,) * 3; tall = b[2]; r = thing.size; lenses = [thing.lens] if thing.lens else [24., 45., 85.]
-    if kind == 'space': return [dict(eye=tuple(np.add(thing.at, r * l / 36 * 2.5 * np.array([math.cos(math.radians(a)) * math.cos(math.radians(u)), math.sin(math.radians(a)) * math.cos(math.radians(u)), math.sin(math.radians(u))]))), look=thing.at, lens=l) for l in lenses for a in range(0, 360, 45) for u in (-20, 14, 38)]
+    if kind == 'space':
+        z = np.array(thing.up, float); x = np.cross(z, (z[1], z[2], z[0])); x /= np.linalg.norm(x); y = np.cross(z, x)
+        return [dict(eye=tuple((np.array(thing.at) + r * l / 36 * 2.7 * ((x * math.cos(a) + y * math.sin(a)) * math.cos(u) + z * math.sin(u))).tolist()), look=thing.at, lens=l, up=thing.up) for l in lenses for a in np.radians(np.arange(0, 360, 36)) for u in np.radians((-52, -28, -9, 9, 28, 52))]
     far = max(r * l / 36 * 2.6 for l in lenses); high = tops(tracer, thing, far * 1.1); foot = thing.at[2] - tall
     for l in lenses:
         for a in range(0, 360, 30):
@@ -114,13 +117,14 @@ def choose(tracer, thing, place=None, n=3, seed=1, say=None, tries=(72, 40), sun
     one = [dict(c, sun=s, sky=w0) for c in cams for s in suns]; one = [v for v in one if fair(v, kind)] or [dict(c, sun=(aim(c['eye'], c['look'])[0] + 70, 12.), sky=w0) for c in cams]
     if len(one) > tries[0]: one = [one[i] for i in sorted(g.permutation(len(one))[:tries[0]])]
     def draw(vs): vs = [{**v, **moment(v, thing, v['sky'])} for v in vs]; return [dict(v, **score(thing, v, l, s, kind)) for v, (l, s) in zip(vs, tracer.draw(vs, W, H, 4))]
-    a = sorted(draw(one), key=lambda r: -r['total']); keep = lambda r: {k: r[k] for k in ('eye', 'look', 'lens', 'sun', 'sky')}; two = []; line = path(place, 961)
+    a = sorted(draw(one), key=lambda r: -r['total']); keep = lambda r: {k: r[k] for k in ('eye', 'look', 'lens', 'sun', 'sky', 'up') if k in r}; two = []; line = path(place, 961)
     for r in apart(a, 6):
         if kind == 'ground': two += [{**keep(r), 'sky': s} for s in place.weathers if s != w0]
         for _ in range(3):       # small steps: another minute of the same day, a step aside
-            v = keep(r); s = v['sun']; q = min(range(961), key=lambda i: turn(line[i][0], s[0]) * math.cos(math.radians(s[1])) + abs(line[i][1] - s[1])); v['sun'] = tuple(round(x, 2) for x in line[int(np.clip(q + g.normal(0, 14), 0, 960))]) if kind == 'ground' else (s[0] + g.normal(0, 12), float(np.clip(s[1] + g.normal(0, 9), -80, 80)))
+            v = keep(r); s = v['sun']; q = min(range(961), key=lambda i: turn(line[i][0], s[0]) * math.cos(math.radians(s[1])) + abs(line[i][1] - s[1])); v['sun'] = tuple(round(x, 2) for x in line[int(np.clip(q + g.normal(0, 14), 0, 960))]) if kind == 'ground' else s if len(suns) == 1 else (s[0] + g.normal(0, 12), float(np.clip(s[1] + g.normal(0, 9), -80, 80)))
             if v['sun'][1] < (-5 if thing.lamps else .8) and kind == 'ground': v['sun'] = s
-            if not thing.eye: d = np.subtract(v['eye'], v['look']); t = g.normal(0, .12); k = math.exp(g.normal(0, .08)); v['eye'] = tuple(np.add(v['look'], [k * (d[0] * math.cos(t) - d[1] * math.sin(t)), k * (d[0] * math.sin(t) + d[1] * math.cos(t)), d[2]]).tolist())
+            if not thing.eye and kind == 'ground': d = np.subtract(v['eye'], v['look']); t = g.normal(0, .12); k = math.exp(g.normal(0, .08)); v['eye'] = tuple(np.add(v['look'], [k * (d[0] * math.cos(t) - d[1] * math.sin(t)), k * (d[0] * math.sin(t) + d[1] * math.cos(t)), d[2]]).tolist())
+            if not thing.eye and kind == 'space': d = np.subtract(v['eye'], v['look']); q = d + g.normal(0, .14, 3) * np.linalg.norm(d); v['eye'] = tuple((np.array(v['look']) + q * np.linalg.norm(d) / np.linalg.norm(q) * math.exp(g.normal(0, .06))).tolist())
             two.append(v)
     b = draw([v for v in two if fair(v, kind)][:tries[1] + 12]); ranked = sorted(a + b, key=lambda r: -r['total']); best = apart(ranked, n)
     if say: say(f"{len(ranked)} drafts; best {best[0]['total']:.2f}, middle {np.median([r['total'] for r in ranked]):.2f}")
