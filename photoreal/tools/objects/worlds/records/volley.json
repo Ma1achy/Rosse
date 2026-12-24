@@ -1,0 +1,123 @@
+{
+ "v": 1,
+ "id": "volley",
+ "name": "Volley",
+ "title": "Two moons, one wood",
+ "seed": 50292,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Seed pods build steam until they fire hard enough to leave the moon, and for ages two moons have been shooting the same forest at each other.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.0035,
+  "radius": 0.165,
+  "day": 32.5,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.93,
+   "lum": 0.748,
+   "teff": 5510,
+   "far": 1.117
+  }
+ ],
+ "host": {
+  "mass": 100,
+  "radius": 10.5,
+  "far": 240,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.004,
+  "mix": {
+   "CO2": 0.7,
+   "N2": 0.3
+  }
+ },
+ "T": -45,
+ "swing": 25,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Grey soil with fat upright pods.",
+ "weather": "Hardly any.",
+ "sky": "A giant, and beside it a sister moon as wide as a hand, green on this side.",
+ "life": {
+  "chem": "peroxide",
+  "feeds": "light",
+  "stand": 0.3,
+  "plans": "gun-pods, crater seedlings, scavengers of misfires",
+  "web": "light, pods, craters, seedlings; scavengers",
+  "moves": "scavengers run toward the thump"
+ },
+ "people": null,
+ "see": "A thump, a white streak going up, and it does not come down.",
+ "later": "The sister's seeds land here at dusk. They are a little different each age. It has become a conversation.",
+ "stand": {
+  "where": "a ridge among old pods, ears covered",
+  "when": "the week when the two moons pass closest"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 3, "n": 1 },
+  "ground": "ash",
+  "grow": [
+   { "kind": "pod", "size": 6, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "crawler", "size": 2, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "twin",
+   "plumes",
+   "stars"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "discs-systems",
+  "motion",
+  "other-life",
+  "planet-air",
+  "planet-giants",
+  "terrain-shared"
+ ],
+ "needs": [
+  "ballistic seeds from moon to moon on fixed paths"
+ ],
+ "lends": [
+  "gun pods",
+  "seed streaks"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0005,
+    0.032
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "air-kept",
+   "why": "thin air, soon lost and slowly renewed by the pods' own steam"
+  }
+ ]
+}

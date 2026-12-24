@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "skittle",
+ "name": "Skittle",
+ "title": "Stones at large",
+ "seed": 669171,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "With a sixth of our weight and heavy air, gales bowl boulders across the plain, and ages of it have made every one of them round.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 0.09,
+  "radius": 0.6068,
+  "day": 34,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.85,
+   "lum": 0.522,
+   "teff": 5200,
+   "far": 1.221
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 4.5,
+  "mix": {
+   "N2": 0.95,
+   "CO2": 0.05
+  }
+ },
+ "T": -47,
+ "swing": 8,
+ "wind": 16,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Smooth pavement with grooves, and round stones as big as houses, some of them moving.",
+ "weather": "Thick slow gales.",
+ "sky": "Beige.",
+ "life": null,
+ "people": null,
+ "see": "A grey ball, taller than you, rolling by at the pace of a bicycle.",
+ "later": "They collect in the south-east corner of the plain, thousands, clicking.",
+ "stand": {
+  "where": "behind the biggest one, which has not moved this century",
+  "when": "the first hour of a gale"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "granite",
+  "grow": [
+   { "kind": "dome", "size": 5, "n": 6 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust",
+   "haze"
+  ]
+ },
+ "uses": [
+  "landforms-dry",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "rolling bodies on closed paths of time"
+ ],
+ "lends": [
+  "wind-rolled boulders"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

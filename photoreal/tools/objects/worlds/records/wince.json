@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "wince",
+ "name": "Wince",
+ "title": "The star with a temper",
+ "seed": 108208,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Every week the red sun flares ten times brighter for ten minutes, and the rocks glow in colours for an hour after.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 386,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.16,
+   "lum": 0.0034,
+   "teff": 3030,
+   "far": 0.06775
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.8,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.15
+  }
+ },
+ "T": 7,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Pale salts and blue-white calcite over dark rock.",
+ "weather": "Even; a warm gust an hour after each flare.",
+ "sky": "A dim red sun with dark patches; once a week, ten minutes of white fire.",
+ "life": null,
+ "people": null,
+ "see": "Red dusk; then everything blue-white; then red dusk with glowing ground.",
+ "later": "Green is one salt, orange another. The ground is a chart of what lies in it, shown once a week.",
+ "stand": {
+  "where": "the salt flat, with shade to hand",
+  "when": "five minutes after a flare"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "glowsalt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "bigsun",
+   "redsun",
+   "glowground"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "stars-close",
+  "terrain-shared"
+ ],
+ "needs": [
+  "minerals that store light and give it back"
+ ],
+ "lends": [
+  "afterglow ground",
+  "weekly flare"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

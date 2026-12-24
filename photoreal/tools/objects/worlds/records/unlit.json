@@ -1,0 +1,141 @@
+{
+ "v": 1,
+ "id": "unlit",
+ "name": "Unlit",
+ "title": "They never found fire",
+ "seed": 553675,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "oxygen"
+ ],
+ "idea": "The air is too poor for any flame, so a great and clever people has law, music, surgery and cities, and no idea what fire is.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 27,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 3.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.92,
+   "lum": 0.716,
+   "teff": 5470,
+   "far": 0.8263
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.86,
+   "O2": 0.11,
+   "CO2": 0.03
+  }
+ },
+ "T": 22,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Warm limestone hills with terraces and white halls.",
+ "weather": "Soft rain.",
+ "sky": "Pale.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "tall soft-footed people with a fan of fingers; lime-laying snails kept for building; glow-moss",
+  "web": "terraces, snails, people",
+  "moves": "people walk; loads go by water"
+ },
+ "people": {
+  "who": "fan-handed people, thirty million",
+  "state": "living",
+  "power": 6000000000,
+  "high": "lime grown by snails, bone, glass from sun lenses, vats and moulds, without fire",
+  "build": "halls grown shell on shell over wicker",
+  "why": "snails lay lime where they are led",
+  "ruins": "white shells of halls, slowly becoming hill"
+ },
+ "see": "A white city without a chimney or a lamp, going quiet as the sun goes.",
+ "later": "In a glass case they keep a silver metal that melts in a warm hand. It is the greatest puzzle of the age, and leads nowhere.",
+ "stand": {
+  "where": "the high terrace",
+  "when": "dusk, when thousands walk home by glow-moss"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 5, "n": 1 },
+  "ground": "chalk",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 4 }
+  ],
+  "build": [
+   { "kind": "domes", "size": 5, "n": 9 },
+   { "kind": "steps", "size": 4, "n": 3 }
+  ],
+  "sky": [
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "buildings laid down in layers by led animals"
+ ],
+ "lends": [
+  "shell-grown halls",
+  "flameless craft"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.15,
+    9.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -8,
+    52
+   ],
+   "p": [
+    0.3,
+    4.8
+   ]
+  }
+ },
+ "broken": []
+}

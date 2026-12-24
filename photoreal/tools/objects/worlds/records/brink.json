@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "brink",
+ "name": "Brink",
+ "title": "One thing in the sky",
+ "seed": 169680,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Its star was thrown out of the galaxy, and the night has no stars in it, only the whole galaxy, seen from outside.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 23,
+  "locked": false,
+  "tilt": 16,
+  "ecc": 0.01,
+  "age": 8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.76,
+   "lum": 0.334,
+   "teff": 4800,
+   "far": 0.5965
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.94,
+   "CO2": 0.06
+  }
+ },
+ "T": 10,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Quiet stony coast.",
+ "weather": "Mild grey days.",
+ "sky": "By night no stars at all: one tilted galaxy, thirty degrees wide.",
+ "life": null,
+ "people": null,
+ "see": "A pale wheel hanging in total black, with its double in the sea.",
+ "later": "You can find where you came from: near the edge, a third of the way round, nothing special.",
+ "stand": {
+  "where": "a sea cliff facing it",
+  "when": "moonless, which is always"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 4, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "galaxywheel",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "galaxy-real",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "universe-catalogue"
+ ],
+ "needs": [],
+ "lends": [
+  "galaxy from outside as the whole night"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

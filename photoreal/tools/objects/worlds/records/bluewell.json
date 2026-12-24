@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "bluewell",
+ "name": "Bluewell",
+ "title": "The springs that light themselves",
+ "seed": 138663,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "oklo"
+ ],
+ "idea": "The ore is so rich in uranium that rain switches it on: water starts the fire, boils away, and stops it, every three hours.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 22,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 1.4,
+  "inner": 0.2,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.9
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.9,
+   "O2": 0.04,
+   "CO2": 0.06
+  }
+ },
+ "T": 19,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Yellow and black ore beds, hot springs.",
+ "weather": "Soft rain; the springs answer it.",
+ "sky": "Low cloud, blue from below.",
+ "life": null,
+ "people": null,
+ "see": "A clear pool that begins to glow blue from the bottom.",
+ "later": "Half an hour lit, two and a half dark, for two hundred thousand years. Nothing for a km round it is alive.",
+ "stand": {
+  "where": "a hill two km off, no nearer",
+  "when": "night, in rain"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 3, "n": 1 },
+  "ground": "ore",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "rain",
+   "bluepools"
+  ]
+ },
+ "uses": [
+  "landforms-fire",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "blue light of fast particles in water"
+ ],
+ "lends": [
+  "self-lighting pools",
+  "rain-run reactors"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

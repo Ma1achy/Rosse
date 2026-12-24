@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "id": "censer",
+ "name": "Censer",
+ "title": "Lighthouses of smell",
+ "seed": 839378,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "umwelt"
+ ],
+ "idea": "On a coast of fog and among a people with poor eyes and splendid noses, every harbour has a tower that burns its own scent, and ships smell their way home.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.92,
+   "lum": 0.716,
+   "teff": 5470,
+   "far": 0.912
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.5,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.2,
+   "CO2": 0.02
+  }
+ },
+ "T": 13,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.75
+ },
+ "ground": "Black reefs, and on every head a stone tower with a smoking bowl.",
+ "weather": "Fog three days in four, a light steady wind.",
+ "sky": "White.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "long-nosed barge people, resin trees, shoal fish",
+  "web": "resin woods, fish, people",
+  "moves": "scull, noses up"
+ },
+ "people": {
+  "who": "barge people, a million",
+  "state": "living",
+  "power": 900000000,
+  "high": "iron, tar, perfume, bells for close work",
+  "build": "scent towers, quays, blending houses",
+  "why": "fog",
+  "ruins": "stumps; the stone still smells after rain"
+ },
+ "see": "A tower in fog, with brown smoke lying out from it as flat as a road.",
+ "later": "Wreckers used to burn a neighbour's scent. It is still the worst word they have.",
+ "stand": {
+  "where": "a boat under the tower, eyes shut",
+  "when": "dusk, three harbours on the wind at once"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 4, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "tower", "size": 6, "n": 3 },
+   { "kind": "boat", "size": 4, "n": 4 },
+   { "kind": "huts", "size": 2, "n": 4 }
+  ],
+  "sky": [
+   "mist",
+   "haze"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "scent towers"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -17,
+    43
+   ],
+   "p": [
+    0.375,
+    6
+   ]
+  }
+ },
+ "broken": []
+}

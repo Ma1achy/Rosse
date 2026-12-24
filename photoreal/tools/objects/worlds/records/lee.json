@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "id": "lee",
+ "name": "Lee",
+ "title": "Always behind the giant",
+ "seed": 559686,
+ "group": "strange",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "It stays on the far side of its giant from the sun, for ever in shadow, and its only daylight is the thin red ring of sunset light bent round the giant's edge.",
+ "body": {
+  "kind": "moon",
+  "made": "ice",
+  "mass": 0.03,
+  "radius": 0.4316,
+  "day": 104000,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.5
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 5.2
+  }
+ ],
+ "host": {
+  "mass": 318,
+  "radius": 11,
+  "far": 53000,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.00002,
+  "mix": {
+   "N2": 1
+  }
+ },
+ "T": -222,
+ "swing": 1,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Smooth frost, faintly pink.",
+ "weather": "A little frost falls, never enough to mark.",
+ "sky": "A black disc as wide as a pea at arm's length, a thin red ring round it, and stars.",
+ "life": null,
+ "people": null,
+ "see": "Low over pink snow, a perfect red ring with nothing in it.",
+ "later": "One arc of the ring is dimmer today. That is weather, on the giant.",
+ "stand": {
+  "where": "the middle of the lit side",
+  "when": "any time; the ring does not set"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "pinksnow",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "redring"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-effects",
+  "planet-giants",
+  "terrain-shared"
+ ],
+ "needs": [
+  "sunlight bent through the edge of a giant as the only lamp"
+ ],
+ "lends": [
+  "ring of sunset light"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "such a place exists, but nothing stays there by itself: something steers this moon"
+  },
+  {
+   "rule": "moon-room",
+   "why": "far beyond the safe part of the giant's reach, at the balance point behind it"
+  },
+  {
+   "rule": "warmth",
+   "why": "it lies in shadow, so the sunlight in the sum never lands"
+  }
+ ]
+}

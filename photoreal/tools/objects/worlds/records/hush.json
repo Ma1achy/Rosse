@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "hush",
+ "name": "Hush",
+ "title": "Dust that settles in days",
+ "seed": 704466,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The air is so still that each long day leaves one thin sheet of dust, and the whole land is a calendar of them.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.35,
+  "radius": 0.7222,
+  "day": 2900,
+  "locked": false,
+  "tilt": 2,
+  "ecc": 0.01,
+  "age": 6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.78,
+   "lum": 0.37,
+   "teff": 4900,
+   "far": 0.7628
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.35,
+  "mix": {
+   "CO2": 0.9,
+   "N2": 0.1
+  }
+ },
+ "T": -31,
+ "swing": 9,
+ "wind": 0.3,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Fine dust in thousands of even layers, cut open by old cracks like the edge of a book.",
+ "weather": "Almost none. The day is four months long and the air barely stirs.",
+ "sky": "Pale tan by day, clear to the ground at night.",
+ "life": null,
+ "people": null,
+ "see": "Cliffs ruled with fine straight lines, thousands of them, all level.",
+ "later": "Every line is one day; near the bottom one thick black line marks a night when something burned.",
+ "stand": {
+  "where": "inside a crack, one hand on the wall",
+  "when": "late in the four-month afternoon"
+ },
+ "look": {
+  "land": { "kind": "mesa", "size": 4, "n": 1 },
+  "ground": "clay",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "layers in rock with a thickness that follows a record of days"
+ ],
+ "lends": [
+  "day-by-day layering",
+  "still air"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

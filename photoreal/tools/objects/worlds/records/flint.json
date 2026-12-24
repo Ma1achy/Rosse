@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "flint",
+ "name": "Flint",
+ "title": "Wind full of quartz",
+ "seed": 483141,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "quartz"
+ ],
+ "idea": "The clouds of this hot giant are quartz: not dust blown up from a ground but crystals grown out of the air itself.",
+ "body": {
+  "kind": "giant",
+  "made": "gas",
+  "mass": 150,
+  "radius": 19,
+  "day": 103,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 5,
+  "albedo": 0.4
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.3,
+   "lum": 2.86,
+   "teff": 6450,
+   "far": 0.05637
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.01,
+  "mix": {
+   "H2": 0.85,
+   "He": 0.14,
+   "H2O": 0.01
+  }
+ },
+ "T": 1180,
+ "swing": 250,
+ "wind": 4000,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None. A deck of glittering haze.",
+ "weather": "Quartz crystals finer than smoke grow in the air and drive past at four km a second.",
+ "sky": "Peach white, with a hard sparkle toward the sun.",
+ "life": null,
+ "people": null,
+ "see": "A pale sky that sparkles, streaming one way.",
+ "later": "All the crystals lie flat in the wind, so the glare has a grain you could steer by.",
+ "stand": {
+  "where": "nowhere; carried with the wind at the edge of evening",
+  "when": "where the long evening begins and the haze thickens"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 6, "n": 1 },
+  "ground": "peach",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "hugesun",
+   "glint",
+   "streaks"
+  ]
+ },
+ "uses": [
+  "giant-descent",
+  "planet-air",
+  "planet-giants"
+ ],
+ "needs": [
+  "haze of lined-up crystals"
+ ],
+ "lends": [
+  "crystal haze"
+ ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "truce",
+ "name": "Truce",
+ "title": "Nothing has ever been eaten",
+ "seed": 53263,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [
+  "nematophyte"
+ ],
+ "idea": "No creature here has ever eaten another, so none has eyes, teeth, shell or fear, and they have become very large and very odd.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 22,
+  "locked": false,
+  "tilt": 15,
+  "ecc": 0.01,
+  "age": 3.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.8572
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.08,
+   "O2": 0.12
+  }
+ },
+ "T": 21,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.86
+ },
+ "ground": "Warm shelf sea, pale mud, clear to forty metres.",
+ "weather": "Soft.",
+ "sky": "Seen from below, a bright skin.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 2,
+  "plans": "quilted fronds, three-fold discs, branching mats",
+  "web": "light and seeping food in; the dead sink and are drunk slowly by all",
+  "moves": "a disc may drift a metre a year"
+ },
+ "people": null,
+ "see": "Quilted fronds, discs and ropes, pink and cream, lying about like cushions.",
+ "later": "You touch one. It has no way to mind. You are the first thing that ever touched it on purpose.",
+ "stand": {
+  "where": "the sea floor, hands to yourself",
+  "when": "noon, the light nets moving over them"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "shallow",
+  "grow": [
+   { "kind": "frond", "size": 7, "n": 7 },
+   { "kind": "dome", "size": 2, "n": 9 },
+   { "kind": "mat", "size": 4, "n": 5 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "gradient",
+   "green"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "reef-life",
+  "terrain-shared",
+  "underwater"
+ ],
+ "needs": [],
+ "lends": [
+  "quilted bodies",
+  "fearless sea floor"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.138,
+    8.8
+   ]
+  }
+ },
+ "broken": []
+}

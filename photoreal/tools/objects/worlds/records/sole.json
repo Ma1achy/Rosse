@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "sole",
+ "name": "Sole",
+ "title": "One kind of everything",
+ "seed": 319522,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "There is one species: the grass, the trees, the things that graze and the things that hunt them are all its children, raised differently.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 25,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 5.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.93,
+   "lum": 0.748,
+   "teff": 5510,
+   "far": 0.8557
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 15,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.55
+ },
+ "ground": "Pasture, wood, bog; all of one flesh.",
+ "weather": "Mild.",
+ "sky": "Fair.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 12,
+  "plans": "five-fingered leaf-children, trunk-children, grazers, hunters, one kind of egg",
+  "web": "leaf feeds grazer feeds hunter; hunters lay the eggs",
+  "moves": "as each is raised"
+ },
+ "people": null,
+ "see": "A quite ordinary landscape, with something odd about the hands.",
+ "later": "The leaf has five fingers. So has the hoof. So has the thing on the bark. Then you see how it looks at you.",
+ "stand": {
+  "where": "the edge of a wood",
+  "when": "spring, when one egg-field hatches into all of it"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 6, "n": 8 },
+   { "kind": "fan", "size": 2, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 3, "n": 4 },
+   { "kind": "flock", "size": 1, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "one genome grown to plant and to beast"
+ ],
+ "lends": [
+  "one body plan for all roles"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "one set of genes that can be raised as grass, tree or beast"
+  }
+ ]
+}

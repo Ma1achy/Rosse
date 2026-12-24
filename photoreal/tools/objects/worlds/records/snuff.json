@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "id": "snuff",
+ "name": "Snuff",
+ "title": "A year and a half of night",
+ "seed": 894531,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A second star drags a great dark disc of dust round with it, and once in twenty-seven years it slides across the sun and puts it out.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 3.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.05,
+   "lum": 1.22,
+   "teff": 5890,
+   "far": 1.265
+  },
+  {
+   "kind": "orange dwarf, 1 au from the first",
+   "mass": 0.7,
+   "lum": 0.24,
+   "teff": 4500,
+   "far": 1.265
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.1,
+   "O2": 0.05
+  }
+ },
+ "T": 10,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Quiet stony hills; on every rise the frost cracks of the last dark.",
+ "weather": "As usual, for twenty-five years; then snow.",
+ "sky": "A sun with a black straight edge coming across it.",
+ "life": null,
+ "people": null,
+ "see": "Half a sun, cut off with a ruler.",
+ "later": "In the middle of the dark there is a day or two of weak light: the disc has a hole.",
+ "stand": {
+  "where": "a hill facing the noon",
+  "when": "the last week of the edge"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "cutsun",
+   "clear"
+  ]
+ },
+ "uses": [
+  "many-suns",
+  "planet-air",
+  "planet-climate",
+  "planet-discs-3",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a disc of dust that hides a sun on a fixed path"
+ ],
+ "lends": [
+  "long eclipse",
+  "cut sun"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

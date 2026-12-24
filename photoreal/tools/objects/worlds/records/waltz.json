@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "waltz",
+ "name": "Waltz",
+ "title": "The sister who comes and goes",
+ "seed": 660977,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "coorbital"
+ ],
+ "idea": "Two planets share one orbit: every ninety years the other catches up, swells to the size of a moon, and backs away again.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 25,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 4.1,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9967
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.18,
+   "CO2": 0.02
+  }
+ },
+ "T": 15,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Broad grass valleys, old hills.",
+ "weather": "Mild; in the meeting years the tides run a metre higher.",
+ "sky": "For most of a century one bright star; then a disc that grows, hangs, and shrinks away.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "grasses with a ninety-year seed, long-lived tortoise-like diggers",
+  "web": "grass, diggers, hunters in the seed years",
+  "moves": "diggers walk to the hills to sleep through the high tides"
+ },
+ "people": null,
+ "see": "A small blue and white disc in the evening, a little larger than last year.",
+ "later": "It never passes. They trade paths at the last moment, and now this one is the faster.",
+ "stand": {
+  "where": "a hill with a clear west",
+  "when": "the year of the closest night"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "grass", "size": 3, "n": 24 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "sister",
+   "stars"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a pair that swaps orbits, as a closed formula of time"
+ ],
+ "lends": [
+  "visiting sister planet"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

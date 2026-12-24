@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "ambry",
+ "name": "Ambry",
+ "title": "The amber shore",
+ "seed": 722078,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A forest that died sixty million years ago left only its resin, and the sea sorts it onto one long golden beach.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 23,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 5.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.88,
+   "lum": 0.6,
+   "teff": 5320,
+   "far": 0.7881
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 11,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.68
+ },
+ "ground": "Blue clay cliffs and beaches of rolled amber.",
+ "weather": "Grey, windy, good for finding.",
+ "sky": "Low cloud, one gap.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 4,
+  "plans": "low wind-cut scrub, sand hoppers",
+  "web": "scrub, hoppers, plovers without wings",
+  "moves": "hoppers leap at each wave"
+ },
+ "people": null,
+ "see": "A beach that glows when the sun gets under the cloud.",
+ "later": "Each piece holds something small, whole; the living woods inland have none of them.",
+ "stand": {
+  "where": "the wet edge, holding one piece to the light",
+  "when": "the moment the low sun finds the gap"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 4, "n": 1 },
+  "ground": "amber",
+  "grow": [],
+  "beasts": [
+   { "kind": "herd", "size": 1, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "amber beach",
+  "things kept in resin"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

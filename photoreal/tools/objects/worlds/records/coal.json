@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "id": "coal",
+ "name": "Coal",
+ "title": "Moon of an ember",
+ "seed": 519316,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It has no sun: it circles a failed star that glows like a coal, and noon is a dull red dark with all the stars out.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.5,
+  "radius": 0.8066,
+  "day": 14.5,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2.8,
+  "inner": 0.4,
+  "albedo": 0.3
+ },
+ "stars": [],
+ "host": {
+  "mass": 9500,
+  "radius": 10.6,
+  "far": 640,
+  "rings": false,
+  "glow": 980
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.4,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": 16,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Black rock, dark red water.",
+ "weather": "Rain on the side that faces the ember, ice on the other.",
+ "sky": "A dull magenta ball with drifting dark bands, and otherwise stars, at noon.",
+ "life": null,
+ "people": null,
+ "see": "A huge dim ember with bands on it, and its long smear on black water.",
+ "later": "The dark bands are clouds of hot sand. When they part, the shore gets warmer in a minute.",
+ "stand": {
+  "where": "a black beach under the ember",
+  "when": "when a hot gap turns toward you"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 2, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "ember",
+   "stars",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "sky-light",
+  "terrain-shared"
+ ],
+ "needs": [
+  "light of a 1000 K body with its bands"
+ ],
+ "lends": [
+  "ember light",
+  "starry noon"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "cloche",
+ "name": "Cloche",
+ "title": "Gardens that brought their own walls",
+ "seed": 780177,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "habitats"
+ ],
+ "idea": "Plants that grow a glass bubble round themselves, thin and strong enough to hold air, warmth and rain on a stone in empty space.",
+ "body": {
+  "kind": "small",
+  "made": "rock",
+  "mass": 1.077e-7,
+  "radius": 0.006278,
+  "day": 19,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.491
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -62,
+ "swing": 45,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Bare dark stone, and on it clear blisters the size of houses.",
+ "weather": "None outside; inside, dew.",
+ "sky": "Black.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.02,
+  "plans": "glass-walled mats, thread roots into ice below",
+  "web": "mats, threads, nothing that bites",
+  "moves": "glass grows a layer a year; spores shot out by steam"
+ },
+ "people": null,
+ "see": "A black rock with green lights in it: gardens under glass, in sun.",
+ "later": "A cracked one, frosted white. And on the crack, from inside, new glass.",
+ "stand": {
+  "where": "between two blisters, in shade",
+  "when": "sunrise through the glass, every nineteen hours"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 3, "n": 1 },
+  "ground": "ash",
+  "grow": [
+   { "kind": "fan", "size": 3, "n": 9 }
+  ],
+  "beasts": [],
+  "build": [
+   { "kind": "domes", "size": 7, "n": 5 }
+  ],
+  "sky": [
+   "stars",
+   "sun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "terrain-shared"
+ ],
+ "needs": [
+  "clear grown shells with frost, dew and a lit inside"
+ ],
+ "lends": [
+  "grown glass houses"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    5
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "chem",
+   "why": "the air is inside the walls, not outside"
+  }
+ ]
+}

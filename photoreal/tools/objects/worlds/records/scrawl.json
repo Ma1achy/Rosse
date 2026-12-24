@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "id": "scrawl",
+ "name": "Scrawl",
+ "title": "Written over every afternoon",
+ "seed": 555049,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Every afternoon hundreds of dust whirls cross the plain and write black curls on it; by morning it is wiped clean.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.22,
+  "radius": 0.6254,
+  "day": 23,
+  "locked": false,
+  "tilt": 22,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.92,
+   "lum": 0.716,
+   "teff": 5470,
+   "far": 0.8839
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.05,
+  "mix": {
+   "CO2": 0.95,
+   "N2": 0.05
+  }
+ },
+ "T": -20,
+ "swing": 30,
+ "wind": 5,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Bright dust a hair thick over black sand.",
+ "weather": "Calm mornings; by two there are a hundred whirls of dust in sight.",
+ "sky": "Pink-brown, tall pale columns leaning.",
+ "life": null,
+ "people": null,
+ "see": "Black loops and curls on a pale ground, as if someone had been trying a pen.",
+ "later": "The columns crackle: rub enough dust together and it throws small blue sparks at dusk.",
+ "stand": {
+  "where": "a boulder top on the plain",
+  "when": "three in the afternoon"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "dustblack",
+  "grow": [
+   { "kind": "curl", "size": 3, "n": 12 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust",
+   "devils"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "dust whirls",
+  "ground scrawl"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

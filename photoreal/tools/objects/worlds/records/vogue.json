@@ -1,0 +1,123 @@
+{
+ "v": 1,
+ "id": "vogue",
+ "name": "Vogue",
+ "title": "Shapes go out of fashion",
+ "seed": 257408,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "They pass genes by touch, and a body changes in days, so shapes spread like fashion: last week crests, this week long legs, everywhere at once.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 25,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.12,
+   "lum": 1.57,
+   "teff": 6050,
+   "far": 1.198
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 20,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Open woods with many clearings.",
+ "weather": "Bright.",
+ "sky": "Strong light.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 10,
+  "plans": "anything, this month; touch-palms on the wrist are the only fixed part",
+  "web": "woods, fruit, all of them; a hunter who spoils a fashion by adopting it",
+  "moves": "gaits change with the legs"
+ },
+ "people": null,
+ "see": "A clearing full of quite different animals that all have the same blue frill.",
+ "later": "By the time you have drawn it, it is over. In the far south they are still wearing the crest.",
+ "stand": {
+  "where": "a much used clearing",
+  "when": "an evening with a new thing in it"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 5, "n": 8 }
+  ],
+  "beasts": [
+   { "kind": "strider", "size": 4, "n": 4 },
+   { "kind": "herd", "size": 3, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "sun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "one trait that sweeps over many body plans in days"
+ ],
+ "lends": [
+  "spreading traits"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "genes passed by touch that remake a grown body in days"
+  }
+ ]
+}

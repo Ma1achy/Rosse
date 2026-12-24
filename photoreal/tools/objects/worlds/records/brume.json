@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "brume",
+ "name": "Brume",
+ "title": "The melted ring",
+ "seed": 398690,
+ "group": "strange",
+ "honesty": "speculative",
+ "sources": [
+  "synestia"
+ ],
+ "idea": "Two planets hit and became neither: one spinning puffed ring of rock vapour, twenty times wider than either.",
+ "body": {
+  "kind": "cloud",
+  "made": "other",
+  "mass": 1.6,
+  "radius": 7,
+  "day": 5,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.0001,
+  "inner": 60000,
+  "albedo": 0.1
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "SiO": 0.7,
+   "Fe": 0.2,
+   "Na": 0.1
+  }
+ },
+ "T": 2250,
+ "swing": 500,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None. Rock as vapour, thicker toward the middle.",
+ "weather": "Rain of melted rock, falling inward for a hundred years.",
+ "sky": "Orange everywhere, white below.",
+ "life": null,
+ "people": null,
+ "see": "Orange fog with white rain falling sideways.",
+ "later": "A moon is condensing out there in the thin part, as drops, as we look.",
+ "stand": {
+  "where": "the thin outer edge, looking in",
+  "when": "year forty after the blow"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 8, "n": 1 },
+  "ground": "fire",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "glow",
+   "drops"
+  ]
+ },
+ "uses": [
+  "early-universe",
+  "giant-descent",
+  "planet-air"
+ ],
+ "needs": [
+  "a thick ring of glowing vapour with rain in it"
+ ],
+ "lends": [
+  "rock-vapour ring"
+ ],
+ "asks": {
+  "ground": {
+   "on": "none",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
+ "broken": []
+}

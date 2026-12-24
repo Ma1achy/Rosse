@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "froth",
+ "name": "Froth",
+ "title": "The lightest world",
+ "seed": 410075,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A planet as light as whipped cream: six times our mass, seven times our width, and an edge that fades out like breath.",
+ "body": {
+  "kind": "giant",
+  "made": "gas",
+  "mass": 6,
+  "radius": 7.5,
+  "day": 531,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.5,
+  "inner": 5,
+  "albedo": 0.35
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.1432
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.2,
+  "mix": {
+   "H2": 0.9,
+   "He": 0.1
+  }
+ },
+ "T": 270,
+ "swing": 60,
+ "wind": 900,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None. Haze that thins so slowly that the edge is a matter of opinion.",
+ "weather": "Smooth, fast, hazy.",
+ "sky": "Pale blue-pink, a sun five times too wide.",
+ "life": null,
+ "people": null,
+ "see": "A soft ball with no outline.",
+ "later": "Its night edge is lit all round, because light goes right through the outer third.",
+ "stand": {
+  "where": "a small rock moon, long since lost; now from a ship",
+  "when": "when it stands before its sun with a glowing rim"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 3, "n": 1 },
+  "ground": "peach",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "hugesun",
+   "haze",
+   "rimglow"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-giants"
+ ],
+ "needs": [],
+ "lends": [
+  "edge-less planet"
+ ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  }
+ },
+ "broken": []
+}

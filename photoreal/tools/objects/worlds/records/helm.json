@@ -1,0 +1,146 @@
+{
+ "v": 1,
+ "id": "helm",
+ "name": "Helm",
+ "title": "A sun under sail",
+ "seed": 607057,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "stellarengine"
+ ],
+ "idea": "They have hung a mirror so large beside their sun that its own light pushes it along, and the whole system is sailing somewhere.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 25,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9894
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 15,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Good farming country. Two noons.",
+ "weather": "Good.",
+ "sky": "By day the sun; opposite it, a second, softer one: its image in a mirror as wide as an orbit.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 10,
+  "plans": "plants with two flowering hours, people",
+  "web": "fields, people",
+  "moves": "walk, sail"
+ },
+ "people": {
+  "who": "eleven thousand million, on nine worlds",
+  "state": "living",
+  "power": 1.9e+26,
+  "high": "foil from two dismantled planets",
+  "build": "towns with two shadows; the mirror",
+  "why": "a cloud ahead that they mean to miss",
+  "ruins": "a crumpled light, drifting off"
+ },
+ "see": "Two suns, one of them a little wrinkled.",
+ "later": "In a thousand million years it will have gone a good part of the way round the galaxy. They voted on where. It was close.",
+ "stand": {
+  "where": "a harbour, out of habit",
+  "when": "the second noon"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 3, "n": 7 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "boat", "size": 4, "n": 4 },
+   { "kind": "house", "size": 3, "n": 5 }
+  ],
+  "sky": [
+   "sun",
+   "mirrorsun",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a mirror larger than a planet's orbit, seen from a planet"
+ ],
+ "lends": [
+  "second noon",
+  "star sail"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -15,
+    45
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

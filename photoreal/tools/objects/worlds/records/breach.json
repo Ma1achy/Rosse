@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "breach",
+ "name": "Breach",
+ "title": "The day they find there is an outside",
+ "seed": 389122,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "stern"
+ ],
+ "idea": "A people under fourteen km of ice believed it was the edge of everything, and dug, for six hundred years, and today the drill went slack.",
+ "body": {
+  "kind": "moon",
+  "made": "ice",
+  "mass": 0.02,
+  "radius": 0.3807,
+  "day": 116,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.08,
+  "albedo": 0.6
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 5.212
+  }
+ ],
+ "host": {
+  "mass": 100,
+  "radius": 10.5,
+  "far": 560,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 50,
+  "mix": {
+   "H2O": 1
+  }
+ },
+ "T": 0,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 1
+ },
+ "ground": "Under the ice: hanging towns, tethered farms round warm vents.",
+ "weather": "Currents.",
+ "sky": "None; there is a roof, and everyone knows that the roof is the end.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "redox",
+  "stand": 0.02,
+  "plans": "blind long-handed people with a fan of whiskers, vent gardens, lure fish",
+  "web": "vents, gardens, fish, people",
+  "moves": "they swim and hang"
+ },
+ "people": {
+  "who": "whiskered people, nine hundred thousand",
+  "state": "living",
+  "power": 300000000,
+  "high": "ice saws, shell, sound charts, metal from vents without fire",
+  "build": "towns that hang, round, with rope roads",
+  "why": "the roof was always there to be asked about",
+  "ruins": "all the ends of dug tunnels"
+ },
+ "see": "A shaft of greenish light coming down a hole, into a dark hall full of people who have no word for it.",
+ "later": "Most cannot see it. They have no eyes for that. Someone holds up a hand and says: warm.",
+ "stand": {
+  "where": "the back of the crowd",
+  "when": "the first minute"
+ },
+ "look": {
+  "land": { "kind": "ceiling", "size": 7, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 7 }
+  ],
+  "build": [
+   { "kind": "domes", "size": 3, "n": 4 },
+   { "kind": "cables", "size": 4, "n": 1 }
+  ],
+  "sky": [
+   "dark",
+   "shaft"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared",
+  "underwater"
+ ],
+ "needs": [],
+ "lends": [
+  "hanging towns under ice",
+  "first light"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    6.25,
+    400
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -30,
+    30
+   ],
+   "p": [
+    12.5,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

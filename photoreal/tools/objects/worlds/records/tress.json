@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "tress",
+ "name": "Tress",
+ "title": "The planet with a tail",
+ "seed": 671553,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It is so small and so hot that it is boiling away, and drags half an orbit of its own dust behind it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.02,
+  "radius": 0.28,
+  "day": 7.51,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.1
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.68,
+   "lum": 0.214,
+   "teff": 4410,
+   "far": 0.007934
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": 1750,
+ "swing": 300,
+ "wind": 0,
+ "liquid": {
+  "what": "rock",
+  "cover": 0.4
+ },
+ "ground": "Pitted glassy rock, boiling at noon.",
+ "weather": "Rock dust streams off into space, a hundred thousand tonnes a second.",
+ "sky": "A blinding sun, and from the horizon a pale plume bent like a comet's.",
+ "life": null,
+ "people": null,
+ "see": "A grey-gold tail rising from the edge of the world and curving round the sun.",
+ "later": "It has ten million years left. From the tail you could sort out everything it was ever made of.",
+ "stand": {
+  "where": "the night side, in the shade, looking along the tail",
+  "when": "fixed midnight"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 3, "n": 1 },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "tail",
+   "stars",
+   "glow"
+  ]
+ },
+ "uses": [
+  "planet-discs-3",
+  "planet-lava",
+  "terrain-shared"
+ ],
+ "needs": [
+  "dust tail from a surface that boils"
+ ],
+ "lends": [
+  "dust-tailed planet"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
+ "broken": []
+}

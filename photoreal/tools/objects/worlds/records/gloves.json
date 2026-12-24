@@ -1,0 +1,121 @@
+{
+ "v": 1,
+ "id": "gloves",
+ "name": "Gloves",
+ "title": "Two living worlds in one place",
+ "seed": 837071,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Life began twice here, once left-handed and once right, and neither can eat, sicken or even smell the other, so two whole living worlds pass through each other.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 23,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.937
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 17,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Meadow and wood, but every tenth thing is wrong.",
+ "weather": "Fair.",
+ "sky": "Fair.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 14,
+  "plans": "green line: four limbs, one jaw; black line: three-way bodies, ring mouths",
+  "web": "two webs side by side; they compete for light and standing room only",
+  "moves": "four-legged walk beside three-legged swing"
+ },
+ "people": null,
+ "see": "Green trees and blue-black trees, mixed, each with its own crowd.",
+ "later": "A hunter walks through the wrong herd. Nobody looks up.",
+ "stand": {
+  "where": "where a green path crosses a black one",
+  "when": "morning, both feeding"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 6, "n": 7 },
+   { "kind": "mast", "size": 6, "n": 6 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 4 },
+   { "kind": "strider", "size": 3, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "two sets of founding plans on one ground"
+ ],
+ "lends": [
+  "double biosphere"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

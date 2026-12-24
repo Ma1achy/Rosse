@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "id": "thaw",
+ "name": "Thaw",
+ "title": "One iceberg a year",
+ "seed": 888625,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A desert city tows in one iceberg each spring, moors it in the main square, and lives round it until it is gone.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 24,
+  "locked": false,
+  "tilt": 21,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.76,
+   "lum": 0.334,
+   "teff": 4800,
+   "far": 0.5132
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 31,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Stone desert, one canal as wide as a lake, a round white city.",
+ "weather": "No rain in memory.",
+ "sky": "Brass.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.8,
+  "plans": "tall slow people with ears like sails, drip gardens, tow beasts as big as barges",
+  "web": "drip gardens, people, tow beasts",
+  "moves": "amble in the ice shade"
+ },
+ "people": {
+  "who": "sail-eared people, seven hundred thousand",
+  "state": "living",
+  "power": 2000000000,
+  "high": "bronze chain, canals, sums about melting",
+  "build": "rings of streets with gutters all running outward",
+  "why": "the wells gave out",
+  "ruins": "a round basin, a canal to the pole"
+ },
+ "see": "A blue mountain of ice standing among flat hot roofs.",
+ "later": "Rents fall week by week as it shrinks. By autumn it is a thing children sit on.",
+ "stand": {
+  "where": "the shady side, with everyone else",
+  "when": "the week it arrives"
+ },
+ "look": {
+  "land": { "kind": "mesa", "size": 2, "n": 1 },
+  "ground": "brick",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 5 }
+  ],
+  "build": [
+   { "kind": "bigice", "size": 8, "n": 1 },
+   { "kind": "house", "size": 4, "n": 12 }
+  ],
+  "sky": [
+   "clear",
+   "sun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "ice that melts by the day in a town plan"
+ ],
+ "lends": [
+  "iceberg square"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    1,
+    61
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

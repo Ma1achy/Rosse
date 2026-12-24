@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "berg",
+ "name": "Berg",
+ "title": "Mountains that sail",
+ "seed": 590052,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Mountains of water ice float in a slowly turning glacier of frozen air, and gather at its edges like ships.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 0.0022,
+  "radius": 0.187,
+  "day": 153,
+  "locked": false,
+  "tilt": 60,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.55
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 35.36
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.00001,
+  "mix": {
+   "N2": 0.98,
+   "CH4": 0.02
+  }
+ },
+ "T": -231,
+ "swing": 8,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A plain of nitrogen ice in slow cells, with mountains of water ice afloat in it.",
+ "weather": "Frost by day, haze in thirty blue layers.",
+ "sky": "Black above, blue at the rim, the sun a hard star.",
+ "life": null,
+ "people": null,
+ "see": "White jagged peaks standing in a plain as smooth as cream.",
+ "later": "Come back in a million years and they have changed places.",
+ "stand": {
+  "where": "the shore where forty mountains are jammed together",
+  "when": "sunset, looking through the layers of haze"
+ },
+ "look": {
+  "land": { "kind": "blocks", "size": 6, "n": 1 },
+  "ground": "cream",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "layers",
+   "pointsun"
+  ]
+ },
+ "uses": [
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "ice mountains afloat",
+  "cell plains"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
+ "broken": []
+}

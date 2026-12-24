@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "id": "cushion",
+ "name": "Cushion",
+ "title": "Pillows of stone",
+ "seed": 940963,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The only builders on the planet are films of cells that raise a stone pillow by the width of a hair each year.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 21,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.7591
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.012,
+   "radius": 0.256,
+   "far": 380
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.84,
+   "CO2": 0.13,
+   "O2": 0.03
+  }
+ },
+ "T": 24,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.55
+ },
+ "ground": "White shell sand under warm shallow water; knee-high round stones standing in rows.",
+ "weather": "Trade wind, no storms in the bay.",
+ "sky": "Clear, soft blue.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 2,
+  "plans": "domes of stone with a living skin a millimetre thick",
+  "web": "the skin eats light, deeper layers eat the skin",
+  "moves": "the skin climbs up through each new layer of sand"
+ },
+ "people": null,
+ "see": "Rows of round stones in clear water, like seats set out for somebody.",
+ "later": "At noon they fizz: each is covered with beads of gas, and that gas will one day be the air.",
+ "stand": {
+  "where": "waist deep among them",
+  "when": "noon, when the beads let go"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "sand",
+  "grow": [
+   { "kind": "dome", "size": 3, "n": 24 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear",
+   "moon"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "layered stone domes",
+  "noon beads"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

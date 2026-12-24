@@ -1,0 +1,88 @@
+{
+ "v": 1,
+ "id": "twirl",
+ "name": "Twirl",
+ "title": "Hanging on underneath",
+ "seed": 203332,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It spins so fast that its ground is a ceiling: everything loose was thrown off long ago, and you would hang by your hands.",
+ "body": {
+  "kind": "small",
+  "made": "iron",
+  "mass": 2.918e-16,
+  "radius": 0.000006278,
+  "day": 0.02,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.118
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -20,
+ "swing": 20,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "One solid splinter of metal and stone.",
+ "weather": "None.",
+ "sky": "Stars streaming by; sunrise every seventy seconds.",
+ "life": null,
+ "people": null,
+ "see": "The sun going round like a lamp on a string.",
+ "later": "Not one grain of dust. It is the cleanest place there is.",
+ "stand": {
+  "where": "the equator, by a rope, the universe under your feet",
+  "when": "any minute"
+ },
+ "look": {
+  "land": { "kind": "neck", "size": 4, "n": 1 },
+  "ground": "iron",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "startrails",
+   "sun"
+  ]
+ },
+ "uses": [
+  "rings-small-bodies",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "outward weight",
+  "star streaks"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [
+  {
+   "rule": "spin",
+   "why": "that is the idea: it is one solid piece and holds by its strength, not its weight"
+  }
+ ]
+}

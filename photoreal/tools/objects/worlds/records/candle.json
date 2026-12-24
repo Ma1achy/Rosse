@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "candle",
+ "name": "Candle",
+ "title": "Half a year of blue dusk",
+ "seed": 252253,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "A far second sun, no wider than a star, takes away the night for half of every year.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 24,
+  "locked": false,
+  "tilt": 24,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.152
+  },
+  {
+   "kind": "orange dwarf, 1 au from the first",
+   "mass": 0.75,
+   "lum": 0.316,
+   "teff": 4750,
+   "far": 1.152
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 14,
+ "swing": 11,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Lakes between dark fir-like woods.",
+ "weather": "Ordinary northern weather.",
+ "sky": "A second sun too far to warm: an orange point that casts a hard shadow at night.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 14,
+  "plans": "fir-like trees, black-night bloomers, amber moths",
+  "web": "trees, moths, web-footed divers",
+  "moves": "moths fly only in the dark half-year"
+ },
+ "people": null,
+ "see": "An orange point brighter than any moon, and a blue night in which colours can still be told.",
+ "later": "Half the plants bloom in true nights only, and for half the year they wait.",
+ "stand": {
+  "where": "a lake edge with the point and its path on the water",
+  "when": "the middle of a candle night"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 5, "n": 14 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "pointsun",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "many-suns",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "far second sun",
+  "candle nights"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

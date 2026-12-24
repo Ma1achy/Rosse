@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "uncork",
+ "name": "Uncork",
+ "title": "The lake that goes off",
+ "seed": 121982,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Gas gathers for sixty years at the bottom of a deep lake, held down by the water's weight, until one falling stone sets the whole lake fizzing a km high.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 27,
+  "locked": false,
+  "tilt": 16,
+  "ecc": 0.01,
+  "age": 3.9,
+  "inner": 0.2,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6171
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.84,
+   "CO2": 0.16
+  }
+ },
+ "T": 22,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.35
+ },
+ "ground": "A round deep lake in dark hills, with a bleached ring around it, forty metres up.",
+ "weather": "Quiet. It is always quiet before.",
+ "sky": "Hazy.",
+ "life": null,
+ "people": null,
+ "see": "A dark still lake; then a white dome in the middle of it; then no lake.",
+ "later": "It rains for a day, upward first. A year on, the lake is back, and counting.",
+ "stand": {
+  "where": "a ridge far upwind",
+  "when": "year sixty"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 6, "n": 1 },
+  "ground": "basalt",
+  "grow": [
+   { "kind": "plumejet", "size": 9, "n": 1 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "spray"
+  ]
+ },
+ "uses": [
+  "landforms-fire",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "rivers-lakes",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "sixty-year fountain"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

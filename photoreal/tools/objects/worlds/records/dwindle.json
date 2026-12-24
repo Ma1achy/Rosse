@@ -1,0 +1,118 @@
+{
+ "v": 1,
+ "id": "dwindle",
+ "name": "Dwindle",
+ "title": "The last of a moon",
+ "seed": 538405,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The moon has come too close and is starting to break; in a thousand years there will be a ring instead.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 21,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.25,
+   "lum": 2.44,
+   "teff": 6340,
+   "far": 1.546
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.0009,
+   "radius": 0.108,
+   "far": 17.5
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 16,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Coasts stripped to rock by the tide.",
+ "weather": "Tides of forty metres, four times a day.",
+ "sky": "A great cracked moon that crosses the sky in two hours, west to east, showering stones.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "clamp-rooted shore bushes, tide runners",
+  "web": "bushes, tide runners that feed in the ten dry minutes",
+  "moves": "runners sprint out and back, all at once"
+ },
+ "people": null,
+ "see": "A grey moon wider than two hands, with a bright seam across it.",
+ "later": "The seam is warm. On some nights it is a red line, and next day the tide brings in new black sand.",
+ "stand": {
+  "where": "high ground, well in from the coast",
+  "when": "moonrise in the west"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 5, "n": 1 },
+  "ground": "basalt",
+  "grow": [
+   { "kind": "tree", "size": 2, "n": 8 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 7 }
+  ],
+  "build": [],
+  "sky": [
+   "crackedmoon",
+   "meteors"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "rings-small-bodies",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "breaking moon",
+  "ring-to-be"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "ripple",
+ "name": "Ripple",
+ "title": "Rings in the dark",
+ "seed": 442322,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A star flashed long ago inside a thin cloud of dust, and the light is still going outward through it, ring by ring, across our night.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 26,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.9181
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.94,
+   "CO2": 0.06
+  }
+ },
+ "T": 7,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Heather-brown rock and small tarns.",
+ "weather": "Clear frost.",
+ "sky": "Perfect rings of faint light, one inside another, a little wider each month.",
+ "life": null,
+ "people": null,
+ "see": "A target drawn on the sky, white at the edge, red inside.",
+ "later": "Measure it from year to year and it seems to outrun light. It does not; it is a trick of the slant, and a good evening's argument.",
+ "stand": {
+  "where": "a tarn, where the rings are whole",
+  "when": "the tenth winter after the flash"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "slate",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "lightrings",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "nebulae",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "light echoes: a flash through dust as a function of time"
+ ],
+ "lends": [
+  "light-echo rings"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

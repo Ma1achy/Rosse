@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "id": "ingle",
+ "name": "Ingle",
+ "title": "Round the last fire",
+ "seed": 23936,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "ghat"
+ ],
+ "idea": "They looked at all the stars, chose the dimmest, because it will burn a thousand times longer than ours, and moved in round it, close together.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 1e-7,
+  "radius": 0.0001,
+  "day": 9,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 9,
+  "inner": 0.06,
+  "albedo": 0.1
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.09,
+   "lum": 0.000905,
+   "teff": 2550,
+   "far": 0.03171
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.22
+  }
+ },
+ "T": 21,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A glass-fronted room as big as a village, one of forty million, all facing a red star.",
+ "weather": "Kept.",
+ "sky": "A low red sun and around it a cloud of small gold lights.",
+ "life": null,
+ "people": {
+  "who": "guests from everywhere, half a million million",
+  "state": "living",
+  "power": 1.5e+23,
+  "high": "sails, glass, good plumbing",
+  "build": "rooms, windows, long strings with washing on them",
+  "why": "other fires go out",
+  "ruins": "cold rooms round a star still warm"
+ },
+ "see": "A red ember with a crowd of lit windows around it.",
+ "later": "They wave. It takes a second or so each way. It is a custom, at supper.",
+ "stand": {
+  "where": "the front window",
+  "when": "supper"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "city",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 4, "n": 3 }
+  ],
+  "build": [
+   { "kind": "swarm", "size": 6, "n": 1 },
+   { "kind": "lamp", "size": 3, "n": 5 }
+  ],
+  "sky": [
+   "stars",
+   "redsun",
+   "bigsun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "space-builders",
+  "stars-close"
+ ],
+ "needs": [],
+ "lends": [
+  "hearth swarm"
+ ],
+ "asks": {
+  "ground": {
+   "on": "built"
+  },
+  "people": {
+   "on": "built",
+   "T": [
+    -9,
+    51
+   ],
+   "p": [
+    0.225,
+    3.6
+   ]
+  }
+ },
+ "broken": []
+}

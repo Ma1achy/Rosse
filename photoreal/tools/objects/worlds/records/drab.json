@@ -1,0 +1,136 @@
+{
+ "v": 1,
+ "id": "drab",
+ "name": "Drab",
+ "title": "Plain only to you",
+ "seed": 62725,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "umwelt"
+ ],
+ "idea": "To our eyes it is the dullest town ever built; in the ultraviolet its people see, every wall of it is painted, floor to roof.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 25,
+  "locked": false,
+  "tilt": 17,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.12,
+   "lum": 1.57,
+   "teff": 6050,
+   "far": 1.158
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.7,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 19,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Grey slab town on a grey hill.",
+ "weather": "Bright.",
+ "sky": "Strong light, much of it beyond violet.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "smooth grey people with four small eyes, flowers that look like nothing",
+  "web": "flowers, their fliers, terrace crops, people",
+  "moves": "walk, stop, look"
+ },
+ "people": {
+  "who": "four-eyed townspeople, sixty thousand",
+  "state": "living",
+  "power": 60000000,
+  "high": "stone, forty paints from ground shells",
+  "build": "slab houses made to be painted",
+  "why": "light",
+  "ruins": "grey slabs; under the right lamp, still"
+ },
+ "see": "Grey walls, grey squares, people standing in front of blank slabs, moved.",
+ "later": "Change the filter. Oh.",
+ "stand": {
+  "where": "the main square, with two pairs of glasses",
+  "when": "noon, when the paints are strongest"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "ash",
+  "grow": [
+   { "kind": "cup", "size": 2, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 6 }
+  ],
+  "build": [
+   { "kind": "stack", "size": 4, "n": 9 }
+  ],
+  "sky": [
+   "clear",
+   "sun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "paint that differs only in the ultraviolet band"
+ ],
+ "lends": [
+  "hidden-band paint"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0875,
+    5.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -11,
+    49
+   ],
+   "p": [
+    0.175,
+    2.8
+   ]
+  }
+ },
+ "broken": []
+}

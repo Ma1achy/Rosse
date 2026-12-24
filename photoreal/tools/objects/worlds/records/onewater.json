@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "onewater",
+ "name": "Onewater",
+ "title": "One river",
+ "seed": 894052,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One tilted continent has one river, two hundred km wide at the mouth, carrying the whole land away.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.15,
+  "radius": 1.038,
+  "day": 28,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.93,
+   "lum": 0.748,
+   "teff": 5510,
+   "far": 0.8445
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.77,
+   "O2": 0.21,
+   "CO2": 0.02
+  }
+ },
+ "T": 22,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.55
+ },
+ "ground": "One continent tilted to one side, and one river that drains it all.",
+ "weather": "Monsoon on the far rim; here, dry sun and rising water.",
+ "sky": "Tall far cloud, always on the same horizon.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "reed groves on root rafts, mud sifters, a broad flat river giant",
+  "web": "reeds, sifters, the giant that swallows rafts whole",
+  "moves": "the giant lies on the bottom and tilts up like a door"
+ },
+ "people": null,
+ "see": "Brown water without a far bank, and whole groves riding down it upright.",
+ "later": "The flood that passes today fell as rain a year ago on the other side of the world.",
+ "stand": {
+  "where": "a sand bluff on the outer bend",
+  "when": "evening, the groves going by black against the water"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "silt",
+  "grow": [
+   { "kind": "stalk", "size": 4, "n": 18 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 6, "n": 1 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "loops"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "river of a whole continent",
+  "reed rafts"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.15,
+    9.6
+   ]
+  }
+ },
+ "broken": []
+}

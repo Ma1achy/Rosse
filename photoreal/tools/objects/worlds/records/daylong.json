@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "id": "daylong",
+ "name": "Daylong",
+ "title": "A people of nine days",
+ "seed": 158453,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "They live nine days from egg to old age, and have a cathedral that took six thousand generations and is ahead of schedule.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 38,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.15,
+   "lum": 1.75,
+   "teff": 6110,
+   "far": 1.252
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.73,
+   "O2": 0.26,
+   "CO2": 0.01
+  }
+ },
+ "T": 34,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Mud flats with a white temple taller than hills.",
+ "weather": "Hot, steady.",
+ "sky": "Bright.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "hand-high quick people, algae mats, sweet froth",
+  "web": "froth, people, froth",
+  "moves": "a blur"
+ },
+ "people": {
+  "who": "quick people, eight hundred million",
+  "state": "living",
+  "power": 6000000000,
+  "high": "lime, levers, schools of one hour",
+  "build": "one spire, always",
+  "why": "nobody sees it done, so nobody hurries",
+  "ruins": "lime hills"
+ },
+ "see": "A white spire crawling with quick small workers, growing as you look.",
+ "later": "The one who greets you today will introduce a great-grandchild at the end of the week. They know your name. You are in the songs.",
+ "stand": {
+  "where": "the scaffold foot, holding still",
+  "when": "your whole visit; it will be an epoch"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "chalk",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 1, "n": 16 }
+  ],
+  "build": [
+   { "kind": "tower", "size": 9, "n": 1 },
+   { "kind": "house", "size": 2, "n": 12 }
+  ],
+  "sky": [
+   "clear",
+   "sun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a building seen growing at a fast clock"
+ ],
+ "lends": [
+  "fast people",
+  "ever-growing spire"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    4,
+    64
+   ],
+   "p": [
+    0.4,
+    6.4
+   ]
+  }
+ },
+ "broken": []
+}

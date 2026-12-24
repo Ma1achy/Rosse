@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "id": "shard",
+ "name": "Shard",
+ "title": "Pieces of a turning city",
+ "seed": 934322,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A great wheel that people lived on broke in five, and the pieces still go round the sun in line, each with its frozen piece of country.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 1e-8,
+  "radius": 0.06,
+  "day": 3,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0.06,
+  "albedo": 0.2
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6749
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -9,
+ "swing": 60,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A curved piece of floor two hundred km long, with frozen hills, a road, and a forest standing dead and perfect.",
+ "weather": "None now.",
+ "sky": "Stars, and four other pieces, turning.",
+ "life": null,
+ "people": {
+  "who": "tall narrow people, eleven million",
+  "state": "gone",
+  "power": 0,
+  "high": "wheels a thousand km round",
+  "build": "a wheel; towns; an attempt at a door, half shut",
+  "why": "room",
+  "ruins": "everything, frozen"
+ },
+ "see": "A road that runs up a hill, over the top, and off the end of the world.",
+ "later": "The tables are laid. It took eleven minutes.",
+ "stand": {
+  "where": "where the road ends",
+  "when": "when sun comes round and lights the trees"
+ },
+ "look": {
+  "land": { "kind": "blocks", "size": 5, "n": 1 },
+  "ground": "frost",
+  "grow": [
+   { "kind": "trunk", "size": 5, "n": 9 }
+  ],
+  "beasts": [],
+  "build": [
+   { "kind": "road", "size": 5, "n": 1 },
+   { "kind": "house", "size": 3, "n": 5 },
+   { "kind": "hull", "size": 4, "n": 2 }
+  ],
+  "sky": [
+   "stars",
+   "sun"
+  ]
+ },
+ "uses": [
+  "settlements",
+  "space-builders"
+ ],
+ "needs": [
+  "broken edges of a built floor, kilometres thick"
+ ],
+ "lends": [
+  "wheel fragment",
+  "airless dead wood"
+ ],
+ "asks": {
+  "ground": {
+   "on": "built",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "people": {
+   "on": "built"
+  }
+ },
+ "broken": []
+}

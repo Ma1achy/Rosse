@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "banner",
+ "name": "Banner",
+ "title": "Aurora by day",
+ "seed": 814880,
+ "group": "strange",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "A young wild sun and a field twenty times ours make an aurora that is bright by day and reaches down to the hilltops.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.4,
+  "radius": 1.095,
+  "day": 17,
+  "locked": false,
+  "tilt": 28,
+  "ecc": 0.01,
+  "age": 0.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.704
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.13,
+   "O2": 0.02
+  }
+ },
+ "T": 5,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Snow valleys, dark ridges.",
+ "weather": "Hard frost.",
+ "sky": "Green and red curtains that can be seen at noon.",
+ "life": null,
+ "people": null,
+ "see": "Red and green folds against a blue sky, with the sun shining.",
+ "later": "Hair stands up. The wire fence of your camp sings, and gives sparks as long as a finger.",
+ "stand": {
+  "where": "a ridge between two valleys",
+  "when": "noon after a storm on the sun"
+ },
+ "look": {
+  "land": { "kind": "peaks", "size": 4, "n": 1 },
+  "ground": "snow",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "aurora",
+   "sun",
+   "clear"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-aurora",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "daylight aurora"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    10
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "an aurora that reaches the hilltops; a real one ends some eighty km up, where the air thickens"
+  }
+ ]
+}

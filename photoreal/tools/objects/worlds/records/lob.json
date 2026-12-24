@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "lob",
+ "name": "Lob",
+ "title": "It moves by throwing",
+ "seed": 608662,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "rubble",
+  "radiolysis"
+ ],
+ "idea": "A beast as big as a hall lives among small asteroids, and since there is nothing to push on, it moves by throwing stones away.",
+ "body": {
+  "kind": "small",
+  "made": "rock",
+  "mass": 2.241e-12,
+  "radius": 0.0001727,
+  "day": 6,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 2.236
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -109,
+ "swing": 30,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Loose gravel with bowl-shaped bites out of it.",
+ "weather": "None.",
+ "sky": "Black, some moving dots.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.02,
+  "plans": "six-armed gravel eaters, their egg-stones",
+  "web": "rays cook tar in gravel, beasts eat tar; young hitch on thrown stones",
+  "moves": "they brace, throw, and drift for a year"
+ },
+ "people": null,
+ "see": "A lumpy grey thing on a grey thing; then one of them throws.",
+ "later": "Stones come by, now and then, very fast, from nowhere. They were thrown ten thousand years ago.",
+ "stand": {
+  "where": "the shelter of a boulder, on the side they do not come from",
+  "when": "when one gathers itself to leave"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 5, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [
+   { "kind": "strider", "size": 7, "n": 1 }
+  ],
+  "build": [],
+  "sky": [
+   "stars",
+   "moons"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "rings-small-bodies",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "stone-throwing travel"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    5
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "chem",
+   "why": "warm and wet within a hide a metre thick"
+  }
+ ]
+}

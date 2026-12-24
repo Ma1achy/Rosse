@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "selvage",
+ "name": "Selvage",
+ "title": "The orange line",
+ "seed": 827411,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Dew settles at one height only, so all life on land is a single orange line drawn round every mountain.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.7,
+  "radius": 0.8953,
+  "day": 25,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.25,
+   "lum": 2.44,
+   "teff": 6340,
+   "far": 1.616
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.7,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.19,
+   "O2": 0.01
+  }
+ },
+ "T": 3,
+ "swing": 11,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.25
+ },
+ "ground": "Grey scree and bare rock; one belt of orange crust, forty metres wide, at one height.",
+ "weather": "Dew each dawn at exactly one height on every slope; no rain on land.",
+ "sky": "Clear, deep blue.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.8,
+  "plans": "crusts like lichen, orange with sunscreen, a thumb thick",
+  "web": "crusts eat light and stone; mites inside the crust eat the dead edge",
+  "moves": "the whole line creeps a hair a year"
+ },
+ "people": null,
+ "see": "An orange thread along the mountains, level as if ruled.",
+ "later": "In a warm century the line climbs; old grey ones above and below it are its former homes.",
+ "stand": {
+  "where": "on the line itself, sitting among the crusts",
+  "when": "dawn, while the dew is still on it"
+ },
+ "look": {
+  "land": { "kind": "peaks", "size": 6, "n": 1 },
+  "ground": "basalt",
+  "grow": [
+   { "kind": "line", "size": 2, "n": 1 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a belt of life set by height of dew, over a whole range"
+ ],
+ "lends": [
+  "the dew line",
+  "orange crust"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0875,
+    5.6
+   ]
+  }
+ },
+ "broken": []
+}

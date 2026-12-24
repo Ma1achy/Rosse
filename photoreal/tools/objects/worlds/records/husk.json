@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "husk",
+ "name": "Husk",
+ "title": "A beach of empties",
+ "seed": 682877,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Every beach is made of perfect shells and there is nothing alive to fill them, nor has been for three million years.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.97,
+  "radius": 0.9906,
+  "day": 24,
+  "locked": false,
+  "tilt": 21,
+  "ecc": 0.01,
+  "age": 5.1,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.22,
+   "lum": 2.22,
+   "teff": 6270,
+   "far": 1.433
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.97,
+   "CO2": 0.03
+  }
+ },
+ "T": 18,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Beaches forty metres deep in spiral shells, whole, thin as paper.",
+ "weather": "Bright wind; the beaches chink.",
+ "sky": "Clear, a violet sea under it.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.5,
+  "plans": "violet sulphur-breathing cells",
+  "web": "cells eat light and rotten-egg gas",
+  "moves": "nothing swims"
+ },
+ "people": null,
+ "see": "White and rose spirals to the end of the bay.",
+ "later": "The sea is violet from the cells that took the oxygen; they are all that is left.",
+ "stand": {
+  "where": "the high-water line, barefoot",
+  "when": "falling tide, low sun through the shells"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "shell",
+  "grow": [
+   { "kind": "coil", "size": 2, "n": 26 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear",
+   "violet"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "shell beaches",
+  "violet dead sea"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.113,
+    7.2
+   ]
+  }
+ },
+ "broken": []
+}

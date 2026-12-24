@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "id": "persist",
+ "name": "Persist",
+ "title": "A current that never stops",
+ "seed": 904889,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "In the great cold a current in the right film runs for ever, and the rings live on almost nothing, remembering everything.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 0.3,
+  "radius": 0.8813,
+  "day": 140,
+  "locked": false,
+  "tilt": 40,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.01,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 35.36
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.00003,
+  "mix": {
+   "N2": 1
+  }
+ },
+ "T": -229,
+ "swing": 1,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Red frost with thin black rings printed on it, from coin to county.",
+ "weather": "None to speak of.",
+ "sky": "Stars at noon.",
+ "life": {
+  "chem": "persist",
+  "feeds": "charge",
+  "stand": 0.5,
+  "plans": "films of black tar that carry current, budding rings",
+  "web": "cosmic rays warm them; they pay for one bit at a time",
+  "moves": "a ring moves by growing on one side"
+ },
+ "people": null,
+ "see": "Black rings on red snow, each perfectly round.",
+ "later": "Bring a compass. It turns toward each ring as you come up to it, and then, a little late, away.",
+ "stand": {
+  "where": "inside a ring wide enough to camp in",
+  "when": "when a new ring is budding off beside an old one"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "tholin",
+  "grow": [
+   { "kind": "hole", "size": 4, "n": 14 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "pointsun"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "ring life",
+  "compass turning"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    0.01
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "films that carry current without loss and copy themselves"
+  }
+ ]
+}

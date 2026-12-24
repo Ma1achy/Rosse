@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "parhel",
+ "name": "Parhel",
+ "title": "A sun with company",
+ "seed": 428630,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The air is full of slow flat ice crystals, so the sun always rises with two others and a crown.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 23,
+  "locked": false,
+  "tilt": 16,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 1.343
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.7,
+  "mix": {
+   "N2": 0.95,
+   "CO2": 0.05
+  }
+ },
+ "T": -38,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0
+ },
+ "ground": "Hard snow polished to a crust.",
+ "weather": "Diamond dust: tiny flat crystals always falling out of a clear sky, never enough to gather.",
+ "sky": "Rings, arcs, a pillar and two false suns, every single day.",
+ "life": null,
+ "people": null,
+ "see": "Three suns in a row above the snow.",
+ "later": "The false ones are red on the side toward the true one; a child here would draw the sun as three.",
+ "stand": {
+  "where": "open snow with nothing on the horizon",
+  "when": "an hour after sunrise"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "snow",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "halo",
+   "diamonds"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "halo sky",
+  "diamond dust"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
+ "broken": []
+}

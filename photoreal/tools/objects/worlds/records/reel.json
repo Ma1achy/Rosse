@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "id": "reel",
+ "name": "Reel",
+ "title": "Kites on a magnet",
+ "seed": 255810,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "schulze",
+  "sagan76"
+ ],
+ "idea": "Animals a km long, made of one loop of living wire, let the giant's spinning field push a current through them, and eat the current.",
+ "body": {
+  "kind": "giant",
+  "made": "gas",
+  "mass": 210,
+  "radius": 10.82,
+  "day": 11,
+  "locked": false,
+  "tilt": 4,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 5,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 4.472
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "H2": 0.87,
+   "He": 0.13
+  }
+ },
+ "T": -120,
+ "swing": 8,
+ "wind": 120,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None.",
+ "weather": "Bands of wind that pass each other like trains.",
+ "sky": "Cream above, tan below, aurora at the edge.",
+ "life": {
+  "chem": "electride",
+  "feeds": "field",
+  "stand": 0.001,
+  "gets": 3,
+  "plans": "wire loops with a bladder at each end, small ones that ride the big",
+  "web": "loops eat current; riders chew the wire",
+  "moves": "loops tilt to climb or sink"
+ },
+ "people": null,
+ "see": "A bright thread, hair-fine and very long, sagging across a gap in the clouds.",
+ "later": "It brakes the planet. By nothing you could measure, but it does.",
+ "stand": {
+  "where": "the clear lane between two bands",
+  "when": "when a loop crosses the low sun"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 5, "n": 1 },
+  "ground": "cream",
+  "grow": [
+   { "kind": "kite", "size": 8, "n": 4 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "lowsun",
+   "aurora"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air"
+ ],
+ "needs": [
+  "long loops that sag in wind and field"
+ ],
+ "lends": [
+  "wire-loop bodies",
+  "current eaters"
+ ],
+ "asks": {
+  "ground": {
+   "on": "cloud",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "cloud",
+   "p": [
+    0.1,
+    6.4
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "chem",
+   "why": "ammonia is a trace here; the wire carries its own"
+  }
+ ]
+}

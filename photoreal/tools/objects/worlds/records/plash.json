@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "plash",
+ "name": "Plash",
+ "title": "Slow rain",
+ "seed": 250578,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "With a fifth of our weight and thick air, rain comes down slowly enough to walk between.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 0.18,
+  "radius": 0.7522,
+  "day": 32,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.7106
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.7,
+  "mix": {
+   "N2": 0.96,
+   "CO2": 0.04
+  }
+ },
+ "T": 12,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Soft round hills, tall thin waterfalls.",
+ "weather": "Rain in drops like marbles, falling at the speed of a thrown ball.",
+ "sky": "Clouds stand thirty km tall.",
+ "life": null,
+ "people": null,
+ "see": "Fat drops drifting down, wobbling, each with a small upside-down landscape in it.",
+ "later": "A splash goes as high as your head and hangs there.",
+ "stand": {
+  "where": "the open, face up",
+  "when": "the first minute of a shower with sun"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 5, "n": 1 },
+  "ground": "clay",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "rain",
+   "clouds",
+   "sun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "slow rain",
+  "tall cloud"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

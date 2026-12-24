@@ -1,0 +1,118 @@
+{
+ "v": 1,
+ "id": "sump",
+ "name": "Sump",
+ "title": "The city at the drain",
+ "seed": 369877,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "blacksun"
+ ],
+ "idea": "They live by dropping their rubbish into a small black hole: each stone gives off more light on its way down than any fire could give.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 0.001,
+  "radius": 0.4,
+  "day": 2,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 7,
+  "inner": 0.06,
+  "albedo": 0.1
+ },
+ "stars": [
+  {
+   "kind": "black hole",
+   "mass": 12,
+   "lum": 300,
+   "teff": 9000,
+   "far": 0.6
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.75,
+   "O2": 0.25
+  }
+ },
+ "T": 23,
+ "swing": 1,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Streets on the inside of a wheel, with a view.",
+ "weather": "Kept.",
+ "sky": "A small round black hole in the sky with a thin blinding ring.",
+ "life": null,
+ "people": {
+  "who": "a hundred peoples, four thousand million",
+  "state": "living",
+  "power": 3e+28,
+  "high": "falls of matter, field dykes",
+  "build": "wheels, chutes, sorting yards; lamps are free",
+  "why": "cheapest light there is",
+  "ruins": "wheels with a cold hole in the middle"
+ },
+ "see": "A black dot, a bright thread round it, and a neat line of little sparks going in.",
+ "later": "It is polite to send something you are fond of. They say that is why it burns so well.",
+ "stand": {
+  "where": "the drop-side cafes",
+  "when": "evening drop, when the thread brightens"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 4, "n": 1 },
+  "ground": "city",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 5 }
+  ],
+  "build": [
+   { "kind": "stack", "size": 6, "n": 7 },
+   { "kind": "ribbon", "size": 6, "n": 1 }
+  ],
+  "sky": [
+   "stars",
+   "blacksun",
+   "lensring"
+  ]
+ },
+ "uses": [
+  "compact-objects",
+  "planet-air",
+  "space-builders"
+ ],
+ "needs": [],
+ "lends": [
+  "black hole hearth",
+  "drop yards"
+ ],
+ "asks": {
+  "ground": {
+   "on": "built",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "people": {
+   "on": "built",
+   "T": [
+    -7,
+    53
+   ],
+   "p": [
+    0.225,
+    3.6
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "id": "umbrage",
+ "name": "Umbrage",
+ "title": "The parade of shade",
+ "seed": 310991,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The ground burns by day, so every beast walks in the shadow of a bigger one, and the biggest walks in the shadow of the cliff.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 70,
+  "locked": false,
+  "tilt": 2,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.15,
+   "lum": 1.75,
+   "teff": 6110,
+   "far": 1.042
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.2,
+   "CO2": 0.01
+  }
+ },
+ "T": 46,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.2
+ },
+ "ground": "White gravel, hot enough at noon to cook on.",
+ "weather": "Thirty-five hours of sun at a stretch.",
+ "sky": "White.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.8,
+  "plans": "roof-backed giants, and eleven sizes of follower",
+  "web": "night grass, giants, followers eating what the one before drops",
+  "moves": "one pace for all, set by the button"
+ },
+ "people": null,
+ "see": "A towering slow animal with eleven others in line behind it, each smaller, down to one like a button.",
+ "later": "At noon the shadows shrink and they all stand very, very close.",
+ "stand": {
+  "where": "the cliff foot, where the line sets out",
+  "when": "mid morning, shadows still long enough for twelve"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "gypsum",
+  "grow": [],
+  "beasts": [
+   { "kind": "giant", "size": 6, "n": 1 },
+   { "kind": "herd", "size": 4, "n": 2 },
+   { "kind": "herd", "size": 2, "n": 5 },
+   { "kind": "crawler", "size": 1, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "sun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "walkers kept inside a moving shadow"
+ ],
+ "lends": [
+  "shade train",
+  "size line"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.1,
+    6.4
+   ]
+  }
+ },
+ "broken": []
+}

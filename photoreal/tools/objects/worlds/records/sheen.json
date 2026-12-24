@@ -1,0 +1,121 @@
+{
+ "v": 1,
+ "id": "sheen",
+ "name": "Sheen",
+ "title": "Green enough to read by",
+ "seed": 781378,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "So much oxygen under so lively a star that the night sky itself shines, evenly, like the inside of a leaf.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 35,
+  "locked": false,
+  "tilt": 33,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.05,
+   "lum": 1.22,
+   "teff": 5890,
+   "far": 1.216
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.5,
+  "mix": {
+   "N2": 0.6,
+   "O2": 0.38,
+   "CO2": 0.02
+  }
+ },
+ "T": 10,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Dark heath and still lakes.",
+ "weather": "Calm nights with ground frost.",
+ "sky": "By day ordinary; by night the whole high air glows green, in slow ripples.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "heath, night-opening cups, soft moth-like fliers",
+  "web": "cups trade sugar for carrying; fliers steer by the ripples",
+  "moves": "fliers fly low over water"
+ },
+ "people": null,
+ "see": "A green night without a moon, bright enough to see your hands.",
+ "later": "The ripples are the mountains: air pushed up by them rings at ninety km for a thousand km downwind.",
+ "stand": {
+  "where": "the shore of a still lake",
+  "when": "an hour past midnight, two days after a flare"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "cup", "size": 2, "n": 12 }
+  ],
+  "beasts": [
+   { "kind": "flock", "size": 1, "n": 9 }
+  ],
+  "build": [],
+  "sky": [
+   "airglow",
+   "stars",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "airglow as a layer with waves in it"
+ ],
+ "lends": [
+  "bright airglow",
+  "ripple sky"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  }
+ },
+ "broken": []
+}

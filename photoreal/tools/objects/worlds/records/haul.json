@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "haul",
+ "name": "Haul",
+ "title": "Moving house, planet and all",
+ "seed": 426201,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "astroeng"
+ ],
+ "idea": "Their sun is slowly growing hotter, so every six years they swing a big stone past the planet and move it a few km further out.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24.3,
+  "locked": false,
+  "tilt": 23,
+  "ecc": 0.01,
+  "age": 6.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1.5,
+   "teff": 5700,
+   "far": 1.25
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.012,
+   "radius": 0.256,
+   "far": 390
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 17,
+ "swing": 11,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Farmland, old towns, a coast.",
+ "weather": "A little warmer than their grandparents had it.",
+ "sky": "A string of bright dots that crosses every six years.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 12,
+  "plans": "stocky people with double-jointed knees; orchards",
+  "web": "orchards, herds, people",
+  "moves": "walk"
+ },
+ "people": {
+  "who": "two thousand million, unhurried",
+  "state": "living",
+  "power": 40000000000000,
+  "high": "ships that nudge asteroids; otherwise modest",
+  "build": "ordinary towns; one long wall with a mark for each pass",
+  "why": "the sun will not wait",
+  "ruins": "the wall"
+ },
+ "see": "A country fair, and a light passing overhead, and everybody clapping.",
+ "later": "They have done it a hundred and ninety thousand times. The date is a children's holiday.",
+ "stand": {
+  "where": "the fair, by the food",
+  "when": "the evening of a pass"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 7 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 5 }
+  ],
+  "build": [
+   { "kind": "house", "size": 4, "n": 6 },
+   { "kind": "lamp", "size": 3, "n": 6 }
+  ],
+  "sky": [
+   "lowsun",
+   "moon",
+   "meteors"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "orbital-travel",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [
+  "an orbit that widens by steps, as a function of time"
+ ],
+ "lends": [
+  "planet moving by passes",
+  "quiet high power"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -13,
+    47
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "pail",
+ "name": "Pail",
+ "title": "Water carriers",
+ "seed": 483487,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "astroeng"
+ ],
+ "idea": "An old people goes from dry world to dry world in slow ships, bringing comets, and leaves long before there is a sea to look at.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 28,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 3.9,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.85,
+   "lum": 0.522,
+   "teff": 5200,
+   "far": 0.7262
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.2,
+  "mix": {
+   "CO2": 0.9,
+   "N2": 0.1
+  }
+ },
+ "T": -8,
+ "swing": 22,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.01
+ },
+ "ground": "Red dust, and in the lowest basin one new grey sea a day's walk round.",
+ "weather": "First clouds; they do not yet know how to rain.",
+ "sky": "Pink; every eleventh night a new long tail.",
+ "life": null,
+ "people": {
+  "who": "carriers, nine hundred, in four ships",
+  "state": "leaving",
+  "power": 20000000000000,
+  "high": "comet towing, patience",
+  "build": "nothing on the ground but the mark",
+  "why": "someone did it for theirs",
+  "ruins": "seas"
+ },
+ "see": "A white streak coming down behind the hills, with no hurry in it.",
+ "later": "On a rock by the new shore someone has scratched a waterline, far above the water, and the word for later.",
+ "stand": {
+  "where": "the scratched rock",
+  "when": "an eleventh night"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "meteors",
+   "dust",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "planet-air",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a young sea that grows by a known step"
+ ],
+ "lends": [
+  "comet-fed seas"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -38,
+    22
+   ],
+   "p": [
+    0.05,
+    0.8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,124 @@
+{
+ "v": 1,
+ "id": "storey",
+ "name": "Storey",
+ "title": "A wood in colours, floor by floor",
+ "seed": 386839,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [
+  "purple",
+  "umwelt"
+ ],
+ "idea": "Each storey of the forest takes one colour out of the light and leaves the rest, so going down you pass through rooms of fewer colours, to a floor lit by deep red alone.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.8535,
+  "day": 25,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.1,
+   "lum": 1.46,
+   "teff": 6000,
+   "far": 1.202
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.4,
+  "mix": {
+   "N2": 0.77,
+   "O2": 0.21,
+   "CO2": 0.02
+  }
+ },
+ "T": 23,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Soft floor in deep red light.",
+ "weather": "Still, humid.",
+ "sky": "From below: a ceiling of glowing red.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 24,
+  "plans": "five tiers of trees with five pigments, climbers for each",
+  "web": "one light shared in five slices; climbers keep to their floor",
+  "moves": "swing, walk, creep, by floor"
+ },
+ "people": null,
+ "see": "Yellow leaves overhead, purple ones below them, and red light on your hands.",
+ "later": "The animals of each floor are blind to the colours above. To them there is no up.",
+ "stand": {
+  "where": "halfway down, on a green branch, looking both ways",
+  "when": "noon"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "purple",
+  "grow": [
+   { "kind": "tree", "size": 8, "n": 6 },
+   { "kind": "fan", "size": 5, "n": 9 },
+   { "kind": "cup", "size": 3, "n": 12 }
+  ],
+  "beasts": [
+   { "kind": "crawler", "size": 2, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "green",
+   "gloom"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "light filtered by layers of coloured leaves, by wavelength"
+ ],
+ "lends": [
+  "colour storeys"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.175,
+    11.2
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "id": "trace",
+ "name": "Trace",
+ "title": "Bark that keeps shadows",
+ "seed": 568421,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The bark darkens slowly where light falls on it, so each trunk keeps a faint picture of whatever stood before it yesterday.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 32,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 4.9,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.7958
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 16,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Pale smooth trunks standing well apart.",
+ "weather": "Still, sunny.",
+ "sky": "Clear.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 16,
+  "plans": "shadow-barked trees, soft-footed browsers, long low hunters",
+  "web": "trees, browsers, hunters that hide their picture by never standing still",
+  "moves": "browsers look at the bark before they cross"
+ },
+ "people": null,
+ "see": "Pale trees with grey shapes on them, and nobody there to cast them.",
+ "later": "Three deer-high shapes, and behind them, on the next trunk, one long low one. You can read how it ended.",
+ "stand": {
+  "where": "a glade, in the morning, reading",
+  "when": "before the new light rubs it out"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "trunk", "size": 8, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 3, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a surface that stores a day of cast shadow"
+ ],
+ "lends": [
+  "photographic bark"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

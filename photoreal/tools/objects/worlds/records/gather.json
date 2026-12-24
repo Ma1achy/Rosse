@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "gather",
+ "name": "Gather",
+ "title": "A town that blows glass at a volcano",
+ "seed": 872010,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A steady stream of lava and a beach of pure sand meet in one cove, and there has been a glassblowers' town there for as long as there were lungs.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.7,
+  "radius": 0.8953,
+  "day": 23,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 3.9,
+  "inner": 0.4,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.24,
+   "lum": 2.36,
+   "teff": 6320,
+   "far": 1.402
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 27,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Black slopes, white sand coves, a lava stream that never stops.",
+ "weather": "Trade wind; ash some days.",
+ "sky": "Smoke by day, red by night.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "barrel-chested people with a tail to sit on, slope gardens in ash",
+  "web": "gardens, fish, people",
+  "moves": "rolling gait, tail as a third leg"
+ },
+ "people": {
+  "who": "barrel-chested people, forty thousand",
+  "state": "living",
+  "power": 30000000,
+  "high": "glass, only and wonderfully glass",
+  "build": "blown houses, one breath each for small rooms",
+  "why": "fire was free",
+  "ruins": "coloured beach shingle, whole coasts of it"
+ },
+ "see": "A town of coloured glass, lit red from beneath.",
+ "later": "Broken houses go into the stream with the sand, and come back blue.",
+ "stand": {
+  "where": "the quay below the furnaces",
+  "when": "night, lava low, all the walls glowing"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 6, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 3 }
+  ],
+  "build": [
+   { "kind": "domes", "size": 5, "n": 11 },
+   { "kind": "boat", "size": 4, "n": 2 }
+  ],
+  "sky": [
+   "stars",
+   "glow"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-lava",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "blown glass walls at house size"
+ ],
+ "lends": [
+  "glass town",
+  "lava furnaces"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -3,
+    57
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "id": "varve",
+ "name": "Varve",
+ "title": "Mud with ancestors",
+ "seed": 360509,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "cairnssmith",
+  "crystals"
+ ],
+ "idea": "The clay itself inherits: each sheet copies the faults of the one below, and the banks that hold together best have the most descendants.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 30,
+  "locked": false,
+  "tilt": 28,
+  "ecc": 0.01,
+  "age": 1.1,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.78,
+   "lum": 0.37,
+   "teff": 4900,
+   "far": 0.5869
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.7,
+   "CO2": 0.3
+  }
+ },
+ "T": 31,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Grey clay banks in sheets as fine as pages.",
+ "weather": "Floods and long droughts by turns.",
+ "sky": "Milky.",
+ "life": {
+  "chem": "spar",
+  "feeds": "brine",
+  "stand": 60,
+  "gets": 0.01,
+  "plans": "clay sheets that copy, break and settle",
+  "web": "salts and flood; sheets that clog their neighbours",
+  "moves": "sheets ride the flood"
+ },
+ "people": null,
+ "see": "A river bank patterned like woven cloth, the same weave for a hundred km.",
+ "later": "Downstream the weave changes at a line. That is a border, and it is moving.",
+ "stand": {
+  "where": "the border, at low water",
+  "when": "a drought's end, sheets lifting at their edges to break off and drift"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 5, "n": 1 },
+  "ground": "clay",
+  "grow": [
+   { "kind": "sheet", "size": 2, "n": 12 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a pattern copied layer by layer with rare faults"
+ ],
+ "lends": [
+  "inherited pattern in mud"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  }
+ },
+ "broken": []
+}

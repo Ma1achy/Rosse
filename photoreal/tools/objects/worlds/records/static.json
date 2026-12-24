@@ -1,0 +1,122 @@
+{
+ "v": 1,
+ "id": "static",
+ "name": "Static",
+ "title": "They speak by radio",
+ "seed": 893468,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "umwelt"
+ ],
+ "idea": "Beasts with metal in their backs hear and call by radio: they know of every storm on the planet, and one herd is one conversation, wide as a continent.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 21,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 3.9,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6205
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 18,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Grass hills set with thin upright spines.",
+ "weather": "Dry thunder far off.",
+ "sky": "Blue; at night a restless one.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 7,
+  "plans": "spine-backed grazers, a hunter that says nothing, one that lies",
+  "web": "grass, grazers, the silent and the false voice",
+  "moves": "a herd moves on a word from a thousand km off"
+ },
+ "people": null,
+ "see": "All at the same instant, silent animals lift their heads.",
+ "later": "Every night for an hour they all fall quiet and face one star. It is a planet, and it crackles.",
+ "stand": {
+  "where": "among them, with a cheap receiver",
+  "when": "an hour after dark"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "strider", "size": 5, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "stars",
+   "bolt"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "radio view of a landscape with living sources"
+ ],
+ "lends": [
+  "antenna backs",
+  "continent-wide herd talk"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}
