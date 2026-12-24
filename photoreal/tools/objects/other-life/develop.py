@@ -13,7 +13,8 @@ def glare(a, share):
 def meter(a):
     l = np.log2(np.maximum(a @ LUM, 1e-12)); h, w = l.shape; y, x = np.mgrid[0:h, 0:w]; k = np.exp(-(((x / w - .5) / .45) ** 2 + ((y / h - .55) / .4) ** 2)); k = k * np.where(l > np.percentile(l, 92), .4, 1); return np.log2(.13) - float((l * k).sum() / k.sum())
 def film(a, ev, share=.03):
-    a = glare(a, share) * 2 ** ev; y = np.maximum(a @ LUM, 1e-12)[..., None]; m = a.max(-1, keepdims=True); q = m * m / (m + .004) * 1.03; f = np.where(q < .35, q, .35 + .65 * (1 - np.exp(-np.maximum(q - .35, 0) / .65))); v = a * f / np.maximum(m, 1e-12)
+    a = glare(a, share) * 2 ** ev; l = np.maximum(a @ LUM, 1e-12)[..., None]; a = a * (l / .16) ** .10;  # a print's slope: a little steeper than the scene
+    y = np.maximum(a @ LUM, 1e-12)[..., None]; m = a.max(-1, keepdims=True); q = m * m / (m + .004) * 1.03; f = np.where(q < .35, q, .35 + .65 * (1 - np.exp(-np.maximum(q - .35, 0) / .65))); v = a * f / np.maximum(m, 1e-12)
     over = np.clip((np.log2(np.maximum(m, 1e-9)) - .6) / 5.0, 0, 1) ** 1.3 * .75; v = v * (1 - over) + f * over  # very bright light clears the film in all three layers
     v = np.clip(v, 0, 1); v = np.where(v <= .0031308, 12.92 * v, 1.055 * v ** (1 / 2.4) - .055); d = np.random.default_rng(1).random(v.shape) - .5; return np.clip(v * 255 + d + .5, 0, 255).astype(np.uint8)
 def kelvin(a, um=10.5):
