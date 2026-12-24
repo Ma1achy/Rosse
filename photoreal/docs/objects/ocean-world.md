@@ -136,7 +136,7 @@ All bodies are grown by the shared builder of `alien-seas-2` (`alien/body.rs`); 
 | Plant | Where | Maker |
 |---|---|---|
 | stormkite | the Rains | `plants.rs`: a sailing leaf, floats, a line and a drag net far below |
-| tilefloor | calms of the belts | `plants.rs`: leaves that close to a floor in a calm. Made and tested, not yet in a picture |
+| tilefloor | calms of the belts | `plants.rs`: leaves that close to a floor in a calm. `calm` |
 | goldstalk, bed tuft | the Bench | `alien/grow.rs`: stalk, tuft |
 | roof garden | under ice | curtain, tuft, hanging |
 | spring reed | the Quarry | tubes |
@@ -204,6 +204,7 @@ Fresh judges (language models shown only the pictures, never the notes) answered
 | 3 | quarry, still and dawn 7; stars "like snow"; mound "a flat black blob" | stars as bright as moonlight; dark rock on a floor where silt falls | stars down, silt on every ledge |
 | 4 | (own sums) the climbing stone carried .31 of its weight | one layer of porters lifts a stone of about a metre and no more | generations stand on each other until the books close; the column of silver is the result |
 | 5 | planet 7; hull "a hole"; stone "a see-through cage below" | hull shown end on; skirts hid the stone | hull turned, flanks and most of the underside bare |
+| 6 | rise 7, quarry 6, drowned and keel 5: "no scale", hull "a placeholder", floats "from one mesh" | nothing of known size under the keel; bare hull; nine bodies a stone | the great sifter passes in front of the lamps; growth on the hull; seventeen bodies |
 
 ## 10. Cost, as counts
 
@@ -229,3 +230,17 @@ Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters d
 **What the engine must build.** (1) Copies of about 70 shapes at up to 14 000 places an island, picked by size on screen. (2) A mirror that reads the stored light of the water: the chamber's look is all reflection. (3) Two thin clear layers without sorting trouble: dithered with history, or the mirror alone beyond 3 m. (4) A store of living light in cells: 260 000 cells for a deep view, one source in sixteen porters. (5) `history` and `system` on the processor in double precision, as here. (6) Fall and climb as one height a frame. No simulation, no second tree.
 
 **What cannot be remixed yet:** islands take their outline from `sea-islands`; the hull is a maker with fixed proportions, a one-off.
+
+## 11. How to run
+
+```sh
+cd photoreal/tools/objects/planet-ocean && cargo build --release; B=target/release/planet-ocean
+$B porter sums; $B porter count; $B porter system out            # tables; with a folder: raw maps, islands and winds of year 1000
+$B porter shapes --out out && python3 black-sheet.py out shapes.png   # sixteen black shapes
+$B porter one --who "stair porter" --rel 3 --out out && sh isle.sh out one    # a kind, a relative of it, or --mix "parasol" --share .5
+$B porter beasts --who prybar --out out                           # animals from records/beasts.txt
+$B porter rise --k 1 --ss 3 --err 0.8 --out out && sh isle.sh out rise   # a place; names in src/porter/zones.rs; --life off for the empty sea
+$B porter clip takeoff --frames 120 --out out && python3 isle-clip.py out takeoff out/takeoff.mp4
+cargo test --release porter
+```
+`isle.sh` needs NumPy, SciPy and Pillow; the animal generator Node 22.18. The planet from space needs `planet-clouds` of `cloud/planet-clouds-4` with a map that is sea everywhere: `climate`, `fine`, `draw`, then `alien globe ... --world 4546B` lays in the moons.
