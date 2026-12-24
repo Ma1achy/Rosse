@@ -146,7 +146,7 @@ Mean error, part by part. Strong: first turn of strong lights. Weak: first turn 
 
 11. **Small bright spots are the trap of gathered rays.** With 32 rays a point, the few points whose ray hit the ship's mast beside its searchlight glowed as blobs in the mist. The first gathering, cast once, now has 96 rays, and a spot near a lamp counts as the mean over what the ray stands for. The blobs went, the ring fell from .22 to .15; the harbour's soft light got darker (.052 to .060 in all).
 
-**Flicker.** Lantern walking and boat passing, five frames a sixtieth apart, second difference over brightness, 999th of 1000 blocks: plan .024 and .045, choice .019 and .043, choice with four times the bytes .019 and .043. So what moves is the light itself. Only blocks of 4 pixels at 240 wide were looked at.
+**Flicker.** Lantern walking and boat passing, five frames a sixtieth apart, second difference over brightness, 999th of 1000 blocks: plan .024 and .045, choice .019 and .043, choice with four times the bytes .019 and .043. So what moves is the light itself. Blocks of 4 pixels at 240 wide. In the finished clip of the lantern (48 frames, 640 wide): plan .129, choice .105.
 
 **Found by the tests and mended:** boxes were first laid out finer round lamps. Then the picture depended on where a lantern had been when the store was made, against the clock's law. The layout now knows matter alone. (The trials in points 5 to 9 were run before that change; their differences stand, their last digit may not. They also had 32 rays in the first gathering.)
 
@@ -209,7 +209,7 @@ At 30 G reads a second (PRIOR, unproven) that is 10 to 15 ms at rest against 3. 
 | 5 | Delay and spread | echoes only | 4 |
 | 6 | Four numbers in matter, read toward the eye from afar | the saving of section 7 | 3 |
 
-Up to 8 strong lights at a place, as `modules.md` says; the next ones fall into the cut. A light that passes from strong to weak must do so by weight over distance, not by a switch: **not built or tested.** Lights that dim as one (the strokes of a flash) share one answer.
+Up to 8 strong lights at a place, as `modules.md` says; the next ones fall into the cut. A light that passes from strong to weak must do so by weight over distance, not by a switch: **not built or tested.** Lights that dim as one (the strokes of a flash) share one answer. That answer is a full solve (1.8 G reads for the thunder cloud) at the first stroke. The clock knows every flash beforehand, so the engine should make it ahead of time: **not built.**
 
 `rivals.rs mixture` and `refresh` are the reference; `tests/choice.rs` holds the list of scenes with an allowed error for each. Those bounds record today's state with some room; they are no claim of quality. The ring missed the bound first guessed for it (.06 over the noise) and has .12. The engine's version is checked against the same scenes and the same bounds.
 
