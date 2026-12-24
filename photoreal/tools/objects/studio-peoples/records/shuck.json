@@ -182,7 +182,7 @@
       },
       {"p": "tube", "mat": "wood", "pts": [["r*cos(16)", "r*sin(16)", 0], ["r*cos(16)", "r*sin(16)", 2.4]], "r": [0.08], "soft": 1},
       {"p": "tube", "mat": "wood", "pts": [["r*cos(16)", "0-r*sin(16)", 0], ["r*cos(16)", "0-r*sin(16)", 2.4]], "r": [0.08], "soft": 1},
-      {"p": "fan", "mat": "thatch", "at": [0, 0, 2.55], "r": [0.05, "r*1.12"], "z": [2.0, 0], "th": 0.16, "curve": 0.1, "n": 8, "dirt": 0.3},
+      {"p": "fan", "mat": "thatch", "at": [0, 0, 2.7], "r": [0.05, "r*1.02"], "z": [2.0, 0], "th": 0.16, "curve": 0.1, "n": 8, "dirt": 0.3},
       {"p": "light", "mat": "flame", "at": [0, 0, 0.9], "r": 0.16, "power": 16}
      ]
     }
@@ -197,8 +197,8 @@
     {"how": "field", "thing": "drytuft", "box": [-22, -4, 24, 40], "step": 0.9, "jit": 0.45, "yaw": "any", "free": 0.5, "keep": 0.6},
     {"how": "field", "thing": "broadtree", "box": [-120, 70, 120, 160], "step": 15, "jit": 0.45, "yaw": "any", "keep": 0.4}
    ],
-   "light": {"sun": [70, 10], "K": 5000, "haze": 0.3, "cloud": 0.2},
-   "views": {"far": {"eye": [0.4, -1.5, 1.7], "look": [0.2, 12, 2.0], "fov": 62}}
+   "light": {"sun": [-50, 14], "K": 5000, "haze": 0.3, "cloud": 0.2},
+   "views": {"far": {"eye": [0.6, -1.5, 1.7], "look": [0.4, 12, 1.9], "fov": 62}}
   }
  }
 }

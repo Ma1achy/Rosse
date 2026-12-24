@@ -81,7 +81,7 @@
    "land": [{"op": "noise", "h": 4, "r": 120}, {"op": "hill", "at": [0, 190], "r": 130, "h": 14}],
    "soil": {"col": [0.46, 0.41, 0.32], "col2": [0.36, 0.31, 0.22]},
    "things": {
-    "hill": {"vars": {"r": 70, "h": 105}, "parts": [{"p": "carved", "mat": "chalk", "r": "r", "h": "h", "hole": "r*0.42", "share": 0.93, "cell": "r/52", "pow": 0.7}]},
+    "hill": {"vars": {"r": 70, "h": 105}, "parts": [{"p": "carved", "mat": "chalk", "r": "r", "h": "h", "hole": "r*0.36", "share": 0.4, "cell": "r/60", "pow": 0.7}]},
     "house": {
      "vars": {"r": [1.6, 2.6]},
      "parts": [
@@ -100,8 +100,8 @@
     {"how": "path", "thing": "person", "pts": [[-6, 10], [0, 40], [6, 80]], "step": 3.1, "jit": 0.35, "yaw": 90},
     {"how": "field", "thing": "drytuft", "box": [-26, -3, 26, 50], "step": 1.2, "jit": 0.45, "yaw": "any", "keep": 0.5}
    ],
-   "light": {"sun": [62, 12], "K": 5300, "haze": 0.35, "cloud": 0.2},
-   "views": {"far": {"eye": [0, -6, 3], "look": [0, 120, 34], "fov": 56, "reach": 2500}}
+   "light": {"sun": [20, 16], "K": 5300, "haze": 0.3, "cloud": 0.2},
+   "views": {"far": {"eye": [0, -4, 4], "look": [0, 120, 40], "fov": 56, "reach": 2500}}
   }
  }
 }
