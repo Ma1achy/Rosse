@@ -1,6 +1,6 @@
 # MATERIALS: the catalogue of every surface we have or need
 
-For the job materials, and for everybody who makes a thing with a surface. One line a kind, as JSON, in `materials/land.jsonl`, `materials/life.jsonl`, `materials/built.jsonl` beside this page (life and built follow: fetch again), with notes in `materials/*-notes.md`. Quality 0 to 3 was given by eye at full size: 3 passes close by, 2 from afar, 1 looks like clay, 0 bad or not seen.
+For the job materials, and for everybody who makes a thing with a surface. One line a kind, as JSON, in `materials/land.jsonl`, `materials/life.jsonl`, `materials/built.jsonl` beside this page (all three are here), with notes in `materials/*-notes.md`. Quality 0 to 3 was given by eye at full size: 3 passes close by, 2 from afar, 1 looks like clay, 0 bad or not seen.
 
 **Land and water: 200 kinds. 143 made (6 of quality 3, 66 of 2, 62 of 1, 9 of 0), 19 only shown, 4 only named, 34 missing.**
 
@@ -19,6 +19,13 @@ For the job materials, and for everybody who makes a thing with a surface. One l
 The five ways in `materials/land-notes.md` ('Five ways that should become the shared one') are where to begin: lift them, do not write them again. The 21 separate systems listed there are what the shared maker takes the place of.
 
 **Living things, real and imagined: 187 kinds. 150 made (quality 3: 8, 2: 71), 6 only shown, 5 only named, 26 missing.** 36 of the made ones were never drawn: the best described fur (`animals-2`), feathers (`birds-2`), scales (`reptiles`), wings and shells (`small-animals`) and moss (`small-green`) have code and no picture. Draw one close picture of each before you judge or replace them. Notes: `materials/life-notes.md`, with five more ways worth lifting and 23 more systems.
+
+**Made things, of people, ships and imagined peoples: 267 kinds. 146 made, 31 only shown, 15 only named, 75 missing (each needed new, old and ruined). Of those that exist: one of quality 3 (the fitted wall of rock-world), 51 of 2, 87 of 1, 53 of 0.** Notes: `materials/built-notes.md`. Three causes to mend at once:
+- Blotches on walls: `wearOf` in `buildings/age.ts` adds noise without a cause, and `built.rs` has one pattern for mud, limewash and plaster. Without both, unevenness in open light falls from 8.9 to 3.2 %.
+- Pale patches on brick are a bug: the mortar sheet swells through the bricks. Mended on `cloud/architecture`; still in `cloud/buildings` (`solid.ts:84`) and `cloud/settlements` (line 82): take the mend over.
+- The rim of the turning wheel looks like a tyre: 137,000 blocks of nearly one dark dull matte on a round tube with even hoops, gaps under a pixel. It needs panels of a few kinds, sizes and ages, and a finish that takes over their mean when they fall under a pixel.
+
+**All together: 654 entries, and 60 separate systems counted in the three parts (a few of both appear in more than one part), to be replaced by one.**
 
 ## The plan (owner, 24 December)
 'Yeah, just take the best things from all of the material systems, like the best looking materials. And then the ones that are weak, we can just improve. And then if they're all like procedural, then that's great, because then it means we can then just eventually create a system to infinitely generate materials.'
