@@ -81,9 +81,9 @@ Bindings of the trace with rings and a star, over all groups: 7 storage buffers 
 | Pages under a deep sea | a view from 4 m over it: 58 pages, 1,656 before |
 | A view from 14,000 km at `usual` | had a grid of holes in the clouds; mended by a least height in `cloud_on_ray` |
 | Off changes nothing, after the last merge | 365 of 365 calls and every pixel the same |
-| `npm run typecheck`, `npm run validate:wgsl` | clean; 167 files, 0 errors |
-| All unit tests, after the last merge | 2,856 pass, **3 fail:** `ism-continuity`, `soft-browser`, `vt-face-walk`. The same 3 fail on `foundation-next` without this work |
-| `npm run compile:wgsl` | **ends with 1:** 61 modules, 26 faults; `foundation-next` alone: 54 modules, 25 faults. New with this work: `prefix_flux` was reached and is now off the known list (not run again after that), and a refused pass `drawn`, see the faults |
+| `npm run typecheck`, `npm run validate:wgsl` | clean; 168 files, 0 errors |
+| All unit tests, on `foundation-next` 48d2d8cb | 2,856 pass, **3 fail:** `ism-continuity`, `soft-browser`, `vt-face-walk`. The same 3 fail on `foundation-next` without this work. After the merge of acbc5ddc only the tests of this part, bodies, systems, names, interface, engine and universe ran: 653 pass, none fails |
+| `npm run compile:wgsl`, on 48d2d8cb | **ends with 1:** 61 modules, 26 faults; `foundation-next` alone: 54 modules, 25 faults. New with this work: `prefix_flux` was reached and is now off the known list (not run again after that), and a refused pass `drawn`, see the faults |
 | Whole engine in software | three pictures at 448 x 280, made before the last merge; after it the body pass alone was drawn, and the check above draws a living sea in the whole engine |
 | On a card | **never run.** No time, no driver but the software one |
 
