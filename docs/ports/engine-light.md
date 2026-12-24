@@ -32,7 +32,24 @@ Branch `cloud/engine-light`, from `foundation-next` 2952a7db. What was missing s
 
 Bindings used in the trace: 19 and 21 uniform, 20 and 22 textures. No storage buffer was free, so the lamps are a texture. Leave out first: the third sheet, then the second sun's.
 
-@@RESULTS@@
+## Checked
+
+**Shadows of land in the haze** against a walk towards the sun on the processor, 1500 places in the air up to 1.5 km over the steepest ground of the built-in world:
+
+| Sun's height | In shadow | Of those found | Lit places called dark | Within 6 km: in shadow, found |
+|---|---|---|---|---|
+| -.6 | 56 % | 95 % | 1.5 % of all | 319, 318 |
+| .9 | 30 % | 94 % | 3.6 % | 237, 236 |
+| 2.4 | 13 % | 90 % | 3.3 % | 102, 95 |
+| 4.6 | 2.7 % | 65 % | 3.1 % | 4, 3 |
+
+The errors lie far off, where a texel is .5 to 4 km wide. The first version found none of the 319: a grazing line ran out of steps. That is why a line now has 288 steps, not 96.
+
+**The curve** gives the offline film's numbers digit for digit (test). **Lamps**, sheets, meter and arrival have tests of their own; the shader text of the curve and the lamps is run by an interpreter against the TypeScript.
+
+**Pictures** (`cloud/light-everywhere-images`, folder `engine`; body pass alone on a software card, developed by the same curve on the processor): haze with and without shadows of land, a place the chooser found, a town at night. A judge gave the haze picture 5 / 4: soft, no true dark, no subject. With usual dust the shadows in the haze are faint; the pictures have three times as much. The town's middle burns out: the meter does not hold back for lamps. **The whole engine's picture on a real card was not seen.**
+
+**Tests.** The whole unit suite: 2248 passed, 3 failed, 5 left out by their own marks. The same three fail with the same numbers on the untouched foundation-next 2952a7db: the barred association median (.622, wants .65), a browser that should not be found, flux of the merger. All 131 shader files pass `validate:wgsl`. The browser parity tests (`test:parity`) were not run.
 
 ## Known limits
 
