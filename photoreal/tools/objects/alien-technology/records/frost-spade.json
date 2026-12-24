@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "frost-spade",
+ "name": "frost spade",
+ "people": "latch",
+ "level": 1,
+ "need": "dig",
+ "made": "built",
+ "rests": "held",
+ "seed": 11,
+ "what": "a spade pushed with the chest, to open frozen ground",
+ "use": "Lean the straw pad on the breast, take a grip in each palm, hop. The glass teeth bite; blunt ones are cut out of the lashing and new ones tied in.",
+ "idea": "The blade is a brow plate, shed by its owner in spring: they dig with last year's forehead.",
+ "uses": ["dig", "knap", "cut", "cord"],
+ "vars": {
+  "wide": {"v": 0.46, "lo": 0.34, "hi": 0.6, "what": "breadth of the blade, m"},
+  "deep": {"v": 0.4, "lo": 0.3, "hi": 0.52, "what": "length of the blade, m"},
+  "teeth": {"v": 9, "lo": 6, "hi": 13},
+  "bite": {"v": 0.12, "lo": 0.08, "hi": 0.17, "what": "length of a tooth, m"}
+ },
+ "parts": {
+  "blade": {
+   "kind": "slab",
+   "stuff": "horn",
+   "rot": [0,62,0],
+   "at": [0,0, "=deep*0.5"],
+   "p": {
+    "out": [
+     ["=deep*0.5", "=wide*0.40"],
+     ["=deep*0.1", "=wide*0.5"],
+     ["=0-deep*0.32", "=wide*0.42"],
+     ["=0-deep*0.52", "=wide*0.16"],
+     ["=0-deep*0.52", "=0-wide*0.16"],
+     ["=0-deep*0.32", "=0-wide*0.42"],
+     ["=deep*0.1", "=0-wide*0.5"],
+     ["=deep*0.5", "=0-wide*0.40"]
+    ],
+    "t": 0.014,
+    "dome": 0.045,
+    "wob": 0.02
+   },
+   "breaks": {"at": [0,0.05,0], "way": [0.3,1,0]}
+  },
+  "tooth": {
+   "kind": "core",
+   "stuff": "spar",
+   "on": "blade",
+   "line": {"n": "=teeth", "step": [0, "=wide*0.78/(teeth-1)",0]},
+   "at": ["=deep*0.52", "=0-wide*0.39",0.008],
+   "vary": 1,
+   "p": {"size": ["=bite",0.026,0.011], "flakes": 9, "edge": 12}
+  },
+  "tooth cord": {
+   "kind": "limb",
+   "stuff": "sinew",
+   "on": "blade",
+   "p": {"path": [["=deep*0.44", "=0-wide*0.43",0.03], ["=deep*0.46",0,0.038], ["=deep*0.44", "=wide*0.43",0.03]], "r": 0.0075, "lobes": 3, "twist": 2200}
+  },
+  "tooth tie": {
+   "kind": "wrap",
+   "stuff": "sinew",
+   "on": "blade",
+   "line": {"n": "=teeth", "step": [0, "=wide*0.78/(teeth-1)",0]},
+   "at": ["=deep*0.45", "=0-wide*0.39",0.012],
+   "rot": [0,0,90],
+   "p": {"ra": 0.027, "h": 0.016, "c": 0.0035, "turns": 4, "sx": 0.75}
+  },
+  "neck": {
+   "kind": "limb",
+   "stuff": "cane",
+   "on": "blade",
+   "p": {"path": [["=deep*0.05",0,0.045], ["=0-deep*0.35",0,0.06], ["=0-deep*0.75",0,0.075], ["=0-deep*1.05",0,0.12]], "r": [0.02,0.026,0.03,0.028], "wob": 0.08}
+  },
+  "neck tie": {"kind": "wrap", "stuff": "rope", "on": "blade", "at": ["=0-deep*0.38",0,0.042], "rot": [0,90,0], "p": {"ra": 0.046, "h": 0.075, "c": 0.005, "cross": 1}},
+  "bar": {
+   "kind": "limb",
+   "stuff": "cane",
+   "on": "blade",
+   "at": ["=0-deep*0.80",0,0.08],
+   "p": {"path": [[0.05, "=0-hand*2.1",-0.01], [0, "=0-hand",0.015], [0, "=hand",0.015], [0.05, "=hand*2.1",-0.01]], "r": [0.016,0.021,0.021,0.016], "wob": 0.08}
+  },
+  "grip": {
+   "kind": "wrap",
+   "stuff": "rope",
+   "on": "blade",
+   "at": ["=0-deep*0.79", "=0-hand*1.35",0.083],
+   "line": {"n": 2, "step": [0, "=hand*2.7",0]},
+   "rot": [0,0,90],
+   "p": {"ra": 0.024, "h": "=hand", "c": 0.0045}
+  },
+  "pad": {"kind": "lump", "stuff": "straw", "on": "blade", "at": ["=0-deep*1.10",0,0.135], "rot": [0,-20,0], "p": {"size": [0.055, "=wide*0.34",0.085], "amp": 0.06, "n": 2.6}},
+  "band": {
+   "kind": "limb",
+   "stuff": "hide",
+   "on": "blade",
+   "line": {"n": 3, "step": [0, "=wide*0.21",0]},
+   "at": ["=0-deep*1.10", "=0-wide*0.21",0.135],
+   "rot": [0,-20,0],
+   "p": {"path": [[0.06,0,0], [0,0,0.093], [-0.06,0,0], [0,0,-0.093], [0.06,0,0]], "r": 0.012, "flat": 0.35, "up": [0,1,0]}
+  }
+ },
+ "hold": {
+  "pose": "dig",
+  "at": ["=0-deep*0.75-0.50",0,0],
+  "yaw": 0
+ },
+ "wear": "teeth chip and are replaced, so new clear ones stand beside old milky ones; the grips go dark",
+ "base": "any blade with teeth tied in"
+}

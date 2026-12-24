@@ -1,0 +1,183 @@
+{
+ "v": 1,
+ "id": "night-hauler",
+ "name": "night hauler",
+ "people": "umbrel",
+ "level": 3,
+ "need": "travel",
+ "made": "built",
+ "rests": "ground",
+ "seed": 34,
+ "what": "a truck for the frozen side, fed with sunlight from the masts behind it",
+ "use": "Stand in the stall and steer with the shins. Keep the comb in the beam: if a hill comes between, there are forty minutes of warmth in the salt, and then you walk.",
+ "idea": "One half of the world has all the light and the other has all the ice, so the fuel is sent as a beam.",
+ "uses": ["alloy", "beam", "screw", "store", "pipe light"],
+ "vars": {
+  "long": {"v": 7.2, "lo": 6, "hi": 9},
+  "r": {"v": 0.62, "lo": 0.5, "hi": 0.8, "what": "radius of a screw"},
+  "comb": {"v": 5, "lo": 4, "hi": 7},
+  "per": {"v": 3, "lo": 2, "hi": 5}
+ },
+ "parts": {
+  "drum": {
+   "kind": "lathe",
+   "stuff": "light",
+   "mirror": "y",
+   "at": ["=0-long*0.45", "=r*1.75", "=r*0.92"],
+   "rot": [0,90,0],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,1]}],
+   "p": {
+    "pts": [[0.06,0], ["=r*0.45", "=long*0.05"], ["=r*0.66", "=long*0.14"], ["=r*0.68", "=long*0.70"], ["=r*0.45", "=long*0.84"], [0.05, "=long*0.93"], [0, "=long*0.94"]]
+   }
+  },
+  "screw": {
+   "kind": "screw",
+   "stuff": "steel",
+   "mirror": "y",
+   "at": ["=0-long*0.45", "=r*1.75", "=r*0.92"],
+   "rot": [0,90,0],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,1]}],
+   "p": {"r0": "=r*0.60", "r1": "=r", "h": "=long*0.80", "turns": 5, "t": 0.07, "tip": 0.018}
+  },
+  "frame": {
+   "kind": "limb",
+   "stuff": "dark",
+   "mirror": "y",
+   "at": [0, "=r*0.62", "=r*2.0"],
+   "p": {"path": [["=0-long*0.48",0,0.02], ["=long*0.36",0,0.02], ["=long*0.47", "=0-r*0.2",-0.22]], "r": [0.1,0.1,0.06], "n": 4, "flat": 1.5, "up": [0,0,1]}
+  },
+  "hanger": {
+   "kind": "limb",
+   "stuff": "dark",
+   "mirror": "y",
+   "line": {"n": 2, "step": ["=long*0.93",0,0]},
+   "at": ["=0-long*0.46", "=r*0.62", "=r*2.0"],
+   "p": {"path": [[0,0,0], [0, "=r*0.7",-0.06], [0, "=r*1.12", "=0-r*0.55"], [0, "=r*1.13", "=0-r*1.08"]], "r": [0.09,0.085,0.075,0.09], "n": 3.4}
+  },
+  "deck": {
+   "kind": "slab",
+   "stuff": "light",
+   "at": ["=0-long*0.16",0, "=r*2.0+0.12"],
+   "p": {"out": [["=0-long*0.33", "=0-r*1.7"], ["=long*0.24", "=0-r*1.7"], ["=long*0.24", "=r*1.7"], ["=0-long*0.33", "=r*1.7"]], "hard": 1, "round": 0.05, "t": 0.07}
+  },
+  "hood": {"kind": "lump", "stuff": "oxblood", "at": ["=long*0.30",0, "=r*2.0+0.30"], "p": {"size": ["=long*0.17", "=r*1.25",0.46], "amp": 0, "n": 3.4}},
+  "brow": {
+   "kind": "limb",
+   "stuff": "white",
+   "at": ["=long*0.30",0, "=r*2.0+0.30"],
+   "p": {
+    "path": [["=0-long*0.10", "=0-r*1.26",-0.05], ["=long*0.10", "=0-r*1.24",0.02], ["=long*0.175",0,0.05], ["=long*0.10", "=r*1.24",0.02], ["=0-long*0.10", "=r*1.26",-0.05]],
+    "r": 0.045,
+    "flat": 0.5
+   }
+  },
+  "eye": {
+   "kind": "lathe",
+   "stuff": "lit",
+   "line": {"n": 2, "step": [0, "=r*1.3",0]},
+   "at": ["=long*0.455", "=0-r*0.65", "=r*2.0+0.22"],
+   "rot": [0,82,0],
+   "p": {"pts": [[0,0], [0.13,0], [0.135,0.03], [0,0.055]]}
+  },
+  "socket": {
+   "kind": "lathe",
+   "stuff": "dark",
+   "line": {"n": 2, "step": [0, "=r*1.3",0]},
+   "at": ["=long*0.44", "=0-r*0.65", "=r*2.0+0.22"],
+   "rot": [0,82,0],
+   "p": {"pts": [[0.15,-0.12], [0.19,0.02], [0.2,0.13]], "wall": 0.02}
+  },
+  "stall": {
+   "kind": "lathe",
+   "stuff": "oxblood",
+   "at": ["=long*0.10",0, "=r*2.0+0.14"],
+   "p": {"pts": [[0.5,0], [0.54,0.06], [0.55,0.75], [0.52,1.02], [0.5,1.05]], "wall": 0.035, "cut": [-145,145], "squash": [1,1.05]}
+  },
+  "rim": {
+   "kind": "lathe",
+   "stuff": "grip",
+   "at": ["=long*0.10",0, "=r*2.0+1.19"],
+   "p": {"pts": [[0.5,0], [0.54,0.01], [0.55,0.04], [0.51,0.06], [0.49,0.03], [0.5,0]], "cut": [-145,145], "squash": [1,1.05]}
+  },
+  "pane": {
+   "kind": "lathe",
+   "stuff": "clear",
+   "at": ["=long*0.10",0, "=r*2.0+1.24"],
+   "p": {"pts": [[0.525,0], [0.5,0.45], [0.4,0.95]], "wall": 0.012, "cut": [-62,62], "squash": [1,1.05]}
+  },
+  "post": {
+   "kind": "limb",
+   "stuff": "dark",
+   "at": ["=long*0.10",0, "=r*2.0+1.22"],
+   "ring": {"n": 3, "r": 0, "from": -63, "to": 63},
+   "p": {"path": [[0.53,0,0], [0.51,0,0.45], [0.41,0,0.98]], "r": [0.022,0.018,0.014]}
+  },
+  "mast": {
+   "kind": "limb",
+   "stuff": "light",
+   "mirror": "y",
+   "at": ["=0-long*0.20",0.3, "=r*2.0+0.12"],
+   "p": {"path": [[0.45,0.2,0], [0.1,0.05,1.5], [0,0,3.6]], "r": [0.055,0.045,0.038]}
+  },
+  "comb": {
+   "kind": "limb",
+   "stuff": "mirror",
+   "at": ["=0-long*0.20",0, "=r*2.0+1.55"],
+   "line": {"n": "=comb", "step": [0,0,0.46]},
+   "p": {"path": [[0.22,-1.25,0.1], [0.1,-0.7,0], [0.06,0,-0.02], [0.1,0.7,0], [0.22,1.25,0.1]], "r": [0.13,0.18,0.19,0.18,0.13], "flat": 0.14, "up": [1,0,0.22]}
+  },
+  "spine": {
+   "kind": "limb",
+   "stuff": "dark",
+   "at": ["=0-long*0.20+0.10",0, "=r*2.0+1.55"],
+   "line": {"n": "=comb", "step": [0,0,0.46]},
+   "p": {"path": [[0.16,-1.2,0.08], [0.06,-0.65,0], [0,0,0], [0.06,0.65,0], [0.16,1.2,0.08]], "r": [0.014,0.022,0.03,0.022,0.014]}
+  },
+  "neck": {
+   "kind": "limb",
+   "stuff": "glasscord",
+   "at": ["=0-long*0.20-0.16",0, "=r*2.0+1.55"],
+   "line": {"n": "=comb", "step": [0,0,0.46]},
+   "p": {"path": [[-0.03,0,0], [-0.18,0,-0.06], [-0.2,0,-0.4], [0.02,0,-0.75]], "r": 0.03}
+  },
+  "tank": {
+   "kind": "lathe",
+   "stuff": "steel",
+   "at": ["=0-long*0.20-0.10",0, "=r*2.0+0.16"],
+   "p": {"pts": [[0.3,0], [0.38,0.05], [0.4,0.5], [0.34,0.78], [0.16,0.88], [0.12,0.95]]}
+  },
+  "jacket": {"kind": "wrap", "stuff": "felt", "at": ["=0-long*0.20-0.10",0, "=r*2.0+0.50"], "p": {"ra": 0.4, "h": 0.42, "c": 0.055}},
+  "load": {
+   "kind": "block",
+   "stuff": "ice",
+   "line": {"n": 3, "step": ["=0-r*1.05",0,0]},
+   "at": ["=0-long*0.31",-0.52, "=r*2.0+0.62"],
+   "vary": 0.35,
+   "p": {"h": ["=r*0.46",0.46,0.44], "off": 0.03, "cut": 0.12}
+  },
+  "load2": {
+   "kind": "block",
+   "stuff": "ice",
+   "line": {"n": 3, "step": ["=0-r*1.05",0,0]},
+   "at": ["=0-long*0.31",0.5, "=r*2.0+0.60"],
+   "vary": 0.35,
+   "p": {"h": ["=r*0.46",0.45,0.42], "off": 0.03, "cut": 0.12}
+  },
+  "net": {
+   "kind": "limb",
+   "stuff": "rope",
+   "line": {"n": 4, "step": ["=0-r*0.88",0,0]},
+   "at": ["=0-long*0.285",0, "=r*2.0+0.14"],
+   "p": {"path": [[0,-1.06,0], [0,-1.03,0.9], [0,0,0.98], [0,1.03,0.9], [0,1.06,0]], "r": 0.018, "lobes": 3, "twist": 5200}
+  }
+ },
+ "hold": {
+  "pose": "stand",
+  "at": ["=long*0.10-0.12",0, "=r*2.0+0.16"],
+  "yaw": 0
+ },
+ "sound": [{"what": "rush", "per": "=per/2.5", "f": 900, "long": 1.1, "loud": 0.5},{"what": "hum", "per": 1, "f": 84, "long": 1, "loud": 0.4}],
+ "moves": "two screws turn against each other and climb the ice",
+ "wear": "thread edges are bright, all else is rimed; the paint has gone chalky on the lit side",
+ "base": "screw-driven craft for ice, mud and snow"
+}

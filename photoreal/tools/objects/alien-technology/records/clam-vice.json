@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "clam-vice",
+ "name": "clam that holds",
+ "people": "weft",
+ "level": 1,
+ "need": "hold",
+ "made": "taught",
+ "rests": "ground",
+ "seed": 17,
+ "what": "a vice that is alive: a clam taught to close on a touch and to stay closed",
+ "use": "Put the work between its lips and stroke the edge with the reed; it shuts and does not tire. A breath of ink from the bladder makes it let go. Feed it twice a day.",
+ "idea": "A shut clam holds for days and spends nothing. No spring made of metal does that.",
+ "uses": ["tame", "cut", "carry", "cord"],
+ "vars": {
+  "size": {"v": 0.42, "lo": 0.3, "hi": 0.58},
+  "ribs": {"v": 6, "lo": 5, "hi": 9},
+  "gape": {"v": 24, "lo": 14, "hi": 34, "what": "degrees it stands open"}
+ },
+ "parts": {
+  "rock": {"kind": "lump", "stuff": "granite", "at": [0,0,0.1], "p": {"size": [0.36,0.3,0.17], "amp": 0.07, "f": 1.6, "flat": -0.1}},
+  "low": {
+   "kind": "petal",
+   "stuff": "shell",
+   "at": ["=0-size*0.48",0,0.3],
+   "rot": [0,4,180],
+   "p": {"L": "=size", "fan": 72, "dome": "=size*0.30", "ribs": ["=ribs", "=size*0.035"], "t": 0.022, "curl": "=0-size*0.05"}
+  },
+  "high": {
+   "kind": "petal",
+   "stuff": "shell",
+   "at": ["=0-size*0.48",0,0.315],
+   "rot": [0, "=0-gape",0],
+   "move": [{"wave": "sway", "per": 11, "turn": [0,1,0], "deg": 2.5}],
+   "p": {"L": "=size", "fan": 72, "dome": "=size*0.30", "ribs": ["=ribs", "=size*0.035"], "t": 0.022, "curl": "=0-size*0.05"}
+  },
+  "mantle": {
+   "kind": "petal",
+   "stuff": "gill",
+   "at": ["=0-size*0.44",0,0.315],
+   "rot": [0,0,0],
+   "p": {"L": "=size*0.96", "fan": 70, "dome": 0.012, "ribs": [11,0.01], "t": 0.006, "wavy": 0.018, "root": 0.3}
+  },
+  "muscle": {"kind": "lathe", "stuff": "flesh", "at": ["=0-size*0.10",0,0.25], "p": {"pts": [[0.055,0], [0.045,0.05], [0.05,0.14]]}},
+  "hinge": {"kind": "lump", "stuff": "horn", "at": ["=0-size*0.50",0,0.31], "p": {"size": [0.035,0.13,0.04], "amp": 0.1}},
+  "work": {
+   "kind": "limb",
+   "stuff": "chalk",
+   "at": ["=size*0.30",0,0.365],
+   "p": {"path": [[-0.02,-0.42,0.05], [0,-0.1,0], [0,0.12,0], [0.03,0.4,0.02]], "r": [0.012,0.034,0.036,0.018], "wob": 0.05}
+  },
+  "strap": {
+   "kind": "limb",
+   "stuff": "kelp",
+   "mirror": "y",
+   "at": [-0.02,0.17,0.18],
+   "p": {"path": [[-0.16,0.03,0.09], [-0.05,0.09,0.02], [0.03,0.12,-0.1], [0.05,0.1,-0.17]], "r": 0.02, "flat": 0.3, "up": [0,1,0]}
+  },
+  "reed": {"kind": "limb", "stuff": "cane", "at": ["=size*0.72",0.2,0.42], "p": {"path": [[0,0,0], [0.12,0.1,0.1], [0.22,0.22,0.24]], "r": [0.003,0.007,0.009]}},
+  "bristle": {"kind": "brush", "stuff": "sinew", "at": ["=size*0.72",0.2,0.42], "rot": [-140,130,0], "p": {"count": 24, "r": 0.006, "L": 0.06, "c": 0.0012, "flare": 0.02}},
+  "bladder": {
+   "kind": "lathe",
+   "stuff": "kelp",
+   "at": [-0.05,-0.36,0.05],
+   "rot": [20,18,0],
+   "p": {"pts": [[0,0], [0.055,0.03], [0.07,0.1], [0.042,0.17], [0.014,0.2], [0.01,0.25]], "wall": 0.003, "wob": 0.05}
+  }
+ },
+ "hold": {
+  "pose": "work",
+  "at": [1,0,0.55],
+  "yaw": 180,
+  "up": 0
+ },
+ "sound": [{"what": "click", "per": 6, "f": 900, "long": 0.08, "loud": 0.3}],
+ "wear": "old ones have teeth marks filed smooth and rings that count their years of service",
+ "base": "anything that must be held long by something that need not try"
+}

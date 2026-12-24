@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "drip-count",
+ "name": "drip count",
+ "people": "umbrel",
+ "level": 2,
+ "need": "count",
+ "made": "built",
+ "rests": "ground",
+ "seed": 22,
+ "what": "a clock for a people without days: a melting stone of ice and five spoons that pass on their water",
+ "use": "Set a new block of ice where the light just touches it. The top spoon falls every breath, the lowest once in what we would call a day. The shift ends when the lowest one tips.",
+ "idea": "With no sunrise there is nothing in the sky to count, so they count water.",
+ "uses": ["smelt", "count", "cut", "cord"],
+ "vars": {
+  "h": {"v": 2.5, "lo": 2.1, "hi": 2.9},
+  "n": {"v": 5, "lo": 4, "hi": 6},
+  "bowl": {"v": 0.105, "lo": 0.08, "hi": 0.13},
+  "per": {"v": 4, "lo": 3, "hi": 6, "what": "s between falls of the top spoon"}
+ },
+ "parts": {
+  "foot": {"kind": "lathe", "stuff": "granite", "p": {"pts": [[0,0], [0.42,0], [0.44,0.06], [0.36,0.11], [0.33,0.13], [0.1,0.15], [0,0.15]], "lobes": 3, "lobe": 0.1}},
+  "post": {
+   "kind": "limb",
+   "stuff": "darkwood",
+   "at": [-0.16,0,0.12],
+   "p": {"path": [[0,0,0], [-0.05,0, "=h*0.35"], [0.02,0, "=h*0.75"], [0.14,0, "=h"]], "r": [0.045,0.034,0.028,0.022], "n": 3.5}
+  },
+  "cradle": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "at": [-0.02,0, "=h+0.10"],
+   "ring": {"n": 5, "r": 0},
+   "p": {"path": [[0.02,0,0], [0.09,0,0.02], [0.13,0,0.1], [0.125,0,0.17]], "r": [0.01,0.009,0.007,0.006]}
+  },
+  "ice": {
+   "kind": "lathe",
+   "stuff": "ice",
+   "at": [-0.02,0, "=h+0.08"],
+   "p": {"pts": [[0,0], [0.025,0.04], [0.085,0.1], [0.115,0.2], [0.1,0.33], [0.05,0.4], [0,0.41]], "wob": 0.09}
+  },
+  "lip": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "line": {"n": "=n", "step": [0,0, "=0-(h-0.55)/n"]},
+   "at": [-0.1,0, "=h-0.20"],
+   "p": {"path": [[-0.05,0,0.02], [0,0.1,0.03], [0.12,0.115,0]], "r": [0.014,0.01,0.008]},
+   "mirror": "y"
+  },
+  "spoon": {
+   "kind": "lathe",
+   "stuff": "bronze",
+   "line": {"n": "=n", "step": ["=0.035",0, "=0-(h-0.55)/n"]},
+   "at": [-0.02,0, "=h-0.20"],
+   "move": [{"wave": "tip", "per": "per", "turn": [0,1,0], "deg": 62, "quick": 0.24}],
+   "p": {"pts": [[0,-0.055], ["=bowl*0.55",-0.045], ["=bowl*0.92",-0.01], ["=bowl",0.03]], "wall": 0.005, "squash": [1.25,1]}
+  },
+  "beak": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "on": "spoon",
+   "p": {"path": [["=bowl*1.0",0,0.012], ["=bowl*1.5",0,0.02], ["=bowl*2.0",0,0.035]], "r": [0.03,0.018,0.008], "flat": 0.45}
+  },
+  "tailw": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "on": "spoon",
+   "p": {"path": [["=0-bowl*1.15",0,0], ["=0-bowl*2.0",0,0.03], ["=0-bowl*2.4",0,0.05]], "r": [0.012,0.009,0.03]}
+  },
+  "full": {"kind": "lathe", "stuff": "water", "on": "spoon", "at": [0,0,-0.005], "p": {"pts": [["=bowl*0.80",-0.01], ["=bowl*0.90",0], [0,0.004]], "squash": [1.25,1]}},
+  "bell": {"kind": "lathe", "stuff": "mirror", "at": [0.27,0,0.36], "p": {"pts": [[0.085,0], [0.066,0.03], [0.05,0.09], [0.025,0.12], [0,0.125]], "wall": 0.004}},
+  "bell arm": {"kind": "limb", "stuff": "bronze", "p": {"path": [[-0.17,0,0.42], [0.05,-0.1,0.6], [0.27,0,0.53], [0.27,0,0.48]], "r": 0.009}},
+  "bowl": {"kind": "lathe", "stuff": "copper", "at": [0.25,0,0.14], "p": {"pts": [[0,0], [0.12,0], [0.17,0.05], [0.18,0.11]], "wall": 0.006}}
+ },
+ "hold": {
+  "pose": "stand",
+  "at": [0.35,-1,0],
+  "yaw": 70
+ },
+ "sound": [{"what": "drip", "per": 0.8, "f": 1500, "long": 0.12, "loud": 0.35},{"what": "click", "per": "=per", "f": 640, "long": 0.15, "loud": 0.5},{"what": "ring", "per": "=per*4", "f": 880, "long": 1.8, "loud": 0.5}],
+ "moves": "each spoon fills, tips at once, and swings back",
+ "wear": "the lips of the upper spoons are worn thin; the lower ones are as new",
+ "base": "anything that adds by spilling"
+}

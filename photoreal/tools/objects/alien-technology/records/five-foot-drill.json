@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "five-foot-drill",
+ "name": "five-foot drill",
+ "people": "toll",
+ "level": 2,
+ "need": "mine",
+ "made": "built",
+ "rests": "ground",
+ "seed": 25,
+ "what": "a drill worn like a shoe on five feet, for sinking a shaft to warm rock",
+ "use": "Climb on, put a foot in every cup and turn on the spot. Dust climbs the thread and falls outside. When it stops singing, change the teeth.",
+ "idea": "Their body is already a wheel with five spokes. The machine is only what it stands in.",
+ "uses": ["knap", "grind", "screw", "smelt", "vent heat"],
+ "vars": {
+  "r": {"v": 0.92, "lo": 0.8, "hi": 1.1, "what": "from the middle to a foot"},
+  "deep": {"v": 1.35, "lo": 1, "hi": 2},
+  "turns": {"v": 3.5, "lo": 2.5, "hi": 5},
+  "teeth": {"v": 10, "lo": 7, "hi": 14},
+  "per": {"v": 22, "lo": 14, "hi": 40}
+ },
+ "parts": {
+  "spin": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "at": [0,0, "=deep*0.62"],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,1]}],
+   "p": {"pts": [[0.1, "=0-deep"], [0.15, "=0-deep*0.9"], [0.15,0], [0.2,0.1], [0.34,0.18], [0.36,0.27], [0.3,0.31], [0,0.33]], "hard": 1, "bevel": 0.015}
+  },
+  "thread": {
+   "kind": "screw",
+   "stuff": "iron",
+   "on": "spin",
+   "at": [0,0, "=0-deep*0.95"],
+   "p": {"r0": 0.13, "r1": 0.47, "h": "=deep*0.93", "turns": "=turns", "t": 0.055, "tip": 0.022}
+  },
+  "cutter": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "on": "spin",
+   "at": [0,0, "=0-deep*1.02"],
+   "p": {"pts": [[0.4,0], [0.52,0.02], [0.52,0.15], [0.44,0.17], [0.4,0.12], [0.4,0]], "hard": 1, "bevel": 0.01}
+  },
+  "tooth": {
+   "kind": "core",
+   "stuff": "polished",
+   "on": "spin",
+   "ring": {"n": "=teeth", "r": 0.465},
+   "at": [0,0, "=0-deep*1.02-0.03"],
+   "rot": [0,24,0],
+   "vary": 0.6,
+   "p": {"size": [0.052,0.065,0.12], "flakes": 10, "edge": 10}
+  },
+  "arm": {
+   "kind": "limb",
+   "stuff": "basalt",
+   "on": "spin",
+   "ring": {"n": 5, "r": 0},
+   "at": [0,0,0.2],
+   "p": {"path": [[0.12,0,0], ["=r*0.55",0,0.1], ["=r",0,0.02]], "r": [0.13,0.1,0.13], "n": 3, "flat": 1.15, "wob": 0.03}
+  },
+  "cup": {
+   "kind": "lathe",
+   "stuff": "basalt",
+   "on": "spin",
+   "ring": {"n": 5, "r": "=r"},
+   "at": [0,0,0.17],
+   "p": {"pts": [["=hand*0.40",0], ["=hand*0.62",0.05], ["=hand*0.70",0.2], ["=hand*0.76",0.27]], "wall": 0.055, "wob": 0.03}
+  },
+  "sole": {
+   "kind": "lathe",
+   "stuff": "rubber",
+   "on": "spin",
+   "ring": {"n": 5, "r": "=r"},
+   "at": [0,0,0.225],
+   "p": {"pts": [["=hand*0.40",0], ["=hand*0.50",0.03], ["=hand*0.3",0.045], [0,0.035]]}
+  },
+  "band": {
+   "kind": "limb",
+   "stuff": "copper",
+   "on": "spin",
+   "ring": {"n": 5, "r": "=r*0.5"},
+   "at": [0,0,0.29],
+   "p": {"path": [[0,-0.15,-0.1], [0,-0.12,0.06], [0,0.12,0.06], [0,0.15,-0.1], [0,0,-0.13], [0,-0.15,-0.1]], "r": 0.026, "flat": 0.4, "up": [1,0,0]}
+  },
+  "spoil": {"kind": "lump", "stuff": "basalt", "at": [0,0,-0.05], "p": {"size": ["=r*0.98", "=r*0.98",0.16], "amp": 0.1, "f": 3.5}},
+  "crumb": {
+   "kind": "core",
+   "stuff": "flint",
+   "many": {"n": 46, "box": ["=r*3.0", "=r*3.0",0], "size": [0.3,1.3], "tilt": 90},
+   "at": [0,0,0.02],
+   "vary": 1,
+   "p": {"size": [0.075,0.055,0.04], "flakes": 9}
+  }
+ },
+ "hold": {
+  "pose": "stand",
+  "at": [0,0, "=deep*0.62+0.17"],
+  "yaw": 0
+ },
+ "sound": [{"what": "hum", "per": 2, "f": 62, "long": 2, "loud": 0.6},{"what": "creak", "per": 1.3, "f": 190, "long": 0.5, "loud": 0.4}],
+ "moves": "turns with its rider, one fifth at a push",
+ "wear": "cups worn to the feet of one owner; others limp in it",
+ "base": "anything turned by a body standing on it"
+}

@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "standing-cord",
+ "name": "standing cord",
+ "people": "pend",
+ "level": 4,
+ "need": "travel",
+ "made": "asked",
+ "rests": "hung",
+ "seed": 48,
+ "what": "a cord that hangs from nothing: the first step to the moons, for a people who will not stand on a floor",
+ "use": "Clasp it, say how far, and let it take you. Never look for the end. Those who went to find it write that there is no end, only a place where one stops caring.",
+ "idea": "All their lives they have asked what a cord is tied to. The far makers stopped asking.",
+ "bent": "The cord bears any load and is fixed to nothing at either end. It is as if the pull were owed, and never collected.",
+ "uses": ["free cord", "weave", "alloy", "spin"],
+ "vars": {
+  "r": {"v": 0.052, "lo": 0.04, "hi": 0.07},
+  "up": {"v": 60, "lo": 40, "hi": 90},
+  "car": {"v": 0.62, "lo": 0.5, "hi": 0.8}
+ },
+ "parts": {
+  "cord": {"kind": "limb", "stuff": "ghost", "p": {"path": [[0,0,-1.9], [0,0,0], [0,0, "=up*0.3"], [0,0, "=up"]], "r": "=r", "lobes": 5, "twist": "=up*330"}},
+  "thread": {"kind": "limb", "stuff": "gold", "p": {"path": [[0,0,-1.9], [0,0,0], [0,0, "=up*0.3"], [0,0, "=up"]], "r": "=r*0.90", "lobes": 2, "twist": "=up*330"}},
+  "fray": {
+   "kind": "limb",
+   "stuff": "ghost",
+   "ring": {"n": 15, "r": "=r*0.5"},
+   "at": [0,0,-1.85],
+   "vary": 2,
+   "p": {"path": [[0,0,0], [0.05,0,-0.16], [0.12,0.02,-0.36], [0.13,0.03,-0.6]], "r": [0.009,0.008,0.006,0.002]}
+  },
+  "knot": {
+   "kind": "lathe",
+   "stuff": "ghost",
+   "line": {"n": 4, "step": [0,0,4.5]},
+   "at": [0,0,-1.55],
+   "p": {"pts": [["=r*0.9",-0.1], ["=r*1.8",-0.06], ["=r*2.0",0], ["=r*1.8",0.06], ["=r*0.9",0.1]], "lobes": 5, "lobe": 0.12, "twist": 90}
+  },
+  "tie": {
+   "kind": "limb",
+   "stuff": "dyed",
+   "many": {"n": 44, "box": [0.07,0.07,1.5], "size": [0.5,1.5]},
+   "at": [0,0,-0.25],
+   "vary": 2,
+   "p": {"path": [[0.03,0,0], [0.1,0.02,-0.03], [0.22,0.03,0.02], [0.36,0.02,-0.05]], "r": [0.012,0.012,0.01,0.004], "flat": 0.3}
+  },
+  "hoop": {
+   "kind": "limb",
+   "stuff": "horn",
+   "line": {"n": 3, "step": [0,0, "=car*0.62"]},
+   "at": [0,0,2],
+   "p": {
+    "path": [
+     ["=car*0.9*1", "=car*0.9*0",0],
+     ["=car*0.9*0.866", "=car*0.9*0.5",0],
+     ["=car*0.9*0.5", "=car*0.9*0.866",0],
+     ["=car*0.9*0", "=car*0.9*1",0],
+     ["=car*0.9*-0.5", "=car*0.9*0.866",0],
+     ["=car*0.9*-0.866", "=car*0.9*0.5",0],
+     ["=car*0.9*-1", "=car*0.9*0",0],
+     ["=car*0.9*-0.866", "=car*0.9*-0.5",0],
+     ["=car*0.9*-0.5", "=car*0.9*-0.866",0],
+     ["=car*0.9*0", "=car*0.9*-1",0],
+     ["=car*0.9*0.5", "=car*0.9*-0.866",0],
+     ["=car*0.9*0.866", "=car*0.9*-0.5",0],
+     ["=car*0.9*1", "=car*0.9*0",0]
+    ],
+    "r": 0.02
+   }
+  },
+  "grab": {
+   "kind": "petal",
+   "stuff": "ghost",
+   "ring": {"n": 5, "r": "=r"},
+   "at": [0,0,2],
+   "rot": [0,-54,0],
+   "p": {"L": "=car*2.0", "fan": 17, "dome": "=car*0.42", "t": 0.02, "tip": 0.25, "curl": "=0-car*0.25", "ribs": [3,0.012]}
+  },
+  "perch": {
+   "kind": "limb",
+   "stuff": "horn",
+   "ring": {"n": 5, "r": 0},
+   "at": [0,0,1.95],
+   "p": {"path": [["=r",0,0], ["=car*0.5",0,0.05], ["=car*1.0",0,0.02]], "r": [0.024,0.02,0.022]}
+  }
+ },
+ "hold": {
+  "pose": "hang",
+  "at": ["=car*0.72",0.1,-0.28],
+  "yaw": 200
+ },
+ "sound": [{"what": "hum", "per": 7, "f": 23, "long": 7, "loud": 0.6}],
+ "moves": "it does not sway; everything tied to it does",
+ "wear": "the lowest metres are thick with ribbons, one for each who went up",
+ "base": "ways that need no support"
+}

@@ -1,0 +1,163 @@
+{
+ "v": 1,
+ "id": "rock-swimmer",
+ "name": "rock swimmer",
+ "people": "toll",
+ "level": 3,
+ "need": "travel",
+ "made": "built",
+ "rests": "ground",
+ "seed": 36,
+ "what": "a train that makes its own tunnel: it grips with its middle, pushes with its head, and pulls up its tail",
+ "use": "Forty travel in it for a season. The crew steer by the echo of the cutter; behind, the melted dust sets to a wall as smooth as a bowl, and that is the road for those who come after.",
+ "idea": "It moves like a worm because a wheel needs a road and here is none. It has ears where ours would have windows.",
+ "uses": ["alloy", "bore", "screw", "vent heat", "pipe sound", "store"],
+ "vars": {
+  "r": {"v": 1.75, "lo": 1.4, "hi": 2.3},
+  "n": {"v": 5, "lo": 4, "hi": 8, "what": "rings"},
+  "seg": {"v": 1.55, "lo": 1.3, "hi": 2},
+  "shoes": {"v": 5, "lo": 5, "hi": 7},
+  "per": {"v": 12, "lo": 8, "hi": 20}
+ },
+ "parts": {
+  "head": {
+   "kind": "lathe",
+   "stuff": "steel",
+   "at": ["=seg*n*0.5+0.55",0, "=r"],
+   "rot": [0,90,0],
+   "move": [{"wave": "spin", "per": "=per*0.8", "turn": [0,0,1]},{"wave": "sway", "per": "per", "slide": [0,0,0.16]}],
+   "p": {"pts": [["=r*0.94",-0.35], ["=r*0.98",-0.05], ["=r*0.93",0.18], ["=r*0.70",0.42], ["=r*0.35",0.55], [0,0.58]], "lobes": 3, "lobe": 0.045}
+  },
+  "arm": {
+   "kind": "limb",
+   "stuff": "iron",
+   "on": "head",
+   "ring": {"n": 3, "r": 0},
+   "p": {"path": [[0,0,0.62], ["=r*0.45",0.1,0.6], ["=r*0.86",0.02,0.32], ["=r*0.97",0,-0.05]], "r": [0.2,0.18,0.15,0.1], "n": 3}
+  },
+  "roller": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "on": "head",
+   "ring": {"n": 9, "r": "=r*0.80"},
+   "at": [0,0,0.42],
+   "rot": [20,64,0],
+   "vary": 0.6,
+   "p": {"pts": [[0.06,-0.17], [0.13,-0.15], [0.15,-0.05], [0.13,0], [0.155,0.05], [0.13,0.15], [0.06,0.17]], "lobes": 13, "lobe": 0.07}
+  },
+  "roller2": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "on": "head",
+   "ring": {"n": 5, "r": "=r*0.42"},
+   "at": [0,0,0.62],
+   "rot": [20,78,0],
+   "vary": 0.6,
+   "p": {"pts": [[0.05,-0.14], [0.11,-0.12], [0.13,0], [0.11,0.12], [0.05,0.14]], "lobes": 11, "lobe": 0.07}
+  },
+  "gate": {
+   "kind": "slab",
+   "stuff": "dark",
+   "on": "head",
+   "ring": {"n": 3, "r": "=r*0.55", "from": 60, "to": 420},
+   "at": [0,0,0.49],
+   "rot": [0,24,0],
+   "p": {"out": [["=0-r*0.20", "=0-r*0.05"], ["=r*0.20", "=0-r*0.12"], ["=r*0.20", "=r*0.12"], ["=0-r*0.20", "=r*0.05"]], "t": 0.05}
+  },
+  "ring": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "line": {"n": "=n", "step": ["=0-seg",0,0]},
+   "at": ["=seg*(n-1)*0.5",0, "=r"],
+   "rot": [0,90,0],
+   "move": [{"wave": "sway", "per": "per", "slide": [0,0,0.14], "lag": 0.16}],
+   "p": {
+    "pts": [["=r*0.80", "=0-seg*0.45"], ["=r*0.90", "=0-seg*0.42"], ["=r*0.92", "=0-seg*0.32"], ["=r*0.90", "=seg*0.32"], ["=r*0.88", "=seg*0.40"], ["=r*0.78", "=seg*0.44"]],
+    "hard": 1,
+    "bevel": 0.03
+   }
+  },
+  "bellows": {
+   "kind": "lathe",
+   "stuff": "rubber",
+   "line": {"n": "=n", "step": ["=0-seg",0,0]},
+   "at": ["=seg*(n-1)*0.5-seg*0.5",0, "=r"],
+   "rot": [0,90,0],
+   "p": {
+    "pts": [["=r*0.76",-0.24], ["=r*0.86",-0.18], ["=r*0.76",-0.12], ["=r*0.86",-0.06], ["=r*0.76",0], ["=r*0.86",0.06], ["=r*0.76",0.12], ["=r*0.86",0.18], ["=r*0.76",0.24]]
+   }
+  },
+  "shoe": {
+   "kind": "block",
+   "stuff": "basalt",
+   "on": "ring",
+   "ring": {"n": "=shoes", "r": "=r*0.965", "from": 36, "to": 396},
+   "move": [{"wave": "sway", "per": "per", "slide": [0.05,0,0]}],
+   "p": {"h": [0.09, "=r*0.30", "=seg*0.23"], "off": 0.02, "cut": 0.35}
+  },
+  "tread": {
+   "kind": "limb",
+   "stuff": "steel",
+   "on": "shoe",
+   "line": {"n": 5, "step": [0,0, "=seg*0.10"]},
+   "at": [0.1,0, "=0-seg*0.20"],
+   "p": {"path": [[0, "=0-r*0.27",-0.02], [0.01,0,0.03], [0, "=r*0.27",-0.02]], "r": 0.026}
+  },
+  "jack": {
+   "kind": "lathe",
+   "stuff": "steel",
+   "on": "ring",
+   "ring": {"n": "=shoes", "r": "=r*0.90", "from": 0, "to": 360},
+   "at": [0,0, "=0-seg*0.62"],
+   "p": {"pts": [[0.05,0], [0.06,0.02], [0.06, "=seg*0.42"], [0.035, "=seg*0.44"], [0.035, "=seg*0.66"]], "hard": 1}
+  },
+  "band": {
+   "kind": "lathe",
+   "stuff": "copper",
+   "on": "ring",
+   "line": {"n": 2, "step": [0,0, "=seg*0.62"]},
+   "at": [0,0, "=0-seg*0.31"],
+   "p": {"pts": [["=r*0.915",-0.03], ["=r*0.935",-0.02], ["=r*0.935",0.02], ["=r*0.915",0.03]], "hard": 1, "bevel": 0.006}
+  },
+  "ear": {
+   "kind": "lathe",
+   "stuff": "copper",
+   "on": "ringear",
+   "ring": {"n": 3, "r": 0, "from": 120, "to": 240},
+   "rot": [0,90,0],
+   "p": {"pts": [[0.05, "=r*0.88"], [0.07, "=r*1.05"], [0.16, "=r*1.18"], [0.3, "=r*1.25"]], "wall": 0.02}
+  },
+  "ringear": {"kind": "lathe", "stuff": "iron", "at": ["=seg*(n-1)*0.5-seg*0.5",0, "=r"], "rot": [0,90,0], "p": {"pts": [[0.1,-0.1], [0.1,0.1]]}},
+  "tail": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "at": ["=0-seg*n*0.5-0.10",0, "=r"],
+   "rot": [0,-90,0],
+   "p": {"pts": [["=r*0.78",0], ["=r*0.80",0.15], ["=r*0.62",0.5], ["=r*0.40",0.62]], "hard": 1, "bevel": 0.03}
+  },
+  "chute": {
+   "kind": "limb",
+   "stuff": "iron",
+   "at": ["=0-seg*n*0.5-0.45",0, "=r*0.95"],
+   "p": {"path": [[0.2,0,0.1], [-0.35,0,0.12], [-0.8,0,-0.12], [-1.15,0,-0.55]], "r": [0.34,0.32,0.3,0.32], "open": 1, "wall": 0.03}
+  },
+  "port": {
+   "kind": "lathe",
+   "stuff": "copper",
+   "ring": {"n": 5, "r": "=r*0.70", "from": 54, "to": 414},
+   "at": [0,0,0.33],
+   "rot": [0,28,0],
+   "on": "tail",
+   "p": {"pts": [["=r*0.10",0], ["=r*0.12",0.02], ["=r*0.10",0.05]]}
+  }
+ },
+ "hold": {
+  "pose": "walk",
+  "at": ["=seg*n*0.5-1.0", "=0-r-1.7",0],
+  "yaw": 15
+ },
+ "sound": [{"what": "hum", "per": 1, "f": 41, "long": 1, "loud": 0.9},{"what": "creak", "per": "=per/5", "f": 130, "long": 0.7, "loud": 0.5},{"what": "thud", "per": "=per/5", "f": 52, "long": 0.4, "loud": 0.5}],
+ "moves": "a wave of gripping and letting go runs from head to tail",
+ "wear": "shoes are changed each week; bands of old copper are kept for luck",
+ "base": "crawlers and borers with any number of rings"
+}

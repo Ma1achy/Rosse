@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "foot-telephone",
+ "name": "foot telephone",
+ "people": "toll",
+ "level": 3,
+ "need": "speak",
+ "made": "built",
+ "rests": "ground",
+ "seed": 37,
+ "what": "a public telephone for five feet: stand in it and hear the whole province through your soles",
+ "use": "Put a foot on each pad and keep still. Press with the left hind foot to call; name the one you want by the tune of their street. Two may share it, three feet each.",
+ "idea": "Stone carries a voice better than their air does, so the wire is the ground itself, tuned with glass.",
+ "uses": ["pipe sound", "glass", "alloy", "count"],
+ "vars": {
+  "r": {"v": 1.18, "lo": 1, "hi": 1.4},
+  "pads": {"v": 5, "lo": 5, "hi": 6},
+  "bells": {"v": 9, "lo": 7, "hi": 13}
+ },
+ "parts": {
+  "slab": {
+   "kind": "lathe",
+   "stuff": "granite",
+   "p": {
+    "pts": [[0,0], ["=r*1.30",0], ["=r*1.36",0.05], ["=r*1.33",0.17], ["=r*1.24",0.21], ["=r*0.52",0.21], ["=r*0.48",0.18], [0,0.17]],
+    "hard": 1,
+    "bevel": 0.02,
+    "lobes": 5,
+    "lobe": 0.035
+   }
+  },
+  "lip": {
+   "kind": "lathe",
+   "stuff": "copper",
+   "ring": {"n": "=pads", "r": "=r"},
+   "at": [0,0,0.205],
+   "p": {"pts": [["=hand*0.66",0], ["=hand*0.80",0.01], ["=hand*0.80",0.045], ["=hand*0.70",0.06], ["=hand*0.64",0.03], ["=hand*0.66",0]], "hard": 1, "bevel": 0.006}
+  },
+  "pad": {
+   "kind": "lathe",
+   "stuff": "rubber",
+   "ring": {"n": "=pads", "r": "=r"},
+   "at": [0,0,0.205],
+   "p": {"pts": [["=hand*0.66",0], ["=hand*0.62",0.035], ["=hand*0.40",0.04], ["=hand*0.36",0.028], ["=hand*0.15",0.03], [0,0.04]], "rings": 7}
+  },
+  "call": {
+   "kind": "lathe",
+   "stuff": "polished",
+   "ring": {"n": "=pads", "r": "=r*1.20", "from": 36, "to": 396},
+   "at": [0,0,0.205],
+   "p": {"pts": [[0.075,0], [0.08,0.03], [0.05,0.055], [0,0.06]]}
+  },
+  "throat": {
+   "kind": "lathe",
+   "stuff": "copper",
+   "at": [0,0,0.17],
+   "p": {"pts": [["=r*0.36",0], ["=r*0.38",0.04], ["=r*0.22",0.14], ["=r*0.17",0.3], ["=r*0.22",0.46], ["=r*0.40",0.6], ["=r*0.45",0.62]], "wall": 0.014}
+  },
+  "bell": {
+   "kind": "lathe",
+   "stuff": "blown",
+   "ring": {"n": "=bells", "r": "=r*0.32"},
+   "at": [0,0,0.62],
+   "vary": 1.4,
+   "rot": [0,10,0],
+   "p": {"pts": [[0.085,-0.16], [0.08,-0.1], [0.062,-0.03], [0.03,0.02], [0,0.03]], "wall": 0.007}
+  },
+  "spoke": {"kind": "limb", "stuff": "steel", "ring": {"n": "=bells", "r": 0}, "at": [0,0,0.7], "p": {"path": [[0.02,0,0], ["=r*0.18",0,0.03], ["=r*0.32",0,-0.03]], "r": 0.014}},
+  "crown": {"kind": "lathe", "stuff": "steel", "at": [0,0,0.66], "p": {"pts": [[0.02,-0.1], [0.055,-0.02], [0.06,0.05], [0.035,0.09], [0,0.1]]}},
+  "duct": {"kind": "limb", "stuff": "iron", "p": {"path": [["=r*1.25",0,0.1], ["=r*1.7",0.05,0.08], ["=r*2.2",0.25,0.05], ["=r*2.9",0.35,0.03]], "r": [0.11,0.1,0.1,0.1]}},
+  "dband": {
+   "kind": "lathe",
+   "stuff": "copper",
+   "line": {"n": 3, "step": ["=r*0.30",0.06,-0.012]},
+   "at": ["=r*1.62",0.03,0.08],
+   "rot": [8,90,0],
+   "p": {"pts": [[0.1,-0.03], [0.125,-0.025], [0.125,0.025], [0.1,0.03]], "hard": 1}
+  },
+  "worn": {"kind": "lathe", "stuff": "basalt", "at": [0,0,-0.02], "p": {"pts": [["=r*1.36",0], ["=r*1.62",0.03], ["=r*1.60",0.045], ["=r*1.36",0.05]], "wob": 0.02}}
+ },
+ "hold": {
+  "pose": "stand",
+  "at": [0,0,0.3],
+  "yaw": 0
+ },
+ "sound": [{"what": "ring", "per": 1.1, "f": 196, "long": 1.6, "loud": 0.4},{"what": "ring", "per": 1.7, "f": 294, "long": 1.4, "loud": 0.3},{"what": "hum", "per": 2, "f": 49, "long": 2, "loud": 0.4}],
+ "moves": "the pads tremble; the glass answers",
+ "wear": "pads are hollowed by one common stance; the calling stud is polished",
+ "base": "any device used by standing on it"
+}

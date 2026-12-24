@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "stay-cradle",
+ "name": "stay cradle",
+ "people": "thrum",
+ "level": 4,
+ "need": "warm",
+ "made": "grown",
+ "rests": "afloat",
+ "seed": 41,
+ "what": "a place where nothing goes on: what is put in stays as it is, a splash in mid-air, a fruit at its best hour, a friend until the doctor comes",
+ "use": "Part the leaves with two hands and reach in quickly. Your fingers come out a little younger than the rest of you; there are songs about it.",
+ "idea": "A people who live on their own waste heat dream of a thing that gives none.",
+ "bent": "No warmth and no motion crosses the skin of the ball, from either side. Energy is kept; only its passage is refused.",
+ "uses": ["bend heat", "alloy", "grow"],
+ "vars": {
+  "r": {"v": 0.62, "lo": 0.45, "hi": 0.85, "what": "radius of the ball"},
+  "leaves": {"v": 7, "lo": 5, "hi": 9},
+  "open": {"v": 52, "lo": 30, "hi": 74, "what": "degrees the leaves stand open"}
+ },
+ "parts": {
+  "ball": {
+   "kind": "lathe",
+   "stuff": "still",
+   "p": {"pts": [[0, "=0-r"], ["=r*0.5", "=0-r*0.866"], ["=r*0.866", "=0-r*0.5"], ["=r",0], ["=r*0.866", "=r*0.5"], ["=r*0.5", "=r*0.866"], [0, "=r"]]}
+  },
+  "leaf": {
+   "kind": "petal",
+   "stuff": "ghost",
+   "ring": {"n": "=leaves", "r": "=r*0.20"},
+   "at": [0,0, "=0-r*1.25"],
+   "rot": [0, "=0-open",0],
+   "p": {"L": "=r*2.15", "fan": 30, "dome": "=r*0.24", "curl": "=0-r*0.20", "ribs": [5, "=r*0.016"], "t": "=r*0.045", "tip": 0.35, "root": 0.04}
+  },
+  "small": {
+   "kind": "petal",
+   "stuff": "ghost",
+   "ring": {"n": "=leaves", "r": "=r*0.14", "from": "=180/leaves", "to": "=360+180/leaves"},
+   "at": [0,0, "=0-r*1.38"],
+   "rot": [0, "=0-open*0.35",0],
+   "p": {"L": "=r*1.45", "fan": 26, "dome": "=r*0.16", "curl": "=r*0.10", "ribs": [3, "=r*0.014"], "t": "=r*0.04", "tip": 0.35, "root": 0.05}
+  },
+  "foot": {
+   "kind": "limb",
+   "stuff": "ghost",
+   "p": {
+    "path": [[0,0, "=0-r*1.15"], [0.03,0.02, "=0-r*1.7"], [-0.05,0, "=0-r*2.4"], [0.02,-0.03, "=0-r*3.2"]],
+    "r": ["=r*0.24", "=r*0.11", "=r*0.06", "=r*0.015"],
+    "lobes": 5,
+    "twist": 420
+   }
+  },
+  "splash": {
+   "kind": "pool",
+   "stuff": "water",
+   "at": ["=r*0.05",0, "=0-r*0.42"],
+   "p": {"r": "=r*0.62", "rings": [[0, "=r*0.10", "=r*0.07"], ["=r*0.36", "=r*0.30", "=r*0.055"]], "crown": 13, "crownh": 0.9, "t": "=r*0.10"}
+  },
+  "drop": {
+   "kind": "lathe",
+   "stuff": "water",
+   "at": ["=r*0.05",0, "=0-r*0.05"],
+   "many": {"n": 15, "box": ["=r*0.95", "=r*0.95", "=r*0.42"], "size": [0.35,1.2]},
+   "p": {"pts": [[0,-0.02], [0.016,-0.012], [0.021,0.001], [0.013,0.015], [0,0.022]]}
+  },
+  "fruit": {
+   "kind": "lathe",
+   "stuff": "rosin",
+   "at": ["=r*0.05",0, "=r*0.32"],
+   "p": {"pts": [[0, "=0-r*0.15"], ["=r*0.11", "=0-r*0.10"], ["=r*0.15",0], ["=r*0.10", "=r*0.11"], [0, "=r*0.14"]], "lobes": 5, "lobe": 0.06}
+  },
+  "sprig": {
+   "kind": "petal",
+   "stuff": "leaf",
+   "at": ["=r*0.05",0, "=r*0.45"],
+   "ring": {"n": 4, "r": 0.01},
+   "rot": [0,-36,0],
+   "p": {"L": "=r*0.32", "fan": 15, "dome": 0.02, "t": 0.002, "tip": 0.2, "curl": -0.04}
+  }
+ },
+ "hold": {
+  "pose": "work",
+  "at": ["=r*2.4+0.1",0,-1.2],
+  "yaw": 180
+ },
+ "sound": [],
+ "moves": "nothing inside; the leaves breathe with the hand that comes near",
+ "wear": "none, which is how you know it from a copy",
+ "base": "leaves that hold a ball: lamps, cradles, seats"
+}

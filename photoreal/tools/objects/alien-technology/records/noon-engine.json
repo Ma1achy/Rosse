@@ -1,0 +1,222 @@
+{
+ "v": 1,
+ "id": "noon-engine",
+ "name": "noon engine",
+ "people": "umbrel",
+ "level": 2,
+ "need": "water",
+ "made": "built",
+ "rests": "ground",
+ "seed": 21,
+ "what": "an engine that runs on the difference between the lit and the shaded side of a dish, and lifts water day after day",
+ "use": "It has no switch. To stop it, hang a cloth over the dish. A child is paid to wipe the mirror and to feed the beam with fat.",
+ "idea": "The dish makes its own shade, and the cold end of the engine lives in it. Where the sun never moves this needs no gears to follow it, so engines came before clocks.",
+ "uses": ["smelt", "sun heat", "heat engine", "screw", "wheel", "count"],
+ "vars": {
+  "r": {"v": 1.45, "lo": 1.1, "hi": 1.9, "what": "radius of the dish"},
+  "h": {"v": 2.05, "lo": 1.7, "hi": 2.4, "what": "height of its middle"},
+  "beam": {"v": 1.55, "lo": 1.3, "hi": 1.8, "what": "half length of the beam"},
+  "per": {"v": 3.2, "lo": 2.4, "hi": 4.5, "what": "s for one turn"}
+ },
+ "parts": {
+  "plinth": {"kind": "block", "stuff": "granite", "at": [-1.35,0,0.16], "p": {"h": [2.55,0.92,0.17], "off": 0.02, "cut": 0.2}},
+  "dish post": {"kind": "block", "stuff": "granite", "at": [0.12,0, "=h*0.30+0.15"], "p": {"h": [0.24,0.34, "=h*0.30"], "off": 0.04, "cut": 0.12}},
+  "fork": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "mirror": "y",
+   "at": [0.12,0.3, "=h*0.58"],
+   "p": {"path": [[0,0,0], [0.02,0.18,0.22], [0.02,0.26, "=h*0.42"]], "r": [0.06,0.046,0.04], "n": 3}
+  },
+  "dish": {
+   "kind": "lathe",
+   "stuff": "bronze",
+   "at": [0.02,0, "=h"],
+   "rot": [0,83,0],
+   "p": {"pts": [["=r*0.16",0.012], ["=r*0.45",0.075], ["=r*0.75",0.2], ["=r",0.36], ["=r*1.015",0.4]], "wall": 0.02}
+  },
+  "face": {
+   "kind": "slab",
+   "stuff": "mirror",
+   "on": "dish",
+   "ring": {"n": 16, "r": "=r*0.80"},
+   "at": [0,0,0.255],
+   "rot": [0,-28,0],
+   "vary": 0.12,
+   "p": {"out": [["=0-r*0.215", "=0-r*0.110"], ["=r*0.20", "=0-r*0.182"], ["=r*0.20", "=r*0.182"], ["=0-r*0.215", "=r*0.110"]], "hard": 1, "round": 0.012, "t": 0.008}
+  },
+  "face in": {
+   "kind": "slab",
+   "stuff": "mirror",
+   "on": "dish",
+   "ring": {"n": 8, "r": "=r*0.40"},
+   "at": [0,0,0.093],
+   "rot": [0,-13,0],
+   "vary": 0.12,
+   "p": {"out": [["=0-r*0.19", "=0-r*0.085"], ["=r*0.185", "=0-r*0.225"], ["=r*0.185", "=r*0.225"], ["=0-r*0.19", "=r*0.085"]], "hard": 1, "round": 0.012, "t": 0.008}
+  },
+  "bolt": {"kind": "lathe", "stuff": "bronze", "on": "dish", "ring": {"n": 32, "r": "=r*0.995"}, "at": [0,0,0.4], "p": {"pts": [[0.024,0], [0.02,0.016], [0,0.022]]}},
+  "barrel": {
+   "kind": "lathe",
+   "stuff": "bronze",
+   "on": "dish",
+   "at": [0,0,-0.95],
+   "p": {
+    "pts": [[0.16,0], [0.185,0.03], [0.185,0.09], [0.155,0.12], [0.15,0.8], [0.17,0.84], [0.17,0.95], [0.12,1.02], [0.105,1.35], [0.12,1.55]],
+    "hard": 1,
+    "bevel": 0.008
+   }
+  },
+  "bulb": {
+   "kind": "lathe",
+   "stuff": "soot",
+   "on": "dish",
+   "at": [0,0, "=r*0.42"],
+   "p": {"pts": [[0.11,0], [0.165,0.05], [0.185,0.14], [0.15,0.24], [0.06,0.3], [0,0.305]], "lobes": 18, "lobe": 0.045}
+  },
+  "hot": {
+   "kind": "lathe",
+   "stuff": "ember",
+   "on": "dish",
+   "at": [0,0, "=r*0.42"],
+   "p": {"pts": [[0.15,0.035], [0.172,0.06], [0.178,0.09]], "lobes": 18, "lobe": 0.045, "wall": 0.003}
+  },
+  "fin": {
+   "kind": "lathe",
+   "stuff": "copper",
+   "on": "dish",
+   "line": {"n": 9, "step": [0,0,-0.055]},
+   "at": [0,0,-0.42],
+   "p": {"pts": [[0.14,0], [0.4,0.004], [0.405,0.01], [0.14,0.016]], "hard": 1, "bevel": 0.002}
+  },
+  "rime": {
+   "kind": "lathe",
+   "stuff": "frost",
+   "on": "dish",
+   "line": {"n": 9, "step": [0,0,-0.055]},
+   "at": [0,0,-0.424],
+   "vary": 0.05,
+   "p": {"pts": [[0.3,-0.004], [0.42,0], [0.424,0.016], [0.33,0.024]], "wob": 0.03}
+  },
+  "engine rod": {
+   "kind": "limb",
+   "stuff": "iron",
+   "at": [-1.42,0, "=h-0.15"],
+   "move": [{"wave": "crank", "per": "per", "slide": [0.01257,0,0], "crank": {"r": 0.27, "l": 1.62, "arm": 1.02, "dx": 1.06, "dz": 1.6}}],
+   "p": {"path": [[0,0,0], [0.62,0,0.04]], "r": 0.026}
+  },
+  "hang": {
+   "kind": "limb",
+   "stuff": "darkwood",
+   "on": "beam",
+   "p": {"path": [[0,0,0], [0, "=0-h*0.1-0.30",0], [0, "=0-h*0.1-0.53",0]], "r": [0.075,0.058,0.05], "n": 3.5, "hard": 1}
+  },
+  "hang shoe": {"kind": "lathe", "stuff": "bronze", "on": "beam", "at": [0, "=0-h*0.1-0.53",-0.07], "p": {"pts": [[0.03,0], [0.055,0.01], [0.055,0.13], [0.03,0.14]], "hard": 1}},
+  "pillar": {"kind": "block", "stuff": "granite", "mirror": "y", "at": [-1.85,0.31, "=h*0.55+0.15"], "p": {"h": [0.21,0.15, "=h*0.55"], "off": 0.04, "cut": 0.12}},
+  "saddle": {"kind": "block", "stuff": "bronze", "mirror": "y", "at": [-1.85,0.31, "=h*1.10+0.18"], "p": {"h": [0.16,0.12,0.045], "off": 0, "cut": 0.3}},
+  "cheek": {
+   "kind": "slab",
+   "stuff": "bronze",
+   "mirror": "y",
+   "at": [-1.85,0.27, "=h*1.10+0.36"],
+   "rot": [0,0,90],
+   "p": {"out": [[-0.15,-0.17], [0.15,-0.17], [0.07,0.1], [0,0.13], [-0.07,0.1]], "t": 0.045, "round": 0.02}
+  },
+  "beam": {
+   "kind": "slab",
+   "stuff": "darkwood",
+   "at": [-1.85,0, "=h*1.10+0.38"],
+   "move": [{"wave": "crank", "per": "per", "turn": [0,0,1], "deg": 1, "crank": {"r": 0.27, "l": 1.62, "arm": 1.02, "dx": 1.06, "dz": 1.6}}],
+   "rot": [0,0,90],
+   "p": {
+    "out": [["=0-beam",-0.055], ["=0-beam*0.5",-0.115], [0,-0.15], ["=beam*0.5",-0.115], ["=beam",-0.055], ["=beam",0.055], ["=beam*0.5",0.115], [0,0.15], ["=0-beam*0.5",0.115], ["=0-beam",0.055]],
+    "t": 0.15,
+    "hard": 1,
+    "round": 0.02
+   }
+  },
+  "strap": {
+   "kind": "limb",
+   "stuff": "iron",
+   "on": "beam",
+   "line": {"n": 5, "step": ["=beam*0.42",0,0]},
+   "at": ["=0-beam*0.84",0,0],
+   "p": {"path": [[0,-0.115,-0.085], [0,0.115,-0.085], [0,0.115,0.085], [0,-0.115,0.085], [0,-0.115,-0.085]], "r": 0.02, "flat": 0.5, "hard": 1, "up": [1,0,0]}
+  },
+  "axle": {"kind": "lathe", "stuff": "iron", "on": "beam", "at": [0,0,-0.36], "p": {"pts": [[0.035,0], [0.05,0.01], [0.05,0.71], [0.035,0.72]], "hard": 1}},
+  "wrist": {"kind": "lathe", "stuff": "bronze", "on": "beam", "at": [-1.02,0,-0.2], "p": {"pts": [[0.03,0], [0.05,0.01], [0.05,0.31], [0.03,0.32]], "hard": 1}},
+  "head": {
+   "kind": "lathe",
+   "stuff": "bronze",
+   "on": "beam",
+   "line": {"n": 2, "step": ["=beam*1.94",0,0]},
+   "at": ["=0-beam*0.97",0,-0.1],
+   "p": {"pts": [[0.03,0], [0.062,0.01], [0.062,0.19], [0.03,0.2]], "hard": 1}
+  },
+  "wheel": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "at": [-2.91,0.34, "=h*1.10+0.38-1.60"],
+   "rot": [0,0,-90],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,-1]}],
+   "p": {"pts": [[0.56,-0.055], [0.665,-0.06], [0.675,0], [0.665,0.06], [0.56,0.055], [0.545,0], [0.56,-0.055]], "hard": 1, "bevel": 0.008}
+  },
+  "spoke": {"kind": "limb", "stuff": "iron", "on": "wheel", "ring": {"n": 7, "r": 0}, "p": {"path": [[0.05,0,0], [0.28,0.04,0], [0.57,0,0]], "r": [0.04,0.024,0.032], "flat": 0.8}},
+  "hub": {"kind": "lathe", "stuff": "bronze", "on": "wheel", "at": [0,0,-0.1], "p": {"pts": [[0.05,0], [0.09,0.01], [0.09,0.2], [0.055,0.22], [0.055,0.4]], "hard": 1}},
+  "crank": {
+   "kind": "slab",
+   "stuff": "iron",
+   "on": "wheel",
+   "at": [0.135,0,-0.115],
+   "p": {"out": [[-0.2,-0.075], [0.16,-0.05], [0.2,0], [0.16,0.05], [-0.2,0.075], [-0.24,0]], "t": 0.05}
+  },
+  "pin": {"kind": "lathe", "stuff": "iron", "on": "wheel", "at": [0.27,0,-0.25], "p": {"pts": [[0.024,0], [0.028,0.01], [0.028,0.12], [0.02,0.13]], "hard": 1}},
+  "wheel post": {"kind": "block", "stuff": "granite", "at": [-2.91,0.6, "=h*0.55-0.15"], "p": {"h": [0.17,0.13, "=h*0.55-0.22"], "off": 0.04, "cut": 0.14}},
+  "well": {
+   "kind": "lathe",
+   "stuff": "granite",
+   "at": ["=0-1.85-beam*0.97",0,-0.05],
+   "p": {"pts": [[0.38,0], [0.4,0.5], [0.41,0.66], [0.36,0.7]], "wall": 0.12, "wob": 0.02, "rings": 5}
+  },
+  "pump rod": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "at": ["=0-1.85-beam*0.97",0,0.35],
+   "move": [{"wave": "crank", "per": "per", "slide": [0,0,-0.0265], "crank": {"r": 0.27, "l": 1.62, "arm": 1.02, "dx": 1.06, "dz": 1.6}}],
+   "p": {"path": [[0,0,-0.3], [0,0, "=h*0.62"]], "r": 0.018}
+  },
+  "gutter": {
+   "kind": "limb",
+   "stuff": "copper",
+   "at": ["=0-1.85-beam*0.97",-0.36,0.52],
+   "p": {"path": [[0,0,0], [0,-0.3,-0.01], [0.1,-0.75,-0.05], [0.35,-1.2,-0.09]], "r": 0.085, "open": 1, "wall": 0.01}
+  },
+  "spill": {
+   "kind": "limb",
+   "stuff": "water",
+   "at": ["=0-1.50-beam*0.97",-1.55,0.43],
+   "p": {"path": [[0,0,0], [0.03,-0.09,-0.03], [0.05,-0.17,-0.18], [0.055,-0.19,-0.42]], "r": [0.05,0.035,0.024,0.03], "wob": 0.2}
+  },
+  "basin": {"kind": "lathe", "stuff": "granite", "at": ["=0-1.45-beam*0.97",-1.76,-0.12], "p": {"pts": [[0,0], [0.38,0], [0.46,0.1], [0.48,0.27]], "wall": 0.09, "wob": 0.03}},
+  "pond": {"kind": "lathe", "stuff": "water", "at": ["=0-1.45-beam*0.97",-1.76,0.02], "p": {"pts": [[0.37,0], [0.39,0.06], [0.2,0.07], [0,0.068]]}}
+ },
+ "links": [
+  {"a": ["beam",[0, "=0-h*0.1-0.53",0]], "b": ["engine rod",[0,0,0]], "stuff": "bronze", "r": 0.024, "way": "rod"},
+  {"a": ["beam",[-1.02,0,-0.15]], "b": ["pin",[0,0,0.05]], "stuff": "bronze", "r": 0.026, "way": "rod"},
+  {"a": ["beam",["=0-beam*0.97",0,0]], "b": ["pump rod",[0,0, "=h*0.62"]], "stuff": "bronze", "r": 0.017, "way": "rod"}
+ ],
+ "hold": {
+  "pose": "work",
+  "at": [0.6,-2.3,0],
+  "yaw": 115
+ },
+ "sound": [
+  {"what": "thud", "per": "=per", "f": 74, "long": 0.35, "loud": 0.7},
+  {"what": "rush", "per": "=per", "phase": 0.5, "f": 700, "long": 1.1, "loud": 0.45},
+  {"what": "creak", "per": "=per", "phase": 0.27, "f": 310, "long": 0.25, "loud": 0.2},
+  {"what": "hum", "per": "=per/2", "f": 46, "long": 1.2, "loud": 0.3}
+ ],
+ "moves": "the beam rocks as the crank and its rod allow; the wheel carries it over the dead points; water comes on the upstroke",
+ "wear": "bright where the fat runs, green where water drips, frost that never leaves the fins",
+ "base": "rocking-beam machines; any engine with a hot and a cold end"
+}

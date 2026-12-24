@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "far-knocker",
+ "name": "far knocker",
+ "people": "toll",
+ "level": 2,
+ "need": "speak",
+ "made": "built",
+ "rests": "ground",
+ "seed": 26,
+ "what": "a hammer that speaks to the next valley, lifted by hot gas in a glass bell",
+ "use": "Lead vent gas under the bell. It swells with heat, lifts the arm, tips at the top and spills; the block falls on the bedrock. Hold the stay to miss a stroke: that is a word.",
+ "idea": "Their air is a tenth as heavy as water, so a bell of hot gas is a strong arm.",
+ "uses": ["grind", "smelt", "vent heat", "glass", "drop hammer", "buoy"],
+ "vars": {
+  "arm": {"v": 3.1, "lo": 2.5, "hi": 4},
+  "head": {"v": 0.42, "lo": 0.34, "hi": 0.55},
+  "bell": {"v": 0.78, "lo": 0.62, "hi": 1},
+  "per": {"v": 9, "lo": 6, "hi": 14}
+ },
+ "parts": {
+  "post": {"kind": "block", "stuff": "basalt", "mirror": "y", "at": [0,0.42,0.72], "p": {"h": [0.3,0.17,0.78], "off": 0.06, "cut": 0.14}},
+  "pin": {"kind": "lathe", "stuff": "iron", "at": [0,-0.7,1.28], "rot": [0,0,-90], "p": {"pts": [[0.05,0], [0.085,0.02], [0.085,1.38], [0.05,1.4]], "hard": 1}},
+  "arm": {
+   "kind": "limb",
+   "stuff": "basalt",
+   "at": [0,0,1.28],
+   "move": [{"wave": "beat", "per": "per", "turn": [0,1,0], "deg": -17, "quick": 0.07}],
+   "rot": [0,8,0],
+   "p": {"path": [["=0-arm*0.60",0,0], [0,0,0.04], ["=arm*0.55",0,0.02], ["=arm",0,0]], "r": [0.105,0.17,0.14,0.12], "n": 3.2, "wob": 0.03}
+  },
+  "head": {"kind": "block", "stuff": "granite", "on": "arm", "at": ["=arm",0,-0.06], "p": {"h": ["=head*0.72", "=head*0.85", "=head"], "off": 0.05, "cut": 0.18}},
+  "toe": {"kind": "lathe", "stuff": "iron", "on": "arm", "at": ["=arm",0, "=0-head-0.18"], "p": {"pts": [[0,0], [0.16,0.02], [0.2,0.08], [0.16,0.2]]}},
+  "sling": {
+   "kind": "limb",
+   "stuff": "rubber",
+   "on": "arm",
+   "line": {"n": 2, "step": ["=head*0.7",0,0]},
+   "at": ["=arm-head*0.35",0,-0.05],
+   "p": {
+    "path": [[0,0, "=head*1.12"], [0, "=head*0.98", "=head*0.7"], [0, "=head*0.98", "=0-head*0.7"], [0,0, "=0-head*1.10"], [0, "=0-head*0.98", "=0-head*0.7"], [0, "=0-head*0.98", "=head*0.7"], [0,0, "=head*1.12"]],
+    "r": 0.05,
+    "flat": 0.4,
+    "up": [1,0,0]
+   }
+  },
+  "yoke": {
+   "kind": "limb",
+   "stuff": "iron",
+   "on": "arm",
+   "at": ["=arm*0.62",0,0.1],
+   "p": {"path": [[0,-0.18,-0.08], [0,-0.12,0.14], [0,0,0.2], [0,0.12,0.14], [0,0.18,-0.08]], "r": 0.035}
+  },
+  "bell": {
+   "kind": "lathe",
+   "stuff": "blown",
+   "at": ["=arm*0.60",0, "=2.05+bell"],
+   "move": [{"wave": "beat", "per": "per", "slide": [0,0,0.52], "quick": 0.07},{"wave": "tip", "per": "per", "phase": 0.02, "turn": [1,0,0], "deg": 26, "quick": 0.12}],
+   "p": {
+    "pts": [["=bell*0.62", "=0-bell*0.75"], ["=bell*0.90", "=0-bell*0.45"], ["=bell",0], ["=bell*0.86", "=bell*0.55"], ["=bell*0.45", "=bell*0.88"], [0, "=bell*0.97"]],
+    "wall": 0.018
+   }
+  },
+  "brim": {
+   "kind": "lathe",
+   "stuff": "iron",
+   "on": "bell",
+   "at": [0,0, "=0-bell*0.75"],
+   "p": {"pts": [["=bell*0.60",-0.04], ["=bell*0.67",-0.03], ["=bell*0.67",0.03], ["=bell*0.60",0.04], ["=bell*0.60",-0.04]], "hard": 1}
+  },
+  "net": {
+   "kind": "limb",
+   "stuff": "glasscord",
+   "on": "bell",
+   "ring": {"n": 8, "r": 0},
+   "p": {
+    "path": [["=bell*0.66",0, "=0-bell*0.75"], ["=bell*0.94",0, "=0-bell*0.42"], ["=bell*1.03",0,0], ["=bell*0.89",0, "=bell*0.57"], ["=bell*0.46",0, "=bell*0.91"], [0,0, "=bell*1.0"]],
+    "r": 0.02
+   }
+  },
+  "pipe": {
+   "kind": "limb",
+   "stuff": "iron",
+   "p": {
+    "path": [[1,2.6,0.05], [1.25,1.6,0.12], ["=arm*0.60",0.95,0.3], ["=arm*0.60",0.5,0.7], ["=arm*0.60",0.3,1.35]],
+    "r": [0.12,0.12,0.11,0.1,0.09],
+    "open": 1,
+    "wall": 0.02
+   }
+  },
+  "anvil": {"kind": "lathe", "stuff": "polished", "at": ["=arm*0.99",0,-0.05], "p": {"pts": [[0.62,0], [0.58,0.14], [0.4,0.2], [0.3,0.17], [0,0.15]], "wob": 0.03}},
+  "tailstone": {"kind": "block", "stuff": "granite", "on": "arm", "at": ["=0-arm*0.56",0,0], "p": {"h": [0.2,0.26,0.24], "off": 0.08, "cut": 0.2}},
+  "stay": {"kind": "limb", "stuff": "rubber", "p": {"path": [["=0-arm*0.58",0,0.98], ["=0-arm*0.70",0,0.5], ["=0-arm*0.95",0.1,0.05]], "r": 0.032}}
+ },
+ "links": [
+  {"a": ["yoke",[0,0,0.2]], "b": ["bell",["=bell*0.60",0, "=0-bell*0.75"]], "stuff": "glasscord", "r": 0.022},
+  {"a": ["yoke",[0,0,0.2]], "b": ["bell",["=0-bell*0.34", "=bell*0.52", "=0-bell*0.75"]], "stuff": "glasscord", "r": 0.022},
+  {"a": ["yoke",[0,0,0.2]], "b": ["bell",["=0-bell*0.34", "=0-bell*0.52", "=0-bell*0.75"]], "stuff": "glasscord", "r": 0.022}
+ ],
+ "hold": {
+  "pose": "set",
+  "at": ["=0-arm*0.95-0.95",0.05,0],
+  "yaw": 0
+ },
+ "sound": [{"what": "thud", "per": "=per", "f": 32, "long": 1.6, "loud": 1},{"what": "rush", "per": "=per", "phase": 0.05, "f": 300, "long": 1.5, "loud": 0.4}],
+ "moves": "rises for eight seconds, falls in half of one",
+ "wear": "the anvil is hollow in the middle; the bell is patched with a poured scar",
+ "base": "weights raised by anything that floats"
+}

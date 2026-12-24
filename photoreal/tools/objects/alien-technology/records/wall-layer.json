@@ -1,0 +1,134 @@
+{
+ "v": 1,
+ "id": "wall-layer",
+ "name": "wall layer",
+ "people": "weft",
+ "level": 3,
+ "need": "build",
+ "made": "bred",
+ "rests": "ground",
+ "seed": 39,
+ "what": "a mason's team: eight bred worms in a harness, each laying a cord of chalk on the wall it hangs over",
+ "use": "Fill the bladder with chalk milk. Tap a worm to start it, stroke it to stop. Walk the frame one notch along when they reach the end of their swing.",
+ "idea": "The printer has to be fed and put to bed.",
+ "uses": ["breed", "grow", "tame", "cut"],
+ "vars": {
+  "n": {"v": 8, "lo": 5, "hi": 11},
+  "gap": {"v": 0.26, "lo": 0.22, "hi": 0.34},
+  "h": {"v": 1.55, "lo": 1.3, "hi": 1.9},
+  "per": {"v": 6, "lo": 4, "hi": 9}
+ },
+ "parts": {
+  "rail": {
+   "kind": "limb",
+   "stuff": "bone",
+   "at": [0,0, "=h"],
+   "p": {"path": [["=0-gap*n*0.62",0,-0.04], [0,0,0.06], ["=gap*n*0.62",0,-0.04]], "r": [0.05,0.062,0.05], "wob": 0.04}
+  },
+  "leg": {
+   "kind": "limb",
+   "stuff": "bone",
+   "mirror": "x",
+   "at": ["=gap*n*0.60",0, "=h"],
+   "p": {"path": [[0,0,0], [0.06,0.22, "=0-h*0.40"], [0.12,0.4, "=0-h*0.98"]], "r": [0.05,0.034,0.045]}
+  },
+  "leg2": {
+   "kind": "limb",
+   "stuff": "bone",
+   "mirror": "x",
+   "at": ["=gap*n*0.60",0, "=h"],
+   "p": {"path": [[0,0,0], [0.06,-0.22, "=0-h*0.40"], [0.12,-0.4, "=0-h*0.98"]], "r": [0.05,0.034,0.045]}
+  },
+  "worm": {
+   "kind": "limb",
+   "stuff": "hideflesh",
+   "line": {"n": "=n", "step": ["=gap",0,0]},
+   "at": ["=0-gap*(n-1)*0.5",0, "=h-0.04"],
+   "vary": 0.4,
+   "move": [{"wave": "sway", "per": "per", "turn": [1,0,0], "deg": 9, "lag": 0.07}],
+   "p": {"path": [[0,0,0.05], [0,0.05,-0.1], [0.02,-0.03,-0.3], [0,0.02, "=0-h*0.42"]], "r": [0.052,0.076,0.07,0.04], "wob": 0.1, "rings": 9}
+  },
+  "saddle": {
+   "kind": "limb",
+   "stuff": "kelp",
+   "line": {"n": "=n", "step": ["=gap",0,0]},
+   "at": ["=0-gap*(n-1)*0.5",0, "=h-0.04"],
+   "p": {"path": [[0,0.09,-0.1], [0,0.06,0.09], [0,-0.06,0.09], [0,-0.04,-0.1], [0,0.09,-0.1]], "r": 0.026, "flat": 0.25, "up": [1,0,0]}
+  },
+  "mouth": {
+   "kind": "lathe",
+   "stuff": "shell",
+   "on": "worm",
+   "at": [0,0.02, "=0-h*0.42"],
+   "p": {"pts": [[0.044,0.02], [0.046,-0.02], [0.026,-0.09], [0.014,-0.12]], "wall": 0.006}
+  },
+  "thread": {
+   "kind": "limb",
+   "stuff": "chalk",
+   "on": "worm",
+   "at": [0,0.02, "=0-h*0.42-0.11"],
+   "p": {"path": [[0,0,0], [0.005,0,-0.05], [0.03,0.01,-0.1]], "r": [0.011,0.014,0.018]}
+  },
+  "course": {
+   "kind": "limb",
+   "stuff": "chalk",
+   "line": {"n": 13, "step": [0,0, "=h*0.032"]},
+   "at": [0,0,0.05],
+   "vary": 0.25,
+   "p": {
+    "path": [
+     ["=gap*n*-0.510",0,0],
+     ["=gap*n*-0.467",0.075,0.005],
+     ["=gap*n*-0.425",0,-0.005],
+     ["=gap*n*-0.383",-0.075,0],
+     ["=gap*n*-0.340",0,0.005],
+     ["=gap*n*-0.297",0.075,-0.005],
+     ["=gap*n*-0.255",0,0],
+     ["=gap*n*-0.212",-0.075,0.005],
+     ["=gap*n*-0.170",0,-0.005],
+     ["=gap*n*-0.128",0.075,0],
+     ["=gap*n*-0.085",0.001,0.005],
+     ["=gap*n*-0.043",-0.075,-0.005],
+     ["=gap*n*0.000",-0.001,0],
+     ["=gap*n*0.042",0.075,0.005],
+     ["=gap*n*0.085",0.001,-0.005],
+     ["=gap*n*0.128",-0.075,0.001],
+     ["=gap*n*0.170",-0.001,0.005],
+     ["=gap*n*0.213",0.075,-0.005],
+     ["=gap*n*0.255",0.001,0.001],
+     ["=gap*n*0.297",-0.075,0.005],
+     ["=gap*n*0.340",-0.001,-0.005],
+     ["=gap*n*0.383",0.075,0.001],
+     ["=gap*n*0.425",0.001,0.005],
+     ["=gap*n*0.468",-0.075,-0.006],
+     ["=gap*n*0.510",-0.001,0.001]
+    ],
+    "r": 0.034,
+    "wob": 0.1
+   }
+  },
+  "bladder": {
+   "kind": "lathe",
+   "stuff": "kelp",
+   "at": [0,0, "=h+0.10"],
+   "p": {"pts": [[0.05,0], [0.2,0.05], [0.27,0.2], [0.19,0.36], [0.06,0.42], [0.05,0.48]], "wall": 0.005, "wob": 0.03, "squash": [1.5,1]}
+  },
+  "vein": {
+   "kind": "limb",
+   "stuff": "gill",
+   "mirror": "x",
+   "at": [0,0, "=h+0.10"],
+   "p": {"path": [[0.1,0,0.02], ["=gap*n*0.22",0.05,0.03], ["=gap*n*0.42",0.03,-0.03], ["=gap*n*0.52",0,-0.08]], "r": [0.03,0.024,0.018,0.014]}
+  },
+  "tickler": {"kind": "limb", "stuff": "cane", "at": ["=gap*n*0.64",0.05, "=h+0.05"], "p": {"path": [[0,0,0], [0.1,0.1,0.12], [0.24,0.16,0.3]], "r": [0.004,0.007,0.009]}}
+ },
+ "hold": {
+  "pose": "work",
+  "at": ["=gap*n*0.1",-1.25, "=h*0.72"],
+  "yaw": 85
+ },
+ "sound": [{"what": "click", "per": 0.9, "f": 260, "long": 0.15, "loud": 0.3},{"what": "rush", "per": 3, "f": 320, "long": 2.5, "loud": 0.25}],
+ "moves": "the worms swing in turn, each a little after its neighbour",
+ "wear": "old worms lay thicker and are given the footings",
+ "base": "any row of trained mouths"
+}

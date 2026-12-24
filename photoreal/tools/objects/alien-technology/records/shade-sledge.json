@@ -1,0 +1,127 @@
+{
+ "v": 1,
+ "id": "shade-sledge",
+ "name": "shade sledge",
+ "people": "umbrel",
+ "level": 1,
+ "need": "carry",
+ "made": "built",
+ "rests": "ground",
+ "seed": 16,
+ "what": "a kick sledge for the frozen strips behind the houses",
+ "use": "One foot on the board, kick with the other, hold the tall fork. It goes in the shade only, where the ice is as old as the wall.",
+ "idea": "The shadow of the city is its road: every house keeps a strip of ice that never melts.",
+ "uses": ["cut", "cord", "weave", "carry"],
+ "vars": {
+  "long": {"v": 2.9, "lo": 2.3, "hi": 3.6},
+  "wide": {"v": 0.52, "lo": 0.4, "hi": 0.7},
+  "fork": {"v": 1.55, "lo": 1.3, "hi": 1.9, "what": "height of the hand fork"}
+ },
+ "parts": {
+  "runner": {
+   "kind": "limb",
+   "stuff": "bone",
+   "mirror": "y",
+   "at": [0, "=wide*0.5",0],
+   "p": {
+    "path": [["=0-long*0.5",0,0.03], ["=0-long*0.42",0,0.018], ["=long*0.22",0,0.018], ["=long*0.40",0,0.07], ["=long*0.50",0,0.26], ["=long*0.47",0,0.46], ["=long*0.41",0,0.5]],
+    "r": [0.016,0.03,0.032,0.03,0.024,0.018,0.012],
+    "flat": 0.62,
+    "wob": 0.05
+   }
+  },
+  "knee": {
+   "kind": "limb",
+   "stuff": "bone",
+   "mirror": "y",
+   "line": {"n": 4, "step": ["=long*0.17",0,0]},
+   "at": ["=0-long*0.34", "=wide*0.5",0.03],
+   "p": {"path": [[0,0,0], [0.015,-0.02,0.11], [0,-0.06,0.2]], "r": [0.022,0.015,0.019]}
+  },
+  "beam": {
+   "kind": "limb",
+   "stuff": "cane",
+   "line": {"n": 4, "step": ["=long*0.17",0,0]},
+   "at": ["=0-long*0.34",0,0.235],
+   "p": {"path": [[0, "=0-wide*0.62",-0.01], [0,0,0.012], [0, "=wide*0.62",-0.01]], "r": [0.015,0.021,0.015], "wob": 0.1}
+  },
+  "tie": {
+   "kind": "wrap",
+   "stuff": "sinew",
+   "mirror": "y",
+   "line": {"n": 4, "step": ["=long*0.17",0,0]},
+   "at": ["=0-long*0.34", "=wide*0.42",0.215],
+   "p": {"ra": 0.027, "h": 0.055, "c": 0.004, "cross": 1}
+  },
+  "deck": {
+   "kind": "limb",
+   "stuff": "cane",
+   "line": {"n": 7, "step": [0, "=wide*0.148",0]},
+   "at": [0, "=0-wide*0.444",0.262],
+   "vary": 0.3,
+   "p": {"path": [["=0-long*0.40",0,0], [0,0,0.006], ["=long*0.27",0,0]], "r": [0.011,0.015,0.011], "wob": 0.1}
+  },
+  "fork": {
+   "kind": "limb",
+   "stuff": "cane",
+   "mirror": "y",
+   "at": ["=0-long*0.27", "=wide*0.36",0.24],
+   "p": {"path": [[0,0,0], [-0.1,0.02, "=fork*0.45"], [-0.2,-0.02, "=fork*0.80"], [-0.34,-0.02, "=fork-0.24"]], "r": [0.021,0.019,0.017,0.014], "wob": 0.08}
+  },
+  "bar": {
+   "kind": "limb",
+   "stuff": "horn",
+   "at": ["=0-long*0.27-0.335",0, "=fork"],
+   "p": {"path": [[0, "=0-wide*0.56",0.03], [0.02,0,0], [0, "=wide*0.56",0.03]], "r": [0.012,0.016,0.012]}
+  },
+  "grip": {
+   "kind": "wrap",
+   "stuff": "hide",
+   "line": {"n": 2, "step": [0, "=wide*0.80",0]},
+   "at": [0.003, "=0-wide*0.40",0.014],
+   "on": "bar",
+   "rot": [0,0,90],
+   "p": {"ra": 0.0165, "h": "=hand*1.3", "c": 0.004}
+  },
+  "board": {
+   "kind": "slab",
+   "stuff": "hide",
+   "at": ["=0-long*0.42",0,0.115],
+   "p": {"out": [[-0.17,-0.13], [0.17,-0.1], [0.17,0.1], [-0.17,0.13]], "t": 0.022, "hard": 1, "round": 0.03}
+  },
+  "creel": {
+   "kind": "basket",
+   "stuff": "cane",
+   "at": ["=long*0.06",0,0.27],
+   "p": {"pts": [["=wide*0.36",0], ["=wide*0.52",0.1], ["=wide*0.60",0.3], ["=wide*0.56",0.44]], "stakes": 27, "rows": 17, "c": 0.0065}
+  },
+  "block": {
+   "kind": "block",
+   "stuff": "ice",
+   "many": {"n": 5, "box": ["=wide*0.5", "=wide*0.5",0.1], "size": [0.8,1.1], "tilt": 30},
+   "at": ["=long*0.06",0,0.6],
+   "vary": 1,
+   "p": {"h": [0.13,0.1,0.09], "off": 0.12, "cut": 0.2}
+  },
+  "lash": {
+   "kind": "limb",
+   "stuff": "rope",
+   "at": ["=long*0.06",0,0.27],
+   "ring": {"n": 3, "r": 0, "to": 180},
+   "p": {
+    "path": [["=0-wide*0.60",0,0], ["=0-wide*0.64",0,0.3], ["=0-wide*0.40",0,0.6], [0,0,0.7], ["=wide*0.40",0,0.6], ["=wide*0.64",0,0.3], ["=wide*0.60",0,0]],
+    "r": 0.008,
+    "lobes": 3,
+    "twist": 3000
+   }
+  }
+ },
+ "hold": {
+  "pose": "work",
+  "at": ["=0-long*0.72",0,0],
+  "yaw": 0
+ },
+ "sound": [{"what": "rush", "per": 1.6, "f": 2600, "long": 1.2, "loud": 0.3},{"what": "creak", "per": 3.1, "f": 420, "long": 0.3, "loud": 0.15}],
+ "wear": "runners are turned round when one side has gone thin; ties are renewed each haul",
+ "base": "lashed frames, boats and litters"
+}

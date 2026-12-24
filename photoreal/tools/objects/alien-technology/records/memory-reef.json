@@ -1,0 +1,65 @@
+{
+ "v": 1,
+ "id": "memory-reef",
+ "name": "memory reef",
+ "people": "weft",
+ "level": 4,
+ "need": "know",
+ "made": "grown",
+ "rests": "ground",
+ "seed": 44,
+ "what": "a library that thinks: a live reef in whose folds everything they ever knew is kept by being remembered",
+ "use": "Ask it with your skin: show the pattern of the question and wait. The folds under your arms will move; that is the answer. Do not ask the old side about the war.",
+ "idea": "Their voice is a pattern on skin. A coral is a pattern on skin that never stops talking.",
+ "bent": "One living thing holds more than its matter could store by any rule we know. It does so by keeping part of the answer in whoever asks.",
+ "uses": ["grown mind", "grow", "breed"],
+ "vars": {
+  "r": {"v": 2.3, "lo": 1.7, "hi": 3.2},
+  "fold": {"v": 9, "lo": 6, "hi": 13},
+  "arch": {"v": 3, "lo": 2, "hi": 5}
+ },
+ "parts": {
+  "dome": {
+   "kind": "lump",
+   "stuff": "coral",
+   "at": [0,0, "=r*0.42"],
+   "p": {"size": ["=r", "=r*0.92", "=r*0.80"], "amp": 0.1, "f": 1.5, "folds": ["=fold",0.075], "flat": "=0-r*0.46"}
+  },
+  "lobe": {
+   "kind": "lump",
+   "stuff": "coral",
+   "ring": {"n": "=arch", "r": "=r*1.05", "from": 28, "to": 388},
+   "at": [0,0, "=r*0.18"],
+   "vary": 1.2,
+   "p": {"size": ["=r*0.50", "=r*0.44", "=r*0.42"], "amp": 0.1, "f": 1.6, "folds": ["=fold*0.7",0.085], "flat": "=0-r*0.22"}
+  },
+  "crest": {
+   "kind": "petal",
+   "stuff": "gill",
+   "on": "dome",
+   "many": {"n": 34, "box": ["=r*1.5", "=r*1.4",0.1], "size": [0.5,1.3], "tilt": 40},
+   "at": [0,0, "=r*0.62"],
+   "rot": [0,-78,0],
+   "vary": 1,
+   "p": {"L": "=r*0.17", "fan": 44, "dome": 0.03, "ribs": [7,0.008], "t": 0.008, "wavy": 0.05, "tip": 0.8}
+  },
+  "bud": {
+   "kind": "lathe",
+   "stuff": "glowskin",
+   "on": "dome",
+   "many": {"n": 30, "box": ["=r*1.6", "=r*1.5",0.12], "size": [0.4,1.2]},
+   "at": [0,0, "=r*0.60"],
+   "p": {"pts": [[0.01,-0.06], [0.012,0.02], [0.03,0.05], [0.022,0.085], [0,0.095]]}
+  },
+  "ledge": {"kind": "lump", "stuff": "chalk", "at": [0,0,-0.02], "p": {"size": ["=r*1.55", "=r*1.45",0.26], "amp": 0.1, "f": 3, "flat": -0.2}}
+ },
+ "hold": {
+  "pose": "work",
+  "at": ["=r*1.45",0.5, "=r*0.85"],
+  "yaw": 190
+ },
+ "sound": [{"what": "hum", "per": 9, "f": 19, "long": 8, "loud": 0.4}],
+ "moves": "the folds creep a finger's breadth in a day, and faster under a hand",
+ "wear": "the reading side is smooth as a step; the forgotten side has weed",
+ "base": "folded bodies of any use"
+}

@@ -1,0 +1,149 @@
+{
+ "v": 1,
+ "id": "turning-garden",
+ "name": "turning garden",
+ "people": "pend",
+ "level": 2,
+ "need": "farm",
+ "made": "built",
+ "rests": "hung",
+ "seed": 24,
+ "what": "a field for a people without ground: ten troughs of wet moss that the wind carries round, so that each has its hour in the light",
+ "use": "Hang below the axle and pick what comes past. Pour the slops into the top trough; it drips through all the others.",
+ "idea": "A field that comes to the farmer, who never has to let go of the cord.",
+ "uses": ["smelt", "cord", "weave", "spin", "tend"],
+ "vars": {
+  "r": {"v": 1.35, "lo": 1, "hi": 1.8},
+  "wide": {"v": 1.15, "lo": 0.8, "hi": 1.5},
+  "n": {"v": 10, "lo": 7, "hi": 13},
+  "per": {"v": 60, "lo": 40, "hi": 120}
+ },
+ "parts": {
+  "axle": {"kind": "limb", "stuff": "cane", "p": {"path": [[0, "=0-wide*0.85",0], [0, "=wide*0.85",0]], "r": 0.036}},
+  "hanger": {
+   "kind": "limb",
+   "stuff": "cane",
+   "mirror": "y",
+   "p": {"path": [[0, "=wide*0.76",-0.05], [0, "=wide*0.74", "=r*0.7"], [0, "=wide*0.55", "=r*1.35"], [0,0.05, "=r*1.62"]], "r": [0.03,0.025,0.024,0.02]}
+  },
+  "hook": {
+   "kind": "limb",
+   "stuff": "horn",
+   "at": [0,0, "=r*1.60"],
+   "p": {"path": [[0,-0.1,0], [0,0,0.06], [0,0.05,0.22], [0,0,0.31], [0,-0.06,0.27]], "r": [0.02,0.024,0.02,0.017,0.009]}
+  },
+  "hub": {
+   "kind": "lathe",
+   "stuff": "darkwood",
+   "rot": [0,0,-90],
+   "line": {"n": 2, "step": [0, "=wide*1.1",0]},
+   "at": [0, "=0-wide*0.55",0],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,1]}],
+   "p": {"pts": [[0.03,-0.05], [0.095,-0.045], [0.1,0], [0.095,0.045], [0.03,0.05]], "hard": 1}
+  },
+  "spoke": {
+   "kind": "limb",
+   "stuff": "cane",
+   "on": "hub",
+   "ring": {"n": "=n", "r": 0.05},
+   "p": {"path": [[0,0,0], ["=r*0.55",0.03,0], ["=r-0.05",0,0]], "r": [0.014,0.011,0.011]}
+  },
+  "hoop": {
+   "kind": "limb",
+   "stuff": "cane",
+   "on": "hub",
+   "p": {
+    "path": [
+     ["=r*1", "=r*0",0],
+     ["=r*0.9511", "=r*0.309",0],
+     ["=r*0.809", "=r*0.5878",0],
+     ["=r*0.5878", "=r*0.809",0],
+     ["=r*0.309", "=r*0.9511",0],
+     ["=r*0", "=r*1",0],
+     ["=r*-0.309", "=r*0.9511",0],
+     ["=r*-0.5878", "=r*0.809",0],
+     ["=r*-0.809", "=r*0.5878",0],
+     ["=r*-0.9511", "=r*0.309",0],
+     ["=r*-1", "=r*0",0],
+     ["=r*-0.9511", "=r*-0.309",0],
+     ["=r*-0.809", "=r*-0.5878",0],
+     ["=r*-0.5878", "=r*-0.809",0],
+     ["=r*-0.309", "=r*-0.9511",0],
+     ["=r*0", "=r*-1",0],
+     ["=r*0.309", "=r*-0.9511",0],
+     ["=r*0.5878", "=r*-0.809",0],
+     ["=r*0.809", "=r*-0.5878",0],
+     ["=r*0.9511", "=r*-0.309",0],
+     ["=r*1", "=r*0",0]
+    ],
+    "r": 0.02
+   }
+  },
+  "htie": {"kind": "wrap", "stuff": "dyed", "on": "hub", "ring": {"n": "=n", "r": "=r"}, "rot": [0,0,90], "p": {"ra": 0.023, "h": 0.05, "c": 0.0035, "cross": 1}},
+  "wheel": {
+   "kind": "lathe",
+   "stuff": "cane",
+   "rot": [0,0,-90],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,1]}],
+   "p": {"pts": [[0.03, "=0-wide*0.55"], [0.034,0], [0.03, "=wide*0.55"]]}
+  },
+  "pivot": {
+   "kind": "limb",
+   "stuff": "horn",
+   "on": "wheel",
+   "ring": {"n": "=n", "r": "=r"},
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,-1], "lag": "=0-1/n"}],
+   "p": {"path": [[0,0, "=0-wide*0.56"], [0,0, "=wide*0.56"]], "r": 0.009}
+  },
+  "level": {"kind": "limb", "stuff": "cane", "on": "pivot", "rot": [0,0,90], "p": {"path": [[0, "=0-wide*0.47",-0.02], [0, "=wide*0.47",-0.02]], "r": 0.012}},
+  "trough": {
+   "kind": "limb",
+   "stuff": "cane",
+   "on": "level",
+   "p": {"path": [[0, "=0-wide*0.46",-0.15], [0,0,-0.16], [0, "=wide*0.46",-0.15]], "r": [0.105,0.115,0.105], "n": 3.4, "flat": 1.25}
+  },
+  "ear": {
+   "kind": "limb",
+   "stuff": "cane",
+   "on": "level",
+   "line": {"n": 2, "step": [0, "=wide*0.88",0]},
+   "at": [0, "=0-wide*0.44",0],
+   "p": {"path": [[-0.09,0,-0.1], [0,0,0], [0.09,0,-0.1]], "r": 0.01}
+  },
+  "moss": {"kind": "lump", "stuff": "soil", "on": "level", "at": [0,0,-0.075], "p": {"size": [0.1, "=wide*0.45",0.035], "amp": 0.12, "f": 4}},
+  "crop": {
+   "kind": "petal",
+   "stuff": "leaf",
+   "on": "level",
+   "many": {"n": 46, "box": [0.15, "=wide*0.82",0.02], "size": [0.6,1.25], "tilt": 30},
+   "at": [0,0,-0.06],
+   "rot": [0,-58,0],
+   "vary": 1,
+   "p": {"L": 0.19, "fan": 26, "dome": 0.03, "curl": -0.05, "t": 0.0012, "tip": 0.35, "wavy": 0.02}
+  },
+  "fruit": {
+   "kind": "lathe",
+   "stuff": "dyed",
+   "on": "level",
+   "many": {"n": 9, "box": [0.2, "=wide*0.8",0.05], "size": [0.6,1.1]},
+   "at": [0,0,0.05],
+   "p": {"pts": [[0,-0.026], [0.02,-0.016], [0.024,0.004], [0.012,0.022], [0,0.025]]}
+  },
+  "vane": {
+   "kind": "skin",
+   "stuff": "sail",
+   "on": "hub",
+   "ring": {"n": "=n", "r": "=r"},
+   "p": {"a": [[0.02,-0.02,0], [0.17,0,0]], "b": [[0.02,0.22,0.1], [0.15,0.19,0.09]], "fill": [0,0,0.03]}
+  }
+ },
+ "hold": {
+  "pose": "work",
+  "at": ["=r+0.15",0.25, "=0-r-1.75"],
+  "yaw": 190
+ },
+ "sound": [{"what": "drip", "per": 0.7, "f": 1300, "long": 0.1, "loud": 0.3},{"what": "creak", "per": 5, "f": 180, "long": 0.5, "loud": 0.25}],
+ "moves": "the wheel creeps round; every trough stays level on its own pin",
+ "wear": "hoops are mended with lashings, so old wheels are more lashing than hoop",
+ "base": "wheels of anything that must stay upright: seats, buckets, cradles"
+}

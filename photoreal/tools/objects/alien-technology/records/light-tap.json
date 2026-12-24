@@ -1,0 +1,126 @@
+{
+ "v": 1,
+ "id": "light-tap",
+ "name": "light tap",
+ "people": "umbrel",
+ "level": 3,
+ "need": "light",
+ "made": "built",
+ "rests": "ground",
+ "seed": 35,
+ "what": "a kitchen: sunlight comes down a pipe from the roof and is drawn off to see by, to cook on and to grow herbs",
+ "use": "Turn the leaf of the shutter. The narrow spout is for reading, the plate boils water, the bell feeds the herbs. Nobody pays for it, but shading a neighbour's pipe is theft.",
+ "idea": "Light here is laid on like water, because outside it has never gone out.",
+ "uses": ["pipe light", "glass", "alloy", "sun heat"],
+ "vars": {
+  "h": {"v": 3.1, "lo": 2.7, "hi": 3.6},
+  "pipes": {"v": 19, "lo": 13, "hi": 31},
+  "plate": {"v": 0.26, "lo": 0.2, "hi": 0.34}
+ },
+ "parts": {
+  "slab": {
+   "kind": "lathe",
+   "stuff": "granite",
+   "line": {"n": 2, "step": [0,1.16,0]},
+   "at": [-0.06,-0.58,0],
+   "p": {"pts": [[0.34,0], [0.35,0.04], [0.22,0.16], [0.15,0.5], [0.17,0.9], [0.33,1.18], [0.34,1.21]], "lobes": 5, "lobe": 0.09, "twist": 36}
+  },
+  "rail": {"kind": "limb", "stuff": "bronze", "at": [-0.06,0,0.55], "p": {"path": [[0,-0.6,0], [0.05,-0.2,-0.04], [0.05,0.2,-0.04], [0,0.6,0]], "r": 0.026}},
+  "top": {
+   "kind": "slab",
+   "stuff": "polished",
+   "at": [-0.04,0,1.235],
+   "p": {"out": [[-0.4,-0.8], [-0.05,-1.06], [0.36,-0.86], [0.5,-0.3], [0.44,0.25], [0.4,0.82], [-0.02,1.04], [-0.4,0.78], [-0.46,0]], "t": 0.07}
+  },
+  "trunk": {
+   "kind": "lathe",
+   "stuff": "bronze",
+   "at": [-0.24,0,1.27],
+   "p": {"pts": [[0.135,0], [0.15,0.02], [0.13,0.06], [0.115,0.14], [0.11, "=h-1.62"], [0.125, "=h-1.50"], [0.15, "=h-1.42"]], "hard": 1, "bevel": 0.006}
+  },
+  "bundle": {
+   "kind": "limb",
+   "stuff": "clear",
+   "at": [-0.24,0,0],
+   "many": {"n": "=pipes", "box": [0.16,0.16,0]},
+   "p": {"path": [[0,0, "=h-0.45"], [0.01,0, "=h-0.1"], [0,0.01, "=h+0.25"]], "r": 0.014}
+  },
+  "ends": {
+   "kind": "lathe",
+   "stuff": "lit",
+   "at": [-0.24,0, "=h-0.42"],
+   "many": {"n": "=pipes", "box": [0.16,0.16,0]},
+   "p": {"pts": [[0,0], [0.013,0.002], [0.013,0.008], [0,0.01]]}
+  },
+  "collar": {
+   "kind": "lathe",
+   "stuff": "bronze",
+   "at": [-0.24,0, "=h+0.16"],
+   "p": {"pts": [[0.13,-0.03], [0.17,-0.02], [0.19,0.03], [0.24,0.05], [0.24,0.07]], "wall": 0.008, "hard": 1}
+  },
+  "arm1": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "at": [-0.24,0,2.1],
+   "p": {"path": [[0,-0.08,0], [0.1,-0.3,0.14], [0.26,-0.52,0.12], [0.32,-0.58,-0.02]], "r": [0.045,0.038,0.032,0.03]}
+  },
+  "reader": {"kind": "lathe", "stuff": "bronze", "at": [0.085,-0.585,2.08], "rot": [0,180,0], "p": {"pts": [[0.03,0], [0.036,0.03], [0.06,0.1], [0.072,0.17]], "wall": 0.004}},
+  "rlight": {"kind": "lathe", "stuff": "lit", "at": [0.085,-0.585,1.985], "p": {"pts": [[0,0], [0.045,0.004], [0.045,0.01], [0,0.012]]}},
+  "arm2": {"kind": "limb", "stuff": "bronze", "at": [-0.24,0,1.86], "p": {"path": [[0,0,0], [0.2,0,0.13], [0.4,0,0.06], [0.44,0,-0.08]], "r": [0.055,0.048,0.044,0.042]}},
+  "cooker": {"kind": "lathe", "stuff": "bronze", "at": [0.2,0,1.64], "p": {"pts": [[0.14,0], [0.15,0.02], [0.1,0.09], [0.045,0.15]], "wall": 0.006}},
+  "clight": {"kind": "lathe", "stuff": "lit", "at": [0.2,0,1.645], "p": {"pts": [[0,0], [0.12,0.002], [0.12,0.008], [0,0.01]]}},
+  "plate": {"kind": "lathe", "stuff": "soot", "at": [0.2,0,1.27], "p": {"pts": [[0,0], ["=plate",0], ["=plate*1.04",0.02], ["=plate*0.96",0.035], [0,0.03]], "rings": 9}},
+  "pot": {"kind": "lathe", "stuff": "glaze", "at": [0.2,0,1.3], "p": {"pts": [[0,0], [0.115,0.004], [0.155,0.05], [0.15,0.12], [0.165,0.155]], "wall": 0.01}},
+  "stew": {"kind": "lathe", "stuff": "resin", "at": [0.2,0,1.37], "p": {"pts": [[0.14,0], [0.146,0.03], [0,0.032]]}},
+  "arm3": {
+   "kind": "limb",
+   "stuff": "bronze",
+   "at": [-0.24,0,2.22],
+   "p": {"path": [[0,0.08,0], [0.08,0.32,0.16], [0.18,0.58,0.14], [0.22,0.66,-0.04]], "r": [0.045,0.04,0.036,0.034]}
+  },
+  "bell": {
+   "kind": "lathe",
+   "stuff": "bronze",
+   "at": [-0.02,0.665,2.18],
+   "rot": [0,180,0],
+   "p": {"pts": [[0.034,0], [0.05,0.03], [0.16,0.13], [0.24,0.2]], "wall": 0.005, "lobes": 9, "lobe": 0.03}
+  },
+  "blight": {"kind": "lathe", "stuff": "lit", "at": [-0.02,0.665,2.055], "p": {"pts": [[0,0], [0.1,0.003], [0.1,0.01], [0,0.012]]}},
+  "tray": {"kind": "lathe", "stuff": "pot", "at": [0,0.66,1.27], "p": {"pts": [[0,0], [0.2,0], [0.23,0.05], [0.24,0.1]], "wall": 0.012}},
+  "earth": {"kind": "lathe", "stuff": "soil", "at": [0,0.66,1.34], "p": {"pts": [[0.21,0], [0.21,0.015], [0,0.03]]}},
+  "herb": {
+   "kind": "petal",
+   "stuff": "leaf",
+   "at": [0,0.66,1.36],
+   "many": {"n": 44, "box": [0.34,0.34,0], "size": [0.5,1.25], "tilt": 50},
+   "rot": [0,-66,0],
+   "vary": 1,
+   "p": {"L": 0.2, "fan": 17, "dome": 0.02, "curl": -0.05, "t": 0.001, "tip": 0.3}
+  },
+  "wheel": {
+   "kind": "slab",
+   "stuff": "bronze",
+   "line": {"n": 3, "step": [0,0.09,0.18]},
+   "at": [-0.1,-0.1,1.8],
+   "rot": [90,0,90],
+   "p": {"out": [[0.075,0], [0.03,0.03], [0,0.075], [-0.03,0.03], [-0.075,0], [-0.03,-0.03], [0,-0.075], [0.03,-0.03]], "t": 0.01, "round": 0.01}
+  },
+  "cup": {
+   "kind": "lathe",
+   "stuff": "glaze",
+   "line": {"n": 3, "step": [0.02,0.16,0]},
+   "at": [0.22,-0.72,1.27],
+   "vary": 0.5,
+   "p": {"pts": [[0,0], [0.028,0.002], [0.036,0.05], [0.044,0.16], [0.046,0.17]], "wall": 0.004}
+  }
+ },
+ "hold": {
+  "pose": "work",
+  "at": [0.98,-0.05,0],
+  "yaw": 180
+ },
+ "sound": [{"what": "rush", "per": 4, "f": 420, "long": 3.5, "loud": 0.12}],
+ "moves": "only the shutters turn, and dust in the beams",
+ "wear": "the cooking plate is ringed white by spills; one spout has been bent and soldered",
+ "base": "anything laid on from one pipe to many ends"
+}

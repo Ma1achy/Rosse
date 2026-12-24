@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "rolling-jar",
+ "name": "rolling jar",
+ "people": "latch",
+ "level": 2,
+ "need": "carry",
+ "made": "built",
+ "rests": "ground",
+ "seed": 27,
+ "what": "a store that is its own wheel: a jar of seed rolled home behind one hopping owner",
+ "use": "Fill, put in the pane, set the hoop over the pegs and push with the breast. Let the tail drag to brake downhill. At home, stand it on its end: now it is the larder.",
+ "idea": "They have one leg and cannot pull a cart. But a jar is round already.",
+ "uses": ["dig", "fire", "cord", "wheel", "glass"],
+ "vars": {
+  "r": {"v": 0.4, "lo": 0.3, "hi": 0.52},
+  "long": {"v": 0.86, "lo": 0.65, "hi": 1.1},
+  "tyres": {"v": 3, "lo": 2, "hi": 4},
+  "per": {"v": 2.4, "lo": 1.8, "hi": 3.5}
+ },
+ "parts": {
+  "jar": {
+   "kind": "lathe",
+   "stuff": "pot",
+   "at": [0,0, "=r+0.03"],
+   "rot": [0,0,-90],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,1]}],
+   "p": {
+    "pts": [["=r*0.42", "=0-long*0.54"], ["=r*0.60", "=0-long*0.50"], ["=r*0.92", "=0-long*0.36"], ["=r", "=0-long*0.10"], ["=r", "=long*0.10"], ["=r*0.92", "=long*0.36"], ["=r*0.62", "=long*0.50"], ["=r*0.40", "=long*0.53"]],
+    "wall": 0.024,
+    "wob": 0.012,
+    "rings": 17
+   },
+   "breaks": {"at": ["=r*0.2",0,0], "way": [0.7,0.3,0.6]}
+  },
+  "tyre": {
+   "kind": "lathe",
+   "stuff": "rope",
+   "on": "jar",
+   "line": {"n": "=tyres", "step": [0,0, "=long*0.44/(tyres-1)"]},
+   "at": [0,0, "=0-long*0.22"],
+   "p": {
+    "pts": [["=r*0.985",-0.042], ["=r*1.04",-0.034], ["=r*1.055",-0.012], ["=r*1.035",0], ["=r*1.055",0.012], ["=r*1.04",0.034], ["=r*0.985",0.042]],
+    "wob": 0.01
+   }
+  },
+  "knot": {
+   "kind": "lump",
+   "stuff": "rope",
+   "on": "jar",
+   "line": {"n": "=tyres", "step": [0,0, "=long*0.44/(tyres-1)"]},
+   "at": ["=r*1.03",0, "=0-long*0.22"],
+   "p": {"size": [0.028,0.05,0.035], "amp": 0.2, "f": 3}
+  },
+  "mark": {
+   "kind": "limb",
+   "stuff": "clay",
+   "on": "jar",
+   "at": [0,0,0],
+   "ring": {"n": 9, "r": "=r*0.97"},
+   "p": {"path": [[0.03,0, "=long*0.09"], [0.034,0.035, "=long*0.11"], [0.03,0.06, "=long*0.09"]], "r": 0.008}
+  },
+  "end": {"kind": "lathe", "stuff": "straw", "on": "jar", "at": [0,0, "=0-long*0.52"], "p": {"pts": [[0,0], ["=r*0.37",0], ["=r*0.40",0.03], ["=r*0.36",0.05]], "rings": 6}},
+  "pane": {"kind": "lathe", "stuff": "spar", "on": "jar", "at": [0,0, "=long*0.49"], "p": {"pts": [["=r*0.36",0], ["=r*0.38",0.02], ["=r*0.2",0.034], [0,0.036]], "wob": 0.04}},
+  "peg": {
+   "kind": "lathe",
+   "stuff": "horn",
+   "on": "jar",
+   "line": {"n": 2, "step": [0,0, "=long*1.12"]},
+   "at": [0,0, "=0-long*0.60"],
+   "p": {"pts": [[0.03,0], [0.034,0.02], [0.028,0.05], [0.03, "=long*0.10"], [0.02, "=long*0.115"]]}
+  },
+  "hoop": {
+   "kind": "limb",
+   "stuff": "cane",
+   "at": [0,0, "=r+0.03"],
+   "p": {
+    "path": [
+     [0, "=0-long*0.60",0],
+     ["=0-r*0.8", "=0-long*0.60", "=r*0.22"],
+     ["=0-r*1.9", "=0-long*0.42", "=r*0.75"],
+     ["=0-r*2.25",0, "=r*0.90"],
+     ["=0-r*1.9", "=long*0.42", "=r*0.75"],
+     ["=0-r*0.8", "=long*0.60", "=r*0.22"],
+     [0, "=long*0.60",0]
+    ],
+    "r": [0.019,0.021,0.022,0.024,0.022,0.021,0.019],
+    "wob": 0.06
+   }
+  },
+  "eye": {"kind": "wrap", "stuff": "hide", "mirror": "y", "at": [0, "=long*0.60", "=r+0.03"], "rot": [0,0,90], "p": {"ra": 0.046, "h": 0.045, "c": 0.01}},
+  "pad": {"kind": "wrap", "stuff": "straw", "at": ["=0-r*2.23",0, "=r*1.90+0.03"], "rot": [0,0,90], "p": {"ra": 0.032, "h": 0.26, "c": 0.013, "cross": 1}},
+  "seed": {
+   "kind": "lathe",
+   "stuff": "horn",
+   "many": {"n": 24, "box": ["=r*1.3", "=long*0.6",0], "size": [0.7,1.2], "tilt": 60},
+   "at": ["=r*1.6", "=long*0.62",0.008],
+   "p": {"pts": [[0,-0.012], [0.008,-0.004], [0.009,0.004], [0,0.012]]}
+  }
+ },
+ "hold": {
+  "pose": "carry",
+  "at": ["=0-r*2.25-0.42",0,0],
+  "yaw": 0
+ },
+ "sound": [{"what": "rush", "per": 0.6, "f": 160, "long": 0.6, "loud": 0.4},{"what": "thud", "per": 0.8, "f": 95, "long": 0.2, "loud": 0.4}],
+ "moves": "rolls as far as it turns: its road is its own girth",
+ "wear": "rope tyres go first; jars older than their owners are common, patched with resin and staples",
+ "base": "loads that are their own wheels"
+}

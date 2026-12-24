@@ -1,0 +1,104 @@
+{
+ "v": 1,
+ "id": "asked-clay",
+ "name": "asked clay",
+ "people": "latch",
+ "level": 4,
+ "need": "make",
+ "made": "asked",
+ "rests": "ground",
+ "seed": 49,
+ "what": "the last tool they made: a heap that becomes whatever is kneaded into it",
+ "use": "Lay both palms in the hollows and think of what you lack. It comes up handle first. When you are done, push it back; it does not like to be left out in the rain.",
+ "idea": "They never left clay for metal. They went on asking clay, for four hundred thousand years.",
+ "bent": "Matter takes an order: it remembers shapes and makes them. It can only make what some hand has once made in earnest.",
+ "uses": ["listening clay", "tame", "dig", "grow"],
+ "vars": {
+  "r": {"v": 0.95, "lo": 0.7, "hi": 1.3},
+  "tall": {"v": 0.62, "lo": 0.45, "hi": 0.85}
+ },
+ "parts": {
+  "heap": {
+   "kind": "lump",
+   "stuff": "asked",
+   "at": [0,0,0],
+   "p": {
+    "size": ["=r", "=r*0.88", "=tall"],
+    "amp": 0.07,
+    "f": 1.7,
+    "flat": -0.1,
+    "dents": [[-1,0.36,0.75,0.24,0.17], [-1,-0.36,0.75,0.24,0.17], [-0.2,0.1,1,0.16,0.05], [0.3,-0.9,0.5,0.16,0.06]]
+   }
+  },
+  "finger": {
+   "kind": "lump",
+   "stuff": "asked",
+   "at": ["=0-r*0.60", "=0-hand*1.75", "=tall*0.80"],
+   "line": {"n": 2, "step": [0, "=hand*3.5",0]},
+   "rot": [0,-20,0],
+   "p": {"size": [0.1,0.085,0.045], "amp": 0.1}
+  },
+  "jar": {
+   "kind": "lathe",
+   "stuff": "asked",
+   "at": ["=r*0.42", "=r*0.34", "=tall*0.55"],
+   "rot": [20,14,-8],
+   "p": {"pts": [[0.13,-0.1], [0.17,0.08], [0.175,0.22], [0.11,0.35], [0.095,0.4], [0.115,0.46]], "wall": 0.018, "wob": 0.04}
+  },
+  "haft": {
+   "kind": "limb",
+   "stuff": "asked",
+   "at": ["=r*0.10", "=0-r*0.36", "=tall*0.72"],
+   "p": {"path": [[0,0,-0.1], [0.03,-0.05,0.14], [0.02,-0.12,0.36], [0.06,-0.17,0.56]], "r": [0.1,0.04,0.03,0.034], "wob": 0.05}
+  },
+  "blade": {
+   "kind": "slab",
+   "stuff": "asked",
+   "at": ["=r*0.16", "=0-r*0.36-0.21", "=tall*0.72+0.66"],
+   "rot": [30,70,0],
+   "p": {"out": [[-0.13,-0.1], [0.1,-0.13], [0.17,0], [0.1,0.13], [-0.13,0.1], [-0.17,0]], "t": 0.022, "dome": 0.02}
+  },
+  "wheel": {
+   "kind": "lathe",
+   "stuff": "asked",
+   "at": ["=r*0.62", "=0-r*0.20", "=tall*0.42"],
+   "rot": [-10,68,0],
+   "p": {
+    "pts": [[0.02,-0.02], [0.06,-0.035], [0.05,-0.015], [0.2,-0.018], [0.24,-0.04], [0.27,-0.02], [0.27,0.02], [0.24,0.04], [0.2,0.018], [0.05,0.015], [0.06,0.035], [0.02,0.02]],
+    "wob": 0.02
+   }
+  },
+  "hand": {
+   "kind": "limb",
+   "stuff": "asked",
+   "at": ["=0-r*0.05", "=r*0.50", "=tall*0.62"],
+   "ring": {"n": 4, "r": 0.05, "from": -30, "to": 60},
+   "vary": 0.8,
+   "p": {"path": [[0,0,-0.12], [0.03,0,0.06], [0.05,0,0.2], [0.03,0,0.29]], "r": [0.05,0.028,0.024,0.018]}
+  },
+  "bowl": {"kind": "lathe", "stuff": "pot", "at": ["=r*1.35", "=r*0.30",0], "p": {"pts": [[0,0], [0.08,0.004], [0.15,0.06], [0.17,0.13]], "wall": 0.014, "wob": 0.03}},
+  "comb": {
+   "kind": "slab",
+   "stuff": "pot",
+   "at": ["=r*1.30", "=0-r*0.32",0.02],
+   "rot": [40,0,4],
+   "p": {"out": [[-0.13,-0.05], [0.13,-0.05], [0.13,0.05], [0,0.08], [-0.13,0.05]], "t": 0.016, "wob": 0.02}
+  },
+  "drying": {
+   "kind": "lathe",
+   "stuff": "pot",
+   "at": ["=r*1.05", "=r*0.95",0.02],
+   "rot": [60,88,0],
+   "p": {"pts": [[0.03,0], [0.035,0.05], [0.022,0.1], [0.024,0.3], [0.04,0.34], [0,0.35]], "wob": 0.04}
+  }
+ },
+ "hold": {
+  "pose": "lay",
+  "at": ["=0-r-0.32",0,0],
+  "yaw": 0
+ },
+ "sound": [{"what": "creak", "per": 4, "f": 70, "long": 1.2, "loud": 0.25}],
+ "moves": "it swells and settles, slow as breath",
+ "wear": "the two hollows for the palms are the oldest thing in the nest",
+ "base": "things caught coming out of something else"
+}

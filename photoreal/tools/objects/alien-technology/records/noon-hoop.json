@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "noon-hoop",
+ "name": "noon hoop",
+ "people": "umbrel",
+ "level": 4,
+ "need": "light",
+ "made": "built",
+ "rests": "ground",
+ "seed": 47,
+ "what": "a window on the sunny side, set up in the endless night",
+ "use": "Plant what you like where the patch falls. The twin of the hoop stands on a roof at home; if it goes dark, a bird has sat on it, or there is war.",
+ "idea": "They sent light by mirrors, then in pipes, and at last only the hole at the end of the pipe.",
+ "bent": "Light goes in at one hoop and comes out at the other with nothing between. Only light: neither air nor hand passes.",
+ "uses": ["far window", "beam", "alloy", "pipe light"],
+ "vars": {
+  "r": {"v": 1.15, "lo": 0.8, "hi": 1.6},
+  "h": {"v": 1.75, "lo": 1.4, "hi": 2.3},
+  "lean": {"v": 28, "lo": 15, "hi": 40}
+ },
+ "parts": {
+  "hoop": {
+   "kind": "lathe",
+   "stuff": "ghost",
+   "at": [0,0, "=h"],
+   "rot": [0, "=90+lean",0],
+   "p": {
+    "pts": [["=r",-0.075], ["=r+0.05",-0.09], ["=r+0.13",-0.03], ["=r+0.13",0.04], ["=r+0.05",0.09], ["=r",0.07], ["=r-0.02",0], ["=r",-0.075]],
+    "lobes": 16,
+    "lobe": 0.006
+   }
+  },
+  "sun": {"kind": "window", "stuff": "daylight", "on": "hoop", "p": {"r": "=r*0.995", "lean": "=lean"}},
+  "claw": {
+   "kind": "limb",
+   "stuff": "ghost",
+   "on": "hoop",
+   "ring": {"n": 8, "r": "=r+0.08"},
+   "p": {"path": [[0,0,-0.1], [0.1,0,-0.02], [0.09,0,0.1], [-0.06,0,0.13]], "r": [0.025,0.034,0.028,0.012]}
+  },
+  "leg": {
+   "kind": "limb",
+   "stuff": "ghost",
+   "mirror": "y",
+   "p": {"path": [[-0.55, "=r*1.15",-0.05], [-0.22, "=r*1.20", "=h*0.5"], [0, "=r+0.10", "=h"], [0.02, "=r+0.04", "=h+0.12"]], "r": [0.075,0.045,0.05,0.03]}
+  },
+  "toe": {
+   "kind": "petal",
+   "stuff": "ghost",
+   "mirror": "y",
+   "at": [-0.55, "=r*1.15",0],
+   "ring": {"n": 3, "r": 0, "from": -100, "to": 100},
+   "p": {"L": 0.4, "fan": 16, "dome": 0.09, "t": 0.02, "tip": 0.3, "curl": -0.04}
+  },
+  "moss": {"kind": "lump", "stuff": "soil", "at": ["=h*0.95",0,-0.03], "p": {"size": ["=r*1.15", "=r*1.0",0.11], "amp": 0.12, "f": 3}},
+  "plant": {
+   "kind": "petal",
+   "stuff": "leaf",
+   "at": ["=h*0.95",0,0.04],
+   "many": {"n": 170, "box": ["=r*1.85", "=r*1.6",0], "size": [0.35,1.35], "tilt": 50},
+   "rot": [0,-62,0],
+   "vary": 1,
+   "p": {"L": 0.34, "fan": 16, "dome": 0.04, "curl": -0.08, "t": 0.0014, "tip": 0.3, "wavy": 0.02}
+  },
+  "bloom": {
+   "kind": "petal",
+   "stuff": "dyed",
+   "at": ["=h*0.95",0,0.22],
+   "many": {"n": 26, "box": ["=r*1.6", "=r*1.4",0.12], "size": [0.6,1.2], "tilt": 60},
+   "rot": [0,-30,0],
+   "vary": 1,
+   "p": {"L": 0.075, "fan": 85, "dome": 0.02, "t": 0.001, "tip": 0.8, "ribs": [5,0.004]}
+  },
+  "sill": {"kind": "block", "stuff": "ice", "ring": {"n": 11, "r": "=r*1.45"}, "at": ["=h*0.95",0,0.05], "vary": 1.5, "p": {"h": [0.14,0.26,0.13], "off": 0.12, "cut": 0.25}}
+ },
+ "hold": {
+  "pose": "bask",
+  "at": ["=h*0.95+0.35", "=0-r*1.45",0],
+  "yaw": 140
+ },
+ "sound": [{"what": "drip", "per": 1.9, "f": 1100, "long": 0.15, "loud": 0.3}],
+ "moves": "cloud shadows cross it, from weather a world away",
+ "wear": "the ring is clean; the ground round it is trodden to slush",
+ "base": "frames that give onto elsewhere"
+}

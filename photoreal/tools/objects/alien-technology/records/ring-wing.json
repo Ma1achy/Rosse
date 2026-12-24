@@ -1,0 +1,121 @@
+{
+ "v": 1,
+ "id": "ring-wing",
+ "name": "ring wing",
+ "people": "thrum",
+ "level": 3,
+ "need": "travel",
+ "made": "built",
+ "rests": "afloat",
+ "seed": 31,
+ "what": "a one-body flier: a hoop for a wing, a slow wheel of blades, and a hole in the middle for the rider",
+ "use": "Rise into the hole, close the belt under the ribs, and crank with the lower hands. Lean to go; there is no front, so nobody ever turns round.",
+ "idea": "The rider has no front, so neither has the machine. In air this thick a wheel turned by hand is enough.",
+ "uses": ["alloy", "spin", "screw", "store", "weave"],
+ "vars": {
+  "r": {"v": 1.75, "lo": 1.4, "hi": 2.2, "what": "radius of the hoop"},
+  "chord": {"v": 0.42, "lo": 0.3, "hi": 0.56},
+  "blades": {"v": 6, "lo": 5, "hi": 9},
+  "per": {"v": 1.9, "lo": 1.4, "hi": 2.8}
+ },
+ "parts": {
+  "hoop": {
+   "kind": "lathe",
+   "stuff": "ochre",
+   "p": {
+    "pts": [["=r-0.035",0.16], ["=r+0.02",0.19], ["=r+0.055",0.12], ["=r+0.05", "=0-chord*0.4"], ["=r+0.012", "=0.14-chord"], ["=r", "=0.13-chord"], ["=r-0.03", "=0-chord*0.35"], ["=r-0.055",0.08], ["=r-0.035",0.16]]
+   }
+  },
+  "stripe": {
+   "kind": "lathe",
+   "stuff": "dark",
+   "ring": {"n": 4, "r": 0, "from": 45, "to": 405},
+   "p": {"pts": [["=r+0.057",0.115], ["=r+0.0575",0], ["=r+0.054", "=0-chord*0.36"]], "cut": [-7,7], "wall": 0.004}
+  },
+  "spar": {
+   "kind": "limb",
+   "stuff": "light",
+   "ring": {"n": 4, "r": 0, "from": 45, "to": 405},
+   "p": {"path": [[0.33,0,0.13], ["=r*0.6",0,0.1], ["=r-0.02",0,0.09]], "r": [0.034,0.027,0.03], "flat": 0.5, "up": [0,0,1]}
+  },
+  "belt": {
+   "kind": "lathe",
+   "stuff": "light",
+   "at": [0,0,0.1],
+   "p": {"pts": [[0.3,-0.045], [0.345,-0.04], [0.352,0], [0.345,0.045], [0.3,0.05], [0.292,0], [0.3,-0.045]], "hard": 1, "bevel": 0.008}
+  },
+  "pad": {
+   "kind": "lathe",
+   "stuff": "grip",
+   "at": [0,0,0.1],
+   "ring": {"n": 4, "r": 0},
+   "p": {"pts": [[0.255,-0.055], [0.292,-0.06], [0.295,0.06], [0.25,0.065], [0.235,0], [0.255,-0.055]], "cut": [-32,32]}
+  },
+  "hub": {
+   "kind": "lathe",
+   "stuff": "steel",
+   "at": [0,0, "=0-chord*0.30-0.02"],
+   "move": [{"wave": "spin", "per": "per", "turn": [0,0,1]}],
+   "p": {"pts": [[0.335,-0.035], [0.375,-0.03], [0.38,0], [0.375,0.03], [0.335,0.035], [0.33,0], [0.335,-0.035]], "hard": 1, "bevel": 0.006}
+  },
+  "blade": {
+   "kind": "petal",
+   "stuff": "dark",
+   "on": "hub",
+   "ring": {"n": "=blades", "r": 0.35},
+   "rot": [0,0,19],
+   "p": {"L": "=r-0.42", "fan": 11, "dome": 0.02, "t": 0.014, "curl": 0.03, "tip": 0.9, "root": 0.03}
+  },
+  "cuff": {
+   "kind": "lathe",
+   "stuff": "steel",
+   "on": "hub",
+   "ring": {"n": "=blades", "r": 0.36},
+   "rot": [0,90,0],
+   "p": {"pts": [[0.03,0], [0.034,0.01], [0.028,0.07], [0.02,0.09]]}
+  },
+  "crankpost": {"kind": "limb", "stuff": "light", "ring": {"n": 4, "r": 0.33}, "at": [0,0,0.05], "p": {"path": [[0,0,0], [0.02,0,-0.16], [0,0,-0.4]], "r": [0.018,0.016,0.014]}},
+  "crank": {
+   "kind": "lathe",
+   "stuff": "steel",
+   "ring": {"n": 4, "r": 0.33},
+   "at": [0,0,-0.36],
+   "rot": [0,90,0],
+   "move": [{"wave": "spin", "per": "=per*0.6", "turn": [0,0,1], "lag": 0.25}],
+   "p": {"pts": [[0,0], [0.045,0], [0.05,0.01], [0.045,0.022], [0,0.024]], "hard": 1}
+  },
+  "throw": {"kind": "limb", "stuff": "steel", "on": "crank", "p": {"path": [[0,0,0.012], [0.05,0,0.03], [0.11,0,0.03]], "r": [0.012,0.011,0.012]}},
+  "knob": {
+   "kind": "lathe",
+   "stuff": "grip",
+   "on": "crank",
+   "at": [0.11,0,0.03],
+   "p": {"pts": [[0.012,0], [0.022,0.02], [0.018,0.05], [0.024, "=hand*1.1"], [0.012, "=hand*1.25"]]}
+  },
+  "chain": {"kind": "limb", "stuff": "dark", "ring": {"n": 4, "r": 0.345}, "p": {"path": [[0,0.022,-0.36], [0.01,0.022,-0.17], [0.03,0.015,-0.15]], "r": 0.008}},
+  "leg": {
+   "kind": "limb",
+   "stuff": "light",
+   "ring": {"n": 4, "r": "=r", "from": 45, "to": 405},
+   "at": [0,0, "=0.13-chord"],
+   "p": {"path": [[0,0,0], [0.02,0,-0.1], [0.09,0,-0.17]], "r": [0.012,0.009,0.012]}
+  },
+  "bag": {"kind": "lump", "stuff": "cloth", "ring": {"n": 2, "r": "=r*0.74", "from": 45, "to": 225}, "at": [0,0,0.2], "p": {"size": [0.19,0.15,0.1], "amp": 0.06, "n": 2.8}},
+  "strap": {
+   "kind": "limb",
+   "stuff": "grip",
+   "ring": {"n": 2, "r": "=r*0.74", "from": 45, "to": 225},
+   "at": [0,0,0.2],
+   "p": {"path": [[0.06,-0.17,-0.08], [0.06,-0.1,0.08], [0.06,0.1,0.08], [0.06,0.17,-0.08]], "r": 0.014, "flat": 0.25}
+  }
+ },
+ "hold": {
+  "pose": "work",
+  "at": [0,0,-1.13],
+  "yaw": 20
+ },
+ "sound": [{"what": "hum", "per": "=per/2", "f": 58, "long": 1, "loud": 0.7},{"what": "click", "per": 0.3, "f": 1300, "long": 0.03, "loud": 0.2}],
+ "moves": "the wheel is slow enough to count its blades",
+ "wear": "paint is gone where elbows and hangers rub; pads are recovered yearly",
+ "base": "anything ridden from the middle"
+}

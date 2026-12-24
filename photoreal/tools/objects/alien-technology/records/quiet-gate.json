@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "quiet-gate",
+ "name": "quiet gate",
+ "people": "weft",
+ "level": 4,
+ "need": "travel",
+ "made": "grown",
+ "rests": "ground",
+ "seed": 43,
+ "what": "a ring that takes the drag out of a road in the sea: what goes in at one swims without effort to the next, two hundred kilometres on",
+ "use": "Swim through the middle, not near the leaves. Stop moving. You will arrive in the afternoon.",
+ "idea": "The sea has always pulled at them from one side. This is what they built when they had everything else.",
+ "bent": "Within the ring and along the line to the next one, water has no thickness to it: it does not drag. The energy that drag would have taken turns up as warmth at the roots of the leaves.",
+ "uses": ["smooth water", "grow", "breed"],
+ "vars": {
+  "r": {"v": 5.2, "lo": 4, "hi": 7.5},
+  "n": {"v": 13, "lo": 9, "hi": 17},
+  "fin": {"v": 3.6, "lo": 2.8, "hi": 4.8}
+ },
+ "parts": {
+  "root": {
+   "kind": "lump",
+   "stuff": "chalk",
+   "ring": {"n": 3, "r": "=r*0.55", "from": -52, "to": 232},
+   "at": [0,0,0],
+   "p": {"size": [1.4,1.1,0.8], "amp": 0.09, "f": 2.2, "folds": [5,0.05], "flat": -0.4}
+  },
+  "ring": {
+   "kind": "limb",
+   "stuff": "chalk",
+   "at": [0,0, "=r*1.02"],
+   "rot": [0,0,0],
+   "p": {
+    "path": [
+     [0, "=r*1", "=r*0"],
+     [0, "=r*0.9659", "=r*0.2588"],
+     [0, "=r*0.866", "=r*0.5"],
+     [0, "=r*0.7071", "=r*0.7071"],
+     [0, "=r*0.5", "=r*0.866"],
+     [0, "=r*0.2588", "=r*0.9659"],
+     [0, "=r*0", "=r*1"],
+     [0, "=r*-0.2588", "=r*0.9659"],
+     [0, "=r*-0.5", "=r*0.866"],
+     [0, "=r*-0.7071", "=r*0.7071"],
+     [0, "=r*-0.866", "=r*0.5"],
+     [0, "=r*-0.9659", "=r*0.2588"],
+     [0, "=r*-1", "=r*0"],
+     [0, "=r*-0.9659", "=r*-0.2588"],
+     [0, "=r*-0.866", "=r*-0.5"],
+     [0, "=r*-0.7071", "=r*-0.7071"],
+     [0, "=r*-0.5", "=r*-0.866"],
+     [0, "=r*-0.2588", "=r*-0.9659"],
+     [0, "=r*0", "=r*-1"],
+     [0, "=r*0.2588", "=r*-0.9659"],
+     [0, "=r*0.5", "=r*-0.866"],
+     [0, "=r*0.7071", "=r*-0.7071"],
+     [0, "=r*0.866", "=r*-0.5"],
+     [0, "=r*0.9659", "=r*-0.2588"],
+     [0, "=r*1", "=r*0"]
+    ],
+    "r": [0.34,0.42,0.3,0.4,0.33,0.44,0.31,0.4,0.34],
+    "wob": 0.05,
+    "up": [1,0,0],
+    "flat": 0.8
+   }
+  },
+  "hub": {"kind": "lathe", "stuff": "chalk", "at": [0,0, "=r*1.02"], "rot": [0,90,0], "p": {"pts": [["=r*0.985",-0.1], ["=r*0.99",0.1]], "wall": 0.05}},
+  "fin": {
+   "kind": "petal",
+   "stuff": "pearl",
+   "on": "hub",
+   "ring": {"n": "=n", "r": "=r*1.0"},
+   "at": [0,0,0.15],
+   "rot": [0,-34,24],
+   "p": {"L": "=fin", "fan": 19, "dome": 0.55, "ribs": [7,0.05], "t": 0.085, "curl": 0.9, "tip": 0.2, "root": 0.03}
+  },
+  "web": {
+   "kind": "petal",
+   "stuff": "gill",
+   "on": "hub",
+   "ring": {"n": "=n", "r": "=r*0.98", "from": "=180/n", "to": "=360+180/n"},
+   "at": [0,0,0.05],
+   "rot": [0,-14,24],
+   "p": {"L": "=fin*0.86", "fan": 22, "dome": 0.3, "ribs": [9,0.03], "t": 0.035, "curl": 0.4, "tip": 0.3, "wavy": 0.05, "root": 0.03}
+  },
+  "eye": {
+   "kind": "lathe",
+   "stuff": "glowskin",
+   "on": "hub",
+   "ring": {"n": "=n", "r": "=r*0.90"},
+   "at": [0,0,-0.05],
+   "rot": [0,90,0],
+   "p": {"pts": [[0,-0.16], [0.1,-0.06], [0.11,0.06], [0,0.15]]}
+  },
+  "buttress": {
+   "kind": "limb",
+   "stuff": "chalk",
+   "mirror": "y",
+   "p": {"path": [[1.1, "=r*0.55",-0.2], [0.45, "=r*0.66", "=r*0.12"], [0, "=r*0.82", "=r*0.42"]], "r": [0.62,0.36,0.26], "wob": 0.07}
+  }
+ },
+ "hold": {
+  "pose": "swim",
+  "at": [-2,0.6, "=r*1.05"],
+  "yaw": 0
+ },
+ "sound": [{"what": "hum", "per": 6, "f": 27, "long": 6, "loud": 0.6}],
+ "moves": "the leaves lean toward whoever comes",
+ "wear": "other life avoids it; it is the only clean thing on the ridge",
+ "base": "rings and gates of leaves"
+}

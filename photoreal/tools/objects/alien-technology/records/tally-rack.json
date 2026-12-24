@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "id": "tally-rack",
+ "name": "tally of stones",
+ "people": "toll",
+ "level": 1,
+ "need": "count",
+ "made": "built",
+ "rests": "ground",
+ "seed": 14,
+ "what": "an account kept in sound: each hung stone is a debt",
+ "use": "Hang a stone for each load owed. To read, draw a limb along the row; the run of notes is the number, and a missing step is a debt paid.",
+ "idea": "A number is a tune. Nobody here has ever seen a mark.",
+ "uses": ["grind", "count", "cut"],
+ "vars": {
+  "n": {"v": 11, "lo": 7, "hi": 15},
+  "long": {"v": 2.5, "lo": 1.8, "hi": 3.2},
+  "drop": {"v": 0.7, "lo": 0.5, "hi": 0.9}
+ },
+ "parts": {
+  "post": {
+   "kind": "limb",
+   "stuff": "basalt",
+   "mirror": "x",
+   "at": ["=long*0.56",0,0],
+   "p": {"path": [[0.16,0,0], [0.02,0,0.45], [0,0, "=drop+0.45"]], "r": [0.22,0.15,0.13], "n": 3.2, "wob": 0.05, "flat": 0.8}
+  },
+  "foot": {"kind": "block", "stuff": "basalt", "mirror": "x", "at": ["=long*0.60",0,0.1], "p": {"h": [0.32,0.44,0.12], "off": 0.07, "cut": 0.25}},
+  "rail": {
+   "kind": "limb",
+   "stuff": "basalt",
+   "at": [0,0, "=drop+0.42"],
+   "p": {"path": [["=0-long*0.68",0,0.05], [0,0,-0.015], ["=long*0.68",0,0.05]], "r": [0.085,0.105,0.085], "n": 3, "wob": 0.04}
+  },
+  "loop": {
+   "kind": "limb",
+   "stuff": "rubber",
+   "line": {"n": "=n", "step": ["=long*0.90/(n-1)",0,0]},
+   "at": ["=0-long*0.45",0, "=drop+0.42"],
+   "p": {"path": [[0,0,0.115], [0,0.115,0], [0,0.03,-0.17], [0,-0.03,-0.17], [0,-0.115,0], [0,0,0.115]], "r": 0.02, "flat": 0.5, "up": [1,0,0]}
+  },
+  "knob": {
+   "kind": "limb",
+   "stuff": "rubber",
+   "line": {"n": "=n", "step": ["=long*0.90/(n-1)",0,0], "shrink": 0.935},
+   "at": ["=0-long*0.45",0, "=drop+0.24"],
+   "p": {"path": [[0,-0.04,0], [0,0.04,0]], "r": 0.03}
+  },
+  "slab": {
+   "kind": "block",
+   "stuff": "polished",
+   "on": "knob",
+   "at": [0,0, "=0-drop*0.42"],
+   "vary": 0.2,
+   "p": {"h": ["=long*0.030",0.105, "=drop*0.40"], "off": 0.05, "cut": 0.3}
+  },
+  "spare": {
+   "kind": "block",
+   "stuff": "polished",
+   "many": {"n": 4, "box": [0.9,0.3,0], "size": [0.55,0.9], "tilt": 8},
+   "at": ["=long*0.1",0.62,0.06],
+   "vary": 1,
+   "p": {"h": ["=drop*0.36",0.1,0.05], "off": 0.05, "cut": 0.3}
+  }
+ },
+ "hold": {
+  "pose": "knock",
+  "at": [-0.1,-1.5,0],
+  "yaw": 90
+ },
+ "sound": [{"what": "ring", "per": 0.42, "f": 220, "long": 1.4, "loud": 0.5}],
+ "wear": "one side of each stone is worn hollow by the limb that reads it",
+ "base": "sounding rows, fences, hung rows of any goods"
+}

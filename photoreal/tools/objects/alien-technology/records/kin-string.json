@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "id": "kin-string",
+ "name": "string of kin",
+ "people": "thrum",
+ "level": 4,
+ "need": "dead",
+ "made": "grown",
+ "rests": "hung",
+ "seed": 42,
+ "what": "the dead of one family: each bead is as warm as the one it holds was, and will be for ever",
+ "use": "Take the string in all your hands with your eyes shut. You will know each of them. Children are given the lowest bead to sleep with.",
+ "idea": "They know each other by warmth on the skin, so what they keep of someone is a temperature.",
+ "bent": "The warmth in a bead is given out and never used up. It is a small theft from nowhere, and they have never been sure from whom.",
+ "uses": ["bend heat", "alloy", "warm speech"],
+ "vars": {
+  "n": {"v": 17, "lo": 11, "hi": 25},
+  "bead": {"v": 0.082, "lo": 0.06, "hi": 0.11},
+  "gap": {"v": 0.165, "lo": 0.13, "hi": 0.22}
+ },
+ "parts": {
+  "hook": {
+   "kind": "limb",
+   "stuff": "ghost",
+   "at": [0,0, "=gap*n*0.5"],
+   "p": {"path": [[0,0,0], [0.02,0,0.1], [0.1,0,0.2], [0.05,0,0.31], [-0.05,0,0.28]], "r": [0.01,0.016,0.02,0.014,0.005]}
+  },
+  "cord": {
+   "kind": "limb",
+   "stuff": "ghost",
+   "p": {"path": [[0,0, "=gap*n*0.5"], [0.05,0.02, "=gap*n*0.2"], [-0.04,-0.02, "=0-gap*n*0.2"], [0.02,0, "=0-gap*n*0.52"]], "r": 0.009, "lobes": 4, "twist": 5200}
+  },
+  "bead": {
+   "kind": "lathe",
+   "stuff": "warmth",
+   "line": {"n": "=n", "step": [0,0, "=gap*0.985"], "turn": [37,0,0], "shrink": 0.972},
+   "at": [0,0, "=0-gap*n*0.47"],
+   "vary": 1.3,
+   "p": {
+    "pts": [[0.012, "=0-bead*0.95"], ["=bead*0.62", "=0-bead*0.72"], ["=bead*1.05", "=0-bead*0.10"], ["=bead*0.80", "=bead*0.55"], ["=bead*0.30", "=bead*0.86"], [0.012, "=bead*0.92"]],
+    "lobes": 4,
+    "lobe": 0.1,
+    "twist": 24
+   }
+  },
+  "shell": {
+   "kind": "petal",
+   "stuff": "ghost",
+   "on": "bead",
+   "ring": {"n": 4, "r": 0.02, "from": 45, "to": 405},
+   "at": [0,0, "=0-bead*1.05"],
+   "rot": [0,-54,0],
+   "p": {"L": "=bead*2.1", "fan": 24, "dome": "=bead*0.62", "t": 0.006, "tip": 0.15, "curl": "=0-bead*0.2", "root": 0.08}
+  },
+  "cap": {"kind": "lathe", "stuff": "gold", "on": "bead", "at": [0,0, "=bead*0.84"], "p": {"pts": [[0.012,0], [0.026,0.004], [0.024,0.016], [0.012,0.022]]}},
+  "tuft": {
+   "kind": "limb",
+   "stuff": "dyed",
+   "at": [0.02,0, "=0-gap*n*0.52"],
+   "ring": {"n": 11, "r": 0.008},
+   "vary": 1.2,
+   "p": {"path": [[0,0,0], [0.02,0.01,-0.12], [0.03,0.02,-0.3], [0.05,-0.01,-0.46]], "r": [0.003,0.003,0.0025,0.001]}
+  }
+ },
+ "hold": {
+  "pose": "work",
+  "at": [0.75,0.1,-1.35],
+  "yaw": 180
+ },
+ "sound": [],
+ "moves": "it sways; the warmth does not change",
+ "wear": "two faces of every bead are rubbed smooth, where the hands go",
+ "base": "anything strung in order"
+}

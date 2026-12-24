@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "rot-stove",
+ "name": "rot stove",
+ "people": "latch",
+ "level": 1,
+ "need": "warm",
+ "made": "grown",
+ "rests": "ground",
+ "seed": 12,
+ "what": "a stove without fire: wet straw that rots in a jar and keeps a cell warm for a month",
+ "use": "Fill with straw and dung, wet it, close it. Sleep with your back in one of the hollows; feel the plugs and pull one when it grows too hot.",
+ "idea": "Its flutes are the hollows of backs: a family of five has a jar of five.",
+ "uses": ["dig", "warm", "fire", "cord"],
+ "vars": {
+  "kin": {"v": 5, "lo": 3, "hi": 7, "what": "how many sleep round it"},
+  "tall": {"v": 0.78, "lo": 0.6, "hi": 1},
+  "round": {"v": 0.34, "lo": 0.27, "hi": 0.44}
+ },
+ "parts": {
+  "ring": {"kind": "lathe", "stuff": "straw", "p": {"pts": [["=round*0.55",0], ["=round*0.92",0.02], ["=round*0.98",0.075], ["=round*0.62",0.1]], "wob": 0.03, "rings": 3}},
+  "jar": {
+   "kind": "lathe",
+   "stuff": "pot",
+   "at": [0,0,0.05],
+   "p": {
+    "pts": [["=round*0.55",0], ["=round*0.95", "=tall*0.12"], ["=round*1.12", "=tall*0.36"], ["=round*0.98", "=tall*0.62"], ["=round*0.62", "=tall*0.82"], ["=round*0.46", "=tall*0.90"], ["=round*0.50", "=tall*0.98"]],
+    "wall": 0.024,
+    "lobes": "=kin",
+    "flute": 0.2,
+    "wob": 0.02,
+    "rings": 15
+   },
+   "breaks": {"at": [0,0.05, "=tall*0.55"], "way": [0.25,0.5,1]}
+  },
+  "fill": {"kind": "lump", "stuff": "straw", "at": [0,0, "=tall*0.93"], "p": {"size": ["=round*0.37", "=round*0.37",0.05], "amp": 0.06, "f": 3}},
+  "stalk": {
+   "kind": "limb",
+   "stuff": "straw",
+   "at": [0,0, "=tall*0.95"],
+   "many": {"n": 26, "box": ["=round*0.34", "=round*0.34",0.03], "size": [0.5,1.2], "tilt": 95},
+   "vary": 1,
+   "p": {"path": [[-0.07,0,0], [0,0.008,0.01], [0.08,0,0]], "r": [0.003,0.003,0.0015]}
+  },
+  "spout": {
+   "kind": "limb",
+   "stuff": "pot",
+   "at": [0,0, "=tall*0.70+0.05"],
+   "ring": {"n": "=kin", "r": "=round*0.80", "from": "=180/kin", "to": "=360+180/kin"},
+   "rot": [0,38,0],
+   "p": {"path": [[0,0,0], [0,0,0.09]], "r": [0.034,0.026], "open": 1, "wall": 0.009}
+  },
+  "plug": {"kind": "lathe", "stuff": "clay", "on": "spout", "at": [0,0,0.075], "p": {"pts": [[0.014,0], [0.018,0.02], [0.03,0.032], [0.028,0.055], [0,0.062]], "wob": 0.08}},
+  "ear": {
+   "kind": "limb",
+   "stuff": "pot",
+   "at": [0,0, "=tall*0.36+0.05"],
+   "ring": {"n": 2, "r": "=round*1.22", "from": "=180/kin", "to": "=360+180/kin"},
+   "p": {"path": [[-0.06,0,0.07], [0.045,0,0.045], [0.05,0,-0.03], [-0.05,0,-0.07]], "r": 0.019}
+  },
+  "sling": {
+   "kind": "limb",
+   "stuff": "rope",
+   "at": [0,0, "=tall*0.36+0.05"],
+   "ring": {"n": 2, "r": "=round*1.22", "from": "=180/kin", "to": "=360+180/kin"},
+   "p": {"path": [[0.02,0,0.01], [0.03,0.1,-0.1], [0.05,0.16,-0.24], [0.09,0.05,-0.33], [0.1,-0.1,-0.345]], "r": 0.012, "lobes": 3, "twist": 1500}
+  }
+ },
+ "hold": {
+  "pose": "lay",
+  "at": [0.95,0.1,0],
+  "yaw": 180
+ },
+ "wear": "the hollows are polished by backs, highest where the old sleep",
+ "base": "vessels made to lean on; flutes for any number of bodies"
+}

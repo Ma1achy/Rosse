@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "crossing-kite",
+ "name": "crossing kite",
+ "people": "pend",
+ "level": 1,
+ "need": "reach",
+ "made": "built",
+ "rests": "hung",
+ "seed": 18,
+ "what": "a kite that carries the first cord over a gorge and holds on at the far side",
+ "use": "Let it go on the wind, pay out from the bone. When it is over the far wall, jerk: it folds, falls, and the thorns catch. Then pull a thicker cord across with the thin one.",
+ "idea": "Every town here began with one of these: the kite is kept, and flown again at each wedding.",
+ "uses": ["cut", "cord", "weave", "carry", "knap"],
+ "vars": {
+  "span": {"v": 1.9, "lo": 1.4, "hi": 2.5},
+  "long": {"v": 1.5, "lo": 1.1, "hi": 2},
+  "bow": {"v": 0.22, "lo": 0.12, "hi": 0.34}
+ },
+ "parts": {
+  "keel": {
+   "kind": "limb",
+   "stuff": "cane",
+   "p": {"path": [["=0-long*0.55",0,-0.02], [0,0,0.04], ["=long*0.48",0,0.02], ["=long*0.58",0,-0.04]], "r": [0.007,0.011,0.011,0.009], "wob": 0.1}
+  },
+  "spar": {
+   "kind": "limb",
+   "stuff": "cane",
+   "at": ["=long*0.12",0,0.03],
+   "p": {
+    "path": [[-0.18, "=0-span*0.5", "=bow"], [-0.02, "=0-span*0.25", "=bow*0.3"], [0,0,0], [-0.02, "=span*0.25", "=bow*0.3"], [-0.18, "=span*0.5", "=bow"]],
+    "r": [0.004,0.008,0.01,0.008,0.004]
+   }
+  },
+  "sail": {
+   "kind": "skin",
+   "stuff": "sail",
+   "mirror": "y",
+   "p": {
+    "a": [["=long*0.50",0,0.03], ["=long*0.20",0,0.04], ["=0-long*0.15",0,0.035], ["=0-long*0.5",0,0]],
+    "b": [["=long*0.46",0.03,0.03], ["=long*0.13", "=span*0.27", "=0.03+bow*0.33"], ["=long*0.12-0.17", "=span*0.49", "=0.03+bow*0.96"], ["=0-long*0.46",0.05,0]],
+    "fill": [0,0,0.07],
+    "t": 0.0012
+   }
+  },
+  "hem": {
+   "kind": "limb",
+   "stuff": "dyed",
+   "mirror": "y",
+   "p": {"path": [["=long*0.49",0,0.03], ["=long*0.12-0.18", "=span*0.5", "=0.03+bow"], ["=0-long*0.50",0.03,0]], "r": 0.0045, "hard": 1}
+  },
+  "thorn": {
+   "kind": "limb",
+   "stuff": "horn",
+   "at": ["=long*0.56",0,-0.03],
+   "ring": {"n": 4, "r": 0.012, "from": 45, "to": 405},
+   "rot": [0,0,0],
+   "p": {"path": [[0,0,0.03], [0.05,0,-0.03], [0.12,0,-0.03], [0.155,0,0.04], [0.14,0,0.085]], "r": [0.01,0.011,0.009,0.006,0.0015]}
+  },
+  "thorn tie": {"kind": "wrap", "stuff": "sinew", "at": ["=long*0.55",0,-0.005], "rot": [0,75,0], "p": {"ra": 0.026, "h": 0.055, "c": 0.003, "cross": 1}},
+  "tail": {
+   "kind": "limb",
+   "stuff": "dyed",
+   "p": {
+    "path": [["=0-long*0.54",0,0], ["=0-long*0.95",0.12,-0.04], ["=0-long*1.45",-0.1,0.02], ["=0-long*2.0",0.14,-0.05], ["=0-long*2.5",0,0.02]],
+    "r": 0.0045,
+    "lobes": 3,
+    "twist": 2600
+   }
+  },
+  "tuft": {
+   "kind": "petal",
+   "stuff": "sail",
+   "line": {"n": 6, "step": ["=0-long*0.32",0,0]},
+   "at": ["=0-long*0.85",0.03,-0.01],
+   "rot": [180,10,30],
+   "vary": 2,
+   "p": {"L": 0.15, "fan": 20, "dome": 0.01, "t": 0.001, "tip": 0.2, "wavy": 0.05}
+  },
+  "bobbin": {
+   "kind": "lathe",
+   "stuff": "bone",
+   "at": ["=long*0.15",0,-1.35],
+   "rot": [90,0,90],
+   "p": {"pts": [[0.004,-0.13], [0.05,-0.115], [0.04,-0.09], [0.016,-0.06], [0.015,0.06], [0.04,0.09], [0.05,0.115], [0.004,0.13]]}
+  },
+  "line": {"kind": "wrap", "stuff": "dyed", "on": "bobbin", "p": {"ra": 0.034, "rb": 0.034, "h": 0.13, "c": 0.004, "cross": 1}}
+ },
+ "links": [
+  {"a": ["keel",["=long*0.30",0,0.02]], "b": ["bobbin",[0,0.036,0]], "stuff": "dyed", "r": 0.0028, "sag": 0.05},
+  {"a": ["keel",["=0-long*0.1",0,0.02]], "b": ["bobbin",[0,0.036,0]], "stuff": "dyed", "r": 0.0028, "sag": 0.03}
+ ],
+ "hold": {
+  "pose": "hang",
+  "at": [0.35,0,-3],
+  "yaw": 180
+ },
+ "sound": [{"what": "hum", "per": 0.8, "f": 140, "long": 0.8, "loud": 0.3},{"what": "rush", "per": 2.3, "f": 900, "long": 2, "loud": 0.2}],
+ "wear": "patched with cloth of other years; thorns are renewed, the spine never",
+ "base": "any light sail with claws"
+}

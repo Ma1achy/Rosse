@@ -1,0 +1,67 @@
+{
+ "v": 1,
+ "id": "wedge-comb",
+ "name": "wedge comb",
+ "people": "toll",
+ "level": 1,
+ "need": "mine",
+ "made": "built",
+ "rests": "held",
+ "seed": 13,
+ "what": "seven wedges on one bar, to split a bed of rock along a straight line",
+ "use": "Set the points in a groove, stand over it, let the bar fall with all the weight. The notes of the wedges say which one has bitten.",
+ "idea": "Each wedge is cut to its own note, so a blind quarrier hears the crack run from one end to the other.",
+ "uses": ["knap", "grind", "cut"],
+ "vars": {
+  "n": {"v": 7, "lo": 5, "hi": 9},
+  "long": {"v": 1.55, "lo": 1.2, "hi": 2},
+  "bite": {"v": 0.34, "lo": 0.26, "hi": 0.44}
+ },
+ "parts": {
+  "bar": {
+   "kind": "limb",
+   "stuff": "granite",
+   "at": [0,0, "=bite*1.55"],
+   "p": {"path": [["=0-long*0.56",0,0.03], ["=0-long*0.25",0,0], ["=long*0.25",0,0], ["=long*0.56",0,0.03]], "r": [0.075,0.095,0.095,0.075], "n": 3, "wob": 0.05}
+  },
+  "wedge": {
+   "kind": "core",
+   "stuff": "polished",
+   "line": {"n": "=n", "step": ["=long*0.92/(n-1)",0,0]},
+   "at": ["=0-long*0.46",0, "=bite*0.62"],
+   "vary": 0.5,
+   "rot": [0,90,0],
+   "p": {"size": ["=bite*0.72",0.09,0.052], "flakes": 14, "edge": 16}
+  },
+  "sling": {
+   "kind": "limb",
+   "stuff": "rubber",
+   "line": {"n": "=n", "step": ["=long*0.92/(n-1)",0,0]},
+   "at": ["=0-long*0.46",0, "=bite*1.55"],
+   "p": {"path": [[0,0,0.112], [0,0.108,0.02], [0,0.1,-0.14], [0,0.02,-0.25], [0,-0.1,-0.14], [0,-0.108,0.02], [0,0,0.112]], "r": 0.03, "flat": 0.42, "up": [1,0,0]}
+  },
+  "cup": {
+   "kind": "lathe",
+   "stuff": "granite",
+   "line": {"n": 2, "step": ["=long*0.58",0,0]},
+   "at": ["=0-long*0.29",0, "=bite*1.55+0.05"],
+   "p": {"pts": [["=hand*0.36",0], ["=hand*0.52",0.05], ["=hand*0.58",0.15], ["=hand*0.62",0.19]], "wall": 0.04, "wob": 0.04}
+  },
+  "pad": {
+   "kind": "lathe",
+   "stuff": "rubber",
+   "line": {"n": 2, "step": ["=long*0.58",0,0]},
+   "at": ["=0-long*0.29",0, "=bite*1.55+0.10"],
+   "p": {"pts": [[0,0], ["=hand*0.40",0], ["=hand*0.44",0.03], ["=hand*0.30",0.045], [0,0.035]]}
+  }
+ },
+ "hold": {
+  "pose": "set",
+  "at": [0,1.25,0],
+  "yaw": -90
+ },
+ "hands": 2,
+ "sound": [{"what": "thud", "per": 7, "f": 58, "long": 0.5, "loud": 1},{"what": "ring", "per": 7, "phase": 0.985, "f": 310, "long": 1.6, "loud": 0.4}],
+ "wear": "the points go blunt from the middle outward; a cracked wedge no longer sings and is thrown on the heap",
+ "base": "any row of tools worked at once"
+}

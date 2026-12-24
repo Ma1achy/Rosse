@@ -1,0 +1,122 @@
+{
+ "v": 1,
+ "id": "sun-spoon",
+ "name": "sun spoon",
+ "people": "umbrel",
+ "level": 1,
+ "need": "fire",
+ "made": "built",
+ "rests": "ground",
+ "seed": 15,
+ "what": "a cooking fire without wood: a dish of mica that holds the sun on a pot",
+ "use": "Plant the staff once and for all; the sun never moves. Hang the pot on the hook in front, and swing it out of the light to stop it boiling over.",
+ "idea": "Under a sun that stands still a hearth needs no fuel and no tending, only a place.",
+ "uses": ["grind", "cut", "cord", "sun heat", "weave"],
+ "vars": {
+  "r": {"v": 0.48, "lo": 0.36, "hi": 0.62, "what": "radius of the dish"},
+  "h": {"v": 1.45, "lo": 1.1, "hi": 1.8, "what": "height of the pot"},
+  "far": {"v": 0.62, "lo": 0.5, "hi": 0.8, "what": "from dish to pot"}
+ },
+ "parts": {
+  "staff": {
+   "kind": "limb",
+   "stuff": "cane",
+   "p": {"path": [[-0.16,0,0], [-0.2,0.02, "=h*0.5"], [-0.13,0, "=h"], [-0.1,0, "=h+r*0.9"]], "r": [0.03,0.026,0.023,0.017], "wob": 0.1}
+  },
+  "prop": {
+   "kind": "limb",
+   "stuff": "cane",
+   "mirror": "y",
+   "p": {"path": [[0.42,0.46,0], [0.1,0.24, "=h*0.42"], [-0.17,0.02, "=h*0.80"]], "r": [0.022,0.021,0.017], "wob": 0.1}
+  },
+  "dish": {
+   "kind": "basket",
+   "stuff": "cane",
+   "at": [-0.1,0, "=h"],
+   "rot": [0,84,0],
+   "p": {"pts": [[0.02,0], ["=r*0.5",0.035], ["=r*0.85",0.115], ["=r",0.165]], "stakes": 31, "rows": 9, "c": 0.0055}
+  },
+  "rim": {
+   "kind": "limb",
+   "stuff": "cane",
+   "on": "dish",
+   "at": [0,0,0.17],
+   "p": {
+    "path": [
+     ["=r*1", "=r*0",0],
+     ["=r*0.8855", "=r*0.4647",0],
+     ["=r*0.5681", "=r*0.823",0],
+     ["=r*0.1205", "=r*0.9927",0],
+     ["=r*-0.3546", "=r*0.935",0],
+     ["=r*-0.7485", "=r*0.6631",0],
+     ["=r*-0.9709", "=r*0.2393",0],
+     ["=r*-0.9709", "=r*-0.2393",0],
+     ["=r*-0.7485", "=r*-0.6631",0],
+     ["=r*-0.3546", "=r*-0.935",0],
+     ["=r*0.1205", "=r*-0.9927",0],
+     ["=r*0.5681", "=r*-0.823",0],
+     ["=r*0.8855", "=r*-0.4647",0],
+     ["=r*1", "=r*0",0]
+    ],
+    "r": 0.013
+   }
+  },
+  "rim tie": {"kind": "wrap", "stuff": "sinew", "on": "dish", "at": [0,0,0.17], "ring": {"n": 16, "r": "=r"}, "rot": [0,0,90], "p": {"ra": 0.016, "h": 0.035, "c": 0.003}},
+  "scale a": {
+   "kind": "slab",
+   "stuff": "mica",
+   "on": "dish",
+   "ring": {"n": 7, "r": "=r*0.20"},
+   "at": [0,0,0.03],
+   "rot": [0,-6,0],
+   "vary": 0.5,
+   "p": {"out": [["=0-r*0.17", "=0-r*0.13"], ["=r*0.15", "=0-r*0.15"], ["=r*0.17", "=r*0.12"], ["=0-r*0.15", "=r*0.14"]], "hard": 1, "t": 0.004}
+  },
+  "scale b": {
+   "kind": "slab",
+   "stuff": "mica",
+   "on": "dish",
+   "ring": {"n": 14, "r": "=r*0.50"},
+   "at": [0,0,0.058],
+   "rot": [0,-14,0],
+   "vary": 0.5,
+   "p": {"out": [["=0-r*0.17", "=0-r*0.12"], ["=r*0.16", "=0-r*0.14"], ["=r*0.17", "=r*0.13"], ["=0-r*0.15", "=r*0.12"]], "hard": 1, "t": 0.004}
+  },
+  "scale c": {
+   "kind": "slab",
+   "stuff": "mica",
+   "on": "dish",
+   "ring": {"n": 21, "r": "=r*0.80"},
+   "at": [0,0,0.115],
+   "rot": [0,-24,0],
+   "vary": 0.5,
+   "p": {"out": [["=0-r*0.17", "=0-r*0.12"], ["=r*0.17", "=0-r*0.135"], ["=r*0.16", "=r*0.12"], ["=0-r*0.16", "=r*0.13"]], "hard": 1, "t": 0.004}
+  },
+  "arm": {
+   "kind": "limb",
+   "stuff": "cane",
+   "p": {"path": [[-0.18,0, "=h*0.55"], ["=far*0.5",0.03, "=h*0.72"], ["=far*0.92",0, "=h+0.22"], ["=far",0, "=h+0.25"]], "r": [0.018,0.016,0.012,0.01], "wob": 0.1}
+  },
+  "arm tie": {"kind": "wrap", "stuff": "rope", "at": [-0.185,0, "=h*0.56"], "p": {"ra": 0.04, "h": 0.09, "c": 0.005, "cross": 1}},
+  "pot": {
+   "kind": "lathe",
+   "stuff": "pot",
+   "at": ["=far",0, "=h-0.075"],
+   "p": {"pts": [[0,0], [0.065,0.006], [0.092,0.05], [0.08,0.1], [0.055,0.125], [0.064,0.145]], "wall": 0.007, "wob": 0.03}
+  },
+  "soot": {"kind": "lathe", "stuff": "ember", "at": ["=far-0.004",0, "=h-0.073"], "p": {"pts": [[0.05,0.018], [0.09,0.045], [0.08,0.085]], "cut": [150,210], "wall": 0.002}}
+ },
+ "links": [
+  {"a": ["arm",["=far",0, "=h+0.25"]], "b": ["pot",[0.062,0,0.142]], "stuff": "sinew", "r": 0.003},
+  {"a": ["arm",["=far",0, "=h+0.25"]], "b": ["pot",[-0.04,0.05,0.142]], "stuff": "sinew", "r": 0.003},
+  {"a": ["arm",["=far",0, "=h+0.25"]], "b": ["pot",[-0.04,-0.05,0.142]], "stuff": "sinew", "r": 0.003}
+ ],
+ "hold": {
+  "pose": "work",
+  "at": ["=far+0.62",0.3,0],
+  "yaw": 200
+ },
+ "sound": [{"what": "hum", "per": 3, "f": 90, "long": 3, "loud": 0.12}],
+ "wear": "scales fall and are patched with newer, brighter ones; the pot has a black cheek on one side only",
+ "base": "any dish of small mirrors; a stand that never needs turning"
+}

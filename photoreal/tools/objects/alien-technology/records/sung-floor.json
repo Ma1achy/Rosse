@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "sung-floor",
+ "name": "sung floor",
+ "people": "toll",
+ "level": 4,
+ "need": "build",
+ "made": "asked",
+ "rests": "ground",
+ "seed": 45,
+ "what": "bedrock that was sung soft, stirred, and left to set: a court of law",
+ "use": "The five stones above are struck in order and the floor runs like porridge until the chord is changed. Whoever speaks here stands in the middle, and what is decided is pressed into the ring.",
+ "idea": "They have always spoken to stone. This is the day it answered.",
+ "bent": "Held in one chord, rock flows at the warmth it already has. It gives back every joule when it sets; no one has found where they were kept.",
+ "uses": ["soft stone", "pipe sound", "alloy"],
+ "vars": {
+  "r": {"v": 4.2, "lo": 3.2, "hi": 5.6},
+  "crown": {"v": 11, "lo": 8, "hi": 15},
+  "hang": {"v": 2.5, "lo": 2.1, "hi": 3.2},
+  "stones": {"v": 5, "lo": 5, "hi": 7}
+ },
+ "parts": {
+  "floor": {
+   "kind": "pool",
+   "stuff": "polished",
+   "at": [0,0,0.05],
+   "p": {"r": "=r", "rings": [[0,0.42,0.26], ["=r*0.30",0.14,0.2], ["=r*0.55",0.24,0.24], ["=r*0.80",0.62,0.23]], "crown": "=crown", "crownh": 1.1, "t": 0.5}
+  },
+  "rough": {
+   "kind": "lathe",
+   "stuff": "basalt",
+   "at": [0,0,-0.42],
+   "p": {"pts": [["=r*0.98",0.3], ["=r*1.02",0.5], ["=r*1.12",0.46], ["=r*1.30",0.3], ["=r*1.4",0]], "wob": 0.05}
+  },
+  "drip": {
+   "kind": "limb",
+   "stuff": "polished",
+   "ring": {"n": "=crown", "r": "=r*0.93"},
+   "at": [0,0,0.55],
+   "vary": 2.5,
+   "p": {"path": [[-0.1,0,-0.3], [0.1,0.02,0.05], [0.18,0,0.42], [0.14,0,0.6]], "r": [0.2,0.11,0.055,0.085]}
+  },
+  "bead": {
+   "kind": "lathe",
+   "stuff": "polished",
+   "many": {"n": 9, "box": ["=r*1.7", "=r*1.7",0.9], "size": [0.5,1.6]},
+   "at": [0,0,1.2],
+   "p": {"pts": [[0,-0.07], [0.055,-0.045], [0.075,0], [0.05,0.05], [0,0.075]]}
+  },
+  "stone": {
+   "kind": "lathe",
+   "stuff": "ghost",
+   "ring": {"n": "=stones", "r": "=r*0.62", "from": 18, "to": 378},
+   "at": [0,0, "=hang"],
+   "vary": 0.5,
+   "p": {"pts": [[0,0], [0.1,0.05], [0.2,0.35], [0.235,0.8], [0.2,1.25], [0.09,1.5], [0,1.56]], "lobes": 5, "lobe": 0.05, "twist": 50}
+  },
+  "throatring": {"kind": "lathe", "stuff": "copper", "on": "stone", "at": [0,0,0.8], "p": {"pts": [[0.225,-0.04], [0.262,-0.03], [0.262,0.03], [0.225,0.04]]}},
+  "seat": {
+   "kind": "lathe",
+   "stuff": "polished",
+   "ring": {"n": 5, "r": "=r*0.44"},
+   "at": [0,0,0.1],
+   "p": {"pts": [["=hand*0.4",0], ["=hand*0.66",0.03], ["=hand*0.70",0.09], ["=hand*0.62",0.1], ["=hand*0.40",0.03], [0,0.02]]}
+  }
+ },
+ "hold": {
+  "pose": "stand",
+  "at": ["=r*0.62+0.2", "=0-r*0.62",0.32],
+  "yaw": 140
+ },
+ "sound": [{"what": "hum", "per": 8, "f": 36.7, "long": 8, "loud": 0.9},{"what": "hum", "per": 8, "f": 55, "long": 8, "loud": 0.6},{"what": "hum", "per": 8, "f": 73.4, "long": 8, "loud": 0.5}],
+ "moves": "stands still in the shape of its last movement",
+ "wear": "the crown is sharp as on the day; only the five hollows in the middle are worn, by feet",
+ "base": "any matter stopped in flow"
+}
