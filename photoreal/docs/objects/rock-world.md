@@ -129,6 +129,7 @@ Our own path tracer in Rust: ground as a height law in rings of cells, bodies as
 3. **Bodies.** The boulder opens and stands. Muscle stood out as red balls at the knees; made slimmer. Limbs stretched further than they reach; the stance was lowered until every foot is met.
 4. **Contact and dark.** Claws hung over the ground, and the scene looked like a day on Mars. Soles are now found from the claws themselves, and the film has a toe, so the scene is dark again. The near one was turned, since a crack over a knee read as a mouth.
 5. **Ground and growth.** Gravel looked like small pyramids; now flat chips. Crystals looked like cut paper; now clearer inside. Chimneys looked like standing animals; now narrower and fluted. The living cliff got ledges.
+6. **No faces.** At full size a builder's knee showed its muscle in the gap and read as a grinning mouth. The muscle now lies inside the hinge. Pushing it deeper had made it worse, since the limb turns its inner side outward as it opens. The clip was made before this change.
 
 The clips: a knock crosses the basin at 382 m/s, in real time and slowed 8 times. The first arrival is heard at 0.533 s where 0.534 s is due. A boulder stirs, stands, and takes 11 steps. The still part of its picture does not change by more than 0.01 grey levels a frame.
 
