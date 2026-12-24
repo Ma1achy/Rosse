@@ -13,12 +13,12 @@ shared Mac, launch each browser invocation through the owner's GPU lock.
 
 ```sh
 for part in 0 1 2 3 4 5 WFI Airy field; do
-  zsh "/Volumes/X10 Pro/tmp/gpulock.sh" perl -e 'alarm shift; exec @ARGV' 420 \
+  zsh "$LAB/tmp/gpulock.sh" perl -e 'alarm shift; exec @ARGV' 420 \
     node node_modules/@playwright/test/cli.js test psf-validate --project desktop \
     --output="$TMPDIR/pw-$part" -g "PSF matrix $part"
 done
 for part in 'film PSF' 'STPSF optical' 'folded intensities' 'viewer scene' 'MIRI published'; do
-  zsh "/Volumes/X10 Pro/tmp/gpulock.sh" perl -e 'alarm shift; exec @ARGV' 420 \
+  zsh "$LAB/tmp/gpulock.sh" perl -e 'alarm shift; exec @ARGV' 420 \
     node node_modules/@playwright/test/cli.js test psf-validate --project desktop \
     --output="$TMPDIR/pw-$part" -g "$part"
 done

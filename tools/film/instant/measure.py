@@ -2,7 +2,7 @@
 
 python3 -I tools/film/instant/measure.py ROOT [--types a,b] [--out summary.json] [--rows rows.jsonl]
 
-ROOT holds one folder per type (as /Volumes/X10 Pro/refs/film/instant/)
+ROOT holds one folder per type (as $LAB/refs/film/instant/)
 with images and an optional sources.tsv (file, kind, scene, condition).
 Images stay outside the repository; only the summary is committed.
 
