@@ -14,3 +14,5 @@ Made by `node tools/controls/check.mjs <folder>` from branch `cloud/controls`, i
 | menu-touch, touch, touch-all | On a phone: the page, keys on the screen, the list of all actions |
 | page-mouse, page-pad, page-feel, page-file | The other pages |
 | fly-keys, fly-pad, foot, map | Test page: live devices and what is asked for |
+
+`in-the-app` is the same page opened in the renderer itself, whose own picture could not be drawn on that machine.
