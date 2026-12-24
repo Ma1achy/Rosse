@@ -8,8 +8,8 @@ impl Tex { /// albedo (square-root coded) and height, wrapping, bilinear
 pub struct Mesh { tri: Vec<[f32; 9]>, pub idx: Vec<[u32; 3]>, pub mat: Vec<u32>, pub pos: Vec<V>, pub nrm: Vec<V>, pub uv: Vec<[f32; 2]>, pub col: Vec<[u8; 4]>, b: Bvh, hull: Vec<V> }
 pub struct Vol { n: [usize; 3], lo: V, hi: V, dens: Vec<f32>, pub col: Vec<[u8; 4]>, pub leaf: usize, pub wood: usize }
 pub struct Part { id: u32, inv: M, tint: V }
-pub struct Obj { parts: Vec<Part>, b: Bvh }
-pub struct Inst { obj: u32, inv: M, tint: V, a: f32, b: f32 }   // drawn for the share a .. b of the samples: two levels of one tree blend without a jump
+pub struct Obj { pub parts: Vec<Part>, b: Bvh }
+pub struct Inst { pub obj: u32, inv: M, tint: V, a: f32, b: f32 }   // drawn for the share a .. b of the samples: two levels of one tree blend without a jump
 pub struct Scene { pub tex: Vec<Tex>, pub mat: Vec<Mat>, pub mesh: Vec<Mesh>, pub vol: Vec<Vol>, pub obj: Vec<Obj>, pub inst: Vec<Inst>, b: Bvh, pub tris: u64 }
 #[derive(Clone, Copy)] pub struct Hit { pub t: f32, pub inst: u32, pub part: u32, pub tri: u32, pub u: f32, pub v: f32 }
 /// What a hit is made of, in world space.
@@ -22,7 +22,9 @@ fn tight(h: &[V], m: &M) -> Box3 { let mut o = Box3::NONE; for &p in h { o.pt(m.
 fn moved(b: &Box3, m: &M) -> Box3 { let mut o = Box3::NONE; for k in 0..8 { o.pt(m.pt(V(if k & 1 > 0 { b.a.0 } else { b.b.0 }, if k & 2 > 0 { b.a.1 } else { b.b.1 }, if k & 4 > 0 { b.a.2 } else { b.b.2 }))); } o }
 fn build(pos: Vec<V>, nrm: Vec<V>, uv: Vec<[f32; 2]>, col: Vec<[u8; 4]>, idx: Vec<[u32; 3]>, mat: Vec<u32>) -> Mesh { let bx: Vec<Box3> = idx.iter().map(|t| { let mut b = Box3::NONE; for &k in t { b.pt(pos[k as usize]); } b }).collect(); let b = Bvh::new(&bx, 4);
             let idx: Vec<[u32; 3]> = b.order.iter().map(|&i| idx[i as usize]).collect(); let mat = b.order.iter().map(|&i| mat[i as usize]).collect(); let tri = idx.iter().map(|t| { let (a, b, c) = (pos[t[0] as usize], pos[t[1] as usize], pos[t[2] as usize]); let (e, f) = (b - a, c - a); [a.0, a.1, a.2, e.0, e.1, e.2, f.0, f.1, f.2] }).collect();  let hull = support(&pos); Mesh { tri, idx, mat, pos, nrm, uv, col, b, hull } }
+impl Part { pub fn vol(&self) -> bool { self.id >> 31 == 1 } }
 impl Scene {
+    pub fn tris_of(&self, p: &Part) -> usize { if p.vol() { 0 } else { self.mesh[p.id as usize].idx.len() } }
     pub fn read(path: &str) -> Scene {
         let d = std::fs::read(path).expect("scene file"); let mut r = Rd { d: &d, o: 4 }; assert_eq!(&d[..4], b"LIV2");
         let n = r.u(); let tex = (0..n).map(|_| { let (w, h) = (r.u() as usize, r.u() as usize); Tex { w, h, d: r.by(w * h * 4) } }).collect();
@@ -59,12 +61,13 @@ impl Scene {
         let mat = self.mat[m.mat[h.tri as usize] as usize]; Surf { mat, n, ng, uv, col: V(c[0], c[1], c[2]) * tint, du, dv, local, open: c[3], vol: false }
     }
 }
+thread_local! { /** cells read by rays through crowns, for counting */ pub static STEPS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) }; }
 impl Vol {
     fn pass(&self, o: V, d: V, tmin: f32, tmax: f32, rng: &mut Rng) -> Option<(f32, u32)> {
         let (mut a, mut b) = (tmin, tmax); for k in 0..3 { let i = 1.0 / if d[k].abs() < 1e-12 { 1e-12 } else { d[k] }; let (x, y) = ((self.lo[k] - o[k]) * i, (self.hi[k] - o[k]) * i); a = a.max(x.min(y)); b = b.min(x.max(y)); } if a >= b { return None; }
         let s = self.hi - self.lo; let l = d.len(); let mut left = -(1.0 - rng.u()).max(1e-9).ln(); let p = o + d * (a + 1e-5 * (b - a)) - self.lo; let mut c = [0i32; 3]; let mut nx = [0f32; 3]; let mut st = [0f32; 3]; let mut di = [0i32; 3];
         for k in 0..3 { let w = s[k] / self.n[k] as f32; c[k] = ((p[k] / w) as i32).max(0).min(self.n[k] as i32 - 1); let q = if d[k].abs() < 1e-12 { 1e-12 } else { d[k] }; di[k] = if q > 0.0 { 1 } else { -1 }; st[k] = (w / q).abs(); nx[k] = (self.lo[k] + w * (c[k] + (q > 0.0) as i32) as f32 - o[k]) / q; }
-        let mut t = a; loop { let k = if nx[0] < nx[1] { if nx[0] < nx[2] { 0 } else { 2 } } else if nx[1] < nx[2] { 1 } else { 2 }; let e = nx[k].min(b); let i = (c[2] as usize * self.n[1] + c[1] as usize) * self.n[0] + c[0] as usize; let sg = self.dens[i]; let step = sg * (e - t).max(0.0) * l; if step >= left { return Some((t + left / (sg * l), i as u32)); } left -= step; t = e; if t >= b { return None; } nx[k] += st[k]; c[k] += di[k]; if c[k] < 0 || c[k] >= self.n[k] as i32 { return None; } }
+        let mut t = a; loop { let k = if nx[0] < nx[1] { if nx[0] < nx[2] { 0 } else { 2 } } else if nx[1] < nx[2] { 1 } else { 2 }; let e = nx[k].min(b); let i = (c[2] as usize * self.n[1] + c[1] as usize) * self.n[0] + c[0] as usize; STEPS.with(|c| c.set(c.get() + 1)); let sg = self.dens[i]; let step = sg * (e - t).max(0.0) * l; if step >= left { return Some((t + left / (sg * l), i as u32)); } left -= step; t = e; if t >= b { return None; } nx[k] += st[k]; c[k] += di[k]; if c[k] < 0 || c[k] >= self.n[k] as i32 { return None; } }
     }
 }
 #[allow(dead_code)] pub type Names = HashMap<String, usize>;

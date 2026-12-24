@@ -1,0 +1,14 @@
+[package]
+name = "fungi"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+rules = { path = "rules" }
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+[profile.test]
+opt-level = 3
+[workspace]
+members = [".", "rules"]
