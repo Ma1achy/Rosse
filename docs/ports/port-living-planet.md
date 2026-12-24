@@ -35,7 +35,7 @@ A planet with sea, weather, air and rivers, or a ball of gas with belts, drawn b
 | `body/scene.ts` | `Sphere.planet`; height of living ground is 0 until its map is there |
 | `body/pass.ts` | Picks the pipeline; third and fourth bind group; 32 strips in place of 8 with a living planet |
 | `body/system.ts` | `lives()`: `planet`, `land` and `air` of the ball one is at, from its record |
-| `body/air.ts` | `airTables(..., longest)` |
+| `body/air.ts` | `airTables(..., longest)`, `airSteps(..., longest)` |
 | `body/land/relief.ts`, `page.ts` | Hand over to `living/relief.ts`; `listOf()`; wetness and fresh water in the two state channels that were 0 |
 | `body/land/store.ts`, `choose.ts` | Two more rows of substances on living ground; its own warmth; no fine pages under deep sea |
 | `body/land/spectra.ts` | `leaves`, `snow` |
@@ -94,6 +94,17 @@ Bindings of the trace with rings, over all groups: 7 storage buffers, 14 texture
 | 8 | Nothing made on the spot | done for the living trace |
 | 9 | Clouds at rest end at one picture | done: one view from 900 km, reached straight and by two others, is the same in every bit |
 | 10 | Substances | later |
+
+## The review after the join with the sliced air and heat
+
+| Point | State |
+|---|---|
+| `longest` in `airSteps` and in the key of the kept air | done; for every ball with a planet, so what `prepare` makes is what the picture asks for |
+| `planet` in `heatKey`, its heat in `heatOf` | done |
+| `prepare(scene)` asks for the living shader | done; it does not wait for it, the ball is drawn as without until then |
+| One mean colour | done: `LivingPass.mean` also for the plain sphere, whether the living shader is there or not |
+| `sunViewCode()` in the trace | **not done.** Name, arguments and metres agree and the bindings are free, but the trace still takes a `view_share` that is 1: things cast no shadow on a living planet. It needs `sun_view`, `sun_depth`, `sun_near` in group 3, a new binding when `depth` changes, and `bare` in `surface/host.ts` off for this ball |
+| `land_hit` | not touched here |
 
 ## Faults still seen
 
