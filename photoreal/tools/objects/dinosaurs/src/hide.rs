@@ -62,6 +62,8 @@ impl Hide {
 }
 pub fn line_of(text: &str, kind: &str) -> Option<Line> { parse(text, &|_| String::new()).into_iter().find(|l| l.kind == kind) }
 
+pub fn line_of_list<'a>(l: &'a [Line], kind: &str) -> Option<&'a Line> { l.iter().find(|l| l.kind == kind) }
+
 #[cfg(test)] mod tests { use super::*; use ::body::body::Who;
     const BODY: &str = "body x cell=.05\nbone root - from=0,0,1 len=1 dir=0\nbone tail root len=1 dir=0\nloft a k=.05\n  root .05 .3 .3 .3\n  tail .95 .3 .3 .3\nskin * thick=.01 edge=.1\n";
     fn made(coat: &str) -> (Body, Skin, Hide) { let b = Body::grow(BODY, &|_| String::new(), Who::default()); let s = b.skin(1.0); let h = Hide::new(coat, &b, &s); (b, s, h) }
