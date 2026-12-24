@@ -27,7 +27,7 @@ Worlds much like Earth but not Earth, with life that began as Earth's and drifte
 | Birds | `earth-cousins/src/fowl.rs` | the bird job's genome with numbers changed, as triangles that share a picture with beasts and plants |
 | Sheets, clips, counts | `sheet.ts`, `clip.sh`, `cost.ts` | |
 
-Small openings made in other jobs' code, for their owners: ten spare bones and `Plan::mid` in `animals` (off unless set); `horn` made public there; in `living-ground`, `look.turf`, `Herb.pigment`, `Species.tips` and `adopt()`. With none of them used, nothing changes; both jobs' tests pass.
+Small openings made in other jobs' code, for their owners: ten spare bones and `Plan::mid` in `animals` (off unless set); `horn` made public there; in `living-ground`, `look.turf`, `Herb.pigment`, `Species.tips` and `adopt()`. With none of them used, a plant scene is byte for byte the one that the alien-lands files alone give (COUNTED on one pasture, 174 MB); the tests of all four jobs pass. Those alien-lands files themselves put about 3 000 ground plants differently from the animals branch in that scene: that difference was there before this job, and whoever joins the branches should know it. Two faults fixed in the shared picture tool: a hoof near the origin tipped the whole ground over, and snow was painted on moving backs.
 
 `alien-lands` is brought in as files (`life-core/`, `net.ts`, its versions of six `living-ground` files), not as a git merge. Its tracer changes and the animals job's touch the same lines; a merge keeping one side would have marked the other as merged and lost it. Whoever joins the branches must merge `living-ground/draw/src/main.rs` and `scene.rs` by hand.
 
@@ -105,3 +105,97 @@ How far a law has been taken up is `1 - kinship^1.7` (OURS). Six legs have no ex
 Patent met, claims not read: US 5511158 (evolving directed graphs). We evolve no graphs and pick nothing by a user's choice. A lawyer should look before release.
 
 **Not done:** no photograph was looked at beside our pictures. Judging was by eye and memory.
+
+## 6. Cost at 3024 x 1890, as counts
+
+COUNTED by `cost.ts` on the gold meadow at eye height, at the levels the reference uses. Nothing was timed on a graphics card.
+
+| | Gold lea, eye height | Close | Wide |
+|---|---|---|---|
+| Placements in the scene, in view | 60 400, 31 900 | 19 800, 9 200 | 105 000, 31 000 |
+| Triangles in view | **146 M** (66 M within 30 m) | 76 M | **216 M** |
+| Far trees drawn as cells | 18 100 | 3 300 | 62 900 |
+| Distinct meshes, their triangles | 417, 4.5 M | 397, 4.3 M | 375, 3.7 M |
+| Buffers, packed at 16 B a point and 6 B a triangle | 77 MB | 73 MB | 59 MB |
+| Bark texels | 2.4 M | 2.6 M | 1.6 M |
+| Tree cells | 19.4 M (78 MB at 4 B) | 15.7 M | 20.2 M |
+
+- **The reference is about 50 times too heavy for the live frame.** The plant job counts 2 to 4 M triangles as the edge of what a laptop chip can take. The way there is its own level plan (shoots hidden by depth, cells from 50 m, grass to 25 m), not anything in this job.
+- **Kinship costs nothing per frame.** A drift is about 0.4 ms for a beast and 0.04 ms for a tree on one processor core, once per kind; then the same meshes, the same shaders, the same reads. Other pigments are other numbers in one table.
+- **Animals:** 16 in the gold meadow are 1.1 M triangles and 3.3 M strands at 1600 px with a fine error setting. Six near birds are 5.6 M triangles, far too many: patterned feathers are cut finer to hold the pattern. In the engine the pattern belongs in the shader, by feather coordinate, as the bird job's own tracer has it.
+- A third leg pair adds 10 bones (45 in all). A sail is 13 440 triangles as drawn, a dewlap 5 760, a flank skin 4 224 a pair of sides; a tenth of that is enough under 300 px.
+- Per pixel in the engine: one read of the pigment table by band and star, one of bark or feather pattern; no marching steps are added.
+
+## 7. Target list
+
+| What such a picture must show | Now |
+|---|---|
+| At first glance Earth, at second not | yes in all six |
+| One or two bold changes, the rest quiet | mostly; sails turn up in three worlds, which is one too many |
+| Parts grow out of the body, with muscle and folds | yes for hump, nose, helmet, legs; sail and flank skin meet the coat in a clean line |
+| No two animals alike in a herd | yes: size, neck, horn, pigment, young ones |
+| Coat fits the ground | yes, hue and tone |
+| Hair, seen as hair | near yes; from about 60 m it is a smooth skin |
+| Plants in patches and layers, never rows | yes |
+| Short turf where herds feed, tall tufts left | yes |
+| Trees out of the water | yes, counted: 0 |
+| Large heads, eyes and stance that hold a long look | front view good; side view of the muzzle weaker |
+| Herd that acts together | only by facing and spacing |
+| Far land with believable form | weak: hills are rounded noise, no river, no rock |
+
+## 8. Rounds
+
+1. **First places.** The bodies stretched well at once. Grass hid the grazers, a leaf filled one lens. -> grazing keeps turf short; clear ground before the eye.
+2. **Pigments.** Amounts were timid: the orange-star turf was olive. -> raised to what dark leaves hold. Then too much: neon red. -> more chlorophyll kept, so wine and not scarlet.
+3. **Wide.** Hills were spikes: three families of sharp ridges crossing. -> rounded ridges, lower. Shrubs all bore one pink blossom. -> dye chosen by contrast with the world's own grass.
+4. **Close.** Animals from behind; flightless birds with a perching bird's legs. -> a law for walkers' legs; portraits measured by the whole animal. The swollen nose hung below the lip like a beard. -> kept above the mouth.
+5. **Eye height.** Meadow turned olive where drawn plants ended. -> far ground takes the deeper colour of light that has passed several leaves. Snow lay on moving backs like paint. -> none there.
+6. **Sheets.** A green wall behind the deer: hooves press plants aside, and one near the origin tipped the ground itself. -> fixed in the shared tool. The last step, .4 to .2, brought nothing new. -> two later chances for new parts.
+
+One small sheet of each round is in the images branch.
+
+## 9. Works, does not, and what the engine must build
+
+**Works**
+- Kinship 1 is Earth exactly; one seed is one line at every value; every change has a printed cause.
+- Six worlds from conditions alone, each with land, sky, plants, grazers and birds that share one palette because they share one star and soil.
+- Six-legged walking: three or more feet down at every moment, planted hooves stay within half a millimetre (at a height of 1 m).
+- Placing by needs, no drowned trees.
+
+**Does not, yet**
+- **Few founders.** Only three four-legged plans, all hoofed. No hunters, no climbers, nothing small and furred: the animals job has no good skull for them. A world without hunters is half a world.
+- **Kinship under about .4 is not strange enough for beasts.** They stay deer with parts added. The step to `founders()` below .08 is a jump, not a slope: the two body systems (lofts with muscles here, bones with flesh in `beast.ts`) have not been joined.
+- **Behaviour in groups barely drifts:** group size and spacing change, nothing else. Leaps with the flank skin are not animated; it hangs as an apron.
+- **The same parts recur.** Sails especially. The chance table is OURS and should be judged over many seeds.
+- **Birds carry one or two ornaments at most**, and lose their loose feather edges in shared pictures.
+- **Colour bands:** near and thermal infrared are drawn with the plant and animal jobs' typical values. Red and dark pigments of other stars have no measured infrared value; they are drawn as ordinary leaves there. **Marked missing.** Ultraviolet is missing for plants.
+- Bird and beast skin temperature is typed in, not solved.
+- Hills, rock and water are only a stage. `cloud/niches`, `cloud/living-places` and `cloud/plant-kinds` were read but not used: placing here is the plant job's older rule by point, not the solved niche map.
+
+**The engine must build**
+
+| Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest | Better |
+|---|---|---|---|---|---|---|---|---|---|
+| `kinship` in the planet record | `kinship.ts` | field, setting under `imaginedLife`, derived from age and isolation | body record, seed | bytes | none a frame | all | `alien-lands` switch | one number a planet | one a continent, by isolation |
+| Drift in a worker | `kinship.ts`, 0.04 to 0.4 ms a kind | port to the shared core | climate, star, soil | 2 kB a kind | none a frame | load | planet climate | at landing | as maps stream |
+| Pigment table | `light.ts` | table by pigment, band, star | pigments | under 1 MB | one read a pixel | all | many-suns | visible only | all bands |
+| Animal pass with new parts | reference meshes | skinned raster, 45 bones, two-sided thin skin | genome, time | 2 to 6 MB a near animal | see section 6 | under 200 m | animals job | far form | hair near |
+| Feather pattern in the shader | `draw::pig` | WGSL | genome | none | one closed form a pixel | over 60 px | birds job | mean colour | film colours |
+| Far meadow colour | `sward()`, `patches()` | from the niche map's shares | kinds, shares | page channel | one read | over 75 m | niches | one tone | by sun height |
+| Hunters and small beasts | nothing good | skull, spine and paws of their own | needs | as a deer | as a deer | all | animals job | one plan | several |
+
+**Build order:** planet field and drift; pigment table; far meadow; animal pass; feather pattern; hunters; join with `beast.ts` so that kinship slides all the way to 0.
+
+**The next pass should** 1. set the pictures beside real photographs of savanna, moor and moa reconstructions; 2. write one carnivore plan; 3. show 48 seeds in order and count dull ones; 4. make the leap with the flank skin; 5. take hills, rivers and rock from the land jobs.
+
+## 10. Running it
+
+```
+cd photoreal/tools/objects/living-ground/draw && cargo build --release
+cd ../../earth-cousins && cargo build --release
+./drafts.sh OUT eye "stilt goldlea" 720 450 5 reach=160 herb=30   # small and quick
+./shoot.sh OUT goldlea eye 1600 1000 16                           # one view
+./all.sh OUT                                                      # everything, hours on four cores
+node build.ts OUT stilt eye && less OUT/stilt.why.txt             # the reasons
+node --test ../life-core/tests/kinship.test.ts tests/worlds.test.ts && cargo test
+```
