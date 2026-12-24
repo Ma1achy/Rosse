@@ -2,7 +2,7 @@
 use crate::math::*;
 pub const KNOTS: [f64; 8] = [0.35, 0.47, 0.55, 0.64, 0.85, 1.65, 2.2, 10.6]; // um
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Pat { Plain, Blanket, Cells, Panel, Radiator, Regolith, Printed, Rock, Grass, Water, Fouled, Tank, Cloth, Windows, Glass, Lamp, Mirror, Leaf, Bark, Roof, Wall, Road, Weave, Shell, Foil }
+pub enum Pat { Plain, Blanket, Cells, Panel, Radiator, Regolith, Printed, Rock, Grass, Water, Fouled, Tank, Cloth, Windows, Glass, Lamp, Mirror, Leaf, Bark, Roof, Wall, Road, Weave, Shell, Foil, /** a net or grid of wires; size = open share */ Mesh, /** sawn wood */ Grain }
 #[derive(Clone, Copy, Debug)]
 pub struct Mat { pub name: &'static str, pub rho: [f64; 8], /** light turned back at once at normal incidence; for metals the whole */ pub f0: f64, pub metal: bool, pub rough: f64, pub pat: Pat, /** size of the pattern, m */ pub size: f64, /** K; 0: from the light it takes in */ pub temp: f64, /** light given out, klm/m2, and its colour temperature */ pub glow: f64, pub kelvin: f64, /** drawn as a lamp in the light list, so not counted twice */ pub listed: bool, /** 0 new .. 1 worn out */ pub worn: f64 }
 pub const fn m(name: &'static str, rho: [f64; 8], f0: f64, metal: bool, rough: f64, pat: Pat, size: f64) -> Mat { Mat { name, rho, f0, metal, rough, pat, size, temp: 0.0, glow: 0.0, kelvin: 4000.0, listed: false, worn: 0.35 } }
@@ -54,6 +54,26 @@ mats! {
     SPUNROCK = m("fused rock cladding", [0.06, 0.10, 0.12, 0.135, 0.16, 0.2, 0.2, 0.08], 0.04, false, 0.7, Pat::Printed, 3.0);
     LAMPPIPE = Mat { glow: 1500.0, kelvin: 5600.0, temp: 340.0, listed: true, ..m("sun pipe", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
     PIPEOFF = m("sun pipe, shut", [0.5, 0.6, 0.62, 0.62, 0.62, 0.6, 0.5, 0.1], 0.06, false, 0.2, Pat::Panel, 20.0);
+    // for cloud/instruments
+    BRASS = m("brass, lacquered", [0.28, 0.42, 0.66, 0.78, 0.86, 0.93, 0.95, 0.97], 0.7, true, 0.24, Pat::Plain, 1.0);
+    SPECULUM = m("speculum metal, polished", [0.50, 0.60, 0.63, 0.67, 0.70, 0.80, 0.86, 0.93], 0.63, true, 0.05, Pat::Plain, 1.0);
+    BRONZE = m("bronze gone brown", [0.10, 0.15, 0.22, 0.30, 0.42, 0.6, 0.65, 0.8], 0.3, true, 0.42, Pat::Plain, 1.0);
+    IRON = m("cast iron, green-black paint", [0.03, 0.040, 0.050, 0.040, 0.05, 0.08, 0.1, 0.08], 0.045, false, 0.35, Pat::Plain, 1.0);
+    OAK = m("oiled oak", [0.05, 0.09, 0.16, 0.24, 0.42, 0.40, 0.25, 0.08], 0.035, false, 0.5, Pat::Grain, 0.16);
+    DEAL = m("weathered deal", [0.14, 0.20, 0.26, 0.30, 0.40, 0.38, 0.28, 0.08], 0.03, false, 0.8, Pat::Grain, 0.12);
+    SILVERED = m("aluminium on glass", [0.90, 0.91, 0.91, 0.90, 0.87, 0.95, 0.97, 0.98], 0.9, true, 0.012, Pat::Plain, 1.0);
+    GILDED = m("gold on beryllium", [0.36, 0.38, 0.78, 0.93, 0.975, 0.985, 0.985, 0.985], 0.85, true, 0.012, Pat::Plain, 1.0);
+    NET = m("wire net", [0.35, 0.42, 0.44, 0.46, 0.5, 0.6, 0.65, 0.5], 0.5, true, 0.45, Pat::Mesh, 0.72);
+    SHADE = m("doped-silicon film", [0.42, 0.46, 0.43, 0.56, 0.66, 0.70, 0.60, 0.22], 0.5, true, 0.13, Pat::Foil, 0.7);
+    SNOW = m("snow", [0.93, 0.95, 0.94, 0.92, 0.80, 0.09, 0.05, 0.01], 0.02, false, 0.9, Pat::Road, 1.0);
+    COAT = m("wool coat", [0.03, 0.045, 0.040, 0.045, 0.20, 0.35, 0.3, 0.05], 0.02, false, 0.95, Pat::Plain, 1.0);
+    FACE = m("skin", [0.08, 0.16, 0.22, 0.36, 0.50, 0.12, 0.05, 0.02], 0.028, false, 0.5, Pat::Plain, 1.0);
+    BRICK = m("fired brick, lime joints", [0.07, 0.10, 0.15, 0.27, 0.36, 0.42, 0.38, 0.07], 0.03, false, 0.9, Pat::Roof, 0.22);
+    MARBLE = m("marble", [0.45, 0.62, 0.66, 0.68, 0.70, 0.68, 0.5, 0.07], 0.04, false, 0.3, Pat::Wall, 1.2);
+    SARSEN = m("weathered sandstone", [0.09, 0.15, 0.185, 0.215, 0.27, 0.33, 0.32, 0.08], 0.02, false, 0.95, Pat::Rock, 0.9);
+    VELVET = m("optical black", [0.012, 0.012, 0.012, 0.012, 0.014, 0.02, 0.02, 0.02], 0.01, false, 0.9, Pat::Plain, 1.0);
+    HIDE = m("stretched skin", [0.08, 0.16, 0.24, 0.33, 0.48, 0.38, 0.22, 0.05], 0.03, false, 0.55, Pat::Cloth, 1.5);
+    HOTFAR = Mat { glow: 0.02, kelvin: 2200.0, temp: 295.0, ..m("dim red-lit room", [0.3, 0.32, 0.34, 0.36, 0.4, 0.5, 0.5, 0.1], 0.04, false, 0.7, Pat::Plain, 1.0) };
 }
 /// Planck's law, W m-2 sr-1 m-1, wavelength in um.
 pub fn planck(um: f64, t: f64) -> f64 { if t <= 0.0 { return 0.0 } let l = um * 1e-6; let x = 0.014387768775 / (l * t); if x > 700.0 { 0.0 } else { 1.191042972e-16 / l.powi(5) / x.exp_m1() } }
