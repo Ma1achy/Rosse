@@ -173,9 +173,9 @@ pub fn plan(sc: &Scene, bytes: usize, nc: usize) -> Kept {
 pub fn cache(sc: &Scene, bytes: usize) -> Kept {
     let (cnt, ls) = (Count::default(), sc.strong());
     let st = Store::boxes(sc, bytes / 54, false);
-    let o = Opts { rays: 32, nc: 9, rounds: 6, split: false, open: 0.35, wide: 1., first: 0 };
+    let o = Opts { rays: 32, nc: 9, rounds: 6, split: false, open: 0.35, wide: 0.25, first: 96 };
     let strong = strong_sh(sc, &st, &ls, 9, &cnt);
-    let env = env(sc, &st, &o, &cnt);
+    let env = env(sc, &st, &Opts { rays: 128, ..o }, &cnt);
     let (_, w) = weak(sc, &st, &o, &cnt);
     let rep = repeated(sc, &st, &add(&add(&strong, &env), &w), &[], &o, &cnt);
     let size = st.pts.len() * 54;
@@ -197,8 +197,8 @@ pub fn probes(sc: &Scene, bytes: usize) -> Kept {
     let v: usize = beams.iter().map(|b| b.bytes()).sum();
     let each = if sc.sdf.is_empty() { 24 } else { 24 + 256 };
     let st = Store::even(sc, bytes.saturating_sub(v).max(bytes / 4) / each, false);
-    let o = Opts { rays: 96, nc: 4, rounds: 6, split: false, open: 0.35, wide: 1., first: 0 };
-    let env = env(sc, &st, &o, &cnt);
+    let o = Opts { rays: 96, nc: 4, rounds: 6, split: false, open: 0.35, wide: 0.25, first: 96 };
+    let env = env(sc, &st, &Opts { rays: 128, ..o }, &cnt);
     let (_, w) = weak(sc, &st, &o, &cnt);
     let pair: Vec<(Light, &Beam)> = ls.iter().copied().zip(&beams).collect();
     let rep = repeated(sc, &st, &add(&env, &w), &pair, &o, &cnt);
