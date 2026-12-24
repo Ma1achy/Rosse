@@ -11,4 +11,9 @@ name = "reptiles"
 version = "0.1.0"
 dependencies = [
  "body",
+ "rosse-motion",
 ]
+
+[[package]]
+name = "rosse-motion"
+version = "0.1.0"

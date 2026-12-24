@@ -53,7 +53,7 @@ loft jaw kind=bone k=.5
   head .80 1.1 1.8 6.0 2 2.3 f=-3.9
   head .90 .9 1.2 4.0 2 2.2 f=-3.4
 muscle shoulder~ trunk3 .5 -5 11.5 : humerus .15 .8 0 : humerus .6 .8 0  w=5.0,4.2,2.0 t=2.6 k=2
-muscle breast~ trunk3 .5 -13 4 : humerus .15 -1 0 : humerus .6 -1 0  w=5.0,3.8,1.8 t=2.0 k=2.6
+muscle breast~ trunk3 .5 -8.5 4 : humerus .15 -1 0 : humerus .6 -1 0  w=5.0,3.8,1.8 t=2.0 k=2.6
 muscle forearm~ humerus .85 0 .8 : radius .35 .6 1.0 : hand .1 0 0  w=2.2,2.7,1.2 t=2.1 tend=0,.3 k=1
 muscle quad~ loin2 .7 -2.5 7.0 : femur .42 1.6 2.6 : tibia .06 1.2 0  w=4.6,5.2,2.2 t=3.8 k=2.4 tend=0,.12
 muscle ham~ loin3 .8 -1.8 3.2 : femur .45 -1.6 -2.8 : tibia .08 -1.0 -.8  w=4.6,5.4,2.0 t=3.9 k=2.4 tend=0,.12

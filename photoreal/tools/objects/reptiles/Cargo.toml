@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 [dependencies]
 body = { path = "../body" }
+rosse-motion = { path = "../motion" }
 [profile.release]
 opt-level = 3
 debug = false
