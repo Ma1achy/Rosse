@@ -13,7 +13,7 @@ def crowd(g, n, box, kinds, m, keep=(), gap=2.25, toward=(0, 0, -1), wild=.5, cl
     while len(out) < n and tries < 400 * n:
         tries += 1; p = lo + (hi - lo) * g.random(3); r = float(np.clip(np.exp(g.normal(-.08, .10)), .72, 1.06))
         if clump and fbm(p[None] / clump, 1., 5, 3)[0] < g.normal(.35, .25): continue
-        if P and (np.linalg.norm(np.array(P) - p, axis=1) < np.array(R) + r * gap - 1).any(): continue
+        if P and (np.linalg.norm(np.array(P) - p, axis=1) < np.array(R) + r + gap - 2).any(): continue
         P.append(p); R.append(r); k = kinds[int(g.integers(len(kinds)))]; out.append(put(p, r, face(unit(np.array(toward, float) + g.normal(0, wild, 3)), g.uniform(0, 6.3)), k, m))
     return out
 def shells(level=6, n=5, step=.35): r = record('astrophage'); return [mesh(*whole(relative(r, 100 + i, step), level)) for i in range(n)]

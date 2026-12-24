@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "what": "How a mat sits on a star. infected.py (Mat) draws it. stir: turns of stirring by the surface flow; soft: how gently it thins at its edge; thick: optical depth of a full mat; rot: 0 whole, 1 foundering.",
+  "ranges": { "stir": [0.03, 0.22], "soft": [0.22, 0.65], "thick": [1.4, 3.6], "rot": [0.0, 1.0], "cover": [0.05, 0.42] },
+  "blooms": {
+    "bloom": { "seed": 5, "stir": 0.10, "soft": 0.42, "thick": 2.6, "rot": 0.0, "cover": 0.36 },
+    "laced": { "seed": 14, "stir": 0.20, "soft": 0.26, "thick": 3.2, "rot": 0.35, "cover": 0.24 }
+  }
+}
