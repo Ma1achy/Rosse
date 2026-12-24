@@ -63,12 +63,13 @@ def fbm(x, y, s, n=5, fp=0., H=.8):
         if fp and 1 / f < 2 * fp: break
         v = v + a * lattice_noise(x * f + 13.7 * o, y * f + 5.3 * o, s + o); a *= .5 ** H; f *= 2
     return v
-def cells(x, y, s, jitter=.9):
+def cells(x, y, s, jitter=.9, hexa=False):
     """Nearest and next seeded point on a unit grid: distances, address, and the vector to the nearest."""
+    if hexa: y = y / .866                                                   # rows shifted by half: six neighbours each
     i, j = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64); d1 = np.full(x.shape, 9.); d2 = d1.copy(); I, J = i.copy(), j.copy(); vx, vy = np.zeros_like(d1), np.zeros_like(d1)
     for a in (-1, 0, 1):
         for b in (-1, 0, 1):
-            px, py = i + a + .5 + jitter * (vhash(i + a, j + b, s) - .5), j + b + .5 + jitter * (vhash(i + a, j + b, s + 1) - .5); d = np.hypot(px - x, py - y); n = d < d1; d2 = np.where(n, d1, np.minimum(d2, d)); I, J = np.where(n, i + a, I), np.where(n, j + b, J); vx, vy = np.where(n, x - px, vx), np.where(n, y - py, vy); d1 = np.where(n, d, d1)
+            px, py = i + a + .5 + jitter * (vhash(i + a, j + b, s) - .5) + (.5 * ((j + b) % 2) - .25 if hexa else 0), j + b + .5 + jitter * (vhash(i + a, j + b, s + 1) - .5); d = np.hypot(px - x, (py - y) * (.866 if hexa else 1)); n = d < d1; d2 = np.where(n, d1, np.minimum(d2, d)); I, J = np.where(n, i + a, I), np.where(n, j + b, J); vx, vy = np.where(n, x - px, vx), np.where(n, (y - py) * (.866 if hexa else 1), vy); d1 = np.where(n, d, d1)
     return d1, d2, I, J, vx, vy
 
 def relief(h, px, per=120, seed=1, side=.55, deep=1.):

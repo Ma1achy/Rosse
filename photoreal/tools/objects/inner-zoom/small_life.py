@@ -27,7 +27,7 @@ class Things:
         if not w: return
         X, Y = w[1:3]; r = np.hypot(X, Y); th = np.arctan2(Y, X); px = s.v.px; s.v.add(w, .012, 9 * np.sqrt(np.clip(1 - (r / R) ** 8, 0, 1)) * (r < R)); rim = np.exp(-((r - R * .965) / (R * .02 + px * .5)) ** 2); s.v.add(w, .10, rim * 1.8)
         p = 1.9 + R * .016                                                                                 # pores in rows out from the middle, new rows let in where there is room
-        if px < p * .55: g1, g2, *_ = cells(X / p, Y / p, 300 + k, .22); s.v.add(w, .10, .8 * soft(.40, .22, g1) * (r < R * .94) + .4 * np.cos(th * round(2 * math.pi * R / p / 6)) * 0)
+        if px < p * .55: g1, g2, *_ = cells(X / p, Y / p, 300 + k, .16, True); s.v.add(w, .10, .8 * soft(.40, .22, g1) * (r < R * .94) + .4 * np.cos(th * round(2 * math.pi * R / p / 6)) * 0)
         s.v.add(w, .06, .5 * (.5 + .5 * np.cos(th * 40)) * soft(R * .8, R * .95, r) * (r < R)); s.dots(w, X, Y, lambda u, v: u * u + v * v < (R * .84) ** 2, int(R * 1.1), (R, R), 3.0, pig, k); s.v.add(w, .03, ball(X - R * .1, Y, R * .2))
     def pennate(s, x, y, a, L, z, k, pig):
         w = s.v.at(x, y, a, L * .55, z)

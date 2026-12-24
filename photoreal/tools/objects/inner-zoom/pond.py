@@ -11,7 +11,7 @@ def pond(W, H, mode='dark', field=1500.):
     for i, (k, x, y, a, s, z) in enumerate(A): th.put(k, x, y, a, s, z, i + 1)
     for i in range(130): th.put('whip', (u01(6, i, 1) - .5) * field, (u01(6, i, 2) - .5) * field * H / W, 6.28 * u01(6, i, 3), None, (u01(6, i, 4) - .5) * 44, 100 + i)
     for i in range(int(2600)): th.put('rod', (u01(7, i, 1) - .5) * field, (u01(7, i, 2) - .5) * field * H / W, 6.28 * u01(7, i, 3), None, (u01(7, i, 4) - .5) * 44, 400 + i)
-    dirt(v, 9, 420, (1., 16.)); return v.picture(mode, per=500, gain=1.25)
+    dirt(v, 9, 420, (1., 16.)); return v.picture(mode, per=500, gain=1.6)
 if __name__ == '__main__':
     o = sys.argv[1]; W, H = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (1200, 800); m = sys.argv[4] if len(sys.argv) > 4 else 'dark'
     label.label(pond(W, H, m) ** (.8 if m == 'dark' else 1), 1500e-6, {'dark': 'light microscope, dark field', 'dic': 'light microscope, interference contrast', 'bright': 'light microscope, bright field'}[m], 'a drop of pond water: green threads, a rolling colony, desmids, diatoms, a hunter with cilia').save(o)

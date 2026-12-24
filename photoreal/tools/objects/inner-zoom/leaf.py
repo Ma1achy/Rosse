@@ -18,7 +18,7 @@ def veins(x, y, px):
     return out
 def outline(x, y):
     """Under 0 on the leaf: an egg with small teeth."""
-    X, Y = x + 23000., y + 6000.; t = np.clip((Y + 62000) / 124000, 0, 1); w = 40000 * (np.sin(math.pi * t ** .8) ** .8) + 1; saw = Y / 3300 - np.floor(Y / 3300); return np.abs(X) - w - 900 * saw * (w > 4000)
+    X, Y = x + 23000., y + 6000.; t = np.clip((Y + 62000) / 124000, 0, 1); w = 40000 * (np.sin(math.pi * t ** .8) ** .8) + 1; u = Y / 3300 + .25 * lattice_noise(Y / 5000, X * 0, 17); u = u - np.floor(u); saw = np.minimum(u / .82, (1 - u) / .18); return np.abs(X + 1500 * np.sin(Y / 30000)) - w - 800 * saw * (w > 4000) - 700 * fbm(Y / 9000, X * 0 + np.sign(X), 19, 3)
 def tissue(x, y, px, holes=True):
     """Pigment and scatter of the green layer by place: cells with their chloroplasts once a pixel can tell them."""
     m = 1 + .10 * fbm(x / 1500, y / 1500, 71, 4, px / 1500)
@@ -26,11 +26,11 @@ def tissue(x, y, px, holes=True):
     return m
 def against_light(field, W, H):
     x, y = plane(field, W, H); px = field / W; v = veins(x, y, px); g = tissue(x, y, px); sun = np.exp(-((x / field - .12) ** 2 + (y / field - .16) ** 2) * 2.6)
-    sick = soft(.35, .9, fbm(x / 14000, y / 14000, 91, 4)); od = GREEN[None, None] * (3.3 * g * (1 - .72 * v))[..., None] * (1 - .30 * sick[..., None]) + np.array([.05, .16, .6]) * (.5 + .5 * v)[..., None]; T = np.exp(-od * np.array([1.5, 1.5, 1.35]))
-    relief = -(np.gradient(blur(v, max(1., 60 / px)), axis=1) * .8 + np.gradient(blur(v, max(1., 60 / px)), axis=0) * -.6) * 1.0; sky = np.array([.05, .07, .09]) * (1 + 3.5 * np.clip(relief, -.25, 1))[..., None]; lit = (.25 + 1.55 * sun)[..., None] * np.array([1.06, 1., .86]); a = T * lit * 3.0 + sky * .5
+    sick = soft(.35, .9, fbm(x / 14000, y / 14000, 91, 4)); od = (GREEN * np.array([1.12, 2.3, 1.2]))[None, None] * (3.4 * g * (1 - .66 * v))[..., None] * (1 - .16 * sick[..., None]) + np.array([.10, .20, .6]) * (.5 + .5 * v)[..., None]; T = np.exp(-od * np.array([1.5, 1.5, 1.35]))
+    relief = -(np.gradient(blur(v, max(1., 60 / px)), axis=1) * .8 + np.gradient(blur(v, max(1., 60 / px)), axis=0) * -.6) * 1.0; sky = np.array([.05, .07, .09]) * (1 + 3.5 * np.clip(relief, -.25, 1))[..., None]; lit = (.13 + 1.75 * sun ** 1.6)[..., None] * np.array([1.10, 1., .80]); a = T * lit * 3.0 + sky * .5
     if field > 3e4:
         o = outline(x, y); a = np.where((o < 0)[..., None], a, 0); bg = (np.array([.035, .05, .03]) + np.array([.55, .5, .3]) * (sun ** 5)[..., None] * .35 + .10 * np.array([.5, .7, .3]) * np.maximum(0, blur(fbm(x / 16000, y / 16000, 95, 2), W / 40))[..., None]); k = soft(px * 1.2, -px * 1.2, o)[..., None]; a = a * k + bg * (1 - k)
-    return np.clip(1 - np.exp(-a * 1.35), 0, 1) ** (1 / 2.05)
+    l = a.mean(-1, keepdims=True); a = a + .06 * l; return np.clip(1 - np.exp(-a * 1.05), 0, 1) ** (1 / 2.05)
 # ---- the skin of the under side
 STO = 105.
 def jigsaw(x, y):
@@ -57,12 +57,12 @@ def skin(field, W, H, mode):
         if w is None: continue
         _, X, Y, _ = w
         for s in (-1, 1):
-            bend = s * (5.1 - X * X * .026); d = np.abs(Y - bend); r = 4.1 * np.sqrt(np.clip(1 - (X / 15.) ** 4, 0, 1)); th = 2 * np.sqrt(np.maximum(r * r - d * d, 0)); v.add(w, .040, th); lip = np.exp(-((Y - s * 1.6 * np.sqrt(np.clip(1 - (X / 7.5) ** 2, 0, 1))) / .5) ** 2) * (np.abs(X) < 7.7); v.add(w, .10, lip * 1.4)
-            if mode == 'glow': v.glow[2][w[0]] += (np.exp(-((d - r) / .45) ** 2) * (np.abs(X) < 15))[..., None] * np.array([.05, .55, .75]) * .55
+            bend = s * 5.3 * np.sqrt(np.clip(1 - (X / 16.) ** 2, 0, 1)); d = np.abs(Y - bend); r = np.minimum(4.0 * np.clip(1 - (X / 16.) ** 4, 0, 1) ** .4, np.abs(bend) + .25); th = 2 * np.sqrt(np.maximum(r * r - d * d, 0)); v.add(w, .040, th); lip = np.exp(-((Y - s * 1.6 * np.sqrt(np.clip(1 - (X / 7.5) ** 2, 0, 1))) / .5) ** 2) * (np.abs(X) < 7.7); v.add(w, .10, lip * 1.4)
+            if mode == 'glow': v.glow[2][w[0]] += (np.exp(-((d - r) / .45) ** 2) * (np.abs(X) < 15.8))[..., None] * np.array([.05, .55, .75]) * .55
         slit = soft(.3, -.3, np.abs(Y) - 1.25 * np.sqrt(np.clip(1 - (X / 7.2) ** 2, 0, 1))) * (np.abs(X) < 7.2); v.take[2][w[0]] += (slit * (.0 if mode == 'glow' else 1.0))[..., None]
         for (s, u, q, R, z) in grains(k):
-            gx = u * 11.; gy = s * (5.1 - gx * gx * .026 + (q - .5) * 2.6)
-            if k == 0 and s == 1 and abs(u) < .13: gx, gy, R, z = 0., 5.2, 2.7, 0.
+            gx = u * 11.; gy = s * (5.3 * math.sqrt(1 - (gx / 16.) ** 2) + (q - .5) * 2.4)
+            if k == 0 and s == 1 and abs(u) < .13: gx, gy, R, z = 0., 5.3, 2.7, 0.
             c, sn = math.cos(t), math.sin(t); g = v.at(a + gx * c - gy * sn, b + gx * sn + gy * c, t + (q - .5) * 1.2, R * 1.3, z)
             if g is None: continue
             tt = ball(g[1], g[2], R * 1.1, R * .8) * .62; spots = 1 + .35 * lattice_noise(g[1] / .55, g[2] / .55, 120 + int(q * 99))
@@ -98,7 +98,7 @@ def plastid(field, W, H, seed=3):
     for i in range(16):
         c = (u01(SEED, 10, i, 1) - .5) * 4.2, (u01(SEED, 10, i, 2) - .5) * 1.4; r = .035 + .035 * u01(SEED, 10, i, 3); d = np.hypot(x - c[0], y - c[1]); a = np.maximum(a, .92 * soft(r + px, r - px, d))
     for (cx, cy, w, n, t) in stacks():
-        X, Y = (x - cx) * math.cos(t) + (y - cy) * math.sin(t), (y - cy) * math.cos(t) - (x - cx) * math.sin(t); Y = Y - .02 * np.sin(X * 5 + cx * 9); h = n * REP * 1e-3 / 2; idx = np.floor(Y / (REP * 1e-3) + n / 2); half = w / 2 * (1 + .16 * (vhash(idx, np.full(idx.shape, int((cx + 9) * 1e3)), 151) - .5)); k = (np.abs(Y) < h) * soft(half + px, half - px, np.abs(X)); z = Y * 1e3 + (n / 2) * REP; pat = .34 + .60 * sheets(z, px * 1e3); rim = np.exp(-((np.abs(X) - half) / max(.004, px * .7)) ** 2) * .22; a = a * (1 - k) + k * np.clip(pat + rim, 0, 1)
+        X, Y = (x - cx) * math.cos(t) + (y - cy) * math.sin(t), (y - cy) * math.cos(t) - (x - cx) * math.sin(t); Y = Y - .02 * np.sin(X * 5 + cx * 9); h = n * REP * 1e-3 / 2; idx = np.floor(Y / (REP * 1e-3) + n / 2); key = int((cx + 9) * 1e3); half = w / 2 * (1 + .30 * (vhash(idx, np.full(idx.shape, key), 151) - .5) - .34 * np.clip(np.abs(idx - n / 2 + .5) / (n / 2), 0, 1) ** 4 + .05 * lattice_noise(Y / .03, np.full(Y.shape, key * .37), 152)); X = X + .04 * (vhash(np.floor(idx / 4), np.full(idx.shape, key), 154) - .5); k = (np.abs(Y) < h) * soft(half + px, half - px, np.abs(X)); z = Y * 1e3 + (n / 2) * REP; pat = .34 + .60 * sheets(z, px * 1e3); rim = np.exp(-((np.abs(X) - half) / max(.004, px * .7)) ** 2) * .22; a = a * (1 - k) + k * np.clip(pat + rim, 0, 1)
     a = blur(a, 1.4e-3 / px); g = np.random.Generator(np.random.PCG64(seed)); t = np.exp(-1.25 * a); t = counts(t, 420, seed) * (1 + .05 * fbm(x / field * 3, y / field * 3, 153, 2)); t = (t - .26) / (.92 - .26); return np.clip(t, 0, 1)[..., None] * np.array([1., 1., .985])
 def frozen(field_nm, W, H, seed=5):
     """The same pile, unstained, frozen in ice: a few electrons a square angstrom, seen a little out of focus. Knobs in the lumen are photosystem II."""
