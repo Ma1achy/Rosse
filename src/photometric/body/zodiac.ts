@@ -7,9 +7,11 @@
  * Left out: the asteroid bands, the ring at 1 AU, the tilt and offset of the cloud's parts, shadows of planets, and the narrow forward
  * peak of the scattering (the glow within some 20 degrees of a star is too faint).
  */
-import { radiance, AU_M, type BodyScene } from './scene';
+import { radiance } from './planck';
+import { AU_M, type BodyScene } from './scene';
 import type { BodyFrame, Bands } from './frame';
 import type { V3 } from './light';
+import type { PartLayer, TracePart } from './parts';
 import zodiacWgsl from '../../shaders/photometric/body/zodiac.wgsl?raw';
 
 /** The record of one cloud. */
@@ -64,7 +66,7 @@ export function zodiDensity(r: number, z: number) {
  * level, pole and size (AU at which it is as warm as the Sun's at 1), edges, the bands' albedo, one spare; then the heat it sends out
  * (nMgy per steradian) at ZODI_HEAT distances, even in logarithm from the inner edge to the outer.
  */
-export function zodiTable(scene: BodyScene, f: BodyFrame, bands: Bands, view: (v: V3) => V3, fromEyeKm: (p: V3) => V3): Float32Array<ArrayBuffer> {
+export function zodiTable(scene: BodyScene, f: Pick<BodyFrame, 'sourceRow' | 'order' | 'eyeKm' | 'view'>, bands: Bands): Float32Array<ArrayBuffer> {
   const clouds = (scene.dust ?? []).filter(d => d.level > 0 && scene.spheres.some(s => s.id === d.star && s.albedo === undefined)).slice(0, ZODI_CLOUDS);
   const out = new Float32Array(4 * (1 + ZODI_CLOUDS * ZODI_ROWS));
   new Uint32Array(out.buffer).set([clouds.length, f.sourceRow.length]);
@@ -72,8 +74,10 @@ export function zodiTable(scene: BodyScene, f: BodyFrame, bands: Bands, view: (v
     const o = 4 * (1 + k * ZODI_ROWS), stars = scene.spheres.filter(s => s.albedo === undefined), star = stars.find(s => s.id === c.star)!, middle = c.centre ?? star.position;
     // All the stars near its middle warm it.
     const light = stars.reduce((s, x) => s + (x === star || Math.hypot(...x.position.map((v, i) => v - middle[i]!)) < .5 * AU_M ? x.radiusM ** 2 * x.temperatureK ** 4 : 0), 0);
-    const size = Math.sqrt(light / SUN_L), inner = Math.max(c.inner ?? ZODI.inner, ZODI.inner), outer = Math.max(c.outer ?? ZODI.outer, 1.01 * inner), pole = view(c.pole), l = Math.hypot(...pole) || 1;
-    out.set([...fromEyeKm(middle).map(x => x * 1e3 / AU_M), c.level, ...pole.map(x => x / l), size, inner, outer, Math.log(outer / inner), 0], o);
+    const size = Math.sqrt(light / SUN_L), inner = Math.max(c.inner ?? ZODI.inner, ZODI.inner), outer = Math.max(c.outer ?? ZODI.outer, 1.01 * inner), pole = f.view(c.pole), l = Math.hypot(...pole) || 1;
+    // From the star, whose place from the eye the frame has exactly.
+    const from = f.eyeKm[f.order.findIndex(s => s.id === star.id)]!, off = f.view(middle.map((x, i) => (x - star.position[i]!) / 1e3)), eye = from.map((x, i) => x + off[i]!);
+    out.set([...eye.map(x => x * 1e3 / AU_M), c.level, ...pole.map(x => x / l), size, inner, outer, Math.log(outer / inner), 0], o);
     const albedo = [0, 1, 2].map(b => { let a = 0, w = 0; for (const [um, x] of bands.channels[b]!) { a += x * zodiAlbedo(um / (1 + bands.z)); w += x; } return w > 0 ? a / w : 0; });
     out.set(albedo, o + 12);
     for (let i = 0; i < ZODI_HEAT; i++) {
@@ -107,4 +111,18 @@ export function zodiLight(table: Float32Array, d: V3, farAu: number, sources: re
     }
   }
   return sum;
+}
+
+/** In the body trace behind everything else: what the dust before the nearest body adds, and before the sky where that shows. */
+export const dustPart: TracePart = { id: 'dust', module: zodiWgsl(), at: { end: `let zodi_free = clamp(dot(through, vec3f(1.0 / 3.0)), 0.0, 1.0);
+if (zodi_free > 0.0) { light += zodi_free * zodi_light(d, 1e30); }
+if (zodi_free < 1.0) { light += (1.0 - zodi_free) * zodi_light(d, select(1e30, dist, dist > 0.0)); }` } };
+export class DustLayer implements PartLayer {
+  readonly part = dustPart; private readonly data: GPUBuffer;
+  constructor(private readonly device: GPUDevice) { this.data = device.createBuffer({ label: 'dust between planets', size: 16 * (1 + ZODI_CLOUDS * ZODI_ROWS), usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }); }
+  static wanted(scene: BodyScene) { return !!scene.dust?.some(d => d.level > 0); }
+  wanted(scene: BodyScene) { return DustLayer.wanted(scene); }
+  entries(): GPUBindGroupEntry[] { return [{ binding: 23, resource: { buffer: this.data } }]; }
+  write(f: BodyFrame, bands: Bands, scene: BodyScene): void { this.device.queue.writeBuffer(this.data, 0, zodiTable(scene, f, bands)); }
+  destroy(): void { this.data.destroy(); }
 }

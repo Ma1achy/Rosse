@@ -16,10 +16,10 @@ try {
   await page.goto(`${server.resolvedUrls.local[0]}headless.html`);
   const said = await page.evaluate(async () => {
     const at = x => import(/* @vite-ignore */ x), text = async x => (await at(`/src/shaders/photometric/${x}?raw`)).default;
-    const [R, F, S, B, G] = await Promise.all([at('/src/photometric/renderer.ts'), at('/src/photometric/volume/fill.ts'), at('/src/photometric/gpu/dust-shafts.ts'), at('/src/photometric/body/pass.ts'), at('/src/photometric/body/ring.ts')]);
-    const march = R.resolveShaderImports((await text('dust-volume-march.wgsl')).replace('// #import ./volume/vt-sample.wgsl', `// #import ./dust-field.wgsl\n${F.VT_MARCH_WGSL}`));
+    const [R, F, S, B, G, Z, M] = await Promise.all([at('/src/photometric/renderer.ts'), at('/src/photometric/volume/fill.ts'), at('/src/photometric/gpu/dust-shafts.ts'), at('/src/photometric/body/pass.ts'), at('/src/photometric/body/ring.ts'), at('/src/photometric/body/zodiac.ts'), at('/src/photometric/volume/march-wgsl.ts')]);
+    const march = R.resolveShaderImports(M.MARCH_WGSL.replace('// #import ./volume/vt-sample.wgsl', `// #import ./dust-field.wgsl\n${F.VT_MARCH_WGSL}`));
     const device = await (await navigator.gpu.requestAdapter()).requestDevice(), out = {};
-    for (const [name, code] of Object.entries({ march, numbers: `${march}\n${await text('numbers.wgsl')}`, shafts: S.shaftText(march), dust: B.bodyTraceCode(true), 'dust and rings': G.withRings(B.bodyTraceCode(true)) })) {
+    for (const [name, code] of Object.entries({ march, numbers: `${march}\n${await text('numbers.wgsl')}`, shafts: S.shaftText(march), dust: B.bodyTraceCode([Z.dustPart]), 'dust and rings': B.bodyTraceCode([Z.dustPart, G.ringPart]) })) {
       const info = await device.createShaderModule({ code }).getCompilationInfo();
       out[name] = info.messages.filter(m => m.type === 'error').map(m => `${m.lineNum}: ${m.message} | ${code.split('\n')[m.lineNum - 1]?.trim()}`);
     }
