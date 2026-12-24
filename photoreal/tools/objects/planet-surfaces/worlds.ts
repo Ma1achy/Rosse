@@ -72,7 +72,7 @@ function tectonics(w: World, d: V3): void {
   tect.sure = top > 0 ? smooth(0.05, 0.4, (top - next) / top) : 0;
   tect.land = land / ws; tect.age = age; tect.belt = Math.min(belt, 1.2); tect.trench = trench; tect.rift = rift; tect.along = along;
 }
-const continent = (w: World, d: V3) => {
+export const continent = (w: World, d: V3) => {
   tectonics(w, d);
   return 0.9 * (tect.land - 0.45) + 0.55 * fbm(d, 1.1, 1, 0.72, 0.002, w.seed + 60);
 };
@@ -96,7 +96,7 @@ export function prepare(w: World): World {
   w.plates = makePlates(w);
   const r = new Rand(99), v: number[] = [];
   for (let i = 0; i < 6000; i++) v.push(continent(w, r.dir()));
-  v.sort((a, b) => a - b); w.shift = v[Math.floor(0.71 * v.length)]! ;       // 71 % sea
+  v.sort((a, b) => a - b); w.shift = v[Math.floor((w.climate?.ocean ?? 0.71) * v.length)]! ;       // Earth: 71 % sea
   const hm: Float32Array[] = [], P: Float32Array[] = [];
   for (let f = 0; f < 6; f++) { const m = new Float32Array(N * N); for (let k = 0; k < N * N; k++) m[k] = earthHeight(w, faceDir(f, k)).h; hm.push(m); }
   const H = (d: V3) => mapAt(hm, d);
