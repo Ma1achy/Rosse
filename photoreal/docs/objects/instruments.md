@@ -15,7 +15,7 @@ Labels: EXTRACT (seen in an extract of the source's own text, not read in full),
 
 ## 2. What the sources say
 
-Numbers used as rules or as checks. The links are in section 11.
+Numbers used as rules or as checks. The links are in section 12.
 
 | What | Number | Label | Used for |
 |---|---|---|---|
@@ -226,12 +226,38 @@ In the engine: triangles in the depth pass; copies for bowls, poles, blades, eye
 - *Which numbers hang together.* Sharpness, wave and mouth; faintness, wait and mouth; rate, distance and dish; power, cells, cold plates and mass. Move the need, never the size.
 - *Parts that can be lent by name*, in `parts.add` of any record: dish, panels, dome, horn, veil, eye, petals, lens, hexes, stone. *Stuffs* change by name in `parts.swap`.
 - *Makers others can call:* `kit.rs` (dish with frame, legs, hexes, raft, dome, drum, fence, flight of stairs, lattice, horn, rough stone, person), `space.rs` (stiff panels, wrapped foil, mast, decay cans, veil, petals, eye), `sky.rs`, `clock.rs`.
-- *Limits.* A mix of two forms gives the shape of whichever form its numbers ask for, not half of each. A mix across senses takes the nearer one's sense. Kite, trough and wall have few numbers and give near twins.
+- *Limits.* A mix of two forms gives the shape of whichever form its numbers ask for, not half of each. A mix across senses takes the nearer one's sense. Kite, trough, wall and steerable bowl have few numbers and give near twins: see `relatives.png`.
 - *Still one-offs:* the places in `scenes.rs` (summit, plain, down, shore) and the volcano's smoke and thunderhead, which are simple stand-ins for the work of the weather and fire jobs.
 
-ROUNDS
+## Rounds and judges
 
-## 11. Sources
+Eight full-size rounds, with small trial frames between them; small copies are in `rounds/` on the pictures' branch (round 1 holds small frames for seven views, round 3 was broken off and is not kept, round 6 redrew six views). Two fresh judges, told nothing, saw rounds 4 and 7: ten pictures each.
+
+| Round | What was wrong | What was mended |
+|---|---|---|
+| 1 | road of blocks, houses on table mountains, a mirror nobody could see in | road as its own strip, softer pads; the frame behind the mirror poked through the glass |
+| 2 | a camera stuck in the probe's dish, ribs through its face, horn with two loose feet | frame hung lower by the height of its own chords; horn coils up, its throat comes to a seat |
+| 3, 4 | black foreground at the stones, people like dolls | ground mist with shafts, cloaks |
+| 4, judged | storm cut by a circle, mirror a puzzle, no scale by two alien pieces | larger bounds, a 10 m mirror with two people in helmets, their makers drawn beside the horn and the bowl |
+| 5, 6 | snow in shards, flat facets on the lips | snow by the smooth face, true slopes on the lips |
+| 7, judged | horn on one foot, tube under the bag without a pivot, lightning starting in the air, dark line on the horizon | legs, trunnions and yoke, bolt begins inside the cloud, no smoothing in the picture with mist |
+
+The judges' guesses at purpose, without help:
+
+| Alien instrument | Round 4 | Round 7 |
+|---|---|---|
+| stone-conch | listening to the volcano, or sounding at it | an ear trumpet for the volcano |
+| pole-crown | gathering or making lightning | collector or antenna for a storm |
+| cloud-kite | capsule for looking at the air | telescope above the weather |
+| gilt-bowl | shelter, collector or listening device | dwelling, incubator or well: not guessed |
+
+Both judges called every picture a computer picture. What still gives them away: figures are plain dolls; far mountains are too regular; rock and soil have little shape at one metre; stuffs are clean; the smoke is soft. The bowl of cold is the weakest: it needs to be seen in the band its makers see in, and the night of a cold world has no thermal sky model here yet.
+
+## 11. For the engine
+
+Nothing here touches the live renderer. To bring it in: the records as they are; `need.rs` and `clock.rs` in the engine's own sine and logarithm (they use the platform's, so equal bits are promised on one machine only until then); meshes grown in the background by `see`; one switch each for `people` and `imaginedPeople`, off, with a rarity from the people's record. Placing them on real land belongs to `cloud/settlements`: it needs of each record `place`, `house`, a flat pad and a road.
+
+## 12. Sources
 
 1. Design of high frequency antennas, https://resolve.cambridge.org/core/services/aop-cambridge-core/content/view/0DDFB16DBA6809EBFC7AC0E887C469D9/S0252921100013002a.pdf
 2. Homologous deformations of tiltable telescopes (1967), https://adsabs.harvard.edu/pdf/1967AJ.....72...35V
