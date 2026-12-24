@@ -8,7 +8,7 @@
 import { uniform, type Name } from '../../photometric/census/chance';
 import type { Fact, Guide, Page, Reading, Value } from '../record';
 import { READINGS } from '../record';
-import { BANK, CAUSE, type Say } from './bank';
+import { BANK, CAUSED, type Say } from './bank';
 import * as N from './numbers';
 
 export type VoiceId = 'naturalist' | 'log' | 'traveller';
@@ -53,7 +53,7 @@ export function fill(shape: string, v0: Fact['v']): string | null {
   return out.replace(/ {2,}/g, ' ').replace(/\b([Aa]) (?=[aeio]|eight|1[18]\b|8\d*\b)(?!one)/g, '$1n ');
 }
 
-interface Clause { fact: Fact; say: Say; why: string | null }
+interface Clause { fact: Fact; say: Say; /** Ready sentences that tell the fact with its cause. */ why: { id: string; text: string }[] | null }
 /** What was used of late, each with the turn of its last use: least lately used goes first. */
 class Memory {
   private at = new Map<string, number>(); private now = 0;
@@ -65,35 +65,32 @@ const opening = (s: string) => s.replace(/^\{It\}/, '§').split(' ').slice(0, 2)
 const ALONE = /^(act-|stands-empty|young|warm-body|cold-body|lies|fall-count|sun-flares|peak-pull|arch-pull|step|smoke|made-ago|town-moved|live-on)/;
 /** Names that take a plural verb are never a subject. */
 const manyName = (p: Page) => /s$/.test(p.name) && !/(Longshanks|Stilts)$/.test(p.name);
-const WHY_AFTER = ['{a}, because {w}.', '{a}: {w}.', '{a}. {W}.', '{a}, for {w}.', '{a}. That is because {w}.'], WHY_BEFORE = ['{W}, and so {it} {v}.', 'Because {w}, {it} {v}.', '{W}. So {it} {v}.', 'Since {w}, {it} {v}.'];
 
 export function writer(g: Guide, voice: VoiceId = 'naturalist'): Writer {
-  const V = VOICES[voice], mem = new Memory(), done = new Map<string, Part[]>(), byId = new Map(g.pages.map(p => [p.id, p])), /** How often each cause was told: twice in a guide is enough. */ causes = new Map<string, number>();
+  const V = VOICES[voice], mem = new Memory(), done = new Map<string, Part[]>(), byId = new Map(g.pages.map(p => [p.id, p])), /** How often each cause was told: three times in a guide is enough. */ causes = new Map<string, number>();
   /** The least used, with the seed to choose among equals. */
   const choose = <T>(list: readonly T[], key: (t: T) => string[], n: Name, lane: number, weight: (t: T) => number = () => 1): T | undefined => { let best: T | undefined, low = Infinity; list.forEach((t, i) => { const w = weight(t); if (!(w > 0)) return; const s = key(t).reduce((a, k) => a + mem.rank(k), 0) + (0.05 + 0.5 * uniform(n, lane + i)) / w; if (s < low) { low = s; best = t; } }); return best; };
   const shapes = (list: readonly string[] | undefined, f: Fact) => (list ?? []).map((s, i) => ({ id: `${f.key}/${s.slice(0, 24)}/${i}`, text: fill(s, f.v) })).filter((s): s is { id: string; text: string } => s.text !== null);
-  const clause = (f: Fact): Clause => { const say = BANK[f.key]; if (!say) throw new Error(`The bank has no word for ${f.key}`); const tired = f.why && (causes.get(f.why.key) ?? 0) >= 2; if (f.why && !tired) causes.set(f.why.key, (causes.get(f.why.key) ?? 0) + 1); const why = f.why && !tired ? choose(shapes(CAUSE[f.why.key], { ...f, v: f.why.v }), s => [s.id], g.seed, 1)?.text ?? null : null; return { fact: f, say, why }; };
+  const clause = (f: Fact): Clause => {
+    const say = BANK[f.key]; if (!say) throw new Error(`The bank has no word for ${f.key}`); if (!f.why || V.notes) return { fact: f, say, why: null };
+    const pair = `${f.key}+${f.why.key}`, told = causes.get(pair) ?? 0, list = shapes(CAUSED[pair], { ...f, key: pair, v: { ...f.v, ...f.why.v } }); if (told >= 3 || !list.length) return { fact: f, say, why: null };
+    causes.set(pair, told + 1); return { fact: f, say, why: list };
+  };
 
   /** Facts to sentences: `first` when nothing has been said of the thing yet. */
   function sentences(p: Page, list: Clause[], lane: number, first: boolean): string[] {
     const out: string[] = [], used = new Set<Clause>(); let named = !first; const n = p.seed;
-    const subject = () => { if (named) return 'it'; named = true; const own = `this ${p.kind === 'kind' ? 'one' : p.kind === 'rings' ? 'ring' : p.kind}`, ways = [.../^(highest|hottest|coldest|longest|oldest|inland|broken|great|line|place|meeting)/.test(p.kind) && p.layer === 'world' ? [manyName(p) ? 'this place' : p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.name] : [own], ...(manyName(p) ? [] : [p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.layer === 'life' ? `the ${p.name}` : p.name]), 'it']; const w = choose(ways, s => [`subject ${s === 'it' ? 'it' : s === own ? 'this' : 'name'}`], n, lane + 90)!; mem.use(`subject ${w === 'it' ? 'it' : w === own ? 'this' : 'name'}`); return w; };
+    const subject = () => { if (named) return 'it'; named = true; const own = `this ${p.kind === 'kind' ? 'one' : p.kind === 'rings' ? 'ring' : p.kind === 'second sun' ? 'sun' : p.kind}`, ways = [.../^(highest|hottest|coldest|longest|oldest|inland|broken|great|line|place|meeting)/.test(p.kind) && p.layer === 'world' ? [manyName(p) ? 'this place' : p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.name] : [own], ...(manyName(p) ? [] : [p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.layer === 'life' ? `the ${p.name}` : p.name]), 'it']; const w = choose(ways, s => [`subject ${s === 'it' ? 'it' : s === own ? 'this' : 'name'}`], n, lane + 90)!; mem.use(`subject ${w === 'it' ? 'it' : w === own ? 'this' : 'name'}`); return w; };
     const put = (s: string) => { let t = s; if (/\{it\}|\{It\}/i.test(t.split(/[.]/)[0]!) && !named) { const who = subject(); t = t.replace(/\{[iI]t\}/, m => m === '{It}' ? cap(who) : who); } t = t.replace(/\{It\}/g, 'It').replace(/\{it\}/g, 'it').replace(/\{its\}/g, 'its'); out.push(cap(t)); };
     const pick = (l: { id: string; text: string }[], k: number, open = true) => { const c = choose(l, s => [s.id, ...(open ? [`open ${opening(s.text)}`] : [])], n, lane + k); if (c) mem.use(c.id, ...(open ? [`open ${opening(c.text)}`] : [])); return c?.text; };
     list.forEach((c, i) => {
       if (used.has(c)) return; used.add(c); const k = 100 * (i + 1), f = c.fact;
       if (V.notes) { put(pick(shapes(c.say.l, f), k)!); return; }
-      if (V.you && uniform(n, lane + k + 7) < V.you) { const t = pick(shapes(c.say.t, f), k); if (t) { put(t); if (c.why) put(`${cap(c.why.replace('^', ''))}.`); return; } }
+      if (V.you && !(c.why && uniform(n, lane + k + 9) < 0.5) && uniform(n, lane + k + 7) < V.you) { const t = pick(shapes(c.say.t, f), k); if (t) { put(t); return; } }
       const verbs = shapes(c.say.v, f), whole = shapes(c.say.s, f);
-      if (c.why) {
-        // The cause goes with its own fact, before it or after it.
-        const tail = c.why.startsWith('^'), why = c.why.replace('^', ''), before = !tail && verbs.length && uniform(n, lane + k + 11) < 0.45, frame = choose(before ? WHY_BEFORE : WHY_AFTER, s => [s], n, lane + k + 20)!; mem.use(frame);
-        if (before) { const v = pick(verbs, k, false)!; put(frame.replace('{W}', cap(why)).replace('{w}', why).replace('{v}', v)); }
-        else { const s = pick([...verbs.map(q => ({ ...q, text: `{It} ${q.text}` })), ...whole.filter(q => !/[.:]/.test(q.text.slice(0, -1).replace(/\d\.\d/g, '')))], k)!; put(frame.replace('{a}', s.replace(/\.$/, '')).replace('{w}', why).replace('{W}', cap(why))); }
-        return;
-      }
+      if (c.why) { put(pick(c.why, k)!); return; }
       const next = list.find(q => !used.has(q) && !q.why), v2 = next && shapes(next.say.v, next.fact), w2 = next && shapes(next.say.w, next.fact), simple = (t: string) => !/,| and |:| with /.test(t), third = next && list.find(q => q !== next && !used.has(q) && !q.why), v3 = third && shapes(third.say.v, third.fact), free = (...q: (Clause | undefined)[]) => q.every(o => o && !ALONE.test(o.fact.key));
-      const can: Join[] = ['apart']; if (free(c, next) && verbs.some(q => simple(q.text)) && v2?.some(q => simple(q.text))) { can.push('and'); if (free(third) && v3!.some(q => simple(q.text))) can.push('three'); } if (w2?.length && free(c) && verbs.some(q => simple(q.text))) can.push('with last');
+      const can: Join[] = ['apart']; if (free(c, next) && verbs.some(q => simple(q.text)) && v2?.some(q => simple(q.text))) { can.push('and'); if (free(third) && v3!.some(q => simple(q.text))) can.push('three'); } if (w2?.length && f.key !== 'no-legs' && free(c) && verbs.some(q => simple(q.text))) can.push('with last');
       const join = choose(can, j => [`join ${j}`], n, lane + k + 30, j => V.joins[j])!; mem.use(`join ${join}`);
       if (join !== 'apart') {
         used.add(next!);
@@ -115,7 +112,8 @@ export function writer(g: Guide, voice: VoiceId = 'naturalist'): Writer {
       // A hand-written page tells three things at first sight; others of the same kind come with the next pictures of it.
       if (p.truth === 'known') { lines.forEach((l, i) => parts.push({ needs: r, text: l.text, from: [`line ${i}`], ...(l.source && { source: l.source }) })); continue; }
       for (const l of lines) { parts.push({ needs: r, text: l.text, from: ['line'], ...(l.source && { source: l.source }) }); said = true; }
-      const mine = facts.filter(f => f.needs === r).slice(0, r === 'plain' ? V.most - Math.min(2, lines.length) : 2); if (!mine.length) continue;
+      // At first sight the few most telling facts; after that one for each reading, and a second only when it is out of the common.
+      const mine = facts.filter(f => f.needs === r).filter((f, i) => r === 'plain' ? i < V.most - Math.min(2, lines.length) && (i < 2 || f.odd >= 0.15) : i === 0 || i === 1 && f.odd >= 0.42); if (!mine.length) continue;
       // What one sees, what it is, what follows.
       const order = mine.map(clause).sort((a, b) => a.say.p - b.say.p || b.fact.odd - a.fact.odd), s = sentences(p, order, 1000 * (READINGS.indexOf(r) + 1), !said); if (r === 'plain') said = true;
       parts.push({ needs: r, text: s.join(' '), from: mine.map(f => f.key) });

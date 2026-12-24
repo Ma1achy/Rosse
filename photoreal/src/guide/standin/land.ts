@@ -86,7 +86,7 @@ export function groundOf(s: State): Ground {
   for (let i = 0; i < N; i++) {
     const p = P[i]!, y = Math.abs(p[2]), up = Math.max(0, height[i]!);
     const face = s.locked ? p[0] : 0; sun[i] = s.locked ? Math.max(0, face) : 0.5 * Math.max(0.05, 1 - y * y * 0.8);
-    warm[i] = s.t + gap * (s.locked ? Math.max(-0.35, face) - 0.2 : 0.55 - y * y * 1.55) - lapse * up;
+    warm[i] = s.t + gap * (s.locked ? Math.max(-0.35, face) - 0.2 : 0.55 - y * y * 1.55) - lapse * up; if (warm[i]! < -268) warm[i] = -268;
     range[i] = s.locked ? 0 : s.tilt / 23 * 14 * y * (water[i] ? 0.4 : 1) * Math.min(1.6, Math.sqrt(s.year / 365)) / Math.sqrt(0.4 + s.p) + s.swing * 0.3;
   }
   if (s.rain > 0) {
