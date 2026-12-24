@@ -20,7 +20,7 @@ Living things for imagined worlds, one of three hands (places: `worlds.md`, peop
 | First sight | one art director who judged only the eye | 180 | 48 black shapes, 12 shots, 10 called dull |
 | Black shapes | drawn from records (round 1) | 56 | all kept as records, 12 taken on |
 | In light | round 2, one lamp, one ground | 77 | - |
-| A stranger | sees six finished pictures, no words | 6 | each fault it named was mended: facets, hips, skin, a collar, a cut stem, no sense of size |
+| A stranger | sees six finished pictures, no words | 6 | mended: facets, hips, skin, a collar, a cut stem; not mended: the swing picture still gives no sense of size |
 | Places | rounds 3 and 4, then full size | 12 | 12 |
 | Answers | made for the places and peoples of the other two | 15 | 15 |
 
@@ -405,9 +405,9 @@ All 1600 x 1000, offline drawings, on the picture branch in `pictures/`. Light, 
 | Picture | What it shows | Weakest point |
 |---|---|---|
 | `upfall` | a dead tree falls up past the living, the raft beyond | the wood is a few crowns, not a forest |
-| `setting` | the setter holds a lidling while the pool sets | its shoes are under water, so the hold must be told |
-| `swing` | moored rafts, each on its ring, all at one hour | plain water; no surface life |
-| `longday` | red rings on the walking pipe at sunset | no mouth to be seen on them |
+| `setting` | the setter holds a lidling down while the pool sets round it | its shoes are under water; the skin is plain close up |
+| `swing` | moored rafts, each on its ring, all at one hour | a stranger could not tell its size, and called it a pattern |
+| `longday` | red rings on the walking pipe at sunset | a stranger was not sure that they live |
 | `foamcoast` | a roomblower at its row of globes | the lace behind is lost in mist |
 | `sawtooth` | the herd standing by height before the wedge woods | they are slabs with feet; the backs should be brighter silver |
 | `unfrozen` | the fan of ice opens from the seedbearer's nose | the water is flat blue |
