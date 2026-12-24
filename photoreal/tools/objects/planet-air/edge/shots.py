@@ -53,7 +53,7 @@ S = {
  # --- after an eruption
  'ash-globe': ('ash', 'x=4000000 y=-2600000 alt=15000000 pitch=-90 fov=64 sun=35 saz=90 sky=11000:2200 aa=4 shafts=0', dict(expo=1.5)),
  'ash-edge': ('ash', f'x=2600000 y=-3000000 {LEO} edge=-4 az=75 fov=40 sun=14 saz=60 sky=3400:2800:4200:-2800', dict(expo=1.7)),
- 'ash-edge-close': ('ash', f'x=2600000 y=-3000000 {LEO} edge=0.6 az=75 fov=9 sun=-15 saz=75 sky=3400:2800:4200:-2800', dict(expo=1.1)),
+ 'ash-edge-close': ('ash', f'x=2600000 y=-3000000 {LEO} edge=0.6 az=75 fov=9 sun=-15 saz=75 sky=3400:2800:4200:-2800', dict(expo=.22)),
  'ash-10km': ('ash', 'x=17000 y=-56000 alt=10000 az=275 pitch=-2 fov=60 sun=2 saz=280 sky=900:1100,220:1400:0:10 shade=90:640:0:-20,260:512,900:400 finest=3 pano=1 ax=8000 ay=-40000', dict(meter=1.)),
  'ash-ground': ('ash', f'x=8800 y=-24600 alt=120 abs=1 az=290 pitch=9 fov=62 sun=-3.5 saz=280 {COAST}', dict(meter=1.)),
 }

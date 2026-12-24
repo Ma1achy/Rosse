@@ -205,7 +205,7 @@ Means after GOCART and AeroCom shares (ABSTRACT); lifetimes PRIOR; source rules 
 
 Depth over the planet: .045, .095 and .30 at 5, 50 and 95 %; 3 in the heart of a plume.
 
-**A second, finer map.** With texels of 156 km plumes looked like smudges (round 1). A 2-D map of 1024 x 512, made by the same back-tracing at three levels with the clouds' wind threads for what is smaller, says how much more or less of each kind stands there. One more read; plumes gain streaks and sharp fronts.
+**A second, finer map.** With texels of 156 km plumes looked like smudges (round 2). A 2-D map of 1024 x 512, made by the same back-tracing at three levels with the clouds' wind threads for what is smaller, says how much more or less of each kind stands there. One more read; plumes gain streaks and sharp fronts.
 
 **Shade.** A second volume holds the depth of each kind toward the star, made again when the star has moved half a degree. So hazy air shades itself and the ground, also through the day-night line.
 
@@ -215,7 +215,7 @@ Depth over the planet: .045, .095 and .30 at 5, 50 and 95 %; 3 in the heart of a
 
 | World | From | Theory? |
 |---|---|---|
-| Mars | the same back-tracing in simulated Martian wind; dust to 30-60 km by latitude; a storm lifted where the shot puts it, depth up to 8, carried two days, its front steep and broken into rising plumes; detached dust at 52 km; ice belts | storm's place OURS |
+| Mars | the same back-tracing in simulated Martian wind; dust to 30-60 km by latitude; a storm lifted where the shot puts it, depth 8 over its middle and 13 at its heart, carried two days, its front steep and broken into rising plumes; detached dust at 52 km; ice belts | storm's place OURS |
 | Titan | even haze to 80 km, scale height 64 km; gap near 460 km; detached layer near 510 km, sinking toward the poles; northern hood. Haze depth 4.5 (Huygens, ABSTRACT) and darker grains than the old record, to match the disc's measured albedo (PRIOR). This settles section 10's point 3 | wave pattern OURS |
 | Venus | deck topped at 70 km, 64 at the poles, scale height 4.2 to 3 km; fine haze above, thicker at the poles; thin sheets at 84 and 90 km; the dark substance in a sideways Y | placing OURS |
 | Hot hydrogen giant | silicate cloud where the jet leaves it cold; fine haze on top; its heat shines through the gaps | THEORETICAL |
@@ -230,13 +230,13 @@ Depth over the planet: .045, .095 and .30 at 5, 50 and 95 %; 3 in the heart of a
 
 | Height, km | 473 nm | 561 nm | 693 nm |
 |---|---|---|---|
-| 3 | +2 % (.7) | +3 % (.4) | +1 % (.3) |
+| 3 | +3 % (.3) | +3 % (.3) | +1 % (.3) |
 | 14 | +3 % (.3) | +3 % (.4) | +3 % (.5) |
-| 30 | +4 % (1) | +4 % (.9) | +5 % (1.6) |
-| 45 | +1 % (3) | -3 % (4) | -1 % (5) |
-| 60 | -10 % (8) | -10 % (9) | -5 % (11) |
+| 30 | +4 % (.8) | +4 % (.7) | +5 % (1.1) |
+| 45 | +2 % (1.9) | +2 % (2.4) | 0 % (3.7) |
+| 60 | -3 % (3.8) | -3 % (5.4) | +1 % (8) |
 
-A steady 3 % too bright, from blending the four solved cases; no worse anywhere.
+A steady 3 to 5 % too bright below 40 km, probably from blending the four solved cases.
 
 **Shape**, against what the limb instruments report (ABSTRACT; no published table could be opened): nearly level below the knee, then a clean exponential. Ours: blue has fallen to half at 21 km, red at 12-13 km; from 40 to 80 km the light falls by e every 7.25 km; a dip near 600 nm from ozone; at 60 km 1/400 of the brightness at 5 km. There is no end: at 100 km a millionth of a white card is left.
 
@@ -317,11 +317,10 @@ Sheets in `rounds/` on the images branch.
 | Round | Worst faults seen | Done |
 |---|---|---|
 | 0, inherited | neon ring, ball, pink land | - |
-| tests | sunlit cloud pink; edge never fading above 65 km; Titan pale green | star's own white; series for thin air; darker Titan haze |
-| 1 | plumes as smooth smudges; far views lit from the wrong side; land mauve; globes cropped and dark; hot giant's star not over its hot side; hill in front of the camera | fine plume map; star counted at the camera; blue of soils capped; framing |
-| 2 | Mars's storm of depth 36 with black sky inside it; storm plumes hatched at the edge; Venus olive and cut off at 100 km; sunrise drowned in glare; prints flat | storm thinned, light field no longer extrapolated; noise matched to the step; Venus's absorber and top; exposure for the sun; stronger curve |
-| 3 | ash as a round smudge; land too orange; pink belt missing, because a thin ice veil lay nearly everywhere and low sunlight crosses hundreds of km of it; no shafts; sea hatched | narrower eruption, drawn out by the wind; soil cap eased; veil only in truly damp air; valley view toward the sun; looser waves |
-| 4, final | see section 19 | - |
+| 1, small tests | sunlit cloud pink; edge never fading above 65 km; Titan pale green | star's own white; series for thin air; darker Titan haze |
+| 2 | plumes as smooth smudges; far views lit from the wrong side; land mauve; globes cropped and dark; hot giant's star not over its hot side; hill in front of the camera | fine plume map; star counted at the camera; blue of soils capped; framing |
+| 3 | Mars's storm of depth 36 with black sky inside it; storm plumes hatched at the edge; Venus olive and cut off at 100 km; sunrise drowned in glare; prints flat | storm thinned, light field no longer extrapolated; noise matched to the step; Venus's absorber and top; exposure for the sun; stronger curve |
+| 4 | ash as a round smudge; land too orange; pink belt missing, because a thin ice veil lay nearly everywhere and low sunlight crosses hundreds of km of it; no shafts; sea hatched | narrower eruption, drawn out by the wind; soil cap eased; veil only in truly damp air; valley view toward the sun; looser waves |
 
 It got worse twice: cutting soil blue to 0.56 of green turned land orange (now 0.64), and marching each cloudy pixel once left clouds speckled (now three or four times).
 
@@ -352,13 +351,14 @@ In order of how soon a careful eye finds it:
 2. **Clouds from 400 km**: closed cells look like cracked mud, and small heaps have rings round them. They are used as they are.
 3. **Titan is mustard rather than orange from inside**, and from 10 km neither Titan nor Venus shows ground: right for Venus in visible light, doubtful for Titan, where Huygens saw it.
 4. **Haze sheets by day are fainter than in many photographs.** The profiles agree with physics, but no measured profile could be laid over ours; pictures are often processed.
-5. The hot giant and Venus are smooth: they have no simulated weather, only written patterns, stored at 100 to 600 km a texel.
+5. The hot giant and Venus are smooth: they have no simulated weather, only written patterns, stored at 150 to 650 km a texel.
 6. Mars's storm: plumes are one family of noise with one look; no dust streets, no lightning, no arcs at the front.
-7. Fog and dust have a little grain at their edges at full size.
-8. Far shadows of mountains and clouds end at the edge of their maps: a faint line on the sea in `earth-10km-dusk`.
-9. Later light does not cross from bright cloud into clean air beside it, and thick haze is solved to depth 4 on Mars; deeper dust uses that case.
-10. The airglow's strength and waves are PRIOR and OURS.
-11. No photograph could be set beside any picture. Every "looks right" rests on published numbers, captions and memory.
+7. The clear sky round a low sun leans teal (`earth-low-sun`). Section 2 found the same green in the full spectrum of clean air; more haze would hide it.
+8. Fog and dust have a little grain at their edges at full size.
+9. Far shadows of mountains and clouds end at the edge of their maps: a faint line on the sea in `earth-10km-dusk`.
+10. Later light does not cross from bright cloud into clean air beside it, and thick haze is solved to depth 4 on Mars; deeper dust uses that case.
+11. The airglow's strength and waves are PRIOR and OURS.
+12. No photograph could be set beside any picture. Every "looks right" rests on published numbers, captions and memory.
 
 **The next pass should**: lay the profile over OSIRIS or SCIAMACHY radiances; put real photographs beside `earth-edge-close`, `earth-edge-dusk` and `mars-edge`; move the tables to WGSL and time them; test them in motion; feed Titan and Venus from a simulated wind.
 
