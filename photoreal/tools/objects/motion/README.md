@@ -36,6 +36,6 @@ let (p, axes) = f.back(s);                                          // place and
 - **Units** are metres, kilograms, seconds and radians. x forward, y left, z up.
 - **Steps** are 1/120 s for bodies and 1/30 s for groups, whatever the frame rate. A frame reads between two steps by a cubic, so 24, 60 and 144 frames a second give the same body at the same time (tested).
 - **Motion vectors:** ask for the frame at both times and carry the vertex with both. Planted feet give exactly zero.
-- **To start in the middle:** `enter(mark)` puts the feet where the clock says they fell; the rest settles in two strides, to under half a millimetre.
+- **To start in the middle:** `enter(mark)` puts the feet where the clock says they fell; the rest settles in two strides, the trunk to under half a millimetre, the feet to under a centimetre.
 - **To drive your own skeleton**, see `film/src/pairs.rs`: `Deer::pose` hands a frame to the bones of `animals`, `takeoff` to the birds' pose, `Beast::pose` to `life-core` bodies.
 - **Wind:** `planet-wind` stays the source of the mean and the gust strength. This module makes the waves near the eye from them.
