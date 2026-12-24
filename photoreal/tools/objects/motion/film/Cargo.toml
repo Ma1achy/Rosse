@@ -7,7 +7,7 @@ others = ["rosse-animals", "rosse-birds", "planet-water"]
 [dependencies]
 rosse-motion = { path = ".." }
 rosse-animals = { path = "others/animals", optional = true }
-rosse-birds = { path = "others/birds", optional = true }
+rosse-birds = { path = "others/b/birds", optional = true }
 planet-water = { path = "others/planet-water", optional = true }
 [profile.release]
 opt-level = 3

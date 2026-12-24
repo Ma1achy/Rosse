@@ -13,11 +13,11 @@ pub fn limb_hz(trunk: f64, d: f64, h: f64, r: f64, l: f64) -> f64 { (trunk * (2.
 impl Tree {
     /// Reads the springs off the wood: the trunk is one, and each limb is one with a beat of its own.
     pub fn new(rods: Vec<Rod>, leafy: f64) -> Tree {
-        let h = rods.iter().map(|r| r.b.2).fold(0.0, f64::max); let d = rods.iter().map(|r| r.r).fold(0.0, f64::max) * 2.0; let hz = sway_hz(d, h); let n = rods.len(); let mut of = vec![(0usize, 0.0); n]; let mut modes = vec![Mode { hz, damp: 0.08, soft: 0.0016 * leafy, at: O, len: h, first: 0 }];
+        let h = rods.iter().map(|r| r.b.2).fold(0.0, f64::max); let d = rods.iter().map(|r| r.r).fold(0.0, f64::max) * 2.0; let hz = sway_hz(d, h) / (1.0 + 0.8 * leafy); /* leaves weigh on the wood */ let n = rods.len(); let mut of = vec![(0usize, 0.0); n]; let mut modes = vec![Mode { hz, damp: 0.08, soft: 0.0028 * leafy, at: O, len: h, first: 0 }];
         // longest way out along each rod, to know how long the limb is
         let mut out = vec![0.0f64; n]; for i in (0..n).rev() { let l = (rods[i].b - rods[i].a).len(); out[i] += l; let u = rods[i].up; if u != usize::MAX { let o = out[i]; if out[u] < o { out[u] = o; } } }
         for i in 0..n { let q = rods[i]; let l = (q.b - q.a).len(); let same = q.up != usize::MAX && rods[q.up].order == q.order; let m = if q.order == 0 { 0 } else if same { of[q.up].0 } else { let len = out[i].max(0.1); let f = limb_hz(hz, d, h, q.r, len); // small limbs are damped by the air on their leaves, and pass their swing on (Spatz 2007, Theckes 2011: a tenth or more)
-                modes.push(Mode { hz: f, damp: (0.10 + 0.05 * q.order as f64).min(0.24), soft: 0.0011 * leafy * (len / 1.5).powf(0.3).min(1.5), at: q.a, len, first: i }); modes.len() - 1 }; let share = l / modes[m].len; of[i] = (m, share); }
+                modes.push(Mode { hz: f, damp: (0.10 + 0.05 * q.order as f64).min(0.24), soft: 0.0030 * leafy * (len / 1.5).powf(0.3).min(1.5), at: q.a, len, first: i }); modes.len() - 1 }; let share = l / modes[m].len; of[i] = (m, share); }
         Tree { rods, modes, of, hz, leafy }
     }
     /// Joints now: for each rod its lower and upper end and the turn that carries what grows on it.
@@ -25,7 +25,7 @@ impl Tree {
         // trunk: bend now, as a turn about the axis square to the push
         let mean = Wind::push(w.mean); let bent: Vec<V> = self.modes.iter().map(|m| { let f = w.felt(place + m.at.flat(), t, m.hz, m.damp); let p = Wind::push(f); let p = if m.first == 0 { p } else { p - mean * 0.35 }; V(-p.1, p.0, 0.0) * m.soft }).collect(); let mut o: Vec<(V, V, R)> = Vec::with_capacity(self.rods.len());
         for (i, q) in self.rods.iter().enumerate() { let (a, r0) = if q.up == usize::MAX { (q.a, R::ONE) } else { let u = &o[q.up]; (u.1 + u.2.of(q.a - self.rods[q.up].b), u.2) }; let (m, s) = self.of[i]; let b = bent[m]; let mut k = b * s; if q.order > 0 { // a limb nods as well as swings: its weight makes the up and down part a little slower
-                let g = &self.modes[m]; let d = (q.b - q.a).unit(); let nod = w.felt(place + g.at, t + 3.7, g.hz * 0.83, g.damp); k += d.cross(Z) * ((nod - w.mean).dot(d) * 0.012 * self.leafy * s); } let l = k.len(); let r = if l > 1e-9 { R::about(k * (1.0 / l), l.min(0.6)).then(r0) } else { r0 }; o.push((a, a + r.of(q.b - q.a), r)); }
+                let g = &self.modes[m]; let d = (q.b - q.a).unit(); let nod = w.felt(place + g.at, t + 3.7, g.hz * 0.83, g.damp); k += d.cross(Z) * ((nod - w.mean).dot(d) * 0.030 * self.leafy * s); } let l = k.len(); let r = if l > 1e-9 { R::about(k * (1.0 / l), l.min(0.6)).then(r0) } else { r0 }; o.push((a, a + r.of(q.b - q.a), r)); }
         o
     }
 }
