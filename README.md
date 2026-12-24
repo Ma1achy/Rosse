@@ -13,7 +13,7 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `rounds/07-real-buildings.png` | houses, church and cottages by the builder of cloud/buildings on our plots. Wrong: the church is still on the lane, stream banks bare |
 | `rounds/08-lane-viaduct.png` | lane into a village, reedy stream, fishing village, tower city, viaduct, the country of 1900 from the air. Wrong: hedges of 1900 hardly show, ground between houses is grey dust, city dull under haze |
 | **`plans-five-dates.png`** | one region at five dates, whole (23 km) and round its chief town (3 km). Field bounds of 1700 are the streets of 1900 |
-| `rail.png` | railway of 1862 on its viaduct above the bay, seen from 40 m up. The viaduct is over a kilometre long: the level is set by grade alone and does not yet weigh cost |
+| `rail.png` | railway of 1862 on a viaduct beside the bay, from 40 m up. No train; the field is a little plain close by |
 | `dry.png` | town of a dry land in 1600 inside its wall, date and olive gardens watered from the river |
 | `light.png` | lighthouse of 1760 on the shore that sees the whole channel, in 1900 |
 | `orbit.png` | the whole region in 2020 from 400 km up with a long lens: harbour city, container port, fields, river. A faint edge shows where the grown region ends |
@@ -26,3 +26,4 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | **`air1300.png`** | open fields of 1300 round their village, from 330 m up: strips bent by the ox team, fallow, first hedged closes, orchard, woods |
 | `stream.png` | the stream below a village of 1300, reeds and sedge; the houses are half hidden |
 | `fish.png` | fishing village of 1900 behind its breakwater, light at its end |
+| `canal.png` | flight of locks of 1790 beside the river, in 1900. Gates are flat boards on this side and the towpath is bare |
