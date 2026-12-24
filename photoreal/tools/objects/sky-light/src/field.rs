@@ -68,7 +68,7 @@ impl Cloud {
         fill(&mut d, nx * nx, |k, row| for j in 0..nx { for i in 0..nx { if let Some((s, y, _)) = v.read(place(i, j, k)) { row[j * nx + i] = [s, y] } } }); for j in 0..nx { for i in 0..nx { if let Some((_, _, b)) = v.read(place(i, j, 1)) { foot[j * nx + i] = b } } }
         let m = [nx.div_ceil(BK), nx.div_ceil(BK), nz.div_ceil(BK)]; let mut cap = vec![0f32; m[0] * m[1] * m[2]]; let cf = cell as f32; let room = 0.75 * cf + 0.05;
         { let (d, foot) = (&d, &foot); fill(&mut cap, 1, |o, r| { let (bi, bj, bk_) = (o % m[0], o / m[0] % m[1], o / m[0] / m[1]); let (mut s, mut dry, mut base) = (-9f32, 9f32, 9f32); let lo = |b: usize| (b * BK).saturating_sub(2); let hi = |b: usize, n: usize| ((b + 1) * BK + 2).min(n); for k in lo(bk_)..hi(bk_, nz) { for j in lo(bj)..hi(bj, nx) { for i in lo(bi)..hi(bi, nx) { let q = d[(k * nx + j) * nx + i]; s = s.max(q[0]); if q[0] > -room - 0.02 { dry = dry.min(q[1]) } base = base.min(foot[j * nx + i]) } } }
-            r[0] = if s < -room { 0.0 } else { let hz = hi(bk_, nz) as f32 * cf - base; (water(hz) * (0.45 + 0.55 * smooth(0.0, 0.25, s + 2.8 * cf)) * (1.0 - 0.65 * dry.clamp(0.0, 1.0))).min(80.0) * 1.0001 } }); }
+            r[0] = if s < -room { 0.0 } else { let hz = hi(bk_, nz) as f32 * cf - base; { let ice = smooth(8.0, 11.0, hi(bk_, nz) as f32 * cf); (water(hz) * (0.70 + 0.30 * smooth(0.0, 0.25, s + 3.6 * cf)) * left(dry.clamp(0.0, 1.0), ice)).min(140.0) * 1.0001 } } }); }
         Cloud { c, e, n, r, cell: cf, half: half as f32, nx, nz, d, foot, cap, m, flow: [0.0; 3], at: [0.0; 2] }
     }
     /// The law of `grow::Vox::ext` in this frame (tested equal). q: arcs east and north, height.
@@ -76,11 +76,11 @@ impl Cloud {
         let c = self.cell; let (x, y) = (q[0] - self.at[0], q[1] - self.at[1]); let (u, v, w) = ((x + self.half) / c - 0.5, (y + self.half) / c - 0.5, q[2] / c); let n = self.nx; if !(u >= 0.0 && v >= 0.0 && w >= 0.0 && u < n as f32 - 1.01 && v < n as f32 - 1.01 && w < self.nz as f32 - 1.01) { return 0.0 }
         let (i, j, k) = (u as usize, v as usize, w as usize); let (a, b, t) = (u - i as f32, v - j as f32, w - k as f32); let o = (k * n + j) * n + i; let g = &self.d; let l = |o: usize, q: usize| (g[o][q] * (1.0 - a) + g[o + 1][q] * a) * (1.0 - b) + (g[o + n][q] * (1.0 - a) + g[o + n + 1][q] * a) * b; let s = l(o, 0) * (1.0 - t) + l(o + n * n, 0) * t; let room = 0.75 * c + 0.05; if s < -room { return 0.0 }
         let dry = l(o, 1) * (1.0 - t) + l(o + n * n, 1) * t; let base = self.foot[j * n + i]; let z = q[2]; let hz = z - base; let ice = smooth(8.0, 11.0, z); let dry = dry.max(0.55 * ice);
-        if s > 0.30 + 2.8 * c && hz > 0.06 + 0.2 * c && dry < 0.6 { return (water(hz) * (1.0 - 0.65 * dry)).min(80.0) } // deep inside, the billows change nothing
-        let blk = Block::get(); let calm = smooth(0.0, 0.25, hz); let h = self.r + z as f64; let (ex_, ny) = (x as f64, y as f64); let p = [0, 1, 2].map(|a| self.c[a] * h + self.e[a] * ex_ + self.n[a] * ny - self.flow[a]); let mut l = 2.6 * c; let (mut t, mut lost, mut fray) = (0f32, 0f32, 0f32); let foot = foot.max(1e-4);
-        for o in 0..6 { let k = ((l / foot - 2.0) / 2.4).clamp(0.0, 1.0); let a = 0.30 * l; if k > 0.0 { let g = 1.0 / l as f64; let b = blk.read([(0.8 * p[0] + 0.6 * p[1]) * g + 5.1 * o as f64, (0.8 * p[1] - 0.6 * p[0]) * g, p[2] * g - 3.3 * o as f64]); t += k * a * (b[0] - 0.02) * 2.0; fray += k * a * b[1 + o % 3] } else { lost += a * a } l /= 2.05; if l < 0.006 { break } }
-        let g = s + t * (0.35 + 0.65 * calm) * (1.0 - 0.5 * dry) + 1.5 * dry * fray - 0.35 * dry * c; let soft = (0.008 + 0.35 * foot + 0.5 * lost.sqrt() + 0.8 * dry * c.max(0.05)).min(0.6); let e = smooth(-0.7 * soft, soft, g) * smooth(-0.01, 0.05, hz + 0.06 * (t / c.max(0.02)).clamp(-1.0, 1.0)); if e <= 0.0 { return 0.0 }
-        e * (water(hz) * (0.45 + 0.55 * smooth(0.0, 0.25, g)) * (1.0 - 0.65 * dry)).min(80.0)
+        if s > 0.30 + 3.6 * c && hz > 0.06 + 0.2 * c && dry < 0.6 { return (water(hz) * left(dry, ice)).min(140.0) } // deep inside, the billows change nothing
+        let blk = Block::get(); let calm = smooth(0.0, 0.25, hz); let h = self.r + z as f64; let (ex_, ny) = (x as f64, y as f64); let p = [0, 1, 2].map(|a| self.c[a] * h + self.e[a] * ex_ + self.n[a] * ny - self.flow[a]); let mut l = 3.4 * c; let (mut t, mut lost, mut fray) = (0f32, 0f32, 0f32); let foot = foot.max(1e-4);
+        for o in 0..7 { let k = ((l / foot - 2.0) / 2.4).clamp(0.0, 1.0); let a = 0.36 * l; if k > 0.0 { let g = 1.0 / l as f64; let b = blk.read([(0.8 * p[0] + 0.6 * p[1]) * g + 5.1 * o as f64, (0.8 * p[1] - 0.6 * p[0]) * g, p[2] * g - 3.3 * o as f64]); t += k * a * (b[0] - 0.02) * 3.0; fray += k * a * b[1 + o % 3] } else { lost += a * a } l /= 2.05; if l < 0.006 { break } }
+        let g = s + t * (0.60 + 0.40 * calm) * (1.0 - 0.5 * dry) + 2.6 * dry * fray - 1.5 * dry * dry * c.max(0.05); let soft = (0.008 + 0.35 * foot + 0.5 * lost.sqrt() + 0.4 * dry * c.max(0.05)).min(0.6); let e = smooth(-0.7 * soft, soft, g) * smooth(-0.01, 0.05, hz + 0.06 * (t / c.max(0.02)).clamp(-1.0, 1.0)); if e <= 0.0 { return 0.0 }
+        (e * water(hz) * (0.70 + 0.30 * smooth(0.0, 0.25, g)) * left(dry, ice)).min(140.0)
     }
     /// Whether the box of side h with low corner q can hold cloud.
     pub fn may(&self, q: V, h: f32) -> bool { let s = BK as f32 * self.cell; let lo = [-self.half + self.at[0], -self.half + self.at[1], 0.0]; let mut a = [0usize; 3]; let mut b = [0usize; 3]; for x in 0..3 { let (u, v) = ((q[x] - lo[x]) / s, (q[x] + h - lo[x]) / s); if v < 0.0 || u >= self.m[x] as f32 { return false } a[x] = u.max(0.0) as usize; b[x] = (v as usize).min(self.m[x] - 1) } for k in a[2]..=b[2] { for j in a[1]..=b[1] { for i in a[0]..=b[0] { if self.cap[(k * self.m[1] + j) * self.m[0] + i] > 0.0 { return true } } } } false }
@@ -88,7 +88,9 @@ impl Cloud {
     #[inline] pub fn way(&self, q: V) -> f32 { let c = self.cell; let (u, v, w) = ((q[0] - self.at[0] + self.half) / c - 0.5, (q[1] - self.at[1] + self.half) / c - 0.5, q[2] / c); let n = self.nx; if !(u >= 0.0 && v >= 0.0 && w >= 0.0 && u < n as f32 - 1.01 && v < n as f32 - 1.01 && w < self.nz as f32 - 1.01) { return 1e3 } let o = ((w + 0.5) as usize * n + (v + 0.5) as usize) * n + (u + 0.5) as usize; (-self.d[o][0] - 1.7 * c - 0.05).max(0.0) }
     #[inline] fn bound(&self, q: V, d: V) -> (f32, f32) { let s = BK as f32 * self.cell; let (b, t) = walk([q[0] - self.at[0], q[1] - self.at[1], q[2]], d, [-self.half, -self.half, 0.0], [s; 3], self.m); (b.map_or(0.0, |b| self.cap[b]), t) }
 }
-#[inline(always)] fn water(hz: f32) -> f32 { 10.0 + 62.0 * smooth(0.0, 2.2, hz).powf(0.67) }
+#[inline(always)] fn water(hz: f32) -> f32 { 22.0 + 112.0 * smooth(0.0, 1.5, hz).powf(0.55) }
+/// What drying from the side leaves (`grow::Vox::ext`).
+#[inline(always)] fn left(dry: f32, ice: f32) -> f32 { (1.0 - smooth(0.42, 0.72, dry) * (1.0 - ice)) * (1.0 - 0.96 * smooth(0.0, 0.85, dry) * (1.0 - ice)) }
 /// Where on the planet the local frame stands (only the billow pattern depends on it).
 pub const HOME: [f64; 3] = [0.6, 0.48, 0.64];
 

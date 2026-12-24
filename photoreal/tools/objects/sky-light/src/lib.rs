@@ -15,6 +15,7 @@
 #[path = "../../planet-clouds/src/state.rs"] pub mod state;
 #[path = "../../planet-clouds/src/kinds.rs"] pub mod kinds;
 #[path = "../../planet-clouds/src/shapes.rs"] pub mod shapes;
+#[path = "../../planet-clouds/src/ground.rs"] pub mod ground;
 pub mod base; pub mod ice; pub mod phase; pub mod field; pub mod truth; pub mod grid; pub mod diffuse; pub mod look; pub mod scenes;
 #[cfg(test)] pub mod tests;
 /// Raw floats; planet-clouds' relief keeps its work with it.

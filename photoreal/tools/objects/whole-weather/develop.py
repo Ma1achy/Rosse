@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import numpy as np, camera as C
 def meter(L, star='earth'):
     Y = np.maximum(C.rgb(L) @ C.D.Y / (C.rgb(C.light(star)) @ C.D.Y / np.pi), 1e-12)
-    mid = np.exp(np.log(Y).mean()); hot = np.percentile(Y, 92); return min(.30 / mid, .95 / hot)
+    mid = np.exp(np.log(Y).mean()); hot = np.percentile(Y, 95); return min(.30 / mid, .95 / hot)
 def picture(p, bias=0., expo=None, fov=60., star='earth', **k):
     L, T = C.load(p); e = expo or meter(L, star) * 2. ** bias; return C.picture(L, star=star, expo=e, fov=fov, trans=T, **k), e
 if __name__ == '__main__':
