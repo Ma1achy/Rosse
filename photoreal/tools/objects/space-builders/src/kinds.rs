@@ -1,7 +1,7 @@
 //! One maker for all kinds: a kind is a list of named parts with values (records/kinds.json). Parts read nothing but their own values, so any may be lent, moved or mixed. Axis = y.
 use crate::{globe::*, land::*, math::*, mats::*, mesh::*, parts::*, record::*, scenes::{cam, g, sun, O}, trace::*};
 fn vec3(j: &J, k: &str, or: V) -> V { match j.get(k) { Some(J::L(_)) => v(j.n(&format!("{k}.0"), 0.), j.n(&format!("{k}.1"), 0.), j.n(&format!("{k}.2"), 0.)), _ => or } }
-pub fn stuff(n: &str) -> K { match n { "SILK" => K::SILK, "WHITE" => K::WHITE, "CLOTH" => K::CLOTH, "STEEL" => K::STEEL, "MIRROR" => K::MIRROR, "ALU" => K::ALU, "COPPER" => K::COPPER, "GLASS" => K::GLASS, "FOIL" => K::FOIL, "SLAG" => K::SLAG, "REDROCK" => K::REDROCK, "SHELL" => K::SHELL, _ => K::HULL } }
+pub fn stuff(n: &str) -> K { match n { "SILK" => K::SILK, "WHITE" => K::WHITE, "CLOTH" => K::CLOTH, "STEEL" => K::STEEL, "MIRROR" => K::MIRROR, "ALU" => K::ALU, "COPPER" => K::COPPER, "GLASS" => K::GLASS, "FOIL" => K::FOIL, "PANE" => K::PANE, "SLAG" => K::SLAG, "REDROCK" => K::REDROCK, "SHELL" => K::SHELL, _ => K::HULL } }
 pub fn all() -> J { J::read(&std::fs::read_to_string(format!("{}/kinds.json", Rec::dir())).unwrap()).unwrap() }
 pub fn names(j: &J) -> Vec<String> { match j.get("kinds") { Some(J::O(m)) => m.keys().cloned().collect(), _ => vec![] } }
 fn list(j: &J, k: &str) -> Vec<J> { match j.get(k) { Some(J::L(l)) => l.clone(), _ => vec![] } }

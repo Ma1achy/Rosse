@@ -35,19 +35,51 @@ Everything here stands under `people` and `imaginedPeople`, off by default. The 
 
 `cargo run --release -- holds` prints both tables from `src/holds.rs`. Hull is what bears ground and air at the working stress. "known" can be bought today, "near" exists small, "none" nobody has.
 
-HOLDSTABLE
+| Thing | Radius, m | Turns a minute | Pull, g | Stuff | Hull, m | Largest radius for the stuff | Steady (>1) | Head lighter | Runner 5 m/s with, against | Sideways at 5 m/s | Shield, t/m2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| hexagon | 2.3000e1 | 2.52 | 0.16 | aluminium alloy (known) | 0.011 | 3.5e4 m | 1.99 | 7.4 % | 3.33, 0.03 | 165 % | 0.1 |
+| first wheel | 3.8000e1 | 2.81 | 0.34 | aluminium alloy (known) | 0.018 | 1.7e4 m | 1.99 | 4.5 % | 2.09, 0.31 | 89 % | 0.1 |
+| long way | 1.0400e2 | 2.41 | 0.67 | aluminium alloy (known) | 0.045 | 8.4e3 m | 1.99 | 1.6 % | 1.42, 0.65 | 38 % | 0.7 |
+| pair on a line | 1.8600e2 | 1.35 | 0.38 | carbon cable in resin (known) | 0.016 | 2.0e5 m | 1.99 | 0.9 % | 1.42, 0.66 | 38 % | 0.2 |
+| short drum | 2.5000e2 | 1.89 | 1.00 | good steel (known) | 0.089 | 7.8e3 m | 1.20 | 0.7 % | 1.21, 0.81 | 20 % | 10.0 |
+| folding baton | 4.9000e2 | 1.35 | 1.00 | carbon cable in resin (known) | 0.030 | 7.7e4 m | 2.00 | 0.3 % | 1.15, 0.86 | 14 % | 0.2 |
+| globe (as a drum) | 2.3000e2 | 1.97 | 1.00 | good steel (known) | 0.031 | 7.8e3 m | 1.38 | 0.7 % | 1.22, 0.80 | 21 % | 4.5 |
+| wheel valley | 8.6200e2 | 1.00 | 0.97 | aluminium alloy (known) | 0.419 | 5.8e3 m | 1.99 | 0.2 % | 1.11, 0.89 | 11 % | 4.5 |
+| rubble bag | 9.0000e2 | 0.51 | 0.27 | carbon cable in resin (known) | 0.133 | 2.9e5 m | 1.24 | 0.2 % | 1.22, 0.80 | 21 % | 45.0 |
+| paired valleys | 1.6000e3 | 0.68 | 0.82 | good steel (known) | 0.291 | 9.6e3 m | 0.24, paired | 0.1 % | 1.09, 0.91 | 9 % | 5.0 |
+| nanotube drum | 4.6000e5 | 0.04 | 1.00 | carbon tube bundle, long (none) | 4.997 | 1.7e6 m | 0.09, paired | 0.0 % | 1.00, 1.00 | 0 % | 10.0 |
+| open ring | 1.0000e6 | 0.03 | 1.00 | carbon tube bundle, long (none) | 19.248 | 1.7e6 m | 1.94 | 0.0 % | 1.00, 1.00 | 0 % | 100.0 |
+| great ring | 5.0000e6 | 0.01 | 1.00 | invented hoopstuff (none) | 45.962 | 6.4e6 m | 2.00 | 0.0 % | 1.00, 1.00 | 0 % | 100.0 |
 
 - **Steady** is the moment about the axis over that about a diameter. Under 1, a body that loses any energy tips end over end. A drum shorter than 1.3 radii passes (S10); the net world was first drawn 1 500 m long, came out at 1.00 and was cut to 1 100 m.
 - **A long ring made of known stuff** ends near 8 km radius for steel at 1 g, near 80 km for carbon cable, loaded with nothing but itself.
 - **Heat.** All power and all sunlight let in must leave. Areas are in `cargo run --release -- budget`, and the makers read them from there.
 
-BUDGETTABLE
+| Record | Power, W (K) | Collector, m2 | Radiator, m2 at K | Spin | Stress, MPa | Margin | Mass, t | Brought a year, t |
+|---|---|---|---|---|---|---|---|---|
+| bag-roost | 6.140e8 (0.28) | 6.169e5 | 7.622e5 at 300 | 116.9 s | 2400.0 | 1.00 | 5.106e8 | 1.200e3 |
+| cloud-raft | 2.800e7 (0.14) | 1.065e5 | 7.055e4 at 320 | none | 125.0 | 7.20 | 1.548e4 | 3.600e2 |
+| long-way | 1.120e6 (0.00) | 4.972e3 | 1.390e3 at 300 | 24.5 s | 250.0 | 1.00 | 5.885e4 | 8.400e1 |
+| pair-valleys | 4.020e10 (0.46) | 1.240e7 | 4.512e7 at 310 | 88.9 s | 1200.0 | 1.00 | 6.773e8 | 2.400e4 |
+| vault-town | 2.350e7 (0.14) | 1.424e5 | 2.591e4 at 320 | none | 70.3 | 2.13 | 5.465e3 | 2.800e2 |
+| wheel-valley | 2.600e8 (0.24) | 1.113e5 | 3.355e5 at 300 | 58.7 s | 200.0 | 1.00 | 1.059e7 | 1.200e3 |
+
+How the makers meet it: the wheel's fins and cells are within 30 % of their areas (tested). The ship and the net world read theirs. In the paired valleys the undersides of the valleys, 90 km2 for both drums, are the radiator: at 310 K they shed just what comes in. The raft's cap of cells covers its need and its heat goes into the wind. The cave town's cells (14 ha) are **not drawn** at size: a dozen stand for them. The raft can lift about 96 000 t with .36 kg a cubic metre; its bag, town and stores come to a sixth of that before soil and water.
 
 ## 3. How things move there
 
 The laws are tested in `src/holds.rs` and worked out a second time in `motion_sheet.py` (picture `motion-sheet.png`).
 
-MOVESTABLE
+| Place | Ball up at 10 m/s comes down | Ball thrown 15 m/s, 45 degrees: with the spin, against | Rain from half way up drifts | Rain leans at the floor | Warmth lost to the axis | Cloud from (5 K spread) |
+|---|---|---|---|---|---|---|
+| long way | +6.8 m along the spin | 20.7 m, 40.5 m | -32 m in 14 s | 22 degrees | 0.3 K | never |
+| pair on a line | +11.9 m along the spin | 35.7 m, 70.6 m | -44 m in 31 s | 17 degrees | 0.3 K | never |
+| short drum | +2.6 m along the spin | 18.4 m, 30.3 m | -52 m in 25 s | 15 degrees | 1.2 K | never |
+| folding baton | +1.9 m along the spin | 19.9 m, 28.9 m | -74 m in 47 s | 11 degrees | 2.4 K | never |
+| globe (as a drum) | +2.7 m along the spin | 18.2 m, 30.4 m | -50 m in 23 s | 15 degrees | 1.1 K | never |
+| wheel valley | +1.5 m along the spin | 21.5 m, 28.8 m | -100 m in 81 s | 8 degrees | 4.1 K | never |
+| rubble bag | +10.1 m along the spin | 64.7 m, 109.2 m | -102 m in 162 s | 8 degrees | 1.2 K | never |
+| paired valleys | +1.4 m along the spin | 26.1 m, 33.1 m | -137 m in 162 s | 6 degrees | 6.4 K | 858 m |
 
 - **Weather.** Air that rises toward the axis cools by g(h - h2/2R)/cp. In the paired valleys that is 6.4 K at most, so cloud can form from about 860 m up when the dew point is 5 K down, from about 620 m at 4 K. In the wheel and the net world it cannot: only mist and sprinklers. So only the paired valleys have cloud in our pictures. No study of weather in a turning habitat was found (S66); wind is left out.
 - **Rain** falls behind the turn and leans 6 degrees at the ground in the valleys, 22 in the small ship.
@@ -78,13 +110,22 @@ MOVESTABLE
 | `long-way` | radius 60 to 250, tube 6 to 15, `done` 0 to 1, `left` 0 to 500 years | radius and turns a minute | rooms, tugs, yard cage |
 | each kind in `kinds.json` | every value of every part | none checked but by eye | every part |
 
-MIXTEXT
+Shown in `mixes.png`: the short drum with the globe's farm rings and the depot's shade; the same mix moved to a red star with a third of the light (cells three times as wide, farms lit by lamps at our colour); and the short drum as winged people would order it (grown shell, long soft ends, dishes to land on, frills for heat). Areas in a mix are set by hand in the record, not yet worked out from its budget.
 
 Still one-off: the plan of rooms in the ship, the keel of the raft, the end terraces of the net world.
 
 ## 5. The six places
 
-PLACETEXT
+| Place | Whole | At the dock | By day | At night, where someone lives |
+|---|---|---|---|---|
+| **Wheel valley**, 10 000 people | ring under a mirror; still shield of slag brick with one stretch open where work goes on; cranes and stores on the rim | hub from below, valley behind it through the glass | brook, two ways, steps of houses by age, green walls; the land climbs until the roof hides it | supper on a roof, the valley's lamps going up behind |
+| **Paired valleys**, 400 000 | three valleys, three windows, open mirrors, a pair that turns against it | still collar on the sunny hub, tugs | a village, two valleys overhead with rivers, hills climbing the round end, thin cloud | a festival: paper lamps, friends at the rail |
+| **Net world**, 60 000 winged people | rubble in a net, cabins outside on it, a dish on its own joints | spindle with lit windows, frills, pods | towers of dishes, lines between, fliers, land curling up | the lit towers from a ledge |
+| **Cloud raft**, 6 000 | clear bag over a sea of cloud, mills on a long line below | keel, gangways, airships | a bowl of terraces round a lake, sails on it | supper, the lights of the bowl, the net against the sky |
+| **Vault town**, 3 500 | pit with mirrors on its lip and a second mirror hung above | pad, lander, rover, crew | four shafts of sun, towers a low pull allows, lamps in the far reaches | one alone at the rail |
+| **The long way**, 120 | ring, tanks, a world going by | taxi at the still hub, two outside | a hall whose floor climbs, sun through the roof bars, long table | the same table by lamplight |
+
+Seen from one side one can tell age: roofs and shutters and thick walls in the old parts, flat garden roofs in the new; the shield's open stretch; added sheds. A part shut off is **not** shown as such, only the empty ship.
 
 ## 6. The making and the leaving
 
@@ -100,7 +141,39 @@ Hard sun; shade filled only by the world, the hull and what mirrors throw. True 
 
 ## 8. Cost as counts
 
-COSTTABLE
+`cargo run --release -- counts`: things and triangles in sight at 3024 x 1890, all and with levels: whole above 700 px, then about three pixels a triangle, a box of 12 below 14 px, a point below 1.5 px; large meshes cut in tiles by the same rule. Counts, not times.
+
+| View | Meshes held, triangles | Placed | In sight | Triangles in sight | With levels | Near, middle, boxes, points | Lamps |
+|---|---|---|---|---|---|---|---|
+| wheel-1-whole | 11.1 M | 29966 | 29783 | 114.4 M | 1.93 M | 8, 15219, 12773, 1783 | 20 |
+| wheel-2-dock | 11.1 M | 29966 | 11305 | 34.5 M | 1.36 M | 8, 5205, 6092, 0 | 20 |
+| wheel-3-day | 9.9 M | 18423 | 2950 | 17.7 M | 2.54 M | 15, 2599, 336, 0 | 0 |
+| wheel-4-night | 9.4 M | 18004 | 2224 | 12.2 M | 2.36 M | 12, 2073, 139, 0 | 1601 |
+| pair-1-whole | 11.5 M | 35411 | 35205 | 798.7 M | 1.52 M | 12, 5141, 30052, 0 | 0 |
+| pair-2-dock | 11.5 M | 35411 | 3609 | 72.8 M | 0.92 M | 9, 3080, 520, 0 | 0 |
+| pair-3-day | 11.2 M | 43456 | 12635 | 338.6 M | 4.11 M | 11, 10062, 2562, 0 | 0 |
+| pair-4-night | 10.9 M | 46160 | 13018 | 314.2 M | 4.01 M | 13, 8663, 4342, 0 | 96 |
+| bag-1-whole | 0.5 M | 20204 | 20204 | 153.3 M | 3.44 M | 4, 14205, 5995, 0 | 0 |
+| bag-2-dock | 0.5 M | 20204 | 8674 | 65.9 M | 3.88 M | 4, 8666, 4, 0 | 0 |
+| bag-3-day | 4.0 M | 15871 | 1469 | 26.6 M | 2.78 M | 8, 1432, 29, 0 | 0 |
+| bag-4-night | 4.0 M | 15872 | 1600 | 23.5 M | 2.76 M | 9, 1566, 25, 0 | 3859 |
+| raft-1-whole | 6.0 M | 2613 | 2613 | 58.5 M | 0.26 M | 1, 1414, 1198, 0 | 0 |
+| raft-2-dock | 6.0 M | 8145 | 735 | 17.4 M | 0.38 M | 1, 650, 84, 0 | 0 |
+| raft-3-day | 6.0 M | 6291 | 2152 | 42.7 M | 2.59 M | 10, 2043, 99, 0 | 0 |
+| raft-4-night | 6.0 M | 6342 | 2091 | 42.4 M | 2.24 M | 9, 1987, 95, 0 | 244 |
+| vault-1-whole | 1.9 M | 10615 | 2752 | 19.9 M | 0.59 M | 4, 1323, 640, 785 | 35 |
+| vault-2-dock | 1.9 M | 8737 | 1416 | 10.5 M | 0.39 M | 4, 228, 402, 782 | 35 |
+| vault-3-day | 3.4 M | 14694 | 5429 | 62.2 M | 1.42 M | 8, 3684, 1737, 0 | 35 |
+| vault-4-night | 3.3 M | 14312 | 4718 | 51.3 M | 1.97 M | 14, 3721, 983, 0 | 409 |
+| cycler-1-whole | 3.6 M | 51 | 51 | 4.1 M | 0.45 M | 3, 48, 0, 0 | 0 |
+| cycler-2-dock | 3.6 M | 51 | 18 | 1.4 M | 0.22 M | 3, 15, 0, 0 | 0 |
+| cycler-3-day | 3.3 M | 50 | 11 | 0.7 M | 0.29 M | 4, 7, 0, 0 | 144 |
+| cycler-4-night | 3.3 M | 50 | 11 | 0.7 M | 0.30 M | 3, 8, 0, 0 | 144 |
+| yard | 0.9 M | 2 | 2 | 0.8 M | 0.29 M | 2, 0, 0, 0 | 20 |
+| left-1-whole | 1.9 M | 51 | 51 | 2.0 M | 0.44 M | 3, 48, 0, 0 | 0 |
+| left-2-hall | 1.8 M | 50 | 10 | 0.3 M | 0.17 M | 2, 8, 0, 0 | 0 |
+
+So 0.2 to 4 million triangles a view and 1 500 to 14 000 things in sight for interiors, up to 35 000 for a whole drum. The heaviest are the wide lands: beyond 1.5 km the ground should carry its woods and fields as a map (section 9), which would take away most of the middle column. Lamps: up to some 4 000 placed, but only those within 32 to 64 m of a pixel matter (3 to 20), the rest are glow.
 
 ## 9. What the engine must build
 
