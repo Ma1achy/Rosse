@@ -252,7 +252,7 @@ Order is by picture gained for work spent. Memory and counts are at 3024 x 1890.
 | `keel` | stumps are all of one kind and stand too evenly; bags have no wear |
 | `umbra` | the ring is even all round, with no cloud bands in it; flower lamps are too weak to matter |
 | animals | bodies are lumpy, with no hair, wrinkle at the joint or weight in the foot; heads are small and alike |
-| from orbit | coasts are stepped; forest and sea are close in tone |
+| from orbit | some lakes near the glint show as flat grey patches; forest and sea are close in tone; `vesper` has the cloud bands of a turning planet, not the one great cloud of a locked one |
 
 **Bands.** The forest floor is drawn in visible light, near infrared and thermal infrared. In near infrared leaves are bright and bark dark, as they should be. The thermal picture has one air temperature and a guess of heating by sun; it is a sketch.
 
