@@ -37,15 +37,15 @@ def atoms(info, field_A, deep, skin=None, pad=3., z0=0.):
             keepO.append(p)
             if len(near) == 1 and p[2] > -4: v = p - S_[near[0]]; v = v / np.linalg.norm(v) + np.array([.55, .2, .5]); Hs.append(p + .96 * v / np.linalg.norm(v))
     A = [S_, np.array(keepO).reshape(-1, 3), np.array(Hs).reshape(-1, 3)]; return np.concatenate([np.full(len(a), matter.IX[e]) for a, e in zip(A, ('Si', 'O', 'H'))]), np.concatenate(A)
-def probe_atoms(E, P, field, W, H, tip=1.0):
-    """Constant-density height, angstrom: each atom a ball out to where its density is .001 e/bohr^3, felt by a tip whose last atom has a size of its own."""
-    rad = {'Si': 2.1, 'O': 1.75, 'H': 1.2}; out = np.full((H, W), -99.); px = field / W
-    for e, p in sorted(zip(E, P), key=lambda q: q[1][2]):
-        if p[2] < -7: continue
-        r = rad[matter.EL[e]] + tip; cx, cy = W / 2 + p[0] / px, H / 2 - p[1] / px; x0, x1, y0, y1 = max(0, int(cx - r / px)), min(W, int(cx + r / px) + 2), max(0, int(cy - r / px)), min(H, int(cy + r / px) + 2)
+def probe_atoms(E, P, field, W, H, near=1.9):
+    """Height of the surface where the force on the tip is constant, angstrom. The force falls off as an exponential, so the heights of atoms add in that way: smooth hills, no balls. near: 1/angstrom."""
+    rad = {'Si': 1.6, 'O': 1.75, 'H': 1.25, 'C': 1.7}; out = np.zeros((H, W)); px = field / W; top = P[:, 2].max(); r = 4.6; tip = 2.4
+    for e, p in zip(E, P):
+        if p[2] < top - 11: continue
+        cx, cy = W / 2 + p[0] / px, H / 2 - p[1] / px; x0, x1, y0, y1 = max(0, int(cx - r / px)), min(W, int(cx + r / px) + 2), max(0, int(cy - r / px)), min(H, int(cy + r / px) + 2)
         if x0 >= x1 or y0 >= y1: continue
-        X, Y = np.meshgrid((np.arange(x0, x1) + .5 - cx) * px, (np.arange(y0, y1) + .5 - cy) * px); q = r * r - X * X - Y * Y; out[y0:y1, x0:x1] = np.maximum(out[y0:y1, x0:x1], np.where(q > 0, p[2] + np.sqrt(np.maximum(q, 0)), -99))
-    return out
+        X, Y = np.meshgrid((np.arange(x0, x1) + .5 - cx) * px, (np.arange(y0, y1) + .5 - cy) * px); q = (X * X + Y * Y) / (2 * (rad[matter.EL[e]] + tip)); out[y0:y1, x0:x1] += np.exp(near * (p[2] - top + rad[matter.EL[e]] - 1.75 - q))
+    return top + np.log(out + 1e-12) / near
 def trace(z, noise, seed, slope=0.):
     """What the scanner adds: each line its own small offset, thermal noise, and a hint of the fast axis."""
     g = np.random.Generator(np.random.PCG64(seed)); H, W = z.shape; return z + g.normal(0, noise, (H, 1)) * .5 + dense.blur(g.normal(0, noise, (H, W)), 1.) * 1.8 + slope * np.gradient(z, axis=1)
