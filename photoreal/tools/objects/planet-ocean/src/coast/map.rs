@@ -106,6 +106,8 @@ impl Map {
         if any { let d: Vec<f32> = p.d.iter().map(|m| m[D]).collect(); par(&mut p.d, n, |j, r| for (i, o) in r.iter_mut().enumerate() { let f = |a: usize, b: usize| d[b.min(n - 1) * n + a.min(n - 1)]; let (a, b) = (f(i + 1, j) - f(i.saturating_sub(1), j), f(i, j + 1) - f(i, j.saturating_sub(1))); let l = (a * a + b * b).sqrt().max(1e-6); o[WX] = a / l; o[WY] = b / l; }); }
         Map { p, swell: s.swell, g: s.g, steps: 3 * steps, deep: deep as f32, kx, ky, t0: y0 as f64 }
     }
+    /// A map without its numbers: the frame a kept page is put into.
+    pub fn hollow(v: &super::shots::Shot) -> Map { let (sn, co) = det::sin_cos(v.way.to_radians() as f64); let w = std::f64::consts::TAU / v.period as f64; let k = det::number(w, v.deep as f64, 9.81); Map { p: Page { n: v.n, cx: v.cx, cy: v.cy, half: v.half, d: vec![] }, swell: Swell { hs: v.hs, period: v.period, dir: v.way.to_radians() }, g: 9.81, steps: 0, deep: v.deep, kx: k * co, ky: k * sn, t0: 0.0 } }
     pub fn memory(&self) -> usize { self.p.d.len() * N * 2 }
     /// Name of all its bits.
     pub fn stamp(&self) -> u64 { let mut h = 0xcbf29ce484222325u64; for m in &self.p.d { for v in m { h = (h ^ v.to_bits() as u64).wrapping_mul(0x100000001b3); } } h }
