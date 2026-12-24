@@ -26,9 +26,9 @@ def bloom(a, m):
 def develop(p, stops=0., follow=.8, key=.16, warm=0., fixed=None):
     im, m = D.load(p); im = im.copy(); e, lum = meter(im, m, follow, key)
     if fixed is not None: e = fixed
-    cone = float(np.clip((np.log10(max(lum, 1e-7)) + 3.2) / 3.4, .45, 1.))   # colour fades below about 1 cd/m2 (after CIE 191, simplified; a camera keeps more, so never below .45)
-    if cone < 1:
-        c = im[..., :3]; rod = (c @ np.array([.03, .45, .52]))[..., None] * np.array([.88, .99, 1.18]); im[..., :3] = cone * c + (1 - cone) * rod
+    c = im[..., :3]; own = np.maximum(c @ Y, 0) * CD; see = np.log10(np.maximum(np.maximum(own, .6 * lum), 1e-7))   # an eye's cones work wherever it is bright enough, a spark in the dark included
+    cone = np.clip((see + 3.2) / 3.4, .45, 1.)[..., None]   # colour fades below about 1 cd/m2 (after CIE 191, simplified; a camera keeps more, so never below .45)
+    if cone.min() < 1: rod = (c @ np.array([.03, .45, .52]))[..., None] * np.array([.88, .99, 1.18]); im[..., :3] = cone * c + (1 - cone) * rod
     im[..., :3] *= 2.**(e + stops); im[..., :3] = bloom(im[..., :3], m); return D.film(im, m, 0., warm), e, lum
 if __name__ == '__main__':
     kw = {k: float(v) for k, v in (a.split('=') for a in sys.argv[3:])}

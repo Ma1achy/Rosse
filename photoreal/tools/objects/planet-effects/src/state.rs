@@ -16,7 +16,7 @@ impl State { pub fn new(a: &Args, d: State) -> State { State { t: a.f("air", d.t
     /// Suspended snow over the ground, 1/m of loss at height z: grains 90 um, thinning with height by fall over 0.4 u.
     pub fn spindrift(&self, u: f32, z: f32) -> f32 { let q = self.snow * Self::flux(u, self.moves_snow()); if q <= 0.0 { return 0.0; } let c0 = q / (0.10 * 3.0 * u.max(0.1) * 8.0); let conc = c0 * (z.max(0.02) / 0.05).powf(-(0.30 / (0.4 * u)).clamp(0.4, 4.0)); 1.5 * conc / (917.0 * 90e-6) }
     /// Swirl of the index at 1 m from the heat the ground gives off (free convection: Cn2 = 6e-13 for 200 W/m2 near the ground, RECALLED, growing as the heat to 4/3).
-    pub fn cn2(&self) -> f32 { if self.excess <= 0.5 { return 0.0; } let q = 10.0 * self.excess.powf(1.33); 6e-13 * (q / 200.0).powf(1.33) * 4.0 }
+    pub fn cn2(&self) -> f32 { if self.excess <= 0.5 { return 0.0; } let q = 10.0 * self.excess.powf(1.33); 6e-13 * (q / 200.0).powf(1.33) }
     /// Dust devils stand where the ground is much hotter than the air, dry, and the wind light.
     pub fn devil(&self) -> f32 { self.dust * smooth(12.0, 25.0, self.excess) * smooth(8.0, 4.0, self.wind) * (self.wind > 0.3) as u8 as f32 * (self.rh < 0.5) as u8 as f32 }
     /// Pieces a cubic metre. Pollen is shed by day into dry moving air; leaves come off with the square of the wind.
