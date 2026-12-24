@@ -1,6 +1,6 @@
 #!/bin/sh
 # bands.sh "render keys" : named shots in three bands, one row each: visible | near infrared (1.65, .85, .64 um as red, green, blue) | thermal (12, 10.5, 8.5 um; a black body at 300 K prints middle grey)
-cd "$(dirname "$0")"; mkdir -p out/bands; for n in station pole city inside cold thick; do l=$(grep "^$n|" shots.txt); s=$(echo "$l" | cut -d'|' -f2); k=$(echo "$l" | cut -d'|' -f3); d=$(echo "$l" | cut -d'|' -f4); for b in vis near thermal; do ./target/release/builders $s out/bands/$n-$b.f32 $k calm=2 hold=1.1 $1 band=$b </dev/null 2>/dev/null; if [ $b = thermal ]; then e="gain=0.18"; else e="$d"; fi; python3 develop.py out/bands/$n-$b.f32 out/bands/$n-$b.png $e soft=.5 >/dev/null; rm -f out/bands/$n-$b.f32; done; done
+cd "$(dirname "$0")"; mkdir -p out/bands; for n in ${ONLY:-station pole city inside cold thick}; do l=$(grep "^$n|" shots.txt); s=$(echo "$l" | cut -d'|' -f2); k=$(echo "$l" | cut -d'|' -f3); d=$(echo "$l" | cut -d'|' -f4); for b in vis near thermal; do ./target/release/builders $s out/bands/$n-$b.f32 $k calm=2 hold=1.1 $1 band=$b </dev/null 2>/dev/null; if [ $b = thermal ]; then e="gain=0.18"; else e="$d"; fi; python3 develop.py out/bands/$n-$b.f32 out/bands/$n-$b.png $e soft=.5 >/dev/null; rm -f out/bands/$n-$b.f32; done; done
 python3 - <<'P'
 from PIL import Image, ImageDraw
 import far_view as F
