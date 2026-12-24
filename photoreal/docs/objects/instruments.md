@@ -137,7 +137,7 @@ Proof: `look-through.ts` gives seven of them to the simulator of `cloud/observe`
 
 `clock.rs`. Everything is a formula of time; nothing is remembered between frames, so any moment is reached by asking for it.
 
-- *Craft.* Round orbits; a shell of 1 584 at 550 km, 720 at 1 200 km and 900 older ones on odd orbits (numbers OURS, patterns common). Lit or not from the world's own shadow. Brightness is dull light as from a ball plus the flash of a level plate whose spread is given. In the picture's evening (Sun 16 degrees down, 44 north) about 140 stand above 6 degrees, some 118 of them sunlit, the brightest near magnitude 3.7.
+- *Craft.* Round orbits; a shell of 1 584 at 550 km, 720 at 1 200 km and 900 older ones on odd orbits, one in eighty of them seventy times larger, like a station (numbers OURS, patterns common). Lit or not from the world's own shadow. Brightness is dull light as from a ball plus the flash of a level plate whose spread is given. In the picture's evening (Sun 16 degrees down, 44 north) about 140 stand above 6 degrees, some 118 of them sunlit, the brightest near magnitude 3.7.
 - *Trails.* A long exposure is the same formula summed over the time it was open: stars turn, craft draw lines. A line's light is spread over its length, so a longer exposure does not make it brighter against the sky. That is why faint craft vanish in long ones.
 - *Nights.* Clear or not from the night's number; bad ones come in runs of three. Roofs open when the Sun is 3 degrees down, in four minutes, and stay shut in cloud, above 18 m/s, or above 95 % damp.
 - *Bowls.* One plan of targets, each held for twenty minutes and followed as the sky turns, with one shared slew of 150 s. No bowl has its own mind. Tested to have no jump and the same bits however the moment is reached.
@@ -156,7 +156,66 @@ Proof: `look-through.ts` gives seven of them to the simulator of `cloud/observe`
 
 Triangles by width on screen (operation counts, not times):
 
-COST_TABLE
+| Record | 30 px | 120 px | 480 px | 1920 px |
+|---|---|---|---|---|
+| sight-avenue | 2040 | 2040 | 12072 | 103560 |
+| sun-passage | 19590 | 19590 | 90750 | 784590 |
+| shade-scale | 4452 | 4452 | 6324 | 6564 |
+| ring-sphere | 3724 | 4768 | 6832 | 21784 |
+| hand-lens | 2108 | 2108 | 2108 | 2522 |
+| mast-lens | 3102 | 3102 | 3102 | 3102 |
+| ladder-mirror | 9760 | 9820 | 9820 | 12573 |
+| noon-lens | 5792 | 6032 | 6604 | 8598 |
+| great-lens | 2632 | 2632 | 3150 | 4828 |
+| horseshoe-mirror | 3422 | 3895 | 4841 | 6690 |
+| sun-tower | 3280 | 3280 | 6090 | 17706 |
+| great-ear | 4138 | 6086 | 24742 | 38176 |
+| hex-giant | 8165 | 9127 | 84314 | 176660 |
+| hex-ten | 3626 | 4552 | 11619 | 26603 |
+| three-arm-array | 2112 | 3368 | 12452 | 17684 |
+| valley-bowl | 4772 | 4772 | 5668 | 10044 |
+| long-arms | 4840 | 4840 | 4840 | 4840 |
+| eye-tank | 58576 | 58576 | 2088924 | 2089848 |
+| ice-strings | 227528 | 227528 | 227528 | 227528 |
+| wire-field | 248 | 248 | 248 | 248 |
+| weather-eye | 2344 | 2344 | 2344 | 6328 |
+| time-bearer | 2078 | 2078 | 5626 | 10910 |
+| word-bearer | 3400 | 4168 | 5744 | 16400 |
+| radar-plank | 1460 | 1460 | 1824 | 5748 |
+| flat-swarmer | 2060 | 2244 | 5012 | 12908 |
+| ringed-probe | 4276 | 4676 | 5356 | 11768 |
+| tube-eye | 6376 | 6376 | 6504 | 10312 |
+| cold-mirror | 17861 | 18070 | 20127 | 26124 |
+| crater-net | 4172 | 4172 | 5324 | 9864 |
+| far-wires | 248 | 248 | 248 | 248 |
+| petal-shade | 24576 | 24576 | 24576 | 24576 |
+| spin-pool | 3948 | 3948 | 3948 | 6824 |
+| sun-lens-eye | 4380 | 4380 | 4380 | 4380 |
+| three-lights | 1944 | 2048 | 5756 | 6276 |
+| orbit-wide-ear | 1180 | 2748 | 23348 | 30908 |
+| star-lens-fleet | 5340 | 5340 | 5340 | 5340 |
+| sea-of-eyes | 1549836 | 1549836 | 1549836 | 1549836 |
+| night-flower | 27653 | 27862 | 29919 | 35040 |
+| cold-well | 11312 | 11312 | 11598 | 15748 |
+| gilt-bowl | 10928 | 10928 | 11498 | 15548 |
+| silk-veils | 11314 | 11523 | 13561 | 19712 |
+| warm-map | 2792 | 2792 | 2792 | 6860 |
+| ear-wall | 12922 | 12922 | 15826 | 22756 |
+| whisper-bowl | 7920 | 7920 | 8746 | 12524 |
+| stone-conch | 11124 | 17312 | 32634 | 38102 |
+| wind-star | 6708 | 6708 | 6708 | 6708 |
+| pole-crown | 34336 | 34336 | 34336 | 34336 |
+| snout-shell | 20062 | 20062 | 21302 | 25518 |
+| charge-web | 19720 | 19720 | 19720 | 19720 |
+| storm-crown | 227552 | 227552 | 227552 | 227552 |
+| reed-ring | 28700 | 28700 | 28700 | 28700 |
+| skin-pits | 18908 | 18908 | 20065 | 45114 |
+| shake-web | 17800 | 17800 | 17800 | 17800 |
+| plumb-hall | 13212 | 13212 | 13212 | 13212 |
+| moon-trough | 8170 | 8170 | 8170 | 8170 |
+| turn-weight | 14724 | 14724 | 14724 | 14724 |
+| cloud-kite | 19632 | 19632 | 19632 | 19632 |
+| hiss-field | 6560 | 6560 | 6560 | 6560 |
 
 Known heavy ones: the tank's eyes and the deep strings should be placed copies of one eye, as grass and stones already are.
 In the engine: triangles in the depth pass; copies for bowls, poles, blades, eyes; mirrors by a traced or screen reflection with a stored sky behind; the sky from the engine's own air. What may go first: legs of mirrors, seams, raft tubes.

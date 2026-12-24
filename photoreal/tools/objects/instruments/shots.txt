@@ -1,12 +1,12 @@
 # name | scene | render keys | develop keys
-peak|peak|ex=-70 ey=-175 ez=14 lx=40 ly=20 lz=4 lens=32 sunaz=78|ev=10.6
+peak|peak|ex=-70 ey=-175 ez=14 lx=40 ly=20 lz=4 lens=32 sunaz=78|ev=11
 valley|valley|sunaz=60 sunup=3 ex=-60 ey=-46 lx=40 ly=0 lz=18 lens=24 mx=-34 my=-28|ev=3.4
-mirror|mirror|id=hex-ten bare=1 alt=28 sunaz=335 sunup=-1.5 lamp=1 ea=-1.0 ek=0.6 eh=9.5 la=1.6 lk=0.12 lh=0 loose=0.003 pa=2.9 lens=24|ev=6.7
+mirror|mirror|id=hex-ten bare=1 alt=28 sunaz=335 sunup=-1.5 lamp=0 ea=-1.0 ek=0.6 eh=9.5 la=1.6 lk=0.12 lh=0 loose=0.003 pa=2.9 lens=24|ev=6.7
 probe|probe|sx=-0.75 sy=-0.6 sz=0.28 lens=34 ez=4 lz=1.2 gx=0.20 gy=-0.10 dist=4.6|ev=7
 sight|sight|side=0 back=-15 ls=0 lens=44 sunup=1.9 mist=0.016 deep=0.7|ev=2.4
 conch|conch|ex=-36 ey=8 sunaz=95 sunup=8 lens=22 lz=11 lx=14 ly=14|ev=3.1
 crown|crown|sunup=5 sunaz=280 lz=7 eh=1.5 ex=-30|ev=2.1
 kite|kite|ex=-17 ey=-12 ez=1.5 lx=0 ly=3 lz=4 sunup=-1.6 lens=26|ev=4
-well|well|qz=0.40 ex=-7.6 ey=-6.0 eh=3.7 lx=0.6 ly=0.8 lz=2.4 lens=21|ev=10.2
+well|well|qx=0.4 qy=0.85 qz=0.25 ex=-2.6 ey=-8.4 eh=4.6 lx=0.4 ly=1.5 lz=2.1 lens=22|ev=10.2
 dusk|dusk|t=693 for=4 down=15.5 lens=22 tilt=0.55 ex=34 ey=-60|ev=22.9
 long|dusk|t=577 for=240 down=15.5 lens=22 tilt=0.55 ex=34 ey=-60|ev=22.9
