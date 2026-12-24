@@ -9,3 +9,4 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `rounds/03-first-land.png` | first drawings in light, at draft size: open fields of 1300, fishing village, railway, lane, city of today. Wrong: hedges as tall as houses, towers all of one height in one clump, city seen into the sun |
 | `rounds/04-steps-city-dry-plan.png` | rice steps on wet hills, a tower city, plans of a dry-land and a wet-hill town. Wrong: steps have saw-tooth water edges, towers stand everywhere at the same height, haze too heavy |
 | `rounds/05-dry-stream-lane.png` | dry-land town in its gardens, a stream by a village, a lane. Wrong: hedges far too tall, mud houses are loose boxes without yards, village hidden from its stream |
+| `rounds/06-steps-stream-lane-canal.png` | hill village among rice steps, village stream with its bridge, lane, canal lock. Wrong: a church stands on the lane, the canal meets a brook at one level, banks are bare earth |
