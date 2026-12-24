@@ -21,7 +21,7 @@ Off, the code of the universe is not even loaded (it is imported at first use), 
 1. **Size on screen decides.** Under a pixel a galaxy is one row: a point with all its light. Above, two rows: spheroid and disc, each with its own colour, size and tilt; a spiral's disc with the painted field's faint arms. Above `FULL_PX` (14 pixels of half-light radius on a picture 1000 high) it is made in full.
 2. **Colour** comes from the record's eight bands after dust, shifted, dimmed by 1 / (distance² (1 + z)) and by the hydrogen on the way. Past 2 µm: dust as a grey body, then the radio law; X-rays from the record. The band's middle wavelength is used, not the filter's curve.
 3. **Hand-over.** The next galaxy's catalogue is made in the worker, before anything made ahead of need, while the old scene is still drawn. No clock: a flight waits at four fifths of its way until the goal is there. Then the frame changes under a resting eye: place, axes, unit and speed are written anew in the new galaxy's frame, and until its volumes are built both galaxies are rows and **no ray is marched**. Then it is shown and its row is taken out in the same frame. This follows `volumes.md`: swap, do not fade.
-4. **Depth.** A field is listed from the magnitude that shows about twenty galaxies to two magnitudes past it, or until the next step would pass the list's limit. That hangs on the width of the field alone, so a place at rest shows the same sky on every machine. The bar of `ui/wait.ts` tells how many of the steps are done.
+4. **Depth.** A field is listed from the magnitude that shows about twenty galaxies to two magnitudes past it, or until the next step would pass the list's limit. That hangs on the width of the field alone, so a place at rest shows the same sky on every machine.
 5. **Between galaxies** nothing of the scene is drawn. A free flight goes faster there, by the distance to the nearest listed galaxy.
 6. **Scenes that are no record** (presets, mergers, the Milky Way) stand in for the record at their address, by default the larger spiral of the scene `group`. They fold back into a row made from their parameters and come back unchanged.
 7. **Glow.** Galaxies too faint to be listed are one even light: `mean` of the catalogue summed along the sight line. MEASURED: 4.8 nW m⁻² sr⁻¹ at 0.62 µm (`universe-glow.test.ts`).
@@ -46,7 +46,6 @@ A click tells what is there, a double click flies to it. `Universe.pick`, `targe
 | `session/renderer-session.ts` | Follows the switch each frame, pace of free flight, preset changes |
 | `ui/engine.ts`, `ui/digicam.ts` | Double click, words for a click |
 | `headless.ts` | `universe()` for tools |
-| `progress.ts`, `ui/wait.ts` | A step `sky` |
 | `universe/catalogue.ts`, `pool.ts` | Narrow cones get no more spare room than their own width; `size`, `save`, `load` |
 
 ## Cost
@@ -92,7 +91,7 @@ Joined at 74f8ecfb. What the join asked for, and what became of it:
 
 1. *Depth must not hang on the speed of the machine:* done, by the width of the field.
 2. *No clock in `arrive()`:* done; it waits for `sceneState`, and `makeNext` puts the wanted galaxy before what is made ahead.
-3. *Say what the first sky waits for, build first what the start needs:* the wait is told. Tiles for the start are not shipped, so the sky stays off by default.
+3. *Say what the first sky waits for, build first what the start needs:* not done. The wait was told in the bar until the foundation took waits after the start out of it (2952a7db). Tiles for the start are not shipped, so the sky stays off by default.
 4. *A word in the sky's shader instead of `THIN`:* not done. The job's own rule is that no shader changes while the switch is off, and a new branch would change it. The density trick costs nothing and is tested (`universe-sky.test.ts`). It can go when the painted field goes.
 5. *`sceneState` reads cache keys:* it still has two callers, `show` and `arrive`.
 6. *Tables:* filled.

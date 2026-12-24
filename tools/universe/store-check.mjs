@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import { freePort } from '../free-port.mjs';
 import { softBrowser } from '../soft-browser.mjs';
 
-const server = await createServer({ root: '.', configFile: false, envFile: false, cacheDir: join(tmpdir(), `vite-store-${process.pid}`), server: { host: '127.0.0.1', port: await freePort(), hmr: false, watch: null }, logLevel: 'error' });
+const server = await createServer({ root: '.', configFile: false, envFile: false, cacheDir: join(tmpdir(), `vite-store-${process.pid}`), server: { host: '127.0.0.1', port: await freePort(), strictPort: true, hmr: false, watch: null }, logLevel: 'error' });
 await server.listen();
 const browser = await softBrowser(chromium), page = await browser.newPage();
 try {

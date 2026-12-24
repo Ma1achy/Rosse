@@ -13,7 +13,6 @@ import { ETA_NOW } from '../universe/cosmology';
 import { KNOTS, type Address, type Cone, type FarEntries, type GalaxyRecord, type Place, type Vec3 } from '../universe/interface';
 import { Pool, type Post } from '../universe/pool';
 import { keep, recall } from '../universe/store';
-import { tellProgress } from '../progress';
 import { MOST_GALAXIES, THIN, axesOf, ballShare, between, firstLight, keyOf, meanWord, pickSpot, plainLight, project, readEntries, skyTable, spots, unresolved, type Counts, type Listing, type Seen, type SkySource, type Spot, type View } from '../universe/sky';
 import { ensureParamDefaults } from './defaults';
 
@@ -219,7 +218,6 @@ export class Universe implements SkySource {
     // Another width of field starts anew; the same one keeps the depth it had.
     if (!old || Math.abs(Math.log(wide / old.half)) > 0.3) this.depth = first; else if (stale) this.depth = Math.max(first, this.last.magnitude);
     const magnitude = this.depth, last = lastDepth(wide);
-    tellProgress({ step: 'sky', done: magnitude - first, of: last - first + 1 });
     const cone: Cone = { etaNow: ETA_NOW, s: 1, origin: at, apex: at, axis, cosHalf: Math.cos(wide), chi: [0, FAR], cut: { magnitude } };
     this.asking = true;
     this.pool.look(cone, MOST_GALAXIES).then(async e => {
@@ -230,12 +228,12 @@ export class Universe implements SkySource {
       this.asked = { from: at, axis, half: wide };
       this.take(e, at);
       // Each magnitude shows two and a half times as many: past the list's limit nothing would be gained.
-      if (e.count * 2.5 > MOST_GALAXIES || magnitude >= last) { this.depth = Infinity; tellProgress({ step: 'sky', done: 1, of: 1 }); } else this.depth = magnitude + 1;
+      if (e.count * 2.5 > MOST_GALAXIES || magnitude >= last) this.depth = Infinity; else this.depth = magnitude + 1;
       if (seconds > 5) void this.keepTiles().catch(() => {});
       const mean = await this.pool.to(0).mean({ magnitude });
       if (this.stopped) return;
       this.means = { mean, magnitude }; this.version++; this.host.markDirty();
-    }).catch((e: unknown) => { this.asking = false; this.depth = Infinity; tellProgress({ step: 'sky', done: 1, of: 1 }); this.trouble = `The sky was not listed: ${e instanceof Error ? e.message : e}`; });
+    }).catch((e: unknown) => { this.asking = false; this.depth = Infinity; this.trouble = `The sky was not listed: ${e instanceof Error ? e.message : e}`; });
   }
   private take(e: FarEntries, from: Place) {
     this.listing = { from, galaxies: readEntries(e, from) };
