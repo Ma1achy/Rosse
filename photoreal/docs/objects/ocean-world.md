@@ -106,3 +106,88 @@ Day 30 h, 9.3 m/s2, 1.6 bar, 22 C at the surface, 30 g/kg salt, mean depth 5.6 k
 | the Still | 1 to 5 km | only what lives | black | none | a stone's note, falling | sounder | sounder, drape, stairling |
 | the Quarry | 2.3 to 4 km, ridge flank | lit loads of porters | rust, teal | broken mantle rock, chimneys | roar of springs | stones that leave | all young porters, picklock, spring reed |
 | the Drowned | 5.6 km under the belts | field of small lamps | bone and blue | pale mud, dead islands | nothing | what comes down | fall-lamp, mourner, drape |
+
+A layer that a table of depths cannot show: two of the ten move. The hourbell's layer climbs from the Dusk to the Long Blue each night, and every climbing stone carries a piece of the Quarry up through the Still.
+
+## 6. Life
+
+### 6.1 Animals: thirteen records, one builder (`records/beasts.txt`, `kit.rs`)
+
+All bodies are grown by the shared builder of `alien-seas-2` (`alien/body.rs`); no animal has a function of its own. Kin share low forward side fins, a banded back, a pale belly and lamps in a row.
+
+| Animal | Length | Where | What it does | Eats |
+|---|---|---|---|---|
+| rinser | 26 cm | keel | grazes the film off chambers and keeps the mirrors clean | film |
+| glim | 10 cm | long blue | silver schools | drift |
+| prybar | 2.3 m | keel, stones | levers porters off with two hard arms, eats the gland, lets the rest go up | porter |
+| undertow | 23 m | below islands | sifts what an island sheds, follows the same one for years | crumbs |
+| stairling | 1.7 m | rising stones | lays eggs in the cracks of a stone at the bottom; they hatch in the light | rinser |
+| skimwing | 60 cm | over islands | nests high, flies under water | glim |
+| hourbell | 55 cm | dusk | climbs at night; its beat keeps time for the layer | drift |
+| sounder | 7.5 m | still | eyeless; hears the note of a climbing stone and waits above it | stairling, porter |
+| combrower | 38 cm | under ice | walks the roof on eleven pairs of paddles | ice garden |
+| mourner | 1.25 m | drowned | feels through dead gardens | what falls |
+| drape | 1.5 m bell | still, drowned | its veils are its net | drift |
+| ferry | 40 barrels | long blue | takes the young of others aboard and sheds them under the next island | drift |
+| picklock | 70 cm | quarry | steps from porter to porter and carries young ones to bare rock | film |
+
+### 6.2 Plants and what stands like plants
+
+| Plant | Where | Maker |
+|---|---|---|
+| stormkite | the Rains | `plants.rs`: a sailing leaf, floats, a line and a drag net far below |
+| tilefloor | calms of the belts | `plants.rs`: leaves that close to a floor in a calm. Made and tested, not yet in a picture |
+| goldstalk, bed tuft | the Bench | `alien/grow.rs`: stalk, tuft |
+| roof garden | under ice | curtain, tuft, hanging |
+| spring reed | the Quarry | tubes |
+| fall-lamp | the Drowned | lampstalk; lives on gas from dead wood |
+| wind tree, lee shrub, cushion, grass, creeper | islands | `isle/grow.rs` |
+
+### 6.3 Does the web add up?
+
+For one square metre under a middle-aged island (OURS where marked, else DERIVED). Hydrogen: 1100 kg of rock gives 400 mol over 300 years; burnt at 237 kJ/mol that is 10 mW/m2, against some 13 mW/m2 that sinks past as food in clear ocean (PRIOR, 0.03 gC a day). So **rock alone does not feed the reef.** The rest must come from the light at the rim, through guests in the skin of the outer porters: 200 W/m2 by day on a tenth of the reef at one part in a hundred gives 200 mW/m2. The reef is therefore a rim animal with a dark heart, and the heart lives on what the rim sends in. Grazers may take a tenth (rinser .02/m2), hunters a hundredth (prybar 2e-4/m2), one undertow to an island. Numbers in the records follow this ladder.
+
+## 7. Ideas of our own
+
+1. **Food and burden are one.** The stone feeds what lifts it; land dies when it has been eaten.
+2. **The lift.** The stairling uses a climbing stone as a lift for its eggs: laid in the dark where nothing hunts, hatched in the light where food is.
+3. **The note.** Chambers ring, and the note falls as a stone climbs. Young steer by it, the sounder hunts by it, and an island in its last years goes flat.
+4. **Stormkites.** Plants that live on the difference between a wind that never stops and water that never moves.
+5. **The burning shore** (written, not drawn). A listing island leaks hydrogen; lightning lights it, and salt turns the pale flame yellow. On a storm night the oldest islands show from orbit.
+6. **Dead porters go up, dead islands go down.** The sea below an old island rains stone and the sky of the deep fills with empty silver.
+7. **Tilefloor**: a sea one can walk on, as long as the calm holds.
+
+## 8. Sources
+
+All SUMMARY unless marked.
+
+| | Source | Taken |
+|---|---|---|
+| 1 | Noack and others 2016; Journaux 2022 on high-pressure ice | no such ice below 5.6 km: springs reach the sea |
+| 2 | Blackburn and others 2013, aquaplanet comparison (APE); Schemm and Roethlisberger 2024 | one jet and one storm track in each hemisphere |
+| 3 | Chavas and Reed 2019; review of cyclones on sea planets | storms born near 10 to 20 degrees drift west and poleward, no land to end them |
+| 4 | Lu and Chavas 2022 | beta limits their size |
+| 5 | Babanin and others 2019, Southern Ocean | a grown sea stops growing: 15 m/s gives 5.5 m |
+| 6 | Young, Babanin, Zieger 2013; Snodgrass 1966 | swell crosses oceans |
+| 7 | Wittenberg 1960; Clark and Lane, man o' war | an animal can make its own gas (carbon monoxide from serine) and keep it from the air |
+| 8 | Liggan and Martone 2020, bull kelp | bladders of 5 to 725 ml, mixed gas, the same at every size |
+| 9 | Cannat and others 2010; Lang and others 2025; Miller and others 2017, ultramafic springs | 10 to 26 mmol H2 a kg of water; low-temperature experiments are slow |
+| 10 | McCollom, by the same search | less hydrogen above 315 C |
+| 11 | Petersen and others 2011, Nature | animals do live on hydrogen, through guests |
+| 12 | Marshall 1960 and later work on swim bladders | oxygen lifts nothing at 7200 m |
+| 13 | Taylor; Lapennas and Schmidt-Nielsen 1977; Ross 1979 | guanine plates cut the leak a hundredfold |
+| 14 | Wainwright and others 2013; Ditsche and Summers 2019, clingfish | 20 to 50 kPa on rough stone, 80 to 230 times its weight |
+| 15 | limpet review, Open Biology 2020; Grenon and Walker 1981 | 100 to 200 kPa, by glue and not by suction |
+| 16 | Jutzeler and others 2014, Havre raft; Bryan and others 2012 | drift .02 to .19 m/s; 80 kinds of rider in months |
+| 17 | Johnson and Richardson 1977, sargassum | bladders pushed too deep never come back: the point of no return |
+| 18 | Smith and Baco 2003 and reviews | what falls feeds in stages, for fifty years and more |
+| 19 | Minnaert 1933 | the note |
+| 20 | hydrogen property tables | Z at 300 and 700 bar |
+| 21 | Haddock, Moline, Case 2010; Nealson and others 2005 | light is mostly blue-green; its uses |
+| 22 | Kaartvedt and others 2019; Warrant and Locket 2004 | the Dusk ends near 1000 m |
+| 23 | Domingos, Winter, Yokoyama 2006 | how far a moon can stay |
+| 24 | Physics Today on garbage patches; Beron-Vera and others 2016 | why floating things gather, and that it is faster than wind-driven water alone explains |
+| 25 | Martin 1974; Teston-Martinez and others 2024, brinicles | tubes of ice that grow as the root of time |
+| 26 | Deep scattering layer, reviews | the daily climb; gas floats are what sound sees |
+| 27 | Interviews with the makers of Subnautica; talk by M. Nava on Abzu; notes on Avatar: The Way of Water | each place its own light and colour; fear is what is not seen; schools as clouds; living light needs a cause in the water's motion. Nothing of their designs |
+| 28 | READ: `sea-islands`, `alien-seas-2`, `planet-clouds-4` in this repository | islands and their books, water and light, animals; the weather of the picture from space |

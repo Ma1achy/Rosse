@@ -2,7 +2,7 @@
 use super::body::*; use crate::{alien::{grow::*, life::*, mesh::*}, core::*, dive::light::*}; use planet_water::noise::{grad3, hash, unit as frac, Rand};
 /// Hides for one kind. `flux`: starlight against which living light is counted. `rate`: photons a second from a m2 of lit line.
 pub fn hides(l: &mut Life, b: &Bands, k: &Porter, flux: f32, age: f32) -> Skins {
-    let f = |d: &[Dye], base: f32, film: f32| flesh(b, d, base, film); let tint = [Dye(k.hue[0], 62.0, 0.75 + 0.6 * age), Dye(430.0, 50.0, 0.25 + 0.9 * age)]; let j = f(&tint, 0.06, 0.5); let spots = f(&[Dye(k.hue[0] - 20.0, 70.0, 3.2), Dye(455.0, 60.0, 1.6)], 0.10, 0.5); let glow = photons(b, k.light, 492.0, 60.0, flux);
+    let f = |d: &[Dye], base: f32, film: f32| flesh(b, d, base, film); let tint = [Dye(k.hue[0], 62.0, 0.75 + 0.6 * age), Dye(430.0, 50.0, 0.25 + 0.9 * age)]; let j = f(&tint, 0.06, 0.5); let spots = f(&[Dye(k.hue[0] - 20.0, 70.0, 3.2), Dye(455.0, 60.0, 1.6)], 0.10, 0.5); let glow = photons(b, k.light, k.shine, 60.0, flux);
     // the mirror: thin plates stacked in the wall. They send back most of every band; age lets them thin out and yellow
     let plates = f(&[Dye(420.0, 80.0, 0.12 + 0.6 * age)], 0.015 + 0.05 * age, 0.4); let dull = f(&[Dye(k.hue[0], 80.0, 0.7)], 0.12, 0.4);
     let red = f(&[Dye(545.0, 48.0, 5.0), Dye(500.0, 45.0, 3.6), Dye(420.0, 40.0, 3.0)], 0.05, 0.35); let pale = f(&[Dye(530.0, 60.0, 1.2)], 0.06, 0.4); let veil = f(&[Dye(k.hue[1], 55.0, 1.1), Dye(430.0, 45.0, 0.5)], 0.05, 0.22); let hem = f(&[Dye(k.hue[1], 60.0, 3.6), Dye(560.0, 40.0, 1.5)], 0.08, 0.35); let cup = f(&[Dye(k.hue[0] - 25.0, 65.0, 2.2), Dye(445.0, 60.0, 2.0)], 0.12, 0.45); let r = k.r;
