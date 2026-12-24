@@ -57,9 +57,9 @@ def mask(thing, view, dep):
     if thing.box: return (np.abs(p) < b).all(-1) & (p[..., 2] > -b[2] * .97)
     return (p * p).sum(-1) < b[0] ** 2
 def bell(x, a, b, w): return math.exp(-(max(a - x, 0, x - b) / w) ** 2)
-def key(light, seen, m, view, night=False):
+def key(light, seen, m, view, night=False, kind='ground'):
     """What the exposure is set on: the thing's sunlit faces; when none are lit, the light behind it, so that it stands as a shape; at dusk the whole thing. -> light, zone"""
-    y = light @ F.LUM; g = lambda k: float(np.exp(np.log(np.maximum(y[k], 1e-9)).mean())); lit = m & (seen[..., 0] > .5) & (seen[..., 1] > .3); e = view['sun'][1]; low = min(0., (e - 8) * .055)       # evening is printed as evening
+    y = light @ F.LUM; g = lambda k: float(np.exp(np.log(np.maximum(y[k], 1e-9)).mean())); lit = m & (seen[..., 0] > .5) & (seen[..., 1] > .3); e = view['sun'][1]; low = min(0., (e - 8) * .055) if kind == 'ground' else 0.       # evening is printed as evening
     if lit.sum() > max(12, .05 * m.sum()): return g(lit), .8 + low + 1.1 * max(0., 1 - lit.sum() / (.4 * m.sum()))      # where the sun finds only the gables one opens up for the street below them
     ring = binary_dilation(m, iterations=max(2, y.shape[1] // 12)) & ~m
     if e > 0 and ring.sum() > 12 and g(ring) > 1.5 * (g(m) if m.any() else 0): return g(ring), 1.0 + low
@@ -67,10 +67,15 @@ def key(light, seen, m, view, night=False):
 def score(thing, view, light, seen, kind='ground'):
     dep = seen[..., 3]; h, w = dep.shape; m = mask(thing, view, dep); share = float(m.mean()); zero = dict(total=0., form=0., sunlit=0., apart=0., frame=0., depth=0., spread=0., hour=0.)
     if share < .012: return zero
-    k, zone = key(light, seen, m, view); film = {**F.FILMS[kind], 'gain': F.GREY / k * 2 ** zone}; pic = F.develop(light, F.Film(**{**film, 'grain': 0., 'soft': 0.}), spots=False); s = F.spread(pic); shown = np.asarray(pic, float) / 255 @ F.LUM; n = m.astype(float); mean = lambda x, r: uniform_filter(x * n, r) / np.maximum(uniform_filter(n, r), 1e-3)
+    k, zone = key(light, seen, m, view, kind=kind); film = {**F.FILMS[kind], 'gain': F.GREY / k * 2 ** zone}; pic = F.develop(light, F.Film(**{**film, 'grain': 0., 'soft': 0.}), spots=False); s = F.spread(pic); shown = np.asarray(pic, float) / 255 @ F.LUM; n = m.astype(float); mean = lambda x, r: uniform_filter(x * n, r) / np.maximum(uniform_filter(n, r), 1e-3)
     g = np.log2(np.maximum(light @ F.LUM / np.maximum(seen[..., 2], .02), 1e-7)); r = max(5, int(math.sqrt(m.sum()) * .5)) | 1; c = mean(g, 3); v = np.sqrt(np.maximum(mean(c * c, r) - mean(c, r) ** 2, 0)); form = 1 - math.exp(-float(v[m].mean()) / .8)
     face = m & (seen[..., 3] < 1e6); lit = float((seen[..., 0] * np.minimum(seen[..., 1] * 1.2, 1))[face].mean()); night = view['sun'][1] < 0
     ring = binary_dilation(m, iterations=max(2, w // 14)) & ~m; edge = m & binary_dilation(~m, iterations=2); near = binary_dilation(m, iterations=3) & ~m; stops = abs(float(np.log2(shown[edge] ** 2.2 + .002).mean() - np.log2(shown[near] ** 2.2 + .002).mean())) if near.any() and edge.any() else 0.; apart = 1 - math.exp(-stops / 1.1); shape = 1 - math.exp(-max(0., stops - 1) / 1.2)
+    # A wall as bright as the air behind it, or one that the sun meets square on, looks flat however well its edges stand out.
+    sun = face & (seen[..., 0] > .5); tell = 1.; rake = 1.
+    if kind == 'ground' and not night and sun.sum() > .15 * m.sum() and ring.any():
+        tell = 1 - math.exp(-abs(math.log2(float(shown[sun].mean()) ** 2.2 + .002) - math.log2(float(shown[ring].mean()) ** 2.2 + .002)) / .6); rake = bell(float(seen[..., 1][sun].mean()), .15, .62, .2)
+    apart *= .6 + .4 * tell; form *= .65 + .35 * rake
     sunlit = 1. if night else max(bell(lit, .16, .62, .14), .85 * shape)      # a dark shape on bright air needs no sun on its face
     ys, xs = np.nonzero(m); wide = (xs.max() - xs.min() + 1) / w; tall = (ys.max() - ys.min() + 1) / h; cut = ((m[:, 0].sum() + m[:, -1].sum()) / h + (m[0].sum() + (0 if kind == 'ground' else m[-1].sum())) / w); frame = bell(max(wide, tall), .42, .9, .16) * math.exp(-2.5 * cut) * bell(share, .05, .5, .1)
     if kind == 'ground':

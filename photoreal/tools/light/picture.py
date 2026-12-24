@@ -28,7 +28,7 @@ def picture(tracer, thing, out, place=None, size=(1600, 1000), spp=24, n=1, seed
     if contact: sheet(tracer, ranked, out + '-sheet.png')
     for i, r in enumerate(best):
         o = out if n == 1 else f'{out}-{i + 1}'; v = {k: x for k, x in r.items() if k in ('eye', 'look', 'lens', 'sun', 'sky', 'moment', 'up')}; (l, s), = tracer.draw([v], *size, spp, more=more)
-        k, z = C.key(l, s, C.mask(thing, v, s[..., 3]), v); f = {**F.FILMS[tracer.kind], 'gain': F.GREY / k * 2 ** (z + zone), 'lens': r['lens']}; p = F.develop(l, F.Film(**f), spots=tracer.kind == 'ground'); Image.fromarray(p).save(o + '.png'); q = F.spread(p); r['film'] = f; r.update(black=q['black'], white=q['white'], stops=q['stops']); json.dump(C.plain(r), open(o + '.json', 'w'), indent=1)
+        k, z = C.key(l, s, C.mask(thing, v, s[..., 3]), v, kind=tracer.kind); f = {**F.FILMS[tracer.kind], 'gain': F.GREY / k * 2 ** (z + zone), 'lens': r['lens']}; p = F.develop(l, F.Film(**f), spots=tracer.kind == 'ground'); Image.fromarray(p).save(o + '.png'); q = F.spread(p); r['film'] = f; r.update(black=q['black'], white=q['white'], stops=q['stops']); json.dump(C.plain(r), open(o + '.json', 'w'), indent=1)
         if say: say(f"{os.path.basename(o)}: sun {r['sun'][0]:.0f} deg round, {r['sun'][1]:.1f} up; {r['sky']}; {r['lens']:.0f} mm; score {r['total']:.2f}; near black {q['black']:.1%}, near white {q['white']:.1%}; chosen in {t1:.0f} s, all {time.time() - t:.0f} s")
     return best
 def read(path): return {l.split()[0]: [float(x) for x in l.split()[1:]] for l in open(path) if len(l.split()) > 1}
