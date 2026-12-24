@@ -98,7 +98,8 @@
    "head": "none",
    "foot": "stone",
    "name": "wood"
-  }
+  },
+  "held": true
  },
  "ornament": [
   {
