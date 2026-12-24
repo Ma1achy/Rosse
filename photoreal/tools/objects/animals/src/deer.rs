@@ -54,10 +54,10 @@ impl Plan {
             more.push(m(P(0.010, 0.092, 0.565), ra, P(0.030, 0.080, 0.390), ra, 0.013, 0.014, 0.012));   // forearm, back
             more.push(m(P(-0.600, 0.080, 0.900), PEL, P(-0.570, 0.096, 0.660), ti, 0.011, 0.045, 0.040)); // front of the thigh
             more.push(m(P(-0.700, 0.078, 0.945), PEL, P(-0.760, 0.094, 0.770), fe, 0.022, 0.070, 0.045)); // rump
-            more.push(m(P(-0.830, 0.070, 0.870), PEL, P(-0.690, 0.104, 0.575), ti, 0.024, 0.050, 0.024)); // broad muscle of the thigh
-            more.push(m(P(-0.880, 0.052, 0.830), PEL, P(-0.755, 0.080, 0.545), ti, 0.030, 0.026, 0.022)); // hind edge of the thigh
+            more.push(m(P(-0.830, 0.070, 0.870), PEL, P(-0.715, 0.100, 0.550), ti, 0.028, 0.058, 0.036)); // broad muscle of the thigh
+            more.push(m(P(-0.880, 0.052, 0.830), PEL, P(-0.775, 0.079, 0.505), ti, 0.040, 0.034, 0.040)); // hind edge of the thigh
             more.push(m(P(-0.440, 0.085, 0.655), LUM, P(-0.600, 0.094, 0.625), ti, 0.022, 0.042, 0.030)); // fold of skin from flank to knee
-            more.push(m(P(-0.680, 0.088, 0.610), fe, P(-0.800, 0.079, 0.505), ti, 0.020, 0.022, 0.018)); // calf
+            more.push(m(P(-0.680, 0.088, 0.610), fe, P(-0.800, 0.079, 0.490), ti, 0.025, 0.025, 0.026)); // calf
             more.push(m(pl.neck[3] + V(-0.02, 0.022, 0.0), N1 + 2, P(0.125, 0.070, 0.760), hu, 0.012, 0.034, 0.045)); // side of the neck to the arm
         }
         more.push(Loft::new(7, &[(pl.tail[0], PEL, 0.030, 0.028), (pl.tail[1], TAIL, 0.021, 0.024), (pl.tail[2], TAIL + 1, 0.012, 0.014)].map(|(p, b, r, w)| { let k = if b == PEL { 1.0 } else { pl.b.brush }; (p, b, r * k, w * k) }).map(|(p, b, r, w)| Node { p, up: V(-1.0, 0.0, 0.0), b0: b, b1: b, w1: 0.0, k: 0.02, s: Sec::new(r, r * 0.7, w) }), 4));

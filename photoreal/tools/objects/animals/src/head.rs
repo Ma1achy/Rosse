@@ -18,8 +18,9 @@ pub fn face(pl: &Plan, q: V, d: f32) -> f32 {
     d = carve(d, bar(p, e + l * 0.0165 + o * 0.0125, e + l * 0.0275 + o * 0.0070 - u * 0.0045, 0.0014), 0.0045); // tear corner
     { let a = pl.ear_root; d = melt(d, bar(p, a - V(0.004, 0.012, 0.010), a + V(-0.006, 0.010, 0.010), 0.0135), 0.016); } // gristle at the foot of the ear
     if pl.b.paw > 0.0 { return dog_nose(p, d, m); }
+    d = melt(d, egg(p, V(0.248, 0.0125 * m, 0.0040), V(0.046, 0.0140, 0.0175)), 0.014); // flesh of the upper lip, so the muzzle is a wedge and not a neck
     // nose: swollen rims round comma-shaped nostrils, a groove between
-    d = melt(d, egg(p, V(0.280, 0.0165 * m, 0.0030), V(0.0150, 0.0118, 0.0135)), 0.010);
+    d = melt(d, egg(p, V(0.280, 0.0165 * m, 0.0030), V(0.0150, 0.0106, 0.0130)), 0.010);
     d = carve(d, egg(p, V(0.2920, 0.0190 * m, 0.0020), V(0.0125, 0.0070, 0.0068)), 0.0030); d = carve(d, bar(p, V(0.286, 0.0240 * m, 0.0055), V(0.2755, 0.0268 * m, 0.0095), 0.0023), 0.0030);
     d = carve(d, bar(p, V(0.304, 0.0, 0.006), V(0.301, 0.0, -0.013), 0.0010), 0.0030);
     // mouth: a line from the tip back under the cheek, the lower lip set in

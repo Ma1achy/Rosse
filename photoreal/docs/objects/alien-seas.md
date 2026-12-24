@@ -247,6 +247,7 @@ COUNTED for a picture of 3024 x 1890, with the option `--count --high 1200 --k 1
 
 - **Animals per sea.** 14 stated conditions go in, plans, kin and numbers come out. The shared swimmer and the two shared jellies are gone.
 - **One animal system.** The record is that of `life-core`, with one optional field `sea`; flesh and skin come from the crate `animals`. No second system was written.
+  Before finishing, `animals/` and `life-core/beast.ts` were brought up to their newest state on `cloud/earth-animals` (703e433) and `cloud/alien-lands` (538e685). On joining the branches git will report both sides adding `genome.ts` and the `README.md` of `life-core`: take the ones from here, which only add to the others.
 - **Food web** decides who is present, how many, and in what groups; seeds whose web does not stand are refused (10 of 58).
 - **Schools, hunts, daily climb** as closed forms or runs that can be asked for at any moment.
 - **Shallows:** layered colonies with living edges, bites, holes, guests, and light in the tissue.
