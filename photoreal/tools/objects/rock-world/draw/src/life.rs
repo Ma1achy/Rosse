@@ -55,7 +55,7 @@ pub fn reef(kind: usize, seed: u64, cell: f32) -> Mesh {
         1 => skin(&|p| {
             let q = V(p.0, p.1 * 1.15, p.2 + 0.05);
             let w = (noise(p * 5.0 + o) + 0.5 * noise(p * 11.0 + o)).abs();
-            q.len() - 0.72 - 0.10 * noise(p * 1.7 + o) + 0.05 * smooth(0.16, 0.0, w)
+            q.len() - 0.68 - 0.24 * noise(p * 1.9 + o) + 0.085 * smooth(0.20, 0.0, w) - 0.02 * noise(p * 23.0 + o)
         }, lo, hi, cell, 1.6),
         2 => {
             let n = 7 + (g.u() * 5.0) as usize;
@@ -97,7 +97,7 @@ pub fn chimney(seed: u64, cell: f32) -> Mesh {
         let q = p - c;
         let rho = (q.0 * q.0 + q.1 * q.1).sqrt();
         let foot = 0.10 + 0.24 * (-p.2.max(0.0) * 5.0).exp() + 0.06 * (1.0 - p.2);
-        let lump = 0.055 * noise(p * 5.0 + o) + 0.035 * noise(p * V(13.0, 13.0, 8.0) + o) + 0.014 * noise(p * 31.0 + o);
+        let ring = 0.007 * ((p.2 + 0.03 * noise(p * 3.0 + o)) * 55.0).sin() + 0.02 * noise(V(q.0 * 2.0, q.1 * 2.0, p.2 * 11.0) + o); let lump = ring + 0.055 * noise(p * 5.0 + o) + 0.035 * noise(p * V(13.0, 13.0, 8.0) + o) + 0.018 * noise(p * 31.0 + o);
         (rho - foot - lump).max(p.2 - 0.97 - 0.05 * noise(p * 9.0)).max(-(rho - 0.045 + 0.02 * noise(p * 8.0)).max(0.55 - p.2)) * 0.8
     }, V(-0.6, -0.6, -0.05), V(0.6, 0.6, 1.1), cell, 1.6)
 }

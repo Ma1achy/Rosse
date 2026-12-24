@@ -71,7 +71,7 @@ impl Block {
     /// Distance from the axis to the skin in one direction.
     pub fn reach(&self, a: f32, z: f32) -> f32 { let (s, c) = a.sin_cos(); let (mut lo, mut hi) = (0.0, 2.0 * self.plan.r); for _ in 0..24 { let m = 0.5 * (lo + hi); if self.bulk(V(c * m, s * m, z)) < 0.0 { lo = m } else { hi = m } } lo }
     pub fn parts(&self) -> Vec<Part> { let mut v = vec![Part::Hub]; for i in 0..self.plan.arms.len() { v.extend([Part::Thigh(i), Part::Shin(i), Part::Claw(i, true), Part::Claw(i, false)]); } v }
-    pub fn mesh(&self, w: Option<Part>, cell: f32) -> Mesh { let r = self.plan.r * 1.32; let h = self.plan.h * 1.2; skin(&|p| match w { None => self.whole(p), Some(w) => self.solid(w, p) }, V(-r, -r, -0.05 * r), V(r, r, h), cell, 1.9) }
+    pub fn mesh(&self, w: Option<Part>, cell: f32) -> Mesh { let r = self.plan.r * 1.32; let h = self.plan.h * 1.12 + (if self.plan.arms.is_empty() { 0.5 } else { 0.16 }) * self.plan.r; skin(&|p| match w { None => self.whole(p), Some(w) => self.solid(w, p) }, V(-r, -r, -0.05 * r), V(r, r, h), cell, 1.9) }
 }
 /// Silicone muscle at a hinge: a roll of fibres round the hinge's own line, so that turning does not change its outline. Local frame: x along the hinge.
 pub fn roll(half: f32, rad: f32, seed: u64) -> Mesh { let o = seed as f32 * 3.7; skin(&|p| { let a = p.2.atan2(p.1); let r = (p.1 * p.1 + p.2 * p.2).sqrt(); let t = sat((p.0.abs() / half).powi(4)); let k = 9.0 / half; r - rad * (1.0 - 0.35 * t) + rad * 0.07 * ((p.0 * k * 2.2 + 0.7 * noise(V(a.cos() * 1.5, a.sin() * 1.5, p.0 * k * 0.4 + o))).sin()) + rad * 0.05 * noise(V(a.cos() * 3.0, a.sin() * 3.0, p.0 * k + o)) + (p.0.abs() - half).max(0.0) * 2.0 }, V(-half * 1.2, -rad * 1.3, -rad * 1.3), V(half * 1.2, rad * 1.3, rad * 1.3), rad / 16.0, 2.2) }
