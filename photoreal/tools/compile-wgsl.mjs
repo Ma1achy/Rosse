@@ -27,6 +27,8 @@ try {
   // Without a chip the first frame shown on a canvas loses the device: the frame goes into a texture of its own, as in bench runs.
   const own = 'src/measure/offscreen.ts', { code } = await transformWithEsbuild(readFileSync(join(root, own), 'utf8'), own, { format: 'iife', globalName: '__offscreen', sourcemap: false });
   await page.addInitScript(`${code}\n__offscreen.drawOffscreen();`);
+  // BINDINGS=<file>: what each pipeline's layout asks of a stage, against the device's limits.
+  if (process.env.BINDINGS) await page.addInitScript({ path: join(root, 'tools/count-bindings.js') });
   await page.addInitScript((full) => {
     const skeleton = globalThis.__skeleton;
     // Software start-up outlasts the app's 15 s connection deadline.
@@ -156,6 +158,7 @@ try {
   if (ran.left.length) console.log(`Compiled whole, but run with an empty body (their results were not computed): ${[...new Set(ran.left)].join(', ')}`);
   if (idle.length) console.log(`Made and checked against their layouts, but never run here: ${idle.join(', ')}`);
   if (!ran.dispatches) { failed++; console.error('Nothing was dispatched.'); }
+  if (process.env.BINDINGS) writeFileSync(process.env.BINDINGS, JSON.stringify(await page.evaluate(() => [...globalThis.__bindings.values()]), null, 1));
   const all = mods.map(m => m.code).join('\n'), dir = join(root, 'src/shaders');
   // Read: the page imported the file, and a function of it is in a compiled module. A name alone can come from another file.
   const loaded = new Set([...server.moduleGraph.idToModuleMap.keys()].map(id => id.split('?')[0]));
