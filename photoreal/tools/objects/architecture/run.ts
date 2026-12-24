@@ -1,0 +1,8 @@
+// node run.ts OUT view[,view] [wide] [spp] [high]: builds a street of views.ts, draws it, develops it. Several at once share the machine badly: one at a time.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { lay, type Street } from './street.ts';
+import { STREETS } from './views.ts';
+const HERE = import.meta.dirname;
+export function shoot(f: string, S: Street, wide = 1920, spp = 32, high = Math.round(wide * 0.5625)): void { const t0 = Date.now(), { scene, tris } = lay(S, wide); scene.write(f + '.scene'); writeFileSync(f + '.view', `eye ${S.eye.join(' ')}\nlook ${S.look.join(' ')}\nfov ${S.fov}\nspp ${spp}\nbounces 5\nsize ${wide} ${high}\n` + Object.entries(S.view).map(([a, b]) => `${a} ${[b].flat().join(' ')}`).join('\n') + '\n'); const t1 = Date.now(); console.log(f.split('/').pop(), `${(tris / 1e6).toFixed(1)} M triangles, made in ${((t1 - t0) / 1000).toFixed(0)} s`); process.stdout.write(execFileSync(`${HERE}/../living-ground/draw/target/release/living-draw`, [f + '.scene', f + '.view', f + '.raw'])); rmSync(f + '.scene'); process.stdout.write(execFileSync('python3', [`${HERE}/../buildings/film/develop.py`, f + '.raw', f + '.png', ...S.film])); rmSync(f + '.raw'); }
+if (process.argv[1] === import.meta.filename) { const [out, names, w, s, h] = process.argv.slice(2); mkdirSync(out!, { recursive: true }); for (const n of names === 'all' ? Object.keys(STREETS) : names!.split(',')) { const m = STREETS[n]; if (!m) { console.log('no street', n); continue; } shoot(`${out}/${n}`, m(), +(w ?? 1920), +(s ?? 32), h ? +h : undefined); } }

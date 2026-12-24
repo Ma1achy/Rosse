@@ -137,7 +137,7 @@
  "crown": {
   "dome": "half",
   "high": 1,
-  "name": "glasspane",
+  "name": "glass",
   "ribs": 16,
   "rib": "iron+white",
   "drum": 0.3,
