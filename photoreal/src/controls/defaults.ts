@@ -46,29 +46,28 @@ export const FIXED: Record<string, readonly string[]> = {
 /** Changes over the defaults for one hand on the board, or one on the pad. The rest is one press away in the list of all actions. */
 const LEFT: Bindings = {
   'turn:left': row('Digit1'), 'turn:right': row('Digit3'), 'turn:up': row('Digit2'), 'turn:down': row('KeyX'),
-  land: row('KeyV'), circle: row('KeyF'), 'pan:whole': row('', 'mouse:drag2 Shift&mouse:drag0', 'pad:4&pad:ls', 'touch:drag2'),
+  land: row('KeyV'), circle: row('KeyF'), 'pan:whole': row('', 'mouse:drag2 Shift&mouse:drag0', 'pad:8&pad:ls', 'touch:drag2'),
   'focus:-': row('Shift&Digit1'), 'focus:+': row('Shift&Digit2'), 'exposure:-': row('Shift&Digit3'), 'exposure:+': row('Shift&Digit4'),
   'speed:-': row('Digit4', 'wheel:down', 'pad:13', 'touch:in'), 'speed:+': row('Digit5', 'wheel:up', 'pad:12', 'touch:out'), 'wave:-': row(), 'wave:+': row(),
   'zoom:-': row('Shift&KeyA', 'Alt&wheel:down', 'pad:8&pad:13'), 'zoom:+': row('Shift&KeyD', 'Alt&wheel:up', 'pad:8&pad:12'),
   shutter: row('Shift&KeyR'), wheel: row('Shift&KeyV'), find: row('Shift&KeyF'), pullback: row('KeyR'), settings: row('Shift&Backquote', '', 'pad:9'), all: row('Backquote', '', 'pad:8'), surprise: row(),
-  lock: row('Shift&KeyT'), stop: row('KeyT'), look: row('KeyZ', 'mouse:2', 'pad:4'), centre: row('KeyC', 'mouse:double', 'pad:8&pad:10', 'touch:double'),
+  lock: row('Shift&KeyT'), stop: row('KeyT'), centre: row('KeyC', 'mouse:double', 'pad:8&pad:10', 'touch:double'),
   'turn:whole': row('', 'mouse:drag0 mouse:move', 'pad:4&pad:ls', 'touch:drag'), 'roll:-': row('KeyQ', '', 'pad:8&pad:14'), 'roll:+': row('KeyE', '', 'pad:8&pad:15'),
   'rise:-': row('Shift', '', 'pad:4&pad:6', 'touch:k2'), 'rise:+': row('Space', '', 'pad:6', 'touch:k1'),
   'dolly:-': row('KeyQ', 'wheel:down pinch:in', 'pad:13', 'touch:in'), 'dolly:+': row('KeyE', 'wheel:up pinch:out', 'pad:12', 'touch:out'),
-  jump: row('Space', '', 'pad:6', 'touch:k1'), crouch: row('KeyC', '', 'pad:13', 'touch:k3'),
+  jump: row('Space', '', 'pad:6', 'touch:k1'), crouch: row('KeyC', '', 'pad:13', 'touch:k3'), accept: row('Enter', '', 'pad:6'), back: row('Escape', '', 'pad:8'),
 };
-LEFT['pan:whole'] = row('', 'mouse:drag2 Shift&mouse:drag0', 'pad:8&pad:ls', 'touch:drag2'); LEFT.look = row('KeyZ', 'mouse:2');
 const RIGHT: Bindings = {
   'move:left': row('KeyJ'), 'move:right': row('KeyL'), 'move:up': row('KeyI'), 'move:down': row('KeyK'), 'pan:left': row('KeyJ'), 'pan:right': row('KeyL'), 'pan:up': row('KeyI'), 'pan:down': row('KeyK'),
-  'roll:-': row('KeyU'), 'roll:+': row('KeyO'), 'dolly:-': row('KeyU', 'wheel:down pinch:in', 'pad:6', 'touch:in'), 'dolly:+': row('KeyO', 'wheel:up pinch:out', 'pad:7', 'touch:out'),
+  'roll:-': row('KeyU'), 'roll:+': row('KeyO'), 'dolly:-': row('KeyU', 'wheel:down pinch:in', 'pad:5&pad:7', 'touch:in'), 'dolly:+': row('KeyO', 'wheel:up pinch:out', 'pad:7', 'touch:out'),
   cruise: row('KeyB'), look: row('Comma', 'mouse:2'), centre: row('KeyM', 'mouse:double', 'pad:9&pad:11', 'touch:double'), crouch: row('KeyM', '', 'pad:1', 'touch:k3'), circle: row('KeyH', '', 'pad:9&pad:0'), land: row('KeyN', '', 'pad:3', 'touch:k4'),
   'turn:whole': row('', 'mouse:drag0 mouse:move', 'pad:5&pad:rs', 'touch:drag'), 'move:whole': row('', '', 'pad:rs', 'touch:thumb'), 'pan:whole': row('', 'mouse:drag2 Shift&mouse:drag0', 'pad:rs', 'touch:drag2'),
-  'rise:-': row('Shift', '', 'pad:5&pad:7', 'touch:k2'), run: row('Shift', '', 'pad:11', 'touch:k2'), 'dolly:x': row(),
+  'rise:-': row('Shift', '', 'pad:5&pad:7', 'touch:k2'), run: row('Shift', '', 'pad:11', 'touch:k2'),
   'focus:-': row('Digit7'), 'focus:+': row('Digit8'), 'exposure:-': row('Digit9'), 'exposure:+': row('Digit0'), 'wave:-': row(), 'wave:+': row(),
   shutter: row('KeyP Shift&KeyP', '', 'pad:9&pad:2', 'touch:tap3'), wheel: row('KeyY'), inspect: row('Semicolon', '', 'pad:2'), measure: row('Shift&KeyM'), pullback: row('Backslash', '', 'pad:9&pad:1'), journey: row('Quote', 'Shift&mouse:double', 'pad:9&pad:3'), warp: row('Shift&KeyJ'),
   slower: row('Shift&Comma'), faster: row('Period'), stop: row('Shift&Period'), settings: row('Shift&KeyO', '', 'pad:9'), controls: row('Shift&KeyK'), all: row('Shift&KeyL', '', 'pad:9&pad:5', 'touch:tap2'), hide: row('Shift&KeyH'), lock: row('Shift&KeyN'), surprise: row(), link: row(),
+  menuup: row('ArrowUp', '', 'pad:rs-y'), menudown: row('ArrowDown', '', 'pad:rs+y'), menuleft: row('ArrowLeft', '', 'pad:rs-x'), menuright: row('ArrowRight', '', 'pad:rs+x'), pageback: row('PageUp', '', 'pad:7'),
 };
-delete RIGHT['dolly:x']; RIGHT['dolly:-'] = row('KeyU', 'wheel:down pinch:in', 'pad:5&pad:7', 'touch:in');
 /** For the pad, what one thumb and one finger on the far side would need is taken away. */
 const far = (own: Bindings, side: RegExp): Bindings => {
   const out: Bindings = { ...own };

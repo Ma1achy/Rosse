@@ -39,7 +39,7 @@ export function standard(p: PadLike, map?: PadMap): { buttons: number[]; axes: n
   if (!map) return { buttons: Array.from({ length: 17 }, (_, i) => { const b = p.buttons[i]; return b ? Math.max(b.value, b.pressed ? 0.51 : 0) : 0; }), axes: [0, 1, 2, 3].map(i => p.axes[i] ?? 0) };
   return {
     buttons: Array.from({ length: 17 }, (_, i) => { const m = map.buttons[i]; if (!m) return 0; if ('b' in m) { const b = p.buttons[m.b]; return b ? Math.max(b.value, b.pressed ? 1 : 0) : 0; } return pushed(p.axes[m.a] ?? m.off, m.on, m.off); }),
-    axes: [0, 1, 2, 3].map(i => { const m = map.axes[i]; return m ? (p.axes[m.a] ?? 0) * m.sign : 0; }),
+    axes: [0, 1, 2, 3].map(i => { const m = map.axes[i]; return m ? (p.axes[m.a] ?? 0) * m.sign + 0 : 0; }),
   };
 }
 
@@ -106,7 +106,7 @@ export class Learn {
     this.since ??= at;
     const down = p.buttons.findIndex(b => b.pressed || b.value > 0.6);
     this.calm ??= [...p.axes];
-    const far = p.axes.map((x, i) => Math.abs(x - this.calm![i]!)), most = far.indexOf(Math.max(0, ...far)), moved = (far[most] ?? 0) > 0.6;
+    const far = p.axes.map((x, i) => Math.abs(x - this.calm![i]!)), most = far.indexOf(Math.max(0, ...far)), moved = (far[most] ?? 0) > 0.55;
     if (this.wait) { if (down < 0 && !((far[most] ?? 0) > 0.25)) { this.wait = false; this.since = at; } else if (at - this.since > this.patience) this.next(at); return; }
     const q = QUESTIONS[this.n]!;
     if (q.button !== undefined && down >= 0) { this.map.buttons[q.button] = { b: down }; this.next(at); }

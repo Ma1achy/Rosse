@@ -30,7 +30,7 @@ export const isSaid = (s: Said) => s.struck.length > 0 || s.held.length > 0 || O
 
 const one = (x: number) => x < -1 ? -1 : x > 1 ? 1 : x;
 /** Levels to 1/1024, amounts to 2^-20 (of a radian, a pixel, a power of e). */
-const LEVEL = 1024, AMOUNT = 1048576;
+export const LEVEL = 1024, AMOUNT = 1048576;
 const round = (x: number, to: number) => { const r = Math.round(x * to) / to; return r === 0 ? 0 : r; };
 /** A stick's middle is a round place, and its edge counts as full a little before the end, which worn sticks no longer reach. */
 export function stick(x: number, y: number, dead: number, curve: number, edge = 0.96): [number, number] {

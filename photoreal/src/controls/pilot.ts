@@ -73,16 +73,19 @@ export class Pilot {
         if (k === 1) { cam.flyQuat = [...g.quat]; st.glance = undefined; }
       }
     }
+    // Through a long lens the same hand turns less: what is seen crosses the picture at the same speed.
+    const field = turn[0] || turn[1] ? Math.min(1, cam.height / 2 / cameraFocalPx(cam) / USUAL) : 1;
+    let yaw = turn[0] * field, pitch = turn[1] * field;
     if (st.glance && (ahead || right || up)) {
-      // While they look about, the way stays the one from before.
+      // While the eyes look about, the way stays the one from before. They turn first, for the way is told in their axes.
+      const speed = cam.flyVel; cam.flyVel = [0, 0, 0];
+      moved = stepFlyCamera(cam, { forward: 0, right: 0, up: 0, roll: 0, yawDeltaRad: yaw, pitchDeltaRad: pitch }, 0) || moved;
+      cam.flyVel = speed; yaw = pitch = 0;
       const o = cameraRotationMatrix({ ...cam, flyQuat: st.glance.quat }), n = cameraRotationMatrix(cam);
       const w = [0, 1, 2].map(i => right * o[i]! - up * o[3 + i]! - ahead * o[6 + i]!), dot = (r: number) => w[0]! * n[r]! + w[1]! * n[r + 1]! + w[2]! * n[r + 2]!;
       right = dot(0); up = -dot(3); ahead = -dot(6);
     }
-    // Through a long lens the same hand turns less: what is seen crosses the picture at the same speed.
-    const field = turn[0] || turn[1] ? Math.min(1, cam.height / 2 / cameraFocalPx(cam) / USUAL) : 1;
-    const input = { forward: ahead, right, up, roll: axis(s, 'roll'), yawDeltaRad: turn[0] * field, pitchDeltaRad: turn[1] * field };
-    return stepFlyCamera(cam, input, dt, this.world.anchors?.(), this.world.frames?.()) || moved;
+    return stepFlyCamera(cam, { forward: ahead, right, up, roll: axis(s, 'roll'), yawDeltaRad: yaw, pitchDeltaRad: pitch }, dt, this.world.anchors?.(), this.world.frames?.()) || moved;
   }
 
   /** All steps of a frame, and the part of one after them. `each` sees every step. Says whether there is something new to draw. */
