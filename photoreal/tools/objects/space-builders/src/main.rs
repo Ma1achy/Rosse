@@ -1,4 +1,4 @@
-mod budget; mod bvh; mod globe; mod mats; mod math; mod mesh; mod parts; mod record; mod scenes; mod skin; mod trace;
+mod budget; mod bvh; mod far; mod globe; mod great; mod mats; mod math; mod mesh; mod land; mod places; mod parts; mod record; mod scenes; mod skin; mod trace;
 use std::io::Write;
 fn main() {
     let a: Vec<String> = std::env::args().collect(); if a.len() < 2 || a[1] == "budget" { println!("{}", budget::table()); return }

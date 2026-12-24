@@ -26,7 +26,8 @@
  },
  "place": {
   "sun": 1361,
-  "shade": 0.02
+  "shade": 0.02,
+  "sink": 150
  },
  "state": {
   "worn": 0.4,

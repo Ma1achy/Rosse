@@ -11,7 +11,7 @@
   "piece": 7,
   "join": "weld",
   "cell": 0.3,
-  "trad": 300
+  "trad": 285
  },
  "need": {
   "crew": 18,
@@ -22,7 +22,8 @@
  },
  "place": {
   "sun": 900,
-  "shade": 0.5
+  "shade": 0.5,
+  "sink": 279
  },
  "state": {
   "worn": 0.7

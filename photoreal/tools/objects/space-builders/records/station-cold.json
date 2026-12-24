@@ -20,7 +20,9 @@
   "pressure": 15000.0,
   "supply": 60
  },
- "place": {},
+ "place": {
+  "sink": 60
+ },
  "state": {
   "worn": 0.5
  }
