@@ -1,0 +1,66 @@
+# hoop, from aliens-2. Written by anchors.ts; do not edit.
+body hoop cell=0.057
+bone root - from=0,0,0 len=.001 dir=0
+bone limba-0~ root len=6 dir=90 splay=68 place=0,0,16 r=0.2737,0.2737 range=-110,110,-30,40,-30,30
+bone limba-1~ limba-0 len=6 dir=-90 splay=70 r=0.2737,0.2737 range=-110,110,-30,40,-30,30
+bone limba-2~ limba-1 len=6 dir=-90 splay=32 r=0.2737,0.2737 range=-110,110,-30,40,-30,30
+bone limba-3~ limba-2 len=6 dir=-90 splay=6 r=0.2737,0.2737 range=-110,110,-30,40,-30,30
+bone arma-0~ limba-0 len=12 dir=-90 splay=0 place=0,3.3382,17.3264 r=0.024,0.024 range=-35,35,-35,35,-25,25
+bone armb-0~ limba-1 len=11.04 dir=-90 splay=0 place=0,6.2451,17.6899 r=0.024,0.024 range=-35,35,-35,35,-25,25
+bone armc-0~ limba-1 len=9.72 dir=-90 splay=0 place=0,9.1472,16.9043 r=0.024,0.024 range=-35,35,-35,35,-25,25
+bone armd-0~ limba-2 len=7.8 dir=-90 splay=0 place=0,11.5672,15.2051 r=0.024,0.024 range=-35,35,-35,35,-25,25
+bone arme-0~ limba-2 len=5.4 dir=-90 splay=0 place=0,13.3219,12.7212 r=0.024,0.024 range=-35,35,-35,35,-25,25
+bone armf-0~ limba-3 len=3 dir=-90 splay=0 place=0,14.3907,9.874 r=0.024,0.024 range=-35,35,-35,35,-25,25
+mark foot-limba-~ limba-3 1 0 0
+mark hand-arma-~ arma-0 1 0 0
+mark hand-armb-~ armb-0 1 0 0
+mark hand-armc-~ armc-0 1 0 0
+mark hand-armd-~ armd-0 1 0 0
+mark hand-arme-~ arme-0 1 0 0
+mark hand-armf-~ armf-0 1 0 0
+loft f-limba-~ k=0.3194
+  limba-0 0 1.4 1.4 1.4
+  limba-0 0.35 1.3447 1.3447 1.3447
+  limba-0 0.65 1.278 1.278 1.278
+  limba-0 1 1.2 1.2 1.2
+  limba-1 0.35 1.126 1.126 1.126
+  limba-1 0.65 1.0626 1.0626 1.0626
+  limba-1 1 1 1 1
+  limba-2 0.35 0.9377 0.9377 0.9377
+  limba-2 0.65 0.8942 0.8942 0.8942
+  limba-2 1 0.9 0.9 0.9
+  limba-3 0.35 1.0191 1.0191 1.0191
+  limba-3 0.65 1.1696 1.1696 1.1696
+  limba-3 1 1.3 1.3 1.3
+loft f-arma-~ k=0.028
+  arma-0 0 0.12 0.12 0.12
+  arma-0 0.35 0.0925 0.0925 0.0925
+  arma-0 0.65 0.0693 0.0693 0.0693
+  arma-0 1 0.05 0.05 0.05
+loft f-armb-~ k=0.028
+  armb-0 0 0.12 0.12 0.12
+  armb-0 0.35 0.0925 0.0925 0.0925
+  armb-0 0.65 0.0693 0.0693 0.0693
+  armb-0 1 0.05 0.05 0.05
+loft f-armc-~ k=0.028
+  armc-0 0 0.12 0.12 0.12
+  armc-0 0.35 0.0925 0.0925 0.0925
+  armc-0 0.65 0.0693 0.0693 0.0693
+  armc-0 1 0.05 0.05 0.05
+loft f-armd-~ k=0.028
+  armd-0 0 0.12 0.12 0.12
+  armd-0 0.35 0.0925 0.0925 0.0925
+  armd-0 0.65 0.0693 0.0693 0.0693
+  armd-0 1 0.05 0.05 0.05
+loft f-arme-~ k=0.028
+  arme-0 0 0.12 0.12 0.12
+  arme-0 0.35 0.0925 0.0925 0.0925
+  arme-0 0.65 0.0693 0.0693 0.0693
+  arme-0 1 0.05 0.05 0.05
+loft f-armf-~ k=0.028
+  armf-0 0 0.12 0.12 0.12
+  armf-0 0.35 0.0925 0.0925 0.0925
+  armf-0 0.65 0.0693 0.0693 0.0693
+  armf-0 1 0.05 0.05 0.05
+web n~ arma- armb- armc- armd- arme- armf- hollow=0 sag=0 from=0 to=1
+skin * thick=0.0197 gap=0.0786 slide=.6 edge=0.1192

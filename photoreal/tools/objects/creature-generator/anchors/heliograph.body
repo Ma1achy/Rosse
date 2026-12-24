@@ -1,0 +1,55 @@
+# heliograph, from aliens-2. Written by anchors.ts; do not edit.
+body heliograph cell=0.004
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.5 dir=4 splay=0 place=-0.5,0,0.75 r=0.0451,0.0451 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.5 dir=0 splay=0 r=0.0451,0.0451 range=-10,10,-12,12,-8,8
+bone limba-0~ trunka-0 len=0.35 dir=-70 splay=0 place=-0.446,0.0744,0.6952 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limba-1~ limba-0 len=0.35 dir=-105 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limba-2~ limba-1 len=0.1 dir=-10 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limbb-0~ trunka-1 len=0.35 dir=-70 splay=0 place=0.4188,0.0696,0.729 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limbb-1~ limbb-0 len=0.35 dir=-105 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limbb-2~ limbb-1 len=0.1 dir=-10 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone heada-0 trunka-1 len=0.3 dir=30 splay=0 place=0.4988,0,0.7849 r=0.0242,0.0242 range=-35,35,-35,35,-25,25
+bone heada-1 heada-0 len=0.3 dir=-10 splay=0 r=0.0242,0.0242 range=-35,35,-35,35,-25,25
+mark foot-limba-~ limba-2 1 0 0
+mark foot-limbb-~ limbb-2 1 0 0
+loft f-trunka- k=0.0527
+  trunka-0 0 0.14 0.14 0.12
+  trunka-0 0.35 0.1706 0.1706 0.1399
+  trunka-0 0.65 0.1989 0.1989 0.1592
+  trunka-0 1 0.22 0.22 0.1775
+  trunka-1 0.35 0.2187 0.2187 0.179
+  trunka-1 0.65 0.1744 0.1744 0.1438
+  trunka-1 1 0.12 0.12 0.1
+loft f-limba-~ k=0.0104
+  limba-0 0 0.08 0.08 0.08
+  limba-0 0.35 0.0651 0.0651 0.0651
+  limba-0 0.65 0.0494 0.0494 0.0494
+  limba-0 1 0.0383 0.0383 0.0383
+  limba-1 0.35 0.032 0.032 0.032
+  limba-1 0.65 0.0291 0.0291 0.0291
+  limba-1 1 0.0293 0.0293 0.0293
+  limba-2 0.35 0.0297 0.0297 0.0297
+  limba-2 0.65 0.0299 0.0299 0.0299
+  limba-2 1 0.03 0.03 0.03
+loft f-limbb-~ k=0.0104
+  limbb-0 0 0.08 0.08 0.08
+  limbb-0 0.35 0.0651 0.0651 0.0651
+  limbb-0 0.65 0.0494 0.0494 0.0494
+  limbb-0 1 0.0383 0.0383 0.0383
+  limbb-1 0.35 0.032 0.032 0.032
+  limbb-1 0.65 0.0291 0.0291 0.0291
+  limbb-1 1 0.0293 0.0293 0.0293
+  limbb-2 0.35 0.0297 0.0297 0.0297
+  limbb-2 0.65 0.0299 0.0299 0.0299
+  limbb-2 1 0.03 0.03 0.03
+loft f-heada- k=0.0282
+  heada-0 0 0.09 0.09 0.09
+  heada-0 0.35 0.0834 0.0834 0.0834
+  heada-0 0.65 0.0799 0.0799 0.0799
+  heada-0 1 0.0938 0.0938 0.0938
+  heada-1 0.35 0.0992 0.0992 0.0992
+  heada-1 0.65 0.0685 0.0685 0.0685
+  heada-1 1 0.03 0.03 0.03
+blade p trunka- h=0.2,0.5,0.5,0.2 lean=60 sweep=0 pair=1
+skin * thick=0.0014 gap=0.0055 slide=.6 edge=0.0084

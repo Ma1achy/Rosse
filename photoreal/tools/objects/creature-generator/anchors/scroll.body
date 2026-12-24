@@ -1,0 +1,47 @@
+# scroll, from aliens-2. Written by anchors.ts; do not edit.
+body scroll cell=0.0048
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.19 dir=40 splay=0 place=0,0,0.1 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.1864 dir=43.3417 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-2 trunka-1 len=0.1787 dir=57.9155 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-3 trunka-2 len=0.1836 dir=73.4869 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-4 trunka-3 len=0.1812 dir=86.8273 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-5 trunka-4 len=0.1731 dir=110.9895 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-6 trunka-5 len=0.1832 dir=131.8117 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-7 trunka-6 len=0.1653 dir=165.4964 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-8 trunka-7 len=0.1715 dir=-160.8994 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-9 trunka-8 len=0.1777 dir=-106.1473 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+loft f-trunka- k=0.0116
+  trunka-0 0 0.06 0.06 0.06
+  trunka-0 0.35 0.0601 0.0601 0.0601
+  trunka-0 0.65 0.0603 0.0603 0.0603
+  trunka-0 1 0.0605 0.0605 0.0605
+  trunka-1 0.35 0.0607 0.0607 0.0607
+  trunka-1 0.65 0.0607 0.0607 0.0607
+  trunka-1 1 0.0606 0.0606 0.0606
+  trunka-2 0.35 0.0603 0.0603 0.0603
+  trunka-2 0.65 0.0596 0.0596 0.0596
+  trunka-2 1 0.0585 0.0585 0.0585
+  trunka-3 0.35 0.057 0.057 0.057
+  trunka-3 0.65 0.0555 0.0555 0.0555
+  trunka-3 1 0.0538 0.0538 0.0538
+  trunka-4 0.35 0.0521 0.0521 0.0521
+  trunka-4 0.65 0.051 0.051 0.051
+  trunka-4 1 0.05 0.05 0.05
+  trunka-5 0.35 0.0497 0.0497 0.0497
+  trunka-5 0.65 0.0498 0.0498 0.0498
+  trunka-5 1 0.0502 0.0502 0.0502
+  trunka-6 0.35 0.0508 0.0508 0.0508
+  trunka-6 0.65 0.0511 0.0511 0.0511
+  trunka-6 1 0.0511 0.0511 0.0511
+  trunka-7 0.35 0.0505 0.0505 0.0505
+  trunka-7 0.65 0.0493 0.0493 0.0493
+  trunka-7 1 0.047 0.047 0.047
+  trunka-8 0.35 0.0439 0.0439 0.0439
+  trunka-8 0.65 0.041 0.041 0.041
+  trunka-8 1 0.0375 0.0375 0.0375
+  trunka-9 0.35 0.0343 0.0343 0.0343
+  trunka-9 0.65 0.0319 0.0319 0.0319
+  trunka-9 1 0.03 0.03 0.03
+blade s trunka- h=0.6,0.7,0.6,0.4 lean=90 sweep=0 pair=1
+skin * thick=0.0016 gap=0.0066 slide=.6 edge=0.01

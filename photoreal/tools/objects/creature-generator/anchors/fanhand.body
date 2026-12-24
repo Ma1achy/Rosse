@@ -1,0 +1,46 @@
+# fanhand, from aliens-2. Written by anchors.ts; do not edit.
+body fanhand cell=0.0026
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.15 dir=60 splay=0 place=0,0,1 r=0.0222,0.0222 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.15 dir=70 splay=0 r=0.0222,0.0222 range=-10,10,-12,12,-8,8
+bone arma-0~ trunka-0 len=0.15 dir=-67.824 splay=46.0418 place=0.015,0,1.026 r=0.0025,0.0025 range=-35,35,-35,35,-25,25
+bone arma-1~ arma-0 len=0.15 dir=-33.6901 splay=25.6589 r=0.0025,0.0025 range=-35,35,-35,35,-25,25
+bone armb-0~ trunka-1 len=0.15 dir=67.824 splay=46.0418 place=0.116,0,1.2427 r=0.0025,0.0025 range=-35,35,-35,35,-25,25
+bone armb-1~ armb-0 len=0.15 dir=53.9948 splay=18.7472 r=0.0025,0.0025 range=-35,35,-35,35,-25,25
+bone heada-0 trunka-1 len=0.08 dir=60 splay=0 place=0.1263,0,1.2709 r=0.0122,0.0122 range=-35,35,-35,35,-25,25
+bone heada-1 heada-0 len=0.08 dir=10 splay=0 r=0.0122,0.0122 range=-35,35,-35,35,-25,25
+mark hand-arma-~ arma-1 1 0 0
+mark hand-armb-~ armb-1 1 0 0
+loft f-trunka- k=0.0259
+  trunka-0 0 0.05 0.05 0.05
+  trunka-0 0.35 0.0659 0.0659 0.0659
+  trunka-0 0.65 0.0796 0.0796 0.0796
+  trunka-0 1 0.0838 0.0838 0.0838
+  trunka-1 0.35 0.0796 0.0796 0.0796
+  trunka-1 0.65 0.0659 0.0659 0.0659
+  trunka-1 1 0.05 0.05 0.05
+loft f-arma-~ k=0.0029
+  arma-0 0 0.03 0.03 0.03
+  arma-0 0.35 0.0253 0.0253 0.0227
+  arma-0 0.65 0.0203 0.0203 0.0198
+  arma-0 1 0.0147 0.0147 0.0331
+  arma-1 0.35 0.0098 0.0098 0.0506
+  arma-1 0.65 0.007 0.007 0.0613
+  arma-1 1 0.005 0.005 0.07
+loft f-armb-~ k=0.0029
+  armb-0 0 0.03 0.03 0.03
+  armb-0 0.35 0.0253 0.0253 0.0227
+  armb-0 0.65 0.0203 0.0203 0.0198
+  armb-0 1 0.0147 0.0147 0.0331
+  armb-1 0.35 0.0098 0.0098 0.0506
+  armb-1 0.65 0.007 0.007 0.0613
+  armb-1 1 0.005 0.005 0.07
+loft f-heada- k=0.0142
+  heada-0 0 0.05 0.05 0.05
+  heada-0 0.35 0.0548 0.0548 0.0548
+  heada-0 0.65 0.0598 0.0598 0.0598
+  heada-0 1 0.06 0.06 0.06
+  heada-1 0.35 0.0481 0.0481 0.0481
+  heada-1 0.65 0.033 0.033 0.033
+  heada-1 1 0.02 0.02 0.02
+skin * thick=0.0009 gap=0.0036 slide=.6 edge=0.0054

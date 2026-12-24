@@ -1,0 +1,89 @@
+# outrigger, from aliens-2. Written by anchors.ts; do not edit.
+body outrigger cell=0.0093
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.25 dir=6 splay=0 place=-0.7,0,1.2 r=0.0391,0.0391 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.2497 dir=4.501 splay=0 r=0.0391,0.0391 range=-10,10,-12,12,-8,8
+bone trunka-2 trunka-1 len=0.2497 dir=1.499 splay=0 r=0.0391,0.0391 range=-10,10,-12,12,-8,8
+bone trunka-3 trunka-2 len=0.2498 dir=0.4978 splay=0 r=0.0391,0.0391 range=-10,10,-12,12,-8,8
+bone trunka-4 trunka-3 len=0.2491 dir=5.6266 splay=0 r=0.0391,0.0391 range=-10,10,-12,12,-8,8
+bone trunka-5 trunka-4 len=0.25 dir=9.8756 splay=0 r=0.0391,0.0391 range=-10,10,-12,12,-8,8
+bone limba-0~ trunka-0 len=0.42 dir=-70 splay=0 place=-0.6208,0.0877,1.1642 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limba-1~ limba-0 len=0.441 dir=-112 splay=0 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limba-2~ limba-1 len=0.441 dir=-84 splay=0 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limbb-0~ trunka-2 len=0.36 dir=-70 splay=0 place=0.025,0.1077,1.1983 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limbb-1~ limbb-0 len=0.378 dir=-112 splay=0 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limbb-2~ limbb-1 len=0.378 dir=-84 splay=0 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limbc-0~ trunka-5 len=0.4 dir=-70 splay=0 place=0.6797,0.0773,1.2628 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limbc-1~ limbc-0 len=0.42 dir=-112 splay=0 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone limbc-2~ limbc-1 len=0.42 dir=-84 splay=0 r=0.0093,0.0093 range=-110,110,-30,40,-30,30
+bone necka-0 trunka-5 len=0.5 dir=50 splay=0 place=0.7912,0,1.3217 r=0.016,0.016 range=-35,35,-35,35,-25,25
+bone necka-1 necka-0 len=0.4 dir=60 splay=0 r=0.016,0.016 range=-35,35,-35,35,-25,25
+bone necka-2 necka-1 len=0.35 dir=-20 splay=0 r=0.016,0.016 range=-35,35,-35,35,-25,25
+mark foot-limba-~ limba-2 1 0 0
+mark foot-limbb-~ limbb-2 1 0 0
+mark foot-limbc-~ limbc-2 1 0 0
+loft f-trunka- k=0.0456
+  trunka-0 0 0.14 0.14 0.14
+  trunka-0 0.35 0.1474 0.1474 0.1474
+  trunka-0 0.65 0.1567 0.1567 0.1567
+  trunka-0 1 0.1681 0.1681 0.1681
+  trunka-1 0.35 0.1774 0.1774 0.1774
+  trunka-1 0.65 0.1815 0.1815 0.1815
+  trunka-1 1 0.1822 0.1822 0.1822
+  trunka-2 0.35 0.1807 0.1807 0.1807
+  trunka-2 0.65 0.1795 0.1795 0.1795
+  trunka-2 1 0.18 0.18 0.18
+  trunka-3 0.35 0.1858 0.1858 0.1858
+  trunka-3 0.65 0.1937 0.1937 0.1937
+  trunka-3 1 0.2015 0.2015 0.2015
+  trunka-4 0.35 0.2027 0.2027 0.2027
+  trunka-4 0.65 0.1943 0.1943 0.1943
+  trunka-4 1 0.1719 0.1719 0.1719
+  trunka-5 0.35 0.1428 0.1428 0.1428
+  trunka-5 0.65 0.119 0.119 0.119
+  trunka-5 1 0.1 0.1 0.1
+loft f-limba-~ k=0.0108
+  limba-0 0 0.1 0.1 0.1
+  limba-0 0.35 0.0888 0.0888 0.0888
+  limba-0 0.65 0.0755 0.0755 0.0755
+  limba-0 1 0.0611 0.0611 0.0611
+  limba-1 0.35 0.0501 0.0501 0.0501
+  limba-1 0.65 0.0422 0.0422 0.0422
+  limba-1 1 0.0353 0.0353 0.0353
+  limba-2 0.35 0.0316 0.0316 0.0316
+  limba-2 0.65 0.0306 0.0306 0.0306
+  limba-2 1 0.03 0.03 0.03
+loft f-limbb-~ k=0.0108
+  limbb-0 0 0.1 0.1 0.1
+  limbb-0 0.35 0.0888 0.0888 0.0888
+  limbb-0 0.65 0.0755 0.0755 0.0755
+  limbb-0 1 0.0611 0.0611 0.0611
+  limbb-1 0.35 0.0501 0.0501 0.0501
+  limbb-1 0.65 0.0422 0.0422 0.0422
+  limbb-1 1 0.0353 0.0353 0.0353
+  limbb-2 0.35 0.0316 0.0316 0.0316
+  limbb-2 0.65 0.0306 0.0306 0.0306
+  limbb-2 1 0.03 0.03 0.03
+loft f-limbc-~ k=0.0108
+  limbc-0 0 0.1 0.1 0.1
+  limbc-0 0.35 0.0888 0.0888 0.0888
+  limbc-0 0.65 0.0755 0.0755 0.0755
+  limbc-0 1 0.0611 0.0611 0.0611
+  limbc-1 0.35 0.0501 0.0501 0.0501
+  limbc-1 0.65 0.0422 0.0422 0.0422
+  limbc-1 1 0.0353 0.0353 0.0353
+  limbc-2 0.35 0.0316 0.0316 0.0316
+  limbc-2 0.65 0.0306 0.0306 0.0306
+  limbc-2 1 0.03 0.03 0.03
+loft f-necka- k=0.0187
+  necka-0 0 0.1 0.1 0.1
+  necka-0 0.35 0.0841 0.0841 0.0841
+  necka-0 0.65 0.069 0.069 0.069
+  necka-0 1 0.0547 0.0547 0.0547
+  necka-1 0.35 0.0502 0.0502 0.0502
+  necka-1 0.65 0.059 0.059 0.059
+  necka-1 1 0.0701 0.0701 0.0701
+  necka-2 0.35 0.0624 0.0624 0.0624
+  necka-2 0.65 0.0456 0.0456 0.0456
+  necka-2 1 0.03 0.03 0.03
+skin * thick=0.0032 gap=0.0128 slide=.6 edge=0.0194

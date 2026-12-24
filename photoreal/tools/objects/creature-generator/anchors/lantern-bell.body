@@ -1,0 +1,102 @@
+# lantern-bell, from aliens-2. Written by anchors.ts; do not edit.
+body lantern-bell cell=0.005
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.5 dir=-90 splay=0 place=0,0,2.4 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.25 dir=-90 splay=0 r=0.0099,0.0099 range=-10,10,-12,12,-8,8
+bone arma-0 trunka-1 len=0.2 dir=-80 splay=0 place=0.104,0,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone arma-1 arma-0 len=0.2 dir=-100 splay=0 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armb-0 trunka-1 len=0.2 dir=-82.8929 splay=7.053 place=0.0735,0.0735,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armb-1 armb-0 len=0.2 dir=-97.1071 splay=-7.053 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armc-0 trunka-1 len=0.2 dir=-90 splay=10 place=0,0.104,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armc-1 armc-0 len=0.2 dir=-90 splay=-10 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armd-0 trunka-1 len=0.2 dir=-97.1071 splay=7.053 place=-0.0735,0.0735,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armd-1 armd-0 len=0.2 dir=-82.8929 splay=-7.053 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone arme-0 trunka-1 len=0.2 dir=-100 splay=0 place=-0.104,0,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone arme-1 arme-0 len=0.2 dir=-80 splay=0 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armf-0 trunka-1 len=0.2 dir=-97.1071 splay=-7.053 place=-0.0735,-0.0735,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armf-1 armf-0 len=0.2 dir=-82.8929 splay=7.053 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armg-0 trunka-1 len=0.2 dir=-90 splay=-10 place=0,-0.104,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armg-1 armg-0 len=0.2 dir=-90 splay=10 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armh-0 trunka-1 len=0.2 dir=-82.8929 splay=-7.053 place=0.0735,-0.0735,1.65 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+bone armh-1 armh-0 len=0.2 dir=-97.1071 splay=7.053 r=0.0017,0.0017 range=-35,35,-35,35,-25,25
+mark hand-arma- arma-1 1 0 0
+mark hand-armb- armb-1 1 0 0
+mark hand-armc- armc-1 1 0 0
+mark hand-armd- armd-1 1 0 0
+mark hand-arme- arme-1 1 0 0
+mark hand-armf- armf-1 1 0 0
+mark hand-armg- armg-1 1 0 0
+mark hand-armh- armh-1 1 0 0
+loft f-trunka- k=0.0116
+  trunka-0 0 0.01 0.01 0.01
+  trunka-0 0.35 0.0098 0.0098 0.0098
+  trunka-0 0.65 0.0685 0.0685 0.0685
+  trunka-0 1 0.1365 0.1365 0.1365
+  trunka-1 0.35 0.151 0.151 0.151
+  trunka-1 0.65 0.1426 0.1426 0.1426
+  trunka-1 1 0.13 0.13 0.13
+loft f-arma- k=0.002
+  arma-0 0 0.012 0.012 0.012
+  arma-0 0.35 0.0109 0.0109 0.0109
+  arma-0 0.65 0.0096 0.0096 0.0096
+  arma-0 1 0.008 0.008 0.008
+  arma-1 0.35 0.0064 0.0064 0.0064
+  arma-1 0.65 0.0051 0.0051 0.0051
+  arma-1 1 0.004 0.004 0.004
+loft f-armb- k=0.002
+  armb-0 0 0.012 0.012 0.012
+  armb-0 0.35 0.0109 0.0109 0.0109
+  armb-0 0.65 0.0096 0.0096 0.0096
+  armb-0 1 0.008 0.008 0.008
+  armb-1 0.35 0.0064 0.0064 0.0064
+  armb-1 0.65 0.0051 0.0051 0.0051
+  armb-1 1 0.004 0.004 0.004
+loft f-armc- k=0.002
+  armc-0 0 0.012 0.012 0.012
+  armc-0 0.35 0.0109 0.0109 0.0109
+  armc-0 0.65 0.0096 0.0096 0.0096
+  armc-0 1 0.008 0.008 0.008
+  armc-1 0.35 0.0064 0.0064 0.0064
+  armc-1 0.65 0.0051 0.0051 0.0051
+  armc-1 1 0.004 0.004 0.004
+loft f-armd- k=0.002
+  armd-0 0 0.012 0.012 0.012
+  armd-0 0.35 0.0109 0.0109 0.0109
+  armd-0 0.65 0.0096 0.0096 0.0096
+  armd-0 1 0.008 0.008 0.008
+  armd-1 0.35 0.0064 0.0064 0.0064
+  armd-1 0.65 0.0051 0.0051 0.0051
+  armd-1 1 0.004 0.004 0.004
+loft f-arme- k=0.002
+  arme-0 0 0.012 0.012 0.012
+  arme-0 0.35 0.0109 0.0109 0.0109
+  arme-0 0.65 0.0096 0.0096 0.0096
+  arme-0 1 0.008 0.008 0.008
+  arme-1 0.35 0.0064 0.0064 0.0064
+  arme-1 0.65 0.0051 0.0051 0.0051
+  arme-1 1 0.004 0.004 0.004
+loft f-armf- k=0.002
+  armf-0 0 0.012 0.012 0.012
+  armf-0 0.35 0.0109 0.0109 0.0109
+  armf-0 0.65 0.0096 0.0096 0.0096
+  armf-0 1 0.008 0.008 0.008
+  armf-1 0.35 0.0064 0.0064 0.0064
+  armf-1 0.65 0.0051 0.0051 0.0051
+  armf-1 1 0.004 0.004 0.004
+loft f-armg- k=0.002
+  armg-0 0 0.012 0.012 0.012
+  armg-0 0.35 0.0109 0.0109 0.0109
+  armg-0 0.65 0.0096 0.0096 0.0096
+  armg-0 1 0.008 0.008 0.008
+  armg-1 0.35 0.0064 0.0064 0.0064
+  armg-1 0.65 0.0051 0.0051 0.0051
+  armg-1 1 0.004 0.004 0.004
+loft f-armh- k=0.002
+  armh-0 0 0.012 0.012 0.012
+  armh-0 0.35 0.0109 0.0109 0.0109
+  armh-0 0.65 0.0096 0.0096 0.0096
+  armh-0 1 0.008 0.008 0.008
+  armh-1 0.35 0.0064 0.0064 0.0064
+  armh-1 0.65 0.0051 0.0051 0.0051
+  armh-1 1 0.004 0.004 0.004
+skin * thick=0.0017 gap=0.0069 slide=.6 edge=0.0104

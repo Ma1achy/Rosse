@@ -1,0 +1,37 @@
+# shade-glider, from aliens-2. Written by anchors.ts; do not edit.
+body shade-glider cell=0.0015
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.3 dir=0 splay=0 place=-0.3,0,2 r=0.019,0.019 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.3 dir=4 splay=0 r=0.019,0.019 range=-10,10,-12,12,-8,8
+bone arma-0~ trunka-1 len=0.3 dir=11.8712 splay=59.4607 place=0.2394,0,2.0167 r=0.0043,0.0043 range=-35,35,-35,35,-25,25
+bone arma-1~ arma-0 len=0.3 dir=0 splay=70 r=0.0043,0.0043 range=-35,35,-35,35,-25,25
+bone armb-0~ trunka-0 len=0.3 dir=170.7136 splay=49.6274 place=-0.27,0,2 r=0.0043,0.0043 range=-35,35,-35,35,-25,25
+bone armb-1~ armb-0 len=0.3 dir=180 splay=60 r=0.0043,0.0043 range=-35,35,-35,35,-25,25
+mark hand-arma-~ arma-1 1 0 0
+mark hand-armb-~ armb-1 1 0 0
+loft f-trunka- k=0.0221
+  trunka-0 0 0.04 0.04 0.04
+  trunka-0 0.35 0.0553 0.0553 0.0553
+  trunka-0 0.65 0.0695 0.0695 0.0695
+  trunka-0 1 0.0788 0.0788 0.0788
+  trunka-1 0.35 0.0797 0.0797 0.0797
+  trunka-1 0.65 0.0666 0.0666 0.0666
+  trunka-1 1 0.05 0.05 0.05
+loft f-arma-~ k=0.005
+  arma-0 0 0.03 0.03 0.03
+  arma-0 0.35 0.0272 0.0272 0.0272
+  arma-0 0.65 0.0239 0.0239 0.0239
+  arma-0 1 0.02 0.02 0.02
+  arma-1 0.35 0.0161 0.0161 0.0161
+  arma-1 0.65 0.0128 0.0128 0.0128
+  arma-1 1 0.01 0.01 0.01
+loft f-armb-~ k=0.005
+  armb-0 0 0.03 0.03 0.03
+  armb-0 0.35 0.0272 0.0272 0.0272
+  armb-0 0.65 0.0239 0.0239 0.0239
+  armb-0 1 0.02 0.02 0.02
+  armb-1 0.35 0.0161 0.0161 0.0161
+  armb-1 0.65 0.0128 0.0128 0.0128
+  armb-1 1 0.01 0.01 0.01
+web s~ arma- armb- hollow=0.2 sag=0 from=0 to=1
+skin * thick=0.0001 gap=0.0003 slide=.6 edge=0.0004

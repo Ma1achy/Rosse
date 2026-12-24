@@ -1,0 +1,85 @@
+# coatrack, from aliens-2. Written by anchors.ts; do not edit.
+body coatrack cell=0.0143
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.5 dir=10 splay=0 place=-0.5,0,1.6 r=0.0683,0.0683 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.5 dir=20 splay=0 r=0.0683,0.0683 range=-10,10,-12,12,-8,8
+bone limba-0~ trunka-0 len=0.7 dir=-84 splay=0 place=-0.3924,0.105,1.5657 r=0.0183,0.0183 range=-110,110,-30,40,-30,30
+bone limba-1~ limba-0 len=0.8 dir=-92 splay=0 r=0.0183,0.0183 range=-110,110,-30,40,-30,30
+bone limbb-0~ trunka-1 len=0.7 dir=-84 splay=0 place=0.391,0.133,1.7612 r=0.0183,0.0183 range=-110,110,-30,40,-30,30
+bone limbb-1~ limbb-0 len=0.8 dir=-92 splay=0 r=0.0183,0.0183 range=-110,110,-30,40,-30,30
+bone necka-0 trunka-1 len=0.8 dir=60 splay=0 place=0.4623,0,1.8578 r=0.0142,0.0142 range=-35,35,-35,35,-25,25
+bone necka-1 necka-0 len=0.8 dir=66 splay=0 r=0.0142,0.0142 range=-35,35,-35,35,-25,25
+bone necka-2 necka-1 len=0.3 dir=-10 splay=0 r=0.0142,0.0142 range=-35,35,-35,35,-25,25
+bone arma-0~ necka-0 len=0.3 dir=130.8934 splay=48.5904 place=0.6523,0,2.1869 r=0.006,0.006 range=-35,35,-35,35,-25,25
+bone armb-0~ necka-0 len=0.3 dir=130.8934 splay=48.5904 place=0.7931,0,2.4346 r=0.006,0.006 range=-35,35,-35,35,-25,25
+bone armc-0~ necka-1 len=0.3 dir=130.8934 splay=48.5904 place=0.922,0,2.6883 r=0.006,0.006 range=-35,35,-35,35,-25,25
+bone armd-0~ necka-1 len=0.3 dir=130.8934 splay=48.5904 place=1.0392,0,2.948 r=0.006,0.006 range=-35,35,-35,35,-25,25
+bone arme-0~ necka-1 len=0.3 dir=130.8934 splay=48.5904 place=1.156,0,3.2068 r=0.006,0.006 range=-35,35,-35,35,-25,25
+mark foot-limba-~ limba-1 1 0 0
+mark foot-limbb-~ limbb-1 1 0 0
+mark hand-arma-~ arma-0 1 0 0
+mark hand-armb-~ armb-0 1 0 0
+mark hand-armc-~ armc-0 1 0 0
+mark hand-armd-~ armd-0 1 0 0
+mark hand-arme-~ arme-0 1 0 0
+loft f-trunka- k=0.0797
+  trunka-0 0 0.15 0.15 0.15
+  trunka-0 0.35 0.2012 0.2012 0.2012
+  trunka-0 0.65 0.2482 0.2482 0.2482
+  trunka-0 1 0.2762 0.2762 0.2762
+  trunka-1 0.35 0.2792 0.2792 0.2792
+  trunka-1 0.65 0.2445 0.2445 0.2445
+  trunka-1 1 0.2 0.2 0.2
+loft f-limba-~ k=0.0213
+  limba-0 0 0.12 0.12 0.12
+  limba-0 0.35 0.0962 0.0962 0.0962
+  limba-0 0.65 0.0733 0.0733 0.0733
+  limba-0 1 0.0622 0.0622 0.0622
+  limba-1 0.35 0.06 0.06 0.06
+  limba-1 0.65 0.0636 0.0636 0.0636
+  limba-1 1 0.07 0.07 0.07
+loft f-limbb-~ k=0.0213
+  limbb-0 0 0.12 0.12 0.12
+  limbb-0 0.35 0.0962 0.0962 0.0962
+  limbb-0 0.65 0.0733 0.0733 0.0733
+  limbb-0 1 0.0622 0.0622 0.0622
+  limbb-1 0.35 0.06 0.06 0.06
+  limbb-1 0.65 0.0636 0.0636 0.0636
+  limbb-1 1 0.07 0.07 0.07
+loft f-necka- k=0.0165
+  necka-0 0 0.15 0.15 0.15
+  necka-0 0.35 0.1216 0.1216 0.1216
+  necka-0 0.65 0.0962 0.0962 0.0962
+  necka-0 1 0.0751 0.0751 0.0751
+  necka-1 0.35 0.0741 0.0741 0.0741
+  necka-1 0.65 0.09 0.09 0.09
+  necka-1 1 0.0712 0.0712 0.0712
+  necka-2 0.35 0.0543 0.0543 0.0543
+  necka-2 0.65 0.0408 0.0408 0.0408
+  necka-2 1 0.03 0.03 0.03
+loft f-arma-~ k=0.007
+  arma-0 0 0.02 0.02 0.1
+  arma-0 0.35 0.0207 0.0207 0.0977
+  arma-0 0.65 0.0174 0.0174 0.0711
+  arma-0 1 0.01 0.01 0.02
+loft f-armb-~ k=0.007
+  armb-0 0 0.02 0.02 0.1
+  armb-0 0.35 0.0207 0.0207 0.0977
+  armb-0 0.65 0.0174 0.0174 0.0711
+  armb-0 1 0.01 0.01 0.02
+loft f-armc-~ k=0.007
+  armc-0 0 0.02 0.02 0.1
+  armc-0 0.35 0.0207 0.0207 0.0977
+  armc-0 0.65 0.0174 0.0174 0.0711
+  armc-0 1 0.01 0.01 0.02
+loft f-armd-~ k=0.007
+  armd-0 0 0.02 0.02 0.1
+  armd-0 0.35 0.0207 0.0207 0.0977
+  armd-0 0.65 0.0174 0.0174 0.0711
+  armd-0 1 0.01 0.01 0.02
+loft f-arme-~ k=0.007
+  arme-0 0 0.02 0.02 0.1
+  arme-0 0.35 0.0207 0.0207 0.0977
+  arme-0 0.65 0.0174 0.0174 0.0711
+  arme-0 1 0.01 0.01 0.02
+skin * thick=0.0049 gap=0.0197 slide=.6 edge=0.0299

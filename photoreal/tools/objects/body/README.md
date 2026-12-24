@@ -33,7 +33,7 @@ One thing a line: `kind name words key=a,b,c`. `#` starts a remark. Indented lin
 |---|---|
 | `body NAME cell=` | size of the first net, metres; about 1/230 of the height. All small distances go with it |
 | `use NAME scale= skip=` | another record first, its flesh times `scale` |
-| `bone NAME PARENT` | `len`, `dir` (degrees in side view: 0 forward, 90 up, -90 down, 180 back), `splay` outward, `from=t,f,o` on the parent (else its end), `r=start,end` or `r=start,middle,end` gives it bulk, `range=flex,flex,abduct,abduct,twist,twist` from rest, `front=x,y,z`. Parent `-` is the root |
+| `bone NAME PARENT` | `len`, `dir` (degrees in side view: 0 forward, 90 up, -90 down, 180 back), `splay` outward, `from=t,f,o` on the parent (else its end) or `place=x,y,z` in the resting animal's own metres, `r=start,end` or `r=start,middle,end` gives it bulk, `range=flex,flex,abduct,abduct,twist,twist` from rest, `front=x,y,z`. Parent `-` is the root |
 | `chain NAME PARENT n=` | the same, n bones in a row, `dir` a list along it |
 | `loft NAME kind=bone\|organ\|fat k=` | sections as indented lines: `BONE t up down halfwidth [square-up square-down] f= o=` |
 | `muscle NAME P : P : P` | each P is `BONE t f o`. `w=` half widths along it, `t=` half thickness, `belly=`, `tend=` tendon shares at both ends, `roll=`, `lie=PARTS hold=` to rest on other flesh |

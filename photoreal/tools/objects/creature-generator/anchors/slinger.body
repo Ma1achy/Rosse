@@ -1,0 +1,70 @@
+# slinger, from aliens-2. Written by anchors.ts; do not edit.
+body slinger cell=0.0053
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.2167 dir=-13.9778 splay=0 place=-0.6,0,2.2 r=0.042,0.042 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.2153 dir=-9.6363 splay=0 r=0.042,0.042 range=-10,10,-12,12,-8,8
+bone trunka-2 trunka-1 len=0.2158 dir=-2.2308 splay=0 r=0.042,0.042 range=-10,10,-12,12,-8,8
+bone trunka-3 trunka-2 len=0.2155 dir=2.545 splay=0 r=0.042,0.042 range=-10,10,-12,12,-8,8
+bone trunka-4 trunka-3 len=0.2149 dir=11.0169 splay=0 r=0.042,0.042 range=-10,10,-12,12,-8,8
+bone trunka-5 trunka-4 len=0.2167 dir=15.9747 splay=0 r=0.042,0.042 range=-10,10,-12,12,-8,8
+bone arma-0~ trunka-0 len=0.5 dir=66.1413 splay=18.7472 place=-0.4598,0.0871,2.2249 r=0.0067,0.0067 range=-35,35,-35,35,-25,25
+bone arma-1~ arma-0 len=0.5 dir=99.408 splay=3.4049 r=0.0067,0.0067 range=-35,35,-35,35,-25,25
+bone arma-2~ arma-1 len=0.12 dir=0 splay=0 r=0.0067,0.0067 range=-35,35,-35,35,-25,25
+bone armb-0~ trunka-5 len=0.5 dir=66.1413 splay=18.7472 place=0.5277,0.1088,2.2474 r=0.0067,0.0067 range=-35,35,-35,35,-25,25
+bone armb-1~ armb-0 len=0.5 dir=99.408 splay=3.4049 r=0.0067,0.0067 range=-35,35,-35,35,-25,25
+bone armb-2~ armb-1 len=0.12 dir=0 splay=0 r=0.0067,0.0067 range=-35,35,-35,35,-25,25
+bone heada-0 trunka-5 len=0.2 dir=-30 splay=0 place=0.6726,0,2.2135 r=0.0259,0.0259 range=-35,35,-35,35,-25,25
+bone heada-1 heada-0 len=0.2 dir=-50 splay=0 r=0.0259,0.0259 range=-35,35,-35,35,-25,25
+mark hand-arma-~ arma-2 1 0 0
+mark hand-armb-~ armb-2 1 0 0
+loft f-trunka- k=0.049
+  trunka-0 0 0.12 0.12 0.12
+  trunka-0 0.35 0.1326 0.1326 0.1326
+  trunka-0 0.65 0.148 0.148 0.148
+  trunka-0 1 0.1688 0.1688 0.1688
+  trunka-1 0.35 0.1898 0.1898 0.1898
+  trunka-1 0.65 0.206 0.206 0.206
+  trunka-1 1 0.22 0.22 0.22
+  trunka-2 0.35 0.2295 0.2295 0.2295
+  trunka-2 0.65 0.236 0.236 0.236
+  trunka-2 1 0.2412 0.2412 0.2412
+  trunka-3 0.35 0.2437 0.2437 0.2437
+  trunka-3 0.65 0.2435 0.2435 0.2435
+  trunka-3 1 0.24 0.24 0.24
+  trunka-4 0.35 0.2309 0.2309 0.2309
+  trunka-4 0.65 0.2185 0.2185 0.2185
+  trunka-4 1 0.2012 0.2012 0.2012
+  trunka-5 0.35 0.1837 0.1837 0.1837
+  trunka-5 0.65 0.1705 0.1705 0.1705
+  trunka-5 1 0.16 0.16 0.16
+loft f-arma-~ k=0.0078
+  arma-0 0 0.07 0.07 0.07
+  arma-0 0.35 0.0614 0.0614 0.0614
+  arma-0 0.65 0.0522 0.0522 0.0522
+  arma-0 1 0.0462 0.0462 0.0462
+  arma-1 0.35 0.0424 0.0424 0.0424
+  arma-1 0.65 0.0361 0.0361 0.0361
+  arma-1 1 0.0253 0.0253 0.0253
+  arma-2 0.35 0.0231 0.0231 0.0231
+  arma-2 0.65 0.0214 0.0214 0.0214
+  arma-2 1 0.02 0.02 0.02
+loft f-armb-~ k=0.0078
+  armb-0 0 0.07 0.07 0.07
+  armb-0 0.35 0.0614 0.0614 0.0614
+  armb-0 0.65 0.0522 0.0522 0.0522
+  armb-0 1 0.0462 0.0462 0.0462
+  armb-1 0.35 0.0424 0.0424 0.0424
+  armb-1 0.65 0.0361 0.0361 0.0361
+  armb-1 1 0.0253 0.0253 0.0253
+  armb-2 0.35 0.0231 0.0231 0.0231
+  armb-2 0.65 0.0214 0.0214 0.0214
+  armb-2 1 0.02 0.02 0.02
+loft f-heada- k=0.0302
+  heada-0 0 0.1 0.1 0.1
+  heada-0 0.35 0.1091 0.1091 0.1091
+  heada-0 0.65 0.1188 0.1188 0.1188
+  heada-0 1 0.12 0.12 0.12
+  heada-1 0.35 0.0993 0.0993 0.0993
+  heada-1 0.65 0.0729 0.0729 0.0729
+  heada-1 1 0.05 0.05 0.05
+skin * thick=0.0018 gap=0.0073 slide=.6 edge=0.011

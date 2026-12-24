@@ -1,0 +1,60 @@
+# deadfall, from aliens-2. Written by anchors.ts; do not edit.
+body deadfall cell=0.0038
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=1.2 dir=2 splay=0 place=-1.6,0,0.35 r=0.0743,0.0743 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=1.2 dir=-2 splay=0 r=0.0743,0.0743 range=-10,10,-12,12,-8,8
+bone trunka-2 trunka-1 len=0.8 dir=0 splay=0 r=0.0743,0.0743 range=-10,10,-12,12,-8,8
+bone heada-0 trunka-2 len=0.5 dir=30 splay=0 place=1.5985,0,0.35 r=0.0164,0.0164 range=-35,35,-35,35,-25,25
+bone heada-1 heada-0 len=0.6 dir=24 splay=0 r=0.0164,0.0164 range=-35,35,-35,35,-25,25
+bone headb-0 trunka-2 len=0.5 dir=-10 splay=0 place=1.5985,0,0.35 r=0.0164,0.0164 range=-35,35,-35,35,-25,25
+bone headb-1 headb-0 len=0.6 dir=-4 splay=0 r=0.0164,0.0164 range=-35,35,-35,35,-25,25
+bone limba-0~ trunka-0 len=0.3 dir=0 splay=90 place=-0.7975,0.2099,0.288 r=0.0206,0.0206 range=-110,110,-30,40,-30,30
+bone limba-1~ limba-0 len=0.3 dir=-88.2462 splay=9.8466 r=0.0206,0.0206 range=-110,110,-30,40,-30,30
+bone limbb-0~ trunka-2 len=0.3 dir=0 splay=90 place=0.9579,0.1975,0.2658 r=0.0206,0.0206 range=-110,110,-30,40,-30,30
+bone limbb-1~ limbb-0 len=0.3 dir=-88.2462 splay=9.8466 r=0.0206,0.0206 range=-110,110,-30,40,-30,30
+mark foot-limba-~ limba-1 1 0 0
+mark foot-limbb-~ limbb-1 1 0 0
+loft f-trunka- k=0.0866
+  trunka-0 0 0.1 0.1 0.1
+  trunka-0 0.35 0.2036 0.2036 0.2036
+  trunka-0 0.65 0.2968 0.2968 0.2968
+  trunka-0 1 0.335 0.335 0.335
+  trunka-1 0.35 0.3399 0.3399 0.3399
+  trunka-1 0.65 0.3298 0.3298 0.3298
+  trunka-1 1 0.2999 0.2999 0.2999
+  trunka-2 0.35 0.2654 0.2654 0.2654
+  trunka-2 0.65 0.23 0.23 0.23
+  trunka-2 1 0.2 0.2 0.2
+loft f-heada- k=0.0192
+  heada-0 0 0.1 0.1 0.2
+  heada-0 0.35 0.0918 0.0918 0.1941
+  heada-0 0.65 0.0824 0.0824 0.1842
+  heada-0 1 0.0731 0.0731 0.1611
+  heada-1 0.35 0.0615 0.0615 0.1239
+  heada-1 0.65 0.0463 0.0463 0.0912
+  heada-1 1 0.03 0.03 0.06
+loft f-headb- k=0.0192
+  headb-0 0 0.1 0.1 0.2
+  headb-0 0.35 0.0918 0.0918 0.1941
+  headb-0 0.65 0.0824 0.0824 0.1842
+  headb-0 1 0.0731 0.0731 0.1611
+  headb-1 0.35 0.0615 0.0615 0.1239
+  headb-1 0.65 0.0463 0.0463 0.0912
+  headb-1 1 0.03 0.03 0.06
+loft f-limba-~ k=0.0241
+  limba-0 0 0.1 0.1 0.1
+  limba-0 0.35 0.0945 0.0945 0.0945
+  limba-0 0.65 0.0878 0.0878 0.0878
+  limba-0 1 0.08 0.08 0.08
+  limba-1 0.35 0.0722 0.0722 0.0722
+  limba-1 0.65 0.0655 0.0655 0.0655
+  limba-1 1 0.06 0.06 0.06
+loft f-limbb-~ k=0.0241
+  limbb-0 0 0.1 0.1 0.1
+  limbb-0 0.35 0.0945 0.0945 0.0945
+  limbb-0 0.65 0.0878 0.0878 0.0878
+  limbb-0 1 0.08 0.08 0.08
+  limbb-1 0.35 0.0722 0.0722 0.0722
+  limbb-1 0.65 0.0655 0.0655 0.0655
+  limbb-1 1 0.06 0.06 0.06
+skin * thick=0.0013 gap=0.0052 slide=.6 edge=0.0079

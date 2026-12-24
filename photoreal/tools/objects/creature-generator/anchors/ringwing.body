@@ -1,0 +1,47 @@
+# ringwing, from aliens-2. Written by anchors.ts; do not edit.
+body ringwing cell=0.0064
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0~ root len=0.3 dir=90 splay=78 place=0,0,4 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-1~ trunka-0 len=0.2808 dir=160.5762 splay=87.6913 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-2~ trunka-1 len=0.2808 dir=-105.7526 splay=65.1773 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-3~ trunka-2 len=0.283 dir=-99.5852 splay=43.3604 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-4~ trunka-3 len=0.283 dir=-93.7737 splay=20.4688 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-5~ trunka-4 len=0.2831 dir=-90.6145 splay=-0.886 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-6~ trunka-5 len=0.2831 dir=-88.0065 splay=-24.1338 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-7~ trunka-6 len=0.2829 dir=-86.7377 splay=-45.6832 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-8~ trunka-7 len=0.2829 dir=-87.8636 splay=-69.1759 r=0.009,0.009 range=-10,10,-12,12,-8,8
+bone trunka-9~ trunka-8 len=0.3 dir=-90 splay=-80 r=0.009,0.009 range=-10,10,-12,12,-8,8
+loft f-trunka-~ k=0.0105
+  trunka-0 0 0.03 0.03 0.05
+  trunka-0 0.35 0.03 0.03 0.05
+  trunka-0 0.65 0.03 0.03 0.05
+  trunka-0 1 0.03 0.03 0.05
+  trunka-1 0.35 0.03 0.03 0.05
+  trunka-1 0.65 0.03 0.03 0.05
+  trunka-1 1 0.03 0.03 0.05
+  trunka-2 0.35 0.03 0.03 0.05
+  trunka-2 0.65 0.03 0.03 0.05
+  trunka-2 1 0.03 0.03 0.05
+  trunka-3 0.35 0.03 0.03 0.05
+  trunka-3 0.65 0.03 0.03 0.05
+  trunka-3 1 0.03 0.03 0.05
+  trunka-4 0.35 0.03 0.03 0.05
+  trunka-4 0.65 0.03 0.03 0.05
+  trunka-4 1 0.03 0.03 0.05
+  trunka-5 0.35 0.03 0.03 0.05
+  trunka-5 0.65 0.03 0.03 0.05
+  trunka-5 1 0.03 0.03 0.05
+  trunka-6 0.35 0.03 0.03 0.05
+  trunka-6 0.65 0.03 0.03 0.05
+  trunka-6 1 0.03 0.03 0.05
+  trunka-7 0.35 0.03 0.03 0.05
+  trunka-7 0.65 0.03 0.03 0.05
+  trunka-7 1 0.03 0.03 0.05
+  trunka-8 0.35 0.03 0.03 0.05
+  trunka-8 0.65 0.03 0.03 0.05
+  trunka-8 1 0.03 0.03 0.05
+  trunka-9 0.35 0.03 0.03 0.05
+  trunka-9 0.65 0.03 0.03 0.05
+  trunka-9 1 0.03 0.03 0.05
+blade w trunka- h=0.4,0.5,0.4 lean=90 sweep=0 pair=0
+skin * thick=0.0022 gap=0.0088 slide=.6 edge=0.0134

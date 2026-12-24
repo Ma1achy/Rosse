@@ -1,0 +1,55 @@
+# windhound, from aliens-2. Written by anchors.ts; do not edit.
+body windhound cell=0.0041
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.5 dir=8 splay=0 place=-0.5,0,0.8 r=0.0507,0.0507 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.5 dir=-4 splay=0 r=0.0507,0.0507 range=-10,10,-12,12,-8,8
+bone limba-0~ trunka-0 len=0.42 dir=-60 splay=0 place=-0.4345,0.0869,0.7653 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limba-1~ limba-0 len=0.4 dir=-115 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limba-2~ limba-1 len=0.12 dir=-20 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limbb-0~ trunka-1 len=0.42 dir=-60 splay=0 place=0.3911,0.0883,0.7977 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limbb-1~ limbb-0 len=0.4 dir=-115 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone limbb-2~ limbb-1 len=0.12 dir=-20 splay=0 r=0.0089,0.0089 range=-110,110,-30,40,-30,30
+bone heada-0 trunka-1 len=0.3 dir=20 splay=0 place=0.4939,0,0.8347 r=0.0274,0.0274 range=-35,35,-35,35,-25,25
+bone heada-1 heada-0 len=0.35 dir=-20 splay=0 r=0.0274,0.0274 range=-35,35,-35,35,-25,25
+mark foot-limba-~ limba-2 1 0 0
+mark foot-limbb-~ limbb-2 1 0 0
+loft f-trunka- k=0.0592
+  trunka-0 0 0.14 0.14 0.14
+  trunka-0 0.35 0.1586 0.1586 0.1586
+  trunka-0 0.65 0.179 0.179 0.179
+  trunka-0 1 0.2088 0.2088 0.2088
+  trunka-1 0.35 0.219 0.219 0.219
+  trunka-1 0.65 0.1757 0.1757 0.1757
+  trunka-1 1 0.12 0.12 0.12
+loft f-limba-~ k=0.0104
+  limba-0 0 0.08 0.08 0.08
+  limba-0 0.35 0.0673 0.0673 0.0673
+  limba-0 0.65 0.0536 0.0536 0.0536
+  limba-0 1 0.0417 0.0417 0.0417
+  limba-1 0.35 0.0328 0.0328 0.0328
+  limba-1 0.65 0.0288 0.0288 0.0288
+  limba-1 1 0.0291 0.0291 0.0291
+  limba-2 0.35 0.0295 0.0295 0.0295
+  limba-2 0.65 0.0298 0.0298 0.0298
+  limba-2 1 0.03 0.03 0.03
+loft f-limbb-~ k=0.0104
+  limbb-0 0 0.08 0.08 0.08
+  limbb-0 0.35 0.0673 0.0673 0.0673
+  limbb-0 0.65 0.0536 0.0536 0.0536
+  limbb-0 1 0.0417 0.0417 0.0417
+  limbb-1 0.35 0.0328 0.0328 0.0328
+  limbb-1 0.65 0.0288 0.0288 0.0288
+  limbb-1 1 0.0291 0.0291 0.0291
+  limbb-2 0.35 0.0295 0.0295 0.0295
+  limbb-2 0.65 0.0298 0.0298 0.0298
+  limbb-2 1 0.03 0.03 0.03
+loft f-heada- k=0.0319
+  heada-0 0 0.1 0.1 0.1
+  heada-0 0.35 0.094 0.094 0.094
+  heada-0 0.65 0.0899 0.0899 0.0899
+  heada-0 1 0.1001 0.1001 0.1001
+  heada-1 0.35 0.1111 0.1111 0.1111
+  heada-1 0.65 0.0779 0.0779 0.0779
+  heada-1 1 0.03 0.03 0.03
+blade v trunka- h=0.1,0.7,0.8,0.3 lean=0 sweep=0 pair=0
+skin * thick=0.0014 gap=0.0056 slide=.6 edge=0.0085

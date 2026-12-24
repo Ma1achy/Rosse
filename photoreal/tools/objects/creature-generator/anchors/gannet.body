@@ -1,0 +1,49 @@
+# gannet, from aliens-2. Written by anchors.ts; do not edit.
+body gannet cell=0.0027
+bone root - from=0,0,0 len=.001 dir=0
+bone trunka-0 root len=0.25 dir=-20 splay=0 place=-0.8,0,3.4 r=0.0057,0.0057 range=-10,10,-12,12,-8,8
+bone trunka-1 trunka-0 len=0.2499 dir=-20.9997 splay=0 r=0.0057,0.0057 range=-10,10,-12,12,-8,8
+bone trunka-2 trunka-1 len=0.2499 dir=-23.0003 splay=0 r=0.0057,0.0057 range=-10,10,-12,12,-8,8
+bone trunka-3 trunka-2 len=0.2497 dir=-25.499 splay=0 r=0.0057,0.0057 range=-10,10,-12,12,-8,8
+bone trunka-4 trunka-3 len=0.2497 dir=-28.501 splay=0 r=0.0057,0.0057 range=-10,10,-12,12,-8,8
+bone trunka-5 trunka-4 len=0.25 dir=-30 splay=0 r=0.0057,0.0057 range=-10,10,-12,12,-8,8
+bone arma-0~ trunka-3 len=0.5 dir=143.9085 splay=65.7525 place=-0.0185,0.0833,3.1287 r=0.0066,0.0066 range=-35,35,-35,35,-25,25
+bone arma-1~ arma-0 len=0.9 dir=168.9903 splay=24.5948 r=0.0066,0.0066 range=-35,35,-35,35,-25,25
+bone armb-0~ trunka-1 len=0.5 dir=173.618 splay=19.8858 place=-0.4394,0.06,3.2931 r=0.006,0.006 range=-35,35,-35,35,-25,25
+mark hand-arma-~ arma-1 1 0 0
+mark hand-armb-~ armb-0 1 0 0
+loft f-trunka- k=0.0066
+  trunka-0 0 0.03 0.03 0.03
+  trunka-0 0.35 0.0465 0.0465 0.0465
+  trunka-0 0.65 0.067 0.067 0.067
+  trunka-0 1 0.0926 0.0926 0.0926
+  trunka-1 0.35 0.1138 0.1138 0.1138
+  trunka-1 0.65 0.1246 0.1246 0.1246
+  trunka-1 1 0.1326 0.1326 0.1326
+  trunka-2 0.35 0.1362 0.1362 0.1362
+  trunka-2 0.65 0.1355 0.1355 0.1355
+  trunka-2 1 0.13 0.13 0.13
+  trunka-3 0.35 0.1166 0.1166 0.1166
+  trunka-3 0.65 0.0995 0.0995 0.0995
+  trunka-3 1 0.077 0.077 0.077
+  trunka-4 0.35 0.0568 0.0568 0.0568
+  trunka-4 0.65 0.0442 0.0442 0.0442
+  trunka-4 1 0.0322 0.0322 0.0322
+  trunka-5 0.35 0.0224 0.0224 0.0224
+  trunka-5 0.65 0.0158 0.0158 0.0158
+  trunka-5 1 0.01 0.01 0.01
+loft f-arma-~ k=0.0077
+  arma-0 0 0.05 0.05 0.05
+  arma-0 0.35 0.0464 0.0464 0.0464
+  arma-0 0.65 0.042 0.042 0.042
+  arma-0 1 0.0363 0.0363 0.0363
+  arma-1 0.35 0.0265 0.0265 0.0265
+  arma-1 0.65 0.0176 0.0176 0.0176
+  arma-1 1 0.01 0.01 0.01
+loft f-armb-~ k=0.007
+  armb-0 0 0.03 0.03 0.03
+  armb-0 0.35 0.0237 0.0237 0.0237
+  armb-0 0.65 0.0163 0.0163 0.0163
+  armb-0 1 0.01 0.01 0.01
+web v~ arma- armb- hollow=0.2 sag=0 from=0 to=1
+skin * thick=0.0009 gap=0.0038 slide=.6 edge=0.0057
