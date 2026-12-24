@@ -162,7 +162,10 @@ What came out (COUNTED; light is over that above the water, food in gC a square 
 ### 5.5 Water
 Sheets of cloudier water lie at given depths (`strata`). They are .35 to 2.5 m thick; thin layers of 10 cm to 3.5 m have been measured, and thicker cloud near the floor [44]. Slow waves run along them. Light is still absorbed and scattered in eight bands along every line of sight. A lamp within a few metres brings back red; farther away red is lost, as it must be.
 
-### 5.6 On the surface
+### 5.6 Other bands
+`--band nir` (700 to 900 nm) and `--band uv` (300 to 400 nm) draw the same world, in stretched false colour. Near infrared dies in a few metres of water: reefs close by still show, the great one is gone, and sails on the surface are white on black. Near ultraviolet carries far in clear water, and haze takes the contrast away. Pigments are bands of absorption and reach into both, but no measured value says what imagined tissue does outside the visible: those tones are OURS.
+
+### 5.7 On the surface
 Sails and pads stand on the waves at their own place and gather in lines along the wind. A sail is set 40 degrees to its float, left or right handed, as in *Velella* [45]. Bodies above the water are lit by the star, the sky and the sea, with light through thin sails.
 
 ## 6. How others do it, and what is taken
@@ -251,10 +254,10 @@ COUNTED for a picture of 3024 x 1890, with the option `--count --high 1200 --k 1
 - **Food web** decides who is present, how many, and in what groups; seeds whose web does not stand are refused (10 of 58).
 - **Schools, hunts, daily climb** as closed forms or runs that can be asked for at any moment.
 - **Shallows:** layered colonies with living edges, bites, holes, guests, and light in the tissue.
-- **Great sifter:** a body with skin, folds, scars, riders, eye, thin fins that pass light, and a bent pose.
+- **Great sifter:** a body with skin, folds, scars, riders, an eye, a line of pressure pits along the head, a fan of arms growing out of the tail, thin fins that pass light, and a bent pose.
 - **Ice:** every strand is rooted at its own point of the ice; beds, mixed ages and sizes. Each bed stands on a mat of root cells that follows the ice, with a faint film, runners and young spots round it.
 - **Water:** layers of different clarity in vents, soda, window and twilight; absorption and scattering by band.
-- **Twilight:** baskets with thick walls; lamp colour near the lamp.
+- **Twilight:** baskets with thick walls; crowns of feathered arms in place of the flat combs; real colour near the lamp.
 - **Dark:** same look; lamps now stand in colonies with gaps, lanes, runners and ages.
 - **Surface:** three views with waves, sails and pads, and the line between air and water.
 - **View modes:** who lives in a sea is asked of its visible light, whatever band is drawn. Until the last day the near infrared view showed other animals; a test now holds all three bands to the same life in the same places.
@@ -279,7 +282,7 @@ Second pass (sheets `rounds/round-1.png` to `round-5.png`, OLD left and NEW righ
 | 3 | combed streaks on the giant; jellies like lamps in the dark; floaters lost in the distance; schools like eggs | riders in beds, softer light; dimmer jelly; eye near the water; ragged schools |
 | 4 | every colony still a dome; dark too empty; night sea bright blue | tables and fingers; the picture waits for lit kinds; true night light |
 | 5 | all places reported 27 C; growths did not start in two of five builders | warmth from the planet and depth; growth step fixed |
-| 6 | strands ended in the ice with nothing to show it; near infrared view changed the animals | root mats on the ice; life asked of visible light in every band |
+| 6 | strands ended in the ice with nothing to show it; near infrared view changed the animals; combs of the slope still like cut paper, a school burnt white by the lamp | root mats on the ice; life asked of visible light in every band; feathered arms; flash of silver sides spread and the lamp moved |
 
 One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a fractional power of it is not a number. One such point made rays run for ever, and drawing some 60 times slower. Shapes now drop such points and a test counts the work of a ray.
 
@@ -292,9 +295,9 @@ Second pass, judged at full size. Weakest first.
 - **Stalk forest and rafts** changed least. Leaves are still clean and whole; the mat's underside is dark and plain. In the chains of barrels neighbours point every way, so a chain falls apart into beads near the eye.
 - **Water line** (`line.png`): nothing floats in it, and the surface shows ringed patterns where it bends the floor below.
 - **Purple sea** is still close to a filter. Its animals are right for a sea without oxygen; its light is one hue.
-- **Twilight:** combs are flat plates with straight edges near the eye. The slope between the growths is bare.
+- **Twilight:** the slope between the growths is still rather bare, and the two hunters pass very close to each other.
 - **Shallows:** near the eye every living skin has the same kind of cup; tall sifters in the back are dark drums. Colonies meet the sand without a drift or shade line.
-- **Great one:** its eye is too small and shaded to find, the tail fan joins the body in a hard dark collar, and sail and skin have no fine wear below about 10 cm.
+- **Great one:** its eye is a dark spot at this distance, and sail and skin have no fine wear below about 10 cm.
 - **Ice:** root mats look flat and hard at the rim, as light from inside the ice does not pass through them; the ice itself still lacks fine crystals close by. Animals under a bright roof are only outlines, as they would be.
 - **Dark meadow:** bells are dim glass and their rims hardly glow. The lamps of a colony are still round dots far off.
 - **Climbing layer:** thinly peopled, as the web gives it; at dusk it reads as a few groups and scattered specks and not as a layer.
