@@ -16,6 +16,7 @@ import { NO_FLY_INPUT, type RendererSession } from '../session/renderer-session'
 import { readSystem, type HeldStar, type SavedSystem } from '../session/star-system';
 import { bodyOf, periodOf, type StarSystem } from '../universe/systems/record';
 import { values, type Value as BodyValue } from '../universe/systems/edit';
+import { trouble } from '../universe/systems/stable';
 import { fromUnixMs, moment, seconds, steps, ZERO_UNIX_MS } from '../universe/clock';
 import { missingLight } from '../session/missing-light';
 import * as film from './film-parts';
@@ -350,6 +351,8 @@ export class Engine {
     if (this.about && !this.sphere(this.about.id)) this.about = null;
     this.changed();
   }
+  /** What of the changed system would not last in nature, in words. It is drawn all the same. */
+  get troubles(): string[] { return this.record && Object.keys(this.edits).length ? trouble(this.record) : []; }
   get edits() { return this.host?.saved?.edits ?? {}; }
   /** Orbits, belts and names for whoever draws a map. */
   systemMap() { return this.host?.map() ?? null; }

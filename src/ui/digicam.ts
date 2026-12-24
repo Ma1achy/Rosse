@@ -365,8 +365,8 @@ export class Digicam {
       return [...rows, ...this.section(c => c.tab === 'observation' && c.section === section)];
     }
     // Every body of a star system, and what can be changed of one.
-    if (p.id === 'bodies') return e.targets().map((t): Row => ({ id: 'body-' + t.id, name: t.name, text: t.kind, run: () => this.open('body', { slot: t.id }, true), does: 'Open' }));
-    if (p.id === 'body') return this.bodyRows(p.slot!);
+    if (p.id === 'bodies') return [...this.troubleRows(), ...e.targets().map((t): Row => ({ id: 'body-' + t.id, name: t.name, text: t.kind, run: () => this.open('body', { slot: t.id }, true), does: 'Open' }))];
+    if (p.id === 'body') return [...this.bodyRows(p.slot!), ...this.troubleRows()];
     if (p.id === 'colours') return [this.deviceRow(), ...this.section(c => c.tab === 'observation' && c.section === 'Filters')];
     if (p.id === 'places') {
       if (p.tab === 0) return this.pictures.map(x => ({ id: 'picture-' + x.id, name: x.name, text: say.date(x.when), picture: x, run: () => this.openPicture(x), does: 'Go', remove: () => this.removePicture(x) }));
@@ -396,6 +396,7 @@ export class Digicam {
     const e = this.engine!, star = e.aheadStar();
     return star ? [{ id: 'go-star', name: 'Star ahead', text: say.length(star.distance * e.unitM), run: () => { this.page = null; this.back = []; this.sound('ok'); e.goStar(star); this.tell('Star ahead'); }, does: 'Go' }] : [];
   }
+  private troubleRows(): Row[] { return this.engine!.troubles.slice(0, 3).map((t, i) => ({ id: 'trouble-' + i, name: 'Would not last', text: t, held: true, apart: !i })); }
   private bodyRows(id: string): Row[] {
     const e = this.engine!, MAKES = ['rock', 'ice', 'sea', 'cloud', 'neptune', 'giant', 'soot'];
     return e.valuesOf(id).map((v): Row => {

@@ -19,7 +19,7 @@ Every star has a system: suns, planets, moons, rings, belts and comets on Kepler
 
 **The road.** *Places, Views, Star ahead*, or a double click on a star that stands apart while flying. The seed comes from the galaxy's seed, the star's number and place. The system is made at once; the star field's point leads the way until the field's near limit passes it, and there the system's suns take over, in the same picture. Never both, never neither (tested).
 
-**Edits.** Each changed value is one entry, `{"B1.orbit.e": 0.2}`, in the link beside the seed; the record is made again from both. `-id` takes a body away. Values out of bounds, or not numbers, are passed over.
+**Edits.** Each changed value is one entry, `{"B1.orbit.e": 0.2}`, in the link beside the seed; the record is made again from both. `-id` takes a body away. Values out of bounds, or not numbers, are passed over. What would not last is drawn all the same, with a line that says so.
 
 ## The switch
 
@@ -41,3 +41,41 @@ There is none to turn: with no system in the scene nothing of this runs, and the
 | `ui/engine.ts`, `ui/digicam.ts`, `ui/schema.ts` | names, flights and time for any system; pages `bodies` and `body`; `systemBodies` |
 | `headless.ts` | `starSystem` for tools |
 
+## Counts, 3024 x 1890
+
+No frame rates: this was made on machines without a graphics card.
+
+| | |
+|---|---|
+| Passes | none new: `body trace` in 8 strips, as before |
+| For each pixel and sphere | one test of about 40 operations; at most 32 spheres, 16 by default (the built-in system: 4) |
+| For each pixel and ringed planet (at most 3) | the crossing of a plane, about 60 operations. On the ring: 4 texel reads, and for each sun one single-scattering law of about 90 operations |
+| Ground or cloud of a ringed planet | 4 texel reads for each sun, for the ring's shadow |
+| Loops | all bounded: 3 rings, 2 levels, the suns (at most 6) |
+| Memory for rings | 442 kB: 1024 x 27 texels of 16 bytes, and 256 bytes of numbers. Made with the first ring |
+| Shaders | one more variant of the trace, made in the background when the first ringed planet comes; until then planets are drawn without rings |
+| Page, a frame while something moves | about 2 ms on one busy cloud core for 16 to 32 bodies: places, frames, the shader's rows |
+| Page, once a system | 0.5 ms to make it. Heat of a far body: a closed form in place of 77 ms of sums |
+
+## Faults still seen
+
+- **Giants are plain balls.** One colour, no bands, storms or haze. Thick air (over two bars) and seas are a colour too. Only dry rocky ground has a land pass, and only the two nearest such worlds get it; icy moons are plain.
+- **Belts are on the map and in the record, not in the picture.** So are comets' tails and comas: a comet is a dark ball of a few kilometres.
+- **Rings vanish when they are under a pixel wide**, and with them their share of the planet's light. The light passed between grains is an estimate. Moons do not throw their shadows on rings, and rings do not light the night side.
+- **Colours at the hand-over.** The star field's point has the colour of a population of stars, the sun that takes over that of a black body: the light in red is kept, the tint can step.
+- **The spectra are typed from memory** (PRIOR), and so are a star's radius and warmth from its mass (some 10 %).
+- **Real stars of the catalogue near the Sun get invented systems too.**
+- Orbits are fixed: planets do not pull on each other or on their star. No slow turning of orbits.
+- An ellipse of a moon counts from its planet's equator, also for far moons that keep to the orbit's plane in nature.
+
+## What comes next
+
+1. Bands and weather for giants, from `cloud/planet-giants`, as a pass of the same trace.
+2. Belts and comet tails through the march, as thin fields of the system's frame.
+3. Ice ground for moons in the land pass.
+4. The date of the next eclipse here.
+5. The tables of reflected light move to the shared material rows of `src/engine/matter` (note of the join).
+
+## Checks
+
+`tests/unit/systems/`: same seed same system; 300 seeds pass the rules for lasting; energy and pole of every orbit, today and a billion years either way; a locked moon's face; a transit; the picture's choice of bodies; no ring code without rings; the star's hand-over; link, undo, bad links; the map. `tools/systems/capture.mjs` draws any system in the software browser. `npm run compile:wgsl` reads the trace with rings.

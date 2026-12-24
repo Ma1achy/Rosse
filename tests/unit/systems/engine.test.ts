@@ -44,6 +44,12 @@ describe('a system of its own in the engine', () => {
     engine.setValue(engine.valuesOf(p.id).find(v => v.path.endsWith('radius'))!, undefined); expect(engine.record!.bodies.find(b => b.id === p.id)!.radius).toBe(was); engine.history.undo(); expect(engine.record!.bodies.find(b => b.id === p.id)!.radius / was).toBeCloseTo(1.5, 6); expect(session.obs).toBeTruthy();
     for (const bad of [null, {}, { seed: -1 }, { seed: 1, mass: 1, age: 1, metals: 0, at: [0, 0] }]) { engine.loadScene('spiral'); engine.putExtra({ system: bad, moment: '0' } as never); expect(engine.record).toBeNull(); }
   });
+  it('says in words when a change would not last, and lists the numbers of a body', () => {
+    const { engine, m, draw } = rig(); m.attach(engine); engine.loadScene('system:3'); const [p, q] = engine.record!.bodies.filter(b => b.kind === 'planet' && b.about === 'B'); expect(engine.troubles).toEqual([]);
+    engine.setValue(engine.valuesOf(p!.id).find(v => v.path.endsWith('orbit.a'))!, q!.orbit!.a / 149597870700 * .99); expect(engine.troubles.join()).toMatch(/disturb/);
+    m.act('places'); m.tab(0, 2); m.choose(m.rows().findIndex(r => r.id === 'bodies')); m.act('accept'); expect(m.rows()[0]!.id).toBe('trouble-0'); m.choose(m.rows().findIndex(r => r.id === 'body-' + p!.id)); m.act('accept');
+    const row = m.rows().find(r => r.id.endsWith('orbit.a'))!; expect(row.lit).toBe(true); row.remove!(); expect(engine.troubles).toEqual([]); expect(m.rows().find(r => r.id.endsWith('.tilt'))!.type!('oops')).toBe(false); draw();
+  });
   it('follows what one turns about while time runs', () => {
     const { engine, session, run } = rig(); engine.loadScene('system:4'); const p = engine.record!.bodies.filter(b => b.kind === 'planet').at(-1)!; engine.go(p.id); run(20);
     const off = () => { const s = engine.sphere(p.id)!, e = engine.over(s).height; return e; }, h = off(); engine.toDate(Date.UTC(2026, 0, 1) + 400 * DAY); expect(off() / h).toBeCloseTo(1, 3);
