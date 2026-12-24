@@ -1,5 +1,5 @@
 //! Solids made into triangles as fine as the picture needs them, and things strewn over them. The solid is a distance; a second function says what lies on its skin at a spot.
-use crate::{g::*, law::{facing, hash, land, unit, Solid}, mesh::*, trace::Cam};
+use crate::{g::*, law::{chance, facing, land, unit, Solid}, mesh::*, trace::Cam};
 use std::collections::HashSet;
 /// What lies on a spot: how far it stands out, what it is made of, units of the three pigments and wetness.
 #[derive(Clone, Copy, Debug)] pub struct Dab { pub h: f32, pub mat: u16, pub a: [f32; 4] }
@@ -34,7 +34,7 @@ pub fn whole(f: Solid, lo: V, hi: V, n: usize, sink: f32, mat: u16, a: [f32; 4])
 /// Where strewn things stand: one lattice for each size, so that a thing keeps its place from any side and at any distance. `near`: points of the skin round which to look. Gives place, facing and chance number.
 pub fn strew(near: &[V], gap: f32, seed: u32, f: Solid) -> Vec<(V, V, u32)> {
     let mut cells: HashSet<(i32, i32, i32)> = HashSet::new(); for p in near { let c = ((p.0 / gap).floor() as i32, (p.1 / gap).floor() as i32, (p.2 / gap).floor() as i32); for k in -1..2 { for j in -1..2 { for i in -1..2 { cells.insert((c.0 + i, c.1 + j, c.2 + k)); } } } } let mut cells: Vec<_> = cells.into_iter().collect(); cells.sort_unstable();
-    par(cells.chunks(4096).map(|c| c.to_vec()).collect(), |c| c.iter().filter_map(|&(i, j, k)| { let h = |n: u32| unit(hash(i, j, k, 0, seed, n)); let p = V(i as f32 + h(0), j as f32 + h(1), k as f32 + h(2)) * gap; if f(p).abs() > gap * 0.5 { return None } let p = land(f, p); Some((p, facing(f, p, gap.min(3.0)), hash(i, j, k, 0, seed, 3))) }).collect::<Vec<_>>()).concat()
+    par(cells.chunks(4096).map(|c| c.to_vec()).collect(), |c| c.iter().filter_map(|&(i, j, k)| { let h = |n: u32| unit(chance(i, j, k, 0, seed, n)); let p = V(i as f32 + h(0), j as f32 + h(1), k as f32 + h(2)) * gap; if f(p).abs() > gap * 0.5 { return None } let p = land(f, p); Some((p, facing(f, p, gap.min(3.0)), chance(i, j, k, 0, seed, 3))) }).collect::<Vec<_>>()).concat()
 }
 /// Corners of a mesh that lie within `m` of the frame and not farther than z, thinned to about one each `gap`.
 pub fn spots(me: &Mesh, l: &Lens, m: f32, z0: f32, z1: f32, gap: f32) -> Vec<V> { let mut was: HashSet<(i32, i32, i32)> = HashSet::new(); me.v.iter().filter(|v| { let (x, y, z) = l.see(v.p); z > z0 && z < z1 && x.abs() < m && y.abs() < m && was.insert(((v.p.0 / gap).floor() as i32, (v.p.1 / gap).floor() as i32, (v.p.2 / gap).floor() as i32)) }).map(|v| v.p).collect() }

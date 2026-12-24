@@ -54,7 +54,7 @@ pub fn earth() -> Vec<Kind> { kinds(include_str!("../kinds.tsv")) }
 /// What holds one spot.
 #[derive(Clone, Copy, Debug)] pub struct Hold { pub kind: u16, pub id: u32, /** years since it got here */ pub age: f32, /** mm from its founding place */ pub d: f32, /** its radius now */ pub r: f32, /** mm to its own free edge or to the line where another stands, whichever is nearer */ pub edge: f32, /** mm to the line where another stands */ pub foe: f32, /** from its founding place to here */ pub way: V, /** mm it stands high */ pub high: f32, pub fit: f32 }
 const CELL: f32 = 60.0; const SLOTS: i32 = 3; const WINDOW: f64 = 5.0;
-pub fn hash(a: i32, b: i32, d: i32, c: i64, s: u32, k: u32) -> u32 { let mut h = (a as u32).wrapping_mul(0x8da6b343) ^ (b as u32).wrapping_mul(0xd8163841) ^ (d as u32).wrapping_mul(0xf1a2c3b5) ^ (c as u32).wrapping_mul(0xcb1ab31f) ^ ((c >> 32) as u32).wrapping_mul(0x165667b1) ^ s.wrapping_mul(0x9e3779b1) ^ k.wrapping_mul(0x85ebca6b); h ^= h >> 15; h = h.wrapping_mul(0x2c1b3c6d); h ^= h >> 12; h = h.wrapping_mul(0x297a2d39); h ^ (h >> 15) }
+pub fn chance(a: i32, b: i32, d: i32, c: i64, s: u32, k: u32) -> u32 { let mut h = (a as u32).wrapping_mul(0x8da6b343) ^ (b as u32).wrapping_mul(0xd8163841) ^ (d as u32).wrapping_mul(0xf1a2c3b5) ^ (c as u32).wrapping_mul(0xcb1ab31f) ^ ((c >> 32) as u32).wrapping_mul(0x165667b1) ^ s.wrapping_mul(0x9e3779b1) ^ k.wrapping_mul(0x85ebca6b); h ^= h >> 15; h = h.wrapping_mul(0x2c1b3c6d); h ^= h >> 12; h = h.wrapping_mul(0x297a2d39); h ^ (h >> 15) }
 pub fn unit(h: u32) -> f32 { (h >> 8) as f32 / 16777216.0 }
 fn cell(p: V, s: f32) -> (i32, i32, i32) { ((p.0 / s).floor() as i32, (p.1 / s).floor() as i32, (p.2 / s).floor() as i32) }
 /// A solid as the distance to its skin, mm; below 0 inside. It may err toward too small a distance.
@@ -71,13 +71,13 @@ impl Patch {
         let rows = par((a.2..=b.2).flat_map(|k| (a.1..=b.1).map(move |j| (j, k))).collect(), |(j, k)| { let mut col: Vec<Colony> = vec![]; for i in a.0..=b.0 {
             let mid = V(i as f32 + 0.5, j as f32 + 0.5, k as f32 + 0.5) * CELL; if solid(mid).abs() > CELL * 1.37 { continue } let ground = land(solid, mid); let old = now.since(here(ground, facing(solid, ground, 1.0)).bare).min(1500.0) + 30.0; let (w1, _) = now.window(long); let w0 = Time(now.0 - Time::years(old).0).window(long).0 - 1;
             for w in w0..=w1 { for s in 0..SLOTS {
-                let h = |n: u32| unit(hash(i, j, k, w, seed, n + 16 * s as u32)); let q = h(3) / per; if q > most { continue } let born = Time(w as i128 * long + ((h(2) * 65536.0) as i128) * (long >> 16)); if born >= now { continue }
+                let h = |n: u32| unit(chance(i, j, k, w, seed, n + 16 * s as u32)); let q = h(3) / per; if q > most { continue } let born = Time(w as i128 * long + ((h(2) * 65536.0) as i128) * (long >> 16)); if born >= now { continue }
                 let p = V(i as f32 + h(0), j as f32 + h(1), k as f32 + h(4)) * CELL; let d = solid(p); if d.abs() > CELL * 0.5 { continue } let p = land(solid, p);
                 // the slot's one founding goes to a kind by its share; empty if the sum is under one
                 let at = here(p, facing(solid, p, 1.0)); if born < at.bare { continue } let mut sum = 0.0; let mut pick = None; for (n, k) in kinds.iter().enumerate() { let f = k.fit(&at); sum += k.seed * f; if q < sum { pick = Some((n, f)); break } }
                 let Some((n, f)) = pick else { continue }; let kd = &kinds[n]; let y = now.since(born) as f32 - kd.lag; let r = kd.radius(f, y).min(kd.rmax * 0.995); if r <= 0.0 { continue } if kd.span > 0.0 && y - kd.reach(f, kd.rmax * 0.994) > kd.span * 1.31 { continue /* all of it has gone */ }
                 let out = |v: f32, a: f32, b: f32| (a - v).max(v - b).max(0.0); let (x, y, z) = (out(p.0, lo.0, hi.0), out(p.1, lo.1, hi.1), out(p.2, lo.2, hi.2)); if x * x + y * y + z * z > r * r { continue }
-                col.push(Colony { at: p, kind: n as u16, id: hash(i, j, k, w, seed, 900 + s as u32), born, fit: f, r })
+                col.push(Colony { at: p, kind: n as u16, id: chance(i, j, k, w, seed, 900 + s as u32), born, fit: f, r })
             } }
         } col }); let col: Vec<Colony> = rows.concat(); let mut bins: HashMap<(i32, i32, i32), Vec<u32>> = HashMap::new();
         for (q, c) in col.iter().enumerate() { let (a, b) = (cell(V(c.at.0.max(lo.0 + c.r) - c.r, c.at.1.max(lo.1 + c.r) - c.r, c.at.2.max(lo.2 + c.r) - c.r), CELL), cell(V(c.at.0.min(hi.0 - c.r) + c.r, c.at.1.min(hi.1 - c.r) + c.r, c.at.2.min(hi.2 - c.r) + c.r), CELL));
