@@ -1,0 +1,21 @@
+// Where the pictures are taken from. A view names a place by what it is, finds it in the grown region and stands where a person or a small aeroplane would.
+import type { V3 } from '../living-ground/kit.ts';
+import type { Shot, Stage } from './stage.ts';
+import type { Towns } from './towns.ts';
+import type { Place } from './places.ts';
+import { type P2, along, dist, length } from './geo.ts';
+export interface View { land: string; year: number; people?: string; shot: (T: Towns, S: Stage) => Shot }
+const look = (from: P2, at: P2): number => Math.atan2(at[1] - from[1], at[0] - from[0]) * 180 / Math.PI;
+/** Eye `r` metres from a point on a bearing, `h` over the ground there, aimed at the point. */
+export const from = (S: Stage, at: P2, r: number, bearing: number, h: number, fov: number, up = 0): { eye: V3; to: [number, number]; fov: number } => { const b = bearing * Math.PI / 180, p: P2 = [at[0] + r * Math.cos(b), at[1] + r * Math.sin(b)], z = Math.max(0, S.high(p[0], p[1], 5)) + h, z1 = Math.max(0, S.high(at[0], at[1], 5)); return { eye: [p[0], p[1], z], to: [look(p, at), Math.atan2(z1 + up - z, r) * 180 / Math.PI], fov }; };
+/** The inland village with most life on a stream that is not a town. */
+export const village = (T: Towns, k = 0): Place => T.W.places.filter(p => p.rank === 1 && T.W.R.fresh[p.cell]! < 260).sort((a, b) => b.land * (b.worth.soil ?? 0) - a.land * (a.worth.soil ?? 0))[k]!;
+export const VIEWS: Record<string, View> = {
+  air1300: { land: 'bay', year: 1300, shot: (T, S) => { const p = village(T, 1); return { ...from(S, p.at, 900, 215, 330, 55), far: 13000, trees: 1500 }; } },
+  air1900: { land: 'bay', year: 1900, shot: (T, S) => { const p = village(T, 1); return { ...from(S, p.at, 900, 215, 330, 55), far: 13000, trees: 1500 }; } },
+  city: { land: 'bay', year: 2020, shot: (T, S) => ({ ...from(S, T.W.chief.at, 2300, 75, 520, 58), far: 14000, trees: 900 }) },
+  fish: { land: 'bay', year: 1900, shot: (T, S) => { const C = T.coast!, a = C.arms.filter(v => !T.lots.some(l => l.plan !== 'row' && dist(l.c, [v.line[0]![0], v.line[0]![1]]) < 260)).concat(C.arms)[0]!, q = a.line[5]!, p = T.W.places[+a.id.slice(4) - 1]!, b = look(p.at, [q[0], q[1]]); return { ...from(S, [(q[0] + 2 * p.at[0]) / 3, (q[1] + 2 * p.at[1]) / 3], 330, b + 28, 34, 50, 6), far: 9000, trees: 700 }; } },
+  canal: { land: 'bay', year: 1900, shot: (T, S) => { const L = T.W.works.filter(w => w.kind === 'lock' && !T.lots.some(l => l.plan !== 'row' && dist(l.c, [w.line[0]![0], w.line[0]![1]]) < 350)), n = (w: (typeof L)[0]) => L.filter(v => Math.hypot(v.line[0]![0] - w.line[0]![0], v.line[0]![1] - w.line[0]![1]) < 260).length, w = L.sort((a, b) => n(b) - n(a))[0]!, a = w.line[0]!, b = w.line[1]!, up = b[2] > a[2] ? 1 : -1, t = Math.atan2((b[1] - a[1]) * up, (b[0] - a[0]) * up), e: P2 = [a[0] - 34 * Math.cos(t) + 9 * Math.sin(t), a[1] - 34 * Math.sin(t) - 9 * Math.cos(t)]; return { eye: [e[0], e[1], Math.max(S.high(e[0], e[1], 0.5) + 1.7, Math.min(a[2], b[2]) + 1.9)], to: [look(e, [b[0], b[1]]), 1], fov: 60, far: 8000, trees: 420, carpet: 110 }; } },
+  rail: { land: 'bay', year: 1900, shot: (T, S) => { const L = T.W.works.filter(w => w.mover === 'train' && w.kind === 'bridge'), d = (w: (typeof L)[0]) => Math.max(...w.line.map((p, i) => p[2] - w.under[i]!)) * Math.sqrt(w.line.length) * (T.lots.some(l => l.plan !== 'row' && dist(l.c, [w.line[0]![0], w.line[0]![1]]) < 500) ? 0.2 : 1), w = L.sort((a, b) => d(b) - d(a))[0]!, m = w.line[w.line.length >> 1]!, a = w.line[0]!, z = w.line[w.line.length - 1]!, t = Math.atan2(z[1] - a[1], z[0] - a[0]) * 180 / Math.PI; return { ...from(S, [m[0], m[1]], 330, t + 62, 40, 55, 18), far: 11000, trees: 900 }; } },
+  lane: { land: 'bay', year: 1300, shot: (T, S) => { const p = village(T, 1), w = T.W.net.ways.filter(q => q.year <= 1300 && q.kind !== 'path').map(q => ({ q, d: Math.min(...q.pts.map(v => dist(v, p.at))) })).sort((a, b) => a.d - b.d)[0]!.q, L = length(w.pts), s0 = dist(w.pts[0]!, p.at) < dist(w.pts[w.pts.length - 1]!, p.at) ? 230 : L - 230, a = along(w.pts, s0).p, b = along(w.pts, s0 < L / 2 ? s0 - 60 : s0 + 60).p; return { eye: [a[0], a[1], S.high(a[0], a[1], 0.5) + 1.6], to: [look(a, b), 0], fov: 62, far: 9000, trees: 420, carpet: 130 }; } },
+};
