@@ -205,6 +205,9 @@ Fresh judges (language models shown only the pictures, never the notes) answered
 | 4 | (own sums) the climbing stone carried .31 of its weight | one layer of porters lifts a stone of about a metre and no more | generations stand on each other until the books close; the column of silver is the result |
 | 5 | planet 7; hull "a hole"; stone "a see-through cage below" | hull shown end on; skirts hid the stone | hull turned, flanks and most of the underside bare |
 | 6 | rise 7, quarry 6, drowned and keel 5: "no scale", hull "a placeholder", floats "from one mesh" | nothing of known size under the keel; bare hull; nine bodies a stone | the great sifter passes in front of the lamps; growth on the hull; seventeen bodies |
+| 7 | dawn 7, dusk and keel 6, young island 3: foam "like spilled paint"; lone island 4: "razor-hard" horizon; a cube beside the falling island | white water covered eight in a hundred where the wind law gives .7; the sea ended 9 km off; one debris stone too large | foam threshold set on the sum that is drawn; the sea reaches its horizon; debris small |
+
+The judges stayed strict: every picture was still called a rendering. Marks rose from 4 to 6 (keel), 4 to 6 (quarry), 6 to 7 (climbing stone), 4 to 6 (still).
 
 ## 10. Cost, as counts
 
@@ -231,7 +234,27 @@ Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters d
 
 **What cannot be remixed yet:** islands take their outline from `sea-islands`; the hull is a maker with fixed proportions, a one-off.
 
-## 11. How to run
+### Changes in shared files
+
+`isle/see.rs`: smoke, light of the high air in its own lines, lamp reach, foam lace, silt below 200 m, sea to the horizon. `isle/views.rs`: world, moons, own island records, porters in place of quills, `finish`, foam threshold. `isle/grow.rs`: the coarse ground is kept; dead wood stands in the cold dark. `alien/life.rs`: `join`, reach of stored light. `alien/seas.rs`: `Make::here`. `alien/world.rs`: `4546B`. With none of these asked for, only the foam of `sea-islands` looks different: less of it.
+
+## 12. What still gives it away
+
+1. **Copies.** Seventeen to seventy bodies for thousands of places. A judge finds the repeat in seconds. Next: grow each near porter by itself, and let neighbours press each other out of shape.
+2. **The keel hangs from nothing.** In the best picture the rock is hidden by what it hangs from. A second view that shows both is missing.
+3. **Jelly has a skin but no depth.** Light does not travel inside; rims are bright only by thickness.
+4. **Fins are flat sheets**, on the great sifter most of all.
+5. **Beaches are smooth plates** with a hard edge (`sea-islands`).
+6. **The storm belt has no rain**, and its kites stand like buds, not like sails under strain.
+7. **Ice is a height field**: no thickness, no slabs, no light through an edge.
+8. **Springs do not show.** Chimneys and smoke stand in the Quarry, but no light reaches them.
+9. **The drowned hull** is smooth under its crust.
+10. **From space an island is far under a pixel**, so the picture of the planet has storms but no speck; `alone` shows the speck from 900 m.
+11. **Sound** is only a column in a table and a formula for the note.
+12. **POLISH.md asks twelve passes a creature.** The four porters had some ten passes as a family. The thirteen animals had two: records and a sheet. They are drafts.
+13. **Not solved:** the true tide, the hops of a climb in the long view, what happens where two islands meet.
+
+## 13. How to run
 
 ```sh
 cd photoreal/tools/objects/planet-ocean && cargo build --release; B=target/release/planet-ocean
