@@ -18,7 +18,7 @@ impl One {
     /// `kind` is a record's name, or `NAME:STANCE`: then the lines of `NAME.STANCE` take the place of those of the same name, so a body can be grown lying, sitting on a nest or gliding.
     pub fn new(kind: &str, who: Who, fine: f32, g: f64) -> One {
         let (kind, stance) = kind.split_once(':').map_or((kind, None), |(a, b)| (a, Some(b)));
-        let path = if kind.contains('/') { kind.to_string() } else { format!("{}/{kind}", dir()) };
+        let path = if kind.contains('/') { kind.to_string() } else { if std::path::Path::new(&format!("{}/{kind}.body", dir())).exists() { format!("{}/{kind}", dir()) } else { format!("{}/elsewhere/{kind}", env!("CARGO_MANIFEST_DIR")) } };
         let beast = Beast::raise(&(read(&format!("{path}.body")) + &stance.map_or(String::new(), |s| read(&format!("{path}.{s}")))), fine, who);
         let mut coat = read(&format!("{path}.coat"));
         if let Some(s) = stance { if let Ok(t) = std::fs::read_to_string(format!("{path}.{s}.coat")) { coat += &t; } }
@@ -218,7 +218,7 @@ pub fn height(h: &[f32], x: f32, y: f32) -> f32 {
     (g(i, j) * (1.0 - a) + g(i + 1, j) * a) * (1.0 - b) + (g(i, j + 1) * (1.0 - a) + g(i + 1, j + 1) * a) * b
 }
 
-struct Set<'a> { l: &'a Line, one: One, fr: Vec<Fr>, at: V, yaw: f32, scale: f32 }
+struct Set<'a> { l: &'a Line, one: &'a One, fr: Vec<Fr>, at: V, yaw: f32, scale: f32 }
 impl Set<'_> { fn out(&self, p: V) -> V { let (c, s) = (self.yaw.cos(), self.yaw.sin()); let p = p * self.scale; self.at + V(c * p.0 - s * p.1, s * p.0 + c * p.1, p.2) } }
 
 /// `dinosaurs CAST OUTDIR [key=value ...]`
@@ -235,20 +235,46 @@ pub fn run(a: &[String]) {
     let mine = |k: &str| own.iter().find(|q| q.0 == k).map(|q| q.1.split_whitespace().map(|x| x.parse().unwrap()).collect::<Vec<f32>>());
     let file = place.as_ref().map(|p| format!("{p}.land")).or_else(|| over.get("land").map(|x| x.to_string()).or_else(|| cast.iter().find(|l| l.kind == "land").map(|l| l.name.clone())));
     let land: Vec<f32> = file.map(|p| std::fs::read(p).expect("land file").chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect()).unwrap_or_default();
-    let mut set: Vec<Set> = vec![];
-    for l in cast.iter().filter(|l| l.kind == "animal") {
+    let grown: Vec<(&Line, One)> = cast.iter().filter(|l| l.kind == "animal").map(|l| {
         let n = |k: &str, d: f32| l.or(k, d);
         let who = Who { seed: n("seed", 1.0) as u64, male: n("male", 0.0), age: n("age", 1.0), old: n("old", 0.0), cond: n("cond", 0.0), gape: n("gape", 0.0), ..Who::default() };
         let one = One::new(l.text("kind").unwrap_or(&l.name), who, num("fine", 1.0) * n("fine", 1.0), num("g", 9.81) as f64);
+        println!("{} {:.4} kg, {} points, {:.0} s", l.name, one.mass * (n("size", 1.0) as f64).powi(3), one.beast.skin.m.p.len(), t0.elapsed().as_secs_f32());
+        (l, one)
+    }).collect();
+    let film: Vec<f32> = over.get("film").map_or(vec![], |f| f.split(',').map(|x| x.parse().unwrap()).collect());
+    if film.is_empty() { moment(&cast, &grown, &over, &land, &place, &own, &mine, out, num("t", 0.0), t0); return; }
+    // film=SECONDS,FPS[,from,step]: one folder a frame, to be drawn by film.sh
+    let n = (film[0] * film[1]).round() as usize;
+    let (from, step) = (film.get(2).map_or(0, |x| *x as usize), film.get(3).map_or(1, |x| *x as usize));
+    for i in (from..n).step_by(step) { moment(&cast, &grown, &over, &land, &place, &own, &mine, &format!("{out}/{i:04}"), i as f32 / film[1], t0); }
+}
+
+/// The cast at time `t`, written for the tracer. Every moment is asked for by itself; nothing is remembered from the one before.
+#[allow(clippy::too_many_arguments)]
+fn moment(cast: &[Line], grown: &[(&Line, One)], over: &HashMap<&str, &str>, land: &[f32], place: &Option<String>, own: &[(String, String)], mine: &dyn Fn(&str) -> Option<Vec<f32>>, out: &str, t: f32, t0: std::time::Instant) {
+    std::fs::create_dir_all(out).unwrap();
+    let num = |k: &str, d: f32| over.get(k).map_or(d, |x| x.parse().unwrap());
+    let mut set: Vec<Set> = vec![];
+    for (l, one) in grown {
+        let n = |k: &str, d: f32| l.or(k, d);
         let p = l.list("at").unwrap_or(vec![0.0, 0.0]);
         let (yaw, scale) = (n("yaw", 0.0).to_radians(), n("size", 1.0));
-        let at = V(p[0], p[1], height(&land, p[0], p[1]) + p.get(2).copied().unwrap_or(0.0));
         let (c, s) = (yaw.cos(), yaw.sin());
-        let g = |x: f64, y: f64| { let (x, y) = (x as f32 * scale, y as f32 * scale); ((height(&land, at.0 + c * x - s * y, at.1 + s * x + c * y) - at.2) / scale) as f64 };
         let go = l.list("go").unwrap_or(vec![0.0, 1.0]);
-        let mut fr = if n("rest", 0.0) > 0.0 { one.body().bones.rest() } else { one.walk(go[0] as f64, go.get(1).copied().unwrap_or(1.0) as f64, &g) };
-        for q in cast.iter().filter(|q| q.kind == "bend" && q.name == l.name) { let v = |i: usize| q.words.get(i).map_or(0.0, |x| x.parse().unwrap()); bend(one.body(), &mut fr, &q.words[0], V(v(1), v(2), v(3))); }
-        println!("{} {:.0} kg, {} points, {:.0} s", l.name, one.mass * (scale as f64).powi(3), one.beast.skin.m.p.len(), t0.elapsed().as_secs_f32());
+        let still = n("rest", 0.0) > 0.0;
+        // `move=ahead,up` in m/s carries what does not walk
+        let mv = l.list("move").unwrap_or(vec![if still { 0.0 } else { go[0] * scale }, 0.0]);
+        let (x, y) = (p[0] + c * mv[0] * t, p[1] + s * mv[0] * t);
+        let at = V(x, y, height(land, x, y) + p.get(2).copied().unwrap_or(0.0) + mv.get(1).copied().unwrap_or(0.0) * t);
+        let g = |x: f64, y: f64| { let (x, y) = (x as f32 * scale, y as f32 * scale); ((height(land, at.0 + c * x - s * y, at.1 + s * x + c * y) - at.2) / scale) as f64 };
+        let mut fr = if still { one.body().bones.rest() } else { one.walk(go[0] as f64, (go.get(1).copied().unwrap_or(1.0) + t) as f64, &g) };
+        // `bend` holds a turn, `sway` swings it: flex side twist, then seconds of one swing and its phase
+        for q in cast.iter().filter(|q| (q.kind == "bend" || q.kind == "sway") && q.name == l.name) {
+            let v = |i: usize| q.words.get(i).map_or(0.0, |x| x.parse::<f32>().unwrap());
+            let k = if q.kind == "bend" { 1.0 } else { (6.2831853 * (t / v(4).max(0.05) + v(5))).sin() };
+            bend(one.body(), &mut fr, &q.words[0], V(v(1), v(2), v(3)) * k);
+        }
         set.push(Set { l, one, fr, at, yaw, scale });
     }
     let none = Line::default();
@@ -259,28 +285,32 @@ pub fn run(a: &[String]) {
     let (e, k) = if let Some(q) = cam.opt.get("aim") {
         let s = set.iter().find(|s| s.l.name == q[0]).expect("aim: no such animal");
         let i = s.one.body().bones.get(&q[1]);
-        let t = s.fr[i].at(s.one.body().bones.b[i].len * 0.5, 0.0, 0.0) + v3(&list("shift", &[0.0; 3])) * (1.0 / s.scale);
+        let mut t = s.fr[i].at(s.one.body().bones.b[i].len * 0.5, 0.0, 0.0);
+        if cam.or("steady", 0.0) > 0.0 { t = s.one.body().bones.b[i].rest.at(s.one.body().bones.b[i].len * 0.5, 0.0, 0.0); }
+        let t = t + v3(&list("shift", &[0.0; 3])) * (1.0 / s.scale);
         (s.out(t + v3(&list("off", &[1.0, -1.0, 0.1])) * (1.0 / s.scale)), s.out(t))
     } else {
         let (e, k) = (v3(&list("eye", &[0.0, -20.0, 2.0])), v3(&list("look", &[0.0; 3])));
-        let z = V(0.0, 0.0, if cam.opt.contains_key("eye") && cam.or("over", 1.0) > 0.0 { height(&land, e.0, e.1) } else { 0.0 });
+        let z = V(0.0, 0.0, if cam.opt.contains_key("eye") && cam.or("over", 1.0) > 0.0 { height(land, e.0, e.1) } else { 0.0 });
         (e + z, k + z)
     };
     let eye = Eye { at: e, to: k, tan: (fov * 0.5).to_radians().tan(), w: sz[0], tall: sz[1] / sz[0] };
     let mut files = vec![];
     for s in &set {
-        let a = dress(&s.one, s.fr.clone(), &eye, &|p| s.out(p), s.scale, num("coarse", 1.0) * s.l.or("coarse", 1.0));
+        let a = dress(s.one, s.fr.clone(), &eye, &|p| s.out(p), s.scale, num("coarse", 1.0) * s.l.or("coarse", 1.0));
         let f = format!("{out}/{}.ani", s.l.name);
         println!("  {} {:.2} M triangles, {:.0} s", s.l.name, a.sheets.iter().map(|s| s.m.t.len()).sum::<usize>() as f32 / 1e6, t0.elapsed().as_secs_f32());
         animal(&f, &a, s.at, s.yaw);
         files.push(format!("with={f}"));
     }
+    for (i, l) in cast.iter().filter(|l| l.kind == "nest").enumerate() { let p = l.list("at").unwrap(); let f = format!("{out}/nest{i}.ani"); animal(&f, &crate::props::nest(l), V(p[0], p[1], height(land, p[0], p[1])), 0.0); files.push(format!("with={f}")); }
     std::fs::write(format!("{out}/scene.txt"), place.as_ref().map_or(format!("{out}/stage.scene"), |p| format!("{p}.scene"))).unwrap();
     stage(&format!("{out}/stage.scene"), V(0.20, 0.165, 0.12), 0.0);
     let mut v = format!("eye {} {} {}\nlook {} {} {}\nfov {fov}\nsize {} {}\n", e.0, e.1, e.2, k.0, k.1, k.2, sz[0], sz[1]);
     for (k, x) in own.iter().filter(|q| !["eye", "look", "fov", "size"].contains(&q.0.as_str())) { v += &format!("{k} {x}\n"); }
     for l in cast.iter().filter(|l| l.kind == "view") { v += &format!("{} {}\n", l.name, l.words.join(" ")); }
-    for (k, x) in &over { if let Some(k) = k.strip_prefix("v.") { v += &format!("{k} {}\n", x.replace(',', " ")); } }
+    for (k, x) in over { if let Some(k) = k.strip_prefix("v.") { v += &format!("{k} {}\n", x.replace(',', " ")); } }
+    v += &format!("time {t}\n");
     std::fs::write(format!("{out}/view.txt"), v).unwrap();
     std::fs::write(format!("{out}/with.txt"), files.join(" ")).unwrap();
 }

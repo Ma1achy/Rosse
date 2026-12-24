@@ -130,3 +130,11 @@ skin trunk*,loin* thick=.012 gap=.10 slide=.85 edge=.065
 skin neck* thick=.010 gap=.07 slide=.8 edge=.050
 skin head,jaw thick=.004 gap=.012 slide=.2 edge=.024
 skin toe*,mtars,hand,finger* thick=.005 gap=.006 slide=.2 edge=.022
+# young: long shanks, light trunk, low narrow head (growth series: source 28; proportions PRIOR)
+mod young bulk girth .74
+mod young neckflesh girth .78
+mod young tibia len 1.22
+mod young mtars len 1.36
+mod young skull up .72
+mod young skull w .80
+mod young thigh*,calf,ham w .80

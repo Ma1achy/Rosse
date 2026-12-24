@@ -1,6 +1,6 @@
 # Skin of tyrannosaurus. Scales of 1 mm in clusters of 50 mm2 parted by creases on neck, hip and tail (source 4); larger ones over snout and toes. Colour is not known: ours is a dark back, pale belly, broken bands, as large hunters in half open woods wear it.
 air .86
-skin * grain=.0055 high=.16 net=.048 deep=.045 wave=.010 mel=1.45 yel=0.20 red=.40 belly=.16 rough=.66 blue=.05
+skin * grain=.0055 high=.16 net=.048 deep=.045 wave=.010 mel=1.75 yel=.14 red=.48 belly=.16 rough=.66 blue=.05
 skin trunk*,loin* net=.060 deep=.045 wave=.018 grain=.006
 skin neck* net=.055 deep=.060 under=.075
 skin trunk6 under=.06
@@ -15,7 +15,7 @@ fold mtars at=0 n=8 deep=.010 wide=.22 out=.26
 fold toe at=0 n=7 deep=.010 wide=.55 out=.26
 fold humerus at=0 n=7 deep=.010 wide=.45 out=.22
 fold neck1,neck3,neck5 at=0 n=7 deep=.012 wide=.9 out=.72
-mark a as=bands on=trunk*,loin*,tail*,neck* along=trunk3 step=.62 width=.30 from=-.10 to=.55 edge=.16 wild=1.1 slope=.35 mel=2.4 yel=.30
+mark a as=bands on=trunk*,loin*,tail*,neck* along=trunk3 step=.62 width=.30 from=-.10 to=.55 edge=.16 wild=1.1 slope=.35 mel=3.0 yel=.14
 mark b as=blotch from=.30 to=.95 step=.9 mel=.70 yel=.46 red=.40 much=.55
 mark c as=top on=head step=.10 z=3.98 edge=.7 mel=2.3 much=.65 wild=.8
 mark lip as=line on=head,jaw at=head,.20,-.31,.30 along=head r=1.25 width=.045 edge=.6 mel=2.2 much=.6

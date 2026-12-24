@@ -97,3 +97,11 @@ skin trunk*,loin* thick=.010 gap=.08 slide=.85 edge=.055
 skin neck* thick=.008 gap=.045 slide=.8 edge=.038
 skin head,jaw thick=.003 gap=.006 slide=.15 edge=.020
 skin mtars,sole,toe*,mcarp,palm thick=.005 gap=.006 slide=.3 edge=.019
+# hatchling: big head and eyes, short snout, neck and tail (growth of duck-bills: PRIOR)
+mod young skull girth 1.45
+mod young mandible girth 1.45
+mod young head len 1.18
+mod young eye r 1.7
+mod young neck len .72
+mod young tail len .72
+mod young neckflesh girth 1.12
