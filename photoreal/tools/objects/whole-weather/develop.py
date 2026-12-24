@@ -1,0 +1,15 @@
+"""One picture, metered like a camera: the middle of the frame's light at a mid grey, held back so that the brightest cloud keeps its shape.
+python3 develop.py IN.lin OUT.png [bias=0] [expo=] [fov=60] [stars=0]    bias in stops; the note beside the picture gives field of view and bias"""
+import sys, os
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'sky-light'))
+import numpy as np, camera as C
+def meter(L, star='earth'):
+    Y = np.maximum(C.rgb(L) @ C.D.Y / (C.rgb(C.light(star)) @ C.D.Y / np.pi), 1e-12)
+    mid = np.exp(np.log(Y).mean()); hot = np.percentile(Y, 92); return min(.30 / mid, .95 / hot)
+def picture(p, bias=0., expo=None, fov=60., star='earth', **k):
+    L, T = C.load(p); e = expo or meter(L, star) * 2. ** bias; return C.picture(L, star=star, expo=e, fov=fov, trans=T, **k), e
+if __name__ == '__main__':
+    a, b = sys.argv[1:3]; k = {x.split('=')[0]: x.split('=')[1] for x in sys.argv[3:]}; star = k.pop('star', 'earth'); k = {x: float(v) for x, v in k.items()}
+    n = open(a + '.txt').read().split('|') if os.path.exists(a + '.txt') else None
+    if n: k.setdefault('bias', float(n[1])); k.setdefault('fov', float(n[7]))
+    I, e = picture(a, star=star, **k); C.D.save(I, b); print(f'{b}: exposure {e:.2f}')
