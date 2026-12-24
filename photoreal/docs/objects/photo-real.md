@@ -4,6 +4,7 @@
 
 **What to know first**
 
+- Nothing was merged from the other planet branches: `m.rs` and `bvh.rs` come from `ground-close`, and what those jobs learnt was read. No other job calls these parts yet.
 - Three scenes, each drawn whole by one small path tracer with **no denoiser**: A, a mountain valley; B, a wood floor; C, a lake shore.
 - **They still do not pass for photographs at full size.** Fresh judges, told nothing, called every one of ours a rendering; most say it passes as a thumbnail. Section 4 gives every verdict.
 - **No photograph on the brief's list could be opened**, and no paper read in full: the network refused every picture and paper host. The links are found by search, not looked at. The only real photograph measured is a sample picture inside a Python package. The side-by-side sheet the brief asks for is therefore still owed.
@@ -13,7 +14,7 @@
 
 ## 1. What makes a picture look wrong, in the order it shows
 
-Ranked by how much each fix moved the picture, from the rounds in section 4.
+Our ranking (OURS), from watching the rounds in section 4; only rank 7 was tried alone, with a judge before and after.
 
 | Rank | Cause | Cure | Where |
 |---|---|---|---|
@@ -28,14 +29,14 @@ Ranked by how much each fix moved the picture, from the rounds in section 4.
 
 ## 2. The shared parts
 
-Each has a CPU form (the truth) and a form for the live engine in `gpu/parts.wgsl`: portable compute, default limits, no optional feature, one knob `knob.e` (error allowed on screen, in pixels; every footprint is multiplied by it). `gpu/check.cjs` runs that file in WebGPU and compares it with the Rust.
+Each has a CPU form (the truth) and a form for the live engine in `gpu/parts.wgsl`: portable compute, default limits, no optional feature, one knob `knob.e` (error allowed on screen, in pixels; every footprint is multiplied by it). `gpu/check.cjs` runs that file in WebGPU (software here) and compares rock form, noise, rock colour, passage through air and grain with the Rust: 640 points, worst difference 0.00005. The soil (`bank`), added air (`between`), sky lookup and camera (`film`) compile there but are **not** compared.
 
 ### Light: `air.rs`, `cache.rs`
 
 - **Use.** `Air::new(height, sun, star, haze, haze_depth)`. Then `beam(z)` for sunlight, `sky(d)`, `heaven(d)` for rays the eye follows, `thru(o, d, t)` and `between(...)` for the air on a stretch. Set `shade` under trees and `cirrus` for thin cloud.
 - **Fixes.** Shadow colour and strength, haze by distance and colour, the milky veil in woods (the air under a canopy is itself shaded).
 - **Rests on.** Bruneton's and Hillaire's coefficients and closure (PRIOR); clean mountain air 10 to 30 per million metres (SEARCH, source 5). MEASURED: sun to sky on flat ground 1.25, 3.70 and 5.87 at 10, 30 and 60 degrees, against 0.9, 3.6 and 5.7 in the table built from published numbers (source 1). At 2 km clean air takes 5 % in green.
-- **Kept light.** `Cache` holds, in cells of the world, the mean light that arrives, and sunlight apart in four cell widths. A bounced ray stands for a wide cone, so it reads sunlight averaged over a patch a sixth of its length across. What the eye sees directly is always traced. MEASURED in the wood, against every bounce traced: mean light 0.994, middle of 8-pixel blocks 0.993, nine tenths of them within about 7 %, for 10 million rays against 162 million.
+- **Kept light.** `Cache` holds, in cells of the world, the mean light that arrives, and sunlight apart in four cell widths. A bounced ray stands for a wide cone, so it reads sunlight averaged over a patch a sixth of its length across. What the eye sees directly is always traced. MEASURED in the wood, against every bounce traced: mean light 0.994, middle of 8-pixel blocks 0.993, nine tenths of them within about 7 %, for 10 million rays against 162 million. `Guide` learns in the same first pass where light comes from and sends half the first bounces there, weighed so that the mean stays: mean 0.995, grain on a shaded trunk 21 % lower for the same rays (MEASURED). On the CPU the stores take about 270 MB each; at 3024 x 1890 the first one fills in A and C, and what finds no room is simply traced on.
 - **For the live engine.** Air: two tables (128 x 48, 32 x 16) and the sky (512 x 256), 1.1 MB as half floats; per pixel 1 sky read, or 2 table reads and 1 shadow test for the air. Kept light: use the cells of `rock-look`, which already run as compute, and add the sunlight-by-width layers. That job found a patent close to cells found by hashing (US 12067667); ours are found by hashing too, so **address them by the octree's own bricks before this goes live**.
 
 ### Steep rock: `rock.rs`
@@ -93,7 +94,7 @@ One noise is 8 hashes, one facet net 27. At 3024 x 1890 (5.72 M pixels), DERIVED
 | | Place | Lens, eye | Sun | Air |
 |---|---|---|---|---|
 | A | Glacial valley in layered limestone, 1900 m, late spring | 28 mm, f/11, 1.65 m over an old moraine | 31 degrees high, behind on the left | 18 per million metres |
-| B | Old beech and oak wood, 250 m, early autumn | 35 mm, f/8, 1.45 m | 47 degrees high, ahead on the left | shaded by the canopy |
+| B | Old beech and oak wood, 250 m, early autumn | 35 mm, f/8, 1.45 m | 43 degrees high, on the left, a little ahead | shaded by the canopy |
 | C | Shore of a clear lake, 1100 m | 28 mm, f/11, 1.6 m | 40 degrees high, behind on the left | 26 per million metres |
 
 - **B**: every leaf is a lobed or oval shape, folded and curled, dropped on a height map that it then raises, so litter truly piles. Fronds have cut side leaves; moss is shoots; bark is displaced; beech keeps wrinkles and the eyes of shed limbs.
@@ -101,7 +102,7 @@ One noise is 8 hashes, one facet net 27. At 3024 x 1890 (5.72 M pixels), DERIVED
 
 ## 4. Rounds and verdicts
 
-A verdict is a fresh judge's answer to "photograph or rendering, and how sure". It saw only our picture and five descriptions of photographs; it was not told what had changed. **Control:** the same questions about a real photograph (a palace over a lake) gave "photograph, 98 %". That control is weak: the judge knew the place, and the picture is small.
+A verdict is a fresh judge's answer to "photograph or rendering, and how sure". It saw only our picture and five descriptions of photographs; it was not told what had changed. Not every round was judged: "-" means looked at by us only. **Control:** the same questions about a real photograph (a palace over a lake) gave "photograph, 98 %". That control is weak: the judge knew the place, and the picture is small.
 
 **A, the valley**
 
@@ -134,7 +135,7 @@ For long the percentage hardly moved, but what was named did. At first it was th
 | 5 | Beech bark with wrinkles and limb scars; log with bark edges and grained wood; three times the litter, rotted below; sunlight kept by width; sample sets scrambled | rendering, 96 % |
 | 6, 7 | Directions of light learnt; leaves drift against log and trunks; sagging log; sun from the side | - |
 | 8 | The same with the second camera curve, 3024 x 1890, 64 samples (260 rays) a pixel | rendering, 96 %. "The big trunk reads as cast concrete", named first by all three judges |
-| Final | Stems lean and are fluted; roots of their own strength and direction; beech bark in large patches; old bark broken into plates | @@BF@@ |
+| Final | Stems lean and are fluted; roots of their own strength and direction; beech bark in large patches; old bark broken into plates; 261 rays a pixel | rendering, **96 %.** "A good one: at thumbnail size it could pass" |
 
 **C, the lake shore**
 
@@ -184,10 +185,9 @@ For long the percentage hardly moved, but what was named did. At first it was th
 | C2 | 2.34 | 7.1 | 0.12 | 0.08 | 0.09 | 0.11 | 45 | 129 | 228 | 0.31 |
 | C6 | 2.42 | 8.7 | 0.10 | 0.07 | 0.08 | 0.11 | 47 | 129 | 228 | 0.30 |
 | **A final** | 2.14 | 21.4 | 0.18 | 0.14 | 0.14 | 0.14 | 19 | 131 | 241 | 0.28 |
-| **B final** | 1.95 | 6.1 | 0.36 | 0.30 | 0.28 | 0.23 | 1 | 66 | 241 | 0.45 |
+| **B final** | 1.94 | 6.0 | 0.37 | 0.30 | 0.28 | 0.24 | 1 | 60 | 243 | 0.46 |
 | **C final** | 2.34 | 12.5 | 0.13 | 0.09 | 0.09 | 0.12 | 36 | 144 | 240 | 0.30 |
 
-(The wood's row is round 8.)
 
 - Every row above the finals was developed with the first camera curve; the finals use the second.
 - Contrast of the valley stays under the palace's at every size. Part of that is the subject: a bare pale valley under a high sun has little that is dark.
@@ -205,13 +205,14 @@ In the order the last judges named them, and what we think the cause is.
 3. The scree at its foot is soft, streaked cones. Cause: no stones are drawn beyond 2.6 km, and the speckle there is too fine and too weak.
 4. *Long look:* soft benches smear beside crisp blocks; pale pebbles of one size like confetti at the right; foreground stones too alike in colour and form, without clean breaks.
 
-**B, wood** (@@BF@@)
-@@BGIVES@@
-Named in round 8 and not yet cured:
+**B, wood** (96 %). The weakest of the three: things seen from two metres have more to get right.
+1. *First second:* the pale trunk still reads as concrete. Lean, flutes, roots and a sunlit flank did not cure it: beech needs its silvery sheen, level creases and scars at true strength, and ours are too weak at this size. And all is evenly crisp, clean and saturated.
+2. *Five seconds and longer:*
 - Litter: too few outlines, stiff, matt, clean-edged; real litter is torn, layered, half rotted, with some sheen. We draw no gloss at all.
 - Log: bark in ripples more than plates; bare wood without deep cracks or stain; a blunt end; moss of one colour with a hard rim.
 - Fronds are combs, evenly spaced; the far slope loses its leaves beyond 52 m and turns to mounds.
-- Everything is equally sharp and no gap of sky burns out.
+- Litter gives way to bare mounds in the middle distance; summer-green saplings stand over autumn litter.
+- Next to try: gloss on leaves, bark and wood (we have none anywhere); a dozen more leaf outlines with tears; fallen fronds; mixed moss that thins out.
 
 **C, lake** (88 %)
 1. *First second:* the cliff is pale, evenly ribbed and as crisp as the near trees. Same cause as A2; and no dark water stains large enough to see from there.
@@ -219,7 +220,11 @@ Named in round 8 and not yet cured:
 3. The reflected gap of sky is a soft blue stain. Cause: waves too small to draw become a spread of slopes, so the reflection blurs where a real one breaks into slivers. Middle waves need their own form.
 4. *Long look:* no dark damp band where stones leave the water; nets of light on the bed too faint; far shore a thin straight line; cloud as in A.
 
-## 7. What to do next
+## 7. The walk
+
+`valley-walk.mp4`: 72 frames, 24 a second, 4 m up the valley, 1280 x 720 (**below the 1600 asked for stills**), 16 samples a pixel. One build and one store of light serve all frames. MEASURED by `film.py`: mean light changes by at most 0.13 % a frame, and no frame stands out from its neighbours. It does not show detail arriving as one moves far; that is the page baker's test.
+
+## 8. What to do next
 
 1. **Open the photographs.** Allow the hosts, look at the 46 links in the sources file, measure them with `measure.py`, and set the camera curve and the colours by them. This is worth more than any further round done blind.
 2. Colours as shares of substances, so that the parts answer in every band. The sheet in visible, near and thermal infrared that `COMMON.md` asks for is not made.
