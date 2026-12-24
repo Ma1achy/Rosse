@@ -65,14 +65,14 @@ export function density(D: number, n1: number, l: CraterLaw): number {
   return N * Math.min(n1, lifetime(D * 1.35, l));
 }
 
-const bite = (n: number) => { const q = Math.abs(n); return q < 0.9 ? 0.45 - q : -0.45; };
-export interface Crater { /** width in km of the lunar crater of the same type */ size: number; c: V3; R: number; n1: number; depth: number; rim: number; complex: number; left: number; fresh: number; id: number; ph: number }
+const bite = (n: number) => { const q = Math.sqrt(n * n + 0.03); return 0.45 - 0.9 * q / (0.45 + 0.5 * q) * 0.95; };
+export interface Crater { /** width in km of the lunar crater of the same type */ size: number; c: V3; R: number; n1: number; depth: number; rim: number; complex: number; left: number; fresh: number; id: number; ph: number; /** Mars: ejecta that flowed, in one sheet or two; 0 none */ sheets: number }
 export const REACH = 3;          // ejecta drawn to three radii
 
 function make(c: V3, D: number, n1: number, l: CraterLaw, id: number): Crater {
   const s = shape(D, l);
   return { size: D / 1000 * 18 / (transition(l) / 1000), c, R: D / 2, n1, depth: s.depth, rim: s.rim, complex: s.complex, left: wearLeft(wear(n1, D, l)),
-    fresh: Math.exp(-n1 / Math.min(PER_GYR * 0.7, 0.06 * lifetime(D, l))) * smooth(30, 1500, D), id, ph: (id & 1023) / 163 };
+    fresh: Math.exp(-n1 / Math.min(PER_GYR * 0.7, 0.06 * lifetime(D, l))) * smooth(30, 1500, D), id, ph: (id & 1023) / 163, sheets: l.mars && D > 3500 && D < 6e4 && ((id >>> 10) & 255) < 190 ? ((id >>> 18) & 3 ? 1 : 2) : 0 };
 }
 
 /** Diameter with the production law's own slope inside an octave. */
@@ -151,10 +151,10 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
   if (w <= 0) return;
   // Directions round the crater as a point on a circle, so nothing jumps where an angle would wrap.
   const f = k.left, D = k.depth, H = k.rim, cx = k.complex, I = k.id | 0, a = angle(k, along), ca = Math.cos(a), sa = Math.sin(a), det = shown(k.R * 0.12, texel), r0 = r;
-  // outline: broad bends, and in large craters bites where the wall slid
-  const bend = 0.03 * noise(ca * 1.1, sa * 1.1, k.ph, I) + 0.02 * noise(ca * 2.6, sa * 2.6, k.ph, I + 1) + cx * det * (0.05 * bite(noise(ca * 5, sa * 5, k.ph, I + 2)) + 0.022 * bite(noise(ca * 12, sa * 12, k.ph, I + 3)));
-  r /= 1 + bend * (1 - smooth(1.15, 1.7, r)) * smooth(0.25, 0.7, r);
   const big = smooth(130, 230, k.size), basin = smooth(300, 500, k.size);
+  // outline: broad bends, and in large craters bites where the wall slid
+  const bend = 0.03 * noise(ca * 1.1, sa * 1.1, k.ph, I) + 0.02 * noise(ca * 2.6, sa * 2.6, k.ph, I + 1) + cx * det * (1 - 0.75 * big) * (0.05 * bite(noise(ca * 5, sa * 5, k.ph, I + 2)) + 0.022 * bite(noise(ca * 12, sa * 12, k.ph, I + 3)));
+  r /= 1 + bend * (1 - smooth(1.15, 1.7, r)) * smooth(0.25, 0.7, r);
   let z: number;
   if (r < 1) {
     const floor = 0.6 * cx + 0.12 * big, t = r <= floor ? 0 : (r - floor) / (1 - floor);
@@ -162,7 +162,7 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
     if (cx > 0.02 && t > 0) {
       // terraces: slid blocks, three to five deep, each only part of the way round, treads leaning back
       const u = t + 0.1 * noise(ca * 3.2, sa * 3.2, t * 1.6 + k.ph, I + 5) + 0.045 * noise(ca * 9, sa * 9, t * 3 + k.ph, I + 6), n = 4, v = Math.max(u, 0) * n, i = Math.floor(v), g = v - i, step = (i + (g < 0.6 ? -0.1 * g / 0.6 : -0.1 + 1.1 * smooth(0.6, 1, g))) / n, there = sat(0.75 + 0.5 * noise(ca * 2.5, sa * 2.5, i * 3.7 + k.ph, I + 7));
-      wall = mix(wall, Math.min(step, 1), cx * there * (0.85 - 0.6 * big) * det * smooth(0, 0.12, t) * smooth(1, 0.9, t));
+      wall = mix(wall, Math.min(step, 1), cx * there * 0.85 * (1 - big) * det * smooth(0, 0.12, t) * smooth(1, 0.9, t));
     }
     z = H - D + D * wall; if (big > 0 && det > 0 && t > 0) z += D * 0.1 * big * det * smooth(0, 0.2, t) * smooth(1.02, 0.85, t) * (noise(r * ca * 7, r * sa * 7, k.ph, I + 21) + 0.5 * noise(r * ca * 17, r * sa * 17, k.ph, I + 22));      // basin walls: slumped massifs, not neat steps
     if (cx > 0.02) {
@@ -179,6 +179,13 @@ export function stamp(k: Crater, d: number, along: V3, texel: number, g: Ground,
     z = H * (r ** -3 - REACH ** -3) / (1 - REACH ** -3);
     // blanket: hummocks close in, then ridges that run outward
     if (det > 0 && r < 2.4) { const l = Math.log2(r); z += H * det * (1 - smooth(1.6, 2.4, r)) * smooth(1, 1.12, r) * (0.12 * noise(ca * 9, sa * 9, l * 5 + k.ph, I + 15) + 0.08 * noise(ca * 21, sa * 21, l * 7, I + 16)) / r; }
+    if (k.sheets && det > 0) {
+      // ice in the ground: the blanket ran out as wet debris and stopped, piled up at its edge. Lobes to 1 or 1.5 radii past the rim; the edge
+      // ridge 20 to 180 m high and steeper outside, the sheet behind it thin (Mouginis-Mark and Baloga 2006, SEARCH). Two sheets in a quarter of them.
+      const cusp = (n: number, q: number) => { const v = noise(ca * n, sa * n, k.ph + q, I + 30); return Math.sqrt(v * v + 0.02); }; let y = 0;
+      for (let q = 0; q < k.sheets; q++) { const far = (q ? 1.55 : 2.15) + 0.26 * noise(ca * 1.3, sa * 1.3, k.ph + q, I + 31) - 0.3 * (cusp(2.6, q) - 0.8) * (q ? 0.6 : 1) - 0.1 * (cusp(7, q) - 0.8), Hr = Math.min(180, Math.max(20, 0.2 * H)) * (q ? 1.25 : 1) * sat(0.75 + 0.35 * noise(ca * 4, sa * 4, k.ph + q, I + 32)), a = (far - r) * (1 + 0), sheet = 0.3 * Hr * smooth(-0.012, 0.03, a), ridge = Hr * (a > 0 ? Math.exp(-((a / 0.13) ** 2)) * smooth(-0.035, 0.03, a) : smooth(-0.035, 0.03, a)); y = Math.max(y, 0) + sheet + ridge * 0.85; }
+      z = z * (1 - 0.35 * smooth(1.05, 1.4, r)) + y * smooth(1.02, 1.3, r) + 0.05 * Math.min(H, 400) * smooth(1.1, 1.3, r) * smooth(2.2, 1.5, r) * noise(ca * 24, sa * 24, r * 0.8 + k.ph, I + 33) * shown(k.R * 0.2, texel);
+    }
     if (basin > 0) z += basin * H * 0.55 * Math.exp(-(((r - 1.42 - 0.05 * noise(ca * 2, sa * 2, k.ph, I + 17)) / 0.07) ** 2)) * sat(0.6 + 0.5 * noise(ca * 5, sa * 5, k.ph, I + 18));
   }
   // fully worn shape: a bowl that has lost no volume, z = -(1 - s) exp(-s), s = (r / 0.8)^2

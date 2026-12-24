@@ -21,7 +21,7 @@ export function regular(W: number, H: number, metric: (i: number, j: number) => 
 
 /** Heap of cells by height; ties broken by index, so the order never depends on the machine. */
 class Heap {
-  k: Float64Array; v: Int32Array; n = 0;
+  k: Float64Array; v: Int32Array; n = 0; /** key of the last cell taken */ key = 0;
   constructor(n: number) { this.k = new Float64Array(n + 1); this.v = new Int32Array(n + 1); }
   push(key: number, val: number) {
     const k = this.k, v = this.v; let i = this.n++;
@@ -29,7 +29,7 @@ class Heap {
     k[i] = key; v[i] = val;
   }
   pop(): number {
-    const k = this.k, v = this.v, out = v[0]!, n = --this.n, key = k[n]!, val = v[n]!; let i = 0;
+    const k = this.k, v = this.v, out = v[0]!; this.key = k[0]!; const n = --this.n, key = k[n]!, val = v[n]!; let i = 0;
     for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && (k[c + 1]! < k[c]! || (k[c + 1] === k[c] && v[c + 1]! < v[c]!))) c++; if (k[c]! > key || (k[c] === key && v[c]! > val)) break; k[i] = k[c]!; v[i] = v[c]!; i = c; }
     k[i] = key; v[i] = val; return out;
   }
@@ -42,40 +42,50 @@ export interface Fields {
   run: Float32Array;            // water shed per cell: cell area times runoff (1 = 1 m a year)
   kappa: Float32Array | null;   // soil creep over softness, m^(2m+1)
   limit: Float32Array;          // steepest slope that holds
-  fix: Uint8Array;              // 1: outlet or sea, held as it is. 2: wall, no water crosses (the outer frame)
+  fix: Uint8Array;              // 1: outlet or sea, held as it is. 2: wall, no water crosses (the outer frame).
+                                // 3: ground of a finished neighbour: its height and its way down (`held`) are given, water runs through it
+  /** For cells marked 3: the cell each drains to. */ held?: Int32Array | undefined;
+  /** Ground on either side of a main divide: water never passes between two different numbers. 0: free. */ side?: Int32Array | undefined;
   bed?: ((i: number, h: number) => number) | undefined;   // softness of the bed met at this height, times K
 }
 export class Solver {
   net: Net; f: Fields; order: Int32Array; pos: Int32Array; rec: Int32Array; len: Float32Array; fill: Float64Array; A: Float64Array; Q: Float64Array; heap: Heap; pit: Int32Array; salt: number; G: number;
   constructor(net: Net, f: Fields, salt = 1, G = 0.6) {
     const n = net.n; this.net = net; this.f = f; this.salt = salt; this.G = G;
-    this.order = new Int32Array(n); this.pos = new Int32Array(n); this.rec = new Int32Array(n); this.len = new Float32Array(n); this.fill = new Float64Array(n); this.A = new Float64Array(n); this.Q = new Float64Array(n); this.heap = new Heap(n); this.pit = new Int32Array(n);
+    this.order = new Int32Array(n); this.pos = new Int32Array(n); this.rec = new Int32Array(n); this.len = new Float32Array(n); this.fill = new Float64Array(n); this.A = new Float64Array(n); this.Q = new Float64Array(n); this.heap = new Heap(f.side ? 6 * n : n); this.pit = new Int32Array(n);
   }
-  count = 0;
+  count = 0; /** area where channels begin, m2 */ head: Float64Array | null = null;
   /** Water level of the sea, or far below everything. Rivers cut down to it and no further. */ base = -1e9;
   /** Height the crust can hold: uplift dies away toward it. */ roof = 8200;
   /** Flood from the outlets: order, filled height and receiver of every cell. */
   route(): void {
     const { net, order, pos, rec, len, fill, heap, pit, f } = this, { off, table, distAt, dist } = net, h = f.h, fix = f.fix, n = net.n; let c = 0, a = 0, b = 0; heap.n = 0;
     const shut = pos; shut.fill(-2);                         // -2 not seen, -1 seen, >= 0 its place in the order
-    for (let i = 0; i < n; i++) if (fix[i]) { shut[i] = -1; fill[i] = Math.max(h[i]!, this.base); rec[i] = i; }
+    for (let i = 0; i < n; i++) if (fix[i] && fix[i] !== 3) { shut[i] = -1; fill[i] = Math.max(h[i]!, this.base); rec[i] = i; }
     for (let i = 0; i < n; i++) if (fix[i] === 1) {
       let edge = false; for (let k = 0; k < 8; k++) { const q = table ? table[i * 8 + k]! : i + off[k]!; if (q >= 0 && q < n && shut[q] === -2) { edge = true; break; } }
       if (edge) heap.push(fill[i]!, i); else { pos[i] = c; order[c++] = i; }
     }
+    // a main divide is crossed only where the ground's own way out would drown it deeper than the toll
+    const held = f.held, side = f.side, toll = 0.12 * net.dist[0]!;
     while (a < b || heap.n) {
-      const i = a < b ? pit[a++]! : heap.pop(), z = fill[i]!; if (a === b) a = b = 0; pos[i] = c; order[c++] = i;
+      let i = a < b ? pit[a++]! : heap.pop(); if (i >= n) { i -= n; if (shut[i] !== -2) continue; shut[i] = -1; fill[i] = Math.max(h[i]!, heap.key - toll); }      // over a divide after all
+      const z = fill[i]!; if (a === b) a = b = 0; pos[i] = c; order[c++] = i;
       if (!fix[i]) {
-        let best = -1e30, r = -1, L = 1;
+        let best = -1e30, r = -1, L = 1, best2 = -1e30, r2 = -1, L2 = 1; const me = side ? side[i]! : 0;
         for (let k = 0; k < 8; k++) {
           const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || shut[q]! < 0) continue;
           const d = distAt ? distAt[i * 8 + k]! : dist[k]!; let e = Math.imul(i ^ this.salt, 0x9e3779b1) ^ Math.imul(q, 0x85ebca6b); e = Math.imul(e ^ (e >>> 15), 0x2c1b3c6d); e ^= e >>> 13;
-          const s = (z - fill[q]!) / d * (0.62 + 0.76 * (e & 255) / 255); if (s > best) { best = s; r = q; L = d; }      // a little chance hides the grid
+          const s = (z - fill[q]!) / d * (0.62 + 0.76 * (e & 255) / 255);       // a little chance hides the grid
+          if (me && !fix[q] && side![q]! && side![q] !== me && (z - fill[q]!) / d < 1.15 * f.limit[i]!) {          // steeper than rock can stand, the divide gives way and moves
+            if (s > best2) { best2 = s; r2 = q; L2 = d; } } else if (s > best) { best = s; r = q; L = d; }
         }
+        if (best <= 0 && best2 > best) { r = r2; L = L2; }
         rec[i] = r; len[i] = L;
-      }
+      } else if (fix[i] === 3) { rec[i] = held![i]!; len[i] = dist[0]!; }
       for (let k = 0; k < 8; k++) {
-        const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || q >= n || shut[q] !== -2) continue; shut[q] = -1;
+        const q = table ? table[i * 8 + k]! : i + off[k]!; if (q < 0 || q >= n || shut[q] !== -2 || fix[q] === 3 && held![q] !== i) continue; if (side && !fix[q] && !fix[i] && side[i] && side[q] && side[q] !== side[i]) { heap.push(Math.max(h[q]!, z + 1e-5) + toll, q + n); continue; }
+        shut[q] = -1;
         const hq = h[q]!; if (hq <= z) { fill[q] = z + 1e-5; pit[b++] = q; } else { fill[q] = hq; heap.push(hq, q); }
       }
     }
@@ -85,17 +95,18 @@ export class Solver {
   gather(inflow: Float64Array | null, load: Float64Array | null): void {
     const { A, Q, order, rec, f } = this, U = f.U, run = f.run, fix = f.fix;
     for (let i = 0; i < A.length; i++) { const w = run[i]!; A[i] = w + (inflow ? inflow[i]! : 0); Q[i] = w * U[i]! + (load ? load[i]! : 0); }
-    for (let k = this.count - 1; k >= 0; k--) { const i = order[k]!; if (fix[i]) continue; const r = rec[i]!; A[r]! += A[i]!; Q[r]! += Q[i]!; }
+    for (let k = this.count - 1; k >= 0; k--) { const i = order[k]!; if (fix[i] && fix[i] !== 3) continue; const r = rec[i]!; A[r]! += A[i]!; Q[r]! += Q[i]!; }
   }
   /** One step of length dt. Below the area where creep wins, water does not cut (channel heads). `silt`: share of a lake filled with sediment. */
   erode(dt: number, silt = 0.3): void {
+    if (!this.head && this.f.kappa) { const k = this.f.kappa, K = this.f.K; this.head = Float64Array.from(k, (v, i) => 0.25 * dpow(v / K[i]!, 1.0526)); }
     const { f, order, rec, len, fill, A, Q, G } = this, { h, U, K, limit, fix, bed, kappa } = f, wd = this.net.W, cell = 1 / (this.net.dist[0]! * this.net.dist[2]!);
     for (let k = 0; k < this.count; k++) {
       const i = order[k]!; if (fix[i]) continue;
       const r = rec[i]!, L = len[i]!, z = h[i]!, level = fill[i]!, hr = h[r]! > fill[r]! ? h[r]! : fill[r]!;
       const lift = z <= 0 ? 1 : Math.max(0, 1 - (z / this.roof) * (z / this.roof)), zu = z + dt * U[i]! * lift;
       if (level > zu + 0.01) { h[i] = zu + (level - zu) * silt; fill[i] = Math.max(h[i]!, hr, h[i]! > hr ? 0 : level); continue; }
-      const a = A[i]!, start = kappa ? 0.25 * dpow(kappa[i]! / K[i]!, 1.0526) : 0, s = K[i]! * (bed ? bed(i, z) : 1) * dt * dpow(a, M) / L * (a / (a + start)), top = hr + limit[i]! * dpow(1 + A[i]! * 1e-3, HOLLOW) * L;
+      const a = A[i]!, start = this.head ? this.head[i]! : 0, s = K[i]! * (bed ? bed(i, z) : 1) * dt * dpow(a, M) / L * (a / (a + start)), top = hr + limit[i]! * dpow(1 + A[i]! * 1e-3, HOLLOW) * L;
       // soil creep acts in the same step, or each cut would run ahead of the filling; big channels clear what falls in
       const c = kappa ? 4 * kappa[i]! * dt * cell * (start / (a + start)) : 0;
       let x = (z + dt * lift * (U[i]! + G * Q[i]! / a) + s * hr + (c > 0 ? c * 0.25 * (h[i - 1]! + h[i + 1]! + h[i - wd]! + h[i + wd]!) : 0)) / (1 + s + c);
