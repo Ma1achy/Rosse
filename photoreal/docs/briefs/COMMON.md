@@ -233,3 +233,17 @@ The owner: "everything has to be deterministic and reproducible. Exactly." This 
 - What decides existence, place or choice uses whole numbers, or doubles with + - * / and square root and our own sine, exponential and logarithm. The graphics card decides none of these.
 - Level of detail changes how finely a thing is shown, not what happens to it.
 - Test: reach one moment by waiting, by jumping, backwards, and at 30 and 120 frames a second. The states must be equal bit for bit.
+
+## Everything is a system, also the things designed by hand
+
+The owner, 24 December 2026: 'even with our highly customised, more artistically directed things, they should all be procedural, like the procedural elements and systems in place as well, so then we can later always remix them, or they can act as the base for other procedural elements.'
+
+So a designed creature, plant, building, boat, people, world, cloud, star's sickness or drawing style is never a one-off:
+
+1. **A record and a maker.** The design is a set of named numbers and choices (a record); shared makers turn it into shape, skin, motion, sound and place. No function that can only make this one thing. If a design needs something new, the new thing goes into the shared maker with a name and a range, so others can use it.
+2. **The designed one is a point in a space.** For every record say which numbers may vary, how far, and which hang together. Show it: the designed one, eight relatives from other seeds, and one mix of it with another design of the same kind. All must hold up; where a mix breaks, mend the maker or state the limit.
+3. **Parts can be lent.** A limb, a crest, a roof, a sail, a leaf, a hull, a pattern or a gait can be taken from one record and put into another by name.
+4. **Art direction is kept as data.** What makes it beautiful (proportions, pose, palette with its cause, light, framing) is written as rules or numbers, not hidden in code and not lost in a picture.
+5. **Records are stable and plain:** one readable file for each design, a version number, reproducible from seed and record alone, listed in one index with a line on what it is good as a base for.
+
+In your document, a short section 'What can be remixed' lists the records, their ranges, the parts that can be lent, and what still is a one-off.
