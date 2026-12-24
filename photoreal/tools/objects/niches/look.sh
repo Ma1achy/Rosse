@@ -1,0 +1,3 @@
+#!/bin/bash
+# Solves some lands side by side and prints what grows.   ./look.sh OUT name...
+cd "$(dirname "$0")"; O=$1; shift; mkdir -p $O; for l in "$@"; do echo $l; done | THREADS=2 xargs -P 2 -I{} sh -c "./target/release/niches land {} $O/{} > $O/{}.txt 2>&1"; for l in "$@"; do cat $O/$l.txt; done
