@@ -91,7 +91,7 @@ impl Mesh {
 }
 pub struct Tri { a: V, e: V, f: V }
 impl Tri { #[inline] fn hit(&self, o: V, d: V, t0: f32, t1: f32) -> Option<(f32, f32, f32)> { let p = d.cross(self.f); let det = self.e.dot(p); if det.abs() < 1e-24 { return None } let k = 1.0 / det; let s = o - self.a; let u = s.dot(p) * k; if !(0.0..=1.0).contains(&u) { return None } let q = s.cross(self.e); let w = d.dot(q) * k; if w < 0.0 || u + w > 1.0 { return None } let t = self.f.dot(q) * k; if t > t0 && t < t1 { Some((t, u, w)) } else { None } } }
-pub struct Inst { pub mesh: u32, pub m: M, pub inv: M, /** multiplies the units of pigment, so that no two leaves are alike */ pub tint: f32 }
+pub struct Inst { pub mesh: u32, pub m: M, pub inv: M, /** multiplies the units of pigment, so that no two leaves are alike */ pub tint: f32, /** share of its own light now lit */ pub lamp: f32 }
 #[derive(Default)]
 pub struct Scene { pub mats: Vec<Mat>, pub mesh: Vec<Mesh>, pub inst: Vec<Inst>, /** ways into bodies: body, branch */ way: Vec<(u32, u32)>, b: Bvh }
 #[derive(Clone, Copy)]
@@ -100,7 +100,7 @@ pub struct Surf { pub p: V, pub n: V, pub ng: V, pub a: [f32; 4], pub mat: usize
 impl Scene {
     pub fn mat(&mut self, m: Mat) -> u16 { self.mats.push(m); (self.mats.len() - 1) as u16 }
     pub fn add(&mut self, m: Mesh) -> u32 { self.mesh.push(m); (self.mesh.len() - 1) as u32 }
-    pub fn put(&mut self, mesh: u32, m: M, tint: f32) { self.inst.push(Inst { mesh, inv: m.inv(), m, tint }) }
+    pub fn put(&mut self, mesh: u32, m: M, tint: f32) { self.inst.push(Inst { mesh, inv: m.inv(), m, tint, lamp: 1.0 }) }
     pub fn once(&mut self, m: Mesh, at: M) -> u32 { let k = self.add(m); self.put(k, at, 1.0); k }
     pub fn close(&mut self) {
         let next = std::sync::atomic::AtomicUsize::new(0); let n = self.mesh.len(); struct P(*mut Mesh); unsafe impl Sync for P {} let p = P(self.mesh.as_mut_ptr()); let p = &p;

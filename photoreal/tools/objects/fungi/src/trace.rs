@@ -6,7 +6,7 @@ pub enum Band { Seen, Uv, Ir, Heat }
 pub struct Cam { pub eye: V, pub to: V, /** mm on a 36 mm wide film */ pub lens: f32, pub stop: f32, /** the point that is sharp */ pub sharp: V, pub roll: f32 }
 /// A cloud of fine drops or spores: scattering per mm at a point, inside a box.
 pub struct Cloud { pub lo: V, pub hi: V, pub f: Box<dyn Fn(V) -> f32 + Sync>, pub g: f32, pub tint: B5 }
-pub struct Shot<'a> { pub sc: &'a Scene, pub sky: &'a Sky, pub cam: Cam, pub w: usize, pub h: usize, pub spp: usize, pub band: Band, pub cloud: Option<Cloud>, /** air warmth C for heat pictures */ pub air: f32, pub seed: u64, /** effects that may be switched off for proof sheets */ pub no_inside: bool, pub no_sun: bool }
+pub struct Shot<'a> { pub sc: &'a Scene, pub sky: &'a Sky, pub cam: Cam, pub w: usize, pub h: usize, pub spp: usize, pub band: Band, pub cloud: Option<Cloud>, /** air warmth C for heat pictures */ pub air: f32, pub seed: u64, /** effects that may be switched off for proof sheets */ /** most bounces */ pub deep: usize, pub no_inside: bool, pub no_sun: bool }
 /// Light in two halves of the samples, colour of the first surface, its facing, its distance.
 pub struct Film { pub w: usize, pub h: usize, pub a: Vec<V>, pub b: Vec<V>, pub alb: Vec<V>, pub nrm: Vec<V>, pub dep: Vec<f32> }
 fn ggx(nh: f32, a: f32) -> f32 { let a2 = a * a; let q = nh * nh * (a2 - 1.0) + 1.0; a2 / (PI * q * q) }
@@ -22,23 +22,23 @@ impl Shot<'_> {
     fn sun(&self, r: &mut Rng) -> V { let (a, b) = basis(self.sky.sun); let q = self.sky.wide * r.u().sqrt(); let t = TAU * r.u(); (self.sky.sun + a * (q * t.cos()) + b * (q * t.sin())).unit() }
     fn skin(&self, m: &Mat, a: &[f32; 4]) -> V { let mut t = V::default(); for i in 0..3 { if a[i] > 0.0 { t += self.pick(&m.pig[i]) * a[i] } } (-t).exp() }
     /// Light entering at `s`, wandering inside the body `h.inst`, and where it comes out. Colour is chosen afresh at each step in proportion to what is left, all three weighted for it.
-    fn wander(&self, h: &Hit, s: &Surf, m: &Mat, r: &mut Rng) -> Option<(Surf, V)> {
+    fn wander(&self, h: &Hit, s: &Surf, m: &Mat, r: &mut Rng, lum: &mut V) -> Option<(Surf, V)> {
         let k = &self.sc.inst[h.inst as usize]; let me = &self.sc.mesh[k.mesh as usize]; let sz = k.m.scale(); let (ss, sa) = (self.pick(&m.ss) * sz, self.pick(&m.sa) * sz); let st = ss + sa; let mut w = V::all(1.0); let mut depth = 1i32;
         let mut d = k.inv.d(cosine(-s.ng, r)).unit(); let mut o = k.inv.p(s.p); let mut but = h.tri; let mut t = 0.0; let mut fresh = true;
         for _ in 0..160 {
             if fresh { let q = r.u() * (w.0 + w.1 + w.2); let c = if q < w.0 { st.0 } else if q < w.0 + w.1 { st.1 } else { st.2 }; t = -(1.0 - r.u()).ln() / c }
             let sum = (w.0 + w.1 + w.2).max(1e-20); let p = w * (1.0 / sum);
             match me.ray_but::<false>(o, d, 0.0, t, but) {
-                Some((x, tri, u, v)) => { let e = (-(st * x)).exp(); w = w * e * (1.0 / p.dot(e).max(1e-20)); let ng = me.ng(tri); let flesh = self.sc.mats[me.m[tri as usize] as usize].kind == Kind::Flesh; if flesh { depth += if ng.dot(d) > 0.0 { -1 } else { 1 } }
+                Some((x, tri, u, v)) => { let e = (-(st * x)).exp(); w = w * e * (1.0 / p.dot(e).max(1e-20)); *lum += w * (x * sz); let ng = me.ng(tri); let flesh = self.sc.mats[me.m[tri as usize] as usize].kind == Kind::Flesh; if flesh { depth += if ng.dot(d) > 0.0 { -1 } else { 1 } }
                     if flesh && depth <= 0 { let lp = o + d * x; let q = self.sc.surf_at(k, me, tri, u, v, k.m.p(lp)); return Some((q, w)) } o = o + d * x; but = tri; t -= x; fresh = false; if t <= 1e-7 { fresh = true } }
-                None => { let e = (-(st * t)).exp(); let pdf = p.dot(st * e).max(1e-20); w = w * ss * e * (1.0 / pdf); o = o + d * t; d = ball(r); but = u32::MAX; fresh = true; let q = w.max(); if q < 0.05 { if r.u() > q * 20.0 { return None } w = w * (1.0 / (q * 20.0)) } }
+                None => { let e = (-(st * t)).exp(); let pdf = p.dot(st * e).max(1e-20); w = w * ss * e * (1.0 / pdf); *lum += w * (t * sz); o = o + d * t; d = ball(r); but = u32::MAX; fresh = true; let q = w.max(); if q < 0.05 { if r.u() > q * 20.0 { return None } w = w * (1.0 / (q * 20.0)) } }
             }
         } None
     }
     fn rough_normal(&self, s: &Surf, m: &Mat) -> V { if m.bump.0 <= 0.0 { return s.n } let q = s.loc * (1.0 / m.bump.1); let e = V(noise(q) + 0.5 * noise(q * 2.3), noise(q + V(31.7, 5.1, 9.3)) + 0.5 * noise(q * 2.3 + V(7.7, 3.1, 1.3)), noise(q + V(11.3, 47.2, 3.9)) + 0.5 * noise(q * 2.3 + V(1.7, 13.1, 5.3))); let n = (s.n + (e - s.n * e.dot(s.n)) * m.bump.0).unit(); if n.dot(s.ng) < 0.08 { (n + s.ng * (0.08 - n.dot(s.ng))).unit() } else { n } }
     fn path(&self, mut o: V, mut d: V, r: &mut Rng, f: &mut First, k0: usize) -> V {
         let mut out = V::default(); let mut w = V::all(1.0); let mut mirror = true; let mut wet = 0; let e = self.pick(&self.sky.e); let mut k = k0; let mut t0 = 1e-3; let mut seen = k0 > 0;
-        while k < 7 {
+        while k < self.deep {
             let Some(h) = self.sc.ray(o, d, t0, 1e9) else { let mut c = self.sky_at(d); if mirror { let a = d.dot(self.sky.sun); if a > self.sky.wide.cos() { c += e * (1.0 / (PI * self.sky.wide * self.sky.wide)).min(if k == 0 && wet == 0 { 2e4 } else { 900.0 }) } } if !seen { *f = First { alb: V::all(1.0), nrm: V::default(), dep: 1e6 } } return self.keep(out, w * c, k, wet) };
             let mut s = self.sc.surf(&h, o, d); let m = &self.sc.mats[s.mat]; t0 = 2e-4 * (1.0 + s.p.len() * 1e-3); let front = s.ng.dot(d) < 0.0;
             if m.kind == Kind::Water { // a drop
@@ -47,7 +47,7 @@ impl Shot<'_> {
             }
             if !front && m.kind != Kind::Flesh { s.ng = -s.ng; s.n = -s.n } if !front && m.kind == Kind::Flesh { o = s.p; wet += 1; if wet > 10 { return out } continue }
             if self.band == Band::Heat { let t = self.air + m.warm + if m.kind == Kind::Flesh { 0.0 } else { 0.0 }; if !seen { *f = First { alb: V::all(1.0), nrm: s.n, dep: h.t } } let up = 0.04 * (1.0 - (-s.n.dot(d)).max(0.0)).powi(3) + 0.03; return V::all((t + 273.15) * (1.0 - up) + up * (self.air + 273.15 - 6.0) + if self.lit(&s, r) { 1.5 * s.n.dot(self.sky.sun).max(0.0) * (1.0 - m.refl[2]) * (self.sky.e[2] / 1e5) * 4.0 } else { 0.0 }) }
-            let n = self.rough_normal(&s, m); let v = -d; let nv = n.dot(v).max(0.03); let skin = self.skin(m, &s.a); let glow = self.pick(&m.glow); if glow.max() > 0.0 { out += w * glow }
+            let n = self.rough_normal(&s, m); let v = -d; let nv = n.dot(v).max(0.03); let skin = self.skin(m, &s.a); /* own light starts inside and comes through the skin */ let glow = self.pick(&m.glow) * skin * skin * self.sc.inst[h.inst as usize].lamp; if glow.max() > 0.0 && m.kind != Kind::Flesh { out += w * glow }
             let shine = sat(s.a[3]); let mut rough = mix(m.rough, 0.16, shine); if k > 0 { rough = rough.max(0.35) } let a = (rough * rough).max(0.015); let f0 = m.f0;
             let base = match m.kind { Kind::Solid => self.pick(&m.refl) * skin * skin, Kind::Sheet => self.pick(&m.refl) * skin * skin, _ => { let (ss, sa) = (self.pick(&m.ss), self.pick(&m.sa)); let q = |s: f32, a: f32| (1.0 - (3.0 * a / (a + s)).sqrt() * 0.8).max(0.02); V(q(ss.0, sa.0), q(ss.1, sa.1), q(ss.2, sa.2)) * skin * skin } }; let through = if m.kind == Kind::Sheet { self.pick(&m.tran) * skin * skin } else { V::default() };
             let base = if shine > 0.0 && m.kind == Kind::Solid { base * (1.0 - 0.45 * shine) } else { base };
@@ -63,7 +63,7 @@ impl Shot<'_> {
                 Kind::Sheet => { if on * nl > 0.0 && !self.no_sun { let (c, l) = if on > 0.0 { (base, lit) } else { (through, self.sc.free(s.p - s.ng * t0, sd, t0, 1e9)) }; if l > 0.0 { out = self.keep(out, w * c * e * (nl.abs() / PI * l), k, wet) } }
                     let (rl, tl) = (base.0 + base.1 + base.2, through.0 + through.1 + through.2); let pr = rl / (rl + tl).max(1e-9); if r.u() < pr { w = w * base * (1.0 / pr); d = cosine(n, r); if d.dot(s.ng) <= 0.0 { return out } o = q } else { w = w * through * (1.0 / (1.0 - pr)); d = cosine(-n, r); if d.dot(s.ng) >= 0.0 { return out } o = s.p - s.ng * t0 } }
                 _ => { if self.no_inside { if lit > 0.0 { out = self.keep(out, w * base * e * (nl / PI * lit), k, wet) } w = w * base; d = cosine(n, r); if d.dot(s.ng) <= 0.0 { return out } o = q } else {
-                    w = w * skin; let Some((x, g)) = self.wander(&h, &s, m, r) else { return out }; let mx = &self.sc.mats[x.mat]; let xn = self.rough_normal(&x, mx); w = w * g * self.skin(mx, &x.a); let sd = self.sun(r); let nl = xn.dot(sd); let p = x.p + x.ng * t0; if nl > 0.0 && x.ng.dot(sd) > 0.0 && !self.no_sun { let l = self.sc.free(p, sd, t0, 1e9); if l > 0.0 { out = self.keep(out, w * e * (nl / PI * l), k, wet) } } d = cosine(xn, r); if d.dot(x.ng) <= 0.0 { return out } o = p } }
+                    w = w * skin; let mut lum = V::default(); let gone = self.wander(&h, &s, m, r, &mut lum); if glow.max() > 0.0 { /* own light is made all through the flesh: `glow` is what some 3 mm of way gives */ out += w * self.pick(&m.glow) * lum * (self.sc.inst[h.inst as usize].lamp / 3.0) } let Some((x, g)) = gone else { return out }; let mx = &self.sc.mats[x.mat]; let xn = self.rough_normal(&x, mx); w = w * g * self.skin(mx, &x.a); let sd = self.sun(r); let nl = xn.dot(sd); let p = x.p + x.ng * t0; if nl > 0.0 && x.ng.dot(sd) > 0.0 && !self.no_sun { let l = self.sc.free(p, sd, t0, 1e9); if l > 0.0 { out = self.keep(out, w * e * (nl / PI * l), k, wet) } } d = cosine(xn, r); if d.dot(x.ng) <= 0.0 { return out } o = p } }
                 }
             mirror = false; k += 1; if k > 0 { let q = (w.max() * 1.6).min(0.96); if r.u() >= q { return out } w = w * (1.0 / q) }
         } out
