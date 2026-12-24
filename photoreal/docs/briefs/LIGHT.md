@@ -43,3 +43,12 @@ So this page holds for every picture of every job, not only for land:
 - **Creatures:** rim light, half in shade, seen through mist or against the sun, as well as the one clear view.
 - **Deep space:** dark clouds in front of bright gas, one star cluster as the lamp, black where it is black.
 Drama comes from true light, chosen well: the hour, the weather, the place to stand, the exposure. Never from lifted shadows, painted glow or colour laid on top. Keep it readable: a dark picture still needs one place where the eye rests.
+
+## Clouds, dusk and the edge of the world (owner, 24 December: "Good references")
+
+The owner sent six pictures of drawn skies. They are not in this repository; this is what they show and what we take from them.
+- **From above the clouds, low sun to the side:** a dark clear sky that goes from near black to blue, towers scattered to the horizon so that size tells distance, and in the haze below them long light and dark bands that all run from the sun. Quiet colour, most of the picture dark, one bright place.
+- **One evening from orbit down to the sea, in eight steps:** the sun's broad gold road across cloud and water; storm tops throwing shadows many times their own length; a tower close by, dark in the middle, lit at its rim; the road narrowing as one comes down; at last the sun below the edge, towers grey-violet, only their rims red. The same clouds and the same light at every height.
+- **Slices through clouds:** thin bright wrinkled shells, threads, hollow or thin middles, overhangs, anvils. A cloud is not a filled ball.
+- **A table of sunsets:** sun height against kind of haze. Fine smoke turns it deep orange and the air above brown-grey, clean air leaves it blue. The hour alone does not make a sunset: the air does. (In some fields the sky has a visible step; ours may not.)
+- **Sunrise from orbit:** almost all black, one thin arc, blue above and orange beneath, one point too bright to look at.
