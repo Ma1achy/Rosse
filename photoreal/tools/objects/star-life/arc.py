@@ -48,7 +48,7 @@ class Arc:
 
     def strands(self, g, n, out, rate, watts):
         P, own, k = self.roots(g, n, out); sg = 1 if out else -1; goal = self.now; head = unit(goal); e = np.cross([0, 0, 1.], head); z = np.array([0, 0, 1.])
-        off = g.normal(0, 1, (n, 2)) * self.Rp * .8; B = goal + off[:, :1] * e + off[:, 1:] * z; A = P[:, -1]; da = unit(P[:, -1] - P[:, -2]) * self.d * (.32 if out else .22); db = head * self.d * .85 - sg * e * self.d * .16 - z * self.d * (.10 if out else .02)
+        off = g.normal(0, 1, (n, 2)) * self.Rp * .42; B = goal + off[:, :1] * e + off[:, 1:] * z; A = P[:, -1]; da = unit(P[:, -1] - P[:, -2]) * self.d * (.32 if out else .22); db = head * self.d * .85 - sg * e * self.d * .16 - z * self.d * (.10 if out else .02)
         T = np.linspace(0, 1, 260)[None, 1:, None]; q = (2 * T**3 - 3 * T**2 + 1) * A[:, None] + (T**3 - 2 * T**2 + T) * da[:, None] + (3 * T**2 - 2 * T**3) * B[:, None] + (T**3 - T**2) * db; V = np.concatenate([P, q], 1)
         s = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(V, axis=1), axis=-1), 1)], 1); M = 520; u = np.linspace(0, 1, M); f = np.where(u < .5, .5 * (2 * u)**3, 1 - .5 * (2 - 2 * u)**3)                                    # fine near both ends
         W = np.stack([[np.interp(f * s[i, -1], s[i], V[i, :, c]) for c in range(3)] for i in range(n)]).transpose(0, 2, 1); F = np.broadcast_to(f, (n, M)); S = s[:, -1:]
