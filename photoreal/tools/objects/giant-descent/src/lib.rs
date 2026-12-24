@@ -1,6 +1,6 @@
 //! One march for a whole gas giant, from orbit to the dark: round planet, layered gas, haze, three cloud decks, storms, what falls, lightning and the gas's own heat.
 //! Frame: x east, y north, z up at the site under the camera's path; lengths km. Fields are nested blocks (volume.rs), light is nested grids (light.rs).
-mod light; mod noise; mod render; mod volume;
+pub mod light; pub mod noise; pub mod render; pub mod volume;
 use light::*; use std::sync::Mutex; use volume::*;
 pub type V = [f32; 8];
 #[inline(always)] pub fn add(a: &V, b: &V) -> V { let mut o = *a; for i in 0..8 { o[i] += b[i] } o }
@@ -74,3 +74,4 @@ fn v8(a: &[f32]) -> V { let mut o = [0f32; 8]; o.copy_from_slice(&a[..8]); o }
 /// Mean light (phi, beam) and cloud on an upright line, for charts and tests.
 #[no_mangle] pub unsafe extern "C" fn scene_probe(s: *mut Scene, l: usize, x: f32, y: f32, n: usize, z: *const f32, out: *mut f32) { let s = &*s; let z = sl(z, n); let o = std::slice::from_raw_parts_mut(out, n * 20); for k in 0..n { let c = s.lm[l].corners(x, y, z[k]); let (p, b) = (Lamp::mix(&s.lm[l].phi, &c), Lamp::mix(&s.lm[l].beam, &c)); let d = s.voxel(l, x, y, z[k]); o[k * 20..k * 20 + 8].copy_from_slice(&p); o[k * 20 + 8..k * 20 + 16].copy_from_slice(&b); o[k * 20 + 16..k * 20 + 20].copy_from_slice(&d) } }
 #[no_mangle] pub unsafe extern "C" fn scene_render(s: *mut Scene, w: usize, h: usize, cam: *const f64, amp: *const f32, out: *mut f32, count: *mut f64) { let s = &*s; render::render(s, w, h, std::slice::from_raw_parts(cam, 20), sl(amp, 16), std::slice::from_raw_parts_mut(out, w * h * 20), std::slice::from_raw_parts_mut(count, 8)) }
+
