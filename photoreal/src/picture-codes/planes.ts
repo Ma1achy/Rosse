@@ -52,12 +52,14 @@ export function planes(px: Uint8ClampedArray | Uint8Array, w: number, h: number)
 /** A plane with the picture taken out as far as can be: only fine changes, each weighed by (mark expected there) / (noise there).
  *  `gain` is what a mark of full strength leaves on average. */
 export interface Clean { data: Float32Array; gain: number }
+/** Noise power assumed where the picture is smooth: rounding and what packing leaves. */
+const QUIET = 2;
 export function clean(src: Float32Array, level: Float32Array, w: number, h: number, wide: number, kind: 'y' | 'c' | 'a'): Clean {
   const low = box(src, w, h, wide), busy = busyness(src, w, h, wide), data = new Float32Array(src.length);
   let gain = 0;
   for (let i = 0; i < data.length; i++) {
     const b = busy[i]!, lum = level[i]!, m = kind === 'y' ? strengthY(lum, b) : kind === 'c' ? strengthC(lum, b) : .4;
-    const v = b * b + .12, s = Math.sqrt(v) * 2.5;
+    const v = b * b + QUIET, s = Math.sqrt(v) * 2.5;
     let d = src[i]! - low[i]!; d = d > s ? s : d < -s ? -s : d;
     data[i] = d * m / v; gain += m * m / v;
   }

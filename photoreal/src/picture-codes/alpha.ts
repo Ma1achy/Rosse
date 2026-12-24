@@ -4,6 +4,7 @@
  * whole record bit by bit in blocks of 64 x 64 pixels, each with its own check: any piece that holds all blocks once is enough.
  */
 import { chance, crc } from './bits.ts';
+import type { Pattern } from './mark.ts';
 import { MOST_BYTES } from './record.ts';
 
 const SIDE = 64, CELLS = 32, BLOCK = CELLS * CELLS / 8, BODY = BLOCK - 10;
@@ -11,7 +12,7 @@ const HEAD = [0xd3, 0x5a, 0x96, 0x2b], START = 0x416c7068n;
 const mixer = (() => { const c = chance(0xa1fa); return Uint8Array.from({ length: BLOCK }, (_, i) => i < 4 ? 0 : c() >>> 24); })();
 
 /** False when the picture is really transparent somewhere: then it is left as it is. */
-export function markAlpha(px: Uint8ClampedArray, w: number, h: number, tile: Float32Array, size: number, whole: Uint8Array | null): boolean {
+export function markAlpha(px: Uint8ClampedArray, w: number, h: number, t: Pattern, whole: Uint8Array | null): boolean {
   for (let i = 3; i < px.length; i += 4) if (px[i] !== 255) return false;
   const total = whole ? Math.ceil(whole.length / BODY) : 0, step = Math.ceil(Math.sqrt(total)), blocks = Array.from({ length: total }, (_, n) => {
     const b = new Uint8Array(BLOCK); b.set(HEAD); b[4] = n; b[5] = total; b.set(whole!.subarray(n * BODY, n * BODY + BODY), 6);
@@ -19,12 +20,11 @@ export function markAlpha(px: Uint8ClampedArray, w: number, h: number, tile: Flo
     return b.map((v, i) => v ^ mixer[i]!);
   });
   for (let y = 0; y < h; y++) {
-    const o = (y % size) * size, by = y / SIDE | 0, cy = (y % SIDE) >> 1;
-    for (let x = 0, i = y * w * 4 + 3, q = 0; x < w; x++, i += 4) {
-      let on = tile[o + q]! > 0;
+    const o = t.at[y]! * t.side, by = y / SIDE | 0, cy = (y % SIDE) >> 1;
+    for (let x = 0, i = y * w * 4 + 3; x < w; x++, i += 4) {
+      let on = t.data[o + t.at[x]!]! > 0;
       if (total && x & y & 1) { const n = ((x / SIDE | 0) + by * step) % total, c = cy * CELLS + ((x % SIDE) >> 1); on = (blocks[n]![c >> 3]! >> (7 - (c & 7)) & 1) === 1; }
       if (!on) px[i] = 254;
-      if (++q === size) q = 0;
     }
   }
   return true;

@@ -3,10 +3,10 @@
 //   node --experimental-strip-types tools/picture-codes/node.ts serve
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chance } from '../../src/picture-codes/bits.ts';
-import { markColours, tileSize } from '../../src/picture-codes/mark.ts';
+import { markColours, pattern } from '../../src/picture-codes/mark.ts';
 import { decodePng, encodePng } from '../../src/picture-codes/png.ts';
 import { readHidden } from '../../src/picture-codes/read.ts';
-import { drawTile, spectrum } from '../../src/picture-codes/tile.ts';
+import { spectrum } from '../../src/picture-codes/tile.ts';
 import { codeWords } from '../../src/picture-codes/words.ts';
 
 const bytes = (n: number, seed: number) => { const c = chance(seed); return Uint8Array.from({ length: n }, () => c() >>> 24); };
@@ -17,8 +17,8 @@ const [, , what, ...a] = process.argv;
 if (what === 'mark') {
   const list = JSON.parse(readFileSync(0, 'utf8')) as [string, string, number, number][], said = [];
   for (const [from, to, seed, strength] of list) {
-    const p = (await decodePng(readFileSync(from)))!, size = tileSize(p.width, p.height), l = layersFor(seed);
-    const t = performance.now(); markColours(p.data, p.width, p.height, drawTile(spectrum(codeWords(l)), size), size, strength);
+    const p = (await decodePng(readFileSync(from)))!, l = layersFor(seed);
+    const t = performance.now(); markColours(p.data, p.width, p.height, pattern(spectrum(codeWords(l)), p.width, p.height), strength);
     said.push([to, performance.now() - t, hex(l.core), hex(l.view), hex(l.edits)]);
     writeFileSync(to, await encodePng(p));
   }

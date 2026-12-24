@@ -52,6 +52,9 @@ export function power(p: Planes, parts: Clean[], n: number): Float32Array {
     const p1 = a > 0 ? A.gain / a : 0, p2 = b > 0 ? B.gain / b : 0, base = (a > 0 ? ga / a : 0) + (b > 0 ? gb / b : 0);
     let s = base > 0 ? (p1 * p1 * yy[i]! + p2 * p2 * cc[i]! + 2 * p1 * p2 * yc[i]!) / base : 0;
     if (s > 10) s = 10;
+    // The 8 x 8 blocks of JPEG draw their own lines, along the axes at every eighth of the grid.
+    const e = n / 8, du = Math.abs(u % e - (u % e > e / 2 ? e : 0)), dv = v % e > e / 2 ? e - v % e : v % e, near0 = Math.min(u, n - u) < n / 32, low0 = v < n / 32;
+    if (du <= 1.5 && low0 && !near0 || dv <= 1.5 && near0 && !low0) s = 1;
     out[i] = s; out[(n - v & n - 1) * n + (n - u & n - 1)] = s;
   }
   return out;
@@ -90,6 +93,26 @@ export function search(S: Float32Array, n: number, from: number, to: number, kee
     }
   }
   return found;
+}
+/** Climbs from a guess to the top of its peak, reading the spectrum between its points. */
+export function sharpen(S: Float32Array, n: number, g: Guess): Guess {
+  const L = layout(), limit = n * .47, e = g.mirror ? -1 : 1;
+  const value = (period: number, turn: number) => {
+    const f = n / period, cs = Math.cos(turn) * f, sn = Math.sin(turn) * f; let s = 0, m = 0;
+    for (let z = 0; z < PILOTS; z++) {
+      const x = L.pilotK[z]! * e, y = L.pilotL[z]!, u = x * cs - y * sn, v = x * sn + y * cs;
+      if (u > limit || u < -limit || v > limit || v < -limit) continue;
+      const a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, at = (i: number, j: number) => S[(b + j & n - 1) * n + (a + i & n - 1)]!;
+      s += (at(0, 0) * (1 - p) + at(1, 0) * p) * (1 - q) + (at(0, 1) * (1 - p) + at(1, 1) * p) * q; m++;
+    }
+    return m ? s / m : 0;
+  };
+  let { period, turn } = g, best = value(period, turn), step = .6 / Math.min(44 * n / period, limit);
+  for (let i = 0; i < 5; i++, step /= 2) for (let again = true, k = 0; again && k < 8; k++) {
+    again = false;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const p = period * (1 + a * step), t = turn + b * step, v = value(p, t); if (v > best) { best = v; period = p; turn = t; again = true; } }
+  }
+  return { ...g, period, turn };
 }
 export function cleanAll(p: Planes, period: number): Clean[] {
   const wide = Math.max(2, Math.round(period / 16));

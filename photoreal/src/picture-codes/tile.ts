@@ -11,7 +11,7 @@ export const TILE = 128;          // cells of the reader's grid along one tile
 export const RMIN = 10, RMAX = 50;
 export const PILOTS = 96;
 /** Amplitude of a pilot against a data wave. */
-export const PILOT_GAIN = 2.3;
+export const PILOT_GAIN = 3.1;
 
 export interface LayerSpace { name: 'core' | 'view' | 'edits'; n: number; copies: number }
 /** Length of each layer's code word and how often it is sent in one tile. */
@@ -75,24 +75,24 @@ export function spectrum(words: { core: Uint8Array; view: Uint8Array; edits: Uin
   put(L.core, words.core); put(L.view, words.view); put(L.edits, words.edits);
   return { re, im };
 }
-/** The tile drawn with `size` pixels a side, mean square 1. Wave (k, l) with value v adds Re v exp(2 pi i (k x + l y) / size). */
+/** The tile drawn with `size` pixels a side, mean square 1. Wave (k, l) with value v adds Re v exp(2 pi i (k x + l y) / size), x and y at the pixels' middles. */
 export function drawTile(s: { re: Float32Array; im: Float32Array }, size: number): Float32Array {
   const wide = 2 * RMAX + 1, out = new Float32Array(size * size);
-  const c = Float64Array.from({ length: size }, (_, i) => Math.cos(2 * Math.PI * i / size)), sn = Float64Array.from({ length: size }, (_, i) => Math.sin(2 * Math.PI * i / size));
+  const two = 2 * size, c = Float64Array.from({ length: two }, (_, i) => Math.cos(Math.PI * i / size)), sn = Float64Array.from({ length: two }, (_, i) => Math.sin(Math.PI * i / size));
   const gr = new Float64Array(wide), gi = new Float64Array(wide);
   let sum = 0;
   for (let y = 0; y < size; y++) {
     gr.fill(0); gi.fill(0);
     for (let l = 0; l <= RMAX; l++) {
-      const C = c[l * y % size]!, S = sn[l * y % size]!, o = l * wide;
+      const j = l * (2 * y + 1) % two, C = c[j]!, S = sn[j]!, o = l * wide;
       for (let k = 0; k < wide; k++) { const a = s.re[o + k]!, b = s.im[o + k]!; gr[k]! += a * C - b * S; gi[k]! += a * S + b * C; }
     }
     // Re of the sum over k, folded onto k >= 0.
     const row = out.subarray(y * size, y * size + size);
     for (let k = 0; k <= RMAX; k++) {
       const a = k ? gr[RMAX + k]! + gr[RMAX - k]! : gr[RMAX]!, b = k ? gi[RMAX + k]! - gi[RMAX - k]! : 0;
-      let q = 0;
-      for (let x = 0; x < size; x++) { row[x]! += a * c[q]! - b * sn[q]!; q += k; if (q >= size) q -= size; }
+      let q = k;
+      for (let x = 0; x < size; x++) { row[x]! += a * c[q]! - b * sn[q]!; q += 2 * k; if (q >= two) q -= two; }
     }
     for (let x = 0; x < size; x++) sum += row[x]! * row[x]!;
   }
@@ -101,6 +101,8 @@ export function drawTile(s: { re: Float32Array; im: Float32Array }, size: number
   return out;
 }
 
+/** Places for letters in one tile: two on every data wave. */
+export const tilePlaces = () => layout().dataK.length * 2;
 export type LayerName = keyof typeof SPACE;
 /** Bytes of each layer that ride in the hidden mark, checks left out. The core has two sizes; the reader tries both. */
 export const ROOM = { core: [60, 84], view: [36], edits: [40] } as const;

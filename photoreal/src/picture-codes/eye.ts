@@ -3,9 +3,9 @@
  * should hold there. Values are levels of 0 to 255 as stored.
  */
 /** Root mean square of the brightness mark where nothing hides it. */
-export const FLAT_Y = .5;
+export const FLAT_Y = .4;
 /** The same for the blue-yellow mark, in Cb: the eye is nearly blind to fine blue. */
-export const FLAT_C = .85;
+export const FLAT_C = 1.3;
 /** Share of the picture's own fine contrast that the mark may add. */
 export const MASK_Y = .15, MASK_C = .1;
 export const MOST_Y = 5, MOST_C = 5;

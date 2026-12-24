@@ -7,12 +7,12 @@
  */
 import { markAlpha, readAlpha } from './alpha.ts';
 import { BadRecord } from './bits.ts';
-import { markColours, tileSize } from './mark.ts';
+import { markColours, pattern } from './mark.ts';
 import { decodePng, encodePng, type Picture } from './png.ts';
 import { readHidden, type Found, type ReadOptions } from './read.ts';
 import { fromLayers, hiddenLayers, packWhole, unpackWhole, type PictureRecord, type ReadRecord } from './record.ts';
 import { attach, detach, textChunk } from './text.ts';
-import { drawTile, spectrum } from './tile.ts';
+import { spectrum } from './tile.ts';
 import { codeWords } from './words.ts';
 
 export type { Picture, PictureRecord, ReadRecord, Found, ReadOptions };
@@ -27,9 +27,9 @@ const BIGGEST = 1.2e8;
 export function mark(p: Picture, record: PictureRecord | null, o: MarkOptions = {}): Picture {
   const out = { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data) };
   if (!record) return out;
-  const size = tileSize(p.width, p.height), tile = drawTile(spectrum(codeWords(hiddenLayers(record))), size), strength = o.strength ?? 1;
-  if (strength > 0) markColours(out.data, p.width, p.height, tile, size, strength);
-  if (o.alpha ?? true) markAlpha(out.data, p.width, p.height, tile, size, packWhole(record));
+  const t = pattern(spectrum(codeWords(hiddenLayers(record))), p.width, p.height), strength = o.strength ?? 1;
+  if (strength > 0) markColours(out.data, p.width, p.height, t, strength);
+  if (o.alpha ?? true) markAlpha(out.data, p.width, p.height, t, packWhole(record));
   return out;
 }
 export function read(p: Picture, o: ReadOptions = {}): Answer | null {

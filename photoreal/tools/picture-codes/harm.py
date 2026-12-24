@@ -71,6 +71,7 @@ HARMS = {
  'blur1': lambda i: i.filter(ImageFilter.GaussianBlur(1)), 'blur2': lambda i: i.filter(ImageFilter.GaussianBlur(2)), 'sharpen': lambda i: i.filter(ImageFilter.UnsharpMask(2, 100, 2)), 'noise4': noise(4), 'noise10': noise(10),
  'frame': frame, 'page1400': page(1400), 'page2200': page(2200),
  'scale50+jpeg75': then(scale(.5), jpg(75)), 'crop50+jpeg75': then(crop(.5), jpg(75)), 'crop30+scale50+jpeg85': then(crop(.3), scale(.5), jpg(85)), 'turn5+jpeg75': then(turn(5), jpg(75)), 'page1400+jpeg75': then(page(1400), jpg(75)), 'mirror+crop50+webp75': then(lambda i: i.transpose(Image.FLIP_LEFT_RIGHT), crop(.5), webp(75)),
+ 'set-mild': then(longest(2560), jpg(90)), 'set-typical': then(longest(1280), jpg(75)), 'set-harsh': then(crop(.8, .5, .5), longest(1080), lambda i: i.filter(ImageFilter.UnsharpMask(.6, 30, 0)), jpg(60), jpg(70)),
  'social-mild': then(longest(2560), jpg(87)), 'social-typical': then(longest(2048), jpg(80)), 'social-harsh': then(longest(1080), jpg(70)), 'social-chat': then(longest(1600), jpg(75)),
  'social-twice': then(longest(2048), jpg(80), longest(1600), jpg(75)), 'photo': photo(0), 'photo-lean': photo(.05),
 }

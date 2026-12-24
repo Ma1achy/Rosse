@@ -36,8 +36,8 @@ export function fft1(re: Float64Array, im: Float64Array, sign: 1 | -1) {
     }
   }
 }
-/** `rows` limits the first pass to the rows that hold anything. */
-export function fft2(re: Float32Array, im: Float32Array, n: number, sign: 1 | -1, rows = n) {
+/** `rows` limits the first pass to the rows that hold anything; `band` the result to waves of -band to band across. */
+export function fft2(re: Float32Array, im: Float32Array, n: number, sign: 1 | -1, rows = n, band = n) {
   const a = new Float64Array(n), b = new Float64Array(n);
   for (let y = 0; y < rows; y++) {
     a.set(re.subarray(y * n, y * n + n)); b.set(im.subarray(y * n, y * n + n));
@@ -48,6 +48,7 @@ export function fft2(re: Float32Array, im: Float32Array, n: number, sign: 1 | -1
   const A = Array.from({ length: 8 }, () => new Float64Array(n)), B = Array.from({ length: 8 }, () => new Float64Array(n));
   const wide = Math.min(8, n);
   for (let x = 0; x < n; x += wide) {
+    if (x > band && x + wide <= n - band) continue;
     for (let y = 0; y < n; y++) for (let k = 0; k < wide; k++) { A[k]![y] = re[y * n + x + k]!; B[k]![y] = im[y * n + x + k]!; }
     for (let k = 0; k < wide; k++) fft1(A[k]!, B[k]!, sign);
     for (let y = 0; y < n; y++) for (let k = 0; k < wide; k++) { re[y * n + x + k] = A[k]![y]!; im[y * n + x + k] = B[k]![y]!; }
