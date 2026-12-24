@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "id": "cairn-line",
+ "name": "Each a year younger",
+ "scale": "system",
+ "size_m": 2,
+ "on": [
+  "small"
+ ],
+ "one": false,
+ "rate": 2e-07,
+ "needs": {
+  "belt": true
+ },
+ "where": "from rock to rock along a belt",
+ "when": {
+  "every_s": 31500000.0,
+  "for_s": 86400.0
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "On one rock of a belt stands a small heap that is a machine. On the next rock stands the same, a year younger. Once a year the last one builds another.",
+ "parts": [
+  "knee-high heap of worked iron and stone, folded arms"
+ ],
+ "breaks": null,
+ "guide": "The oldest is worn smooth. The newest is not finished.",
+ "maker": "space-builders",
+ "numbers": {
+  "step_years": 1
+ },
+ "vary": {
+  "step_years": [
+   1,
+   100
+  ]
+ }
+}

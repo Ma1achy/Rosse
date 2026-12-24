@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "all-the-way",
+ "name": "Eleven, so far",
+ "scale": "under a stone",
+ "size_m": 1,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.001,
+ "needs": {
+  "life": "any"
+ },
+ "where": "a cut bank",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A great fossil shell stands on a smaller one, that on a smaller one. The digging stopped at eleven.",
+ "parts": [
+  "eleven shells, each four fifths of the one above",
+  "a spade, left"
+ ],
+ "breaks": null,
+ "guide": "We stopped digging at eleven. There was one under it.",
+ "maker": "ground-history",
+ "numbers": {
+  "count": 11,
+  "ratio": 0.8
+ },
+ "vary": {
+  "ratio": [
+   0.6,
+   0.95
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "dry-boat",
+ "name": "A long way from water",
+ "scale": "land",
+ "size_m": 7.6,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0001,
+ "needs": {
+  "airless": true,
+  "g": [
+   0.3,
+   3
+  ]
+ },
+ "where": "a dusty plain, its world above",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A wooden boat, planked and rigged, sits upright on an airless moon. There is a short furrow behind it.",
+ "parts": [
+  "boat",
+  "fallen sail",
+  "furrow"
+ ],
+ "breaks": "how it came is not known",
+ "guide": "The furrow behind it is thirteen metres long. It came down gently.",
+ "maker": "buildings",
+ "numbers": {
+  "length_m": 7.6
+ },
+ "vary": {
+  "length_m": [
+   4,
+   30
+  ]
+ }
+}

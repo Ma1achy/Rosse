@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "leaf-twice",
+ "name": "The same leaf",
+ "scale": "land",
+ "size_m": 0.05,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0006,
+ "needs": {
+  "life": "any",
+  "air": [
+   0.3,
+   5
+  ]
+ },
+ "where": "one bend of one path",
+ "when": {
+  "every_s": 5400,
+  "for_s": 4
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "At one bend a leaf falls, turns, and touches the ground. Two seconds later the same leaf falls the same way.",
+ "parts": [
+  "one leaf, its fall kept and played again"
+ ],
+ "breaks": "it happens twice",
+ "guide": "A leaf fell. A leaf fell.",
+ "maker": "motion",
+ "numbers": {
+  "gap_s": 2
+ },
+ "vary": {
+  "gap_s": [
+   1,
+   5
+  ]
+ }
+}

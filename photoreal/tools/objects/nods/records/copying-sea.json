@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "id": "copying-sea",
+ "name": "What the sea gives back",
+ "scale": "shore",
+ "size_m": 30,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0005,
+ "needs": {
+  "sea": [
+   0.9,
+   1
+  ],
+  "imaginedLife": true
+ },
+ "where": "before the only islands",
+ "when": {
+  "every_s": 300000.0,
+  "for_s": 40000.0
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Off each rock of the shore the sea raises a pale copy of it, then lets it sink. Each copy has one thing wrong. If a craft has landed, the next copy is of the craft.",
+ "parts": [
+  "foam-white shapes",
+  "one fault in each"
+ ],
+ "breaks": null,
+ "guide": "The copies are good. Each has one mistake, never the same.",
+ "maker": "planet-ocean",
+ "numbers": {
+  "faults": 1
+ },
+ "vary": {
+  "faults": [
+   0,
+   3
+  ]
+ }
+}

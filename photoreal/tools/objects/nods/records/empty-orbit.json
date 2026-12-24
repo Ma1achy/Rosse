@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "empty-orbit",
+ "name": "The planet that was worked out",
+ "scale": "system",
+ "size_m": 4800000.0,
+ "on": [
+  "system"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "planets": [
+   2,
+   20
+  ]
+ },
+ "where": "inside the first planet",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "The chart shows one more planet, close to its star. Go there: nothing. The first planet turns its orbit a little faster than it should, because space is bent.",
+ "parts": [
+  "an orbit drawn on the chart, empty"
+ ],
+ "breaks": null,
+ "guide": "Its orbit has been worked out with great care. There is no planet.",
+ "maker": "names-and-search",
+ "numbers": {
+  "arcsec_century": 43
+ },
+ "vary": {
+  "arcsec_century": [
+   5,
+   400
+  ]
+ }
+}

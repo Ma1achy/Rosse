@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "outer-vault",
+ "name": "The outermost world",
+ "scale": "remnant",
+ "size_m": 12000000.0,
+ "on": [
+  "supernova remnant"
+ ],
+ "one": false,
+ "rate": 0.02,
+ "needs": {
+  "planets": [
+   1,
+   20
+  ]
+ },
+ "where": "the one planet left, far out",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Round a star that blew up, one far planet is left. On it a low mast still calls, over a closed door.",
+ "parts": [
+  "mast",
+  "door in rock",
+  "ground turned to glass on the side that faced the light"
+ ],
+ "breaks": null,
+ "guide": "They put it on the planet that would last.",
+ "maker": "space-builders",
+ "numbers": {
+  "glass_mm": 4
+ },
+ "vary": {
+  "glass_mm": [
+   1,
+   40
+  ]
+ }
+}

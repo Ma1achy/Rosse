@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "two-pools",
+ "name": "The gatekeeper",
+ "scale": "shore",
+ "size_m": 0.6,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0004,
+ "needs": {
+  "sea": [
+   0.1,
+   1
+  ],
+  "life": "any"
+ },
+ "where": "two rock pools and a crack between them",
+ "when": "always",
+ "bands": [
+  "visible",
+  "thermal"
+ ],
+ "idea": "Two pools joined by a crack. A tiny crab sits in the crack and opens and shuts its claw. One pool steams; the other has ice on it.",
+ "parts": [
+  "two pools",
+  "one small crab, busy"
+ ],
+ "breaks": "it pays nothing for its knowledge, which is the joke",
+ "guide": "One pool is warm and one is cold. The crab never rests.",
+ "maker": "small-animals",
+ "numbers": {
+  "warm_c": 61,
+  "cold_c": -1
+ },
+ "vary": {
+  "warm_c": [
+   25,
+   95
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "afternoon-people",
+ "name": "An afternoon",
+ "scale": "dead star",
+ "size_m": 20000.0,
+ "on": [
+  "neutron star"
+ ],
+ "one": false,
+ "rate": 0.001,
+ "needs": {
+  "imaginedLife": true,
+  "age_myr": [
+   1,
+   9999
+  ]
+ },
+ "where": "one warm patch near the magnetic pole",
+ "when": {
+  "every_s": 6000000.0,
+  "for_s": 18000.0
+ },
+ "bands": [
+  "xray",
+  "ultraviolet"
+ ],
+ "idea": "On a dead star, between lunch and dusk, small marks become paths, then squares, then a city, then nothing.",
+ "parts": [
+  "patterns a centimetre high, changing by the minute"
+ ],
+ "breaks": null,
+ "guide": "There was nothing here at noon.",
+ "maker": "star-life",
+ "numbers": {
+  "speed": 1000000.0
+ },
+ "vary": {
+  "speed": [
+   10000.0,
+   10000000.0
+  ]
+ }
+}

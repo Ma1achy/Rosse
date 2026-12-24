@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "eighty-one",
+ "name": "Eighty-one camps",
+ "scale": "land",
+ "size_m": 1300000.0,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0002,
+ "needs": {
+  "ice": true,
+  "air": [
+   0.3,
+   3
+  ],
+  "people": "any"
+ },
+ "where": "from edge to edge of an ice sheet",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Two sets of feet and one sledge cross a whole ice sheet. There are eighty-one rings where a tent stood. Now and then the feet change places at the ropes.",
+ "parts": [
+  "tracks",
+  "81 tent rings"
+ ],
+ "breaks": "snow has kept them too long",
+ "guide": "Two people, one sledge, eighty-one camps. Now and then they changed places at the ropes.",
+ "maker": "ground-history",
+ "numbers": {
+  "camps": 81
+ },
+ "vary": {
+  "camps": [
+   12,
+   120
+  ]
+ }
+}

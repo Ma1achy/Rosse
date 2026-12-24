@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "veiled-hollow",
+ "name": "The warm hollow",
+ "scale": "between galaxies",
+ "size_m": 2.4e+24,
+ "on": [
+  "void"
+ ],
+ "one": false,
+ "rate": 0.0002,
+ "needs": {
+  "galaxies_round": [
+   40,
+   9999
+  ]
+ },
+ "where": "the wall of a hollow in the web",
+ "when": "always",
+ "bands": [
+  "thermal"
+ ],
+ "idea": "A round hollow whose nearest galaxies all give too much warmth and too little light, as if their stars were being used.",
+ "parts": [
+  "galaxies with a tenth of their light turned to 300 K warmth"
+ ],
+ "breaks": null,
+ "guide": "The galaxies at the rim of this hollow are dim, and warm. The dimmest are nearest the middle.",
+ "maker": "galaxy-census",
+ "numbers": {
+  "kelvin": 300,
+  "share": 0.1
+ },
+ "vary": {
+  "share": [
+   0.03,
+   0.6
+  ],
+  "kelvin": [
+   150,
+   600
+  ]
+ }
+}

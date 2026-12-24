@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "id": "slow-stones",
+ "name": "They were further off yesterday",
+ "scale": "land",
+ "size_m": 300,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0008,
+ "needs": {
+  "T": [
+   -10,
+   60
+  ],
+  "air": [
+   0.3,
+   3
+  ],
+  "sea": [
+   0,
+   0.2
+  ]
+ },
+ "where": "a dried lake",
+ "when": {
+  "every_s": 86400.0,
+  "for_s": 1
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Stones on a dry lake have left tracks. All tracks lead toward the place one stands on. They move only while no picture is being taken.",
+ "parts": [
+  "17 stones",
+  "furrows"
+ ],
+ "breaks": "thin ice and wind move such stones; the aim is not explained",
+ "guide": "They have never been seen to move. They were further off yesterday.",
+ "maker": "ground-history",
+ "numbers": {
+  "stones": 17
+ },
+ "vary": {
+  "stones": [
+   5,
+   40
+  ]
+ }
+}

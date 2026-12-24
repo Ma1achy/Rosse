@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "id": "hexes",
+ "name": "Every cell the same",
+ "scale": "under ground",
+ "size_m": 5.2,
+ "on": [
+  "world"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "people": "gone"
+ },
+ "where": "below a hill of six-sided basalt",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Rooms of six sides, above and below and beside each other. Each has twenty shelves. A few lamps are out.",
+ "parts": [
+  "six-sided rooms",
+  "shafts",
+  "slabs with scratches"
+ ],
+ "breaks": "it goes on further than the hill",
+ "guide": "No two slabs have been found alike, and none that can be read.",
+ "maker": "buildings",
+ "numbers": {
+  "shelves": 20,
+  "per_shelf": 35
+ },
+ "vary": {
+  "per_shelf": [
+   12,
+   80
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "leaving-cloud",
+ "name": "The cloud that stopped",
+ "scale": "nebula",
+ "size_m": 6000000000000.0,
+ "on": [
+  "star"
+ ],
+ "one": false,
+ "rate": 2e-05,
+ "needs": {
+  "planets": [
+   1,
+   20
+  ]
+ },
+ "where": "before a star",
+ "when": {
+  "every_s": 3150000000.0,
+  "for_s": 2600000.0
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A small black cloud comes in, slows down, which clouds do not, sits before a star, and leaves again.",
+ "parts": [
+  "dark globule with a sharp lit rim"
+ ],
+ "breaks": "it brakes with nothing to brake against",
+ "guide": "This cloud slowed down when it arrived.",
+ "maker": "nebula-shapes",
+ "numbers": {
+  "stay_days": 30
+ },
+ "vary": {
+  "stay_days": [
+   5,
+   200
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "two-fell",
+ "name": "Two things fell",
+ "scale": "land",
+ "size_m": 24,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "air": [
+   0.3,
+   5
+  ],
+  "life": "any"
+ },
+ "where": "a dry grassland",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "A long soft hollow as large as a house, and close by a dent as large as a plate, with sherds and purple flowers.",
+ "parts": [
+  "great hollow with two flukes",
+  "small dent",
+  "broken pot",
+  "flowers"
+ ],
+ "breaks": null,
+ "guide": "They fell at the same moment. Only the smaller one seems to have expected it.",
+ "maker": "ground-history",
+ "numbers": {
+  "big_m": 22,
+  "small_m": 0.8
+ },
+ "vary": {}
+}

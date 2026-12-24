@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "id": "lines-not-there",
+ "name": "Lines",
+ "scale": "world",
+ "size_m": 3400000.0,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.001,
+ "needs": {
+  "air": [
+   0.001,
+   0.1
+  ],
+  "sea": [
+   0,
+   0.02
+  ]
+ },
+ "where": "the whole face",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Through a small telescope this desert world is crossed by straight lines. Near by there are none, only rows of dark pits.",
+ "parts": [
+  "dark pits along great circles, one in twenty kilometres"
+ ],
+ "breaks": null,
+ "guide": "The lines are clearest from very far away.",
+ "maker": "planet-surfaces",
+ "numbers": {
+  "pits_per_line": 30
+ },
+ "vary": {
+  "pits_per_line": [
+   12,
+   80
+  ],
+  "hubs": [
+   5,
+   14
+  ]
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "id": "two-clocks",
+ "name": "Two clocks",
+ "scale": "system",
+ "size_m": 40000.0,
+ "on": [
+  "black hole"
+ ],
+ "one": false,
+ "rate": 0.002,
+ "needs": {},
+ "where": "one far out, one seven radii from the hole",
+ "when": "always",
+ "bands": [
+  "radio",
+  "visible"
+ ],
+ "idea": "Two beacons were set going together, one far out, one deep down. Their counts are now years apart.",
+ "parts": [
+  "two beacons, alike"
+ ],
+ "breaks": null,
+ "guide": "They were started together. One has counted nine hundred years, the other eight hundred.",
+ "maker": "compact-objects",
+ "numbers": {
+  "rate": 0.8889
+ },
+ "vary": {
+  "rate": [
+   0.3,
+   0.95
+  ]
+ }
+}

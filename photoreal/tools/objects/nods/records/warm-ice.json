@@ -1,0 +1,38 @@
+{
+ "v": 1,
+ "id": "warm-ice",
+ "name": "A hard pond",
+ "scale": "land",
+ "size_m": 40,
+ "on": [
+  "world"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "T": [
+   15,
+   40
+  ],
+  "life": "any"
+ },
+ "where": "a pond in summer grass",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A pond frozen hard on a hot day. The grass leans over it without touching. Birds go round.",
+ "parts": [
+  "pond of blue-white solid",
+  "edge like frost, not cold"
+ ],
+ "breaks": "water has no such solid",
+ "guide": "The pond is solid. The day is warm. Nothing here has been drunk from.",
+ "maker": "elements",
+ "numbers": {
+  "melts_c": 45.8
+ },
+ "vary": {}
+}

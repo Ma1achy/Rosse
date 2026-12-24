@@ -1,0 +1,39 @@
+{
+ "v": 1,
+ "id": "long-name",
+ "name": "A courteous hull",
+ "scale": "orbit",
+ "size_m": 400,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0002,
+ "needs": {
+  "people": true
+ },
+ "where": "a lone ship, parked",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "An old ship whose nameplate holds a whole sentence, mild and slightly offended.",
+ "parts": [
+  "hull",
+  "a very long nameplate"
+ ],
+ "breaks": null,
+ "guide": "Its name is I Assumed You Would Knock.",
+ "maker": "spacecraft",
+ "numbers": {
+  "names": [
+   "I Assumed You Would Knock",
+   "Only Slightly Late",
+   "No, After You",
+   "This Was The Quiet Option",
+   "Other Plans Were Available"
+  ]
+ },
+ "vary": {}
+}

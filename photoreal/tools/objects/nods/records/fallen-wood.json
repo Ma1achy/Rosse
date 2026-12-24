@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "fallen-wood",
+ "name": "All away from one place",
+ "scale": "land",
+ "size_m": 660,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "life": "any",
+  "air": [
+   0.5,
+   9
+  ]
+ },
+ "where": "a wood without a crater",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A wood lies flat, each trunk pointing away from one spot. On that spot the trees still stand, bare. There is no hole.",
+ "parts": [
+  "13 000 trunks",
+  "bare standing trees"
+ ],
+ "breaks": null,
+ "guide": "Nothing was found in the middle except the trees.",
+ "maker": "plant-kinds",
+ "numbers": {
+  "radius_m": 330
+ },
+ "vary": {
+  "radius_m": [
+   100,
+   25000
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "bead",
+ "name": "Everything, under a stone",
+ "scale": "under a stone",
+ "size_m": 0.02,
+ "on": [
+  "world"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "life": "any",
+  "T": [
+   2,
+   30
+  ]
+ },
+ "where": "damp earth under a field stone",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A glass bead with a galaxy in it. Go closer: it is this galaxy. Go closer still, and there is a field, and a stone.",
+ "parts": [
+  "bead",
+  "the galaxy one is in, one part in 10^22"
+ ],
+ "breaks": "it holds what holds it",
+ "guide": "It is this one.",
+ "maker": "endless-zoom",
+ "numbers": {
+  "radius_m": 0.01
+ },
+ "vary": {
+  "radius_m": [
+   0.003,
+   0.05
+  ]
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "v": 1,
+ "id": "threes",
+ "name": "Something of threes",
+ "scale": "system",
+ "size_m": 30000.0,
+ "on": [
+  "small"
+ ],
+ "one": false,
+ "rate": 5e-06,
+ "needs": {
+  "unbound": true
+ },
+ "where": "an open orbit; it will not come back",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A visitor from between the stars with three pits, three jets and three spins that never quite repeat.",
+ "parts": [
+  "dark smooth body, three equal pits at thirds of its girth"
+ ],
+ "breaks": null,
+ "guide": "It has three of everything we can count, and it is leaving.",
+ "maker": "elements",
+ "numbers": {
+  "fold": 3
+ },
+ "vary": {
+  "fold": [
+   3,
+   7
+  ]
+ }
+}

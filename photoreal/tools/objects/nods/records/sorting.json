@@ -1,0 +1,47 @@
+{
+ "v": 1,
+ "id": "sorting",
+ "name": "The snail that turns stones",
+ "scale": "hand",
+ "size_m": 0.02,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.003,
+ "needs": {
+  "life": "any",
+  "T": [
+   2,
+   35
+  ]
+ },
+ "where": "a row of pebbles on fine sand",
+ "when": {
+  "every_s": 10700,
+  "for_s": 10700
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "A snail goes along a row of pebbles, turning some to their dark side, going back, turning others. After 107 moves it stops for good, with thirteen dark.",
+ "parts": [
+  "pebbles, light on one side",
+  "one snail"
+ ],
+ "breaks": null,
+ "guide": "It has four habits and no plan. It will stop after a hundred and seven moves.",
+ "maker": "small-animals",
+ "numbers": {
+  "habits": 4,
+  "moves": 107,
+  "dark": 13
+ },
+ "vary": {
+  "habits": [
+   2,
+   4
+  ]
+ }
+}

@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "id": "helmet",
+ "name": "Something came up",
+ "scale": "hand",
+ "size_m": 0.36,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0002,
+ "needs": {
+  "airless": true
+ },
+ "where": "open ground, no footprints left",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A helmet lies on its back. Its glass is shut, its lamp is on, and behind the glass there are seedlings.",
+ "parts": [
+  "helmet",
+  "soil",
+  "nine seedlings",
+  "drops on the glass"
+ ],
+ "breaks": null,
+ "guide": "The air in it is good.",
+ "maker": "spacecraft",
+ "numbers": {
+  "seedlings": 9
+ },
+ "vary": {
+  "seedlings": [
+   1,
+   30
+  ]
+ }
+}

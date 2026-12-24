@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "id": "needle-shade",
+ "name": "The last days of June",
+ "scale": "land",
+ "size_m": 1200,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "crater": true,
+  "air": [
+   0.1,
+   3
+  ]
+ },
+ "where": "three shafts in an old crater",
+ "when": {
+  "season": [
+   0.48,
+   0.5
+  ],
+  "hour": [
+   11.9,
+   12.1
+  ]
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Three shafts open in a dead crater. For a few noons in the year the shadow of a rock needle points into one of them.",
+ "parts": [
+  "crater",
+  "needle",
+  "three shafts, one of them deep"
+ ],
+ "breaks": null,
+ "guide": "At noon on a few days the shadow falls on the right-hand one.",
+ "maker": "landforms-fire",
+ "numbers": {
+  "shafts": 3
+ },
+ "vary": {
+  "shafts": [
+   2,
+   5
+  ]
+ }
+}

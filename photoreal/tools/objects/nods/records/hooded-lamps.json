@@ -1,0 +1,38 @@
+{
+ "v": 1,
+ "id": "hooded-lamps",
+ "name": "Hooded lamps",
+ "scale": "star cluster",
+ "size_m": 6e+17,
+ "on": [
+  "cluster"
+ ],
+ "one": false,
+ "rate": 0.001,
+ "needs": {
+  "people": true
+ },
+ "where": "every settled world of one cluster",
+ "when": "always",
+ "bands": [
+  "visible",
+  "radio"
+ ],
+ "idea": "A hundred lit worlds in one cluster. Every lamp has a hood toward the sky, and every radio is silent.",
+ "parts": [
+  "town lights shaded from above",
+  "no radio at all"
+ ],
+ "breaks": null,
+ "guide": "Every lamp in this cluster has a hood. Nobody will say why.",
+ "maker": "settlements",
+ "numbers": {
+  "worlds": 100
+ },
+ "vary": {
+  "worlds": [
+   20,
+   300
+  ]
+ }
+}

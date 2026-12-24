@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "id": "teapot",
+ "name": "Too small to be seen",
+ "scale": "orbit",
+ "size_m": 0.17,
+ "on": [
+  "system"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "planets": [
+   3,
+   20
+  ]
+ },
+ "where": "an open orbit between the third and fourth planet",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A teapot of glazed clay on its own orbit between two planets, too small for any telescope in the guide.",
+ "parts": [
+  "pot",
+  "lid",
+  "spout",
+  "hoop handle bound in cane"
+ ],
+ "breaks": null,
+ "guide": "Nobody can show that it is not there. This is the third planet from which it has not been seen.",
+ "maker": "spacecraft",
+ "numbers": {
+  "au": 1.26,
+  "ecc": 0.09
+ },
+ "vary": {
+  "glaze": [
+   "white",
+   "iron",
+   "green"
+  ]
+ }
+}

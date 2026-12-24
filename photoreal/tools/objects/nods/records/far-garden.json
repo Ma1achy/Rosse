@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "id": "far-garden",
+ "name": "The last garden",
+ "scale": "orbit",
+ "size_m": 12,
+ "on": [
+  "system"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "planets": [
+   4,
+   20
+  ]
+ },
+ "where": "beyond the last planet",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A drop of glass, half full of earth, with one tree, one lamp and a watering can.",
+ "parts": [
+  "glass drop in three hoops",
+  "tree",
+  "lamp",
+  "can"
+ ],
+ "breaks": "who mends the lamp is not known",
+ "guide": "The can is full.",
+ "maker": "plant-kinds",
+ "numbers": {
+  "radius_m": 6
+ },
+ "vary": {
+  "radius_m": [
+   2,
+   60
+  ],
+  "trees": [
+   1,
+   40
+  ]
+ }
+}

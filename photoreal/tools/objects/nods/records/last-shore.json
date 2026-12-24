@@ -1,0 +1,52 @@
+{
+ "v": 1,
+ "id": "last-shore",
+ "name": "The last shore",
+ "scale": "land",
+ "size_m": 0.1,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.001,
+ "needs": {
+  "star_type": [
+   "red giant"
+  ],
+  "air": [
+   0.05,
+   3
+  ]
+ },
+ "where": "the edge of a tideless sea",
+ "when": {
+  "hour": [
+   5.5,
+   6.5
+  ]
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "An old red sun stands still on the horizon of a sea without waves. On a flat stone lie two white flowers of a kind that does not grow here.",
+ "parts": [
+  "huge low sun",
+  "still sea",
+  "thin snow",
+  "two flowers"
+ ],
+ "breaks": null,
+ "guide": "No plant on this world has petals.",
+ "maker": "planet-ocean",
+ "numbers": {
+  "flowers": 2
+ },
+ "vary": {
+  "flowers": [
+   1,
+   3
+  ]
+ }
+}

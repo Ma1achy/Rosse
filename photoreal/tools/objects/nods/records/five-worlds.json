@@ -1,0 +1,37 @@
+{
+ "v": 1,
+ "id": "five-worlds",
+ "name": "Five at one table",
+ "scale": "system",
+ "size_m": 120000000.0,
+ "on": [
+  "void"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {},
+ "where": "round an empty point",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Five worlds of one size at the corners of an even figure, going round nothing.",
+ "parts": [
+  "five worlds of equal mass, unlike in all else"
+ ],
+ "breaks": "such a figure does not last; this one does",
+ "guide": "They go round each other. There is nothing in the middle.",
+ "maker": "planetary",
+ "numbers": {
+  "count": 5,
+  "radius_m": 62000000.0
+ },
+ "vary": {
+  "count": [
+   3,
+   8
+  ]
+ }
+}

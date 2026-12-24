@@ -1,0 +1,47 @@
+{
+ "v": 1,
+ "id": "crossing",
+ "name": "From drop to drop",
+ "scale": "under a stone",
+ "size_m": 0.0044,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.002,
+ "needs": {
+  "life": "any",
+  "T": [
+   2,
+   35
+  ],
+  "imaginedPeople": true
+ },
+ "where": "between two drops on sandy ground",
+ "when": {
+  "every_s": 90000,
+  "for_s": 7200
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "A wooden vessel shorter than a grain of rice, on four wheels, with lit ports, rolls over dry sand from one drop of water to the next. It is full of water.",
+ "parts": [
+  "staved hull",
+  "brass bands",
+  "wheel ruts a tenth of a millimetre deep"
+ ],
+ "breaks": null,
+ "guide": "It is watertight, to keep the water in.",
+ "maker": "spacecraft",
+ "numbers": {
+  "length_mm": 4.4
+ },
+ "vary": {
+  "length_mm": [
+   1,
+   12
+  ]
+ }
+}

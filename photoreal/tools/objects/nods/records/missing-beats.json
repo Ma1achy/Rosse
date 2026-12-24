@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "id": "missing-beats",
+ "name": "The beats left out",
+ "scale": "dead star",
+ "size_m": 24000.0,
+ "on": [
+  "neutron star"
+ ],
+ "one": false,
+ "rate": 0.002,
+ "needs": {},
+ "where": "the pulse itself",
+ "when": "always",
+ "bands": [
+  "radio",
+  "xray"
+ ],
+ "idea": "A dead star that ticks, and leaves out a tick each time the count is a prime number.",
+ "parts": [
+  "pulsar with a pattern of silences"
+ ],
+ "breaks": "real ones fall silent too, but not in this order",
+ "guide": "It leaves some beats out: the second, the third, the fifth, the seventh, the eleventh.",
+ "maker": "compact-objects",
+ "numbers": {
+  "first": [
+   2,
+   3,
+   5,
+   7,
+   11,
+   13,
+   17,
+   19,
+   23
+  ],
+  "restart_at": 1000
+ },
+ "vary": {
+  "restart_at": [
+   100,
+   10000
+  ]
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "three-hearths",
+ "name": "A minute's walk round",
+ "scale": "small body",
+ "size_m": 10.4,
+ "on": [
+  "small"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {},
+ "where": "the sunward side",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A rock one can walk round in a minute, with three knee-high fire hills, one of them out, and one flower, of frost, behind three set stones.",
+ "parts": [
+  "three cones",
+  "stones on edge",
+  "frost flower that opens at each dawn"
+ ],
+ "breaks": "so small a rock cannot be warm inside",
+ "guide": "Two of the hills are swept. The third has been out for a long time, but it has been swept as well.",
+ "maker": "rock-look",
+ "numbers": {
+  "hills": 3,
+  "lit": 2,
+  "turn_s": 1300
+ },
+ "vary": {
+  "hills": [
+   1,
+   5
+  ]
+ }
+}

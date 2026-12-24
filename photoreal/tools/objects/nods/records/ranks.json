@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "ranks",
+ "name": "Five ranks of eleven",
+ "scale": "shore",
+ "size_m": 2,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.003,
+ "needs": {
+  "sea": [
+   0.2,
+   1
+  ],
+  "life": "any"
+ },
+ "where": "a flat beach at low water",
+ "when": {
+  "every_s": 44700,
+  "for_s": 900
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Fifty-five small crabs in five even ranks go left, take one step to the water, go right, take one step. When some have gone in, the rest walk faster.",
+ "parts": [
+  "55 shore crabs in ranks"
+ ],
+ "breaks": null,
+ "guide": "They speed up as their number falls.",
+ "maker": "small-animals",
+ "numbers": {
+  "ranks": 5,
+  "files": 11
+ },
+ "vary": {
+  "ranks": [
+   3,
+   6
+  ],
+  "files": [
+   7,
+   13
+  ]
+ }
+}

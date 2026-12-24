@@ -1,0 +1,47 @@
+{
+ "v": 1,
+ "id": "pegs",
+ "name": "The size of a sleeper",
+ "scale": "shore",
+ "size_m": 1.9,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0005,
+ "needs": {
+  "sea": [
+   0.2,
+   1
+  ],
+  "air": [
+   0.3,
+   3
+  ]
+ },
+ "where": "dry sand above the tide",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "A hollow in the sand, the shape of someone asleep. Round it four dozen small pegs, near enough, and threads, all broken.",
+ "parts": [
+  "hollow",
+  "pegs as long as a finger joint",
+  "cut threads"
+ ],
+ "breaks": null,
+ "guide": "The pegs are three centimetres long. There are paths between them.",
+ "maker": "small-animals",
+ "numbers": {
+  "pegs": 46,
+  "peg_mm": 32
+ },
+ "vary": {
+  "peg_mm": [
+   8,
+   60
+  ]
+ }
+}

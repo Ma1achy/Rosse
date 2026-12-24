@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "parked-twelve",
+ "name": "Twelve in orbit",
+ "scale": "world",
+ "size_m": 1600000.0,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0004,
+ "needs": {
+  "T": [
+   -220,
+   -100
+  ],
+  "ice": true,
+  "imaginedLife": true
+ },
+ "where": "low round an ice moon",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Twelve landers circle an ice moon with a sea under it. All were built to land. None did.",
+ "parts": [
+  "twelve small craft, unlike each other",
+  "clean ice"
+ ],
+ "breaks": null,
+ "guide": "Twelve craft were sent to land here. The ice has no marks on it.",
+ "maker": "spacecraft",
+ "numbers": {
+  "craft": 12
+ },
+ "vary": {
+  "craft": [
+   3,
+   20
+  ]
+ }
+}

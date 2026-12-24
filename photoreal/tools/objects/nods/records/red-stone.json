@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "red-stone",
+ "name": "It is always the red one",
+ "scale": "land",
+ "size_m": 13,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.002,
+ "needs": {
+  "life": "any",
+  "air": [
+   0.1,
+   5
+  ]
+ },
+ "where": "a sandy place with rocks behind it",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Five tinted standing stones: two blue, two yellow, one red. The red one has fallen. So it is at every site.",
+ "parts": [
+  "five stones",
+  "one of them down"
+ ],
+ "breaks": "the odds",
+ "guide": "Five stones stood here. The red one has fallen, as it has at every other site.",
+ "maker": "rock-look",
+ "numbers": {
+  "stones": 5,
+  "fallen": 1
+ },
+ "vary": {
+  "stones": [
+   4,
+   9
+  ]
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "promised-comet",
+ "name": "Back when it was said",
+ "scale": "system",
+ "size_m": 10000.0,
+ "on": [
+  "system"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "comet": true,
+  "people": true
+ },
+ "where": "a comet and one grave",
+ "when": {
+  "every_s": 2400000000.0,
+  "for_s": 5000000.0
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A comet comes back every 76 years. On one hill, on the day, there are flowers on a stone much older than the last visit.",
+ "parts": [
+  "comet",
+  "flat stone",
+  "cut flowers, fresh"
+ ],
+ "breaks": null,
+ "guide": "It came back when it was said it would. The one who said so did not live to see it.",
+ "maker": "elements",
+ "numbers": {
+  "years": 76
+ },
+ "vary": {
+  "years": [
+   40,
+   190
+  ]
+ }
+}

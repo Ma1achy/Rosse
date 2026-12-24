@@ -1,0 +1,36 @@
+{
+ "v": 1,
+ "id": "one-burst",
+ "name": "Seventy-two seconds",
+ "scale": "deep sky",
+ "size_m": 1,
+ "on": [
+  "star"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "type": [
+   "sunlike star"
+  ]
+ },
+ "where": "an ordinary star field",
+ "when": {
+  "once_s": 72
+ },
+ "bands": [
+  "radio"
+ ],
+ "idea": "One strong narrow radio call from an empty field, seventy-two seconds long, once in the life of the universe.",
+ "parts": [
+  "one line at 1420.4 MHz"
+ ],
+ "breaks": null,
+ "guide": "It was heard once, for seventy-two seconds.",
+ "maker": "compact-objects",
+ "numbers": {
+  "mhz": 1420.4056,
+  "seconds": 72
+ },
+ "vary": {}
+}

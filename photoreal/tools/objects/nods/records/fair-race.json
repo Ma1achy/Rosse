@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "fair-race",
+ "name": "A fair race",
+ "scale": "land",
+ "size_m": 0.3,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "airless": true
+ },
+ "where": "the foot of a leaning rock",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "At the foot of a leaning rock lie a feather and a stone, side by side, each in its own small dent.",
+ "parts": [
+  "leaning spire, four degrees",
+  "feather",
+  "stone"
+ ],
+ "breaks": null,
+ "guide": "They were let go together, and they arrived together.",
+ "maker": "ground-history",
+ "numbers": {
+  "lean_deg": 3.97
+ },
+ "vary": {
+  "lean_deg": [
+   1,
+   9
+  ]
+ }
+}

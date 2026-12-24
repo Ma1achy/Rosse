@@ -1,0 +1,42 @@
+{
+ "v": 1,
+ "id": "cup-orbits",
+ "name": "The nested system",
+ "scale": "system",
+ "size_m": 2500000000000.0,
+ "on": [
+  "system"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "planets": [
+   6,
+   6
+  ]
+ },
+ "where": "the spacing of six planets",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Six planets whose steps are those of the five regular solids, one inside the other.",
+ "parts": [
+  "six ordinary planets"
+ ],
+ "breaks": "the ratios are exact, by luck or otherwise",
+ "guide": "The five gaps between these six planets are of five sizes, and somebody once thought that all systems were like this.",
+ "maker": "planetary",
+ "numbers": {
+  "ratios": [
+   0.57735,
+   0.33333,
+   0.79465,
+   0.79465,
+   0.57735
+  ]
+ },
+ "vary": {}
+}

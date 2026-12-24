@@ -1,0 +1,58 @@
+{
+ "v": 1,
+ "id": "ladder",
+ "name": "Two rungs short",
+ "scale": "sea",
+ "size_m": 52,
+ "on": [
+  "world"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "air": [
+   0.3,
+   3
+  ],
+  "sea": [
+   0.5,
+   1
+  ],
+  "moons": [
+   1,
+   9
+  ]
+ },
+ "where": "a rock in the open sea",
+ "when": {
+  "hour": [
+   17,
+   20
+  ]
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Once in a while the moon passes so low over the sea that somebody kept a ladder for it. It is now a little too high.",
+ "parts": [
+  "small moon",
+  "rock",
+  "ladder",
+  "rowing boat, tied"
+ ],
+ "breaks": "no moon can hang so low, or be so small and so heavy",
+ "guide": "The ladder used to be long enough.",
+ "maker": "rings-ice",
+ "numbers": {
+  "gap_m": 1.5,
+  "moon_m": 52
+ },
+ "vary": {
+  "gap_m": [
+   0.3,
+   40
+  ]
+ }
+}

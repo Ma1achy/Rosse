@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "id": "low-stone",
+ "name": "The stone that keeps missing",
+ "scale": "small body",
+ "size_m": 1.56,
+ "on": [
+  "small"
+ ],
+ "one": false,
+ "rate": 2e-07,
+ "needs": {
+  "radius_m": [
+   800,
+   8000
+  ],
+  "airless": true
+ },
+ "where": "its shortest way round",
+ "when": {
+  "every_s": 6860,
+  "for_s": 40
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "On a small moon somebody threw a stone, level and hard enough. It comes by every two hours at head height, through a gap it has worn in the hill.",
+ "parts": [
+  "stone, polished by its own dust",
+  "round notch in a ridge"
+ ],
+ "breaks": "only the wearing of the gap is stretched",
+ "guide": "It was thrown sideways. It has not come down yet.",
+ "maker": "ground-history",
+ "numbers": {
+  "moon_radius_m": 2600,
+  "density": 3000,
+  "speed": 2.38,
+  "period_s": 6860
+ },
+ "vary": {
+  "moon_radius_m": [
+   800,
+   8000
+  ]
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "v": 1,
+ "id": "lamps-out",
+ "name": "One a minute",
+ "scale": "land",
+ "size_m": 3,
+ "on": [
+  "world"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "air": [
+   0.3,
+   2
+  ],
+  "high": true
+ },
+ "where": "a hut on the highest pass",
+ "when": {
+  "season": [
+   0.71,
+   0.712
+  ],
+  "hour": [
+   21,
+   24
+  ]
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "On one night of the year, seen from one hut, the stars go out, one a minute. At dawn they are back.",
+ "parts": [
+  "stone hut",
+  "a long shelf of finished sheets"
+ ],
+ "breaks": "stars do not",
+ "guide": "The last sheet is filled. The stars seen from here have begun to go out.",
+ "maker": "cinematic-light",
+ "numbers": {
+  "per_minute": 1
+ },
+ "vary": {
+  "per_minute": [
+   0.2,
+   6
+  ]
+ }
+}

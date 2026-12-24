@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "long-table",
+ "name": "Laid for twenty-six",
+ "scale": "land",
+ "size_m": 13,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0005,
+ "needs": {
+  "life": "none",
+  "T": [
+   -60,
+   60
+  ]
+ },
+ "where": "a plain with a wide sky",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A stone table laid for twenty-six. The dust in every plate is equally deep.",
+ "parts": [
+  "table",
+  "26 seats, plates, cups"
+ ],
+ "breaks": null,
+ "guide": "The dust is as deep on every plate. Nobody has been late; nobody has been.",
+ "maker": "buildings",
+ "numbers": {
+  "places": 26
+ },
+ "vary": {
+  "places": [
+   6,
+   60
+  ]
+ }
+}

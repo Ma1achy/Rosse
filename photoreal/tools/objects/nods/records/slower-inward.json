@@ -1,0 +1,41 @@
+{
+ "v": 1,
+ "id": "slower-inward",
+ "name": "The slow middle",
+ "scale": "galaxy",
+ "size_m": 9e+20,
+ "on": [
+  "galaxy"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "type": [
+   "spiral",
+   "barred"
+  ]
+ },
+ "where": "one kind of beacon, on many worlds",
+ "when": "always",
+ "bands": [
+  "radio",
+  "visible"
+ ],
+ "idea": "The same beacon stands on many worlds. The nearer the middle, the slower it blinks.",
+ "parts": [
+  "beacons, all alike"
+ ],
+ "breaks": "the beat follows the distance from the middle, for no reason in physics",
+ "guide": "All these beacons were made alike. Those further in are slower.",
+ "maker": "space-builders",
+ "numbers": {
+  "beat_s_rim": 1,
+  "beat_s_core": 4096
+ },
+ "vary": {
+  "beat_s_core": [
+   64,
+   65536
+  ]
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "v": 1,
+ "id": "uneven-steps",
+ "name": "Somebody out of step",
+ "scale": "land",
+ "size_m": 60,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.002,
+ "needs": {
+  "T": [
+   10,
+   70
+  ],
+  "sea": [
+   0,
+   0.1
+  ],
+  "sand": true
+ },
+ "where": "across a dune field",
+ "when": {
+  "hour": [
+   5.5,
+   8
+  ]
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "One line of footprints over the dunes: long, short, short, a drag, a wait. No two gaps are alike.",
+ "parts": [
+  "footprints without a beat"
+ ],
+ "breaks": null,
+ "guide": "Whoever crossed here took care not to keep time.",
+ "maker": "ground-history",
+ "numbers": {
+  "prints": 90
+ },
+ "vary": {
+  "prints": [
+   30,
+   900
+  ]
+ }
+}

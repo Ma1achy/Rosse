@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "hiss-and-nest",
+ "name": "After the birds had gone",
+ "scale": "land",
+ "size_m": 15,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0002,
+ "needs": {
+  "people": "any",
+  "air": [
+   0.5,
+   3
+  ]
+ },
+ "where": "a hill away from towns",
+ "when": "always",
+ "bands": [
+  "radio",
+  "visible"
+ ],
+ "idea": "A great horn for listening to the sky, with an old nest in it. It hears a faint hiss, the same from every side.",
+ "parts": [
+  "horn as large as a house",
+  "nest",
+  "an even 2.7 K hiss"
+ ],
+ "breaks": null,
+ "guide": "They took the birds away and cleaned it. The hiss is still there.",
+ "maker": "buildings",
+ "numbers": {
+  "kelvin": 2.725
+ },
+ "vary": {
+  "nests": [
+   1,
+   4
+  ]
+ }
+}

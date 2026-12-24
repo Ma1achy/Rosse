@@ -1,0 +1,55 @@
+{
+ "v": 1,
+ "id": "two-suns",
+ "name": "A bench for two sunsets",
+ "scale": "land",
+ "size_m": 2.3,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0006,
+ "needs": {
+  "suns": [
+   2,
+   2
+  ],
+  "air": [
+   0.3,
+   3
+  ],
+  "T": [
+   0,
+   50
+  ]
+ },
+ "where": "a flat place with a clear west",
+ "when": {
+  "hour": [
+   17.6,
+   18.2
+  ]
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Before a salt pan stands one plain bench. On some evenings both suns touch the ground together.",
+ "parts": [
+  "stone bench",
+  "one cup",
+  "two suns"
+ ],
+ "breaks": null,
+ "guide": "The seat is worn on one side only.",
+ "maker": "buildings",
+ "numbers": {
+  "seats": 2
+ },
+ "vary": {
+  "seats": [
+   1,
+   3
+  ]
+ }
+}

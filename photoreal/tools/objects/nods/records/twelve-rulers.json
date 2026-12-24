@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "id": "twelve-rulers",
+ "name": "Twelve in a row",
+ "scale": "galaxy",
+ "size_m": 1.2e+19,
+ "on": [
+  "galaxy"
+ ],
+ "one": false,
+ "rate": 0.0008,
+ "needs": {
+  "type": [
+   "spiral",
+   "barred",
+   "irregular"
+  ]
+ },
+ "where": "an arm, seen from one address",
+ "when": {
+  "every_s": 86400.0,
+  "for_s": 86400.0
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Twelve breathing giants stand in a row at equal steps. The slower each breathes, the brighter it is.",
+ "parts": [
+  "twelve pulsing giants, 3 to 50 days"
+ ],
+ "breaks": "their places are too even",
+ "guide": "Twelve stars in a row. The slow ones are the bright ones.",
+ "maker": "stars-look",
+ "numbers": {
+  "count": 12,
+  "days": [
+   3,
+   50
+  ]
+ },
+ "vary": {
+  "count": [
+   7,
+   19
+  ]
+ }
+}

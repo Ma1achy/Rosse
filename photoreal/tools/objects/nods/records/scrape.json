@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "scrape",
+ "name": "Paint on the door frame",
+ "scale": "orbit",
+ "size_m": 900,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "people": true
+ },
+ "where": "the docking slot of a turning station",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A station turns, and so must whoever comes in. The frame of its slot has scrapes in eleven colours, all on one side.",
+ "parts": [
+  "slot",
+  "scrapes",
+  "one hull panel still stuck there"
+ ],
+ "breaks": null,
+ "guide": "The slot turns once in two minutes. Not everyone had noticed.",
+ "maker": "space-builders",
+ "numbers": {
+  "colours": 11
+ },
+ "vary": {
+  "colours": [
+   3,
+   30
+  ]
+ }
+}

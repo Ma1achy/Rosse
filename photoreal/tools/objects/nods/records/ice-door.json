@@ -1,0 +1,53 @@
+{
+ "v": 1,
+ "id": "ice-door",
+ "name": "Nobody took it",
+ "scale": "land",
+ "size_m": 5.6,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0003,
+ "needs": {
+  "ice": true,
+  "T": [
+   -120,
+   -8
+  ]
+ },
+ "where": "a fin of old ice",
+ "when": {
+  "hour": [
+   6,
+   8
+  ]
+ },
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A hole goes through a wall of ice. Its sides stand as one, four and nine. Its corners are sharp to a hair. Nothing is in it.",
+ "parts": [
+  "fin of ice",
+  "the hole"
+ ],
+ "breaks": "ice creeps; these edges do not",
+ "guide": "One deep, four wide, nine high. Whatever it was cut round is gone.",
+ "maker": "rings-ice",
+ "numbers": {
+  "sides": [
+   1,
+   4,
+   9
+  ],
+  "unit_m": 0.62
+ },
+ "vary": {
+  "unit_m": [
+   0.0005,
+   60
+  ]
+ }
+}

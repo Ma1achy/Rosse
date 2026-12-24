@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "two-ends",
+ "name": "Two ends",
+ "scale": "galaxy",
+ "size_m": 9e+20,
+ "on": [
+  "galaxy"
+ ],
+ "one": false,
+ "rate": 0.0005,
+ "needs": {
+  "type": [
+   "spiral",
+   "barred"
+  ],
+  "people": true
+ },
+ "where": "two worlds at opposite edges of the disc",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Two small settlements as far apart as a galaxy allows. The guide lists one of them.",
+ "parts": [
+  "one lit town at the edge",
+  "a second at the other edge, unlisted"
+ ],
+ "breaks": null,
+ "guide": "There is one settlement at the edge of this galaxy.",
+ "maker": "settlements",
+ "numbers": {
+  "listed": 1,
+  "there": 2
+ },
+ "vary": {
+  "towns": [
+   2,
+   3
+  ]
+ }
+}

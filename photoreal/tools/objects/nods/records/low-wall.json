@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "low-wall",
+ "name": "A wall with one gate",
+ "scale": "land",
+ "size_m": 84,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.0004,
+ "needs": {
+  "people": "any"
+ },
+ "where": "round a landing ground",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A low wall, easy to step over, runs in a ring round an empty field with scorched ground. Inside and outside look alike.",
+ "parts": [
+  "dry stone wall",
+  "one gate",
+  "scorch"
+ ],
+ "breaks": null,
+ "guide": "It encloses the field. From inside, it encloses everything else.",
+ "maker": "settlements",
+ "numbers": {
+  "height_m": 0.75
+ },
+ "vary": {
+  "height_m": [
+   0.3,
+   1.1
+  ]
+ }
+}

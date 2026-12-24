@@ -1,0 +1,44 @@
+{
+ "v": 1,
+ "id": "slice",
+ "name": "Cut with a wire",
+ "scale": "small body",
+ "size_m": 3.4,
+ "on": [
+  "small"
+ ],
+ "one": false,
+ "rate": 2e-07,
+ "needs": {
+  "radius_m": [
+   50000.0,
+   900000.0
+  ],
+  "airless": true
+ },
+ "where": "a plain of yellow dust",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "A drum of pale yellow rock full of round holes. One neat slice is gone. A red cloth lies near it, with an empty plate.",
+ "parts": [
+  "holed yellow rock",
+  "missing wedge",
+  "cloth",
+  "plate"
+ ],
+ "breaks": null,
+ "guide": "The rock is a froth of sulphur. The slice was taken before we came.",
+ "maker": "rock-look",
+ "numbers": {
+  "wedge_deg": 40
+ },
+ "vary": {
+  "wedge_deg": [
+   10,
+   120
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "one-lamp",
+ "name": "One lamp left on",
+ "scale": "between galaxies",
+ "size_m": 1400000000.0,
+ "on": [
+  "void"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "mpc_to_galaxy": [
+   2,
+   99
+  ]
+ },
+ "where": "the middle of the emptiest hollow",
+ "when": {
+  "every_s": 3150000000.0,
+  "for_s": 3600.0
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "A single newborn star, lit now, where there is no gas to make it from.",
+ "parts": [
+  "star of one Sun, first day of its life"
+ ],
+ "breaks": "no gas is near; it is simply lit",
+ "guide": "A star has been lit here. There is nothing to make it from.",
+ "maker": "stars-look",
+ "numbers": {
+  "teff": 5800
+ },
+ "vary": {
+  "teff": [
+   4500,
+   9500
+  ]
+ }
+}

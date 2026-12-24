@@ -1,0 +1,66 @@
+{
+ "v": 1,
+ "id": "five-spots",
+ "name": "Five spots",
+ "scale": "under a stone",
+ "size_m": 0.05,
+ "on": [
+  "world"
+ ],
+ "one": false,
+ "rate": 0.005,
+ "needs": {
+  "life": "any",
+  "air": [
+   0.2,
+   5
+  ]
+ },
+ "where": "stone cracked into even squares",
+ "when": {
+  "every_s": 345600,
+  "for_s": 345600
+ },
+ "bands": [
+  "visible",
+  "near"
+ ],
+ "idea": "Five spots of yellow lichen on squared stone. Four days later they are the same five, one square along and one down.",
+ "parts": [
+  "lichen in five squares"
+ ],
+ "breaks": "lichens are slower",
+ "guide": "Every four days they are the same five, one step further on.",
+ "maker": "small-green",
+ "numbers": {
+  "step_days": 4,
+  "cells": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    -1,
+    -1
+   ],
+   [
+    0,
+    -1
+   ],
+   [
+    1,
+    -1
+   ]
+  ]
+ },
+ "vary": {
+  "step_days": [
+   4,
+   400
+  ]
+ }
+}

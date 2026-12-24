@@ -1,0 +1,39 @@
+{
+ "v": 1,
+ "id": "nines",
+ "name": "Six by nine",
+ "scale": "land",
+ "size_m": 23,
+ "on": [
+  "world"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "people": "gone",
+  "air": [
+   0.3,
+   3
+  ]
+ },
+ "where": "a hill above a dry river",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "Fifty-four stones in nine rows of six. The people who set them had thirteen fingers, and their mark for the number stands on the last stone.",
+ "parts": [
+  "54 standing stones"
+ ],
+ "breaks": null,
+ "guide": "Six rows by nine. In the counting of its builders, who had thirteen fingers, the sum is written with a four and a two.",
+ "maker": "settlements",
+ "numbers": {
+  "rows": 9,
+  "in_row": 6,
+  "fingers": 13
+ },
+ "vary": {}
+}

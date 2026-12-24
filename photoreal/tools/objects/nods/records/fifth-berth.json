@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "id": "fifth-berth",
+ "name": "The fifth",
+ "scale": "orbit",
+ "size_m": 2000.0,
+ "on": [
+  "world"
+ ],
+ "one": true,
+ "rate": 0,
+ "needs": {
+  "people": true,
+  "moons": [
+   1,
+   9
+  ]
+ },
+ "where": "the calm point between a world and its moon",
+ "when": "always",
+ "bands": [
+  "visible",
+  "near",
+  "thermal"
+ ],
+ "idea": "A station stands among the scrap of three before it. The place of a fourth is swept clean: no scrap at all.",
+ "parts": [
+  "station",
+  "three thin belts of scrap",
+  "one gap"
+ ],
+ "breaks": null,
+ "guide": "There were four before it. The wrecks of three are here.",
+ "maker": "space-builders",
+ "numbers": {
+  "before": 4,
+  "wrecks": 3
+ },
+ "vary": {}
+}
