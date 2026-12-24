@@ -81,5 +81,14 @@
  "lends": [
   "daylight aurora"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    10
+   ]
+  }
+ },
  "broken": []
 }

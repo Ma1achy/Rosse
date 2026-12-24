@@ -50,7 +50,7 @@
  "sky": "Black; the horizon is a stone's throw away.",
  "life": null,
  "people": null,
- "see": "A thin bright line of dust floating over the edge of night.",
+ "see": "At the edge of night a thin bright line of dust, floating.",
  "later": "Your own footfall would send you up for an hour.",
  "stand": {
   "where": "on the dusk line, holding on to a boulder",
@@ -77,6 +77,11 @@
   "floating dust line",
   "gravel body"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": [
   {
    "rule": "warmth",

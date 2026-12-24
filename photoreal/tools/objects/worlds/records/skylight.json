@@ -95,6 +95,22 @@
   "light-pipe plants",
   "lit rings in a dark sea"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.1,
+    6.4
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "chem",

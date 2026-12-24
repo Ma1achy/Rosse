@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "waft",
+ "name": "Waft",
+ "title": "Up in the morning, down at night",
+ "seed": 40074,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Each morning the seed down of a whole plain rises on the warmed air, hangs all day as a white sky, and each evening comes down again.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.7,
+  "radius": 0.8953,
+  "day": 29,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.9505
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.2,
+   "CO2": 0.02
+  }
+ },
+ "T": 21,
+ "swing": 8,
+ "wind": 1,
+ "liquid": {
+  "what": "water",
+  "cover": 0.45
+ },
+ "ground": "Short gold turf, every blade with a tuft of down caught on it.",
+ "weather": "Calm; the air lifts by day and sinks by night.",
+ "sky": "Blue at dawn, white by noon, blue at dusk.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 4,
+  "plans": "low turf with plumed seed, plume-combing drifters on webs",
+  "web": "turf, seed, drifters that sieve the noon sky",
+  "moves": "drifters pay out thread and are lifted"
+ },
+ "people": null,
+ "see": "The ground letting go of its white, all at once.",
+ "later": "No seed has the same place two nights running until it rains. Then all of them are home.",
+ "stand": {
+  "where": "the middle of the plain, arms out",
+  "when": "the ten minutes after sunrise"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "gold",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 40 },
+   { "kind": "foam", "size": 2, "n": 20 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "upsnow",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a cloud of seeds that follows the warmth of the ground"
+ ],
+ "lends": [
+  "rising seed sky"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  }
+ },
+ "broken": []
+}

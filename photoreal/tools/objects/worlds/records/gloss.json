@@ -5,7 +5,7 @@
  "title": "Life with no thickness",
  "seed": 580870,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "A whole web of life, hunters and hunted, inside an oil film one molecule thick: they are wide, some of them a metre, and have no top or bottom.",
  "body": {
@@ -93,5 +93,30 @@
   "film creatures",
   "flat hunting"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "hunters a metre wide and one molecule thick"
+  }
+ ]
 }

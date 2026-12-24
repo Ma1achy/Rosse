@@ -80,5 +80,10 @@
   "slow rain",
   "tall cloud"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

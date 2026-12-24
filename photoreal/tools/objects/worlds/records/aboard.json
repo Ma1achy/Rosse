@@ -108,5 +108,36 @@
  "lends": [
   "landed ship town"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -15,
+    45
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

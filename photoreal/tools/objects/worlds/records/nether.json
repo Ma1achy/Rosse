@@ -91,5 +91,17 @@
   "rift climate",
   "lid of cloud"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0563,
+    3.6
+   ]
+  }
+ },
  "broken": []
 }

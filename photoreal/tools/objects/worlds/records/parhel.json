@@ -77,5 +77,14 @@
   "halo sky",
   "diamond dust"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
  "broken": []
 }

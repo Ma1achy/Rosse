@@ -77,5 +77,10 @@
  "lends": [
   "ice blades aligned to noon"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

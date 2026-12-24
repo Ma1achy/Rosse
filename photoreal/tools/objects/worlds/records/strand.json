@@ -93,5 +93,17 @@
   "driftwood stacks",
   "log-walking pickers"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
  "broken": []
 }

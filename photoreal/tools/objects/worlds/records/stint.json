@@ -70,7 +70,7 @@
   "ruins": "the net, for a thousand million years"
  },
  "see": "A sun with a bite of grey gauze.",
- "later": "The mirrors are still taking orders. Nobody has the word.",
+ "later": "The mirrors are still taking orders. The word for it was lost with the woman who kept it.",
  "stand": {
   "where": "the ice on an old mill pond",
   "when": "noon, dimmed"
@@ -106,5 +106,32 @@
   "part-built swarm",
   "dimmed sun"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -44,
+    16
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

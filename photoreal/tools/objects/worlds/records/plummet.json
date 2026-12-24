@@ -5,7 +5,7 @@
  "title": "A life spent falling",
  "seed": 904089,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "speculative",
  "sources": [
   "sagan76"
  ],
@@ -89,5 +89,17 @@
   "falling lives",
   "ages by height"
  ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  },
+  "life": {
+   "on": "cloud",
+   "p": [
+    0.375,
+    24
+   ]
+  }
+ },
  "broken": []
 }

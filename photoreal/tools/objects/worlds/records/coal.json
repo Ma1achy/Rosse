@@ -84,5 +84,14 @@
   "ember light",
   "starry noon"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
  "broken": []
 }

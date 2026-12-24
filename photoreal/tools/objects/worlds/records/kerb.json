@@ -5,7 +5,7 @@
  "title": "One step",
  "seed": 538480,
  "group": "quiet",
- "honesty": "ordinary",
+ "honesty": "plausible",
  "sources": [],
  "idea": "A single cliff runs right round the planet: one half of the world stands six kilometres higher than the other.",
  "body": {
@@ -77,5 +77,10 @@
   "planet-round step",
   "night wind off a wall"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

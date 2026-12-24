@@ -74,7 +74,7 @@
   "ruins": "moored stones with a groove"
  },
  "see": "Red and brown stripes on green water, moving like breath.",
- "later": "A house is a fold. To visit, you are let through a slit and it is sewn behind you, politely.",
+ "later": "A house is a fold. To visit, you are let through a slit and it is sewn shut behind you.",
  "stand": {
   "where": "the slack edge, at the surface",
   "when": "turn of the tide, when the pattern changes hands"
@@ -111,5 +111,36 @@
  "lends": [
   "tide-woven towns"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -10,
+    50
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

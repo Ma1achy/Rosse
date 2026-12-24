@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "topsy",
+ "name": "Topsy",
+ "title": "Winter below, summer above",
+ "seed": 222261,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Cold heavy air lies in the valleys like water, so they are ice, and the summits stand out of it green and in flower.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 40,
+  "locked": false,
+  "tilt": 4,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.86,
+   "lum": 0.547,
+   "teff": 5240,
+   "far": 0.8565
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.7,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.18,
+   "CO2": 0.04
+  }
+ },
+ "T": 6,
+ "swing": 9,
+ "wind": 1,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "White valleys, brown slopes, green summits.",
+ "weather": "Cold air pours down and stays; warm air slides over the top.",
+ "sky": "A smoke-brown haze layer at half height, clear above.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "summit meadows, slope walkers, ice-floor sleepers",
+  "web": "meadow, walkers, hunters of the haze line",
+  "moves": "walkers go up at dawn, down at noon"
+ },
+ "people": null,
+ "see": "Orchard-green mountain tops over valleys of blue ice.",
+ "later": "Beasts go down to be cool. To them, up is where you go to have young.",
+ "stand": {
+  "where": "the haze line, one glove off",
+  "when": "noon"
+ },
+ "look": {
+  "land": { "kind": "peaks", "size": 7, "n": 1 },
+  "ground": "greencap",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 10 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "layers2",
+   "clear"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "climate with a lasting cold pool in valleys"
+ ],
+ "lends": [
+  "upside-down climate",
+  "haze line"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.212,
+    13.6
+   ]
+  }
+ },
+ "broken": []
+}

@@ -18,7 +18,7 @@
   "tilt": 0,
   "ecc": 0.01,
   "age": 4,
-  "inner": 0.06,
+  "inner": 0,
   "albedo": 0.15
  },
  "stars": [
@@ -73,5 +73,10 @@
  "lends": [
   "ringed small body"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

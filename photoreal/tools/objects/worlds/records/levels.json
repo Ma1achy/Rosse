@@ -59,7 +59,7 @@
  },
  "people": null,
  "see": "Water in loops within loops, bright under an enormous sky.",
- "later": "The loops never reach a sea. Each river ends in its own tail.",
+ "later": "The loops never reach a sea. Each river spreads into a marsh of its own and dries there.",
  "stand": {
   "where": "the forty-metre hill, which has the best view on the planet",
   "when": "an hour after rain, sun low, all the loops lit"
@@ -90,5 +90,25 @@
   "looping rivers",
   "flat horizon"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.113,
+    7.2
+   ]
+  }
+ },
  "broken": []
 }

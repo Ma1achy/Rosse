@@ -5,7 +5,7 @@
  "title": "They speak by radio",
  "seed": 893468,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "speculative",
  "sources": [
   "umwelt"
  ],
@@ -61,7 +61,7 @@
   "moves": "a herd moves on a word from a thousand km off"
  },
  "people": null,
- "see": "Silent animals, all lifting their heads at the same instant.",
+ "see": "All at the same instant, silent animals lift their heads.",
  "later": "Every night for an hour they all fall quiet and face one star. It is a planet, and it crackles.",
  "stand": {
   "where": "among them, with a cheap receiver",
@@ -98,5 +98,25 @@
   "antenna backs",
   "continent-wide herd talk"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
  "broken": []
 }

@@ -38,7 +38,7 @@
   "p": 0,
   "mix": {}
  },
- "T": -267,
+ "T": -267.3,
  "swing": 0.1,
  "wind": 0,
  "liquid": {
@@ -59,7 +59,7 @@
   "ruins": "cold burrows, shelves of letters"
  },
  "see": "A dark lump with one yellow square.",
- "later": "The neighbour's last three letters were written by a grandchild copying the hand. Everyone knows. Nobody says.",
+ "later": "The neighbour's last three letters were written by a grandchild copying the hand.",
  "stand": {
   "where": "the window, from inside, with a drink",
   "when": "post day"
@@ -92,6 +92,22 @@
   "comet village",
   "slow post"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -297,
+    -237
+   ],
+   "p": [
+    0,
+    0.01
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "invented",

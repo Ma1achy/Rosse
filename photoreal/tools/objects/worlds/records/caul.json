@@ -5,7 +5,7 @@
  "title": "One skin on the sea",
  "seed": 602073,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "One creature covers the whole sea, thinner than paper, and where it is cut it closes, so there has not been a wave for ages.",
  "body": {
@@ -96,5 +96,30 @@
   "healing skin",
   "waveless sea"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "one sheet of cells round a whole sea"
+  }
+ ]
 }

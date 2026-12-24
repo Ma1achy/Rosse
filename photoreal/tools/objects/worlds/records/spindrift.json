@@ -75,6 +75,11 @@
   "comet jets",
   "upward snow"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": [
   {
    "rule": "warmth",

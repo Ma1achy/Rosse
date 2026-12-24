@@ -77,5 +77,14 @@
  "lends": [
   "dust-tailed planet"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
  "broken": []
 }

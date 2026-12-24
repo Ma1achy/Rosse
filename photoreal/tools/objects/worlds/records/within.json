@@ -5,7 +5,7 @@
  "title": "Nobody lives outside",
  "seed": 578599,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "Long ago every small creature moved inside a larger one, and those inside one larger still: outside there is one kind left, inside it thousands.",
  "body": {
@@ -95,5 +95,22 @@
   "nine-deep guests",
   "inner landscapes"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "guests nine deep, each with its own web"
+  }
+ ]
 }

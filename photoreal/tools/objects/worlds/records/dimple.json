@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "dimple",
+ "name": "Dimple",
+ "title": "Lakes you cannot see",
+ "seed": 732179,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Heavy gas fills every hollow to the brim, and fallen leaves float on it, in mid air, on a lake nobody can see.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 28,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.2,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.93,
+   "lum": 0.748,
+   "teff": 5510,
+   "far": 0.8559
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 15,
+ "swing": 6,
+ "wind": 1,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Round grass hollows by the thousand, brown in the middle.",
+ "weather": "So calm that heavy gas from the ground lies in the hollows.",
+ "sky": "Mild.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "hollow-ringing trees, brim skaters light as straw, bone-coloured moss below the line",
+  "web": "trees, leaf eaters, skaters that pick what the gas has stilled",
+  "moves": "skaters run on the leaves"
+ },
+ "people": null,
+ "see": "A flat raft of leaves hanging over a hollow with nothing under it.",
+ "later": "The grass is brown below a line as level as water. Do not go down for the pretty feather.",
+ "stand": {
+  "where": "the rim, lying down, a hand in the leaves",
+  "when": "a still autumn noon"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 3, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 5, "n": 6 },
+   { "kind": "mat", "size": 2, "n": 10 }
+  ],
+  "beasts": [
+   { "kind": "crawler", "size": 1, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a gas with a level surface that things float on"
+ ],
+ "lends": [
+  "invisible lakes",
+  "floating leaf rafts"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

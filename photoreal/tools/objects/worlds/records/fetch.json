@@ -80,5 +80,14 @@
  "lends": [
   "planet-round swell"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
  "broken": []
 }

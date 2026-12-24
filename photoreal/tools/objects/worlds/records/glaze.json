@@ -49,7 +49,7 @@
  "life": null,
  "people": null,
  "see": "Stars overhead and stars underfoot, with nothing between.",
- "later": "Tiny pits make the lower stars twinkle, though there is no air: the only twinkling on the planet.",
+ "later": "Fine pits make the lower stars twinkle as you walk, and stop when you stop.",
  "stand": {
   "where": "the unbroken middle, far from any hill",
   "when": "the middle of the hundred-hour night"
@@ -75,5 +75,10 @@
   "glass plain",
   "mirrored stars"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

@@ -68,7 +68,7 @@
   "ruins": "coloured beach shingle, whole coasts of it"
  },
  "see": "A town of coloured glass, lit red from beneath.",
- "later": "Nothing is thrown away: broken houses go into the stream with the sand, and come back blue.",
+ "later": "Broken houses go into the stream with the sand, and come back blue.",
  "stand": {
   "where": "the quay below the furnaces",
   "when": "night, lava low, all the walls glowing"
@@ -106,5 +106,28 @@
   "glass town",
   "lava furnaces"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -3,
+    57
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

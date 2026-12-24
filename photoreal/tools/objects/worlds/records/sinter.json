@@ -81,5 +81,10 @@
   "cave weather",
   "roof shaft"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

@@ -86,5 +86,21 @@
  "lends": [
   "warm-sky epoch"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
  "broken": []
 }

@@ -5,7 +5,7 @@
  "title": "What it ate still lives in it",
  "seed": 137787,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "Nothing here digests its food: whatever is swallowed keeps living as a new part of the eater, so the old are crowds.",
  "body": {
@@ -95,5 +95,22 @@
  "lends": [
   "limbs from many records"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "bodies that accept any stranger's limb and keep it alive"
+  }
+ ]
 }

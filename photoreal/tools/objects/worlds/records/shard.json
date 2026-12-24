@@ -90,5 +90,17 @@
   "wheel fragment",
   "airless dead wood"
  ],
+ "asks": {
+  "ground": {
+   "on": "built",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "people": {
+   "on": "built"
+  }
+ },
  "broken": []
 }

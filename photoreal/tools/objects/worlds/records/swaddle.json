@@ -82,5 +82,14 @@
   "disc from inside",
   "infant sky"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    235,
+    9999
+   ]
+  }
+ },
  "broken": []
 }

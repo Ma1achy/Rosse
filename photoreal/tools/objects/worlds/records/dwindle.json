@@ -66,7 +66,7 @@
  },
  "people": null,
  "see": "A grey moon wider than two hands, with a bright seam across it.",
- "later": "Through the seam, for a moment each night, you see stars.",
+ "later": "The seam is warm. On some nights it is a red line, and next day the tide brings in new black sand.",
  "stand": {
   "where": "high ground, well in from the coast",
   "when": "moonrise in the west"
@@ -102,5 +102,17 @@
   "breaking moon",
   "ring-to-be"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
  "broken": []
 }

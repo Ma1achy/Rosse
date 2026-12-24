@@ -94,5 +94,25 @@
   "black hole hearth",
   "drop yards"
  ],
+ "asks": {
+  "ground": {
+   "on": "built",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "people": {
+   "on": "built",
+   "T": [
+    -7,
+    53
+   ],
+   "p": [
+    0.225,
+    3.6
+   ]
+  }
+ },
  "broken": []
 }

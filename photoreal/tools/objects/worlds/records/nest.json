@@ -85,5 +85,10 @@
  "lends": [
   "three worlds in a row"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

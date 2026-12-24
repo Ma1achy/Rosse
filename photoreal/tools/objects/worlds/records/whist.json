@@ -59,7 +59,7 @@
   "moves": "spores, on the wind above"
  },
  "people": null,
- "see": "Green light, tall stems, every leaf whole.",
+ "see": "Green light, tall stems, and every leaf whole.",
  "later": "No leaf has a hole in it. When you see that, you hear how quiet it is.",
  "stand": {
   "where": "deep in, sitting on a log",
@@ -90,5 +90,25 @@
  "lends": [
   "unbitten forest"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.138,
+    8.8
+   ]
+  }
+ },
  "broken": []
 }

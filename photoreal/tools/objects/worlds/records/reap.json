@@ -7,7 +7,7 @@
  "group": "people",
  "honesty": "plausible",
  "sources": [],
- "idea": "They farm lightning: poles on every ridge catch the afternoon storm, and in the ground beneath each it cooks sand and air into glass and manure.",
+ "idea": "They farm lightning: poles on every ridge catch the afternoon storm, and each strike cooks the air into manure for the one round field beneath.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -107,5 +107,36 @@
   "lightning poles",
   "ring fields"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -6,
+    54
+   ],
+   "p": [
+    0.375,
+    6
+   ]
+  }
+ },
  "broken": []
 }

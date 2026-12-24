@@ -82,5 +82,14 @@
  "lends": [
   "rock-vapour ring"
  ],
+ "asks": {
+  "ground": {
+   "on": "none",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
  "broken": []
 }

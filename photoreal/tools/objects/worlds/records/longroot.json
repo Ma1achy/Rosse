@@ -5,7 +5,7 @@
  "title": "One tree, two climates",
  "seed": 955231,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "The sun never moves, light and water are two thousand km apart, and every tree is long enough to have both.",
  "body": {
@@ -97,5 +97,22 @@
  "lends": [
   "continent-long root"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.163,
+    10.4
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "sap driven two thousand km"
+  }
+ ]
 }

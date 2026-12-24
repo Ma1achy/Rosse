@@ -93,5 +93,17 @@
   "back gardens",
   "carrier beasts"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
  "broken": []
 }

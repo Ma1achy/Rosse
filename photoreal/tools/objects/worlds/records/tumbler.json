@@ -84,5 +84,10 @@
   "tumbling days",
   "sponge ground"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

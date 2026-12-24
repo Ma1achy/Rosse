@@ -65,12 +65,14 @@
  },
  "look": {
   "land": { "kind": "crater", "size": 3, "n": 1 },
-  "ground": "tar",
+  "ground": "ash",
   "grow": [
-   { "kind": "dome", "size": 6, "n": 7 }
+   { "kind": "fan", "size": 3, "n": 9 }
   ],
   "beasts": [],
-  "build": [],
+  "build": [
+   { "kind": "domes", "size": 7, "n": 5 }
+  ],
   "sky": [
    "stars",
    "sun"
@@ -86,6 +88,18 @@
  "lends": [
   "grown glass houses"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    5
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "chem",

@@ -52,7 +52,7 @@
  "life": null,
  "people": null,
  "see": "A colour that deepens, and nothing else.",
- "later": "A coin let go falls fast, then slower, then slower, then hangs.",
+ "later": "A coin let go falls fast, then slower and slower, as if into honey, until it is out of the light.",
  "stand": {
   "where": "halfway, where a stone and the water weigh the same",
   "when": "under the fixed sun"
@@ -79,5 +79,10 @@
  "lends": [
   "sea without surface"
  ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  }
+ },
  "broken": []
 }

@@ -99,6 +99,22 @@
   "crack-spanning struts",
   "sewn ice"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    0.01
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "chem",

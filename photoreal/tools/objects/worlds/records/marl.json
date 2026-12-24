@@ -60,7 +60,7 @@
  },
  "people": null,
  "see": "White cliffs, white beach, and a sea of pale jade swirled like marble.",
- "later": "A line of dark stones in the cliff, a hand thick, is the one summer that did not come.",
+ "later": "Pick up a piece and write with it. The line you made is some millions of them.",
  "stand": {
   "where": "the shingle under the cliff",
   "when": "midsummer afternoon, cliff in half shade"
@@ -90,5 +90,17 @@
   "white cliffs",
   "milk bloom"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
  "broken": []
 }

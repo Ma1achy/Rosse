@@ -105,5 +105,36 @@
   "level road",
   "pier hamlets"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -17,
+    43
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

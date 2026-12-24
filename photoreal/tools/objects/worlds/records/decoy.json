@@ -78,5 +78,10 @@
   "false sign of life",
   "burning sand"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

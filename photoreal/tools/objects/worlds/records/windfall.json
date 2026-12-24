@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "windfall",
+ "name": "Windfall",
+ "title": "Iron from the sky, now and then",
+ "seed": 773627,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Fishers without a forge live under the wrecks of somebody's fleet, which has been falling, piece by piece, for six hundred years.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 26,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.863
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 23,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Palm-like coast with grass huts, and door-sized sheets of white metal used as roofs.",
+ "weather": "Sea wind.",
+ "sky": "By night a hundred slow points going over, some of them tumbling.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "web-handed fishers, nut trees, reef food",
+  "web": "reef, nuts, fishers",
+  "moves": "paddle"
+ },
+ "people": {
+  "who": "web-handed fishers, four thousand",
+  "state": "living",
+  "power": 800000,
+  "high": "bone, cord, found metal cold-hammered, no fire hot enough",
+  "build": "huts, plate roofs, a watching stand",
+  "why": "it comes to them",
+  "ruins": "plate roofs, very shiny"
+ },
+ "see": "A dugout boat with a hull plate for a keel.",
+ "later": "Every child knows which light is due. They have names, and tables, and have never been out by more than two days.",
+ "stand": {
+  "where": "the beach, with the others, looking up",
+  "when": "a promised night"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "sand",
+  "grow": [
+   { "kind": "tree", "size": 5, "n": 6 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 5 }
+  ],
+  "build": [
+   { "kind": "huts", "size": 4, "n": 6 },
+   { "kind": "boat", "size": 3, "n": 3 }
+  ],
+  "sky": [
+   "stars",
+   "meteors"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "falling wreckage",
+  "metal-roofed huts"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -7,
+    53
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

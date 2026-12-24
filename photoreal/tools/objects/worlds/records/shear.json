@@ -94,5 +94,21 @@
   "star shearing",
   "element tanks"
  ],
+ "asks": {
+  "ground": {
+   "on": "built"
+  },
+  "people": {
+   "on": "built",
+   "T": [
+    -6,
+    54
+   ],
+   "p": [
+    0.175,
+    2.8
+   ]
+  }
+ },
  "broken": []
 }

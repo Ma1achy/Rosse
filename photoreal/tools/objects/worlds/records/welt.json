@@ -83,5 +83,10 @@
  "lends": [
   "fallen-ring ridge"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

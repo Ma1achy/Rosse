@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "tarnish",
+ "name": "Tarnish",
+ "title": "Green mountains, bright scars",
+ "seed": 258762,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Its mountains are copper, green with age, and wherever a cliff has fallen the scar shines like a new coin for a few years.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 24,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 5.2,
+  "inner": 0.15,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.87,
+   "lum": 0.573,
+   "teff": 5280,
+   "far": 0.7813
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 9,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Mountains of native copper and its ores, green and blue with age; pink-gold where rock has fallen.",
+ "weather": "Rain, which does the painting.",
+ "sky": "Grey with gaps.",
+ "life": null,
+ "people": null,
+ "see": "A green range with one blinding pink face in it.",
+ "later": "Date any scar by eye: pink, brown, black, green. The streams run blue, and nothing drinks from them.",
+ "stand": {
+  "where": "across the valley from the newest fall",
+  "when": "a gap of sun on wet metal"
+ },
+ "look": {
+  "land": { "kind": "peaks", "size": 7, "n": 1 },
+  "ground": "copper",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clouds",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "metal rock that ages through a run of colours"
+ ],
+ "lends": [
+  "copper range",
+  "ageing scars"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

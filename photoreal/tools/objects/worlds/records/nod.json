@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "nod",
+ "name": "Nod",
+ "title": "A cloud for each hill",
+ "seed": 531288,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Every hill keeps one small cloud tethered over it all day, and life huddles in its shade and walks round the hill with it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 27,
+  "locked": false,
+  "tilt": 6,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 0.8693
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 25,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Bare tan plain set with single hills, each with a dark green patch beside it.",
+ "weather": "Damp wind that turns to cloud only where a hill lifts it.",
+ "sky": "Empty blue, but for one small cloud above each hill.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 2.5,
+  "plans": "creeping cushion plants on short roots, shade-keeping grazers",
+  "web": "cushions, grazers, one hunter that waits where the shade will be",
+  "moves": "cushions go round the hill once a day"
+ },
+ "people": null,
+ "see": "Row after row of hills, each wearing a cloud like a hat.",
+ "later": "The green patch was west of the hill this morning. It has legs.",
+ "stand": {
+  "where": "halfway between two hills, in the glare",
+  "when": "three in the afternoon"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "clay",
+  "grow": [
+   { "kind": "dome", "size": 2, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 7 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "sun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "standing cloud tied to a hill, with its shade on the ground"
+ ],
+ "lends": [
+  "tethered hill cloud",
+  "shade followers"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

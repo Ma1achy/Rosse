@@ -5,9 +5,9 @@
  "title": "The land curls up",
  "seed": 65134,
  "group": "strange",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
- "idea": "The thick still air bends light so strongly that the horizon goes up: you stand in a bowl and see lands a thousand km off.",
+ "idea": "The thick still air bends light so strongly that the horizon goes up: you stand in a bowl and see land a hundred km off, tilted toward you.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -79,5 +79,15 @@
  "lends": [
   "upcurled horizon"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "air that deep and yet clear enough to see a hundred km through"
+  }
+ ]
 }

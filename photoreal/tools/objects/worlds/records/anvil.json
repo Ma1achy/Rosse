@@ -5,7 +5,7 @@
  "title": "The bare core",
  "seed": 485831,
  "group": "strange",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "Blows have stripped a planet to its iron core, and where cliffs broke clean they show crystal faces a kilometre long.",
  "body": {
@@ -76,5 +76,15 @@
   "iron ground",
   "crystal cliffs"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "crystal faces a km long; the largest we know of, in meteorites, are metres"
+  }
+ ]
 }

@@ -115,5 +115,32 @@
   "sleeping city",
   "keeper lamps"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.15,
+    9.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -76,
+    -16
+   ],
+   "p": [
+    0.3,
+    4.8
+   ]
+  }
+ },
  "broken": []
 }

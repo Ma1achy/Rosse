@@ -106,5 +106,28 @@
   "continent roof",
   "light wells"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.275,
+    17.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -5,
+    55
+   ],
+   "p": [
+    0.55,
+    8.8
+   ]
+  }
+ },
  "broken": []
 }

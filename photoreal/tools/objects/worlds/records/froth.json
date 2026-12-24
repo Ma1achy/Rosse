@@ -77,5 +77,10 @@
  "lends": [
   "edge-less planet"
  ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  }
+ },
  "broken": []
 }

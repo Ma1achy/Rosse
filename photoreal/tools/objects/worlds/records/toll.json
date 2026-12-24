@@ -58,7 +58,7 @@
  "sky": "A blue-green giant, always in the same place.",
  "life": null,
  "people": null,
- "see": "A white column of steam, then the next one, then the next, away over the hills.",
+ "see": "First one white column of steam, then the next, then the next, away over the hills.",
  "later": "One is late. It has been later by a second each year since anyone could have counted.",
  "stand": {
   "where": "a ridge with three valleys of springs in sight",
@@ -90,5 +90,14 @@
   "springs timed by tide",
   "white terraces"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
  "broken": []
 }

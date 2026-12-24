@@ -87,5 +87,17 @@
  "lends": [
   "rock-deep life"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0025,
+    0.16
+   ]
+  }
+ },
  "broken": []
 }

@@ -83,5 +83,10 @@
   "afterglow ground",
   "weekly flare"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

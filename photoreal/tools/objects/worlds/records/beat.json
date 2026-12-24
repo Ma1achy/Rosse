@@ -85,5 +85,10 @@
   "glow-lit ground",
   "aurora as daylight"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

@@ -69,7 +69,7 @@
   "moves": "the tide moves it"
  },
  "people": null,
- "see": "Rock pools with a skin of many colours, wrinkling.",
+ "see": "In every hollow of the rock a pool with a wrinkling skin of many colours.",
  "later": "One of ten thousand pools has made the same mistake twice. That is all it takes.",
  "stand": {
   "where": "that pool; it is not marked",
@@ -101,5 +101,21 @@
  "lends": [
   "almost-life pools"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.25,
+    16
+   ]
+  }
+ },
  "broken": []
 }

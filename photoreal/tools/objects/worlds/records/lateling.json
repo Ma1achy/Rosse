@@ -88,5 +88,14 @@
   "red giant daylight",
   "first melt"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    7
+   ]
+  }
+ },
  "broken": []
 }

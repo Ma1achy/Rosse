@@ -105,6 +105,29 @@
   "personal greenhouses",
   "moon village"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    5
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -49,
+    11
+   ],
+   "p": [
+    0,
+    0.01
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "chem",

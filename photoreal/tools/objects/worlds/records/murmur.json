@@ -95,5 +95,25 @@
  "lends": [
   "flock as one mind"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  }
+ },
  "broken": []
 }

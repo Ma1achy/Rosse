@@ -97,6 +97,18 @@
   "driven bodies",
   "style of gait as a part"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "invented",

@@ -80,7 +80,7 @@
   "why": "the wind is against ships",
   "ruins": "inns with weed on the tables"
  },
- "see": "Lanterns in a line a hundred km long, over wet sand, between stranded ships.",
+ "see": "Over wet sand, between stranded ships, a line of lanterns a hundred km long.",
  "later": "The inns on the way are furnished, clean, and thirty metres under water most of the time.",
  "stand": {
   "where": "the half-way inn, on its roof",
@@ -123,5 +123,36 @@
   "sea-bed road",
   "drowned inns"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -11,
+    49
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

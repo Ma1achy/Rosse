@@ -90,6 +90,18 @@
   "weightless tree",
   "mirror leaves"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    5
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "chem",

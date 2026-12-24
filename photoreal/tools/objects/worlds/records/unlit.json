@@ -70,7 +70,7 @@
   "ruins": "white shells of halls, slowly becoming hill"
  },
  "see": "A white city without a chimney or a lamp, going quiet as the sun goes.",
- "later": "In a glass case they keep a strange stone that is soft when hot springs run over it. It is the greatest puzzle of the age. It is tin.",
+ "later": "In a glass case they keep a silver metal that melts in a warm hand. It is the greatest puzzle of the age, and leads nowhere.",
  "stand": {
   "where": "the high terrace",
   "when": "dusk, when thousands walk home by glow-moss"
@@ -110,5 +110,32 @@
   "shell-grown halls",
   "flameless craft"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.15,
+    9.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -8,
+    52
+   ],
+   "p": [
+    0.3,
+    4.8
+   ]
+  }
+ },
  "broken": []
 }

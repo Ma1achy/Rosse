@@ -81,5 +81,14 @@
  "lends": [
   "ring from inside"
  ],
+ "asks": {
+  "ground": {
+   "on": "none",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
  "broken": []
 }

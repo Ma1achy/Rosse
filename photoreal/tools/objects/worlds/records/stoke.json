@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "id": "stoke",
+ "name": "Stoke",
+ "title": "Warmth is money",
+ "seed": 567565,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "In a night a month long the fat ones sell warmth: small beasts pay in food to lie against them, and there is a rate, and there are debts.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 1500,
+  "locked": false,
+  "tilt": 3,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 1.382
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.5,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.2,
+   "CO2": 0.02
+  }
+ },
+ "T": -28,
+ "swing": 38,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Snow, a month deep.",
+ "weather": "A night of thirty days, windless and cold.",
+ "sky": "Stars; one green line at the edge.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1,
+  "plans": "whale-backed sleepers, nut hoarders of nine kinds, snow foragers",
+  "web": "day meadow, hoards, sleepers; warmth out, food in",
+  "moves": "small ones run out and back in turns"
+ },
+ "people": null,
+ "see": "A row of great dark backs in the snow, steaming, with small shapes pressed between.",
+ "later": "One thin old one lies at the end of the row. It was generous in earlier nights. It is not turned away.",
+ "stand": {
+  "where": "a little way off, wrapped up",
+  "when": "the twentieth day of the night"
+ },
+ "look": {
+  "land": { "kind": "ridges", "size": 2, "n": 1 },
+  "ground": "snow",
+  "grow": [],
+  "beasts": [
+   { "kind": "giant", "size": 4, "n": 4 },
+   { "kind": "herd", "size": 1, "n": 12 }
+  ],
+  "build": [],
+  "sky": [
+   "stars",
+   "mist"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "heat trade",
+  "winter rows"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  }
+ },
+ "broken": []
+}

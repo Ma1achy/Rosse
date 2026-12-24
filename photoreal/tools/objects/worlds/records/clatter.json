@@ -81,5 +81,14 @@
   "giant hail",
   "dented rock"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    43
+   ]
+  }
+ },
  "broken": []
 }

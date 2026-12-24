@@ -72,7 +72,7 @@
  "see": "A city of poles and cloth, a million lamps, under a comet.",
  "later": "The king has the worst of it. He is chosen for being hard to spoil.",
  "stand": {
-  "where": "the hill of the horse-like things",
+  "where": "the hill where the riding beasts are tied",
   "when": "the ninth night"
  },
  "look": {
@@ -106,5 +106,28 @@
   "pop-up capital",
   "comet calendar"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -18,
+    42
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

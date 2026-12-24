@@ -97,5 +97,21 @@
   "ice belt",
   "polar meadow"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    9
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.175,
+    11.2
+   ]
+  }
+ },
  "broken": []
 }

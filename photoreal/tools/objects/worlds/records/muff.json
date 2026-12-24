@@ -59,7 +59,7 @@
   "moves": "lodgers file in at first snow"
  },
  "people": null,
- "see": "A dark round wood in a white plain, smoking like a loaf.",
+ "see": "Steam first; then, under it, a dark round wood in a white plain.",
  "later": "There is a door. It is where the path goes in, and something small and stern sits there and counts.",
  "stand": {
   "where": "the snow edge, where the drip line is",
@@ -94,5 +94,21 @@
   "heated woods",
   "winter lodgers"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
  "broken": []
 }

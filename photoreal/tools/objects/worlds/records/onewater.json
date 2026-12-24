@@ -92,5 +92,25 @@
   "river of a whole continent",
   "reed rafts"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.15,
+    9.6
+   ]
+  }
+ },
  "broken": []
 }

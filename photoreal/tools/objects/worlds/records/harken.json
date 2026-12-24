@@ -7,7 +7,7 @@
  "group": "people",
  "honesty": "plausible",
  "sources": [],
- "idea": "Every round valley is an ear: a thousand bowls cut to hear the stars, now full of forest, with one still kept clear by goats, or by something.",
+ "idea": "Every round valley is an ear: a thousand bowls cut to hear the stars, now full of forest, with one still grazed clear.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -105,5 +105,28 @@
  "lends": [
   "forest dishes"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

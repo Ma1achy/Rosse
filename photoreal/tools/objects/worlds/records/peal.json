@@ -51,7 +51,7 @@
  "sky": "A dim orange sun and, crossing it or beside it, six other worlds with faces you can make out.",
  "life": null,
  "people": null,
- "see": "Three crescents in a row over the ice, one as big as our moon.",
+ "see": "Over the ice, three crescents in a row, one as big as our moon.",
  "later": "The cracks are a record: long, short, short, long, the same pattern for seven thousand million years.",
  "stand": {
   "where": "an isle in the sea ice near the line of dusk",
@@ -81,5 +81,14 @@
   "planets as moons in the sky",
   "cracked ice record"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
  "broken": []
 }

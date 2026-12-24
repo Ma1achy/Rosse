@@ -105,5 +105,36 @@
   "knot writing",
   "city-less minds"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.225,
+    14.4
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -14,
+    46
+   ],
+   "p": [
+    0.45,
+    7.2
+   ]
+  }
+ },
  "broken": []
 }

@@ -80,5 +80,10 @@
  "lends": [
   "crossed galaxies sky"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

@@ -95,5 +95,21 @@
  "lends": [
   "cable-hung cloud town"
  ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  },
+  "people": {
+   "on": "cloud",
+   "T": [
+    -85,
+    -25
+   ],
+   "p": [
+    0.3,
+    4.8
+   ]
+  }
+ },
  "broken": []
 }

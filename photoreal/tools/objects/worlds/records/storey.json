@@ -10,7 +10,7 @@
   "purple",
   "umwelt"
  ],
- "idea": "Each storey of the forest takes one colour out of the light and leaves the rest, so going down you pass through red, orange, green and blue rooms.",
+ "idea": "Each storey of the forest takes one colour out of the light and leaves the rest, so going down you pass through rooms of fewer colours, to a floor lit by deep red alone.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -50,9 +50,9 @@
   "what": "water",
   "cover": 0.5
  },
- "ground": "Soft floor in deep blue light.",
+ "ground": "Soft floor in deep red light.",
  "weather": "Still, humid.",
- "sky": "From below: a ceiling of glowing blue.",
+ "sky": "From below: a ceiling of glowing red.",
  "life": {
   "chem": "water-carbon",
   "feeds": "light",
@@ -62,7 +62,7 @@
   "moves": "swing, walk, creep, by floor"
  },
  "people": null,
- "see": "Red leaves overhead, gold below them, and blue light on your hands.",
+ "see": "Yellow leaves overhead, purple ones below them, and red light on your hands.",
  "later": "The animals of each floor are blind to the colours above. To them there is no up.",
  "stand": {
   "where": "halfway down, on a green branch, looking both ways",
@@ -100,5 +100,25 @@
  "lends": [
   "colour storeys"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.175,
+    11.2
+   ]
+  }
+ },
  "broken": []
 }

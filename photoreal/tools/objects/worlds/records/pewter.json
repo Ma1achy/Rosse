@@ -89,5 +89,21 @@
   "shadowless light",
   "wet grey stone"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.263,
+    16.8
+   ]
+  }
+ },
  "broken": []
 }

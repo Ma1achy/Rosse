@@ -80,5 +80,10 @@
  "lends": [
   "galaxy from outside as the whole night"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

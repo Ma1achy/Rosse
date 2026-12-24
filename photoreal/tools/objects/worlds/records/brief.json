@@ -92,5 +92,21 @@
   "ten-day summer",
   "fur buds"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  }
+ },
  "broken": []
 }

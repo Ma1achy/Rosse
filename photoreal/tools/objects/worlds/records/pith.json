@@ -7,7 +7,7 @@
  "group": "strange",
  "honesty": "plausible",
  "sources": [],
- "idea": "This was once a giant; its star has blown all the air away and left the bare core, still hot, with three times our weight.",
+ "idea": "This was once a giant planet; its star has blown the whole sky off it and left the bare core, still hot.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -80,5 +80,14 @@
   "stripped core",
   "gas tail"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
  "broken": []
 }

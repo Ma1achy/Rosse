@@ -83,5 +83,25 @@
   "hydrogen sea",
   "cold fever"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.375,
+    24
+   ]
+  }
+ },
  "broken": []
 }

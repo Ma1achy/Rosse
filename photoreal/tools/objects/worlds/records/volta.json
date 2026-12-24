@@ -63,7 +63,7 @@
  },
  "people": null,
  "see": "A rust-red wood facing a green one across grey water, and a blue spark now and then.",
- "later": "The water birds, or what serves for them, stand on one leg here for a reason.",
+ "later": "The wading spark-fishers stand on one leg here for a reason.",
  "stand": {
   "where": "the marsh edge, rubber boots",
   "when": "after rain, first dark"
@@ -94,5 +94,25 @@
  "lends": [
   "battery woods"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
  "broken": []
 }

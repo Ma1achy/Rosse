@@ -100,5 +100,21 @@
   "heat-engine bodies",
   "vertical traffic"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    8
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    11.3,
+    720
+   ]
+  }
+ },
  "broken": []
 }

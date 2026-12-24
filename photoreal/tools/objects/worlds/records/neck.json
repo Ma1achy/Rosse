@@ -18,7 +18,7 @@
   "tilt": 0,
   "ecc": 0.01,
   "age": 4.5,
-  "inner": 0.06,
+  "inner": 0,
   "albedo": 0.15
  },
  "stars": [
@@ -36,7 +36,7 @@
   "p": 0,
   "mix": {}
  },
- "T": -228,
+ "T": -231,
  "swing": 4,
  "wind": 0,
  "liquid": {
@@ -73,5 +73,10 @@
   "twin-lobed body",
   "ceiling world"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

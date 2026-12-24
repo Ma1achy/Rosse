@@ -1,0 +1,121 @@
+{
+ "v": 1,
+ "id": "hem",
+ "name": "Hem",
+ "title": "A wall in the sea",
+ "seed": 898253,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Where a cold current runs beside a warm one a wall of fog stands on the sea, five thousand km long, and does not move.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 23,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.01,
+   "lum": 1.04,
+   "teff": 5790,
+   "far": 1.03
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 12,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.85
+ },
+ "ground": "Open ocean, green on one side of a line, dark blue on the other.",
+ "weather": "Warm and sunny here; over there, fog.",
+ "sky": "Half blue, half white.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.3,
+  "plans": "drift weed along the seam, line-following swimmers",
+  "web": "the two seas feed each other at the seam",
+  "moves": "swimmers patrol the line for life"
+ },
+ "people": null,
+ "see": "A white cliff with no rock in it, from one edge of the sea to the other.",
+ "later": "Everything that lives here lives within a stone's throw of the line. The rest is empty water.",
+ "stand": {
+  "where": "a boat, bow in the fog, stern in the sun",
+  "when": "mid morning, when the sun is on the wall"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 2, "n": 1 },
+  "ground": "teal",
+  "grow": [
+   { "kind": "mat", "size": 2, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 3, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "lidcloud",
+   "sun",
+   "fog"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "fog with one sharp standing edge"
+ ],
+ "lends": [
+  "standing fog wall",
+  "two-colour sea"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

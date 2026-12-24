@@ -68,5 +68,14 @@
  "lends": [
   "starspot lake"
  ],
+ "asks": {
+  "ground": {
+   "on": "none",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
  "broken": []
 }

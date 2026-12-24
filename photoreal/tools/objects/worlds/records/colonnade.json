@@ -81,5 +81,10 @@
   "six-sided steps",
   "comb falls"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

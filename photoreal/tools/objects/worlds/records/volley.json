@@ -102,6 +102,18 @@
   "gun pods",
   "seed streaks"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0005,
+    0.032
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "air-kept",

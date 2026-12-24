@@ -80,5 +80,10 @@
  "lends": [
   "sky of remnant threads"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

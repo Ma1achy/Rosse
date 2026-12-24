@@ -5,8 +5,10 @@
  "title": "The net in the ring",
  "seed": 302467,
  "group": "life",
- "honesty": "plausible",
- "sources": [],
+ "honesty": "speculative",
+ "sources": [
+  "habitats"
+ ],
  "idea": "Something has tied the boulders of a planet's ring together with threads, a million million of them, and now the ring is one net.",
  "body": {
   "kind": "ring",
@@ -95,6 +97,22 @@
  "lends": [
   "netted ring"
  ],
+ "asks": {
+  "ground": {
+   "on": "none",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "none",
+   "p": [
+    0,
+    5
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "chem",

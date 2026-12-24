@@ -1,0 +1,135 @@
+{
+ "v": 1,
+ "id": "flue",
+ "name": "Flue",
+ "title": "They let the mountain breathe",
+ "seed": 537048,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The plain is the lid of a volcano that could end the world, and for six thousand years they have let it breathe, through nine hundred chimneys.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 24,
+  "locked": false,
+  "tilt": 16,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.3,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.9844
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 10,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "A plain eighty km across, ringed with hills, stuck with nine hundred brick chimneys.",
+ "weather": "Snow that melts in circles.",
+ "sky": "Threads of white, all leaning one way.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "thick-soled people, steam gardens, warm-ground herds",
+  "web": "gardens, herds, people",
+  "moves": "walk the rounds"
+ },
+ "people": {
+  "who": "chimney keepers, three hundred thousand",
+  "state": "living",
+  "power": 4000000000,
+  "high": "brick, bronze doors, ears to the ground",
+  "build": "chimneys, ladders, singing posts",
+  "why": "the alternative",
+  "ruins": "it would not leave ruins"
+ },
+ "see": "Tall thin chimneys, hundreds, each with a small plume.",
+ "later": "Every night the plumes are counted and the number sung. There has been one wrong note.",
+ "stand": {
+  "where": "the ring hills at evening",
+  "when": "the count"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "brick",
+  "grow": [
+   { "kind": "plumejet", "size": 3, "n": 7 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "tower", "size": 7, "n": 11 },
+   { "kind": "huts", "size": 2, "n": 6 }
+  ],
+  "sky": [
+   "snowing",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "landforms-fire",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "chimney plain",
+  "volcano keeping"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -20,
+    40
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

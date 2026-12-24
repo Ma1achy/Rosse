@@ -79,5 +79,10 @@
   "dust whirls",
   "ground scrawl"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

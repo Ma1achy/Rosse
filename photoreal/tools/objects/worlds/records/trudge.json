@@ -5,7 +5,7 @@
  "title": "A wood that keeps up with the dawn",
  "seed": 237063,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "A day lasts most of a year, so forest, beasts and streams of insects all walk, for ever, to stay in the same early morning.",
  "body": {
@@ -60,7 +60,7 @@
  },
  "people": null,
  "see": "Trees walking, in no hurry, into the light.",
- "later": "They have been round forty million times, and each time the path has been a little deeper.",
+ "later": "There is a front rank of the young and a back rank of the old, and between them a tree is born, bears and falls without ever having stood still.",
  "stand": {
   "where": "ahead of them, facing back",
   "when": "the hour they reach you"
@@ -97,5 +97,30 @@
   "walking wood",
   "dawn strip"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "a whole wood that walks"
+  }
+ ]
 }

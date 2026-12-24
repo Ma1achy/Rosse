@@ -1,0 +1,93 @@
+{
+ "v": 1,
+ "id": "pleat",
+ "name": "Pleat",
+ "title": "Folded salt",
+ "seed": 560913,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A skin of salt grows on the shallow sea, and the wind pushes it ashore in folds, like cloth against a wall.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.85,
+  "radius": 0.9509,
+  "day": 31,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.7687
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.88,
+   "CO2": 0.12
+  }
+ },
+ "T": 33,
+ "swing": 11,
+ "wind": 9,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.45
+ },
+ "ground": "White sheets of salt, folded, some folds taller than a house.",
+ "weather": "Dry wind off one shore.",
+ "sky": "Pale, bright beneath.",
+ "life": null,
+ "people": null,
+ "see": "White drapery, kilometres of it, with blue in the hollows.",
+ "later": "It creaks and gains a fold most nights. The oldest have fallen over and been folded again.",
+ "stand": {
+  "where": "inside a fold, where the light comes through",
+  "when": "morning sun behind the sheet"
+ },
+ "look": {
+  "land": { "kind": "ridges", "size": 7, "n": 1 },
+  "ground": "salt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear",
+   "pools"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "thin sheets that buckle and fold under push"
+ ],
+ "lends": [
+  "folded salt sheets"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

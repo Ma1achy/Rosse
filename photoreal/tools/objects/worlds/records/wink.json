@@ -69,7 +69,7 @@
   "why": "someone did it for them once",
   "ruins": "triangles, turning, for ever"
  },
- "see": "A sun with a triangle on it.",
+ "see": "Straight edges on the sun: a triangle, sliding across.",
  "later": "It is not a greeting. It is a warning, and gives the place to stay away from; but it does look friendly.",
  "stand": {
   "where": "a hill, with dark glass",
@@ -110,5 +110,28 @@
  "lends": [
   "star signal shapes"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -17,
+    43
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

@@ -95,5 +95,25 @@
   "galaxy-core daylight",
   "waiting seeds"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.3,
+    19.2
+   ]
+  }
+ },
  "broken": []
 }

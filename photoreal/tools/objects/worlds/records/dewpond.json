@@ -92,6 +92,18 @@
  "lends": [
   "floating ponds"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.563,
+    36
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "invented",

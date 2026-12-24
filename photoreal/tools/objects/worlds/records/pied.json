@@ -77,5 +77,10 @@
   "melt-drawn snow",
   "two-tone lava"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

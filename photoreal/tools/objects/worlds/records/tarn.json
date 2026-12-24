@@ -58,7 +58,7 @@
  "life": null,
  "people": null,
  "see": "Round lakes to the horizon: milk, slate, green, wine, black.",
- "later": "The colour is what the falling body was made of: copper for green, iron for wine, ice for clear.",
+ "later": "The blows opened different rock: copper stains one green, clay makes one milk, old bog makes one black.",
  "stand": {
   "where": "where three rims meet, a different lake on each side",
   "when": "noon, straight light into the water"
@@ -85,5 +85,10 @@
   "coloured round lakes",
   "rim paths"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

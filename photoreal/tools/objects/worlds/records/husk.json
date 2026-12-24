@@ -91,5 +91,17 @@
   "shell beaches",
   "violet dead sea"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.113,
+    7.2
+   ]
+  }
+ },
  "broken": []
 }

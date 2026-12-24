@@ -96,7 +96,7 @@
  },
  "people": null,
  "see": "A line of small bright shapes, from thin crescent to full, like a lesson.",
- "later": "They are one moon, broken; the pieces fit.",
+ "later": "Children count them on fingers. The reeds have seven joints and ripen one for each moon that is full.",
  "stand": {
   "where": "open water, where there are fourteen",
   "when": "two hours after sunset"
@@ -130,5 +130,25 @@
   "moon string",
   "phase lesson"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.113,
+    7.2
+   ]
+  }
+ },
  "broken": []
 }

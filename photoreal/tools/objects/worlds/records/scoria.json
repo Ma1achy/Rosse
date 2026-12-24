@@ -90,5 +90,25 @@
   "cool rafts on melt",
   "dark-on-bright life"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    300,
+    9999
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0025,
+    0.16
+   ]
+  }
+ },
  "broken": []
 }

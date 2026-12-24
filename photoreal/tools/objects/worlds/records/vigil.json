@@ -80,6 +80,18 @@
   "halving sleep",
   "film life"
  ],
+ "asks": {
+  "ground": {
+   "on": "none"
+  },
+  "life": {
+   "on": "none",
+   "p": [
+    0,
+    5
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "invented",

@@ -103,5 +103,28 @@
   "wild ship garden",
   "floor window"
  ],
+ "asks": {
+  "ground": {
+   "on": "built",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.1,
+    6.4
+   ]
+  },
+  "people": {
+   "on": "built"
+  }
+ },
  "broken": []
 }

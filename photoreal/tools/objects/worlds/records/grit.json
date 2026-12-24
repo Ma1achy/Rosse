@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "id": "grit",
+ "name": "Grit",
+ "title": "Made of where it stands",
+ "seed": 474883,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Soft creatures that build a new body each morning out of whatever lies there: red on the sand, white on the shells, and by night only a heap.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 25,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.99,
+   "lum": 0.961,
+   "teff": 5730,
+   "far": 0.912
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 24,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Red sand, white shell banks and black gravel, side by side.",
+ "weather": "Dry wind.",
+ "sky": "Clear.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.5,
+  "plans": "palm-sized slimes with a gift for arches, crust plants",
+  "web": "crusts, grit walkers, a burrower that takes the pilot and leaves the coat",
+  "moves": "each ground gives another gait: sand shuffles, shell clatters"
+ },
+ "people": null,
+ "see": "Something made of gravel getting up.",
+ "later": "Heaps lie all over the plain, some with the shape of a stride still in them. That is every morning since there were mornings.",
+ "stand": {
+  "where": "where the red ground meets the white",
+  "when": "sunrise"
+ },
+ "look": {
+  "land": { "kind": "dunes", "size": 2, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [
+   { "kind": "strider", "size": 5, "n": 4 }
+  ],
+  "build": [
+   { "kind": "cairn", "size": 2, "n": 14 }
+  ],
+  "sky": [
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "bodies skinned with grains of the ground they were made on"
+ ],
+ "lends": [
+  "ground-made bodies",
+  "left heaps"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

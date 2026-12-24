@@ -54,7 +54,7 @@
  "life": null,
  "people": null,
  "see": "A clear, thin, restless sea whose foam hisses.",
- "later": "Water here is a stone: white ice pebbles lie on the sea bed and never float up... they do, but slowly.",
+ "later": "Water here is a stone: white ice pebbles roll on the sea bed and wash up as shingle.",
  "stand": {
   "where": "the splash line",
   "when": "on a warm afternoon, when the whole shallows boil"
@@ -82,5 +82,14 @@
   "carbonic sea",
   "fizzing surf"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
  "broken": []
 }

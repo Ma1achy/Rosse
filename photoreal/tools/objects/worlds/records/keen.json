@@ -2,34 +2,32 @@
  "v": 1,
  "id": "keen",
  "name": "Keen",
- "title": "Shadows like knives",
+ "title": "Shadows with edges",
  "seed": 18561,
  "group": "strange",
  "honesty": "plausible",
- "sources": [
-  "whitedwarf"
- ],
- "idea": "The sun is a dead star no bigger than Earth, so close that a year is a day, and every shadow has a perfect edge.",
+ "sources": [],
+ "idea": "Its sun is a fierce blue star forty times as far off as ours, no more than a point, so every shadow has a perfect edge.",
  "body": {
   "kind": "planet",
   "made": "rock",
   "mass": 1,
   "radius": 1,
-  "day": 11.8,
-  "locked": true,
-  "tilt": 0,
+  "day": 26,
+  "locked": false,
+  "tilt": 10,
   "ecc": 0.01,
-  "age": 3.5,
+  "age": 0.03,
   "inner": 0.06,
   "albedo": 0.3
  },
  "stars": [
   {
-   "kind": "white dwarf",
-   "mass": 0.6,
-   "lum": 0.0001,
-   "teff": 4600,
-   "far": 0.01026
+   "kind": "blue star",
+   "mass": 8,
+   "lum": 2030,
+   "teff": 21000,
+   "far": 46.23
   }
  ],
  "moons": [],
@@ -42,22 +40,22 @@
   }
  },
  "T": 14,
- "swing": 2,
+ "swing": 6,
  "wind": 6,
  "liquid": {
   "what": "water",
-  "cover": 0.5
+  "cover": 0.3
  },
- "ground": "White limestone cut by wind into blades.",
- "weather": "A wind that has blown from the same quarter since the start.",
- "sky": "Deep blue, with a sun that is only just more than a point.",
+ "ground": "White limestone cut by wind into blades; a wandering planet, caught by a star far younger than itself.",
+ "weather": "Dry, steady.",
+ "sky": "Deep violet-blue, with a sun thirteen times narrower than ours and too bright to find the shape of.",
  "life": null,
  "people": null,
- "see": "Black shadows so sharp that they look cut out of the ground.",
- "later": "Move your hand a km from a wall: the shadow is still a hand.",
+ "see": "Black shadows that look cut out of the ground with a knife.",
+ "later": "Fifty metres from your hand its shadow still has fingers.",
  "stand": {
   "where": "among the blades, sun side",
-  "when": "any time; the sun hangs still"
+  "when": "low sun; nothing goes soft"
  },
  "look": {
   "land": { "kind": "spires", "size": 5, "n": 1 },
@@ -81,7 +79,12 @@
  "needs": [],
  "lends": [
   "razor shadows",
-  "tiny near sun"
+  "point sun"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

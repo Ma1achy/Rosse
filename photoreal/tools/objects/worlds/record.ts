@@ -25,8 +25,10 @@ export interface World {
   /** What the eye finds first; what one learns only later. */ see: string; later: string; stand: { where: string; when: string };
   /** For the sketch, and as a first word to the makers: parts by name, each with a size 1..9 and a number. */ look: { land: Part; ground: string; grow: Part[]; beasts: Part[]; build: Part[]; sky: string[] };
   /** Shared makers it uses; what does not exist yet; what others may borrow, by block name. */ uses: string[]; needs: string[]; lends: string[];
+  /** [+] What a part needs around it when it is lent: footing (ground, cloud, none), warmth C, air bar. Filled in by asks.ts from the world the part was made for; may be narrowed or widened by hand. */ asks: Partial<Record<'life' | 'people' | 'ground', Ask>>;
   /** Rules it breaks openly: the invented part. */ broken: { rule: string; why: string }[];
 }
+export interface Ask { on: 'ground' | 'cloud' | 'none' | 'built'; T?: [number, number]; p?: [number, number] }
 export interface Part { kind: string; size: number; n: number }
 export const DIR = new URL('./records/', import.meta.url);
 export const read = (id: string): World => JSON.parse(readFileSync(new URL(id + '.json', DIR), 'utf8')) as World;

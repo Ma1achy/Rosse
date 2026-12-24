@@ -95,5 +95,17 @@
   "the travelling wet edge",
   "husk plants"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.325,
+    20.8
+   ]
+  }
+ },
  "broken": []
 }

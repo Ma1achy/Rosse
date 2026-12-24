@@ -109,5 +109,36 @@
   "loop river",
   "small wheel village"
  ],
+ "asks": {
+  "ground": {
+   "on": "built",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.113,
+    7.2
+   ]
+  },
+  "people": {
+   "on": "built",
+   "T": [
+    -11,
+    49
+   ],
+   "p": [
+    0.225,
+    3.6
+   ]
+  }
+ },
  "broken": []
 }

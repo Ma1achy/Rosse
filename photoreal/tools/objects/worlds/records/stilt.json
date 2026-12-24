@@ -1,0 +1,144 @@
+{
+ "v": 1,
+ "id": "stilt",
+ "name": "Stilt",
+ "title": "Nobody has ever stood on the ground",
+ "seed": 770475,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The dead are in the ground, so no one may tread on it: a whole civilisation, with cities and herds, lives a metre up on planks and stilts.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 25,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.863
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 20,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Turf without a footprint, and over it, knee-high, a country of planks.",
+ "weather": "Showers and sun.",
+ "sky": "Fair.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "narrow-footed people, trough-grown crops, small-hoofed beasts on ramps",
+  "web": "troughs, beasts, people; below, the best meadow anywhere",
+  "moves": "walk on boards, with a stilt in each hand"
+ },
+ "people": {
+  "who": "plank people, five million",
+  "state": "living",
+  "power": 3000000000,
+  "high": "wood, pegs, resin, bronze",
+  "build": "board roads, stilt halls, hanging fields",
+  "why": "respect",
+  "ruins": "rows of post holes in deep turf"
+ },
+ "see": "Towns, roads and cattle on legs, over perfect untouched grass.",
+ "later": "A child has dropped a ball. There are four officials, a pole with a net, and a short prayer.",
+ "stand": {
+  "where": "the plank road, minding the edge",
+  "when": "after rain, the grass shining underneath"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 30 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 5 },
+   { "kind": "herd", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "bridge", "size": 2, "n": 1 },
+   { "kind": "house", "size": 4, "n": 9 }
+  ],
+  "sky": [
+   "clouds",
+   "clear"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "ways and plots laid above the land and not on it"
+ ],
+ "lends": [
+  "raised country"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -10,
+    50
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

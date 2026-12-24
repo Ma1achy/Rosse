@@ -82,5 +82,10 @@
   "umbrella plumes",
   "sulphur frost"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

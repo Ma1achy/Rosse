@@ -9,7 +9,7 @@
  "sources": [
   "peroxide"
  ],
- "idea": "Their blood is peroxide, which never freezes and makes its own oxygen and steam, so everything here jumps, spits and, in the end, goes off.",
+ "idea": "Their blood is part peroxide, which hardly ever freezes and makes its own oxygen and steam, so everything here jumps, spits and, in the end, goes off.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -93,5 +93,17 @@
   "steam-jump bodies",
   "burst graves"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0112,
+    0.72
+   ]
+  }
+ },
  "broken": []
 }

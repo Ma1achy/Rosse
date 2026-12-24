@@ -5,7 +5,7 @@
  "title": "The forest goes to sea",
  "seed": 154685,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "Every tree is the child of a shoal and every fish the child of a tree: once in ninety years the forest walks into the sea and the shoals walk out.",
  "body": {
@@ -101,5 +101,30 @@
   "alternating forest and shoal",
   "wading trees"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "a tree and a fish as two halves of one life"
+  }
+ ]
 }

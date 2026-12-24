@@ -5,7 +5,7 @@
  "title": "The people are the road",
  "seed": 231626,
  "group": "people",
- "honesty": "plausible",
+ "honesty": "speculative",
  "sources": [
   "liquidbrains"
  ],
@@ -108,5 +108,36 @@
   "vein roads",
   "living plan"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -7,
+    53
+   ],
+   "p": [
+    0.375,
+    6
+   ]
+  }
+ },
  "broken": []
 }

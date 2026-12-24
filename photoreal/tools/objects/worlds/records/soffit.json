@@ -92,6 +92,15 @@
   "hanging landscape",
   "upward snow"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "warmth",

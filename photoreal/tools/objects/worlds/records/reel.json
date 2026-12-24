@@ -92,6 +92,22 @@
   "wire-loop bodies",
   "current eaters"
  ],
+ "asks": {
+  "ground": {
+   "on": "cloud",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "cloud",
+   "p": [
+    0.1,
+    6.4
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "chem",

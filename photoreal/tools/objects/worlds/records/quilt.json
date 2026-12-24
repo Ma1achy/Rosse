@@ -5,7 +5,7 @@
  "title": "Forty climates, side by side",
  "seed": 283976,
  "group": "people",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "A keeper unknown has divided the land into squares and holds in each the climate of another world, with its plants and beasts.",
  "body": {
@@ -110,5 +110,37 @@
   "climate borders",
   "kept squares"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    22
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -13,
+    47
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "walls of still air, and the keepers"
+  }
+ ]
 }

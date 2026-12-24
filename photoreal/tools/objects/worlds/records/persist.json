@@ -85,6 +85,18 @@
   "ring life",
   "compass turning"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0,
+    0.01
+   ]
+  }
+ },
  "broken": [
   {
    "rule": "invented",

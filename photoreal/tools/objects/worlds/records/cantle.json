@@ -106,5 +106,28 @@
   "sound hoods",
   "dusk parliament"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -11,
+    49
+   ],
+   "p": [
+    0.4,
+    6.4
+   ]
+  }
+ },
  "broken": []
 }

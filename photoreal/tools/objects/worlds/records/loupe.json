@@ -59,7 +59,7 @@
  "life": null,
  "people": null,
  "see": "A star that opens, like an eye, into a circle of light, and closes.",
- "later": "The empty middle of the circle is the thing.",
+ "later": "It takes a field glass to see the ring; by eye the star only brightens. The empty middle of the ring is the thing itself.",
  "stand": {
   "where": "the plain, with the right night marked a lifetime ahead",
   "when": "the nine minutes of the ring"
@@ -89,5 +89,10 @@
   "black hole companion",
   "star rings"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

@@ -74,7 +74,7 @@
   "ruins": "glass towers last; the moon will show it longest"
  },
  "see": "A half moon with square edges.",
- "later": "Old songs rhyme moon with whole. Nobody notices.",
+ "later": "Old songs rhyme moon with whole, and children ask why.",
  "stand": {
   "where": "the harbour wall",
   "when": "moonrise, with the cut side lit"
@@ -83,18 +83,18 @@
   "land": { "kind": "plain", "size": 2, "n": 1 },
   "ground": "city",
   "grow": [],
-  "beasts": [
+  "beasts": [],
+  "build": [
    { "kind": "tower", "size": 6, "n": 7 },
    { "kind": "stack", "size": 5, "n": 9 },
    { "kind": "boat", "size": 3, "n": 3 }
   ],
-  "build": [
-   { "kind": "moon", "size": 5, "n": 1 },
-   { "kind": "lowsun", "size": 5, "n": 1 },
-   { "kind": "mirror", "size": 5, "n": 1 },
-   { "kind": "bitten", "size": 5, "n": 1 }
-  ],
-  "sky": []
+  "sky": [
+   "moon",
+   "lowsun",
+   "mirror",
+   "bitten"
+  ]
  },
  "uses": [
   "buildings",
@@ -113,5 +113,28 @@
  "lends": [
   "quarried moon"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -15,
+    45
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
  "broken": []
 }

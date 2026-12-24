@@ -114,5 +114,32 @@
   "hanging towns under ice",
   "first light"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    6.25,
+    400
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -30,
+    30
+   ],
+   "p": [
+    12.5,
+    200
+   ]
+  }
+ },
  "broken": []
 }

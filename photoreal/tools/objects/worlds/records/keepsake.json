@@ -5,7 +5,7 @@
  "title": "Whoever eats remembers",
  "seed": 75443,
  "group": "life",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "Memory is stored in flesh and passes to whoever eats it, so the oldest thing known on this planet is known by whatever hunted last.",
  "body": {
@@ -96,5 +96,22 @@
  "lends": [
   "memory by eating"
  ],
- "broken": []
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "memory that survives being eaten"
+  }
+ ]
 }

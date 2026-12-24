@@ -59,7 +59,7 @@
   "moves": "beasts walk behind the line and eat what it cooks"
  },
  "people": null,
- "see": "A thin line of flame crossing a valley, calmly, like something going home.",
+ "see": "Across the valley a thin line of flame is walking, calmly, like something going home.",
  "later": "There are three kinds: the fast blue, the tall red, the one that goes underground. Their forests do not mix.",
  "stand": {
   "where": "burnt ground, behind the line, which is the safe side",
@@ -97,5 +97,17 @@
   "fire lineages",
   "ash gardens"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
  "broken": []
 }

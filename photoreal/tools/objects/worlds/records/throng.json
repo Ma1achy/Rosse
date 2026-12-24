@@ -9,7 +9,7 @@
  "sources": [
   "globular"
  ],
- "idea": "It lies in the crowded heart of a star cluster, where the nearest hundred suns are closer than our nearest one.",
+ "idea": "It lies in the crowded heart of a star cluster, where the nearest hundred suns are closer than our nearest one, and night is as light as a full moon.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -53,7 +53,7 @@
  "sky": "A hundred thousand stars brighter than any of ours; the night is a soft grey day.",
  "life": null,
  "people": null,
- "see": "Stars so thick that black shows only in patches.",
+ "see": "Stars so many and so bright that no pattern can be picked out.",
  "later": "Red ones, blue ones: everything there is the same age. It is one litter.",
  "stand": {
   "where": "any hill; no lamp needed",
@@ -83,5 +83,10 @@
  "lends": [
   "crowded sky"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

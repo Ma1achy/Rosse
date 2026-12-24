@@ -91,6 +91,14 @@
   "glass stacks",
   "airless keeping"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "people": {
+   "on": "ground"
+  }
+ },
  "broken": [
   {
    "rule": "invented",

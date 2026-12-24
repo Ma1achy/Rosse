@@ -85,5 +85,14 @@
  "lends": [
   "pressure-ice floor"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    46
+   ]
+  }
+ },
  "broken": []
 }

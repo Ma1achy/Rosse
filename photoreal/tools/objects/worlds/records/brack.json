@@ -80,5 +80,14 @@
   "shore rings",
   "shrinking sea"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
  "broken": []
 }

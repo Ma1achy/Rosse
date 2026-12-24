@@ -108,5 +108,28 @@
   "two-people towers",
   "middle floor"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.25,
+    16
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -10,
+    50
+   ],
+   "p": [
+    0.5,
+    8
+   ]
+  }
+ },
  "broken": []
 }

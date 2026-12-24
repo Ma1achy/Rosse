@@ -81,5 +81,10 @@
   "heavy flat land",
   "slot streams"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

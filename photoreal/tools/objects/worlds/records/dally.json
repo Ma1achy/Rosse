@@ -51,7 +51,7 @@
  "life": null,
  "people": null,
  "see": "Half a sun on the horizon, going the wrong way.",
- "later": "There are two places on the planet where it stands straight overhead when it stops; the rock there has flowed.",
+ "later": "There are two places on the planet where it stands straight overhead when it stops; the rock there is baked pale, in a perfect oval.",
  "stand": {
   "where": "the rim of the hot pole, where sunrise takes nine days",
   "when": "the second sunrise"
@@ -78,5 +78,10 @@
   "double sunrise",
   "wrinkle cliffs"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

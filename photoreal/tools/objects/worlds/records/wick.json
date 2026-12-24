@@ -95,5 +95,21 @@
   "pulsar hoop",
   "beat town"
  ],
+ "asks": {
+  "ground": {
+   "on": "built"
+  },
+  "people": {
+   "on": "built",
+   "T": [
+    -13,
+    47
+   ],
+   "p": [
+    0.125,
+    2
+   ]
+  }
+ },
  "broken": []
 }

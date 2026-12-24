@@ -81,5 +81,10 @@
   "slow comet pair",
   "sun as star"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
  "broken": []
 }

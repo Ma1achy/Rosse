@@ -77,5 +77,14 @@
   "ice mountains afloat",
   "cell plains"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
  "broken": []
 }

@@ -109,5 +109,32 @@
   "ice-front city",
   "drifting old towns"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.138,
+    8.8
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -49,
+    11
+   ],
+   "p": [
+    0.275,
+    4.4
+   ]
+  }
+ },
  "broken": []
 }

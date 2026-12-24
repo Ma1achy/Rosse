@@ -94,5 +94,17 @@
   "worn trench",
   "endless herd"
  ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.138,
+    8.8
+   ]
+  }
+ },
  "broken": []
 }
