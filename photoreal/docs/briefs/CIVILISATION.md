@@ -47,3 +47,15 @@ A settlement is a process on the land, like a river or a forest. No city templat
 
 **If your job is settlements:** you own the people record, the history on the land, ways, plots, fields and harbours.
 **If your job is buildings:** you own the building from its plot up, in any style and state, and ruins.
+
+## Every built thing at every date (added 24 December 2026)
+
+The owner: 'there could be like non dilapidated versions of the ancient ruins and then dilapidated versions of futuristic stuff, like part of the time system?' Yes, and it is one rule, not two sets of models:
+
+- **A ruin is a building at a date.** Each thing has a record of its life: founded, built in stages, used, changed, repaired, damaged, left, and what has worked on it since. Its state is a function of that record and of the universe's clock, worked out directly for any date, never stepped. Turn the clock back and the broken temple is whole, painted, roofed and full of people; further back it is a building site, and before that a field. Turn it on and today's tower, tomorrow's ring city and an alien engine stand empty and come down.
+- **The old when it was new.** Research how such things truly looked: bright paint, plaster, gilding, wood, cloth, gardens, smoke, crowds; not clean grey stone.
+- **The future when it is old.** Things fail by what they are made of, how they are loaded and where they stand: glass, seals and cables first; steel by rust where there is water and air; in vacuum no rust, but sunlight, great swings of heat, dust hits, cold welding, lost spin, orbits that sink; in thick acid air within years; under the sea grown over; in ice crushed and carried. Say what outlasts all else. A turning city whose spin still holds after its air has gone; a swarm drifting into gaps; a grown building gone to seed; a machine that still mends itself, badly.
+- **The place lives on as well.** Soil, plants, animals, sand, ice and later peoples move in, take stones, build on top, tell stories about it.
+- **Causes, not a dial of dirt.** Why it was left (war, plague, drought, moved star, simply better elsewhere) shapes what is found: orderly and empty, or as if they had just gone out.
+- **For the visitor:** the same view held while the clock runs, a slider from first stone to last trace; the field guide keeps a page for each age one has photographed.
+- Proof for every maker: one old thing and one far future thing on a strip of eight dates each, from the first day to the last trace, same view, same light.

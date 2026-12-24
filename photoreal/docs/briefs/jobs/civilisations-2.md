@@ -11,3 +11,4 @@ Begin with your own document's list of weak points and the last round of picture
 - space-builders: outside views too dark and small in the frame; the swarm as grey sheets; the station too like the real one of today.
 Then breadth: at least ten new things or places in your field that nobody has asked for yet. Then depth: three places finished until a stranger believes them, with people or others at their daily work, by day and by night.
 At least eight more judged rounds with fresh judges. OLD left, NEW right on one sheet of comparisons. Extend the documents, records and tests. Report under 400 words, weak results stated plainly.
+Also new since your first run: the last section of CIVILISATION.md, 'Every built thing at every date' (an ancient ruin when it was new, a far future thing when it is old, all by the clock). Make its two strips of eight dates.
