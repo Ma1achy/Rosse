@@ -48,13 +48,15 @@ impl World {
     pub fn slim(&self) -> f32 { (self.g / 9.81).clamp(0.05, 3.0).powf(-1.0 / 3.0) }
 }
 /// The worlds of the pictures. Both switches are off here too: a scene, or the user, turns them on.
-pub const WORLDS: &[&str] = &["earth", "anadyne", "murex", "lidded", "natron", "gaze", "dry", "steam"];
+pub const WORLDS: &[&str] = &["earth", "anadyne", "4546B", "murex", "lidded", "natron", "gaze", "dry", "steam"];
 pub fn world(name: &str) -> World {
     let e = World { name: name.into(), seed: 21, radius: 6.371e6, g: 9.81, stars: vec![Star { flux: 1361.0, teff: 5772.0 }], day: 86400.0, locked: false, p0: 101325.0, warmth: 290.0, solvent: Solvent::Water, deep: 3700.0, salt: 35.0, ph: 8.1, ice: 0.0, heat: 0.087, sealed: false, moons: vec![Moon { radius: 1.737e6, mass: 7.35e22, far: 3.844e8, at: 0.7, albedo: 0.12 }], oxygen: true, bloom: 0.2, imagined_life: false, imagined_land: false };
     match name {
         "earth" => e,
         // all sea, an orange star, two moons near enough to matter
         "anadyne" => World { seed: 4417, radius: 6.9e6, g: 9.0, stars: vec![Star { flux: 1240.0, teff: 4900.0 }], day: 1.35 * 86400.0, p0: 1.4e5, warmth: 294.0, deep: 5200.0, salt: 28.0, moons: vec![Moon { radius: 2.9e6, mass: 1.5e23, far: 1.6e8, at: 0.45, albedo: 0.20 }, Moon { radius: 7.4e5, mass: 5.0e21, far: 7.9e7, at: 1.02, albedo: 0.32 }], bloom: 0.10, ..e },
+        // all sea under a yellow-orange star, two large moons on rails; its system is in `porter/system.rs`
+        "4546B" => World { seed: 4546, radius: 6.9e6, g: 9.3, stars: vec![Star { flux: 1230.0, teff: 5100.0 }], day: 30.0 * 3600.0, p0: 1.6e5, warmth: 295.0, deep: 5600.0, salt: 30.0, moons: vec![Moon { radius: 1.9e6, mass: 1.1e23, far: 2.1e8, at: 0.9, albedo: 0.17 }, Moon { radius: 1.0e6, mass: 1.0e22, far: 9.5e7, at: 2.6, albedo: 0.34 }], bloom: 0.08, ..e },
         // no free oxygen: light is taken by purple bacteria, sulphide reaches the sunlit water
         "murex" => World { seed: 903, radius: 6.1e6, g: 9.4, stars: vec![Star { flux: 1180.0, teff: 5300.0 }], warmth: 303.0, deep: 2600.0, salt: 41.0, ph: 7.4, oxygen: false, bloom: 2.0, ..e },
         // a moon-like world under a shell of ice, lit through a thin place

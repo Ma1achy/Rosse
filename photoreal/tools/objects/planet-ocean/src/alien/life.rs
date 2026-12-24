@@ -33,6 +33,8 @@ impl Life {
     }
     /// The tree over copies and the store of living light alone, for a tracer that finds its own shade (`isle`).
     pub fn stand(&mut self, water: &Water) { let b: Vec<_> = self.inst.iter().map(|i| self.boxed(i)).collect(); self.tree = Tree::new(&b, 1); if !self.embers.is_empty() { self.glow = Some(Glow::new(&self.embers, water)); } }
+    /// Takes in all of another scene of life; `stand` or `ready` must follow.
+    pub fn join(&mut self, o: Life) { let (m, h) = (self.meshes.len() as u32, self.hides.len() as u16); self.hides.extend(o.hides); for a in o.meshes { let mut a = Arc::try_unwrap(a).unwrap_or_else(|a| (*a).clone()); for x in a.h.iter_mut() { *x += h; } self.meshes.push(Arc::new(a)); } self.inst.extend(o.inst.into_iter().map(|mut i| { i.mesh += m; i })); self.embers.extend(o.embers); }
     pub fn bounds(&self) -> Option<(V3, V3)> { self.tree.n.first().map(|n| (n.lo, n.hi)) }
     /// Boxes and triangles looked at by one line of sight.
     pub fn tally(&self, o: V3, d: V3, far: f32) -> (usize, usize) { let far = self.first(o, d, far).map_or(far, |h| h.t); let (mut b, mut t) = (0, 0); let top = self.tree.tally(o, d, far, &mut |k| { let i = &self.inst[k as usize]; b += self.meshes[i.mesh as usize].tree.tally(i.m.home(o), i.m.back(d), far / i.m.s, &mut |_| t += 1); }); (top + b, t) }
