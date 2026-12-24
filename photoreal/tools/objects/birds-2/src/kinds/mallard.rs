@@ -15,12 +15,12 @@ impl Species for Mallard {
         head: vec![[-0.12, 0.020, 0.0, 0.42, 0.265, 0.315, -0.05], [0.20, -0.065, 0.0, 0.30, 0.175, 0.200, -0.25], [-0.06, -0.110, 0.095, 0.30, 0.185, 0.210, 0.0]],
         melt: [0.018, 0.011, 0.0055], neck: vec![0.046, 0.037, 0.028, 0.0245, 0.0235], root: V(0.80, 0.0, 0.045), occiput: V(-0.26, 0.0, -0.10),
         eye: [0.40, 0.082, 0.22, 0.10, 0.93, 0.56, 0.86, 0.09],
-        bill: face::Bill { len: 0.74, base: (0.42, -0.110), ridge: vec![0.185, 0.120, 0.072, 0.052, 0.044, 0.010], edge: vec![-0.055, -0.052, -0.050, -0.044, -0.030, -0.022], keel: vec![-0.125, -0.108, -0.092, -0.076, -0.056, -0.036], wide: vec![0.128, 0.136, 0.140, 0.158, 0.162, 0.060], section: 2.5, nostril: (0.22, 0.62, 0.060, 0.20), gap: 0.007 },
+        bill: face::Bill { len: 0.74, base: (0.42, -0.110), ridge: vec![0.190, 0.140, 0.098, 0.074, 0.060, 0.016], edge: vec![-0.055, -0.052, -0.050, -0.044, -0.030, -0.022], keel: vec![-0.150, -0.135, -0.118, -0.100, -0.072, -0.040], wide: vec![0.135, 0.145, 0.150, 0.172, 0.180, 0.085], section: 2.9, nostril: (0.22, 0.62, 0.060, 0.20), gap: 0.007 },
         wing: Plan { humerus: 0.092, ulna: 0.078, hand: 0.082, primaries: row(&[0.186, 0.198, 0.192, 0.178, 0.160, 0.144], 10), secondaries: row(&[0.138, 0.134, 0.130, 0.128], 12), tertials: vec![0.150, 0.158, 0.138, 0.110], slim: 0.110, lead: 0.26, cover: 0.42, rows: 5, barb: 0.00038, arm: 0.017, fringe: 0.0, blunt: 0.55 },
         tail: Tail { quills: row(&[0.086, 0.086, 0.082, 0.076, 0.066], 10), slim: 0.130, barb: 0.00038, blunt: 0.15, zip: 0.96 },
         foot: leg::Foot { r: 0.0036, toes: [0.044, 0.054, 0.050, 0.010], spread: [-0.42, 0.0, 0.40, 2.9], claw: 0.0075, curve: 0.8, web: 0.92, plates: 16.0, toe_r: 0.0031, joined: 0.0 },
         thigh: (V(0.40, 0.11, -0.05), V(0.52, 0.17, -0.15), [0.026, 0.018, 0.0062]),
-        press: 0.0030, gap: 0.00022, tailbase: V(0.0, 0.0, 0.045), disc: 0.0 };
+        press: 0.0030, gap: 0.00022, tailbase: V(0.0, 0.0, 0.045), disc: 0.0, boot: 0.0 };
         for w in [&mut r.wing.primaries, &mut r.wing.secondaries, &mut r.wing.tertials, &mut r.tail.quills] { for x in w.iter_mut() { *x *= k; } } r }
     fn posture(&self, how: &str) -> Posture { // afloat: the water's face is z = 0
         let wing = shut(V(0.80, 0.13, 0.110), V(0.44, 0.190, 0.130), V(0.76, 0.220, 0.050), V(0.48, 0.210, 0.045));
@@ -31,7 +31,7 @@ impl Species for Mallard {
         if how == "stand" { q.at = V(-0.140, 0.0, 0.125); q.pitch = 0.20; q.legs = [(V(-0.022, 0.050, 0.052), V(0.0, 0.050, 0.004)), (V(-0.022, -0.050, 0.052), V(0.0, -0.050, 0.004))]; q.ahead = V(1.0, 0.0, 0.0); q.head = V(1.02, 0.0, 0.42); }
         q }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
-        let c = Rule { len: 0.040, space: 0.0062, coat: 0.0098, head: (0.0100, 0.00140, 0.0024), neck: (0.0150, 0.00195, 0.0044), barb: 0.00036, slim: 0.34, zip: 0.60, loose: 0.42, mess: 0.24, flank: 1.0, scap: 0.58, shaft: 0.00010 };
+        let c = Rule { len: 0.040, space: 0.0062, coat: 0.0080, head: (0.0100, 0.00140, 0.0024), neck: (0.0150, 0.00195, 0.0044), barb: 0.00036, slim: 0.34, zip: 0.70, loose: 0.52, mess: 0.24, flank: 1.0, scap: 0.58, shaft: 0.00010 };
         let mut t = rule(&c, s)?;
         if matches!(t.id, FLANK) { t.len *= 1.10; t.make.blunt = 0.75; } if t.id == SCAPULAR { t.len *= 1.75; t.make.blunt = 0.2; t.slim *= 0.80; } if matches!(t.id, CROWN | FACE | NAPE | THROAT | LORE | FORENECK) { t.make.zip = 0.25; t.make.loose = 0.62; t.slim *= 0.85; }
         Some(t) }

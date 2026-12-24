@@ -85,15 +85,18 @@ pub fn grow(f: Feather, m: &Make, sheet: &Sheet, out: &mut Plume) {
             let downy = x0 < m.down * (0.85 + 0.3 * noise(V(u * 6.0, phase, side)));
             if downy && i % 2 == 1 { continue; } // most of the down is under other feathers
             let o = outline(m, x0);
-            let ang = m.angle * (1.12 - 0.52 * x0 * x0);
+            let tipk = smooth(0.84, 1.0, x0); let ang = m.angle * (1.12 - 0.52 * x0 * x0);
             let tips = if m.worn > 0.0 && r.u() < 0.6 * m.worn * smooth(0.55, 1.0, x0) { 0.45 + 0.5 * r.u() } else { 1.0 };
-            let ly = o * wide * (0.96 + 0.08 * r.u()) * if downy { 1.15 } else { tips }; // in half widths
-            let dx = ly * half / ang.tan() / len * (1.0 + 0.9 * (m.bend - 0.3).max(0.0)); // in lengths
+            let ly = o * wide * (1.0 + (0.12 * (1.0 - m.zip) + 0.012) * (r.u() - 0.7)) * if downy { 1.15 } else { tips }; // in half widths
+            let dx = ly * half / ang.tan() / len * (1.0 + 0.9 * (m.bend - 0.3).max(0.0));
+            // the last barbs run on past the shaft's end and close the tip between them
+            let (ly, dx) = if downy { (ly, dx) } else { (ly * (1.0 - 0.94 * tipk), dx * (1.0 - 0.10 * tipk)) }; // in lengths
             let first = out.pts.len() as u32;
             let part = if downy { Part::Down } else { Part::Vane };
             let k = if downy { m.pts + 1 } else { m.pts };
             let z = (m.zip + 0.16 * noise(V(u * 9.0, phase + 3.0, side)) + 0.05 * (r.u() - 0.5)).clamp(0.05, 1.0);
-            let width = 0.5 * spacing * ang.sin().max(0.3) * 1.12;
+            // two neighbours are the same curve moved along the shaft, so the room between them is that step times the sine of the way the barb runs here
+            let room = |s: f32| { let (da, dy) = (dx * len * ((1.0 - m.bend) + 2.0 * m.bend * s), ly * half * ((1.0 + m.bend) - 2.0 * m.bend * s).max(0.0)); 0.5 * spacing * (dy / da.hypot(dy).max(1e-9)).max(0.12 + 0.45 * tipk) * (1.10 + 0.25 * m.zip) };
             let (wob, lif) = (V(r.u() - 0.5, r.u() - 0.5, 0.0), r.u() - 0.5);
             // wet or old barbs draw together in bundles
             let bundle = m.wet.max(0.35 * m.worn);
@@ -101,7 +104,7 @@ pub fn grow(f: Feather, m: &Make, sheet: &Sheet, out: &mut Plume) {
             let pull = bundle * (home - i as f32) * spacing / len;
             let mut pos = [V::all(0.0); 8];
             let mut nor = [V::all(0.0); 8];
-            let roll = 0.10 * (r.u() - 0.5) + if m.zip < 0.99 { 0.10 * noise(V(u * 5.0, phase, 9.0 * side)) } else { 0.0 };
+            let roll = 0.05 * (r.u() - 0.5) + if m.zip < 0.99 { 0.10 * noise(V(u * 5.0, phase, 9.0 * side)) } else { 0.0 };
             for j in 0..k {
                 let s = j as f32 / (k - 1) as f32;
                 let mut a = x0 + dx * ((1.0 - m.bend) * s + m.bend * s * s) + pull * s * s;
@@ -122,7 +125,7 @@ pub fn grow(f: Feather, m: &Make, sheet: &Sheet, out: &mut Plume) {
             for j in 0..k {
                 let s = j as f32 / (k - 1) as f32;
                 let t = (pos[(j + 1).min(k - 1)] - pos[j.max(1) - 1]).unit();
-                let w = if downy { width * 0.55 * (1.0 - 0.6 * s) } else { let free = smooth(z - 0.05, z + 0.22, s); width * (1.0 + (m.loose * (1.0 - 0.45 * s) * (1.0 - 0.5 * m.wet) - 1.0) * free) * if j == k - 1 && z < 0.98 { 0.35 } else { 1.0 } };
+                let width = room(s); let w = if downy { width * 0.55 * (1.0 - 0.6 * s) } else { let free = smooth(z - 0.05, z + 0.22, s); width * (1.0 + (m.loose * (1.0 - 0.45 * s) * (1.0 - 0.5 * m.wet) - 1.0) * free) * if j == k - 1 { sat(0.35 + 1.1 * (m.zip - 0.55).max(0.0) / 0.35) } else { 1.0 } };
                 let c = t.cross(nor[j]).unit() * -side;
                 let across = (c + nor[j] * roll).unit();
                 out.pts.push(Pt { p: pos[j], s: across * w });

@@ -17,8 +17,8 @@ impl Species for Heron {
         wing: Plan { humerus: 0.180, ulna: 0.205, hand: 0.130, primaries: row(&[0.300, 0.318, 0.312, 0.296, 0.272, 0.250], 10), secondaries: row(&[0.236, 0.224, 0.214, 0.206], 18), tertials: vec![0.200, 0.186, 0.160, 0.130], slim: 0.095, lead: 0.30, cover: 0.40, rows: 6, barb: 0.00055, arm: 0.024, fringe: 0.02, blunt: 0.55 },
         tail: Tail { quills: row(&[0.165, 0.164, 0.160, 0.154], 6), slim: 0.120, barb: 0.00055, blunt: 0.55, zip: 0.95 },
         foot: leg::Foot { r: 0.0048, toes: [0.066, 0.086, 0.074, 0.048], spread: [-0.55, 0.02, 0.60, 3.10], claw: 0.012, curve: 0.7, web: 0.0, plates: 24.0, toe_r: 0.0036, joined: 0.0 },
-        thigh: (V(0.44, 0.075, -0.06), V(0.60, 0.105, -0.14), [0.024, 0.0150, 0.0060]),
-        press: 0.0060, gap: 0.00030, tailbase: V(0.0, 0.0, 0.03), disc: 0.0 } }
+        thigh: (V(0.44, 0.075, -0.06), V(0.60, 0.105, -0.14), [0.022, 0.0115, 0.0058]),
+        press: 0.0060, gap: 0.00030, tailbase: V(0.0, 0.0, 0.03), disc: 0.0, boot: 0.0 } }
     fn posture(&self, how: &str) -> Posture { let pitch = 0.62f32;
         // the neck: from the breast forward and up, back at the sixth bone, then up and forward to the skull
         let s = |v: &[(f32, f32)]| v.iter().map(|p| V(p.0, 0.0, p.1)).collect::<Vec<V>>();
@@ -28,10 +28,10 @@ impl Species for Heron {
         if how == "hunt" { q.pitch = 0.42; q.neck = s(&[(1.06, -0.02), (1.21, 0.08), (1.22, 0.25), (1.16, 0.40), (1.18, 0.57), (1.34, 0.72), (1.50, 0.80)]); q.head = V(1.62, 0.0, 0.80); q.look = (0.06, -0.38, 0.0); q.at = V(-0.140, 0.0, 0.345); q.legs = [(V(-0.030, 0.036, 0.160), V(0.040, 0.040, 0.005)), (V(-0.080, -0.036, 0.150), V(-0.075, -0.040, 0.005))]; }
         q }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
-        let c = Rule { len: 0.052, space: 0.0078, coat: 0.0105, head: (0.0145, 0.0021, 0.0024), neck: (0.0230, 0.0031, 0.0046), barb: 0.00052, slim: 0.26, zip: 0.45, loose: 0.48, mess: 0.30, flank: 0.15, scap: 0.70, shaft: 0.00012 };
+        let c = Rule { len: 0.052, space: 0.0078, coat: 0.0105, head: (0.0145, 0.0021, 0.0024), neck: (0.0260, 0.0033, 0.0032), barb: 0.00052, slim: 0.26, zip: 0.58, loose: 0.58, mess: 0.30, flank: 0.15, scap: 0.70, shaft: 0.00012 };
         let mut t = rule(&c, s)?;
         if t.id == NAPE || t.id == FORENECK { let low = smooth(0.42, 0.05, s.neck.0); t.len *= 1.0 + 1.3 * low; t.slim *= 1.0 - 0.35 * low; if t.id == FORENECK && s.neck.0 < 0.16 { t.id = PLUME; t.len *= 1.75; t.slim = 0.055; t.make.blunt = 0.0; t.make.widest = 0.35; t.make.zip = 0.2; t.tip = 0.06; } }
-        if t.id == CROWN && s.head.0 < -0.36 && s.head.1 < 0.09 { t.id = PLUME; t.len = 0.120; t.slim = 0.020; t.space = 0.006; t.make.blunt = 0.0; t.follow = 0.10; t.make.widest = 0.3; }
+        if t.id == CROWN && s.head.0 < -0.28 && s.head.1 < 0.12 { t.id = PLUME; t.len = 0.120; t.slim = 0.020; t.space = 0.006; t.make.blunt = 0.0; t.follow = 0.10; t.make.widest = 0.3; }
         if t.id == SCAPULAR { t.len *= 1.8; t.slim *= 0.42; t.make.blunt = 0.0; t.make.widest = 0.40; t.make.zip = 0.45; }
         if s.tag[3] > 0.4 && s.body.2 < -0.52 { return None; } Some(t) }
     fn paint(&self, f: &Feather, a: f32, y: f32) -> Dose {

@@ -83,6 +83,8 @@ impl Skin for Body {
         let k = 1.0 - 0.94 * self.skull(p); self.wide(p, 2.2, &mut |v, w| { let w = if v.tag == Tag::Head { w } else { w * k }; f += v.flow * w; s += w; });
         f = f * (1.0 / s);
         if self.disc > 0.0 { let h = self.head.local(p) * (1.0 / self.H); let k = smooth(0.0, 0.12, h.0); if k > 0.0 { let s = if h.1 >= 0.0 { 1.0 } else { -1.0 }; let out = V(0.0, h.1 - 0.17 * s, h.2 + 0.02); let f2 = self.head.dir(out.unit() + V(0.10, 0.0, 0.0)); f = mix(f, f2, k); } return f; }
+        // on the head all feathers point away from the bill
+        { let k = self.skull(p); if k > 0.0 { let h = self.head.local(p - self.bill) * (1.0 / self.H); let r = h.len().max(1e-4); let e = 1.4 * smooth(0.60, 0.12, r) / r; f = mix(f, self.head.dir(V(-1.0, e * h.1, e * h.2 - 0.10)), 0.85 * k); } }
         // round the eye, not over it
         for (c, r) in self.eyes { let d = p - c; let l = d.len(); let k = 1.0 - smooth(1.1 * r, 2.6 * r, l); if k > 0.0 { let u = d * (1.0 / l.max(1e-9)); let into = f.dot(u).min(0.0); f = f - u * (into * k * 1.15); } }
         f
