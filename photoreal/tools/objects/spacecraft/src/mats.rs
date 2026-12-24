@@ -87,6 +87,9 @@ mats! {
     TOWERS = m("pad steel, grey", [0.15, 0.24, 0.27, 0.28, 0.3, 0.3, 0.28, 0.1], 0.04, false, 0.6, Pat::Plain, 1.0);
     SAILF = m("sail film", [0.88, 0.90, 0.90, 0.89, 0.86, 0.94, 0.96, 0.6], 0.88, true, 0.10, Pat::Cloth, 14.0);
     CHUTE = m("orange and white cloth", [0.10, 0.12, 0.25, 0.62, 0.66, 0.6, 0.5, 0.1], 0.03, false, 0.8, Pat::Cloth, 0.8);
+    GLOWRAD = Mat { temp: 1500.0, ..m("carbon cooler, glowing", [0.05, 0.05, 0.05, 0.055, 0.06, 0.07, 0.08, 0.10], 0.04, false, 0.6, Pat::Radiator, 0.8) };
+    SPARK = Mat { glow: 3000.0, kelvin: 20000.0, listed: true, ..m("the point itself", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
+    DOOR = Mat { glow: 9.0, kelvin: 5600.0, ..m("the sky of the other place", [0.02; 8], 0.05, false, 0.05, Pat::Water, 60.0) };
     VOID = m("nothing comes back", [0.0; 8], 0.0, false, 1.0, Pat::Plain, 1.0);
 }
 /// Planck's law, W m-2 sr-1 m-1, wavelength in um.
