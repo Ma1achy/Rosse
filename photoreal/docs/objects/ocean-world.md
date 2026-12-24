@@ -238,7 +238,7 @@ Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters d
 
 `isle/see.rs`: smoke, light of the high air in its own lines, lamp reach, foam lace, silt below 200 m, sea to the horizon. `isle/views.rs`: world, moons, own island records, porters in place of quills, `finish`, foam threshold. `isle/grow.rs`: the coarse ground is kept; dead wood stands in the cold dark. `alien/life.rs`: `join`, reach of stored light. `alien/seas.rs`: `Make::here`. `alien/world.rs`: `4546B`. With none of these asked for, only the foam of `sea-islands` looks different: less of it.
 
-## 12. What still gives it away
+## 11. What still gives it away
 
 1. **Copies.** Seventeen to seventy bodies for thousands of places. A judge finds the repeat in seconds. Next: grow each near porter by itself, and let neighbours press each other out of shape.
 2. **The keel hangs from nothing.** In the best picture the rock is hidden by what it hangs from. A second view that shows both is missing.
@@ -254,7 +254,7 @@ Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters d
 12. **POLISH.md asks twelve passes a creature.** The four porters had some ten passes as a family. The thirteen animals had two: records and a sheet. They are drafts.
 13. **Not solved:** the true tide, the hops of a climb in the long view, what happens where two islands meet.
 
-## 13. How to run
+## 12. How to run
 
 ```sh
 cd photoreal/tools/objects/planet-ocean && cargo build --release; B=target/release/planet-ocean
