@@ -1,0 +1,8 @@
+// Rows of sheet.ts --json (a file) as a picture: node tools/names/sheet.mjs rows.json out.png
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const groups = JSON.parse(readFileSync(process.argv[2], 'utf8')), esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+const html = `<!doctype html><meta charset="utf-8"><style>body{margin:28px;width:1900px;font:15px/1.4 "DejaVu Sans",sans-serif;color:#1b1b1b;background:#fff}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 18px;color:#555}.c{columns:5;column-gap:30px}section{break-inside:avoid;margin:0 0 18px}h2{font-size:15px;margin:0 0 4px;border-bottom:1px solid #999}div.r{margin:0 0 5px}b{font-weight:600}span{color:#555;font-size:12px;display:block}i{font-style:normal;color:#7a3d00}</style><h1>Sample names, universe 1</h1><p>${groups.reduce((s, g) => s + g.rows.length, 0)} names as they come, none picked. In brown: what the people of that world say.</p><div class="c">${groups.map(g => `<section><h2>${esc(g.title)}</h2>${g.rows.map(r => `<div class="r"><b>${esc(r.name)}</b>${r.own ? ` <i>${esc(r.own)}</i>` : ''}<span>${esc(r.what)}${r.number ? ` · ${esc(r.number)}` : ''}</span></div>`).join('')}</section>`).join('')}</div>`;
+const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), p = await b.newPage({ viewport: { width: 1956, height: 900 }, deviceScaleFactor: 2 });
+await p.setContent(html); await p.screenshot({ path: process.argv[3], fullPage: true }); await b.close();
