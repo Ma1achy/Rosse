@@ -26,8 +26,7 @@ Rust without outside packages, Node 22.18 or later, Python with NumPy, Numba, Sc
 (cd sky && cargo build --release); (cd coast && cargo build --release); cargo build --release
 sh skies.sh                                                  # domes, some ten minutes
 python3 py/tables.py ice 20 2.2; python3 py/tables.py drops; python3 py/tables.py aurora
-(cd ../ground-close && node wood.ts ../living-ground); ln -sf ../../ground-close/out/wood.scene out/wood.scene
-sh plants.sh                                                 # plants of the river banks
+sh plants.sh                                                 # the wood and the river banks
 sh shot.sh out-name forest scale=0.42 pass=4                 # a draft; scale=0.84 pass=12 is 1612 wide; new=0 is the old light
 sh bench.sh                                                  # tables of error against cost
 target/release/planet-effects clip move:forest out/clip frames=48
