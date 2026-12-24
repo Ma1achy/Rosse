@@ -16,5 +16,6 @@ pub fn dress(a: &mut Animal, k: &Kind) {
         x = mix(x, dark, s.clamp(0.0, 1.0) * 0.85); if limb { x = mix(x, dark, smooth(0.8, 2.6, seg) * 0.7); } if nm.starts_with("head") { x = mix(x, dark, 0.35); }
         x * (0.86 + 0.28 * noise(q * (22.0 / d)) + 0.12 * noise(q * (70.0 / d))) }).collect();
     a.col = col; a.light = c.shine as f32; a.sail = mix(sign, warm, 0.25); a.horn = mix(dark, pale, 0.32);
-    a.lids = v(c.sign);
+    a.fit = a.s.b.w.iter().map(|w| { let n = &bones[w[0].0 as usize].name; let last = |k: &str| n.starts_with(k); if last("head") { 0.42 } else if last("limb") || last("arm") { if n.contains("-0") { 0.75 } else { 0.42 } } else if last("hand") || last("toe") { 0.25 } else if last("neck") || last("tail") { 0.62 } else { 1.0 } }).collect();
+    a.lids = v(c.sign); let s = d * (1.0 + 0.25 * (hash(k.fam, 8) % 100) as f32 / 100.0); a.hide = Some(match c.hide { Hide::Bare => crate::pic::Hide { kind: 0, size: 0.11 * s, deep: 0.16 }, Hide::Fur => crate::pic::Hide { kind: 1, size: 0.050 * s, deep: 0.45 }, Hide::Scales => crate::pic::Hide { kind: 2, size: 0.050 * s, deep: 0.30 }, Hide::Plates => crate::pic::Hide { kind: 3, size: 0.125 * s, deep: 0.15 }, Hide::Down => crate::pic::Hide { kind: 4, size: 0.060 * s, deep: 0.35 } });
 }
