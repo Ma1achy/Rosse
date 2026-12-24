@@ -4,7 +4,10 @@
  "title": "Saddle-roofed great houses",
  "base": "ridge rising like a hull, gables leaning out",
  "world": "upland Sulawesi and Sumatra",
- "years": [1600, 1960],
+ "years": [
+  1600,
+  1960
+ ],
  "clime": "tropic",
  "craft": 0.42,
  "stores": {
@@ -13,9 +16,15 @@
  },
  "plan": {
   "kind": "house",
-  "w": [9, 13],
-  "d": 4,
-  "storeys": [1, 1],
+  "w": [
+   4.4,
+   6
+  ],
+  "d": 11,
+  "storeys": [
+   1,
+   1
+  ],
   "high": 2.3,
   "raise": 2.2,
   "on": "posts",
@@ -31,7 +40,7 @@
  },
  "roof": {
   "form": "gable",
-  "deg": 62,
+  "deg": 59,
   "cover": "straw",
   "matter": "thatch*0.095/0.080/0.062",
   "eaves": 0.7,
@@ -41,8 +50,8 @@
    "form": "gable",
    "curve": 0.12,
    "lift": 0,
-   "saddle": 3.1,
-   "lean": 2.6,
+   "saddle": 3.4,
+   "lean": 3.4,
    "hipped": 0.5,
    "ridge": 0.1,
    "ends": "none",
@@ -117,13 +126,25 @@
  ],
  "colour": {
   "wall": [
-   [0.09, 0.035, 0.022]
+   [
+    0.09,
+    0.035,
+    0.022
+   ]
   ],
   "wood": [
-   [0.055, 0.033, 0.022]
+   [
+    0.055,
+    0.033,
+    0.022
+   ]
   ],
   "accent": [
-   [0.24, 0.045, 0.02]
+   [
+    0.24,
+    0.045,
+    0.02
+   ]
   ],
   "alike": 0.9
  },
