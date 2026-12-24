@@ -4,7 +4,7 @@ A world goes in; its animals and plants come out with bodies, coverings and move
 
 **Labels.** COUNTED: measured by our own code. SEARCH: a search summary or abstract was seen. PRIOR: memory. OURS: our choice, fitted by eye. INVENTED: nothing to check it against. Every animal and plant here is INVENTED.
 
-**For the owners of shared parts.** Three small changes were made to them: `body/src/body.rs` spends fewer rounds on the skin when `fine` is 2.5 or more (drafts); `motion/src/plant.rs` no longer fails for stems whose own beat is above 6.7 Hz; the bone record takes `place=` (earlier run).
+**For the owners of shared parts.** Three small changes were made to them: `body/src/body.rs` spends fewer rounds on the skin when `fine` is 2.5 or more (drafts); `motion/src/plant.rs` no longer fails for stems whose own beat is above 6.7 Hz; the bone record takes `place=` (earlier run). One test of the body builder, `both_sides_mirror`, fails here and fails with the same numbers on `cloud/animals-2` itself: the red deer's flesh differs by 6 mm between left and right at one place. Left for animals-2.
 
 ## 1. In short
 
