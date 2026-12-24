@@ -232,6 +232,7 @@ Since then the line at the bottom says in words what the chosen drawing means, a
 ## Weak
 
 - With a pad and a list this long, an action far down takes more than ten seconds to reach. The keyboard has the search by key; the pad has nothing like it.
+- **Not flown in the real renderer:** in the cloud browser its graphics timed out before the first picture. There only the menu was opened and closed by key. Flight was tried on the test page, with the same camera.
 - **No real pad, trackpad or phone was used.** Pads in the tests are made up from what browsers are known to report; touch is Chromium's emulation.
 - Triggers on pads without a standard layout, and crosses that report as one axis, follow the usual numbers and were not seen on a device.
 - The one-handed sets leave rare actions to the list of all actions. Nobody with one hand has tried them.
