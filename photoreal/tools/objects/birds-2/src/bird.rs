@@ -49,6 +49,8 @@ pub struct Posture {
     pub shared: bool,
     /// Without wings and tail: they are grown apart, frame by frame.
     pub core: bool,
+    /// Wings and tail on bare skin, to judge the wing.
+    pub naked: bool,
 }
 /// Horn, skin and eye colours.
 #[derive(Clone, Copy, Debug)]
@@ -102,7 +104,7 @@ pub fn build(s: &dyn Species, r: &Record, q: &Posture, who: u16) -> Bird {
             let w = &q.wing[i]; let p = wing_pose(r, &b, w, *side); let shut = 1.0 - w.open; let trunk = b.trunk; let reach = 0.16 * r.L;
             let drape = |flat: V, up: V, h: f32, a: f32| -> V {
                 // the bend of the wing sinks into the breast's coat
-                let h = h * (1.0 - 0.80 * shut * smooth(0.66, 0.92, trunk.local(flat).0 / r.L));
+                let h = h * (1.0 - 0.80 * shut * smooth(0.70, 0.95, trunk.local(flat).0 / r.L));
                 let free = flat + up * h; if shut < 0.02 { return free; }
                 if a < 0.0 { let d = b.dist(flat); let want = r.press * q.mood.fluff * 0.6 + h.max(0.0); return if d < want { flat + b.normal(flat) * (want - d) } else { flat }; }
                 let d = b.dist(flat); let k = shut * (1.0 - smooth(reach * (1.0 - 0.6 * a.min(1.0)), reach * (2.6 - 1.2 * a.min(1.0)), d));
@@ -113,10 +115,10 @@ pub fn build(s: &dyn Species, r: &Record, q: &Posture, who: u16) -> Bird {
             let care = wing::Care { coarse: q.mood.coarse, seed: q.mood.seed * 2 + i as u64 + who as u64 * 1000, wet: q.mood.wet, wear: q.mood.wear, moult: q.moult, gap: r.gap, shut: w.open < 0.3 };
             let mut pl = wing::build(&r.wing, &p, &care, &drape); for f in &mut pl.feathers { f.tract += who * 100; } plume.join(pl);
         }
-        let n = r.wing.primaries.len() + r.wing.secondaries.len(); let cover = if q.wing[0].open < 0.3 && !q.core { let mut f = feet.into_inner().unwrap(); let k = (f.len() / 30000).max(1); f = f.into_iter().step_by(k).collect(); Cover::new(f, 0.11 * r.L, r.gap * (n as f32 + 10.0) + r.press + r.wing.arm * 0.12) } else { Cover::none() };
+        let n = r.wing.primaries.len() + r.wing.secondaries.len(); let cover = if q.wing[0].open < 0.3 && !q.core { let mut f = feet.into_inner().unwrap(); let k = (f.len() / 30000).max(1); f = f.into_iter().step_by(k).collect(); Cover::new(f, 0.11 * r.L, r.gap * (n as f32 + 26.0) + r.press + r.wing.arm * 0.12) } else { Cover::none() };
         let hb = r.bill.base; let bill = |p: V| { let h = b.head.local(p) * (1.0 / r.H); let u = (h.0 - hb.0) / r.bill.len; if u < -0.02 { return false; } let u = u.max(0.0); let (t, k) = (face::curve(&r.bill.ridge, u) + hb.1, face::curve(&r.bill.keel, u) + hb.1); h.2 < t && h.2 > k && h.1.abs() < face::curve(&r.bill.wide, u) };
         let rule = |x: &Site| s.tract(r, x);
-        plume.join(sow(&b, &whole, &cover, &bill, &q.mood, &rule, who));
+        if !q.naked { plume.join(sow(&b, &whole, &cover, &bill, &q.mood, &rule, who)); }
         let root = Frame::new(b.trunk.out(r.tailbase * r.L), q.yaw, q.pitch + q.tail, q.roll); if !q.core { plume.join(tail(&r.tail, &root, q.fan, &q.mood, r.gap * 1.4, 0.03, who)); }
     }
     let under: Vec<Dose> = par(mesh.p.len(), |i| { let x = site(&b, mesh.p[i], mesh.n[i], 0.0); let id = s.tract(r, &x).map(|t| t.id).unwrap_or(BELLY); let mut f = Feather { tract: id, side: x.side, seed: 1 + i as u32, at: x.body, head: x.head, ..Default::default() }; if x.tag[1] + x.tag[2] > 0.5 { f.at = V(1.0 + x.neck.0, x.neck.1, x.body.2); } let mut d = s.paint(&f, 0.85, 0.3); d.film = 0.0; d.blue *= 0.5; d.eu = d.eu * 2.2 + 0.8; d.ph *= 1.3; d });

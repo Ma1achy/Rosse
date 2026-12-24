@@ -43,7 +43,7 @@ pub fn sow(b: &Body, skin: &Mesh, cover: &Cover, bill: &(dyn Fn(V) -> bool + Syn
         let set = Set { len: f.len, half: f.half, bed: t.bed, lift: lift * (1.0 + 0.10 * z(3)), yaw: t.mess * 0.30 * z(4) * z(5).abs().sqrt(), roll: s.side * 0.09 + 0.03 * z(6) * (1.0 + t.mess), camber: 0.45 * t.camber, follow: t.follow, tip: t.tip * (0.6 + 0.8 * f.own(7)) + 0.05 * (mood.fluff - 1.0).max(0.0) * f.own(8) };
         let mut sh = lay(b, p, &set);
         // under the shut wing the coat is pressed flat; scapulars and flank pass over it
-        if cover.thick > 0.0 { for (q, n) in sh.p.iter_mut().zip(&sh.n) { let c = cover.at(*q - *n * (t.coat * 0.5)); if c > 0.0 { let d = b.dist(*q); if t.over > 0.0 { let front = 1.0 - 0.80 * smooth(0.60, 0.88, b.trunk.local(*q).0 / b.L); *q += *n * (c * t.over * (cover.thick * front - 0.55 * d).max(-0.5 * d)); } else { *q += *n * (-0.85 * c * d); } } } }
+        if cover.thick > 0.0 { for (q, n) in sh.p.iter_mut().zip(&sh.n) { let c = cover.at(*q - *n * (t.coat * 0.5)); if c > 0.0 { let d = b.dist(*q); if t.over > 0.0 { let front = 1.0 - 0.45 * smooth(0.66, 0.92, b.trunk.local(*q).0 / b.L); *q += *n * (c * t.over * (cover.thick * front - 0.55 * d).max(-0.5 * d)); } else { *q += *n * (-0.85 * c * d); } } } }
         // colour follows the part that is seen, not the root under other feathers
         { let (q, n) = sh.at(0.80, 0.0); let v = site(b, q, n, 0.0); f.head = v.head; f.at = if s.tag[1] + s.tag[2] > 0.5 { V(1.0 + v.neck.0, v.neck.1, v.body.2) } else { v.body }; }
         let mut mk = t.make; mk.barbs = (f.len / (mk.barbs * mood.coarse)).clamp(5.0, 400.0); mk.wet = mood.wet; mk.worn = mood.wear * (0.6 + 0.8 * f.own(12)); mk.grown = g; mk.splits *= 1.0 + 2.0 * mood.wear; mk.stray *= 0.7 + 0.6 * mood.fluff;

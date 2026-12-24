@@ -108,7 +108,7 @@ pub fn build(pl: &Plan, q: &Pose, care: &Care, drape: &(dyn Fn(V, V, f32, f32) -
     row(GREATER, a0, a1, ns + nt - 1, g, hb * 1.0, pl.arm * 0.15, total as f32 + 3.0, 0.0, false);
     row(MEDIAN, a0 - 0.6, a1, ((ns + nt) as f32 * 1.1) as usize, g * 0.62, hb * 0.95, pl.arm * 0.55, total as f32 + 6.0, 1.0, false);
     let front = pl.arm * 0.9 + 0.10 * pl.ulna * (0.4 + 0.6 * o);
-    for r in 0..pl.rows { let t = (r as f32 + 1.0) / pl.rows as f32; let k = 1.0 - 0.55 * t; row(LESSER, a0 - 1.2 - 1.2 * t, a1, ((ns + nt) as f32 * (1.2 + 0.7 * t)) as usize, g * 0.44 * k, hb * 0.80 * k, pl.arm * 0.6 + front * t, total as f32 + 8.0 + 2.0 * r as f32, 2.0 + r as f32, false); }
+    for r in 0..pl.rows { let t = (r as f32 + 1.0) / pl.rows as f32; let k = 1.0 - 0.55 * t; row(LESSER, a0 - 0.3 - (1.2 + 1.2 * t) * (o - 0.05).max(0.0), a1, ((ns + nt) as f32 * (1.2 + 0.7 * t)) as usize, g * 0.44 * k, hb * 0.80 * k, pl.arm * 0.6 + front * t, total as f32 + 8.0 + 2.0 * r as f32, 2.0 + r as f32, false); }
     // a shut wing hides the hand's small coverts and the thumb under the flank
     if !care.shut { for r in 0..3 { let t = r as f32 / 2.0; row(LESSER, 0.6 + 0.5 * t, a0 - 0.5, np + 2 * r, pl.primaries[np / 2] * (0.15 - 0.05 * t), hb * (0.40 - 0.1 * t), pl.arm * (0.35 + 0.45 * t), total as f32 * o + 1.0 + (4.0 + 2.0 * r as f32) * (0.3 + 0.7 * o), 2.0 + r as f32, false); } }
     if !care.shut { for r in 0..4 { let t = r as f32 / 3.0; let k = 1.0 - 0.45 * t; row(UNDER, a0 - 0.6, a1, ns + nt + 3 * r, g * (0.66 - 0.05 * t) * k, hb * 0.80 * k, pl.arm * 0.2 + (front + pl.arm * 0.3) * t, 3.0 + 2.0 * r as f32, r as f32, true); row(UNDER, 0.3, a0, np + r, pl.primaries[np / 2] * 0.30 * k, hb * 0.6 * k, pl.arm * (0.1 + 0.6 * t), 3.0 + 2.0 * r as f32, r as f32, true); } }
@@ -148,8 +148,9 @@ pub fn build(pl: &Plan, q: &Pose, care: &Care, drape: &(dyn Fn(V, V, f32, f32) -
                 h -= q.twist * k * a * yl * s.half;
                 h -= q.slats * k * yl * s.half * smooth(0.05, 0.5, a);
             }
-            let camber = if remex { 0.06 } else { 0.14 };
-            h -= camber * y * y * s.half * if s.below { -1.0 } else { 1.0 } * (0.3 + 0.7 * o);
+            let camber = if remex { 0.06 } else { 0.20 };
+            h -= camber * y * y * s.half * if s.below { -1.0 } else { 1.0 } * (0.45 + 0.55 * o);
+            if !remex && !s.below { h += 0.05 * a * a * a * long; } // tips stand a little off and throw a shadow
             if o < 0.98 && matches!(s.tract, PRIMARY | SECONDARY) && a > 0.52 { // past the middle a quill is stiff: it runs straight on, and its vane keeps its set
                 let g = |k: usize, j: usize| sh.p[k * NY + j]; let m = NY / 2;
                 let way = mix((g(i - 1, m) - g(i - 2, m)).unit(), s.dir, 0.30).unit(); let straight = g(i - 1, m) + way * (LONG * long / (na - 1) as f32) + (g(i - 1, j) - g(i - 1, m));
@@ -166,12 +167,12 @@ pub fn build(pl: &Plan, q: &Pose, care: &Care, drape: &(dyn Fn(V, V, f32, f32) -
         let left_leads = q.side < 0.0; // + side of the vane is left of its way
         let (lo, hi) = if s.tract == PRIMARY { let k = s.index as f32 / np as f32; (pl.lead + (0.62 - pl.lead) * k, 1.0) } else if s.tract == SECONDARY { (0.62, 1.0) } else if s.tract == ALULA { (0.5, 1.0) } else { (0.95, 1.0) };
         let mk = Make {
-            barbs: (long / step).clamp(6.0, 1500.0), pts: if remex { 6 } else { 5 },
+            barbs: (long / step * if remex { 1.0 } else { 1.35 }).clamp(6.0, 1500.0), pts: if remex { 6 } else { 5 },
             outer: if left_leads { lo } else { hi }, inner: if left_leads { hi } else { lo },
             angle: if s.tract == PRIMARY { 0.52 } else { 0.66 }, widest: if s.tract == PRIMARY { 0.62 } else { 0.68 },
             blunt: if s.tract == PRIMARY { 0.10 + 0.55 * s.index as f32 / np as f32 } else if remex { pl.blunt } else { pl.blunt * 0.9 },
-            down: if remex { 0.05 } else { 0.22 }, zip: if remex { 0.985 - pl.fringe } else { 0.90 - 0.8 * pl.fringe - 0.10 * (s.tract == LESSER) as u32 as f32 },
-            loose: 0.5, stray: 0.02 + 0.03 * pl.fringe, splits: if remex { 0.35 + 1.2 * care.wear } else { 0.4 + 0.8 * care.wear },
+            down: if remex { 0.05 } else { 0.22 }, zip: if remex { 0.985 - pl.fringe } else { 0.965 - 0.8 * pl.fringe - 0.05 * (s.tract == LESSER) as u32 as f32 },
+            loose: 0.8, stray: 0.012 + 0.03 * pl.fringe, splits: if remex { 0.35 + 1.2 * care.wear } else { 0.4 + 0.8 * care.wear },
             shaft: (0.0045 * long.powf(1.0)).max(0.00006) * if remex { 1.0 } else { 0.8 }, worn: care.wear, wet: care.wet, grown, bend: 0.28,
         };
         grow(f, &mk, &sh, &mut out);

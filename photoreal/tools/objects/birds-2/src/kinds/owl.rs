@@ -12,23 +12,23 @@ impl Species for Owl {
         trunk: vec![[0.52, -0.01, 0.0, 0.50, 0.255, 0.235, 0.0], [0.76, -0.02, 0.0, 0.26, 0.265, 0.235, 0.2], [0.24, -0.01, 0.0, 0.30, 0.19, 0.17, 0.0], [0.74, 0.05, 0.13, 0.22, 0.14, 0.13, 0.0], [-0.08, 0.02, 0.0, 0.18, 0.10, 0.022, 0.0]],
         head: vec![[-0.12, 0.06, 0.0, 0.46, 0.50, 0.47, 0.0], [0.05, -0.02, 0.24, 0.32, 0.36, 0.46, 0.0], [0.14, -0.26, 0.10, 0.24, 0.30, 0.30, 0.0], [0.25, -0.02, 0.0, 0.19, 0.075, 0.33, 0.25]],
         melt: [0.012, 0.012, 0.0042], neck: vec![0.034, 0.030, 0.027, 0.025], root: V(0.84, 0.0, 0.05), occiput: V(-0.20, 0.0, -0.16),
-        eye: [0.40, 0.125, 1.18, -0.02, 0.96, 0.74, 0.80, 0.08],
-        bill: face::Bill { len: 0.33, base: (0.45, -0.17), ridge: vec![0.10, 0.115, 0.095, 0.04, -0.07, -0.24], edge: vec![-0.06, -0.055, -0.055, -0.065, -0.10, -0.245], keel: vec![-0.13, -0.13, -0.125, -0.12, -0.13, -0.24], wide: vec![0.085, 0.075, 0.062, 0.046, 0.026, 0.004], section: 1.9, nostril: (0.20, 0.35, 0.08, 0.22), gap: 0.006 },
+        eye: [0.40, 0.140, 1.18, -0.02, 0.96, 0.74, 0.80, 0.08],
+        bill: face::Bill { len: 0.25, base: (0.45, -0.17), ridge: vec![0.10, 0.115, 0.095, 0.04, -0.07, -0.24], edge: vec![-0.06, -0.055, -0.055, -0.065, -0.10, -0.245], keel: vec![-0.13, -0.13, -0.125, -0.12, -0.13, -0.24], wide: vec![0.085, 0.075, 0.062, 0.046, 0.026, 0.004], section: 1.9, nostril: (0.20, 0.35, 0.08, 0.22), gap: 0.006 },
         wing: Plan { humerus: 0.075, ulna: 0.085, hand: 0.070, primaries: row(&[0.206, 0.214, 0.206, 0.190, 0.170, 0.152], 10), secondaries: row(&[0.146, 0.140, 0.134], 12), tertials: vec![0.122, 0.108, 0.090], slim: 0.105, lead: 0.36, cover: 0.44, rows: 5, barb: 0.00050, arm: 0.013, fringe: 0.08, blunt: 0.45 },
-        tail: Tail { quills: row(&[0.112, 0.114, 0.112, 0.108], 6), slim: 0.135, barb: 0.00050, blunt: 0.75, zip: 0.86 },
+        tail: Tail { quills: row(&[0.108, 0.110, 0.109, 0.107], 6), slim: 0.135, barb: 0.00050, blunt: 0.75, zip: 0.86 },
         foot: leg::Foot { r: 0.0024, toes: [0.024, 0.028, 0.024, 0.016], spread: [-0.48, 0.05, 0.75, 3.0], claw: 0.017, curve: 1.2, web: 0.0, plates: 10.0, toe_r: 0.0030, joined: 0.0 },
         thigh: (V(0.36, 0.13, -0.04), V(0.52, 0.18, -0.15), [0.018, 0.014, 0.0062]),
         press: 0.0040, gap: 0.00020, tailbase: V(0.01, 0.0, 0.03), disc: 0.62, boot: 0.86, necks: 14 } }
     fn posture(&self, how: &str) -> Posture { let pitch = 1.18f32;
         let q = Posture { at: V(-0.028, 0.0, 0.030), yaw: 0.0, pitch, roll: 0.0, neck: vec![V(1.04, 0.0, 0.08)], head: V(1.40, 0.0, 0.17), look: (0.55, -0.04, 0.0),
             legs: [(V(-0.004, 0.022, 0.050), V(0.006, 0.023, 0.003)), (V(-0.004, -0.022, 0.050), V(0.006, -0.024, 0.003))], ahead: V(1.0, 0.0, 0.0), perch: Some((V(0.0, 0.0, -0.014), V(0.10, 1.0, 0.03), 0.014)), curl: 0.0, feet: true,
-            wing: shut(V(0.86, 0.22, 0.08), V(0.36, 0.30, 0.16), V(0.86, 0.29, 0.01), V(0.46, 0.31, -0.02)), fan: 0.05, tail: 0.02, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, ..Default::default() }, moult: None, bare: false, shared: true, core: false };
+            wing: shut(V(0.86, 0.22, 0.08), V(0.38, 0.29, 0.11), V(0.86, 0.29, 0.01), V(0.46, 0.31, -0.02)), fan: 0.05, tail: 0.02, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, ..Default::default() }, moult: None, bare: false, shared: true, core: false, naked: false };
         if how == "fly" { aloft(q, vec![V(1.03, 0.0, 0.03)], V(1.36, 0.0, 0.05)) } else { q } }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
-        let c = Rule { len: 0.038, space: 0.0056, coat: 0.0110, head: (0.0190, 0.0024, 0.0060), neck: (0.026, 0.0031, 0.0095), barb: 0.00048, slim: 0.34, zip: 0.45, loose: 0.62, mess: 0.30, flank: 0.1, scap: 0.70, shaft: 0.00010 };
+        let c = Rule { len: 0.038, space: 0.0056, coat: 0.0110, head: (0.0190, 0.0024, 0.0060), neck: (0.026, 0.0031, 0.0095), barb: 0.00048, slim: 0.34, zip: 0.45, loose: 0.62, mess: 0.30, flank: 0.1, scap: 0.64, shaft: 0.00010 };
         let mut t = rule(&c, s)?; if s.tag[2] > 0.5 { let h = s.head; let d = dish(h);
             if h.0 > 0.02 && d < 0.90 { t.id = DISC; t.len = 0.0150 * (0.55 + 0.6 * d); t.space = 0.00135; t.coat = 0.0022 + 0.0020 * d + 0.0030 * smooth(0.10, 0.03, h.1) * smooth(-0.32, -0.1, h.2); t.make.zip = 0.12; t.make.loose = 0.34; t.slim = 0.26; t.mess = 0.12; t.make.down = 0.15; }
-            else if h.0 > -0.14 && d < 1.12 { t.id = RUFF; t.len = 0.0082; t.space = 0.00115; t.coat = 0.0088; t.slim = 0.24; t.make.zip = 0.92; t.make.blunt = 0.8; t.mess = 0.08; t.tip = 0.24; } }
+            else if h.0 > -0.14 && d < 1.12 && !(h.2 < -0.30 && h.1 < 0.20) { t.id = RUFF; t.len = 0.0082; t.space = 0.00115; t.coat = 0.0088; t.slim = 0.24; t.make.zip = 0.92; t.make.blunt = 0.8; t.mess = 0.08; t.tip = 0.24; } }
         if t.id != SCAPULAR { t.over = 0.0; } if s.tag[3] > 0.4 { t.len *= 0.75; t.make.zip = 0.1; } Some(t) }
     fn paint(&self, f: &Feather, a: f32, y: f32) -> Dose {
         let n = f.own(1) - 0.5; let b = f.at; let headed = b.0 > 1.0; let outer = y * -f.side;

@@ -24,7 +24,7 @@ impl Species for Heron {
         let s = |v: &[(f32, f32)]| v.iter().map(|p| V(p.0, 0.0, p.1)).collect::<Vec<V>>();
         let mut q = Posture { at: V(-0.130, 0.0, 0.330), yaw: 0.0, pitch, roll: 0.0, neck: s(&[(1.06, -0.02), (1.20, 0.10), (1.17, 0.28), (1.13, 0.44), (1.20, 0.63), (1.34, 0.84), (1.46, 1.00)]), head: V(1.56, 0.0, 1.03), look: (0.0, -0.06, 0.0),
             legs: [(V(-0.050, 0.036, 0.158), V(0.0, 0.040, 0.005)), (V(-0.050, -0.036, 0.158), V(-0.020, -0.040, 0.005))], ahead: V(1.0, 0.0, 0.0), perch: None, curl: 0.0, feet: true,
-            wing: shut(V(0.84, 0.105, 0.075), V(0.24, 0.150, 0.120), V(0.90, 0.165, -0.010), V(0.48, 0.160, -0.030)), fan: 0.03, tail: 0.0, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true, core: false };
+            wing: shut(V(0.84, 0.105, 0.075), V(0.24, 0.150, 0.120), V(0.90, 0.165, -0.010), V(0.48, 0.160, -0.030)), fan: 0.03, tail: 0.0, gape: 0.0, lids: 1.0, mood: Mood { fluff: 1.0, coarse: 1.0, ..Default::default() }, moult: None, bare: false, shared: true, core: false, naked: false };
         if how == "hunt" { q.pitch = 0.42; q.neck = s(&[(1.06, -0.02), (1.21, 0.08), (1.22, 0.25), (1.16, 0.40), (1.18, 0.57), (1.34, 0.72), (1.50, 0.80)]); q.head = V(1.62, 0.0, 0.80); q.look = (0.06, -0.38, 0.0); q.at = V(-0.140, 0.0, 0.345); q.legs = [(V(-0.030, 0.036, 0.160), V(0.040, 0.040, 0.005)), (V(-0.080, -0.036, 0.150), V(-0.075, -0.040, 0.005))]; }
         q }
     fn tract(&self, _r: &Record, s: &Site) -> Option<Tract> {
