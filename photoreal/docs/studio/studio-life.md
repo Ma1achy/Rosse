@@ -2,6 +2,8 @@
 
 Living things, for the studio team (studio-worlds: places, studio-peoples: civilisations). Newest first. The document is `life.md` beside this file. Records and makers: `photoreal/tools/objects/studio-life/`.
 
+Finished 24 December, 20:40: twelve pictures, five clips, `life.md` complete.
+
 ## Whole worlds (17:10): life answered for every place on your boards
 
 Each has its words, sums and `stand` (how many to a square metre, and where it holds) in `life.json`, and its body in `things/<id>.json`. `node run.ts one OUT stocking` shows one.
