@@ -13,8 +13,8 @@ def calm(L):
     y = L.sum(-1); h, w = y.shape; p = np.pad(y, 1, mode='edge'); n = np.sort(np.stack([p[1 + a:1 + a + h, 1 + b:1 + b + w] for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]), 0); return L * (np.clip(y, n[1], n[6]) / np.maximum(y, 1e-12))[..., None]
 def picture(p, bias=0., expo=None, fov=60., star='earth', **k):
     L, T = C.load(p); L = calm(L)
-    if star == 'titan': # so deep a yellow lies outside what four bands can be turned into by the eye's curves: a camera with three narrow filters instead (627, 561, 473 and 429 nm)
-        E = C.light(star); q = L / E; want = np.stack([q[..., 3], .9 * q[..., 2] + .1 * q[..., 1], .5 * q[..., 1] + .5 * q[..., 0]], -1) * C.rgb(E); L = want @ np.linalg.pinv(C.RGB.T)
+    if star == 'titan': # so deep a yellow lies outside what four bands can be turned into by the eye's curves: a camera with three narrow filters instead (red, 561, 473 and 429 nm). Our red band, 627 nm, sits in a methane line and is dark; red here is guessed from the slope between 473 and 561 nm, weakened to the orange that landers saw (OURS: this colour proves nothing)
+        E = C.light(star); q = np.maximum(L / E, 1e-12); q[..., 3] = q[..., 2] * (q[..., 2] / q[..., 1]) ** .28; want = np.stack([q[..., 3], .9 * q[..., 2] + .1 * q[..., 1], .5 * q[..., 1] + .5 * q[..., 0]], -1) * C.rgb(E); L = want @ np.linalg.pinv(C.RGB.T)
     e = expo or meter(L, star) * 2. ** bias; L = L @ (C.RGB.T @ np.diag(FILM) @ np.linalg.pinv(C.RGB.T)).astype(float) if FILM is not None else L; return C.picture(L, star=star, expo=e, fov=fov, trans=T, **k), e
 if __name__ == '__main__':
     a, b = sys.argv[1:3]; k = {x.split('=')[0]: x.split('=')[1] for x in sys.argv[3:]}; star = k.pop('star', 'earth'); k = {x: float(v) for x, v in k.items()}
