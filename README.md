@@ -23,3 +23,6 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | **`city.png`** | 3024x1890. The harbour city of 2020 over old docks, terraces and hills left green because too steep. Weakest of the three: towers are plain blocks, glass is dark and reflects no neighbours, streets show no traffic |
 | **`thousand-years.mp4`** | 18 s at 24 frames a second, 1280x720: the chief town from 1000 to 2020 with a still camera. 86 scenes, one for every twelve years, each melting into the next over five frames, so single buildings fade in and are not seen being built. Fields change crop with a flicker. Late towers rise in front of the camera |
 | `thousand-years.png` | six stills of it: 1000, 1300, 1696, 1804, 1900, 2020 |
+| **`air1300.png`** | open fields of 1300 round their village, from 330 m up: strips bent by the ox team, fallow, first hedged closes, orchard, woods |
+| `stream.png` | the stream below a village of 1300, reeds and sedge; the houses are half hidden |
+| `fish.png` | fishing village of 1900 behind its breakwater, light at its end |
