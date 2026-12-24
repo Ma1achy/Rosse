@@ -141,16 +141,20 @@ export function gather(c: V3, rad: number, R: number, n1: number, l: CraterLaw, 
 /** Craters dug by blocks thrown out of a larger one: chains and clusters along rays, 2 to 6 radii out. Shallow, and of
  *  the parent's age. Numbers and sizes: largest about 4 % of the parent (Allen 1979, PRIOR); slope -4 (PRIOR). */
 export function secondaries(k: Crater, l: CraterLaw, R: number, c: V3, rad: number, dmin: number, out: Crater[]): void {
-  if (throws(k, dmin)) for (const t of thrown(k, R, dmin)) if (!(exact.hypot(t.v[0] - c[0], t.v[1] - c[1], t.v[2] - c[2]) > rad + 1.5 * t.d)) { const s = makeThrown(t, l); s.fresh *= 0.3; out.push(s); }
+  if (throws(k, dmin)) for (const t of thrown(k, R, dmin, c, rad)) if (!(exact.hypot(t.v[0] - c[0], t.v[1] - c[1], t.v[2] - c[2]) > rad + 1.5 * t.d)) { const s = makeThrown(t, l); s.fresh *= 0.3; out.push(s); }
 }
 export const throws = (k: Crater, dmin: number) => !(k.left < 0.35 || k.size < 25 || 0.04 * (2 * k.R) < dmin);
 /** Their shape: shallower than what falls from the sky. */
 export function makeThrown(t: Strewn, l: CraterLaw, bare = false): Crater { const s = make(t.v, t.d, t.n1, l, t.id, bare); s.depth *= 0.6; s.rim *= 0.7; return s; }
-/** All those of one crater, wherever they fell. */
-export function thrown(k: Crater, R: number, dmin: number): Strewn[] {
+/** Those of one crater whose ground may touch the ball (c, rad), and some more. Of a cluster that cannot, the draws are taken and nothing is worked out. */
+export function thrown(k: Crater, R: number, dmin: number, c: V3, rad: number): Strewn[] {
   const D = 2 * k.R, out: Strewn[] = [], r = new Rand(hash4(k.id | 0, 5, 5, 77)), n = scale(k.c, 1 / len(k.c)), e = exact.hypot(n[0], n[1]) || 1, E: V3 = [-n[1] / e, n[0] / e, 0], N: V3 = [-n[2] * n[0] / e, -n[2] * n[1] / e, e];
   for (let q = 0; q < 90; q++) {
     const a = 6.2832 * r.u(), r0 = 2 + 3.8 * exact.pow(r.u(), 1.3), m = 4 + Math.floor(14 * r.u()), run = 0.05 + 0.5 * exact.sq(r.u()), turn = 0.25 * r.n(), big = 0.014 + 0.026 * exact.sq(r.u());
+    // Distances on the plane at the crater only shrink on the sphere. A normal draw is never over 6.67: its first number is 2^-32 at least.
+    const tm = r0 + run / 2, xm = k.R * tm * exact.cos(a) / R, ym = k.R * tm * exact.sin(a) / R, mid: V3 = [n[0] + E[0] * xm + N[0] * ym, n[1] + E[1] * xm + N[1] * ym, n[2] + E[2] * xm + N[2] * ym], ml = R / len(mid);
+    const most = k.R * (run / 2 + 0.134 + (r0 + run + 0.134) * (0.2 * Math.abs(turn) + 0.081 / r0)) + 1.5 * D * big * Math.sqrt(3 / r0) + rad + 1;
+    if (exact.hypot(mid[0] * ml - c[0], mid[1] * ml - c[1], mid[2] * ml - c[2]) > most) { r.skip(5 * m); continue; }
     for (let i = 0; i < m; i++) {
       const d = D * big * exact.pow(1 - r.u() * 0.75, 1.2) * Math.sqrt(3 / r0), t = r0 + run * i / m + 0.02 * r.n(), b = a + turn * 0.2 * i / m + 0.012 * r.n() / r0; if (d < dmin) continue;
       const x = k.R * t * exact.cos(b) / R, y = k.R * t * exact.sin(b) / R, p: V3 = [n[0] + E[0] * x + N[0] * y, n[1] + E[1] * x + N[1] * y, n[2] + E[2] * x + N[2] * y];

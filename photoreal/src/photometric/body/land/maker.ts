@@ -12,7 +12,7 @@ import type { V3 } from '../light';
 
 /** Cells and nodes a side of a block. */
 export const BLOCK = 8, NODES = BLOCK + 1;
-const COUNT = NODES * NODES, FIELDS = 6, SLOTS = 256, KEEP = 4096;
+const COUNT = NODES * NODES, FIELDS = 6, SLOTS = 256, KEEP = 4096, /** m round a place for which thrown blocks are kept */ ROUND = 2000;
 /** Weights of the 4 x 4 coarse nodes about each node of a block, and the first of them. */
 const WEIGHT = new Float64Array(COUNT * 16), FIRST = new Uint8Array(COUNT);
 for (let y = 0; y < NODES; y++) for (let x = 0; x < NODES; x++) {
@@ -32,8 +32,8 @@ export class Maker {
   private readonly layers: Layer[]; private readonly folds: Octaves[] = []; private readonly rough: Octaves[] = [];
   private readonly q = exact.pow(2, -0.8);
   private readonly coarse = new Map<number, Float64Array>();
-  /** What each wide crater threw: all of it, and what lies near a place, for as long as blocks are asked for near there. */
-  private readonly threw = new Map<number, { all: Strewn[]; c: V3; near: Strewn[] }>();
+  /** What each wide crater threw near a place, for as long as blocks are asked for near there. */
+  private readonly threw = new Map<number, { c: V3; near: Strewn[] }>();
   private readonly p = new Float64Array(COUNT * 3); private readonly m = new Float64Array(COUNT * 3);
   private readonly g: Ground = { h: 0, n1: 0, fresh: 0, rubble: 0, cover: [], bare: true };
 
@@ -135,8 +135,10 @@ export class Maker {
   private near(k: Crater, R: number, c: V3, r: number): Strewn[] {
     const key = k.id + k.R / 1e8;
     let t = this.threw.get(key);
-    if (!t) { if (this.threw.size >= 256) this.threw.delete(this.threw.keys().next().value!); this.threw.set(key, t = { all: thrown(k, R, this.dmin), c: [0, 0, 0], near: [] }); }
-    if (off(t.c, c) > 900) { t.c = c; t.near = t.all.filter(s => off(s.v, c) < r + 1.5 * s.d + 1000); }
+    if (!t || off(t.c, c) > 0.9 * ROUND) {
+      if (!t && this.threw.size >= 256) this.threw.delete(this.threw.keys().next().value!);
+      this.threw.set(key, t = { c, near: thrown(k, R, this.dmin, c, r + ROUND).filter(s => off(s.v, c) < r + 1.5 * s.d + ROUND) });
+    }
     return t.near;
   }
   private strewn(t: Layer, c: V3, q: number): Strewn[] {

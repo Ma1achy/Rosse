@@ -31,6 +31,8 @@ export class Rand {
     h = Math.imul(h ^ (h >>> 15), 0x4cf5ad43);
     return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
   }
+  /** Leaves out `n` numbers. */
+  skip(n: number): void { let s = this.s; for (; n > 0; n--) s = Math.imul(s, 0x2c9277b5) + 0x3c6ef35f | 0; this.s = s; }
   n(): number { return Math.sqrt(-2 * exact.log(1 - this.u())) * exact.cos(2 * Math.PI * this.u()); }
   dir(): V3 { const z = 2 * this.u() - 1, a = 2 * Math.PI * this.u(), r = Math.sqrt(1 - z * z); return [r * exact.cos(a), r * exact.sin(a), z]; }
   poisson(m: number): number {
