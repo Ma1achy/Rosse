@@ -1,0 +1,327 @@
+{
+ "id": "thickair",
+ "name": "Thickair",
+ "v": 1,
+ "title": "Dead wood falls up",
+ "seed": 549986,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Air of forty-five bars is heavier than dry foam wood, so what dies here falls up, and the dead of a forest gather in a raft that shades the living.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1.05,
+  "day": 31,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.55
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 2.135
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 45,
+  "mix": {
+   "CO2": 1
+  }
+ },
+ "T": 17,
+ "swing": 1,
+ "wind": 0.6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Black soft ground, slow rivers.",
+ "weather": "Air thicker than spray; no storms; slow warm drizzle.",
+ "sky": "A dark torn raft at 1.4 km, white light in the holes.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.8,
+  "plans": "crowns on strings; a raft of dead",
+  "web": "trees, raft life",
+  "moves": "floats on lines"
+ },
+ "people": null,
+ "see": "A black ragged ceiling hangs over dim land, with a few columns of white light coming down through its holes.",
+ "later": "Where a hole opens the young crowd in below. The raft has its own weather and its own soil on top.",
+ "stand": {
+  "where": "the river bank, under a hole",
+  "when": "noon"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 3,
+   "n": 1
+  },
+  "ground": "soil",
+  "grow": [
+   {
+    "kind": "grass",
+    "size": 2,
+    "n": 9
+   }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overcast"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "a raft of wood as land hung in air"
+ ],
+ "lends": [
+  "upward fall"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    5.63,
+    360
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "when a piece of the raft tears off and rises, and noon arrives below",
+ "smell": "wet wood, vinegar",
+ "sound": "everything near and loud: sound carries",
+ "compose": "The weight is overhead; the light has to be found.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 8.8,
+  "seed": 245,
+  "air": {
+   "p": 45,
+   "mix": {
+    "CO2": 1
+   },
+   "T": 290,
+   "haze": [
+    [
+     "damp",
+     0.3,
+     700
+    ]
+   ],
+   "ground": [
+    0.06,
+    0.07,
+    0.04
+   ]
+  },
+  "suns": [
+   {
+    "az": 70,
+    "el": 44,
+    "teff": 5900,
+    "half": 0.26,
+    "flux": 2
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1200,
+     "rough": 0.42
+    },
+    "amp": 30
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 50
+    },
+    "amp": 1
+   },
+   {
+    "do": "min",
+    "to": -4,
+    "on": {
+     "f": "off",
+     "w": 60,
+     "az": 80,
+     "at": [
+      -60,
+      0
+     ],
+     "wob": 160,
+     "wobw": 700,
+     "lo": 1.6,
+     "hi": 0.7
+    }
+   }
+  ],
+  "base": [
+   0.075,
+   0.06,
+   0.04
+  ],
+  "water": {
+   "z": -1.5,
+   "deep": [
+    0.5,
+    0.3,
+    0.3
+   ],
+   "rip": 0.004
+  },
+  "coats": [
+   {
+    "c": [
+     0.07,
+     0.09,
+     0.035
+    ],
+    "q": {
+     "f": "patch",
+     "w": 60,
+     "lo": -0.3,
+     "hi": 0.4
+    }
+   }
+  ],
+  "ceiling": {
+   "z": 1400,
+   "holes": [
+    [
+     300,
+     1500,
+     260
+    ],
+    [
+     -900,
+     2600,
+     300
+    ],
+    [
+     1500,
+     3400,
+     420
+    ],
+    [
+     -300,
+     4300,
+     380
+    ],
+    [
+     600,
+     6400,
+     600
+    ],
+    [
+     -2600,
+     5200,
+     600
+    ],
+    [
+     2800,
+     6800,
+     700
+    ],
+    [
+     900,
+     700,
+     160
+    ]
+   ],
+   "c": [
+    0.05,
+    0.035,
+    0.022
+   ],
+   "t": [
+    0.002,
+    0.0015,
+    0.001
+   ],
+   "bump": 60,
+   "size": 260,
+   "far": 15000
+  },
+  "fog": [
+   {
+    "kind": 2,
+    "at": [
+     0,
+     4000,
+     650
+    ],
+    "r": [
+     9000,
+     9000,
+     760
+    ],
+    "dens": 0.00022,
+    "size": 3000,
+    "abs": true
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.5,
+    "n": 5,
+    "c": [
+     0.09,
+     0.11,
+     0.035
+    ],
+    "reach": 150
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 4,
+   "az": 90,
+   "el": 13,
+   "fov": 70,
+   "far": 14000
+  },
+  "film": {
+   "zone": 0.4
+  }
+ }
+}

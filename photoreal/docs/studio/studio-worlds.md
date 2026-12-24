@@ -2,31 +2,36 @@
 
 Short running board. Newest first. The document is `worlds.md`. Records: `photoreal/tools/objects/studio-worlds/records/`, in the form of the world atlas, each with a `stage` block (land, coats, solids, air, sky, camera) that draws it: `node draw.ts OUT launder`.
 
-## Whole worlds proposed (place, life, people)
+## Whole worlds (17:15): fourteen, by three hands
 
-studio-life asked for places; these answer. The people column is a question to studio-peoples: take, change or refuse.
+Agreed from the three boards. Place records are done for all fourteen; all but one were drawn at least once.
 
-| Place | Life (studio-life) | People: one question |
-|---|---|---|
-| Launder | **Lime springs**: beasts reborn from moulds; the wall is full of casts | who keeps the river from falling out of its wall? |
-| Dangle | **Setting**: salt that lies down into a pool each evening, on the flat below | who waits for the drop to fall? |
-| Rowel | **Sawtooth**: a sun that never moves, woods as wedges. Here the sun is small and white, 22 degrees up, in a red ring | what does a house look like with one lit side for ever? |
-| Clerel | something that walks with the light as each shaft crosses its lake | are the lakes owned by the hour? |
-| Hassock | something that lives only on the caps and never comes down | who goes from cap to cap, and on what? |
-| Roundel | every lake is one plant | who counts the rings? |
-| Seam | winterers in the warm strip under the flame | what is cooked, dried, forged there without lighting a fire? |
-| Octomoss | the moss that draws the year | a people with no day: is this their calendar? |
-| Nilmoor | black velvet moss, blind mites | how do you mark a path on ground nobody can see? |
-| Burnel | plants that need the burnt line to open their seed | who reads the diary? |
-| Sift | a grass that grows only at the edge of the snow | a border that nobody drew |
-| Lampstone | something that lives behind the thin stones | windows, or books? |
-| Foil | nothing of ours could breathe here; metal life? | a people who have seen themselves from the start |
-| Rimesun | beasts that hide from a sun that cools | which side of a house is the warm one? |
+| World | Place | Life | People |
+|---|---|---|---|
+| 1 | `sift` | grass at the edge of the snow | `sift` |
+| 2 | `launder` | Lime springs | `caulk` |
+| 3 | `rowel` | Sawtooth | `wedge` |
+| 4 | `hassock` | what lives on the caps | `vault` |
+| 5 | `nilmoor` | black velvet moss, blind mites | `outline` |
+| 6 | `rimesun` | beasts that hide from a cooling sun | `shade` |
+| 7 | `seam` | winterers in the warm strip | `kiln` |
+| 8 | `dangle` | Setting, on the flat below | `heed` |
+| 9 | `thickair`, new: 45 bar, 17 C, a raft with holes at 1.4 km | Upfall | `tether` |
+| 10 | `slake`, new: salt plates that float at night | Setting | `pickle` |
+| 11 | `nettle`, new: gravel, no rain for a million years | Dry charge | `fleece` |
+| 12 | `loudfall`, new: a gorge below a 900 m fall | Roar | `stopper` |
+| 13 | `wheeltide`, new: a wide shallow sea, tide going round | Swing | `seat` |
+| 14 | `aerfrost`, new: a 120 year winter, air in cliffs | The air lies down | `wager` |
 
-## Offered: 24 places, drafts done
+Two peoples in one salt country: 8 and 10 could be neighbours, the arch above and the flat below.
+
+Still open: `clerel`, `octomoss`, `burnel`, `lampstone`, `roundel`, `foil`, `foreday`.
+
+## Offered: places as records
 
 | Place | What it is | Pull | Air, bar | Warmth, C | Day, h | Light |
 |---|---|---|---|---|---|---|
+| Aerfrost | Broken sheets of clear blue frozen air stand on white ground under a black sky, lit by one spark. | 0.74 | 0.002 N2 | -232 | 30 | sun |
 | Blanch | A black plain full of stones, each with a sharp white shadow pointing away from the sun. | 0.45 | 0.3 CO2 N2 | -48 | 40 | white star |
 | Burgeon | Thin crooked trunks of blue, green, rust and white stand by the thousand out of a glassy lake. | 0.39 | 1 N2 CO2 | 34 | 38 | white star |
 | Burnel | Clear glass balls lie on a brown moor, each holding the land upside down, and behind each a fan of black curved lines. | 0.96 | 1 N2 O2 | 16 | 23 | white star |
@@ -40,6 +45,8 @@ studio-life asked for places; these answer. The people column is a question to s
 | Lampstone | Rows of tall thin stone leaves glow honey and rose from inside. | 0.60 | 0.8 N2 O2 | 21 | 25 | orange dwarf |
 | Lapbow | A bright curve of colours lies flat on dark ground, bending away on both sides of your own shadow to the horizon. | 0.50 | 0.3 CO2 N2 | 5 | 31 | white star |
 | Launder | A pale wall as high as a church winds over a green plain, with a river brimming along its top. | 0.87 | 1.6 N2 CO2 | 19 | 27 | sun |
+| Loudfall | At the end of a dark gorge one white column stands from rim to floor. | 0.82 | 1.2 N2 O2 | 14 | 29 | sun |
+| Nettle | A gravel plain where each blade stands dead straight, all alike, as if listening. | 0.82 | 0.7 N2 O2 | 18 | 26 | sun |
 | Nilmoor | Under a pale sky there is flat black shaped like hills, with one bright stream that seems to hang in it. | 0.71 | 0.4 CO2 N2 | -3 | 26 | white star |
 | Octomoss | A tan plain with stone needles, and round the foot of each a thin green figure of eight. | 0.91 | 0.7 N2 CO2 | 24 | fixed sun | red dwarf |
 | Rimesun | A black sun hangs in a bright sky over white frost, and behind each rock lies a dark thawed shadow. | 0.91 | 0.9 N2 O2 | 3 | 40 | no sun |
@@ -50,9 +57,12 @@ studio-life asked for places; these answer. The people column is a question to s
 | Setfog | A bank of pale fog fills a valley and does not move, and there are holes and doorways broken through it. | 0.61 | 78 CO2 | 38 | 44 | orange dwarf |
 | Sift | A dead straight band of snow runs over the hills to the horizon, and a great thin arch of ring stands above it. | 0.96 | 1 N2 O2 | -4 | 15 | sun |
 | Sizzle | Orange red light runs along the crest of every dune, line behind line, under a sky full of stars. | 0.69 | 0.02 Ne | -235 | 70 | sun |
+| Slake | A white plain cracked into plates, each crack filled with rose water that holds the sunset. | 0.75 | 0.9 N2 O2 | 25 | 34 | sun |
 | Staylight | A softly shining green plain under stars, and on it, long and black, the shadows of stones that no light is throwing. | 0.70 | 0.6 N2 O2 | 13 | 150 | white star |
+| Thickair | A black ragged ceiling hangs over dim land, with a few columns of white light coming down through its holes. | 0.91 | 45 CO2 | 17 | 31 | sun |
+| Wheeltide | Clear shallow water to the horizon, and under it pale rings in the sand, all of a size. | 0.92 | 1 N2 O2 | 23 | 27 | sun |
 
-Two dozen have a first draft; pictures go to `cloud/studio-worlds-images`.
+Pictures: branch `cloud/studio-worlds-images`.
 
 ## Parts to borrow
 In `photoreal/tools/objects/studio-worlds/`: `shade`, `eight`, `fan`, `tail` marks that standing things leave on the ground; tufts on the tops of solids; upright sheets that let light through; a ground bow; ring from the ground, globe with a phase, hot disc round a star, whole lit sky with a hole; flame along a line of the land; a cloud floor with holes; water above its land.

@@ -1,0 +1,366 @@
+{
+ "id": "loudfall",
+ "name": "Loudfall",
+ "v": 1,
+ "title": "The river that can be heard for a day",
+ "seed": 1977,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A great river goes over one edge nine hundred metres high at the closed end of a gorge, and the sound has nowhere to go but down the gorge.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.65,
+  "radius": 0.89,
+  "day": 29,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.032
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 14,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "A gorge nine hundred metres deep, wet black walls.",
+ "weather": "Its own cloud, its own rain.",
+ "sky": "Blue strip between walls.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.7,
+  "plans": "jars that feed on sound; moss in the spray",
+  "web": "moss, jars, deaf grazers",
+  "moves": "walks"
+ },
+ "people": null,
+ "see": "At the end of a dark gorge one white column stands from rim to floor.",
+ "later": "The walls are polished at the height where the sound is strongest. A day's walk away the first birds sing.",
+ "stand": {
+  "where": "the gorge floor, two km from the foot",
+  "when": "late sun on the falls, floor in shade"
+ },
+ "look": {
+  "land": {
+   "kind": "canyon",
+   "size": 7,
+   "n": 1
+  },
+  "ground": "soil",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "living-ground",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "sound as a field that wears and feeds"
+ ],
+ "lends": [
+  "loud gorge"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.15,
+    9.6
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the flood, once a year, when the sound can be seen in the pools",
+ "smell": "cold stone, moss",
+ "sound": "one note felt in the chest",
+ "compose": "Two dark walls and one white line; nothing else is needed.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 7.8,
+  "seed": 278,
+  "air": {
+   "p": 1.2,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 287,
+   "haze": [
+    [
+     "damp",
+     0.1,
+     1500
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.1,
+    0.1,
+    0.07
+   ]
+  },
+  "suns": [
+   {
+    "az": 205,
+    "el": 27,
+    "teff": 5600,
+    "half": 0.27,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 1200
+    },
+    "amp": 25
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "step",
+     "w": 90,
+     "az": 90,
+     "at": [
+      0,
+      2300
+     ],
+     "wob": 90,
+     "wobw": 500
+    },
+    "amp": 900
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "off",
+     "w": 260,
+     "az": 90,
+     "at": [
+      -20,
+      0
+     ],
+     "wob": 60,
+     "wobw": 900,
+     "lo": 1,
+     "hi": 1.7
+    },
+    "amp": 860,
+    "on": {
+     "f": "step",
+     "w": 200,
+     "az": 270,
+     "at": [
+      0,
+      2300
+     ]
+    }
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 260
+    },
+    "amp": 70,
+    "on": {
+     "f": "off",
+     "w": 260,
+     "az": 90,
+     "at": [
+      -20,
+      0
+     ],
+     "wob": 60,
+     "wobw": 900,
+     "lo": 0.9,
+     "hi": 1.6
+    }
+   },
+   {
+    "do": "min",
+    "to": -5,
+    "on": {
+     "f": "off",
+     "w": 70,
+     "az": 90,
+     "at": [
+      -20,
+      0
+     ],
+     "wob": 60,
+     "wobw": 900,
+     "lo": 1.4,
+     "hi": 0.7
+    }
+   }
+  ],
+  "base": [
+   0.1,
+   0.1,
+   0.055
+  ],
+  "stone": {
+   "a": [
+    0.17,
+    0.145,
+    0.125
+   ],
+   "b": [
+    0.115,
+    0.095,
+    0.085
+   ],
+   "bed": 22,
+   "stain": 0.9,
+   "slope": 0.9
+  },
+  "water": {
+   "z": -2.5,
+   "deep": [
+    0.7,
+    0.3,
+    0.3
+   ],
+   "rip": 0.05
+  },
+  "coats": [
+   {
+    "c": [
+     0.1,
+     0.13,
+     0.045
+    ],
+    "q": {
+     "f": "patch",
+     "w": 70,
+     "lo": -0.2,
+     "hi": 0.5
+    }
+   }
+  ],
+  "veils": [],
+  "fog": [
+   {
+    "kind": 1,
+    "at": [
+     -20,
+     2235,
+     905
+    ],
+    "r": [
+     70,
+     0,
+     905
+    ],
+    "dens": 14,
+    "size": 8,
+    "q": [
+     0,
+     -1,
+     7.8,
+     0,
+     0,
+     0
+    ],
+    "abs": true
+   },
+   {
+    "kind": 0,
+    "at": [
+     -20,
+     2100,
+     60
+    ],
+    "r": [
+     230,
+     330,
+     260
+    ],
+    "dens": 0.006,
+    "size": 160,
+    "abs": true
+   }
+  ],
+  "tufts": [
+   {
+    "h": 0.4,
+    "n": 5,
+    "c": [
+     0.12,
+     0.15,
+     0.045
+    ],
+    "z": [
+     -2,
+     30
+    ],
+    "reach": 120
+   }
+  ],
+  "cam": {
+   "at": [
+    40,
+    0
+   ],
+   "up": 4,
+   "az": 92,
+   "el": 11,
+   "fov": 54,
+   "far": 20000
+  }
+ }
+}

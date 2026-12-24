@@ -1,0 +1,302 @@
+{
+ "id": "aerfrost",
+ "name": "Aerfrost",
+ "v": 1,
+ "title": "The air lies down",
+ "seed": 993793,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "On its long thin orbit each winter lasts a hundred and twenty years, and the air itself falls as snow and lies in cliffs until the sun comes back.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.9,
+  "day": 30,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.7,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.65
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 38
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.002,
+  "mix": {
+   "N2": 1
+  }
+ },
+ "T": -232,
+ "swing": 6,
+ "wind": 0.5,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Blue white frozen air in sheets and cliffs over buried land.",
+ "weather": "None, for a hundred and twenty years at a time.",
+ "sky": "Black, the sun a hard spark.",
+ "life": {
+  "chem": "persist",
+  "feeds": "field",
+  "stand": 0.001,
+  "gets": 0.0001,
+  "plans": "towers of nitrogen ice that grow alike",
+  "web": "towers",
+  "moves": "grows"
+ },
+ "people": null,
+ "see": "Broken sheets of clear blue frozen air stand on white ground under a black sky, lit by one spark.",
+ "later": "Under the cliff is a door. It opens outward, which was a mistake.",
+ "stand": {
+  "where": "the foot of a cliff of air",
+  "when": "the last year of winter"
+ },
+ "look": {
+  "land": {
+   "kind": "ice",
+   "size": 5,
+   "n": 1
+  },
+  "ground": "blueice",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "living-ground",
+  "other-life",
+  "planet-air",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "air that freezes out and comes back over an orbit"
+ ],
+ "lends": [
+  "frozen air"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.00025,
+    0.016
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the first day the cliff smokes",
+ "smell": "none",
+ "sound": "none until spring, then all at once",
+ "compose": "Low light through standing sheets, everything else in black shade.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 7.4,
+  "seed": 290,
+  "air": {
+   "p": 0.002,
+   "mix": {
+    "N2": 1
+   },
+   "T": 52,
+   "haze": [
+    [
+     "clear",
+     0.003,
+     3000
+    ]
+   ],
+   "ground": [
+    0.7,
+    0.7,
+    0.7
+   ]
+  },
+  "suns": [
+   {
+    "az": 36,
+    "el": 6,
+    "teff": 5600,
+    "half": 0.012,
+    "flux": 0.0007
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 900,
+     "rough": 0.33
+    },
+    "amp": 9
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "plates",
+     "w": 60,
+     "wob": 0.15,
+     "out": "id"
+    },
+    "amp": 1.6
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "step",
+     "w": 7,
+     "az": 80,
+     "at": [
+      0,
+      210
+     ],
+     "wob": 110,
+     "wobw": 260
+    },
+    "amp": 26
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 5000
+    },
+    "amp": 900,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 2500,
+     "hi": 14000
+    }
+   }
+  ],
+  "base": [
+   0.8,
+   0.83,
+   0.88
+  ],
+  "tint": [
+   0.98,
+   1,
+   1.02
+  ],
+  "deep": 0.3,
+  "stone": {
+   "a": [
+    0.62,
+    0.7,
+    0.8
+   ],
+   "b": [
+    0.5,
+    0.58,
+    0.7
+   ],
+   "bed": 2.4,
+   "stain": 0,
+   "slope": 0.9
+  },
+  "coats": [
+   {
+    "c": [
+     0.12,
+     0.1,
+     0.09
+    ],
+    "by": "slope",
+    "lo": 0.75,
+    "hi": 1.1,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 2500,
+     "hi": 4000
+    }
+   }
+  ],
+  "sets": [
+   {
+    "shape": "slab",
+    "arg": [
+     1.3,
+     0.16,
+     0.7
+    ],
+    "mat": {
+     "of": "glass",
+     "c": [
+      0.78,
+      0.82,
+      0.88
+     ],
+     "c2": [
+      0.25,
+      0.12,
+      0.06
+     ],
+     "cloudy": 0.25,
+     "bump": 0.6
+    },
+    "size": [
+     0.8,
+     5
+    ],
+    "pow": 2.2,
+    "d": 24,
+    "share": 0.45,
+    "r": [
+     9,
+     700
+    ],
+    "sink": 0.1,
+    "on": {
+     "f": "patch",
+     "w": 60,
+     "lo": -0.3,
+     "hi": 0.3
+    }
+   }
+  ],
+  "view": {
+   "stars": 0.04
+  },
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 2,
+   "az": 90,
+   "el": 5,
+   "fov": 60
+  },
+  "film": {
+   "zone": -0.5
+  }
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "id": "slake",
+ "name": "Slake",
+ "v": 1,
+ "title": "The floor that melts at nine",
+ "seed": 496998,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "By day the air is dry enough to set salt and by night damp enough to melt it, so the floor is stone at noon and a pink pool before midnight.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.57,
+  "radius": 0.87,
+  "day": 34,
+  "locked": false,
+  "tilt": 5,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.828
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 25,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.1
+ },
+ "ground": "White salt in six-sided plates with pink water between.",
+ "weather": "Dry days, damp nights.",
+ "sky": "Clear, rose low down.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.3,
+  "plans": "salt-loving pink cells; a white thicket that lies down at evening",
+  "web": "cells, thicket, small swimmers",
+  "moves": "sinks, rises"
+ },
+ "people": null,
+ "see": "A white plain cracked into plates, each crack filled with rose water that holds the sunset.",
+ "later": "Anything heavy that is left out goes down a hand each night. There are carts under there.",
+ "stand": {
+  "where": "on the plates, early enough",
+  "when": "sundown"
+ },
+ "look": {
+  "land": {
+   "kind": "plain",
+   "size": 1,
+   "n": 1
+  },
+  "ground": "cream",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "living-ground",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "wild-worlds"
+ ],
+ "needs": [
+  "ground that is solid or liquid by the hour"
+ ],
+ "lends": [
+  "melting floor"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    30
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.113,
+    7.2
+   ]
+  }
+ },
+ "broken": [],
+ "moment": "the ten minutes when the plates begin to float",
+ "smell": "sea, violets",
+ "sound": "a creak that runs for kilometres",
+ "compose": "Nearly nothing: one level line, plates getting smaller, all the colour in the water.",
+ "stage": {
+  "v": 1,
+  "R": 6000000,
+  "g": 7.4,
+  "seed": 256,
+  "air": {
+   "p": 0.9,
+   "mix": {
+    "N2": 0.79,
+    "O2": 0.21
+   },
+   "T": 298,
+   "haze": [
+    [
+     "salt",
+     0.09,
+     900
+    ],
+    [
+     "clear",
+     0.015,
+     8000
+    ]
+   ],
+   "ground": [
+    0.55,
+    0.5,
+    0.48
+   ]
+  },
+  "suns": [
+   {
+    "az": 146,
+    "el": 5,
+    "teff": 5300,
+    "half": 0.3,
+    "flux": 1
+   }
+  ],
+  "land": [
+   {
+    "do": "add",
+    "q": {
+     "f": "plates",
+     "w": 2.6,
+     "wob": 0.16,
+     "lo": 0.02,
+     "hi": 0.13
+    },
+    "amp": 0.1
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 60,
+     "rough": 0.35
+    },
+    "amp": 0.1
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "rolls",
+     "w": 0.5
+    },
+    "amp": 0.006
+   },
+   {
+    "do": "add",
+    "q": {
+     "f": "ridges",
+     "w": 5000
+    },
+    "amp": 700,
+    "on": {
+     "f": "away",
+     "w": 1,
+     "lo": 9000,
+     "hi": 24000
+    }
+   }
+  ],
+  "base": [
+   0.8,
+   0.74,
+   0.71
+  ],
+  "tint": [
+   1.05,
+   1,
+   0.98
+  ],
+  "deep": 0.25,
+  "water": {
+   "z": 0.035,
+   "deep": [
+    0.4,
+    3.2,
+    2.2
+   ],
+   "rip": 0.002
+  },
+  "coats": [
+   {
+    "c": [
+     0.84,
+     0.47,
+     0.42
+    ],
+    "by": "z",
+    "lo": 0.05,
+    "hi": 0
+   },
+   {
+    "c": [
+     0.35,
+     0.28,
+     0.25
+    ],
+    "by": "z",
+    "lo": 40,
+    "hi": 160
+   }
+  ],
+  "cam": {
+   "at": [
+    0,
+    0
+   ],
+   "up": 1.7,
+   "az": 90,
+   "el": -3,
+   "fov": 60,
+   "far": 30000
+  },
+  "film": {
+   "meter": [
+    0,
+    0.5,
+    1,
+    1
+   ],
+   "zone": 0.4
+  }
+ }
+}
