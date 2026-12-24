@@ -1,0 +1,62 @@
+{
+ "v": 1,
+ "id": "hoar",
+ "name": "Hoar",
+ "web": "the-air-lies-down",
+ "base": "ground frost that is alive",
+ "option": "imaginedLife",
+ "seed": 209,
+ "size": 1,
+ "stuffs": {
+  "ice": {
+   "skin": "clear",
+   "ior": 1.21,
+   "rough": 0.15,
+   "scat": {
+    "mist": [3, 1]
+   },
+   "lose": {
+    "brown": [0.12, 0.1]
+   },
+   "g": 0.5,
+   "why": "nitrogen ice"
+  },
+  "thread": {
+   "skin": "dull",
+   "refl": [[0.465, 0.02], [0.55, 0.02], [0.61, 0.02], [0.9, 0.07700000000000001]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "blade",
+   "make": "sheet",
+   "stuff": "ice",
+   "at": {
+    "how": "patch",
+    "n": 150,
+    "r": 0.3,
+    "tilt": 0.22,
+    "turn": 0.1,
+    "stray": 0.5
+   },
+   "path": {
+    "L": {
+     "v": 0.085,
+     "by": 0.35
+    },
+    "bend": 0.15,
+    "n": 5
+   },
+   "w": [0.006, 0.011, 0.01, 0.002],
+   "sheet": {
+    "thick": 0.0016,
+    "ribs": 2,
+    "rib": 0.1,
+    "n": 8
+   }
+  }
+ ]
+}

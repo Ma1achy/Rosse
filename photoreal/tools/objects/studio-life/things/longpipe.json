@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "longpipe",
+ "name": "Longpipe",
+ "web": "hot-and-cold-moon",
+ "base": "ruled lines",
+ "option": "imaginedLife",
+ "seed": 1320,
+ "size": 1,
+ "stuffs": {
+  "tar": {
+   "skin": "dull",
+   "refl": [[0.465, 0.02], [0.55, 0.02], [0.61, 0.022], [0.9, 0.07970000000000001]],
+   "rough": 0.35,
+   "bump": 0.2,
+   "grain": 0.02,
+   "patch": 0.4,
+   "refl2": [[0.465, 0.05], [0.61, 0.06]]
+  },
+  "horn": {
+   "skin": "dull",
+   "refl": [[0.465, 0.09], [0.55, 0.1], [0.61, 0.12], [0.9, 0.21200000000000002]],
+   "rough": 0.3,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "pipe",
+   "make": "tube",
+   "stuff": "tar",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.5708,
+    "lift": 0.16
+   },
+   "path": {
+    "L": 60,
+    "n": 60
+   },
+   "w": [0.13, 0.15, 0.15, 0.15, 0.15, 0.13],
+   "tube": {
+    "rings": 120,
+    "ring": 0.035
+   },
+   "kids": [
+    {
+     "name": "hook",
+     "make": "tube",
+     "stuff": "horn",
+     "at": {
+      "how": "tip",
+      "n": 4,
+      "tilt": 0.5,
+      "r": 0.05
+     },
+     "path": {
+      "L": 1,
+      "bend": 2.6,
+      "n": 9
+     },
+     "w": [0.06, 0.045, 0.008]
+    }
+   ]
+  },
+  {
+   "name": "back",
+   "make": "tube",
+   "stuff": "horn",
+   "at": {
+    "how": "ring",
+    "n": 4,
+    "tilt": 1.5708,
+    "lift": 0.16,
+    "r": 0.05
+   },
+   "path": {
+    "L": 1,
+    "bend": -2.2,
+    "n": 9
+   },
+   "w": [0.06, 0.045, 0.008]
+  }
+ ]
+}

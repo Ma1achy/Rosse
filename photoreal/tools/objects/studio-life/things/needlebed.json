@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "needlebed",
+ "name": "Needlebed",
+ "web": "frost-slopes",
+ "base": "anything carried on many thin supports",
+ "option": "imaginedLife",
+ "seed": 108,
+ "size": 1,
+ "stuffs": {
+  "felt": {
+   "skin": "dull",
+   "refl": [[0.465, 0.12], [0.55, 0.2], [0.61, 0.16], [0.9, 0.32]],
+   "rough": 0.6,
+   "bump": 0.6,
+   "grain": 0.03,
+   "refl2": [[0.465, 0.17], [0.55, 0.27], [0.61, 0.25], [0.9, 0.41450000000000004]],
+   "patch": 0.3
+  },
+  "under": {
+   "skin": "dull",
+   "refl": [[0.465, 0.03], [0.55, 0.028], [0.61, 0.03], [0.9, 0.0905]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  },
+  "ice": {
+   "skin": "clear",
+   "ior": 1.31,
+   "rough": 0.12,
+   "scat": {
+    "mist": [0.6, 0.5]
+   },
+   "lose": [[0.465, 0.02], [0.55, 0.05], [0.61, 0.22]],
+   "g": 0.6,
+   "flow": 1,
+   "lines": 3,
+   "bump": 0.04,
+   "grain": 0.05
+  }
+ },
+ "parts": [
+  {
+   "name": "felt",
+   "make": "turn",
+   "stuff": "felt",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 0.6,
+    "tilt": 0.09
+   },
+   "turn": {
+    "line": [[0, -0.05], [1.1, -0.06], [1.5, 0], [1.42, 0.08], [0.8, 0.16], [0, 0.19]],
+    "bump": 0.008,
+    "bumps": 6
+   }
+  },
+  {
+   "name": "leg",
+   "make": "tube",
+   "stuff": "ice",
+   "at": {
+    "how": "disc",
+    "n": 400,
+    "r": 1.4,
+    "stray": 1.2,
+    "lift": -0.02
+   },
+   "path": {
+    "L": {
+     "v": 0.6,
+     "by": 0.06
+    },
+    "crook": 0.12,
+    "n": 6
+   },
+   "w": [0.012, 0.016, 0.013],
+   "tube": {
+    "sides": 6
+   }
+  }
+ ]
+}

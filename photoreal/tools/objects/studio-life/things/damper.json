@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "damper",
+ "name": "Damper",
+ "web": "organ-country",
+ "base": "rows of beating plates",
+ "option": "imaginedLife",
+ "seed": 411,
+ "size": 1,
+ "view": {
+  "az": 235,
+  "el": 14
+ },
+ "stuffs": {
+  "lead": {
+   "skin": "dull",
+   "refl": [[0.465, 0.125], [0.55, 0.12], [0.61, 0.12], [0.9, 0.21875]],
+   "rough": 0.5,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.075], [0.55, 0.07], [0.61, 0.07], [0.9, 0.15125]],
+   "patch": 0.4
+  }
+ },
+ "parts": [
+  {
+   "name": "sled",
+   "make": "flesh",
+   "stuff": "lead",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "flesh": {
+    "lines": [
+     {
+      "from": [-1.95, 0, 0.16],
+      "to": [1.95, 0, 0.16],
+      "w": [0.12, 0.12],
+      "deep": 0.7
+     },
+     {
+      "from": [-1.7, 0.12, 0.14],
+      "to": [1.7, 0.12, 0.14],
+      "w": [0.13, 0.13],
+      "mirror": true,
+      "deep": 0.7
+     }
+    ],
+    "blend": 0.1,
+    "cell": 0.03,
+    "fold": [0.14, 0.012]
+   }
+  },
+  {
+   "name": "plate",
+   "make": "turn",
+   "stuff": "lead",
+   "at": {
+    "how": "row",
+    "n": 19,
+    "r": 0.205,
+    "lift": 0.6,
+    "tilt": {
+     "v": 1.45,
+     "by": 0,
+     "wave": [0.2, 0.9, 0.11, 0]
+    },
+    "turn": 0.25,
+    "twist": 0.5,
+    "stray": 0.05
+   },
+   "turn": {
+    "line": [[0, -0.015], [0.36, -0.012], [0.42, 0], [0.36, 0.022], [0, 0.03]],
+    "squash": 1.05,
+    "n": 14
+   }
+  },
+  {
+   "name": "neck",
+   "make": "tube",
+   "stuff": "lead",
+   "at": {
+    "how": "row",
+    "n": 19,
+    "r": 0.205,
+    "lift": 0.18
+   },
+   "path": {
+    "L": 0.3,
+    "n": 3
+   },
+   "w": [0.06, 0.05]
+  },
+  {
+   "name": "foot",
+   "make": "tube",
+   "stuff": "lead",
+   "at": {
+    "how": "row",
+    "n": 40,
+    "r": 0.095,
+    "lift": 0.12,
+    "tilt": 1.9,
+    "turn": 0.25,
+    "twist": 0.5
+   },
+   "path": {
+    "L": 0.3,
+    "up": -0.8,
+    "n": 5
+   },
+   "w": [0.03, 0.02, 0.028]
+  }
+ ]
+}

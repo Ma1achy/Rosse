@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "id": "lodger",
+ "name": "Lodger",
+ "web": "foam-coast",
+ "base": "the biggest room in a foam",
+ "option": "imaginedLife",
+ "seed": 1724,
+ "size": 1,
+ "stuffs": {
+  "edge": {
+   "skin": "clear",
+   "ior": 1.34,
+   "rough": 0.15,
+   "scat": {
+    "mist": [30, 1]
+   },
+   "lose": {
+    "brown": [4, 0.1]
+   },
+   "g": 0.5
+  },
+  "film": {
+   "skin": "film",
+   "ior": 1.36,
+   "tran": 0.99,
+   "rough": 0.05,
+   "patch": 0.7,
+   "bump": 0.01,
+   "grain": 0.1
+  },
+  "vein": {
+   "skin": "dull",
+   "refl": [[0.465, 0.26], [0.55, 0.05], [0.61, 0.24], [0.9, 0.401]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.13], [0.55, 0.025], [0.61, 0.12], [0.9, 0.4]]
+  }
+ },
+ "parts": [
+  {
+   "name": "bank",
+   "make": "foam",
+   "stuff": "edge",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "foam": {
+    "cell": 1,
+    "r": [3.6, 3, 3.4],
+    "shape": "heap",
+    "stray": 0.17,
+    "edge": 0.012,
+    "walls": "film",
+    "left": 0.8
+   }
+  }
+ ]
+}

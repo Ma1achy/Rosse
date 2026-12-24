@@ -1,0 +1,62 @@
+{
+ "v": 1,
+ "id": "overpour",
+ "name": "Overpour",
+ "web": "stringy-lake",
+ "base": "living ropes of liquid",
+ "option": "imaginedLife",
+ "seed": 1118,
+ "size": 1,
+ "view": {
+  "az": 270
+ },
+ "stuffs": {
+  "syrup": {
+   "skin": "clear",
+   "ior": 1.37,
+   "rough": 0.03,
+   "scat": {
+    "mist": [1.2, 1]
+   },
+   "lose": {
+    "brown": [2.6, 0.09]
+   },
+   "g": 0.5,
+   "flow": 1,
+   "lines": 2
+  }
+ },
+ "parts": [
+  {
+   "name": "rise",
+   "make": "tube",
+   "stuff": "syrup",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": -0.3
+   },
+   "path": {
+    "L": 2.2,
+    "n": 8
+   },
+   "w": [0.6, 0.22, 0.17]
+  },
+  {
+   "name": "rope",
+   "make": "tube",
+   "stuff": "syrup",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 0
+   },
+   "path": {
+    "L": 19,
+    "bend": [2, 24, 19, 4, 0.6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    "n": 80
+   },
+   "w": [0.3, 0.17, 0.16, 0.15, 0.14, 0.13, 0.12]
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "id": "skylid",
+ "name": "Skylid",
+ "web": "dry-wind-lake",
+ "base": "films that ride damp air",
+ "option": "imaginedLife",
+ "seed": 512,
+ "size": 1,
+ "stuffs": {
+  "film": {
+   "skin": "film",
+   "ior": 1.36,
+   "tran": 0.99,
+   "rough": 0.05,
+   "patch": 0.5,
+   "bump": 0.01,
+   "grain": 0.1,
+   "why": "a skin a third of a wave thick"
+  },
+  "rim": {
+   "skin": "clear",
+   "ior": 1.36,
+   "rough": 0.15,
+   "scat": {
+    "mist": [12, 1]
+   },
+   "lose": {
+    "brown": [3, 0.1]
+   },
+   "g": 0.5
+  },
+  "hair": {
+   "skin": "dull",
+   "refl": [[0.465, 0.5], [0.55, 0.4], [0.61, 0.45], [0.9, 0.7250000000000001]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.3], [0.55, 0.24], [0.61, 0.27], [0.9, 0.4]]
+  }
+ },
+ "parts": [
+  {
+   "name": "film",
+   "make": "turn",
+   "stuff": "film",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 6.2,
+    "tilt": 0.12
+   },
+   "turn": {
+    "line": [[0.03, 0.32], [0.6, 0.3], [1.2, 0.18], [1.5, 0]],
+    "wall": 0,
+    "n": 30,
+    "ribs": 16,
+    "rib": 0.03
+   },
+   "film": [260, 480]
+  },
+  {
+   "name": "rim",
+   "make": "turn",
+   "stuff": "rim",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 6.2,
+    "tilt": 0.12
+   },
+   "turn": {
+    "line": [[1.48, 0], [1.5, -0.02], [1.52, 0], [1.5, 0.02], [1.48, 0.001]],
+    "n": 8
+   }
+  },
+  {
+   "name": "tassel",
+   "make": "tube",
+   "stuff": "hair",
+   "at": {
+    "how": "disc",
+    "n": 70,
+    "r": 0.12,
+    "lift": 6.5,
+    "tilt": 3.1,
+    "stray": 0.5
+   },
+   "path": {
+    "L": {
+     "v": 6,
+     "by": 0.25
+    },
+    "up": -3,
+    "crook": 0.3,
+    "side": {
+     "v": 0,
+     "by": 0,
+     "wave": [0.5, 6, 0.01, 0.5]
+    },
+    "n": 20
+   },
+   "w": [0.006, 0.004, 0.002]
+  }
+ ]
+}

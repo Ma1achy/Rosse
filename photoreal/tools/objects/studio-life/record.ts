@@ -15,10 +15,10 @@ export type How = 'one' | 'ring' | 'disc' | 'hex' | 'patch' | 'ball' | 'along' |
 /** Where copies of a part stand on its parent. */
 export interface At { how: How; n?: Num; /** Radius of a ring, disc, patch or ball; step of a hex or row. */ r?: Num; /** Angle away from the parent's own direction, rad. */ tilt?: Num; /** Turn of the first one, and extra turn from each to the next, in turns. */ turn?: Num; twist?: number; from?: Num; to?: Num; /** Scatter of place, angle and size. */ stray?: number; /** Size of the first and last. */ size?: [number, number]; /** Up or down the parent's direction, m. */ lift?: Num; /** Share left out, by lot. */ gaps?: number; squash?: number }
 export interface PartRec {
-  name: string; make: 'tube' | 'sheet' | 'turn' | 'drop' | 'flesh' | 'limb' | 'string' | 'none'; stuff?: string; at?: At; path?: Path;
+  name: string; make: 'tube' | 'sheet' | 'turn' | 'drop' | 'flesh' | 'limb' | 'string' | 'foam' | 'none'; stuff?: string; at?: At; path?: Path;
   /** Half width along the length, m. */ w?: Curve;
   tube?: { flat?: number; sides?: number; rings?: number; ring?: Num; point?: number; round?: number; hollow?: number };
-  sheet?: { /** Roll across, rad at the edge (+ cups forward). */ cup?: Curve; ruffle?: Num; waves?: number; /** Teeth or lobes of the edge. */ lobes?: number; lobe?: number; ribs?: number; rib?: number; /** Thickness, m: 0 is a skin with no inside. */ thick?: number; /** Holes, share. */ torn?: number; n?: number };
+  sheet?: { /** Roll across, rad at the edge (+ cups forward). */ cup?: Curve; ruffle?: Num; waves?: number; /** Teeth or lobes of the edge. */ lobes?: number; lobe?: number; ribs?: number; rib?: number; /** Thickness, m: 0 is a skin with no inside. */ thick?: number; /** Holes, share. */ torn?: number; /** Threads along the lines of the sheet, of this half width in m, in place of a skin. */ net?: number; n?: number };
   /** Outline as [radius, height] points, turned round the axis. Closed if `wall` is 0; else a skin that thick. */
   turn?: { line: [Num, Num][]; wall?: number; ribs?: number; rib?: Num; ripple?: number; twist?: Num; /** Share of the full round. */ arc?: number; bump?: number; bumps?: number; n?: number; squash?: Num };
   drop?: { r: Num; long?: Num; bump?: number };
@@ -26,14 +26,15 @@ export interface PartRec {
   flesh?: { lines: { from: V3; to: V3; w: [number, number]; bow?: number; deep?: number; mirror?: boolean; ring?: number }[]; blend?: number; cell?: number; fold?: [number, number]; wart?: [number, number]; plate?: [number, number]; breath?: Num; lean?: Num };
   /** A leg from its place to a foot that is planted while it bears weight. */
   limb?: { reach: number; knee: number; joints?: number; stride: number; time: number; duty: number; lift: number; order: number; foot?: number };
+  /** Rooms of a foam: walls that meet by threes at 120 degrees, edges by fours (cells of fourteen faces, bent by lot). `shape` heap stands on the ground, ball floats. Edges take `stuff`, walls take `film`. */
+  foam?: { cell: number; r: V3; shape: 'heap' | 'ball'; stray?: number; edge: number; walls?: string; /** Share of walls that are left. */ left?: number };
   string?: { to: string; sag: Num; beads?: number; bead?: number };
   tone?: { along?: [number, V3][]; across?: [number, V3][]; spots?: { size: number; share: number; to: V3 }; bands?: { n: number; share: number; to: V3 } };
   /** Kelvin and film thickness in nm, root and tip. */ T?: [number, number]; film?: [number, number]; kids?: PartRec[]; /** Leave out when far away. */ fine?: boolean;
 }
 export interface Thing {
-  v: 1; id: string; name: string; web: string; role: string; honesty: 'ordinary' | 'plausible' | 'speculative' | 'invented'; line: string; chem: string; needs: { T: [number, number]; p: [number, number]; g: [number, number] };
-  energy: { from: string; watts: string }; life: { grows: string; moves: string; feeds: string; mates: string; sleeps: string; dies: string }; wait: string; base: string;
-  seed: number; /** Metres of one unit of its parts. */ size: Num; stuffs: Record<string, StuffRec>; parts: PartRec[]; /** Metres a second it travels. */ go?: Num; view?: { az?: number; el?: number; fit?: number }; option: 'imaginedLife';
+  v: 1; id: string; /** Its words (cause, energy, life, honesty) are in life.json under the same id. */ name: string; web: string; base: string; option: 'imaginedLife';
+  seed: number; /** Metres of one unit of its parts. */ size: Num; stuffs: Record<string, StuffRec>; parts: PartRec[]; /** Metres a second it travels. */ go?: Num; view?: { az?: number; el?: number; fit?: number };
 }
 const DIR = new URL('./things/', import.meta.url);
 export const read = (id: string): Thing => JSON.parse(readFileSync(new URL(id + '.json', DIR), 'utf8')) as Thing;

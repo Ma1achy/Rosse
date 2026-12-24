@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "stairleaf",
+ "name": "Stairleaf",
+ "web": "hot-and-cold-moon",
+ "base": "leaves that roll up",
+ "option": "imaginedLife",
+ "seed": 1522,
+ "size": 1,
+ "view": {
+  "az": 250,
+  "el": 14
+ },
+ "stuffs": {
+  "post": {
+   "skin": "dull",
+   "refl": [[0.465, 0.11], [0.55, 0.13], [0.61, 0.16], [0.9, 0.266]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  },
+  "leaf": {
+   "skin": "dull",
+   "refl": [[0.465, 0.026], [0.55, 0.032], [0.61, 0.028], [0.9, 0.0932]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.0013], [0.55, 0.0016], [0.61, 0.0014000000000000002], [0.9, 0.4]]
+  }
+ },
+ "parts": [
+  {
+   "name": "leaf",
+   "make": "sheet",
+   "stuff": "leaf",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.5708,
+    "lift": 0.03
+   },
+   "path": {
+    "L": 13,
+    "bend": [0, 0, 0, 0, 0, 0, 0, 6, 16, 30, 60],
+    "n": 120
+   },
+   "w": 0.75,
+   "sheet": {
+    "thick": 0.03,
+    "ribs": 7,
+    "rib": 0.012,
+    "n": 90
+   }
+  },
+  {
+   "name": "foot",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 9.3
+   },
+   "kids": [
+    {
+     "name": "post",
+     "make": "tube",
+     "stuff": "post",
+     "at": {
+      "how": "ring",
+      "n": 2,
+      "r": 0.95,
+      "turn": 0.25
+     },
+     "path": {
+      "L": 1.9,
+      "crook": 0.08,
+      "n": 8
+     },
+     "w": [0.14, 0.09, 0.11]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "stander",
+ "name": "Stander",
+ "web": "the-air-lies-down",
+ "base": "towers of fins, bodies borrowed from the air",
+ "option": "imaginedLife",
+ "seed": 108,
+ "size": 1,
+ "stuffs": {
+  "ice": {
+   "skin": "clear",
+   "ior": 1.21,
+   "rough": 0.1,
+   "scat": {
+    "mist": [0.35, 1]
+   },
+   "lose": {
+    "brown": [0.06, 0.1]
+   },
+   "g": 0.5,
+   "flow": 1.5,
+   "lines": 1.2,
+   "bump": 0.05,
+   "grain": 0.15,
+   "why": "nitrogen ice, clear but for old frost lines"
+  },
+  "core": {
+   "skin": "dull",
+   "refl": [[0.465, 0.03], [0.55, 0.025], [0.61, 0.03], [0.9, 0.0905]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "stem",
+   "make": "tube",
+   "stuff": "ice",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "path": {
+    "L": 11,
+    "crook": 0.03,
+    "n": 12
+   },
+   "w": [0.5, 0.4, 0.3, 0.12]
+  },
+  {
+   "name": "fin",
+   "make": "sheet",
+   "stuff": "ice",
+   "at": {
+    "how": "ring",
+    "n": 6,
+    "r": 0.25,
+    "stray": 0.12,
+    "size": [1, 0.86]
+   },
+   "path": {
+    "L": {
+     "v": 11.4,
+     "by": 0.08
+    },
+    "bend": [-0.12, -0.05, 0.1, 0.25],
+    "n": 30
+   },
+   "w": [0.7, 1.5, 1.7, 1.5, 1.15, 0.75, 0.2],
+   "sheet": {
+    "thick": 0.16,
+    "lobes": 9,
+    "lobe": 0.16,
+    "n": 46
+   }
+  },
+  {
+   "name": "spindle",
+   "make": "drop",
+   "stuff": "core",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 3.2
+   },
+   "drop": {
+    "r": 0.09,
+    "long": 3.4
+   }
+  }
+ ]
+}

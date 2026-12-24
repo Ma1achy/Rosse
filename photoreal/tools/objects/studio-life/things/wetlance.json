@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "wetlance",
+ "name": "Wetlance",
+ "web": "foam-coast",
+ "base": "walkers through films",
+ "option": "imaginedLife",
+ "seed": 2027,
+ "size": 1,
+ "view": {
+  "az": 285
+ },
+ "stuffs": {
+  "wet": {
+   "skin": "clear",
+   "ior": 1.38,
+   "rough": 0.06,
+   "scat": {
+    "mist": [9, 1]
+   },
+   "lose": {
+    "brown": [2.2, 0.14]
+   },
+   "g": 0.5
+  }
+ },
+ "parts": [
+  {
+   "name": "hub",
+   "make": "drop",
+   "stuff": "wet",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 1.75
+   },
+   "drop": {
+    "r": 0.085,
+    "long": 1.6
+   }
+  },
+  {
+   "name": "beak",
+   "make": "tube",
+   "stuff": "wet",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 1.88,
+    "tilt": 1.25
+   },
+   "path": {
+    "L": 1.25,
+    "bend": 0.12,
+    "n": 8
+   },
+   "w": [0.05, 0.022, 0.008]
+  },
+  {
+   "name": "leg",
+   "make": "limb",
+   "stuff": "wet",
+   "at": {
+    "how": "ring",
+    "n": 5,
+    "r": 0.05,
+    "lift": 1.75,
+    "tilt": 1.2
+   },
+   "path": {
+    "L": 2.5
+   },
+   "w": [0.024, 0.013, 0.018, 0.01, 0.012],
+   "limb": {
+    "reach": 0.95,
+    "knee": 1.2,
+    "stride": 0.6,
+    "time": 3,
+    "duty": 0.8,
+    "lift": 0.2,
+    "order": 0.4
+   }
+  }
+ ]
+}

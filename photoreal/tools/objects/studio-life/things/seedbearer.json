@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "id": "seedbearer",
+ "name": "Seedbearer",
+ "web": "unfrozen-lake",
+ "base": "a needle that carries one spark",
+ "option": "imaginedLife",
+ "seed": 1017,
+ "size": 1,
+ "view": {
+  "az": 268
+ },
+ "stuffs": {
+  "white": {
+   "skin": "dull",
+   "refl": [[0.465, 0.7], [0.55, 0.68], [0.61, 0.66], [0.9, 0.8]],
+   "rough": 0.25,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.5], [0.55, 0.47], [0.61, 0.45], [0.9, 0.7250000000000001]],
+   "patch": 0.2
+  },
+  "horn": {
+   "skin": "dull",
+   "refl": [[0.465, 0.14], [0.55, 0.19], [0.61, 0.24], [0.9, 0.374]],
+   "rough": 0.25,
+   "bump": 0.25,
+   "grain": 0.01
+  },
+  "ice": {
+   "skin": "dull",
+   "refl": [[0.465, 0.92], [0.55, 0.86], [0.61, 0.8], [0.9, 0.8]],
+   "rough": 0.2,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.6900000000000001], [0.55, 0.645], [0.61, 0.6000000000000001], [0.9, 0.4]],
+   "why": "thousands of ice faces throw back all colours"
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "make": "turn",
+   "stuff": "white",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.5708
+   },
+   "turn": {
+    "line": [[0, -1.6], [0.05, -1.5], [0.12, -0.9], [0.19, 0], [0.17, 0.8], [0.09, 1.25], [0.075, 1.36]],
+    "n": 40
+   },
+   "kids": [
+    {
+     "name": "keel",
+     "make": "sheet",
+     "stuff": "white",
+     "at": {
+      "how": "skin",
+      "n": 3,
+      "twist": 0.3333,
+      "from": 0.12,
+      "to": 0.12,
+      "tilt": -0.9
+     },
+     "path": {
+      "L": 0.4,
+      "bend": 0.3
+     },
+     "w": [0.05, 0.12, 0.02],
+     "sheet": {
+      "thick": 0.012
+     }
+    }
+   ]
+  },
+  {
+   "name": "case",
+   "make": "turn",
+   "stuff": "horn",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 1.36,
+    "tilt": 1.5708
+   },
+   "turn": {
+    "line": [[0.07, 0], [0.125, 0.05], [0.14, 0.13], [0.12, 0.17]],
+    "wall": 0.02
+   }
+  },
+  {
+   "name": "fan",
+   "make": "sheet",
+   "stuff": "ice",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 1.45,
+    "tilt": 1.5708
+   },
+   "path": {
+    "L": 0.01,
+    "n": 3
+   },
+   "w": 0.001
+  },
+  {
+   "name": "spread",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 1.45,
+    "tilt": 1.5708
+   },
+   "kids": [
+    {
+     "name": "feather",
+     "make": "sheet",
+     "stuff": "ice",
+     "at": {
+      "how": "ball",
+      "n": 46,
+      "r": 0.02,
+      "from": 0.05,
+      "to": 1,
+      "stray": 0.4
+     },
+     "path": {
+      "L": {
+       "v": 1.35,
+       "by": 0.2
+      },
+      "crook": 0.05,
+      "n": 14
+     },
+     "w": [0.01, 0.05, 0.12, 0.16, 0.13, 0.06, 0.005],
+     "sheet": {
+      "lobes": 17,
+      "lobe": 0.75,
+      "cup": 0.25,
+      "n": 36
+     },
+     "kids": [
+      {
+       "name": "needle",
+       "make": "sheet",
+       "stuff": "ice",
+       "at": {
+        "how": "along",
+        "n": 26,
+        "from": 0.2,
+        "to": 0.97,
+        "tilt": 1,
+        "twist": 0.5,
+        "stray": 0.3,
+        "size": [1, 0.5]
+       },
+       "path": {
+        "L": 0.3,
+        "n": 5
+       },
+       "w": [0.006, 0.03, 0.03, 0.002],
+       "sheet": {
+        "lobes": 6,
+        "lobe": 0.7,
+        "n": 10
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

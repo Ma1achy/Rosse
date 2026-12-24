@@ -1,0 +1,50 @@
+{
+ "v": 1,
+ "id": "lacer",
+ "name": "Lacer",
+ "web": "foam-coast",
+ "base": "stiff frames left by foam",
+ "option": "imaginedLife",
+ "seed": 1623,
+ "size": 1,
+ "stuffs": {
+  "strut": {
+   "skin": "dull",
+   "refl": [[0.465, 0.66], [0.55, 0.7], [0.61, 0.72], [0.9, 0.8]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.52], [0.55, 0.57], [0.61, 0.6], [0.9, 0.8]],
+   "patch": 0.3
+  },
+  "film": {
+   "skin": "film",
+   "ior": 1.36,
+   "tran": 0.99,
+   "rough": 0.05,
+   "patch": 1.5,
+   "bump": 0.01,
+   "grain": 0.1
+  }
+ },
+ "parts": [
+  {
+   "name": "frame",
+   "make": "foam",
+   "stuff": "strut",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "foam": {
+    "cell": 2.3,
+    "r": [8, 5, 10],
+    "shape": "heap",
+    "stray": 0.16,
+    "edge": 0.035,
+    "walls": "film",
+    "left": 0.02
+   }
+  }
+ ]
+}

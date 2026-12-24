@@ -1,0 +1,93 @@
+{
+ "v": 1,
+ "id": "sheaf",
+ "name": "Sheaf",
+ "web": "wet-caves",
+ "base": "bundles of straws",
+ "option": "imaginedLife",
+ "seed": 310,
+ "size": 1,
+ "stuffs": {
+  "bone": {
+   "skin": "clear",
+   "ior": 1.45,
+   "rough": 0.35,
+   "scat": {
+    "mist": [30, 1]
+   },
+   "lose": {
+    "brown": [0.25, 0.1]
+   },
+   "g": 0.5
+  }
+ },
+ "parts": [
+  {
+   "name": "up",
+   "make": "tube",
+   "stuff": "bone",
+   "at": {
+    "how": "disc",
+    "n": 420,
+    "r": 0.42,
+    "tilt": 0.02,
+    "lift": 3.9,
+    "stray": 0.02
+   },
+   "path": {
+    "L": {
+     "v": 8,
+     "by": 0.02
+    },
+    "bend": [0, 0.05, 0.3, 1.6],
+    "n": 10
+   },
+   "w": 0.024,
+   "tube": {
+    "sides": 6
+   }
+  },
+  {
+   "name": "down",
+   "make": "tube",
+   "stuff": "bone",
+   "at": {
+    "how": "disc",
+    "n": 420,
+    "r": 0.42,
+    "tilt": 3.1416,
+    "lift": 4.1,
+    "stray": 0.02
+   },
+   "path": {
+    "L": {
+     "v": 4,
+     "by": 0.02
+    },
+    "bend": [0, 0.5, 1.5],
+    "n": 8
+   },
+   "w": 0.024,
+   "tube": {
+    "sides": 6
+   }
+  },
+  {
+   "name": "tie",
+   "make": "turn",
+   "stuff": "bone",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 4
+   },
+   "turn": {
+    "line": [[0.42, -0.4], [0.5, -0.2], [0.52, 0.1], [0.44, 0.4]],
+    "bump": 0.05,
+    "bumps": 4,
+    "ribs": 9,
+    "rib": 0.05
+   }
+  }
+ ]
+}

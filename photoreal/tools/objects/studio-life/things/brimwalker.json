@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "id": "brimwalker",
+ "name": "Brimwalker",
+ "web": "settling",
+ "base": "crescents that walk one way round",
+ "option": "imaginedLife",
+ "seed": 512,
+ "size": 1,
+ "stuffs": {
+  "hide": {
+   "skin": "dull",
+   "refl": [[0.465, 0.12], [0.55, 0.18], [0.61, 0.25], [0.9, 0.3875]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.08], [0.55, 0.11], [0.61, 0.15], [0.9, 0.2525]],
+   "patch": 0.3
+  },
+  "brush": {
+   "skin": "dull",
+   "refl": [[0.465, 0.05], [0.55, 0.08], [0.61, 0.12], [0.9, 0.21200000000000002]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "make": "tube",
+   "stuff": "hide",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.5708,
+    "lift": 0.75
+   },
+   "path": {
+    "L": 3,
+    "side": 0.75,
+    "n": 26
+   },
+   "w": [0.05, 0.2, 0.27, 0.28, 0.24, 0.14, 0.05],
+   "tube": {
+    "flat": 0.8,
+    "rings": 15,
+    "ring": 0.1
+   },
+   "kids": [
+    {
+     "name": "leg",
+     "make": "tube",
+     "stuff": "hide",
+     "at": {
+      "how": "along",
+      "n": 9,
+      "from": 0.1,
+      "to": 0.9,
+      "tilt": 2.4,
+      "twist": 0,
+      "turn": 0.25
+     },
+     "path": {
+      "L": 0.8,
+      "up": -1,
+      "n": 6
+     },
+     "w": [0.07, 0.05, 0.06]
+    },
+    {
+     "name": "leg2",
+     "make": "tube",
+     "stuff": "hide",
+     "at": {
+      "how": "along",
+      "n": 9,
+      "from": 0.1,
+      "to": 0.9,
+      "tilt": 2.4,
+      "twist": 0,
+      "turn": 0.75
+     },
+     "path": {
+      "L": 0.55,
+      "up": -1,
+      "n": 6
+     },
+     "w": [0.07, 0.05, 0.06]
+    },
+    {
+     "name": "bristle",
+     "make": "tube",
+     "stuff": "brush",
+     "at": {
+      "how": "along",
+      "n": 90,
+      "from": 0.06,
+      "to": 0.94,
+      "tilt": 1.9,
+      "twist": 0,
+      "turn": 0.72,
+      "stray": 0.3
+     },
+     "path": {
+      "L": 0.42,
+      "up": -0.6,
+      "n": 4
+     },
+     "w": [0.008, 0.004]
+    }
+   ]
+  }
+ ]
+}

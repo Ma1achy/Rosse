@@ -1,0 +1,74 @@
+{
+ "v": 1,
+ "id": "staple",
+ "name": "Staple",
+ "web": "duskhills",
+ "base": "living stitches",
+ "option": "imaginedLife",
+ "seed": 1017,
+ "size": 1,
+ "view": {
+  "az": 270
+ },
+ "stuffs": {
+  "brass": {
+   "skin": "metal",
+   "n": [[0.465, 1.2], [0.55, 0.6], [0.61, 0.4]],
+   "k": [[0.465, 1.9], [0.55, 2.5], [0.61, 3.1]],
+   "filmN": 2,
+   "rough": 0.35,
+   "crust": 0.25,
+   "refl2": [[0.465, 0.06], [0.61, 0.14]],
+   "patch": 0.05,
+   "why": "zinc and copper drawn from the gravel"
+  }
+ },
+ "parts": [
+  {
+   "name": "bar",
+   "make": "tube",
+   "stuff": "brass",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": -1,
+    "lift": 0
+   },
+   "path": {
+    "L": 0.3,
+    "bend": {
+     "v": 2,
+     "by": 0.1,
+     "wave": [0.35, 2.4, 0.2, 0]
+    },
+    "n": 16
+   },
+   "w": [0.004, 0.014, 0.017, 0.014, 0.004],
+   "tube": {
+    "flat": 0.7
+   },
+   "kids": [
+    {
+     "name": "barb",
+     "make": "tube",
+     "stuff": "brass",
+     "at": {
+      "how": "along",
+      "n": 10,
+      "from": 0.02,
+      "to": 0.98,
+      "tilt": 0.5,
+      "twist": 0.5,
+      "size": [1, 1]
+     },
+     "path": {
+      "L": 0.03,
+      "bend": 0.8,
+      "n": 4
+     },
+     "w": [0.004, 0.001]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "ramp",
+ "name": "Ramp",
+ "web": "sawtooth",
+ "base": "brush trees lit from one side",
+ "option": "imaginedLife",
+ "seed": 512,
+ "size": 1,
+ "view": {
+  "az": 300
+ },
+ "stuffs": {
+  "bark": {
+   "skin": "dull",
+   "refl": [[0.465, 0.12], [0.55, 0.15], [0.61, 0.2], [0.9, 0.32]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.07], [0.55, 0.08], [0.61, 0.1], [0.9, 0.185]],
+   "patch": 0.3
+  },
+  "leaf": {
+   "skin": "dull",
+   "refl": [[0.465, 0.026], [0.55, 0.028], [0.61, 0.045], [0.9, 0.11075]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.013], [0.55, 0.014], [0.61, 0.0225], [0.9, 0.4]]
+  }
+ },
+ "parts": [
+  {
+   "name": "pole",
+   "make": "tube",
+   "stuff": "bark",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "path": {
+    "L": {
+     "v": 14,
+     "by": 0.1
+    },
+    "crook": 0.06,
+    "side": 0.03,
+    "n": 16
+   },
+   "w": [0.19, 0.12, 0.07],
+   "kids": [
+    {
+     "name": "bough",
+     "make": "tube",
+     "stuff": "bark",
+     "at": {
+      "how": "along",
+      "n": 44,
+      "from": 0.74,
+      "to": 1,
+      "tilt": 1.15,
+      "twist": 0.03,
+      "turn": -0.04,
+      "stray": 0.5
+     },
+     "path": {
+      "L": 2.8,
+      "up": 0.25,
+      "side": {
+       "v": 0,
+       "by": 0,
+       "wave": [0.3, 5, 0.1, 0.2]
+      },
+      "crook": 0.3,
+      "n": 6
+     },
+     "w": [0.03, 0.012],
+     "kids": [
+      {
+       "name": "leaf",
+       "make": "sheet",
+       "stuff": "leaf",
+       "at": {
+        "how": "along",
+        "n": 16,
+        "from": 0.05,
+        "to": 1,
+        "tilt": 0.95,
+        "twist": 0.5,
+        "stray": 0.6
+       },
+       "path": {
+        "L": 0.62,
+        "bend": -0.4,
+        "n": 4
+       },
+       "w": [0.09, 0.12, 0.02],
+       "sheet": {
+        "cup": 0.3,
+        "n": 6
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

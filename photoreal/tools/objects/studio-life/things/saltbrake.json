@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "id": "saltbrake",
+ "name": "Saltbrake",
+ "web": "setting",
+ "base": "crystal thickets",
+ "option": "imaginedLife",
+ "seed": 1219,
+ "size": 1,
+ "stuffs": {
+  "salt": {
+   "skin": "clear",
+   "ior": 1.54,
+   "rough": 0.3,
+   "scat": {
+    "mist": [70, 0.2]
+   },
+   "lose": {
+    "sum": [
+     0.4,
+     {
+      "dip": [14, 0.53, 0.05]
+     }
+    ]
+   },
+   "g": 0.3,
+   "bump": 0.15,
+   "grain": 0.004,
+   "why": "rock salt full of brine drops; the film inside takes the green"
+  }
+ },
+ "parts": [
+  {
+   "name": "twig",
+   "make": "tube",
+   "stuff": "salt",
+   "at": {
+    "how": "disc",
+    "n": 15,
+    "r": 0.17,
+    "tilt": 0.7,
+    "stray": 1
+   },
+   "path": {
+    "L": {
+     "v": 0.34,
+     "by": 0.4
+    },
+    "crook": 0.55,
+    "up": 0.5,
+    "n": 9
+   },
+   "w": [0.017, 0.013, 0.008],
+   "tube": {
+    "sides": 6
+   },
+   "kids": [
+    {
+     "name": "spray",
+     "make": "tube",
+     "stuff": "salt",
+     "at": {
+      "how": "along",
+      "n": 6,
+      "from": 0.25,
+      "to": 1,
+      "tilt": 0.85,
+      "stray": 0.9,
+      "size": [1, 0.7]
+     },
+     "path": {
+      "L": 0.17,
+      "crook": 0.7,
+      "up": 0.3,
+      "n": 6
+     },
+     "w": [0.01, 0.005],
+     "tube": {
+      "sides": 6
+     },
+     "kids": [
+      {
+       "name": "tine",
+       "make": "tube",
+       "stuff": "salt",
+       "at": {
+        "how": "along",
+        "n": 5,
+        "from": 0.2,
+        "to": 1,
+        "tilt": 0.95,
+        "stray": 0.9,
+        "size": [1, 0.6]
+       },
+       "path": {
+        "L": 0.07,
+        "crook": 0.5,
+        "n": 3
+       },
+       "w": [0.005, 0.002],
+       "tube": {
+        "sides": 5
+       },
+       "fine": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "id": "globe",
+ "name": "Globe",
+ "web": "foam-coast",
+ "base": "films round something small",
+ "option": "imaginedLife",
+ "seed": 1926,
+ "size": 1,
+ "stuffs": {
+  "film": {
+   "skin": "film",
+   "ior": 1.36,
+   "tran": 0.99,
+   "rough": 0.05,
+   "patch": 0.8,
+   "bump": 0.01,
+   "grain": 0.1
+  },
+  "egg": {
+   "skin": "clear",
+   "ior": 1.36,
+   "rough": 0.15,
+   "scat": {
+    "mist": [16, 1]
+   },
+   "lose": {
+    "brown": [3, 0.1]
+   },
+   "g": 0.5
+  },
+  "dark": {
+   "skin": "dull",
+   "refl": [[0.465, 0.06], [0.55, 0.05], [0.61, 0.1], [0.9, 0.185]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "outer",
+   "make": "turn",
+   "stuff": "film",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 0
+   },
+   "turn": {
+    "line": [[0.36, 0], [0.455, 0.14], [0.5, 0.4], [0.42, 0.68], [0.24, 0.85], [0, 0.9]],
+    "n": 60
+   },
+   "film": [640, 150]
+  },
+  {
+   "name": "inner",
+   "make": "turn",
+   "stuff": "film",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 0.07,
+    "lift": 0
+   },
+   "turn": {
+    "line": [[0.17, 0], [0.225, 0.09], [0.23, 0.22], [0.17, 0.36], [0.09, 0.42], [0, 0.435]],
+    "n": 40
+   },
+   "film": [520, 260]
+  },
+  {
+   "name": "child",
+   "make": "flesh",
+   "stuff": "egg",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 0.07
+   },
+   "flesh": {
+    "lines": [
+     {
+      "from": [0, 0, 0.06],
+      "to": [0.01, 0, 0.13],
+      "w": [0.06, 0.035]
+     },
+     {
+      "from": [-0.03, 0, 0.03],
+      "to": [-0.1, 0, 0.02],
+      "w": [0.03, 0.015]
+     }
+    ],
+    "blend": 0.03,
+    "cell": 0.006
+   }
+  },
+  {
+   "name": "eye",
+   "make": "drop",
+   "stuff": "dark",
+   "at": {
+    "how": "ring",
+    "n": 2,
+    "r": 0.095,
+    "lift": 0.135,
+    "turn": -0.05,
+    "twist": -0.4
+   },
+   "drop": {
+    "r": 0.006
+   }
+  }
+ ]
+}

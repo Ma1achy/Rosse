@@ -1,0 +1,67 @@
+{
+ "v": 1,
+ "id": "snug",
+ "name": "Snug",
+ "web": "frostwork",
+ "base": "small warm cushions",
+ "option": "imaginedLife",
+ "seed": 1421,
+ "size": 1,
+ "stuffs": {
+  "fur": {
+   "skin": "dull",
+   "refl": [[0.465, 0.32], [0.55, 0.42], [0.61, 0.5], [0.9, 0.7250000000000001]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.128], [0.55, 0.168], [0.61, 0.2], [0.9, 0.4]]
+  },
+  "skin": {
+   "skin": "dull",
+   "refl": [[0.465, 0.05], [0.55, 0.05], [0.61, 0.09], [0.9, 0.17149999999999999]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "make": "drop",
+   "stuff": "skin",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 0.03
+   },
+   "drop": {
+    "r": 0.06,
+    "long": 0.55
+   }
+  },
+  {
+   "name": "hair",
+   "make": "tube",
+   "stuff": "fur",
+   "at": {
+    "how": "ball",
+    "n": 900,
+    "r": 0.055,
+    "lift": 0.03,
+    "from": 0.05,
+    "to": 1,
+    "tilt": 0.5,
+    "stray": 0.6
+   },
+   "path": {
+    "L": 0.035,
+    "bend": 0.8,
+    "n": 4
+   },
+   "w": [0.0011, 0.0004],
+   "tube": {
+    "sides": 3
+   }
+  }
+ ]
+}

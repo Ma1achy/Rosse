@@ -1,0 +1,67 @@
+{
+ "v": 1,
+ "id": "spout",
+ "name": "Spout",
+ "web": "sweet-over-salt",
+ "base": "ribbed towers under pressure",
+ "option": "imaginedLife",
+ "seed": 1017,
+ "size": 1,
+ "stuffs": {
+  "bark": {
+   "skin": "dull",
+   "refl": [[0.465, 0.52], [0.55, 0.58], [0.61, 0.6], [0.9, 0.8]],
+   "rough": 0.6,
+   "bump": 0.3,
+   "grain": 0.1,
+   "refl2": [[0.465, 0.08], [0.55, 0.2], [0.61, 0.12], [0.9, 0.32]],
+   "patch": 2.5
+  },
+  "spray": {
+   "skin": "cloud",
+   "scat": {
+    "mist": [0.5, 0.1]
+   },
+   "lose": 0,
+   "g": 0.6,
+   "flow": 1,
+   "lines": 0.5
+  }
+ },
+ "parts": [
+  {
+   "name": "trunk",
+   "make": "turn",
+   "stuff": "bark",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "turn": {
+    "line": [[3.6, 0], [2.9, 2], [2.3, 8], [2.1, 20], [1.5, 32], [0.8, 37], [0.55, 39], [0.75, 40]],
+    "ribs": 13,
+    "rib": 0.14,
+    "twist": 0.5,
+    "n": 70
+   },
+   "kids": []
+  },
+  {
+   "name": "jet",
+   "make": "tube",
+   "stuff": "spray",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 39.6,
+    "tilt": 0.05
+   },
+   "path": {
+    "L": 46,
+    "bend": [0, 0.2, 1.2, 2.6],
+    "n": 30
+   },
+   "w": [0.5, 1, 2.2, 4, 6, 4]
+  }
+ ]
+}

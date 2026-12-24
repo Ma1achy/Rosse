@@ -1,0 +1,131 @@
+{
+ "v": 1,
+ "id": "dryholder",
+ "name": "Dryholder",
+ "web": "setting",
+ "base": "table trees that keep the ground dry",
+ "option": "imaginedLife",
+ "seed": 1522,
+ "size": 1,
+ "stuffs": {
+  "bark": {
+   "skin": "dull",
+   "refl": [[0.465, 0.03], [0.55, 0.03], [0.61, 0.035], [0.9, 0.09725]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  },
+  "wool": {
+   "skin": "dull",
+   "refl": [[0.465, 0.05], [0.55, 0.1], [0.61, 0.09], [0.9, 0.185]],
+   "rough": 0.6,
+   "bump": 0.6,
+   "grain": 0.05,
+   "tran": [[0.465, 0.020000000000000004], [0.55, 0.04000000000000001], [0.61, 0.036], [0.9, 0.4]]
+  },
+  "salt": {
+   "skin": "clear",
+   "ior": 1.54,
+   "rough": 0.35,
+   "scat": {
+    "mist": [9, 0.3]
+   },
+   "lose": 0.02,
+   "g": 0.3,
+   "bump": 0.2,
+   "grain": 0.05
+  }
+ },
+ "parts": [
+  {
+   "name": "trunk",
+   "make": "tube",
+   "stuff": "bark",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "path": {
+    "L": 12,
+    "crook": 0.12
+   },
+   "w": [0.5, 0.3, 0.26, 0.4],
+   "kids": [
+    {
+     "name": "rib",
+     "make": "tube",
+     "stuff": "bark",
+     "at": {
+      "how": "along",
+      "n": 34,
+      "from": 0.95,
+      "to": 1,
+      "tilt": 1.45,
+      "stray": 0.25
+     },
+     "path": {
+      "L": 8.6,
+      "up": 0.12,
+      "crook": 0.12,
+      "n": 12
+     },
+     "w": [0.17, 0.09, 0.04],
+     "kids": [
+      {
+       "name": "wool",
+       "make": "sheet",
+       "stuff": "wool",
+       "at": {
+        "how": "along",
+        "n": 34,
+        "from": 0.1,
+        "to": 1,
+        "tilt": 1.45,
+        "twist": 0.5,
+        "turn": 0.25,
+        "stray": 0.6
+       },
+       "path": {
+        "L": 1.25,
+        "up": 0.05,
+        "crook": 0.3,
+        "n": 5
+       },
+       "w": [0.18, 0.4, 0.3, 0.05],
+       "sheet": {
+        "ruffle": 0.3,
+        "n": 8
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spire",
+   "make": "tube",
+   "stuff": "salt",
+   "at": {
+    "how": "disc",
+    "n": 130,
+    "r": 8.2,
+    "stray": 1,
+    "tilt": 0.05,
+    "size": [1.25, 0.35]
+   },
+   "path": {
+    "L": {
+     "v": 5,
+     "by": 0.5
+    },
+    "crook": 0.06,
+    "n": 10
+   },
+   "w": [0.34, 0.24, 0.13, 0.03],
+   "tube": {
+    "rings": 14,
+    "ring": 0.35
+   }
+  }
+ ]
+}

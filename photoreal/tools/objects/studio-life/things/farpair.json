@@ -1,0 +1,142 @@
+{
+ "v": 1,
+ "id": "farpair",
+ "name": "Farpair",
+ "web": "dry-charge",
+ "base": "leaning pairs",
+ "option": "imaginedLife",
+ "seed": 310,
+ "size": 1,
+ "view": {
+  "az": 270
+ },
+ "stuffs": {
+  "bronze": {
+   "skin": "dull",
+   "refl": [[0.465, 0.06], [0.55, 0.13], [0.61, 0.24], [0.9, 0.374]],
+   "rough": 0.35,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.04], [0.55, 0.07], [0.61, 0.12], [0.9, 0.21200000000000002]],
+   "patch": 0.1
+  },
+  "grey": {
+   "skin": "dull",
+   "refl": [[0.465, 0.31], [0.55, 0.29], [0.61, 0.28], [0.9, 0.4685]],
+   "rough": 0.35,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.17], [0.55, 0.15], [0.61, 0.15], [0.9, 0.2795]],
+   "patch": 0.1
+  }
+ },
+ "parts": [
+  {
+   "name": "he",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 0.62,
+    "turn": 0.5
+   },
+   "kids": [
+    {
+     "name": "fan",
+     "make": "sheet",
+     "stuff": "bronze",
+     "at": {
+      "how": "one",
+      "n": 1,
+      "lift": 1.05,
+      "tilt": -0.62
+     },
+     "path": {
+      "L": 0.92,
+      "bend": -0.25,
+      "n": 16
+     },
+     "w": [0.02, 0.07, 0.11, 0.09, 0.03],
+     "sheet": {
+      "ribs": 4,
+      "rib": 0.2,
+      "cup": 0.5,
+      "thick": 0.012
+     }
+    },
+    {
+     "name": "leg",
+     "make": "tube",
+     "stuff": "bronze",
+     "at": {
+      "how": "ring",
+      "n": 5,
+      "r": 0.05,
+      "lift": 1.1,
+      "tilt": 2.72
+     },
+     "path": {
+      "L": 1.2,
+      "up": -0.15,
+      "crook": 0.05,
+      "n": 8
+     },
+     "w": [0.014, 0.009, 0.011]
+    }
+   ]
+  },
+  {
+   "name": "she",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 0.62
+   },
+   "kids": [
+    {
+     "name": "fan",
+     "make": "sheet",
+     "stuff": "grey",
+     "at": {
+      "how": "one",
+      "n": 1,
+      "lift": 1.05,
+      "tilt": -0.62
+     },
+     "path": {
+      "L": 0.92,
+      "bend": -0.25,
+      "n": 16
+     },
+     "w": [0.02, 0.08, 0.13, 0.1, 0.03],
+     "sheet": {
+      "ribs": 4,
+      "rib": 0.2,
+      "cup": 0.5,
+      "thick": 0.012
+     }
+    },
+    {
+     "name": "leg",
+     "make": "tube",
+     "stuff": "grey",
+     "at": {
+      "how": "ring",
+      "n": 5,
+      "r": 0.05,
+      "lift": 1.1,
+      "tilt": 2.72
+     },
+     "path": {
+      "L": 1.2,
+      "up": -0.15,
+      "crook": 0.05,
+      "n": 8
+     },
+     "w": [0.014, 0.009, 0.011]
+    }
+   ]
+  }
+ ]
+}

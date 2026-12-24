@@ -1,0 +1,75 @@
+{
+ "v": 1,
+ "id": "stripe",
+ "name": "Stripe",
+ "web": "sawtooth",
+ "base": "flat many-footed ambushers",
+ "option": "imaginedLife",
+ "seed": 714,
+ "size": 1,
+ "view": {
+  "el": 30,
+  "az": 285
+ },
+ "stuffs": {
+  "hide": {
+   "skin": "dull",
+   "refl": [[0.465, 0.026], [0.55, 0.026], [0.61, 0.03], [0.9, 0.0905]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.04], [0.55, 0.045], [0.61, 0.055], [0.9, 0.12425000000000001]],
+   "patch": 0.4
+  }
+ },
+ "parts": [
+  {
+   "name": "band",
+   "make": "sheet",
+   "stuff": "hide",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.5708,
+    "lift": 0.12
+   },
+   "path": {
+    "L": 14,
+    "side": {
+     "v": 0,
+     "by": 0,
+     "wave": [0.25, 8, 0.1, 0.8]
+    },
+    "n": 60
+   },
+   "w": [0.02, 0.13, 0.16, 0.16, 0.16, 0.16, 0.15, 0.1],
+   "sheet": {
+    "thick": 0.05,
+    "cup": -0.6,
+    "n": 60
+   },
+   "kids": [
+    {
+     "name": "foot",
+     "make": "tube",
+     "stuff": "hide",
+     "at": {
+      "how": "along",
+      "n": 180,
+      "from": 0.03,
+      "to": 0.97,
+      "tilt": 1.9,
+      "twist": 0.5,
+      "turn": 0.25
+     },
+     "path": {
+      "L": 0.2,
+      "up": -1.4,
+      "n": 4
+     },
+     "w": [0.018, 0.01]
+    }
+   ]
+  }
+ ]
+}

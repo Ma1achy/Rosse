@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "fingerwood",
+ "name": "Fingerwood",
+ "web": "unfrozen-lake",
+ "base": "trees with open hands",
+ "option": "imaginedLife",
+ "seed": 1219,
+ "size": 1,
+ "view": {
+  "az": 270
+ },
+ "stuffs": {
+  "bark": {
+   "skin": "dull",
+   "refl": [[0.465, 0.31], [0.55, 0.32], [0.61, 0.33], [0.9, 0.49550000000000005]],
+   "rough": 0.6,
+   "bump": 0.4,
+   "grain": 0.08,
+   "refl2": [[0.465, 0.18], [0.55, 0.19], [0.61, 0.2], [0.9, 0.32]],
+   "patch": 0.8
+  },
+  "palm": {
+   "skin": "dull",
+   "refl": [[0.465, 0.15], [0.55, 0.2], [0.61, 0.34], [0.9, 0.5090000000000001]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.06], [0.55, 0.08000000000000002], [0.61, 0.136], [0.9, 0.4]]
+  }
+ },
+ "parts": [
+  {
+   "name": "trunk",
+   "make": "tube",
+   "stuff": "bark",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 0.5
+   },
+   "path": {
+    "L": 62,
+    "bend": [0.1, 0.1, 0.3, 0.8],
+    "crook": 0.06,
+    "n": 22
+   },
+   "w": [1.7, 1.1, 0.8, 0.6, 0.45],
+   "kids": [
+    {
+     "name": "arm",
+     "make": "tube",
+     "stuff": "bark",
+     "at": {
+      "how": "along",
+      "n": 14,
+      "from": 0.45,
+      "to": 1,
+      "tilt": 0.75,
+      "stray": 0.7,
+      "size": [1.1, 0.7]
+     },
+     "path": {
+      "L": 22,
+      "crook": 0.35,
+      "bend": 0.7,
+      "up": -0.2,
+      "n": 14
+     },
+     "w": [0.35, 0.2, 0.13],
+     "kids": [
+      {
+       "name": "hand",
+       "make": "sheet",
+       "stuff": "palm",
+       "at": {
+        "how": "one",
+        "n": 1
+       },
+       "path": {
+        "L": 2.6,
+        "bend": 0.4,
+        "n": 8
+       },
+       "w": [0.3, 1.9, 2.6, 2.2],
+       "sheet": {
+        "cup": 0.8,
+        "thick": 0.2
+       }
+      },
+      {
+       "name": "finger",
+       "make": "tube",
+       "stuff": "bark",
+       "at": {
+        "how": "ring",
+        "n": 6,
+        "r": 1.7,
+        "tilt": 0.3,
+        "lift": 0,
+        "squash": 0.5
+       },
+       "path": {
+        "L": 6,
+        "bend": -1.1,
+        "crook": 0.15,
+        "n": 9
+       },
+       "w": [0.3, 0.2, 0.1],
+       "tube": {
+        "rings": 3,
+        "ring": 0.2
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

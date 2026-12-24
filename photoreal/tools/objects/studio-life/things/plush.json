@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "id": "plush",
+ "name": "Plush",
+ "web": "unfrozen-lake",
+ "base": "a floor that eats every speck",
+ "option": "imaginedLife",
+ "seed": 3037,
+ "size": 1,
+ "stuffs": {
+  "p": {
+   "skin": "dull",
+   "refl": [[0.465, 0.025], [0.55, 0.032], [0.61, 0.045], [0.9, 0.11075]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.0075], [0.55, 0.0096], [0.61, 0.0135], [0.9, 0.4]]
+  }
+ },
+ "parts": [
+  {
+   "name": "hook",
+   "make": "tube",
+   "stuff": "p",
+   "at": {
+    "how": "patch",
+    "n": 420,
+    "r": 0.3,
+    "tilt": 0.3,
+    "stray": 1
+   },
+   "path": {
+    "L": {
+     "v": 0.06,
+     "by": 0.3
+    },
+    "bend": [0.2, 0.4, 4.5],
+    "n": 8
+   },
+   "w": [0.0016, 0.0012, 0.0008],
+   "tube": {
+    "sides": 4
+   }
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "v": 1,
+ "id": "smudger",
+ "name": "Smudger",
+ "web": "the-air-lies-down",
+ "base": "climbers with great palms",
+ "option": "imaginedLife",
+ "seed": 310,
+ "size": 1,
+ "stuffs": {
+  "soot": {
+   "skin": "dull",
+   "refl": [[0.465, 0.013], [0.55, 0.012], [0.61, 0.012], [0.9, 0.06755]],
+   "rough": 0.9,
+   "bump": 0.5,
+   "grain": 0.01,
+   "refl2": 0.025,
+   "patch": 0.05
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "make": "flesh",
+   "stuff": "soot",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 0.55
+   },
+   "flesh": {
+    "lines": [
+     {
+      "from": [0, 0, 0],
+      "to": [0.12, 0.03, 0.75],
+      "w": [0.075, 0.1],
+      "bow": 0.02
+     },
+     {
+      "from": [0.12, 0.03, 0.75],
+      "to": [0.3, -0.02, 0.98],
+      "w": [0.06, 0.035]
+     }
+    ],
+    "blend": 0.06,
+    "cell": 0.014
+   }
+  },
+  {
+   "name": "up",
+   "make": "tube",
+   "stuff": "soot",
+   "at": {
+    "how": "ring",
+    "n": 2,
+    "r": 0.06,
+    "lift": 1.25,
+    "tilt": 1,
+    "turn": 0.18
+   },
+   "path": {
+    "L": 1.25,
+    "bend": [2.2, -1.4, -0.8, 0.4],
+    "side": {
+     "v": 0,
+     "by": 1.2
+    },
+    "n": 14
+   },
+   "w": [0.045, 0.026, 0.034, 0.022],
+   "kids": [
+    {
+     "name": "palm",
+     "make": "sheet",
+     "stuff": "soot",
+     "at": {
+      "how": "one",
+      "n": 1,
+      "tilt": 0.35
+     },
+     "path": {
+      "L": 0.42,
+      "bend": 0.5,
+      "n": 8
+     },
+     "w": [0.05, 0.17, 0.2, 0.12],
+     "sheet": {
+      "cup": 0.7,
+      "thick": 0.05
+     }
+    }
+   ]
+  },
+  {
+   "name": "leg",
+   "make": "tube",
+   "stuff": "soot",
+   "at": {
+    "how": "ring",
+    "n": 5,
+    "r": 0.05,
+    "lift": 0.65,
+    "tilt": 1.5,
+    "stray": 0.5
+   },
+   "path": {
+    "L": 1.15,
+    "bend": [-2.4, 2.6, 2.6, 0.8],
+    "n": 14
+   },
+   "w": [0.042, 0.024, 0.032, 0.018, 0.012]
+  }
+ ]
+}

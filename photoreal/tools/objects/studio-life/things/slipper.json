@@ -1,0 +1,66 @@
+{
+ "v": 1,
+ "id": "slipper",
+ "name": "Slipper",
+ "web": "unfrozen-lake",
+ "base": "bodies like the water they swim in",
+ "option": "imaginedLife",
+ "seed": 1118,
+ "size": 1,
+ "stuffs": {
+  "jelly": {
+   "skin": "clear",
+   "ior": 1.36,
+   "rough": 0.02,
+   "scat": {
+    "mist": [0.1, 1]
+   },
+   "lose": {
+    "brown": [0.12, 0.1]
+   },
+   "g": 0.5
+  },
+  "gut": {
+   "skin": "clear",
+   "ior": 1.36,
+   "rough": 0.15,
+   "scat": {
+    "mist": [5, 1]
+   },
+   "lose": {
+    "brown": [1.2, 0.1]
+   },
+   "g": 0.5
+  }
+ },
+ "parts": [
+  {
+   "name": "egg",
+   "make": "drop",
+   "stuff": "jelly",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.571
+   },
+   "drop": {
+    "r": 0.42,
+    "long": 2.35
+   }
+  },
+  {
+   "name": "gut",
+   "make": "drop",
+   "stuff": "gut",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.571
+   },
+   "drop": {
+    "r": 0.05,
+    "long": 9
+   }
+  }
+ ]
+}
