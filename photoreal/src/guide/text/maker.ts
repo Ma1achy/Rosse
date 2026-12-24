@@ -15,7 +15,7 @@ export type VoiceId = 'naturalist' | 'log' | 'traveller';
 export interface Voice { id: VoiceId; name: string; about: string; /** Most facts in the first paragraph. */ most: number; /** Chance of taking the traveller's shape where there is one. */ you: number; /** Bare notes, one after another. */ notes?: true; /** Weights of the ways to put two or three facts together. */ joins: Readonly<Record<Join, number>> }
 export type Join = 'apart' | 'and' | 'three' | 'with last';
 export const VOICES: Record<VoiceId, Voice> = {
-  naturalist: { id: 'naturalist', name: 'Field naturalist', about: 'Looks first, then asks why.', most: 3, you: 0, joins: { apart: 1, and: 1, three: 0.5, 'with last': 0.8 } },
+  naturalist: { id: 'naturalist', name: 'Field naturalist', about: 'Looks first, then asks why.', most: 3, you: 0, joins: { apart: 1.4, and: 1, three: 0.25, 'with last': 0.4 } },
   log: { id: 'log', name: "Astronomer's log", about: 'Short notes, numbers first.', most: 4, you: 0, notes: true, joins: { apart: 1, and: 0, three: 0, 'with last': 0 } },
   traveller: { id: 'traveller', name: 'Traveller', about: 'Tells you where to stand.', most: 3, you: 0.8, joins: { apart: 2, and: 0.8, three: 0.2, 'with last': 0.3 } },
 };
@@ -29,7 +29,7 @@ const MARKS: Record<string, string> = { bars: 'dark bars', spots: 'spots', net: 
 const FORM: Record<string, (x: number, v: Fact['v']) => string> = {
   num: N.num, len: N.len, km: x => N.len(x * 1000), mass: N.mass, tonnes: x => N.mass(x * 1000), time: N.time, days: x => N.time(x * 24), years: N.years, gyr: x => N.years(x * 1e9), secs: x => x < 90 ? `${N.num(x < 10 ? Math.round(x * 2) / 2 || 0.5 : Math.round(x))} ${x < 1.25 && x >= 0.75 ? 'second' : 'seconds'}` : N.time(x / 3600), degrees: N.degrees, times: N.times, share: N.share, pct: x => `${Math.round(x * 100)} %`, speed: N.speed, flow: N.flow, area: N.area, you: N.you, compass: N.compass,
   lat: x => N.place(x, 'north', 'south'), lon: x => N.place(x, 'east', 'west'), au: x => N.len(x * 1.495978707e11), mm: x => x >= 1000 ? N.len(x / 1000) : `${N.num(N.two(x))} millimetres`, heavyLike: x => N.heavyLike(x) ?? '', highLike: x => N.highLike(x) ?? '', less: x => x === 1 ? 'once' : `${N.num(x)} times`, over: x => x < 1.5 ? 'once' : x < 2.5 ? 'twice' : `${N.num(Math.floor(x))} times over`,
-  beats: x => x < 0.9 ? `once in ${N.num(Math.round(1 / x))} seconds` : x < 1.5 ? 'once a second' : `${N.num(Math.round(x))} times a second`, others: x => x === 1 ? 'one other' : `${N.num(x)} others`,
+  beats: x => x < 0.67 ? `once in ${N.num(Math.round(1 / x))} seconds` : x < 1.25 ? 'once a second' : x < 1.75 ? 'three times in two seconds' : `${N.num(Math.round(x))} times a second`, others: x => x === 1 ? 'one other' : `${N.num(x)} others`,
 };
 /** Values worked out from the fact's own, for shapes that need another view of them. */
 function more(v: Fact['v']): Record<string, Value> {
@@ -62,7 +62,7 @@ class Memory {
 }
 const opening = (s: string) => s.replace(/^\{It\}/, '§').split(' ').slice(0, 2).join(' ').toLowerCase().replace(/[.,:]/g, '');
 /** Facts that make a sentence of their own: joined to others they would sound like a cause or a list. */
-const ALONE = /^(act-|stands-empty|young|warm-body|cold-body|lies|fall-count|sun-flares|peak-pull|arch-pull|step|smoke|made-ago|town-moved|live-on)/;
+const ALONE = /^(act-|stands-empty|young|warm-body|cold-body|lies|fall-count|sun-flares|peak-pull|arch-pull|step|smoke|made-ago|town-moved|live-on|moon-of|ring-owner|leaf-tone|place)/;
 /** Names that take a plural verb are never a subject. */
 const manyName = (p: Page) => /s$/.test(p.name) && !/(Longshanks|Stilts)$/.test(p.name);
 
@@ -80,7 +80,7 @@ export function writer(g: Guide, voice: VoiceId = 'naturalist'): Writer {
   /** Facts to sentences: `first` when nothing has been said of the thing yet. */
   function sentences(p: Page, list: Clause[], lane: number, first: boolean): string[] {
     const out: string[] = [], used = new Set<Clause>(); let named = !first; const n = p.seed;
-    const subject = () => { if (named) return 'it'; named = true; const own = `this ${p.kind === 'kind' ? 'one' : p.kind === 'rings' ? 'ring' : p.kind === 'second sun' ? 'sun' : p.kind}`, ways = [.../^(highest|hottest|coldest|longest|oldest|inland|broken|great|line|place|meeting)/.test(p.kind) && p.layer === 'world' ? [manyName(p) ? 'this place' : p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.name] : [own], ...(manyName(p) ? [] : [p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.layer === 'life' ? `the ${p.name}` : p.name]), 'it']; const w = choose(ways, s => [`subject ${s === 'it' ? 'it' : s === own ? 'this' : 'name'}`], n, lane + 90)!; mem.use(`subject ${w === 'it' ? 'it' : w === own ? 'this' : 'name'}`); return w; };
+    const subject = () => { if (named) return 'it'; named = true; const own = `this ${p.kind === 'kind' ? 'one' : p.kind === 'rings' ? 'ring' : p.kind === 'second sun' ? 'sun' : p.kind}`, ways = [.../^(highest|hottest|deepest|youngest|lone|only|edge|crater|neck|ice|coldest|longest|oldest|inland|broken|great|line|place|meeting)/.test(p.kind) && p.layer === 'world' ? [manyName(p) ? 'this place' : p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.name] : [own], ...(manyName(p) ? [] : [p.name.startsWith('The ') ? `the ${p.name.slice(4)}` : p.layer === 'life' ? `the ${p.name}` : p.name]), 'it']; const w = choose(ways, s => [`subject ${s === 'it' ? 'it' : s === own ? 'this' : 'name'}`], n, lane + 90)!; mem.use(`subject ${w === 'it' ? 'it' : w === own ? 'this' : 'name'}`); return w; };
     const put = (s: string) => { let t = s; if (/\{it\}|\{It\}/i.test(t.split(/[.]/)[0]!) && !named) { const who = subject(); t = t.replace(/\{[iI]t\}/, m => m === '{It}' ? cap(who) : who); } t = t.replace(/\{It\}/g, 'It').replace(/\{it\}/g, 'it').replace(/\{its\}/g, 'its'); out.push(cap(t)); };
     const pick = (l: { id: string; text: string }[], k: number, open = true) => { const c = choose(l, s => [s.id, ...(open ? [`open ${opening(s.text)}`] : [])], n, lane + k); if (c) mem.use(c.id, ...(open ? [`open ${opening(c.text)}`] : [])); return c?.text; };
     list.forEach((c, i) => {
@@ -99,7 +99,7 @@ export function writer(g: Guide, voice: VoiceId = 'naturalist'): Writer {
         else put(`{It} ${pick(verbs.filter(q => simple(q.text)), k, false)}, with ${pick(w2!, k + 40, false)}.`);
         return;
       }
-      put(pick([...whole, ...verbs.map(q => ({ ...q, text: `{It} ${q.text}.` }))], k)!);
+      const own = pick([...whole, ...verbs.map(q => ({ ...q, text: `{It} ${q.text}.` }))], k); if (own) put(own);
     });
     return out;
   }
@@ -113,7 +113,7 @@ export function writer(g: Guide, voice: VoiceId = 'naturalist'): Writer {
       if (p.truth === 'known') { lines.forEach((l, i) => parts.push({ needs: r, text: l.text, from: [`line ${i}`], ...(l.source && { source: l.source }) })); continue; }
       for (const l of lines) { parts.push({ needs: r, text: l.text, from: ['line'], ...(l.source && { source: l.source }) }); said = true; }
       // At first sight the few most telling facts; after that one for each reading, and a second only when it is out of the common.
-      const mine = facts.filter(f => f.needs === r).filter((f, i) => r === 'plain' ? i < V.most - Math.min(2, lines.length) && (i < 2 || f.odd >= 0.15) : i === 0 || i === 1 && f.odd >= 0.42); if (!mine.length) continue;
+      const mine = facts.filter(f => f.needs === r).filter((f, i) => r === 'plain' ? i < V.most - Math.min(2, lines.length) && (i < 2 || f.odd >= 0.15) : i === 0 || i === 1 && f.odd >= 0.42 && r !== 'sound'); if (!mine.length) continue;
       // What one sees, what it is, what follows.
       const order = mine.map(clause).sort((a, b) => a.say.p - b.say.p || b.fact.odd - a.fact.odd), s = sentences(p, order, 1000 * (READINGS.indexOf(r) + 1), !said); if (r === 'plain') said = true;
       parts.push({ needs: r, text: s.join(' '), from: mine.map(f => f.key) });
