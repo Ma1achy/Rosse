@@ -607,7 +607,7 @@ export function buildGalaxyStructureContext(given: ProceduralGalaxyParams, isola
   if (ctxObj.equilibriumGas && model.profiles) {
     ctxObj.superbubbles = [];
     ctxObj.gas = new AnalyticDiscGas(model, model.profiles, ctxObj);
-    const uneven = unevenTable(ctxObj, kpc => verticalAt(ctxObj.gas!.tables.vertical, kpc).H2.rms / 1000);
+    const uneven = unevenTable(ctxObj, kpc => verticalAt(ctxObj.gas!.tables.vertical, kpc).H2.rms / 1000, spiralArmAngleAtR);
     if (uneven) ctxObj.uneven = uneven;
   }
   return ctxObj;

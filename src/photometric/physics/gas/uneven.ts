@@ -13,8 +13,11 @@ import { randF32 } from '../../../core/rng';
 import { STREAM_PHOTO_VARIATION } from '../../../core/streams';
 import { gamerNoise } from '../dust/gamer';
 import { SCENE_RD } from '../units';
-import { smoothstep01, spiralArmAngleAtR, type ArmVariation, type GalaxyStructureContext } from '../../subsystems/galaxy-field';
+import { unevenScale } from './uneven-scale';
+import type { ArmVariation, GalaxyStructureContext } from '../../subsystems/galaxy-field';
 import type { ProceduralGalaxyParams } from '../../types';
+
+const smoothstep01 = (e0: number, e1: number, x: number) => { const t = Math.min(Math.max((x - e0) / Math.max(e1 - e0, 1e-6), 0), 1); return t * t * (3 - 2 * t); };
 
 /**
  * Middle and spread at 1, and the most a draw may reach at any setting. Distributions, not galaxies: Rix & Zaritsky 1995 and Zaritsky+2013 (m = 1),
@@ -47,9 +50,6 @@ export const UNEVEN = {
 const ID = 8200;
 const draw = (seed: number, id: number, lane = 0) => randF32(seed, STREAM_PHOTO_VARIATION, ID + id, lane);
 const normal = (seed: number, id: number, lane = 1) => Math.max(-2.5, Math.min(2.5, Math.sqrt(-2 * Math.log(Math.max(1e-7, draw(seed, id, lane)))) * Math.cos(2 * Math.PI * draw(seed, id, lane + 1))));
-
-/** Strength of the departures. The Milky Way's disc is measured, so none there. */
-export const unevenScale = (p: ProceduralGalaxyParams) => p.scaffoldOnly || (p.localBubble ?? 0) > 0 ? 0 : Math.max(0, Math.min(3, p.uneven ?? 0));
 
 /** The scene's parameters with its drawn warp. Never less than was asked for, and the same when asked twice. */
 export function unevenParams(p: ProceduralGalaxyParams): ProceduralGalaxyParams {
@@ -87,7 +87,8 @@ export interface UnevenTable {
 /** A smooth random function of length, rms 1. */
 const along = (x: number, seed: number, id: number) => gamerNoise(x + 17.3 * (id + 1), .5 + (seed % 977) * .37, id + .5) / .2863;
 
-export function unevenTable(ctx: GalaxyStructureContext, layerKpc: (kpc: number) => number): UnevenTable | null {
+/** `armAngle`: where an arm is at a radius (galaxy-field.ts spiralArmAngleAtR; handed over, or the two files would load each other). */
+export function unevenTable(ctx: GalaxyStructureContext, layerKpc: (kpc: number) => number, armAngle: (ctx: GalaxyStructureContext, arm: number, r: number) => number): UnevenTable | null {
   const p = ctx.params, s = unevenScale(p);
   if (!s || ctx.wEllip > .95) return null;
   const seed = p.seed >>> 0, k = ctx.units.kpcPerUnit, nR = UNEVEN_R, nF = UNEVEN_PHI, turn = 2 * Math.PI, d1 = SCENE_RD;
@@ -119,7 +120,7 @@ export function unevenTable(ctx: GalaxyStructureContext, layerKpc: (kpc: number)
     const shown = body * smoothstep01(.8 * start, start + .2, r) * (1 - smoothstep01(5.5 * d1, 8 * d1, r));
     for (let a = 0; a < n; a++) {
       const arm = arms[a]!;
-      centre[a] = spiralArmAngleAtR(ctx, a, r);
+      centre[a] = armAngle(ctx, a, r);
       width[a] = Math.exp(arm.wide + s * UNEVEN.width[1] * along(length / 3.2, seed, arm.id + 1));
       let ln = arm.own + s * UNEVEN.run[0] * along(length / UNEVEN.run[1], seed, arm.id);
       for (const [at, half] of arm.gaps) ln -= 1.6 * Math.exp(-.5 * ((length - at) / half) ** 2);
