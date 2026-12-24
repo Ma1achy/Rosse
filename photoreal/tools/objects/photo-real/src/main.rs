@@ -1,4 +1,4 @@
-mod air; mod bvh; mod cache; #[path = "../../cinematic-light/light/cloud.rs"] mod cloud; mod contact; mod draw; mod lake; mod m; mod noise; mod plant; mod rock; mod scene; mod stone; #[cfg(test)] mod tests; mod tint; mod valley; mod wood;
+mod air; mod bvh; mod cache; #[path = "../../../light/rs/cloud.rs"] mod cloud; mod contact; mod draw; mod lake; mod m; mod noise; mod plant; mod rock; mod scene; mod stone; #[cfg(test)] mod tests; mod tint; mod valley; mod wood;
 use draw::*; use m::V;
 // photo-real SCENE WIDTH SPP OUT [look] [detail] [step]
 /// Numbers for gpu/check.cjs: rock layers, questions, and this crate's answers.

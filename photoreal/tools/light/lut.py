@@ -1,6 +1,6 @@
 """The display curve as one small table for the engine: lut.py OUT.bin [cells]. Input: light after exposure and daylight balance; each axis is log2, from 9 stops under middle grey to 6.5 over. Output: screen values, 16-bit halves, RGBA.
 A shader does: u = clamp((log2(max(rgb, 1e-9) / 0.18) + 9.0) / 15.5, 0, 1); colour = textureSampleLevel(lut, s, u * (n - 1) / n + 0.5 / n, 0).  Prints how far the table is from the full curve."""
-import sys, numpy as np, develop as D
+import sys, numpy as np, film as D
 LO, SPAN = -9., 15.5
 def bake(n, f=None): g = .18 * 2 ** (np.linspace(0, 1, n) * SPAN + LO); b, y, r = np.meshgrid(g, g, g, indexing='ij'); return D.screen(D.curve(np.stack([r, y, b], -1).reshape(-1, 1, 3), f or D.Film())).reshape(n, n, n, 3)
 def look(T, x):

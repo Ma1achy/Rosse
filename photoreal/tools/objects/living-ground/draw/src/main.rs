@@ -1,6 +1,6 @@
 // Reference pictures of plants: paths of light through real leaf shapes. living-draw SCENE VIEW OUT. The view is lines of "key numbers".
 #![allow(non_snake_case)]
-mod bvh; mod calm; mod m; mod scene; mod sky; #[path = "../../../cinematic-light/light/cloud.rs"] mod cloud; #[path = "../../../cinematic-light/light/water.rs"] mod water; mod lit;
+mod bvh; mod calm; mod m; mod scene; mod sky; #[path = "../../../../light/rs/cloud.rs"] mod cloud; #[path = "../../../../light/rs/water.rs"] mod water; mod lit;
 use m::*; use scene::*; use sky::Sky; use std::collections::HashMap; use std::sync::{atomic::{AtomicUsize, Ordering}, Mutex};
 struct Lit { n: V, refl: V, tran: V, rough: f32, f0: f32 }
 fn ggx(nh: f32, a: f32) -> f32 { let a2 = a * a; let q = nh * nh * (a2 - 1.0) + 1.0; a2 / (3.14159265 * q * q) }

@@ -1,6 +1,6 @@
 import sys, pathlib, numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
-import develop as D
+import film as D
 F = D.Film
 def test_middle_grey_stays_and_curve_rises():
     y = np.geomspace(1e-5, 20, 4000); t = D.tone(y, F()); assert (np.diff(t) >= 0).all(); assert abs(D.tone(np.array([.18]), F())[0] - .18) < 1e-6
@@ -11,7 +11,7 @@ def test_hue_is_held_through_the_curve():
     for e in (.1, .5, 2, 6):
         o = D.curve(x * e, F()); v = D.oklab(o); c = np.hypot(v[..., 1], v[..., 2]); d = np.angle(np.exp(1j * (hue(v) - hue(D.oklab(x))))); assert np.degrees(np.abs(d[c > .02])).max() < 1.0
 def test_old_curve_does_not_hold_hue():     # why it was changed: orange light turns yellow
-    sys.path.insert(0, str(pathlib.Path(__file__).parents[2] / 'living-ground')); x = np.array([1., .45, .1]); hue = lambda v: np.degrees(np.arctan2(*D.oklab(v)[[2, 1]])); q = 6 * x; old = np.where(q < .3, q, .3 + .7 * (1 - np.exp(-(q - .3) / .7))); new = D.curve(q[None, None], F())[0, 0]; assert abs(hue(old) - hue(x)) > 5 and abs(hue(new) - hue(x)) < 1.
+    sys.path.insert(0, str(pathlib.Path(__file__).parents[2] / 'objects/living-ground')); x = np.array([1., .45, .1]); hue = lambda v: np.degrees(np.arctan2(*D.oklab(v)[[2, 1]])); q = 6 * x; old = np.where(q < .3, q, .3 + .7 * (1 - np.exp(-(q - .3) / .7))); new = D.curve(q[None, None], F())[0, 0]; assert abs(hue(old) - hue(x)) > 5 and abs(hue(new) - hue(x)) < 1.
 def test_grey_stays_grey_and_colour_fades_to_white():
     o = D.curve(np.full((2, 2, 3), .4), F()); assert np.ptp(o) < 1e-3; o = D.curve(np.array([[[1., .5, .2]]]) * 40, F())[0, 0]; assert o.min() > .85
 def test_lens_moves_light_and_keeps_its_sum():
