@@ -52,11 +52,11 @@ def sound(p, wide=24., tan=None, fov=58., gain=0., seed=1, c=385., old=1., span=
     return tone(np.stack([o[..., 0] for o in out], 2), np.stack([o[..., 1] for o in out], 2) * old, gain, span)
 def tone(front, mem, gain=0., span=42.):
     e = front * 14 + mem; e = e * np.array([.55, 1.0, 1.7]); L = e.sum(2, keepdims=True); db = 10 * np.log10(np.maximum(L * 10 ** (gain / 10), 1e-12)); y = np.clip((db + span) / span, 0, 1.15); hue = (e / np.maximum(L, 1e-20)) @ KEY; hue = hue / np.maximum(hue.max(2, keepdims=True), 1e-20); y = y ** 2.2; return srgb(np.clip(y * (hue * (1 - .55 * np.clip(y - .55, 0, 1)) + .55 * np.clip(y - .55, 0, 1)), 0, 1))
-def key_sound(im, note=''):
+def key_sound(im, note='', span=42.):
     d = ImageDraw.Draw(im, 'RGBA'); w, h = im.size; s = max(w / 1600, .67); x, y = 24 * s, h - 118 * s; d.rectangle([x - 10 * s, y - 34 * s, x + 670 * s, h - 14 * s], fill=(0, 0, 0, 150)); d.text((x, y - 28 * s), 'HEARD, NOT SEEN: colour is a key, not light', fill=(225, 225, 225), font=font(15 * s, True))
     for i, (n, q) in enumerate((('400 Hz came back: far, large shapes', KEY[0]), ('3 kHz: middle distance, broken faces', KEY[1]), ('20 kHz: near, fine and smooth faces', KEY[2]))):
         c = tuple(int(255 * v) for v in srgb(q / q.max() * .8)); d.rectangle([x, y + i * 22 * s, x + 26 * s, y + (i * 22 + 15) * s], fill=c); d.text((x + 36 * s, y - 2 * s + i * 22 * s), n, fill=(215, 215, 215), font=font(13.5 * s))
-    d.text((x + 370 * s, y - 2 * s), 'bright: a strong echo (42 dB shown)', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x + 370 * s, y + 20 * s), 'sharp band: echo arriving now', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x + 370 * s, y + 42 * s), 'dim: memory; black: not heard yet', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x, y + 68 * s), note, fill=(170, 170, 170), font=font(12.5 * s)); return im
+    d.text((x + 370 * s, y - 2 * s), 'bright: a strong echo (%d dB shown)' % span, fill=(200, 200, 200), font=font(13.5 * s)); d.text((x + 370 * s, y + 20 * s), 'sharp band: echo arriving now', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x + 370 * s, y + 42 * s), 'dim: memory; black: not heard yet', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x, y + 68 * s), note, fill=(170, 170, 170), font=font(12.5 * s)); return im
 def key_heat(im, f):
     d = ImageDraw.Draw(im, 'RGBA'); w, h = im.size; s = w / 1600; x, y, L = 24 * s, h - 60 * s, 420 * s; d.rectangle([x - 10 * s, y - 34 * s, x + L + 60 * s, h - 12 * s], fill=(0, 0, 0, 150)); d.text((x, y - 28 * s), 'HEAT at 2.3 um: a key to kelvin; lit rock reads warm', fill=(225, 225, 225), font=font(15 * s, True)); g = ramp(np.linspace(0, 1, int(L)))
     for i, c in enumerate(g): d.line([x + i, y, x + i, y + 14 * s], fill=tuple(int(255 * v) for v in c))
@@ -67,5 +67,5 @@ if __name__ == '__main__':
     p, o = sys.argv[1:3]; kv = dict(x.split('=') for x in sys.argv[3:]); note = kv.pop('note', ''); raw = kv.pop('raw', ''); label = kv.pop('key', '1') == '1'; kv = {k: float(v) for k, v in kv.items()}
     if p.endswith('.eye'): im = image(eye(p, clean=not raw, **kv))
     elif p.endswith('.heat'): a, f = heat(p); im = image(a); im = key_heat(im, f) if label else im
-    else: im = image(sound(p, **kv)); im = key_sound(im, note) if label else im
+    else: im = image(sound(p, **kv)); im = key_sound(im, note, kv.get('span', 42.)) if label else im
     im.save(o); a = np.asarray(im).mean(2); print(o, im.size, 'mean', round(float(a.mean()), 1), 'median', float(np.median(a)))

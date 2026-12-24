@@ -11,7 +11,7 @@ def one(a):
     if os.path.exists(o): return
     while not os.path.exists(p + ('.aov' if kind == 'light' else '.f32')): time.sleep(.5)
     if kind == 'light': im = D.image(D.eye(p, **kv))
-    else: im = D.key_sound(D.image(D.sound(p, **kv)), note)
+    else: im = D.key_sound(D.image(D.sound(p, **kv)), note, kv.get('span', 42.))
     im.save(o + '.tmp.png', compress_level=1); os.rename(o + '.tmp.png', o)
     if i:
         for e in ('.f32', '.aov'):
