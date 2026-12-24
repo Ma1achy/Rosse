@@ -4,11 +4,11 @@
 use super::{m::*, mass::*, noise::*, relief::*};
 use crate::core::{par, Page};
 #[derive(Clone, Copy, Debug)] pub struct Bed { pub z: f32, /** share of stones, and their size, m */ pub stony: f32, pub size: f32, /** reef */ pub reef: f32, /** weed */ pub weed: f32 }
-pub struct Site { pub id: u8, pub seed: u32, pub rock: Vec<Mass>, pub brick: Vec<super::brick::Bricks>, /** highest rock under open sky, texel by texel: (height, 1 where rock) */ pub top: Option<Page<2>> }
+pub struct Site { pub id: u8, pub seed: u32, pub rock: Vec<Mass>, pub brick: Vec<super::brick::Bricks>, /** highest rock under open sky, texel by texel: (height, 1 where rock) */ pub top: Option<Page<2>>, /** the loose bed near the eye, laid out once: height, share of stones, their size, weed */ pub pave: Option<Page<4>> }
 pub const NAMES: [&str; 8] = ["strand", "stack", "storm", "shingle", "pass", "cove", "pool", "isle"];
 fn fb(x: f32, y: f32, s: u32, n: u32) -> f32 { let (mut a, mut f, mut v) = (0.5, 1.0, 0.0); for o in 0..n { v += a * gn(V(x * f + 0.37 * o as f32, y * f - 0.71 * o as f32, 0.31), s + o); a *= 0.5; f *= 2.03; } v }
 /// Beach cusps: horns and bays `l` m apart. -1 in a bay, 1 on a horn.
-fn cusp(y: f32, l: f32, s: u32) -> f32 { let u = y / l + 0.35 * gn(V(y / (3.1 * l), 0.5, 0.5), s); 1.0 - 2.0 * (std::f32::consts::PI * u).sin().abs() }
+fn cusp(y: f32, l: f32, s: u32) -> f32 { let u = y / l + 0.35 * gn(V(y / (3.1 * l), 0.5, 0.5), s); { let v = (std::f32::consts::PI * u).sin(); 1.2 - 2.0 * (v * v + 0.05).sqrt() } }
 /// Rounded stones of size l, half sunk: height over their bed.
 fn stones(x: f32, y: f32, l: f32, s: u32) -> f32 { let (d, e, h, px, py) = cell2(x / l, y / l, 0.85, s); let a = bit(h, 5) * 6.2832; let (sn, co) = a.sin_cos(); let (u, v) = (co * px + sn * py, -sn * px + co * py); let r = 0.36 + 0.22 * bit(h, 6); let q = (u / r).powi(2) + (v / (r * (0.55 + 0.4 * bit(h, 7)))).powi(2); let lie = 0.30 * (bit(h, 8) - 0.5) * (u + v) / r; let _ = d; l * r * (0.62 * (1.0 - q * 0.96).max(0.0).sqrt() * (1.0 + lie)).min(0.10 + 2.4 * e.max(0.0) / r) }
 /// The loose bed of site `id` at x, y with detail down to fp.
@@ -60,11 +60,12 @@ impl Site {
             7 => { let s = seed; let m = move |p: V| { let r = p.0.hypot(p.1 * 0.8); let e = 120.0 + 24.0 * gn(V(p.0 / 70.0, p.1 / 70.0, 0.4), s) + 9.0 * gn(V(p.0 / 24.0, p.1 / 24.0, 0.4), s + 1) - r; let h = 9.0 + 0.55 * e.max(0.0).min(90.0) + 6.0 * gn(V(p.0 / 40.0, p.1 / 40.0, 0.2), s + 2); ((e - 0.5 * p.2.max(0.0) - notch(p.2, 1.0, 2.0)).min(h - p.2)) * 0.7 }; rock.push(Mass::new(relief(Box::new(m), V(-175.0, -210.0, -18.0), V(175.0, 210.0, 75.0), lie, &beds), Rock { big: 12.0, ..BEDDED }, seed)); }
             _ => {}
         }
-        let cell = [0.2, 0.16, 0.26, 0.2, 0.2, 0.05, 0.05, 0.8][id as usize & 7]; let brick = rock.iter().map(|m| super::brick::Bricks::new(m, cell, id, keep)).collect(); Site { id, seed, rock, brick, top: None }
+        let cell = [0.2, 0.16, 0.26, 0.2, 0.2, 0.05, 0.05, 0.8][id as usize & 7]; let brick = rock.iter().map(|m| super::brick::Bricks::new(m, cell, id, keep)).collect(); Site { id, seed, rock, brick, top: None, pave: None }
     }
     /// Pools in the rock: middle, half axes, level of the sill over mean tide, seconds the swell needs to reach it.
     pub fn basins(&self) -> &'static [[f32; 6]] { if self.id == 6 { &[[-0.9, 0.3, 2.2, 1.7, 0.36, 0.9], [-4.6, -3.2, 1.3, 1.6, 0.72, 99.0]] } else { &[] } }
-    pub fn sand(&self, x: f32, y: f32, fp: f32) -> Bed { bed(self.id, self.seed, x, y, fp) }
+    pub fn sand(&self, x: f32, y: f32, fp: f32) -> Bed { if let Some(p) = &self.pave { if fp < 0.06 && p.edge(x, y) < 0.995 { let v = p.read(x, y); return Bed { z: v[0], stony: v[1], size: v[2], reef: 0.0, weed: v[3] }; } } bed(self.id, self.seed, x, y, fp) }
+    pub fn lay_stones(&mut self, cx: f32, cy: f32, half: f32, n: usize) { let mut q: Page<4> = Page::new(n, cx, cy, half); let r = Page::<1> { n, cx, cy, half, d: vec![] }; let tx = q.texel(); let (id, sd) = (self.id, self.seed); par(&mut q.d, n, |j, row| for (i, o) in row.iter_mut().enumerate() { let (x, y) = r.place(i, j); let b = bed(id, sd, x, y, tx); *o = [b.z, b.stony, b.size, b.weed]; }); self.pave = Some(q); }
     /// Loose stone and rock under the reach of common waves is worn round: details below this size are gone.
     pub fn worn(z: f32, fp: f32) -> f32 { let k = smooth(WORN * 2.6, WORN * 0.6, z); fp.max(0.055 * k * (0.6 + 0.4 * smooth(-3.0, 0.0, z))) }
     /// Coarse rock at p: above 0 inside, and a free way.
