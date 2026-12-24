@@ -1,4 +1,4 @@
-//! Parts of craft, each sized from what it does. Any record can borrow any of them by name (`craft.parts`). z runs along the push, up.
+//! Parts of craft, each sized from what it does. Which of them a craft has follows from its record; `mix::lend` takes one from another record by name. z runs along the push, up.
 use crate::{math::*, mats::*, mesh::Mesh, parts::{rail, Hand}, size::Burn};
 /// How the makers join and cover: decides walls, skirts, seams, nets.
 #[derive(Clone, Debug)] pub struct Style { pub join: String, pub tank: K, pub skirt: K, pub nose: K, pub frame: K, pub band: K, pub shield: K, pub sym: usize, pub eyes: bool, pub seg: usize, /** boards painted for watching the roll: 0 none */ pub roll: usize, /** pipes in a bundle instead of one wide tank */ pub pipes: usize }

@@ -1,10 +1,10 @@
 # name | scene | render keys | develop keys
 launch-dawn|launch|id=three-to-the-moon t=9.5 az=25 dist=5.4 lz=1.05 sunaz=-130 sunup=4 res=150 bounces=2|ev=1.0
 pad-dawn|launch|id=three-to-the-moon t=-50 az=28 dist=2.7 lz=.58 sunaz=-118 sunup=3|ev=2.0
-coast|over|id=winged-carrier az=36 el=30 far=1.35 pitch=88 yaw=24 roll=-12 sunup=24 sunaz=80 turn=3.45 wet=-0.02 cloud=.35 lens=32|ev=0.7
-moon|moon|id=moon-lander rover=moon-car sunaz=-125 sunup=14 rx=8.5 ry=1.5 hx=-.25 hz=.42 ex=8 ey=-13.5 px=4.6 py=-8.2 lens=30 lz=3.3|ev=1.6
+coast|over|id=winged-carrier az=36 el=30 far=1.35 pitch=88 yaw=24 roll=-12 sunup=24 sunaz=80 turn=3.45 wet=-0.02 cloud=.35 lens=32|ev=1.1
+moon|moon|id=moon-lander rover=moon-car sunaz=-125 sunup=14 rx=8.5 ry=1.5 hx=-.30 hz=.33 ex=8.6 ey=-14.5 px=2.9 py=-6.6 lens=30 lz=3.0|ev=1.9
 yard|yard|id=torch done=.9 az=-28 el=26 far=.72 sunaz=-150 sunup=30 turn=3.4 high=700|ev=.8
-others-1|launch|id=squat-hammer t=-40 az=30 dist=2.9 lz=.55 sunaz=-120 sunup=3|ev=2.2
+others-1|launch|id=squat-hammer t=-40 az=30 dist=3.5 lz=.6 sunaz=-120 sunup=3|ev=2.2
 others-2|moon|id=five-down rover=five-car sunaz=-130 sunup=12 land=9 rx=6.5 ry=1 hx=-.3 hz=.4 hsize=3 ex=6 ey=-11 lens=30 lz=2.6|ev=1.6
 beyond-1|over|id=seed-of-many fire=1 kind=ice az=16 el=12 lens=30 pitch=90 yaw=68 high=420 sunup=24 sunaz=140 far=.86|ev=.6
 beyond-2|over|id=grown-shell kind=living world=7 turn=2.1 pitch=62 yaw=50 az=20 el=9 lens=30 high=420 far=1.3 sunup=26 sunaz=130 with=seed-of-many wx=900 wy=-900 wz=-500|ev=.6
@@ -13,7 +13,7 @@ part|part|t=3|ev=0.8
 landed|stand|id=comes-back only=stage0+inter0 set.state.legs=1 set.state.fins=1.35 ex=34 ey=-70 lz=21 lens=34 px=9 py=-14|ev=1.5
 wreck|stand|id=three-to-the-moon ruin=.8 dunes=7 ex=6 ey=-34 lx=2 lz=3 lens=26 sunup=8 sunaz=-125 px=-3 py=-12|ev=1.6
 dock|dock|t=35 sunaz=205 sunup=28|ev=.6
-sea-rise|launch|id=float-up t=4.3 az=22 dist=5.6 lz=1.25 sunaz=-140 sunup=6 res=120|ev=1.2
+sea-rise|launch|id=float-up t=3.9 az=22 dist=6.4 lz=1.25 sunaz=-140 sunup=6 res=120|ev=1.2
 long-home|over|id=long-home az=158 el=16 lens=30 pitch=80 yaw=60 world=0 sunup=20 sunaz=20 far=1.15 stars=1|ev=.8
 sail|over|id=sun-sail az=24 el=24 lens=30 pitch=-38 yaw=20 high=420 turn=3.45 wet=-0.02 sunup=35 sunaz=160 far=1.05|ev=.6
 winged-up|launch|id=winged-carrier t=9 az=205 dist=9 lz=2.1 sunaz=30 sunup=9 res=130|ev=.4

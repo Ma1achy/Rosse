@@ -17,8 +17,8 @@ mats! {
     ALU = m("anodised aluminium", [0.40, 0.46, 0.47, 0.47, 0.46, 0.6, 0.65, 0.4], 0.45, true, 0.38, Pat::Panel, 1.2);
     BARE = m("bare aluminium", [0.90, 0.90, 0.90, 0.89, 0.86, 0.95, 0.96, 0.97], 0.9, true, 0.22, Pat::Plain, 1.0);
     STEEL = m("stainless steel", [0.42, 0.52, 0.56, 0.60, 0.66, 0.77, 0.82, 0.9], 0.6, true, 0.3, Pat::Panel, 2.5);
-    GOLD = m("gold-faced film", [0.30, 0.42, 0.68, 0.86, 0.96, 0.98, 0.98, 0.95], 0.8, true, 0.12, Pat::Foil, 0.35);
-    FOIL = m("silvered film", [0.85, 0.90, 0.91, 0.90, 0.88, 0.95, 0.96, 0.25], 0.9, true, 0.10, Pat::Foil, 0.3);
+    GOLD = m("gold-faced film", [0.30, 0.42, 0.68, 0.86, 0.96, 0.98, 0.98, 0.95], 0.8, true, 0.26, Pat::Foil, 0.11);
+    FOIL = m("silvered film", [0.85, 0.90, 0.91, 0.90, 0.88, 0.95, 0.96, 0.25], 0.9, true, 0.24, Pat::Foil, 0.10);
     CELL = m("solar cell under glass", [0.05, 0.035, 0.025, 0.022, 0.05, 0.25, 0.25, 0.15], 0.04, false, 0.06, Pat::Cells, 0.08);
     KAPTON = m("amber film", [0.03, 0.06, 0.22, 0.42, 0.5, 0.5, 0.45, 0.2], 0.05, false, 0.3, Pat::Cloth, 0.4);
     RAD = m("radiator, white over aluminium", [0.14, 0.80, 0.85, 0.86, 0.86, 0.74, 0.5, 0.08], 0.04, false, 0.35, Pat::Radiator, 0.22);

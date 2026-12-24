@@ -1,0 +1,24 @@
+launch-dawn|three people leave for a grey moon, 6.5 s after lift-off
+coast|a winged carrier with its hold open over a coast
+moon|two people on a moon without air
+yard|a fusion ship for twelve people, half built
+others-1|heavy-folk, twice our weight: a squat craft on its pad
+others-2|five-hands: five legs, no front door
+sea-rise|the swimmers' rocket leaves its pillars
+beyond-1|reef-mind: a grown ship with a fusion tail
+beyond-2|reef-mind, far beyond: a shell of still space (one rule broken)
+entry|a cabin comes home at 7.2 km/s, 62 km up
+part|the first stage falls away at 67 km
+landed|a booster after its seventh flight
+wreck|the moon rocket, long after a bad day
+winged-up|solids and hydrogen, 6 s after lift-off
+methane-dusk|methane burns violet where it thins
+sail|a sail of 107 m mirrors the clouds
+long-home|a valley rolled up, four hundred years under way
+traffic|14 000 craft placed by rule, level of 2025; lights made brighter to be seen
+dock|the last 25 seconds before joining
+row-ours|people, levels 1944 to 2026, one scale
+row-ours-grey|the same in grey
+row-theirs|six other peoples at our levels, one scale
+row-theirs-grey|the same in grey
+row-space|near and far future, one scale
