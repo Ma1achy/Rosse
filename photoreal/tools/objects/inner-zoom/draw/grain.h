@@ -40,9 +40,11 @@ static D skin(const Grain &g, V l, V p, D fp) {
   h += g.r * .035 * fbm(q, g.r * .9, g.r * .2, 1, fp, g.id ^ 1);
   h += .42 * (1 - .75 * worn) * fbm(q, 24, .9, 1.05, fp, g.id ^ 2) ;
   if (fp < 9) { h += .5 * marks(q, n, 17, .5, .30, g.id ^ 41, 0, fp) + marks(q, n, 7, .32 * (1.2 - worn), .32, g.id ^ 42, 0, fp); }
-  if (fp < 2) { h += marks(q, n, 9, .10, .30, g.id ^ 43, 2, fp) + marks(q, n, 3.1, .16 * k, .5, g.id ^ 44, 2, fp); }
-  if (fp < .3) { h += marks(q, n, .85, .30 * worn + .05, .16, g.id ^ 45, 1, fp) + marks(q, n, .33, .22 * worn, .10, g.id ^ 46, 1, fp) + marks(q, n, .9, .06, .45, g.id ^ 47, 2, fp); h += .0045 * fbm(q, .9, .02, 1.25, fp, g.id ^ 3); }
-  if (fp < .06) { D z = dot(p, axis), quiet = smooth(-.2, .5, noise(q / 60., g.id ^ 9)); (void)quiet; static const D rise[3] = {.09, .021, .0042}; for (int a = 0; a < 3; a++) { D H = rise[a], w = smooth(H * 26, H * 9, fp) * .9; if (w <= 0) continue; D s = z / H + .7 * noise(q / (H * 260), g.id ^ (60 + a)) + .10 * noise(q / (H * 40), g.id ^ (70 + a)); D f = s - std::floor(s); h -= w * H * .5 * (f < .9 ? f / .9 : (1 - f) / .1) ; } }   // ledges run together in trains: risers of 90, 21 and 4 nm; the last step, one sheet of atoms, is made by the atoms themselves
+  D stuck = 0; if (fp < 2) stuck = marks(q, n, 9, .10, .30, g.id ^ 43, 2, fp) + marks(q, n, 3.1, .16 * k, .5, g.id ^ 44, 2, fp);
+  if (fp < .3) { h += marks(q, n, .85, .30 * worn + .05, .16, g.id ^ 45, 1, fp) + marks(q, n, .33, .22 * worn, .10, g.id ^ 46, 1, fp); stuck += marks(q, n, .9, .06, .45, g.id ^ 47, 2, fp); h += .0045 * fbm(q, .9, .02, 1.25, fp, g.id ^ 3); }
+  if (stuck > 0) return h + stuck;                                   // chips are other stones: no ledges of this crystal run over them
+  if (fp < .06) { D z = dot(p, axis), quiet = smooth(-.2, .5, noise(q / 60., g.id ^ 9)); (void)quiet; static const D rise[3] = {.09, .021, .0042}; for (int a = 0; a < 3; a++) { D H = rise[a], w = (a < 2 ? smooth(H * 26, H * 9, fp) : smooth(H * .28, H * .09, fp)) * .9;   // the last train is under what a beam can tell
+    if (w <= 0) continue; D s = z / H + .7 * noise(q / (H * 260), g.id ^ (60 + a)) + .10 * noise(q / (H * 40), g.id ^ (70 + a)); D f = s - std::floor(s); h -= w * H * .5 * (f < .9 ? f / .9 : (1 - f) / .1) ; } }   // ledges run together in trains: risers of 90, 21 and 4 nm; the last step, one sheet of atoms, is made by the atoms themselves
   return h;
 }
 // under 0 in the solid. fp: size of a pixel there, um. Not a true distance; its slope stays under 1.35.
