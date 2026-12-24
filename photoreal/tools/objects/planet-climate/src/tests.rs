@@ -37,3 +37,5 @@ fn place(t: f32, swing: f32, p: f32, e: f32) -> (Clim, Place) { let mut c = Clim
     assert_eq!(dry, 0); assert!(near > 50, "{near}"); assert!(wade > 100, "{wade}") }
 /// One line at every footprint: the mean of fine pixels is what the coarse one says.
 #[test] fn the_shore_is_one_line() { use crate::planet::wet_share; for fp in [0.5f32, 4.0, 30.0] { for b0 in [-20.0f32, -3.0, 0.0, 1.0, 11.0] { let n = 4000; let m: f32 = (0..n).map(|i| wet_share(b0 + fp * ((i as f32 + 0.5) / n as f32 - 0.5), 0.02)).sum::<f32>() / n as f32; assert!((m - wet_share(b0, fp)).abs() < 0.01, "{fp} {b0}: {m}") } } }
+/// Plants come as files from ../living-ground: when its format moves on, this reader has to follow.
+#[test] fn the_plant_file_is_the_one_we_read() { let w = include_str!("../../living-ground/kit.ts"); let r = include_str!("lg/scene.rs"); let v = w.split("writeSync(fd, 'LIV").nth(1).unwrap().chars().next().unwrap(); assert!(r.contains(&format!("b\"LIV{v}\"")), "living-ground writes LIV{v}"); }
