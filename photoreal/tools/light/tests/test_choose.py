@@ -29,5 +29,7 @@ def test_one_call_draws_and_keeps_its_choice(tmp_path):
     assert r[0]['sun'] == r[1]['sun'] and r[0]['total'] > .4 and C.fair(r[0]) and (tmp_path / 'a.png').read_bytes() == (tmp_path / 'b.png').read_bytes()
 @pytest.mark.skipif(not os.path.exists(prog), reason='tracer not built')
 def test_lamps_light_what_is_near_and_nothing_else(tmp_path):
-    s = str(tmp_path / 'ex.scene'); subprocess.run(['node', '--no-warnings', str(HERE / 'example.ts'), s], check=True); t = T.Living(s, {}, -1.); v = dict(eye=(-6., -16., 2.), look=(-1.6, 0., 3.), lens=28., sun=(100., -4.), sky='clear'); (on, q), = t.draw([v], 120, 75, 12); (off, _), = t.draw([v], 120, 75, 12, {'off': 10}); (luck, _), = t.draw([v], 120, 75, 96, {'off': 11}); near = (np.abs(C.rays(v, 120, 75)[0] + C.rays(v, 120, 75)[1] * q[..., 3:4] - np.array([-1.6, -3.2, 3.2])) < 2).all(-1); sky = q[..., 3] > 1e5
-    lit = near & (on @ F.LUM < .2 * on.max()); mid = lambda a: float(np.median(a[lit] @ F.LUM)); assert mid(on) > 5 * mid(off) and abs(mid(on) / mid(luck) - 1) < .15 and abs(on[sky].mean() / off[sky].mean() - 1) < .1
+    """Asking a lamp must give, on the mean, what paths find that hit it by luck (off 11). Means, not medians: luck is a few bright dots."""
+    s = str(tmp_path / 'ex.scene'); subprocess.run(['node', '--no-warnings', str(HERE / 'example.ts'), s], check=True); t = T.Living(s, {}, -1.); v = dict(eye=(-6., -16., 2.), look=(-1.6, 0., 3.), lens=28., sun=(100., -4.), sky='clear'); draw = lambda n, m: t.draw([v], 120, 75, n, {'clean': 0, **m})[0]
+    (on, q), (off, _), (luck, _) = draw(24, {}), draw(24, {'off': 10}), draw(500, {'off': 11}); e, d = C.rays(v, 120, 75); far = np.linalg.norm(e + d * q[..., 3:4] - np.array([-1.6, -3.4, 3.2]), axis=-1); ring = (far > 1.4) & (far < 5); sky = q[..., 3] > 1e5; m = lambda a, k: float((a[k] @ F.LUM).mean())
+    assert m(on, ring) > 3 * m(off, ring) and abs(m(on, ring) / m(luck, ring) - 1) < .08 and abs(m(on, sky) / m(off, sky) - 1) < .02
