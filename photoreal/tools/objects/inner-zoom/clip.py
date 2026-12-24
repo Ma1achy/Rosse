@@ -49,23 +49,33 @@ def key(k, tmp):
     for (s, _, _), q in zip(STAGES, w):
         if q > .004: a = a + q * s(k, tmp)
     np.save(o, (np.clip(a, 0, 1) * 65535).astype(np.uint16)); print('key', k, label.size(field(k)), [round(q, 2) for q in w], flush=True)
-def film(tmp, out, secs=20., w=1280, h=720):
+def frames(tmp, secs, w, h):
+    """Picture and field of every frame. Equal time for each doubling, a little quicker through the empty stretch between shells and nucleus."""
     M = {}
     def get(k):
         if k not in M:
             for q in [q for q in M if q < k - 1]: del M[q]
             M[k] = Image.fromarray((np.load(os.path.join(tmp, 'key%03d.npy' % k)) >> 8).astype(np.uint8))
         return M[k]
-    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE); T = int(secs * FPS); names = [s[2] for s in STAGES]
+    T = int(secs * FPS); tot = N - 1.001; d0, d1 = math.log(F0 / 3e-12) / math.log(STEP), math.log(F0 / 4e-14) / math.log(STEP); r = .45; long_ = d0 + (d1 - d0) * r + tot - d1
     for t in range(-14, T + 30):
-        # equal time for each doubling, a little quicker through the empty stretch between shells and nucleus
-        u = min(max(t / T, 0), 1); u = u * u * (3 - 2 * u) * .25 + u * .75; tot = N - 1.001; d0, d1 = math.log(F0 / 3e-12) / math.log(STEP), math.log(F0 / 4e-14) / math.log(STEP); r = .45; lenq = d0 + (d1 - d0) * r + tot - d1; s = u * lenq; x = s if s < d0 else d0 + (s - d0) / r if s < d0 + (d1 - d0) * r else d1 + s - d0 - (d1 - d0) * r; k = min(int(x), N - 2); v = x - k; z = STEP ** v
-        def crop(im, z): cw, ch = W / z, H / z; return np.asarray(im.resize((w, h), Image.LANCZOS, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2)), float)
-        a = crop(get(k), z); nxt = get(k + 1); full = Image.fromarray(np.uint8(np.clip(a, 0, 255))); q = z / STEP; nw, nh = int(round(w * q)), int(round(h * q)); inner = np.asarray(nxt.resize((nw, nh), Image.LANCZOS), float); X, Y = (w - nw) // 2, (h - nh) // 2; m = np.minimum(np.minimum(np.arange(nw), nw - 1 - np.arange(nw))[None] / (.11 * nw), np.minimum(np.arange(nh), nh - 1 - np.arange(nh))[:, None] / (.11 * nh)); m = np.clip(m, 0, 1); m = m * m * (3 - 2 * m); e = np.clip((v - .04) / .9, 0, 1); m = np.clip(m + e ** 6, 0, 1) * (e * e * (3 - 2 * e)); a[Y:Y + nh, X:X + nw] = a[Y:Y + nh, X:X + nw] * (1 - m[..., None]) + inner * m[..., None]
-        f = F0 / STEP ** x; ws = weights(f); i = int(np.argmax(ws)); im = label.label(a / 255, f, names[i], label.size(f) + ' across', 22); p.stdin.write(np.asarray(im).tobytes())
+        u = min(max(t / T, 0), 1); u = u * u * (3 - 2 * u) * .25 + u * .75; s = u * long_; x = s if s < d0 else d0 + (s - d0) / r if s < d0 + (d1 - d0) * r else d1 + s - d0 - (d1 - d0) * r; k = min(int(x), N - 2); v = x - k; z = STEP ** v; cw, ch = W / z, H / z
+        a = np.asarray(get(k).resize((w, h), Image.LANCZOS, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2)), float).copy(); q = z / STEP; nw, nh = int(round(w * q)), int(round(h * q)); inner = np.asarray(get(k + 1).resize((nw, nh), Image.LANCZOS), float); X, Y = (w - nw) // 2, (h - nh) // 2
+        edge = np.minimum(np.minimum(np.arange(nw), nw - 1 - np.arange(nw))[None] / (.11 * nw), np.minimum(np.arange(nh), nh - 1 - np.arange(nh))[:, None] / (.11 * nh)); m = np.clip(edge, 0, 1); m = m * m * (3 - 2 * m); e = np.clip((v - .04) / .9, 0, 1); m = np.clip(m + e ** 6, 0, 1) * (e * e * (3 - 2 * e)); a[Y:Y + nh, X:X + nw] = a[Y:Y + nh, X:X + nw] * (1 - m[..., None]) + inner * m[..., None]; yield a, F0 / STEP ** x
+def film(tmp, out, secs=24., w=1280, h=720):
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+    for a, f in frames(tmp, secs, w, h): p.stdin.write(np.asarray(label.label(a / 255, f, STAGES[int(np.argmax(weights(f)))][2], label.size(f) + ' across', 22)).tobytes())
     p.stdin.close(); p.wait()
+def jumps(tmp, secs=24., w=320, h=180):
+    """Every frame against the one before, moved by the known zoom. Prints the middle and the worst change of brightness (share of full), and where."""
+    last = None; D = []
+    for a, f in frames(tmp, secs, w, h):
+        if last is not None and f < last[1]: z = last[1] / f; cw, ch = w / z, h / z; b = np.asarray(Image.fromarray(np.uint8(np.clip(last[0], 0, 255))).resize((w, h), Image.BICUBIC, box=((w - cw) / 2, (h - ch) / 2, (w + cw) / 2, (h + ch) / 2)), float); c = lambda q: dense.blur(q.mean(-1), 2) / 255; d = np.abs(c(a) - c(b)); D.append((float(d.mean()), f))
+        last = (a, f)
+    v = np.array([d for d, _ in D]); o = np.argsort(-v)[:6]; print('middle %.4f, worst %.4f; worst places:' % (np.median(v), v.max()), ', '.join('%s %.4f' % (label.size(D[i][1]), v[i]) for i in o)); return v
 if __name__ == '__main__':
     if sys.argv[1] == 'keys':
         os.makedirs(sys.argv[2], exist_ok=True)
         for k in range(int(sys.argv[3]), min(int(sys.argv[4]), N - 1) + 1): key(k, sys.argv[2])
+    elif sys.argv[1] == 'jumps': jumps(sys.argv[2])
     else: film(sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) > 4 else 24.)
