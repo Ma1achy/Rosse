@@ -111,6 +111,7 @@ Ideas kept though a known work has something like them, with forms and names of 
 
 - **Sources were read as search summaries only**, never in full, and those marked PRIOR come from memory. `taken` is what we used, not a quotation.
 - **Quiet worlds lean on Earth, Mars and the moons of our giants.** That was asked for, but a dozen of them (Gloam, Sough, Marl, Cushion, Colonnade, Berg) are a known thing carried further, not a new one.
+- **The spread is narrower than it sounds.** Four in five are planets, and over half of all worlds carry water-and-carbon life fed by light. Doubles, small bodies and places that are no planet are few.
 - **Animals are thin.** Body plans are half a line; many are grazers with a hunter behind them. The sketches draw them from a handful of outlines, so two worlds may show the same beast.
 - **The sketches** say what is where. Beauty is not in them; night scenes and caves are hard to read, and an idea that is a sound, a smell or a slow change cannot be seen at all.
 - **Red dwarfs are too few** for a true sky, because a warm planet there keeps one face to its star and that idea was already taken by Vesper and Limn.
