@@ -101,7 +101,7 @@ A hull is a lobed balloon: ribs carry, skin bulges between, puckers near the end
 ### What can be remixed
 
 - **Records:** `hollowhill` (great floats), `strainling` (jet swimmers), `nightjib` (stooping hunters), `reeffan` (guests), `mistcomb` (strung colonies), `tippler` (small grazers), `sablecap` (canopies), `loomer` (wide filter gliders), `stayer` (fliers), `glassberry` (drifting makers), `glimnet` (trawls).
-- **`relative(kind, seed)`** moves heights, widths, hang, thickness, counts, lobes, pigments and marks by 20 to 40 %, linked by body region. The sheet of relatives is unpicked.
+- **`relative(kind, seed)`** moves heights, widths, hang, thickness, counts, lobes, pigments and marks by 20 to 40 %, linked by body region. The sheet of relatives (`sheets/kin-...`, seeds 1 to 3 of four kinds) is unpicked; none is broken, but they are cautious: a child would call them the same kind. Four mixes are on `sheets/lent-parts.png`; the comb with a strainling's fins is the poorest, its fins cling to the spine.
 - **`graft(to, from, part, on, t, scale)`** lends a named part with its skins.
 - **Skies** are lists of causes (cover, canyon, storm, wave, belts, bloom) in `sky.py`; **views** are data in `views.py`.
 - **Still one-off:** lead animals of each picture are placed by hand; the reef fan's seat on the hide knows nothing of light or neighbours; the five skies' numbers.
@@ -126,7 +126,7 @@ No light is painted. Judged faults and what was done:
 | 4 | judged by a fresh eye: skies pass as photographs, animals do not: "felt", dark hides, lamps like a string of bulbs, even scatter, crown read as a road | | thinner skins, finer folds, uneven lamps, knots and gaps, one lead a picture, crown seen from above |
 | 5, 6 | leads | white specks, grain | bound on glints |
 | 7 | hide at 6 m | grain from too few rays, no small structure | closed-form sky, tiles and pores |
-| 8 | finals | see section 9 | |
+| 8 | finals at 1600 x 900 | stayer dark from below; strings loose under the leaves; grid marks near the limb from orbit; hunter edge-on; flier passing through a berry in the clip | seen from above; strings seated; nearer orbit; banked; berries nearer the eye |
 
 ## 7. Placement
 
@@ -148,7 +148,7 @@ Counts, not times, unless marked.
 | loomer, strainling, nightjib | 19 000 to 27 000 | 36 000 to 52 000 | 110 to 380 |
 | tippler, reeffan, glassberry | 6 000 to 13 000 | 13 000 to 24 000 | 4 to 57 |
 
-- **Records:** 2 to 10 kB of text each; 384 bytes of skin numbers a skin.
+- **Records:** 2 to 10 kB of text each; 192 bytes of skin numbers a skin.
 - **March, a pixel:** 225 to 256 steps, 370 to 490 reads, 25 to 58 short shadow walks, counted at 320 x 180 on the reference. Bodies take steps away by hiding cloud (256 to 225). Pixels with life met 1.4 to 1.8 skins on average.
 - **Here:** one skin costs 6 soft rays, a sun ray through up to 7 skins and one mirror ray. That is a reference, not a plan for a frame.
 - **Live plan for 3024 x 1890 at 60 a second** (estimate of counts, nothing measured on a graphics card):
@@ -162,7 +162,7 @@ Counts, not times, unless marked.
 | a belt | the dye channel of the weather page | none |
 
   Total under 700 000 triangles. Lighting: one read of the cloud's beam and later light a vertex, one shadow map of the herd (1024 x 1024, 4 MB) which the march also reads, one read a step only inside the herd's box. Meshes: 11 kinds x 3 levels, about 25 MB at 32 bytes a point; poses are a few hundred bones on the card.
-- **No switch seen:** levels must cross-fade by let-through. This is designed, not shown. The approach pictures use one body and one rule at every distance.
+- **No switch seen:** levels must cross-fade by let-through. This is designed, not shown. The approach sheet (1.2 km, 150 m, 20 m, 4 m) uses one body and one rule at every distance; detail fades in with the size of a pixel.
 - **Bounds:** a body's box is its reach times its size; a herd's is its spread plus the largest reach plus drift. Outside it the march asks nothing.
 
 ## 9. What is weak
@@ -174,6 +174,11 @@ Counts, not times, unless marked.
 - Only the visible is drawn. The skins keep pigments and depths, but near infrared, heat and radio have no picture, and `giant-descent`'s march has eight visible colours only. **Missing:** the sheet by band the shared rules ask for.
 - Lamps are bright for living light (about 1 cd/m2 and more), and were raised against the lightning until both could be seen.
 - The feeding of young, storms' effect on herds, sinkers and scavengers are words only.
+- The hull is made of flat triangles some metres wide; at 6 m faint facets show in its shaded folds. Close up it needs finer ones.
+- The lower part of several pictures is empty grey-gold air: true to the haze, dull to the eye. The red dwarf's world reads as gold rather than red.
+- From orbit the far field still repeats: the wide weather page has little of its own below 30 units.
+- Clips are 3 s at 768 x 432 with visible grain at edges; two run faster than life (5 and 6 times). The storm clip has strong flashes.
+- `tests/body.rs: both_sides_mirror` fails here as it does on `cloud/animals-2`, from where the builder was taken.
 - Nothing runs in the live engine.
 
 ## 10. Running it
