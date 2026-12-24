@@ -390,7 +390,7 @@ export class VtHost {
       tables.set(sysRows,4*tableRow);
       tables.set(vtGasBlock(layer.params,layer.hydrogen),4*(gasRow+VT_GAS_BLOCK_ROWS*i));
       tree.addSystem({rotation:R,scale,translation:transform([0,0,0]),aabbLo:[-radius,-radius,-height],
-        aabbHi:[radius,radius,height],rootLevel,maxLevel,kpcPerUnit:k,tableRow,eyeRow:eyeRow+i*VT_EYE_ROWS,...own && {key:carriedKey(i,own)}});
+        aabbHi:[radius,radius,height],rootLevel,maxLevel,kpcPerUnit:k,tableRow,eyeRow:eyeRow+i*VT_EYE_ROWS,...own && {key:carriedKey(own)}});
       if (own) { hangBricks(tree, i, own, carried!.first[i]!, {c:hc,r:hr,z:haloZ}); content.push(carriedContent(own, {c:hc,r:hr,z:haloZ})); }
       else content.push(ctx.gasFree ? sceneContent([],null,-1) : sceneContent([{content:parts[i]!.content,R:identity,c:[0,0,0],s:1}],{c:hc,r:hr,z:haloZ},single?VT_CONTENT_CAP:-1));
       const list:VtPrimSource[]=[];

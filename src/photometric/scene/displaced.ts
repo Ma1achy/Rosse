@@ -34,6 +34,7 @@ function ripple(x: number, y: number, seed: number): number {
 /** A map given as a place in the galaxy's own frame, and where that frame stands. Its derivatives are taken from the places. */
 abstract class PlaceMap implements DeformationMap {
   readonly kind = 'tidal' as const;
+  readonly smooth = true;
   readonly scale: number;
   readonly tailAgeYr: number = 0;
   constructor(readonly place: VtPlace) { this.scale = place.scale; }

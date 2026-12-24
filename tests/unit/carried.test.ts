@@ -65,7 +65,7 @@ describe('gas carried off its disc', () => {
   });
   it('hangs its bricks on the one octree and leaves the rest of it empty', () => {
     const f = carry(disc(shift))!, tree = new VtTree(), halo = { c: [0, 0, 0] as Vec3, r: .1, z: .1 };
-    tree.addSystem({ rotation: VT_IDENTITY.rotation, scale: 1, translation: [0, 0, 0], aabbLo: [-6, -6, -6], aabbHi: [6, 6, 6], rootLevel: -1, maxLevel: 10, kpcPerUnit: 5, tableRow: 0, eyeRow: 0, key: carriedKey(0, f) });
+    tree.addSystem({ rotation: VT_IDENTITY.rotation, scale: 1, translation: [0, 0, 0], aabbLo: [-6, -6, -6], aabbHi: [6, 6, 6], rootLevel: -1, maxLevel: 10, kpcPerUnit: 5, tableRow: 0, eyeRow: 0, key: carriedKey(f) });
     hangBricks(tree, 0, f, 5, halo);
     const found = new Set<number>(), content = carriedContent(f, halo);
     for (let n = 0; n < tree.count; n++) {
@@ -119,19 +119,21 @@ describe('nothing where it is off', () => {
   });
 });
 
-it('moves births to the gas that was pressed together, and keeps their number', () => {
-  // What lay between 1 and 2 is pressed on a ring round 1.5; inside, the gas is drawn out.
+it('gives births to the gas that was pressed together, from places that do not hang on the moment', () => {
+  // What lay between 1 and 2 is pressed on a ring round 1.5; inside, the gas is drawn out. `way`: how far that has gone.
   const to = (r: number) => r < 1 ? 1.4 * r : r < 2 ? 1.4 + .2 * (r - 1) : r - .4;
-  const map = { kind: 'tidal', scale: 1, map: (x: number, y: number, z: number, _h: boolean, out: { x: Vec3 }) => { const r = Math.hypot(x, y), k = to(r) / Math.max(r, 1e-9); out.x[0] = k * x; out.x[1] = k * y; out.x[2] = z; } } as unknown as DeformationMap;
-  const place = birthplaces(map, VT_IDENTITY, r => 20 * Math.exp(-r), 3, 5), before = [0, 0], after = [0, 0];
-  for (let i = 0; i < 4000; i++) {
+  const map = (way: number) => ({ kind: 'tidal', scale: 1, map: (x: number, y: number, z: number, _h: boolean, out: { x: Vec3 }) => { const r = Math.hypot(x, y), k = 1 + way * (to(r) / Math.max(r, 1e-9) - 1); out.x[0] = k * x; out.x[1] = k * y; out.x[2] = z; } }) as unknown as DeformationMap;
+  const column = (r: number) => 20 * Math.exp(-r), groups: [number, number][] = [];
+  for (let i = 0; i < 6000; i++) {
     // Drawn as the disc at rest bears them.
-    let r = 0, k = 0; do { r = 3 * randF32(9, 1, i, k++); } while (randF32(9, 2, i, k) > r * Math.exp(-1.4 * r) * 2);
-    const f = 6.283 * randF32(9, 3, i, 0), at = Math.hypot(...place(r * Math.cos(f), r * Math.sin(f), i));
-    for (const [q, n] of [[r, before], [at, after]] as const) if (q < 1) n[0]!++; else if (q < 2) n[1]!++;
+    let r = 0, k = 0; do { r = 3 * randF32(9, 1, i, k++); } while (randF32(9, 2, i, k) * 8 > r * column(r) / (1 + (12 / column(r)) ** 3));
+    const f = 6.283 * randF32(9, 3, i, 0); groups.push([r * Math.cos(f), r * Math.sin(f)]);
   }
-  expect(after[0]! / before[0]!).toBeLessThan(.8);
-  expect(after[1]! / before[1]!).toBeGreaterThan(1.5);
-  const still = birthplaces({ ...map, map: (x: number, y: number, z: number, _h: boolean, out: { x: Vec3 }) => { out.x[0] = x; out.x[1] = y; out.x[2] = z; } } as unknown as DeformationMap, VT_IDENTITY, r => 20 * Math.exp(-r), 3, 5);
-  for (let i = 0; i < 50; i++) expect(still(.05 * i, .3, i)).toEqual([.05 * i, .3]);
+  const at = (way: number) => { const place = birthplaces(map(way), VT_IDENTITY, column, 3, 5); return groups.map(([x, y], i) => place(x, y, i)); };
+  const shares = (g: ReturnType<typeof at>) => { const s = [0, 0, 0]; for (const [x, y, w] of g) { const r = Math.hypot(x, y); s[r < 1 ? 0 : r < 2 ? 1 : 2]! += w / groups.length; } return s; };
+  const before = groups.reduce((n, [x, y]) => n + +(Math.hypot(x, y) < 1), 0) / groups.length, rest = at(0), moved = at(1), next = at(.99);
+  expect(shares(rest)[0]).toBeCloseTo(before, 1);
+  expect(shares(moved)[0]! / shares(rest)[0]!).toBeLessThan(.8);
+  expect(shares(moved)[1]! / shares(rest)[1]!).toBeGreaterThan(1.5);
+  moved.forEach(([x, y, w], i) => { expect([x, y]).toEqual([rest[i]![0], rest[i]![1]]); expect(Math.abs(w - next[i]![2])).toBeLessThan(.15 * w + .02); });
 });
