@@ -1,0 +1,12 @@
+[package]
+name = "exact-minds-film"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+rosse-motion = { path = "../../motion" }
+rosse-exact-minds = { path = ".." }
+[profile.release]
+opt-level = 3
+debug = false
+codegen-units = 8
+[workspace]

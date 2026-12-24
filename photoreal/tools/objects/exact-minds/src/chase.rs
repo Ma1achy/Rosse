@@ -75,7 +75,7 @@ impl Hunt {
             let cost = match self.way { Way::Nearest(e, t) => { let p = r.one(self.target, r.over).p; (p - e).flat().len() + 4.0 * ((r.over - CALM) as f64 * H - t).abs() } _ => { // the herd should already be about where it will gather
                 let (mut m, mut k, mut wet) = (O, 0.0, 0);
                 for i in 0..r.n { let p = r.one(i, r.over).p; if p.0 < 5e6 { m += p; k += 1.0; for st in (r.burst..=r.over).step_by(15) { if !s.open(r.one(i, st).p) { wet += 1; } } } }
-                ((m * (1.0 / f64::max(k, 1.0)) - self.b).flat().len() - 75.0).max(0.0) + 100.0 * wet as f64 } };
+                ((m * (1.0 / f64::max(k, 1.0)) - self.b).flat().len() - 120.0).max(0.0) + 100.0 * wet as f64 } };
             let cost = if ok { cost } else { cost + 1e6 };
             if best.as_ref().map_or(true, |b| cost < b.0) { r.take = take; r.right = ok; best = Some((cost, r)); }
             if matches!(self.way, Way::Told) && best.as_ref().unwrap().0 <= 0.0 { break; }
@@ -160,19 +160,23 @@ impl Hunt {
                         let side = if pick(self.seed ^ 0xD0D6E, take as i64 * 128 + k, 1) < 0.5 { -1.0 } else { 1.0 };
                         let hot = smooth(8.0, 3.0, l);
                         let f = me.v.unit();
-                        way = turn(mixv(f, way, mix(0.75, 0.35, hot)).unit(), Z, side * 1.25 * hot);
+                        // between dodges it does not run straight either
+                        let weave = 0.42 * wander(since * 0.55, self.seed ^ (take as u64) << 8 ^ 0x3EA) * (1.0 - hot);
+                        way = turn(mixv(f, way, mix(0.75, 0.35, hot)).unit(), Z, side * 1.25 * hot + weave);
                     } else {
                         // the others run with the herd and out of its line; once it has passed they swing round
                         let d = (h.p - old[self.target].p).len().max(1.0);
                         let passed = smooth(-2.0, 10.0, -(from.dot(h.v.unit())));
                         way = (way + me.v.unit() * 0.8 + from.off(h.v.unit()).unit() * (0.5 + 0.4 * passed) * (12.0 / (d + 6.0)).min(1.0)).unit();
+                        // each picks its own way over the ground
+                        way = turn(way, Z, 0.55 * wander(since * 0.7, self.seed ^ (i as u64 * 131 + 7)));
                     }
                     let pace = if own { PREY.top * weak } else { PREY.top * (0.80 + 0.12 * c(i, 2)) * mix(1.0, 0.7, smooth(25.0, 70.0, l)) };
                     a = (way * pace - me.v) * 2.2 + room;
                     let body = if own { Body { top: PREY.top * weak, ..PREY } } else { PREY };
                     a = body.gives(me.v, a, 1.0 - 0.5 * smooth(PREY.wind * 0.6, PREY.wind, ran));
                     // the field may ask for more than the body has: the plan must hold
-                    if let (Some((e, te)), true, false) = (end, own, done) { let q = to_go(me, e, te - st); a += q * (40.0 / (1600.0 + q.dot(q)).sqrt()); }
+                    if let (Some((e, te)), true, false) = (end, own, done) { a = a * smooth(0.3, 3.0, (te - st) as f64 * H); let q = to_go(me, e, te - st); a += q * (40.0 / (1600.0 + q.dot(q)).sqrt()); }
                     if calms > 0.0 {
                         // back to its place at a trot, then a walk, then the ordinary law
                         let q = &plan[i];
@@ -203,7 +207,7 @@ impl Hunt {
                 let mut a = (aim * (HUNTER.top * lunge) - h.v) * 3.0;
                 if end.is_some() && !self.caught { a = a * 0.8; }
                 let a = Body { top: HUNTER.top * lunge, ..HUNTER }.gives(h.v, a, fresh);
-                if let (Some((e, te)), true) = (end, self.caught) { let q = to_go(h, e, te - st); a + q * (40.0 / (1600.0 + q.dot(q)).sqrt()) } else { a }
+                if let (Some((e, te)), true) = (end, self.caught) { let q = to_go(h, e, te - st); a * smooth(0.3, 3.0, (te - st) as f64 * H) + q * (40.0 / (1600.0 + q.dot(q)).sqrt()) } else { a }
             } else if let Some((_, _)) = catch {
                 let l = d.flat().len();
                 (d.flat().unit() * (2.0 * (l - 0.55)).clamp(-1.0, 6.0) + q.v * 0.9 - h.v) * 6.0

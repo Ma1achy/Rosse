@@ -11,7 +11,13 @@ impl Mark {
     pub fn frame(&mut self, f: &Frame) { self.v(f.trunk); self.v(f.axes.0); self.v(f.axes.2); for l in &f.legs { for p in l { self.v(*p); } } for q in &f.feet { self.v(q.p); self.n(q.down as u64); self.f(q.load); } for p in &f.neck { self.v(*p); } self.v(f.head); self.v(f.face.0); for p in &f.tail { self.v(*p); } self.f(f.breath); self.f(f.lid); self.f(f.ears[0]); self.v(f.soft); }
 }
 /// The body a member walks in.
-pub fn walker(id: Id, age: f64, land: rosse_motion::walk::Land) -> Walker { let h = id.kind.size(age); let mass = 55.0 * (h / 0.92).dpowi(3); Walker::new(deer(h, mass), hash(id.born as u64, (id.kind as u64) << 32 | (id.group as u64) << 16 | id.slot as u64), 9.81, 0.0, 0.0, 0.0, land) }
+pub fn walker(id: Id, age: f64, land: rosse_motion::walk::Land) -> Walker {
+    let h = id.kind.size(age); let mass = 55.0 * (h / 0.92).dpowi(3);
+    let mut b = deer(h, mass);
+    if id.kind == Kind::Hunter { // head carried low and forward, a long tail
+        b.neck = b.neck.iter().map(|l| V(0.115 * h, 0.0, 0.035 * h + 0.2 * l.2)).collect(); b.head = 0.27 * h; b.face = -0.12; b.tail = (0..6).map(|i| V(-0.085 * h, 0.0, (-0.075 + 0.012 * i as f64) * h)).collect(); }
+    Walker::new(b, hash(id.born as u64, (id.kind as u64) << 32 | (id.group as u64) << 16 | id.slot as u64), 9.81, 0.0, 0.0, 0.0, land)
+}
 /// Age in years at a step, by whole days, so that a body does not grow in the middle of a stride.
 pub fn age(id: Id, step: i64) -> f64 { (step.div_euclid(GROUP_HZ * DAY) - id.born * DAYS - 42) as f64 / DAYS as f64 }
 
