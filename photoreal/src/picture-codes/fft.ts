@@ -19,12 +19,18 @@ export function fft1(re: Float64Array, im: Float64Array, sign: 1 | -1) {
     const j = flip[i]!;
     if (j > i) { let t = re[i]!; re[i] = re[j]!; re[j] = t; t = im[i]!; im[i] = im[j]!; im[j] = t; }
   }
-  for (let half = 1; half < n; half *= 2) {
+  // The first two steps together: their turns are only signs.
+  if (n >= 4) for (let i = 0; i < n; i += 4) {
+    const a = re[i]! + re[i + 1]!, b = im[i]! + im[i + 1]!, c = re[i]! - re[i + 1]!, d = im[i]! - im[i + 1]!;
+    const e = re[i + 2]! + re[i + 3]!, f = im[i + 2]! + im[i + 3]!, g = sign * (re[i + 2]! - re[i + 3]!), h = sign * (im[i + 2]! - im[i + 3]!);
+    re[i] = a + e; im[i] = b + f; re[i + 2] = a - e; im[i + 2] = b - f;
+    re[i + 1] = c - h; im[i + 1] = d + g; re[i + 3] = c + h; im[i + 3] = d - g;
+  }
+  for (let half = n >= 4 ? 4 : 1; half < n; half *= 2) {
     const jump = n / (2 * half);
-    for (let k = 0; k < half; k++) {
-      const c = cos[k * jump]!, s = sign * sin[k * jump]!;
-      for (let i = k; i < n; i += 2 * half) {
-        const j = i + half, x = re[j]! * c - im[j]! * s, y = re[j]! * s + im[j]! * c;
+    for (let i0 = 0; i0 < n; i0 += 2 * half) {
+      for (let i = i0, q = 0; i < i0 + half; i++, q += jump) {
+        const c = cos[q]!, s = sign * sin[q]!, j = i + half, x = re[j]! * c - im[j]! * s, y = re[j]! * s + im[j]! * c;
         re[j] = re[i]! - x; im[j] = im[i]! - y; re[i]! += x; im[i]! += y;
       }
     }

@@ -57,8 +57,8 @@ export function power(p: Planes, parts: Clean[], n: number): Float32Array {
   return out;
 }
 
-/** Tries every scale and turn. `count` windows went into the spectrum: with more, one peak needs less. */
-export function search(S: Float32Array, n: number, from: number, to: number, keep: number): Guess[] {
+/** Tries every scale and turn; `upright`: only pictures not turned, or by a quarter. */
+export function search(S: Float32Array, n: number, from: number, to: number, keep: number, upright = false): Guess[] {
   const L = layout(), found: Guess[] = [];
   // Mean and spread over the band searched, so that the score is in standard deviations.
   let m = 0, q = 0, c = 0;
@@ -70,12 +70,15 @@ export function search(S: Float32Array, n: number, from: number, to: number, kee
     // Only as fine in angle as this scale needs.
     const reach = Math.min(44 * f, limit), ta = Math.min(turns, Math.ceil(Math.PI * reach / .8));
     for (const mirror of [false, true]) for (let j = 0; j < ta; j++) {
+      if (upright) { const q = 2 * j / ta, off = Math.abs(q - Math.round(q)); if (off * ta > 2.1) continue; }
       const a = Math.PI * j / ta, cs = Math.cos(a) * f, sn = Math.sin(a) * f, e = mirror ? -1 : 1;
       let s = 0, k = 0;
       for (let z = 0; z < PILOTS; z++) {
         const x = L.pilotK[z]! * e, y = L.pilotL[z]!, u = x * cs - y * sn, v = x * sn + y * cs;
         if (u > limit || u < -limit || v > limit || v < -limit) continue;
         s += S[(Math.round(v) & n - 1) * n + (Math.round(u) & n - 1)]!; k++;
+        // Most places are hopeless after a third of the pilots.
+        if (z === 31 && s - k * m < sd * .8 * Math.sqrt(k)) { k = 0; break; }
       }
       if (k < 24) continue;
       const score = (s - k * m) / (sd * Math.sqrt(k));

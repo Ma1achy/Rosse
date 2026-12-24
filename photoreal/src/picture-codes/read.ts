@@ -231,10 +231,9 @@ export interface ReadOptions { /** 0: quick, 1: thorough. */ effort?: 0 | 1; pro
 /** The hidden mark of a picture, or null. Never throws on odd input. */
 export function readHidden(px: Uint8ClampedArray | Uint8Array, w: number, h: number, o: ReadOptions = {}): Found | null {
   if (w < 48 || h < 48 || px.length < w * h * 4) return null;
-  const full = planes(px, w, h), geo = Math.sqrt(w * h), shrink = Math.min(1, 1500 / geo), p = shrink < 1 ? resizePlanes(full, shrink) : full;
-  const guesses: Guess[] = [];
-  const stages: [n: number, from: number, to: number][] = [[1024, 215, 600], [512, 105, 235], [256, 50, 115]];
-  if (o.effort) stages.push([1024, 105, 235], [512, 50, 115], [1024, 600, 1000]);
+  const full = planes(px, w, h), geo = Math.sqrt(w * h), shrink = Math.min(1, 1100 / geo), p = shrink < 1 ? resizePlanes(full, shrink) : full;
+  const stages: [n: number, from: number, to: number][] = [[1024, 150, 520], [512, 80, 165], [256, 45, 88]];
+  if (o.effort) stages.push([1024, 80, 165], [512, 45, 88], [1024, 500, 1000]);
   let step = 0;
   const tried = (list: Guess[]) => {
     for (const g of list) {
@@ -259,8 +258,10 @@ export function readHidden(px: Uint8ClampedArray | Uint8Array, w: number, h: num
   };
   for (const [n, from, to] of stages) {
     if (from > Math.max(p.w, p.h) * 1.3) continue;
-    const mid = Math.sqrt(from * to), parts = cleanAll(p, mid), S = power(p, parts, n), list = search(S, n, from, to, o.effort ? 6 : 4);
-    guesses.push(...list);
+    const mid = Math.sqrt(from * to), parts = cleanAll(p, mid), S = power(p, parts, n);
+    const easy = tried(search(S, n, from, to, 1, true).filter(g => g.score > 7));
+    if (easy) return easy;
+    const list = search(S, n, from, to, o.effort ? 6 : 4);
     o.progress?.(++step / (stages.length + 1));
     const hit = tried(list.filter(g => g.score > (o.effort ? 3.5 : 4.5)));
     if (hit) return hit;
