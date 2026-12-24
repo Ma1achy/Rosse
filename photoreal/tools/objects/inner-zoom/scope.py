@@ -19,7 +19,7 @@ class View:
     def add(s, w, dn, t, pig=None, amount=1., haze=0., glow=None):
         """t: thickness map, um; dn: index over water; pig: loss by band for one um."""
         sl, _, _, k = w; s.phase[k][sl] += dn * t
-        if pig is not None: s.take[k][sl] += (t * amount)[..., None] * pig
+        if pig is not None: s.take[k][sl] += (t * amount)[..., None] * pig; haze = haze or .22 * amount      # packed membranes throw light aside
         if haze: s.haze[k][sl] += haze * t
         if glow is not None: s.glow[k][sl] += t[..., None] * glow
     def psf(s, z, lam): sharp = .21 * lam / s.na; wide = abs(z) * math.tan(math.asin(min(s.na / 1.33, .95))) * .42; return math.hypot(sharp, wide) / s.px
@@ -34,10 +34,10 @@ class View:
             if not (s.phase[k].any() or s.take[k].any()): continue
             for b, lam in enumerate(LAM):
                 q = s.psf(z - focus, lam); ph = blur(s.phase[k], q); gy, gx = np.gradient(ph, s.px); T[..., b] *= np.exp(-blur(s.take[k][..., b], q)); D[..., b] += (gx * .8 + gy * .6) / lam
-                raw = s.phase[k]; ry, rx = np.gradient(raw, s.px); e = np.minimum((rx * rx + ry * ry) / lam ** 2, 2.5); S[..., b] += blur(e * (.55 / lam) ** .5, q) + blur(s.haze[k], q) * (.55 / lam) ** 2
+                raw = s.phase[k]; ry, rx = np.gradient(raw, s.px); e = 1.6 * np.minimum(np.sqrt(rx * rx + ry * ry) / lam, 1.6) ** 1.5; S[..., b] += blur(e * (.55 / lam) ** .5, q) + blur(s.haze[k], q) * (.55 / lam) ** 2
         if mode == 'bright': lap = sum(np.gradient(np.gradient(s.phase.sum(0), s.px, axis=i), s.px, axis=i) for i in (0, 1)); out = T * np.clip(1 - .05 * gain * blur(lap, s.psf(.6, .55))[..., None], .3, 1.6) * np.array([.93, .915, .86])
         if mode == 'dic': out = T * np.clip(.52 + .48 * np.tanh(.95 * gain * D), 0, 1.2) * np.array([.95, .945, .92])
-        if mode == 'dark': out = 1 - np.exp(-gain * (S * T ** 1.5 + .0015)); out = out * np.array([1., .97, .9])
+        if mode == 'dark': out = 1 - np.exp(-gain * (S * T ** 1.2 + .004)); out = out * np.array([1., .97, .9])
         return np.clip(counts(out, per, seed), 0, 1)
 def ball(x, y, a, b=None):
     """Thickness of an egg of half axes a, b, seen from above; its third axis is b."""
@@ -70,3 +70,9 @@ def cells(x, y, s, jitter=.9):
         for b in (-1, 0, 1):
             px, py = i + a + .5 + jitter * (vhash(i + a, j + b, s) - .5), j + b + .5 + jitter * (vhash(i + a, j + b, s + 1) - .5); d = np.hypot(px - x, py - y); n = d < d1; d2 = np.where(n, d1, np.minimum(d2, d)); I, J = np.where(n, i + a, I), np.where(n, j + b, J); vx, vy = np.where(n, x - px, vx), np.where(n, y - py, vy); d1 = np.where(n, d, d1)
     return d1, d2, I, J, vx, vy
+
+def relief(h, px, per=120, seed=1, side=.55, deep=1.):
+    """A height map (same unit as px) under a scanning electron beam: tilt, thin edges, the detector's side, hollows that keep their electrons. The cheap form of sem() in draw/sand.cpp."""
+    gy, gx = np.gradient(h, px); c = 1 / np.sqrt(1 + gx * gx + gy * gy); t = np.minimum(1 / c, 3.4) - 1; lit = .5 + .5 * (-gx * .75 + gy * .55 + .4) * c; occ = 1.
+    for r, w in ((3, .5), (9, .7), (28, .8)): occ = occ * np.clip(1 - w * deep * np.maximum(blur(h, r) - h, 0) / (r * px * 1.3 + 1e-12), .12, 1); 
+    edge = np.maximum(h - blur(h, 1.6), 0) / px; a = (.30 + .30 * t + side * lit * .6 + .28 * np.minimum(edge, 1.2)) * occ; a = counts(blur(a, .55) / np.median(a), per, seed); s = max((np.percentile(a, 90) - np.percentile(a, 10)) / 2.56, .05); return np.clip(.42 + (a - 1) * min(.19 / s, 1.6), 0, 1)[..., None] * np.array([1, 1, .985])

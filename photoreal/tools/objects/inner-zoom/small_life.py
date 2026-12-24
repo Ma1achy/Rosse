@@ -113,7 +113,7 @@ class Things:
         for i in range(26): u, v = .30 - .5 * s.r(k, i, 1), (s.r(k, i, 2) - .5) * .13; s.v.add(w, .006, ball(q - u, Y / L - v, .018 + .02 * s.r(k, i, 3)) * L * .5, (RED, GOLD, GREEN)[i % 3], .035)
         s.v.add(w, .006, ball(q - .1, Y / L, .23, .045) * L * .5, GOLD, .012); s.v.add(w, .02, ball(q - .405, Y / L, .018) * L, RED, .35)
         for e in (-1, 1):
-            u = e * Y / L - .06; an = .36 - .55 * u ** 1.5 * (u > 0); lw = .012 * np.clip(1 - u / .85, .2, 1); s.v.add(w, .012, L * .02 * np.exp(-((q - np.nan_to_num(an)) / lw) ** 2) * (u > 0) * (u < .85)); hair = (np.cos(u * 150) > .86) * (q < np.nan_to_num(an)) * (q > np.nan_to_num(an) - .06) * (u > .05) * (u < .82); s.v.add(w, .008, L * .003 * hair)
+            u = e * Y / L - .06; an = .36 - .55 * np.maximum(u, 0) ** 1.5; lw = .012 * np.clip(1 - u / .85, .2, 1); s.v.add(w, .012, L * .02 * np.exp(-((q - np.nan_to_num(an)) / lw) ** 2) * (u > 0) * (u < .85)); hair = (np.cos(u * 150) > .86) * (q < np.nan_to_num(an)) * (q > np.nan_to_num(an) - .06) * (u > .05) * (u < .82); s.v.add(w, .008, L * .003 * hair)
             for j in range(4): c = .20 - .08 * j; s.v.add(w, .012, L * .013 * np.exp(-((q - c + .9 * (e * Y / L - .10)) / .009) ** 2) * (e * Y / L > .10) * (e * Y / L < .25))
             s.v.add(w, .003, ball(q + .40, e * Y / L - .115, .13, .052) * L * .5, RED, .0035); d1, d2, *_ = cells(X / (L * .035), Y / (L * .035), 350); s.v.add(w, .010, L * .012 * soft(.12, .0, d2 - d1) * (ball(q + .40, e * Y / L - .115, .13, .052) > 0))
             for j in range(3): s.v.add(w, .012, L * .006 * np.exp(-((e * Y / L - .02 - (-.56 - q) * (.10 + .16 * j)) / .005) ** 2) * (q < -.56) * (q > -.80 + .03 * j))
