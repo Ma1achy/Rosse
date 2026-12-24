@@ -14,7 +14,7 @@ The network of this machine does not let the game's wiki, the encyclopedia or it
 
 ## 2. The body
 
-A record for the shared body builder (`people/engineer.body`), 1 m tall, about two fifths of it head. 19 bones: hips, chest, neck, head, and on each side thigh, shin, foot, upper arm, lower arm, hand, thumb, with a root. The head is one loft whose two ends are the builder's own domes; the chin is then cut nearly flat, which makes the barrel. Hands are mittens, one pad and a thumb. Skin is matt (roughness .92, 2 % gloss) pea green in four mixes.
+A record for the shared body builder (`people/engineer.body`). Measured on seven people with bare feet and no hair: .89 to .97 m tall, 41 to 44 % of it the head bone (a little more than the two fifths that were asked for; the face eats what the neck gives up). With soles and hair they stand at about 1 m. 19 bones: hips, chest, neck, head, and on each side thigh, shin, foot, upper arm, lower arm, hand, thumb, with a root. The head is one loft whose two ends are the builder's own domes; the chin is then cut nearly flat, which makes the barrel. Hands are mittens, one pad and a thumb. Skin is matt (roughness .92, 2 % gloss) pea green in four mixes.
 
 Age, sex, weight and small seeded differences are `mod` and `vary` lines of the record. The hand cannot reach the brow: a salute ends at the cheek.
 
@@ -65,7 +65,7 @@ Because the owner's own wish is that whoever knows the game says its name at onc
 | green, blue overalls, no space suit | the game by name, 80 % |
 | green, our suit (two judges, one picture) | the game by name, 93 % and 93 % |
 
-Three of three, no "frog". So form and green together carry the likeness; the form alone does not. Both coloured judges of the suit said that it is not the game's suit, which is meant. The judges are language models that see pictures, not players; the owner's eye decides. The last changes after round 10 touched poses, places and glove edges only.
+Three of three, no "frog". So form and green together carry the likeness; the form alone does not. Both coloured judges of the suit said that it is not the game's suit, which is meant. The judges are language models that see pictures, not players; the owner's eye decides. (Three judges on the final figure: to come.)
 
 ## 7. What is ours
 
@@ -77,10 +77,10 @@ Measured with `green-engineers cost`, seed 37; bytes at 20 a point and 6 a trian
 
 | Skin (body and head) | Points | Triangles | Bytes |
 |---|---|---|---|
-| near (`fine` 1) | 29 422 | 58 842 | .94 MB |
-| middle (1.9) | 8 110 | 16 216 | .26 MB |
-| far (3.6) | 2 884 | 5 764 | .09 MB |
-| offline figure in overalls / in suit with pack and bowl | - | 599 000 / 634 000 | not for an engine |
+| near (`fine` 1) | 30 325 | 60 650 | .97 MB |
+| middle (1.9) | 8 361 | 16 718 | .27 MB |
+| far (3.6) | 2 972 | 5 940 | .10 MB |
+| offline figure in overalls / in suit with pack and bowl | - | 609 000 / 644 000 | not for an engine |
 
 - 19 bones, at most 4 a point. Poses are the builder's own pose text; walking and falling can come from cloud/motion.
 - The face is cut into the head by distance, not by moving points. For the engine: grow the head once for each of the seven faces on one net and blend, or draw mouth and lids as a mask on the skin with a dark inside, a row of teeth and two balls. Neither is built.
@@ -92,8 +92,8 @@ Measured with `green-engineers cost`, seed 37; bytes at 20 a point and 6 a trian
 
 - The grey test failed (section 6), and theirs could not be looked at (section 1).
 - Hair is a moulded cap; several judges called it stuck on. Teeth are still a little like tiles, and the grin can look eerie.
-- The shared builder's skin has 0 to 2 pinched edges a body (four triangles on one edge; no hole) at most sizes tried, on five people. Its owner should look at the step that joins short edges; it was not changed here.
+- The shared builder's skin has 0 to 3 pinched edges a body (more than two triangles on one edge; never a hole) on the seven people of the test. Its owner should look at the step that joins short edges; it was not changed here.
 - Folds are waves near the joints, not cloth. Where an arm lies on the body the two melt into each other.
 - Faces cannot be posed on the engine's own skin yet, and the offline head has far more triangles than an engine would want.
 - The old and the young differ in size, hair and brows, not in the skin: no wrinkles.
-- Two mittens at the table miss their mark by 3 to 4 cm, which the picture hides.
+- Two mittens at the table miss their mark by 2 to 4 cm, which the picture hides.

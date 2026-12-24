@@ -1,13 +1,13 @@
-# engineer: a little green engineer, 1 m tall on its feet, 19 kg. Upright rounded-box head as wide as the shoulders and two fifths of the height, no neck to speak of,
+# engineer: a little green engineer, about 1 m with boots and hair. Upright rounded-box head as wide as the shoulders and a little over two fifths of the height, no neck to speak of,
 # short stout body, short legs, short arms with mittens (one pad and a thumb). Grown by the shared body builder. x forward, y left, z up.
 body engineer cell=.0055
 bone root - from=0,0,0 len=.001 dir=0
-bone hips root len=.092 dir=90 front=1,0,0 place=0,0,.235 range=-30,30,-20,20,-20,20
-bone chest hips len=.180 dir=90 front=1,0,0 range=-35,25,-25,25,-30,30
+bone hips root len=.092 dir=90 front=1,0,0 place=0,0,.265 range=-30,30,-20,20,-20,20
+bone chest hips len=.202 dir=90 front=1,0,0 range=-35,25,-25,25,-30,30
 bone neck chest len=.006 dir=90 front=1,0,0 range=-15,15,-12,12,-20,20
 bone head neck len=.400 dir=90 front=1,0,0 range=-35,30,-28,28,-60,60
-bone thigh~ hips from=.10,.0,.066 len=.092 dir=-89 splay=4 range=-30,115,-15,60,-40,40
-bone shin~ thigh~ len=.092 dir=-91 splay=1 range=-130,5
+bone thigh~ hips from=.10,.0,.066 len=.108 dir=-89 splay=4 range=-30,115,-15,60,-40,40
+bone shin~ thigh~ len=.106 dir=-91 splay=1 range=-130,5
 bone foot~ shin~ front=0,0,1 len=.115 dir=-4 splay=9 range=-40,45,-15,15
 bone upper~ chest from=.76,-.004,.110 len=.102 dir=-86 splay=30 range=-180,60,-25,155,-90,90
 bone lower~ upper~ len=.098 dir=-74 splay=18 range=-5,140
@@ -73,7 +73,7 @@ mod young skull girth .95
 # seeded differences; the third word is needed: the shared reader fails without it
 vary skull w .0060 add
 vary skull up .0045 add
-vary head len .0150 add
+vary head len .0110 add
 vary trunk w .0055 add
 vary hips len .0050 add
 vary shin len .0060 add
