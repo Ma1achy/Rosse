@@ -31,19 +31,19 @@ def plankton(field, W, H, mode, list_, n_whip, na, deep, gain, bits=60, bact=0):
 def noise2(X, Y, p): return fbm(X / 30, Y / 30, 417, 2)
 def glass(x, y, px):
     """Height of a centric diatom's valve, um, and its order of pores: chambers 2 um apart, in each floor a sieve of pores .25 um wide .4 apart, in each of those a skin of 50 nm holes (SEARCH). The middle is 31 um down and left."""
-    X, Y = x + 27., y + 15.; r = np.hypot(X, Y); th = np.arctan2(Y, X); p = 2.0; d1, d2, I, J, vx, vy = cells(X / p + .15 * noise2(X, Y, p), Y / p, 411, .16, True); wall = (d2 - d1) * p * .5; bowl = soft(.10, .34, wall); h = 1.5 * np.cos(r / 52 * 1.5) - .85 * bowl + .02 * fbm(x / .4, y / .4, 413, 4, px / .4)
+    X, Y = x + 27., y + 15.; r = np.hypot(X, Y); th = np.arctan2(Y, X); p = 2.0; d1, d2, I, J, vx, vy = cells(X / p + .5 * noise2(X, Y, p), Y / p + .4 * noise2(Y, X + 50, p), 411, .30, True); wall = (d2 - d1) * p * .5; bowl = soft(.10, .34, wall); h = 1.5 * np.cos(r / 52 * 1.5) - .85 * bowl + .035 * fbm(x / .7, y / .7, 413, 5, px / .7) - .7 * (vhash(I, J, 419) < .035) * bowl
     if px < .12: a = vhash(I, J, 415) * 3.14; u, v = vx * p, vy * p; q = .40; row = np.round(v / (q * .866)); sx = u - (np.round(u / q - .5 * (row % 2)) + .5 * (row % 2)) * q; sy = v - row * q * .866; s = np.hypot(sx, sy); hole = soft(.135, .105, s) * (np.hypot(u, v) < .86) * bowl; h = h + .20 * (bowl > .6) * (1 - hole) * soft(.86, .80, np.hypot(u, v)) * 1.; 
     if px < .012: q2 = .10; row = np.round(sy / (q2 * .866)); ax = sx - (np.round(sx / q2 - .5 * (row % 2)) + .5 * (row % 2)) * q2; ay = sy - row * q2 * .866; h = h - .05 * hole * 0 + .16 * hole * (1 - soft(.029, .022, np.hypot(ax, ay)))
     rim = soft(43.5, 44.2, r); h = h - 9 * soft(44.8, 47, r) + .5 * np.exp(-((r - 44.3) / .5) ** 2)
     k = np.floor(th / (2 * math.pi) * 90); at = (th - (k + .5) * 2 * math.pi / 90) * 42.6; h = h + 1.0 * soft(.42, .30, np.hypot(at, (r - 42.6))) - .8 * soft(.17, .12, np.hypot(at, r - 42.6)); return h
 def on_glass(field, W, H, seed=3):
     x, y = plane(field, W, H); px = field / W; h = glass(x, y, px)
-    for i in range(int(60)):
-        bx, by = (u01(SEED, 21, i, 1) - .5) * 26, (u01(SEED, 21, i, 2) - .5) * 20; a = 6.28 * u01(SEED, 21, i, 3); L, R = .35 + .45 * u01(SEED, 21, i, 4), .17 + .07 * u01(SEED, 21, i, 5)
-        if i == 0: bx, by, a, L, R = .15, .1, .55, .42, .17
-        X, Y = (x - bx) * math.cos(a) + (y - by) * math.sin(a), (y - by) * math.cos(a) - (x - bx) * math.sin(a); Y = Y - .12 * np.sin(X * 2.4); d2 = np.maximum(np.abs(X) - L, 0) ** 2 + Y * Y; top = 1.5 * np.cos(np.hypot(bx + 27, by + 15) / 52 * 1.5); q = top + .10 + np.sqrt(np.maximum(R * R - d2, 0)) + .010 * fbm(X / .05, Y / .05, 431, 3, px / .05); h = np.where(d2 < R * R, np.maximum(h, q), h)
-    for i in range(14):                                                                                         # slime, dried to threads
-        a = 3.14 * u01(SEED, 22, i, 1); o = (u01(SEED, 22, i, 2) - .5) * 24; c = x * math.sin(a) - y * math.cos(a) - o - .5 * np.sin((x * math.cos(a) + y * math.sin(a)) * .9 + i); w = .02 + .03 * u01(SEED, 22, i, 3); h = np.maximum(h, np.where(np.abs(c) < w, 1.5 * np.cos(np.hypot(x + 27, y + 15) / 52 * 1.5) + .02 + np.sqrt(np.maximum(w * w - c * c, 0)), -99))
+    for i in range(34):
+        bx, by = (u01(SEED, 21, i, 1) - .5) * 26, (u01(SEED, 21, i, 2) - .5) * 20; a = 6.28 * u01(SEED, 21, i, 3); L, R = .10 + .30 * u01(SEED, 21, i, 4) ** 1.5, .13 + .09 * u01(SEED, 21, i, 5)
+        if i == 0: bx, by, a, L, R = .15, .1, .50, .33, .13
+        X, Y = (x - bx) * math.cos(a) + (y - by) * math.sin(a), (y - by) * math.cos(a) - (x - bx) * math.sin(a); Y = Y - (.5 * (u01(SEED, 21, i, 6) - .2) if i else .38) * X * X; d2 = np.maximum(np.abs(X) - L, 0) ** 2 + Y * Y; top = 1.5 * np.cos(np.hypot(bx + 27, by + 15) / 52 * 1.5); q = top + .10 + np.sqrt(np.maximum(R * R - d2, 0)) + .010 * fbm(X / .05, Y / .05, 431, 3, px / .05); h = np.where(d2 < R * R, np.maximum(h, q), h)
+    for i in range(9):                                                                                         # slime, dried to threads
+        a = 3.14 * u01(SEED, 22, i, 1); o = (u01(SEED, 22, i, 2) - .5) * 24; l = x * math.cos(a) + y * math.sin(a); c = x * math.sin(a) - y * math.cos(a) - o - .9 * fbm(l / 3.1, l * 0 + i, 460, 4); w = (.012 + .022 * u01(SEED, 22, i, 3)) * (1 + .5 * lattice_noise(l / .5, l * 0 + i, 462)); h = np.maximum(h, np.where(np.abs(c) < w, 1.5 * np.cos(np.hypot(x + 27, y + 15) / 52 * 1.5) + .02 + np.sqrt(np.maximum(w * w - c * c, 0)), -99))
     return relief(h, px, 130, seed)
 def in_ice(field_nm, W, H, seed=7):
     """Frozen sea water under electrons: a small curved bacterium, its two skins, its ribosomes, its thread; viruses beside it. Loss of electrons by path, blurred by the few that may be spent."""
@@ -54,15 +54,16 @@ def in_ice(field_nm, W, H, seed=7):
     for (gx, gy, r) in ((180., 10., 30.), (-215., 25., 26.)): f += -.25 * soft(r, r - 3, np.hypot(X - gx, Y - gy)) * 1.4                # store of carbon, pale
     for (vx0, vy0, a0) in ((0., 0., 0.), (430., -260., 2.1), (-470., 300., 4.0), (330., 330., .8), (-420., -330., 5.2), (150., 318., 2.9)):
         if (vx0, vy0) == (0., 0.): vx0, vy0, a0 = 395., 60., 1.0
-        u, v = (x - vx0) * math.cos(a0) + (y - vy0) * math.sin(a0), (y - vy0) * math.cos(a0) - (x - vx0) * math.sin(a0); hexa = np.maximum(np.abs(v) * .866 + np.abs(u) * .5, np.abs(u)); f += .52 * soft(28, 26, hexa) + .35 * np.exp(-((hexa - 27) / 2.5) ** 2) + .10 * soft(24, 22, hexa) * np.sin(np.hypot(u, v) / 25 * 2 * math.pi * 10 / 2) * (px < 1.2); f += .45 * soft(6.5, 5, np.abs(v)) * (u < -26) * (u > -62)
+        u, v = (x - vx0) * math.cos(a0) + (y - vy0) * math.sin(a0), (y - vy0) * math.cos(a0) - (x - vx0) * math.sin(a0); hexa = np.maximum(np.abs(v) * .866 + np.abs(u) * .5, np.abs(u)); f += .52 * soft(28, 26, hexa) + .35 * np.exp(-((hexa - 27) / 2.5) ** 2) + .10 * soft(24, 22, hexa) * np.sin(np.hypot(u, v) / 25 * 2 * math.pi * 10 / 2) * (px < 1.2); f += .50 * soft(5.5, 4, np.abs(v)) * (u < -25) * (u > -40)
     img = np.exp(-.55 * blur(f, 1.2 / px)); img = blur(counts(img, 16 * min(px * px, 6), seed), max(.8, 1.1 / px)); m = np.median(img); sd = img.std(); return np.clip(.62 + (img - m) / sd * .17, 0, 1)[..., None] * np.ones(3)
 def phage(field_nm, W, H, seed=9):
-    """One virus, stained with a heavy salt that fills what is not protein (bright on dark). Head of twenty faces, tail that can shorten, legs folded out."""
-    x, y = plane(field_nm, W, H); px = field_nm / W; a = -.25; u, v = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a); v = v - 22; hx = np.maximum(np.maximum(np.abs(u) * .866 + np.abs(v) * .5, np.abs(v)), 0); f = soft(29.5, 27.5, hx) * (.74 + .10 * np.exp(-((hx - 26) / 2.2) ** 2)); k1, *_ = cells(u / 7.2, v / 7.2, 451, .15); f *= .90 + .16 * soft(.42, .2, k1); f = np.maximum(f, .62 * soft(3.6, 2.6, np.abs(u)) * (v < -28) * (v > -36)); f = np.maximum(f, .75 * soft(8.8, 7.6, np.abs(u)) * (v < -33) * (v > -37)); tail = soft(9.2, 8.2, np.abs(u)) * (v < -38) * (v > -92); f = np.maximum(f, tail * (.62 + .22 * np.cos((v + .35 * np.abs(u)) * 2 * math.pi / 4.0)) * (1 - .25 * soft(1.8, .8, np.abs(u)))); f = np.maximum(f, .8 * soft(13, 11.5, np.abs(u)) * (v < -91) * (v > -96))
+    """One virus, stained with a heavy salt that fills what is not protein (bright on dark). Head of twenty faces, stub of a tail."""
+    x, y = plane(field_nm, W, H); px = field_nm / W; a = -.25; u, v = x * math.cos(a) + y * math.sin(a), y * math.cos(a) - x * math.sin(a); v = v - 8; hx = np.maximum(np.maximum(np.abs(u) * .866 + np.abs(v) * .5, np.abs(v)), 0); f = soft(29.5, 27.5, hx) * (.74 + .10 * np.exp(-((hx - 26) / 2.2) ** 2)); k1, *_ = cells(u / 6.4, v / 6.4, 451, .35, True); f *= .90 + .16 * soft(.42, .2, k1)
+    for (yy, w0, h0, b0) in ((-31.5, 7.5, 3.2, .80), (-37.5, 5.2, 3.4, .72), (-43.5, 3.0, 3.6, .66)): f = np.maximum(f, b0 * soft(w0 + .7, w0 - .7, np.abs(u) + .5 * np.abs(v - yy)) * soft(h0 + .6, h0 - .6, np.abs(v - yy)))     # a tail too short to bend, as on most viruses of the open sea
     for e in (-1, 1):
-        for (kx, ky, ex, ey) in ((30, -62, 48, -104), (22, -78, 27, -110)):
-            for (ax, ay, bx, by) in ((9, -92, kx, ky), (kx, ky, ex, ey)): dx, dy = bx - ax, by - ay; t = np.clip(((e * u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy), 0, 1); f = np.maximum(f, .60 * np.exp(-(np.hypot(e * u - ax - t * dx, v - ay - t * dy) / 1.5) ** 2))
-    pool = 1 - .45 * np.exp(-np.maximum(np.abs(hx - 29), 0) / 14) * (f < .2); bg = (.34 + .07 * fbm(x / 60, y / 60, 453, 3)) * pool; g = np.maximum(bg, f) + .05 * fbm(x / 2.2, y / 2.2, 455, 3, px / 2.2); g = counts(blur(g, .9 / px), 260 * min(1, px * px * 5), seed); g = blur(g, .5 / px); return np.clip(g * 1.02, 0, 1)[..., None] * np.ones(3)
+        for q, (ex, ey) in enumerate(((21, -40), (17, -49), (24, -30))): ax, ay = 6., -35.; dx, dy = ex - ax, ey - ay; t = np.clip(((e * u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy), 0, 1); sag = 2.2 * np.sin(t * math.pi) * (1 if q else -1); f = np.maximum(f, (.42 + .12 * t) * np.exp(-(np.hypot(e * u - ax - t * dx, v - ay - t * dy - sag) / 1.5) ** 2))
+    f = f * (1 + .16 * fbm(x / 5, y / 5, 456, 3))
+    pool = 1 - .50 * np.exp(-np.maximum(hx - 29, 0) / (9 + 7 * fbm(x / 40, y / 40, 457, 2))) * (hx > 28); bg = (.36 + .10 * fbm(x / 50, y / 50, 453, 4)) * pool; g = np.maximum(bg, f) + .05 * fbm(x / 2.2, y / 2.2, 455, 3, px / 2.2); g = counts(blur(g, .9 / px), 260 * min(1, px * px * 5), seed); g = blur(g, .5 / px); return np.clip(g * 1.02, 0, 1)[..., None] * np.ones(3)
 def brine(ions=2, seed=1, sweeps=1200):
     b = os.path.join(dense.HERE, 'draw', 'bin', 'water'); r = subprocess.run([b, '6', str(ions), str(sweeps), str(seed)], capture_output=True, text=True, check=True).stdout.split('\n'); L = float(r[0].split()[1]); E, P = [], []
     for l in r[1:]:
@@ -76,10 +77,10 @@ def stages(w, h, q=1., tmp=None):
     yield 640e-6, 'light, dark field', 'the pasture of the sea: diatoms and armoured swimmers', plankton(640., w, h, 'dark', L, 60, .5, 16, 2.0, 120, 500)
     yield 150e-6, 'light microscope', 'one diatom: a glass box with a green-gold life in it', plankton(150., w, h, 'dic', L, 60, .95, 10, .9, 70, 420)
     yield 26e-6, 'electrons, scanning (SEM)', 'its glass, emptied: chamber by chamber', on_glass(26., w, h)
-    yield 3.6e-6, 'electrons, scanning (SEM)', 'a sieve within each chamber; a bacterium at home on it', on_glass(3.6, w, h)
+    yield 3.6e-6, 'electrons, scanning (SEM)', 'a sieve in each chamber; a bacterium at home on it', on_glass(3.6, w, h)
     yield 1.25e-6, 'electrons, through ice (cryo-EM)', 'a bacterium of the open sea, and the viruses that hunt it', in_ice(1250., w, h)
-    yield 240e-9, 'electrons, heavy-metal stain (TEM)', 'one virus', phage(240., w, h)
-    B, E, P = brine(); me = P[np.nonzero(E == matter.IX['Na'])[0][0]]; P = (P - me + B / 2) % B - B / 2; f = 18.; ET, PT = tile(B, E, P); a = np.log1p(dense.project(ET, PT, f, w, h, eye=30, fade=.10) / .7); yield f * 1e-10, 'drawn: density of electrons, computed', 'sea water, one instant: a sodium ion among water', ink(a, np.percentile(a, 99.8))
+    yield 150e-9, 'electrons, heavy-metal stain (TEM)', 'one of those viruses: a head, a stub of a tail', phage(150., w, h)
+    B, E, P = brine(); me = P[np.nonzero(E == matter.IX['Na'])[0][0]]; P = (P - me + B / 2) % B - B / 2; f = 18.; ET, PT = tile(B, E, P); a = np.log1p(dense.project(ET, PT, f, w, h, eye=30, fade=.10) / .7); yield f * 1e-10, 'drawn: density of electrons, computed', 'sea water, one instant; the wide bright one in the middle is sodium', ink(a, np.percentile(a, 99.8))
     O = np.nonzero(E == matter.IX['O'])[0]; o = O[np.argmin(np.sum(P[O] ** 2, 1))]; me = P[o]; k = [o, o + 1, o + 2]; R = P[k] - me; e1 = R[1] + R[2]; e1 /= np.linalg.norm(e1); e2 = R[1] - R[2]; e2 -= e1 * (e2 @ e1); e2 /= np.linalg.norm(e2); M = np.array([e2, -e1, np.cross(e2, -e1)]); f = 4.2; a = np.log1p(dense.project(E[k], R @ M.T + [0, .25, 0], f, w, h) / .12); yield f * 1e-10, 'drawn: density of electrons, computed', 'one of those waters: two hydrogens sunk in the oxygen', ink(a, np.percentile(a, 99.9))
     f = 13.; a = dense.nucleus('O', f, w, h); yield f * 1e-15, 'drawn: charge, as measured by scattered electrons', 'the nucleus of oxygen-16', ink(a)
     f = 4.; a = dense.nucleus('H', f, w, h); yield f * 1e-15, 'drawn: charge, as measured by scattered electrons', 'the nucleus of hydrogen: one proton. No edge; what is inside is not a picture', ink(a)

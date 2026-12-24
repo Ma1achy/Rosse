@@ -1,0 +1,66 @@
+"""One unbroken way in: a hand's breadth of sand to the nucleus of one silicon atom in one grain. Keys are drawn at every half step of two in size, always looking down the same line at the same place; a frame is the key just wider, enlarged, going over into the key just narrower. That is also how the engine does it: levels blend by size on screen.
+clip.py keys <folder> <from> <to>: draws keys numbered from..to; clip.py film <folder> <out.mp4>."""
+import json, math, os, subprocess, sys
+import numpy as np
+import dense, label, matter
+from quartz import *
+from PIL import Image
+W, H, FPS = 1600, 900, 24; STEP = 2 ** .5; F0 = .12; LAST = 8e-15; N = int(math.ceil(math.log(F0 / LAST) / math.log(STEP))) + 1
+field = lambda k: F0 / STEP ** k
+def blendw(L, down): return float(np.clip((L - (math.log10(down) - .22)) / .44, 0, 1))
+def me(info, z0): E, P = atoms(info, 14, 8, None, 3., z0); si = np.nonzero(E == matter.IX['Si'])[0]; return si, E, P
+_c = {}
+def place(tmp):
+    """The skin near the summit, and the atom we go to: the silicon nearest the line of sight under the first sheet."""
+    if not _c:
+        z, i = run(.06, 'height', 480, 480, 1, tmp=tmp); zz = z[..., 0] * 10; z0 = float(zz[240, 240]); zz = zz - z0
+        def skin(x, y): c, r = np.clip(((x / 600 + .5) * 480).astype(int), 0, 479), np.clip(((.5 - y / 600) * 480).astype(int), 0, 479); return zz[r, c]
+        E, P = atoms(i, 12, 9, skin, 3., z0); s = P[E == matter.IX['Si']]; s = s[s[:, 2] < s[:, 2].max() - .5]; a = s[np.argmin(np.hypot(s[:, 0], s[:, 1]) + .05 * np.abs(s[:, 2]))]; _c.update(i=i, z0=z0, skin=skin, a=a)
+    return _c
+def light(k, tmp):
+    f = field(k) * 1e6; spp = 14 if f > 3e4 else 26 if f > 3e3 else 40; a, _ = run(f, 'light', W, H, spp, 0., f * .006, tmp); return look.film(a)
+def sem(k, tmp): f = field(k) * 1e6; a, _ = run(f, 'sem', W, H, 4 if f > 3 else 5, tmp=tmp); return beam(a, f, 130, 1)
+def probe(k, tmp):
+    f = field(k) * 1e6; nm = f * 1e3; near = float(np.clip((math.log10(60) - math.log10(nm)) / .25, 0, 1)); out = 0
+    if near < 1: z, i = run(f, 'height', W, H, 1, tmp=tmp); z = sheets(dense.blur(z[..., 0], 1), i); z = dense.blur(z, max(.6, .8 / (nm / W))); out = scale01(trace(z, .015, k, .3)) * (1 - near)
+    if near > 0: c = place(tmp); A = nm * 10; E, P = atoms(c['i'], A, 7.5, c['skin'], 6., c['z0']); z = probe_atoms(E, P - [c['a'][0], c['a'][1], 0], A, W, H); out = out + near * scale01(trace(z, .035, k, .12))
+    return warm(out)
+def drawn(k, tmp):
+    """Charge along the line of sight: electrons, and the nucleus in the middle, by one logarithm whose span follows the picture."""
+    c = place(tmp); A = field(k) * 1e10; r = max(A, 1.5); E, P = atoms(c['i'], min(r, 80), 8, c['skin'], 4., c['z0']); P = P - np.array([c['a'][0], c['a'][1], 0]); eye = 30 if A > 4 else 0; fade = .10 * min(1, A / 4); m = P - np.array([0, 0, c['a'][2]]); a = dense.project(E, P if eye else m, A, W, H, eye=eye, fade=fade); fm = A * 1e5
+    if fm < 4e4: d = dense.nucleus('Si', fm, W, H) * 1e10; a = a + (d if fm < 400 else dense.blur(d, .8))
+    if A > .4: t = np.log1p(a / 1.2); top = np.percentile(t, 99.75); s = ink(t, top); return s if A > 3 else s * (1 - (w := float(np.clip((3 - A) / 2.6, 0, 1)))) + w * deepink(a)
+    return deepink(a)
+def deepink(a): lo = np.percentile(a, .5); t = np.log(np.maximum(a, lo) / lo); hi = max(t.max(), .06); return ink(t / hi * min(1, .35 + hi), 1.)
+STAGES = [(light, 5.5e-4, 'light, camera'), (sem, 9e-7, 'electrons, scanning (SEM)'), (probe, 2.2e-9, 'probe (AFM), height in false colour'), (drawn, 0, 'drawn: density of charge, computed')]
+def weights(f):
+    L, left, out = math.log10(f), 1., []
+    for i, (s, down, _) in enumerate(STAGES): w = left * (blendw(L, down) if down else 1.); w = w * w * (3 - 2 * w) if 0 < w < 1 and i < 3 else w; out.append(w); left -= w
+    return out
+def key(k, tmp):
+    o = os.path.join(tmp, 'key%03d.npy' % k)
+    if os.path.exists(o): return
+    a = 0.; w = weights(field(k))
+    for (s, _, _), q in zip(STAGES, w):
+        if q > .004: a = a + q * s(k, tmp)
+    np.save(o, (np.clip(a, 0, 1) * 65535).astype(np.uint16)); print('key', k, label.size(field(k)), [round(q, 2) for q in w], flush=True)
+def film(tmp, out, secs=20., w=1280, h=720):
+    M = {}
+    def get(k):
+        if k not in M:
+            for q in [q for q in M if q < k - 1]: del M[q]
+            M[k] = Image.fromarray((np.load(os.path.join(tmp, 'key%03d.npy' % k)) >> 8).astype(np.uint8))
+        return M[k]
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], stdin=subprocess.PIPE); T = int(secs * FPS); names = [s[2] for s in STAGES]
+    for t in range(-14, T + 30):
+        # equal time for each doubling, a little quicker through the empty stretch between shells and nucleus
+        u = min(max(t / T, 0), 1); u = u * u * (3 - 2 * u) * .25 + u * .75; tot = N - 1.001; d0, d1 = math.log(F0 / 3e-12) / math.log(STEP), math.log(F0 / 4e-14) / math.log(STEP); r = .45; lenq = d0 + (d1 - d0) * r + tot - d1; s = u * lenq; x = s if s < d0 else d0 + (s - d0) / r if s < d0 + (d1 - d0) * r else d1 + s - d0 - (d1 - d0) * r; k = min(int(x), N - 2); v = x - k; z = STEP ** v
+        def crop(im, z): cw, ch = W / z, H / z; return np.asarray(im.resize((w, h), Image.LANCZOS, box=((W - cw) / 2, (H - ch) / 2, (W + cw) / 2, (H + ch) / 2)), float)
+        a = crop(get(k), z); nxt = get(k + 1); full = Image.fromarray(np.uint8(np.clip(a, 0, 255))); q = z / STEP; nw, nh = int(round(w * q)), int(round(h * q)); inner = np.asarray(nxt.resize((nw, nh), Image.LANCZOS), float); X, Y = (w - nw) // 2, (h - nh) // 2; m = np.minimum(np.minimum(np.arange(nw), nw - 1 - np.arange(nw))[None] / (.11 * nw), np.minimum(np.arange(nh), nh - 1 - np.arange(nh))[:, None] / (.11 * nh)); m = np.clip(m, 0, 1); m = m * m * (3 - 2 * m); e = np.clip((v - .04) / .9, 0, 1); m = np.clip(m + e ** 6, 0, 1) * (e * e * (3 - 2 * e)); a[Y:Y + nh, X:X + nw] = a[Y:Y + nh, X:X + nw] * (1 - m[..., None]) + inner * m[..., None]
+        f = F0 / STEP ** x; ws = weights(f); i = int(np.argmax(ws)); im = label.label(a / 255, f, names[i], label.size(f) + ' across', 22); p.stdin.write(np.asarray(im).tobytes())
+    p.stdin.close(); p.wait()
+if __name__ == '__main__':
+    if sys.argv[1] == 'keys':
+        os.makedirs(sys.argv[2], exist_ok=True)
+        for k in range(int(sys.argv[3]), min(int(sys.argv[4]), N - 1) + 1): key(k, sys.argv[2])
+    else: film(sys.argv[2], sys.argv[3], float(sys.argv[4]) if len(sys.argv) > 4 else 24.)
