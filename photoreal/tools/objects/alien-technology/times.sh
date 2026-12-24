@@ -1,0 +1,3 @@
+# One thing through time: sh times.sh NAME [options]
+n="$1"; shift; for q in new used broken mended thrown buried thousand million; do echo $q; done | xargs -P3 -I{} sh -c 'node run.ts out time n='$n' s={} as=t-'$n'-{} size=640x512 spp=12 threads=2 '"$*"' 2>&1 | grep -E "Error"'
+python3 contact.py out/times-$n.png 4 640 out/t-$n-new.png="new" out/t-$n-used.png="used" out/t-$n-broken.png="broken" out/t-$n-mended.png="mended" out/t-$n-thrown.png="thrown away, 30 years" out/t-$n-buried.png="250 years" out/t-$n-thousand.png="dug up after 1 000 years" out/t-$n-million.png="split from stone after 1 000 000 years"

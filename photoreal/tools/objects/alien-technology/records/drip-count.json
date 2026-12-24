@@ -9,7 +9,7 @@
  "rests": "ground",
  "seed": 22,
  "what": "a clock for a people without days: a melting stone of ice and five spoons that pass on their water",
- "use": "Set a new block of ice where the light just touches it. The top spoon falls every breath, the lowest once in what we would call a day. The shift ends when the lowest one tips.",
+ "use": "Set a new block of ice where the light just touches it. The top spoon falls every breath, each one below half as often as the one above, down a hundred such stands to the one that counts days. The shift ends when the lowest one tips.",
  "idea": "With no sunrise there is nothing in the sky to count, so they count water.",
  "uses": ["smelt", "count", "cut", "cord"],
  "vars": {
@@ -52,7 +52,7 @@
    "stuff": "bronze",
    "line": {"n": "=n", "step": ["=0.035",0, "=0-(h-0.55)/n"]},
    "at": [-0.02,0, "=h-0.20"],
-   "move": [{"wave": "tip", "per": "per", "turn": [0,1,0], "deg": 62, "quick": 0.24}],
+   "move": [{"wave": "tip", "per": "per", "turn": [0,1,0], "deg": 62, "quick": 0.24, "slow": 2}],
    "p": {"pts": [[0,-0.055], ["=bowl*0.55",-0.045], ["=bowl*0.92",-0.01], ["=bowl",0.03]], "wall": 0.005, "squash": [1.25,1]}
   },
   "beak": {

@@ -1,7 +1,7 @@
 // Shared pieces of made things. Each takes plain numbers and gives a mesh in its own frame, metres, z up. No piece knows who uses it, and none is a whole thing.
 // Sines, powers and logarithms are those of clock.ts, so a record gives the same bits on every machine.
-import { type V3, Mesh, Rand, add, basis, cross, dot, len, mad, mix, noise, sat, scale, sub, unit } from '../living-ground/kit.ts';
-import { TAU, RAD, cos, exp, pow, sin, sq } from './clock.ts';
+import { type V3, Mesh, Rand, add, basis, cross, dot, mad, mix, noise, sat, scale, sub } from '../living-ground/kit.ts';
+import { TAU, RAD, cos, exp, len, pow, sin, sq, unit } from './clock.ts';
 export type P = Record<string, unknown>;
 /** Material number, metres of its skin for one repeat, how much worn edges brighten and hollows gather dirt. */
 export interface Stuffed { id: number; tile: number; edge: number; grime: number; tint: V3 }

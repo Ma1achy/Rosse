@@ -1,0 +1,22 @@
+// New things from the records: a need, a people and a seed go in. A record that meets the need is made again for the new body and stuffs, its numbers are drawn within their ranges, and it may borrow a part. What cannot be held, made or stood up is thrown away and the reason kept.
+import { hash } from './clock.ts';
+import { compose } from './compose.ts';
+import { type Other, others, who } from '../other-peoples/peoples.ts';
+import { type Thing, kin, lend, peopleOf, refit, things, weigh, wrong } from './thing.ts';
+const PEOPLES = ['latch', 'toll', 'umbrel', 'pend', 'thrum', 'weft'];
+/** Parts that make sense on something else: a handle, a hook, a lamp, a crest, and where on the borrower they go (its first part, at the top). */
+export const LOANS: [string, string][] = [['light-tap', 'bell'], ['gust-drill', 'hub'], ['sun-spoon', 'dish'], ['turning-garden', 'crop'], ['noon-engine', 'bulb'], ['kin-string', 'bead'], ['rope-walker', 'hub'], ['last-cradle', 'pipe'], ['stir-lamp', 'cage'], ['foot-telephone', 'throat'], ['tail-boat', 'flipper'], ['wall-layer', 'bladder'], ['clam-vice', 'high'], ['drip-count', 'bell']];
+export interface New { t: Thing | null; why: string; from: string }
+export function invent(seed: number, o: { people?: string; level?: number; need?: string } = {}): New {
+  const people = o.people ?? PEOPLES[Math.floor(hash(seed, 1) * 6)]!; if (!o.need && !o.level && hash(seed, 9) < 0.75) { const c = compose(seed, people); if (!c.t) return c; const bad = faultsOf(c.t); return bad ? { t: null, why: bad, from: c.from } : c; }
+  const all = things(), fit = all.filter(t => (!o.need || t.need === o.need) && (!o.level || t.level === o.level) && t.id !== 'standing-cord'), b = fit[Math.floor(hash(seed, 2) * fit.length)]; if (!b) return { t: null, why: 'nobody has met that need', from: '' };
+  const K = peopleOf(people).k(b.level), miss = b.uses.filter(u => !K.open[u]); let from = `${b.id} of the ${b.people}`; if (miss.length) return { t: null, why: `${people} cannot ${miss[0]}: ${K.shut[miss[0]!]}`, from };
+  let t = refit(kin(b, seed, 1), people); if (hash(seed, 3) < 0.45) { const [id, part] = LOANS[Math.floor(hash(seed, 4) * LOANS.length)]!, l = refit(all.find(x => x.id === id)!, people), KL = l.uses.every(u => K.open[u]); if (KL && id !== b.id && l.level <= b.level) { const w = weigh(b).box, host = Object.keys(t.parts)[0]!, s = Math.min(1.6, Math.max(0.2, 0.3 * (w.hi[2] - w.lo[2]) / Math.max(0.05, size(l, part)))); const u = lend(t, l, part, host, [0, 0, 0], s); u.parts['lent ' + part]!.on = undefined; u.parts['lent ' + part]!.at = [0, 0, w.hi[2]]; for (const k of ['ring', 'line', 'many', 'mirror', 'move'] as const) if (k !== 'move') delete u.parts['lent ' + part]![k]; t = u; from += `, with the ${part} of a ${id}`; } }
+  t.id = `new-${seed}`; const bad = faultsOf(t); return bad ? { t: null, why: bad, from } : { t, why: '', from }; }
+const size = (t: Thing, part: string): number => { const b = weigh({ ...t, parts: Object.fromEntries(Object.entries(t.parts).filter(([k]) => k === part || t.parts[k]!.on === part).map(([k, p]) => [k, k === part ? { ...p, on: undefined, ring: undefined, line: undefined, many: undefined } : p])), links: [] }).box; return Math.max(...b.hi.map((v, k) => v - b.lo[k]!)); };
+/** The measures: made of what they have, liftable if carried, not top-heavy if it stands. */
+export function faultsOf(t: Thing): string { const e = wrong(t); if (e.length) return e[0]!; const w = weigh(t), dx = w.box.hi[0] - w.box.lo[0], dy = w.box.hi[1] - w.box.lo[1], dz = w.box.hi[2] - w.box.lo[2]; if (!(w.kg > 0) || !Number.isFinite(dx + dy + dz)) return 'no body'; if (t.rests === 'ground' && dz > 5 * Math.min(dx, dy)) return 'would fall over'; if (t.rests === 'ground' && (w.mid[0] < w.box.lo[0] || w.mid[0] > w.box.hi[0] || w.mid[1] < w.box.lo[1] || w.mid[1] > w.box.hi[1])) return 'does not stand over its own foot'; return ''; }
+export interface Dial { imaginedPeople?: boolean; rarity?: number; level?: number }
+/** What may be found on a world. Off, nothing is read and nobody is there. */
+export function found(world: string, seed: number, d: Dial = {}): { p: Other; t: Thing[] } | null { if (!d.imaginedPeople) return null; const p = who(world, seed, { ...d, rarity: d.rarity ?? 0.02 }); if (!p) return null; const cap = p.other.level < 0.1 ? 1 : p.other.level < 0.7 ? 2 : p.other.level < 1.2 ? 3 : 4; return { p, t: things().filter(t => t.people === p.id && t.level <= cap) }; }
+void others;

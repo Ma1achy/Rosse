@@ -15,8 +15,8 @@
  "vars": {
   "wide": {"v": 0.46, "lo": 0.34, "hi": 0.6, "what": "breadth of the blade, m"},
   "deep": {"v": 0.4, "lo": 0.3, "hi": 0.52, "what": "length of the blade, m"},
-  "teeth": {"v": 9, "lo": 6, "hi": 13},
-  "bite": {"v": 0.12, "lo": 0.08, "hi": 0.17, "what": "length of a tooth, m"}
+  "teeth": {"v": 6, "lo": 4, "hi": 9},
+  "bite": {"v": 0.135, "lo": 0.09, "hi": 0.18, "what": "length of a tooth, m"}
  },
  "parts": {
   "blade": {
@@ -43,12 +43,12 @@
   },
   "tooth": {
    "kind": "core",
-   "stuff": "spar",
+   "stuff": "oldspar",
    "on": "blade",
    "line": {"n": "=teeth", "step": [0, "=wide*0.78/(teeth-1)",0]},
    "at": ["=deep*0.52", "=0-wide*0.39",0.008],
    "vary": 1,
-   "p": {"size": ["=bite",0.026,0.011], "flakes": 9, "edge": 12}
+   "p": {"size": ["=bite", "=wide*0.36/teeth",0.016], "flakes": 9, "edge": 12}
   },
   "tooth cord": {
    "kind": "limb",

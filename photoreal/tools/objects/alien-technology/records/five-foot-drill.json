@@ -15,7 +15,7 @@
  "vars": {
   "r": {"v": 0.92, "lo": 0.8, "hi": 1.1, "what": "from the middle to a foot"},
   "deep": {"v": 1.35, "lo": 1, "hi": 2},
-  "turns": {"v": 3.5, "lo": 2.5, "hi": 5},
+  "turns": {"v": 5.5, "lo": 4, "hi": 7},
   "teeth": {"v": 10, "lo": 7, "hi": 14},
   "per": {"v": 22, "lo": 14, "hi": 40}
  },
@@ -32,7 +32,7 @@
    "stuff": "iron",
    "on": "spin",
    "at": [0,0, "=0-deep*0.95"],
-   "p": {"r0": 0.13, "r1": 0.47, "h": "=deep*0.93", "turns": "=turns", "t": 0.055, "tip": 0.022}
+   "p": {"r0": 0.13, "r1": 0.5, "h": "=deep*0.93", "turns": "=turns", "t": 0.055, "tip": 0.022}
   },
   "cutter": {
    "kind": "lathe",
