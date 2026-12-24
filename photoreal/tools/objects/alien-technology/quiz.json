@@ -1,0 +1,6 @@
+{
+ "what": "Puzzle: 20 things on bare ground beside their makers, numbered, not named. Fresh judges guessed each use. Scored by the maker of the pictures, not blind: 1 right, 0.5 half right (the kind of thing but not its use), 0 wrong.",
+ "order": ["frost-spade", "noon-engine", "warm-slate", "stay-cradle", "shade-sledge", "rolling-jar", "rock-swimmer", "weight-purse", "sun-spoon", "turning-garden", "ring-wing", "noon-hoop", "crossing-kite", "five-foot-drill", "wall-layer", "rope-walker", "rot-stove", "tail-boat", "asked-clay", "night-hauler"],
+ "first sheet": [[0, 1, 0, 0, 1, 1, 0, 0, 0.5, 1, 1, 1, 0.5, 1, 0.5, 0.5, 0, 0.5, 0, 1], [0, 1, 0, 0, 1, 1, 0, 0, 0.5, 1, 1, 1, 0.5, 1, 0.5, 1, 0, 1, 0, 1]],
+ "second sheet, other judges": [[1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0.5, 0.5, 1, 0.5, 0, 0, 0.5, 0, 1], [1, 1, 0.5, 0, 1, 1, 0, 0, 1, 1, 1, 1, 0.5, 1, 0.5, 1, 0, 1, 0, 1]]
+}

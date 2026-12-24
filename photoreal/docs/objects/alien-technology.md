@@ -92,7 +92,7 @@ The same people put on land gets fire and metal (tested), so the difference is t
 
 **Shared parts** (`parts.ts`): `limb` (haft, rib, pipe, rope), `lathe` (pots, bells, drums), `slab`, `skin` (sails, bellows), `wrap` (lashing), `basket`, `core` (flaked stone), `lump`, `block`, `screw`, `tree`, `pool` (matter stopped in flow), `brush`, `petal` (shell, vane, leaf), `dew`, `window`. Skin coordinates are lengths; worn edges and dirt come from the bend of the surface itself.
 
-**Stuffs** (`stuff.ts`): some 80, each with its look, density, the ability needed to work it, and its fate.
+**Stuffs** (`stuff.ts`): 74, each with its look, density, the ability needed to work it, and its fate.
 
 **Machines are linked, not posed.** The beam of the noon engine is found from crank, rod and arm in closed form, so no rod stretches (under 1e-9 m over a turn, tested).
 
@@ -185,7 +185,7 @@ Needs met: digging, warmth, mining, counting, fire, carrying, holding, crossing,
 | Meshes for the engine | same builder, `fine` 0.3 to 1.6 | a raster pass for meshes, as living-ground and alien-lands also ask | record, `fine` from size on screen | 51 000 to 3.2 M triangles drawn, middle 227 000 at full detail; leaves and cords are most of it. Mean 122 000 at `fine` 0.3 | under 200 m | three stored levels; far: one box with its mean colour. Better: cords and lashings as strands |
 | Movement | `frames()` | the same sums in WGSL | time, 1 to 3 moves a part | one matrix a piece, 1 to 679 pieces; about 100 operations each (DERIVED) | under 500 m | rigid pieces on the graphics card; far machines stand still |
 | Stuffs | 74, drawn by the shared tracer | bake into the engine's material table | id, years | 6 skins of 192 x 192 | always | one colour and gloss each |
-| Trees of technology | `tree.ts` | world record fields for ore, clay, fibre and glass, now set by hand | world, body | 41 abilities, no memory | making | as it is |
+| Trees of technology | `tree.ts` | world record fields for ore, clay, fibre and glass, now set by hand | world, body | 42 abilities, no memory | making | as it is |
 | Places | `places.ts` | settlements to ask for things at doors, yards and works | town record | nothing stored | under 300 m | one thing for each trade in a town |
 | Sound | `sound.ts` | an audio path in the engine | beats, distance | up to 9 sines a stroke | near | recorded once for each record |
 
@@ -195,3 +195,32 @@ Needs met: digging, warmth, mining, counting, fire, carrying, holding, crossing,
 
 ## 9. Judged rounds
 
+Ten rounds of drafts looked at in full, four of them by fresh judges who saw only the pictures (language models, not people).
+
+| Round | Who | Main faults | What was changed |
+|---|---|---|---|
+| 1, 2 | own eye | upside-down spade, spiky rock, grips in the air | places of parts, flutes, folds |
+| 3, 4 | own eye | places on slopes, buildings in the view, sun behind the camera | ground laid level, clear views, low side sun |
+| 5 | two judges, puzzle | things without support; makers hide their work | hooks and cords, braces, clearer sides, broken teeth on the borer |
+| 6 | one judge, 17 places | yard a brown knot; pods and drum float; stripes like a stock drone | restaged, arches over the court, rubble round the borer, stripes gone |
+| 7 | own eye, full size | hoop's far view a smear | three plain layers of hills |
+| 8 | own eye | nobody could see into the court | turned, raised, a fire in its middle |
+| 9 | two judges, puzzle | see below | none: this is the final sheet |
+| 10 | one judge, 18 places | all-orange rock world; reef, shaft, yard and clay unreadable | film balanced partly to the fires, reef in deep water with its own lights, drill shown empty beside its rider, smaller heap |
+
+**The puzzle.** Twenty things beside their makers; 1 for right, half for the right kind of thing. First sheet 10.5 and 11.5 of 20; second sheet, two other judges, 12 and 13.5. By level on the second sheet: .70, .90, .67 and .19. The marks were given by the maker of the pictures and are in `quiz.json`; two judges a sheet is few, and the gain of about two points could be chance. Nobody found out the stay cradle, the weight purse, the rot stove or the asked clay. So the first three levels mostly show their use, and the fourth does not.
+
+**Marks for the places** (1 to 10, "would you stop and look", before the last changes): hoop 8, sky lane, ice lane and kitchen 7, most others 4 to 6, yard, reef and clay 3, shaft 2. The last changes were not judged again by anyone but us.
+
+## 10. What is still weak
+
+- **Level 4 is told, not shown.** Without the words a judge sees a flower, a block, a lump. A thing far beyond us needs a scene of its effect: a hand coming out younger, a block pushed by one limb.
+- **Surfaces.** The same soft blotches lie on stone, plaster and clay. Wear comes from the bend of a surface and from noise, not from where hands and feet truly go.
+- **Contact.** Hands come near a grip but do not close on it: poses come from `other-peoples` and are not solved to the thing. Ground is not disturbed by feet or feet by ground, beyond the two scenes that say so.
+- **The rock world** is lit by fires of one colour, and stays hard to read even with film balanced to them.
+- **The seeds** give machines that hold together by rule but often look assembled: a bred tail stuck on a sledge, a small tool under a large frame. We would keep about 18 of the first 48 (own judgement). A mover is not yet linked so that it truly drives its worker.
+- **One design for six peoples** changes stuffs and grips but not its shape, so the six sledges look alike. The one for the Toll fails the test, since a woven basket needs cord.
+- **The warm slate** still looks like one of our telephones, which both judges said.
+- **Mends and breaks**: staples are few and small on large things; broken sheet has too many teeth.
+- **Research** rests on search summaries. The tables of worlds (ore, clay, fibre, glass, flow) are set by hand.
+- **Clip**: 77 frames at 1280 x 800, one turn repeated. The body only follows the beat with head and arms and does no work.
