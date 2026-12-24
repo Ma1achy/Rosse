@@ -99,7 +99,7 @@ export function groundOf(s: State): Ground {
     }
     for (let i = 0; i < N; i++) rain[i] = got[i]! / (total / all) * s.rain;
   }
-  for (let i = 0; i < N; i++) ice[i] = s.rain > 0 || s.kind === 'ice world' ? warm[i]! < -8 ? Math.min(4200, (-8 - warm[i]!) * 85 * (water[i] ? 0.06 : 1) * (0.4 + Math.min(1.5, rain[i]! * 2 + 0.2))) : 0 : 0;
+  for (let i = 0; i < N; i++) ice[i] = s.rain > 0 || s.kind === 'ice world' ? warm[i]! < -8 ? 4800 * (1 - exp(-(-8 - warm[i]!) * 85 * (water[i] ? 0.06 : 1) * (0.4 + Math.min(1.5, rain[i]! * 2 + 0.2)) * (0.5 + u(8)) / 4800)) : 0 : 0;
   if (s.rain > 0 && s.sea > 0) rivers(g, cosOf, n, s);
   // Arches: rare, where one worker has had long enough and the rock is strong for the pull.
   const arches: Arch[] = [];
@@ -140,7 +140,7 @@ function rivers(g: Ground, cosOf: Float64Array, n: Name, s: State) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const Y = y + dy; if (Y < 0 || Y >= h || !dx && !dy) continue; const j = Y * w + (x + dx + w) % w; if (seen[j]) continue; seen[j] = 1; down[j] = i; if (top[j]! < top[i]!) { const deep = top[i]! - top[j]!; if (deep > 25 && deep < 450 && rain[j]! > 0.35) water[j] = 2; top[j] = top[i]!; } push(j); }
   }
   const area = (i: number) => g.cell * g.cell * cosOf[Math.floor(i / w)]! * 1e6;
-  for (let k = order.length - 1; k >= 0; k--) { const i = order[k]!; if (water[i] === 1) continue; flow[i]! += Math.max(0, rain[i]! - 0.32 * Math.max(0.1, Math.min(1, (warm[i]! + 10) / 35))) * area(i) / 31557600; const d = down[i]!; if (d >= 0 && water[d] !== 1) flow[d]! += flow[i]!; }
+  for (let k = order.length - 1; k >= 0; k--) { const i = order[k]!; if (water[i] === 1) continue; flow[i]! += warm[i]! < -5 ? 0 : Math.max(0, rain[i]! - 0.32 * Math.max(0.1, Math.min(1, (warm[i]! + 10) / 35))) * area(i) / 31557600; const d = down[i]!; if (d >= 0 && water[d] !== 1) flow[d]! += flow[i]!; }
   for (let i = 0; i < N; i++) {
     const d = down[i]!; if (d < 0 || water[i] || flow[i]! < 2 || warm[i]! < -2) continue;
     const c = child(n, 9000 + i), drop = Math.max(0, height[i]! - Math.max(0, height[d]!)), hard = uniform(c, 1); fall[i] = drop * hard * hard * hard * (0.12 + 0.5 * uniform(c, 2));
