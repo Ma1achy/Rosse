@@ -27,8 +27,8 @@ fn sun_view_make(@builtin(global_invocation_id) id: vec3u) {
   let R = pairs[row * u32(sqrt(f32(arrayLength(&pairs))) + 0.5) + row].w;
   let shell = select(0.0, air.top, has_air(row));
   let high = R + shell;
-  var out = vec4f(-1e9, 0.0, 0.0, 0.0);
-  if (high * high > side) { let h = sqrt(high * high - side); let v = veil_on(row, o, way, h - b, max(-h, select(-h, sqrt(max(R * R - side, 0.0)), side < R * R)) - b); out = vec4f(-1e9, v); }
+  var found = vec4f(-1e9, 0.0, 0.0, 0.0);
+  if (high * high > side) { let h = sqrt(high * high - side); let v = veil_on(row, o, way, h - b, max(-h, select(-h, sqrt(max(R * R - side, 0.0)), side < R * R)) - b); found = vec4f(-1e9, v); }
   if (sun_job.y == 1u) {
     ground = sun_job.z;
     let top = R + lands.bodies[ground].top;
@@ -42,14 +42,14 @@ fn sun_view_make(@builtin(global_invocation_id) id: vec3u) {
       for (var i = 0u; i < SUN_STEPS; i++) {
         let h = sun_height(o + way * w, cell);
         let gap = h.y - h.x;
-        if (gap <= 0.0) { out.x = select(w, mix(w, last.x, -gap / max(last.y - gap, 1e-9)), last.y > 0.0); break; }
-        if (w <= to) { out.x = select(-1e9, to, low * low > side); break; }
+        if (gap <= 0.0) { found.x = select(w, mix(w, last.x, -gap / max(last.y - gap, 1e-9)), last.y > 0.0); break; }
+        if (w <= to) { found.x = select(-1e9, to, low * low > side); break; }
         last = vec2f(w, gap);
         // A slope of 45 degrees met by a level line is the worst that is looked for; the last steps are longer, so that a grazing line ends.
         w = max(w - max(gap * 0.7, cell * 0.35 * exp2(f32(max(i, 48u) - 48u) / 8.0)), to);
-        if (i + 1u == SUN_STEPS) { out.x = select(-1e9, w, low * low > side); }
+        if (i + 1u == SUN_STEPS) { found.x = select(-1e9, w, low * low > side); }
       }
     }
   }
-  textureStore(sun_out, vec2i(id.xy), i32(layer), out);
+  textureStore(sun_out, vec2i(id.xy), i32(layer), found);
 }
