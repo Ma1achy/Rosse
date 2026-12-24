@@ -15,6 +15,7 @@ Living planets in the engine: sea, clouds, air, rivers and belts from one record
 | 08 | A giant with rings |
 | 09 | Thick air. Too clear and too dark: see the faults in the document |
 | 10 | The dry world |
+| 11 | A fault of the clouds from far off, mended: OLD left, NEW right |
 | engine-giant, engine-orbit, engine-coast | The whole engine, 448 x 280, enlarged. The dim small second ball is a fault of the software browser in the glare of the look, not of the planet: see the document |
 
 White dots in clouds are rays not yet averaged: most pictures hold two or three passes over the cloud.
