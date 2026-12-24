@@ -10,20 +10,16 @@
  "seed": 41,
  "what": "a place where nothing goes on: what is put in stays as it is, a splash in mid-air, a fruit at its best hour, a friend until the doctor comes",
  "use": "Part the leaves with two hands and reach in quickly. Your fingers come out a little younger than the rest of you; there are songs about it.",
- "idea": "A people who live on their own waste heat dream of a thing that gives none.",
+ "idea": "You cannot see the ball, only the dew that stops on it. A people who live on their own waste heat dream of a thing that gives none.",
  "bent": "No warmth and no motion crosses the skin of the ball, from either side. Energy is kept; only its passage is refused.",
  "uses": ["bend heat", "alloy", "grow"],
  "vars": {
   "r": {"v": 0.62, "lo": 0.45, "hi": 0.85, "what": "radius of the ball"},
   "leaves": {"v": 7, "lo": 5, "hi": 9},
-  "open": {"v": 52, "lo": 30, "hi": 74, "what": "degrees the leaves stand open"}
+  "open": {"v": 38, "lo": 24, "hi": 64, "what": "degrees the leaves stand open"}
  },
  "parts": {
-  "ball": {
-   "kind": "lathe",
-   "stuff": "still",
-   "p": {"pts": [[0, "=0-r"], ["=r*0.5", "=0-r*0.866"], ["=r*0.866", "=0-r*0.5"], ["=r",0], ["=r*0.866", "=r*0.5"], ["=r*0.5", "=r*0.866"], [0, "=r"]]}
-  },
+  "ball": {"kind": "dew", "stuff": "water", "p": {"count": 110, "size": ["=r", "=r", "=r"], "bead": [0.004,0.017]}},
   "leaf": {
    "kind": "petal",
    "stuff": "ghost",
