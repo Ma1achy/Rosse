@@ -19,3 +19,10 @@ pub const WASH: Site = Site::earth(33.0, 700.0, 293.0, 10.0, 4.0, 220.0, 0.24);
 pub const COAST: Site = Site::earth(52.0, 2.0, 284.0, 6.0, 6.0, 700.0, 0.82);
 pub const PASS: Site = Site::earth(46.0, 2200.0, 273.5, 8.0, 7.5, 1700.0, 0.74);
 pub const TROPIC: Site = Site::earth(15.0, 40.0, 300.0, 2.5, 4.0, 2600.0, 0.82);
+
+// ---------------------------------------------------------------- the weather's own state (planet-clouds/state.rs, kinds.rs, ground.rs) takes the stand-in's place
+use planet_clouds::{ground as g, kinds::Fall, state as s};
+/// The same numbers as `mood`, read from the state at a place and a tick: what a close-up scene needs of the sky over it.
+pub fn told(w: &s::World, at: &s::Site, t: s::Tick) -> Mood { let (a, k) = g::say(w, at, t); let cs = g::cells(w, at, t, 30.0); let here = g::rain_here(&k, &cs) as f64; let c = &a.c; let l = k.lift; let base = if k.rain.rate > 0.0 { k.rain.from } else { k.heaps.base.max(l.lcl) }.max(0.05) as f64 * 1e3; let ice = { let i = a.t.iter().position(|x| *x < w.vap.t0).unwrap_or(0); a.z[i] as f64 * 1e3 }; let share = if k.rain.lands > 0.01 { (k.rain.rate / k.rain.lands) as f64 } else { 1.0 };
+    Mood { t: c.t as f64, td: c.dew as f64, base, ice: if c.t < w.vap.t0 { 0.0 } else { ice }, top: if k.storm.on > 0.1 { k.storm.top } else { k.rain.from + 3.0 } as f64 * 1e3, lift: l.cape as f64, rh: a.rh[0].min(1.0) as f64, rain: here * share, lands: here, snow: match k.rain.kind { Fall::Snow => 1.0, Fall::Sleet => 0.5, _ => 0.0 }, glaze: k.rain.kind == Fall::Freezing, wind: c.wind as f64, fog: (k.fog.ext / 30.0).min(1.0) as f64 } }
+#[cfg(test)] #[test] fn the_state_tells_what_the_stand_in_told() { let at = s::Site { lat: 47.0, lon: 20.0, wet: 0.65, coast: 700.0, ..s::SITE }; let mut wet = 0; let mut snow = 0; for d in 0..365 { let m = told(&s::EARTH, &at, s::ticks((d as f64 + 0.55) * 86400.0)); assert!(m.t > 230.0 && m.t < 320.0 && m.td <= m.t + 1.5 && m.lands >= 0.0 && m.base > 0.0, "{d} {m:?}"); if m.lands > 0.05 { wet += 1; if m.snow > 0.9 { snow += 1; assert!(m.t < 276.5, "{m:?}") } } } println!("{wet} wet noons of 365, {snow} with snow"); assert!(wet > 20 && wet < 200 && snow > 2) }
