@@ -25,3 +25,5 @@ grow(plantGenome, materials(scene, plantGenome, star, null), level)     // a pla
 **To add a trait:** put a number in the record, draw it in `founders`, let it slide in `kin`, and use it where the body or plant is built. Do not branch on a name.
 
 Water animals: `limits` knows land and air only. The job alien-seas-2 should add buoyancy, stroke and drag there, beside `leg`, `wing` and `bag` in `LAWS`.
+
+`face` (with the light given to `grow`) turns leaves and the plane of the branches square to a light that hardly moves; `folded(g, f)` draws a plant up along its stem without changing a length. Both came from `wild-worlds`; plans without them grow as before.
