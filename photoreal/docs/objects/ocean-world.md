@@ -208,6 +208,7 @@ Fresh judges (language models shown only the pictures, never the notes) answered
 | 7 | dawn 7, dusk and keel 6, young island 3: foam "like spilled paint"; lone island 4: "razor-hard" horizon; a cube beside the falling island | white water covered eight in a hundred where the wind law gives .7; the sea ended 9 km off; one debris stone too large | foam threshold set on the sum that is drawn; the sea reaches its horizon; debris small |
 | 8 | eaves 7 "could pass as a photograph", planet 6, dawn 5: beaches "grey-green plastic"; calm 3: leaves "in grid-like rows", island "a cut-out" | leaves stood on a lattice with a little jitter; sun behind the island; sand had no marks larger than a hand | leaves of three ages thrown and kept where they fit; sun from the side; tide lines, dark fans and old weed on sand |
 | 9 | animals 4: skin "painted clay", family 5: "too much one asset", stack at night 6 | one relief of a hundredth of the body length made every skin lumpy | relief at a third of the size and under half the depth, for this world's animals only |
+| own 5 | storm belt "without rain", kites like buds, foam like camouflage | seen from down wind; foam knew no wind | seen across the wind; rain from one number; foam in rows along the gale |
 
 The judges stayed strict: every picture was still called a rendering. Marks rose from 4 to 6 (keel), 4 to 6 (quarry), 6 to 7 (climbing stone), 4 to 6 (still).
 
@@ -238,7 +239,7 @@ Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters d
 
 ### Changes in shared files
 
-`isle/see.rs`: smoke, light of the high air in its own lines, lamp reach, foam lace, silt below 200 m, sea to the horizon. `isle/views.rs`: world, moons, own island records, porters in place of quills, `finish`, foam threshold. `isle/grow.rs`: the coarse ground is kept; dead wood stands in the cold dark. `alien/life.rs`: `join`, reach of stored light. `alien/seas.rs`: `Make::here`. `alien/world.rs`: `4546B`. With none of these asked for, islands seen from the air change (less foam, tide lines on sand, a sea that reaches its horizon, fewer stars): mean change 3 % in `shore` at small size. Measured bit for bit equal: `below` of `sea-islands`; `shallows`, `twilight`, `climb`, `brine` of `alien-seas-2`. The other views were not compared.
+`isle/see.rs`: foam in rows above 10 m/s of wind, tide lines, smoke, light of the high air in its own lines, lamp reach, foam lace, silt below 200 m, sea to the horizon. `isle/views.rs`: world, moons, own island records, porters in place of quills, `finish`, foam threshold. `isle/grow.rs`: the coarse ground is kept; dead wood stands in the cold dark. `alien/life.rs`: `join`, reach of stored light. `alien/seas.rs`: `Make::here`. `alien/world.rs`: `4546B`. With none of these asked for, islands seen from the air change (less foam, tide lines on sand, a sea that reaches its horizon, fewer stars): mean change 3 % in `shore` at small size. Measured bit for bit equal: `below` of `sea-islands`; `shallows`, `twilight`, `climb`, `brine` of `alien-seas-2`. The other views were not compared.
 
 **Tests.** 110 of 111 pass. The one that fails, `isle::float::a_shed_side_goes_down`, fails with the same numbers on an untouched `cloud/sea-islands`: the leaning island now leans about its other axis than the test looks at. It was left as it is, for the owner of that code.
 
@@ -249,7 +250,7 @@ Island of 124 m: about 22 000 m3 of gas asked for, some 5000 to 14 000 porters d
 3. **Jelly has a skin but no depth.** Light does not travel inside; rims are bright only by thickness.
 4. **Fins are flat sheets**, on the great sifter most of all.
 5. **Beaches** have tide lines now, but still a hard edge and no surf (`sea-islands`).
-6. **The storm belt has no rain**, and its kites stand like buds, not like sails under strain.
+6. **The storm belt** has rain (`porter/rain.rs`: 22 mm an hour, drops by the measured law of sizes) and foam combed along the wind, but the rain is laid over the finished picture: it wets nothing, makes no rings, and no spray blows off the crests.
 7. **Ice is a height field**: no thickness, no slabs, no light through an edge.
 8. **Springs do not show.** Chimneys and smoke stand in the Quarry, but no light reaches them.
 9. **The drowned hull** is smooth under its crust.

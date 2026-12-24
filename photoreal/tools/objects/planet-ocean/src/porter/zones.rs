@@ -21,7 +21,7 @@ pub fn view(name: &str) -> View { let c = Weather { cover: -0.10, base: 900.0, t
         "roof" => View { isles: vec![], water: w(0.015, 0.004), eye: [0.0, 0.0, -9.0], az: 0.0, pitch: 15.0, fov: 78.0, el: 38.0, sun: 12.0, u: 0.5, swells: vec![], near: 40.0, film: "zone=-0.3", ..d },
         "icefront" => View { isles: vec![], eye: [0.0, 0.0, 5.0], az: 0.0, pitch: 11.0, fov: 72.0, el: 31.0, sun: 132.0, gain: 6.0e-8, u: 3.0, swells: vec![sw(0.3, 80.0, 0.2)], air: Weather { cover: -0.6, range: 90.0, ..c }, moons: vec![], film: "zone=-0.5", ..d },
         "bench" => View { isles: vec![], water: w(0.03, 0.006), eye: [0.0, 0.0, -22.0], az: 0.0, pitch: 10.0, fov: 78.0, el: 52.0, sun: 62.0, near: 40.0, film: "zone=-0.2", ..d },
-        "rains" => View { isles: vec![], eye: [0.0, 0.0, 6.5], az: 8.0, pitch: -1.0, fov: 58.0, el: 11.0, sun: 31.0, u: 19.0, fetch: 3e6, swells: vec![sw(8.5, 230.0, 0.3)], air: Weather { cover: 0.26, base: 420.0, top: 3600.0, thick: 0.030, scale: 1500.0, seed: 33, range: 9.0 }, film: "zone=-0.1", ..d },
+        "rains" => View { rain: 22.0, isles: vec![], eye: [86.0, -62.0, 7.5], az: 78.0, pitch: -1.0, fov: 58.0, el: 17.0, sun: 128.0, u: 19.0, fetch: 3e6, swells: vec![sw(8.5, 230.0, 0.3)], air: Weather { cover: 0.26, base: 420.0, top: 3600.0, thick: 0.030, scale: 1500.0, seed: 33, range: 9.0 }, film: "zone=-0.8", ..d },
         "dusk" => View { isles: vec![], water: w(0.03, 0.016), deep: 700.0, eye: [0.0, 0.0, -330.0], az: 0.0, pitch: 22.0, fov: 70.0, el: 60.0, gain: 0.011, film: "zone=-0.9", ..d },
         "still" => View { eye: [0.0, 0.0, -1800.0], az: 0.0, pitch: 6.0, fov: 62.0, torch: 1.2e-7, film: "zone=-0.6", ..deep },
         _ => return views::view(name) } }
