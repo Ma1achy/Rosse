@@ -81,7 +81,7 @@ Tests run after the merges (all crates touched, plus `other-peoples` and `living
 | stegosaurus | whole length | 5.6 | 5.46 | -2 % | P |
 | stegosaurus | mass, kg | 1600 | 1390 | -13 % | S14 |
 | borealopelta | whole length | 5.5 | 5.34 | -3 % | P |
-| borealopelta | mass, kg | 1300 | 1481 | +14 % | S15 |
+| borealopelta | mass, kg | 1300 | 1452 | +12 % | S15 |
 | quetzalcoatlus | span | 10 to 11 | 10.1 | inside | S26 |
 | quetzalcoatlus | mass, kg | 200 to 250 | 181 | -10 % | S26 |
 | elasmosaurus | whole length | 10.3 | 10.8 | +5 % | S27 |
@@ -256,7 +256,7 @@ Not mended: see the next section.
 ## 14. What is still weak
 
 - **No full text and no photograph could be opened.** Every source number is second hand.
-- Masses of *Stegosaurus* (-13 %), *Borealopelta* (+14 %) and *Quetzalcoatlus* (-10 %) are off; its wing and the neck of *Elasmosaurus* follow summaries, not bones.
+- Masses of *Stegosaurus* (-13 %), *Borealopelta* (+12 %) and *Quetzalcoatlus* (-10 %) are off; its wing and the neck of *Elasmosaurus* follow summaries, not bones.
 - *Microraptor*: the wing root still shows a bare upper arm from below, and the leg feathers in the run come near the ground. Vanes are too few within a metre.
 - Skin is one coat with relief; no wet lips, no veins, no slack that swings. Heads of the imagined ones are plain cones close by.
 - The walker keeps bodies very level: the drop of the hips over the bearing leg is less than in elephants and large birds.

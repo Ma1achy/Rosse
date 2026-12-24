@@ -29,7 +29,7 @@ def main(d, names, air, skin, out, fins):
         for i, (P, N, T, mat) in enumerate(L):
             if i == 0: r = np.linalg.norm((P - c) * [.8, 1, 1], axis=1) / (.30 * (hi[0] - lo[0])); V = air + skin * (.30 + 1.10 * np.exp(-r**2 * .9))
             elif mat[0] == 5: V = np.full(len(P), 35.)
-            elif mat[0] == 6 and fins and (P[:, 2].max() - P[:, 2].min()) > .25 and P[:, 2].min() > c[2]: x = (P[:, 2] - P[:, 2].min()) / np.ptp(P[:, 2]); V = air + (38.5 - air) * np.cosh(1.1 * (1 - x)) / math.cosh(1.1)
+            elif mat[0] in (2, 6) and fins and (P[:, 2].max() - P[:, 2].min()) > .25 and P[:, 2].min() > c[2]: x = (P[:, 2] - P[:, 2].min()) / np.ptp(P[:, 2]); V = air + (38.5 - air) * np.cosh(1.1 * (1 - x)) / math.cosh(1.1)
             elif mat[0] == 7: V = np.full(len(P), air + .22 * skin)  # down keeps the heat in: its outside is almost as cold as the air
             else: V = np.full(len(P), air + .25 * skin)
             q, x = split(P, T, V.astype(float), size); many(q @ M[:, :3].T + M[:, 3], x, None, None, view, w, h, Z, I)

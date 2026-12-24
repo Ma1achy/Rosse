@@ -8,7 +8,7 @@ bone head neck4 len=.44 dir=-20 range=-45,40,-40,40,-25,25
 bone jaw head from=.12,-.085,0 len=.34 dir=-20 range=-35,1,-2,2,-1,1
 chain loin root n=2 len=.45 dir=180 from=0,0,0 range=-2,2,-2,2,-2,2
 chain tail loin2 n=14 len=2.35 dir=186,190,188,184,181,180 range=-8,8,-11,11,-3,3
-bone humerus~ trunk6 from=.05,-0.4660,.42 len=.43 dir=-120 splay=12 r=.082,.060,.064 front=1,0,0 k=.035 range=-50,50,-14,26,-14,14
+bone humerus~ trunk6 from=.05,-0.4660,.36 len=.43 dir=-120 splay=12 r=.082,.060,.064 front=1,0,0 k=.035 range=-50,50,-14,26,-14,14
 bone radius~ humerus~ len=.30 dir=-78 splay=-8 r=.064,.050,.050 front=1,0,0 k=.03 range=-35,70,-3,3,-5,5
 bone mcarp~ radius~ len=.10 dir=-82 splay=3 r=.052,.054,.062 front=1,0,0 k=.025 range=-60,40,-3,3,-3,3
 bone palm~ mcarp~ len=.08 dir=-28 splay=8 r=.055,.052,.040 front=.2,0,1 k=.02 range=-60,40
@@ -63,9 +63,9 @@ cut nostril~ k=.003
   head .86 .014 .014 .014 f=-.030 o=.034
   head .86 .014 .014 .016 f=-.032 o=.078
 groove lipline~ head 1.01 -.098 .006 : head .90 -.108 .056 : head .70 -.114 .076 : head .50 -.120 .104 : head .34 -.118 .136 w=.006 t=.008 roll=90 tend=0,.1 k=.003
-muscle shoulder~ trunk5 .4 .02 .48 : trunk6 .3 -.28 .42 : humerus .40 .015 .025  w=.14,.13,.06 t=.055 k=.06
-muscle triceps~ trunk5 .7 -.26 .48 : humerus .40 -.065 .01 : radius .05 -.05 0  w=.10,.11,.045 t=.065 k=.05
-muscle breast~ trunk6 .6 -.38 .14 : humerus .20 .05 .01 : humerus .60 .035 0  w=.14,.12,.05 t=.07 k=.06
+muscle shoulder~ trunk5 .4 .02 .42 : trunk6 .3 -.28 .36 : humerus .40 .015 .025  w=.11,.09,.045 t=.040 k=.05
+muscle triceps~ trunk5 .7 -.26 .42 : humerus .40 -.065 .01 : radius .05 -.05 0  w=.075,.075,.035 t=.042 k=.05
+muscle breast~ trunk6 .6 -.38 .14 : humerus .20 .05 .01 : humerus .60 .035 0  w=.10,.075,.035 t=.045 k=.045
 muscle thigh~ loin1 .2 .02 .44 : femur .36 .04 .04 : tibia .08 .055 0  w=.26,.21,.075 t=.115 k=.08
 muscle thighfront~ trunk1 .5 -.18 .48 : femur .42 .10 .02 : tibia .05 .06 0  w=.16,.15,.06 t=.085 k=.07
 muscle ham~ loin2 .8 -.04 .30 : femur .46 -.10 .02 : tibia .16 -.055 0  w=.17,.18,.07 t=.095 k=.08

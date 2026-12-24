@@ -198,6 +198,8 @@ pub fn dress(o: &One, fr: Vec<Fr>, eye: &Eye, inv: &(dyn Fn(V) -> V + Sync), sca
         let mut m = h.m;
         for p in &mut m.p { *p = *p * scale; }
         let uv = if h.stuff == Part::Plate { h.uv.iter().map(|q| [q[1], q[0]]).collect() } else { h.uv };
+        // plates are smooth: the lines of worn horn, laid along two ways at once, looked like cloth
+        let mi = if h.stuff == Part::Plate { 2 } else { mi };
         a.sheets.push(Sheet { uv, col, mat: vec![mi; n], m });
     }
     let far = eye.px(inv(p.fr[0].p)) / 0.0006;
