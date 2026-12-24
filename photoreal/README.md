@@ -56,7 +56,7 @@ npm run test:parity          # every Playwright suite in playwright.config.ts (h
 npm run generate:instruments # after editing data/instruments/
 ```
 
-Playwright builds and serves a fresh preview itself (`tools/test-preview.mjs`) and needs Chrome with WebGPU. On the shared Mac, run GPU work inside the GPU lock, for example `zsh "/Volumes/X10 Pro/tmp/gpulock.sh" npx playwright test dust.spec.ts`; set `GPU_EXCLUSIVE=1` for timing runs. [tests/psf/README.md](tests/psf/README.md) shows the full pattern.
+Playwright builds and serves a fresh preview itself (`tools/test-preview.mjs`) and needs Chrome with WebGPU. On the shared Mac, run GPU work inside the GPU lock, for example `zsh "$LAB/tmp/gpulock.sh" npx playwright test dust.spec.ts`; set `GPU_EXCLUSIVE=1` for timing runs. [tests/psf/README.md](tests/psf/README.md) shows the full pattern.
 
 Performance:
 
@@ -91,6 +91,9 @@ Dust, gas and the Milky Way:
 - [src/photometric/physics/dust/GAMER-DESIGN.md](src/photometric/physics/dust/GAMER-DESIGN.md): dust structure model and its calibration.
 - [tools/dust/](tools/dust/): gas and dust studies (`G0`–`G2`, `ISM` to `ISM14`).
 - [tools/milky-way/acceptance.md](tools/milky-way/acceptance.md), [locks.md](tools/milky-way/locks.md), [local-structure.md](tools/milky-way/local-structure.md), [gpu-measurements.md](tools/milky-way/gpu-measurements.md): the Milky Way seen from the Sun, checked against the sky.
+
+Coordinates:
+- [docs/nested-frames.md](docs/nested-frames.md): nested frames, the moving camera origin, and precision from a planet to the edge of the universe.
 
 Observation replay and performance:
 - [tools/phase0/README.md](tools/phase0/README.md), [RESULTS.md](tools/phase0/RESULTS.md): survey observation replay and its limits.

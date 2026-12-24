@@ -5,13 +5,14 @@
 //   node tools/film/bench.mjs <outDir> [--stocks a,b,c] [--sheets] [--no-grain]
 // Chart reflectances (e.g. the BabelColor ColorChecker average, Pascale
 // 2012) are not redistributable here: pass --chart <json> with {nm, names,
-// patches}; default /Volumes/X10 Pro/refs/film/chart/babel.json. Illuminants are Planck spectra in the
+// patches}; default $LAB/refs/film/chart/babel.json. Illuminants are Planck spectra in the
 // renderer's Fν convention, normalised at 555 nm (layerBasis reference).
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { freePort } from '../free-port.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = process.argv[2];
@@ -32,8 +33,7 @@ const sceneOnly = arg('--scenes')?.split(',');
 const scales = arg('--scales')?.split(',').map(Number) ?? [.25,.5,1];
 const stops = arg('--stops')?.split(',').map(Number) ?? [-6,-3,0,3,6];
 const nightPx = Number(arg('--night-px') ?? 768);
-const chart = JSON.parse(readFileSync(arg('--chart') ?? '/Volumes/X10 Pro/refs/film/chart/babel.json', 'utf8'));
-const port = Number(arg('--port') ?? 5274);
+const chart = JSON.parse(readFileSync(arg('--chart') ?? '$LAB/refs/film/chart/babel.json', 'utf8'));
 // --spd <dir>: measured source spectra (CSV nm,value on 360-900 nm), kept
 // outside the repo (CIE 15:2018, LICA-UCM, NIST CQS; see NOTES).
 const SPD_FILES = {screen: 'cie_LED_B5', tungsten: 'cie_A', neon_pink: 'lica_neon_pink_tube', sodium_hps: 'lica_HPS_2005K', sodium_lps: 'lica_LPS_1701K', led_3000: 'lica_LED_street_3045K_Madrid',
@@ -47,7 +47,7 @@ const measured = spdDir ? Object.fromEntries(Object.entries(SPD_FILES).map(([k, 
 
 // --root <photoreal dir> renders another checkout (e.g. a baseline worktree).
 const server = await createServer({configFile: false, envFile: false, root: arg('--root') ?? join(here, '..', '..'),
-  server: {host: '127.0.0.1', port, strictPort: true}});
+  server: {host: '127.0.0.1', port: await freePort(), strictPort: true}});
 await server.listen();
 const browser = await chromium.launch({channel: 'chrome',
   args: ['--enable-unsafe-webgpu', '--use-angle=metal', '--ignore-gpu-blocklist']});
