@@ -46,7 +46,7 @@ What the reading changed in the maker:
 
 Nothing was forked. New files in `photoreal/tools/objects/buildings/`: `sweep.ts` (roof shapes), `craft.ts` (ornament), `front.ts` (posts, bracket sets, free walls, gables, domes, spires, galleries, balconies, hoods, awnings, steps, cloth in tension, vaults of bent bundles), `figure.ts` (a person to measure by). Changed there:
 - `roof.ts`: covers as one shared function; barrel tiles, standing seam, waved sheet, shaggy straw, glass in bars, solar panes, plain coats; slabs without pole ends.
-- `matter.ts`: 27 more matters; `dyed` keeps a matter's pieces and changes its colour; brick and boards lost their lichen, which had shown as pale flakes at any setting.
+- `matter.ts`: about thirty more matters; `dyed` keeps a matter's pieces and changes its colour; brick and boards lost their lichen, which had shown as pale flakes at any setting.
 - `solid.ts`: a figure can be worked in while a face is laid; mortar no longer shows through flat bricks; coats run true at corners and openings; upright boards are cut to a gable and do not fan out; a ring of stones no longer makes a broken wedge at a pointed crown.
 - `house.ts`: parapets follow leaning walls. `stand.ts`: loads of the new covers, cast frames, glued timber and iron.
 
@@ -142,7 +142,28 @@ Nothing was forked. New files in `photoreal/tools/objects/buildings/`: `sweep.ts
 
 ## 6. A space, not a list
 
-RESULTS
+Four proofs are drawn on one sheet (`space.png`), all from `space()` in `figures.ts`:
+- **Two mixed.** A wet green village house and a grey court house at 0, 30, 50, 70 and 100 in a hundred. Numbers slide (pitch, floors, height), named parts change sides one after another. At 70 a one-storey framed house with lattice windows and a clay tile roof stands there, which neither parent has.
+- **A roof lent.** One boarded house with its own roof, then with those of four others. The saddle roof is far too big for the house below: a lent roof keeps its own height rule, and nothing tells it to be modest.
+- **Four hundred years.** The wet green house, neighbours by its record. The first two centuries change little (doors, window sizes); the third brings a slate roof and coped gables, the fourth a further floor.
+- **Another climate.** A white earth house of dry hills moved to rain, a cold coast, deep snow and long frost. The flat roof is pitched, the wall turns to boards or logs where clay is scarce, a hearth comes, the tiled door stays. The tile frame keeps the height of the old arched door and stands a little too tall round the new one.
+
+Ten nobody named, from `invent(1)` to `invent(10)`; same number, same way:
+
+| No | Land | Learnt from | Idea of its own | Nearest known way (unlikeness) |
+|---|---|---|---|---|
+| 1 | northern plain | grey-court, post-hall, iron-front | gables in a soft wave | grey-court (3.7) |
+| 2 | tropic | stilt-river, coral-lane, rain-court | gables in a soft wave | gate-tower-south (4.1) |
+| 3 | plateau | step-gable, cedar-plank, alpine-loft | a hanging box of screens | step-gable (2.8) |
+| 4 | islands | high-arcade, post-lintel, wet-green | an open gallery on every floor | mud-river (3.1) |
+| 5 | plateau | pueblo-step, brick-terrace, clapboard | pinnacles that keep the coping down | coral-lane (3.9) |
+| 6 | savanna | toron-earth, veranda-tin, bent-cornice | ridges that climb at their ends | stilt-river (5.0) |
+| 7 | dry hills | layer-stone, carved-front, mansard-stone | two roofs, the upper a vent | layer-stone (3.0) |
+| 8 | coast | mansard-stone, tile-street, layer-stone | walls that lean in | mansard-stone (2.4) |
+| 9 | northern plain | warm-floor, iron-front, long-room | a hanging box of screens | striped-dome (3.6) |
+| 10 | snow | brick-plain, steep-farm | ridges that climb at their ends | brick-plain (4.2) |
+
+Unlikeness counts parts that differ; two known ways picked at random are usually 4.5 to 7.9 apart (middle 6.3), and anything under 1.9 is thrown away. A known way lies 3.1 from its own nearest neighbour (middle of 77), the ten 3.7, so they are as distinct as the known ones are from each other. The idea does not always show: number 4 should have galleries, and the street view shows none.
 
 ## 7. What can be remixed
 
@@ -161,7 +182,19 @@ Crests, carved ancestors, temple figures, scripture and glyphs are not made, and
 
 ## 9. Cost and the engine
 
-COST
+Not wired into the engine, so there is no frame time. Measured in Node on four busy cores, one home of each of the 77 ways:
+
+| Seen from | Time, median / worst | Triangles, median / worst |
+|---|---|---|
+| 10 m | 0.8 s / 8.6 s | 130,000 / 1,120,000 |
+| 50 m | 0.6 s / 4.4 s | 73,000 / 512,000 |
+| 200 m | 0.4 s / 5.0 s | 35,000 / 264,000 |
+
+The time was taken while other pictures were being drawn; on an idle machine it is lower. A street is 0.4 to 2.4 million triangles and 4 to 19 s to build. All records together are about 330 kB on disk.
+
+**The far form is too heavy.** 35,000 triangles for a house at 200 m is some twenty times what a town needs. The next step is a far form for each way: walls as flat sheets, openings painted, roof as slopes. The records already say all that such a form needs.
+
+To put it in the engine: port `way.ts` (plain numbers), `design.ts` and `craft.ts`; the matters and `solid.ts` belong to the shared builder. Seeds go through one small generator (`Rand`), and nothing reads the clock but the year handed in.
 
 ## 10. Judging
 
