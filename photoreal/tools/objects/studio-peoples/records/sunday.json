@@ -122,7 +122,112 @@
       {"p": "heap", "mat": "red", "at": [0, -0.5, 0.83], "r": 0.35, "h": 0.25, "n": 18, "size": [0.05, 0.09]}
      ]
     },
-    "slabs": {"parts": [{"p": "slab", "mat": "pave", "r": 33, "h": 0.12, "n": 60}]}
+    "slabs": {"parts": [{"p": "slab", "mat": "pave", "r": 33, "h": 0.12, "n": 60}]},
+    "person": {
+     "vars": {"c": [0, 5], "a": [-24, 24]},
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "red",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "when": "if(c-0,1-c,0)",
+       "vary": 0.3,
+       "legL": ["a", "max(0,0-a)*1.2+5", 4],
+       "legR": ["0-a", "max(0,a)*1.2+5", 4],
+       "armL": ["0-a", 16, 8],
+       "armR": ["a", 16, 8]
+      },
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "blue",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "when": "if(c-1,2-c,0)",
+       "vary": 0.3,
+       "legL": ["a", "max(0,0-a)*1.2+5", 4],
+       "legR": ["0-a", "max(0,a)*1.2+5", 4],
+       "armL": ["0-a", 16, 8],
+       "armR": ["a", 16, 8]
+      },
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "yellow",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "when": "if(c-2,3-c,0)",
+       "vary": 0.3,
+       "legL": ["a", "max(0,0-a)*1.2+5", 4],
+       "legR": ["0-a", "max(0,a)*1.2+5", 4],
+       "armL": ["0-a", 16, 8],
+       "armR": ["a", 16, 8]
+      },
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "green",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "when": "if(c-3,4-c,0)",
+       "vary": 0.3,
+       "legL": ["a", "max(0,0-a)*1.2+5", 4],
+       "legR": ["0-a", "max(0,a)*1.2+5", 4],
+       "armL": ["0-a", 16, 8],
+       "armR": ["a", 16, 8]
+      },
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "white",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "when": "if(c-4,5-c,0)",
+       "vary": 0.3,
+       "legL": ["a", "max(0,0-a)*1.2+5", 4],
+       "legR": ["0-a", "max(0,a)*1.2+5", 4],
+       "armL": ["0-a", 16, 8],
+       "armR": ["a", 16, 8]
+      }
+     ]
+    },
+    "bunch": {
+     "parts": [
+      {
+       "p": "folk",
+       "skin": "skin",
+       "coat": "white",
+       "legmat": "grey",
+       "eye": "dark",
+       "cap": 0.08,
+       "capmat": "hair",
+       "h": 1.7,
+       "armL": [96, 30, 8],
+       "armR": [96, 30, 8],
+       "bow": 16
+      },
+      {"p": "ball", "mat": "red", "rep": 9, "at": [".55+0.14*cos(i*40)", "0.14*sin(i*40)", "1.25+0.05*mod(i,3)"], "r": 0.075, "n": 6},
+      {"p": "ball", "mat": "yellow", "rep": 5, "at": [".55+0.08*cos(i*72)", "0.08*sin(i*72)", 1.36], "r": 0.075, "n": 6},
+      {"p": "blades", "mat": "grass", "at": [0.55, 0, 1.0], "n": 10, "h": [0.2, 0.3], "w": 0.02, "r": 0.05}
+     ]
+    }
    },
    "layers": [
     {"how": "one", "thing": "slabs", "at": [0, 60]},
@@ -155,13 +260,28 @@
      "keep": 0.55,
      "free": 0.4,
      "yaw": "any",
-     "kinds": 9,
+     "kinds": 18,
      "vary": 0.5
     },
-    {"how": "field", "thing": "town", "box": [-190, 40, 190, 300], "step": 19, "jit": 0.4, "keep": 0.35, "free": 7, "yaw": "any", "kinds": 6}
+    {"how": "field", "thing": "town", "box": [-190, 40, 190, 300], "step": 19, "jit": 0.4, "keep": 0.35, "free": 7, "yaw": "any", "kinds": 6},
+    {"how": "one", "thing": "bunch", "at": [-4, 37], "yaw": -120, "seed": 80},
+    {"how": "one", "thing": "bunch", "at": [1.6, 34.5], "yaw": -60, "seed": 81},
+    {
+     "how": "field",
+     "thing": "person",
+     "at": [0, 44],
+     "box": [-12, 34, 12, 50],
+     "step": 2.6,
+     "jit": 0.45,
+     "keep": 0.4,
+     "free": 0.6,
+     "yaw": [-160, -20],
+     "kinds": 18,
+     "seed": 90
+    }
    ],
-   "light": {"sun": [80, 7], "K": 2300, "bright": 2, "haze": 0.3, "cloud": 0.35, "stars": 40000},
-   "views": {"far": {"eye": [-9, 24, 8.5], "look": [2, 64, 1.5], "fov": 58, "develop": {"zone": -0.2}}}
+   "light": {"sun": [80, 7], "K": 2300, "bright": 2, "haze": 0.2, "cloud": 0.35, "stars": 40000},
+   "views": {"far": {"eye": [-4.5, 28.5, 5.2], "look": [1.5, 60, 3.2], "fov": 64, "develop": {"zone": -0.1}}}
   }
  }
 }

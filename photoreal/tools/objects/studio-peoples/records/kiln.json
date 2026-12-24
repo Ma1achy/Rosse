@@ -81,11 +81,12 @@
    "glaze": {"kind": 4, "refl": [0.06, 0.2, 0.19], "rough": 0.18, "f0": 0.06},
    "glaze2": {"kind": 4, "refl": [0.62, 0.58, 0.48], "rough": 0.2, "f0": 0.05},
    "sherd": {"kind": 2, "refl": [0.42, 0.2, 0.12], "bump": 0.02},
-   "blaze": {"refl": [1, 0.7, 0.35], "emit": [7, 3.2, 1.0]},
-   "blue": {"refl": [0.2, 0.4, 1], "emit": [0.8, 1.6, 5]}
+   "blaze": {"refl": [1, 0.7, 0.35], "emit": [1.6, 0.72, 0.22]},
+   "blue": {"refl": [0.2, 0.4, 1], "emit": [0.16, 0.34, 1.1]},
+   "spark": {"refl": [1, 0.7, 0.4], "emit": [3, 1.4, 0.4]}
   },
   "place": {
-   "land": [{"op": "cliff", "az": 0, "at": [0, 70], "h": 34, "soft": 50}, {"op": "noise", "h": 1.6, "r": 26}],
+   "land": [{"op": "cliff", "az": 0, "at": [0, 70], "h": 30, "soft": 50}, {"op": "noise", "h": 1.6, "r": 26}],
    "soil": {"col": [0.33, 0.16, 0.1], "col2": [0.24, 0.13, 0.09], "steep": [0.3, 0.15, 0.1], "patch": 9},
    "things": {
     "pot": {
@@ -174,7 +175,7 @@
        "belly": 1
       },
       {"p": "cloth", "mat": "blue", "c": [[-7, 0.4, "h*0.9"], [7, 0.4, "h*0.9"], [7, 0.4, "h*1.2"], [-7, 0.4, "h*1.15"]], "folds": 3, "fold": 0.8, "n": 20},
-      {"p": "light", "mat": "blaze", "at": [0, -3, "h*0.55"], "r": 0.45, "power": 9000}
+      {"p": "light", "mat": "spark", "at": [0, -6, "h*0.6"], "r": 0.3, "power": 20000, "hue": [1, 0.55, 0.2]}
      ]
     },
     "shelfpots": {
@@ -192,8 +193,8 @@
     {"how": "one", "thing": "person", "at": [3.4, 14], "yaw": 140, "seed": 41},
     {"how": "field", "thing": "person", "box": [-20, 16, 24, 50], "step": 6, "jit": 0.45, "yaw": "any", "keep": 0.4, "free": 0.8}
    ],
-   "light": {"sun": [-150, 6], "K": 5000, "bright": 2, "haze": 0.3, "cloud": 0.35, "stars": 3000},
-   "views": {"far": {"eye": [0, 0, 2.2], "look": [0.6, 30, 9], "fov": 60, "develop": {"zone": 0}}}
+   "light": {"sun": [-140, 14], "K": 5000, "bright": 5, "haze": 0.3, "cloud": 0.35, "stars": 3000},
+   "views": {"far": {"eye": [0, 0, 2.2], "look": [0.6, 30, 9], "fov": 60, "develop": {"zone": 0.2}}}
   }
  }
 }
