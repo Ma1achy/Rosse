@@ -27,8 +27,8 @@ pub struct Face {
     /// brows: height over rest and lean, both sides
     pub brow: (f32, f32),
 }
-pub const CALM: Face = Face { gaze: [(0.0, 0.0), (0.0, 0.0)], pupil: 1.0, lid: [(-0.75, 0.0), (-0.75, 0.0)], under: -1.2, wide: 1.0, half: 0.100, up: 0.0, lift: 0.010, skew: 0.0, open: (0.0, 0.0), teeth: 0.0, tongue: 0.0, cheek: 0.0, wave: 0.0, brow: (0.0, 0.0) };
-pub const GRIN: Face = Face { lid: [(-0.85, 0.0), (-0.85, 0.0)], under: -0.72, half: 0.128, up: -0.004, lift: 0.036, open: (0.010, 0.030), teeth: 1.0, cheek: 1.0, brow: (0.012, -6.0), ..CALM };
+pub const CALM: Face = Face { gaze: [(0.0, 0.0), (0.0, 0.0)], pupil: 1.0, lid: [(-1.02, 0.0), (-1.02, 0.0)], under: -1.2, wide: 1.0, half: 0.124, up: 0.0, lift: 0.010, skew: 0.0, open: (0.0, 0.0), teeth: 0.0, tongue: 0.0, cheek: 0.0, wave: 0.0, brow: (0.0, 0.0) };
+pub const GRIN: Face = Face { under: -0.90, half: 0.142, up: 0.0, lift: 0.030, open: (0.012, 0.036), teeth: 1.0, cheek: 1.0, brow: (0.012, -6.0), ..CALM };
 pub const WORRY: Face = Face { gaze: [(-14.0, 16.0), (-14.0, 16.0)], pupil: 0.82, lid: [(-0.70, -16.0), (-0.70, -16.0)], wide: 1.04, half: 0.078, up: -0.004, lift: -0.017, skew: 0.006, open: (0.005, 0.008), teeth: 1.0, wave: 0.0035, brow: (0.014, -20.0), ..CALM };
 pub const SCREAM: Face = Face { pupil: 0.58, lid: [(-1.3, 0.0), (-1.3, 0.0)], under: -1.4, wide: 1.13, half: 0.104, up: 0.004, lift: -0.012, open: (0.030, 0.070), teeth: 0.26, tongue: 1.0, brow: (0.030, -14.0), ..CALM };
 pub const SQUINT: Face = Face { gaze: [(4.0, -3.0), (4.0, -3.0)], pupil: 0.9, lid: [(-0.12, 15.0), (-0.04, 13.0)], under: -0.36, half: 0.082, up: 0.004, lift: -0.012, skew: 0.012, brow: (-0.010, 16.0), ..CALM };

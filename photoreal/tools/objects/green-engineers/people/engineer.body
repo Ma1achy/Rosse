@@ -1,54 +1,51 @@
-# engineer: a little green engineer, 1 m tall on its feet, 19 kg. Upright rounded-box head as wide as the shoulders and 37 % of the height, no neck to speak of,
+# engineer: a little green engineer, 1 m tall on its feet, 19 kg. Upright rounded-box head as wide as the shoulders and two fifths of the height, no neck to speak of,
 # short stout body, short legs, short arms with mittens (one pad and a thumb). Grown by the shared body builder. x forward, y left, z up.
 body engineer cell=.0055
 bone root - from=0,0,0 len=.001 dir=0
-bone hips root len=.10 dir=90 front=1,0,0 place=0,0,.255 range=-30,30,-20,20,-20,20
-bone chest hips len=.235 dir=90 front=1,0,0 range=-35,25,-25,25,-30,30
+bone hips root len=.092 dir=90 front=1,0,0 place=0,0,.235 range=-30,30,-20,20,-20,20
+bone chest hips len=.180 dir=90 front=1,0,0 range=-35,25,-25,25,-30,30
 bone neck chest len=.022 dir=90 front=1,0,0 range=-15,15,-12,12,-20,20
-bone head neck len=.365 dir=90 front=1,0,0 range=-35,30,-28,28,-60,60
-bone thigh~ hips from=.10,.0,.066 len=.108 dir=-89 splay=4 range=-30,115,-15,60,-40,40
-bone shin~ thigh~ len=.108 dir=-91 splay=1 range=-130,5
+bone head neck len=.400 dir=90 front=1,0,0 range=-35,30,-28,28,-60,60
+bone thigh~ hips from=.10,.0,.066 len=.092 dir=-89 splay=4 range=-30,115,-15,60,-40,40
+bone shin~ thigh~ len=.092 dir=-91 splay=1 range=-130,5
 bone foot~ shin~ front=0,0,1 len=.115 dir=-4 splay=9 range=-40,45,-15,15
-bone upper~ chest from=.79,-.004,.112 len=.112 dir=-86 splay=30 range=-180,60,-25,155,-90,90
+bone upper~ chest from=.76,-.004,.110 len=.102 dir=-86 splay=30 range=-180,60,-25,155,-90,90
 bone lower~ upper~ len=.098 dir=-74 splay=18 range=-5,140
 bone hand~ lower~ len=.062 dir=-72 splay=14 range=-60,60,-35,35,-90,90
 bone thumb~ hand~ from=.12,.016,-.004 len=.040 dir=-30 splay=2 range=-40,60
 mark foot-l~ foot~ .4 -.046 0
 mark grip~ hand~ .8 .015 0
+# the builder closes a loft with a dome as long as the last section is thick, so chin and crown are those domes
 loft skull k=.02
-  head -.045 .070 .066 .088 2.3 2.3
-  head .05 .118 .108 .142 2.6 2.5
-  head .20 .134 .122 .159 2.8 2.6
-  head .42 .134 .126 .157 2.8 2.6
-  head .64 .128 .124 .149 2.7 2.6
-  head .82 .108 .110 .128 2.5 2.4
-  head .94 .070 .074 .086 2.2 2.2
-  head 1.0 .024 .026 .030 2 2
-loft trunk k=.03
-  hips -.28 .070 .070 .082
-  hips .15 .098 .092 .112
-  hips .80 .108 .094 .120
-  chest .40 .100 .090 .116
+  head .190 .136 .136 .178 3.2 3.2 f=.003
+  head .40 .143 .143 .184 3.2 3.2 f=.003
+  head .54 .142 .142 .179 3.2 3.2 f=.002
+  head .665 .134 .134 .168 3.0 3.0 f=0
+loft trunk k=.04
+  hips -.02 .088 .088 .104
+  hips .10 .094 .090 .112
+  hips .80 .108 .094 .121
+  chest .40 .102 .090 .118
   chest .72 .088 .082 .112
-  chest .94 .066 .066 .082
+  chest .94 .068 .068 .086
   neck .9 .054 .054 .066
-loft leg~ k=.014
-  thigh .0 .054 .054 .054
-  thigh .6 .050 .050 .050
+loft leg~ k=.030
+  thigh -.10 .046 .046 .044
+  thigh .6 .049 .049 .049
   shin .1 .046 .046 .046
-  shin .6 .043 .044 .043
-  shin 1.0 .040 .042 .040
-loft sole~ k=.012
-  foot -.36 .030 .040 .034 2.4 3
-  foot .10 .034 .046 .044 2.4 3
-  foot .62 .026 .046 .050 2.4 3
-  foot .98 .012 .044 .040 2.2 3
+  shin .6 .043 .043 .043
+  shin 1.0 .040 .040 .040
+loft sole~ k=.014
+  foot -.10 .036 .036 .036 2.4 2.4 f=-.004
+  foot .20 .040 .040 .045 2.5 2.5 f=-.004
+  foot .55 .035 .035 .050 2.5 2.5 f=-.009
+  foot .82 .029 .029 .046 2.5 2.5 f=-.015
 loft arm~ k=.012
-  upper -.02 .040 .040 .042
-  upper .5 .036 .036 .036
-  lower .1 .033 .033 .033
-  lower .6 .031 .031 .031
-  lower 1.0 .026 .026 .026
+  upper -.02 .037 .037 .038
+  upper .5 .033 .033 .033
+  lower .1 .030 .030 .030
+  lower .6 .028 .028 .028
+  lower 1.0 .025 .025 .025
 loft mitt~ k=.010
   hand .05 .025 .024 .023
   hand .45 .036 .033 .024

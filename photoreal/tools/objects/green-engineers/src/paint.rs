@@ -4,8 +4,8 @@ macro_rules! paints { ($($id:ident = $e:expr;)*) => { #[allow(non_camel_case_typ
 const fn g(name: &'static str, r: [f64; 8], rough: f64) -> Mat { m(name, r, 0.02, false, rough, Pat::Plain, 0.02) }
 const fn hair(name: &'static str, r: [f64; 8]) -> Mat { m(name, r, 0.03, false, 0.62, Pat::Plain, 0.02) }
 paints! {
-    PEA0 = g("pea green", [0.05, 0.085, 0.400, 0.165, 0.5, 0.25, 0.1, 0.03], 0.92); PEA1 = g("pea green, yellower", [0.05, 0.080, 0.430, 0.235, 0.5, 0.25, 0.1, 0.03], 0.92);
-    PEA2 = g("pea green, deep", [0.045, 0.075, 0.310, 0.110, 0.45, 0.25, 0.1, 0.03], 0.92); PEA3 = g("pea green, pale", [0.07, 0.150, 0.480, 0.260, 0.52, 0.25, 0.1, 0.03], 0.92);
+    PEA0 = g("pea green", [0.05, 0.095, 0.350, 0.165, 0.5, 0.25, 0.1, 0.03], 0.92); PEA1 = g("pea green, yellower", [0.05, 0.095, 0.370, 0.215, 0.5, 0.25, 0.1, 0.03], 0.92);
+    PEA2 = g("pea green, deep", [0.045, 0.085, 0.280, 0.120, 0.45, 0.25, 0.1, 0.03], 0.92); PEA3 = g("pea green, pale", [0.07, 0.150, 0.420, 0.245, 0.52, 0.25, 0.1, 0.03], 0.92);
     FRECKLE = g("freckle", [0.03, 0.04, 0.190, 0.100, 0.4, 0.2, 0.1, 0.03], 0.92); GREY = g("grey clay", [0.4, 0.42, 0.42, 0.42, 0.42, 0.42, 0.42, 0.06], 0.95);
     WHITE_EYE = m("white of the eye", [0.6, 0.82, 0.84, 0.84, 0.8, 0.3, 0.1, 0.03], 0.035, false, 0.22, Pat::Plain, 0.02); PUPIL = m("pupil", [0.006; 8], 0.04, false, 0.12, Pat::Plain, 0.02);
     TOOTH = m("tooth", [0.4, 0.68, 0.76, 0.78, 0.8, 0.4, 0.2, 0.04], 0.03, false, 0.45, Pat::Plain, 0.02); TONGUE = g("tongue", [0.06, 0.12, 0.13, 0.42, 0.6, 0.2, 0.1, 0.03], 0.6); MOUTH = g("inside of the mouth", [0.02, 0.022, 0.024, 0.085, 0.3, 0.1, 0.05, 0.03], 0.7);

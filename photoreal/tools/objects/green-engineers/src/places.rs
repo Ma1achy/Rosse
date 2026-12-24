@@ -1,5 +1,5 @@
 //! Where they stand, and the light. A plain side sun, a pale sky from all round.
-use crate::{face::*, figure::*, globe::*, math::*, mats::*, mesh::*, paint::{self, with, P}, trace::*};
+use crate::{work, face::*, figure::*, globe::*, math::*, mats::*, mesh::*, paint::{self, with, P}, trace::*};
 use std::collections::BTreeMap;
 pub type O = BTreeMap<String, String>;
 pub fn g(o: &O, k: &str, d: f64) -> f64 { o.get(k).map_or(d, |x| x.parse().unwrap()) }
@@ -11,8 +11,8 @@ impl Far for Plain {
     fn shade(&self, _b: &Band, _p: V, _d: V) -> V { V::all(1.0) }
 }
 pub fn sun(d: V, k: f64) -> Sun { Sun { at: d.norm() * (1.495978707e11 / k.sqrt()), rad: 6.957e8 * 2.2 / k.sqrt(), temp: 5772.0, share: 1.0 / (2.2 * 2.2) } }
-fn studio(o: &O) -> Scene { let mut s = Scene::new(); paint::ready(&mut s); s.stars = 0.0; let az = g(o, "sunaz", -52.0).to_radians(); let el = g(o, "sunup", 34.0).to_radians(); s.suns.push(sun(v(az.cos() * el.cos(), az.sin() * el.cos(), el.sin()), g(o, "sun", 1.0))); let k = g(o, "sky", 1.0); s.far.push(Box::new(Plain { zen: v(13., 14., 16.) * k, low: v(15., 15.5, 16.) * k, down: v(9., 9., 9.) * k })); s }
-fn floor(s: &mut Scene) { let mut m = Mesh::new(); with(&mut m, P::FLOOR, |m| { m.quad(v(-1.8, -40., 0.), v(40., -40., 0.), v(40., 40., 0.), v(-1.8, 40., 0.), W); let n = 24; for i in 0..n { let f = |k: usize| { let a = PI * 0.5 * k as f64 / n as f64; (v(-1.8 - 1.4 * a.sin(), 0., 1.4 * (1.0 - a.cos())), v(a.sin(), 0., a.cos())) }; let ((a, na), (b, nb)) = (f(i), f(i + 1)); let y = v(0., 40., 0.); m.quadn([b - y, a - y, a + y, b + y], [nb, na, na, nb], [(0., 0.); 4], W) } m.quad(v(-3.2, -40., 1.4), v(-3.2, 40., 1.4), v(-3.2, 40., 30.), v(-3.2, -40., 30.), W) }); s.place(m, T::ONE) }
+pub fn studio(o: &O) -> Scene { let mut s = Scene::new(); paint::ready(&mut s); s.stars = 0.0; let az = g(o, "sunaz", -52.0).to_radians(); let el = g(o, "sunup", 34.0).to_radians(); s.suns.push(sun(v(az.cos() * el.cos(), az.sin() * el.cos(), el.sin()), g(o, "sun", 1.0))); let k = g(o, "sky", 1.7); s.far.push(Box::new(Plain { zen: v(13., 14., 16.) * k, low: v(15., 15.5, 16.) * k, down: v(9., 9., 9.) * k })); s }
+pub fn floor(s: &mut Scene) { let mut m = Mesh::new(); with(&mut m, P::FLOOR, |m| { m.quad(v(-1.8, -40., 0.), v(40., -40., 0.), v(40., 40., 0.), v(-1.8, 40., 0.), W); let n = 24; for i in 0..n { let f = |k: usize| { let a = PI * 0.5 * k as f64 / n as f64; (v(-1.8 - 1.4 * a.sin(), 0., 1.4 * (1.0 - a.cos())), v(a.sin(), 0., a.cos())) }; let ((a, na), (b, nb)) = (f(i), f(i + 1)); let y = v(0., 40., 0.); m.quadn([b - y, a - y, a + y, b + y], [nb, na, na, nb], [(0., 0.); 4], W) } m.quad(v(-3.2, -40., 1.4), v(-3.2, 40., 1.4), v(-3.2, 40., 30.), v(-3.2, -40., 30.), W) }); s.place(m, T::ONE) }
 pub fn turn(a: f64) -> M { M::rot(v(0., 0., 1.), a.to_radians()) }
 pub const STAND: &str = "upper.l -6 -8; lower.l 22; upper.r -4 -8; lower.r 26; hand.l 0 0 0";
 pub fn pose(n: &str) -> &'static str { match n {
@@ -21,9 +21,9 @@ pub fn pose(n: &str) -> &'static str { match n {
     "proud" => "upper.r 58 62 ; lower.r 126; hand.r 10 0 60; upper.l -8 -10; lower.l 4; head -8; chest -6; thigh.l 0 -3; thigh.r 0 -3", "asleep" => "thigh.l 84 8; shin.l -62; thigh.r 80 12; shin.r -70; upper.l 16 -4; lower.l 46; upper.r 22 -2; lower.r 60; head 14 20 10; chest -8", _ => "" } }
 pub fn face(o: &O) -> Face { if o.contains_key("danger") { felt(g(o, "courage", 0.5) as f32, g(o, "fool", 0.5) as f32, g(o, "danger", 0.0) as f32) } else { named(o.get("face").map_or("calm", |s| s)) } }
 pub fn look(o: &O) -> Look { Look { face: astray(face(o), g(o, "astray", 0.0) as f32), pose: o.get("pose").map_or(STAND.to_string(), |p| pose(p).to_string()), dress: match o.get("dress").map(|s| s.as_str()) { Some("bare") => Dress::Bare, Some("suit") => Dress::Suit, _ => Dress::Overall }, hat: match o.get("hat").map(|s| s.as_str()) { Some("bowl") => Hat::Bowl, Some("hard") => Hat::Hard, Some("colander") => Hat::Colander, _ => Hat::None }, pack: o.contains_key("pack"), fine: g(o, "fine", 1.0) as f32, only_head: o.contains_key("head"), grey: o.contains_key("grey") } }
-fn put(s: &mut Scene, f: Figure, t: T) { s.place(f.mesh, t) }
-pub fn scene(name: &str, o: &O) -> (Scene, Cam) { match name { "one" => one(o), "seven" => seven(o), "kin" => kin(o), "dials" => dials(o), n => panic!("no scene {n}") } }
-fn cam(o: &O, eye: V, look: V, lens: f64) -> Cam { let e = v(g(o, "ex", eye.0), g(o, "ey", eye.1), g(o, "ez", eye.2)); Cam { eye: e, look: v(g(o, "lx", look.0), g(o, "ly", look.1), g(o, "lz", look.2)), up: v(0., 0., 1.), lens: g(o, "lens", lens), open: 0.0, sharp: 3.0 } }
+pub fn put(s: &mut Scene, f: Figure, t: T) { s.place(f.mesh, t) }
+pub fn scene(name: &str, o: &O) -> (Scene, Cam) { match name { "one" => one(o), "seven" => seven(o), "kin" => kin(o), "dials" => dials(o), "lineup" => work::lineup(o), "window" => work::window(o), "flag" => work::flag(o), "tree" => work::tree(o), "table" => work::table(o), "outside" => work::outside(o), n => panic!("no scene {n}") } }
+pub fn cam(o: &O, eye: V, look: V, lens: f64) -> Cam { let e = v(g(o, "ex", eye.0), g(o, "ey", eye.1), g(o, "ez", eye.2)); Cam { eye: e, look: v(g(o, "lx", look.0), g(o, "ly", look.1), g(o, "lz", look.2)), up: v(0., 0., 1.), lens: g(o, "lens", lens), open: 0.0, sharp: 3.0 } }
 /// One person, turned by each of `at` degrees side by side.
 fn one(o: &O) -> (Scene, Cam) {
     let mut s = studio(o); floor(&mut s); let who = Person::of(g(o, "seed", 1.0) as u64); let l = look(o); let f = figure(&who, &l); eprintln!("{} courage {:.2} fool {:.2} {:?} low {:.3}", who.name, who.courage, who.fool, who.hair, f.low); let at: Vec<f64> = o.get("at").map_or(vec![0.0, 40.0, 90.0], |x| x.split(',').map(|a| a.parse().unwrap()).collect()); let i = s.mesh(f.mesh); let n = at.len() as f64; let gap = g(o, "gap", if l.only_head { 0.46 } else { 0.72 });
