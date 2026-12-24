@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { gentle } from '../sites.ts';
+import { suits, wood, shade } from '../place.ts';
+import { PLANTS, plant, stone } from '../plants.ts';
+import { Scene } from '../kit.ts';
+import { SPECIES } from '../species.ts';
+const site = gentle(11, { T: 9, wet: 0.56, cover: 0.9, relief: 2 }), kinds = ['oak', 'birch', 'spruce'];
+test('at least twenty ground plants, all of real triangles', () => { const n = Object.keys(PLANTS); assert.ok(n.length >= 20); const sc = new Scene(); for (const p of n) { plant(sc, p, 1); const m = sc.mesh[sc.mesh.length - 1]!; assert.ok(m.nt > 8, p); for (let i = 0; i < m.nv * 3; i++) assert.ok(Number.isFinite(m.p.a[i]!), p); } stone(sc, 1); });
+test('far grass has fewer blades and the same cover', () => { const sc = new Scene(); for (const p of ['lawn', 'fescue', 'tussock']) { const a = [1, 2, 4].map(f => { let s = 0; for (let q = 0; q < 6; q++) { plant(sc, p, q, f); s += sc.mesh[sc.mesh.length - 1]!.area(() => true); } return s; }); assert.ok(Math.abs(a[1]! / a[0]! - 1) < 0.2 && Math.abs(a[2]! / a[0]! - 1) < 0.25, `${p} ${a}`); } });
+test('the wood is the same whichever window asks for it', () => { const a = wood(site, kinds, -60, -60, 60, 60), b = wood(site, kinds, -160, -110, 90, 130), key = (s: { x: number; y: number; S: { name: string } }) => `${s.S.name} ${s.x.toFixed(3)} ${s.y.toFixed(3)}`, B = new Set(b.map(key)), A = a.filter(s => Math.abs(s.x) < 50 && Math.abs(s.y) < 50); const same = A.filter(s => B.has(key(s))).length; assert.ok(A.length > 40 && same / A.length > 0.985, `${same} of ${A.length}`); });
+test('big trees keep apart, by no even step', () => { const t = wood(site, kinds, -150, -150, 150, 150).filter(s => s.age > 0.6), d = t.map(s => Math.min(...t.filter(o => o !== s).map(o => Math.hypot(o.x - s.x, o.y - s.y)))), m = d.reduce((a, b) => a + b) / d.length, sd = Math.sqrt(d.reduce((a, b) => a + (b - m) ** 2, 0) / d.length); assert.ok(Math.min(...d) > 1.5 && sd / m > 0.15, `${m} ${sd}`); });
+test('climate, water and slope choose', () => { const p = { z: 0, gx: 0, gy: 0, T: 9, wet: 0.56, soil: 1 }; assert.ok(suits(SPECIES.oak!, p) > 20 * suits(SPECIES.palm!, p)); assert.ok(suits(SPECIES.joshua!, { ...p, T: 17, wet: 0.1 }) > 20 * suits(SPECIES.spruce!, { ...p, T: 17, wet: 0.1 })); assert.ok(suits(SPECIES.oak!, { ...p, gx: 1.6 }) < 0.01); assert.equal(suits(SPECIES.oak!, { ...p, soil: 0 }), 0); });
+test('it is dark under trees and light between', () => { const t = wood(site, kinds, -40, -40, 40, 40), l = shade(t, -40, -40, 80), s = t.find(q => q.age > 0.7)!; assert.ok(l(s.x, s.y) < 0.6); });

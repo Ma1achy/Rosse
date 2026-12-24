@@ -1,0 +1,30 @@
+{
+ "v": 1,
+ "what": "Peoples that are not human; use as they are, mix, or change",
+ "records": [
+  {
+   "id": "latch",
+   "base": "builders of nests: many small rooms on one warm bank, no ways, no tools but hands"
+  },
+  {
+   "id": "toll",
+   "base": "slow workers of stone who cannot see: thick winding walls, ways that sound"
+  },
+  {
+   "id": "umbrel",
+   "base": "a city before engines under a sun that never moves: light is owned, streets climb"
+  },
+  {
+   "id": "pend",
+   "base": "traders who hang: towns on cords in a wind that never turns, no floor, no stair"
+  },
+  {
+   "id": "thrum",
+   "base": "a floating city of the far future: held up by waste heat, no ground, no front, no floor"
+  },
+  {
+   "id": "weft",
+   "base": "a city that is grown and fed in a sea current: walls like gills, tools that are alive"
+  }
+ ]
+}
