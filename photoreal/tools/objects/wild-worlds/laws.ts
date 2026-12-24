@@ -26,8 +26,8 @@ export const wave = (g: number, depth: number): number => Math.sqrt(g * depth), 
 export const bagRadius = (skin: number, lighter: number): number => 3 * skin / lighter;
 /** Load that a bag of radius R carries beyond its skin, kg. */
 export const bagLoad = (R: number, skin: number, lighter: number): number => 4 / 3 * Math.PI * R ** 3 * lighter - 4 * Math.PI * R * R * skin;
-/** Kite: lift over weight for a sheet of this mass a square metre, and the angle its line makes with the ground, degrees. cl and cd as of flat kites (PRIOR). */
-export const kite = (rho: number, v: number, areal: number, g: number, cl = 0.9, cd = 0.28): { lift: number; angle: number } => { const q = push(rho, v), up = q * cl - areal * g; return { lift: q * cl / (areal * g), angle: Math.atan2(up, q * cd) * 180 / Math.PI }; };
+/** Kite: lift over weight of a sheet of this mass a square metre, and the angle its line makes with the ground, degrees. Coefficients of a flat plate at this tilt, bent for a short wing (NASA Glenn's kite pages: 2 pi a; / (1 + Cl0 / (pi A)); 1.28 sin a + Cl^2 / (.7 pi A)). */
+export const kite = (rho: number, v: number, areal: number, g: number, tilt = 14, wing = 2): { lift: number; angle: number } => { const a = tilt * Math.PI / 180, c0 = 2 * Math.PI * a, cl = c0 / (1 + c0 / (Math.PI * wing)), cd = 1.28 * Math.sin(a) + cl * cl / (0.7 * Math.PI * wing), q = push(rho, v); return { lift: q * cl / (areal * g), angle: Math.atan2(q * cl - areal * g, q * cd) * 180 / Math.PI }; };
 /** Boiling point of water at a pressure, C (Clausius and Clapeyron with constant heat; 3 K low at 8 bar). */
 export const boil = (p: number): number => 1 / (1 / 373.12 - RGAS * Math.log(p / 101325) / 40660) - C2K;
 /** Speed of living against that at T0 for a step that costs E, J/mol (Arrhenius; 50 kJ/mol PRIOR). Methane life must work with far smaller steps. */
