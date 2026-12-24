@@ -12,7 +12,7 @@ Dinosaurs as science knows them, their ages and their last day, and six imagined
     python3 elsewhere/laws.py                  # what the imagined bodies can bear, eat and shed
     python3 elsewhere/relatives.py             # one design, eight seeds, one mix
 
-Places and the `middle` they are built with: hell-creek [20,45], hell-creek-south [10,15] with open=0, jurassic-plain [40,30], jehol-lake, nesting-ground, old-rock [13,5], w34-river [44,58], w30-stones [10,16], ossar-town [-10,40].
+`./places.sh` builds every place (about a minute each) before the finals.
 
 Tests: `cargo test --release`; `node --test clock.test.ts nods/nods.test.ts`; `node --test --import ./ages.ts elsewhere/houses.test.ts`; `python3 impact.py test`; `python3 elsewhere/laws.py test`; `python3 sounds.py test`.
 

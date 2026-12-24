@@ -38,7 +38,7 @@ Tests run after the merges (all crates touched, plus `other-peoples` and `living
 5. **Place** (`ages.ts`, `elsewhere/worlds.ts`): records for `living-places`: ground, plants, river, light.
 6. Drawn by the tracer of `living-ground`, developed by `cinematic-light`. Light and sky are theirs.
 
-`./finals.sh` and `./nears.sh` draw every finished view again from text. Same seed and time, same picture.
+`./places.sh`, then `./finals.sh` and `./nears.sh` draw every finished view again from text. Same seed and time, same picture.
 
 ## 4. Bodies against measurements (MEASURED)
 
@@ -250,6 +250,7 @@ Fresh judges saw only the pictures, never the names or this text. Pictures: `rou
 | 11 | settlement and hall | group without one shared deed; front legs of the skeleton read as a mistake | the six limbs are said in the caption and the text; figures nearer |
 | 12 | six imagined in place | tails like cones, mid-neck too thin, crest like tubes, all side views | tails flow from the hips, deeper bridge, tapering pipes, poses turned |
 | 13 | portraits at 3 m; walk, run, herd | folds like contour lines, mouths hard to see, plates like cloth; swing too short and low, no flight in the run | folds branch and run out, deeper mouth line, calmer plates; ground share and lift now from the record |
+| 14 | nine finished pictures | far trees as specks and squares; smooth bones and secondary bodies; bones lying on sand; sitting hard to read | far trees kept as real crowns to 420 m (`near`, `trees` of the place), bones sunk deeper, its words put right |
 
 Not mended: see the next section.
 
@@ -263,7 +264,7 @@ Not mended: see the next section.
 - Teeth, tongue and the inside of a mouth are not drawn.
 - Two imagined kinds still lean on known ones: twintail on a two-legged hunter, tallwalker on a crane. The laws behind their numbers are good to a factor of two.
 - Plants of the three ages are living kin with changed sizes; ferns of w34 are ours, only the trees are made for that world.
-- The far trees dissolve into dots: that is the shared cell drawing of `living-ground`, not mended here.
+- Trees beyond 420 m still go over to the shared cells of `living-ground` and look speckled; nearer ones are now kept as crowns, at 5 to 7 times as many trees drawn.
 - No detail levels exist yet beyond the size of a pixel; section 10 gives counts, not timings.
 - The skeletons are simple: one form of vertebra, smooth skulls.
 - The hall and yard show only a few of the habits of the Ossar; sleeping bowls and burials stand in the settlement but have no picture of their own.
