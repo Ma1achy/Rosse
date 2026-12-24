@@ -1,0 +1,18 @@
+// Pictures of the working page and a sheet of unpicked pages. Needs `npx vite --port 5199` running: node tools/guide/shots.mjs OUT_DIR [pages.txt]
+import { mkdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright'), out = process.argv[2]; mkdirSync(out, { recursive: true });
+const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}), p = await b.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }), wrong = []; p.on('pageerror', e => wrong.push(String(e)));
+const key = k => p.keyboard.press(k), rest = ms => p.waitForTimeout(ms), go = i => p.evaluate(`guideTest.go(${i})`), shot = n => p.screenshot({ path: `${out}/${n}.png` }), all = async (skip = 0) => { const n = await p.evaluate('guideTest.count()'); for (let i = 0; i < n - skip; i++) { await go(i); await rest(40); await key('Space'); } return n; };
+await p.goto('http://localhost:5199/tools/guide/'); await p.waitForFunction('window.guideTest'); await rest(300);
+await all(3); await key('KeyB'); await all(3); for (let i = 0; i < 5; i++) await key('KeyB'); await go(3); await p.evaluate('guideTest.view.zoom=4.5'); await rest(80); await key('Space'); await rest(150); await shot('1-camera-system');
+await key('KeyG'); await rest(200); await shot('2-book-system'); await p.locator('[data-guide="u"]').click(); await p.locator('[data-page="u/sunlike-star"]').click(); await rest(150); await shot('3-book-real-kind'); await key('KeyG');
+const n = await p.evaluate('guideTest.count()'); for (let i = 0; i < n; i++) { await go(i); await rest(40); await key('Enter'); await rest(200); const k = await p.locator('#keys').innerHTML(); if (k.includes('aria-label="Life"')) break; if (k.includes('aria-label="Back"')) await key('Backspace'); }
+await all(); await go(1); await rest(100); await shot('4-camera-places'); await key('Enter'); await rest(200); await p.evaluate('guideTest.view.zoom=2.6'); await all(5); await key('KeyL'); await all(5); await key('KeyL'); await go(6); await rest(120); await shot('5-camera-life');
+await key('KeyG'); await rest(150); await p.locator('[data-do=drawing]').click(); await p.locator('[data-do=empty]').click(); await rest(300); await p.locator('#list button').nth(8).click(); await rest(200); await shot('6-book-life'); await p.locator('#list button').last().click(); await rest(200); await shot('7-book-empty-page');
+await p.setViewportSize({ width: 390, height: 780 }); await p.locator('#list button').nth(5).click(); await rest(300); await shot('8-phone');
+if (process.argv[3]) {
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]), pages = readFileSync(process.argv[3], 'utf8').split(/\n(?=\d+\. )/).slice(0, 48).map(t => t.split('\n').filter(l => !l.startsWith('   = ')));
+  const q = await b.newPage({ viewport: { width: 1800, height: 900 }, deviceScaleFactor: 2 }); await q.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:32px;font:15px/1.42 Georgia,serif;color:#1b1b1b;columns:4;column-gap:30px}section{break-inside:avoid;margin:0 0 20px;border-top:2px solid #1b1b1b;padding-top:6px}h2{font-size:16px;margin:0}p{margin:3px 0 0}i{font:11px ui-monospace,monospace;color:#a85f00}</style>${pages.map(l => `<section><h2>${esc(l[0].replace(/^\d+\. /, ''))}</h2>${l.slice(1).map(x => { const m = /\[(\w+)\] (.*)/.exec(x); return m ? `<p>${m[1] === 'plain' ? '' : `<i>${m[1]}</i> `}${esc(m[2])}</p>` : ''; }).join('')}</section>`).join('')}`); await q.screenshot({ path: `${out}/9-pages-unpicked.png`, fullPage: true });
+}
+console.log(wrong.length ? wrong : 'no errors on the page'); await b.close();

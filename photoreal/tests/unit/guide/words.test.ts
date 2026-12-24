@@ -35,8 +35,8 @@ describe('the universe', () => {
   it('has a source for every sentence, and never invents', () => { const g = universeGuide(); expect(g.pages.length).toBe(KINDS.length); for (const p of g.pages) { expect(p.truth).toBe('known'); expect(p.facts).toEqual([]); for (const l of p.lines!) expect(l.source).toMatch(/^https:\/\//); } });
 });
 describe('a guide written by hand', () => {
-  it('is the same kind of thing as a generated one', () => { const g = designed(dark as Designed), w = writer(g), k = w.page('design/dark-basin/l/knocker'); expect(k[0]!.text).toBe('Its plates are stone, grown one over the other.'); expect(k.map(q => q.needs)).toContain('sound'); expect(g.pages[0]!.hides).toBe(true); });
-  it('is told what is wrong with it', () => { const bad = structuredClone(dark) as Designed; bad.pages[0]!.facts!.push({ key: 'wears-a-hat' }); bad.pages[0]!.hints = ['Look behind the third boulder.']; expect(() => designed(bad)).toThrow(/wears-a-hat[\s\S]*hides has a hint/); });
+  it('is the same kind of thing as a generated one', () => { const g = designed(dark as unknown as Designed), w = writer(g), k = w.page('design/dark-basin/l/knocker'); expect(k[0]!.text).toBe('Its plates are stone, grown one over the other.'); expect(k.map(q => q.needs)).toContain('sound'); expect(g.pages[0]!.hides).toBe(true); });
+  it('is told what is wrong with it', () => { const bad = structuredClone(dark) as unknown as Designed; bad.pages[0]!.facts!.push({ key: 'wears-a-hat' }); bad.pages[0]!.hints = ['Look behind the third boulder.']; expect(() => designed(bad)).toThrow(/wears-a-hat[\s\S]*hides has a hint/); });
 });
 describe('numbers', () => {
   it('are said as a person says them', () => { expect([N.len(1234), N.len(2.34), N.len(0.31), N.mass(0.083), N.mass(2100), N.time(41), N.years(1.4e9), N.degrees(-40.2), N.degrees(1), N.num(8.03), N.num(1490), N.num(0.5)]).toEqual(['1200 metres', '2.3 metres', '31 centimetres', '83 grams', '2.1 tonnes', '41 hours', '1.4 billion years', '40 degrees below zero', 'one degree', 'eight', '1500', '0.5']); });

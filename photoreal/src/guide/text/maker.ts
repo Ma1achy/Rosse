@@ -90,7 +90,7 @@ export function writer(g: Guide, voice: VoiceId = 'naturalist'): Writer {
       const verbs = shapes(c.say.v, f), whole = shapes(c.say.s, f);
       if (c.why) { put(pick(c.why, k)!); return; }
       const next = list.find(q => !used.has(q) && !q.why), v2 = next && shapes(next.say.v, next.fact), w2 = next && shapes(next.say.w, next.fact), simple = (t: string) => !/,| and |:| with /.test(t), third = next && list.find(q => q !== next && !used.has(q) && !q.why), v3 = third && shapes(third.say.v, third.fact), free = (...q: (Clause | undefined)[]) => q.every(o => o && !ALONE.test(o.fact.key));
-      const can: Join[] = ['apart']; if (free(c, next) && verbs.some(q => simple(q.text)) && v2?.some(q => simple(q.text))) { can.push('and'); if (free(third) && v3!.some(q => simple(q.text))) can.push('three'); } if (w2?.length && f.key !== 'no-legs' && free(c) && verbs.some(q => simple(q.text))) can.push('with last');
+      const can: Join[] = ['apart']; if (free(c, next) && verbs.some(q => simple(q.text)) && v2?.some(q => simple(q.text))) { can.push('and'); if (free(third) && v3!.some(q => simple(q.text))) can.push('three'); } if (w2?.length && /^(long|legs|grows-tall)$/.test(f.key) && free(c) && verbs.some(q => simple(q.text))) can.push('with last');
       const join = choose(can, j => [`join ${j}`], n, lane + k + 30, j => V.joins[j])!; mem.use(`join ${join}`);
       if (join !== 'apart') {
         used.add(next!);
