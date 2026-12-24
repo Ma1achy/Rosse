@@ -32,9 +32,12 @@ impl Bvh {
         loop { let mut b = (0.0, usize::MAX); for (i, q) in k.iter().enumerate() { let x = &t[*q as usize]; if x.n == 0 && area(x.lo, x.hi) >= b.0 { b = (area(x.lo, x.hi), i) } } if b.1 == usize::MAX || k.len() == 8 { break } let x = &t[k[b.1] as usize]; k[b.1] = x.a; k.push(x.b) }
         for (i, q) in k.iter().enumerate() { let x = &t[*q as usize]; let c = if x.n > 0 { 0x8000_0000 | (x.n << 27) | x.a } else { self.wide(t, *q) }; let n = &mut self.n[me as usize]; n.c[i] = c; for a in 0..3 { n.lo[a][i] = x.lo.get(a); n.hi[a][i] = x.hi.get(a) } } me
     }
+    /// The boxes some levels below the root, with the way in to each: tighter than one box round all.
+    pub fn open(&self, levels: usize) -> Vec<(V, V, u32)> { let mut o = vec![]; if self.n.is_empty() { return o } let mut todo = vec![(0u32, levels)]; while let Some((k, l)) = todo.pop() { let n = &self.n[k as usize]; for i in 0..8 { if n.c[i] == NONE { continue } if l > 1 && n.c[i] & 0x8000_0000 == 0 { todo.push((n.c[i], l - 1)) } else { let b = |a: &[[f32; 8]; 3]| V(a[0][i], a[1][i], a[2][i]); o.push((b(&n.lo), b(&n.hi), n.c[i])) } } } o }
     /// Visits leaves along the ray from near to far. `f(first, count, far)` gives back the new far end; below 0 stops all.
-    #[inline] pub fn walk(&self, o: V, d: V, t0: f32, t1: f32, mut f: impl FnMut(u32, u32, f32) -> f32) {
-        if self.n.is_empty() { return } let mut far = t1; let iv = |x: f32| 1.0 / if x.abs() < 1e-20 { 1e-20 } else { x }; let r = [iv(d.0), iv(d.1), iv(d.2)]; let neg = [r[0] < 0.0, r[1] < 0.0, r[2] < 0.0]; let mut st = [(0u32, 0f32); 128]; let mut sp = 1; st[0] = (0, t0);
+    #[inline] pub fn walk(&self, o: V, d: V, t0: f32, t1: f32, f: impl FnMut(u32, u32, f32) -> f32) { self.walk_from(0, o, d, t0, t1, f) }
+    #[inline] pub fn walk_from(&self, root: u32, o: V, d: V, t0: f32, t1: f32, mut f: impl FnMut(u32, u32, f32) -> f32) {
+        if self.n.is_empty() { return } let mut far = t1; let iv = |x: f32| 1.0 / if x.abs() < 1e-20 { 1e-20 } else { x }; let r = [iv(d.0), iv(d.1), iv(d.2)]; let neg = [r[0] < 0.0, r[1] < 0.0, r[2] < 0.0]; let mut st = [(0u32, 0f32); 128]; let mut sp = 1; st[0] = (root, t0);
         while sp > 0 { sp -= 1; let (c, tn) = st[sp]; if tn > far { continue }
             if c & 0x8000_0000 != 0 { far = f(c & 0x07FF_FFFF, (c >> 27) & 15, far); if far < 0.0 { return } continue }
             let n = &self.n[c as usize]; let mut near = [0f32; 8];

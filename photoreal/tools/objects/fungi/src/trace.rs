@@ -38,7 +38,7 @@ impl Shot<'_> {
     fn rough_normal(&self, s: &Surf, m: &Mat) -> V { if m.bump.0 <= 0.0 { return s.n } let q = s.loc * (1.0 / m.bump.1); let e = V(noise(q) + 0.5 * noise(q * 2.3), noise(q + V(31.7, 5.1, 9.3)) + 0.5 * noise(q * 2.3 + V(7.7, 3.1, 1.3)), noise(q + V(11.3, 47.2, 3.9)) + 0.5 * noise(q * 2.3 + V(1.7, 13.1, 5.3))); let n = (s.n + (e - s.n * e.dot(s.n)) * m.bump.0).unit(); if n.dot(s.ng) < 0.08 { (n + s.ng * (0.08 - n.dot(s.ng))).unit() } else { n } }
     fn path(&self, mut o: V, mut d: V, r: &mut Rng, f: &mut First, k0: usize) -> V {
         let mut out = V::default(); let mut w = V::all(1.0); let mut mirror = true; let mut wet = 0; let e = self.pick(&self.sky.e); let mut k = k0; let mut t0 = 1e-3; let mut seen = k0 > 0;
-        while k < 9 {
+        while k < 7 {
             let Some(h) = self.sc.ray(o, d, t0, 1e9) else { let mut c = self.sky_at(d); if mirror { let a = d.dot(self.sky.sun); if a > self.sky.wide.cos() { c += e * (1.0 / (PI * self.sky.wide * self.sky.wide)).min(if k == 0 && wet == 0 { 2e4 } else { 900.0 }) } } if !seen { *f = First { alb: V::all(1.0), nrm: V::default(), dep: 1e6 } } return self.keep(out, w * c, k, wet) };
             let mut s = self.sc.surf(&h, o, d); let m = &self.sc.mats[s.mat]; t0 = 2e-4 * (1.0 + s.p.len() * 1e-3); let front = s.ng.dot(d) < 0.0;
             if m.kind == Kind::Water { // a drop
@@ -65,7 +65,7 @@ impl Shot<'_> {
                 _ => { if self.no_inside { if lit > 0.0 { out = self.keep(out, w * base * e * (nl / PI * lit), k, wet) } w = w * base; d = cosine(n, r); if d.dot(s.ng) <= 0.0 { return out } o = q } else {
                     w = w * skin; let Some((x, g)) = self.wander(&h, &s, m, r) else { return out }; let mx = &self.sc.mats[x.mat]; let xn = self.rough_normal(&x, mx); w = w * g * self.skin(mx, &x.a); let sd = self.sun(r); let nl = xn.dot(sd); let p = x.p + x.ng * t0; if nl > 0.0 && x.ng.dot(sd) > 0.0 && !self.no_sun { let l = self.sc.free(p, sd, t0, 1e9); if l > 0.0 { out = self.keep(out, w * e * (nl / PI * l), k, wet) } } d = cosine(xn, r); if d.dot(x.ng) <= 0.0 { return out } o = p } }
                 }
-            mirror = false; k += 1; if k > 2 { let q = w.max().min(0.95); if r.u() >= q { return out } w = w * (1.0 / q) }
+            mirror = false; k += 1; if k > 0 { let q = (w.max() * 1.6).min(0.96); if r.u() >= q { return out } w = w * (1.0 / q) }
         } out
     }
     fn lit(&self, s: &Surf, _r: &mut Rng) -> bool { s.n.dot(self.sky.sun) > 0.0 && self.sc.free(s.p + s.ng * 1e-2, self.sky.sun, 1e-3, 1e9) > 0.0 }

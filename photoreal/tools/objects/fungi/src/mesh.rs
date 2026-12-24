@@ -52,9 +52,11 @@ pub struct Vert { pub p: V, pub n: V, pub a: [f32; 4] }
 pub struct Mesh { pub v: Vec<Vert>, pub t: Vec<[u32; 3]>, pub m: Vec<u16>, pub b: Bvh, tri: Vec<Tri> }
 impl Mesh {
     /// Adds a grid of nu x nv corners from f(i, j). `wu`, `wv`: the sides meet again. Returns the first corner.
-    pub fn grid(&mut self, nu: usize, nv: usize, wu: bool, wv: bool, mat: u16, mut f: impl FnMut(usize, usize) -> (V, [f32; 4])) -> usize {
-        let o = self.v.len(); let t0 = self.t.len();
-        for i in 0..nu { for j in 0..nv { let (p, a) = f(i, j); self.v.push(Vert { p, n: V::default(), a }) } }
+    pub fn grid(&mut self, nu: usize, nv: usize, wu: bool, wv: bool, mat: u16, mut f: impl FnMut(usize, usize) -> (V, [f32; 4])) -> usize { let o = self.v.len(); for i in 0..nu { for j in 0..nv { let (p, a) = f(i, j); self.v.push(Vert { p, n: V::default(), a }) } } self.sew(o, nu, nv, wu, wv, mat) }
+    /// The same, corners worked out on four threads.
+    pub fn wide(&mut self, nu: usize, nv: usize, wu: bool, wv: bool, mat: u16, f: impl Fn(usize, usize) -> (V, [f32; 4]) + Sync) -> usize { if nu * nv < 60_000 { return self.grid(nu, nv, wu, wv, mat, f) } let o = self.v.len(); for r in par((0..nu).collect(), |i| (0..nv).map(|j| { let (p, a) = f(i, j); Vert { p, n: V::default(), a } }).collect::<Vec<_>>()) { self.v.extend(r) } self.sew(o, nu, nv, wu, wv, mat) }
+    fn sew(&mut self, o: usize, nu: usize, nv: usize, wu: bool, wv: bool, mat: u16) -> usize {
+        let t0 = self.t.len();
         for i in 0..if wu { nu } else { nu - 1 } { for j in 0..if wv { nv } else { nv - 1 } {
             let q = |a: usize, b: usize| (o + (a % nu) * nv + b % nv) as u32; let (a, b, c, d) = (q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1));
             let l = |x: u32, y: u32| (self.v[x as usize].p - self.v[y as usize].p).len(); let (x, y) = if l(a, c) <= l(b, d) { ([a, b, c], [a, c, d]) } else { ([a, b, d], [b, c, d]) };
@@ -76,6 +78,8 @@ impl Mesh {
     #[inline] pub fn ng(&self, t: u32) -> V { let q = &self.tri[t as usize]; q.e.cross(q.f) }
     /// Nearest triangle along the ray, or any for ANY.
     #[inline] pub fn ray<const ANY: bool>(&self, o: V, d: V, t0: f32, t1: f32) -> Option<(f32, u32, f32, f32)> { self.ray_but::<ANY>(o, d, t0, t1, u32::MAX) }
+    /// From one branch of the tree only.
+    #[inline] pub fn ray_in<const ANY: bool>(&self, root: u32, o: V, d: V, t0: f32, t1: f32) -> Option<(f32, u32, f32, f32)> { let mut best = None; let mut far = t1; self.b.walk_from(root, o, d, t0, t1, |s, n, _| { for i in s..s + n { if let Some((t, u, w)) = self.tri[i as usize].hit(o, d, t0, far) { far = t; best = Some((t, i, u, w)); if ANY { return -1.0 } } } far }); best }
     /// The same, blind to one triangle: that which the ray leaves.
     #[inline] pub fn ray_but<const ANY: bool>(&self, o: V, d: V, t0: f32, t1: f32, but: u32) -> Option<(f32, u32, f32, f32)> {
         let mut best = None; let mut far = t1;
@@ -87,7 +91,7 @@ pub struct Tri { a: V, e: V, f: V }
 impl Tri { #[inline] fn hit(&self, o: V, d: V, t0: f32, t1: f32) -> Option<(f32, f32, f32)> { let p = d.cross(self.f); let det = self.e.dot(p); if det.abs() < 1e-24 { return None } let k = 1.0 / det; let s = o - self.a; let u = s.dot(p) * k; if !(0.0..=1.0).contains(&u) { return None } let q = s.cross(self.e); let w = d.dot(q) * k; if w < 0.0 || u + w > 1.0 { return None } let t = self.f.dot(q) * k; if t > t0 && t < t1 { Some((t, u, w)) } else { None } } }
 pub struct Inst { pub mesh: u32, pub m: M, pub inv: M, /** multiplies the units of pigment, so that no two leaves are alike */ pub tint: f32 }
 #[derive(Default)]
-pub struct Scene { pub mats: Vec<Mat>, pub mesh: Vec<Mesh>, pub inst: Vec<Inst>, b: Bvh }
+pub struct Scene { pub mats: Vec<Mat>, pub mesh: Vec<Mesh>, pub inst: Vec<Inst>, /** ways into bodies: body, branch */ way: Vec<(u32, u32)>, b: Bvh }
 #[derive(Clone, Copy)]
 pub struct Hit { pub t: f32, pub inst: u32, pub tri: u32, pub u: f32, pub w: f32 }
 pub struct Surf { pub p: V, pub n: V, pub ng: V, pub a: [f32; 4], pub mat: usize, pub loc: V }
@@ -99,19 +103,19 @@ impl Scene {
     pub fn close(&mut self) {
         let next = std::sync::atomic::AtomicUsize::new(0); let n = self.mesh.len(); struct P(*mut Mesh); unsafe impl Sync for P {} let p = P(self.mesh.as_mut_ptr()); let p = &p;
         std::thread::scope(|s| { for _ in 0..4 { s.spawn(|| loop { let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed); if i >= n { break } let m = unsafe { &mut *p.0.add(i) }; m.normals(); m.close() }); } });
-        let hull: Vec<(V, V)> = self.mesh.iter().map(|m| m.bounds()).collect();
-        let bx: Vec<(V, V)> = self.inst.iter().map(|i| { let (a, b) = hull[i.mesh as usize]; let mut r = (V::all(1e30), V::all(-1e30)); for k in 0..8 { let q = i.m.p(V(if k & 1 == 0 { a.0 } else { b.0 }, if k & 2 == 0 { a.1 } else { b.1 }, if k & 4 == 0 { a.2 } else { b.2 })); r = (r.0.lo(q), r.1.hi(q)) } r }).collect();
-        let (b, ord) = Bvh::build(&bx, 1); self.b = b; let mut old: Vec<Option<Inst>> = std::mem::take(&mut self.inst).into_iter().map(Some).collect(); self.inst = ord.iter().map(|i| old[*i as usize].take().unwrap()).collect();
+        let hull: Vec<Vec<(V, V, u32)>> = self.mesh.iter().map(|m| { let (a, b) = m.bounds(); m.b.open(if (b - a).len() > 200.0 { 2 } else { 1 }) }).collect(); let mut bx = vec![]; let mut way = vec![];
+        for (k, i) in self.inst.iter().enumerate() { let ab = |v: V| V(v.0.abs(), v.1.abs(), v.2.abs()); let (ax, ay, az) = (ab(i.m.x), ab(i.m.y), ab(i.m.z)); for (a, b, c) in &hull[i.mesh as usize] { let (m, h) = (i.m.p((*a + *b) * 0.5), (*b - *a) * 0.5); let e = ax * h.0 + ay * h.1 + az * h.2; bx.push((m - e, m + e)); way.push((k as u32, *c)) } }
+        let (b, ord) = Bvh::build(&bx, 1); self.b = b; self.way = ord.iter().map(|i| way[*i as usize]).collect();
     }
     pub fn tris(&self) -> (usize, u64) { (self.mesh.iter().map(|m| m.t.len()).sum(), self.inst.iter().map(|i| self.mesh[i.mesh as usize].t.len() as u64).sum()) }
     #[inline] pub fn ray(&self, o: V, d: V, t0: f32, t1: f32) -> Option<Hit> {
         let mut best = None; let mut far = t1;
-        self.b.walk(o, d, t0, t1, |s, n, _| { for i in s..s + n { let k = &self.inst[i as usize]; if let Some((t, tri, u, w)) = self.mesh[k.mesh as usize].ray::<false>(k.inv.p(o), k.inv.d(d), t0, far) { far = t; best = Some(Hit { t, inst: i, tri, u, w }) } } far }); best
+        self.b.walk(o, d, t0, t1, |s, n, _| { for q in s..s + n { let (i, c) = self.way[q as usize]; let k = &self.inst[i as usize]; if let Some((t, tri, u, w)) = self.mesh[k.mesh as usize].ray_in::<false>(c, k.inv.p(o), k.inv.d(d), t0, far) { far = t; best = Some(Hit { t, inst: i, tri, u, w }) } } far }); best
     }
     /// Share of light left on a straight way: water lets most through, all else stops it.
     pub fn free(&self, o: V, d: V, t0: f32, t1: f32) -> f32 {
         let mut o = o; let mut left = 1.0; for _ in 0..6 { let mut hit: Option<(f32, u32, u32)> = None;
-            self.b.walk(o, d, t0, t1, |s, n, _| { for i in s..s + n { let k = &self.inst[i as usize]; if let Some((t, tri, _, _)) = self.mesh[k.mesh as usize].ray::<true>(k.inv.p(o), k.inv.d(d), t0, t1) { hit = Some((t, i, tri)); return -1.0 } } t1 });
+            self.b.walk(o, d, t0, t1, |s, n, _| { for q in s..s + n { let (i, c) = self.way[q as usize]; let k = &self.inst[i as usize]; if let Some((t, tri, _, _)) = self.mesh[k.mesh as usize].ray_in::<true>(c, k.inv.p(o), k.inv.d(d), t0, t1) { hit = Some((t, i, tri)); return -1.0 } } t1 });
             match hit { None => return left, Some((t, i, tri)) => { let me = &self.mesh[self.inst[i as usize].mesh as usize]; if self.mats[me.m[tri as usize] as usize].kind != Kind::Water { return 0.0 } left *= 0.93; o = o + d * (t + t0) } } } 0.0
     }
     pub fn surf(&self, h: &Hit, o: V, d: V) -> Surf { let k = &self.inst[h.inst as usize]; let me = &self.mesh[k.mesh as usize]; self.surf_at(k, me, h.tri, h.u, h.w, o + d * h.t) }
