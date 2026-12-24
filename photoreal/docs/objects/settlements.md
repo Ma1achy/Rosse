@@ -125,6 +125,8 @@ At 3024x1890, one ray a pixel, COUNTED by the reference tracer (`tally 2`): a pi
 - *Steps on far slopes* break into dashes where the ground mesh is coarser than a bed. Their mean tone holds, their lines do not.
 - *Railway:* its level leans to cuttings by one fixed share, not by cost; the longest bridge is still 1.3 km and the longest tunnel 2.8 km for a line of 15 km.
 - *Mills, castles, quarries, managed coppice and commons* are in the plot uses or the text of the brief but are not placed. Orchards are. Irrigated circles and level paddies of flat wet land are not made; only steps are.
+- *The clip from orbit* is one scene with no change of level seen, brightness never steps by more than 2.6 of 255 between frames, but the region's edge shows as a straight seam from about 60 to 5 km, and the strips outside it run in rings.
+- *The clip of a thousand years* melts between scenes twelve years apart; fields flicker as crops turn.
 - *Snow, seasons and night* are not shown; every picture is high summer by day.
 - *Bands:* colours are visible light only. Substances and temperatures are not written, against the shared rule on wavelengths.
 - *Tide* is a number in heights of quays; pictures all stand at mid tide and boats do not ground.
