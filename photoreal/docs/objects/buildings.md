@@ -12,7 +12,7 @@ Labels: READ (full text), SEARCH (only search summaries seen), PRIOR (memory), D
 |---|---|
 | `plot.ts` | The interface with settlements: `Plot` in, `Standing` out; and `Body`, whom the house is for |
 | `needs.ts` | `answer(plot)`: pitch, cover, walls, floors, openings, each with its reason in words; `habits(seed)`; `dwelling(plot)`: the wings |
-| `matter.ts` | 45 building stuffs: weight, strength, years, piece sizes and joints, reflectance |
+| `matter.ts` | 56 building stuffs: weight, strength, years, piece sizes and joints, reflectance |
 | `solid.ts` | `Face` (a sheet with an outline and holes: wall, tower, roof slope), `Hands.lay`, `sheet`, `ring`, `beam`, `block`, `turned` |
 | `roof.ts`, `open.ts`, `house.ts` | roofs and covers; windows, doors, tracery; a wing with its walls, floors, hearths, buttresses |
 | `great.ts` | drums, battlements, colonnade, heap, framed tower, lantern, mill sails, bridge |
@@ -32,7 +32,7 @@ Labels: READ (full text), SEARCH (only search summaries seen), PRIOR (memory), D
 
 `stand.ts` follows each load to the ground: rafters, ties, joists, posts (crushing, buckling, wind on braces), stilts, masonry walls (crushing, slenderness, push line inside the thickness, footing), lintels, arches, drums in a gale, stone beams, heaps, framed towers (columns, core sway under H/400). 1 is the edge; every margin used is a hand formula, not a frame analysis.
 
-Tests build all 19 kinds for 8 seeds, 203 houses from chance plots in 7 climates, and the two houses for other bodies for 8 seeds: every one passes. The check changed designs, which was its purpose: crossing piers of the abbey became thicker and of cut stone, brick rows of three floors got thicker walls, the warehouse a wider footing, lean-tos in gales a thicker brick.
+Tests build all 20 kinds for 8 seeds, 203 houses from chance plots in 7 climates, and the two houses for other bodies for 8 seeds: every one passes. The check changed designs, which was its purpose: crossing piers of the abbey became thicker and of cut stone, brick rows of three floors got thicker walls, the warehouse a wider footing, lean-tos in gales a thicker brick.
 
 ## 3. Ruin
 
