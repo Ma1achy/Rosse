@@ -65,11 +65,11 @@ describe('gas carried off its disc', () => {
   });
   it('hangs its bricks on the one octree and leaves the rest of it empty', () => {
     const f = carry(disc(shift))!, tree = new VtTree(), halo = { c: [0, 0, 0] as Vec3, r: .1, z: .1 };
-    tree.addSystem({ rotation: VT_IDENTITY.rotation, scale: 1, translation: [0, 0, 0], aabbLo: [-6, -6, -6], aabbHi: [6, 6, 6], rootLevel: -1, maxLevel: 10, kpcPerUnit: 5, tableRow: 0, eyeRow: 0, key: carriedKey(f) });
+    tree.addSystem({ rotation: VT_IDENTITY.rotation, scale: 1, translation: [0, 0, 0], aabbLo: [-6, -6, -6], aabbHi: [6, 6, 6], rootLevel: -1, maxLevel: 10, kpcPerUnit: 5, tableRow: 0, eyeRow: 0, key: carriedKey(0, f) });
     hangBricks(tree, 0, f, 5, halo);
     const found = new Set<number>(), content = carriedContent(f, halo);
     for (let n = 0; n < tree.count; n++) {
-      const slot = tree.word(n, VtNodeWord.spare);
+      const slot = tree.word(n, VtNodeWord.carried);
       if (slot) { found.add(slot); expect(tree.level(n)).toBe(f.level); expect(tree.cell(n)).toEqual([...f.cells.subarray(3 * (slot - 6), 3 * (slot - 5))]); }
       const { lo, edge } = tree.box(n), empty = !!(tree.word(n, VtNodeWord.dust) & VT_EMPTY);
       expect(content.holds(lo, edge)).toBe(!empty);

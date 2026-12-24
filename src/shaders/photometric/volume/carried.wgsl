@@ -64,7 +64,7 @@ fn vt_gas_direct_with_heights(sys: u32, pl: vec3f, fpl: f32) -> VtGasAndHeights 
   // Loose gas is given as a density: as much warm gas in the layer's own law as makes it here.
   var loose = 0.0;
   if (c.gas > 0.0) {
-    let amp = vt_tables[vt_sys_row + VT_SYS_COMP + 5u].y;
+    let amp = vt_tables[vt_sys_row + VT_SYS_COMP + VT_PART_GEOM].y;
     let sheet = g.gd.a.x + g.gd.a.y + g.gd.a.z + g.gd.a.w;
     loose = amp * c.gas * 2.0 * g.hs.h.z;
     loose = loose / max(loose + sheet, 1e-30);
@@ -128,7 +128,7 @@ fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
   if (c.stars > 0.0) { j += (spectrum(3u) + spectrum(4u) + spectrum(6u)) * c.stars; }
   if (c.still <= 0.0) { return j; }
   let s = cg_disc_stars(c.at, fp);
-  return j + (s.old + s.young * select(cg_births(c.thin), 1.0, vt_systems[stellar_sys].key.x != 0u)) * (c.still * c.thin);
+  return j + (s.old + s.young * select(cg_births(c.thin), 1.0, (vt_systems[stellar_sys].key.x & 256u) != 0u)) * (c.still * c.thin);
 }
 fn dv_level_w(p: vec3f) -> f32 {
   var w = dv_level_disc(p);
