@@ -85,7 +85,13 @@ Also used, all SEARCH: Parish and Müller 2001 (global aims, local limits); Webe
 
 | Counted, bay region | 1300 | 1700 | 1900 | 2020 |
 |---|---|---|---|---|
-@@COUNTS@@
+| plots built on | 2 982 | 3 341 | 49 345 | 83 453 |
+| bodies housed | 14 400 | 16 400 | 265 500 | 1 180 900 |
+| ways between places, km | 144 | 144 | 195 | 208 |
+| town streets, km (a bound shared by two built fields is counted twice) | 23 | 24 | 605 | 2 143 |
+| fields or closes | 5 933 | 6 410 | 7 887 | 6 234 |
+| tallest, storeys | 3 | 3 | 4 | 94 |
+| plots over 20 storeys | 0 | 0 | 0 | 3 372 |
 
 @@COST@@
 
@@ -95,7 +101,19 @@ Also used, all SEARCH: Parish and Müller 2001 (global aims, local limits); Webe
 
 **Does not, or not yet:**
 
-@@FAULTS@@
+- *City:* towers are our own plain blocks; the tower kinds of `../buildings` are not used. No traffic, few street trees, no lit windows. 3 372 plots over 20 storeys is more than most cities of a million have: the height law needs the published elasticities.
+- *City street at eye height:* tried and not good enough to show; frontages are too long and the street is bare.
+- *Steps on far slopes* break into dashes where the ground mesh is coarser than a bed. Their mean tone holds, their lines do not.
+- *Railway:* its level leans to cuttings by one fixed share, not by cost; the longest bridge is still 1.3 km and the longest tunnel 2.8 km for a line of 15 km.
+- *Mills, castles, quarries, managed coppice and commons* are in the plot uses or the text of the brief but are not placed. Orchards are. Irrigated circles and level paddies of flat wet land are not made; only steps are.
+- *Snow, seasons and night* are not shown; every picture is high summer by day.
+- *Bands:* colours are visible light only. Substances and temperatures are not written, against the shared rule on wavelengths.
+- *Tide* is a number in heights of quays; pictures all stand at mid tide and boats do not ground.
+- *Fields:* closes of 1900 are too small (section 4). Dry gardens are watered in effect, but no channels are drawn.
+- *Hedges* follow bounds with no gates. *The town wall* has gaps, not gatehouses.
+- *Beside a lane* a faint stepped edge shows at arm's length where the way's bank ends (lower right of `lane.png`).
+- *The place shows nobody:* no animals, carts, trains, smoke or washing.
+- The comparison with five photographs side by side was **not done**: no photograph could be opened from here. Pictures were judged by eye alone, by the one who made them.
 
 ## 8. What the engine must build
 
