@@ -24,7 +24,7 @@ describe('defaults', () => {
   it('one-handed sets keep to their side and reach the main things', () => {
     const left = new Set('Backquote Digit1 Digit2 Digit3 Digit4 Digit5 KeyQ KeyW KeyE KeyR KeyT KeyA KeyS KeyD KeyF KeyG KeyZ KeyX KeyC KeyV KeyB Shift Space Escape Mod'.split(' '));
     const right = new Set('Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight KeyH KeyJ KeyK KeyL Semicolon Quote Backslash KeyB KeyN KeyM Comma Period Slash Shift Space Enter ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Delete Backspace Escape Mod'.split(' '));
-    const main = ['move:left', 'move:right', 'move:up', 'move:down', 'turn:left', 'turn:right', 'turn:up', 'turn:down', 'rise:-', 'rise:+', 'roll:-', 'roll:+', 'pan:left', 'pan:up', 'dolly:-', 'dolly:+', 'speed:-', 'speed:+', 'zoom:-', 'zoom:+', 'jump', 'run', 'crouch', 'land', 'circle', 'shutter', 'pullback', 'journey', 'settings', 'all'];
+    const main = ['move:left', 'move:right', 'move:up', 'move:down', 'turn:left', 'turn:right', 'turn:up', 'turn:down', 'rise:-', 'rise:+', 'roll:-', 'roll:+', 'pan:left', 'pan:up', 'dolly:-', 'dolly:+', 'speed:-', 'speed:+', 'zoom:-', 'zoom:+', 'jump', 'run', 'crouch', 'land', 'circle', 'shutter', 'map', 'journey', 'settings', 'all'];
     const thumbs = ['move:whole', 'turn:whole', 'pan:whole', 'rise:-', 'rise:+', 'dolly:-', 'dolly:+', 'jump', 'run', 'crouch', 'all', 'settings', 'menuup', 'menudown', 'accept', 'back'];
     const missing: string[] = [];
     for (const [set, side, near] of [['left', left, /^pad:(ls|4$|6$|8$|9$|10$|1[2-5]$)/], ['right', right, /^pad:(rs|[01235]$|7$|9$|11$)/]] as const) {

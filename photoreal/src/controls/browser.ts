@@ -97,11 +97,14 @@ export function listenKeys(o: Options): () => void {
     if (t === 'text' || (t === 'dial' && !(e.ctrlKey || e.metaKey || e.shiftKey))) return;
     // Space and Enter press the button that has the focus, unless a menu walks by itself.
     if (e.target instanceof HTMLButtonElement && (e.code === 'Space' || (e.code === 'Enter' && o.context() !== 'menu'))) return;
-    if (hands.uses(input, o.context()) || hands.grab) e.preventDefault();
+    const mods = [...(e.shiftKey ? ['Shift'] : []), ...(e.altKey ? ['Alt'] : []), ...(e.ctrlKey || e.metaKey ? ['Mod'] : [])], known = (m: string) => [...held].some(c => keyInput(c) === m);
+    if (hands.uses(input, o.context(), mods) || hands.grab) e.preventDefault();
     if (e.repeat || held.has(e.code)) return;
+    // Ctrl or Alt went down where we could not see it: this is a key of the browser's.
+    if (mods.some(m => m !== 'Shift' && m !== input && !known(m))) return;
     const first = ![...held].some(c => keyInput(c) === input); held.add(e.code);
     // A key that was down before the page had the focus, or whose letting go was never told.
-    if (first) { for (const [m, on] of [['Shift', e.shiftKey], ['Alt', e.altKey], ['Mod', e.ctrlKey || e.metaKey]] as const) if (!on && input !== m && [...held].some(c => keyInput(c) === m)) { for (const c of [...held]) if (keyInput(c) === m) held.delete(c); hands.say({ at: e.timeStamp, kind: 'up', input: m }); } hands.say({ at: e.timeStamp, kind: 'down', input }); }
+    if (first) { for (const [m, on] of [['Shift', e.shiftKey], ['Alt', e.altKey], ['Mod', e.ctrlKey || e.metaKey]] as const) if (!on && input !== m && known(m)) { for (const c of [...held]) if (keyInput(c) === m) held.delete(c); hands.say({ at: e.timeStamp, kind: 'up', input: m }); } hands.say({ at: e.timeStamp, kind: 'down', input }); }
   };
   const up = (e: KeyboardEvent) => {
     if (!held.delete(e.code)) return; const input = keyInput(e.code);

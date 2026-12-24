@@ -76,6 +76,18 @@ describe('a flight', () => {
     expect(turn(5) / turn(55)).toBeCloseTo(Math.tan(2.5 / 57.29578) / Math.tan(27.5 / 57.29578), 1);
   });
 });
+describe('the map', () => {
+  it('goes out and up, and the same action leads back to where you stood, exactly', () => {
+    for (const make of [flying, () => defaultCamera(1280, 800)]) {
+      const c = make(), stood = structuredClone(c), h = new Hands(new Profile(), () => c.mode === 'fly' ? 'fly' : 'orbit'), p = new Pilot(world), ways: number[] = [];
+      const go = (n: number, input?: string) => { for (let i = 0; i < n; i++) { if (i < 2 && input) h.say({ at: h.step * STEP_MS, kind: i ? 'up' : 'down', input }); const a = cameraEye(c); p.step(c, h.one(h.step * STEP_MS + STEP_MS)); const b = cameraEye(c); ways.push(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); } };
+      const far = () => c.orbitDistance ?? 0;
+      go(1); const near = far(); go(200, 'KeyM'); expect(c.mode).not.toBe('fly'); if (near) expect(far() / near).toBeGreaterThan(4);
+      h.say({ at: h.step * STEP_MS, kind: 'drag', input: 'mouse:drag0', x: 200, y: 30 }); go(60);
+      const most = Math.max(...ways); go(200, 'KeyM'); expect(c).toEqual(stood); expect(p.state).toEqual({ cruise: false }); expect(ways.at(-1)).toBe(0); expect(Math.max(...ways)).toBeLessThan(most * 4);
+    }
+  });
+});
 it('gives the visitor on foot his wishes', () => {
   const s: Said = { axes: {}, pairs: { move: [0.5, -1], turn: [0.01, 0.02] }, struck: ['land'], held: ['run', 'jump'] };
   expect(wish(s, false)).toEqual({ ahead: 1, aside: 0.5, rise: 1, turn: 0.01, tilt: -0.02, run: true, jump: true, crouch: false, fly: true, land: false }); expect(STEPS).toBe(120);

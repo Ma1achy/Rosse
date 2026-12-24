@@ -14,13 +14,13 @@ export interface World {
   /** The lens is made longer by this power of e. False: it cannot be. */ zoom?: (c: CameraState, by: number) => boolean;
 }
 export interface PilotState { cruise: boolean; glance?: { quat: Quat; /** Steps since it was let go. */ back?: number; from?: Quat };
-  /** Pulled back: where one stood, steps of the way out still to go, and the way back once it has begun. */ pulled?: { stood: CameraState; out: number; back?: { n: number; eye: number[]; quat: Quat } } }
+  /** The map: where one stood, steps of the way out still to go, and the way back once it has begun. */ pulled?: { stood: CameraState; out: number; back?: { n: number; eye: number[]; quat: Quat } } }
 /** Radians of a turn for one pixel of a drag round a thing: `turn` in actions.ts. */
 const DRAG = 0.0024;
 /** Half the height of the usual field of 55 degrees, over its distance. */
 const USUAL = 0.52056705;
 const HOME = 42;
-/** Pulling back: steps, and how much farther it ends (a power of e). */
+/** The way out to the map: steps, and how much farther it ends (a power of e). */
 const OUT = 110, FAR = 1.7, RETURN = 130;
 const eased = (u: number) => u * u * u * (10 - 15 * u + 6 * u * u);
 
@@ -54,7 +54,7 @@ export class Pilot {
 
     if (!trial) {
       if (s.struck.includes('circle')) { if (cam.mode === 'fly') enterOrbitFromFly(cam); else enterFlyFromOrbit(cam); this.state = { cruise: false }; return true; }
-      if (s.struck.includes('pullback')) this.pull(cam);
+      if (s.struck.includes('map')) this.pull(cam);
       if (this.state.pulled && this.away(cam)) return true;
     }
     const zoom = axis(s, 'zoom'), speed = axis(s, 'speed');

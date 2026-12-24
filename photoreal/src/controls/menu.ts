@@ -1,20 +1,18 @@
 /** The page of bindings in the camera's own menu: a list, one line an action. Nothing else is on it until something is asked. */
 import { GROUPS, SLOTS, groupOf, slot, type ActionId, type Slot } from './actions';
-import { Capture } from './capture';
 import type { Event, Hands } from './hands';
-import { ON_SCREEN, binding, kept, text, unfit, type Binding, type Device } from './inputs';
+import { binding, text, type Binding, type Device } from './inputs';
 import { focus, next, stops } from './nav';
 import { Learn, type Family, type Pads, identify } from './pads';
 import { drawing, line, svg, words, type Layout } from './picture';
 import { LIMITS, Profile, canHold, type Feel } from './profile';
+import { Rebind, choices, type Ask } from './rebind';
 import './menu.css';
 
 type Page = Device | 'feel' | 'file';
 const PAGES: readonly [Page, string][] = [['keys', 'Keys'], ['mouse', 'Mouse'], ['pad', 'Pad'], ['touch', 'Touch'], ['feel', 'Feel'], ['file', 'File']];
-const NAME: Record<Device, string> = { keys: 'a key', mouse: 'the mouse', pad: 'the pad', touch: 'the screen' };
 /** The order of the headings: what the hands do most comes first. */
 const ORDER = ['Flying and on foot', 'Flying', 'On foot', 'Circling', 'Circling and flying', 'Everywhere', 'Menu', 'Menu and text'];
-const PATIENCE = 8000;
 const TURNS: readonly [keyof Feel, string][] = [['mouseTurn', 'Mouse turns'], ['padTurn', 'Stick turns'], ['keyTurn', 'Keys turn'], ['touchTurn', 'Finger turns'], ['dead', 'Stick middle'], ['curve', 'Stick curve'], ['smooth', 'Softness'], ['doubleMs', 'Double press']];
 const FLAGS: readonly [keyof Feel, string][] = [['mouseInvertX', 'Mouse left-right'], ['mouseInvertY', 'Mouse up-down'], ['padInvertX', 'Stick left-right'], ['padInvertY', 'Stick up-down']];
 const shown = (k: keyof Feel, v: number) => k === 'doubleMs' ? `${(v / 1000).toFixed(1)} s` : k === 'smooth' ? `${Math.round(v * 1000)} ms` : k === 'dead' ? `${Math.round(v * 100)}%` : k === 'curve' ? v.toFixed(2) : `${v.toFixed(1)}×`;
@@ -27,17 +25,19 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...kids: (N
 
 export class ControlsMenu {
   readonly root = el('dialog', 'cam-menu');
-  private page: Page = 'keys'; private ask?: { slot: Slot; device: Device; place: number; began: number; capture?: Capture; note?: string; clash?: Binding };
+  private page: Page = 'keys'; private rebind: Rebind;
   private learn?: { of: Learn; id: string }; private note = ''; private scale = 2; private sure = false; private raf = 0; private at = 0;
   constructor(private o: MenuOptions) {
+    this.rebind = new Rebind({ hands: o.hands, words: b => words(b, o.layout, this.family), asked: a => this.asked(a), ended: (note, a) => this.ended(note, a) });
     this.root.setAttribute('aria-label', 'Controls'); document.body.append(this.root);
     this.root.addEventListener('cancel', e => { e.preventDefault(); this.act('back'); });
     this.root.addEventListener('focusin', () => this.foot());
-    this.root.addEventListener('pointerdown', e => { if (this.ask?.capture && !(e.target as Element).closest('button')) e.preventDefault(); });
+    this.root.addEventListener('pointerdown', e => { if (this.ask?.listens && !(e.target as Element).closest('button')) e.preventDefault(); });
     for (const k of ['pointerdown', 'wheel', 'contextmenu'] as const) this.root.addEventListener(k, e => this.mouse(e), { passive: false });
     o.layout.onChange = () => { if (this.root.open && !this.ask) this.draw(); };
   }
   get open() { return this.root.open; }
+  private get ask(): Ask | undefined { return this.rebind.ask; }
   private get p() { return this.o.hands.profile; }
   private get family(): Family { return this.o.pads.latest ? identify(this.o.pads.latest.id).family : 'letters'; }
   show(page?: Page): void {
@@ -45,7 +45,7 @@ export class ControlsMenu {
     this.page = page ?? (this.o.hands.device === 'touch' || this.o.hands.device === 'pad' ? this.o.hands.device : 'keys'); this.note = ''; this.sure = false;
     this.root.showModal(); this.draw(); focus(this.root.querySelector<HTMLElement>('.cell') ?? stops(this.root)[0]);
   }
-  hide(): void { this.drop(); this.learn = undefined; if (this.root.open) this.root.close(); this.o.closed?.(); }
+  hide(): void { this.rebind.cancel(); this.learn = undefined; if (this.root.open) this.root.close(); this.o.closed?.(); }
 
   // ---- words and pictures
   private say(s: string, cls = '', label = s) { const e = el('span', `px ${cls}`); e.innerHTML = svg(line(s), this.scale, label); return e; }
@@ -129,29 +129,16 @@ export class ControlsMenu {
   private kept(note = '') { this.note = this.o.changed() ? note : `${note ? `${note}. ` : ''}Lasts until the page closes`; this.draw(); }
 
   // ---- changing one
-  private start(s: Slot, device: Device, place: number): void {
-    this.note = ''; this.ask = { slot: s, device, place, began: performance.now() };
-    // Fingers pick from a list: a gesture shown here would also press what is under it.
-    if (device !== 'touch') this.listen(); this.draw(); this.tick();
+  private start(s: Slot, device: Device, place: number): void { this.note = ''; this.rebind.start(s, device, place); }
+  private asked(a: Ask): void {
+    // The first time the list is drawn anew, to mark the line; afterwards only the question changes.
+    if (this.root.querySelector<HTMLElement>('.row.now')?.dataset.slot === a.slot.id) this.question(); else this.draw();
+    if (a.clash) focus(this.root.querySelector<HTMLElement>('.question button') ?? undefined); this.tick();
   }
-  private listen(): void {
-    const a = this.ask!; a.clash = undefined; a.began = performance.now();
-    a.capture = new Capture(a.slot, a.device, b => this.got(b), d => { a.note = `That is ${NAME[d]}. This page is for ${NAME[a.device]}`; a.began = performance.now(); this.question(); }, Object.keys(this.o.hands.state().down));
-    this.o.hands.grab = e => a.capture!.take(e);
-  }
-  private drop(): void { this.ask = undefined; this.o.hands.grab = undefined; cancelAnimationFrame(this.raf); this.raf = 0; }
-  private got(b: Binding | 'cancel'): void {
-    const a = this.ask; if (!a) return;
-    if (b === 'cancel') { this.end(''); return; }
-    const why = this.p.refuse(a.slot.id, b);
-    if (why) { a.note = why; if (a.device !== 'touch') this.listen(); this.question(); return; }
-    if (!this.p.clashes(a.slot.id, b).length) { this.p.bind(a.slot.id, b, a.place); this.end(`${a.slot.label} is now ${words(b, this.o.layout, this.family)}`); return; }
-    a.capture = undefined; this.o.hands.grab = undefined; a.clash = b; a.note = undefined; this.question(); focus(this.root.querySelector<HTMLElement>('.question button') ?? undefined);
-  }
-  private end(note: string): void {
-    const a = this.ask!, key = `${a.slot.id} ${a.place}`; this.drop();
+  private ended(note: string, a: Ask): void {
+    cancelAnimationFrame(this.raf); this.raf = 0; const at = (place: number) => [...this.root.querySelectorAll<HTMLElement>('[data-key]')].find(e => e.dataset.key === `${a.slot.id} ${place}`);
     if (note) { this.kept(note); if (this.p.feel.rumble) this.o.pads.shake(0.4, 80); } else this.draw();
-    focus([...this.root.querySelectorAll<HTMLElement>('[data-key]')].find(e => e.dataset.key === key) ?? this.root.querySelector<HTMLElement>('.cell') ?? undefined);
+    focus(at(a.place) ?? at(0) ?? this.root.querySelector<HTMLElement>('.cell') ?? undefined);
   }
   /** The question is asked in the line itself, so the eye stays where it is. */
   private question(): void {
@@ -159,25 +146,21 @@ export class ControlsMenu {
     const row = this.root.querySelector<HTMLElement>(`[data-slot="${a.slot.id}"]`), f = this.root.querySelector('footer')!; if (!row) return;
     this.root.querySelector('.question')?.remove(); const q = el('div', 'question');
     if (a.clash) {
-      const b = a.clash, gets = this.p.swap(a.slot.id, b, a.place, true), who = gets.map(g => g.slot.label).join(', '), old = gets.find(g => g.got);
+      const { b, has: gets } = a.clash, who = gets.map(g => g.slot.label).join(', '), old = gets.find(g => g.got);
       q.append(this.pic(b), this.say(`is ${who} now`, 'told'));
-      const swap = this.word('Swap', () => { this.p.swap(a.slot.id, b, a.place); this.end(old ? `Swapped with ${old.slot.label}` : `${who} has none now`); }, 'word hot'), no = this.word('Cancel', () => this.end(''), 'word');
+      const swap = this.word('Swap', () => this.rebind.swap(), 'word hot'), no = this.word('Cancel', () => this.rebind.cancel(), 'word');
       row.after(q); q.append(el('span', 'choices', swap, no));
       f.replaceChildren(old ? el('span', 'hint', this.say(`Swap: ${old.slot.label} gets`, 'dim'), this.pic(binding(old.got!)!)) : this.say(`Swap: ${who} is left without one`, 'dim'));
     } else {
-      const touch = a.device === 'touch', list = a.device === 'mouse' || touch ? this.choices(a.slot, a.device) : [];
+      const touch = a.device === 'touch', list = choices(a.slot, a.device).map(b => { const w = words(b, this.o.layout, this.family); return this.button([this.pic(b)], w, () => this.rebind.give(b), 'cell', `pick ${w}`); });
       q.append(this.say(a.note ?? (touch ? 'Pick one' : a.device === 'mouse' ? 'Do it with the mouse here, or pick one' : a.device === 'pad' ? a.slot.end === 'whole' ? 'Push the new stick' : 'Press the new button' : 'Press the new key'), a.note ? 'told' : 'big'));
       if (list.length) q.append(el('div', 'picks', ...list)); if (!touch) q.append(this.bar(0));
-      row.after(q); f.replaceChildren(el('span', 'hint', ...(a.device === 'pad' ? [this.say('Wait to keep the old one', 'dim')] : [this.pic({ input: 'Escape' }), this.say('Keep the old one', 'dim')])), ...(this.p.list(a.slot.id, a.device)[a.place] ? [this.word('Clear', () => this.clear(a.slot, a.device, a.place), 'word last')] : []));
+      row.after(q); f.replaceChildren(el('span', 'hint', ...(a.device === 'pad' ? [this.say('Wait to keep the old one', 'dim')] : [this.pic({ input: 'Escape' }), this.say('Keep the old one', 'dim')])), ...(this.rebind.old ? [this.word('Clear', () => this.rebind.clear(), 'word last')] : []));
       if (touch) focus(q.querySelector<HTMLElement>('button') ?? undefined);
     }
     q.scrollIntoView({ block: 'nearest' });
   }
-  private choices(s: Slot, d: Device) {
-    const names = d === 'touch' ? [...Array.from({ length: ON_SCREEN }, (_, i) => `touch:k${i + 1}`), 'touch:double', 'touch:tap2', 'touch:tap3', 'touch:out', 'touch:in', 'touch:drag', 'touch:drag2', 'touch:thumb'] : ['mouse:drag0', 'mouse:drag1', 'mouse:drag2', 'mouse:move', 'mouse:1', 'mouse:2', 'mouse:double', 'wheel:up', 'wheel:down'];
-    return names.filter(n => !unfit(s, n) && !kept({ input: n })).map(n => this.button([this.pic({ input: n })], words({ input: n }, this.o.layout, this.family), () => this.got({ input: n }), 'cell', `pick ${n}`));
-  }
-  private clear(s: Slot, d: Device, place: number) { const had = this.p.list(s.id, d)[place]; this.p.clear(s.id, d, place); const key = `${s.id} 0`; this.drop(); this.kept(had ? `${s.label} cleared` : ''); focus([...this.root.querySelectorAll<HTMLElement>('[data-key]')].find(e => e.dataset.key === key)); }
+  private clear(s: Slot, d: Device, place: number) { const had = this.p.list(s.id, d)[place]; this.p.clear(s.id, d, place); this.kept(had ? `${s.label} cleared` : ''); focus([...this.root.querySelectorAll<HTMLElement>('[data-key]')].find(e => e.dataset.key === `${s.id} 0`)); }
   private bar(share: number) { const b = el('span', 'bar'), i = el('i'); i.style.width = `${100 * (1 - share)}%`; b.append(i); return b; }
   private tick = (): void => {
     cancelAnimationFrame(this.raf); this.raf = 0; const now = performance.now();
@@ -186,15 +169,15 @@ export class ControlsMenu {
       if (!p) { this.learn = undefined; this.draw(); return; } this.learn.of.read(p, now);
       if (this.learn.of.done) { this.p.pads[p.id] = this.learn.of.map; this.learn = undefined; this.kept('The pad is ready'); return; }
       if (this.learn.of.n !== n) this.draw(); const i = this.root.querySelector<HTMLElement>('.asking i'); if (i) i.style.width = `${100 * (1 - this.learn.of.left(now))}%`;
-    } else if (this.ask?.capture) {
-      const share = (now - this.ask.began) / PATIENCE; if (share >= 1) { this.end(''); return; }
+    } else if (this.ask?.listens) {
+      const share = this.rebind.tick(now); if (share >= 1) return;
       const i = this.root.querySelector<HTMLElement>('.question i'); if (i) i.style.width = `${Math.ceil(24 * (1 - share)) / 24 * 100}%`;
     } else return;
     this.raf = requestAnimationFrame(this.tick);
   };
   /** The mouse while a new button is asked for: it is heard on the whole page of the menu, except on what can be clicked. */
   private mouse(e: globalThis.Event): void {
-    const c = this.ask?.capture; if (!c || this.ask!.device !== 'mouse' || (e.target as Element).closest('button')) return; e.preventDefault();
+    if (!this.ask?.listens || this.ask.device !== 'mouse' || (e.target as Element).closest('button')) return; e.preventDefault();
     const say = (x: Event) => this.o.hands.say(x), at = e.timeStamp;
     if (e instanceof WheelEvent) { const y = e.deltaY || e.deltaX; if (Math.abs(y) > 2) say({ at, kind: 'step', input: y < 0 ? 'wheel:up' : 'wheel:down', x: Math.abs(y) }); return; }
     if (e.type !== 'pointerdown') return; const b = (e as PointerEvent).button; let { clientX: x, clientY: y } = e as PointerEvent; say({ at, kind: 'down', input: `mouse:${b}` });
@@ -205,8 +188,8 @@ export class ControlsMenu {
   // ---- from the hands
   /** An action in the menu. */
   act(id: ActionId): void {
-    if (!this.root.open || this.ask?.capture) { if (id === 'back' && this.ask) this.end(''); return; }
-    if (id === 'back') { if (this.ask) this.end(''); else if (this.learn) { this.learn = undefined; this.draw(); } else this.hide(); return; }
+    if (!this.root.open || this.ask?.listens) { if (id === 'back') this.rebind.cancel(); return; }
+    if (id === 'back') { if (this.ask) this.rebind.cancel(); else if (this.learn) { this.learn = undefined; this.draw(); } else this.hide(); return; }
     if (this.learn) return;
     const root = this.root.querySelector<HTMLElement>('.question') ?? this.root, here = document.activeElement instanceof HTMLElement && this.root.contains(document.activeElement) ? document.activeElement : undefined;
     if (id === 'pageback' || id === 'pagenext') { if (this.ask) return; const n = PAGES.findIndex(([p]) => p === this.page), to = PAGES[(n + (id === 'pagenext' ? 1 : PAGES.length - 1)) % PAGES.length]![0]; this.page = to; this.note = ''; this.sure = false; this.draw(); this.root.querySelector('.list')!.scrollTop = 0; focus(this.root.querySelector<HTMLElement>('.list button, .list input:not([hidden])') ?? undefined); return; }

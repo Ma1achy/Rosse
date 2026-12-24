@@ -86,7 +86,7 @@ export function installCameraControls(session: RendererSession, canvas: HTMLCanv
   const openPanel = () => { if (viewportRoot.classList.contains('ui-cinema-hidden')) actions.setAllGuiVisible(true); actions.setInspectorOpen(true, true); };
   const tab = (name: string) => { openPanel(); const b = panel.querySelector<HTMLButtonElement>(`[data-panel="${name}"]`); b?.click(); b?.focus(); if (hands.device === 'pad') inPanel = true; };
   const DOES: Partial<Record<ActionId, () => void>> = {
-    circle: () => actions.syncModeUi(), journey: () => actions.syncModeUi(), centre: () => actions.syncModeUi(), pullback: () => { if (document.pointerLockElement) document.exitPointerLock(); actions.syncModeUi(); },
+    circle: () => actions.syncModeUi(), journey: () => actions.syncModeUi(), centre: () => actions.syncModeUi(), map: () => { if (document.pointerLockElement) document.exitPointerLock(); actions.syncModeUi(); },
     shutter: () => actions.save(), wheel: () => tab('observation'),
     find: () => { openPanel(); const s = document.getElementById('viewer-search') as HTMLInputElement; s.focus(); s.select(); if (hands.device === 'pad') inPanel = true; },
     settings: () => {

@@ -45,7 +45,7 @@ const TABLE = [
   { id: 'find', label: 'Find', kind: 'press', in: HERE },
   { id: 'inspect', label: 'Inspect', kind: 'press', in: HERE },
   { id: 'measure', label: 'Measure', kind: 'press', in: HERE },
-  { id: 'pullback', label: 'Pull back', kind: 'press', in: HERE, help: 'Up and away. Again: back to where you stood.' },
+  { id: 'map', label: 'Map', kind: 'press', in: HERE, help: 'Up and away, to see where you are. Again: back to where you stood.' },
   { id: 'journey', label: 'Go there', kind: 'press', in: HERE, help: 'Travels to what you point at.' },
   { id: 'warp', label: 'Warp', kind: 'press', in: HERE },
   { id: 'slower', label: 'Time slower', kind: 'press', in: HERE },

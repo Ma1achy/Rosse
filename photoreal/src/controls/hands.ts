@@ -71,8 +71,16 @@ export class Hands {
 
   /** Someone who wants the next inputs for themselves (capture.ts): true takes one away. */ grab?: (e: Event) => boolean;
   say(e: Event): void { if (!this.grab?.(e)) this.events.push(e); }
-  /** Whether a key means something here, alone or with what is held: then the browser must not have it. */
-  uses(input: string, context: Context): boolean { return this.driven(input, context).length > 0 || this.later(input, context); }
+  /**
+   * Whether a key means something here, alone or with what is held: then the browser must not have it. `mods`: Shift, Alt, Mod as the event itself
+   * tells them, for the step that will know them may be a whole frame away.
+   */
+  uses(input: string, context: Context, mods: readonly string[] = []): boolean {
+    const held = (m: string) => mods.includes(m) || !!this.value.get(m), all = (this.bindings().get(input) ?? []).filter(b => b.slot.action.in.includes(context));
+    if (all.some(b => b.b.mod && held(b.b.mod))) return true;
+    if (deviceOf(input) === 'keys' && ['Mod', 'Alt'].some(m => input !== m && held(m))) return false;
+    return all.some(b => !b.b.mod) || this.later(input, context);
+  }
   private bindings(): Map<string, Bound[]> {
     if (this.read !== this.profile.version || this.readOf !== this.profile) {
       this.table.clear(); this.read = this.profile.version; this.readOf = this.profile;
