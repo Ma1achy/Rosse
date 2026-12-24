@@ -73,6 +73,6 @@ impl Band {
     /// Reflectance in the three channels.
     pub fn rho(&self, r: &[f64; 8]) -> V { let f = |i: usize| { let l = self.um[i]; for k in 0..7 { if l <= KNOTS[k + 1] { return mix(r[k], r[k + 1], clamp((l / KNOTS[k]).ln() / (KNOTS[k + 1] / KNOTS[k]).ln(), 0.0, 1.0)) } } r[7] }; v(f(0), f(1), f(2)) }
     /// A lamp's flow of light, klm/m2 of colour temperature t, as channels. Lamps are taken to give only visible light; their warmth is in their temperature.
-    pub fn lamp(&self, klm: f64, t: f64) -> V { if self.kind != BandKind::Visible { if self.kind == BandKind::Near { return v(0.0, 0.0, klm) } return V::default() } let b = self.body(t); b * (klm / b.lum()) }
+    pub fn lamp(&self, klm: f64, t: f64) -> V { if t >= 5500.0 && self.kind != BandKind::Visible { /* sunlight led in, not made: the same thinning of a black body in every band */ return self.body(t) * (klm / Band::new(BandKind::Visible).body(t).lum()) } if self.kind != BandKind::Visible { if self.kind == BandKind::Near { return v(0.0, 0.0, klm) } return V::default() } let b = self.body(t); b * (klm / b.lum()) }
 }
 pub const SUN_SR: f64 = 6.794e-5; // of the Sun from 1 au

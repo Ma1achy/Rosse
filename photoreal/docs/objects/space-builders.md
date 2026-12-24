@@ -70,6 +70,8 @@ Ideas noted, not built: a comet farm wrapped in its own ice; a slow cold library
 
 A path tracer of our own in Rust with no packages (`src/`): placed meshes in doubles, triangles in floats, one tree kind for both. The sun is a disc of its true size; planets, the ring and the swarm answer in closed form (`far.rs`, `globe.rs`), with air, cloud and sea. Exposure and film curve are the shared step of `cloud/cinematic-light` (`develop.py`, copied unchanged).
 
+**Known gap in the heat view:** no conduction from a sunlit face to its back, so shaded backs of hulls and wings come out too cold; only radiators, swarm plates and the drum's indoors have a set temperature.
+
 *Exact:* direct sun and lamps with shadows, bounced light to the set depth, Planck's law, Kirchhoff's law, spin and strand mechanics. *Approximate:* air scatters once; cloud is a height field with its own shade; light by bounces is capped at 60 klx/sr for one path; mirrors throw no sun spots; far collectors light nothing; a rod thinner than a pixel is given a wide gloss; lens flare left out.
 
 **Bands** (`band=vis|near|thermal`): materials hold reflectance at 8 wavelengths from .35 to 10.6 um and a temperature, or none, in which case light taken in decides it. Channels: visible .61 .55 .465 um; near 1.65 .85 .64; thermal 12, 10.5, 8.5 um against a black body at 300 K. A change of band redoes all light and no shape. Ultraviolet, radio and X-ray are not done: missing. Reflectances are round values (PRIOR) unless the sources file has them.
