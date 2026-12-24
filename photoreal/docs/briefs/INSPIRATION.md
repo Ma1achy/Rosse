@@ -1,0 +1,25 @@
+# INSPIRATION: where imagined worlds and life may come from
+
+The owner, 24 December: "use avatar as inspiration", "Also use subnautica for more inspiration. We could use their idea of floating islands in the sea etc", "Oh and also like use other alien research, concepts etc as inspiration." These rules hold for every job on imagined land, sea and life, on top of `COMMON.md`, `LOOK.md`, `LIGHT.md` and `CREATURES.md`.
+
+## How to use it
+
+Take the idea, the feeling and the reason it works. Never take the thing itself: no creature, plant, place, name, shot or outline from a film, game or book. A person who knows the source should feel at home and still not be able to point at a copy. Say in your document what you took from each source and what you made of it. Pictures from these works are for looking only and are never committed.
+
+## Where to look
+
+Search for these and read them yourself; the notes here are pointers, not facts to quote.
+
+1. **Science of possible life.** Papers and books on life in other chemistries, solvents and temperatures; floating life in thick atmospheres (the 1970s work of Sagan and Salpeter on gas giants is the classic); plant colours under other stars; body size against gravity, air density and oxygen; life under ice, at vents, in rock and without sunlight; what convergent evolution says must come back (eyes, wings, streamlined bodies) and what is chance; senses by electricity, heat, sound, polarised light.
+2. **Earth at its strangest.** The Cambrian and Ediacaran seas, deep-sea floats and colonies such as siphonophores, animals that carry gardens or lights, giant fungi of the Devonian, rafts of ants, living bridges, floating bogs and pumice rafts, carnivorous and moving plants. Usually odder and more believable than invention.
+3. **Speculative biology.** Works that design whole living worlds with food webs and descent, by Dougal Dixon, Wayne Barlowe, C. M. Kosemen and others, and the community round them. Learn the method: a world first, then ways to live, then families that share a body plan.
+4. **Films and games.** Avatar for height, hanging green, light in the night forest and life that is linked together. Subnautica for wonder and unease under water, zones each with their own colour and light, creatures that each do something readable, and land that floats because living things hold it up. Others you find: say why they work.
+5. **Designers on their craft.** Talks and writing by creature designers, concept artists and sound designers on silhouette, one bold idea, familiar parts in new use, how to show scale.
+
+## Rules that keep it believable
+
+- One change to the rules of a world, stated openly, and then everything follows from it.
+- Families, not a zoo: species of one world share a body plan, a chemistry and a palette, as Earth's do.
+- Every striking feature earns its keep: food, warmth, mates, defence, travel.
+- Life shapes land and sea, and they shape life: reefs, peat, bored rock, floats, shade.
+- Beauty and calm as often as strangeness.

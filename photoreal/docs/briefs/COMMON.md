@@ -216,3 +216,7 @@ The owner finds the planet scenes too flat, not cinematic, dramatic or tasteful 
 ## Creatures need bodies (owner's direction, 24 December)
 
 The owner on animals, birds and aliens: they "still need a lot of work". Read `CREATURES.md` before drawing any creature: skeleton, muscle and skin first, then layered coat or feathers, true faces, a living pose, few kinds finished well. **If your job is animals-2:** the shared body builder is yours. **If your job is birds-2:** the feather system is yours. Others take them from you.
+
+## Imagined worlds and life
+
+Any job that touches imagined land, sea or life also reads `INSPIRATION.md`: the owner wants ideas from Avatar, Subnautica, the science of possible life and speculative biology, always as inspiration and never as copies.
