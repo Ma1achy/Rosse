@@ -65,7 +65,7 @@ export function phase(c: Course, t: number): Phase {
   if (t < end + drop) return { cover: top * exp(-(t - end) / fall), falling: true, cause, window: 0 };
   // With hunters present the prey is kept in check: small blooms, never the great one.
   const rise = grown(low, K, c.r, 0.97 * K), last = 0.97 * K, d2 = fall * ln(last / low), long = rise + d2 + (hunted ? 6 : 20), spare = long - rise - d2, u = (t - end - drop) / long, k = Math.floor(u), v = (u - k) * long;
-  const start = spare * 0.6 * u01(c.seed, 35, k), stand2 = spare * (0.2 + 0.2 * u01(c.seed, 36, k)); if (t > c.spent) return { cover: low * exp(-(t - c.spent) / fall), falling: true, cause: 'carbon', window: k + 1 };
+  const start = spare * 0.6 * u01(c.seed, 35, k), stand2 = spare * (0.2 + 0.2 * u01(c.seed, 36, k)); if (t > c.spent) { const was = phase({ ...c, spent: Infinity }, c.spent); return { cover: was.cover * exp(-(t - c.spent) / fall), falling: true, cause: 'carbon', window: was.window }; }
   if (v < start) return { cover: low, falling: false, cause: null, window: k + 1 }; const g = v - start; if (g < rise) return { cover: logistic(low, K, c.r, g), falling: false, cause: null, window: k + 1 };
   if (g < rise + stand2) return { cover: last, falling: false, cause: null, window: k + 1 }; const f = Math.min(d2, g - rise - stand2); return { cover: last * exp(-f / fall), falling: f < d2, cause: f < d2 ? (hunted ? 'hunters' : 'crowding') : null, window: k + 1 };
 }
