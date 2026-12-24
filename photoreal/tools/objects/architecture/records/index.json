@@ -761,6 +761,16 @@
     2150
    ],
    "base": "bent bamboo ribs, basket walls"
+  },
+  {
+   "id": "bent-cornice",
+   "title": "Bowed eaves of the delta",
+   "world": "Bengal",
+   "years": [
+    1550,
+    1900
+   ],
+   "base": "any roof that droops at the corners like bent bamboo"
   }
  ]
 }

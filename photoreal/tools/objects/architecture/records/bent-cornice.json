@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "bent-cornice",
+ "title": "Bowed eaves of the delta",
+ "base": "any roof that droops at the corners like bent bamboo",
+ "world": "Bengal",
+ "years": [
+  1550,
+  1900
+ ],
+ "clime": "monsoon",
+ "craft": 0.48,
+ "stores": {
+  "clay": 1.5,
+  "reed": 1.2,
+  "timber": 0.4
+ },
+ "plan": {
+  "kind": "house",
+  "w": [
+   6,
+   11
+  ],
+  "d": 5.4,
+  "storeys": [
+   1,
+   1
+  ],
+  "high": 2.7,
+  "raise": 0.55,
+  "on": "podium",
+  "tiers": 1,
+  "under": "brick",
+  "bay": 1.9,
+  "even": 1
+ },
+ "wall": {
+  "name": "brick*0.330/0.125/0.070",
+  "t": 0.5
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 38,
+  "cover": "straw",
+  "matter": "thatch",
+  "eaves": 0.6,
+  "timber": "bamboo",
+  "shape": {
+   "form": "hip",
+   "curve": -0.35,
+   "lift": -0.85,
+   "saddle": -0.35,
+   "ridge": 0.08,
+   "under": "bamboo",
+   "rafters": 0.3,
+   "edge": 0.2,
+   "ends": "none"
+  }
+ },
+ "open": {
+  "head": "point",
+  "w": 0.9,
+  "h": 1.25,
+  "sill": 0.6,
+  "share": 0.95,
+  "fill": "lattice",
+  "frame": "wood",
+  "back": 0.12,
+  "dress": "none",
+  "door": {
+   "w": 1.15,
+   "h": 2.05,
+   "head": "point",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "post": {
+   "cut": "eight",
+   "slender": 5,
+   "taper": 0.05,
+   "swell": 0,
+   "flute": 0,
+   "head": "cushion",
+   "foot": "plinth",
+   "name": "brick*0.330/0.125/0.070"
+  }
+ },
+ "ornament": [
+  {
+   "on": "panel",
+   "craft": "mould",
+   "motif": {
+    "rule": "disc",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "brick*0.330/0.125/0.070",
+    "brick*0.380/0.160/0.090"
+   ],
+   "depth": 0.025,
+   "from": 0.4
+  },
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 5,
+    "bend": 0,
+    "n": 0
+   },
+   "cell": 0.6,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [
+    0.33,
+    0.125,
+    0.07
+   ]
+  ],
+  "wood": [
+   [
+    0.12,
+    0.07,
+    0.04
+   ]
+  ],
+  "accent": [
+   [
+    0.06,
+    0.13,
+    0.1
+   ],
+   [
+    0.12,
+    0.07,
+    0.04
+   ]
+  ],
+  "alike": 0.8
+ },
+ "poor": {
+  "wall": {
+   "name": "mud",
+   "coat": "wall"
+  },
+  "ornament": [],
+  "colour": {
+   "wall": [
+    [
+     0.42,
+     0.3,
+     0.19
+    ]
+   ]
+  }
+ },
+ "near": [
+  "rain-court",
+  "carved-front"
+ ],
+ "words": {
+  "chala": "roof slope",
+  "char-chala": "four slopes",
+  "ratna": "small tower"
+ },
+ "cause": "Delta clay and bamboo, no stone; poles bent under thatch throw the rain off the corners; builders in brick kept the curve.",
+ "glance": "far: a roof bowed like a boat turned over. 10 m: eaves highest in the middle, pointed openings. 1 m: moulded clay squares, moss.",
+ "care": "The bow goes down at the corners, the other way from East Asia; real panels tell of gods: ours hold flowers."
+}
