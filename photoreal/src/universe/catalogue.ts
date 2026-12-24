@@ -117,6 +117,8 @@ export class Sky implements Catalogue {
     this.tiles.set(k, t); this.hostBytes += hostBytes(t);
     return t;
   }
+  /** Is this tile of haloes held? */
+  holds(level: number, cell: Vec3) { return this.tiles.has(`${level}/${cell[0]}/${cell[1]}/${cell[2]}`); }
   /** Drop what was used longest ago. Called between questions, never within one. */
   private trim() {
     if (this.litBytes > this.room / 2) { this.families.clear(); this.litBytes = 0; }
