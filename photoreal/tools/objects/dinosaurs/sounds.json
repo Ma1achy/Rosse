@@ -1,0 +1,155 @@
+[
+ {
+  "who": "tyrannosaurus",
+  "world": "earth",
+  "voice": "closed-mouth boom, felt as much as heard; hiss",
+  "how_sure": "likely",
+  "throat_m": 2.91,
+  "tone_hz": 29.5,
+  "heard_km": 12.3,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "brachiosaurus",
+  "world": "earth",
+  "voice": "hum below hearing; tail and foot thuds",
+  "how_sure": "guess",
+  "throat_m": 9.3,
+  "tone_hz": 9.2,
+  "heard_km": 13.5,
+  "heard_by_people": "no, felt"
+ },
+ {
+  "who": "triceratops",
+  "world": "earth",
+  "voice": "grunts and a low boom, frill flushed",
+  "how_sure": "guess",
+  "throat_m": 2.14,
+  "tone_hz": 40.1,
+  "heard_km": 11.7,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "edmontosaurus",
+  "world": "earth",
+  "voice": "honk and boom; young squeak like chicks",
+  "how_sure": "likely",
+  "throat_m": 2.67,
+  "tone_hz": 32.1,
+  "heard_km": 12.2,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "stegosaurus",
+  "world": "earth",
+  "voice": "hiss, plates rattle little",
+  "how_sure": "guess",
+  "throat_m": 1.2,
+  "tone_hz": 71.4,
+  "heard_km": 1.0,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "borealopelta",
+  "world": "earth",
+  "voice": "low grunt",
+  "how_sure": "guess",
+  "throat_m": 0.94,
+  "tone_hz": 91.2,
+  "heard_km": 1.0,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "microraptor",
+  "world": "earth",
+  "voice": "no song: the voice organ of birds is known only from 66 to 68 million years ago; hiss, chirr, clap",
+  "how_sure": "likely",
+  "throat_m": 0.15,
+  "tone_hz": 558.9,
+  "heard_km": 0.8,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "quetzalcoatlus",
+  "world": "earth",
+  "voice": "beak clatter, wing beats",
+  "how_sure": "guess",
+  "throat_m": 3.95,
+  "tone_hz": 21.7,
+  "heard_km": 12.7,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "elasmosaurus",
+  "world": "earth",
+  "voice": "nothing known; none given",
+  "how_sure": "unknown",
+  "throat_m": 7.52,
+  "tone_hz": 11.4,
+  "heard_by_people": "no, felt"
+ },
+ {
+  "who": "reedhorn",
+  "world": "w34",
+  "voice": "chord of crest pipes",
+  "how_sure": "invented",
+  "throat_m": 1.82,
+  "tone_hz": 47.0,
+  "pipes_hz": [
+   81,
+   102,
+   112,
+   155
+  ],
+  "heard_km": 1.0,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "ossar",
+  "world": "w34",
+  "voice": "speech: two tones at once, throat and nose",
+  "how_sure": "invented",
+  "throat_m": 0.76,
+  "tone_hz": 112.4,
+  "heard_km": 1.0,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "spanneck",
+  "world": "w34",
+  "voice": "hum through the ground by the pier legs",
+  "how_sure": "invented",
+  "throat_m": 12.15,
+  "tone_hz": 7.0,
+  "heard_km": 13.7,
+  "heard_by_people": "no, felt"
+ },
+ {
+  "who": "tallwalker",
+  "world": "w34",
+  "voice": "one very low note at dusk",
+  "how_sure": "invented",
+  "throat_m": 5.8,
+  "tone_hz": 14.7,
+  "heard_km": 13.2,
+  "heard_by_people": "no, felt"
+ },
+ {
+  "who": "kilnback",
+  "world": "w30",
+  "voice": "fins click as they cool",
+  "how_sure": "invented",
+  "throat_m": 1.85,
+  "tone_hz": 47.6,
+  "heard_by_people": "yes"
+ },
+ {
+  "who": "twintail",
+  "world": "w34",
+  "voice": "tail tips crack",
+  "how_sure": "invented",
+  "throat_m": 2.07,
+  "tone_hz": 41.3,
+  "heard_by_people": "yes"
+ }
+]

@@ -5,4 +5,4 @@ view spp 14
 view sun 150 20
 animal big kind=brachiosaurus at=49.6,15.8 yaw=138 seed=2 go=0,1 coarse=1.2
 animal other kind=brachiosaurus at=74,33 yaw=98 seed=5 go=1,2 size=.9 coarse=1.6
-animal plated kind=stegosaurus at=19.5,25.2 yaw=236 seed=3 go=.8,2.2
+animal plated kind=stegosaurus at=31,31 yaw=292 seed=3 go=.8,2.2

@@ -13,7 +13,7 @@ def barrel(n, up, dn, w, loin, tail, k, front=None, sq=(1.9, 2.1)):
     rows += [('loin1', .5, up * loin[0], dn * loin[1], w * loin[2]), ('loin2', .7, up * loin[0] * .86, dn * loin[1] * .76, w * loin[2] * .74)] + tail
     return o + cuts(rows)
 def tail(name, n, length, dirs, r, extra='', parent='loin2', lo=.10):
-    pair = name.endswith('~'); b = name.rstrip('~'); q = [(f'{b}{max(1, round(u*n))}', .5, r[0] * k, r[1] * k, r[2] * k) for u, k in ((.10, 1), (.25, .80), (.42, .60), (.6, .42), (.78, .26), (.93, .13))]; q.append((f'{b}{n}', .96, r[0] * .05, r[1] * .05, r[2] * .05))
+    pair = name.endswith('~'); b = name.rstrip('~'); q = [(f'{b}{max(1, round(u*n+.3))}', .5, r[0] * k, r[1] * k, r[2] * k) for u, k in ((.07, 1.22), (.17, .98), (.30, .74), (.45, .54), (.62, .37), (.80, .23), (.93, .13))]; q.append((f'{b}{n}', .96, r[0] * .05, r[1] * .05, r[2] * .05))
     return f'chain {name} {parent} n={n} len={f(length)} dir={dirs} range=-9,9,-10,10,-4,4 {extra}\n', q
 def leg(n, root, at, L, dirs, girth, toes=3, hoof=0, splay=4, fat=1., out=0.):
     """A pillar or a running leg of three long bones and a sole. L: thigh, shank, foot; girth: half width of the shank bone and all else after it."""
@@ -65,10 +65,10 @@ SNOUT = ([(-.04, .13, -.18, .15), (.08, .18, -.22, .21), (.20, .20, -.22, .235),
 def write(name, why, cell, *parts): open(f'{H}/{name}.body', 'w').write(f'# {why}\nbody {name} cell={f(cell)}\n' + ''.join(parts)); print(name)
 
 # 1. spanneck: six limbs, the neck is a bridge. Seed 3 of world w34 (pull 5.6): a long-necked giant. The first pair of limbs stands under the middle of the neck, so eleven metres of neck lie level over water and bog as over a pier.
-t, q = tail('tail', 12, 4.2, '188,192,186,182', (.42, .50, .38))
+t, q = tail('tail', 12, 5.0, '190,200,196,184,174', (.42, .50, .38))
 nk = f'''chain neck trunk6 n=14 len=11.0 dir=14,16,10,4,-2,-8,-12,-8,2,10 range=-12,12,-12,12,-6,6
 loft neckflesh k=.12
-''' + cuts([('trunk6', .5, .72, 1.05, .74), ('neck1', .5, .56, .80, .56), ('neck3', .5, .44, .60, .42), ('neck5', .5, .48, .70, .54), ('neck6', .5, .60, .92, .74), ('neck7', .5, .58, .88, .72), ('neck8', .5, .40, .56, .44), ('neck10', .5, .28, .34, .27), ('neck12', .5, .22, .26, .21), ('neck14', .6, .18, .21, .175)])
+''' + cuts([('trunk6', .5, .72, 1.05, .74), ('neck1', .5, .62, 1.02, .68), ('neck3', .5, .54, .88, .56), ('neck5', .5, .56, .90, .62), ('neck6', .5, .60, .92, .74), ('neck7', .5, .58, .88, .72), ('neck8', .5, .40, .56, .44), ('neck10', .5, .28, .34, .27), ('neck12', .5, .22, .26, .21), ('neck14', .6, .18, .21, .175)])
 write('spanneck', 'Spanneck. INVENTED. Home: pull 5.6 m/s2, air 1.37 kg/m3, 17 C, wet, trees to 48 m (world w34 of ../creature-generator, seed 3). Bold idea: a neck carried like a bridge on its own pair of legs.', .036,
   spine(5.05, 6, 3.6, '4,0,-2,2', .8, 184), t, barrel(6, .72, 1.42, 1.02, (.95, .62, .66), q, .24, [('neck1', .6, .56, .80, .58)]), nk,
   head(1.15, -26, *BEAK[:2], (.30, .06, .150, .040, 78), 'neck14', BEAK[2]),
@@ -97,13 +97,13 @@ write('kilnback', 'Kilnback. INVENTED. Home: pull 7.0 m/s2, air 2.5 kg/m3, 34 C 
   head(.90, -40, *SHOVEL[:2], (.28, .09, .195, .028, 74), 'neck5', SHOVEL[2]), leg('hind', 'root', '0,-.10,.40', (.98, .74, .36), (-72, -106, -64), .088, 3, 1, 5, 1.05), leg('fore', 'trunk6', '.1,-.60,.46', (.78, .62, .28), (-116, -80, -80), .078, 3, 1, 7, .9), pl, hide(.048))
 # 4. reedhorn: a herd animal whose crest is a rank of pipes. Seed 12 of w34.
 t, q = tail('tail', 12, 2.3, '176,172,172,176', (.17, .20, .15)); pipes = ''
-for i, (L, o, p) in enumerate([(1.55, 0, 0), (1.25, .055, 5), (.98, .105, 11), (.74, .148, 18)]):
-    n = f'pipe{i}' + ('~' if o else ''); pipes += f'chain {n} head n=4 len={L} from={f(.22-.075*i)},{f(.105-.20*o)},{o} dir={118+6*i},{134+4*i},{150+2*i},162 splay={p} range=-3,3\nloft {n.replace("pipe","pf")} kind=bone k=.022\n' + cuts([(f'pipe{i}1', -.15, .05, .05, .05)] + [(f'pipe{i}{k+1}', .5, r, r, r) for k, r in enumerate((.050 - .004 * i, .046 - .004 * i, .044 - .004 * i, .046 - .004 * i))] + [(f'pipe{i}4', .97, .055 - .004 * i, .055 - .004 * i, .055 - .004 * i)])
+for i, (L, o, p) in enumerate([(1.62, 0, 0), (1.18, .050, 6), (1.02, .092, 13), (.60, .130, 21)]):
+    n = f'pipe{i}' + ('~' if o else ''); pipes += f'chain {n} head n=4 len={L} from={f(.22-.075*i)},{f(.105-.20*o)},{o} dir={118+6*i},{134+4*i},{150+2*i},162 splay={p} range=-3,3\nloft {n.replace("pipe","pf")} kind=bone k=.022\n' + cuts([(f'pipe{i}1', -.2, .085, .085, .070), (f'pipe{i}1', .12, .066, .066, .058)] + [(f'pipe{i}{k+1}', .5, r, r, r) for k, r in enumerate((.050 - .004 * i, .038 - .003 * i, .031 - .003 * i, .028 - .003 * i))] + [(f'pipe{i}4', .97, *[.031 - .003 * i] * 3)])
 write('reedhorn', 'Reedhorn. INVENTED. Home as spanneck (w34, seed 12). Bold idea: a crest of seven air pipes joined to the nose, each with its own note; a herd sounds chords through forest where nothing is seen beyond thirty metres.', .0095,
   spine(1.98, 6, 1.55, '2,8,12,10', .40, 180), t, barrel(6, .27, .60, .37, (.95, .64, .68), q, .08), neck(6, 1.10, '38,58,60,44,24,8', (.22, .30, .20), (.125, .16, .12), [('trunk6', .55, .19, .36, .22)], 'trunk6', .06),
   head(.72, -20, *BEAK[:2], (.26, .055, .152, .040, 78), 'neck6', BEAK[2]), pipes, leg('hind', 'root', '0,-.10,.22', (.82, .92, .50), (-62, -112, -72), .057, 2, 1, 4, 1.15), leg('fore', 'trunk6', '.2,-.36,.24', (.66, .74, .42), (-112, -80, -84), .050, 2, 1, 4, .8), hide(.036))
 # 5. tallwalker: a giant on stilts. Seed 23 of w30's kin line at w34's pull: hollow bones and air sacs, wading through the crowns.
-t, q = tail('tail', 8, 2.6, '196,204,200,192', (.34, .40, .30))
+t, q = tail('tail', 9, 3.0, '200,214,212,200,188', (.34, .40, .30))
 write('tallwalker', 'Tallwalker. INVENTED. Home as spanneck (w34; outline of seed 23 of w30). Bold idea: height without weight. Air-filled bones and weak pull let a body of nine tonnes stand on legs of nine metres and feed at the top of the wood.', .024,
   spine(9.3, 5, 3.4, '12,18,20,16', .8, 188), t, barrel(5, .52, 1.18, .74, (.95, .62, .66), q, .18), neck(12, 4.7, '40,60,72,76,72,60,40,18', (.40, .52, .36), (.16, .19, .15), [('trunk5', .55, .38, .66, .44)], 'trunk5', .10),
   head(1.10, -18, *BEAK[:2], (.30, .06, .150, .040, 78), 'neck12', BEAK[2]), leg('hind', 'loin1', '.5,-.20,.52', (3.05, 4.05, 1.95), (-80, -99, -82), .176, 3, 0, 9, .62, 4), leg('fore', 'trunk5', '.5,-.72,.56', (3.05, 4.35, 1.75), (-98, -84, -84), .162, 3, 0, 9, .55, 4), hide(.095))

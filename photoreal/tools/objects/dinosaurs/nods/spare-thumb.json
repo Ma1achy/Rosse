@@ -1,0 +1,9 @@
+{
+ "v": 1, "id": "spare-thumb", "name": "The horn that was a thumb", "scale": "room", "size_m": 0.3, "on": ["world"], "one": false, "rate": 0.2,
+ "needs": { "people": "ossar", "imaginedPeople": true, "imaginedLife": true },
+ "where": "the hall of those before, on a low shelf by the way out", "when": "always", "bands": ["visible"],
+ "idea": "A bone spike on a stone, worn shiny by many hands. The skeleton beside it has a patched hole in its nose where the spike sat for a hundred years, and an empty place on its thumb.",
+ "parts": ["bone spike", "patched hole in a nose bone", "thumb without its spike"], "breaks": null,
+ "guide": "The sign says: we are fairly sure now.",
+ "maker": "dinosaurs/src/bones.rs", "numbers": { "spike_m": 0.14 }, "vary": { "spike_m": [0.08, 0.2] }
+}

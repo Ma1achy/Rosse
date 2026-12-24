@@ -1,0 +1,9 @@
+{
+ "v": 1, "id": "the-detour", "name": "One long step", "scale": "land", "size_m": 60, "on": ["world"], "one": false, "rate": 0.0004,
+ "needs": { "rock_age_ma": [66.1, 230], "air": [0.5, 3] },
+ "where": "a bare slab of old river sand, tilted towards the evening", "when": "always", "bands": ["visible"],
+ "idea": "A trail of prints as long as a child is tall comes straight on for forty steps. Once, and only once, the step is almost twice as long. Under the long step lies a small bowl with bits of eggshell.",
+ "parts": ["trail of a two-legged giant", "one stride of 1.8 times the others", "bowl 30 cm wide with shell bits"], "breaks": null,
+ "guide": "It weighed eight tonnes and was in no hurry. Somebody had put something there.",
+ "maker": "dinosaurs/clock.ts finds() prints", "numbers": { "steps": 40, "long": 1.8 }, "vary": { "steps": [24, 60], "bowl_m": [0.2, 0.5] }
+}

@@ -1,0 +1,3 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
+const KEYS = ['v', 'id', 'name', 'scale', 'size_m', 'on', 'one', 'rate', 'needs', 'where', 'when', 'bands', 'idea', 'parts', 'breaks', 'guide', 'maker', 'numbers', 'vary'];
+test('our two nods have the form of cloud/nods', () => { for (const f of readdirSync(import.meta.dirname).filter(f => f.endsWith('.json'))) { const n = JSON.parse(readFileSync(`${import.meta.dirname}/${f}`, 'utf8')); assert.deepEqual(Object.keys(n).sort(), [...KEYS].sort()); assert.equal(n.id + '.json', f); assert.ok(n.rate > 0 && n.rate < 1 && n.breaks === null); } });

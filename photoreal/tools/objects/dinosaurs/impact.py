@@ -57,10 +57,15 @@ def ground(day, glow, out, t, az):
     from scipy.ndimage import gaussian_filter
     col = np.zeros((h, w)); em = np.zeros((h, w, 3)); I = (px >= 0) & (px < w) & (py >= 0) & (py < h); ix, iy = px[I].astype(int), py[I].astype(int); m = ms[ok][I]; B = body(T[ok][I]); np.add.at(col, (iy, ix), m); [np.add.at(em[..., j], (iy, ix), m * B[:, j]) for j in range(3)]
     q0 = w / 1600; fine = lambda x: .40 * gaussian_filter(x, 7 * q0) + .35 * gaussian_filter(x, 18 * q0) + .25 * gaussian_filter(x, 50 * q0)
-    col = fine(col); em = np.stack([fine(em[..., j]) for j in range(3)], -1); src = em / np.maximum(col, 1e-9)[..., None]; tau = col / np.percentile(col[col > 1e-3], 90) * 2.4; cover = (1 - np.exp(-tau))[..., None]
+    col = fine(col); em = np.stack([fine(em[..., j]) for j in range(3)], -1); src = em / np.maximum(col, 1e-9)[..., None]; tau = col / np.percentile(col[col > 1e-3], 90) * 2.4; tau *= rag(h, w, f, s, u, tan); cover = (1 - np.exp(-tau))[..., None]
     yy, xx = np.mgrid[0:h, 0:w]; V = f + ((xx + .5) / w * 2 - 1)[..., None] * tan * s + ((h / 2 - yy - .5) / (w / 2))[..., None] * tan * u; el = np.arcsin(V[..., 2] / np.linalg.norm(V, axis=-1)); el = np.maximum(el, 0); mass = 1 / (np.sin(el) + .15 * (np.degrees(el) + 3.9)**-1.253); veil = np.exp(-mass[..., None] * np.array([.055, .11, .21])); sky = a[..., 3] > 4000
     sunface = np.mean(np.frombuffer(b[8:20], '<f4')) / 6.8e-5 if np.mean(np.frombuffer(b[8:20], '<f4')) > 0 else 1e4; add = .30 * sunface * src * cover * veil  # .30: a third of the front shows hot droplets, the rest is their own cooled dust (OURS)
     a[..., :3] += q[..., :3]; a[..., :3] = np.where(sky[..., None], a[..., :3] * (1 - .8 * cover * veil) + add, a[..., :3]); open(out, 'wb').write(b[:44] + a.astype('<f4').tobytes()); print('brightest', add.max() / a[..., :3][sky].mean(), 'highest', math.degrees(el[(cover[..., 0] > .3)].max()) if (cover[..., 0] > .3).any() else 0)
+def rag(h, w, f, s, u, tan):  # billows: noise in angle round the foot of the plume and in height, so columns rise and fan out (OURS)
+    from scipy.ndimage import map_coordinates
+    yy, xx = np.mgrid[0:h, 0:w]; X = ((xx + .5) / w * 2 - 1) * tan; Y = (h / 2 - yy) / (w / 2) * tan + math.asin(f[2]); a = np.arctan2(X, np.maximum(Y, 0) + .10); d = np.hypot(X, Y + .1); g = np.random.default_rng(66); o = 0
+    for k, amp in ((5, .9), (9, .7), (18, .45), (36, .25), (72, .12)): N = g.normal(size=(k * 2 + 4, k * 2 + 4)); o = o + amp * map_coordinates(N, [(a / math.pi + .5) * k * 2, np.clip(d, 0, 1.2) / 1.2 * k * .9], order=3, mode='nearest')
+    return np.exp(1.15 * o)
 LAND = [  # the land 66 million years ago as rough outlines, degrees: a sketch after common reconstructions (PRIOR), good enough for one look from orbit
  [(72, -120), (75, -90), (70, -60), (58, -58), (47, -58), (40, -70), (32, -77), (30, -84), (33, -90), (36, -91), (33, -97), (28, -100), (20, -99), (15, -95), (14, -99), (22, -108), (32, -118), (45, -126), (58, -135), (66, -150)], [(10, -78), (8, -62), (3, -50), (-6, -34), (-20, -38), (-35, -52), (-52, -66), (-55, -72), (-40, -76), (-18, -74), (-4, -82)],
  [(33, -12), (35, 8), (30, 28), (12, 40), (2, 44), (-14, 38), (-30, 28), (-38, 16), (-26, 10), (-8, 8), (2, 5), (3, -9), (14, -20)], [(78, -50), (80, -25), (72, -18), (62, -38), (62, -50)], [(62, 0), (60, 20), (50, 15), (42, -8), (52, -5)]]
