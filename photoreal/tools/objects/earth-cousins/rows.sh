@@ -1,0 +1,4 @@
+#!/bin/bash
+# rows.sh OUT SCALE SPP row ...: draws rows made by sheet.ts, two at a time. SCALE 1 gives them 2400 wide.
+H=$(cd "$(dirname "$0")" && pwd); O=$1 K=$2 P=$3; shift 3; one() { local n=$1 t=820; case $n in seeds-*) t=700;; esac; local w=$(python3 -c "print(int(2400*$K))") h=$(python3 -c "print(int($t*$K))"); { cat "$O/$n.view"; printf 'size %s %s\nspp %s\nbounces 6\nthreads 2\n' $w $h $P; } > "$O/$n.v2"; "$H/target/release/cousins" cast "$O/$n.ground" "$O/$n.v2" "$O/$n.txt" "$O/$n.ani" size=$w; "$H/../living-ground/draw/target/release/living-draw" "$O/$n.scene" "$O/$n.v2" "$O/$n.raw" "$O/$n.ani" | tail -1; python3 "$H/../living-ground/develop.py" "$O/$n.raw" "$O/$n.png" 0 0 .22 0 1; }
+export -f one; export H O K P; printf '%s\n' "$@" | xargs -P 2 -I{} timeout 280 bash -c 'one {}' 2>&1 | grep -v '^$'
