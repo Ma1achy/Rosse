@@ -143,5 +143,8 @@ export function installCameraControls(session: RendererSession, canvas: HTMLCanv
     const touch = hands.device === 'touch' && !inMenu() && !actions.presenting();
     if (touch !== touchWas || touch) { touchWas = touch; screen.update(touch); }
   }
-  return { togglePointerLock, frame, settle: () => pilot.settle(camera), openMenu };
+  // While nothing is drawn (the graphics device is lost, or not there yet), menus, help and settings must still answer.
+  let drawn = 0;
+  setInterval(() => { const now = performance.now(); if (now - drawn > 200 && !document.hidden) { frame(now); pilot.settle(camera); } }, 50);
+  return { togglePointerLock, frame: (now: number) => { drawn = performance.now(); frame(now); }, settle: () => pilot.settle(camera), openMenu };
 }
