@@ -51,7 +51,13 @@ A click tells what is there, a double click flies to it. `Universe.pick`, `targe
 
 Bound by one setting: `MOST_GALAXIES` = 2048 in `sky.ts`. COUNTED at 3024 x 1890 with `tools/universe/sky-counts.ts`; the full list is made of the brightest home galaxies repeated, so it is nearer the worst case than the usual one.
 
-@@COUNTS@@
+| View | Galaxies, rows | Sources in a tile: mean, most | Reads a pixel: mean, most | Sent to the card when the eye moves | List made in, one core here |
+|---|---|---|---|---|---|
+| Home, 50 degrees, to magnitude 10 | 15, 29 | 0.08, 3 | 5.4, 20 | 0.37 MB | 2.7 ms |
+| The list full | 2048, 3823 | 12.7, 43 | 69, 220 | 1.8 MB | 20 ms |
+| The same through a lens ten times as long | 68, 122 | 1.0, 31 | 9.9, 160 | 0.46 MB | 2.8 ms |
+
+Reads are rows of 16 bytes or single words in the sky's pass for wide views (`cone_field`); narrow views use the painted field's cells and sharp lists and read less.
 
 Passes: none new. Memory on the card: none new (the painted field's 16 MB buffer). While the eye is between galaxies the march and the points are not run.
 
@@ -87,5 +93,11 @@ Joined at 74f8ecfb89: the catalogue as the sky, hand-over, flights, picking, the
 3. The first sky takes about a minute. Say what the time goes into, and ship or build first what the start place needs, so that the sky can be on by default. Tell the wait through `tellProgress` (`src/progress.ts`), as the other loads do.
 4. `THIN` hides the painted web by a very small density and scales the means back. Give the sky's shader a word that says which sky it is instead.
 5. `sceneState` reads the renderer's cache keys. When the hot files are split it becomes an answer of the scene builder; keep its callers to the two there are.
-6. `@@COUNTS@@` and `@@SEEN@@` in this document still wait for their tables.
+6. `| View | Galaxies, rows | Sources in a tile: mean, most | Reads a pixel: mean, most | Sent to the card when the eye moves | List made in, one core here |
+|---|---|---|---|---|---|
+| Home, 50 degrees, to magnitude 10 | 15, 29 | 0.08, 3 | 5.4, 20 | 0.37 MB | 2.7 ms |
+| The list full | 2048, 3823 | 12.7, 43 | 69, 220 | 1.8 MB | 20 ms |
+| The same through a lens ten times as long | 68, 122 | 1.0, 31 | 9.9, 160 | 0.46 MB | 2.8 ms |
+
+Reads are rows of 16 bytes or single words in the sky's pass for wide views (`cone_field`); narrow views use the painted field's cells and sharp lists and read less.` and `@@SEEN@@` in this document still wait for their tables.
 7. One record's `turn` read as radians here and in `cloud/names-and-search`: mend it in both in one commit, before links to stars exist.

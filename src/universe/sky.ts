@@ -47,8 +47,8 @@ const octahedral = (u: number, v: number): Vec3 => {
   if (z < 0) { x = (1 - Math.abs(v)) * (u < 0 ? -1 : 1); y = (1 - Math.abs(u)) * (v < 0 ? -1 : 1); }
   const l = Math.hypot(x, y, z); return [x / l, y / l, z / l];
 };
-/** Kinds with no smooth disc (light.ts KINDS). */
-const PATCHY = new Set([4, 5, 7]);
+/** Kinds with no smooth disc, and those with arms (light.ts KINDS). The shader reads 1 as knots, 0 as faint arms, -1 as smooth. */
+const PATCHY = new Set([4, 5, 7]), ARMED = new Set([0, 1]);
 
 /** A galaxy's address as text: the key of lists and links (as catalogue.ts keyOf, without loading it). */
 export const keyOf = (a: { level: number; cell: Vec3; path: number[] }) => `${a.level}/${a.cell.join('/')}/${a.path.join('/')}`;
@@ -202,7 +202,7 @@ export function skyTable(v: View, list: readonly Seen[], waves: readonly number[
     for (let part = small ? 0 : 1; part <= (small ? 0 : 2); part++) {
       const rgb = part === 0 ? look.all : part === 1 ? look.ball : look.disc, top = part === 0 ? look.most : part === 1 ? look.ballMost : look.discMost;
       if (!(top > 1e-3 * look.most)) continue;
-      const re = (part === 0 ? half : part === 1 ? s.ballKpc : s.discKpc) * arcsec, q = part === 1 || (part === 0 && s.ball[4]! > 0.5) ? ball : thin, sersic = part === 0 ? 1.2 : part === 1 ? 4 : 1, knots = part === 2 && PATCHY.has(s.kind) ? 1 : 0;
+      const re = (part === 0 ? half : part === 1 ? s.ballKpc : s.discKpc) * arcsec, q = part === 1 || (part === 0 && s.ball[4]! > 0.5) ? ball : thin, sersic = part === 0 ? 1.2 : part === 1 ? 4 : 1, knots = part === 1 ? -1 : PATCHY.has(s.kind) ? part >> 1 : ARMED.has(s.kind) ? 0 : -1;
       const size = Math.max(re, 0.02 * pitch), reach = Math.max(3.25, size / pitch * (sersic > 1.5 ? 5.5 : 4.8));
       if (8 * (rows + 1) > records.length) grow();
       const o = 8 * rows, n = box(px, py, reach, o, whole);
