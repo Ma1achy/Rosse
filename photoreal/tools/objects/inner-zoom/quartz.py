@@ -57,7 +57,7 @@ def stages(w, h, q=1., tmp='/tmp'):
     for f, tilt, ap, spp, t in lig: a, _ = run(f, 'light', w, h, max(2, int(spp * q)), tilt, ap, tmp); yield f * 1e-6, 'light, camera' if f > 2e4 else 'light, macro lens' if f > 2e3 else 'light microscope', t, look.film(look.clean(a), .15)
     for f, t in ((210., 'the same grain: blows, chips'), (24., 'ledges of the crystal show through'), (3.2, 'one ledge 90 nm high, and a chip that stuck')): a, _ = run(f, 'sem', w, h, max(2, int(6 * q)), tmp=tmp); yield f * 1e-6, 'electrons, scanning (SEM)', t, beam(a, f)
     for f, t in ((.42, 'height, in false colour: each step a few sheets'), (.05, 'single sheets of the crystal, 0.33 nm high')):
-        z, i = run(f, 'height', w, h, 1, tmp=tmp); z = sheets(dense.blur(z[..., 0], 1), i); z = dense.blur(z, max(.6, 1.2 / (f * 1e3 / w))); yield f * 1e-6, 'probe (AFM)', t, warm(scale01(trace(z, .02, int(f * 1e4), .8 if f > .1 else .3)))
+        z, i = run(f, 'height', w, h, 1, tmp=tmp); z = sheets(dense.blur(z[..., 0], 1), i); z = dense.blur(z, max(.6, .30 / (f * 1e3 / w))); yield f * 1e-6, 'probe (AFM)', t, warm(scale01(trace(z, .02, int(f * 1e4), .8 if f > .1 else .3)))
     z, i = run(.012, 'height', 240, 240, 1, tmp=tmp); zz = z[..., 0] * 10; z0 = float(zz[120, 120]); zz = zz - z0   # the finest ledges set where the skin truly lies
     def skin(x, y): c, r = np.clip(((x / 120 + .5) * 240).astype(int), 0, 239), np.clip(((.5 - y / 120) * 240).astype(int), 0, 239); return zz[r, c]
     f = 60.; E, P = atoms(i, f, 8, skin, z0=z0); yield f * 1e-10, 'probe (AFM), atomic', 'the end of a sheet: oxygen and hydroxyl on the rhomb face', warm(scale01(trace(probe_atoms(E, P, f, w, h), .04, 5, .15)))
