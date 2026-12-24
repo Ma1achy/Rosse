@@ -58,7 +58,7 @@ export async function decodePng(file: Uint8Array): Promise<Picture | null> {
   const line = w * n, size = (line + 1) * h, raw = await through(join(parts), new DecompressionStream('deflate'), size + 64).catch(() => null);
   if (!raw || raw.length < size) return null;
   const out = new Uint8ClampedArray(w * h * 4);
-  let up = new Uint8Array(line);
+  let up: Uint8Array = new Uint8Array(line);
   for (let y = 0; y < h; y++) {
     const o = y * (line + 1), kind = raw[o]!, r = raw.subarray(o + 1, o + 1 + line);
     if (kind === 1) for (let i = n; i < line; i++) r[i]! += r[i - n]!;

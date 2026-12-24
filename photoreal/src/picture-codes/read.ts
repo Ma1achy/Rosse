@@ -10,31 +10,30 @@ export type Map8 = [number, number, number, number, number, number, number, numb
 export interface Found extends Partial<Layers> { core: Uint8Array; map: Map8; /** Pixels of the picture given, along one tile. */ period: number; turn: number; mirror: boolean; /** Agreement of the pilots, in noise units. */ sure: number }
 
 interface Block { u: number; v: number; re: Float32Array[]; im: Float32Array[] }
-const HANN = Float32Array.from({ length: TILE }, (_, i) => Math.sin(Math.PI * (i + .5) / TILE) ** 2);
 const place = (m: Map8, u: number, v: number): [number, number] => { const w = m[6] * u + m[7] * v + 1; return [(m[0] * u + m[1] * v + m[2]) / w, (m[3] * u + m[4] * v + m[5]) / w]; };
 function inverse(m: Map8, x: number, y: number): [number, number] {
   const a = m[0] - x * m[6], b = m[1] - x * m[7], c = x - m[2], d = m[3] - y * m[6], e = m[4] - y * m[7], f = y - m[5], q = a * e - b * d;
   return [(c * e - b * f) / q, (a * f - c * d) / q];
 }
 
-/** The clean planes read off along the map in overlapping windows of one tile, and their waves. */
+/** The clean planes read off along the map tile by tile, and their waves. */
 function blocks(p: Planes, parts: Clean[], m: Map8): Block[] {
   let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
   for (const [x, y] of [[0, 0], [p.w, 0], [0, p.h], [p.w, p.h]] as const) {
     const [u, v] = inverse(m, x, y); u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
   }
   const out: Block[] = [];
-  if (!((u1 - u0) * (v1 - v0) < 900)) return out;
-  for (let v = Math.floor(v0 * 2 - 1) / 2; v < v1; v += .5) for (let u = Math.floor(u0 * 2 - 1) / 2; u < u1; u += .5) {
+  if (!((u1 - u0) * (v1 - v0) < 1600)) return out;
+  for (let v = Math.floor(v0); v < v1; v++) for (let u = Math.floor(u0); u < u1; u++) {
     const grids = parts.map(() => new Float32Array(TILE * TILE)); let n = 0;
     for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) {
       const uu = u + i / TILE, vv = v + j / TILE, w = m[6] * uu + m[7] * vv + 1;
       const x = (m[0] * uu + m[1] * vv + m[2]) / w - .5, y = (m[3] * uu + m[4] * vv + m[5]) / w - .5;
       if (!(x >= 0 && y >= 0 && x < p.w - 1 && y < p.h - 1)) continue;
-      const a = x | 0, b = y | 0, fx = x - a, fy = y - b, o = b * p.w + a, h = HANN[i]! * HANN[j]!; n++;
+      const a = x | 0, b = y | 0, fx = x - a, fy = y - b, o = b * p.w + a; n++;
       for (let k = 0; k < parts.length; k++) {
         const s = parts[k]!.data;
-        grids[k]![j * TILE + i] = h * ((s[o]! * (1 - fx) + s[o + 1]! * fx) * (1 - fy) + (s[o + p.w]! * (1 - fx) + s[o + p.w + 1]! * fx) * fy);
+        grids[k]![j * TILE + i] = ((s[o]! * (1 - fx) + s[o + 1]! * fx) * (1 - fy) + (s[o + p.w]! * (1 - fx) + s[o + p.w + 1]! * fx) * fy);
       }
     }
     if (n < TILE * TILE * .04) continue;
@@ -48,9 +47,6 @@ function blocks(p: Planes, parts: Clean[], m: Map8): Block[] {
       }
       re.push(a, c); im.push(b, d);
     }
-    // Windows start on half tiles: an odd number of half tiles turns the odd waves by half a turn.
-    const ou = Math.round(u * 2) & 1, ov = Math.round(v * 2) & 1;
-    if (ou || ov) for (const s of [...re, ...im]) for (let l = 0; l <= RMAX; l++) for (let kk = -RMAX; kk <= RMAX; kk++) if (ou * kk + ov * l & 1) s[l * TILE + (kk & TILE - 1)]! *= -1;
     out.push({ u: u + .5, v: v + .5, re: re.slice(0, parts.length), im: im.slice(0, parts.length) });
   }
   return out;
@@ -258,7 +254,7 @@ export function readHidden(px: Uint8ClampedArray | Uint8Array, w: number, h: num
   };
   for (const [n, from, to] of stages) {
     if (from > Math.max(p.w, p.h) * 1.3) continue;
-    const mid = Math.sqrt(from * to), parts = cleanAll(p, mid), S = power(p, parts, n);
+    const mid = Math.sqrt(from * to), all = cleanAll(p, mid), parts = all[2] ? [all[2], all[0]!] : all, S = power(p, parts, n);
     const easy = tried(search(S, n, from, to, 1, true).filter(g => g.score > 7));
     if (easy) return easy;
     const list = search(S, n, from, to, o.effort ? 6 : 4);
