@@ -21,3 +21,5 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `air1900.png` | the same place in 1900: old village, old lanes, terraces laid field by field in the closes |
 | **`steps.png`** | 3024x1890. Hill village on stilts among its rice steps, 1700. Far beds break into dashes: the ground mesh there is coarser than a bed |
 | **`city.png`** | 3024x1890. The harbour city of 2020 over old docks, terraces and hills left green because too steep. Weakest of the three: towers are plain blocks, glass is dark and reflects no neighbours, streets show no traffic |
+| **`thousand-years.mp4`** | 18 s at 24 frames a second, 1280x720: the chief town from 1000 to 2020 with a still camera. 86 scenes, one for every twelve years, each melting into the next over five frames, so single buildings fade in and are not seen being built. Fields change crop with a flicker. Late towers rise in front of the camera |
+| `thousand-years.png` | six stills of it: 1000, 1300, 1696, 1804, 1900, 2020 |
