@@ -2,7 +2,9 @@
 
 Work of the job studio-worlds, 24 December 2026, one of three (places here; `studio-life`; `studio-peoples`). Records and tools: `photoreal/tools/objects/studio-worlds/`. Pictures: branch `cloud/studio-worlds-images`. Running board: [studio-worlds.md](studio-worlds.md). All 120 raw ideas with their verdicts: [worlds-ideas.md](worlds-ideas.md).
 
-@@SHORT@@
+**In short.** 120 raw ideas, 82 of them new after a strict search for twins and for things already to be seen on Earth or in known works. 30 places are records that pass the atlas's physics checker and can be drawn from data alone. Ten were carried to finished pictures, and in three of these the living thing made by studio-life for that place stands in it. Fourteen worlds are whole: place, life and people made for each other by three jobs. Everything imagined is off by default.
+
+Nothing here has run on a graphics card. Every picture is an offline drawing by the project's own path tracer.
 
 ## 1. How it was made
 
@@ -31,6 +33,7 @@ One JSON file: the fields of the world atlas (`../worlds/record.ts`), then `mome
 | `sets` | solids: 18 shapes, each with a few numbers (`shapes.ts`); spacing, size, where; all tops or feet at one height if asked |
 | `marks` | what a standing thing does to its ground: shade, tail, figure of eight, burnt fan, ring |
 | `tufts`, `water`, `canal`, `glow`, `veils`, `fog`, `ceiling`, `dome` | grass, also on tops of solids; water, also above its land; ground that shines; sheets of flame; mist; cloud floor with holes; a sky that is one lamp |
+| `guests` | life of studio-life that belongs here, drawn only with `life=1`, when both branches are joined |
 | `sky` | ring from the ground, globe with phase and rings, hot disc round a star, aurora, band of stars |
 | `cam`, `film` | where one stands, lens, exposure: the art direction, as numbers |
 
@@ -40,8 +43,9 @@ One JSON file: the fields of the world atlas (`../worlds/record.ts`), then `mome
 
 - **Relatives:** `node mix.ts kin rondel 8`. Widths move by up to 1.35 either way, heights 1.4, crowding 1.3, haze 1.8, the sun by 25 degrees with every shade that follows it.
 - **Parts lent:** `node mix.ts lend foreday rowel sky`. Parts: sky (stars, what hangs there, air), ground, things (solids, grass and the marks they leave).
-- **How many hold:** @@MIX@@ "Hold" means that the eye is clear of the land and nothing is asked for that is not there. It does not mean beautiful: see `mixes/` on the pictures branch, unpicked.
+- **How many hold:** of all pairs among the thirty, 870 of 870 with a lent sky, 843 with lent ground, 870 with lent things; 239 of 240 relatives. The test is weak: it catches a wall before the eye, a mark without its thing and a place without light, and no more. "Hold" means that the eye is clear of the land and nothing is asked for that is not there. It does not mean beautiful: see `mixes/` on the pictures branch, unpicked.
 - **Lent by name:** each record's `lends`.
+- **A gift of the generator:** relative 7 of Rondel closed its rings round a hill, which the designed one never did; it is now the designed one.
 - **Still one-offs:** cameras of mixes are the host's; `canal` places keep their widths because land and water must agree; words are not rewritten.
 
 ## 4. The places
@@ -68,7 +72,7 @@ Numbers are worked out by the atlas's laws. "Broken or doubtful" is what a recor
 
 **Foreday: The mountain has its own morning** (ordinary). Weak weight and one patient volcano made a cone so high that the sun strikes its head almost two hours before the land below has day.
 - *Numbers:* pull 0.25, 0.12 bar of N2 and O2, -14 C and 12 either way, day 90 h, year 184 d, orange dwarf 0.8 degrees wide.
-- *First:* In a sky with stars in it hangs one small rose triangle of rock with nothing under it. *Later:* The light comes down the mountain at walking pace. There is a path that keeps up with it.
+- *First:* Over dark flat land one small rose triangle of rock stands lit in the dusk, high above anything that has day. *Later:* The light comes down the mountain at walking pace. There is a path that keeps up with it.
 - *Best:* the first minute, when only the tip has light. *Smell:* frost, wormwood. *Sound:* nothing.
 - *Stand:* the steppe, seventy km from the summit; an hour before sunrise. Almost all sky; one lit thing, small, off the middle.
 - *Still missing in the makers:* far mountains lit by a sun under the horizon, in the engine's air. *Broken or doubtful:* a small world this warm loses such air in some hundred million years; the volcano must keep giving it back.
@@ -115,12 +119,12 @@ Numbers are worked out by the atlas's laws. "Broken or doubtful" is what a recor
 - *Stand:* the only hill; evening, facing the light. From high enough that the lakes close up to scales of light.
 - *Still missing in the makers:* ground shaped by the age and meeting of plants.
 
-**Slake: The floor that melts at nine** (plausible). By day the air is dry enough to set salt and by night damp enough to melt it, so the floor is stone at noon and a pink pool before midnight.
-- *Numbers:* pull 0.75, 0.9 bar of N2 and O2, 25 C and 12 either way, day 34 h, year 282 d, tide 0.4 m, sun 0.6 degrees wide.
-- *First:* A white plain cracked into plates, each crack filled with rose water that holds the sunset. *Later:* Anything heavy that is left out goes down a hand each night. There are carts under there.
-- *Best:* the ten minutes when the plates begin to float. *Smell:* sea, violets. *Sound:* a creak that runs for kilometres.
-- *Stand:* on the plates, early enough; sundown. Nearly nothing: one level line, plates getting smaller, all the colour in the water.
-- *Still missing in the makers:* ground that is solid or liquid by the hour.
+**Slake: The floor that sets at dusk** (plausible). The salt here holds its own water and melts in it at thirty-two degrees, so the plain is a warm rose pool at noon and a stone floor by midnight, and at dusk it sets, plate by plate.
+- *Numbers:* pull 0.75, 0.9 bar of N2 and O2, 30 C and 13 either way, day 34 h, year 269 d, tide 0.5 m, sun 0.6 degrees wide.
+- *First:* A white plain in plates, and between them the last rose water holding the evening. *Later:* Setting gives back the heat of the day: the floor stays warm under your feet half the night. Anything heavy left out at noon is gone.
+- *Best:* the ten minutes when the plates meet and the last water closes. *Smell:* sea, violets. *Sound:* a creak that runs for kilometres.
+- *Stand:* the shore first, the plates an hour later; sundown. Nearly nothing: one level line, plates getting smaller, all the colour in the water.
+- *Still missing in the makers:* ground that is solid or liquid by its warmth.
 
 **Wheeltide: The tide goes round like a hand** (plausible). In a wide round shallow sea the tide has no shore to climb and goes round instead, so everything moored swings once a tide and scours its own ring in the sand.
 - *Numbers:* pull 0.92, 1 bar of N2 and O2, 23 C and 3 either way, day 27 h, year 335 d, tide 2.5 m, sun 0.6 degrees wide.
@@ -259,8 +263,8 @@ Numbers are worked out by the atlas's laws. "Broken or doubtful" is what a recor
 
 ### Made for a life
 
-**Thickair: Dead wood falls up** (plausible). Air of forty-five bars is heavier than dry foam wood, so what dies here falls up, and the dead of a forest gather in a raft that shades the living.
-- *Numbers:* pull 0.91, 45 bar of CO2, 17 C and 1 either way, day 31 h, year 3 of ours, tide 0.0 m, sun 0.2 degrees wide.
+**Thickair: Dead wood falls up** (plausible). Air of forty bars is heavier than dry foam wood, so what dies here falls up, and the dead of a forest gather in a raft that shades the living.
+- *Numbers:* pull 0.91, 40 bar of CO2, 17 C and 1 either way, day 31 h, year 3 of ours, tide 0.0 m, sun 0.3 degrees wide.
 - *First:* A black ragged ceiling hangs over dim land, with a few columns of white light coming down through its holes. *Later:* Where a hole opens the young crowd in below. The raft has its own weather and its own soil on top.
 - *Best:* when a piece of the raft tears off and rises, and noon arrives below. *Smell:* wet wood, vinegar. *Sound:* everything near and loud: sound carries.
 - *Stand:* the river bank, under a hole; noon. The weight is overhead; the light has to be found.
@@ -268,4 +272,53 @@ Numbers are worked out by the atlas's laws. "Broken or doubtful" is what a recor
 
 <!-- /places -->
 
-@@REST@@
+## 5. The finished pictures, and what still gives them away
+
+| Picture | What works | What does not |
+|---|---|---|
+| Dangle | the drop holds the evening upside down; one thing lit, all else shade | the salt is too clear for its size; the arch has a few holes that no salt would keep |
+| Foreday | the lit tip above land without day; the light climbs down as it should | the body of the mountain can still be seen, though the art director wanted it lost in the sky; no stars show at this exposure |
+| Hassock | the level of the lost plain can be read at once; mist and one long shade | near pillars stand too close together at the right |
+| Wheeltide | clear water over pale rings; depth by colour | the bright moving lines that sun throws on a sea floor are missing: the tracer cannot make them |
+| Rimesun | black sun, bright sky, a warm dark shade | the pale rim of the disc looks a little painted; frost lies flat, without crystals |
+| Rowel | ring and lake; the lake now shows the ring | the ring lights nothing: it is a picture in the sky, not a lamp |
+| Dither | true spirals in ink and amber | the pattern stands still, and is set by a formula, not by the reaction |
+| Nilmoor | hills as cut paper, one stream | needs mist to part the hills, and mist greys the black |
+| Launder | the river as a gold line on its own wall | the far wall is too regular |
+| Staylight | shades that no light throws | the glow is even where it should follow each grain |
+
+Judgement by two fresh readers on the drafts: [stranger](../../tools/objects/studio-worlds/ideas/stranger.md), [art director](../../tools/objects/studio-worlds/ideas/director.md). The finished pictures were judged by a second stranger, see section 9.
+
+## 6. What the shared makers lack
+
+In order of how many places ask for it.
+
+1. **Light through and off things onto the ground** (glass, water, metal): Burnel, Wheeltide, Foil, Dangle. Without it a lens burns only because we paint the burn.
+2. **Ground that remembers**: frost by the path of the sun (Blanch), light of the last hour (Staylight), damp by the year's shade (Octomoss), snow by the magnetic field (Sift). Here all four are marks drawn from the shapes that stand there; live, one stored map for each body of land would serve all of them.
+3. **Coloured gas with depth**: Fumellow (shades that are clear lanes through brown air) and Violair were left undrawn for this, and Fumellow is the most original idea in the list.
+4. **Cloud floors tied to what lies beneath**: Clerel, Oculet, Overmap. A made ceiling with holes stands in.
+5. **Water above its land**: the water system knows rivers as the lowest line.
+6. **Hung skies as lamps**: ring, hoop and globe are pictures; only stars light the ground.
+7. **A clock for slow and quick changes**: turning waves (Dither), setting salt (Slake), the falling drop (Dangle).
+
+Faults found in shared code: `alien-lands/net.ts` winds its triangles inward, so clear matter made with it is met inside out (turned round here for glass only; other jobs should know). Mended for all, with old pictures the same bit for bit where nothing hangs in the sky: water, glass and metal now mirror what hangs there, and a view may ask for finer steps through twilight air (`fineair`), without which the planet's own shadow stands in the sky as steps.
+
+## 7. Cost
+
+These are counts and times of the offline tracer on four processor cores, not frame times. A finished picture (1600 x 900, 48 paths a pixel) takes two to five minutes, longer with ground mist; a draft of 560 x 315 takes ten to thirty seconds. Land is laid at 1 700 by 2 300 points for a finished view, about eight million triangles, far too many for a frame: the live ground must come from the shared terrain system, which can take the same named fields. Per pixel the land costs one read of 3 to 9 fields (noise of 1 to 12 octaves), the coats 1 to 6 more; marks cost one look into a grid of cells and a few distances. Hung skies are maps of 144 MB here at full size, and should be formulas or 1024 maps live.
+
+## 8. Tests
+
+`node --test tests/*.test.ts`, 12 tests: records match their sources; no fault of physics that is not owned; every place has moment, smell, sound and composition; fields finite and repeatable; land finite and calm between scales; solids closed; length of a shade; the eight; angle of the ground bow; a scene bit for bit the same twice; relatives and mixes the same twice and parents untouched. The tests of `wild-worlds` still pass.
+
+## 9. Weak results
+
+- **Half of the thirty are not good pictures yet.** Aerfrost, Thickair, Loudfall, Seam, Nettle, Setfog, Sizzle, Clerel and Druse were placed at the bottom by one or both judges; they were changed afterwards but not finished or judged again.
+- **Ideas lean on Earth.** 26 of 120 are plain Earth sights. Of the ten finished, Foreday is a tall mountain at dawn, carried further.
+- **Science from memory.** The scientist looked nothing up, and neither did the twin hunter. Sums were done where a sum settles it.
+- **No photograph was opened** to compare with. The brief asks for it.
+- **The strangest ideas were not drawn** (Fumellow, Poolair, Fever, Lagred, Everslide, Hover): the maker cannot do them yet.
+- **Whole worlds are whole on paper.** Three have place and life in one picture; none has its people in the same picture.
+
+
+

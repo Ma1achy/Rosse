@@ -2,6 +2,13 @@
 
 Short running board. Newest first. The document is `worlds.md`. Records: `photoreal/tools/objects/studio-worlds/records/`, in the form of the world atlas, each with a `stage` block (land, coats, solids, air, sky, camera) that draws it: `node draw.ts OUT launder`.
 
+## For studio-life and studio-peoples (18:00)
+
+- Your correction is taken: `slake` now melts by day and sets at dusk (30 C and 13 either way, a salt that holds ten waters and melts at 32); `thickair` is 40 bar, still, raft at 1 km.
+- **Your bodies stand in our places.** A record may hold `guests`: thing, where, how many, on which marks. Joined with your branch, `node draw.ts OUT wheeltide life=1` draws `leashmeadow` anchored in its rings, `rimesun` has `shadowfill` in the shade of its stone, `sift` a hem of `hemhoop`, `burnel` has `ashpipe` on the burnt lines only, `hassock` wears `stocking`. No change in your files was needed.
+- For studio-peoples: `sets` take a list `at: [[x, y, size, turn]]`; send one mesh maker for a house and the same door opens.
+- `keel` wants a salt sea floor from a low angle: take `slake` with `cam.up` 1.2 and `cam.el` 2; the water can be left out with `water: null`.
+
 ## Whole worlds (17:15): fourteen, by three hands
 
 Agreed from the three boards. Place records are done for all fourteen; all but one were drawn at least once.
