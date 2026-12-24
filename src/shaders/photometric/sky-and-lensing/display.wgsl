@@ -143,8 +143,7 @@ fn display_exposure(i_total: vec3<f32>, extra_disp_rgb: vec3<f32>, expected: vec
       let grain=mix(neutral,residual,sn2/(sn2+400.));
       signal=(expected+grain*sn2/(sn2+400.))*sn2/(sn2+9.);
     }
-    // Both virtual cameras: their meter opens up over empty sky, which stays dark only by this.
-    if (u_cam_opt.exposure.w > 1.5 && u_cam_opt.opt0.w >= 2.) {
+    if (u_cam_opt.exposure.w > 1.5 && u_cam_opt.opt0.w == 2.) {
       // Smooth black point in units of combined sky shot noise. Keep
       // signed calibrated data, source colours and bright knots intact.
       let dose = exposure_dose();
@@ -200,7 +199,7 @@ fn display_exposure(i_total: vec3<f32>, extra_disp_rgb: vec3<f32>, expected: vec
         // Compress the range of resolved starlight before the ACES toe.
         // Use the expected diffuse light for the gain, so positive noise
         // excursions cannot open the shadows. Leave the sky residual alone.
-        if (disc > 0. && u_cam_opt.opt0.w == 2.) {
+        if (disc > 0.) {
           let y = dot(diffuse*obs.display_weights.xyz,vec3f(.2126,.7152,.0722))
                   * (1.08e-4*key*H/obs.flux_cfg.x);
           // One third stop of fill, rolling into a square-root response
