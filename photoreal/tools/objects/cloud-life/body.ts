@@ -1,4 +1,4 @@
-/** node body.ts '[{"kind","seed","t","wind","fold","gust","graft"}]' : bodies for draw.py as JSON. */
-import { KINDS } from './kinds.ts'; import { record, pose, relative, skinNumbers, graft } from './maker.ts';
-const ask = JSON.parse(process.argv[2]!) as { kind: string; seed?: number; t?: number; wind?: [number, number]; fold?: number; gust?: number; graft?: [string, string, string, number, number] }[];
+/** [{"kind","seed","t","wind","fold","gust","graft"}] on standard input: bodies for draw.py as JSON. */
+import { readFileSync } from 'node:fs'; import { KINDS } from './kinds.ts'; import { record, pose, relative, skinNumbers, graft } from './maker.ts';
+const ask = JSON.parse(readFileSync(0, 'utf8')) as { kind: string; seed?: number; t?: number; wind?: [number, number]; fold?: number; gust?: number; graft?: [string, string, string, number, number] }[];
 console.log(JSON.stringify(ask.map(a => { let k = KINDS[a.kind]!; if (!k) throw Error('no kind ' + a.kind); if (a.graft) k = graft(k, KINDS[a.graft[0]]!, a.graft[1], a.graft[2], a.graft[3], a.graft[4]); k = relative(k, a.seed ?? 0); return { name: k.name, text: record(k), ...pose(k, a.t ?? 0, a.seed ?? 0, a.wind, a.fold, a.gust), names: Object.keys(k.skins), skins: Object.values(k.skins).map(s => skinNumbers(s, a.seed ?? 0)), size: k.size }; })));

@@ -8,7 +8,7 @@ import model as M, scene as SC
 from model import LAM, Deck, STUFF
 from optics import planck, star_irradiance, rayleigh_sigma, refractivity, mie, LOSCHMIDT, KB, RGAS, to_xyz, xyz_to_rgb
 from light import LUM, film, glare, save
-def node(f, *a): return json.loads(subprocess.run(['node', '--experimental-strip-types', '--no-warnings', os.path.join(_H, f), *map(str, a)], capture_output=True, text=True, check=True).stdout)
+def node(f, *a, say=''): return json.loads(subprocess.run(['node', '--experimental-strip-types', '--no-warnings', os.path.join(_H, f), *map(str, a)], input=say, capture_output=True, text=True, check=True).stdout)
 WORLDS = node('worlds.ts'); NR = dict(acid=1.42, H2O=1.33, NH3=1.43, CH4=1.30)
 class _Rec:
     def __init__(s, name, g, R): s.name, s.gravity, s.radius = name, g, R * 1e3
@@ -91,7 +91,7 @@ def _L():
     L = SC._L
     if not hasattr(L, '_life'):
         import ctypes as ct; v, z, f = ct.c_void_p, ct.c_size_t, ct.c_float
-        for nm, a, r in (('herd_render', [v, v, z, z, v, v, v, v], None), ('herd_free', [v], None), ('herd_new', [v, z, v, z, v, z, v, v], v), ('shape_new', [v, z, ct.c_uint64, v, z, v, z, v, z, f], v), ('shape_size', [v, v], None), ('shape_seats', [v, ct.c_uint32, z, ct.c_uint64, f, f, v], z)): g = getattr(L, nm); g.argtypes = a; g.restype = r
+        for nm, a, r in (('herd_render', [v, v, z, z, v, v, v, v], None), ('herd_free', [v], None), ('herd_reach', [v, v, v], f), ('herd_new', [v, z, v, z, v, z, v, v], v), ('shape_new', [v, z, ct.c_uint64, v, z, v, z, v, z, f], v), ('shape_size', [v, v], None), ('shape_seats', [v, ct.c_uint32, z, ct.c_uint64, f, f, v], z)): g = getattr(L, nm); g.argtypes = a; g.restype = r
         L._life = True
     return L
 def develop(X, level=.24, pct=50, contrast=1.3, sat=.95, e=None, grey=.2, scatter=.03):
