@@ -1,6 +1,19 @@
 # Creature generator
 
-In progress: a world in, its animals and plants out, moving. Code: `photoreal/tools/objects/creature-generator/`.
+A world goes in; its animals and plants come out with bodies, coverings and movement. Code: `photoreal/tools/objects/creature-generator/` (its README has the commands). Pictures and clips: branch `cloud/creature-generator-images`. It joins the shared body builder (`cloud/animals-2`), the designs of `cloud/aliens-2` and the laws of `motion`; it does not replace any of them.
+
+**Labels.** COUNTED: measured by our own code. SEARCH: a search summary or abstract was seen. PRIOR: memory. OURS: our choice, fitted by eye. INVENTED: nothing to check it against. Every animal and plant here is INVENTED.
+
+**For the owners of shared parts.** Three small changes were made to them: `body/src/body.rs` spends fewer rounds on the skin when `fine` is 2.5 or more (drafts); `motion/src/plant.rs` no longer fails for stems whose own beat is above 6.7 Hz; the bone record takes `place=` (earlier run).
+
+## 1. In short
+
+1. **One chain, no hand work between:** world, food, way of life, family, species, body record, skin, colour, movement. The same seed gives the same life, bit for bit (test).
+2. **Gait is found, not authored.** For any set of feet the program looks for the order of footfalls that wastes least work and does not tip or tread on itself, then bends limbs of any number of joints from the planted foot up. Any moment can be asked for in any order (test, bit for bit).
+3. **Planted feet do not slide:** 0.00 mm at 60 checks a second for walkers, on rough ground and in turns, in every body in section 5.
+4. **Legs are drawn until they run clear of each other.** That one measure, taken on the skeleton alone in about a hundredth of a second, found all fourteen tangled bodies I had turned down by eye on the first Lyre sheet.
+5. **Plants come from the same worlds** by the same road, and bend in the shared wind.
+6. **Nothing has run on a graphics card.** Pictures come from a small tracer of our own.
 
 ## Research
 
@@ -38,3 +51,89 @@ Labels: SEARCH = a search summary or abstract was seen, not the full text. PRIOR
 | [Duncan, on No Man's Sky](https://gamedeveloper.com/production/video-learning-to-love-procedural-art-while-making-i-no-man-s-sky-i-) | few templates, many mixes; taste put into the ranges. Its limit, that one meets the same template again, is why ours starts from a family per world | SEARCH |
 | [Working creature designers](https://www.creativebloq.com/features/15-tips-for-better-creature-design) | black shape first; large, middle, small; one idea: the nine numbers of the filter | SEARCH |
 | `aliens-2`, `animals-2`, `motion`, `alien-lands`, `niches`, `plant-kinds`, `other-life` | builder, records, shared laws, worlds, 36 anchors | READ |
+
+## 2. The chain
+
+| Step | What decides | Law | Label |
+|---|---|---|---|
+| World | pull, air, oxygen, warmth, star, light, day, rain, wind; named places or a seed | plant growth: lesser of warmth and rain (Lieth) times light | PRIOR, checked against nothing here |
+| Food | 18 ways of life, each with a share of the growth | shares are OURS; what a species eats fixes how many live on a km2 by `3.4 m^.75 x 3` W | PRIOR |
+| Family | pairs of limbs, one pair grown together, skeleton inside or out, pieces and fold of a leg, mouth, eyes, one bold idea with its cause, covering, pigments | the seed votes; the world sets how likely each is: sails where it is hot, combs where wind is strong, frills where oxygen is thin, feelers where it is dim | OURS |
+| Size of a species | range of its way of life, and the greatest body legs can carry | 12 t at our pull, as `(g0/g)^2.2` | OURS |
+| Legs | how thick | shank `.0026 (4 m g / n g0)^.37 (1 + 1.6 calm)` m | after Biewener, SEARCH; numbers OURS |
+| | how long | `.215 m^.33 (g0/g)^.35` m, times the way of life | OURS |
+| | how many | a pair is lost if the trunk has no room for it, or if they cannot run clear | COUNTED |
+| Neck | mouth must reach the food | checked by the filter | |
+| Eye | mass and light | `.0062 m^.19 light^-.13` m | PRIOR |
+| Sail, ears | heat that the skin cannot shed | heat at a trot less 9 W/m2/K times skin | OURS |
+| Wings | area | `.185 m^.67 x 1.2 / air` m2 | PRIOR |
+| Flier | heaviest | 14 kg here, as pull to the minus 4.5 and air to the 1.5 | OURS, softened from a steeper law |
+| Colour | hide against the ground, dark back and pale belly, one bright signal, dark skins under a red star | stripes as wide as the body allows, none on giants (Murray) | SEARCH, OURS |
+| Plants | stem width against buckling; leaf length by warmth, rain, wind and air; leaf colour by star | Greenhill; rules of `plant-kinds`; Kiang | SEARCH |
+
+**One bold thing.** Each species stresses one of legs, neck, head, tail, bulk or the family's idea by a third to a half, and holds the rest back a little.
+
+**Kin.** Twelve ways of life of one Sel family stand beside a person in `sheets/family-sel-0.png`: all have the drooping tube mouth, rows of spines and green ears, from a 3 t giant to a 185 g flier.
+
+## 3. Movement
+
+- **Footfalls.** Speed over size and pull gives stride and time on the ground (Alexander). For every speed the program tries every wave of steps, both sides together or in turn, and a middle foot on its own beat, and takes the cheapest road through the speeds. Cost: energy of the middle of mass that is not given back, tipping, and treading on the next foot.
+- **From the foot up.** Print, ankle, limb folded by one number inside its joint ranges, girdle, back, neck, head. A limb keeps the plane in which it folds, so skin is not wrung between hip and foot.
+- **Turning** takes more and shorter steps, because the outer feet have further to go; this also turns an animal on the spot.
+- **Without legs** (`go.rs`): a slider runs down its own track and never moves sideways over the ground (test); a looper holds with one end at a time; a roller turns by exactly the way it goes (test); swimmers and fliers beat by size, pull and medium (Pennycuick, Bainbridge); a hanging animal walks in a level mirror; a rooted one only bends.
+- **Not done:** getting up, lying down, jumping gaps, reaching for food, swinging from hold to hold, and a hunt or a flight from one.
+
+## 4. Taste and the filter
+
+Hard questions first: does it weigh what it should, stand over its feet, keep its feet still, run clear of itself, bend inside its joints, reach its food. Then nine plain numbers of the black shape (fill, clear parts, the chief part's share, crumbs, thickness, holes, roughness, stance, distance from its company) with weights from `learn.py`.
+
+192 grey bodies from three worlds were judged by eye, one judge, once (`judged/`): 34 turned down. **The outline score is weak.** Fitted on two worlds and tried on the third it kept 28 of 49, 30 of 54 and 54 of 55 good ones, and turned down 13 of 15, 6 of 10 and 2 of 9 bad ones (COUNTED). So it is only allowed to turn away the very worst. What helped was the tangle measure, and mending the cause: legs now fold less, or a pair is lost, before a body is grown.
+
+@@SHEETS@@
+
+## 5. Numbers of the walk
+
+@@WALK@@
+
+`off` is the share of slow walking in which the middle of mass lies outside the standing feet. For two and three legs that is how walking works (a person does it at every step); for four or more it should be near nought.
+
+## 6. Plants
+
+Nine ways of life (canopy, understorey, herb, reed, water keeper, wind-eater, trap, lamp, floater) and ten habits of growth, three families to a world. The leaf is the one sheet of `life-core`: blade, cup, cap or sheath by three numbers. Under Vesper's red sun leaves are near black with red rims; under Sel's white sun pale gold and rose; under Lyre's green. `lamp` plants do not glow yet. Leaves are fewer and larger than life would have them, because they stand for the whole crown.
+
+## 7. What can be remixed
+
+- **Records:** `Family` (animals, 24 numbers and choices), `Flora` (plants, 6), `World` (17), and the body record that `record` prints. All come from a seed; a `Family` can also be given by hand in Rust. There is no text file for a family yet.
+- **Between two:** `Family::between(a, b, t, seed)`; numbers go part of the way, choices come from one or the other.
+- **Lent by name:** idea, face, coat, legs, tail.
+- **Shown:** `sheets/mix-and-lend.png`, two mixes and four loans. All eight stand and walk.
+- **Still a one-off:** the wheel's plates and the rooted cup are makers of their own in `form.rs`. The 36 designs of `aliens-2` walk with this gait and can be drawn, but they do not yet steer the ranges from which families are drawn; the ranges were set by eye.
+
+## 8. Cost
+
+@@COST@@
+
+## 9. What we must build in the engine
+
+| Piece | Have | Missing | Cost |
+|---|---|---|---|
+| Growing | here, on the processor | run in the background when a world is approached; keep skins by record | seconds of one core for each species, once |
+| Pose | closed form | port to WGSL or leave on the processor | see section 8; one small matrix for each bone |
+| Skin | four weights a point | skinned mesh pass; relief from a tiling map of the covering instead of our noise | 4 matrix reads a point |
+| Far away | coarser skins from the same record | cards beyond some 40 pixels | |
+| Placing | `Spot` for pictures only | `niches` should place both animals and plants | |
+| Bands | pigments as three numbers | real spectra by pigment, body heat for infrared | not done here |
+
+Build order: skinned bodies near, plants through the existing plant path, coarser levels, then placing by food.
+
+## 10. What still gives it away
+
+1. Heads are too alike and too close to Earth: most read as horse, tapir or wading bird.
+2. Fur is relief on a skin, not hair; feathers do not exist; down looks like pebbles. The shared coats of `animals-2` are not joined.
+3. Thin legs have no knuckles, tendons or proper toes; hooves on small animals are lost at sheet scale.
+4. One way of life in one family gives one animal with small differences: a sheet of 64 holds some fifty kinds at best.
+5. Three-legged walkers cross their legs when they are tall.
+6. Muscles do not swell in clips (the quick skin is used), and nothing looks about for a reason.
+7. Shares of food, sizes and the likelihood of each idea are ours, not measured.
+8. Colours are three numbers, so the infrared and ultraviolet views asked for in the common rules do not exist yet.
+9. Judging was done by the same one who built it.
