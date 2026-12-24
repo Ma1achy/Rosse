@@ -17,10 +17,10 @@ pub fn bed(id: u8, sd: u32, x: f32, y: f32, fp: f32) -> Bed {
     match id {
         0 => { // long sand beach: foreshore 1 in 22, a trough, a bar cut by rip channels
             let bend = 10.0 * gn(V(y / 210.0, 0.3, 0.2), sd) + 4.0 * gn(V(y / 77.0, 0.8, 0.2), sd + 1); let d = x + bend; let c = cusp(y, 27.0, sd + 2) * smooth(26.0, 4.0, d) * smooth(-38.0, -14.0, d); let rip = smooth(0.1, 0.5, gn(V(y / 95.0, 7.7, 0.4), sd + 3));
-            o.z = if d < 0.0 { -0.046 * d * (1.0 - 0.35 * smooth(-22.0, -40.0, d)) } else { -(0.046 * d.min(26.0) + 0.020 * (d - 26.0).max(0.0)) }; o.z += 0.13 * c; o.z += 1.05 * (1.0 - rip) * (-((d - 62.0) / if d > 62.0 { 13.0 } else { 17.0 }).powi(2)).exp() - 0.40 * rip * (-((d - 58.0) / 30.0).powi(2)).exp(); o.z = o.z.max(-11.0);
+            o.z = if d < 0.0 { -0.046 * d * (1.0 - 0.35 * smooth(-22.0, -40.0, d)) } else { -(0.046 * d.min(26.0) + 0.020 * (d - 26.0).max(0.0)) }; o.z += 0.05 * c; o.z += 1.05 * (1.0 - rip) * (-((d - 62.0) / if d > 62.0 { 13.0 } else { 17.0 }).powi(2)).exp() - 0.40 * rip * (-((d - 58.0) / 30.0).powi(2)).exp(); o.z = o.z.max(-11.0);
             if d < -46.0 { let w = smooth(-46.0, -62.0, d); o.z += w * (2.6 + 2.2 * fb(x / 26.0, y / 26.0, sd + 6, 4)); }
             if fp < 0.12 && o.z > -1.0 { let r = smooth(0.12, 0.03, fp); o.z += r * 0.0035 * gn(V(x / 0.9, y / 0.5, 0.2), sd + 9) + r * 0.002 * gn(V(x / 0.23, y / 0.16, 0.2), sd + 10) * smooth(0.6, 1.4, o.z); } }
-        1 => { o.z = -9.5 + 1.2 * fb(x / 60.0, y / 60.0, sd, 3) + 4.5 * smooth(-60.0, -190.0, x); o.stony = 1.0; o.weed = 0.5; }
+        1 => { let r = x.hypot(y); o.z = -9.5 + 1.2 * fb(x / 60.0, y / 60.0, sd, 3) + 4.5 * smooth(-60.0, -190.0, x) + 4.6 * smooth(48.0, 14.0, r + 9.0 * gn(V(x / 17.0, y / 17.0, 0.4), sd + 4)); o.stony = 1.0; o.weed = 0.5; }
         2 => { o.z = -7.5 - 0.035 * (x - 10.0).max(0.0) + 1.0 * fb(x / 40.0, y / 40.0, sd, 3); o.z = o.z.max(-17.0); o.stony = 1.0; o.weed = 0.4; }
         3 => { // shingle: 1 in 7.5, ridges left by older storms, a step at the foot
             let c = cusp(y, 9.5, sd + 2); let d = x + 1.5 * gn(V(y / 40.0, 0.3, 0.2), sd); let up = -d * 0.133; o.z = if d < 0.0 { let u = up.min(2.6 + 0.10 * (up - 2.6).max(0.0)); u + 0.11 * c * smooth(0.0, 0.7, u) * smooth(2.1, 1.2, u) + 0.16 * (-((u - 2.45) / 0.16).powi(2)).exp() + 0.07 * (-((u - 1.55) / 0.10).powi(2)).exp() } else if d < 9.0 { -0.133 * d - 0.35 * smooth(5.0, 9.0, d) } else { -1.55 - 0.022 * (d - 9.0) }; o.z = o.z.max(-10.0);

@@ -12,7 +12,8 @@ pub type V3 = [f32; 3];
 #[inline] pub fn sat(x: f32) -> f32 { x.clamp(0.0, 1.0) }
 #[inline] pub fn smooth(a: f32, b: f32, x: f32) -> f32 { let t = ((x - a) / (b - a)).clamp(0.0, 1.0); t * t * (3.0 - 2.0 * t) }
 pub fn lum(c: V3) -> f32 { 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
-pub fn threads() -> usize { std::thread::available_parallelism().map(|x| x.get()).unwrap_or(4) }
+/// Threads to use; `THREADS` in the environment sets another number (no result may depend on it).
+pub fn threads() -> usize { if let Some(n) = std::env::var("THREADS").ok().and_then(|v| v.parse().ok()) { return n; } std::thread::available_parallelism().map(|x| x.get()).unwrap_or(4) }
 /// Splits `data` into pieces of `size` and hands them to all threads; the piece number comes first.
 pub fn par<T: Send, F: Fn(usize, &mut [T]) + Sync>(data: &mut [T], size: usize, f: F) {
     let n = data.len().div_ceil(size); let next = AtomicUsize::new(0); let len = data.len(); let p = data.as_mut_ptr() as usize;
