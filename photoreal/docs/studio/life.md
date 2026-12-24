@@ -415,11 +415,11 @@ All 1600 x 1000, offline drawings, on the picture branch in `pictures/`. Light, 
 | `settling` | one bowl folds among the round ceilings | the shaft of falling dust is faint |
 | `cord` | the sail over rows of living foam | the keel is out of sight |
 | `drycharge` | a hover, eye to eye | the lawn behind is a blur |
-| `falsefloor` | hangfoots walking the underside of the roots | hazy; the feet are hidden |
+| `falsefloor` | hangfoots walking the underside of the roots, over the dark | the feet are half hidden |
 
 `sawtooth-three-bands` shows one place in visible light, near infrared (leaves turn bright) and heat (the herd at 294 K stands out of a wood at 281). A change of band asks the same bodies for other wavelengths; nothing is grown again.
 
-Clips, in `clips/`: a tree going up; dawn over the skipcoins; skids over a rise; the flat land getting up at dusk; a hover coming to the lens. Every motion is a formula of time and seed, so any frame can be asked for alone.
+Clips, in `clips/`, 24 a second, 720 x 450: `tree-falls-up`, `dawn-over-the-skipcoins`, `the-flat-land-gets-up`, `a-hover-comes-near`, `the-herd-comes-over`. Every motion is a formula of time and seed, so any frame can be asked for alone. The dawn and the dusk are the best of them. In the dawn the light does not arrive with the leap, only the leap does; the hover's lawn flickers.
 
 `rounds/` holds one sheet for each round of choosing, with the weak ones left in.
 
