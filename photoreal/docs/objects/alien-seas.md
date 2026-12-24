@@ -11,10 +11,13 @@ Water worlds with imagined life, from sunlit shallows to the dark. Code: `photor
 1. **Two numbers of the planet record switch it on**, `imagined_life` and `imagined_land`. Both are off by default. Nothing else asks whether a world is alien.
 2. **Life also needs a fit world**: a liquid between its freezing and boiling points, warmth in which chemistry runs, and light or heat from below. A dry or boiling world with the switch on grows nothing.
 3. **With both off every place is bit for bit what it was.** Tests, and `same.sh` against the older program.
-4. **It extends the job `underwater`.** Water by wavelength, light field, waves, nets, beams, floor march and lamps are theirs. This job adds a layer of living things the same line of sight can meet, shade the same light, and give light back.
-5. **Colours come from causes.** A pigment is a band of absorption placed by the star's light left at that depth; tissue colour follows by Kubelka and Munk. No colour is typed in as RGB.
-6. **Living light is counted in photons a second** and stored by wavelength. It lights floor, water and bodies near it. It is a billionth of sunlight, and the pictures need a camera to match.
-7. **One knob for detail**: the error allowed on screen, in pixels. Shapes are made again for each halving of their size on screen.
+4. **Second pass: no sea owns a list of animals.** A place is turned into 14 numbers (section 5). The shared generator `life-core` draws founding plans that suit them, branches kin, and lets a food web decide who is there, how many, and in what groups.
+5. **One grower makes every animal** from its record: flesh as lofts that melt together (the code of the job earth-animals), a skin with mouth, slits, plates and folds, then fins, paddles, arms, gills, eyes and lamps.
+6. **Nobody slides.** A stroke is counted from the way swum. Schools, hunts and the daily climb are closed forms of time, or run again from noon; any frame can be asked for alone.
+7. **Reefs are grown, not drawn**: layer on layer by light and food in a small box. Domes, tables and fingers are what comes out.
+8. **Colours come from causes.** A pigment is a band of absorption; tissue colour follows by Kubelka and Munk. No colour is typed in as RGB. Living light is counted in photons a second.
+9. **One knob for detail**: the error allowed on screen, in pixels.
+10. **Divers are a size reference of the picture tool** (`--divers`), off by default and no part of a world.
 
 ## 2. The two switches
 
@@ -51,7 +54,14 @@ Depth zones follow light (share left by wavelength), not a table: which pigments
 | `mesh.rs` | sheets, tubes, lathes, balls made for an error; box tree; copies | exact |
 | `life.rs` | tissue, jelly, hits, shadows, openness, sun map, living light | shadows exact near a point, stored farther; stored light within 12 % of the full sum (tested) |
 | `grow.rs` | stalks, blades, rafts, roots, baskets, combs, fans, shelves, plumed tubes, tufts, domes, curtains, hangers, a diver for size | shapes OURS |
-| `swim.rs` | bells, barrel strings, fin swimmers, walkers, schools, giants, and how each moves | speeds from measured laws, forms OURS |
+| `../life-core/sea.ts` | conditions, laws of water, founding plans, kin, soundness test, food web | laws marked there; weights OURS |
+| `plan.rs` | works out the conditions, asks the generator, reads its record | light, pressure, sight exact from the water's own numbers; food and oxygen PRIOR |
+| `body.rs` | grows one body and bends it for a moment | forms OURS |
+| `fauna.rs` | who stands where; schools, hunters, the great sifter and its riders | numbers from the web; places by seed |
+| `reef.rs`, `stand.rs` | builders and their guests, ice roof, meadow of lamps | growth law from published models, weights OURS |
+| `daily.rs` | the climb by night | light level exact; speed measured |
+| `afloat.rs` | sails and pads on the surface | forms OURS |
+| `swim.rs` | bells and barrel strings; the older fin swimmers and walkers, kept for the walking study | speeds from measured laws, forms OURS |
 | `land.rs` | nine sea floors behind the trait `Land` of `dive/floor.rs` | forms OURS, from named causes |
 | `brine.rs` | a lake on the floor: mirror, milk, slow waves | mirror exact; milk OURS |
 | `globe.rs` | moons, and the planet from orbit laid over `planet-clouds` | moon light checked against the full Moon |
@@ -80,29 +90,64 @@ A lamp of 1e12 photons a second gives .3 billionths of sunlight at 1 m (DERIVED)
 It lights its surroundings through a store of cells: sources farther than two cells are summed once a cell, nearer ones one by one, and the share passes smoothly from one to the other.
 
 ### 4.3 Movement
-- Swimmers: swing .2 of the length, speed `3.3 x swing x beat` for large ones and `Re = .03 Sw^(4/3)` for small ones [10, 11]; Strouhal number near .3 (tested).
-- Fins that carry waves: wavelength about 20 times the mean swing [12]; number of waves follows from fin height.
-- Bells: squeeze, slow opening, rest. Flat bells row, tall ones jet [13]; the pause is where they gain way without effort [14].
-- Walkers: neighbouring legs half a step apart, each foot down for two thirds of the round (PRIOR).
-- Schools and wakes are closed forms of time, so any frame can be asked for alone.
+- **Stroke from way.** Phase of a stroke = way swum over the way of one stroke: .7 body lengths a beat for a waving body, about one span for wings, and so on (`body::stroke`). A test asks that a beat ends where it began.
+- **Drives.** Wave: swing .02 - .0825 u + .1625 u2 along the body, one to one and a half waves. Wings: the tip follows the foot and the blade twists; real rays lie on a line from .4 waves on the fin (flappers) to 1.3 (ripplers) [40]. Rippling fins: 1 to 5 waves. Paddles: each .22 of a beat after the next; krill use about that lag and it gives the most thrust [37]. Jets: squeeze, slow opening, rest [13, 14].
+- **Marks stay on the skin.** A body is grown at rest and then bent. Patterns, scars and rays are read at the resting point.
+- **School** (`fauna::member`). Each member keeps its own spot in a ragged cloud, wanders round it, and keeps about .85 of its length from others.
+- **Hunt.** The hunter swims a figure of eight through the school's middle. All within reach of its line move straight away from it, so a hole opens before it and closes behind: the fountain seen in real schools [38]. A test asks that none is run over and none leaps faster than 9 m/s.
+- **Daily climb** (`daily.rs`). Drifting eaters keep to one light level. Its depth is `ln(light above / level) / k`. The layer follows it no faster than 5.5 cm/s; lantern fish were measured at 3 to 4 cm/s [31]. On anadyne it lies at 185 m at noon and at 10 m by night (DERIVED).
+- **Sway.** Soft rooted things lean with the swell near the surface and slowly in the current below. One wave runs through a bed. Stalks and fans lean less.
 
 ### 4.4 Depth and scale
 A black thing is lost to sight at about 4.8 over the beam loss [15]: 40 to 70 m in the clear water here. The giant is placed inside that distance and against the light, a diver between. Fog and outlines do this work in games and films too [16, 17].
 
-## 5. Zones
+## 5. Who lives where: conditions, laws, web
 
-| Zone | Light | What lives there, and why there |
+### 5.1 The conditions
+Each place hands these to `life-core/sea.ts`. Nothing in the list is a name.
+
+| Condition | From |
+|---|---|
+| light left, its best wavelength, sight | the water's own absorption and scattering by band; sight = 4.8 over the beam loss [15] |
+| depth, height above the floor, pressure | place, gravity, density |
+| warmth | the world's surface, falling to cold deep water over some hundreds of metres (PRIOR) |
+| oxygen | the world's record; thinner when warm, half used up by 1000 m (PRIOR) |
+| lime | acidity and depth |
+| food made above, food from springs | plankton pigment and starlight; heat from below |
+| shelter, ice roof | kind of place; ice |
+
+### 5.2 The laws
+
+| Law | Effect on a body | Source |
 |---|---|---|
-| Bright shallows | nets of sunlight | domes and baskets on rock, tufts on sand, small swimmers |
-| Stalk forest | gold through leaves | stalks from rock to surface, held up by gas; far more leaf near the top, where the light is |
-| Rafts | beams between mats | mats with roots that hang into the blue; bells and schools in the shade |
-| Twilight slope | blue from above only | sifters that face the current; red hides, black at that depth |
-| Cave garden | one hole in the roof | leaves only under the hole; shelves, fans and hanging roots elsewhere, on walls and ceiling |
-| Brine lake | lamps | shells along the shore, plumed tubes behind, by height above the brine |
-| Vent city | lamps | tubes round running springs, by distance to one |
-| Open dark | their own | meadow of lamps, swimmers with rows of lights, wakes |
-| Ice roof | through ice and cracks | curtains and hangers rooted in the ice, walkers on the ceiling |
-| Soda sea | green, soft | towers of carbonate with turf and domes |
+| Hunting by sight pays less as light and sight fall | slow lives, weak muscle, wide mouths and jelly in the deep; fast forked tails in the light | [30] |
+| Breath limits activity, more so when warm | no quick hunters where oxygen is missing; outer gills | [41] |
+| Eyes grow through the dusk and shrink again below it | eye size; blind kinds with feelers | [32] |
+| Food sinking past depth z falls as `(z/100)^-.86` | few and small animals in the deep | [34] |
+| A tenth is passed on at each rung (3.7 to 12.4 % measured) | few hunters | [33] |
+| Eaters outweigh their food by hundreds to thousands | who eats whom | [33] |
+| Lime | plates only where it can be laid down and something hunts | PRIOR |
+| Three in four open-water animals can glow | lamps, shown only below a ten-thousandth of daylight | [36] |
+| Hiding: red or black in blue light, clear or mirrored in open water, patterns in lit thickets | pigments, jelly, silver, dark back and pale belly | [35] |
+| Room, stiffness of the water, shelter | which drive pays: wings in the open, ripplers in thickets, paddles in cold water | OURS |
+
+### 5.3 The web
+Kin of six founders at many sizes try for a living in three passes. Unsound plans go first: too little or too much blade, parts that cut through each other, no outline, bad trim. Of the first 58 seeds 10 were rejected (COUNTED). Then food goes up the rungs, numbers follow from what one body burns, near twins compete for one trade, and kinds too rare to meet a mate drop out. Hunted kinds school where hunters can see.
+
+Tests: two seas share no kind; a change of one cause changes its own result (light, oxygen, sight, lime); no food, no life; carbon burnt stays under what the food gives; the slope of numbers against mass lies between -.55 and -1.6; hunters stand above their prey.
+
+**What a picture shows is a lucky moment.** Numbers in view are thrown by chance from the web. A picture waits until at least six kinds are about (`--lucky 6`; 0 gives the plain odds). In the dark it waits for kinds that glow, since the rest cannot be seen. `WHO=1` prints the conditions, the kinds and which of them were lucky.
+
+@@SEAS@@
+
+### 5.4 Reefs
+`reef.rs` holds a box of 84 x 84 x 58 cells. Each step a layer is laid with thickness `light x sky seen + food x room - cost`, uneven by the skin's own vigour. Food is less where neighbours crowd. This is growth limited by supply, as published for corals [39]; the builders here are no corals, and reefs by microbes and sponges are known from the rocks and from today's sea [42]. Where light is dear a layer is spread sideways, which makes a foot and then a table. Each point keeps when it was laid and whether its skin lives. The skin ends in a pale lip; behind it lie bare layers with yearly bands, a film of turf, holes of borers and old wounds that show older layers. Shells, fans and tufts settle on the bare parts only. Light goes a little way into the living skin, red farthest; in measured coral tissue the pale skeleton below spreads it [43].
+
+### 5.5 Water
+Sheets of cloudier water lie at given depths (`strata`). They are .35 to 2.5 m thick; thin layers of 10 cm to 3.5 m have been measured, and thicker cloud near the floor [44]. Slow waves run along them. Light is still absorbed and scattered in eight bands along every line of sight. A lamp within a few metres brings back red; farther away red is lost, as it must be.
+
+### 5.6 On the surface
+Sails and pads stand on the waves at their own place and gather in lines along the wind. A sail is set 40 degrees to its float, left or right handed, as in *Velella* [45]. Bodies above the water are lit by the star, the sky and the sea, with light through thin sails.
 
 ## 6. How others do it, and what is taken
 
@@ -157,37 +202,19 @@ COUNTED for a picture 3024 pixels wide (3024 x 1701; at 3024 x 1890 the same sha
 | 4 | living light grey and orange; purple too blue; moons lost in the day sky | the 1e-12 floor in the shared colour function; stronger green absorption; evening light |
 | 5 | the same swimmer in four seas; curtains hanging below the ice; dull cave; rafts with clean scalloped rims; giant's paddles cut off square, mouth like a shuttlecock; beads for skin | animals chosen by world and place; strings begun inside the ice; lamps and a denser garden; fringes; rounded worn paddles, basket of plates; weaker cups |
 
+Second pass:
+
+| Round | Worst faults | Cure |
+|---|---|---|
+| 1 | one swimmer and two jellies in every sea; growths like plastic boulders; colonies grown into square boxes | generator, web and grower; layered growth; growth slowed by a colony's own size |
+| 2 | giant seen from behind and dark; soda and window one tint; baskets like cut paper | giant placed side on; sheets of cloudier water, clearer sea between; thick quilted walls |
+| 3 | combed streaks on the giant; jellies like lamps in the dark; floaters lost in the distance; schools like eggs | riders in beds, softer light; dimmer jelly; eye near the water; ragged schools |
+| 4 | every colony still a dome; dark too empty; night sea bright blue | tables and fingers; the picture waits for lit kinds; true night light |
+| 5 | all places reported 27 C; growths did not start in two of five builders | warmth from the planet and depth; growth step fixed |
+
 One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a fractional power of it is not a number. One such point made rays run for ever, and drawing some 60 times slower. Shapes now drop such points and a test counts the work of a ray.
 
-## 9. What still gives each picture away
-
-- **All of them:** plants do not sway together with the swell; near skins repeat one kind of bump; animals are sound but plain, with no wear, scars or growth on them.
-- **Planet from orbit:** the clouds are those of a planet the size and spin of Earth, drawn by `planet-clouds` over an all-sea map, not of this world's longer day. The two moons share one kind of ground. Cloud grain shows in smooth decks.
-- **Sea with moons:** some cloud edges are combed into fine teeth, a fault of the stored sky; the sea is a little too even.
-- **Upward view:** mats are black cut-outs; a real eye would see some brown in them. The moons should also throw glints.
-- **Shallows:** domes are too large and round-shouldered, like boulders with skin; their bare flanks have no holes, sand line or small guests. Sand meets them too cleanly.
-- **Stalk forest:** leaves are all clean and whole, none torn, spotted or overgrown.
-- **Rafts:** the underside is dim and plain; roots kink in straight pieces close by.
-- **Twilight slope:** baskets and fans all stand well apart, each a specimen; no crowding, nothing broken or lying down.
-- **Cave garden:** the far half falls into even dark; the shaft of light is weaker than photographs of such places show; roots crowd the roof more than anything grows on the walls.
-- **Brine lake:** the mirror is faint, and the shore lacks the sharp dark line of real ones; tubes are too alike in height.
-- **Vent city:** the front thicket is one kind at one height, and black where the lamps miss; the right-hand tower's shelf is a plain slab; pale crust on the towers is too clean.
-- **Giant:** its outline is good; its skin has no detail when a clip brings it near.
-- **Open dark:** lamps of the meadow are round dots of nearly one size far off; the diver's light has no beam.
-- **Ice roof:** strings and straps are stiff and meet the ice on a clean line, with no holdfast or shade where they enter, so at first look some seem to hang from nothing; the roof lacks fine crystals close by.
-- **Soda sea:** the dullest picture: haze hides the towers' form, and turf on them is too thin to see.
-- **Purple sea:** colour is right for the pigments given but close to a filter; little else in it says "no oxygen".
-- **Red dwarf's sea:** light is greener and less strange than expected, since water takes the red whatever the star.
-- **Stone hoops:** the hoop shows no reason for its shape, which is the point of the switch, but it also lacks rubble below.
-
-## 10. Next
-
-1. Join the switches and sea numbers to the shared planet record, with alien-lands.
-2. Hand cover from the last solids to the floor's share by a law, and blooms to the orbit colour.
-3. Slow sway: stalks and tufts stand still in clips; only swimmers, light and water move.
-4. Shadows of living light. Today it passes through bodies.
-5. More bands. Two places were drawn in near infrared (`bands/`); under water thermal infrared shows only the water against the lens. Tissue is known only between the pigment bands given; no measured value exists for imagined life, so the interface must say so.
-
+@@FAULTS@@
 ## 11. Sources
 
 No paper site could be opened from here. Everything marked SUMMARY was seen only as a search summary, and the numbers taken from it are marked by that. Open the paper before relying on one.
@@ -221,5 +248,31 @@ No paper site could be opened from here. Everything marked SUMMARY was seen only
 27. Johnsen 2005, The Red and the Black. https://complete.bioone.org/journals/integrative-and-comparative-biology/volume-45/issue-2/45.2.234/The-Red-and-the-Black--Bioluminescence-and-the-Color/10.1093/icb/45.2.234.full SUMMARY: deep animals red, black or clear
 28. Ice algae and platelet ice. https://www.sciencelearn.org.nz/resources/antarctic-life-microalgae SUMMARY
 29. Giant kelp canopy: .03 to 8 m2 of blade a m2 of sea, light under it down to 10 %. https://int-res.com/abstracts/meps/v375/p101-112 SUMMARY
+
+Added in the second pass. All SUMMARY: each was read as a search summary, not as a full paper.
+
+30. Childress and Mickel 1985, Seibel and others, visual interactions hypothesis. https://pmc.ncbi.nlm.nih.gov/articles/PMC2442854 : metabolism of open-water animals falls with depth as hunting by sight falls. The view has critics (Ikeda 2006)
+31. Diel migration along a light level. https://pmc.ncbi.nlm.nih.gov/articles/PMC8364114 and https://link.springer.com/content/pdf/10.1007/s00227-012-1973-y.pdf : layers follow one light level; fish climb at 3 to 4 cm/s
+32. Warrant and Locket 2004, Vision in the deep sea. https://cambridge.org/core/journals/biological-reviews/article/vision-in-the-deep-sea/3A8B971B023A9FDC48E4B863B3B801FF ; eye size rises to 1000 m and falls below: https://www.frontiersin.org/articles/10.3389/fevo.2022.787315
+33. Barnes and others 2010, predator and prey sizes. https://ueaeprints.uea.ac.uk/id/eprint/31489/ ; North Sea transfer 3.7 to 12.4 %, mean ratio 109:1: https://int-res.com/abstracts/meps/v240/p11-20
+34. The Martin curve. https://en.wikipedia.org/wiki/Martin_curve ; range of the exponent .70 to .98: https://pmc.ncbi.nlm.nih.gov/articles/PMC7101343
+35. Johnsen 2014, Hide and seek in the open sea. https://scholars.duke.edu/publication/962047
+36. Martini and Haddock 2017, 76 % of open-water animals glow, at every depth. https://pmc.ncbi.nlm.nih.gov/articles/PMC5379559/
+37. Ford and others 2019, paddling in a wave. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6837200/
+38. Escape of schools, the fountain, 2024. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11603345/
+39. Kaandorp and others, growth of stony corals limited by supply. https://pmc.ncbi.nlm.nih.gov/articles/PMC1634949 and https://pmc.ncbi.nlm.nih.gov/articles/PMC3542083
+40. Rosenberger 2001, rays from flapping to rippling. https://pmc.ncbi.nlm.nih.gov/articles/PMC2739381 (a later paper that reports it)
+41. Deutsch and others 2020, metabolic index. https://www.nature.com/articles/s41586-020-2721-y.pdf
+42. Reefs of sponges and microbes. https://en.wikipedia.org/wiki/Sponge_reef and https://pmc.ncbi.nlm.nih.gov/articles/PMC7443946
+43. Wangpraseurt and others 2012, light in coral tissue. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3427877/
+44. Thin layers and nepheloid layers. https://en.wikipedia.org/wiki/Nepheloid_layer , https://www.wikipedia.com/wiki/Thin_layer
+45. Francis 1991, sail of Velella. https://cob.silverchair.com/jeb/article-pdf/158/1/117/3284054/jexbio_158_1_117.pdf
+46. Monzon and others 2024, Real-time underwater spectral rendering. https://diglib.eg.org/handle/10.1111/cgf15009 : single scattering in view-shaped cells, many-times scattered light from measured downwelling loss, over 60 frames a second on a GTX card
+47. Akkaynak and Treibitz 2018, light lost and light added need different factors. https://openaccess.thecvf.com/content_cvpr_2018/html/Akkaynak_A_Revised_Underwater_CVPR_2018_paper.html : holds here by itself, since each band is followed alone
+48. Dudash, Animated crowd rendering, GPU Gems 3. https://developer.nvidia.com/gpugems/GPUGems3/gpugems3_ch02.html : poses kept in a texture, near 10 000 animated figures at 30 frames a second
+49. Horvath 2015, wave spectra; Dupuy and Bruneton 2012, whitecaps. https://unpaywall.org/10.1145%2F2791261.2791267 , https://liris.cnrs.fr/Documents/Liris-5812.pdf
+50. Strands of *Melosira* under ice floes, metres long and attached; brine channels. https://en.wikipedia.org/wiki/Ice_algae
+51. Lingam and Loeb 2018, life in sunless seas may be starved of phosphorus. https://arxiv.org/pdf/1806.00018 : a reason to keep such seas thinly peopled
+52. Riders and scars on whales. https://www.frontiersin.org/articles/10.3389/fmars.2022.846558
 
 READ in the repository: `COMMON.md`, `LOOK.md`, `PLANETS.md`, `planet-architecture.md`, the code of `underwater`, `planet-ocean` and `planet-water`; in part `universe-architecture.md`, `reef-life`, `planet-clouds` and `planet-climate`.
