@@ -41,7 +41,7 @@ ROOT = HERE.parents[2]
 DATA = json.loads((ROOT / 'data/parts/instant.json').read_text())
 SUMMARY = json.loads((HERE / 'summary.json').read_text())
 FITFILE = HERE / 'fit.json'
-SCENES = Path('/Volumes/X10 Pro/tmp/film-instant/scenes')
+SCENES = Path('$LAB/tmp/film-instant/scenes')
 CALIBRATE = ['polaroid_600', 'polaroid_sx70_1972', 'time_zero']
 BANDS = ('shadow', 'mid', 'high')
 

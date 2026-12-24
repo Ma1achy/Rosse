@@ -65,7 +65,7 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 Image.MAX_IMAGE_PIXELS = None
-CACHE = os.environ.get("GDM_CACHE", "/Volumes/X10 Pro/tmp/dust-gas-rules/metrics/cache")
+CACHE = os.environ.get("GDM_CACHE", "$LAB/tmp/dust-gas-rules/metrics/cache")
 SIG_T = float(os.environ.get("GDM_SIGMA", 1.0))  # common PSF sigma in frame px (env GDM_SIGMA)
 ZONES = {"in": (0.15, 0.4), "out": (0.4, 0.9)}
 
@@ -586,7 +586,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--geometry"); ap.add_argument("names", nargs="*")
     ap.add_argument("--fit"); ap.add_argument("--preview")
-    ap.add_argument("--outdir", default="/Volumes/X10 Pro/tmp/dust-gas-rules/metrics/view")
+    ap.add_argument("--outdir", default="$LAB/tmp/dust-gas-rules/metrics/view")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--table", help="re-print the summary from a saved JSON-lines output (range flags from --geometry)")
     ap.add_argument("--jobs", type=int, default=1, help="images measured in parallel")
