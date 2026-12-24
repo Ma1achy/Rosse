@@ -20,7 +20,7 @@ fn cg_has(sys: u32) -> bool { return vt_systems[sys].key.w != 0u; }
 fn cg_texel(sys: u32) -> f32 { return vt_edge(cg_level(sys)) / CG_CELLS; }
 fn cg_reach(sys: u32) -> f32 { return bitcast<f32>(vt_systems[sys].key.z); }
 
-// Births over their share in the undisturbed disc (carried.ts births): gas makes stars as its column to the power 1.4
+// Glow of the gas over its share in the undisturbed disc: gas makes stars as its column to the power 1.4
 // (Kennicutt 1998), and a disc drawn thinner, which was barely unstable before, falls under the threshold and faster (Bigiel+2008).
 fn cg_births(thin: f32) -> f32 { let t = clamp(thin, 0.02, 8.0); return pow(t, select(1.4, 0.4, t > 1.0)); }
 
@@ -125,7 +125,7 @@ fn star_local(p: vec3f, fp: f32, world: vec3f) -> Light {
   if (c.stars > 0.0) { j += (spectrum(3u) + spectrum(4u) + spectrum(6u)) * c.stars; }
   if (c.still <= 0.0) { return j; }
   let s = cg_disc_stars(c.at, fp);
-  return j + (s.old + s.young * cg_births(c.thin)) * (c.still * c.thin);
+  return j + (s.old + s.young) * (c.still * c.thin);
 }
 fn dv_level_w(p: vec3f) -> f32 {
   var w = dv_level_disc(p);

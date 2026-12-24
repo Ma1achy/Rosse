@@ -76,7 +76,7 @@ export class RingMap extends PlaceMap {
     const { kick, size, at: c, time, speed, kpcPerUnit, core } = this.o, dx = x - c[0], dy = y - c[1], q = Math.hypot(dx, dy) / size;
     const kappa = Math.SQRT2 / Math.hypot(Math.hypot(x, y), core), phase = kappa * time * speed * KPC_PER_KMS_MYR / kpcPerUnit;
     // Gas that has swung in and out more than once has met its neighbours and lost the motion.
-    const swing = Math.sin(phase) * Math.exp(-((phase / 9) ** 2));
+    const swing = Math.sin(phase) * Math.exp(-((phase / 7.5) ** 2));
     const move = kick * 2 / (1 + q * q) / size * swing / kappa;
     out[0] = x - dx * move; out[1] = y - dy * move; out[2] = z;
   }
@@ -150,7 +150,7 @@ export function displacedParts(p: ProceduralGalaxyParams, kpc: number): Displace
   const parts: DisplacedPart[] = [];
   if (ram > 1e-3) map = new WindMap(REST, { strength: ram, angle: (p.ramAngleDeg ?? 32) * Math.PI / 180, dip: .5, reach: 6 * ram, seed: p.seed >>> 0, winding });
   else if (ring > 1e-3) {
-    map = new RingMap(REST, { kick: .62 * ring, size: 1.5, at: [.42 * ring * Math.cos(way), .42 * ring * Math.sin(way)], time: p.encounterMyr ?? RING_MYR, speed, kpcPerUnit: kpc, core: .2 });
+    map = new RingMap(REST, { kick: .7 * ring, size: 1.5, at: [.42 * ring * Math.cos(way), .42 * ring * Math.sin(way)], time: p.encounterMyr ?? RING_MYR, speed, kpcPerUnit: kpc, core: .2 });
     parts.push({ key: 1, share: .08 * ring, map: null, params: { ...plain, bulge: .86, bulgeSize: .4, bulgeFlat: .78, sersicN: 3, arms: 0, armStrength: 0, flocc: 0, bar: 0, ring: 0, dust: 0, knots: 0, gasFraction: 0 } });
   }
   if (polar > 1e-3) {

@@ -1,13 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { generateGalaxySplats, PRESETS } from '../../src/photometric/procedural';
+import { randF32 } from '../../src/core/rng';
+import { PRESETS } from '../../src/photometric/procedural';
 import { newMapSample, type DeformationMap, type Vec3 } from '../../src/photometric/scene/deformation';
 import { OpenMap, RingMap, WindMap } from '../../src/photometric/scene/displaced';
 import { buildGalaxyScene } from '../../src/photometric/scene/galaxy-spec';
-import { births, carry, CARRY_CELLS, CARRY_MOST, CARRY_STORED, weighBirths, type CarriedField } from '../../src/photometric/volume/carried';
+import { birthplaces, carry, CARRY_CELLS, CARRY_MOST, CARRY_STORED, type CarriedField } from '../../src/photometric/volume/carried';
 import { carriedContent, CarriedBricks, carriedKey, hangBricks } from '../../src/photometric/volume/carried-gpu';
 import { withCarried } from '../../src/photometric/volume/carried-wgsl';
-import { metaComponent, SplatComponent, Word } from '../../src/photometric/types';
 import { VT_EMPTY, VtNodeWord } from '../../src/photometric/volume/layout';
 import { VT_IDENTITY } from '../../src/photometric/volume/placement';
 import { VtTree } from '../../src/photometric/volume/tree';
@@ -119,12 +119,19 @@ describe('nothing where it is off', () => {
   });
 });
 
-it('lets folded gas bear more stars than drawn out gas, and keeps the light of the young', () => {
-  expect(births(1)).toBe(1); expect(births(4)).toBeGreaterThan(1.5); expect(births(.25)).toBeLessThan(.2);
-  const [ring] = buildGalaxyScene({ ...PRESETS.cartwheel_ring, nStellar: 3000 }).galaxies, part = generateGalaxySplats(ring!.spec.params), f = part.splats, words = new Uint32Array(f.buffer, f.byteOffset, f.length);
-  const light = () => { let all = 0; for (let i = 0; i < part.count; i++) { const o = 16 * i, a = f[o + Word.log_amp]!; if (metaComponent(words[o + Word.meta]!) === SplatComponent.CLUMP) all += a > 20 ? a : Math.log1p(Math.exp(a)); } return all; };
-  const at = f.slice(), was = light();
-  weighBirths(f, part.count, ring!.map!);
-  expect(light() / was).toBeCloseTo(1, 3);
-  expect(f.some((x, i) => x !== at[i])).toBe(true);
+it('moves births to the gas that was pressed together, and keeps their number', () => {
+  // What lay between 1 and 2 is pressed on a ring round 1.5; inside, the gas is drawn out.
+  const to = (r: number) => r < 1 ? 1.4 * r : r < 2 ? 1.4 + .2 * (r - 1) : r - .4;
+  const map = { kind: 'tidal', scale: 1, map: (x: number, y: number, z: number, _h: boolean, out: { x: Vec3 }) => { const r = Math.hypot(x, y), k = to(r) / Math.max(r, 1e-9); out.x[0] = k * x; out.x[1] = k * y; out.x[2] = z; } } as unknown as DeformationMap;
+  const place = birthplaces(map, VT_IDENTITY, r => 20 * Math.exp(-r), 3, 5), before = [0, 0], after = [0, 0];
+  for (let i = 0; i < 4000; i++) {
+    // Drawn as the disc at rest bears them.
+    let r = 0, k = 0; do { r = 3 * randF32(9, 1, i, k++); } while (randF32(9, 2, i, k) > r * Math.exp(-1.4 * r) * 2);
+    const f = 6.283 * randF32(9, 3, i, 0), at = Math.hypot(...place(r * Math.cos(f), r * Math.sin(f), i));
+    for (const [q, n] of [[r, before], [at, after]] as const) if (q < 1) n[0]!++; else if (q < 2) n[1]!++;
+  }
+  expect(after[0]! / before[0]!).toBeLessThan(.8);
+  expect(after[1]! / before[1]!).toBeGreaterThan(1.5);
+  const still = birthplaces({ ...map, map: (x: number, y: number, z: number, _h: boolean, out: { x: Vec3 }) => { out.x[0] = x; out.x[1] = y; out.x[2] = z; } } as unknown as DeformationMap, VT_IDENTITY, r => 20 * Math.exp(-r), 3, 5);
+  for (let i = 0; i < 50; i++) expect(still(.05 * i, .3, i)).toEqual([.05 * i, .3]);
 });

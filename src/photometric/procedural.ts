@@ -27,7 +27,7 @@ import { bolometricUvNirPerLr } from './spectra';
 import { emitDiffuseStellarSubsystem } from './subsystems/diffuse-stellar';
 import { emitFractalDustSubsystem } from './subsystems/fractal-dust';
 import { VT_IDENTITY, vtPlace, type VtPlace } from './volume/placement';
-import { CARRY_MOST, carriedGas, weighBirths, type CarriedField } from './volume/carried';
+import { CARRY_MOST, carriedGas, moveBirths, type CarriedField } from './volume/carried';
 import { youngSources } from './volume/young-map';
 import { lightByAge } from './physics/stellar-ages';
 import {
@@ -255,7 +255,7 @@ export function emitPlacedGalaxy(params: ProceduralGalaxyParams,
   const place = vtPlace(map), own = map.kind === 'tidal' ? withLight(part.structureCtx.gas ? part.structureCtx : buildGalaxyStructureContext(params, true)) : undefined;
   const field = own && carriedGas(own, map, place, settings.carried);
   // The young stars' map goes with the disc, so it is made before they are moved.
-  if (own && field) { own.young ??= youngSources(part.splats, part.count, 0, 1, VT_IDENTITY); weighBirths(part.splats, part.count, map, own.young); }
+  if (own && field) { own.young ??= youngSources(part.splats, part.count, 0, 1, VT_IDENTITY); moveBirths(own, map, place, part.splats, part.count); }
   const flowDisturbance = new Float32Array(part.count);
   deformSplatRange(part.splats, new Uint32Array(part.splats.buffer), 0, part.count, map, flowDisturbance);
   return { ...part, flowDisturbance, ...own && field && { carried: { ctx: own, field } } };
