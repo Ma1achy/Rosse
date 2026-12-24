@@ -3,6 +3,8 @@
  * The check is separate from the sweep: points along the free part of each way are looked at against every triangle's height and every shape near.
  */
 import { hash4 } from '../../../src/photometric/body/land/noise';
+import { world } from '../../../src/photometric/body/land/relief';
+import { landRelief } from '../../../src/solid/land';
 import { gap } from '../../../src/solid/shapes';
 import { Space, type Body } from '../../../src/solid/space';
 import { add, along, len, mul, sub, unit, type V3 } from '../../../src/solid/vec';
@@ -51,7 +53,9 @@ export function solid(space: Space, p: V3): boolean {
   return hit;
 }
 const mid = unit([0.4, 0.55, 0.5]);
-export const WORLDS: [string, () => Space, V3?, number?][] = [['planet', () => new Space(planet())], ['moon', () => new Space(moon())], ['wood', () => new Space(forest()), mid, 120], ['town', () => new Space(village(9, mid)), mid, 80]];
+/** The live renderer's own dry world. */
+export const live = (seed = 4) => ({ relief: landRelief(world({ seed, gravity: 3.71, oldestGyr: 3.85 }, 3.3895e6)) });
+export const WORLDS: [string, () => Space, V3?, number?][] = [['planet', () => new Space(planet())], ['moon', () => new Space(moon())], ['wood', () => new Space(forest()), mid, 120], ['live', () => new Space(live())], ['town', () => new Space(village(9, mid)), mid, 80]];
 if (typeof process !== 'undefined' && process.argv[1]?.endsWith('paths.mjs')) {
   const N = Number(process.argv[2] ?? 1000), seed = Number(process.argv[3] ?? 1), only = process.argv[4];
   for (const [name, make, at, spread] of WORLDS) if (!only || only === name) run(name, make(), N, seed, at, spread);

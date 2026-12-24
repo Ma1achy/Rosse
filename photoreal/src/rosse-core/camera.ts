@@ -76,7 +76,8 @@ export interface FlightFrames {
   scene: Frame;
   known: readonly Frame[];
   /** Balls centred in frames of `known`, radius in the frame's units; `ground` turns with the ball. The flying speed follows the height above them. */
-  solid?: readonly { frame: Frame; ground: Frame; radius: number; /** of its land over the radius, by direction in `ground` */ height?: (d: [number, number, number]) => number }[];
+  solid?: readonly { frame: Frame; ground: Frame; radius: number; /** of its land over the radius, by direction in `ground` */ height?: (d: [number, number, number]) => number;
+    /** Where a point that goes from `from` by `way` first touches it, in `ground`: the place, and the way out of the solid (solid/space.ts). */ sweep?: (from: [number, number, number], way: [number, number, number]) => { at: [number, number, number]; n: [number, number, number] } | undefined }[];
 }
 
 export interface StructureAnchor3D {
@@ -465,7 +466,7 @@ export function flyBy(cam: CameraState, step: [number, number, number], frames?:
     return;
   }
   const from = cameraPlace(cam, frames);
-  const to = onGround(settle(move(from, convertVector(step, frames.scene, from.frame)), frames.known), frames);
+  const to = onGround(settle(halted(from, move(from, convertVector(step, frames.scene, from.frame)), frames), frames.known), frames);
   const flyPos: [number, number, number] = [...convert(to, frames.scene).offset];
   cam.flyPos = flyPos;
   cam.place = { at: to, flyPos: [...flyPos] };
@@ -504,6 +505,21 @@ function onGround(p: FramePosition, frames: FlightFrames): FramePosition {
     return move(p, convertVector([o[0]! / d * up, o[1]! / d * up, o[2]! / d * up], s.ground, p.frame));
   }
   return p;
+}
+/**
+ * The end of a way, or the place where it first meets a solid ball. Asked only of ways longer than a quarter of the height over the ground:
+ * shorter ones cannot pass it, and `onGround` lifts them over its finest relief.
+ */
+function halted(from: FramePosition, to: FramePosition, frames: FlightFrames): FramePosition {
+  let end = to;
+  for (const s of frames.solid ?? []) {
+    if (!s.sweep) continue;
+    const a = convert(from, s.ground).offset, b = convert(end, s.ground).offset, way: [number, number, number] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], h = above(s, from);
+    if (!(h > 0) || Math.hypot(...way) < 0.25 * h) continue;
+    const hit = s.sweep([...a], way);
+    if (hit) end = convert({ frame: s.ground, cell: [0, 0, 0], offset: hit.at }, from.frame);
+  }
+  return end;
 }
 /** Height above the nearest solid ball, scene units. */
 function clearance(cam: CameraState, frames?: FlightFrames): number {
@@ -876,11 +892,18 @@ export function stepFlyCamera(
     const dx = g.endPos[0] - g.startPos[0];
     const dy = g.endPos[1] - g.startPos[1];
     const dz = g.endPos[2] - g.startPos[2];
-    cam.flyPos = [
+    const next: [number, number, number] = [
       g.startPos[0] + dx * sQuintic,
       g.startPos[1] + dy * sQuintic,
       g.startPos[2] + dz * sQuintic,
     ];
+    if (frames?.solid?.length) {
+      // A straight way may lead through a world: it ends where it meets one.
+      const p = cameraEye(cam), way: [number, number, number] = [next[0] - p[0], next[1] - p[1], next[2] - p[2]];
+      flyBy(cam, way, frames);
+      const got = cameraEye(cam), short = Math.hypot(next[0] - got[0], next[1] - got[1], next[2] - got[2]);
+      if (short > 1e-3 * Math.hypot(...way) && short > 1e-12 * Math.hypot(...next)) { cam.goToFlight = null; cam.flyVel = [0, 0, 0]; return true; }
+    } else cam.flyPos = next;
     cam.flyVel = [dx * dsDu * invDur, dy * dsDu * invDur, dz * dsDu * invDur];
     const uRot = Math.min(1, u * 1.25);
     const sRot = uRot * uRot * (3 - 2 * uRot);

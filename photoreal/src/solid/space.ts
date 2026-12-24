@@ -306,6 +306,15 @@ function stop(gapAt: (p: V3) => number, way: V3, p: V3, u: V3, L: number, r: num
   return t;
 }
 
+/** The same question for a smooth ball about the middle, for a world whose land is not known: from outside, or undefined. */
+export function sweepBall(radius: number, p: V3, way: V3): { at: V3; n: V3 } | undefined {
+  const L = len(way); if (!(L > 0) || len(p) < radius) return undefined;
+  const u = mul(way, 1 / L), b = -dot(p, u), m = along(p, u, b), h2 = radius * radius - dot(m, m);
+  if (b <= 0 || h2 <= 0) return undefined;
+  const h = Math.sqrt(h2); if (b - h > L) return undefined;
+  const at = along(m, u, -h), l = len(at); return { at: mul(at, (radius + SKIN) / l), n: mul(at, 1 / l) };
+}
+
 /** Cells of width 2 / n of the cube's faces within `reach` m of a direction, once each. */
 function cellsOf(d: V3, reach: number, R: number, n: number, each: (face: number, i: number, j: number) => void): void {
   const { face, u, v } = faceOf(d), l2 = 1 + u * u + v * v, du = reach * l2 / (R * Math.sqrt(1 + v * v)) * n / 2 * 1.02, dv = reach * l2 / (R * Math.sqrt(1 + u * u)) * n / 2 * 1.02;

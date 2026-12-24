@@ -6,6 +6,7 @@ import { Ground, type Matter, type Relief } from '../../src/solid/ground';
 import { gap, gapLine, out, upright, type Shape } from '../../src/solid/shapes';
 import { Space, group, type Contents, type Mover } from '../../src/solid/space';
 import { CROUCH, STAND, STILL, advance, between, bodyOf, gait, nearLimit, step, stepOf, viewOf, visitor, type Visitor, type Wish, type World } from '../../src/solid/visitor';
+import { blocked, blockedLine, mended, type Obstacle } from '../../src/solid/way';
 import { add, along, cross, dot, flat, len, mul, sub, unit, type V3 } from '../../src/solid/vec';
 import { MadeRelief, compass, forest, moon, planet, roll, values, village } from '../../tools/objects/solid-ground/worlds';
 import { WORLDS, chances, run } from '../../tools/objects/solid-ground/paths';
@@ -63,9 +64,9 @@ describe('the ground', () => {
 });
 
 describe('no speed goes through', () => {
-  for (const [name, make, m, spread] of WORLDS) it(`${name}: 2,000 random ways, a metre to a light year`, () => {
-    const t = run(name, make(), 2000, 77, m, spread);
-    expect(t.through).toBe(0); expect(t.early).toBe(0); expect(t.touched).toBeGreaterThan(700); expect(t.short / t.ways).toBeLessThan(0.05);
+  for (const [name, make, m, spread] of WORLDS) it(`${name}: random ways, a metre to a light year`, () => {
+    const N = name === 'live' ? 150 : 2000, t = run(name, make(), N, 77, m, spread);
+    expect(t.through).toBe(0); expect(t.early).toBe(0); expect(t.touched).toBeGreaterThan(0.35 * N); expect(t.short / t.ways).toBeLessThan(0.05);
   });
   it('a world without ground nearby costs a root and no more', () => {
     const s = new Space(planet()); s.sweep([1e12, 0, 0], [0, 1e13, 0], { r: 0.3, tall: 1, up: [1, 0, 0] });
@@ -173,6 +174,21 @@ describe('flying', () => {
   });
   it('passes through solids only when asked, and comes free again', () => {
     const w = world(planet(), 3.71), v = stand(w, mid); v.mode = 'fly'; v.high = 0.25; v.ahead = mul(mid, -1); v.top = compass(mid)[1]; for (let k = 0; k < 600; k++) step(w, v, { ...STILL, ahead: 1 }, { through: true, sway: 0, kind: true }); expect(over(w, v)).toBeLessThan(-3); step(w, v, STILL); expect(v.tell).toMatch(/lifted/); expect(over(w, v)).toBeGreaterThan(0.2);
+  });
+});
+
+describe('journeys that fly themselves', () => {
+  const world_: Obstacle = { name: 'world', c: [0, 0, 0], r: 1 }, moon_: Obstacle = { name: 'moon', c: [0.2, 1.6, 0], r: 0.27 };
+  it('are told where an orbit is blocked, and proven free where it is not', () => {
+    const orbit = (e: number) => (t: number): V3 => { const p = 1.5 * (1 - e * e), r = p / (1 + e * Math.cos(t)); return [r * Math.cos(t), r * Math.sin(t), 0]; };
+    // Counted by angle, so the bend is a bound on the second derivative by angle.
+    expect(blocked(orbit(0.1), 0, 6.28, 4, [world_])).toBeUndefined(); expect(blocked(orbit(0.1), 0, 6.28, 4, [world_, moon_])?.name).toBe('moon'); expect(blocked(orbit(0.4), 0, 6.28, 8, [world_])?.name).toBe('world');
+  });
+  it('get round what stands between, and the way they get is tested', () => {
+    const r = chances(8); let mends = 0;
+    for (let n = 0; n < 400; n++) { const p = (): V3 => mul(unit([r() - 0.5, r() - 0.5, r() - 0.5]), 2.2 + 4 * r()), a = p(), b = p(), w = mended(a, b, [world_, moon_], 0.05)!; expect(w).toBeDefined(); expect(blockedLine(w, [world_, moon_], 0.05)).toBeUndefined(); if (w.length > 2) mends++;
+      let l = 0; for (let k = 1; k < w.length; k++) l += len(sub(w[k]!, w[k - 1]!)); expect(l).toBeLessThan(len(sub(a, b)) * 1.6 + 0.2); }
+    expect(mends).toBeGreaterThan(40);
   });
 });
 

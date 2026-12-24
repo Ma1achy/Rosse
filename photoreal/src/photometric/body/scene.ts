@@ -11,6 +11,8 @@ import { thinAir, type Air } from './air';
 import type { V3 } from './light';
 import { finestLevel } from './land/cube';
 import { groundHeight, world, type Land } from './land/relief';
+import { landRelief } from '../../solid/land';
+import { Space, sweepBall } from '../../solid/space';
 
 export interface Sphere {
   id: string;
@@ -77,11 +79,16 @@ function groundFrame(scene: BodyScene, s: Sphere, own: Frame): Frame {
 const heights = new WeakMap<Land, (d: V3) => number>();
 const heightOf = (land: Land, radiusM: number) => heights.get(land) ?? heights.set(land, groundHeight(world(land, radiusM), finestLevel(radiusM))).get(land)!;
 
+const spaces = new WeakMap<Land, Space>();
+const spaceOf = (land: Land, radiusM: number) => spaces.get(land) ?? spaces.set(land, new Space({ relief: landRelief(world(land, radiusM)) })).get(land)!;
+const POINT = { r: 0.005, tall: 0, up: [0, 0, 1] as V3 };
+
 /** Every frame a camera may enter in this system now, and its solid spheres. */
 export function systemFrames(scene: BodyScene): Required<Pick<FlightFrames, 'known' | 'solid'>> {
   const solid = scene.spheres.filter(s => s.albedo !== undefined).map(s => {
     const frame = sphereFrame(scene, s);
-    return { frame, ground: groundFrame(scene, s, frame), radius: s.radiusM, height: s.land && heightOf(s.land, s.radiusM) };
+    return { frame, ground: groundFrame(scene, s, frame), radius: s.radiusM, height: s.land && heightOf(s.land, s.radiusM),
+      sweep: (from: V3, way: V3) => s.land ? spaceOf(s.land, s.radiusM).sweep(from, way, POINT) : sweepBall(s.radiusM, from, way) };
   });
   return { known: [scene.frame, ...solid.flatMap(s => [s.frame, s.ground])], solid };
 }
