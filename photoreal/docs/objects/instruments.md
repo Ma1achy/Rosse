@@ -148,7 +148,7 @@ Proof: `look-through.ts` gives seven of them to the simulator of `cloud/observe`
 - Stuffs hold reflectance at eight wavelengths, no colours. Gold film, silvered glass, white paint, net and window glass all go through the same light.
 - A net is a share of rays let through, 72 %, taken by a fixed rule from the ray's own bits. Up close the wires themselves would have to be drawn: not done.
 - Mirrors are true: what is seen in them is traced. They do not throw sun spots on other things.
-- A change of band redoes the light only; shapes and seeds stay. In the thermal band the sky is a plain model (two windows), marked as such.
+- A change of band redoes the light only; shapes and seeds stay. Sheet `bands.png`: grass bright and sky dark in the near infrared, snow dark at 1.65 um, as they should be. The thermal band is weak: the sky is a plain model of two windows, a surface's warmth comes from the light on it at that instant with no lag through the day, and cloud below the summit is missing there. So those pictures are flat, and a cold world has no proper thermal sky.
 
 ## 9. Detail and cost
 
