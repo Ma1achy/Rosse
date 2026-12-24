@@ -10,8 +10,9 @@
  "craft": {
   "join": "cast",
   "sym": 4,
-  "thin": 4.2,
-  "lift": 1.35
+  "thin": 2.4,
+  "lift": 1.35,
+  "pipes": 7
  },
  "need": {
   "load": 1500,

@@ -11,7 +11,7 @@
   "join": "bolt",
   "drive": "pulse",
   "sym": 3,
-  "soft": 0
+  "soft": 1
  },
  "need": {
   "load": 400000,

@@ -261,6 +261,41 @@
    "good": "a hoop that is also at home; what flies is only the frame"
   },
   {
+   "id": "moon-car",
+   "step": 2,
+   "people": "harbour-city-now",
+   "base": "two seats, four wire wheels, a day of batteries",
+   "good": "two seats, four wire wheels, a day of batteries"
+  },
+  {
+   "id": "red-crawler",
+   "step": 4,
+   "people": "harbour-city-now",
+   "base": "six wheels and no one to help",
+   "good": "six wheels and no one to help"
+  },
+  {
+   "id": "moon-home-car",
+   "step": 5,
+   "people": "harbour-city-now",
+   "base": "four people for a month under pressure",
+   "good": "four people for a month under pressure"
+  },
+  {
+   "id": "yard-tug",
+   "step": 5,
+   "people": "harbour-city-now",
+   "base": "one person, two arms, shoves twenty tonnes",
+   "good": "one person, two arms, shoves twenty tonnes"
+  },
+  {
+   "id": "five-car",
+   "step": 2,
+   "people": "five-hands",
+   "base": "seats for three with five arms; a wheel for each side it may choose to call front",
+   "good": "seats for three with five arms; a wheel for each side it may choose to call front"
+  },
+  {
    "id": "reed-hop",
    "step": 1,
    "people": "wing-folk",

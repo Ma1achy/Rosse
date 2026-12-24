@@ -17,7 +17,9 @@
   "side": 2,
   "core": 0.2,
   "lift": 1.45,
-  "engines": 2
+  "engines": 2,
+  "wing": 2.6,
+  "slim": 6.5
  },
  "need": {
   "load": 5000,
