@@ -48,7 +48,7 @@ Taken from `cloud/galaxy-real`: arms along their length, clump strength, torn la
 
 ### 4. Groups
 
-`groupMembers` 3 or 4, `groupTimeMyr` 0 to 3000. Cores move as softened masses with friction; their track is worked out once, in the catalogue worker, stored, and read at any moment. Each disc is a sheet of test particles in the moving pull of all others, on the lattice the two-galaxy solver uses. **Left out:** halo stripping, gas slowed where discs meet, bursts, and playback with the clock.
+`groupMembers` 3 or 4, `groupTimeMyr` 0 to 3000. Cores move as softened masses with friction; their track is worked out once, in the catalogue worker, stored, and read at any moment. Each disc is a sheet of test particles in the moving pull of all others, on the lattice the two-galaxy solver uses. Play moves the moment, as it does for a merger; the scene is made anew for each step, with small bricks while it moves. **Left out:** halo stripping, gas slowed where discs meet, bursts.
 
 ### 5. The .35 %
 
@@ -98,6 +98,8 @@ COUNTED with `tools/galaxies/shapes.ts`:
 | `sim/merger-sim.ts` | Two functions exported |
 | `subsystems/galaxy-field.ts` | Warp, arms and table of an uneven disc |
 | `physics/gas/gas-field.ts`, `disc-structure.ts`, `physics/dust/gas-compute.ts` | Clump strength and bar lanes by `uneven` |
+| `session/renderer-session.ts`, `sim/merger-time.ts` | Play moves the moment of a group and of a ring |
+| `docs/gpu-work.json`, `tools/universe/sky-view.mjs`, `tools/validate-wgsl.mjs` | The new pass; `--frames`, `--count`, longer slices for the light on dust; the carried march |
 | `photometric/types.ts`, `export.ts`, `ui/schema.ts`, `renderer.ts` | Settings, links, controls; one shader source |
 
 ## Errors
@@ -113,4 +115,4 @@ Kernels that do not compile leave the discs at rest and say so once. A field tha
 3. Light on the dust of a tail: today that of the table's edge, so far tails are lit by the core's falloff.
 4. Parcels laid down on the graphics card, so that a merger's timeline plays smoothly.
 5. Two origins a texel where two sheets cross; a third to a half of the gas is loose in a torn merger.
-6. Groups on the clock, and neighbours of catalogue galaxies as the cause of `uneven`.
+6. Neighbours of catalogue galaxies as the cause of `uneven`.

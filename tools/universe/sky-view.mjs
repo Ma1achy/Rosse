@@ -82,13 +82,14 @@ try {
       if (!ok) globalThis.__since = 0; else globalThis.__since ||= now;
       return ok && now - globalThis.__since > (held ? 0 : 1500);
     }, [bare, frames], { polling: 500 });
-    const png = await page.evaluate(async () => {
-      await window.__galaxySession.picture();
+    const png = await page.evaluate(async frames => {
+      // A snapshot is made of all 16 frames at once; with --frames the picture is the one that is drawn.
+      if (frames) await window.__galaxySession.renderer.waitForGpuIdle(); else await window.__galaxySession.picture();
       const { width, height, data } = await globalThis.__read(document.getElementById('galaxy-canvas')), c = new OffscreenCanvas(width, height);
       c.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
       const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode(...b.subarray(i, i + 32768));
       return btoa(t);
-    });
+    }, frames);
     writeFileSync(join(out, s.name + '.png'), Buffer.from(png, 'base64'));
     const state = await page.evaluate(async () => { const g = window.__galaxySession, u = g.universe?.(); return { counts: await g.renderer.resources?.dustVolume?.vt?.readStats(), asked: Object.fromEntries(Object.entries(globalThis.__asked).map(([k, v]) => [k, [...v].map(String).sort()])), state: structuredClone(g.state()), sky: u && { counts: u.counts, last: u.last, empty: u.empty, stage: u.stage.key, trouble: u.trouble, targets: u.targets(12) } }; });
     writeFileSync(join(out, s.name + '.json'), JSON.stringify(state, null, 1));
