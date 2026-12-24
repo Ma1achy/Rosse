@@ -1,0 +1,5 @@
+#!/bin/bash
+# clip.sh OUT WORLD VIEW FRAMES [build options ...]: a short clip, 24 frames a second, 960 x 600. Every frame is asked for by its time alone; none needs the one before.
+H=$(cd "$(dirname "$0")" && pwd); O=$1 W=$2 V=$3 F=$4 N=$2-$3; shift 4; set -e; mkdir -p "$O/$N"; [ -f "$O/$N.scene" ] || node "$H/build.ts" "$O" "$W" "$V" "$@"; { cat "$O/$N.view"; printf 'size 960 600\nspp %s\nbounces 4\nthreads %s\nlens 0\n' "${SPP:-7}" "${THREADS:-4}"; } > "$O/$N/clip.view"
+for ((f=0; f<F; f++)); do p=$(printf '%s/%03d' "$O/$N" $f); [ -f "$p.png" ] && continue; "$H/target/release/cousins" cast "$O/$N.ground" "$O/$N/clip.view" "$O/$N.txt" "$O/$N/f.ani" size=960 t="$(python3 -c "print(($f-${LEAD:-0})/24)")" 2>/dev/null; "$H/../living-ground/draw/target/release/living-draw" "$O/$N.scene" "$O/$N/clip.view" "$O/$N/f.raw" "$O/$N/f.ani" > /dev/null; python3 "$H/../living-ground/develop.py" "$O/$N/f.raw" "$p.png" "${STOPS:-0}" 0 .22 0 1; done
+ffmpeg -y -loglevel error -framerate 24 -i "$O/$N/%03d.png" -c:v libx264 -crf 19 -pix_fmt yuv420p "$O/$N.mp4"

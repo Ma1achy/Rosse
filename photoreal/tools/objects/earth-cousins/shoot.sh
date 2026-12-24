@@ -5,4 +5,4 @@ set -e; [ -n "$REUSE" ] && [ -f "$O/$N.scene" ] || node "$H/build.ts" "$O" "$W" 
 printf 'size %s %s\nspp %s\nbounces 6\nthreads %s\n' "$S" "$T" "$P" "${THREADS:-4}" >> "$O/$N.view"
 "$H/target/release/cousins" cast "$O/$N.ground" "$O/$N.view" "$O/$N.txt" "$O/$N.ani" size="$S" t="${TIME:-0}"
 "$H/../living-ground/draw/target/release/living-draw" "$O/$N.scene" "$O/$N.view" "$O/$N.raw" "$O/$N.ani" | tail -1
-python3 "$H/../living-ground/develop.py" "$O/$N.raw" "$O/$N.png" "${STOPS:-0}" "${ADAPT:-0}" .22 0 1
+E=$(sed -n "s/^expose //p" "$O/$N.view" | tail -1); python3 "$H/../living-ground/develop.py" "$O/$N.raw" "$O/$N.png" "${STOPS:-${E:-0}}" "${ADAPT:-0}" .22 0 1
