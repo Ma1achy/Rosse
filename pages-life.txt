@@ -1,0 +1,496 @@
+501. Charcoal Swimmer  (life: swimmer)
+   [plain] The Charcoal Swimmer measures 56 centimetres, with no legs at all. It is never far from others: about 32 live together.
+   [near] It wears bare charcoal skin and no pattern.
+   [scale] One could carry it under an arm: it weighs two kilos.
+   [motion] It lives on small life.
+   [moment] This is a dance, and it is meant for one other.
+   [infrared] It stands out in the infrared, being warmer than all round it.
+   [sound] In the sound view its call stands out near 380 hertz.
+   [measure] There are about 77 on every square kilometre.
+502. Mainsail Anchorite  (life: sitter)
+   [plain] The sail on its back is there to lose heat, for a large body makes more than it can use. Once settled, it stays where it is.
+   [near] It is marked with a dark saddle over the back, on bare ash skin.
+   [scale] It weighs 32 kilos.
+   [motion] Its food is what the water brings.
+   [moment] The nest is its own work.
+   [infrared] The heat shows best along the sail.
+   [sound] At 130 metres one can still just hear it.
+   [measure] With luck it lives 16 years.
+503. Saddled Glider  (life: soarer)
+   [plain] It has two legs and lives alone.
+   [near] On the moss fur one sees a dark saddle over the back.
+   [scale] A grown one weighs 17 kilos.
+   [motion] In air this thick, small wings do. They measure 1.4 metres from tip to tip. A person would have to run to stay beside it.
+   [moment] The picture has caught it calling.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] It has a deep voice, near 170 hertz.
+   [measure] It can reach 19 years.
+504. Striped Balloon  (life: drifter)
+   [plain] This drifter measures 39 centimetres, with no legs at all. Where there is one, there are about ten.
+   [near] It has bare ash skin with dark bars.
+   [scale] One could carry it under an arm: it weighs 620 grams.
+   [motion] It feeds on light.
+   [moment] Here it comes out of its old skin.
+   [infrared] It keeps its body warm.
+   [sound] Its voice reaches others 92 metres away.
+   [measure] The oldest are about six years old. It is common: 60 to the square kilometre.
+505. Frilled Mower  (life: grazer)
+   [plain] The orange frill round its neck is for breathing. There is little oxygen, and more skin takes in more of it. Count the legs: eight. Where there is one, there is a second near by.
+   [near] The covering is sand fur, without a pattern.
+   [scale] A grown one weighs 190 kilos.
+   [motion] It lives on whatever grows.
+   [moment] Here it is feeding.
+   [infrared] In the infrared it is hard to tell from the ground, for it makes little heat.
+   [sound] Its call rumbles at 63 hertz.
+   [measure] 27 years is a full life.
+506. Rake Sifter  (life: sifter)
+   [plain] The wind brings its food, and a comb of bristles takes it out of the air. This sifter has eight legs and lives among some 36 of its kind.
+   [near] Close to, there are six eyes.
+   [scale] It weighs 91 kilos.
+   [motion] It feeds on what the wind carries.
+   [moment] The nest is its own work. It has one young at a time.
+   [infrared] Neither warmer nor colder than the stones beside it.
+   [sound] It has a deep voice, near 86 hertz.
+   [measure] It is thinly spread, one to 26 square kilometres.
+507. Slate Darter  (life: flier)
+   [plain] It measures 17 centimetres, with two legs. It is covered in overlapping plates, and hard to bite.
+   [near] On the rust plates one sees a net of thin lines.
+   [scale] It weighs 120 grams, and would sit in a hand.
+   [motion] A person would have to run to stay beside it. From tip to tip it is 19 centimetres.
+   [moment] It dances for another of its kind.
+   [infrared] It takes its warmth from the place, and so fades into it here.
+   [sound] In the sound view its call stands out near 1200 hertz.
+   [measure] There are about 72 on every square kilometre. Its life is short, six years at most.
+508. Plumed Wingling  (life: flier)
+   [plain] The Plumed Wingling measures 26 centimetres and lives among some 49 of its kind. The crest is white. Its own kind know each other by it.
+   [near] It has six eyes.
+   [scale] On a scale it would balance a rat.
+   [motion] At full pace it does twelve kilometres an hour. Its wings are 26 centimetres from tip to tip, and beat eight times a second.
+   [moment] It lies in the sun to warm itself.
+   [infrared] By heat alone nobody would find it.
+   [sound] Its call lies about where a person sings, near 810 hertz.
+   [measure] The oldest are about six years old.
+509. Highsail Bulk  (life: tank)
+   [plain] The sail on its back catches the sun. It has little warmth of its own. This tank measures 3.3 metres and walks on eight legs.
+   [near] Count the eyes: six.
+   [scale] At 840 kilos it is the heaviest animal here. Under this pull, bones can bear no more.
+   [motion] Its food is whatever grows.
+   [moment] The old skin comes off.
+   [infrared] It has no warmth of its own to show in this band.
+   [sound] Its call rumbles at 35 hertz.
+   [measure] There is one to every 5.9 square kilometres. An old one has seen 33 years.
+510. Slate Slider  (life: slider)
+   [plain] It has no legs and measures 1.7 metres. One is seldom seen near another.
+   [near] It wears slate scales and no pattern.
+   [scale] One could carry it under an arm: it weighs two kilos.
+   [motion] It lives on small life.
+   [moment] Here it comes out of its old skin.
+   [infrared] It is only as warm as its place.
+   [sound] To hear it, come within 150 metres.
+   [measure] A square kilometre feeds about 1.8.
+511. Lamp Swimmer  (life: swimmer)
+   [plain] A row of spots runs along each side. In the dark they shine. This swimmer measures 47 centimetres and lives among some 58 of its kind.
+   [near] It has plain plum scales.
+   [scale] A grown one weighs three kilos.
+   [night] By night it shines scarlet.
+   [motion] It feeds on small life.
+   [moment] This is a dance, and it is meant for one other.
+   [infrared] It takes its warmth from the place, and so fades into it here.
+   [sound] Its voice reaches others 92 metres away.
+   [measure] It is common: 24 to the square kilometre.
+512. Banded Balloon  (life: drifter)
+   [plain] The Banded Balloon has no legs and measures 62 centimetres. It is never far from others: about 32 live together.
+   [near] It has bands right round on sand scales.
+   [scale] It weighs as much as a fox.
+   [motion] It eats nothing. Light is enough.
+   [moment] The nest is its own work.
+   [infrared] Neither warmer nor colder than the stones beside it.
+   [sound] At 220 metres one can still just hear it.
+   [measure] There are about 3.5 on every square kilometre.
+513. Charcoal Pillar Tree  (life: tree)
+   [plain] Under a red sun dark leaves do best, and the leaves of this one are the colour of charcoal. Look for it in wet valleys.
+   [motion] The Banded Trudger lives on it.
+   [moment] It opens scarlet flowers.
+   [infrared] Leaves throw back the near infrared, so it stands out bright.
+   [measure] A full life is 370 years.
+514. Barred Umbrella Tree  (life: tree)
+   [plain] Do not look for green. In this red light it has leaves the colour of umber. It does well in wet valleys.
+   [moment] It shows scarlet only while it flowers.
+   [infrared] It has no use for the near infrared, and sends it back.
+   [measure] It lives 360 years.
+515. Umber Cushion  (life: mat)
+   [plain] This mat reaches four centimetres and keeps to open ground. Its leaves are the colour of umber. In dim red light, dark leaves lose less.
+   [motion] Three kinds of animal eat it, the Mainsail Hopper among them.
+   [moment] Its flowers are violet.
+   [infrared] In this band it is brighter than the ground.
+   [measure] It lives three years.
+516. Striped Quill  (life: reed)
+   [plain] It has leaves the colour of plum. It grows 2.1 metres tall and keeps to the marsh.
+   [moment] In flower it shows white.
+   [infrared] What is dark to the eye is bright here.
+   [measure] A full life is four years.
+517. Saddled Reed  (life: reed)
+   [plain] The colour to look for is slate. Full grown, the Saddled Reed stands 1.1 metres. It keeps to the marsh.
+   [moment] This is its flower: blue.
+   [infrared] It shines in the near infrared.
+   [measure] It lives three years.
+518. Plum Rope Vine  (life: climbing plant)
+   [plain] This climbing plant reaches 24 metres, with leaves the colour of plum. Look for it in the trees.
+   [moment] It opens blue flowers.
+   [infrared] It has no use for the near infrared, and sends it back.
+   [measure] It lives six years.
+519. Banded Trudger  (life: giant)
+   [plain] The Banded Trudger measures 7.9 metres, walks on two legs and lives among some 33 of its kind.
+   [near] It is marked with bands right round, on sand fur.
+   [scale] No animal here is heavier: 6.1 tonnes.
+   [motion] Its food is the Charcoal Pillar Tree.
+   [moment] The old skin comes off.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] Its voice is so low that one feels it more than one hears it.
+   [measure] With luck it lives 44 years. There is one to every 2.9 square kilometres.
+520. Mainsail Hopper  (life: leaper)
+   [plain] A sail of white skin stands along its back, a flag for its own kind. This leaper measures 51 centimetres and has two legs.
+   [near] On the slate fur one sees dark bars.
+   [scale] It weighs two kilos.
+   [motion] A person would have to run to stay beside it.
+   [moment] Here it comes out of its old skin.
+   [infrared] It stands out in the infrared, being warmer than all round it.
+   [sound] Its call carries 110 metres.
+   [measure] There are about 180 on every square kilometre.
+521. Bellows Skip  (life: leaper)
+   [plain] A loose bag of blue skin hangs at the throat. Filled, it makes the voice carry. Two legs carry it. It is never far from others: about 50 live together.
+   [near] It has cream down with spots.
+   [scale] A grown one weighs 26 kilos.
+   [motion] The Ash Waiter hunts it.
+   [moment] It lies in the sun to warm itself.
+   [infrared] In the infrared it is brighter than the ground: it makes its own heat.
+   [sound] It can be heard 1400 metres away, long before it is seen.
+   [measure] It is common: 22 to the square kilometre.
+522. Lamp Delver  (life: digger)
+   [plain] A row of spots runs along each side. In the dark they shine. This digger walks on two legs and lives alone.
+   [near] It wears sand fur and no pattern.
+   [scale] On a scale it would balance a fox.
+   [night] It makes a white light of its own.
+   [motion] At full pace it does twelve kilometres an hour.
+   [moment] It calls to others of its kind.
+   [infrared] It carries its own warmth, and this band shows it.
+   [sound] To hear it, come within 87 metres.
+   [measure] There are about 54 on every square kilometre.
+523. Plumed Burrower  (life: digger)
+   [plain] The crest is violet. Its own kind know each other by it. It measures 29 centimetres. One is seldom seen near another.
+   [near] It has bands right round on charcoal down.
+   [scale] One could carry it under an arm: it weighs 600 grams.
+   [motion] At full pace it does 8.3 kilometres an hour.
+   [moment] Caught feeding.
+   [infrared] This is body heat. The eye sees nothing of it.
+   [sound] Its voice is small. Beyond 75 metres it is lost.
+   [measure] It is common: 290 to the square kilometre.
+524. Ash Waiter  (life: lurker)
+   [plain] The tail opens into a yellow fan, a flag for its own kind. The Ash Waiter measures 2.2 metres and lives alone.
+   [near] On the ash down one sees spots.
+   [scale] Nobody would want to lift it. It weighs 180 kilos.
+   [motion] The Bellows Skip is what it is after.
+   [moment] It dances for another of its kind.
+   [infrared] It keeps its body warm.
+   [sound] Its call rumbles at 65 hertz.
+   [measure] 28 years is a full life.
+525. Ash Winnower  (life: sifter)
+   [plain] This sifter measures 1.9 metres, with two legs. Where there is one, there are about 29.
+   [near] The covering is ash fur, without a pattern.
+   [scale] It weighs as much as a lion.
+   [motion] It feeds on what the wind carries.
+   [moment] It is changing its skin.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] It has a deep voice, near 68 hertz.
+   [measure] The oldest are about 27 years old.
+526. Armoured Wingling  (life: flier)
+   [plain] Its plates overlap like tiles, so teeth find no gap. It measures 48 centimetres and lives among some 33 of its kind.
+   [near] It has plain umber plates.
+   [scale] One could carry it under an arm: it weighs two kilos.
+   [motion] A person would have to run to stay beside it. The air is thick here, and wings of 85 centimetres from tip to tip are enough.
+   [moment] Here it comes out of its old skin.
+   [infrared] It stands out in the infrared, being warmer than all round it.
+   [sound] In the sound view its call stands out near 440 hertz.
+   [measure] There are about 55 on every square kilometre.
+527. Marbled Climber  (life: climber)
+   [plain] This climber measures 53 centimetres, has two legs and lives in pairs.
+   [near] It is marked with a net of thin lines, on moss scales.
+   [scale] A grown one weighs two kilos.
+   [motion] At full pace it does ten kilometres an hour.
+   [moment] The nest is its own work.
+   [infrared] This is body heat. The eye sees nothing of it.
+   [sound] At 86 metres one can still just hear it.
+   [measure] It is common: 110 to the square kilometre.
+528. Barred Climber  (life: climber)
+   [plain] The Barred Climber measures 50 centimetres and walks on two legs.
+   [near] On the charcoal fur one sees dark bars.
+   [scale] It weighs two kilos.
+   [motion] A person would have to run to stay beside it.
+   [moment] It has found something to eat.
+   [infrared] It keeps its body warm.
+   [sound] Its voice reaches others 140 metres away.
+   [measure] There are about 100 on every square kilometre.
+529. Ringed Stilts  (life: wader)
+   [plain] It has two legs and lives among some 90 of its kind.
+   [near] It has moss scales with bands right round.
+   [scale] On a scale it would balance a badger.
+   [motion] At full pace it does 14 kilometres an hour.
+   [moment] Here it is at its nest.
+   [infrared] It carries its own warmth, and this band shows it.
+   [sound] It has a deep voice, near 180 hertz.
+   [measure] It is common: 42 to the square kilometre.
+530. Pennant Trundler  (life: tank)
+   [plain] Shut, the tail is nothing much. Open, it is an orange fan, meant for its own kind. This tank measures 1.8 metres and lives among some 68 of its kind.
+   [near] It has spots on ash scales.
+   [scale] A grown one weighs 110 kilos.
+   [motion] A person would have to run to stay beside it.
+   [moment] This is its nest.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] Its call rumbles at 78 hertz.
+   [measure] An old one has seen 28 years.
+531. Ruffed Ribbon  (life: slider)
+   [plain] Round the neck stands a white frill. Others of its kind know it by that. The Ruffed Ribbon has no legs and lives alone.
+   [near] It wears charcoal scales and no pattern.
+   [scale] One could carry it under an arm: it weighs 610 grams.
+   [motion] It lives by hunting the Plumed Burrower.
+   [moment] Caught feeding.
+   [infrared] In the infrared it is brighter than the ground: it makes its own heat.
+   [sound] At 65 metres one can still just hear it.
+   [measure] It is common: 110 to the square kilometre. It can reach seven years.
+532. Netted Finner  (life: swimmer)
+   [plain] This swimmer has no legs and measures 71 centimetres.
+   [near] On the plum scales one sees a net of thin lines.
+   [scale] It weighs eight kilos.
+   [motion] Its food is small life.
+   [moment] Here it is feeding.
+   [infrared] It keeps its body warm.
+   [sound] To hear it, come within 65 metres.
+   [measure] There are about 50 on every square kilometre.
+533. Striped Anchorite  (life: sitter)
+   [plain] It has no legs and measures 71 centimetres.
+   [near] It has dark bars on bare umber skin.
+   [scale] On a scale it would balance a fox.
+   [motion] It lives on what the water brings.
+   [moment] Here it shows itself off to another.
+   [infrared] It stands out in the infrared, being warmer than all round it.
+   [sound] Its voice is small. Beyond 60 metres it is lost.
+   [measure] It is common: 32 to the square kilometre.
+534. Highsail Anchorite  (life: sitter)
+   [plain] The Highsail Anchorite carries a small sail of blue skin, and others of its kind know it by that. It has no legs and lives among some 41 of its kind.
+   [near] It has bare rust skin with spots.
+   [scale] A grown one weighs seven kilos.
+   [motion] It feeds on what the water brings.
+   [moment] This is a dance, and it is meant for one other.
+   [infrared] It carries its own warmth, and this band shows it.
+   [sound] Its call carries 270 metres.
+   [measure] There are about 28 on every square kilometre.
+535. Striped Glider  (life: soarer)
+   [plain] This soarer walks on two legs and measures 80 centimetres. One is seldom seen near another.
+   [near] It is marked with dark bars, on charcoal down.
+   [scale] One could carry it under an arm: it weighs seven kilos.
+   [motion] At full pace it does 13 kilometres an hour. In air this thick, small wings do. They measure 1.4 metres from tip to tip.
+   [moment] Broadside to the sun, it warms itself.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] At 200 metres one can still just hear it.
+   [measure] A square kilometre feeds about twelve.
+536. Slate Umbrella Tree  (life: tree)
+   [plain] The pull is three fifths of ours, and this one makes use of it: it stands 30 metres high. Under a red sun dark leaves do best, and the leaves of this one are the colour of slate. This tree keeps to wet valleys.
+   [motion] The Saddled Leafpull lives on it.
+   [moment] It shows scarlet only while it flowers.
+   [infrared] In this band it is brighter than the ground.
+   [measure] It lives 560 years.
+537. Spotted Pillar Tree  (life: tree)
+   [plain] Do not look for green. In this red light it has leaves the colour of charcoal. The Spotted Pillar Tree grows 20 metres tall. Wood weighs less here than at home. It does well in wet valleys.
+   [moment] This is its flower: white.
+   [infrared] It shines in the near infrared.
+   [measure] A full life is 390 years.
+538. Barred Felt  (life: mat)
+   [plain] It reaches 21 centimetres and keeps to open ground. Its leaves are the colour of plum. In dim red light, dark leaves lose less.
+   [motion] It feeds the Saddled Springer and one other.
+   [moment] In flower it shows white.
+   [infrared] It has no use for the near infrared, and sends it back.
+   [measure] It lives two years.
+539. Plum Cushion  (life: mat)
+   [plain] This mat has leaves the colour of plum. It stays low, 13 centimetres at most. Look for it in open ground.
+   [moment] It opens violet flowers.
+   [infrared] What is dark to the eye is bright here.
+   [measure] A full life is three years.
+540. Umber Quill  (life: reed)
+   [plain] It grows 2.9 metres tall, with leaves the colour of umber. It does well in the marsh.
+   [moment] Its flowers are scarlet.
+   [infrared] Leaves throw back the near infrared, so it stands out bright.
+   [measure] It lives three years.
+541. Ringed Rope Vine  (life: climbing plant)
+   [plain] The leaves are the colour of slate. The Ringed Rope Vine keeps to the trees.
+   [moment] This is its flower: violet.
+   [infrared] In this band it is brighter than the ground.
+   [measure] A full life is seven years.
+542. Charcoal Creeper  (life: climbing plant)
+   [plain] The colour to look for is charcoal. The Charcoal Creeper reaches 18 metres and keeps to the trees.
+   [moment] It shows white only while it flowers.
+   [infrared] It shines in the near infrared.
+   [measure] It lives five years.
+543. Saddled Leafpull  (life: browser)
+   [plain] This browser measures 3.2 metres and has two legs. It is never far from others: about 42 live together.
+   [near] On the umber scales one sees a dark saddle over the back.
+   [scale] It weighs as much as a horse.
+   [motion] What it lives on is the Slate Umbrella Tree.
+   [moment] The old skin comes off.
+   [infrared] By heat alone nobody would find it.
+   [sound] Its call rumbles at 45 hertz.
+   [measure] It can reach 30 years.
+544. Sailback Strider  (life: giant)
+   [plain] It measures 6.8 metres and lives in groups of 19 or so. It warms itself through a tall sail of skin along its back.
+   [near] It has sand scales with a net of thin lines.
+   [scale] A grown one weighs five tonnes.
+   [motion] It eats the Slate Umbrella Tree.
+   [moment] Here it comes out of its old skin.
+   [infrared] It is only as warm as its place.
+   [sound] At 17 hertz its call is less a sound than a shaking.
+   [measure] An old one has seen 54 years. There is one to every 1.6 square kilometres.
+545. Marbled Trudger  (life: giant)
+   [plain] This giant measures 8.6 metres and walks on two legs.
+   [near] It has a net of thin lines on charcoal plates.
+   [scale] On a scale it would balance a full lorry.
+   [motion] Its food is the Slate Umbrella Tree.
+   [moment] The nest is its own work. It has one young at a time.
+   [infrared] In the infrared it is hard to tell from the ground, for it makes little heat.
+   [sound] Its voice is so low that one feels it more than one hears it.
+   [measure] The oldest are about 68 years old. It is thinly spread, one to 2.7 square kilometres.
+546. Saddled Springer  (life: leaper)
+   [plain] The Saddled Springer measures 58 centimetres, with two legs. It lives among some 65 of its kind.
+   [near] On the slate plates one sees a dark saddle over the back.
+   [scale] One could carry it under an arm: it weighs four kilos.
+   [motion] At full pace it does 16 kilometres an hour.
+   [moment] It is changing its skin.
+   [infrared] It takes its warmth from the place, and so fades into it here.
+   [sound] To hear it, come within 95 metres.
+   [measure] There are about 150 on every square kilometre.
+547. Booming Burrower  (life: digger)
+   [plain] A loose bag of scarlet skin hangs at the throat. Filled, it makes the voice carry. It has two legs and lives alone.
+   [near] It has charcoal scales with dark bars.
+   [scale] It weighs seven kilos.
+   [motion] A person would have to run to stay beside it.
+   [moment] This is a dance, and it is meant for one other.
+   [infrared] Neither warmer nor colder than the stones beside it.
+   [sound] At 1100 metres one can still just hear it.
+   [measure] It is common: 73 to the square kilometre.
+548. Spotted Spade  (life: digger)
+   [plain] The blue pouch at its throat is what makes it so loud. This digger measures 62 centimetres and lives alone.
+   [near] It has spots on slate scales.
+   [scale] A grown one weighs three kilos.
+   [motion] At full pace it does eleven kilometres an hour.
+   [moment] It dances for another of its kind.
+   [infrared] By heat alone nobody would find it.
+   [sound] Its call carries 2.7 kilometres.
+   [measure] There are about 140 on every square kilometre.
+549. Netted Lurker  (life: lurker)
+   [plain] It measures two metres and walks on two legs. One is seldom seen near another.
+   [near] It is marked with a net of thin lines, on moss scales.
+   [scale] It weighs 120 kilos.
+   [motion] The Netted Paddler is what it is after.
+   [moment] The old skin comes off.
+   [infrared] It is only as warm as its place.
+   [sound] It has a deep voice, near 78 hertz.
+   [measure] A square kilometre feeds about 2.2.
+550. Highsail Stillfoot  (life: lurker)
+   [plain] A sail of scarlet skin stands along its back, to be turned to the sun. The Highsail Stillfoot has two legs and lives alone.
+   [near] On the moss scales one sees bands right round.
+   [scale] On a scale it would balance a person.
+   [motion] Where the Booming Burrower goes, it follows.
+   [moment] Caught feeding.
+   [infrared] In the infrared it is hard to tell from the ground, for it makes little heat.
+   [sound] Its call rumbles at 96 hertz.
+   [measure] With luck it lives 24 years.
+551. Topknot Darter  (life: flier)
+   [plain] The crest is violet. Its own kind know each other by it. This flier measures 32 centimetres and lives among some 53 of its kind.
+   [near] It is marked with spots, on moss plates.
+   [scale] One could carry it under an arm: it weighs 560 grams.
+   [motion] At full pace it does 8.1 kilometres an hour. It beats its wings four times a second. Air as thick as this bears it well.
+   [moment] Broadside to the sun, it warms itself.
+   [infrared] It has no warmth of its own to show in this band.
+   [sound] In the sound view its call stands out near 660 hertz.
+   [measure] There are about 180 on every square kilometre. Its life is short, seven years at most.
+552. Crested Wingling  (life: flier)
+   [plain] On its head is an orange crest, which others of its kind can see from afar. The Crested Wingling measures 32 centimetres and lives in pairs.
+   [near] It has cream scales with dark bars.
+   [scale] A grown one weighs 540 grams.
+   [motion] At full pace it does eight kilometres an hour. The air is thick here, and wings of 42 centimetres from tip to tip are enough.
+   [moment] It lies in the sun to warm itself.
+   [infrared] Neither warmer nor colder than the stones beside it.
+   [sound] Its call lies about where a person sings, near 660 hertz.
+   [measure] It is common: 190 to the square kilometre. Seven years is a full life.
+553. Umber Climber  (life: climber)
+   [plain] A row of spots runs along each side. In the dark they shine. It measures 40 centimetres and lives among some 49 of its kind.
+   [near] There is no pattern on it. It is umber plates all over.
+   [scale] It weighs as much as a hedgehog.
+   [night] By night it shines white.
+   [motion] A person would have to run to stay beside it.
+   [moment] Here it takes in the sun.
+   [infrared] It takes its warmth from the place, and so fades into it here.
+   [sound] In the sound view its call stands out near 460 hertz.
+   [measure] There are about 250 on every square kilometre.
+554. Ash Stilts  (life: wader)
+   [plain] This wader measures 64 centimetres and walks on two legs.
+   [near] It wears ash plates and no pattern.
+   [scale] On a scale it would balance a house cat.
+   [motion] At full pace it does twelve kilometres an hour.
+   [moment] The old skin comes off.
+   [infrared] By heat alone nobody would find it.
+   [sound] Its voice reaches others 290 metres away.
+   [measure] It is common: 140 to the square kilometre.
+555. Netted Paddler  (life: wader)
+   [plain] The Netted Paddler has two legs and lives in pairs.
+   [near] On the rust scales one sees a net of thin lines.
+   [scale] A grown one weighs 57 kilos.
+   [motion] When the Netted Lurker is near, it goes.
+   [moment] It calls to others of its kind.
+   [infrared] It is only as warm as its place.
+   [sound] It has a deep voice, near 100 hertz.
+   [measure] It can reach 25 years.
+556. Ringed Plodder  (life: tank)
+   [plain] It measures 3.3 metres and has two legs. Where there is one, there is a second near by.
+   [near] It has cream plates with bands right round.
+   [scale] Grown, it weighs 780 kilos.
+   [motion] It runs at 16 kilometres an hour, about as fast as a person on a bicycle.
+   [moment] The picture has caught it calling.
+   [infrared] In the infrared it is hard to tell from the ground, for it makes little heat.
+   [sound] Its call rumbles at 36 hertz.
+   [measure] An old one has seen 34 years.
+557. Lantern Ribbon  (life: slider)
+   [plain] The lamps along its side make sense: much of its life is dark. This slider has no legs and lives alone.
+   [near] It is marked with a dark saddle over the back, on charcoal plates.
+   [scale] It weighs 390 grams, and would sit in a hand.
+   [night] It makes an orange light of its own.
+   [motion] It lives on small life.
+   [moment] Here it is feeding.
+   [infrared] Neither warmer nor colder than the stones beside it.
+   [sound] In the sound view its call stands out near 760 hertz.
+   [measure] There are about 240 on every square kilometre.
+558. Dappled Swimmer  (life: swimmer)
+   [plain] It has no legs and lives in groups of 28 or so.
+   [near] It has spots on charcoal plates.
+   [scale] It weighs 24 kilos.
+   [motion] It feeds on small life.
+   [moment] The old skin comes off.
+   [infrared] It takes its warmth from the place, and so fades into it here.
+   [sound] At 100 metres one can still just hear it.
+   [measure] It is common: 36 to the square kilometre.
+559. Combed Sitter  (life: sitter)
+   [plain] The Combed Sitter spreads a comb of long bristles in the water, and lives on what stays in it. It measures 55 centimetres and lives among some 75 of its kind.
+   [near] On the slate scales one sees bands right round.
+   [scale] One could carry it under an arm: it weighs two kilos.
+   [motion] Its food is what the water brings.
+   [moment] Caught feeding.
+   [infrared] By heat alone nobody would find it.
+   [sound] Its call lies about where a person sings, near 370 hertz.
+   [measure] There are about 110 on every square kilometre.
+560. Saddled Kite  (life: soarer)
+   [plain] Shut, the tail is nothing much. Open, it is a white fan, meant for its own kind. It has two legs and lives alone.
+   [near] It has charcoal scales with a dark saddle over the back.
+   [scale] It weighs as much as a badger.
+   [motion] In air this thick, small wings do. They measure 1.2 metres from tip to tip. A person would have to run to stay beside it.
+   [moment] This is a dance, and it is meant for one other.
+   [infrared] It is only as warm as its place.
+   [sound] Its voice is small. Beyond 150 metres it is lost.
+   [measure] A square kilometre feeds about twelve.

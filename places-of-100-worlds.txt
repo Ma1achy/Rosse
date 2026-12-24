@@ -1,0 +1,526 @@
+
+WORLD 201: Kipu, moon, ice world, -198 C, sea 0 %, pull 0.6
+  - Cloudburst Basin (great basin): A blow made this, and left 400 kilometres of hollow ground. Someone standing in it would not know. The rim is beyond the horizon.
+  - Mackerel Rift (deepest rift): The Grand Canyon is 1,857 metres deep at most. This is 2.3 kilometres.
+
+WORLD 202: Bluebottle, ocean world, 80 C, sea 59 %, pull 2.8
+  - Tugboat Coast (broken shore): Land and water are so mixed that no line divides them.
+  - The Smack Storm (standing storm): From edge to edge the storm is 3000 kilometres. It stands where the sun is always overhead, and is fed there without a break.
+  - Pinnace Arch (stone arch): A river runs through here instead of round, and made itself an opening 240 metres wide.
+  - Curragh Falls (waterfall): Of the 1.7 kilometres that the river comes down, 930 metres are in the air. It is the highest of its world.
+  - Punt Deep (sunken land): Punt Deep lies 700 metres lower than the shore, and dry.
+  - Trawler Sands (sand sea): The wind has had time and sand enough: 210 metres from trough to crest.
+  - Raft Lake (great lake): It has 7.9 times the area of Belgium.
+
+WORLD 203: Cold Comfort, ice world, -69 C, sea 0 %, pull 4.0
+  - Corduroy Basin (great basin): 42 of these in a row would go right round the world. Someone standing in it would not know. The rim is beyond the horizon.
+  - The Hem Zenith (place of noon): Shadows hide under the things that make them.
+
+WORLD 204: Bead, moon, ice world, -177 C, sea 0 %, pull 0.7
+  - The Lamplighter Watch (place under the planet): Hereward hangs overhead, 53 times as wide as our Moon in our sky. It never sets.
+
+WORLD 205: Conker, moon, ice world, -146 C, sea 0 %, pull 1.3
+  - The Rivet Sill (place of the half planet): A step one way and Hereward rises, a step the other way and it sinks. Nothing else moves it.
+  - Tongs Peak (highest peak): This is the top of the world, at 8.7 kilometres. From the top the horizon is 190 kilometres away.
+
+WORLD 206: Last Post, ice world, -201 C, sea 0 %, pull 3.2
+  - Clinker Splash (youngest crater): This youngest crater is only 160 million years old, the youngest of its size here. The rays of thrown rock have not yet faded.
+
+WORLD 207: Peppercorn, moon, ice world, -174 C, sea 0 %, pull 0.0
+  - Meadowsweet Rings (crater in a crater): Something struck here, 79 kilometres wide. Later something smaller struck inside it, 31 kilometres.
+
+WORLD 208: Cork, moon, ice world, -185 C, sea 0 %, pull 0.0
+  - Farrier Rings (crater in a crater): A crater of 52 kilometres lies inside one of 110 kilometres.
+  - The Ferryman Sill (place of the half planet): A step one way and Last Post rises, a step the other way and it sinks. Nothing else moves it.
+
+WORLD 209: White Bread, ice world, -211 C, sea 0 %, pull 3.3
+  - Hoopla Rift (deepest rift): The ground opens here, 4.2 kilometres deep.
+  - Marble Fountains (ice fountain): This is a fire mountain with ice for lava.
+  - Snap Basin (great basin): Snap Basin is 380 kilometres wide. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 210: Terracotta, desert world, 66 C, sea 0 %, pull 12.0
+  - Lull Cauldron (lava lake): The lava has not crusted over for good in all the time on record.
+  - Mizzle Rift (deepest rift): The Grand Canyon is 1,857 metres deep at most. This is 5.4 kilometres.
+  - Undertow Ice House (coldest ground): This is the cold end of the world.
+  - Monsoon Sands (sand sea): A wind of 24 kilometres an hour on the mean has piled the sand 77 metres high.
+  - The Sunbreak Zenith (place of noon): Shadows hide under the things that make them.
+  - Doldrum Arch (stone arch): No water made this. Blown sand did, and the opening is 52 metres wide.
+  - The Rime Edge (line of dusk): Half a sun stands on the horizon. It does not sink and it does not climb.
+
+WORLD 211: Doorstep, rock world, -68 C, sea 0 %, pull 4.2
+  - Sleet Sands (sand sea): A wind of 15 kilometres an hour on the mean has piled the sand 140 metres high.
+  - Mizzle Hearth (hottest ground): It looks like the ground round it. It is not. Even here water stays ice.
+
+WORLD 212: Bead, moon, ice world, -69 C, sea 0 %, pull 0.0
+  - Felt Shade (dark hollow): No sun has shone on this floor. The world leans only four degrees, and the rim is always in the way.
+  - The Corduroy Sill (place of the half planet): Doorstep looks over the edge of this moon and comes no further.
+
+WORLD 213: Long Night, ice world, -115 C, sea 0 %, pull 9.4
+  - Scythe Rift (deepest rift): The ground opens here, 3.2 kilometres deep.
+  - Weld Fountains (ice fountain): This is a fire mountain with ice for lava.
+  - Chisel Ice House (coldest ground): Chisel Ice House lies under 3.8 kilometres of ice. Carbon dioxide would lie here as frost.
+
+WORLD 214: Limpet, moon, ice world, -141 C, sea 0 %, pull 0.1
+  - Tender Basin (great basin): 13 of these in a row would go right round the world. Someone standing in it would not know. The rim is beyond the horizon.
+  - The Dhow Sill (place of the half planet): From here Long Night is cut in two by the horizon, and stays so.
+
+WORLD 215: Lizard, desert world, -75 C, sea 0 %, pull 9.6
+  - Shuttlecock Ring (oldest crater): The rim is 9.6 billion years old and still stands. There is no rain here to take it away.
+  - Rounders Hearth (hottest ground): It looks like the ground round it. It is not. Even here water stays ice.
+  - Snap Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+  - Spinning Top Tower (lone mountain): There is nothing else to climb within 740 kilometres. This rises 1500 metres. One sees 140 kilometres from up here, and then the world curves away.
+  - The Pawn Edge (line of dusk): The sun has been going down for ages, and will not get there.
+
+WORLD 216: Cork, moon, rock world, -70 C, sea 0 %, pull 0.5
+  - Fletcher Basin (great basin): Eleven of these in a row would go right round the world. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 217: Last Post, ice world, -146 C, sea 0 %, pull 12.2
+  - Siskin Ring (oldest crater): Siskin Ring is the oldest scar of this world, made 9.1 billion years ago. Without rain, nothing smooths it out.
+  - Corncrake Fountains (ice fountain): It throws vapour and ice into the sky.
+  - The Goldcrest Zenith (place of noon): Shadows hide under the things that make them.
+
+WORLD 218: Tag, moon, ice world, -203 C, sea 0 %, pull 0.2
+  - Bloomer Basin (great basin): Bloomer Basin is 320 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+  - Barmbrack Rift (deepest rift): The ground opens here, 2.2 kilometres deep. A stone dropped from the top falls for three minutes. No air slows it.
+
+WORLD 219: Sixpence, moon, ice world, -215 C, sea 0 %, pull 0.3
+  - Shrike Basin (great basin): From rim to rim it is 420 kilometres. Once round the whole world is eleven times that. Someone standing in it would not know. The rim is beyond the horizon.
+  - Siskin Shade (dark hollow): The world stands almost upright, so the sun never climbs high enough to look over the rim.
+
+WORLD 220: Crumb, moon, ice world, -203 C, sea 0 %, pull 0.2
+  - Pinnace Rings (crater in a crater): Something struck here, 210 kilometres wide. Later something smaller struck inside it, 41 kilometres.
+  - Lighter Rift (deepest rift): On either side the land stands 2.3 kilometres higher. Let go of a stone at the edge, and count: two minutes until it lands.
+
+WORLD 221: Flint, rock world, 410 C, sea 0 %, pull 8.8
+  - Squall Arch (stone arch): Wind and sand took the softer rock. What is left spans 92 metres.
+  - Monsoon Wall (great wall): No other slope on this world falls so far: eight kilometres.
+  - Gloaming Hearth (hottest ground): Nothing in plain light says that this is the hottest ground of the world. Lead would run like water here.
+  - Undertow Ring (oldest crater): Undertow Ring is the oldest scar of this world, made 7.2 billion years ago. Without rain, nothing smooths it out.
+  - The Dewfall Edge (line of dusk): The sun has been going down for ages, and will not get there.
+  - Doldrum Mountain (fire mountain): It stands 1500 metres above its foot.
+
+WORLD 222: Shuttlecock, moon, steam world, 279 C, sea 0 %, pull 0.2
+  - Weft Rings (crater in a crater): The same ground was hit twice.
+  - The Twill Sill (place of the half planet): Flint looks over the edge of this moon and comes no further.
+  - Loom Rift (deepest rift): The Grand Canyon is 1,857 metres deep at most. This is 2.3 kilometres. Let go of a stone at the edge, and count: three minutes until it lands.
+
+WORLD 223: Old Tooth, rock world, 81 C, sea 0 %, pull 6.4
+  - Fletcher Sands (sand sea): The dunes stand 110 metres high. The wind here blows at 18 kilometres an hour on the mean.
+  - Stonemason Arch (stone arch): Wind and sand took the softer rock. What is left spans 68 metres.
+  - Ostler Wall (great wall): It is a wall 5.2 kilometres high.
+  - Weaver Mountain (fire mountain): The cone is 930 metres high, and every bit of it came up from below.
+  - The Ropemaker Edge (line of dusk): The sun has been going down for ages, and will not get there.
+  - The Clockmaker Zenith (place of noon): An upright stick here has no shadow.
+
+WORLD 224: Acorn, moon, desert world, 53 C, sea 0 %, pull 0.4
+  - The Yawl Sill (place of the half planet): Half of Old Tooth stands on the horizon, 17 times as wide as our Moon. It neither rises nor sets.
+  - Coble Ring (oldest crater): Coble Ring is the oldest scar of this world, made 7.2 billion years ago. Without rain, nothing smooths it out.
+
+WORLD 225: Old Tooth, rock world, 380 C, sea 0 %, pull 3.9
+  - Rye Hearth (hottest ground): Nothing in plain light says that this is the hottest ground of the world. Lead would run like water here.
+  - Leaven Arch (stone arch): Wind and sand took the softer rock. What is left spans 64 metres.
+  - Scone Ring (oldest crater): Something struck here 7.4 billion years ago. No rain has worn it down since.
+  - The Stollen Edge (line of dusk): It is always evening here, for this world does not turn away from its sun.
+
+WORLD 226: Pressure Cooker, steam world, 272 C, sea 0 %, pull 5.0
+  - Woodruff Sands (sand sea): The wind has had time and sand enough: 140 metres from trough to crest.
+  - Sorrel Hearth (hottest ground): Nothing in plain light says that this is the hottest ground of the world. Lead would run like water here.
+  - Chervil Arch (stone arch): Wind and sand took the softer rock. What is left spans 96 metres.
+  - Pennyroyal Splash (youngest crater): This is the last great blow this world took, 320 million years ago. Bright streaks run out from it, where broken rock was thrown.
+  - The Hyssop Edge (line of dusk): It is always evening here, for this world does not turn away from its sun.
+
+WORLD 227: Vumu, steam world, 815 C, sea 0 %, pull 8.7
+  - Feverfew Ring (oldest crater): Feverfew Ring is the oldest scar of this world, made 6.6 billion years ago. Without rain, nothing smooths it out.
+
+WORLD 228: Vamo, rock world, 345 C, sea 0 %, pull 18.2
+  - Marlin Ice House (coldest ground): No ground here is colder, though it does not look it.
+  - Becket Cauldron (lava lake): Becket Cauldron keeps its lava open to the sky.
+  - Rolling Hitch Sands (sand sea): The wind has had time and sand enough: 44 metres from trough to crest.
+  - Slipknot Arch (stone arch): Wind and sand took the softer rock. What is left spans 35 metres.
+
+WORLD 229: Vili, moon, ice world, -198 C, sea 0 %, pull 0.6
+  - The Scone Watch (place under the planet): Kuti stands overhead by day and by night, because this moon always shows it the same face.
+  - Knead Peak (highest peak): This is the top of the world, at 5.4 kilometres. One sees 120 kilometres from up here, and then the world curves away.
+  - Leaven Ring (oldest crater): Leaven Ring is the oldest scar of this world, made 7.5 billion years ago. Without rain, nothing smooths it out.
+  - Malt Ice House (coldest ground): It lies under 4.6 kilometres of ice. Even nitrogen would lie here as frost.
+
+WORLD 230: Lavo, moon, ice world, -174 C, sea 0 %, pull 2.2
+  - The Raft Sill (place of the half planet): Half of Kuti stands on the horizon, 37 times as wide as our Moon. It neither rises nor sets.
+  - Tugboat Ring (oldest crater): The rim is 7.4 billion years old and still stands. There is no rain here to take it away.
+  - Barge Peak (highest peak): It stands 3.9 kilometres high, the most this world has. From the top the horizon is 150 kilometres away.
+
+WORLD 231: Letani, moon, ice world, -197 C, sea 0 %, pull 1.0
+  - Stonemason Peak (highest peak): This is the top of the world, at 8.2 kilometres. One sees 170 kilometres from up here, and then the world curves away.
+  - Lamplighter Basin (great basin): A blow made this, and left 150 kilometres of hollow ground. From the middle the rim cannot be seen. It is under the horizon.
+  - Cartographer Ice House (coldest ground): Cartographer Ice House lies under 4.2 kilometres of ice. Even nitrogen would lie here as frost.
+
+WORLD 232: Wima, moon, ice world, -176 C, sea 0 %, pull 0.7
+  - Bookbinder Basin (great basin): 17 of these in a row would go right round the world. From the middle the rim cannot be seen. It is under the horizon.
+  - Cooper Ice House (coldest ground): Cooper Ice House lies under 4.1 kilometres of ice. Even nitrogen would lie here as frost.
+  - Tinker Peak (highest peak): It rises 4.3 kilometres above the plains. One sees 110 kilometres from up here, and then the world curves away.
+
+WORLD 233: Lute, moon, ice world, -171 C, sea 0 %, pull 1.0
+  - Forfeit Ring (oldest crater): It is the oldest scar of this world, made 7.5 billion years ago. Without rain, nothing smooths it out.
+
+WORLD 234: Hot Spring, steam world, 602 C, sea 0 %, pull 14.8
+  - Crotchet Mountain (fire mountain): What came out has piled up to 3.4 kilometres.
+  - Coda Arch (stone arch): No water made this. Blown sand did, and the opening is 80 metres wide.
+  - Descant Peak (highest peak): It stands 4.9 kilometres high, the most this world has. From the top the horizon is 310 kilometres away.
+  - The Madrigal Edge (line of dusk): Half a sun stands on the horizon. It does not sink and it does not climb.
+  - Canon Basin (great basin): From rim to rim it is 250 kilometres. Once round the whole world is 250 times that. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 235: Knuckle, rock world, 175 C, sea 0 %, pull 4.6
+  - Postmark Hearth (hottest ground): Nothing in plain light says that this is the hottest ground of the world. Spilt water would be gone before one could wipe it up.
+  - Footnote Sands (sand sea): The wind has had time and sand enough: 130 metres from trough to crest.
+  - Pamphlet Arch (stone arch): No water made this. Blown sand did, and the opening is 78 metres wide.
+
+WORLD 236: Pearl Barley, moon, steam world, 190 C, sea 0 %, pull 0.3
+  - Vellum Basin (great basin): 28 of these in a row would go right round the world. From the middle the rim cannot be seen. It is under the horizon.
+  - Signature Rift (deepest rift): The ground opens here, 1.9 kilometres deep. A stone dropped from the top falls for two minutes. No air slows it.
+
+WORLD 237: Laundry, steam world, 266 C, sea 42 %, pull 10.0
+  - Flatbread Lake (great lake): Flatbread Lake covers 7.6 million square kilometres.
+  - Soda Watersmeet (meeting of rivers): It joins two rivers into one.
+  - Crust Rains (rain slope): Wet air has to climb here, and drops what it carries. That comes to 14 metres a year.
+  - Sourdough Arch (stone arch): Water cut this from below. It spans 110 metres.
+  - Baguette Heartland (inland heart): Baguette Heartland is 4200 kilometres from the nearest sea.
+  - Oatcake Coast (broken shore): Of a square 2100 kilometres wide, half is land, and all of it is in pieces.
+  - Muffin Deep (sunken land): The sea, if it could get in, would stand 340 metres deep here.
+
+WORLD 238: Limpet, moon, rock world, 96 C, sea 0 %, pull 0.1
+  - Glazier Basin (great basin): Eleven of these in a row would go right round the world. Someone standing in it would not know. The rim is beyond the horizon.
+  - The Ropemaker Sill (place of the half planet): A step one way and Laundry rises, a step the other way and it sinks. Nothing else moves it.
+
+WORLD 239: Footnote, moon, rock world, 99 C, sea 0 %, pull 1.4
+  - Oxblood Arch (stone arch): No water made this. Blown sand did, and the opening is 310 metres wide.
+  - Cobalt Splash (youngest crater): Something came down here 67 million years ago and left a hole 32 kilometres wide. The rays of thrown rock have not yet faded.
+  - Saffron Rift (deepest rift): The ground opens here, 8.2 kilometres deep.
+  - Umber Mountain (fire mountain): What came out has piled up to five kilometres.
+  - The Gamboge Watch (place under the planet): Look up: Nivoa. From this one place it is always straight above.
+
+WORLD 240: Newolo, rock world, 151 C, sea 0 %, pull 8.7
+  - Seersucker Mountain (fire mountain): Seersucker Mountain has built itself 5.4 kilometres high.
+  - Weft Rift (deepest rift): The Grand Canyon is 1,857 metres deep at most. This is four kilometres.
+  - Darning Ice House (coldest ground): It lies 4.8 kilometres up.
+  - Warp Sands (sand sea): The dunes stand 62 metres high. The wind here blows at 14 kilometres an hour on the mean.
+
+WORLD 241: Linolo, rock world, 96 C, sea 0 %, pull 2.9
+  - Chapter Sands (sand sea): A wind of 15 kilometres an hour on the mean has piled the sand 190 metres high.
+  - Footnote Hearth (hottest ground): It looks like the ground round it. It is not. Spilt water would be gone before one could wipe it up.
+  - Envelope Arch (stone arch): No water made this. Blown sand did, and the opening is 86 metres wide.
+  - Postmark Ring (oldest crater): It is the oldest scar of this world, made 8.5 billion years ago. Without rain, nothing smooths it out.
+  - Inkblot Peak (highest peak): It stands 4.9 kilometres high, the most this world has. One sees 170 kilometres from up here, and then the world curves away.
+
+WORLD 242: Limolo, desert world, -13 C, sea 5 %, pull 18.1
+  - Cutter Dome (ice dome): It is flat and white in every direction.
+  - Curragh Heartland (inland heart): Curragh Heartland lies as far from the sea as one can get, 13,000 kilometres.
+  - Sampan Watersmeet (meeting of rivers): The smaller of the two brings 28,000 tonnes of water a second.
+  - Ketch Ice House (coldest ground): The ground is 3.4 kilometres down, under ice. Mercury would be solid here.
+  - Pinnace Deep (sunken land): This is the lowest dry ground of the world, 340 metres under the level of the sea.
+  - Catboat Mountain (fire mountain): The cone is 2.3 kilometres high, and every bit of it came up from below.
+  - Smack Coast (broken shore): Nowhere else here is the shore so cut up.
+
+WORLD 243: Lunai, desert world, -38 C, sea 0 %, pull 16.3
+  - Kestrel Thaw (only thawed ground): On a frozen world this patch thaws. The mean is ten degrees.
+  - Wagtail Ring (oldest crater): Something struck here 8.6 billion years ago. No rain has worn it down since.
+  - Goldcrest Mountain (fire mountain): What came out has piled up to 1.9 kilometres.
+  - The Linnet Edge (line of dusk): One half of the world has day and the other night, and this is the line between them. The sun sits on the horizon and stays.
+
+WORLD 244: Pitu, desert world, 62 C, sea 5 %, pull 5.9
+  - The Whipping River (longest river): The Whipping River is 6400 kilometres long, the longest here.
+  - Figure Eight Pan (shut lake): Whatever comes in leaves only by drying.
+  - Becket Deep (sunken land): It lies 830 metres lower than the shore, and dry.
+  - Sheet Bend Coast (broken shore): Nowhere else here is the shore so cut up.
+  - Toggle Curtain (edge of the rain): Wet ground ends here and dry ground begins.
+  - Bight Heartland (inland heart): Go any way you like, and it is 4200 kilometres to the sea.
+  - Prusik Hearth (hottest ground): It looks like the ground round it. It is not. Spilt water would be gone before one could wipe it up.
+
+WORLD 245: Vervain, moon, rock world, 47 C, sea 0 %, pull 0.2
+  - Chapter Basin (great basin): From rim to rim it is 250 kilometres. Once round the whole world is eleven times that. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 246: Winea, rock world, -37 C, sea 0 %, pull 3.1
+  - Refrain Hearth (hottest ground): Nothing in plain light says that this is the hottest ground of the world. It is no hotter than a summer day on Earth, and still nowhere here is warmer.
+
+WORLD 247: Lumi, desert world, -92 C, sea 0 %, pull 13.3
+  - Errata Ice House (coldest ground): Errata Ice House lies 3.9 kilometres up. Carbon dioxide would lie here as frost.
+  - Foolscap Fountains (ice fountain): It throws vapour and ice into the sky.
+  - Chapter Wall (great wall): The Grand Canyon is 1,857 metres deep at most. This drops 7.7 kilometres.
+  - Erratum Slip Sands (sand sea): A wind of 22 kilometres an hour on the mean has piled the sand 63 metres high.
+  - The Postmark Zenith (place of noon): An upright stick here has no shadow.
+  - Pamphlet Ring (oldest crater): Something struck here 6.6 billion years ago. No rain has worn it down since.
+
+WORLD 248: Cold Comfort, ice world, -50 C, sea 0 %, pull 2.4
+  - Vellum Sands (sand sea): The wind has had time and sand enough: 410 metres from trough to crest.
+  - Ledger Hearth (hottest ground): Nothing in plain light says that this is the hottest ground of the world. Even here water stays ice.
+  - Full Stop Peak (highest peak): It stands 4.4 kilometres high, the most this world has. From the top the horizon is 160 kilometres away.
+  - The Almanac Zenith (place of noon): An upright stick here has no shadow.
+
+WORLD 249: Windowpane, ice world, -111 C, sea 0 %, pull 14.9
+  - Whimbrel Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+  - Wren Rift (deepest rift): The Grand Canyon is 1,857 metres deep at most. This is 3.6 kilometres.
+  - Sandpiper Ice House (coldest ground): The ground is 3.6 kilometres down, under ice. Carbon dioxide would lie here as frost.
+  - The Dunnock Zenith (place of noon): The Dunnock Zenith throws no shadows.
+
+WORLD 250: Bead, moon, ice world, -157 C, sea 0 %, pull 0.5
+  - The Raft Sill (place of the half planet): Windowpane looks over the edge of this moon and comes no further.
+  - Curragh Shade (dark hollow): The world stands almost upright, so the sun never climbs high enough to look over the rim.
+  - Dinghy Rift (deepest rift): The Grand Canyon is 1,857 metres deep at most. This is 3.8 kilometres.
+  - Lighter Basin (great basin): A blow made this, and left 250 kilometres of hollow ground. From the middle the rim cannot be seen. It is under the horizon.
+  - Barge Ice House (coldest ground): This is the cold end of the world. Carbon dioxide would lie here as frost.
+
+WORLD 251: Long Night, ice world, -212 C, sea 0 %, pull 7.5
+  - Gingham Fountains (ice fountain): It throws vapour and ice into the sky.
+  - Hem Rift (deepest rift): The ground opens here, 3.4 kilometres deep.
+
+WORLD 252: Limpet, moon, steam world, 444 C, sea 0 %, pull 0.2
+  - Cutter Rings (crater in a crater): A crater of 110 kilometres lies inside one of 280 kilometres.
+  - The Tugboat Watch (place under the planet): Feather Bed hangs overhead, 50 times as wide as our Moon in our sky. It never sets.
+
+WORLD 253: Bead, moon, steam world, 451 C, sea 0 %, pull 1.0
+  - Schooner Basin (great basin): Schooner Basin is 210 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+  - Punt Peak (highest peak): Nothing here is higher: 3.8 kilometres. One sees 110 kilometres from up here, and then the world curves away.
+
+WORLD 254: Old Tooth, rock world, 342 C, sea 0 %, pull 6.2
+  - Fugue Sands (sand sea): A wind of twelve kilometres an hour on the mean has piled the sand 73 metres high.
+  - Lullaby Basin (great basin): From rim to rim it is 260 kilometres. Once round the whole world is 110 times that. Someone standing in it would not know. The rim is beyond the horizon.
+  - Shanty Arch (stone arch): The hard rock stayed and the soft rock blew away. 50 metres of it hang free.
+  - Overture Hearth (hottest ground): It looks like the ground round it. It is not. Lead would run like water here.
+  - The Descant Edge (line of dusk): It is always evening here, for this world does not turn away from its sun.
+
+WORLD 255: Bluebottle, ocean world, 92 C, sea 44 %, pull 5.1
+  - Hammerhead Coast (broken shore): Land and water are so mixed that no line divides them.
+  - Hasp Lake (great lake): Hasp Lake covers 500,000 square kilometres.
+  - Spur Watersmeet (meeting of rivers): It is where two great rivers become one.
+  - Andiron Sands (sand sea): The wind has had time and sand enough: 180 metres from trough to crest.
+  - Poker Arch (stone arch): No water made this. Blown sand did, and the opening is 85 metres wide.
+  - Ploughshare Rains (rain slope): Wet air has to climb here, and drops what it carries. That comes to 4.8 metres a year.
+  - Swage Island (lone island): In every direction there is sea for 780 kilometres.
+
+WORLD 256: Long Afternoon, desert world, -13 C, sea 0 %, pull 13.4
+  - Lovage Cauldron (lava lake): The lava has not crusted over for good in all the time on record.
+  - Mugwort Wall (great wall): The high ground ends here and the low begins, 4.4 kilometres further down.
+
+WORLD 257: Hiccup, moon, rock world, -53 C, sea 0 %, pull 0.4
+  - The Damask Sill (place of the half planet): From here Long Afternoon is cut in two by the horizon, and stays so.
+  - Darning Basin (great basin): It is 190 kilometres wide. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 258: Lentil, moon, ice world, -191 C, sea 0 %, pull 0.7
+  - The Teaspoon Sill (place of the half planet): Blue Hour looks over the edge of this moon and comes no further.
+  - Toast Rack Peak (highest peak): It stands 4.9 kilometres high, the most this world has. From the top the horizon is 110 kilometres away.
+  - Pestle Basin (great basin): From rim to rim it is 160 kilometres. Once round the whole world is 55 times that. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 259: Cufflink, moon, ice world, -188 C, sea 0 %, pull 0.7
+  - Round Basin (great basin): Round Basin is 210 kilometres wide. Someone standing in it would not know. The rim is beyond the horizon.
+  - Nocturne Ice House (coldest ground): The ground is 4.5 kilometres down, under ice. Even nitrogen would lie here as frost.
+  - The Barcarolle Sill (place of the half planet): Half of Blue Hour stands on the horizon, 15 times as wide as our Moon. It neither rises nor sets.
+  - Lullaby Peak (highest peak): It rises 3.7 kilometres above the plains. From the top the horizon is 100 kilometres away.
+
+WORLD 260: Tag, moon, ice world, -199 C, sea 0 %, pull 0.3
+  - Tender Basin (great basin): From rim to rim it is 250 kilometres. Once round the whole world is 20 times that. Someone standing in it would not know. The rim is beyond the horizon.
+  - Tugboat Rift (deepest rift): On either side the land stands 2.1 kilometres higher. Let go of a stone at the edge, and count: two minutes until it lands.
+
+WORLD 261: Acorn, moon, ice world, -203 C, sea 0 %, pull 0.2
+  - Nuthatch Basin (great basin): It is 380 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+  - Avocet Wall (great wall): Avocet Wall falls 9.2 kilometres from top to foot. Let go of a stone at the edge, and count: five minutes until it lands.
+  - The Wagtail Sill (place of the half planet): A step one way and Whale Song rises, a step the other way and it sinks. Nothing else moves it.
+  - Goldcrest Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+
+WORLD 262: Conker, moon, ice world, -212 C, sea 0 %, pull 0.2
+  - Ladle Basin (great basin): Ladle Basin is 320 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+  - The Butter Dish Sill (place of the half planet): A step one way and Whale Song rises, a step the other way and it sinks. Nothing else moves it.
+
+WORLD 263: Nirai, rock world, 379 C, sea 0 %, pull 5.5
+  - Envelope Hearth (hottest ground): It looks like the ground round it. It is not. Lead would run like water here.
+  - Parcel Arch (stone arch): No water made this. Blown sand did, and the opening is 63 metres wide.
+  - Foolscap Ring (oldest crater): Foolscap Ring is the oldest scar of this world, made 7.3 billion years ago. Without rain, nothing smooths it out.
+  - The Comma Edge (line of dusk): One half of the world has day and the other night, and this is the line between them. The sun sits on the horizon and stays.
+
+WORLD 264: Elani, steam world, 313 C, sea 0 %, pull 6.3
+  - Reel Rift (deepest rift): The Grand Canyon is 1,857 metres deep at most. This is 3.1 kilometres.
+  - Largo Hearth (hottest ground): It looks like the ground round it. It is not. Lead would run like water here.
+  - Minuet Sands (sand sea): A wind of 15 kilometres an hour on the mean has piled the sand 93 metres high.
+  - The Plainsong Edge (line of dusk): One half of the world has day and the other night, and this is the line between them. The sun sits on the horizon and stays.
+
+WORLD 265: Nuthatch, moon, rock world, 194 C, sea 0 %, pull 0.1
+  - Turnstone Ring (oldest crater): Something struck here 7.3 billion years ago. No rain has worn it down since.
+  - The Curlew Sill (place of the half planet): Half of Elani stands on the horizon, 16 times as wide as our Moon. It neither rises nor sets.
+
+WORLD 266: Pitai, ocean world, 80 C, sea 48 %, pull 4.9
+  - Hornpipe Deep (sunken land): Hornpipe Deep lies 2.1 kilometres lower than the shore, and dry.
+  - Plainsong Falls (waterfall): The river steps down 5.4 kilometres here, and 2.9 kilometres of that is one clean fall. Every other fall here is lower.
+  - Barcarolle Curtain (edge of the rain): The rain stops at a line one can walk across.
+  - Scherzo Arch (stone arch): The sea has gone through this rock. The gap is 180 metres wide.
+  - Coda Lake (great lake): No lake of this world is larger: 440,000 square kilometres.
+  - Fugue Neck (neck of land): It has sea on both sides.
+  - Canon Heartland (inland heart): No ground here is farther from the sea: 2100 kilometres.
+
+WORLD 267: Siskin, moon, rock world, 81 C, sea 0 %, pull 0.1
+  - Cob Basin (great basin): It is 240 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+
+WORLD 268: Parchment, desert world, 19 C, sea 0 %, pull 8.6
+  - Lighter Splash (youngest crater): Something came down here 190 million years ago and left a hole 100 kilometres wide. Bright streaks run out from it, where broken rock was thrown.
+  - Pinnace Mountain (fire mountain): The cone is 1.6 kilometres high, and every bit of it came up from below.
+  - The Schooner Zenith (place of noon): The Schooner Zenith throws no shadows.
+
+WORLD 269: Conker, moon, rock world, -17 C, sea 0 %, pull 0.1
+  - Sandpiper Basin (great basin): Eleven of these in a row would go right round the world. From the middle the rim cannot be seen. It is under the horizon.
+  - The Lapwing Sill (place of the half planet): Parchment looks over the edge of this moon and comes no further.
+
+WORLD 270: Hard Cheese, rock world, -73 C, sea 0 %, pull 2.7
+  - Sunbreak Thaw (only thawed ground): On a frozen world this patch thaws. The mean is one degree.
+  - Cloudburst Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+  - Dewfall Rift (deepest rift): It lies 8.1 kilometres below the ground on both sides.
+
+WORLD 271: North Room, ice world, -107 C, sea 0 %, pull 8.4
+  - Hyssop Rift (deepest rift): This deepest rift lies 4.1 kilometres below the ground on both sides.
+  - Burnet Splash (youngest crater): Something came down here 340 million years ago and left a hole 38 kilometres wide. The rays of thrown rock have not yet faded.
+  - Tarragon Fountains (ice fountain): This is a fire mountain with ice for lava.
+  - Comfrey Ice House (coldest ground): The ground is 3.4 kilometres down, under ice. Carbon dioxide would lie here as frost.
+  - The Meadowsweet Zenith (place of noon): It throws no shadows.
+  - The Tansy Edge (line of dusk): The sun has been going down for ages, and will not get there.
+
+WORLD 272: Lentil, moon, ice world, -106 C, sea 0 %, pull 0.2
+  - Burnet Basin (great basin): From rim to rim it is 360 kilometres. Once round the whole world is twelve times that. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 273: Brickdust, desert world, -90 C, sea 0 %, pull 5.9
+  - Overcast Fountains (ice fountain): What comes out of it is water, and it freezes as it rises.
+  - The Undertow Zenith (place of noon): An upright stick here has no shadow.
+  - Rime Wall (great wall): Rime Wall falls 4.8 kilometres from top to foot.
+  - The Sunbreak Edge (line of dusk): Half a sun stands on the horizon. It does not sink and it does not climb.
+
+WORLD 274: Pale Door, ice world, -166 C, sea 0 %, pull 6.9
+  - Smack Fountains (ice fountain): What comes out of it is water, and it freezes as it rises.
+  - Coble Ice House (coldest ground): It lies under 4.2 kilometres of ice. Even nitrogen would lie here as frost.
+  - Raft Wall (great wall): Raft Wall falls 7.6 kilometres from top to foot.
+  - The Keelboat Zenith (place of noon): It throws no shadows.
+
+WORLD 275: Vumea, ice world, -69 C, sea 0 %, pull 15.2
+  - Chervil Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+  - Horehound Ice House (coldest ground): The ground is 4.2 kilometres down, under ice. Carbon dioxide would lie here as frost.
+  - Caraway Wall (great wall): The high ground ends here and the low begins, seven kilometres further down.
+  - Mugwort Arch (stone arch): Lava ran out from under its own crust. This piece of the crust still stands, 41 metres wide.
+  - The Tansy Zenith (place of noon): An upright stick here has no shadow.
+  - The Comfrey Edge (line of dusk): The sun has been going down for ages, and will not get there.
+
+WORLD 276: Venea, moon, ice world, -81 C, sea 0 %, pull 1.0
+  - The Poker Sill (place of the half planet): A step one way and Vumea rises, a step the other way and it sinks. Nothing else moves it.
+  - Hasp Peak (highest peak): Hasp Peak rises ten kilometres above the plains. From the top the horizon is 190 kilometres away.
+  - Clinker Ice House (coldest ground): This is the cold end of the world. Carbon dioxide would lie here as frost.
+
+WORLD 277: Vinai, ice world, -150 C, sea 0 %, pull 5.1
+  - The Spinning Top Zenith (place of noon): An upright stick here has no shadow.
+  - Stalemate Basin (great basin): It is 320 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+
+WORLD 278: Veme, moon, ice world, -178 C, sea 0 %, pull 0.3
+  - Shepherd Shade (dark hollow): No sun has shone on this floor. The world leans only two degrees, and the rim is always in the way.
+  - Stonemason Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+  - Cheesemonger Rift (deepest rift): On either side the land stands 5.4 kilometres higher. A stone dropped from the top falls for three minutes. No air slows it.
+  - Chandler Basin (great basin): A blow made this, and left 240 kilometres of hollow ground. From the middle the rim cannot be seen. It is under the horizon.
+
+WORLD 279: Vunolo, ice world, -223 C, sea 0 %, pull 3.8
+  - Redstart Basin (great basin): A blow made this, and left 260 kilometres of hollow ground. Someone standing in it would not know. The rim is beyond the horizon.
+  - Dipper Peak (highest peak): It stands 4.2 kilometres high, the most this world has. One sees 190 kilometres from up here, and then the world curves away.
+
+WORLD 280: Vawo, moon, ice world, -216 C, sea 0 %, pull 0.2
+  - Barge Fountains (ice fountain): What comes out of it is water, and it freezes as it rises.
+  - Tugboat Basin (great basin): From rim to rim it is 350 kilometres. Once round the whole world is eleven times that. From the middle the rim cannot be seen. It is under the horizon.
+  - Tender Rift (deepest rift): The ground opens here, 3.8 kilometres deep. A stone dropped from the top falls for three minutes. No air slows it.
+
+WORLD 281: Vepai, moon, ice world, -217 C, sea 0 %, pull 0.1
+  - Clockmaker Basin (great basin): Eleven of these in a row would go right round the world. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 282: Vurea, moon, ice world, -220 C, sea 0 %, pull 0.2
+  - Bobbin Splash (youngest crater): This is the last great blow this world took, 330 million years ago. The rays of thrown rock have not yet faded.
+
+WORLD 283: Varu, moon, ice world, -215 C, sea 0 %, pull 0.3
+  - Downpour Basin (great basin): 13 of these in a row would go right round the world. From the middle the rim cannot be seen. It is under the horizon.
+  - Doldrum Rift (deepest rift): On either side the land stands 2.7 kilometres higher.
+  - Rime Ice House (coldest ground): This is the cold end of the world. Even nitrogen would lie here as frost.
+
+WORLD 284: Ipolo, moon, rock world, -87 C, sea 0 %, pull 0.8
+  - Soda Sands (sand sea): A wind of 20 kilometres an hour on the mean has piled the sand 420 metres high.
+  - Baguette Fountains (ice fountain): This is a fire mountain with ice for lava.
+  - Crumpet Rift (deepest rift): It lies eleven kilometres below the ground on both sides.
+  - Griddle Ice House (coldest ground): There is no snow on it, for all its cold. Carbon dioxide would lie here as frost.
+  - The Barmbrack Watch (place under the planet): Iloa stands overhead by day and by night, because this moon always shows it the same face.
+
+WORLD 285: Imoa, ice world, -168 C, sea 0 %, pull 6.9
+  - Chervil Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+  - Rue Rift (deepest rift): On either side the land stands 3.5 kilometres higher.
+
+WORLD 286: Ipoa, ice world, -205 C, sea 0 %, pull 14.7
+  - Weft Fountains (ice fountain): It is far too cold here for lava. Water does the same work.
+  - Tweed Tower (lone mountain): It stands alone, 1300 metres above the plain. From the top the horizon is 160 kilometres away.
+  - Hem Ice House (coldest ground): This is the cold end of the world. Even nitrogen would lie here as frost.
+
+WORLD 287: Irea, ice world, -218 C, sea 0 %, pull 7.4
+  - Gusset Fountains (ice fountain): It throws vapour and ice into the sky.
+  - Loom Rift (deepest rift): Loom Rift lies 2.1 kilometres below the ground on both sides.
+
+WORLD 288: Ipea, ice world, -249 C, sea 0 %, pull 5.2
+  - Fieldfare Basin (great basin): A blow made this, and left 1300 kilometres of hollow ground. Someone standing in it would not know. The rim is beyond the horizon.
+
+WORLD 289: Iwolo, ice world, -261 C, sea 0 %, pull 4.4
+  - Clockmaker Fountains (ice fountain): This is a fire mountain with ice for lava.
+  - Cheesemonger Wall (great wall): The high ground ends here and the low begins, 6.9 kilometres further down.
+
+WORLD 290: Lenu, rock world, 234 C, sea 0 %, pull 18.0
+  - Steamer Mountain (fire mountain): This fire mountain has built itself 3.9 kilometres high.
+  - Nutcracker Ice House (coldest ground): It lies 4.1 kilometres up.
+  - Jam Jar Ring (oldest crater): The rim is nine billion years old and still stands. There is no rain here to take it away.
+  - Colander Wall (great wall): The Grand Canyon is 1,857 metres deep at most. This drops 5.4 kilometres.
+  - Mortar Arch (stone arch): There was once a tunnel of lava here. An arch of 26 metres is left of it.
+  - The Whisk Zenith (place of noon): Shadows hide under the things that make them.
+
+WORLD 291: Lawoa, moon, rock world, 280 C, sea 0 %, pull 0.2
+  - Buttonhole Basin (great basin): A blow made this, and left 300 kilometres of hollow ground. Someone standing in it would not know. The rim is beyond the horizon.
+  - The Pleat Watch (place under the planet): Lenu hangs overhead, 31 times as wide as our Moon in our sky. It never sets.
+
+WORLD 292: Levu, moon, rock world, 269 C, sea 0 %, pull 0.4
+  - Chapter Basin (great basin): A blow made this, and left 460 kilometres of hollow ground. From the middle the rim cannot be seen. It is under the horizon.
+  - Parcel Rift (deepest rift): On either side the land stands 2.3 kilometres higher. A stone dropped from the top falls for two minutes. No air slows it.
+
+WORLD 293: Lewoa, steam world, 163 C, sea 0 %, pull 3.2
+  - Largo Hearth (hottest ground): It lies 1100 metres up. Spilt water would be gone before one could wipe it up.
+  - Jig Ring (oldest crater): Jig Ring is the oldest scar of this world, made 8.4 billion years ago. Without rain, nothing smooths it out.
+  - Reel Peak (highest peak): Nothing here is higher: 3.7 kilometres. One sees 170 kilometres from up here, and then the world curves away.
+
+WORLD 294: Lino, ice world, -13 C, sea 96 %, pull 3.0
+  - Oatcake Arch (stone arch): Waves cut through a headland and left 160 metres of open arch.
+  - Dumpling Atoll (drowned crater): It is a crater under water, 120 kilometres wide.
+  - The Muffin Storm (standing storm): The storm is 2600 kilometres wide. The sun never moves from above it, and neither does the storm.
+  - The Baguette River (longest river): From the farthest spring to its end is 380 kilometres.
+
+WORLD 295: Rulu, steam world, 246 C, sea 0 %, pull 2.8
+  - Dinghy Arch (stone arch): The hard rock stayed and the soft rock blew away. 280 metres of it hang free.
+  - Punt Sands (sand sea): A wind of eleven kilometres an hour on the mean has piled the sand 150 metres high.
+  - Smack Hearth (hottest ground): It looks like the ground round it. It is not. Lead would run like water here.
+  - Coble Basin (great basin): From rim to rim it is 560 kilometres. Once round the whole world is 38 times that. Someone standing in it would not know. The rim is beyond the horizon.
+  - Lighter Rift (deepest rift): On either side the land stands 1.9 kilometres higher.
+
+WORLD 296: Puvu, desert world, 32 C, sea 7 %, pull 2.8
+  - Tea Cosy Arch (stone arch): No water made this. Blown sand did, and the opening is 350 metres wide.
+  - Breadboard Coast (broken shore): Of a square 790 kilometres wide, two fifths is land, and all of it is in pieces.
+  - Cruet Deep (sunken land): This sunken land is dry land 720 metres below the sea.
+  - Whisk Sands (sand sea): The dunes stand 200 metres high. The wind here blows at 14 kilometres an hour on the mean.
+  - Ladle Falls (waterfall): The river steps down 1.9 kilometres here, and 640 metres of that is one clean fall. Every other fall here is lower.
+  - Trivet Heartland (inland heart): Go any way you like, and it is 3900 kilometres to the sea.
+  - Skillet Rains (rain slope): The slope lifts the wet wind until it rains: 3.1 metres in a year.
+
+WORLD 297: Toggle, moon, rock world, -65 C, sea 0 %, pull 0.1
+  - The Hornpipe Sill (place of the half planet): Vipu looks over the edge of this moon and comes no further.
+  - Refrain Basin (great basin): A blow made this, and left 240 kilometres of hollow ground. Someone standing in it would not know. The rim is beyond the horizon.
+  - Round Wall (great wall): The Grand Canyon is 1,857 metres deep at most. This drops 4.9 kilometres. A stone dropped from the top falls for four minutes. No air slows it.
+
+WORLD 298: Nilu, ice world, -123 C, sea 0 %, pull 9.7
+  - Tea Cosy Fountains (ice fountain): This is a fire mountain with ice for lava.
+
+WORLD 299: Cat Paw, moon, ice world, -163 C, sea 0 %, pull 0.8
+  - Cheesemonger Peak (highest peak): Cheesemonger Peak rises 7.3 kilometres above the plains. From the top the horizon is 150 kilometres away.
+  - Glazier Basin (great basin): It is 190 kilometres wide. Someone standing in it would not know. The rim is beyond the horizon.
+  - Clockmaker Ice House (coldest ground): This is the cold end of the world. Carbon dioxide would lie here as frost.
+
+WORLD 300: Marlin, moon, ice world, -156 C, sea 0 %, pull 0.1
+  - Felt Rings (crater in a crater): Something struck here, 280 kilometres wide. Later something smaller struck inside it, 32 kilometres.
+  - Loom Rift (deepest rift): On either side the land stands 2.5 kilometres higher. Let go of a stone at the edge, and count: three minutes until it lands.
+  - The Weft Sill (place of the half planet): A step one way and Nilu rises, a step the other way and it sinks. Nothing else moves it.

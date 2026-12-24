@@ -1,0 +1,1117 @@
+3001. Long night  (world: long night)
+   [plain] Night is a place here, not a time.
+   [night] The stars rise and set here once in 21 days.
+   [infrared] Wind from the day side keeps the ground at 300 degrees.
+3002. Double dusk  (world: double dusk)
+   [plain] Evening comes in two steps here, one for each sun.
+   [near] While both are up, everything has two shadows.
+3003. Dust storm  (world: dust storm)
+   [plain] The ground is dry and the wind is up. It lifts the dust and drives it on.
+   [infrared] What hides the land from the eye hides it less from the infrared.
+3004. Tarragon Arch  (world: stone arch)
+   [plain] Wind and sand took the softer rock. What is left spans 240 metres.
+   [near] Close to, the sky is framed by rock on both sides.
+   [measure] Rock weighs two fifths of what it does on Earth, which helps an arch to stand.
+3005. Sorrel Sands  (world: sand sea)
+   [plain] The dunes stand 200 metres high. The wind here blows at 20 kilometres an hour on the mean.
+   [near] It covers 60 million square kilometres.
+   [motion] The wind moves the sand on by 1.6 metres in a year.
+   [infrared] The mean here is 120 degrees.
+   [measure] 15 degrees south, 110 degrees east.
+3006. Vervain Hearth  (world: hottest ground)
+   [plain] Nothing in plain light says that this is the hottest ground of the world. Spilt water would be gone before one could wipe it up.
+   [infrared] It is the hottest ground here, 240 degrees on the mean.
+   [measure] No rain worth the name falls here.
+3007. Meadowsweet Basin  (world: great basin)
+   [plain] From rim to rim it is 150 kilometres. Once round the whole world is 140 times that. From the middle the rim cannot be seen. It is under the horizon.
+   [near] It has a floor 1.7 kilometres below the ground around it.
+   [measure] The blow came 3.1 billion years ago.
+3008. Long night  (world: long night)
+   [plain] No season brings the sun to this side.
+   [night] The stars go round once in 43 days, as long as a year here.
+   [infrared] Wind from the day side keeps the ground at 140 degrees.
+3009. Double dusk  (world: double dusk)
+   [plain] After the first sunset there is still a sun.
+   [near] While both are up, everything has two shadows.
+3010. Horseshoe Rift  (world: deepest rift)
+   [plain] The Grand Canyon is 1,857 metres deep at most. This is 1.9 kilometres. A stone dropped from the top falls for two minutes. No air slows it.
+   [near] Close to, there are layers, and the lowest is the oldest.
+   [infrared] It is hot here, 210 degrees on the mean.
+   [measure] Ten degrees north, 120 degrees east.
+3011. Barcarolle Basin  (world: great basin)
+   [plain] Barcarolle Basin is 220 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+   [near] It has a floor 1400 metres below the ground around it.
+   [measure] It was made 2.2 billion years ago.
+3012. Navako  (system: sun)
+   [plain] Navako is one of two suns that belong together and burns orange-red.
+   [scale] 39 Earths in a row would reach from one side of it to the other.
+   [motion] It has two worlds going round it.
+   [ultraviolet] It breaks out in flares, which show best in the ultraviolet.
+   [measure] It would take 68 of these to match the light of the Sun. It is 8.6 billion years old, and has fuel for many times that.
+3013. Navako B  (system: second sun)
+   [plain] Seen from outside the air of any world, this sun is orange-red.
+   [scale] It is a seventh of the width of the Sun.
+   [motion] It goes round the first sun once in 13 days.
+   [ultraviolet] In the ultraviolet its flares stand out from the calm surface.
+   [measure] It gives a small part of the light of the Sun. It is 8.6 billion years old, and has fuel for many times that.
+3014. Mawea  (system: gas giant)
+   [plain] Nothing goes round closer to the sun.
+   [near] Four moons go with it.
+   [scale] Six Earths would fit side by side across it.
+   [motion] It leans 36 degrees, so its seasons are strong.
+   [infrared] The sun is weak here. The mean is 170 degrees below zero.
+   [measure] It has 45 times the mass of the Earth.
+3015. Foolscap  (system: moon)
+   [plain] The ground here is ice, as hard as stone. Of the moons of Mawea this one keeps closest.
+   [near] From its ground Mawea stands 28 times as wide as our Moon does.
+   [scale] It is 1800 kilometres across.
+   [motion] Tides have stopped its turning, so Mawea only ever sees one side of it.
+   [infrared] The mean is 200 degrees below zero, and the infrared shows a dim face.
+   [ultraviolet] Nothing blurs the rim: there is no air.
+   [measure] It pulls with a small part of the strength of the Earth.
+3016. Parcel  (system: moon)
+   [plain] It shows nothing but ice. Mawea has four moons, and this is the second out.
+   [near] It has Mawea in its sky, 13 times as wide as our Moon in ours.
+   [scale] It is 2000 kilometres across, smaller than our own Moon.
+   [motion] It turns once in each round, and so hides its back from Mawea.
+   [infrared] The mean is 190 degrees below zero, colder than anywhere on Earth.
+   [ultraviolet] No air dims its edge.
+   [measure] A visitor of 70 kilos weighs as much here as three kilos at home.
+3017. Pamphlet  (system: moon)
+   [plain] Ice covers all of it. This moon is the third of the four moons of Mawea.
+   [near] From its ground Mawea stands nine times as wide as our Moon does.
+   [scale] It is 1400 kilometres across, smaller than our own Moon.
+   [motion] One round takes 14 days.
+   [infrared] The mean is 170 degrees below zero.
+   [ultraviolet] There is no air, so its sky is black by day.
+   [measure] A dropped stone needs four seconds to fall from head height.
+3018. Bookmark  (system: moon)
+   [plain] What looks like bright rock is ice. Mawea has four moons, and this is the fourth out.
+   [near] It has Mawea in its sky, five times as wide as our Moon in ours.
+   [scale] It measures 3100 kilometres, a small part of the width of its world.
+   [motion] After 32 days it is back where it was.
+   [infrared] The mean is 200 degrees below zero, and the infrared shows a dim face.
+   [ultraviolet] The ultraviolet shows a thin edge of air, two fifths of ours.
+   [measure] It pulls with a fifteenth of the strength of the Earth.
+3019. Mivea  (system: ice world)
+   [plain] It is covered in ice. This system has no more worlds further out.
+   [near] It sees a sun a quarter of the width of ours.
+   [scale] From pole to pole it measures 9900 kilometres.
+   [motion] It keeps 200 million kilometres from its sun, and a year there is three years long.
+   [infrared] Only a small part of our sunlight gets this far, and the mean is 200 degrees below zero.
+   [ultraviolet] The air is thick, 5.7 times our pressure.
+   [measure] A visitor of 70 kilos weighs as much here as 36 kilos at home. It has a third of the mass of the Earth.
+3020. The Celadon Storm  (world: standing storm)
+   [plain] The storm is 5100 kilometres wide.
+   [motion] It blows at 350 kilometres an hour.
+   [measure] The turning has gone on for 13 years.
+3021. Rondo Basin  (world: great basin)
+   [plain] Rondo Basin is 490 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+   [near] Its floor lies 2.8 kilometres down.
+   [measure] It was made 5.4 billion years ago.
+3022. Chalk Basin  (world: great basin)
+   [plain] 13 of these in a row would go right round the world. Someone standing in it would not know it for a basin. The rim is beyond the horizon.
+   [near] It has a floor 2.3 kilometres below the ground around it.
+   [measure] The blow came 4.9 billion years ago.
+3023. Sepia Rift  (world: deepest rift)
+   [plain] On either side the land stands 2.2 kilometres higher. Let go of a stone at the edge, and count: two minutes until it lands.
+   [near] It shows its layers, the oldest at the bottom.
+   [infrared] The mean here is 160 degrees below zero.
+   [measure] Six degrees north, 78 degrees east.
+3024. Umber Basin  (world: great basin)
+   [plain] From rim to rim it is 260 kilometres. Once round the whole world is 16 times that. Someone standing in it would not know it for a basin. The rim is beyond the horizon.
+   [near] It has a floor 2.4 kilometres below the ground around it.
+   [measure] The blow came 2.8 billion years ago.
+3025. The Rose Madder Sill  (world: place of the half planet)
+   [plain] A step one way and Mawea rises, a step the other way and it sinks. Nothing else moves it.
+   [motion] The light creeps over Mawea, but Mawea does not move.
+   [measure] Its place on the map: one degree north, 89 degrees west.
+3026. Sourdough Basin  (world: great basin)
+   [plain] Sourdough Basin is 210 kilometres wide. From the middle the rim cannot be seen. It is under the horizon.
+   [near] It has a floor 3.2 kilometres below the ground around it.
+   [measure] It was made 8.1 billion years ago.
+3027. Malt Peak  (world: highest peak)
+   [plain] Nothing here is higher: 4.5 kilometres. One sees 120 kilometres from up here, and then the world curves away.
+   [near] The ground 61 kilometres away is two kilometres lower.
+   [scale] Rock weighs less here than on Earth, and mountains can stand higher for it.
+   [infrared] It carries ice at the top, at 180 degrees below zero.
+   [measure] 21 degrees south, 150 degrees east.
+3028. Teacake Ice House  (world: coldest ground)
+   [plain] This is the cold end of the world. Even nitrogen would lie here as frost.
+   [infrared] It is darkest in the infrared, at 240 degrees below zero, 42 below the mean of this world.
+   [measure] Its place on the map: 89 degrees north, 60 degrees east.
+3029. Parcel Ring  (world: oldest crater)
+   [plain] The rim is 7.7 billion years old and still stands. There is no rain here to take it away.
+   [near] Its floor lies 820 metres down.
+   [scale] It is 43 kilometres from rim to rim.
+   [measure] Most of the ground round it is 8.6 billion years old.
+3030. Polar night  (world: polar night)
+   [plain] The nearer the pole, the longer the night: up to 540 days at the end.
+   [motion] Half a year later the same place has sun at midnight.
+3031. Double dusk  (world: double dusk)
+   [plain] After the first sunset there is still a sun.
+   [near] While both are up, everything has two shadows.
+3032. Latilata  (system: sun)
+   [plain] Heat sets the colour, and 3200 kelvin makes orange-red. This sun burns alone, with no second sun.
+   [scale] It is a quarter of the width of the Sun.
+   [motion] One world goes round it, and no other.
+   [ultraviolet] It breaks out in flares, which show best in the ultraviolet.
+   [measure] It gives a small part of the light of the Sun. It is 7.8 billion years old, and has fuel for many times that.
+3033. Rinai  (system: ocean world)
+   [plain] Sea lies in the low places, two fifths of the whole. Its sun has no other world.
+   [near] Seen from here the sun is six times as wide as the one we know.
+   [scale] From pole to pole it measures 14,000 kilometres.
+   [motion] At 6.6 million kilometres from the sun, once round takes eight days. It has one side for day and one for night, and never changes them. Its sun is too near to let it turn.
+   [infrared] With 2.9 times our sunlight, it has a mean of 48 degrees.
+   [ultraviolet] The air is thick, 2.4 times our pressure.
+   [measure] It has about the mass of the Earth.
+3034. Nocturne Deep  (world: sunken land)
+   [plain] This is the lowest dry ground of the world, 2.2 kilometres under the level of the sea.
+   [infrared] It is mild here, 16 degrees on the mean.
+   [measure] It gets 25 millimetres of rain in a whole year.
+3035. Refrain Coast  (world: broken shore)
+   [plain] It breaks land and sea into pieces.
+   [infrared] The mean here is 16 degrees.
+   [measure] 51 degrees north, 160 degrees west.
+3036. Reel Curtain  (world: edge of the rain)
+   [plain] The rain stops at a line one can walk across.
+   [infrared] It is mild here, 23 degrees on the mean.
+   [measure] On one side twelve metres of rain fall in a year. On the other it is 700 times less.
+3037. Plainsong Lake  (world: great lake)
+   [plain] Plainsong Lake is the largest lake here, 2.2 million square kilometres.
+   [infrared] It is hot here, 46 degrees on the mean.
+   [measure] Its surface is 200 metres above the sea.
+3038. The Jig River  (world: longest river)
+   [plain] No river of this world is longer than its 10,000 kilometres.
+   [near] It ends in the sea.
+   [measure] 23,000 tonnes of water a second go by.
+3039. Lullaby Mountain  (world: fire mountain)
+   [plain] What came out has piled up to 4.7 kilometres.
+   [infrared] In the infrared two fire mountains show on this world. This is the highest.
+   [measure] The layers count one eruption in about 3700 years.
+3040. Crotchet Island  (world: lone island)
+   [plain] Crotchet Island has no other land within 1100 kilometres.
+   [scale] It rises 130 metres above the sea.
+   [infrared] It is mild here, 16 degrees on the mean.
+   [measure] Its place on the map: 17 degrees north, 150 degrees west.
+3041. Long night  (world: long night)
+   [plain] Behind the last of the evening the night begins, and it does not end.
+   [night] Only the stars tell the time: once round in eight days.
+   [infrared] Wind from the day side keeps the ground at 18 degrees.
+3042. Striped Umbrella Tree  (life: tree)
+   [plain] Its leaves are the colour of umber. In dim red light, dark leaves lose less. Look for it in wet valleys.
+   [night] It gives off an orange light of its own.
+   [motion] Three kinds of animal eat it, the Forkhorn Browser among them.
+   [moment] It shows orange only while it flowers.
+   [infrared] It has no use for the near infrared, and sends it back.
+   [measure] A full life is 400 years.
+3043. Charcoal Umbrella Tree  (life: tree)
+   [plain] Under a red sun dark leaves do best, and the leaves of this one are the colour of charcoal. It does well in wet valleys.
+   [moment] It opens blue flowers.
+   [infrared] Leaves throw back the near infrared, so it stands out bright.
+   [measure] It lives 350 years.
+3044. Charcoal Cushion  (life: mat)
+   [plain] It grows 28 centimetres tall and keeps to open ground. Do not look for green. In this red light it has leaves the colour of charcoal.
+   [motion] It feeds the Flag Skip and three others.
+   [moment] This is its flower: yellow.
+   [infrared] In this band it is brighter than the ground.
+   [measure] A full life is three years.
+3045. Cloaked Quill  (life: reed)
+   [plain] The colour to look for is plum. The Cloaked Quill reaches 2.1 metres and keeps to the marsh.
+   [moment] Its flowers are violet.
+   [infrared] What is dark to the eye is bright here.
+   [measure] It lives five years.
+3046. Banded Creeper  (life: climbing plant)
+   [plain] This climbing plant has leaves the colour of charcoal. Look for it in the trees.
+   [moment] In flower it shows yellow.
+   [infrared] It shines in the near infrared.
+   [measure] A full life is five years.
+3047. Plum Creeper  (life: climbing plant)
+   [plain] It grows 23 metres tall, with leaves the colour of plum. It keeps to the trees.
+   [moment] It opens orange flowers.
+   [infrared] Leaves throw back the near infrared, so it stands out bright.
+   [measure] It lives five years.
+3048. Forkhorn Browser  (life: browser)
+   [plain] The horns are for its own kind: they fight over mates. This browser measures 3.5 metres and lives in pairs.
+   [near] It is marked with a dark saddle over the back, on bare moss skin.
+   [scale] A grown one weighs 920 kilos.
+   [motion] What it lives on is the Striped Umbrella Tree.
+   [moment] It calls to others of its kind.
+   [infrared] In the infrared it is brighter than the ground: it makes its own heat.
+   [sound] Its call rumbles at 34 hertz.
+   [measure] With luck it lives 35 years.
+3049. Mainsail Stripper  (life: browser)
+   [plain] A sail of yellow skin stands along its back, and the wind cools it. A grown one measures 1.9 metres.
+   [near] On the bare moss skin one sees a net of thin lines.
+   [scale] It weighs as much as a lion.
+   [motion] Its food is the Striped Umbrella Tree.
+   [moment] Here it shows itself off to another.
+   [infrared] The heat shows best along the sail.
+   [sound] It has a deep voice, near 69 hertz.
+   [measure] The oldest are about 17 years old.
+3050. Flag Skip  (life: leaper)
+   [plain] Shut, the tail is nothing much. Open, it is a yellow fan, meant for its own kind. It is never far from others: about 49 live together.
+   [near] It has plum down with a net of thin lines.
+   [scale] One could carry it under an arm: it weighs nine kilos.
+   [motion] It eats the Charcoal Cushion.
+   [moment] The picture has caught it calling.
+   [infrared] It carries its own warmth, and this band shows it.
+   [sound] To hear it, come within 220 metres.
+   [measure] There are about 40 on every square kilometre.
+3051. Cream Hopper  (life: leaper)
+   [plain] It measures 82 centimetres and lives in groups of nine or so.
+   [near] It has a dark saddle over the back on bare cream skin.
+   [scale] On a scale it would balance a badger.
+   [motion] It feeds on the Charcoal Cushion.
+   [moment] Caught feeding.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] Its voice reaches others 170 metres away.
+   [measure] It is common: 35 to the square kilometre.
+3052. Netted Courser  (life: chaser)
+   [plain] The Netted Courser is covered in overlapping plates, and hard to bite. Where there is one, there are about seven.
+   [near] On the rust plates one sees a net of thin lines.
+   [scale] It weighs 15 kilos.
+   [motion] The Ash Stilts is what it is after.
+   [moment] It runs its food down.
+   [infrared] It keeps its body warm.
+   [sound] At 63 metres one can still just hear it.
+   [measure] A square kilometre feeds about 3.9.
+3053. Ringed Waiter  (life: lurker)
+   [plain] This lurker has four legs and lives alone.
+   [near] It has rust scales with bands right round.
+   [scale] A grown one weighs 38 kilos.
+   [motion] Where the Ash Stilts goes, it follows.
+   [moment] The nest is its own work.
+   [infrared] It stands out in the infrared, being warmer than all round it.
+   [sound] It has a deep voice, near 120 hertz.
+   [measure] There are about 2.6 on every square kilometre.
+3054. Plum Waiter  (life: lurker)
+   [plain] It spends much of its time in the dark and has lamps along each side. One is seldom seen near another.
+   [near] It is marked with dark bars, on plum scales.
+   [scale] It weighs as much as a sheepdog.
+   [night] It makes a white light of its own.
+   [motion] It hunts the Ash Stilts.
+   [moment] The old skin comes off.
+   [infrared] This is body heat. The eye sees nothing of it.
+   [sound] Its call carries 150 metres.
+   [measure] A square kilometre feeds about 3.8.
+3055. Cream Flit  (life: flier)
+   [plain] The Cream Flit measures 20 centimetres and lives in groups of 14 or so. It carries a small sail of blue skin, and others of its kind know it by that.
+   [near] It wears bare cream skin and no pattern.
+   [scale] It weighs 170 grams, and would sit in a hand.
+   [motion] At full pace it does 8.1 kilometres an hour. Its wings are 34 centimetres from tip to tip, and beat seven times a second.
+   [moment] Here it is calling.
+   [infrared] It carries its own warmth, and this band shows it.
+   [sound] In the sound view its call stands out near 1100 hertz.
+   [measure] It is common: 230 to the square kilometre. It can reach seven years.
+3056. Frilled Flit  (life: flier)
+   [plain] This flier breathes through a frill of thin skin, for the air is poor in oxygen. It measures 37 centimetres and lives among some 35 of its kind.
+   [near] There is no pattern on it. It is bare moss skin all over.
+   [scale] On a scale it would balance a hedgehog.
+   [motion] A person would have to run to stay beside it. It beats its wings four times a second.
+   [moment] It calls to others of its kind.
+   [infrared] It stands out in the infrared, being warmer than all round it.
+   [sound] Its call lies about where a person sings, near 500 hertz.
+   [measure] There are about 57 on every square kilometre. Its life is short, seven years at most.
+3057. Spotted Scrambler  (life: climber)
+   [plain] A sail of violet skin stands along its back, a flag for its own kind. It measures 62 centimetres and lives alone.
+   [near] It has spots on bare slate skin.
+   [scale] It weighs five kilos.
+   [motion] At full pace it does 14 kilometres an hour.
+   [moment] It dances for another of its kind.
+   [infrared] In the infrared it is brighter than the ground: it makes its own heat.
+   [sound] Its voice reaches others 200 metres away.
+   [measure] It is common: 48 to the square kilometre.
+3058. Ash Stilts  (life: wader)
+   [plain] The scarlet frill round its neck is for breathing. There is little oxygen, and more skin takes in more of it. The Ash Stilts measures 53 centimetres and lives among some 53 of its kind.
+   [near] It has ash scales with dark bars.
+   [scale] One could carry it under an arm: it weighs four kilos.
+   [motion] A person would have to run to stay beside it.
+   [moment] The picture has caught it calling.
+   [infrared] It keeps its body warm.
+   [sound] It has a deep voice, near 300 hertz.
+   [measure] There are about 88 on every square kilometre.
+3059. Ruffed Bulk  (life: tank)
+   [plain] This tank breathes through a frill of thin skin, for the air is poor in oxygen. It measures 2.1 metres and lives among some 40 of its kind.
+   [near] On the bare umber skin one sees spots.
+   [scale] Nobody would want to lift it. It weighs 230 kilos.
+   [motion] It runs at 16 kilometres an hour, about as fast as a person on a bicycle.
+   [moment] Here it is feeding.
+   [infrared] This is body heat. The eye sees nothing of it.
+   [sound] Its call rumbles at 59 hertz.
+   [measure] An old one has seen 30 years.
+3060. Bellows Trundler  (life: tank)
+   [plain] The yellow pouch at its throat is what makes it so loud. The Bellows Trundler measures 2.9 metres and lives in groups of 21 or so.
+   [near] It is marked with dark bars, on bare sand skin.
+   [scale] Grown, it weighs 360 kilos.
+   [motion] Its food is the Charcoal Cushion.
+   [moment] It calls to others of its kind.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] At 3.8 kilometres one can still just hear it.
+   [measure] 34 years is a full life.
+3061. Topknot Looper  (life: slider)
+   [plain] On its head is a yellow crest, which others of its kind can see from afar. A grown one measures 2.3 metres. One is seldom seen near another.
+   [near] It has a dark saddle over the back on plum scales.
+   [scale] It weighs four kilos.
+   [motion] It lives by hunting the Ash Stilts.
+   [moment] Here it is calling.
+   [infrared] It stands out in the infrared, being warmer than all round it.
+   [sound] Its voice reaches others 330 metres away.
+   [measure] It is common: 21 to the square kilometre.
+3062. Ember Fluke  (life: swimmer)
+   [plain] A row of spots runs along each side. In the dark they shine. The Ember Fluke has no legs and lives among some 41 of its kind.
+   [near] The covering is bare cream skin, without a pattern.
+   [scale] A grown one weighs 14 kilos.
+   [night] By night it shines violet.
+   [motion] It feeds on small life.
+   [moment] The old skin comes off.
+   [infrared] It carries its own warmth, and this band shows it.
+   [sound] It has a deep voice, near 180 hertz.
+   [measure] There are about 28 on every square kilometre.
+3063. Cloaked Swimmer  (life: swimmer)
+   [plain] It measures 38 centimetres and has no legs. Where there is one, there are about three.
+   [near] It has bare moss skin with a dark saddle over the back.
+   [scale] One could carry it under an arm: it weighs 810 grams.
+   [motion] Its food is small life.
+   [moment] It is changing its skin.
+   [infrared] It keeps its body warm.
+   [sound] Its call lies about where a person sings, near 570 hertz.
+   [measure] There are about 240 on every square kilometre. Its life is short, seven years at most.
+3064. Rake Anchorite  (life: sitter)
+   [plain] The water brings its food past. A comb of bristles catches it. Once settled, it stays where it is. The Rake Anchorite lives in groups of three or so.
+   [near] On the rust scales one sees a net of thin lines.
+   [scale] On a scale it would balance a sheepdog.
+   [motion] It lives on what the water brings.
+   [moment] It calls to others of its kind.
+   [infrared] It would be easy to find in the dark, by its heat.
+   [sound] It has a deep voice, near 140 hertz.
+   [measure] A square kilometre feeds about 8.5.
+3065. Collared Kite  (life: soarer)
+   [plain] This soarer has a frill of violet skin round the neck, walks on two legs and lives alone.
+   [near] It is marked with a net of thin lines, on bare charcoal skin.
+   [scale] It weighs as much as a badger.
+   [motion] From tip to tip it is 1.3 metres.
+   [moment] Caught feeding.
+   [infrared] In the infrared it is brighter than the ground: it makes its own heat.
+   [sound] To hear it, come within 60 metres.
+   [measure] It can reach 17 years.
+3066. Striped Soarer  (life: soarer)
+   [plain] The Striped Soarer has two legs and lives alone.
+   [near] It has ash down with dark bars.
+   [scale] A grown one weighs twelve kilos.
+   [motion] Its wings are 1.4 metres from tip to tip, and beat three times in two seconds.
+   [moment] It has found something to eat.
+   [infrared] This is body heat. The eye sees nothing of it.
+   [sound] At 180 metres one can still just hear it.
+   [measure] Twelve years is a full life.
+3067. Striped Float  (life: drifter)
+   [plain] This drifter measures 52 centimetres, with no legs at all. Where there is one, there is a second near by.
+   [near] On the rust scales one sees dark bars.
+   [scale] One could carry it under an arm: it weighs two kilos.
+   [motion] It eats nothing. Light is enough.
+   [moment] The picture has caught it calling.
+   [infrared] It keeps its body warm.
+   [sound] Its voice is small. Beyond 69 metres it is lost.
+   [measure] There are about 35 on every square kilometre.
+3068. Nuvelanu  (system: sun)
+   [plain] Its surface stands at 4100 kelvin, which the eye sees as orange. There is only the one sun here.
+   [scale] A row of 63 Earths would just span it.
+   [motion] One world goes round it, and no other.
+   [measure] It is 86 million years old, and has fuel for many times that.
+3069. Nawa  (system: rock world)
+   [plain] What sea there is lies in the lowest places. Nawa is the only world of its sun.
+   [near] It sees a sun four times the width of ours.
+   [scale] It would fit inside the Earth with room to spare.
+   [motion] So near the sun, tides have slowed it to one turn a year. One side always has day, the other night.
+   [infrared] With 3.3 times our sunlight, it has a mean of 88 degrees.
+   [ultraviolet] The air is thick, three times our pressure.
+   [measure] A visitor of 70 kilos weighs as much here as 25 kilos at home. It has a tenth of the mass of the Earth.
+3070. Burnet Falls  (world: waterfall)
+   [plain] This waterfall takes 2.4 kilometres in a single drop. The river has six kilometres to lose here. Every other fall here is lower.
+   [motion] The water seems to fall slowly, and does: with no air in the way it would need 37 seconds, against 22 seconds on Earth.
+   [infrared] The mean here is 81 degrees.
+   [measure] 7.3 tonnes of water a second go by.
+3071. Betony Splash  (world: youngest crater)
+   [plain] Betony Splash is only 47 million years old, the youngest of its size here. Bright streaks run out from it, where broken rock was thrown.
+   [near] It has a floor 1200 metres below the ground around it.
+   [measure] 26 degrees north, 110 degrees west.
+3072. Tarragon Mountain  (world: fire mountain)
+   [plain] The cone is 6.7 kilometres high, and every bit of it came up from below.
+   [motion] In both pictures it was at work: it does not stop.
+   [infrared] In the infrared seven fire mountains show on this world. This is the highest.
+   [measure] Its place on the map: 18 degrees south, 60 degrees east.
+3073. Sorrel Rains  (world: rain slope)
+   [plain] No other ground here is as wet. The wind runs up the slope and leaves 9.5 metres of rain a year.
+   [infrared] It is hot here, 93 degrees on the mean.
+   [radio] Radio looks through the cloud and shows the ground.
+   [measure] 44 degrees north, 57 degrees west.
+3074. Yarrow Rift  (world: deepest rift)
+   [plain] The ground opens here, 6.2 kilometres deep.
+   [near] Close to, there are layers, and the lowest is the oldest.
+   [infrared] The mean here is 64 degrees.
+   [measure] 53 degrees south, 110 degrees west.
+3075. Woodruff Heartland  (world: inland heart)
+   [plain] Go any way you like, and it is 6100 kilometres to the sea.
+   [infrared] It is hot here, 64 degrees on the mean.
+   [measure] It gets 20 millimetres of rain in a whole year.
+3076. Vervain Lake  (world: great lake)
+   [plain] It covers 28,000 square kilometres.
+   [infrared] The mean here is 58 degrees.
+   [measure] Its surface is 910 metres above the sea.
+3077. Long night  (world: long night)
+   [plain] No season brings the sun to this side.
+   [night] The stars go round once in 33 days, as long as a year here.
+   [infrared] In plain light the ground is too dark to see. Here it shows, warmed by wind from the day side.
+3078. Vinavito  (system: sun)
+   [plain] It is one of two suns that belong together. Its surface stands at 3600 kelvin, which the eye sees as orange-red.
+   [scale] 39 Earths in a row would reach from one side of it to the other.
+   [motion] Between one picture and the next, three worlds moved.
+   [ultraviolet] It breaks out in flares, which show best in the ultraviolet.
+   [measure] It would take 52 of these to match the light of the Sun. It is 7.4 billion years old, and has fuel for many times that.
+3079. Vinavito B  (system: second sun)
+   [plain] Seen from outside the air of any world, Vinavito B is orange-red.
+   [scale] 13 Earths in a row would reach from one side of it to the other.
+   [motion] It goes round the first sun once in 43,000 years.
+   [ultraviolet] Flares are easy to pick out in this band.
+   [measure] It gives a small part of the light of the Sun. It is 7.4 billion years old, and has fuel for many times that.
+3080. Gatepost  (system: rock world)
+   [plain] This rock world is wider than any of its neighbours and is dry ground all over.
+   [near] It has one moon. It sees a sun four times the width of ours.
+   [scale] From pole to pole it measures 19,000 kilometres.
+   [motion] At 13 million kilometres from the sun, once round takes 18 days. So near the sun, tides have slowed it to one turn a year. One side always has day, the other night.
+   [infrared] The air is ten times as heavy as ours and holds the warmth in: 240 degrees on the mean. Heat gets out in many places, bright in this band.
+   [ultraviolet] At the ground the air pressure is ten times ours.
+   [measure] A visitor of 70 kilos would carry a weight of 130 kilos.
+3081. Pearl Barley  (system: moon)
+   [plain] Bare stone, no sea, no ice sheet. Gatepost has no other moon.
+   [near] From its ground Gatepost stands 34 times as wide as our Moon does.
+   [scale] It measures 5300 kilometres, a quarter of the width of its world.
+   [motion] One round takes 20 hours.
+   [infrared] The mean is 58 degrees.
+   [ultraviolet] The ultraviolet shows a thin edge of air, a sixth of ours.
+   [measure] It pulls with a fifth of the strength of the Earth.
+3082. Cobble  (system: rock world)
+   [plain] It is the least of the three and shows no sea.
+   [near] Seen from here the sun is one and a half times as wide as the one we know.
+   [scale] It has two thirds of the width of the Earth.
+   [motion] Tides have braked it until one face stayed towards the sun.
+   [infrared] The sun is weak here. The mean is 79 degrees below zero.
+   [ultraviolet] The air is thick, 2.4 times our pressure.
+   [measure] It has a quarter of the mass of the Earth. A visitor of 70 kilos weighs as much here as 37 kilos at home.
+3083. Windowpane  (system: ice world)
+   [plain] This ice world shows nothing but ice. This system has no more worlds further out.
+   [near] From here the sun looks much the size we are used to.
+   [scale] It is 1.2 times as wide as the Earth.
+   [motion] It turns once in 16 hours.
+   [infrared] Only an eighth of our sunlight gets this far, and the mean is 140 degrees below zero.
+   [ultraviolet] At the ground the air pressure is 3.3 times ours.
+   [measure] It has 1.3 times the mass of the Earth.
+3084. Cork  (system: moon)
+   [plain] Ice covers all of it. Of the moons of Windowpane this one keeps closest.
+   [near] It has Windowpane in its sky, 24 times as wide as our Moon in ours.
+   [scale] It is 1300 kilometres across.
+   [motion] After 42 hours it is back where it was.
+   [infrared] The mean is 160 degrees below zero, and the infrared shows a dim face.
+   [ultraviolet] No air dims its edge.
+   [measure] A dropped stone needs four seconds to fall from head height.
+3085. Limpet  (system: moon)
+   [plain] What looks like bright rock is ice. Windowpane has two moons, and this is the second out.
+   [near] From its ground Windowpane stands twelve times as wide as our Moon does.
+   [scale] It is 3000 kilometres across, about like our own Moon.
+   [motion] From Windowpane only one side of it can ever be seen.
+   [infrared] The mean is 130 degrees below zero, colder than anywhere on Earth.
+   [ultraviolet] There is only a trace of air.
+   [measure] A visitor of 70 kilos weighs as much here as six kilos at home.
+3086. The Gatepost belt  (system: belt)
+   [plain] The Gatepost belt fills the room between Gatepost and Cobble.
+   [motion] It takes 37 days to go round.
+   [infrared] In the infrared its dust shines by its own warmth.
+3087. Cold Snap Mountain  (world: fire mountain)
+   [plain] Cold Snap Mountain has built itself 4.9 kilometres high.
+   [infrared] In the infrared 13 fire mountains show on this world. This is the highest.
+   [measure] The layers count one eruption in about 440 years.
+3088. Gloaming Ice House  (world: coldest ground)
+   [plain] It lies 6.9 kilometres up.
+   [infrared] It is darkest in the infrared, at 140 degrees, 100 below the mean of this world.
+   [measure] Its place on the map: 26 degrees south, 150 degrees east.
+3089. Downpour Wall  (world: great wall)
+   [plain] No other slope on this world falls so far: 9.5 kilometres.
+   [near] It shows its layers, the oldest at the bottom.
+   [infrared] From top to foot it gets 120 degrees warmer.
+   [measure] Twelve degrees south, 19 degrees west.
+3090. Cloudburst Arch  (world: stone arch)
+   [plain] Lava ran out from under its own crust. This piece of the crust still stands, 14 metres wide.
+   [near] Close to, the sky is framed by rock on both sides.
+   [measure] Rock weighs 1.9 times what it does on Earth. The arch stands all the same.
+3091. Breeze Ring  (world: oldest crater)
+   [plain] 6.7 billion years have not worn it away, for there is no rain.
+   [near] Its floor lies 760 metres down.
+   [scale] Rim to rim it is 79 kilometres.
+   [measure] Most of the ground round it is 7.4 billion years old.
+3092. The Lull Zenith  (world: place of noon)
+   [plain] The Lull Zenith is a place where things stand on their own shadows.
+   [motion] Take two pictures a day apart, and the sun is still straight overhead.
+   [infrared] The mean here is 250 degrees.
+3093. Long night  (world: long night)
+   [plain] Night is a place here, not a time.
+   [night] A star seen overhead tonight is overhead again in 18 days.
+   [infrared] In plain light the ground is too dark to see. Here it shows, warmed by wind from the day side.
+3094. Double dusk  (world: double dusk)
+   [plain] Evening comes in two steps here, one for each sun.
+   [near] With both suns up, each stone has two shadows.
+3095. Clove Hitch Sands  (world: sand sea)
+   [plain] The dunes stand 420 metres high. The wind here blows at 37 kilometres an hour on the mean.
+   [near] The sand covers 35 million square kilometres.
+   [motion] In a year the dunes move 1.5 metres.
+   [infrared] The mean here is 46 degrees.
+   [measure] 46 degrees south, 89 degrees west.
+3096. Bowline Arch  (world: stone arch)
+   [plain] The hard rock stayed and the soft rock blew away. The arch spans 280 metres.
+   [near] It shows daylight right through.
+   [measure] Rock weighs a fifth of what it does on Earth, which helps an arch to stand.
+3097. The Splice Watch  (world: place under the planet)
+   [plain] Look up: Gatepost. From this one place it is always straight above.
+   [near] At midday the sun can go behind Gatepost.
+   [motion] The light creeps over Gatepost, but Gatepost does not move.
+3098. Monkey Fist Ice House  (world: coldest ground)
+   [plain] No ground here is colder, though it does not look it.
+   [infrared] It is darkest in the infrared, at nine degrees, 50 below the mean of this world.
+   [measure] Its place on the map: 87 degrees north, 89 degrees west.
+3099. Marlin Basin  (world: great basin)
+   [plain] It is 240 kilometres wide. Someone standing in it would not know it for a basin. The rim is beyond the horizon.
+   [near] It has a floor 2.6 kilometres below the ground around it.
+   [measure] The blow came 7.1 billion years ago.
+3100. Dust storm  (world: dust storm)
+   [plain] A brown edge comes over the land, and behind it nothing can be seen.
+   [infrared] What hides the land from the eye hides it less from the infrared.
+3101. Quench Sands  (world: sand sea)
+   [plain] The dunes stand 180 metres high. The wind here blows at 25 kilometres an hour on the mean.
+   [near] It covers 100 million square kilometres.
+   [motion] In a year the dunes move 2.3 metres.
+   [infrared] The mean here is 96 degrees below zero.
+   [measure] Its place on the map: eight degrees north, 96 degrees east.
+3102. Latch Hearth  (world: hottest ground)
+   [plain] It looks like the ground round it. It is not. Even here water stays ice.
+   [infrared] It is the hottest ground here, 34 degrees below zero on the mean.
+   [measure] No rain worth the name falls here.
+3103. Swage Ring  (world: oldest crater)
+   [plain] Where it rains, a crater of 7.3 billion years would be gone. Here it never rains.
+   [near] Its floor lies 970 metres down.
+   [scale] Walking across would take two days.
+   [measure] Most of the ground round it is 7.4 billion years old.
+3104. Long night  (world: long night)
+   [plain] Night is a place here, not a time.
+   [night] A star seen overhead tonight is overhead again in 78 days.
+   [infrared] Wind from the day side keeps the ground at 110 degrees below zero.
+3105. Double dusk  (world: double dusk)
+   [plain] After the first sunset there is still a sun.
+   [near] While both are up, everything has two shadows.
+3106. Dust storm  (world: dust storm)
+   [plain] Dust comes on the wind as a wall.
+   [infrared] What hides the land from the eye hides it less from the infrared.
+3107. Meadowsweet Fountains  (world: ice fountain)
+   [plain] This place throws vapour and ice into the sky.
+   [scale] What came out has piled up to 1100 metres.
+   [infrared] In the infrared the vents are warm spots on ground at 140 degrees below zero.
+   [measure] Its place on the map: 39 degrees north, 48 degrees east.
+3108. Pennyroyal Ring  (world: oldest crater)
+   [plain] Something struck here 7.4 billion years ago. No rain has worn it down since.
+   [near] It has a floor 610 metres below the ground around it.
+   [scale] Rim to rim it is 35 kilometres.
+   [measure] Most of the ground round it is 7.4 billion years old.
+3109. Polar night  (world: polar night)
+   [plain] The nearer the pole, the longer the night: up to 93 days at the end.
+   [motion] Half a year later the same place has sun at midnight.
+3110. Double dusk  (world: double dusk)
+   [plain] After the first sunset there is still a sun.
+   [near] With both suns up, each stone has two shadows.
+3111. Borage Shade  (world: dark hollow)
+   [plain] The world stands almost upright, so the sun never climbs high enough to look over the rim.
+   [infrared] It is at 230 degrees below zero.
+   [measure] 82 degrees north, 73 degrees west.
+3112. Caraway Basin  (world: great basin)
+   [plain] A blow made this, and left 210 kilometres of hollow ground. Someone standing in it would not know it for a basin. The rim is beyond the horizon.
+   [near] Its floor lies 1.7 kilometres down.
+   [measure] The blow came 7.1 billion years ago.
+3113. Marjoram Rift  (world: deepest rift)
+   [plain] On either side the land stands 2.7 kilometres higher. Let go of a stone at the edge, and count: three minutes until it lands.
+   [near] It shows its layers, the oldest at the bottom.
+   [infrared] The mean here is 150 degrees below zero.
+   [measure] Its place on the map: 26 degrees north, twelve degrees west.
+3114. The Cheesemonger Sill  (world: place of the half planet)
+   [plain] From here Windowpane is cut in two by the horizon, and stays so.
+   [motion] The light creeps over Windowpane, but Windowpane does not move.
+   [measure] Its place on the map: 39 degrees north, 91 degrees east.
+3115. Glazier Peak  (world: highest peak)
+   [plain] Nothing here is higher: 5.7 kilometres. From the top the horizon is 130 kilometres away.
+   [near] The ground 59 kilometres away is 830 metres lower.
+   [scale] The pull is a fifteenth of ours. That lets a mountain grow tall.
+   [infrared] It carries ice at the top, at 140 degrees below zero.
+   [measure] 42 degrees south, 140 degrees west.
+3116. Ropemaker Basin  (world: great basin)
+   [plain] Ropemaker Basin is 180 kilometres wide. Someone standing in it would not know it for a basin. The rim is beyond the horizon.
+   [near] It has a floor 2.9 kilometres below the ground around it.
+   [measure] The blow came 4.4 billion years ago.
+3117. Lamplighter Ice House  (world: coldest ground)
+   [plain] This is the cold end of the world. Carbon dioxide would lie here as frost.
+   [infrared] It is darkest in the infrared, at 180 degrees below zero, 47 below the mean of this world.
+   [measure] 89 degrees north, one degree west.
+3118. Dust storm  (world: dust storm)
+   [plain] A brown edge comes over the land, and behind it nothing can be seen.
+   [infrared] What hides the land from the eye hides it less from the infrared.
+3119. Relakatani  (system: sun)
+   [plain] Relakatani is orange-red. It has no other sun beside it.
+   [scale] 34 Earths in a row would reach from one side of it to the other.
+   [motion] Between one picture and the next, two worlds moved.
+   [ultraviolet] Flares are easy to pick out in this band.
+   [measure] It would take 110 of these to match the light of the Sun. It is 6.1 billion years old, and has fuel for many times that.
+3120. Doorstep  (system: rock world)
+   [plain] This rock world shows no sea. Nothing goes round closer to the sun.
+   [near] Seen from here the sun is eight times as wide as the one we know.
+   [scale] From pole to pole it measures 16,000 kilometres.
+   [motion] It keeps 5.7 million kilometres from its sun, and a year there is five days long. Tides have braked it until one face stayed towards the sun.
+   [infrared] The air is 4.2 times as heavy as ours and holds the warmth in: 220 degrees on the mean. Heat gets out in many places, bright in this band.
+   [ultraviolet] At the ground the air pressure is 4.2 times ours.
+   [measure] A visitor of 70 kilos would carry a weight of 100 kilos.
+3121. Hard Cheese  (system: rock world)
+   [plain] What sea there is lies in the lowest places. This system has no more worlds further out.
+   [near] It sees a sun four times the width of ours.
+   [scale] It has three quarters of the width of the Earth.
+   [motion] At 12 million kilometres from the sun, once round takes 17 days. So near the sun, tides have slowed it to one turn a year. One side always has day, the other night.
+   [infrared] So much air lets little warmth out. The mean is 85 degrees.
+   [ultraviolet] The air is thick, 6.8 times our pressure.
+   [measure] It has two fifths of the mass of the Earth.
+3122. Almanac Ice House  (world: coldest ground)
+   [plain] No ground here is colder, though it does not look it.
+   [infrared] It is darkest in the infrared, at 130 degrees, 88 below the mean of this world.
+   [measure] 39 degrees north, 110 degrees west.
+3123. Ledger Mountain  (world: fire mountain)
+   [plain] It stands 2.8 kilometres above its foot.
+   [infrared] In the infrared seven fire mountains show on this world. This is the highest.
+   [measure] The layers count one eruption in about 590 years.
+3124. Blotter Peak  (world: highest peak)
+   [plain] This is the top of the world, at 7.5 kilometres. From the top the horizon is 350 kilometres away.
+   [near] The ground 320 kilometres away is 3.5 kilometres lower.
+   [scale] Rock weighs 1.5 times what it does on Earth. Mountains stay lower for it.
+   [infrared] It is free of ice at the top, at 130 degrees.
+   [measure] Its place on the map: 48 degrees south, 100 degrees west.
+3125. The Parcel Zenith  (world: place of noon)
+   [plain] The Parcel Zenith throws no shadows.
+   [motion] Take two pictures a day apart, and the sun is still straight overhead.
+   [infrared] The mean here is 260 degrees.
+3126. Erratum Slip Sands  (world: sand sea)
+   [plain] A wind of 28 kilometres an hour on the mean has piled the sand 75 metres high.
+   [near] It covers 290 million square kilometres.
+   [motion] The dunes walk: 6.2 metres in a year.
+   [infrared] It is hot here, 200 degrees on the mean.
+   [measure] 51 degrees south, 150 degrees west.
+3127. Quill Arch  (world: stone arch)
+   [plain] The hard rock stayed and the soft rock blew away. The arch spans 24 metres.
+   [near] Close to, the sky is framed by rock on both sides.
+   [measure] Rock weighs 1.5 times what it does on Earth. The arch stands all the same.
+3128. Long night  (world: long night)
+   [plain] The sun has never come up here, and never will.
+   [night] The stars go round once in five days, as long as a year here.
+   [infrared] Wind from the day side keeps the ground at 190 degrees.
+3129. Dust storm  (world: dust storm)
+   [plain] Dust comes on the wind as a wall.
+   [infrared] In this band the dust is thin, and the land comes back.
+3130. Bottle Green Heartland  (world: inland heart)
+   [plain] Bottle Green Heartland is 10,000 kilometres from the nearest sea.
+   [infrared] It is hot here, 67 degrees on the mean.
+   [measure] No rain worth the name falls here.
+3131. Ash Grey Sands  (world: sand sea)
+   [plain] The wind has had time and sand enough. The dunes stand 120 metres from trough to crest.
+   [near] The sand covers 46 million square kilometres.
+   [motion] In a year the dunes move 2.8 metres.
+   [infrared] The mean here is 110 degrees.
+   [measure] One degree south, 24 degrees east.
+3132. Lampblack Coast  (world: broken shore)
+   [plain] It breaks land and sea into pieces.
+   [infrared] It is hot here, 67 degrees on the mean.
+   [measure] Its place on the map: 35 degrees south, 110 degrees west.
+3133. The Umber Zenith  (world: place of noon)
+   [plain] An upright stick here has no shadow.
+   [motion] Take two pictures a day apart, and the sun is still straight overhead.
+   [infrared] It is hot here, 110 degrees on the mean.
+3134. Russet Arch  (world: stone arch)
+   [plain] Wind and sand took the softer rock. What is left spans 44 metres.
+   [near] It shows daylight right through.
+   [measure] Rock weighs two thirds of what it does on Earth, which helps an arch to stand.
+3135. Rose Madder Mountain  (world: fire mountain)
+   [plain] The cone is 650 metres high, and every bit of it came up from below.
+   [infrared] No other shows in the infrared.
+   [measure] The layers count one eruption in about 11,000 years.
+3136. Long night  (world: long night)
+   [plain] Behind the last of the evening the night begins, and it does not end.
+   [night] The stars rise and set here once in 17 days.
+   [infrared] Wind from the day side keeps the ground at 55 degrees.
+3137. Dust storm  (world: dust storm)
+   [plain] A brown edge comes over the land, and behind it nothing can be seen.
+   [infrared] What hides the land from the eye hides it less from the infrared.
+3138. Navinuku  (system: sun)
+   [plain] Navinuku burns orange-red. There is only the one sun here.
+   [scale] 40 Earths in a row would reach from one side of it to the other.
+   [motion] Between one picture and the next, four worlds moved.
+   [ultraviolet] In the ultraviolet its flares stand out from the calm surface.
+   [measure] It would take 70 of these to match the light of the Sun. It is two billion years old, and has fuel for many times that.
+3139. Hard Cheese  (system: rock world)
+   [plain] What sea there is lies in the lowest places. Nothing goes round closer to the sun.
+   [near] It sees a sun five times the width of ours.
+   [scale] It has two thirds of the width of the Earth.
+   [motion] It is close in, and a year lasts only eleven days. Tides have braked it until one face stayed towards the sun.
+   [infrared] The sun is strong here, 3.1 times what we get. The mean is 76 degrees.
+   [ultraviolet] At the ground the air pressure is 1.5 times ours.
+   [measure] It has a quarter of the mass of the Earth. A visitor of 70 kilos weighs as much here as 40 kilos at home.
+3140. Old Tooth  (system: rock world)
+   [plain] This rock world is the smallest world here and is dry ground all over.
+   [near] Seen from here the sun is twice as wide as the one we know.
+   [scale] From pole to pole it measures 6600 kilometres.
+   [motion] So near the sun, tides have slowed it to one turn a year. One side always has day, the other night.
+   [infrared] The mean is 60 degrees below zero.
+   [ultraviolet] The air is thick, 3.2 times our pressure.
+   [measure] It pulls with a third of the strength of the Earth. It has a tenth of the mass of the Earth.
+3141. Candle End  (system: ice world)
+   [plain] The ground here is ice, as hard as stone. It is the third of four worlds, counted from the sun.
+   [near] From here the sun looks much the size we are used to.
+   [scale] From pole to pole it measures 8000 kilometres.
+   [motion] The sun never moves in its sky. Tides have seen to that.
+   [infrared] Only a sixth of our sunlight gets this far, and the mean is 110 degrees below zero.
+   [ultraviolet] The air presses on the ground as deep water does, at 95 times our pressure.
+   [measure] A visitor of 70 kilos weighs as much here as 26 kilos at home. It has a sixth of the mass of the Earth.
+3142. North Room  (system: ice world)
+   [plain] North Room outsizes the other three and is covered in ice.
+   [near] It has one moon.
+   [scale] It is 1.3 times as wide as the Earth.
+   [motion] It turns once in ten hours.
+   [infrared] The mean is 170 degrees below zero, colder than anywhere on Earth.
+   [ultraviolet] At the ground the air pressure is 17 times ours.
+   [measure] It has 1.9 times the mass of the Earth.
+3143. Sixpence  (system: moon)
+   [plain] Ice covers all of it. North Room has no other moon.
+   [near] From its ground North Room stands 25 times as wide as our Moon does.
+   [scale] It measures 2300 kilometres, an eighth of the width of its world.
+   [motion] One round takes 37 hours.
+   [infrared] The mean is 170 degrees below zero.
+   [ultraviolet] There is only a trace of air.
+   [measure] A dropped stone needs 2.5 seconds to fall from head height.
+3144. Sleet Heartland  (world: inland heart)
+   [plain] Go any way you like, and it is 6000 kilometres to the sea.
+   [infrared] It is hot here, 84 degrees on the mean.
+   [measure] It gets 22 millimetres of rain in a whole year.
+3145. Doldrum Deep  (world: sunken land)
+   [plain] Doldrum Deep is dry land 490 metres below the sea.
+   [infrared] The mean here is 37 degrees.
+   [measure] In a year 99 millimetres of rain come down.
+3146. Cold Snap Falls  (world: waterfall)
+   [plain] This waterfall takes 600 metres in a single drop. The river has 1.6 kilometres to lose here. Every other fall here is lower.
+   [motion] The water seems to fall slowly, and does: with no air in the way it would need 15 seconds, against eleven seconds on Earth.
+   [infrared] The mean here is 28 degrees.
+   [measure] It carries 350 tonnes of water a second.
+3147. Overcast Rains  (world: rain slope)
+   [plain] Wet air has to climb here, and drops what it carries. That comes to 2.1 metres a year.
+   [infrared] It is hot here, 33 degrees on the mean.
+   [radio] Radio looks through the cloud and shows the ground.
+   [measure] Its place on the map: 57 degrees north, 130 degrees east.
+3148. Thaw Hearth  (world: hottest ground)
+   [plain] Nothing in plain light says that this is the hottest ground of the world. Spilt water would be gone before one could wipe it up.
+   [infrared] Nothing on this world glows brighter in the infrared: 120 degrees, 48 above the mean.
+   [measure] It gets eleven millimetres of rain in a whole year.
+3149. Mackerel Coast  (world: broken shore)
+   [plain] It breaks land and sea into pieces.
+   [infrared] The mean here is 37 degrees.
+   [measure] 57 degrees north, 140 degrees west.
+3150. The Cloudburst Zenith  (world: place of noon)
+   [plain] Shadows hide under the things that make them.
+   [motion] Take two pictures a day apart, and the sun is still straight overhead.
+   [infrared] It is hot here, 120 degrees on the mean.
+3151. Long night  (world: long night)
+   [plain] This world keeps one face to its sun. This is the other one.
+   [night] A star seen overhead tonight is overhead again in eleven days.
+   [infrared] In plain light the ground is too dark to see. Here it shows, warmed by wind from the day side.
+3152. Burnet Sands  (world: sand sea)
+   [plain] The wind has had time and sand enough. The dunes stand 130 metres from trough to crest.
+   [near] It covers 57 million square kilometres.
+   [motion] The dunes walk: 1.5 metres in a year.
+   [infrared] The mean here is 87 degrees below zero.
+   [measure] Its place on the map: 28 degrees south, 160 degrees east.
+3153. Sorrel Splash  (world: youngest crater)
+   [plain] This is the last great blow this world took, 220 million years ago. Bright streaks run out from it, where broken rock was thrown.
+   [near] It has a floor 850 metres below the ground around it.
+   [measure] 43 degrees south, 160 degrees west.
+3154. Meadowsweet Hearth  (world: hottest ground)
+   [plain] It looks like the ground round it. It is not. Even here water stays ice.
+   [infrared] It is the hottest ground here, 21 degrees below zero on the mean.
+   [measure] No rain worth the name falls here.
+3155. The Vervain Edge  (world: line of dusk)
+   [plain] Half a sun stands on the horizon. It does not sink and it does not climb.
+   [near] Each stone has a shadow many times its own length, and it never moves.
+   [infrared] It lies between ground at 21 degrees below zero and ground at 92 degrees below zero.
+   [measure] 28 degrees south, 93 degrees west.
+3156. The Woodruff Zenith  (world: place of noon)
+   [plain] Shadows hide under the things that make them.
+   [motion] It is noon here and always has been, on a world that keeps one face to its sun.
+   [infrared] The mean here is 22 degrees below zero.
+3157. Long night  (world: long night)
+   [plain] Half of this world has never seen a morning.
+   [night] The stars rise and set here once in 47 days.
+   [infrared] The ground still glows in the infrared. Air of 3.2 bar brings some warmth over from the day.
+3158. Yawl Peak  (world: highest peak)
+   [plain] Yawl Peak rises 4.9 kilometres above the plains. One sees 200 kilometres from up here, and then the world curves away.
+   [near] The ground 160 kilometres away is 1400 metres lower.
+   [scale] The pull is two fifths of ours. That lets a mountain grow tall.
+   [infrared] At the top it is 120 degrees below zero on the mean.
+   [measure] 35 degrees north, 62 degrees west.
+3159. The Smack Edge  (world: line of dusk)
+   [plain] One half of the world has day and the other night, and this is the line between them. The sun sits on the horizon and stays.
+   [near] Each stone has a shadow many times its own length, and it never moves.
+   [infrared] It lies between ground at 100 degrees below zero and ground at 120 degrees below zero.
+   [measure] Its place on the map: 33 degrees south, 91 degrees east.
+3160. Long night  (world: long night)
+   [plain] Behind the last of the evening the night begins, and it does not end.
+   [night] The stars rise and set here once in 100 days.
+   [infrared] Wind from the day side keeps the ground at 140 degrees below zero.
+3161. Postscript Fountains  (world: ice fountain)
+   [plain] What comes out of it is water, and it freezes as it rises.
+   [scale] The cone is 3.8 kilometres high, and every bit of it came up from below.
+   [infrared] In the infrared the vents are warm spots on ground at 170 degrees below zero.
+   [measure] 24 degrees south, 170 degrees west.
+3162. Ledger Wall  (world: great wall)
+   [plain] The high ground ends here and the low begins, 7.4 kilometres further down.
+   [near] Close to, there are layers, and the lowest is the oldest.
+   [infrared] It is 54 degrees warmer at the foot than at the top.
+   [measure] Its place on the map: one degree north, six degrees west.
+3163. Signature Splash  (world: youngest crater)
+   [plain] This is the last great blow this world took, 210 million years ago. The rays of thrown rock have not yet faded.
+   [near] It has a floor 580 metres below the ground around it.
+   [measure] 82 degrees south, 140 degrees east.
+3164. Envelope Ice House  (world: coldest ground)
+   [plain] It lies under 4.6 kilometres of ice. Even nitrogen would lie here as frost.
+   [infrared] It is darkest in the infrared, at 220 degrees below zero, 48 below the mean of this world.
+   [measure] 62 degrees north, 21 degrees east.
+3165. Sunset  (world: sunset)
+   [plain] The low sun shines through more air, and the air keeps the blue.
+   [motion] The world turns fast, and the sun is gone in one minute.
+3166. Saucepan Splash  (world: youngest crater)
+   [plain] This is the last great blow this world took, 130 million years ago. The rays of thrown rock have not yet faded.
+   [near] Its floor lies 1.6 kilometres down.
+   [measure] Its place on the map: nine degrees north, five degrees east.
+3167. Steamer Peak  (world: highest peak)
+   [plain] Steamer Peak rises 5.6 kilometres above the plains. From the top the horizon is 110 kilometres away.
+   [near] The ground 44 kilometres away is 1400 metres lower.
+   [scale] The pull is a small part of ours. That lets a mountain grow tall.
+   [infrared] It carries ice at the top, at 180 degrees below zero.
+   [measure] 44 degrees south, one degree west.
+3168. Trivet Ice House  (world: coldest ground)
+   [plain] It lies under 4.6 kilometres of ice. Even nitrogen would lie here as frost.
+   [infrared] It is the coldest ground here, 220 degrees below zero on the mean.
+   [measure] 89 degrees north, 51 degrees east.
+3169. Laritama  (system: sun)
+   [plain] Heat sets the colour, and 3200 kelvin makes orange-red. There is only the one sun here.
+   [scale] 40 Earths in a row would reach from one side of it to the other.
+   [motion] It holds three worlds.
+   [ultraviolet] It breaks out in flares, which show best in the ultraviolet.
+   [measure] It would take 77 of these to match the light of the Sun. It is 4.9 billion years old, and has fuel for many times that.
+3170. Terracotta  (system: desert world)
+   [plain] This desert world has a little open water and is the least of the three.
+   [near] It sees a sun five times the width of ours.
+   [scale] From pole to pole it measures 7000 kilometres.
+   [motion] It is close in, and a year lasts only twelve days. So near the sun, tides have slowed it to one turn a year. One side always has day, the other night.
+   [infrared] With 2.8 times our sunlight, it has a mean of 56 degrees.
+   [ultraviolet] The ultraviolet shows a thin edge of air, two fifths of ours.
+   [measure] A visitor of 70 kilos weighs as much here as 27 kilos at home. It has an eighth of the mass of the Earth.
+3171. Shin  (system: rock world)
+   [plain] All of it is land, and dry. It is the second world from the sun, out of three.
+   [near] Seen from here the sun is two times as wide as the one we know.
+   [scale] It has two thirds of the width of the Earth.
+   [motion] Tides have braked it until one face stayed towards the sun. It goes round two times while Saddle does so once.
+   [infrared] The mean is 57 degrees below zero.
+   [ultraviolet] At the ground the air pressure is 4.6 times ours.
+   [measure] It has a fifth of the mass of the Earth. It pulls with half of the strength of the Earth.
+3172. Saddle  (system: desert world)
+   [plain] Saddle is the largest world here and shows no sea.
+   [near] Seen from here the sun is one and a half times as wide as the one we know.
+   [scale] From pole to pole it measures 11,000 kilometres.
+   [motion] The sun never moves in its sky. Tides have seen to that.
+   [infrared] No world of this sun is colder.
+   [ultraviolet] The air is thick, 4.8 times our pressure.
+   [measure] It has half of the mass of the Earth.
+3173. Bannock Coast  (world: broken shore)
+   [plain] Land and water are so mixed that no line divides them.
+   [infrared] The mean here is 43 degrees.
+   [measure] 80 degrees south, 62 degrees east.
+3174. Baguette Sands  (world: sand sea)
+   [plain] The wind has had time and sand enough. The dunes stand 340 metres from trough to crest.
+   [near] It covers 21 million square kilometres.
+   [motion] In a year the dunes move 1.7 metres.
+   [infrared] The mean here is 32 degrees.
+   [measure] Its place on the map: 82 degrees south, 100 degrees east.
+3175. The Rusk River  (world: longest river)
+   [plain] No river of this world is longer than its 5800 kilometres.
+   [near] Its last stretch is open to the sea.
+   [measure] It carries 880 tonnes of water a second.
+3176. Sourdough Deep  (world: sunken land)
+   [plain] It lies 490 metres lower than the shore, and dry.
+   [infrared] It is hot here, 96 degrees on the mean.
+   [measure] It gets 26 millimetres of rain in a whole year.
+3177. Flatbread Hearth  (world: hottest ground)
+   [plain] It looks like the ground round it. It is not. Spilt water would be gone before one could wipe it up.
+   [infrared] Nothing on this world glows brighter in the infrared: 140 degrees, 83 above the mean.
+   [measure] It gets 35 millimetres of rain in a whole year.
+3178. Bloomer Heartland  (world: inland heart)
+   [plain] Go any way you like, and it is 4100 kilometres to the sea.
+   [infrared] The mean here is 53 degrees.
+   [measure] It gets 18 millimetres of rain in a whole year.
+3179. Stollen Lake  (world: great lake)
+   [plain] Stollen Lake is the largest lake here, 140,000 square kilometres.
+   [infrared] The mean here is 30 degrees.
+   [measure] Its surface is 130 metres above the sea.
+3180. Long night  (world: long night)
+   [plain] No season brings the sun to this side.
+   [night] Only the stars tell the time: once round in twelve days.
+   [infrared] In plain light the ground is too dark to see. Here it shows, warmed by wind from the day side.
+3181. Dust storm  (world: dust storm)
+   [plain] The ground is dry and the wind is up. It lifts the dust and drives it on.
+   [infrared] In this band the dust is thin, and the land comes back.
+3182. Celadon Hearth  (world: hottest ground)
+   [plain] Nothing in plain light says that this is the hottest ground of the world. Even here water stays ice.
+   [infrared] It is the hottest ground here, 23 degrees below zero on the mean.
+   [measure] No rain worth the name falls here.
+3183. The Cinnabar Edge  (world: line of dusk)
+   [plain] One half of the world has day and the other night, and this is the line between them. The sun sits on the horizon and stays.
+   [near] Each stone has a shadow many times its own length, and it never moves.
+   [infrared] It lies between ground at 23 degrees below zero and ground at 89 degrees below zero.
+   [measure] One degree south, 89 degrees west.
+3184. Long night  (world: long night)
+   [plain] Half of this world has never seen a morning.
+   [night] Only the stars tell the time: once round in 39 days.
+   [infrared] In plain light the ground is too dark to see. Here it shows, warmed by wind from the day side.
+3185. The Gingham Zenith  (world: place of noon)
+   [plain] It throws no shadows.
+   [motion] Take two pictures a day apart, and the sun is still straight overhead.
+   [infrared] The mean here is 61 degrees below zero.
+3186. The Calico Edge  (world: line of dusk)
+   [plain] One half of the world has day and the other night, and this is the line between them. The sun sits on the horizon and stays.
+   [near] It has shadows that never shorten.
+   [infrared] The day side reaches 58 degrees below zero, the night side 120 degrees below zero.
+   [measure] One degree north, 91 degrees east.
+3187. Long night  (world: long night)
+   [plain] Behind the last of the evening the night begins, and it does not end.
+   [night] The stars go round once in 77 days, as long as a year here.
+   [infrared] It is dark but not dead cold: the air carries warmth across from the day side.
+3188. Uniluvo  (system: sun)
+   [plain] Uniluvo shines orange-red and has no other sun beside it.
+   [scale] 16 Earths in a row would reach from one side of it to the other.
+   [motion] Between one picture and the next, three worlds moved.
+   [ultraviolet] It breaks out in flares, which show best in the ultraviolet.
+   [measure] It gives a small part of the light of the Sun. It is four billion years old, and has fuel for many times that.
+3189. Lizard  (system: desert world)
+   [plain] What sea there is lies in the lowest places. Nothing goes round closer to the sun.
+   [near] It sees a sun four times the width of ours.
+   [scale] It has two thirds of the width of the Earth.
+   [motion] It keeps 5.6 million kilometres from its sun, and a year there is eight days long. The sun never moves in its sky. Tides have seen to that.
+   [infrared] The mean is 20 degrees.
+   [ultraviolet] The air is about as thick as ours.
+   [measure] It has a quarter of the mass of the Earth. A visitor of 70 kilos weighs as much here as 39 kilos at home.
+3190. Brickdust  (system: desert world)
+   [plain] It is the largest world here and shows no sea.
+   [near] Seen from here the sun is twice as wide as the one we know.
+   [scale] From pole to pole it measures 10,000 kilometres.
+   [motion] At 9.9 million kilometres from the sun, once round takes 19 days. So near the sun, tides have slowed it to one turn a year. One side always has day, the other night.
+   [infrared] Only a quarter of our sunlight gets this far, and the mean is 83 degrees below zero.
+   [ultraviolet] At the ground the air pressure is 4.2 times ours.
+   [measure] It has two fifths of the mass of the Earth.
+3191. Snow Goose  (system: ice world)
+   [plain] Of the three worlds of this sun, this ice world is the smallest. The ground here is ice, as hard as stone.
+   [near] A single moon goes round it.
+   [scale] It has two thirds of the width of the Earth.
+   [motion] Tides have braked it until one face stayed towards the sun.
+   [infrared] The sun is weak here. The mean is 140 degrees below zero.
+   [ultraviolet] The air is thick, 1.7 times our pressure.
+   [measure] It pulls with two fifths of the strength of the Earth. It has a fifth of the mass of the Earth.
+3192. Farthing  (system: moon)
+   [plain] What looks like bright rock is ice. Snow Goose has no other moon.
+   [near] From its ground Snow Goose stands twelve times as wide as our Moon does.
+   [scale] It measures 2300 kilometres, a quarter of the width of its world.
+   [motion] The back of it can only be seen by going there. Tides hold the front towards Snow Goose.
+   [infrared] The mean is 160 degrees below zero, colder than anywhere on Earth.
+   [ultraviolet] The ultraviolet shows a thin edge of air, a tenth of ours.
+   [measure] A dropped stone needs 2.5 seconds to fall from head height.
+3193. Curragh Dome  (world: ice dome)
+   [plain] There is nothing to see but white, and that is the point of it.
+   [infrared] The mean here is 36 degrees below zero.
+   [radio] Radio goes down through 2.5 kilometres of ice before it meets rock.
+   [measure] Its place on the map: 33 degrees south, 170 degrees east.
+3194. Raft Heartland  (world: inland heart)
+   [plain] Raft Heartland is 6200 kilometres from the nearest sea.
+   [infrared] It is hot here, 33 degrees on the mean.
+   [measure] It gets 20 millimetres of rain in a whole year.
+3195. Pinnace Coast  (world: broken shore)
+   [plain] It breaks land and sea into pieces.
+   [infrared] The mean here is four degrees below zero.
+   [measure] 26 degrees south, 96 degrees east.
+3196. Tugboat Deep  (world: sunken land)
+   [plain] This is the lowest dry ground of the world, 390 metres under the level of the sea.
+   [infrared] The mean here is four degrees.
+   [measure] It gets eleven millimetres of rain in a whole year.
+3197. Lighter Falls  (world: waterfall)
+   [plain] The river steps down 1000 metres here, and 530 metres of that is one clean fall. Every other fall here is lower.
+   [motion] The water seems to fall slowly, and does: with no air in the way it would need 14 seconds, against ten seconds on Earth.
+   [infrared] It is hot here, 47 degrees on the mean.
+   [measure] It carries 360 tonnes of water a second.
+3198. Tender Ice House  (world: coldest ground)
+   [plain] Tender Ice House lies under 1300 metres of ice. Mercury would be solid here.
+   [infrared] It is the coldest ground here, 45 degrees below zero on the mean.
+   [measure] 64 degrees north, 180 degrees west.
+3199. Coble Lake  (world: great lake)
+   [plain] It covers 30,000 square kilometres.
+   [infrared] It is cold here, 25 degrees below zero on the mean.
+   [measure] Its surface is 680 metres above the sea.
+3200. Long night  (world: long night)
+   [plain] No season brings the sun to this side.
+   [night] A star seen overhead tonight is overhead again in eight days.
+   [infrared] Wind from the day side keeps the ground at ten degrees below zero.
+3201. Sorrel Wall  (world: great wall)
+   [plain] It is a wall eight kilometres high.
+   [near] It shows its layers, the oldest at the bottom.
+   [infrared] From top to foot it gets 36 degrees warmer.
+   [measure] Its place on the map: 64 degrees south, one degree east.
+3202. Savory Sands  (world: sand sea)
+   [plain] The wind has had time and sand enough. The dunes stand 71 metres from trough to crest.
+   [near] The sand covers 130 million square kilometres.
+   [motion] In a year the dunes move three metres.
+   [infrared] It is cold here, 60 degrees below zero on the mean.
+   [measure] 39 degrees north, 21 degrees east.
+3203. Dill Hearth  (world: hottest ground)
+   [plain] It looks like the ground round it. It is not. Even here water stays ice.
+   [infrared] Nothing on this world glows brighter in the infrared: 48 degrees below zero, 36 above the mean.
+   [measure] No rain worth the name falls here.
+3204. The Camomile Edge  (world: line of dusk)
+   [plain] The sun is half set, and stays half set.
+   [near] Each stone has a shadow many times its own length, and it never moves.
+   [infrared] It lies between ground at 48 degrees below zero and ground at 130 degrees below zero.
+   [measure] 35 degrees north, 91 degrees east.
+3205. Long night  (world: long night)
+   [plain] No season brings the sun to this side.
+   [night] A star seen overhead tonight is overhead again in 19 days.
+   [infrared] Wind from the day side keeps the ground at 110 degrees below zero.
+3206. Bittern Hearth  (world: hottest ground)
+   [plain] It looks like the ground round it. It is not. Even here water stays ice.
+   [infrared] It is the hottest ground here, 84 degrees below zero on the mean.
+   [measure] No rain worth the name falls here.
+3207. The Curlew Edge  (world: line of dusk)
+   [plain] The sun is half set, and stays half set.
+   [near] It has shadows that never shorten.
+   [infrared] It lies between ground at 84 degrees below zero and ground at 180 degrees below zero.
+   [measure] Its place on the map: one degree north, 87 degrees west.
+3208. Long night  (world: long night)
+   [plain] No season brings the sun to this side.
+   [night] A star seen overhead tonight is overhead again in 34 days.
+   [infrared] The ground still glows in the infrared. Air of 1.7 bar brings some warmth over from the day.
+3209. Dust storm  (world: dust storm)
+   [plain] A brown edge comes over the land, and behind it nothing can be seen.
+   [infrared] In this band the dust is thin, and the land comes back.
+3210. Madrigal Basin  (world: great basin)
+   [plain] A blow made this, and left 270 kilometres of hollow ground. Someone standing in it would not know it for a basin. The rim is beyond the horizon.
+   [near] Its floor lies 4.1 kilometres down.
+   [measure] It was made 1.4 billion years ago.
