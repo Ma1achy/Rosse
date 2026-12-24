@@ -400,7 +400,9 @@ fn land_light(hit: LandHit, body: u32, d: vec3f) -> vec3f {
   for (var k = 0u; k < min(view.sources, 8u); k++) {
     let sun = to_ground(sun_way(BodyPoint(body, hit.at, 0.0, hit.h), k));
     let edge = land_edge(p, hit.off, hit.h, sun, lie.slope, hit.level);
-    let l = light_at(BodyPoint(body, hit.at, edge, hit.h), k);
+    var l = light_at(BodyPoint(body, hit.at, edge, hit.h), k);
+    // Clouds and smoke over it; hills are in `edge`, exactly.
+    l.light *= sun_open(body, k, hit.at * (lands.bodies[ground].radius + hit.h), true).veil;
     var beam = vec3f(1.0);
     if (has_air(body)) {
       beam = air_beam(hit.h, dot(hit.at, l.dir), lands.bodies[ground].radius);

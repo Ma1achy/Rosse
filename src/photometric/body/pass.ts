@@ -4,6 +4,7 @@ import { retire } from '../gpu/retired';
 import traceWgsl from '../../shaders/photometric/body/trace.wgsl?raw';
 import airWgsl from '../../shaders/photometric/body/air.wgsl?raw';
 import landWgsl from '../../shaders/photometric/body/land.wgsl?raw';
+import sunviewWgsl from '../../shaders/photometric/body/sunview.wgsl?raw';
 import lightWgsl from '../../shaders/photometric/body/light.wgsl?raw';
 import packedLightWgsl from '../../shaders/photometric/packed-light.wgsl?raw';
 import { cameraFocalPx, cameraRotationMatrix, type CameraState, type FlightFrames } from '../../core/camera';
@@ -17,9 +18,10 @@ import type { BodyScene } from './scene';
 import { greyGlow } from './warm';
 import { RingLayer, withRings } from './ring';
 import { COLUMNS, ROWS } from './land/heat';
+import { SunViews } from './sunview';
 
 export const bodyTraceCode = () => resolveWgslModule('body/trace.wgsl', {
-  'body/trace.wgsl': traceWgsl, 'body/light.wgsl': lightWgsl, 'body/air.wgsl': airWgsl, 'body/land.wgsl': landWgsl, 'packed-light.wgsl': packedLightWgsl,
+  'body/trace.wgsl': traceWgsl, 'body/light.wgsl': lightWgsl, 'body/air.wgsl': airWgsl, 'body/land.wgsl': landWgsl, 'body/sunview.wgsl': sunviewWgsl, 'packed-light.wgsl': packedLightWgsl,
 });
 const M_PER_PC = 3.0856775814913673e16, SR_PER_ARCSEC2 = (Math.PI / 648000) ** 2;
 /** Strips the picture is traced in, a pass each, so that no single one holds the graphics card for long. */
@@ -57,6 +59,8 @@ export class BodyPass {
   private warm!: GPUTexture; private warmOf: string[] = [];
   private readonly air: GPUBuffer;
   private airOf = '';
+  /** What stands between the suns and the places near the eye (sunview.ts). */
+  readonly suns: SunViews; private sunsBind = true;
   private buffers: GPUBuffer[] = [];
   private bg: GPUBindGroup | null = null;
   private readonly strips: { rows: GPUBuffer; bg?: GPUBindGroup }[];
@@ -66,6 +70,7 @@ export class BodyPass {
     this.view = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     this.air = device.createBuffer({ label: 'air', size: AIR_FLOATS * 4, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
     this.strips = Array.from({ length: STRIPS }, () => ({ rows: device.createBuffer({ label: 'body strip', size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }) }));
+    this.suns = new SunViews(device, bodyTraceCode);
     this.front = device.createTexture({ label: 'layer front', size: [1, 1], format: 'rgba32float',
       usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
     this.size(1, 1);
@@ -167,13 +172,15 @@ export class BodyPass {
     this.writeWarm(f, bands);
     if (drawsRings) (this.rings ??= new RingLayer(dev)).write(f, bands);
     data.forEach((d, i) => dev.queue.writeBuffer(this.buffers[i]!, 0, d.buffer as ArrayBuffer));
-    this.bg ??= dev.createBindGroup({ layout: this.pipe.getBindGroupLayout(0), entries: [
+    // Only air shows them, and only near enough to see a mountain's.
+    const airy = f.order.findIndex(s => s.air), close = airy >= 0 && Math.hypot(...f.eyeKm[airy]!) < 1.3 * f.order[airy]!.radiusM / 1e3;
+    this.suns.write(f, close ? airy : -1, close ? this.land.row(f.order[airy]!.id) ?? -1 : -1, camera, frames, this.land.count, seconds === Infinity);
+    if (!this.bg) this.sunsBind = true;
+    this.bg ??= dev.createBindGroup({ layout: this.pipe.getBindGroupLayout(0), entries: [...this.entries(),
+      { binding: 19, resource: { buffer: this.suns.sheets } }, { binding: 20, resource: this.suns.texture.createView({ dimension: '2d-array' }) },
       { binding: 0, resource: { buffer: this.view } },
       { binding: 16, resource: this.warm.createView({ dimension: '2d-array' }) },
-      ...this.buffers.map((buffer, i) => ({ binding: 1 + i, resource: { buffer } })),
       ...[this.light, this.through, this.dist].map((t, i) => ({ binding: 5 + i, resource: t.createView() })),
-      { binding: 8, resource: { buffer: this.land.data } }, { binding: 9, resource: { buffer: this.land.heads } }, { binding: 10, resource: this.land.sampler }, { binding: 15, resource: { buffer: this.air } },
-      ...[this.land.tiles.height, this.land.tiles.share, this.land.tiles.state, this.land.tiles.cover].map((t, i) => ({ binding: 11 + i, resource: t.createView({ dimension: '2d-array' }) })),
       ...drawsRings ? [{ binding: 17, resource: { buffer: this.rings!.data } }, { binding: 18, resource: this.rings!.texture.createView() }] : [],
     ] });
     this.cfg.set([1, 1e3 / unitM, starsFrom(f, near * unitM) / unitM]);
@@ -211,7 +218,15 @@ export class BodyPass {
     this.device.queue.writeBuffer(this.air, 0, new Uint32Array([Math.max(row, 0)]));
   }
 
+  /** Buffers and textures that the trace and the views from the suns both read. */
+  private entries(): GPUBindGroupEntry[] {
+    return [...this.buffers.map((buffer, i) => ({ binding: 1 + i, resource: { buffer } })),
+      { binding: 8, resource: { buffer: this.land.data } }, { binding: 9, resource: { buffer: this.land.heads } }, { binding: 10, resource: this.land.sampler }, { binding: 15, resource: { buffer: this.air } },
+      ...[this.land.tiles.height, this.land.tiles.share, this.land.tiles.state, this.land.tiles.cover].map((t, i) => ({ binding: 11 + i, resource: t.createView({ dimension: '2d-array' }) }))];
+  }
+
   encode(enc: GPUCommandEncoder, timestampWrites?: GPUComputePassTimestampWrites, between?: () => void): void {
+    if (this.suns.due) { this.suns.encode(enc, () => this.entries(), this.sunsBind); this.sunsBind = false; between?.(); }
     const groups = Math.ceil(this.light.height / 8), count = Math.ceil(groups / this.stripGroups);
     for (let k = 0; k < count; k++) {
       if (k) between?.();
@@ -229,7 +244,7 @@ export class BodyPass {
   }
 
   destroy(): void {
-    this.land.destroy(); this.rings?.destroy();
+    this.land.destroy(); this.rings?.destroy(); this.suns.destroy();
     for (const t of [this.light, this.through, this.dist, this.front, this.warm]) t?.destroy();
     for (const b of [this.view, this.air, ...this.strips.map(x => x.rows), ...this.buffers]) b.destroy();
   }

@@ -83,12 +83,16 @@ fn air_on(b: Ball, eye: vec3f, d: vec3f, start: f32, end: f32) -> Haze {
     let dip = b.radius / max(r, b.radius);
     let edge = -sqrt(max(1.0 - dip * dip, 0.0));
     var source = vec3f(0.0);
+    let near = sun_sheets[0].half > 0.0;
     for (var k = 0u; k < min(view.sources, 8u); k++) {
       let up = dot(n, sun_way(BodyPoint(b.id, n, 0.0, h), k));
       if (up < -0.4) { continue; }
       let l = light_at(BodyPoint(b.id, n, edge, h), k);
       let mu = dot(d, l.dir);
-      source += l.light * air_beam(h, dot(n, l.dir), b.radius) * (g * 0.0596831 * (1.0 + mu * mu) + m * air.scatter.rgb * air_phase(mu));
+      // The shadows of mountains and clouds stand in it.
+      var open = 1.0;
+      if (near && any(l.light > vec3f(0.0))) { open = sun_over(b.id, k, p, d * dt); }
+      source += open * l.light * air_beam(h, dot(n, l.dir), b.radius) * (g * 0.0596831 * (1.0 + mu * mu) + m * air.scatter.rgb * air_phase(mu));
       source += l.whole * air_later(h, up) * (g + m * (air.scatter.rgb + air.taken.rgb - air.dust.rgb));
     }
     let soft = g + m * air.taken.rgb;

@@ -9,6 +9,9 @@ import { setFocalLength, optics } from '../core/optical-zoom';
 import { filmCamera } from '../photometric/film/camera';
 import { galaxyScale } from '../photometric/scene/units';
 import { twoSuns, type BodyScene, type Sphere } from '../photometric/body/scene';
+import { beside, lookOf, type Stand } from '../photometric/body/arrive';
+import { answer, type StandJob } from '../photometric/body/arrive-worker';
+import { periodOf } from '../universe/systems/record';
 import { MILKY_WAY_SCENARIO_ID, SUN_POSITION } from '../photometric/milky-way';
 import { ALL_SCENARIOS, type GalaxyScenarioSpec } from '../photometric/presets';
 import { generateSurpriseGalaxy } from '../photometric/surprise';
@@ -315,8 +318,10 @@ export class Engine {
     const b = this.sphere(id);
     if (!b) return;
     const from = unit(add(this.here().offset as V3, b.position, -1)), sun = this.sunOf(b.position), light = b.albedo === undefined ? from : unit(add(sun.position, b.position, -1));
-    const dir = unit(add(from, light, 1.2)), far = this.fit(b.radiusM, b.albedo === undefined ? .4 : .6);
-    this.fly({ at: add(b.position, dir, far), rows: facing([-dir[0], -dir[1], -dir[2]], [0, 0, 1]) }, { centre: b.position, radius: b.radiusM }, this.called(id), () => { this.about = { id }; });
+    // A lit ball is met as a half or a crescent, its light from the side, never full in the face (body/arrive.ts); a star from where one comes.
+    const view = b.albedo === undefined ? null : beside({ from, suns: [light], pole: b.spin?.pole ?? [0, 0, 1], ring: !!b.ring, behind: this.system!.spheres.filter(s => s.id !== id).map(s => unit(add(s.position, b.position, -1))), half: Math.atan(this.view().height / 2 / this.focal()), wide: this.view().width / this.view().height });
+    const dir = view?.dir ?? from, far = this.fit(b.radiusM, b.albedo === undefined ? .4 : .6);
+    this.fly({ at: add(b.position, dir, far), rows: facing([-dir[0], -dir[1], -dir[2]], view?.up ?? [0, 0, 1]) }, { centre: b.position, radius: b.radiusM }, this.called(id), () => { this.about = { id }; });
   }
   /** The star of the galaxy under a point of the picture, if it stands out from a crowd. */
   starAt(px: number, py: number): HeldStar | null { return this.system ? null : this.host?.starAt(px, py, 9, 3) ?? null; }
@@ -357,6 +362,28 @@ export class Engine {
     const unitM = this.metres(this.frames.scene), out = unit([.35, -.6, .75] as V3), centre = convert({ frame: this.frames.scene, cell: [0, 0, 0], offset: [0, 0, 0] }, this.stage).offset as V3;
     const at = add(centre, out, this.fit(3 * unitM));
     this.fly({ at, rows: facing(add(centre, at, -1), [0, 0, 1]) }, { centre: n.position, radius: n.radiusM }, 'Galaxy', () => { this.noSystem(); this.session.camera.freeZeroGFly = false; this.session.setCameraMode('orbit'); });
+  }
+  /** What the search for a view here depends on: the place below, its relief, and the suns' ways over a day. Null away from ground. */
+  standJob(fixed = false, most = 3): StandJob | null {
+    const near = this.near(), s = near?.s, solid = s && this.solid(s.id); if (!near || !s || !solid) return null;
+    const f = this.stage, on = (v: V3) => unit(convertVector(v, f, solid.ground) as V3), pole = on(s.spin?.pole ?? [0, 0, 1]), turn = s.spin?.periodS ?? Infinity, body = this.record && bodyOf(this.record, s.id), year = body?.orbit ? periodOf(this.record!, s.id) : Infinity;
+    // From noon to noon: a world that shows its star one face has no day. The ground's axes stand still and the suns go round the pole the other way.
+    const rate = 1 / turn - 1 / year, dayS = Math.abs(rate) * 1e9 < 1e-3 ? Infinity : Math.abs(1 / rate), n = Number.isFinite(dayS) ? 192 : 0, suns = this.system!.spheres.filter(x => x.albedo === undefined).map(x => { const d = add(x.position, s.position, -1); return { way: on(d), light: x.radiusM ** 2 * x.temperatureK ** 4 / dot(d, d) }; }).sort((a, b) => b.light - a.light).slice(0, 2);
+    return { land: s.land ?? null, near: on(near.up), reachM: Math.min(12e3, .02 * s.radiusM), pole, radiusM: s.radiusM, dayS, air: s.air ? .15 : .02, half: Math.atan(this.view().height / 2 / this.focal()), seed: 1, fixed, most, lifts: near.height < 10 ? [EYES] : [EYES, 60, Math.min(Math.max(near.height, 150), 2000)], lights: suns.map(x => x.light / suns[0]!.light), ways: suns.map(x => Array.from({ length: n + 1 }, (_, i) => turned(x.way, pole, Math.sign(rate) * 2 * Math.PI * i / Math.max(n, 1)))) };
+  }
+  /** Good places to stand near here, each with its hour, best first. Worked out beside the frame. */
+  async views(fixed = false, most = 3): Promise<Stand[]> {
+    const job = this.standJob(fixed, most); if (!job) return [];
+    if (typeof Worker === 'undefined') return answer(job);
+    const w = new Worker(new URL('../photometric/body/arrive-worker.ts', import.meta.url), { type: 'module' });
+    try { return await new Promise<Stand[]>((ok, no) => { w.onmessage = (e: MessageEvent<Stand[]>) => ok(e.data); w.onerror = e => no(new Error(e.message || 'The search for a view stopped')); w.postMessage(job); }); } finally { w.terminate(); }
+  }
+  /** Goes to one of them. The clock is everybody's: it is only set to the stand's hour when that is asked for. */
+  see(v: Stand, atItsHour = false) {
+    const near = this.near(), s = near?.s, solid = s && this.solid(s.id); if (!s || !solid) return;
+    const pole = unit(convertVector(s.spin?.pole ?? [0, 0, 1], this.stage, solid.ground) as V3), look = lookOf(v, pole); if (atItsHour) this.setMoment(this.session.clock.now + steps(v.wait));
+    const now = this.solid(s.id)!, up = unit(convertVector(v.place, now.ground, this.stage) as V3), stands = now.height?.(v.place) ?? 0, ball = this.sphere(s.id)!;
+    this.fly({ at: add(ball.position, up, ball.radiusM + stands + v.high), rows: facing(unit(convertVector(look, now.ground, this.stage) as V3), up) }, { centre: ball.position, radius: ball.radiusM + stands }, 'View', () => { this.walking = v.high < 10; }, v.high);
   }
   /** Down to the ground below, or at `lat`, `lon` of the world. */
   land(lat?: number, lon?: number, height = EYES) {
