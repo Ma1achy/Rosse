@@ -78,7 +78,7 @@ impl Rails {
     }
 }
 /// A walker kept or made afresh for one body block.
-pub struct Ride { w: Walker, block: i64, /** Body steps done since the start of the run-up. */ done: i64 }
+pub struct Ride { w: Walker, block: i64, /** Body steps done since the start of the run-up. */ done: i64, /** The walker as it was every half second, so that time can run backwards without beginning the block again at every picture. */ marks: Vec<(i64, Walker)> }
 /// Everything a member's pose needs. Holds only copies of what can be worked out again.
 pub struct Poser<'a> { pub track: &'a dyn Track, pub seed: u64, pub fresh: &'a dyn Fn() -> Walker, pub land: Land<'a>, rails: std::cell::RefCell<Vec<(i64, Rc<Rails>)>>, rides: std::cell::RefCell<Vec<Ride>>, rate: Walker }
 impl<'a> Poser<'a> {
@@ -100,13 +100,15 @@ impl<'a> Poser<'a> {
         let from = k * PIN - RUNUP;
         let want = n + RUNUP * FINE + 1; // the step that ends the interval
         let mut rides = self.rides.borrow_mut();
-        let i = match rides.iter().position(|r| r.block == k && r.done <= want) { Some(i) => i, None => {
+        let i = match rides.iter().position(|r| r.block == k) { Some(i) => i, None => {
             rides.retain(|r| (r.block - k).abs() < 2 && r.block != k);
             let mut w = (self.fresh)();
             w.board(from.rem_euclid(ROUND) * FINE, &self.rail(from, 0), self.land);
-            rides.push(Ride { w, block: k, done: 0 }); rides.len() - 1 } };
+            rides.push(Ride { w, block: k, done: 0, marks: vec![] }); rides.len() - 1 } };
         let q = &mut rides[i];
+        if q.done > want { let m = q.marks.iter().rev().find(|m| m.0 <= want).unwrap(); q.done = m.0; q.w = m.1.clone(); }
         while q.done < want {
+            if q.done % 60 == 0 && q.marks.last().is_none_or(|m| m.0 < q.done) { q.marks.push((q.done, q.w.clone())); }
             let r = self.rail(from, q.done + 1);
             let mood = self.track.mood(from + q.done.div_euclid(FINE));
             q.w.ride(r, mood, self.land); q.done += 1;
