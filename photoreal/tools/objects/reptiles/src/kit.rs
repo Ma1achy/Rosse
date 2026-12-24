@@ -10,7 +10,9 @@ pub struct Posed { pub fr: Vec<Fr>, pub pos: Vec<V>, pub nrm: Vec<V>, pub squeez
 impl Beast {
     pub fn grow(name: &str, fine: f32, seed: u64) -> Beast { Beast::of(&text(name), fine, seed) }
     pub fn from_file(path: &str, fine: f32) -> Beast { Beast::of(&std::fs::read_to_string(path).unwrap(), fine, 1) }
-    pub fn of(t: &str, fine: f32, seed: u64) -> Beast { let body = Body::grow(t, &text, Who { seed, ..Default::default() }); let key = { let mut h = 1469598103934665603u64; for l in &body.lines { for c in format!("2{:?}{fine}", l).bytes() { h = (h ^ c as u64).wrapping_mul(1099511628211); } } h }; let skin = keep(key, &|| { let mut k = body.skin(fine); let mut p: Vec<V> = k.m.p.iter().map(|q| u(*q)).collect(); comb(&mut p, &k.b.start, &k.b.ring, 30); k.m.p = p.into_iter().map(w).collect(); k.m.normals(); k }); Beast { body, skin } }
+    pub fn of(t: &str, fine: f32, seed: u64) -> Beast { Beast::raise(t, fine, Who { seed, ..Default::default() }) }
+    /// As `of`, for an animal of a given age, sex and state.
+    pub fn raise(t: &str, fine: f32, who: Who) -> Beast { let body = Body::grow(t, &text, who); let key = { let mut h = 1469598103934665603u64; for l in &body.lines { for c in format!("2{:?}{fine}", l).bytes() { h = (h ^ c as u64).wrapping_mul(1099511628211); } } h }; let skin = keep(key, &|| { let mut k = body.skin(fine); let mut p: Vec<V> = k.m.p.iter().map(|q| u(*q)).collect(); comb(&mut p, &k.b.start, &k.b.ring, 30); k.m.p = p.into_iter().map(w).collect(); k.m.normals(); k }); Beast { body, skin } }
     pub fn id(&self, n: &str) -> usize { self.body.bones.get(n) }
     /// Bones NAME1 .. NAMEn with a side tag, or NAME alone.
     pub fn chain(&self, n: &str, tag: &str) -> Vec<usize> { if let Some(&i) = self.body.bones.by.get(&format!("{n}{tag}")) { return vec![i]; } let mut o = vec![]; while let Some(&i) = self.body.bones.by.get(&format!("{n}{}{tag}", o.len() + 1)) { o.push(i); } assert!(!o.is_empty(), "no bones {n}{tag}"); o }
