@@ -34,20 +34,25 @@ try {
     { const wait = window.setTimeout; window.setTimeout = (f, ms, ...a) => wait(f, ms === 15000 ? 9e5 : ms, ...a); }
     // The page's own frames stop while a picture is taken: on a processor they would keep the queue full for ever.
     { const raf = window.requestAnimationFrame.bind(window), kept = []; window.__hold = false; window.requestAnimationFrame = f => raf(t => window.__hold ? kept.push(f) : f(t)); window.__go = () => { window.__hold = false; for (const f of kept.splice(0)) window.requestAnimationFrame(f); }; }
-    window.__faults = [];
+    window.__faults = []; window.__sent = [0, 0]; window.__making = new Set();
+    { const q = GPUQueue.prototype.submit; GPUQueue.prototype.submit = function (x) { window.__sent[0]++; q.call(this, x); this.onSubmittedWorkDone().then(() => window.__sent[1]++, () => {}); }; }
+    for (const n of ['createComputePipelineAsync', 'createRenderPipelineAsync']) { const real = GPUDevice.prototype[n]; GPUDevice.prototype[n] = function (d) { const key = {}; key.name = (d.label ?? '') + ' ' + (d.compute?.entryPoint ?? ''); window.__making.add(key); const p = real.call(this, d); p.catch(() => {}).finally(() => window.__making.delete(key)); return p; }; }
     { const ask = GPUAdapter.prototype.requestDevice; GPUAdapter.prototype.requestDevice = async function (...a) { const d = await ask.apply(this, a); d.addEventListener('uncapturederror', e => window.__faults.push(e.error.message.slice(0, 600))); d.lost.then(l => { if (l.reason !== 'destroyed') window.__faults.push('device lost: ' + l.message); }); return d; }; }`);
   const heard = []; page.on('pageerror', e => { heard.push(e.message.slice(0, 400)); say('page error:', e.message.slice(0, 400)); });
   page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/404/.test(m.text())) { heard.push(m.text().slice(0, 400)); say(`${m.type()}:`, m.text().slice(0, 400)); } });
   await page.goto(`${server.resolvedUrls.local[0]}headless.html?scenario=${VIEWS[names[0]].preset ?? 'milky_way'}`);
   await page.waitForFunction(() => window.__galaxySession || window.__faults.length, null, { timeout: 900000 }); say('engine up');
   let preset = null;
+  const watch = setInterval(() => page.evaluate(() => window.__state?.()).then(x => x && say('  ', JSON.stringify(x))).catch(() => {}), 30000); watch.unref();
   for (const name of names) {
     const v = VIEWS[name], began = Date.now(); heard.length = 0;
     try {
       const why = await page.evaluate(async ({ v, params, fresh, width, height }) => {
         const g = window.__galaxySession, [cam, units] = await Promise.all(['/src/rosse-core/camera.ts', '/src/photometric/scene/units.ts'].map(f => import(f)));
-        const ready = () => globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && g.telemetry()?.dustAccumulating !== true;
+        window.__state = () => ({ vt: globalThis.__vtReady, light: globalThis.__vtLight, dust: globalThis.__dustFieldReady, summing: g.telemetry()?.dustAccumulating, sent: window.__sent, making: [...window.__making].map(x => x.name).slice(0, 6), size: [g.state().camera.width, g.state().camera.height] }); const ready = () => globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && g.telemetry()?.dustAccumulating !== true;
         window.__settle = async ms => { const end = Date.now() + ms; let quiet = 0; while (Date.now() < end) { await new Promise(r => setTimeout(r, 250)); if (window.__faults.some(f => /device lost/.test(f))) throw Error(window.__faults.join(' | ')); quiet = ready() ? quiet + 1 : 0; if (quiet > 5) return true; } return false; };
+        // Frames drawn while the scene is made stand in the way of its making: tiny ones until it is there.
+        window.__built = async ms => { g.setCamera({ width: 96, height: 60 }); await new Promise(r => setTimeout(r, 1500)); const end = Date.now() + ms; while (globalThis.__vtReady !== true && Date.now() < end) await new Promise(r => setTimeout(r, 250)); g.setCamera({ width, height }); };
         if (fresh) { g.setBodies(null); g.setScene({ preset: v.preset ?? 'milky_way', params: { ...v.params, ...params } }); }
         g.setInstrument({ obs: { freezeDetectorNoise: true, preferHdrDisplay: false, exposureGlide: false, exposureProgram: undefined, ...v.obs } });
         const norm = a => { const l = Math.hypot(...a); return a.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -57,7 +62,7 @@ try {
         if (v.eye) look(v.eye, v.look, v.fov);
         if (v.body) { const [p, b] = await Promise.all(['/tests/body/poses.ts', '/src/photometric/body/scene.ts'].map(f => import(f))), s = b.twoSuns(); g.setBodies(s); g.setCamera({ ...p.poses(s, units.galaxyScale(g.state().params))[v.body], width, height }); } else if (!fresh) g.setBodies(null);
         if (v.find) {
-          await window.__settle(600000);
+          await window.__built(900000);
           const sc = g.renderer.resources?.dustVolume?.vt?.scene, regions = sc?.hii?.regions;
           if (!regions?.length) return 'no regions with maps'; const all = [...regions].sort((a, b) => b.c.q - a.c.q), r = all[Math.min(v.nth ?? 0, all.length - 1)], centre = r.c.centre, radius = r.radius / r.pc;
           const u = norm(v.from ?? [.6, -.7, .39]); look(centre.map((x, i) => x + v.radii * radius * u[i]), centre, v.fov);
@@ -65,10 +70,10 @@ try {
         return null;
       }, { v: { ...v, find: v.find === 'shell' ? undefined : v.find }, params: { ...params }, fresh: preset !== `${v.preset}${JSON.stringify(v.params)}`, width, height });
       preset = `${v.preset}${JSON.stringify(v.params)}`;
-      if (why) { say(`${name}: ${why}`); appendFileSync(join(out, `${tag}.jsonl`), JSON.stringify({ name, tag, why }) + '\n'); continue; }
+      say(`${name}: camera set`); if (why) { say(`${name}: ${why}`); appendFileSync(join(out, `${tag}.jsonl`), JSON.stringify({ name, tag, why }) + '\n'); continue; }
       if (v.find === 'shell') {
         const found = await page.evaluate(async ({ v, width, height }) => {
-          const g = window.__galaxySession; if (!await window.__settle(600000)) return 'did not settle'; const cam = await import('/src/rosse-core/camera.ts');
+          const g = window.__galaxySession; await window.__built(900000); const cam = await import('/src/rosse-core/camera.ts');
           const sc = g.renderer.resources?.dustVolume?.vt?.scene;
           const placed = g.renderer.resources?.dustVolume?.vt?.shells?.scene?.shells; if (!placed?.length) return 'this engine has no shells here';
           const list = placed.filter(x => x.s.kind === v.kind).sort((a, b) => b.s.ha + b.s.o3 + b.s.synchrotron * 1e33 - a.s.ha - a.s.o3 - a.s.synchrotron * 1e33); if (!list.length) return 'none of that kind';
@@ -79,6 +84,7 @@ try {
         }, { v, width, height });
         say(`${name}:`, JSON.stringify(found).slice(0, 900)); if (typeof found === 'string') { appendFileSync(join(out, `${tag}.jsonl`), JSON.stringify({ name, tag, why: found }) + '\n'); continue; }
       }
+      await page.evaluate(ms => window.__built(ms), most); const builtS = Math.round((Date.now() - began) / 1000);
       await page.waitForTimeout(1500);
       const settled = await page.evaluate(ms => window.__settle(ms), most);
       const r = await page.evaluate(async () => {
@@ -91,7 +97,7 @@ try {
         const n = p.data.length / 4; return { png: btoa(s), mean: mean.map(x => +(x / n).toFixed(2)), linear: +(lin / n).toPrecision(4), black: +(black / n).toFixed(4), exposure: await g.exposure(), telemetry: g.telemetry(), faults: window.__faults.splice(0), frameS };
       });
       const { png, telemetry, ...line } = r; writeFileSync(join(out, `${name}-${tag}.png`), Buffer.from(png, 'base64'));
-      const row = { name, tag, width, height, settled, seconds: Math.round((Date.now() - began) / 1000), ...line, heard: [...new Set(heard)] };
+      const row = { name, tag, width, height, settled, seconds: Math.round((Date.now() - began) / 1000), builtS, ...line, heard: [...new Set(heard)] };
       appendFileSync(join(out, `${tag}.jsonl`), JSON.stringify(row) + '\n'); say(JSON.stringify(row).slice(0, 700));
     } catch (e) { bad++; say(`${name} FAILED: ${e.message.slice(0, 600)}`); appendFileSync(join(out, `${tag}.jsonl`), JSON.stringify({ name, tag, failed: e.message.slice(0, 600) }) + '\n'); if (/device lost|Target.*closed|crash/i.test(e.message)) break; }
   }
