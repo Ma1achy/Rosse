@@ -26,7 +26,7 @@ Labels: READ (full text), SEARCH (only search summaries seen), PRIOR (memory), D
 
 **Laying.** Courses are shared by all faces of a building, so they meet at the corners and quoins alternate. Sills and heads are set on a course line. Each stone has its own cut, tilt, proud height and tone. Pieces stop at openings, gables and arches. Finer than a piece, the skin is asked in three dimensions at the point itself (`living-ground/draw/src/built.rs`), so nothing stretches round a corner.
 
-**Detail by size on screen.** For a pixel of size p and a course of height h: p < .045 h broken outline, < .16 h bevel, < .5 h flat piece with its own tone, above that a sheet with the mean tone. The clip blends neighbouring levels over a whole range of size.
+**Detail by size on screen.** For a pixel of size p and a course of height h: p < .045 h broken outline, < .16 h bevel, < .5 h flat piece with its own tone, above that a sheet with the mean tone. The clip blends neighbouring levels over a whole range of size. Layout draws its chance by address, detail apart from it, so each level lays the same stones in the same tones (tested). The first clip showed why: there every level had a wall of its own, and one melted into another.
 
 ## 2. The structural check
 
@@ -182,7 +182,7 @@ Build order: interface; wall pages with the middle form; near stones; roofs; win
 2. Kinds in their land. Wrong: suns behind the houses, milky sea (rays going down came back with horizon light), stretched cliff, reeds before the bridge.
 3. Ruins, other bodies, wreck. Wrong: old tower untouched by a thousand years, arches as thin hoops, shutters through the roof.
 4. Lane, 24 seeds, clips. Wrong: all seeds one household in one colour, camera through a tree, mortar in front of brick.
-5. Repairs and full-size pictures. Wrong: planks and stones in the air, a street that ended in nothing, sheared courses on the bridge. Mended.
+5. Repairs and full-size pictures. Wrong: planks and stones in the air, a street that ended in nothing, sheared courses on the bridge, and other stones at each level of detail. Mended. The still pictures were drawn before the last of these repairs: the same seeds now give the same houses with other stones.
 
 No photographs could be opened from here, so nothing was laid beside a real one, and no fresh judge has seen the pictures. The judging is the maker's own.
 
