@@ -4,7 +4,7 @@ A tribute to a well known rocket game, at real-life scale and with everything on
 
 ```
 sh shared.sh                              # lays the shared makers beside this one, at fixed commits (not committed, never changed here)
-./n --test tests/little.test.ts           # 20 tests, under a minute
+./n --test tests/little.test.ts           # 21 tests, under a minute
 ./n table.ts                              # the worlds as numbers, with what is wrong with any
 ./n play/bake.ts                          # the 61 years before the clock's zero -> play/programme.json (the same file every time)
 ./n say/guide.ts 1e6                      # field guide pages, and the flight due after so many seconds

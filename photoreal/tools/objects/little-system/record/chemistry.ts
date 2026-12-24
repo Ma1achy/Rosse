@@ -46,7 +46,7 @@ export const hex = (c: readonly number[], gain = 1) => '#' + c.map(x => { const 
 /** Iodine vapour, m2 a molecule (peak 4.24e-22 at 533 nm and 2.19e-22 at 500 nm: Saiz-Lopez 2004, Spietz 2006; wings PRIOR). */
 export function iodine(um: number) { const n = um * 1000; return bump(n, 4.24e-22, 533, 27.6, 42) + bump(n, 2e-24, 400, 60, 60); }
 /** Methane, per km-amagat (3.86 at .7265 um: Karkoschka 1994 as quoted by later work; the rest PRIOR). */
-export function methane(um: number) { const n = um * 1000; return bump(n, .004, 543, 5, 5) + bump(n, .30, 619, 7, 9) + bump(n, .02, 598, 9, 9) + bump(n, .06, 640, 12, 12) + bump(n, .16, 667, 8, 8) + bump(n, .25, 703, 8, 8) + bump(n, 3.86, 727, 8, 9) + bump(n, 2, 795, 14, 14) + bump(n, 25, 890, 13, 13) + bump(n, 3, 860, 16, 16) + bump(n, 9, 1000, 35, 35); }
+export function methane(um: number) { const n = um * 1000; return bump(n, .004, 543, 5, 5) + bump(n, .30, 619, 7, 9) + bump(n, .02, 598, 9, 9) + bump(n, .06, 640, 12, 12) + bump(n, .16, 667, 8, 8) + bump(n, .25, 703, 8, 8) + bump(n, 3.86, 727, 8, 9) + bump(n, 2, 795, 14, 14) + bump(n, 25, 890, 13, 13) + bump(n, 3, 860, 16, 16) + bump(n, 9, 1000, 35, 35) + bump(n, 60, 1665, 60, 70) + bump(n, 90, 2320, 130, 160); }
 /** Molecules of a gas over a square metre of a world. */
 export const column = (id: string, gas: string) => { const w = world(id), f = facts(w); return w.air[gas]! / f.pressure * f.pressure / (w.g * f.weight * 1.66053907e-27); };
 /** Regret's daylight after its air: straight down once, iodine alone. */

@@ -95,3 +95,10 @@ groove nostril~ head .39 .131 .014 : head .42 .128 .022  w=.0030 t=.0040 k=.001
 fine face head .5 0.1 0 r=.16 edge=.0042
 fine handfine~ hand 1 0 0 r=.08 edge=.0040
 skin * thick=.0016 gap=.012 slide=.6 edge=.0105
+# seeded differences; the third word is needed: the shared reader fails without it (told in the document)
+vary head len .013 add
+vary cheek r .0050 add
+vary muzzle r .0055 add
+vary belly r .0075 add
+vary hips len .006 add
+vary shin len .009 add

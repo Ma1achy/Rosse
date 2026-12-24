@@ -260,6 +260,9 @@ Pictures were looked at after every drawing and mended at the cause; the sheet `
 4. **Moons.** Light came from behind the lander. Sun moved to one side; the engineer faces it.
 5. **A fresh judge** (an assistant shown only the pictures and 26 flights of remarks). Said: funny, the voice consistent; best the engineer asking for a lift and the short visit; the people not to be taken for the game's; the crew left behind not readable; too dark in three; faces turned away; cliffs like cardboard; some remarks unclear or too near cruel. Mended: the rocket is now seen leaving without its crew, some of the crowd look round, light and finer ground, twelve lines rewritten, no two counts in one telling.
 6. **The same judge's first wish was refused:** to change colours and moons until the layout is no longer known. The owner asked for a layout that players recognise.
+7. **A second fresh judge**, on the mended pictures and the guide's pages. Said: the crew left behind reads without a word; nobody is mocked; the change in the observer is believable because deeds show it; faces close up a little eerie, with jagged mouths and torn collars; pages of wrecks reuse lines. Mended: mouths and hems are laid on as lines, each pose has its own mood, bodies differ by seed, six lines rewritten, and every wreck has one small thing that is only there (36 things in 18 ways); private remarks are made at one place only. The last pictures were not judged again by anyone fresh.
+
+That is seven rounds, two of them with a judge who had not seen the work. The brief asked for six judged ones; by its strictest reading there were two.
 
 ## 9. What the engine must build
 
@@ -273,7 +276,7 @@ Pictures were looked at after every drawing and mended at the cause; the sheet `
 | Rocket mesh | `draw/src/stuff.rs` | the shared maker of cloud/spacecraft, when it is there: hand it stages, faults and rods | 40 000 to 150 000 triangles near | one tube a stage under 40 pixels, a point under 1 |
 | Fire and smoke | balls of gas, marched | the engine's one volume march with balls as a primitive | 200 to 700 balls, about 70 steps a ray that meets them | 24 steps, light kept in a coarse grid |
 | Tupple | body record, six poses | walk, panic and joy by cloud/motion; skin at three levels | 38 000 points near | 2 000 at 10 m |
-| Wrecks and flags | 700 or so with place and state | drawing within 50 km of the eye | 1 instance each | a glint from orbit |
+| Wrecks and flags | 1 334 with place and state | drawing within 50 km of the eye | 1 instance each | a glint from orbit |
 | Remarks | `Teller`, `remark` | place in the field guide and a subtitle | up to 40 flights to be heard first, under a second in a worker | the last six |
 
 Order: system record, looks, program and flights as points of light with a trail, remarks, rockets, people, wrecks.
@@ -288,7 +291,9 @@ Order: system record, looks, program and flights as points of light with a trail
 - Landing errors, and the chance of missing a world, are bells with widths typed in.
 - No wind, sloshing or roll in flights. Voyages after orbit are sums, not flown.
 - Clouds from orbit are a painted height, not volumes.
-- Pictures are only in visible light; the program can draw near and thermal infrared (`band=`), but no sheet was made or judged.
+- Other bands: `bands.png` shows five worlds in visible, near infrared and heat. In the near infrared Regret's ground can be seen through its violet air, since iodine takes up nothing there. The temperatures of cloud tops are typed in, and there is no ultraviolet or radio.
+- The clip is 960 px wide and grainy.
+- The shared body builder fails on a `vary` line of two words (it reads a third that is not there). Worked round in `people/tupple.body`; to be mended by its owner.
 
 ## 11. Sources
 
