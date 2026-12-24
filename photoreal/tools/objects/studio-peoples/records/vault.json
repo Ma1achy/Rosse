@@ -1,7 +1,80 @@
 {
  "v": 1,
  "id": "vault",
+ "name": "Vault",
+ "base": "leapers on pillar tops who have never been down",
  "seed": 6,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Hassock",
+  "from": "studio-worlds",
+  "g": 0.6,
+  "T": 12,
+  "air": "0.8 bar, nitrogen and oxygen, steady wind, dust at noon",
+  "light": "orange dwarf, 5080 K, gold at the edges from dust",
+  "needs": "Thousands of banded earth pillars three metres thick and about eleven high, some nine metres from middle to middle, every cap at one level and shaggy with one kind of tussock grass, small seed-eating fliers nesting in the caps, bare buff floor below."
+ },
+ "tale": {
+  "idea": "Their legs know one leap, always the same length, so they live on the grassy caps of earth pillars and have never been down. There are no bridges. A bridge would mean somebody cannot jump, and nobody will say who.",
+  "body": "Small, 0.9 metres and 14 kilos, nearly all of it thigh. A tendon locks and lets go at one strength only. The leap carries nine metres, rises two and lasts a second and three quarters.",
+  "senses": "Sight, with eyes set wide for judging edges. They know a neighbour by the shape in the air long before the face. The ground below is a buff blur, and it is bad manners to look at it.",
+  "needs": "Grass seed, eggs of the small fliers, and dew combed from the tussocks at dawn. Sixty caps feed one person, so a town is mostly hedge-high grass with here and there a roof.",
+  "fears": "A cap with yellow grass. When the tuft dies, the pillar under it is gone in thirty years, and the leap over the gap is then twice the only length they have.",
+  "beauty": "A landing with no second step. Good ones are followed by silence from the caps around. Grass is clipped short on one side of the house only, the side where people arrive.",
+  "together": "Six hundred people on some 36,000 caps, a family of four to three or four caps: one to sleep, one to cook, one for arguing. Neighbours are whoever lives exactly one leap away.",
+  "quarrel": "Both leap at the same moment, each to the other's cap, and must then put the case from there, among the other one's pots. They leap back when they have finished. It is seldom three rounds.",
+  "memory": "The pillars are striped, and the stripes run on from one to the next. They read the plain that was there once as a single book, seen from the edge, with most of the pages missing.",
+  "dead": "Dug in under their own tussock, sitting, knees up as for a leap. The grass there comes thick for thirty years, and it is a kindness to the family's grandchildren, who will need the pillar.",
+  "streets": "No streets, only directions. Round grass huts sit on about one cap in seventy, and every cap has a padded ring of plaited hay on its arriving side. No laundry is hung anywhere, for reasons that one sad spring made clear.",
+  "fields": "Every cap is a field seven square metres in size. A reaper does forty a day with a sack on the back, and the leap with a full sack falls short, so sacks are filled by halves.",
+  "boats": "None. Loads go in a pack or wait. A stove for a new house is carried over in nineteen pieces, by nineteen friends, who then stay for supper on a cap three metres wide.",
+  "sky": "They speak of being in it. The dust at noon hides the far caps and all visits stop for an hour. Nobody has named the stars, though there are eleven words for the gap between two things.",
+  "leaves": "Rings of hay on pillars, and then fewer pillars. Within a century of the last gardener the caps would be bare, and in thirty years more the old level of the plain would be nowhere.",
+  "orbit": "A buff plain covered with dots, all throwing shadows of one length. Over six square kilometres the dots are combed, each with a small pale ring on the same side.",
+  "door": "The mat is the door. Land, bow and wait. Some old people have had a cold for years and receive at home. Everybody visits them. Nobody has ever asked them over."
+ },
+ "tongue": {
+  "round": 0.9,
+  "rise": 0.8,
+  "taper": 0.5,
+  "lean": 0,
+  "closed": 0.5,
+  "heavy": 0.1,
+  "even": 0.75,
+  "beat": 8,
+  "nest": 1,
+  "rough": 0.7,
+  "accent": 0.12,
+  "colours": [
+   {"name": "loess", "refl": [0.44, 0.32, 0.2], "why": "the pillars, banded"},
+   {"name": "ripe tussock", "refl": [0.42, 0.32, 0.1], "why": "caps and thatch alike"},
+   {"name": "new hay", "refl": [0.4, 0.38, 0.16], "why": "landing rings, plaited fresh each month"},
+   {"name": "soot red", "refl": [0.24, 0.08, 0.05], "why": "painted edge that marks a safe cap"}
+  ],
+  "lamp": {"K": 1900, "high": 1.2, "each": 20, "why": "A grass-oil lamp on the arriving side of a cap where somebody is still out"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 0.9, "mass": 14, "door": [0.5, 0.9], "reach": 1.2, "step": 0.1, "room": 2},
+   "senses": {"sight": 0.8, "smell": 0.02, "sound": 0.1, "touch": 0.08},
+   "stands": {"T": [-6, 26], "plough": 0},
+   "time": {"now": 1300, "came": -6000, "age": 18, "here": true},
+   "number": {"dense": 100, "house": 4, "town": 0.5},
+   "food": {"grain": 0.75, "paddy": 0, "herd": 0.15, "garden": 0.1, "orchard": 0, "fish": 0, "brought": 0, "land": 0.05, "water": 0},
+   "craft": {"earth": 0.3, "wood": 0.1, "stone": 0, "brick": 0, "lime": 0, "glass": 0, "iron": 0.02, "steel": 0},
+   "carry": ["foot", "pack"],
+   "piece": 0.3,
+   "power": 90,
+   "share": {"enclosed": 0, "split": 0.6, "order": 0.3, "rich": 0.1, "war": 0},
+   "sacred": {"much": 0.02, "high": 0, "water": 0, "dead": "beside"},
+   "habits": {"green": 1, "closed": 0, "yard": 0, "straight": 0, "hedge": 0, "curl": 0.3, "avenue": 0, "open": 1}
+  }
+ },
+ "round": 2,
  "look": {
   "stuff": {
    "pillar": {"kind": 5, "refl": [0.4, 0.27, 0.16], "tran": [0.3, 0.19, 0.12], "nv": 1.2, "bump": 0.03},
@@ -118,6 +191,5 @@
    "views": {"far": {"eye": [-3, -5, 25], "look": [1.5, 30, 23.6], "fov": 60, "above": false, "reach": 1800}},
    "fog": [{"kind": 2, "c": [0, 100, 3], "r": [600, 600, 7], "dens": 0.012, "size": 30}]
   }
- },
- "round": 2
+ }
 }

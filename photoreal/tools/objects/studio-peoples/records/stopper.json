@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "stopper",
+ "name": "Stopper",
+ "base": "a town that keeps a waterfall quiet with jars",
+ "seed": 900,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Sound is thin food: at its loudest here it gives a house jar about five watts. That shells can live and grow on this, very slowly, is assumed.",
+ "world": {
+  "name": "Spate",
+  "from": "studio-life",
+  "g": 0.9,
+  "T": 11,
+  "air": "1.2 bar, nitrogen and oxygen, wet with spray at the loud end",
+  "light": "yellow dwarf, 5300 K, reaching the gorge floor for an hour at noon",
+  "needs": "A river of a thousand cubic metres a second that falls 900 metres into the head of a straight gorge eleven kilometres long, its walls crowded with living jar-shaped shells that feed on the noise, house size near the fall and thimble size at the silent far end."
+ },
+ "tale": {
+  "idea": "A river falls 900 metres at the head of their gorge, and living jars along the walls eat the sound. The town at the quiet end lives in jars too. Each house swallows one note. Break one, and the street hears whose it was.",
+  "body": "Large and soft-footed, 2.3 metres, with ears like cabbage leaves that fold shut. They speak low and slowly, and set cups down on felt. A sneeze is done into the elbow, outdoors.",
+  "senses": "Hearing, down to eight beats a second, far below ours. House jars are tuned to notes between eight and twenty, which a visitor would only feel as a flutter in the chest.",
+  "needs": "River fish, moss and mushrooms from the wet walls, and quiet. The jars need loudness and get it: next to the fall a big one takes in five watts, and grows a finger's width in a year.",
+  "fears": "A fall of rock in the night. In the bad year sixty jars went at once and the low notes came straight through. Milk would not set, nobody slept, and two hundred moved away.",
+  "beauty": "An empty jar that adds nothing. They will hold a cup to the ear in a shop and put it back. Their one concert is held yearly: a full jar is slowly emptied, and people weep at the end.",
+  "together": "Nineteen hundred people, five to a jar. The tuner goes round each spring with a jug, pouring sand on floors until the house is in tune, so that rich homes and poor ones may differ by a bucket.",
+  "quarrel": "In whispers, and each side must repeat the other's words before answering. If a voice is raised the nearest small jar soaks up part of it, and both must wait and begin again.",
+  "memory": "Every person has a note and it is written in no book. They remember people by the gap they made in the noise, and will say of a cousin that she was somewhere near a low F.",
+  "dead": "Everyone is given a thimble jar at birth, set in the wall by the river. At a death it is broken, and a thin high note comes through. Next spring a new shell has grown there.",
+  "streets": "Pale jars stacked up both walls of the gorge, bellies touching, mouths toward the fall, joined by steps laid with moss. Families live in shells whose makers died of old age. The top ones are the best and draughtiest.",
+  "fields": "Mushroom shelves behind the houses, fish traps, and young jars raised in rows by size like seedling cabbages. A gardener carries them up the gorge a few metres each year toward more noise.",
+  "boats": "Skin boats with muffled paddles, up as far as the fourth kilometre. Beyond that the noise hurts, and jar pickers go on foot with wax in their ears and talk with their hands.",
+  "sky": "A bright strip. Thunder is considered a rudeness on a great scale. After a storm people go round checking on each other's necks and rims, and nobody mentions who made it.",
+  "leaves": "The jars, which never needed them. But the empty shells would crack one by one with no one to patch them, and the silence would creep back down the gorge and out at the end.",
+  "orbit": "A white scratch, 900 metres of falling water, at the head of a dark cut eleven kilometres long. The walls look pebbled, coarse at the wet end and smooth as skin at the other.",
+  "door": "There is no door, only the mouth, 1.6 metres wide, and it has to stay open. A guest standing in it flattens the note, and the street knows you have arrived. Come right in."
+ },
+ "tongue": {
+  "round": 0.95,
+  "rise": 1.3,
+  "taper": 0.5,
+  "lean": 6,
+  "closed": 0.75,
+  "heavy": 0.6,
+  "even": 0.35,
+  "beat": 0.1,
+  "nest": 5,
+  "rough": 0.3,
+  "accent": 0.12,
+  "colours": [
+   {"name": "shell", "refl": [0.58, 0.52, 0.43], "why": "lime laid down by the jars as they grow"},
+   {"name": "wet moss", "refl": [0.06, 0.11, 0.03], "why": "steps and joints, for quiet"},
+   {"name": "patch clay", "refl": [0.36, 0.2, 0.12], "why": "mended cracks, always a little darker"},
+   {"name": "gorge rock", "refl": [0.12, 0.12, 0.13], "why": "where no jar has settled yet"}
+  ],
+  "lamp": {"K": 1900, "high": 0.6, "each": 12, "why": "Fish-oil lamps set deep inside, so the light comes from the mouths and the flame cannot flutter"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 2.3, "mass": 140, "door": [1.6, 1.6], "reach": 2.9, "step": 0.22, "room": 6},
+   "senses": {"sight": 0.25, "smell": 0.05, "sound": 0.6, "touch": 0.1},
+   "stands": {"T": [-3, 26]},
+   "time": {"now": 1300, "came": -1200, "age": 33, "here": true},
+   "number": {"dense": 25, "house": 5, "town": 0.4},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.05, "garden": 0.45, "orchard": 0, "fish": 0.5, "brought": 0, "land": 0.2, "water": 0.3},
+   "craft": {"earth": 0.4, "wood": 0.2, "stone": 0.3, "brick": 0.1, "lime": 1.5, "glass": 0.05, "iron": 0.05},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 0.8,
+   "power": 250,
+   "share": {"enclosed": 0.1, "split": 0.3, "order": 0.6, "rich": 0.3, "war": 0},
+   "sacred": {"much": 0.02, "high": 0, "water": 0.7, "dead": "beside"},
+   "habits": {"green": 0.1, "closed": 0.9, "yard": 0, "straight": 0, "hedge": 0, "curl": 0.7, "open": 0.1}
+  }
+ },
+ "round": 1
+}

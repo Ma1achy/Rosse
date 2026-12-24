@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "heed",
+ "name": "Heed",
+ "base": "a ring of sledge houses waiting for something to fall",
+ "seed": 87,
+ "scale": "towns",
+ "state": "waiting",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "The air is nitrogen alone, so they are assumed to take their oxygen from the salts they eat, as some microbes do. That sweet water lies under pressure below the pan is their own reading of the nine old drops, and nobody has tested it.",
+ "world": {
+  "name": "Dangle",
+  "from": "studio-worlds",
+  "g": 0.24,
+  "T": 41,
+  "air": "0.9 bar, nitrogen, no oxygen, very dry",
+  "light": "orange dwarf, 4050 K, large in a tan sky, days of 52 hours",
+  "needs": "A hard flat salt pan under one dark arch of salt and clay 80 metres high, with a clear drop of salt 30 metres long hanging from it on a neck, nine coin-shaped old drops sunk in the plain, and thin green crusts that live inside salt."
+ },
+ "tale": {
+  "idea": "A drop of salt as big as a church hangs over their plain, and when it falls it will break the pan and let up water. The town has stood ready for eleven generations. The day has been announced four times.",
+  "body": "Two metres twenty and thin as rakes, in a quarter of the weight we know, with long shins and leathery hands. They walk in slow bounds and stop with difficulty.",
+  "senses": "They hear through their heels. The arch groans on some evenings, and the whole town stands barefoot to judge it. A groan of more than nine seconds is entered in the book.",
+  "needs": "Brine from wells drilled by hand, and green crust that grows inside clear blocks of salt. They get their breath from the salt they eat, so a pinch of the right kind is what one offers a tired guest.",
+  "fears": "That it fell while they were asleep and somebody forgot to say. Also that it will fall quietly, with no water after it, though this is only discussed with people who are leaving.",
+  "beauty": "Tautness. A well-kept rope with no sag, a house level on its runners, a bag packed and standing by the wall. They admire the drop in the last hour of sun and then check the knots.",
+  "together": "Thirteen hundred people, five to a house. A house has a captain, a brake and three pullers. Babies are given a rope before a name. Everything else is decided by whoever measured the neck last.",
+  "quarrel": "Put off until after the drop. The disputes are written down and kept in a sledge of their own, now the heaviest in town, with nineteen people to pull it.",
+  "memory": "A cord with a knot for each year's measure of the neck. It was six metres through in the first year, when somebody climbed the arch with a string. It is five metres and a hand now.",
+  "dead": "Buried in the empty circle, straight under the drop, since they need not run. They lie facing up. It is the one part of the plain where nobody living stays longer than a song.",
+  "streets": "One street, a ring 600 metres across, with 260 plank and salt-block houses in single file. Every one stands on runners with its front door facing out and its back to the thing they are waiting for.",
+  "fields": "Racks of clear salt blocks tilted to the sun, each with a green layer a finger deep inside. The racks have runners too. Harvest is done with a saw, and the crumbs are the sweet part.",
+  "boats": "One, on a sledge, built in the second generation for the lake that will come. Nobody in town can row. There are lessons, held on dry salt, every tenth evening.",
+  "sky": "They like it cloudless and empty and give it little thought. Their eyes are on the arch. The moon is noted only because the groaning is worse when it is overhead, or so the book suggests.",
+  "leaves": "A ring of runner grooves in the salt, polished like glass, and a tenth coin in the middle. Whether there will also be a lake is what everyone would like to know.",
+  "orbit": "A tan plain with nine round scars in it and a dark arch. Round the shadow of the arch lies a ring of dots 600 metres wide, perfect except for one gap, where a family moved to be near a cousin.",
+  "door": "Open, with a packed bag beside it. You are asked to step in quickly and not to lean on anything. A schoolteacher once proved the houses are already far enough away. They were thanked, and given brake duty."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 0.9,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.35,
+  "heavy": 0.3,
+  "even": 0.9,
+  "beat": 1.2,
+  "nest": 1,
+  "rough": 0.4,
+  "accent": 0.15,
+  "colours": [
+   {"name": "pan salt", "refl": [0.56, 0.5, 0.43], "why": "the plain itself, sawn into blocks"},
+   {"name": "bleached plank", "refl": [0.42, 0.36, 0.27], "why": "old sledge boards from the first journey, much patched"},
+   {"name": "rope black", "refl": [0.06, 0.045, 0.035], "why": "braided hair, greased and always new"},
+   {"name": "crust green", "refl": [0.1, 0.18, 0.06], "why": "the living layer in the salt racks"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "Nothing burns in nitrogen. The drop holds the sunset for some minutes after the plain is dark, and then they go to bed"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 2.2, "mass": 52, "door": [0.8, 2.3], "reach": 3, "step": 0.4, "room": 5},
+   "senses": {"sight": 0.45, "smell": 0.05, "sound": 0.25, "touch": 0.25},
+   "stands": {"T": [25, 55]},
+   "time": {"now": 1300, "came": 860, "age": 40, "here": true},
+   "number": {"dense": 4, "house": 5, "town": 0.6, "grow": 0.0005},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 1, "orchard": 0, "fish": 0, "brought": 0, "land": 0.3, "water": 0},
+   "craft": {"brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0, "earth": 0.05, "wood": 0.3, "stone": 0.6},
+   "carry": ["foot", "cart"],
+   "piece": 0.5,
+   "power": 100,
+   "share": {"enclosed": 0, "split": 0.1, "order": 0.95, "rich": 0.1, "war": 0},
+   "sacred": {"much": 0.3, "high": 0, "water": 0.9, "dead": "apart"},
+   "habits": {"green": 0, "closed": 0.05, "yard": 0, "straight": 0, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.95}
+  }
+ },
+ "round": 1
+}

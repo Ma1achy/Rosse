@@ -1,0 +1,84 @@
+{
+ "v": 1,
+ "id": "wedge",
+ "name": "Wedge",
+ "base": "a hillside town that may not shade its neighbour",
+ "seed": 22,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "broken": "The air has no oxygen. The trees are assumed to keep theirs as a salt in their nuts, and the people to live on that. The wood was described for a red sun 12 degrees up; under this white one at 22 degrees the same wood is half as long.",
+ "world": {
+  "name": "Rowel",
+  "from": "studio-worlds",
+  "g": 1.11,
+  "T": 5,
+  "air": "0.8 bar, four fifths nitrogen and one fifth carbon dioxide, no oxygen",
+  "light": "white dwarf, 7000 K, fixed for ever 22 degrees up inside a tilted red ring",
+  "needs": "Black hills above a cold lake, always lit from one side, a steady wind toward the warm side, and woods that begin ankle high in front and end 85 metres tall behind, 210 metres from edge to edge, with ground in stripes from bright to black."
+ },
+ "tale": {
+  "idea": "Their sun never moves, 22 degrees up. A house set in front of another takes its light for good. So every house is a wedge, low in front and tall behind, and whoever adds a floor pays the people it shades.",
+  "body": "Broad and short, 1.4 metres, one side darker than the other from standing the same way all their lives. They sit in rows. Asked to face each other, they manage it for about an hour.",
+  "senses": "Sight, and a patch of bare skin on the brow that feels light. Blindfolded, they can point to the sun and say how many roofs stand in the way.",
+  "needs": "Light on the wall, fish from the lake, and nuts from the wood. The kernels hold oxygen as a white salt, and a grown person eats two kilos a day, slowly, in place of breathing.",
+  "fears": "A tall neighbour. Children frighten each other with stories of a man with a very high hat. The real dread is snow on the front roofs, which turns them all white and starts everyone squinting.",
+  "beauty": "A clean edge between bright and dark. The best hour is the red minute, when a lump in the ring crosses the sun and every edge on the hill goes soft at once. People come out for it.",
+  "together": "Nine hundred households. Backs are cold and blank, and the poor once lived in them for life. Now all take turns, one spell in seven, and the mayor's furniture has been in the dark twice.",
+  "quarrel": "With a pole. It is set on the disputed roof and the shadow is chalked on the wall behind. Three metres more roof makes 4.6 metres more shade on this slope, and the price per metre is carved at the well.",
+  "memory": "By red minutes, one every five hours, tallied on a cord at the lake house. Their year is over in eight hours and twenty minutes, so nobody mentions birthdays. A spell at the back is a thousand red minutes.",
+  "dead": "Carried over the crest and laid on the far slope, where the sun has never been and there is no house behind them. The markers are flat all the same, out of habit.",
+  "streets": "Lanes run level along the hill, each eleven metres behind the last. Uphill you see bright roofs of shingle in steps. Turn round at the top and the town is a stair of black blank walls.",
+  "fields": "The front of the wood is moss and berries, the middle is nut trees, the back is timber. Planks come from the tail, so that felling never opens a gap that lets wind into the rest.",
+  "boats": "Low rafts with no sail, because a sail would shade the raft behind. They fish the lake in one line abreast, paddling, with the sun on every left cheek going out.",
+  "sky": "A small white sun in a red ring wider than two spread hands. They hold that the ring is a crowd which came to stand in the light, and that it is well behaved.",
+  "leaves": "Rows of low stone fronts and tall stone backs, stepped like a file. The chalk goes first. The payments are still carved at the well, and the last one was for a chimney pot.",
+  "orbit": "One hill by a dark lake that is bright all down one side and black down the other, toothed like a saw, one kilometre long. The woods beyond it are cut the same way, only larger.",
+  "door": "At the low front, in full sun. You stoop. Stand to one side while knocking, since your own shadow is on their window, and they will be too polite to say what it costs."
+ },
+ "tongue": {
+  "round": 0.05,
+  "rise": 0.9,
+  "taper": 0.75,
+  "lean": 0,
+  "closed": 0.55,
+  "heavy": 0.6,
+  "even": 0.8,
+  "beat": 1.1,
+  "nest": 1,
+  "rough": 0.45,
+  "accent": 0.1,
+  "colours": [
+   {"name": "black stone", "refl": [0.07, 0.058, 0.05], "why": "the hill itself, used for backs"},
+   {"name": "silver shingle", "refl": [0.4, 0.38, 0.34], "why": "nut wood bleached by light that never stops"},
+   {"name": "leaf black", "refl": [0.03, 0.035, 0.025], "why": "the wood, dark to catch all it can"},
+   {"name": "chalk", "refl": [0.7, 0.69, 0.65], "why": "shadow lines drawn in disputes"}
+  ],
+  "lamp": {
+   "K": 0,
+   "high": 0,
+   "each": 0,
+   "why": "No fire in this air and no night in front. The backs get their light from polished stones across the lane, and pay for that too"
+  }
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.4, "mass": 60, "door": [0.8, 1.4], "reach": 1.7, "step": 0.15, "room": 4},
+   "senses": {"sight": 0.75, "smell": 0.05, "sound": 0.1, "touch": 0.1},
+   "stands": {"T": [-8, 16]},
+   "time": {"now": 1300, "came": -400, "age": 30, "here": true},
+   "number": {"dense": 35, "house": 5, "town": 0.2},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 0.1, "orchard": 0.6, "fish": 0.3, "brought": 0, "land": 1.4, "water": 0.1},
+   "craft": {"brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0, "wood": 0.9, "stone": 0.8},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 2,
+   "power": 140,
+   "share": {"enclosed": 0.2, "split": 0.3, "order": 0.85, "rich": 0.25, "war": 0.05},
+   "sacred": {"much": 0.03, "high": 0.7, "water": 0.1, "dead": "apart"},
+   "habits": {"green": 0.1, "closed": 0.6, "yard": 0, "straight": 0.8, "hedge": 0, "curl": 0.2, "avenue": 0, "open": 0.3}
+  }
+ },
+ "round": 1
+}

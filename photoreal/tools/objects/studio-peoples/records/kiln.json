@@ -1,7 +1,80 @@
 {
  "v": 1,
  "id": "kiln",
+ "name": "Kiln",
+ "base": "potters who live in their own failures",
  "seed": 6,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Seam",
+  "from": "studio-worlds",
+  "g": 0.87,
+  "T": 6,
+  "air": "1.1 bar, nitrogen and oxygen, light wind from the west",
+  "light": "yellow star, 5400 K, clear; at night a line of gas flame",
+  "needs": "Dark hills and one long ridge 420 metres high with a curtain of burning marsh gas up to 95 metres tall along its crest for 60 kilometres, a clay-shored lake below, low heath, a warm strip under the flame with its own plants, and grazers that winter there."
+ },
+ "tale": {
+  "idea": "A curtain of flame has stood along their ridge for thirty thousand years, and they use it as a kiln. Rejects go down the lee side. The biggest failures are turned over and lived in.",
+  "body": "Thickset, 1.6 metres, with four hands on two long arms and two short, so a pot can be thrown and scratched at once. No eyebrows, on anybody. Their fingertips have been smooth for generations.",
+  "senses": "Touch, and an ear for cracks. They flick everything they meet with a nail: jugs, melons, visitors. A clear ring is good. A dull one is noted, and they are too kind to say so.",
+  "needs": "Lake clay, about two tonnes a head each year, and the flame, which costs nothing. Food is heath mutton and barley from the warm strip, cooked at the bottom of the kiln beside the plates.",
+  "fears": "A gap. The flame has holes that wander along the ridge a step a day. One half a kilometre wide passed the north end 400 years ago. That end ate cold soup for two winters and speaks of it quietly.",
+  "beauty": "The one that came out right. Perhaps three pots in a hundred do, and those are sent away over the lake at once, since a perfect jug on the table makes the rest of the house look bad.",
+  "together": "Ten thousand people, all potters, with one baker who is asked every year whether they would not like to try. Kiln places are drawn by lot, a metre of flame to a family.",
+  "quarrel": "Each makes a bowl for the other, and both go in the fire side by side. The owner of the bowl that cracks gives way. If both crack, which is usual, the matter is sent down the slope with them.",
+  "memory": "The tip. It is 300 metres deep behind the town and holds ten thousand years in order. A wife wishing to prove a point has been known to dig.",
+  "dead": "Their ash goes into a glaze, a soft blue-white, on one plain cup. It is kept in the family and drunk from on ordinary days. A chipped grandmother is mended with pine gum.",
+  "streets": "Lanes of broken plate between great pots standing mouth down, four or five metres high. Each has the crack it failed by, widened to walk through. Smoke leaves by a hole where the base blew out.",
+  "fields": "Barley and beans grow in the warm strip under the fire, ripe a month before anyone else's. The beds are edged with handles. On the lake side they keep sheep, singed along the back.",
+  "boats": "Lake barges packed with straw and good pots, forty tonnes at a time. They come back with straw. The crews are chosen for calm, and nobody aboard is allowed to whistle or run.",
+  "sky": "They have hardly seen it. The flame hides all but the brightest stars, and the two moons are judged as plates: one is thought sound, the other has been in too long.",
+  "leaves": "The slope of sherds, two kilometres long, that will outlast the hills round it. The flame will go on without them, with nothing in it, for as long as there is gas.",
+  "orbit": "On the night side a thread of gold and blue 60 kilometres long, as thin as a scratch. By day one stretch of the ridge, two kilometres of it, is the wrong colour: orange, and slightly glittering.",
+  "door": "A crack, with a leather flap. You will be handed a cup that leaks. It is a compliment, since they kept it, and you are expected to drink fairly fast."
+ },
+ "tongue": {
+  "round": 0.9,
+  "rise": 1.0,
+  "taper": 0.35,
+  "lean": 5,
+  "closed": 0.8,
+  "heavy": 0.8,
+  "even": 0.45,
+  "beat": 0.5,
+  "nest": 3,
+  "rough": 0.6,
+  "accent": 0.2,
+  "colours": [
+   {"name": "fired clay", "refl": [0.4, 0.2, 0.11], "why": "house pots and most of the hill"},
+   {"name": "overfired", "refl": [0.1, 0.06, 0.05], "why": "the side that stood too near the flame"},
+   {"name": "ash glaze", "refl": [0.5, 0.56, 0.58], "why": "runs and drips on the shoulders of the better failures"},
+   {"name": "heath", "refl": [0.1, 0.09, 0.06], "why": "the windward slope, where nothing is thrown"}
+  ],
+  "lamp": {"K": 1900, "high": 1, "each": 4, "why": "Saucer lamps for indoors only. Outside, the ridge lights the lanes all night"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.6, "mass": 70, "door": [0.6, 1.9], "reach": 2.1, "step": 0.17, "limbs": 6, "room": 5},
+   "senses": {"sight": 0.4, "smell": 0.05, "sound": 0.2, "touch": 0.35},
+   "stands": {"T": [-8, 26]},
+   "time": {"now": 1300, "came": -8700, "age": 30, "here": true},
+   "number": {"dense": 70, "house": 5, "town": 0.5},
+   "food": {"grain": 0.5, "paddy": 0, "herd": 0.25, "garden": 0.15, "orchard": 0, "fish": 0.1, "brought": 0, "land": 0.9, "water": 0.05},
+   "craft": {"earth": 1.5, "wood": 0.15, "stone": 0.1, "brick": 4, "lime": 0.1, "glass": 0.2, "iron": 0.1},
+   "carry": ["foot", "pack", "cart", "barge", "boat"],
+   "piece": 1,
+   "power": 1500,
+   "share": {"enclosed": 0.1, "split": 0.4, "order": 0.3, "rich": 0.2, "war": 0.02},
+   "sacred": {"much": 0.02, "high": 0.8, "water": 0, "dead": "none"},
+   "habits": {"green": 0.3, "closed": 0.4, "yard": 0, "straight": 0.1, "hedge": 0, "curl": 0.8, "open": 0.2}
+  }
+ },
+ "round": 2,
  "look": {
   "stuff": {
    "fired": {"kind": 4, "refl": [0.46, 0.2, 0.11], "rough": 0.55, "spot": 0.25, "f0": 0.045},
@@ -122,6 +195,5 @@
    "light": {"sun": [-150, 6], "K": 5000, "bright": 2, "haze": 0.3, "cloud": 0.35, "stars": 3000},
    "views": {"far": {"eye": [0, 0, 2.2], "look": [0.6, 30, 9], "fov": 60, "develop": {"zone": 0}}}
   }
- },
- "round": 2
+ }
 }

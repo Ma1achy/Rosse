@@ -1,7 +1,81 @@
 {
  "v": 1,
  "id": "shade",
+ "name": "Shade",
+ "base": "villages that live in the warm shadows",
  "seed": 6,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "invented",
+ "broken": "No known gas glows this evenly and mildly round a black hole for long enough to make land. Granted that, the shade is only one or two degrees warmer than the open, and the whole life here stands on those degrees lying across freezing.",
+ "world": {
+  "name": "Rimesun",
+  "from": "studio-worlds",
+  "g": 0.91,
+  "T": 3,
+  "air": "0.9 bar, nitrogen and oxygen, light wind",
+  "light": "no sun: pearl grey light and mild warmth from the whole sky, and one black disc 30 degrees wide that gives cold",
+  "needs": "A stony moor under white frost with dark rock blades up to ten metres high, no rivers and no rain, days of 40 hours, the black disc never climbing above 35 degrees, and behind each upright thing a dark thawed patch that wheels round as the disc crosses."
+ },
+ "tale": {
+  "idea": "The whole sky warms them except one black disc, which draws heat out of whatever it can see. Warmth here is a shadow. They live behind tall screens, and to be kind is to stand between somebody and the sun.",
+  "body": "Tall and flat, 1.9 metres high and wide in the shoulder, thin from front to back. Seen edge on there is little to them. They turn their backs to the disc without thinking, all together.",
+  "senses": "Skin. They feel the disc through a wall as a cold thumb, and can point to it asleep. Eyes matter less, since light comes evenly from everywhere and nothing has a bright side.",
+  "needs": "Roots, flax and small sheep, all from thawed ground. There is no rain. Water is frost, which melts when the shadow comes round over it, so every garden is watered by being moved into.",
+  "fears": "Black noon, when the disc is highest and the shade behind a screen shrinks from sixteen metres to ten. Everyone stands rather close. The other fear is a tear in the cloth above a cradle.",
+  "beauty": "A deep shadow with a soft edge. Portraits are of backs. The word for handsome means broad, and a certain wide aunt is still spoken of, behind whom eleven people once ate lunch.",
+  "together": "Some sixty people sleep behind one great screen. At black sunrise, black noon and evening all take up their beds and shift round after the shade, in the same order, with the soup going last.",
+  "quarrel": "The two are sent out on the frost, where each may step out of the other's shade or stay in it. The village watches from the warm. They have to come back in single file.",
+  "memory": "Stitched on the inner face of the screen, low down, where one sees it from bed. The outer face is left plain, as the disc is believed to be interested in nothing.",
+  "dead": "Set in the ground at the foot of one upright slab, which gives them a small shadow of their own. It thaws, and flowers come there. Mourners step round it and never through.",
+  "streets": "White moor with screens standing about it, twelve metres high and twenty long, padded flax hung between rock blades. Behind each lies one dark garden with low beds and tents in it. A day turns them all like clock hands.",
+  "fields": "Ninety lower screens stand out on the moor for the crops, each with a crescent dug round it like a fan. A strip thaws for some hours, then freezes again. Turnips stand it. Beans are carried along in boxes with the furniture.",
+  "boats": "None. Sledges, with a tall cloth board on the disc side and walkers strung out behind it. A sledge going the wrong way about has been met with, and the driver was new.",
+  "sky": "Bright pearl from edge to edge, with a hole in it as wide as three fists. They do not worship it or curse it. They say it is somebody who was never stood in front of.",
+  "leaves": "Poles and dark crescents in the frost. With the cloth gone the ground would freeze over in a day and thaw behind each bare pole, in one thin line, going round.",
+  "orbit": "A white moor with dark commas on it, in flocks of ninety with one larger, sixteen metres long, all pointing the same way. Look again some hours later and every one has turned.",
+  "door": "There is no wall on the warm side, so walk round. Someone will get up and stand on your cold side while you talk. You should offer to change places after a while."
+ },
+ "tongue": {
+  "round": 0.2,
+  "rise": 0.6,
+  "taper": 0.05,
+  "lean": 2,
+  "closed": 0.5,
+  "heavy": 0.1,
+  "even": 0.65,
+  "beat": 6,
+  "nest": 1,
+  "rough": 0.5,
+  "accent": 0.1,
+  "colours": [
+   {"name": "frost", "refl": [0.8, 0.83, 0.87], "why": "all ground that the disc can see"},
+   {"name": "thawed earth", "refl": [0.055, 0.05, 0.03], "why": "the garden in the shade"},
+   {"name": "flax cloth", "refl": [0.45, 0.4, 0.29], "why": "screens, double, with straw between"},
+   {"name": "rock blade", "refl": [0.12, 0.1, 0.09], "why": "natural stones that the screens hang from"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "The sky never goes dark. When the disc has set, it is merely warmer, and they take a walk"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.9, "mass": 66, "door": [0.9, 2], "reach": 2.4, "step": 0.2, "room": 4},
+   "senses": {"sight": 0.35, "smell": 0.03, "sound": 0.12, "touch": 0.5},
+   "stands": {"T": [-6, 14], "plough": 0.1},
+   "time": {"now": 1300, "came": -2000, "age": 29, "here": true},
+   "number": {"dense": 3, "house": 5, "town": 0},
+   "food": {"grain": 0.1, "paddy": 0, "herd": 0.3, "garden": 0.6, "orchard": 0, "fish": 0, "brought": 0, "land": 0.3, "water": 0},
+   "craft": {"earth": 0.1, "wood": 0.2, "stone": 0.15, "brick": 0, "lime": 0, "glass": 0, "iron": 0.05},
+   "carry": ["foot", "pack", "cart"],
+   "piece": 0.6,
+   "power": 160,
+   "share": {"enclosed": 0, "split": 0.1, "order": 0.6, "rich": 0.05, "war": 0},
+   "sacred": {"much": 0.01, "high": 0, "water": 0, "dead": "beside"},
+   "habits": {"green": 0.7, "closed": 0, "yard": 0, "straight": 0, "hedge": 0, "curl": 0.3, "avenue": 0, "open": 0.9}
+  }
+ },
+ "round": 2,
  "look": {
   "stuff": {
    "wall": {"kind": 2, "refl": [0.34, 0.2, 0.13], "bump": 0.012},
@@ -237,6 +311,5 @@
    "light": {"sun": [-62, 20], "K": 6000, "haze": 0.05, "cloud": 0.05},
    "views": {"far": {"eye": [-34, 50, 24], "look": [8, 34, 2], "fov": 54, "develop": {"zone": 0.9}}}
   }
- },
- "round": 2
+ }
 }

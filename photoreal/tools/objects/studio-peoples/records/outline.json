@@ -1,7 +1,81 @@
 {
  "v": 1,
  "id": "outline",
+ "name": "Outline",
+ "base": "a town drawn in white cord on ground nobody can see",
  "seed": 6,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "The air has no oxygen. The moss is assumed to hold some of what it makes among its hairs, a hand deep, and the people to take it in through their feet. A living surface this black is not known at such size.",
+ "world": {
+  "name": "Nilmoor",
+  "from": "studio-worlds",
+  "g": 0.71,
+  "T": -3,
+  "air": "0.4 bar, carbon dioxide with a tenth nitrogen, cold and thin",
+  "light": "white star, 6000 K, pale sky with mist in the hollows",
+  "needs": "Rolling hills wholly covered in a warm black moss that gives back about a thousandth of the light, so that no slope can be seen, one bright stream, frost on edges, mist between the hills, and blind white silk-spinning mites living in the moss."
+ },
+ "tale": {
+  "idea": "The moss on their hills is so black that no eye can see the ground. A thing exists once somebody has drawn round it in white cord. Whoever is lost stands still and waits to be drawn.",
+  "body": "Slight and pale, 1.5 metres, with broad spread feet that breathe. The moss keeps its oxygen down among the hairs, so they stand ankle deep in it to rest and grow faint on a table.",
+  "senses": "Feet first, then eyes. Their eyes are good for lines and sky, and for nothing between. A child learns to feel the way down a slope before learning to talk about it.",
+  "needs": "Mites, which are eaten raw, and moss tips, and the stream. The moss drinks all the light it gets and is as warm as a bath by afternoon. Beds are laid straight on it.",
+  "fears": "A cut cord. An open outline lets a thing leak out, they say, and in practice somebody walks into the well. Frost is feared too, because it draws lines that nobody ordered.",
+  "beauty": "A single line that closes exactly where it began. The most admired object in town is a circle round nothing, two metres wide, made by a woman of ninety without lifting her hand.",
+  "together": "Eleven hundred people. Couples marry by being drawn round once, together, and quarrel afterwards about who has let it out at the sides. New houses are agreed in cord and slept in for a month before any stone comes.",
+  "quarrel": "Stealing is done by moving a line, so the drawers bring the old cord-book and lay the first line again. The thief then has to stand outside all outlines until evening, where people politely fail to notice them.",
+  "memory": "Cord wound on reels, one for each thing there has ever been, with the length written on the end. A demolished house is a reel on a shelf. Now and then one is paid out again for a look.",
+  "dead": "Laid on the hill in a white outline of their own shape. The family takes in a hand's length every year, so the figure gets smaller, and in about forty years it is closed.",
+  "streets": "White lines hang in a flat black country: door frames, stair edges, wells, tables, a hat. The houses are low stream-stone boxes, grown over by moss within a season, and only their corners show.",
+  "fields": "Mite pens, forty metres square, each a white square on black. The mites are blind and stay where it is warm. Their silk is drawn off by hand, two kilometres from one good pen in a month.",
+  "boats": "Narrow troughs on the stream, edged in cord on both sides. The stream is the only thing in the country which nobody had to draw, and it is trusted accordingly.",
+  "sky": "It is bright and has nothing in it, and they find it unfinished. In mist the hills part into flat sheets, and people sit on their steps to see how many there are today.",
+  "leaves": "Forty kilometres of cord, going grey. Mites would spin over it for a few years, wrongly. After that the moss has the houses, and only a foot could find them.",
+  "orbit": "A country 300 kilometres wide as black as a hole, with one bright thread of stream. Beside the thread is a white diagram, 900 metres across, like the plan of a town that was never built.",
+  "door": "A white upright rectangle standing in the dark. Walk through the middle. If you arrive with no line of your own, somebody will tie a cord round your wrist first, so that you can be said to have come."
+ },
+ "tongue": {
+  "round": 0.15,
+  "rise": 0.6,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.7,
+  "heavy": 0.6,
+  "even": 0.5,
+  "beat": 2.2,
+  "nest": 3,
+  "rough": 0.15,
+  "accent": 0.04,
+  "colours": [
+   {"name": "velvet moss", "refl": [0.0012, 0.0012, 0.0013], "why": "upright hairs that let light in and keep it"},
+   {"name": "fresh silk", "refl": [0.78, 0.77, 0.73], "why": "mite cord, renewed before it greys"},
+   {"name": "old cord", "refl": [0.35, 0.34, 0.31], "why": "lines that nobody has seen to"},
+   {"name": "stream stone", "refl": [0.22, 0.22, 0.23], "why": "inside walls, where moss gets no light"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "No fire burns in this air and moss would drink the light. At night they stay inside their lines and feel for the cord"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 38, "door": [0.8, 1.7], "reach": 1.9, "step": 0.18, "room": 5},
+   "senses": {"sight": 0.4, "smell": 0.02, "sound": 0.08, "touch": 0.5},
+   "stands": {"T": [-14, 12], "plough": 0},
+   "time": {"now": 1300, "came": -1500, "age": 32, "here": true},
+   "number": {"dense": 12, "house": 5, "town": 0.3},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.6, "garden": 0.4, "orchard": 0, "fish": 0, "brought": 0, "land": 1.5, "water": 0},
+   "craft": {"brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0, "earth": 0.1, "wood": 0, "stone": 0.6},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 0.4,
+   "power": 90,
+   "share": {"enclosed": 0.9, "split": 0.3, "order": 0.7, "rich": 0.15, "war": 0},
+   "sacred": {"much": 0.03, "high": 0.1, "water": 0.6, "dead": "apart"},
+   "habits": {"green": 0.2, "closed": 0.2, "yard": 0.4, "straight": 0.7, "hedge": 0, "curl": 0.1, "open": 0.5}
+  }
+ },
+ "round": 2,
  "look": {
   "stuff": {
    "void": {"kind": 4, "refl": [0.0022, 0.0022, 0.0024], "rough": 1, "f0": 0},
@@ -127,6 +201,5 @@
    "light": {"sun": [-140, 24], "K": 7000, "thick": 0.45, "haze": 0.1, "cloud": 0.12},
    "views": {"far": {"eye": [0, 0, 2.5], "look": [0.4, 18, 1.9], "fov": 60, "develop": {"zone": -0.2}}}
   }
- },
- "round": 2
+ }
 }

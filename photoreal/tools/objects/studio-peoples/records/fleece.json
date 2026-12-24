@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "fleece",
+ "name": "Fleece",
+ "base": "a dry town where a handshake can kill",
+ "seed": 300,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Real fur leaks charge from its tips. Here the air is assumed dry and thick enough that a body can hold 300,000 volts and some ten joules, which can stop a heart. How the lawn lives without rain is left to the life web.",
+ "world": {
+  "name": "Parch",
+  "from": "studio-life",
+  "g": 0.8,
+  "T": 18,
+  "air": "2 bar, nitrogen and oxygen, almost no water in it",
+  "light": "orange dwarf, 4900 K, hard blue sky, never a cloud",
+  "needs": "A wide level plain where no rain has fallen for a million years, with a lawn whose blades stand on end, round white floaters hanging above it, a dry wind carrying fine dust, and one deep crack in the rock with water at the bottom."
+ },
+ "tale": {
+  "idea": "No rain has fallen for a million years, and the dry wind rubs a charge into their fur until a touch could kill. Everyone touches the iron rod in the square, which runs down to wet rock, before saying good morning.",
+  "body": "Round and long-haired, 1.6 metres, twice that on a windy day, when every hair stands straight out. A bare pink nose and bare palms, which are kept in the armpits when in company.",
+  "senses": "They feel charge as a crawling on the cheeks, and can tell with eyes shut whether a neighbour has been out. Sight comes second, since on bad days the hair is in the way.",
+  "needs": "Water from the crack, ninety metres down, and seed from the lawn. Combs are of iron and always used on a chain. Wool socks are sold only with a signature.",
+  "fears": "Surprise. Nobody taps a shoulder, plays catch or hides behind a door. The worst accidents are glad ones, and the plaque by the rod lists eleven names under the word welcome.",
+  "beauty": "Hair lying down. A smooth, flat, slightly damp person is thought almost indecently lovely. In paintings the hair is always drooping, and there is usually a bucket.",
+  "together": "Families go out together and come home together, because those who share one field take the same charge and can touch without a spark. A husband who stayed in must not hug a wife who went to the well.",
+  "quarrel": "Each party holds one end of a dry wool cloth eight metres long and speaks. They may not come nearer until both have been to the rod, and the walk there and back does most of it.",
+  "memory": "Knots in long hair, cut and hung in the cellar where they stay limp. The great storms are remembered by who was where, and which couples were found standing a metre apart until morning.",
+  "dead": "Left on a stone on the lawn with a chain to the rod. A thread is tied to one finger. When it hangs straight down, on the ninth day or so, the family comes and holds hands with them.",
+  "streets": "Lanes six metres wide so that two can pass. Low round houses of clay with roofs of long hair. By the roofs you read the hour: flat is safe, bristling is careful, and a violet glow at the tips is stay in.",
+  "fields": "The lawn is cut with stone sickles on long handles. Seed jumps to the sleeve by itself, so harvest is a matter of walking about and then being brushed over a sheet.",
+  "boats": "None, as there is no water to float one. Loads go on carts hung with bells, so that nobody is met by surprise, and a long jingling line of them is the sound of market day.",
+  "sky": "Always blue. The round white floaters drift over at noon and lean away from people, being charged the same way. A child who can make one come down has plainly been indoors all day.",
+  "leaves": "The rod, worn thin at hand height, and a cellar with a very smooth floor. The hair roofs would blow off in ten years and drift about the plain, standing up.",
+  "orbit": "A pale plain with one dark crack in it, two kilometres long. Beside it a patch of tufts 500 metres across, which on some nights has a faint violet edge.",
+  "door": "A chain hangs beside it, joined to the rod. Hold it, count to three, then speak. The town has one damp cellar, thirty steps down, where nothing sparks. Couples book it by the hour and come out with flat hair."
+ },
+ "tongue": {
+  "round": 0.85,
+  "rise": 0.7,
+  "taper": 0.6,
+  "lean": 0,
+  "closed": 0.7,
+  "heavy": 0.5,
+  "even": 0.6,
+  "beat": 1.8,
+  "nest": 1,
+  "rough": 0.8,
+  "accent": 0.3,
+  "colours": [
+   {"name": "roof hair", "refl": [0.5, 0.42, 0.3], "why": "combings of the household, laid like thatch"},
+   {"name": "clay", "refl": [0.38, 0.25, 0.15], "why": "dug from the crack while damp"},
+   {"name": "floater white", "refl": [0.72, 0.72, 0.7], "why": "what drifts over the lawn"},
+   {"name": "rod iron", "refl": [0.14, 0.12, 0.11], "why": "handled every day, so never rusty"}
+  ],
+  "lamp": {"K": 12000, "high": 1.3, "each": 30, "why": "Glow at the tips of the roof hair when the charge is high. People use it to get home and wish it were darker"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.6, "mass": 62, "door": [1.3, 1.8], "reach": 2, "step": 0.17, "room": 6},
+   "senses": {"sight": 0.45, "smell": 0.05, "sound": 0.15, "touch": 0.35},
+   "stands": {"T": [2, 34], "plough": 0},
+   "time": {"now": 1300, "came": -900, "age": 28, "here": true},
+   "number": {"dense": 8, "house": 6, "town": 0.4},
+   "food": {"grain": 0.8, "paddy": 0, "herd": 0.1, "garden": 0.1, "orchard": 0, "fish": 0, "brought": 0, "land": 3, "water": 0},
+   "craft": {"earth": 1.4, "wood": 0.05, "stone": 0.2, "brick": 0.1, "lime": 0.05, "glass": 0.02, "iron": 0.3},
+   "carry": ["foot", "pack", "cart"],
+   "piece": 1,
+   "power": 200,
+   "share": {"enclosed": 0.1, "split": 0.2, "order": 0.4, "rich": 0.3, "war": 0},
+   "sacred": {"much": 0.02, "high": 0.3, "water": 1, "dead": "apart"},
+   "habits": {"green": 0.9, "closed": 0, "yard": 0.2, "straight": 0.2, "hedge": 0, "curl": 0.2, "open": 0.9}
+  }
+ },
+ "round": 1
+}

@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "caulk",
+ "name": "Caulk",
+ "base": "a town that mends its river with its furniture",
+ "seed": 31,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "broken": "The air holds no oxygen. The reeds are assumed to store nitre in their roots, and everything that eats them burns its food with that. The beasts that grow in moulds are taken from the life web as given.",
+ "world": {
+  "name": "Launder",
+  "from": "studio-worlds",
+  "g": 0.86,
+  "T": 19,
+  "air": "1.6 bar, seven tenths nitrogen and three tenths carbon dioxide, no oxygen",
+  "light": "sun-like star, 5770 K, soft and damp, warm at evening",
+  "needs": "A flat green meadow crossed by a pale lime wall 24 metres high with a river 13 metres wide brimming along its top, reeds on the rim, grazers below, old cones of stone where it once broke out, and hollows in the lime where new beasts grow."
+ },
+ "tale": {
+  "idea": "The river runs along the top of a lime wall that it built itself. When it leaks, the town stops the hole with whatever is nearest, and lime sets over it at three millimetres a day. The wall is now a cast of everybody's belongings.",
+  "body": "Stocky, 1.5 metres, with wide wet-proof feet and forearms made for shoving. Their skin is chalky from the spray. They run with one shoulder forward, even when there is nothing to carry.",
+  "senses": "Hearing leads. Drips go on along the whole wall all day, and a new one is noticed by the third drop. People stop in mid-sentence, listen, and pick up a chair.",
+  "needs": "Reed root, grazer meat, and river water left to stand until its lime has settled. The air will not hold a flame, so nothing is cooked. Meat is sliced thin and pickled in mint.",
+  "fears": "The river falling out. It has done so nine times, and each time the water left a cone of stone in the meadow with a street inside it. Guests with no luggage are watched.",
+  "beauty": "Things that fill a hole exactly. A stool that stopped the leak of a wet spring at one push has a fence round it. Loose, delicate ornaments are thought rather selfish.",
+  "together": "Twenty-four hundred people, five to a house. Each household answers for the six metres of wall behind it, and must own at least one large object that it would not much miss.",
+  "quarrel": "Mostly about whose table it was. The wall warden lends both sides a table and has them carry it up the stair to the rim together. It has 130 steps. Few reach the top still arguing.",
+  "memory": "The wall is read like a diary, bottom to top, chairs getting taller through the centuries. An uncle's water organ went in during the great leak, and still sounds one low note when the river is high.",
+  "dead": "Buried far out in the meadow, dry, under turf. Nobody is ever put in the wall. Beasts grow in its hollows, and one that came from a hollow uncle would sooner or later be met at market.",
+  "streets": "One long street at the foot of the wall, with houses leaning against it, cut from fallen lime. Over the roofs bulge table legs, boots, a bath and half a boat, all gone the same cream colour.",
+  "fields": "Hay and mint in the meadow, reeds along the rim. When a chair rots out of its lime the hollow is left open. Now and then a mild grazing beast climbs from it, with four legs and a seat.",
+  "boats": "Flat reed punts on the river, 24 metres above the cabbages. A punt is moored at each stair and may be sunk against the bank without asking. Its owner is given another, and a cheese.",
+  "sky": "They see it twice, once above and once from the rim in the water. The small moon is called the plug, and people like to see it in place.",
+  "leaves": "The wall, until the first leak that nobody hears. After that a new cone of stone, a dry channel on a ridge, and three kilometres of chairs in good limestone.",
+  "orbit": "A thin bright river winding across green country with its shadow lying beside it. For three kilometres the pale edge is lumpy, and roofs sit in the shadow.",
+  "door": "Light, and hung on pegs, so that it lifts off in one movement and can be run up the stair. About half the houses are waiting for a new one, and have a curtain."
+ },
+ "tongue": {
+  "round": 0.6,
+  "rise": 1.1,
+  "taper": 0.2,
+  "lean": 3,
+  "closed": 0.6,
+  "heavy": 0.85,
+  "even": 0.25,
+  "beat": 0.3,
+  "nest": 2,
+  "rough": 0.85,
+  "accent": 0.1,
+  "colours": [
+   {"name": "fresh lime", "refl": [0.66, 0.62, 0.53], "why": "stone set by splash, still wet and clean"},
+   {"name": "old lime", "refl": [0.5, 0.45, 0.37], "why": "weathered and stained by reed water"},
+   {"name": "meadow", "refl": [0.12, 0.17, 0.045], "why": "grass and mint along the foot"},
+   {"name": "door blue", "refl": [0.09, 0.17, 0.3], "why": "berry wash, kept bright so that a door can be found in a hurry"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "No flame burns in this air. Pale walls and one moon do; at new moon people keep a hand on the wall"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 58, "door": [0.8, 1.6], "reach": 1.9, "step": 0.18, "room": 4},
+   "senses": {"sight": 0.4, "smell": 0.05, "sound": 0.4, "touch": 0.15},
+   "stands": {"T": [2, 34]},
+   "time": {"now": 1300, "came": 100, "age": 30, "here": true},
+   "number": {"dense": 45, "house": 5, "town": 0.12},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.35, "garden": 0.55, "orchard": 0, "fish": 0.1, "brought": 0, "land": 0.9, "water": 0.05},
+   "craft": {"brick": 0, "lime": 3, "glass": 0, "iron": 0, "steel": 0, "earth": 0.2, "wood": 0.7, "stone": 0.5},
+   "carry": ["foot", "pack", "cart", "boat"],
+   "piece": 1.5,
+   "power": 150,
+   "share": {"enclosed": 0.2, "split": 0.2, "order": 0.4, "rich": 0.25, "war": 0.05},
+   "sacred": {"much": 0.05, "high": 0.4, "water": 0.8, "dead": "apart"},
+   "habits": {"green": 0.2, "closed": 0.7, "straight": 0.2, "hedge": 0, "curl": 0.4, "open": 0.3}
+  }
+ },
+ "round": 1
+}
