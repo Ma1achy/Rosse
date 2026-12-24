@@ -1,0 +1,9 @@
+// Draws views: node run.ts OUT name[,name] [key=value ...]. The tracer and film of living-ground; airs.py must have written out/*.air first.
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { keepIn } from '../living-ground/store.ts';
+import { HERE, view } from './views.ts';
+import type { Opt } from './places.ts';
+const lg = HERE + '/../living-ground', out = process.argv[2]!, over = process.argv.slice(4).map(x => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)] as const; }); if (process.argv[1]?.endsWith('run.ts')) { mkdirSync(out, { recursive: true }); keepIn(HERE + '/out/grown'); }
+export const words = (v: Record<string, unknown>): string => Object.entries(v).map(([a, b]) => `${a} ${Array.isArray(b) ? b.join(' ') : String(b)}`).join('\n');
+if (process.argv[1]?.endsWith('run.ts')) for (const name of process.argv[3]!.split(',')) { const t0 = performance.now(), opt = Object.fromEntries(over) as Opt, r = view(name, opt), f = `${out}/${opt.as ?? name}`, k: Record<string, string> = Object.fromEntries(Object.entries(r.view).map(([a, b]) => [a, Array.isArray(b) ? b.join(' ') : String(b)])); for (const [a, b] of over) k[a] = b.replace(/[x,]/g, ' '); delete k.x; delete k.y; const t = r.scene.mesh.reduce((a, m) => a + m.nt, 0); r.scene.write(f + '.scene'); const t1 = performance.now(); writeFileSync(f + '.view', words(k)); const log = execFileSync(`${lg}/draw/target/release/living-draw`, [f + '.scene', f + '.view', f + '.raw']).toString().trim(); execFileSync('python3', [`${lg}/develop.py`, f + '.raw', f + '.png', k.stops ?? '0', k.adapt ?? '0', k.lift ?? '0.22', k.band ?? '0', k.auto ?? '0']); if (!opt.keep) { rmSync(f + '.scene'); rmSync(f + '.raw'); rmSync(f + '.view'); } console.log(`${name}: made in ${((t1 - t0) / 1000).toFixed(1)} s, ${r.scene.ni} things, ${(t / 1e6).toFixed(1)} M shapes; ${log}; ${r.scene.lamps.length} lamps`); }

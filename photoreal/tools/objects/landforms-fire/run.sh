@@ -1,0 +1,3 @@
+#!/bin/sh
+# Several pages at once, one process each: [T=threads] run.sh outdir scale ss name[,name] ...
+o=$1; s=$2; a=$3; shift 3; for n in "$@"; do THREADS=${T:-1} node draw.ts "$n" --scale "$s" --ss "$a" --out "$o" 2>&1 | grep --line-buffered 'light\|Error:\|page\|mid\|slide' & done; wait

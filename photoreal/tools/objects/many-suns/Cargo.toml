@@ -1,0 +1,12 @@
+[package]
+name = "many-suns"
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+[profile.test]
+opt-level = 3
+[features]
+count = []
