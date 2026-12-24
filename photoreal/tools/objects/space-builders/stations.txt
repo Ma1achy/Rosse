@@ -1,0 +1,28 @@
+# name | scene | render keys | develop keys : six places of four views, then the making and the leaving
+wheel-1-whole|wheel|ex=1500 ey=1050 ez=-1500 wx=-.6 wz=.3 ly=90 turn=1.9|ev=1.3
+wheel-2-dock|wheel|ex=190 ey=-390 ez=-150 ly=-265 lx=0 lz=0 wx=-.5 wy=-.25 wz=.8|ev=1.2
+wheel-3-day|valley|ev=12 eh=9 dv=-.02 share=.8 lean=.5 dh=.16|ev=2.6
+wheel-4-night|valley|ev=33 eu=47 eh=5.2 dv=-.55 dh=.03 night=1 haze=.5|ev=11.6
+pair-1-whole|pair|ex=-7500 ey=9800 ez=5200 lx=2200 ly=700 wx=1 wy=-1.1 wz=-.7 t=.9 turn=2.2|ev=1.6
+pair-2-dock|pair|ex=-190 ey=6330 ez=250 lx=30 ly=6030 lz=0 wx=.9 wy=-.9 wz=-.6 t=.9|ev=1.2
+pair-3-day|drumland|eh=8 much=.12 eu=-1500 ev=-300 open=30 haze=.8 dh=.22|ev=2.5
+pair-4-night|drumland|night=1 eh=16 eu=-1500 ev=-300 dh=.25 tu=-1150 tv=-260|ev=11.8
+bag-1-whole|bag|ex=2300 ey=700 ez=2700 ly=250 wx=-.6 wy=-.35 wz=-1 far=9e6|ev=2.1
+bag-2-dock|bag|ex=250 ey=-1560 ez=290 lx=70 ly=-1385 lz=60 wx=-.8 wy=.2 wz=-.9 far=8e6|ev=1.7
+bag-3-day|bagland|sill=0 eh=44 dh=.05 lean=.9 haze=3|ev=3.6
+bag-4-night|bagland|night=1 eh=40 dh=.0 su=-3|ev=11.5
+raft-1-whole|raft|er=1250 ez=40 ea=235 lz=-170 sunaz=-20 sunup=12|ev=.9
+raft-2-dock|raft|er=275 ez=-446 ea=196 lx=-120 ly=-60 lz=-440 sunaz=110 sunup=9|ev=1.3
+raft-3-day|raft|er=300 ez=-196 ea=150 sunaz=60 sunup=20 lz=-225|ev=1.7
+raft-4-night|raft|er=322 ez=-204.4 ea=199 night=1 lz=-228|ev=11.8
+vault-1-whole|vault|sunup=17 sunaz=215 eh=75 ey=-190 ex=-190|ev=2
+vault-2-dock|vault|ex=-338 ey=58 eh=2.2 lx=-299 ly=95 lz=7 sunaz=195 sunup=17 wx=.72 wy=.72 wz=.2|ev=2
+vault-3-day|cave|eu=330 ev=70 eh=26 dv=-.18 dh=.05|ev=4.6
+vault-4-night|cave|night=1 eu=430 ev=106 eh=12 dv=-.5 dh=.05|ev=12.4
+cycler-1-whole|cycler|wx=-.5 wy=-.5 wz=-1 far=1.1e7 ex=105 ey=110 ez=170|ev=1.4
+cycler-2-dock|cycler|ex=34 ey=58 ez=32 lx=2 ly=27 lz=0 wx=-.8 wy=-.6 wz=-.8 far=9e6|ev=1.3
+cycler-3-day|longhall|eu=0 sy=-.55|ev=3.8
+cycler-4-night|longhall|night=1 sun=0 eu=2 eh=1.3|ev=11.4
+yard|yard2|wx=-.1 wy=-.9 wz=-.6 far=8.5e6 turn=1.9|ev=1.3
+left-1-whole|cycler|left=300 wx=-.4 wy=-.4 wz=-1 far=8e6 sx=.4 sz=1 ex=90 ey=80 ez=150|ev=1.4
+left-2-hall|longhall|left=300 eu=0 sy=-.55|ev=3.0

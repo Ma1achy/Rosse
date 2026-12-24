@@ -70,10 +70,11 @@ mats! {
     PAVE = m("paving", [0.20, 0.31, 0.36, 0.41, 0.45, 0.45, 0.4, 0.06], 0.03, false, 0.8, Pat::Roof, 0.5);
     PANE = m("milk glass", [0.10, 0.86, 0.90, 0.90, 0.88, 0.7, 0.4, 0.08], 0.04, false, 0.35, Pat::Veil, 4.0);
     SKIN = m("envelope of clear film and fibre", [0.10, 0.70, 0.82, 0.84, 0.84, 0.7, 0.5, 0.1], 0.04, false, 0.25, Pat::Veil, 12.0);
-    SLAG = m("slag brick", [0.05, 0.085, 0.105, 0.125, 0.16, 0.2, 0.2, 0.07], 0.04, false, 0.7, Pat::Panel, 9.0);
+    SLAG = m("slag brick", [0.09, 0.16, 0.195, 0.225, 0.26, 0.3, 0.28, 0.07], 0.04, false, 0.7, Pat::Panel, 9.0);
     COPPER = m("orange film", [0.04, 0.09, 0.30, 0.66, 0.85, 0.9, 0.9, 0.3], 0.5, true, 0.28, Pat::Foil, 1.2);
     REDROCK = m("iron-bearing rubble", [0.05, 0.075, 0.11, 0.175, 0.22, 0.28, 0.28, 0.08], 0.02, false, 0.95, Pat::Rock, 9.0);
     NIGHTL = Mat { glow: 26.0, kelvin: 2500.0, temp: 320.0, listed: true, ..m("house lamp", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
+    NIGHTWALL = Mat { glow: 0.55, kelvin: 2700.0, temp: 291.0, ..m("wall of rooms by lamplight", [0.2, 0.32, 0.36, 0.40, 0.42, 0.4, 0.4, 0.12], 0.04, false, 0.5, Pat::Windows, 2.9) };
     HEARTH = Mat { glow: 0.9, kelvin: 2650.0, temp: 294.0, ..m("room by lamplight", [0.3, 0.45, 0.5, 0.55, 0.6, 0.6, 0.5, 0.1], 0.04, false, 0.7, Pat::Plain, 1.0) };
     LAMPPIPE = Mat { glow: 1500.0, kelvin: 5600.0, temp: 340.0, listed: true, ..m("sun pipe", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
     PIPEOFF = m("sun pipe, shut", [0.5, 0.6, 0.62, 0.62, 0.62, 0.6, 0.5, 0.1], 0.06, false, 0.2, Pat::Panel, 20.0);

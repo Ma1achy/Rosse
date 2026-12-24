@@ -8,6 +8,7 @@ pub struct Blas { pub t: Vec<Tri>, pub tree: Tree, pub lo: V, pub hi: V }
 fn f(p: V) -> [f32; 3] { [p.0 as f32, p.1 as f32, p.2 as f32] }
 impl Mesh {
     pub fn new() -> Mesh { Mesh::default() }
+    pub fn take(&mut self) -> Mesh { std::mem::take(self) }
     pub fn face(&mut self, p: [V; 3], n: Option<[V; 3]>, uv: [(f64, f64); 3], k: K) { let g = (p[1] - p[0]).cross(p[2] - p[0]); if g.len() < 1e-14 { return } let g = g.norm(); let n = n.unwrap_or([g; 3]); self.t.push(Tri { p: p.map(f), n: n.map(f), uv: uv.map(|q| [q.0 as f32, q.1 as f32]), mat: k as u16 }) }
     pub fn tri(&mut self, a: V, b: V, c: V, n: Option<[V; 3]>, k: K) { let g = (b - a).cross(c - a).norm(); let (x, y) = frame(g); self.face([a, b, c], n, [a, b, c].map(|p| (p.dot(x), p.dot(y))), k) }
     pub fn quad(&mut self, a: V, b: V, c: V, d: V, k: K) { let x = (b - a).norm(); let g = x.cross(d - a).norm(); let y = g.cross(x); let q = [a, b, c, d].map(|p| ((p - a).dot(x), (p - a).dot(y))); self.face([a, b, c], None, [q[0], q[1], q[2]], k); self.face([a, c, d], None, [q[0], q[2], q[3]], k) }

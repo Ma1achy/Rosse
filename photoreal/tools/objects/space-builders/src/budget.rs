@@ -33,6 +33,6 @@ impl Span {
 pub fn swarm(lum: f64, tstar: f64, f: f64, d: f64) -> impl Fn(f64) -> f64 { let t = plate(lum, d, 2.0, 0.0); let area = f * lum / (SIGMA * t.powi(4)); let rs2 = lum / (4.0 * PI * SIGMA * tstar.powi(4)); move |um: f64| { let b = crate::mats::planck; 4.0 * PI * PI * rs2 * b(um, tstar) * (1.0 - f) + PI * area * b(um, t) } }
 pub fn table() -> String {
     let mut o = String::from("| Record | Power, W (K) | Collector, m2 | Radiator, m2 at K | Spin | Stress, MPa | Margin | Mass, t | Brought a year, t |\n|---|---|---|---|---|---|---|---|---|\n");
-    let mut ids: Vec<String> = std::fs::read_dir(Rec::dir()).unwrap().filter_map(|e| e.unwrap().file_name().into_string().ok()).filter(|f| f.ends_with(".json") && f != "index.json").map(|f| f[..f.len() - 5].to_string()).collect(); ids.sort();
+    let mut ids: Vec<String> = std::fs::read_dir(Rec::dir()).unwrap().filter_map(|e| e.unwrap().file_name().into_string().ok()).filter(|f| f.ends_with(".json") && f != "index.json" && f != "kinds.json").map(|f| f[..f.len() - 5].to_string()).collect(); ids.sort();
     for id in ids { let r = Rec::load(&id); let b = budget(&r); let turn = if b.spin > 0.0 { format!("{:.1} s", TAU / b.spin) } else { "none".into() }; o += &format!("| {} | {:.3e} ({:.2}) | {:.3e} | {:.3e} at {:.0} | {} | {:.1} | {:.2} | {:.3e} | {:.3e} |\n", id, b.power, kardashev(b.power), b.collect, b.radiate, r.trad, turn, b.stress / 1e6, b.margin, b.mass / 1e3, b.supply / 1e3) } o
 }
