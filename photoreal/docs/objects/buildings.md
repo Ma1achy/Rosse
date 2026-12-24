@@ -197,6 +197,7 @@ No photographs could be opened from here, so nothing was laid beside a real one,
 - *Freighter and ferry*: clean, simple masses; no plates' seams seen, few fittings, no crew. They read as models at a second look.
 - *Wreck*: planks end square and thin; real ones split and curl.
 - *Pyramid*: blocks too even in tone, no slope of rubble at the foot.
+- *Paint and planks at arm's length*: the finest noise shows square grain, seen on the door at the end of the clip.
 - *Mud and lime coats*: soft clouds of tone; no cracks, no flakes with an edge, no drips from the poles.
 - *Lighthouse shelf*: the seaward edge is still a height map and smears; it needs rock with sides from `cloud/rock-look`.
 - *Lane*: one far cell of bushes hangs like green mist before the church.
@@ -207,4 +208,4 @@ No photographs could be opened from here, so nothing was laid beside a real one,
 - *Physics*: hand formulas without earthquakes, snow drifts or settling ground; ruin rates are ours.
 - *Wavelengths*: walls and hulls keep three colour numbers, not spectra. In the near infrared they are guessed from brightness and the sky is left in colour; the thermal sheet uses one warming figure for every built stuff.
 
-**Clips**: `boats-in-a-breeze.mp4`, 120 frames, each from its time alone. `kilometre-to-latch.mp4`, 216 frames, five levels of the house blended by size on screen; land and trees keep one level throughout, so it proves the house, not the forest.
+**Clips**: `boats-in-a-breeze.mp4`, 120 frames, each from its time alone. `kilometre-to-latch.mp4`, 216 frames, five levels of the house blended by size on screen; land and trees keep one level throughout, so it proves the house, not the forest. Mean brightness changes by .37 of 255 from frame to frame as a rule and by 3.5 at most, where a grass stem passes the lens at frame 160.
