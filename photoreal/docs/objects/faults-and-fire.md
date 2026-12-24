@@ -94,10 +94,10 @@ Judged by us only, against memory. Nobody outside has looked. Worst fault first 
 | `ridge-stand` a crack to stand beside | plates part at 5.5 km/Myr | lava top too even and grey, with little moss for so wet a place; column rows too straight |
 | `ridge-down` a crack looking down into | same | water a flat teal with no floor to be seen; near rim cut in saw teeth |
 | `columns` | the largest drop of that swarm | too many short rows of columns at one height; few fallen columns at the foot |
-| `scarp` fresh step across a plain | slip of the last 6000 years | the bank is one brown mass without layers of gravel; stones too much of one kind |
+| `scarp` fresh step across a plain | slip of the last 6000 years | the bank is one brown mass without layers of gravel; stones too much of one kind; a few thin slivers hang over the lip and some dashes float far off |
 | `rift-air` | 5 km/Myr of pull, 2 million years of slip | a long wall at one height along the main fault; ground soft and pale; no plants; furrows of one size |
-| `rift-fly` clip | same | as above |
-| `mud` | widest dried pond of the rift | ground between cracks a little smeared; no curled flakes |
+| `rift-fly` clip, 96 frames, 960 px wide | same | as above. Checked frame by frame: the change from one to the next stays even (mean 9.0 of 255, most 10.4) and brightness never jumps by over 0.8, so nothing pops. Narrower than the 1600 px asked of still pictures |
+| `mud` | widest dried pond of the rift | clods stand upright at some corners; crack edges have small teeth; no curled flakes |
 | `ridge-air` ridge above the sea | parting plates | flows are blurred patches from this height; ground lacks forms of 10 to 100 m |
 | `maar` | melt meeting wet ground on a crack | wall thin and even; no layers of ash |
 | `lake`, `skylight` | largest crack; young flow | crust is cells and not moving plates; ledges almost black; wall in the skylight smeared |
@@ -126,7 +126,7 @@ Judged by us only, against memory. Nobody outside has looked. Worst fault first 
 | 3 | pyramids for cones; columns in loose soil; brick neck; pale fog from the air | heaps added up instead of the higher one standing; loose ground and massive rock got their own faces |
 | 4 | loose scarp like television noise; neck sliced into plates | a pattern's scale changed from place to place; steps too long beside near-upright ground |
 | 5 | flakes hanging in cracks | layers thinner than the ray's stop distance passed for a touch |
-| 6 | slots pitch black; white continents and a square island from orbit | light rays too wide to enter a slot, now narrow; the whole globe had been given one place's climate; wide pixels stopped high above the sea |
+| 6 | slots pitch black; more flakes, from capped distances and from grain laid on empty air; white continents and a square island from orbit | light rays too wide to enter a slot, now narrow; the whole globe had been given one place's climate; wide pixels stopped high above the sea |
 
 Only the last rounds were kept as pictures (`rounds/` in the images branch); the earlier drafts were overwritten.
 
@@ -134,17 +134,36 @@ Only the last rounds were kept as pictures (`rounds/` in the images branch); the
 
 **No graphics card has run this.** Counts are from the reference tracer, for one eye ray at 1600 x 1000; a frame of 3024 x 1890 is 5.7 M pixels.
 
-PERPIX
+| Place | Steps, eye ray | steps to the sun | steps for sky light | walls asked | stones asked | s to make ahead | s to draw |
+|---|---|---|---|---|---|---|---|
+| `rift-air` | 178 | 79 | 84 | 7 | 4 | 23 | 231 |
+| `slip` | 79 | 56 | 77 | 0 | 14 | 32 | 192 |
+| `folds` | 81 | 40 | 63 | 17 | 3 | 2 | 227 |
+| `cone` | 95 | 55 | 36 | 0 | 6 | 13 | 54 |
+| `ridge-air` | 140 | 58 | 97 | 4 | 22 | 5 | 89 |
+| `ridge-stand` | 156 | 119 | 108 | 137 | 43 | 7 | 367 |
+| `ridge-down` | 81 | 164 | 161 | 319 | 41 | 7 | 690 |
+| `columns` | 138 | 85 | 105 | 137 | 38 | 6 | 306 |
+| `scarp` | 113 | 52 | 81 | 93 | 50 | 18 | 187 |
+| `mud` | 91 | 68 | 101 | 9 | 2 | 5 | 114 |
+| `rope` | 15 | 101 | 135 | 0 | 55 | 13 | 214 |
+| `lake` | 86 | 84 | 144 | 134 | 52 | 3 | 248 |
+| `neck` | 168 | 70 | 84 | 10 | 35 | 2 | 119 |
+| `ice` | 59 | 59 | 107 | 130 | 36 | 4 | 331 |
+| `io` | 114 | 50 | 54 | 1 | 63 | 2 | 120 |
+| `shield-rim` | 239 | 62 | 91 | 7 | 17 | 14 | 113 |
+
+Times are wall seconds on 4 shared cores for 1600 x 1000 with 4 rays a pixel (9 for `rift-air`, `slip`, `folds`), some while other work ran. Sun and sky counts include those of the second ray. **For 3024 x 1890 multiply an eye ray's counts by 5.7 million:** beside a crack that is 460 to 890 million steps for the eye alone and 780 to 1800 million wall questions with sun and sky, far past any frame budget; see below.
 
 A *step* reads one page (four cells of 21 numbers). A *wall* asks for 9 pieces in one or two layers; whether a piece stands is remembered, so most cost a hash and a table look-up. *Stones* looks up four cells for each halving of size that a pixel can show.
 
 | Item | Made on the CPU | Memory |
 |---|---|---|
-| Pages of 1024^2, six levels | 2 to 6 s on 4 shared cores | 84 bytes a cell as floats: 88 MB a level. Packed for the engine: 14 bytes, 15 MB a level (DERIVED, not built) |
-| River square 1200^2, 24 steps | 12 to 20 s, mostly one core | 24 bytes a cell, 35 MB |
-| Lava flow, 5200 lobes on 1040^2 | about 1 s, one core | 16 bytes a cell, 17 MB; can be dropped after the bake |
-| Break list, some 7000 to 13 000 breaks | under 0.5 s | 80 bytes each, 1 MB |
-| Ash column, 200 cells wide | about 4 s on 4 cores | 12 bytes a cell, 96 MB as floats; about 1/12 packed |
+| Pages of 1024^2, six levels | 4.2 s on 4 cores | 84 bytes a cell as floats: 88 MB a level. Packed for the engine we estimate 14 bytes, 15 MB a level (OURS, not built) |
+| River square 1200^2, 24 steps | 17.6 s, mostly one core: **the dearest item** | 24 bytes a cell, 35 MB |
+| Lava flow, 5200 lobes on 1040^2 | 0.13 s, one core | 16 bytes a cell, 17 MB; can be dropped after the bake |
+| Break list, 7140 breaks | 0.8 s, one core | 64 bytes each, 0.5 MB |
+| Ash column, 200 cells wide | 2.8 s on 4 cores | 12 bytes a cell, 96 MB as floats; about 1/12 packed |
 | Edges of plates (`Slide`) | 6 s, once a world, kept on disk | 25 MB |
 
 **Where it is too dear.** Beside a crack an eye ray asks for a wall 100 to 290 times, bounce and shadow rays included. In the engine, walls near the eye should be marched only for the eye ray and the sun, with sky light from the page, and beyond about 200 m they should be bumps in the page. That cut is not built or shown here, nor are the three settings LOOK.md asks for.
@@ -169,10 +188,10 @@ A *step* reads one page (four cells of 21 numbers). A *wall* asks for 9 pieces i
 | Piece | Here | Missing | Memory | Cost, as counts | Needed at | Cheapest; better |
 |---|---|---|---|---|---|---|
 | Two heights and wall distance in a page | `sheet.rs` | three more channels in the ground page, 16 bit each | 6 bytes a texel | one more read near walls | all | nearest wall only; nearest two |
-| Break list for a page | `faults.rs` | worker port | 60 bytes a break, some thousands | about 4 to 20 breaks a texel at bake | under 30 km | long breaks only; all |
+| Break list for a page | `faults.rs` | worker port | 64 bytes a break, some thousands | about 4 to 20 breaks a texel at bake | under 30 km | long breaks only; all |
 | Slip with rivers | `work.rs` | joined to the land worker's own steps | 6 MB for 1024^2 | 24 flood passes | under 30 km | no slip history; as here |
 | Walls of pieces | `blocks.rs` | WGSL; near the eye in the march, farther as bumps in the page | none | 9 pieces a layer, 1 to 2 layers, 1 page read each | under about 200 m | one layer; two |
-| Flows, lobe by lobe | `fire.rs` | worker port | 4 values a cell | 5000 lobes, about 1 s | under 50 km | outline only; as here |
+| Flows, lobe by lobe | `fire.rs` | worker port | 4 values a cell | 5000 lobes, 0.13 s | under 50 km | outline only; as here |
 | Lava lake | `fire.rs` `Lake` | planet-lava's moving plates in its place | none | 2 cell lookups | under 5 km | as here; moving plates |
 | Ash column | `gas.rs` | bake to bricks; light on the same bricks | 11 MB | 8 to 150 steps a ray | to orbit | half the steps; as here |
 
