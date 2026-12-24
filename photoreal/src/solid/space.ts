@@ -58,7 +58,7 @@ export class Space {
   private readonly tall: number; private readonly bare: boolean;
   /** Work done: empty balls, near pieces, triangles and shapes asked. For counting costs only. */
   readonly count = { balls: 0, pieces: 0, triangles: 0, shapes: 0 };
-  step = 0;
+  step = 0; tops = 0;
 
   constructor(readonly contents: Contents) {
     this.ground = new Ground(contents.relief);
@@ -107,13 +107,19 @@ export class Space {
   }
   /** The largest ball found by asking for the highest ground within shorter and shorter reaches. */
   private over(p: V3, d: V3, alt: number, more: number): number {
-    const { relief } = this.contents, R = relief.radiusM;
-    let c = alt - relief.most - more, r = Math.min(Math.max(alt - relief.least, 1), len(p) / 2);
-    for (let n = 0; n < 14 && r > c && r > 1; n++) {
+    const { relief } = this.contents, R = relief.radiusM, high = (reach: number) => { this.tops++; return alt - more - relief.top(d, reach); };
+    let c = alt - relief.most - more;
+    if (alt - more <= relief.least) return c;
+    // The height straight under is the most it can be; most often six tenths of it are free at once.
+    let r = Math.min(high(0), len(p));
+    if (r <= c) return c;
+    r = 0.6 * r;
+    for (let n = 0; n < 5 && r > c && r > 1; n++) {
       // Over the angle a ball of radius r covers from here.
-      const free = Math.min(r, alt - more - relief.top(d, 1.05 * r * Math.max(R / len(p), 1)));
+      const free = Math.min(r, high(1.05 * r * Math.max(R / len(p), 1)));
       if (free > c) c = free;
-      r = free > 0.25 * r ? Math.min(free, r / 1.5) : r / 4;
+      if (free > 0.4 * r) break;
+      r = Math.max(free, 0.35 * r);
     }
     return c;
   }
@@ -178,7 +184,7 @@ export class Space {
     return best;
   }
   private those(cell: Cell, p: V3, reach: number, each: (s: Shape) => void): void {
-    for (let k = 0; k < cell.r.length; k++) { const c = cell.c[k]!, x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], r = cell.r[k]! + reach; if (x * x + y * y + z * z < r * r) { this.count.shapes++; each(cell.shapes[k]!); } }
+    for (let k = 0; k < cell.r.length; k++) { const c = cell.c[k]!, x = p[0] - c[0], y = p[1] - c[1], z = p[2] - c[2], r = cell.r[k]! + reach; if (x * x + y * y + z * z < r * r && gap(cell.shapes[k]!, p) < reach) { this.count.shapes++; each(cell.shapes[k]!); } }
   }
 
   /** The first touch of a body that goes from `p` by `way`, or undefined when the whole way is free. */
@@ -206,7 +212,7 @@ export class Space {
       if (c > rest) return undefined;
       if (c > NEAR) { s += c * 0.999; at = along(at, u, c * 0.999); if (len(at) > outer && dot(at, u) > 0) return undefined; continue; }
       const piece = Math.min(rest, NEAR);
-      pieces++;
+      pieces++; this.count.pieces++;
       const hit = this.piece(at, u, piece, body);
       if (hit) return { ...hit, t: Math.min((s + hit.t) / L, 1), at: along(at, u, hit.t) };
       if (piece === rest) return undefined;
@@ -229,7 +235,7 @@ export class Space {
       const cave = this.contents.caves?.find(v => len(sub(mid, v.c)) < v.r + wide);
       if (cave) { const h = this.through(cave, p, u, L, body); if (h) take(h.t, h.n, cave.what ?? GROUND.what); }
       else {
-        const t: number[] = []; this.ground.triangles(mid, wide, t); count.triangles += t.length / 9;
+        const t: number[] = []; this.ground.triangles(mid, wide, t, { from: p, way: mul(u, L), wide: body.r + (body.tall > 0 ? 0.1 : 0) + SKIN }); count.triangles += t.length / 9;
         for (let o = 0; o < t.length; o += 9) { const h = stop(q => gapTriangle(t, o, q, body.up, body.tall), off, p, u, first, body.r); if (h !== undefined) take(h, off, GROUND.what); }
       }
       for (let k = 0; k < this.rules.length; k++) this.strewnNear(k, d, wide, cell => this.those(cell, mid, wide, s => { const h = stop(q => gapLine(s, q, body.up, body.tall), out, p, u, first, body.r); if (h !== undefined) take(h, out, s.what, s.grip); }));

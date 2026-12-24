@@ -3,7 +3,7 @@
  * proves that nothing is near; it never decides a touch, so the answer is the same however a place was reached.
  */
 import { CELLS, direction, faceOf, onFace, texelM } from '../photometric/body/land/cube';
-import { cross, dot, len, mul, sub, unit, type V3 } from './vec';
+import { cross, dot, flat, len, mul, sub, unit, type V3 } from './vec';
 
 /** What it is like underfoot. */
 export interface Matter {
@@ -27,14 +27,16 @@ export interface Relief {
   matter?(d: V3, height: number): Matter;
   /** Height of a liquid's still surface, or undefined where there is none. */
   water?(d: V3): number | undefined;
-  /** Width of the cells that decide, m; 1 when absent. */
-  cellM?: number;
+  /** Width of the cells that decide, m; 1 when absent. And how many are made at once, a side; 8 when absent, 1 (node by node) where a height costs little to begin with. */
+  cellM?: number; block?: 1 | 2 | 4 | 8;
 }
 
-const BLOCK = 8, SIDE = BLOCK + 1, KEEP = 4096;
+const KEEP = 8192;
 
 export class Ground {
   readonly level: number; readonly cellM: number; readonly n: number;
+  /** Cells a side of one block. */
+  readonly side: number;
   private blocks = new Map<number, Float64Array>();
   /** Blocks made since the start, for counting costs. */
   made = 0;
@@ -42,13 +44,13 @@ export class Ground {
     let level = 0; const want = (relief.cellM ?? 1) * 1.4142135623730951;
     while (texelM(relief.radiusM, level) > want) level++;
     let n = CELLS / 2; for (let k = 0; k < level; k++) n *= 2;
-    this.level = level; this.cellM = texelM(relief.radiusM, level); this.n = 2 * n;
+    this.level = level; this.cellM = texelM(relief.radiusM, level); this.n = 2 * n; this.side = relief.block ?? 8;
   }
-  private key(face: number, a: number, b: number) { const m = this.n / BLOCK; return (face * m + b) * m + a; }
+  private key(face: number, a: number, b: number) { const m = this.n / this.side + 1; return (face * m + b) * m + a; }
   private block(face: number, a: number, b: number): Float64Array {
     const key = this.key(face, a, b), old = this.blocks.get(key);
     if (old) return old;
-    return this.accept(face, a, b, this.relief.heights(face, this.level, a * BLOCK, b * BLOCK, BLOCK));
+    return this.accept(face, a, b, this.relief.heights(face, this.level, a * this.side, b * this.side, this.side === 1 ? 0 : this.side));
   }
   /** Takes a block made elsewhere (a worker): the same numbers this would have made. */
   accept(face: number, a: number, b: number, h: Float64Array): Float64Array {
@@ -56,19 +58,20 @@ export class Ground {
     this.blocks.set(this.key(face, a, b), h); this.made++;
     return h;
   }
-  /** Blocks within `reach` m of `d` that are not here yet: ask a worker for them ahead of a walk, as `relief.heights(face, level, 8 a, 8 b, 8)`. */
+  /** Blocks within `reach` m of `d` that are not here yet: ask a worker for them ahead of a walk, as `relief.heights(face, level, side a, side b, side)`. */
   wanted(d: V3, reach: number): { face: number; a: number; b: number }[] {
     const seen = new Set<number>(), list: { face: number; a: number; b: number }[] = [];
     this.cells(d, reach, (face, i, j) => {
-      const a = Math.floor(i / BLOCK), b = Math.floor(j / BLOCK), key = this.key(face, a, b);
+      const a = Math.floor(i / this.side), b = Math.floor(j / this.side), key = this.key(face, a, b);
       if (seen.has(key)) return; seen.add(key);
       if (!this.blocks.has(key)) list.push({ face, a, b });
-    }, BLOCK / 2);
+    }, Math.max(this.side / 2, 1));
     return list;
   }
   node(face: number, i: number, j: number): number {
-    const a = Math.min(Math.floor(i / BLOCK), this.n / BLOCK - 1), b = Math.min(Math.floor(j / BLOCK), this.n / BLOCK - 1);
-    return this.block(face, a, b)[(j - b * BLOCK) * SIDE + i - a * BLOCK]!;
+    if (this.side === 1) return this.block(face, i, j)[0]!;
+    const a = Math.min(Math.floor(i / this.side), this.n / this.side - 1), b = Math.min(Math.floor(j / this.side), this.n / this.side - 1);
+    return this.block(face, a, b)[(j - b * this.side) * (this.side + 1) + i - a * this.side]!;
   }
   private corner(face: number, i: number, j: number): V3 {
     const d = direction(face, 2 * i / this.n - 1, 2 * j / this.n - 1), r = this.relief.radiusM + this.node(face, i, j);
@@ -106,11 +109,18 @@ export class Ground {
       }
     }
   }
-  /** Corners of the triangles within `reach` m of `p`, nine numbers each. */
-  triangles(p: V3, reach: number, into: number[]): void {
+  /** Corners of the triangles within `reach` m of `p`, nine numbers each. `line`: only those within `wide` of the way from `from` by `way`, seen from above. */
+  triangles(p: V3, reach: number, into: number[], line?: { from: V3; way: V3; wide: number }): void {
     const l = len(p), d = mul(p, 1 / l), R = this.relief.radiusM;
+    // No ground so high here: none is made.
+    if (l - reach > R + this.relief.top(d, 1.05 * reach * Math.max(R / l, 1))) return;
+    const w = line && flat(line.way, d), ww = w ? dot(w, w) : 0, side = line ? line.wide + 0.75 * this.cellM : 0;
     // Below the sphere the same width stands for more of the way round.
     this.cells(d, reach * 1.05 * Math.max(R / Math.max(l - reach, R / 2), 1), (face, i, j) => {
+      if (line) {
+        const q = flat(sub(mul(direction(face, 2 * (i + 0.5) / this.n - 1, 2 * (j + 0.5) / this.n - 1), l), line.from), d), t = ww > 0 ? Math.max(0, Math.min(1, dot(q, w!) / ww)) : 0, e = sub(q, mul(w!, t));
+        if (dot(e, e) > side * side) return;
+      }
       const a = this.corner(face, i, j), b = this.corner(face, i + 1, j), c = this.corner(face, i + 1, j + 1), e = this.corner(face, i, j + 1);
       // Cells whose ground is all under the body, or all over it, by more than it reaches.
       const lo = l - reach, hi = l + reach, A = len(a), B = len(b), C = len(c), E = len(e);

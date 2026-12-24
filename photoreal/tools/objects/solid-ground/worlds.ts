@@ -38,7 +38,7 @@ const DEPTH = 0.2, RIM = 0.04;
 const bowl = (x: number) => x < 1 ? (DEPTH + RIM) * x * x - DEPTH : x < 2 ? RIM * (1 - step(x - 1)) : 0;
 
 export class MadeRelief implements Relief {
-  readonly most: number; readonly least: number; readonly radiusM: number;
+  readonly most: number; readonly least: number; readonly radiusM: number; readonly block = 1;
   constructor(readonly w: Made) {
     this.radiusM = w.radiusM;
     const up = w.waves.reduce((s, x) => s + x.a, 0), walls = (w.cliffs ?? []).reduce((s, x) => s + x.height, 0), bowls = (w.bowls ?? []).reduce((s, x) => s + x.D, 0);
@@ -64,7 +64,11 @@ export class MadeRelief implements Relief {
     const S = 2.5 * D, R = this.w.radiusM, i = Math.floor(x / S), j = Math.floor(y / S), k = Math.floor(z / S);
     let h = 0;
     for (let c = 0; c < 27; c++) {
-      const a = i + c % 3 - 1, b = j + Math.floor(c / 3) % 3 - 1, e = k + Math.floor(c / 9) - 1, q = hash4(a, b, e, this.w.seed + Math.round(D));
+      const a = i + c % 3 - 1, b = j + Math.floor(c / 3) % 3 - 1, e = k + Math.floor(c / 9) - 1, ma = (a + 0.5) * S, mb = (b + 0.5) * S, me = (e + 0.5) * S, ml = Math.sqrt(ma * ma + mb * mb + me * me);
+      // Its middle lies no more than 0.35 S from the cell's: far from the sphere, or beside this place, it has nothing here.
+      if (ml > R + 1.35 * S || ml < R - 1.35 * S) continue;
+      const na = x - ma * R / ml, nb = y - mb * R / ml, ne = z - me * R / ml, far = D + reach + 0.36 * S * Math.max(1, R / ml); if (na * na + nb * nb + ne * ne > far * far) continue;
+      const q = hash4(a, b, e, this.w.seed + Math.round(D));
       if ((q & 1023) / 1023 > share) continue;
       const p: V3 = [(a + 0.3 + 0.4 * ((q >>> 10) & 127) / 127) * S, (b + 0.3 + 0.4 * ((q >>> 17) & 127) / 127) * S, (e + 0.3 + 0.4 * (q >>> 25) / 127) * S], l = len(p);
       if (Math.abs(l - R) > S) continue;

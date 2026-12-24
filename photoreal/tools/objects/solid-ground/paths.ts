@@ -38,7 +38,7 @@ export function run(name: string, space: Space, N: number, seed: number, mid?: V
     if (inside) t.through++;
   }
   t.msEach = ms / N;
-  console.log(name.padEnd(8), JSON.stringify(t));
+  console.log(name.padEnd(8), JSON.stringify(t), JSON.stringify(space.count), 'blocks', space.ground.made, 'tops', space.tops);
   return t;
 }
 /** Is this point in the ground or in a shape? Asks for all shapes about it, and measures nothing along a way. */
