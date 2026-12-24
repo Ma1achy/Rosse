@@ -18,8 +18,8 @@ For `photoreal/docs/one-light.md` on `cloud/one-light`. Light from our own refer
 | File | Look at |
 |---|---|
 | `walking-lantern.mp4` | plan and choice side by side; only the lantern's own light is worked out again |
-| `lightning.mp4` | five times slowed; three strokes, no new light worked out, only weights |
+| `lightning.mp4` | five times slowed; three strokes. Their light is worked out once, at the first; after that only weights change |
 | `flash-echo.mp4` | a flash and its echoes over some 20 years, with the travel time of light |
 | `lamp-off.mp4` | the lamp on the tower goes out: gone in one frame, nothing left behind |
 
-Known faults that can be seen: soft light between houses and on the quay is too dark; steps where cells of unlike size meet; the thunder cloud is some 11 % too bright.
+Known faults that can be seen: soft light between houses and on the quay is too dark; steps where cells of unlike size meet; the thunder cloud is some 11 % too bright, and its truth too noisy to say more.
