@@ -21,7 +21,7 @@ rows = []
 for ppm, got, man in parts:
     x = pad; row = []; line = []
     for i, (im, up) in got:
-        w = im.width + man[0].width + 34
+        w = max(im.width, len(i) * 13 - man[0].width) + man[0].width + 34
         if x + w > W - pad and line: row.append(line); line = []; x = pad
         line.append((i, im, im.height if i in SPACE else up, x)); x += w + 34
     row.append(line); rows.append((ppm, row, man))
