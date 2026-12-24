@@ -7,7 +7,7 @@ from quartz import *
 from PIL import Image
 W, H, FPS = 1600, 900, 24; STEP = 2 ** .5; F0 = .12; LAST = 2.0e-14; N = int(math.ceil(math.log(F0 / LAST) / math.log(STEP))) + 1
 field = lambda k: F0 / STEP ** k
-def blendw(L, down): return float(np.clip((L - (math.log10(down) - .22)) / .44, 0, 1))
+def blendw(L, down): w = .8 if 1e-7 < down < 1e-5 else .44; return float(np.clip((L - (math.log10(down) - w / 2)) / w, 0, 1))
 def me(info, z0): E, P = atoms(info, 14, 8, None, 3., z0); si = np.nonzero(E == matter.IX['Si'])[0]; return si, E, P
 _c = {}
 def place(tmp):
@@ -35,7 +35,7 @@ def drawn(k, tmp):
     if on <= 0: return e
     if px > 1.2: x, y = np.arange(W) + .5 - W / 2, H / 2 - np.arange(H) - .5; g = math.hypot(1.7 / px, 1.5); n = np.exp(-(x[None] ** 2 + y[:, None] ** 2) / (2 * g * g))
     else: n = dense.nucleus('Si', fm, W, H); n = n / n.max()
-    sink = 1 - .72 * float(np.clip((math.log10(3e5) - math.log10(fm)) / 1.6, 0, 1)); return np.maximum(deepink(a, sink), ink(n, 1.) * on)
+    sink = 1 - .72 * float(np.clip((math.log10(1.4e4) - math.log10(fm)) / 1.5, 0, 1)); return np.maximum(deepink(a, sink), ink(n, 1.) * on)
 def deepink(a, sink=1.): lo = np.percentile(a, .5); t = np.log(np.maximum(a, lo) / lo); hi = max(t.max(), .06); return ink(t / hi * min(1, .82 + .4 * hi) * sink, 1.)
 STAGES = [(light, 5.5e-4, 'light, camera'), (sem, 2.2e-6, 'electrons, scanning (SEM)'), (probe, 2.2e-9, 'probe (AFM), height in false colour'), (drawn, 0, 'drawn: density of charge, computed')]
 def weights(f):

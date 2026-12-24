@@ -36,7 +36,7 @@ Costs are COUNTED or estimated for a view that fills 3024 x 1890 (5.7 million pi
 
 **How a step hands over without a jump.**
 - *Octaves.* Every bump has a size; it fades in while it grows from 1.5 to 4 pixels (`fbm`, `marks`). What is still too small is kept as roughness.
-- *Same function, other eye.* Light and electrons look at the same `solid()`. The change of eye is a cross-fade over a third of a decade (`instrument.ts`, `auto`).
+- *Same function, other eye.* Light and electrons look at the same `solid()`. The change of eye is a cross-fade over a third of a decade (`instrument.ts`, `auto`); in the film .4 to .8 of a decade, with both eyes named on the label.
 - *Skin to sheets.* The smooth skin is cut by the planes of the crystal: a sheet is there where its middle lies under the skin. Terraces and steps follow; none is placed.
 - *Sheets to atoms.* A silicon stays if it lies under the skin, an oxygen if a silicon holds it; one that is held once carries hydrogen. Step height is then the sum of real atoms: 0.334 nm.
 - *Probe to drawn.* The probe's height is a level of the density that the drawn view shows next.
@@ -138,7 +138,7 @@ The atom sketch agrees with the reference to 0.9 % on average, 2.1 % at the wors
 | 8 | Leaf skin and slices for `studio-life` plants | `leaf.py` | read pores, veins and pigments from the plant's record | shader |
 | 9 | Crowd blocks | `crowd.cpp` | bake to blocks, or spheres with fewer far off | 2 MB |
 | 10 | Other chemistries | `alien.py` | one inner record a row of `chem.ts` | - |
-| 11 | The film test: down and up again, first and last frame the same | clip here goes down only | measure of jumps on every frame | - |
+| 11 | The film test: down and up again, first and last frame the same | `clip.py`, down only, with `jumps` | the way back; handovers under three times their neighbours | - |
 
 ## 9. What can be remixed
 
@@ -160,6 +160,7 @@ Limits: grains with roundness over .4 turn to pebbles without character; `KINDS`
 3. *Fresh judge.* Sodium lay under an oxygen; sixty swimmers round a diatom that had three in the picture before; the caption of the bond was loose. Changed: the cut goes through sodium and its nearest waters, sodium and nitrogen are named, numbers agree between sizes, whole chlorophyll with its tail. Our own look at the sand: a flat static first picture and marbled steps. Changed: ripples of the wind, a low sun, ledges that no longer fold.
 4. *Fresh judge.* The last sea picture (a proton) was not inside the one before (an oxygen nucleus). Sacks of a pile ended in sawteeth, then in loops one picture later. Of 72 unpicked small creatures the judge would keep 39: three rows were near-copies. Changed: the sea now ends through a hydrogen of the water shown; sacks close round their ends in both pictures; outlines, tails, spines and pores vary by seed.
 5. *Fresh judge, all four ladders.* Silica glass has no axis, so needles cannot shine between crossed polarisers; cells, scrolls and beads changed size from one alien picture to the next; books of leaves were called leaves; an unlabelled bond. Our own check found a wrong number in a caption on the inner shell. Changed: dark needles in glowing strained rubber; one size constant and one height function for each thing; names on the silicon and its four oxygens; sharp terraces. Not agreed: that the sand's ledges are unrelated from picture to picture. They are one function at one place; that a judge could not see it is a fault all the same, and the film is the answer to it.
+6. *Fresh judge, the film.* It found ghosts in the sand from 1.5 to 6 s, a change of eye that lost its landmark, one name on the label while two eyes were mixed, atoms that seemed not to match the bumps before them, a glow that went out in six frames, and a last frame inside the nucleus. Causes: the line of sight turned a little between 60 and 2 mm, so neighbouring keys did not lie on one another; the drawn view showed three sheets of atoms at once. Changed: one line of sight with a far eye; the probe takes over while the plateau is still in view; both eyes are named while they change; upper atoms stand out; a slower fall of brightness; the end comes while the nucleus is whole. The new film was measured, and looked at by us, not by a seventh judge.
 
 
 ## 11. Weak points
@@ -167,9 +168,13 @@ Limits: grains with roundness over .4 turn to pebbles without character; `KINDS`
 - The leaf is the thinnest at arm's length: its light is worked out on a flat sheet, not traced.
 - Neighbouring pictures of the leaf and sea ladders look at the same address, but the step from light to a slice, and from a membrane's side to its face, is a cut, not one motion. Only sand has the unbroken clip.
 - Electron density is a sum of lone atoms: the build-up of charge in the Si-O bond, a few hundredths of the density, is missing.
+- **The film does not yet meet the plan's rule for jumps.** Frame against moved frame, the middle change of brightness is .0055 of full, the worst .066 (at 1.9 um, electrons to probe; next 2.7 and 2 pm), so the worst frames stand out by twelve times. It is a cross-fade of two kinds of picture, not a break in place.
+- One stuck chip shows an unexplained black face under electrons in the film.
 - The film starts at a hand's breadth of sand, not at a hand: no hand was drawn.
 - Light on sand is still a little grainy, and its grains look frosted rather than glassy at 1 mm.
 - Judges still call the copepod, the comb jelly and the pond's desmids drawings.
+- A knocked beach grain would seldom keep such clean growth ledges, and real quartz in air wears a disordered, wet skin; our place is the best place on the grain.
+- Brightness in the drawn part of the film follows the picture: a fall in it is a change of exposure, not of charge. The label does not say so.
 - Molecules in the crowd are lumps with the right size and number.
 - Metals and their free electrons, crystal faults other than steps and screws, blood, wood, feather, soil and the animal's own skin are in the research but not drawn.
 - Sizes of the smallest marks on sand were not found; ours are guesses between the published ones.
@@ -214,4 +219,4 @@ All SEARCH unless marked.
 
 ## 13. Running it
 
-`./build.sh`, then `python3 quartz.py out 640 480 .35`, `leaf.py`, `sea.py`, `alien.py`, `pond.py`, `crowd.py`, `face.py`, `states.py`; `clip.py keys dir 0 88` and `clip.py film dir out.mp4`; `python3 gpu/check.py out`. Tests: `node --test tests/zoom.test.ts`, `python3 -m unittest tests/test_matter.py`.
+`./build.sh`, then `python3 quartz.py out 640 480 .35`, `leaf.py`, `sea.py`, `alien.py`, `pond.py`, `crowd.py`, `face.py`, `states.py`; `clip.py keys dir 0 85` and `clip.py film dir out.mp4`; `python3 gpu/check.py out`. Tests: `node --test tests/zoom.test.ts`, `python3 -m unittest tests/test_matter.py`.
