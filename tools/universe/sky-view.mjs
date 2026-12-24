@@ -79,7 +79,7 @@ try {
     await page.waitForTimeout(800);
     const changed = s.scene || s.params ? before : null;
     await page.waitForFunction(([bare, frames, before]) => {
-      const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && d?.vt?.version !== before && d?.accFrames >= frames && !d.awaitsCarried && !d.facesAsked && !d.mapDirty && !d.waiting && !d.making;
+      const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && d?.vt?.sceneKey !== before && d?.accFrames >= frames && !d.awaitsCarried && !d.facesAsked && !d.mapDirty && !d.waiting && !d.making;
       const ok = g.telemetry() && (bare || (globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && (held || g.telemetry().dustAccumulating === false))), now = performance.now();
       // While a new scene is built the last one is not drawn on: it would take the processor from the building.
       if (frames && !held) { if (before && d?.vt?.awaiting) g.renderer.isGpuQueueSaturated = () => true; else delete g.renderer.isGpuQueueSaturated; }
@@ -88,7 +88,7 @@ try {
       if (ok && held) g.renderer.isGpuQueueSaturated = () => true;
       return ok && now - globalThis.__since > (held ? 0 : 1500);
     }, [bare, frames, changed], { polling: 500 });
-    before = await page.evaluate(() => window.__galaxySession.renderer.resources?.dustVolume?.vt?.version ?? null);
+    before = await page.evaluate(() => window.__galaxySession.renderer.resources?.dustVolume?.vt?.sceneKey ?? null);
     const png = await page.evaluate(async frames => {
       // A snapshot is made of all 16 frames at once; with --frames the picture is the one that is drawn.
       if (frames) await window.__galaxySession.renderer.waitForGpuIdle(); else await window.__galaxySession.picture();
