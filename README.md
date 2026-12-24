@@ -15,3 +15,5 @@ Everything here is grown from a world's numbers and a seed by `photoreal/tools/o
 **In their places:** `finals/`.
 
 **Clips:** `clips/walk-line-2.mp4`, the first walking animal of 12 to 160 kg of twelve seeded worlds, unpicked, over rough ground; `walk-line-1.mp4` is the same on the first day's bodies.
+
+`clips/vesper-tank-walk.mp4`: the four-horned tank walking through its wood, five seconds.
