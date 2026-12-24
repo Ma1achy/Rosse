@@ -1,3 +1,5 @@
 //! Plan, reaction and pose, the same bits however a moment is reached. See `photoreal/docs/objects/exact-minds.md`.
 pub mod time;
 pub mod company;
+pub mod block;
+pub mod places;

@@ -88,7 +88,9 @@ impl Law {
             let v = me.v + a * H;
             let top = mix(1.6 * self.speed.max(plan(i).v.len()), self.fast, alarm).max(1.15 * plan(i).v.len());
             let s = v.len();
-            let v = v * (top / (top * top * top * top + s * s * s * s).sqrt().sqrt());
+            // untouched below 0.85 of the top, then rounded off
+            let c = 0.85 * top;
+            let v = if s > c { v * ((c + (top - c) * ((s - c) / (top - c)).dtanh()) / s) } else { v };
             new.push(One { p: me.p + (me.v + v) * (0.5 * H), v, a });
         }
     }
