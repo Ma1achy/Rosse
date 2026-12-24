@@ -105,7 +105,7 @@ What each gave us. Links are those the search returned.
 | 5. Looks | Feeding with the head straight down; bell closed too little | Front leans and one forefoot goes ahead; stronger pull |
 | 6. The walk again | Trunk level as a tray; every stride the same; close rows of legs crossed; hoppers and rings missing | The ends of the trunk vault in turn, it rolls onto the loaded side; strides vary; two tracks; own footfall orders |
 | 7. What no film showed | Hopper's tail hooked over its back; ring's feet met; hovering bird not yet at rest | Stiffer tail root; ring goes at half the speed; six more plain movers filmed |
-| 8. The final films, frame by frame | Hovering bird at 8 x slower held a pose for four frames, then jumped: `run` was called one step too far, so the reading between steps was lost at any time off the 1/120 s grid. The frame-rate test had missed it. Standing bird frozen before its leap. Many-legged bodies began with legs short of their feet for one frame | Calls corrected, two tests that read 960 times a second; standing birds breathe and look about; a new body settles before its first frame |
+| 8. The final films, frame by frame | Hovering bird at 8 x slower held a pose for four frames, then jumped: `run` was called one step too far, so the reading between steps was lost at any time off the 1/120 s grid. The frame-rate test had missed it. Standing bird frozen; a new bird began with half-open wings that snapped shut. Many-legged bodies began with legs short of their feet for one frame | Calls corrected, two tests that read 960 times a second; standing birds breathe and look about; a new body settles before its first frame; the crow climbs with a flatter body and tail |
 
 ## 5. Measurements
 
@@ -136,12 +136,12 @@ MEASURED on our own output, at 60 frames a second unless said.
 |---|---|---|---|
 | `deer-walk` | 1920x800, 30, 360 | 2 pops (cuts between acts, 64 x the change around them), 56 frozen frames | none, none |
 | `deer-flee` | 1920x800, 60, 360 | 1 pop (41 x), 10 frozen | none, none |
-| `takeoff` | 1920x800, 60, 384 | @@TO@@ |
+| `takeoff` | 1920x800, 60, 384 | none, 57 frozen | no pops, 8 frames of standing in which nothing the check can see moves |
 | `fish`, `bell`, `tree`, `meadow` | 1920x800, 30, 300 to 360 | none | none |
 | `sea-giant` | 1920x800, 30, 720 | none | none |
 | `herd`, `herd-slow` | 1920x1000, 30, 480 and 270 | - | none |
 | `deer-slow` | 1600x900, 30, 240 | - | none |
-| plain: `walkers`, `bird`, `shoal`, `jelly`, `giant`, `wind`, `loose`, `detail`, `odd`, `flock`, `hover`, `weed` | 1280x720, 30 (`flock`, `hover` 60), 270 to 990 | - | @@PL@@ |
+| plain: `walkers`, `bird`, `shoal`, `jelly`, `giant`, `wind`, `loose`, `detail`, `odd`, `flock`, `hover`, `weed` | 1280x720, 30 (`flock`, `hover` 60), 270 to 990 | - | no pops; `bird` has 42 still frames while it stands, since the plain body does not draw its breath |
 
 `check.py` compares each frame with the one before, in each half. A pop is a change more than 2.5 times that of the frames around it.
 
@@ -175,7 +175,7 @@ For a view with 12 near walkers, 60 in the middle, 300 fish and a meadow: about 
 4. **Bodies do not meet.** Walkers do not avoid one another or push grass aside, and legs of one body can pass through each other or through a hanging belly. Rows of legs that stand close now walk on two tracks, which parts them at a walk; the feet of a ring still come within a few centimetres of each other.
 5. **The gallop on steep ground** is only sound up to hills about the animal's own height.
 6. **Wings are strokes, not aerodynamics.** The force is asked for and given; no flow is solved. Hovering ignores whether the muscle could do it.
-7. **The crow's take-off** climbs with its tail hanging and its body rather steep. It is better than the old cut from standing to flying. It is not yet a bird one would believe in close-up.
+7. **The crow's take-off** is much better than the old cut from standing to flying. Its legs trail a little out behind the tail, and feathers bend as one sheet, not each for itself. It is not yet a bird one would believe in close-up.
 8. **The giant** is improved more in weight than in its fins: OLD and NEW are close at a glance.
 9. **Grazing deer** hump at the withers: the neck bends down but the skin over the shoulder, which is not ours, bunches up. Bones for the shoulder blades are needed.
 10. **The herd crowds.** Its members keep fixed places, and their pictures overlap; there is no keeping apart. That belongs with `mind.ts`.
