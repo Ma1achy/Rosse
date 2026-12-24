@@ -11,15 +11,15 @@ bone pelvis lumbar3 len=.53 dir=194 range=-10,20,-5,5,-5,5
 chain tail pelvis n=6 len=.44 dir=206,238,258,266 from=.78,.085,0 range=-30,80,-40,40,-10,10
 bone scapula~ thorax4 from=.60,.100,.085 len=.375 dir=-60 splay=11 range=-20,24,-6,10,-6,6
 bone humerus~ scapula~ len=.290 dir=-133 splay=-5 r=.036,.028,.034 k=.010 range=-55,50,-10,16,-12,12
-bone radius~ humerus~ len=.385 dir=-90 splay=-1 r=.034,.023,.030 k=.008 range=-30,95,-3,3,-4,4
+bone radius~ humerus~ len=.402 dir=-90 splay=-1 r=.034,.023,.030 k=.008 range=-30,95,-3,3,-4,4
 bone carpus~ radius~ len=.070 dir=-90 range=-70,4,-2,2,-2,2
-bone mcarp~ carpus~ len=.262 dir=-90 r=.0235,.0175,.0215 k=.006 range=-75,2,-3,3,-3,3
+bone mcarp~ carpus~ len=.275 dir=-90 r=.0235,.0175,.0215 k=.006 range=-75,2,-3,3,-3,3
 bone pastern~ mcarp~ len=.110 dir=-54 range=-85,38,-3,3,-3,3
 bone toe~ pastern~ len=.072 dir=-52 range=-45,30,-4,4,-4,4
 bone femur~ pelvis from=.62,-.110,.150 len=.400 dir=-62 splay=7 r=.036,.027,.038 k=.010 range=-40,55,-12,28,-15,15
-bone tibia~ femur~ len=.370 dir=-121 splay=-4 r=.034,.022,.028 k=.008 range=-75,45,-4,4,-6,6
+bone tibia~ femur~ len=.388 dir=-121 splay=-4 r=.034,.022,.028 k=.008 range=-75,45,-4,4,-6,6
 bone tarsus~ tibia~ len=.105 dir=-92 range=-35,80,-2,2,-3,3
-bone mtars~ tarsus~ len=.300 dir=-88 r=.0235,.0180,.0215 k=.006 range=-6,6,-2,2,-3,3
+bone mtars~ tarsus~ len=.318 dir=-88 r=.0235,.0180,.0215 k=.006 range=-6,6,-2,2,-3,3
 bone hpastern~ mtars~ len=.105 dir=-56 range=-85,38,-3,3,-3,3
 bone htoe~ hpastern~ len=.070 dir=-53 range=-45,30,-4,4,-4,4
 mark foot-fore~ toe~ .92 0 0
@@ -28,9 +28,9 @@ bone ear~ head from=.015,.060,.050 len=.165 dir=68 splay=20 front=.75,.55,.0 ran
 loft chest k=.03
   thorax6 1.10 .05 .34 .080
   thorax6 .20 .12 .420 .125 1.7 2.1
-  thorax5 .20 .170 .475 .160 1.4 2.1
-  thorax4 .20 .195 .545 .195 1.3 2.1
-  thorax3 .20 .175 .575 .235 1.35 2.2
+  thorax5 .20 .205 .475 .160 1.4 2.1
+  thorax4 .20 .230 .545 .195 1.3 2.1
+  thorax3 .20 .200 .575 .235 1.35 2.2
   thorax2 .20 .140 .590 .275 1.6 2.2
   thorax1 .20 .125 .585 .296 1.8 2.2
   lumbar1 .40 .125 .560 .298 1.9 2.2
@@ -46,8 +46,8 @@ loft tailflesh kind=bone k=.03
   tail4 .50 .024 .023 .025
   tail6 1.0 .012 .012 .013
 loft neckflesh k=.04
-  thorax4 .30 .150 .34 .090 1.7 2
-  thorax5 .40 .195 .36 .115 1.6 2
+  thorax4 .30 .185 .34 .090 1.7 2
+  thorax5 .40 .215 .36 .115 1.6 2
   thorax6 .50 .215 .370 .125 1.6 2
   neck1 .50 .205 .315 .115 1.6 2
   neck2 .60 .190 .250 .102 1.6 2
