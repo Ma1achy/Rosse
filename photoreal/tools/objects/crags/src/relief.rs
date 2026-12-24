@@ -60,7 +60,7 @@ impl Relief {
     /// No ground surface is nearer to p than this, m (within 1.42 of the true way on an even slope).
     #[inline] pub fn clear(&self, p: V) -> f32 { let i = (((p.0 - self.x0) / self.g + 0.5).max(0.0) as usize).min(self.w - 1); let j = (((p.1 - self.y0) / self.g + 0.5).max(0.0) as usize).min(self.h - 1); let n = j * self.w + i; let q = &self.reach[n]; let mut b = 0.0f32; let (k, z) = if p.2 > self.z[n] { (0, p.2) } else { (1, -p.2) }; for (r, m) in WIDTH.iter().zip(q) { let r = *r as f32 * self.g; let s = z - m[k]; b = b.max(r.min(s)); if s < r { break; } } b }
     /// About how far p lies inside the mass, m; below 0 in the open. Never changes faster than about 1.5 m a metre, also before a tall wall.
-    #[inline] pub fn depth(&self, p: V) -> f32 { let (z, k) = self.smooth(p.0, p.1); let m = (z - p.2) * k; if m.abs() < self.g { return m; } let d = 1.42 * self.clear(p) + 0.5 * self.g; if m > 0.0 { m.min(d.max(self.g)) } else { m.max(-d.max(self.g)) } }
+    #[inline] pub fn depth(&self, p: V) -> f32 { crate::mass::tally(3); let (z, k) = self.smooth(p.0, p.1); let m = (z - p.2) * k; if m.abs() < self.g { return m; } let d = 1.42 * self.clear(p) + 0.5 * self.g; if m > 0.0 { m.min(d.max(self.g)) } else { m.max(-d.max(self.g)) } }
     /// Way to the box that holds the mass.
     pub fn away(&self, p: V) -> f32 { let f = |x: f32, a: f32, b: f32| (a - x).max(x - b).max(0.0); let (dx, dy, dz) = (f(p.0, self.x0, self.x0 + self.g * (self.w - 1) as f32), f(p.1, self.y0, self.y0 + self.g * (self.h - 1) as f32), (p.2 - self.hi).max(0.0)); (dx * dx + dy * dy + dz * dz).sqrt() }
 }
