@@ -211,13 +211,13 @@ Small copies are in `rounds/` of the picture branch.
 5. World behind the far craft; three fuels told apart by their gas alone.
 6. Line-ups in grey and in true stuff; sail that mirrors clouds.
 7. Thick smoke by the two-stream law; young puffs smaller than the net no longer vanish; traffic in view.
-8. Full size: foil crumpled finer, moon and coast framed again.
+8. Full size: foil crumpled finer, moon and coast framed again; the five-hands lander lost its face and its porch; plates of grown hulls close at their corners; the ship in the yard is really unfinished; entry seen from ahead. A key shared by two programs had let craft go 2.2 s too early; it has its own name now and a test.
 
 Only round 3 was judged by someone else; the rest by the maker.
 
 ## 13. Tests
 
-`cargo test --release` in the tool's folder: 21 tests, all passing. Rocket equation, round speeds, our own functions against the library, choice by year, nearness to four real craft (within 40 % for mass and 25 % for size at worst), every ride closing, heat shed equal to heat made, sail push, same record same bits, plume by pressure, flame between two black bodies, smoke depth, shield heat, traffic by formula, no bad faces in any record.
+`cargo test --release` in the tool's folder: 22 tests, all passing. Rocket equation, round speeds, first seconds of flight, our own functions against the library, choice by year, nearness to four real craft (within 40 % for mass and 25 % for size at worst), every ride closing, heat shed equal to heat made, sail push, same record same bits, plume by pressure, flame between two black bodies, smoke depth, shield heat, traffic by formula, no bad faces in any record.
 
 ## 14. Weak points
 
