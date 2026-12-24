@@ -8,8 +8,8 @@ export function sky(site: string, band: Band): Record<string, number | number[]>
     slag: { star: B(4300, 1.9e-4), sun: [205, 9], gas: ray(0.16), haze: haze(0.30, 0.9), white: [0.90, 0.80, 0.62], hazeg: 0.72, scale: 9000, warm: 500, cloud: 0.12, sunr: 0.012 },
     brim: { star: B(5600, 5.5e-5), sun: [215, 32], gas: ray(0.004), haze: haze(0.05, 1.2), white: [0.97, 0.96, 0.85], hazeg: 0.6, scale: 3000, warm: 120, sunr: 0.0012 },
     clang: { star: B(5000, 6e-5), sun: [212, 24], gas: ray(0.22), haze: haze(0.22, 0.5), white: [0.95, 0.94, 0.92], hazeg: 0.7, scale: 7000, warm: 224, cloud: 0.42, sunr: 0.003 },
-    tallow: { star: B(5772, 7.4e-7), sun: [200, 26], gas: ray(0.2), haze: um.map(u => 2.2 * (0.55 / u) ** 1.6), white: um.map(u => clamp(0.985 - 0.30 * Math.exp(-(u - 0.45) / 0.085), 0.3, 0.99)), hazeg: 0.62, scale: 18000, warm: 92, sunr: 0.0005 },
+    tallow: { star: B(5772, 7.4e-7), sun: [200, 26], gas: ray(0.2), haze: um.map(u => 2.2 * (0.55 / u) ** 1.6), white: um.map(u => 0.985 * Math.exp(-0.085 * Math.exp(-(u - 0.55) / 0.07))), hazeg: 0.62, scale: 18000, warm: 92, sunr: 0.0005 },
     pan: { star: B(5400, 5.0e-5), sun: [218, 30], gas: ray(0.07), haze: haze(0.08, 1), white: [0.95, 0.93, 0.88], scale: 9000, warm: 300, sunr: 0.0045, cloud: 0.1 },
-    ring: { star: B(5772, 7.4e-7), sun: [20, 12], gas: [0, 0, 0], haze: [0, 0, 0], white: [1, 1, 1], scale: 1e9, warm: 3, stars: 1, sunr: 0.0005 },
+    dusk: { star: B(5772, 6.8e-5), sun: [78, 2.6], gas: ray(0.16), haze: haze(0.0004, 1), white: [0.97, 0.97, 0.97], hazeg: 0.6, scale: 1.6e5, warm: 152, stars: 60000, sunr: 0.0046, dusk: 0.10 },
     press: { star: B(4800, 4e-5), sun: [215, 38], gas: ray(2.4), haze: haze(0.5, 0.3), white: [0.97, 0.96, 0.94], hazeg: 0.75, scale: 2600, warm: 350, sunr: 0.02 },
   }; return { ...base, ...S[site]! }; }

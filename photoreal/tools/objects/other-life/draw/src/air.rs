@@ -21,6 +21,8 @@ pub struct Air {
     pub cloud: f32,
     pub seed: f32,
     share: f32,
+    /// Seen from the edge of the air: low lines of sight meet air whose light came the long way round (reddened), high ones air that is still lit straight. Shape by eye (OURS).
+    high: bool,
 }
 fn hg(g: f32, c: f32) -> f32 { 0.0795775 * (1.0 - g * g) / (1.0 + g * g - 2.0 * g * c).max(1e-5).powf(1.5) }
 /// Air passed on a slant over air passed straight up (Kasten and Young 1989, from memory).
@@ -31,10 +33,12 @@ impl Air {
         let share = if low >= 0.0 { 1.0 } else { 10f32.powf(low * 0.42) }; // twilight after sunset: a fit by eye to its first ten degrees (OURS)
         let t = gas + haze;
         let e = if low > -0.27 { top * (t * -slant(sun.2)).exp() } else { V::all(0.0) };
-        Air { sun, top, e, gas, haze, white, g, h, night, warm, um, cloud, seed, share }
+        Air { sun, top, e, gas, haze, white, g, h, night, warm, um, cloud, seed, share, high: false }
     }
+    /// Seen from above most of the air: things here have the whole star, the air below has its last light.
+    pub fn dusk(&mut self, share: f32) { self.share = share; self.e = self.top; self.high = true; }
     pub fn clear(&self, d: V) -> V {
-        let (mv, m0) = (slant(d.2), slant(self.sun.2)); let c = d.dot(self.sun); let pr = 0.0596831 * (1.0 + c * c); let ph = 0.85 * hg(self.g, c) + 0.15 * hg(-0.2, c);
+        let (mv, m0) = (slant(d.2), if self.high { 1.2 + 15.0 * (-d.2.max(0.0) / 0.055).exp() } else { slant(self.sun.2) }); let c = d.dot(self.sun); let pr = 0.0596831 * (1.0 + c * c); let ph = 0.85 * hg(self.g, c) + 0.15 * hg(-0.2, c);
         let one = |i: usize| { let (r, h) = (self.gas[i], self.haze[i]); let t = r + h; if t < 1e-6 { return self.night[i]; }
             let p = (r * pr + h * self.white[i] * ph) / t; let dm = mv - m0; let way = if dm.abs() < 1e-2 { t * mv * (-t * m0).exp() } else { mv * ((-t * m0).exp() - (-t * mv).exp()) / dm };
             let lost = self.top[i] * self.sun.2.max(0.04) * (1.0 - (-t * m0).exp()); let w = (r + h * self.white[i]) / t; let rest = 0.42 / 3.14159 * lost * w * w * (1.0 - (-t * mv).exp());
