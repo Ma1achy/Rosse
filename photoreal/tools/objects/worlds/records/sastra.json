@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "sastra",
+ "name": "Sastra",
+ "title": "Snow with a grain",
+ "seed": 80633,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "One wind has blown from one side for so long that the whole white land has a grain, like wood.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 22,
+  "locked": false,
+  "tilt": 5,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.87,
+   "lum": 0.573,
+   "teff": 5280,
+   "far": 1.207
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.97,
+   "CO2": 0.03
+  }
+ },
+ "T": -47,
+ "swing": 6,
+ "wind": 12,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Hard snow cut by wind into ridges like upturned boats, all one way.",
+ "weather": "One wind, one direction, for longer than the snow remembers.",
+ "sky": "White haze to the knee, hard blue above.",
+ "life": null,
+ "people": null,
+ "see": "Ten thousand sharp ridges, all pointing the same way.",
+ "later": "A blind walker could cross the planet by foot-feel; the grain bends only round buried mountains.",
+ "stand": {
+  "where": "any ridge taller than you, lee side",
+  "when": "low sun across the grain"
+ },
+ "look": {
+  "land": { "kind": "ridges", "size": 4, "n": 1 },
+  "ground": "snow",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear",
+   "drift"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "grained snow",
+  "drifting haze"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

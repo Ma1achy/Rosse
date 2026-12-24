@@ -1,0 +1,124 @@
+{
+ "v": 1,
+ "id": "rouse",
+ "name": "Rouse",
+ "title": "They only stop",
+ "seed": 751064,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Every few years the cold comes in an hour and everything freezes as it stands; years later it thaws and they finish the step.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 23,
+  "locked": false,
+  "tilt": 30,
+  "ecc": 0.55,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 1.253
+  },
+  {
+   "kind": "orange dwarf, 1 au from the first",
+   "mass": 0.6,
+   "lum": 0.13,
+   "teff": 4050,
+   "far": 1.253
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.2,
+   "CO2": 0.02
+  }
+ },
+ "T": -42,
+ "swing": 60,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Snow, with a whole herd standing in it, white, mid-step.",
+ "weather": "A winter of many years, then in a week, mud.",
+ "sky": "A small far sun and a second one.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.5,
+  "plans": "glass-blooded grazers, freeze-dry grass, a hunter that wakes an hour earlier",
+  "web": "grass, grazers, that hunter",
+  "moves": "walk, stop for six years, walk"
+ },
+ "people": null,
+ "see": "Animals of ice, one with a leaf half out of its mouth.",
+ "later": "They know. Look at the feet: all placed so as not to fall.",
+ "stand": {
+  "where": "in the middle of the herd, before the thaw",
+  "when": "the morning the first ear moves"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "snow",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 12 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 4, "n": 9 }
+  ],
+  "build": [],
+  "sky": [
+   "lowsun",
+   "drift"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "many-suns",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a pose held for years, frosted, and then resumed"
+ ],
+ "lends": [
+  "stopped herd",
+  "thaw"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.138,
+    8.8
+   ]
+  }
+ },
+ "broken": []
+}

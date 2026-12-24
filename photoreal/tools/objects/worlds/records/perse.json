@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "perse",
+ "name": "Perse",
+ "title": "Stars that fall",
+ "seed": 139532,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The planet's own path lies along that of a dying comet, inside its trail, so shooting stars have fallen all night, every night, for thousands of years.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 24,
+  "locked": false,
+  "tilt": 15,
+  "ecc": 0.01,
+  "age": 1.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.15,
+   "lum": 1.75,
+   "teff": 6110,
+   "far": 1.395
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.13,
+   "O2": 0.02
+  }
+ },
+ "T": 9,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Grey hills dusted rust-red along every gully.",
+ "weather": "Quiet, dry nights.",
+ "sky": "A dozen shooting stars at any moment, all from one point.",
+ "life": null,
+ "people": null,
+ "see": "Thin lines of light, all fanning from one place over the hills.",
+ "later": "The red dust in the gullies is them.",
+ "stand": {
+  "where": "a hilltop, lying down, feet toward the point they come from",
+  "when": "the hours before dawn"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "meteors"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "steady meteor rain",
+  "sky-iron dust"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

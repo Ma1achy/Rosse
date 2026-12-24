@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "pock",
+ "name": "Pock",
+ "title": "A thousand small windows",
+ "seed": 467969,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The sea is roofed with ice, but every grain of dust melts its own round window, and each window is a garden.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 1.062
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": -6,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Blue ice to the horizon, pitted with round holes of clear water, dark at the bottom.",
+ "weather": "Thin sun, thin wind.",
+ "sky": "Pale; a faint ring round the sun.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.5,
+  "plans": "dark crumbs of cells, bear-like specks, threads",
+  "web": "cells eat light, specks eat cells",
+  "moves": "specks crawl on the crumb; the crumb sinks a hand a year"
+ },
+ "people": null,
+ "see": "Blue ice full of round eyes.",
+ "later": "Each hole is a closed world with its own three or four kinds, passed on when two holes melt into one.",
+ "stand": {
+  "where": "flat on your front, looking into one hole",
+  "when": "noon, sun straight down the holes"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "blueice",
+  "grow": [
+   { "kind": "hole", "size": 2, "n": 30 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "halo"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "melt-hole gardens",
+  "blue ice"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.138,
+    8.8
+   ]
+  }
+ },
+ "broken": []
+}

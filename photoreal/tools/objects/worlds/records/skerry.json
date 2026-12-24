@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "skerry",
+ "name": "Skerry",
+ "title": "A hundred thousand islands",
+ "seed": 345962,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "There is no mainland: a hundred thousand islands, none more than a day's walk across, each with its own kind of everything.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 25,
+  "locked": false,
+  "tilt": 19,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6382
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.01,
+   "radius": 0.241,
+   "far": 350
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 15,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.84
+ },
+ "ground": "Pink granite worn round, wind-bent shrubs, sheltered sand between.",
+ "weather": "Quick showers, quick sun.",
+ "sky": "Bright, birdless, full of small clouds, one over each larger island.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 7,
+  "plans": "leathery shrubs, land snails with paired shells, long-legged tide pickers",
+  "web": "shrubs, snails, pickers that wade between islands at low water",
+  "moves": "pickers walk and wade, never swim"
+ },
+ "people": null,
+ "see": "Islands behind islands, seven shades of blue deep.",
+ "later": "The shrub on this island has round leaves and on the next long ones; the gap is forty metres.",
+ "stand": {
+  "where": "the top of a middling island, where sixty others can be counted",
+  "when": "long evening light from the side"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 4, "n": 1 },
+  "ground": "granite",
+  "grow": [
+   { "kind": "tree", "size": 2, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "strider", "size": 2, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "island scatter with own kinds",
+  "pink granite"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,135 @@
+{
+ "v": 1,
+ "id": "orchard",
+ "name": "Orchard",
+ "title": "Stars planted in rows",
+ "seed": 284149,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "stellarengine",
+  "starlift"
+ ],
+ "idea": "Somebody has moved nine thousand stars into straight rows, thinned the bright ones that would not last, and gone away while they grow.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 26,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6379
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 14,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "A plain hill with a bench on it.",
+ "weather": "Mild.",
+ "sky": "Stars in straight rows, evenly spaced, orange, all of one brightness; then, past the last row, the ordinary mess.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "plain good woods and beasts",
+  "web": "ordinary",
+  "moves": "walk"
+ },
+ "people": {
+  "who": "the gardeners, never seen",
+  "state": "gone",
+  "power": 0,
+  "high": "moving stars, waiting",
+  "build": "rows",
+  "why": "small orange suns last seventy thousand million years",
+  "ruins": "the rows drift apart in a thousand million"
+ },
+ "see": "A night sky ruled like a field.",
+ "later": "There are gaps where one has died. Each has a small new red one in it.",
+ "stand": {
+  "where": "the bench, which nobody admits to having made",
+  "when": "midnight in autumn, looking down the rows"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 4 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "starrows"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "space-builders",
+  "terrain-shared",
+  "universe-catalogue"
+ ],
+ "needs": [
+  "star positions replaced by a planted lattice in one region"
+ ],
+ "lends": [
+  "planted stars"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

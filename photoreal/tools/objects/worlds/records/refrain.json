@@ -1,0 +1,122 @@
+{
+ "v": 1,
+ "id": "refrain",
+ "name": "Refrain",
+ "title": "A song with no singer",
+ "seed": 686481,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "The liveliest thing here is a tune: it lives by being sung, jumps from beast to beast, changes, and makes the ones who carry it breed less.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 17,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.8809
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 17,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.55
+ },
+ "ground": "Wooded valleys, each with an echo.",
+ "weather": "Still evenings.",
+ "sky": "Gold.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 11,
+  "plans": "tree-top drummers, deaf cousins, a tune",
+  "web": "trees, drummers, and the tune that feeds on their evenings",
+  "moves": "drummers climb to sing and forget to eat"
+ },
+ "people": null,
+ "see": "Birdless trees full of small animals, all singing the same six notes.",
+ "later": "In the next valley they are deaf. They are doing very well.",
+ "stand": {
+  "where": "the pass between the singing valley and the silent one",
+  "when": "dusk, when it starts"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 6, "n": 11 }
+  ],
+  "beasts": [
+   { "kind": "flock", "size": 1, "n": 7 }
+  ],
+  "build": [],
+  "sky": [
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a sound that is passed on and changes, from seed and time"
+ ],
+ "lends": [
+  "living tune",
+  "deaf valley"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "that a tune may be counted among the living"
+  }
+ ]
+}

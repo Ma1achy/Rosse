@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "fizz",
+ "name": "Fizz",
+ "title": "The sparkling sea",
+ "seed": 840103,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "solvents"
+ ],
+ "idea": "The sea is liquid carbon dioxide under forty-five bars of its own vapour, and every wave goes off like soda water.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.6,
+  "radius": 1.135,
+  "day": 30,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.78,
+   "lum": 0.37,
+   "teff": 4900,
+   "far": 1.912
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 45,
+  "mix": {
+   "CO2": 0.97,
+   "N2": 0.03
+  }
+ },
+ "T": -6,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "carbonic",
+  "cover": 0.5
+ },
+ "ground": "Grey stone, etched and full of holes.",
+ "weather": "Thick wind you could lean on; rain that boils as it lands.",
+ "sky": "Pale, soft, bright at the horizon.",
+ "life": null,
+ "people": null,
+ "see": "A clear, thin, restless sea whose foam hisses.",
+ "later": "Water here is a stone: white pebbles of ice bob in the surf and wash up as shingle.",
+ "stand": {
+  "where": "the splash line",
+  "when": "on a warm afternoon, when the whole shallows boil"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 4, "n": 1 },
+  "ground": "pitted",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "foam"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a liquid nearly as thin as its air; weak waves"
+ ],
+ "lends": [
+  "carbonic sea",
+  "fizzing surf"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

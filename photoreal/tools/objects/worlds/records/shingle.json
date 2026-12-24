@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "shingle",
+ "name": "Shingle",
+ "title": "Inside the ring",
+ "seed": 482039,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The great ring is only as thick as a house is high, and from inside it is a plain of slowly knocking snowballs.",
+ "body": {
+  "kind": "ring",
+  "made": "other",
+  "mass": 0.000001,
+  "radius": 20,
+  "day": 10,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.1,
+  "inner": 0.06,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 9.535
+  }
+ ],
+ "host": {
+  "mass": 95,
+  "radius": 9.4,
+  "far": 120,
+  "rings": true
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -178,
+ "swing": 5,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A sheet of ice boulders ten metres thick and three hundred thousand km wide.",
+ "weather": "Soft knocks: boulder on boulder at a snail's pace.",
+ "sky": "Half the sky is a giant in gold bands; the other half is white rubble to a flat horizon.",
+ "life": null,
+ "people": null,
+ "see": "White boulders in a layer, touching and parting, out to a horizon as straight as a ruler.",
+ "later": "Clumps form, stretch and come apart in hours: the plain is making and unmaking itself.",
+ "stand": {
+  "where": "head and shoulders above the plane",
+  "when": "when the giant's shadow sweeps over, twice a turn"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 5, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "host",
+   "ringplane"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-giants",
+  "rings-ice-2"
+ ],
+ "needs": [],
+ "lends": [
+  "ring from inside"
+ ],
+ "asks": {
+  "ground": {
+   "on": "none",
+   "T": [
+    -270,
+    5
+   ]
+  }
+ },
+ "broken": []
+}

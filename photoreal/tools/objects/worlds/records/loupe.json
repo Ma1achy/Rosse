@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "loupe",
+ "name": "Loupe",
+ "title": "The dark lens",
+ "seed": 219605,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The sun's companion is a black hole nobody can see, except that stars bend round it, and twice a century it swells one into a ring.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 30,
+  "locked": false,
+  "tilt": 2,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9967
+  },
+  {
+   "kind": "black hole",
+   "mass": 8,
+   "lum": 1e-9,
+   "teff": 1000,
+   "far": 1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": 15,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Pale stone plain.",
+ "weather": "Clear skies nine days in ten.",
+ "sky": "One place among the stars where they slide aside, as round a drop of water.",
+ "life": null,
+ "people": null,
+ "see": "A star that opens, like an eye, into a circle of light, and closes.",
+ "later": "It takes a field glass to see the ring; by eye the star only brightens. The dark thing in the middle is thousands of times too small to show.",
+ "stand": {
+  "where": "the plain, with the right night marked a lifetime ahead",
+  "when": "the nine minutes of the ring"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "sandstone",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "lensring"
+  ]
+ },
+ "uses": [
+  "compact-look-4",
+  "lensing-system",
+  "many-suns",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "black hole companion",
+  "star rings"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

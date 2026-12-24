@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "taut",
+ "name": "Taut",
+ "title": "Pulled like an egg",
+ "seed": 150306,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It circles so close that its star has pulled it to the shape of an egg, and the ground is cracked in lines that point at the sun.",
+ "body": {
+  "kind": "planet",
+  "made": "iron",
+  "mass": 2,
+  "radius": 1.05,
+  "day": 29.2,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.45,
+   "lum": 0.041,
+   "teff": 3600,
+   "far": 0.01711
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.0005,
+  "mix": {
+   "Na": 0.5,
+   "SiO": 0.5
+  }
+ },
+ "T": 610,
+ "swing": 160,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Fields of parallel cracks, thousands of km long, all toward the sun.",
+ "weather": "Thin metal haze.",
+ "sky": "A red sun forty degrees wide.",
+ "life": null,
+ "people": null,
+ "see": "Straight cracks, side by side, running to a great red disc on the horizon.",
+ "later": "On the point of the egg you weigh a third less than at its waist.",
+ "stand": {
+  "where": "astride one crack, facing the sun",
+  "when": "always the same hour"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "cracked",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "hugesun",
+   "redsun"
+  ]
+ },
+ "uses": [
+  "planet-lava",
+  "planet-surfaces",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "egg-shaped globe",
+  "sunward cracks"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
+ "broken": []
+}

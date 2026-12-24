@@ -1,0 +1,128 @@
+{
+ "v": 1,
+ "id": "draw",
+ "name": "Draw",
+ "title": "Three km down for water",
+ "seed": 106970,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The water has been sinking for ten thousand years and they have followed it with stairs, so each town is now three km deep and has one street: down.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.85,
+  "radius": 0.9509,
+  "day": 28,
+  "locked": false,
+  "tilt": 16,
+  "ecc": 0.01,
+  "age": 5.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.76,
+   "lum": 0.334,
+   "teff": 4800,
+   "far": 0.5065
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 33,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0
+ },
+ "ground": "Stone desert with square pits, each pit a staircase turned inside out.",
+ "weather": "None for ninety years at a time.",
+ "sky": "White.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.2,
+  "plans": "grey thin-shinned people who sweat nothing, wall lichens, blind well shrimp",
+  "web": "lichen, shrimp, people",
+  "moves": "climb in counted breaths"
+ },
+ "people": {
+  "who": "well people, half a million",
+  "state": "living",
+  "power": 80000000,
+  "high": "stone, bronze, bucket chains",
+  "build": "inverted towers of stairs, cool rooms off each landing",
+  "why": "the water went; they went after it",
+  "ruins": "pits that hold a little sky"
+ },
+ "see": "A square hole with zigzag stairs going into the dark, and small lamps on them.",
+ "later": "The top steps are worn through by feet, the middle ones by water carriers' poles, the bottom ones are wet and new.",
+ "stand": {
+  "where": "the first landing",
+  "when": "noon, sun for once straight down the shaft"
+ },
+ "look": {
+  "land": { "kind": "canyon", "size": 9, "n": 1 },
+  "ground": "sandstone",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "steps", "size": 6, "n": 3 },
+   { "kind": "lamp", "size": 3, "n": 7 }
+  ],
+  "sky": [
+   "clear",
+   "shaft"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "stair wells",
+  "downward towns"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    3,
+    63
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "haar",
+ "name": "Haar",
+ "title": "Moss on the seaward side",
+ "seed": 601666,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "It never rains on land; all the water comes in as fog, so everything alive leans to face the sea.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 24,
+  "locked": false,
+  "tilt": 21,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.76,
+   "lum": 0.334,
+   "teff": 4800,
+   "far": 0.5841
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.2,
+   "CO2": 0.01
+  }
+ },
+ "T": 13,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.66
+ },
+ "ground": "Black rock and grey sand; every stone green on the side that faces the sea.",
+ "weather": "No rain, ever. Fog walks in from a cold sea at dawn and is gone by ten.",
+ "sky": "White, then suddenly blue.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.5,
+  "plans": "hair mosses, comb-shaped bushes, wire-thin web keepers",
+  "web": "moss combs fog; web keepers harvest drops and sell the shade to nobody",
+  "moves": "web keepers crawl out at dawn, hide by noon"
+ },
+ "people": null,
+ "see": "Walking inland the stones are bare; look back, and all of them are green.",
+ "later": "Threads of moss as fine as hair hang between stones, strung by animals who drink from them and never meet.",
+ "stand": {
+  "where": "a kilometre inland, looking back at the sea",
+  "when": "ten in the morning, fog tearing"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 4, "n": 1 },
+  "ground": "basalt",
+  "grow": [
+   { "kind": "fan", "size": 3, "n": 12 },
+   { "kind": "web", "size": 2, "n": 4 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "mist"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "fog combs",
+  "one-sided moss"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

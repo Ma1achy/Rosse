@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "rebuff",
+ "name": "Rebuff",
+ "title": "Waterfalls that go up",
+ "seed": 819937,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "With a quarter of our weight and thick wind, no river gets over the cliff: it reaches the edge and is blown back up as a plume.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 0.2,
+  "radius": 0.7772,
+  "day": 25,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 3.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.8138
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 3.4,
+  "mix": {
+   "N2": 0.93,
+   "CO2": 0.07
+  }
+ },
+ "T": 13,
+ "swing": 6,
+ "wind": 28,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Plateau edges two km high, wet above and dry below.",
+ "weather": "A gale that strikes the cliffs and has nowhere to go but up.",
+ "sky": "Torn white over blue.",
+ "life": null,
+ "people": null,
+ "see": "A row of white feathers standing on top of a cliff.",
+ "later": "Below the edge is desert, and in it one round lake, from the only calm day anyone could date.",
+ "stand": {
+  "where": "the desert, looking up",
+  "when": "sun behind the plumes"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 8, "n": 1 },
+  "ground": "slate",
+  "grow": [
+   { "kind": "plumejet", "size": 5, "n": 5 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clouds",
+   "lowsun",
+   "spray"
+  ]
+ },
+ "uses": [
+  "landforms-water",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "planet-wind",
+  "terrain-shared"
+ ],
+ "needs": [
+  "falls turned back by wind"
+ ],
+ "lends": [
+  "upward falls",
+  "dry foot"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

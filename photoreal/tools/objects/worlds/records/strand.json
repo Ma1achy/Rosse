@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "strand",
+ "name": "Strand",
+ "title": "Wood from nowhere",
+ "seed": 509093,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "No tree grows within three thousand km, yet every beach is stacked with them: a forest that arrives by sea.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 23,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.705
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.2,
+   "CO2": 0.01
+  }
+ },
+ "T": 1,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.72
+ },
+ "ground": "Treeless grey shore piled with silver driftwood, trunk on trunk.",
+ "weather": "Cold clean wind, sudden sun.",
+ "sky": "Torn cloud.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1,
+  "plans": "salt grasses, log borers, shaggy shore pickers",
+  "web": "borers eat the wood, pickers eat borers",
+  "moves": "pickers walk the logs with a hooked long toe"
+ },
+ "people": null,
+ "see": "Silver trunks, thousands, laid all one way by the waves.",
+ "later": "The oldest are stone.",
+ "stand": {
+  "where": "on the pile, out of the wind",
+  "when": "after a storm, new trunks still brown among the grey"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "shingle",
+  "grow": [
+   { "kind": "log", "size": 4, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "strider", "size": 3, "n": 2 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "driftwood stacks",
+  "log-walking pickers"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "colonnade",
+ "name": "Colonnade",
+ "title": "Six-sided country",
+ "seed": 370411,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One flood of lava covered half the planet and cooled so evenly that whole countries are made of six-sided steps.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.4,
+  "radius": 1.095,
+  "day": 19,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 3.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.93,
+   "lum": 0.748,
+   "teff": 5510,
+   "far": 0.917
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.7,
+   "CO2": 0.3
+  }
+ },
+ "T": 17,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.35
+ },
+ "ground": "Lava sheets a kilometre thick that cooled as six-sided columns, cut into steps by rivers.",
+ "weather": "Steady rain; waterfalls comb down the columns.",
+ "sky": "Low cloud with clear gaps.",
+ "life": null,
+ "people": null,
+ "see": "A hillside of grey six-sided stairs with water on every tread.",
+ "later": "The columns lean where the lava was still moving when it set: the slow swirls are kilometres wide.",
+ "stand": {
+  "where": "the foot of a comb-shaped waterfall",
+  "when": "sun after rain, wet stone, long shade between columns"
+ },
+ "look": {
+  "land": { "kind": "columns", "size": 7, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clouds",
+   "rain"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "columns that lean along a flow field"
+ ],
+ "lends": [
+  "six-sided steps",
+  "comb falls"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

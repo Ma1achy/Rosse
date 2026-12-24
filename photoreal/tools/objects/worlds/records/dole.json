@@ -1,0 +1,134 @@
+{
+ "v": 1,
+ "id": "dole",
+ "name": "Dole",
+ "title": "Sunlight is money",
+ "seed": 453583,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The gorges are so deep that each village has the sun for nineteen minutes a day, and by law passes it on, by mirror, to the next.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 28,
+  "locked": false,
+  "tilt": 3,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.8241
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 11,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Gorges a km deep, a village on each ledge, a mirror on each roof.",
+ "weather": "Cold in the shade, always.",
+ "sky": "A slot.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.5,
+  "plans": "pale large-eyed people, shade kale, wall goats with suckered feet",
+  "web": "kale, goats, people",
+  "moves": "climb"
+ },
+ "people": {
+  "who": "large-eyed people, sixty thousand",
+  "state": "living",
+  "power": 40000000,
+  "high": "silvered bronze, geometry",
+  "build": "ledge houses, mirror frames, a court of seconds",
+  "why": "barley needs an hour; the sun gives nineteen minutes",
+  "ruins": "mirrors gone green, still aimed"
+ },
+ "see": "A line of light jumping from roof to roof along a dark cliff.",
+ "later": "There is a debt of four seconds between two villages that has lasted two hundred years. They could settle. They like it.",
+ "stand": {
+  "where": "a middle ledge, when it is your turn",
+  "when": "eleven in the morning"
+ },
+ "look": {
+  "land": { "kind": "canyon", "size": 8, "n": 1 },
+  "ground": "slate",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 10 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "house", "size": 3, "n": 6 },
+   { "kind": "panels", "size": 3, "n": 5 }
+  ],
+  "sky": [
+   "shaft",
+   "clear"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "sunlight led by many flat mirrors, as real light"
+ ],
+ "lends": [
+  "mirror villages",
+  "light debt"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -19,
+    41
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

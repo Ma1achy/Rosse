@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "motes",
+ "name": "Motes",
+ "title": "Two comets asleep",
+ "seed": 385052,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Far out in the dark two comets have circled each other for four billion years at the pace of a crawling child.",
+ "body": {
+  "kind": "small",
+  "made": "ice",
+  "mass": 1.732e-12,
+  "radius": 0.0002197,
+  "day": 96,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 2900
+  }
+ ],
+ "moons": [
+  {
+   "mass": 4e-10,
+   "radius": 0.000825,
+   "far": 0.007
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -268,
+ "swing": 0.1,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Black crust like old snow in a street.",
+ "weather": "None. One grain lands in a year.",
+ "sky": "Stars only; the sun is just the brightest of them.",
+ "life": null,
+ "people": null,
+ "see": "A black shape against stars, very slowly changing place.",
+ "later": "You could jump the gap. It would take an afternoon.",
+ "stand": {
+  "where": "the near side of one, watching the other",
+  "when": "whenever; nothing here has a when"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "tar",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "twinrock"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planetary",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "slow comet pair",
+  "sun as star"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

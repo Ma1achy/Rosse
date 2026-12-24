@@ -1,0 +1,118 @@
+{
+ "v": 1,
+ "id": "longroot",
+ "name": "Longroot",
+ "title": "One tree, two climates",
+ "seed": 955231,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "The sun never moves, light and water are two thousand km apart, and every tree is long enough to have both.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 726,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "red dwarf",
+   "mass": 0.3,
+   "lum": 0.0144,
+   "teff": 3350,
+   "far": 0.1272
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.3,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.15,
+   "CO2": 0.05
+  }
+ },
+ "T": 12,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "A bare belt with roots like railway lines lying across it.",
+ "weather": "A dry wind from the dark side for ever.",
+ "sky": "Red sun on one horizon, stars on the other.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "trees with leaves at the hot end and mouths in the ice; root dwellers in towns along them",
+  "web": "ice, root, leaf; burrowers that tap the pipe; pluggers that mend it",
+  "moves": "pluggers run the whole root in a life"
+ },
+ "people": null,
+ "see": "Roots as thick as houses, side by side, running from the light to the dark.",
+ "later": "Put an ear to one: water going by. It fell as snow when your people had not yet begun to write.",
+ "stand": {
+  "where": "halfway, among the roots",
+  "when": "always the same red evening"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "rust",
+  "grow": [
+   { "kind": "log", "size": 8, "n": 9 },
+   { "kind": "tree", "size": 5, "n": 4 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 1, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "bigsun",
+   "redsun",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "plants 2 000 km long as one record"
+ ],
+ "lends": [
+  "continent-long root"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.163,
+    10.4
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "sap driven two thousand km"
+  }
+ ]
+}

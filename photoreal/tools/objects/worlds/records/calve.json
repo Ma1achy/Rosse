@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "calve",
+ "name": "Calve",
+ "title": "They carve the edge that falls",
+ "seed": 109615,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Their city is cut in the front of an ice shelf which breaks off every thirty years, so each generation carves it anew and sees the last one sail away.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 25,
+  "locked": false,
+  "tilt": 24,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.42
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 1.022
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.2,
+   "CO2": 0.01
+  }
+ },
+ "T": -19,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.7
+ },
+ "ground": "An ice cliff ninety metres high, three hundred km long, cut into halls and stairs.",
+ "weather": "White wind.",
+ "sky": "Blue in the ice, grey above.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.6,
+  "plans": "fat short-limbed people with chisel nails, ice weed, blubber fish",
+  "web": "weed, fish, people",
+  "moves": "slide, swim"
+ },
+ "people": {
+  "who": "chisel people, a quarter million",
+  "state": "living",
+  "power": 300000000,
+  "high": "ice, bone, lamp oil, hot wire",
+  "build": "halls of ice, coloured by lamp",
+  "why": "rock is under two km of ice",
+  "ruins": "nothing: water"
+ },
+ "see": "Arches, stairs and balconies of blue ice, with the sea beneath.",
+ "later": "Old cities go north, turning, lamps still lit by the few who chose to stay on.",
+ "stand": {
+  "where": "a boat, off the front",
+  "when": "the evening it goes"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 9, "n": 1 },
+  "ground": "blueice",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "arch", "size": 4, "n": 4 },
+   { "kind": "lamp", "size": 3, "n": 9 },
+   { "kind": "boat", "size": 4, "n": 2 }
+  ],
+  "sky": [
+   "overcast",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "ocean-2",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "carved ice lit from inside, and its break"
+ ],
+ "lends": [
+  "ice-front city",
+  "drifting old towns"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.138,
+    8.8
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -49,
+    11
+   ],
+   "p": [
+    0.275,
+    4.4
+   ]
+  }
+ },
+ "broken": []
+}

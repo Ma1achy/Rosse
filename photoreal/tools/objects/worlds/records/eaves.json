@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "eaves",
+ "name": "Eaves",
+ "title": "One roof",
+ "seed": 114930,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The rain burns, so four hundred years ago the neighbours began to join their roofs, and now one roof covers the whole land.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 25,
+  "locked": false,
+  "tilt": 6,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.92,
+   "lum": 0.716,
+   "teff": 5470,
+   "far": 0.9022
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2.2,
+  "mix": {
+   "N2": 0.75,
+   "O2": 0.2,
+   "SO2": 0.001,
+   "CO2": 0.049
+  }
+ },
+ "T": 25,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Beneath: streets, squares, fields under panes; above: a tiled plain as wide as a country, hissing.",
+ "weather": "Rain sour enough to eat stone.",
+ "sky": "From below, tiles.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 3,
+  "plans": "short wide people with hoods of their own skin, pane-grown greens",
+  "web": "greens, people, roof lichens and what eats them",
+  "moves": "trot"
+ },
+ "people": {
+  "who": "hooded people, two hundred million",
+  "state": "living",
+  "power": 30000000000,
+  "high": "tile, lead, glass, gutters beyond compare",
+  "build": "one roof, with light wells and weather towers",
+  "why": "one dry street led to another",
+  "ruins": "holes first, then islands of roof"
+ },
+ "see": "A tiled hill country with rain running off it in rivers, and smoke from ten thousand holes.",
+ "later": "No one owns it, everyone mends the bit over their head, and nobody has seen the edge.",
+ "stand": {
+  "where": "a hatch, head out, hood on",
+  "when": "rain just over, all the tiles steaming"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "brick",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 2 }
+  ],
+  "build": [
+   { "kind": "house", "size": 3, "n": 24 },
+   { "kind": "stack", "size": 4, "n": 4 }
+  ],
+  "sky": [
+   "overcast",
+   "rain"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "one roof grown over a whole settled land"
+ ],
+ "lends": [
+  "continent roof",
+  "light wells"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.275,
+    17.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -5,
+    55
+   ],
+   "p": [
+    0.55,
+    8.8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "scant",
+ "name": "Scant",
+ "title": "Dust at sunset",
+ "seed": 467661,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "rubble"
+ ],
+ "idea": "A heap of gravel so light that its dust, charged by the sun, lifts at every sunset and hangs at the height of a knee.",
+ "body": {
+  "kind": "small",
+  "made": "rock",
+  "mass": 4.545e-14,
+  "radius": 0.00004709,
+  "day": 3.6,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.291
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -27,
+ "swing": 90,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Gravel and boulders held together by almost nothing.",
+ "weather": "At each sunset the dust stands up.",
+ "sky": "Black; the horizon is a stone's throw away.",
+ "life": null,
+ "people": null,
+ "see": "At the edge of night a thin bright line of dust, floating.",
+ "later": "Your own footfall would send you up for an hour.",
+ "stand": {
+  "where": "on the dusk line, holding on to a boulder",
+  "when": "every hour and forty-eight minutes"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 6, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "floatdust",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "rings-small-bodies",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "floating dust line",
+  "gravel body"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [
+  {
+   "rule": "warmth",
+   "why": "noon warmth is meant"
+  }
+ ]
+}

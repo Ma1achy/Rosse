@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "id": "warren",
+ "name": "Warren",
+ "title": "A city and nobody in it is anybody",
+ "seed": 29838,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "termites",
+  "liquidbrains"
+ ],
+ "idea": "A city of forty thousand million rooms, with roads, farms, sewers and a parliament of sorts, built by thumb-long things without one thought between them.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.8515
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 25,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Red clay cones in even rows, over an area like a country.",
+ "weather": "Dry season, wet season.",
+ "sky": "Red dusk.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "thumb-long eight-legged builders in nine shapes; fungus farms; a big licker with a hide like cork",
+  "web": "leaf, fungus, builders, licker",
+  "moves": "lines, two-way, keeping left"
+ },
+ "people": {
+  "who": "builders, no people",
+  "state": "living",
+  "power": 8000000000,
+  "high": "clay, spit, air shafts, compost heat",
+  "build": "towers with double walls that breathe by day and night warmth",
+  "why": "each does the next thing",
+  "ruins": "cones that last four thousand years empty"
+ },
+ "see": "Red towers to the horizon, all the same distance apart.",
+ "later": "It has a map room: a chamber laid out like the whole. No one looks at it. It is just where that chamber always goes.",
+ "stand": {
+  "where": "the top of a dead tower",
+  "when": "the evening the winged ones leave, from every tower at once"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "brick",
+  "grow": [],
+  "beasts": [
+   { "kind": "crawler", "size": 2, "n": 9 }
+  ],
+  "build": [
+   { "kind": "tower", "size": 6, "n": 18 }
+  ],
+  "sky": [
+   "lowsun",
+   "dust"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "mindless city",
+  "breathing towers"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -5,
+    55
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

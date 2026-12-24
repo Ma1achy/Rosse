@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "pewter",
+ "name": "Pewter",
+ "title": "A sea under one cloud",
+ "seed": 322186,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "A whole sea world under one unbroken cloud, where nothing has ever cast a shadow.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 20,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 1.079
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2.1,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.06,
+   "O2": 0.04
+  }
+ },
+ "T": 16,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.93
+ },
+ "ground": "Low islands of wet grey stone without a tree.",
+ "weather": "One unbroken deck of high cloud, drizzle that hardly falls.",
+ "sky": "White-grey from edge to edge; the sun has never been a disc here.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.4,
+  "plans": "drifting green cells, thin slime on the stones",
+  "web": "cells live on light through cloud, slime on what the waves leave",
+  "moves": "nothing moves but the sea"
+ },
+ "people": null,
+ "see": "Grey water, grey stone, and no line where the sky begins.",
+ "later": "After an hour the eye finds forty greys, and one of them is faintly green where the sea is alive.",
+ "stand": {
+  "where": "the last stone of a spit, water on three sides",
+  "when": "any hour; at noon the grey is warmest"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 2, "n": 1 },
+  "ground": "basalt",
+  "grow": [
+   { "kind": "mat", "size": 1, "n": 9 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overcast"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "shadowless light",
+  "wet grey stone"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.263,
+    16.8
+   ]
+  }
+ },
+ "broken": []
+}

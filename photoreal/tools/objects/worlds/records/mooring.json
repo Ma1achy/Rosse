@@ -1,0 +1,132 @@
+{
+ "v": 1,
+ "id": "mooring",
+ "name": "Mooring",
+ "title": "Sixty people and a kettle",
+ "seed": 380638,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A small human station far from home, where nothing much happens: sixty people, a greenhouse, a football pitch marked in soot.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.09,
+  "radius": 0.474,
+  "day": 225,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 1.682
+  }
+ ],
+ "host": {
+  "mass": 200,
+  "radius": 9.6,
+  "far": 1100,
+  "rings": true
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.92,
+   "CH4": 0.02,
+   "CO2": 0.06
+  }
+ },
+ "T": -39,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0
+ },
+ "ground": "Snow plain, pressure ridges, eleven huts on legs, a flagged path.",
+ "weather": "Blown snow three days in five.",
+ "sky": "A gold giant with a ring standing up behind the ridge.",
+ "life": null,
+ "people": {
+  "who": "humans, sixty",
+  "state": "living",
+  "power": 4000000,
+  "high": "a hundred years past ours; plenty of tape",
+  "build": "huts on legs, tanks, a mast, a sauna",
+  "why": "measuring the ice",
+  "ruins": "legs in the snow, after fifty years"
+ },
+ "see": "A row of yellow windows under a ringed giant.",
+ "later": "Someone has been painting the doors a new colour each winter for twenty-two years. They are on green again.",
+ "stand": {
+  "where": "the end of the flagged path, looking back",
+  "when": "giant-rise, windows lit"
+ },
+ "look": {
+  "land": { "kind": "ridges", "size": 3, "n": 1 },
+  "ground": "snow",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "house", "size": 4, "n": 6 },
+   { "kind": "masts", "size": 5, "n": 2 },
+   { "kind": "panels", "size": 3, "n": 2 }
+  ],
+  "sky": [
+   "host",
+   "drift",
+   "stars"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "discs-systems",
+  "planet-air",
+  "planet-giants",
+  "rings-ice-2",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "polar outpost kit"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -69,
+    -9
+   ],
+   "p": [
+    0.2,
+    3.2
+   ]
+  }
+ },
+ "broken": []
+}

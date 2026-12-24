@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "cantle",
+ "name": "Cantle",
+ "title": "A city built to be sung in",
+ "seed": 547916,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Law, prices, news and quarrels are all sung at dusk by everyone at once, and the whole city is shaped so that each voice reaches one place.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 29,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.847
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.19,
+   "CO2": 0.02
+  }
+ },
+ "T": 19,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "A horseshoe valley, every wall of it carved.",
+ "weather": "Still evenings.",
+ "sky": "Gold, then deep.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "wide-chested people with two voices; terrace crops",
+  "web": "terraces, people",
+  "moves": "walk"
+ },
+ "people": {
+  "who": "two-voiced people, ninety thousand",
+  "state": "living",
+  "power": 30000000,
+  "high": "stone, bronze, water wheels",
+  "build": "sound hoods, hush walls, stairs with a pitch",
+  "why": "dark comes fast in the valley, and they see badly",
+  "ruins": "carved cliffs that hum in wind"
+ },
+ "see": "Carved hoods and hollows up both sides of a valley, thousands, all aimed at one another.",
+ "later": "There is one spot at the bottom where every voice in the city can be heard. It is kept empty.",
+ "stand": {
+  "where": "that spot, once",
+  "when": "dusk"
+ },
+ "look": {
+  "land": { "kind": "canyon", "size": 6, "n": 1 },
+  "ground": "sandstone",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 5 }
+  ],
+  "build": [
+   { "kind": "domes", "size": 4, "n": 9 },
+   { "kind": "arch", "size": 5, "n": 4 }
+  ],
+  "sky": [
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "form of a town from paths of sound"
+ ],
+ "lends": [
+  "sound hoods",
+  "dusk parliament"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -11,
+    49
+   ],
+   "p": [
+    0.4,
+    6.4
+   ]
+  }
+ },
+ "broken": []
+}

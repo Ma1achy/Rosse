@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "parley",
+ "name": "Parley",
+ "title": "Minds without a single wall",
+ "seed": 691509,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "khipu"
+ ],
+ "idea": "The wisest people for a hundred light years own nothing, build nothing, and leave as their only mark knots tied in living kelp.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 28,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 5.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.9846
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.8,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.18,
+   "CO2": 0.02
+  }
+ },
+ "T": 16,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.88
+ },
+ "ground": "Open sea; kelp lines.",
+ "weather": "Long swells.",
+ "sky": "High cloud.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.5,
+  "plans": "ten-metre swimmers with a ruff of fine arms; kelp; shoal food",
+  "web": "kelp, shoals, swimmers",
+  "moves": "a slow roll; the ruff works alone"
+ },
+ "people": {
+  "who": "ruffed swimmers, forty thousand",
+  "state": "living",
+  "power": 6000000,
+  "high": "knots, tides by heart, medicine",
+  "build": "nothing",
+  "why": "they have discussed it",
+  "ruins": "knots grow with the kelp, and are kept up"
+ },
+ "see": "A line of kelp on the swell with a knot in it, then another.",
+ "later": "It is an argument, twelve thousand years long, about whether to build. It is getting close.",
+ "stand": {
+  "where": "a small boat, by the newest knot",
+  "when": "when one comes up to read it"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 3, "n": 1 },
+  "ground": "teal",
+  "grow": [
+   { "kind": "web", "size": 3, "n": 5 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 6, "n": 2 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "knot writing",
+  "city-less minds"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.225,
+    14.4
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -14,
+    46
+   ],
+   "p": [
+    0.45,
+    7.2
+   ]
+  }
+ },
+ "broken": []
+}

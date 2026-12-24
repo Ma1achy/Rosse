@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "beat",
+ "name": "Beat",
+ "title": "Under a dead star",
+ "seed": 541884,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "pulsar"
+ ],
+ "idea": "Its sun is a dead star the size of a town, and the only daylight is the glow that its rays strike in the deep air.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 4,
+  "radius": 1.454,
+  "day": 1510,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "neutron star",
+   "mass": 1.4,
+   "lum": 0.03,
+   "teff": 1000000,
+   "far": 0.3464
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 70,
+  "mix": {
+   "N2": 0.7,
+   "CO2": 0.3
+  }
+ },
+ "T": 28,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Dark smooth hills; nothing on them has ever had a shadow.",
+ "weather": "Thick, warm, still.",
+ "sky": "Even dull violet everywhere, with slow curtains of light that never stop.",
+ "life": null,
+ "people": null,
+ "see": "A violet sky without a source, rippling.",
+ "later": "Under the slow ripple there is a quick one, six hundred a second: too fast to see, but a stone held to the teeth hums.",
+ "stand": {
+  "where": "a hilltop, in a suit made for deep water",
+  "when": "at the foot of the fixed noon"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "violet",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "aurora",
+   "haze"
+  ]
+ },
+ "uses": [
+  "compact-objects",
+  "planet-air",
+  "planet-aurora",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "air that glows under hard rays"
+ ],
+ "lends": [
+  "glow-lit ground",
+  "aurora as daylight"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

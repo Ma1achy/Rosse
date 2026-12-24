@@ -1,0 +1,114 @@
+{
+ "v": 1,
+ "id": "scoria",
+ "name": "Scoria",
+ "title": "Cold spots in the melt",
+ "seed": 924790,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "feinshap"
+ ],
+ "idea": "In a sea of lava the living things are the cool parts: rafts of dark crystal that keep themselves colder than what they swim in.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 3.6,
+  "radius": 1.413,
+  "day": 21.9,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 1.5,
+  "inner": 0.06,
+  "albedo": 0.2
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.7,
+   "lum": 0.24,
+   "teff": 4500,
+   "far": 0.01633
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.02,
+  "mix": {
+   "Na": 0.6,
+   "SiO": 0.4
+  }
+ },
+ "T": 1180,
+ "swing": 120,
+ "wind": 6,
+ "liquid": {
+  "what": "rock",
+  "cover": 0.8
+ },
+ "ground": "Melt, skinned with black plates that drift.",
+ "weather": "Hot metal fog.",
+ "sky": "A sun forty times too wide.",
+ "life": {
+  "chem": "melt",
+  "feeds": "heat",
+  "stand": 0.5,
+  "plans": "plated rafts with a keel, crust weeds, plate thieves",
+  "web": "weeds sort crystal from melt; rafts graze; thieves steal cold plates",
+  "moves": "rafts steer by melting one edge"
+ },
+ "people": null,
+ "see": "Dark shapes steering across a bright sea.",
+ "later": "A dead one lightens from the edge inward, and is gone in a minute.",
+ "stand": {
+  "where": "a stiff bank, briefly",
+  "when": "at the edge of night, where rafts gather to split"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 3, "n": 1 },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [
+   { "kind": "crawler", "size": 5, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "hugesun",
+   "glow"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air",
+  "planet-lava",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "cool rafts on melt",
+  "dark-on-bright life"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    300,
+    9999
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0025,
+    0.16
+   ]
+  }
+ },
+ "broken": []
+}

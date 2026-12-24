@@ -1,0 +1,134 @@
+{
+ "v": 1,
+ "id": "ambit",
+ "name": "Ambit",
+ "title": "A city shaped like a ring",
+ "seed": 960337,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "When someone dies the house is sealed as their tomb and the family builds outward, so the city is a ring, living at the rim, walking slowly away from its dead.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.23,
+   "lum": 2.29,
+   "teff": 6290,
+   "far": 1.437
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 21,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "A plain with a ring of lights sixty km across, dark inside.",
+ "weather": "Dry, still.",
+ "sky": "Red dusk.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "narrow upright people with folded shoulders, irrigated beans",
+  "web": "beans, people",
+  "moves": "walk, always sunwise"
+ },
+ "people": {
+  "who": "folded people, six million",
+  "state": "living",
+  "power": 5000000000,
+  "high": "brick, iron, trams",
+  "build": "a ring forty streets thick",
+  "why": "one does not live in another's house",
+  "ruins": "the whole inside is ruin, and always was"
+ },
+ "see": "A bright circle at night with a black middle.",
+ "later": "You can walk inward through the ages, street by street, doors shut on both sides, until the houses are only stones.",
+ "stand": {
+  "where": "the last lit street, looking in",
+  "when": "dusk"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "brick",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "house", "size": 4, "n": 16 },
+   { "kind": "lamp", "size": 3, "n": 6 }
+  ],
+  "sky": [
+   "lowsun",
+   "stars"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a town that grows as a ring and leaves its middle"
+ ],
+ "lends": [
+  "ring city",
+  "sealed houses"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -9,
+    51
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

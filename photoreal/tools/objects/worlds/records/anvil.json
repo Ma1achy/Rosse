@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "anvil",
+ "name": "Anvil",
+ "title": "The bare core",
+ "seed": 485831,
+ "group": "strange",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "Blows have stripped a planet to its iron core, and where cliffs broke clean they show crystal faces a kilometre long.",
+ "body": {
+  "kind": "planet",
+  "made": "iron",
+  "mass": 0.35,
+  "radius": 0.5633,
+  "day": 70,
+  "locked": false,
+  "tilt": 3,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.78,
+   "lum": 0.37,
+   "teff": 4900,
+   "far": 0.3543
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": 77,
+ "swing": 170,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Nickel iron from pole to pole, frozen splashes, cliffs with crystal faces a km long.",
+ "weather": "None. Particles from the star ride the field lines down to two bright ovals.",
+ "sky": "Black.",
+ "life": null,
+ "people": null,
+ "see": "A dark metal plain with straight bright cross-lines, like a cut blade.",
+ "later": "Knock on it and somebody on the other side could hear, eleven minutes later.",
+ "stand": {
+  "where": "the foot of a split cliff",
+  "when": "low sun, one crystal set flashing, then the next"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 6, "n": 1 },
+  "ground": "iron",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "glint"
+  ]
+ },
+ "uses": [
+  "planet-surfaces",
+  "terrain-shared"
+ ],
+ "needs": [
+  "etched iron pattern at km size"
+ ],
+ "lends": [
+  "iron ground",
+  "crystal cliffs"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "crystal faces a km long; the largest we know of, in meteorites, are metres"
+  }
+ ]
+}

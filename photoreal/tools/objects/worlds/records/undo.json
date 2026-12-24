@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "undo",
+ "name": "Undo",
+ "title": "They are putting it back",
+ "seed": 802385,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A people that had covered its planet is taking it apart again, brick by brick, with care, in the reverse order of building.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 22,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.76,
+   "lum": 0.334,
+   "teff": 4800,
+   "far": 0.5601
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 18,
+ "swing": 11,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Half a great city, neatly ending; beyond the line, young wood in rows going ragged.",
+ "weather": "Good clean rain.",
+ "sky": "Clearer each year.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 11,
+  "plans": "returning wood, returning beasts from a seed vault, people",
+  "web": "web being rebuilt from the bottom",
+  "moves": "walk"
+ },
+ "people": {
+  "who": "two hundred million, once nine thousand million",
+  "state": "leaving",
+  "power": 800000000000,
+  "high": "all we know; mostly used for taking apart",
+  "build": "crane towns that unbuild themselves last",
+  "why": "they looked at old pictures",
+  "ruins": "none; that is the point"
+ },
+ "see": "A cut edge of city: towers, then half towers, then flowers.",
+ "later": "The last building to go will be the first one ever made, a sheepfold. They have not agreed about that one.",
+ "stand": {
+  "where": "the line, which moves nine metres a day",
+  "when": "morning shift"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 7 },
+   { "kind": "grass", "size": 1, "n": 12 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 },
+   { "kind": "herd", "size": 2, "n": 2 }
+  ],
+  "build": [
+   { "kind": "stack", "size": 7, "n": 5 },
+   { "kind": "masts", "size": 6, "n": 3 }
+  ],
+  "sky": [
+   "clouds",
+   "clear"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "town history run backwards"
+ ],
+ "lends": [
+  "unbuilding edge"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -12,
+    48
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

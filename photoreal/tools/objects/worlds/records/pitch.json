@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "pitch",
+ "name": "Pitch",
+ "title": "Black felt that eats rays",
+ "seed": 319571,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "radiolysis",
+  "pulsar"
+ ],
+ "idea": "By a dead star's hard rays a black felt lives on radiation as grass does on light, and shades everything beneath it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.6,
+  "radius": 1.135,
+  "day": 1930,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.9,
+  "inner": 0.1,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "neutron star",
+   "mass": 1.4,
+   "lum": 0.02,
+   "teff": 900000,
+   "far": 0.4082
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 9,
+  "mix": {
+   "CO2": 0.7,
+   "N2": 0.3
+  }
+ },
+ "T": 11,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Rock under black felt a metre thick, soft as fur.",
+ "weather": "Slow thick wind.",
+ "sky": "Violet dusk without end.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "radiation",
+  "stand": 0.8,
+  "gets": 0.4,
+  "plans": "felt of black threads, blind white under-felt folk of forty kinds",
+  "web": "felt eats rays; the rest eat felt",
+  "moves": "felt stands up toward the source"
+ },
+ "people": null,
+ "see": "Black hills with no shine on them at all, like holes in the view.",
+ "later": "Lift an edge: white, soft, eyeless things in the safe dark, thousands.",
+ "stand": {
+  "where": "a fold in the felt",
+  "when": "when a storm on the star makes the felt rise like hackles"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "varnish",
+  "grow": [
+   { "kind": "mat", "size": 4, "n": 14 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "aurora",
+   "violet"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "ray-eating felt",
+  "life under a rug"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    1.13,
+    72
+   ]
+  }
+ },
+ "broken": []
+}

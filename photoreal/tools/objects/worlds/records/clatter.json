@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "clatter",
+ "name": "Clatter",
+ "title": "Hail with rings",
+ "seed": 772094,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The thick air holds hailstones up for weeks, and they come down as big as barrels, with a ring for every trip.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 2.6,
+  "radius": 1.294,
+  "day": 15,
+  "locked": false,
+  "tilt": 22,
+  "ecc": 0.01,
+  "age": 3.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.04,
+   "lum": 1.17,
+   "teff": 5860,
+   "far": 1.708
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 14,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2
+  }
+ },
+ "T": 38,
+ "swing": 12,
+ "wind": 14,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Dented bare rock; ice balls heaped in hollows.",
+ "weather": "Storms twenty km tall whose updraughts can hold a barrel.",
+ "sky": "Black-green under the storm, gold beyond.",
+ "life": null,
+ "people": null,
+ "see": "White balls the size of barrels, lying in a dented field.",
+ "later": "Cut one: grey, clear, grey, clear, and one yellow ring from a dust storm on the other side of the planet.",
+ "stand": {
+  "where": "under a rock roof, the storm just past",
+  "when": "the first sun on the heaps"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 3, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "storm",
+   "hail",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "planet-weather",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "giant hail",
+  "dented rock"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    43
+   ]
+  }
+ },
+ "broken": []
+}

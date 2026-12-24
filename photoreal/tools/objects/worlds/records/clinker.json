@@ -1,0 +1,102 @@
+{
+ "v": 1,
+ "id": "clinker",
+ "name": "Clinker",
+ "title": "Hail of stone",
+ "seed": 420391,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "rockrain"
+ ],
+ "idea": "Rock evaporates on the day side and comes down as pebble hail at the edge of night, for ever, on one shore.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 5,
+  "radius": 1.5,
+  "day": 12.4,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.2
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.75,
+   "lum": 0.316,
+   "teff": 4750,
+   "far": 0.01147
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.05,
+  "mix": {
+   "Na": 0.6,
+   "SiO": 0.4
+  }
+ },
+ "T": 1690,
+ "swing": 300,
+ "wind": 900,
+ "liquid": {
+  "what": "rock",
+  "cover": 0.5
+ },
+ "ground": "A sea of melt under the sun; at its edge a shore built only of fallen pebbles.",
+ "weather": "Rock boils off the day side, blows over the edge faster than sound and falls as warm hail.",
+ "sky": "A white sun fifty times too wide, always at the same height; dark behind.",
+ "life": null,
+ "people": null,
+ "see": "A red-lit beach of black pebbles, and more of them falling.",
+ "later": "The sea is slowly sorting itself: what falls here is not what boils there, so the shore is another stone each million years.",
+ "stand": {
+  "where": "the lee of the pebble bank, on the night side",
+  "when": "any time; it never changes"
+ },
+ "look": {
+  "land": { "kind": "dunes", "size": 4, "n": 1 },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "hugesun",
+   "hail",
+   "glow"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-lava",
+  "planet-wind",
+  "terrain-shared"
+ ],
+ "needs": [
+  "rock vapour air",
+  "stone hail that builds a beach"
+ ],
+ "lends": [
+  "pebble-hail shore",
+  "melt sea"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    300,
+    9999
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

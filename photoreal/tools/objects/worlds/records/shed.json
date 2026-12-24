@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "id": "shed",
+ "name": "Shed",
+ "title": "One night of leaves",
+ "seed": 436812,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "All the trees of a continent are one kin and drop every leaf in the same night, at the first hard frost.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 31,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.22,
+   "lum": 2.22,
+   "teff": 6270,
+   "far": 1.571
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 7,
+ "swing": 17,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Rolling forest, one kind of tall grey tree to every horizon.",
+ "weather": "Long mild autumn, then one clear night of hard frost.",
+ "sky": "High and still on the night it happens.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 25,
+  "plans": "one tall tree joined at the root, leaf swimmers that live only in the drift",
+  "web": "tree, fungi, swimmers that eat leaf and are gone by spring",
+  "moves": "swimmers push through the drift like moles"
+ },
+ "people": null,
+ "see": "A bare forest standing knee-deep in fresh copper.",
+ "later": "The sound came first: from the hills it was heard as surf, moving south at walking pace.",
+ "stand": {
+  "where": "a clearing, at sunrise after the night",
+  "when": "the first sunrise after the frost"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "copper",
+  "grow": [
+   { "kind": "trunk", "size": 7, "n": 16 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 1, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "one-night leaf fall",
+  "leaf drift"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

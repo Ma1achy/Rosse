@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "brief",
+ "name": "Brief",
+ "title": "Ten days of summer",
+ "seed": 161164,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Its path is so long and thin that the whole of summer, from bud to seed, has to happen in ten days.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 30,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.62,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.9792
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.77,
+   "O2": 0.2,
+   "CO2": 0.03
+  }
+ },
+ "T": -14,
+ "swing": 50,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Frozen ponds, brown stalks, tight buds with fur.",
+ "weather": "Eleven months of frost, then ten days that burn.",
+ "sky": "The sun swells to three times its width and shrinks again.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 2,
+  "plans": "fur-budded stalks, one-week fliers, egg stones",
+  "web": "stalks, fliers, eggs that need the frost",
+  "moves": "fliers never land after hatching"
+ },
+ "people": null,
+ "see": "Ice on the pond and a sun that is bigger than yesterday.",
+ "later": "You can hear it: a hillside of buds splitting is like rain.",
+ "stand": {
+  "where": "a south bank with a pond below",
+  "when": "day three, everything opening"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "frost",
+  "grow": [
+   { "kind": "stalk", "size": 4, "n": 20 },
+   { "kind": "cup", "size": 3, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "flock", "size": 1, "n": 12 }
+  ],
+  "build": [],
+  "sky": [
+   "bigsun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "ten-day summer",
+  "fur buds"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.2,
+    12.8
+   ]
+  }
+ },
+ "broken": []
+}

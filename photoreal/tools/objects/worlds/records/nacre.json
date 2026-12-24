@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "nacre",
+ "name": "Nacre",
+ "title": "The cliffs that change as you walk",
+ "seed": 439886,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A whole coast is opal, so every step you take turns a green cliff red, or a red one blue.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 5.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.8575
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": 29,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.2
+ },
+ "ground": "Cliffs of precious opal: tiny glass balls, all of one size, settled in still lakes for ten million years.",
+ "weather": "Dry, sharp light.",
+ "sky": "Blue.",
+ "life": null,
+ "people": null,
+ "see": "A milk-white cliff with a green fire going along it at your own walking pace.",
+ "later": "Two people never see the same cliff. Holding hands helps a little.",
+ "stand": {
+  "where": "the beach, walking",
+  "when": "early sun, from behind you"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 8, "n": 1 },
+  "ground": "opal",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "crags",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "colour from ordered grains, by angle, at cliff size"
+ ],
+ "lends": [
+  "opal cliffs"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

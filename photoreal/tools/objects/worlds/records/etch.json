@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "etch",
+ "name": "Etch",
+ "title": "Rain that never lands",
+ "seed": 319647,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "seager-venus",
+  "acid"
+ ],
+ "idea": "Life in acid cloud drops: when its drop grows and falls it dries to a spore, waits in the haze below, and is blown up again.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.85,
+  "radius": 0.9509,
+  "day": 1400,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.22,
+   "lum": 2.22,
+   "teff": 6270,
+   "far": 1.034
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.6,
+  "mix": {
+   "CO2": 0.96,
+   "N2": 0.04
+  }
+ },
+ "T": 61,
+ "swing": 20,
+ "wind": 60,
+ "liquid": {
+  "what": "acid",
+  "cover": 0.05
+ },
+ "ground": "Not here: forty-eight km below, at red heat.",
+ "weather": "Yellow-white acid cloud; the rain dries up before it is halfway down.",
+ "sky": "Glare without a source, pale lemon.",
+ "life": {
+  "chem": "acid",
+  "feeds": "light",
+  "stand": 0.02,
+  "plans": "one-celled swimmers in drops, wax-coated spores",
+  "web": "cells use light and sulphur; spores wait; others eat spores",
+  "moves": "drops fall, spores rise"
+ },
+ "people": null,
+ "see": "A lemon-white fog with darker streaks hanging from it.",
+ "later": "The streaks are not rain. They are the dead season: falling spores, a thousand million tonnes of them.",
+ "stand": {
+  "where": "the cloud base, on a balloon",
+  "when": "when an updraught turns a streak into a fountain"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 6, "n": 1 },
+  "ground": "gold",
+  "grow": [
+   { "kind": "foam", "size": 3, "n": 9 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "yellow",
+   "drops"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "giant-descent",
+  "motion",
+  "other-life",
+  "planet-air",
+  "planet-climate",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "spore cycle",
+  "hanging streaks"
+ ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  },
+  "life": {
+   "on": "cloud",
+   "p": [
+    0.075,
+    4.8
+   ]
+  }
+ },
+ "broken": []
+}

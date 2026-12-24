@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "id": "marl",
+ "name": "Marl",
+ "title": "Milk in the sea",
+ "seed": 733759,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Countless tiny shells bloom each summer and turn the sea to milk, and the cliffs are nothing but the summers before.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 26,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 4.9,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.004
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.2,
+   "CO2": 0.01
+  }
+ },
+ "T": 14,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.78
+ },
+ "ground": "White cliffs six hundred metres high, white shingle.",
+ "weather": "Light winds, long summers.",
+ "sky": "Pale, bright from below.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.6,
+  "plans": "plated single cells, gauze sieves a metre long",
+  "web": "cells, sieves, bottom shells",
+  "moves": "sieves pulse slowly just under the surface"
+ },
+ "people": null,
+ "see": "White cliffs, white beach, and a sea of pale jade swirled like marble.",
+ "later": "Pick up a piece and write with it. The line you made is some millions of them.",
+ "stand": {
+  "where": "the shingle under the cliff",
+  "when": "midsummer afternoon, cliff in half shade"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 8, "n": 1 },
+  "ground": "chalk",
+  "grow": [],
+  "beasts": [
+   { "kind": "swimmer", "size": 3, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "swirl"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "white cliffs",
+  "milk bloom"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

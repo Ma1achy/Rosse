@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "pop",
+ "name": "Pop",
+ "title": "Everything goes off",
+ "seed": 228316,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "peroxide"
+ ],
+ "idea": "Their blood is part peroxide, which hardly ever freezes and makes its own oxygen and steam, so everything here jumps, spits and, in the end, goes off.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.3,
+  "radius": 0.6885,
+  "day": 25,
+  "locked": false,
+  "tilt": 26,
+  "ecc": 0.01,
+  "age": 3.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 1.346
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.09,
+  "mix": {
+   "CO2": 0.95,
+   "N2": 0.05
+  }
+ },
+ "T": -49,
+ "swing": 34,
+ "wind": 6,
+ "liquid": {
+  "what": "peroxide",
+  "cover": 0.001
+ },
+ "ground": "Frosted red gravel full of little pits.",
+ "weather": "Dry cold; frost at night.",
+ "sky": "Salmon.",
+ "life": {
+  "chem": "peroxide",
+  "feeds": "light",
+  "stand": 0.3,
+  "plans": "squat hoppers with a nozzle, puff mats, skin like quilting",
+  "web": "mats drink frost and light; hoppers eat mats; the old burst and feed both",
+  "moves": "one jump of ninety metres, then a day's rest"
+ },
+ "people": null,
+ "see": "Small round things sitting on red gravel, steaming; one leaves.",
+ "later": "The pits are graves. A wood of seedlings stands in each, all of the same family.",
+ "stand": {
+  "where": "a slope, behind a pane",
+  "when": "noon, the first jumps"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 3, "n": 1 },
+  "ground": "rust",
+  "grow": [
+   { "kind": "dome", "size": 2, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "dust",
+   "plumes"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "motion",
+  "other-life",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "steam-jump bodies",
+  "burst graves"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.0112,
+    0.72
+   ]
+  }
+ },
+ "broken": []
+}

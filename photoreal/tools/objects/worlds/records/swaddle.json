@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "swaddle",
+ "name": "Swaddle",
+ "title": "Born in smoke",
+ "seed": 470162,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "It is still inside the cloud it was born from: the sun is a smear, and the rest of the planets are coming down as stones.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.8535,
+  "day": 13,
+  "locked": false,
+  "tilt": 24,
+  "ecc": 0.01,
+  "age": 0.012,
+  "inner": 2,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "young star",
+   "mass": 0.9,
+   "lum": 2.4,
+   "teff": 4200,
+   "far": 1.549
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 30,
+  "mix": {
+   "CO2": 0.8,
+   "N2": 0.1,
+   "H2O": 0.1
+  }
+ },
+ "T": 240,
+ "swing": 30,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Raw rock, half set; new craters over new craters.",
+ "weather": "Dust falling in; great stones every night.",
+ "sky": "Brown, dark in one broad band; a red blur for a sun, two jets like threads.",
+ "life": null,
+ "people": null,
+ "see": "A brown band of dust across half the sky, lit from within.",
+ "later": "The two bright threads through the sun are its jets, longer than all the planets' paths together.",
+ "stand": {
+  "where": "a fresh rim",
+  "when": "dusk, when the band stands up from the ground"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 4, "n": 1 },
+  "ground": "blackred",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dustband",
+   "jets",
+   "meteors"
+  ]
+ },
+ "uses": [
+  "jets-2",
+  "nebulae",
+  "planet-air",
+  "planet-discs-3",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "disc from inside",
+  "infant sky"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    235,
+    9999
+   ]
+  }
+ },
+ "broken": []
+}

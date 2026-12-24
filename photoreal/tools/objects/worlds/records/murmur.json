@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "id": "murmur",
+ "name": "Murmur",
+ "title": "A mind that is only there in flight",
+ "seed": 854404,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [
+  "liquidbrains"
+ ],
+ "idea": "A million small fliers with a grain of wit each; in the air they make one mind, which thinks for forty minutes every evening and then goes to roost.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.7,
+  "radius": 0.8953,
+  "day": 25,
+  "locked": false,
+  "tilt": 21,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.88,
+   "lum": 0.6,
+   "teff": 5320,
+   "far": 0.8349
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.5,
+  "mix": {
+   "N2": 0.77,
+   "O2": 0.22,
+   "CO2": 0.01
+  }
+ },
+ "T": 13,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Reed coast and one bare rock white with droppings.",
+ "weather": "Fresh evenings.",
+ "sky": "Big, orange.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "thumb-long fliers with four wings, reed eaters, one hawk-like hunter that the cloud plays with",
+  "web": "reeds, midges, fliers, hunter",
+  "moves": "each keeps to its seven nearest"
+ },
+ "people": null,
+ "see": "A black cloud that folds, turns inside out, and points.",
+ "later": "It takes up tonight where it left off. Watch for a week and you will see it change its mind.",
+ "stand": {
+  "where": "the bank facing the roost rock",
+  "when": "the last forty minutes of light"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 2, "n": 1 },
+  "ground": "silt",
+  "grow": [
+   { "kind": "stalk", "size": 4, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "swarm", "size": 7, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "lowsun",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a flock whose shape follows a slow hidden state"
+ ],
+ "lends": [
+  "flock as one mind"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  }
+ },
+ "broken": []
+}

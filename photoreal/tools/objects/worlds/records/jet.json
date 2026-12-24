@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "jet",
+ "name": "Jet",
+ "title": "Graphite and tar",
+ "seed": 734900,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A planet with more carbon than oxygen: hills of pencil lead, seas of tar, and volcanoes that throw diamonds.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 2,
+  "radius": 1.206,
+  "day": 29,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 3.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.21,
+   "lum": 2.14,
+   "teff": 6250,
+   "far": 1.019
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 3,
+  "mix": {
+   "CO": 0.6,
+   "CH4": 0.2,
+   "N2": 0.2
+  }
+ },
+ "T": 108,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "tar",
+  "cover": 0.3
+ },
+ "ground": "Grey silver graphite hills, slippery; black sand of silicon carbide that glitters.",
+ "weather": "Oily rain, brown fog.",
+ "sky": "Yellow-brown; the sun a smear.",
+ "life": null,
+ "people": null,
+ "see": "Soft silver hills round a sea so black it has no surface.",
+ "later": "The gravel underfoot is hard to walk on; it is cutting your boots. It is diamond, and worth nothing here.",
+ "stand": {
+  "where": "the tar shore",
+  "when": "when fog lifts and the hills gleam"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "graphite",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "tarsea"
+  ]
+ },
+ "uses": [
+  "landforms-dry",
+  "planet-air",
+  "planet-climate",
+  "planet-surfaces",
+  "terrain-shared"
+ ],
+ "needs": [
+  "optics of graphite and tar at land scale"
+ ],
+ "lends": [
+  "graphite hills",
+  "tar sea"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

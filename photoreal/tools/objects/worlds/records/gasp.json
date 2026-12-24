@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "id": "gasp",
+ "name": "Gasp",
+ "title": "The air that comes and goes",
+ "seed": 334658,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [
+  "highecc"
+ ],
+ "idea": "On its long orbit the air freezes to the ground for the far part of every year, and comes back near the sun in one great storm.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 40,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.7,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 1.479
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.4,
+  "mix": {
+   "N2": 0.5,
+   "CO2": 0.5
+  }
+ },
+ "T": -60,
+ "swing": 75,
+ "wind": 40,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Rock swept bare, frost drifts frozen in the shape of wind.",
+ "weather": "For most of the year no air; then five weeks of one storm.",
+ "sky": "Black and starry; then blue within a week; then black.",
+ "life": null,
+ "people": null,
+ "see": "A white line running over the horizon toward you: the front of the returning air.",
+ "later": "It brings its own sound with it. Before the line, silence.",
+ "stand": {
+  "where": "a rock needle, tied on",
+  "when": "the day the air arrives"
+ },
+ "look": {
+  "land": { "kind": "ridges", "size": 4, "n": 1 },
+  "ground": "frost",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "front"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-weather",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "returning air front"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

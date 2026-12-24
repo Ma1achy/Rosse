@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "tipple",
+ "name": "Tipple",
+ "title": "One sun drinks the other",
+ "seed": 249592,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One sun pours onto the other through a thread of fire; the bright saucer it falls into fills for months, then flares, and for a week there are two noons' worth of light.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 28,
+  "locked": false,
+  "tilt": 11,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6338
+  },
+  {
+   "kind": "white dwarf",
+   "mass": 0.8,
+   "lum": 0.4,
+   "teff": 15000,
+   "far": 1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.88,
+   "CO2": 0.12
+  }
+ },
+ "T": 16,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.35
+ },
+ "ground": "Pale plains with dark dry lakes.",
+ "weather": "Dry; warm spells when the small sun flares.",
+ "sky": "An orange sun drawn out to a point, a curved thread of fire, and a white dot in a bright saucer.",
+ "life": null,
+ "people": null,
+ "see": "A sun shaped like a pear, with a thread coming off the stalk.",
+ "later": "The records of the flares go back in the lake mud as pale lines, and they are getting closer together.",
+ "stand": {
+  "where": "a dry lake, through dark glass",
+  "when": "low sun, the thread seen side on"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "sand",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "streamsun",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "many-suns",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "stars-close",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "pouring suns"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

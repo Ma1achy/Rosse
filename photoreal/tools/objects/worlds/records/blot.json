@@ -1,0 +1,81 @@
+{
+ "v": 1,
+ "id": "blot",
+ "name": "Blot",
+ "title": "A lake on a star",
+ "seed": 528504,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "A starspot is a cool lake wider than Earth: held open by a magnetic field, and only dark because all round it is brighter.",
+ "body": {
+  "kind": "star",
+  "made": "other",
+  "mass": 333000,
+  "radius": 109,
+  "day": 600,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0
+ },
+ "stars": [],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.05,
+  "mix": {
+   "H2": 0.92,
+   "He": 0.08
+  }
+ },
+ "T": 3700,
+ "swing": 300,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None. A dark well in the bright gas, with a fringe of bright threads leaning in.",
+ "weather": "The field holds the hot gas off; threads run inward at the edge.",
+ "sky": "White on every side, and from the well's floor a dull orange.",
+ "life": null,
+ "people": null,
+ "see": "An orange-black pool with a fringe like eyelashes.",
+ "later": "Alone in the night it would outshine a full moon a hundred times.",
+ "stand": {
+  "where": "over the fringe, where threads end",
+  "when": "its third week, when it is widest"
+ },
+ "look": {
+  "land": { "kind": "swirls", "size": 5, "n": 1 },
+  "ground": "fire",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "threads",
+   "glow"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "stars-close"
+ ],
+ "needs": [],
+ "lends": [
+  "starspot lake"
+ ],
+ "asks": {
+  "ground": {
+   "on": "none",
+   "T": [
+    300,
+    9999
+   ]
+  }
+ },
+ "broken": []
+}

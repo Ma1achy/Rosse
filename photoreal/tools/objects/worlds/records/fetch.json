@@ -1,0 +1,93 @@
+{
+ "v": 1,
+ "id": "fetch",
+ "name": "Fetch",
+ "title": "Waves that have been round",
+ "seed": 553671,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "No land breaks the southern sea, so the waves have gone round the planet again and again and are as high as hills.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 1.9,
+  "radius": 1.5,
+  "day": 19,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.134
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.7,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.15
+  }
+ },
+ "T": 9,
+ "swing": 9,
+ "wind": 18,
+ "liquid": {
+  "what": "water",
+  "cover": 1
+ },
+ "ground": "No land, no ice, no shoal.",
+ "weather": "A belt of west wind that nothing has ever stopped.",
+ "sky": "Torn cloud, sudden light.",
+ "life": null,
+ "people": null,
+ "see": "A grey hill of water, half a km behind the last one, moving as fast as a train.",
+ "later": "They are smooth and slow to pass: up for three breaths, down for three. It would rock you to sleep.",
+ "stand": {
+  "where": "the crest, for as long as it lasts",
+  "when": "a gap of sun through the back of a wave"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 8, "n": 1 },
+  "ground": "slate",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clouds",
+   "lowsun",
+   "spray"
+  ]
+ },
+ "uses": [
+  "ocean-2",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "planet-round swell"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

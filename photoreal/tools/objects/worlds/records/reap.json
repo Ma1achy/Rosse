@@ -1,0 +1,142 @@
+{
+ "v": 1,
+ "id": "reap",
+ "name": "Reap",
+ "title": "Thunder farmers",
+ "seed": 610393,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "They farm lightning: poles on every ridge catch the afternoon storm, and each strike cooks the air into manure for the one round field beneath.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 22,
+  "locked": false,
+  "tilt": 16,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.02,
+   "lum": 1.08,
+   "teff": 5820,
+   "far": 1.039
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.5,
+  "mix": {
+   "N2": 0.77,
+   "O2": 0.21,
+   "CO2": 0.02
+  }
+ },
+ "T": 24,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "High grass plateau planted with iron poles as tall as ships' masts.",
+ "weather": "A thunderstorm each afternoon but in the dry month.",
+ "sky": "Violet-grey, lit from within.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 7,
+  "plans": "low broad people with horn soles; ring crops",
+  "web": "ring fields, people, their pack beasts",
+  "moves": "walk with feet close together, by law"
+ },
+ "people": {
+  "who": "horn-soled people, two million",
+  "state": "living",
+  "power": 1000000000,
+  "high": "iron, glass tubes, no wires",
+  "build": "poles, round fields, floors of glass",
+  "why": "the soil is poor without it",
+  "ruins": "ring marks in the grass; poles rust away"
+ },
+ "see": "A hill of black poles, and a white tree of fire standing on one of them.",
+ "later": "Fields are round, one to a pole. The rich have the ridges. The poor have the long wait between.",
+ "stand": {
+  "where": "the stone hut with the thick floor",
+  "when": "four in the afternoon"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "masts", "size": 8, "n": 9 },
+   { "kind": "huts", "size": 3, "n": 3 }
+  ],
+  "sky": [
+   "storm",
+   "bolt"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "lightning poles",
+  "ring fields"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.188,
+    12
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -6,
+    54
+   ],
+   "p": [
+    0.375,
+    6
+   ]
+  }
+ },
+ "broken": []
+}

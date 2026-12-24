@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "bellows",
+ "name": "Bellows",
+ "title": "The sun that breathes",
+ "seed": 481207,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Its sun swells and dims, shrinks and brightens, twice over from least to most, every five days, and all weather keeps that time.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 30,
+  "locked": false,
+  "tilt": 15,
+  "ecc": 0.01,
+  "age": 0.02,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 5,
+   "lum": 2000,
+   "teff": 6000,
+   "far": 47.14
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2
+  }
+ },
+ "T": 11,
+ "swing": 25,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "New rock, banded mud flats.",
+ "weather": "Rain on one day in five, everywhere at once.",
+ "sky": "A yellow sun that is wider today than yesterday.",
+ "life": null,
+ "people": null,
+ "see": "A noon much dimmer than the last one, with no cloud in the way.",
+ "later": "The mud has a stripe for each breath. There are only fifteen hundred million: the star is young and will be gone soon.",
+ "stand": {
+  "where": "the mud flats, counting",
+  "when": "the day it turns bright"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 2, "n": 1 },
+  "ground": "silt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "bigsun",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "planet-weather",
+  "stars-close",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "pulsing daylight",
+  "five-day weather"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

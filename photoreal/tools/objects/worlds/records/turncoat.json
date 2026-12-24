@@ -1,0 +1,130 @@
+{
+ "v": 1,
+ "id": "turncoat",
+ "name": "Turncoat",
+ "title": "The forest goes to sea",
+ "seed": 154685,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "Every tree is the child of a shoal and every fish the child of a tree: once in ninety years the forest walks into the sea and the shoals walk out.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 24,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.84,
+   "lum": 0.498,
+   "teff": 5160,
+   "far": 0.6839
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.012,
+   "radius": 0.256,
+   "far": 390
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 18,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.65
+ },
+ "ground": "Shore forest in one century, bare mud in the next.",
+ "weather": "Warm, wet.",
+ "sky": "High haze.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 12,
+  "plans": "shore trees with stilt roots, their swimming young, land grazers on neither side",
+  "web": "trees shed swimmers, swimmers grow and crawl out as trees",
+  "moves": "stilt roots step, one at a time, at night"
+ },
+ "people": null,
+ "see": "Trees wading.",
+ "later": "The ones coming the other way pass between their legs, and neither knows its grandparents.",
+ "stand": {
+  "where": "a tall rock on the beach",
+  "when": "the third night of the change, both moving"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 3, "n": 1 },
+  "ground": "silt",
+  "grow": [
+   { "kind": "fan", "size": 7, "n": 6 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 3, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "haze",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "alternating forest and shoal",
+  "wading trees"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "a tree and a fish as two halves of one life"
+  }
+ ]
+}

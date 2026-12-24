@@ -1,0 +1,122 @@
+{
+ "v": 1,
+ "id": "unfurl",
+ "name": "Unfurl",
+ "title": "Seen only once, at the top",
+ "seed": 699519,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Deep down they are plain hard knots; only when one dies and floats up does the weight come off and it opens, huge and coloured, for one day.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 1.3,
+  "radius": 1.374,
+  "day": 29,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6163
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 19,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.98
+ },
+ "ground": "No land; a sea eleven km deep.",
+ "weather": "Calms.",
+ "sky": "Soft.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "redox",
+  "stand": 0.002,
+  "plans": "knot-bodied deep crawlers, sun-side scavengers that live from flower to flower",
+  "web": "slow snow from above feeds the knots; knots feed the top, once",
+  "moves": "knots roll; scavengers sail"
+ },
+ "people": null,
+ "see": "A flower as wide as a square opening on an empty sea.",
+ "later": "Not one of the living has ever seen what they look like.",
+ "stand": {
+  "where": "a small boat beside one, in the shade of it",
+  "when": "the first hour, while it is still opening"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 1, "n": 1 },
+  "ground": "teal",
+  "grow": [
+   { "kind": "cup", "size": 7, "n": 5 },
+   { "kind": "fan", "size": 5, "n": 3 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 2, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared",
+  "underwater"
+ ],
+ "needs": [
+  "a body that opens as pressure falls"
+ ],
+ "lends": [
+  "pressure-folded bodies",
+  "day flowers"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "sough",
+ "name": "Sough",
+ "title": "The hour of the singing sand",
+ "seed": 611761,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Each afternoon the wind turns, the slopes let go, and a whole desert hums one low note.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.75,
+  "radius": 0.9147,
+  "day": 26,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.78,
+   "lum": 0.37,
+   "teff": 4900,
+   "far": 0.5174
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.92,
+   "CO2": 0.08
+  }
+ },
+ "T": 34,
+ "swing": 17,
+ "wind": 7,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Cream-coloured dunes three hundred metres high in long parallel rows.",
+ "weather": "Dry heat; a steady wind that turns at four each afternoon.",
+ "sky": "White at the rim, dark blue above.",
+ "life": null,
+ "people": null,
+ "see": "Dune behind dune, each with a knife edge and a thread of blown sand.",
+ "later": "Each row has its own note, by the size of its grains; walk across them and it is a slow scale.",
+ "stand": {
+  "where": "the crest of the highest dune, lying down, ear to the sand",
+  "when": "four in the afternoon"
+ },
+ "look": {
+  "land": { "kind": "dunes", "size": 7, "n": 1 },
+  "ground": "sand",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear",
+   "dust"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "sound from sliding sand by grain size"
+ ],
+ "lends": [
+  "singing slopes",
+  "tall dunes"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

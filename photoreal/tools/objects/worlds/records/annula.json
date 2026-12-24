@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "id": "annula",
+ "name": "Annula",
+ "title": "Never quite dark",
+ "seed": 445627,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The moon is just too far to cover its sun, and its path never tilts, so every month ends with a ring in the sky.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 29,
+  "locked": false,
+  "tilt": 2,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9898
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.0077,
+   "radius": 0.221,
+   "far": 414
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 16,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Low tableland with wind-cut arches.",
+ "weather": "Dry and clear.",
+ "sky": "Each month the moon crosses the sun and is always a little too small: a ring of fire.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "thorn trees, burrowing seed gatherers",
+  "web": "thorns, gatherers, a thin fox-high hunter",
+  "moves": "gatherers come out at the ring, fooled each time"
+ },
+ "people": null,
+ "see": "A thin bright ring where the sun should be, and light like pewter.",
+ "later": "Under any tree with small gaps the ground is covered with rings.",
+ "stand": {
+  "where": "under a thorn tree on the tableland",
+  "when": "the four minutes of the ring"
+ },
+ "look": {
+  "land": { "kind": "mesa", "size": 4, "n": 1 },
+  "ground": "sandstone",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 3 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 1, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "ringsun",
+   "clear"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "monthly ring eclipse",
+  "ring-shaped sun spots"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.125,
+    8
+   ]
+  }
+ },
+ "broken": []
+}

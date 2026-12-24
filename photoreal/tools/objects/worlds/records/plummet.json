@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "plummet",
+ "name": "Plummet",
+ "title": "A life spent falling",
+ "seed": 904089,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "sagan76"
+ ],
+ "idea": "In a giant with no ground, everything is born high, falls all its life, and must breed before the heat; the young ride the updraught back.",
+ "body": {
+  "kind": "giant",
+  "made": "gas",
+  "mass": 180,
+  "radius": 10.75,
+  "day": 12,
+  "locked": false,
+  "tilt": 5,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 5,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 2.864
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 3,
+  "mix": {
+   "H2": 0.86,
+   "He": 0.14
+  }
+ },
+ "T": -60,
+ "swing": 80,
+ "wind": 60,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None.",
+ "weather": "Slow giant updraughts, forty km wide.",
+ "sky": "White above, umber below.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.05,
+  "plans": "umbrella sinkers, dart eaters that fall faster by choice, dust-fine young",
+  "web": "light above, sinkers; darts; all burn below and rise again as gas",
+  "moves": "forty years from top to bottom"
+ },
+ "people": null,
+ "see": "Umbrella shapes, large ones low, small ones high, all sinking at one pace.",
+ "later": "An old one goes past, very far down, still opening its arms.",
+ "stand": {
+  "where": "level with the middle-aged",
+  "when": "when an updraught full of young goes up beside them"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 6, "n": 1 },
+  "ground": "peach",
+  "grow": [],
+  "beasts": [
+   { "kind": "floater", "size": 4, "n": 10 }
+  ],
+  "build": [],
+  "sky": [
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "giant-descent",
+  "life-core",
+  "planet-air",
+  "planet-giants"
+ ],
+ "needs": [],
+ "lends": [
+  "falling lives",
+  "ages by height"
+ ],
+ "asks": {
+  "ground": {
+   "on": "cloud"
+  },
+  "life": {
+   "on": "cloud",
+   "p": [
+    0.375,
+    24
+   ]
+  }
+ },
+ "broken": []
+}

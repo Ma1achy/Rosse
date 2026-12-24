@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "id": "circlet",
+ "name": "Circlet",
+ "title": "A hill with a ring",
+ "seed": 499183,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "A body you could walk round in two weeks has a ring of its own, two threads of ice as sharp as wire.",
+ "body": {
+  "kind": "small",
+  "made": "ice",
+  "mass": 0.000001091,
+  "radius": 0.01884,
+  "day": 7,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 15.81
+  }
+ ],
+ "moons": [],
+ "rings": true,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -205,
+ "swing": 6,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Dark ice, low bumps.",
+ "weather": "None.",
+ "sky": "A thin bright line right across, straight up from the equator.",
+ "life": null,
+ "people": null,
+ "see": "A line of light, edge to edge, cutting the stars in two.",
+ "later": "From the pole it opens into a true circle, and the whole hill sits in it like a stone in a sling.",
+ "stand": {
+  "where": "forty degrees up from its equator",
+  "when": "the hour when the ring crosses the sun and lights up"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "tar",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "thinring"
+  ]
+ },
+ "uses": [
+  "rings-ice-2",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "ringed small body"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "skylight",
+ "name": "Skylight",
+ "title": "Windows in the ice",
+ "seed": 332561,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Glass stalks pierce forty metres of ice and carry daylight down, and under each there is a lit round garden in a black sea.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 28,
+  "locked": false,
+  "tilt": 17,
+  "ecc": 0.01,
+  "age": 3.6,
+  "inner": 0.06,
+  "albedo": 0.5
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.92,
+   "lum": 0.716,
+   "teff": 5470,
+   "far": 0.9771
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.93,
+   "CO2": 0.07
+  }
+ },
+ "T": -37,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0
+ },
+ "ground": "Blue ice forty metres thick with glass stalks standing out of it.",
+ "weather": "Dry cold wind.",
+ "sky": "White.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.3,
+  "plans": "glass stalks, ring gardens, lamp-less grazers going from light to light",
+  "web": "light down the stalk, garden, grazers, dark between",
+  "moves": "grazers swim straight lines from pool to pool of light"
+ },
+ "people": null,
+ "see": "From above, a field of glass reeds. From below, a night with a thousand small suns.",
+ "later": "Creatures below navigate by them. Someone down there has moved a few.",
+ "stand": {
+  "where": "below, looking up",
+  "when": "noon above"
+ },
+ "look": {
+  "land": { "kind": "ceiling", "size": 3, "n": 1 },
+  "ground": "blueice",
+  "grow": [
+   { "kind": "tube", "size": 7, "n": 9 },
+   { "kind": "mat", "size": 3, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 3, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "dark",
+   "shaft"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "terrain-shared",
+  "underwater"
+ ],
+ "needs": [
+  "light led through a grown glass rod"
+ ],
+ "lends": [
+  "light-pipe plants",
+  "lit rings in a dark sea"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -270,
+    5
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.1,
+    6.4
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "chem",
+   "why": "under the ice the sea is at -2 C and 4 bar"
+  }
+ ]
+}

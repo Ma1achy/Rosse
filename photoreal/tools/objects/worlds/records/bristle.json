@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "bristle",
+ "name": "Bristle",
+ "title": "Hills with fur of iron",
+ "seed": 443533,
+ "group": "strange",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "Lightning has turned whole hills to magnets, and the black sand that blows by sticks to them and stands on end like fur.",
+ "body": {
+  "kind": "planet",
+  "made": "iron",
+  "mass": 0.7,
+  "radius": 0.6984,
+  "day": 22,
+  "locked": false,
+  "tilt": 6,
+  "ecc": 0.01,
+  "age": 3.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.25,
+   "lum": 2.44,
+   "teff": 6340,
+   "far": 1.59
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.3,
+  "mix": {
+   "CO2": 0.8,
+   "N2": 0.2
+  }
+ },
+ "T": -6,
+ "swing": 24,
+ "wind": 9,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Hills of lodestone wearing black iron sand, which stands up in spikes along the field.",
+ "weather": "Dust, and each gust combs the spikes flat, and they stand up again.",
+ "sky": "Buff.",
+ "life": null,
+ "people": null,
+ "see": "A black hill with its hair up.",
+ "later": "Two hills close together share an arch of sand, thin as a rope, standing in the air between them.",
+ "stand": {
+  "where": "between the two hills, pockets emptied",
+  "when": "the moment after a gust"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 6, "n": 1 },
+  "ground": "varnish",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 90 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust"
+  ]
+ },
+ "uses": [
+  "landforms-dry",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "grains that follow field lines on a surface"
+ ],
+ "lends": [
+  "iron fur",
+  "sand arches"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "lodestone hills magnetised right through and strongly enough to hold sand in the air; lightning does it for some metres only"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "tines",
+ "name": "Tines",
+ "title": "Blades of ice",
+ "seed": 848736,
+ "group": "strange",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Ice that turns to gas only where the sun strikes has left a range of blades five hundred metres high, all edge-on to noon.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 0.006,
+  "radius": 0.24,
+  "day": 150,
+  "locked": false,
+  "tilt": 70,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.55
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 34.3
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.00001,
+  "mix": {
+   "N2": 0.9,
+   "CH4": 0.1
+  }
+ },
+ "T": -231,
+ "swing": 6,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Methane ice in upright blades, each as tall as a tower and as thin at the top as a hand.",
+ "weather": "Frost comes and goes for the length of our history to add a finger.",
+ "sky": "Black, hazy blue at the rim.",
+ "life": null,
+ "people": null,
+ "see": "Black gaps and bright edges, rank behind rank.",
+ "later": "All of them lean toward where the sun stood a million years ago.",
+ "stand": {
+  "where": "the bottom of a gap",
+  "when": "the noon when the light reaches down"
+ },
+ "look": {
+  "land": { "kind": "spires", "size": 7, "n": 1 },
+  "ground": "tholin",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "layers",
+   "pointsun"
+  ]
+ },
+ "uses": [
+  "crags",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "ice blades aligned to noon"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

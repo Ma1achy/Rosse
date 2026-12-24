@@ -1,0 +1,135 @@
+{
+ "v": 1,
+ "id": "scrive",
+ "name": "Scrive",
+ "title": "A letter each lifetime",
+ "seed": 674109,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "They write with canals: one letter to a lifetime, forty km high, and after three thousand years the sentence is nearly done.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 30,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 5.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.7435
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 26,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.1
+ },
+ "ground": "Brown desert with canals across it, green at their edges, in shapes.",
+ "weather": "Dry.",
+ "sky": "White-hot.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.2,
+  "plans": "burrow-born people with spade hands, date-like palms, canal fish",
+  "web": "palms, fish, people",
+  "moves": "walk the bank"
+ },
+ "people": {
+  "who": "spade-handed diggers, four million",
+  "state": "living",
+  "power": 1000000000,
+  "high": "surveying with cords, sluices, brick",
+  "build": "canals, brick towns in the bends",
+  "why": "it is not finished",
+  "ruins": "lines that show for a hundred thousand years"
+ },
+ "see": "From above, green signs on brown, in a line.",
+ "later": "Those who dig have never seen it. They have been told it is going well.",
+ "stand": {
+  "where": "high above; or in the ditch, with a spade",
+  "when": "the week the water is let into a new stroke"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "clay",
+  "grow": [
+   { "kind": "tree", "size": 3, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "huts", "size": 3, "n": 5 }
+  ],
+  "sky": [
+   "clear",
+   "loops"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "rivers-lakes",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a glyph laid on terrain as working canals"
+ ],
+ "lends": [
+  "canal writing"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -4,
+    56
+   ],
+   "p": [
+    0.237,
+    3.8
+   ]
+  }
+ },
+ "broken": []
+}

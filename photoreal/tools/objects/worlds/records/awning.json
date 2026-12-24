@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "awning",
+ "name": "Awning",
+ "title": "A moon under canvas",
+ "seed": 71519,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "They stretched one clear tent over a whole moon and tied it down with a hundred thousand ropes, and under it there is grass.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.012,
+  "radius": 0.2538,
+  "day": 695,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9142
+  }
+ ],
+ "host": {
+  "mass": 1,
+  "radius": 1,
+  "far": 400,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.6,
+  "mix": {
+   "N2": 0.66,
+   "O2": 0.34
+  }
+ },
+ "T": 18,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.1
+ },
+ "ground": "Grey hills gone green in the low places; guy ropes as thick as towers.",
+ "weather": "A weather room decides; there are complaints.",
+ "sky": "A clear roof two km up with patches in it, and a blue planet behind.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 4,
+  "plans": "grass, birches grown to ninety metres, people who bound rather than walk",
+  "web": "lawns, orchards, people",
+  "moves": "long slow leaps, wings on Sundays"
+ },
+ "people": {
+  "who": "humans, eleven million",
+  "state": "living",
+  "power": 500000000000,
+  "high": "a hundred or two years past ours",
+  "build": "rope villages, terraces, kites that carry",
+  "why": "it was nearest",
+  "ruins": "patches would fail in thirty years"
+ },
+ "see": "A green valley with cables going up out of it into the sky.",
+ "later": "Every child is taught to look up on the first of the month and report a star that twinkles wrongly.",
+ "stand": {
+  "where": "the foot of a rope",
+  "when": "evening drizzle, the planet full"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 7, "n": 5 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "tent", "size": 7, "n": 1 },
+   { "kind": "house", "size": 3, "n": 5 }
+  ],
+  "sky": [
+   "host",
+   "rain"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a transparent roof on ropes over terrain"
+ ],
+ "lends": [
+  "tented moon",
+  "roof weather"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.075,
+    4.8
+   ]
+  },
+  "people": {
+   "on": "ground",
+   "T": [
+    -12,
+    48
+   ],
+   "p": [
+    0.15,
+    2.4
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "air-kept",
+   "why": "the roof holds it, not the weight"
+  }
+ ]
+}

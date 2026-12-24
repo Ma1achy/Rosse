@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "within",
+ "name": "Within",
+ "title": "Nobody lives outside",
+ "seed": 578599,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "Long ago every small creature moved inside a larger one, and those inside one larger still: outside there is one kind left, inside it thousands.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 24,
+  "locked": false,
+  "tilt": 11,
+  "ecc": 0.01,
+  "age": 5.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.91,
+   "lum": 0.686,
+   "teff": 5440,
+   "far": 0.7706
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 24,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Low grey bush, one kind of big slow beast, nothing else to be seen.",
+ "weather": "Mild.",
+ "sky": "Bland.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "one grey beast; in it grazers of the gut wall; in them, others, nine deep",
+  "web": "bush, beast, and a full web inside each",
+  "moves": "it walks smoothly, out of consideration"
+ },
+ "people": null,
+ "see": "A dull plain with dull beasts on it.",
+ "later": "Open the record of one: rivers, seasons, herds, hunters. The poor country is the skin of the rich one.",
+ "stand": {
+  "where": "beside a sleeping one, ear on its flank",
+  "when": "its noon sleep, when they are loudest"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "ash",
+  "grow": [
+   { "kind": "mat", "size": 2, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "giant", "size": 4, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a scene inside a body, with its own light: a lamp or a key"
+ ],
+ "lends": [
+  "nine-deep guests",
+  "inner landscapes"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "guests nine deep, each with its own web"
+  }
+ ]
+}

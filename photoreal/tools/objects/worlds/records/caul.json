@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "caul",
+ "name": "Caul",
+ "title": "One skin on the sea",
+ "seed": 602073,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "One creature covers the whole sea, thinner than paper, and where it is cut it closes, so there has not been a wave for ages.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 25,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.22,
+   "lum": 2.22,
+   "teff": 6270,
+   "far": 1.415
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 21,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.92
+ },
+ "ground": "Few islands, bare.",
+ "weather": "No waves, though there is wind.",
+ "sky": "Blue, reflected without a wrinkle.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.3,
+  "plans": "a single sheet of cells with veins like a leaf; swimmers beneath it",
+  "web": "the sheet eats light; what lives below eats its rags and may not break it",
+  "moves": "the sheet drags itself against the wind to stay whole"
+ },
+ "people": null,
+ "see": "A sea with no ripple, faintly quilted.",
+ "later": "Drop a stone and the hole heals behind it. Ten minutes later the skin is thicker there, and remembers.",
+ "stand": {
+  "where": "a rock a metre above it",
+  "when": "evening, when it glows a little where it is being mended"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "purple",
+  "grow": [
+   { "kind": "mat", "size": 5, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 3, "n": 2 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a sea surface with a skin that damps waves and heals"
+ ],
+ "lends": [
+  "healing skin",
+  "waveless sea"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "T": [
+    -15,
+    60
+   ],
+   "p": [
+    0.005,
+    200
+   ]
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.119,
+    7.6
+   ]
+  }
+ },
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "one sheet of cells round a whole sea"
+  }
+ ]
+}

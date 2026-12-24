@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "keen",
+ "name": "Keen",
+ "title": "Shadows with edges",
+ "seed": 18561,
+ "group": "strange",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Its sun is a fierce blue star forty times as far off as ours, no more than a point, so every shadow has a perfect edge.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 26,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 0.03,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "blue star",
+   "mass": 8,
+   "lum": 2030,
+   "teff": 21000,
+   "far": 46.23
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.15
+  }
+ },
+ "T": 14,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "White limestone cut by wind into blades; a wandering planet, caught by a star far younger than itself.",
+ "weather": "Dry, steady.",
+ "sky": "Deep violet-blue, with a sun thirteen times narrower than ours and too bright to find the shape of.",
+ "life": null,
+ "people": null,
+ "see": "Black shadows that look cut out of the ground with a knife.",
+ "later": "Fifty metres from your hand its shadow still has fingers.",
+ "stand": {
+  "where": "among the blades, sun side",
+  "when": "low sun; nothing goes soft"
+ },
+ "look": {
+  "land": { "kind": "spires", "size": 5, "n": 1 },
+  "ground": "chalk",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "smallsun",
+   "clear",
+   "knife"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "stars-close",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "razor shadows",
+  "point sun"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}

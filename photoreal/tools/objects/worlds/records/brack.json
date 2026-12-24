@@ -1,0 +1,93 @@
+{
+ "v": 1,
+ "id": "brack",
+ "name": "Brack",
+ "title": "A sea in rings",
+ "seed": 537607,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The last sea has been shrinking for a billion years and has left a shore for every pause.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.8535,
+  "day": 29,
+  "locked": false,
+  "tilt": 17,
+  "ecc": 0.01,
+  "age": 6.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.88,
+   "lum": 0.6,
+   "teff": 5320,
+   "far": 0.6803
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.5,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.15
+  }
+ },
+ "T": 21,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.06
+ },
+ "ground": "Hundreds of old shores round one small sea, a giant set of steps in salt and silt.",
+ "weather": "Dry wind with a taste of salt.",
+ "sky": "Hard blue, white glare below.",
+ "life": null,
+ "people": null,
+ "see": "Pale rings, one inside another, with a small dark sea at the middle like a pupil.",
+ "later": "The fossils go inward too: each shore holds smaller shells, and the last holds none.",
+ "stand": {
+  "where": "the highest old shore, two hundred km from the water",
+  "when": "evening, each step with its own shadow"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 4, "n": 1 },
+  "ground": "salt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "terraced shores from a history of sea level"
+ ],
+ "lends": [
+  "shore rings",
+  "shrinking sea"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground",
+   "p": [
+    0.005,
+    200
+   ]
+  }
+ },
+ "broken": []
+}

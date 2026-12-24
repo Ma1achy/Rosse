@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "chill",
+ "name": "Chill",
+ "title": "Leaves that eat the cold",
+ "seed": 208444,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "thermosynth"
+ ],
+ "idea": "Plants that feed by night: warm stone below, cold black sky above, and they live on the heat as it goes by.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 60,
+  "locked": false,
+  "tilt": 4,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6103
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.6,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 12,
+ "swing": 16,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Warm black stones under grey felt leaves.",
+ "weather": "Cloudless, thirty-hour nights.",
+ "sky": "Hard clear stars.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "heat",
+  "stand": 0.5,
+  "gets": 1,
+  "plans": "grey felt leaves over warm stone, dew thieves, dawn-shut flowers",
+  "web": "ground heat, leaves, thieves; by day all of it sleeps",
+  "moves": "leaves turn away from trees and hills toward bare sky"
+ },
+ "people": null,
+ "see": "Broad grey leaves opening flat at dusk, face up, like hands.",
+ "later": "They hate the moon a little, and clouds a great deal. Under a roof one starves in a week.",
+ "stand": {
+  "where": "lying among them, looking where they look",
+  "when": "the coldest hour, when they are busiest"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 2, "n": 1 },
+  "ground": "varnish",
+  "grow": [
+   { "kind": "fan", "size": 3, "n": 12 },
+   { "kind": "mat", "size": 2, "n": 9 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "warmth of a leaf from the sky it sees"
+ ],
+ "lends": [
+  "night-feeding leaves"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  },
+  "life": {
+   "on": "ground",
+   "p": [
+    0.075,
+    4.8
+   ]
+  }
+ },
+ "broken": []
+}

@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "pied",
+ "name": "Pied",
+ "title": "Black and white",
+ "seed": 416869,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The land is remade by lava faster than it can turn to soil, so there are two colours only: new rock and new snow.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.7,
+  "radius": 0.8953,
+  "day": 20,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.7112
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.6,
+  "mix": {
+   "N2": 0.94,
+   "CO2": 0.06
+  }
+ },
+ "T": -9,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.02
+ },
+ "ground": "New black lava and new white snow, nothing between.",
+ "weather": "Snow most nights; the ground melts its own patterns by morning.",
+ "sky": "Grey-white, still.",
+ "life": null,
+ "people": null,
+ "see": "A drawing in ink: black ropes of lava on white.",
+ "later": "Where the snow never lies the rock is still warm; you can map next year's eruption by eye.",
+ "stand": {
+  "where": "a warm black tongue of rock with snow on both sides",
+  "when": "after a night of snow"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "pied",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overcast",
+   "snowing"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "melt-drawn snow",
+  "two-tone lava"
+ ],
+ "asks": {
+  "ground": {
+   "on": "ground"
+  }
+ },
+ "broken": []
+}
