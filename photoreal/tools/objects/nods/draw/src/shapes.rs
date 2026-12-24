@@ -27,10 +27,10 @@ pub fn upright(w: f64, t: f64, h: f64, wear: f64, s: u32, k: K) -> Mesh { let mu
 pub fn boat(l: f64, b: f64, d: f64, planks: usize, skin: K, rib: K) -> Mesh {
     let mut m = Mesh::new(); let wide = |t: f64| (1.0 - (2.0 * t - 1.0).abs().powf(2.4)).max(0.0).powf(0.75); let sheer = |t: f64| d * (1.0 + 0.55 * (2.0 * t - 1.0).powi(2)); let keel = |t: f64| 0.42 * d * (2.0 * t - 1.0).abs().powf(4.0);
     let at = |t: f64, q: f64, sg: f64, out: f64| { let a = q * PI * 0.5; let x = (b * 0.5 * a.sin().powf(0.8) + out) * wide(t); let y = mix(keel(t), sheer(t), 1.0 - a.cos().max(0.0).powf(0.9)); v(sg * (x + 0.012), y, (t - 0.5) * l * (1.0 + 0.06 * q)) };
-    for sg in [-1.0, 1.0] { for i in 0..planks { let (q0, q1) = (i as f64 / planks as f64, (i + 1) as f64 / planks as f64 + 0.012); let lap = 0.040; for inn in [0.0, -0.022] { sheet(&mut m, 60, 4, &|t, u| at(t, mix(q0, q1, u), sg, lap * (1.0 - u) + inn), skin) } sheet(&mut m, 60, 1, &|t, u| at(t, q0, sg, lap - 0.022 * u), skin) }
+    for sg in [-1.0, 1.0] { for i in 0..planks { let (q0, q1) = (i as f64 / planks as f64, (i + 1) as f64 / planks as f64 + 0.012); let lap = 0.055; for inn in [0.0, -0.022] { sheet(&mut m, 60, 4, &|t, u| at(t, mix(q0, q1, u), sg, lap * (1.0 - u) + inn), skin) } sheet(&mut m, 60, 1, &|t, u| at(t, q0, sg, lap - 0.022 * u), skin) }
         for i in 1..14 { let t = i as f64 / 14.0; let p: Vec<V> = (0..=12).map(|j| at(t, j as f64 / 12.0, sg, -0.05)).collect(); horn(&mut m, &p, &|_| 0.022, 5, rib) } let p: Vec<V> = (0..=60).map(|j| at(j as f64 / 60.0, 1.0, sg, 0.02) + v(0., 0.02, 0.)).collect(); horn(&mut m, &p, &|_| 0.035, 6, rib) }
     let p: Vec<V> = (0..=60).map(|j| { let t = j as f64 / 60.0; v(0., keel(t) - 0.03, (t - 0.5) * l) }).collect(); horn(&mut m, &p, &|_| 0.05, 6, rib);
-    for e in [0.0, 1.0] { let s = if e == 0.0 { -1.0 } else { 1.0 }; horn(&mut m, &bend(&[v(0., keel(e) - 0.05, s * l * 0.49), v(0., sheer(e) * 0.75, s * l * 0.525), v(0., sheer(e) * 1.16, s * l * 0.55)], 16), &|_| 0.05, 6, rib) }
+    for e in [0.0, 1.0] { let s = if e == 0.0 { -1.0 } else { 1.0 }; horn(&mut m, &bend(&[v(0., keel(e) - 0.05, s * l * 0.498), v(0., sheer(e) * 0.75, s * l * 0.522), v(0., sheer(e) * 1.16, s * l * 0.538)], 16), &|_| 0.05, 6, rib) }
     for t in [0.27, 0.5, 0.73] { let w = b * wide(t) * 0.92; m.block(&T::at(v(0., d * 0.72, (t - 0.5) * l)), v(w, 0.04, 0.24), 0.008, rib) } m
 }
 /// Petals round a middle: n petals, length l, breadth b, `cup` 0 flat .. 1 closed.

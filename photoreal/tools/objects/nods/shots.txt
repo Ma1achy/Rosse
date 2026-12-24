@@ -23,11 +23,11 @@ hexes||
 long-table||zone=0.8
 two-fell||
 eighty-one||zone=0.4
-square-paths||zone=-1
+square-paths||zone=0.6
 crossing||
 all-the-way||
-five-worlds||zone=-0.9
+five-worlds|ex=-2e7 lens=19|zone=-0.9
 lines-not-there||
 slow-stones||
-low-wall||zone=0.4
+low-wall||
 fallen-wood||zone=0.3

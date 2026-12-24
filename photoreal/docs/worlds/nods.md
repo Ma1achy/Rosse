@@ -61,7 +61,7 @@ One plain file each, `records/<id>.json`: `on` (what can carry it), `one` or `ra
 | `long-name` | A courteous hull | orbit | 1 in 5 000 | always | visible, near | spacecraft | Iain M. Banks, the Culture books (from 1987) | the habit of wry names; every name is new |
 | `two-clocks` | Two clocks | system | 1 in 500 | always | radio, visible | compact-objects | Einstein (1915); the flown clocks of 1971; films that sent people there | a measured fact; no wave, no shore, no farewell |
 | `three-hearths` **W** | A minute's walk round | small body | one in the universe | always | every | rock-look | Saint-Exupéry, The Little Prince (1943) | a housekeeping, not a person: the flower is ice, there is no glass over it, no figure and no drawing of his |
-| `low-stone` S | The stone that keeps missing | small body | 1 in 5 000 000 | 40 s in every 1.91 h | every | ground-history | Newton's cannon on the mountain (printed 1728) | the thought experiment carried out; no cannon, no engraving |
+| `low-stone` S | The stone that keeps missing | small body | 1 in 5 000 000 | 40 s in every 1.91 h | every | ground-history | Newton's cannon on the mountain (printed 1728); Bixby, The Holes Around Mars (1954) | the thought experiment carried out; no cannon, no engraving |
 | `slice` S | Cut with a wire | small body | 1 in 5 000 000 | always | visible, near | rock-look | an old saying about the moon; Park, A Grand Day Out (1989) | a picnic left behind; no people, no dog, no rocket, no biscuits |
 | `ladder` **W** | Two rungs short | sea | one in the universe | 17 to 20 h | every | rings-ice | Calvino, The Distance of the Moon (1965) | a ladder and a missed chance; no people, no milk, no story |
 | `dry-boat` **W** | A long way from water | land | 1 in 10 000 | always | every | buildings | Lucian of Samosata, A True Story (2nd century) | the first ship to the moon; hull from the shared maker, no crew and no war |
@@ -92,7 +92,7 @@ One plain file each, `records/<id>.json`: `on` (what can carry it), `one` or `ra
 | `bead` **W** | Everything, under a stone | under a stone | one in the universe | always | every | endless-zoom | Blake's grain of sand (about 1803); Men in Black (1997); every book of nested worlds | the picture is our own galaxy at that hour; no marble in a pendant, no cat, no game |
 | `five-spots` S | Five spots | under a stone | 1 in 200 | all the time, by steps of 4 d | visible, near | small-green | John Conway's Game of Life (1970) | a rule of arithmetic grown in lichen |
 | `sorting` S | The snail that turns stones | hand | 1 in 333 | all the time, by steps of 2.97 h | visible, near | small-animals | Alan Turing's machine (1936); Radó's busy beaver (1962) | a theorem carried out by a snail |
-| `square-paths` S | Only right angles | hand | 1 in 333 | 21 to 4 h | visible, ultraviolet | small-animals | Lisberger, Tron (1982), and older games of walls | a habit of snails; no vehicle, no grid, no suit |
+| `square-paths` S | Only right angles | hand | 1 in 333 | 21 to 4 h | visible, ultraviolet | small-animals | Lisberger, Tron (1982), and older games of walls | a habit of snails; no vehicle, no grid, no suit; the first drawing had their colours of the film, now it has not |
 | `crossing` S | From drop to drop | under a stone | 1 in 500 | 2 h in every 1.04 d | visible, near | spacecraft | Blish, Surface Tension (1952) | the voyage only; the hull is a barrel of our own making and its crew is not seen |
 | `all-the-way` S | Eleven, so far | under a stone | 1 in 1 000 | always | every | ground-history | an old joke about what the world stands on; Pratchett (from 1983) | the joke belongs to nobody; plain tortoise-like fossils, no disc, no elephants |
 
@@ -140,8 +140,8 @@ One plain file each, `records/<id>.json`: `on` (what can carry it), `one` or `ra
 - **Something came up** (`helmet`). A helmet lies on its back. Its glass is shut, its lamp is on, and behind the glass there are seedlings. Guide: "The air in it is good."
 - **Every cell the same** (`hexes`). Rooms of six sides, above and below and beside each other. Each has twenty shelves. A few lamps are out. *Breaks:* it goes on further than the hill. Guide: "No two slabs have been found alike, and none that can be read."
 - **Laid for twenty-six** (`long-table`). A stone table laid for twenty-six. The dust in every plate is equally deep. Guide: "The dust is as deep on every plate. Nobody has been late; nobody has been."
-- **Two things fell** (`two-fell`). A long soft hollow as large as a house, and close by a dent as large as a plate, with sherds and purple flowers. Guide: "They fell at the same moment. Only the smaller one seems to have expected it."
-- **Eighty-one camps** (`eighty-one`). Two sets of feet and one sledge cross a whole ice sheet. There are eighty-one rings where a tent stood. Now and then the feet change places at the ropes. *Breaks:* snow has kept them too long. Guide: "Two people, one sledge, eighty-one camps. Now and then they changed places at the ropes."
+- **Two things fell** (`two-fell`). A long soft hollow as large as a house, and close by a dent as large as a cartwheel, with sherds and purple flowers. Guide: "They fell at the same moment. Only the smaller one seems to have expected it."
+- **Eighty-one camps** (`eighty-one`). Two sets of feet and one sledge cross a whole ice sheet. There are eighty-one trodden squares where a tent stood. Now and then the feet change places at the ropes. *Breaks:* snow has kept them too long. Guide: "Two people, one sledge, eighty-one camps. Now and then they changed places at the ropes."
 - **They were further off yesterday** (`slow-stones`). Stones on a dry lake have left tracks. All tracks lead toward the place one stands on. They move only while no picture is being taken. *Breaks:* thin ice and wind move such stones; the aim is not explained. Guide: "They have never been seen to move. They were further off yesterday."
 - **A wall with one gate** (`low-wall`). A low wall, easy to step over, runs in a ring round an empty field with scorched ground. Inside and outside look alike. Guide: "It encloses the field. From inside, it encloses everything else."
 - **All away from one place** (`fallen-wood`). A wood lies flat, each trunk pointing away from one spot. On that spot the trees still stand, bare. There is no hole. Guide: "Nothing was found in the middle except the trees."
@@ -155,7 +155,7 @@ One plain file each, `records/<id>.json`: `on` (what can carry it), `one` or `ra
 - **Everything, under a stone** (`bead`). A glass bead with a galaxy in it. Go closer: it is this galaxy. Go closer still, and there is a field, and a stone. *Breaks:* it holds what holds it. Guide: "It is this one."
 - **Five spots** (`five-spots`). Five spots of yellow lichen on squared stone. Four days later they are the same five, one square along and one down. *Breaks:* lichens are slower. Guide: "Every four days they are the same five, one step further on."
 - **The snail that turns stones** (`sorting`). A snail goes along a row of pebbles, turning some to their dark side, going back, turning others. After 107 moves it stops for good, with thirteen dark. Guide: "It has four habits and no plan. It will stop after a hundred and seven moves."
-- **Only right angles** (`square-paths`). Two snails leave trails that glow, one blue, one amber. They turn only at right angles and never cross a trail. One of them has shut itself in. Guide: "Neither will cross a line. The blue one has eight centimetres left."
+- **Only right angles** (`square-paths`). Two snails leave trails that glow, one white, one red. They turn only at right angles and never cross a trail. One of them has shut itself in. Guide: "Neither will cross a line. The white one has eight centimetres left."
 - **From drop to drop** (`crossing`). A wooden vessel shorter than a grain of rice, on four wheels, with lit ports, rolls over dry sand from one drop of water to the next. It is full of water. Guide: "It is watertight, to keep the water in."
 - **Eleven, so far** (`all-the-way`). A great fossil shell stands on a smaller one, that on a smaller one. The digging stopped at eleven. Guide: "We stopped digging at eleven. There was one under it."
 
@@ -170,23 +170,29 @@ One plain file each, `records/<id>.json`: `on` (what can carry it), `one` or `ra
 
 ## 5. The drawings
 
-`draw/` is Rust and uses the light, mesh, material, world and ground makers of `space-builders` (commit 4f264918, its files are on this branch unchanged) and its developing step from `cinematic-light`. New here: sheets by formula, horns, lumps, small moons, a planked boat, flowers, a forking tree, a snail, a crab, a domed shell, a galaxy marched inside a ball, a thin plume. Eight are 1920 x 1080 at 40 paths a pixel, twenty-four 1600 x 900 at 20. All light is traced from suns and lamps, `lift` is 0.
+`draw/` is Rust and uses the light, mesh, material, world and ground makers of `space-builders` (commit 4f264918, its files are on this branch unchanged) and its developing step from `cinematic-light`. New here: sheets by formula, horns, lumps, small moons, a planked boat, flowers, a forking tree, a snail, a crab, a domed shell, a galaxy marched inside a ball, a thin plume. Eight are 1920 x 1080 at 40 paths a pixel, twenty-four 1600 x 900 at 16 (four of them at 32). All light is traced from suns and lamps, `lift` is 0.
 
 Approximate or unreal in them:
 - Stars behind `teapot`, `five-worlds` and `far-garden` are brighter than one exposure would show.
 - `last-shore` has a second, small, distant star high behind the camera, so that the near ground is not black.
-- The glass of `bead`, `helmet` and `far-garden` reflects but does not bend light.
+- The glass of `bead`, `helmet` and `far-garden` reflects but does not bend light; what the bead mirrors is a formula for sky and ground, not traced.
 - Neighbouring pixels of like surface were averaged a little against grain.
 - `lines-not-there` draws the blurred view with lines of its own; it is not the right-hand picture put out of focus.
 - They were judged in visible light. Other bands can be drawn (`band=near`, `band=thermal`) but no sheet of them was made.
 
-**Judges.** Still to come.
+**Two strangers** (language models that saw only numbered pictures, no names, no notes) looked at all 32 while most were still small previews.
+
+*One who does not know.* Beauty from 1 to 5, mean 3.3; curious about 28 of 32. Best: the ladder, the ice door, the last shore, the bench, the last garden (5 each), and the boat (5). Worst: the stone that keeps missing, two things fell, five worlds, the wall, the square paths, the five spots. Lasting faults: much blotched brown or grey ground; daylight pictures all lean to khaki; subjects too small or cut off; black shade that eats the thing.
+
+*One who knows.* Named the intended source for 26: 18 with high confidence, 8 with some doubt or beside a second guess. Among them the ladder, the shelves, the footprints, the crabs, the snail, the lichen, the pegs, the feather, the lines, the bead, the pot and the barrel ship. Weak: the wall, the table (guests who never came, but which?), the sledge. Named another: for the ice door *The Door into Summer*, for the stone *The Holes Around Mars*, for the slow stones only the real ones; for the garden, two films at once. **None was called a copy.** Nearest to one: the bead (keep it away from cats and collars), the garden, the three hearths (no glass over the flower, ever), the two glowing trails.
+
+*Then changed:* twelve pictures got a new view or light (stone, two holes, five worlds, wall, trails, shells, feather, snail, sledge, pot, boat, hearths); the trails lost the film's blue and orange; the tent rings became squares; the wall got scorched ground inside; the bead was given calmer glass. The new versions were not judged again.
 
 ## 6. What can be remixed
 
-Every record has `vary`: which numbers may change and how far. `relative(record, seed)` gives a cousin inside those limits (tested for all sixty). Parts that can be lent by name to others: bench, table, dry wall, standing stones, ladder, boat, bead with a galaxy, frost flower, glass drop, hooped pot, wheeled barrel, stone furrows, tent rings, uneven prints.
+Every record has `vary`: which numbers may change and how far. `relative(record, seed)` gives a cousin inside those limits (tested for all sixty). Parts that can be lent by name to others: bench, table, dry wall, standing stones, ladder, boat, bead with a galaxy, frost flower, glass drop, hooped pot, wheeled barrel, stone furrows, tent places, uneven prints.
 
-One-offs: `nines` (one other number and the joke is gone), `cup-orbits`, `one-burst`, `two-fell`, `warm-ice`. **Not done:** a sheet of eight cousins and of mixes; the scenes' cameras and some measures are typed into the Rust, not yet read from the records.
+One-offs: `nines` (one other number and the joke is gone), `cup-orbits`, `one-burst`, `two-fell`, `warm-ice`. Shown for one: `pots` has the first pot, eight cousins from seeds 1 to 8, and one half way between the first and the fifth. **Not done:** the same for the other fifty-nine; the scenes' cameras and some measures are typed into the Rust, not yet read from the records.
 
 ## 7. What must still be joined
 

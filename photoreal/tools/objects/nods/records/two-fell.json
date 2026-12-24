@@ -22,7 +22,7 @@
   "visible",
   "near"
  ],
- "idea": "A long soft hollow as large as a house, and close by a dent as large as a plate, with sherds and purple flowers.",
+ "idea": "A long soft hollow as large as a house, and close by a dent as large as a cartwheel, with sherds and purple flowers.",
  "parts": [
   "great hollow with two flukes",
   "small dent",
@@ -34,7 +34,7 @@
  "maker": "ground-history",
  "numbers": {
   "big_m": 22,
-  "small_m": 0.8
+  "small_m": 2
  },
  "vary": {}
 }

@@ -27,13 +27,13 @@
   "visible",
   "ultraviolet"
  ],
- "idea": "Two snails leave trails that glow, one blue, one amber. They turn only at right angles and never cross a trail. One of them has shut itself in.",
+ "idea": "Two snails leave trails that glow, one white, one red. They turn only at right angles and never cross a trail. One of them has shut itself in.",
  "parts": [
   "two snails",
   "two lit trails"
  ],
  "breaks": null,
- "guide": "Neither will cross a line. The blue one has eight centimetres left.",
+ "guide": "Neither will cross a line. The white one has eight centimetres left.",
  "maker": "small-animals",
  "numbers": {
   "snails": 2
