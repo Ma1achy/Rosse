@@ -206,3 +206,9 @@ Life that lives on stars has its own brief: `STAR-LIFE.md`.
 The silicone world of living rock, and the sound view, have their own brief: `ROCK-WORLD.md`.
 
 What people and others build has its own brief: `CIVILISATION.md`.
+
+## Light like a film (owner's direction, 24 December)
+
+The owner finds the planet scenes too flat, not cinematic, dramatic or tasteful enough. Read `LIGHT.md` before your next picture. In short: stop lifting shadows (`lift` 0, no extra half stop), use a low side or back sun and real weather, name one subject, let shade be dark, put shadows into the haze, and prove that each traced effect can be seen.
+
+**If your job is cinematic-light:** the shared developing step and its curve are yours. Others take them from you and do not write a second one.
