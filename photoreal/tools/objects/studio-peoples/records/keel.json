@@ -1,0 +1,187 @@
+{
+ "v": 1,
+ "id": "keel",
+ "name": "Keel",
+ "base": "sailors sleeping dry under their boats",
+ "seed": 7,
+ "scale": "planet",
+ "state": "asleep",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "A planet whose axis wobbles once in three thousand years, faster than known ones, and a body that can lie dry for two thousand of them and wake.",
+ "world": {
+  "name": "Ebb",
+  "from": "studio",
+  "g": 0.85,
+  "T": 17,
+  "air": "0.9 bar, nitrogen and oxygen, very dry",
+  "light": "yellow-white star, 6100 K, hard on salt",
+  "needs": "A white salt floor 900 kilometres across with the old shore as a low cliff round it, no rain, thin wind, brine flies in the few seeps, and great ice at one pole."
+ },
+ "tale": {
+  "idea": "The planet's wobble freezes the sea on to one pole, then slowly gives it back. For two thousand years in each three the wide shallow sea is salt. The sailors sleep it out under their boats.",
+  "body": "A metre and a third, narrow, with four webbed hands and leathery skin. Before the sleep they sweat out their water over forty days, and shrink from 40 kilos to 14.",
+  "senses": "Awake, they feel swell through the hull and taste how far off land is. Asleep they have one sense left: the skin of the feet, which is laid against wet sand and waits.",
+  "needs": "Sea water, fish oil and shade. Sleepers need only to be kept dry, out of the sun and away from flies, which one boat does if its seams are good.",
+  "fears": "Waking to rain. A shower would rouse them for a puddle, and nobody could dry out twice. Every hull has a second skin of pitch, and a slope dug round it.",
+  "beauty": "A straight wake on flat water. They also admire a well-set row of hulls, and the last fleet to lie down spent eleven days moving boats by a hand's breadth.",
+  "together": "Nine to a boat, related or not, and the boat is the family. The steersman decides at sea. For the sleep, the lightest sleeper lies nearest the edge and has the horn.",
+  "quarrel": "Neither may lie down angry. The two are given one oar and sent round the fleet on foot, a day's walk, carrying it between them. The whole fleet waits for them.",
+  "memory": "Told in order on the last evening, a sentence each, and told back on the first morning. What nobody can repeat is dropped. The history is now 212 sentences long.",
+  "dead": "Those who do not wake are left where they lie, and the boat is put back over them. The others share out into boats with empty places. About one hull in seven stays down.",
+  "streets": "Sixty thousand hulls, keel up, in rows six metres apart, bows to the north where the water will come from. Salt has crept up the planks to the height of a hand.",
+  "fields": "None now. When there is sea they rake weed from the shallows and herd a slow flat fish into pens. Barrels of dried weed stand under each bow for the first week.",
+  "boats": "Fourteen metres long, broad, planked in black shore oak, with two masts laid alongside. They are built to be turned over by nine people, and to be a tight roof afterwards.",
+  "sky": "The pole star is their calendar. The axis swings round, and when a certain red star stands over the keels the sea is due. It is now about a third of the way there.",
+  "leaves": "Rows of boats, a rope of footprints baked in salt, and nine hollows in the sand under every hull. Without the sleepers it would look like a very tidy disaster.",
+  "orbit": "A white plain as wide as a country, 900 kilometres, ruled across the middle with fine grey lines. Each line is a row of boats 30 kilometres long.",
+  "door": "The gunwale, propped a finger's width off the sand by a wooden wedge for air. Lift it and there are nine pairs of feet, and a horn."
+ },
+ "tongue": {
+  "round": 0.65,
+  "rise": 0.35,
+  "taper": 0.7,
+  "lean": 0,
+  "closed": 0.95,
+  "heavy": 0.45,
+  "even": 0.95,
+  "beat": 4.5,
+  "nest": 1,
+  "rough": 0.5,
+  "accent": 0.05,
+  "colours": [
+   {"name": "salt", "refl": [0.82, 0.81, 0.78], "why": "the dried sea floor"},
+   {"name": "pitched oak", "refl": [0.05, 0.04, 0.035], "why": "hulls sealed against rain"},
+   {"name": "bleached plank", "refl": [0.4, 0.37, 0.32], "why": "sun side of the older boats"},
+   {"name": "horn yellow", "refl": [0.55, 0.42, 0.2], "why": "the waking horns"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "Nobody is awake to need one"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.3, "mass": 40, "door": [0.6, 0.5], "reach": 1.6, "step": 0.1, "limbs": 6, "room": 2.5},
+   "senses": {"sight": 0.5, "smell": 0.2, "sound": 0.1, "touch": 0.2, "band": [380, 680]},
+   "stands": {"T": [4, 34], "plough": 0.02},
+   "time": {"now": 1300, "came": 600, "age": 34, "here": true},
+   "number": {"dense": 4, "house": 9, "town": 0.3},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.1, "garden": 0.2, "orchard": 0, "fish": 0.7, "brought": 0, "land": 0.2, "water": 0},
+   "craft": {"wood": 1, "stone": 0.1, "brick": 0, "lime": 0.1, "glass": 0, "iron": 0.1},
+   "carry": ["foot", "boat", "sail"],
+   "piece": 3,
+   "power": 90,
+   "share": {"rich": 0.2, "order": 0.8, "war": 0.01},
+   "sacred": {"much": 0.12, "high": 0, "water": 1, "face": 90, "dead": "beside"},
+   "habits": {"straight": 1, "closed": 0, "green": 0, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.7}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "tar": {"kind": 4, "refl": [0.05, 0.042, 0.036], "rough": 0.75, "spot": 0.4},
+   "ochre": {"kind": 4, "refl": [0.36, 0.15, 0.05], "rough": 0.85, "spot": 0.4},
+   "teal": {"kind": 4, "refl": [0.07, 0.2, 0.2], "rough": 0.85, "spot": 0.4},
+   "bone": {"kind": 4, "refl": [0.5, 0.45, 0.36], "rough": 0.85, "spot": 0.3},
+   "salt": {"kind": 2, "refl": [0.74, 0.71, 0.66], "bump": 0.02}
+  },
+  "place": {
+   "land": [{"op": "noise", "h": 0.5, "r": 90}, {"op": "noise", "h": 0.12, "r": 9}],
+   "soil": {"col": [0.72, 0.68, 0.62], "col2": [0.62, 0.56, 0.49], "patch": 40, "bump": 0.012},
+   "things": {
+    "boat": {
+     "vars": {"l": [13, 19], "b": [4.4, 6], "d": [2.3, 3], "c": [0, 3]},
+     "parts": [
+      {"p": "thing", "of": "shell", "roll": 180, "at": [0, 0, "d*1.32"], "vars": {"l": "l", "b": "b", "d": "d", "c": "c"}},
+      {"p": "box", "mat": "stone", "rep": 8, "at": ["(mod(i,4)-1.5)*l*0.2", "if(i-3.5,1,-1)*b*0.42", 0], "size": [0.7, 0.5, "d*0.36"], "off": 0.1, "cut": 0.2},
+      {"p": "heap", "mat": "salt", "at": ["l*0.3", "0-b*0.55", 0], "r": 1.6, "h": 0.5, "n": 30, "size": [0.1, 0.3]},
+      {"p": "tube", "mat": "bone", "pts": [["l*0.5+0.9", 0, -0.4], ["l*0.5+0.9", 0, 3.4]], "r": [0.09, 0.05], "soft": 1},
+      {"p": "fan", "mat": "redcloth", "at": ["l*0.5+0.9", 0, 3.1], "turn": 80, "tip": 90, "r": [0.05, 0.8], "arc": [-30, 30], "n": 4, "m": 60}
+     ]
+    },
+    "shell": {
+     "vars": {"l": 15, "b": 5, "d": 2.5, "c": 0},
+     "parts": [
+      {
+       "p": "loft",
+       "mat": "tar",
+       "when": "1-c",
+       "pts": [["0-l/2", 0, "d*0.95"], ["0-l*0.36", 0, "d*0.62"], [0, 0, "d*0.5"], ["l*0.36", 0, "d*0.62"], ["l/2", 0, "d*1.05"]],
+       "w": [0.06, "b*0.40", "b*0.5", "b*0.42", 0.05],
+       "h": ["d*0.35", "d*0.78", "d", "d*0.8", "d*0.35"],
+       "arc": [180, 360],
+       "th": 0.09,
+       "n": 26,
+       "pow": 1.7,
+       "ribs": 14,
+       "rib": 0.015,
+       "dirt": 0.3
+      },
+      {
+       "p": "loft",
+       "mat": "ochre",
+       "when": "if(c-1,if(2-c,1,0),0)",
+       "pts": [["0-l/2", 0, "d*0.95"], ["0-l*0.36", 0, "d*0.62"], [0, 0, "d*0.5"], ["l*0.36", 0, "d*0.62"], ["l/2", 0, "d*1.05"]],
+       "w": [0.06, "b*0.40", "b*0.5", "b*0.42", 0.05],
+       "h": ["d*0.35", "d*0.78", "d", "d*0.8", "d*0.35"],
+       "arc": [180, 360],
+       "th": 0.09,
+       "n": 26,
+       "pow": 1.7,
+       "ribs": 14,
+       "rib": 0.015,
+       "dirt": 0.3
+      },
+      {
+       "p": "loft",
+       "mat": "teal",
+       "when": "c-2",
+       "pts": [["0-l/2", 0, "d*0.95"], ["0-l*0.36", 0, "d*0.62"], [0, 0, "d*0.5"], ["l*0.36", 0, "d*0.62"], ["l/2", 0, "d*1.05"]],
+       "w": [0.06, "b*0.40", "b*0.5", "b*0.42", 0.05],
+       "h": ["d*0.35", "d*0.78", "d", "d*0.8", "d*0.35"],
+       "arc": [180, 360],
+       "th": 0.09,
+       "n": 26,
+       "pow": 1.7,
+       "ribs": 14,
+       "rib": 0.015,
+       "dirt": 0.3
+      },
+      {
+       "p": "tube",
+       "mat": "bone",
+       "pts": [["0-l/2-0.2", 0, "d*1.12"], ["0-l*0.37", 0, "0-d*0.12"], [0, 0, "0-d*0.52"], ["l*0.37", 0, "0-d*0.14"], ["l/2+0.3", 0, "d*1.3"]],
+       "r": [0.09, 0.14, 0.16, 0.14, 0.08]
+      },
+      {
+       "p": "tube",
+       "mat": "bone",
+       "rep": 2,
+       "pts": [
+        ["0-l/2", 0, "d*0.98"],
+        ["0-l*0.36", "if(i,1,-1)*b*0.41", "d*0.66"],
+        [0, "if(i,1,-1)*b*0.51", "d*0.52"],
+        ["l*0.36", "if(i,1,-1)*b*0.43", "d*0.66"],
+        ["l/2", 0, "d*1.05"]
+       ],
+       "r": [0.08]
+      }
+     ]
+    },
+    "keeper": {
+     "parts": [
+      {"p": "thing", "of": "person"},
+      {"p": "tube", "mat": "palewood", "pts": [[0.35, -0.3, 0], [0.45, -0.3, 2.1]], "r": [0.02], "soft": 1},
+      {"p": "light", "mat": "flame", "at": [0.45, -0.3, 2.0], "r": 0.05, "power": 0.35}
+     ]
+    }
+   },
+   "layers": [
+    {"how": "grid", "thing": "boat", "box": [-150, 17, 150, 330], "step": 22, "jit": 0.06, "yaw": [84, 96], "clear": 6, "kinds": 10, "vary": 0.25},
+    {"how": "one", "thing": "keeper", "at": [3.4, 11], "yaw": 120},
+    {"how": "field", "thing": "pebble", "box": [-20, -4, 20, 30], "step": 2.3, "jit": 0.5, "free": 1, "keep": 0.5}
+   ],
+   "light": {"sun": [158, 6], "K": 5000, "haze": 0.22, "cloud": 0.1},
+   "views": {"far": {"eye": [-2, -6, 4.6], "look": [4, 40, 1.6], "fov": 54, "reach": 3000}}
+  }
+ }
+}

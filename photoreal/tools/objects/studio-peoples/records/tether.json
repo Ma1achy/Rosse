@@ -1,0 +1,180 @@
+{
+ "v": 1,
+ "id": "tether",
+ "name": "Tether",
+ "base": "small towns under floating elders, chimneys, cords and slow heavy air",
+ "seed": 7,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "A body that makes and holds four cubic metres of hydrogen in a stretched skin is assumed; the lift itself is ordinary in air this thick.",
+ "world": {
+  "name": "Bobbin",
+  "from": "studio",
+  "g": 0.7,
+  "T": 21,
+  "air": "10 bar, nitrogen with two parts in a hundred of oxygen",
+  "light": "orange dwarf, 4800 K, soft through thick haze",
+  "needs": "Broad ponds and warm springs in a round green valley with little wind, soft tall reeds, bushes with big slow leaves, swimming mammals the size of cats, and heavy hazy air in which nothing can burn."
+ },
+ "tale": {
+  "idea": "Children swim, adults walk, and the old fill with light gas and float. Each family keeps its elders on a cord at the chimney, where the air is warm, and hauls them down for supper.",
+  "body": "A child is a sleek half metre with paddles. An adult stands a metre and a half on two stout legs, fifty kilos. Past sixty the skin loosens and fills until they are round, two metres wide, and off the ground.",
+  "senses": "Thick air carries sound far, so talk is low and slow, and an elder forty metres up can follow a conversation in the kitchen. Eyes weaken with distance. The feet read warmth through a floor.",
+  "needs": "Pond snails, reed root, beans, and warm spring water led under the floor. The old eat a grey mash that ferments and keeps them up. One bowl more or less is two metres higher or lower by morning.",
+  "fears": "A worn cord. It is checked each night by hand, along its whole length, by the youngest who can be trusted. Sharp things are kept off roofs, and birds with beaks are not encouraged.",
+  "beauty": "The evening haul. Along the street one round shape after another comes down through the haze, gold underneath from the windows, and settles on the ridge with a small bounce. Neighbours time it so as not to miss each other's.",
+  "together": "Three ages under one roof and above it. Adults run the house. Elders decide about weather, marriages and the neighbours, since they can see all three coming, and call it down through the chimney.",
+  "quarrel": "The two families tie their elders to one post for a week. The elders bump, turn round each other and settle the matter in the first hour, then keep it to themselves until the week is out, for the company.",
+  "memory": "By knots in the family cord. A birth is a loop, a death a hard knot, a flood a tarred hand's length. When an elder is hauled in, the whole history passes through the hauler's palms.",
+  "dead": "When an elder stops answering, the knot is slipped at dusk with everyone holding the cord's end once. They rise to where the air thins, a thousand metres or so, and drift there together. On clear days one can see them.",
+  "streets": "Round houses of grey reed plaster stand well apart, so that cords cannot cross. Each has a wide flared chimney with a padded rim and a winch by it. Street lamps are short, for the same reason.",
+  "fields": "Snail ponds with raked clay banks, each about the size of a barn, joined by sluices. Children weed them from inside. Reed beds in between are cut in spring, in the week when the elders say it will be still.",
+  "boats": "Punts for the ponds, and for a journey a basket hung under four willing elders. It goes at walking pace, downwind only, and stops wherever one of them wants to look at something.",
+  "sky": "They have never seen a star, as the haze is too thick. The sky is simply upstairs. It is where one's grandmother is, and where, on a still day, her grandmother can be made out behind her.",
+  "leaves": "Flared chimneys with grooves worn in the rim by a thousand years of cords, sluice stones, and iron winches. High up, a thin layer of the departed goes on circling for a century or two.",
+  "orbit": "A tan haze with nothing in it. Just above the haze at sunrise, sparse bright dots, two metres each, in rafts forty kilometres long. The towns lie below and never show.",
+  "door": "A low round door with a bell on a cord. The cord goes up instead of in. An elder looks down, asks what you want, considers it, and tells the kitchen whether to open."
+ },
+ "tongue": {
+  "round": 0.9,
+  "rise": 0.8,
+  "taper": 0.25,
+  "lean": 0,
+  "closed": 0.6,
+  "heavy": 0.5,
+  "even": 0.6,
+  "beat": 8,
+  "nest": 1,
+  "rough": 0.4,
+  "accent": 0.12,
+  "colours": [
+   {"name": "reed plaster", "refl": [0.42, 0.38, 0.29], "why": "pond clay and chopped reed, dried slowly"},
+   {"name": "elder skin", "refl": [0.55, 0.33, 0.27], "why": "thin stretched skin with light behind it"},
+   {"name": "cord red", "refl": [0.33, 0.06, 0.04], "why": "root dye on cord so that no one walks into it"},
+   {"name": "pond", "refl": [0.05, 0.07, 0.04], "why": "still water over dark clay"}
+  ],
+  "lamp": {"K": 5200, "high": 0.8, "each": 14, "why": "jars of glowing pond slime, since nothing burns in this air"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 50, "door": [1.0, 1.7], "reach": 1.9, "room": 7},
+   "senses": {"sight": 0.4, "smell": 0.05, "sound": 0.4, "touch": 0.15},
+   "stands": {"T": [12, 30]},
+   "time": {"now": 1000, "came": -1500, "age": 28},
+   "number": {"dense": 90, "house": 7, "town": 0.1},
+   "food": {"grain": 0, "paddy": 0.1, "herd": 0.05, "garden": 0.35, "orchard": 0, "fish": 0.5, "brought": 0, "land": 0.5, "water": 0.9},
+   "craft": {"earth": 0.6, "wood": 0.4, "stone": 0.3, "brick": 0.05, "lime": 0.3, "glass": 0.2, "iron": 0.1, "steel": 0},
+   "carry": ["foot", "boat", "swim", "wing"],
+   "piece": 1,
+   "power": 60,
+   "share": {"enclosed": 0.4, "split": 0.6, "order": 0.35, "rich": 0.25, "war": 0.02},
+   "sacred": {"much": 0.05, "high": 1, "water": 0.3, "dead": "none"},
+   "habits": {"green": 0.7, "closed": 0, "yard": 0, "straight": 0.1, "hedge": 0.3, "curl": 0, "avenue": 0, "open": 0.5}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "wall": {"kind": 2, "refl": [0.58, 0.5, 0.38], "bump": 0.006},
+   "old": {"kind": 8, "refl": [0.55, 0.36, 0.26], "tran": [0.4, 0.2, 0.12], "rough": 0.5, "nv": 2},
+   "old2": {"kind": 8, "refl": [0.4, 0.42, 0.4], "tran": [0.3, 0.3, 0.25], "rough": 0.5, "nv": 2},
+   "shawl": {"kind": 4, "refl": [0.3, 0.08, 0.1], "spot": 0.5},
+   "coat": {"refl": [0.12, 0.15, 0.2]}
+  },
+  "place": {
+   "land": [{"op": "noise", "h": 3, "r": 60}, {"op": "hill", "at": [10, 75], "r": 85, "h": 16, "flat": 0.05}],
+   "soil": {"col": [0.2, 0.23, 0.1], "col2": [0.3, 0.27, 0.13], "steep": [0.3, 0.25, 0.18], "patch": 18},
+   "water": {"z": -6},
+   "things": {
+    "hut": {
+     "vars": {"r": [2.0, 2.9], "h": [2.4, 3.4]},
+     "parts": [
+      {"p": "turned", "mat": "wall", "prof": [["r*1.02", -0.8], ["r*1.02", 0], ["r", "h*0.5"], ["r*0.97", "h"]], "cut": [-13, 13], "th": 0.3, "rough": 0.04},
+      {
+       "p": "turned",
+       "mat": "thatch",
+       "at": [0, 0, "h-0.25"],
+       "prof": [["r*1.22", 0], ["r*1.0", 0.8], ["r*0.6", 2.1], [0.42, 2.7]],
+       "soft": 3,
+       "th": 0.25,
+       "ribs": 30,
+       "rib": 0.02,
+       "dirt": 0.3
+      },
+      {"p": "turned", "mat": "stone", "at": [0, 0, "h+2.0"], "prof": [[0.42, 0], [0.36, 1.3], [0.44, 1.35], [0.44, 1.5], [0.26, 1.5]], "n": 14, "rough": 0.04},
+      {"p": "box", "mat": "lit", "rep": 2, "at": ["r*0.99*cos(90+180*i)", "r*0.99*sin(90+180*i)", "h*0.45"], "size": [0.6, 0.1, 0.7]},
+      {"p": "light", "mat": "flame", "at": [0, 0, 1.5], "r": 0.12, "power": 1.6},
+      {"p": "heap", "mat": "wood", "at": [0, "r+0.5", 0], "r": 0.6, "h": 0.7, "n": 30, "size": [0.06, 0.14]}
+     ]
+    },
+    "elder": {
+     "vars": {"r": [0.75, 1.1], "k": [0, 1]},
+     "parts": [
+      {"p": "ball", "mat": "old", "r": "r", "flat": 1.08, "rough": 0.1, "n": 22, "when": "k-0.4"},
+      {"p": "ball", "mat": "old2", "r": "r", "flat": 1.08, "rough": 0.1, "n": 22, "when": "0.4-k"},
+      {
+       "p": "turned",
+       "mat": "shawl",
+       "at": [0, 0, "r*0.15"],
+       "prof": [["r*1.03", 0], ["r*0.98", "r*0.4"], ["r*0.72", "r*0.8"], ["r*0.3", "r*1.04"]],
+       "soft": 3,
+       "rough": 0.05,
+       "n": 40
+      },
+      {"p": "ball", "mat": "skin", "at": ["r*0.35", 0, "r*1.1"], "r": "r*0.27", "rough": 0.08, "n": 14},
+      {"p": "fan", "mat": "dry", "at": ["r*0.35", 0, "r*1.32"], "r": [0.02, "r*0.44"], "z": ["r*0.1", 0], "n": 5, "m": 28},
+      {
+       "p": "tube",
+       "mat": "old",
+       "rep": 4,
+       "pts": [
+        ["r*0.6*cos(45+90*i)", "r*0.6*sin(45+90*i)", "0-r*0.7"],
+        ["r*0.8*cos(45+90*i)", "r*0.8*sin(45+90*i)", "0-r*1.15"],
+        ["r*0.75*cos(45+90*i)", "r*0.75*sin(45+90*i)", "0-r*1.5"]
+       ],
+       "r": [0.09, 0.07, 0.05]
+      }
+     ]
+    },
+    "line": {
+     "vars": {"L": [8, 20], "dx": [1, 5]},
+     "parts": [
+      {"p": "tube", "mat": "rope", "pts": [[0, 0, 0], ["dx*0.15", 0, "L*0.35"], ["dx*0.5", 0, "L*0.72"], ["dx", 0, "L"]], "r": [0.03], "n": 5},
+      {"p": "thing", "of": "elder", "at": ["dx", 0, "L+1.35"], "turn": [-60, 60], "tip": [-8, 8]}
+     ]
+    },
+    "home": {
+     "vars": {"b": [0, 1]},
+     "parts": [
+      {"p": "thing", "of": "hut"},
+      {"p": "thing", "of": "line", "at": [0, 0, "5.9"], "when": "b-0.12"},
+      {"p": "thing", "of": "line", "at": [0.2, 0.1, 5.9], "turn": 30, "when": "b-0.72", "vars": {"L": [6, 9]}}
+     ]
+    },
+    "bench": {
+     "parts": [
+      {"p": "box", "mat": "palewood", "at": [0, 0, 0.42], "size": [0.4, 1.8, 0.07]},
+      {"p": "box", "mat": "palewood", "rep": 2, "at": [0, "i*1.4-0.7", 0], "size": [0.3, 0.1, 0.42]}
+     ]
+    }
+   },
+   "layers": [
+    {"how": "one", "thing": "home", "at": [-6, 17], "yaw": -60, "clear": 4, "vars": {"b": 0.9}},
+    {"how": "one", "thing": "home", "at": [8.5, 24], "yaw": -120, "clear": 4, "vars": {"b": 0.5}, "seed": 22},
+    {"how": "field", "thing": "home", "box": [-50, 26, 56, 100], "step": 11.5, "jit": 0.3, "keep": 0.72, "yaw": [-150, -30], "free": 4, "clear": 4, "kinds": 9},
+    {"how": "one", "thing": "person", "at": [-1.6, 12], "yaw": 110},
+    {"how": "one", "thing": "person", "at": [-0.6, 12.4], "yaw": 150, "size": 0.6, "seed": 61},
+    {"how": "field", "thing": "person", "box": [-20, 16, 30, 60], "step": 7, "jit": 0.45, "keep": 0.5, "free": 0.8, "yaw": "any"},
+    {"how": "field", "thing": "tuft", "box": [-24, -6, 26, 46], "step": 0.75, "jit": 0.5, "free": 0.4, "keep": 0.8},
+    {"how": "field", "thing": "drytuft", "box": [-24, -6, 26, 46], "step": 1.6, "jit": 0.5, "free": 0.4, "patch": [7, 0]},
+    {"how": "field", "thing": "broadtree", "box": [-140, 90, 140, 210], "step": 13, "jit": 0.4, "keep": 0.5, "patch": [50, 0]},
+    {"how": "one", "thing": "bench", "at": [-2.4, 18.5], "yaw": -70}
+   ],
+   "light": {"sun": [-28, 14], "K": 5500, "haze": 0.25, "cloud": 0.35},
+   "views": {"far": {"eye": [0, 0, 2.2], "look": [2, 30, 6.4], "fov": 58}}
+  }
+ }
+}

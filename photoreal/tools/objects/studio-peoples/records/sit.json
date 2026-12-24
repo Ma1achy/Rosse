@@ -1,0 +1,59 @@
+{
+ "v": 1,
+ "id": "sit",
+ "name": "Sit",
+ "base": "worlds with one small trace of one tired traveller",
+ "seed": 114,
+ "scale": "stars",
+ "state": "gone",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Bench",
+  "from": "studio",
+  "g": 0.17,
+  "T": -20,
+  "air": "none",
+  "light": "yellow star, 5800 K, low sun, long black shadows, a day of twenty-seven days",
+  "needs": "An airless world with rounded grey hills, one clearly better than the rest, fine dust, scattered boulders, no water, no weather, a slow sunset."
+ },
+ "tale": {
+  "idea": "They travelled alone, on foot, on every world, and had bad knees. Nothing else is known. On the best hill of each of four hundred airless worlds stands one stone seat, all the same size, facing the sunset.",
+  "body": "The seat is 58 centimetres high, too high for a person, right for somebody tall who found it hard to get up. The armrest is on the left only. Two hollows suggest narrow hips.",
+  "senses": "Every seat looks at the point where the sun goes down on the longest day. So they had eyes, or something else that liked a low sun. The stone between the feet is unmarked.",
+  "needs": "Somewhere to stop, evidently. No crumbs, tools or fuel have been found. The cutting of one seat would take a strong person with a chisel about nine days, and it was never left half done.",
+  "fears": "Unknown. Two of the four hundred seats have been turned a hand's breadth to the right, away from a large crater. Some students make a great deal of this.",
+  "beauty": "A long view with something in the middle distance. In three hundred and ninety cases it is a lone hill, slightly left of centre. Surveyors who doubted a site have sat down there and stopped doubting.",
+  "together": "One seat to a world, one place on each seat. If there was ever a second traveller, they stood. Most who study them say it was one kind of people, and some say it was one person.",
+  "quarrel": "There is no sign of any dispute. On a single world two seats stand back to back, one with the sunset and one with the dawn. The students themselves have quarrelled about it for sixty years.",
+  "memory": "They wrote nothing. The seats may be the record: laid in order of wear they form a path of nine thousand light years, with a long gap in the middle.",
+  "dead": "No body has been found. The last seat, by its wear, is on a small moon with a very good hill. The dust in front of it was smoothed by something, and there are no prints leading away.",
+  "streets": "None were built. From the foot of each hill a single line of prints goes up, a stride of seventy centimetres, with a stop every forty steps. The stops get closer together near the top.",
+  "fields": "Nothing was sown or gathered. Beside eleven of the seats is a shallow scrape as big as a washing bowl, empty, with a clean rim. It could have held a plant, a drink or a hat.",
+  "boats": "They came by something that touched down lightly on three feet, always an hour's walk from the hill, never nearer. The marks are 90 centimetres apart. Why they did not land on top is much discussed.",
+  "sky": "The sky was plainly the reason. Each seat leans back eight degrees, which puts the eye a little above the horizon, just where a star would first show after the sun has gone.",
+  "leaves": "Four hundred seats, for a while yet. Falling grit wears an airless stone by about a millimetre in a million years, and the edges have lost three. On worlds with weather there is nothing, if there was anything.",
+  "orbit": "Nobody sees it from orbit. It is a seat, 58 centimetres high. What one sees is a good hill at sunset, and then, on the way down, one small shadow too square for a boulder.",
+  "door": "There is no door. The seat is grey, cold and slightly dished, and an old agreement among visitors allows one sitting each. Your feet will not reach the two worn places."
+ },
+ "tongue": {
+  "round": 0.3,
+  "rise": 1.1,
+  "taper": 0.05,
+  "lean": 8,
+  "closed": 1,
+  "heavy": 1,
+  "even": 1,
+  "beat": 0,
+  "nest": 1,
+  "rough": 0.2,
+  "accent": 0,
+  "colours": [
+   {"name": "hill stone", "refl": [0.13, 0.125, 0.12], "why": "cut from the hill it stands on"},
+   {"name": "worn seat", "refl": [0.17, 0.165, 0.155], "why": "three million years of falling grit, and one sitter"},
+   {"name": "dust", "refl": [0.1, 0.095, 0.09], "why": "ground fine and left alone"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "They seem to have come for the light that was there."}
+ },
+ "round": 1
+}

@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "letgo",
+ "name": "Letgo",
+ "base": "sea-floor towns whose people would float away",
+ "seed": 1102,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Under",
+  "from": "studio",
+  "g": 0.13,
+  "T": -1,
+  "air": "no air; salt water at 125 bar under nine kilometres of ice",
+  "light": "no sun; blue-green glow of living things and red vents",
+  "needs": "A dark sea 1,500 metres deep beneath thick ice, a floor of black basalt and pale mud, warm vents every few kilometres, drifting food from the vents, and glowing mats that will grow on anything still."
+ },
+ "tale": {
+  "idea": "Their bodies are lighter than water, so each must hold a stone to stay on the sea floor. Heavy stones are wealth, roofs are tied down instead of held up, and a funeral is letting go.",
+  "body": "Pale and plump, a metre and a quarter long, 60 kilos, a fifth of it light oil. Two short arms hug the stone, four soft legs push along the mud. Nineteen kilos of basalt just keeps one down.",
+  "senses": "They hear a pebble dropped two kilometres off and see only blue and green. The skin feels a rising current, which matters more to them than any sound.",
+  "needs": "Vent warmth, worms, bacterial mat, and ballast. A child is born with nothing and is held by the ankle until somebody gives it a first stone, about the size of a fist.",
+  "fears": "Dropping it. A person who loses hold is at the ice in under an hour, and it is hard to come down again. Streets are strung with cords at arm's length for grabbing.",
+  "beauty": "Density. A fist of vent sulphide that outweighs a loaf of basalt is passed from hand to hand in silence. They think thin people elegant and tiring to look at.",
+  "together": "Five or six share one floor stone, which belongs to the house and has rings for everybody. The holder of the house stone's deed decides who may tie on.",
+  "quarrel": "The two set down their own stones and hang on to a single one between them, too light for both. They begin to rise together, and usually agree within ten metres.",
+  "memory": "Knots, tied in the long street cords. Each family has a stretch, read by pulling it through the hands. The oldest cord in one town is four kilometres and coiled in a hall.",
+  "dead": "The family opens the arms and takes the stone. The body climbs for an hour, slowly turning. Glow mat grows on it under the ice, and it becomes one more pale point overhead.",
+  "streets": "Upside-down roofs, really: woven domes full of trapped warm water that strain upward on ropes, each rope tied to a boulder. Rich houses are low and broad. Poor ones sway and creak.",
+  "fields": "Mat is grown on nets staked over vent water and raked every nine days. Worm beds lie round them in rings. The nets lift at the corners and must be walked on.",
+  "boats": "Nobody needs one. For distance they give half their ballast to a neighbour, bounce along the bottom in long steps, and collect the same weight at the other end against a tally.",
+  "sky": "A grey ceiling with some eleven thousand pale stars, every one of them known by name. Groups are families. They drift a few metres a year with the ice, and maps are corrected.",
+  "leaves": "Boulders with rope rings worn into them, set out in streets. The roofs go up within a year of being left and lie folded against the ice above the town.",
+  "orbit": "Nothing but white ice and long brown cracks. In one crack 40 kilometres long, a lander found a stone ring frozen in, and they cannot explain how it got there either.",
+  "door": "A hatch in the floor edge, with a shelf of loose stones beside it. The guest is offered one. Its weight tells them how long they are expected to stay."
+ },
+ "tongue": {
+  "round": 0.85,
+  "rise": 0.7,
+  "taper": 0.5,
+  "lean": 5,
+  "closed": 0.7,
+  "heavy": 0.3,
+  "even": 0.5,
+  "beat": 1.6,
+  "nest": 2,
+  "rough": 0.6,
+  "accent": 0.15,
+  "colours": [
+   {"name": "basalt", "refl": [0.05, 0.05, 0.055], "why": "ballast and floor"},
+   {"name": "glow mat", "refl": [0.2, 0.45, 0.4], "why": "bacteria on every still thing"},
+   {"name": "woven gut", "refl": [0.55, 0.5, 0.42], "why": "roof cloth of worm skin"},
+   {"name": "sulphide", "refl": [0.32, 0.26, 0.1], "why": "heavy vent ore, worn as money"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "No lamps: mats of living glow on the ropes do the work"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 0.9, "mass": 60, "door": [0.9, 0.8], "reach": 1.2, "step": 0, "limbs": 6, "room": 5},
+   "senses": {"sight": 0.2, "smell": 0.1, "sound": 0.4, "touch": 0.3, "band": [430, 560]},
+   "stands": {"T": [-2, 6], "medium": "water", "solvent": "water", "plough": 0.3},
+   "number": {"dense": 30, "house": 5.5, "town": 0.02, "grow": 0.002},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.2, "garden": 0.5, "orchard": 0, "fish": 0.3, "brought": 0, "land": 0.4, "water": 0},
+   "craft": {"earth": 0.2, "wood": 0, "stone": 0.5, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0},
+   "carry": ["foot", "swim"],
+   "piece": 8,
+   "power": 20,
+   "share": {"rich": 0.7, "war": 0.05},
+   "sacred": {"much": 0.05, "high": 0, "water": 0, "dead": "none"},
+   "habits": {"green": 0.2, "closed": 0.1, "hedge": 0, "curl": 0.2, "avenue": 0, "straight": 0.1}
+  }
+ },
+ "round": 1
+}

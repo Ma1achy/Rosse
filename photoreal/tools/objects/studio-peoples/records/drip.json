@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "drip",
+ "name": "Drip",
+ "base": "hydrogen worlds where hearths make rivers",
+ "seed": 105,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Life that breathes hydrogen and trees that store free oxygen in pods; the burning and the water follow from chemistry.",
+ "world": {
+  "name": "Runnel",
+  "from": "studio",
+  "g": 1.3,
+  "T": 6,
+  "air": "6 bar, mostly hydrogen, some nitrogen and helium",
+  "light": "orange dwarf, 4900 K, pale through high haze",
+  "needs": "Steep dry upland falling to a warm sea, no springs of its own, bladder trees whose pods hold oxygen, moss on every wet edge, streams that all begin at towns."
+ },
+ "tale": {
+  "idea": "They breathe hydrogen, so what burns in a lamp is bottled oxygen, and the ash is water. Every hearth starts a trickle. Old cities are the places where rivers begin, and the oldest city has the longest river.",
+  "body": "Low and wide, a metre tall, on four stout legs with two short arms in front. Fur is thick as a mat, because hydrogen takes warmth away seven times faster than common air does.",
+  "senses": "Hearing is best. Sound runs four times faster here and voices come out thin and high. They know their own street by the pitch of its water, and wake if it changes.",
+  "needs": "Oxygen in stone bottles, for heat and light. It is picked from bladder trees in pods the size of a head. A hearth goes through a cartload a day, and gives back water, a cup every half minute.",
+  "fears": "A leaking oxygen store. A spark at the crack burns inward, and the bottle turns into a torch. Stores are kept a hundred paces from houses, in pits, with one person listening.",
+  "beauty": "A steady thread of water with no splash is thought very fine. People shape the lip of the door gutter for years to get one. Visitors are expected to notice it before they greet anyone.",
+  "together": "Six to a hearth, two hearths to a house. Whoever lives highest in the street has the cleanest water and the most say. Each year the top household moves to the bottom and everyone shifts up one.",
+  "quarrel": "Two households at odds join their gutters into one for a season. Neither can tell whose water is whose, and both have to keep the channel clear. It gets mended before the leaves fall.",
+  "memory": "Lime from the water grows on a rod hung in each main gutter, one thin ring a year. The rods are kept in a dry cave. A clerk can put a finger on the ring of any winter.",
+  "dead": "The dead are burned in oxygen, which leaves a jar of water and a little white dust. The jar is poured in at the top of the street. Everybody comes to their own door to see it pass.",
+  "streets": "Streets run straight down the slope with a brook in the middle and a slab bridge at each door. Houses are round, of grey stone, with small thick openings. The gutters grow wider at each turning below.",
+  "fields": "Below the town come terraces of blue-black moss and root, all fed by the hearths. Wheat would drown in spring, as everyone warms the house at once. The top terrace belongs to the bakers.",
+  "boats": "Flat stone-bottomed skiffs start as toys in the gutter outside a house. Three kilometres down they are the size of a bed, and by the sea they carry forty. Going home they walk.",
+  "sky": "They have never seen lightning start a fire, so they think of stars as other people's hearths. The dark lane across the sky is taken for the water coming away from them.",
+  "leaves": "Dry channels, neatly paved, starting from nothing at the top of a hill. In each one stands a row of door slabs. The river below would stop within a day of the last hearth.",
+  "orbit": "At night, a net of small orange points on each hilltop, some four kilometres wide. By day one sees that every river of this dry country begins at such a hill and nowhere else.",
+  "door": "Water, coming out from under it. A round slab door stands on a sill with a groove cut in it, and over the sill hangs a stone bowl where oxygen lies like soup, burning quietly on top."
+ },
+ "tongue": {
+  "round": 0.75,
+  "rise": 0.7,
+  "taper": 0.2,
+  "lean": 0,
+  "closed": 0.85,
+  "heavy": 0.95,
+  "even": 0.7,
+  "beat": 3,
+  "nest": 2,
+  "rough": 0.4,
+  "accent": 0.05,
+  "colours": [
+   {"name": "wet stone", "refl": [0.12, 0.13, 0.13], "why": "grey basalt kept wet all year"},
+   {"name": "lime crust", "refl": [0.68, 0.65, 0.58], "why": "left by the water at every lip"},
+   {"name": "moss", "refl": [0.05, 0.09, 0.07], "why": "grows wherever a hearth drips"},
+   {"name": "bowl clay", "refl": [0.45, 0.24, 0.12], "why": "fired bowls that hold the oxygen"}
+  ],
+  "lamp": {"K": 2000, "high": 1.4, "each": 45, "why": "Oxygen burning in hydrogen is nearly clear, so they salt it to get an orange flame."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.0, "mass": 70, "door": [1.2, 1.3], "reach": 1.3, "step": 0.12, "limbs": 6, "room": 4},
+   "senses": {"sight": 0.35, "smell": 0.1, "sound": 0.45, "touch": 0.1, "band": [430, 800]},
+   "stands": {"T": [-5, 20], "plough": 0.3},
+   "time": {"came": -9000, "age": 30},
+   "number": {"dense": 70, "grow": 0.002, "house": 12, "town": 0.45, "rank": 0.8},
+   "food": {"grain": 0, "paddy": 0.1, "herd": 0.1, "garden": 0.55, "orchard": 0.15, "fish": 0.1, "brought": 0, "land": 0.8, "water": 1},
+   "craft": {"earth": 0.6, "wood": 0.2, "stone": 1, "brick": 0.5, "lime": 0.5, "glass": 0.4, "iron": 0.1, "concrete": 0, "steel": 0, "beyond": 0},
+   "carry": ["foot", "pack", "boat"],
+   "power": 20000,
+   "share": {"enclosed": 0.6, "split": 0.6, "order": 0.5, "rich": 0.15, "war": 0.03},
+   "sacred": {"much": 0.05, "high": 0.9, "water": 1, "dead": "none"},
+   "habits": {"green": 0.1, "closed": 0.6, "yard": 0.1, "straight": 0.8, "hedge": 0, "curl": 0, "avenue": 0.1, "open": 0.1}
+  }
+ },
+ "round": 1
+}

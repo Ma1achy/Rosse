@@ -1,0 +1,126 @@
+{
+ "v": 1,
+ "id": "sift",
+ "name": "Sift",
+ "base": "one endless street across a red desert, thin daily snow, rings overhead",
+ "seed": 5,
+ "scale": "system",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Bringing ninety million tonnes of ice a day from orbit to a dead stop is assumed; the brakes that could do it are named here and never explained.",
+ "world": {
+  "name": "Hem",
+  "from": "studio",
+  "g": 0.6,
+  "T": -4,
+  "air": "0.7 bar, nitrogen and oxygen, dry",
+  "light": "orange dwarf, 4900 K, with a line of ring shadow at midday",
+  "needs": "A smooth red dune desert with no sea, lake or cloud, cold at night and mild by noon, a flat belt four kilometres wide along the equator where snow falls each night, and wide thin rings of ice above it."
+ },
+ "tale": {
+  "idea": "The sea was lost long ago, and the planet has rings of ice. Sweepers up there brush down a centimetre of snow each night, always over the equator, and one town lies along it all the way round the world.",
+  "body": "A metre eighty, thin, red brown, with wide flat feet for sand and a double lid on each eye. A pouch under the jaw holds half a litre of water. The sweepers' children grow taller and break bones on visits.",
+  "senses": "Eyes made for glare. They can tell seven kinds of white and have a word for each. The nose finds water through a wall. Hearing is ordinary, and the town is quiet at night to hear the snow land.",
+  "needs": "Water before everything: a thousand people live on each kilometre of street, and each kilometre gets four thousand tonnes a night, most of it gone back to the dry air by noon. Beans, flat bread, goat milk, felt.",
+  "fears": "Wind from the side. If it blows for a week the snow lands in the dunes. They also count the frost at the poles, where the lost water settles, and know to the tonne how much will never come back.",
+  "beauty": "The hour before sunrise, when the whole street is white, unmarked and slightly blue. No one steps out until the baker's cat has. Its line of prints is looked at from the windows and discussed.",
+  "together": "Households of six share one yard and one melting tank. Every tenth person goes up for eight years to sweep, usually between school and marriage. Each kilometre elects a snow clerk, who measures the fall with a brass rule.",
+  "quarrel": "Both sides walk out from the same door, one eastward and one westward, sleeping at strangers' houses, for up to thirty days. Then they turn. Most meet again at the door too footsore to go on with it.",
+  "memory": "On the street itself. Every household cuts one paving slab a year with what happened there. To learn the history of a family you walk past its house slowly, looking down, with a brush.",
+  "dead": "Dried in the sand for a year, ground fine and sent up with the sweepers, who let the dust go in the rings. A few weeks later some of it comes down in the middle of a snowflake.",
+  "streets": "One street, 23,000 kilometres long, with a row of red mud houses on each side. Roofs slope inward to a yard tank and are glazed white, so snow slides in. Beyond the back wall is the garden, and then the desert.",
+  "fields": "Strip gardens, thirty metres wide, behind every house on both sides, under low felt tunnels that catch the melt before the sun has it. Beans, melons and a short barley, in soil carried in by the basket.",
+  "boats": "Sand sledges with one runner heated, drawn by goats, and a steam tram that has been going round since before the calendar. It takes nineteen days. Up above they use small open barges with a broom forty kilometres long.",
+  "sky": "From the street the rings are edge on, a single bright thread straight up from east to west, like the street's own reflection. Only those who walk far north ever see them as rings, and they come home talkative.",
+  "leaves": "The rings will last six hundred thousand years at this rate, and everybody learns the figure at school. After that, a red wall round the waist of a world, and paving slabs with four hundred thousand family names.",
+  "orbit": "A white line four kilometres wide drawn dead straight round a red globe, fading behind the morning and fresh ahead of it. At night it is a line of lamps, with a gap where a tram depot burned.",
+  "door": "A felt curtain, a stiff broom and a tin measure. The caller sweeps the step into the tin and carries it in to the tank. Coming in with empty hands is noticed, more so in a dry month."
+ },
+ "tongue": {
+  "round": 0.15,
+  "rise": 0.7,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.6,
+  "heavy": 0.7,
+  "even": 0.9,
+  "beat": 1.5,
+  "nest": 1,
+  "rough": 0.35,
+  "accent": 0.25,
+  "colours": [
+   {"name": "house mud", "refl": [0.38, 0.17, 0.09], "why": "desert sand and clay with rust in it"},
+   {"name": "night snow", "refl": [0.84, 0.86, 0.88], "why": "ring ice, one centimetre deep and new"},
+   {"name": "white glaze", "refl": [0.72, 0.71, 0.68], "why": "tin glaze on roof tiles, so snow slides"},
+   {"name": "felt", "refl": [0.2, 0.18, 0.16], "why": "dark goat hair"}
+  ],
+  "lamp": {"K": 2100, "high": 1.6, "each": 20, "why": "bean oil in tin lanterns, one to a door"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.8, "mass": 58, "door": [0.8, 2.0], "reach": 2.3, "room": 9},
+   "senses": {"sight": 0.7, "smell": 0.15, "sound": 0.1, "touch": 0.05},
+   "stands": {"T": [-15, 20], "plough": 0.05},
+   "time": {"now": 9200, "came": 1100, "age": 30},
+   "number": {"dense": 250, "grow": 0.001, "house": 6, "town": 1, "rank": 0.05},
+   "food": {"grain": 0.4, "paddy": 0, "herd": 0.2, "garden": 0.35, "orchard": 0.05, "fish": 0, "brought": 0, "land": 0.3, "water": 1},
+   "craft": {"earth": 1, "wood": 0.1, "stone": 0.6, "brick": 0.9, "lime": 0.3, "glass": 0.7, "iron": 0.8, "steel": 0.8, "beyond": 1.4},
+   "carry": ["foot", "pack", "tram"],
+   "piece": 12,
+   "power": 1500,
+   "share": {"enclosed": 0.9, "split": 0.5, "order": 0.8, "rich": 0.25, "war": 0.02},
+   "sacred": {"much": 0.05, "high": 0, "water": 1, "dead": "none"},
+   "habits": {"green": 0, "closed": 0.9, "yard": 0.8, "straight": 1, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.15}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "wall": {"kind": 2, "refl": [0.42, 0.2, 0.12], "bump": 0.01},
+   "cap": {"kind": 2, "refl": [0.8, 0.82, 0.85], "bump": 0.004},
+   "reed": {"kind": 0, "refl": [0.06, 0.14, 0.06], "tran": [0.06, 0.13, 0.04]}
+  },
+  "place": {
+   "land": [
+    {"op": "dunes", "az": 20, "at": [0, 0], "len": 90, "h": 3, "wide": 30},
+    {"op": "noise", "h": 16, "r": 400},
+    {"op": "valley", "az": 90, "at": [0, 0], "wide": 40, "flat": 0.4, "h": 1}
+   ],
+   "soil": {"col": [0.42, 0.17, 0.08], "col2": [0.5, 0.24, 0.12], "patch": 40, "marks": [{"strip": [90, 0, 12.5], "col": [0.8, 0.82, 0.86], "soft": 2.5}]},
+   "fog": [{"c": [0, 300, 60], "r": [12, 300, 70], "dens": 0.002, "size": 30}],
+   "things": {
+    "house": {
+     "vars": {"l": [5, 9], "w": [4.5, 6], "h": [2.6, 4.6]},
+     "parts": [
+      {"p": "box", "mat": "wall", "size": ["l", "w", "h"], "off": 0.01, "cut": 0.03},
+      {"p": "box", "mat": "wall", "rep": 4, "at": ["(i-1.5)*l*0.28", 0, "h-0.02"], "size": [0.5, "w", 0.7], "when": 0},
+      {"p": "box", "mat": "cap", "at": [0, 0, "h"], "size": ["l*1.02", "w*1.02", 0.35], "off": 0.03, "cut": 0.4},
+      {"p": "box", "mat": "lit", "rep": 2, "at": ["(i-0.5)*l*0.5", "0-w/2", "h*0.35"], "size": [0.7, 0.1, 0.9]},
+      {"p": "turned", "mat": "wall", "at": ["l*0.3", "w*0.2", "h"], "prof": [[0.5, 0], [0.42, 1.4], [0.5, 1.5]], "n": 14}
+     ]
+    },
+    "scoop": {
+     "parts": [
+      {"p": "turned", "mat": "wall", "prof": [[2.4, 1.2], [2.6, 0], [2.7, 1.5], [2.4, 1.6], [2.3, 0.5], [0, 0.4]], "n": 30},
+      {"p": "slab", "mat": "ice", "at": [0, 0, 0.5], "r": 2.3, "h": 0.6}
+     ]
+    },
+    "garden": {"parts": [{"p": "blades", "mat": "reed", "n": 26, "h": [0.6, 1.6], "w": 0.05, "r": 0.7, "lean": 0.3, "vary": 0.3}]}
+   },
+   "layers": [
+    {"how": "row", "thing": "house", "at": [7, 14], "to": [7, 900], "step": 11, "jit": 0.16, "yaw": [80, 100], "kinds": 9, "clear": 4},
+    {"how": "row", "thing": "house", "at": [-7, 20], "to": [-7, 900], "step": 11, "jit": 0.16, "yaw": [-100, -80], "kinds": 9, "clear": 4, "seed": 5},
+    {"how": "row", "thing": "scoop", "at": [14.5, 20], "to": [14.5, 600], "step": 26, "jit": 0.2},
+    {"how": "row", "thing": "garden", "at": [17.5, 6], "to": [17.5, 400], "step": 1.4, "jit": 0.6},
+    {"how": "row", "thing": "garden", "at": [-15.5, 6], "to": [-15.5, 400], "step": 1.4, "jit": 0.6, "seed": 14},
+    {"how": "path", "thing": "person", "pts": [[1, 6], [-1, 40], [1, 200]], "step": 5, "jit": 0.4, "yaw": "any"},
+    {"how": "field", "thing": "boulder", "box": [-220, 20, -28, 400], "step": 16, "jit": 0.45, "yaw": "any", "keep": 0.4},
+    {"how": "field", "thing": "boulder", "box": [28, 20, 220, 400], "step": 16, "jit": 0.45, "yaw": "any", "keep": 0.4}
+   ],
+   "light": {"sun": [-36, 13], "K": 5400, "haze": 0.18, "cloud": 0},
+   "views": {"far": {"eye": [-17, -24, 17], "look": [3, 90, -6], "fov": 50, "reach": 5000}}
+  }
+ }
+}

@@ -1,0 +1,185 @@
+{
+ "v": 1,
+ "id": "lick",
+ "name": "Lick",
+ "base": "salt pillars and arches on a bare plain, sitting hunters, wild herds that come close",
+ "seed": 8,
+ "scale": "families",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Brackish",
+  "from": "studio",
+  "g": 0.95,
+  "T": 25,
+  "air": "1 bar, nitrogen and oxygen, very dry",
+  "light": "yellow dwarf, 5700 K, high and white, few clouds",
+  "needs": "A flat brown gravel plain with under ten millimetres of rain a year, one brackish spring, a thin line of grey saltbush along a dry river bed, and herds of split-hoofed grazers that walk far for salt."
+ },
+ "tale": {
+  "idea": "Their sweat is nearly brine, and they always rest in the same places. Forty thousand years of leaning backs have made seats, then pillars, then arches of salt. Herds come to lick, so hunting is a matter of sitting still.",
+  "body": "A metre and a half tall, broad backed, long in the shin. The skin is dark and creased, with a white bloom at neck, spine and elbows by afternoon. They walk slowly and sit down with great skill.",
+  "senses": "The tongue tells them most. One lick of a pillar gives the season, the sitter and what that person has been eating. Eyes are good at distance, and ears are tuned to hooves on gravel.",
+  "needs": "Meat, marrow, saltbush seed and four litres each day from the brackish spring. That water carries more salt than a body can use, so each of them sweats out twenty grams a day, and has done since the beginning.",
+  "fears": "Rain. A wet hour once took the lintel off the oldest arch, and they still speak of it with lowered voices. A cloud the size of a hand sends everybody out with hides to cover the seats.",
+  "beauty": "A clean back-print. In a well used seat one can count the knobs of a spine, and the best are thin enough that evening sun glows through them, pink at the edges. People go visiting to look at a good one.",
+  "together": "Forty in one band. Each has a seat, and children lean on a parent's shins until they are heavy enough to make a mark. The two who sit nearest the spring decide when the band moves its hides.",
+  "quarrel": "Both sit down in one double seat, back to back, with the salt wall between them. They stay until one of them needs to drink. The one who gets up first gives way, and brings water for two.",
+  "memory": "In layers. Good years are thick and white, dust years thin and brown, and a broken pillar can be read like a tree stump. The low band of soot, knee high in all of them, nobody can explain.",
+  "dead": "The dead are sat in their own seat, tied upright with sinew, and leaned on from the other side by whoever misses them. Dry air and salt keep them. In ninety years they are part of the pillar.",
+  "streets": "Five rows of pillars, two to four metres tall, run from the spring like spokes, because everybody wants shade and nobody wants to sit downwind. Where two rows met overhead there are arches. A hide thrown over one makes a house.",
+  "fields": "They sow nothing. They drag a thorn branch over the saltbush flats after flower time so the seed falls in lines, and those lines are the only straight things for sixty kilometres.",
+  "boats": "No boat, since the river has been dry longer than the arches have stood. Loads go on a hide sledge pulled by two, and salt dust poured in front of it makes it run easily.",
+  "sky": "The night sky is a big sweaty back, and the stars are what has dried on it. It turns over once each night. They approve of this, having done the same thing all their lives.",
+  "leaves": "Twelve thousand tonnes have been sweated and a third of it licked away. The rest will stand while the plain stays dry, with the backs and buttocks of sixteen hundred generations in it, some with a hoof chip at the edge.",
+  "orbit": "A white star with five arms, eight hundred metres across, on brown gravel. Fine dark threads run in to it from every side. Those are the paths of the herds, some a hundred kilometres long.",
+  "door": "A curtain of antelope hide between two pillars, and beside it a smooth hollow at hip height. A caller leans there and waits. After a while someone leans on the inside, feels the warmth, and calls out who it is."
+ },
+ "tongue": {
+  "round": 0.8,
+  "rise": 1.6,
+  "taper": 0.3,
+  "lean": 6,
+  "closed": 0.35,
+  "heavy": 0.85,
+  "even": 0.45,
+  "beat": 2,
+  "nest": 1,
+  "rough": 0.4,
+  "accent": 0.05,
+  "colours": [
+   {"name": "salt", "refl": [0.8, 0.79, 0.76], "why": "dried sweat, licked smooth"},
+   {"name": "plain", "refl": [0.27, 0.19, 0.12], "why": "brown gravel with iron in it"},
+   {"name": "old hide", "refl": [0.22, 0.14, 0.08], "why": "antelope skin, smoked over saltbush"},
+   {"name": "dust band", "refl": [0.48, 0.38, 0.28], "why": "windy years caught in the salt"}
+  ],
+  "lamp": {"K": 1700, "high": 0.3, "each": 6, "why": "saltbush embers in a hollow of the salt, low so the herds are not scared"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 52, "door": [0.8, 1.6], "reach": 1.9, "room": 3},
+   "senses": {"sight": 0.55, "smell": 0.1, "sound": 0.15, "touch": 0.2},
+   "stands": {"T": [12, 34], "plough": 0},
+   "time": {"now": 0, "came": -40000, "age": 25},
+   "number": {"dense": 0.05, "grow": 0.0002, "house": 5, "town": 0},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.85, "garden": 0.15, "orchard": 0, "fish": 0, "brought": 0, "land": 900, "water": 0},
+   "craft": {"earth": 0.1, "wood": 0.05, "stone": 0.1, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0},
+   "carry": ["foot"],
+   "piece": 0.2,
+   "power": 40,
+   "share": {"enclosed": 0, "split": 1, "order": 0.1, "rich": 0.12, "war": 0.02},
+   "sacred": {"much": 0.02, "high": 0, "water": 0.6, "dead": "beside"},
+   "habits": {"green": 0.8, "closed": 0, "yard": 0, "straight": 0.3, "hedge": 0, "avenue": 0, "open": 0.8}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "salt": {"kind": 2, "refl": [0.78, 0.74, 0.68], "bump": 0.02},
+   "hide": {"kind": 4, "refl": [0.1, 0.06, 0.045], "rough": 0.8, "spot": 0.3},
+   "beast": {"kind": 4, "refl": [0.27, 0.17, 0.1], "rough": 0.95, "spot": 0.4}
+  },
+  "place": {
+   "land": [{"op": "noise", "h": 1.2, "r": 60}],
+   "soil": {"col": [0.24, 0.16, 0.09], "col2": [0.33, 0.25, 0.15], "patch": 22},
+   "things": {
+    "seat": {
+     "vars": {"h": [2.6, 8.5], "r": [0.7, 1.5]},
+     "parts": [
+      {
+       "p": "turned",
+       "mat": "salt",
+       "prof": [["r*1.9", -0.3], ["r*1.5", 0.35], ["r*0.95", 0.95], ["r*0.66", 1.5], ["r*0.86", "h*0.6"], ["r*1.25", "h*0.85"], ["r*0.9", "h"], [0.1, "h*1.03"]],
+       "soft": 5,
+       "n": 44,
+       "rough": 0.28,
+       "squash": 0.8
+      }
+     ]
+    },
+    "arch": {
+     "parts": [
+      {
+       "p": "tube",
+       "mat": "salt",
+       "pts": [[-5.4, 0, -0.5], [-5, 0, 2.2], [-4.4, 0, 6], [-1, 0.3, 8.8], [3, 0, 7.6], [4.8, 0, 3.4], [5.5, 0, -0.5]],
+       "r": [1.9, 1.0, 1.3, 1.1, 1.2, 0.95, 2.0],
+       "n": 20
+      },
+      {"p": "ball", "mat": "salt", "rep": 22, "at": ["6*cos(180*r(i))-0.2", "(r(i+30)-0.5)*2.5", 0], "r": "0.3+0.6*r(i+60)", "flat": 0.5, "rough": 0.3, "n": 8}
+     ]
+    },
+    "leaner": {
+     "parts": [
+      {
+       "p": "body",
+       "mat": "hide",
+       "tip": -14,
+       "cell": 0.045,
+       "blend": 0.04,
+       "bones": [
+        [0, 0, 0.95, 0, 0, 1.6, 0.17, 0.2],
+        [0, 0, 1.6, 0.05, 0, 1.95, 0.09, 0.13],
+        [0, 0.1, 0.95, 0.12, 0.13, 0.5, 0.1, 0.07],
+        [0.12, 0.13, 0.5, 0.1, 0.13, 0, 0.07, 0.05],
+        [0, -0.1, 0.95, 0.1, -0.13, 0.5, 0.1, 0.07],
+        [0.1, -0.13, 0.5, 0.02, -0.13, 0, 0.07, 0.05],
+        [0, 0.2, 1.5, 0.2, 0.28, 1.15, 0.07, 0.05],
+        [0.2, 0.28, 1.15, 0.3, 0.1, 1.0, 0.05, 0.04],
+        [0, -0.2, 1.5, 0.2, -0.28, 1.15, 0.07, 0.05],
+        [0.2, -0.28, 1.15, 0.3, -0.1, 1.0, 0.05, 0.04]
+       ]
+      }
+     ]
+    },
+    "grazer": {
+     "vars": {"k": [0.8, 1.1]},
+     "parts": [
+      {
+       "p": "body",
+       "mat": "beast",
+       "s": "k",
+       "cell": 0.06,
+       "blend": 0.07,
+       "bones": [
+        [-0.8, 0, 1.15, 0.7, 0, 1.25, 0.36, 0.34],
+        [0.7, 0, 1.3, 1.25, 0, 1.0, 0.2, 0.14],
+        [1.25, 0, 1.0, 1.6, 0, 0.8, 0.14, 0.08],
+        [-0.75, -0.2, 1.1, -0.7, -0.2, 0.5, 0.13, 0.07],
+        [-0.75, 0.2, 1.1, -0.7, 0.2, 0.5, 0.13, 0.07],
+        [0.0, -0.2, 1.1, 0.05, -0.2, 0.5, 0.13, 0.07],
+        [0.0, 0.2, 1.1, 0.05, 0.2, 0.5, 0.13, 0.07],
+        [0.65, -0.2, 1.1, 0.7000000000000001, -0.2, 0.5, 0.13, 0.07],
+        [0.65, 0.2, 1.1, 0.7000000000000001, 0.2, 0.5, 0.13, 0.07],
+        [-0.7, -0.2, 0.5, -0.75, -0.2, 0, 0.07, 0.05],
+        [-0.7, 0.2, 0.5, -0.75, 0.2, 0, 0.07, 0.05],
+        [0.05, -0.2, 0.5, 0.0, -0.2, 0, 0.07, 0.05],
+        [0.05, 0.2, 0.5, 0.0, 0.2, 0, 0.07, 0.05],
+        [0.7000000000000001, -0.2, 0.5, 0.65, -0.2, 0, 0.07, 0.05],
+        [0.7000000000000001, 0.2, 0.5, 0.65, 0.2, 0, 0.07, 0.05],
+        [-1.1, 0, 1.2, -1.45, 0, 0.7, 0.07, 0.03]
+       ]
+      }
+     ]
+    }
+   },
+   "layers": [
+    {"how": "one", "thing": "arch", "at": [1.5, 20], "yaw": -12, "clear": 5},
+    {"how": "one", "thing": "seat", "at": [-6.4, 14], "clear": 2, "seed": 21, "vars": {"h": 4.2, "r": 1.2}},
+    {"how": "one", "thing": "seat", "at": [9.4, 17], "clear": 2, "seed": 22, "vars": {"h": 6.4, "r": 1.4}},
+    {"how": "field", "thing": "seat", "box": [-70, 28, 80, 150], "step": 10, "jit": 0.45, "yaw": "any", "keep": 0.55, "free": 3, "clear": 2, "kinds": 9},
+    {"how": "field", "thing": "arch", "box": [-90, 60, 90, 190], "step": 36, "jit": 0.45, "yaw": "any", "keep": 0.6, "free": 5, "kinds": 3},
+    {"how": "one", "thing": "leaner", "at": [-5.2, 13.6], "yaw": -10},
+    {"how": "one", "thing": "leaner", "at": [-6.8, 12.9], "yaw": -110, "seed": 41},
+    {"how": "one", "thing": "leaner", "at": [10.5, 16.4], "yaw": -40, "seed": 42},
+    {"how": "one", "thing": "leaner", "at": [-2.6, 18.8], "yaw": -60, "seed": 43, "size": 0.7},
+    {"how": "field", "thing": "grazer", "box": [-24, 38, 60, 90], "step": 9, "jit": 0.45, "yaw": "any", "keep": 0.55, "free": 2},
+    {"how": "field", "thing": "drytuft", "box": [-26, 0, 30, 60], "step": 0.95, "jit": 0.45, "yaw": "any", "keep": 0.6, "free": 1.3}
+   ],
+   "light": {"sun": [150, 9], "K": 5300, "haze": 0.35, "cloud": 0.15},
+   "views": {"far": {"eye": [-1, 0, 1.7], "look": [1, 20, 3.6], "fov": 60}}
+  }
+ }
+}

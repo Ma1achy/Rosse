@@ -1,0 +1,59 @@
+{
+ "v": 1,
+ "id": "couple",
+ "name": "Couple",
+ "base": "pairs of cottages whirling on one cable",
+ "seed": 1104,
+ "scale": "system",
+ "state": "living",
+ "human": true,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Tandem",
+  "from": "studio",
+  "g": 1.0,
+  "T": 19,
+  "air": "1 bar inside; none outside",
+  "light": "yellow dwarf, 5800 K, crossing the windows three times a minute",
+  "needs": "A quiet orbit well clear of rubble, sunlight without long eclipses, a small icy moon near by for water, and no land at all. Plants must bear a sun that wheels."
+ },
+ "tale": {
+  "idea": "Two cottages hang on the ends of one 200-metre cable and swing round each other, which gives both their weight. They have to balance. When next door has twins, you take in potatoes.",
+  "body": "Ordinary people, a little sure-footed, 1.7 metres. They walk normally at home. At the middle of the cable they weigh nothing, and children are sent there to calm down.",
+  "senses": "The usual five, and a trained sense of sway. A house gone eight kilos light has a slow lurch in it, and most adults will wake up and reach for the scales.",
+  "needs": "Water, light, seed, and a neighbour. Weight is counted in kilos of potato, since potatoes are easy to pass along the cable, easy to count, and nobody minds having them.",
+  "fears": "An unweighed guest. Somebody's cousin once dropped in with a cello and moved the turning point nearly a metre, and the bearing had to be changed. People still say cello for any thoughtless thing.",
+  "beauty": "Stillness at the middle bearing. On the best pairs a cup of water floated there stays put for an hour, and couples who manage it hang the cup in the window.",
+  "together": "Four or five to a cottage, two cottages to a pair, some forty thousand pairs. Houses choose each other once, after a year of letters. Weights over a kilo are decided by both.",
+  "quarrel": "They cannot leave, because either house without the other flies off in a straight line. So each writes the complaint down, and the papers are weighed. The heavier side has to begin.",
+  "memory": "A slate by each hatch has the weight of the house for every Sunday since it was hung. Births, fevers, a good summer and a long mourning can all be read from it.",
+  "dead": "Buried in their own garden tray, so the house keeps its weight. Next door does nothing that day except make sure that nobody moves about.",
+  "streets": "The street is the cable, with a hand line and a small lift. Cottages have brick-red tin walls, a pitched roof with the hatch in it, four windows and a garden in a glass lean-to.",
+  "fields": "Trays of potatoes, beans and dwarf plums, 90 square metres to a house. Beds run on rails along the floor, since a crop puts on weight and has to be shifted.",
+  "boats": "A post boat calls at the middle bearing, where nothing is moving much. It takes away exactly what it brings, to the gram, and the postman steps on the scale twice.",
+  "sky": "It goes round every twenty seconds and they stopped looking long ago. Only two spots hold still, straight along the axle. Children are told that those are the stars that behave.",
+  "leaves": "Pairs of empty cottages, still turning, still level. With nobody eating there is nothing to upset them. One has been counted at three turns a minute for four hundred years.",
+  "orbit": "Two lit windows circling a dark gap 200 metres wide, then another pair beyond, and another, thousands of them, each as small as a pair of sparks on a string.",
+  "door": "A hatch in the roof, a ladder down, and a scale you must stand on. Beside it are a pencil and a sack of potatoes with your weight already taken out."
+ },
+ "tongue": {
+  "round": 0.05,
+  "rise": 0.9,
+  "taper": 0.3,
+  "lean": 0,
+  "closed": 0.6,
+  "heavy": 0.3,
+  "even": 0.9,
+  "beat": 110,
+  "nest": 2,
+  "rough": 0.25,
+  "accent": 0.2,
+  "colours": [
+   {"name": "painted tin", "refl": [0.38, 0.13, 0.09], "why": "iron oxide paint, cheapest cover"},
+   {"name": "frosted glass", "refl": [0.6, 0.64, 0.62], "why": "garden lean-to"},
+   {"name": "potato earth", "refl": [0.09, 0.06, 0.04], "why": "seen through the glass"}
+  ],
+  "lamp": {"K": 2700, "high": 1.2, "each": 200, "why": "Household lamps on all night, so that next door can see you are there"}
+ },
+ "round": 1
+}

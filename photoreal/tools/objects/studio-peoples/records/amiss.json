@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "amiss",
+ "name": "Amiss",
+ "base": "untouched country with one moved stone",
+ "seed": 117,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Leave",
+  "from": "studio",
+  "g": 0.95,
+  "T": 15,
+  "air": "1.0 bar, nitrogen and oxygen",
+  "light": "yellow star, 5700 K, even weather",
+  "needs": "Whole untouched country: meadow, wood, river and shore with fallen fruit and dead trees where they fell, thick grass, tame animals, mild winters, and one wide ring of bare earth."
+ },
+ "tale": {
+  "idea": "They hold that everything already lies where it should, and once, long ago, somebody moved a stone. It sits beside its own hollow. No one will put it back, as that would be moving it twice. They come to look.",
+  "body": "Slender, a metre and seventy, on two soft wide feet, with fine tan hair all over and long hands usually held behind the back. They step round a beetle. They leave no print on dry ground.",
+  "senses": "Sight, and a very good memory for how things lay. One of them can cross a wood after ten years and say which branch has come down. The hands know little, being hardly used.",
+  "needs": "What falls. They eat windfall fruit, dropped nuts, shed grain and eggs that were abandoned for certain. It takes a large country to feed a few, about one body to each square kilometre.",
+  "fears": "Tripping. A stumble may shift something, and there is a week of silence after it. They also fear being asked whether a kicked pebble counts, since there are four schools of thought.",
+  "beauty": "A place exactly as it was last time. They will bring a friend for three days to see a log that has gone on lying there. New snow makes them uneasy until they are told it came by itself.",
+  "together": "Bands of twelve walk together, with no leader, and stop when anyone stops. Whoever has gone longest without touching a thing speaks first. This is currently a woman of ninety, and she says little.",
+  "quarrel": "Neither may move until the other has described the matter to their satisfaction. They stand facing each other in the grass. The longest stood eleven days, and the grass grew up straight between their toes.",
+  "memory": "By walking the same round again. Each band has a path of nine hundred kilometres with a saying for every tree, and says it aloud. If the tree has gone, they say it to the space.",
+  "dead": "Left where they fell, eyes open or shut as it happened. The path is bent to go round, and stays bent. Many paths have odd curves in them that nobody can now explain.",
+  "streets": "There are none. They sleep under trees that were leaning anyway, in hollows that deer had pressed. The one trodden place is the ring about the stone, four kilometres wide, packed hard by six thousand years of feet.",
+  "fields": "Nothing is planted. Seeds caught in the hair fall where they fall, and along the old paths there are now lines of plum and pear. This is known, and is spoken of in lowered voices.",
+  "boats": "None at all. They wade at fords and go round lakes. A log that drifts by with someone sitting on it is allowed, if they had sat down before it began to float.",
+  "sky": "Stars please them, being well out of reach. A shooting star is hard to bear. There is a word for it that also means a dropped plate, though they have no plates.",
+  "leaves": "A pebble the size of a hen's egg, a hollow that fits it, a hand's breadth between. Round it is a bare ring that will be grass again in sixty years.",
+  "orbit": "A green world with no roads, no lights and no smoke. In one meadow there is a pale ring four kilometres across, with thin tracks running in to it from every side, and a green spot in the middle.",
+  "door": "No door. A person steps out from behind a tree, looks at your feet, then at the grass behind you where you have walked, and very politely says nothing for quite a long time."
+ },
+ "tongue": {
+  "round": 0.9,
+  "rise": 0.05,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0,
+  "heavy": 0,
+  "even": 0.1,
+  "beat": 40,
+  "nest": 1,
+  "rough": 0.5,
+  "accent": 0,
+  "colours": [
+   {"name": "bare earth", "refl": [0.3, 0.22, 0.14], "why": "six thousand years of visitors"},
+   {"name": "grass", "refl": [0.08, 0.16, 0.04], "why": "everything nobody walked on"},
+   {"name": "the stone", "refl": [0.36, 0.35, 0.33], "why": "grey river pebble, one side paler where it used to touch the ground"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "No lamps: a flame uses something up. They sleep when it is dark."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.7, "mass": 52, "door": [0.7, 1.9], "room": 2},
+   "senses": {"sight": 0.8, "smell": 0.08, "sound": 0.1, "touch": 0.02},
+   "stands": {"T": [4, 26], "plough": 0},
+   "time": {"now": 1300, "came": -9000, "age": 35},
+   "number": {"dense": 1, "grow": 0, "house": 12, "town": 0},
+   "food": {"grain": 0.1, "paddy": 0, "herd": 0, "garden": 0.25, "orchard": 0.65, "fish": 0, "brought": 0, "land": 100, "water": 0},
+   "craft": {"earth": 0, "wood": 0, "stone": 0, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "concrete": 0, "steel": 0, "beyond": 0},
+   "carry": ["foot"],
+   "piece": 0,
+   "power": 0,
+   "share": {"enclosed": 0, "split": 0, "order": 0, "rich": 0.1, "war": 0},
+   "sacred": {"much": 0.4, "high": 0.1, "water": 0, "dead": "apart"},
+   "habits": {"green": 0, "closed": 0, "yard": 0, "straight": 0, "hedge": 0, "curl": 0.6, "avenue": 0.2, "open": 1}
+  }
+ },
+ "round": 1
+}

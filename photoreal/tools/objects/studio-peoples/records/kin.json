@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "kin",
+ "name": "Kin",
+ "base": "windy hill towns, a kite over every roof, lines and winches, light bones",
+ "seed": 2204,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Haul",
+  "from": "studio",
+  "g": 0.8,
+  "T": 9,
+  "air": "1.1 bar, nitrogen and oxygen",
+  "light": "yellow dwarf, 5900 K, bright with fast small clouds",
+  "needs": "A long bare ridge above a cold sea in a belt of wind that blows at nine metres a second all year from one side, with cropped turf, leaning thorn bushes, flax fields in the lee, seabirds and burrowing rabbits."
+ },
+ "tale": {
+  "idea": "The wind never drops, and their hollow-boned dead weigh almost nothing. So each is dried, sewn into a wing and flown from the family roof until the line parts. Most families have three or four up.",
+  "body": "A metre and a half tall and only nineteen kilos, with hollow bones, a deep keel of a chest and long folded forearms. They walk bent into the wind, and wear flat stones in their hems to go shopping.",
+  "senses": "Hearing and touch lead. With a hand on the line one feels a gust before it arrives, and the hum of each line is known in the street. Eyes are sharp, long-sighted, and always a little wet.",
+  "needs": "Flax for cloth and cord, seabird eggs, barley, rabbit, and stone to hold everything down. A funeral wing takes eight square metres of linen, a month at the loom for one person, so it is begun early.",
+  "fears": "A calm. The chronicles have one, of eleven hours, when the whole town stood in the road with its arms out. Ice on the lines is feared in winter, and goats with a taste for flax in summer.",
+  "beauty": "A long clean curve of line, from the winch up to a speck. Nobody looks at the wing much. They look at the curve, and say of a graceful person that they hang well.",
+  "together": "Three generations live under one roof, the grandmother's side. The winch is worked by whoever is twelve. Town matters are decided on the ridge, by those who can be heard upwind, so councils favour the deep voiced.",
+  "quarrel": "The two grandmothers' lines are let out side by side, and whichever flies higher at sunset is held to have spoken. The loser hauls in both, by hand, and gives the winner's house a hank of cord.",
+  "memory": "Sewn on the wings. Each has the person's life in darning stitch: boats, children, a broken wrist, a prize ewe. It cannot be read once flying, so the day before is spent with everyone bent over the cloth.",
+  "dead": "Dried for a summer until six kilos are left, then flown at three hundred metres. The linen lasts about three years. When the line parts the family cheers, marks the direction, and has a good dinner.",
+  "streets": "Low stone houses stand end-on to the wind like boats at anchor, blunt at the front, tapered behind, with turf on the back slope. Each ridge carries an oak winch. Streets run downwind only, and crossing one takes planning.",
+  "fields": "Flax and barley in small walled pockets on the lee side, each wall higher than the crop. From the ridge it looks like a honeycomb. Rabbits are kept in the walls, which are double for the purpose.",
+  "boats": "Short boats with a kite for a sail, flown by a living hand. They go out across the wind and come home the same way. On land there are sledges, and for light goods one simply lets go.",
+  "sky": "It is full of relatives. A child's first lesson is to point to each speck and name it. Above the kites are clouds, which are other people's families passing through and are nodded to.",
+  "leaves": "Stone hulls of houses all facing one way, hollow oak drums, and miles of linen thread caught in thorn bushes. Far downwind, on an island nobody has visited, thirteen centuries of wings lie in the grass.",
+  "orbit": "A comb of parallel white scratches off a brown ridge nine kilometres long: some two thousand kites, all streaming the same way. Their shadows run over the sea beyond the last house.",
+  "door": "A low door at the thin end, out of the wind, with a line running up past it to the sky. Put a hand on the line first. That is how one greets the elders before the living."
+ },
+ "tongue": {
+  "round": 0.65,
+  "rise": 0.5,
+  "taper": 0.3,
+  "lean": 8,
+  "closed": 0.8,
+  "heavy": 0.75,
+  "even": 0.7,
+  "beat": 2.5,
+  "nest": 1,
+  "rough": 0.6,
+  "accent": 0.1,
+  "colours": [
+   {"name": "ridge stone", "refl": [0.24, 0.23, 0.21], "why": "local gritstone with lichen"},
+   {"name": "linen", "refl": [0.66, 0.6, 0.47], "why": "flax bleached by a summer of sun aloft"},
+   {"name": "madder", "refl": [0.36, 0.08, 0.05], "why": "root dye for the stitching and one stripe per wing"},
+   {"name": "turf", "refl": [0.1, 0.15, 0.05], "why": "cut from the ridge for the lee roofs"}
+  ],
+  "lamp": {"K": 1850, "high": 0.9, "each": 12, "why": "rabbit fat in horn lanterns by each winch, so nobody walks into a line"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 19, "door": [0.7, 1.5], "reach": 2.0, "room": 3.5},
+   "senses": {"sight": 0.45, "smell": 0.02, "sound": 0.23, "touch": 0.3},
+   "stands": {"T": [0, 20]},
+   "time": {"now": 1500, "came": 190, "age": 24},
+   "number": {"dense": 110, "house": 7, "town": 0.2},
+   "food": {"grain": 0.45, "paddy": 0, "herd": 0.2, "garden": 0.05, "orchard": 0, "fish": 0.3, "brought": 0, "land": 0.35, "water": 0},
+   "craft": {"earth": 0.3, "wood": 0.55, "stone": 0.8, "brick": 0, "lime": 0.2, "glass": 0.1, "iron": 0.15, "steel": 0.02},
+   "carry": ["foot", "boat", "sail"],
+   "piece": 1,
+   "power": 150,
+   "share": {"enclosed": 0.8, "split": 0.3, "order": 0.3, "rich": 0.25, "war": 0.05},
+   "sacred": {"much": 0.15, "high": 1, "water": 0, "dead": "none"},
+   "habits": {"green": 0, "closed": 0.1, "yard": 0, "straight": 0.8, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.4}
+  }
+ },
+ "round": 1
+}

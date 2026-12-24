@@ -1,0 +1,199 @@
+Round 1: 198 raw lines from three inventors who did not see each other. Marks 0 to 3 from the art director (a), the twin hunter (t) and the scientist (s). + kept.
++ A01 shuck a3 t3 s3 | science: Real moulting; oiled chitin stands for decades. One skin yearly fills a wall. | twins: twin of B40; A01 better: whole skins, ordered by size, make the wall
+- A02 puff a1 t2 s3 | science: Below minus eighty breath freezes whole: a kilo each daily. Heaps are honest. | twins: frozen words are in Rabelais and Munchausen; heaps at the door are new
++ A03 drip a1 t3 s3 | science: Chemistry exact: hundred thousand hearths make nearly a cubic metre of water a second. | twins: inverted fire known to chemists, never seen as streets of brooks
++ A04 ballast a2 t3 s3 | science: Buoyancy explains wealth, roofs and graves together. Nothing to mend. | twins: shares only a name with B07; burial by letting go is new
++ A05 tether a3 t2 s2 | science: Needs a five-metre body here; make the air ten times denser, two metres. | twins: floating elders echo Mary Poppins' Uncle Albert; the supper cord is fresh
++ A06 huddle a3 t3 s1 | science: Bodies hold three layers, not a dome with holes; cause is thin. | twins: best of the living-shelter group: A06, C41, C42, B35
+- A07 thimble a2 t2 s0 | science: Calf to thumb loses 9,999 parts in 10,000; no mind survives. | twins: Tithonus shrinks with age, and nested dolls; nested house fronts are fresh
++ A08 merge a2 t1 s3 | science: Six weddings make sixty-four; four tonnes, an elephant. Anglerfish already fuse. | twins: fusing couples: Steven Universe, Plato's Symposium; only the washing line is new
+- A09 fork a1 t1 s1 | science: Splitting works, but half a body needs years of regrowing first. | twins: splitting selves with shared memory is stock science fiction
+- A10 felt a1 t2 s1 | science: Hair grows fifteen centimetres yearly; possible, but grazing people cannot stay attached. | twins: twin in hair of B41; A10 better, a real house
+- A11 drone a3 t1 s0 | science: Sound lifting stones carries megawatts per square metre; the choir cooks first. | twins: singing stones aloft is an old fantasy trope; near taken cantle
++ A12 gnaw a3 t1 s3 | science: A million at two kilos daily eat a cubic kilometre in 4,000 years. | twins: near taken rind; Rockbiter of The Neverending Story eats rock too
+- A13 amble a1 t3 s2 | science: Tuna breathe so. Sleep-walking holds; loops follow truly. Better than B28. | twins: exact twin of B28; A13 better: sleepers led by the hand
+- A14 peg a3 t0 s2 | science: Drying is proven in small beasts; hang them shaded, or sunlight ruins them. | twins: dried, stored people: The Three-Body Problem's dehydrated Trisolarans; twin of B30
++ A15 foster a1 t3 s3 | science: Locked mutual need, like fig and wasp; both doors follow from milk. | twins: twin of B13; A15 better, because the body forces the exchange
++ A16 clutch a3 t2 s2 | science: Warming needs 2,000 sitters; run air pipes through, or the middle suffocates. | twins: one communal egg; slight echo of Horton, otherwise fresh
+- A17 doze a1 t1 s1 | science: Half-brain sleep is real; it splits the head, not the house. | twins: two strangers in one body leaving notes: Severance, Jekyll and Hyde
++ A18 lag a1 t3 s3 | science: Slow nerves, one metre a second, sixty metres: exactly a minute. | twins: known only as a joke about dinosaurs; no twin
+- A19 trundle a2 t1 s1 | science: Lift energy is cheap; but climbing legs would evolve at once. | twins: rolling people: Gorons in Zelda; slope and lift repeated in B58
+- A20 vault a1 t2 s2 | science: Forty metres needs one sixth weight and eight metres a second; set that. | twins: hopping folk exist (Narnia's Dufflepuds); town of landing posts does not
+- A21 scald a3 t3 s0 | science: Loses kilowatts constantly; would need its own weight in food, on bare ice. | twins: hot beings on ice known from Clement's Iceworld; sinking homes are new
+- A22 icing a1 t1 s2 | science: Damp air does frost cold walls; frost insulates itself, so running cost falls. | twins: visitors in cooled dwellings are familiar; C23 is the better cold guest
+- A23 aloof a1 t1 s3 | science: Mend: same pole upward, not outward. One tesla pushes sixty newtons at two metres. | twins: magnet people are a cartoon staple; only a grid to see
++ A24 lode a1 t3 s3 | science: Poles do wander fast; near one, bearings swing degrees in twenty years. | twins: exact twin of C48; A24 better: twenty years, inside one memory
+- A25 fleece a2 t1 s1 | science: Dry fur sparks sting, seldom kill; hair rising before storms is true. | twins: static-charged fur is a familiar gag; near taken bristle
+- A26 burnish a1 t2 s3 | science: A micron per touch, 400 touches daily: one tonne in seventy-five years. | twins: Midas touch slowed down; the heavy loved doll is new
+- A27 rise a1 t1 s1 | science: A house needs hundreds of kilos of spit; foam must be air-light. | twins: foam bubble houses are common in cartoons and picture books
+- A28 treacle a1 t1 s3 | science: True sulphur: runs at 120, stiffens past 160, reddens. Keep streets at 190. | twins: houses that melt: shares the trick with A42, which is clearer
+- A29 glace a1 t2 s1 | science: Ice conducts heat badly wrong for clothing; needs thick fur beneath. | twins: no source known; keepsakes frozen in the coat are fresh
+- A30 spool a1 t2 s2 | science: Five thousand walkers fill ten cubic metres yearly; use thread three times thicker. | twins: twin of C45; A30 better; spider cities in Children of Time
+- A31 sheaf a1 t1 s1 | science: No room for muscle, gut or pump in card; wind part holds. | twins: Flat Stanley, who also blows away; also Flatland
+- A32 lend a1 t0 s0 | science: A loose hand has no lungs, gut or brain; cause missing. | twins: Thing from The Addams Family, multiplied
+- A33 pulse a1 t1 s1 | science: Pipes hold more blood than the sleepers; clots by the first night. | twins: shared blood is the hive mind under another name
+- A34 swap a1 t1 s1 | science: True of hermit crabs exactly, therefore borrowed rather than followed. | twins: hermit crab queue: nature films, and Carle's A House for Hermit Crab
+- A35 sow a2 t1 s1 | science: Seven years breathing by reed, but nothing feeds them; give them roots. | twins: planted children: mandrakes in Harry Potter, dragon's teeth, Cabbage Patch dolls
+- A36 again a0 t1 s1 | science: Some jellyfish do it; growing down needs a yearly shed of flesh. | twins: growing young again: Benjamin Button, T. H. White's Merlin
+- A37 flip a1 t1 s1 | science: Two seasonal forms live in butterflies; not noticing the other is unlikely. | twins: twin of B08, unseen housemates; B08 far better; Ladyhawke too
+- A38 tepid a1 t1 s1 | science: Rock blurs heat over its own thickness; ceiling must be under ten metres. | twins: twin of C06, heat from people below; C06 better
+- A39 sisters a2 t1 s3 | science: Turtles do this. Six degrees per kilometre climbed sets the whole ladder. | twins: twin in fading brothers of B39; ladder of villages resembles taken draw
+- A40 shutter a1 t2 s2 | science: Pigment loss works; slats carry language as well as flags do. | twins: colour-speakers known from the Rama novels; shutters as voice are new
+- A41 fit a1 t0 s1 | science: Salt creeps and closes holes; dry, shallow cliffs keep them some thousand years. | twins: Junji Ito's The Enigma of Amigara Fault, almost exactly
++ A42 taper a3 t2 s2 | science: One percent warms under one degree; make the sun fifteen percent brighter. | twins: Icarus on a planet's scale; better of the melting towns with A28
+- A43 mat a3 t2 s1 | science: What poison, unnamed, that cloth stops? Cause is only asserted. | twins: deadly touch is old (Rappaccini's Daughter); kindly carpets are new
++ A44 wade a3 t3 s2 | science: Floating carries weight; blood and heart ease too. Better than B50. | twins: triplet with C31 and B50; A44 best: canal to every parlour
+- A45 prone a1 t1 s2 | science: Lying down, three weights are bearable for days; make it twice for lifetimes. | twins: heavy world of Mission of Gravity; near B50 in lying down
+- A46 lather a2 t1 s0 | science: Ninety kilometres of iron takes millions of years to set. | twins: blown metal asteroid: Cole's old proposal, and Larry Niven
++ A47 pickle a2 t2 s3 | science: Brine does crust rope in weeks; a year gives stone. Keep it rainless. | twins: real art of salt-crusted things; no people known who do it
++ A48 spoke a2 t2 s3 | science: Weight falls evenly toward the middle; a kilometre radius turns once a minute. | twins: spinning habitat is stock; moving inward by birthday is new
+- A49 monocle a1 t1 s3 | science: At Saturn's light 600 km onto 60 gives full sun. Ridged thin sheet. | twins: orbital sun lens is the soletta of Robinson's Mars trilogy
+- A50 handfast a1 t1 s0 | science: Magnetism dies by distance cubed; dust falls to the moons. | twins: twin of C19, bridge between moons; both are weak, A50 the stranger
++ A51 bake a2 t2 s3 | science: Six years heats rock fourteen metres deep, yielding eighty watts per square metre. | twins: long winter as in Helliconia and taken abed; heated mountain is new
+- A52 mull a2 t1 s3 | science: Mound birds taste heat and hatch so; rot gives sixty degrees for months. | twins: exact twin of B20; B20 better, though the tasting tongue deserves saving
+- A53 gizzard a1 t3 s0 | science: Ten kilos of hot stones cool in hours, not three days. | twins: nothing like it known; warmth carried in the belly
++ A54 lick a2 t3 s3 | science: Forty people sweat 300 kilos yearly: 12,000 tonnes by now. Needs rainless plain. | twins: salt licks are real; seats and arches from leaning are new
+- A55 swell a1 t1 s2 | science: Storm drop pulls half a tonne per square metre; round, well-anchored hides hold. | twins: inflatable houses are familiar; pumping together is a small gain
+- A56 relish a1 t1 s1 | science: Flies taste by foot; salt streets vanish in the first rain. | twins: tasting feet belong to butterflies; streets only look like stripes
+- A57 hover a2 t1 s2 | science: Cold-made superconductors lift; needs airless night near minus 180, magnets metres wide. | twins: floating magnetic rock: Avatar, Laputa; only the dawn bump is new
+- A58 suds a1 t1 s2 | science: Lye and fat are soap; keep rain under a hand's depth yearly. | twins: houses of household stuff again; B05 has the better cycle
+- A59 stitch a1 t1 s0 | science: A fault pulls a million million newtons per metre; iron is thread. | twins: exact twin of C60, name included; C60 has better cause and picture
+- A60 comb a3 t1 s2 | science: Saturn's charged spokes are real; dust falls back within hours, so redraw daily. | twins: near taken wick and shear, great hoops and combs of wire
+- A61 arcade a1 t1 s1 | science: Arches last weeks, truly; living magnetism is the open break, little follows. | twins: living plasma in suns: Brin's Sundiver, Stapledon's Star Maker
+- A62 linger a2 t2 s0 | science: Dead stars slow time by a third; hovering nearer tears every lamp loose. | twins: slow time near dead stars: Interstellar; the family stair is new
++ A63 tonic a1 t3 s3 | science: Iodine does come from such collisions; ten thousand years cools the ring. | twins: star collisions as a spoon of medicine; no source known
+- A64 stir a1 t1 s0 | science: A planet cannot stir a sun; C20 uses a proper spoon. | twins: exact twin of C20; C20 better, a real spoon; near taken haul
+- A65 damp a1 t2 s2 | science: Shrouded suns must glow dull red; that is right heat physics. | twins: twin of C22, dimmed sky; A65 better for the polite letter
+- A66 crease a2 t3 s1 | science: Stiff joints explain chairs, not how the old fed or bred. | twins: best of the empty-seat group with C35; no copy known
++ B01 below a3 t1 s3 | science: Reflection geometry is exact; needs a windless, enclosed pool and hanging walls. | twins: mirrored city is Calvino's Valdrada; upside-down towns: Patema Inverted
++ B02 amends a3 t3 s2 | science: Nothing physical at stake; arithmetic holds and cause makes the shape. | twins: no twin; guilt counted in steps is new
++ B03 quibble a3 t3 s1 | science: Four metres is a ramp's work; cause does not hold. | twins: half bridges exist (Laufenburg); a town in the gap does not
++ B04 wager a2 t3 s1 | science: Glaciers move a hundred metres yearly; sleep possible, breeding unexplained. | twins: no twin; long sleep used in a new way
++ B05 loaf a3 t2 s3 | science: Ten tonnes feeds fifty for six months. Bake hollow, walls a foot thick. | twins: gingerbread house of Hansel and Gretel, but eaten by its owners
++ B06 dangle a2 t3 s2 | science: Frog life, honest; nine years of parent feeding fits the strings. | twins: no twin known; suppers on strings
+- B07 ballast a1 t3 s2 | science: Stones run out aloft; let them press ballast from windblown dust. | twins: better than cousin C04; both peoples feed each other unknowing
+- B08 ebb a1 t3 s1 | science: Two species sharing beds twice daily would meet at every half tide. | twins: best of the shared-house group: A17, A37, C01, C07
+- B09 purse a1 t1 s1 | science: A pod lifts a kilo per cubic metre; money outgrows the purse. | twins: decaying money is Gesell's; round things tugging over roofs repeats A05
++ B10 loft a3 t2 s2 | science: Hollow dead on wide wings do fly; cloth lasts a few years. | twins: third thing on a cord above each roof, after A05 and B09
++ B11 trundle a3 t2 s2 | science: Eggs do need turning; a year's rolling requires rolling-resistant shell, thick and round. | twins: dung beetle's work with eggs; no people known who do it
+- B12 sink a1 t1 s3 | science: Three metres per sixty years is fair for peat; bog must be deep. | twins: swamp castle of Monty Python; adding storeys repeats C44
+- B13 swap a1 t1 s1 | science: Harmless but nothing physical makes the baskets needed. | twins: twin of A15; A15 better, and hostage children are old history
+- B14 hinge a2 t3 s1 | science: One beast alone has no parents; make it a line of beasts. | twins: giant beasts are common; a street hinged for one is new
+- B15 trot a3 t1 s2 | science: Nine people carry a 200-kilo hut easily; rain and grazing explain it. | twins: walking houses: Baba Yaga, Howl's Moving Castle, The Flintstones
+- B16 prop a3 t1 s2 | science: Three-kilometre poles buckle; make them 300 metres, or guyed with ropes. | twins: sky about to fall: Chicken Licken, Asterix; props are old myth
+- B17 fib a1 t1 s2 | science: Squid skin, thoughts on show; the black drum follows cleanly. | twins: truthful people with licensed lying: Mieville's Embassytown
+- B18 spoon a1 t0 s1 | science: No body evolves unable to feed itself; childhood would kill the line. | twins: the old parable of the long spoons, unchanged
++ B19 noon a3 t2 s3 | science: Ice lenses do light fires; clear ice, a metre wide, one hour. | twins: ice lens fire is in Verne's Captain Hatteras; a daily art is new
+- B20 midden a1 t3 s0 | science: Same as A52, told less exactly. | twins: exact twin of A52; B20 better: stove, bed, nursery and dowry
+- B21 shove a1 t2 s0 | science: 38,000 tonnes needs forty thousand pushers; eight metres would need a thousand. | twins: twin of C24, ball in a groove; B21 better; Sisyphus shared
+- B22 suit a3 t3 s0 | science: Sun is too wide: holes that far off blur into plain dimness. | twins: twin of C62, lawsuits over shade; B22 better, three thousand years cut lace
+- B23 share a1 t2 s3 | science: Exact: a tenth the mass burns a thousand times longer. Orbits need tending. | twins: dim long suns recall taken ingle; dividing an inheritance is new
+- B24 taw a1 t1 s1 | science: Unbound stars drift apart; ring gone within a million years. | twins: cosmic marbles close the film Men in Black
+- B25 tether a2 t0 s1 | science: Rope is only a ledger; no law of world behind it. | twins: Calvino's Ersilia: strings between houses for every tie, debts too
+- B26 peg a1 t3 s1 | science: Place memory is real; food, children and new thought cannot be managed. | twins: memory palaces made law; no copy known
+- B27 hundred a2 t1 s1 | science: Hundred births at once: nearly all must die, untold. | twins: clone broods sharing a name are stock; Le Guin's Nine Lives
+- B28 pace a1 t0 s0 | science: A13 again. | twins: exact twin of A13; A13 has the better detail
+- B29 borrow a1 t1 s0 | science: Daily hauling for nothing; no body or place demands it. | twins: cousin of C43, stones left where they belong; C43 says it cleaner
+- B30 damp a1 t0 s0 | science: A14 again, folded. | twins: twin of A14, and Trisolarans of The Three-Body Problem again
+- B31 tug a2 t1 s1 | science: Friction along kilometres of house-thick rope defeats both nations. | twins: tug of war for a border is an old cartoon gag
+- B32 larder a0 t1 s2 | science: Natural deaths feed one hunter per 400 grazers; say that number. | twins: reformed hunters and grazers: Zootopia; Wells's Eloi turned kind
+- B33 onward a1 t1 s1 | science: Round trip takes under two years; nobody returns old. Fifty-fold bigger planet? | twins: one-way sea is near taken fetch, and the endless road causey
++ B34 beam a3 t3 s1 | science: A beam longer than town snaps; a hundred-metre one works. | twins: voting by weight on a real balance; no source known
+- B35 coat a1 t1 s2 | science: Penguin arithmetic holds: thirty packed bodies lose about half the heat. | twins: huddle group again; A06 does it without needle and coat
+- B36 bucket a2 t3 s1 | science: Sand slumps scale badly into stone, but squat shapes stand anyway. | twins: twin of B66, children as planners; B36 better: tide is the judge
+- B37 coil a1 t1 s3 | science: Snails do coil both ways and cannot easily mate; twin stairs follow. | twins: mirror peoples: taken gloves; Gulliver's quarrelling egg-openers
+- B38 crock a2 t1 s3 | science: A hundred million plates daily, 11,000 years: over a hundred cubic kilometres. | twins: Rome's Monte Testaccio enlarged; rubbish mountains are familiar
+- B39 third a1 t2 s1 | science: Three-parent breeding dies easily; that is why it never lasts. | twins: three-sex marriage: Asimov's The Gods Themselves; the dark arm is new
+- B40 slough a1 t1 s1 | science: Sound, but A01 does more with the same skins. | twins: twin of A01; lovely lamp line should move over to A01
+- B41 plait a1 t1 s0 | science: Hair with nerves costs blood; joined heads cannot farm or flee. | twins: joined hair is Avatar's bond; A10 the better hair people
+- B42 broth a2 t1 s1 | science: Volcanic water brings arsenic and acid; one ladle is illness. | twins: the folk tale Stone Soup, made a lake
+- B43 supper a3 t1 s1 | science: Eleven kilometres seats 35,000; roofing fine, but custom carries all. | twins: one table through a land repeats taken eaves, one roof
+- B44 skid a1 t2 s1 | science: Law, not ice, moves houses; sliding on green ground is hard. | twins: houses on runners also in C59 and C53; B44 has best cause
++ B45 seat a3 t3 s1 | science: Eleven million chairs weigh 55,000 tonnes; a harbour of them floats off. | twins: best of four chair ideas; Ionesco's The Chairs is quite different
++ B46 couple a2 t3 s3 | science: Hundred-metre arm, three turns a minute, full weight; balance is truly law. | twins: tethered cabins are known engineering; borrowing potatoes for balance is new
++ B47 sunday a3 t3 s2 | science: Under a truly dim sun, yes; a square needs only ten megawatts. | twins: Pleasantville and The Giver ration colour, but never as a weekly market
+- B48 nigh a1 t1 s3 | science: Eleven light-years in two million years is 1.6 kilometres a second. Holds. | twins: moved suns: Niven's Fleet of Worlds, taken haul and ingle
+- B49 heirloom a2 t2 s1 | science: Moon moved between stars costs a day's sunlight; only sentiment pays. | twins: moved worlds as in The Wandering Earth; the bedtime reason is new
+- B50 soak a1 t1 s1 | science: Holds, but A44 already lives there. | twins: twin of A44, heavy people in water with hats; A44 better
++ B51 toss a2 t2 s3 | science: Orbit speed is 0.9 metres a second, round in two hours. Perfect. | twins: tiny world of The Little Prince; bread in orbit is fresh
+- B52 clover a1 t1 s1 | science: Concrete ramps last eighty years; thin soil; no real cause. | twins: overgrown motorway: a post-collapse stock picture, The Last of Us
+- B53 halve a2 t2 s0 | science: Sawn houses fall; sentiment, not structure. | twins: sawn-in-half homes make news and comedy; rejoined misfits are new
+- B54 boarder a2 t1 s1 | science: Sixty-metre walkers break their legs; give them a tenth of our weight. | twins: The Borrowers and Gulliver in Brobdingnag, on the stairs
+- B55 tilth a1 t2 s3 | science: Soil as sole wealth is right; add seabed mud, or salt wins. | twins: soil as treasure is in Waterworld; weddings poured together are new
+- B56 dab a1 t1 s2 | science: Hand pollination is done today; one person manages about ten trees daily. | twins: hand-pollinating with feathers is real, and in The History of Bees
+- B57 vane a2 t1 s1 | science: Turning houses jam doors, drains and streets; low rounded walls are cheaper. | twins: post mills and turning houses exist; taken umbrel streets also face one way
+- B58 scoot a1 t1 s0 | science: Slide is a wish; crater does not require it. | twins: twin of A19: all downhill, water lift back; better, still a fairground
+- B59 trolley a1 t3 s2 | science: 900 km is 38 km/h; lamp must burn four million megawatts. | twins: exact twin of C33; B59 better: villages wake by rumbling and wave
+- B60 bead a3 t1 s2 | science: Floating houses need no lift; posts 220 metres tall, stayed in groups. | twins: tide houses again; B08 is the better tide town
++ B61 airing a3 t3 s1 | science: Nothing to test; nothing physical makes it a people. | twins: empty homes kept ready are near taken inn; grief makes it different
++ B62 swing a3 t3 s3 | science: At a hundredth weight one hard push rises twenty metres; tall is needed. | twins: no twin; one object tells the whole people
+- B63 bask a1 t1 s0 | science: Skin catches a tenth of daily bread; needs fifteen square metres of leaf. | twins: green photosynthetic humans: Knights of Sidonia, Old Man's War
+- B64 owl a1 t1 s1 | science: Nights stay hot too; shuttering helps a few degrees only. | twins: people living by night under a fierce sun: a common trope
+- B65 perch a2 t2 s1 | science: Roof warmth is a few watts; sky travellers would sleep indoors. | twins: roof storks and Santa's gifts lightly echoed; sleeping thatch is new
+- B66 crayon a2 t1 s0 | science: A charter, not a cause; building law would refuse. | twins: twin of B36; crooked children's street is familiar from picture books
+- C01 doze a1 t1 s1 | science: Neat, but handling boulder-sleepers nightly would betray them, and break them. | twins: trolls turned to stone by day; near B08, which is better
++ C02 puddle a3 t2 s2 | science: Lake-sized feet mean kilometre giants; use fifty-metre pools and tenth weight. | twins: Paul Bunyan's footprints made lakes; rows of lake towns are new
+- C03 ferry a1 t3 s1 | science: Boats would cook crossing; currents also run along the equator, not over. | twins: no twin; best of the exchanges between unaware peoples
+- C04 hook a1 t2 s1 | science: One anchor in a century hits a roof; handles never pay. | twins: twin in spirit of B07; B07 better; Fort's sky fishers
+- C05 bog a2 t2 s0 | science: Two chairs is a joke; mapmakers do not hide a continent. | twins: secret kept by mapmakers: paper towns, The Cartographers; table is new
++ C06 trivet a1 t3 s2 | science: Light solid dead rise through melt, truly; crust must stay under ten metres. | twins: twin of A38; C06 better: graves become kitchens
+- C07 layer a1 t1 s2 | science: Ice ages turn every hundred thousand years; needs spores, not sleepers, between. | twins: alternating sleepers echo taken abed; Vinge's spiders, Helliconia's two races
+- C08 alike a1 t1 s0 | science: Bones differ little for trees; blue and yellow are asserted. | twins: hidden second species among us is a very common trope
+- C09 trellis a1 t1 s1 | science: Slow plant thought needs nerves; nothing pays vines to think. | twins: farmed plants that think: Sue Burke's Semiosis
++ C10 answer a1 t3 s2 | science: Flash too faint a thousandfold; bring moon ten times nearer, mirrors ten square kilometres. | twins: mirror signals are old; loving the wrong correspondent is new
+- C11 snore a2 t1 s1 | science: Million human breaths make no wind; sleepers must be barn-sized. | twins: sleeping people's breath as wind is folklore; C29 the better sleeper
+- C12 manners a1 t2 s1 | science: Starving politely for years; nobody holds still that long. | twins: Doctor Who's Weeping Angels turned shy; near taken inn; politeness is new
+- C13 hood a1 t1 s1 | science: Body clocks shift; a single dark room does the job. | twins: covered streets for another clock; one prop, little consequence
+- C14 check a1 t1 s3 | science: Black-white heating drives real wind; make squares a kilometre wide or more. | twins: checkered planet: Through the Looking-Glass, and taken quilt
+- C15 fringe a1 t2 s1 | science: Estuary life is sound; rivers must feed every comb tooth, and cannot. | twins: fjord-cutting recalls Slartibartfast in Hitchhiker's Guide; reason is new
+- C16 bore a1 t1 s3 | science: Under a hundred kilometres wide the hole stands; bore it along the sunline. | twins: falling through a world: Carroll, Baum, Total Recall's lift
+- C17 kindred a2 t2 s1 | science: Plague lump smears round the ring within months; keep the ring, drop it. | twins: one token for each dead repeats taken onestone; the mirror ring is prettier
++ C18 sift a3 t3 s2 | science: Ring ice burns at entry; braked and dropped, it snows a wide band. | twins: snow from rings as a street; no source known
++ C19 washline a3 t1 s3 | science: Face-locked small worlds, slack rope, true weightless inn. Rope needs only steel. | twins: twin of A50; linked twin worlds in Aldiss's Hothouse, Shaw's Ragged Astronauts
+- C20 stir a1 t2 s2 | science: Drag swallows the spoon in years; skim the surface and re-push it. | twins: exact twin of A64; C20 better, spoon and wake; star engineering trope
+- C21 fuse a0 t1 s3 | science: Merging time goes by distance to the fourth; the fuse is calculable. | twins: timed star signal repeats taken wink
+- C22 aloof a2 t1 s1 | science: Pushing hundreds of stars to avoid radio; a wire cage would do. | twins: twin of A65; A65 has the better manners and reason
++ C23 icicle a2 t3 s2 | science: Shadow cones are real and freezing; needs steady thrust, comet gas gives it. | twins: best of the cold guests, with A22; shadow village is new
+- C24 bowls a1 t1 s1 | science: Hill-sized bodies crush and starve; century pushes meet friction at once. | twins: twin of B21; slow hill giants are common, taken ponder too
++ C25 howdo a3 t2 s2 | science: An arm lifting a centimetre a year is thirty metres done; food unexplained. | twins: slow colossus is familiar; the uncertain greeting is new
+- C26 ebb a1 t1 s1 | science: Twelve hours leaves no time to grow, learn or build. | twins: taken daylong; unremembered disaster is Asimov's Nightfall
++ C27 keel a3 t3 s2 | science: Wobble moves ice, not sea; let it freeze pole to pole instead. | twins: dry-sea ships are a stock image; sleeping for its return is new
+- C28 late a1 t3 s1 | science: Pods last if tended; forgetting every time is luck, not cause. | twins: sleeper ship is stock; forgetting to report turns it round; unlike aboard
++ C29 tuck a3 t2 s1 | science: A warm hill needs a forest daily; sleeping, it lasts one winter. | twins: sleeping giant is folklore; darners keeping it comfortable are new
+- C30 teacup a1 t2 s2 | science: House-high bowl needs thirty turns a minute; make it forty metres, nine. | twins: fairground teacups; spinning for weight is known, rented bowls are not
+- C31 elbow a2 t1 s1 | science: Glass at chest height holds easily; A44 does it with less. | twins: twin of A44; water-folk streets also in Pixar's Elemental
++ C32 spare a3 t3 s1 | science: Eight-hundred-year delivery is fine; nothing about bodies or place. | twins: stranded ship is stock (E.T., District 9); eight-hundred-year spare part is new
+- C33 lampline a1 t0 s0 | science: B59 again. | twins: exact twin of B59; B59 warmer
++ C34 melon a1 t2 s3 | science: Cork really shields spacecraft; a yard survives orbit's fall. Fruit arrives baked. | twins: sky food as in Cloudy with a Chance of Meatballs; cork rind new
++ C35 sit a3 t3 s1 | science: Stone seats last a few million years on airless worlds only. | twins: second best of the seat ideas; differs enough from A66
+- C36 darn a2 t1 s1 | science: Filling a planet's craters means moving millions of cubic kilometres. | twins: rolling people again (A19); an explanation, not a place
+- C37 blank a3 t1 s2 | science: Sun-darkening is real, takes 100,000 years; use a fierce young sun, 1,000. | twins: Hiroshima shadows, and Bradbury's There Will Come Soft Rains
+- C38 stool a2 t1 s1 | science: Two million years unmakes chairs; no use to the tree in seats. | twins: furniture grown wild: Hitchhiker's living mattresses; fourth chair idea
+- C39 bung a2 t1 s2 | science: Metres of rock do stop flares; stoppers survive easily. Food inside unsaid. | twins: sealed shelter from a flare: Fallout's vaults, many novels
+- C40 whet a3 t2 s0 | science: Grinding a moon flat costs more than carrying the water whole. | twins: near taken rind, quarried moon; the whetstone is a new thought
+- C41 huddle a1 t1 s2 | science: A tenth of a millimetre each winter gives four metres. Holds. | twins: emperor penguins; twin of A06, which is better
+- C42 caper a2 t1 s1 | science: Skin roof chills the holders; standing alone under a flap serves equally. | twins: twin of A06, bodies as roof; A06 has fire and the window
++ C43 amiss a2 t2 s2 | science: Trampling does bare ground for centuries; belief alone, but leaves true mark. | twins: leave-no-trace saints near taken parley; better than B29
++ C44 attic a3 t1 s3 | science: Hundred metres higher sees sun thirty-six kilometres longer; slowing makes it gradual. | twins: twin of B12, storeys added for ever; dole already hoards sun
+- C45 skein a3 t1 s0 | science: A moon of silk weighs more than all their food ever. | twins: twin of A30; giant ball of string is a roadside joke
+- C46 wave a1 t2 s2 | science: Light time right; mirror must span an Earth orbit, patterns ten kilometres. | twins: seeing one's past by distant mirror is known; waving forward is new
+- C47 hop a1 t1 s2 | science: Sixty-kilo jumpers move only small balls; keep snowballs three metres wide. | twins: recoil on tiny worlds; B51 the better small-gravity life
+- C48 askew a2 t0 s0 | science: A24 again, less exact. | twins: exact twin of A24, down to the fan
+- C49 strap a2 t1 s3 | science: A true rolling skyhook; tip speed cancels orbit. Small planet, strong fibre. | twins: rotating skyhook, long known in science fiction; bus stop only decoration
+- C50 pine a1 t3 s1 | science: Lamps in orbit drift out of pattern within hours; costs dear. | twins: no twin; false constellations hung from homesickness
+- C51 tug a2 t2 s0 | science: A lever cannot reach a star; no cause at all. | twins: descendants beneath forgotten machines are common; washing on it is not
++ C52 brave a2 t3 s2 | science: City lights show to the next planet's telescopes; forty cannot run power stations. | twins: no twin; opposite of taken shy, lights kept lit for friends
++ C53 bake a2 t2 s3 | science: Slow flows creep a yard daily; radiant heat cooks at arm's length. | twins: crawling city of Priest's Inverted World; cooking on lava is new
+- C54 flap a1 t1 s3 | science: Two-metal strips need only thirty degrees; three-hour days are allowed. | twins: bimetal shutters are real architecture; no twin, little story
+- C55 drip a1 t1 s3 | science: Drip cuts a millimetre yearly in limestone; one door per thousand years. | twins: slow patient builders, as taken graft; two slow peoples already
++ C56 log a3 t2 s2 | science: Fuel right, pace wrong: one per hundred million years is plenty. | twins: feeding a sun is known; near taken ingle; log queue is fresh
+- C57 knothole a1 t1 s3 | science: Light pushes dust a kilometre a second: three light-years in that time. | twins: people under starless cloud: Krikkit in Hitchhiker's; reversed C22
+- C58 swop a1 t1 s1 | science: Shared air, food and germs unlikely; doors do not explain it. | twins: swapped homes comedy; mismatched doors repeat A15
+- C59 queue a1 t1 s0 | science: Six thousand families over 900 km is 150 metres each; most die waiting. | twins: endless queue: Sorokin's The Queue, many cartoons
++ C60 stitch a3 t3 s1 | science: Plates ignore cables; honest only because the laces snap. | twins: exact twin of A59; C60 better: laced boot, fields against grandmothers
+- C61 seesaw a1 t2 s0 | science: All households' stones are a billionth of the lost ice. | twins: carrying stones to balance a planet; kin to B34, still fresh
+- C62 dapple a1 t1 s0 | science: Orbiting shade cannot stay put, and blurs over hundreds of kilometres. | twins: twin of B22; B22 better; taken dole already trades light
+- C63 patter a1 t1 s2 | science: Drops fall at twenty centimetres a second; needs mouse-size bodies, constant eating. | twins: fast people: Star Trek's Wink of an Eye; taken daylong
+- C64 stalk a2 t1 s3 | science: Moon poles exactly; kilometre masts stand at a sixth weight, with stays. | twins: race for sunlight as in any wood; masts are a known lunar plan
++ C65 barefoot a3 t1 s1 | science: Visitor numbers work, a billion yearly; that jetty does not. | twins: emptied Earth as a park: Simak's City, and many since
++ C66 pile a3 t3 s3 | science: Under five kilometres wide, stone moons touch without crushing; feeble pull holds. | twins: cairn on the wrong scale; no copy known

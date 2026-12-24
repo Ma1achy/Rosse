@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "clutch",
+ "name": "Clutch",
+ "base": "towns where everyone has the same birthday",
+ "seed": 1107,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "One shell eighteen metres tall that grows sound round many small eggs; no known egg is a hundredth of that weight.",
+ "world": {
+  "name": "Brood",
+  "from": "studio",
+  "g": 0.7,
+  "T": 3,
+  "air": "1.3 bar, nitrogen and oxygen",
+  "light": "yellow dwarf, 5500 K, through high cloud",
+  "needs": "Cool wet grassland beside reed lakes, grey clay banks, down-bearing thistles, plenty of slow fat fish, long mild autumns, and one low dry mound to every town."
+ },
+ "tale": {
+  "idea": "Once in sixty years a town lays one egg between them, tall as a church. All of them climb it to keep it warm, and fourteen months later all their children come out the same morning.",
+  "body": "Feathered in thick grey down, 1.4 metres tall, with short legs, long toes good for ladders, and a bare warm patch on the belly the size of a tray.",
+  "senses": "Heat is seen as well as felt, by two pits under the eyes. From the ground a watcher can tell which spot on the egg is a degree too cold, and points with a pole.",
+  "needs": "Fish, reed root, thistle seed, clay for the shell. While the egg stands, two thousand must sit at any hour and six hundred cook and carry. They need all 2,600.",
+  "fears": "A cold night in the ninth month. Also stale air, for the middle would smother: ninety reed pipes run right through the egg, and children's songs are about keeping them clear.",
+  "beauty": "Things done at the same moment. Rows of people turning over together on the egg at the bell are painted on most of their pots. Someone out of step is always painted too, for truth.",
+  "together": "A household is a warming crew of thirty, in ten threes. Everyone in town is the same age to the hour, so no one is senior, and turns are taken by the alphabet.",
+  "quarrel": "Put off. They write it on a shard and drop it in a jar, and the jar is opened when the egg has hatched. Most of the shards then get a laugh, and four or five get a hearing.",
+  "memory": "Handed over once. The old have thirty years between the hatching and their own end, and tell it all in lessons, to three thousand pupils in one class.",
+  "dead": "They go within a few years of one another, in their nineties. Each lies under a curved piece of the shell they hatched from, saved for this, with the hollow side down.",
+  "streets": "Low round clay houses in three rings about the mound, doors all facing it. Benches and sills have been raised and lowered so often, as the whole town grew, that they hang on pegs.",
+  "fields": "Reed beds, thistle strips and fish ponds. For thirteen years after a hatching the fields are too small, and for the last ten before a laying they are far too big.",
+  "boats": "Reed punts for fish and thatch. Every sixty years the punts are cut up for ladders, so there are no old boats, only a yearly count of how old the ladders are.",
+  "sky": "The moon is thought to be somebody else's. They see that it is pale, round and never sat upon, and they consider that the family must have moved away.",
+  "leaves": "A mound of shell pieces, the largest the size of a table, inside three rings of clay floors. One town in twenty has a whole egg, cold, with its ladders still up.",
+  "orbit": "In the infrared, one warm dot 12 metres wide in a ring of cooler dots. By eye, a grey-white egg on a green mound, with a shadow like a thumb.",
+  "door": "A round hole at chest height with pegs above and below it for the sill. You will be asked your age, and any answer but theirs causes real interest."
+ },
+ "tongue": {
+  "round": 0.95,
+  "rise": 1.5,
+  "taper": 0.4,
+  "lean": 0,
+  "closed": 0.85,
+  "heavy": 0.7,
+  "even": 0.9,
+  "beat": 1,
+  "nest": 2,
+  "rough": 0.45,
+  "accent": 0.05,
+  "colours": [
+   {"name": "shell", "refl": [0.66, 0.63, 0.55], "why": "clay and lime plaster over the clutch"},
+   {"name": "grey down", "refl": [0.24, 0.24, 0.25], "why": "the sitters"},
+   {"name": "reed", "refl": [0.36, 0.29, 0.15], "why": "ladders and air pipes"}
+  ],
+  "lamp": {"K": 1800, "high": 1, "each": 8, "why": "Fish-oil pots on the ladders, spaced for night climbing"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.4, "mass": 34, "door": [0.8, 1.2], "reach": 1.8, "step": 0.2, "room": 4},
+   "senses": {"sight": 0.65, "smell": 0.03, "sound": 0.12, "touch": 0.2, "band": [420, 1100]},
+   "stands": {"T": [-6, 16]},
+   "time": {"age": 60},
+   "number": {"house": 30, "town": 0.1, "dense": 30, "grow": 0.002},
+   "food": {"grain": 0.1, "paddy": 0, "herd": 0, "garden": 0.35, "orchard": 0, "fish": 0.55, "brought": 0},
+   "craft": {"earth": 0.7, "wood": 0.3, "stone": 0.1, "lime": 0.6, "brick": 0.05, "iron": 0.03},
+   "carry": ["foot", "boat"],
+   "power": 200,
+   "share": {"rich": 0.12, "order": 0.8, "war": 0},
+   "sacred": {"much": 0.3, "high": 0.6, "water": 0.2, "dead": "beside"},
+   "habits": {"green": 1, "closed": 0.2, "straight": 0.05, "hedge": 0.1, "open": 0.5}
+  }
+ },
+ "round": 1
+}

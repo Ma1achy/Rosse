@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "gnaw",
+ "name": "Gnaw",
+ "base": "mountains eaten into lace by a people nearly gone",
+ "seed": 4,
+ "scale": "towns",
+ "state": "fading",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Tooth",
+  "from": "studio",
+  "g": 0.8,
+  "T": 12,
+  "air": "1.0 bar, nitrogen and oxygen",
+  "light": "white-yellow star, 6000 K, clear dry light",
+  "needs": "One isolated limestone mountain 1,400 metres high, eaten full of holes, with a wide fan of white grit at its foot, thorn scrub, small goats, swifts in thousands, little rain."
+ },
+ "tale": {
+  "idea": "Their teeth never stop growing, so they must chew rock each day whether they want to or not. A few thousand live in what millions chewed. They still go to the face at dawn, two kilos each, and spit it out.",
+  "body": "A metre and ten tall, heavy in the neck, with four orange front teeth as long as a hand. The jaw is wider than the hips. They climb well and walk badly on flat ground.",
+  "senses": "They know rock by taste and by the hum it makes in the skull. Fossils are sweet, flint is dreadful. Eyes serve for distance, and ears are half deaf by thirty.",
+  "needs": "Teeth grow four millimetres a day and must come off again. For food they have thorn fruit, roots and small goats. Soft limestone does the filing, and a visitor is offered the good stuff first.",
+  "fears": "Lockjaw. A mouth that cannot chew for three weeks can never be shut again. They also listen at pillars before leaning on them, since nobody remembers which ones their grandparents had agreed to leave.",
+  "beauty": "Thin rock with light coming through it. The best rooms were chewed until the wall glowed at sunset, about as thick as a thumb. No one now dares to finish the ones that were left half done.",
+  "together": "Families of seven go to the face together and chew in a row, the oldest at the left. The left end chooses the direction. With so few now, some rows are one old person and a cushion.",
+  "quarrel": "They chew toward each other from two sides of a wall. If the tunnels meet, it is settled. If they miss, both were wrong. The mountain has about nine thousand of these pairs of tunnels that miss.",
+  "memory": "Every mouth leaves its own groove, as sure as a signature. A child is taken to put its fingers in the grooves of each forebear in turn. The walk back to the first takes four days.",
+  "dead": "A dead person's front teeth are set into the wall at the end of their own last tunnel. The rest goes out to the birds on a ledge. From inside, the teeth shine when a lamp passes.",
+  "streets": "Streets are tunnels one and a half metres round, opening into halls with ribs left standing. Whole districts hold no one. People live on the sunny side and keep a lamp in the next empty street for company.",
+  "fields": "Thorn fruit grows on terraces made of spat grit, thirty metres deep in places. Six in seven terraces have gone back to scrub. The goats know the way up without anyone.",
+  "boats": "Baskets on a rope, let down through the holes from hall to hall, take fruit up and grit down. There is no water to float on. On the plain they use a goat with two panniers.",
+  "sky": "Through every wall there is a bit of sky, and they name the bits. A star seen in the hole over a bed is that sleeper's star, until somebody chews the hole larger.",
+  "leaves": "The mountain will stand perhaps twenty thousand years more, whistling in west winds. Then the ribs go. The grit fan, a cubic kilometre of it, will puzzle people for much longer.",
+  "orbit": "A white mountain five kilometres across at the foot, with blue sky and next day's weather visible through the upper half. A pale fan of grit spreads from it, as large again.",
+  "door": "Tooth marks all round the frame, in neat rows. A fresh lump of limestone sits in a dish outside, for guests. Behind the third door on the left somebody is at home."
+ },
+ "tongue": {
+  "round": 0.95,
+  "rise": 1.5,
+  "taper": 0.35,
+  "lean": 0,
+  "closed": 0.45,
+  "heavy": 1,
+  "even": 0.45,
+  "beat": 1.5,
+  "nest": 4,
+  "rough": 0.55,
+  "accent": 0.03,
+  "colours": [
+   {"name": "limestone", "refl": [0.66, 0.61, 0.5], "why": "fresh chewed rock"},
+   {"name": "old face", "refl": [0.38, 0.35, 0.29], "why": "four thousand years of weather and hands"},
+   {"name": "tooth orange", "refl": [0.55, 0.24, 0.05], "why": "iron in the enamel; teeth are set in the walls"},
+   {"name": "thorn green", "refl": [0.09, 0.12, 0.05], "why": "scrub taking the terraces back"}
+  ],
+  "lamp": {"K": 1800, "high": 0.9, "each": 20, "why": "Fat lamps in niches, one kept in the next empty street."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.1, "mass": 42, "door": [0.9, 1.2], "reach": 1.5, "step": 0.2, "room": 5},
+   "senses": {"sight": 0.35, "smell": 0.1, "sound": 0.15, "touch": 0.4},
+   "stands": {"T": [2, 28], "plough": 0.1},
+   "time": {"now": 2000, "came": -2000, "age": 24},
+   "number": {"dense": 12, "grow": -0.004, "house": 7, "town": 0.7, "rank": 2},
+   "food": {"grain": 0.05, "paddy": 0, "herd": 0.25, "garden": 0.3, "orchard": 0.4, "fish": 0, "brought": 0, "land": 1.5, "water": 0.1},
+   "craft": {"earth": 0.3, "wood": 0.1, "stone": 2.0, "brick": 0, "lime": 0.1, "glass": 0, "iron": 0.02, "concrete": 0, "steel": 0, "beyond": 0},
+   "carry": ["foot", "pack"],
+   "piece": 0.1,
+   "power": 150,
+   "share": {"enclosed": 0.7, "split": 0.5, "order": 0.2, "rich": 0.1, "war": 0.01},
+   "sacred": {"much": 0.1, "high": 1, "water": 0, "dead": "beside"},
+   "habits": {"green": 0.1, "closed": 1, "yard": 0, "straight": 0.1, "hedge": 0.3, "curl": 0.3, "avenue": 0, "open": 0.1}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {"chalk": {"kind": 2, "refl": [0.62, 0.55, 0.44], "bump": 0.03}, "coat": {"refl": [0.1, 0.07, 0.06]}},
+  "place": {
+   "land": [{"op": "noise", "h": 4, "r": 120}, {"op": "hill", "at": [0, 190], "r": 130, "h": 14}],
+   "soil": {"col": [0.46, 0.41, 0.32], "col2": [0.36, 0.31, 0.22]},
+   "things": {
+    "hill": {"vars": {"r": 70, "h": 105}, "parts": [{"p": "carved", "mat": "chalk", "r": "r", "h": "h", "hole": "r*0.33", "share": 0.74, "cell": "r/52", "pow": 0.7}]},
+    "house": {
+     "vars": {"r": [1.6, 2.6]},
+     "parts": [
+      {"p": "ball", "mat": "chalk", "at": [0, 0, 0], "r": "r", "flat": 1.1, "rough": 0.12, "n": 14},
+      {"p": "slab", "mat": "lit", "tip": 90, "at": ["r*0.97", 0, 0.75], "r": 0.55, "h": 0.05}
+     ]
+    },
+    "spoil": {"parts": [{"p": "heap", "mat": "chalk", "r": 6, "h": 3.2, "n": 200, "size": [0.15, 0.6]}]}
+   },
+   "layers": [
+    {"how": "one", "thing": "hill", "at": [0, 190], "yaw": 20},
+    {"how": "one", "thing": "hill", "at": [-150, 300], "size": 0.8, "seed": 9},
+    {"how": "one", "thing": "hill", "at": [150, 330], "size": 0.9, "seed": 12},
+    {"how": "field", "thing": "house", "box": [-60, 34, 60, 110], "step": 8, "jit": 0.45, "yaw": [-130, -50], "keep": 0.55, "clear": 2, "kinds": 6},
+    {"how": "field", "thing": "spoil", "box": [-80, 70, 80, 130], "step": 30, "jit": 0.4, "keep": 0.7},
+    {"how": "path", "thing": "person", "pts": [[-6, 10], [0, 40], [6, 80]], "step": 3.1, "jit": 0.35, "yaw": 90},
+    {"how": "field", "thing": "drytuft", "box": [-26, -3, 26, 50], "step": 1.2, "jit": 0.45, "yaw": "any", "keep": 0.5}
+   ],
+   "light": {"sun": [70, 9], "K": 5300, "haze": 0.35, "cloud": 0.2},
+   "views": {"far": {"eye": [0, -6, 3], "look": [0, 120, 34], "fov": 56, "reach": 2500}}
+  }
+ }
+}

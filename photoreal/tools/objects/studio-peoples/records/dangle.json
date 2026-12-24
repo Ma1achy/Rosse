@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "dangle",
+ "name": "Dangle",
+ "base": "pond towns that raise children on strings",
+ "seed": 110,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Bobber",
+  "from": "studio",
+  "g": 0.75,
+  "T": 18,
+  "air": "1.1 bar, nitrogen and oxygen",
+  "light": "yellow star, 5500 K, mild, often still",
+  "needs": "A low country of round ponds, clear and four metres deep, with lily beds, soft wooded banks, dragonflies, no strong wind and no frost at the pond floor."
+ },
+ "tale": {
+  "idea": "Their young live as swimmers in ponds for nine years, and the parents cannot breathe there. So toys, lessons and suppers all go down on strings. In the tenth spring the child walks out and is handed a towel.",
+  "body": "Grown ones are a metre and a half tall, smooth and green-brown, with long hands and no tail. The young are pale fish with frilled gills and big eyes. They get legs in the ninth year and complain of them.",
+  "senses": "A parent feels the line. One pull means more, two means finished, and a long slow one means nothing is wrong and somebody would like company. Eyes help little, as ponds glare.",
+  "needs": "Clean still water, four metres deep, and string. A child takes about eleven kilometres of it to raise. Suppers are dumplings, weighted with a pebble so they reach the right depth and stay there.",
+  "fears": "Pike. After that, a tangle: two hundred lines crossed in one night by a pond full of children who meant to. Untangling takes until Thursday and nobody eats properly.",
+  "beauty": "Things that turn slowly on a thread. Carvers make toys that look their best from underneath, and have never seen them so. The children send up a pebble of a certain colour if it is good.",
+  "together": "Families keep one post on the pier, with a stool. Both parents and an uncle take turns through the day. Pond wardens decide the hours, and are always people whose own children came out late.",
+  "quarrel": "Both lower a line to the same child, each with a cake. The child is told what the matter is and picks a string. Children are thought fair, being hungry and out of earshot.",
+  "memory": "The string is kept. It is wound on a card with a knot at each birthday and a bead for each word learned. Grown people have theirs in a drawer, and measure sorrow against it.",
+  "dead": "The dead are sunk in a pond where no children live, on a string left tied to its pier. People come by and give it one pull. The lines are cut after ten years.",
+  "streets": "Houses stand on the banks with their backs to the road. Piers run out from every door, up to sixty metres, on thin posts, with rails full of hooks. Lamps hang low, so the water below is lit for reading.",
+  "fields": "Beans and flax grow on the ridges between ponds, flax for string. Snails are fattened in tubs and lowered live as sweets. No one manures the slope above a nursery pond.",
+  "boats": "Punts with cork sides, very quiet, poled along one marked lane. Nobody drops a stone or an anchor. A bell under water is rung first so that the children come away from the pole.",
+  "sky": "They describe the sky to the children in lessons, by strings with painted discs. The young think the sun is flat and on a thread. On first coming out, most of them look for the thread.",
+  "leaves": "Rows of posts in round ponds, and on the mud below them a thick bed of toys: ducks, wheels, letters, spoons. The deepest layer is nine hundred years old and is mostly rattles.",
+  "orbit": "Dozens of round dark ponds, each about two hundred metres across, with fine lines combed inward from the edge like lashes round an eye. Threads and paint make a haze of colour along them.",
+  "door": "You find a hook with your name chalked on it if you are expected. On the mat are two sizes of towel. Out at the back someone is reading aloud to the end of a string."
+ },
+ "tongue": {
+  "round": 0.4,
+  "rise": 0.6,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.35,
+  "heavy": 0.2,
+  "even": 0.75,
+  "beat": 0.8,
+  "nest": 1,
+  "rough": 0.35,
+  "accent": 0.25,
+  "colours": [
+   {"name": "grey pier", "refl": [0.27, 0.25, 0.21], "why": "willow boards left to weather"},
+   {"name": "flax", "refl": [0.52, 0.44, 0.3], "why": "thousands of strings"},
+   {"name": "pond", "refl": [0.03, 0.05, 0.04], "why": "four metres of clear water over mud"},
+   {"name": "toy red", "refl": [0.5, 0.07, 0.04], "why": "painted to be seen from below"}
+  ],
+  "lamp": {"K": 2300, "high": 0.4, "each": 80, "why": "Lamps hung just above the water, so children can read in the evening."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 45, "door": [0.8, 1.8], "reach": 1.9, "room": 7},
+   "senses": {"sight": 0.45, "smell": 0.05, "sound": 0.15, "touch": 0.35},
+   "stands": {"T": [6, 26]},
+   "time": {"age": 31, "came": -1800},
+   "number": {"dense": 45, "grow": 0.002, "house": 5, "town": 0.1},
+   "food": {"grain": 0.15, "paddy": 0.1, "herd": 0.05, "garden": 0.4, "orchard": 0.05, "fish": 0.25, "brought": 0, "land": 0.9, "water": 0.8},
+   "craft": {"wood": 0.8, "stone": 0.15, "brick": 0.05, "lime": 0.05},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 1,
+   "share": {"enclosed": 0.5, "split": 0.7, "order": 0.5, "rich": 0.2, "war": 0.02},
+   "sacred": {"much": 0.03, "high": 0, "water": 1, "dead": "apart"},
+   "habits": {"green": 0.9, "closed": 0.2, "yard": 0.7, "straight": 0.3, "hedge": 0.8, "curl": 0.2, "avenue": 0.1, "open": 0.5}
+  }
+ },
+ "round": 1
+}

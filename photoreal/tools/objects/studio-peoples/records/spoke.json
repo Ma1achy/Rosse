@@ -1,0 +1,60 @@
+{
+ "v": 1,
+ "id": "spoke",
+ "name": "Spoke",
+ "base": "a spinning thread of decks sorted by age, heavy bright ends, still dim middle",
+ "seed": 90,
+ "scale": "system",
+ "state": "living",
+ "human": true,
+ "honesty": "plausible",
+ "world": {
+  "name": "Tally",
+  "from": "studio",
+  "g": 1.0,
+  "T": 20,
+  "air": "1 bar inside, nitrogen and oxygen; none outside",
+  "light": "yellow dwarf, 5700 K, let in by mirrors at both ends",
+  "needs": "Open space near a small ice-and-rock body that gives water and carbon, a rod 1.8 kilometres long turning once a minute, and inside it crop decks, fruit trees in tubs, hens, bees and no weather."
+ },
+ "tale": {
+  "idea": "Bones grow best heavy and old hearts last best light. So the colony is a spinning rod with children at the tips, and on every birthday you move ten metres inward, towards the still middle. Your address is your age.",
+  "body": "People like us, and very alike at each level: thick-legged and quick at the tips, long and slow near the middle, where sixty-year-olds weigh a third of what they did and go upstairs three steps at a time.",
+  "senses": "Ordinary, with one addition. A dropped spoon curves, and by how much it curves people know where they are to within ten years. Visitors reach for cups and miss. Children play a ball game that depends on it.",
+  "needs": "Weight for the young, rest for the old, light for all. Crops from the tip decks, eggs, bread, and forty kilowatts of pumping to lift water to the middle, from where it runs down past everyone's door.",
+  "fears": "Imbalance. Both arms must weigh the same to within a tonne, so twins at one end mean sandbags at the other. There is also a private dread of the birthday when you no longer hear the school bell.",
+  "beauty": "The long stair, seen from the top at evening. Lit doors go down and down, each a little brighter and louder than the last, until at the bottom there is a white speck, which is a playground.",
+  "together": "Twenty-two people share a deck, all born the same year, and stay neighbours for life. New parents get leave to live at the tip for six years. The council has one member from each ten decks.",
+  "quarrel": "Taken up to the still middle, the two are left floating in a round padded room with nothing to push against except each other. Most agree on something quickly, if only on which way to shove.",
+  "memory": "Each year-group paints its deck wall before moving on, and the next one leaves it and paints beside it. By now every deck has eighty strips. Seven-year-olds paint dogs. Fifty-year-olds, it turns out, also paint dogs.",
+  "dead": "They go back down. The body is lowered from the middle to the tip, past every deck it lived on, with the doors open. Under the tip orchard it becomes soil, in the heaviest place there is.",
+  "streets": "One street, upright, nine hundred metres in each arm: a shaft fourteen metres wide with stair, lift and waterfall, and ring decks round it. Low decks have thick ribs and small windows. High decks are mostly net and cloth.",
+  "fields": "The bottom twelve decks at each end, wheat, beans, potatoes in trays, and an orchard under white lamps. Children do most of the picking. Tomatoes are grown at forty, where the stems need no sticks.",
+  "boats": "One lift, slow, and small tugs that dock at the middle because it is the only part that keeps still. Luggage is sent by letting it down a cord. Nobody has ever needed a wheel.",
+  "sky": "Stars go round once a minute at the tips and are thought childish. At the middle there is a window where they stand still. Many people first see a single star properly at eighty-five.",
+  "leaves": "A bare rod, still turning, with ninety painted rooms in each arm. The turning will not stop for millions of years, so the lowest shelf will go on holding its cups down hard.",
+  "orbit": "A thread 1.8 kilometres long and forty metres thick, twirling once a minute. Both ends are white with school and orchard light. The brightness fades along each arm, and the middle shows one yellow window.",
+  "door": "An open arch with a number over it, and no lock. It is polite to give your own number first. A bigger one gets you a chair, a smaller one a biscuit, and the same one a shout."
+ },
+ "tongue": {
+  "round": 0.35,
+  "rise": 45,
+  "taper": 0.45,
+  "lean": 0,
+  "closed": 0.75,
+  "heavy": 0.3,
+  "even": 0.95,
+  "beat": 2,
+  "nest": 2,
+  "rough": 0.2,
+  "accent": 0.18,
+  "colours": [
+   {"name": "hull", "refl": [0.55, 0.56, 0.57], "why": "bare alloy, dulled by dust"},
+   {"name": "deck paint", "refl": [0.62, 0.4, 0.1], "why": "eighty layers of year-group paint, mostly ochre"},
+   {"name": "orchard", "refl": [0.07, 0.17, 0.05], "why": "leaves under lamps at both tips"},
+   {"name": "net", "refl": [0.72, 0.68, 0.58], "why": "undyed cord on the light decks"}
+  ],
+  "lamp": {"K": 4200, "high": 1.6, "each": 60, "why": "strong white over the school decks, less at every birthday, because old eyes there ask for dusk"}
+ },
+ "round": 1
+}

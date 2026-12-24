@@ -1,0 +1,123 @@
+{
+ "v": 1,
+ "id": "bake",
+ "name": "Bake",
+ "base": "towns pressed against one heated mountain",
+ "seed": 8,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Hob",
+  "from": "studio",
+  "g": 1.1,
+  "T": -31,
+  "air": "1 bar, nitrogen and oxygen, dry in winter",
+  "light": "yellow-white star, 6300 K, high for eight years and low for six",
+  "needs": "A tilted planet with a year of fourteen of ours: one bare black basalt mountain on a wide plain, summer steppe that seeds fast, winter snow four metres deep, and beasts that leave."
+ },
+ "tale": {
+  "idea": "Winter lasts six years, so all summer every mirror in the country heats one mountain. Then they move in against it, back walls to the rock, the poorest nearest by law.",
+  "body": "Broad and short, 1.5 metres and 70 kilos, with a flat back. They sleep standing against walls and have a patch of hard skin between the shoulders from it.",
+  "senses": "Eyes made for glare, with a second lid. The back tells warmth to a quarter of a degree, and people can say which street they are in with their coats off and eyes shut.",
+  "needs": "Heat first: 80 watts from every square metre of rock, all winter. After that, six years of grain in dry stores, and dried plums against scurvy, eleven to a person each week.",
+  "fears": "Cloud. One dull summer in the seventh year leaves the rock warm for only ten metres in. They stop weddings then, and the young are taught to sleep four to a wall.",
+  "beauty": "Black that is truly black. The mountain is swept, and painted with soot and oil by hand. They find snow gaudy, and draw the curtains on fine days.",
+  "together": "Six to a room. Rooms go by need, in rings: the poorest have rock for a back wall, and the rich live farthest out with their furs. A warden reads the list each autumn.",
+  "quarrel": "Decided in the last house, against the snow, with the door open. Both may keep their coats. Cases that take all day by the mountain are over there in minutes.",
+  "memory": "Thermometers, of a kind: iron rods set fourteen metres into the rock, one for each winter, notched with what was left at the end. The worst notch has a small brass flower on it.",
+  "dead": "Those who die in winter are kept in the snow, in order, with their boots on the outside. At the thaw all are carried round the mountain once, in the sun, before burial.",
+  "streets": "Rings of flat-roofed stone rooms sharing walls, five deep, wrapped right round the foot. Lanes between are roofed and a metre wide. It looks like barnacles on a boulder.",
+  "fields": "Eight summers of quick barley out on the plain, sown between the mirror stands. Shade from the mirrors moves over it like a clock, and the rows are laid to miss it.",
+  "boats": "Carts in summer, thousands, that become beds in winter. After the first snow nothing goes anywhere. A walk round the mountain by the inner lane is nine kilometres.",
+  "sky": "The sun is treated as a workmate: punctual, no conversation. Each autumn they turn the last mirror flat, facing up, so that it can see they have packed properly.",
+  "leaves": "A black mountain ringed by foundations, and round that a million small stone sockets where mirrors stood, each tilted to one point near the top. The rock would stay warm eleven years.",
+  "orbit": "In winter a black dot three kilometres wide on white, steaming. In summer it is the only dull thing in a dazzling ring of mirrors forty kilometres across.",
+  "door": "Two doors, with a cupboard of coats between them. The outer one is thick as an arm. The inner is a curtain, and past it you can feel which way the mountain is."
+ },
+ "tongue": {
+  "round": 0.2,
+  "rise": 0.7,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.92,
+  "heavy": 0.95,
+  "even": 0.8,
+  "beat": 0,
+  "nest": 5,
+  "rough": 0.5,
+  "accent": 0.12,
+  "colours": [
+   {"name": "soot basalt", "refl": [0.03, 0.03, 0.03], "why": "painted to drink sunlight"},
+   {"name": "snow", "refl": [0.85, 0.86, 0.88], "why": "six years of it"},
+   {"name": "mirror tin", "refl": [0.8, 0.79, 0.76], "why": "polished sheets on stands"},
+   {"name": "barley straw", "refl": [0.33, 0.25, 0.14], "why": "floors and summer fields"}
+  ],
+  "lamp": {"K": 1900, "high": 1.1, "each": 15, "why": "Barley-oil lamps, few, since the rock gives heat and no light"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 70, "door": [0.9, 1.7], "reach": 1.8, "step": 0.15, "room": 5},
+   "senses": {"sight": 0.65, "smell": 0.03, "sound": 0.12, "touch": 0.2, "band": [380, 680]},
+   "stands": {"T": [-50, 26]},
+   "number": {"dense": 12, "house": 6, "town": 0.95, "rank": 1.6},
+   "food": {"grain": 0.75, "paddy": 0, "herd": 0.1, "garden": 0.05, "orchard": 0.1, "fish": 0, "brought": 0, "land": 2.5},
+   "craft": {"stone": 0.9, "wood": 0.2, "lime": 0.5, "glass": 0.3, "iron": 0.4, "steel": 0.1},
+   "carry": ["foot", "pack", "cart"],
+   "power": 900,
+   "share": {"order": 0.95, "rich": 0.2, "war": 0.03, "enclosed": 0},
+   "sacred": {"much": 0.1, "high": 0.9, "water": 0, "dead": "apart"},
+   "habits": {"closed": 1, "yard": 0, "straight": 0.3, "hedge": 0, "open": 0.02, "green": 0}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "wall": {"kind": 2, "refl": [0.4, 0.22, 0.14], "bump": 0.01},
+   "wall2": {"kind": 2, "refl": [0.56, 0.48, 0.36], "bump": 0.01},
+   "cap": {"refl": [0.84, 0.86, 0.88], "rough": 0.8},
+   "coat": {"refl": [0.2, 0.09, 0.05]}
+  },
+  "place": {
+   "land": [
+    {"op": "noise", "h": 3, "r": 70},
+    {"op": "ridge", "h": 60, "r": 500},
+    {"op": "floor", "at": [0, 200], "r": 420, "h": 0, "flat": 0.5},
+    {"op": "hill", "at": [0, 230], "r": 125, "h": 120, "flat": 0.02},
+    {"op": "noise", "h": 2, "r": 12}
+   ],
+   "soil": {
+    "col": [0.8, 0.82, 0.86],
+    "col2": [0.74, 0.77, 0.82],
+    "marks": [{"spot": [0, 230, 146], "col": [0.17, 0.13, 0.1], "soft": 5}, {"spot": [0, 230, 110], "col": [0.035, 0.033, 0.034], "soft": 8}]
+   },
+   "things": {
+    "house": {
+     "vars": {"l": [5, 8], "w": [4.5, 6], "h": [4, 8.5], "c": [0, 2]},
+     "parts": [
+      {"p": "box", "mat": "wall", "when": "1-c", "size": ["l", "w", "h"]},
+      {"p": "box", "mat": "wall2", "when": "c-1", "size": ["l", "w", "h"]},
+      {"p": "box", "mat": "cap", "at": [0, 0, "h"], "size": ["l*1.05", "w*1.05", 0.4], "cut": 0.4, "off": 0.03},
+      {"p": "box", "mat": "lit", "rep": "floor(h/2.4)*2", "at": ["l/2", "(mod(i,2)-0.5)*w*0.5", "floor(i/2)*2.4+0.9"], "size": [0.1, 0.8, 1.1]},
+      {"p": "box", "mat": "brick", "at": ["0-l*0.2", "w*0.2", "h"], "size": [0.6, 0.6, 1.6]}
+     ]
+    },
+    "mirror": {
+     "parts": [
+      {"p": "tube", "mat": "steel", "pts": [[0, 0, -1], [0, 0, 6]], "r": [0.25], "soft": 1},
+      {"p": "slab", "mat": "cap", "at": [0, 0, 6], "tip": [45, 80], "r": 4, "h": 0.12, "n": 6}
+     ]
+    }
+   },
+   "layers": [
+    {"how": "ring", "thing": "house", "at": [0, 230], "r": 112, "n": 78, "rows": 4, "step": 9, "jit": 0.08, "yaw": "out", "kinds": 12, "clear": 3},
+    {"how": "field", "thing": "mirror", "box": [-260, 20, 260, 110], "step": 26, "jit": 0.12, "yaw": [-20, 20], "keep": 0.8, "free": 5},
+    {"how": "path", "thing": "person", "pts": [[-4, 4], [2, 40], [0, 86]], "step": 4, "jit": 0.4, "yaw": 90}
+   ],
+   "light": {"sun": [-150, 8], "K": 5300, "haze": 0.5, "cloud": 0.5},
+   "views": {"far": {"eye": [0, -16, 7], "look": [0, 200, 34], "fov": 56, "reach": 3500}}
+  }
+ }
+}

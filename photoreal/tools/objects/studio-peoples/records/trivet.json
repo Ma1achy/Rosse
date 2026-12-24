@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "trivet",
+ "name": "Trivet",
+ "base": "thin crust country with hot stones rising in rows",
+ "seed": 116,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "invented",
+ "broken": "Beings of light glassy rock that live in melt at 1,100 degrees, and a crust that stays eight metres thick. The rising of a lighter solid through melt is ordinary.",
+ "world": {
+  "name": "Hob",
+  "from": "studio",
+  "g": 0.9,
+  "T": 3,
+  "air": "1.3 bar, nitrogen, carbon dioxide and some oxygen",
+  "light": "red-orange star, 4300 K, behind rain cloud",
+  "needs": "Thin rock crust, eight metres over melt, with cool drizzle, warm wet ground, rows of steaming stone domes two metres high, ferns between them, grey ponies, no trees."
+ },
+ "tale": {
+  "idea": "Two peoples share one land and do not know it. Those in the melt bury their dead upward, into the cold. Those above find warm stones rising in rows, call them a gift of the ground, and cook on them.",
+  "body": "Below: slabs of pale glassy stone nine metres long, thick as a barrel, swimming slowly in melt at 1,100 degrees. Above: small damp people of a metre and thirty, with thick lids and heatproof fingertips.",
+  "senses": "The upper ones judge a dome with a wet finger and know the hour by its hiss. The lower ones feel knocks through the melt. They hear pans above, and take it for the dead settling.",
+  "needs": "Above, warmth, since rain and wind here would chill a pot in minutes. Barley, fern root and pony milk go on the domes. Below, they take in iron and drift where it is richest.",
+  "fears": "A cold stone. Domes give out after some ninety years, and a family whose dome cools must ask to share. Underneath, what they fear is a dead one that sinks, which has happened once.",
+  "beauty": "The upper people polish the crown of the dome with fat till it reflects a face. Down below the fine thing is a straight row, with equal gaps, seen from beneath as dark spots on a bright roof.",
+  "together": "One family to a dome, seven or so, and one kitchen round it. The street decides by turns at supper. Below, forty families keep one burial roof, and an old one says whose place is next.",
+  "quarrel": "Neighbours who fall out cook on each other's dome for a month and must return it clean. The melt people press flat against each other until they are the same temperature, which takes about a day.",
+  "memory": "Recipes, scratched in rings round the foot of the dome, the oldest lowest. A house may have eighty. The lower people count their dead along the row, and never look up without counting.",
+  "dead": "Those above lay their dead in the cool gap between two domes, under ferns. Those below push a dead one up under the crust, where it is lighter than the melt and slowly shoulders through.",
+  "streets": "Kitchens stand in straight rows, twelve metres apart, because the domes do. Each is a ring of wall with a wide hat of slate and a hole for steam. Bedrooms lean against the warm side.",
+  "fields": "Barley is sown in rings about each dome, where the ground is warm, and ripens there three weeks before the rest. In between are ferns and ponies. Digging deeper than a spade is forbidden, sensibly.",
+  "boats": "Ponies with baskets, on paths of slate. Carts have cracked the ground before now. There are no rivers to speak of, as the rain goes up again in steam almost where it fell.",
+  "sky": "Cloud covers it most of the year. The upper folk believe the sun is a dome that got loose. For the melt people the sky is the crust, and what lies above is a place for resting.",
+  "leaves": "A few thousand stone humps in ruled lines, cold, each with a greasy polish on top. Beneath, frozen to it, is a nine-metre slab with a face at the other end.",
+  "orbit": "Rows of white steam dots on wet green, ruled as if with a comb, twelve metres between dots. The largest field is six kilometres long. Nothing else in the country is straight.",
+  "door": "A low door, and warmth at shin height. In the middle of the room is a smooth stone hump with six pans on it. You are told to touch it for luck, and to be quick."
+ },
+ "tongue": {
+  "round": 0.8,
+  "rise": 0.65,
+  "taper": 0.4,
+  "lean": 0,
+  "closed": 0.65,
+  "heavy": 0.85,
+  "even": 0.9,
+  "beat": 9,
+  "nest": 1,
+  "rough": 0.35,
+  "accent": 0.04,
+  "colours": [
+   {"name": "dome stone", "refl": [0.42, 0.4, 0.36], "why": "pale glassy bodies from below, polished with fat"},
+   {"name": "slate", "refl": [0.1, 0.11, 0.13], "why": "roofs split from old crust"},
+   {"name": "fern", "refl": [0.06, 0.13, 0.04], "why": "grows on warm wet ground"},
+   {"name": "copper", "refl": [0.6, 0.3, 0.18], "why": "pans, scoured daily"}
+  ],
+  "lamp": {"K": 1900, "high": 1.0, "each": 20, "why": "Butter lamps on the kitchen wall; the domes are hot and give no light."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.3, "mass": 38, "door": [0.8, 1.5], "reach": 1.7, "room": 5},
+   "senses": {"sight": 0.45, "smell": 0.15, "sound": 0.15, "touch": 0.25},
+   "stands": {"T": [-6, 12], "plough": 0.08},
+   "time": {"came": -2400, "age": 25},
+   "number": {"dense": 55, "grow": 0.002, "house": 7, "town": 0.1},
+   "food": {"grain": 0.5, "paddy": 0, "herd": 0.3, "garden": 0.2, "orchard": 0, "fish": 0, "brought": 0, "land": 0.9, "water": 0.3},
+   "craft": {"wood": 0.1, "stone": 0.6, "brick": 0.1, "iron": 0.15},
+   "carry": ["foot", "pack"],
+   "piece": 0.3,
+   "power": 1500,
+   "share": {"enclosed": 0.7, "split": 0.4, "order": 0.3, "rich": 0.2, "war": 0.02},
+   "sacred": {"much": 0.04, "high": 0, "water": 0, "dead": "beside"},
+   "habits": {"green": 0.1, "closed": 0.2, "yard": 0.3, "straight": 1, "hedge": 0.3, "curl": 0, "avenue": 0, "open": 0.4}
+  }
+ },
+ "round": 1
+}

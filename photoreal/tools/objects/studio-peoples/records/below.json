@@ -1,0 +1,219 @@
+{
+ "v": 1,
+ "id": "below",
+ "name": "Below",
+ "base": "upside-down houses hung on poles over still water, a city made to be seen in reflection",
+ "seed": 11,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Stillwater",
+  "from": "studio",
+  "g": 0.95,
+  "T": 17,
+  "air": "1 bar, nitrogen and oxygen, windless in the pool",
+  "light": "yellow dwarf, 5400 K, low and gold at the rim",
+  "needs": "A sunk round basin two kilometres wide with sheer walls three hundred metres high, no wind, a flat dark lake over most of the floor, ferny green banks, drowned tree poles and slow fish that seldom rise."
+ },
+ "tale": {
+  "idea": "They hold that reflections are the dead, living on under a sea without wind. So the dead may have an upright city, the living build theirs upside down, hung from poles with roof ridges just over the water.",
+  "body": "A metre sixty-five, light, long armed, with broad gripping feet. Soft footed at all times. They sit with their legs over an edge and lean forward, and have a strong neck from looking down.",
+  "senses": "Sight before all else, best in dim light. They read a face as easily upside down as upright. They hear a drop fall across a square, and somebody will get up to see where the ring went.",
+  "needs": "Fish, water chestnuts, fern flour, goat cheese from the rim, and poles. Every house takes nine tree trunks fourteen metres long. Wood comes down the cliff on ropes, and there is never quite enough.",
+  "fears": "Ripples. A dropped bucket breaks a whole street of the dead. Rain is worse: for as long as it lasts they stay in with the shutters closed and are quiet, as one is outside a sickroom.",
+  "beauty": "A lit window that meets its own light exactly in the water. Builders work for that one line, where the ridge and its twin lie a hand apart, with a strip of black between them.",
+  "together": "A house holds two or three sisters with their families. The platform above it, where they walk, cook and dry fish, belongs to everyone on that row. A row's oldest boatwoman has the last word on new poles.",
+  "quarrel": "Both parties row out before dawn and look at their reflections side by side until the sun reaches the water. Each then says what the other one's reflection seemed to want. It is written down as a contract.",
+  "memory": "Under each floor hangs a lead plate with names cut backwards, so that they read properly in the lake. The oldest legible one goes back eleven hundred years, and is polished from a boat at midsummer.",
+  "dead": "Rowed out at night and let down on a cord without a splash, feet first, wearing good shoes. The family then moves a lamp to a different window, so the new arrival can find which house is theirs.",
+  "streets": "Pale plaster houses with dark green tile hang head down from timber frames twelve to twenty metres up. Doors are by the floor, which is at the top. Plank bridges join the platforms, and towers point at the lake.",
+  "fields": "Water chestnuts and floating fern in rush frames along the north bank, where no house is mirrored. Goats and barley are kept up on the rim by cousins, who are thought a bit loud.",
+  "boats": "Narrow black boats with a lantern on a pole at the bow. The oar is wrapped in moss and never leaves the water. Going fast is a crime, and a wake has to be apologised for.",
+  "sky": "There are two, and the lower is the better one. It is nearer, it has the family in it, and stars there can be touched, though that is the sort of thing only a child would do.",
+  "leaves": "Poles rot in eighty years, and then the houses go in, roof first, and stand on the lake bed the right way up. There are already some hundreds down there from earlier centuries, quite well preserved.",
+  "orbit": "A round black mirror two kilometres across in green country, grained along one side by thousands of tiny frames. At dusk it has twice as many lamps in it as anyone hung.",
+  "door": "A hatch in a plank floor, with a rope rail and stairs going down into the upper storey, that is, the ground floor. Knock with the palm. One comes in feet first and hangs up one's coat from below."
+ },
+ "tongue": {
+  "round": 0.12,
+  "rise": 1.15,
+  "taper": -0.25,
+  "lean": 1,
+  "closed": 0.55,
+  "heavy": 0.4,
+  "even": 0.5,
+  "beat": 4,
+  "nest": 1,
+  "rough": 0.45,
+  "accent": 0.1,
+  "colours": [
+   {"name": "plaster", "refl": [0.62, 0.56, 0.45], "why": "lime and pale lake sand"},
+   {"name": "red plaster", "refl": [0.5, 0.3, 0.2], "why": "the same with burnt cliff clay, for the younger sister's house"},
+   {"name": "tile", "refl": [0.1, 0.17, 0.17], "why": "copper-green glaze, so roofs show against sky in the water"},
+   {"name": "grey pole", "refl": [0.24, 0.22, 0.19], "why": "tree trunks weathered without paint"}
+  ],
+  "lamp": {"K": 1900, "high": 2.5, "each": 45, "why": "fish oil in every window, for the dead to see by"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.65, "mass": 54, "door": [0.8, 1.9]},
+   "senses": {"sight": 0.8, "smell": 0.03, "sound": 0.12, "touch": 0.05},
+   "stands": {"T": [6, 26]},
+   "time": {"now": 1450, "came": 300, "age": 27},
+   "number": {"dense": 80, "house": 9, "town": 0.4},
+   "food": {"grain": 0.25, "paddy": 0.1, "herd": 0.15, "garden": 0.15, "orchard": 0, "fish": 0.35, "brought": 0, "land": 0.8, "water": 0.3},
+   "craft": {"earth": 0.2, "wood": 0.95, "stone": 0.3, "brick": 0.3, "lime": 0.6, "glass": 0.4, "iron": 0.15, "steel": 0.02},
+   "carry": ["foot", "boat"],
+   "piece": 2,
+   "share": {"enclosed": 0.3, "split": 0.4, "order": 0.5, "rich": 0.3, "war": 0.01},
+   "sacred": {"much": 0.3, "high": 0, "water": 1, "dead": "beside"},
+   "habits": {"green": 0.1, "closed": 0.1, "yard": 0, "straight": 0.3, "hedge": 0.5, "curl": 0, "avenue": 0, "open": 0.55}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "wall": {"kind": 2, "refl": [0.62, 0.56, 0.45], "bump": 0.004},
+   "wall2": {"kind": 2, "refl": [0.5, 0.3, 0.2], "bump": 0.004},
+   "roofs": {"kind": 4, "refl": [0.16, 0.26, 0.25], "rough": 0.6, "spot": 0.4}
+  },
+  "place": {
+   "land": [{"op": "floor", "h": -4, "r": 2000, "flat": 0.9}, {"op": "noise", "h": 150, "r": 420}, {"op": "floor", "h": -4, "r": 520, "flat": 0.7}],
+   "soil": {"col": [0.16, 0.17, 0.1], "col2": [0.1, 0.12, 0.07], "steep": [0.2, 0.19, 0.17], "shore": [0.22, 0.2, 0.16], "patch": 30},
+   "water": {"z": 0, "loss": [1.2, 0.9, 0.8], "rip": 0.003},
+   "things": {
+    "uphouse": {
+     "vars": {"l": [4.5, 7], "w": [3.6, 4.6], "h": [2.8, 5.6], "rh": [2.2, 4.2], "c": [0, 2]},
+     "parts": [
+      {"p": "box", "mat": "wall", "size": ["l", "w", "h"], "when": "c-0.7", "off": 0.004, "cut": 0.01},
+      {"p": "box", "mat": "wall2", "size": ["l", "w", "h"], "when": "0.7-c", "off": 0.004, "cut": 0.01},
+      {"p": "roof", "mat": "roofs", "at": [0, 0, "h"], "l": "l", "w": "w", "h": "rh", "eave": 0.45, "gable": "wall", "bow": 0.12},
+      {"p": "box", "mat": "brick", "at": ["l*0.28", "w*0.18", "h+rh*0.5"], "size": [0.6, 0.6, "rh*0.75"]},
+      {
+       "p": "box",
+       "mat": "lit",
+       "rep": "floor(l/1.6)*2",
+       "at": ["(mod(i,floor(l/1.6))+0.5)*l/floor(l/1.6)-l/2", "if(i-floor(l/1.6)+0.5,1,-1)*w/2", "h*0.45"],
+       "size": [0.62, 0.07, 0.95],
+       "cut": 0,
+       "off": 0
+      },
+      {"p": "box", "mat": "lit", "rep": "if(h-4.2,4,0)", "at": ["(mod(i,2)-0.5)*l*0.5", "if(i-1.5,1,-1)*w/2", "h*0.78"], "size": [0.6, 0.07, 0.8], "cut": 0, "off": 0},
+      {"p": "box", "mat": "lit", "rep": 2, "at": ["if(i,1,-1)*l/2", 0, "h*0.5"], "size": [0.07, 0.6, 0.95], "cut": 0, "off": 0},
+      {
+       "p": "box",
+       "mat": "palewood",
+       "rep": "floor(l/1.6)*2",
+       "at": ["(mod(i,floor(l/1.6))+0.5)*l/floor(l/1.6)-l/2", "if(i-floor(l/1.6)+0.5,1,-1)*(w/2+0.02)", "h*0.45-0.12"],
+       "size": [0.85, 0.1, 0.1]
+      }
+     ]
+    },
+    "uptower": {
+     "vars": {"h": [7, 9.5], "w": [2.8, 3.4]},
+     "parts": [
+      {"p": "box", "mat": "wall", "size": ["w", "w", "h*0.72"], "off": 0.002, "cut": 0.01},
+      {"p": "box", "mat": "palewood", "at": [0, 0, "h*0.72"], "size": ["w+0.5", "w+0.5", 0.25]},
+      {
+       "p": "tube",
+       "mat": "palewood",
+       "rep": 8,
+       "at": ["w*0.42*if(mod(i,2)-0.5,1,-1)*if(i-3.5,1,0.33)", "w*0.42*if(mod(floor(i/2),2)-0.5,1,-1)*if(i-3.5,0.33,1)", "h*0.72"],
+       "pts": [[0, 0, 0], [0, 0, "h*0.17"]],
+       "r": [0.1],
+       "soft": 1
+      },
+      {"p": "light", "mat": "flame", "at": [0, 0, "h*0.8"], "r": 0.28, "power": 14},
+      {"p": "roof", "mat": "roofs", "at": [0, 0, "h*0.89"], "l": "w", "w": "w", "h": "w*1.7", "eave": 0.35, "hip": 1},
+      {"p": "box", "mat": "lit", "rep": 6, "at": ["w/2*if(mod(i,2)-0.5,1,-1)", 0, "h*(0.12+0.2*floor(i/2))"], "size": [0.07, 0.55, 0.95], "cut": 0, "off": 0},
+      {"p": "box", "mat": "lit", "rep": 6, "at": [0, "w/2*if(mod(i,2)-0.5,1,-1)", "h*(0.12+0.2*floor(i/2))"], "size": [0.55, 0.07, 0.95], "cut": 0, "off": 0}
+     ]
+    },
+    "frame": {
+     "vars": {"z": 14, "l": 7, "w": 5},
+     "parts": [
+      {
+       "p": "tube",
+       "mat": "greywood",
+       "rep": 4,
+       "pts": [["(l/2+0.6)*if(mod(i,2)-0.5,1,-1)*1.12", "(w/2+0.5)*if(i-1.5,1,-1)*1.12", -5], ["(l/2+0.6)*if(mod(i,2)-0.5,1,-1)", "(w/2+0.5)*if(i-1.5,1,-1)", "z+1.1"]],
+       "r": [0.17, 0.13],
+       "soft": 1
+      },
+      {"p": "box", "mat": "greywood", "rep": 2, "at": [0, "(w/2+0.5)*if(i,1,-1)", "z"], "size": ["l+2.2", 0.22, 0.3]},
+      {"p": "box", "mat": "greywood", "rep": 6, "at": ["(i/5-0.5)*(l+1.2)", 0, "z+0.26"], "size": [0.2, "w+1.8", 0.2]},
+      {"p": "box", "mat": "palewood", "at": [0, 0, "z+0.46"], "size": ["l+1.4", "w+1.4", 0.08], "vary": 0.2},
+      {
+       "p": "tube",
+       "mat": "greywood",
+       "rep": 4,
+       "pts": [["(l/2+0.6)*if(mod(i,2)-0.5,1,-1)*1.05", "(w/2+0.5)*if(i-1.5,1,-1)*1.05", "z-3.2"], ["(l/2-0.9)*if(mod(i,2)-0.5,1,-1)", "(w/2+0.5)*if(i-1.5,1,-1)", "z"]],
+       "r": [0.09],
+       "soft": 1
+      },
+      {
+       "p": "cord",
+       "mat": "rope",
+       "rep": 2,
+       "a": ["0-l/2-0.6", "(w/2+0.5)*if(i,1,-1)", "z+1.05"],
+       "b": ["l/2+0.6", "(w/2+0.5)*if(i,1,-1)", "z+1.05"],
+       "sag": 0.15,
+       "r": 0.025
+      }
+     ]
+    },
+    "hung": {
+     "vars": {"z": [12, 17]},
+     "parts": [
+      {"p": "thing", "of": "frame", "vars": {"z": "z", "l": 7, "w": 5}},
+      {"p": "thing", "of": "uphouse", "at": [0, 0, "z"], "roll": 180},
+      {"p": "thing", "of": "person", "rep": 2, "at": ["r(i)*5-2.5", "r(i+5)*3-1.5", "z+0.54"], "turn": "r(i+9)*360"}
+     ]
+    },
+    "hungtower": {
+     "vars": {"z": [17, 21]},
+     "parts": [{"p": "thing", "of": "frame", "vars": {"z": "z", "l": 4, "w": 4}}, {"p": "thing", "of": "uptower", "at": [0, 0, "z"], "roll": 180}]
+    },
+    "bridge": {
+     "vars": {"z": 14.4, "l": 9},
+     "parts": [{"p": "box", "mat": "palewood", "rep": "floor(l/0.5)", "at": ["(i+0.5)*0.5-l/2", 0, "z-0.9*(1-pow4(i/n*2-1))"], "size": [0.42, 1.1, 0.06], "vary": 0.3}]
+    },
+    "boat": {
+     "vars": {"l": [4.5, 6]},
+     "parts": [
+      {
+       "p": "loft",
+       "mat": "wood",
+       "pts": [["0-l/2", 0, 0.45], ["0-l/4", 0, 0.18], [0, 0, 0.12], ["l/4", 0, 0.18], ["l/2", 0, 0.45]],
+       "w": [0.05, 0.5, 0.68, 0.5, 0.05],
+       "h": [0.1, 0.34, 0.42, 0.34, 0.1],
+       "arc": [180, 360],
+       "th": 0.04,
+       "n": 14
+      },
+      {"p": "thing", "of": "sitter", "at": [-0.6, 0, 0.12], "s": 0.95},
+      {"p": "tube", "mat": "greywood", "pts": [["l/2-0.2", 0, 0.4], ["l/2+0.3", 0, 1.5]], "r": [0.03], "soft": 1},
+      {"p": "light", "mat": "flame", "at": ["l/2+0.3", 0, 1.4], "r": 0.08, "power": 1.6}
+     ]
+    }
+   },
+   "layers": [
+    {"how": "one", "thing": "hungtower", "at": [6, 52]},
+    {"how": "one", "thing": "hung", "at": [-7, 34], "yaw": 8, "kinds": 1},
+    {"how": "one", "thing": "hung", "at": [10, 37], "yaw": -12, "kinds": 1, "seed": 77},
+    {"how": "one", "thing": "hung", "at": [-20, 46], "yaw": 20, "seed": 78},
+    {"how": "one", "thing": "hung", "at": [-6, 55], "yaw": 70, "seed": 79},
+    {"how": "one", "thing": "hung", "at": [24, 50], "yaw": -30, "seed": 81},
+    {"how": "field", "mix": [["hung", 6], ["hungtower", 1]], "box": [-95, 64, 95, 190], "step": 13, "jit": 0.22, "keep": 0.75, "yaw": "any", "kinds": 7},
+    {"how": "one", "thing": "boat", "at": [-5, 15], "yaw": 62},
+    {"how": "one", "thing": "boat", "at": [7, 25], "yaw": 160, "seed": 70},
+    {"how": "one", "thing": "boat", "at": [-16, 28], "yaw": 100, "seed": 71}
+   ],
+   "light": {"sun": [-128, 9], "K": 5400, "haze": 0.3, "cloud": 0.3},
+   "views": {"far": {"eye": [0, 0, 2.3], "look": [1, 40, 5.2], "fov": 56, "above": false, "reach": 1600, "develop": {"zone": 0}}}
+  }
+ }
+}

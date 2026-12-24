@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "howdo",
+ "name": "Howdo",
+ "base": "a town under a vast slow arm, hosts who wait, scaffolds and plumb lines",
+ "seed": 3000,
+ "scale": "towns",
+ "state": "guests",
+ "human": false,
+ "honesty": "invented",
+ "broken": "A body a hundred and sixty metres tall that lives ten thousand times slower than its hosts is assumed. It is said to feed on sun and rain through the skin, which would hardly keep it warm.",
+ "world": {
+  "name": "Raised Hand",
+  "from": "studio",
+  "g": 0.8,
+  "T": 15,
+  "air": "1 bar, nitrogen and oxygen",
+  "light": "yellow dwarf, 5500 K, clear afternoons",
+  "needs": "A shallow green valley with vineyards and dry stone, a small river, one enormous kneeling grey figure at its head with lichen and thorn trees on the shoulders, swifts, goats and mild winters."
+ },
+ "tale": {
+  "idea": "A visitor landed three thousand years ago and is still raising an arm. It has moved thirty metres. The hosts, unsure if this is a greeting or a blow, have built a town underneath and are waiting to see.",
+  "body": "The guest kneels, a hundred and sixty metres to the crown, grey and grooved like bark, with three thick fingers. The hosts are a metre sixty, short necked, with freckled bald heads that burn easily outside the shade.",
+  "senses": "The guest blinks once in forty years, and has been seen to do it. Whether it hears is disputed. The hosts are good at judging tiny movements, and none of them can sit near a clock.",
+  "needs": "Shade, mainly. The arm keeps four hundred metres of street cool in summer, and cellars under it make good cheese. The guest seems to live on sun and rain. Offerings of soup have been tried since the first week.",
+  "fears": "The down stroke. By law every house has a stone cellar, and there is a drill in spring. An older fear, spoken of less, is that the arm stops, and that it was only ever going to scratch.",
+  "beauty": "The underside of the wrist at sunset, when it goes the colour of apricots and every fold shows. Couples book the third-storey terrace for it. The shadow of the little finger on the town hall is also admired.",
+  "together": "Two parties run the town by turns, Greeters and Flinchers, a year each. Greeters keep the bunting ready, Flinchers the cellars. Families are nearly always mixed. Most people under thirty say they do not mind which.",
+  "quarrel": "It is put before the guest. Both state their case aloud at the great toe, slowly, and agree to abide by any sign within a year. None has come, and by then the matter has generally gone off.",
+  "memory": "Bronze pegs in a stone mast beside the hand, one for every year, a centimetre apart. Children are measured against the pegs too. Peg nought is under the paving now, beneath a glass plate.",
+  "dead": "Buried uphill behind the visitor's back, where they cannot be thought rude. Each stone has one of two marks, an open palm or a closed one, for how the person thought it would turn out.",
+  "streets": "Narrow white streets follow the shadow, and bend at the elbow. Terraces and upper windows face the hand. At the fingertip stands a timber scaffold, thirty-four metres high, rebuilt a storey taller about every three hundred years.",
+  "fields": "Vines and olives outside the shadow, lettuce and mushrooms within it. The boundary moves a hand's breadth in a lifetime. There are lawsuits about it, and one farm whose name means Formerly Sunny.",
+  "boats": "Donkeys and a small river boat. The guest came in something that lies on the hill behind, a smooth grey bean two hundred metres long with its hatch still swinging shut.",
+  "sky": "People look at the part of the sky where the guest came from and wonder if there are more, and whether they have set off. One star there is called Late. It is a joke and also a feast day.",
+  "leaves": "Should the hosts go first, the arm will continue. A scaffold falls in sixty years and white walls in five hundred, so the wave will probably be finished, if it is one, over a field of nettles.",
+  "orbit": "One grey kneeling figure casting a shadow half a kilometre long, and in that shadow a white town cut to its shape. In the evening the lamps come on along an arm and three fingers.",
+  "door": "A blue door with two knockers, one shaped as an open hand and one as a fist. The visitor's choice is noted. Whoever opens looks past them, up, for a moment, and then says come in."
+ },
+ "tongue": {
+  "round": 0.2,
+  "rise": 1.1,
+  "taper": 0.05,
+  "lean": 0,
+  "closed": 0.65,
+  "heavy": 0.7,
+  "even": 0.45,
+  "beat": 1.2,
+  "nest": 1,
+  "rough": 0.35,
+  "accent": 0.08,
+  "colours": [
+   {"name": "limewash", "refl": [0.76, 0.74, 0.69], "why": "lime from the valley, brushed on each spring"},
+   {"name": "guest skin", "refl": [0.27, 0.26, 0.23], "why": "grey hide with lichen in the grooves"},
+   {"name": "scaffold pine", "refl": [0.36, 0.25, 0.13], "why": "new poles, replaced one by one"},
+   {"name": "door blue", "refl": [0.08, 0.17, 0.34], "why": "copper paint, left over from bunting day"}
+  ],
+  "lamp": {"K": 2000, "high": 1.8, "each": 30, "why": "olive oil lamps, hooded above so as not to startle the guest"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.6, "mass": 60, "door": [0.8, 1.9]},
+   "senses": {"sight": 0.82, "smell": 0.03, "sound": 0.1, "touch": 0.05},
+   "stands": {"T": [4, 28]},
+   "time": {"now": 3000, "came": -400, "age": 27},
+   "number": {"dense": 70, "house": 4.5, "town": 0.5},
+   "food": {"grain": 0.45, "paddy": 0, "herd": 0.15, "garden": 0.12, "orchard": 0.23, "fish": 0.05, "brought": 0, "land": 1, "water": 0.2},
+   "craft": {"earth": 0.4, "wood": 0.75, "stone": 0.8, "brick": 0.1, "lime": 0.8, "glass": 0.3, "iron": 0.2, "steel": 0.02},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 3,
+   "share": {"enclosed": 0.7, "split": 0.6, "order": 0.55, "rich": 0.35, "war": 0.05},
+   "sacred": {"much": 0.12, "high": 0.6, "water": 0, "dead": "apart"},
+   "habits": {"green": 0, "closed": 0.85, "yard": 0.2, "straight": 0.15, "hedge": 0.1, "curl": 0.5, "avenue": 0.05, "open": 0.12}
+  }
+ },
+ "round": 1
+}

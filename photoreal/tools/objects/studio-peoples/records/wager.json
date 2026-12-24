@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "wager",
+ "name": "Wager",
+ "base": "sleepers in a grandstand waiting for a slow result",
+ "seed": 118,
+ "scale": "families",
+ "state": "asleep",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Bodies of this size that can sleep for decades on stored fat, with a heart at two beats a minute. All children are born in the waking year between races.",
+ "world": {
+  "name": "Finish",
+  "from": "studio",
+  "g": 0.85,
+  "T": -6,
+  "air": "0.9 bar, nitrogen and oxygen",
+  "light": "yellow-white star, 6200 K, brilliant on ice",
+  "needs": "A cold fjord with two glaciers coming down side by side to a grey sea, a dark rock spur between them, moraine, skuas, drifting ice, a steep slope opposite."
+ },
+ "tale": {
+  "idea": "They live to bet on slow things, and sleep between results. Now it is two glaciers, first to the sea. The stand is full till the finish, about seventy years away, and nearly everyone in it is asleep.",
+  "body": "Round, heavy and grey, a metre and twenty sitting, with a thick coat and folded eyelids. In sleep the heart beats twice a minute. Awake they are quick, talkative, and all elbows.",
+  "senses": "They sleep with one ear up. They sleep through a calving glacier and wake at the small brass bell. When awake they have excellent eyes, and can see a flag move at seven kilometres.",
+  "needs": "Fat. Each puts on forty kilos of seal and butter before a race and lives on it slowly for years. A felt cushion is needed too, and a clear view between the two in front.",
+  "fears": "A dead heat. It happened with two stalactites, and the rematch took the whole of a grandfather's life. They also fear warm summers, in which both runners go backward and the bell must be explained.",
+  "beauty": "Closeness. Two things almost level, for a very long time. The left glacier is now eleven metres ahead, and those who woke for the last count agreed that it was the loveliest they had seen.",
+  "together": "Sixty in all, seated by family, the smallest at the front. One stays awake for a year, by turns, and has the bell, the flag and the broom. That one's word on the distance is final.",
+  "quarrel": "By a small bet, on snails or on drying paint, with the whole stand awake to watch. The loser is obliged to be pleased. Real anger is rare, as people sleep on it for nine years.",
+  "memory": "Chalk on a long black slate at the foot of the stand: date, left, right, the gap. Under the ice cap of an older valley there is another slate, and another stand behind it.",
+  "dead": "Someone who dies asleep keeps the seat till the finish, and the bet stands. If it wins, the winnings go to the neighbour on the left. There are three such now, with fresh snow brushed off weekly.",
+  "streets": "A single building: twelve steep steps of dressed stone, five seats to a step, with a slate roof on iron posts against the snow. It faces the glaciers. Behind it are one hut and one stove.",
+  "fields": "None here. In the busy year between two races they fish, hunt, feast, marry and have all their children, because there is no other time. The cellar holds two hundred barrels.",
+  "boats": "One broad rowing boat, upside down by the hut, for when the race is over. They crossed three seas in it to find runners so well matched, with the cushions in the bow.",
+  "sky": "Some of them have money on which of two stars goes out first. The slip is kept in a tin box under the stand. Those concerned are thought a little reckless.",
+  "leaves": "A stair of stone facing nothing in particular, once the ice has gone. Sixty hollows are worn in it, each with its owner's shape, and in front there is a slate with two columns of figures.",
+  "orbit": "Two white tongues, each a kilometre wide, coming down to a grey fjord with a dark rib between. Across from them is a small striped block, twenty metres wide, in rows, with snow on its roof.",
+  "door": "A low gate with a slot for bets and a notice asking for quiet. The one with the broom comes down, finger to lips, and points at the left glacier, then at the right, and waits for you to choose."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 0.7,
+  "taper": 0.2,
+  "lean": 0,
+  "closed": 0.15,
+  "heavy": 0.85,
+  "even": 0.95,
+  "beat": 0.6,
+  "nest": 1,
+  "rough": 0.3,
+  "accent": 0.06,
+  "colours": [
+   {"name": "dressed stone", "refl": [0.3, 0.3, 0.29], "why": "steps cut from the spur between the glaciers"},
+   {"name": "ice", "refl": [0.62, 0.74, 0.8], "why": "old blue ice in both tongues"},
+   {"name": "cushion red", "refl": [0.44, 0.07, 0.05], "why": "felt, one to each sleeper"},
+   {"name": "slate", "refl": [0.09, 0.1, 0.12], "why": "roof and score board"}
+  ],
+  "lamp": {"K": 2000, "high": 1.6, "each": 2, "why": "One lantern, for the one who is awake."}
+ },
+ "numbers": {
+  "like": "wet-green-1900",
+  "set": {
+   "body": {"height": 1.4, "mass": 95, "door": [1.0, 1.7], "reach": 1.6, "step": 0.2, "room": 1.5},
+   "senses": {"sight": 0.6, "smell": 0.05, "sound": 0.3, "touch": 0.05},
+   "stands": {"T": [-22, 8], "plough": 0},
+   "time": {"now": 1900, "came": 1868, "age": 80},
+   "number": {"dense": 0.02, "grow": 0, "house": 60, "town": 0},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 0.05, "orchard": 0, "fish": 0.95, "brought": 0, "land": 0.1, "water": 0},
+   "craft": {"iron": 0.3, "steel": 0.1, "concrete": 0, "brick": 0, "glass": 0.1},
+   "carry": ["foot", "boat"],
+   "piece": 1,
+   "power": 40,
+   "lift": false,
+   "share": {"enclosed": 0, "split": 0.5, "order": 0.5, "rich": 0.3, "war": 0},
+   "sacred": {"much": 0.02, "high": 0.4, "water": 0.3, "dead": "beside"},
+   "habits": {"green": 0.5, "closed": 1, "yard": 0, "straight": 1, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.7}
+  }
+ },
+ "round": 1
+}

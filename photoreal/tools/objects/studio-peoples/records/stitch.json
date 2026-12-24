@@ -1,0 +1,137 @@
+{
+ "v": 1,
+ "id": "stitch",
+ "name": "Stitch",
+ "base": "two banks of a splitting land laced with cable",
+ "seed": 6,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Seam",
+  "from": "studio",
+  "g": 0.9,
+  "T": 16,
+  "air": "1 bar, nitrogen and oxygen, faint sulphur",
+  "light": "yellow dwarf, 5500 K",
+  "needs": "A straight dark rift 180 metres wide, 400 deep and 100 kilometres long through brown upland, hot springs and red rock below, rich fields to the east, thin turf and graves to the west."
+ },
+ "tale": {
+  "idea": "Their land is splitting by a thumb's width a year. The fields are on one half and the grandmothers on the other. Every year they haul one more cable tight across the gap.",
+  "body": "Heavy, 1.6 metres, 85 kilos, with four arms: an upper pair for tools and a thick lower pair for pulling. They stand with feet well apart even indoors.",
+  "senses": "Through the feet they feel tremors too small to rattle a cup. They also know the pitch of each cable in the wind, and hear a slack one from bed.",
+  "needs": "Barley, blood pudding, iron and grease. A cable takes 70 tonnes of iron, a year's smelting, and all the grease goes on in one wet week in spring.",
+  "fears": "The sound, which is a crack and then a long hiss. A parted cable whips back eighty metres. Children play on the west side of the walls only, and are counted afterwards.",
+  "beauty": "A straight line under load. They find slack cloth, loose hair and hammocks hard to look at. Belts are the one thing on which they spend money.",
+  "together": "Seven to a house, forty houses to a cable. Each village has its own cables to grease and one captain, picked for having a voice that carries 180 metres.",
+  "quarrel": "They pull. One stands on each bank with a rope between, and neither can win at that distance, so after an hour somebody on the bridge is asked to say what it was about.",
+  "memory": "Each cable is named for the year it went across. Snapped ones are left to hang and never cleared, so the rift is the record: 2,000 names, forty of them still tight.",
+  "dead": "Carried over to the west bank, to lie with the grandmothers, feet to the edge, as if bracing. The road back is walked backwards, paying out a thread that is cut at home.",
+  "streets": "Thick stone houses in two lines along both lips, bolted to the ground with iron pins. Every house has a pin worn bright at the front, where people lean and pull before breakfast.",
+  "fields": "Barley and beet in long strips on the east side, running straight at the edge. Each generation the surveyors move the end posts, and complain about the same thumb.",
+  "boats": "Hanging baskets on the tight cables, hauled by hand, eight people in each. Heavy goods go by one chain bridge that has a sliding end, and they are ashamed of the sliding end.",
+  "sky": "Rarely mentioned. They did notice the moon has a crack in it, and have offered, in a formal letter read aloud on a hilltop, to advise.",
+  "leaves": "A rift with 2,000 iron stubs down each side like the eyelets of a boot, all rusted red, and no lace. By then the gap is wide enough for a lake.",
+  "orbit": "A black cut 100 kilometres long, crossed near one end by forty fine lines, exactly parallel. Around them hang the broken ones, thick as eyelashes.",
+  "door": "Oak, on the side away from the rift, with a rope for a handle. Pull hard. A guest who pulls feebly is given the good chair and soup."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 0.6,
+  "taper": 0.25,
+  "lean": 3,
+  "closed": 0.8,
+  "heavy": 0.95,
+  "even": 0.75,
+  "beat": 0.6,
+  "nest": 1,
+  "rough": 0.7,
+  "accent": 0.1,
+  "colours": [
+   {"name": "rust", "refl": [0.28, 0.1, 0.04], "why": "dead cables and pins"},
+   {"name": "greased iron", "refl": [0.07, 0.07, 0.075], "why": "cables still working"},
+   {"name": "rift stone", "refl": [0.17, 0.13, 0.11], "why": "brown lava they build in"},
+   {"name": "barley", "refl": [0.36, 0.28, 0.14], "why": "east bank in autumn"}
+  ],
+  "lamp": {"K": 1900, "high": 1.5, "each": 14, "why": "Tallow lamps along both lips, so each side can see the other"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.6, "mass": 85, "door": [1, 1.9], "reach": 2, "step": 0.18, "limbs": 6, "room": 6},
+   "senses": {"sight": 0.6, "smell": 0.02, "sound": 0.18, "touch": 0.2},
+   "stands": {"T": [3, 27]},
+   "number": {"house": 7, "dense": 50, "town": 0.06},
+   "food": {"grain": 0.55, "paddy": 0, "herd": 0.2, "garden": 0.22, "orchard": 0.03, "fish": 0, "brought": 0},
+   "craft": {"iron": 0.6, "steel": 0.25, "stone": 0.7, "brick": 0.05},
+   "carry": ["foot", "pack", "cart"],
+   "piece": 70,
+   "power": 700,
+   "share": {"order": 0.75, "rich": 0.25, "war": 0.02},
+   "sacred": {"much": 0.25, "high": 0.2, "water": 0, "face": 180, "dead": "apart"},
+   "habits": {"straight": 0.9, "closed": 0.5, "hedge": 0, "curl": 0, "green": 0}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "cable": {"refl": [0.2, 0.13, 0.07], "rough": 0.9, "spot": 0.5},
+   "post": {"kind": 2, "refl": [0.42, 0.38, 0.33], "bump": 0.02},
+   "old": {"refl": [0.3, 0.28, 0.25], "rough": 0.9, "spot": 0.4}
+  },
+  "place": {
+   "land": [
+    {"op": "noise", "h": 5, "r": 170},
+    {"op": "valley", "az": 90, "at": [0, 0], "wide": 86, "flat": 0.72, "h": 90, "bend": 0},
+    {"op": "noise", "h": 2, "r": 18},
+    {"op": "ridge", "h": 0, "r": 600}
+   ],
+   "soil": {"col": [0.22, 0.24, 0.1], "col2": [0.34, 0.29, 0.15], "steep": [0.34, 0.21, 0.13], "patch": 60, "bands": 5},
+   "water": {"z": -86},
+   "things": {
+    "lace": {"vars": {"k": 1}, "parts": [{"p": "cord", "mat": "cable", "a": [-75, 0, 4], "b": [75, "k*46", 4], "sag": [5, 9], "r": 1.15, "n": 26, "sides": 10}]},
+    "peg": {
+     "parts": [
+      {"p": "turned", "mat": "post", "prof": [[4.6, -6], [4.2, 0], [3.2, 3], [3.4, 7.4], [4.4, 8.2], [4.2, 9.4], [0.1, 9.8]], "n": 22, "rough": 0.05},
+      {"p": "turned", "mat": "cable", "at": [0, 0, 2.6], "prof": [[3.4, 0], [4.7, 0.7], [4.7, 1.7], [3.4, 2.4]], "n": 20}
+     ]
+    },
+    "snapped": {"parts": [{"p": "tube", "mat": "old", "pts": [[-74, 0, 3], [-68, 2, 1.5], [-63, 3, -14], [-61, 3, -40], [-62, 4, -62]], "r": [1.1, 1.1, 1, 0.6], "n": 8}]},
+    "hut": {
+     "vars": {"l": [7, 12], "w": [5, 7], "h": [3, 5]},
+     "parts": [
+      {"p": "box", "mat": "lime", "size": ["l", "w", "h"]},
+      {"p": "roof", "mat": "tile", "at": [0, 0, "h"], "l": "l", "w": "w", "h": [2.4, 3.6], "gable": "lime"},
+      {"p": "box", "mat": "lit", "rep": 3, "at": ["(i-1)*l*0.3", "w/2", "h*0.4"], "size": [1, 0.12, 1.3]}
+     ]
+    }
+   },
+   "layers": [
+    {"how": "row", "thing": "lace", "at": [0, 40], "to": [0, 1000], "n": 21, "vars": {"k": 1}, "kinds": 4, "abs": true},
+    {"how": "row", "thing": "lace", "at": [0, 40], "to": [0, 1000], "n": 21, "vars": {"k": -1}, "kinds": 4, "seed": 31, "abs": true},
+    {"how": "row", "thing": "peg", "at": [-76, -8], "to": [-76, 1000], "step": 46},
+    {"how": "row", "thing": "peg", "at": [76, -8], "to": [76, 1000], "step": 46},
+    {"how": "row", "thing": "snapped", "at": [0, 110], "to": [0, 900], "n": 6, "yaw": [0, 0], "abs": true},
+    {"how": "row", "thing": "snapped", "at": [0, 180], "to": [0, 1000], "n": 5, "yaw": 180, "seed": 41, "abs": true},
+    {"how": "field", "thing": "hut", "box": [-320, 20, -86, 900], "step": 24, "jit": 0.45, "yaw": "any", "keep": 0.42, "free": 8, "clear": 7, "kinds": 9},
+    {"how": "field", "thing": "hut", "box": [86, 20, 320, 900], "step": 24, "jit": 0.45, "yaw": "any", "keep": 0.42, "free": 8, "clear": 7, "kinds": 9, "seed": 52},
+    {
+     "how": "field",
+     "thing": "broadtree",
+     "box": [-420, 20, 420, 900],
+     "step": 15,
+     "jit": 0.45,
+     "yaw": "any",
+     "keep": 0.35,
+     "free": 7,
+     "patch": [70, -0.02],
+     "slope": [0, 0.3],
+     "size": [1, 1.5]
+    }
+   ],
+   "light": {"sun": [-32, 17], "K": 5600, "haze": 0.35, "cloud": 0.25},
+   "views": {"far": {"eye": [-14, -70, 62], "look": [2, 170, -14], "fov": 52, "reach": 4000, "above": false}}
+  }
+ }
+}

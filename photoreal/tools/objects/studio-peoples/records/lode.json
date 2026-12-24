@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "lode",
+ "name": "Lode",
+ "base": "a fanned town, houses that turn on posts, streets abandoned one after another",
+ "seed": 1587,
+ "scale": "towns",
+ "state": "fading",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "A brain that sleeps only when it lies along the flat part of the magnetic field is assumed; the wandering pole is ordinary.",
+ "world": {
+  "name": "Needle",
+  "from": "studio",
+  "g": 0.9,
+  "T": 6,
+  "air": "0.9 bar, nitrogen and oxygen",
+  "light": "yellow dwarf, 5300 K, low, with green auroras most nights",
+  "needs": "A bare windy upland of short turf and dark iron-stained rock about two thousand kilometres from the magnetic pole, with peat, thin birch-like trees in the hollows, shaggy sheep-sized grazers and frequent green auroras."
+ },
+ "tale": {
+  "idea": "They can sleep only when lying along the magnetic field, and the pole has begun to wander. Every twenty years beds, houses and streets are swung five degrees after it. The town now lies open like a hand of cards.",
+  "body": "A metre seventy, long backed and narrow, with a ridge of dark iron-bearing skin from brow to tail bone. They stoop a little. Tired ones begin to turn on the spot, slowly, until they face the right way.",
+  "senses": "Sight and hearing much like ours, and a pull along the spine that says which way is bed. It is as plain to them as down. In an aurora it shivers, and nobody can thread a needle.",
+  "needs": "Mutton, barley, peat and eight hours' sleep. The last is running short. As the pole comes nearer the flat part of the field grows thin, and the old now get four hours where their grandparents had seven.",
+  "fears": "The compass. The big one in the square has a glass lid and a guard, and people cross the road to avoid seeing it. A trembling needle empties the market. Iron pots are kept out of bedrooms by law.",
+  "beauty": "A row of sleepers all lying true. Parents stand in the nursery door with a lamp and look at twelve small backs, every one parallel, down to the cat, which has the same trouble.",
+  "together": "Families sleep in one long room, side by side. Eight elected bed-wardens go round with a compass and a wedge. In a turning year they hold all power, and every other year they mostly complain about knees.",
+  "quarrel": "The two are given one narrow bed across the field, where neither can sleep, and a pot of tea. It has never taken more than two nights. The settlement is written down by the bed-warden, who has slept.",
+  "memory": "By old streets. Each is named for the year it was true, and grandparents walk the children along their own one and point out the window. Fourteen streets make two hundred and eighty years. Before that is hearsay.",
+  "dead": "Laid along the field of the day they died, so the graveyard fans as the town does. The newest graves are cut slanting as well, feet down, because the pull has begun to point into the ground.",
+  "streets": "Timber houses, one storey, long and thin, each on a stout middle post with a greased iron-free collar. Forty people with poles can swing one in an afternoon. The streets all start at one square, each five degrees from the last.",
+  "fields": "Barley in long strips that run the old way, since soil is less trouble than sleep. Grazers wander on the turf above. Peat is cut at the edge of town in trenches, and those do follow the needle, out of habit.",
+  "boats": "Two-wheeled carts and small shaggy draught beasts. No one travels far, because an inn two hundred kilometres off has its beds laid wrong for them. Sailors from here are famous, and famously bad tempered.",
+  "sky": "The green lights in the north are the pole itself walking about at night, unable to sleep. They used to pity it. Lately they shout at it from the roofs, a few of them, without much hope.",
+  "leaves": "A square with fifteen streets fanned over seventy degrees, only the last with glass in its windows. After the timber rots there will be a fan of stone post sockets, which will puzzle someone with a ruler.",
+  "orbit": "A half-open fan, seven hundred metres from hinge to edge, dark on green turf. The blades on the one side are bare and roofless, and the one at the other end smokes.",
+  "door": "A narrow door in the short end of the house, with a brass needle set in the lintel under glass. Shoes with nails stay outside. The caller is asked at once, and hopefully, how they slept."
+ },
+ "tongue": {
+  "round": 0.12,
+  "rise": 0.45,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.65,
+  "heavy": 0.45,
+  "even": 0.85,
+  "beat": 1.5,
+  "nest": 1,
+  "rough": 0.55,
+  "accent": 0.08,
+  "colours": [
+   {"name": "tarred board", "refl": [0.09, 0.07, 0.055], "why": "birch tar on thin timber against wind"},
+   {"name": "old board", "refl": [0.33, 0.31, 0.28], "why": "planks left bare by the weather in empty streets"},
+   {"name": "turf", "refl": [0.09, 0.14, 0.05], "why": "short grass on roofs and between streets"},
+   {"name": "brass", "refl": [0.5, 0.36, 0.13], "why": "compasses, collars and lintel needles"}
+  ],
+  "lamp": {"K": 1950, "high": 1.1, "each": 18, "why": "sheep-fat lamps, burning late in every window because nobody can sleep"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.7, "mass": 58},
+   "senses": {"sight": 0.6, "smell": 0.03, "sound": 0.12, "touch": 0.25},
+   "stands": {"T": [-6, 18]},
+   "time": {"now": 1640, "came": 1360, "age": 28},
+   "number": {"dense": 25, "grow": -0.006, "house": 8, "town": 0.3},
+   "food": {"grain": 0.45, "paddy": 0, "herd": 0.45, "garden": 0.07, "orchard": 0, "fish": 0.03, "brought": 0, "land": 2, "water": 0},
+   "craft": {"earth": 0.4, "wood": 0.8, "stone": 0.4, "brick": 0, "lime": 0.1, "glass": 0.3, "iron": 0.15, "steel": 0},
+   "share": {"enclosed": 0.1, "split": 0.3, "order": 0.8, "rich": 0.25, "war": 0.02},
+   "sacred": {"much": 0.05, "high": 0, "water": 0, "dead": "beside"},
+   "habits": {"green": 0.1, "closed": 0.3, "yard": 0, "straight": 1, "hedge": 0.1, "curl": 0, "avenue": 0, "open": 0.35}
+  }
+ },
+ "round": 1
+}

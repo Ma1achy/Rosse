@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "log",
+ "name": "Log",
+ "base": "villages by a small red sun, a queue of dark stars, very patient neighbours of the deep future",
+ "seed": 7001,
+ "scale": "system",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Moving a failed star with thrown comets is assumed to work over hundreds of millions of years, with one people keeping at it for all of them.",
+ "world": {
+  "name": "Hearthside",
+  "from": "studio",
+  "g": 1.1,
+  "T": 8,
+  "air": "1.3 bar, nitrogen and oxygen",
+  "light": "red dwarf, 2700 K, large, dim and close",
+  "needs": "A quiet old world with worn-down hills, wide shallow seas, near-black plants that drink red light, slow heavy grazers and long evenings, under a big dull red sun and a line of dimmer red dots."
+ },
+ "tale": {
+  "idea": "Their small sun is nearly out. They collect failed stars, too light ever to burn by themselves, and drop one in each hundred million years, like wood on a fire. Eleven are waiting in the queue.",
+  "body": "A metre thirty, broad and low, with heavy brows and dark skin that drinks warmth. They sit a good deal, always turned to the sun. Two hands with six fingers, mostly found held out, palms forward.",
+  "senses": "Eyes that see deep red and heat, and nothing at all of blue. The palms can tell a tenth of a degree. They are hard of hearing, and take their time before saying that they did not catch that.",
+  "needs": "Root crops, thick black-leaved cabbage, stock from the grazers, and one failed star of thirty big planets' weight. The last was paid for by a tax of one potato in ninety, which is still collected.",
+  "fears": "Sparks. When a log goes in, the sun flares white for two thousand years, and everyone must live in cellars. It has happened fourteen times, and the cellars are swept each autumn in case someone has miscounted.",
+  "beauty": "An even glow with no flame in it. In pots, in bread crusts, in faces. A thing is well made if it looks as if it had been warm for a long while and meant to stay so.",
+  "together": "Villages of two hundred, five to a house, with one bench outside each. The Woodkeepers, forty in number, watch the queue and send a comet past it every two years. The post goes to whoever is least excitable.",
+  "quarrel": "The two bank a stove together at dusk, with one shovel. If it is still alight at dawn they are friends. If it is out, each says it was the other's ash, and they do it again.",
+  "memory": "On one long shelf in every village, with a stone for each log. There are fourteen stones. Between two of them lies a hundred million years, and in that gap the shelf holds whatever the children have put there.",
+  "dead": "Wrapped in a brown blanket and set on the bench outside for one more day. Then burnt, and the ashes go with the next comet, so that everybody ends up in the queue, and in time in the fire.",
+  "streets": "Round-shouldered houses of dark brick curve in half rings, all facing the sun, which never moves. Behind each stands a back wall two metres thick to hold the heat, and a woodpile. The woodpile is only for show.",
+  "fields": "Cabbages and roots on low ridges, tilted to the sun like tiles, black leaves flat out. Weeds are dark too. Everyone's knees are stained, and the harvest is counted in baskets and never in days.",
+  "boats": "Ox-slow carts on land. For the logs, no ship touches them: a comet is thrown so that it swings close by and tugs a little. One log needs forty million comets, and they have not run short.",
+  "sky": "The sun is the hearth, wide as an outstretched hand. The queue stretches off from it in the evening, eleven dull dots, evenly spaced. Behind those are other people's fires, most of them out, which is thought careless.",
+  "leaves": "Fourteen changes of heavy metal in the sun's skin, eleven unburnt logs in a neat row, a swept cellar under every house. The fire would last another million million years by itself, burning low.",
+  "orbit": "From far out, a line of dull red balls, each about as wide as a giant planet and a light week from the next, leading in to a low red sun. The planet beside it shows a few brown dots.",
+  "door": "A thick door, warm to the hand, and a bench. The caller sits until asked. Inside someone moves up to make room by the stove, and says that there is no hurry, and there is none."
+ },
+ "tongue": {
+  "round": 0.55,
+  "rise": 0.55,
+  "taper": 0.2,
+  "lean": 0,
+  "closed": 0.75,
+  "heavy": 0.9,
+  "even": 0.65,
+  "beat": 1.5,
+  "nest": 1,
+  "rough": 0.45,
+  "accent": 0.1,
+  "colours": [
+   {"name": "stove brick", "refl": [0.17, 0.08, 0.05], "why": "iron clay, burnt dark"},
+   {"name": "black leaf", "refl": [0.025, 0.022, 0.02], "why": "plants that waste no red light"},
+   {"name": "blanket", "refl": [0.24, 0.15, 0.08], "why": "grazer wool, undyed"},
+   {"name": "copper", "refl": [0.52, 0.24, 0.13], "why": "pans and door plates that throw heat back"}
+  ],
+  "lamp": {"K": 1500, "high": 0.5, "each": 14, "why": "covered stoves with a slot, since any brighter light hurts them"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.3, "mass": 64, "door": [1.0, 1.5], "reach": 1.6, "step": 0.13, "room": 6},
+   "senses": {"sight": 0.5, "smell": 0.08, "sound": 0.07, "touch": 0.35, "band": [600, 1600]},
+   "stands": {"T": [0, 18]},
+   "time": {"now": 1400000000, "came": 0, "age": 40},
+   "number": {"dense": 35, "grow": 0, "house": 5, "town": 0.02},
+   "food": {"grain": 0.1, "paddy": 0, "herd": 0.2, "garden": 0.65, "orchard": 0, "fish": 0.05, "brought": 0, "land": 1.2, "water": 0.1},
+   "craft": {"earth": 0.8, "wood": 0.4, "stone": 0.5, "brick": 1, "lime": 0.5, "glass": 0.6, "iron": 0.8, "steel": 0.9, "beyond": 4},
+   "carry": ["foot", "cart", "boat"],
+   "piece": 6,
+   "power": 900,
+   "share": {"enclosed": 0.3, "split": 0.5, "order": 0.7, "rich": 0.12, "war": 0},
+   "sacred": {"much": 0.05, "high": 0.1, "water": 0, "dead": "none"},
+   "habits": {"green": 0.7, "closed": 0.4, "yard": 0, "straight": 0.1, "hedge": 0.6, "curl": 0.5, "avenue": 0, "open": 0.4}
+  }
+ },
+ "round": 1
+}

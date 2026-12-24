@@ -1,0 +1,167 @@
+{
+ "v": 1,
+ "id": "sunday",
+ "name": "Sunday",
+ "base": "towns under a red dwarf that buy one hour of daylight",
+ "seed": 7,
+ "scale": "towns",
+ "state": "living",
+ "human": true,
+ "honesty": "plausible",
+ "world": {
+  "name": "Ember",
+  "from": "studio",
+  "g": 0.95,
+  "T": 9,
+  "air": "1.2 bar, nitrogen and oxygen",
+  "light": "brown dwarf, 1900 K, wide as a hand at arm's length, dull red, never sets",
+  "needs": "A dark red plain with black-leaved crops and black woods, a slow river, low mist, thick air, the sun fixed low over one end of the land."
+ },
+ "tale": {
+  "idea": "Under an ember sun everything looks red or black. Once a week the town pools its power and lights its square white for an hour, and everyone brings something to look at. For that hour a lemon is yellow.",
+  "body": "People of the usual size, pale, with wide pupils after nine generations. They walk slowly and with one hand a little out. On the lit day they wear dark glasses for the first five minutes.",
+  "senses": "Sight is poor for six days, so they go by voice and by the feel of door frames. Each house has a carved strip at hand height. On the seventh day nobody speaks much.",
+  "needs": "Heat comes from the sun, free and steady. Light has to be made. Lighting a hundred-metre square like noon takes ten megawatts, and six thousand people save it up in tanks of hot salt all week.",
+  "fears": "A fault in the lamps on the day itself. It has happened twice in ninety years. Both times people stood in the square for the full hour with their things in their hands.",
+  "beauty": "They love green above all, because they own so little of it. A cut lime, a child's painted boat, a grandmother's eyes. People queue to look at a drawer of old buttons.",
+  "together": "Households of four share a wall and a hot-water main with the next. The lamp keeper is chosen by lot for a year and may refuse anyone extra power. The keeper stands on a box and says when.",
+  "quarrel": "Two who disagree must each bring the other something to look at, and hold it up until it has been properly seen. The rest of the queue decides what properly means, and is strict.",
+  "memory": "One card is kept for each week, painted during the hour with whatever was best that day. There are 4,680 of them in long boxes in the town hall. In red light they all look the same.",
+  "dead": "Funerals wait for the lit hour. The coffin is open and painted inside in stripes of blue and yellow. It is the last time that face is seen in colour, and the family stands nearest.",
+  "streets": "Houses are plain brick, never painted outside, because nobody could tell. Lanes are narrow and lead to the square like the ribs of a fan. Indoors, cupboards open on bright linings kept for the hour.",
+  "fields": "Crops have black leaves, which take in heat red light that green ones waste. Fields run in broad strips toward the sun, with nothing tall on the sunward side. A harvest takes three times as long as elsewhere.",
+  "boats": "Flat barges go along the river, black with one white stripe that shows red. On land there are trams with a bell for each street, since the numbers cannot be read from far.",
+  "sky": "The sun hangs in one place, a dull coal you can stare at. Behind it a few stars show at all hours. Children learn which of them is white, and are told people live beneath it.",
+  "leaves": "In a thousand years there would be fallen brick and a square of glass sand, melted smooth under the masts. In cellars nearby there would be drawers lined with paint that nobody had seen since.",
+  "orbit": "A dark red country with no lights at all worth noting. Then, for one hour in 168, a single white square a hundred metres wide, sharp at the edges, with something moving in it.",
+  "door": "A brick house, black in this light, and a brass bell worn thin. On the shelf by the door stands one object under a cloth, picked out for the next lit day. You may not lift the cloth."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 1.1,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.7,
+  "heavy": 0.7,
+  "even": 0.8,
+  "beat": 4,
+  "nest": 1,
+  "rough": 0.3,
+  "accent": 0.03,
+  "colours": [
+   {"name": "brick", "refl": [0.38, 0.18, 0.12], "why": "local clay; it looks black here"},
+   {"name": "black leaf", "refl": [0.02, 0.025, 0.02], "why": "leaves that use all the light there is"},
+   {"name": "white paving", "refl": [0.7, 0.69, 0.66], "why": "chalk slabs, so the square throws light back up at faces"},
+   {"name": "lemon", "refl": [0.72, 0.55, 0.04], "why": "brought out for the hour"}
+  ],
+  "lamp": {"K": 5600, "high": 14, "each": 1, "why": "Eighty lamps on masts round the square, true noon white, lit one hour a week; at home only the red of the sun."}
+ },
+ "numbers": {
+  "like": "harbour-city-now",
+  "set": {
+   "senses": {"sight": 0.45, "smell": 0.05, "sound": 0.3, "touch": 0.2},
+   "stands": {"T": [2, 18]},
+   "time": {"now": 2700, "came": 2430},
+   "number": {"dense": 25, "grow": 0.004, "house": 4, "town": 0.8},
+   "food": {"grain": 0.5, "paddy": 0, "herd": 0.1, "garden": 0.25, "orchard": 0.05, "fish": 0.1, "brought": 0, "land": 0.9, "water": 0.3},
+   "carry": ["foot", "tram", "barge", "boat"],
+   "piece": 60,
+   "power": 6000,
+   "lift": false,
+   "share": {"enclosed": 0.4, "order": 0.7, "rich": 0.2, "war": 0.01},
+   "sacred": {"much": 0.03, "high": 0.1, "water": 0.1, "dead": "beside"},
+   "habits": {"green": 1, "closed": 0.9, "yard": 0.1, "straight": 0.4, "hedge": 0.2, "avenue": 0.1, "open": 0.2}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "wall": {"kind": 2, "refl": [0.5, 0.46, 0.42], "bump": 0.004},
+   "wb": {"refl": [0.08, 0.2, 0.42]},
+   "wg": {"refl": [0.12, 0.34, 0.13]},
+   "wy": {"refl": [0.66, 0.46, 0.08]},
+   "wp": {"refl": [0.5, 0.12, 0.3]},
+   "bulb": {"refl": [1, 1, 1], "emit": [220, 225, 235]},
+   "pave": {"kind": 2, "refl": [0.42, 0.4, 0.37], "bump": 0.006}
+  },
+  "place": {
+   "land": [{"op": "hill", "at": [0, 60], "r": 420, "h": -14}, {"op": "noise", "h": 8, "r": 160}, {"op": "floor", "h": 0, "r": 46, "flat": 0.75, "at": [0, 60]}],
+   "soil": {"col": [0.1, 0.09, 0.08], "col2": [0.16, 0.13, 0.1], "patch": 20},
+   "things": {
+    "town": {
+     "vars": {"l": [6, 9], "w": [5.5, 7], "h": [5, 8.5], "c": [0, 5]},
+     "parts": [
+      {"p": "box", "mat": "wall", "size": ["l", "w", "h"], "when": "1-c", "off": 0.003, "cut": 0.01},
+      {"p": "box", "mat": "wb", "size": ["l", "w", "h"], "when": "if(c-1,2-c,0)", "off": 0.003, "cut": 0.01},
+      {"p": "box", "mat": "wg", "size": ["l", "w", "h"], "when": "if(c-2,3-c,0)", "off": 0.003, "cut": 0.01},
+      {"p": "box", "mat": "wy", "size": ["l", "w", "h"], "when": "if(c-3,4-c,0)", "off": 0.003, "cut": 0.01},
+      {"p": "box", "mat": "wp", "size": ["l", "w", "h"], "when": "c-4", "off": 0.003, "cut": 0.01},
+      {"p": "roof", "mat": "slate", "at": [0, 0, "h"], "l": "l", "w": "w", "h": [1.8, 3], "eave": 0.4, "gable": "wall"},
+      {"p": "box", "mat": "dark", "rep": 6, "at": ["(mod(i,3)-1)*l*0.29", "w/2", "0.9+floor(i/3)*h*0.45"], "size": [0.9, 0.12, 1.4]},
+      {"p": "box", "mat": "dark", "rep": 4, "at": ["l/2", "(mod(i,2)-0.5)*w*0.45", "0.9+floor(i/2)*h*0.45"], "size": [0.12, 0.9, 1.4]}
+     ]
+    },
+    "mast": {
+     "vars": {"h": 16},
+     "parts": [
+      {"p": "tube", "mat": "steel", "pts": [[0, 0, 0], [0, 0, "h"]], "r": [0.28, 0.14], "soft": 1},
+      {"p": "tube", "mat": "steel", "rep": 3, "pts": [[0, 0, "h"], ["2.2*cos(120*i)", "2.2*sin(120*i)", "h+0.5"]], "r": [0.07], "soft": 1},
+      {"p": "light", "mat": "bulb", "rep": 4, "at": ["if(i,2.2*cos(120*i),0)", "if(i,2.2*sin(120*i),0)", "h+0.4"], "r": 0.42, "hue": [1, 1.02, 1.08], "power": 95}
+     ]
+    },
+    "stall": {
+     "vars": {"c": [0, 4]},
+     "parts": [
+      {"p": "box", "mat": "palewood", "at": [0, 0, 0.75], "size": [1, 2.4, 0.08]},
+      {"p": "box", "mat": "palewood", "rep": 4, "at": ["if(mod(i,2),0.4,-0.4)", "if(i-1.5,1.1,-1.1)", 0], "size": [0.08, 0.08, 2.4]},
+      {"p": "cloth", "mat": "redcloth", "when": "1-c", "c": [[-0.9, -1.4, 2.2], [-0.9, 1.4, 2.2], [0.9, 1.4, 2.7], [0.9, -1.4, 2.7]], "sag": 0.15},
+      {"p": "cloth", "mat": "bluecloth", "when": "if(c-1,2-c,0)", "c": [[-0.9, -1.4, 2.2], [-0.9, 1.4, 2.2], [0.9, 1.4, 2.7], [0.9, -1.4, 2.7]], "sag": 0.15},
+      {"p": "cloth", "mat": "goldcloth", "when": "if(c-2,3-c,0)", "c": [[-0.9, -1.4, 2.2], [-0.9, 1.4, 2.2], [0.9, 1.4, 2.7], [0.9, -1.4, 2.7]], "sag": 0.15},
+      {"p": "cloth", "mat": "whitecloth", "when": "c-3", "c": [[-0.9, -1.4, 2.2], [-0.9, 1.4, 2.2], [0.9, 1.4, 2.7], [0.9, -1.4, 2.7]], "sag": 0.15},
+      {"p": "heap", "mat": "yellow", "at": [0, 0.6, 0.83], "r": 0.35, "h": 0.25, "n": 18, "size": [0.05, 0.09]},
+      {"p": "heap", "mat": "red", "at": [0, -0.5, 0.83], "r": 0.35, "h": 0.25, "n": 18, "size": [0.05, 0.09]}
+     ]
+    },
+    "slabs": {"parts": [{"p": "slab", "mat": "pave", "r": 33, "h": 0.12, "n": 60}]}
+   },
+   "layers": [
+    {"how": "one", "thing": "slabs", "at": [0, 60]},
+    {"how": "ring", "thing": "town", "n": 20, "r": 33, "at": [0, 60], "yaw": "in", "clear": 5, "kinds": 14, "arc": [-52, 232]},
+    {
+     "how": "ring",
+     "thing": "town",
+     "n": 28,
+     "r": 44,
+     "rows": 3,
+     "step": 12,
+     "at": [0, 60],
+     "yaw": "in",
+     "clear": 5,
+     "free": 3,
+     "kinds": 12,
+     "jit": 0.15,
+     "arc": [-40, 220]
+    },
+    {"how": "one", "thing": "mast", "at": [0, 60]},
+    {"how": "ring", "thing": "stall", "n": 12, "r": 14, "at": [0, 60], "yaw": "out", "clear": 1.6, "kinds": 10, "rows": 2, "step": 7},
+    {
+     "how": "field",
+     "thing": "person",
+     "at": [0, 60],
+     "r": 30,
+     "box": [-30, 30, 30, 90],
+     "step": 2.3,
+     "jit": 0.5,
+     "keep": 0.55,
+     "free": 0.4,
+     "yaw": "any",
+     "kinds": 9,
+     "vary": 0.5
+    },
+    {"how": "field", "thing": "town", "box": [-190, 40, 190, 300], "step": 19, "jit": 0.4, "keep": 0.35, "free": 7, "yaw": "any", "kinds": 6}
+   ],
+   "light": {"sun": [78, 9], "K": 2300, "bright": 3, "haze": 0.3, "cloud": 0.35, "stars": 40000},
+   "views": {"far": {"eye": [-10, -14, 15], "look": [1, 60, 1], "fov": 44, "develop": {"zone": -0.3}}}
+  }
+ }
+}

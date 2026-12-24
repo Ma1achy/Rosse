@@ -1,0 +1,227 @@
+{
+ "v": 1,
+ "id": "loaf",
+ "name": "Loaf",
+ "base": "winter villages that live inside their food",
+ "seed": 3,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Crust",
+  "from": "studio",
+  "g": 0.9,
+  "T": -14,
+  "air": "1.1 bar, nitrogen and oxygen",
+  "light": "orange dwarf, 4600 K, low winter sun",
+  "needs": "Snowy valley floor with thin slow pines nobody may fell, frozen brook, rye fields on the south side, peat bog, small grey birds that follow the crumbs, and one short hot summer."
+ },
+ "tale": {
+  "idea": "Winter is long and wood is scarce, so each village bakes one loaf as big as a barn, moves in while it is warm, and eats its walls until spring. It is made of rye, 26 metres long, and it is hollow.",
+  "body": "Stout, a metre and a half tall, with dark brown fur and broad flat hands good for kneading. They walk with a roll, like sailors. By spring everyone is a little thinner and the house is much thinner.",
+  "senses": "Smell leads. They can tell by nose which wall has begun to go stale, where a mouse is, and what day of winter it is. Eyes are small and weak in snow glare.",
+  "needs": "Forty tonnes of bread keeps 180 people for six months, a little over a kilo a day each. One firing needs five tonnes of peat and straw. Salt keeps the walls from mould.",
+  "fears": "Rain in midwinter. A wet crust goes soft and sags, and a village can lose its ceiling at breakfast. After that come mice, and after mice, guests who eat while they talk.",
+  "beauty": "An even brown crust with one long split down the top is what they stop to look at. They also like the pattern of bites round a window, and know whose teeth made it.",
+  "together": "All 180 sleep in one hall, by family, along the inner wall. The oldest baker decides who eats from where, and chalks a line. Eating past the chalk is the only serious crime.",
+  "quarrel": "Both sides are given the same wall and must eat it from opposite faces. When the hole joins, they are looking at each other. It takes about nine days at one foot thick.",
+  "memory": "A lump of dough from every loaf is kept alive in a stone crock and goes into the next one. The villagers count 611 loaves this way. The crock has its own bed and a blanket.",
+  "dead": "The winter's dead lie outside in the snow till the ground thaws. In spring they go into the rye field, and the family sows that strip by hand. People speak kindly of its bread.",
+  "streets": "One loaf is one village, set with its thick end to the wind. Doors and windows are bitten where people happen to be hungry, so there are few in autumn and many by spring. Five or six loaves lie along a valley.",
+  "fields": "Rye covers sixty hectares round each baking floor, in one open field without fences. The straw is tied and stacked for the oven. Behind the village a peat bog is cut in steps.",
+  "boats": "Sledges with a curved front, pulled by two people. They carry flour in autumn, and in spring they carry the last crust to villages that ran short. There are no boats, as the brook is frozen.",
+  "sky": "The sun is orange and stays low, and they say it has been taken out too early. On the darkest day everyone goes outside to look at it, for as long as they can stand.",
+  "leaves": "Ash, a baking floor of flat stones thirty metres long, and birds. A loaf left empty is gone in two summers. The floors remain, black and level, each with a crock-shaped hollow at one end.",
+  "orbit": "Brown ovals on white, 26 metres long, each with a round patch of melted ground about it and a smear of steam downwind. By spring they look like something that has been nibbled, which is correct.",
+  "door": "A red cloth hangs over a hole with rounded, chewed edges, a foot deep. Beside it are a snow brush and a dish of salt. The guest is asked to bring an appetite for the north wall."
+ },
+ "tongue": {
+  "round": 0.8,
+  "rise": 0.9,
+  "taper": 0.15,
+  "lean": 0,
+  "closed": 0.75,
+  "heavy": 0.75,
+  "even": 0.75,
+  "beat": 14,
+  "nest": 1,
+  "rough": 0.6,
+  "accent": 0.04,
+  "colours": [
+   {"name": "crust", "refl": [0.4, 0.2, 0.08], "why": "baked rye"},
+   {"name": "crumb", "refl": [0.72, 0.58, 0.36], "why": "the soft inside, wherever someone has bitten through"},
+   {"name": "snow", "refl": [0.85, 0.86, 0.88], "why": "six months of it"},
+   {"name": "door red", "refl": [0.42, 0.06, 0.04], "why": "cloth dyed so that a door can be found in a storm"}
+  ],
+  "lamp": {"K": 1900, "high": 0.9, "each": 6, "why": "Fat lamps on the floor, few, since smoke spoils the taste of the ceiling."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 68, "door": [1.0, 1.7], "reach": 1.8, "room": 1.6},
+   "senses": {"sight": 0.4, "smell": 0.4, "sound": 0.12, "touch": 0.08},
+   "stands": {"T": [-18, 16]},
+   "number": {"dense": 20, "grow": 0.002, "house": 180, "town": 0},
+   "food": {"grain": 0.9, "paddy": 0, "herd": 0.03, "garden": 0.04, "orchard": 0.01, "fish": 0.02, "brought": 0, "land": 0.35, "water": 0.05},
+   "craft": {"wood": 0.2, "stone": 0.25, "brick": 0.3, "iron": 0.08},
+   "carry": ["foot", "pack"],
+   "piece": 0.5,
+   "power": 300,
+   "share": {"enclosed": 0, "split": 1, "order": 0.8, "rich": 0.12, "war": 0.02},
+   "sacred": {"much": 0.05, "high": 0, "water": 0.1, "dead": "apart"},
+   "habits": {"green": 0.6, "closed": 1, "yard": 0, "straight": 0.3, "hedge": 0, "curl": 0.1, "avenue": 0, "open": 0.6}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "crust": {"kind": 4, "refl": [0.4, 0.2, 0.075], "rough": 0.7, "spot": 0.55},
+   "crumb": {"kind": 2, "refl": [0.72, 0.58, 0.36], "bump": 0.02},
+   "burnt": {"kind": 4, "refl": [0.12, 0.06, 0.03], "rough": 0.7, "spot": 0.4},
+   "steam": {"refl": [0.8, 0.8, 0.8]},
+   "coat": {"refl": [0.14, 0.07, 0.05], "rough": 0.9, "spot": 0.4},
+   "needle": {"kind": 0, "refl": [0.03, 0.06, 0.03], "tran": [0.01, 0.03, 0.01]}
+  },
+  "place": {
+   "land": [{"op": "noise", "h": 2.2, "r": 70}, {"op": "ridge", "h": 22, "r": 210}, {"op": "floor", "h": 0, "r": 120, "flat": 0.35}],
+   "soil": {"col": [0.8, 0.82, 0.86], "col2": [0.74, 0.77, 0.83], "steep": [0.4, 0.4, 0.42], "patch": 20, "bump": 0.006},
+   "things": {
+    "loaf": {
+     "vars": {"l": 26, "w": 7.5, "h": 7.4},
+     "parts": [
+      {
+       "p": "loft",
+       "mat": "crust",
+       "pts": [["0-l/2", 0, 0.2], ["0-l*0.44", 0, 0.25], ["0-l*0.2", 0, 0.3], ["l*0.2", 0, 0.3], ["l*0.44", 0, 0.25], ["l/2", 0, 0.2]],
+       "w": [0.6, 5.6, "w", 7.2, 5.4, 0.6],
+       "h": [0.5, 5.2, "h", 7.1, 5, 0.5],
+       "arc": [-8, 188],
+       "pow": 2.4,
+       "n": 60,
+       "soft": 9,
+       "dirt": 0.25,
+       "th": 0.5
+      },
+      {
+       "p": "loft",
+       "mat": "crumb",
+       "rep": 6,
+       "pts": [["(i-2.5)*3.7-0.9", -4.2, 5.7], ["(i-2.5)*3.7-0.3", -1.8, 7.25], ["(i-2.5)*3.7+0.3", 1.4, 7.4], ["(i-2.5)*3.7+0.9", 4.2, 5.9]],
+       "w": [0.1, 0.75, 0.8, 0.1],
+       "h": [0.1, 0.42, 0.45, 0.1],
+       "n": 14,
+       "dirt": 0.3
+      },
+      {
+       "p": "loft",
+       "mat": "burnt",
+       "rep": 12,
+       "pts": [
+        ["(floor(i/2)-2.5)*3.7-0.9+if(mod(i,2),0.72,-0.72)", -4.1, 5.75],
+        ["(floor(i/2)-2.5)*3.7-0.3+if(mod(i,2),0.85,-0.85)", -1.8, 7.2],
+        ["(floor(i/2)-2.5)*3.7+0.3+if(mod(i,2),0.85,-0.85)", 1.4, 7.35],
+        ["(floor(i/2)-2.5)*3.7+0.9+if(mod(i,2),0.72,-0.72)", 4.1, 5.9]
+       ],
+       "w": [0.06, 0.24, 0.24, 0.06],
+       "h": [0.1, 0.55, 0.5, 0.1],
+       "n": 8
+      }
+     ]
+    },
+    "hole": {
+     "vars": {"r": [0.5, 1.1]},
+     "parts": [
+      {"p": "turned", "mat": "crumb", "tip": 90, "prof": [["r*1.12", 0.12], ["r*1.02", 0.2], ["r*0.92", -0.1], ["r*0.86", -0.6]], "n": 20, "rough": 0.12},
+      {"p": "slab", "mat": "lit", "tip": 90, "at": [-0.35, 0, 0], "r": "r*0.86", "h": 0.04, "n": 20},
+      {"p": "light", "mat": "flame", "at": [-0.1, 0, 0], "r": 0.05, "power": 0.9}
+     ]
+    },
+    "bigdoor": {
+     "parts": [
+      {"p": "turned", "mat": "crumb", "tip": 90, "at": [0, 0, 1.1], "prof": [[1.55, 0.2], [1.4, 0.3], [1.3, 0], [1.2, -0.8]], "n": 24, "rough": 0.14},
+      {"p": "slab", "mat": "lit", "tip": 90, "at": [-0.4, 0, 1.1], "r": 1.2, "h": 0.04},
+      {"p": "cloth", "mat": "redcloth", "c": [[0.3, -1.2, 0.05], [0.3, -0.1, 0.05], [0.3, -0.1, 2.3], [0.3, -1.2, 2.0]], "folds": 3, "fold": 0.06},
+      {"p": "light", "mat": "flame", "at": [0.25, 0.5, 1.5], "r": 0.08, "power": 3.5}
+     ]
+    },
+    "sled": {
+     "parts": [
+      {"p": "tube", "mat": "palewood", "rep": 2, "pts": [[-1, "i*0.6-0.3", 0.05], [0.8, "i*0.6-0.3", 0.05], [1.15, "i*0.6-0.3", 0.4]], "r": [0.035]},
+      {"p": "box", "mat": "palewood", "at": [-0.1, 0, 0.2], "size": [1.7, 0.75, 0.05]},
+      {"p": "ball", "mat": "crumb", "at": [-0.3, 0, 0.5], "r": 0.42, "flat": 0.8, "rough": 0.3},
+      {"p": "ball", "mat": "crust", "at": [0.35, 0.05, 0.45], "r": 0.3, "flat": 0.8, "rough": 0.2}
+     ]
+    },
+    "crumbs": {"parts": [{"p": "heap", "mat": "crust", "n": 26, "r": 1.4, "h": 0.4, "size": [0.05, 0.26], "vary": 0.5}]},
+    "pile": {
+     "parts": [
+      {
+       "p": "tube",
+       "mat": "wood",
+       "rep": 24,
+       "pts": [[-1, "(mod(i,6)-2.5)*0.3", "floor(i/6)*0.26+0.13"], [1, "(mod(i,6)-2.5)*0.3", "floor(i/6)*0.26+0.13"]],
+       "r": [0.13],
+       "soft": 1,
+       "vary": 0.5
+      }
+     ]
+    },
+    "pine": {
+     "vars": {"h": [6, 13]},
+     "parts": [
+      {"p": "tube", "mat": "wood", "pts": [[0, 0, 0], [0, 0, "h"]], "r": [0.16, 0.02], "soft": 1},
+      {
+       "p": "fan",
+       "mat": "needle",
+       "rep": 9,
+       "at": [0, 0, "h*(0.18+0.085*i)"],
+       "r": [0.05, "h*0.2*(1.05-e)"],
+       "z": ["h*0.07", "0-h*0.05"],
+       "points": 11,
+       "deep": 0.35,
+       "n": 4,
+       "m": 33
+      },
+      {
+       "p": "fan",
+       "mat": "snow",
+       "rep": 9,
+       "at": [0, 0, "h*(0.18+0.085*i)+0.06"],
+       "r": [0.05, "h*0.15*(1.05-e)"],
+       "z": ["h*0.07", "0-h*0.025"],
+       "points": 7,
+       "deep": 0.5,
+       "n": 4,
+       "m": 28
+      }
+     ]
+    }
+   },
+   "layers": [
+    {"how": "one", "thing": "loaf", "at": [0, 24], "yaw": -16, "clear": 12},
+    {"how": "one", "thing": "bigdoor", "at": [-5.5, 17.2], "yaw": -106, "lift": 0},
+    {"how": "one", "thing": "hole", "at": [2.2, 15.5], "yaw": -106, "lift": 2.6, "seed": 31},
+    {"how": "one", "thing": "hole", "at": [6.4, 14.4], "yaw": -106, "lift": 1.5, "seed": 32},
+    {"how": "one", "thing": "hole", "at": [-9.6, 18.9], "yaw": -108, "lift": 3.2, "seed": 33},
+    {"how": "one", "thing": "hole", "at": [-1.6, 17.0], "yaw": -106, "lift": 3.7, "seed": 34},
+    {"how": "one", "thing": "hole", "at": [9.2, 14.3], "yaw": -100, "lift": 3.1, "seed": 35},
+    {"how": "one", "thing": "loaf", "at": [-46, 66], "yaw": 24, "size": 0.95, "clear": 12, "seed": 40},
+    {"how": "one", "thing": "loaf", "at": [38, 88], "yaw": -50, "size": 1.05, "clear": 12, "seed": 41},
+    {"how": "one", "thing": "person", "at": [-4, 13.5], "yaw": 95},
+    {"how": "one", "thing": "person", "at": [-5.4, 13.2], "yaw": 60, "seed": 51},
+    {"how": "one", "thing": "person", "at": [-1.2, 10.5], "yaw": 150, "size": 0.62, "seed": 52},
+    {"how": "one", "thing": "person", "at": [-2.3, 9.6], "yaw": 60, "size": 0.66, "seed": 53},
+    {"how": "one", "thing": "person", "at": [6.4, 11.2], "yaw": 100, "seed": 54},
+    {"how": "one", "thing": "sled", "at": [4.6, 10.8], "yaw": -30},
+    {"how": "one", "thing": "crumbs", "at": [7.6, 12.7]},
+    {"how": "one", "thing": "crumbs", "at": [2.5, 13.6], "size": 0.7, "seed": 61},
+    {"how": "one", "thing": "pile", "at": [-11.5, 14.5], "yaw": -20},
+    {"how": "field", "thing": "pine", "box": [-160, 40, 160, 220], "step": 7, "jit": 0.45, "keep": 0.8, "free": 5, "patch": [50, -0.05], "kinds": 8},
+    {"how": "field", "thing": "pine", "box": [-50, 20, -18, 50], "step": 7, "jit": 0.45, "keep": 0.5, "free": 5, "kinds": 5}
+   ],
+   "light": {"sun": [-165, 9], "K": 5200, "haze": 0.3, "cloud": 0.15},
+   "views": {"far": {"eye": [-1, -7, 2.4], "look": [-0.5, 20, 3.5], "fov": 56, "develop": {"zone": 0.2}}}
+  }
+ }
+}

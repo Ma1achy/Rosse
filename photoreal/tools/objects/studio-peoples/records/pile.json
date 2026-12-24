@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "id": "pile",
+ "name": "Pile",
+ "base": "waymarks of giants, balanced stones, empty sky with one sign of a hand",
+ "seed": 9,
+ "scale": "system",
+ "state": "gone",
+ "human": false,
+ "honesty": "invented",
+ "broken": "A body some thirty kilometres tall that lives in empty space is assumed, with no account of what it ate or how it stayed whole.",
+ "world": {
+  "name": "Third Stone",
+  "from": "studio",
+  "g": 0.0002,
+  "T": -105,
+  "air": "none",
+  "light": "yellow dwarf, 5600 K, hard and small, black shadows",
+  "needs": "A belt of tumbling rocks from pebble to small-moon size round a yellow star, with one clean gap through it, and no air, water or living thing anywhere."
+ },
+ "tale": {
+  "idea": "Hill walkers set stone on stone to show the way in mist. These walkers did it with moons. Three stand one on another beside the only safe gap through a belt of rocks, and have balanced there for nine hundred million years.",
+  "body": "About thirty kilometres tall, judged from the grips. The middle moon has two sets of four hollows pressed in its sides, each ninety metres wide and as smooth as a thumb mark in dough. No foot has been traced.",
+  "senses": "Touch, for certain: the three stones are set within ten metres of true. Sight is likely too, because the marker stands where a low sun lights it from the approach and leaves the gap behind it dark.",
+  "needs": "Unknown. Eleven large ice rocks near the gap are missing their outer hundred metres, all on one side, as if gnawed or scraped for drink. Nothing else in the belt was taken, warmed or dug.",
+  "fears": "The belt, it seems. Two rocks a kilometre wide pass the gap's edges every nine hours, and one of them carries a long scrape at about shoulder height. The marker was put up after the scrape.",
+  "beauty": "They were choosy about stones. The lowest moon is grey, the next rust brown, the top one nearly white, and nine rounder rocks of the same dull grey were left lying closer to hand.",
+  "together": "There were at least two of them. The grips on the middle moon come from hands of different size, one a third smaller and placed lower. Whether that was a child, a spouse or a porter is anybody's guess.",
+  "quarrel": "One sign only. A fourth moon, flat topped and just the right size, floats sixty kilometres off with grip marks on it. Somebody wanted it on the pile, somebody did not, and it was put down again.",
+  "memory": "By stones along the way. Six other piles are known, each beside a gap or a dangerous star, always three high. Plotted together they make a line four hundred light years long with one bend in it.",
+  "dead": "No body has been found. By the fifth pile along the line there is a single upright moon with nothing on it, turned so its best face looks back the way they came. Some read that as a grave.",
+  "streets": "They built no street and no house. The nearest thing to a room is the hollow between the lowest moon and the second, a wedge of shade two hundred metres high where dust has settled a knee deep.",
+  "fields": "None were kept. The belt has been picked over a little on the gap side: stones under fifty metres are cleared away for three thousand kilometres, as one kicks pebbles off a path.",
+  "boats": "They went on foot, pushing off from rock to rock. Four bodies along the route carry a double dent and a slight spin they should not have, and all four spins point the same way.",
+  "sky": "It was the hill they were climbing. Their line of piles keeps to the thin side of every dust cloud, and at the bend it turns away from a star that has since burst.",
+  "leaves": "Three stones, two ground joints and eight finger hollows. Small craters cover everything evenly by now. The pull between the moons is so feeble that a person could jump off the top one and never land.",
+  "orbit": "From fifty thousand kilometres, a short upright stroke beside a dark gap. Closer, three round moons four, three and two kilometres wide, stacked to nine kilometres, turning slowly end over end once in thirty hours.",
+  "door": "Where the first moon meets the second, a joint three hundred metres across has been ground flat, and a coin will just go in at the edge. Whoever comes here may walk round it in twenty minutes, very lightly."
+ },
+ "tongue": {
+  "round": 0.95,
+  "rise": 2.2,
+  "taper": 0.35,
+  "lean": 3,
+  "closed": 1,
+  "heavy": 1,
+  "even": 0.35,
+  "beat": 0.1,
+  "nest": 1,
+  "rough": 0.55,
+  "accent": 0.12,
+  "colours": [
+   {"name": "foot stone", "refl": [0.13, 0.13, 0.13], "why": "grey rock darkened by nine hundred million years of sun and small hits"},
+   {"name": "middle stone", "refl": [0.25, 0.14, 0.08], "why": "iron rust baked in when the rock was part of something larger"},
+   {"name": "cap stone", "refl": [0.62, 0.6, 0.56], "why": "pale feldspar, picked out from afar to be seen"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "none; the marker is seen by its own star"}
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "rock": {"kind": 2, "refl": [0.27, 0.24, 0.21], "bump": 0.02},
+   "rock2": {"kind": 2, "refl": [0.34, 0.27, 0.2], "bump": 0.02},
+   "rock3": {"kind": 2, "refl": [0.2, 0.2, 0.21], "bump": 0.02}
+  },
+  "place": {
+   "things": {
+    "cairn": {
+     "parts": [
+      {"p": "ball", "mat": "rock", "at": [0, 0, -14], "r": 20, "flat": 0.72, "rough": 0.16, "n": 70, "dirt": 0.35},
+      {"p": "ball", "mat": "rock2", "at": [1.2, 0.5, 11.4], "r": 13.4, "flat": 0.84, "rough": 0.15, "n": 60, "dirt": 0.35},
+      {"p": "ball", "mat": "rock3", "at": [-1.0, 0, 28.2], "r": 7.6, "flat": 0.82, "rough": 0.18, "n": 50, "dirt": 0.35}
+     ]
+    },
+    "bit": {"vars": {"r": [0.05, 1.4]}, "parts": [{"p": "ball", "mat": "rock", "r": "r", "rough": 0.45, "n": 12}]}
+   },
+   "layers": [
+    {"how": "one", "thing": "cairn", "at": [0, 105], "abs": true, "lift": 4},
+    {
+     "how": "field",
+     "thing": "bit",
+     "box": [-420, 200, 420, 520],
+     "step": 11,
+     "jit": 0.5,
+     "abs": true,
+     "lift": ["x*0.10-6", "x*0.10+14"],
+     "keep": 0.8,
+     "kinds": 12,
+     "yaw": "any",
+     "size": [0.3, 1.4]
+    }
+   ],
+   "light": {"sun": [-24, 16], "thick": 0.0001, "haze": 0, "cloud": 0, "stars": 60000, "K": 5800},
+   "views": {"far": {"eye": [0, 0, 6], "look": [0, 100, 10], "fov": 44, "above": false}}
+  }
+ }
+}

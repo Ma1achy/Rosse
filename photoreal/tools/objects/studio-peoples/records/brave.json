@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "brave",
+ "name": "Brave",
+ "base": "forty people keeping a dead city lit",
+ "seed": 1115,
+ "scale": "planet",
+ "state": "fading",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Lamplit",
+  "from": "studio",
+  "g": 0.8,
+  "T": 15,
+  "air": "1 bar, nitrogen and oxygen",
+  "light": "orange dwarf, 4800 K, short dusk",
+  "needs": "A river delta with a great empty city on it, a dam in brown hills behind, vines, owls and small deer in the streets, clear dry nights, and a blue neighbour planet as evening star."
+ },
+ "tale": {
+  "idea": "Forty of them are left. Their only friends live on the next planet and know them by their city lights. So as not to grieve them, the forty light every lamp each night.",
+  "body": "Thin, long-shinned, 1.9 metres, good on ladders. The oldest is ninety and the youngest is nineteen. All have a burn on the same thumb and a slightly raised right shoulder.",
+  "senses": "Poor sight in daylight and very good at night. They know the lamps by their hum, and one that is about to fail can be heard from the next street.",
+  "needs": "Little. Tinned fish from a warehouse meant for a million, garden greens, bootlaces. The dam still turns three wheels and gives eighteen megawatts, with one keeper and an oil can.",
+  "fears": "Cloud over the city is a night off, and they feel guilty for enjoying it. What frightens them is a dark district, since the other side counts, and would ask.",
+  "beauty": "The last lamp. They come back to the same roof at the end of the round, out of breath, and look down on all of it. Somebody always says that it looks busy.",
+  "together": "One household now, in a former tram depot, at one long table. Beats are drawn on the wall in chalk. The best cook is let off the hill streets.",
+  "quarrel": "The two swap beats for a month. Each then finds out about the other's stairs. Lately it has only ever been about who left a ladder out in the wet.",
+  "memory": "They keep both sides of the friendship: 160 years of flashes, sent and received, in blue books. The news they send is made up, with births, a new bridge, and a football score.",
+  "dead": "Their beat is divided and the round goes on that same night. The name is painted inside the glass of one lamp, where it throws a faint shadow on the pavement.",
+  "streets": "Terraces of cream plaster, eight storeys, for 900,000 people, with trees through the roofs. Pavements are swept only where ladders stand. Nine thousand lamps have had tin mirrors fitted, facing up.",
+  "fields": "Cabbages and squash in a football ground, handy for the depot. Vines have the rest of the city, and are cut back only from lamp posts.",
+  "boats": "Eleven bicycles with ladder hooks, and one tram, used on birthdays. The arcs must be struck by hand, so each lamplighter climbs 225 posts between dusk and midnight, about fifty seconds for each.",
+  "sky": "Their friends' planet rises blue, with its own spark of light on the night side. That light has been wonderfully steady for sixty years. One or two of them have begun to wonder.",
+  "leaves": "A lit city, for one evening, and then a dark one. The dam will run on alone for perhaps thirty years, humming, with nobody at the switches.",
+  "orbit": "A blazing grid eleven kilometres wide on a black continent. Look longer and there is no traffic in it at all. In the evening it comes on street by street.",
+  "door": "A tram depot's folding door, ajar, with boots along it. They are delighted, and ask you at once not to mention anything, and whether you can manage a ladder."
+ },
+ "tongue": {
+  "round": 0.15,
+  "rise": 1.6,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.5,
+  "heavy": 0.8,
+  "even": 0.9,
+  "beat": 0.1,
+  "nest": 2,
+  "rough": 0.55,
+  "accent": 0.1,
+  "colours": [
+   {"name": "cream plaster", "refl": [0.55, 0.48, 0.36], "why": "lime wash, long unpainted"},
+   {"name": "vine", "refl": [0.05, 0.1, 0.03], "why": "growing over what is not lit"},
+   {"name": "tin mirror", "refl": [0.72, 0.71, 0.68], "why": "kept clean to throw light upward"}
+  ],
+  "lamp": {"K": 3200, "high": 2.4, "each": 22500, "why": "Nine thousand street lamps for forty people, turned to the sky"}
+ },
+ "numbers": {
+  "like": "harbour-city-now",
+  "set": {
+   "body": {"height": 1.9, "mass": 62, "door": [0.8, 2.2], "reach": 2.5, "step": 0.2},
+   "senses": {"sight": 0.6, "smell": 0.03, "sound": 0.32, "touch": 0.05, "band": [420, 760]},
+   "stands": {"T": [4, 30]},
+   "time": {"now": 2020, "came": -1400, "age": 30, "here": true},
+   "number": {"dense": 0.5, "grow": -0.03, "house": 40, "town": 0},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 0.9, "orchard": 0.05, "fish": 0.05, "brought": 0, "land": 0.1, "water": 0.2},
+   "craft": {"earth": 0.1, "wood": 0.3, "stone": 0.1, "brick": 0.1, "glass": 0.2, "iron": 0.3, "concrete": 0.3, "steel": 0.3},
+   "carry": ["foot", "tram"],
+   "piece": 0.1,
+   "power": 450000,
+   "lift": false,
+   "share": {"rich": 0.1, "order": 0.9, "war": 0},
+   "sacred": {"much": 0.6, "high": 0.8, "water": 0, "dead": "none"},
+   "habits": {"closed": 0.9, "yard": 0.4, "straight": 0.8, "avenue": 0.9, "hedge": 0.1, "open": 0.2}
+  }
+ },
+ "round": 1
+}

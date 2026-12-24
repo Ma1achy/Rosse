@@ -1,0 +1,179 @@
+{
+ "v": 1,
+ "id": "washline",
+ "name": "Washline",
+ "base": "two small worlds joined by a rope with an inn halfway",
+ "seed": 5,
+ "scale": "planet",
+ "state": "living",
+ "human": true,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Pegs",
+  "from": "studio",
+  "g": 0.013,
+  "T": 18,
+  "air": "none outside; 0.8 bar under the domes",
+  "light": "yellow dwarf, 5800 K, unfiltered",
+  "needs": "Two grey cratered worlds 300 kilometres wide and 900 apart, each always filling the same patch of the other's sky, with ice in the polar pits, no air, and thin dust."
+ },
+ "tale": {
+  "idea": "Two small worlds circle face to face, never nearer or further, so somebody strung a rope between them. Halfway along, where nothing weighs anything, is an inn. The rope is also handy for washing.",
+  "body": "Ordinary people, 1.7 metres. They weigh about as much as a cat here, and go in slow bounds with a stick. Rope staff grow long forearms and very neat feet.",
+  "senses": "Eyes mostly. Rope hands lay a glove on the cable and feel a car coming two hours ahead. They can tell the laundry from the passengers.",
+  "needs": "Air, water from the polar ice, beans, soap. One world has the ice and the other the good sunlight, which was the reason for the rope before there was any washing.",
+  "fears": "A sock on the running rail. It stopped the car for nine hours once with a wedding party in it. Pegs are counted out and counted in, and are chained in fours.",
+  "beauty": "Sheets in full sun against black. They hang dead flat, with no wind to trouble them, and a well-pegged row of forty is called a good sentence.",
+  "together": "Towns of a few thousand under low domes, one on each world, right below the rope. Many families have a grandmother at either end. The rope is run by a committee of both.",
+  "quarrel": "Settled at the inn, where neither can sit above the other or stamp a foot. The innkeeper tethers both to one table. The bill is split, and grows until they agree.",
+  "memory": "The inn's guest book, now ninety volumes, tied down. Guests put their weight under their name, which is always nothing, and one thing they were carrying.",
+  "dead": "Buried on the opposite world, in the plain that faces home, under a white tin disc. A family with a small telescope can look up and find its own.",
+  "streets": "Round domes thirty metres wide of grey brick and glass, streets of steps too tall for a heavier place. Everything leans in to the rope foot, where the car shed and laundry stand.",
+  "fields": "Glasshouses in rows on the sunny world, beans to the roof, since stems here will carry ten metres. On the icy world there are only mushrooms, and some feeling about it.",
+  "boats": "Cable cars of tin with twelve seats, fifteen hours from end to end at sixty kilometres an hour. You float out of your seat about the time that soup is served.",
+  "sky": "The other world hangs overhead and never moves, thirty times wider than the old moon looked from Earth. People see its lights come on, and know roughly who is late with supper.",
+  "leaves": "A slack steel rope as thick as a wrist, 900 kilometres long, with an empty inn on it. Pegs are still in place, and a few sheets, bleached stiff as board.",
+  "orbit": "Two grey balls with a bright hair between them, 900 kilometres long. Along the first fifty at each end the hair is feathery and white, and that is laundry.",
+  "door": "The inn's door is round and in what you had taken for the ceiling. A hook for your line, a slipper with a magnet in it, and the smell of toast."
+ },
+ "tongue": {
+  "round": 0.75,
+  "rise": 0.6,
+  "taper": 0.3,
+  "lean": 0,
+  "closed": 0.7,
+  "heavy": 0.4,
+  "even": 0.9,
+  "beat": 1.2,
+  "nest": 1,
+  "rough": 0.3,
+  "accent": 0.15,
+  "colours": [
+   {"name": "sheet white", "refl": [0.78, 0.78, 0.76], "why": "cotton bleached by raw sun"},
+   {"name": "dust brick", "refl": [0.15, 0.145, 0.14], "why": "both worlds' ground"},
+   {"name": "cable steel", "refl": [0.5, 0.49, 0.47], "why": "kept bright by the cars"},
+   {"name": "peg red", "refl": [0.45, 0.06, 0.05], "why": "painted to be found again"}
+  ],
+  "lamp": {"K": 2900, "high": 1.5, "each": 60, "why": "House lamps under glass, seen from the other world"}
+ },
+ "numbers": {
+  "like": "harbour-city-now",
+  "set": {
+   "body": {"height": 1.7, "door": [0.8, 2.2], "step": 0.9, "room": 20},
+   "number": {"dense": 20, "house": 3.5, "town": 0.6, "grow": 0.004},
+   "food": {"grain": 0.2, "paddy": 0, "herd": 0, "garden": 0.65, "orchard": 0.05, "fish": 0.1, "brought": 0, "land": 0.03, "water": 1},
+   "craft": {"wood": 0, "glass": 1.2, "stone": 0.4, "brick": 0.8, "beyond": 0.3},
+   "carry": ["foot", "tram"],
+   "piece": 200,
+   "power": 4000,
+   "lift": false,
+   "share": {"rich": 0.25, "order": 0.7, "war": 0},
+   "sacred": {"much": 0.01, "high": 1, "water": 0, "dead": "none"},
+   "habits": {"green": 0.5, "closed": 0.4, "hedge": 0, "avenue": 0, "open": 0.2, "straight": 0.3}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {"hull": {"refl": [0.62, 0.58, 0.5], "rough": 0.5, "spot": 0.15}, "tin": {"refl": [0.34, 0.36, 0.38], "rough": 0.4, "f0": 0.3}},
+  "place": {
+   "things": {
+    "sheetw": {
+     "vars": {"w": [1.4, 2.4], "h": [1.6, 2.6], "c": [0, 4]},
+     "parts": [
+      {
+       "p": "cloth",
+       "mat": "whitecloth",
+       "when": "2-c",
+       "c": [["0-w/2", 0, "0-h"], ["w/2", 0, "0-h"], ["w/2", 0, 0], ["0-w/2", 0, 0]],
+       "folds": 3,
+       "fold": 0.1,
+       "belly": 0.25
+      },
+      {
+       "p": "cloth",
+       "mat": "redcloth",
+       "when": "if(c-2,2.6-c,0)",
+       "c": [["0-w/2", 0, "0-h"], ["w/2", 0, "0-h"], ["w/2", 0, 0], ["0-w/2", 0, 0]],
+       "folds": 3,
+       "fold": 0.1,
+       "belly": 0.25
+      },
+      {
+       "p": "cloth",
+       "mat": "bluecloth",
+       "when": "if(c-2.6,3.3-c,0)",
+       "c": [["0-w/2", 0, "0-h"], ["w/2", 0, "0-h"], ["w/2", 0, 0], ["0-w/2", 0, 0]],
+       "folds": 3,
+       "fold": 0.1,
+       "belly": 0.25
+      },
+      {
+       "p": "cloth",
+       "mat": "goldcloth",
+       "when": "c-3.3",
+       "c": [["0-w/2", 0, "0-h"], ["w/2", 0, "0-h"], ["w/2", 0, 0], ["0-w/2", 0, 0]],
+       "folds": 3,
+       "fold": 0.1,
+       "belly": 0.25
+      },
+      {"p": "box", "mat": "palewood", "rep": 2, "at": ["(i-0.5)*w*0.8", 0, -0.08], "size": [0.05, 0.06, 0.18]}
+     ]
+    },
+    "shirt": {
+     "parts": [
+      {"p": "cloth", "mat": "redcloth", "c": [[-0.35, 0, -1], [0.35, 0, -1], [0.4, 0, 0], [-0.4, 0, 0]], "belly": 0.12, "folds": 2, "fold": 0.05},
+      {
+       "p": "cloth",
+       "mat": "redcloth",
+       "rep": 2,
+       "c": [["(i*2-1)*0.4", 0, -0.35], ["(i*2-1)*0.85", 0, -0.6], ["(i*2-1)*0.95", 0, -0.35], ["(i*2-1)*0.4", 0, 0]],
+       "belly": 0.05
+      }
+     ]
+    },
+    "inn": {
+     "parts": [
+      {
+       "p": "loft",
+       "mat": "hull",
+       "pts": [[-9, 0, 0], [-8, 0, 0], [-3, 0, 0], [3, 0, 0], [8, 0, 0], [9, 0, 0]],
+       "w": [1.2, 3.2, 3.7, 3.7, 3.2, 1.2],
+       "h": [1.2, 3.2, 3.7, 3.7, 3.2, 1.2],
+       "n": 40
+      },
+      {"p": "turned", "mat": "tin", "rep": 5, "at": ["i*3.2-6.4", 0, 0], "turn": 0, "tip": 90, "prof": [[3.75, -0.12], [3.86, -0.1], [3.86, 0.1], [3.75, 0.12]], "n": 48},
+      {
+       "p": "turned",
+       "mat": "tin",
+       "rep": 8,
+       "at": ["(mod(i,4)-1.5)*3.2", 0, 0],
+       "roll": "if(i-3.5,112,58)",
+       "prof": [[0.62, 3.35], [0.74, 3.6], [0.74, 3.86], [0.56, 3.88]],
+       "n": 20
+      },
+      {"p": "slab", "mat": "lit", "rep": 8, "at": ["(mod(i,4)-1.5)*3.2", 0, 0], "roll": "if(i-3.5,112,58)", "r": 0.6, "h": 3.82, "n": 18},
+      {"p": "light", "mat": "flame", "rep": 2, "at": ["(i*2-1)*9.8", 0, 2.2], "r": 0.16, "power": 3},
+      {"p": "tube", "mat": "tin", "rep": 2, "pts": [["(i*2-1)*9", 0, 1.0], ["(i*2-1)*9.8", 0, 2.2]], "r": [0.05], "soft": 1},
+      {"p": "box", "mat": "tin", "at": [0, 0, 3.6], "size": [2, 2, 1.6]},
+      {"p": "cloth", "mat": "goldcloth", "at": [0, -1.1, 5.1], "c": [[-1.4, 0, 0], [1.4, 0, 0], [1.4, -1.7, -0.5], [-1.4, -1.7, -0.5]], "folds": 4, "fold": 0.05}
+     ]
+    },
+    "line": {
+     "parts": [
+      {"p": "tube", "mat": "rope", "pts": [[-400, 0, 0], [400, 0, 0]], "r": [0.1], "soft": 1, "n": 8},
+      {"p": "tube", "mat": "rope", "rep": 2, "pts": [[-400, "i*0.8-0.4", -1], [400, "i*0.8-0.4", -1]], "r": [0.03], "soft": 1, "n": 5}
+     ]
+    },
+    "floater": {"parts": [{"p": "thing", "of": "person", "tip": 20, "roll": 30}]}
+   },
+   "layers": [
+    {"how": "one", "thing": "inn", "at": [0, 0], "yaw": 62, "abs": true},
+    {"how": "one", "thing": "line", "at": [0, 0], "yaw": 62, "abs": true},
+    {"how": "row", "mix": [["sheetw", 5], ["shirt", 2]], "at": [6.0, 11.3], "to": [90, 169], "n": 44, "jit": 0.12, "yaw": 62, "abs": true, "lift": -0.2, "kinds": 12},
+    {"how": "row", "mix": [["sheetw", 5], ["shirt", 2]], "at": [-6, -11.3], "to": [-14.1, -26.4], "n": 6, "yaw": 62, "abs": true, "lift": -0.2, "kinds": 9, "seed": 9}
+   ],
+   "light": {"sun": [-52, 24], "thick": 0.0001, "haze": 0, "cloud": 0, "stars": 60000, "K": 5700, "orb": [62, 0, 23, 0.3, 0.42, 0.5, 0, 0.3]},
+   "views": {"far": {"eye": [14, -17, 5.5], "look": [9, 14, -0.5], "fov": 62, "above": false}}
+  }
+ }
+}

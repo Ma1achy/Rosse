@@ -1,0 +1,60 @@
+{
+ "v": 1,
+ "id": "huddle",
+ "name": "Huddle",
+ "base": "herders who are their own house",
+ "seed": 1106,
+ "scale": "families",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Bodies that lock their joints and sleep standing under load all night; horses do half of this, and half weight here does the rest.",
+ "world": {
+  "name": "Lee",
+  "from": "studio",
+  "g": 0.5,
+  "T": -12,
+  "air": "1.2 bar, nitrogen and oxygen, windy",
+  "light": "orange dwarf, 4900 K, long low evenings",
+  "needs": "Open frozen grassland with no trees and no loose stone, wind every night, shaggy grazing beasts whose dung burns well, shallow snow, and rivers under ice."
+ },
+ "tale": {
+  "idea": "They never built anything, because at dusk forty of them lock arms and make a dome, with the children and the fire inside. When someone dies their place is left open, and serves as a window.",
+  "body": "Two metres tall and 0.7 across the back, with thick brown fur behind and almost bare in front. Two arms, two legs. Hips, knees and elbows click fast, so they can sleep standing.",
+  "senses": "Backs feel the wind turn and pass it round by pressure. Eyes are for the day. At night the ring knows by touch who has woken, who is ill, and who is dreaming.",
+  "needs": "Meat, curd, marrow, and at least 28 grown bodies. Outside it is thirty below at night. Inside, with a dung fire and forty backs, it is about fourteen above.",
+  "fears": "An odd number in the ring at dusk, somebody not back. They start late, sing toward the grass, and keep the arms open longer than is safe.",
+  "beauty": "Fur combed by one steady wind. They love firelight coming out through a gap on to snow, and will walk off a little way, cold, to look at their own house.",
+  "together": "Forty adults and a dozen children, no smaller family within that. The ring's place-caller says each evening who stands by whom. It is a job for the tactful and changes every winter.",
+  "quarrel": "The caller sets the two side by side that night, arms locked. By morning they have held each other up for nine hours. If that fails they are given the same place again.",
+  "memory": "Who stood where. The children learn the ring as a round song, eighteen names, then thirteen, then nine, with a held breath for each gap. The song goes back about thirty rings.",
+  "dead": "Laid on the grass facing out, and the ring moves on. That night two neighbours stretch to hold hands across the space. It is never filled, and children look out of it.",
+  "streets": "A ring of eighteen stands braced, thirteen more sit on their shoulders leaning in, and nine close the top but for a smoke hole. It is four metres wide, and gone at sunrise.",
+  "fields": "None. Four hundred head of grazing beast walk ahead of them, and lie down round the dome at night as a second wall. The route is a loop of 700 kilometres.",
+  "boats": "No boat and no cart. Each carries one thing for the ring, such as the fire pot, the curd bag or the children's rug, and it has the same bearer for life.",
+  "sky": "Seen through the smoke hole, a hand wide, one patch at a time. Each child knows a different set of stars according to where it slept, and they compare them by day.",
+  "leaves": "A ring of eighteen pairs of deep footprints round a burnt spot, four metres across, every twelve kilometres. The wind takes it by the next evening.",
+  "orbit": "By day a brown smear of cattle two kilometres long. By night, one orange dot with a few thin rays coming out of it, fewer for a young ring, more for an old.",
+  "door": "Two people who unlock their arms. They are warm and smell of smoke. You are passed through quickly, and asked your weight before your name."
+ },
+ "tongue": {
+  "round": 0.95,
+  "rise": 0.75,
+  "taper": 0.6,
+  "lean": 20,
+  "closed": 0.85,
+  "heavy": 0.4,
+  "even": 0.8,
+  "beat": 0,
+  "nest": 3,
+  "rough": 0.8,
+  "accent": 0.06,
+  "colours": [
+   {"name": "back fur", "refl": [0.14, 0.08, 0.04], "why": "dark, to take the low sun"},
+   {"name": "snow", "refl": [0.85, 0.86, 0.88], "why": "the ground most of the year"},
+   {"name": "dry grass", "refl": [0.34, 0.27, 0.14], "why": "what shows through"}
+  ],
+  "lamp": {"K": 1700, "high": 0.2, "each": 2.5, "why": "One dung fire in the middle, seen only through the gaps"}
+ },
+ "round": 1
+}

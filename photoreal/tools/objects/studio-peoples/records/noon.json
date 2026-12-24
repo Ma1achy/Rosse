@@ -1,0 +1,173 @@
+{
+ "v": 1,
+ "id": "noon",
+ "name": "Noon",
+ "base": "camps at the ice edge, clear lenses, a people with one short fire a day",
+ "seed": 5,
+ "scale": "families",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Notch",
+  "from": "studio",
+  "g": 1.0,
+  "T": -3,
+  "air": "0.8 bar, nitrogen and oxygen, very clear",
+  "light": "yellow dwarf, 5800 K, seen for one hour between two peaks",
+  "needs": "A steep valley in deep shade with a slow blue glacier, a gravel flat, a milky stream, wet moss and dwarf willow no higher than a hand, small white grouse and fish under the ice."
+ },
+ "tale": {
+  "idea": "Forty people have one art. Each morning they lick a slab of glacier ice to a lens, and at noon, when the sun stands in the notch between two peaks, they have fire for an hour. By evening the lens has dripped away.",
+  "body": "A metre and a fifth tall, round, grey furred except for the face and palms. The tongue is long, broad, hot and slightly rough, and older people have a flat place on it. They shuffle on ice and never slip.",
+  "senses": "Sight close up is superb. They find a bubble the size of a flea's egg in a hand of ice. The tongue feels a bump thinner than a hair. Hearing is poor, as the glacier groans all day.",
+  "needs": "Raw fish, grouse, and moss that must be cooked or it cramps the belly. An hour of sun through the lens boils five litres, so everyone has half a cup of hot soup, and drinks it slowly.",
+  "fears": "Cloud at noon. Two days of it mean cold food, five mean cramps, and in the worst year on record it lasted nineteen. A scratch on the lens is feared nearly as much, and gloves are worn near it.",
+  "beauty": "The bright spot, smaller than a fingernail, sitting on black moss. Nobody speaks when it lands. Children are lifted up in turn to look at the glow through a slip of smoked fish skin.",
+  "together": "All forty work one slab. Six lick, two turn it, the rest hunt or cut moss, and the turns pass round by the day. The eldest licker says when it is clear, and nobody else may say so.",
+  "quarrel": "The two are set to lick the same slab from opposite sides. Six hours later they are looking at each other through it, much enlarged and upside down, and it is hard to keep a grudge at that angle.",
+  "memory": "By scorch marks. Every noon the first instant of the spot is let fall on a long birch-grey plank of driftwood, one dot a day. There are fifty-three planks. Blank places are cloudy days, and are read out as well.",
+  "dead": "Laid in a slot cut in the upper glacier, with a small finished lens on the chest. The ice carries them down past the camp in about two hundred years, and those who are seen going by are greeted by name.",
+  "streets": "Seven low huts of moss turf stand in a half ring open to the notch, so that each door has the sun at the same minute. In the middle is a trodden circle, a pair of forked poles and a black hearth.",
+  "fields": "They comb the moss flats and leave every third strip to grow. The moss is too damp to burn by itself. It glows only while the lens feeds it, and that is why the fire ends with the sun.",
+  "boats": "One sledge with fish-bone runners brings the slab down from the ice, eight people on the ropes. The stream is too fast and stony for boats. Nobody has been further than the third bend.",
+  "sky": "They know one hour of sun very well and are vague about the rest. The peaks are said to be two people holding a lens, and the blue sky is the thin part near its rim.",
+  "leaves": "A round patch of black glass and ash a metre wide on the gravel, the planks if anyone finds them, and seven rings of green turf. The lenses leave a damp spot that is dry the next day.",
+  "orbit": "Nothing from high orbit except a glacier forty kilometres long. With a good telescope, at noon exactly, one spark in the valley's shadow, a metre wide, for as long as the angle holds.",
+  "door": "A flap of grouse skins, feathers inward, and a stick with a lump of clear ice on it. The visitor is expected to give it one lick, for politeness, and to wipe their chin before coming in."
+ },
+ "tongue": {
+  "round": 0.85,
+  "rise": 0.5,
+  "taper": 0.5,
+  "lean": 2,
+  "closed": 0.8,
+  "heavy": 0.45,
+  "even": 0.8,
+  "beat": 2,
+  "nest": 1,
+  "rough": 0.45,
+  "accent": 0.03,
+  "colours": [
+   {"name": "turf", "refl": [0.1, 0.12, 0.05], "why": "wet moss stacked in blocks"},
+   {"name": "old ice", "refl": [0.45, 0.62, 0.7], "why": "glacier ice with the air squeezed out"},
+   {"name": "hearth", "refl": [0.03, 0.03, 0.03], "why": "moss char trodden into gravel"},
+   {"name": "grouse", "refl": [0.7, 0.68, 0.62], "why": "white winter feathers on doors and hoods"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "none; after the hour is over they go by starlight on ice"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.2, "mass": 38, "door": [0.7, 1.0], "reach": 1.4, "step": 0.12, "room": 2},
+   "senses": {"sight": 0.7, "smell": 0.05, "sound": 0.05, "touch": 0.2},
+   "stands": {"T": [-12, 6], "plough": 0},
+   "time": {"now": 0, "came": -2600, "age": 24},
+   "number": {"dense": 0.1, "grow": 0.0002, "house": 6, "town": 0},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.35, "garden": 0.25, "orchard": 0, "fish": 0.4, "brought": 0, "land": 400, "water": 0},
+   "craft": {"earth": 0.15, "wood": 0.1, "stone": 0.05, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0},
+   "carry": ["foot"],
+   "piece": 0.2,
+   "power": 14,
+   "share": {"enclosed": 0, "split": 1, "order": 0.3, "rich": 0.1, "war": 0},
+   "sacred": {"much": 0.25, "high": 0.2, "water": 0.3, "dead": "apart"},
+   "habits": {"green": 1, "closed": 0.1, "yard": 0, "straight": 0.1, "hedge": 0, "avenue": 0, "open": 0.7}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "fur": {"kind": 4, "refl": [0.17, 0.11, 0.07], "rough": 0.95, "spot": 0.6},
+   "lens": {"kind": 6, "refl": [0.8, 0.9, 0.95], "tran": [0.1, 0.04, 0.03], "rough": 0.03, "f0": 0.02, "spot": 0.02, "bump": 0.1},
+   "berg": {"kind": 4, "refl": [0.55, 0.7, 0.78], "rough": 0.5, "spot": 0.15},
+   "ember": {"refl": [1, 0.8, 0.5], "emit": [900, 560, 220]}
+  },
+  "place": {
+   "land": [{"op": "noise", "h": 1, "r": 30}, {"op": "floor", "at": [0, 8], "r": 9, "h": 0, "flat": 0.4}],
+   "soil": {"col": [0.24, 0.23, 0.22], "col2": [0.55, 0.57, 0.6], "patch": 9},
+   "things": {
+    "lens": {
+     "parts": [
+      {
+       "p": "loft",
+       "mat": "lens",
+       "tip": 52,
+       "at": [0, 0, 2.0],
+       "pts": [[0, 0, -0.17], [0, 0, -0.1], [0, 0, 0], [0, 0, 0.1], [0, 0, 0.17]],
+       "w": [0.05, 0.62, 0.98, 0.62, 0.05],
+       "h": [0.05, 0.62, 0.98, 0.62, 0.05],
+       "n": 40
+      },
+      {"p": "tube", "mat": "greywood", "rep": 2, "pts": [[-0.3, "i*2.0-1.0", 0], [0, "i*2.12-1.06", 1.6], [0.15, "i*2.2-1.1", 2.2]], "r": [0.06, 0.05, 0.03]},
+      {"p": "tube", "mat": "greywood", "rep": 2, "pts": [[-0.03, "i*2.12-1.06", 1.6], [-0.3, "i*2.0-1.0", 2.3]], "r": [0.05, 0.03], "soft": 1},
+      {"p": "tube", "mat": "greywood", "pts": [[0, -1.1, 1.5], [0, 1.1, 1.5]], "r": [0.05], "soft": 1}
+     ]
+    },
+    "hearth": {
+     "parts": [
+      {"p": "heap", "mat": "wood", "r": 0.45, "h": 0.35, "n": 30, "size": [0.05, 0.14]},
+      {"p": "light", "mat": "ember", "at": [0, 0, 0.36], "r": 0.045, "hue": [1, 0.6, 0.25], "power": 26},
+      {"p": "heap", "mat": "stone", "r": 0.9, "h": 0.12, "n": 26, "size": [0.08, 0.16]}
+     ]
+    },
+    "huddler": {
+     "vars": {"k": [0.75, 1.05]},
+     "parts": [
+      {
+       "p": "body",
+       "mat": "fur",
+       "s": "k",
+       "cell": 0.045,
+       "blend": 0.06,
+       "bones": [
+        [0, 0, 0.3, 0.03, 0, 0.95, 0.34, 0.25],
+        [0.03, 0, 1.1, 0.09, 0, 1.22, 0.13, 0.14],
+        [0, 0.16, 0.2, 0.38, 0.2, 0.28, 0.13, 0.09],
+        [0, -0.16, 0.2, 0.38, -0.2, 0.28, 0.13, 0.09],
+        [0.05, 0.24, 0.8, 0.42, 0.12, 0.7, 0.08, 0.06],
+        [0.05, -0.24, 0.8, 0.42, -0.12, 0.7, 0.08, 0.06]
+       ]
+      },
+      {"p": "ball", "mat": "skin", "at": ["0.2*k", 0, "1.2*k"], "r": "k*0.075", "n": 7}
+     ]
+    },
+    "ice": {
+     "vars": {"w": [14, 30], "h": [24, 40]},
+     "parts": [{"p": "ball", "mat": "berg", "at": [0, 0, "h*0.2"], "r": "w", "flat": "h/w*0.8", "rough": 0.4, "n": 34, "dirt": 0.15}]
+    },
+    "tentskin": {
+     "parts": [
+      {"p": "turned", "mat": "fur", "prof": [[2, 0], [1.9, 0.5], [1.1, 1.7], [0.15, 2.4]], "soft": 3, "cut": [-16, 16], "rough": 0.12, "th": 0.06},
+      {"p": "tube", "mat": "palewood", "rep": 5, "pts": [["1.6*cos(72*i)", "1.6*sin(72*i)", 0], ["0-0.4*cos(72*i)", "0-0.4*sin(72*i)", 3.1]], "r": [0.035], "soft": 1}
+     ]
+    }
+   },
+   "layers": [
+    {"how": "one", "thing": "lens", "at": [0, 9], "yaw": 118},
+    {"how": "one", "thing": "hearth", "at": [1.0, 7.1]},
+    {
+     "how": "ring",
+     "thing": "huddler",
+     "n": 17,
+     "r": 2.9,
+     "rows": 2,
+     "step": 1.1,
+     "at": [1.0, 7.1],
+     "arc": [-10, 250],
+     "yaw": "in",
+     "kinds": 9,
+     "jit": 0.12,
+     "free": 0.3
+    },
+    {"how": "row", "thing": "ice", "at": [-150, 110], "to": [170, 95], "n": 13, "jit": 0.3, "yaw": "any", "kinds": 6, "lift": -3},
+    {"how": "one", "thing": "tentskin", "at": [-8.5, 15], "yaw": -40},
+    {"how": "one", "thing": "tentskin", "at": [-13, 20], "yaw": -60, "seed": 22},
+    {"how": "one", "thing": "tentskin", "at": [9.5, 17], "yaw": 200, "seed": 23},
+    {"how": "field", "thing": "pebble", "box": [-16, -3, 16, 30], "step": 0.8, "jit": 0.45, "yaw": "any", "keep": 0.7, "free": 0.8},
+    {"how": "field", "thing": "boulder", "box": [-60, 24, 60, 80], "step": 9, "jit": 0.45, "yaw": "any", "keep": 0.4}
+   ],
+   "light": {"sun": [118, 34], "K": 6000, "haze": 0.1, "cloud": 0.12},
+   "views": {"far": {"eye": [-3.2, 0.4, 1.7], "look": [0.6, 9, 1.7], "fov": 54}}
+  }
+ }
+}

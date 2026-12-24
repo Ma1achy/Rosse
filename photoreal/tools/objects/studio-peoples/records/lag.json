@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "lag",
+ "name": "Lag",
+ "base": "long low towns for very long bodies with slow nerves",
+ "seed": 107,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Reach",
+  "from": "studio",
+  "g": 0.6,
+  "T": 24,
+  "air": "1.6 bar, nitrogen and oxygen, damp",
+  "light": "orange star, 5000 K, warm haze",
+  "needs": "Level warm marsh with reeds three metres high, mud banks, slow brown water, wading birds that perch on long backs, no hills and no cold season."
+ },
+ "tale": {
+  "idea": "They are sixty metres long and feel their tails a minute late, so tails are watched by hired children. If a tail is trodden on at noon its owner says so at one minute past. One room is one street.",
+  "body": "Sixty metres of body, a metre thick, on forty pairs of short legs, brown and ringed like a worm. The front end lifts to two metres and has four thin arms. At a hurry it goes as fast as a child strolls.",
+  "senses": "The head sees and hears in good time. Touch comes up the nerves at a metre a second, so the middle of the body is half a minute behind the news and the tail a full one.",
+  "needs": "Reeds, forty kilos wet each day, eaten while lying down. Warm mud for the skin. And somebody small at the far end, to look out for carts, fires and nibbling birds.",
+  "fears": "Doors. A door that swings shut behind the head may meet the back for the next forty seconds. Fire is worse, and the smell of it empties a street before anyone has felt a thing.",
+  "beauty": "A clean curve. When someone rounds a corner and every pair of legs steps in the same prints, people watch to the end. They clap when the tail has passed, and the bow comes later.",
+  "together": "Children are only six metres long, so their news is six seconds old. They earn reed cakes as tail watchers till they grow past twenty metres. The street's four oldest heads decide things, lying nose to nose.",
+  "quarrel": "Quarrels are held with both tails tied together, sixty metres behind the argument. Whoever pulls, the other learns of it a minute on. They have to agree what is being answered, and by then most have cooled.",
+  "memory": "Notches on a rail along the wall, at the height of the back. A body going home rubs its whole history from nose to tail. New notches are cut at the door end each spring.",
+  "dead": "They die from the front backward. Friends sit by the tail for the last minute, since it has not heard yet. The body is laid straight in the marsh, and willows are planted along it, one every metre.",
+  "streets": "Each house is one passage, seventy metres long and three wide, thatched, with a door at both ends. They lie side by side like the teeth of a comb. Tail tips stick out at the back with small flags on.",
+  "fields": "Reeds are cut in stripes the width of a mouth, a kilometre long, so nobody has to turn. A second crop of water roots grows between. The birds are paid in grubs, by an old understanding.",
+  "boats": "Rafts eighty metres long, for one passenger, with a child at the back holding the steering pole and a bell. Two bells means the tail is aboard. The front must wait for it.",
+  "sky": "Heads look up at dusk and see the first star. They say the tail is still in the afternoon. A long body can lie across the hour, which they think is why they are patient.",
+  "leaves": "Low ridges of rotted thatch, seventy metres long, side by side in tens. Rows of old willows, sixty to a row. Between them the ground is packed hard and slightly hollow.",
+  "orbit": "Brown combs on green marsh, each tooth seventy metres long, thirty teeth to a comb. Along one edge runs a line of coloured specks, the flags, and smaller dots sit beside them.",
+  "door": "A round doorway two metres high, padded with reed on both jambs. A child at the far end shouts whose house it is. The owner is already looking at you and will feel the draught presently."
+ },
+ "tongue": {
+  "round": 0.35,
+  "rise": 0.04,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.75,
+  "heavy": 0.25,
+  "even": 0.9,
+  "beat": 1.2,
+  "nest": 1,
+  "rough": 0.55,
+  "accent": 0.03,
+  "colours": [
+   {"name": "thatch", "refl": [0.33, 0.25, 0.14], "why": "reed, renewed every nine years"},
+   {"name": "mud", "refl": [0.14, 0.1, 0.07], "why": "floors and lower walls, kept damp for the skin"},
+   {"name": "reed green", "refl": [0.1, 0.17, 0.05], "why": "the marsh on every side"},
+   {"name": "flag orange", "refl": [0.65, 0.22, 0.03], "why": "a tail must be seen by carts"}
+  ],
+  "lamp": {"K": 1900, "high": 1.2, "each": 30, "why": "Clay lamps hung every ten metres along the passage, plus one at the tail."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 2.0, "mass": 28000, "door": [2.0, 2.2], "reach": 2.4, "step": 0.1, "limbs": 84, "room": 90},
+   "senses": {"sight": 0.5, "smell": 0.12, "sound": 0.33, "touch": 0.05},
+   "stands": {"T": [15, 32], "plough": 0.03},
+   "time": {"age": 70},
+   "number": {"dense": 1.5, "grow": 0.001, "house": 2, "town": 0},
+   "food": {"grain": 0, "paddy": 0.2, "herd": 0, "garden": 0.75, "orchard": 0, "fish": 0.05, "brought": 0, "land": 20, "water": 1},
+   "craft": {"stone": 0.05, "brick": 0, "lime": 0, "iron": 0.02, "steel": 0, "glass": 0},
+   "carry": ["foot", "boat"],
+   "piece": 8,
+   "power": 2000,
+   "share": {"enclosed": 0.1, "split": 0.8, "order": 0.7, "rich": 0.12, "war": 0},
+   "sacred": {"much": 0.03, "high": 0, "water": 0.8, "dead": "apart"},
+   "habits": {"green": 0, "closed": 0.9, "yard": 0, "straight": 1, "hedge": 0, "curl": 0.2, "avenue": 0.6, "open": 0.2}
+  }
+ },
+ "round": 1
+}

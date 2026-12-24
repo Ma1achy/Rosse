@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "creep",
+ "name": "Creep",
+ "base": "sledge villages that cook on the front of a lava flow",
+ "seed": 115,
+ "scale": "families",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Yard",
+  "from": "studio",
+  "g": 1.05,
+  "T": -9,
+  "air": "0.8 bar, nitrogen, only 11 percent oxygen, so nothing burns",
+  "light": "orange star, 5100 K, thin cloud, long dusk",
+  "needs": "A cold bare plain of old black lava under snow, one slow new flow with a crusted glowing front six metres high, hot springs, lichen, shaggy grazing animals, steam."
+ },
+ "tale": {
+  "idea": "They cannot make fire, for the air is too thin in oxygen to burn anything. But a lava field creeps after them a yard a day. They keep their huts just ahead of it, and hang their pots on its front.",
+  "body": "Stocky, a metre and forty, with huge chests for the thin air and long arms. The skin of the face and hands is dark and hard on one side, the side they usually turn to the wall.",
+  "senses": "They feel heat on the cheek and can place the front with eyes shut. The rock ticks when it is about to shed a slab, and all of them hear that in their sleep.",
+  "needs": "Heat for cooking, for melting snow, and for sleeping near. A pot at arm's length boils in ten minutes. Food is lichen cake, blood sausage and tough meat, which they stew for two days.",
+  "fears": "That it will stop. A flow can go cold in a week, and the next one may be ninety kilometres off across snow. Being overtaken worries them much less. It moves a yard a day.",
+  "beauty": "New rock, just as it goes from orange to grey with a skin like silk. They press patterns in it with a wet stick, and have about an hour. By next week it has been folded under.",
+  "together": "Forty people in nine huts, set in a row along sixty metres of front. The eldest walks the row each morning with a yard stick and says who must shift. Everybody shifts, before breakfast.",
+  "quarrel": "Each puts a stone in front of the wall, side by side. The stone that is swallowed first belongs to the one who was wrong. It takes two days, and most have made it up by then.",
+  "memory": "Things are told while pulling the sledges, one story to a yard. A year has 390 of these, always in the same order. The one for today is about a boy who sat down.",
+  "dead": "They set the dead upright, a few steps ahead, dressed, facing the wall. It arrives in the evening of the third day. The family keeps the hut nearest and does not cook on that stretch.",
+  "streets": "One street with one side. The huts are hide over bent ribs on runners of bone, four metres long, open toward the glow and laced shut toward the cold. The other side of the street is the lava.",
+  "fields": "No fields, as they never see the same ground twice. Lichen comes up quickly on snow the heat has cleared, in a strip fifty metres wide, and the herd grazes along that just ahead of the huts.",
+  "boats": "Sledges are the houses. Four people lean on a rope for as long as it takes to say good morning, and the hut has moved its yard. Old lava gets water poured on it, for a smooth track.",
+  "sky": "The clouds over them are orange underneath at night. They have seen stars mostly on journeys between one flow and the next, and connect them with being cold and hungry.",
+  "leaves": "All that they leave goes under. Someone splitting the rock in later ages would find pot-hook holes in the old fronts, one yard apart, and here and there a hollow in the shape of a person.",
+  "orbit": "A black tongue on white, eleven kilometres long, with a thin orange line at its tip. Against that line sit nine pale grains. Next month they and it are thirty metres farther on.",
+  "door": "A hide flap on the cold side, stiff with frost. Push it and you look straight through the hut to a glowing wall three metres off, with a row of pots. Your eyebrows are at some risk."
+ },
+ "tongue": {
+  "round": 0.6,
+  "rise": 0.6,
+  "taper": 0.35,
+  "lean": 0,
+  "closed": 0.45,
+  "heavy": 0.15,
+  "even": 0.85,
+  "beat": 2.5,
+  "nest": 1,
+  "rough": 0.6,
+  "accent": 0.08,
+  "colours": [
+   {"name": "hide", "refl": [0.3, 0.21, 0.13], "why": "tent walls, smoked by nothing, only greased"},
+   {"name": "lava crust", "refl": [0.04, 0.037, 0.035], "why": "the front as it cools"},
+   {"name": "snow", "refl": [0.84, 0.85, 0.88], "why": "plain on the cold side"},
+   {"name": "ochre", "refl": [0.44, 0.2, 0.06], "why": "clay rubbed on the sledge ribs against the heat"}
+  ],
+  "lamp": {"K": 1300, "high": 2.2, "each": 0, "why": "The only light is the front itself, orange, coming from the side."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.4, "mass": 62, "door": [0.8, 1.4], "reach": 1.9, "room": 2},
+   "senses": {"sight": 0.5, "smell": 0.05, "sound": 0.2, "touch": 0.25},
+   "stands": {"T": [-20, 6], "plough": 0},
+   "number": {"dense": 0.05, "grow": 0.001, "house": 4.5, "town": 0},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.85, "garden": 0.15, "orchard": 0, "fish": 0, "brought": 0, "land": 300, "water": 0},
+   "craft": {"earth": 0, "wood": 0.1, "stone": 0.2, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "concrete": 0, "steel": 0, "beyond": 0},
+   "carry": ["foot"],
+   "piece": 0.4,
+   "power": 800,
+   "share": {"enclosed": 0, "split": 1, "order": 0.6, "rich": 0.1, "war": 0},
+   "sacred": {"much": 0.05, "high": 0, "water": 0, "dead": "apart"},
+   "habits": {"green": 0, "closed": 0.5, "yard": 0, "straight": 0.8, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.5}
+  }
+ },
+ "round": 1
+}

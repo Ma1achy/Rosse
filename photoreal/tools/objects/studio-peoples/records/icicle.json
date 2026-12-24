@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "id": "icicle",
+ "name": "Icicle",
+ "base": "ice people who live in a hot planet's shadow",
+ "seed": 113,
+ "scale": "system",
+ "state": "guests",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "That minds can live in ammonia brine at minus 145 degrees. The shadow is real: behind a dense small star's planet it reaches past the balance point, so a little gas holds the town there.",
+ "world": {
+  "name": "Shade",
+  "from": "studio",
+  "g": 0.0,
+  "T": -145,
+  "air": "none outside; thin ammonia and nitrogen indoors",
+  "light": "orange dwarf, 3900 K, always hidden behind the planet, which glows dull red at the rim",
+  "needs": "A hot dark planet that keeps one face to its star, at 400 degrees, with glassy plains and metal frost on the heights; behind it empty cold shadow, stars, and a train of ice houses."
+ },
+ "tale": {
+  "idea": "Comet people, who would melt in sunlight, came to trade with a hot planet, and live strictly in its shadow. Their town hangs 85,000 kilometres behind it, where the pulls balance. The shadow there is 3,400 kilometres wide and they use the middle.",
+  "body": "Six long arms round a small middle, a metre and a half across, clear and bluish, like a star made of frost. They have no front. They go from house to house by a push and a wait.",
+  "senses": "Heat is their chief sense. They feel a lit lamp at a kilometre and a warm glove at ten metres. The planet's dark side is, to them, a great bright face in the sky.",
+  "needs": "Cold below minus 120 degrees, ammonia brine to drink, and tar from old comets to eat. From the planet they buy tin, glass beads and gossip. They pay in water, which is worth more down there.",
+  "fears": "Drifting. The town must keep to the shadow with small puffs of gas, and a house that slides out of line has about a day before its corners drip. Children wear a cord.",
+  "beauty": "A long icicle with no bubbles in it. They also admire rust, which they had never seen, and hang iron nails in the best room where the guests can watch them do nothing.",
+  "together": "Eleven thousand live there, in clusters of six, joined arm to arm when they rest. The puffer, who tends the gas jets, outranks everyone. The post goes to whoever has been frightened by it most.",
+  "quarrel": "Both hold one icicle, an arm at each end, and talk. Anger makes them warm. The one whose end melts first has lost, and says so, and they each keep half.",
+  "memory": "Layers. A new skin of ice is frozen on the house for each year of trading, with a bead in it. Hold up a lamp, a cold one, and 640 beads can be counted going in.",
+  "dead": "A dead one is let go toward the edge of the shadow. When it reaches the light it shines, grows a tail for an hour or so, and is gone. The town turns to look.",
+  "streets": "Houses are hollow cones of white ice, five to eighty metres long, strung point outward on cables. Small ones ride at the thin end and big ones near the planet. A gap is left down the middle for traffic.",
+  "fields": "Tar is scraped from three black comets moored alongside, and yeast is grown on it in dark tubs. Each comet lasts eighty years. A fourth is on its way and has been for some time.",
+  "boats": "Ice sledges with one gas jet. For the planet they lower a kettle: a flask with nine silvered walls, holding one trader. It has four hours down there, two of them for tea.",
+  "sky": "They have never seen the star they live beside. They know it as a thin red ring round the planet's edge, and a rumour. Hosts send up paintings of it, which are hung facing the wall.",
+  "leaves": "A few cables, and a scatter of beads. The ice would wander into the light within a season and blow away. The hosts would still have the kettle, eleven tonnes of it, and a taste for ice water.",
+  "orbit": "A black disc with a red rim, and behind it a long white spike pointing straight away from the sun. It is forty kilometres from the blunt end to the tip, made of about three thousand houses.",
+  "door": "A curtain of frost needles, which must be parted slowly. Please leave your heat outside: there is a hook for lamps and a box for hands. Tea is served at minus 90 and is thought scalding."
+ },
+ "tongue": {
+  "round": 0.7,
+  "rise": 6,
+  "taper": 0.95,
+  "lean": 0,
+  "closed": 0.8,
+  "heavy": 0.6,
+  "even": 0.7,
+  "beat": 8,
+  "nest": 3,
+  "rough": 0.15,
+  "accent": 0.02,
+  "colours": [
+   {"name": "clean ice", "refl": [0.78, 0.83, 0.86], "why": "water ice frozen in thin skins"},
+   {"name": "frost", "refl": [0.86, 0.87, 0.88], "why": "grows on every edge that is let alone"},
+   {"name": "comet tar", "refl": [0.03, 0.025, 0.02], "why": "food stores and the moored comets"},
+   {"name": "tin", "refl": [0.5, 0.5, 0.48], "why": "bought from the planet and used for best"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "No lamps: a flame would hurt them, and they see by heat and starlight."}
+ },
+ "round": 1
+}

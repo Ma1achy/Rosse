@@ -1,0 +1,204 @@
+{
+ "v": 1,
+ "id": "shuck",
+ "name": "Shuck",
+ "base": "towns that build with their own cast skins",
+ "seed": 5,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Husk",
+  "from": "studio",
+  "g": 0.8,
+  "T": 19,
+  "air": "1.4 bar, nitrogen with 28 parts in a hundred oxygen",
+  "light": "yellow dwarf, 5600 K, hazy",
+  "needs": "Dry warm hills of chalk with little timber, streams full of snails, low limy scrub, soft rain in one season and no frost, so that a standing skin lasts."
+ },
+ "tale": {
+  "idea": "Once a year each of them splits down the back and steps out, and the old skin stays standing. Families oil it and set it beside last year's. House walls are made of these, smallest nearest the door.",
+  "body": "Six limbs, four for walking and two for work, under a brown shell two millimetres thick. They grow all their lives: 20 centimetres at the first moult, 1.5 metres at thirty, 1.9 at eighty. They walk with a dry click.",
+  "senses": "Two wide eyes see well in dim rooms. Bristles on the arms feel a draught through a wall, so a badly packed joint between two skins keeps the whole family awake.",
+  "needs": "Lime, above all. Each new shell takes four kilos of it, eaten as ground snail in porridge during the month before. They want warmth, dry air and nut oil for the walls.",
+  "fears": "The three soft days after a moult, when a dropped cup can cripple. Neighbours stop carrying anything heavy in that street, and the soft one is fed with a wooden spoon.",
+  "beauty": "A clean shed with the eyelids whole is admired and walked round. People also like the place, about a third of the way down any wall, where a child's skins suddenly stop slouching.",
+  "together": "Eight to a house, three generations, all moulting in different months so that somebody is always hard. The one with the most skins in the wall decides about money and roofs.",
+  "quarrel": "Both go and stand beside their own skins from the year it began. They must argue at that height, kneeling if need be. Old grudges are tiring on the knees and most are settled before noon.",
+  "memory": "Each skin has a line scratched across the chest the evening it is shed: harvest, illness, who visited. A house of eighty years holds about four hundred lines, read from the door inward.",
+  "dead": "The last shell is the only full one. It is packed with chalk, sealed with wax and stood at the inner end of its row, and no roof beam is ever rested on it.",
+  "streets": "Houses are wedges. The roof starts at knee height by the door and climbs to two and a half metres at the back, following the skins. Split backs face the lane, plugged with moss and clay.",
+  "fields": "Limebush in rows, nut trees, and shallow snail ponds edged with stones. A pond of 200 square metres hardens one family. Empty snail shells are spread on the lanes and crunch.",
+  "boats": "Broad rafts of forty belly plates, pitched at the seams and poled along the streams. Only skins bought from strangers are used, since nobody will stand on an uncle.",
+  "sky": "The sun swells slightly every eleven years and they have a word for it that also means shedding. They expect to find its old skin somewhere, and look for it at dawn.",
+  "leaves": "Oiled shells outlast the roofs by sixty years. An empty village is rows of brown figures standing in grass in order of size, all with their backs open.",
+  "orbit": "Brown shining patches 300 metres across on pale chalk hills, each beside a string of round ponds. At low sun the towns glint like wet seed.",
+  "door": "A gap between two infants' skins, one from each side of the family, each 20 centimetres high. Visitors bend nearly double, and are greeted by the time they can stand up."
+ },
+ "tongue": {
+  "round": 0.6,
+  "rise": 0.5,
+  "taper": -0.1,
+  "lean": 2,
+  "closed": 0.8,
+  "heavy": 0.35,
+  "even": 0.75,
+  "beat": 0.35,
+  "nest": 3,
+  "rough": 0.35,
+  "accent": 0.1,
+  "colours": [
+   {"name": "oiled shell", "refl": [0.28, 0.13, 0.05], "why": "chitin darkened by nut oil"},
+   {"name": "chalk", "refl": [0.68, 0.66, 0.58], "why": "the hill they stand on"},
+   {"name": "moss plug", "refl": [0.1, 0.14, 0.05], "why": "packing in the split backs"},
+   {"name": "new skin", "refl": [0.62, 0.5, 0.33], "why": "this year's shell before oiling"}
+  ],
+  "lamp": {"K": 1900, "high": 0.9, "each": 30, "why": "Nut oil in snail shells, set at the feet of the skins so faces are lit from below"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 48, "door": [0.8, 1.0], "reach": 1.9, "step": 0.12, "limbs": 6, "room": 6},
+   "senses": {"sight": 0.6, "smell": 0.1, "sound": 0.1, "touch": 0.2, "band": [400, 720]},
+   "stands": {"T": [10, 30]},
+   "number": {"dense": 45, "house": 8, "town": 0.03},
+   "food": {"grain": 0.3, "paddy": 0, "herd": 0, "garden": 0.2, "orchard": 0.2, "fish": 0.3, "brought": 0, "water": 0.3},
+   "craft": {"wood": 0.2, "stone": 0.3, "brick": 0, "iron": 0.05},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 0.5,
+   "power": 120,
+   "share": {"war": 0.1, "rich": 0.4},
+   "sacred": {"much": 0.04, "high": 0.2, "water": 0.2, "dead": "none"},
+   "habits": {"closed": 0.8, "yard": 0.2, "straight": 0.3, "hedge": 0.3}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "husk": {"kind": 0, "refl": [0.36, 0.2, 0.07], "tran": [0.42, 0.2, 0.05], "rough": 0.4},
+   "husk2": {"kind": 0, "refl": [0.42, 0.3, 0.14], "tran": [0.36, 0.24, 0.09], "rough": 0.4},
+   "body": {"kind": 8, "refl": [0.1, 0.06, 0.045], "tran": [0.05, 0.02, 0.01], "rough": 0.35, "nv": 1}
+  },
+  "place": {
+   "land": [{"op": "noise", "h": 1.2, "r": 50}, {"op": "noise", "h": 60, "r": 500}],
+   "soil": {"col": [0.27, 0.2, 0.12], "col2": [0.33, 0.27, 0.16]},
+   "things": {
+    "skin": {
+     "vars": {"s": 1, "c": [0, 1]},
+     "parts": [
+      {
+       "p": "body",
+       "mat": "husk",
+       "when": "c-0.45",
+       "s": "s",
+       "bones": [
+        [0, 0, 0.95, 0.06, 0, 1.45, 0.17, 0.16],
+        [0.06, 0, 1.45, 0.22, 0, 1.72, 0.07, 0.06],
+        [0.22, 0, 1.76, 0.42, 0, 1.7, 0.12, 0.05],
+        [0.2, 0, 1.85, -0.02, 0, 2.02, 0.05, 0.015],
+        [0, 0.12, 0.95, 0.08, 0.2, 0.5, 0.08, 0.055],
+        [0, -0.12, 0.95, 0.08, -0.2, 0.5, 0.08, 0.055],
+        [0.08, 0.2, 0.5, -0.04, 0.2, 0.04, 0.055, 0.045],
+        [0.08, -0.2, 0.5, -0.04, -0.2, 0.04, 0.055, 0.045],
+        [0.04, 0.16, 1.4, 0.22, 0.3, 1.12, 0.055, 0.045],
+        [0.04, -0.16, 1.4, 0.22, -0.3, 1.12, 0.055, 0.045],
+        [0.22, 0.3, 1.12, 0.34, 0.16, 1.36, 0.045, 0.03],
+        [0.22, -0.3, 1.12, 0.34, -0.16, 1.36, 0.045, 0.03],
+        [0.03, 0.16, 1.2, 0.16, 0.32, 0.9, 0.05, 0.04],
+        [0.03, -0.16, 1.2, 0.16, -0.32, 0.9, 0.05, 0.04],
+        [0.16, 0.32, 0.9, 0.38, 0.24, 0.86, 0.04, 0.03],
+        [0.16, -0.32, 0.9, 0.38, -0.24, 0.86, 0.04, 0.03]
+       ],
+       "cell": 0.045,
+       "blend": 0.03
+      },
+      {
+       "p": "body",
+       "mat": "husk2",
+       "when": "0.45-c",
+       "s": "s",
+       "bones": [
+        [0, 0, 0.95, 0.06, 0, 1.45, 0.17, 0.16],
+        [0.06, 0, 1.45, 0.22, 0, 1.72, 0.07, 0.06],
+        [0.22, 0, 1.76, 0.42, 0, 1.7, 0.12, 0.05],
+        [0.2, 0, 1.85, -0.02, 0, 2.02, 0.05, 0.015],
+        [0, 0.12, 0.95, 0.08, 0.2, 0.5, 0.08, 0.055],
+        [0, -0.12, 0.95, 0.08, -0.2, 0.5, 0.08, 0.055],
+        [0.08, 0.2, 0.5, -0.04, 0.2, 0.04, 0.055, 0.045],
+        [0.08, -0.2, 0.5, -0.04, -0.2, 0.04, 0.055, 0.045],
+        [0.04, 0.16, 1.4, 0.22, 0.3, 1.12, 0.055, 0.045],
+        [0.04, -0.16, 1.4, 0.22, -0.3, 1.12, 0.055, 0.045],
+        [0.22, 0.3, 1.12, 0.34, 0.16, 1.36, 0.045, 0.03],
+        [0.22, -0.3, 1.12, 0.34, -0.16, 1.36, 0.045, 0.03],
+        [0.03, 0.16, 1.2, 0.16, 0.32, 0.9, 0.05, 0.04],
+        [0.03, -0.16, 1.2, 0.16, -0.32, 0.9, 0.05, 0.04],
+        [0.16, 0.32, 0.9, 0.38, 0.24, 0.86, 0.04, 0.03],
+        [0.16, -0.32, 0.9, 0.38, -0.24, 0.86, 0.04, 0.03]
+       ],
+       "cell": 0.045,
+       "blend": 0.03
+      }
+     ]
+    },
+    "alive": {
+     "parts": [
+      {
+       "p": "body",
+       "mat": "body",
+       "bones": [
+        [0, 0, 0.9974999999999999, 0.063, 0, 1.5225, 0.17850000000000002, 0.168],
+        [0.063, 0, 1.5225, 0.231, 0, 1.806, 0.07350000000000001, 0.063],
+        [0.231, 0, 1.848, 0.441, 0, 1.785, 0.126, 0.052500000000000005],
+        [0.21000000000000002, 0, 1.9425000000000001, -0.021, 0, 2.121, 0.052500000000000005, 0.01575],
+        [0, 0.126, 0.9974999999999999, 0.084, 0.21000000000000002, 0.525, 0.084, 0.05775],
+        [0, -0.126, 0.9974999999999999, 0.084, -0.21000000000000002, 0.525, 0.084, 0.05775],
+        [0.084, 0.21000000000000002, 0.525, -0.042, 0.21000000000000002, 0.042, 0.05775, 0.04725],
+        [0.084, -0.21000000000000002, 0.525, -0.042, -0.21000000000000002, 0.042, 0.05775, 0.04725],
+        [0.042, 0.168, 1.47, 0.231, 0.315, 1.1760000000000002, 0.05775, 0.04725],
+        [0.042, -0.168, 1.47, 0.231, -0.315, 1.1760000000000002, 0.05775, 0.04725],
+        [0.231, 0.315, 1.1760000000000002, 0.35700000000000004, 0.168, 1.4280000000000002, 0.04725, 0.0315],
+        [0.231, -0.315, 1.1760000000000002, 0.35700000000000004, -0.168, 1.4280000000000002, 0.04725, 0.0315],
+        [0.0315, 0.168, 1.26, 0.168, 0.336, 0.9450000000000001, 0.052500000000000005, 0.042],
+        [0.0315, -0.168, 1.26, 0.168, -0.336, 0.9450000000000001, 0.052500000000000005, 0.042],
+        [0.168, 0.336, 0.9450000000000001, 0.399, 0.252, 0.903, 0.042, 0.0315],
+        [0.168, -0.336, 0.9450000000000001, 0.399, -0.252, 0.903, 0.042, 0.0315]
+       ],
+       "cell": 0.035,
+       "blend": 0.03
+      }
+     ]
+    },
+    "home": {
+     "vars": {"r": [2.9, 3.6]},
+     "parts": [
+      {
+       "p": "thing",
+       "of": "skin",
+       "rep": "floor(r*6.2)",
+       "at": ["r*cos(16+328*e)", "r*sin(16+328*e)", 0],
+       "turn": "16+328*e+r(i)*16-8",
+       "vars": {"s": "mix(0.45,1.08,abs(2*e-1)*-1+1)"}
+      },
+      {"p": "tube", "mat": "wood", "pts": [["r*cos(16)", "r*sin(16)", 0], ["r*cos(16)", "r*sin(16)", 2.4]], "r": [0.08], "soft": 1},
+      {"p": "tube", "mat": "wood", "pts": [["r*cos(16)", "0-r*sin(16)", 0], ["r*cos(16)", "0-r*sin(16)", 2.4]], "r": [0.08], "soft": 1},
+      {"p": "fan", "mat": "thatch", "at": [0, 0, 2.55], "r": [0.05, "r*1.12"], "z": [2.0, 0], "th": 0.16, "curve": 0.1, "n": 8, "dirt": 0.3},
+      {"p": "light", "mat": "flame", "at": [0, 0, 0.9], "r": 0.16, "power": 6}
+     ]
+    }
+   },
+   "layers": [
+    {"how": "one", "thing": "home", "at": [-4.4, 9.5], "yaw": -62, "clear": 4, "kinds": 1},
+    {"how": "one", "thing": "home", "at": [5.2, 12], "yaw": -128, "clear": 4, "seed": 31},
+    {"how": "field", "thing": "home", "box": [-34, 20, 38, 72], "step": 11, "jit": 0.45, "yaw": "any", "keep": 0.8, "free": 4.5, "clear": 4, "kinds": 5},
+    {"how": "one", "thing": "alive", "at": [0.6, 7.2], "yaw": 100},
+    {"how": "one", "thing": "alive", "at": [1.5, 8.0], "yaw": -100, "size": 0.72, "seed": 41},
+    {"how": "field", "thing": "alive", "box": [-12, 12, 14, 40], "step": 6, "jit": 0.45, "yaw": "any", "keep": 0.5, "free": 0.6},
+    {"how": "field", "thing": "drytuft", "box": [-22, -4, 24, 40], "step": 0.9, "jit": 0.45, "yaw": "any", "free": 0.5, "keep": 0.6},
+    {"how": "field", "thing": "broadtree", "box": [-120, 70, 120, 160], "step": 15, "jit": 0.45, "yaw": "any", "keep": 0.4}
+   ],
+   "light": {"sun": [118, 8], "K": 5000, "haze": 0.3, "cloud": 0.2},
+   "views": {"far": {"eye": [0.2, 0.6, 1.9], "look": [0.6, 12, 1.7], "fov": 60}}
+  }
+ }
+}

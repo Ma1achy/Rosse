@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "trundle",
+ "name": "Trundle",
+ "base": "parents rolling eggs on a road round their world",
+ "seed": 1111,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Rut",
+  "from": "studio",
+  "g": 0.4,
+  "T": 21,
+  "air": "1.2 bar, nitrogen and oxygen",
+  "light": "orange-yellow dwarf, 5200 K, warm and steady",
+  "needs": "A small dry world with one unbroken belt of land round it, rolling hills of red earth, short grass, a hard pale road, water every fifteen kilometres, thorn trees for brakes and shade."
+ },
+ "tale": {
+  "idea": "Their eggs weigh as much as millstones and spoil if they lie still for a day. So parents roll them round a sunny road for a year, and are back home on the morning of hatching.",
+  "body": "Two metres tall, 110 kilos, with four stout legs, two long arms and a padded chest to push with. They lean forward even at table, and plates are set accordingly.",
+  "senses": "They feel through the palms. A parent can tell by the wobble which side the child is lying on. Ears catch an egg coming downhill from behind at half a kilometre.",
+  "needs": "Grass seed, thorn gum and stewed roots, eaten walking. Thirty kilometres a day for 450 days, which is their year, makes 13,500 and goes once round the world. The egg itself wants sun, and turning.",
+  "fears": "A steep hill with a wet road. An egg is 1.1 metres across, 1.4 tonnes, and has right of way over everything. Low stone walls stand at every bend, scarred on the uphill side.",
+  "beauty": "A shell worn evenly. After a year of road the thick grey rind is polished to cream with a faint red band, and no two bands are alike. Hatched halves are kept as baths.",
+  "together": "Two parents push and one friend walks ahead with a wedge. Friends are booked years before. At home the other households of the lane share the farm work and keep a tally.",
+  "quarrel": "They walk it off, strictly: the pair must go to the next well and back, thirty kilometres, side by side. Whoever still minds may go round again. Nobody has gone three times.",
+  "memory": "Milestones, 13,500 of them, each with a hollow for one thing left by a passing parent. People know their own birth year by where the road had got to with repairs.",
+  "dead": "Buried in the road, wherever they lived, under the paving. Every egg of the year then passes over them. Parents slow down a little at a newly laid stone.",
+  "streets": "Towns stand on hills, because of the lifts. Eggs going down one side haul eggs up the other on a rope over the crest. Houses are long, low, red, and parallel to the slope.",
+  "fields": "Strips of seed grass and root crops on the poleward side of the road, never across it. Hedges are of thorn, thick enough to stop an egg, and are cut to do so.",
+  "boats": "Two-wheeled barrows for baggage, pulled behind. Where a river crosses there is a flat ferry that rocks on purpose, so that nobody's egg lies still.",
+  "sky": "The sun is thought to be doing the same thing they are, and has their sympathy. The moon is the friend with the wedge. An eclipse is a bend in the road.",
+  "leaves": "A paved road right round a planet, dished by use into a gutter as wide as an egg. Grass comes up in every joint, except on the hills, where the rope grooves are.",
+  "orbit": "One pale thread ten metres wide that goes all the way round and joins up with itself. Along it, evenly spaced, some forty thousand grey dots are moving east.",
+  "door": "Wide, round-topped, with no sill and a smooth ramp, and a chock hanging beside it on a string. The mat is worn in the middle by something heavier than feet."
+ },
+ "tongue": {
+  "round": 0.7,
+  "rise": 0.4,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.6,
+  "heavy": 0.75,
+  "even": 0.6,
+  "beat": 1.5,
+  "nest": 1,
+  "rough": 0.5,
+  "accent": 0.1,
+  "colours": [
+   {"name": "red earth", "refl": [0.36, 0.16, 0.09], "why": "walls of the ground they stand on"},
+   {"name": "road stone", "refl": [0.56, 0.5, 0.42], "why": "pale limestone paving"},
+   {"name": "eggshell", "refl": [0.62, 0.57, 0.47], "why": "polished by the road"}
+  ],
+  "lamp": {"K": 2000, "high": 1.1, "each": 10, "why": "Gum lamps at the lifts and on the friend's hat"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 2, "mass": 110, "door": [1.4, 2.2], "reach": 2.5, "step": 0.1, "limbs": 6, "room": 8},
+   "senses": {"sight": 0.6, "smell": 0.03, "sound": 0.17, "touch": 0.2, "band": [400, 720]},
+   "stands": {"T": [12, 29]},
+   "number": {"dense": 14, "house": 6, "town": 0.08},
+   "food": {"grain": 0.55, "paddy": 0, "herd": 0, "garden": 0.4, "orchard": 0.05, "fish": 0, "brought": 0, "land": 1.8},
+   "craft": {"stone": 0.8, "earth": 0.8, "wood": 0.4, "brick": 0.3},
+   "carry": ["foot", "cart"],
+   "piece": 2,
+   "power": 300,
+   "share": {"war": 0, "order": 0.6, "rich": 0.3},
+   "sacred": {"much": 0.15, "high": 0.5, "water": 0, "face": 0, "dead": "none"},
+   "habits": {"straight": 0.4, "hedge": 0.9, "avenue": 0.4, "closed": 0.3, "green": 0, "curl": 0.2}
+  }
+ },
+ "round": 1
+}

@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "answer",
+ "name": "Answer",
+ "base": "mirror hillsides, two far shores writing to one moon, tin and tilt and patience",
+ "seed": 384,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "world": {
+  "name": "Dear Moon",
+  "from": "studio",
+  "g": 0.9,
+  "T": 13,
+  "air": "1 bar, nitrogen and oxygen, clear and dry",
+  "light": "yellow dwarf, 5600 K, strong and clean",
+  "needs": "Two dry hilly coasts nine thousand kilometres apart across an empty ocean, smooth slopes facing the sky, tin in the rocks, sheep turf, rare cloud, and a small close moon that takes three days to cross over."
+ },
+ "tale": {
+  "idea": "Two peoples, an ocean apart, each flash great mirrors at the dark side of the moon. Each sees the other's flashes there, and writes back lovingly to the moon people. This has gone on for six hundred years.",
+  "body": "One people is tall, a metre ninety, and grey furred; the other a metre ten and smooth, with a crest. Both have hands and good shoulders. Each has drawn the moon folk many times, and always as rather like themselves.",
+  "senses": "Keen distance sight in both, helped by brass tubes as long as a bed. The tall see green best, the small see yellow. This accounts for the moon people's well-known tact about colours.",
+  "needs": "Sheep, barley and tin on one shore, fish, beans and tin on the other. Tin is hammered thin on wool and rubbed bright with chalk. Ten square kilometres of it must be kept clean, and that is most people's winter.",
+  "fears": "A silence. Cloud over the far shore once stopped the replies for nineteen days, and here they went through everything they had last written. It had been a remark about onions. It has never been repeated.",
+  "beauty": "The moment after sending, when the dark part of the moon is still dark. It lasts as long as the clerks over there take to read. People hold hands on the hillside, and somebody always coughs.",
+  "together": "Each valley has its own hill of mirrors and two hundred families to tip them, one family to a frame. Wording is settled in the barn the evening before, by a show of hands, and takes until late.",
+  "quarrel": "The quarrel is written out and flashed up, and both sides promise to take the moon's advice. The advice is always kind and never to the point, as the people over there have understood about half.",
+  "memory": "In letter books, sent on the left page and received on the right. The valley libraries hold four thousand of them. One scholar noticed that the moon's folk have summer when it is winter here, and got a prize.",
+  "dead": "The name is sent, with one thing the person was good at. After that the frame they tended is turned face down for a month. The reply has often been that they will look out for them.",
+  "streets": "Low houses stand in rows at the hill's foot, whitewashed, with small windows towards the slope because of the glare. Ladders and long wooden rails run up between the frames. Everyone owns a hat with a wide brim.",
+  "fields": "Barley or beans in the valley floors. Sheep go under the mirrors, which stand on legs three metres high, and in summer they crowd the shade. The grass there grows in stripes, green and straw.",
+  "boats": "Carts on the hill rails, and coasting boats that keep in sight of land. The ocean is held to be endless on both sides. A ship was fitted out once, and turned back because it would have missed the post.",
+  "sky": "Full of friends. The moon is as wide as ours looks and much nearer, and is up for three days at a stretch. When it sets, both peoples wash, sleep, mend tin and draft what to say.",
+  "leaves": "Tin dulls in five years and blows about as grey scale. The frames rot, and then there are bare hills with a grid of post holes, all sloping the same way, on two shores that never compared notes.",
+  "orbit": "Two bright patches, one on each side of an ocean, each three kilometres wide and winking. Between them on the moon's night side comes and goes a grey spot that answers to both.",
+  "door": "A plain door with a slot, and above it a tin plate the size of a tray, tilted upwards. The caller breathes on it and wipes it with a sleeve. Within, someone is asking how to spell affectionately."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 0.6,
+  "taper": 0,
+  "lean": 35,
+  "closed": 0.4,
+  "heavy": 0.3,
+  "even": 0.95,
+  "beat": 2,
+  "nest": 1,
+  "rough": 0.2,
+  "accent": 0.3,
+  "colours": [
+   {"name": "tin", "refl": [0.7, 0.69, 0.66], "why": "beaten sheet on wool, rubbed with chalk"},
+   {"name": "whitewash", "refl": [0.74, 0.72, 0.67], "why": "chalk, the same that cleans the mirrors"},
+   {"name": "turf", "refl": [0.16, 0.18, 0.06], "why": "sheep grass, striped by shade"},
+   {"name": "frame wood", "refl": [0.25, 0.2, 0.14], "why": "oiled poles and long tilting handles"}
+  ],
+  "lamp": {"K": 1900, "high": 0.8, "each": 6, "why": "few and shuttered on sending nights, so as not to muddle the letters"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.9, "mass": 74, "door": [0.8, 2.2], "reach": 2.4},
+   "senses": {"sight": 0.86, "smell": 0.02, "sound": 0.08, "touch": 0.04},
+   "stands": {"T": [0, 26]},
+   "time": {"now": 1700, "came": -2000, "age": 29},
+   "number": {"dense": 40, "house": 5.5, "town": 0.15},
+   "food": {"grain": 0.5, "paddy": 0, "herd": 0.35, "garden": 0.1, "orchard": 0.02, "fish": 0.03, "brought": 0, "land": 1.5, "water": 0.05},
+   "craft": {"earth": 0.4, "wood": 0.8, "stone": 0.4, "brick": 0.1, "lime": 0.5, "glass": 0.6, "iron": 0.3, "steel": 0.05},
+   "carry": ["foot", "cart", "boat"],
+   "piece": 2,
+   "share": {"enclosed": 0.2, "split": 0.4, "order": 0.75, "rich": 0.2, "war": 0},
+   "sacred": {"much": 0.3, "high": 0.8, "water": 0, "dead": "apart"},
+   "habits": {"green": 0.4, "closed": 0.6, "yard": 0.1, "straight": 0.9, "hedge": 0.2, "curl": 0.1, "avenue": 0, "open": 0.25}
+  }
+ },
+ "round": 1
+}

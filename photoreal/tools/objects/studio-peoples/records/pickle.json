@@ -1,0 +1,192 @@
+{
+ "v": 1,
+ "id": "pickle",
+ "name": "Pickle",
+ "base": "salt-sea towns of rope turned to stone",
+ "seed": 8,
+ "scale": "towns",
+ "state": "living",
+ "human": true,
+ "honesty": "plausible",
+ "world": {
+  "name": "Brine",
+  "from": "studio",
+  "g": 0.85,
+  "T": 31,
+  "air": "0.9 bar, nitrogen and oxygen, very dry",
+  "light": "white-yellow star, 6100 K, fierce, with glare off salt",
+  "needs": "A dead sea so salt that nobody sinks, white shore, no trees, no rain, old stranded ships, brown hills, a sweet well now and then, saltbush, pink water at the edges."
+ },
+ "tale": {
+  "idea": "On a dead sea with no timber they knot houses out of old rope and lower them in brine. Salt grows on for a year, and what comes up is stone. A cracked wall is dunked again.",
+  "body": "People of ordinary build with cracked heels and white eyebrows. They wear long cotton shirts, wash little, and move about at dawn and dusk. A knot-maker's hands are wide as a spade by forty.",
+  "senses": "Eyes are kept half shut against the glare. They judge a wall by knocking on it: a dull knock means rope still, a ringing one means stone. Children learn the note by six.",
+  "needs": "Rope is dear. The first of it came from nineteen stranded ships, and now they twist more from saltbush. Drinking water comes from two wells inland, a day's walk by donkey, forty litres to a load.",
+  "fears": "Rain. There has been one shower in living memory, for a quarter of an hour, and it took the edges off every roof. People went out and held blankets over the church.",
+  "beauty": "Big square crystals, the size of a thumbnail, which only grow if the water is left quite still. A house with an even fur of them is talked of along the whole coast. Nobody touches it.",
+  "together": "Eleven families share one crane and one pool, and lend their hands for the lift. The crane master is the lightest eater and the most careful. She decides which house goes in next, and for how long.",
+  "quarrel": "Each party ties a knot the other has to undo. They sit back to back on the quay until both are loose. Some knots have been out four days, with neighbours bringing soup.",
+  "memory": "A short end of rope from every house hangs in the net loft, tied with the family's own knot. They hang in order from the first ship. Loose ends mean a line that finished.",
+  "dead": "The dead are lowered in a net for one year, like the houses. They come up white. They stand along the north beach facing inland, about nine hundred of them, in their good shirts.",
+  "streets": "Houses are round-shouldered, since rope sags before it sets, and are furred white all over. They are set down by the crane wherever there was room. Lanes between them are swept toward the pool, to save the salt.",
+  "fields": "Little grows but saltbush, in rows, for rope and for the goats. Melons are raised in a sunken bed by the wells. Dried brine flies are eaten by the handful and taste of shrimp.",
+  "boats": "Flat rafts of ship plate, for nothing can sink here and nothing needs a keel. They pole along the shore with rope coils. The nearest port is six days away, and buys salt and doorstops.",
+  "sky": "Orbiting freighters pass over at night on the hour. The town was meant to be a stop for them. The old people still set the clock by one, and wave a lantern at it.",
+  "leaves": "In dry air, white rope houses would last for ages, every knot readable. One wet century would leave nineteen iron ships, some goats, and a beach with a faint line of ridges.",
+  "orbit": "A blue-green lake two hundred kilometres long with a white rim. On its south shore is a clump of small white lumps, and over dark square pools stand cranes, each holding one more lump, dripping.",
+  "door": "The doorway is a loop of ship's cable as thick as an arm, turned to rock. A hank of new rope hangs beside it, for repairs. Please do not lean a wet umbrella there."
+ },
+ "tongue": {
+  "round": 0.8,
+  "rise": 0.9,
+  "taper": 0.25,
+  "lean": 4,
+  "closed": 0.7,
+  "heavy": 0.85,
+  "even": 0.55,
+  "beat": 2,
+  "nest": 1,
+  "rough": 0.75,
+  "accent": 0.04,
+  "colours": [
+   {"name": "salt", "refl": [0.82, 0.81, 0.78], "why": "a year of crystals"},
+   {"name": "rope", "refl": [0.36, 0.28, 0.17], "why": "shows where a wall has cracked"},
+   {"name": "rust", "refl": [0.3, 0.11, 0.05], "why": "cranes made from ship masts"},
+   {"name": "brine green", "refl": [0.1, 0.24, 0.22], "why": "deep pools cut in the shore"}
+  ],
+  "lamp": {"K": 2200, "high": 1.3, "each": 25, "why": "Oil lamps set inside thin salt walls, so the whole house glows faintly."}
+ },
+ "numbers": {
+  "like": "wet-green-1900",
+  "set": {
+   "body": {"room": 6},
+   "stands": {"T": [14, 42], "plough": 0.05},
+   "time": {"now": 2600, "came": 2410, "age": 28},
+   "number": {"dense": 3, "grow": 0.006, "house": 6, "town": 0.1},
+   "food": {"grain": 0.05, "paddy": 0, "herd": 0.4, "garden": 0.15, "orchard": 0.02, "fish": 0.33, "brought": 0.05, "land": 3, "water": 0.05},
+   "craft": {"earth": 0.4, "wood": 0.05, "stone": 0.3, "brick": 0.05, "lime": 0.1, "iron": 0.5, "steel": 0.3, "concrete": 0, "glass": 0.2},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 12,
+   "power": 500,
+   "lift": false,
+   "share": {"enclosed": 0.5, "order": 0.5, "rich": 0.2, "war": 0.01},
+   "sacred": {"much": 0.06, "high": 0, "water": 0.7, "dead": "apart"},
+   "habits": {"green": 0.6, "closed": 0.1, "yard": 0.2, "straight": 0.1, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.4}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "salt": {"kind": 2, "refl": [0.8, 0.78, 0.74], "bump": 0.02},
+   "crust": {"kind": 4, "refl": [0.78, 0.76, 0.72], "rough": 0.7, "spot": 0.4},
+   "orange": {"refl": [0.55, 0.18, 0.03], "rough": 0.6},
+   "coat": {"refl": [0.4, 0.12, 0.05]},
+   "brine": {"refl": [0.03, 0.12, 0.13], "rough": 0.05, "f0": 0.03},
+   "brinewet": {"refl": [0.6, 0.7, 0.72], "rough": 0.1}
+  },
+  "place": {
+   "land": [{"op": "noise", "h": 0.8, "r": 40}],
+   "soil": {"col": [0.7, 0.68, 0.64], "col2": [0.58, 0.52, 0.45], "patch": 16},
+   "things": {
+    "netdome": {
+     "vars": {"r": 3, "h": 3.6, "k": 0.09},
+     "parts": [
+      {
+       "p": "tube",
+       "mat": "crust",
+       "rep": 18,
+       "pts": [
+        ["r*cos(i*20)", "r*sin(i*20)", 0],
+        ["r*1.02*cos(i*20+12)", "r*1.02*sin(i*20+12)", "h*0.35"],
+        ["r*0.74*cos(i*20+26)", "r*0.74*sin(i*20+26)", "h*0.74"],
+        ["r*0.12*cos(i*20+40)", "r*0.12*sin(i*20+40)", "h"]
+       ],
+       "r": ["k"],
+       "n": 7
+      },
+      {
+       "p": "tube",
+       "mat": "crust",
+       "rep": 18,
+       "pts": [
+        ["r*cos(i*20)", "r*sin(i*20)", 0],
+        ["r*1.02*cos(i*20-12)", "r*1.02*sin(i*20-12)", "h*0.35"],
+        ["r*0.74*cos(i*20-26)", "r*0.74*sin(i*20-26)", "h*0.74"],
+        ["r*0.12*cos(i*20-40)", "r*0.12*sin(i*20-40)", "h"]
+       ],
+       "r": ["k"],
+       "n": 7
+      }
+     ]
+    },
+    "house": {
+     "vars": {"r": [2.6, 3.6], "h": [3.2, 4.6]},
+     "parts": [
+      {
+       "p": "turned",
+       "mat": "crust",
+       "prof": [["r*0.98", -0.3], ["r*0.99", "h*0.35"], ["r*0.72", "h*0.74"], ["r*0.1", "h"]],
+       "soft": 5,
+       "cut": [-15, 15],
+       "rough": 0.08,
+       "n": 60,
+       "th": 0.18
+      },
+      {"p": "thing", "of": "netdome", "vars": {"r": "r", "h": "h", "k": 0.13}},
+      {"p": "light", "mat": "flame", "at": [0, 0, 1.1], "r": 0.1, "power": 2.2},
+      {
+       "p": "ball",
+       "mat": "crust",
+       "rep": 40,
+       "at": ["r*1.0*cos(20+r(i)*320)", "r*1.0*sin(20+r(i)*320)", "r(i+50)*h*0.4"],
+       "r": "0.08+0.2*r(i+90)",
+       "rough": 0.3,
+       "n": 6
+      }
+     ]
+    },
+    "pool": {
+     "parts": [
+      {"p": "turned", "mat": "salt", "prof": [[5.2, 0], [5.0, 0.7], [4.4, 0.75], [4.2, 0.2]], "n": 40, "rough": 0.06},
+      {"p": "slab", "mat": "brine", "at": [0, 0, 0.3], "r": 4.3, "h": 0.06, "n": 40}
+     ]
+    },
+    "crane": {
+     "vars": {"z": 8},
+     "parts": [
+      {"p": "tube", "mat": "orange", "rep": 3, "pts": [["1.6*cos(120*i)-7", "1.6*sin(120*i)", 0], [-7, 0, 11]], "r": [0.13], "soft": 1},
+      {"p": "tube", "mat": "orange", "pts": [[-11, 0, 9.6], [1.4, 0, 14]], "r": [0.16], "soft": 1},
+      {"p": "box", "mat": "stone", "at": [-11, 0, 8], "size": [1.6, 1.6, 1.6]},
+      {"p": "tube", "mat": "steel", "pts": [[0, 0, 13.5], [0, 0, "z+0.2"]], "r": [0.04], "soft": 1},
+      {"p": "thing", "of": "netdome", "at": [0, 0, "z-3.6"], "vars": {"r": 3, "h": 3.6, "k": 0.1}},
+      {
+       "p": "tube",
+       "mat": "brinewet",
+       "rep": 14,
+       "pts": [["3*cos(i*26)", "3*sin(i*26)", "z-3.7"], ["3*cos(i*26)", "3*sin(i*26)", "z-3.9-r(i)*2.2"]],
+       "r": [0.02],
+       "n": 4,
+       "soft": 1
+      }
+     ]
+    },
+    "lump": {"vars": {"r": [0.08, 0.3]}, "parts": [{"p": "ball", "mat": "salt", "r": "r", "flat": 0.6, "rough": 0.4, "n": 7}]}
+   },
+   "layers": [
+    {"how": "one", "thing": "pool", "at": [7, 24], "clear": 6},
+    {"how": "one", "thing": "crane", "at": [7, 24], "yaw": -20, "clear": 5},
+    {"how": "one", "thing": "pool", "at": [-28, 62], "clear": 6, "seed": 22},
+    {"how": "one", "thing": "crane", "at": [-28, 62], "yaw": 200, "seed": 23, "vars": {"z": 5.5}},
+    {"how": "one", "thing": "house", "at": [-5.6, 15], "yaw": -55, "clear": 4, "seed": 31},
+    {"how": "one", "thing": "house", "at": [-13, 24], "yaw": -40, "clear": 4, "seed": 32},
+    {"how": "field", "thing": "house", "box": [-60, 34, 64, 120], "step": 10.5, "jit": 0.45, "yaw": [-140, -40], "keep": 0.65, "free": 4, "clear": 4, "kinds": 7},
+    {"how": "one", "thing": "person", "at": [3.2, 17], "yaw": 60},
+    {"how": "one", "thing": "person", "at": [1.6, 18.2], "yaw": 30, "seed": 41},
+    {"how": "field", "thing": "person", "box": [-16, 14, 24, 50], "step": 6, "jit": 0.45, "yaw": "any", "keep": 0.4, "free": 0.8},
+    {"how": "field", "thing": "lump", "box": [-40, 2, 40, 60], "step": 2.6, "jit": 0.45, "yaw": "any", "keep": 0.6, "free": 0.7, "sink": 0.05}
+   ],
+   "light": {"sun": [34, 12], "K": 5700, "haze": 0.2, "cloud": 0.12},
+   "views": {"far": {"eye": [-2, 2, 2], "look": [1.4, 24, 4.6], "fov": 60}}
+  }
+ }
+}

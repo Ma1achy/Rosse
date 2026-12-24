@@ -1,0 +1,61 @@
+{
+ "v": 1,
+ "id": "tonic",
+ "name": "Tonic",
+ "base": "makers who collide dead stars for a spoonful of medicine",
+ "seed": 109,
+ "scale": "stars",
+ "state": "living",
+ "human": false,
+ "honesty": "invented",
+ "broken": "Mirrors that can bend the path of a dead star within any people's patience. The iodine, the ring and the wait are real physics.",
+ "world": {
+  "name": "Spoon",
+  "from": "studio",
+  "g": 0.4,
+  "T": 19,
+  "air": "0.7 bar, nitrogen and oxygen, inside the hull",
+  "light": "dead star pairs, blue white and tiny; lamps indoors",
+  "needs": "Open space between the stars with a row of thin glowing shells of gas, blue inside and gold at the edge; ships like long glass stills, moss beds and ponds indoors."
+ },
+ "tale": {
+  "idea": "Their blood needs iodine, which only colliding dead stars make in plenty. They steer pairs together, wait ten thousand years, then sweep up what is left. Every child gets one spoonful, on the seventh birthday, and makes a face.",
+  "body": "Slight, a metre and a quarter tall, violet-skinned from the iodine in the blood. Six fingers on each of four hands. Without the spoonful they grow slow, cold and forgetful, and go grey.",
+  "senses": "They see far into the violet, where hot gas shines. A sweeper can taste the ship's air and say how good the harvest is. They hear poorly and talk with the hands.",
+  "needs": "Iodine, a few grams for a life. All else can be had anywhere: ice for water, moss and pond snails for food. One collision leaves enough for more children than there are likely to be.",
+  "fears": "Arriving early. In the first years the ring is full of fierce iodine that burns the throat from inside, and one crew went in then. Now each ship has a clock that only strikes once.",
+  "beauty": "A ring that has stayed round. Gas in the way pushes most of them out of shape, and a true circle is known by a name of its own. People marry within sight of one.",
+  "together": "Sixty live on a waiting ship, in four families, for about four hundred lifetimes on end. The one who holds the spoon decides. It is passed on at each birthday to somebody who does not want it.",
+  "quarrel": "Two who quarrel are given one dose to divide between them with a flat knife. One cuts and the other chooses. They are weighed on a scale that shows a single grain.",
+  "memory": "A shelf holds one empty bottle for each generation, with a thumb print in the wax. New people learn their forebears by walking along it. The first bottles are of rock, for want of glass.",
+  "dead": "Iodine is taken back from the dead with great care and goes to a newborn. The rest is put out through the lock on the ring's side. The names of both are written on one label.",
+  "streets": "A ship is one street, bent round into a hoop and slowly turning. Houses are round glass flasks with a felt lining, stuck on both sides like buds. Brown bottles hang over each door, empty ones for luck.",
+  "fields": "Moss grows in wet trays along the ceiling and snails eat it. The sweepers themselves farm the ring, with a net of charged threads twelve thousand kilometres wide and lighter than a house.",
+  "boats": "Tugs come first: mirrors as large as a planet, which lean on a dead star with light for ages until its path bends. After them the ships of glass, which only drift and wait.",
+  "sky": "They have put a row of rings there. Each marks one harvest, and the oldest has spread sixty light years and gone thin. A child can count nine from the window and is told which was grandmother's.",
+  "leaves": "Rings that fade in a million years, and gold. They leave the gold, about ten times the weight of an ordinary planet at each ring, because it is of no use to them.",
+  "orbit": "First a line of round smoke rings with gold edges, each larger and dimmer than the last, up to sixty light years wide. By the newest hangs a glass hoop four hundred metres across.",
+  "door": "A round hatch with a brown bottle above it, and a spoon on a chain. The spoon has been bitten by a great many children. Whoever opens looks first at the colour of your skin."
+ },
+ "tongue": {
+  "round": 0.95,
+  "rise": 1,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.35,
+  "heavy": 0.25,
+  "even": 0.9,
+  "beat": 2,
+  "nest": 3,
+  "rough": 0.1,
+  "accent": 0.06,
+  "colours": [
+   {"name": "bottle brown", "refl": [0.16, 0.07, 0.02], "why": "glass that keeps light off the iodine"},
+   {"name": "felt", "refl": [0.55, 0.5, 0.42], "why": "pressed moss, lining every flask"},
+   {"name": "iodine violet", "refl": [0.2, 0.07, 0.26], "why": "skin, stains and vapour"},
+   {"name": "ring gold", "refl": [0.75, 0.52, 0.18], "why": "gold dust from the collision catching light"}
+  ],
+  "lamp": {"K": 3200, "high": 1.1, "each": 60, "why": "Small warm lamps behind brown glass, since strong light spoils the dose."}
+ },
+ "round": 1
+}

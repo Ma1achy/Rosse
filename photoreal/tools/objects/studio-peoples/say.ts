@@ -10,7 +10,7 @@ export function chance(...k: number[]): number { let h = 0x9e3779b9; for (const 
 export const word = (s: string): number => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h | 0; };
 /** Chance as a stream that belongs to one thing. */
 export class Lot { k = 0; s: number; constructor(s: number) { this.s = s; } u(): number { return chance(this.s, ++this.k); } }
-const FN: Record<string, (...a: number[]) => number> = { sin: sind, cos: cosd, sqrt: Math.sqrt, abs: Math.abs, min: Math.min, max: Math.max, floor: Math.floor, mix: (a, b, t) => a + (b - a) * t, step: (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mod: (a, b) => a - b * Math.floor(a / b), if: (c, a, b) => c > 0 ? a : b };
+const FN: Record<string, (...a: number[]) => number> = { sin: sind, cos: cosd, sqrt: Math.sqrt, abs: Math.abs, min: Math.min, max: Math.max, floor: Math.floor, mix: (a, b, t) => a + (b - a) * t, step: (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mod: (a, b) => a - b * Math.floor(a / b), pow4: a => a * a * a * a, if: (c, a, b) => c > 0 ? a : b };
 /** Reads one sum. `r(k)` is a chance fixed for this thing and k. */
 export function sum(text: string, v: Vars, seed: number): number {
   const T = text.match(/[\d.]+(?:e-?\d+)?|[A-Za-z_]\w*|[-+*/(),]/g) ?? []; let i = 0;

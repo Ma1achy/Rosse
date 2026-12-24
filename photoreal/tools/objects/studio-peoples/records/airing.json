@@ -1,0 +1,75 @@
+{
+ "v": 1,
+ "id": "airing",
+ "name": "Airing",
+ "base": "emptied towns kept ready by a few old people",
+ "seed": 112,
+ "scale": "towns",
+ "state": "fading",
+ "human": true,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Linen",
+  "from": "studio",
+  "g": 0.9,
+  "T": 11,
+  "air": "1.0 bar, nitrogen and oxygen",
+  "light": "yellow star, 5700 K, fresh windy springs",
+  "needs": "A round green hill above a grey town by a small harbour, short grass, larks, fast white clouds, sheep, orchards run wild, wind that dries a quilt in two hours."
+ },
+ "tale": {
+  "idea": "Forty thousand grown children left for a newer world, eleven years off by the fastest ship. Two hundred old people stayed. Each spring they air every bed, in case. It comes to two hundred beds apiece.",
+  "body": "Old people, between sixty-eight and ninety-four, in cardigans and good boots. They go uphill in pairs with a basket between them, stop at the bench, and go on. Nine use a stick and one uses two.",
+  "senses": "Their eyes are not what they were, so quilts are known by feel: the ridge of a mend, a button, a corner a child used to chew. Smell tells them whether a bed is dry.",
+  "needs": "Dry wind, pegs, soap and lavender. For themselves they need little: a coal fire in one room each, soup, sheep's cheese, apples. The pegs are carved in winter, about four thousand a year.",
+  "fears": "Moths. After that, a wet April, which puts the work behind and means the upper town is still being done in June. Nobody mentions stairs, though several have been moved to ground-floor streets.",
+  "beauty": "A bed made so tight that a coin will jump on it. They also stop work for the hour when the whole slope is covered and the wind gets under all of it at once.",
+  "together": "They live in eleven kitchens by the harbour, sharing coal and cooking. A retired tram driver keeps the list of streets. She reads out the day's four beds each at breakfast, and is obeyed.",
+  "quarrel": "Two who are cross are given a double sheet to fold. It cannot be done alone, and the last fold brings them face to face with their hands touching. Usually once is enough.",
+  "memory": "On each bed there is a card with the child's name, the date of leaving, and which side they sleep on. Letters take eleven years. The newest is pinned up in the tram shed and has been read by all.",
+  "dead": "Buried on the hill, below the drying ground, with their own quilt. Their bed goes on the list with the others and is aired. There are seven hundred graves, and room has been left.",
+  "streets": "Grey terraced streets, clean and shut. The windows are washed, clocks are stopped, and each step is swept once a year. Lights show in eleven houses. All the others have a key under the same flowerpot.",
+  "fields": "Allotments behind the harbour still give beans, leeks and rhubarb. The larger fields went to grass and sheep keep them short. In autumn they pick what they can reach in the orchards.",
+  "boats": "One tram still runs, uphill, on Tuesdays and Fridays, loaded with bedding. At the harbour lies a rowing boat for mackerel. The landing field is mown every month and has a wind sock.",
+  "sky": "The star the children went to is above the chimney of the bakery in March. They look at it, and somebody always says it will be daytime there. No one has worked out whether that is so.",
+  "leaves": "Slate roofs hold for two centuries without care, and quilts for forty years. After that there will be forty thousand iron bedsteads, in rows, under grass, each with four brass knobs.",
+  "orbit": "A green hill two kilometres wide that turns, one week in May, into coloured squares from top to bottom. The town beside it, big enough for a harbour city, has eleven smoking chimneys.",
+  "door": "A swept step and a flowerpot. The key turns easily, having been oiled. Upstairs the bed is made, turned down on one side, with a hot-water bottle in its knitted cover, empty, laid ready."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 1.4,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.6,
+  "heavy": 0.75,
+  "even": 0.9,
+  "beat": 3,
+  "nest": 1,
+  "rough": 0.2,
+  "accent": 0.3,
+  "colours": [
+   {"name": "grey stone", "refl": [0.26, 0.25, 0.24], "why": "terraces built from the harbour quarry"},
+   {"name": "slate", "refl": [0.1, 0.11, 0.13], "why": "roofs"},
+   {"name": "hill grass", "refl": [0.07, 0.15, 0.04], "why": "kept short by sheep"},
+   {"name": "quilt red", "refl": [0.48, 0.08, 0.06], "why": "patchwork from outgrown clothes"}
+  ],
+  "lamp": {"K": 2400, "high": 1.4, "each": 30, "why": "Oil lamps in eleven kitchens and none anywhere else."}
+ },
+ "numbers": {
+  "like": "wet-green-1900",
+  "set": {
+   "time": {"now": 2560, "came": 2210, "age": 30},
+   "number": {"dense": 1, "grow": -0.05, "house": 18, "town": 1, "rank": 2},
+   "food": {"grain": 0.15, "paddy": 0, "herd": 0.35, "garden": 0.25, "orchard": 0.1, "fish": 0.15, "brought": 0, "land": 1, "water": 0.1},
+   "carry": ["foot", "tram", "boat"],
+   "piece": 5,
+   "power": 900,
+   "lift": false,
+   "share": {"enclosed": 0.7, "order": 0.7, "rich": 0.1, "war": 0},
+   "sacred": {"much": 0.3, "high": 0.8, "water": 0.1, "dead": "beside"},
+   "habits": {"green": 0.2, "closed": 1, "yard": 0.3, "straight": 0.5, "hedge": 0.3, "avenue": 0.1, "open": 0.2}
+  }
+ },
+ "round": 1
+}

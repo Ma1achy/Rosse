@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "puddle",
+ "name": "Puddle",
+ "base": "tiny fishing towns round footprint lakes, a marsh crossed by something vast",
+ "seed": 58,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "invented",
+ "broken": "A walker three hundred metres tall is assumed. A tenth of our weight and slow steps make it less impossible, and thick warm air on so light a world is taken as given.",
+ "world": {
+  "name": "Lefts and Rights",
+  "from": "studio",
+  "g": 0.1,
+  "T": 16,
+  "air": "1.4 bar, nitrogen and oxygen, held by a slow supply from below",
+  "light": "orange dwarf, 4700 K, warm through mist",
+  "needs": "A flat peat marsh a thousand kilometres wide with no trees taller than a knee, moss, sedge and ankle-deep brown water, small fish that gather in the deeper pools when it dries, and mist most mornings."
+ },
+ "tale": {
+  "idea": "Giants cross the marsh once in eighty years. Small fishers settle each new round lake and never guess it is a footprint. The giants, for their part, have noticed that the ground tickles.",
+  "body": "The fishers stand fifteen centimetres tall, sleek, web fingered, with a tail for sculling. The giants are three hundred metres, with narrow shins and feet fifty metres long. Neither has ever seen the whole of the other.",
+  "senses": "Fishers hear through their feet and see well in brown water. A giant hears wind, thunder and other giants. A footfall reaches the towns as a long low swell, and they blame the season.",
+  "needs": "Fish, midges, sedge seed. In dry months all the fish of the marsh crowd into the deep pools, so one lake fifty metres long keeps a hundred and twenty people. The giants graze cloud-moss on far hills and drink rivers.",
+  "fears": "Silting. A lake lasts about eighty years and then fills with moss, and every town knows its own depth to a finger. They also fear the Great Weather, when the sky goes dark in stripes and a district is lost.",
+  "beauty": "A new lake: sheer sides, clear water, five round bays along one end. They argue about why there are always five. The favoured view is that five is simply what good water does.",
+  "together": "Households of eight share a boat, and fifteen households a lake. The bay your family fishes is your surname, so there are five surnames in the world. The biggest bay supplies the mayor.",
+  "quarrel": "Both dive for a pebble on the bottom. Whoever comes up without one gives way, and if both have one they swap and go home. Six metres is deep for people of that size, so quarrels are rare.",
+  "memory": "In a string of towns. A left-hand lake has always had a right-hand lake ahead of it, so a town sends its young there and its songs with them. The oldest verses mention four hundred moves.",
+  "dead": "Sunk in the heel, where it is deepest, in a basket with a lid. When the lake at last fills with moss, the town moves on and a flat green meadow is left, never walked over.",
+  "streets": "Reed huts on stilts, as big as a bucket, stand all round the rim with their backs to the steep bank. One plank path goes round. A town looks like a necklace, and always like the same necklace.",
+  "fields": "Sedge terraces on the steep peat bank, each as wide as a plate, lifted out of flood reach. Midge larvae are farmed in the smallest of the five bays, which is too shallow for anything else.",
+  "boats": "Skin boats a forearm long, with a leaf for a sail. For moving on to the next lake, a hundred and fifty metres over open marsh, the whole town drags them for three days in single file.",
+  "sky": "A lid that gets lifted now and then. Every lifetime or so a pillar comes down out of the mist, there is a hill of water, and afterwards a splendid empty lake, which is put down to rainfall.",
+  "leaves": "Lakes fill, huts rot, and in the peat there remain long oval lenses of fish bone and hut poles, in pairs, left and right. The giants leave the same thing, and do not know it either.",
+  "orbit": "A dotted line of bright pools across a brown marsh, nine hundred kilometres long. Left, right, left, right, each pool fifty metres, a hundred and fifty apart. Where it bends round nothing, somebody once stopped to look back.",
+  "door": "A flap of fish skin in a reed wall, at the height of a visitor's ankle. Somebody comes out, looks up as far as the knee, decides it is weather, and goes back in to fetch the washing."
+ },
+ "tongue": {
+  "round": 0.85,
+  "rise": 1.3,
+  "taper": 0.3,
+  "lean": 3,
+  "closed": 0.55,
+  "heavy": 0.15,
+  "even": 0.9,
+  "beat": 2,
+  "nest": 1,
+  "rough": 0.7,
+  "accent": 0.08,
+  "colours": [
+   {"name": "peat", "refl": [0.06, 0.045, 0.03], "why": "wet bank, cut sheer by the foot"},
+   {"name": "reed", "refl": [0.33, 0.27, 0.14], "why": "sedge stems dried on the rim"},
+   {"name": "fish skin", "refl": [0.45, 0.46, 0.44], "why": "scraped flaps on doors and boats"},
+   {"name": "moss", "refl": [0.13, 0.18, 0.05], "why": "what fills every lake in the end"}
+  ],
+  "lamp": {"K": 1750, "high": 1.2, "each": 15, "why": "fish oil in snail shells along the plank path"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 0.15, "mass": 0.05, "door": [0.07, 0.17], "reach": 0.19, "step": 0.015, "room": 0.03},
+   "senses": {"sight": 0.45, "smell": 0.05, "sound": 0.2, "touch": 0.3},
+   "stands": {"T": [8, 24], "plough": 0.02},
+   "time": {"now": 0, "came": -9000, "age": 6},
+   "number": {"dense": 900, "grow": 0.03, "house": 8, "town": 0},
+   "food": {"grain": 0.1, "paddy": 0, "herd": 0, "garden": 0.1, "orchard": 0, "fish": 0.8, "brought": 0, "land": 0.002, "water": 0.4},
+   "craft": {"earth": 0.2, "wood": 0.3, "stone": 0, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0},
+   "carry": ["foot", "boat", "sail", "swim"],
+   "piece": 0.0005,
+   "power": 0.5,
+   "share": {"enclosed": 0.1, "split": 0.8, "order": 0.4, "rich": 0.15, "war": 0.01},
+   "sacred": {"much": 0.03, "high": 0, "water": 1, "dead": "apart"},
+   "habits": {"green": 1, "closed": 0.4, "yard": 0, "straight": 0, "hedge": 0, "curl": 0.9, "avenue": 0, "open": 0.75}
+  }
+ },
+ "round": 1
+}

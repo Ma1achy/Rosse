@@ -1,0 +1,73 @@
+{
+ "v": 1,
+ "id": "amends",
+ "name": "Amends",
+ "base": "coastal towns that keep their wrongs as stairs",
+ "seed": 1103,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Tread",
+  "from": "studio",
+  "g": 0.95,
+  "T": 13,
+  "air": "1 bar, nitrogen and oxygen",
+  "light": "yellow dwarf, 5700 K, clear sea light",
+  "needs": "A mild rocky coast of pale sandstone that splits in slabs, small bays an hour's walk apart, windy grass above, pines in the hollows and seabirds glad of anything tall."
+ },
+ "tale": {
+  "idea": "Whoever does a serious wrong must add one step to the town stair. Evenfold has nine steps after eight centuries. Next door at Upper Notch there are 640, and people travel for the view.",
+  "body": "Slim, grey-skinned, 1.7 metres, with two arms, two legs and a knee that bends either way. Because of the knee they go up and down stairs facing the same direction.",
+  "senses": "Ordinary sight and rather good hearing. They blush at the ears, which are large and stand sideways, so guilt is usually noticed from across a street.",
+  "needs": "Bread, fish, beans, a stove from autumn on. The stair needs one block of sandstone for each step, four metres long, 18 centimetres high and about five tonnes.",
+  "fears": "A second step in one family. Evenfold fears the tenth, and has let off three people in ninety years for things that Upper Notch would have quarried for at once.",
+  "beauty": "Wear. A tread hollowed by feet is thought well forgiven. In Evenfold no one has reason to climb, so the nine are still sharp, and visitors are a little sorry for them.",
+  "together": "Households of five, and a bench of eleven neighbours drawn by lot each spring. The bench may order a step or refuse one. It has no other punishment to give.",
+  "quarrel": "Small matters are carried to the foot of the stair and spoken aloud there once. If either then says the word step, both must wait a month before speaking of it again.",
+  "memory": "The riser of every step carries the deed in one line, with no name. Schoolchildren in Upper Notch learn to read on them. Step 212 is a recipe, and the reason is lost.",
+  "dead": "Buried in the bean field with a wooden peg that lasts about twenty years. A stone would be taken for a step. Families agree beforehand where the good soil is needed.",
+  "streets": "Plain two-storey sandstone houses with blue shutters, all turned to face the stair. In Upper Notch it stands on fourteen arches, 115 metres high, and shades the fish market until ten.",
+  "fields": "Beans and barley between low slab walls, down to the shore. The old quarry in each town is the best measure of its character. Evenfold keeps ducks in a puddle.",
+  "boats": "Broad sailing boats with a single tan sail. The one from Upper Notch sells tickets, and steers by its own stair, which can be seen from 38 kilometres out.",
+  "sky": "From the top step in Upper Notch they have measured the curve of the sea and the size of the world. Evenfold subscribes to the results and has never asked how high they stood.",
+  "leaves": "Solid stairs that go up to nothing, each beside a quarry of just the same volume. The bean fields close over in ten years. The writing on the risers lasts two thousand.",
+  "orbit": "At dawn, one shadow a kilometre long lying across a small bay town. The next bay has the same roofs and the same harbour and no shadow.",
+  "door": "A step, of course, and people joke about it. The honest say it was there when they bought the house. The bell pull is a knotted cord at waist height."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 1.1,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.65,
+  "heavy": 0.9,
+  "even": 0.85,
+  "beat": 0.2,
+  "nest": 1,
+  "rough": 0.4,
+  "accent": 0.08,
+  "colours": [
+   {"name": "sandstone", "refl": [0.52, 0.42, 0.27], "why": "the coast they quarry"},
+   {"name": "wet slate", "refl": [0.1, 0.11, 0.13], "why": "roofs"},
+   {"name": "shutter blue", "refl": [0.08, 0.17, 0.32], "why": "copper paint against sea rot"}
+  ],
+  "lamp": {"K": 2100, "high": 1.6, "each": 12, "why": "Fish oil lanterns at house doors; the stair is left dark"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.7},
+   "stands": {"T": [2, 24]},
+   "number": {"house": 5, "town": 0.12, "dense": 55},
+   "food": {"grain": 0.4, "paddy": 0, "herd": 0.05, "garden": 0.25, "orchard": 0.05, "fish": 0.25, "brought": 0},
+   "craft": {"stone": 0.9, "wood": 0.4, "lime": 0.6, "glass": 0.2},
+   "piece": 5,
+   "share": {"order": 0.5, "war": 0.02, "rich": 0.35},
+   "sacred": {"much": 0.1, "high": 0.3, "water": 0.4, "dead": "apart"},
+   "habits": {"green": 0.6, "closed": 0.6, "hedge": 0.05, "curl": 0.3}
+  }
+ },
+ "round": 1
+}

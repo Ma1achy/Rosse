@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "foster",
+ "name": "Foster",
+ "base": "towns at two sizes at once, big and small doors, houses shared by giants and little folk",
+ "seed": 824,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "Two peoples whose milk harms their own young and suits the other's is assumed; nature has close bargains of this kind, though none in milk.",
+ "world": {
+  "name": "Swap",
+  "from": "studio",
+  "g": 0.8,
+  "T": 14,
+  "air": "1.2 bar, nitrogen and oxygen",
+  "light": "yellow dwarf, 5500 K, mild and often cloudy",
+  "needs": "Rolling green country with oak-like woods, slow rivers and clay soil, big grass for the giants' cattle and dense berry hedges for the small people, all at an easy temperature."
+ },
+ "tale": {
+  "idea": "Two peoples, giant and small. The milk of each poisons its own young and feeds the other's. So every child is brought up in the wrong house, by someone eight times too large or too small, and no war has ever got started.",
+  "body": "Giants stand 3.4 metres and weigh 420 kilos, slow, bald and thick skinned. The small are 45 centimetres, four kilos, quick and furred down the back. Both have two arms, two legs and the same worried forehead.",
+  "senses": "Giants hear low sounds and see far. The small hear high ones and see in the dark. In between is a band of about an octave which both can hear, and all shared talk is squeezed into it.",
+  "needs": "Milk first. A giant baby drinks four litres a day and needs twenty small nurses in shifts. One giant nurse gives twelve litres, enough for a hundred of the small. Then bread, beef, berries, beetles and firewood.",
+  "fears": "Being stepped on, and stepping on someone. Giants shuffle indoors and wear bells at the ankle. The small sleep on shelves. A village where one of the two has fallen ill sends runners the same hour.",
+  "beauty": "Things made at both sizes. A favourite is the paired spoon, one as long as an arm and one like a pin, cut from the same piece of wood so that the grain runs through both.",
+  "together": "A household is one giant couple and about thirty of the small. Parents visit their own children on the wrong side of the wall and bring no food. Giants see to roofs, the small to wiring, accounts and seeds.",
+  "quarrel": "Whoever nursed the two of them is sent for. Each side sits in front of its foster parent and says the thing again. Giants of fifty have been known to blush in front of someone the size of a boot.",
+  "memory": "Every person has two names, given by two houses. The registers are double too: a giant page as big as a table top, with the small people's entries written in its margins, so neither can be burnt alone.",
+  "dead": "A giant is buried by the small, which takes three hundred of them and nine days of digging. One of the small is carried by a single giant, in the hand, to the same field. The mounds are of all sizes.",
+  "streets": "Each house has a barn door five metres high and, beside it, a cat-sized one with its own step and lamp. Streets are wide and paved, with a covered gutter-lane along the wall where the small may run without looking up.",
+  "fields": "Large square fields ploughed by giants, with hedges three metres thick between them. The hedges are farmland as well. Inside are the small people's terraces, ladders, berry rows and beetle pens, on four floors.",
+  "boats": "Broad flat carts drawn by giants, with a railed upper deck. River barges carry both. The small have a post service of their own on trained geese, which giants pretend not to find funny.",
+  "sky": "Two moons, one large and one small, which never come near each other. Both peoples think this a pity. On the one night in eleven years when they rise together everybody stays up with somebody else's children.",
+  "leaves": "Double doorways, for a long time. Also stairs with a second stair cut in the corner of each step, eight small ones to every large, which is how a stranger would work out the whole arrangement.",
+  "orbit": "Green squares two hundred metres wide, all outlined in a dark hedge line. At night the lights come in two sizes: a wide yellow patch, and close to its left a point like a pinprick.",
+  "door": "Two doors, two knockers. If you are large you knock at the small one with a fingernail, and if small you pull the giant's bell rope with a friend. A face appears at the opposite height from the one expected."
+ },
+ "tongue": {
+  "round": 0.2,
+  "rise": 1.0,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.6,
+  "heavy": 0.65,
+  "even": 0.4,
+  "beat": 2.5,
+  "nest": 2,
+  "rough": 0.4,
+  "accent": 0.12,
+  "colours": [
+   {"name": "clay wall", "refl": [0.52, 0.42, 0.28], "why": "local clay and chopped straw"},
+   {"name": "oak", "refl": [0.17, 0.1, 0.05], "why": "barn doors, tarred by hand"},
+   {"name": "small door blue", "refl": [0.07, 0.16, 0.33], "why": "berry and copper paint, so giants see where not to tread"},
+   {"name": "tile", "refl": [0.34, 0.14, 0.08], "why": "river clay, burnt"}
+  ],
+  "lamp": {"K": 1950, "high": 1.2, "each": 35, "why": "tallow for the giants, a wick the length of an eyelash for the small"}
+ },
+ "numbers": {
+  "like": "wet-green-1900",
+  "set": {
+   "body": {"height": 3.4, "mass": 420, "door": [1.9, 5.0], "reach": 4.3, "step": 0.36, "room": 22},
+   "time": {"now": 1900, "came": -6000, "age": 32},
+   "number": {"dense": 14, "grow": 0.003, "house": 2.5, "town": 0.1},
+   "food": {"grain": 0.5, "paddy": 0, "herd": 0.3, "garden": 0.05, "orchard": 0.12, "fish": 0.03, "brought": 0, "land": 5, "water": 0.05},
+   "craft": {"earth": 0.5, "wood": 0.8, "stone": 0.6, "brick": 0.6, "lime": 0.5, "glass": 0.5, "iron": 0.4, "concrete": 0, "steel": 0.2, "beyond": 0},
+   "carry": ["foot", "cart", "barge", "boat"],
+   "piece": 20,
+   "power": 900,
+   "lift": false,
+   "share": {"enclosed": 0.9, "split": 0.5, "order": 0.35, "rich": 0.3, "war": 0},
+   "sacred": {"much": 0.03, "high": 0.2, "water": 0.1, "dead": "beside"},
+   "habits": {"green": 0.5, "closed": 0.4, "yard": 0.3, "straight": 0.5, "hedge": 1, "curl": 0.2, "avenue": 0.2, "open": 0.3}
+  }
+ },
+ "round": 1
+}

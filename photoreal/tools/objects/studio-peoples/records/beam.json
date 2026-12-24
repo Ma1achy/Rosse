@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "beam",
+ "name": "Beam",
+ "base": "towns that vote with their weight",
+ "seed": 111,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Tilt",
+  "from": "studio",
+  "g": 0.8,
+  "T": 13,
+  "air": "1.0 bar, nitrogen and oxygen",
+  "light": "yellow star, 5800 K, bright, short showers",
+  "needs": "Rolling farm country with oak-like trees fifty metres tall, a bare round hill in each parish for the balance, rich pasture, fat livestock, little wind."
+ },
+ "tale": {
+  "idea": "They vote by weight. The whole town walks out on a great balance a hundred metres long, each to the end they favour, and the beam goes down on one side. Close votes are preceded by enormous dinners.",
+  "body": "Broad and round, a metre and sixty, about ninety kilos and proud of it. They have short legs and wide feet, and walk with small steps, being used to boards that move.",
+  "senses": "The inner ear is very fine. They feel a slope of one part in five hundred through the soles, and a table that is out of true will empty a room. Sight and hearing are ordinary.",
+  "needs": "Food in quantity, before anything else: bread, suet, beans, butter. A person who can put on four kilos by Friday is useful to a cause. Timber too, for the beam needs fourteen trunks.",
+  "fears": "Wind on voting day, which counts for whichever side it likes. They also dread a level beam. It has hung dead even twice, and both times everybody had to stay out there and get hungry.",
+  "beauty": "Whatever is balanced: two unlike things at rest on one edge. A shop window will have a goose and a clock on a plank. People stand before it with their heads quite straight.",
+  "together": "Households of eight eat at one table and mostly go to the same end. The beam decides all the town's business, on four days a year. A miller, who never votes, checks both ends for stones.",
+  "quarrel": "Private disputes use a small beam, three metres long, in the yard of the inn. Friends may sit with either party. Whoever goes up in the air has lost and must be helped down politely.",
+  "memory": "Every vote is cut in the pivot stone as a slope, with the matter above it in four words. There are 1,212. The steepest reads: bridge, yes, before winter. The flattest is about a dog.",
+  "dead": "Weighed once more, then buried on the hill at the end they went to most. The east end holds more than the west. Their last weight is written on the marker, without a name.",
+  "streets": "Timber houses, wide and low, with deep porches for benches. The two main streets leave the hill in opposite directions, one from each end, and each has its bakers. Every floor in town is dead level.",
+  "fields": "Barley, beans and pasture in large round fields. Pigs do well. In the month before a vote, cream is not sold outside the parish, and carts are searched at the bridge in both directions.",
+  "boats": "Wide carts with springs, pulled by a pair of oxen matched to the kilo. On the river there are flat ferries where passengers are asked to sit according to weight, and enjoy it.",
+  "sky": "Two moons rise on opposite sides of the sky, one large, one small. They reckon the small one must be much denser. An old plan to weigh them stops at the hook.",
+  "leaves": "The pivot stones, five metres high with a groove worn in the top, one on each bare hill. The beam rots within a century. A ring of trodden earth stays under each end.",
+  "orbit": "A bare hill with one dark line across it, a hundred metres long, tilted. At both ends the line is thick with dots. Smoke goes up from two streets of ovens, a little more on the left.",
+  "door": "A wide door and a wide bench. On the wall inside is a chart of the household's weights, in chalk, with a target. A plate is put into your hands before your coat is off."
+ },
+ "tongue": {
+  "round": 0.15,
+  "rise": 0.55,
+  "taper": 0,
+  "lean": 6,
+  "closed": 0.55,
+  "heavy": 0.55,
+  "even": 0.75,
+  "beat": 2.5,
+  "nest": 1,
+  "rough": 0.35,
+  "accent": 0.05,
+  "colours": [
+   {"name": "oak", "refl": [0.24, 0.16, 0.09], "why": "beam, houses and benches"},
+   {"name": "weathered board", "refl": [0.32, 0.3, 0.26], "why": "walkway along the top of the beam"},
+   {"name": "pivot stone", "refl": [0.4, 0.38, 0.34], "why": "pale grit rock, cut with the votes"},
+   {"name": "sash blue", "refl": [0.06, 0.12, 0.34], "why": "cloth tied on by the east end before a close vote"}
+  ],
+  "lamp": {"K": 2000, "high": 1.5, "each": 25, "why": "Tallow lamps on long tables, since dinners before a vote go on after dark."}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.6, "mass": 90, "door": [1.1, 1.9], "reach": 2.0, "room": 8},
+   "senses": {"sight": 0.65, "smell": 0.08, "sound": 0.12, "touch": 0.15},
+   "time": {"now": 1300, "came": -900},
+   "number": {"dense": 50, "house": 8, "town": 0.05},
+   "food": {"grain": 0.45, "paddy": 0, "herd": 0.35, "garden": 0.13, "orchard": 0.05, "fish": 0.02, "brought": 0, "land": 1.6, "water": 0.1},
+   "craft": {"wood": 1, "stone": 0.5},
+   "piece": 14,
+   "power": 450,
+   "share": {"enclosed": 0.4, "split": 0.6, "order": 0.6, "rich": 0.2, "war": 0.02},
+   "sacred": {"much": 0.05, "high": 1, "water": 0, "dead": "beside"},
+   "habits": {"green": 0.8, "closed": 0.3, "yard": 0.1, "straight": 0.7, "hedge": 0.7, "curl": 0.1, "avenue": 0.2, "open": 0.3}
+  }
+ },
+ "round": 1
+}

@@ -1,0 +1,138 @@
+{
+ "v": 1,
+ "id": "attic",
+ "name": "Attic",
+ "base": "slender sun towers over dark land, a last lit storey, a town that climbs",
+ "seed": 4,
+ "scale": "towns",
+ "state": "fading",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "The planet's spin is assumed to be in its last slow stage before locking, so that sunset moves only a hundred metres a year; bending of light by the air is left out.",
+ "world": {
+  "name": "Lastlight",
+  "from": "studio",
+  "g": 0.95,
+  "T": -1,
+  "air": "1 bar, nitrogen and oxygen",
+  "light": "orange dwarf, 4500 K, standing on the horizon and never rising",
+  "needs": "A flat dark coast at the edge of lasting night, frosty heath, black sea with some ice, a strip of gold sky along one horizon that never changes, and living farmland forty kilometres towards the sun."
+ },
+ "tale": {
+  "idea": "The planet is slowing to a stop and sunset has been crossing the country at a hundred metres a year. It passed this coast four centuries ago. Each generation adds storeys, to keep one room in the sun.",
+  "body": "A metre eighty, thin, with long shins and a deep chest from stairs. The skin has gone pale over sixteen generations, and the face is brown on one side only, whichever side one likes to sit.",
+  "senses": "Large eyes, at ease in dusk, that water in the top room. They feel sunlight on the cheek through a shut shutter. In the lower floors everyone finds their way by the draught and by a hand on the wall.",
+  "needs": "Brick, bread and twenty minutes of sun a day. Flour comes by cart from the lit country, forty kilometres off. Brick is taken from the towers nobody lives in now. Children get the sun first, then nursing mothers.",
+  "fears": "Arithmetic. The first generation needed half a metre more, the ninth needed eight, and the sixteenth had to add fifteen. The builders have worked out the next one. They have not put it up on the board.",
+  "beauty": "Gold on a wall, and dust in it. Top rooms are left unfurnished, with one plain plaster wall opposite the window. Guests are taken up, two hundred metres of stair in all, and given a chair facing the wall.",
+  "together": "A tower is one family, sixty strong once and now nearer twelve. The young live high and carry, the old live low and cook. Whoever lays the last brick of a storey is head until the next one.",
+  "quarrel": "They climb together, each carrying the other's load of bricks, and may talk only on landings. There are twenty-nine landings. A quarrel that reaches the top is settled in favour of whoever still has breath.",
+  "memory": "By floors. Every storey was the top room once, and has its own wallpaper, toys and scratched heights, left as they were on moving up. Going downstairs with a lamp is going back four hundred years.",
+  "dead": "Carried up by the family and laid in the sun for one whole day, with everyone else staying down in the dark. Then they are bricked into the thickness of the next storey, facing the window.",
+  "streets": "Eighty square towers stand along the old sea front, brick, nine metres wide and a hundred and twenty-five high, tied to one another by iron rods. The streets between are frozen, unlit and used mostly for falling bricks.",
+  "fields": "Leeks and mushrooms in the cellars. The real fields are two days' walk sunward, worked by cousins who left, and those fields are moving away as well, by one furrow in every week or so.",
+  "boats": "Carts with a lamp at each corner go sunward empty and come back with flour. The harbour has ice in it and three hulls. Within the tower everything moves by windlass, and by schoolchildren.",
+  "sky": "It has two halves. One side has had the same sunset for four hundred years. The other has the stars, which their ancestors never saw, and which they resent as one resents people who come early.",
+  "leaves": "A row of brick stumps under ice, with wallpaper. The towers will stand a long time in a country without rain, and the uppermost rooms will be dark by the time the next child is grown.",
+  "orbit": "On the night side, forty kilometres beyond the last daylight, eighty gold sparks in a line three kilometres long. Each is one lit room. Under them, no lamps to speak of and no roads that show.",
+  "door": "An iron-bound door at street level that has not been opened in years, and beside it a rope with a bell twenty-nine floors up. Wait. Someone will call down to ask if you have brought a brick."
+ },
+ "tongue": {
+  "round": 0.05,
+  "rise": 13.9,
+  "taper": 0.3,
+  "lean": 1,
+  "closed": 0.8,
+  "heavy": 0.85,
+  "even": 0.75,
+  "beat": 14,
+  "nest": 1,
+  "rough": 0.4,
+  "accent": 0.06,
+  "colours": [
+   {"name": "brick", "refl": [0.3, 0.14, 0.09], "why": "coast clay, much of it used twice"},
+   {"name": "soot", "refl": [0.04, 0.035, 0.03], "why": "four centuries of cellar stoves"},
+   {"name": "gilt plaster", "refl": [0.72, 0.6, 0.38], "why": "lime with yellow sand, for the wall that catches the sun"},
+   {"name": "frost", "refl": [0.75, 0.78, 0.82], "why": "on every lower sill"}
+  ],
+  "lamp": {"K": 1850, "high": 3, "each": 8, "why": "tallow on the stair landings; the streets are left dark to save fat"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.8, "mass": 62, "door": [0.8, 2.0], "reach": 2.3},
+   "senses": {"sight": 0.7, "smell": 0.03, "sound": 0.12, "touch": 0.15},
+   "stands": {"T": [-8, 12]},
+   "time": {"now": 1900, "came": 700, "age": 25},
+   "number": {"dense": 12, "grow": -0.012, "house": 12, "town": 0.1},
+   "food": {"grain": 0.6, "paddy": 0, "herd": 0.1, "garden": 0.15, "orchard": 0, "fish": 0.15, "brought": 0, "land": 2.5, "water": 0},
+   "craft": {"earth": 0.2, "wood": 0.6, "stone": 0.4, "brick": 1.1, "lime": 0.8, "glass": 0.6, "iron": 0.35, "steel": 0.05},
+   "carry": ["foot", "cart", "boat"],
+   "piece": 2,
+   "power": 300,
+   "share": {"enclosed": 0.3, "split": 0.1, "order": 0.4, "rich": 0.3, "war": 0},
+   "sacred": {"much": 0.4, "high": 1, "water": 0, "dead": "beside"},
+   "habits": {"green": 0, "closed": 0.1, "yard": 0, "straight": 0.9, "hedge": 0, "curl": 0, "avenue": 0, "open": 0.5}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "wall": {"kind": 2, "refl": [0.42, 0.36, 0.29], "bump": 0.012},
+   "wall2": {"kind": 2, "refl": [0.52, 0.44, 0.32], "bump": 0.008},
+   "wall3": {"kind": 2, "refl": [0.36, 0.2, 0.14], "bump": 0.008},
+   "black": {"kind": 2, "refl": [0.09, 0.09, 0.1], "bump": 0.02}
+  },
+  "place": {
+   "land": [
+    {"op": "noise", "h": 4, "r": 90},
+    {"op": "ridge", "at": [0, 0], "h": 0, "r": 600},
+    {"op": "cliff", "az": 90, "at": [-900, 0], "h": 84, "soft": 120},
+    {"op": "floor", "at": [0, 120], "r": 500, "h": 0, "flat": 0.55},
+    {"op": "noise", "h": 2, "r": 30}
+   ],
+   "soil": {"col": [0.1, 0.1, 0.09], "col2": [0.15, 0.14, 0.12], "patch": 30},
+   "things": {
+    "tower": {
+     "vars": {"n0": [11, 22], "w": [5, 6.6]},
+     "parts": [
+      {
+       "p": "box",
+       "mat": "wall",
+       "rep": "n0",
+       "at": ["(r(i)-0.5)*0.35", "(r(i+30)-0.5)*0.35", "i*3.4"],
+       "when": "mod(i*7,5)-0.5",
+       "turn": "(r(i+60)-0.5)*7",
+       "size": ["w*(1-0.018*i)*(1+0.12*r(i+90))", "w*(1-0.018*i)*(1+0.12*r(i+120))", 3.42],
+       "off": 0.01
+      },
+      {"p": "box", "mat": "wall3", "rep": "n0", "at": [0, 0, "i*3.4"], "when": "0.5-mod(i*7,5)", "size": ["w*(1-0.018*i)", "w*(1-0.018*i)", 3.42], "off": 0.01},
+      {"p": "box", "mat": "wall2", "rep": "n0", "at": [0, 0, "i*3.4+3.3"], "size": ["w*(1.1-0.018*i)", "w*(1.1-0.018*i)", 0.22], "off": 0.004},
+      {"p": "box", "mat": "lit", "rep": "floor(n0*0.45)", "at": ["w*0.5*(1-0.018*i*2)", 0, "(n0-1-i*2)*3.4+1.1"], "when": "r(i+7)-0.35", "size": [0.4, 0.9, 1.4]},
+      {"p": "box", "mat": "dark", "rep": "n0*2", "at": ["if(mod(i,2),1,-1)*w*0.22", "0-w*0.52*(1-0.018*floor(i/2))", "floor(i/2)*3.4+1.1"], "size": [0.8, 0.35, 1.4]},
+      {"p": "roof", "mat": "tile", "at": [0, 0, "n0*3.4"], "l": "w*(1-0.018*n0)", "w": "w*(1-0.018*n0)", "h": 2.6, "eave": 0.4, "hip": 0.9},
+      {
+       "p": "tube",
+       "mat": "palewood",
+       "rep": 6,
+       "pts": [["w*0.7*cos(60*i)", "w*0.7*sin(60*i)", "n0*3.4-5"], ["w*0.62*cos(60*i)", "w*0.62*sin(60*i)", "n0*3.4+3"]],
+       "r": [0.09],
+       "soft": 1,
+       "when": "r(3)-0.5"
+      }
+     ]
+    },
+    "stub": {"vars": {"n0": [1, 4], "w": [5, 7]}, "parts": [{"p": "box", "mat": "wall", "rep": "n0", "at": [0, 0, "i*3.3"], "size": ["w*(1-0.05*i)", "w", 3.3], "off": 0.03}]},
+    "lampman": {"parts": [{"p": "thing", "of": "person"}, {"p": "light", "mat": "flame", "at": [0.4, -0.3, 1.0], "r": 0.07, "power": 0.9}]}
+   },
+   "layers": [
+    {"how": "row", "thing": "tower", "at": [-70, 150], "to": [120, 118], "n": 13, "jit": 0.32, "yaw": [-20, 20], "kinds": 13},
+    {"how": "row", "thing": "tower", "at": [-90, 190], "to": [170, 170], "n": 12, "jit": 0.4, "yaw": "any", "kinds": 7, "seed": 31},
+    {"how": "field", "thing": "stub", "box": [-120, 70, 150, 220], "step": 15, "jit": 0.45, "yaw": "any", "keep": 0.5, "free": 6, "kinds": 5},
+    {"how": "path", "thing": "lampman", "pts": [[-20, 20], [0, 60], [10, 115]], "step": 13, "jit": 0.2}
+   ],
+   "light": {"sun": [176, 2.3], "K": 5200, "haze": 0.25, "cloud": 0.28, "stars": 8000},
+   "views": {"far": {"eye": [0, 0, 3], "look": [8, 150, 33], "fov": 50, "reach": 4200}}
+  }
+ }
+}

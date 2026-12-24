@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "swing",
+ "name": "Swing",
+ "base": "tiny worlds where one kind thing outlasts the works",
+ "seed": 3,
+ "scale": "families",
+ "state": "gone",
+ "human": true,
+ "honesty": "plausible",
+ "world": {
+  "name": "Low",
+  "from": "studio",
+  "g": 0.01,
+  "T": -40,
+  "air": "none",
+  "light": "yellow star, 5600 K, hard light, black sky, a day of nine hours",
+  "needs": "A grey moon 230 kilometres across, deep dust with old bootprints, shallow craters, one scraped flat where a mine stood, no water, no life."
+ },
+ "tale": {
+  "idea": "A mining crew of thirty-one had one child with them on a moon of tiny weight. They built the child a swing that worked there, which meant a hundred metres high. The mine was later cleared to the last bolt. The swing was left off the list.",
+  "body": "Ordinary people in patched white suits. A child of eight weighed as much here as a loaf does at home. They moved in long flat hops of ten metres, one hand on a rail or a cord.",
+  "senses": "Eyes did the work, through scratched visors. There was no sound outside, so the crew watched the seat for the child's wave: one arm for higher, both arms for stop.",
+  "needs": "Ice from a crater floor gave water and air. Food came twice a year in forty drums. The child also needed something to do on rest days, and that was written in the log as a requirement.",
+  "fears": "Jumping off at the top of the arc worried them most. It takes twenty slow seconds to fall twenty metres here, and nobody could run fast enough to be underneath.",
+  "beauty": "They admired the slow part. One swing out and back takes a little over three minutes, and at each end the seat hangs still above the grey ground for a breath or two.",
+  "together": "Three shifts of ten shared one round hut and one long table. The shift boss decided about the mine. Bedtime, lessons and the number of pushes were voted on by everybody at supper.",
+  "quarrel": "Two people who fell out were sent to push the swing together, one at each side. It takes two adults and an hour, and the child could hear them through the helmet radio.",
+  "memory": "The log has a page for each year. Under ore, water and repairs there is a line for the child's height, and another for the height of the swing's best arc: 19 metres, then 23, then 31.",
+  "dead": "Nobody died there in nine years. The one grave is a cardboard box, thirty centimetres long, under a ring of pebbles, for a mouse that came in a food drum.",
+  "streets": "No streets are left. A flat circle sixty metres wide shows where the hut stood, with paths trodden from it like spokes. The deepest path goes to the swing, and it has small prints in it.",
+  "fields": "In the hut they grew beans and cress under lamps, on shelves of wet cloth, two square metres a head. The child had one shelf and grew only radishes.",
+  "boats": "A squat lander with four legs came every six months. For short trips they had a sled on a cable, since wheels lose their grip where things weigh so little.",
+  "sky": "From the seat at the top, the planet filled a third of the black sky, striped brown and cream. The child had named eleven of its storms after members of the crew.",
+  "leaves": "The swing stays: two legs of drill pipe a hundred metres high, a crossbar, two steel cables and a plank seat. Without air nothing rusts. Small grit from space will take the plank in some million years.",
+  "orbit": "At sunrise a shadow three kilometres long lies across the dust, two thin lines and a bar. Follow it back and there is a frame a hundred metres high, standing by itself.",
+  "door": "You come to a plank forty centimetres wide, hanging at knee height. The edge is worn pale by gloves. Scratched underneath are nine short lines, one above another, with a date beside each."
+ },
+ "tongue": {
+  "round": 0.05,
+  "rise": 3.0,
+  "taper": 0.3,
+  "lean": 0,
+  "closed": 0,
+  "heavy": 0.1,
+  "even": 1,
+  "beat": 60,
+  "nest": 1,
+  "rough": 0.35,
+  "accent": 0.04,
+  "colours": [
+   {"name": "dust", "refl": [0.11, 0.105, 0.1], "why": "ground rock, darkened by sunlight"},
+   {"name": "drill pipe", "refl": [0.42, 0.42, 0.4], "why": "bare steel that cannot rust without air"},
+   {"name": "seat red", "refl": [0.45, 0.05, 0.03], "why": "the plank was painted with what was left of the warning paint"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "The lamps were taken away with the mine."}
+ },
+ "numbers": {
+  "like": "harbour-city-now",
+  "set": {
+   "body": {"room": 12},
+   "stands": {"T": [-120, 60], "plough": 0},
+   "time": {"now": 2400, "came": 2310, "here": false, "left": 2319},
+   "number": {"dense": 0.01, "grow": 0, "house": 31, "town": 0},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 0.1, "orchard": 0, "fish": 0, "brought": 0.9, "land": 0.01, "water": 0},
+   "carry": ["foot", "ship"],
+   "piece": 20,
+   "power": 20000,
+   "lift": false,
+   "share": {"enclosed": 0, "split": 0, "order": 0.8, "rich": 0.1, "war": 0},
+   "sacred": {"much": 0, "high": 0, "water": 0, "dead": "apart"},
+   "habits": {"green": 0, "closed": 0, "yard": 0, "straight": 0.8, "hedge": 0, "curl": 0, "avenue": 0, "open": 1}
+  }
+ },
+ "round": 2,
+ "look": {
+  "stuff": {
+   "steel": {"refl": [0.5, 0.5, 0.5], "rough": 0.4, "f0": 0.3},
+   "stripe": {"refl": [0.55, 0.12, 0.05], "rough": 0.6},
+   "dust": {"kind": 2, "refl": [0.2, 0.195, 0.19], "bump": 0.02}
+  },
+  "place": {
+   "land": [
+    {"op": "noise", "h": 3, "r": 80},
+    {"op": "pit", "at": [-50, 60], "r": 34, "h": 6, "flat": 0.2},
+    {"op": "pit", "at": [70, 170], "r": 60, "h": 9, "flat": 0.2},
+    {"op": "ridge", "h": 26, "r": 420},
+    {"op": "floor", "at": [0, 60], "r": 150, "h": 0, "flat": 0.3},
+    {"op": "noise", "h": 0.5, "r": 14}
+   ],
+   "soil": {"col": [0.2, 0.195, 0.19], "col2": [0.15, 0.147, 0.143], "patch": 26, "bump": 0.02},
+   "things": {
+    "swing": {
+     "vars": {"h": 100},
+     "parts": [
+      {
+       "p": "tube",
+       "mat": "steel",
+       "rep": 4,
+       "pts": [["if(i-1.5,1,-1)*13", "if(mod(i,2),1,-1)*17", -2], ["if(i-1.5,1,-1)*9", 0, "h"]],
+       "r": [0.55, 0.4],
+       "soft": 1,
+       "n": 10
+      },
+      {
+       "p": "tube",
+       "mat": "steel",
+       "rep": 6,
+       "pts": [
+        ["if(i-2.5,1,-1)*(13-4*(mod(i,3)+1)/4)", "17*(1-(mod(i,3)+1)/4)", "h*(mod(i,3)+1)/4"],
+        ["if(i-2.5,1,-1)*(13-4*(mod(i,3)+1)/4)", "0-17*(1-(mod(i,3)+1)/4)", "h*(mod(i,3)+1)/4"]
+       ],
+       "r": [0.2],
+       "soft": 1
+      },
+      {"p": "tube", "mat": "stripe", "pts": [[-11, 0, "h"], [11, 0, "h"]], "r": [0.6], "soft": 1, "n": 12},
+      {"p": "tube", "mat": "steel", "rep": 2, "pts": [["i*1-0.5", 0, "h"], ["i*1-0.5", -3.5, 1.9]], "r": [0.045], "soft": 1},
+      {"p": "box", "mat": "stripe", "at": [0, -3.5, 1.6], "size": [1.3, 0.45, 0.1]}
+     ]
+    },
+    "print": {"parts": [{"p": "slab", "mat": "dark", "n": 10, "r": 0.13, "h": 0.02}]}
+   },
+   "layers": [
+    {"how": "one", "thing": "swing", "at": [0, 95], "yaw": 18},
+    {"how": "field", "thing": "boulder", "box": [-160, 20, 160, 400], "step": 17, "jit": 0.45, "yaw": "any", "keep": 0.4, "size": [0.4, 1.5], "sink": 0.4, "free": 6},
+    {"how": "field", "thing": "pebble", "box": [-24, -4, 24, 46], "step": 1.5, "jit": 0.45, "yaw": "any", "keep": 0.6},
+    {"how": "path", "thing": "print", "pts": [[-9, 2], [-4, 30], [2, 60], [0, 90]], "step": 0.42, "jit": 0.35}
+   ],
+   "light": {"sun": [-8, 20], "thick": 0.0001, "haze": 0, "cloud": 0, "stars": 60000, "K": 5800, "orb": [108, 24, 8, 0.75, 0.55, 0.35, 1, 0.5]},
+   "views": {"far": {"eye": [-10, -16, 2.2], "look": [2, 95, 50], "fov": 66, "reach": 2500}}
+  }
+ }
+}

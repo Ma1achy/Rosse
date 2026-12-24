@@ -1,0 +1,59 @@
+{
+ "v": 1,
+ "id": "toss",
+ "name": "Toss",
+ "base": "families who throw things round their own world",
+ "seed": 1112,
+ "scale": "families",
+ "state": "living",
+ "human": true,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Pebble",
+  "from": "studio",
+  "g": 8e-05,
+  "T": -20,
+  "air": "none outside; 0.7 bar in the houses",
+  "light": "yellow dwarf, 5800 K, hard, with black shadows",
+  "needs": "A round grey rock two kilometres wide that hardly turns, density of common stone, fine dust, a little ice in the shaded pits, no trees or weather, and nothing left loose on top."
+ },
+ "tale": {
+  "idea": "On a rock two kilometres wide a gentle throw goes right round and comes back in two hours. Bread, post and gossip travel that way, and every door has a net.",
+  "body": "Ordinary people, long in the arm from practice, 1.75 metres. They weigh as much here as six grams would on the old world, so they go about on lines, hand over hand.",
+  "senses": "Sight does the work. They judge speed by eye to a centimetre a second. Through the wall they feel a loaf land in the net, and know a neighbour by the thump.",
+  "needs": "Air, ice, flour and lines. The right throw is 90 centimetres a second, about the pace of rolling a ball to a baby. At 1.27 it leaves for good, with your lunch.",
+  "fears": "A cough at the wrong moment, or a jump. Each person has a line to the house. Children under seven have two, and there is one very long hook on a reel.",
+  "beauty": "A clean pass, level, no spin, a hand above the roofs. Old people sit out in their suits to watch the evening loaves go over in a row with the sun on the crust.",
+  "together": "Eleven houses, sixty-two people. The baker's house sits on the bulge and throws first. Lanes in the sky are shared out by day of the week, at a meeting nobody misses.",
+  "quarrel": "Said into a tin and thrown the long way round. The answer takes two hours at least, and often the first tin comes back unopened, since its sender has reached up and caught it.",
+  "memory": "Things still going round. A wooden spoon from the first year passes every hundred and sixteen minutes, just higher than anyone can reach, and time is told by it.",
+  "dead": "The family stands together and throws, a little harder than for bread. Everyone knows the speed by heart. They watch until it is a star, which takes most of an evening.",
+  "streets": "Eleven low domes of grey brick sunk to the shoulders in dust, joined by hand lines on short posts. Each has two hoops with nets, one facing each way, like ears.",
+  "fields": "Lamps and lettuce in the cellars. Outside, one mirror tends one glass house of wheat, 600 square metres. Bees were tried, and could not agree where the floor was.",
+  "boats": "A supply boat comes twice a year and ties up, since it cannot really land. Before it does, all throwing stops for two hours, and everybody goes hungry and tidies.",
+  "sky": "Black, near, and in use. They look through the loaves at it. Stars are for aiming: bread for the Harrow house goes out under the third bright one left of the mast.",
+  "leaves": "Domes, lines and torn nets, and round them a thin ring of what nobody was there to catch: eight loaves, a boot, some letters, a ball, all on time.",
+  "orbit": "You are in it. Two kilometres of grey rock, eleven round lit windows, and small bright things passing you, wrapped in cloth, with addresses on.",
+  "door": "A net on a hoop a metre and a half across, and behind it a hatch. Good manners is to throw something small first, and follow when it has been caught."
+ },
+ "tongue": {
+  "round": 0.9,
+  "rise": 0.5,
+  "taper": 0.4,
+  "lean": 0,
+  "closed": 0.9,
+  "heavy": 0.6,
+  "even": 0.85,
+  "beat": 60,
+  "nest": 1,
+  "rough": 0.6,
+  "accent": 0.07,
+  "colours": [
+   {"name": "rock dust", "refl": [0.13, 0.125, 0.12], "why": "pressed to brick"},
+   {"name": "bread crust", "refl": [0.42, 0.24, 0.1], "why": "baked thick for travel"},
+   {"name": "net orange", "refl": [0.6, 0.22, 0.04], "why": "dyed to be seen against black"}
+  ],
+  "lamp": {"K": 3000, "high": 0.6, "each": 120, "why": "House lamps by the nets, left on to throw by"}
+ },
+ "round": 1
+}

@@ -1,0 +1,78 @@
+{
+ "v": 1,
+ "id": "spare",
+ "name": "Spare",
+ "base": "ship people waiting on a village green for a part",
+ "seed": 1114,
+ "scale": "towns",
+ "state": "guests",
+ "human": false,
+ "honesty": "ordinary",
+ "world": {
+  "name": "Green",
+  "from": "studio",
+  "g": 0.9,
+  "T": 11,
+  "air": "1 bar, nitrogen and oxygen",
+  "light": "yellow dwarf, 5700 K, too bright for the guests",
+  "needs": "A round village green 180 metres wide on flat good loam, a duck pond, old broad trees at the edge, mild wet weather, and about it the plain brick village of much taller hosts."
+ },
+ "tale": {
+  "idea": "Their ship broke a leg on landing. The part was sent for, and takes eight hundred years to come. Their hosts lent them the village green. That was 310 years ago.",
+  "body": "Sixty centimetres tall, round-shouldered, twelve kilos, with three stout legs and two arms that reach the ground. Their skin is violet-black. They hurry everywhere and sit down with a bump.",
+  "senses": "Eyes made for a dim red sun, so they wear broad straw brims and work in the ship's shade. They hear a kettle lid from across the green, and politely mention it.",
+  "needs": "Beetroot, turnips, damp shade, and lamp oil from the hosts, paid for in mended clocks. They cannot digest wheat. It took both sides forty years to say so.",
+  "fears": "That it will be the wrong part. The order was written in a hurry, and the copy has a smudge in the fourth line. A committee has been considering the smudge since before anyone was born.",
+  "beauty": "A thing that has been put back where it goes. Tools hang on painted outlines of themselves. The outline of the missing leg is on the grass in white stones, repainted each spring.",
+  "together": "Two hundred and six people in thirty sheds, five or so to each. Jobs aboard are inherited: there is a pilot, eleventh of the line, who has never moved anything but a wheelbarrow.",
+  "quarrel": "Taken up the ship's ladder to the captain's chair, which must be asked permission. The chair is empty. After a decent pause they generally find that it has said yes to both.",
+  "memory": "The ship's log, still kept daily. Day 113,226: rain, beets lifted, no part. The hosts' school borrows it to teach patience, and to look up old weather.",
+  "dead": "Ashes go in a tin with a name on it, strapped in a seat aboard. All the seats were filled long since, so tins ride four to a belt.",
+  "streets": "Three rings of sheds no higher than a host's waist, made of crate wood and turf, round a ship 22 metres tall. It stands on two legs and a stack of oak sleepers.",
+  "fields": "Beds of beetroot and turnip from the sheds out to the edge of the grass, edged with cockle shells. The hosts' yearly games were moved to the lane, and are said to be better.",
+  "boats": "One ship, polished, going nowhere. For daily use a small goat cart, with the ship's name on the side and a number two after it.",
+  "sky": "They know just which dot the part is coming from. Each evening someone goes up and looks along a brass tube, and writes the same word. The hosts' children take turns too.",
+  "leaves": "Three round dents in the turf and one oblong one, where the sleepers were. Beets will come up wild there for years. The tall shelf is promised to the school.",
+  "orbit": "A green disc 180 metres across in a brick village, with one bright pin standing in it, slightly off upright by a degree. The pin has a vegetable garden.",
+  "door": "At the ship: a tall shelf, two metres by five, labelled, dusted and empty. At a shed: a door you can open with your knee, and an invitation to sit outside."
+ },
+ "tongue": {
+  "round": 0.55,
+  "rise": 0.8,
+  "taper": 0.2,
+  "lean": 1,
+  "closed": 0.6,
+  "heavy": 0.35,
+  "even": 0.7,
+  "beat": 0.8,
+  "nest": 1,
+  "rough": 0.55,
+  "accent": 0.1,
+  "colours": [
+   {"name": "crate wood", "refl": [0.36, 0.27, 0.17], "why": "the ship's packing cases"},
+   {"name": "turf", "refl": [0.08, 0.15, 0.04], "why": "roofs cut from the green"},
+   {"name": "ship tin", "refl": [0.62, 0.62, 0.6], "why": "rubbed bright weekly"},
+   {"name": "beet", "refl": [0.22, 0.03, 0.07], "why": "stains on every doorstep"}
+  ],
+  "lamp": {"K": 1700, "high": 1.3, "each": 20, "why": "Dim oil lamps with red glass, the colour of home"}
+ },
+ "numbers": {
+  "like": "wet-green-1900",
+  "set": {
+   "body": {"height": 0.6, "mass": 12, "door": [0.4, 0.75], "reach": 0.8, "step": 0.07, "limbs": 5, "plan": "radial", "room": 1.8},
+   "senses": {"sight": 0.5, "smell": 0.05, "sound": 0.35, "touch": 0.1, "band": [560, 950]},
+   "stands": {"T": [2, 17]},
+   "time": {"now": 1900, "came": 1590, "age": 28, "here": true},
+   "number": {"dense": 600, "house": 6.5, "town": 0, "grow": 0.0005},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.04, "garden": 0.94, "orchard": 0.02, "fish": 0, "brought": 0, "land": 0.012, "water": 0.4},
+   "craft": {"wood": 0.8, "brick": 0, "stone": 0.1, "iron": 0.4, "steel": 0.2, "beyond": 0.2},
+   "carry": ["foot", "cart"],
+   "piece": 0.2,
+   "power": 60,
+   "share": {"enclosed": 0.8, "order": 0.8, "rich": 0.12, "war": 0},
+   "sacred": {"much": 0.12, "high": 0, "water": 0, "dead": "beside"},
+   "habits": {"green": 1, "closed": 0.2, "yard": 0, "straight": 0.2, "hedge": 0.1, "avenue": 0, "open": 0.4}
+  }
+ },
+ "round": 1
+}
