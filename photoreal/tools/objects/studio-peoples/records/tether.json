@@ -75,7 +75,7 @@
    "habits": {"green": 0.7, "closed": 0, "yard": 0, "straight": 0.1, "hedge": 0.3, "curl": 0, "avenue": 0, "open": 0.5}
   }
  },
- "round": 2,
+ "round": 3,
  "look": {
   "stuff": {
    "wall": {"kind": 2, "refl": [0.58, 0.5, 0.38], "bump": 0.006},
