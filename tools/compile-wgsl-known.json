@@ -45,5 +45,7 @@
   "up2": "telescope with a split spread function of two or more coarser grids; NOT run whole yet: owed on the chip",
   "upsample": "telescope wing on a coarser grid, by the size of picture and spread function; NOT run whole yet: owed on the chip",
   "white_x": "only with a film camera; NOT run whole yet: owed on the chip",
-  "white_y": "only with a film camera; NOT run whole yet: owed on the chip"
+  "white_y": "only with a film camera; NOT run whole yet: owed on the chip",
+  "numbers march nm_march": "too slow here, so run with an empty body; ran whole in software on 24 December 2026 in the pictures of docs/ports/port-mends.md",
+  "shaft_depths shaft_depths": "too slow here, so run with an empty body; ran whole in software on 24 December 2026 in the pictures of docs/ports/port-mends.md"
 }

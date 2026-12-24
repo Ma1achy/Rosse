@@ -118,6 +118,8 @@ Pictures: branch cloud/port-mends-images (software, engine; small, since a pictu
 
 With no switch on, the Milky Way from the Sun is the old picture to within 1 of 255 levels (mean 0.003): not byte for byte, since part 1 mends the usual picture and foundation-next was joined on the way.
 
+Checks on the joined code: types clean; `validate:wgsl` 0 errors in 167 files; unit tests pass but for two that fail on the base as well (`ism-continuity`, barred association median 0.622 where 0.65 is asked; `soft-browser`, in this machine's set-up); `compile:wgsl` has the base's own 25 faults and none more, with stops added for the shafts, the dust and the numbers. Without a switch every shader that was there before has the base's text, except for the film grain mend. Not tested on a graphics card.
+
 Faults still seen: two suns near the edge of the frame have glare with hard rectangular borders, in the engine before this branch too. The SX-70 and Cinematic, above.
 
 What comes next: older clusters and single stars as sources of shafts; oxygen III and sulphur II filters for the Hubble palette; the interface on top of `graph/chain.ts` and `applyBandPalette`; the toe of Cinematic; the light of the SX-70.
