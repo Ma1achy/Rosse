@@ -28,7 +28,7 @@ cargo build --release --features others && ./target/release/motion-film deer-wal
 
 ```rust
 let mut w = Walker::new(build, seed, g, x, y, yaw, &ground);        // `Build`: legs as lists of joints from the hip, neck, tail, mass
-w.run(t + DT, &ground, &|t| Order { speed: 1.2, yaw: 0.3, ..Default::default() });
+w.run(t, &ground, &|t| Order { speed: 1.2, yaw: 0.3, ..Default::default() });
 let f = w.frame(t);                                                 // any t inside the last step: joints of every leg, neck, head, tail, breath, lids, ears
 let (p, axes) = f.back(s);                                          // place and turn along the back, s -1 at the last hips .. 1 at the first
 ```

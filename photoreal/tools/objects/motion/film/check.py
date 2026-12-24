@@ -12,6 +12,6 @@ for path in sys.argv[1:]:
     pair = path.split('/')[-1][:-4] in ('deer-walk', 'deer-flee', 'takeoff', 'fish', 'bell', 'sea-giant', 'tree', 'meadow')
     for name, part in ([('OLD', f[:, 20:, :w // 2 - 2]), ('NEW', f[:, 20:, w // 2 + 2:])] if pair else [('all', f[:, 20:])]):
         d = np.abs(np.diff(part, axis=0)).mean((1, 2)); m = np.array([np.median(d[max(0, i - 4):i + 5]) for i in range(len(d))])
-        r = d / np.maximum(m, 0.05); worst = int(r.argmax()); pops = [i + 1 for i in np.nonzero(r > 2.5)[0]]
+        r = d / np.maximum(m, 0.05); worst = int(r.argmax()); pops = [i + 1 for i in np.nonzero((r > 2.5) & (d > 0.15))[0]]
         say.append(f'{name}: change {d.mean():.2f} a frame, sharpest {r[worst]:.1f} x its neighbours at frame {worst + 1}, pops {len(pops)} {pops[:6]}, still frames {int((d < 0.004).sum())}')
     print(' | '.join(say))
