@@ -1,9 +1,12 @@
 // Interactive navigation adapter. The persistent pose uses physical units
 // (CameraStateV2). Legacy zoom is the derived pivot-plane scale for LOD.
+import { cos, exp, log, pow, sin } from '../universe/det';
 import { CAMERA } from '../photometric/generated/config';
 import { at, convert, convertVector, move, sameFrame, separationPc, settle, type Frame, type FramePosition } from './frames';
 
 export type { CameraStateV2 } from './camera-state';
+/** Math.hypot rounds as each browser likes; a flight must be the same everywhere. */
+const length = (...v: number[]) => { let s = 0; for (const x of v) s += x * x; return Math.sqrt(s); };
 export const CAMERA_RESPONSE_SEC = 0.085;
 export type CameraControlMode = 'orbit' | 'fly';
 
@@ -115,7 +118,7 @@ export function defaultCamera(width: number = CAMERA.width, height: number = CAM
 }
 
 function quatNormalize(q: [number, number, number, number]): [number, number, number, number] {
-  const n = Math.max(Math.hypot(q[0], q[1], q[2], q[3]), 1e-12);
+  const n = Math.max(length(q[0], q[1], q[2], q[3]), 1e-12);
   return [q[0] / n, q[1] / n, q[2] / n, q[3] / n];
 }
 
@@ -161,9 +164,9 @@ export function estimateNearestStructureDistanceHr(
   anchors?: readonly StructureAnchor3D[],
 ): number {
   const [x, y, z] = pos;
-  const rCyl = Math.hypot(x, y);
-  const rCore = Math.max(Math.hypot(rCyl, z) - 0.015, 2.8e-4);
-  const dDiscEnv = Math.hypot(Math.max(rCyl - 3.1, 0), Math.max(Math.abs(z) - 0.018, 0));
+  const rCyl = length(x, y);
+  const rCore = Math.max(length(rCyl, z) - 0.015, 2.8e-4);
+  const dDiscEnv = length(Math.max(rCyl - 3.1, 0), Math.max(Math.abs(z) - 0.018, 0));
 
   // Inside the disc midplane, baseline distance to typical local arm/interarm cloud scale is ~0.045 h_R (~150 pc),
   // dropping smoothly to < 2.8e-4 h_R (~1 pc) as the camera approaches the nucleus or any 3D cluster/nebula anchor!
@@ -171,7 +174,7 @@ export function estimateNearestStructureDistanceHr(
   if (anchors && anchors.length > 0) {
     for (let i = 0; i < anchors.length; i++) {
       const a = anchors[i]!;
-      const da = Math.max(Math.hypot(x - a.x, y - a.y, z - a.z) - a.radius * 0.25, 2.8e-4);
+      const da = Math.max(length(x - a.x, y - a.y, z - a.z) - a.radius * 0.25, 2.8e-4);
       if (da < minDist) minDist = da;
     }
   }
@@ -187,7 +190,7 @@ export function estimateNearestStructureDistanceHr(
  */
 export function computeDistanceScaledSpeedMult(distHr: number): number {
   const d = Math.min(Math.max(distHr, 2.8e-4), 45.0);
-  return Math.min(Math.max(0.64 * Math.pow(d, 0.74), 0.0016), 9.5);
+  return Math.min(Math.max(0.64 * pow(d, 0.74), 0.0016), 9.5);
 }
 
 /** Adaptive pinhole near-clip distance (down to 2.0e-4 h_R < 0.7 pc at close range -> zero splat clipping!). */
@@ -739,13 +742,13 @@ function buildLookAtHorizonQuat(
   let fx = toPos[0] - fromPos[0];
   let fy = toPos[1] - fromPos[1];
   let fz = toPos[2] - fromPos[2];
-  const fn = Math.max(Math.hypot(fx, fy, fz), 1e-8);
+  const fn = Math.max(length(fx, fy, fz), 1e-8);
   fx /= fn;
   fy /= fn;
   fz /= fn;
   let r0x = -fy;
   let r0y = fx;
-  let r0n = Math.hypot(r0x, r0y);
+  let r0n = length(r0x, r0y);
   if (r0n < 1e-5) {
     r0x = 1;
     r0y = 0;
@@ -756,8 +759,8 @@ function buildLookAtHorizonQuat(
   const d0x = r0y * fz;
   const d0y = -r0x * fz;
   const d0z = r0x * fy - r0y * fx;
-  const cb = Math.cos(bankRad);
-  const sb = Math.sin(bankRad);
+  const cb = cos(bankRad);
+  const sb = sin(bankRad);
   const rx = cb * r0x + sb * d0x;
   const ry = cb * r0y + sb * d0y;
   const rz = sb * d0z;
@@ -783,7 +786,7 @@ export function startGoToPoint3D(
   const dx = targetPos[0] - startPos[0];
   const dy = targetPos[1] - startPos[1];
   const dz = targetPos[2] - startPos[2];
-  const dist = Math.max(Math.hypot(dx, dy, dz), 1e-4);
+  const dist = Math.max(length(dx, dy, dz), 1e-4);
   const standoff = opts?.standoffHr ?? Math.min(Math.max(dist * 0.16, 0.018), 0.55);
   const travel = Math.max(dist - standoff, 0.0);
   const endPos: [number, number, number] = [
@@ -793,7 +796,7 @@ export function startGoToPoint3D(
   ];
   const bank = cam.flyBankRad ?? 0;
   const endQuat = buildLookAtHorizonQuat(startPos, targetPos, 0);
-  const durationSec = opts?.durationSec ?? Math.min(Math.max(0.85 + 0.32 * Math.log1p(dist), 0.75), 2.2);
+  const durationSec = opts?.durationSec ?? Math.min(Math.max(0.85 + 0.32 * log(1 + dist), 0.75), 2.2);
   cam.flyVel = [0, 0, 0];
   cam.goToFlight = {
     startPos,
@@ -928,13 +931,13 @@ export function stepFlyCamera(
       // Apply mouse displacement in current banked screen axes (dx > 0 -> +right, dy > 0 -> +down),
       // then reconstruct clean horizon-level frame + explicit bank angle!
       if (Math.abs(yaw) > 1e-7) {
-        const cy = Math.cos(yaw);
-        const sy = Math.sin(yaw);
+        const cy = cos(yaw);
+        const sy = sin(yaw);
         // Rotate around banked up axis (-d) or world Z when near level so horizontal drag moves strictly right on screen
         const nfx = cy * fx + sy * rx;
         const nfy = cy * fy + sy * ry;
         const nfz = cy * fz + sy * rz;
-        const fn = Math.max(Math.hypot(nfx, nfy, nfz), 1e-9);
+        const fn = Math.max(length(nfx, nfy, nfz), 1e-9);
         fx = nfx / fn;
         fy = nfy / fn;
         fz = nfz / fn;
@@ -944,7 +947,7 @@ export function stepFlyCamera(
         let r0x = -fy;
         let r0y = fx;
         const r0z = 0;
-        let r0n = Math.hypot(r0x, r0y);
+        let r0n = length(r0x, r0y);
         if (r0n < 1e-5) {
           r0x = 1;
           r0y = 0;
@@ -955,23 +958,23 @@ export function stepFlyCamera(
         const d0x = r0y * fz;
         const d0y = -r0x * fz;
         const d0z = r0x * fy - r0y * fx;
-        const cb = Math.cos(bank);
-        const sb = Math.sin(bank);
+        const cb = cos(bank);
+        const sb = sin(bank);
         const curDx = -sb * r0x + cb * d0x;
         const curDy = -sb * r0y + cb * d0y;
         const curDz = -sb * r0z + cb * d0z;
 
-        const cp = Math.cos(pitch);
-        const sp = Math.sin(pitch);
+        const cp = cos(pitch);
+        const sp = sin(pitch);
         let nfx = cp * fx + sp * curDx;
         let nfy = cp * fy + sp * curDy;
         let nfz = cp * fz + sp * curDz;
-        const fn = Math.max(Math.hypot(nfx, nfy, nfz), 1e-9);
+        const fn = Math.max(length(nfx, nfy, nfz), 1e-9);
         nfx /= fn;
         nfy /= fn;
         nfz /= fn;
         // Clamp zenith/nadir within 89.3 deg of world +/-Z so horizon never flips involuntarily
-        const maxZ = Math.sin((89.3 * Math.PI) / 180);
+        const maxZ = sin((89.3 * Math.PI) / 180);
         if (Math.abs(nfz) <= maxZ || Math.abs(nfz) < Math.abs(fz)) {
           fx = nfx;
           fy = nfy;
@@ -982,7 +985,7 @@ export function stepFlyCamera(
       // Build exact zero-drift right-handed SO(3) horizon frame (r0 = normalize(Z_world x f), d0 = r0 x f) + explicit Q/E bank
       let r0x = -fy;
       let r0y = fx;
-      let r0n = Math.hypot(r0x, r0y);
+      let r0n = length(r0x, r0y);
       if (r0n < 1e-5) {
         r0x = 1;
         r0y = 0;
@@ -993,8 +996,8 @@ export function stepFlyCamera(
       const d0x = r0y * fz;
       const d0y = -r0x * fz;
       const d0z = r0x * fy - r0y * fx;
-      const cb = Math.cos(bank);
-      const sb = Math.sin(bank);
+      const cb = cos(bank);
+      const sb = sin(bank);
       rx = cb * r0x + sb * d0x;
       ry = cb * r0y + sb * d0y;
       rz = sb * d0z;
@@ -1007,8 +1010,8 @@ export function stepFlyCamera(
     } else {
       // --- Unconstrained 6-DOF Zero-G Spacecraft Mode (fixed +yaw -> look right!) ---
       if (Math.abs(yaw) > 1e-7) {
-        const cy = Math.cos(yaw);
-        const sy = Math.sin(yaw);
+        const cy = cos(yaw);
+        const sy = sin(yaw);
         const nrx = cy * rx + sy * bx;
         const nry = cy * ry + sy * by;
         const nrz = cy * rz + sy * bz;
@@ -1020,8 +1023,8 @@ export function stepFlyCamera(
         rz = nrz;
       }
       if (Math.abs(pitch) > 1e-7) {
-        const cp = Math.cos(pitch);
-        const sp = Math.sin(pitch);
+        const cp = cos(pitch);
+        const sp = sin(pitch);
         const ndx = cp * dx + sp * bx;
         const ndy = cp * dy + sp * by;
         const ndz = cp * dz + sp * bz;
@@ -1033,8 +1036,8 @@ export function stepFlyCamera(
         dz = ndz;
       }
       if (Math.abs(rollAngle) > 1e-7) {
-        const cr = Math.cos(rollAngle);
-        const sr = Math.sin(rollAngle);
+        const cr = cos(rollAngle);
+        const sr = sin(rollAngle);
         const nrx = cr * rx + sr * dx;
         const nry = cr * ry + sr * dy;
         const nrz = cr * rz + sr * dz;
@@ -1046,7 +1049,7 @@ export function stepFlyCamera(
         rz = nrz;
       }
 
-      const rn = Math.max(Math.hypot(rx, ry, rz), 1e-9);
+      const rn = Math.max(length(rx, ry, rz), 1e-9);
       rx /= rn;
       ry /= rn;
       rz /= rn;
@@ -1054,7 +1057,7 @@ export function stepFlyCamera(
       dx -= dotRD * rx;
       dy -= dotRD * ry;
       dz -= dotRD * rz;
-      const dn = Math.max(Math.hypot(dx, dy, dz), 1e-9);
+      const dn = Math.max(length(dx, dy, dz), 1e-9);
       dx /= dn;
       dy /= dn;
       dz /= dn;
@@ -1085,7 +1088,7 @@ export function stepFlyCamera(
       let vx = fIn * -bx + rIn * rx + uIn * -dx;
       let vy = fIn * -by + rIn * ry + uIn * -dy;
       let vz = fIn * -bz + rIn * rz + uIn * -dz;
-      const vn = Math.hypot(vx, vy, vz);
+      const vn = length(vx, vy, vz);
       if (vn > 1.0) {
         vx /= vn;
         vy /= vn;
@@ -1102,7 +1105,7 @@ export function stepFlyCamera(
     }
 
     const tau = hasThrust ? CAMERA_RESPONSE_SEC : 0.115;
-    const blend = dt > 0 ? 1.0 - Math.exp(-dt / tau) : 1.0;
+    const blend = dt > 0 ? 1.0 - exp(-dt / tau) : 1.0;
     let nvx = curVel[0] + (targetVx - curVel[0]) * blend;
     let nvy = curVel[1] + (targetVy - curVel[1]) * blend;
     let nvz = curVel[2] + (targetVz - curVel[2]) * blend;
