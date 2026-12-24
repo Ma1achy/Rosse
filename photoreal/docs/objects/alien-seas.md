@@ -1,6 +1,6 @@
 # Alien seas
 
-Water worlds with imagined life, from sunlit shallows to the dark. Code: `photoreal/tools/objects/planet-ocean/src/alien/` (CPU reference, Rust, no outside crates). Pictures and clips: branch `cloud/alien-seas-images`.
+Water worlds with imagined life, from sunlit shallows to the dark. Code: `photoreal/tools/objects/planet-ocean/src/alien/` (CPU reference, Rust, no outside crates). Pictures and clips: branch `cloud/alien-seas-2-images` (first pass: `cloud/alien-seas-images`).
 
 **Labels.** READ (page or paper text) · SUMMARY (only a search summary of the source was seen: the network here opens no paper sites) · COUNTED (by the program) · DERIVED (arithmetic) · PRIOR (memory) · OURS (chosen by eye).
 
@@ -180,23 +180,58 @@ Sails and pads stand on the waves at their own place and gather in lines along t
 
 **Down the sizes:** solid with pores and small parts, solid without them, branches left out below a fifth of the error, then a share of cover in the floor's own colour (`Ground.film`, `other`), then the mean colour of the sea. **Not done:** the last solid step does not yet hand its cover to the floor's share by a fixed law, so a far slope is a little barer than a near one. From orbit the sea has one colour; blooms of `planet-ocean` are not joined to `bloom` of the world.
 
-COUNTED for a picture 3024 pixels wide (3024 x 1701; at 3024 x 1890 the same shapes stand in a view 11 % higher). Nothing hidden is dropped.
+COUNTED for a picture of 3024 x 1890, with the option `--count --high 1200 --k 1.575`. Nothing hidden is dropped.
 
 | Place | Error, pixels | Shapes kept | Triangles kept | Memory | Copies in view | Triangles in view | Small lights | A line of sight: boxes, triangles tested |
 |---|---|---|---|---|---|---|---|---|
-| Shallows | .35 | 341 | 1.80 M | 124 MB | 15 892 | 25.2 M | - | 116, 5.7 |
-| | 1 | 337 | 1.05 M | 75 MB | 15 890 | 8.9 M | - | 116, 6.2 |
-| | 2 | 337 | .63 M | 47 MB | 15 887 | 6.8 M | - | 116, 6.6 |
-| Stalk forest | .35 | 343 | 3.14 M | 214 MB | 1 812 | 17.2 M | - | 351, 11.1 |
-| | 1 | 326 | 1.67 M | 119 MB | 1 812 | 9.2 M | - | 351, 12.2 |
-| | 2 | 326 | 1.09 M | 80 MB | 1 812 | 6.7 M | - | 356, 13.1 |
-| Rafts | 1 | 175 | .59 M | 39 MB | 5 525 | 1.4 M | - | 108, 8.1 |
-| Vents | 1 | 164 | .59 M | 40 MB | 3 138 | 5.1 M | - | 56, 1.8 |
-| Dark meadow | 1 | 51 | .03 M | 3 MB | 4 823 | .73 M | 2 726 | 35, .6 |
-| Ice roof | 1 | 202 | .26 M | 19 MB | 1 345 | 1.3 M | - | 82, 3.6 |
+| Shallows | .35 | 612 | 4.77 M | 305 MB | 28 471 | 48.4 M | - | 119, 4.1 |
+|  | 1 | 600 | 2.29 M | 153 MB | 28 965 | 14.9 M | - | 115, 4.4 |
+|  | 2 | 600 | 1.30 M | 90 MB | 29 305 | 9.9 M | - | 112, 4.5 |
+| Stalk forest | .35 | 443 | 4.21 M | 278 MB | 1 603 | 18.5 M | - | 352, 10.8 |
+|  | 1 | 429 | 1.95 M | 136 MB | 1 603 | 9.6 M | - | 353, 12.2 |
+|  | 2 | 429 | 1.23 M | 89 MB | 1 603 | 7.0 M | - | 355, 12.8 |
+| Great sifter | .35 | 251 | 1.18 M | 73 MB | 2 987 | 4.6 M | - | 37, 2.1 |
+|  | 1 | 246 | 0.36 M | 23 MB | 3 020 | 1.8 M | - | 37, 2.2 |
+|  | 2 | 246 | 0.25 M | 16 MB | 3 095 | 1.6 M | - | 37, 2.1 |
+| Dark meadow | .35 | 66 | 0.39 M | 24 MB | 3 266 | 0.9 M | 2966 | 32, 0.3 |
+|  | 1 | 66 | 0.10 M | 7 MB | 3 265 | 0.6 M | 2966 | 32, 0.3 |
+|  | 2 | 66 | 0.04 M | 3 MB | 3 265 | 0.5 M | 2966 | 32, 0.3 |
+| Vents | .35 | 178 | 3.46 M | 210 MB | 3 013 | 10.7 M | 170 | 93, 3.1 |
+|  | 1 | 179 | 1.20 M | 76 MB | 3 012 | 5.7 M | 170 | 92, 2.9 |
+|  | 2 | 179 | 0.65 M | 43 MB | 3 012 | 4.5 M | 170 | 92, 3.0 |
+| Twilight slope | .35 | 579 | 5.76 M | 382 MB | 2 442 | 12.7 M | - | 71, 3.3 |
+|  | 1 | 595 | 3.10 M | 219 MB | 2 441 | 6.3 M | - | 70, 3.7 |
+|  | 2 | 595 | 2.51 M | 180 MB | 2 438 | 4.9 M | - | 69, 3.8 |
+| Ice roof | .35 | 324 | 1.60 M | 102 MB | 3 437 | 4.0 M | - | 52, 1.8 |
+|  | 1 | 317 | 0.40 M | 29 MB | 3 438 | 1.5 M | - | 51, 1.9 |
+|  | 2 | 317 | 0.32 M | 24 MB | 3 436 | 1.3 M | - | 52, 1.8 |
+| Soda sea | .35 | 370 | 2.26 M | 136 MB | 2 763 | 4.0 M | - | 45, 1.5 |
+|  | 1 | 367 | 0.38 M | 25 MB | 2 763 | 1.2 M | - | 44, 1.5 |
+|  | 2 | 367 | 0.20 M | 14 MB | 2 763 | 1.0 M | - | 43, 1.4 |
+| Rafts | .35 | 249 | 1.86 M | 118 MB | 5 411 | 5.0 M | - | 112, 8.0 |
+|  | 1 | 258 | 0.71 M | 47 MB | 5 407 | 1.7 M | - | 104, 8.0 |
+|  | 2 | 258 | 0.28 M | 20 MB | 5 403 | 1.0 M | - | 101, 7.0 |
+| Cave garden | .35 | 579 | 3.98 M | 265 MB | 4 024 | 21.5 M | - | 124, 6.6 |
+|  | 1 | 575 | 1.40 M | 100 MB | 4 018 | 6.6 M | - | 110, 5.2 |
+|  | 2 | 575 | 0.99 M | 71 MB | 4 013 | 2.9 M | - | 106, 4.6 |
+| Brine lake | .35 | 190 | 1.65 M | 102 MB | 3 572 | 4.5 M | 175 | 74, 2.9 |
+|  | 1 | 185 | 0.63 M | 41 MB | 3 572 | 2.5 M | 175 | 74, 2.8 |
+|  | 2 | 185 | 0.43 M | 30 MB | 3 572 | 2.1 M | 175 | 73, 2.7 |
+| Sea without oxygen | .35 | 806 | 8.33 M | 530 MB | 21 502 | 48.1 M | - | 117, 5.2 |
+|  | 1 | 809 | 2.71 M | 183 MB | 21 510 | 13.8 M | - | 115, 5.5 |
+|  | 2 | 809 | 1.72 M | 121 MB | 21 531 | 9.7 M | - | 114, 5.6 |
+| Red dwarf's shallows | .35 | 608 | 6.25 M | 392 MB | 24 737 | 44.8 M | - | 113, 4.2 |
+|  | 1 | 607 | 2.56 M | 169 MB | 24 980 | 13.7 M | - | 113, 4.5 |
+|  | 2 | 607 | 1.51 M | 104 MB | 25 250 | 9.3 M | - | 108, 4.4 |
+| Surface | .35 | 239 | 0.97 M | 62 MB | 1 538 | 3.9 M | - | 27, 0.5 |
+|  | 1 | 248 | 0.55 M | 36 MB | 1 538 | 2.7 M | - | 26, 0.5 |
+|  | 2 | 248 | 0.41 M | 28 MB | 1 538 | 2.7 M | - | 26, 0.5 |
+| Daily climb | .35 | 82 | 0.34 M | 21 MB | 783 | 1.2 M | - | 9, 0.2 |
+|  | 1 | 84 | 0.18 M | 11 MB | 783 | 0.7 M | - | 9, 0.2 |
+|  | 2 | 84 | 0.12 M | 8 MB | 783 | 0.6 M | - | 9, 0.2 |
 
 - `.35` is the reference, `1` the default meant for the live renderer, `2` the cheap one. The pictures use `.35`.
-- Shallows and forest are **too dear at any setting**: 7 to 9 million triangles against perhaps 2 million a frame that a laptop should spend here (OURS). From 1 to 2 pixels little is saved, because tufts and blades have a least number of parts. They need a far form for whole clumps, and hidden ones dropped.
+- At 1 pixel, eight of the fifteen places stay under 3 million triangles in view; a laptop should spend perhaps 2 million a frame here (OURS). **The three reefs of the lit seas (shallows, oxygen-free sea, red dwarf's shallows) are too dear at any setting**: 14 to 15 million at 1 pixel, 9 to 10 million at 2. That is more than in the first pass, since the colonies now have real layers and holes, and turf and guests grow on them. The forest (9.6 M) and cave (6.6 M) are next. From 1 to 2 pixels little is saved, because tufts and blades have a least number of parts. They need a far form for whole clumps, and hidden ones dropped.
 - A sample of a picture also costs 40 light steps and, by place, 1 to 60 steps to find the floor; those belong to the water job.
 - Copies cost 72 bytes each, and a shape is made in under a tenth of a second, in the background.
 
@@ -208,7 +243,22 @@ COUNTED for a picture 3024 pixels wide (3024 x 1701; at 3024 x 1890 the same sha
 - Tissue should become a `Substance`: pigment bands with sources, not eight fixed bands.
 - The openness and sun maps belong with *star depth*: one store of what stands in the way, for leaves, cloud and mats alike.
 
-## 8. Rounds
+## 8. What changed in the second pass, and the rounds
+
+- **Animals per sea.** 14 stated conditions go in, plans, kin and numbers come out. The shared swimmer and the two shared jellies are gone.
+- **One animal system.** The record is that of `life-core`, with one optional field `sea`; flesh and skin come from the crate `animals`. No second system was written.
+- **Food web** decides who is present, how many, and in what groups; seeds whose web does not stand are refused (10 of 58).
+- **Schools, hunts, daily climb** as closed forms or runs that can be asked for at any moment.
+- **Shallows:** layered colonies with living edges, bites, holes, guests, and light in the tissue.
+- **Great sifter:** a body with skin, folds, scars, riders, eye, thin fins that pass light, and a bent pose.
+- **Ice:** every strand is rooted at its own point of the ice; beds, mixed ages and sizes.
+- **Water:** layers of different clarity in vents, soda, window and twilight; absorption and scattering by band.
+- **Twilight:** baskets with thick walls; lamp colour near the lamp.
+- **Dark:** same look; lamps now stand in colonies with gaps, lanes, runners and ages.
+- **Surface:** three views with waves, sails and pads, and the line between air and water.
+- **Divers** are an option of the picture tool, off by default.
+- **Tools:** `pair.py`, `--hour --divers --lucky --first --high --fast`, study sheets of plans, bodies and growth.
+
 
 | Round | Worst faults | Cure |
 |---|---|---|
@@ -218,7 +268,7 @@ COUNTED for a picture 3024 pixels wide (3024 x 1701; at 3024 x 1890 the same sha
 | 4 | living light grey and orange; purple too blue; moons lost in the day sky | the 1e-12 floor in the shared colour function; stronger green absorption; evening light |
 | 5 | the same swimmer in four seas; curtains hanging below the ice; dull cave; rafts with clean scalloped rims; giant's paddles cut off square, mouth like a shuttlecock; beads for skin | animals chosen by world and place; strings begun inside the ice; lamps and a denser garden; fringes; rounded worn paddles, basket of plates; weaker cups |
 
-Second pass:
+Second pass (sheets `rounds/round-1.png` to `round-5.png`, OLD left and NEW right in `compare/`):
 
 | Round | Worst faults | Cure |
 |---|---|---|
@@ -235,7 +285,7 @@ One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a
 Second pass, judged at full size. Weakest first.
 
 - **Body plans in the lit seas lean on one drive.** Waving bodies pay best where light and oxygen are plentiful, so many swimmers there still read as fish at first look. The dark, the vents and the sea without oxygen are stranger. The weights in `ways()` are OURS and are the first thing to move.
-- **Stalk forest and rafts** changed least. Leaves are still clean and whole; the mat's underside is dark and plain.
+- **Stalk forest and rafts** changed least. Leaves are still clean and whole; the mat's underside is dark and plain. In the chains of barrels neighbours point every way, so a chain falls apart into beads near the eye.
 - **Water line** (`line.png`): nothing floats in it, and the surface shows ringed patterns where it bends the floor below.
 - **Purple sea** is still close to a filter. Its animals are right for a sea without oxygen; its light is one hue.
 - **Twilight:** combs are flat plates with straight edges near the eye. The slope between the growths is bare.
