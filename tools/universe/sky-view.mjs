@@ -79,7 +79,7 @@ try {
     await page.waitForTimeout(800);
     const changed = s.scene || s.params ? before : null;
     await page.waitForFunction(([bare, frames, before]) => {
-      const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && d?.vt?.version !== before && d?.accFrames >= frames && !d.awaitsCarried && !d.waiting && !d.making;
+      const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && d?.vt?.version !== before && d?.accFrames >= frames && !d.awaitsCarried && !d.facesAsked && !d.mapDirty && !d.waiting && !d.making;
       const ok = g.telemetry() && (bare || (globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && (held || g.telemetry().dustAccumulating === false))), now = performance.now();
       // While a new scene is built the last one is not drawn on: it would take the processor from the building.
       if (frames && !held) { if (before && d?.vt?.version !== before && d.vt.awaiting) g.renderer.isGpuQueueSaturated = () => true; else delete g.renderer.isGpuQueueSaturated; }
