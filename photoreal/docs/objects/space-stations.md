@@ -1,6 +1,6 @@
 # Space stations and great works, from ideas truly studied
 
-Twenty-one kinds from one maker, six of them as places one can walk through, a yard, and one left empty and still turning. Code: `photoreal/tools/objects/space-builders/` (a branch of `cloud/space-builders`: its records, tracer and parts, with new files beside them). Pictures: branch `cloud/space-stations-images`. Sources: `space-stations-sources.md` (S1 to S73) and `space-builders-sources.md` (B1 to B66).
+Twenty-five kinds from one maker, six of them as places one can walk through, a yard, and one left empty and still turning. Code: `photoreal/tools/objects/space-builders/` (a branch of `cloud/space-builders`: its records, tracer and parts, with new files beside them). Pictures: branch `cloud/space-stations-images`. Sources: `space-stations-sources.md` (S1 to S73) and `space-builders-sources.md` (B1 to B66).
 
 **How far to trust it.** The network refused every site, so **no study was opened**: 24 sources are known from their abstracts, 46 from search extracts, 3 are our own sums. DERIVED: worked out in `src/holds.rs` or `src/budget.rs`, with tests. PRIOR: from memory. OURS: a choice.
 
@@ -64,7 +64,7 @@ Everything here stands under `people` and `imaginedPeople`, off by default. The 
 | vault-town | 2.350e7 (0.14) | 1.424e5 | 2.591e4 at 320 | none | 70.3 | 2.13 | 5.465e3 | 2.800e2 |
 | wheel-valley | 2.600e8 (0.24) | 1.113e5 | 3.355e5 at 300 | 58.7 s | 200.0 | 1.00 | 1.059e7 | 1.200e3 |
 
-How the makers meet it: the wheel's fins and cells are within 30 % of their areas (tested). The ship and the net world read theirs. In the paired valleys the undersides of the valleys, 90 km2 for both drums, are the radiator: at 310 K they shed just what comes in. The raft's cap of cells covers its need and its heat goes into the wind. The cave town's cells (14 ha) are **not drawn** at size: a dozen stand for them. The raft can lift about 96 000 t with .36 kg a cubic metre; its bag, town and stores come to a sixth of that before soil and water.
+How the makers meet it: the wheel's fins and cells are within 30 % of their areas (tested). The ship and the net world read theirs. The paired valleys have no fins: each drum must shed 4.0e10 W, and its whole outside (45 km2 of hull, 45 of glass, 16 of ends) at 290 K sheds 3.8e10. So it **only just fails to close**: it would run a few degrees warm, or need fins or less sun. The raft's cap of cells covers its need and its heat goes into the wind. The cave town's cells (14 ha) are **not drawn** at size: a dozen stand for them. The raft can lift about 96 000 t with .36 kg a cubic metre; its bag, town and stores come to a sixth of that. What is left is about 200 kg for each square metre of land: light soil in thin beds and a shallow lake, no more. **Real houses of stone would sink it**; ours must be foam and cloth under their limewash.
 
 ## 3. How things move there
 
@@ -88,7 +88,7 @@ The laws are tested in `src/holds.rs` and worked out a second time in `motion_sh
 
 ## 4. One maker
 
-- `records/kinds.json`: a kind is a list of parts with values. `src/kinds.rs` knows 25 parts: line, truss, cabin, tank, tanks, torus, poly, spokes, ball, drum, cone, stack, lobes, cells, field, fins, docks, sheet, stays, dish, rock, track, halls. A part reads only its own values, so it can be lent to any kind.
+- `records/kinds.json`: a kind is a list of parts with values. `src/kinds.rs` knows 23 parts: line, truss, cabin, tank, tanks, torus, poly, spokes, ball, drum, cone, stack, lobes, cells, field, fins, docks, sheet, stays, dish, rock, track, halls. A part reads only its own values, so it can be lent to any kind.
 - `src/hollow.rs` `Floor`: one description of ground for a wheel, a drum, a strip of a drum, a deck. All that grows or is built asks it where a place is and which way is up. `Valley` furnishes a narrow valley, `src/country.rs` `Country` a wide land.
 - `src/homes.rs`: trees by habit (5), houses that step back with roof gardens, by age and by the body that lives there, people, tables, lamps, bridges.
 - Places: `wheel.rs`, `pair.rs`, `bag.rs`, `raft.rs`, `vault.rs`, `cycler.rs`, each from its own record of the shared form.
@@ -193,8 +193,35 @@ Order: frames that turn; instances with levels; ground overhead; mirror light; l
 
 ## 10. Judged rounds
 
-ROUNDS
+Twelve rounds were drawn; small pictures of each are in `rounds/` of the picture branch. Judges were fresh each time (a model that saw only nameless pictures, never these notes). P is their mean mark for "photograph" out of 10 over the pictures shown, which were not the same ones each time, so P compares rounds only roughly.
+
+| Round | Judged | P | What it said gives us away | What was changed |
+|---|---|---|---|---|
+| 1 | by the maker | - | sun behind the wheel; night corners empty or blocked | sun and views moved; a terrace to live on in every place |
+| 2 | 14 pictures (some of round 1) | 3.5 | thin things break into dots; blind white panes; faceless people; copied houses | fewer blind panes, green walls, twice as many houses, faces |
+| 3 | 10 | 3.5 | gravel look on shaded floors; pit wall like card; mannequins | broken rock at the pit, thicker net of ribs |
+| 4 | with round 5 | - | - | people in cloth with weight on one leg |
+| 5 | 12 | 3.8 | dolls; hard black shade; no wear on the pad | noise filter that knows a floor seen aslant (the largest single gain); dust and tracks on the pad; arms joined to the raft's hull |
+| 6 | 7 | 4.6 | net world's dock has no scale; plates float off the empty ship | lit windows, ribs, more pods |
+| 7 | 7 | 3.3 | towers float in black; dolls | lamps on the cave's roof, heads and necks |
+| 8 | 7 | 3.6 | planters like confetti; flat patches on the hill | rock only where it is steep |
+| 9 | 6 | 3.2 | end of the drum has no build to it; net of the raft too thin | - |
+| 10 | 6 | 3.2 | discs of dust on the floor; people; the pit's rim | dust gathers at the walls |
+| 11 | FINALROUND
+| 12 | LASTROUND
+
+Would they live there (0 to 10): raft by day 7 to 8 every time, wheel by day 6, 7, 8, paired valleys by day 5 to 8, ship's hall 3 to 6, net world 2 to 5. Judges mostly read the size of the interiors within a factor of about two; the outsides were read too small, the wheel by about four times, the net world by seven to twenty.
+
+**Said plainly: the marks for "photograph" did not rise over the rounds.** The interiors got clearer, better lit and better liked as places to live, but they still read as computer pictures.
 
 ## 11. What still gives each away
 
-GIVEAWAY
+- **People.** From nearer than about 8 m they are dolls: no hands, simple faces, stiff necks. The body builder of `cloud/animals-2` should take over.
+- **Thin things at a distance** (net of the raft, lattice, planters, glazing bars) sparkle and break up. More rays help; a proper answer is to blend a thing thinner than a pixel by its share of the pixel.
+- **Size from outside.** The wheel is read four times too small, the net world up to twenty times. They want more things of our size near the eye, and traffic.
+- **Net world:** towers are too alike, the hills have a game-map look, and judges could not tell what its dock is for.
+- **Paired valleys:** the village stands on bare paving; the round end needs roads and terraces that lead somewhere.
+- **Cave town:** the pit's rim seen from above looks set on the ground, not broken out of it; the hung mirror looks too light for its legs.
+- **Ship's hall:** walls too smooth; no doors.
+- **Night:** lights are alike, all of one colour; there is no moon- or planet-light in most of them.
+- **Not done:** homes in polar ice; wind; tugs in motion; a quarter shut off inside a living city; cells of the cave town at size; stations at other stars than the red one in the mixes; ultraviolet, radio and X-ray.

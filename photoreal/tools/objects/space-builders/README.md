@@ -13,3 +13,9 @@ Things built beyond the ground, grown from records, held to a physical budget, d
 | `python3 far_view.py out/far` | a star and a galaxy with swarms, seen from far, in two bands |
 
 `records/` holds the builders, `records/peoples/` the peoples (version 1 of `cloud/settlements`). `src/`: `budget` physics, `parts` things that work, `skin` surfaces, `scenes`, `places`, `great` places, `far`, `globe` closed forms, `trace` light, `dials` who built and where.
+
+## Stations and great works (branch `cloud/space-stations`)
+
+- `stations.txt`, `draw.sh "names or -" "keys" [dir]`: the places. `sheets.sh`: all kinds to scale, and mixes. `extras.sh`: eight dates, three bands. `clips.sh in|ride`: the two clips. `motion_sheet.py OUT.png`: how things fall. `caption.py`: writes the label.
+- `builders holds`: what stands and how things move. `builders counts`: things in sight. `cargo test --release`.
+- `records/kinds.json`: a kind is a list of parts; `{"p": "from", "kind": ..., "only": ..., "size": ..., "move": ...}` borrows parts of another. Document: `photoreal/docs/objects/space-stations.md`.
