@@ -1,0 +1,18 @@
+[package]
+name = "rosse-exact-ground"
+version = "0.1.0"
+edition = "2021"
+description = "The ground that decides footsteps, collision and paths: the bits of photometric/body/land/footing.ts, native and as WebAssembly. No packages."
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+[[bin]]
+name = "check"
+path = "src/main.rs"
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+[profile.test]
+opt-level = 2
+[workspace]
