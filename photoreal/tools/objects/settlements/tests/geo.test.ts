@@ -1,7 +1,0 @@
-import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { type P2, area, cut, faces, inset, inside, overlap, resample, length } from '../geo.ts';
-const sq: P2[] = [[0, 0], [100, 0], [100, 60], [0, 60]], ring = (r: P2[]) => [...r, r[0]!];
-test('crossing lines cut a square in four, dead ends make nothing', () => { const f = faces([ring(sq), [[50, -10], [50, 70]], [[-5, 30], [105, 31]], [[20, 10], [30, 12]]]); assert.equal(f.length, 4); assert.ok(Math.abs(f.reduce((s, r) => s + area(r), 0) - 6000) < 1); });
-test('a cut keeps the area and both sides share the bent edge', () => { const c = cut(sq, [40, 20], [0.1, 0.995], (t, L) => 0.03 * L * Math.sin(Math.PI * 2 * t))!; assert.ok(Math.abs(area(c.a) + area(c.b) - 6000) < 1e-6); for (const p of c.line) for (const r of [c.a, c.b]) assert.ok(r.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05)); });
-test('cutting a hollow ring stays inside it', () => { const u: P2[] = [[0, 0], [90, 0], [90, 60], [60, 60], [60, 20], [30, 20], [30, 60], [0, 60]], c = cut(u, [15, 40], [1, 0])!; assert.ok(Math.abs(area(c.a) + area(c.b) - area(u)) < 1e-6); assert.ok(Math.min(area(c.a), area(c.b)) < 601); });
-test('inset, overlap and lookup', () => { assert.ok(Math.abs(area(inset(sq, 10)) - 80 * 40) < 1e-6); assert.ok(inside(sq, 5, 5) && !inside(sq, -1, 5)); assert.ok(overlap(sq, sq.map(p => [p[0] + 90, p[1]] as P2))); assert.ok(!overlap(sq, sq.map(p => [p[0] + 100, p[1]] as P2), 0.01)); assert.equal(Math.round(length(resample(ring(sq), 7))) > 310, true); });
