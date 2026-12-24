@@ -25,3 +25,25 @@ $B titan --out out && sh develop.sh out out titan                         # need
 $B gale-boat --k 0.6 --tier 1 --frames 96 --skies $W/dome --out out      # numbered frames of a clip
 $B check                                                                  # does it repeat, is the light the same from every height
 ```
+
+## The coast (`src/coast/`)
+
+Design, laws and faults: `photoreal/docs/objects/living-coast.md`. Pictures: branch `cloud/living-coast-images`.
+
+| File | What | State |
+|---|---|---|
+| `det.rs` | own sine, exponential, logarithm | 1e-12, same bits everywhere |
+| `map.rs` | the solved map of a stretch of coast | linear waves; published fits for breaking |
+| `sea.rs` | waves by number, lip, bore, wash, foam at any moment | closed forms, tested |
+| `site.rs`, `mass.rs`, `relief.rs`, `brick.rs`, `noise.rs`, `m.rs` | loose bed, rock as solid blocks (from the job `crags`), bricks | by hand per site |
+| `spray.rs` | packets of drops; shadow and height pages | fall tested |
+| `draw.rs`, `shots.rs` | light on all of it; the named shots | approximate |
+
+```sh
+B=target/release/planet-ocean
+$B coast strand --skies $W/dome --out out && python3 photo.py out strand   # also stack storm shingle pass cove pool strand-air isle far
+$B coast stack --old --skies $W/dome --out out                              # the same place by the older method
+$B coast shingle --cut 9 --from -4 --to 14 --out out > c.txt; python3 cut.py c.txt cut.png -4 14   # waves in section
+sh film.sh out $W/dome 960 2 2 240 24 strand                                # a clip of 10 s
+```
+Skies: `gold`, `storm`, `fair` from `sky.sh` (planet-clouds); without them the sky is clear air. Solved maps are kept in `OUT/kept`.
