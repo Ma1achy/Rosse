@@ -1,6 +1,6 @@
 // Views of the engine with the catalogue as its sky, in the software browser.
 //   node tools/universe/sky-view.mjs OUTPUT_DIR SHOTS.json [--root CHECKOUT] [--size 640x400] [--seconds 900]
-// SHOTS: [{ name, scene?, obs?, bands?: [{ um }, ...], camera?, universe?: true, depth?, fly?: ADDRESS, share?, scale?, row? }]. One page for all; each shot changes what it names.
+// SHOTS: [{ name, scene?, obs?, bands?: [{ um }, ...], camera?, universe?: true, depth?, fly?: ADDRESS, share?, scale?, row?, built? }]. One page for all; each shot changes what it names.
 // --sky empties the long marches, whose compiling takes a software browser ten minutes: stars and sky only, for a look at the sky.
 // --quick N reads the running picture after N of the march's sixteen frames, each of which can take a minute here.
 // Writes NAME.png and NAME.json (state, counts of the sky's lists, seconds). Prints what the page says is wrong.
@@ -31,7 +31,8 @@ page.on('pageerror', e => console.log('page error', e.message.slice(0, 600)));
 page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('404')) console.log(m.type(), m.text().slice(0, 600)); });
 // What the page asks of the device: shaders by hash, buffers and textures by size and use. Two builds that draw alike with something off ask alike.
 await page.addInitScript(() => {
-  globalThis.__frames = 0; const submit = GPUQueue.prototype.submit; GPUQueue.prototype.submit = function (b) { globalThis.__frames++; return submit.call(this, b); };
+  globalThis.__frames = 0; globalThis.__made = {}; const encoder = GPUDevice.prototype.createCommandEncoder; GPUDevice.prototype.createCommandEncoder = function (d) { const l = d?.label || 'frame'; globalThis.__made[l] = (globalThis.__made[l] ?? 0) + 1; return encoder.call(this, d); };
+  const submit = GPUQueue.prototype.submit; GPUQueue.prototype.submit = function (b) { globalThis.__frames++; return submit.call(this, b); };
   const D = GPUDevice.prototype, asked = globalThis.__asked = { shaders: new Set(), buffers: new Set(), textures: new Set(), pipelines: new Set() };
   const hash = s => { let a = 0x811c9dc5, b = 0x1000193; for (let i = 0; i < s.length; i++) { a = Math.imul(a ^ s.charCodeAt(i), 16777619); b = Math.imul(b ^ s.charCodeAt(i), 0x85ebca6b); } return (a >>> 0).toString(16) + (b >>> 0).toString(16) + ':' + s.length; };
   for (const [name, note] of [['createShaderModule', d => asked.shaders.add(hash(d.code))], ['createBuffer', d => asked.buffers.add(`${d.label ?? ''} ${d.size} ${d.usage}`)], ['createTexture', d => asked.textures.add(`${JSON.stringify(d.size)} ${d.format} ${d.usage}`)],
@@ -52,7 +53,7 @@ if (bare) {
 }
 let failed = 0;
 // Every half minute, what the page is at.
-const watch = setInterval(() => page.evaluate(() => { const g = window.__galaxySession, t = g?.telemetry(), u = g?.universe?.(); return g && { vt: globalThis.__vtReady, dust: globalThis.__dustFieldReady, adding: t?.dustAccumulating, waiting: t?.waiting, drawn: !!t, march: (d => d && { frames: d.accFrames, settled: d.vt?.settled, sum: d.vt?.sum.busy, hii: d.vt?.hii.waiting, shells: d.vt?.shells.waiting, pn: d.vt?.pn.pending, key: d.vt?.version.slice(-12) })(g.renderer.resources?.dustVolume), asks: globalThis.__frames, sky: u && [u.last.magnitude, u.last.count, u.empty, u.stage?.key] }; }).then(x => console.log(at(), JSON.stringify(x))).catch(() => {}), 30000);
+const watch = setInterval(() => page.evaluate(() => { const g = window.__galaxySession, t = g?.telemetry(), u = g?.universe?.(); return g && { vt: globalThis.__vtReady, dust: globalThis.__dustFieldReady, adding: t?.dustAccumulating, waiting: t?.waiting, drawn: !!t, march: (d => d && { frames: d.accFrames, settled: d.vt?.settled, sum: d.vt?.sum.busy, hii: d.vt?.hii.waiting, shells: d.vt?.shells.waiting, pn: d.vt?.pn.pending, key: d.vt?.version.slice(-12) })(g.renderer.resources?.dustVolume), asks: globalThis.__frames, encoders: globalThis.__made, building: (v => v && [v.building.length, [...v.building].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0) | 0, 7), v.sceneKey.length])(g.renderer.resources?.dustVolume?.vt), sky: u && [u.last.magnitude, u.last.count, u.empty, u.stage?.key] }; }).then(x => console.log(at(), JSON.stringify(x))).catch(() => {}), 30000);
 try {
   await page.goto(`${server.resolvedUrls.local[0]}headless.html?scenario=${shots[0].scene ?? 'spiral'}`);
   await page.waitForFunction(() => window.__galaxySession, null, { polling: 500 });
@@ -76,6 +77,7 @@ try {
     if (s.scale) await page.evaluate(k => { const g = window.__galaxySession, c = g.state().camera; g.setCamera({ flyPos: c.flyPos.map(x => x * k), place: undefined, flyVel: [0, 0, 0] }); }, s.scale);
     // The scene's galaxy as its row of the sky, or in full again: the two sides of a hand-over from one place.
     if (s.row !== undefined) await page.evaluate(on => { const u = window.__galaxySession.universe(); if (on) { u.handOver = () => {}; u.fold(); } else delete u.handOver; }, s.row);
+    if (s.built) await page.waitForFunction(() => globalThis.__vtReady === true, null, { polling: 500 });
     await page.waitForTimeout(800);
     await page.waitForFunction(([bare, quick]) => {
       const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, ok = g.telemetry() && (bare || (quick && d?.vt?.settled && (g.universe?.()?.empty || d.accFrames >= quick)) || (globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && g.telemetry().dustAccumulating === false)), now = performance.now();

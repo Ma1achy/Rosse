@@ -60,7 +60,7 @@ const smooth = (u: number) => { const t = Math.min(1, Math.max(0, u)); return t 
 
 /** One galaxy that is, or was, the scene. */
 interface Stage { key: string; place: Place; axes: Axes; params: ProceduralGalaxyParams; seen: Seen; /** Not from a record. */ own: boolean }
-interface Voyage { from: Place; to: Place; near: number; stop: number; rows: Axes; u: number; seconds: number; key: string }
+interface Voyage { from: Place; to: Place; near: number; stop: number; rows: Axes; u: number; seconds: number; key: string; /** The eye stands where `u` says. */ placed?: boolean }
 
 /** Distance gone of `total` when `s` of the zeros between both ends' nearness are: it leaves one and comes to the other by equal ratios. */
 export function gone(s: number, total: number, near: number, stop: number) {
@@ -345,7 +345,10 @@ export class Universe implements SkySource {
     const v = this.voyage!;
     // Not past the last stretch before the galaxy itself is there to be seen.
     const waits = v.u > 0.8 && (this.stage.key !== v.key || this.empty) && !this.trouble;
+    // The eye rests: a frame drawn now would only take the graphics card from the building of the goal.
+    if (waits && v.placed) return;
     if (!waits) v.u = Math.min(1, v.u + Math.min(dt, 0.1) / v.seconds);
+    v.placed = true;
     const way = between(v.from, v.to), total = Math.hypot(...way), x = gone(smooth(v.u), total - v.stop, v.near, v.stop), ahead = unit(way);
     const t = smooth(v.u / 0.3), back = unit(v.rows[2].map((b, i) => b * (1 - t) - ahead[i]! * t) as Vec3);
     // upright as it was, about the new line of sight

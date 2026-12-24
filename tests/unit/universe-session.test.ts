@@ -80,6 +80,10 @@ describe('the scene among the galaxies of the catalogue', () => {
     for (let i = 0; i < 1500; i++) { u.tick(0.1); if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
     expect(u.travelling).toBe(true); expect(u.stage.key).toBe(keyOf(HOME)); expect(asks).toBeGreaterThan(0); expect(u.empty).toBe(true);
     const rows = u.targets(9).map(t => t.key); expect(rows).toContain(key);
+    // A waiting flight asks for no frames: each would take the card from the building of the goal.
+    let frames = 0; Object.assign(h, { markDirty: () => { frames++; }, markModelDirty: () => { frames++; } });
+    for (let i = 0; i < 50; i++) { u.tick(0.1); await new Promise(r => setTimeout(r, 0)); }
+    expect(frames).toBe(0);
     made = true;
     await until(u, () => !u.travelling && u.stage.key === key && !u.empty);
     u.close();
