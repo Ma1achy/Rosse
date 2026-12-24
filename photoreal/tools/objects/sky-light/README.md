@@ -17,9 +17,9 @@ Rust without crates; Python 3 with NumPy, Numba and Pillow; Node 22. Air, clouds
 | `gpu/sweep.wgsl`, `gpu/check.mjs` | the grid's pass as a shader, and its check in Chromium | equal to the reference to 1e-4 |
 | `slab1d.py` | a slab with 40 streams: how good scaling can be | exact to its streams |
 | `bench.sh`, `bakeoff.sh`, `score.py` | truths, methods, errors by region | - |
-| `curves.sh`, `curves.py` | error against work | - |
+| `curves.sh`, `curves.py`, `curveplot.py` | error against work | - |
 | `shots.txt`, `shots.sh`, `pair.py`, `camera.py` | pictures; truth, ours and error side by side | - |
-| `clip.sh`, `flicker.py` | noon to night, and what flickers | - |
+| `clip.sh`, `clipfilm.py`, `flicker.py` | noon to night, and what flickers | - |
 
 ```sh
 python3 inputs.py                                # out/*.air, out/*.ph: half a minute
