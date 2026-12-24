@@ -143,7 +143,7 @@ let next = 0, touchWas = false;
 function frame(at: number): void {
   requestAnimationFrame(frame); if (slow && at < next) return; next = at + 180 + 160 * Math.sin(at);
   pads.read(navigator.getGamepads?.() ?? [], at - 1); step(at); const was = where();
-  dots.fill(abgr(0x080809)); scene(); devices(); said(); hints(); if (told && at < until) { const l = line(told); bits(l, (W - l.w) >> 1, H - 44, MARK); }
+  dots.fill(abgr(0x080809)); scene(); if (!menu.open) { devices(); said(); } hints(); if (!menu.open && told && at < until) { const l = line(told); bits(l, (W - l.w) >> 1, H - 44, MARK); }
   g.putImageData(img, 0, 0); if (was !== 'foot' && !again) pilot.settle(cam); for (const b of buttons) if (!inMenu()) b();
   const touch = hands.device === 'touch' && !inMenu(); if (touch || touch !== touchWas) { touchWas = touch; keys.update(touch); }
 }

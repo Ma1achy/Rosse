@@ -67,12 +67,13 @@ export class ControlsMenu {
     this.root.replaceChildren(head, list, foot); list.scrollTop = top; this.foot(); this.question();
     const back = key && [...this.root.querySelectorAll<HTMLElement>('[data-key]')].find(e => e.dataset.key === key); if (back && !this.ask) back.focus({ preventScroll: true });
   }
+  /** The key or button for something in the menu, for the device in the hand. */
+  private hint(id: string, s: string) { const d = this.o.hands.device === 'pad' ? 'pad' : 'keys', b = this.p.all(id).find(x => (x.input.startsWith('pad:') ? 'pad' : 'keys') === d); return b ? [el('span', 'hint', this.pic(b), this.say(s, 'dim'))] : []; }
   /** One line at the bottom: what just happened, else what the hand can do here. */
   private foot(): void {
-    const f = this.root.querySelector('footer'); if (!f || this.ask) return; const here = document.activeElement as HTMLElement | null, cell = here?.classList.contains('cell'), d = this.o.hands.device === 'pad' ? 'pad' : 'keys';
-    const hint = (id: string, s: string) => { const b = this.p.all(id).find(x => (x.input.startsWith('pad:') ? 'pad' : 'keys') === d); return b ? [el('span', 'hint', this.pic(b), this.say(s, 'dim'))] : []; };
+    const f = this.root.querySelector('footer'); if (!f || this.ask) return; const here = document.activeElement as HTMLElement | null, cell = here?.classList.contains('cell');
     if (this.note) { f.replaceChildren(this.tell(this.note)); return; }
-    f.replaceChildren(...(this.o.hands.device === 'touch' ? [this.say('Tap one to change it', 'dim')] : [...hint('accept', cell ? 'Change' : 'Choose'), ...(cell ? hint('erase', 'Clear') : []), ...hint('back', 'Close')]), ...(this.page === 'keys' && d === 'keys' ? [this.say('Any key finds it', 'dim last')] : []));
+    f.replaceChildren(...(this.o.hands.device === 'touch' ? [this.say('Tap one to change it', 'dim')] : [...this.hint('accept', cell ? 'Change' : 'Choose'), ...(cell ? this.hint('erase', 'Clear') : []), ...this.hint('back', 'Close')]));
   }
 
   // ---- the lists
@@ -83,6 +84,7 @@ export class ControlsMenu {
       if (this.learn) return [el('div', 'asking', this.shape(this.learn.of), this.say(this.learn.of.question ?? 'Done', 'big'), this.bar(this.learn.of.left(performance.now()))), this.word('Stop', () => { this.learn = undefined; this.draw(); }, 'word wide')];
       if (!this.o.pads.count) out.push(el('p', 'tell', this.say('Press any button on the pad to wake it', 'dim')));
     }
+    if (d === 'keys' && this.o.hands.device !== 'touch') out.push(el('p', 'tell', this.say('Press a key to see what it does', 'dim')));
     for (const name of ORDER) {
       const g = GROUPS.findIndex(x => x.name === name), slots = SLOTS.filter(s => groupOf(s.action) === g && this.fits(s, d)); if (!slots.length) continue;
       out.push(el('h2', '', this.say(name, 'dim')));
@@ -150,15 +152,15 @@ export class ControlsMenu {
     this.root.querySelector('.question')?.remove(); const q = el('div', 'question');
     if (a.clash) {
       const { b, has: gets } = a.clash, who = gets.map(g => g.slot.label).join(', '), old = gets.find(g => g.got);
-      q.append(this.pic(b), this.tell(`is ${who} now`));
-      const swap = this.word('Swap', () => this.rebind.swap(), 'word hot'), no = this.word('Cancel', () => this.rebind.cancel(), 'word');
-      row.after(q); q.append(el('span', 'choices', swap, no));
-      f.replaceChildren(old ? el('span', 'hint', this.say(`Swap: ${old.slot.label} gets`, 'dim'), this.pic(binding(old.got!)!)) : this.say(`Swap: ${who} is left without one`, 'dim'));
+      q.append(this.pic(b), this.tell(`is used by ${who}`));
+      const swap = this.word(old ? 'Swap' : 'Take it', () => this.rebind.swap(), 'word hot'), no = this.word('Cancel', () => this.rebind.cancel(), 'word');
+      row.after(q); q.append(el('span', 'choices', swap, no), el('div', 'then', ...(old ? [this.say(`${old.slot.label} gets`, 'dim'), this.pic(binding(old.got!)!)] : [this.tell(`${who} is left without one`, 'dim')])));
+      f.replaceChildren(...this.hint('accept', 'Choose'), ...this.hint('back', 'Cancel'));
     } else {
       const touch = a.device === 'touch', list = choices(a.slot, a.device).map(b => { const w = words(b, this.o.layout, this.family); return this.button([this.pic(b)], w, () => this.rebind.give(b), 'cell', `pick ${w}`); });
       q.append(this.tell(a.note ? `${a.note.replace(/\.$/, '')}. Try another` : (touch ? 'Pick one' : a.device === 'mouse' ? 'Do it with the mouse here, or pick one' : a.device === 'pad' ? a.slot.end === 'whole' ? 'Push the new stick' : 'Press the new button' : 'Press the new key'), a.note ? 'told' : 'big'));
       if (list.length) q.append(el('div', 'picks', ...list)); if (!touch) q.append(this.bar(0));
-      row.after(q); f.replaceChildren(el('span', 'hint', ...(a.device === 'pad' ? [this.say('Wait to keep the old one', 'dim')] : [this.pic({ input: 'Escape' }), this.say('Keep the old one', 'dim')])), ...(this.rebind.old ? [this.word('Clear', () => this.rebind.clear(), 'word last')] : []));
+      row.after(q); f.replaceChildren(el('span', 'hint', ...(a.device === 'pad' ? [this.say(this.rebind.old ? 'Wait to keep' : 'Wait to leave it', 'dim')] : [this.pic({ input: 'Escape' }), this.say(this.rebind.old ? 'Keep' : 'Leave it', 'dim')]), ...(this.rebind.old ? [this.pic(this.rebind.old)] : [])), ...(this.rebind.old && a.device !== 'pad' ? [this.word('Clear', () => this.rebind.clear(), 'word last')] : []));
       if (touch) focus(q.querySelector<HTMLElement>('button') ?? undefined);
     }
     q.scrollIntoView({ block: 'nearest' });
