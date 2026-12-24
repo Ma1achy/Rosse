@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "id": "drumlin",
+ "name": "Drumlin",
+ "title": "Land getting up",
+ "seed": 19158,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The ice left only yesterday and the land, freed of its weight, is still getting up: a metre in a lifetime.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 23,
+  "locked": false,
+  "tilt": 26,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.093
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 2,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Bare smooth rock with long scratches, whale-backed hills, a thousand new ponds.",
+ "weather": "Cold wind off the last ice, bright showers.",
+ "sky": "Washed clean.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.5,
+  "plans": "first mosses, dwarf mats in flower, fat shore sleepers with four flippers",
+  "web": "mats feed small diggers; shore sleepers feed at sea and manure the rock",
+  "moves": "sleepers haul out and roll stones for a windbreak"
+ },
+ "people": null,
+ "see": "Ponds everywhere, and wave-cut beaches far up the dry hills.",
+ "later": "The harbour stones of last century stand in a meadow. Nobody built them; seals rolled them there, or what here is like seals.",
+ "stand": {
+  "where": "an old beach a hundred metres above the sea",
+  "when": "after a shower, the last ice white on the north edge"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "basalt",
+  "grow": [
+   { "kind": "mat", "size": 2, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 3, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "ice"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "rising shore",
+  "scratched rock",
+  "sleepers"
+ ],
+ "broken": []
+}

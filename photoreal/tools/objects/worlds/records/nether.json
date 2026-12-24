@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "nether",
+ "name": "Nether",
+ "title": "The country below the clouds",
+ "seed": 477730,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The planet is dry and frozen but for one rift nine km deep, where the air is thick enough for rain.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.5,
+  "radius": 0.8066,
+  "day": 27,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 5.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.8582
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.45,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.2,
+   "O2": 0
+  }
+ },
+ "T": 11,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.04
+ },
+ "ground": "A crack nine km deep and four thousand long, with a green floor; bare cold plateau above.",
+ "weather": "Cloud lies across the crack like a lid each morning.",
+ "sky": "From below: a river of light between two dark walls.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 2,
+  "plans": "cushions, hanging sheets of green slime, pale jumping specks",
+  "web": "slime, cushions, specks",
+  "moves": "specks hop from wall to wall on warm air"
+ },
+ "people": null,
+ "see": "A lid of cloud from edge to edge, seen from above, with waterfalls going in.",
+ "later": "The falls never land; they turn to the rain of the floor.",
+ "stand": {
+  "where": "the lip, over the cloud",
+  "when": "mid morning, when the lid first tears"
+ },
+ "look": {
+  "land": { "kind": "canyon", "size": 8, "n": 1 },
+  "ground": "clay",
+  "grow": [
+   { "kind": "mat", "size": 2, "n": 6 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "lidcloud",
+   "sun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "rift climate",
+  "lid of cloud"
+ ],
+ "broken": []
+}

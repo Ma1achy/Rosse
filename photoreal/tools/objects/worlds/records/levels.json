@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "levels",
+ "name": "Levels",
+ "title": "The world worn flat",
+ "seed": 887614,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A planet so old that its mountains are gone and its rivers no longer know which way to run.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 27,
+  "locked": false,
+  "tilt": 11,
+  "ecc": 0.01,
+  "age": 9.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.82,
+   "lum": 0.452,
+   "teff": 5080,
+   "far": 0.6648
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.97,
+   "CO2": 0.03
+  }
+ },
+ "T": 14,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "Silt and clay; the highest hill of the planet is forty metres.",
+ "weather": "Slow showers that wander like the rivers.",
+ "sky": "Huge, with weather seen two days before it comes.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.5,
+  "plans": "brown films on the mud, blisters of gas under them",
+  "web": "films eat light and silt; the river moves them on",
+  "moves": "films creep a hand a day toward wet ground"
+ },
+ "people": null,
+ "see": "Water in loops within loops, bright under an enormous sky.",
+ "later": "The loops never reach a sea. Each river ends in its own tail.",
+ "stand": {
+  "where": "the forty-metre hill, which has the best view on the planet",
+  "when": "an hour after rain, sun low, all the loops lit"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "silt",
+  "grow": [
+   { "kind": "mat", "size": 1, "n": 12 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "loops"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "rivers on ground with no slope"
+ ],
+ "lends": [
+  "looping rivers",
+  "flat horizon"
+ ],
+ "broken": []
+}

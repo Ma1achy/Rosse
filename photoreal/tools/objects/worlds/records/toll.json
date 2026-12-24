@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "toll",
+ "name": "Toll",
+ "title": "The planet that keeps time",
+ "seed": 857167,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Its giant kneads it once each round, and ten thousand springs go up in the same order every day, like a peal.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.12,
+  "radius": 0.5183,
+  "day": 106,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.9,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6543
+  }
+ ],
+ "host": {
+  "mass": 95,
+  "radius": 10.5,
+  "far": 520,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.7,
+  "mix": {
+   "N2": 0.85,
+   "CO2": 0.1,
+   "O2": 0.05
+  }
+ },
+ "T": 5,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "White sinter terraces, steaming ground, blue pools.",
+ "weather": "Cool and damp, drifting steam.",
+ "sky": "A blue-green giant, always in the same place.",
+ "life": null,
+ "people": null,
+ "see": "A white column of steam, then the next one, then the next, away over the hills.",
+ "later": "One is late. It has been later by a second each year since anyone could have counted.",
+ "stand": {
+  "where": "a ridge with three valleys of springs in sight",
+  "when": "closest approach, when the peal runs fastest"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 3, "n": 1 },
+  "ground": "sinter",
+  "grow": [
+   { "kind": "plumejet", "size": 6, "n": 5 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "host",
+   "mist"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "springs timed by tide",
+  "white terraces"
+ ],
+ "broken": []
+}

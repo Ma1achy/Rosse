@@ -1,0 +1,82 @@
+{
+ "v": 1,
+ "id": "dally",
+ "name": "Dally",
+ "title": "The sun that turns back",
+ "seed": 405724,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Its spin and its uneven orbit are tuned so that the sun rises, stops, sets where it rose, and rises again.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.4,
+  "radius": 0.7527,
+  "day": 2100,
+  "locked": false,
+  "tilt": 0.1,
+  "ecc": 0.21,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.74,
+   "lum": 0.3,
+   "teff": 4700,
+   "far": 0.37
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.004,
+  "mix": {
+   "CO2": 1
+  }
+ },
+ "T": 37,
+ "swing": 190,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Baked grey plains, long wrinkle cliffs.",
+ "weather": "Heat by day enough to soften tin, then a season of frost.",
+ "sky": "Black at the top, the sun a third wider at noon than at dawn.",
+ "life": null,
+ "people": null,
+ "see": "Half a sun on the horizon, going the wrong way.",
+ "later": "There are two places on the planet where it stands straight overhead when it stops; the rock there has flowed.",
+ "stand": {
+  "where": "the rim of the hot pole, where sunrise takes nine days",
+  "when": "the second sunrise"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "bigsun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a sky clock for spin and orbit in three to two"
+ ],
+ "lends": [
+  "double sunrise",
+  "wrinkle cliffs"
+ ],
+ "broken": []
+}

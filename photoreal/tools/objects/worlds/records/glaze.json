@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "glaze",
+ "name": "Glaze",
+ "title": "Floor of glass",
+ "seed": 707058,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One great blow melted a plain to glass so smooth that at night the stars go on under your feet.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.09,
+  "radius": 0.474,
+  "day": 190,
+  "locked": false,
+  "tilt": 1,
+  "ecc": 0.01,
+  "age": 3.3,
+  "inner": 0.06,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.7,
+   "lum": 0.24,
+   "teff": 4500,
+   "far": 0.3134
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": 61,
+ "swing": 150,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A melted plain nine hundred km across that cooled as dark glass, crazed near the rim, whole in the middle.",
+ "weather": "None.",
+ "sky": "Black; the stars stand above and below.",
+ "life": null,
+ "people": null,
+ "see": "Stars overhead and stars underfoot, with nothing between.",
+ "later": "Tiny pits make the lower stars twinkle, though there is no air: the only twinkling on the planet.",
+ "stand": {
+  "where": "the unbroken middle, far from any hill",
+  "when": "the middle of the hundred-hour night"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "glass",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "terrain-shared"
+ ],
+ "needs": [
+  "a mirror floor with fine pits at grazing view"
+ ],
+ "lends": [
+  "glass plain",
+  "mirrored stars"
+ ],
+ "broken": []
+}

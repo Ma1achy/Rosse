@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "laggan",
+ "name": "Laggan",
+ "title": "Pools for ninety days",
+ "seed": 565362,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "After the rains every hollow between the white dunes holds a clear blue pool, and in ninety days all of it is gone.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 25,
+  "locked": false,
+  "tilt": 27,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.882
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 27,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "White gypsum dunes with clear fresh water in every hollow.",
+ "weather": "Three wet months, nine dry.",
+ "sky": "Deep blue, small white clouds.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.4,
+  "plans": "thread weeds, palm-long armoured fish, wading stilts",
+  "web": "weeds, fish, stilts",
+  "moves": "fish wriggle over the damp crest from pool to pool"
+ },
+ "people": null,
+ "see": "White, blue, white, blue, to the end of sight.",
+ "later": "There are fish. They were in the sand.",
+ "stand": {
+  "where": "a crest between a green pool and a blue one",
+  "when": "day sixty, water at its clearest"
+ },
+ "look": {
+  "land": { "kind": "dunes", "size": 4, "n": 1 },
+  "ground": "gypsum",
+  "grow": [],
+  "beasts": [
+   { "kind": "swimmer", "size": 1, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "pools",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "dune pools",
+  "sand-sleeping fish"
+ ],
+ "broken": []
+}

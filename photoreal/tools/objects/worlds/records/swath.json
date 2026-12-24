@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "swath",
+ "name": "Swath",
+ "title": "Wind made visible",
+ "seed": 396275,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One grass has covered every plain and nothing ever learned to eat it, so the land is an ocean of silver waves.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 23,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.018
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 12,
+ "swing": 13,
+ "wind": 9,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "One grass, waist high, silver beneath, from sea to sea.",
+ "weather": "Wind nine days in ten; the fronts can be seen on the grass an hour ahead.",
+ "sky": "Fast cloud.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "one grass, stem singers the size of a thumb, seed carriers",
+  "web": "grass dies standing; singers eat the dead stems only",
+  "moves": "singers climb, carriers run in tunnels"
+ },
+ "people": null,
+ "see": "Light running over the hills in waves, quicker than a horse.",
+ "later": "Down among the stems it is windless, warm and full of small calling things.",
+ "stand": {
+  "where": "a bare knoll, one of the few",
+  "when": "a front coming, half the plain silver and half still green"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "grass", "size": 4, "n": 90 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clouds",
+   "wind"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "one wind field drawn by grass over tens of km"
+ ],
+ "lends": [
+  "silver grass",
+  "visible gusts"
+ ],
+ "broken": []
+}

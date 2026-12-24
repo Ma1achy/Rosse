@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "fallow",
+ "name": "Fallow",
+ "title": "The eleven-year wait",
+ "seed": 432736,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Rain comes once in a year eleven of our years long, and everything alive is built for the wait.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 31,
+  "locked": false,
+  "tilt": 38,
+  "ecc": 0.35,
+  "age": 1.1,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 2,
+   "lum": 15.8,
+   "teff": 8700,
+   "far": 6.2
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2.6,
+  "mix": {
+   "N2": 0.55,
+   "CO2": 0.45
+  }
+ },
+ "T": 4,
+ "swing": 26,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Cracked brown plain, seed husks a hand deep, one dry river to every horizon.",
+ "weather": "Rain in one season of a year that lasts eleven of ours; dust and slow frost in between.",
+ "sky": "A small white sun, near for one summer and far for eight winters.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.2,
+  "plans": "low rosettes that open from husks, crusts, ankle-high runners",
+  "web": "husk plants store ten years of sugar; runners eat husks and are eaten by nobody but the drought",
+  "moves": "runners hop along the wet edge and lay eggs in the mud behind it"
+ },
+ "people": null,
+ "see": "A bare brown plain with a green line on the horizon, coming closer.",
+ "later": "The green line is the rain itself; it walks round the planet once a year and the plain behind it is already drying.",
+ "stand": {
+  "where": "a low bank in the dry river, a day before the water",
+  "when": "first light, with the green edge an hour away"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "clay",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 30 },
+   { "kind": "pod", "size": 3, "n": 5 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "haze"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a wet season that travels as a line over a whole globe"
+ ],
+ "lends": [
+  "the travelling wet edge",
+  "husk plants"
+ ],
+ "broken": []
+}

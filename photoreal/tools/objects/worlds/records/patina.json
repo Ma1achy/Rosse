@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "patina",
+ "name": "Patina",
+ "title": "Move a stone and it shows",
+ "seed": 229527,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The stones have lain so long that they are black with polish, and anything that ever moved has left a white shape.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.8535,
+  "day": 28,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 7.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.5364
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.6,
+  "mix": {
+   "N2": 0.93,
+   "CO2": 0.07
+  }
+ },
+ "T": 31,
+ "swing": 18,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A pavement of black shining stones, pale beneath.",
+ "weather": "Nothing for a million years at a time.",
+ "sky": "White heat, no cloud.",
+ "life": null,
+ "people": null,
+ "see": "A black plain, gleaming, with one white line across it.",
+ "later": "The line is the track of one falling stone, bouncing, four hundred thousand years ago.",
+ "stand": {
+  "where": "beside the line, touching nothing",
+  "when": "early, before the glare"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 2, "n": 1 },
+  "ground": "varnish",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "desert polish",
+  "moved-stone shapes"
+ ],
+ "broken": []
+}

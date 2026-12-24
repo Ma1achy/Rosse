@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "neck",
+ "name": "Neck",
+ "title": "Two hills kissing",
+ "seed": 58571,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Two small worlds met so gently that they only touched, and in the neck between them the other one hangs overhead like a ceiling.",
+ "body": {
+  "kind": "small",
+  "made": "ice",
+  "mass": 4.602e-10,
+  "radius": 0.001413,
+  "day": 15.9,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 40.82
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -228,
+ "swing": 4,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Red-brown frost over ground like packed flour.",
+ "weather": "None.",
+ "sky": "Black, and half of it filled by the other lobe.",
+ "life": null,
+ "people": null,
+ "see": "A red hill standing on its head above you, closer than the horizon.",
+ "later": "Neither has a dent. They met at the speed of a stroll.",
+ "stand": {
+  "where": "the white collar where they join",
+  "when": "when the far sun shines through the gap"
+ },
+ "look": {
+  "land": { "kind": "neck", "size": 7, "n": 1 },
+  "ground": "tholin",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "pointsun"
+  ]
+ },
+ "uses": [
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "twin-lobed body",
+  "ceiling world"
+ ],
+ "broken": []
+}

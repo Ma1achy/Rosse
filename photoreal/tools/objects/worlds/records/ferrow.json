@@ -1,0 +1,103 @@
+{
+ "v": 1,
+ "id": "ferrow",
+ "name": "Ferrow",
+ "title": "The green iron sea",
+ "seed": 138857,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Before there was oxygen the sea was full of iron and green as bottle glass, and life is just beginning to rust it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.05,
+  "radius": 1.013,
+  "day": 14,
+  "locked": false,
+  "tilt": 22,
+  "ecc": 0.01,
+  "age": 1.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9945
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.011,
+   "radius": 0.249,
+   "far": 190
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 1.4,
+  "mix": {
+   "N2": 0.8,
+   "CO2": 0.19,
+   "CH4": 0.01
+  }
+ },
+ "T": 23,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.9
+ },
+ "ground": "Black sand, rust-red shelves, low volcanic isles.",
+ "weather": "Warm rain under an orange haze.",
+ "sky": "Peach by day; a near moon that hurries.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.5,
+  "plans": "single cells in clouds, red mats",
+  "web": "cells split water; the iron takes their oxygen and sinks as rust",
+  "moves": "the clouds drift with the tide"
+ },
+ "people": null,
+ "see": "A bottle-green sea breaking on red shelves.",
+ "later": "The red is new. It falls like snow wherever a certain small cell has learned a new trick.",
+ "stand": {
+  "where": "a black beach between two red shelves",
+  "when": "high tide by the near moon, sun through the green wave"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 3, "n": 1 },
+  "ground": "rust",
+  "grow": [
+   { "kind": "mat", "size": 2, "n": 8 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "moon"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "sea water coloured by dissolved iron"
+ ],
+ "lends": [
+  "iron-green water",
+  "rust fall"
+ ],
+ "broken": []
+}

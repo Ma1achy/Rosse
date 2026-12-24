@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "saffer",
+ "name": "Saffer",
+ "title": "The yellow tide",
+ "seed": 381566,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "For one week a year the pollen of a whole hemisphere falls, and every coast is edged in yellow.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 21,
+  "locked": false,
+  "tilt": 25,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.8019
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.19,
+   "CO2": 0.01
+  }
+ },
+ "T": 18,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Dark needle forest down to white beaches.",
+ "weather": "One dry windy week a year sets it off.",
+ "sky": "Yellow to the zenith for that week, sun like a coin.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 22,
+  "plans": "needle trees, pollen-eating shore worms, blind bay fish",
+  "web": "trees, pollen, worms, fish",
+  "moves": "worms rise all together at each wave"
+ },
+ "people": null,
+ "see": "A yellow sea breaking on a white beach under a yellow sky.",
+ "later": "The sea needs it: that week feeds the shallows for the other fifty.",
+ "stand": {
+  "where": "the tide line, where the bands of yellow mark each wave",
+  "when": "the fourth day of the fall"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 3, "n": 1 },
+  "ground": "sand",
+  "grow": [
+   { "kind": "tree", "size": 6, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "worm", "size": 1, "n": 9 }
+  ],
+  "build": [],
+  "sky": [
+   "yellow",
+   "haze"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "pollen week",
+  "yellow tide lines"
+ ],
+ "broken": []
+}

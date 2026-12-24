@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "corrie",
+ "name": "Corrie",
+ "title": "No seasons",
+ "seed": 42348,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "With no tilt there are no seasons, and each valley has kept one weather since it was made.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 22,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.004,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.85,
+   "lum": 0.522,
+   "teff": 5200,
+   "far": 0.7617
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 9,
+ "swing": 1,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Folded green hills; each valley with its own plants and its own weather.",
+ "weather": "Every place has had the same weather for ten million years: this valley has drizzle, the next has late light.",
+ "sky": "The sun rises in the same notch every day, for ever.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "cushion shrubs, knee-high feather trees, beetle-sized grazers in plates",
+  "web": "shrubs, grazers that never leave their valley, a slow hunter for each",
+  "moves": "grazers walk, a hundred metres in a life"
+ },
+ "people": null,
+ "see": "Two valleys side by side, one in mist, one in gold light, with a sharp line of plants on the ridge between.",
+ "later": "The plants on the ridge have never crossed it; each side would die of the other in a week.",
+ "stand": {
+  "where": "the ridge, one foot in each valley",
+  "when": "morning, when the notch lets the sun in"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 5, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 3, "n": 9 },
+   { "kind": "dome", "size": 2, "n": 8 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 1, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "mist",
+   "sun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "one weather for each valley",
+  "sharp plant borders"
+ ],
+ "broken": []
+}

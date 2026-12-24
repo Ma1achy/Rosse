@@ -1,0 +1,83 @@
+{
+ "v": 1,
+ "id": "rime",
+ "name": "Rime",
+ "title": "The air that lies down",
+ "seed": 597866,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Every night part of the air lies down as frost, and every morning it stands up again.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.2,
+  "radius": 0.6072,
+  "day": 38,
+  "locked": false,
+  "tilt": 30,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 1.588
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.02,
+  "mix": {
+   "CO2": 0.97,
+   "N2": 0.03
+  }
+ },
+ "T": -104,
+ "swing": 34,
+ "wind": 4,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Dark dust furrowed by gas, white each morning.",
+ "weather": "A tenth of the air freezes out each night as dry frost and lifts again with the sun.",
+ "sky": "Violet-black at dawn, thin fog to the knee.",
+ "life": null,
+ "people": null,
+ "see": "A white land going dark from the east, smoking as it goes.",
+ "later": "The sigh you hear is wind from everywhere at once: air rushing in to replace what froze.",
+ "stand": {
+  "where": "a dune crest running north and south",
+  "when": "the first quarter hour of sun"
+ },
+ "look": {
+  "land": { "kind": "dunes", "size": 4, "n": 1 },
+  "ground": "frost",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "fog",
+   "stars"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "frost of the air itself, with fog where it lifts"
+ ],
+ "lends": [
+  "morning frost line",
+  "knee-deep fog"
+ ],
+ "broken": []
+}

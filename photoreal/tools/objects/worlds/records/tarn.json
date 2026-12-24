@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "tarn",
+ "name": "Tarn",
+ "title": "Every scar a lake",
+ "seed": 597238,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The old scars of a hard childhood have all filled with rain, and no two lakes are the same colour.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.55,
+  "radius": 0.8308,
+  "day": 33,
+  "locked": false,
+  "tilt": 15,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.9297
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.008,
+   "radius": 0.224,
+   "far": 280
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": 6,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.22
+ },
+ "ground": "Craters by the ten thousand, rim cutting rim, each with a round lake.",
+ "weather": "Small rain, long calm; ice at the rims in winter.",
+ "sky": "Pale blue, cumulus reflected in every lake.",
+ "life": null,
+ "people": null,
+ "see": "Round lakes to the horizon: milk, slate, green, wine, black.",
+ "later": "The colour is what the falling body was made of: copper for green, iron for wine, ice for clear.",
+ "stand": {
+  "where": "where three rims meet, a different lake on each side",
+  "when": "noon, straight light into the water"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 5, "n": 1 },
+  "ground": "basalt",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "moon"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "coloured round lakes",
+  "rim paths"
+ ],
+ "broken": []
+}

@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "whist",
+ "name": "Whist",
+ "title": "Forest without a voice",
+ "seed": 873523,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Forests came here but animals never did: nothing has ever called, bitten, buzzed or run.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.05,
+  "radius": 1.013,
+  "day": 24,
+  "locked": false,
+  "tilt": 19,
+  "ecc": 0.01,
+  "age": 3.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.9573
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.76,
+   "O2": 0.23,
+   "CO2": 0.01
+  }
+ },
+ "T": 17,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.65
+ },
+ "ground": "Tall tree ferns over moss, logs lying where they fell.",
+ "weather": "Soft rain, no wind under the crowns.",
+ "sky": "Green gloom.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 30,
+  "plans": "tree ferns, mosses, rot threads",
+  "web": "ferns, rot, ferns",
+  "moves": "spores, on the wind above"
+ },
+ "people": null,
+ "see": "Green light, tall stems, every leaf whole.",
+ "later": "No leaf has a hole in it. When you see that, you hear how quiet it is.",
+ "stand": {
+  "where": "deep in, sitting on a log",
+  "when": "after rain, last drops falling"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 7, "n": 12 },
+   { "kind": "fan", "size": 3, "n": 9 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "gloom",
+   "mist"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "unbitten forest"
+ ],
+ "broken": []
+}

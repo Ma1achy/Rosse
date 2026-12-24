@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "slat",
+ "name": "Slat",
+ "title": "Winter in stripes",
+ "seed": 396388,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The planet has a ring, and in winter its shadow falls on the land in narrow stripes of cold a hundred km wide.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.05,
+  "radius": 1.013,
+  "day": 18,
+  "locked": false,
+  "tilt": 27,
+  "ecc": 0.01,
+  "age": 1.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.03,
+   "lum": 1.13,
+   "teff": 5840,
+   "far": 1.09
+  }
+ ],
+ "moons": [],
+ "rings": true,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.82,
+   "O2": 0.16,
+   "CO2": 0.02
+  }
+ },
+ "T": 11,
+ "swing": 15,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.55
+ },
+ "ground": "Heath and birch-like scrub on low hills.",
+ "weather": "Under the ring's shadow, dead calm and frost; between the shadows, spring.",
+ "sky": "A pale arch from east to west, thin as paper.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "scrub that flowers three times a winter, striped hoppers",
+  "web": "scrub, hoppers, ground hunters that lie in the cold bands",
+  "moves": "hoppers cross the frost at a run"
+ },
+ "people": null,
+ "see": "A frosted band across green hills, straight as a road.",
+ "later": "The stripes move a little each day; flowers follow at the edge, a second spring, a third.",
+ "stand": {
+  "where": "the edge of a stripe, frost at one hand and flowers at the other",
+  "when": "midwinter noon"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 3, "n": 12 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "ring",
+   "stripes"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "rings-ice-2",
+  "terrain-shared"
+ ],
+ "needs": [
+  "ring shadow on a globe's ground as moving weather"
+ ],
+ "lends": [
+  "ring-shadow stripes",
+  "triple spring"
+ ],
+ "broken": []
+}

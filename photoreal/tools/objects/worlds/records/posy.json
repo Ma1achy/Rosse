@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "posy",
+ "name": "Posy",
+ "title": "Flowers of salt ice",
+ "seed": 508441,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Every long night the calm sea grows a skin of ice, and the skin grows flowers of frost as tall as a finger, everywhere.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 58,
+  "locked": false,
+  "tilt": 3,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.83,
+   "lum": 0.475,
+   "teff": 5120,
+   "far": 0.8303
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.96,
+   "CO2": 0.04
+  }
+ },
+ "T": -13,
+ "swing": 10,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.9
+ },
+ "ground": "New black sea ice, a day old.",
+ "weather": "Dead calm and bitter cold all through the long night.",
+ "sky": "Rose at both ends of a slow night.",
+ "life": null,
+ "people": null,
+ "see": "A black floor covered to the horizon with white flowers.",
+ "later": "They are saltier than the sea. By noon each has become one drop.",
+ "stand": {
+  "where": "the edge of the old floe, touching the new",
+  "when": "the last hour of the night"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "blackice",
+  "grow": [
+   { "kind": "frond", "size": 2, "n": 40 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "lowsun",
+   "stars"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "frost flowers",
+  "day-old ice"
+ ],
+ "broken": []
+}

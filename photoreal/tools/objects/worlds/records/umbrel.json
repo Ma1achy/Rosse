@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "umbrel",
+ "name": "Umbrel",
+ "title": "The silent fountains",
+ "seed": 418854,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "Volcanoes throw umbrellas of dust three hundred km high, and with no air the whole thing falls without a sound.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.015,
+  "radius": 0.272,
+  "day": 43.4,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 2.4,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 4.607
+  }
+ ],
+ "host": {
+  "mass": 300,
+  "radius": 11,
+  "far": 420,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -147,
+ "swing": 25,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Yellow, white and rust plains, black pits, rings of fallen dust.",
+ "weather": "None, but sulphur frost falls out of the plumes.",
+ "sky": "Black, with a striped giant filling a fifth of it.",
+ "life": null,
+ "people": null,
+ "see": "A pale blue dome over the horizon, perfectly shaped.",
+ "later": "Each grain in it flies its own true curve; the dome is made of nothing but falling.",
+ "stand": {
+  "where": "a hundred km from the vent, inside the ring where the dust lands",
+  "when": "when the sun is behind the dome"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "sulphur",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "host",
+   "plume"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-giants",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "umbrella plumes",
+  "sulphur frost"
+ ],
+ "broken": []
+}

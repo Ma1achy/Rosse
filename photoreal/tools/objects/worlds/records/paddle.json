@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "paddle",
+ "name": "Paddle",
+ "title": "A sea to the knee",
+ "seed": 593170,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The land has sunk by just a metre, and you can walk across the sea.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 24,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.8457
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.19,
+   "CO2": 0.02
+  }
+ },
+ "T": 25,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.97
+ },
+ "ground": "White sand under warm water, nowhere deeper than a man for two thousand km.",
+ "weather": "Soft trade wind, tall lazy clouds.",
+ "sky": "Blue; the clouds are green beneath from the light thrown up.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1,
+  "plans": "sea grass, sand-door worms, flat glass-clear gliders",
+  "web": "grass, worms, gliders",
+  "moves": "gliders ripple their edges and throw a shadow before they are seen"
+ },
+ "people": null,
+ "see": "Clear shallow water in every direction and not one thing standing in it.",
+ "later": "The ripples in the sand all run one way, and along them, in lines, everything that lives here has its door.",
+ "stand": {
+  "where": "nowhere in particular, which is the point",
+  "when": "mid morning, before the wind"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "shallow",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 3, "n": 2 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "green"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "walkable sea",
+  "green-bellied clouds"
+ ],
+ "broken": []
+}

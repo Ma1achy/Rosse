@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "sinter",
+ "name": "Sinter",
+ "title": "Weather indoors",
+ "seed": 129068,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "All the rivers have gone underground, into caves so large that it rains inside them.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.65,
+  "radius": 0.875,
+  "day": 30,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 5.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.7695
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.3,
+  "mix": {
+   "N2": 0.75,
+   "CO2": 0.25
+  }
+ },
+ "T": 28,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.12
+ },
+ "ground": "White lime rock without one river on it; under it rooms three km long.",
+ "weather": "Dry above. Below, the caves breathe, make cloud and rain on their own floors.",
+ "sky": "Through a fallen roof: a disc of blue with mist turning in it.",
+ "life": null,
+ "people": null,
+ "see": "A shaft of sun a hundred metres wide standing in a dark hall, with rain falling through it.",
+ "later": "The rain is always on the hour: the cave breathes out as the day warms.",
+ "stand": {
+  "where": "the rubble hill under the fallen roof",
+  "when": "the forty minutes when the sun reaches the floor"
+ },
+ "look": {
+  "land": { "kind": "ceiling", "size": 7, "n": 1 },
+  "ground": "chalk",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "shaft",
+   "rain"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "cloud and rain inside a closed space"
+ ],
+ "lends": [
+  "cave weather",
+  "roof shaft"
+ ],
+ "broken": []
+}

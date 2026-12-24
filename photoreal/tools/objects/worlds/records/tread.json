@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "tread",
+ "name": "Tread",
+ "title": "The path in the rock",
+ "seed": 968546,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "One herd has followed the rain round one continent for so long that its path is worn forty metres into the rock.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 24,
+  "locked": false,
+  "tilt": 34,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.99,
+   "lum": 0.961,
+   "teff": 5730,
+   "far": 0.964
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.77,
+   "O2": 0.22,
+   "CO2": 0.01
+  }
+ },
+ "T": 19,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Dry grass country cut by one trench forty metres deep and three km wide.",
+ "weather": "One belt of rain that circles the continent once a year.",
+ "sky": "Dust in the east long before anything is seen.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "deep-chested walkers on six legs, dust birds, trench-wall ferns",
+  "web": "grass, herd, stalkers that only take the last",
+  "moves": "the herd walks, never stopping, asleep by halves"
+ },
+ "people": null,
+ "see": "A wide polished trench with a cloud of dust coming up it.",
+ "later": "The walls are smooth to the height of a shoulder, all the way up: older shoulders, older floors.",
+ "stand": {
+  "where": "the rim",
+  "when": "the third day of the passing, when the old ones come"
+ },
+ "look": {
+  "land": { "kind": "canyon", "size": 4, "n": 1 },
+  "ground": "sandstone",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 4, "n": 14 }
+  ],
+  "build": [],
+  "sky": [
+   "dust",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "worn trench",
+  "endless herd"
+ ],
+ "broken": []
+}

@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "lateling",
+ "name": "Lateling",
+ "title": "The late spring",
+ "seed": 872687,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The sun has swollen near its end, and out here, for a hundred million years, it is spring for the first time.",
+ "body": {
+  "kind": "moon",
+  "made": "ice",
+  "mass": 0.18,
+  "radius": 0.7522,
+  "day": 279,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 9.2,
+  "inner": 0.06,
+  "albedo": 0.35
+ },
+ "stars": [
+  {
+   "kind": "red giant",
+   "mass": 1,
+   "lum": 75,
+   "teff": 4500,
+   "far": 8.885
+  }
+ ],
+ "host": {
+  "mass": 330,
+  "radius": 11,
+  "far": 1500,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.97,
+   "CO2": 0.03
+  }
+ },
+ "T": 2,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.8
+ },
+ "ground": "Last floes on a sea that was ice for nine billion years.",
+ "weather": "Mist off the melting ice.",
+ "sky": "A swollen orange sun nine times as wide as ours looks, and a banded giant behind it.",
+ "life": null,
+ "people": null,
+ "see": "Broken ice on dark water under a sun too big and too orange.",
+ "later": "Nothing is alive. There is time for life to begin and not enough for it to look up.",
+ "stand": {
+  "where": "a stranded floe",
+  "when": "sunrise, which takes half an hour"
+ },
+ "look": {
+  "land": { "kind": "floes", "size": 3, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "hugesun",
+   "host",
+   "mist"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "red giant daylight",
+  "first melt"
+ ],
+ "broken": []
+}

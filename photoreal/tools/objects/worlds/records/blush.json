@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "blush",
+ "name": "Blush",
+ "title": "Pink snow",
+ "seed": 506107,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "In summer the snow blushes: cells in it make red sunscreen, and the red melts the snow they need to drink.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 23,
+  "locked": false,
+  "tilt": 22,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 1.013
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.84,
+   "O2": 0.15,
+   "CO2": 0.01
+  }
+ },
+ "T": -3,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Smooth snowfields over round mountains.",
+ "weather": "Blue days, freezing nights.",
+ "sky": "Dark blue.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.15,
+  "plans": "red snow cells, ice worms like black thread",
+  "web": "cells, worms",
+  "moves": "worms rise at dusk, sink at dawn"
+ },
+ "people": null,
+ "see": "White mountains turned pink on the side of the sun.",
+ "later": "Your footprints are redder than the rest, and smell of melon.",
+ "stand": {
+  "where": "a high pass, one slope pink and one white",
+  "when": "late afternoon in high summer"
+ },
+ "look": {
+  "land": { "kind": "peaks", "size": 5, "n": 1 },
+  "ground": "pinksnow",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "blushing snow"
+ ],
+ "broken": []
+}

@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "girdle",
+ "name": "Girdle",
+ "title": "Ice at the waist",
+ "seed": 690683,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [
+  "rose17"
+ ],
+ "idea": "It lies so far over that its poles are warm and its equator is not: a green planet with a belt of ice.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 72,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.92,
+   "lum": 0.716,
+   "teff": 5470,
+   "far": 0.9609
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.4,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.18,
+   "CO2": 0.02
+  }
+ },
+ "T": 4,
+ "swing": 28,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Green polar lands, and a wall of ice along the equator.",
+ "weather": "A pole has a summer of one endless day, then a winter of one endless night.",
+ "sky": "In polar summer the sun goes round and round overhead.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "fast summer herbs taller than a house, sleepers in the ice foot",
+  "web": "herbs, grazers, sleepers",
+  "moves": "grazers walk toward the sun and turn at midsummer"
+ },
+ "people": null,
+ "see": "A wall of ice to the south, meadow up to its foot.",
+ "later": "Nothing at the north has ever met anything at the south; they are two worlds with one name.",
+ "stand": {
+  "where": "the meadow under the ice wall",
+  "when": "the week when the sun first stops setting"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 7, "n": 1 },
+  "ground": "blueice",
+  "grow": [
+   { "kind": "fan", "size": 4, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 3, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "climate for tilts beyond 60 degrees with an ice belt"
+ ],
+ "lends": [
+  "ice belt",
+  "polar meadow"
+ ],
+ "broken": []
+}

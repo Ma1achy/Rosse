@@ -1,0 +1,134 @@
+{
+ "v": 1,
+ "id": "seven",
+ "name": "Seven",
+ "title": "A string of lamps",
+ "seed": 315803,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Seven small moons share one plane, so every night there is a string of lamps from horizon to horizon.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.85,
+  "radius": 0.9509,
+  "day": 23,
+  "locked": false,
+  "tilt": 6,
+  "ecc": 0.01,
+  "age": 3.9,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.89,
+   "lum": 0.627,
+   "teff": 5360,
+   "far": 0.7884
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.00001,
+   "radius": 0.0241,
+   "far": 38
+  },
+  {
+   "mass": 0.00002,
+   "radius": 0.0304,
+   "far": 52
+  },
+  {
+   "mass": 0.00001,
+   "radius": 0.0241,
+   "far": 71
+  },
+  {
+   "mass": 0.00003,
+   "radius": 0.0348,
+   "far": 96
+  },
+  {
+   "mass": 0.00002,
+   "radius": 0.0304,
+   "far": 130
+  },
+  {
+   "mass": 0.00001,
+   "radius": 0.0241,
+   "far": 175
+  },
+  {
+   "mass": 0.00002,
+   "radius": 0.0304,
+   "far": 240
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.18,
+   "CO2": 0.02
+  }
+ },
+ "T": 13,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.58
+ },
+ "ground": "Reed plains and slow water.",
+ "weather": "Mild.",
+ "sky": "Seven small moons strung on one line, each at another phase.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 7,
+  "plans": "reeds with a joint for each moon, small night singers",
+  "web": "reeds, singers, long-billed waiters",
+  "moves": "singers call by which moons are up"
+ },
+ "people": null,
+ "see": "A line of small bright shapes, from thin crescent to full, like a lesson.",
+ "later": "They are one moon, broken; the pieces fit.",
+ "stand": {
+  "where": "open water, where there are fourteen",
+  "when": "two hours after sunset"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "silt",
+  "grow": [
+   { "kind": "stalk", "size": 4, "n": 22 }
+  ],
+  "beasts": [
+   { "kind": "strider", "size": 3, "n": 2 }
+  ],
+  "build": [],
+  "sky": [
+   "stars",
+   "moons",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "moon string",
+  "phase lesson"
+ ],
+ "broken": []
+}

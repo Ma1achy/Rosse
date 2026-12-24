@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "cairn",
+ "name": "Cairn",
+ "title": "Where the stones rolled",
+ "seed": 680659,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "With no air, the track of every stone that ever rolled is still there, and the hills are written over with them.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.008,
+  "radius": 0.2239,
+  "day": 324,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1.16
+  }
+ ],
+ "host": {
+  "mass": 5,
+  "radius": 1.54,
+  "far": 410,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -25,
+ "swing": 130,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Grey powder, rounded hills, boulders at the foot of every slope with a track behind each.",
+ "weather": "None. Nothing has moved but stones.",
+ "sky": "Black, with a blue-grey planet that never moves.",
+ "life": null,
+ "people": null,
+ "see": "Thin dotted lines down every hill, each ending in a boulder.",
+ "later": "One track goes uphill. It is only a trick of the slope, but everyone checks.",
+ "stand": {
+  "where": "beside a boulder the size of a house, looking back up its path",
+  "when": "low sun, when the tracks fill with shadow"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 5, "n": 1 },
+  "ground": "ash",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "host",
+   "tracks"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "terrain-shared"
+ ],
+ "needs": [
+  "boulder tracks from slope and gravity"
+ ],
+ "lends": [
+  "boulder tracks",
+  "airless light"
+ ],
+ "broken": []
+}

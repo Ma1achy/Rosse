@@ -1,0 +1,81 @@
+{
+ "v": 1,
+ "id": "kerb",
+ "name": "Kerb",
+ "title": "One step",
+ "seed": 538480,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "A single cliff runs right round the planet: one half of the world stands six kilometres higher than the other.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.3,
+  "radius": 0.6885,
+  "day": 25,
+  "locked": false,
+  "tilt": 28,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.9074
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.2,
+  "mix": {
+   "CO2": 0.9,
+   "N2": 0.1
+  }
+ },
+ "T": -22,
+ "swing": 26,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Lowland smooth as a floor on one side, cratered upland on the other, a cliff six km high between.",
+ "weather": "Cold air pours off the step each night.",
+ "sky": "Salmon pink, thin cloud along the edge only.",
+ "life": null,
+ "people": null,
+ "see": "A wall on the horizon that takes two days to begin to look nearer.",
+ "later": "It is the edge of one old blow; the whole low half is the crater.",
+ "stand": {
+  "where": "the low plain, thirty km out",
+  "when": "sunset, when the wall stays lit an hour after the ground goes dark"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 9, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust",
+   "clear"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "planet-round step",
+  "night wind off a wall"
+ ],
+ "broken": []
+}

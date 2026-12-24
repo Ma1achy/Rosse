@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "loam",
+ "name": "Loam",
+ "title": "The land that turns over",
+ "seed": 560590,
+ "group": "quiet",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "All its animals live in the ground, and between them they turn the whole land over every ten years, so no stone can stay on top.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.15,
+  "radius": 1.038,
+  "day": 24,
+  "locked": false,
+  "tilt": 16,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 0.951
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 15,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Black crumb soil eleven metres deep and not a stone in it.",
+ "weather": "Gentle rain; steam after.",
+ "sky": "Soft, large clouds.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "soil swimmers from thread to whale size, low sweet herbs",
+  "web": "herbs, roots, swimmers, and a few that hunt them by sound",
+  "moves": "swimmers knead forward; the largest lift the ground in a slow wave"
+ },
+ "people": null,
+ "see": "Rich black country, softly heaving, like something asleep under a blanket.",
+ "later": "Put down a cup and in the morning it is lower.",
+ "stand": {
+  "where": "a rise, lying with an ear down",
+  "when": "an hour after warm rain"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "soil",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "worm", "size": 4, "n": 2 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "mist"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "turning soil",
+  "ground swell of worms"
+ ],
+ "broken": []
+}

@@ -1,0 +1,81 @@
+{
+ "v": 1,
+ "id": "gloam",
+ "name": "Gloam",
+ "title": "Tan day, blue dusk",
+ "seed": 791522,
+ "group": "quiet",
+ "honesty": "ordinary",
+ "sources": [],
+ "idea": "The dust is just the size that turns day tan and sunset blue: the sky runs backwards.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.13,
+  "radius": 0.5313,
+  "day": 24.9,
+  "locked": false,
+  "tilt": 24,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 1.261
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.012,
+  "mix": {
+   "CO2": 0.95,
+   "N2": 0.05
+  }
+ },
+ "T": -52,
+ "swing": 40,
+ "wind": 8,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Rust sand, stones with tails of dust, a dead river bed.",
+ "weather": "Dust always, thin and fine; now and then a storm that hides everything for a season.",
+ "sky": "Butter-coloured by day; a cold blue glow round the sun as it sets.",
+ "life": null,
+ "people": null,
+ "see": "A small sun going down in a blue well in a brown sky.",
+ "later": "The blue is only near the sun; turn round and the dark comes up pink.",
+ "stand": {
+  "where": "the dead river, looking down its length",
+  "when": "ten minutes before the sun touches"
+ },
+ "look": {
+  "land": { "kind": "dunes", "size": 3, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dust",
+   "bluesun"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "blue dusk by dust size",
+  "rust plains"
+ ],
+ "broken": []
+}
