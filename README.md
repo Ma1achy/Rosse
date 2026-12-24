@@ -10,3 +10,4 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `rounds/04-steps-city-dry-plan.png` | rice steps on wet hills, a tower city, plans of a dry-land and a wet-hill town. Wrong: steps have saw-tooth water edges, towers stand everywhere at the same height, haze too heavy |
 | `rounds/05-dry-stream-lane.png` | dry-land town in its gardens, a stream by a village, a lane. Wrong: hedges far too tall, mud houses are loose boxes without yards, village hidden from its stream |
 | `rounds/06-steps-stream-lane-canal.png` | hill village among rice steps, village stream with its bridge, lane, canal lock. Wrong: a church stands on the lane, the canal meets a brook at one level, banks are bare earth |
+| `rounds/07-real-buildings.png` | houses, church and cottages by the builder of cloud/buildings on our plots. Wrong: the church is still on the lane, stream banks bare |
