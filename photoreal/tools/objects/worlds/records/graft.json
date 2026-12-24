@@ -23,11 +23,11 @@
  },
  "stars": [
   {
-   "kind": "sun",
-   "mass": 0.95,
-   "lum": 0.815,
-   "teff": 5590,
-   "far": 0.8749
+   "kind": "white star",
+   "mass": 1.23,
+   "lum": 2.29,
+   "teff": 6290,
+   "far": 1.466
   }
  ],
  "moons": [],

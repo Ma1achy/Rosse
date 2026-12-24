@@ -4,12 +4,13 @@ import { writeFileSync } from 'node:fs';
 import { all, read, write, type World } from './record.ts';
 import { CHEMS, faults, type Fault } from './check.ts';
 import * as L from './laws.ts';
-import { unfit } from './asks.ts';
+import { footing, unfit } from './asks.ts';
 import { clamp, draw, exp, fig, hash, ln } from './num.ts';
 import { sheet } from './sketch.ts';
 export type PartName = 'life' | 'people' | 'sky' | 'air' | 'ground'; export const PARTS: PartName[] = ['life', 'people', 'sky', 'air', 'ground'];
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T, geo = (a: number, b: number, t: number) => a > 0 && b > 0 ? fig(exp(ln(a) * (1 - t) + ln(b) * t), 4) : t < 0.5 ? a : b;
-const wordFrom = (a: string, b: string) => { const x = a.toLowerCase(), y = b.toLowerCase(), v = /[aeiouy]/; let i = Math.ceil(x.length / 2); while (i < x.length - 1 && v.test(x[i]!)) i++; let j = Math.floor(y.length / 2); while (j > 1 && !v.test(y[j]!)) j--; const n = (x.slice(0, i) + y.slice(j)).slice(0, 11); return n[0]!.toUpperCase() + n.slice(1); };
+const TAKEN = new Set(all().map(w => w.id));
+const wordFrom = (a: string, b: string) => { const x = a.toLowerCase(), y = b.toLowerCase(), v = /[aeiouy]/; let i = Math.ceil(x.length / 2); while (i < x.length - 1 && v.test(x[i]!)) i++; let j = Math.floor(y.length / 2); while (j > 1 && !v.test(y[j]!)) j--; let n = (x.slice(0, i) + y.slice(j)).slice(0, 11); if (TAKEN.has(n)) n = (x.slice(0, i) + 'o' + y.slice(j)).slice(0, 11); return n[0]!.toUpperCase() + n.slice(1); };
 export interface Mixed { world: World; mended: string[]; left: Fault[] }
 /** A keeps its place; B lends one part. */
 export function lend(A: World, B: World, part: PartName, o: { mend?: boolean } = {}): Mixed { const w = copy(A), b = copy(B); w.name = wordFrom(A.name, B.name); w.id = w.name.toLowerCase(); w.seed = hash(A.id + '+' + part + '+' + B.id) % 1000000; w.title = `${A.name}, with the ${part} of ${B.name}`; w.honesty = 'invented'; w.idea = `OURS, a mix. Place: ${A.title}. ${part[0]!.toUpperCase() + part.slice(1)}: ${B.title}.`; w.sources = [...new Set([...A.sources, ...B.sources])]; w.broken = [];
@@ -22,7 +23,7 @@ export function lend(A: World, B: World, part: PartName, o: { mend?: boolean } =
   return settle(w, A, o.mend ?? true); }
 /** Numbers between the two, in steps that hang together: size, air, star each moved as one; words and forms from the nearer one. */
 export function blend(A: World, B: World, t: number): Mixed { const n = t < 0.5 ? A : B, f = t < 0.5 ? B : A, w = copy(n); w.name = wordFrom(n.name, f.name); w.id = w.name.toLowerCase(); w.seed = hash(A.id + '~' + B.id + t) % 1000000; w.title = `${fig(100 * (1 - t), 2)} parts ${A.name}, ${fig(100 * t, 2)} parts ${B.name}`; w.honesty = 'invented'; w.broken = []; w.idea = `OURS, a mix of numbers. ${A.title}; ${B.title}.`;
-  if (A.body.kind === B.body.kind && A.body.made === B.body.made) { w.body.mass = geo(A.body.mass, B.body.mass, t); w.body.radius = geo(A.body.radius, B.body.radius, t); if (!w.body.locked) w.body.day = geo(A.body.day, B.body.day, t); w.body.tilt = fig(A.body.tilt * (1 - t) + B.body.tilt * t); } w.air.p = geo(A.air.p, B.air.p, t); w.T = fig(A.T * (1 - t) + B.T * t); w.look.grow = [...n.look.grow, ...f.look.grow.map(p => ({ ...p, n: Math.ceil(p.n / 2) }))]; w.look.beasts = f.look.beasts.length ? f.look.beasts : n.look.beasts; if (!w.people && f.people && f.people.state === 'gone') w.people = f.people; return settle(w, n, true); }
+  if (A.body.kind === B.body.kind && A.body.made === B.body.made) { w.body.mass = geo(A.body.mass, B.body.mass, t); w.body.radius = geo(A.body.radius, B.body.radius, t); if (!w.body.locked) w.body.day = geo(A.body.day, B.body.day, t); w.body.tilt = fig(A.body.tilt * (1 - t) + B.body.tilt * t); } w.air.p = geo(A.air.p, B.air.p, t); w.T = fig(A.T * (1 - t) + B.T * t); w.look.grow = [...n.look.grow, ...f.look.grow.map(p => ({ ...p, n: Math.ceil(p.n / 2) }))]; w.look.beasts = f.look.beasts.length ? f.look.beasts : n.look.beasts; if (!w.people && f.people && f.people.state === 'gone') w.people = f.people; const r = settle(w, n, true); if (footing(A) !== footing(B)) r.left.push({ rule: 'asks', says: `one stands on ${footing(A)}, the other on ${footing(B)}` }); return r; }
 /** Moves only what has room to move, and writes each move down. */
 function settle(w: World, A: World, mend: boolean): Mixed { const m: string[] = [], solid = ['planet', 'moon', 'small'].includes(w.body.kind);
   if (mend) { const c = w.life ? CHEMS.get(w.life.chem) : undefined;

@@ -23,11 +23,11 @@
  },
  "stars": [
   {
-   "kind": "sun",
-   "mass": 0.95,
-   "lum": 0.815,
-   "teff": 5590,
-   "far": 0.9772
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.6931
   }
  ],
  "moons": [],

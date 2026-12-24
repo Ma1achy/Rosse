@@ -23,11 +23,11 @@
  },
  "stars": [
   {
-   "kind": "sun",
-   "mass": 0.95,
-   "lum": 0.815,
-   "teff": 5590,
-   "far": 0.9297
+   "kind": "orange dwarf",
+   "mass": 0.76,
+   "lum": 0.334,
+   "teff": 4800,
+   "far": 0.5952
   }
  ],
  "moons": [
@@ -70,7 +70,8 @@
   "beasts": [],
   "build": [],
   "sky": [
-   "moon"
+   "moon",
+   "manylakes"
   ]
  },
  "uses": [
