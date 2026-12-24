@@ -148,7 +148,7 @@ describe('short codes', () => {
   });
   it('reads it typed badly but rightly', () => {
     const p = EXAMPLES[14]!.short!, code = shortCode(p);
-    for (const t of [code, code.toLowerCase(), spaced(code), spaced(code).replace(/-/g, ' '), code.replace(/0/g, 'O').replace(/1/g, 'l'), `${BASE}#C${code}.`, `Go to ${BASE}#C${spaced(code)}, it is fine`]) {
+    for (const t of [code, code.toLowerCase(), spaced(code), spaced(code).replace(/-/g, ' '), code.replace(/0/g, 'O').replace(/1/g, 'l'), `${BASE}#C${code}.`, `https://s.example/~C${code}`, `Go to ${BASE}#C${spaced(code)}, it is fine`]) {
       const got = readText(t); expect(got.ok && got.found.short?.at, t).toEqual(p.at);
     }
   });

@@ -14,8 +14,8 @@ export const DESIGNS = {
   plate: 'Amber on a small black plate, lower right', corner: 'White on the picture with a dark edge, lower left', lcd: 'Grey-green strip below, dark dots', qr: 'Amber QR code over a black plate, lower right',
 } as const;
 export type Design = keyof typeof DESIGNS;
-/** The ones worth offering, best first. */
-export const OFFERED: readonly Design[] = ['edge', 'wide', 'qr'];
+/** The ones worth offering, best first: a strip in two colours, one for the hardest treatment, one that a phone's camera can follow. */
+export const OFFERED: readonly Design[] = ['edge', 'edge-white', 'wide', 'qr'];
 
 class Page {
   constructor(readonly p: Picture) {}

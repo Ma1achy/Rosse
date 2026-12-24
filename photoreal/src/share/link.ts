@@ -4,6 +4,7 @@
 //   #C code         short
 //   #N digits       the exact form for a QR code
 //
+// "/~" may stand for the "#": a preview service (docs/objects/share-links.md, section 8) must see the code to describe it.
 // Everything stands after the #, which browsers do not send to the server.
 import { Damaged, from10, from62, need, pair62, to10, to62, unpair62 } from './bits';
 import { LIMIT, pack, unpack, type Opened, type PackOptions, type ShareRecord } from './record';
@@ -26,10 +27,10 @@ export function readText(text: string): Read {
   let s = text;
   if (/%(23|0A|0D|20)/i.test(s)) s = s.replace(/%23/g, '#').replace(/%(0A|0D|20)/gi, ' ');
   let why: Read = { ok: false, why: 'no place found' }, tries = 0;
-  for (const m of s.matchAll(/#([XNC])/g)) {
+  for (const m of s.matchAll(/(#|\/~)([XNC])/g)) {
     if (++tries > 8) break;
-    const rest = s.slice(m.index + 2, m.index + 2 + 3 * 4000);
-    const got = m[1] === 'X' ? exact(rest) : m[1] === 'N' ? attempt(() => ({ ...unpack(from10(/^\d*/.exec(rest)![0]), LIMIT.link), form: 'exact' })) : short(/^[0-9A-Za-z-]*/.exec(rest)![0]);
+    const form = m[2], from = m.index + m[0].length, rest = s.slice(from, from + 3 * 4000);
+    const got = form === 'X' ? exact(rest) : form === 'N' ? attempt(() => ({ ...unpack(from10(/^\d*/.exec(rest)![0]), LIMIT.link), form: 'exact' })) : short(/^[0-9A-Za-z-]*/.exec(rest)![0]);
     if (got.ok) return got;
     why = got;
   }
