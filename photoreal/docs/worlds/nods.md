@@ -92,7 +92,7 @@ One plain file each, `records/<id>.json`: `on` (what can carry it), `one` or `ra
 | `bead` **W** | Everything, under a stone | under a stone | one in the universe | always | every | endless-zoom | Blake's grain of sand (about 1803); Men in Black (1997); every book of nested worlds | the picture is our own galaxy at that hour; no marble in a pendant, no cat, no game |
 | `five-spots` S | Five spots | under a stone | 1 in 200 | all the time, by steps of 4 d | visible, near | small-green | John Conway's Game of Life (1970) | a rule of arithmetic grown in lichen |
 | `sorting` S | The snail that turns stones | hand | 1 in 333 | all the time, by steps of 2.97 h | visible, near | small-animals | Alan Turing's machine (1936); Radó's busy beaver (1962) | a theorem carried out by a snail |
-| `square-paths` S | Only right angles | hand | 1 in 333 | 21 to 4 h | visible, ultraviolet | small-animals | Lisberger, Tron (1982), and older games of walls | a habit of snails; no vehicle, no grid, no suit; the first drawing had their colours of the film, now it has not |
+| `square-paths` S | Only right angles | hand | 1 in 333 | 21 to 4 h | visible, ultraviolet | small-animals | Lisberger, Tron (1982), and older games of walls | a habit of snails; no vehicle, no grid, no suit; the first drawing had the blue and orange of the film, now the blue is white |
 | `crossing` S | From drop to drop | under a stone | 1 in 500 | 2 h in every 1.04 d | visible, near | spacecraft | Blish, Surface Tension (1952) | the voyage only; the hull is a barrel of our own making and its crew is not seen |
 | `all-the-way` S | Eleven, so far | under a stone | 1 in 1 000 | always | every | ground-history | an old joke about what the world stands on; Pratchett (from 1983) | the joke belongs to nobody; plain tortoise-like fossils, no disc, no elephants |
 
@@ -155,7 +155,7 @@ One plain file each, `records/<id>.json`: `on` (what can carry it), `one` or `ra
 - **Everything, under a stone** (`bead`). A glass bead with a galaxy in it. Go closer: it is this galaxy. Go closer still, and there is a field, and a stone. *Breaks:* it holds what holds it. Guide: "It is this one."
 - **Five spots** (`five-spots`). Five spots of yellow lichen on squared stone. Four days later they are the same five, one square along and one down. *Breaks:* lichens are slower. Guide: "Every four days they are the same five, one step further on."
 - **The snail that turns stones** (`sorting`). A snail goes along a row of pebbles, turning some to their dark side, going back, turning others. After 107 moves it stops for good, with thirteen dark. Guide: "It has four habits and no plan. It will stop after a hundred and seven moves."
-- **Only right angles** (`square-paths`). Two snails leave trails that glow, one white, one red. They turn only at right angles and never cross a trail. One of them has shut itself in. Guide: "Neither will cross a line. The white one has eight centimetres left."
+- **Only right angles** (`square-paths`). Two snails leave trails that glow, one white, one orange. They turn only at right angles and never cross a trail. One of them has shut itself in. Guide: "Neither will cross a line. The white one has eight centimetres left."
 - **From drop to drop** (`crossing`). A wooden vessel shorter than a grain of rice, on four wheels, with lit ports, rolls over dry sand from one drop of water to the next. It is full of water. Guide: "It is watertight, to keep the water in."
 - **Eleven, so far** (`all-the-way`). A great fossil shell stands on a smaller one, that on a smaller one. The digging stopped at eleven. Guide: "We stopped digging at eleven. There was one under it."
 
@@ -186,7 +186,7 @@ Approximate or unreal in them:
 
 *One who knows.* Named the intended source for 26: 18 with high confidence, 8 with some doubt or beside a second guess. Among them the ladder, the shelves, the footprints, the crabs, the snail, the lichen, the pegs, the feather, the lines, the bead, the pot and the barrel ship. Weak: the wall, the table (guests who never came, but which?), the sledge. Named another: for the ice door *The Door into Summer*, for the stone *The Holes Around Mars*, for the slow stones only the real ones; for the garden, two films at once. **None was called a copy.** Nearest to one: the bead (keep it away from cats and collars), the garden, the three hearths (no glass over the flower, ever), the two glowing trails.
 
-*Then changed:* twelve pictures got a new view or light (stone, two holes, five worlds, wall, trails, shells, feather, snail, sledge, pot, boat, hearths); the trails lost the film's blue and orange; the tent rings became squares; the wall got scorched ground inside; the bead was given calmer glass. The new versions were not judged again.
+*Then changed:* twelve pictures got a new view or light (stone, two holes, five worlds, wall, trails, shells, feather, snail, sledge, pot, boat, hearths); the blue trail of the film's pair became white; the tent rings became squares; the wall got scorched ground inside; the bead was given calmer glass. The new versions were not judged again.
 
 ## 6. What can be remixed
 
