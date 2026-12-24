@@ -33,7 +33,7 @@ One JSON file: the fields of the world atlas (`../worlds/record.ts`), then `mome
 | `sets` | solids: 18 shapes, each with a few numbers (`shapes.ts`); spacing, size, where; all tops or feet at one height if asked |
 | `marks` | what a standing thing does to its ground: shade, tail, figure of eight, burnt fan, ring |
 | `tufts`, `water`, `canal`, `glow`, `veils`, `fog`, `ceiling`, `dome` | grass, also on tops of solids; water, also above its land; ground that shines; sheets of flame; mist; cloud floor with holes; a sky that is one lamp |
-| `guests` | life of studio-life that belongs here, drawn only with `life=1`, when both branches are joined |
+| `guests`, `towns` | life of studio-life and buildings of studio-peoples that belong here; drawn only with `life=1` and `people=1`, when the branches are joined (two conflicts, see the board) |
 | `sky` | ring from the ground, globe with phase and rings, hot disc round a star, aurora, band of stars |
 | `cam`, `film` | where one stands, lens, exposure: the art direction, as numbers |
 
@@ -301,7 +301,7 @@ In order of how many places ask for it.
 6. **Hung skies as lamps**: ring, hoop and globe are pictures; only stars light the ground.
 7. **A clock for slow and quick changes**: turning waves (Dither), setting salt (Slake), the falling drop (Dangle).
 
-Faults found in shared code: `alien-lands/net.ts` winds its triangles inward, so clear matter made with it is met inside out (turned round here for glass only; other jobs should know). Mended for all, with old pictures the same bit for bit where nothing hangs in the sky: water, glass and metal now mirror what hangs there, and a view may ask for finer steps through twilight air (`fineair`), without which the planet's own shadow stands in the sky as steps.
+Faults found in shared code: `alien-lands/net.ts` winds its triangles inward, so clear matter made with it is met inside out (turned round here for glass only; other jobs should know). Mended for all, with old pictures the same bit for bit where nothing hangs in the sky: water, glass and metal now mirror what hangs there, and a view may ask for finer steps through twilight air (`fineair`), without which the planet's own shadow stands in the sky as steps. A material whose `f0` is 0 now has no shine at all, not even at a slant; no older record uses 0.
 
 ## 7. Cost
 
@@ -318,7 +318,7 @@ These are counts and times of the offline tracer on four processor cores, not fr
 - **Science from memory.** The scientist looked nothing up, and neither did the twin hunter. Sums were done where a sum settles it.
 - **No photograph was opened** to compare with. The brief asks for it.
 - **The strangest ideas were not drawn** (Fumellow, Poolair, Fever, Lagred, Everslide, Hover): the maker cannot do them yet.
-- **Whole worlds are whole on paper.** Three have place and life in one picture; none has its people in the same picture.
+- **Most whole worlds are whole on paper.** Of fourteen, three have place and life in one picture, and one, Rimesun, has place, life and people.
 
 
 
