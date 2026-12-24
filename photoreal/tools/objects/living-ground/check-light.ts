@@ -1,0 +1,3 @@
+// Prints leaf colours: node check-light.ts
+import { leafColour, slab } from './light.ts';
+for (const [n, p] of Object.entries({ oak: { chl: 45, car: 10, ant: 1, brown: 0.02 }, birch: { chl: 32, car: 8, ant: 0, brown: 0 }, spruce: { chl: 60, car: 13, ant: 0, brown: 0.05, body: 0.9 }, yellow: { chl: 1, car: 8, ant: 0, brown: 0.05 }, red: { chl: 2, car: 6, ant: 22, brown: 0.1 }, brown: { chl: 0, car: 2, ant: 3, brown: 0.5 }, dusk: { chl: 20, car: 5, ant: 2, brown: 0, dusk: 1 } })) { const c = leafColour(p), f = (a: number[]) => a.map(x => x.toFixed(3)).join(' '); console.log(n.padEnd(8), '550', f(slab(p, 550)), '680', f(slab(p, 680)), 'back', f(c.refl), 'through', f(c.tran)); }

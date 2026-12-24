@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "wet-green-1300",
+ "base": "farming countries without machines: open fields, villages, market towns",
+ "seed": 1300,
+ "body": {
+  "height": 1.66,
+  "mass": 60,
+  "door": [
+   0.7,
+   1.9
+  ],
+  "reach": 2.1,
+  "step": 0.17,
+  "limbs": 4,
+  "plan": "two",
+  "room": 4
+ },
+ "senses": {
+  "sight": 0.8,
+  "smell": 0.03,
+  "sound": 0.12,
+  "touch": 0.05,
+  "band": [
+   390,
+   700
+  ]
+ },
+ "stands": {
+  "T": [
+   -2,
+   28
+  ],
+  "medium": "air",
+  "solvent": "water",
+  "plough": 0.12
+ },
+ "time": {
+  "now": 1300,
+  "came": -3000,
+  "age": 27,
+  "here": true
+ },
+ "number": {
+  "dense": 60,
+  "grow": 0.004,
+  "house": 4.7,
+  "town": 0.05,
+  "rank": 1.0
+ },
+ "food": {
+  "grain": 0.66,
+  "paddy": 0,
+  "herd": 0.2,
+  "garden": 0.07,
+  "orchard": 0.02,
+  "fish": 0.05,
+  "brought": 0,
+  "land": 1.1,
+  "water": 0.02
+ },
+ "craft": {
+  "earth": 0.35,
+  "wood": 0.6,
+  "stone": 0.45,
+  "brick": 0.1,
+  "lime": 0.35,
+  "glass": 0.08,
+  "iron": 0.12,
+  "concrete": 0,
+  "steel": 0.02,
+  "beyond": 0
+ },
+ "carry": [
+  "foot",
+  "pack",
+  "cart",
+  "boat",
+  "sail"
+ ],
+ "piece": 4,
+ "power": 350,
+ "lift": false,
+ "share": {
+  "enclosed": 0.15,
+  "split": 0.25,
+  "order": 0.35,
+  "rich": 0.6,
+  "war": 0.35
+ },
+ "sacred": {
+  "much": 0.08,
+  "high": 0.5,
+  "water": 0.2,
+  "face": 0,
+  "dead": "beside"
+ },
+ "habits": {
+  "green": 0.55,
+  "closed": 0.35,
+  "yard": 0.1,
+  "straight": 0.2,
+  "hedge": 0.85,
+  "curl": 0.8,
+  "avenue": 0.05,
+  "open": 0.1
+ }
+}

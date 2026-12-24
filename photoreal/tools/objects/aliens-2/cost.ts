@@ -1,0 +1,9 @@
+// Counts, not times: what each creature costs to hold and to draw at four sizes on screen. node cost.ts > table
+import { cloths, limbs, wires } from '../life-core/anatomy.ts';
+import { rest, wear } from '../life-core/cover.ts';
+import { Scene } from '../living-ground/kit.ts';
+import { COATS } from './coats.ts';
+import { SIX } from './six.ts';
+const LEVEL = [['near', 1000, 1], ['middle', 300, 0], ['far', 80, 0]] as const, k = (v: number) => v >= 1e6 ? (v / 1e6).toFixed(1) + ' M' : v >= 1000 ? (v / 1000).toFixed(0) + ' k' : String(Math.round(v));
+console.log('| Creature | Bones | Axes | Skin near / middle / far, triangles | Sheets and quills | Scales or plates | Hairs near / middle | Memory near, MB |\n|---|---|---|---|---|---|---|---|');
+for (const [n, P0] of Object.entries(SIX)) { const L0 = limbs(P0), box = [0, 1, 2].map(i => { const v = L0.flatMap(l => l.joints.map(p => p[i]!)); return Math.max(...v) - Math.min(...v); }), size = Math.max(...box), row: number[] = []; let hairs = [0, 0], extra = 0, plates = 0, mem = 0; for (const [, px, full] of LEVEL) { const P = { ...P0, fine: px > 500 ? P0.fine : undefined }, cell = Math.max(P0.cell, size / px * 1.6), R = rest(P, cell); row.push(R.S.nt); if (full) { const sc = new Scene(), W = wear(sc, R, COATS[n]!), ball = 1920 * R.S.limbs.filter(l => P.eyes?.some(e => e.on === l.a.id)).length * 2, sh = cloths(P, R.S.limbs).filter(c => COATS[n]![c.sheet.hide]?.sheet !== 'bristle').reduce((s, c) => s + c.tri.length / 3, 0) + wires(R.S.limbs, 7, 2).tri.length / 3; hairs = [W.hairs, W.hairs * 0.12]; extra = sh; plates = Math.max(0, W.tri - R.S.nt - sh - ball); mem = (R.S.n * (12 + 4 + 8 + 16) + R.S.nt * 12 + W.hairs * 20) / 1e6; } } const bones = L0.reduce((s, l) => s + (l.a.thread ? 0 : l.a.pieces.length), 0); console.log(`| ${n} | ${bones} | ${L0.length} | ${row.map(k).join(' / ')} | ${k(extra)} | ${k(plates)} | ${hairs[0] ? hairs.map(k).join(' / ') : '-'} | ${mem.toFixed(0)} |`); }
