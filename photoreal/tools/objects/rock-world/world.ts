@@ -39,4 +39,11 @@ export const dissolves = (rho: number): number => (rho / 600) ** 4;
 /** Living mass, 0..1: food from vents times what the air can carry; a limit in density and not a height on a map. */
 export const lush = (rho: number, vents: number): number => { const s = dissolves(rho); return vents / (vents + 0.15) * s / (s + 0.03); };
 export type Region = 'plain' | 'slope' | 'basin' | 'deep'; export const region = (rho: number): Region => rho < 170 ? 'plain' : rho < 330 ? 'slope' : rho < 650 ? 'basin' : 'deep';
+/** The dead become ground. A people of `heads` on each km2 that live `years` leaves heads / years bodies a year; each is `solid` m3 of stone (life-core/lith.ts), and lies with a third of gaps.
+ *  They go to die where others lie, so the bodies of `land` km2 make one hill, a cone of slope 1 in 1.7 (OURS: loose blocks rest at 35 degrees, less for the roll). */
+export function ancestors(heads: number, years: number, land: number, age: number, solid = 0.62): { lives: number; volume: number; high: number; wide: number } {
+  const lives = heads * land * age / years, volume = lives * solid * 1.5, k = 1.7, high = Math.cbrt(3 * volume / (Math.PI * k * k)); return { lives, volume, high, wide: k * high };
+}
+/** Heads that food allows on each km2: `lush` 0..1, at most 40, since each eats some 9 kg of fresh mineral a year for each 100 kg it weighs (OURS). */
+export const heads = (green: number): number => 40 * green;
 export { density };

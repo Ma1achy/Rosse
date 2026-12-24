@@ -112,3 +112,26 @@ pub const MEMORY: f32 = 2.6;
 #[cfg(test)] mod probe { use super::*; use crate::places::*;
     #[test] fn study_lamp() { let nums = std::fs::read_to_string("../out/nums.txt").unwrap(); let plans = nums.lines().filter(|l| l.starts_with("plan ")).map(|l| crate::stone::Plan::read(&l[5..])).collect(); let k = Kit { plans, fine: 0.05, w: 10, h: 10, far: false }; let mut q = study(&k, 0.0); q.scene.seal(); let s = &q.scene; let l = *s.lamps.last().unwrap(); println!("lamp {:?} ground there {} eye {:?} total {} of it {}", l, q.land.height(l.p.0, l.p.1, 0.1), q.cam.eye, s.sum.last().unwrap(), l.l.lum() * l.area); for p in [V(0.0, -2.0, 0.0), V(1.0, -1.0, 0.0)] { let p = V(p.0, p.1, q.land.height(p.0, p.1, 0.05) + 0.05); let e = l.p - p; let h = s.hit(p, e.unit(), 1e-3, e.len()); println!("{:?} blocked {} by {:?} {:?}", p, s.blocked(p, e.unit(), 1e-3, e.len() * 0.99), h.map(|h| (h.t, h.item)), s.items.len()); } let air = Air { rho: 410.0, c: 385.0, bend: 0.09, swell: 0.0036, scatter: V(0.005, 0.008, 0.016), dust: 0.004, loss: [0.0; 3], pitch: [400.0; 3], cp: 1500.0, heat: 1e9, t: 483.0 }; let mut cam = q.cam; cam.w = 960; cam.h = 540; let w = World { s, land: &q.land, air, cam, time: 0.0 }; let mut r = Rng::new(3, 4); for (x, y) in [(300, 500), (480, 340), (600, 450)] { let d = cam.ray(x as f32, y as f32); let (mut o, mut dd) = (cam.eye, d); let h = w.bent(&mut o, &mut dd).unwrap(); let h2 = s.hit(cam.eye, d, 1e-3, 1e3).unwrap(); let (p, n, g, u) = w.surf(&h, o, dd, 0.004, false); let mut e = V::default(); let mut b = 0; for _ in 0..500 { if let Some((d, f, ld, _)) = w.lamp(p + g * 0.002, Some(n), &mut r, 14) { if !s.blocked(p + g * 0.002, d, 1e-3, ld * 0.99) { e += f; } else { b += 1; } } } println!("t {} {} p {:?} n {:?} g {:?} col {:?} e {:?} blocked {} of 500", h.t, h2.t, p, n, g, u.col, e * 0.002, b); } }
 }
+#[cfg(test)] mod echoes { use super::*;
+    /// A bare floor, and a square wall 80 m wide that stands `far` m off along y.
+    fn hall(far: f32) -> (Scene, Land, Cam, Air) {
+        let mut s = Scene::default(); let l = Land { swell: (0.0, 30.0), bare: -9.0, ..Default::default() };
+        let quad = |a: V, b: V, c: V, d: V| { let n = (b - a).cross(c - a).unit(); crate::net::Mesh { p: vec![a, b, c, d], n: vec![n; 4], t: vec![[0, 1, 2], [0, 2, 3]] } };
+        let id = M([1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]);
+        for m in [quad(V(-200.0, -200.0, 0.0), V(200.0, -200.0, 0.0), V(200.0, 200.0, 0.0), V(-200.0, 200.0, 0.0)), quad(V(-40.0, far, 0.0), V(40.0, far, 0.0), V(40.0, far, 80.0), V(-40.0, far, 80.0))] { let k = s.add(m); s.items.push(Item::new(k, id, Mat::Reef(3))); }
+        s.seal(); let cam = Cam::new(V(0.0, 0.0, 4.0), V(0.0, 10.0, 4.0), 40.0, 16, 10);
+        (s, l, cam, Air { rho: 378.0, c: 382.0, bend: 0.0, swell: 0.0, scatter: V::default(), dust: 0.0, loss: [1.3e-5, 7.4e-4, 0.033], pitch: [400.0, 3000.0, 20000.0], cp: 1500.0, heat: 1e9, t: 483.0 })
+    }
+    #[test] fn echoes_come_when_they_must() {
+        let (s, l, cam, air) = hall(60.0); let c = air.c; let w = World { s: &s, land: &l, air, cam, time: 0.0 }; let n = Noise { p: V(0.0, 0.0, 4.0), t: 0.0, e: [1.0; 3], steady: false }; let dt = 0.002; let h = heard(&w, &n, 200_000, dt, 400); let e: Vec<f32> = h.iter().map(|q| q[0].0 + q[1].0).collect();
+        assert!(e[0] > 0.0, "the source itself is heard at once"); let floor = 8.0 / c; let wall = 120.0 / c; let at = |t: f32| (t / dt) as usize;
+        assert!((1..at(floor)).all(|i| e[i] == 0.0), "nothing before the floor answers at {floor}"); assert!(e[at(floor)] + e[at(floor) + 1] > 0.0);
+        // the wall stands out from the late floor when its echo is due, 0.314 s
+        let peak = (at(wall) - 8..at(wall) + 12).max_by(|a, b| e[*a].total_cmp(&e[*b])).unwrap(); assert!((peak as f32 * dt - wall).abs() < 0.007, "{} against {wall}", peak as f32 * dt);
+    }
+    #[test] fn a_picture_point_answers_by_its_own_way() {
+        let (s, l, cam, air) = hall(60.0); let c = air.c; let w = World { s: &s, land: &l, air, cam, time: 0.0 }; let p = V(20.0, 10.0, 4.0); let mut r = Rng::new(1, 1); let mut a = Aov::default(); let mut got = vec![]; w.echo(w.cam.eye, V(0.0, 1.0, 0.0), &[Noise { p, t: 0.1, e: [1.0; 3], steady: false }], &mut r, 0, &mut a, &mut |t, e| got.push((t, e)));
+        let q = V(0.0, 60.0, 4.0); let due = 0.1 + ((p - q).len() + 60.0) / c; assert_eq!(got.len(), 1); assert!((got[0].0 - due).abs() < 1e-4); assert!(got[0].1.0 > got[0].1.2 * 50.0, "from 110 m the high pitch is all but gone: {:?}", got[0].1);
+    }
+    #[test] fn loudness_falls_by_the_square() { let mut v = vec![]; for far in [30.0f32, 60.0] { let (s, l, cam, mut air) = hall(far); air.loss = [0.0; 3]; let w = World { s: &s, land: &l, air, cam, time: 0.0 }; let mut r = Rng::new(1, 1); let mut a = Aov::default(); w.echo(w.cam.eye, V(0.0, 1.0, 0.0), &[Noise { p: w.cam.eye, t: 0.0, e: [1.0; 3], steady: false }], &mut r, 0, &mut a, &mut |_, e| v.push(e.0)); } assert!((v[0] / v[1] - 4.0).abs() < 0.2, "{v:?}"); }
+}

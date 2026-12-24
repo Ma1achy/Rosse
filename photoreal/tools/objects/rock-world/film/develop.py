@@ -35,10 +35,10 @@ def kelvin(t):
 def srgb(x): x = np.clip(x, 0, 1); return np.where(x < .0031308, 12.92 * x, 1.055 * x ** (1 / 2.4) - .055)
 def film(x):                                                         # straight below mid grey, soft shoulder, colour leaves toward white
     m = x.max(2, keepdims=True); y = 1 - np.exp(-m * 1.15) ; y = y + .10 * y * (1 - y); c = x / np.maximum(m, 1e-9); w = np.clip(np.log2(np.maximum(m, 1) / 1.5) / 8, 0, 1); return y * (c * (1 - w) + w * np.array([1, .90, .66]))
-def eye(p, stops=0., white=2000., clean=True, fix=None):
+def eye(p, stops=0., white=2000., clean=True, fix=None, toe=1.35, soft=.3):
     """stops are counted from a meter reading of the rock: its brightest tenth, melt left out, is put at a mid tone. fix: the same exposure for all frames of a clip."""
-    a = load(p + '.f32'); aov = load(p + '.aov'); s = a.shape[1] / 1600; fog = aov[..., 8:11]; a = specks(a) if clean else a; a = (calm(a, aov) if clean else a) + fog; near = (aov[..., 3] < 40) & (aov[..., 4] > .055)
-    a = np.minimum(a, 400); g = a * .93 + blur(a, 5 * s) * .035 + blur(a, 22 * s) * .02 + blur(a, 90 * s) * .015; g = g / kelvin(white); lum = g.mean(2); rock = lum[near & (lum < .05 * max(1e-6, float(lum.max())))]; k = fix or .18 / max(float(np.percentile(rock, 75)), 1e-7); print('meter: x%.1f, %+.1f stops' % (k, np.log2(k) + stops)); g = g * k * 2 ** stops; g = g @ np.array([[.86, .02, .0], [.14, .93, .07], [0, .05, .93]]); return srgb(film(np.maximum(g, 0)))
+    a = load(p + '.f32'); aov = load(p + '.aov'); s = a.shape[1] / 1600; fog = aov[..., 8:11]; a = specks(a) if clean else a; a = (calm(a, aov, 1, soft) if clean else a) + fog; near = (aov[..., 3] < 40) & (aov[..., 4] > .055)
+    a = np.minimum(a, 400); g = a * .93 + blur(a, 5 * s) * .035 + blur(a, 22 * s) * .02 + blur(a, 90 * s) * .015; g = g / kelvin(white); lum = g.mean(2); rock = lum[near & (lum < .05 * max(1e-6, float(lum.max())))]; k = fix or .18 / max(float(np.percentile(rock, 75)), 1e-7); print('meter: x%.1f, %+.1f stops' % (k, np.log2(k) + stops)); g = g * k * 2 ** stops; g = g @ np.array([[.86, .02, .0], [.14, .93, .07], [0, .05, .93]]); g = np.maximum(g, 0); m = g.max(2, keepdims=True); g = g * np.minimum(1, (m / .3)) ** (toe - 1); return srgb(film(g))   # the toe of a film: shade goes down faster than light does
 INF = np.array([[0, 0, 4], [31, 12, 72], [85, 15, 109], [136, 34, 106], [186, 54, 85], [227, 89, 51], [249, 140, 10], [249, 201, 50], [252, 255, 164]]) / 255.
 def ramp(t): t = np.clip(t, 0, 1) * 8; i = np.minimum(t.astype(int), 7); f = (t - i)[..., None]; return INF[i] * (1 - f) + INF[i + 1] * f
 def font(s, bold=False): return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf' % ('-Bold' if bold else ''), max(9, int(s)))
