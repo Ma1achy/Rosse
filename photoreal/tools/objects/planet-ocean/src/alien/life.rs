@@ -31,6 +31,9 @@ impl Life {
     pub fn ready(&mut self, sun: Option<(V3, [f32; 2])>, eye: V3, water: &Water, floor: &(dyn Fn(V3, V3) -> f32 + Sync), reach: f32) {
         let b: Vec<_> = self.inst.iter().map(|i| self.boxed(i)).collect(); self.tree = Tree::new(&b, 1); self.sky = Some(Open::new(self, eye, reach, floor)); if !self.inst.is_empty() { if let Some((s, lean)) = sun { self.sun = Some(SunMap::new(self, s, lean, eye, reach)); } } if !self.embers.is_empty() { self.glow = Some(Glow::new(&self.embers, water)); }
     }
+    /// The tree over copies and the store of living light alone, for a tracer that finds its own shade (`isle`).
+    pub fn stand(&mut self, water: &Water) { let b: Vec<_> = self.inst.iter().map(|i| self.boxed(i)).collect(); self.tree = Tree::new(&b, 1); if !self.embers.is_empty() { self.glow = Some(Glow::new(&self.embers, water)); } }
+    pub fn bounds(&self) -> Option<(V3, V3)> { self.tree.n.first().map(|n| (n.lo, n.hi)) }
     /// Boxes and triangles looked at by one line of sight.
     pub fn tally(&self, o: V3, d: V3, far: f32) -> (usize, usize) { let far = self.first(o, d, far).map_or(far, |h| h.t); let (mut b, mut t) = (0, 0); let top = self.tree.tally(o, d, far, &mut |k| { let i = &self.inst[k as usize]; b += self.meshes[i.mesh as usize].tree.tally(i.m.home(o), i.m.back(d), far / i.m.s, &mut |_| t += 1); }); (top + b, t) }
     /// First thing met.
