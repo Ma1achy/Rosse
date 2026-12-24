@@ -90,7 +90,7 @@ impl Map {
                 b.share[m] = if whole > 1e-4 { ((h / whole).powi(2)).min(1.0) as f32 } else { 0.0 }; b.h[m] = h as f32; } br[o] = b; ready[o] = true; }
         // steepness ahead of breaking follows from the height itself, not from the march: exact, no memory
         for o in 0..n * n { if !ready[o] { continue; } let d = (-soft[o][0] as f64).max(0.02); let sl = slope(o); for m in 0..4 { if br[o].s[m] <= 0.0 && br[o].s[m] > -2.4 { let r = br[o].h[m] as f64 / (gamma(sl, (br[o].h[m] as f64).max(0.05), per_s, g) * d); br[o].s[m] = (6.0 * (r - 1.0)).clamp(-6.0, 0.0) as f32; } } }
-        let mut sm: Vec<[f32; 9]> = br.iter().map(|b| { let mut v = [0.0; 9]; v[..4].copy_from_slice(&b.h); v[4..8].copy_from_slice(&b.s); v[8] = b.xi; v }).collect(); even(&mut sm, &ready, n, 3);
+        let mut sm: Vec<[f32; 9]> = br.iter().map(|b| { let mut v = [0.0; 9]; v[..4].copy_from_slice(&b.h); v[4..8].copy_from_slice(&b.s); v[8] = b.xi; v }).collect(); even(&mut sm, &ready, n, ((1.4 * hs / dx).powi(2) * 1.25).clamp(3.0, 60.0) as usize);
         // shore: slope of the ground where water ends, set-up, and the nearest wet place for all dry ones
         let mut src: Vec<u32> = (0..(n * n) as u32).collect(); let mut dist: Vec<f64> = (0..n * n).map(|o| if seen[o] { 0.0 } else { f64::INFINITY }).collect(); march(n, dx, &|_| 1.0, &mut dist, Some(&mut src));
         let mut wall: Vec<f64> = (0..n * n).map(|o| if !wet[o] && bed[o][1] > 0.5 { 0.0 } else { f64::INFINITY }).collect(); let mut whose: Vec<u32> = (0..(n * n) as u32).collect(); let any = wall.iter().any(|v| *v == 0.0); if any { march(n, dx, &|_| 1.0, &mut wall, Some(&mut whose)); }
