@@ -85,7 +85,7 @@ export function candidates(s: State, sky: Sky = {}, g: Ground = groundOf(s)): Fo
   if (cone && cone.rise > 600) add('fire', 'fire', cone, cone.rise, cone.rise, [fact('fire-high', { m: cone.rise }, unusual('fire', cone.rise)), cone.every ? fact('fire-every', { years: cone.every }, 0.4, 'measure') : fact('fire-always', {}, 0.7, 'motion'), fact('fire-many', { n: v.length }, v.length > 12 ? 0.6 : 0.25, 'infrared')], { doing: 'eruption', say: 'breaking out' });
   const st = [...g.storms].sort((x, y) => y.years - x.years)[0]; if (st) out.push(stormOf(st, s));
   if (solid(s) && !s.locked && s.tilt < 6 && s.p < 0.05) {
-    k = best(i => Math.abs(latOf(g, i)) > 84 ? height[i]! + 1e5 : 0); if (k >= 0) add('everlit', 'light', at(k), 90 - s.tilt, 3000, [fact('always-lit', { tilt: s.tilt }, unusual('everlit', 90 - s.tilt), 'motion', { key: 'upright', v: { tilt: s.tilt } }), fact('pole-near', {}, 0.3), fact('peak-high', { m: Math.max(100, height[k]!), sea: 0 }, 0.2, 'scale')]);
+    k = best(i => Math.abs(latOf(g, i)) > 84 ? height[i]! + 1e5 : 0); if (k >= 0) add('everlit', 'far off', at(k), 90 - s.tilt, 3000, [fact('always-lit', { tilt: s.tilt }, unusual('everlit', 90 - s.tilt), 'motion', { key: 'upright', v: { tilt: s.tilt } }), fact('pole-near', {}, 0.3), fact('peak-high', { m: Math.max(100, height[k]!), sea: 0 }, 0.2, 'scale')]);
     k = best(i => Math.abs(latOf(g, i)) > 80 ? 1e5 - height[i]! : 0); if (k >= 0) add('neverlit', 'light', at(k), 90 - s.tilt, 20000, [fact('never-lit', {}, unusual('neverlit', 90 - s.tilt), 'plain', { key: 'upright', v: { tilt: s.tilt } }), fact('cold-trap', { c: Math.max(-248, s.t - 160) }, 0.7, 'infrared')]);
   }
   if (s.locked) {
@@ -139,10 +139,11 @@ export function worldGuide(o: { id: string; parent: Guide['parent']; title: stri
   if (!solid(s)) { const st = [...giantOf(s).storms].sort((a, b) => b.size - a.size)[0]; if (st) found.push(stormOf(st, s)); }
   found.forEach((f, i) => {
     const noun = NOUN[f.kind], t = word(i), name = f.kind === 'fire' ? `${t} Mountain` : f.kind === 'river' || f.kind === 'noon' || f.kind === 'overhead' || f.kind === 'dusk' || f.kind === 'storm' ? `The ${t} ${noun}` : `${t} ${noun}`;
-    pages.push({ id: `${o.id}/w/${f.kind}`, layer: 'world', kind: WHAT[f.kind], group: 'Places', name, ...(o.own?.(40 + i) && { own: o.own(40 + i)! }), truth: 'made', facts: [...f.facts, fact('lies', { lat: f.lat, lon: f.lon }, 0.05, 'measure')], rule: { across: 0.12 }, ...(f.doing && { moment: f.doing }), hints: [HINT[f.family], `${side(f, s)}`], size: f.size, seed: child(w.name, 9200 + i) });
+    pages.push({ id: `${o.id}/w/${f.kind}`, layer: 'world', kind: WHAT[f.kind], group: 'Places', name, ...(o.own?.(40 + i) && { own: o.own(40 + i)! }), truth: 'made', facts: [...f.facts, ...(f.facts.some(q => q.needs === 'measure') || !f.lat && !f.lon ? [] : [fact('lies', { lat: f.lat, lon: f.lon }, 0.05, 'measure')])], rule: { across: 0.12 }, ...(f.doing && { moment: f.doing }), hints: [HINT[f.family], `${side(f, s)}`], size: f.size, seed: child(w.name, 9200 + i) });
   });
   const title = (k: string) => k[0]!.toUpperCase() + k.slice(1);
-  events(s).slice(0, 4).forEach((e, i) => pages.push({ ...e, id: `${o.id}/w/${e.kind.replace(/ /g, '-')}`, layer: 'world', truth: 'made', name: title(e.kind), seed: child(w.name, 9300 + i) }));
+  // What the whole system shares (its dusks, its leaning) is told on its planets, not again on every moon.
+  events(s).filter(e => !o.sky?.over || !['double dusk', 'sunset', 'polar night'].includes(e.kind)).slice(0, 3).forEach((e, i) => pages.push({ ...e, id: `${o.id}/w/${e.kind.replace(/ /g, '-')}`, layer: 'world', truth: 'made', name: title(e.kind), seed: child(w.name, 9300 + i) }));
   return { id: `${o.id}/w`, layer: 'world', title: o.title, parent: o.parent, version: VERSION, seed: child(w.name, 9199), pages };
 }
 const HINT: Record<Family, string> = { 'falling water': 'Follow the water.', 'still water': 'Follow the water.', height: 'Look for the high ground.', depth: 'Look for the low ground.', scar: 'Something fell here once.', fire: 'Something glows at night.', ice: 'Go where it is colder.', shore: 'Follow the shore.', sand: 'Go where nothing is wet.', rock: 'Rock, with daylight through it.', air: 'Watch the clouds.', light: 'Follow the shadows.', warmth: 'Bring the infrared.', 'far off': 'A long way from anything.', sky: 'Look up.' };

@@ -37,7 +37,7 @@ export function systemGuide(o: SystemInput): Guide {
     f.push(fact('size', { earths: w.radius }, off(w.radius, 2, 6), 'scale'));
     f.push(fact('place', { nth: ORDER[i]!, n: count, last: i === count - 1 && count > 1 ? 1 : 0 }, 0.12));
     if (count > 2) { if (rank(q => q.radius, w) === 0) f.push(fact('largest', { n: count }, 0.45)); else if (rank(q => -q.radius, w) === 0) f.push(fact('smallest', { n: count }, 0.45)); if (rank(q => -q.kelvin, w) === 0) f.push(fact('coldest', { c: st.t }, 0.4, 'infrared')); }
-    f.push(fact('warmth', { c: st.t }, off(w.kelvin, 260, 3.5), 'infrared', st.p > 1.5 && ground && w.kelvin > 278 * pow(main.light / (w.far * w.far), 0.25) ? { key: 'thick-air', v: { bar: st.p } } : { key: 'sunlight', v: { earths: main.light / (w.far * w.far) } }));
+    f.push(fact('warmth', { c: st.t }, off(w.kelvin, 260, 3.5), 'infrared', st.p > 1.5 && st.t > 5 && ground && w.kelvin > 278 * pow(main.light / (w.far * w.far), 0.25) ? { key: 'thick-air', v: { bar: st.p } } : { key: 'sunlight', v: { earths: main.light / (w.far * w.far) } }));
     f.push(fact('year', { days, hours: days * 24 }, off(days, 120, 40), 'motion', { key: 'orbit', v: { au: w.far } }));
     if (st.locked) f.push(fact('locked', {}, 0.45, 'motion', { key: 'close-tide', v: { au: w.far } })); else f.push(fact('day', { hours: st.day }, off(st.day, 24, 9), 'motion'));
     if (ground) { f.push(fact('pull', { g: st.g }, off(st.g, 9.81, 3), 'measure')); f.push(st.p > 0 ? fact('air', { bar: st.p }, off(st.p, 1, 40), 'ultraviolet') : fact('no-air', {}, 0.35, 'ultraviolet')); }
@@ -45,9 +45,9 @@ export function systemGuide(o: SystemInput): Guide {
     f.push(fact('mass', { earths: w.mass }, off(w.mass, 3, 60), 'measure'));
     if (w.moons.length) f.push(fact('moons', { n: w.moons.length }, off(w.moons.length, 2, 4), 'near'));
     if (w.rings) f.push(fact('rings', {}, 0.6));
-    if (st.sea > 0) f.push(fact('sea', { share: st.sea, frozen: st.t < -2 ? 1 : 0 }, Math.abs(st.sea - 0.5) * 1.4));
+    if (ground && st.sea > 0) f.push(fact('sea', { share: st.sea, frozen: st.t < -2 ? 1 : 0 }, Math.abs(st.sea - 0.5) * 1.4));
     else if (ground && st.kind === 'ice world') f.push(fact('ice-over', {}, 0.2));
-    else if (ground && st.t < 400) f.push(fact('dry', {}, 0.2));
+    else if (ground && st.kind !== 'lava world') f.push(fact('dry', {}, 0.2));
     if (st.kind === 'lava world') f.push(fact('molten', { c: st.t }, 0.8, 'night'));
     const across = 2 * Math.sqrt(1) * radiusOf(main) * SUN_R / (w.far * AU) * DEG;
     f.push(fact('sun-in-sky', { deg: across, times: across / 0.533 }, off(across, 0.533, 10), 'near'));
@@ -63,10 +63,10 @@ export function systemGuide(o: SystemInput): Guide {
     w.moons.forEach((m, j) => {
       const R = m.far * 1e6, moonDays = 2 * Math.PI * Math.sqrt(R ** 3 / (3.986e14 * w.mass)) / 86400, q = stateOf(m, s.suns, o.age, { days: moonDays, au: w.far }), wide = 2 * w.radius * EARTH_R / R * DEG, g: Fact[] = [];
       g.push(fact('moon-of', { world: name, n: w.moons.length, nth: ORDER[j]! }, 0.15)); g.push(fact('moon-size', { km: 2 * m.radius * 6371, share: m.radius / w.radius }, off(m.radius, 0.2, 6), 'scale'));
-      g.push(fact('moon-round', { days: moonDays, hours: moonDays * 24 }, off(moonDays, 4, 20), 'motion')); g.push(fact('same-face', { world: name }, 0.25, 'motion', { key: 'near-tide', v: { world: name } }));
+      g.push(fact('moon-round', { days: moonDays, hours: moonDays * 24 }, off(moonDays, 4, 20), 'motion')); g.push(fact('same-face', { world: name }, 0.25, 'motion', j ? undefined : { key: 'near-tide', v: { world: name } }));
       g.push(fact('world-in-sky', { world: name, times: wide / 0.533, deg: wide }, off(wide, 4, 8), 'near')); g.push(fact('warmth', { c: q.t }, off(m.kelvin, 150, 4), 'infrared')); g.push(fact('pull', { g: q.g }, off(q.g, 1.2, 8), 'measure'));
       if (m.kind === 'ice world') g.push(fact('ice-over', {}, 0.2)); else if (q.sea > 0) g.push(fact('sea', { share: q.sea, frozen: q.t < -2 ? 1 : 0 }, 0.8)); else g.push(fact('bare', {}, 0.15));
-      if (q.p > 0.02) g.push(fact('air', { bar: q.p }, 0.8, 'ultraviolet')); if (q.fire > 0.4) g.push(fact('fires', {}, 0.7, 'infrared'));
+      g.push(q.p > 0.02 ? fact('air', { bar: q.p }, 0.8, 'ultraviolet') : fact('no-air', {}, 0.15, 'ultraviolet')); if (q.fire > 0.4) g.push(fact('fires', {}, 0.7, 'infrared'));
       pages.push({ id: `${pid}/m${j + 1}`, layer: 'system', kind: 'moon', group: 'Moons', name: o.names[i]!.moons[j]!, truth: 'made', facts: g, rule: { across: 0.02 }, moment: { doing: 'shadow', say: 'going into the shadow of its world' }, hints: ['A small light beside a larger one.'], size: 2 * m.radius * EARTH_R, seed: child(m.name, 9000) });
     });
   });

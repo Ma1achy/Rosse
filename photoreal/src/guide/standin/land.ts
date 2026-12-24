@@ -80,6 +80,7 @@ export function groundOf(s: State): Ground {
   let all = 0; for (const c of cosOf) all += c * w;
   let sum = 0, level = 0; for (const i of order) { sum += cosOf[Math.floor(i / w)]!; if (sum >= all * (s.sea > 0 ? s.sea : 0.5)) { level = height[i]!; break; } }
   for (let i = 0; i < N; i++) { height[i]! -= level; if (s.sea > 0 && height[i]! <= 0) water[i] = 1; }
+  if (s.sea > 0) dryHollows(water, w, h);
   // Warmth, light, rain.
   const lapse = s.p > 0.02 ? 6.5e-3 * s.g / 9.81 * Math.min(1, s.p + 0.3) : 0, gap = s.locked ? 95 / Math.sqrt(0.4 + s.p) : 42 / Math.sqrt(0.5 + s.p) * (1 - s.tilt / 110);
   for (let i = 0; i < N; i++) {
@@ -115,6 +116,15 @@ export function groundOf(s: State): Ground {
 export function giantOf(s: State): Pick<Ground, 'storms'> {
   const n = child(s.name, 7200), many = 1 + Math.floor(3.5 * uniform(n, 1));
   return { storms: Array.from({ length: many }, (_, i) => { const c = child(n, 10 + i), v = (l: number) => uniform(c, l); return { lat: Math.round(130 * v(1) - 65), lon: Math.round(360 * v(2) - 180), size: s.radius * (0.05 + 0.32 * v(3) * v(4)), years: Math.round(exp(log(2) + 8.2 * v(5) * v(6))), wind: 40 + 260 * v(7) * v(8) }; }) };
+}
+/** Low ground that no arm of the sea reaches is land: a patch of under 14 cells with shore all round. */
+function dryHollows(water: Uint8Array, w: number, h: number) {
+  const seen = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) if (water[i] === 1 && !seen[i]) {
+    const q = [i]; seen[i] = 1;
+    for (let a = 0; a < q.length; a++) { const x = q[a]! % w, y = Math.floor(q[a]! / w); for (const j of [y * w + (x + 1) % w, y * w + (x + w - 1) % w, ...(y ? [(y - 1) * w + x] : []), ...(y < h - 1 ? [(y + 1) * w + x] : [])]) if (water[j] === 1 && !seen[j]) { seen[j] = 1; q.push(j); } }
+    if (q.length < 14) for (const j of q) water[j] = 0;
+  }
 }
 /** Fills hollows from the sea up, so that every drop has a way out or a lake to end in, then adds the rain down the ways. */
 function rivers(g: Ground, cosOf: Float64Array, n: Name, s: State) {
