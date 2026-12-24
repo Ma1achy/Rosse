@@ -143,8 +143,9 @@ export class Space {
   private free(v: Cave, p: V3): number {
     let best = -Infinity, x = 0, y = 0, z = 1;
     for (const h of v.hollows) { const f = -gap(h, p); if (f > best) { best = f; x = -out[0]; y = -out[1]; z = -out[2]; } }
-    const g = this.overGround(p, NEAR);
-    if (g > best) return g;
+    // Under the ground only the hollow counts, and it is the usual case.
+    const l = len(p), under = l - this.contents.relief.radiusM < this.ground.height(mul(p, 1 / l));
+    if (!(under && best > 0)) { const g = this.overGround(p, 1.5); if (g > best) return g; }
     out[0] = x; out[1] = y; out[2] = z;
     return best;
   }
@@ -170,7 +171,7 @@ export class Space {
       const cave = this.contents.caves?.find(v => len(sub(mid, v.c)) < v.r + wide);
       if (cave) for (const q of balls(p, body)) is(this.free(cave, q) - body.r, out, GROUND);
       else {
-        const t: number[] = []; this.ground.triangles(mid, wide, t); this.count.triangles += t.length / 9;
+        const t = this.nearby; t.length = 0; this.ground.triangles(mid, wide, t); this.count.triangles += t.length / 9;
         const foot = len(p), fd = mul(p, 1 / foot), deep = foot - this.contents.relief.radiusM - this.ground.height(fd);
         if (deep < 0) is(deep * dot(this.ground.faces(fd), fd) - body.r, this.ground.faces(fd), GROUND);
         else for (let o = 0; o < t.length; o += 9) is(gapTriangle(t, o, p, body.up, body.tall) - body.r, off, GROUND);
@@ -202,6 +203,8 @@ export class Space {
       s = Math.max(s, 0); at = along(m, u, -h); if (s === 0) at = p;
       end = Math.min(L, b + h);
     }
+    // A step on foot: too short to be worth a bound.
+    if (end - s <= 0.5) { this.count.pieces++; const hit = this.piece(at, u, end - s, body); return hit && { ...hit, t: Math.min((s + hit.t) / L, 1), at: along(at, u, hit.t) }; }
     let balls_ = 0, pieces = 0;
     for (;;) {
       const rest = end - s;
@@ -235,7 +238,7 @@ export class Space {
       const cave = this.contents.caves?.find(v => len(sub(mid, v.c)) < v.r + wide);
       if (cave) { const h = this.through(cave, p, u, L, body); if (h) take(h.t, h.n, cave.what ?? GROUND.what); }
       else {
-        const t: number[] = []; this.ground.triangles(mid, wide, t, { from: p, way: mul(u, L), wide: body.r + (body.tall > 0 ? 0.1 : 0) + SKIN }); count.triangles += t.length / 9;
+        const t = this.nearby; t.length = 0; this.ground.triangles(mid, wide, t, { from: p, way: mul(u, L), wide: body.r + (body.tall > 0 ? 0.1 : 0) + SKIN }); count.triangles += t.length / 9;
         for (let o = 0; o < t.length; o += 9) { const h = stop(q => gapTriangle(t, o, q, body.up, body.tall), off, p, u, first, body.r); if (h !== undefined) take(h, off, GROUND.what); }
       }
       for (let k = 0; k < this.rules.length; k++) this.strewnNear(k, d, wide, cell => this.those(cell, mid, wide, s => { const h = stop(q => gapLine(s, q, body.up, body.tall), out, p, u, first, body.r); if (h !== undefined) take(h, out, s.what, s.grip); }));
@@ -257,6 +260,26 @@ export class Space {
       t += Math.max(c, 0.002);
     }
     return undefined;
+  }
+
+  /**
+   * Where a body is after moving things have gone from the step before to this one: the way it makes in the axes of each is swept, so that nothing
+   * fast passes over it. `riding`: the one it stands on, which carries it already.
+   */
+  pushed(p: V3, body: Body, riding?: string): V3 {
+    if (!this.step || !this.movers.length) return p;
+    let to = p;
+    this.movers.forEach((m, k) => {
+      const b = this.poses[k]!; if (m.address === riding) return;
+      const a = m.pose(this.step - 1), size = m.r + body.r + body.tall;
+      if (Math.min(len(sub(to, a.at)), len(sub(to, b.at))) > size + len(sub(a.at, b.at))) return;
+      const P = into(a.turn, sub(to, a.at)), Q = into(b.turn, sub(to, b.at)), way = sub(Q, P), L = len(way), up = into(b.turn, body.up);
+      if (!(L > 1e-9)) return;
+      const w = mul(way, 1 / L); let first = L, hit = false;
+      for (const s of m.shapes) { const t = stop(x => gapLine(s, x, up, body.tall), out, P, w, first, body.r); if (t !== undefined) { first = t; hit = true; } }
+      if (hit) to = along(b.at, outOf(b.turn, along(P, w, first)), 1);
+    });
+    return to;
   }
 
   /** Is the body clear of everything, but for the skin? */

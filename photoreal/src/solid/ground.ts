@@ -77,6 +77,18 @@ export class Ground {
     const d = direction(face, 2 * i / this.n - 1, 2 * j / this.n - 1), r = this.relief.radiusM + this.node(face, i, j);
     return [d[0] * r, d[1] * r, d[2] * r];
   }
+  private pairs = new Map<number, Float64Array>();
+  /** The two triangles of a cell, then the least and the most distance from the middle of the world. */
+  private pair(face: number, i: number, j: number): Float64Array {
+    const key = (face * this.n + j) * this.n + i, old = this.pairs.get(key);
+    if (old) return old;
+    const a = this.corner(face, i, j), b = this.corner(face, i + 1, j), c = this.corner(face, i + 1, j + 1), e = this.corner(face, i, j + 1), t = new Float64Array(20), sag = this.cellM * this.cellM / this.relief.radiusM;
+    t.set(a, 0); t.set(b, 3); t.set(c, 6); t.set(a, 9); t.set(c, 12); t.set(e, 15);
+    const A = len(a), B = len(b), C = len(c), E = len(e); t[18] = Math.min(A, B, C, E) - sag; t[19] = Math.max(A, B, C, E);
+    if (this.pairs.size >= KEEP) this.pairs.delete(this.pairs.keys().next().value!);
+    this.pairs.set(key, t);
+    return t;
+  }
   /** The cell under a direction and the share of the way across it. */
   private cell(d: V3) {
     const { face, u, v } = faceOf(d), x = (u + 1) / 2 * this.n, y = (v + 1) / 2 * this.n;
@@ -84,8 +96,8 @@ export class Ground {
     return { face, i, j, low: x - i >= y - j };
   }
   private under(d: V3): [V3, V3, V3] {
-    const { face, i, j, low } = this.cell(d), a = this.corner(face, i, j), c = this.corner(face, i + 1, j + 1);
-    return low ? [a, this.corner(face, i + 1, j), c] : [a, c, this.corner(face, i, j + 1)];
+    const { face, i, j, low } = this.cell(d), t = this.pair(face, i, j), o = low ? 0 : 9;
+    return [[t[o]!, t[o + 1]!, t[o + 2]!], [t[o + 3]!, t[o + 4]!, t[o + 5]!], [t[o + 6]!, t[o + 7]!, t[o + 8]!]];
   }
   /** Height over the sphere towards the unit vector `d`: where that line leaves the triangle under it. */
   height(d: V3): number { const [a, b, c] = this.under(d), n = cross(sub(b, a), sub(c, a)); return dot(n, a) / dot(n, d) - this.relief.radiusM; }
@@ -121,11 +133,9 @@ export class Ground {
         const q = flat(sub(mul(direction(face, 2 * (i + 0.5) / this.n - 1, 2 * (j + 0.5) / this.n - 1), l), line.from), d), t = ww > 0 ? Math.max(0, Math.min(1, dot(q, w!) / ww)) : 0, e = sub(q, mul(w!, t));
         if (dot(e, e) > side * side) return;
       }
-      const a = this.corner(face, i, j), b = this.corner(face, i + 1, j), c = this.corner(face, i + 1, j + 1), e = this.corner(face, i, j + 1);
       // Cells whose ground is all under the body, or all over it, by more than it reaches.
-      const lo = l - reach, hi = l + reach, A = len(a), B = len(b), C = len(c), E = len(e);
-      if (Math.max(A, B, C, E) < lo - this.cellM * this.cellM / R || Math.min(A, B, C, E) * (1 - this.cellM * this.cellM / (R * R)) > hi) return;
-      into.push(...a, ...b, ...c, ...a, ...c, ...e);
+      const t = this.pair(face, i, j); if (t[19]! < l - reach || t[18]! > l + reach) return;
+      for (let k = 0; k < 18; k++) into.push(t[k]!);
     });
   }
 }
