@@ -1,5 +1,11 @@
 # Rules for every object-research job
 
+**THE LIGHT GATE, for every job that draws a place, a thing or a creature, whether its own text names light or not.** The owner on 24 December, seeing new pictures: 'seems like the lighting has regressed, the taste/drama work is lost?' It was: towns, viaducts, walls and doors drawn at noon under a flat blue sky, evenly lit, after the river at dusk, the storm over the cliffs and the sunrise from orbit had shown how it should be. The film step had been copied; the choices had not. So:
+1. Read `LIGHT.md` before the first picture. Bring in what `cloud/cinematic-light` made (its developing step, sky with all its scatterings, clouds that shade the land, traced shadows in air, waves, second sun, the chooser of hour and view), by merging that branch or, where a merge is too large, by taking the parts with their tests and saying so. `cloud/one-light` where it is ready.
+2. No main picture at a high sun in clear air from the sun's side, unless noon is its subject. Name for each picture: hour, weather, where the light comes from, the one subject, the one bold idea.
+3. Before you push a picture put it on one sheet beside `early/river-dusk.png`, `early/storm-lake.png`, `early/dawn-meadow.png` and `early/wet-valley.png` of `cloud/cinematic-light-images` (fetch with --depth 1), and the same in grey. If a fresh judge says that ours is the flat one, it is not ready. Dark is not drama: one lit place must carry the picture, and shade keeps a little form.
+4. Plain sheets that explain (rows to scale, plans, grey models, material charts) are free of this. Say on them what they are.
+
 Rosse is a procedural, physically based WebGPU galaxy renderer (`photoreal/`). The aim is one seeded universe you can fly through, from galaxies down to a planet's surface, at 60 frames a second on an M3 laptop at 3024x1890, on any WebGPU device.
 
 **Deliver, in this order. Push after each step, so nothing is lost.**
