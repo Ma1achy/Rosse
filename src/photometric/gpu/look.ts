@@ -1,10 +1,11 @@
 import { computePipeline } from './pipelines';
 import { lookLevels, lookMatrix, lookWeights, type Look } from '../../graph/looks';
+import { FILM, GREY, filmK, type FilmUse } from '../../graph/film-curve';
 
 /** Floats of LookUniform (look-common.wgsl). */
-export const LOOK_FLOATS = 20;
+export const LOOK_FLOATS = 36;
 
-export function lookUniform(look: Look | undefined, height: number, peak: number): Float32Array<ArrayBuffer> {
+export function lookUniform(look: Look | undefined, height: number, peak: number, film: FilmUse = { share: 0, zone: 0 }): Float32Array<ArrayBuffer> {
   const out = new Float32Array(LOOK_FLOATS);
   if (!look) return out;
   const m = lookMatrix(look.white);
@@ -14,6 +15,8 @@ export function lookUniform(look: Look | undefined, height: number, peak: number
   out[11] = look.glare;
   out.set([look.contrast, look.shoulder, look.chroma, look.chromaLimit,
     look.detail, look.edge, look.whiten, lookWeights(look, height)[0]![1]], 12);
+  lookMatrix(FILM.white).forEach((row, i) => out.set([...row, [film.share, FILM.contrast, filmK(FILM)][i]!], 20+4*i));
+  out.set([GREY*2**FILM.latitude, FILM.toe, FILM.glare, GREY*2**film.zone], 32);
   return out;
 }
 
@@ -106,8 +109,8 @@ export class LookPass {
       { binding: 26, resource: this.sampler }];
   }
 
-  write(look: Look | undefined, height: number, peak: number) {
-    const data = lookUniform(look, height, peak), key = data.join();
+  write(look: Look | undefined, height: number, peak: number, film?: FilmUse) {
+    const data = lookUniform(look, height, peak, film), key = data.join();
     if (key !== this.last) this.device.queue.writeBuffer(this.uniform, 0, data);
     this.last = key;
   }

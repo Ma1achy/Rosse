@@ -6,6 +6,10 @@ struct LookUniform {
   m2: vec4f, // w = glare fraction
   tone: vec4f, // contrast, shoulder, chroma, chroma limit
   local: vec4f, // detail, edge, highlight whitening, weight of the finest scale
+  // The film curve for things lit by a sun or a lamp (src/graph/film-curve.ts). day: xyz a row from cone bands to display primaries with daylight white;
+  // w of the three: share of the picture that is developed so (0: none), exponent, k
+  day0: vec4f, day1: vec4f, day2: vec4f,
+  film: vec4f, // light at white, light lost at the foot, share of glare, light a unit of the metered key prints as
 }
 
 fn look_luma(c: vec3f, look: LookUniform) -> f32 {

@@ -9,6 +9,7 @@
 @group(0) @binding(4) var<storage, read_write> auto_exp_state: array<f32>;
 
 // Words 0-7: exposure and display levels in use. 8-15: those of the last reading, which the former follow. 16-143: that reading's bins.
+// 144: the light a film exposes for, in use (look.wgsl). 145: that of the last reading.
 var<workgroup> sh_counts: array<u32, 192>;
 var<private> aim: array<f32, 8>;
 
@@ -135,6 +136,38 @@ fn lit_log_mean(total: f32, black: f32, span: f32) -> f32 {
   return exp(logs/max(kept,1e-9));
 }
 
+// The light a film is exposed for: the log mean of what lies within three stops of the bright end (the 98th hundredth), so of what the sun
+// strikes, or of the bright air behind a thing that stands dark before it. More shade in the picture does not change it. Empty sky does not
+// count at all: a small lit moon in the dark is exposed as well. The twin of litKey in src/graph/film-curve.ts.
+const LIT_STOPS = 3.;
+fn lit_key() -> f32 {
+  var total = 0.;
+  for (var i=1u; i<64u; i++) { total += f32(sh_counts[64u+i]); }
+  if (total < 1.) { return 0.; }
+  var left = .02*total;
+  var top = 0u;
+  var part = 1.;
+  for (var i=63u; i>0u; i--) {
+    let c = f32(sh_counts[64u+i]);
+    if (c >= left && c > 0.) { top = i; part = 1.-left/c; break; }
+    left -= c;
+  }
+  // Counted down from where the bright end lies inside its bin.
+  let bright = f32(top)-1.+part;
+  let deep = bright-LIT_STOPS/level_width();
+  var logs = 0.;
+  var kept = 0.;
+  for (var i=1u; i<=top; i++) {
+    let lo = max(f32(i)-1.,deep);
+    let hi = min(f32(i),bright);
+    if (hi <= lo) { continue; }
+    let c = f32(sh_counts[64u+i])*(hi-lo);
+    logs += c*.5*(lo+hi);
+    kept += c;
+  }
+  return select(0.,exp2(AUTO_EXPOSURE_MIN_LOG2+logs/max(kept,1e-9)*level_width()),kept>0.);
+}
+
 // The asinh stretch that puts that mean at the look's key, by bisection
 // in log k. It varies smoothly with the frame, so nothing jumps.
 fn look_stretch(mean: f32) -> f32 {
@@ -170,6 +203,7 @@ fn adapt_auto_exposure(@builtin(local_invocation_index) tid: u32) {
     read_light();
     for (var i=0u; i<8u; i++) { auto_exp_state[8u+i] = aim[i]; }
     for (var i=0u; i<128u; i++) { auto_exp_state[16u+i] = f32(sh_counts[i]); }
+    auto_exp_state[145] = lit_key();
   }
   follow_light(u_ae.cfg1.x);
 }
@@ -227,6 +261,8 @@ fn follow_light(share: f32) {
     let glides = share < 1. && i != 4u && (i > 4u || exposes) && from_ > 0. && aim[i] > 0.;
     auto_exp_state[i] = select(aim[i], from_*pow(aim[i]/from_, select(part.x,part.y,i > 4u)), glides);
   }
+  let key = auto_exp_state[144];
+  auto_exp_state[144] = select(auto_exp_state[145], key*pow(auto_exp_state[145]/key, part.y), share < 1. && key > 0. && auto_exp_state[145] > 0.);
   if (share < 1.) { auto_exp_state[5] = mix(black, aim[5]/max(aim[6],1e-30), part.y)*auto_exp_state[6]; }
 }
 

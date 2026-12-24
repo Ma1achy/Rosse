@@ -173,6 +173,8 @@ import { deviceMemoryBudget, heapPressured } from './gpu/memory-budget';
 import { observingSite } from './observe/budget';
 import { displayLevels, lookLevel, meterWeights, PRESS_STRETCH } from './observe/tone';
 import { lookFor } from '../graph/looks';
+import { filmUse, type FilmUse } from '../graph/film-curve';
+import { litBalls } from './body/develop';
 import { LookPass } from './gpu/look';
 import { VtTree } from './volume/tree';
 import { surroundingGalaxies } from './scene/dark-surroundings';
@@ -1162,7 +1164,7 @@ export class RenderResources {
     });
     this.autoExpStateBuf = device.createBuffer({
       // In use, last reading, and that reading's bins: see auto-exposure-hist.wgsl.
-      size: 4 * (16 + 2 * AUTO_EXPOSURE_HIST_BINS),
+      size: 4 * (16 + 2 * AUTO_EXPOSURE_HIST_BINS + 4),
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC,
     });
     device.queue.writeBuffer(this.autoExpStateBuf, 0, new Float32Array([1.0, 1.0, 0.24, 0.0]));
@@ -2156,6 +2158,11 @@ export class RenderResources {
     dev.queue.writeBuffer(this.autoExpUniformBuf, 0, ae);
   }
 
+  /** What a sun lights is developed as film (src/graph/film-curve.ts), as far as it fills the picture. Not where the exposure is held for the galaxy. */
+  private filmShare(camera: CameraState, obs: ObsState): FilmUse {
+    return this.body.frame && !obs.exposeForGalaxy ? filmUse(litBalls(this.body.frame, camera)) : { share: 0, zone: 0 };
+  }
+
   // Sample rows on demand so a thumbnail never maps a full film frame.
   private previewFilm?: FilmPass;
   private restAsked = false;
@@ -2834,7 +2841,7 @@ export class RenderResources {
     const look = lookFor(obs);
     if (this.lookPass.prepare(look, w, h)) this.invalidateBindGroups();
     // Without a stated headroom assume two stops, as most HDR screens give.
-    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)));
+    this.lookPass.write(look, h, this.encoding === 'sdr' ? 1 : Math.min(8, Math.max(1, obs.displayHeadroom ?? 4)), this.filmShare(camera, obs));
     const film = obs.filmDevice && obs.filmDevice !== 'telescope' && !obs.shaderDebugMode
       ? obs.filmDevice : undefined;
     if (film) {

@@ -5,7 +5,7 @@ import { dayOf, type Day } from './warm';
 import { AU_M, limbDarkening, radiance, sentAt, type BodyScene, type Sphere } from './scene';
 import { COARSE_STRIPS, STRIPS, lightAt, type CoverSeen, type Lit, type SourceSeen, type V3 } from './light';
 
-export const BALL_FLOATS = 32, SOURCE_FLOATS = 8;
+export const BALL_FLOATS = 32, SOURCE_FLOATS = 8, PAIR_FLOATS = 4;
 const each = (f: (i: number) => number): V3 => [f(0), f(1), f(2)];
 
 /** Per channel, the observed wavelengths (um) it adds up and their weights (spectra.ts channelBands). */
