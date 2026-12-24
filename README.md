@@ -5,7 +5,7 @@ All drawn by our own path tracer from `photoreal/tools/objects/birds` on branch 
 | Picture | Shows | Honest note |
 |---|---|---|
 | `outlines.png` | all 73 kinds in black, with length | several ducks, the gulls and small songbirds cannot be told by shape alone |
-| `outlines-gliding.png` | the same from the side, wings open | wings are seen edge on, so it says little |
+| `outlines-gliding.png` | the same from below, wings open, with span | tells more kinds apart than the side view |
 | `lake.png` | a lake at dawn: 7 kinds chosen by needs, a mallard with 7 young, two going up, three coming down | noisy; far more birds than the density law gives |
 | `marsh.png` | reeds and lilies with 27 kinds | same crowding; the pelican's neck is a hose |
 | `cliff.png` | a colony shared out by ledge, room and spacing | a few ledges end in saw teeth; rock blocks too smooth |
