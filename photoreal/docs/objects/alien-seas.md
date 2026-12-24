@@ -252,7 +252,7 @@ COUNTED for a picture of 3024 x 1890, with the option `--count --high 1200 --k 1
 - **Schools, hunts, daily climb** as closed forms or runs that can be asked for at any moment.
 - **Shallows:** layered colonies with living edges, bites, holes, guests, and light in the tissue.
 - **Great sifter:** a body with skin, folds, scars, riders, eye, thin fins that pass light, and a bent pose.
-- **Ice:** every strand is rooted at its own point of the ice; beds, mixed ages and sizes.
+- **Ice:** every strand is rooted at its own point of the ice; beds, mixed ages and sizes. Each bed stands on a mat of root cells that follows the ice, with a faint film, runners and young spots round it.
 - **Water:** layers of different clarity in vents, soda, window and twilight; absorption and scattering by band.
 - **Twilight:** baskets with thick walls; lamp colour near the lamp.
 - **Dark:** same look; lamps now stand in colonies with gaps, lanes, runners and ages.
@@ -279,6 +279,7 @@ Second pass (sheets `rounds/round-1.png` to `round-5.png`, OLD left and NEW righ
 | 3 | combed streaks on the giant; jellies like lamps in the dark; floaters lost in the distance; schools like eggs | riders in beds, softer light; dimmer jelly; eye near the water; ragged schools |
 | 4 | every colony still a dome; dark too empty; night sea bright blue | tables and fingers; the picture waits for lit kinds; true night light |
 | 5 | all places reported 27 C; growths did not start in two of five builders | warmth from the planet and depth; growth step fixed |
+| 6 | strands ended in the ice with nothing to show it; near infrared view changed the animals | root mats on the ice; life asked of visible light in every band |
 
 One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a fractional power of it is not a number. One such point made rays run for ever, and drawing some 60 times slower. Shapes now drop such points and a test counts the work of a ray.
 
@@ -294,7 +295,7 @@ Second pass, judged at full size. Weakest first.
 - **Twilight:** combs are flat plates with straight edges near the eye. The slope between the growths is bare.
 - **Shallows:** near the eye every living skin has the same kind of cup; tall sifters in the back are dark drums. Colonies meet the sand without a drift or shade line.
 - **Great one:** its eye is too small and shaded to find, the tail fan joins the body in a hard dark collar, and sail and skin have no fine wear below about 10 cm.
-- **Ice:** strands are rooted and vary in age, but the ice itself still lacks fine crystals close by. Animals under a bright roof are only outlines, as they would be.
+- **Ice:** root mats look flat and hard at the rim, as light from inside the ice does not pass through them; the ice itself still lacks fine crystals close by. Animals under a bright roof are only outlines, as they would be.
 - **Dark meadow:** bells are dim glass and their rims hardly glow. The lamps of a colony are still round dots far off.
 - **Climbing layer:** thinly peopled, as the web gives it; at dusk it reads as a few groups and scattered specks and not as a layer.
 - **Soda:** the towers have form now, but turf on them is thin.
