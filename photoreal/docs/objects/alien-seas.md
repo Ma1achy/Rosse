@@ -286,6 +286,7 @@ One bug worth remembering: the sine of pi is slightly negative in 32 bits, and a
 Second pass, judged at full size. Weakest first.
 
 - **Body plans in the lit seas lean on one drive.** Waving bodies pay best where light and oxygen are plentiful, so many swimmers there still read as fish at first look. The dark, the vents and the sea without oxygen are stranger. The weights in `ways()` are OURS and are the first thing to move.
+- **Cave garden** shows it worst: its swimmers are plain fish with forked tails, all level and evenly lit, on an otherwise good wall.
 - **Stalk forest and rafts** changed least. Leaves are still clean and whole; the mat's underside is dark and plain. In the chains of barrels neighbours point every way, so a chain falls apart into beads near the eye.
 - **Water line** (`line.png`): nothing floats in it, and the surface shows ringed patterns where it bends the floor below.
 - **Purple sea** is still close to a filter. Its animals are right for a sea without oxygen; its light is one hue.
