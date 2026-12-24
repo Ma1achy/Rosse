@@ -41,7 +41,7 @@ impl Store {
         let side = vec![h.max(); pts.len()];
         Store::finish(sc, vec![(f, Kind::Even { n }, 0)], pts, side, guard)
     }
-    /// Boxes halved where matter changes most, at hard things and at lamps, until `count` points are used.
+    /// Boxes halved where matter changes most, and at hard things, until `count` points are used.
     pub fn boxes(sc: &Scene, count: usize, guard: bool) -> Store {
         let mut frames = sc.discs.clone();
         if frames.is_empty() || sc.rest { frames.push(sc.frame()) }
@@ -56,10 +56,8 @@ impl Store {
             let mut nodes: Vec<Bx> = vec![];
             for z in 0..root[2] { for y in 0..root[1] { for x in 0..root[0] { nodes.push(Bx { lo: V(x as f32, y as f32, z as f32) * c0 * 4. - f.half, cell: c0, kids: 0, at: 0, depth: 0 }) } } }
             let need = |b: &Bx| -> f32 {
-                // What a finer box could show: change of matter in depth across it, walls, lamps.
-                let c = f.out(b.lo + b.cell * 2.);
+                // What a finer box could show: change of matter in depth across it, walls.
                 let s = b.cell * 4.;
-                let r = 0.5 * s.len();
                 let (mut lo, mut hi, mut hard, mut any) = (1e9f32, 0f32, false, false);
                 let m = 6;
                 for i in 0..m * m * m {
@@ -69,11 +67,8 @@ impl Store {
                     if e.abs() < s.max() / m as f32 { hard = true }
                 }
                 if !any || (hi <= 0. && !hard) { return 0. }
-                let mut v = (hi - lo) * sc.k.max() * s.max() + 0.02 * hi * sc.k.max() * s.max() + if hard { 0.6 * s.max() / f.half.max() } else { 0. };
-                let mut lamps = 0.;
-                for l in &sc.tree.nodes { if l.kids.is_empty() && (l.p - c).len() < r { lamps += 1. } }
-                for l in sc.lights.iter().filter(|l| l.strong && !l.far) { if (l.p - c).len() < 1.5 * r { lamps += 2. } }
-                if hard || hi > 0. { v *= 1. + f32::min(lamps, 4.) }
+                let v = (hi - lo) * sc.k.max() * s.max() + 0.02 * hi * sc.k.max() * s.max() + if hard { 0.6 * s.max() / f.half.max() } else { 0. };
+                // Not lamps: they move, and a layout that knew them would remember where they had been.
                 v
             };
             let mut heap = std::collections::BinaryHeap::new();
