@@ -91,12 +91,15 @@ impl Mass {
     /// How shattered the rock is here, 0.2 sound .. 2 crushed: joints come in swarms.
     pub fn broken(&self, p: V) -> f32 { (1.9 * vn(p * (1.0 / 120.0), self.seed + 77).0 + 1.0 * vn(p * (1.0 / 37.0), self.seed + 78).0 - 0.15).exp().min(2.0) }
     /// Is p rock, seen with blocks down to `fp` metres; and how far one may go with no face between.
-    pub fn at(&self, p: V, fp: f32) -> Ask {
+    pub fn at(&self, p: V, fp: f32) -> Ask { self.at_near(p, fp, false) }
+    /// `near`: the asker knows a face is close, so all chips are put in at once and the sum is made once.
+    pub fn at_near(&self, p: V, fp: f32, near: bool) -> Ask {
         let far = self.rel.away(p); if far > 0.0 { return Ask { v: -far - 1.0, safe: far + 0.5 }; } let m0 = self.rel.depth(p); if m0.abs() > self.reach { let c = self.rel.clear(p); if c > self.reach { return Ask { v: m0, safe: c - self.reach + 0.5 }; } if m0.abs() > 1.5 * self.reach { return Ask { v: m0, safe: 0.25 * (m0.abs() - self.reach) }; } }
         let broken = self.broken(p); let mut q = self.bent(p, fp); let mut l = CHIP; let c = self.rock.chip * (0.45 + 0.55 * broken); let mut a = Ask::default(); let flat = self.rock.shape[2].max(0.35).min(1.0);
         // chips move a face by less than their own depth: far from every face the coarse answer stands, and finer ones are asked only near
-        for stage in 0..4 { a = self.stand(q, m0, broken, fp); let left = 1.75 * 2.0 * c * l; if a.safe > left { a.safe -= left; return a; } let to = [1.3f32, 0.17, 0.02, 0.0][stage]; if l < 1.1 * fp || l < 0.0025 { break; }
+        let all = 1.75 * 2.0 * c * l; for stage in if near { 3 } else { 0 }..4 { if near { a.safe = -1.0; } else { a = self.stand(q, m0, broken, fp); } let left = 1.75 * 2.0 * c * l; if a.safe > left { a.safe -= left; return a; } let to = [1.3f32, 0.17, 0.02, 0.0][stage]; if l < 1.1 * fp || l < 0.0025 { break; }
             while l > to && l > 1.1 * fp && l > 0.0025 { let k = smooth(1.1, 2.4, l / fp); let (_, _, h) = poly(V(p.0 / l, p.1 / l, p.2 / (l * flat)), self.seed + 610 + (l * 1000.0) as u32); let t = |b: u32| (h >> b & 1023) as f32 * (2.0 / 1023.0) - 1.0; let x = bit(h, 3); q += V(t(0), t(10), t(20)) * (c * l * k * (0.12 + 0.88 * x * x * x)); l *= 0.47; } }
+        if near { a = self.stand(q, m0, broken, fp); a.safe = (a.safe - all).max(0.0); return a; }
         a.safe = 0.0; a
     }
     /// The sum over blocks, for a place already moved by chips and waves.
