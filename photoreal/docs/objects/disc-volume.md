@@ -229,7 +229,11 @@ Portable WGSL only: no 64-bit, no subgroups needed. Time must be wrapped by patc
 | Haze and loops | haze only | haze only | haze only | no |
 
 Checked besides: the hole is at display level 0 to 2; two photon rings where theory puts them; stars bent, with their crowd between the ring and the disc; raised 30 times no
-cells, seams or false rings (`sheets.py OUT raise`). That test found saw teeth on the near rim: steps outside the disc overshot into it. Cured, and tested.
+cells, seams or false rings (`sheets.py OUT raise`), but for one cut (item 9 below). That test found saw teeth on the near rim: steps outside the disc overshot into it. Cured, and tested.
+
+**In motion** (two clips, 120 frames, 960 px, one ray a pixel). Turning: the mean level of the picture moves by at most 0.1 of 255 between frames; the three largest local jumps
+were looked at and are dark lanes sweeping round the hole. No popping, no pulse, no visible change-over of patches. Fine shimmer in the dark front lanes is grain. Camera once round: the
+same body from every side, bright always on the side that comes towards us, and it closes on itself.
 
 Compared with published work: pictures could not be opened, since the sites of NASA, arXiv and others are outside this machine's network. The comparison rests on
 the text of the review, on measured statistics (section 3) and on the exact values in the tests.
@@ -244,3 +248,5 @@ the text of the review, on measured statistics (section 3) and on the exact valu
 6. **No loops, plumes, corona flares or wind in the main disc.** Simulations show them; here there is only haze.
 7. **The torn star's disc is round and flatly lit**; simulations give a lopsided one. Its stream and the spray of the companion disc look like smoke, without inner structure.
 8. **The hero is a stretch**: 0.09% of Eddington for the colour. Real flows that faint should lose their bright centre.
+9. **Raised 30 times, the far view ends in a faint straight cut at its left tip.** The march stops at 1.5 disc radii, where the soft rim still holds a trace of gas. Not visible in the picture. Next: let the outer limit follow `soft`, or fade the gas to nothing before it.
+10. **Grain in motion** with one ray a pixel, in the dark lanes in front. More rays, or the renderer's own reuse of earlier frames.
