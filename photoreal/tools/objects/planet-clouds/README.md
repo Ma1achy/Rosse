@@ -1,6 +1,6 @@
 # Planet clouds and weather: CPU reference
 
-Design, numbers and faults: `../../../docs/objects/planet-clouds.md`. Sources: `cloud-rendering-review.md` there. Pictures: branch `cloud/planet-clouds-2-images`.
+Design, numbers and faults: `../../../docs/objects/planet-clouds.md`. Sources: `cloud-rendering-review.md` there. Pictures: branch `cloud/planet-clouds-4-images`.
 Rust without crates (the worker language allowed in `PLANETS.md`), Node 22 for the land map, Python 3 with NumPy, SciPy, Numba, Pillow, Matplotlib for air tables and pictures.
 
 | File | What | Exact or approximate |
@@ -12,6 +12,11 @@ Rust without crates (the worker language allowed in `PLANETS.md`), Node 22 for t
 | `src/cyclone.rs` | the cloud of a hurricane in its own frame | approximate; turning of the rings exact |
 | `src/sunvol.rs` | stored depth toward the star | exact for small cells |
 | `src/noise.rs` | seeded noise, the billow block | exact statistics, tested |
+| `src/grow.rs` | clouds grown from thermals, in voxels | approximate; leaps never enter a cloud, tested |
+| `src/anvil.rs` | the ice a storm pours into the wind | outline and streamlines exact, thinning ours |
+| `src/relief.rs`, `relief.ts` | real ground with cut valleys, hill shadow, lee waves | approximate |
+| `src/fog.rs` | fog as a flow of cold air; steam; its star depth | approximate |
+| `wgsl/` | page pass, clear table and star depth as compute shaders; `match.mjs` holds them against the Rust code | light of a column within .0003 |
 | `src/render.rs` | the march: air, cloud, ground, lightning | approximate; air tables and cloud source from `../planet-atmospheres` |
 | `src/views.rs` | cameras, maps, the approach | - |
 | `src/tests.rs` | known limits | - |
@@ -38,3 +43,6 @@ $B fine --out $W/c192 --w 2048                                                # 
 `sheets.sh` also needs `air_mars.bin`, `air_venus.bin`, `air_titan.bin`, `air_hot.bin`, and Mars and hot-giant runs in `$W/mars`, `$W/hot` (`--world mars`, `--world hot --nx 64 --days 14`), with fine pages made with the same `--world`. The clips read `$W/m`, a copy of `$W/c192` with its own fine page.
 
 Third pass: `--sun half:cells:levels:top[:ahead]` stores depth toward the star; `--q` scales the number of steps (0.5 default for motion, 1.5 or more for reference); `--plain 1` leaves out billows; `--ride 1` lets the camera drift with the clouds; `--grain n` changes the grain from frame to frame; `--shafts 1` shadows the air; `--probe x:y` prints what one ray meets. Pages leave out texels that are neither seen nor throw a shadow on what is seen.
+
+Fourth pass: `sheets4.sh [name ...]` draws every picture and makes the ground patches it needs; `clips4.sh grow|pour|down`; `errcost.py REF.lin OUT.lin ...` measures error against cost. New options: `--relief FILE:LON:LAT:DATUM:CARVING`, `--fog night=8,make=8,...` (keys in `fog.rs: Law`), `--above km` (eye above the ground), `--wave EAST:NORTH[:MOISTURE]`, `--grow half:cells:top[:ahead]` and `--tower half:cells:ahead` (clouds grown in voxels), `--lean 0` (reference march), `--pack 0` (pages at full precision).
+`node wgsl/match.mjs PROGRAM $W/c192 $W/land4k.f32` needs the installed Chromium with software WebGPU (`photoreal/docs/cloud-render.md`).
