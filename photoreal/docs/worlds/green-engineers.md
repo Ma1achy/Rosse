@@ -58,14 +58,15 @@ Fresh assistants, each shown only pictures without words and asked "What is this
 
 **The test as set was not passed.** In grey, no judge without a hint named the game in ten rounds, so three in a row were never reached. "Frog" fell in rounds 1 and 2, where the question asked for an animal, and in none of the eight after.
 
-Because the owner's own wish is that whoever knows the game says its name at once, and nobody will meet these people in grey, three more fresh judges in the neutral folder saw one picture in colour:
+Because the owner's own wish is that whoever knows the game says its name at once, and nobody will meet these people in grey, six more fresh judges in the neutral folder each saw one picture in colour:
 
 | Shown | Said |
 |---|---|
 | green, blue overalls, no space suit | the game by name, 80 % |
 | green, our suit (two judges, one picture) | the game by name, 93 % and 93 % |
+| the final figure, `suit.png` without its label (three judges) | the game by name, 90 %, 93 % and 93 % |
 
-Three of three, no "frog". So form and green together carry the likeness; the form alone does not. Both coloured judges of the suit said that it is not the game's suit, which is meant. The judges are language models that see pictures, not players; the owner's eye decides. (Three judges on the final figure: to come.)
+Six of six, no "frog". So form and green together carry the likeness; the form alone does not. All judges of the suit said that it is not the game's own, which is meant. The judges are language models that see pictures, not players; the owner's eye decides. After round 10 legs and trunk were lengthened by about 5 cm, so the final figure was judged anew.
 
 ## 7. What is ours
 
@@ -94,6 +95,7 @@ Measured with `green-engineers cost`, seed 37; bytes at 20 a point and 6 a trian
 - Hair is a moulded cap; several judges called it stuck on. Teeth are still a little like tiles, and the grin can look eerie.
 - The shared builder's skin has 0 to 3 pinched edges a body (more than two triangles on one edge; never a hole) on the seven people of the test. Its owner should look at the step that joins short edges; it was not changed here.
 - Folds are waves near the joints, not cloth. Where an arm lies on the body the two melt into each other.
+- The clear bowl shows as a grey haze, and the breathing hose ends at the arm instead of the pack (final judges).
 - Faces cannot be posed on the engine's own skin yet, and the offline head has far more triangles than an engine would want.
 - The old and the young differ in size, hair and brows, not in the skin: no wrinkles.
 - Two mittens at the table miss their mark by 2 to 4 cm, which the picture hides.
