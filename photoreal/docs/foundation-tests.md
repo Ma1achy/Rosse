@@ -3,6 +3,46 @@
 Newest first, one section a commit. OLD: the test fails on `arch/octree` too. NEW: it does not, or it has no such test.
 Software WebGPU only; nothing here is a speed of the engine.
 
+## 7f494827
+
+Tested from this branch, which is that commit plus test changes. dc78e992, pushed 8 minutes of work earlier, was skipped for it.
+
+| Check | Result |
+|---|---|
+| Type check | clean |
+| `validate:wgsl` | 0 errors |
+| `compile:wgsl` | not run yet on this commit |
+| Unit suite | 1473 pass, 17 fail, 3 skipped in the code itself |
+
+### Failing tests
+
+None of the 17 fails on the previous `foundation` commit 441c0457: all NEW against it. "Nebula parent" is `backup/nebulae-next`, where the same files were run too.
+
+**Mended on this branch, each in its own commit**
+
+- `band-order` (4) and `dust-mean` (1): the tests' own stand-ins for a graphics card had no `writeTexture` (`volume/hii-gpu.ts:218`), no region scene
+  (`volume/host.ts:409`) and no region cells (`dust-volume.ts:828`). They have them now; no check changed. `band-order` draws no regions of
+  its own, so the regions' light after a change of bands is tested nowhere.
+- `milky-way`, far ultraviolet: 0.776 of what the star formation rate wants, the bound is 0.85. The test sums packets, and the clusters of regions with a
+  front map are in no packet since this commit. With them it is 0.89. Fails on the nebula parent too (0.726).
+- `free-port`: `tools/_neb_capture.mjs` and `tools/transport-split/render.mjs` asked vite for port 0, which gives its default port. They use `freePort()` now. Both parse; neither was run.
+
+**For the integrator**
+
+- `young-light`, H alpha of the star formation rate (3): .576, .547 and .321 for milky_way, real_m31 and barred; the test wants .65. Two laws met here.
+  The spectrum side takes a fixed share of the photons the star formation rate implies (`physics/gas/ionisation.ts:21`, which says it is to be replaced by the nebula laws). The nebula side
+  sums the clusters it draws (`volume/hii-clusters.ts` `hiiClusters`: `usedQ`, `diffuseQ`, `smoothUsed`) and `subsystems/hii-nebulae.ts` divides those by the rate. For the Milky Way what is left
+  of the drawn photons is .65, but only 88 % of the photons are drawn; in the barred galaxy 49 %. So a galaxy's H alpha now hangs on which clusters its seed draws. Would change: scale the
+  drawn photons to the rate once per galaxy, or decide that the scatter is meant and test the mean over seeds. Not done: it is a choice of law.
+- `starlight`, "counts the light of the catalogue once" (1): 0/0. With mapped regions no packet is a compact region (`hii-nebulae.ts`: `microDetail: dig || ctx.hii ? .1 : 2.85`), so `regions` is empty.
+  The numbers themselves are finite. The test should pass `mappedStars(ctx)` to `starlightBudget` and use a galaxy without maps for the packet part.
+- `splat` Test 4 (1): a merger's light differs from the sum of its two galaxies by .27 %, bound 1e-5. Galaxies in a collision get no gas maps and so no mapped regions (`ctx.hii` is not set), alone they do, and the two ways do not give the same
+  light: packets 4453, maps 4538 (1e6 L_sun) of 32030. Also means that no nebula with a front map is drawn in a merger. Fails on the nebula parent too (.24 %).
+- `birth-snapshot`, outer layer (1): a small change of thickness and warp changes the number of single stars, 641248 to 638768 floats (155 stars). Their number follows `resolvedStarLum1e6LsunR`, which now holds the stars of mapped clusters
+  (`procedural.ts:644`, `clusterStarLum`), and clusters find their place in the gas by its height. Stars will appear and vanish while those sliders move. Passes on the nebula parent.
+- `ism-continuity` (3): two checksums of the gas disc, which had to change with the nebulae (the nebula parent has stale ones as well), and the barred median of young light on dense gas, .622 for a bound of .65. The nebula parent has another version of that test.
+- `film-presets` (1): the band table changed because the lines of the regions did (`spectra.ts:283`, `gridLogU`). Film settings are the same. Record again if the new line ratios are meant.
+
 ## 441c0457
 
 | Check | Result |
