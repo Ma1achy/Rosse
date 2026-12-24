@@ -212,3 +212,7 @@ What people and others build has its own brief: `CIVILISATION.md`.
 The owner finds the planet scenes too flat, not cinematic, dramatic or tasteful enough. Read `LIGHT.md` before your next picture. In short: stop lifting shadows (`lift` 0, no extra half stop), use a low side or back sun and real weather, name one subject, let shade be dark, put shadows into the haze, and prove that each traced effect can be seen.
 
 **If your job is cinematic-light:** the shared developing step and its curve are yours. Others take them from you and do not write a second one.
+
+## Creatures need bodies (owner's direction, 24 December)
+
+The owner on animals, birds and aliens: they "still need a lot of work". Read `CREATURES.md` before drawing any creature: skeleton, muscle and skin first, then layered coat or feathers, true faces, a living pose, few kinds finished well. **If your job is animals-2:** the shared body builder is yours. **If your job is birds-2:** the feather system is yours. Others take them from you.
