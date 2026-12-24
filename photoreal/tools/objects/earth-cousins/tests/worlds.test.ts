@@ -1,0 +1,13 @@
+// Worlds and placing. node --test tests/worlds.test.ts
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { wood } from '../../living-ground/place.ts';
+import { drowned, party, VIEWS } from '../build.ts';
+import { WORLDS, one, people } from '../worlds.ts';
+import { SPECIES } from '../../living-ground/species.ts';
+const all = Object.values(WORLDS);
+test('six worlds, each with woods, meadow, grazers and birds of its own', () => { assert.ok(all.length >= 5); for (const w of all) { const p = people(w); assert.ok(p.trees.length >= 3 && p.bushes.length >= 1 && p.herbs.length >= 8 && p.herd.length >= 1 && p.flyers.length >= 1, w.name); assert.ok(p.trees.every(t => SPECIES[t]!.niche.T > w.T - 6 && SPECIES[t]!.niche.T < w.T + 6), `${w.name}: trees at home`); } });
+test('no two worlds keep the same life', () => { const f = all.map(w => new Set(people(w).plants.map(c => c.of))); for (let i = 0; i < f.length; i++) for (let j = 0; j < i; j++) { const both = [...f[i]!].filter(x => f[j]!.has(x)).length; assert.ok(both < 0.6 * Math.min(f[i]!.size, f[j]!.size), `${all[i]!.name} ${all[j]!.name} share ${both}`); } });
+test('mammals never reached the island, birds took their place', () => { assert.ok(people(WORLDS.fowlisle!).herd.every(c => c.sort === 'bird' && c.needs.food === 'grass' && c.mass > 3)); assert.ok(people(WORLDS.goldlea!).herd.every(c => c.sort === 'beast')); });
+test('animals stand on dry ground, apart, never in a trunk; trees stay out of the water', () => { for (const n of ['fowlisle', 'ember']) { const w = WORLDS[n]!, v = VIEWS[n]!.wide!, site = v.site(w), P = people(w), stems = wood(site, P.trees, -120, -120, 120, 120, {}).filter(s => site.at(s.x, s.y).z > site.water! + 0.12); assert.equal(drowned(site, stems), 0); assert.ok(stems.length > 20); const e: [number, number, number] = [0, 0, site.at(0, 0).z + 9], got = party(w, site, stems, P.herd[0]!, e, 1.2, 0.5, [12, 90], 12, 1, []); for (const a of got) { const z = site.at(a.x, a.y).z; assert.ok(z >= site.water! - Math.max(0, P.herd[0]!.needs.wades)); for (const s of stems) assert.ok(Math.hypot(s.x - a.x, s.y - a.y) > 0.5 * s.S.D); } for (let i = 0; i < got.length; i++) for (let j = 0; j < i; j++) assert.ok(Math.hypot(got[i]!.x - got[j]!.x, got[i]!.y - got[j]!.y) > 0.8 * (P.herd[0]!.body.h ?? 0.3)); } });
+test('one of a kind differs from the next, and is the same each time', () => { const c = people(WORLDS.goldlea!).herd[0]!; assert.deepEqual(one(c, 3), one(c, 3)); assert.notDeepEqual(one(c, 3), one(c, 4)); const h = Array.from({ length: 60 }, (_, i) => one(c, i).h!), grown = h.filter(x => x > 0.8 * c.body.h!); assert.ok(grown.length > 40 && grown.length < 60); });

@@ -1,5 +1,5 @@
 // Near-Earth worlds as conditions. No world lists its plants or animals: people() asks Earth's kinds which of them could have come from here, lets them drift, and keeps those the place suits.
-import { Rand, type V3, clamp, mix } from '../living-ground/kit.ts';
+import { Rand, type V3, clamp, mix, noise, smooth } from '../living-ground/kit.ts';
 import type { Species } from '../living-ground/grow.ts';
 import { leafColour } from '../living-ground/light.ts';
 import { BUSHES, SPECIES } from '../living-ground/species.ts';
@@ -44,5 +44,7 @@ export function one(c: Cousin<Numbers>, i: number): Numbers {
   const R = new Rand(c.seed * 97 + i * 13 + 1), o = { ...c.body }; for (let q = 0; q < 3; q++) R.u(); if (c.sort === 'bird') return o; const j = (n: string, a: number) => { if (o[n] !== undefined) o[n]! *= 1 + a * 2 * (R.u() - 0.5); }, young = i % 40 > 1 && R.u() < 0.18, male = R.u() < 0.4;
   for (const n of ['h', 'neck', 'girth', 'leg', 'thick_neck', 'belly']) j(n, 0.055); for (const n of ['ear', 'horn', 'sail', 'dewlap', 'tail', 'nhorn', 'casque', 'mark_size']) j(n, 0.16); const p = 1 + 0.36 * (R.u() - 0.5), q = 1 + 0.4 * (R.u() - 0.5); for (const n of Object.keys(o)) { if (n.endsWith('_eu') && !/show|mark/.test(n)) o[n]! *= p; if (n.endsWith('_ph') && !/mark/.test(n)) o[n]! *= q; }
   if (male) { o.h! *= 1.06; o.thick_neck! *= 1.10; for (const n of ['horn', 'dewlap', 'sail', 'casque', 'nhorn']) if (o[n]) o[n]! *= 1.25; } if (young) { o.h! *= 0.60; o.leg! *= 1.05; o.head! *= 1.18; o.thick_neck! *= 0.88; o.bone! *= 1.08; o.girth! *= 0.92; for (const n of ['horn', 'horn2', 'nhorn', 'sail', 'casque', 'hump', 'dewlap']) if (o[n]) o[n]! *= 0.25; if (o.horn && o.horn < 0.09) o.horn = 0; if (o.horn2 && o.horn2 < 0.09) o.horn2 = 0; } return o; }
+/** Far meadow: kinds stand in patches, and what answered the star or the soil in another way colours its own. The same patches whatever the distance. */
+export function patches(w: World): (x: number, y: number, p: unknown, c: V3) => V3 { const r = taken(w.kinship), a = lawn(w), alt = [1, 2, 3].map(i => leafColour(turf({ ...w, seed: w.seed + 31 * i }, r), w.star).refl.map((v, k) => clamp(v * 0.62 / a[k]!, 0.3, 3)) as V3); return (x, y, _p, c) => { const o: V3 = [...c]; alt.forEach((q, i) => { const n = noise(x / 34, y / 34, 2.2 + i, w.seed + i) + 0.5 * noise(x / 9, y / 9, 4.1 + i, w.seed + i), t = 0.75 * smooth(0.12, 0.42, n); for (let k = 0; k < 3; k++) o[k]! *= mix(1, q[k]!, t); }); return o; }; }
 /** Colour of the grass as the ground's own colour far off. */
 export const lawn = (w: World): V3 => leafColour(turf(w, taken(w.kinship)), w.star).refl.map(v => v * 0.62) as V3;

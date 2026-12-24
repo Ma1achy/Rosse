@@ -1,0 +1,16 @@
+use rosse_animals::{body::*, cast::{Actor, Doing, Ground, Who}, deer::*, m::*, out::*, skin::grow};
+use rosse_earth_cousins::{beast::*, fowl, nums::Nums};
+fn act(doing: Doing, seed: f32) -> Actor { Actor { x: 0.0, y: 0.0, head: 0.0, doing, seed, who: Who::Doe, winter: false, sees: None, curve: 0.0 } }
+fn six() -> Beast { Beast::read(&Nums::read(&["mid=1", "sail=0.3", "nose=1", "web=0.8", "casque=0.8", "nhorn=0.15", "hump=0.1", "dewlap=0.1", "mark=1", "mark_kind=1"]), 3.0) }
+/// No names given: the deer of the animals job, bone for bone.
+#[test] fn no_names_is_the_deer() { let (p, mid) = Beast::read(&Nums::read(&[]), 1.0).plan(0.01); assert!(mid.is_none()); assert_eq!(p.lofts.len(), Plan::deer(&Build::ONE).lofts.len()); }
+/// The middle feet are planted like the others: at any moment of a walk at least three feet are down, and a planted hoof stays on its spot. The first and last hundredth of a second of a contact are left out: there the hoof is already, or still, swinging at ground height.
+#[test] fn six_legs_walk_without_sliding() { let b = six(); let (p, mid) = b.plan(0.01); let g = Ground::flat(); let a = act(Doing::Go(0.95), 3.0); let mut run: Vec<Vec<V>> = vec![vec![]; 6]; let mut steps = [0; 6]; let mut worst = [0.0f32; 6];
+    for i in 0..400 { let t = 2.0 + i as f32 * 0.01; let (_, m, bn, short) = stance(&p, &mid, &a, &g, b.h, t, 9.81); assert!(short < 0.05, "a leg falls {short} short"); let mut down = 0; for k in 0..6 { let (bone, fet) = if k < 2 { (FORE as usize + 6 * k + 5, p.fet_f) } else if k < 4 { (HIND as usize + 5 * (k - 2) + 4, p.fet_h) } else { (MID as usize + 5 * (k - 4) + 4, p.mid.unwrap()) }; let w = m.pt(bn[bone].pt(V(fet.0 + 0.077, flip(fet, k & 1).1, 0.0))); if w.2 < 1e-4 { down += 1; run[k].push(w); } else { let r = std::mem::take(&mut run[k]); if r.len() > 8 { steps[k] += 1; let q = &r[2..r.len() - 2]; for w in q { worst[k] = worst[k].max((*w - q[q.len() / 2]).len()); } } } } assert!(down >= 3, "{down} feet down at {t}"); }
+    assert!(steps.iter().all(|n| *n >= 2), "steps {steps:?}"); assert!(worst.iter().all(|w| *w < 0.0005), "slid {worst:?}"); }
+/// The new parts belong to one closed skin: every edge has two faces.
+#[test] fn new_parts_join_the_skin() { let (p, _) = six().plan(0.018); let s = grow(&Body::rest(&p), 0.018, 0); let mut e = std::collections::HashMap::new(); for t in &s.f { for i in 0..3 { let (a, b) = (t[i], t[(i + 1) % 3]); *e.entry((a.min(b), a.max(b))).or_insert(0) += 1; } } let open = e.values().filter(|n| **n == 1).count(); assert_eq!(open, 0); }
+/// Same line, same picture data; another seed, another animal.
+#[test] fn repeatable() { let g = Ground::flat(); let make = |s: f32| { let mut k = Pack::default(); let mt = Kit::new(&mut k); let c = draw(&six(), &act(Doing::Look, s), &g, 0.0, 0.01, 1.0, 9.81, &mut k, &mt); (c.tris, k.geo[0].p[50]) }; let (a, b, c) = (make(3.0), make(3.0), make(8.0)); assert!(a.0 == b.0 && a.1 == b.1 && a.1 != c.1); }
+/// A bird keeps its founder's numbers unless they are named, and a named one is taken.
+#[test] fn birds_take_the_numbers() { let n = Nums::read(&["mass=20", "shank=0.4", "coat=0.6", "body_eu=5"]); let g = fowl::genome("greylag goose", &n); assert!(g.t.mass == 20.0 && g.t.shank == 0.4); let o = rosse_birds::kinds::find("greylag goose"); assert_eq!(g.t.wide, o.t.wide); assert!(g.coat != o.coat && n.unread().is_empty()); }
