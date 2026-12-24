@@ -15,7 +15,8 @@ import { atomicColumn, molecularColumn } from '../physics/gas/profiles';
 import { radialPair } from '../physics/gas/gas-field';
 import { SCENE_RD } from '../physics/units';
 import type { GalaxyStructureContext } from '../subsystems/galaxy-field';
-import { f32ToF16Bits } from '../types';
+import { f32ToF16Bits, metaArchetype, metaComponent, SplatArchetype, SplatComponent, VolumeKind, Word } from '../types';
+import { RADIATIVE_SPLAT_3D_FLOATS } from '../generated/abi';
 import { vtCellSize } from './lattice';
 import type { VtPlace } from './placement';
 
@@ -225,6 +226,35 @@ function pack(level: number, h: number, held: Float32Array[], bricks: Map<number
     }
   }
   return { level, edge: N * h, left: 1, starsStay: false, cells: Int32Array.from(cells), texels, lo, hi, kept: laid * h ** 3 / Math.max(given, 1e-30), single: single / Math.max(laid, 1e-30) };
+}
+
+/** Births for its gas over those of the disc at rest, where a sheet is `thin` times as dense. Twin: cg_births in carried.wgsl. */
+export const births = (thin: number) => { const t = Math.min(8, Math.max(.02, thin)); return t ** (t > 1 ? .4 : 1.4); };
+
+/**
+ * Young groups shine by the gas they are in now: brighter where the sheet is folded, fainter where it is drawn out, the same in all.
+ * `splats` are the galaxy's rows before they are moved; `young` its groups as the star map takes them, which the march weighs itself.
+ */
+export function weighBirths(splats: Float32Array, count: number, map: DeformationMap, young?: Float32Array | null): void {
+  const words = new Uint32Array(splats.buffer, splats.byteOffset, splats.length), s: MapSample = { x: [0, 0, 0], J: new Float64Array(9), stretch: 1, unbound: false };
+  const at = (x: number, y: number) => {
+    map.map(x, y, 0, false, s, false, 'gas', 0);
+    const J = s.J, n = Math.hypot(J[3]! * J[7]! - J[6]! * J[4]!, J[6]! * J[1]! - J[0]! * J[7]!, J[0]! * J[4]! - J[3]! * J[1]!) / map.scale ** 2;
+    return births(1 / Math.max(n, LEAST_AREA));
+  };
+  const sums = new Map<number, [number, number]>(), rows: [number, number, number][] = [];
+  for (let i = 0; i < count; i++) {
+    const o = i * RADIATIVE_SPLAT_3D_FLOATS, meta = words[o + Word.meta]!, kind = metaArchetype(meta);
+    if (metaComponent(meta) !== SplatComponent.CLUMP || kind === VolumeKind.STELLAR || kind === SplatArchetype.FRACTAL_DUST) continue;
+    const a = splats[o + Word.log_amp]!, light = a > 20 ? a : Math.log1p(Math.exp(a)), now = light * at(splats[o]!, splats[o + 1]!), sum = sums.get(kind) ?? [0, 0];
+    sum[0] += light; sum[1] += now; sums.set(kind, sum); rows.push([o, kind, now]);
+  }
+  for (const [o, kind, now] of rows) { const [was, all] = sums.get(kind)!, l = all > 0 ? now * was / all : 0; splats[o + Word.log_amp] = l > 20 ? l : Math.log(Math.expm1(Math.max(l, 1e-9))); }
+  if (young) for (const c of [3, 4]) {
+    let was = 0, now = 0;
+    for (let i = 0; i < young.length; i += 5) if (young[i + c]! > 0) { was += young[i + c]!; now += young[i + c]! * at(young[i]!, young[i + 1]!); }
+    if (now > 0) for (let i = 0; i < young.length; i += 5) young[i + c]! *= was / now;
+  }
 }
 
 /** The carried gas of a placed galaxy, if its map tears it: its own gas and stars, forward through that map. */

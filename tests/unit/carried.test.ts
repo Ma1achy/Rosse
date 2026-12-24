@@ -1,12 +1,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PRESETS } from '../../src/photometric/procedural';
+import { generateGalaxySplats, PRESETS } from '../../src/photometric/procedural';
 import { newMapSample, type DeformationMap, type Vec3 } from '../../src/photometric/scene/deformation';
 import { OpenMap, RingMap, WindMap } from '../../src/photometric/scene/displaced';
 import { buildGalaxyScene } from '../../src/photometric/scene/galaxy-spec';
-import { carry, CARRY_CELLS, CARRY_MOST, CARRY_STORED, type CarriedField } from '../../src/photometric/volume/carried';
+import { births, carry, CARRY_CELLS, CARRY_MOST, CARRY_STORED, weighBirths, type CarriedField } from '../../src/photometric/volume/carried';
 import { carriedContent, CarriedBricks, carriedKey, hangBricks } from '../../src/photometric/volume/carried-gpu';
 import { withCarried } from '../../src/photometric/volume/carried-wgsl';
+import { metaComponent, SplatComponent, Word } from '../../src/photometric/types';
 import { VT_EMPTY, VtNodeWord } from '../../src/photometric/volume/layout';
 import { VT_IDENTITY } from '../../src/photometric/volume/placement';
 import { VtTree } from '../../src/photometric/volume/tree';
@@ -116,4 +117,14 @@ describe('nothing where it is off', () => {
   it('says so when the march has lost the places it is put in', () => {
     expect(() => withCarried('fn main() {}', '')).toThrow(/lost the place/);
   });
+});
+
+it('lets folded gas bear more stars than drawn out gas, and keeps the light of the young', () => {
+  expect(births(1)).toBe(1); expect(births(4)).toBeGreaterThan(1.5); expect(births(.25)).toBeLessThan(.2);
+  const [ring] = buildGalaxyScene({ ...PRESETS.cartwheel_ring, nStellar: 3000 }).galaxies, part = generateGalaxySplats(ring!.spec.params), f = part.splats, words = new Uint32Array(f.buffer, f.byteOffset, f.length);
+  const light = () => { let all = 0; for (let i = 0; i < part.count; i++) { const o = 16 * i, a = f[o + Word.log_amp]!; if (metaComponent(words[o + Word.meta]!) === SplatComponent.CLUMP) all += a > 20 ? a : Math.log1p(Math.exp(a)); } return all; };
+  const at = f.slice(), was = light();
+  weighBirths(f, part.count, ring!.map!);
+  expect(light() / was).toBeCloseTo(1, 3);
+  expect(f.some((x, i) => x !== at[i])).toBe(true);
 });

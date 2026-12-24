@@ -59,6 +59,7 @@ try {
   await page.goto(`${server.resolvedUrls.local[0]}headless.html?scenario=${shots[0].scene ?? 'spiral'}${count ? '&vtCount=1' : ''}`);
   await page.waitForFunction(() => window.__galaxySession, null, { polling: 500 });
   console.log('page', at());
+  let before = null; // the scene the last picture was of
   for (const s of shots) try {
     await page.evaluate(async s => {
       const g = window.__galaxySession;
@@ -76,14 +77,16 @@ try {
     // The scene's galaxy as its row of the sky, or in full again: the two sides of a hand-over from one place.
     if (s.row !== undefined) await page.evaluate(on => { const u = window.__galaxySession.universe(); if (on) { u.handOver = () => {}; u.fold(); } else delete u.handOver; }, s.row);
     await page.waitForTimeout(800);
-    await page.waitForFunction(([bare, frames]) => {
-      const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && d?.accFrames >= frames && !d.awaitsCarried && !d.waiting && !d.making;
+    const changed = s.scene || s.params ? before : null;
+    await page.waitForFunction(([bare, frames, before]) => {
+      const g = window.__galaxySession, d = g.renderer.resources?.dustVolume, held = frames && d?.vt?.version !== before && d?.accFrames >= frames && !d.awaitsCarried && !d.waiting && !d.making;
       const ok = g.telemetry() && (bare || (globalThis.__vtReady !== false && globalThis.__dustFieldReady !== false && (held || g.telemetry().dustAccumulating === false))), now = performance.now();
       if (!ok) globalThis.__since = 0; else globalThis.__since ||= now;
       // Nothing more is drawn behind the frame that is wanted: in software each takes minutes.
       if (ok && held) g.renderer.isGpuQueueSaturated = () => true;
       return ok && now - globalThis.__since > (held ? 0 : 1500);
-    }, [bare, frames], { polling: 500 });
+    }, [bare, frames, changed], { polling: 500 });
+    before = await page.evaluate(() => window.__galaxySession.renderer.resources?.dustVolume?.vt?.version ?? null);
     const png = await page.evaluate(async frames => {
       // A snapshot is made of all 16 frames at once; with --frames the picture is the one that is drawn.
       if (frames) await window.__galaxySession.renderer.waitForGpuIdle(); else await window.__galaxySession.picture();
