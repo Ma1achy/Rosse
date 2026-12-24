@@ -12,3 +12,4 @@ pub mod group;
 pub mod swim;
 pub mod loose;
 pub mod detail;
+#[cfg(target_arch = "wasm32")] pub mod bind;
