@@ -1,0 +1,15 @@
+[package]
+name = "spacecraft"
+version = "0.1.0"
+edition = "2021"
+[[bin]]
+name = "craft"
+path = "src/main.rs"
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+codegen-units = 4
+panic = "abort"
+[profile.test]
+opt-level = 2
