@@ -7,7 +7,7 @@ use super::law; use crate::{alien::world::World, core::{mix, smooth}}; use plane
 /// All that a picture or a map needs to know of an island at one moment.
 #[derive(Clone, Copy, Debug)] pub struct State { pub stage: Stage, /** years since it broke loose */ pub age: f32, /** how far under the sea its top lies, m; below 0: height of the top above the sea */ pub top: f32, /** porters alive over porters needed */ pub crew: f32, /** share of the rock not yet spent */ pub fresh: f32, pub green: f32, /** degrees */ pub list: f32, /** m/s, down */ pub speed: f32 }
 /// Years to a window; islands begun in it are numbered from 0.
-pub const WINDOW: f64 = 4.0; /// Blocks a window and belt that come up at all (OURS: gives some thousand islands afloat).
+pub const WINDOW: f64 = 4.0; /// Blocks a window and belt that come up at all (OURS: gives some five hundred islands afloat).
 pub const EACH: u32 = 5;
 /// Longest any island takes from first to last, years: how far back windows must be asked.
 pub const LONGEST: f64 = 700.0;
