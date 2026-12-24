@@ -62,7 +62,7 @@
   {
    "thing": "tether",
    "spots": [[37, 1.5, 30, 1.15, 0]],
-   "high": [63, 63],
+   "high": [52.2, 52.2],
    "stray": 0,
    "set": {
     "ballast": null,
@@ -72,8 +72,8 @@
    },
    "move": {
     "v": [0.4, 0.2, 4.8],
-    "after": 1.5,
-    "ease": 2,
+    "after": -3,
+    "ease": 1.5,
     "spin": 0.03
    },
    "late": 0

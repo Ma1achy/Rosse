@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "threefin",
+ "name": "Threefin",
+ "web": "foam-coast",
+ "base": "stars of three blades",
+ "option": "imaginedLife",
+ "seed": 613,
+ "size": 1,
+ "view": {
+  "az": 285
+ },
+ "stuffs": {
+  "wet": {
+   "skin": "clear",
+   "ior": 1.36,
+   "rough": 0.08,
+   "scat": {
+    "mist": [8, 1]
+   },
+   "lose": {
+    "brown": [1.6, 0.12]
+   },
+   "g": 0.5
+  },
+  "gut": {
+   "skin": "dull",
+   "refl": [[0.465, 0.04], [0.55, 0.05], [0.61, 0.1], [0.9, 0.185]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "core",
+   "make": "tube",
+   "stuff": "gut",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.571,
+    "lift": 0.05
+   },
+   "path": {
+    "L": 0.3,
+    "side": {
+     "v": 0,
+     "by": 0,
+     "wave": [0.5, 1.6, 0, 0.8]
+    },
+    "n": 16
+   },
+   "w": [0.001, 0.003, 0.003, 0.001],
+   "kids": []
+  },
+  {
+   "name": "body",
+   "make": "turn",
+   "stuff": "wet",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "tilt": 1.571,
+    "lift": 0.05
+   },
+   "turn": {
+    "line": [[0, -0.16], [0.012, -0.13], [0.03, -0.05], [0.032, 0.05], [0.014, 0.13], [0, 0.16]],
+    "ribs": 3,
+    "rib": 1.5,
+    "twist": 0.5,
+    "n": 40
+   }
+  }
+ ]
+}

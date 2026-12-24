@@ -6,7 +6,7 @@
  "why": "a two-layered dome snaps inside out at one exact warmth, and the edge of day runs over this moon at 6 m a second",
  "sky": {
   "star": [5800, 0.00007],
-  "sun": [8, 1.1],
+  "sun": [150, 3],
   "gas": 0,
   "haze": [0.000001, 1],
   "scale": 100000,
@@ -83,7 +83,7 @@
    "lie": 1,
    "tint": 0.35,
    "leap": {
-    "dir": 188,
+    "dir": 330,
     "speed": 7,
     "late": 0.9,
     "far": 1.6,
@@ -95,11 +95,11 @@
  ],
  "cams": {
   "one": {
-   "eye": [-3.4, 0, 0.34],
-   "look": [8, 0.3, 0.42],
+   "eye": [-3.4, 0, 0.46],
+   "look": [8, -1.5, 0.3],
    "fov": 56,
-   "sun": [8, 0.9],
-   "sunTo": [8, 3.4, 7]
+   "sun": [150, 2.4],
+   "sunTo": [150, 5, 7]
   }
  },
  "film": {

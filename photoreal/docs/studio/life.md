@@ -5,7 +5,7 @@ Living things for imagined worlds, one of three hands (places: `worlds.md`, peop
 ## 1. In short
 
 1. **124 kinds in 45 webs.** Each web starts from one fact about its place and follows it: who eats light, wind, sound, charge, cold, falling dust or a leak; who eats them; who lives on whom.
-2. **94 bodies grown from records** by one set of makers with no name of a creature in it. 12 places as finished pictures, 5 clips.
+2. **106 forms grown from records** (103 kinds, 3 helpers) by one set of makers with no name of a creature in it. 12 places as finished pictures, 5 clips.
 3. **Every fact was worked out again by a second mind** before it was kept. 27 of the 38 first webs needed a repair, four of them a large one, and one animal was dropped. Section 3 lists them.
 4. **Life answers the other two boards**: fifteen kinds were made for places of studio-worlds and peoples of studio-peoples. With them 24 worlds have place and life, and 17 have all three.
 5. **Not done:** nothing has run on a graphics card, there are no thermal or near infrared sheets, and hearing, scent and sound, on which a third of these lives turn, are only words.
@@ -20,6 +20,7 @@ Living things for imagined worlds, one of three hands (places: `worlds.md`, peop
 | First sight | one art director who judged only the eye | 180 | 48 black shapes, 12 shots, 10 called dull |
 | Black shapes | drawn from records (round 1) | 56 | all kept as records, 12 taken on |
 | In light | round 2, one lamp, one ground | 77 | - |
+| A stranger | sees six finished pictures, no words | 6 | each fault it named was mended: facets, hips, skin, a collar, a cut stem, no sense of size |
 | Places | rounds 3 and 4, then full size | 12 | 12 |
 | Answers | made for the places and peoples of the other two | 15 | 15 |
 
@@ -93,7 +94,7 @@ The tide here never comes and goes but turns right round once in 12.4 hours, so 
 - **Leashmeadow** (cover). Thousands of green discs go round their pegs together, like the hands of clocks. *Wait for:* in an hour every meadow to the horizon goes from one o'clock to two.
 - **Swivel** (builder). The head and the tower are two animals, and each takes the other for part of itself. *Wait for:* the head sticks for once, and the turret, puzzled, begins to turn instead.
 - **Partner** (grazer). All over the sea, at the same minute, pairs meet and bow, and some change rings. *Wait for:* pairs come face to face, bow their tubes, and either change rings or do not.
-- Falserut (hunter). It ploughs a false furrow that leaves the ring so gently that the walker never knows. *Wait for:* the walker has gone three quarters round, and its meadow is now a long way off to the left.
+- **Falserut** (hunter). It ploughs a false furrow that leaves the ring so gently that the walker never knows. *Wait for:* the walker has gone three quarters round, and its meadow is now a long way off to the left.
 
 ### Settling
 
@@ -110,7 +111,7 @@ Fresh water lies on brine at 60 m down, 5 parts in 100 heavier, and whatever wei
 
 - **Twincrown** (forest). A tree and its reflection hang in open water, and both are real. *Wait for:* a swell passes: the forest sinks 40 m and rises in a quarter of an hour, under a flat surface.
 - **Hangfoot** (grazer). A herd goes by under your feet, stepping where you step, upside down. *Wait for:* a foot comes up under yours, stops, and presses.
-- Seamsleeper (guest). A field of sleepers lies at one level in open water, with their young lying under the seam. *Wait for:* a calf that has fed from below turns over, crosses the seam, and lies for the first time on top.
+- **Seamsleeper** (guest). A field of sleepers lies at one level in open water, with their young lying under the seam. *Wait for:* a calf that has fed from below turns over, crosses the seam, and lies for the first time on top.
 - **Spoon** (hunter). It stirs the floor away from under the sleepers. *Wait for:* the sleepers at the edge begin to lie a little lower than the rest.
 - Swale (mind). Its thoughts are waves 40 m deep that take five hours to cross the sea and pass through each other whole. *Wait for:* one hump from the west and one from the east meet under you, sink 80 m, and go on.
 
@@ -147,7 +148,7 @@ A river of 10,000 cubic metres a second falls 900 m, 88 GW, and one part in ten 
 
 A gale that never stops blows across a slot canyon 60 m deep and sounds one note of 18 beats a second at 170 dB, 2,300 W/m2, with still and loud layers 8.1 m apart. Pull 0.9, 40 bar of carbon dioxide, 60 kg in each cubic metre, 74 to 76 C. The energy comes in as sound: Drumleaf tuned to the note keeps a tenth, about 230 W/m2. Airbeads hang in the still layers and sieve crumbs shaken off the walls. The Quell sounds the note backward and catches those that fall. Pavers on the floor wait some sixty years for the gale to fail, and Lipkeepers mend the canyon's edge so that the pitch never changes, fed on Drumleaf.
 
-- Drumleaf (cover). Dark canyon walls carry stripes of red skins, all shaking at one note. *Wait for:* lay a hand on the bare rock, then on a band, and feel the difference to the elbow.
+- **Drumleaf** (cover). Dark canyon walls carry stripes of red skins, all shaking at one note. *Wait for:* lay a hand on the bare rock, then on a band, and feel the difference to the elbow.
 - **Airbead** (grazer). Thousands of pearl discs rest in mid air on a sound, in level sheets, one above another. *Wait for:* two let go, are shaken nearly apart, and settle in the layer above, still holding.
 - **Quell** (hunter). For fifteen seconds there is no sound at all, and part of the sky falls down. *Wait for:* the silence, for the first time since you came.
 - Lipkeeper (mind). They have kept one note true for four million years, and they know nothing else. *Wait for:* one stops, lays its chest to the rock, walks 300 m and takes off one shaving.
@@ -169,7 +170,7 @@ No rain has fallen for a million years, and rubbing charges anything to about a 
 - **Standstraw** (cover). Stand still, and the lawn for ten metres round goes on slowly leaning toward you. *Wait for:* a Hover crosses, and a dent in the lawn follows below it.
 - **Hover** (grazer). It comes level with your face, all its hairs bend to you, one touches, and it drops into the grass. *Wait for:* at dusk the whole flock settles by a hand's breadth an hour.
 - **Farpair** (grazer). For thirty years they lean toward each other and may not touch. *Wait for:* the last evening: two metres become nothing, and a ring of lawn flowers round two empty fans.
-- Earther (hunter). The lawn goes limp in a widening circle without a sound, and you are standing in it. *Wait for:* the last Hover at the edge tilts, half held up, and gets away.
+- **Earther** (hunter). The lawn goes limp in a widening circle without a sound, and you are standing in it. *Wait for:* the last Hover at the edge tilts, half held up, and gets away.
 - Comber (guest). At dawn the fallen Hovers wait, and small loaves go round and round each one until it lifts. *Wait for:* the first Hover of the morning comes up on one side, then on the other.
 
 ### The air lies down
@@ -186,7 +187,7 @@ A sea without land runs one way at 1 m/s below its top water and the wind runs t
 
 - **Yoke** (builder). She is a sail in the wind, he is a keel in the deep, and they have never met. *Wait for:* a widowed sail winds up the whole cord, slowly, to see what was on it.
 - Cordfolk (mind). They live on a marriage, and believe it is a language and they are its grammar. *Wait for:* a hard jerk comes up; the sleeve is all hands for a minute; a gentle one goes on.
-- Parter (hunter). A cord hums higher and higher, and a kilometre off the other sails begin to climb. *Wait for:* the hum rises, stops, and the sail tilts.
+- **Parter** (hunter). A cord hums higher and higher, and a kilometre off the other sails begin to climb. *Wait for:* the hum rises, stops, and the sail tilts.
 - **Lather** (cover). Long loaves of living foam drift the wrong way past the sails, with families aboard. *Wait for:* the wind takes one lump with a sleeping family aboard, and sets it down in the next row.
 
 ### Frostwork
@@ -197,7 +198,7 @@ Everything freezes every night, and ice pushes: water swells by nine parts in a 
 - **Nightstep** (grazer). A boulder on three legs that takes one step a day. *Wait for:* before dawn, the herd, still since the night before, takes its step in one bang.
 - **Snug** (guest). A flat little cushion that sleeps by the hundred against a freezing giant, because freezing is warm. *Wait for:* late ones sit in the cold, all watching one leg. Bang. Then they climb.
 - **Pry** (hunter). A red thing like a lost crowbar, one pace nearer its prey each noon. *Wait for:* noon: the red thing is one pace nearer. The grey one has seen it, and must wait for night.
-- Pinlawn (cover). Flat paint by day, white velvet by night, each crumb standing on its own pin of ice. *Wait for:* sun-up runs over the lawn as a line, and behind it everything falls with the sound of small spoons.
+- **Pinlawn** (cover). Flat paint by day, white velvet by night, each crumb standing on its own pin of ice. *Wait for:* sun-up runs over the lawn as a line, and behind it everything falls with the sound of small spoons.
 - Wedger (hunter). A crab with a banner in its mouth, which breaks boulders in its sleep. *Wait for:* near dawn the boulder goes off like a gun, and the hunter gets up, stretches and has breakfast.
 - **Needlebed** (forest). A table with four hundred legs of clear ice, which stands up every night. *Wait for:* in mid morning the legs go, one side first, and a whole wood sits down with a sigh.
 - **Ruffle** (guest). A bald plum-coloured lump by day; by dawn it wears a great white ruff of ice hair. *Wait for:* at first sun it shakes itself, and the whole coat falls off, ringing.
@@ -210,7 +211,7 @@ In foam, gas creeps through the walls from small bubbles to large ones, so a fis
 - **Lodger** (hunter). A hunter with nothing inside it, which eats by being the biggest room in the house. *Wait for:* a neighbour is the size of a fist, then a pea, and then a last wink.
 - **Roomblower** (builder). A wrinkled pear with a horn, sitting behind a row of glass globes with a child in each. *Wait for:* each morning it mends the row with a wet lip. Then one skin globe, half methane, lifts off along the beach with a 100 g child inside, looking out.
 - **Wetlance** (hunter). A walker all of lines that passes through walls of soap and leaves no hole. *Wait for:* it stops half through a wall, a leg in each of three rooms, and there is no hole anywhere.
-- Threefin (grazer). A small bend of light that swims along the corners of a house of soap. *Wait for:* a wall bursts, and forty of them at once must run for the corners.
+- **Threefin** (grazer). A small bend of light that swims along the corners of a house of soap. *Wait for:* a wall bursts, and forty of them at once must run for the corners.
 
 ### Hotplate
 
@@ -219,7 +220,7 @@ A wet thing on ground at 330 C rides on 0.45 mm of its own steam almost without 
 - **Skid** (grazer). A white flat iron that glides on its own steam, turning slowly. *Wait for:* a herd leaves one hill and comes over the hot ground silent, sideways, all of them turning.
 - **Quencher** (builder). A round green hill in a collar of fog, the only cool bed for miles. *Wait for:* a dozen Skids come in, bump softly to a stop, and are at once asleep.
 - **Percolator** (forest). A kettle under an umbrella, which thumps when it is well. *Wait for:* rain fills the pots, and the thumping starts up across the wood like slow applause.
-- Scorer (hunter). A tall sooty thing that spends weeks scratching the ground, and then only stands. *Wait for:* the first Skid of a herd begins to turn away from the others, gently.
+- **Scorer** (hunter). A tall sooty thing that spends weeks scratching the ground, and then only stands. *Wait for:* the first Skid of a herd begins to turn away from the others, gently.
 - Whorlmat (cover). Grey thumbprints 20 m wide that make the rain run uphill. *Wait for:* rain: thousands of silver drops run up the slope in spirals and vanish at one point.
 
 ### The missed
@@ -227,7 +228,7 @@ A wet thing on ground at 330 C rides on 0.45 mm of its own steam almost without 
 The moonlet is 3 km in radius with no air: a kick of 2.43 m/s goes round it in 2.16 hours, and 3.43 m/s never comes back. Pull 0.0002, 0 bar of none, -90 to -10 C. Sunlight feeds the Hookpile and cooks tar on the dust, about 1 W per m2 at best. Kickers lick the tar; a leap costs them only 3 J per kilogram. Casters take a few Kickers a year out of their courting orbits. Those who kick too hard gather in the Lostbraid, 9 km up, which now and then sends one home.
 
 - **Kicker** (grazer). A bean on one spring leg that courts by going once round its world. *Wait for:* two specks closing for two hours, arms out.
-- Hookpile (cover). A burr that covers a whole small world and holds it down. *Wait for:* a stone lands, and a slow ripple goes out through the pile and comes back an hour later from the other side.
+- **Hookpile** (cover). A burr that covers a whole small world and holds it down. *Wait for:* a stone lands, and a slow ripple goes out through the pile and comes back an hour later from the other side.
 - **Caster** (hunter). A lump on a hill with a lasso 300 m long standing open in the sky. *Wait for:* the loop is moved one body's width aside, and an hour later somebody arrives in it.
 - Lostbraid (mind). A hair-thin line across the sky, made of everyone who jumped too hard. *Wait for:* once a year a line of clasped arms comes down out of the sky, touches the hill, and puts one of them back.
 
@@ -243,7 +244,7 @@ A river that falls 3 m can lift a little of itself 120 m: about one litre in 67 
 
 - **Ramtree** (forest). A disc of leaf on a gorge rim, watered by a heart in the river 120 m below. *Wait for:* after rain the river rises, and a thousand hearts quicken together.
 - Heartless (guest). Small flat bodies on a pipe, rising and falling on a heart not theirs. *Wait for:* a mother carries one young across, pressing it with her own hands, two seconds apart, all the way.
-- Palmstop (hunter). A drowned brown glove that lays its palm on a tree's heart and waits. *Wait for:* the knocking of one tree stops. Then the small soft sounds begin, of things dropping into water.
+- **Palmstop** (hunter). A drowned brown glove that lays its palm on a tree's heart and waits. *Wait for:* the knocking of one tree stops. Then the small soft sounds begin, of things dropping into water.
 
 ### Old bones
 
@@ -277,7 +278,7 @@ Two suns and a dust ring make three seasons of five years each, wet, dry and dar
 
 The lake holds four parts in a hundred of long molecules that cling and let go, so it stays stiff for about 30 seconds: it bears a quick footstep and swallows a slow one. Pull 0.15, 2.0 bar of nitrogen and oxygen, 5 to 14 C. Light through amber syrup gives a little under 1 W per m2 to the film on top and the mat below. Patters trot on the surface and scrape the film. Lenders lie just under it and hold sleeping Patters by the leg, and eat rarely. Overpours hang over the rim and take light and whatever sticks to them.
 
-- Patter (grazer). A barrel on eight quick feet that trots on a lake, and sinks whenever it falls asleep. *Wait for:* a sleeping herd goes down together, level as furniture, and then comes the first sneeze.
+- **Patter** (grazer). A barrel on eight quick feet that trots on a lake, and sinks whenever it falls asleep. *Wait for:* a sleeping herd goes down together, level as furniture, and then comes the first sneeze.
 - **Lender** (hunter). A clear hand under the surface that never hurries, and that lets go of whoever keeps calm. *Wait for:* an old Patter, awake, held, not moving, looks at nothing for a quarter of an hour, and is let go.
 - **Overpour** (grazer). A living rope of amber that climbs out of its lake and pours down a cliff for ever. *Wait for:* the coil at its foot grows to a man's height, leans, falls flat and starts anew.
 
@@ -292,7 +293,7 @@ A warm lake in a desert wind loses 5 mm of water a day, and that carries off 142
 
 At a thousandth of our weight the skin of water is stronger than its weight: a drop stands 17 cm high and does not spread, and water climbs 29.8 m by itself in a tube 1 mm wide. Pull 0.001, 0.5 bar of nitrogen and hydrogen, always damp, 4 to 8 C. A giant planet kneads this ice and rock body 40 km wide, and about 0.5 GW of that heat keeps the caves at +6 C. Water on warm rock gives off hydrogen, a few thousandths of a watt per m2, which a felt on the walls eats. Beads creep over the felt and take its food. Sheaves stand in the narrow shafts and drink Beads.
 
-- Bead (grazer). A drop of water as wide as an armchair, creeping along the ceiling as if called. *Wait for:* two meet, shiver, and are suddenly one, which seems surprised.
+- **Bead** (grazer). A drop of water as wide as an armchair, creeping along the ceiling as if called. *Wait for:* two meet, shiver, and are suddenly one, which seems surprised.
 - **Sheaf** (hunter). A tied broom of white straws, up which a whole animal climbs without wanting to. *Wait for:* the pink climbs, all four thousand straws level with one another.
 
 ### Sweet over salt
@@ -425,7 +426,7 @@ Clips, in `clips/`: a tree going up; dawn over the skipcoins; skids over a rise;
 | Wanted | Use |
 |---|---|
 | another of the same kind | a seed: marked numbers move by their own share, and the whole build changes by up to a tenth |
-| another species of the line | `kin(thing, seed, step)`: counts, girths, bends, frills, ribs, outlines and colours slide. Places of joints do not, so nothing comes apart (test, all 94, two seeds) |
+| another species of the line | `kin(thing, seed, step)`: counts, girths, bends, frills, ribs, outlines and colours slide. Places of joints do not, so nothing comes apart (test, every form, two seeds) |
 | a child of two | `cross(a, b, share)`: the frame of the first, with free numbers, outlines and colours of the second |
 | one organ in another body | `lend(to, from, part, inPlaceOf)`: a trumpet of the roomblower on a tub |
 | a different place or crowd | a place's `cast`: number, gap, where, height, lean, size by a field, and motion (`move`, `leap`, or steps of the body itself) |
@@ -452,7 +453,7 @@ Clips, in `clips/`: a tree going up; dawn over the skipcoins; skids over a rise;
 
 1. **Faces and fur** are avoided, not solved. Only the roomblower, hover and lidling have eyes that work.
 2. **Skin is one relief at one size** on most flesh bodies. Close up at 20 cm they would not hold.
-3. **Thirty-one kinds have words but no body**, minds above all. The Swale, a thought that is a wave 90 km wide, has no picture at all.
+3. **Twenty-one kinds have words but no body**, minds above all. The Swale, a thought that is a wave 90 km wide, has no picture at all.
 4. **Legs**: one kind of leg, two or three joints. Real walking belongs to the creature generator; its bodies and these should share a record of limbs.
 5. **Motion was judged by the one who made it**, on small clips.
 6. Two webs share a fact with worlds we had: Sawtooth with Vesper, and the lee-roller with Lyre. They should be merged by whoever owns those worlds.

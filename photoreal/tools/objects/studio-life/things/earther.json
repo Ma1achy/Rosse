@@ -1,0 +1,94 @@
+{
+ "v": 1,
+ "id": "earther",
+ "name": "Earther",
+ "web": "dry-charge",
+ "base": "one hair too tall over a buried bag",
+ "option": "imaginedLife",
+ "seed": 815,
+ "size": 1,
+ "stuffs": {
+  "rod": {
+   "skin": "dull",
+   "refl": [[0.465, 0.2], [0.55, 0.21], [0.61, 0.22], [0.9, 0.34700000000000003]],
+   "rough": 0.4,
+   "bump": 0.25,
+   "grain": 0.01
+  },
+  "arm": {
+   "skin": "dull",
+   "refl": [[0.465, 0.2], [0.55, 0.27], [0.61, 0.34], [0.9, 0.5090000000000001]],
+   "rough": 0.3,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.13], [0.55, 0.18], [0.61, 0.24], [0.9, 0.374]],
+   "patch": 0.1,
+   "sharp": 0.45
+  }
+ },
+ "parts": [
+  {
+   "name": "rod",
+   "make": "tube",
+   "stuff": "rod",
+   "at": {
+    "how": "one",
+    "n": 1
+   },
+   "path": {
+    "L": 3.1,
+    "crook": 0.05,
+    "bend": {
+     "v": 0,
+     "by": 0,
+     "wave": [0.05, 7, 0, 0.2]
+    },
+    "n": 20
+   },
+   "w": [0.02, 0.012, 0.008, 0.003]
+  },
+  {
+   "name": "arm",
+   "make": "sheet",
+   "stuff": "arm",
+   "at": {
+    "how": "ring",
+    "n": 6,
+    "r": 0.12,
+    "tilt": 1.35,
+    "stray": 0.4
+   },
+   "path": {
+    "L": {
+     "v": 1.15,
+     "by": 0.15
+    },
+    "up": -0.35,
+    "bend": 0.3,
+    "crook": 0.2,
+    "n": 14
+   },
+   "w": [0.05, 0.1, 0.12, 0.1, 0.02],
+   "sheet": {
+    "thick": 0.02,
+    "ruffle": 0.12,
+    "cup": -0.4
+   }
+  },
+  {
+   "name": "lip",
+   "make": "turn",
+   "stuff": "arm",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": -0.04
+   },
+   "turn": {
+    "line": [[0.28, 0], [0.24, 0.06], [0.12, 0.08], [0.05, 0.03]],
+    "ribs": 9,
+    "rib": 0.08
+   }
+  }
+ ]
+}
