@@ -1,0 +1,398 @@
+Region 'bay', people 'wet-green-1300', seed 7
+
+PLACES AND WAYS
+place-1 (5.3, 1.8 km), village, 420: good plough land around; hills keep the wind off; fresh water close by
+place-2 (-1.2, -3.7 km), village, 437: fresh water close by; good plough land around; firm banks where the river can be crossed
+place-3 (11.2, -5.1 km), village, 449: good plough land around; fresh water close by; hills keep the wind off
+place-4 (-3.0, -1.4 km), village, 461: good plough land around; fresh water close by; hills keep the wind off
+place-5 (2.2, 5.3 km), village, 471: good plough land around; fresh water close by; hills keep the wind off
+place-6 (6.6, -1.4 km), village, 481: fresh water close by; good plough land around; firm banks where the river can be crossed
+place-7 (-1.4, 10.7 km), village, 491: fresh water close by; good plough land around; hills keep the wind off
+place-8 (-5.0, 2.4 km), village, 500: good plough land around; fresh water close by
+place-9 (10.8, -3.0 km), village, 509: fresh water close by; good plough land around; hills keep the wind off
+place-10 (-9.4, -5.4 km), village, 518: fresh water close by; good plough land around; hills keep the wind off
+place-11 (3.3, 1.8 km), village, 527: fresh water close by; good plough land around
+place-12 (5.7, 8.3 km), village, 535: good plough land around; fresh water close by
+place-13 (3.3, 3.8 km), village, 544: good plough land around; fresh water close by; high ground that sees whoever comes
+place-14 (-7.4, -0.6 km), village, 552: fresh water close by; good plough land around; hills keep the wind off
+place-15 (-4.2, -6.1 km), village, 560: fresh water close by; firm banks where the river can be crossed; good plough land around
+place-16 (-4.3, 4.2 km), village, 568: fresh water close by; good plough land around; hills keep the wind off
+place-17 (-4.3, 9.7 km), village, 576: fresh water close by; good plough land around; hills keep the wind off
+place-18 (0.8, -4.2 km), village, 583: fresh water close by; good plough land around; hills keep the wind off
+place-19 (3.5, 6.2 km), village, 591: good plough land around; hills keep the wind off; fresh water close by
+place-20 (8.6, -4.6 km), village, 599: fresh water close by; hills keep the wind off; good plough land around
+place-21 (-3.8, -2.9 km), village, 606: fresh water close by; hills keep the wind off; good plough land around
+place-22 (-6.5, -4.7 km), village, 614: fresh water close by; good plough land around
+place-23 (-6.6, -9.0 km), village, 621: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-24 (-5.2, 11.2 km), village, 628: good plough land around; fresh water close by
+place-25 (-1.3, -2.1 km), village, 635: fresh water close by; good plough land around; high ground that sees whoever comes
+place-26 (5.3, 0.3 km), village, 643: good plough land around; hills keep the wind off; fresh water close by
+place-27 (-11.2, -4.5 km), village, 650: fresh water close by; hills keep the wind off; good plough land around
+place-28 (-0.6, 1.7 km), village, 657: fresh water close by; hills keep the wind off; good plough land around
+place-29 (-9.9, -1.5 km), village, 664: fresh water close by; good plough land around; hills keep the wind off
+place-30 (5.4, 4.0 km), village, 671: hills keep the wind off; fresh water close by; good plough land around
+place-31 (-3.2, 0.5 km), village, 677: fresh water close by; good plough land around
+place-32 (10.0, -0.6 km), market town with boats, 684: fresh water close by; hills keep the wind off; quiet water where boats can lie
+place-33 (-7.7, -6.4 km), village, 691: hills keep the wind off; good plough land around; fresh water close by
+place-34 (3.8, 10.6 km), village, 698: fresh water close by; good plough land around
+place-35 (-8.1, -3.5 km), market town, 705: fresh water close by; hills keep the wind off; good plough land around
+place-36 (-1.9, 3.6 km), village, 711: fresh water close by; hills keep the wind off; good plough land around
+place-37 (-4.6, -0.5 km), chief town with boats, 760: quiet water where boats can lie, 0.9 km of open water on average; too little plough land to live by
+place-38 (0.7, 3.7 km), market town with boats, 810: quiet water where boats can lie, 1.3 km of open water on average; too little plough land to live by
+place-39 (-10.1, -0.6 km), hamlet with boats, 860: quiet water where boats can lie, 1.4 km of open water on average; too little plough land to live by
+place-40 (-7.9, 0.7 km), hamlet with boats, 910: quiet water where boats can lie, 1.4 km of open water on average; too little plough land to live by
+place-41 (-2.7, 9.5 km), hamlet with boats, 960: quiet water where boats can lie, 2.0 km of open water on average; too little plough land to live by
+place-42 (-5.6, 1.7 km), hamlet with boats, 1010: quiet water where boats can lie, 1.3 km of open water on average; too little plough land to live by
+place-43 (7.1, 0.1 km), hamlet with boats, 1060: quiet water where boats can lie, 1.0 km of open water on average; too little plough land to live by
+place-44 (2.7, 10.6 km), hamlet with boats, 1110: quiet water where boats can lie, 1.8 km of open water on average; too little plough land to live by
+place-45 (-8.3, -2.4 km), hamlet with boats, 1160: quiet water where boats can lie, 0.4 km of open water on average; too little plough land to live by
+lane-1 (447, cart) place-2 to place-1: the easiest way for a cart to the nearest neighbour; 9.5 km, 12 % longer than straight, steepest 1 in 8, tightest curve 102 m
+lane-2 (459, cart) place-3 to place-1: the easiest way for a cart to the nearest neighbour; 9.7 km, 10 % longer than straight, steepest 1 in 9, tightest curve 69 m
+lane-3 (471, cart) place-4 to place-2: the easiest way for a cart to the nearest neighbour; 3.1 km, 4 % longer than straight, steepest 1 in 15, tightest curve 188 m
+lane-4 (481, cart) place-5 to place-1: the easiest way for a cart to the nearest neighbour; 5.8 km, 15 % longer than straight, steepest 1 in 14, tightest curve 94 m
+lane-5 (491, cart) place-6 to place-1: the easiest way for a cart to the nearest neighbour; 0.2 km, 1 % longer than straight, steepest 1 in 72, tightest curve 388 m
+lane-6 (510, cart) place-8 to place-4: the easiest way for a cart to the nearest neighbour; 4.7 km, 9 % longer than straight, steepest 1 in 17, tightest curve 114 m
+lane-7 (519, cart) place-9 to place-3: the easiest way for a cart to the nearest neighbour; 2.1 km, 10 % longer than straight, steepest 1 in 11, tightest curve 178 m
+lane-8 (528, cart) place-10 to place-2: the easiest way for a cart to the nearest neighbour; 9.3 km, 10 % longer than straight, steepest 1 in 11, tightest curve 121 m
+lane-9 (537, cart) place-11 to place-1: the easiest way for a cart to the nearest neighbour; 1.5 km, 2 % longer than straight, steepest 1 in 17, tightest curve 231 m
+lane-10 (554, cart) place-13 to place-11: the easiest way for a cart to the nearest neighbour; 1.6 km, 4 % longer than straight, steepest 1 in 16, tightest curve 184 m
+lane-11 (554, cart) place-13 to place-11: the easiest way for a cart to the nearest neighbour; 0.6 km, 11 % longer than straight, steepest 1 in 25, tightest curve 166 m
+lane-12 (562, cart) place-14 to place-4: the easiest way for a cart to the nearest neighbour; 4.9 km, 8 % longer than straight, steepest 1 in 15, tightest curve 134 m
+lane-13 (570, cart) place-15 to place-10: the easiest way for a cart to the nearest neighbour; 1.3 km, 7 % longer than straight, steepest 1 in 25, tightest curve 129 m
+lane-14 (570, cart) place-15 to place-10: the easiest way for a cart to the nearest neighbour; 0.4 km, 1 % longer than straight, steepest 1 in 73, tightest curve 363 m
+lane-15 (578, cart) place-16 to place-8: the easiest way for a cart to the nearest neighbour; 2.1 km, 8 % longer than straight, steepest 1 in 27, tightest curve 219 m
+lane-16 (586, cart) place-17 to place-7: the easiest way for a cart to the nearest neighbour; 3.5 km, 12 % longer than straight, steepest 1 in 18, tightest curve 108 m
+lane-17 (593, cart) place-18 to place-2: the easiest way for a cart to the nearest neighbour; 2.0 km, 3 % longer than straight, steepest 1 in 26, tightest curve 286 m
+lane-18 (601, cart) place-19 to place-5: the easiest way for a cart to the nearest neighbour; 2.3 km, 40 % longer than straight, steepest 1 in 20, tightest curve 86 m
+lane-19 (609, cart) place-20 to place-3: the easiest way for a cart to the nearest neighbour; 0.7 km, 19 % longer than straight, steepest 1 in 21, tightest curve 150 m
+lane-20 (609, cart) place-20 to place-3: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 68, tightest curve 9999 m
+lane-21 (616, cart) place-21 to place-4: the easiest way for a cart to the nearest neighbour; 2.0 km, 7 % longer than straight, steepest 1 in 14, tightest curve 179 m
+lane-22 (624, cart) place-22 to place-15: the easiest way for a cart to the nearest neighbour; 1.5 km, 5 % longer than straight, steepest 1 in 12, tightest curve 139 m
+lane-23 (631, cart) place-23 to place-15: the easiest way for a cart to the nearest neighbour; 4.2 km, 10 % longer than straight, steepest 1 in 24, tightest curve 125 m
+lane-24 (638, cart) place-24 to place-17: the easiest way for a cart to the nearest neighbour; 2.3 km, 34 % longer than straight, steepest 1 in 8, tightest curve 71 m
+lane-25 (645, cart) place-25 to place-4: the easiest way for a cart to the nearest neighbour; 1.0 km, 2 % longer than straight, steepest 1 in 14, tightest curve 184 m
+lane-26 (653, cart) place-26 to place-1: the easiest way for a cart to the nearest neighbour; 0.7 km, 5 % longer than straight, steepest 1 in 11, tightest curve 134 m
+lane-27 (660, cart) place-27 to place-10: the easiest way for a cart to the nearest neighbour; 2.2 km, 13 % longer than straight, steepest 1 in 15, tightest curve 116 m
+lane-28 (667, cart) place-28 to place-16: the easiest way for a cart to the nearest neighbour; 4.8 km, 6 % longer than straight, steepest 1 in 24, tightest curve 155 m
+lane-29 (674, cart) place-29 to place-10: the easiest way for a cart to the nearest neighbour; 4.6 km, 16 % longer than straight, steepest 1 in 13, tightest curve 166 m
+lane-30 (681, cart) place-30 to place-1: the easiest way for a cart to the nearest neighbour; 2.8 km, 22 % longer than straight, steepest 1 in 20, tightest curve 113 m
+lane-31 (687, cart) place-31 to place-4: the easiest way for a cart to the nearest neighbour; 0.4 km, 1 % longer than straight, steepest 1 in 21, tightest curve 274 m
+lane-32 (694, cart) place-32 to place-9: the easiest way for a cart to the nearest neighbour; 2.9 km, 16 % longer than straight, steepest 1 in 33, tightest curve 114 m
+lane-33 (701, cart) place-33 to place-10: the easiest way for a cart to the nearest neighbour; 1.0 km, 2 % longer than straight, steepest 1 in 75, tightest curve 225 m
+lane-34 (708, cart) place-34 to place-12: the easiest way for a cart to the nearest neighbour; 3.2 km, 5 % longer than straight, steepest 1 in 25, tightest curve 102 m
+lane-35 (715, cart) place-35 to place-10: the easiest way for a cart to the nearest neighbour; 1.3 km, 31 % longer than straight, steepest 1 in 21, tightest curve 140 m
+lane-36 (721, cart) place-36 to place-28: the easiest way for a cart to the nearest neighbour; 0.7 km, 13 % longer than straight, steepest 1 in 11, tightest curve 183 m
+lane-37 (770, cart) place-37 to place-4: the easiest way for a cart to the nearest neighbour; 0.5 km, 14 % longer than straight, steepest 1 in 10, tightest curve 131 m
+lane-38 (820, cart) place-38 to place-11: the easiest way for a cart to the nearest neighbour; 3.3 km, 3 % longer than straight, steepest 1 in 16, tightest curve 169 m
+lane-39 (870, cart) place-39 to place-29: the easiest way for a cart to the nearest neighbour; 1.0 km, 4 % longer than straight, steepest 1 in 16, tightest curve 205 m
+lane-40 (920, cart) place-40 to place-14: the easiest way for a cart to the nearest neighbour; 1.6 km, 10 % longer than straight, steepest 1 in 14, tightest curve 102 m
+lane-41 (970, cart) place-41 to place-17: the easiest way for a cart to the nearest neighbour; 1.4 km, 5 % longer than straight, steepest 1 in 21, tightest curve 161 m
+lane-42 (1020, cart) place-42 to place-8: the easiest way for a cart to the nearest neighbour; 0.8 km, 4 % longer than straight, steepest 1 in 11, tightest curve 147 m
+lane-43 (1070, cart) place-43 to place-6: the easiest way for a cart to the nearest neighbour; 1.3 km, 6 % longer than straight, steepest 1 in 37, tightest curve 210 m
+lane-44 (1070, cart) place-43 to place-6: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 52, tightest curve 9999 m
+lane-45 (1120, cart) place-44 to place-34: the easiest way for a cart to the nearest neighbour; 1.1 km, 3 % longer than straight, steepest 1 in 15, tightest curve 231 m
+lane-46 (1170, cart) place-45 to place-35: the easiest way for a cart to the nearest neighbour; 1.1 km, 3 % longer than straight, steepest 1 in 35, tightest curve 265 m
+lane-47 (1150, cart) place-2 to place-37: to market; 0.3 km, 4 % longer than straight, steepest 1 in 68, tightest curve 151 m
+lane-48 (1150, cart) place-2 to place-37: to market; 0.2 km, 0 % longer than straight, steepest 1 in 18, tightest curve 861 m
+lane-49 (1150, cart) place-2 to place-37: to market; 0.2 km, 0 % longer than straight, steepest 1 in 49, tightest curve 1100 m
+lane-50 (1150, cart) place-3 to place-32: to market; 0.1 km, 0 % longer than straight, steepest 1 in 123, tightest curve 9999 m
+lane-51 (1150, cart) place-3 to place-32: to market; 0.1 km, 0 % longer than straight, steepest 1 in 31, tightest curve 9999 m
+lane-52 (1150, cart) place-5 to place-38: to market; 2.3 km, 16 % longer than straight, steepest 1 in 25, tightest curve 128 m
+lane-53 (1150, cart) place-6 to place-38: to market; 0.3 km, 1 % longer than straight, steepest 1 in 31, tightest curve 385 m
+lane-54 (1150, cart) place-8 to place-37: to market; 1.7 km, 7 % longer than straight, steepest 1 in 15, tightest curve 188 m
+lane-55 (1150, cart) place-10 to place-35: to market; 0.2 km, 0 % longer than straight, steepest 1 in 48, tightest curve 617 m
+lane-56 (1150, cart) place-15 to place-35: to market; 1.8 km, 9 % longer than straight, steepest 1 in 87, tightest curve 172 m
+lane-57 (1150, cart) place-20 to place-32: to market; 1.4 km, 5 % longer than straight, steepest 1 in 24, tightest curve 171 m
+lane-58 (1150, cart) place-22 to place-35: to market; 1.8 km, 11 % longer than straight, steepest 1 in 14, tightest curve 177 m
+lane-59 (1150, cart) place-23 to place-35: to market; 3.0 km, 2 % longer than straight, steepest 1 in 42, tightest curve 201 m
+lane-60 (1150, cart) place-23 to place-35: to market; 0.3 km, 1 % longer than straight, steepest 1 in 25, tightest curve 419 m
+lane-61 (1150, cart) place-28 to place-38: to market; 3.2 km, 33 % longer than straight, steepest 1 in 14, tightest curve 190 m
+lane-62 (1150, cart) place-29 to place-35: to market; 0.1 km, 0 % longer than straight, steepest 1 in 81, tightest curve 9999 m
+lane-63 (1150, cart) place-31 to place-37: to market; 0.4 km, 1 % longer than straight, steepest 1 in 13, tightest curve 364 m
+lane-64 (1150, cart) place-36 to place-38: to market; 2.1 km, 30 % longer than straight, steepest 1 in 14, tightest curve 126 m
+lane-65 (1150, cart) place-40 to place-37: to market; 0.5 km, 3 % longer than straight, steepest 1 in 21, tightest curve 234 m
+lane-66 (1150, cart) place-42 to place-37: to market; 0.8 km, 2 % longer than straight, steepest 1 in 53, tightest curve 227 m
+lane-67 (1150, cart) place-43 to place-32: to market; 3.4 km, 15 % longer than straight, steepest 1 in 8, tightest curve 80 m
+road-68 (1180, cart) place-38 to place-37: goods between market and port; 0.2 km, 2 % longer than straight, steepest 1 in 71, tightest curve 215 m
+road-69 (1180, cart) place-38 to place-37: goods between market and port; 0.4 km, 1 % longer than straight, steepest 1 in 25, tightest curve 390 m
+road-70 (1180, cart) place-38 to place-37: goods between market and port; 0.1 km, 0 % longer than straight, steepest 1 in 46, tightest curve 9999 m
+road-71 (1180, cart) place-35 to place-37: goods between market and port; 0.0 km, 1 % longer than straight, steepest 1 in 47, tightest curve 9999 m
+road-72 (1180, cart) place-35 to place-37: goods between market and port; 2.5 km, 19 % longer than straight, steepest 1 in 14, tightest curve 143 m
+road-73 (1180, cart) place-32 to place-37: goods between market and port; 0.0 km, 62 % longer than straight, steepest 1 in 10, tightest curve 9999 m
+road-74 (1180, cart) place-32 to place-37: goods between market and port; 0.3 km, 1 % longer than straight, steepest 1 in 17, tightest curve 488 m
+road-75 (1180, cart) place-32 to place-37: goods between market and port; 0.2 km, 0 % longer than straight, steepest 1 in 110, tightest curve 4146 m
+road-76 (1000, cart) place-37 to inland: up the great valley to the country inland; 0.2 km, 1 % longer than straight, steepest 1 in 207, tightest curve 437 m
+road-77 (1000, cart) place-37 to inland: up the great valley to the country inland; 0.4 km, 1 % longer than straight, steepest 1 in 383, tightest curve 328 m
+road-78 (1000, cart) place-37 to inland: up the great valley to the country inland; 0.1 km, 0 % longer than straight, steepest 1 in 43, tightest curve 9999 m
+road-79 (1000, cart) place-37 to inland: up the great valley to the country inland; 2.8 km, 6 % longer than straight, steepest 1 in 10, tightest curve 142 m
+canal-80 (1790, barge) place-37 to inland: heavy goods from inland to the port; it holds one level as long as the hillside lets it; 15.0 km, 37 % longer than straight, steepest level between locks, tightest curve 303 m
+rail-81 (1846, train) place-37 to inland: port to the country inland by the easiest grade; 15.4 km, 41 % longer than straight, steepest 1 in 87, tightest curve 327 m
+rail-82 (1862, train) place-38 to place-37: the market town joined to the port; 8.0 km, 19 % longer than straight, steepest 1 in 87, tightest curve 329 m
+rail-83 (1862, train) place-35 to place-37: the market town joined to the port; 0.2 km, 0 % longer than straight, steepest 1 in 87, tightest curve 2512 m
+rail-84 (1862, train) place-32 to place-37: the market town joined to the port; 11.6 km, 13 % longer than straight, steepest 1 in 87, tightest curve 318 m
+motorway-85 (1972, lorry) place-37 to inland: lorries from the port inland; it cuts the hills that carts went round; 13.6 km, 24 % longer than straight, steepest 1 in 22, tightest curve 407 m
+
+LIGHTS, BUOYS, BREAKWATERS
+light 1760: this headland sees 100 % of the way in; a tower of 33 m on 3 m of ground is seen 31 km off
+light 1760: this headland sees 100 % of the way in; a tower of 22 m on 14 m of ground is seen 31 km off
+buoy 1, left hand coming in, 11 m deep: a shoal lies near
+buoy 2, right hand coming in, 12 m deep: a shoal lies near
+buoy 3, right hand coming in, 13 m deep: the channel turns here
+buoy 4, right hand coming in, 7 m deep: the channel turns here
+buoy 5, left hand coming in, 12 m deep: a shoal lies near
+buoy 6, right hand coming in, 13 m deep: a shoal lies near
+buoy 7, left hand coming in, 14 m deep: a shoal lies near
+buoy 8, right hand coming in, 12 m deep: a shoal lies near
+buoy 9, left hand coming in, 11 m deep: the channel turns here
+buoy 10, right hand coming in, 8 m deep: the channel turns here
+buoy 11, left hand coming in, 12 m deep: the channel turns here
+buoy 12, right hand coming in, 9 m deep: the channel turns here
+buoy 13, left hand coming in, 10 m deep: the channel turns here
+buoy 14, right hand coming in, 9 m deep: the channel turns here
+buoy 15, left hand coming in, 11 m deep: a shoal lies near
+buoy 16, right hand coming in, 13 m deep: a shoal lies near
+buoy 17, left hand coming in, 8 m deep: deep water is narrow here
+buoy 18, right hand coming in, 8 m deep: deep water is narrow here
+arm-32: the sea runs in from this side; the arm stands in 2 m and leaves a mouth to leeward
+arm-38: the sea runs in from this side; the arm stands in 2 m and leaves a mouth to leeward
+arm-39: the sea runs in from this side; the arm stands in 2 m and leaves a mouth to leeward
+arm-40: the sea runs in from this side; the arm stands in 2 m and leaves a mouth to leeward
+arm-41: the sea runs in from this side; the arm stands in 3 m and leaves a mouth to leeward
+arm-42: the sea runs in from this side; the arm stands in 2 m and leaves a mouth to leeward
+arm-43: the sea runs in from this side; the arm stands in 3 m and leaves a mouth to leeward
+arm-44: the sea runs in from this side; the arm stands in 3 m and leaves a mouth to leeward
+
+BRIDGES, CUTTINGS, BANKS, TUNNELS, LOCKS
+canal-80-bridge-1, 1790: 150 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-2, 1790: 18 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-3, 1790: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-4, 1790: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-5, 1790: 126 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-6, 1790: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-7, 1790: 48 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-8, 1790: 228 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-9, 1790: 72 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-10, 1790: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-11, 1790: 60 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-12, 1790: 54 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-13, 1790: 54 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-14, 1790: 66 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-15, 1790: 138 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-16, 1790: 54 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-17, 1790: 72 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-18, 1790: 72 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-19, 1790: 84 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-20, 1790: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-21, 1790: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-22, 1790: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-bridge-23, 1790: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+canal-80-lock-24, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-25, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-26, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-27, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-28, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-29, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-30, 1790: the land rises 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-31, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-32, 1790: the land rises 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-33, 1790: the land rises 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-34, 1790: the land falls 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-35, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-36, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-37, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-38, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-39, 1790: the land rises 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-40, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-41, 1790: the land rises 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-42, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-43, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-44, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-45, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-46, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-47, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-48, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-49, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-50, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-51, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-52, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-53, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-54, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-55, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-56, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-57, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-58, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-59, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-60, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-61, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-62, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-63, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-64, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-65, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-66, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-67, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-68, 1790: the land rises 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-69, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-70, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-71, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-72, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-73, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-74, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-75, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-76, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-77, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-78, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-79, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-80, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-81, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-82, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-83, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-84, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-85, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-86, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-87, 1790: the land falls 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-88, 1790: the land rises 4.8 m here; 2 chambers in a flight of 2.4 m
+canal-80-lock-89, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-90, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-91, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-92, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-93, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-94, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-95, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-96, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-97, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-98, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-99, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-100, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-101, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-102, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-103, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-104, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-105, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-106, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-107, 1790: the land falls 2.4 m here; one chamber of 2.4 m
+canal-80-lock-108, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+canal-80-lock-109, 1790: the land rises 2.4 m here; one chamber of 2.4 m
+rail-81-bridge-1, 1846: 42 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-2, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-3, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-4, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-5, 1846: 162 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-6, 1846: 240 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-7, 1846: 210 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-8, 1846: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bridge-9, 1846: 150 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-81-bank-10, 1846: earth from the cuttings, 8 m high, holds the grade
+rail-81-cutting-11, 1846: 9 m of ground taken off to hold 1 in 100
+rail-81-bank-12, 1846: earth from the cuttings, 10 m high, holds the grade
+rail-81-cutting-13, 1846: 10 m of ground taken off to hold 1 in 100
+rail-81-bank-14, 1846: earth from the cuttings, 8 m high, holds the grade
+rail-81-cutting-15, 1846: 8 m of ground taken off to hold 1 in 100
+rail-81-bank-16, 1846: earth from the cuttings, 4 m high, holds the grade
+rail-81-bank-17, 1846: earth from the cuttings, 7 m high, holds the grade
+rail-81-bank-18, 1846: earth from the cuttings, 3 m high, holds the grade
+rail-81-bank-19, 1846: earth from the cuttings, 8 m high, holds the grade
+rail-81-cutting-20, 1846: 7 m of ground taken off to hold 1 in 100
+rail-81-bank-21, 1846: earth from the cuttings, 6 m high, holds the grade
+rail-81-cutting-22, 1846: 6 m of ground taken off to hold 1 in 100
+rail-81-bank-23, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-81-bridge-24, 1846: the valley is 12 m deep: arches cost less than a bank
+rail-81-bank-25, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-81-cutting-26, 1846: 12 m of ground taken off to hold 1 in 100
+rail-81-bank-27, 1846: earth from the cuttings, 10 m high, holds the grade
+rail-81-cutting-28, 1846: 8 m of ground taken off to hold 1 in 100
+rail-81-bank-29, 1846: earth from the cuttings, 6 m high, holds the grade
+rail-81-bank-30, 1846: earth from the cuttings, 9 m high, holds the grade
+rail-81-bank-31, 1846: earth from the cuttings, 4 m high, holds the grade
+rail-81-bank-32, 1846: earth from the cuttings, 10 m high, holds the grade
+rail-81-cutting-33, 1846: 5 m of ground taken off to hold 1 in 100
+rail-81-bank-34, 1846: earth from the cuttings, 3 m high, holds the grade
+rail-81-cutting-35, 1846: 3 m of ground taken off to hold 1 in 100
+rail-81-bank-36, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-81-bridge-37, 1846: the valley is 15 m deep: arches cost less than a bank
+rail-81-bank-38, 1846: earth from the cuttings, 10 m high, holds the grade
+rail-81-cutting-39, 1846: 15 m of ground taken off to hold 1 in 100
+rail-81-bank-40, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-81-bridge-41, 1846: the valley is 19 m deep: arches cost less than a bank
+rail-81-bank-42, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-81-cutting-43, 1846: 3 m of ground taken off to hold 1 in 100
+rail-82-bridge-1, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-82-bridge-2, 1846: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-82-bridge-3, 1846: 234 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-82-bridge-4, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-82-bridge-5, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-82-bridge-6, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-82-bridge-7, 1846: the valley is 54 m deep: arches cost less than a bank
+rail-82-bank-8, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-82-cutting-9, 1846: 17 m of ground taken off to hold 1 in 100
+rail-82-tunnel-10, 1846: the ridge stands 53 m over the line; a cutting that deep costs more than boring
+rail-82-cutting-11, 1846: 17 m of ground taken off to hold 1 in 100
+rail-82-tunnel-12, 1846: the ridge stands 59 m over the line; a cutting that deep costs more than boring
+rail-82-cutting-13, 1846: 16 m of ground taken off to hold 1 in 100
+rail-82-bank-14, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-82-bridge-15, 1846: the valley is 59 m deep: arches cost less than a bank
+rail-84-bridge-1, 1846: 18 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-84-bridge-2, 1846: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-84-bridge-3, 1846: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-84-bridge-4, 1846: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+rail-84-bridge-5, 1846: the valley is 45 m deep: arches cost less than a bank
+rail-84-bank-6, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-84-cutting-7, 1846: 16 m of ground taken off to hold 1 in 100
+rail-84-tunnel-8, 1846: the ridge stands 46 m over the line; a cutting that deep costs more than boring
+rail-84-cutting-9, 1846: 17 m of ground taken off to hold 1 in 100
+rail-84-tunnel-10, 1846: the ridge stands 19 m over the line; a cutting that deep costs more than boring
+rail-84-cutting-11, 1846: 17 m of ground taken off to hold 1 in 100
+rail-84-bank-12, 1846: earth from the cuttings, 10 m high, holds the grade
+rail-84-bridge-13, 1846: the valley is 38 m deep: arches cost less than a bank
+rail-84-bank-14, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-84-cutting-15, 1846: 16 m of ground taken off to hold 1 in 100
+rail-84-tunnel-16, 1846: the ridge stands 22 m over the line; a cutting that deep costs more than boring
+rail-84-cutting-17, 1846: 17 m of ground taken off to hold 1 in 100
+rail-84-bank-18, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-84-bridge-19, 1846: the valley is 17 m deep: arches cost less than a bank
+rail-84-bank-20, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-84-bridge-21, 1846: the valley is 13 m deep: arches cost less than a bank
+rail-84-bank-22, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-84-bridge-23, 1846: the valley is 18 m deep: arches cost less than a bank
+rail-84-bank-24, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-84-bridge-25, 1846: the valley is 11 m deep: arches cost less than a bank
+rail-84-bank-26, 1846: earth from the cuttings, 11 m high, holds the grade
+rail-84-bridge-27, 1846: the valley is 11 m deep: arches cost less than a bank
+rail-84-bank-28, 1846: earth from the cuttings, 11 m high, holds the grade
+motorway-85-bridge-1, 1972: 6 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-2, 1972: 18 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-3, 1972: 18 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-4, 1972: 18 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-5, 1972: 24 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-6, 1972: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-7, 1972: 102 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-8, 1972: 138 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bridge-9, 1972: 12 m of water; the banks are firm on both sides and going round would cost more than the span
+motorway-85-bank-10, 1972: earth from the cuttings, 5 m high, holds the grade
+motorway-85-cutting-11, 1972: 5 m of ground taken off to hold 1 in 25
+motorway-85-cutting-12, 1972: 3 m of ground taken off to hold 1 in 25
+motorway-85-cutting-13, 1972: 4 m of ground taken off to hold 1 in 25
+motorway-85-cutting-14, 1972: 4 m of ground taken off to hold 1 in 25
+motorway-85-bank-15, 1972: earth from the cuttings, 4 m high, holds the grade
+motorway-85-cutting-16, 1972: 13 m of ground taken off to hold 1 in 25
+motorway-85-cutting-17, 1972: 3 m of ground taken off to hold 1 in 25
+motorway-85-bank-18, 1972: earth from the cuttings, 11 m high, holds the grade
+motorway-85-bridge-19, 1972: the valley is 16 m deep: arches cost less than a bank
+motorway-85-bank-20, 1972: earth from the cuttings, 10 m high, holds the grade
+motorway-85-cutting-21, 1972: 10 m of ground taken off to hold 1 in 25
+motorway-85-bank-22, 1972: earth from the cuttings, 10 m high, holds the grade
+motorway-85-bank-23, 1972: earth from the cuttings, 4 m high, holds the grade
+motorway-85-cutting-24, 1972: 11 m of ground taken off to hold 1 in 25
+motorway-85-bridge-25, 1972: the valley is 15 m deep: arches cost less than a bank
+motorway-85-bank-26, 1972: earth from the cuttings, 11 m high, holds the grade
+motorway-85-cutting-27, 1972: 8 m of ground taken off to hold 1 in 25
+motorway-85-bank-28, 1972: earth from the cuttings, 3 m high, holds the grade
+motorway-85-cutting-29, 1972: 5 m of ground taken off to hold 1 in 25
+motorway-85-bank-30, 1972: earth from the cuttings, 9 m high, holds the grade
+motorway-85-cutting-31, 1972: 3 m of ground taken off to hold 1 in 25
+motorway-85-bank-32, 1972: earth from the cuttings, 5 m high, holds the grade
+motorway-85-bank-33, 1972: earth from the cuttings, 4 m high, holds the grade
+motorway-85-cutting-34, 1972: 4 m of ground taken off to hold 1 in 25
+motorway-85-cutting-35, 1972: 9 m of ground taken off to hold 1 in 25
+motorway-85-bank-36, 1972: earth from the cuttings, 9 m high, holds the grade
+motorway-85-bank-37, 1972: earth from the cuttings, 5 m high, holds the grade
+motorway-85-bank-38, 1972: earth from the cuttings, 2 m high, holds the grade

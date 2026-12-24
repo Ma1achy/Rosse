@@ -1,0 +1,210 @@
+Region 'wet', people 'steep-rice', seed 9
+
+PLACES AND WAYS
+place-1 (-0.6, -4.3 km), village, 420: fresh water close by; firm banks where the river can be crossed; hills keep the wind off
+place-2 (0.6, -4.6 km), village, 437: fresh water close by; firm banks where the river can be crossed; good plough land around
+place-3 (4.3, -7.7 km), village, 449: fresh water close by; firm banks where the river can be crossed; hills keep the wind off
+place-4 (2.2, -6.3 km), chief town, 461: fresh water close by; firm banks where the river can be crossed; hills keep the wind off
+place-5 (6.6, -10.0 km), village, 471: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-6 (5.6, -11.0 km), market town, 481: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-7 (-2.7, -4.8 km), village, 491: fresh water close by; firm banks where the river can be crossed; hills keep the wind off
+place-8 (5.0, -8.2 km), village, 500: fresh water close by; firm banks where the river can be crossed; good plough land around
+place-9 (-5.6, 8.3 km), village, 509: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-10 (3.0, -7.1 km), village, 518: fresh water close by; firm banks where the river can be crossed; good plough land around
+place-11 (-1.3, -4.9 km), village, 527: fresh water close by; firm banks where the river can be crossed; good plough land around
+place-12 (-10.0, 1.6 km), village, 535: fresh water close by; firm banks where the river can be crossed; good plough land around
+place-13 (-9.1, 9.4 km), village, 544: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-14 (-11.1, 7.4 km), village, 552: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-15 (-8.8, 10.4 km), village, 560: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-16 (-6.2, 9.1 km), market town, 568: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-17 (-9.1, -1.6 km), village, 576: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-18 (-4.9, 8.0 km), village, 583: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-19 (-0.3, 5.2 km), village, 591: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-20 (-3.9, -4.9 km), market town, 599: fresh water close by; firm banks where the river can be crossed; good plough land around
+place-21 (-6.5, 10.2 km), village, 606: fresh water close by; hills keep the wind off; good plough land around
+place-22 (7.2, -11.2 km), village, 614: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-23 (3.3, -10.9 km), village, 621: fresh water close by; hills keep the wind off; good plough land around
+place-24 (5.9, -9.1 km), village, 628: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-25 (-9.0, 0.3 km), village, 635: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-26 (10.3, 1.7 km), village, 643: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-27 (-8.4, 2.1 km), village, 650: fresh water close by; hills keep the wind off; good plough land around
+place-28 (9.2, -9.7 km), village, 657: fresh water close by; hills keep the wind off; good plough land around
+place-29 (6.5, 0.9 km), village, 664: fresh water close by; hills keep the wind off; good plough land around
+place-30 (5.9, -7.0 km), village, 671: fresh water close by; hills keep the wind off; good plough land around
+place-31 (3.0, -5.7 km), village, 677: fresh water close by; hills keep the wind off; good plough land around
+place-32 (2.1, -10.8 km), village, 684: fresh water close by; hills keep the wind off; good plough land around
+place-33 (4.1, -9.1 km), village, 691: fresh water close by; hills keep the wind off; good plough land around
+place-34 (1.6, 4.1 km), village, 698: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-35 (9.4, -8.9 km), village, 705: fresh water close by; hills keep the wind off; good plough land around
+place-36 (1.9, -8.8 km), village, 711: fresh water close by; hills keep the wind off; good plough land around
+place-37 (4.5, -11.0 km), village, 718: fresh water close by; hills keep the wind off; good plough land around
+place-38 (9.1, -11.2 km), village, 724: fresh water close by; hills keep the wind off; good plough land around
+place-39 (-8.7, -10.5 km), village, 731: hills keep the wind off; fresh water close by; good plough land around
+place-40 (-4.3, -4.3 km), village, 738: fresh water close by; hills keep the wind off; good plough land around
+place-41 (-5.1, -2.5 km), village, 744: fresh water close by; hills keep the wind off; good plough land around
+place-42 (-1.8, -3.5 km), village, 751: hills keep the wind off; fresh water close by; good plough land around
+place-43 (-10.5, 4.1 km), village, 757: fresh water close by; hills keep the wind off; good plough land around
+place-44 (-8.0, 9.1 km), village, 763: fresh water close by; hills keep the wind off; good plough land around
+place-45 (1.6, -4.5 km), village, 770: hills keep the wind off; fresh water close by; good plough land around
+place-46 (10.4, -10.8 km), village, 776: fresh water close by; hills keep the wind off; good plough land around
+place-47 (0.2, -3.3 km), village, 782: hills keep the wind off; fresh water close by; good plough land around
+place-48 (0.3, -8.6 km), village, 789: fresh water close by; hills keep the wind off; good plough land around
+place-49 (6.5, -7.6 km), village, 795: hills keep the wind off; fresh water close by; good plough land around
+place-50 (-1.1, -8.0 km), village, 801: fresh water close by; hills keep the wind off; good plough land around
+place-51 (-9.5, 11.2 km), village, 807: fresh water close by; hills keep the wind off; good plough land around
+place-52 (8.1, -9.6 km), village, 814: fresh water close by; hills keep the wind off; good plough land around
+place-53 (-6.4, 2.1 km), village, 820: fresh water close by; hills keep the wind off; good plough land around
+place-54 (1.0, -2.7 km), village, 826: hills keep the wind off; fresh water close by; good plough land around
+place-55 (-3.0, -5.7 km), village, 832: fresh water close by; good plough land around; hills keep the wind off
+place-56 (9.2, 10.8 km), village, 838: fresh water close by; hills keep the wind off; good plough land around
+place-57 (1.0, -10.6 km), village, 844: fresh water close by; hills keep the wind off; good plough land around
+place-58 (-1.0, 4.1 km), village, 850: fresh water close by; hills keep the wind off; good plough land around
+place-59 (-1.0, -8.9 km), village, 856: hills keep the wind off; fresh water close by; good plough land around
+place-60 (1.5, -6.9 km), village, 862: fresh water close by; good plough land around; hills keep the wind off
+place-61 (4.9, 1.3 km), village, 868: fresh water close by; hills keep the wind off; good plough land around
+place-62 (0.2, -7.1 km), village, 874: fresh water close by; good plough land around; hills keep the wind off
+place-63 (-4.9, 10.0 km), village, 880: fresh water close by; hills keep the wind off; good plough land around
+place-64 (-10.9, 9.0 km), village, 886: hills keep the wind off; fresh water close by; good plough land around
+place-65 (10.0, -8.0 km), village, 892: fresh water close by; hills keep the wind off; good plough land around
+place-66 (-7.3, -2.0 km), village, 898: fresh water close by; hills keep the wind off; good plough land around
+place-67 (-4.8, -6.0 km), village, 904: fresh water close by; hills keep the wind off; good plough land around
+place-68 (-9.2, -9.4 km), village, 910: high ground that sees whoever comes; fresh water close by; good plough land around
+place-69 (-2.5, -6.8 km), village, 915: fresh water close by; good plough land around; hills keep the wind off
+place-70 (-2.7, 7.1 km), village, 921: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-71 (4.1, -5.1 km), village, 927: fresh water close by; hills keep the wind off; good plough land around
+place-72 (10.0, 9.3 km), village, 933: fresh water close by; hills keep the wind off; good plough land around
+place-73 (1.1, -0.4 km), village, 939: fresh water close by; hills keep the wind off; good plough land around
+place-74 (-7.0, -0.3 km), village, 944: hills keep the wind off; fresh water close by; good plough land around
+place-75 (-0.6, -6.1 km), village, 950: fresh water close by; hills keep the wind off; good plough land around
+place-76 (-3.2, 9.3 km), village, 956: fresh water close by; hills keep the wind off; good plough land around
+place-77 (2.5, 5.9 km), hamlet, 962: fresh water close by; hills keep the wind off; good plough land around
+place-78 (-0.6, -0.8 km), village, 967: fresh water close by; hills keep the wind off; good plough land around
+place-79 (2.9, -9.1 km), village, 973: fresh water close by; good plough land around
+place-80 (-10.9, -5.2 km), village, 979: fresh water close by; hills keep the wind off; good plough land around
+place-81 (-0.6, -10.7 km), village, 984: fresh water close by; hills keep the wind off; good plough land around
+place-82 (5.0, 3.4 km), village, 990: fresh water close by; hills keep the wind off; firm banks where the river can be crossed
+place-83 (-10.8, 5.0 km), village, 996: hills keep the wind off; fresh water close by; good plough land around
+place-84 (8.4, 3.5 km), village, 1001: fresh water close by; hills keep the wind off; good plough land around
+place-85 (-6.8, -8.7 km), village, 1007: hills keep the wind off; fresh water close by; good plough land around
+place-86 (-9.2, -3.4 km), village, 1012: fresh water close by; hills keep the wind off; good plough land around
+place-87 (-5.6, -4.8 km), village, 1018: fresh water close by; hills keep the wind off; good plough land around
+place-88 (-10.9, -9.5 km), village, 1023: fresh water close by; hills keep the wind off; good plough land around
+place-89 (-5.8, -11.1 km), hamlet, 1029: fresh water close by; hills keep the wind off; good plough land around
+place-90 (6.7, -3.8 km), village, 1034: fresh water close by; hills keep the wind off; good plough land around
+lane-1 (447, cart) place-2 to place-1: the easiest way for a cart to the nearest neighbour; 1.2 km, 6 % longer than straight, steepest 1 in 14, tightest curve 132 m
+lane-2 (459, cart) place-3 to place-2: the easiest way for a cart to the nearest neighbour; 5.2 km, 6 % longer than straight, steepest 1 in 9, tightest curve 149 m
+lane-3 (471, cart) place-4 to place-2: the easiest way for a cart to the nearest neighbour; 1.1 km, 3 % longer than straight, steepest 1 in 14, tightest curve 137 m
+lane-4 (481, cart) place-5 to place-3: the easiest way for a cart to the nearest neighbour; 3.4 km, 8 % longer than straight, steepest 1 in 9, tightest curve 172 m
+lane-5 (491, cart) place-6 to place-5: the easiest way for a cart to the nearest neighbour; 1.6 km, 14 % longer than straight, steepest 1 in 12, tightest curve 92 m
+lane-6 (501, cart) place-7 to place-1: the easiest way for a cart to the nearest neighbour; 2.4 km, 10 % longer than straight, steepest 1 in 23, tightest curve 128 m
+lane-7 (519, cart) place-9 to place-7: the easiest way for a cart to the nearest neighbour; 25.5 km, 90 % longer than straight, steepest 1 in 8, tightest curve 44 m
+lane-8 (528, cart) place-10 to place-3: the easiest way for a cart to the nearest neighbour; 0.3 km, 28 % longer than straight, steepest 1 in 9, tightest curve 90 m
+lane-9 (537, cart) place-11 to place-1: the easiest way for a cart to the nearest neighbour; 0.2 km, 0 % longer than straight, steepest 1 in 31, tightest curve 803 m
+lane-10 (545, cart) place-12 to place-7: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 61, tightest curve 9999 m
+lane-11 (554, cart) place-13 to place-9: the easiest way for a cart to the nearest neighbour; 0.5 km, 4 % longer than straight, steepest 1 in 15, tightest curve 169 m
+lane-12 (562, cart) place-14 to place-13: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 26, tightest curve 9999 m
+lane-13 (562, cart) place-14 to place-13: the easiest way for a cart to the nearest neighbour; 0.4 km, 6 % longer than straight, steepest 1 in 13, tightest curve 187 m
+lane-14 (570, cart) place-15 to place-13: the easiest way for a cart to the nearest neighbour; 1.0 km, 6 % longer than straight, steepest 1 in 18, tightest curve 138 m
+lane-15 (578, cart) place-16 to place-9: the easiest way for a cart to the nearest neighbour; 0.5 km, 2 % longer than straight, steepest 1 in 82, tightest curve 495 m
+lane-16 (586, cart) place-17 to place-12: the easiest way for a cart to the nearest neighbour; 1.3 km, 7 % longer than straight, steepest 1 in 8, tightest curve 83 m
+lane-17 (586, cart) place-17 to place-12: the easiest way for a cart to the nearest neighbour; 0.2 km, 1 % longer than straight, steepest 1 in 217, tightest curve 286 m
+lane-18 (593, cart) place-18 to place-9: the easiest way for a cart to the nearest neighbour; 0.8 km, 4 % longer than straight, steepest 1 in 9, tightest curve 187 m
+lane-19 (601, cart) place-19 to place-18: the easiest way for a cart to the nearest neighbour; 6.0 km, 10 % longer than straight, steepest 1 in 8, tightest curve 56 m
+lane-20 (609, cart) place-20 to place-7: the easiest way for a cart to the nearest neighbour; 0.3 km, 1 % longer than straight, steepest 1 in 23, tightest curve 453 m
+lane-21 (616, cart) place-21 to place-16: the easiest way for a cart to the nearest neighbour; 1.2 km, 10 % longer than straight, steepest 1 in 9, tightest curve 84 m
+lane-22 (624, cart) place-22 to place-5: the easiest way for a cart to the nearest neighbour; 1.3 km, 5 % longer than straight, steepest 1 in 14, tightest curve 115 m
+lane-23 (631, cart) place-23 to place-6: the easiest way for a cart to the nearest neighbour; 2.5 km, 6 % longer than straight, steepest 1 in 18, tightest curve 88 m
+lane-24 (638, cart) place-24 to place-5: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 11, tightest curve 9999 m
+lane-25 (645, cart) place-25 to place-12: the easiest way for a cart to the nearest neighbour; 0.1 km, 14 % longer than straight, steepest 1 in 9, tightest curve 9999 m
+lane-26 (660, cart) place-27 to place-12: the easiest way for a cart to the nearest neighbour; 2.0 km, 17 % longer than straight, steepest 1 in 8, tightest curve 61 m
+lane-27 (667, cart) place-28 to place-5: the easiest way for a cart to the nearest neighbour; 2.7 km, 5 % longer than straight, steepest 1 in 19, tightest curve 158 m
+lane-28 (674, cart) place-29 to place-19: the easiest way for a cart to the nearest neighbour; 9.9 km, 24 % longer than straight, steepest 1 in 8, tightest curve 53 m
+lane-29 (681, cart) place-30 to place-8: the easiest way for a cart to the nearest neighbour; 1.4 km, 3 % longer than straight, steepest 1 in 11, tightest curve 141 m
+lane-30 (687, cart) place-31 to place-10: the easiest way for a cart to the nearest neighbour; 0.5 km, 2 % longer than straight, steepest 1 in 16, tightest curve 208 m
+lane-31 (694, cart) place-32 to place-23: the easiest way for a cart to the nearest neighbour; 1.3 km, 15 % longer than straight, steepest 1 in 13, tightest curve 128 m
+lane-32 (701, cart) place-33 to place-8: the easiest way for a cart to the nearest neighbour; 1.4 km, 8 % longer than straight, steepest 1 in 12, tightest curve 127 m
+lane-33 (708, cart) place-34 to place-19: the easiest way for a cart to the nearest neighbour; 0.1 km, 1 % longer than straight, steepest 1 in 9, tightest curve 9999 m
+lane-34 (715, cart) place-35 to place-28: the easiest way for a cart to the nearest neighbour; 1.1 km, 17 % longer than straight, steepest 1 in 10, tightest curve 176 m
+lane-35 (721, cart) place-36 to place-33: the easiest way for a cart to the nearest neighbour; 2.4 km, 4 % longer than straight, steepest 1 in 16, tightest curve 148 m
+lane-36 (734, cart) place-38 to place-22: the easiest way for a cart to the nearest neighbour; 2.0 km, 2 % longer than straight, steepest 1 in 34, tightest curve 187 m
+lane-37 (741, cart) place-39 to place-17: the easiest way for a cart to the nearest neighbour; 15.2 km, 71 % longer than straight, steepest 1 in 8, tightest curve 39 m
+lane-38 (748, cart) place-40 to place-20: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 46, tightest curve 9999 m
+lane-39 (748, cart) place-40 to place-20: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 34, tightest curve 9999 m
+lane-40 (754, cart) place-41 to place-40: the easiest way for a cart to the nearest neighbour; 1.5 km, 26 % longer than straight, steepest 1 in 18, tightest curve 56 m
+lane-41 (761, cart) place-42 to place-11: the easiest way for a cart to the nearest neighbour; 1.3 km, 9 % longer than straight, steepest 1 in 11, tightest curve 89 m
+lane-42 (767, cart) place-43 to place-12: the easiest way for a cart to the nearest neighbour; 0.8 km, 65 % longer than straight, steepest 1 in 8, tightest curve 60 m
+lane-43 (773, cart) place-44 to place-13: the easiest way for a cart to the nearest neighbour; 0.8 km, 13 % longer than straight, steepest 1 in 8, tightest curve 69 m
+lane-44 (780, cart) place-45 to place-2: the easiest way for a cart to the nearest neighbour; 0.8 km, 3 % longer than straight, steepest 1 in 16, tightest curve 178 m
+lane-45 (786, cart) place-46 to place-38: the easiest way for a cart to the nearest neighbour; 1.4 km, 4 % longer than straight, steepest 1 in 22, tightest curve 170 m
+lane-46 (792, cart) place-47 to place-1: the easiest way for a cart to the nearest neighbour; 1.4 km, 11 % longer than straight, steepest 1 in 11, tightest curve 100 m
+lane-47 (799, cart) place-48 to place-36: the easiest way for a cart to the nearest neighbour; 1.7 km, 6 % longer than straight, steepest 1 in 9, tightest curve 110 m
+lane-48 (805, cart) place-49 to place-8: the easiest way for a cart to the nearest neighbour; 1.7 km, 6 % longer than straight, steepest 1 in 14, tightest curve 137 m
+lane-49 (811, cart) place-50 to place-48: the easiest way for a cart to the nearest neighbour; 2.0 km, 33 % longer than straight, steepest 1 in 9, tightest curve 85 m
+lane-50 (817, cart) place-51 to place-15: the easiest way for a cart to the nearest neighbour; 1.4 km, 7 % longer than straight, steepest 1 in 15, tightest curve 126 m
+lane-51 (824, cart) place-52 to place-28: the easiest way for a cart to the nearest neighbour; 0.6 km, 4 % longer than straight, steepest 1 in 40, tightest curve 241 m
+lane-52 (830, cart) place-53 to place-27: the easiest way for a cart to the nearest neighbour; 2.9 km, 45 % longer than straight, steepest 1 in 8, tightest curve 40 m
+lane-53 (836, cart) place-54 to place-47: the easiest way for a cart to the nearest neighbour; 1.2 km, 10 % longer than straight, steepest 1 in 8, tightest curve 68 m
+lane-54 (842, cart) place-55 to place-7: the easiest way for a cart to the nearest neighbour; 1.0 km, 3 % longer than straight, steepest 1 in 24, tightest curve 147 m
+lane-55 (854, cart) place-57 to place-36: the easiest way for a cart to the nearest neighbour; 2.4 km, 17 % longer than straight, steepest 1 in 8, tightest curve 73 m
+lane-56 (860, cart) place-58 to place-19: the easiest way for a cart to the nearest neighbour; 1.7 km, 10 % longer than straight, steepest 1 in 11, tightest curve 123 m
+lane-57 (860, cart) place-58 to place-19: the easiest way for a cart to the nearest neighbour; 0.2 km, 0 % longer than straight, steepest 1 in 33, tightest curve 839 m
+lane-58 (866, cart) place-59 to place-50: the easiest way for a cart to the nearest neighbour; 1.2 km, 24 % longer than straight, steepest 1 in 16, tightest curve 159 m
+lane-59 (872, cart) place-60 to place-4: the easiest way for a cart to the nearest neighbour; 0.9 km, 4 % longer than straight, steepest 1 in 15, tightest curve 146 m
+lane-60 (878, cart) place-61 to place-29: the easiest way for a cart to the nearest neighbour; 3.0 km, 108 % longer than straight, steepest 1 in 8, tightest curve 40 m
+lane-61 (884, cart) place-62 to place-60: the easiest way for a cart to the nearest neighbour; 1.4 km, 3 % longer than straight, steepest 1 in 10, tightest curve 215 m
+lane-62 (890, cart) place-63 to place-21: the easiest way for a cart to the nearest neighbour; 1.8 km, 13 % longer than straight, steepest 1 in 8, tightest curve 80 m
+lane-63 (896, cart) place-64 to place-14: the easiest way for a cart to the nearest neighbour; 1.1 km, 9 % longer than straight, steepest 1 in 10, tightest curve 119 m
+lane-64 (902, cart) place-65 to place-35: the easiest way for a cart to the nearest neighbour; 1.3 km, 28 % longer than straight, steepest 1 in 8, tightest curve 53 m
+lane-65 (914, cart) place-67 to place-40: the easiest way for a cart to the nearest neighbour; 2.1 km, 18 % longer than straight, steepest 1 in 17, tightest curve 155 m
+lane-66 (920, cart) place-68 to place-39: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 31, tightest curve 9999 m
+lane-67 (925, cart) place-69 to place-55: the easiest way for a cart to the nearest neighbour; 1.3 km, 8 % longer than straight, steepest 1 in 13, tightest curve 132 m
+lane-68 (931, cart) place-70 to place-18: the easiest way for a cart to the nearest neighbour; 0.1 km, 0 % longer than straight, steepest 1 in 151, tightest curve 9999 m
+lane-69 (937, cart) place-71 to place-31: the easiest way for a cart to the nearest neighbour; 1.4 km, 12 % longer than straight, steepest 1 in 9, tightest curve 114 m
+lane-70 (943, cart) place-72 to place-56: the easiest way for a cart to the nearest neighbour; 1.9 km, 19 % longer than straight, steepest 1 in 8, tightest curve 46 m
+lane-71 (949, cart) place-73 to place-54: the easiest way for a cart to the nearest neighbour; 3.6 km, 61 % longer than straight, steepest 1 in 8, tightest curve 51 m
+lane-72 (954, cart) place-74 to place-66: the easiest way for a cart to the nearest neighbour; 2.3 km, 32 % longer than straight, steepest 1 in 8, tightest curve 69 m
+lane-73 (960, cart) place-75 to place-11: the easiest way for a cart to the nearest neighbour; 1.5 km, 3 % longer than straight, steepest 1 in 13, tightest curve 187 m
+lane-74 (966, cart) place-76 to place-18: the easiest way for a cart to the nearest neighbour; 1.9 km, 13 % longer than straight, steepest 1 in 8, tightest curve 93 m
+lane-75 (972, cart) place-77 to place-19: the easiest way for a cart to the nearest neighbour; 3.7 km, 29 % longer than straight, steepest 1 in 8, tightest curve 70 m
+lane-76 (977, cart) place-78 to place-47: the easiest way for a cart to the nearest neighbour; 3.7 km, 42 % longer than straight, steepest 1 in 8, tightest curve 41 m
+lane-77 (983, cart) place-79 to place-36: the easiest way for a cart to the nearest neighbour; 0.0 km, 0 % longer than straight, steepest 1 in 26, tightest curve 9999 m
+lane-78 (989, cart) place-80 to place-17: the easiest way for a cart to the nearest neighbour; 1.0 km, 3 % longer than straight, steepest 1 in 12, tightest curve 259 m
+lane-79 (994, cart) place-81 to place-48: the easiest way for a cart to the nearest neighbour; 3.1 km, 24 % longer than straight, steepest 1 in 8, tightest curve 140 m
+lane-80 (1000, cart) place-82 to place-29: the easiest way for a cart to the nearest neighbour; 0.1 km, 1 % longer than straight, steepest 1 in 48, tightest curve 9999 m
+lane-81 (1006, cart) place-83 to place-43: the easiest way for a cart to the nearest neighbour; 0.6 km, 14 % longer than straight, steepest 1 in 8, tightest curve 183 m
+lane-82 (1006, cart) place-83 to place-43: the easiest way for a cart to the nearest neighbour; 0.4 km, 1 % longer than straight, steepest 1 in 9, tightest curve 602 m
+lane-83 (1011, cart) place-84 to place-82: the easiest way for a cart to the nearest neighbour; 3.5 km, 15 % longer than straight, steepest 1 in 8, tightest curve 86 m
+lane-84 (1017, cart) place-85 to place-68: the easiest way for a cart to the nearest neighbour; 3.4 km, 42 % longer than straight, steepest 1 in 8, tightest curve 40 m
+lane-85 (1022, cart) place-86 to place-17: the easiest way for a cart to the nearest neighbour; 2.4 km, 64 % longer than straight, steepest 1 in 8, tightest curve 41 m
+lane-86 (1028, cart) place-87 to place-40: the easiest way for a cart to the nearest neighbour; 1.2 km, 3 % longer than straight, steepest 1 in 8, tightest curve 143 m
+lane-87 (1033, cart) place-88 to place-39: the easiest way for a cart to the nearest neighbour; 3.4 km, 40 % longer than straight, steepest 1 in 8, tightest curve 47 m
+lane-88 (1039, cart) place-89 to place-68: the easiest way for a cart to the nearest neighbour; 3.6 km, 39 % longer than straight, steepest 1 in 8, tightest curve 41 m
+lane-89 (1044, cart) place-90 to place-30: the easiest way for a cart to the nearest neighbour; 4.6 km, 30 % longer than straight, steepest 1 in 8, tightest curve 55 m
+lane-90 (1080, cart) place-2 to place-47: going round was half as far again; 1.2 km, 4 % longer than straight, steepest 1 in 15, tightest curve 215 m
+lane-91 (1080, cart) place-20 to place-55: going round was half as far again; 1.2 km, 2 % longer than straight, steepest 1 in 22, tightest curve 263 m
+lane-92 (1150, cart) place-1 to place-20: to market; 0.1 km, 0 % longer than straight, steepest 1 in 254, tightest curve 9999 m
+lane-93 (1150, cart) place-1 to place-20: to market; 0.2 km, 0 % longer than straight, steepest 1 in 37, tightest curve 500 m
+lane-94 (1150, cart) place-2 to place-4: to market; 0.1 km, 0 % longer than straight, steepest 1 in 35, tightest curve 9999 m
+lane-95 (1150, cart) place-3 to place-4: to market; 0.9 km, 3 % longer than straight, steepest 1 in 16, tightest curve 187 m
+lane-96 (1150, cart) place-13 to place-16: to market; 0.5 km, 2 % longer than straight, steepest 1 in 12, tightest curve 332 m
+lane-97 (1150, cart) place-15 to place-16: to market; 0.2 km, 0 % longer than straight, steepest 1 in 19, tightest curve 766 m
+lane-98 (1150, cart) place-30 to place-4: to market; 0.2 km, 3 % longer than straight, steepest 1 in 156, tightest curve 211 m
+lane-99 (1150, cart) place-31 to place-4: to market; 0.4 km, 2 % longer than straight, steepest 1 in 9, tightest curve 333 m
+lane-100 (1150, cart) place-33 to place-6: to market; 2.6 km, 6 % longer than straight, steepest 1 in 12, tightest curve 89 m
+lane-101 (1150, cart) place-36 to place-4: to market; 2.1 km, 6 % longer than straight, steepest 1 in 8, tightest curve 131 m
+lane-102 (1150, cart) place-38 to place-6: to market; 0.1 km, 0 % longer than straight, steepest 1 in 48, tightest curve 9999 m
+lane-103 (1150, cart) place-40 to place-20: to market; 0.1 km, 0 % longer than straight, steepest 1 in 34, tightest curve 9999 m
+lane-104 (1150, cart) place-41 to place-20: to market; 0.1 km, 0 % longer than straight, steepest 1 in 34, tightest curve 9999 m
+lane-105 (1150, cart) place-44 to place-16: to market; 0.9 km, 4 % longer than straight, steepest 1 in 14, tightest curve 195 m
+lane-106 (1150, cart) place-45 to place-4: to market; 0.6 km, 3 % longer than straight, steepest 1 in 32, tightest curve 179 m
+lane-107 (1150, cart) place-47 to place-4: to market; 0.1 km, 0 % longer than straight, steepest 1 in 46, tightest curve 9999 m
+lane-108 (1150, cart) place-49 to place-6: to market; 1.0 km, 9 % longer than straight, steepest 1 in 24, tightest curve 162 m
+lane-109 (1150, cart) place-50 to place-4: to market; 1.5 km, 11 % longer than straight, steepest 1 in 17, tightest curve 137 m
+lane-110 (1150, cart) place-52 to place-6: to market; 0.1 km, 0 % longer than straight, steepest 1 in 17, tightest curve 9999 m
+lane-111 (1150, cart) place-65 to place-6: to market; 0.1 km, 0 % longer than straight, steepest 1 in 34, tightest curve 9999 m
+lane-112 (1150, cart) place-67 to place-20: to market; 0.7 km, 7 % longer than straight, steepest 1 in 17, tightest curve 142 m
+road-113 (1180, cart) place-6 to place-4: goods between market and port; 0.2 km, 0 % longer than straight, steepest 1 in 32, tightest curve 483 m
+road-114 (1000, cart) place-4 to inland: up the great valley to the country inland; 0.1 km, 0 % longer than straight, steepest 1 in 17, tightest curve 9999 m
+road-115 (1000, cart) place-4 to inland: up the great valley to the country inland; 1.5 km, 30 % longer than straight, steepest 1 in 9, tightest curve 113 m
+
+BRIDGES, CUTTINGS, BANKS, TUNNELS, LOCKS
