@@ -1,0 +1,5 @@
+// Quick plans while building: node draft.ts OUT_DIR land chiefYears  — writes plan.svg
+import { writeFileSync } from 'node:fs'; import { World } from './history.ts'; import { Towns } from './towns.ts'; import { draw, sheet, lots } from './plan.ts';
+const t0 = performance.now(), out = process.argv[2]!, land = process.argv[3] ?? 'bay', years = (process.argv[4] ?? '1300,1700,1900,2020').split(',').map(Number), half = +(process.argv[5] ?? 1500), W = new World(land), T = new Towns(W), S = () => ((performance.now() - t0) / 1000).toFixed(1) + ' s', cells: string[] = [], at = process.argv[6] ? W.places[+process.argv[6]]!.at : W.chief.at; console.log('land and ways', S());
+for (const y of years) { T.to(y); const n = T.live(y); console.log(y, S(), 'lots', n.length, 'housed', Math.round(n.reduce((s, l) => s + l.bodies, 0)), 'of', Math.round(W.places.reduce((s, p) => s + W.bodies(p, y), 0))); cells.push(draw(W, { c: at, half, year: y, px: 900, title: String(y) }, lots(T, y, at, half, 900))); }
+writeFileSync(`${out}/plan.svg`, sheet(cells, 2, 900));
