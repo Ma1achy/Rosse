@@ -28,6 +28,7 @@ export interface Rule {
   point?: boolean;
   /** Bands in which it can be told for what it is; none given: any. */ bands?: readonly string[];
   /** It counts only while doing this (a transit, a flare). */ doing?: string;
+  /** For things that hide: one of these must be shown too, or the picture says nothing at all. */ proof?: readonly Reading[];
 }
 export interface Line { text: string; needs?: Reading; voice?: string; /** For real things: where it is known from. */ source?: string }
 export interface Page {
@@ -41,7 +42,7 @@ export interface Page {
   /** Sentences written by hand: all of a real kind, or a designer's for a designed thing. */ lines?: readonly Line[];
   rule: Rule;
   /** The one doing that earns the reading `moment`. */ moment?: { doing: string; say: string };
-  /** Hides from sight: the guide never says where, and never that something near is one. */ hides?: true;
+  /** Hides from sight: until it is found the guide holds no empty page, no hint and no count for it. */ hides?: true;
   /** What an empty page may give away, from the least to the most. */ hints?: readonly string[];
   /** Metres across, when it can serve as a scale for others. */ size?: number;
   seed: Name;
@@ -66,7 +67,7 @@ export function faults(g: Guide): string[] {
     if (p.truth === 'known' && p.lines?.some(l => !l.source)) bad('a real thing without a source');
     if (!p.facts.length && !p.lines?.length) bad('nothing to say');
     if (!p.facts.some(f => f.needs === 'plain') && !p.lines?.some(l => (l.needs ?? 'plain') === 'plain')) bad('nothing to say after the first picture');
-    if (p.hides && p.hints?.some(h => h.toLowerCase().includes(p.kind.toLowerCase()))) bad('the hint names a thing that hides');
+    if (p.hides && (p.hints?.length || !p.rule.proof?.length)) bad('a thing that hides has a hint, or opens without proof');
     for (const f of p.facts) for (const v of Object.values(f.v)) if (typeof v === 'number' && !Number.isFinite(v)) bad(`fact ${f.key} is not a number`);
     if (!(p.rule.across >= 0 && p.rule.across < 1)) bad('a rule nobody can meet');
   }

@@ -83,6 +83,14 @@ export function readings(page: Page, s: Sight, p: Picture, more: { sizeOf?: (id:
   if (p.measured?.[s.id]?.length) out.add('measure');
   return [...out];
 }
+/**
+ * What the visitor is told: the readings of a picture that opens or enriches the page, or nothing. A still picture of a thing that hides
+ * gives the same nothing as a picture of a stone: there is no "almost", or the guide would tell which stones are alive.
+ */
+export function learned(page: Page, s: Sight, p: Picture, more: Parameters<typeof readings>[3] = {}, open = false): Reading[] {
+  const got = readings(page, s, p, more);
+  return !open && page.rule.proof && !page.rule.proof.some(r => got.includes(r)) ? [] : got;
+}
 /** How good a plate it is, 0 to 1: sharp, large but whole, well lit. Only used to offer a better plate; the visitor decides. */
 export function quality(s: Sight, p: Picture) {
   const fill = Math.min(1, s.across / (0.6 * p.height)), over = Math.min(1, s.pixels / Math.max(1, s.whole)), sharp = 1 / (1 + 12 * s.blur / Math.max(1, s.across)), lit = 1 - Math.min(1, Math.abs(s.light - 0.4) * 1.6);

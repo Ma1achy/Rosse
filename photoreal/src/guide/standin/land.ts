@@ -44,7 +44,7 @@ export function groundOf(s: State): Ground {
   const g: Ground = { w, h, cell, height, water, flow, down, fall, warm, range, rain, ice, sun, craters: [], vents: [], arches: [], storms: [] };
   const P = Array.from({ length: N }, (_, i) => dir(latOf(g, i), lonOf(g, i)));
   // Relief: rock bears hills in inverse proportion to its pull.
-  const tall = 5200 * pow(9.81 / s.g, 0.8) * (0.5 + 0.9 * u(1)) * Math.min(1.2, 0.35 + 1.2 * s.fire), rough = 1.3 + 1.6 * u(2);
+  const tall = Math.min(5200 * pow(9.81 / s.g, 0.8), 14 * s.radius) * (0.5 + 0.9 * u(1)) * Math.min(1.2, 0.35 + 1.2 * s.fire), rough = 1.3 + 1.6 * u(2);
   const plates = Array.from({ length: s.fire > 0.18 ? 5 + Math.floor(9 * u(3)) : 0 }, (_, i) => { const c = child(n, 100 + i), o = spread(c), m = spread(child(c, 1)); return { at: dir(o.lat, o.lon), go: dir(m.lat, m.lon), up: uniform(c, 3) < 0.42 ? 1 : -0.6 }; });
   for (let i = 0; i < N; i++) {
     const p = P[i]!; let v = 0, a = 0.62, f = rough;
@@ -105,7 +105,7 @@ export function groundOf(s: State): Ground {
   for (let i = 0; i < 40; i++) {
     const c = child(n, 700 + i), at = spread(c), k = cellAt(g, at), shore = !water[k] && [k - 1, k + 1, k - w, k + w].some(q => water[q] === 1);
     const by = shore && s.wind > 2 ? 'sea' : flow[k]! > 300 && !water[k] ? 'river' : !water[k] && s.wind > 3 && s.rain < 1 && rain[k]! < 0.3 && warm[k]! > -5 && uniform(c, 5) < 0.5 ? 'wind' : !water[k] && s.fire > 0.45 && uniform(c, 5) < 0.12 ? 'lava' : null;
-    if (by && uniform(c, 6) < 0.16) { const span = (18 + 110 * uniform(c, 7) * uniform(c, 8)) * pow(9.81 / s.g, 0.9); arches.push({ ...at, by, span, high: span * (0.4 + 0.9 * uniform(c, 9)) }); }
+    if (by && uniform(c, 6) < 0.16) { const span = (18 + 110 * uniform(c, 7) * uniform(c, 8)) * pow(9.81 / Math.max(1.5, s.g), 0.9); arches.push({ ...at, by, span, high: span * (0.4 + 0.9 * uniform(c, 9)) }); }
   }
   const storms: Storm[] = [];
   if (s.locked && s.sea > 0.2 && s.p > 0.3) storms.push({ lat: 8 * u(60) - 4, lon: 10 * u(61) - 5, size: s.radius * (0.5 + 0.5 * u(62)), years: Math.round(s.age * 1e8) * 10, wind: 18 + 30 * u(63) });
@@ -127,7 +127,7 @@ function rivers(g: Ground, cosOf: Float64Array, n: Name, s: State) {
   for (let i = 0; i < N; i++) if (!water[i] && rain[i]! < 0.18 * s.rain && height[i]! < 0.45 * height[(i + w) % N]! && uniform(child(n, 4000 + i), 1) < 0.02) { seen[i] = 1; push(i); }
   while (heap.length) {
     const i = pop(), x = i % w, y = Math.floor(i / w); order.push(i);
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const Y = y + dy; if (Y < 0 || Y >= h || !dx && !dy) continue; const j = Y * w + (x + dx + w) % w; if (seen[j]) continue; seen[j] = 1; down[j] = i; if (top[j]! < top[i]!) { if (top[i]! - top[j]! > 25) water[j] = 2; top[j] = top[i]!; } push(j); }
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const Y = y + dy; if (Y < 0 || Y >= h || !dx && !dy) continue; const j = Y * w + (x + dx + w) % w; if (seen[j]) continue; seen[j] = 1; down[j] = i; if (top[j]! < top[i]!) { const deep = top[i]! - top[j]!; if (deep > 25 && deep < 450 && rain[j]! > 0.35) water[j] = 2; top[j] = top[i]!; } push(j); }
   }
   const area = (i: number) => g.cell * g.cell * cosOf[Math.floor(i / w)]! * 1e6;
   for (let k = order.length - 1; k >= 0; k--) { const i = order[k]!; if (water[i] === 1) continue; flow[i]! += Math.max(0, rain[i]! - 0.32 * Math.max(0.1, Math.min(1, (warm[i]! + 10) / 35))) * area(i) / 31557600; const d = down[i]!; if (d >= 0 && water[d] !== 1) flow[d]! += flow[i]!; }
