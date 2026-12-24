@@ -297,7 +297,8 @@ fn moment(cast: &[Line], grown: &[(&Line, One)], over: &HashMap<&str, &str>, lan
     let eye = Eye { at: e, to: k, tan: (fov * 0.5).to_radians().tan(), w: sz[0], tall: sz[1] / sz[0] };
     let mut files = vec![];
     for s in &set {
-        let a = dress(s.one, s.fr.clone(), &eye, &|p| s.out(p), s.scale, num("coarse", 1.0) * s.l.or("coarse", 1.0));
+        // `bones=1`: the skeleton alone, `tone=` its colour
+        let a = if s.l.or("bones", 0.0) > 0.0 { let t = s.l.list("tone").unwrap_or(vec![0.42, 0.34, 0.22]); Animal { mats: mats(&s.one.hide), sheets: crate::bones::sheets(s.one.body(), &s.fr, s.scale, 3, V(t[0], t[1], t[2])), ..Default::default() } } else { dress(s.one, s.fr.clone(), &eye, &|p| s.out(p), s.scale, num("coarse", 1.0) * s.l.or("coarse", 1.0)) };
         let f = format!("{out}/{}.ani", s.l.name);
         println!("  {} {:.2} M triangles, {:.0} s", s.l.name, a.sheets.iter().map(|s| s.m.t.len()).sum::<usize>() as f32 / 1e6, t0.elapsed().as_secs_f32());
         animal(&f, &a, s.at, s.yaw);
