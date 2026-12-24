@@ -17,7 +17,7 @@ Drawn by the CPU reference on branch `cloud/alien-seas-2`. Design, sources, cost
 | `cave.png` | hanging garden | wall good, animals too much like fish: weak |
 | `skin.png`, `skin-red.png` | the surface, with what sails on it, by day and under a red star | good; foot of the sails without spray |
 | `line.png` | half in air, half in water | weak: rings in the surface, nothing floats |
-| `climb-noon.png`, `climb-dusk.png`, `climb-midnight.png` | the same water at three hours: the layer rises at dusk | thinly peopled |
+| `climb-noon.png`, `climb-dusk.png`, `climb-midnight.png` | the same water at three hours: the layer rises at dusk | dusk and midnight good; noon nearly empty |
 | `study-sheet.png`, `study-bodies.png`, `study-grow.png` | founding plans of one sea, twelve close up, five reef builders | working sheets |
 | `day.png` | depth of the climbing layer through one day | chart |
 | `bands/` | near infrared (700 to 900 nm) and near ultraviolet (300 to 400 nm), false colour: the same animals in the same places | - |
