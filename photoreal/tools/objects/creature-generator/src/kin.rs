@@ -8,7 +8,7 @@ pub mod law {
     pub fn power(m: f64, warm: bool) -> f64 { 3.4 * m.powf(0.75) * 3.0 * if warm { 1.0 } else { 0.1 } }
     /// Heaviest that legs can carry: bone breaks at one stress, so the greatest length goes as 1/g and mass with its cube; softened, because bone also thickens. 12 t here (OURS, by land animals now living and a margin).
     pub fn heaviest(w: &World) -> f64 { 12000.0 * (9.81 / w.g).powf(2.2) * w.breath().powf(0.3) }
-    /// Radius of the shank, m. Deer to elephant (Alexander and others 1979: bone diameter ~ m^.36); load by leg and pull, `calm` 0 a runner .. 1 a pillar.
+    /// Radius of the shank, m. Bone diameter goes as m^.35 over 32 mammals (Biewener 1983, SEARCH); .37 with the flesh on it (OURS); load by leg and pull, `calm` 0 a runner .. 1 a pillar.
     pub fn shank(m: f64, legs: f64, g: f64, calm: f64) -> f64 { 0.0026 * (m * g / 9.81 * 4.0 / legs).powf(0.37) * (1.0 + 1.6 * calm) }
     /// Shoulder height of a walker over the cube root of its mass; weak pull lets legs grow long (same stress: h ~ m^(1/3) (g0/g)^.35, OURS).
     pub fn tall(m: f64, g: f64) -> f64 { 0.215 * m.powf(0.33) * (9.81 / g).powf(0.35) }
