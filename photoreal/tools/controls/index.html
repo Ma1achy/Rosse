@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Controls test</title>
+<style>
+html, body { margin: 0; height: 100%; background: #080809; overflow: hidden; overscroll-behavior: none; }
+canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; image-rendering: pixelated; touch-action: none; outline: none; }
+#bar { position: fixed; top: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: 0; }
+#bar button { appearance: none; border: 0; padding: 14px; background: none; color: #94948c; cursor: pointer; } #bar button:hover, #bar button:focus-visible { background: #ff9e1a; color: #080809; outline: none; } #bar .on { color: #ff9e1a; }
+#bar .bits { display: block; fill: currentColor; }
+</style>
+<canvas tabindex="0" aria-label="A small world of lines to fly in"></canvas><div id="bar"></div>
+<script type="module" src="./page.ts"></script></html>

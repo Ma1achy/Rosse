@@ -1,24 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Context } from '../../../src/controls/actions';
 import { Hands, STEP_MS, STEPS, type Event, type Said } from '../../../src/controls/hands';
-import { Pilot, type World } from '../../../src/controls/pilot';
+import { Pilot } from '../../../src/controls/pilot';
 import { Profile } from '../../../src/controls/profile';
 import { Recorder, read, replay, saidAt, write } from '../../../src/controls/track';
+import { flying, hash, scripted, session, world } from './script';
 import { wish } from '../../../src/controls/wish';
-import { cameraEye, cameraRotationMatrix, defaultCamera, enterFlyFromOrbit, type CameraState } from '../../../src/rosse-core/camera';
+import { cameraEye, cameraRotationMatrix, defaultCamera, type CameraState } from '../../../src/rosse-core/camera';
 
-const anchors = [{ x: 1, y: 0.4, z: 0, radius: 0.05 }, { x: -2, y: 1, z: 0.1, radius: 0.2 }], world: World = { anchors: () => anchors };
-const flying = () => { const c = defaultCamera(1280, 800); enterFlyFromOrbit(c); c.fovYDeg = 55; c.focalLength_mm = undefined; return c; };
-/** Forty hands' worth of things to do, at times that lie on no step. */
-const session = (T = 6000): Event[] => {
-  const e: Event[] = []; let r = 11; const next = () => (r = (r * 48271) % 2147483647) / 2147483647, keys = ['KeyW', 'KeyA', 'KeyD', 'Space', 'Shift', 'KeyE', 'ArrowLeft', 'KeyZ', 'KeyB'];
-  for (let i = 0; i < 40; i++) { const at = next() * T, input = keys[Math.floor(next() * keys.length)]!; e.push({ at: at + 0.123, kind: 'down', input }, { at: at + 40 + next() * 900 + 0.123, kind: 'up', input }); }
-  for (let i = 0; i < 300; i++) e.push({ at: next() * T, kind: 'drag', input: 'mouse:move', x: Math.round(40 * (next() - 0.5)), y: Math.round(30 * (next() - 0.5)) });
-  for (let i = 0; i < 60; i++) { const a = next() * 6.28, l = next(); e.push({ at: next() * T, kind: 'stick', input: i % 2 ? 'pad:rs' : 'pad:ls', x: l * Math.cos(a), y: l * Math.sin(a) }); }
-  for (let i = 0; i < 20; i++) e.push({ at: next() * T, kind: 'step', input: next() > 0.5 ? 'wheel:up' : 'wheel:down', x: 100 });
-  e.push({ at: 2500.3, kind: 'down', input: 'KeyG' }, { at: 2560.3, kind: 'up', input: 'KeyG' }, { at: 2400.1, kind: 'point', x: 700, y: 390 });
-  return e.sort((a, b) => a.at - b.at);
-};
 /** Lives through the events with frames at the given times and draws each: the way on whole steps, and every drawn eye. */
 function live(events: Event[], frames: (i: number) => number, cam: CameraState, context: Context = 'fly') {
   const hands = new Hands(new Profile(), () => context), pilot = new Pilot(world), way: string[] = [], drawn: [number, number[]][] = [], rec = new Recorder(cam, pilot.state), said: Said[] = []; let n = 0;
@@ -76,6 +65,7 @@ describe('a flight', () => {
     expect(turn(5) / turn(55)).toBeCloseTo(Math.tan(2.5 / 57.29578) / Math.tan(27.5 / 57.29578), 1);
   });
 });
+it('is the same in every browser: this number is also asked of Chromium (tools/controls/check.mjs)', () => { expect(hash(scripted())).toBe('06e79e91'); });
 describe('the map', () => {
   it('goes out and up, and the same action leads back to where you stood, exactly', () => {
     for (const make of [flying, () => defaultCamera(1280, 800)]) {

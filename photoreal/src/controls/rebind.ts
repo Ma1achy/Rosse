@@ -30,7 +30,7 @@ export class Rebind {
   }
   private listen(now = performance.now()): void {
     const a = this.ask!; delete a.clash; a.began = now; a.listens = true;
-    const c = new Capture(a.slot, a.device, b => this.give(b), d => { a.note = `That is ${NAME[d]}. This page is for ${NAME[a.device]}`; a.began = performance.now(); this.o.asked(a); }, Object.keys(this.o.hands.state().down));
+    const c = new Capture(a.slot, a.device, b => this.give(b), d => { a.note = `That is ${NAME[d]}. This page is for ${NAME[a.device]}`; a.began = performance.now(); this.o.asked(a); }, this.o.hands.held());
     this.o.hands.grab = e => c.take(e);
   }
   private quiet(a: Ask): void { if (a.listens) { a.listens = false; this.o.hands.grab = undefined; } }

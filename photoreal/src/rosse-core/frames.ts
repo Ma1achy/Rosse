@@ -143,6 +143,8 @@ export function separationPc(from: FramePosition, to: FramePosition): Vec3 {
   return sub(convert(to, c), convert(from, c)).map(x => x * c.unitPc) as Vec3;
 }
 
+/** Without Math.hypot, whose last bit is each browser's own. */
+const length = (v: readonly number[]) => Math.sqrt(v[0]! * v[0]! + v[1]! * v[1]! + v[2]! * v[2]!);
 /** A frame is left only past this multiple of its entry radius, so a camera on the edge does not flip. */
 export const LEAVE = 1.25;
 
@@ -153,12 +155,12 @@ export const LEAVE = 1.25;
  */
 export function settle(p: FramePosition, known: readonly Frame[] = []): FramePosition {
   let q = p;
-  while (q.frame.parent && q.frame.radius > 0 && Math.hypot(...q.offset) > LEAVE * q.frame.radius) q = toParent(q);
+  while (q.frame.parent && q.frame.radius > 0 && length(q.offset) > LEAVE * q.frame.radius) q = toParent(q);
   for (;;) {
     let best: FramePosition | null = null, depth = 1;
     for (const f of known) {
       if (!f.parent || !sameFrame(f.parent, q.frame) || !(f.radius > 0)) continue;
-      const c = toChild(q, f), d = Math.hypot(...c.offset) / f.radius;
+      const c = toChild(q, f), d = length(c.offset) / f.radius;
       if (d < depth) { best = c; depth = d; }
     }
     if (!best) return q;

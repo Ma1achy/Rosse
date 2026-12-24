@@ -304,6 +304,12 @@ export class Hands {
     const share = Math.min(Math.max(this.rest / STEP_MS, 0), 1);
     return { said: { ...this.sum(share), struck: [], held: this.kept }, dt: share * DT };
   }
+  /** What is really down now: a quick press may have ended before the step that knew of it was over. */
+  held(): Set<string> {
+    const out = new Set(this.value.keys());
+    for (const e of this.events) if (e.kind === 'down') out.add(e.input); else if (e.kind === 'up' || (e.kind === 'push' && e.x < 0.1)) out.delete(e.input); else if (e.kind === 'gone') out.clear();
+    return out;
+  }
   isDown = (input: string) => [...this.value.keys()].some(k => touches(k, input));
   /** For the page that shows the devices. */
   state() { return { down: Object.fromEntries(this.value), sticks: Object.fromEntries(this.sticks), context: this.context(this.device), device: this.device, step: this.step }; }

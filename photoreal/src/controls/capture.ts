@@ -18,6 +18,7 @@ export class Capture {
     if (e.kind === 'point') return false;
     if (e.kind === 'up' && this.old.delete(e.input)) { this.ready ||= !this.old.size; return false; }
     if (e.kind === 'push' && this.old.has(e.input) && e.x < 0.1) { this.old.delete(e.input); this.ready ||= !this.old.size; return false; }
+    if (e.kind === 'stick' && this.old.size && Math.max(Math.abs(e.x), Math.abs(e.y)) < 0.3) { for (const o of this.old) if (o.startsWith(e.input)) this.old.delete(o); this.ready ||= !this.old.size; return false; }
     if (e.kind === 'down' && e.input === 'Escape') { this.done('cancel'); return true; }
     if (!this.ready) { if (e.kind === 'up') this.ready = !this.old.size; return true; }
     switch (e.kind) {

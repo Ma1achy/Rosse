@@ -31,7 +31,12 @@ describe('changing a binding', () => {
     r.start(slot('jump')!, 'pad', 0, 0); say({ kind: 'up', input: 'pad:0' }); expect(r.ask!.listens).toBe(true); press('pad:2'); expect(last!.clash!.has[0]!.slot.id).toBe('inspect'); expect(press('pad:0')).toEqual(['accept']); r.swap(); expect([list('jump', 'pad'), list('inspect', 'pad')]).toEqual([['pad:2'], ['pad:0']]);
     r.start(slot('jump')!, 'pad', 0, 0); expect(r.tick(PATIENCE / 2)).toBe(0.5); expect(r.tick(PATIENCE)).toBe(1); expect(r.ask).toBeUndefined();
     r.start(slot('turn:whole')!, 'pad'); say({ kind: 'stick', input: 'pad:ls', x: 1, y: 0 }); expect(text(last!.clash!.b)).toBe('pad:ls');
+    r.cancel(); say({ kind: 'stick', input: 'pad:ls', x: 1, y: 0 }); r.start(slot('jump')!, 'pad'); press('pad:3'); expect(r.ask!.listens).toBe(true); say({ kind: 'stick', input: 'pad:ls', x: 0, y: 0 }); press('pad:3'); expect(last!.clash!.has[0]!.slot.id).toBe('land');
     r.cancel(); r.start(slot('jump')!, 'pad'); r.clear(); expect(list('jump', 'pad')).toEqual([]);
+  });
+  it('hears the next key even when the press that began it was over within one slow frame', () => {
+    hands.say({ at: now, kind: 'down', input: 'Enter' }); hands.say({ at: now + 30, kind: 'up', input: 'Enter' }); expect(hands.one(now += STEP_MS).struck).toEqual(['accept']);
+    r.start(slot('map')!, 'keys'); press('KeyU'); expect(list('map')).toEqual(['KeyU']);
   });
   it('offers gestures that fit, for fingers and mouse', () => {
     for (const s of SLOTS) for (const d of ['touch', 'mouse'] as const) for (const b of choices(s, d)) { r.start(s, d); r.give(b); if (r.ask) { expect(r.ask.clash ?? r.ask.note, `${s.id} ${text(b)}`).toBeTruthy(); r.cancel(); } }

@@ -1,6 +1,6 @@
 // Interactive navigation adapter. The persistent pose uses physical units
 // (CameraStateV2). Legacy zoom is the derived pivot-plane scale for LOD.
-import { cos, exp, log, pow, sin } from '../universe/det';
+import { atan2, cos, exp, log, pow, sin, tan } from '../universe/det';
 import { CAMERA } from '../photometric/generated/config';
 import { at, convert, convertVector, move, sameFrame, separationPc, settle, type Frame, type FramePosition } from './frames';
 
@@ -143,10 +143,10 @@ function quatSlerp(
       a[3] + t * (b[3] - a[3]),
     ]);
   }
-  const theta = Math.acos(Math.min(dot, 1));
-  const sinT = Math.sin(theta);
-  const wa = Math.sin((1 - t) * theta) / sinT;
-  const wb = Math.sin(t * theta) / sinT;
+  const theta = atan2(Math.sqrt(Math.max(0, 1 - dot * dot)), dot);
+  const sinT = sin(theta);
+  const wa = sin((1 - t) * theta) / sinT;
+  const wb = sin(t * theta) / sinT;
   return quatNormalize([
     wa * a[0] + wb * b[0],
     wa * a[1] + wb * b[1],
@@ -217,7 +217,7 @@ export function toUnifiedPinholeCamera(
     orbitDistance: undefined,
     flyPos: eye,
     flyQuat,
-    fovYDeg: 360/Math.PI*Math.atan(cam.height/(2*cameraFocalPx(cam))),
+    fovYDeg: 360/Math.PI*atan2(cam.height,2*cameraFocalPx(cam)),
   };
   unified.nearClip = computeAdaptiveNearClipHr(unified, anchors);
   return unified;
@@ -313,12 +313,12 @@ export function orbitRotationMatrix(cam: CameraState): Float64Array {
   const inc = (cam.inclDeg * Math.PI) / 180;
   const az = (cam.azDeg * Math.PI) / 180;
   const pa = (cam.paDeg * Math.PI) / 180;
-  const ci = Math.cos(inc);
-  const si = Math.sin(inc);
-  const ca = Math.cos(az);
-  const sa = Math.sin(az);
-  const cp = Math.cos(pa);
-  const sp = Math.sin(pa);
+  const ci = cos(inc);
+  const si = sin(inc);
+  const ca = cos(az);
+  const sa = sin(az);
+  const cp = cos(pa);
+  const sp = sin(pa);
   const w = cam.winding >= 0 ? 1 : -1;
 
   const f00 = w * ca;
@@ -368,7 +368,7 @@ export function cameraAhead(prev: CameraState, cam: CameraState, k: number): Cam
   if (cam.flyPos && prev.flyPos) out.flyPos = cam.flyPos.map((x, i) => on(prev.flyPos![i]!, x)) as CameraState['flyPos'];
   if (cam.flyQuat && prev.flyQuat) {
     const p = prev.flyQuat, s = cam.flyQuat.reduce((a, x, i) => a + x * p[i]!, 0) < 0 ? -1 : 1;
-    const q = cam.flyQuat.map((x, i) => on(s * p[i]!, x)), n = Math.hypot(...q);
+    const q = cam.flyQuat.map((x, i) => on(s * p[i]!, x)), n = length(...q);
     if (n > 0) out.flyQuat = q.map(x => x / n) as CameraState['flyQuat'];
   }
   return out;
@@ -398,7 +398,7 @@ export function cameraFocalPx(cam: CameraState, legacyDistance = LEGACY_DISTANCE
 
 function flyFocalPx(cam: CameraState) {
   const fovRad = ((cam.fovYDeg ?? 55) * Math.PI) / 180;
-  return (0.5 * cam.height) / Math.tan(0.5 * fovRad);
+  return (0.5 * cam.height) / tan(0.5 * fovRad);
 }
 
 // Unbound v1 orthographic fixtures are the distant limit of a pinhole.
@@ -419,7 +419,7 @@ export function cameraFrame(cam: CameraState) {
     if (shift > 0) {
       // Locked: the origin is the target itself. eye - shift * axis would carry the rounding of the axis, 1e-16 rad,
       // which is a whole picture at the narrowest views. Turned away from it, the origin is that foot of the axis.
-      const off = Math.hypot(...d.map((x,i)=>x-shift*r[i+6]!)), locked = off < 1e-15*(shift+Math.hypot(...eye));
+      const off = length(...d.map((x,i)=>x-shift*r[i+6]!)), locked = off < 1e-15*(shift+length(...eye));
       const origin = cam.aim.map((x,i)=>locked ? x : x+(d[i]!-shift*r[i+6]!)) as typeof eye;
       return {eye,origin,shift,axial:eye.reduce((a,x,i)=>a+x*r[i+6]!,0)/n2};
     }
@@ -439,11 +439,11 @@ export function cameraFrame(cam: CameraState) {
 
 /** Lock a fly camera on a point: the axis goes through it, the view's up stays as near as it can to what it was. */
 export function aimCamera(cam: CameraState, at: [number, number, number]): void {
-  const eye = cameraEye(cam), r = cameraRotationMatrix(cam), d = Math.hypot(...at.map((x,i)=>x-eye[i]!));
+  const eye = cameraEye(cam), r = cameraRotationMatrix(cam), d = length(...at.map((x,i)=>x-eye[i]!));
   if (!(d > 0)) return;
   const b = at.map((x,i)=>(eye[i]!-x)/d), dot = r[3]!*b[0]!+r[4]!*b[1]!+r[5]!*b[2]!;
-  let u = [0,1,2].map(i=>r[3+i]!-dot*b[i]!), n = Math.hypot(...u);
-  if (n < 1e-6) { const q = r[0]!*b[0]!+r[1]!*b[1]!+r[2]!*b[2]!; u = [0,1,2].map(i=>r[i]!-q*b[i]!); n = Math.hypot(...u); }
+  let u = [0,1,2].map(i=>r[3+i]!-dot*b[i]!), n = length(...u);
+  if (n < 1e-6) { const q = r[0]!*b[0]!+r[1]!*b[1]!+r[2]!*b[2]!; u = [0,1,2].map(i=>r[i]!-q*b[i]!); n = length(...u); }
   u = u.map(x=>x/n);
   const x = [u[1]!*b[2]!-u[2]!*b[1]!, u[2]!*b[0]!-u[0]!*b[2]!, u[0]!*b[1]!-u[1]!*b[0]!];
   cam.flyQuat = mat3ToQuat([...x, ...u, ...b]);
@@ -485,7 +485,7 @@ export function ride(cam: CameraState, frames: FlightFrames): void {
   const r = cameraRotationMatrix(cam), turned = [0, 3, 6].flatMap(k =>
     convertVector(convertVector([r[k]!, r[k + 1]!, r[k + 2]!], frames.scene, p.frame), now, frames.scene));
   const to = { ...p, frame: now }, flyPos: [number, number, number] = [...convert(to, frames.scene).offset];
-  cam.flyQuat = mat3ToQuat(turned.map(x => x / Math.hypot(turned[0]!, turned[1]!, turned[2]!)));
+  cam.flyQuat = mat3ToQuat(turned.map(x => x / length(turned[0]!, turned[1]!, turned[2]!)));
   cam.flyPos = flyPos;
   cam.place = { at: to, flyPos: [...flyPos] };
 }
@@ -493,7 +493,7 @@ export function ride(cam: CameraState, frames: FlightFrames): void {
 type Solid = NonNullable<FlightFrames['solid']>[number];
 /** Height above the ground of a solid ball, in its units. Higher up than a twentieth of its radius the land no longer counts. */
 function above(s: Solid, p: FramePosition): number {
-  const o = convert(p, s.ground).offset, d = Math.hypot(...o), h = d - s.radius;
+  const o = convert(p, s.ground).offset, d = length(...o), h = d - s.radius;
   return s.height && h < 0.05 * s.radius && d > 0 ? h - s.height([o[0]! / d, o[1]! / d, o[2]! / d]) : h;
 }
 /** An eye comes no nearer to the ground than this, m. */
@@ -503,7 +503,7 @@ function onGround(p: FramePosition, frames: FlightFrames): FramePosition {
   for (const s of frames.solid ?? []) {
     const up = EYE_M / M_PER_PC / s.ground.unitPc - above(s, p);
     if (!(up > 0)) continue;
-    const o = convert(p, s.ground).offset, d = Math.hypot(...o) || 1;
+    const o = convert(p, s.ground).offset, d = length(...o) || 1;
     return move(p, convertVector([o[0]! / d * up, o[1]! / d * up, o[2]! / d * up], s.ground, p.frame));
   }
   return p;
@@ -521,12 +521,12 @@ function clearance(cam: CameraState, frames?: FlightFrames): number {
 export function jumped(a: CameraState, b: CameraState, frames?: FlightFrames): boolean {
   if (a.mode !== b.mode) return true;
   const p = cameraRotationMatrix(a), q = cameraRotationMatrix(b), turn = p[6]! * q[6]! + p[7]! * q[7]! + p[8]! * q[8]!;
-  if (turn < Math.cos(Math.PI / 6) || Math.abs(Math.log2(cameraFocalPx(a) / cameraFocalPx(b))) > 1) return true;
-  const x = cameraEye(a), y = cameraEye(b), far = Math.hypot(...x) || Infinity;
-  if (!frames?.solid?.length) return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) > 0.5 * far;
+  if (turn < cos(Math.PI / 6) || Math.abs(Math.log2(cameraFocalPx(a) / cameraFocalPx(b))) > 1) return true;
+  const x = cameraEye(a), y = cameraEye(b), far = length(...x) || Infinity;
+  if (!frames?.solid?.length) return length(x[0] - y[0], x[1] - y[1], x[2] - y[2]) > 0.5 * far;
   // Near the ground the scene's numbers are too coarse. A frame that has moved on takes the camera along.
   const old = cameraPlace(a, frames), from = { ...old, frame: frames.known.find(f => sameFrame(f, old.frame)) ?? old.frame };
-  return Math.hypot(...separationPc(from, cameraPlace(b, frames))) / frames.scene.unitPc > 0.5 * Math.min(clearance(a, frames), far);
+  return length(...separationPc(from, cameraPlace(b, frames))) / frames.scene.unitPc > 0.5 * Math.min(clearance(a, frames), far);
 }
 /** Near a planet, heights flown a second. */
 const HEIGHTS_PER_SEC = 1.5;
@@ -537,7 +537,7 @@ export function cameraRefOrigin(cam: CameraState) { return cameraFrame(cam).orig
 export function enterFlyFromOrbit(cam: CameraState): void {
   const rOrbit = orbitRotationMatrix({ ...cam, winding: 1 });
   const focalPx = cameraFocalPx(cam);
-  cam.fovYDeg = 360/Math.PI*Math.atan(cam.height/(2*focalPx));
+  cam.fovYDeg = 360/Math.PI*atan2(cam.height,2*focalPx);
   const eye = cameraEye(cam);
   const backX = rOrbit[6] ?? 0;
   const backY = rOrbit[7] ?? 0;
@@ -548,7 +548,7 @@ export function enterFlyFromOrbit(cam: CameraState): void {
   const fx = -backX;
   const fy = -backY;
   const fz = -backZ;
-  const horizLen = Math.hypot(fx, fy);
+  const horizLen = length(fx, fy);
   if (horizLen > 1e-4) {
     // Right-handed SO(3) horizon frame: r0 = normalize(Z_world x f) = (-fy, fx, 0) / horizLen; d0 = r0 x f
     const r0x = -fy / horizLen;
@@ -561,7 +561,7 @@ export function enterFlyFromOrbit(cam: CameraState): void {
     const rz = rOrbit[2] ?? 0;
     const cosB = rx * r0x + ry * r0y;
     const sinB = rx * d0x + ry * d0y + rz * d0z;
-    cam.flyBankRad = Math.atan2(sinB, cosB);
+    cam.flyBankRad = atan2(sinB, cosB);
   } else {
     cam.flyBankRad = (-cam.paDeg * Math.PI) / 180;
   }
@@ -580,7 +580,7 @@ export function enterOrbitFromFly(cam: CameraState): void {
   const fwdZ = -(r[8] ?? -1);
   // Project galaxy origin onto camera look ray; if inside the galaxy, keep a local focal distance instead of snapping to 6.0!
   const tClosest = -(eye[0] * fwdX + eye[1] * fwdY + eye[2] * fwdZ);
-  const rEye = Math.hypot(eye[0], eye[1], eye[2]);
+  const rEye = length(eye[0], eye[1], eye[2]);
   const fallbackD = Math.min(Math.max(rEye * 0.45, 0.08), 6.0);
   const dEye = tClosest > 0.04 ? cameraFrame(cam).axial : fallbackD;
   // Reuse the original Euler angles when a switch did not rotate the
@@ -591,20 +591,20 @@ export function enterOrbitFromFly(cam: CameraState): void {
     const backX = r[6] ?? 0;
     const backY = r[7] ?? 0;
     const backZ = Math.min(Math.max(r[8] ?? 1, -1), 1);
-    const inclRad = Math.atan2(Math.hypot(backX,backY),backZ);
+    const inclRad = atan2(length(backX,backY),backZ);
     cam.inclDeg = Number(Math.min(Math.max((inclRad * 180) / Math.PI, 0), 180).toFixed(6));
     const w = cam.winding >= 0 ? 1 : -1;
-    if (Math.hypot(backX, backY) > 1e-5) {
-      cam.azDeg = Number(((Math.atan2(w * backX, backY) * 180) / Math.PI).toFixed(6));
+    if (length(backX, backY) > 1e-5) {
+      cam.azDeg = Number(((atan2(w * backX, backY) * 180) / Math.PI).toFixed(6));
     }
     // Exact inverse of orbitRotationMatrix position angle `pa`:
     // Row 0 of R_orbit is `cp * f0 - sp * f1` where `{f0, f1}` are orthonormal perpendicular to `back`.
     // Thus `cp = dot(r0, f0)` and `sp = -dot(r0, f1)` (0.000000 deg roll error at ALL inclinations & azimuths!).
     const azRad = (cam.azDeg * Math.PI) / 180;
-    const ci = Math.cos((cam.inclDeg * Math.PI) / 180);
-    const si = Math.sin((cam.inclDeg * Math.PI) / 180);
-    const ca = Math.cos(azRad);
-    const sa = Math.sin(azRad);
+    const ci = cos((cam.inclDeg * Math.PI) / 180);
+    const si = sin((cam.inclDeg * Math.PI) / 180);
+    const ca = cos(azRad);
+    const sa = sin(azRad);
     const f00 = w * ca;
     const f01 = -sa;
     const f10 = w * sa * ci;
@@ -615,7 +615,7 @@ export function enterOrbitFromFly(cam: CameraState): void {
     const r02 = r[2] ?? 0;
     const cosPa = r00 * f00 + r01 * f01;
     const sinPa = -(r00 * f10 + r01 * f11 + r02 * f12);
-    cam.paDeg = Number((((Math.atan2(sinPa, cosPa) * 180) / Math.PI) % 360).toFixed(6));
+    cam.paDeg = Number((((atan2(sinPa, cosPa) * 180) / Math.PI) % 360).toFixed(6));
   }
   const focalPx = cameraFocalPx(cam);
   const basePx = cam.baseScale256 * (Math.min(cam.width, cam.height) / 256);
@@ -634,8 +634,8 @@ export function enterOrbitFromFly(cam: CameraState): void {
  */
 export function orbitDragScreenDelta(cam: CameraState, dxPx: number, dyPx: number): void {
   const paRad = (cam.paDeg * Math.PI) / 180;
-  const cp = Math.cos(paRad);
-  const sp = Math.sin(paRad);
+  const cp = cos(paRad);
+  const sp = sin(paRad);
   const u = cp * dxPx + sp * dyPx;
   const v = -sp * dxPx + cp * dyPx;
   const w = cam.winding >= 0 ? 1 : -1;
@@ -681,7 +681,7 @@ export function screenPointToGalaxyTarget3D(
   const f = cameraFocalPx(cam);
   const vx = (px - cam.width/2)/f, vy = (py - cam.height/2)/f;
   const ray = [0,1,2].map(i=>vx*r[i]!+vy*r[i+3]!-r[i+6]!);
-  const norm = Math.hypot(...ray);
+  const norm = length(...ray);
   const dirX=ray[0]!/norm, dirY=ray[1]!/norm, dirZ=ray[2]!/norm;
   // 1. Check direct ray hit against 3D star-cluster / H II anchors first (enables pinpoint click-to-fly to clusters!)
   if (anchors && anchors.length > 0) {
@@ -720,10 +720,10 @@ export function screenPointToGalaxyTarget3D(
     const gx = ox + t * dirX;
     const gy = oy + t * dirY;
     const gz = oz + t * dirZ;
-    const rCyl = Math.hypot(gx, gy);
-    const r3 = Math.hypot(rCyl, gz);
-    const discW = Math.exp(-rCyl * 0.85) * Math.exp(-Math.abs(gz) / 0.085);
-    const bulgeW = 0.65 * Math.exp(-2.2 * Math.pow(Math.max(r3, 0.02), 0.5));
+    const rCyl = length(gx, gy);
+    const r3 = length(rCyl, gz);
+    const discW = exp(-rCyl * 0.85) * exp(-Math.abs(gz) / 0.085);
+    const bulgeW = 0.65 * exp(-2.2 * Math.sqrt(Math.max(r3, 0.02)));
     const score = discW + bulgeW;
     if (score > bestScore) {
       bestScore = score;
@@ -1215,7 +1215,7 @@ export function discOctaves(camera: CameraState, out: Float32Array, cells?: Int3
   for (let i=0, frequency=256; i<out.length; i+=4, frequency*=2.17) {
     if (pitch*frequency >= .5) break;
     const angle = i*.6+.47;
-    const a = Math.cos(angle), b = Math.sin(angle);
+    const a = cos(angle), b = sin(angle);
     const u=(x*a-y*b)*frequency, v=(x*b+y*a)*frequency;
     if (cells) {
       cells[i/2]=Math.floor(u);

@@ -1,3 +1,4 @@
+import { atan2 } from '../universe/det';
 import { filmDevice } from '../photometric/film/device';
 import type { ObsState } from '../photometric/types';
 import { cameraFocalPx, type CameraState } from './camera';
@@ -43,5 +44,5 @@ export function setFocalLength(c: CameraState, o: ObsState, requested: number) {
   c.zoom *= f / lens.focal;
   c.focalLength_mm = f*lens.relay;
   o.focalLengthM = f / 1000;
-  c.fovYDeg = 360/Math.PI * Math.atan(c.height/(2*cameraFocalPx(c)));
+  c.fovYDeg = 360/Math.PI * atan2(c.height,2*cameraFocalPx(c));
 }

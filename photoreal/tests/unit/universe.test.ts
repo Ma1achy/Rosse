@@ -27,6 +27,7 @@ describe('the web is the one of the Python', () => {
     for (let i = 0; i < 2000; i++) {
       const x = -40 + 0.04 * i + 1e-3;
       expect(Math.abs(det.exp(x) / Math.exp(x) - 1)).toBeLessThan(1e-14); expect(Math.abs(det.log(Math.exp(x)) - x)).toBeLessThan(2e-14);
+      expect(Math.abs(det.atan2(det.sin(x), det.cos(x)) - Math.atan2(det.sin(x), det.cos(x)))).toBeLessThan(1e-15);
       expect(Math.abs(det.sin(x) - Math.sin(x))).toBeLessThan(2e-14); expect(Math.abs(det.cos(x) - Math.cos(x))).toBeLessThan(2e-14);
     }
   });

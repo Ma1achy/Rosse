@@ -42,3 +42,18 @@ export function turn(t: number, out: { s: number; c: number }) {
 const sc = { s: 0, c: 0 };
 export const sin = (x: number) => { turn(x / 6.283185307179586, sc); return sc.s; };
 export const cos = (x: number) => { turn(x / 6.283185307179586, sc); return sc.c; };
+export const tan = (x: number) => { turn(x / 6.283185307179586, sc); return sc.s / sc.c; };
+/** Error under 1e-15 rad beside Math.atan2, and exact on the axes. */
+export function atan2(y: number, x: number): number {
+  if (y !== y || x !== x) return NaN;
+  const a = Math.abs(x), b = Math.abs(y), swap = b > a, t = swap ? a / b : a ? b / a : 0;   // 0 to 1
+  // The angle of the nearest eighth is known; what is left is under 1/16 and its series short.
+  const k = Math.round(t * 8), u = k / 8, v = (t - u) / (1 + t * u), z = v * v;
+  let s = 0; for (let i = 17; i > 0; i -= 2) s = 1 / i - z * s;
+  let r = EIGHTHS[k]! + v * s;
+  if (swap) r = 1.5707963267948966 - r;
+  if (x < 0 || Object.is(x, -0)) r = 3.141592653589793 - r;
+  return y < 0 || Object.is(y, -0) ? -r : r;
+}
+/** atan(k / 8). */
+const EIGHTHS = [0, 0.12435499454676144, 0.24497866312686414, 0.3587706702705722, 0.4636476090008061, 0.5585993153435624, 0.6435011087932844, 0.7188299996216245, 0.7853981633974483];
