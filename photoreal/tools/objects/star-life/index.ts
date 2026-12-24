@@ -2,7 +2,7 @@
 import { infection, outbreak, outbreaksNear, chooseQuarry, seenAt, type Infection, type Outbreak, type Seeding, type Star } from './rules.ts';
 export interface Edit { /** Infect this star at a year. */ star: number; begins: number; line: number }
 export interface Region { /** Record of a star at a year of its own clock. */ at(id: number, t: number): Infection | null; /** The same as a watcher at a distance sees it. */ seen(id: number, t: number, parsecs: number): Infection | null; seeded: Seeding[]; outbreaks: Outbreak[] }
-/** Works out all that can touch a list of stars about a place. For a worker, not a frame: seconds at worst (see the document). `stars(at, r)` gives the engine's own systems. */
+/** Works out all that can touch a list of stars about a place. For a worker, not a frame: some ten seconds for a full outbreak today (see the document). `stars(at, r)` gives the engine's own systems. */
 export function region(seed: number, at: [number, number, number], r: number, t: number, stars: (at: [number, number, number], r: number) => Star[], o: { imaginedLife?: boolean; edits?: Edit[] } = {}): Region {
   if (!o.imaginedLife) return { at: () => null, seen: () => null, seeded: [], outbreaks: [] };
   const list = outbreaksNear(seed, at, t, r), all = new Map<number, Star>(), out: Outbreak[] = [];

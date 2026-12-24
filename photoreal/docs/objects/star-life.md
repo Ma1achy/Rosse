@@ -97,7 +97,7 @@ Counts, not timings. "Reads" are texture reads.
 | Arc | 5 200 + 2 600 strands of 520 points in the still; 600 strands of 64 points as camera-facing strips are enough for a laptop: 77 000 triangles, additive, one pass | 1.2 MB |
 | Quarry crowd | cube map 6 x 512², made on the CPU in the background (72 past moments a texel), one read and the two-stream formula a pixel | 1.6 MB |
 | Cells near | four forms by radius on screen (`ladder.ts`): triangles over 14 px, a ball with normals from 1.2 to 24, a point, then cover only. Weights sum to 1. Cells hide each other, so at most 9 300 meshes of 14 px; under 6 million triangles in the worst view, one shell shape shared by all copies | 5 shapes x 5 levels: 28 MB |
-| Rules | a region of 60 pc: 5 900 host stars, 1 to 2 s in a worker, kept as one record of 13 numbers a star | 1 MB |
+| Rules | a region of 60 pc: 5 900 host stars; one outbreak took 11 s on one busy core here (every pair is asked; a grid of cells would cut it), so a background worker, kept as one record of 13 numbers a star | 1 MB |
 
 Settings: reference (this code), default (table above), cheap (mat map at 512², 200 strands, no cell meshes under 40 px). The default and cheap versions are designed and counted, not built.
 
