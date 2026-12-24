@@ -1,0 +1,9 @@
+[package]
+name = "whole-weather"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+sky-light = { path = "../sky-light" }
+[profile.release]
+opt-level = 3
+debug = false
