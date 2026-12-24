@@ -32,7 +32,6 @@
   "meta_class_id fs_cells": "only where a detector pixel covers two or more picture pixels; NOT run whole yet: owed on the chip",
   "near2": "telescope with a split spread function when the picture is not metered in the same pass; NOT run whole yet: owed on the chip",
   "pinhole": "not asked for by the views here; ran whole in software on 24 December 2026 in a tour of camera settings",
-  "prefix_flux": "only with a film camera on turning ground without tracking; NOT run whole yet: owed on the chip",
   "print": "only with a film camera; NOT run whole yet: owed on the chip",
   "reflectPupil": "not asked for by the views here; ran whole in software on 24 December 2026 in a tour of camera settings",
   "restrict2x": "telescope transform for very wide spread functions; NOT run whole yet: owed on the chip",

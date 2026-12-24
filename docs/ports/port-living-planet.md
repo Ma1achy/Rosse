@@ -79,11 +79,12 @@ Bindings of the trace with rings and a star, over all groups: 7 storage buffers 
 | Light tables of the clouds | red at the horizon, none below it |
 | Column of the wet world's air | clear in the visible, at 2.2 um, 10.8 um and 3 cm; shut at 2.7, 6.3 and 15 um and in the far infrared |
 | Pages under a deep sea | a view from 4 m over it: 58 pages, 1,656 before |
+| A view from 14,000 km at `usual` | had a grid of holes in the clouds; mended by a least height in `cloud_on_ray` |
 | Off changes nothing, after the last merge | 365 of 365 calls and every pixel the same |
-| `npm run typecheck`, `npm run validate:wgsl` | clean; 132 files, 0 errors |
-| All unit tests, once whole | 2,454 passed, 11 failed under load. The 8 files with these, run again alone: **3 fail** (`ism-continuity`, `soft-browser`, `splat`), and the same 3 fail on `foundation-next` without this work, two of them with the same numbers |
-| `npm run compile:wgsl` | **ends with 1:** 55 modules, 24 faults; `foundation-next` alone: 48 modules, 22 faults. Two are new. `prefix_flux` is reached now and should leave the known list. A refused pass `drawn`: see the faults |
-| Whole engine in software | three pictures at 448 x 280, 10 to 16 frames, some 8 minutes each. The galaxy's long shaders were empty there |
+| `npm run typecheck`, `npm run validate:wgsl` | clean; 167 files, 0 errors |
+| All unit tests, after the last merge | 2,856 pass, **3 fail:** `ism-continuity`, `soft-browser`, `vt-face-walk`. The same 3 fail on `foundation-next` without this work |
+| `npm run compile:wgsl` | **ends with 1:** 61 modules, 26 faults; `foundation-next` alone: 54 modules, 25 faults. New with this work: `prefix_flux` was reached and is now off the known list (not run again after that), and a refused pass `drawn`, see the faults |
+| Whole engine in software | three pictures at 448 x 280, made before the last merge; after it the body pass alone was drawn, and the check above draws a living sea in the whole engine |
 | On a card | **never run.** No time, no driver but the software one |
 
 `node tools/living/alone.mjs OUT jobs.json` draws the body pass alone in seconds; `tools/living/capture.mjs` the whole engine in minutes.
