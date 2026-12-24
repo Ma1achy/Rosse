@@ -10,6 +10,7 @@
  "view": {
   "az": 300
  },
+ "warm": 304,
  "stuffs": {
   "hide": {
    "skin": "dull",

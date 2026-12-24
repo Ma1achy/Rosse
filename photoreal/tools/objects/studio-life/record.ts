@@ -34,7 +34,7 @@ export interface PartRec {
 }
 export interface Thing {
   v: 1; id: string; /** Its words (cause, energy, life, honesty) are in life.json under the same id. */ name: string; web: string; base: string; option: 'imaginedLife';
-  seed: number; /** Metres of one unit of its parts. */ size: Num; stuffs: Record<string, StuffRec>; parts: PartRec[]; /** Metres a second it travels. */ go?: Num; view?: { az?: number; el?: number; fit?: number };
+  seed: number; /** Metres of one unit of its parts. */ size: Num; stuffs: Record<string, StuffRec>; parts: PartRec[]; /** Metres a second it travels. */ go?: Num; /** Kelvin of its skin, where parts do not say their own; without it, that of the air. */ warm?: number; view?: { az?: number; el?: number; fit?: number };
 }
 const DIR = new URL('./things/', import.meta.url);
 export const read = (id: string): Thing => JSON.parse(readFileSync(new URL(id + '.json', DIR), 'utf8')) as Thing;
