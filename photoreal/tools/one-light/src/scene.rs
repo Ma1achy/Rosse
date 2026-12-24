@@ -76,9 +76,11 @@ pub struct Scene {
     pub exposure: f32,
     /// Flat things with frames of their own (galaxies): light is kept in those.
     pub discs: Vec<Frame>,
+    /// There is more than the flat things: the scene's own box holds the rest.
+    pub rest: bool,
 }
 #[derive(Clone, Copy, Debug)]
-pub struct Frame { pub c: V, pub ax: [V; 3], pub half: V, pub pitch: f32 }
+pub struct Frame { pub c: V, pub ax: [V; 3], pub half: V, pub pitch: f32, /** thickness of its matter: wide steps must not smear it */ pub thin: f32 }
 impl Frame {
     pub fn into(&self, p: V) -> V { let q = p - self.c; V(q.dot(self.ax[0]), q.dot(self.ax[1]), q.dot(self.ax[2])) }
     pub fn out(&self, q: V) -> V { self.c + self.ax[0] * q.0 + self.ax[1] * q.1 + self.ax[2] * q.2 }
@@ -95,7 +97,7 @@ impl Scene {
         par(&mut rho, n[0] * n[1], |s, c| { let z = s / (n[0] * n[1]); for (i, v) in c.iter_mut().enumerate() { *v = dens(lo + V((i % n[0]) as f32 * h.0, (i / n[0]) as f32 * h.1, z as f32 * h.2)) } });
         let mut s = Scene { name, lo, size, n, h, rho, k, alb, g, glow: None, block: vec![], nb: [0; 3], mips: vec![], ns: [0; 3], hs: V::I, sdf: vec![],
             mat: |_, _| Mat { alb: V(0.3, 0.3, 0.3), glow: V::O, mirror: 0. }, lights: vec![], sky: |_| V::O, c: 0., slow: 0., tree: Tree::default(),
-            cam: Cam { eye: V::O, at: V::I, fov: 40. }, anim: |_, _| {}, exposure: 1., discs: vec![] };
+            cam: Cam { eye: V::O, at: V::I, fov: 40. }, anim: |_, _| {}, exposure: 1., discs: vec![], rest: false };
         s.index();
         s
     }
@@ -120,7 +122,7 @@ impl Scene {
     pub fn share(s: &Scene) -> Scene {
         Scene { name: s.name, lo: s.lo, size: s.size, n: s.n, h: s.h, rho: s.rho.clone(), k: s.k, alb: s.alb, g: s.g, glow: s.glow.clone(), block: s.block.clone(), nb: s.nb,
             mips: s.mips.iter().map(|m| Mip { n: m.n, h: m.h, rho: m.rho.clone(), glow: m.glow.clone() }).collect(), ns: s.ns, hs: s.hs, sdf: s.sdf.clone(), mat: s.mat, lights: s.lights.clone(), sky: s.sky, c: s.c, slow: s.slow,
-            tree: Tree { nodes: s.tree.nodes.clone(), list: s.tree.list.clone() }, cam: s.cam, anim: s.anim, exposure: s.exposure, discs: s.discs.clone() }
+            tree: Tree { nodes: s.tree.nodes.clone(), list: s.tree.list.clone() }, cam: s.cam, anim: s.anim, exposure: s.exposure, discs: s.discs.clone(), rest: s.rest }
     }
     /// Lights at the clock's time, and their tree.
     pub fn set_clock(&mut self, t: f32) { let f = self.anim; f(&mut self.lights, t); self.tree = Tree::build(self) }
@@ -266,7 +268,7 @@ impl Scene {
         }
     }
     /// Box of the scene as a frame.
-    pub fn frame(&self) -> Frame { Frame { c: self.lo + self.size * 0.5, ax: [V(1., 0., 0.), V(0., 1., 0.), V(0., 0., 1.)], half: self.size * 0.5, pitch: 0. } }
+    pub fn frame(&self) -> Frame { Frame { c: self.lo + self.size * 0.5, ax: [V(1., 0., 0.), V(0., 1., 0.), V(0., 0., 1.)], half: self.size * 0.5, pitch: 0., thin: 1e9 } }
     /// The matter with a share g^2 of each turn's forward peak counted as no turn (Joseph, Wiscombe, Weinman 1976): loss, share scattered, moments.
     pub fn eased(&self) -> (C, C, [f32; 3]) {
         let f = self.g * self.g;
@@ -287,11 +289,17 @@ impl Scene {
         let mut t = a;
         while t < b {
             let base = self.h.0.min(self.h.1).min(self.h.2);
-            let l = (((t * spread / base).max(1.)).log2() as usize).max(first).min(self.mips.len() - 1);
+            let mut l = (((t * spread / base).max(1.)).log2() as usize).max(first).min(self.mips.len() - 1);
+            let mut stop = b;
+            for f in &self.discs {
+                let (z, w) = ((o + d * t - f.c).dot(f.ax[2]), d.dot(f.ax[2]));
+                let edge = 2.5 * f.thin;
+                if z.abs() <= edge { l = l.min((f.thin / base).max(1.).log2() as usize) } else if z * w < 0. { stop = stop.min(t + (z.abs() - edge * 0.98) / w.abs()) }
+            }
             let m = &self.mips[l];
             // Step: the way through about one cell, so that flat cells are crossed quickly along their long side.
             let st = 0.9 / ((d.0 / m.h.0).abs().max((d.1 / m.h.1).abs()).max((d.2 / m.h.2).abs()));
-            let e = (t + st).min(b);
+            let e = (t + st).min(stop);
             let q = o + d * (0.5 * (t + e)) - self.lo;
             let i = ((q.0 / m.h.0) as usize).min(m.n[0] - 1) + m.n[0] * (((q.1 / m.h.1) as usize).min(m.n[1] - 1) + m.n[1] * ((q.2 / m.h.2) as usize).min(m.n[2] - 1));
             cnt.reads += 1;
@@ -321,10 +329,10 @@ impl Scene {
 #[derive(Default)]
 pub struct Tree { pub nodes: Vec<Node>, pub list: Vec<Light> }
 #[derive(Clone, Debug)]
-pub struct Node { pub p: V, pub i: C, pub wide: f32, pub side: f32, pub kids: Vec<u32>, pub from: u32, pub to: u32 }
+pub struct Node { /** place of the member nearest the middle: a middle can lie inside a wall */ pub p: V, pub i: C, pub wide: f32, pub side: f32, pub kids: Vec<u32>, pub from: u32, pub to: u32 }
 impl Tree {
     pub fn build(sc: &Scene) -> Tree {
-        let mut t = Tree { nodes: vec![], list: sc.lights.iter().filter(|l| !l.strong && l.on > 0.).copied().collect() };
+        let mut t = Tree { nodes: vec![], list: sc.lights.iter().filter(|l| !l.strong).copied().collect() };
         if t.list.is_empty() { return t }
         let side = sc.size.max();
         let key = |p: V| { let q = (p - sc.lo) / side; let mut k = 0u64; for b in (0..12).rev() { for a in 0..3 { k = k << 1 | ((q.at(a).clamp(0., 0.99999) * 4096.) as u64 >> b & 1) } } k };
@@ -345,8 +353,10 @@ impl Tree {
             if self.nodes[me].kids.len() == 1 { let k = self.nodes[me].kids[0] as usize; let c = self.nodes[k].clone(); self.nodes[me] = c; return me as u32 }
         }
         let (mut i, mut p, mut w) = (V::O, V::O, 0.);
-        for l in &self.list[a..b] { let q = l.i * l.on; i += q; p += l.p * q.sum(); w += q.sum() }
+        // Places by full strength: a lamp that dims or goes out moves nothing and leaves the tree as it is.
+        for l in &self.list[a..b] { i += l.i * l.on; p += l.p * l.i.sum(); w += l.i.sum() }
         p = p / w.max(1e-30);
+        p = self.list[a..b].iter().map(|l| l.p).min_by(|x, y| (*x - p).len().total_cmp(&(*y - p).len())).unwrap();
         let wide = self.list[a..b].iter().map(|l| (l.p - p).len() + l.r).fold(0., f32::max);
         let m = &mut self.nodes[me];
         m.p = p; m.i = i; m.wide = wide;
@@ -359,7 +369,7 @@ impl Tree {
         loop {
             let m = &self.nodes[at];
             if m.kids.is_empty() { let n = (m.to - m.from) as f32; let j = m.from as usize + ((r.f() * n) as usize).min(n as usize - 1); return Some((self.list[j], pr / n)) }
-            let w: Vec<f32> = m.kids.iter().map(|&k| { let c = &self.nodes[k as usize]; let v = c.p - x; c.i.sum() / v.dot(v).max(c.wide * c.wide).max(1e-6) }).collect();
+            let w: Vec<f32> = m.kids.iter().map(|&k| { let c = &self.nodes[k as usize]; let v = c.p - x; (c.i.sum() + 1e-20) / v.dot(v).max(c.wide * c.wide).max(1e-6) }).collect();
             let s: f32 = w.iter().sum();
             let (mut u, mut j) = (r.f() * s, 0);
             while j + 1 < w.len() && u > w[j] { u -= w[j]; j += 1 }

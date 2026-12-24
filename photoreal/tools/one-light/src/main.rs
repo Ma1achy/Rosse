@@ -22,9 +22,10 @@ fn picture(p: &str, base: &[C], v: &[truth::Parts]) {
 pub fn make(how: &str, sc: &Scene, bytes: usize) -> Kept {
     let mut c = Choice::at(bytes);
     match how {
-        "plan" => plan(sc, bytes), "cache" => cache(sc, bytes), "cascade" => cascade(sc, bytes), "probes" => probes(sc, bytes),
-        h if h.starts_with("choice") => {
-            for o in h.split('+').skip(1) { let (k, v) = o.split_once('=').unwrap(); match k { "nc" => c.nc = v.parse().unwrap(), "rays" => c.rays = v.parse().unwrap(), "rounds" => c.rounds = v.parse().unwrap(), "open" => c.open = v.parse().unwrap(), "split" => c.split = v == "1", "guard" => c.guard = v == "1", "even" => c.even = v == "1", _ => panic!("{k}") } }
+        "plan" => plan(sc, bytes, 4), "plan9" => plan(sc, bytes, 9), "cache" => cache(sc, bytes), "cascade" => cascade(sc, bytes), "probes" => probes(sc, bytes),
+        h if h.starts_with("choice") || h == "lean" => {
+            if h == "lean" { c.rays = 16; c.rounds = 3; c.sky = 48 }
+            for o in h.split('+').skip(1) { let (k, v) = o.split_once('=').unwrap(); match k { "nc" => c.nc = v.parse().unwrap(), "rays" => c.rays = v.parse().unwrap(), "rounds" => c.rounds = v.parse().unwrap(), "open" => c.open = v.parse().unwrap(), "split" => c.split = v == "1", "guard" => c.guard = v == "1", "even" => c.even = v == "1", "sky" => c.sky = v.parse().unwrap(), "short" => c.short = v.parse().unwrap(), "wide" => c.wide = v.parse().unwrap(), "cut" => c.cut = v.parse().unwrap(), _ => panic!("{k}") } }
             mixture(sc, &c)
         }
         _ => panic!("{how}"),

@@ -39,7 +39,7 @@ fn still_lights(_: &mut Vec<Light>, _: f32) {}
 pub fn build(name: &str) -> Scene {
     match name {
         "galaxy" => {
-            let f = Frame { c: V::O, ax: [V(1., 0., 0.), V(0., 1., 0.), V(0., 0., 1.)], half: V(12., 12., 1.5), pitch: 0.28 };
+            let f = Frame { c: V::O, ax: [V(1., 0., 0.), V(0., 1., 0.), V(0., 0., 1.)], half: V(12., 12., 1.5), pitch: 0.28, thin: 0.13 };
             let d = move |p: V| disc(p, 0.28, 5);
             let mut s = Scene::assemble("galaxy", V(-12., -12., -1.5), V(24., 24., 3.), [289, 289, 49], V(1.7, 2.3, 3.0), V(0.62, 0.6, 0.55), 0.42, move |p| d(p)[0])
                 .glowing([OLD, YOUNG], move |p| { let q = d(p); [q[1], q[2]] });
@@ -51,9 +51,9 @@ pub fn build(name: &str) -> Scene {
         "three" => {
             let ax = |n: V, spin: f32| { let n = n.unit(); let (u, v) = n.frame(); [u * spin.cos() + v * spin.sin(), v * spin.cos() - u * spin.sin(), n] };
             let fr = vec![
-                Frame { c: V(-3.5, -1., 0.5), ax: ax(V(0.35, -0.55, 0.75), 0.3), half: V(12., 12., 1.5) * 0.62, pitch: 0.28 },
-                Frame { c: V(6.4, 3.2, 1.8), ax: ax(V(-0.8, -0.35, 0.35), 1.1), half: V(12., 12., 1.5) * 0.42, pitch: 0.33 },
-                Frame { c: V(3.6, -4.6, -3.4), ax: ax(V(0.1, 0.25, 0.95), 2.), half: V(12., 12., 1.5) * 0.33, pitch: 0.24 }];
+                Frame { c: V(-3.5, -1., 0.5), ax: ax(V(0.35, -0.55, 0.75), 0.3), half: V(12., 12., 1.5) * 0.62, pitch: 0.28, thin: 0.13 * 0.62 },
+                Frame { c: V(6.4, 3.2, 1.8), ax: ax(V(-0.8, -0.35, 0.35), 1.1), half: V(12., 12., 1.5) * 0.42, pitch: 0.33, thin: 0.13 * 0.42 },
+                Frame { c: V(3.6, -4.6, -3.4), ax: ax(V(0.1, 0.25, 0.95), 2.), half: V(12., 12., 1.5) * 0.33, pitch: 0.24, thin: 0.13 * 0.33 }];
             let g = fr.clone();
             let d = move |p: V| { let mut t = [0f32; 3]; for (i, f) in g.iter().enumerate() { let s = f.half.0 / 12.; let q = f.into(p) / s; if q.2.abs() < 1.6 && q.0.abs() < 12. && q.1.abs() < 12. { let e = disc(q, f.pitch, 40 + i as u64); t[0] += e[0] / s; t[1] += e[1] / s * 0.8; t[2] += e[2] / s * 0.8; } } t };
             let e = d.clone();
@@ -231,7 +231,6 @@ pub fn build(name: &str) -> Scene {
             let tilt = 0.42f32;
             let up = V(0., -tilt.sin(), tilt.cos());
             let (e1, e2) = (V(1., 0., 0.), V(0., tilt.cos(), tilt.sin()));
-            let _ = (e1, e2);
             let mut s = Scene::assemble("rings", V(-5.2, -5.2, -2.6), V(10.4, 10.4, 5.2), [321, 321, 161], V(9., 9.6, 10.5), V(0.88, 0.8, 0.7), -0.25, move |p| {
                 let z = p.dot(up);
                 let r = (p - up * z).len();
@@ -241,7 +240,9 @@ pub fn build(name: &str) -> Scene {
             }).solid([209, 209, 105], |p| (p.len() - 1.9).min((p - V(2.5, -4.0, 0.7)).len() - 0.36 - 0.05 * (fbm(p * 4., 4, 5) - 0.5)), |p, _| {
                 if p.len() < 2.05 { let z = V(0., -(0.42f32).sin(), (0.42f32).cos()).dot(p) / 1.9; let b = noise(V(z * 9. + 0.25 * fbm(p * 2., 3, 9), 0.5, 0.5), 5) + 0.5 * noise(V(z * 23., 0.5, 0.5), 6); matt(V(0.72, 0.56, 0.38) * (0.62 + 0.38 * b)) } else { matt(V(0.42, 0.41, 0.4) * (0.7 + 0.6 * fbm(p * 6., 4, 3))) }
             });
-            s.lights = vec![Light { far: true, ..Light::new(1, V(-0.80, 0.52, 0.30).unit(), 0.002, grey(3.2), true) }];
+            s.discs = vec![Frame { c: V::O, ax: [e1, e2, up], half: V(4.8, 4.8, 0.075), pitch: 0., thin: 0.03 }];
+            s.rest = true;
+            s.lights = vec![Light { far: true, ..Light::new(1, V(-0.80, 0.35, 0.42).unit(), 0.002, grey(3.2), true) }];
             s.sky = |_| V::O;
             s.cam = Cam { eye: V(5.8, -11.5, 3.1), at: V(0.75, -0.8, 0.0), fov: 40. };
             s.exposure = 1.2;

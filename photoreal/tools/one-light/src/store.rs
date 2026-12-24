@@ -11,6 +11,8 @@ pub enum Kind {
 }
 #[derive(Clone, Copy)]
 pub struct Bx { pub lo: V, pub cell: V, pub kids: u32, pub at: u32, pub depth: u8 }
+/// Height of a disc's cells over their width.
+pub const FLAT: f32 = 0.13;
 const NONE: u32 = u32::MAX;
 pub struct Store {
     pub parts: Vec<(Frame, Kind, usize)>,
@@ -41,12 +43,13 @@ impl Store {
     }
     /// Boxes halved where matter changes most, at hard things and at lamps, until `count` points are used.
     pub fn boxes(sc: &Scene, count: usize, guard: bool) -> Store {
-        let frames = if sc.discs.is_empty() { vec![sc.frame()] } else { sc.discs.clone() };
+        let mut frames = sc.discs.clone();
+        if frames.is_empty() || sc.rest { frames.push(sc.frame()) }
         let (mut parts, mut pts, mut side) = (vec![], vec![], vec![]);
         for f in &frames {
             let share = count / frames.len();
             // First boxes about even in size, flat where the thing is flat.
-            let flat = if sc.discs.is_empty() { 1. } else { 0.4 };
+            let flat = if f.pitch == 0. { 1. } else { FLAT };
             let big = f.half.0.max(f.half.1) * 2. / 3.;
             let root = [(f.half.0 * 2. / big).ceil() as usize, (f.half.1 * 2. / big).ceil() as usize, (f.half.2 * 2. / (big * flat)).ceil() as usize];
             let c0 = V(f.half.0 * 2. / root[0] as f32, f.half.1 * 2. / root[1] as f32, f.half.2 * 2. / root[2] as f32) / 4.;
@@ -124,10 +127,12 @@ impl Store {
     pub fn near(&self, sc: &Scene, p: V, t: &mut Tally) -> Near { self.near_for(sc, p, self.guard, t) }
     pub fn near_for(&self, sc: &Scene, p: V, guard: bool, t: &mut Tally) -> Near {
         let mut best = (0, 1e30f32, V::O);
+        // The first thing whose own frame holds the place, or the nearest.
         for (i, (f, _, _)) in self.parts.iter().enumerate() {
             let q = f.into(p);
             let m = (q.0 / f.half.0).abs().max((q.1 / f.half.1).abs()).max((q.2 / f.half.2).abs());
             if m < best.1 { best = (i, m, q) }
+            if m <= 1. && sc.rest { break }
         }
         let (f, kind, off) = &self.parts[best.0];
         let q = best.2;

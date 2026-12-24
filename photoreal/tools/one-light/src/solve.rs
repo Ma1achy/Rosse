@@ -7,7 +7,8 @@ use crate::{base::*, beam::*, scene::*, store::*};
 pub struct Fields { pub strong: Vec<Sh>, pub weak: Vec<Sh>, pub env: Vec<Sh>, pub rep: Vec<Sh> }
 #[derive(Clone, Copy)]
 pub struct Opts { pub rays: usize, pub nc: usize, pub rounds: usize, /// Lamps nearer than two cells are left to the reader.
-    pub split: bool, pub open: f32 }
+    pub split: bool, pub open: f32, /// How fast steps grow with distance, over the width between rays.
+    pub wide: f32 }
 
 /// Share of a lamp at distance `d` that belongs to the store, not the reader.
 #[inline] pub fn far_share(d: f32, side: f32) -> f32 { smooth(side, 2. * side, d) }
@@ -57,6 +58,69 @@ pub fn weak(sc: &Scene, st: &Store, o: &Opts, cnt: &Count) -> (Vec<Sh>, Vec<Sh>)
     });
     (v.iter().map(|e| e[0]).collect(), v.iter().map(|e| e[1]).collect())
 }
+/// For each box one fixed cut of at most `most` groups, the same for all its points, and at each point how much of
+/// each group gets through (its middle band). Read back, the groups are summed whole with their true direction.
+#[derive(Default)]
+pub struct Cuts { pub most: usize, pub node: Vec<Vec<u32>>, pub through: Vec<f32> }
+pub fn cuts(sc: &Scene, st: &Store, most: usize, nc: usize, cnt: &Count) -> (Cuts, Vec<Sh>) {
+    let nb = st.pts.len() / 125;
+    let tr = &sc.tree;
+    let mut node = vec![vec![]; nb];
+    par(&mut node, 16, |s, out| {
+        let mut t = Tally::default();
+        for (j, e) in out.iter_mut().enumerate() {
+            let p = &st.pts[(s + j) * 125..(s + j) * 125 + 125];
+            let c = p[62];
+            let r = (p[124] - c).len();
+            // Open the group that could be most wrong until the list is full. Ties fall to the lower number.
+            let pull = |k: u32| { let m = &tr.nodes[k as usize]; let d = ((m.p - c).len() - r).max(0.35 * r); let q = m.i.sum() / (d * d); (q, if m.kids.is_empty() { 0. } else { q * (m.wide / d).min(1.) }) };
+            let mut l: Vec<(f32, u32)> = vec![(pull(0).1, 0)];
+            loop {
+                let Some(b) = (0..l.len()).filter(|&i| l[i].0 > 0. && l.len() - 1 + tr.nodes[l[i].1 as usize].kids.len() <= most).max_by(|&a, &b| l[a].0.total_cmp(&l[b].0).then(l[b].1.cmp(&l[a].1))) else { break };
+                let k = l.swap_remove(b).1;
+                for &c in &tr.nodes[k as usize].kids { l.push((pull(c).1, c)); t.sums += 1 }
+            }
+            let mut l: Vec<u32> = l.into_iter().map(|x| x.1).collect();
+            l.sort();
+            *e = l;
+        }
+        cnt.add(t);
+    });
+    let mut v = vec![(SH0, 0f32); 0];
+    v.resize(st.pts.len(), (SH0, 0.));
+    let mut through = vec![0f32; st.pts.len() * most];
+    par(&mut through, 125 * most, |s, out| {
+        let b = s / (125 * most);
+        let mut t = Tally::default();
+        for i in 0..125 {
+            let x = st.pts[b * 125 + i];
+            if !is_used(sc, st, b * 125 + i) { continue }
+            for (q, &k) in node[b].iter().enumerate() {
+                let m = &tr.nodes[k as usize];
+                let g = m.p - x;
+                let d = g.len().max(1e-6);
+                t.rays += 1;
+                if !sc.sdf.is_empty() { t.reads += 12; if sc.hit(x, g / d, d).is_some() { continue } }
+                let mut a = 0.;
+                sc.coarse(x, g / d, d, 1, 0.2, &mut t, |a0, a1, r, _, _| { a += r * (a1 - a0); true });
+                out[i * most + q] = (-(sc.k.1 * a)).exp();
+            }
+        }
+        cnt.add(t);
+    });
+    let mut all = vec![SH0; st.pts.len()];
+    par(&mut all, 125, |s, out| for (i, e) in out.iter_mut().enumerate() { for (q, &k) in node[s / 125].iter().enumerate() {
+        let w = through[(s + i) * most + q];
+        if w <= 0. { continue }
+        let m = &tr.nodes[k as usize];
+        let g = m.p - st.pts[s + i];
+        let d2 = g.dot(g).max(1e-9);
+        sh_add(e, g / d2.sqrt(), m.i * bands(sc, w) * (1. / d2.max(m.wide * m.wide).max(0.25 * st.side[s + i] * st.side[s + i])), nc)
+    } });
+    (Cuts { most, node, through }, all)
+}
+/// What gets through in every band, from the middle one.
+pub fn bands(sc: &Scene, w: f32) -> C { if sc.k.1 <= 0. { return V::I * w } let q = |k: f32| w.powf(k / sc.k.1); V(q(sc.k.0), w, q(sc.k.2)) }
 /// Strong lights put into the harmonics too (the caching rival's own way).
 pub fn strong_sh(sc: &Scene, st: &Store, ls: &[Light], nc: usize, cnt: &Count) -> Vec<Sh> {
     let (k, _, _) = sc.eased();
@@ -96,7 +160,7 @@ pub fn env(sc: &Scene, st: &Store, o: &Opts, cnt: &Count) -> Vec<Sh> {
                 t.reads += if sc.sdf.is_empty() { 0 } else { 12 };
                 t.rays += 1;
                 let (mut a, mut c) = (0., V::O);
-                sc.coarse(x, d, th.unwrap_or(1e9), 0, om.sqrt(), &mut t, |t0, t1, r, m, i| {
+                sc.coarse(x, d, th.unwrap_or(1e9), 0, o.wide * om.sqrt(), &mut t, |t0, t1, r, m, i| {
                     let da = r * (t1 - t0);
                     if !m.glow.is_empty() { let g = m.glow[i]; if g[0] + g[1] > 0. { c += (col[0] * g[0] + col[1] * g[1]) * (-(k * (a + 0.5 * da))).exp() * (t1 - t0) } }
                     a += da;
@@ -162,7 +226,7 @@ pub fn gather(sc: &Scene, st: &Store, kept: Option<&[Sh]>, ls: &[(Light, &Beam)]
         let mut t = Tally::default();
         for (j, e) in out.iter_mut().enumerate() {
             if !is_used(sc, st, s + j) { continue }
-            for &d in &dirs { sh_add(e, d, pick_up(sc, st, st.pts[s + j], d, om.sqrt(), kept, ls, o.nc, &mut t) * om, o.nc) }
+            for &d in &dirs { sh_add(e, d, pick_up(sc, st, st.pts[s + j], d, o.wide * om.sqrt(), kept, ls, o.nc, &mut t) * om, o.nc) }
         }
         cnt.add(t);
     });
@@ -206,9 +270,9 @@ pub fn repeated(sc: &Scene, st: &Store, kept: &[Sh], ls: &[(Light, &Beam)], o: &
 }
 
 /// Planes of cells along 24 directions, four numbers a cell: the grid of `sky-light.md`, plain form.
-pub struct Sweep { pub n: [usize; 3], h: V, dirs: Vec<(V, usize)>, rho: Vec<f32>, wall: Vec<Option<(V, Mat, u32)>>, glow: Vec<C>, lamps: Vec<C> }
+pub struct Sweep { pub n: [usize; 3], h: V, dirs: Vec<(V, usize)>, rho: Vec<f32>, wall: Vec<Option<(V, Mat, u32)>>, glow: Vec<C>, lamps: Vec<C>, nc: usize }
 impl Sweep {
-    pub fn new(sc: &Scene, st: &Store) -> Sweep {
+    pub fn new(sc: &Scene, st: &Store, nc: usize) -> Sweep {
         let Kind::Even { n } = st.parts[0].1 else { panic!("even blocks only") };
         let h = V(sc.size.0 / n[0] as f32, sc.size.1 / n[1] as f32, sc.size.2 / n[2] as f32);
         let mut dirs = vec![];
@@ -235,7 +299,7 @@ impl Sweep {
         });
         let mut lamps = vec![V::O; m];
         for l in &sc.tree.list { let q = (l.p - sc.lo) * V(1. / h.0, 1. / h.1, 1. / h.2); let c = |a: usize| (q.at(a).max(0.) as usize).min(n[a] - 1); lamps[c(0) + n[0] * (c(1) + n[1] * c(2))] += l.i * (l.on / (h.0 * h.1 * h.2)) }
-        Sweep { n, h, dirs, rho: cell.iter().map(|c| c.0).collect(), wall: cell.iter().map(|c| c.1).collect(), glow: cell.iter().map(|c| c.2).collect(), lamps }
+        Sweep { n, h, dirs, rho: cell.iter().map(|c| c.0).collect(), wall: cell.iter().map(|c| c.1).collect(), glow: cell.iter().map(|c| c.2).collect(), lamps, nc }
     }
     /// One pass. `seed`: 0 lamps only, 1 sky and glow only, 2 light turned from `kept` and from `beam` (a cell's strong light, turned once).
     pub fn pass(&self, sc: &Scene, seed: usize, kept: &[Sh], beam: &(dyn Fn(usize, V) -> C + Sync), cnt: &Count) -> Vec<Sh> {
@@ -257,7 +321,7 @@ impl Sweep {
                 for y in 0..n[c] { for x in 0..n[b] {
                     let o = i * st[a] + x * st[b] + y * st[c];
                     if let Some((nn, mt, to)) = &self.wall[o] {
-                        v[o] = if nn.dot(w) <= 0. { V::O } else if seed == 1 { mt.glow } else if seed == 2 { mt.alb * (sh_eval(&kept[*to as usize], *nn, COS, 4) + beam(o, V::O)) } else { V::O };
+                        v[o] = if nn.dot(w) <= 0. { V::O } else if seed == 1 { mt.glow } else if seed == 2 { mt.alb * (sh_eval(&kept[*to as usize], *nn, COS, self.nc) + beam(o, V::O)) } else { V::O };
                         continue;
                     }
                     let j = i as i32 + up;
@@ -285,12 +349,12 @@ impl Sweep {
         cnt.add(Tally { reads: m * 24 * 5, sums: 0, rays: 0 });
         let om = 12.566371 / self.dirs.len() as f32;
         let mut f = vec![SH0; m];
-        par(&mut f, 512, |s, out| for (j, e) in out.iter_mut().enumerate() { for (d, v) in all.iter().enumerate() { sh_add(e, -self.dirs[d].0, v[s + j] * om, 4) } });
+        par(&mut f, 512, |s, out| for (j, e) in out.iter_mut().enumerate() { for (d, v) in all.iter().enumerate() { sh_add(e, -self.dirs[d].0, v[s + j] * om, self.nc) } });
         f
     }
 }
-pub fn sweep_all(sc: &Scene, st: &Store, ls: &[(Light, &Beam)], rounds: usize, cnt: &Count) -> Fields {
-    let sw = Sweep::new(sc, st);
+pub fn sweep_all(sc: &Scene, st: &Store, ls: &[(Light, &Beam)], rounds: usize, nc: usize, cnt: &Count) -> Fields {
+    let sw = Sweep::new(sc, st, nc);
     let (k, _, chi) = sc.eased();
     let none = |_: usize, _: V| V::O;
     let weak = if sc.tree.list.is_empty() { vec![SH0; st.pts.len()] } else { sw.pass(sc, 0, &[], &none, cnt) };
@@ -302,7 +366,7 @@ pub fn sweep_all(sc: &Scene, st: &Store, ls: &[(Light, &Beam)], rounds: usize, c
     } cnt.add(t) }); g };
     let beam = |o: usize, d: V| -> C { let mut s = V::O; match &sw.wall[o] { Some((n, _, _)) => for (l, c) in &got[o] { s += *c * (l.dot(*n).max(0.) * 0.31830989) }, None => for (l, c) in &got[o] { s += *c * (0.07957747 * (1. + 3. * chi[1] * l.dot(d)).max(0.)) } } s };
     let first = sw.pass(sc, 2, &add(&weak, &env), &beam, cnt);
-    let rep = settle(first, rounds, 4, |x| sw.pass(sc, 2, x, &none, cnt));
+    let rep = settle(first, rounds, nc, |x| sw.pass(sc, 2, x, &none, cnt));
     Fields { strong: vec![], weak, env, rep }
 }
 
