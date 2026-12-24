@@ -1,6 +1,6 @@
 # Skin of edmontosaurus: thin, small pebbles with larger ones in clusters, and a fleshy crest (source 12). Colour not known; its mummies hint only at bands (PRIOR). Ours: sand and brown bands, pale below.
 air .92
-skin * grain=.009 high=.16 net=.06 deep=.035 wave=.010 mel=1.0 yel=.30 red=.38 belly=.22 rough=.66 blue=.05
+skin * grain=.009 high=.16 net=.06 deep=.035 wave=.010 mel=1.0 yel=0.26 red=.38 belly=.22 rough=.66 blue=.05
 skin trunk*,loin* grain=.010 big=.040 share=.12 nip=.03 net=.08 wave=.015 under=.10
 skin tail* grain=.012 big=.035 share=.10 net=.06
 skin neck* grain=.007 net=.050 deep=.060 under=.055

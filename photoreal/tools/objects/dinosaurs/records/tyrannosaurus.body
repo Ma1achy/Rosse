@@ -9,8 +9,8 @@ bone jaw head from=.075,-.300,0 len=1.275 dir=-6 range=-45,1,-2,2,-1,1
 chain loin root n=2 len=.62 dir=180 from=0,0,0 range=-3,3,-3,3,-2,2
 chain tail loin2 n=18 len=5.75 dir=178,177,179,181,183,181,178 range=-9,9,-9,9,-3,3
 bone femur~ root from=0,-.40,.40 len=1.321 dir=-60 splay=4 r=.12,.095,.115 front=1,0,0 k=.06 range=-55,60,-10,20,-10,10
-bone tibia~ femur~ len=1.18 dir=-113 splay=-4 r=.115,.075,.085 front=1,0,0 k=.05 range=-75,50,-3,3,-4,4
-bone mtars~ tibia~ len=.70 dir=-66 splay=0 r=.090,.080,.105 front=1,0,0 k=.05 range=-50,60,-3,3,-4,4
+bone tibia~ femur~ len=1.18 dir=-113 splay=-4 r=.135,.095,.105 front=1,0,0 k=.05 range=-75,50,-3,3,-4,4
+bone mtars~ tibia~ len=.70 dir=-66 splay=0 r=.115,.105,.130 front=1,0,0 k=.05 range=-50,60,-3,3,-4,4
 bone toe~ mtars~ len=.27 dir=-7 front=.2,0,1 range=-60,50,-4,4,-3,3
 chain toec~ toe~ n=2 len=.34 dir=-7,-5 r=.072,.062,.050 k=.03 range=-20,40
 chain toeb~ toe~ n=3 len=.50 from=-.02,-.012,-.105 dir=-6,-7,-4 splay=-23 r=.078,.066,.050 k=.03 range=-20,40
@@ -75,12 +75,18 @@ loft mandible kind=bone k=.012 by=edges
   jaw .82 .000 -.198 .130 2.4 2.2
   jaw .93 -.004 -.190 .108 2.3 2.2
   jaw .985 -.012 -.165 .082
-ball throat jaw .16 -.12 0 r=.32,.17,.20 k=.12
+ball throat jaw .16 -.12 0 r=.26,.12,.17 k=.10
 ball chewer~ head .13 -.10 .24 r=.24,.22,.115 k=.09
-knob browa~ head .425 .225 .185 r=.095,.030,.045 k=.05
-knob browb~ head .315 .205 .255 r=.095,.030,.040 k=.05
+knob browa~ head .432 .235 .185 r=.085,.036,.050 k=.030
+knob browb~ head .300 .205 .262 r=.090,.036,.046 k=.030
 
-dent before-eye~ head .515 .05 .19 r=.13,.09,.04 amp=.028
+dent before-eye~ head .55 .02 .175 r=.150,.105,.05 amp=.050
+dent nose-side~ head .74 .03 .165 r=.10,.05,.03 amp=.018
+knob jugal~ head .36 -.165 .295 r=.115,.040,.035 k=.035
+knob jawhinge~ head .115 -.235 .315 r=.075,.085,.035 k=.05
+knob nasal~ head .60 .222 .070 r=.27,.022,.030 k=.030
+swell lipup~ head .74 -.255 .150 r=.36,.032,.05 amp=.016
+swell lipdown~ jaw .66 .000 .140 r=.36,.032,.05 amp=.012
 dent behind-eye~ head .215 .10 .36 r=.055,.075,.03 amp=.016
 eye eye~ head .360 .118 .250 r=.056 yaw=56 pitch=0 tilt=4 open=1.0 h=.40,.46 lid=.009
 cut nostril~ k=.006
@@ -94,8 +100,8 @@ muscle thighfront~ trunk1 .5 -.20 .44 : femur .45 .20 .04 : tibia .05 .13 0  w=.
 muscle ham~ loin2 .7 -.18 .36 : femur .50 -.20 .05 : tibia .20 -.10 0  w=.30,.32,.12 t=.17 k=.12
 muscle tailthigh~ tail8 .5 -.12 .13 : tail3 .5 -.17 .25 : femur .34 -.14 0  w=.13,.24,.13 t=.15 k=.13
 muscle inner~ loin1 .4 -.50 .14 : femur .55 -.06 -.08 : tibia .06 -.02 -.06  w=.28,.22,.10 t=.13 k=.11
-muscle calf~ femur .90 -.08 .02 : tibia .32 -.15 .01 : mtars .03 -.08 0  w=.18,.24,.085 t=.19 tend=0,.35 k=.07
-muscle shin~ femur .97 .08 .01 : tibia .28 .10 .02 : mtars .05 .07 0  w=.11,.13,.06 t=.09 tend=0,.35 k=.06
+muscle calf~ femur .90 -.08 .02 : tibia .34 -.17 .01 : mtars .03 -.08 0  w=.20,.28,.10 t=.22 tend=0,.35 k=.07
+muscle shin~ femur .97 .08 .01 : tibia .30 .115 .02 : mtars .05 .07 0  w=.13,.16,.075 t=.11 tend=0,.35 k=.06
 ball knee~ tibia .02 .07 0 r=.12,.13,.11 k=.07
 ball hock~ mtars .02 -.02 0 r=.09,.115,.095 k=.05
 ball ankle~ mtars .93 0 0 r=.10,.10,.14 k=.06

@@ -23,7 +23,9 @@ impl One {
         let air = crate::hide::line_of(&coat, "air").map_or(0.9, |l| l.name.parse::<f64>().unwrap());
         let (c, v) = middle(&beast.skin.m.p, &beast.skin.m.t);
         let mass = v * 1000.0 * air;
-        let rig = Rig::new(&beast.body, c, mass, g, who.seed);
+        let mut rig = Rig::new(&beast.body, c, mass, g, who.seed);
+        // legs of the heaviest stand as columns (`straight` line of the coat): the shared walker bends every leg alike before it steps
+        if let Some(l) = crate::hide::line_of(&coat, "straight") { rig.low *= l.name.parse::<f64>().unwrap(); }
         One { beast, hide, rig, mass, kind: kind.into() }
     }
     pub fn body(&self) -> &Body { &self.beast.body }
@@ -180,7 +182,8 @@ pub fn dress(o: &One, fr: Vec<Fr>, eye: &Eye, inv: &(dyn Fn(V) -> V + Sync), sca
         };
         let mut m = h.m;
         for p in &mut m.p { *p = *p * scale; }
-        a.sheets.push(Sheet { uv: h.uv, col, mat: vec![mi; n], m });
+        let uv = if h.stuff == Part::Plate { h.uv.iter().map(|q| [q[1], q[0]]).collect() } else { h.uv };
+        a.sheets.push(Sheet { uv, col, mat: vec![mi; n], m });
     }
     a
 }

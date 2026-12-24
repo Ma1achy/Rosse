@@ -1,6 +1,6 @@
 # Skin of stegosaurus: small polygons with rosettes round larger ones, known from its cousin Hesperosaurus, whose plates wore horn with fine upright grooves (source 23, PRIOR). Colour not known.
 air .92
-skin * grain=.010 high=.16 net=.055 deep=.035 wave=.008 mel=1.35 yel=.40 red=.24 belly=.34 rough=.68 blue=.06
+skin * grain=.010 high=.16 net=.055 deep=.035 wave=.008 mel=1.35 yel=0.32 red=.24 belly=.34 rough=.68 blue=.06
 skin trunk*,loin* grain=.012 big=.038 share=.17 nip=.05 net=.07 wave=.012 under=.09
 skin tail* big=.030 share=.14 nip=.05
 skin neck* grain=.010 big=.028 share=.20 nip=.08 net=.045 deep=.055
