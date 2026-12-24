@@ -23,7 +23,9 @@
  "place": {
   "sun": 900,
   "shade": 0.5,
-  "sink": 279
+  "sink": 279,
+  "water": 400,
+  "source": "a cable from a field of floats at the surface"
  },
  "state": {
   "worn": 0.7

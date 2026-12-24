@@ -13,7 +13,7 @@ pub fn kardashev(w: f64) -> f64 { (w.log10() - 6.0) / 10.0 }
 /// Temperature of a thin plate facing a star, shining from `faces` faces, having sent `away` of the light off as useful power elsewhere.
 pub fn plate(lum: f64, d: f64, faces: f64, away: f64) -> f64 { (lum * (1.0 - away) / (4.0 * PI * d * d) / (faces * SIGMA)).powf(0.25) }
 pub fn budget(r: &Rec) -> Budget {
-    let power = r.crew * r.each + r.work; let collect = collector(power, r.sun, r.shade, r.cell); let flux = face(r.trad, r.sink); let radiate = power / (2.0 * flux);
+    let made = r.crew * r.each + r.work; let collect = collector(made, r.sun, r.shade, r.cell); /* sunlight led in as light ends as heat too */ let power = made + r.raw.n("need.sunlight", 0.0); let flux = match r.raw.n("place.water", 0.0) { h if h > 0.0 => 0.5 * h * (r.trad - r.sink), _ => face(r.trad, r.sink) }; let radiate = power / (2.0 * flux);
     let rad = if r.radius > 0.0 { r.radius } else { r.piece * 0.5 }; let om = if r.gravity > 0.0 { spin(r.gravity, rad) } else { 0.0 }; let own = hoop(r.density, om, rad); let load = if r.gravity > 0.0 { r.raw.n("need.ground", 0.0) * r.gravity } else { 0.0 };
     // thin hoop: (pressure + ground weight) * R / t + rho w2 R2 = strength
     let hull = ((r.pressure + load) * rad / (r.strength - own).max(1.0)).max(0.0032); let stress = own + (r.pressure + load) * rad / hull; let len = if r.length > 0.0 { r.length } else { 60.0 }; let shell = TAU * rad * len + TAU * rad * rad; let mass = shell * (hull * r.density * 1.3 + r.raw.n("need.ground", 0.0)) + collect * 4.0 + radiate * 9.0 + r.crew * 1200.0;

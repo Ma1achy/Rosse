@@ -16,13 +16,14 @@
  "need": {
   "crew": 9000,
   "each": 22000,
-  "work": 4500000000.0,
+  "work": 350000000.0,
   "gravity": 8.8,
   "radius": 900,
   "length": 2600,
   "pressure": 70000.0,
-  "ground": 4500,
-  "supply": 150
+  "ground": 9000,
+  "supply": 150,
+  "sunlight": 2950000000.0
  },
  "place": {
   "sun": 1361,
