@@ -1,0 +1,18 @@
+// What seeded worlds share, put on life-core's genomes. The world's own seed draws the plans (founders, kin); the kinship record only colours them, oils them and says which way they wind.
+// So two worlds seeded by one line grow unlike forests with one chemistry and one hand. node seeded.ts LIFE_CORE_DIR OUT WORLD_SEED LINE STEPS [T star]  writes meshes for scene_seeded.py
+import { writeFileSync } from 'node:fs';
+import { kinship, type Kinship } from './rules.ts';
+import { u01 } from './num.ts';
+interface Pigment { chl: number; car: number; ant: number; brown: number; body?: number; dusk?: number }
+interface PlantLike { plant?: { axes: { coil: number; phi: number; crook: number; n: number }[]; pigment: Pigment; flesh: [number, number, number]; gloss: number; pale: number; hue: number } }
+/** Light-catching stuff built on the metal of the first catalysts. Not known biology: OURS, chosen so that no two are alike in the near infrared either. Micrograms per cm2 in life-core's own pigments. */
+export const PIGMENT: Record<Kinship['metal'], Pigment & { flesh: [number, number, number] }> = {
+  iron: { chl: 2.5, car: 7, ant: 13, brown: 0.03, body: 1.1, dusk: 0, flesh: [0.40, 0.20, 0.12] }, nickel: { chl: 34, car: 26, ant: 0, brown: 0.02, body: 0.7, dusk: 0, flesh: [0.36, 0.34, 0.16] },
+  manganese: { chl: 16, car: 2, ant: 22, brown: 0.02, body: 0.7, dusk: 0.55, flesh: [0.22, 0.13, 0.20] }, cobalt: { chl: 48, car: 3, ant: 7, brown: 0.02, body: 0.8, dusk: 0.15, flesh: [0.20, 0.27, 0.27] } };
+/** A genome of a world with the chemistry its life began from. */
+export function dress<G extends PlantLike>(g: G, k: Kinship, own: number): G { const p = g.plant; if (!p) return g; const q = PIGMENT[k.metal], j = (a: number, i: number) => a * (0.8 + 0.4 * u01(own, i, 81)); return { ...g, plant: { ...p, pigment: { chl: j(q.chl, 1), car: j(q.car, 2), ant: j(q.ant, 3), brown: q.brown, body: q.body, dusk: q.dusk }, flesh: q.flesh.map((v, i) => j(v, 4 + i)) as [number, number, number], gloss: 0.2 + 0.09 * (k.oil - 14), axes: p.axes.map((a, i) => ({ ...a, coil: k.hand * Math.max(Math.abs(a.coil), i ? 0.8 : 1.3 + 0.9 * u01(own, 9)), phi: k.hand * Math.abs(a.phi) })) } }; }
+if (process.argv[1]?.endsWith('seeded.ts')) {
+  const [, , dir, out, ws, line, steps, T = '16', star = '5700'] = process.argv, kit = await import(dir + '/../living-ground/kit.ts'), G = await import(dir + '/genome.ts'), P = await import(dir + '/plant.ts'), home = { seed: Number(ws), g: 1, air: 1.1, T: Number(T), wet: 0.8, wind: 0.15, star: Number(star), light: 1 }, k = kinship(Number(line), Number(steps), Number(ws)); const f = G.founders(home, 'plant', 6), list = f.concat(f.map((b: unknown, i: number) => G.kin(b, i + 3, 0.6))); const sc = new kit.Scene(), kinds = []; const bin: Buffer[] = []; let at = 0;
+  for (const b of list) { const g = dress(G.limits(b, home).g, k, b.seed), grown = P.grow(g, P.materials(sc, g, home.star, null), 0), M = grown.M; if (!(grown.H > 0.05) || kinds.length >= 8) continue; const put = (a: Float32Array | Uint32Array) => { bin.push(Buffer.from(a.buffer, a.byteOffset, a.byteLength)); at += a.byteLength; return [at - a.byteLength, a.length]; }; kinds.push({ id: g.id, size: g.size, H: grown.H, nv: M.nv, p: put(Float32Array.from(M.p.get())), c: put(Float32Array.from(M.c.a.subarray(0, 3 * M.nv))), f: put(Uint32Array.from(M.f.get())), m: put(Uint32Array.from(M.m)) }); }
+  writeFileSync(out + '.bin', Buffer.concat(bin)); writeFileSync(out + '.json', JSON.stringify({ kinship: k, kinds, mats: sc.mat.map((m: { refl: number[]; tran?: number[]; rough?: number; f0?: number }) => ({ refl: m.refl, tran: m.tran ?? [0, 0, 0], rough: m.rough ?? 0.6, f0: m.f0 ?? 0.04 })) }));
+}

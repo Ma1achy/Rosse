@@ -58,14 +58,14 @@ def feeding(w, spp):
     reset(); g = np.random.default_rng(3); r = HUNT['hunters']['taumoeba']; m = mat(rough=.20, vary=.07, bump=.012, bumpk=26); ks = [mesh(*whole(record('astrophage'), 8))] + shells(6); eaten = mat(rough=.25, vary=.08, through=.5); br = [mesh(*broken(relative(record('astrophage'), 5 + i), 7, leaves=2 - i, wide=1.25 + .3 * i, at=(-.4 + i, -1, .4))) for i in range(2)]; C = []
     cup = ((4.9, -1.5, 1.0), 1., .66); place_hunter(C, r, (0, 0, 0), np.eye(3), prey=[((-1.5, -1.0, .35), .95), ((.55, -.75, -1.25), .9)], cup=[cup], n=190, shellkinds=[(br[0], eaten), (br[1], eaten)]); C.append(put(cup[0], 1., face((.4, -.75, .5), .6), ks[0], m))
     C += crowd(g, 34, ((-17, 4, -26), (19, 34, -5)), ks[1:], m) + [put((8.4, -.6, 3.0), .98, face((.6, .2, .8), 1), ks[2], m), put((10.2, 1.2, -3.7), .9, face((.6, -.8, .1), 2), ks[3], m), put((-7.2, -2.5, 3.6), .95, face((.2, -.8, .5), 2), ks[4], m)]
-    scene(C); glow([]); c = Cam((1.0, -15.5, 14.5), (1.1, 0, .1), 40, w, w * 5 // 8, lens=.20, focus=22.); return c, draw(c, world(**HAZE, sig=.004, alb=(.999, .99, .96)), spp, 24)[..., :3], dict(stops=2.6, white=1., contrast=1.1, bar=10, glare=.4), 22.
+    scene(C); glow([]); c = Cam((-.6, -15.5, 14.5), (-.5, 0, .1), 50, w, w * 5 // 8, lens=.20, focus=22.); return c, draw(c, world(**HAZE, sig=.0015, alb=(.999, .99, .96)), spp, 24)[..., :3], dict(stops=2.8, white=1., contrast=1.1, bar=10, glare=.4), 22.
 def nitrogen(w, spp):
     """The same hunter at three pressures of nitrogen, one day on."""
     from hunter import place_hunter, HUNT
     ims = []
     for i, (bar, sick) in enumerate(((.002, 0.), (.06, .5), (.39, 1.))):
         reset(); g = np.random.default_rng(3); r = {**HUNT['hunters']['taumoeba'], 'grains': 160}; m = mat(rough=.20, vary=.07, bump=.012, bumpk=26); ks = shells(6); C = []; place_hunter(C, r, (0, 0, 0), np.eye(3), sick=sick, n=130)
-        C += crowd(g, 26, ((-15, 4, -26), (15, 34, -5)), ks, m); scene(C); glow([]); c = Cam((0, -15.5, 14.5), (0, 0, 0), 32, w // 3, w * 5 // 12); a = draw(c, world(**HAZE, sig=.004, alb=(.999, .99, .96)), spp, 24)[..., :3]; x = D.develop(a, 2.6, 1., c.deg * .5, .4, 1.1, fill=True); al = 1 / (1 + (bar / .06)**3); ims.append(note(x, c, 10 if i == 0 else None, 21.2, f'{bar:g} bar of nitrogen\n{al * 100:.0f} % alive after a day' if al > .01 else f'{bar:g} bar of nitrogen\nfewer than 1 in 100 alive', k=2.2))
+        C += crowd(g, 26, ((-15, 4, -26), (15, 34, -5)), ks, m); scene(C); glow([]); c = Cam((0, -15.5, 14.5), (0, 0, 0), 32, w // 3, w * 5 // 12); a = draw(c, world(**HAZE, sig=.0015, alb=(.999, .99, .96)), spp, 24)[..., :3]; x = D.develop(a, 2.6, 1., c.deg * .5, .4, 1.1, fill=True); al = 1 / (1 + (bar / .06)**3); ims.append(note(x, c, 10 if i == 0 else None, 21.2, f'{bar:g} bar of nitrogen\n{al * 100:.0f} % alive after a day' if al > .01 else f'{bar:g} bar of nitrogen\nfewer than 1 in 100 alive', k=2.2))
     D.save(OUT + '/cell-nitrogen.png', np.concatenate(ims, 1)); sys.exit()
 LINE_OVER_HEAT = 2.5e6                          # brightness of a working drive face in a .5 um filter at 26 um over the shell's heat there: .36 mW from a 10 um face against Planck at 370 K (cell.ts, DERIVED)
 def bands(w, spp):
