@@ -121,7 +121,46 @@ The network here opens search but not the pages themselves, so every source belo
 - *Still one-offs*: the castle's plan, the temple's order, the ship's deck houses and the forms of the two alien houses are functions with a seed, not records in a file. They should become data.
 - *Clashes*: thatch on party walls, brows under stiff covers and boards on stilts are ruled out in `needs.ts`; other mixes are not guarded.
 
-## 9. For the engine
+## 9. Cost
+
+Counts for a screen 3024 wide with a 60 degree lens (`node cost.ts`, COUNTED; seconds MEASURED on one server core while other work ran, so read them as upper bounds). Full meshes with nothing culled, backs and insides included.
+
+| Kind | 6 m | 30 m | 150 m | 750 m | pieces at 6 m | MB at 6 m | s to make |
+|---|---|---|---|---|---|---|---|
+| cottage | 367 k | 114 k | 14 k | 7322 | 5278 | 13.1 | 2.8 |
+| slate | 66 k | 42 k | 12 k | 2340 | 3124 | 1.8 | 0.1 |
+| framehouse | 116 k | 78 k | 27 k | 17 k | 8065 | 3.7 | 0.6 |
+| snow | 462 k | 120 k | 8680 | 5136 | 2232 | 18.2 | 3.6 |
+| stilt | 645 k | 176 k | 15 k | 13 k | 1027 | 25.3 | 4.4 |
+| court | 62 k | 57 k | 50 k | 50 k | 469 | 1.9 | 0.4 |
+| mudtower | 42 k | 37 k | 33 k | 33 k | 604 | 1.2 | 0.3 |
+| farm | 589 k | 271 k | 89 k | 33 k | 49880 | 18.4 | 1.5 |
+| row | 841 k | 472 k | 134 k | 97 k | 69369 | 24.7 | 2.7 |
+| church | 511 k | 287 k | 103 k | 33 k | 23563 | 13.5 | 1.6 |
+| abbey | 645 k | 618 k | 229 k | 99 k | 37830 | 19.0 | 2.7 |
+| castle | 3242 k | 2017 k | 610 k | 133 k | 188587 | 78.9 | 6.4 |
+| pyramid | 588 k | 588 k | 588 k | 587 k | 26099 | 13.2 | 0.7 |
+| temple | 352 k | 348 k | 336 k | 316 k | 3181 | 10.0 | 1.1 |
+| light | 98 k | 85 k | 71 k | 32 k | 5565 | 2.9 | 0.4 |
+| mill | 298 k | 75 k | 13 k | 13 k | 28263 | 7.6 | 0.4 |
+| warehouse | 1394 k | 692 k | 85 k | 53 k | 131846 | 36.6 | 2.4 |
+| tower | 248 k | 245 k | 196 k | 90 k | 10857 | 7.3 | 0.6 |
+| flats | 194 k | 191 k | 191 k | 191 k | 12624 | 6.9 | 1.2 |
+| bridge | 200 k | 92 k | 32 k | 9858 | 7896 | 4.7 | 0.3 |
+| raft | 3752 | 3736 | 2872 | 2872 | 122 | 0.1 | 0.0 |
+| rowing | 17 k | 9672 | 5232 | 5232 | 420 | 0.6 | 0.1 |
+| fishing | 36 k | 29 k | 16 k | 15 k | 332 | 1.2 | 0.3 |
+| sailing | 36 k | 22 k | 11 k | 11 k | 686 | 1.2 | 0.2 |
+| barge | 22 k | 22 k | 13 k | 9270 | 143 | 0.7 | 0.1 |
+| ferry | 28 k | 28 k | 23 k | 16 k | 526 | 1.0 | 0.1 |
+| freighter | 47 k | 47 k | 46 k | 38 k | 1014 | 1.7 | 0.2 |
+
+- About half of a mesh faces away or stands indoors, so a street at eye height should draw near half of these numbers (DERIVED).
+- Pyramid, temple, courtyard house, tower and housing do not thin out with distance as they should: their blocks, drums and panes have no far form yet. That is the first thing to mend.
+- Thatch near by is mostly loose straws: 230 k of the cottage's 367 k triangles or so. A page of relief would carry it from 4 m on.
+- A boat's motion costs one pass over some 370 waves on the processor for each boat and frame, about 30 k sines and cosines; a hull far off needs only the longest twenty.
+
+## 10. For the engine
 
 | Piece | Exists here | Missing | Depends on |
 |---|---|---|---|
