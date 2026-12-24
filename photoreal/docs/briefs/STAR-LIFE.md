@@ -75,3 +75,29 @@ Ice and cloud feedback may deepen this: pass the dimmed light to the climate map
 **Where it lives in the engine.** Option `imaginedLife`, off by default. One record per star: stage, cover, age, source planet, predator. The star's own light carries the dimming, so planets, climate, nebulae and the light list all follow with no second path. No new renderer: cover is part of the star's surface, the arc is a sparse glowing and absorbing volume, a cell near the camera is an object.
 
 **If your job is star-life:** this file is your job.
+
+## 3. More from the owner's own paper on it (added 24 December 2026)
+
+Same standing as part 1: it decides what the thing IS. Put in our words.
+
+**Where it began.** In the hot thin layer over an old, quiet, magnetic star, charged gas winds itself into helices that hold, split in two and pass on their shape. Those are the ancestors, and they are naked: like a whirlpool, one cannot leave what sustains it. In cooler places (dark spots, the feet of prominences, falling coronal rain) carbon condenses, cages of it close round some helices, and those live through storms that tear the naked ones apart. Steps, each useful by itself: loose plasma; helices; splitting; part shells; full shells; drifting toward carbon; steering by uneven heat; flung to a planet by an eruption; travel on purpose; other stars. One to three thousand million years. So a star is a living place with more than one kind in it, and most old quiet stars may hold the naked kinds even where no shell was ever made.
+
+**One shell, two cores.** Splitting happens at the star, and the daughter has no shell. The parent carries both inside its own to the carbon-rich air, breaks carbon dioxide with stored energy, and grows a new shell around the daughter there. Neither place alone gives a whole daughter.
+
+**Steering without a mind.** The side facing more light warms, the core pushes harder there. It goes to the brightest star, or to the bands of carbon dioxide near a planet. No sense, no plan.
+
+**The hunter.** Ordinary carbon-and-water life with DNA, from the clouds of the home quarry world. It clings to a shell, breaches it and feeds. Riders hide in the shell's cracks and are carried from star to star. What looks like biology on a shell is the hunter's: dead cells, waste, scraps. It arose where there was no nitrogen, so even a little kills it: make the dose a value, low by default. Its dead bodies hand a new world their code, their building blocks and their handedness.
+
+**Balance and invasion.** At home hunter and prey hold each other and the star is hardly dimmed. A newly reached star has no hunter: that is where blooms run away. It is an invading species, not a disease.
+
+**Death.** Shell broken, store empty, or the pattern shaken apart. The core falls back to plain hot gas, the neutrinos leave, an empty black shell remains.
+
+**A machine that uses it living.** A drum, about .4 m wide and .2 m long, turns inside a fixed drum with half a millimetre between. Full cells flow down the gap, turn in over the rear lip by themselves toward a lamp in carbon dioxide's bands behind the front plate, are held to the wall by the spin (about 100 turns a minute, 2 g) and push on the front plate while they shine out of the open rear. Spent ones grow light, let go, drift to the middle and leave. Fuel, bearing and shield are the same living layer.
+
+**Checked, with corrections:**
+- Shell .06 ng, a full cell about 17 ng: right. Sunlight at the surface pushes an empty shell with 262 m/s² against 274 of gravity, a full one with 1: hungry cells float, fed ones sink. Use it.
+- 1.5 MJ at 86 eV each is 1.1e23 neutrinos, not 1.1e20 (and 2e26, not 2e23, at .048 eV). The gain of about a thousand stands.
+- So many cannot lie in 10 µm at 86 eV: packed as tightly as they can be, there are about 5e19 of them at 200 to 270 keV, pressing with 1e21 Pa, some ten thousand million times what diamond bears. That is the size of the one invention. The shell cannot be what holds them.
+- One place caps a cell at 1.5 MJ, another gives it 100 to 1 000 times more. Keep 1.5 MJ.
+- A skin that takes in all light must also give off all its bands when warm: keep heat and drive line apart, as in part 2. On heat alone the trip of .72 au takes about 5 years and 8 light years about 4 000: a slow kind that needs no strong drive line. A useful second kind.
+- Carbon dioxide's strong bands are at 4.26 and 15 µm; the 18.31 µm is the novel's.
