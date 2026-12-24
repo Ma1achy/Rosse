@@ -9,7 +9,7 @@ beyond-1|reef-mind: a grown ship with a fusion tail
 beyond-2|reef-mind, far beyond: a shell of still space (one rule broken)
 entry|a cabin comes home at 7.2 km/s, 62 km up
 part|the first stage falls away at 67 km
-landed|a booster after its seventh flight
+landed|a booster after its sixth flight
 wreck|the moon rocket, long after a bad day
 winged-up|solids and hydrogen, 8 s after lift-off
 methane-dusk|methane burns violet where it thins

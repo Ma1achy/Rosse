@@ -8,7 +8,7 @@ others-1|launch|id=squat-hammer t=-40 az=30 dist=3.5 lz=.6 sunaz=-120 sunup=3|ev
 others-2|moon|id=five-down rover=five-car sunaz=-130 sunup=12 land=9 rx=6.5 ry=1 hx=-.3 hz=.36 hsize=3 ex=6 ey=-11 lens=30 lz=2.6|ev=1.6
 beyond-1|over|id=seed-of-many fire=1 kind=ice az=16 el=12 lens=30 pitch=90 yaw=68 high=420 sunup=24 sunaz=140 far=1.12 lx=.02 lz=-.03|ev=.6
 beyond-2|over|id=grown-shell kind=living world=7 turn=2.1 pitch=62 yaw=50 az=20 el=9 lens=30 high=420 far=1.3 sunup=26 sunaz=130 with=seed-of-many wx=900 wy=-900 wz=-500|ev=.6
-entry|enter|far=10 lx=2.6|ev=.6
+entry|enter|az=-38 el=-6 far=8.4 lx=1.7 lens=40|ev=.8
 part|part|t=3|ev=0.8
 landed|stand|id=comes-back only=stage0+inter0 set.state.legs=1 set.state.fins=1.35 ex=34 ey=-70 lz=21 lens=34 px=9 py=-14|ev=1.5
 wreck|stand|id=three-to-the-moon ruin=.8 dunes=7 ex=6 ey=-34 lx=2 lz=3 lens=26 sunup=8 sunaz=-125 px=-3 py=-12|ev=1.6
@@ -16,7 +16,7 @@ dock|dock|t=35 sunaz=205 sunup=28|ev=.6
 sea-rise|launch|id=float-up t=4.6 az=22 dist=5.6 lz=1.05 sunaz=-140 sunup=6 res=120|ev=1.2
 long-home|over|id=long-home az=158 el=16 lens=30 pitch=80 yaw=60 world=0 sunup=20 sunaz=20 far=1.15 stars=1|ev=.8
 sail|over|id=sun-sail az=24 el=24 lens=30 pitch=-38 yaw=20 high=420 turn=3.45 wet=-0.02 sunup=35 sunaz=160 far=1.05|ev=.6
-winged-up|launch|id=winged-carrier t=9 wait=.8 az=205 dist=9 lz=2.1 sunaz=30 sunup=9 res=130|ev=.4
+winged-up|launch|id=winged-carrier t=9 wait=.8 az=205 dist=9.6 lz=2.35 sunaz=30 sunup=9 res=130|ev=.4
 methane-dusk|launch|id=methane-seven t=5.6 wait=.8 az=22 dist=5 lz=1.0 sunaz=60 sunup=-3 res=130|ev=2.6
 traffic|over|id=yard-tug high=30000 pitch=90 far=30 el=84 az=20 lens=40 sunup=-8 sunaz=70 traffic=14000 lamp=5e6 towns=.05 turn=2.0|ev=1.6
 row-ours|row|ids=tall-fins+first-round+three-to-the-moon+winged-carrier+comes-back+whole-ship+moon-lander|ev=.7
