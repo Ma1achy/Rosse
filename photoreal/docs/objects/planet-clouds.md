@@ -277,6 +277,17 @@ At full picture size, `--q` 1 unless said:
 
 What it holds: pages have 23 channels now (16 before), about 190 MB for four pages of 1024^2 at 16 bits, too much; slopes, rain and tower depth pack into 8 bits, about 110 MB. Star depth, 512^2 x 40 at 8 bits: 10 MB a block.
 
+### Motion
+
+Two clips of 9.9 seconds, 1280 wide, on the images branch: the hurricane over 3.6 hours, and cumulus over 36 minutes with the camera drifting among them. 120 drawn frames each at half steps; ffmpeg doubled them to 24 a second by following motion. `flicker.py` measures them:
+
+| | Change of mean brightness, largest step | Blocks of 8 x 8 that flash, mean / worst frame |
+|---|---|---|
+| Hurricane | 0.0006 | 0.17 % / 0.28 % |
+| Cumulus | 0.0019 | 0.02 % / 0.19 % |
+
+The first hurricane clip had a jump in one frame (1.38 % of blocks), found by this measure. It started before hour 48, and the fine page holds the pattern generations of the twelve hours after it. **In the engine two fine pages must be blended when a block ends.** That is not built. Sliding of texture was judged by eye on stills, not measured.
+
 ### New rows for "What we must build"
 
 | Piece | Exists | Missing | Inputs, seed | Memory | Cost | Needed at | Depends on | Cheapest / better |
@@ -287,6 +298,7 @@ What it holds: pages have 23 channels now (16 before), about 190 MB for four pag
 | Storm core | `cyclone.rs` | WGSL port | storm list | none | about 80 noise reads a texel in the storm only | any | fine page | fewer cell sizes |
 | Drop colours | `export_air.py: drops` | texture 233 x 10 x 2 | drop size | 9 kB at 16 bits | 1 read a ray | under 100 km | - | - |
 | Rain | `clouds.rs: rain` | in the march | page channel | in page | 1-4 noise reads a step below a storm | under 300 km | pages | no texture / as here |
+| Fine page hand-over | none | blend two fine pages across the end of a 12-hour block | clock | one more fine page, 39 MB, for a while | twice the page reads while blending | any | fine page | only the seen side |
 | Lightning channel | `render.rs: channel` | line list with glow | storm seed, clock | 20 kB a flash | tested per pixel here; draw as lines | night | rain channel | - |
 
 ### Tests
