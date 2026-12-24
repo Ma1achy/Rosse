@@ -37,7 +37,7 @@ What was taken from real designations (PRIOR): letters for a survey, position in
 | Cell there, 8 kpc from the centre | 17 for a very bright star (512 pc cells), 33 for a sunlike one (8 pc), 36 for a red dwarf (4 pc) |
 | Planet, moon, landmark | written out, not packed |
 
-MEASURED: a galaxy's code and check sign take 8 to 14 signs, a star at 8 kpc about 15 to 19 in a galaxy some 370 Mpc out. Inside one galaxy the first part can be left out: `UnS *-EZS 11P 206-b-Z`. The check is still that of the whole number.
+MEASURED: a galaxy's code and check sign take 6 signs (a large one 100 Mpc out) to 14 (the smallest at 14,000 Mpc). For a galaxy some 180 Mpc out, a star 8 kpc from its centre takes 14 to 18, check sign included. Inside one galaxy the first part can be left out: `UnS *-EZS 11P 206-b-Z`. The check is still that of the whole number.
 
 **The check sign** is a sum over the field of 32 elements. It catches every single wrong sign and every swap of neighbours (tested on over 20,000), and 31 in 32 of other errors. What passes may still point at nothing; the search then says so.
 
@@ -66,7 +66,7 @@ The seed is **not** in the number. A number means a place in one universe.
 
 **Who gets one: one rule** (`fame` in `finder.ts`). An object shows its name if it would be seen without a telescope from where the reader is, at magnitude 6.5, or if the reader has visited or marked it. Interest counts as light: an ocean world adds 2 magnitudes to its star, life 4, people 6, nebulae and clusters 2 to 4; moons lose 3 and landmarks 8; a galaxy gains 5; a black hole counts as 1,500 Suns. Everything else shows its number. Its name exists already and waits.
 
-**What is refused:** rude words in the larger languages (a hand-written list, stored turned by 13 letters), about 900 names of real places, people, gods, brands, stars, and of worlds in films, games and books, also with one letter changed; and words that are hard to say. A refused word is replaced by the next try of the same number.
+**What is refused:** rude words in the larger languages (a hand-written list, stored turned by 13 letters), about 1,600 names of real places, people, gods, brands, stars, and of worlds in films, games and books, and common words that would look silly, also with one letter changed; and words that are hard to say. A refused word is replaced by the next try of the same number.
 
 MEASURED, a million names: 990,216 made, 9,784 numbers without a word, all made names read back to their number, none on the lists, no rude word across two neighbouring names. A looser look found 533 with a known name of six letters or more somewhere after the start, such as `Vegenovan`. The lists are a net, not a proof.
 
