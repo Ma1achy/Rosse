@@ -17,3 +17,17 @@ For the job materials, and for everybody who makes a thing with a surface. One l
 7. Room in the engine: its land page holds six substances, five a page, and no roughness, coat or light-through channel. Several hundred kinds need a change there: propose it, with bytes.
 
 The five ways in `materials/land-notes.md` ('Five ways that should become the shared one') are where to begin: lift them, do not write them again. The 21 separate systems listed there are what the shared maker takes the place of.
+
+**Living things, real and imagined: 187 kinds. 150 made (quality 3: 8, 2: 71), 6 only shown, 5 only named, 26 missing.** 36 of the made ones were never drawn: the best described fur (`animals-2`), feathers (`birds-2`), scales (`reptiles`), wings and shells (`small-animals`) and moss (`small-green`) have code and no picture. Draw one close picture of each before you judge or replace them. Notes: `materials/life-notes.md`, with five more ways worth lifting and 23 more systems.
+
+## The plan (owner, 24 December)
+'Yeah, just take the best things from all of the material systems, like the best looking materials. And then the ones that are weak, we can just improve. And then if they're all like procedural, then that's great, because then it means we can then just eventually create a system to infinitely generate materials.'
+
+1. **Take the best.** For each family the best version we have goes in as it is, by quality mark and by your eye, with its numbers and tests. Old and new must look the same after the move (a picture pair for each). Do not write again what is good.
+2. **Mend the weak**, worst first, through the shared laws, so that one mend lifts many kinds.
+3. **Then no list at all: a maker of endless materials.** A material is a point in one space: substances (minerals, metals, pigments, polymers, water, tissue, glass, imagined ones with true index and absorption) x build (crystals, layers, fibres, foam, grains, cells, courses, weave, scales, shells) x making (cooled, pressed, grown, fired, beaten, woven, poured) x history (heat, water, wind, life, touch, time, radiation). Our kinds are named points in it.
+   - From a seed AND a place: the rock of a world from its chemistry and heat, a people's plaster from that rock, a beast's coat from its climate and pigments. The same address always gives the same material.
+   - Rules keep it possible: which substances meet, what holds together, hardness, melting, colour from absorption and not from a colour wheel. Under `imaginedLife` or a named broken rule more is allowed.
+   - Relatives, children of two, and a walk between two materials that is believable at every step.
+   - Taste: a cheap score that throws out mud, noise and glare, learned from the quality marks of this catalogue and from judges; a dial from quiet to strange. Show 200 unpicked ones on one sheet, then the share a fresh judge calls real, and beautiful.
+   - Cost stays the same however many there are: the engine holds families and numbers, never one shader for each kind.
