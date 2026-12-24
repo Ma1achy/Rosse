@@ -161,6 +161,7 @@ No photograph could be opened, so each round was judged against the written fact
 | 6 | Chips in the sky; soil smeared before the granite; a net of ridges on granite | Slivers removed; gentler bank; lower steps between facets |
 | 7 | Slot canyon speckled, blotched and brown; a hazy wall in its gap of sky; cloud-like patches in the ice roof | Half shadow from two to eight points of the sun; soft light from four cells; more red pigment; the floor's parabola ended; the scallops shape the ice |
 | 8 | Slabs still hanging on both cliffs | A block's middle found exactly, and support asked for block by block |
+| 9 | Granite like cracked plaster at full size; Mars dunes a plain slate grey; grain on damp columns under cloud | Old granite breaks weather smooth (`fresh`); metre-wide ripples and settled dust in thin air; more samples for that one picture (the grain itself is not solved, see section 9) |
 
 ## 8. Sources, and what each gave
 
@@ -214,3 +215,18 @@ All SEARCH: read as search summaries, not in full. Formulas used from memory are
 35. [Shore belts, MarLIN](https://www.marlin.ac.uk/habitats/detail/120/verrucaria_maura_on_littoral_fringe_rock) and [EUNIS](https://eunis.eea.europa.eu/habitats/2295): black lichen below, yellow and grey above, wider where waves are strong.
 36. [Why glacier ice is blue, USGS](https://www.usgs.gov/faqs/why-glacier-ice-blue): red is taken over the way through. The numbers per metre are PRIOR.
 
+## 9. What still gives the pictures away
+
+Plainly, worst first.
+1. **Cliffs look stacked.** Blocks are cut by nearly straight planes, so chalk and sandstone still have a hint of masonry. Real chalk faces are smoother and fall in large scoops.
+2. **Boulders are smooth lumps.** Large ones by the granite look like putty beside the crisp wall.
+3. **Broken edges are sometimes ragged or finned**: thin blades stand where the broken face steps, most easily seen on granite skylines and in small parallel grooves on the sandstone.
+4. **No spans.** A block is held from below or from behind. Rock held from both ends is not known, so the sea arch lost its roof and stands as a stack.
+5. **Grain in gloss.** Soft light is smoothed, reflections are not. Damp rock under a bright cloudy sky needs about ten samples a pixel, or a smoother of its own in the live renderer.
+6. **The deepest shade is too bright** (section 4), about 1.6 times the truth in the darkest tenth of the sandstone wall.
+7. **Plants are bumps.** Turf at the foot of the granite is a height pattern. Plants belong to another job.
+8. **Mars dunes are still plain** from a distance, and look bluish because everything round them is tan.
+9. **The ice cave is even in tone.** Real ones show dirt bands, meltwater channels and brighter thin places.
+10. **No weather on the faces**: few water stains below ledges, no soil on them.
+
+**Open, for whoever goes on:** the patent decision in section 6; comparison with real photographs; more than one sun and water in the compute passes; stored distances finer than half a ledge; every band (the light runs on three visible channels here, and the law takes any numbers, but infrared and heat are not shown).
