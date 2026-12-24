@@ -18,7 +18,8 @@ def place(tmp):
         E, P = atoms(i, 12, 9, skin, 3., z0); s = P[E == matter.IX['Si']]; s = s[s[:, 2] < s[:, 2].max() - .5]; a = s[np.argmin(np.hypot(s[:, 0], s[:, 1]) + .05 * np.abs(s[:, 2]))]; _c.update(i=i, z0=z0, skin=skin, a=a)
     return _c
 def light(k, tmp):
-    f = field(k) * 1e6; spp = 14 if f > 3e4 else 26 if f > 3e3 else 40; a, _ = run(f, 'light', W, H, spp, 0., f * .006, tmp); return look.film(look.clean(a), .15)
+    """Traced at 1120 across and enlarged: rays are the dear part of the whole film."""
+    f = field(k) * 1e6; spp = 10 if f > 3e4 else 14 if f > 3e3 else 18; a, _ = run(f, 'light', 1120, 630, spp, 0., f * .006, tmp); a = look.film(look.clean(look.clean(a)), .15); return np.stack([np.asarray(Image.fromarray(a[..., c].astype(np.float32)).resize((W, H), Image.LANCZOS), float) for c in range(3)], -1)
 def sem(k, tmp): f = field(k) * 1e6; a, _ = run(f, 'sem', W, H, 4 if f > 3 else 5, tmp=tmp); return beam(a, f, 130, 1)
 def probe(k, tmp):
     f = field(k) * 1e6; nm = f * 1e3; near = float(np.clip((math.log10(60) - math.log10(nm)) / .25, 0, 1)); out = 0
