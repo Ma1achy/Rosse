@@ -130,7 +130,7 @@
     1100
    ],
    "touch": true,
-   "per": 5200,
+   "per": 3000,
    "kinds": [
     {
      "form": "envelope",
