@@ -1,3 +1,138 @@
 # Buildings and boats
 
-Work in progress, started 24 December 2026 from `cloud/living-places`. The job is `photoreal/docs/briefs/jobs/buildings.md` on `cloud/research-base`.
+Code: `photoreal/tools/objects/buildings/` on `cloud/buildings`. Pictures: branch `cloud/buildings-images`. Started 24 December 2026 from `cloud/living-places`; the sea is that of `cloud/ocean-2`.
+
+One builder makes a cottage, an abbey, a glass tower and a freighter from the same few hands: faces laid piece by piece, beams, turned shapes, sheets. What gets built follows from the plot, the weather, the stuff to be had, the purse and the people's habits. Any of it can be asked for at any year, kept up or left to fall.
+
+Labels: READ (full text), SEARCH (only search summaries seen), PRIOR (memory), DERIVED, MEASURED (by our own program), COUNTED, OURS (our choice, no source).
+
+## 1. How it works
+
+| File | Holds |
+|---|---|
+| `plot.ts` | The interface with settlements: `Plot` in, `Standing` out; and `Body`, whom the house is for |
+| `needs.ts` | `answer(plot)`: pitch, cover, walls, floors, openings, each with its reason in words; `habits(seed)`; `dwelling(plot)`: the wings |
+| `matter.ts` | 45 building stuffs: weight, strength, years, piece sizes and joints, reflectance |
+| `solid.ts` | `Face` (a sheet with an outline and holes: wall, tower, roof slope), `Hands.lay`, `sheet`, `ring`, `beam`, `block`, `turned` |
+| `roof.ts`, `open.ts`, `house.ts` | roofs and covers; windows, doors, tracery; a wing with its walls, floors, hearths, buttresses |
+| `great.ts` | drums, battlements, colonnade, heap, framed tower, lantern, mill sails, bridge |
+| `kinds.ts`, `others.ts` | the records of all kinds; houses for two bodies that are not ours |
+| `stand.ts`, `standing.ts` | the structural check; `build(plot)`, the answer handed back to settlements |
+| `age.ts`, `growth.ts` | stains; `fate(years)`; ivy and turf |
+| `boat/` | `hull.ts` lines and planking, `float.ts` weight, balance and motion, `rig.ts` ropes and sails, `boats.ts` the records, `afloat.ts` boats in the water, `sea/` the waves of ocean-2 as a list |
+| `scene.ts`, `views.ts`, `run.ts`, `sheets.ts`, `clip.ts`, `boat/clip.ts` | places, pictures, clips |
+
+**Needs to form.** Nothing asks for a country or a style. Flat roofs appear below .4 m of rain a year without snow. Otherwise the cheapest cover that the purse calls durable wins, and its pitch rises with rain and snow, falls with gales. Walls take what lies near and thicken with heat, cold and height. Floors rise with the price of land. Openings follow glass, sun, cold and damp heat. What is left (window bars, brace pattern, colours, ridge, jetty) comes from the seed of the people; colours and wash are partly each owner's own.
+
+**Laying.** Courses are shared by all faces of a building, so they meet at the corners and quoins alternate. Sills and heads are set on a course line. Each stone has its own cut, tilt, proud height and tone. Pieces stop at openings, gables and arches. Finer than a piece, the skin is asked in three dimensions at the point itself (`living-ground/draw/src/built.rs`), so nothing stretches round a corner.
+
+**Detail by size on screen.** For a pixel of size p and a course of height h: p < .045 h broken outline, < .16 h bevel, < .5 h flat piece with its own tone, above that a sheet with the mean tone. The clip blends neighbouring levels over a whole range of size.
+
+## 2. The structural check
+
+`stand.ts` follows each load to the ground: rafters, ties, joists, posts (crushing, buckling, wind on braces), stilts, masonry walls (crushing, slenderness, push line inside the thickness, footing), lintels, arches, drums in a gale, stone beams, heaps, framed towers (columns, core sway under H/400). 1 is the edge; every margin used is a hand formula, not a frame analysis.
+
+Tests build all 19 kinds for 8 seeds, 203 houses from chance plots in 7 climates, and the two houses for other bodies for 8 seeds: every one passes. The check changed designs, which was its purpose: crossing piers of the abbey became thicker and of cut stone, brick rows of three floors got thicker walls, the warehouse a wider footing, lean-tos in gales a thicker brick.
+
+## 3. Ruin
+
+`fate(years)` returns the share of cover, rafters, floors and joinery that is gone and the height of every wall head. Order: cover; then timbers it kept dry; floors; wall heads, soonest over openings and last at corners and buttresses; then walls. Lead goes early where there are neighbours, because it is worth stealing. A fallen arch takes its tracery with it. Loose stone lies at the foot by what is lost, sinks and grasses over; ivy, turf, then trees come in. The rates are OURS, set to rough published orders (thatch 15 to 50 years, SEARCH; wall flora best on walls of 100 to 500 years, SEARCH). Neither a year-by-year record nor a collapse simulation stands behind them.
+
+## 4. Boats
+
+A hull is a record of lines: length, beam, depth, sheer, rocker, fullness, section, rake. The same shape gives planks and displaced water.
+
+| Boat | Length, beam (m) | Weight (t) | Draught (m) | GM (m) | Roll period (s) |
+|---|---|---|---|---|---|
+| raft | 5.6, 2.5 | 1.7 | .16 | 3.9 | 1.0 |
+| rowing | 4.5, 1.55 | .16 | .09 | .62 | 1.6 |
+| fishing | 10.8, 3.7 | 11.3 | .78 | .51 | 4.1 |
+| sailing | 7.6, 2.45 | 2.1 | .37 | .41 | 3.1 |
+| barge, 74 t aboard | 25, 5.4 | 111 | 1.04 | 2.0 | 3.0 |
+| ferry | 44, 12.4 | 415 | 1.25 | 5.9 | 4.1 |
+| freighter, 35 % laden | 132, 20.6 | 9560 | 4.5 | 5.4 | 7.1 |
+
+MEASURED by our program. The box test agrees with the closed form to 1e-6 m in draught and 1e-3 m in GM.
+
+- *Waterline*: sink, trim and heel are solved from the weights aboard. The painted line is a mark; the water comes where the load puts it. Overload a rowing boat with 4 t of stone and it goes down.
+- *Sails*: let out until the wind over the deck meets them at 17 degrees, flatter and more twisted in strong wind, reefed above 9 m/s, shaking when pointed at it. Their push heels the hull until its righting arm answers.
+- *Waves*: `sea/` compiles the spectrum file of ocean-2 and hands out about 370 waves. Picture and boat read the same list.
+- *Motion*: each wave, averaged over length, breadth and draught, drives heave, pitch and roll as damped springs. A closed form of time: no memory, any frame from its time alone.
+- *At a mooring*: the heading where wind on the topsides and tide on the hull balance, so boats of different build lie differently.
+- *Wreck*: the same record with planks and ribs lost, on the sand.
+
+Weak: only the longer waves' slope moves the hull; no slamming, no water on deck, no spray. The wake is a Kelvin wedge drawn by hand. Ferry and freighter have too little steel weight for their size and so sit a little high. No crews.
+
+## 5. Other bodies
+
+`Body` holds height, width, reach, the load one can lift, the slope it can walk and wing span. A six-limbed people that does no fine work above a metre stands on what it has built: corbelled cells with a walkable ramp wound round them, doors 1.6 by 1.1 m, a stone that rolls shut. Fliers who carry 1.6 kg a flight build thin-necked towers of clay pellets, with doors from 4 m up, a perch before each, and no stairs. Both pass the same check. Still OURS by hand: the choice of cell and tower as forms. A true generator would search forms from the body.
+
+## 6. Research
+
+The network here opens search but not the pages themselves, so every source below was seen as a SEARCH summary only and none was read in full. Figures from them are marked so. That falls short of the brief; a job with open network should read 1 to 4, 8 and 17 before the next round.
+
+| # | Source | What we took |
+|---|---|---|
+| 1 | Müller, Wonka, Haegler, Ulmer, Van Gool 2006, Procedural Modeling of Buildings | Mass first, then faces split again and again. We keep the order but let needs, not a style rule, choose |
+| 2 | Wonka and others 2003, Instant Architecture | Split rules and attributes carried downward |
+| 3 | Lipp 2007 and 2008, CGA editing | Picking one part by hand must survive a new seed: records, not code |
+| 4 | Whiting, Ochsendorf, Durand 2009, Structurally-Sound Masonry Buildings | Free sizes are tuned until it stands. We check by hand formula instead of a quadratic program |
+| 5 | Heyman, The Stone Skeleton; Boothby and Coronelli 2024 | No pull, stresses low, safety is where the push line runs |
+| 6 | Legakis, Dorsey, Gortler 2001, Feature-Based Cellular Texturing | Bricks turn corners; stones frame windows; patterns line up between faces |
+| 7 | Sperl 2013, brick textures as cells | Rows by true bond, with cuts at borders |
+| 8 | Dorsey, Pedersen, Hanrahan 1996, Flow and Changes in Appearance | Stains start at sills and ledges and run down; ours is a closed form, theirs particles |
+| 9 | Dorsey and others 1999, Weathered Stone | Moisture in the skin decides colour |
+| 10 | van Dongen 2008, Interior Mapping | Planned live form of rooms; the reference builds real rooms |
+| 11 | Brick bonding (Designing Buildings; Hammett) | Flemish and English bond, one brick 215 mm |
+| 12 | Babergh and Mid Suffolk, roof coverings; Homebuilding, roof pitch | Thatch near 50 degrees, slate and plain tile from 20 to 35 up |
+| 13 | Thatching Advisory Services; Thatchinginfo | Life 15 to 50 years by stuff, ridge renewed every 10 to 20 |
+| 14 | New Forest NPA; UWE, House Ages: timber frames | Post and truss, jowls, short braces in pairs |
+| 15 | Studies of courtyard and stilt houses (Emirates, Kashan, Hijaz, Lampung) | Thick walls and night cooling in dry heat; open floor below in damp heat |
+| 16 | Wikipedia and castle guides: curtain walls, merlons | Walls 2 to 6 m thick, 9 to 13 m high |
+| 17 | Edwards 2003 and the Great Pyramid literature | Seked 5 1/2 palms, blocks of 2 to 3 t, courses thinner upward |
+| 18 | Vitruvius IV.3 (Morgan) | Doric column 14 modules high; ours 5.3 diameters, nearer the older temples |
+| 19 | CTBUH notes; study of 75 supertall towers; structuremag on slender towers | Slenderness 7 to 9; core, outrigger and tube by height |
+| 20 | NPS and Designing Buildings on lighthouses; Smeaton | Base 5.8 m, wall 1.4 m, curved taper; 14 miles from 46 m |
+| 21 | Historic England, Plants on Walls; Segal 1969; Jim 1998 | Turf shelters a wall head; richest walls 100 to 500 years old |
+| 22 | FAO small-craft stability; UK MCA MGN 503 | Roll period .8 B / sqrt GM; seconds not above beam in metres |
+| 23 | Jensen, Mansour, Olsen 2004, closed-form ship motions | Motion from main sizes alone; formulas are OURS, not theirs |
+| 24 | Clinker building: Gartside; Tayside report on medieval boat timbers; Souppez 2023 | Strakes 100 to 180 mm, laps near 19 mm |
+| 25 | Sail trim notes; Day 2017, dinghy performance prediction | Angle, fullness, twist; heel where moments balance |
+
+## 7. What a picture must show, and does it
+
+| Feature | Shown |
+|---|---|
+| Stones each their own, courses that meet at corners | yes |
+| Thatch with rounded brows, cut eaves, a second coat at the ridge | yes; from 10 m the combing looks a little like fur |
+| Glass that mirrors in broken panes, rooms behind | yes; rooms are bare |
+| Timber that leans and sags | yes |
+| Stains below sills, damp feet, soot | yes, soft; no salt, no flaking coats with an edge |
+| Ruin in the true order, heads ragged, ivy, turf | yes |
+| Hulls with weight in the water, reflections, broken water at the bow | yes; foam is thin |
+| Sails with fullness and twist | yes |
+| Signs of use: wood, washing, barrels, nets, curtains | some; no smoke is drawn (the place of it is known), no worn steps |
+| People and beasts | none |
+| Lit rooms at night | the lamp of the lighthouse only |
+
+## 8. What can be remixed
+
+- *Records*: `Plot` (all numbers may vary; climate and stores hang together), `Body`, `Wing`, `Drum`, `Roof`, `Lines`, `Skin`, `Sail`, `MATTER`. A roof, a wall specification, an opening, a hull or a sail set can be taken from one record and put into another by name.
+- *Still one-offs*: the castle's plan, the temple's order, the ship's deck houses and the forms of the two alien houses are functions with a seed, not records in a file. They should become data.
+- *Clashes*: thatch on party walls, brows under stiff covers and boards on stilts are ruled out in `needs.ts`; other mixes are not guarded.
+
+## 9. For the engine
+
+| Piece | Exists here | Missing | Depends on |
+|---|---|---|---|
+| Interface with settlements | `plot.ts`, `standing.ts` (dwellings; other uses are built by kind, not yet from a plot) | settlements had not pushed a file, so the interface is untried from their side | settlements |
+| Builder in a worker | TypeScript, one thread | output as pages keyed by address; a budget per page | octree pages |
+| Near pieces | meshes of 8 to 24 triangles a stone | instanced stones with a shared set of shapes; culling | raster pass |
+| Middle form | flat pieces with tone | relief and joint width kept in a wall page (height, tone, wetness) | surface pages |
+| Far form | sheet with mean tone | roughness and self-shadow of the lost relief; whole towns as blocks with the same mean | light contract |
+| Rooms | real floors, walls, curtains | planes in the shader (source 10) | - |
+| Glass | mirror or straight through | sorting with the water and sky mirror chain | reflections |
+| Skins | `built.rs` | same laws in WGSL; reflectance by wavelength in place of three numbers | substances |
+| Boats | hull, floating, motion as closed forms | reading waves from the engine's own tiles; wake in the water module | water module |
+
+Build order: interface; wall pages with the middle form; near stones; roofs; windows; far blocks; boats; ruins. The first thing to test is a wall seen at a low angle from 1 m to 1 km with raised contrast, since joints are the likeliest thing to shimmer.
