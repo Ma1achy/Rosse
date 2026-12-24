@@ -73,7 +73,7 @@ Everything that decides a design uses + - * / and root, and our own sine, expone
 - A flame's light is `B(wavelength, T)` times how much grit stands in it. Kerosene carries 1.2 % soot and is thick and yellow-white; methane .03 % and thins to violet; hydrogen none and hardly shows; solids 30 % alumina, which also throws light aside.
 - Shape comes from pressure at the mouth over pressure outside. Shock cells, a burning rim, a dark film at old kerosene bells.
 - Not from a law: the faint light of gas bands is hand-set by fuel (PRIOR), as is the glow of air at entry.
-- Smoke is puffs made at moments, each a formula of its age, put in a net once a frame; sun, sky and flame are worked out there. Thick white cloud hands light on by the two-stream answer 1/(1 + .28 depth). Creases between billows are shaded by a stand-in.
+- Smoke is puffs born at fixed moments, each a formula of its age, put in a net once a frame; sun, sky and flame are worked out there. Thick white cloud hands light on by the two-stream answer 1/(1 + .28 depth). Creases between billows are shaded by a stand-in.
 - Coolers glow because they are at 1 500 K. The shield's heat follows Sutton and Graves with 1.74e-4 (SEARCH).
 - Burnt, sooty, frosted, aged: one `Wear` on any piece, by place on the craft.
 
@@ -217,7 +217,7 @@ Only round 3 was judged by someone else; the rest by the maker.
 
 ## 13. Tests
 
-`cargo test --release` in the tool's folder: 22 tests, all passing. Rocket equation, round speeds, first seconds of flight, our own functions against the library, choice by year, nearness to four real craft (within 40 % for mass and 25 % for size at worst), every ride closing, heat shed equal to heat made, sail push, same record same bits, plume by pressure, flame between two black bodies, smoke depth, shield heat, traffic by formula, no bad faces in any record.
+`cargo test --release` in the tool's folder: 24 tests, all passing. Rocket equation, round speeds, first seconds of flight, our own functions against the library, choice by year, nearness to four real craft (within 40 % for mass and 25 % for size at worst), every ride closing, heat shed equal to heat made, sail push, same record same bits, plume by pressure, flame between two black bodies, smoke depth, puffs born once, shield heat, traffic by formula, no bad faces in any record.
 
 ## 14. Weak points
 
