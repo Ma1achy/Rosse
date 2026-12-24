@@ -17,8 +17,8 @@ import { bodyOf, gravity, massOf, periodOf, type Spec, type StarSystem, type V3 
 import type { RendererSession } from './renderer-session';
 
 /** What a link keeps of a system: the seed's numbers, where it stands (scene units), and what was changed. */
-export interface SavedSystem extends Spec { at: V3; edits?: Edits; /** Most bodies in a picture of it, where a person chose. */ most?: number; /** Its star is one of the galaxy's own points, seen until one is near. */ star?: boolean; /** That point is a star of the catalogue. */ measured?: boolean }
-export interface HeldStar { at: V3; /** of the Sun's red light */ light: number; /** Gyr */ age: number; metals: number; word: number; measured: boolean; pixels: number; distance: number }
+export interface SavedSystem extends Spec { at: V3; edits?: Edits; /** Most bodies in a picture of it, where a person chose. */ most?: number; /** Its star is one of the galaxy's own points, seen until one is near. */ star?: boolean; /** That point is a star of the catalogue (BodyScene.arrival). */ measured?: { visual: number; redder: number } }
+export interface HeldStar { at: V3; /** of the Sun's red light */ light: number; /** Gyr */ age: number; metals: number; word: number; measured?: { visual: number; redder: number }; pixels: number; distance: number }
 
 const half = (h: number) => { const e = h >> 10 & 31, m = h & 1023, s = h & 32768 ? -1 : 1; return s * (e === 0 ? m * 2 ** -24 : (1 + m / 1024) * 2 ** (e - 15)); };
 const finite = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -28,7 +28,7 @@ export function readSystem(x: unknown): SavedSystem | null {
   const s = x as SavedSystem | null;
   if (!s || typeof s !== 'object' || !finite(s.seed) || s.seed < 0 || s.seed > Number.MAX_SAFE_INTEGER || !finite(s.mass) || s.mass < .05 || s.mass > 150 || !finite(s.age) || s.age <= 0 || s.age > 14 || !finite(s.metals) || Math.abs(s.metals) > 4) return null;
   if (!Array.isArray(s.at) || s.at.length !== 3 || !s.at.every(v => finite(v) && Math.abs(v) < 1e3)) return null;
-  return { seed: Math.floor(s.seed), mass: s.mass, age: s.age, metals: s.metals, at: [s.at[0], s.at[1], s.at[2]], ...(finite(s.stars) ? { stars: s.stars } : {}), ...(finite(s.light) && s.light > 0 ? { light: s.light } : {}), ...(s.star ? { star: true } : {}), ...(s.measured ? { measured: true } : {}), ...(finite(s.most) ? { most: Math.min(MOST_EVER, Math.max(2, Math.round(s.most))) } : {}), edits: readEdits(s.edits) };
+  return { seed: Math.floor(s.seed), mass: s.mass, age: s.age, metals: s.metals, at: [s.at[0], s.at[1], s.at[2]], ...(finite(s.stars) ? { stars: s.stars } : {}), ...(finite(s.light) && s.light > 0 ? { light: s.light } : {}), ...(s.star ? { star: true } : {}), ...(finite(s.measured?.visual) && finite(s.measured.redder) && s.measured.visual > 0 && Math.abs(s.measured.redder) < 10 ? { measured: { visual: s.measured.visual, redder: s.measured.redder } } : {}), ...(finite(s.most) ? { most: Math.min(MOST_EVER, Math.max(2, Math.round(s.most))) } : {}), edits: readEdits(s.edits) };
 }
 /** Every star's own seed: from the galaxy's, the star's number and its place. */
 export function seedOf(galaxy: number, word: number, at: V3): number {
@@ -83,7 +83,7 @@ export class StarSystemHost {
     if (!this.moved(eye)) return;
     const scene = placed(this.system, this.frame, this.session.clock.now, eye, this.most, this.kept), near = this.near(eye);
     const { star, light, age, metals, measured } = this.saved!;
-    if (star && light) scene.arrival = { light: light * 1e-6, logAge: Math.log10(age) + 9, metals, measured: !!measured };
+    if (star && light) scene.arrival = { light: light * 1e-6, logAge: Math.log10(age) + 9, metals, measured };
     this.scene = scene; this.shown = near;
     this.session.showSystem(scene, near);
     // The camera rode along with the ball it is at: that is no change to answer.
@@ -129,12 +129,14 @@ export class StarSystemHost {
       if (!(seen > most)) continue;
       most = seen;
       const words = new Uint32Array(block.buffer, block.byteOffset + 4 * o, RADIATIVE_SPLAT_3D_FLOATS), spec = words[Word.spec01]!;
-      best = { at: [block[o]!, block[o + 1]!, block[o + 2]!], light: lum * 1e6, age: Math.min(13.5, Math.max(1e-3, 10 ** (half(spec & 65535) - 9))), metals: Math.min(.5, Math.max(-3, half(spec >>> 16))), word: words[Word.seed_id]!, measured: block[o + Word.dust_or_neb]! < 0, pixels: off, distance: d };
+      best = { at: [block[o]!, block[o + 1]!, block[o + 2]!], light: lum * 1e6, age: Math.min(13.5, Math.max(1e-3, 10 ** (half(spec & 65535) - 9))), metals: Math.min(.5, Math.max(-3, half(spec >>> 16))), word: words[Word.seed_id]!, pixels: off, distance: d };
+      const visual = -block[o + Word.dust_or_neb]!, more = words[Word.spec23]!, sun = [0, 1, 2].map(i => block[o + Word.quat + i]!);
+      if (visual > 0) best.measured = { visual: visual * Math.exp(half(more & 65535) / 1.085736) * ((best.at[0] - sun[0]!) ** 2 + (best.at[1] - sun[1]!) ** 2 + (best.at[2] - sun[2]!) ** 2), redder: -1 - half(more >>> 16) };
     }
     return best && rivals.filter(x => x > .25 * most).length <= crowd ? best : null;
   }
   /** What a system of a star seen in the galaxy is made from. */
-  ofStar(s: HeldStar): SavedSystem { return { seed: seedOf(this.session.params.seed, s.word, s.at), mass: 1, light: s.light, age: Number(s.age.toPrecision(6)), metals: Number(s.metals.toPrecision(4)), at: s.at, star: true, ...(s.measured ? { measured: true } : {}) }; }
+  ofStar(s: HeldStar): SavedSystem { return { seed: seedOf(this.session.params.seed, s.word, s.at), mass: 1, light: s.light, age: Number(s.age.toPrecision(6)), metals: Number(s.metals.toPrecision(4)), at: s.at, star: true, ...(s.measured ? { measured: s.measured } : {}) }; }
 
   /** The way square to the system's plane, on its frame's axes. */
   get pole(): V3 { return this.system ? outward(this.system)([0, 0, 1]) : [0, 0, 1]; }

@@ -43,8 +43,8 @@ export interface BodyScene {
   detailed: number;
   /** Heat maps are made again only when a sun's light has changed by more than this share (warm.ts). Absent: at every watt. */
   calm?: number;
-  /** The star field's point these suns took over from (arrive.ts): its light (10^6 suns in r), age (log10 years), metals (log10 over the Sun's), and whether it is a catalogue star. */
-  arrival?: { light: number; logAge: number; metals: number; measured: boolean };
+  /** The star field's point these suns took over from (arrive.ts): its light (10^6 suns in r), age (log10 years), metals (log10 over the Sun's). */
+  arrival?: { light: number; logAge: number; metals: number; /** Of a catalogue star: its visual light, nMgy at one unit of the scene without dust, and how much redder it is than its population (optical depth). */ measured?: { visual: number; redder: number } };
 }
 
 export const AU_M = 149597870700;

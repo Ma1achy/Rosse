@@ -82,8 +82,9 @@ describe('the hand-over from a point of the star field to its suns', () => {
       const g = easing(f, point.map((x, c) => x * own[c]!/ 1e-3 / 5) as V3, unitM, near); if (share === 1) [8, 5, 2].forEach((x, c) => expect(g[c]! / (x / 5)).toBeCloseTo(1, 2)); if (share < .1) expect(g).toEqual([1, 1, 1]);
       if (last) g.forEach((x, c) => expect(Math.abs(Math.log(x))).toBeLessThanOrEqual(Math.abs(Math.log(last![c]!)) + 1e-9)); last = g;
     }
-    // The table's own numbers: a million suns at a distance of one.
-    const obs = defaultSessionState(64, 64, 'milky_way').obs, l = pointLight({ light: 1e-3, logAge: 9.7, metals: 0, measured: false }, compileBandLut(obs).lut, 2, 1); expect(l.every(x => x > 0 && Number.isFinite(x))).toBe(true); expect(pointLight({ light: 1e-3, logAge: 9.7, metals: 0, measured: true }, compileBandLut(obs).lut, 2, 1)[0] / l[0]).toBeCloseTo(.5, 9);
+    // The table's own numbers, and a catalogue star by its measured brightness, whatever the weight.
+    const table = compileBandLut(defaultSessionState(64, 64, 'milky_way').obs), p = { light: 1e-3, logAge: 9.7, metals: 0 }, l = pointLight(p, table, 2, 1), one = pointLight(p, table, 1, 1), m = { ...p, measured: { visual: 5, redder: 0 } }; expect(l.every(x => x > 0 && Number.isFinite(x))).toBe(true); expect(l[0] / one[0]).toBeCloseTo(2, 9);
+    expect(pointLight(m, table, 2, 9)).toEqual(pointLight(m, table, 1, 1)); expect(pointLight(m, table, 1, 1)[0] / pointLight(m, table, 1, 1)[2]).toBeCloseTo(l[0] / l[2], 9);
   });
 });
 describe('rings', () => {

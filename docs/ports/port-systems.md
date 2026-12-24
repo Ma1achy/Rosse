@@ -15,7 +15,7 @@ Every star has a system: suns, planets, moons, rings, belts and comets on Kepler
 | Session | `src/session/star-system.ts` | Holds the one system a session is at; picks stars; gives the map its orbits, belts and names |
 | Interface | `src/ui/engine.ts`, `digicam.ts` | Go to, follow, orbits on the map, a page for every number of every body |
 
-**Light.** Colours are not stored: reflectance by wavelength (round shapes, PRIOR), a temperature for every place, black-body suns. A star picked in the galaxy shares its red light among the suns of its system, so arriving adds none.
+**Light.** Colours are not stored: reflectance by wavelength (round shapes, PRIOR), a temperature for every place, black-body suns. A star picked in the galaxy shares its red light among the suns of its system, so arriving adds none. The field draws a star with the colour of a population and one weight for all; where its suns take over they begin with exactly that light and come to their own by a tenth of the distance (`body/arrive.ts`). Measured in the picture at 72 and 70 pc: an invented star steps by 0.3 % in each channel; a catalogue star by about 2 %.
 
 **The road.** *Places, Views, Star ahead*, or a double click on a star that stands apart while flying. The seed comes from the galaxy's seed, the star's number and place. The system is made at once; the star field's point leads the way until the field's near limit passes it, and there the system's suns take over, in the same picture. Never both, never neither (tested).
 
@@ -31,12 +31,13 @@ There is none to turn: with no system in the scene nothing of this runs, and the
 
 | File | Hook |
 |---|---|
-| `body/scene.ts` | `Sphere.reflects`, `.ring`, `spin.axes`, `spin.way`; `BodyScene.calm`; `sentAt` |
+| `body/scene.ts` | `Sphere.reflects`, `.ring`, `spin.axes`, `spin.way`; `BodyScene.calm`, `.arrival`; `sentAt` |
 | `body/frame.ts`, `body/warm.ts` | read `reflects`; heat of far bodies by `brisk.ts` when `calm` is set |
 | `body/trace.wgsl`, `body/light.wgsl` | four marked places, `// #ring`; they go when there are no rings |
 | `body/pass.ts` | second pipeline and two bindings (17, 18) when a scene has rings; `compile` asks once |
-| `renderer.ts`, `renderer-owner.ts` | `prepareBodies`, `heldStars`. The error road wrote the scene as JSON and could not write its time (a whole number of 96 bits): mended in two places |
+| `renderer.ts`, `renderer-owner.ts` | `prepareBodies`, `heldStars`, one line before `body.write` for an arrival. The error road wrote the scene as JSON and could not write its time (a whole number of 96 bits): mended in two places |
 | `subsystems/camera-starfield.ts` | `held()`: the stars now in memory, to pick one |
+| `scene/stellar-partition.ts` | keeps the weight it worked out (`scale`) |
 | `session/renderer-session.ts` | `starSystem`, `showSystem`, one line in `frame` |
 | `ui/engine.ts`, `ui/digicam.ts`, `ui/schema.ts` | names, flights and time for any system; pages `bodies` and `body`; `systemBodies` |
 | `headless.ts` | `starSystem` for tools |
@@ -62,7 +63,7 @@ No frame rates: this was made on machines without a graphics card.
 - **Giants are plain balls.** One colour, no bands, storms or haze. Thick air (over two bars) and seas are a colour too. Only dry rocky ground has a land pass, and only the two nearest such worlds get it; icy moons are plain.
 - **Belts are on the map and in the record, not in the picture.** So are comets' tails and comas: a comet is a dark ball of a few kilometres.
 - **Rings vanish when they are under a pixel wide**, and with them their share of the planet's light. The light passed between grains is an estimate. Moons do not throw their shadows on rings, and rings do not light the night side.
-- **Colours at the hand-over.** The star field's point has the colour of a population of stars, the sun that takes over that of a black body: the light in red is kept, the tint can step.
+- **A catalogue star that stands before the one flown to vanishes at the hand-over**: the star field then begins at its usual limit for all stars, and catalogue stars were drawn nearer until then. Only near the Sun.
 - **The spectra are typed from memory** (PRIOR), and so are a star's radius and warmth from its mass (some 10 %).
 - **Real stars of the catalogue near the Sun get invented systems too.**
 - Orbits are fixed: planets do not pull on each other or on their star. No slow turning of orbits.
