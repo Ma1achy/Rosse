@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><title>Picture codes: test page</title>
+<meta name="viewport" content="width=device-width">
+<style>
+ body { font: 14px/1.45 ui-monospace, monospace; margin: 1.5rem; background: #14161b; color: #d9dce3; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(20rem, 1fr); gap: 1.5rem }
+ h1 { font-size: 1rem; grid-column: 1 / -1; margin: 0 } canvas { max-width: 100%; background: #000; display: block } #drop { border: 1px dashed #667; padding: .6rem; min-height: 12rem }
+ #drop.over { border-color: #fff } label { display: grid; grid-template-columns: 9rem 1fr 3.5rem; gap: .5rem; align-items: center; margin: .25rem 0 } pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0c0d11; padding: .7rem } button, select { font: inherit; margin-right: .5rem }
+ @media (max-width: 60rem) { body { grid-template-columns: 1fr } }
+</style>
+<h1>Picture codes: drop a picture, see what it carries, harm it and see when that fails. Nothing is uploaded.</h1>
+<section><div id="drop"><p>Drop a picture here, or <input type="file" id="file" accept="image/*"> or <button id="sample">draw a sample</button></p><canvas id="view"></canvas></div><p id="size"></p></section>
+<section>
+ <p><button id="mark">Mark it</button><button id="save" disabled>Save PNG</button><label>strength<input type="range" id="strength" min="0" max="3" step=".1" value="1"><output></output></label><label>leave place out<input type="checkbox" id="without"><span></span></label></p>
+ <div id="harms"></div>
+ <p><button id="read">Read</button><label>search longer<input type="checkbox" id="effort"><span></span></label></p>
+ <progress id="bar" max="1" value="0"></progress><pre id="said">No picture yet.</pre>
+</section>
+<script type="module" src="../../src/picture-codes/page.ts"></script>
+</html>

@@ -7,7 +7,7 @@ import { polarDecode, polarEncode } from '../../src/picture-codes/polar';
 import { fromLayers, hiddenLayers, packWhole, unpackCore, unpackWhole } from '../../src/picture-codes/record';
 import { EDITS, SETTINGS } from '../../src/picture-codes/registry';
 import { toRecord, toScene, versionNote, type SavedScene } from '../../src/picture-codes/saved-scene';
-import { layout, ROOM, tilePlaces } from '../../src/picture-codes/tile';
+import { layout, tilePlaces } from '../../src/picture-codes/tile';
 import { coreCheck, decodeLayer } from '../../src/picture-codes/words';
 import { steps, YEAR_S } from '../../src/universe/clock';
 
@@ -49,7 +49,7 @@ describe('the parts', () => {
   it('layout: every place is used once, and none by two', () => {
     const L = layout(), all = [...L.core, ...L.view, ...L.edits]; expect(new Set(all).size).toBe(all.length); expect(Math.max(...all)).toBeLessThan(tilePlaces());
     // Frozen: a change here makes every picture ever marked unreadable.
-    expect(crc(new Uint8Array(L.core.buffer), 32, 0n) ^ crc(new Uint8Array(L.pilotK.buffer), 32, 0n)).toMatchInlineSnapshot();
+    expect(crc(new Uint8Array(L.core.buffer), 32, 0n) ^ crc(new Uint8Array(L.pilotK.buffer), 32, 0n)).toMatchInlineSnapshot(`1819807957n`);
   });
   it('PNG: colours and transparency come back bit for bit', async () => {
     const p = cut(rough, 0, 0, 65, 40); for (let i = 3; i < p.data.length; i += 4) p.data[i] = 250 + i % 5;
@@ -69,16 +69,17 @@ describe('the record', () => {
       const [x, y, z, w] = q as [number, number, number, number], n = x * x + y * y + z * z + w * w, a = [y * v[2]! - z * v[1]!, z * v[0]! - x * v[2]!, x * v[1]! - y * v[0]!].map(t => 2 * t / n);
       return [v[0]! - w * a[0]! + y * a[2]! - z * a[1]!, v[1]! - w * a[1]! + z * a[0]! - x * a[2]!, v[2]! - w * a[2]! + x * a[1]! - y * a[0]!];
     };
-    let worst = 0;
+    let worst = 0, seen = 0;
     for (let t = 0; t < 300; t++) {
       const near = 10 ** (4 * u()), fov = 10 ** (-1.5 + 1.5 * u()), far = 10 ** (6 * (u() + 1)), s = { ...record, near, spot: { ...record.spot, offset: [u() * far, u() * far, u() * far] as [number, number, number] }, direction: [u(), u(), u(), u() + .01] as [number, number, number, number], view: { ...record.view, fov } };
       const r = fromLayers(hiddenLayers(s)), h = 1890, look = (q: readonly number[], at: number[], p: number[], f: number) => { const v = turn(q, p.map((x, i) => x - at[i]!)); return [v[0]! / v[2]! * h / 2 / Math.tan(f / 2), v[1]! / v[2]! * h / 2 / Math.tan(f / 2)]; };
-      if (r.coarse) continue;
+      if (r.coarse) continue;   // finer than doubles can hold
+      seen++;
       const n = Math.hypot(...s.direction), back = [-s.direction[0]! / n, -s.direction[1]! / n, -s.direction[2]! / n, s.direction[3]! / n], d = near * (1 + 3 * Math.abs(u()));
       const p = turn(back, [u() * Math.tan(fov / 2) * d, u() * Math.tan(fov / 2) * d, d]).map((x, i) => x + s.spot.offset[i]!);
       const a = look(s.direction, s.spot.offset, p, fov), b = look(r.direction, r.spot.offset, p, r.view!.fov); worst = Math.max(worst, Math.hypot(a[0]! - b[0]!, a[1]! - b[1]!));
     }
-    expect(worst).toBeLessThan(.5);
+    expect(seen).toBeGreaterThan(150); expect(worst).toBeLessThan(.5);
   });
   it('time: every step of the clock, both ends of its range', () => {
     for (const time of [0n, 1n, -1n, steps(-13.787e9 * YEAR_S), (1n << 95n) - 1n, -(1n << 95n)]) expect(unpackCore(hiddenLayers({ ...record, time }).core).time).toBe(time);

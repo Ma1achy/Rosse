@@ -153,11 +153,11 @@ export function packCore(p: PictureRecord): Uint8Array {
   if (p.spot.at && p.spot.cell.some(c => c)) throw new RangeError('Only the universe has cells');
   if (!Number.isInteger(p.world) || p.world < 0 || p.world > 1023) throw new RangeError('Not a world version');
   // An error of half a step in each of three directions, seen at the nearest thing, stays under a quarter of a pixel.
-  let q = Math.floor(Math.log2(Math.max(1e-30, finite(p.near, 'The distance') * pixel * .28)));
-  q = Math.max(-128, q, most ? Math.ceil(Math.log2(most)) - 53 : -128);
-  for (let coarse = 0; ; coarse = 1, q++) {
+  const fine = Math.floor(Math.log2(Math.max(1e-30, finite(p.near, 'The distance') * pixel * .28)));
+  let q = Math.max(-128, fine, most ? Math.ceil(Math.log2(most)) - 53 : -128);
+  for (; ; q++) {
     if (q > 127) throw new RangeError('The place does not fit');
-    const w = new BitWriter().put(FORMAT, 4).put(p.world, 10).put(coarse, 1);
+    const w = new BitWriter().put(FORMAT, 4).put(p.world, 10).put(q > fine ? 1 : 0, 1);
     putVar(w, p.seed, 7);
     w.put(p.spot.at ? 1 : 0, 1); if (p.spot.at) putAddress(w, p.spot.at); else putThree(w, p.spot.cell, 5);
     w.put(q + 128, 8); putThree(w, p.spot.offset.map(x => Math.round(x / 2 ** q)), 6);

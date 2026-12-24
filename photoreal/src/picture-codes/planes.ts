@@ -56,12 +56,15 @@ export interface Clean { data: Float32Array; gain: number }
 const QUIET = 2;
 export function clean(src: Float32Array, level: Float32Array, w: number, h: number, wide: number, kind: 'y' | 'c' | 'a'): Clean {
   const low = box(src, w, h, wide), busy = busyness(src, w, h, wide), data = new Float32Array(src.length);
-  let gain = 0;
+  let gain = 0, most = 0;
   for (let i = 0; i < data.length; i++) {
     const b = busy[i]!, lum = level[i]!, m = kind === 'y' ? strengthY(lum, b) : kind === 'c' ? strengthC(lum, b) : .4;
     const v = b * b + QUIET, s = Math.sqrt(v) * 2.5;
     let d = src[i]! - low[i]!; d = d > s ? s : d < -s ? -s : d;
+    if (d > most) most = d;
     data[i] = d * m / v; gain += m * m / v;
   }
+  // A plane with nothing in it (blue-yellow of a grey picture) must not count as a perfect one.
+  if (most < .2) return { data: data.fill(0), gain: 0 };
   return { data, gain: gain / data.length };
 }

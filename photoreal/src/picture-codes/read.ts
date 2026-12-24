@@ -1,7 +1,7 @@
 /** Reads the hidden mark: finds the tile's grid, straightens the picture onto it, folds all tiles into one and decodes. */
 import { fft2 } from './fft.ts';
 import { TILES } from './mark.ts';
-import { cleanAll, power, search, sharpen, type Guess } from './find.ts';
+import { cleanAll, lean, power, search, sharpen, type Guess } from './find.ts';
 import { planes, resizePlanes, type Clean, type Planes } from './planes.ts';
 import { layout, PILOT_GAIN, PILOTS, shape, SPACE, TILE, RMIN, RMAX, type LayerName } from './tile.ts';
 import { decodeLayer, type Layers } from './words.ts';
@@ -18,7 +18,7 @@ function inverse(m: Map8, x: number, y: number): [number, number] {
 }
 
 /** The clean planes read off along the map tile by tile, and their waves. */
-function blocks(p: Planes, parts: Clean[], m: Map8, most = Infinity): Block[] {
+function blocks(p: Planes, parts: Clean[], m: Map8, most = Infinity, round?: [number, number]): Block[] {
   let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
   for (const [x, y] of [[0, 0], [p.w, 0], [0, p.h], [p.w, p.h]] as const) {
     const [u, v] = inverse(m, x, y); u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
@@ -29,9 +29,12 @@ function blocks(p: Planes, parts: Clean[], m: Map8, most = Infinity): Block[] {
   for (let v = Math.floor(v0); v < v1; v++) for (let u = Math.floor(u0); u < u1; u++) list.push([u, v]);
   if (list.length > most) {
     // Only the windows round the liveliest place, told by a few samples of each.
+    if (round) list = list.sort((a, b) => Math.hypot(a[0] + .5 - round[0], a[1] + .5 - round[1]) - Math.hypot(b[0] + .5 - round[0], b[1] + .5 - round[1])).slice(0, most);
+    else {
     const live = list.map(([u, v]) => { let s = 0; for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const [x, y] = place(m, u + (i + .5) / 8, v + (j + .5) / 8); if (x >= 0 && y >= 0 && x < p.w && y < p.h) s += Math.min(4, Math.abs(parts[0]!.data[(y | 0) * p.w + (x | 0)]!)); } return s; });
     let U = 0, V = 0, T = 1e-9; list.forEach(([u, v], i) => { U += u * live[i]!; V += v * live[i]!; T += live[i]!; }); U /= T; V /= T;
     list = list.sort((a, b) => Math.hypot(a[0] - U, a[1] - V) - Math.hypot(b[0] - U, b[1] - V)).slice(0, most);
+    }
   }
   for (const [u, v] of list) {
     const grids = parts.map(() => new Float32Array(TILE * TILE)); let n = 0;
@@ -116,12 +119,24 @@ function changed(m: Map8, D: readonly number[], t: readonly number[], q: readonl
   return out.slice(0, 8).map(v => v / out[8]!) as Map8;
 }
 
+const mapOf = (p: Planes, g: Guess): Map8 => { const c = Math.cos(g.turn) * g.period, s = Math.sin(g.turn) * g.period, e = g.mirror ? -1 : 1; return [c * e, -s, p.w / 2, s * e, c, p.h / 2, 0, 0]; };
+/** For a slanted picture: pieces of about three tiles, each with a spectrum of its own, best first. */
+function pieces(p: Planes, parts: Clean[], g: Guess): Map8[] {
+  const side = Math.min(1024, Math.round(g.period * 3)), w = Math.min(side, p.w), h = Math.min(side, p.h), n = side > 512 ? 1024 : 512, out: { m: Map8; s: number }[] = [];
+  for (const [fx, fy] of [[.5, .5], [.25, .35], [.75, .65]] as const) {
+    const x0 = Math.round((p.w - w) * fx), y0 = Math.round((p.h - h) * fy);
+    const cut = (s: Float32Array) => { const o = new Float32Array(w * h); for (let y = 0; y < h; y++) o.set(s.subarray((y0 + y) * p.w + x0, (y0 + y) * p.w + x0 + w), y * w); return o; };
+    const q: Planes = { w, h, y: p.y, c: p.c, a: null }, c = parts.map(k => ({ ...k, data: cut(k.data) })), S = power(q, c, n), [a, b, d, e] = lean(S, n, g);
+    const m: Map8 = [a, b, x0 + w / 2, d, e, y0 + h / 2, 0, 0], f = fit(p, parts, m, 6);
+    if (f) out.push({ m: f.map, s: f.sure });
+  }
+  return out.sort((a, b) => b.s - a.s).map(o => o.m);
+}
 interface Fit { map: Map8; sure: number }
 /** From a guess good to about four thousandths to a map good to a small share of the shortest wave. */
-function fit(p: Planes, parts: Clean[], g: Guess): Fit | null {
-  const c = Math.cos(g.turn) * g.period, s = Math.sin(g.turn) * g.period, e = g.mirror ? -1 : 1;
-  let map: Map8 = [c * e, -s, p.w / 2, s * e, c, p.h / 2, 0, 0];
-  const P = pilots(blocks(p, parts, map, 100), parts);
+function fit(p: Planes, parts: Clean[], from: Map8, most = 100): Fit | null {
+  let map = from;
+  const P = pilots(blocks(p, parts, map, most, most < 20 ? inverse(map, from[2], from[5]) : undefined), parts);
   if (!P.n) return null;
   let U = 0, V = 0; for (let i = 0; i < P.n; i++) { U += P.u[i]! / P.n; V += P.v[i]! / P.n; }
   const re = new Float64Array(PILOTS), im = new Float64Array(PILOTS);
@@ -191,6 +206,33 @@ function settle(p: Planes, parts: Clean[], f: Fit, rounds: number, lean: boolean
   }
   return { map, sure, bs };
 }
+/** Follows a bent grid outwards from a small sure piece: more windows each time, all eight numbers of the map tried in turn. */
+function follow(p: Planes, parts: Clean[], f: Fit): Fit {
+  let map = f.map, sure = f.sure; const x0 = map[2], y0 = map[5];
+  for (const most of [6, 9, 12, 16, 22, 30, 42, 60, 90]) {
+    const P = pilots(blocks(p, parts, map, most, inverse(map, x0, y0)), parts), n = P.n; if (!n) break;
+    let U = 0, V = 0, far = .7; for (let i = 0; i < n; i++) { U += P.u[i]! / n; V += P.v[i]! / n; }
+    for (let i = 0; i < n; i++) far = Math.max(far, Math.hypot(P.u[i]! - U, P.v[i]! - V));
+    const value = (q: Float64Array) => {
+      let s = 0;
+      for (let i = 0; i < n; i++) {
+        const u = P.u[i]! - U, v = P.v[i]! - V, b = q[6]! * u + q[7]! * v, du = q[0]! * u + q[1]! * v + q[4]! + u * b, dv = q[2]! * u + q[3]! * v + q[5]! + v * b;
+        for (let z = 0; z < PILOTS; z++) { const a = 2 * Math.PI * (P.k[z]! * du + P.l[z]! * dv); s += P.re[i * PILOTS + z]! * Math.cos(a) + P.im[i * PILOTS + z]! * Math.sin(a); }
+      }
+      return s;
+    };
+    const size = [1 / far, 1 / far, 1 / far, 1 / far, 1, 1, 1 / far / far, 1 / far / far], q = new Float64Array(8); let best = value(q);
+    for (let h = .012; h > .0008; h /= 2) for (let again = true, k = 0; again && k < 12; k++) {
+      again = false;
+      for (let a = most > 12 ? 7 : 5; a >= 0; a--) for (const w of [h, -h]) { q[a]! += w * size[a]!; const v = value(q); if (v > best) { best = v; again = true; break; } q[a]! -= w * size[a]!; }
+    }
+    sure = best / P.noise * Math.SQRT2;
+    // The same change about the tile's own zero.
+    const home: Map8 = changed(map, [0, 0, 0, 0], [-U, -V]), bent = changed(home, [q[0]!, q[1]!, q[2]!, q[3]!], [q[4]!, q[5]!], [q[6]!, q[7]!]);
+    map = changed(bent, [0, 0, 0, 0], [U, V]);
+  }
+  return { map, sure };
+}
 function solve(M: Float64Array[]): number[] | null {
   const n = M.length;
   for (let i = 0; i < n; i++) {
@@ -245,7 +287,7 @@ export function readHidden(px: Uint8ClampedArray | Uint8Array, w: number, h: num
   const ready = (period: number) => { const f = Math.min(1, 180 / period), q = f < 1 ? resizePlanes(p, f) : p, k = q.w / p.w; return { q, k, period: period * k, parts: cleanAll(q, period * k) }; };
   const decode = (r: ReturnType<typeof ready>, f: Fit, rounds: number, least: number, lean = false): Found | null => {
     // A screen photographed at a slant: hold on to a small piece, straighten it, and grow.
-    if (lean) for (const most of [9, 25, 60]) f = settle(r.q, r.parts, f, 3, most > 9, -Infinity, most);
+    if (lean) f = follow(r.q, r.parts, f);
     const good = settle(r.q, r.parts, f, rounds, lean, least * .7);
     if (good.sure < least) return null;
     const s = soft(good.bs, r.parts.length), c = letters(s, 'core'), core = decodeLayer(c, 'core', null, 8) ?? decodeLayer(c, 'core', null, 32);
@@ -254,19 +296,26 @@ export function readHidden(px: Uint8ClampedArray | Uint8Array, w: number, h: num
     const map = good.map.map((v, i) => i < 6 ? v * up : v) as Map8, area = map[0] * map[4] - map[1] * map[3];
     return { core, ...(view && { view }), ...(edits && { edits }), map, period: Math.sqrt(Math.abs(area)), turn: Math.atan2(-map[1], map[4]), mirror: area < 0, sure: good.sure };
   };
+  const done: Guess[] = [];
   const tried = (list: Guess[]) => {
     for (const g of list) {
-      const r = ready(g.period), first = fit(r.q, r.parts, { ...g, period: r.period });
+      if (done.some(d => d.mirror === g.mirror && Math.abs(d.period / g.period - 1) < .002 && Math.abs(Math.sin(d.turn - g.turn)) < .002)) continue;
+      done.push(g);
+      const r = ready(g.period), at = { ...g, period: r.period }, first = fit(r.q, r.parts, mapOf(r.q, at));
       if (o.trace) o.trace.guesses.push({ ...g, sure: first?.sure });
-      if (!first || first.sure < (o.effort ? 5 : 5.3)) continue;
-      const hit = decode(r, first, 3, 4) ?? decode(r, first, 3, 4, true);
+      const hit = first && first.sure > (o.effort ? 5 : 5.3) ? decode(r, first, 3, 4) : null;
       if (hit) return hit;
+      // Clear peaks and yet no letters: the grid is bent.
+      if (g.score > 9 || o.effort && g.score > 6) {
+        const near: Map8[] = []; for (const n of [6, 10]) { const f = fit(r.q, r.parts, mapOf(r.q, at), n); if (f) near.push(f.map); }
+        for (const m of [...pieces(r.q, r.parts, at), ...near]) { const bent = decode(r, { map: m, sure: 0 }, 3, 4, true); if (bent) return bent; }
+      }
     }
     return null;
   };
   // Most pictures were only scaled and packed again: then size alone gives the grid, and far weaker marks can be read.
-  if (geo > 330) {
-    const r = ready(geo * shrink / TILES), P = r.period, W = r.q.w, H = r.q.h, sx = W / p.w / r.k, sy = H / p.h / r.k;
+  if (geo > 200) for (const tiles of TILES) {
+    const r = ready(geo * shrink / tiles), P = r.period, W = r.q.w, H = r.q.h, sx = W / p.w / r.k, sy = H / p.h / r.k;
     const whole: Map8[] = [[P * sx, 0, 0, 0, P * sy, 0, 0, 0], [-P * sx, 0, W, 0, P * sy, 0, 0, 0], [-P * sx, 0, W, 0, -P * sy, H, 0, 0], [0, -P * sx, W, P * sy, 0, 0, 0, 0], [0, P * sx, 0, -P * sy, 0, H, 0, 0]];
     for (const map of whole) { const hit = decode(r, { map, sure: 0 }, 1, 2.2); if (hit) return hit; }
   }
@@ -284,4 +333,4 @@ export function readHidden(px: Uint8ClampedArray | Uint8Array, w: number, h: num
   const hit = tried(held.sort((a, b) => b.score - a.score).slice(0, o.effort ? 16 : 6)); if (hit) return hit;
   return null;
 }
-export { place, fit, settle, blocks, pilots, soft, letters };
+export { place, fit, settle, blocks, pilots, soft, letters, follow, pieces };

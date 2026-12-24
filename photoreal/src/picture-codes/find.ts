@@ -114,6 +114,31 @@ export function sharpen(S: Float32Array, n: number, g: Guess): Guess {
   }
   return { ...g, period, turn };
 }
+/** The same with all four numbers of a plain linear map free: for a small piece of a picture seen at a slant. Gives pixels a tile: x = a u + b v, y = c u + d v. */
+export function lean(S: Float32Array, n: number, g: Guess): [number, number, number, number] {
+  const L = layout(), limit = n * .47, f = n / g.period, e = g.mirror ? -1 : 1, c = Math.cos(g.turn) * f, s = Math.sin(g.turn) * f;
+  const q = [c * e, -s, s * e, c], value = () => {
+    let t = 0, m = 0;
+    for (let z = 0; z < PILOTS; z++) {
+      const u = q[0]! * L.pilotK[z]! + q[1]! * L.pilotL[z]!, v = q[2]! * L.pilotK[z]! + q[3]! * L.pilotL[z]!;
+      if (u > limit || u < -limit || v > limit || v < -limit) continue;
+      const a = Math.floor(u), b = Math.floor(v), x = u - a, y = v - b, at = (i: number, j: number) => S[(b + j & n - 1) * n + (a + i & n - 1)]!;
+      t += (at(0, 0) * (1 - x) + at(1, 0) * x) * (1 - y) + (at(0, 1) * (1 - x) + at(1, 1) * x) * y; m++;
+    }
+    return m ? t / m : 0;
+  };
+  // First a coarse look round, as far as a tenth off, then uphill.
+  const start = q.slice(), tries: { q: number[]; v: number }[] = [], r = 1.5 / 44 * 1, k = 3;
+  for (let i = -k; i <= k; i++) for (let j = -k; j <= k; j++) for (let l = -k; l <= k; l++) for (let m = -k; m <= k; m++) { [i, j, l, m].forEach((x, a) => { q[a] = start[a]! + x * r * f / 1.7; }); tries.push({ q: q.slice(), v: value() }); }
+  tries.sort((a, b) => b.v - a.v); let top = { q: start, v: -1 };
+  for (const t of tries.slice(0, 12)) {
+    for (let a = 0; a < 4; a++) q[a] = t.q[a]!; let best = t.v;
+    for (let h = .7 / 44; h > .02 / 44; h /= 2) for (let again = true, i = 0; again && i < 12; i++) { again = false; for (let a = 0; a < 4; a++) for (const w of [h, -h]) { q[a]! += w; const v = value(); if (v > best) { best = v; again = true; break; } q[a]! -= w; } }
+    if (best > top.v) top = { q: q.slice(), v: best };
+  }
+  const [a, b, d, h] = top.q as [number, number, number, number], det = a * h - b * d;
+  return [n * h / det, -n * d / det, -n * b / det, n * a / det];
+}
 export function cleanAll(p: Planes, period: number): Clean[] {
   const wide = Math.max(2, Math.round(period / 16));
   const out = [clean(p.y, p.y, p.w, p.h, wide, 'y'), clean(p.c, p.y, p.w, p.h, wide, 'c')];

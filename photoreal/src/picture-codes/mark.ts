@@ -10,9 +10,9 @@ export function pattern(s: { re: Float32Array; im: Float32Array }, w: number, h:
 }
 
 /** Tiles along the side of a square as large as the picture. Fixed, so that a picture that was only scaled and packed again tells
- *  its grid by its size alone. Tiny pictures get a coarser one, or the waves would be too short to last. */
-export const TILES = 5;
-export const tileSize = (w: number, h: number) => Math.min(2000, Math.max(200, Math.sqrt(w * h) / TILES));
+ *  its grid by its size alone. Small pictures get larger ones, or the waves would be too short to last. */
+export const TILES = [5, 3] as const, SMALL = 950;
+export const tileSize = (w: number, h: number) => { const g = Math.sqrt(w * h); return Math.min(2000, g / TILES[g < SMALL ? 1 : 0]); };
 
 /** Ordered thresholds with little low-frequency content (interleaved gradient noise, Jimenez 2014), 0 to 1. */
 const DITHER = 128;
