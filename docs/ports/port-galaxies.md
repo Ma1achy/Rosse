@@ -67,6 +67,8 @@ Nothing is lost. The test compared two ways to emit a galaxy. In a scene its glo
 - Uneven discs replace one copy of the gas maps and add one read to the making of the star map, each in a pipeline of its own.
 - No new binding: bricks lie in the texture of small 3d tiles, which grows only for such a scene.
 
+MEASURED: `tools/rows/bytes.mjs` runs the engine's writers against `foundation-next` acbc5ddc: every buffer holds the same bytes but the key of a carried galaxy. A page with the plain spiral asked for the same 34 shaders and 117 pipelines as before.
+
 ## Counts at 3024 x 1890
 
 | | Carried gas | Uneven disc |
@@ -78,6 +80,15 @@ Nothing is lost. The test compared two ways to emit a galaxy. In a scene its glo
 | Passes a frame | none new; tiles with such a galaxy all take the kernel for primitives | none |
 | Steps | at most two cells where strands meet, else to the sheet | as before |
 | Once a scene | 1 to 5 s on the processor, in the worker | about 60 ms, one short pass a galaxy |
+
+MEASURED in the engine, one frame at 384 x 320 (30,720 rays; samples a ray grow with the size of the picture until the steps are the cell's):
+
+| Scene | Samples a ray | Longest walk, nodes |
+|---|---|---|
+| Antennae before, 288 x 256 | 166 | 16 |
+| Antennae | 235 | 38 |
+| Cartwheel | 101 | 17 |
+| Jellyfish | 167 | 10 |
 
 COUNTED with `tools/galaxies/shapes.ts`:
 
@@ -109,6 +120,16 @@ COUNTED with `tools/galaxies/shapes.ts`:
 
 Kernels that do not compile leave the discs at rest and say so once. A field that would not fit its bricks is laid with wider cells. After a lost or refused texture the bricks are written again from memory. The march's loops are the old ones; the new code has none without a bound.
 
+
+## Faults still seen
+
+- All pictures are one frame of the march's mean of 16, 384 x 320, from software. No settled picture of a merger was made: one frame takes minutes there.
+- Glowing regions of a carried galaxy have no fronts; they are soft blobs.
+- The tide's resolved young stars stand where the disc at rest bore them, also in a ring; only groups follow the gas.
+- Over half the gas of a torn merger is loose: it has the engine's noise and no arms or lanes of its own. The dust of the Antennae's middle is therefore softer than in photographs.
+- A Cartwheel's rings are cleaner than real ones, its spokes faint. Gas does not meet itself in the maps, so nothing piles up.
+- `cpuMissed` is about 1,500 for the Antennae: nodes with bricks also ask for a brick of halo dust, and the pool of 768 is full. They take their parent's; nothing is missing from the picture, but the asking is repeated for each view.
+- Groups: no stripped haloes, no bursts.
 
 ## Next
 
