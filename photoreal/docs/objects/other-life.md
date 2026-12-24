@@ -100,8 +100,83 @@ Not found: absorption of iron glass and wax in absolute units, and measured emis
 
 **Bands.** Matter is a rule from wavelength to loss, scatter and index. A band only picks three wavelengths: 610, 550, 465 nm; 1.05, .90, .78 um; 12, 10.5, 8.8 um. Shape does not change (test). In the thermal band glass, wax and sulphur are treated as dull skins with an emissivity, nearly all PRIOR.
 
-ROUNDS
+## 7. Rounds
 
-COST
+Each round's sheet is in `rounds/` on the picture branch.
 
-BUILD
+| Round | Worst faults | What was changed |
+|---|---|---|
+| 1 | bodies like chalk; bright squares; forms full of spikes | faces turned outward; lone sparks held back before the filter; relief scaled to the limb it sits on |
+| 2 | no faces; flat crust; seeds too alike | heat pits and a mouth; crust with its own slope; wider ranges |
+| 3 | sails like maple leaves; sulphur like paint; ground with cliffs from a fault in the cell pattern | many-ribbed fans; scabs with melt in the cracks; pattern repaired |
+| 4 | dust ropes among ring ice: black thorns and white blobs, three tries | **setting dropped**; the ropes moved to the edge of the air at dusk |
+| 5 | saw edge on the moor; hard tops on smoke; threads too thick | one ground with blended tone; puffs that thin out; finer threads |
+| 6 | dusty glass, no hot tips | clearer glass, tips at 1340 to 1520 K |
+| 7, full size | hairs like noodles, feet like boots, flat night, two animals in one | fine hair, small feet, light from the giant planet, animals moved apart |
+
+## 8. Cost
+
+**Faces of one body** (COUNTED, mean of seeds 1 to 3, `node cost.ts`), by size on screen:
+
+| Kind | Over 600 px | 150 to 600 px | 30 to 150 px | Near, MB |
+|---|---|---|---|---|
+| kiln | 635 k | 114 k | 17 k | 11.1 |
+| reef | 276 k | 69 k | 7 k | 4.8 |
+| brim | 137 k | 27 k | 6 k | 2.3 |
+| clang | 220 k | 53 k | 20 k | 3.6 |
+| mast | 18 k | 4 k | 3 k | .3 |
+| tallow | 85 k | 25 k | 19 k | 1.5 |
+| thicket | 95 k | 25 k | 16 k | 1.8 |
+| rope | 1832 k | 191 k | 50 k | 31.2 |
+| fly | 86 k | 36 k | 29 k | 1.4 |
+
+**One full view at 3024 x 1890** (DERIVED from the above; not run): one animal near, four in the middle, forty far comes to 1.0 to 2.0 million faces, 45 instances of 64 bytes and 5 to 20 MB of meshes. Under 30 px a body should become a card or a point with its mean colour; that level is not built.
+
+**One pixel** (estimates for a WebGPU version, not measured):
+
+| Matter | Reads and steps | How to make it cheap |
+|---|---|---|
+| Film on metal or wing | 1 table read (angle by thickness, 64 x 256, 8 bytes, 128 kB), 1 read of the reflected scene | the table is Airy's sum done once a star and band |
+| Clear glass | 2 borders: back depth from one extra pass, 1 read of the scene behind, 1 exponential, 2 noise reads for flow lines | under 40 px: one border, mean loss |
+| Gel, wax, melt | 1 sun, 1 sky, 9 to 13 reads of a blurred light page, 1 thickness read | blur the body's own light page, not the screen |
+| Scabs | 2 cell patterns and 5 octaves, 27 cell reads each | bake into the body's page |
+| Heat | 1 read of a table by kelvin, 256 x 8 bytes | shared by all hot things |
+| Dust rope | 8 to 16 steps in its sleeve | the present march; not the 390 threads drawn here |
+
+**Known gap.** The three levels are chosen by hand in the scenes. No blend between them is built, so a pop has not been tested. The rope is far too dear as drawn.
+
+## 9. What works, what does not
+
+**Works**
+- Silicone with glass on its back, scabbed sulphur, volt-coloured plates, wax sails and film wings read as living matter at full size.
+- The table says no as well as yes, with the reason.
+- The moor is a hill by visible light and an animal by heat. The kiln's heat pits and pores show only by heat.
+- One new operator makes every hard part.
+
+**Does not work yet**
+- **Dust ropes** are the weakest kind: from afar like strange cloud, close up like scribble. They want a true volume, not threads.
+- **Sameness**: seeds change size, legs, glass and colour, but most kilns and clangs still share one stance, a long-headed walker. New founding plans are needed.
+- **Clang's head** is small and has little face.
+- **Far hills** still show lines down steep faces: they are height maps.
+- **Salt ground** has small dark pits that look punched. Tallow's shore is plain.
+- **Moor**: its limbs read as spurs of rock from the side; the shape is clear only by heat.
+- **Light**: no bright nets under glass, no colours split by glass, rough twilight.
+- The noise filter softens fine ground, and leaves a thin grain on edges that are out of focus.
+
+## 10. What the engine must build
+
+| # | Piece | Exists | Missing | Inputs | Memory | Needed at | Cheapest / better |
+|---|---|---|---|---|---|---|---|
+| 1 | Table and `fit()` in the body record | `chem.ts`, `places.ts`, tests | link to the live climate map | heat, pressure, gases, solvents, ions | under 4 kB | all | per planet / per place |
+| 2 | Heat table shared by all hot things | `planck` in `draw/src/stuff.rs` | the table | band | 2 kB | all | - |
+| 3 | Film table | `airy3`, tests | the table and its read | band, index | 128 kB | over 30 px | metal only / wings too |
+| 4 | Clear bodies | tracer | a pass for back depth; order of glass against glass | mesh, matter | one 16-bit target, 11 MB | over 40 px | one border / two |
+| 5 | Light inside bodies | tracer | light page on the body, blurred by its free path | mesh page | 256 x 256 x 8 bytes, .5 MB each near body | over 100 px | wrapped light and thickness / page |
+| 6 | Bodies as pages by size | three levels | choice by size on screen, blend, card for the far end | plan, seed | see section 8 | all | hard steps with overlap / smooth |
+| 7 | Bones and growth over time | `pose`, `grow(t)` | skinning on the card; the thicket's births as instances | time, seed | 1 to 4 MB a near kind | near | - |
+| 8 | Dust as a volume | - | helical density as a primitive of the march | line, winding, strands | 64 bytes a rope | all | sleeve / strands inside it |
+| 9 | A body as land | `moorAt` | height and heat into the land pages; breath as a slow layer | bones | in page | all | still / breathing |
+
+**Order:** 1, 2, 3, then 6, 5, 4, 7, 9, 8. The first three are small and also serve rocks, lava and beasts.
+
+**For other jobs.** `accrete.ts` can grow horns, shells and spines for carbon animals. `cloud/wild-worlds`, `cloud/alien-beasts` and `cloud/motion` were not on the server when this began; walking here uses the gait of `life-core`, and should move to the shared motion system once it is there. Lava's cooling points come from `planet-lava`; `faults-and-fire` and `planet-geology` were read but not merged.
