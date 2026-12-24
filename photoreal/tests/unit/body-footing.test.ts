@@ -18,12 +18,14 @@ it('has its own waves, arcs and powers, right to the last places', () => {
   expect(off).toBeLessThan(1e-13);
 });
 
+// The places come from our own sine: with the engine's, place 29 is one bit off between arm64 and x64, and so was the sum (902dadc710c6cb65, df659ae890fdcad0) though the ground was not.
 it('gives the same bits in any order, in another world object and after others have been asked', () => {
-  const places = Array.from({ length: 60 }, (_, n) => unit([Math.sin(n * 2.1), Math.cos(n * 3.7), Math.sin(n * 5.3 + 1)] as V3)), a = new Footing(w), one = places.map(d => a.at(d));
+  const places = Array.from({ length: 60 }, (_, n) => unit([exact.sin(n * 2.1), exact.cos(n * 3.7), exact.sin(n * 5.3 + 1)] as V3)), a = new Footing(w), one = places.map(d => a.at(d));
   const b = new Footing(world(land, R)), two = places.slice().reverse().map(d => b.at(d)).reverse();
   one.forEach((x, n) => { expect(bits(x.height)).toBe(bits(two[n]!.height)); x.rise.forEach((v, k) => expect(bits(v)).toBe(bits(two[n]!.rise[k]!))); });
   // The same number on every machine that runs this test: change it only with the rules.
   let sum = 0n; for (const x of one) for (const v of [x.height, ...x.rise]) sum = (sum * 1099511628211n + bits(v)) & 0xffffffffffffffffn;
+  expect(sum.toString(16)).toBe('1b08d83d04e0b436');
   console.log('footing', 'level', a.level, 'cells of', a.cellM.toFixed(3), 'm; sum of its bits', sum.toString(16), process.arch, process.version);
 });
 
