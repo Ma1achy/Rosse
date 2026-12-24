@@ -7,7 +7,7 @@ use m::*; use scene::*; use sky::Sky; use std::collections::HashMap; use std::sy
 struct Lit { n: V, refl: V, tran: V, rough: f32, f0: f32 }
 fn ggx(nh: f32, a: f32) -> f32 { let a2 = a * a; let q = nh * nh * (a2 - 1.0) + 1.0; a2 / (3.14159265 * q * q) }
 fn vis(nl: f32, nv: f32, a: f32) -> f32 { let k = a * 0.5; 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k)) }
-fn fres(f0: f32, c: f32) -> f32 { f0 + (1.0 - f0) * (1.0 - c).max(0.0).powi(5) }
+fn fres(f0: f32, c: f32) -> f32 { if f0 <= 0.0 { return 0.0; } /* velvet: light goes in and no face sends it back, not even at a slant */ f0 + (1.0 - f0) * (1.0 - c).max(0.0).powi(5) }
 /// Colours and small relief at a hit.
 /// Cells of the finest veins: distance to the nearest wall, 0 at the wall.
 fn cells(x: f32, y: f32) -> f32 { let (i, j) = (x.floor(), y.floor()); let (mut a, mut b) = (9.0f32, 9.0f32); for q in -1..2 { for p in -1..2 { let (u, v) = (i + p as f32, j + q as f32); let h = |k: f32| 0.5 + 0.45 * noise(V(u * 7.31 + 0.5, v * 5.17 + 0.5, k)); let (dx, dy) = (u + h(1.5) - x, v + h(8.5) - y); let d = dx * dx + dy * dy; if d < a { b = a; a = d; } else if d < b { b = d; } } } b.sqrt() - a.sqrt() }
