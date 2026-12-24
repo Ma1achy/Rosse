@@ -3,7 +3,7 @@
 use crate::hide::Hide;
 use ::body::{body::{Body, Who}, bones::Fr, m::*, mesh::Mesh, parts::Stuff as Part, record::{matches, parse, Line}};
 use animals_2::write::{animal, stage, Animal, Mat, Sheet};
-use creature_generator::rig::{middle, Act, Rig};
+use creature_generator::rig::{middle, Act, Pose, Rig, Way};
 use reptiles::{geo::Stuff, kit::{Beast, Posed}, m::V as T, scales, shade};
 use std::collections::HashMap;
 
@@ -32,9 +32,26 @@ impl One {
         let gone = speed * t;
         let l2 = |x: f64, y: f64| land(x - gone, y);
         let way = self.rig.way(vec![Act { t: -5.0, speed, yaw: 0.0, over: 0.1 }], 0.0, 0.0, t + 1.0, &l2);
-        let p = self.rig.pose(&self.beast.body, &way, t, &l2);
         let x = way.place(t).0 .0 as f32;
-        p.fr.into_iter().map(|f| Fr { p: f.p - V(x, 0.0, 0.0), ..f }).collect()
+        self.stride(&way, t, &l2).fr.into_iter().map(|f| Fr { p: f.p - V(x, 0.0, 0.0), ..f }).collect()
+    }
+    /// The shared walker's bones at a moment, with the soles laid flat.
+    pub fn stride(&self, way: &Way, t: f64, land: &(dyn Fn(f64, f64) -> f64 + Sync)) -> Pose { let mut p = self.rig.pose(&self.beast.body, way, t, land); self.level(&mut p.fr); p }
+    /// The walker lays a foot's last bone along the line from ankle to sole mark. Where the mark lies under the bone, as with pads, bone and toes are turned back up about the sole, so that the mark stays where it was put.
+    fn level(&self, fr: &mut [Fr]) {
+        let b = self.body();
+        for m in b.marks.iter().filter(|m| m.name.starts_with("foot")) {
+            let (i, was) = (m.at.b, fr[m.at.b]);
+            let l = b.bones.b[i].rest.local(m.at.at(&b.bones, &b.bones.rest()) - b.bones.b[i].rest.p);
+            let (s, c) = l.1.atan2(l.0).sin_cos();
+            let now = Fr { a: was.a * c - was.f * s, f: was.a * s + was.f * c, ..was };
+            let mut on = vec![false; fr.len()];
+            on[i] = true;
+            for k in i..fr.len() {
+                if b.bones.b[k].up.is_some_and(|q| on[q]) { on[k] = true; }
+                if on[k] { let f = fr[k]; let m = |v: V| now.dir(was.local(v)); fr[k] = Fr { p: now.p + m(f.p - was.p), a: m(f.a), f: m(f.f), o: m(f.o) }; }
+            }
+        }
     }
 }
 
@@ -232,10 +249,35 @@ pub fn run(a: &[String]) {
         animal(&f, &a, s.at, s.yaw);
         files.push(format!("with={f}"));
     }
-    stage(&format!("{out}/stage.scene"), V(0.20, 0.165, 0.12), 0.4);
+    stage(&format!("{out}/stage.scene"), V(0.20, 0.165, 0.12), 0.08);
     let mut v = format!("eye {} {} {}\nlook {} {} {}\nfov {fov}\nsize {} {}\n", e.0, e.1, e.2, k.0, k.1, k.2, sz[0], sz[1]);
     for l in cast.iter().filter(|l| l.kind == "view") { v += &format!("{} {}\n", l.name, l.words.join(" ")); }
     for (k, x) in &over { if let Some(k) = k.strip_prefix("v.") { v += &format!("{k} {}\n", x.replace(',', " ")); } }
     std::fs::write(format!("{out}/view.txt"), v).unwrap();
     std::fs::write(format!("{out}/with.txt"), files.join(" ")).unwrap();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    /// Soles flat and on the ground, planted feet still, over a stride.
+    #[test]
+    fn soles_lie_flat_and_planted_feet_stay() {
+        let o = One::new("tyrannosaurus", Who::default(), 6.0, 9.81);
+        let (b, flat) = (o.body(), |_: f64, _: f64| 0.0);
+        let way = o.rig.way(vec![Act { t: -5.0, speed: 1.3, yaw: 0.0, over: 0.1 }], 0.0, 0.0, 8.0, &flat);
+        let mut last: Option<V> = None;
+        let mut held = 0;
+        for i in 0..90 {
+            let q = o.stride(&way, 3.0 + i as f64 / 30.0, &flat);
+            let p = b.mark("foot.l", &q.fr).unwrap().0;
+            assert!(p.2 > -0.004, "{p:?}");
+            let foot = o.rig.limbs.iter().position(|l| l.name == "foot.l").unwrap();
+            let down = q.feet[foot].down;
+            if let (true, Some(l)) = (down, last) { held += 1; assert!((p - l).len() < 0.002, "slides {}", (p - l).len()); }
+            last = if down { Some(p) } else { None };
+        }
+        assert!(held > 25, "{held}");
+        assert!((o.mass - 7700.0).abs() < 900.0, "{}", o.mass);
+    }
 }
