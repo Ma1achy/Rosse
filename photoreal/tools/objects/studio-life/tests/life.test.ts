@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { all, blend, lend, read, type Thing } from '../record.ts';
+import { all, blend, cross, kin, lend, read, type Thing } from '../record.ts';
 import { footAt, grow } from '../grow.ts';
 import { World } from '../bits.ts';
 import { field, readPlace, sow } from '../place.ts';
@@ -15,3 +15,4 @@ test('a foot that bears weight stays where it is', () => { const l = { reach: 1,
 test('a mix holds and a part can be lent', () => { const a = read('goblet'), b = read('highleaf'), m = { ...blend(a, b, 0.4), stuffs: { ...a.stuffs, ...b.stuffs } }; assert.ok(g(m).mesh.nt > 50); const h = lend(read('tub'), read('roomblower'), 'horn', 'weed', 0.5); assert.ok(g(h).mesh.nt > 50); assert.throws(() => lend(read('tub'), read('roomblower'), 'nothing', 'weed')); });
 test('where a cast stands does not hang on anything but its record', () => { for (const f of readdirSync(new URL('../places/', import.meta.url))) { const p = readPlace(f.slice(0, -5)), h = (x: number, y: number) => field(p.land.layers, x, y); p.cast.slice(0, 2).forEach((c, k) => assert.deepEqual(sow({ ...c, ...(c.n ? { n: Math.min(c.n, 60) } : {}) }, k, h, -1e9), sow({ ...c, ...(c.n ? { n: Math.min(c.n, 60) } : {}) }, k, h, -1e9))); } });
 test('the book is whole', () => { for (const [id, l] of Object.entries(book.life)) { for (const k of ['name', 'web', 'role', 'line', 'cause', 'size', 'body', 'colour', 'energy', 'grows', 'moves', 'feeds', 'mates', 'sleeps', 'dies', 'wait', 'chem', 'honesty', 'known', 'ours']) assert.ok(l[k], `${id}.${k}`); assert.ok(book.webs[l.web!], `${id}: ${l.web}`); } for (const t of things) assert.ok(book.life[t.id] || ['globe', 'rootmat', 'tufting'].includes(t.id), t.id); });
+test('other species and children hold together', () => { const box = (t: Thing) => { const r = g(t); return Math.hypot(r.hi[0] - r.lo[0], r.hi[1] - r.lo[1], r.hi[2] - r.lo[2]); }; for (const [i, t] of things.entries()) { const b0 = box(t); for (const s of [1, 2]) { const k = box(kin(t, s, 0.6)) / b0; assert.ok(k > 0.4 && k < 2.6, `${t.id}.${s} ${k}`); } const c = box(cross(t, things[(i + 17) % things.length]!, 0.5)) / b0; assert.ok(c > 0.35 && c < 2.8, `${t.id} child ${c}`); } });

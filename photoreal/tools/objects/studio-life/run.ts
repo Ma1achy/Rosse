@@ -1,4 +1,5 @@
 // node run.ts ink OUT.png id[,id] [cols=8 w=240 h=200 mode=ink|clay]     black shapes or grey bodies
+// node run.ts kin OUT.png id,id,..                                    designed, two of its kind, five other species, one child
 // node run.ts one OUTDIR id[,id] [size=480x330 spp=40]                  one thing on plain ground in light
 // node run.ts place OUTDIR place[:cam][,place:cam] [size= spp= band=]  a finished picture
 // node run.ts clip OUTDIR place:cam frames=72 fps=24 [chunk=12]           numbered frames
@@ -8,7 +9,7 @@ import { type Look, sheet, tile } from './ink.ts';
 import { grow } from './grow.ts';
 import { World, type Band } from './bits.ts';
 import { type Place, type Shot, readPlace, shot } from './place.ts';
-import { all, read } from './record.ts';
+import { type Thing, all, cross, kin, read } from './record.ts';
 const here = import.meta.dirname, DRAW = here + '/../other-life/draw/target/release/other-draw', DEV = here + '/../other-life/develop.py';
 const lines = (v: Record<string, unknown>) => Object.entries(v).map(([k, x]) => `${k} ${Array.isArray(x) ? x.join(' ') : String(x)}`).join('\n');
 export function trace(s: Shot, out: string, extra: Record<string, unknown> = {}, keep = false): string { s.w.write(out + '.scene'); writeFileSync(out + '.stuff', s.w.table()); writeFileSync(out + '.view', lines({ ...s.view, ...extra })); const log = execFileSync(DRAW, [out + '.scene', out + '.stuff', out + '.view', out + '.raw']).toString().trim(); const said = execFileSync('python3', [DEV, out + '.raw', out + '.png', ...Object.entries(s.film).map(([a, b]) => `${a}=${b}`)]).toString().trim(); for (const e of ['.scene', '.stuff', '.view', ...(keep ? [] : ['.raw'])]) rmSync(out + e); return log + '; ' + said; }
@@ -19,7 +20,9 @@ export function studio(id: string, size: [number, number], spp: number, o: Recor
   return shot(p, { size, spp, t: +(o.t ?? 0), ...(o.band ? { band: o.band as Band } : {}) });
 }
 if (process.argv[1]?.endsWith('run.ts')) { const [what, out, ids] = process.argv.slice(2) as [string, string, string], o = Object.fromEntries(process.argv.slice(5).map(x => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; })) as Record<string, string>, size = (d: string) => (o.size ?? d).split('x').map(Number) as [number, number], list = ids === 'all' ? all().map(t => t.id) : ids.split(',');
-  if (what === 'ink') { const w = +(o.w ?? 240), h = +(o.h ?? 200), T = list.flatMap(id => { const th = read(id); return (o.seeds ?? '0').split(',').map(s => { const t0 = performance.now(), g = grow(new World('visible'), th, { seed: +s, t: +(o.t ?? 0), level: +(o.level ?? 0.8) }); console.log(id, s, g.mesh.nt, 'faces', (g.hi[0] - g.lo[0]).toFixed(2), 'x', (g.hi[2] - g.lo[2]).toFixed(2), 'm', Math.round(performance.now() - t0), 'ms'); return tile(g.mesh, w, h, (o.mode ?? 'ink') as 'ink' | 'clay', (th.view ?? {}) as Look); }); }); sheet(out, T, w, h, +(o.cols ?? 8)); }
+  if (what === 'kin') { // each row: the designed one, two others of its kind, five other species of its line, and a child with the next in the list
+    const w = +(o.w ?? 170), h = +(o.h ?? 160), T: Float32Array[] = [], step = +(o.step ?? 0.7); for (const [k, id] of list.entries()) { const a = read(id), b = read(list[(k + 1) % list.length]!), row = [[a, 0], [a, 1], [a, 2], ...[1, 2, 3, 4, 5].map(s => [kin(a, s, step), s]), [cross(a, b, +(o.mix ?? 0.55)), 0]] as [Thing, number][]; for (const [t, s] of row) T.push(tile(grow(new World('visible'), t, { seed: s, level: 0.7 }).mesh, w, h, 'clay', (a.view ?? {}) as Look)); } sheet(out, T, w, h, 9); }
+  else if (what === 'ink') { const w = +(o.w ?? 240), h = +(o.h ?? 200), T = list.flatMap(id => { const th = read(id); return (o.seeds ?? '0').split(',').map(s => { const t0 = performance.now(), g = grow(new World('visible'), th, { seed: +s, t: +(o.t ?? 0), level: +(o.level ?? 0.8) }); console.log(id, s, g.mesh.nt, 'faces', (g.hi[0] - g.lo[0]).toFixed(2), 'x', (g.hi[2] - g.lo[2]).toFixed(2), 'm', Math.round(performance.now() - t0), 'ms'); return tile(g.mesh, w, h, (o.mode ?? 'ink') as 'ink' | 'clay', (th.view ?? {}) as Look); }); }); sheet(out, T, w, h, +(o.cols ?? 8)); }
   else { mkdirSync(out, { recursive: true }); for (const it of list) { const [id, cam] = it.split(':') as [string, string | undefined], name = o.as ?? it.replace(':', '-'), t0 = performance.now();
     if (what === 'one') { const s = studio(id, size('480x330'), +(o.spp ?? 40), o); console.log(name, trace(s, `${out}/${name}`, o.threads ? { threads: o.threads } : {})); }
     else if (what === 'place') { const s = shot(readPlace(id), { ...(cam ? { cam } : {}), size: size('1600x1000'), spp: +(o.spp ?? 48), t: +(o.t ?? 0), ...(o.level ? { level: +o.level } : {}), ...(o.only ? { only: o.only } : {}), ...(o.ev ? { ev: +o.ev } : {}), ...(o.band ? { band: o.band as Band } : {}) }); const t1 = performance.now(); console.log(name, trace(s, `${out}/${name}`, {}, !!o.keep), `made in ${((t1 - t0) / 1000).toFixed(1)} s`); }
