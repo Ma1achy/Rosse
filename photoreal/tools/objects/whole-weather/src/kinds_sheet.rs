@@ -25,7 +25,7 @@ pub fn all() -> Vec<Kind> { vec![
     k!("ac-per", "Altocumulus stratiformis perlucidus", ANY, HIGH, 80.0, 0.0, |w, s, a| pick(s, w, a, "Altocumulus stratiformis", |q| cov(q, 0.72) + q.lumpy - q.rolls)),
     k!("ac-und", "Altocumulus undulatus", ANY, HIGH, 60.0, 0.0, |w, s, a| pick(s, w, a, "Altocumulus stratiformis undulatus", |q| cov(q, 0.72) + 2.0 * q.rolls)),
     k!("ac-lac", "Altocumulus lacunosus", ANY, HIGH, 90.0, 0.0, |w, s, a| pick(s, w, a, "Altocumulus stratiformis lacunosus", |q| q.holes * 2.0)),
-    k!("ac-cas", "Altocumulus castellanus", ANY, View { tilt: 15.0, fov: 42.0, ..HIGH }, 90.0, 0.0, |w, s, a| pick(s, w, a, "Altocumulus castellanus", |q| cov(q, 0.35) + q.turrets)),
+    k!("ac-cas", "Altocumulus castellanus", ANY, View { tilt: 11.0, fov: 42.0, ..HIGH }, 90.0, 0.0, |w, s, a| pick(s, w, a, "Altocumulus castellanus", |q| cov(q, 0.35) + q.turrets)),
     k!("ac-flo", "Altocumulus floccus virga", ANY, HIGH, 100.0, 0.0, |w, s, a| pick(s, w, a, "Altocumulus floccus", |q| cov(q, 0.35) + 0.4 * q.fall)),
     k!("lens", "Lens clouds (altocumulus lenticularis)", HILL, View { look: 282.0, tilt: 13.0, fov: 64.0, ..VIEW }, 999.0, 0.0, |w, s, a| pick(s, w, a, "Altocumulus lenticularis", |q| 2.0 - 6.0 * (q.hill[4] / q.hill[0] - 0.42).abs() + 0.5 * q.hill[0].min(1.2))),
     k!("cap", "Cap and banner on a summit", CREST, View { eye: 0.05, at: [10.0, -10.0], look: 314.0, tilt: 7.0, fov: 44.0, ..VIEW }, 999.0, 0.0, |w, s, a| if s.sheets.iter().any(|q| q.hill[0] > 0.0 && q.key == 14) { 2.0 + alone(s, a, 14) } else { -9.0 }),
