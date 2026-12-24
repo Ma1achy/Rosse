@@ -2,7 +2,7 @@
 use crate::math::*;
 pub const KNOTS: [f64; 8] = [0.35, 0.47, 0.55, 0.64, 0.85, 1.65, 2.2, 10.6]; // um
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Pat { Plain, Blanket, Cells, Panel, Radiator, Regolith, Printed, Rock, Grass, Water, Fouled, Tank, Cloth, Windows, Glass, Lamp, Mirror, Leaf, Bark, Roof, Wall, Road, Weave, Shell, Foil, /** a net or grid of wires; size = open share */ Mesh, /** sawn wood */ Grain }
+pub enum Pat { Plain, Blanket, Cells, Panel, Radiator, Regolith, Printed, Rock, Grass, Water, Fouled, Tank, Cloth, Windows, Glass, Lamp, Mirror, Leaf, Bark, Roof, Wall, Road, Weave, Shell, Foil, /** a net or grid of wires; size = open share */ Mesh, /** sawn wood */ Grain, /** rock where it is steep, snow where it lies */ Drift }
 #[derive(Clone, Copy, Debug)]
 pub struct Mat { pub name: &'static str, pub rho: [f64; 8], /** light turned back at once at normal incidence; for metals the whole */ pub f0: f64, pub metal: bool, pub rough: f64, pub pat: Pat, /** size of the pattern, m */ pub size: f64, /** K; 0: from the light it takes in */ pub temp: f64, /** light given out, klm/m2, and its colour temperature */ pub glow: f64, pub kelvin: f64, /** drawn as a lamp in the light list, so not counted twice */ pub listed: bool, /** 0 new .. 1 worn out */ pub worn: f64 }
 pub const fn m(name: &'static str, rho: [f64; 8], f0: f64, metal: bool, rough: f64, pat: Pat, size: f64) -> Mat { Mat { name, rho, f0, metal, rough, pat, size, temp: 0.0, glow: 0.0, kelvin: 4000.0, listed: false, worn: 0.35 } }
@@ -66,6 +66,7 @@ mats! {
     NET = m("wire net", [0.35, 0.42, 0.44, 0.46, 0.5, 0.6, 0.65, 0.5], 0.5, true, 0.45, Pat::Mesh, 0.72);
     SHADE = m("doped-silicon film", [0.42, 0.46, 0.43, 0.56, 0.66, 0.70, 0.60, 0.22], 0.5, true, 0.13, Pat::Foil, 0.7);
     SNOW = m("snow", [0.93, 0.95, 0.94, 0.92, 0.80, 0.09, 0.05, 0.01], 0.02, false, 0.9, Pat::Road, 1.0);
+    ALP = m("rock and lying snow", [0.08, 0.13, 0.155, 0.18, 0.22, 0.28, 0.28, 0.06], 0.02, false, 0.9, Pat::Drift, 3.0);
     COAT = m("wool coat", [0.03, 0.045, 0.040, 0.045, 0.20, 0.35, 0.3, 0.05], 0.02, false, 0.95, Pat::Plain, 1.0);
     FACE = m("skin", [0.08, 0.16, 0.22, 0.36, 0.50, 0.12, 0.05, 0.02], 0.028, false, 0.5, Pat::Plain, 1.0);
     BRICK = m("fired brick, lime joints", [0.07, 0.10, 0.15, 0.27, 0.36, 0.42, 0.38, 0.07], 0.03, false, 0.9, Pat::Roof, 0.22);
