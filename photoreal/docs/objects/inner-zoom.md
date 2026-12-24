@@ -40,7 +40,7 @@ Costs are COUNTED or estimated for a view that fills 3024 x 1890 (5.7 million pi
 - *Skin to sheets.* The smooth skin is cut by the planes of the crystal: a sheet is there where its middle lies under the skin. Terraces and steps follow; none is placed.
 - *Sheets to atoms.* A silicon stays if it lies under the skin, an oxygen if a silicon holds it; one that is held once carries hydrogen. Step height is then the sum of real atoms: 0.334 nm.
 - *Probe to drawn.* The probe's height is a level of the density that the drawn view shows next.
-- *Atom to nucleus.* One logarithm of charge along the line of sight carries both: the nucleus is a point of light until it reaches two pixels, then a soft disc of the same total. Nothing new appears between 1 pm and 100 fm, so the clip goes quicker there and says so.
+- *Atom to nucleus.* The electrons are shown by a logarithm whose span follows the picture, the nucleus by its own measure: a dot of fixed size from about 10 pm on, then, once wider than a pixel, its measured charge. The even mist of electrons sinks behind it. Nothing new appears between 1 pm and 100 fm, so the clip goes quicker there.
 
 ### Coordinates
 
@@ -151,11 +151,14 @@ The atom sketch agrees with the reference to 0.9 % on average, 2.1 % at the wors
 | Foam slice | cell size, wall, needles, scroll | to any other chemistry |
 | Molecule | bond graph and lengths | any graph |
 
-Limits: grains with roundness over .4 turn to pebbles without character; `KINDS` mixes only by swapping numbers, not by blending two bodies. **Still one-offs:** the copepod, the comb jelly, the virus, the Kiln's hide. No sheet of relatives was drawn, so the space around the designs is untested.
+Limits: grains with roundness over .4 turn to pebbles without character; `KINDS` mixes only by swapping numbers, not by blending two bodies. **Still one-offs:** the copepod, the comb jelly, the virus, the Kiln's hide. The sheet `relatives.png` shows eight makers, each with eight unpicked seeds. A mix of two designs of one kind was not drawn.
 
 ## 10. Rounds
 
 1. *Fresh judge.* Leaf: polygons called a jigsaw, one lonely chloroplast, ruled stripes. Sea: a copepod like an icon, bacteria too large, one kind of virus turning into another. Pond: laid out like a textbook plate. Hydrogen: sums along the line of sight read as cuts, so nodes seemed wrong. Changed: lobed cells with one wall; the slice shows wall, cytoplasm, mitochondrion and vacuole; sacks bend, swell and close at their ends; jointed copepod; one short-tailed virus in both pictures; life gathers on clumps of waste; true cuts of hydrogen.
+2. *Fresh judge.* The copepod's limbs did not show; one diatom changed from dark to bright field and lost its middle; water was noise with a sodium nobody could find; veins vanished between two pictures. Changed: one dark field for the diatom at three sizes; veins and cell shade carried down; a thin cut of water; a cloudy, bristled copepod; facets on the virus.
+3. *Fresh judge.* Sodium lay under an oxygen; sixty swimmers round a diatom that had three in the picture before; the caption of the bond was loose. Changed: the cut goes through sodium and its nearest waters, sodium and nitrogen are named, numbers agree between sizes, whole chlorophyll with its tail. Our own look at the sand: a flat static first picture and marbled steps. Changed: ripples of the wind, a low sun, ledges that no longer fold.
+4. *Fresh judge.* The last sea picture (a proton) was not inside the one before (an oxygen nucleus). Sacks of a pile ended in sawteeth, then in loops one picture later. Of 72 unpicked small creatures the judge would keep 39: three rows were near-copies. Changed: the sea now ends through a hydrogen of the water shown; sacks close round their ends in both pictures; outlines, tails, spines and pores vary by seed.
 
 
 ## 11. Weak points
@@ -193,7 +196,7 @@ All SEARCH unless marked.
 | [AFM of grana](https://pmc.ncbi.nlm.nih.gov/articles/PMC4145131), [packing](https://pmc.ncbi.nlm.nih.gov/articles/PMC3234741) | 3 to 5 nm proud, 16 to 20 nm wide |
 | [Stomata of Arabidopsis](https://pmc.ncbi.nlm.nih.gov/articles/PMC519085/table/tbl1), [leaf sections](https://pressbooks.online.ucf.edu/bsc2011c/chapter/30-4-leaves/) | 100 pores a mm2 |
 | [Coscinodiscus: three layers](https://pmc.ncbi.nlm.nih.gov/articles/PMC4496668/figure/f1), [pores](https://www.nature.com/articles/s41598-021-94069-9.pdf) | 2 um, 400 and 200 nm; holes 1300, 250 and 50 nm |
-| [Ultrastructure of Pelagibacter](https://pmc.ncbi.nlm.nih.gov/articles/PMC5244296) | volume .037 um3: **ours is about .03 inside its outer skin** |
+| [Ultrastructure of Pelagibacter](https://pmc.ncbi.nlm.nih.gov/articles/PMC5244296) | volume .037 um3: ours is .036 |
 | [Drag of the small](https://arxiv.org/pdf/2410.20648), [swimming](https://arxiv.org/pdf/0812.2887), [run and tumble](https://en.wikipedia.org/wiki/Run-and-tumble_motion) | no coasting; runs of 1 s at 20 um/s |
 | [Macromolecules in cytoplasm](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=112267), [share of room](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=110500), [ribosomes](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=109049) | 200 to 300 g/l, 20 to 40 %, 18 000 |
 | [Blood cells](https://www.histologyguide.com/EM-view/EM-206-red-blood-cells/07-photo-1.html), [feather barbules](https://pmc.ncbi.nlm.nih.gov/articles/PMC3107640) | read, not drawn |
