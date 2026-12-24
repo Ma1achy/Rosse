@@ -1,0 +1,18 @@
+{
+ "v": 1,
+ "what": "Peoples that can be used as they are, mixed or changed",
+ "records": [
+  {
+   "id": "wet-green-1300",
+   "base": "farming countries without machines: open fields, villages, market towns"
+  },
+  {
+   "id": "wet-green-1900",
+   "base": "countries of steam: canals, railways, enclosed fields, mill towns"
+  },
+  {
+   "id": "harbour-city-now",
+   "base": "crowded rich ports of today: towers, container quays, motorways, metro"
+  }
+ ]
+}

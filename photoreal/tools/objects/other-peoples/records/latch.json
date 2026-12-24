@@ -1,0 +1,201 @@
+{
+ "v": 1,
+ "id": "latch",
+ "base": "builders of nests: many small rooms on one warm bank, no ways, no tools but hands",
+ "seed": 811,
+ "body": {
+  "height": 1.2,
+  "mass": 90,
+  "door": [
+   0.55,
+   0.55
+  ],
+  "reach": 1.3,
+  "step": 0.3,
+  "limbs": 3,
+  "plan": "two",
+  "room": 0.6
+ },
+ "senses": {
+  "sight": 0.3,
+  "smell": 0.45,
+  "sound": 0.05,
+  "touch": 0.2,
+  "band": [
+   400,
+   720
+  ]
+ },
+ "stands": {
+  "T": [
+   -18,
+   24
+  ],
+  "medium": "air",
+  "solvent": "water",
+  "plough": 0
+ },
+ "time": {
+  "now": 900,
+  "came": 0,
+  "age": 14,
+  "here": true
+ },
+ "number": {
+  "dense": 40,
+  "grow": 0.03,
+  "house": 5,
+  "town": 0,
+  "rank": 2
+ },
+ "food": {
+  "grain": 0.7,
+  "paddy": 0,
+  "herd": 0,
+  "garden": 0.25,
+  "orchard": 0.05,
+  "fish": 0,
+  "brought": 0,
+  "land": 0.9,
+  "water": 0
+ },
+ "craft": {
+  "earth": 0.3,
+  "wood": 0.05,
+  "stone": 0,
+  "brick": 0.02,
+  "lime": 0,
+  "glass": 0,
+  "iron": 0,
+  "concrete": 0,
+  "steel": 0,
+  "beyond": 0
+ },
+ "carry": [
+  "foot"
+ ],
+ "piece": 0.03,
+ "power": 0,
+ "lift": false,
+ "share": {
+  "enclosed": 0,
+  "split": 1,
+  "order": 0.05,
+  "rich": 0.1,
+  "war": 0.1
+ },
+ "sacred": {
+  "much": 0.02,
+  "high": 0.2,
+  "water": 0,
+  "face": null,
+  "dead": "beside"
+ },
+ "habits": {
+  "green": 0.9,
+  "closed": 0.95,
+  "yard": 0,
+  "straight": 0.2,
+  "hedge": 0,
+  "curl": 0,
+  "avenue": 0,
+  "open": 0.2
+ },
+ "other": {
+  "world": "sel",
+  "level": 0.05,
+  "by": "smell: each family wets its lip of clay; the nest is a street of names",
+  "movers": [
+   "hop"
+  ],
+  "heat": 110,
+  "lamps": 0,
+  "band": {
+   "name": "thermal infrared",
+   "micron": 10,
+   "why": "a bank at 8 C on a plain at -18 C"
+  },
+  "grow": {
+   "want": {
+    "bank": 3,
+    "sun": 1.2,
+    "wet": -1.5
+   },
+   "gap": 0.15,
+   "near": [
+    2.2,
+    9
+   ],
+   "file": 0,
+   "per": 60,
+   "kinds": [
+    {
+     "form": "bank",
+     "use": "home",
+     "share": 0.6,
+     "size": [
+      6,
+      12
+     ],
+     "foot": [
+      3.2,
+      0.66
+     ],
+     "high": 2.4,
+     "whole": true
+    },
+    {
+     "form": "jar",
+     "use": "store-barn",
+     "share": 0.12,
+     "size": [
+      3,
+      6
+     ],
+     "foot": [
+      1.7,
+      1.0
+     ],
+     "high": 2.6,
+     "from": 0.2,
+     "whole": true
+    },
+    {
+     "form": "glass row",
+     "use": "open-yard",
+     "share": 0.18,
+     "size": [
+      3,
+      7
+     ],
+     "foot": [
+      1.2,
+      1.0
+     ],
+     "high": 1,
+     "want": {
+      "bank": 1,
+      "sun": 2
+     },
+     "whole": true
+    },
+    {
+     "form": "closed wall",
+     "use": "open-grave",
+     "share": 0.1,
+     "size": [
+      4,
+      9
+     ],
+     "foot": [
+      2.4,
+      0.6
+     ],
+     "high": 1.7,
+     "from": 0.35,
+     "whole": true
+    }
+   ]
+  }
+ }
+}
