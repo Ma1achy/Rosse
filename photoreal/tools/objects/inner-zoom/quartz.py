@@ -5,7 +5,7 @@ from PIL import Image
 import dense, matter, label
 sys.path.insert(0, os.path.join(dense.HERE, 'draw')); import look
 S = os.path.join(dense.HERE, 'draw', 'sand'); RHOMB = 3.3434   # angstrom between sheets of the rhomb face
-def run(field, mode, w, h, spp, tilt=0., ap=0., tmp='/tmp', sun=(26, 152)):
+def run(field, mode, w, h, spp, tilt=0., ap=0., tmp='/tmp', sun=(24, 118)):
     f = os.path.join(tmp, 'q-%s.f' % hashlib.md5(repr((field, mode, w, h, spp, tilt, ap, sun)).encode()).hexdigest()[:12]); m = f + '.json'
     if not os.path.exists(f): r = subprocess.run([S, f, str(w), str(h), repr(field), mode, str(spp), repr(tilt), repr(ap), str(sun[0]), str(sun[1])], capture_output=True, text=True, check=True); open(m, 'w').write(r.stdout or '{}')
     return look.load(f), json.loads(open(m).read() or '{}')
@@ -52,15 +52,15 @@ def trace(z, noise, seed, slope=0.):
 def scale01(z): a, b = np.percentile(z, 1), np.percentile(z, 99.5); return (z - a) / (b - a + 1e-9) * .82 + .08
 def stages(w, h, q=1., tmp='/tmp'):
     """Yields (field in metres, instrument, line of text, picture)."""
-    lig = [(110000., 40., 0., 10, "a hand's breadth of beach sand"), (11000., 25., 260., 60, 'quartz, clear and iron-stained; feldspar, shell, garnet, iron ore'), (1300., 8., 40., 140, 'one grain, frosted by a million knocks')]
-    for f, tilt, ap, spp, t in lig: a, _ = run(f, 'light', w, h, max(2, int(spp * q)), tilt, ap, tmp); yield f * 1e-6, 'light, camera' if f > 2e4 else 'light, macro lens' if f > 2e3 else 'light microscope', t, look.film(a)
+    lig = [(110000., 0., 0., 24, "a hand's breadth of beach sand"), (11000., 0., 200., 80, 'quartz, clear and iron-stained; feldspar, shell, garnet, iron ore'), (1300., 0., 26., 200, 'one grain, frosted by a million knocks')]
+    for f, tilt, ap, spp, t in lig: a, _ = run(f, 'light', w, h, max(2, int(spp * q)), tilt, ap, tmp); yield f * 1e-6, 'light, camera' if f > 2e4 else 'light, macro lens' if f > 2e3 else 'light microscope', t, look.film(look.clean(a), .15)
     for f, t in ((210., 'the same grain: blows, chips'), (24., 'ledges of the crystal show through'), (3.2, 'trains of ledges; three-sided pits, all one way round')): a, _ = run(f, 'sem', w, h, max(2, int(6 * q)), tmp=tmp); yield f * 1e-6, 'electrons, scanning (SEM)', t, beam(a, f)
     for f, t in ((.42, 'height, in false colour: each step a few sheets'), (.05, 'single sheets of the crystal, 0.33 nm high')):
         z, i = run(f, 'height', w, h, 1, tmp=tmp); z = sheets(dense.blur(z[..., 0], 1), i); z = dense.blur(z, max(.6, 1.2 / (f * 1e3 / w))); yield f * 1e-6, 'probe (AFM)', t, warm(scale01(trace(z, .02, int(f * 1e4), .8 if f > .1 else .3)))
     z, i = run(.012, 'height', 240, 240, 1, tmp=tmp); zz = z[..., 0] * 10; z0 = float(zz[120, 120]); zz = zz - z0   # the finest ledges set where the skin truly lies
     def skin(x, y): c, r = np.clip(((x / 120 + .5) * 240).astype(int), 0, 239), np.clip(((.5 - y / 120) * 240).astype(int), 0, 239); return zz[r, c]
     f = 60.; E, P = atoms(i, f, 8, skin, z0=z0); yield f * 1e-10, 'probe (AFM), atomic', 'the end of a sheet: oxygen and hydroxyl on the rhomb face', warm(scale01(trace(probe_atoms(E, P, f, w, h), .04, 5, .15)))
-    f = 9.; E, P = atoms(i, f, 6.7, skin, 4., z0); me = P[np.argmin(np.sum((P * [1, 1, 1] - [0, 0, -2.2]) ** 2, 1) + 1e3 * (E != matter.IX['Si']))]; a = dense.project(E, P - [me[0], me[1], 0], f, w, h, eye=26, fade=.10); a = np.log1p(a / 1.2); yield f * 1e-10, 'drawn: density of electrons, computed', 'silicon held by four oxygens, two sheets deep', ink(a, np.percentile(a, 99.7))
+    f = 9.; E, P = atoms(i, f, 6.7, skin, 4., z0); me = P[np.argmin(np.sum((P * [1, 1, 1] - [0, 0, -2.2]) ** 2, 1) + 1e3 * (E != matter.IX['Si']))]; a = dense.project(E, P - [me[0], me[1], 0], f, w, h, eye=26, fade=.28); a = np.log1p(a / 1.2); yield f * 1e-10, 'drawn: density of electrons, computed', 'silicon held by four oxygens, two sheets deep', ink(a, np.percentile(a, 99.7))
     f = 1.1; a = dense.project(E, P - me, f, w, h, only=('Si', 'O')); a = np.log(a / a.min()); yield f * 1e-10, 'drawn: density of electrons, computed', "inside the silicon: the inner shell, 14 times nearer than the outer", ink(a)
     f = 17.; a = dense.nucleus('Si', f, w, h); yield f * 1e-15, 'drawn: charge, as measured by scattered electrons', 'the nucleus of silicon-28; between here and the last picture, nothing new', ink(a)
 if __name__ == '__main__':

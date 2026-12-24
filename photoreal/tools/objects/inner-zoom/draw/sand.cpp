@@ -25,7 +25,7 @@ static V path(V o, V d, D px, D spread, Rng &r) {
     }
     d = unit(d); if (k > 5) { D q = std::min(.97, std::max(T.x, std::max(T.y, T.z))); if (r() > q) break; T = T / q; }
   }
-  return V(std::min(L.x, 14.), std::min(L.y, 14.), std::min(L.z, 14.));
+  return V(std::min(L.x, 6.), std::min(L.y, 6.), std::min(L.z, 6.));
 }
 // light the detector would get from one place: tilt (longer path inside the escape layer), thin edges, side of the detector, electrons caught again in hollows
 static D sem(V p, V n, int g, V view, V det, D px, uint32_t seed) {
@@ -37,10 +37,10 @@ int main(int c, char **v) {
   // out w h field(um) mode(light|sem) spp tilt(deg) aperture(um) sun-height sun-side [origin of time]
   std::string out = v[1]; int W = atoi(v[2]), H = atoi(v[3]); D F = atof(v[4]); isLight = !strcmp(v[5], "light"); int spp = atoi(v[6]); D tilt = atof(v[7]) * M_PI / 180, ap = atof(v[8]); D sh = atof(v[9]) * M_PI / 180, sa = atof(v[10]) * M_PI / 180;
   D shiftx = c > 11 ? atof(v[11]) : 0; (void)shiftx;
-  begin(F); V N = axis;                                   // the direction the summit faces
+  begin(F); D far = smooth(std::log(2000.), std::log(60000.), std::log(F)); V N = unit(axis * (1 - far) + V(-.30, -.52, .80) * far);                                   // the direction the summit faces
   V t, b; basis(N, t, b); V up = unit(V(0, 1, 0) - N * N.y), rt = cross(up, N);
   V back = unit(N * std::cos(tilt) - up * std::sin(tilt)); V cu = unit(up - back * dot(up, back)), cr = cross(cu, back); (void)rt;
-  sunDir = V(std::cos(sh) * std::cos(sa), std::cos(sh) * std::sin(sa), std::sin(sh)); { D R = F > 30000 ? 5 : 11; sunCos = std::cos(R * M_PI / 180); } sunCol = V(1, .84, .64) * (1.15 / (1 - sunCos));   // a low sun through thin cloud: wide enough to be found by chance 
+  sh = mix(sh, .20, far); sunDir = V(std::cos(sh) * std::cos(sa), std::cos(sh) * std::sin(sa), std::sin(sh)); { D R = F > 30000 ? 6 : 17; sunCos = std::cos(R * M_PI / 180); } sunCol = V(1, .84, .64) * (1.15 / (1 - sunCos));   // a low sun through thin cloud: wide enough to be found by chance 
   if (!strcmp(v[5], "height")) {   // height along the summit's axis, nm, for the probe; and the frame of the lattice, for the atoms
     const Grain &g = grains[target]; M X = crystal(g); D px = F / W; std::vector<float> im((size_t)W * H); rows(H, [&](int y) { for (int x = 0; x < W; x++) { V q = cr * ((x + .5 - W * .5) * px) + cu * ((H * .5 - y - .5) * px); D m = 0; for (int i = 0; i < 14; i++) m -= clamp(solid(g, q + N * m, px), -.3 * F, .3 * F); im[(size_t)y * W + x] = m * 1e3; } }); save(out, im, W, H, 1);
     printf("{\"right\":[%.17g,%.17g,%.17g],\"up\":[%.17g,%.17g,%.17g],\"axis\":[%.17g,%.17g,%.17g],\"centre_um\":[%.17g,%.17g,%.17g],\"a\":[%.17g,%.17g,%.17g],\"b\":[%.17g,%.17g,%.17g],\"c\":[%.17g,%.17g,%.17g],\"grain\":%d}\n", cr.x, cr.y, cr.z, cu.x, cu.y, cu.z, N.x, N.y, N.z, g.c.x, g.c.y, g.c.z, X.a.x, X.a.y, X.a.z, X.b.x, X.b.y, X.b.z, X.c.x, X.c.y, X.c.z, g.id); return 0; }

@@ -10,7 +10,7 @@ def plane(field, W, H): return np.meshgrid((np.arange(W) + .5 - W / 2) * field /
 def hide(field, w, h, spp, tilt, ap, up, tmp='/tmp', key=.17):
     f = os.path.join(tmp, 'a-%s.f' % hashlib.md5(repr((field, w, h, spp, tilt, ap, up, 3)).encode()).hexdigest()[:12])
     if not os.path.exists(f): subprocess.run([os.path.join(dense.HERE, 'draw', 'bin', 'hide'), f] + [str(v) for v in (w, h, field, spp, tilt, ap, up)], check=True)
-    return look.film(look.load(f), key)
+    return look.film(look.clean(look.load(f)), key)
 def soot(x, y, px, R0, seed, share=.6):
     """Smoke of burnt silicon: round glass beads that froze as they touched, laid in heaps; three sizes over one another."""
     h = np.zeros_like(x)
