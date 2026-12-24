@@ -1,0 +1,149 @@
+{
+ "v": 1,
+ "id": "swing",
+ "name": "Swing: two o clock everywhere",
+ "world": "",
+ "why": "the tide of a wide shallow sea goes round like a clock hand once in 12.4 hours",
+ "sky": {
+  "star": [5800, 0.00006],
+  "sun": [118, 31],
+  "gas": 0.12,
+  "haze": [0.1, 1.1],
+  "cloud": 0.12,
+  "hazeg": 0.66
+ },
+ "stuffs": {
+  "mud": {
+   "skin": "dull",
+   "refl": [[0.465, 0.36], [0.55, 0.45], [0.61, 0.5], [0.9, 0.7250000000000001]],
+   "rough": 0.6,
+   "bump": 0.1,
+   "grain": 0.3,
+   "refl2": [[0.465, 0.31], [0.55, 0.39], [0.61, 0.42], [0.9, 0.6170000000000001]],
+   "patch": 14,
+   "sharp": 0.45
+  },
+  "sea": {
+   "skin": "clear",
+   "ior": 1.33,
+   "rough": 0.09,
+   "scat": {
+    "mist": [0.004, 0.6]
+   },
+   "lose": [[0.465, 0.05], [0.55, 0.03], [0.61, 0.09]],
+   "g": 0.8,
+   "bump": 0.05,
+   "grain": 1.4
+  }
+ },
+ "land": {
+  "layers": [
+   {
+    "kind": "one",
+    "amp": -1.6
+   },
+   {
+    "kind": "noise",
+    "size": 160,
+    "amp": 0.7
+   },
+   {
+    "kind": "moor",
+    "size": 142,
+    "r": 60,
+    "amp": -0.5,
+    "sharp": 3.2,
+    "squash": 0.16,
+    "seed": 5
+   }
+  ],
+  "stuff": "mud",
+  "tones": [
+   {
+    "where": [
+     {
+      "kind": "moor",
+      "size": 142,
+      "r": 60,
+      "amp": 1,
+      "sharp": 4.5,
+      "squash": 0.16,
+      "seed": 5
+     }
+    ],
+    "low": [1, 1, 1],
+    "high": [0.3, 0.27, 0.24],
+    "from": 0.15,
+    "to": 0.9
+   },
+   {
+    "where": [
+     {
+      "kind": "noise",
+      "size": 90,
+      "amp": 1
+     }
+    ],
+    "low": [0.86, 0.9, 0.92],
+    "high": [1.12, 1.08, 1],
+    "from": -0.5,
+    "to": 0.5
+   }
+  ],
+  "far": 14000
+ },
+ "liquid": {
+  "z": 0,
+  "stuff": "sea"
+ },
+ "cast": [
+  {
+   "thing": "leashmeadow",
+   "hex": {
+    "step": 142,
+    "stray": 0.16,
+    "seed": 5,
+    "from": [-6, -30],
+    "to": [52, 30]
+   },
+   "yaw": [118, 126],
+   "afloat": true,
+   "high": [0, 0],
+   "forms": 5,
+   "size": [0.94, 1.06],
+   "tint": 0.2
+  },
+  {
+   "thing": "partner",
+   "hex": {
+    "step": 142,
+    "stray": 0.16,
+    "seed": 5,
+    "from": [-6, -12],
+    "to": [14, 12]
+   },
+   "high": [-1.9, -1.9],
+   "set": {
+    "leg.at.lift": 2.6
+   },
+   "forms": 3,
+   "yaw": [100, 140]
+  }
+ ],
+ "cams": {
+  "one": {
+   "eye": [-215, -20, 185],
+   "look": [60, 0, -10],
+   "fov": 52,
+   "abs": true
+  },
+  "near": {
+   "eye": [-20, -62, 16],
+   "look": [20, 40, 0],
+   "fov": 55
+  }
+ },
+ "film": {
+  "ev": -0.15
+ }
+}

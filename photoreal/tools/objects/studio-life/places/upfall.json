@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "id": "upfall",
+ "name": "Upfall: one goes up",
+ "world": "",
+ "why": "45 bar of carbon dioxide weighs 100 kg a cubic metre, more than pith; what dies here falls up",
+ "sky": {
+  "star": [5600, 0.00026],
+  "sun": [6, 9],
+  "gas": 0.1,
+  "haze": [0.42, 1.3],
+  "white": [[0.465, 0.86], [0.55, 0.955], [0.61, 0.985]],
+  "hazeg": 0.62,
+  "scale": 1500,
+  "cloud": 0,
+  "warm": 290
+ },
+ "stuffs": {
+  "soil": {
+   "skin": "dull",
+   "refl": [[0.465, 0.045], [0.55, 0.07], [0.61, 0.1], [0.9, 0.185]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.03], [0.55, 0.045], [0.61, 0.06], [0.9, 0.131]],
+   "patch": 3,
+   "sharp": 0.45
+  }
+ },
+ "land": {
+  "layers": [
+   {
+    "kind": "noise",
+    "size": 120,
+    "amp": 9
+   },
+   {
+    "kind": "noise",
+    "size": 20,
+    "amp": 1
+   }
+  ],
+  "stuff": "soil",
+  "far": 9000
+ },
+ "cast": [
+  {
+   "thing": "tether",
+   "n": 2600,
+   "box": [16, -520, 1100, 520],
+   "gap": 8.5,
+   "size": [0.85, 1.12],
+   "forms": 6,
+   "stray": 0.28,
+   "tint": 0.15
+  },
+  {
+   "thing": "tether",
+   "spots": [[13, -7.2, 0, 1.02, 1], [11, 8.6, 0, 0.98, 2], [24, -14, 40, 1, 3], [26, 15, 80, 1.03, 4]],
+   "stray": 0.28
+  },
+  {
+   "thing": "tether",
+   "spots": [[37, 1.5, 30, 1.15, 0]],
+   "high": [63, 63],
+   "stray": 0,
+   "set": {
+    "ballast": null,
+    "stem.path.L": 22,
+    "stem.path.crook": 0.75,
+    "stem.path.bend": 0.5
+   },
+   "move": {
+    "v": [0.4, 0.2, 4.8],
+    "after": 1.5,
+    "ease": 2,
+    "spin": 0.03
+   },
+   "late": 0
+  },
+  {
+   "thing": "deadraft",
+   "spots": [[2600, -900, 20, 5, 1], [5200, 1500, 120, 9, 2]],
+   "high": [1330, 1400]
+  }
+ ],
+ "cams": {
+  "one": {
+   "eye": [0, 0, 69],
+   "look": [37, 1, 71.5],
+   "fov": 52
+  }
+ },
+ "film": {
+  "ev": -0.1
+ }
+}

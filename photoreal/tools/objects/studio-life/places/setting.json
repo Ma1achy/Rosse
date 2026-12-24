@@ -1,0 +1,162 @@
+{
+ "v": 1,
+ "id": "setting",
+ "name": "Setting: ten minutes too late",
+ "world": "",
+ "why": "salt takes water from air damper than three quarters full; the line is crossed twice a day",
+ "sky": {
+  "star": [5700, 0.0003],
+  "sun": [14, 3.2],
+  "gas": 0.11,
+  "haze": [0.12, 1.1],
+  "hazeg": 0.72,
+  "cloud": 0.05,
+  "warm": 303
+ },
+ "stuffs": {
+  "pan": {
+   "skin": "dull",
+   "refl": [[0.465, 0.55], [0.55, 0.58], [0.61, 0.64], [0.9, 0.8]],
+   "rough": 0.6,
+   "bump": 0.4,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.42], [0.55, 0.44], [0.61, 0.52], [0.9, 0.7520000000000001]],
+   "patch": 0.4,
+   "sharp": 0.45
+  },
+  "brine": {
+   "skin": "clear",
+   "ior": 1.38,
+   "rough": 0.02,
+   "scat": {
+    "mist": [1.6, 0.4]
+   },
+   "lose": {
+    "sum": [
+     {
+      "dip": [9, 0.53, 0.045]
+     },
+     0.4
+    ]
+   },
+   "g": 0.6,
+   "bump": 0.006,
+   "grain": 0.12
+  },
+  "rock": {
+   "skin": "dull",
+   "refl": [[0.465, 0.14], [0.55, 0.15], [0.61, 0.2], [0.9, 0.32]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "land": {
+  "layers": [
+   {
+    "kind": "noise",
+    "size": 4,
+    "amp": 0.05
+   },
+   {
+    "kind": "cells",
+    "size": 0.7,
+    "amp": 0.03,
+    "sharp": 2
+   },
+   {
+    "kind": "mound",
+    "at": [1.2, 0.1],
+    "r": 3.6,
+    "amp": -0.24,
+    "sharp": 0.35,
+    "seed": 4
+   },
+   {
+    "kind": "mound",
+    "at": [9, 5],
+    "r": 4,
+    "amp": -0.24,
+    "sharp": 0.4,
+    "seed": 8
+   },
+   {
+    "kind": "hills",
+    "size": 900,
+    "amp": 240,
+    "from": 1500,
+    "to": 5000
+   }
+  ],
+  "stuff": "pan",
+  "far": 9000
+ },
+ "liquid": {
+  "z": -0.075,
+  "stuff": "brine"
+ },
+ "cast": [
+  {
+   "thing": "setter",
+   "spots": [[1.9, 0.55, 118, 1, 0]],
+   "high": [-0.03, -0.03]
+  },
+  {
+   "thing": "lidling",
+   "spots": [[1.15, -0.5, 20, 1, 0], [2.2, 1.9, 80, 0.9, 1], [4.4, -1.6, 10, 1, 2], [7.5, 5, 10, 1, 3]],
+   "high": [-0.25, -0.25]
+  },
+  {
+   "thing": "saltbrake",
+   "n": 9000,
+   "box": [-2, -26, 60, 26],
+   "gap": 0.36,
+   "size": [0.35, 0.95],
+   "forms": 7,
+   "where": [
+    {
+     "kind": "mound",
+     "at": [1.2, 0.1],
+     "r": 3.6,
+     "amp": -1,
+     "sharp": 0.75,
+     "seed": 4
+    },
+    {
+     "kind": "mound",
+     "at": [9, 5],
+     "r": 4,
+     "amp": -1,
+     "sharp": 0.8,
+     "seed": 8
+    },
+    {
+     "kind": "one",
+     "amp": 1
+    }
+   ],
+   "over": 0.8,
+   "tint": 0.1
+  },
+  {
+   "thing": "saltbrake",
+   "spots": [[-1.35, -1, 0, 0.55, 2], [-1.2, 1.25, 90, 0.62, 3], [-0.6, -1.7, 60, 0.7, 4], [-0.4, 1.9, 10, 0.7, 5]]
+  },
+  {
+   "thing": "dryholder",
+   "spots": [[92, 34, 0, 1, 0], [210, -70, 50, 1, 1], [330, 120, 0, 1.1, 2]]
+  }
+ ],
+ "cams": {
+  "one": {
+   "eye": [-3, -0.35, 0.55],
+   "look": [2.2, 0.42, 0.78],
+   "fov": 46,
+   "lens": 0.006,
+   "focus": 5
+  }
+ },
+ "film": {
+  "ev": -0.55
+ }
+}

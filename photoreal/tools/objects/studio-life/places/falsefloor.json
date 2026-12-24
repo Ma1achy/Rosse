@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "falsefloor",
+ "name": "False floor: the ceiling walkers",
+ "world": "",
+ "why": "fresh water lies on brine 60 m down; a body heavier than one and lighter than the other is pressed up against the seam",
+ "sky": {
+  "star": [8000, 0.00006],
+  "sun": [62, 60],
+  "gas": 0.35,
+  "haze": [1, 0.4],
+  "white": [[0.465, 0.72], [0.55, 0.93], [0.61, 0.35]],
+  "hazeg": 0.78,
+  "scale": 15,
+  "warm": 293,
+  "sunr": 0.02
+ },
+ "stuffs": {
+  "mat": {
+   "skin": "dull",
+   "refl": [[0.465, 0.08], [0.55, 0.1], [0.61, 0.1], [0.9, 0.185]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "land": {
+  "none": true,
+  "layers": [
+   {
+    "kind": "one",
+    "amp": -60
+   }
+  ],
+  "stuff": "mat"
+ },
+ "cast": [
+  {
+   "thing": "hangfoot",
+   "spots": [[0, 0, 202, 1, 0], [3.6, 1.5, 205, 0.95, 1], [5.9, -0.5, 198, 1.05, 2], [8.6, 2.4, 205, 0.9, 3], [11, 0.4, 200, 1, 4], [1.7, 1.9, 215, 0.5, 5]],
+   "high": [60, 60]
+  },
+  {
+   "thing": "rootmat",
+   "n": 420,
+   "box": [-9, -15, 34, 17],
+   "gap": 1.25,
+   "size": [0.9, 1.25],
+   "high": [60.02, 60.12],
+   "where": [
+    {
+     "kind": "mound",
+     "at": [9, -3.4],
+     "r": 3,
+     "amp": -1,
+     "sharp": 0.7,
+     "seed": 2
+    },
+    {
+     "kind": "mound",
+     "at": [20, 6],
+     "r": 3.4,
+     "amp": -1,
+     "sharp": 0.7,
+     "seed": 3
+    },
+    {
+     "kind": "one",
+     "amp": 0.5
+    }
+   ],
+   "over": 0,
+   "forms": 6
+  }
+ ],
+ "cams": {
+  "one": {
+   "eye": [-6.3, -3.2, 58],
+   "look": [1.2, 0.5, 58.95],
+   "fov": 52,
+   "abs": true
+  }
+ },
+ "film": {
+  "ev": 0
+ }
+}
