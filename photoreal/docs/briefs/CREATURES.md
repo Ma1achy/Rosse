@@ -25,3 +25,20 @@ The owner, 24 December, on the animals and birds: "still need a lot of work", an
 ## In the engine
 
 Say for each level of detail what is drawn and what it costs: bones and skin as a skinned mesh with corrective shapes made from the muscle model beforehand; feathers and fur as cards or strands near, shells further, a texture of direction and gloss beyond. Growing a body may take a second in the background; drawing it may not take more than its share of the frame.
+
+## Coverings: one system (owner's direction, 24 December)
+
+The owner: "like skin, scales, feathers, fur, hair etc, or texture etc." Every creature wears a covering made of real things, never a noise texture on a smooth surface. All kinds share one description: where on the body, which way it grows, how long, how thick, how stiff, how it overlaps, how it wears, what colours it, and it must work in every wavelength.
+
+- **Bare skin:** thickness by region, creases that run across the pull of the joints, wrinkles where it is loose, pores, warts and calluses with a cause, veins and tendons close under it, light that enters and comes out softer and redder in thin parts (ears, webs, nostrils), oil, sweat, slime, mud, dry cracks, scars.
+- **Scales, plates, shell:** a growing pattern that fits the body (rows on snakes and fish, mosaics on lizards, horn plates with growth rings), size changing from belly to back and toward joints, real overlap with an edge and a shadow, soft skin between, worn and lost ones, gloss and thin-film colour where nature has it.
+- **Fur, wool and hair:** undercoat and guard hairs, manes, beards, tufts and whiskers as their own kinds, whorls and partings, clumps, wind, wet, moult.
+- **Feathers:** as in rule 3, from down to flight feathers, quills and bristles.
+- **Horn, hoof, claw, beak, tooth, antler:** grown in layers, with grain, chips, polish and dirt.
+- **Wet life:** slime coats, fish skin with its silver layer, jelly with depth, soft coral-like skin, fins with rays and thin webs.
+- **Imagined coverings:** begin from what it must do (keep heat, shed heat, gather light, hide, warn, hold water, stop teeth) and from what the body can grow; leaf-like, glassy, felted, plated or living with guests, but always with structure at three sizes and a reason.
+- **One coat grades into another** over a hand's width, as on a leg from fur to skin to hoof, or a face from feathers to cere to bill. No sharp borders unless nature has one there.
+- **Colour sits in the material:** pigments and layers in each hair, scale or feather, with patterns grown over the body (stripes, spots, countershading) and broken up by its parts.
+- **Proof:** a close-up at 20 cm of three places on each finished creature, in low side light, and the same coat dry, wet and dusty.
+
+Animals-2 owns skin, fur, hair, horn and hoof, and the shared description; birds-2 owns feathers, scaly legs and bills; aliens-2 owns scales, plates, wet skin and imagined coverings. Each takes the others' work.
