@@ -102,7 +102,19 @@ One history for all six; it knows no names.
 
 ## 7. Rounds
 
-ROUNDS
+Eight rounds. A fresh judge who had seen nothing before looked in rounds 2, 3, 5, 7 and 8; rounds 1, 4 and 6 were judged by the maker. Pictures of rounds 1 to 6 are in `rounds/`; rounds 7 and 8 are the final set.
+
+| Round | Said | Done |
+|---|---|---|
+| 1 | drainpipes for a nest; no light reached the rock world; water like milk | clay packed over the cells; lava raised to its rim; clear ocean water |
+| 2 | "a human in costume"; a Greek theatre; doors with torn edges; fliers all one doll; nobody's hands touch anything | the Umbrel got four stilts and one sail; slabs for a stage; clean openings (`pierce`); more poses |
+| 3 | "a concrete car park"; the Toll a lump in the dark; too many ropes | bays of uneven width, height and depth, roofs with growth, cloth, stores; seeps of lava as lamps; a third of the cords |
+| 4 | upper floors of a ruin hang in the air; the rock town cannot be read | what has no wall under it falls and lies in front |
+| 5 | hands do not touch the work; second figures idle; light in water flat | limbs reach to named points (`touch`); light through a moving surface; camera and sun moved |
+| 6 | the Pend shows no face | a new picture: it splices a cord, face and hands to us |
+| 7 (towns) | houses hover off the slope; the sea town is empty; the rock town is still dark; ruler-straight cords | plinths into the hill; a school and a ship; the town shown by sound; cords slant and sag |
+| 8 (all) | JUDGE8 | |
+
 
 ## 8. Other bands
 
@@ -116,7 +128,23 @@ A change of band redoes only light: shapes and hiding stay.
 
 ## 9. Cost
 
-COST
+| Town | Plots | Grown in, ms | Record of the town, kB | Triangles near (1) | middle (.5) | far (.25) |
+|---|---|---|---|---|---|---|
+| latch | 74 | 696 | 144 | 3221 k | 1062 k | 520 k |
+| toll | 42 | 339 | 109 | 403 k | 266 k | 214 k |
+| umbrel | 120 | 1344 | 124 | 2259 k | 1594 k | 404 k |
+| pend | 64 | 225 | 20 | 389 k | 180 k | 115 k |
+| thrum | 24 | 3 | 8 | 21678 k | 1997 k | 1577 k |
+| weft | 84 | 1013 | 123 | 2676 k | 1259 k | 468 k |
+
+COUNTED; the town is all its lots at one level, as if each were near. Real views mix the three: the final pictures hold 0.3 to 3 million triangles of buildings.
+
+- **Growing** a town takes 0.01 to 1 s on one core of this machine (MEASURED) and is done once; its record is 8 to 150 kB and any building can be made from it again.
+- **The most dear** is the floating city near by: thousands of rooms on strings. In the engine a string must be a handful of shared rooms placed many times.
+- **Levels:** `fine` 1 near, .5 middle, .25 far; from 1 km a town should become a stored pattern of the same plan (not built). From orbit it is the share of each picture cell covered by its lots (`orbit.py` does this).
+- **Makers:** one body is 50 000 to 230 000 triangles near, 8 000 to 20 000 at the coarse cells used for crowds.
+- Pictures: 1600 x 1000 at 30 samples takes 2 to 8 minutes on four cores. No graphics card was measured.
+
 
 ## 10. What can be remixed
 
@@ -128,4 +156,11 @@ COST
 
 ## 11. What must still be built, and what gives each away
 
-GIVES
+1. **Join `cloud/buildings`.** Our makers and theirs answer one interface in two ways. Its structural check should judge ours; nothing here has been checked for strength, only for clean geometry.
+2. **Real land.** The six grounds are made by hand in the spirit of their worlds. `settle` needs only a height and fields, so solved land can be given to it, but that has not been done.
+3. **Motion.** Nothing moves yet: no clip of a maker, a sail car or a turning rotor. The bodies are ready for the shared motion system.
+4. **Shade in the heat view** is by the slope of a surface, not by what stands in front of it, so the frost strips of the Umbrel show only from orbit.
+5. **Signs of life** are few: no smoke or its like, little washing, no children, no dirt where many feet stand.
+6. What gives each away: LATCH, rims are a little too round and alike. TOLL, in light it is hard to read (that is the truth of its world; use the sound view). UMBREL from the air, rows still like a model; the hill is bare of fields. PEND, cloth of the bells has no seams near by. THRUM, metal and enamel lack scratches and writing; from far, balloons. WEFT, the shells are smooth at a hand's width; no small life grows on them.
+7. Latch, Pend and Toll cannot be seen from orbit, and the pictures say so.
+8. `bands.ts`: temperatures are ours, not solved from a balance of heat, except the warmth of an envelope, which is (test).
