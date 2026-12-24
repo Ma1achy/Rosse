@@ -1,0 +1,120 @@
+{
+ "v": 1,
+ "id": "linger",
+ "name": "Linger",
+ "title": "One word a year",
+ "seed": 888770,
+ "group": "people",
+ "honesty": "invented",
+ "sources": [
+  "solvents"
+ ],
+ "idea": "It is so cold that they live ten thousand times slower than we do; their market square looks like a set of statues, and is in uproar.",
+ "body": {
+  "kind": "moon",
+  "made": "ice",
+  "mass": 0.03,
+  "radius": 0.4316,
+  "day": 359,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.4
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 8.241
+  }
+ ],
+ "host": {
+  "mass": 130,
+  "radius": 9.8,
+  "far": 1300,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.94,
+   "CH4": 0.06
+  }
+ },
+ "T": -179,
+ "swing": 1,
+ "wind": 6,
+ "liquid": {
+  "what": "methane",
+  "cover": 0.1
+ },
+ "ground": "Water-ice town by a methane lake; figures in the square.",
+ "weather": "Very slow big rain.",
+ "sky": "Orange.",
+ "life": {
+  "chem": "methane",
+  "feeds": "redox",
+  "stand": 0.05,
+  "plans": "wax-sailed people, lake felt",
+  "web": "what falls from the air, felt, people",
+  "moves": "a step in four months"
+ },
+ "people": {
+  "who": "wax people, two thousand",
+  "state": "living",
+  "power": 20,
+  "high": "ice carving, felt, very old jokes",
+  "build": "ice halls with open roofs to catch the fall",
+  "why": "lake shores are the best table",
+  "ruins": "no different, to look at"
+ },
+ "see": "Tall waxy figures in a square, none moving, arms up.",
+ "later": "Between two of your visits, eleven years apart, one of them has turned toward where you stood.",
+ "stand": {
+  "where": "the edge of the square; leave a mark that you were there",
+  "when": "any decade"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "tholin",
+  "grow": [],
+  "beasts": [
+   { "kind": "strider", "size": 6, "n": 7 }
+  ],
+  "build": [
+   { "kind": "stones", "size": 6, "n": 5 },
+   { "kind": "gate", "size": 6, "n": 2 }
+  ],
+  "sky": [
+   "haze",
+   "orange"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "discs-systems",
+  "other-life",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "slow town",
+  "statue crowd"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "a people on the methane row of other-life, whose own table calls it unlikely"
+  }
+ ]
+}

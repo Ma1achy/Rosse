@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "missive",
+ "name": "Missive",
+ "title": "Post between comets",
+ "seed": 700003,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "dysontree"
+ ],
+ "idea": "Families live inside comets, light-months apart, drifting; they have never met, and write to each other, and each letter takes a year or two.",
+ "body": {
+  "kind": "small",
+  "made": "ice",
+  "mass": 4.04e-11,
+  "radius": 0.0006278,
+  "day": 31,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 2200
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -267,
+ "swing": 0.1,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Black ice with a village inside; one lit window.",
+ "weather": "None.",
+ "sky": "Stars.",
+ "life": null,
+ "people": {
+  "who": "humans, a few hundred to a comet, a million comets",
+  "state": "living",
+  "power": 30000000,
+  "high": "small clean power, good glass, paper",
+  "build": "burrows round a turning garden drum",
+  "why": "quiet",
+  "ruins": "cold burrows, shelves of letters"
+ },
+ "see": "A dark lump with one yellow square.",
+ "later": "The neighbour's last three letters were written by a grandchild copying the hand. Everyone knows. Nobody says.",
+ "stand": {
+  "where": "the window, from inside, with a drink",
+  "when": "post day"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "tar",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 1, "n": 1 }
+  ],
+  "build": [
+   { "kind": "domes", "size": 3, "n": 1 },
+   { "kind": "dish", "size": 3, "n": 1 },
+   { "kind": "lamp", "size": 3, "n": 1 }
+  ],
+  "sky": [
+   "stars",
+   "galaxyband"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "comet village",
+  "slow post"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "small clean power that runs for ages"
+  }
+ ]
+}

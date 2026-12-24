@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "id": "inn",
+ "name": "Inn",
+ "title": "Rooms ready",
+ "seed": 760756,
+ "group": "people",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "A whole city has been built for guests: doors of every size from a thumb to a tower, beds, perches, pools and tanks, kept fresh, and nobody has ever come.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 26,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.8749
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 18,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "One city on one plain, lamps lit, streets swept, no footprint.",
+ "weather": "Arranged to suit.",
+ "sky": "Clear, with a landing light on every hill.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "lawns, a tank of anything",
+  "web": "kept",
+  "moves": "slow sweepers, shy"
+ },
+ "people": {
+  "who": "the hosts, who are too shy to be seen",
+  "state": "living",
+  "power": 50000000000,
+  "high": "warmth, repair, guesswork",
+  "build": "doors, doors, doors",
+  "why": "they would like company",
+  "ruins": "it is swept every night"
+ },
+ "see": "A lit street with a hundred different doors.",
+ "later": "You find the one with your height, your air and a chair. On the table there is a cup. It is warm.",
+ "stand": {
+  "where": "the gate; it is open",
+  "when": "dusk, when it lights itself for the evening"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "city",
+  "grow": [
+   { "kind": "tree", "size": 3, "n": 4 }
+  ],
+  "beasts": [],
+  "build": [
+   { "kind": "gate", "size": 7, "n": 2 },
+   { "kind": "domes", "size": 4, "n": 3 },
+   { "kind": "house", "size": 3, "n": 5 },
+   { "kind": "huts", "size": 2, "n": 4 },
+   { "kind": "gate", "size": 4, "n": 3 },
+   { "kind": "lamp", "size": 4, "n": 8 }
+  ],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "doors and rooms from any body record at once"
+ ],
+ "lends": [
+  "doors for every body",
+  "welcome lamps"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "the hosts' knowledge of who might call"
+  }
+ ]
+}

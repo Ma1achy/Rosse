@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "id": "overtop",
+ "name": "Overtop",
+ "title": "Crowns above the air",
+ "seed": 408256,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "With a quarter of our weight a wood has grown twelve km tall, and its top leaves are out in the black, above nearly all the air.",
+ "body": {
+  "kind": "moon",
+  "made": "rock",
+  "mass": 0.03,
+  "radius": 0.33,
+  "day": 71.8,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.8338
+  }
+ ],
+ "host": {
+  "mass": 40,
+  "radius": 5.5,
+  "far": 300,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.35,
+  "mix": {
+   "N2": 0.7,
+   "O2": 0.28,
+   "CO2": 0.02
+  }
+ },
+ "T": 9,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Trunks like towers, bark in plates as big as doors.",
+ "weather": "Still below, none above.",
+ "sky": "From the foot, twilight. From the top, black, with a blue line beneath.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 40,
+  "plans": "pump-hearted trees, sealed top leaves, gliders that never land twice",
+  "web": "light, wood; whole nations by height that never meet",
+  "moves": "sap goes up by heartbeats, four a day"
+ },
+ "people": null,
+ "see": "Trunks going up until they are a line, then nothing.",
+ "later": "Climb for nine days. The birds stop. Then the insects. Then the sound of your own steps.",
+ "stand": {
+  "where": "the last branch, in a suit",
+  "when": "sunrise, which comes to the top an hour before the foot"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "trunk", "size": 9, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "flock", "size": 1, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "host",
+   "mist"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "trees through the whole depth of an air"
+ ],
+ "lends": [
+  "trees taller than weather",
+  "heartbeat sap"
+ ],
+ "broken": [
+  {
+   "rule": "air-kept",
+   "why": "so small a moon would lose this air within some tens of millions of years; something renews it, we do not say what"
+  }
+ ]
+}

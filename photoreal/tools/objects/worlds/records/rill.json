@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "id": "rill",
+ "name": "Rill",
+ "title": "A river that comes back",
+ "seed": 540985,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "In a small turning wheel of land the river runs all the way round and into itself, and people post things to the neighbours downstream.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 1e-9,
+  "radius": 0.0008,
+  "day": 0.024,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.2,
+  "inner": 0.06,
+  "albedo": 0.2
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.77,
+   "O2": 0.23
+  }
+ },
+ "T": 19,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.15
+ },
+ "ground": "A hoop of green land ten km across, two wide, with one river round it.",
+ "weather": "Drizzle on Tuesdays.",
+ "sky": "The rest of the land, overhead, with little roofs on it.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 5,
+  "plans": "willows, ducks, otters, people",
+  "web": "as in any good parish",
+  "moves": "walk, punt"
+ },
+ "people": {
+  "who": "humans, eight thousand",
+  "state": "living",
+  "power": 400000000,
+  "high": "three hundred years past ours",
+  "build": "brick houses, willows, an axle dock",
+  "why": "rivers cheer people up",
+  "ruins": "would dry, freeze, and go on turning"
+ },
+ "see": "A river that goes off uphill and comes back from behind you.",
+ "later": "A wooden duck has been going round since the founding. It is good luck to see it and bad form to touch it.",
+ "stand": {
+  "where": "the bridge by the bakery",
+  "when": "morning, waiting for the duck"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 2, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 6 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "house", "size": 4, "n": 7 },
+   { "kind": "bridge", "size": 3, "n": 1 }
+  ],
+  "sky": [
+   "overland",
+   "sun",
+   "river"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "rivers-lakes",
+  "space-builders"
+ ],
+ "needs": [
+  "water that flows round a spinning floor"
+ ],
+ "lends": [
+  "loop river",
+  "small wheel village"
+ ],
+ "broken": []
+}

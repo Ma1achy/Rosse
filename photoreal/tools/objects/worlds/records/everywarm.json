@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "everywarm",
+ "name": "Everywarm",
+ "title": "When the sky was a warm bath",
+ "seed": 908691,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "loeb14"
+ ],
+ "idea": "Fifteen million years after the start the whole sky was at bath heat, and a planet needed no sun to have a sea.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 1.5,
+  "radius": 1.428,
+  "day": 30,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.003,
+  "inner": 402,
+  "albedo": 0
+ },
+ "stars": [],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "H2": 0.7,
+   "He": 0.25,
+   "H2O": 0.05
+  }
+ },
+ "T": 17,
+ "swing": 1,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.9
+ },
+ "ground": "Sea over one of the first stones there ever were.",
+ "weather": "None at all: no place is warmer than another.",
+ "sky": "Dark to the eye; a glow of heat, the same in every direction.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "redox",
+  "stand": 0.01,
+  "plans": "threads on the one warm crack in the sea bed",
+  "web": "with no cold place to give heat to, only the rock's own chemistry feeds them",
+  "moves": "none"
+ },
+ "people": null,
+ "see": "By eye, black. By warmth, a perfectly even glow above, below and behind.",
+ "later": "It lasts three million years and cools by a hair a century. Whatever starts here is in a hurry.",
+ "stand": {
+  "where": "the shore, bare-handed; you cannot tell which way is up by feel",
+  "when": "fifteen million years after the start"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 2, "n": 1 },
+  "ground": "tea",
+  "grow": [
+   { "kind": "mat", "size": 2, "n": 6 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dark"
+  ]
+ },
+ "uses": [
+  "cmb",
+  "early-universe",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "the background sky as a lamp at 290 K, in the heat view"
+ ],
+ "lends": [
+  "warm-sky epoch"
+ ],
+ "broken": []
+}

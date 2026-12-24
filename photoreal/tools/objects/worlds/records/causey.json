@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "causey",
+ "name": "Causey",
+ "title": "A road with no reason",
+ "seed": 7667,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Nineteen thousand km of stone road, dead straight, round the whole planet, and those who live along it did not build it and cannot find out why.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 25,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.8866
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 13,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Tidal flats, islands, and one straight stone road from sea to sea.",
+ "weather": "Wind and rain, then not.",
+ "sky": "Wide.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "otter-long people who fish from the piers; salt meadows",
+  "web": "meadow, fish, people",
+  "moves": "walk; it is what one does"
+ },
+ "people": {
+  "who": "pier people, living; road makers, gone",
+  "state": "living",
+  "power": 400000000,
+  "high": "nets, carts, tolls",
+  "build": "hamlets at every hundredth pier, all alike",
+  "why": "it is dry",
+  "ruins": "piers forty metres thick, no mark on any"
+ },
+ "see": "A road, going straight out to sea on piers.",
+ "later": "It is exactly level. Pour out a cup anywhere on it and the water stays.",
+ "stand": {
+  "where": "the middle of the longest bridge",
+  "when": "low tide, evening, the piers doubled in wet sand"
+ },
+ "look": {
+  "land": { "kind": "waves", "size": 1, "n": 1 },
+  "ground": "silt",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 3 }
+  ],
+  "build": [
+   { "kind": "bridge", "size": 7, "n": 1 },
+   { "kind": "huts", "size": 3, "n": 4 }
+  ],
+  "sky": [
+   "lowsun",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "level road",
+  "pier hamlets"
+ ],
+ "broken": []
+}

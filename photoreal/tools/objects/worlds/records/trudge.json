@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "trudge",
+ "name": "Trudge",
+ "title": "A wood that keeps up with the dawn",
+ "seed": 237063,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A day lasts most of a year, so forest, beasts and streams of insects all walk, for ever, to stay in the same early morning.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 5400,
+  "locked": false,
+  "tilt": 0.5,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.9185
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 11,
+ "swing": 30,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Trodden black soil ahead, ice behind.",
+ "weather": "Day scorches, night freezes; between them lies a mild strip.",
+ "sky": "A sun always just risen.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 7,
+  "plans": "trees on nine root-legs, moss sledges, walkers' herds",
+  "web": "light, walkers, grazers on their moss, night-side wolves of ice",
+  "moves": "seven km an hour at the equator, less near the poles; most choose less"
+ },
+ "people": null,
+ "see": "Trees walking, in no hurry, into the light.",
+ "later": "They have been round forty million times, and each time the path has been a little deeper.",
+ "stand": {
+  "where": "ahead of them, facing back",
+  "when": "the hour they reach you"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "soil",
+  "grow": [
+   { "kind": "fan", "size": 7, "n": 7 },
+   { "kind": "tree", "size": 6, "n": 4 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "lowsun",
+   "mist"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a whole wood with gaits, planted by the light line"
+ ],
+ "lends": [
+  "walking wood",
+  "dawn strip"
+ ],
+ "broken": []
+}

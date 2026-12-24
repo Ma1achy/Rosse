@@ -1,0 +1,114 @@
+{
+ "v": 1,
+ "id": "graft",
+ "name": "Graft",
+ "title": "They plant cities for others",
+ "seed": 238653,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "They grow their towns by bending young trees, and a hall takes four hundred years, so nobody has ever lived in a house of their own planting.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 24,
+  "locked": false,
+  "tilt": 14,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.8749
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 18,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "River wood of great trees, trained.",
+ "weather": "Gentle rain.",
+ "sky": "Green.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 26,
+  "plans": "light people with grasping feet, house trees, sap bees",
+  "web": "trees, fruit, people",
+  "moves": "climb, walk on branches"
+ },
+ "people": {
+  "who": "grasping-footed people, three million",
+  "state": "living",
+  "power": 600000000,
+  "high": "grafting, rope, patience, very little metal",
+  "build": "halls of living wood, bridges of root",
+  "why": "stone sinks in the river mud",
+  "ruins": "go wild within a lifetime, and still have doors"
+ },
+ "see": "Trees grown together into arches, stairs and floors, with leaves on.",
+ "later": "A sapling tied to a stake with a ribbon: the ribbon has a date on it, four centuries off, and names.",
+ "stand": {
+  "where": "under the oldest arch",
+  "when": "after rain, first lamps"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 8, "n": 6 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "arch", "size": 6, "n": 5 },
+   { "kind": "lamp", "size": 3, "n": 5 }
+  ],
+  "sky": [
+   "mist",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "plant-kinds",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "trees grown to a wanted frame"
+ ],
+ "lends": [
+  "grown halls",
+  "date ribbons"
+ ],
+ "broken": []
+}

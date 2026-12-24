@@ -1,0 +1,114 @@
+{
+ "v": 1,
+ "id": "quilt",
+ "name": "Quilt",
+ "title": "Forty climates, side by side",
+ "seed": 283976,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A keeper unknown has divided the land into squares and holds in each the climate of another world, with its plants and beasts.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 24,
+  "locked": false,
+  "tilt": 2,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9758
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 17,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Square lands, each a hundred km across: desert against rain forest against snow.",
+ "weather": "A different one in each square; curtains of still air between.",
+ "sky": "Cut into squares.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 10,
+  "plans": "forty sets of life from forty places",
+  "web": "forty webs; nothing crosses",
+  "moves": "each its own"
+ },
+ "people": {
+  "who": "the keepers",
+  "state": "living",
+  "power": 4000000000000000,
+  "high": "walls of air, bent sunlight",
+  "build": "corners with a single post",
+  "why": "a collection, or a rescue",
+  "ruins": "weather would mix in a day"
+ },
+ "see": "A line on the ground: snow on this side, orchids on that.",
+ "later": "One square has a street, some houses, and people who talk of the weather and have never remarked on the wall.",
+ "stand": {
+  "where": "a corner where four meet",
+  "when": "noon, four kinds of light on one stone"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "snow",
+  "grow": [
+   { "kind": "tree", "size": 5, "n": 5 },
+   { "kind": "cup", "size": 3, "n": 6 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 3, "n": 3 },
+   { "kind": "folk", "size": 1, "n": 1 }
+  ],
+  "build": [
+   { "kind": "stones", "size": 4, "n": 1 }
+  ],
+  "sky": [
+   "stripes",
+   "clear"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "niches",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [
+  "two climates joined along a line"
+ ],
+ "lends": [
+  "climate borders",
+  "kept squares"
+ ],
+ "broken": []
+}

@@ -1,0 +1,102 @@
+{
+ "v": 1,
+ "id": "chlor",
+ "name": "Chlor",
+ "title": "Green air, white leaves",
+ "seed": 827429,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "chlorine"
+ ],
+ "idea": "Its plants split salt instead of water, so the air is full of chlorine, and everything that wants to last is made of plastic.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 28,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.8832
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.6,
+  "mix": {
+   "N2": 0.88,
+   "Cl2": 0.04,
+   "CO2": 0.08
+  }
+ },
+ "T": 32,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.6
+ },
+ "ground": "White plastic litter on pale salt, bright weeds that are neither.",
+ "weather": "Rain that would take off paint.",
+ "sky": "Yellow-green, deeper at the edge.",
+ "life": {
+  "chem": "chlorine",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "plastic-leaved trees, greased long-jawed runners with great wind",
+  "web": "trees, runners fast on strong breath, nothing that rots",
+  "moves": "runners sprint for an hour"
+ },
+ "people": null,
+ "see": "A white forest under a green sky.",
+ "later": "The litter never rots. The soil is a hundred metres of old leaves, clean as cups.",
+ "stand": {
+  "where": "behind thick glass, at a tide line",
+  "when": "low sun, when the white goes lime"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "plastic",
+  "grow": [
+   { "kind": "fan", "size": 6, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 3, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "greenair",
+   "haze"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "motion",
+  "other-life",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "air coloured by its own absorption"
+ ],
+ "lends": [
+  "chlorine sky",
+  "plastic leaves"
+ ],
+ "broken": []
+}

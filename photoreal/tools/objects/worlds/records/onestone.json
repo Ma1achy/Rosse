@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "onestone",
+ "name": "Onestone",
+ "title": "A stone for each life",
+ "seed": 691154,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Everyone who dies is given one stone on the plateau, and there are now eleven thousand million of them, and nobody left to bring the next.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 26,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 5.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.88,
+   "lum": 0.6,
+   "teff": 5320,
+   "far": 0.805
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 8,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "High bare plateau covered with fist-sized stones in low neat heaps, all of it, for nine hundred km.",
+ "weather": "Wind.",
+ "sky": "Huge.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1,
+  "plans": "cushion plants between the stones, one kind of ground-nesting glider",
+  "web": "cushions, seeds, gliders",
+  "moves": "glide, sit on cairns"
+ },
+ "people": {
+  "who": "the counters",
+  "state": "gone",
+  "power": 0,
+  "high": "stone, wool, sums",
+  "build": "round houses at the edge; the plateau",
+  "why": "each one counted",
+  "ruins": "this"
+ },
+ "see": "A grey plain of little cairns, going on.",
+ "later": "The last heap has one stone, not quite straight. Whoever set it had no one to set theirs.",
+ "stand": {
+  "where": "the last heap, with a stone in your pocket",
+  "when": "evening, each with its shadow"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "slate",
+  "grow": [],
+  "beasts": [
+   { "kind": "flock", "size": 1, "n": 5 }
+  ],
+  "build": [
+   { "kind": "cairn", "size": 3, "n": 40 }
+  ],
+  "sky": [
+   "lowsun",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "cairn plain"
+ ],
+ "broken": []
+}

@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "wick",
+ "name": "Wick",
+ "title": "A ring in the beam",
+ "seed": 894274,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "osmanov",
+  "pulsar"
+ ],
+ "idea": "A dead star swings a beam round like a lighthouse, and a people has built one hoop, just where it sweeps, and lives on each flash.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 0.000001,
+  "radius": 0.02,
+  "day": 11,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.1
+ },
+ "stars": [
+  {
+   "kind": "neutron star",
+   "mass": 1.4,
+   "lum": 2,
+   "teff": 800000,
+   "far": 0.02
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.5,
+  "mix": {
+   "N2": 0.6,
+   "O2": 0.4
+  }
+ },
+ "T": 17,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A thin hoop round a dead star, and a town on its cold side.",
+ "weather": "None.",
+ "sky": "A hard blue point that beats once a second, a line of light sweeping through it.",
+ "life": null,
+ "people": {
+  "who": "ring people, nine million, never sat in sun",
+  "state": "living",
+  "power": 3e+24,
+  "high": "field nets, heat pipes, thick lead doors",
+  "build": "one hoop, five hundred km wide where people live",
+  "why": "no planets left, a good steady star",
+  "ruins": "a loose hoop drifts in and is gone"
+ },
+ "see": "A thread of lights in a perfect circle, with a bright spot running round it once a second.",
+ "later": "All their music is in that time. When the star slows by a thousandth they retune, and there is a holiday.",
+ "stand": {
+  "where": "the shade side, feeling each beat in the rail",
+  "when": "any second"
+ },
+ "look": {
+  "land": { "kind": "none", "size": 1, "n": 1 },
+  "ground": "black",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 1, "n": 3 }
+  ],
+  "build": [
+   { "kind": "ribbon", "size": 8, "n": 1 },
+   { "kind": "stack", "size": 3, "n": 7 }
+  ],
+  "sky": [
+   "stars",
+   "smallsun",
+   "jets"
+  ]
+ },
+ "uses": [
+  "compact-objects",
+  "planet-air",
+  "space-builders"
+ ],
+ "needs": [],
+ "lends": [
+  "pulsar hoop",
+  "beat town"
+ ],
+ "broken": []
+}

@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "corelight",
+ "name": "Corelight",
+ "title": "Lit by the heart of a galaxy",
+ "seed": 695730,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "agn"
+ ],
+ "idea": "It has no sun: a feeding black hole ninety thousand times as far away as our sun lights it, and will do so until its food runs out.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 33,
+  "locked": false,
+  "tilt": 24,
+  "ecc": 0.01,
+  "age": 7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "black hole",
+   "mass": 40000000,
+   "lum": 8000000000,
+   "teff": 12000,
+   "far": 106900
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2.4,
+  "mix": {
+   "N2": 0.8,
+   "O2": 0.15,
+   "CO2": 0.05
+  }
+ },
+ "T": 8,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Violet scrub on dark hills.",
+ "weather": "As under any sun.",
+ "sky": "One blue-white point, too bright to look at, with a thin straight beam out of each side.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 7,
+  "plans": "violet scrub with sun-screens, long-seed plants, deep-diving diggers",
+  "web": "scrub, diggers, slow hunters",
+  "moves": "diggers go under when the point flickers"
+ },
+ "people": null,
+ "see": "Hard blue daylight from a point, and a line of light ruled across the sky.",
+ "later": "Every plant makes seed that can wait a hundred thousand years. They have been left in the dark before.",
+ "stand": {
+  "where": "a hill with the beam overhead",
+  "when": "midday"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "purple",
+  "grow": [
+   { "kind": "fan", "size": 4, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "smallsun",
+   "jets"
+  ]
+ },
+ "uses": [
+  "jets-nuclei",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "galaxy-core daylight",
+  "waiting seeds"
+ ],
+ "broken": []
+}

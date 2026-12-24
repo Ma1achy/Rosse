@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "spool",
+ "name": "Spool",
+ "title": "A corridor round the sun",
+ "seed": 785025,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "topopolis"
+ ],
+ "idea": "One turning tube, eight km wide, is wound round a sun so many times that a walk to the other end would take longer than there have been walkers.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 0.0001,
+  "radius": 0.001,
+  "day": 0.02,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0.06,
+  "albedo": 0.2
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 1
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.79,
+   "O2": 0.21
+  }
+ },
+ "T": 21,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Inside of a tube eight km wide; land right round it, a river down the middle.",
+ "weather": "Mist at the centre line, drizzle by arrangement.",
+ "sky": "More land, and a bright line of sun led along the axis.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 10,
+  "plans": "orchards, river fish, people of slowly changing height",
+  "web": "as sown",
+  "moves": "walk, boat"
+ },
+ "people": {
+  "who": "many peoples who were one",
+  "state": "living",
+  "power": 6e+23,
+  "high": "spinning, weaving, very long planning",
+  "build": "villages, a towpath, locks every hundred km",
+  "why": "it can always be made longer",
+  "ruins": "each stretch would seal itself"
+ },
+ "see": "A valley that closes overhead and goes on, both ways, until haze takes it.",
+ "later": "There are rumours from up the line of people with wings. The news is nine thousand years old.",
+ "stand": {
+  "where": "a bridge over the river",
+  "when": "the hour when the sun line dims"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 8 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "house", "size": 3, "n": 7 },
+   { "kind": "bridge", "size": 4, "n": 1 }
+  ],
+  "sky": [
+   "overland",
+   "mist"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "space-builders"
+ ],
+ "needs": [
+  "ground all round the inside of a tube, thousands of km of it"
+ ],
+ "lends": [
+  "tube land",
+  "towpath country"
+ ],
+ "broken": []
+}

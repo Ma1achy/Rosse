@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "tinder",
+ "name": "Tinder",
+ "title": "Fire that farms",
+ "seed": 927377,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "With so much oxygen the fires never go out: they circle for ever, and each breeds the kind of forest that will burn its own way.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 26,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9435
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.7,
+   "O2": 0.29,
+   "CO2": 0.01
+  }
+ },
+ "T": 23,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Black ground, green ground, and a red line between.",
+ "weather": "Dry storms, wind from the sea.",
+ "sky": "Smoke-brown on one side.",
+ "life": {
+  "chem": "flame",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "three fires; oil trees, bell seeds, ash lilies; beasts with heat-proof soles",
+  "web": "trees make oil, fire eats trees, ash feeds the seeds that only fire opens",
+  "moves": "beasts walk behind the line and eat what it cooks"
+ },
+ "people": null,
+ "see": "A thin line of flame crossing a valley, calmly, like something going home.",
+ "later": "There are three kinds: the fast blue, the tall red, the one that goes underground. Their forests do not mix.",
+ "stand": {
+  "where": "burnt ground, behind the line, which is the safe side",
+  "when": "dusk"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "varnish",
+  "grow": [
+   { "kind": "flame", "size": 4, "n": 16 },
+   { "kind": "tree", "size": 5, "n": 7 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "dust",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "motion",
+  "other-life",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a fire line that travels for ever on a globe and is read by plants"
+ ],
+ "lends": [
+  "fire lineages",
+  "ash gardens"
+ ],
+ "broken": []
+}

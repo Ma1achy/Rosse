@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "id": "stacks",
+ "name": "Stacks",
+ "title": "A planet turned into a library",
+ "seed": 825873,
+ "group": "people",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "They took the air away, then the sea, then the soil, so that nothing would ever harm the books, and wrote down everything on the planet itself.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.8535,
+  "day": 400,
+  "locked": false,
+  "tilt": 1,
+  "ecc": 0.01,
+  "age": 8,
+  "inner": 0.06,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.7,
+   "lum": 0.24,
+   "teff": 4500,
+   "far": 1.095
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -93,
+ "swing": 60,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Shelves: canyons between walls of clear quartz slabs, each slab as big as a door and full of fine marks.",
+ "weather": "None; it was removed.",
+ "sky": "Black, still.",
+ "life": null,
+ "people": {
+  "who": "the writers",
+  "state": "gone",
+  "power": 0,
+  "high": "writing in glass, moving seas",
+  "build": "aisles, slabs, no doors",
+  "why": "to be read",
+  "ruins": "it is all ruin and all intact"
+ },
+ "see": "Clear walls a km high, and the sun coming through nine hundred pages at once.",
+ "later": "Every slab ends with the same line. The best guess is: please return.",
+ "stand": {
+  "where": "an aisle where the sun comes down the length",
+  "when": "the noon that lasts a week"
+ },
+ "look": {
+  "land": { "kind": "canyon", "size": 9, "n": 1 },
+  "ground": "glass",
+  "grow": [
+   { "kind": "crystal", "size": 6, "n": 5 }
+  ],
+  "beasts": [],
+  "build": [
+   { "kind": "panels", "size": 5, "n": 4 },
+   { "kind": "steps", "size": 3, "n": 2 }
+  ],
+  "sky": [
+   "stars",
+   "sun",
+   "shaft"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "light through many sheets of marked glass"
+ ],
+ "lends": [
+  "glass stacks",
+  "airless keeping"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "taking off a sea and an air; it needs some hundred years of a whole star's light"
+  }
+ ]
+}

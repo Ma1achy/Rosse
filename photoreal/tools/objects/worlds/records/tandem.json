@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "tandem",
+ "name": "Tandem",
+ "title": "Upstairs people, downstairs people",
+ "seed": 500964,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Two quite different peoples share each town: burrowers in the rock and fliers on top, and in the middle a single floor where both can stand.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.7,
+  "radius": 0.8953,
+  "day": 26,
+  "locked": false,
+  "tilt": 13,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.95,
+   "lum": 0.815,
+   "teff": 5590,
+   "far": 0.9772
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.2,
+   "CO2": 0.02
+  }
+ },
+ "T": 20,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Karst towers, bored below, feathered with ledges above.",
+ "weather": "Warm updraughts.",
+ "sky": "Swift clouds.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "mole-shouldered burrowers, skin-winged fliers; hanging gardens",
+  "web": "gardens above, roots below, both peoples eating the same plant from two ends",
+  "moves": "dig, fly"
+ },
+ "people": {
+  "who": "two peoples, three million",
+  "state": "living",
+  "power": 2000000000,
+  "high": "stone, cloth, a shared sign language of lamps",
+  "build": "bored towers with ledge crowns",
+  "why": "fliers feared floods, burrowers feared hawks",
+  "ruins": "bored rock lasts, ledges fall"
+ },
+ "see": "Rock towers with round doors below, open ledges above, and one lamplit storey between.",
+ "later": "On that floor the ceiling is too low for one and too high for the other, and it is where everyone wants to live.",
+ "stand": {
+  "where": "the middle floor, in somebody's way",
+  "when": "evening, both sides coming home"
+ },
+ "look": {
+  "land": { "kind": "spires", "size": 8, "n": 1 },
+  "ground": "chalk",
+  "grow": [
+   { "kind": "fan", "size": 2, "n": 8 }
+  ],
+  "beasts": [
+   { "kind": "flock", "size": 2, "n": 7 },
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "tower", "size": 7, "n": 5 },
+   { "kind": "lamp", "size": 4, "n": 5 }
+  ],
+  "sky": [
+   "lowsun",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "two-people towers",
+  "middle floor"
+ ],
+ "broken": []
+}

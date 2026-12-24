@@ -46,7 +46,7 @@ export const upkeep = (c: Chem, T: number): number => 0.25 * c.quick * (c.barrie
 export function supply(w: World, feeds: string): number | null { const S = light(w) * SUN; switch (feeds) {
   case 'light': { const t = w.stars[0]?.teff ?? 5800; return S / 4 * 0.45 * 0.02 * clamp((t - 1500) / 3500, 0.12, 1); }
   case 'redox': return 0.02 * w.body.inner + 0.002 * light(w);
-  case 'heat': return 0.05 * (w.body.inner + hostHeat(w));
+  case 'heat': return 0.05 * (w.body.inner + hostHeat(w)) + 0.01 * S;
   case 'wind': return 0.5 * airDensity(w) * w.wind * w.wind * w.wind * 0.02;
   case 'tide': return 0.05 * w.body.inner;
   default: return null; } }

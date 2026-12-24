@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "nearly",
+ "name": "Nearly",
+ "title": "Not yet",
+ "seed": 608474,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [
+  "feinshap",
+  "crystals"
+ ],
+ "idea": "Pools that dry and fill twice a day hold something that eats, grows, splits and even learns a little, but is not alive, not quite, not yet.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 16,
+  "locked": false,
+  "tilt": 19,
+  "ecc": 0.01,
+  "age": 0.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.8883
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.012,
+   "radius": 0.256,
+   "far": 210
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 2,
+  "mix": {
+   "N2": 0.6,
+   "CO2": 0.38,
+   "H2": 0.02
+  }
+ },
+ "T": 44,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.8
+ },
+ "ground": "Black hot islands with tide pools, scum round every rim.",
+ "weather": "Hot rain, hot sun, by turns.",
+ "sky": "Orange; a huge near moon.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "redox",
+  "stand": 0.001,
+  "gets": 0.004,
+  "plans": "skins, bubbles in bubbles, froth that keeps its pattern",
+  "web": "rain and rock gas and sun; no hunters yet, only a leak",
+  "moves": "the tide moves it"
+ },
+ "people": null,
+ "see": "Rock pools with a skin of many colours, wrinkling.",
+ "later": "One of ten thousand pools has made the same mistake twice. That is all it takes.",
+ "stand": {
+  "where": "that pool; it is not marked",
+  "when": "low tide, afternoon, year unknown"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 4, "n": 1 },
+  "ground": "basalt",
+  "grow": [
+   { "kind": "foam", "size": 3, "n": 14 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "haze",
+   "moon",
+   "pools"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "almost-life pools"
+ ],
+ "broken": []
+}

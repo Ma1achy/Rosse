@@ -1,0 +1,112 @@
+{
+ "v": 1,
+ "id": "ways",
+ "name": "Ways",
+ "title": "The people are the road",
+ "seed": 231626,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "liquidbrains"
+ ],
+ "idea": "The inhabitants have no shape: they are yellow veins that flow to where they are needed, so that road, wall, crowd and citizen are one stuff.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 25,
+  "locked": false,
+  "tilt": 5,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.815
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.5,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.2,
+   "CO2": 0.02
+  }
+ },
+ "T": 23,
+ "swing": 4,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Moss forest veined with yellow ropes as thick as an arm, pulsing.",
+ "weather": "Wet.",
+ "sky": "Dim green.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "veined flowing people, bark crusts, slow snail herds",
+  "web": "crusts, snails, veins",
+  "moves": "flow, a pace an hour"
+ },
+ "people": {
+  "who": "perhaps nine, perhaps one",
+  "state": "living",
+  "power": 500000000,
+  "high": "weirs, warm walls, sorting of ores",
+  "build": "themselves, thickened, round stores of food",
+  "why": "the shortest net between all the good things",
+  "ruins": "dry brown lace, lovely"
+ },
+ "see": "A net of yellow ropes over the forest floor, neat as a city plan.",
+ "later": "You sit down. After an hour there is a small branch, a hand away. It has brought water.",
+ "stand": {
+  "where": "a big crossing of veins",
+  "when": "rain, when traffic is heaviest"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "web", "size": 5, "n": 12 },
+   { "kind": "mat", "size": 3, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "crawler", "size": 2, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "gloom",
+   "rain"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "fungi",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "ways that are grown by use, as flesh"
+ ],
+ "lends": [
+  "vein roads",
+  "living plan"
+ ],
+ "broken": []
+}

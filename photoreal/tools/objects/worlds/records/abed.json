@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "id": "abed",
+ "name": "Abed",
+ "title": "The whole city is asleep",
+ "seed": 329077,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "graeber"
+ ],
+ "idea": "Winter lasts eleven years, and the whole people sleeps through it under its city, with one waking keeper for each street.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 26,
+  "locked": false,
+  "tilt": 33,
+  "ecc": 0.6,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 1.497
+  },
+  {
+   "kind": "orange dwarf, 1 au from the first",
+   "mass": 0.7,
+   "lum": 0.24,
+   "teff": 4500,
+   "far": 1.497
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.19,
+   "CO2": 0.03
+  }
+ },
+ "T": -46,
+ "swing": 58,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Snow over roofs with no tracks.",
+ "weather": "Eleven years of winter.",
+ "sky": "A far small sun.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.2,
+  "plans": "round-backed furred people, fat-root fields",
+  "web": "roots, people, three years' feasting",
+  "moves": "they walk close together"
+ },
+ "people": {
+  "who": "round-backed sleepers, four million",
+  "state": "asleep",
+  "power": 400000000,
+  "high": "iron, clockwork, very good beds",
+  "build": "low houses with a sleeping hall under each, all doors to the south",
+  "why": "the cold",
+  "ruins": "roofs would fall in thirty years; they have not been left yet"
+ },
+ "see": "A city under snow, whole, dark, with one lit window in each street.",
+ "later": "Each keeper is awake for a year, alone, and writes one page for the next. The pages go back to before the roofs.",
+ "stand": {
+  "where": "a crossing of two streets",
+  "when": "the longest night, one window lit"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "snow",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 1 }
+  ],
+  "build": [
+   { "kind": "house", "size": 5, "n": 14 },
+   { "kind": "lamp", "size": 5, "n": 1 }
+  ],
+  "sky": [
+   "stars",
+   "snowing"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "many-suns",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "sleeping city",
+  "keeper lamps"
+ ],
+ "broken": []
+}

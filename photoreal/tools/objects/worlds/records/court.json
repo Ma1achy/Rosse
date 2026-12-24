@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "court",
+ "name": "Court",
+ "title": "Architecture to be looked at",
+ "seed": 627874,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "They have no houses, tools or towns, and between two tides each male rakes a round palace of sand a km wide, for one visitor, who may not come.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 27,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.1,
+   "lum": 1.46,
+   "teff": 6000,
+   "far": 1.141
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 27,
+ "swing": 6,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.7
+ },
+ "ground": "Pale tidal flats covered with great round patterns in raked sand.",
+ "weather": "Two hours' work, then the tide.",
+ "sky": "Bright.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 3,
+  "plans": "man-high flat-footed rakers with a fringed tail, plainer larger females, tide worms",
+  "web": "mud, worms, rakers",
+  "moves": "walk backward, sweeping"
+ },
+ "people": {
+  "who": "rakers, two hundred thousand",
+  "state": "living",
+  "power": 1000000,
+  "high": "shells, their tails",
+  "build": "sand palaces, never lived in",
+  "why": "for her",
+  "ruins": "two tides"
+ },
+ "see": "Rings, rays and petals in the sand, as exact as a watch.",
+ "later": "She walks through forty in a morning. She looks at one ridge, moves a shell, and goes. He keeps the shell.",
+ "stand": {
+  "where": "a sand bar, before the water",
+  "when": "the last half hour of low tide"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "sand",
+  "grow": [
+   { "kind": "hole", "size": 7, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "strider", "size": 4, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "pools"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "patterns raked by a beast, washed out by the tide"
+ ],
+ "lends": [
+  "raked rings",
+  "courtship ground"
+ ],
+ "broken": []
+}

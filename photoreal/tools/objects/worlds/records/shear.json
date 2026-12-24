@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "shear",
+ "name": "Shear",
+ "title": "Wool from a star",
+ "seed": 520156,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "starlift"
+ ],
+ "idea": "They shear their star like a sheep: rings of current squeeze it at the waist and its gas comes off at the poles, a little each year.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 1e-7,
+  "radius": 0.02,
+  "day": 640,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 6,
+  "inner": 0.06,
+  "albedo": 0.1
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.1,
+   "lum": 1.46,
+   "teff": 6000,
+   "far": 1.224
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.7,
+  "mix": {
+   "N2": 0.7,
+   "O2": 0.3
+  }
+ },
+ "T": 24,
+ "swing": 2,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Decks and long tanks on the shaded side of a mirror as large as a country.",
+ "weather": "Kept.",
+ "sky": "A sun with a white rope drawn out of each pole.",
+ "life": null,
+ "people": {
+  "who": "a guild of six peoples",
+  "state": "living",
+  "power": 2e+25,
+  "high": "star lifting, planet-sized storage",
+  "build": "ring magnets, tufts, tanks of sorted elements",
+  "why": "a longer life for the star, and iron for nothing",
+  "ruins": "tanks like small cold planets"
+ },
+ "see": "A sun with two long tufts.",
+ "later": "It is for the star. Lighter ones live longer; this one had been given eight thousand million years and will now have thirty.",
+ "stand": {
+  "where": "the shade deck, by the long window",
+  "when": "when a tuft is cut and gathered"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "iron",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "panels", "size": 6, "n": 7 },
+   { "kind": "ribbon", "size": 4, "n": 1 }
+  ],
+  "sky": [
+   "stars",
+   "bigsun",
+   "jets"
+  ]
+ },
+ "uses": [
+  "planet-air",
+  "space-builders",
+  "stars-close"
+ ],
+ "needs": [],
+ "lends": [
+  "star shearing",
+  "element tanks"
+ ],
+ "broken": []
+}

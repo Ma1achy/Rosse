@@ -1,0 +1,91 @@
+{
+ "v": 1,
+ "id": "marrow",
+ "name": "Marrow",
+ "title": "All of it inside",
+ "seed": 754937,
+ "group": "life",
+ "honesty": "ordinary",
+ "sources": [
+  "audax",
+  "deepslow"
+ ],
+ "idea": "The surface is dead, but the rock below holds more life than any forest, in cracks as fine as hairs, dividing once in ten thousand years.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 26,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.09,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 0.783
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.02,
+  "mix": {
+   "CO2": 1
+  }
+ },
+ "T": -41,
+ "swing": 30,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Dead red desert.",
+ "weather": "Dust.",
+ "sky": "Tan.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "redox",
+  "stand": 0.1,
+  "plans": "dots three km down, at 60 C,, chains of dots",
+  "web": "water split by the rock's own rays feeds them; nothing hunts",
+  "moves": "none that you would live to see"
+ },
+ "people": null,
+ "see": "Nothing: stones and wind.",
+ "later": "A drill core, wet, laid on a table. Under the glass, in one crack, a line of dots, each older than your language.",
+ "stand": {
+  "where": "the mouth of a deep shaft",
+  "when": "when the first warm core comes up"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [],
+  "build": [
+   { "kind": "masts", "size": 4, "n": 1 }
+  ],
+  "sky": [
+   "dust"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "rock-deep life"
+ ],
+ "broken": []
+}

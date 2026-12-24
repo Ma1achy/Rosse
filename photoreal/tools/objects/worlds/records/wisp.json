@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "wisp",
+ "name": "Wisp",
+ "title": "Something the size of a sky",
+ "seed": 738115,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "feinshap"
+ ],
+ "idea": "In a cold dark cloud a creature as wide as a planet's path lives on broken molecules frozen to soot, and thinks at the speed of light, which is slow.",
+ "body": {
+  "kind": "cloud",
+  "made": "other",
+  "mass": 0.1,
+  "radius": 23000,
+  "day": 1000000,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 0.004,
+  "inner": 0,
+  "albedo": 0
+ },
+ "stars": [
+  {
+   "kind": "blue star",
+   "mass": 8,
+   "lum": 2030,
+   "teff": 21000,
+   "far": 20000
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -263,
+ "swing": 1,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None: gas thinner than any vacuum you could make, and cold soot.",
+ "weather": "Falls that take ten thousand years.",
+ "sky": "Dark against stars, with one edge lit.",
+ "life": {
+  "chem": "radical",
+  "feeds": "charge",
+  "stand": 1e-8,
+  "gets": 0.001,
+  "plans": "one, perhaps two; knots of soot, tied by light",
+  "web": "starlight breaks molecules, warmth joins them; that is a meal",
+  "moves": "it drifts, and spreads, and draws in"
+ },
+ "people": null,
+ "see": "A dark shape before the stars, with a dim flash inside it, and an hour after it another, further on.",
+ "later": "It is leaning, very slightly, away from the place where a star is about to form.",
+ "stand": {
+  "where": "far outside, with a long exposure",
+  "when": "over ten years of watching"
+ },
+ "look": {
+  "land": { "kind": "none", "size": 1, "n": 1 },
+  "ground": "black",
+  "grow": [
+   { "kind": "foam", "size": 8, "n": 3 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "nebulathreads"
+  ]
+ },
+ "uses": [
+  "nebula-shapes",
+  "other-life"
+ ],
+ "needs": [],
+ "lends": [
+  "cloud-sized body",
+  "light-speed nerves"
+ ],
+ "broken": []
+}

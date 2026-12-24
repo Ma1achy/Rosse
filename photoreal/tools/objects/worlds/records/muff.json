@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "muff",
+ "name": "Muff",
+ "title": "The warm wood",
+ "seed": 439767,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "The trees make heat, huddle in round woods to keep it, and let the animals winter inside in exchange for carrying seed.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 24,
+  "locked": false,
+  "tilt": 29,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.9536
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": -9,
+ "swing": 14,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Snow to the chest outside; inside, bare black earth.",
+ "weather": "Forty below and wind; under the trees, dripping.",
+ "sky": "Steam going straight up.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 11,
+  "plans": "furnace trees, wool vines, door keepers, forty kinds of lodger",
+  "web": "sun all summer into starch; starch into heat; lodgers pay in seed",
+  "moves": "lodgers file in at first snow"
+ },
+ "people": null,
+ "see": "A dark round wood in a white plain, smoking like a loaf.",
+ "later": "There is a door. It is where the path goes in, and something small and stern sits there and counts.",
+ "stand": {
+  "where": "the snow edge, where the drip line is",
+  "when": "the coldest dawn of the year"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "snow",
+  "grow": [
+   { "kind": "tree", "size": 7, "n": 15 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "mist",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "plants that keep a climate of their own"
+ ],
+ "lends": [
+  "heated woods",
+  "winter lodgers"
+ ],
+ "broken": []
+}

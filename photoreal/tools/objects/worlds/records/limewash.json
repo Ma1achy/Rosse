@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "limewash",
+ "name": "Limewash",
+ "title": "A planet painted white",
+ "seed": 544814,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Their sun is growing too bright, so by law and habit everything is painted white, every spring, by everyone.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 24,
+  "locked": false,
+  "tilt": 17,
+  "ecc": 0.01,
+  "age": 6.4,
+  "inner": 0.06,
+  "albedo": 0.5
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.03,
+   "lum": 1.45,
+   "teff": 5800,
+   "far": 0.9532
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 23,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "White roofs, white roads, white rock, white dust on the leaves.",
+ "weather": "Hot, dry, reflected.",
+ "sky": "Pale; the ground is brighter.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 4,
+  "plans": "broad-hatted people whose hat is a bone frill; silver-leaved crops",
+  "web": "crops, people",
+  "moves": "amble, in lines"
+ },
+ "people": {
+  "who": "frilled people, nine hundred million",
+  "state": "living",
+  "power": 900000000000,
+  "high": "lime, sail power, planet-wide manners",
+  "build": "white cubes, white squares, long brushes",
+  "why": "the sun",
+  "ruins": "white for ten years, then the colour of the ground"
+ },
+ "see": "White hills, white towns, and people with buckets.",
+ "later": "It buys them a third of a degree a century. The bucket song has four hundred verses.",
+ "stand": {
+  "where": "a rooftop, first day of painting",
+  "when": "spring noon, with very dark glasses"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "gypsum",
+  "grow": [
+   { "kind": "tree", "size": 2, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 3, "n": 8 }
+  ],
+  "build": [
+   { "kind": "house", "size": 4, "n": 12 }
+  ],
+  "sky": [
+   "clear",
+   "sun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a climate that answers to the paint"
+ ],
+ "lends": [
+  "white country",
+  "communal repainting"
+ ],
+ "broken": []
+}

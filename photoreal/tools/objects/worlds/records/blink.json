@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "blink",
+ "name": "Blink",
+ "title": "Forests a hair high",
+ "seed": 694363,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "drake"
+ ],
+ "idea": "Life made of bound nuclei on a dead star, a hair tall, living so fast that ten thousand generations pass in one of our blinks.",
+ "body": {
+  "kind": "compact",
+  "made": "other",
+  "mass": 466000,
+  "radius": 0.0019,
+  "day": 2,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0
+ },
+ "stars": [],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": 699700,
+ "swing": 9000,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Iron crust, dead smooth; a pelt on it a tenth of a millimetre high.",
+ "weather": "A steady fall of thin gas, hot where it lands.",
+ "sky": "Blue-white glare; stars bent double.",
+ "life": {
+  "chem": "nuclei",
+  "feeds": "radiation",
+  "stand": 1e-9,
+  "gets": 100000000,
+  "plans": "chains of nuclei strung along the field, that fork and lean",
+  "web": "chains eat falling gas; fallen chains are pressed into the crust",
+  "moves": "all lean along the field, never across it"
+ },
+ "people": null,
+ "see": "A glowing plain that flickers like a badly lit screen.",
+ "later": "The flicker is history: each flash is a wood that grew, fought, and fell.",
+ "stand": {
+  "where": "behind any glass that slows a second to a year",
+  "when": "any millionth of a second"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 1, "n": 1 },
+  "ground": "whitehot",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 80 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "bowlhorizon",
+   "starstreaks"
+  ]
+ },
+ "uses": [
+  "compact-look-4",
+  "creature-generator",
+  "motion",
+  "other-life"
+ ],
+ "needs": [
+  "a clock for a scene that can be slowed a million million times"
+ ],
+ "lends": [
+  "time-lens view",
+  "field-lined pelt"
+ ],
+ "broken": []
+}

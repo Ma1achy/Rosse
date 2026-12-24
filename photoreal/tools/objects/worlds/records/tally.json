@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "tally",
+ "name": "Tally",
+ "title": "Stones where the shadow fell",
+ "seed": 303170,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "After every total eclipse they set stones along the whole path where the shadow fell, sea to sea, and have done it for five thousand years.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.05,
+  "radius": 1.013,
+  "day": 25,
+  "locked": false,
+  "tilt": 22,
+  "ecc": 0.01,
+  "age": 4.8,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.98,
+   "lum": 0.922,
+   "teff": 5700,
+   "far": 0.9566
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.012,
+   "radius": 0.256,
+   "far": 375
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 14,
+ "swing": 11,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.55
+ },
+ "ground": "Upland with rows of standing stones, each row a gentle curve, crossing older rows.",
+ "weather": "Clear winters.",
+ "sky": "A moon that sometimes fits the sun exactly.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "high-stepping thin people, woolly long-necks, barley-like grain",
+  "web": "grain, herds, people",
+  "moves": "stride"
+ },
+ "people": {
+  "who": "stone setters, eight million",
+  "state": "living",
+  "power": 4000000000,
+  "high": "stone, ropes, exact clocks of sand",
+  "build": "rows; plain houses",
+  "why": "so that the sun knows it was seen",
+  "ruins": "the rows, for a million years"
+ },
+ "see": "A long curved row of tall stones going over a hill, and another crossing it.",
+ "later": "Where the most rows cross there is a small village with a very high opinion of itself.",
+ "stand": {
+  "where": "a crossing of four rows",
+  "when": "the two minutes of dark, along the newest line"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 20 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "stones", "size": 6, "n": 11 }
+  ],
+  "sky": [
+   "stars",
+   "lensring"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [
+  "eclipse paths from the orbit, laid on the land"
+ ],
+ "lends": [
+  "eclipse rows"
+ ],
+ "broken": []
+}

@@ -1,0 +1,97 @@
+{
+ "v": 1,
+ "id": "gloss",
+ "name": "Gloss",
+ "title": "Life with no thickness",
+ "seed": 580870,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A whole web of life, hunters and hunted, inside an oil film one molecule thick: they are wide, some of them a metre, and have no top or bottom.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.85,
+  "radius": 0.9509,
+  "day": 29,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.754
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1,
+  "mix": {
+   "N2": 0.88,
+   "CO2": 0.12
+  }
+ },
+ "T": 25,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Quiet lagoons with an oily sheen.",
+ "weather": "Hardly any wind, or it would all end.",
+ "sky": "Still, bright.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.0005,
+  "plans": "ring grazers, wedge hunters, line fences",
+  "web": "light, film, rings, wedges",
+  "moves": "they flow; wind blows whole nations ashore"
+ },
+ "people": null,
+ "see": "Coloured rings and wedges sliding about on still water.",
+ "later": "One goes round another and closes. It is eating. It does not know that you are there; it has no word for up.",
+ "stand": {
+  "where": "the bank, chin on hands",
+  "when": "grey light, when the colours are strongest"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 1, "n": 1 },
+  "ground": "shallow",
+  "grow": [
+   { "kind": "hole", "size": 4, "n": 16 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overcast",
+   "mirror"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "thin-film colour that moves as animals"
+ ],
+ "lends": [
+  "film creatures",
+  "flat hunting"
+ ],
+ "broken": []
+}

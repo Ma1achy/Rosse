@@ -1,0 +1,103 @@
+{
+ "v": 1,
+ "id": "musk",
+ "name": "Musk",
+ "title": "A country of old smells",
+ "seed": 756718,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [
+  "umwelt"
+ ],
+ "idea": "In fog that never lifts and air that never stirs, every smell stays for decades, and the wise old beasts here read them like a library.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 25,
+  "locked": false,
+  "tilt": 6,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.83,
+   "lum": 0.475,
+   "teff": 5120,
+   "far": 0.7499
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2.2,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.2,
+   "CO2": 0.02
+  }
+ },
+ "T": 22,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Wet dark forest floor, paths with no width.",
+ "weather": "Fog without end and without wind.",
+ "sky": "None; milk.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 13,
+  "plans": "long-faced walkers with comb noses, scent-keeping mosses, silent leaf eaters",
+  "web": "mosses hold and slowly pay out scent; walkers tend them",
+  "moves": "walkers go in file, in each other's steps"
+ },
+ "people": null,
+ "see": "White. A tree at arm's length.",
+ "later": "They stop, all together, at a place with nothing in it. Somebody was born there, eighty years ago.",
+ "stand": {
+  "where": "a crossing of paths, standing quite still",
+  "when": "when a file of them comes by, noses down"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "soil",
+  "grow": [
+   { "kind": "trunk", "size": 7, "n": 9 },
+   { "kind": "mat", "size": 2, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "strider", "size": 4, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "mist",
+   "gloom"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "smell as a stored map with age"
+ ],
+ "lends": [
+  "smell map",
+  "scent-tending minds"
+ ],
+ "broken": []
+}

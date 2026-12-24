@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "mull",
+ "name": "Mull",
+ "title": "One mind, no windows",
+ "seed": 142221,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "matrioshka",
+  "ghat"
+ ],
+ "idea": "Somebody took a whole system apart to make shells that think, each on the waste warmth of the one inside, and it is all one person.",
+ "body": {
+  "kind": "cloud",
+  "made": "other",
+  "mass": 2,
+  "radius": 4000,
+  "day": 9000,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 3,
+  "inner": 0.06,
+  "albedo": 0
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.3,
+   "lum": 2.86,
+   "teff": 6450,
+   "far": 26.74
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -228,
+ "swing": 2,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Shell inside shell of thin plates; the outer one black and very cold.",
+ "weather": "None.",
+ "sky": "None. From outside, a warm dull patch where a star should be.",
+ "life": null,
+ "people": {
+  "who": "one",
+  "state": "living",
+  "power": 1.1e+27,
+  "high": "a star's whole light, used nine times over",
+  "build": "plates by the million million",
+  "why": "to think; about what, soon",
+  "ruins": "would drift into a ring of dust"
+ },
+ "see": "Stars, and a round place without any.",
+ "later": "It has been asked a question by everyone who ever found it. It has answered each time: soon.",
+ "stand": {
+  "where": "just outside the last shell, hand toward the faint warmth",
+  "when": "no matter"
+ },
+ "look": {
+  "land": { "kind": "none", "size": 1, "n": 1 },
+  "ground": "black",
+  "grow": [],
+  "beasts": [],
+  "build": [
+   { "kind": "shell", "size": 5, "n": 1 }
+  ],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "space-builders"
+ ],
+ "needs": [
+  "nested shells seen in far infrared"
+ ],
+ "lends": [
+  "thinking shells"
+ ],
+ "broken": []
+}

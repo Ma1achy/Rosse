@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "id": "duel",
+ "name": "Duel",
+ "title": "Leaves that burn their neighbours",
+ "seed": 416841,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Plants grow clear lenses to gather light, and have learnt to turn them on each other.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.8,
+  "radius": 0.9332,
+  "day": 31,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 1.9,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "white star",
+   "mass": 1.25,
+   "lum": 2.44,
+   "teff": 6340,
+   "far": 1.369
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 33,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Pale dust with black scorch marks in lines.",
+ "weather": "Cloudless.",
+ "sky": "White-blue, a small fierce sun.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 4,
+  "plans": "lens bearers on jointed stalks, mirror-backed grazers",
+  "web": "light, lens plants, grazers that throw the light back",
+  "moves": "stalks turn; grazers walk with their backs to the sun"
+ },
+ "people": null,
+ "see": "Bright moving dots on the ground, and thin smoke where two of them meet.",
+ "later": "Each plant stands in a black ring it burned itself. At noon the rings touch, and nobody moves.",
+ "stand": {
+  "where": "in the shade of a stone, not between two of them",
+  "when": "an hour before noon"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "sand",
+  "grow": [
+   { "kind": "lens", "size": 6, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 3 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "sun"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "true focus of sun through grown lenses"
+ ],
+ "lends": [
+  "lens leaves",
+  "scorch rings"
+ ],
+ "broken": []
+}

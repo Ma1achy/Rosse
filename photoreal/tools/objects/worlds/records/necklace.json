@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "id": "necklace",
+ "name": "Necklace",
+ "title": "Eighteen worlds on one string",
+ "seed": 768254,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "coorbital"
+ ],
+ "idea": "Eighteen living planets share one orbit, evenly spaced like beads, and nature does not do that.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 24,
+  "locked": false,
+  "tilt": 10,
+  "ecc": 0.01,
+  "age": 1.1,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 0.9825
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 16,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "A park, nearly; lakes too well placed.",
+ "weather": "Good.",
+ "sky": "Two blue stars always in the same places, one before and one behind, and more beyond them in a curve.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 11,
+  "plans": "one stock of plants, eighteen different sets of beasts",
+  "web": "all ordinary",
+  "moves": "walk, fly"
+ },
+ "people": {
+  "who": "the makers, not seen for a million years",
+  "state": "gone",
+  "power": 0,
+  "high": "moving planets",
+  "build": "eighteen worlds, no signs",
+  "why": "a matter of taste, it is thought",
+  "ruins": "only the spacing"
+ },
+ "see": "A line of blue lights along the path of the sun, each fainter than the last.",
+ "later": "The nineteenth place is empty. The spacing allows for it. So does the paperwork.",
+ "stand": {
+  "where": "a lake shore",
+  "when": "before dawn, eight in view"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 5, "n": 8 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "stars",
+   "moons",
+   "mirror",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "bead orbit"
+ ],
+ "broken": []
+}

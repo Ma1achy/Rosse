@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "fair",
+ "name": "Fair",
+ "title": "A capital for nineteen days",
+ "seed": 93900,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [
+  "graeber"
+ ],
+ "idea": "They live scattered, without chiefs or towns; but when the comet comes, all of them meet, crown a king, build a city, and nineteen days later burn it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.2,
+  "radius": 1.05,
+  "day": 26,
+  "locked": false,
+  "tilt": 21,
+  "ecc": 0.1,
+  "age": 4.9,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 0.9504
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 12,
+ "swing": 12,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "An empty plain, post holes, a great circle of trodden earth.",
+ "weather": "Good, that month.",
+ "sky": "A comet, once in nineteen years, for nineteen days.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "lean people with a mane, riding deer of six legs",
+  "web": "grass, deer, people",
+  "moves": "ride"
+ },
+ "people": {
+  "who": "maned riders, one million",
+  "state": "living",
+  "power": 600000000,
+  "high": "cloth, bronze, law for nineteen days",
+  "build": "streets, theatre, a palace of poles",
+  "why": "otherwise they would forget one another",
+  "ruins": "post holes on post holes, two hundred layers"
+ },
+ "see": "A city of poles and cloth, a million lamps, under a comet.",
+ "later": "The king has the worst of it. He is chosen for being hard to spoil.",
+ "stand": {
+  "where": "the hill of the horse-like things",
+  "when": "the ninth night"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "sandstone",
+  "grow": [],
+  "beasts": [
+   { "kind": "herd", "size": 3, "n": 4 },
+   { "kind": "folk", "size": 2, "n": 5 }
+  ],
+  "build": [
+   { "kind": "huts", "size": 4, "n": 14 },
+   { "kind": "lamp", "size": 4, "n": 9 }
+  ],
+  "sky": [
+   "stars",
+   "comets"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "pop-up capital",
+  "comet calendar"
+ ],
+ "broken": []
+}

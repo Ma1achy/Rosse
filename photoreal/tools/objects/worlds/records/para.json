@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "para",
+ "name": "Para",
+ "title": "A slow match in the cold",
+ "seed": 899479,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "feinshap"
+ ],
+ "idea": "Hydrogen comes in two kinds that turn into each other with a breath of heat, and in a sea at minus 252 something lives by helping them turn.",
+ "body": {
+  "kind": "planet",
+  "made": "ice",
+  "mass": 2,
+  "radius": 1.543,
+  "day": 75,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.006,
+  "albedo": 0.3
+ },
+ "stars": [],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 3,
+  "mix": {
+   "H2": 1
+  }
+ },
+ "T": -252.5,
+ "swing": 0.2,
+ "wind": 6,
+ "liquid": {
+  "what": "hydrogen",
+  "cover": 0.6
+ },
+ "ground": "Ice hard as iron, with a clear sea of liquid hydrogen lapping it without a sound.",
+ "weather": "Hydrogen drizzle.",
+ "sky": "Stars.",
+ "life": {
+  "chem": "para",
+  "feeds": "charge",
+  "stand": 0.01,
+  "gets": 0.0001,
+  "plans": "white fur on the shore, floating felt",
+  "web": "sunless; the fur waits for each new rain",
+  "moves": "spreads a hand in a thousand years"
+ },
+ "people": null,
+ "see": "A sea so clear and light that it seems to be only a line on the shore.",
+ "later": "Along the line there is a white fur. It is a hundredth of a degree warmer than the sea, which here is a fever.",
+ "stand": {
+  "where": "the shore, not breathing on it",
+  "when": "no season; try the heat view"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 3, "n": 1 },
+  "ground": "ice",
+  "grow": [
+   { "kind": "grass", "size": 1, "n": 40 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air",
+  "planet-climate",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a liquid with almost no surface to see"
+ ],
+ "lends": [
+  "hydrogen sea",
+  "cold fever"
+ ],
+ "broken": []
+}

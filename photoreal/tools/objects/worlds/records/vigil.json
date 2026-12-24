@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "id": "vigil",
+ "name": "Vigil",
+ "title": "Awake one day in a million years",
+ "seed": 85820,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "dyson79",
+  "aestivation"
+ ],
+ "idea": "Long after the last star, films of helium still think, one thought at a time, and sleep longer after each so as never to run out.",
+ "body": {
+  "kind": "cloud",
+  "made": "other",
+  "mass": 0.3,
+  "radius": 3,
+  "day": 1000,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 100000,
+  "inner": 0,
+  "albedo": 0
+ },
+ "stars": [],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1e-7,
+  "mix": {
+   "He": 1
+  }
+ },
+ "T": -272.7,
+ "swing": 0.1,
+ "wind": 0,
+ "liquid": {
+  "what": "helium",
+  "cover": 0.0001
+ },
+ "ground": "Thin films creeping on a black cinder that was a planet once.",
+ "weather": "None. No star has shone for ninety million million years.",
+ "sky": "Nothing at all.",
+ "life": {
+  "chem": "vigil",
+  "feeds": "radiation",
+  "stand": 0.001,
+  "plans": "films a few atoms thick that climb what they touch",
+  "web": "one store, spent by halves",
+  "moves": "they creep uphill, without friction"
+ },
+ "people": null,
+ "see": "Black. Then, if you wait long enough, a very slow ripple.",
+ "later": "They have done the sum. There is always half left.",
+ "stand": {
+  "where": "any lamp you bring is a catastrophe; stand elsewhere",
+  "when": "a waking, once in a million years"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "black",
+  "grow": [
+   { "kind": "mat", "size": 3, "n": 5 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "dark"
+  ]
+ },
+ "uses": [
+  "other-life"
+ ],
+ "needs": [
+  "a scene in the far future with no light source; shown as a key, not as light"
+ ],
+ "lends": [
+  "halving sleep",
+  "film life"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "that films could think; the thrift is Dyson's"
+  }
+ ]
+}

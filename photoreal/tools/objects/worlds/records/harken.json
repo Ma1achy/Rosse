@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "harken",
+ "name": "Harken",
+ "title": "They listened, and then they stopped",
+ "seed": 288008,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Every round valley is an ear: a thousand bowls cut to hear the stars, now full of forest, with one still kept clear by goats, or by something.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.95,
+  "radius": 0.9842,
+  "day": 24,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 5.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.85,
+   "lum": 0.522,
+   "teff": 5200,
+   "far": 0.6859
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 21,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Round valleys in a row, each a perfect bowl, each full of trees.",
+ "weather": "Rain on leaves.",
+ "sky": "Evening green.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 18,
+  "plans": "forest, bowl-keeping grazers with ridged lips, night calls",
+  "web": "forest, grazers, a shy hunter",
+  "moves": "graze in rings"
+ },
+ "people": {
+  "who": "listeners",
+  "state": "gone",
+  "power": 0,
+  "high": "metal mesh, cold receivers",
+  "build": "bowls, one dormitory, a very large clock",
+  "why": "someone had answered, once, they thought",
+  "ruins": "bowls for ten million years"
+ },
+ "see": "Bowl after bowl of trees, too round to be natural.",
+ "later": "In the clear one a thin rod still hangs over the middle, and if you stand under it, it is not quite silent.",
+ "stand": {
+  "where": "the rim of the clear bowl",
+  "when": "two in the morning, when it faces the middle of the galaxy"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 5, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 4 }
+  ],
+  "build": [
+   { "kind": "dish", "size": 8, "n": 1 }
+  ],
+  "sky": [
+   "stars",
+   "mist"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "forest dishes"
+ ],
+ "broken": []
+}

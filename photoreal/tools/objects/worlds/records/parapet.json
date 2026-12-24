@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "parapet",
+ "name": "Parapet",
+ "title": "Two walls",
+ "seed": 781309,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Two walls face each other right across a continent, both still manned, and neither side remembers which was built against the other.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.9,
+  "radius": 0.9679,
+  "day": 24,
+  "locked": false,
+  "tilt": 20,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.93,
+   "lum": 0.748,
+   "teff": 5510,
+   "far": 0.8557
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 15,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Two stone walls, twenty metres high and one km apart, over hill and valley for three thousand km.",
+ "weather": "Fair.",
+ "sky": "Fair.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "one people, two hats; the strip has every beast that went from elsewhere",
+  "web": "farms outside; wild between",
+  "moves": "march, a little"
+ },
+ "people": {
+  "who": "one people twice, seventy million",
+  "state": "living",
+  "power": 50000000000,
+  "high": "steam, telegraph, pageantry",
+  "build": "walls, towers every mile, facing",
+  "why": "it is not known",
+  "ruins": "the walls; and a line of forest"
+ },
+ "see": "Two walls going over the hills like a pair of rails, and between them a strip of flowers.",
+ "later": "Between them nothing has been hunted or cut for nine hundred years. It is the best garden in the world. Both sides look at it all day.",
+ "stand": {
+  "where": "on either wall; they lend you a chair",
+  "when": "relief of the guard, when both sides wave, stiffly"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 5, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "cup", "size": 2, "n": 12 },
+   { "kind": "tree", "size": 3, "n": 5 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "wall", "size": 5, "n": 1 },
+   { "kind": "tower", "size": 5, "n": 4 }
+  ],
+  "sky": [
+   "clear",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "facing walls",
+  "untouched strip"
+ ],
+ "broken": []
+}

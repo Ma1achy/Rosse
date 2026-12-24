@@ -1,0 +1,115 @@
+{
+ "v": 1,
+ "id": "weft",
+ "name": "Weft",
+ "title": "Cloth as wide as a bay",
+ "seed": 123747,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A sea people hangs threads of weed in the tide race and lets the currents weave them, so that a town is one huge cloth, always being made.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.05,
+  "radius": 1.013,
+  "day": 26,
+  "locked": false,
+  "tilt": 11,
+  "ecc": 0.01,
+  "age": 4.4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.8808
+  }
+ ],
+ "moons": [
+  {
+   "mass": 0.012,
+   "radius": 0.256,
+   "far": 360
+  }
+ ],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 20,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.8
+ },
+ "ground": "Sheltered sounds with lines of floats.",
+ "weather": "Tides four times a day.",
+ "sky": "Fair.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 1.5,
+  "plans": "eel-bodied people with two fine arms at the mouth, long weeds",
+  "web": "weeds, small fish in the folds, people",
+  "moves": "ribbon swimming"
+ },
+ "people": {
+  "who": "ribbon people, a million",
+  "state": "living",
+  "power": 300000000,
+  "high": "weaving, dyes, tide tables",
+  "build": "folded towns moored to stones",
+  "why": "the race never stops; it seemed a waste",
+  "ruins": "moored stones with a groove"
+ },
+ "see": "Red and brown stripes on green water, moving like breath.",
+ "later": "A house is a fold. To visit, you are let through a slit and it is sewn behind you, politely.",
+ "stand": {
+  "where": "the slack edge, at the surface",
+  "when": "turn of the tide, when the pattern changes hands"
+ },
+ "look": {
+  "land": { "kind": "isles", "size": 4, "n": 1 },
+  "ground": "teal",
+  "grow": [
+   { "kind": "sheet", "size": 4, "n": 6 },
+   { "kind": "mat", "size": 5, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "swimmer", "size": 3, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "lowsun"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "creature-generator",
+  "discs-systems",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "tide-woven towns"
+ ],
+ "broken": []
+}

@@ -1,0 +1,104 @@
+{
+ "v": 1,
+ "id": "reckon",
+ "name": "Reckon",
+ "title": "The rivers are doing sums",
+ "seed": 35195,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [
+  "liquidbrains",
+  "planetmind",
+  "termites"
+ ],
+ "idea": "Small dam builders follow simple rules, each knowing only its own stream, and together the rivers of a continent work out next year's weather.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 26,
+  "locked": false,
+  "tilt": 18,
+  "ecc": 0.01,
+  "age": 4.6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.93,
+   "lum": 0.748,
+   "teff": 5510,
+   "far": 0.8862
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 10,
+ "swing": 11,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.4
+ },
+ "ground": "A thousand streams with small dams, gates and side ponds, as far as sight.",
+ "weather": "Rain in fronts.",
+ "sky": "Broad.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "paddle-handed builders, reed beds, pond fish",
+  "web": "reeds, builders, ponds",
+  "moves": "builders swim, carry, listen at the dam"
+ },
+ "people": null,
+ "see": "Ponds behind ponds, stepped, all at slightly different levels.",
+ "later": "In a dry year the dams were raised in autumn, before the drought. No one told anyone.",
+ "stand": {
+  "where": "a hill from which a hundred dams can be seen",
+  "when": "spring, gates opening in order down a valley"
+ },
+ "look": {
+  "land": { "kind": "steps", "size": 3, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "stalk", "size": 3, "n": 16 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "clouds",
+   "pools"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "dams by local rule on the river network"
+ ],
+ "lends": [
+  "computing rivers",
+  "dam rules"
+ ],
+ "broken": []
+}

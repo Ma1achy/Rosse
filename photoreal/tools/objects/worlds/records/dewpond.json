@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "dewpond",
+ "name": "Dewpond",
+ "title": "Ponds in the sky",
+ "seed": 46990,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "Living skins hold spheres of water aloft, warm and wide as a barn, and each is a pond with its own fish.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.4,
+  "radius": 0.7527,
+  "day": 28,
+  "locked": false,
+  "tilt": 12,
+  "ecc": 0.01,
+  "age": 4.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 1.021
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 4.5,
+  "mix": {
+   "N2": 0.75,
+   "O2": 0.2,
+   "CO2": 0.05
+  }
+ },
+ "T": 24,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.3
+ },
+ "ground": "Warm wet stone far below.",
+ "weather": "Slow rising air, all day.",
+ "sky": "Pale gold with dark round beads.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 2,
+  "plans": "gas-ribbed skins, pond weeds, round fish, dew drinkers on long tongues",
+  "web": "light, weeds, fish, skin",
+  "moves": "a pond sheds water to climb and drinks fog to sink"
+ },
+ "people": null,
+ "see": "Round drops the size of houses hanging in the air, with shadows moving in them.",
+ "later": "When two touch they may share a wall for a day. That is how the fish marry.",
+ "stand": {
+  "where": "a cliff edge level with the lowest",
+  "when": "low sun through the water"
+ },
+ "look": {
+  "land": { "kind": "cliffs", "size": 6, "n": 1 },
+  "ground": "clay",
+  "grow": [],
+  "beasts": [
+   { "kind": "floater", "size": 4, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "moons",
+   "lowsun",
+   "haze"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "water in a thin skin, lit from behind, with life inside"
+ ],
+ "lends": [
+  "floating ponds"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "ribs of hot gas strong enough to carry a pond; the sum needs a bag thirty times wider than the pond"
+  }
+ ]
+}

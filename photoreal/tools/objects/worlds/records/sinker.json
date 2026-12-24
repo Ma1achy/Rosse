@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "sinker",
+ "name": "Sinker",
+ "title": "Hung over a furnace",
+ "seed": 984661,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "sagan76"
+ ],
+ "idea": "A town under one great hot balloon, with an eight-hundred-km cable hanging into the hot deep, which is anchor, power station and plumb line.",
+ "body": {
+  "kind": "giant",
+  "made": "gas",
+  "mass": 110,
+  "radius": 9.6,
+  "day": 10.8,
+  "locked": false,
+  "tilt": 9,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 5,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.97,
+   "lum": 0.885,
+   "teff": 5660,
+   "far": 3.136
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.2,
+  "mix": {
+   "H2": 0.87,
+   "He": 0.13
+  }
+ },
+ "T": -55,
+ "swing": 6,
+ "wind": 90,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None.",
+ "weather": "Level wind, thunder far below.",
+ "sky": "Pale gold, ammonia cirrus.",
+ "life": null,
+ "people": {
+  "who": "humans or like, thirty thousand",
+  "state": "living",
+  "power": 50000000000,
+  "high": "power from the heat below, diamond cable",
+  "build": "ring town round a hot bag; gardens in the warm neck",
+  "why": "helium for ships",
+  "ruins": "it falls, of course"
+ },
+ "see": "A black sphere as wide as a town with a town on its belt, and a line going straight down for ever.",
+ "later": "The line is never quite straight. Reading its curve is the only skill anyone is really proud of.",
+ "stand": {
+  "where": "the under-gallery, by the cable",
+  "when": "when cloud opens and you see how far it goes"
+ },
+ "look": {
+  "land": { "kind": "clouds", "size": 6, "n": 1 },
+  "ground": "gold",
+  "grow": [],
+  "beasts": [
+   { "kind": "folk", "size": 1, "n": 3 }
+  ],
+  "build": [
+   { "kind": "domes", "size": 6, "n": 1 },
+   { "kind": "cables", "size": 2, "n": 1 },
+   { "kind": "stack", "size": 3, "n": 4 }
+  ],
+  "sky": [
+   "yellow",
+   "haze"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "giant-descent",
+  "planet-air",
+  "settlements",
+  "space-builders"
+ ],
+ "needs": [],
+ "lends": [
+  "cable-hung cloud town"
+ ],
+ "broken": []
+}

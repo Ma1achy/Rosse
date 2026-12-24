@@ -1,0 +1,101 @@
+{
+ "v": 1,
+ "id": "twotime",
+ "name": "Twotime",
+ "title": "Fast ones and slow ones",
+ "seed": 407393,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Two sets of animals share the ground: one lives a day, the other ten thousand years, and to each the other is part of the scenery.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 26,
+  "locked": false,
+  "tilt": 15,
+  "ecc": 0.01,
+  "age": 5.1,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.8506
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 19,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Meadow with pale posts standing in it, at odd angles.",
+ "weather": "Fair.",
+ "sky": "Clear.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 7,
+  "plans": "day-long hoppers in millions; post beasts with stone hides",
+  "web": "meadow, hoppers; the posts eat what grows up them, moss, hoppers' towns",
+  "moves": "hoppers: always. Posts: a step in sixty years"
+ },
+ "people": null,
+ "see": "A quick busy meadow round some old bent posts.",
+ "later": "A film of the posts, a year to the second: they are wrestling.",
+ "stand": {
+  "where": "a meadow bank, with patience or a camera",
+  "when": "midsummer; or for a century"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 2, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "grass", "size": 2, "n": 30 },
+   { "kind": "column", "size": 5, "n": 6 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 1, "n": 14 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "clouds"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "one scene at two clocks"
+ ],
+ "lends": [
+  "post beasts",
+  "double clock"
+ ],
+ "broken": []
+}

@@ -1,0 +1,104 @@
+{
+ "v": 1,
+ "id": "bob",
+ "name": "Bob",
+ "title": "Up warm, down cold",
+ "seed": 764566,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "thermosynth",
+  "lingam-subsurface"
+ ],
+ "idea": "In a dark sea, creatures live on nothing but going up and down: warm at the bottom, cold at the top, a heat engine with a face.",
+ "body": {
+  "kind": "moon",
+  "made": "ice",
+  "mass": 0.07,
+  "radius": 0.5613,
+  "day": 125,
+  "locked": true,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.5,
+  "albedo": 0.6
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 4.676
+  }
+ ],
+ "host": {
+  "mass": 250,
+  "radius": 10.9,
+  "far": 800,
+  "rings": false
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 90,
+  "mix": {
+   "H2O": 1
+  }
+ },
+ "T": 3,
+ "swing": 3,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 1
+ },
+ "ground": "Hot vents eighty km down; a roof of ice above.",
+ "weather": "Columns of warm water, sinking curtains of cold.",
+ "sky": "None.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "heat",
+  "stand": 0.02,
+  "plans": "bladders with wax inside that melts below and sets above; drifting nets that wait midway",
+  "web": "heat, bobbers, nets",
+  "moves": "they swell and shrink; no fins at all"
+ },
+ "people": null,
+ "see": "In the lamp: rising lanterns, and between them others, sinking.",
+ "later": "Each trip pays for the next with a crumb over. A young one can miss two.",
+ "stand": {
+  "where": "midway, lamp off, feeling them go by",
+  "when": "when a warm column wanders over you"
+ },
+ "look": {
+  "land": { "kind": "ceiling", "size": 3, "n": 1 },
+  "ground": "ice",
+  "grow": [],
+  "beasts": [
+   { "kind": "floater", "size": 4, "n": 9 }
+  ],
+  "build": [],
+  "sky": [
+   "dark",
+   "lampcone"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "terrain-shared",
+  "underwater"
+ ],
+ "needs": [],
+ "lends": [
+  "heat-engine bodies",
+  "vertical traffic"
+ ],
+ "broken": []
+}

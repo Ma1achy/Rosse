@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "stray",
+ "name": "Stray",
+ "title": "Tools gone wild",
+ "seed": 843315,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "dissipate"
+ ],
+ "idea": "Somebody sent machines that could mend and copy themselves; the somebody never came, and the machines have now had forty thousand generations.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 0.6,
+  "radius": 0.8535,
+  "day": 30,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 6,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.84,
+   "lum": 0.498,
+   "teff": 5160,
+   "far": 0.729
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.06,
+  "mix": {
+   "CO2": 0.96,
+   "N2": 0.04
+  }
+ },
+ "T": -18,
+ "swing": 40,
+ "wind": 6,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Scrap, bright dust, seams stripped of metal.",
+ "weather": "Dry cold.",
+ "sky": "Pink.",
+ "life": {
+  "chem": "machine",
+  "feeds": "light",
+  "stand": 1.5,
+  "gets": 3,
+  "plans": "sheet sunners, plate thieves, dust miners, a slow thing that eats the broken",
+  "web": "sun, sunners, thieves, menders",
+  "moves": "wheels were lost long ago; most have five legs"
+ },
+ "people": null,
+ "see": "Rows of dark flat things all turning with the sun, and small quick things robbing them.",
+ "later": "All of them, even the crawling ones, carry a plate with the same nine marks. It has no use. It has shrunk to the size of a nail.",
+ "stand": {
+  "where": "the lip of an old pit",
+  "when": "dawn, when the flat ones open"
+ },
+ "look": {
+  "land": { "kind": "crater", "size": 4, "n": 1 },
+  "ground": "rust",
+  "grow": [],
+  "beasts": [
+   { "kind": "crawler", "size": 3, "n": 9 },
+   { "kind": "strider", "size": 4, "n": 2 }
+  ],
+  "build": [
+   { "kind": "panels", "size": 4, "n": 5 }
+  ],
+  "sky": [
+   "dust"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "machine ecology",
+  "worn maker's mark"
+ ],
+ "broken": []
+}

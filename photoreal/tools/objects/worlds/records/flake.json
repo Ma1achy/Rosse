@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "flake",
+ "name": "Flake",
+ "title": "Snow with descendants",
+ "seed": 971837,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "hallett",
+  "crystals"
+ ],
+ "idea": "Snowflakes that break as they fall and grow again from the pieces: the shapes that splinter best inherit the cloud, so each storm ends as one kind.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 26,
+  "locked": false,
+  "tilt": 25,
+  "ecc": 0.01,
+  "age": 4,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.9,
+   "lum": 0.656,
+   "teff": 5400,
+   "far": 0.9987
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.9,
+  "mix": {
+   "N2": 0.97,
+   "CO2": 0.03
+  }
+ },
+ "T": -16,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0
+ },
+ "ground": "Deep dry snow in coloured drifts.",
+ "weather": "It snows for four months out of ten without a break.",
+ "sky": "Soft, grey, alive with falling.",
+ "life": {
+  "chem": "flake",
+  "feeds": "heat",
+  "stand": 0.05,
+  "plans": "six-armed splinterers, plate thieves that grow on others' edges",
+  "web": "vapour; the quick take it from the slow",
+  "moves": "down, and up again on the draught"
+ },
+ "people": null,
+ "see": "Large slow flakes, and every one of them the same.",
+ "later": "The first flakes of the season were all sorts. Look at the bottom of the drift, then at the top.",
+ "stand": {
+  "where": "a cut through a drift, with a lens",
+  "when": "the last week of a storm"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 2, "n": 1 },
+  "ground": "snow",
+  "grow": [
+   { "kind": "frond", "size": 3, "n": 30 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "overcast",
+   "snowing"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air",
+  "terrain-shared"
+ ],
+ "needs": [
+  "snow crystals grown from a code that is passed on"
+ ],
+ "lends": [
+  "inheriting snow"
+ ],
+ "broken": []
+}

@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "id": "deck",
+ "name": "Deck",
+ "title": "A floor over a giant",
+ "seed": 80113,
+ "group": "people",
+ "honesty": "speculative",
+ "sources": [
+  "astroeng"
+ ],
+ "idea": "They have floored a giant planet: eighty times Earth's land, at our weight, with railings round the holes where the clouds go by beneath.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 95,
+  "radius": 9.6,
+  "day": 10.5,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.1,
+   "lum": 1.46,
+   "teff": 6000,
+   "far": 1.24
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 16,
+ "swing": 9,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Fields, rivers, towns, on a deck held up by streams of matter; here and there a well, with a rail.",
+ "weather": "As on a planet, but slower across so much ground.",
+ "sky": "Common blue. The horizon is far too far.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 9,
+  "plans": "stock from many worlds",
+  "web": "ordinary, at length",
+  "moves": "all kinds"
+ },
+ "people": {
+  "who": "eighty thousand million, mostly farmers",
+  "state": "living",
+  "power": 300000000000000000,
+  "high": "matter streams as pillars, spare heat into the giant",
+  "build": "farm towns; engine houses every thousand km",
+  "why": "weight is just right at this height",
+  "ruins": "it would come down in a day"
+ },
+ "see": "A meadow, a fence, and beyond the fence cream-coloured storms, a long way down.",
+ "later": "It is held up from below, all the time, by something going round very fast. It hums at a low B. One stops hearing it.",
+ "stand": {
+  "where": "the rail",
+  "when": "evening, when lightning walks about down there"
+ },
+ "look": {
+  "land": { "kind": "canyon", "size": 4, "n": 1 },
+  "ground": "leaf",
+  "grow": [
+   { "kind": "tree", "size": 4, "n": 5 },
+   { "kind": "grass", "size": 1, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "folk", "size": 2, "n": 3 }
+  ],
+  "build": [
+   { "kind": "house", "size": 3, "n": 5 },
+   { "kind": "wall", "size": 1, "n": 1 }
+  ],
+  "sky": [
+   "clouds",
+   "clear"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-giants",
+  "planet-ocean",
+  "space-builders"
+ ],
+ "needs": [],
+ "lends": [
+  "floored giant",
+  "railing wells"
+ ],
+ "broken": []
+}

@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "keg",
+ "name": "Keg",
+ "title": "The wood that forgot it was a ship",
+ "seed": 528652,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "A hollow spinning rock that was somebody's ship is still turning, still warm, and the garden has had eleven million years to itself.",
+ "body": {
+  "kind": "built",
+  "made": "other",
+  "mass": 1e-10,
+  "radius": 0.0006,
+  "day": 0.03,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0.06,
+  "albedo": 0.1
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.8,
+   "lum": 0.41,
+   "teff": 5000,
+   "far": 2.025
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.8,
+  "mix": {
+   "N2": 0.76,
+   "O2": 0.24
+  }
+ },
+ "T": 24,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.2
+ },
+ "ground": "Inside of a hollow stone eight km long: forest on every side, floor, walls and ceiling.",
+ "weather": "Mist collects along the middle and rains in all directions.",
+ "sky": "Treetops, pointing at you.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "made",
+  "stand": 16,
+  "gets": 1.7,
+  "plans": "a hundred beasts from nine ancestors: all good climbers",
+  "web": "leaf, fruit, climbers, one old hunter",
+  "moves": "climb, leap through the light middle"
+ },
+ "people": {
+  "who": "they got off somewhere",
+  "state": "gone",
+  "power": 3000000000,
+  "high": "spinning rock, lamps that last",
+  "build": "a town under the roots",
+  "why": "it was the way to go",
+  "ruins": "the ship is the ruin"
+ },
+ "see": "Forest curving up on both sides and closing overhead.",
+ "later": "The animals have worn a path to the big window in the floor. They sit there, at night, and look at the stars go past.",
+ "stand": {
+  "where": "the window, lying among them",
+  "when": "when the lamps dim, which they still do"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 4, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 7, "n": 9 },
+   { "kind": "fan", "size": 3, "n": 7 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 2, "n": 5 }
+  ],
+  "build": [],
+  "sky": [
+   "overland",
+   "gloom",
+   "mist"
+  ]
+ },
+ "uses": [
+  "fungi",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "space-builders"
+ ],
+ "needs": [],
+ "lends": [
+  "wild ship garden",
+  "floor window"
+ ],
+ "broken": []
+}

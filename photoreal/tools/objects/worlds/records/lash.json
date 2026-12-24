@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "lash",
+ "name": "Lash",
+ "title": "The cable that came down",
+ "seed": 400113,
+ "group": "people",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Long ago a cable to space broke at the top and fell, twice round the planet, and it still lies there across jungle and sea.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.1,
+  "radius": 1.026,
+  "day": 24,
+  "locked": false,
+  "tilt": 11,
+  "ecc": 0.01,
+  "age": 4.7,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.96,
+   "lum": 0.849,
+   "teff": 5620,
+   "far": 0.8458
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 26,
+ "swing": 5,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.5
+ },
+ "ground": "Rain forest, and across it one black band forty metres wide and as straight as a ruled line.",
+ "weather": "Hot rain.",
+ "sky": "Steam.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 24,
+  "plans": "jungle, band nations of leaf carriers, a soft-nosed eater of them",
+  "web": "jungle, carriers, eater",
+  "moves": "lines, always along"
+ },
+ "people": {
+  "who": "tower people",
+  "state": "gone",
+  "power": 0,
+  "high": "cable of a strength we cannot make",
+  "build": "one tower, one cable",
+  "why": "to get up cheaply",
+  "ruins": "the band; and a very deep round hole"
+ },
+ "see": "A straight black road through trees, over a ridge, and on.",
+ "later": "Ants, or the like, use it. They have colonies that have never left it, a whole nation forty metres wide and eighty thousand km long.",
+ "stand": {
+  "where": "on it, barefoot; it is warm",
+  "when": "after rain, sun low along it"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "moss",
+  "grow": [
+   { "kind": "tree", "size": 6, "n": 12 },
+   { "kind": "fan", "size": 3, "n": 7 }
+  ],
+  "beasts": [
+   { "kind": "crawler", "size": 1, "n": 9 }
+  ],
+  "build": [
+   { "kind": "road", "size": 8, "n": 1 }
+  ],
+  "sky": [
+   "lowsun",
+   "mist"
+  ]
+ },
+ "uses": [
+  "buildings",
+  "life-core",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "settlements",
+  "space-builders",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "fallen cable"
+ ],
+ "broken": []
+}

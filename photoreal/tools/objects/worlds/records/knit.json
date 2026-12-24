@@ -1,0 +1,104 @@
+{
+ "v": 1,
+ "id": "knit",
+ "name": "Knit",
+ "title": "The net in the ring",
+ "seed": 302467,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Something has tied the boulders of a planet's ring together with threads, a million million of them, and now the ring is one net.",
+ "body": {
+  "kind": "ring",
+  "made": "other",
+  "mass": 0.000001,
+  "radius": 18,
+  "day": 9,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 2,
+  "inner": 0.06,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1.02,
+   "lum": 1.08,
+   "teff": 5820,
+   "far": 7.348
+  }
+ ],
+ "host": {
+  "mass": 90,
+  "radius": 9,
+  "far": 110,
+  "rings": true
+ },
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -164,
+ "swing": 8,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "Ice boulders, each tied to the next by a thread.",
+ "weather": "Slow waves going round, one every nine hours.",
+ "sky": "A pale giant on one side, stars on the other.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.001,
+  "plans": "thread spinners like stars with eight arms, ice sippers",
+  "web": "light on black threads feeds spinners; sippers steal",
+  "moves": "spinners haul along the lines and mend"
+ },
+ "people": null,
+ "see": "White stones with fine lines between them, catching the sun.",
+ "later": "Pluck one thread. Nine hours later the pluck comes back from the other side.",
+ "stand": {
+  "where": "on a boulder, a hand on two threads",
+  "when": "when a wave is coming round"
+ },
+ "look": {
+  "land": { "kind": "rubble", "size": 5, "n": 1 },
+  "ground": "ice",
+  "grow": [
+   { "kind": "web", "size": 4, "n": 14 }
+  ],
+  "beasts": [
+   { "kind": "crawler", "size": 2, "n": 4 }
+  ],
+  "build": [],
+  "sky": [
+   "stars",
+   "host",
+   "ringplane"
+  ]
+ },
+ "uses": [
+  "discs-systems",
+  "life-core",
+  "planet-giants",
+  "rings-ice-2"
+ ],
+ "needs": [
+  "threads between ring boulders that stretch and break"
+ ],
+ "lends": [
+  "netted ring"
+ ],
+ "broken": [
+  {
+   "rule": "chem",
+   "why": "wet inside the threads only"
+  }
+ ]
+}

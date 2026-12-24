@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "tenant",
+ "name": "Tenant",
+ "title": "What it ate still lives in it",
+ "seed": 137787,
+ "group": "life",
+ "honesty": "plausible",
+ "sources": [],
+ "idea": "Nothing here digests its food: whatever is swallowed keeps living as a new part of the eater, so the old are crowds.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.3,
+  "radius": 1.073,
+  "day": 29,
+  "locked": false,
+  "tilt": 15,
+  "ecc": 0.01,
+  "age": 5.2,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.86,
+   "lum": 0.547,
+   "teff": 5240,
+   "far": 0.7368
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 14,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.6
+ },
+ "ground": "Stony heath with deep trodden lanes.",
+ "weather": "Cool, dry.",
+ "sky": "Pale.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 6,
+  "plans": "walkers built of former neighbours",
+  "web": "heath, small grazers, collectors; when one dies its parts walk off",
+  "moves": "each leg keeps its own old gait; the sum sways"
+ },
+ "people": null,
+ "see": "A huge slow beast with forty different legs.",
+ "later": "One of its eyes is looking at you and another, higher up, is looking for a way out.",
+ "stand": {
+  "where": "the side of a lane, downwind",
+  "when": "morning, when it wakes in sections"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "ash",
+  "grow": [
+   { "kind": "mat", "size": 2, "n": 9 }
+  ],
+  "beasts": [
+   { "kind": "giant", "size": 5, "n": 1 },
+   { "kind": "strider", "size": 3, "n": 2 }
+  ],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "a body made from limbs of several records, each with its own gait"
+ ],
+ "lends": [
+  "limbs from many records"
+ ],
+ "broken": []
+}

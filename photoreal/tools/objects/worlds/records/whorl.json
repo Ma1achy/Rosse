@@ -1,0 +1,90 @@
+{
+ "v": 1,
+ "id": "whorl",
+ "name": "Whorl",
+ "title": "Storms with grandparents",
+ "seed": 983630,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "dissipate"
+ ],
+ "idea": "The giant's great whirls live three hundred years, eat each other and bud, and each bud wears its parent's pattern of rings.",
+ "body": {
+  "kind": "giant",
+  "made": "gas",
+  "mass": 280,
+  "radius": 10.94,
+  "day": 10.4,
+  "locked": false,
+  "tilt": 8,
+  "ecc": 0.01,
+  "age": 4.5,
+  "inner": 5,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 5.774
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 2,
+  "mix": {
+   "H2": 0.86,
+   "He": 0.14
+  }
+ },
+ "T": -126,
+ "swing": 6,
+ "wind": 110,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "None.",
+ "weather": "It is all weather. Some of the weather is alive, if you allow it.",
+ "sky": "Ochre and cream.",
+ "life": {
+  "chem": "storm",
+  "feeds": "heat",
+  "stand": 1,
+  "plans": "whirls, told by rings",
+  "web": "big eat small; heat from below feeds all",
+  "moves": "they drift in their lanes"
+ },
+ "people": null,
+ "see": "A tan oval as wide as a continent with five white rings.",
+ "later": "Every five-ringed one for nine hundred years has come from one mother. The four-ringed line died out last century.",
+ "stand": {
+  "where": "high above two that are about to meet",
+  "when": "the week a bud lets go"
+ },
+ "look": {
+  "land": { "kind": "swirls", "size": 6, "n": 1 },
+  "ground": "peach",
+  "grow": [],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air",
+  "planet-giants",
+  "planet-weather-2"
+ ],
+ "needs": [],
+ "lends": [
+  "storms with lineages"
+ ],
+ "broken": []
+}

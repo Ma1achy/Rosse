@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "ponder",
+ "name": "Ponder",
+ "title": "The hill that is thinking",
+ "seed": 300139,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "One hill is one creature, and its thoughts are pulses of brine that take a hundred years to cross it.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1.4,
+  "radius": 1.095,
+  "day": 44,
+  "locked": false,
+  "tilt": 6,
+  "ecc": 0.01,
+  "age": 8.5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "orange dwarf",
+   "mass": 0.7,
+   "lum": 0.24,
+   "teff": 4500,
+   "far": 0.4358
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 1.1,
+  "mix": {
+   "N2": 0.9,
+   "CO2": 0.1
+  }
+ },
+ "T": 34,
+ "swing": 8,
+ "wind": 6,
+ "liquid": {
+  "what": "brine",
+  "cover": 0.2
+ },
+ "ground": "Banded hills, warm to the hand, veined with wet salt.",
+ "weather": "Dry, even, for an age at a time.",
+ "sky": "Clear.",
+ "life": {
+  "chem": "spar",
+  "feeds": "brine",
+  "stand": 900,
+  "gets": 0.1,
+  "plans": "hills of living spar, veined with brine",
+  "web": "rain brings salts; veins sort them; the old side crumbles to clay",
+  "moves": "the whole hill leans, a hand a century"
+ },
+ "people": null,
+ "see": "A long low striped hill among others.",
+ "later": "It has noticed the river. It began to flinch from it eleven thousand years ago.",
+ "stand": {
+  "where": "the river bank, looking at the bend the hill has been leaning away from",
+  "when": "the time of day does not matter; the century does"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 5, "n": 1 },
+  "ground": "salt",
+  "grow": [
+   { "kind": "crystal", "size": 2, "n": 12 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "clear"
+  ]
+ },
+ "uses": [
+  "other-life",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [],
+ "lends": [
+  "thinking hill",
+  "brine veins"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "that such pulses could add up to a thought"
+  }
+ ]
+}

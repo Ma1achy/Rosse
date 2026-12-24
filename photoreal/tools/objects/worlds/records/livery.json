@@ -1,0 +1,106 @@
+{
+ "v": 1,
+ "id": "livery",
+ "name": "Livery",
+ "title": "Bodies for hire",
+ "seed": 640230,
+ "group": "life",
+ "honesty": "invented",
+ "sources": [],
+ "idea": "The large beasts have no brains; small clever ones climb in, drive them for the day, and leave them standing at evening for whoever comes.",
+ "body": {
+  "kind": "planet",
+  "made": "rock",
+  "mass": 1,
+  "radius": 1,
+  "day": 23,
+  "locked": false,
+  "tilt": 17,
+  "ecc": 0.01,
+  "age": 5,
+  "inner": 0.06,
+  "albedo": 0.3
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 0.94,
+   "lum": 0.781,
+   "teff": 5550,
+   "far": 0.8448
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0.95,
+  "mix": {
+   "N2": 0.78,
+   "O2": 0.21,
+   "CO2": 0.01
+  }
+ },
+ "T": 20,
+ "swing": 7,
+ "wind": 6,
+ "liquid": {
+  "what": "water",
+  "cover": 0.45
+ },
+ "ground": "Trodden yards under thorn trees, with big empty beasts standing in rows.",
+ "weather": "Warm, slow.",
+ "sky": "Dusty blue.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 8,
+  "plans": "brainless walkers, palm-sized drivers, thorn trees",
+  "web": "thorns, walkers, drivers who live on their milk",
+  "moves": "walkers walk as well as they are driven"
+ },
+ "people": null,
+ "see": "A row of huge animals, eyes open, not moving. Then one shivers and walks off.",
+ "later": "A good one is remembered and queued for. The empty ones graze a little, on their own, badly.",
+ "stand": {
+  "where": "the yard fence at dawn",
+  "when": "the morning change"
+ },
+ "look": {
+  "land": { "kind": "plain", "size": 3, "n": 1 },
+  "ground": "clay",
+  "grow": [
+   { "kind": "tree", "size": 5, "n": 5 }
+  ],
+  "beasts": [
+   { "kind": "herd", "size": 5, "n": 5 },
+   { "kind": "crawler", "size": 1, "n": 6 }
+  ],
+  "build": [],
+  "sky": [
+   "clear",
+   "dust"
+  ]
+ },
+ "uses": [
+  "creature-generator",
+  "life-core",
+  "motion",
+  "planet-air",
+  "planet-climate",
+  "planet-ocean",
+  "terrain-shared"
+ ],
+ "needs": [
+  "one body driven with several styles of gait"
+ ],
+ "lends": [
+  "driven bodies",
+  "style of gait as a part"
+ ],
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "that a body would breed itself to be ridden from inside"
+  }
+ ]
+}

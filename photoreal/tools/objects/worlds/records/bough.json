@@ -1,0 +1,99 @@
+{
+ "v": 1,
+ "id": "bough",
+ "name": "Bough",
+ "title": "A tree bigger than its world",
+ "seed": 9945,
+ "group": "life",
+ "honesty": "speculative",
+ "sources": [
+  "dysontree",
+  "centauri-dyson"
+ ],
+ "idea": "A tree rooted in a comet: with no weight to stop it, it is two hundred km tall, and its leaves are mirrors that warm its own buds.",
+ "body": {
+  "kind": "small",
+  "made": "ice",
+  "mass": 7.891e-11,
+  "radius": 0.0007848,
+  "day": 14,
+  "locked": false,
+  "tilt": 0,
+  "ecc": 0.01,
+  "age": 4.3,
+  "inner": 0,
+  "albedo": 0.15
+ },
+ "stars": [
+  {
+   "kind": "sun",
+   "mass": 1,
+   "lum": 1,
+   "teff": 5770,
+   "far": 10
+  }
+ ],
+ "moons": [],
+ "rings": false,
+ "air": {
+  "p": 0,
+  "mix": {}
+ },
+ "T": -193,
+ "swing": 5,
+ "wind": 0,
+ "liquid": {
+  "what": "none",
+  "cover": 0
+ },
+ "ground": "A black snowball, mostly root.",
+ "weather": "None.",
+ "sky": "Stars; the sun a hot point.",
+ "life": {
+  "chem": "water-carbon",
+  "feeds": "light",
+  "stand": 0.001,
+  "plans": "one tree, mirror leaves, warm buds, sap that moves by pump",
+  "web": "tree, and glider mites that eat dead mirrors",
+  "moves": "the crown turns; seeds sail on light"
+ },
+ "people": null,
+ "see": "A silver crown that fills the sky, with a small dark ball at its foot.",
+ "later": "The ball is shrinking. In ten thousand years there will be only tree, and it is already aiming its seeds.",
+ "stand": {
+  "where": "the root collar, looking up",
+  "when": "when it turns to face the sun, all at once, taking a day"
+ },
+ "look": {
+  "land": { "kind": "hills", "size": 3, "n": 1 },
+  "ground": "tar",
+  "grow": [
+   { "kind": "mirror", "size": 9, "n": 7 },
+   { "kind": "trunk", "size": 9, "n": 3 }
+  ],
+  "beasts": [],
+  "build": [],
+  "sky": [
+   "stars",
+   "pointsun"
+  ]
+ },
+ "uses": [
+  "life-core",
+  "rings-small-bodies",
+  "terrain-shared"
+ ],
+ "needs": [
+  "branching with no weight, mirrors aimed at buds"
+ ],
+ "lends": [
+  "weightless tree",
+  "mirror leaves"
+ ],
+ "broken": [
+  {
+   "rule": "chem",
+   "why": "warm and wet inside the bark only"
+  }
+ ]
+}
