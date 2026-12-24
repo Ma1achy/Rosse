@@ -4,9 +4,10 @@ import { mkdirSync } from 'node:fs';
 import { createServer } from 'vite';
 import { chromium } from '@playwright/test';
 import { softBrowser } from '../soft-browser.mjs';
+import { freePort } from '../free-port.mjs';
 
 const out = process.argv[2], bad = []; if (out) mkdirSync(out, { recursive: true });
-const server = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' }); await server.listen();
+const server = await createServer({ server: { port: await freePort(), strictPort: true, host: '127.0.0.1' }, logLevel: 'error' }); await server.listen();
 const url = `http://127.0.0.1:${server.httpServer.address().port}/tools/controls/index.html`, browser = await softBrowser(chromium);
 const ok = (name, yes, more = '') => { console.log(`${yes ? 'ok  ' : 'BAD '} ${name}${yes ? '' : ` ${JSON.stringify(more)}`}`); if (!yes) bad.push(name); };
 const open = async (o = {}) => {
