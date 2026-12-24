@@ -1,0 +1,2 @@
+# Full pictures of the study view: sh full.sh OUTDIR [names]. One at a time, for the tracer uses every core.
+d="$1"; shift; for q in ${@:-veil deadfall grove scroll dabble coatrack cortege fanhand shadeglider lanternbell}; do x=""; case $q in shadeglider) x="az=-62 el=34";; cortege) x="az=-58 el=8";; veil) x="az=-36 el=2";; lanternbell) x="az=-28 el=0 saz=130";; coatrack) x="az=-62 el=3";; esac; node run.ts $d study n=$q as=$q size=1600x1000 spp=28 $x 2>&1 | grep -E "made|rror" | cut -c1-90; done

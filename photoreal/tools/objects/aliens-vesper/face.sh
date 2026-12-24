@@ -1,0 +1,2 @@
+# Close-ups: sh face.sh SHEET "name:az:el:zoom ..." [options]
+s="$1"; L="$2"; shift 2; F=""; for q in $L; do n=$(echo $q | cut -d: -f1); a=$(echo $q | cut -d: -f2); e=$(echo $q | cut -d: -f3); z=$(echo $q | cut -d: -f4); node run.ts out study n=$n part=face az=${a:--48} el=${e:-6} zoom=${z:-20} as=f-$n size=960x600 spp=8 "$@" 2>&1 | grep -E "rror" ; F="$F out/f-$n.png"; done; python3 tile.py out/$s.png $F

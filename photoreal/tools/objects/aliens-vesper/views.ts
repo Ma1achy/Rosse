@@ -1,7 +1,9 @@
 // Pictures of the ten. `VIEWS[name](options)` gives a scene and a camera; run.ts draws it.
 import { Mesh, Scene, UNIT, type V3, type Affine } from '../living-ground/kit.ts';
 import { starColour } from '../living-ground/light.ts';
-import { type Limb, type Plan, bulk, eyes, limbs } from '../life-core/anatomy.ts';
+import { type Limb, type Plan, REC, type Skin, bonesOf, bulk, eyes, limbs } from '../life-core/anatomy.ts';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { type Rest, type Worn, rest, wear } from '../life-core/cover.ts';
 import { type Stance, strike } from '../life-core/stance.ts';
 import { COATS, GLOW } from './coats.ts';
@@ -10,7 +12,12 @@ import { TEN } from './ten.ts';
 export interface View { scene: Scene; view: Record<string, number | number[]>; develop?: Record<string, string | number> }
 export type Opt = Record<string, string>;
 export const VIEWS: Record<string, (o: Opt) => View | Promise<View>> = {}, num = (o: Opt, k: string, d: number) => o[k] === undefined ? d : +o[k]!;
-const kept = new Map<string, Rest>(); export const body = (P: Plan, key = P.name, cell?: number): Rest => { let r = kept.get(key + cell); if (!r) kept.set(key + cell, r = rest(P, cell)); return r; };
+const kept = new Map<string, Rest>(), STORE = import.meta.dirname + '/out/skins';
+/** A grown body, kept on disk under the hash of its record: growing takes 5 to 20 s, reading none. */
+export const body = (P: Plan, key = P.name, cell?: number): Rest => { const k = key + cell; let r = kept.get(k); if (r) return r; const name = createHash('sha1').update(JSON.stringify(P) + (cell ?? '')).digest('hex').slice(0, 16), f = `${STORE}/${P.name}-${name}`;
+  if (existsSync(f + '.json')) { const L = limbs(P), by = new Map(L.map(l => [l.key, l] as const)), h = JSON.parse(readFileSync(f + '.json', 'utf8')) as { n: number; nt: number; strands: [string, string | null, number | null, number][] }, b = readFileSync(f + '.bin'), buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.length), strands: Skin['strands'] = h.strands.map(([hide, l, flesh]) => ({ hide, limb: l === null ? undefined : by.get(l), flesh: flesh ?? undefined })); h.strands.forEach(([, l], i) => { if (l !== null) by.get(l)!.strand = i; }); const S: Skin = { n: h.n, nt: h.nt, rec: new Float32Array(buf, 0, h.n * REC), tri: new Uint32Array(buf, 4 * h.n * REC, 3 * h.nt), strands, limbs: L }; r = { P, S, B: bonesOf(L) }; }
+  else { r = rest(P, cell); mkdirSync(STORE, { recursive: true }); writeFileSync(f + '.bin', Buffer.concat([Buffer.from(r.S.rec.buffer, r.S.rec.byteOffset, r.S.rec.byteLength), Buffer.from(r.S.tri.buffer, r.S.tri.byteOffset, r.S.tri.byteLength)])); writeFileSync(f + '.json', JSON.stringify({ n: r.S.n, nt: r.S.nt, strands: r.S.strands.map(s => [s.hide, s.limb?.key ?? null, s.flesh ?? null, 0]) })); }
+  kept.set(k, r); return r; };
 export const posed = (R: Rest, s?: Stance): Limb[] => strike(R.P, limbs(R.P), s);
 export const STAR = starColour(3150);
 /** Lamps inside a lantern bell: her belly, in three places, so that ribs and young throw shadows on the skin. */
@@ -24,4 +31,4 @@ VIEWS.study = o => { const n = o.n ?? 'veil', R = body(TEN[n]!, n, o.cell ? +o.c
   const T = (q: V3): V3 => [0, 1, 2].map(i => wall[4 * i]! * q[0] + wall[4 * i + 1]! * q[1] + wall[4 * i + 2]! * q[2] + wall[4 * i + 3]!) as V3; for (const l of L) if (!l.a.thread) for (const s of l.st) { const q = T(s.p); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k]!, q[k]! - s.w); hi[k] = Math.max(hi[k]!, q[k]! + s.w); } } void B; const big = Math.max(...hi.map((v, k) => v - lo[k]!)); plate(sc, big); if (n === 'fanhand') { const m = sc.material('wall', () => ({ kind: 2, refl: [0.040, 0.024, 0.027], rough: 0.6, f0: 0.03, bump: 0.002 })), M = new Mesh(); for (const [y, z] of [[-3, 0], [3, 0], [3, 5], [-3, 5]] as const) M.vert([0, y, z], [1, 0, 0], y, z); M.tri(0, 1, 2, m); M.tri(0, 2, 3, m); sc.put(sc.single(M), UNIT); }
   if (n === 'lanternbell') { kindle(sc, L); const m = sc.material('twig', () => ({ kind: 4, refl: [0.07, 0.05, 0.04], rough: 0.9 })), M = new Mesh(); const z = 2.555; for (let i = 0; i <= 30; i++) for (let a = 0; a <= 10; a++) { const f = a / 10 * 2 * Math.PI, r = 0.013 * (1 + 0.15 * Math.sin(i * 1.7)); M.vert([0.035 + 0.01 * Math.sin(i * 0.4) + r * Math.cos(f), (i / 30 - 0.5) * 2, z + 0.012 * Math.sin(i * 0.33) + r * Math.sin(f)], [Math.cos(f), 0, Math.sin(f)]); } for (let i = 0; i < 30; i++) for (let a = 0; a < 10; a++) { const q = i * 11 + a; M.tri(q, q + 1, q + 12, m); M.tri(q, q + 12, q + 11, m); } sc.put(sc.single(M), UNIT); }
   console.log(n, 'triangles', W.tri, 'hairs', W.hairs); const day = !!o.day || !!o.grey, E = eyes(R.P, L)[0], az = num(o, 'az', n === 'fanhand' ? 24 : -48), el = num(o, 'el', 6), a = az * Math.PI / 180, e = el * Math.PI / 180, face = o.part === 'face' && E, mid: V3 = o.at ? o.at.split(',').map(Number) as V3 : face ? T(E.c) : [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (Math.max(0, lo[2]) + hi[2]) / 2 - 0.02 * big], wide = num(o, 'wide', face ? E.r * num(o, 'zoom', 20) : 1.14 * Math.max(Math.abs(Math.sin(a)) * (hi[0] - lo[0]) + Math.abs(Math.cos(a)) * (hi[1] - lo[1]), 1.6 * (hi[2] - Math.max(0, lo[2])))), fov = num(o, 'fov', 22), D = wide / 2 / Math.tan(fov * Math.PI / 360), eye: V3 = [mid[0] + D * Math.cos(a) * Math.cos(e), mid[1] + D * Math.sin(a) * Math.cos(e), Math.max(0.05, mid[2] + D * Math.sin(e))];
-  return { scene: sc, view: { size: [1600, 1000], eye, look: mid, fov, sun: [az + num(o, 'saz', 62), num(o, 'sel', day ? 26 : 9)], ...(day ? { haze: 0.05, cloud: 0.25 } : { star: STAR, sunr: 0.016, thick: 1.4, haze: 0.13, cloud: 0.42 }), spp: 32 }, develop: day ? {} : { warm: 0.35, ...(n === 'fanhand' ? { stops: -1.6 } : {}) } }; };
+  return { scene: sc, view: { size: [1600, 1000], eye, look: mid, fov, sun: [az + num(o, 'saz', 62), num(o, 'sel', day ? 26 : 9)], ...(day ? { haze: 0.05, cloud: 0.25 } : { star: STAR, sunr: 0.016, thick: 1.4, haze: 0.13, cloud: 0.42 }), spp: 32 }, develop: day ? {} : { warm: 0.45, light: STAR.join(','), ...(n === 'fanhand' ? { stops: -1.6 } : {}) } }; };
