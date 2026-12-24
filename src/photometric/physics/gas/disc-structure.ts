@@ -3,7 +3,7 @@
 // 0.35 kpc top period of the turbulent field (dust/gamer.ts). Read by the
 // gas maps, the 64-bin mesh, the clouds and the young stars, so dust and
 // star formation share one pattern. GPU twin: gas-maps.wgsl `structure`.
-import { unevenScale } from './uneven-scale';
+import { unevenScale } from './uneven';
 import { MILKY_WAY } from '../../milky-way';
 import { randF32 } from '../../../core/rng';
 import { STREAM_PHOTO_DUST } from '../../../core/streams';

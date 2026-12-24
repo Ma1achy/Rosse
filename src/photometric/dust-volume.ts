@@ -6,6 +6,7 @@
  * version (stellar-source.wgsl). One march integrates both and records
  * transmittance for point stars.
  */
+import { noteFault } from '../core/spawn';
 import { computePipeline } from './gpu/pipelines';
 import { retire } from './gpu/retired';
 import { cameraEye, cameraFrame, cameraRotationMatrix, type CameraState } from '../core/camera';
@@ -654,8 +655,9 @@ export class DustVolume {
       for (const k of this.kept.values()) k.key = '';
       globalThis.dispatchEvent?.(new Event('almagest:vt-ready'));
       this.onReady?.();
-    })().catch((e: unknown) => console.error('The march for carried gas did not compile; discs stay at rest.', e));
+    })().catch(this.carriedFailed);
   }
+  private readonly carriedFailed = (e: unknown) => noteFault('The march for carried gas did not compile; discs stay at rest.', e instanceof Error ? e.stack ?? e.message : String(e));
 
   /** Resolves once the tree's current scene is built (its gas maps, and the maps of the nebulae in view), so the next frame marches it. */
   async whenBuilt(front = false): Promise<void> {
@@ -675,7 +677,7 @@ export class DustVolume {
     }
     this.pendingScene = inp;
     this.vt?.setScene(inp);
-    void this.prepareCarried();
+    this.prepareCarried().catch(this.carriedFailed);
   }
 
   /** What the display's bands and the supplementary filters see of each galaxy of the scene, in its order. */
@@ -859,7 +861,7 @@ export class DustVolume {
       if (this.gamerBounds) this.vt.setGamerBounds(this.gamerBounds);
       this.vt.onReady = () => { globalThis.dispatchEvent?.(new Event('almagest:vt-ready')); this.onReady?.(); };
       this.vt.setOrigin(this.origin);
-      if (this.pendingScene) { this.vt.setScene(this.pendingScene); void this.prepareCarried(); }
+      if (this.pendingScene) { this.vt.setScene(this.pendingScene); this.prepareCarried().catch(this.carriedFailed); }
     }
     if (this.closure.on && this.wantPages && this.clipBuf && this.closurePipes) {
       this.pages?.destroy();
@@ -1214,7 +1216,7 @@ export class DustVolume {
 
   /** The young stars laid on the star map: a quarter of a second of work, in slices. Until it is done the map before stays; a capture has it at once. */
   private faces: { of: string; young: unknown; list: YoungFace[] } | null = null;
-  private facesAsked: { of: string; young: unknown } | null = null;
+  private facesAsked: { of: string; young: unknown } | null = null; private facesFailed = 0;
   private facesReady(): boolean {
     const { young, youngStand, starCount } = this, half = this.ownBoxes ? 8 : this.mapHalf, of = `${starCount}|${half}`;
     const same = (x: { of: string; young: unknown } | null) => x?.of === of && x.young === young;
@@ -1223,13 +1225,17 @@ export class DustVolume {
     if (this.converge) { this.faces = { of, young, list: all.map(i => atOnce(steps(i))) }; return true; }
     if (same(this.facesAsked)) return false;
     const mine = this.facesAsked = { of, young };
-    void (async () => {
+    (async () => {
       const list: YoungFace[] = [];
       for (const i of all) { list.push(await inSlices(steps(i))); if (this.facesAsked !== mine || this.gone) return; }
-      this.faces = { ...mine, list }; this.facesAsked = null;
+      this.faces = { ...mine, list }; this.facesAsked = null; this.facesFailed = 0;
       this.markInputsChanged();
       this.onReady?.();
-    })();
+    })().catch((error: unknown) => {
+      noteFault(`The light of the young stars could not be laid out: ${error instanceof Error ? error.message : String(error)}`, error instanceof Error ? error.stack : '');
+      // Asked for again a few times, then only for other stars: the map before stays.
+      if (this.facesAsked === mine && ++this.facesFailed < 3) { this.facesAsked = null; this.onReady?.(); }
+    });
     return false;
   }
 

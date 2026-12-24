@@ -12,7 +12,7 @@ import { atomicColumn, molecularColumn, type GasProfiles } from './profiles';
 import { dispersionHI, solveVertical, verticalPair } from './vertical';
 import { complexesAt, discStructure, holesAt, holeSetting, LANE_SIGMA, laneWidth, logSigma, patchGain, STRUCTURE_RMS, SUN_COLUMN, structureAt, wanderWidth } from './disc-structure';
 import { featherSum, feathersAt, type Crossing } from './feathers';
-import { unevenScale } from './uneven-scale';
+import { unevenScale } from './uneven';
 import { gamerNoise } from '../dust/gamer';
 import {
   buildGalaxyStructureContext, evalYoungMidplaneZ, evalSpiralKinematics,

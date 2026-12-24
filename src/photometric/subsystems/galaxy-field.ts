@@ -9,6 +9,7 @@ import { GalaxyPotential, sampleTable } from '../physics/potential';
 import { MYR_PER_KPC_PER_KMS, SCENE_RD } from '../physics/units';
 import { TIERS } from '../generated/config';
 import defaults from '../procedural_defaults.json';
+import { smoothstep01 } from '../physics/smooth';
 import { randF32 } from '../../core/rng';
 import { STREAM_PHOTO_DUST, STREAM_PHOTO_VARIATION } from '../../core/streams';
 import localPlane from '../physics/data/local-plane.json';
@@ -116,10 +117,7 @@ export const BAR_HOOK_U = defaults.bar_and_rings.bar_hook_u;
 export const BAR_TIP_R = Math.hypot(1.0, BAR_TIP_Y);
 export const BAR_TIP_PHASE = Math.atan(BAR_TIP_Y);
 
-export function smoothstep01(e0: number, e1: number, x: number): number {
-  const t = Math.min(Math.max((x - e0) / Math.max(e1 - e0, 1e-6), 0.0), 1.0);
-  return t * t * (3.0 - 2.0 * t);
-}
+export { smoothstep01 };
 
 /** Quartic bar-tip hook lateral offset at u = |x|/bLen in units of bLen (Rosse ADR 0129). */
 export function barHook(u: number): number {

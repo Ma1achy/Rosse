@@ -648,10 +648,10 @@ export class VtHost {
     }
   }
 
-  /** A stored flow belongs to the first galaxy whose box holds all of it (-1: none, and its light stays with its points). */
   /** The shown scene has carried gas: the march needs its kernels for that (carried-wgsl.ts). */
   get carries(): boolean { return !!this.scene?.carried; }
 
+  /** A stored flow belongs to the first galaxy whose box holds all of it (-1: none, and its light stays with its points). */
   private flowSystem(f: VtPrimSource): number {
     return this.scene ? this.scene.tree.systems.slice(0, this.scene.content.length).findIndex(m => {
       const q = this.flowBox(m, f);
