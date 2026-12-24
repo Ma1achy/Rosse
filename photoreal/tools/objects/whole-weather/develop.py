@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import numpy as np, camera as C
 def meter(L, star='earth'):
     Y = np.maximum(C.rgb(L) @ C.D.Y / (C.rgb(C.light(star)) @ C.D.Y / np.pi), 1e-12)
-    mid = np.exp(np.log(Y).mean()); hot = np.percentile(Y, 95); return min(.30 / mid, .95 / hot)
+    mid = np.exp(np.log(Y).mean()); hot = np.percentile(Y, 97); return min(.30 / mid, 1.6 / hot)
 # daylight film: white is a card in the sun 45 degrees high, seen through the air, not outside it (star's beam there .93 .86 .76 of its own, red to blue)
 FILM = np.array([.93, 1., 1.13])
 def picture(p, bias=0., expo=None, fov=60., star='earth', **k):
@@ -14,4 +14,5 @@ if __name__ == '__main__':
     a, b = sys.argv[1:3]; k = {x.split('=')[0]: x.split('=')[1] for x in sys.argv[3:]}; star = k.pop('star', 'earth'); k = {x: float(v) for x, v in k.items()}
     n = open(a + '.txt').read().split('|') if os.path.exists(a + '.txt') else None
     if n: k.setdefault('bias', float(n[1])); k.setdefault('fov', float(n[7]))
+    k.setdefault('toe', 1.45)
     I, e = picture(a, star=star, **k); C.D.save(I, b); print(f'{b}: exposure {e:.2f}')
