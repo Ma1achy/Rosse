@@ -132,22 +132,22 @@ Each round a fresh judge saw nameless copies and was asked: what is it for, how 
 
 | Place | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Station of today | 6 | 6 | 6 | 6 | 7 | 6 | 6 | R1 |
-| Pole base | 5 | 6 | 6.5 | 6 | 6 | 6.5 | 6 | R2 |
-| Sea base | 4 | 5 | 6 | 5 | 6.5 | 6.5 | 5 | R3 |
-| Drum city | 3 | 3 | 3 | 3 | 4 | 3.5 | 3 | R4 |
-| Yard and end wall | 3 | 3 | 3.5 | 3 | 3 | 3 | 3 | R5 |
-| Inside the drum | 4 | 3 | 3.5 | 3 | 4 | 3.5 | 3 | R6 |
-| Belts | 4 | 3 | 4 | 3 | 3.5 | 4 | 3 | R7 |
-| Ring from its ground | 5 | 5 | 4.5 | 4 | 5 | 4.5 | 4 | R8 |
-| Swarm, 2 % | 1 | 4 | 4.5 | 5 | 4 | 4.5 | 4 | R9 |
-| The strand | 3 | 1 | 4 | 4 | 4.5 | 4 | 3 | R10 |
-| Cold climbers |  | 3 | 4 | 4 | 5 | 4 | 4 | R11 |
-| Water people |  |  |  |  |  | 4.5 | 5 | R12 |
-| Fliers |  |  |  |  |  | 5 | 5 | R13 |
-| Swarm, 35 % |  |  |  |  |  |  | 2 | R14 |
+| Station of today | 6 | 6 | 6 | 6 | 7 | 6 | 6 | 7 |
+| Pole base | 5 | 6 | 6.5 | 6 | 6 | 6.5 | 6 | 6.5 |
+| Sea base | 4 | 5 | 6 | 5 | 6.5 | 6.5 | 5 | 6 |
+| Drum city | 3 | 3 | 3 | 3 | 4 | 3.5 | 3 | 4 |
+| Yard and end wall | 3 | 3 | 3.5 | 3 | 3 | 3 | 3 | 4.5 |
+| Inside the drum | 4 | 3 | 3.5 | 3 | 4 | 3.5 | 3 | 3.5 |
+| Belts | 4 | 3 | 4 | 3 | 3.5 | 4 | 3 | 4 |
+| Ring from its ground | 5 | 5 | 4.5 | 4 | 5 | 4.5 | 4 | 5 |
+| Swarm, 2 % | 1 | 4 | 4.5 | 5 | 4 | 4.5 | 4 | 6 |
+| The strand | 3 | 1 | 4 | 4 | 4.5 | 4 | 3 | 3.5 |
+| Cold climbers |  | 3 | 4 | 4 | 5 | 4 | 4 | 4.5 |
+| Water people |  |  |  |  |  | 4.5 | 5 | 5.5 |
+| Fliers |  |  |  |  |  | 5 | 5 | 6.5 |
+| Swarm, 35 % |  |  |  |  |  |  | 2 | 4 |
 
-Judges differ by about a point from one to the next, so only the early gains are certain: the swarm, the sea base and the strand got clearly better, and from round 3 on the marks stand still. What was changed after each: (1) thin rods given the gloss of all their slopes, things of our size put beside great ones; (2) shade evened by neighbours' mean light, dust, cloud of several kinds; (3) ribs, cranes, crowns, craters; (4) the lens's softness laid on light, lit panes; (5) sections of hull, portholes, broad belts; (6) air of the ring marched to its end (a test found that low sun had gone through less than half of the true air), other visitors; (7) rooms behind panes, strung collectors, soft edge of the world's shadow.
+Judges differ by about a point from one to the next, so only the early gains are certain: the swarm, the sea base and the strand got clearly better, and from round 3 on the marks mostly stand still; round 8, the only one at full size and quality, brought the best marks for the swarm, the yard and the two other peoples. What was changed after each: (1) thin rods given the gloss of all their slopes, things of our size put beside great ones; (2) shade evened by neighbours' mean light, dust, cloud of several kinds; (3) ribs, cranes, crowns, craters; (4) the lens's softness laid on light, lit panes; (5) sections of hull, portholes, broad belts; (6) air of the ring marched to its end (a test found that low sun had gone through less than half of the true air), other visitors; (7) rooms behind panes, strung collectors, soft edge of the world's shadow.
 
 ## 11. What still gives each away
 
@@ -163,5 +163,7 @@ Plainly, by place, as the judges and we see it:
 - **Pole:** ground is soft in the foreground; no wheel tracks lead to the rover.
 - **Sea:** growth has one texture; tufts are alike; the outpost stands in no particular alien sea (`cloud/alien-seas-2` was read, not joined).
 - **Station:** boxes on the beam are too plain.
+- **Water people:** each globe carries the same window-shaped highlight, from its flutes and growth bands.
+- **Swarm:** far orbits in the 2 % view look like scratches on black.
 
 Not done: ultraviolet, radio and X-ray; people of other bodies outside their homes, but for climbers a few pixels high; motion other than the flight; time as a clock (the drum's turn is a formula of time, the rest stand still); a mass driver, tethers from the ground and ships under way; relatives and mixes of anything but the four stations; a hook in the engine, so 'byte for byte' is tested only on our own dial function.
