@@ -1,0 +1,3 @@
+run() { node run.ts out "$@" 2>&1 | grep -v "^ *at " | tail -2 | cut -c1-200 >> out/more.log; }
+(run thrum-city band=heat as=heat-thrum lo=20 hi=75 spp=6 "words=THRUM, 10 um. The city sheds what holds it up" $X; run latch-nest band=heat as=heat-latch lo=-22 hi=30 spp=6 "words=LATCH, 10 um, winter night" $X; run toll-door band=sound as=sound-toll hi=0.2 spp=16 "words=TOLL, one knock, coloured by when it returns" $X) &
+(run umbrel-air band=heat as=heat-umbrel lo=-12 hi=30 spp=6 "words=UMBREL, 10 um. What faces the sun keeps its warmth" $X; run umbrel-air as=umbrel-young year=700 spp=8 $X; run umbrel-air as=umbrel-ruin left=900 spp=8 $X) & wait; echo done >> out/more.log
