@@ -6,7 +6,7 @@ impl Drum {
     pub fn e(a: f64) -> V { v(a.sin(), 0., -a.cos()) }
     /// Middle of window k.
     pub fn win(&self, k: usize) -> f64 { TAU * (k as f64 + 0.5) / self.n as f64 }
-    pub fn day(&self, share: f64) -> Sun { let lean = PI * 0.5 - 2.0 * self.open; Sun { at: V::default(), rad: 1.0, temp: 5772.0, share, via: Some(Via { c: V::default(), axis: v(0., 1., 0.), lean, reach: self.big * 1.02, soft: 0.0055, sectors: self.n, phase: PI * 0.5 - self.win(0), beam: false }) } }
+    pub fn day(&self, share: f64) -> Sun { let lean = PI * 0.5 - 2.0 * self.open; Sun { at: V::default(), rad: 1.0, temp: 5772.0, share, via: Some(Via { c: V::default(), axis: v(0., 1., 0.), lean, reach: self.big * 1.02, soft: 0.0055, sectors: self.n, phase: PI * 0.5 - self.win(0), beam: false, wide: 0.0 }) } }
 }
 /// One drum with its mirrors. `inner`: its land too. Returns lamps.
 pub fn build(s: &mut Scene, r: &Rec, w: &Drum, base: &T, inner: bool, near: f64) -> Vec<(V, f64)> {
