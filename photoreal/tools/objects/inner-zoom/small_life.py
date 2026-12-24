@@ -26,9 +26,9 @@ class Things:
         w = s.v.at(x, y, a, d * .55, z); R = d / 2
         if not w: return
         X, Y = w[1:3]; r = np.hypot(X, Y); th = np.arctan2(Y, X); px = s.v.px; s.v.add(w, .012, 9 * np.sqrt(np.clip(1 - (r / R) ** 8, 0, 1)) * (r < R)); rim = np.exp(-((r - R * .965) / (R * .02 + px * .5)) ** 2); s.v.add(w, .10, rim * 1.8)
-        p = 1.9 + R * .016                                                                                 # pores in rows out from the middle, new rows let in where there is room
+        p = (1.5 + 1.6 * s.r(k, 1)) * (1 + R * .008)                                                                                 # pores in rows out from the middle, new rows let in where there is room
         if px < p * .55: g1, g2, *_ = cells(X / p, Y / p, 300 + k, .16, True); s.v.add(w, .10, .8 * soft(.40, .22, g1) * (r < R * .94) + .4 * np.cos(th * round(2 * math.pi * R / p / 6)) * 0)
-        s.v.add(w, .06, .5 * (.5 + .5 * np.cos(th * 40)) * soft(R * .8, R * .95, r) * (r < R)); s.dots(w, X, Y, lambda u, v: u * u + v * v < (R * .84) ** 2, int(R * 1.1), (R, R), 3.0, pig, k); s.v.add(w, .03, ball(X - R * .1, Y, R * .2))
+        s.v.add(w, .06, .5 * (.5 + .5 * np.cos(th * 40)) * soft(R * .8, R * .95, r) * (r < R)); s.dots(w, X, Y, lambda u, v: u * u + v * v < (R * .84) ** 2, int(R * (.6 + 1.1 * s.r(k, 6))), (R, R), 2.2 + 1.6 * s.r(k, 7), pig, k); s.v.add(w, .03, ball(X - R * .4 * s.r(k, 2), Y - R * .3 * (s.r(k, 3) - .5), R * (.14 + .12 * s.r(k, 4)))); s.v.add(w, .07, 1.2 * soft(R * .16, R * .10, r) * (s.r(k, 5) > .5))
     def pennate(s, x, y, a, L, z, k, pig):
         w = s.v.at(x, y, a, L * .55, z)
         if not w: return
@@ -37,7 +37,7 @@ class Things:
         for e in (-1, 1): s.v.add(w, .045, np.clip(ball(X * .6 , Y2 - e * wd * .48, L * .24, wd * .34), 0, 4), pig, .30)
         s.v.add(w, .03, ball(X, Y2, wd * .5)); [s.v.add(w, .12, ball(X - e * L * .19, Y2, wd * .16)) for e in (-1, 1)]
     def chain(s, x, y, a, D, z, k, pig):
-        n = 5 + int(6 * s.r(k, 1)); Ln = D * .8; w = s.v.at(x, y, a, n * Ln * .5 + D * 5, z)
+        n = 5 + int(6 * s.r(k, 1)); Ln = D * (.45 + .75 * s.r(k, 3)); spread = .25 + 1.6 * s.r(k, 4); w = s.v.at(x, y, a, n * Ln * .5 + D * 5, z)
         if not w: return
         X, Y = w[1:3]; Y = Y - 2.2 * D * ((X / (n * Ln)) ** 2) * (s.r(k, 2) - .5) * 2
         for i in range(n):
@@ -45,11 +45,11 @@ class Things:
             for j in range(3): s.v.add(w, .045, ball(dx - (s.r(k, i, j, 4) - .5) * Ln * .6, Y - (s.r(k, i, j, 5) - .5) * D * .6, 3.0, 2.0), pig, .33)
             for e in (-1, 1):
                 for f in (-1, 1):
-                    u = e * Y - D * .42; ln = D * (3 + 2.2 * s.r(k, i, e, f)); path = c + f * Ln * .44 + f * .06 * np.maximum(u, 0) ** 1.35 * (.35 + .8 * abs(i - n / 2) / n); s.v.add(w, .14, .9 * np.exp(-((X - path) / max(.45, s.v.px * .6)) ** 2) * (u > 0) * (u < ln) * min(1, .45 / (s.v.px * .6)))
+                    u = e * Y - D * .42; ln = D * (3 + 2.2 * s.r(k, i, e, f)); path = c + f * Ln * .44 + f * .06 * np.maximum(u, 0) ** 1.35 * spread * (.35 + .8 * abs(i - n / 2) / n); s.v.add(w, .14, .9 * np.exp(-((X - path) / max(.45, s.v.px * .6)) ** 2) * (u > 0) * (u < ln) * min(1, .45 / (s.v.px * .6)))
     def armoured(s, x, y, a, D, z, k, pig):
         w = s.v.at(x, y, a, D * 1.6, z)
         if not w: return
-        X, Y = w[1:3]; t = ball(X, Y, D * .52, D * .46); s.v.add(w, .035, t); s.v.add(w, .09, 1.2 * np.exp(-((X + .06 * D * np.cos(Y / D * 5)) / (D * .035)) ** 2) * (t > 0)); d1, d2, *_ = cells(X / (D * .3), Y / (D * .3), 320 + k); s.v.add(w, .09, .7 * soft(.10, .02, d2 - d1) * (t > 0)); s.dots(w, X, Y, lambda u, v: (u / D * 2) ** 2 + (v / D * 2.2) ** 2 < .8, 22, (D / 2, D / 2), D * .075, pig, k, .5); s.v.add(w, .06, ball(X - D * .16, Y, D * .15)); tail = X + D * .5; s.v.add(w, .12, .5 * np.exp(-((Y - D * .12 * np.sin(tail / D * 9)) / max(.35, s.v.px * .6)) ** 2) * (tail < 0) * (tail > -D * 1.0))
+        X, Y = w[1:3]; ax, by, bend, wag = D * (.44 + .18 * s.r(k, 1)), D * (.36 + .14 * s.r(k, 2)), 1.6 * (s.r(k, 3) - .5), 6.28 * s.r(k, 4); t = ball(X, Y * (1 + .25 * s.r(k, 5) * X / D), ax, by); s.v.add(w, .035, t); s.v.add(w, .09, 1.2 * np.exp(-((X + .06 * D * np.cos(Y / D * 5)) / (D * .035)) ** 2) * (t > 0)); d1, d2, *_ = cells(X / (D * .3), Y / (D * .3), 320 + k); s.v.add(w, .09, .7 * soft(.10, .02, d2 - d1) * (t > 0)); s.dots(w, X, Y, lambda u, v: (u / ax) ** 2 + (v / by) ** 2 < .62, 12 + int(16 * s.r(k, 6)), (D / 2, D / 2), D * (.05 + .03 * s.r(k, 7)), pig, k, .5); s.v.add(w, .06, ball(X - D * .16, Y, D * .15)); tail = X + D * .5; s.v.add(w, .12, .5 * np.exp(-((Y - bend * tail - D * .12 * np.sin(tail / D * 9 + wag)) / max(.35, s.v.px * .6)) ** 2) * (tail < 0) * (tail > -D * 1.0))
     def horned(s, x, y, a, L, z, k, pig):
         w = s.v.at(x, y, a, L * .8, z)
         if not w: return
@@ -84,7 +84,7 @@ class Things:
         if not w: return
         X, Y = w[1:3]; Y = Y - 60 * np.sin(X / 420 + 6 * s.r(k, 1)); R = D / 2; Lc = D * 3.6; c = np.floor(X / Lc); u = X - (c + .5) * Lc; m = np.abs(Y) < R; s.v.add(w, .022, 2 * np.sqrt(np.maximum(R * R - Y * Y, 0))); s.v.add(w, .08, 1.6 * np.exp(-((np.abs(Y) - R) / max(.7, s.v.px * .7)) ** 2) + 1.4 * np.exp(-((np.abs(u) - Lc / 2) / max(.7, s.v.px * .7)) ** 2) * m)
         for ph in (0,):                                                                                 # ribbons wound along the wall
-            f = X * 2 * math.pi / (D * 1.25) + ph; f = f + .55 * lattice_noise(X / 46, X * 0 + ph, 370 + k) + .8 * s.r(k, 3); yy = R * (.80 + .08 * lattice_noise(X / 21, X * 0 + ph, 372)) * np.sin(f); t = 4.4 * np.exp(-((Y - yy) / (D * .135) / np.sqrt(.25 + np.cos(f) ** 2 * 1.6)) ** 4) * (np.abs(u) < Lc * .465) * m; s.v.add(w, .045, t, pig, .30); py = np.floor(f / .9); s.v.add(w, .07, 1.6 * np.exp(-((f - (py + .5) * .9) / .16) ** 2 - ((Y - yy) / 1.5) ** 2) * m)
+            f = X * 2 * math.pi / (D * 1.25) + ph; f = f + .55 * lattice_noise(X / 46, X * 0 + ph, 370 + k) + .8 * s.r(k, 3); yy = R * (.80 + .08 * lattice_noise(X / 21, X * 0 + ph, 372)) * np.sin(f); t = 4.4 * (.62 + .38 * np.cos(f)) * np.exp(-((Y - yy) / (D * .135 * (1 + .35 * lattice_noise(X / 7, X * 0 + ph, 374 + k))) / np.sqrt(.25 + np.cos(f) ** 2 * 1.6)) ** 4) * (np.abs(u) < Lc * .465) * m; s.v.add(w, .045, t, pig, .30); py = np.floor(f / .9); s.v.add(w, .16, 2.0 * np.exp(-((f - (py + .5) * .9) / .16) ** 2 - ((Y - yy) / 1.5) ** 2) * m)
         s.v.add(w, .035, ball(u, Y, 6.5, 4.5) * m)
     def colony(s, x, y, a, D, z, k, pig):
         w = s.v.at(x, y, a, D * .56, z)
