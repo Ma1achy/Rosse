@@ -136,7 +136,7 @@ Worst first.
 3. **Heads.** Bills are fitted cones. The eider's wedge is wrong. Small eyes lack a clear glint. Lids are plain rings.
 4. **Long necks are hoses.** Swan, heron, flamingo and pelican lack the kinks and thickness changes of real vertebrae. The swan's neck leans back too far, and its head is small.
 5. **Weak kinds:** golden eagle (nape feathers like loose chips), eider (crumpled back), hummingbird, owls.
-6. **Outlines.** Not every kind can be told by shape alone. Mallard, teal, pochard and shoveler are close to each other. So are the two gulls and the fulmar, and the robin, blue tit and goldfinch.
+6. **Outlines.** Not every kind can be told by shape alone. Mallard, teal, pochard and shoveler are close to each other. So are the two gulls and the fulmar, and the robin, blue tit and goldfinch. From below, with wings open, many more can be told apart. That view also shows a pinched waist between the tail coverts and the tail, and spans drawn 3 to 9 % short of the record for most kinds.
 7. **Closed wings** of floating birds are almost hidden. The mallard's green wing patch shows as a scrap.
 8. **One kind.** The 48 mallards differ in size, sex, dose and what they are doing. They do not yet differ in age, wear or moult.
 9. **Waterline** is a clean cut, with no wetting or rise of the water against the feathers.
