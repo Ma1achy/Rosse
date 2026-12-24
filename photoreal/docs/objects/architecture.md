@@ -198,7 +198,32 @@ To put it in the engine: port `way.ts` (plain numbers), `design.ts` and `craft.t
 
 ## 10. Judging
 
-JUDGE
+Each round a fresh judge (a language model that sees only numbered copies in shuffled order, no names, no words on the picture) says which part of the world and which age, and names the worst faults. The causes were then mended in the makers, not in single pictures. The judges are models, not people who live in these places; that is the weakest point of this count.
+
+| Round | Shown | Part of the world right | Age right | What it led to |
+|---|---|---|---|---|
+| 1, 2 | streets | looked at by the maker only | | floating floors, mortar blotches, slits at corners |
+| 3 | 14 streets | 12 of 14 | 12 of 14 | builders differ (`own()`), closed vistas, boats, bridges |
+| 4 | streets | looked at by the maker only | | gutters, doors, log corners |
+| 5 | one home of all 77 | 61 of 77 | 64 of 77 | great halls, straw, roof towns, frames |
+| 6 | 14 streets | 12 of 14 | 14 of 14 | parapets, wires, ground |
+| 7 | 8 close details | 6 of 8 | not asked | tile joints, plates under brackets; craft 4.1 of 10 |
+| 7 | 10 unnamed | not asked | not asked | believable 6.3, own idea in 9 of 10 |
+| 8 | one street, nine years | | 9 of 9 in the right order | no kerbs before 1700, lamps of their time |
+| 9 | 10 unnamed again | not asked | not asked | believable 6.2, own idea in 6 of 10; boards had covered windows |
+| 10 | 14 streets | 12 of 14 | 14 of 14 | lean-to roofs without posts, sticks and pinnacles of the delta; believable 6.1 |
+| 11 | one plan, twelve ways | 11 of 12 | 10 of 12 | rafters through tiles, studs behind daub, decks through leaning walls; believable 6.8 |
+ROUND12
+
+Of the 77 homes, the past did better (53 of 64) than the future (8 of 13): judges read printed earth as old earth, and timber towers as today. A future way can only be told where it stands next to an older one.
+
+**What still gives it away**, by what judges named most:
+1. One hand built it all. Windows, balconies and boxes repeat without repairs, additions or mistakes.
+2. Parts meet but are not joined: stairs that stop beside a door, balconies before a window with no door, awnings and washing with no fixing.
+3. Empty: no people, animals, tracks or litter.
+4. The ground is plain, and joins the wall in a line.
+5. Close up, carving and tile are too shallow and too clean (4 of 10).
+6. Blotches in deep shade are the denoiser of the offline drawing, not the maker.
 
 ## 11. How to run
 
