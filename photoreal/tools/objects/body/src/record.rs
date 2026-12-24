@@ -22,8 +22,10 @@ pub fn parse(text: &str, find: &dyn Fn(&str) -> String) -> Vec<Line> {
         if l.kind == "use" { let k = l.or("scale", 1.0); let skip = l.opt.get("skip").cloned().unwrap_or_default().join(","); for mut q in parse(&find(&l.name), find) { if !skip.is_empty() && matches(&skip, q.base()) { continue; } if k != 1.0 { grow(&mut q, k); } out.push(q); } continue; }
         // a later line of the same kind and name takes the place of the earlier one, so a record can start from another
         if !matches!(l.kind.as_str(), "mod" | "vary" | "skin") { if let Some(i) = out.iter().position(|o| o.kind == l.kind && o.name == l.name) { out[i] = l; continue; } } out.push(l); }
-    out
+    for l in &mut out { edges(l); } out
 }
+/// `loft NAME by=edges`: sections give the heights of the upper and lower outline over the bone, as read off a drawing (`BONE t top bottom halfwidth`), and are turned into a middle and two equal halves.
+fn edges(l: &mut Line) { if l.kind != "loft" || l.text("by") != Some("edges") { return; } l.opt.remove("by"); for s in &mut l.sub { let g = |i: usize| s.words.get(i).and_then(|x| x.parse::<f32>().ok()).unwrap_or_else(|| panic!("line {}: number wanted", s.no)); let (a, b) = (g(1), g(2)); assert!(a > b, "line {}: top under bottom", s.no); let h = format!("{}", 0.5 * (a - b)); s.words[1] = h.clone(); s.words[2] = h; s.opt.insert("f".into(), vec![format!("{}", 0.5 * (a + b))]); } }
 fn mul(v: &mut String, k: f32) { if let Ok(x) = v.parse::<f32>() { *v = format!("{}", x * k); } }
 /// Offsets, widths and thicknesses of flesh lines, not bone lengths, times k.
 fn grow(l: &mut Line, k: f32) { for (o, v) in l.opt.iter_mut() { if ["w", "t", "r", "k", "amp", "len", "gap", "thick"].contains(&o.as_str()) { for x in v { mul(x, k); } } }
@@ -38,4 +40,7 @@ pub fn fit(lines: &[Line], who: &Who) -> Vec<Line> {
         if m.kind == "mod" { let x = *vars.get(m.name.as_str()).unwrap_or_else(|| panic!("line {}: no such state '{}'", m.no, m.name)); if x == 0.0 { continue; } let add = val.starts_with('+') || val.starts_with('-'); let v: f32 = val.trim_start_matches("+").parse().unwrap(); hit(&mut out, &m.words[0], field, &|_| if add { v * x } else { (1.0 + x * (v - 1.0)).max(0.05) }, add); }
         else { let (glob, field, sd): (&str, &str, f32) = (&m.name, &m.words[0], m.words[1].parse().unwrap()); let no = m.no as u64; let add = m.words.len() > 2; hit(&mut out, glob, field, &|_| { let mut r = Rng::new(who.seed, no); let g = (r.u() + r.u() + r.u() + r.u() + r.u() + r.u() - 3.0) * 1.414 * sd; if add { g } else { 1.0 + g } }, add); } }
     out
+}
+#[cfg(test)] mod tests { use super::*;
+    #[test] fn outlines_read_off_a_drawing_become_sections() { let l = parse("loft a by=edges\n  head .5 .3 -.1 .2\n", &|_| String::new()); let s = &l[0].sub[0]; assert_eq!(s.words[1], s.words[2]); assert!((s.words[1].parse::<f32>().unwrap() - 0.2).abs() < 1e-6 && (s.num("f").unwrap() - 0.1).abs() < 1e-6); }
 }

@@ -36,13 +36,14 @@ One thing a line: `kind name words key=a,b,c`. `#` starts a remark. Indented lin
 | `bone NAME PARENT` | `len`, `dir` (degrees in side view: 0 forward, 90 up, -90 down, 180 back), `splay` outward, `from=t,f,o` on the parent (else its end) or `place=x,y,z` in the resting animal's own metres, `r=start,end` or `r=start,middle,end` gives it bulk, `range=flex,flex,abduct,abduct,twist,twist` from rest, `front=x,y,z`. Parent `-` is the root |
 | `chain NAME PARENT n=` | the same, n bones in a row, `dir` a list along it |
 | `loft NAME kind=bone\|organ\|fat k=` | sections as indented lines: `BONE t up down halfwidth [square-up square-down] f= o=` |
+| `loft NAME by=edges` | the same, but sections are read off a drawing: `BONE t top bottom halfwidth`, heights over the bone |
 | `muscle NAME P : P : P` | each P is `BONE t f o`. `w=` half widths along it, `t=` half thickness, `belly=`, `tend=` tendon shares at both ends, `roll=`, `lie=PARTS hold=` to rest on other flesh |
 | `sheet NAME ... lie=` | a wide flat muscle that raises what it lies on |
 | `knob`, `ball` `NAME BONE t f o r=a,b,c` | bony point, soft ball |
 | `cut` (like loft), `groove` (like muscle) | taken away: nostril, mouth line, gill |
 | `swell`, `dent`, `pad` `NAME BONE t f o r= amp=` | a soft push out or in; `pad` counts as fat |
 | `eye NAME BONE t f o` | `r yaw pitch tilt open h=up,down lid` |
-| `ear hoof claw horn antler NAME BONE t f o` | keys above each function in `src/parts.rs` |
+| `ear hoof claw horn antler plate NAME BONE t f o` | keys above each function in `src/parts.rs` |
 | `skin BONES thick= gap= slide= edge= flow=` | hide by bone: thickness, how far it may span off the flesh, how freely it slides, triangle size, way the coat lies |
 | `fine NAME BONE t f o r= edge=` | smaller triangles round a place |
 | `vein NAME P : P r= show=` | shows in lean animals |
