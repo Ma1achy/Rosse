@@ -105,6 +105,7 @@ What each gave us. Links are those the search returned.
 | 5. Looks | Feeding with the head straight down; bell closed too little | Front leans and one forefoot goes ahead; stronger pull |
 | 6. The walk again | Trunk level as a tray; every stride the same; close rows of legs crossed; hoppers and rings missing | The ends of the trunk vault in turn, it rolls onto the loaded side; strides vary; two tracks; own footfall orders |
 | 7. What no film showed | Hopper's tail hooked over its back; ring's feet met; hovering bird not yet at rest | Stiffer tail root; ring goes at half the speed; six more plain movers filmed |
+| 8. The final films, frame by frame | Hovering bird at 8 x slower held a pose for four frames, then jumped: `run` was called one step too far, so the reading between steps was lost at any time off the 1/120 s grid. The frame-rate test had missed it. Standing bird frozen before its leap. Many-legged bodies began with legs short of their feet for one frame | Calls corrected, two tests that read 960 times a second; standing birds breathe and look about; a new body settles before its first frame |
 
 ## 5. Measurements
 
@@ -121,7 +122,7 @@ MEASURED on our own output, at 60 frames a second unless said.
 | Twelve legs, 400 kg | 1.0 m/s | 0.000 mm | 9 mm | 0.15 W/kg | 0.76 |
 
 - The law for animals (last column) is 0.685 v + 0.072 W/kg, PRIOR. The **walk does under a third of it**: our footfalls are too evenly spaced, so pushes cancel more than in life. Many-legged walks do a fifth to a half. The trot does 40 % too much. The gallop does 63 % of it.
-- **Slip of drawn hooves**, skin and all: @@SLIP@@
+- **Slip of drawn hooves**, skin and all: NEW 0.00 mm a frame, deepest 0.0 mm under the ground, walking, fleeing and in slow motion. OLD also 0.00 mm, deepest 0.5 mm. The herd's planted feet: 0.0000 mm, and no leg short of its foot.
 - **Largest jump:** over a day on rough ground the trunk's place differs from a straight run on of its last two frames by at most 14 mm, the head's by 15 mm. The largest such step of any joint is 188 mm, a hoof that leaves the ground as the deer flees at 11 m/s (183 mm a frame). In a steady walk no joint goes more than 92 mm in one frame.
 - **Repeats:** strides over soft bumps differ by 3 % (standard deviation). Real animals vary by several per cent (PRIOR).
 - **Bell of 42 cm:** goes 0.13 m/s on average and between 0.06 and 0.22 within one round, so it pushes and coasts. Without the ride on its ring it goes about a fifth slower; Gemmell measured about 30 %.
@@ -131,7 +132,16 @@ MEASURED on our own output, at 60 frames a second unless said.
 
 ### Films, checked frame by frame
 
-@@FILMS@@
+| Film | Size, rate, frames | OLD | NEW or plain |
+|---|---|---|---|
+| `deer-walk` | 1920x800, 30, 360 | 2 pops (cuts between acts, 64 x the change around them), 56 frozen frames | none, none |
+| `deer-flee` | 1920x800, 60, 360 | 1 pop (41 x), 10 frozen | none, none |
+| `takeoff` | 1920x800, 60, 384 | @@TO@@ |
+| `fish`, `bell`, `tree`, `meadow` | 1920x800, 30, 300 to 360 | none | none |
+| `sea-giant` | 1920x800, 30, 720 | none | none |
+| `herd`, `herd-slow` | 1920x1000, 30, 480 and 270 | - | none |
+| `deer-slow` | 1600x900, 30, 240 | - | none |
+| plain: `walkers`, `bird`, `shoal`, `jelly`, `giant`, `wind`, `loose`, `detail`, `odd`, `flock`, `hover`, `weed` | 1280x720, 30 (`flock`, `hover` 60), 270 to 990 | - | @@PL@@ |
 
 `check.py` compares each frame with the one before, in each half. A pop is a change more than 2.5 times that of the frames around it.
 
@@ -167,11 +177,14 @@ For a view with 12 near walkers, 60 in the middle, 300 fish and a meadow: about 
 6. **Wings are strokes, not aerodynamics.** The force is asked for and given; no flow is solved. Hovering ignores whether the muscle could do it.
 7. **The crow's take-off** climbs with its tail hanging and its body rather steep. It is better than the old cut from standing to flying. It is not yet a bird one would believe in close-up.
 8. **The giant** is improved more in weight than in its fins: OLD and NEW are close at a glance.
-9. **The jelly's veils** hang like straps. They need cloth, not strips.
-10. **Fish** do not see walls or plants except by a push that the caller gives.
-11. **Fur, feathers and skin folds** have the means (`Chain`, `Soft`), but only tails, a belly spring and bell threads use them in the films. Ears flick and do not yet lag.
-12. **Snow, weed, flock, hovering, hopper and ring** are shown as plain bodies only, not against another branch's forms. Weed blades and the fans are drawn by the film; only the stalk's and the water's motion is in the module.
-13. **Starting in the middle** is close, not equal: after two strides the trunk is within 0.5 mm of the walker that never stopped, feet within 7 mm (14 at worst).
+9. **Grazing deer** hump at the withers: the neck bends down but the skin over the shoulder, which is not ours, bunches up. Bones for the shoulder blades are needed.
+10. **The herd crowds.** Its members keep fixed places, and their pictures overlap; there is no keeping apart. That belongs with `mind.ts`.
+11. **Gust waves in the meadow** are there in the numbers but weak to the eye at this low view; the light on bent grass, which shows them in life, is not in our plain drawing.
+12. **The jelly's veils** hang like straps. They need cloth, not strips.
+13. **Fish** do not see walls or plants except by a push that the caller gives.
+14. **Fur, feathers and skin folds** have the means (`Chain`, `Soft`), but only tails, a belly spring and bell threads use them in the films. Ears flick and do not yet lag.
+15. **Snow, weed, flock, hovering, hopper and ring** are shown as plain bodies only, not against another branch's forms. Weed blades and the fans are drawn by the film; only the stalk's and the water's motion is in the module.
+16. **Starting in the middle** is close, not equal: after two strides the trunk is within 0.5 mm of the walker that never stopped, feet within 7 mm (14 at worst).
 
 **What was not better before:** the old deer's hooves did not slide either. What the new one adds is everything between two acts, and the weight.
 
