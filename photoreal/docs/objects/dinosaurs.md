@@ -27,6 +27,8 @@ Built on `cloud/creature-generator`: its body builder was the newest (it holds t
 
 No second builder was written.
 
+Tests run after the merges (all crates touched, plus `other-peoples` and `living-places`): all pass but three, and those three fail with the same words on the branches they came from, before anything here was changed: `body` `both_sides_mirror`, `animals-2` `feet_stand_where_they_are_told`, `feathers` `folding_is_one_smooth_motion`. The tests of `birds-2` do not build under `cargo test --release` (its crates disagree on the panic setting); `birds-2` itself is not used here, only `feathers`.
+
 ## 3. Method
 
 1. **Record** (`records/NAME.body`): bones with measured lengths, bulk as lofts, muscles, skin gaps, horn. Metres.
