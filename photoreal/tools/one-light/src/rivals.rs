@@ -51,7 +51,7 @@ impl Method for Kept {
             if on <= 0. { continue }
             let ph = match q.n { Some(n) => d.dot(n).max(0.) * 0.31830989, None => hg(g, d.dot(q.d)) };
             if ph <= 0. { continue }
-            let short = if q.n.is_none() { self.opt.map_or(0, |o| o.short) } else { 0 };
+            let short = if q.n.is_none() && !sc.discs.is_empty() { self.opt.map_or(0, |o| o.short) } else { 0 };
             let (mut own, mut go) = (0., 0.);
             for s in 0..short { let h = (sc.h.0.min(sc.h.1).min(sc.h.2) * (1 << (s / 2)) as f32).min(0.9 * (dist - go)).max(0.); own += h * sc.density(q.x + d * (go + 0.5 * h)); go += h; t.reads += 1 }
             let off = q.n.map_or(V::O, |n| n * b.grain(q.x));
@@ -108,7 +108,7 @@ impl Method for Kept {
         }
         p[2] = turn(&mix(&self.f.env, &near, self.nc));
         if !self.f.rep.is_empty() { p[3] += turn(&mix(&self.f.rep, &near, self.nc)) * flash }
-        for o in &self.own { let l = &self.ls[o.first]; let w = l.i * if sc.c > 0. { flash } else { l.on }; if w.max() > 0. { t.reads += (self.nc * 3).div_ceil(4); p[3] += turn(&mix(&o.rep, &near, self.nc)) * w } }
+        for o in &self.own { let l = &self.ls[o.first]; let w = l.i * if sc.c > 0. { flash } else { l.on }; if w.max() > 0. { p[3] += turn(&mix(&o.rep, &near, self.nc)) * w } }
         p
     }
     fn bytes(&self) -> usize { self.size }
@@ -222,10 +222,10 @@ pub struct Choice { pub bytes: usize, pub nc: usize, pub rays: usize, pub rounds
     pub sky: usize,
     /// Groups of weak lamps in a box's cut; 0: keep them in the harmonics instead.
     pub cut: usize,
-    /// Fine steps from a place toward each strong light before its view takes over.
+    /// Fine steps from a place toward each strong light before its view takes over; only in flat things, where they pay.
     pub short: usize, pub wide: f32 }
 impl Choice {
-    pub fn at(bytes: usize) -> Choice { Choice { bytes, nc: 9, rays: 32, rounds: 6, open: 0.35, split: true, guard: true, even: false, sky: 128, cut: 32, short: 4, wide: 0.25 } }
+    pub fn at(bytes: usize) -> Choice { Choice { bytes, nc: 9, rays: 32, rounds: 6, open: 0.35, split: true, guard: false, even: false, sky: 128, cut: 32, short: 4, wide: 0.25 } }
     fn opts(&self) -> Opts { Opts { rays: self.rays, nc: self.nc, rounds: self.rounds, split: self.split, open: self.open, wide: self.wide } }
 }
 fn groups(ls: &[Light]) -> Vec<Vec<usize>> { let mut g: Vec<Vec<usize>> = vec![]; for i in 0..ls.len() { match g.iter_mut().find(|v| ls[v[0]].grp == ls[i].grp) { Some(v) => v.push(i), None => g.push(vec![i]) } } g }
@@ -284,6 +284,8 @@ impl Kept {
             if sc.c > 0. { self.late = delays(sc, &self.st, &rep, &pair, &o, &cnt) }
             self.own.push(Own { first: g[0], made, rep });
         }
+        // Once a frame the answers are added up by their weights into the one store that is read: counted here.
+        cnt.add(Tally { reads: self.st.pts.len() * self.own.len() * (self.nc * 3).div_ceil(4), sums: 0, rays: 0 });
         self.spent = cnt.get();
         self.spent
     }

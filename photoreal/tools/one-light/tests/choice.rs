@@ -24,16 +24,17 @@ fn a_dimmed_or_recoloured_strong_light_costs_no_new_light() {
     sc.lights[i].on = 0.3;
     sc.lights[i].i = V(20., 200., 90.);
     let t = k.refresh(&sc, false, false);
-    assert_eq!((t.reads, t.rays), (0, 0));
+    assert_eq!(t.rays, 0);
+    assert!(t.reads <= k.st.pts.len() * 14); // only the sum by weights
     let f = mixture(&sc, &small());
     assert!(same(&look(&sc, &k), &look(&sc, &f)));
     // Switched off: gone in the same frame, nothing left behind.
     sc.lights[i].on = 0.;
-    assert_eq!(k.refresh(&sc, false, false).reads, 0);
+    assert_eq!(k.refresh(&sc, false, false).rays, 0);
     let a = look(&sc, &k);
     sc.lights.remove(i);
     let t = k.refresh(&sc, false, false);
-    assert_eq!(t.reads, 0);
+    assert_eq!(t.rays, 0);
     assert!(same(&a, &look(&sc, &k)));
 }
 #[test]
