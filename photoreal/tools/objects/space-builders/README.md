@@ -9,6 +9,7 @@ Things built beyond the ground, grown from records, held to a physical budget, d
 | `./round.sh "ring span" "w=1920 h=1080 spp=48"` | draws named shots of `shots.txt` into `out/` (`-` for all) |
 | `./run.sh NAME SCENE "render keys" "develop keys"` | one picture; `band=near` or `band=thermal` for other bands |
 | `./film.sh 168` | the flight to the door; can be stopped and started |
+| `./bands.sh "w=960 h=540 spp=10"`, `./relatives.sh` | sheets: six places in three bands; four designs with relatives and mixes |
 | `python3 far_view.py out/far` | a star and a galaxy with swarms, seen from far, in two bands |
 
 `records/` holds the builders, `records/peoples/` the peoples (version 1 of `cloud/settlements`). `src/`: `budget` physics, `parts` things that work, `skin` surfaces, `scenes`, `places`, `great` places, `far`, `globe` closed forms, `trace` light, `dials` who built and where.
