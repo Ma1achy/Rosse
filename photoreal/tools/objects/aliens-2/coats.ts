@@ -13,6 +13,7 @@ export const threestep: Coat = {
 export const glazier: Coat = {
   body: c({ back: [0.150, 0.125, 0.110], belly: [0.62, 0.55, 0.45], under: 0.55, pebble: 0.002, crease: 0.2, gloss: 0.2 }),
   fur: c({ back: [0.185, 0.150, 0.125], belly: [0.62, 0.54, 0.43], under: 0.52, pebble: 0.0022, bump: 0.4, crease: 0.3, gloss: 0.15, against: true, fur: { L: 0.0165, n: 7.5e6, w: 0.00010, lift: 0.34, clump: 0.17, tip: [1.25, 1.22, 1.18] } }),
+  lap: c({ back: [0.36, 0.305, 0.245], belly: [0.60, 0.52, 0.42], under: 0.45, tip: [[0.17, 0.138, 0.116], 0.45, 0.8], pebble: 0.0022, bump: 0.4, crease: 0.3, gloss: 0.15, fur: { L: 0.011, n: 7.5e6, w: 0.00010, lift: 0.28, clump: 0.12, tip: [1.25, 1.22, 1.18] } }),
   face: c({ back: [0.175, 0.140, 0.115], belly: [0.62, 0.53, 0.42], under: 0.40, tip: [[0.085, 0.066, 0.062], 0.80, 0.97], pebble: 0.0013, bump: 0.7, crease: 0.35, fold: 0.004, gloss: 0.34, against: true, fur: { L: 0.0058, n: 1.3e7, w: 0.00008, lift: 0.22, clump: 0.10, tip: [1.2, 1.15, 1.1] } }),
   palm: c({ back: [0.105, 0.080, 0.078], belly: [0.33, 0.22, 0.19], under: 0.5, tip: [[0.30, 0.26, 0.21], 0.75, 0.95], pebble: 0.0017, bump: 0.85, crease: 0.8, fold: 0.006, gloss: 0.38, mud: 0.012 }),
   tail: c({ back: [0.080, 0.066, 0.064], pebble: 0.0045, bump: 1, crease: 0.4, gloss: 0.40, mud: 0.03 }), glass: c({ back: [0.72, 0.65, 0.52], pebble: 0.002 }) };
@@ -22,7 +23,7 @@ export const lampfisher: Coat = {
   body: c({ back: bark, belly: [0.105, 0.080, 0.066], under: 0.3, mark: [0.125, 0.090, 0.066], blots: [0.09, 0.14, 3.5], pebble: 0.013, bump: 0.9, crease: 0.75, fold: 0.055, gloss: 0.18, against: true }),
   leg: c({ back: [0.075, 0.056, 0.046], mark: [0.160, 0.130, 0.100], rings: [9, 0.22, 0.6], pebble: 0.009, bump: 0.9, crease: 0.85, fold: 0.032, gloss: 0.2, mud: 0.14 }),
   face: c({ back: [0.055, 0.040, 0.035], belly: [0.30, 0.225, 0.150], under: 0.10, tip: [[0.028, 0.024, 0.024], 0.45, 0.80], pebble: 0.0052, bump: 0.85, crease: 0.45, fold: 0.018, gloss: 0.42 }),
-  rib: c({ back: [0.100, 0.070, 0.052], pebble: 0.006, bump: 0.7, crease: 0.5, gloss: 0.35 }), mirror: c({ back: [0.075, 0.052, 0.042], pebble: 0.010, bump: 0.8, crease: 0.4, gloss: 0.3, sheet: 'mirror', plate: 0.034 }) };
+  rib: c({ back: [0.100, 0.070, 0.052], pebble: 0.006, bump: 0.7, crease: 0.5, gloss: 0.35 }), mirror: c({ back: [0.075, 0.052, 0.042], pebble: 0.010, bump: 0.8, crease: 0.4, gloss: 0.3, sheet: 'mirror', plate: 0.052 }) };
 /** TWAIN. The crown keeps every photon of a red sun and is almost black; the walker has never needed a colour at all: what shows is its own tissue and the light it lives by. */
 export const twain: Coat = {
   body: c({ back: [0.13, 0.095, 0.080], pebble: 0.01 }),
@@ -36,7 +37,7 @@ export const moorling: Coat = {
   body: c({ back: [0.095, 0.100, 0.115], belly: [0.60, 0.52, 0.42], under: 0.45, mark: [0.20, 0.195, 0.20], blots: [0.05, 0.12, 2.5], pebble: 0.0035, bump: 0.8, crease: 0.5, fold: 0.016, gloss: 0.35, against: true }),
   face: c({ back: [0.080, 0.084, 0.098], belly: [0.62, 0.52, 0.40], under: 0.38, tip: [[0.44, 0.22, 0.075], 0.72, 0.98], pebble: 0.0026, bump: 0.7, crease: 0.35, fold: 0.008, gloss: 0.5 }),
   rib: c({ back: [0.100, 0.092, 0.098], pebble: 0.0035, bump: 0.7, crease: 0.6, fold: 0.014, gloss: 0.4 }), leg: c({ back: [0.105, 0.095, 0.095], tip: [[0.40, 0.24, 0.12], 0.90, 1], pebble: 0.0035, bump: 0.9, crease: 0.9, fold: 0.012, gloss: 0.35 }),
-  wing: c({ back: [0.33, 0.235, 0.165], mark: [0.52, 0.215, 0.040], rings: [1.15, 0.30, 0.10], tran: [0.44, 0.215, 0.085], pebble: 0.004, gloss: 0.35, sheet: 'web', vein: 2.2 }) };
+  wing: c({ back: [0.150, 0.172, 0.180], mark: [0.56, 0.300, 0.060], rings: [1.0, 0.07, 0.0], tran: [0.200, 0.262, 0.262], pebble: 0.004, gloss: 0.35, sheet: 'web', vein: 2.2 }) };
 /** WEIR. As old as the rock and the colour of it, banded where dust and algae have run; the strings are clean pale horn, for they are combed every day. */
 export const weir: Coat = {
   body: c({ back: [0.150, 0.125, 0.092], belly: [0.225, 0.180, 0.135], under: 0.3, mark: [0.075, 0.095, 0.042], blots: [1.1, 0.34, 1.6], pebble: 0.085, bump: 1, crease: 1, fold: 0.46, gloss: 0.16 }),
