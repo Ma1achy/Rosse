@@ -61,15 +61,20 @@ fn vt_gas_direct_with_heights(sys: u32, pl: vec3f, fpl: f32) -> VtGasAndHeights 
   g.gd.young *= share * cg_births(c.thin);
   g.gd.dig *= share * cg_births(c.thin);
   // Loose gas is given as a density: as much warm gas in the layer's own law as makes it here.
+  var loose = 0.0;
   if (c.gas > 0.0) {
     let amp = vt_tables[vt_sys_row + VT_SYS_COMP + 5u].y;
+    let sheet = g.gd.a.x + g.gd.a.y + g.gd.a.z + g.gd.a.w;
+    loose = amp * c.gas * 2.0 * g.hs.h.z;
+    loose = loose / max(loose + sheet, 1e-30);
     g.gd.d = clamp(g.gd.d, -12.0 * g.hs.h.z, 12.0 * g.hs.h.z);
     g.gd.a.z += amp * c.gas / vt_sech2(g.gd.d, g.hs.h.z);
   }
   // No step longer than the way to the sheet from any side, nor than two cells where strands meet.
   var far = abs(g.gd.d);
   if (c.gas > 0.0) { far = min(far, 4.0 * cell); }
-  vt_hint = vec3f(far / speed, 1.0 / speed, min(g.hs.h.x, min(g.hs.h.y, g.hs.h.z)));
+  // Loose gas is smooth over a cell: where it is most of what is there, a thin sheet's height does not set the step.
+  vt_hint = vec3f(far / speed, 1.0 / speed, max(min(g.hs.h.x, min(g.hs.h.y, g.hs.h.z)), 0.5 * cell * loose));
   return g;
 }
 
