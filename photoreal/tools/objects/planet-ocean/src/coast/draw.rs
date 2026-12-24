@@ -9,7 +9,7 @@ const PI: f32 = std::f32::consts::PI;
 impl Scene {
     /// Surface of the sea at rest place x, y with everything the coast does to it.
     pub fn coast_surf(&self, r: &mut Reader, x: f32, y: f32, fp: f32) -> (Surface, Surf) {
-        let c = self.coast.as_ref().unwrap(); let mut s = r.read(x, y, fp, true); let l = c.loc(x, y); let mut u = c.surf(&l, x, y, self.t, fp, true); let k = if u.h < u.bed { 0.0 } else { u.calm }; s.damp(k); let e = (0.5 * fp).clamp(0.02, 3.0); let thin = -u.bed < 0.9 && l.kr > 0.0 && l.wall < 3.0; let w = std::f32::consts::TAU / c.period();
+        let c = self.coast.as_ref().unwrap(); let mut s = r.read(x, y, fp, true); let l = c.loc(x, y); let mut u = c.surf(&l, x, y, self.t, fp, true); let k = if u.h < u.bed { 0.0 } else { u.calm }; s.damp(k); let e = (0.5 * fp).clamp(0.02, 3.0).max(0.10 * u.thin * u.fresh); /* tumbling water is felt over a tenth of its height */ let thin = -u.bed < 0.9 && l.kr > 0.0 && l.wall < 3.0; let w = std::f32::consts::TAU / c.period();
         let mut q = [[0f32; 3]; 4]; for (i, (a, b)) in [(e, 0.0), (-e, 0.0), (0.0, e), (0.0, -e)].into_iter().enumerate() { let m = if thin { c.loc(x + a, y + b) } else { let mut m = l; m.x += a; m.y += b; m.t += ((l.dx * a + l.dy * b) * l.k / w) as f64; let cs = c.crest(a, b); m.c += cs; m }; let v = c.surf(&m, x + a, y + b, self.t, fp, false); q[i] = [v.run * v.dx, v.run * v.dy, v.h.max(v.bed - 0.05)]; }
         let h = 0.5 / e; let d = |a: usize, b: usize, z: usize| (q[a][z] - q[b][z]) * h; let px = [1.0 + s.xx + d(0, 1, 0), s.xy + d(0, 1, 1), s.sx + d(0, 1, 2)]; let py = [s.xy + d(2, 3, 0), 1.0 + s.yy + d(2, 3, 1), s.sy + d(2, 3, 2)]; u.n = unit(cross(px, py)); s.h += u.h; s.x += u.run * u.dx; s.y += u.run * u.dy; (s, u)
     }
