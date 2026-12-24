@@ -7,7 +7,7 @@
  "group": "life",
  "honesty": "plausible",
  "sources": [],
- "idea": "Air of forty-five bars is heavier than dry foam wood, so what dies here falls up, and the dead of a forest gather in a raft that shades the living.",
+ "idea": "Air of forty bars is heavier than dry foam wood, so what dies here falls up, and the dead of a forest gather in a raft that shades the living.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -27,27 +27,27 @@
    "mass": 1,
    "lum": 1,
    "teff": 5770,
-   "far": 2.135
+   "far": 2.051
   }
  ],
  "moons": [],
  "rings": false,
  "air": {
-  "p": 45,
+  "p": 40,
   "mix": {
    "CO2": 1
   }
  },
  "T": 17,
  "swing": 1,
- "wind": 0.6,
+ "wind": 0.1,
  "liquid": {
   "what": "water",
   "cover": 0.3
  },
  "ground": "Black soft ground, slow rivers.",
  "weather": "Air thicker than spray; no storms; slow warm drizzle.",
- "sky": "A dark torn raft at 1.4 km, white light in the holes.",
+ "sky": "A dark torn raft at 1 km, white light in the holes.",
  "life": {
   "chem": "water-carbon",
   "feeds": "light",
@@ -113,8 +113,8 @@
   "life": {
    "on": "ground",
    "p": [
-    5.63,
-    360
+    5,
+    320
    ]
   }
  },
@@ -129,7 +129,7 @@
   "g": 8.8,
   "seed": 245,
   "air": {
-   "p": 45,
+   "p": 40,
    "mix": {
     "CO2": 1
    },
@@ -222,12 +222,12 @@
    }
   ],
   "ceiling": {
-   "z": 1400,
+   "z": 1000,
    "holes": [
     [
-     300,
+     450,
      1500,
-     420
+     520
     ],
     [
      -900,
@@ -315,9 +315,9 @@
     0
    ],
    "up": 4,
-   "az": 90,
-   "el": 13,
-   "fov": 70,
+   "az": 82,
+   "el": 38,
+   "fov": 84,
    "far": 14000
   },
   "film": {

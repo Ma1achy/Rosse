@@ -329,6 +329,18 @@
     "abs": true
    }
   ],
+  "guests": [
+   {
+    "thing": "stocking",
+    "on": 0,
+    "per": 0.6,
+    "skip": [
+     "pillar",
+     "tuft"
+    ],
+    "forms": 3
+   }
+  ],
   "cam": {
    "at": [
     0,

@@ -2,12 +2,12 @@
  "id": "slake",
  "name": "Slake",
  "v": 1,
- "title": "The floor that melts at nine",
+ "title": "The floor that sets at dusk",
  "seed": 496998,
  "group": "quiet",
  "honesty": "plausible",
  "sources": [],
- "idea": "By day the air is dry enough to set salt and by night damp enough to melt it, so the floor is stone at noon and a pink pool before midnight.",
+ "idea": "The salt here holds its own water and melts in it at thirty-two degrees, so the plain is a warm rose pool at noon and a stone floor by midnight, and at dusk it sets, plate by plate.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -27,7 +27,7 @@
    "mass": 0.95,
    "lum": 0.815,
    "teff": 5590,
-   "far": 0.828
+   "far": 0.8009
   }
  ],
  "moons": [],
@@ -39,29 +39,29 @@
    "O2": 0.21
   }
  },
- "T": 25,
- "swing": 12,
+ "T": 30,
+ "swing": 13,
  "wind": 6,
  "liquid": {
   "what": "brine",
   "cover": 0.1
  },
- "ground": "White salt in six-sided plates with pink water between.",
- "weather": "Dry days, damp nights.",
+ "ground": "A salt that holds ten waters: white plates by night, a rose pool by day.",
+ "weather": "Dry, still.",
  "sky": "Clear, rose low down.",
  "life": {
   "chem": "water-carbon",
   "feeds": "light",
   "stand": 0.3,
-  "plans": "salt-loving pink cells; a white thicket that lies down at evening",
+  "plans": "salt-loving rose cells; a white thicket that stands at night and melts in mid-morning",
   "web": "cells, thicket, small swimmers",
   "moves": "sinks, rises"
  },
  "people": null,
- "see": "A white plain cracked into plates, each crack filled with rose water that holds the sunset.",
- "later": "Anything heavy that is left out goes down a hand each night. There are carts under there.",
+ "see": "A white plain in plates, and between them the last rose water holding the evening.",
+ "later": "Setting gives back the heat of the day: the floor stays warm under your feet half the night. Anything heavy left out at noon is gone.",
  "stand": {
-  "where": "on the plates, early enough",
+  "where": "the shore first, the plates an hour later",
   "when": "sundown"
  },
  "look": {
@@ -88,17 +88,17 @@
   "wild-worlds"
  ],
  "needs": [
-  "ground that is solid or liquid by the hour"
+  "ground that is solid or liquid by its warmth"
  ],
  "lends": [
-  "melting floor"
+  "setting floor"
  ],
  "asks": {
   "ground": {
    "on": "ground",
    "T": [
     -270,
-    30
+    35
    ]
   },
   "life": {
@@ -110,7 +110,7 @@
   }
  },
  "broken": [],
- "moment": "the ten minutes when the plates begin to float",
+ "moment": "the ten minutes when the plates meet and the last water closes",
  "smell": "sea, violets",
  "sound": "a creak that runs for kilometres",
  "compose": "Nearly nothing: one level line, plates getting smaller, all the colour in the water.",
@@ -125,7 +125,7 @@
     "N2": 0.79,
     "O2": 0.21
    },
-   "T": 298,
+   "T": 303,
    "haze": [
     [
      "salt",
@@ -160,10 +160,10 @@
      "f": "plates",
      "w": 2.6,
      "wob": 0.16,
-     "lo": 0.02,
-     "hi": 0.13
+     "lo": 0.03,
+     "hi": 0.07
     },
-    "amp": 0.1
+    "amp": 0.085
    },
    {
     "do": "add",
@@ -172,7 +172,7 @@
      "w": 60,
      "rough": 0.35
     },
-    "amp": 0.1
+    "amp": 0.035
    },
    {
     "do": "add",
@@ -180,7 +180,7 @@
      "f": "rolls",
      "w": 0.5
     },
-    "amp": 0.006
+    "amp": 0.003
    },
    {
     "do": "add",
@@ -220,9 +220,9 @@
   "coats": [
    {
     "c": [
-     0.84,
-     0.47,
-     0.42
+     0.9,
+     0.33,
+     0.32
     ],
     "by": "z",
     "lo": 0.05,
@@ -244,9 +244,9 @@
     0,
     0
    ],
-   "up": 1.7,
+   "up": 3.2,
    "az": 90,
-   "el": -3,
+   "el": -11,
    "fov": 60,
    "far": 30000
   },
