@@ -4,7 +4,7 @@
 //     solid(p) = depth(p) * rest + sum over sizes of [ keep_k * depth(middle of p's block) + luck_k ] - open cracks > 0
 // So faces are joint planes, corners are true corners, a block that outlasts the one below it is a roof, and a joint that opened is a chimney.
 // Sizes under two pixels leave their share to `rest`, whose mean is the same: nothing moves when finer sizes join.
-use super::{m::*, noise::*, relief::*};
+use super::{det::Same, m::*, noise::*, relief::*};
 /// What a rock is, as numbers. A new rock is a new row.
 #[derive(Clone, Copy, Debug)] pub struct Rock {
     pub name: &'static str,
@@ -60,12 +60,12 @@ impl Mass {
     pub fn new(rel: Relief, rock: Rock, seed: u32) -> Mass {
         let (dx, dy) = (rel.lie.to.0, rel.lie.to.1); let nb = V(rel.lie.dip * dx, rel.lie.dip * dy, 1.0).unit(); let mut lv = vec![]; let mut l = rock.big; let mut rest = 1.0f32; let mut k = 0; let mut r = Rng::new(seed as u64, 5);
         while l > 0.002 { // frames of the sizes turn a little against each other, as real sets do; more where the joints are loose
-            let t = (1.0 - rock.order) * 1.2 + 0.10; let turn = (r.u() - 0.5) * 2.0 * t; let a0 = rock.strike[0] + turn; let a1 = rock.strike[1] + turn + (r.u() - 0.5) * 0.25; let tip = V((r.u() - 0.5) * t, (r.u() - 0.5) * t, 1.0); let c = (nb * 1.0 + V(tip.0, tip.1, 0.0) * 0.5).unit(); let f = |a: f32, lean: f32| { let v = V(-a.sin(), a.cos(), lean); (v - c * v.dot(c) * 0.85).unit() };
-            let a = f(a0, (r.u() - 0.5) * 0.35); let b = f(a1, (r.u() - 0.5) * 0.35); let keep = rest * rock.keep * (l.min(10.0) / 10.0).powf(rock.calm.max(0.0) * 1.5); rest -= keep; let q = l.min(10.0) / 10.0; lv.push(Level { l, keep, luck: rock.luck * l * if l < 10.0 { q.powf(rock.calm) } else { (l / 10.0).powf(-0.25) }, wear: rock.wear * l * q.powf(0.5 * rock.calm) * if l > 10.0 { 10.0 / l } else { 1.0 }, a, b, c, seed: seed.wrapping_mul(31) + 100 + k, bound: 0.0 }); l *= 0.44; k += 1; }
+            let t = (1.0 - rock.order) * 1.2 + 0.10; let turn = (r.u() - 0.5) * 2.0 * t; let a0 = rock.strike[0] + turn; let a1 = rock.strike[1] + turn + (r.u() - 0.5) * 0.25; let tip = V((r.u() - 0.5) * t, (r.u() - 0.5) * t, 1.0); let c = (nb * 1.0 + V(tip.0, tip.1, 0.0) * 0.5).unit(); let f = |a: f32, lean: f32| { let v = V(-a.sn(), a.cs(), lean); (v - c * v.dot(c) * 0.85).unit() };
+            let a = f(a0, (r.u() - 0.5) * 0.35); let b = f(a1, (r.u() - 0.5) * 0.35); let keep = rest * rock.keep * (l.min(10.0) / 10.0).pw(rock.calm.max(0.0) * 1.5); rest -= keep; let q = l.min(10.0) / 10.0; lv.push(Level { l, keep, luck: rock.luck * l * if l < 10.0 { q.pw(rock.calm) } else { (l / 10.0).pw(-0.25) }, wear: rock.wear * l * q.pw(0.5 * rock.calm) * if l > 10.0 { 10.0 / l } else { 1.0 }, a, b, c, seed: seed.wrapping_mul(31) + 100 + k, bound: 0.0 }); l *= 0.44; k += 1; }
         let mut b = 0.14 * rock.column; for q in lv.iter_mut().rev() { q.bound = b; let long = rock.shape.iter().map(|s| s * s).sum::<f32>().sqrt().max(1.0); b += q.keep * q.l * 0.62 * (long * 1.3).max(1.45) + q.luck * if q.l > 20.0 { 1.0 } else { 2.0 } + 1.0 * q.wear + 0.10 * q.l * (rock.open > 0.0) as i32 as f32; }
         // thin beds, thickness lognormal
-        let mut beds = vec![]; let (lo, hi) = (rel.lo - 900.0, rel.hi + 900.0); let mut z = lo; let mut i = 0; while z < hi { beds.push(z); let u = find(&rel.unit, z); let t = match u.kind { 0 => 3.4, 1 => 0.9, _ => 0.28 } * (0.8 * bell(hash(i, 3, 3, seed), 1)).exp(); z += t.max(0.08); i += 1; }
-        let mut warp = vec![]; let mut l = 34.0f32; let mut k = 0; while l > 0.004 { warp.push((l, rock.wavy * l.powf(0.85), seed.wrapping_mul(17) + 900 + k)); l *= 0.40; k += 1; }
+        let mut beds = vec![]; let (lo, hi) = (rel.lo - 900.0, rel.hi + 900.0); let mut z = lo; let mut i = 0; while z < hi { beds.push(z); let u = find(&rel.unit, z); let t = match u.kind { 0 => 3.4, 1 => 0.9, _ => 0.28 } * (0.8 * bell(hash(i, 3, 3, seed), 1)).xp(); z += t.max(0.08); i += 1; }
+        let mut warp = vec![]; let mut l = 34.0f32; let mut k = 0; while l > 0.004 { warp.push((l, rock.wavy * l.pw(0.85), seed.wrapping_mul(17) + 900 + k)); l *= 0.40; k += 1; }
         Mass { whole: b, reach: b + rock.eaten * 2.0 + rock.chip * CHIP * 3.0, rel, rock, seed, lv, beds, warp }
     }
     pub fn bed(&self, p: V) -> Bed { self.bed_at(self.rel.lie.up(p)) }
@@ -89,7 +89,7 @@ impl Mass {
         let f = V(q.dot(g.a), q.dot(g.b), q.dot(g.c)); let sh = V(1.0, 1.0, r.shape[2].max(0.5)); let u = V(f.0 / l, f.1 / l, f.2 / (l * sh.2)); let (m, e, h) = poly(u, g.seed + 1); let d = m - u; (q + (g.a * d.0 + g.b * d.1) * l + g.c * (d.2 * l * sh.2), e * l * sh.2.min(1.0), h, 0.0)
     }
     /// How shattered the rock is here, 0.2 sound .. 2 crushed: joints come in swarms.
-    pub fn broken(&self, p: V) -> f32 { (1.9 * vn(p * (1.0 / 120.0), self.seed + 77).0 + 1.0 * vn(p * (1.0 / 37.0), self.seed + 78).0 - 0.15).exp().min(2.0) }
+    pub fn broken(&self, p: V) -> f32 { (1.9 * vn(p * (1.0 / 120.0), self.seed + 77).0 + 1.0 * vn(p * (1.0 / 37.0), self.seed + 78).0 - 0.15).xp().min(2.0) }
     /// Is p rock, seen with blocks down to `fp` metres; and how far one may go with no face between.
     pub fn at(&self, p: V, fp: f32) -> Ask { self.at_near(p, fp, false) }
     /// `near`: the asker knows a face is close, so all chips are put in at once and the sum is made once.
@@ -104,7 +104,7 @@ impl Mass {
     }
     /// The sum over blocks, for a place already moved by chips and waves.
     fn stand(&self, q: V, m0: f32, broken: f32, fp: f32) -> Ask {
-        let step = (broken * 0.75).min(1.0).powf(1.0 + 1.5 * self.rock.calm.max(0.0)); let up = self.rel.lie.up(q); let mut v = 0.0f32; let mut rest = 1.0f32; let mut face = [(0f32, 0f32); 32]; let mut nf = 0; /* faces near by: way to each, and the most that crossing it can change */ let mut qc = q; let mut before = self.whole; if self.rock.column > 0.0 { let k = smooth(1.2, 2.4, self.rock.column / fp); if k > 0.0 { let (c, e, _) = self.column(q); qc = q + (c - q) * k; face[nf] = (e, before); nf += 1; let x = 1.0 - e / (0.09 * self.rock.column); if x > 0.0 { v -= k * 0.14 * self.rock.column * x; } } }
+        let step = (broken * 0.75).min(1.0).pw(1.0 + 1.5 * self.rock.calm.max(0.0)); let up = self.rel.lie.up(q); let mut v = 0.0f32; let mut rest = 1.0f32; let mut face = [(0f32, 0f32); 32]; let mut nf = 0; /* faces near by: way to each, and the most that crossing it can change */ let mut qc = q; let mut before = self.whole; if self.rock.column > 0.0 { let k = smooth(1.2, 2.4, self.rock.column / fp); if k > 0.0 { let (c, e, _) = self.column(q); qc = q + (c - q) * k; face[nf] = (e, before); nf += 1; let x = 1.0 - e / (0.09 * self.rock.column); if x > 0.0 { v -= k * 0.14 * self.rock.column * x; } } }
         if self.rock.eaten > 0.0 { let b = self.bed_at(up); let k = smooth(1.2, 3.0, b.thick / fp); v -= self.rock.eaten * (b.thick.min(3.0) * (0.55 - b.hard)) * k; let e = b.up.min(1.0 - b.up) * b.thick; face[nf] = (e, 2.0 * self.rock.eaten); nf += 1; v -= 0.10 * self.rock.eaten * b.thick.min(1.0) * k * (1.0 - e / (0.06 + 0.10 * b.thick)).max(0.0); }
         for g in &self.lv { let k = smooth(1.0, 2.2, g.l / fp); if k <= 0.0 { break; } let (m, e, h, gap) = self.block(g, if g.l > self.rock.column * 1.45 { qc } else { q }, up, broken); let keep = g.keep * k * if g.l > 20.0 { 1.0 } else { step }; rest -= keep; let soft = if g.l > 20.0 { 1.0 } else { broken };
             v += keep * self.rel.depth(m) + soft * k * g.luck * luck(h, 1); let x = 1.0 - e / (self.rock.wide * g.l); if x > 0.0 { v -= k * g.wear * x * x; } if gap > 0.0 { v -= k * 0.10 * g.l * gap; } face[nf] = (e, before); nf += 1; before = g.bound;
@@ -113,7 +113,7 @@ impl Mass {
         let all = v + rest * m0; let m = all.abs(); let mut safe = m * 0.5; for (e, c) in &face[..nf] { safe = safe.min((0.7 * e).max(0.4 * (m - 2.0 * c))); } Ask { v: all, safe }
     }
     /// The block of size nearest `l` that holds p: for scars, stains and tones that belong to whole blocks.
-    pub fn name(&self, p: V, l: f32, fp: f32) -> (u32, f32) { let g = self.lv.iter().min_by(|a, b| (a.l / l).ln().abs().total_cmp(&(b.l / l).ln().abs())).unwrap(); let q = self.bent(p, fp); let q = if self.rock.column > 0.0 && l > self.rock.column { self.column(q).0 } else { q }; let (_, e, h, _) = self.block(g, q, self.rel.lie.up(q), self.broken(p)); (h, e) }
+    pub fn name(&self, p: V, l: f32, fp: f32) -> (u32, f32) { let g = self.lv.iter().min_by(|a, b| (a.l / l).lg().abs().total_cmp(&(b.l / l).lg().abs())).unwrap(); let q = self.bent(p, fp); let q = if self.rock.column > 0.0 && l > self.rock.column { self.column(q).0 } else { q }; let (_, e, h, _) = self.block(g, q, self.rel.lie.up(q), self.broken(p)); (h, e) }
     /// Layers of blocks read for a point at this footprint, and noises.
     pub fn work(&self, fp: f32) -> (usize, usize) { (self.lv.iter().filter(|g| g.l > 2.0 * fp).count(), self.warp.iter().filter(|g| g.0 > 1.6 * fp).count()) }
 }

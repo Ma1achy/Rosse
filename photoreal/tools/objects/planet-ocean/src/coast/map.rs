@@ -10,7 +10,7 @@
 //!
 //! All with + - * / and root and `det.rs`, each pass writing only its own cells from the pass before: same bits on any machine and any
 //! number of threads. Exact: linear dispersion and the linear run on its grid. Published fits: breaking, loss, set-up. OURS: marked.
-use super::det;
+use super::det::{self, Same};
 use crate::core::*;
 #[derive(Clone, Copy, Debug)] pub struct Swell { /** deep height (significant), m */ pub hs: f32, pub period: f32, /** way it runs, rad; within some 60 degrees of -x */ pub dir: f32 }
 pub struct Input<'a> { pub n: usize, pub cx: f32, pub cy: f32, pub half: f32, pub swell: Swell, /** ground over still water, m */ pub bed: &'a (dyn Fn(f32, f32) -> f32 + Sync), /** 1: solid rock, 0: loose */ pub hard: &'a (dyn Fn(f32, f32) -> f32 + Sync), pub g: f32 }
@@ -77,8 +77,8 @@ impl Map {
         let mut rest = vec![[0f32; 2]; n * n]; par(&mut rest, n, |j, r| for (i, o) in r.iter_mut().enumerate() { let z = j * n + i; if !wet[z] || !t[z].is_finite() { continue; } let (s, c) = det::sin_cos(w * t[z]); let (s, c) = (s as f32, c as f32); let m = gw[z]; *o = [full[z][0] - (m[0] * c - m[1] * s), full[z][1] - (m[0] * s + m[1] * c)]; });
         // the small correction to the arrival, kept whole along the way of the front
         let mut ord: Vec<u32> = (0..(n * n) as u32).filter(|o| wet[*o as usize] && t[*o as usize].is_finite()).collect(); ord.sort_by(|a, b| t[*a as usize].total_cmp(&t[*b as usize]).then(a.cmp(b))); let mut lag = vec![0f64; n * n]; let mut seen = vec![false; n * n];
-        for o in &ord { let o = *o as usize; let mut m = 0.0; let mut c = 0.0; for q in near(n, o).into_iter().flatten() { if seen[q] { m += lag[q]; c += 1.0; } } let m = if c > 0.0 { m / c } else { 0.0 }; let a = gf[o]; let e = det::atan2(a[1] as f64, a[0] as f64); let e = if a[0].hypot(a[1]) < 0.04 { m } else { m + det::wrap(e - m) }; lag[o] = m + (e - m).clamp(-0.4, 0.4); seen[o] = true; }
-        let mut tt: Vec<[f32; 2]> = (0..n * n).map(|o| if seen[o] { [(t[o] + lag[o] / w) as f32, gf[o][0].hypot(gf[o][1])] } else { [0.0; 2] }).collect(); even(&mut tt, &seen, n, 6);
+        for o in &ord { let o = *o as usize; let mut m = 0.0; let mut c = 0.0; for q in near(n, o).into_iter().flatten() { if seen[q] { m += lag[q]; c += 1.0; } } let m = if c > 0.0 { m / c } else { 0.0 }; let a = gf[o]; let e = det::atan2(a[1] as f64, a[0] as f64); let e = if a[0].hyp(a[1]) < 0.04 { m } else { m + det::wrap(e - m) }; lag[o] = m + (e - m).clamp(-0.4, 0.4); seen[o] = true; }
+        let mut tt: Vec<[f32; 2]> = (0..n * n).map(|o| if seen[o] { [(t[o] + lag[o] / w) as f32, gf[o][0].hyp(gf[o][1])] } else { [0.0; 2] }).collect(); even(&mut tt, &seen, n, 6);
         // way of travel
         let mut way = vec![[0f32; 2]; n * n]; par(&mut way, n, |j, r| for (i, o) in r.iter_mut().enumerate() { let z = j * n + i; if !seen[z] { continue; } let f = |a: Option<usize>, b: Option<usize>| { let u = a.filter(|q| seen[*q]); let v = b.filter(|q| seen[*q]); let c = u.is_some() as i32 + v.is_some() as i32; if c == 0 { 0.0 } else { (tt[v.unwrap_or(z)][0] - tt[u.unwrap_or(z)][0]) / c as f32 } }; let q = near(n, z); *o = [f(q[0], q[1]), f(q[2], q[3])]; }); even(&mut way, &seen, n, 12); for o in way.iter_mut() { let l = (o[0] * o[0] + o[1] * o[1]).sqrt(); if l > 0.0 { o[0] /= l; o[1] /= l; } }
         // breaking, along the way of the front, in the order it arrives
@@ -98,7 +98,7 @@ impl Map {
         let flow = currents(n, dx, &soft, &wet, &way, &sm, hs, per_s, g);
         // white water off rocks: it leaves where waves meet a wall, spreads, and drifts down the wave
         let mut left = vec![f64::INFINITY; n * n]; let mut from: Vec<u32> = (0..(n * n) as u32).collect(); let mut push = vec![0f32; n * n]; for o in 0..n * n { if seen[o] && near(n, o).into_iter().flatten().any(|q| !wet[q] && bed[q][1] > 0.5) { left[o] = 0.0; push[o] = (sm[o][1] / (0.8 * hs as f32)).min(1.6); } }
-        if any { let r = 0.17 * (g * hs).sqrt() + 0.25; march(n, dx, &|o| if seen[o] { 1.0 / (r + 0.35 * (flow[o][0] as f64).hypot(flow[o][1] as f64)) } else { f64::INFINITY }, &mut left, Some(&mut from)); }
+        if any { let r = 0.17 * (g * hs).sqrt() + 0.25; march(n, dx, &|o| if seen[o] { 1.0 / (r + 0.35 * flow[o][0].hyp(flow[o][1]) as f64) } else { f64::INFINITY }, &mut left, Some(&mut from)); }
         let up0 = |o: usize| { let q = src[o] as usize; let (i, j) = ((q % n) as i64, (q / n) as i64); let r = ((0.9 * hs / 0.06 / dx) as i64).clamp(2, 12); let b = |k: i64| { let a = (i + (k as f64 * way[q][0] as f64) as i64).clamp(0, n as i64 - 1); let c = (j + (k as f64 * way[q][1] as f64) as i64).clamp(0, n as i64 - 1); (bed[(c * n as i64 + a) as usize][0] as f64).clamp(-1.2 * hs, 1.2 * hs) }; ((b(r) - b(-r)) / (2.0 * r as f64 * dx)).clamp(0.01, 0.5) };
         let mut shore: Vec<[f32; 2]> = vec![[0.0; 2]; n * n]; par(&mut shore, n, |j, r| for (i, o) in r.iter_mut().enumerate() { let z = j * n + i; let q = src[z] as usize; let b = up0(z); let a = tt[q][1] as f64; let up = runup(b, hs * a.min(1.2), per_s, g).0; let d = (-soft[z][0] as f64).max(0.0); let db = (hs * a / 0.78).max(0.1); *o = [b as f32, (up * smooth(1.0, 0.0, (d / db) as f32) as f64) as f32]; }); let all = vec![true; n * n]; even(&mut shore, &all, n, 8);
         for o in 0..n * n { let q = src[o] as usize; let m = &mut p.d[o]; m[T] = tt[q][0]; m[A] = tt[q][1]; m[DX] = way[q][0]; m[DY] = way[q][1]; m[RC] = rest[q][0]; m[RS] = rest[q][1]; if seen[o] { m[UX] = flow[o][0]; m[UY] = flow[o][1]; } for k in 0..4 { m[H + k] = sm[q][k]; m[S + k] = sm[q][4 + k]; } m[XI] = sm[q][8]; m[PAST] = sm[q][9]; m[K] = kk[q][0] as f32; m[BED] = if !wet[o] && bed[o][1] > 0.5 { soft[q][0] } else { soft[o][0] };

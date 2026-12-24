@@ -32,7 +32,12 @@ pub fn number(w: f64, d: f64, g: f64) -> f64 { let mut k = w * w / g / tanh(w * 
 pub fn group(k: f64, d: f64) -> f64 { let x = 2.0 * k * d; if x > 40.0 { return 0.5; } let e = exp(x); 0.5 * (1.0 + 2.0 * x / (e - 1.0 / e)) }
 /// Angle brought to -pi..pi.
 pub fn wrap(a: f64) -> f64 { a - TAU * whole(a / TAU) }
+/// The same for 32-bit numbers, for the ground and the rock a map is solved on: worked in doubles, rounded once.
+pub trait Same { fn hyp(self, o: f32) -> f32; fn xp(self) -> f32; fn lg(self) -> f32; fn pw(self, y: f32) -> f32; fn sn(self) -> f32; fn cs(self) -> f32; fn snc(self) -> (f32, f32); }
+impl Same for f32 { fn hyp(self, o: f32) -> f32 { (self * self + o * o).sqrt() } fn xp(self) -> f32 { exp(self as f64) as f32 } fn lg(self) -> f32 { ln(self as f64) as f32 } fn pw(self, y: f32) -> f32 { pow(self as f64, y as f64) as f32 } fn sn(self) -> f32 { sin(self as f64) as f32 } fn cs(self) -> f32 { cos(self as f64) as f32 } fn snc(self) -> (f32, f32) { let v = sin_cos(self as f64); (v.0 as f32, v.1 as f32) } }
 #[cfg(test)] mod tests { use super::*;
     #[test] fn agree_with_the_library() { for i in -400..400 { let x = i as f64 * 0.137; assert!((sin(x) - x.sin()).abs() < 1e-12 && (cos(x) - x.cos()).abs() < 1e-12); assert!((exp(x * 0.2) / (x * 0.2).exp() - 1.0).abs() < 1e-12); if x > 0.0 { assert!((ln(x) - x.ln()).abs() < 1e-12); assert!((tanh(x) - x.tanh()).abs() < 1e-12); } assert!((atan2(x, 1.7) - x.atan2(1.7)).abs() < 1e-12 && (atan2(x, -0.3) - x.atan2(-0.3)).abs() < 1e-12); } }
+    /// Nothing the map is made of may call the platform's own functions.
+    #[test] fn no_library_functions_in_the_map() { for (n, t) in [("map", include_str!("map.rs")), ("site", include_str!("site.rs")), ("mass", include_str!("mass.rs")), ("relief", include_str!("relief.rs")), ("noise", include_str!("noise.rs")), ("brick", include_str!("brick.rs"))] { for f in ["hypot", "sin", "cos", "sin_cos", "exp", "ln", "powf", "tanh", "atan2", "cbrt"] { assert!(!t.contains(&format!(".{f}(")), "{n} calls {f}"); } } }
     #[test] fn waves_obey_their_law() { for d in [0.3, 3.0, 30.0, 300.0] { let k = number(0.6, d, 9.81); assert!((9.81 * k * tanh(k * d) - 0.36).abs() < 1e-9); } }
 }
