@@ -34,13 +34,34 @@
  "maker": "spacecraft",
  "numbers": {
   "au": 1.26,
-  "ecc": 0.09
+  "ecc": 0.09,
+  "glaze": "white",
+  "belly": 1.0,
+  "tall": 1.0,
+  "spout": 1.0,
+  "hoop": 1.0
  },
  "vary": {
   "glaze": [
    "white",
    "iron",
    "green"
+  ],
+  "belly": [
+   0.7,
+   1.15
+  ],
+  "tall": [
+   0.7,
+   1.35
+  ],
+  "spout": [
+   0.7,
+   1.25
+  ],
+  "hoop": [
+   0.45,
+   1.1
   ]
  }
 }
