@@ -68,7 +68,7 @@ export class ControlsMenu {
     const back = key && [...this.root.querySelectorAll<HTMLElement>('[data-key]')].find(e => e.dataset.key === key); if (back && !this.ask) back.focus({ preventScroll: true });
   }
   /** The key or button for something in the menu, for the device in the hand. */
-  private hint(id: string, s: string) { const d = this.o.hands.device === 'pad' ? 'pad' : 'keys', b = this.p.all(id).find(x => (x.input.startsWith('pad:') ? 'pad' : 'keys') === d); return b ? [el('span', 'hint', this.pic(b), this.say(s, 'dim'))] : []; }
+  private hint(id: string, s: string) { const d = this.o.hands.device === 'pad' ? 'pad' : 'keys', b = this.p.all(id).find(x => (x.input.startsWith('pad:') ? 'pad' : 'keys') === d); return b ? [el('span', 'cue', this.pic(b), this.say(s, 'dim'))] : []; }
   /** What a drawing means, in words, for the one that is chosen. */
   private about(e: HTMLElement | null): string {
     if (e?.classList.contains('undo')) return 'Back to the usual'; const [id, place] = (e?.dataset.key ?? '').split(' '); if (!e?.classList.contains('cell') || !slot(id ?? '')) return '';
@@ -165,7 +165,7 @@ export class ControlsMenu {
       const touch = a.device === 'touch', list = choices(a.slot, a.device).map(b => { const w = words(b, this.o.layout, this.family); return this.button([this.pic(b)], w, () => this.rebind.give(b), 'cell', `pick ${w}`); });
       q.append(this.tell(a.note ? `${a.note.replace(/\.$/, '')}. Try another` : (touch ? 'Pick one' : a.device === 'mouse' ? 'Do it with the mouse here, or pick one' : a.device === 'pad' ? a.slot.end === 'whole' ? 'Push the new stick' : 'Press the new button' : 'Press the new key'), a.note ? 'told' : 'big'));
       if (list.length) q.append(el('div', 'picks', ...list)); if (!touch) q.append(this.bar(0));
-      row.after(q); f.replaceChildren(el('span', 'hint', ...(a.device === 'pad' ? [this.say(this.rebind.old ? 'Wait to keep' : 'Wait to leave it', 'dim')] : [this.pic({ input: 'Escape' }), this.say(this.rebind.old ? 'Keep' : 'Leave it', 'dim')]), ...(this.rebind.old ? [this.pic(this.rebind.old)] : [])), ...(this.rebind.old && a.device !== 'pad' ? [this.word('Clear', () => this.rebind.clear(), 'word last')] : []));
+      row.after(q); f.replaceChildren(el('span', 'cue', ...(a.device === 'pad' ? [this.say(this.rebind.old ? 'Wait to keep' : 'Wait to leave it', 'dim')] : [this.pic({ input: 'Escape' }), this.say(this.rebind.old ? 'Keep' : 'Leave it', 'dim')]), ...(this.rebind.old ? [this.pic(this.rebind.old)] : [])), ...(this.rebind.old && a.device !== 'pad' ? [this.word('Clear', () => this.rebind.clear(), 'word last')] : []));
       if (touch) focus(q.querySelector<HTMLElement>('button') ?? undefined);
     }
     q.scrollIntoView({ block: 'nearest' });

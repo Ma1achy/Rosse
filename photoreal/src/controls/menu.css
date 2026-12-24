@@ -34,7 +34,7 @@
 .cam-menu input[type=range]:focus-visible::-moz-range-track { background: #080809; } .cam-menu input[type=range]:focus-visible::-moz-range-thumb { background: #080809; }
 .cam-menu .value { min-width: 76px; display: inline-flex; justify-content: flex-end; }
 .cam-menu footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 48px; padding: 0 18px; border-top: 2px solid var(--line); }
-.cam-menu .hint { display: inline-flex; align-items: center; gap: 6px; flex: none; } .cam-menu .last { margin-left: auto; }
+.cam-menu .cue { display: inline-flex; align-items: center; gap: 6px; flex: none; } .cam-menu .last { margin-left: auto; }
 .cam-menu .question { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 18px 14px; background: #1a1a19; }
 .cam-menu .then { width: 100%; display: flex; align-items: center; gap: 8px; }
 .cam-menu .choices { margin-left: auto; display: inline-flex; gap: 6px; } .cam-menu .picks { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; }
