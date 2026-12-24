@@ -54,7 +54,7 @@ pub trait Species: Sync + Send {
     fn bare(&self, k: Kind, uv: [f32; 2], at: V) -> Bare;
     fn iris(&self) -> Dose;
 }
-pub struct Bird { pub plume: Plume, pub mesh: Mesh, pub eyes: Vec<face::Eye>, pub body: Body, pub who: u16 }
+pub struct Bird { pub plume: Plume, pub mesh: Mesh, pub eyes: Vec<face::Eye>, pub body: Body, pub who: u16, /** Tint of the skin under the coat, by point: down of the feathers that grow there. */ pub under: Vec<Dose> }
 
 fn lump(l: &Lump, f: &Frame, s: f32, tag: Tag, flow: V, melt: f32, out: &mut Vec<Vol>) {
     for side in if l[2] == 0.0 { &[1.0f32][..] } else { &[1.0f32, -1.0][..] } {
@@ -64,8 +64,9 @@ fn lump(l: &Lump, f: &Frame, s: f32, tag: Tag, flow: V, melt: f32, out: &mut Vec
 }
 pub fn body(r: &Record, q: &Posture) -> Body {
     let t = Frame::new(q.at, q.yaw, q.pitch, q.roll); let h = Frame::new(t.out(q.head * r.L), q.look.0, q.look.1, q.look.2); let mut v = vec![];
-    for l in &r.trunk { let tail = l[0] < -0.02; lump(l, &t, r.L, if tail { Tag::Tail } else { Tag::Trunk }, t.dir(V(-1.0, 0.0, if tail { 0.0 } else { -0.30 * smooth(0.3, 0.9, l[0]) })), if tail { r.melt[0] * 0.5 } else { r.melt[0] }, &mut v); }
-    for l in &r.head { lump(l, &h, r.H, Tag::Head, -h.x + h.z * (-0.10), r.melt[2], &mut v); }
+    { let tl = r.tail.quills[0] / r.L; let base = t.out(r.tailbase * r.L); let f2 = Frame::new(base, q.yaw, q.pitch + q.tail, q.roll); let g = Vol { shape: Shape::Egg { c: f2.out(V(-0.30 * tl, 0.0, 0.0) * r.L), x: f2.x, y: f2.y, z: f2.z, r: V(0.50 * tl, 0.065 + 0.03 * tl, 0.022) * r.L }, flow: -f2.x, tag: Tag::Tail, melt: r.melt[0] * 0.35 }; v.push(g); }
+    for l in &r.trunk { let tail = l[0] < -0.02; if tail { continue; } lump(l, &t, r.L, if tail { Tag::Tail } else { Tag::Trunk }, t.dir(V(-1.0, 0.0, if tail { 0.0 } else { -0.30 * smooth(0.3, 0.9, l[0]) })), if tail { r.melt[0] * 0.5 } else { r.melt[0] }, &mut v); }
+    for l in &r.head { lump(l, &h, r.H, Tag::Head, -h.x - h.z * (0.10 + 0.55 * smooth(0.0, -0.10, l[1])), r.melt[2], &mut v); }
     // neck: a smooth line through its bends, thick and thin as the record says; its back faces up and behind
     let mut k: Vec<V> = vec![t.out(r.root * r.L)]; k.extend(q.neck.iter().map(|p| t.out(*p * r.L))); k.push(h.out(r.occiput * r.H)); let m = k.len() - 1; let steps = if q.neck.len() > 3 { 26 } else { 9 };
     let line: Vec<V> = (0..=steps).map(|i| { let x = i as f32 / steps as f32 * m as f32; let j = (x as usize).min(m - 1); let u = x - j as f32; let g = |i: i32| if i < 0 { k[0] - (t.x * 0.7 + t.z * 0.3) * (k[1] - k[0]).len() } else if i as usize > m { k[m] + h.x * (k[m] - k[m - 1]).len() } else { k[i as usize] }; let j = j as i32; let (a, b, c, d) = (g(j - 1), g(j), g(j + 1), g(j + 2)); b + ((c - a) + (a * 2.0 - b * 5.0 + c * 4.0 - d + ((b - c) * 3.0 + d - a) * u) * u) * (0.5 * u) }).collect();
@@ -74,18 +75,25 @@ pub fn body(r: &Record, q: &Posture) -> Body {
     for i in 0..steps { let (a, b) = (line[i], line[i + 1]); v.push(Vol { shape: Shape::Limb { a, b, ra: rad(i as f32 / steps as f32), rb: rad((i + 1) as f32 / steps as f32) }, flow: (a - b).unit(), tag: Tag::Neck, melt: r.melt[1] }); }
     // thighs stay inside the flank; only the drumstick comes out
     if q.feet { for (i, side) in [1.0f32, -1.0].iter().enumerate() { let g = |p: V| t.out(V(p.0, p.1 * side, p.2) * r.L); let (hip, knee, ankle) = (g(r.thigh.0), g(r.thigh.1), q.legs[i].0); let w = r.thigh.2; v.push(Vol { shape: Shape::Limb { a: hip, b: knee, ra: w[0], rb: w[1] }, flow: (ankle - knee).unit() * 0.6 - t.x * 0.6, tag: Tag::Trunk, melt: r.melt[0] }); let mid = mix(knee, ankle, 0.35); v.push(Vol { shape: Shape::Limb { a: knee, b: mid, ra: w[1] * 1.02, rb: w[1] * 0.80 }, flow: (ankle - knee).unit(), tag: Tag::Thigh, melt: r.melt[0] * 0.6 }); v.push(Vol { shape: Shape::Limb { a: mid, b: ankle, ra: w[1] * 0.80, rb: w[2] }, flow: (ankle - knee).unit(), tag: Tag::Thigh, melt: r.melt[0] * 0.4 }); } }
-    let e = |s: f32| (h.out(V(0.0, r.eye[0] * s, 0.0) * r.H), r.eye[1] * r.H);
-    Body { vols: v, trunk: t, L: r.L, head: h, H: r.H, neck, eyes: [e(1.0), e(-1.0)], bill: h.out(V(r.bill.base.0, 0.0, r.bill.base.1) * r.H), disc: r.disc }
+    // the ball sits in the flesh where that is found, and stands out of it by a set share
+    let mut b = Body { vols: v, trunk: t, L: r.L, head: h, H: r.H, neck, eyes: [(V::all(1e6), 1e-6); 2], bill: h.out(V(r.bill.base.0, 0.0, r.bill.base.1) * r.H), disc: r.disc };
+    let er = r.eye[1] * r.H; let mut seat = [(V::all(0.0), er); 2];
+    for (i, s) in [1.0f32, -1.0].iter().enumerate() { let ax = h.dir(V(r.eye[2].sin(), r.eye[2].cos() * s, 0.0)); let o = h.out(V(0.0, 0.10 * s, 0.0) * r.H); let mut t = 0.0; for _ in 0..40 { let d = rosse_feathers::lie::Skin::dist(&b, o + ax * t); if d > -1e-6 { break; } t -= d.min(-2e-6); } seat[i] = (o + ax * (t - er * (1.0 - r.eye[0])), er); }
+    b.eyes = seat; b
 }
 pub fn wing_pose(r: &Record, b: &Body, w: &WingAt, side: f32) -> wing::Pose { let g = |p: V| b.trunk.out(V(p.0, p.1 * side, p.2) * r.L); let d = |p: V| b.trunk.dir(V(p.0, p.1 * side, p.2)).unit(); wing::Pose { shoulder: g(w.bone[0]), elbow: g(w.bone[1]), wrist: g(w.bone[2]), tip: g(w.bone[3]), up: d(w.up), up_hand: d(w.up_hand), open: w.open, bend: w.bend, twist: w.twist, slats: w.slats, side } }
 
 pub fn build(s: &dyn Species, r: &Record, q: &Posture, who: u16) -> Bird {
     let b = body(r, q); let mut mesh = skin(&b, if q.neck.len() > 3 { 300 } else { 190 }); let mut plume = Plume::default(); let feet = std::sync::Mutex::new(vec![]);
+    let whole = mesh.clone(); if !q.bare { mesh = no_tail(mesh, &b); }
     if !q.bare {
         for (i, side) in [1.0f32, -1.0].iter().enumerate() {
-            let w = &q.wing[i]; let p = wing_pose(r, &b, w, *side); let shut = 1.0 - w.open; let reach = 0.16 * r.L;
+            let w = &q.wing[i]; let p = wing_pose(r, &b, w, *side); let shut = 1.0 - w.open; let trunk = b.trunk; let reach = 0.16 * r.L;
             let drape = |flat: V, up: V, h: f32, a: f32| -> V {
+                // the bend of the wing sinks into the breast's coat
+                let h = h * (1.0 - 0.80 * shut * smooth(0.66, 0.92, trunk.local(flat).0 / r.L));
                 let free = flat + up * h; if shut < 0.02 { return free; }
+                if a < 0.0 { let d = b.dist(flat); let want = r.press * q.mood.fluff * 0.6 + h.max(0.0); return if d < want { flat + b.normal(flat) * (want - d) } else { flat }; }
                 let d = b.dist(flat); let k = shut * (1.0 - smooth(reach * (1.0 - 0.6 * a.min(1.0)), reach * (2.6 - 1.2 * a.min(1.0)), d));
                 if k <= 0.0 { return free; }
                 let (s, n) = b.settle(flat); if a < 1.05 && w.open < 0.5 { feet.lock().unwrap().push(s); }
@@ -94,36 +102,43 @@ pub fn build(s: &dyn Species, r: &Record, q: &Posture, who: u16) -> Bird {
             let care = wing::Care { coarse: q.mood.coarse, seed: q.mood.seed * 2 + i as u64 + who as u64 * 1000, wet: q.mood.wet, wear: q.mood.wear, moult: q.moult, gap: r.gap, shut: w.open < 0.3 };
             let mut pl = wing::build(&r.wing, &p, &care, &drape); for f in &mut pl.feathers { f.tract += who * 100; } plume.join(pl);
         }
-        let n = r.wing.primaries.len() + r.wing.secondaries.len(); let cover = if q.wing[0].open < 0.3 { let mut f = feet.into_inner().unwrap(); let k = (f.len() / 30000).max(1); f = f.into_iter().step_by(k).collect(); Cover::new(f, 0.055 * r.L, r.gap * n as f32 * 0.9 + r.press) } else { Cover::none() };
+        let n = r.wing.primaries.len() + r.wing.secondaries.len(); let cover = if q.wing[0].open < 0.3 { let mut f = feet.into_inner().unwrap(); let k = (f.len() / 30000).max(1); f = f.into_iter().step_by(k).collect(); Cover::new(f, 0.11 * r.L, r.gap * (n as f32 + 10.0) + r.press + r.wing.arm * 0.12) } else { Cover::none() };
         let hb = r.bill.base; let bill = |p: V| { let h = b.head.local(p) * (1.0 / r.H); let u = (h.0 - hb.0) / r.bill.len; if u < -0.02 { return false; } let u = u.max(0.0); let (t, k) = (face::curve(&r.bill.ridge, u) + hb.1, face::curve(&r.bill.keel, u) + hb.1); h.2 < t && h.2 > k && h.1.abs() < face::curve(&r.bill.wide, u) };
         let rule = |x: &Site| s.tract(r, x);
-        plume.join(sow(&b, &mesh, &cover, &bill, &q.mood, &rule, who));
+        plume.join(sow(&b, &whole, &cover, &bill, &q.mood, &rule, who));
         let root = Frame::new(b.trunk.out(r.tailbase * r.L), q.yaw, q.pitch + q.tail, q.roll); plume.join(tail(&r.tail, &root, q.fan, &q.mood, r.gap * 1.4, 0.03, who));
     }
+    let under: Vec<Dose> = par(mesh.p.len(), |i| { let x = site(&b, mesh.p[i], mesh.n[i], 0.0); let id = s.tract(r, &x).map(|t| t.id).unwrap_or(BELLY); let mut f = Feather { tract: id, side: x.side, seed: 1 + i as u32, at: x.body, head: x.head, ..Default::default() }; if x.tag[1] + x.tag[2] > 0.5 { f.at = V(1.0 + x.neck.0, x.neck.1, x.body.2); } let mut d = s.paint(&f, 0.85, 0.3); d.film = 0.0; d.blue *= 0.5; d.eu = d.eu * 2.2 + 0.8; d.ph *= 1.3; d });
+    for (i, q) in mesh.uv.iter_mut().enumerate() { q[0] = i as f32; }
     let mut eyes = vec![]; let mut hm = Mesh::default();
     for (i, side) in [1.0f32, -1.0].iter().enumerate() { let (fw, up) = (r.eye[2], r.eye[3]); let ax = b.head.dir(V(fw.sin() * up.cos(), fw.cos() * up.cos() * side, up.sin())); let e = face::Eye { c: b.eyes[i].0, r: b.eyes[i].1 * 0.98, axis: ax, up: b.head.z, iris: r.eye[4], pupil: r.eye[5] }; face::eye(&e, i, r.eye[6] * q.lids, r.eye[7], who as usize, &mut hm); eyes.push(e); }
     face::bill(&r.bill, &b.head, r.H, q.gape, &mut hm);
     if q.feet { for (i, side) in [1.0f32, -1.0].iter().enumerate() { leg::leg(&r.foot, &leg::Stance { ankle: q.legs[i].0, foot: q.legs[i].1, ahead: q.ahead, perch: q.perch, curl: q.curl, side: *side }, &mut hm); } }
-    mesh.join(hm); mesh.mark(0, who); Bird { plume, mesh, eyes, body: b, who }
+    mesh.join(hm); mesh.mark(0, who); Bird { plume, mesh, eyes, body: b, who, under }
 }
 /// The common rule for a coat: tracts from place, numbers from the kind.
 #[derive(Clone, Copy, Debug)]
-pub struct Rule { /** Belly feather length, m; spacing of roots; height of the coat. */ pub len: f32, pub space: f32, pub coat: f32, /** The same on the crown. */ pub head: (f32, f32, f32), /** And on the neck. */ pub neck: (f32, f32, f32), /** Spacing of barbs, m. */ pub barb: f32, pub slim: f32, pub zip: f32, pub loose: f32, pub mess: f32, /** Flank and scapulars pass over the wing by this share. */ pub flank: f32, pub shaft: f32 }
-pub fn rule(c: &Rule, s: &Site) -> Tract {
+pub struct Rule { /** Belly feather length, m; spacing of roots; height of the coat. */ pub len: f32, pub space: f32, pub coat: f32, /** The same on the crown. */ pub head: (f32, f32, f32), /** And on the neck. */ pub neck: (f32, f32, f32), /** Spacing of barbs, m. */ pub barb: f32, pub slim: f32, pub zip: f32, pub loose: f32, pub mess: f32, /** Flank and scapulars pass over the wing by this share. */ pub flank: f32, /** Lowest place round the body where scapulars root (0 belly .. 1 back). */ pub scap: f32, pub shaft: f32 }
+pub fn rule(c: &Rule, s: &Site) -> Option<Tract> {
     let up = s.normal.dot(V(0.0, 0.0, 1.0)); let _ = up; let b = s.body; let head = s.tag[2]; let neck = s.tag[1];
-    let mk = Make { barbs: c.barb, pts: 5, zip: c.zip, loose: c.loose, shaft: c.shaft, ..Default::default() };
+    let mk = Make { barbs: c.barb, pts: 5, zip: c.zip, loose: c.loose, shaft: c.shaft, bend: 0.62, ..Default::default() };
     // trunk: height round the body, 0 belly .. 1 back
     let round = (b.2).atan2(b.1.max(1e-4)) / std::f32::consts::PI + 0.5;
-    let (id, k, over) = if b.0 < 0.03 { if round > 0.5 { (OVERTAIL, 1.45, 0.0) } else { (UNDERTAIL, 1.5, 0.0) } }
-        else if round > 0.60 && b.0 > 0.24 && b.0 < 0.90 && round < 0.90 { (SCAPULAR, 1.05 + 0.75 * smooth(0.85, 0.4, b.0), 1.0) }
+    let (id, k, over) = if b.0 < 0.03 { if round > 0.5 { (OVERTAIL, 1.05, 0.0) } else { (UNDERTAIL, 1.1, 0.0) } }
+        else if round > c.scap && b.0 > 0.46 && b.0 < 0.90 && round < 0.90 { (SCAPULAR, 0.85 + 0.35 * smooth(0.85, 0.5, b.0), 1.0) }
         else if round > 0.60 { if b.0 > 0.42 { (MANTLE, 0.95, 1.0) } else { (RUMP, 1.10, 0.0) } }
         else if b.0 > 0.70 { (BREAST, 0.80, 1.0) }
-        else if round > 0.24 { (FLANK, 1.30, c.flank * (1.0 - smooth(0.40, 0.52, round))) } else { (BELLY, 1.0, 0.0) };
+        else if round > 0.24 { (FLANK, 1.30, c.flank * (1.0 - smooth(0.40, 0.55, round))) } else { (BELLY, 1.0, 0.0) };
+    if s.tag[4] > 0.5 && b.0 < -0.10 { return None; }
     let mut t = Tract { id, len: c.len * k, slim: c.slim, space: c.space * k.sqrt(), coat: c.coat * k.powf(0.35), bed: 0.10 * c.coat, make: mk, mess: c.mess, follow: 0.35, tip: 0.0, camber: 0.22, over };
     if matches!(id, SCAPULAR | OVERTAIL | UNDERTAIL) { t.make.zip = (c.zip + 0.18).min(0.92); }
+    // rooted well under the wing means under it; only scapulars, and a duck's long flank feathers, reach up over it
+    if t.id != SCAPULAR && c.flank < 0.9 { t.over *= 1.0 - smooth(0.05, 0.5, s.under); }
     let blend = |t: &mut Tract, q: (f32, f32, f32), w: f32| { let l = |a: f32, b: f32| (a.ln() + (b.ln() - a.ln()) * w).exp(); t.len = l(t.len, q.0); t.space = l(t.space, q.1); t.coat = l(t.coat, q.2); };
-    if neck + head > 0.02 { let w = smooth(0.05, 0.75, neck + head); blend(&mut t, c.neck, w); if neck + head > 0.45 { t.id = if s.neck.1 > 0.25 { NAPE } else if s.neck.1 < -0.35 { FORENECK } else { NAPE }; t.over = 0.0; } else { t.over = t.over.max(0.6 * w); } }
+    if neck + head > 0.02 { let w = smooth(0.05, 0.75, neck + head); blend(&mut t, c.neck, w); if neck + head > 0.45 { t.id = if s.neck.1 > 0.25 { NAPE } else if s.neck.1 < -0.35 && s.head.2 < 0.0 { FORENECK } else { NAPE }; t.over = 0.0; } else { t.over = t.over.max(0.6 * w * (1.0 - smooth(0.05, 0.5, s.under))); } }
     if head > 0.05 { blend(&mut t, c.head, smooth(0.1, 0.8, head)); if head > 0.5 { let h = s.head; let near = smooth(-0.05, 0.42, h.0); t.len *= 1.0 - 0.62 * near; t.space *= 1.0 - 0.50 * near; t.coat *= 1.0 - 0.72 * near; t.id = if h.2 > 0.16 { CROWN } else if h.2 < -0.24 { THROAT } else if h.0 > 0.16 { LORE } else { FACE }; if t.id == LORE { t.make.zip *= 0.4; } } }
-    if s.tag[3] > 0.4 { t.id = THIGH; t.len *= 0.62; t.space *= 0.72; t.coat *= 0.45; t.over = 0.0; }
-    t.bed = 0.10 * t.coat; t
+    if s.tag[3] > 0.4 { t.id = THIGH; t.len *= 0.60; t.space *= 0.60; t.coat *= 0.45; t.over = 0.0; }
+    t.bed = 0.10 * t.coat; if matches!(t.id, OVERTAIL | UNDERTAIL) { t.follow = 0.10; t.coat *= 0.36; t.camber = 0.30; } Some(t)
 }
+/// The tail's blade only guides the coverts: it is not drawn.
+fn no_tail(m: Mesh, b: &Body) -> Mesh { let cut: Vec<bool> = rosse_feathers::plume::par(m.p.len(), |i| b.tags(m.p[i])[4] > 0.75); let mut o = Mesh { p: m.p, n: m.n, uv: m.uv, ..Default::default() }; for (i, t) in m.f.iter().enumerate() { if !cut[t[0] as usize] { o.tri(t[0], t[1], t[2], m.kind[i]); } } o }

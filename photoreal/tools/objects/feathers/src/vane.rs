@@ -33,8 +33,10 @@ pub struct Make {
     pub wet: f32,
     /// Share of full length grown; under 1 the lower part is still in its sheath.
     pub grown: f32,
+    /// Barbs sweep toward the tip as they leave the shaft: little in quills, much in soft feathers.
+    pub bend: f32,
 }
-impl Default for Make { fn default() -> Self { Make { barbs: 40.0, pts: 5, outer: 1.0, inner: 1.0, angle: 0.70, widest: 0.55, blunt: 0.5, down: 0.30, zip: 0.55, loose: 0.42, stray: 0.05, splits: 0.8, shaft: 0.0002, worn: 0.0, wet: 0.0, grown: 1.0 } } }
+impl Default for Make { fn default() -> Self { Make { barbs: 40.0, pts: 5, outer: 1.0, inner: 1.0, angle: 0.70, widest: 0.55, blunt: 0.5, down: 0.30, zip: 0.55, loose: 0.42, stray: 0.05, splits: 0.8, shaft: 0.0002, worn: 0.0, wet: 0.0, grown: 1.0, bend: 0.30 } } }
 
 /// Height of the outline at `x` along the shaft, 0..1.
 pub fn outline(m: &Make, x: f32) -> f32 {
@@ -59,11 +61,11 @@ pub fn grow(f: Feather, m: &Make, sheet: &Sheet, out: &mut Plume) {
         let w = m.shaft * (1.0 - 0.88 * a.powf(0.8));
         out.pts.push(Pt { p: p + n * (0.7 * w), s: (q - p).cross(n).unit() * -w });
     }
-    out.barbs.push(Barb { feather: id, first, n: ns as u8, part: Part::Shaft, from: 0.0, to: 1.0, out: 0.0 });
+    out.barbs.push(Barb { feather: id, first, n: ns as u8, part: Part::Shaft, from: 0.0, to: 1.0, out: 0.0, bend: 0.0 });
     if m.grown < 1.0 { // the waxy sheath still round the lower part
         let first = out.pts.len() as u32;
         for i in 0..5 { let a = (0.05 + 0.75 * (1.0 - m.grown)) * i as f32 / 4.0; let (p, n) = sheet.at(a, 0.0); let (q, _) = sheet.at(a + 0.02, 0.0); let w = m.shaft * 2.6 * (1.0 - 0.3 * (i as f32 / 4.0).powi(3)); out.pts.push(Pt { p: p + n * w, s: (q - p).cross(n).unit() * -w }); }
-        out.barbs.push(Barb { feather: id, first, n: 5, part: Part::Sheath, from: 0.0, to: 0.5, out: 0.0 });
+        out.barbs.push(Barb { feather: id, first, n: 5, part: Part::Sheath, from: 0.0, to: 0.5, out: 0.0, bend: 0.0 });
     }
     let bare = if m.grown < 1.0 { 0.8 * (1.0 - m.grown) } else { 0.02 };
     for side in [1.0f32, -1.0] {
@@ -86,7 +88,7 @@ pub fn grow(f: Feather, m: &Make, sheet: &Sheet, out: &mut Plume) {
             let ang = m.angle * (1.12 - 0.52 * x0 * x0);
             let tips = if m.worn > 0.0 && r.u() < 0.6 * m.worn * smooth(0.55, 1.0, x0) { 0.45 + 0.5 * r.u() } else { 1.0 };
             let ly = o * wide * (0.96 + 0.08 * r.u()) * if downy { 1.15 } else { tips }; // in half widths
-            let dx = ly * half / ang.tan() / len; // in lengths
+            let dx = ly * half / ang.tan() / len * (1.0 + 0.9 * (m.bend - 0.3).max(0.0)); // in lengths
             let first = out.pts.len() as u32;
             let part = if downy { Part::Down } else { Part::Vane };
             let k = if downy { m.pts + 1 } else { m.pts };
@@ -102,12 +104,14 @@ pub fn grow(f: Feather, m: &Make, sheet: &Sheet, out: &mut Plume) {
             let roll = 0.10 * (r.u() - 0.5) + if m.zip < 0.99 { 0.10 * noise(V(u * 5.0, phase, 9.0 * side)) } else { 0.0 };
             for j in 0..k {
                 let s = j as f32 / (k - 1) as f32;
-                let mut a = x0 + dx * (0.62 * s + 0.38 * s * s) + pull * s * s;
-                let mut y = side * ly * (1.22 * s - 0.22 * s * s);
+                let mut a = x0 + dx * ((1.0 - m.bend) * s + m.bend * s * s) + pull * s * s;
+                let mut y = side * ly * ((1.0 + m.bend) * s - m.bend * s * s);
                 for g in gaps.iter().take(ng) { let d = x0 - g.0; a += g.1 * d.signum() * (-d.abs() / g.2).exp() * s * s * half / len * 2.0; }
                 let free = smooth(z, 1.0, s);
+                // loose ends wander, each with a slow curve of its own
+                let w2 = noise(V(u * 60.0, s * 1.7, phase + 20.0)) * 0.8;
                 a += m.stray * free * wob.0 * 2.0 * half / len;
-                y += m.stray * free * wob.1 * 1.4;
+                y += m.stray * free * (wob.1 * 1.4 + w2);
                 let (p, n) = sheet.at(a, y);
                 let mut h = m.stray * free * lif * half * 1.2;
                 if downy { h += half * 0.16 * s * (noise(V(u * 31.0, s * 4.0, phase)) + 0.3); }
@@ -123,7 +127,7 @@ pub fn grow(f: Feather, m: &Make, sheet: &Sheet, out: &mut Plume) {
                 let across = (c + nor[j] * roll).unit();
                 out.pts.push(Pt { p: pos[j], s: across * w });
             }
-            out.barbs.push(Barb { feather: id, first, n: k as u8, part, from: x0, to: x0 + dx, out: side * ly });
+            out.barbs.push(Barb { feather: id, first, n: k as u8, part, from: x0, to: x0 + dx, out: side * ly, bend: m.bend });
         }
     }
 }

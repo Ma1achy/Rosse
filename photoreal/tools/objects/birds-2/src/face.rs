@@ -56,10 +56,10 @@ pub fn eye(e: &Eye, index: usize, open: f32, thick: f32, who: usize, out: &mut M
         let a = v * std::f32::consts::TAU; let (s, c) = a.sin_cos();
         // opening: nearly round, a little drawn out fore and aft, the lower lid flatter
         let hole = 0.98 * (1.0 + 0.09 * (2.0 * a).cos() + 0.035 * c.powi(5)) * if s > 0.0 { open.min(1.0) } else { 0.97 };
-        let t = hole + (1.62 - hole) * u;
+        let t = hole + (1.30 - hole) * u;
         let fold = 0.010 * (u * 34.0 + 1.6 * noise(V(c * 3.0, s * 3.0, u * 4.0))).sin() * smooth(0.10, 0.25, u);
         let grain = 0.008 * noise(V(c * 22.0, s * 22.0, u * 14.0));
-        let edge = thick * (1.0 - (1.0 - (u / 0.10).min(1.0)).powi(2)).max(0.0).sqrt() * (1.0 - 0.75 * smooth(0.12, 0.7, u));
+        let edge = thick * (1.0 - (1.0 - (u / 0.10).min(1.0)).powi(2)).max(0.0).sqrt() * (1.0 - 0.75 * smooth(0.12, 0.9, u) * 1.25);
         e.c + (x * t.cos() + (y * c + z * s) * t.sin()) * (e.r * (1.004 + edge + fold + grain))
     });
 }

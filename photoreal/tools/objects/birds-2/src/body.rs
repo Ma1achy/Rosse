@@ -48,13 +48,18 @@ impl Body {
         for i in 0..n { d[i] = self.vols[i].dist(p); lo = lo.min(d[i]); }
         let (mut sw, mut sk) = (0.0, 0.0);
         for i in 0..n { let k = self.vols[i].melt; let w = (-(d[i] - lo) / k).exp(); sw += w; sk += w * k; }
-        let k = sk / sw; let mut s = 0.0;
+        let k = 0.6 * sk / sw; let mut s = 0.0;
         for i in 0..n { let e = (d[i] - lo) / k; if e < 9.0 { let w = (-e).exp(); s += w; out(&self.vols[i], w); } }
-        // joined volumes would swell where many overlap; half of that is taken back
-        lo - 0.55 * k * s.ln()
+        lo - k * s.ln()
     }
+    /// As `blend`, but each volume is felt further off: what lies on the skin changes more slowly than its shape.
+    fn wide(&self, p: V, by: f32, out: &mut dyn FnMut(&Vol, f32)) { let mut lo = f32::MAX; let mut d = [0f32; 96]; let n = self.vols.len(); for i in 0..n { d[i] = self.vols[i].dist(p); lo = lo.min(d[i]); } for i in 0..n { let e = (d[i] - lo) / (by * self.vols[i].melt); if e < 9.0 { out(&self.vols[i], (-e).exp()); } } }
     /// Share of each tag here: trunk, neck, head, thigh, tail.
-    pub fn tags(&self, p: V) -> [f32; 5] { let mut t = [0.0; 5]; let mut s = 0.0; self.blend(p, &mut |v, w| { t[v.tag as usize] += w; s += w; }); t.map(|x| x / s) }
+    pub fn tags(&self, p: V) -> [f32; 5] { let mut t = [0.0; 5]; let mut s = 0.0; self.wide(p, 0.9, &mut |v, w| { t[v.tag as usize] += w; s += w; }); let mut t = t.map(|x| x / s);
+        // near the skull it is head, whatever the neck's flesh does under it
+        let k = self.skull(p); if k > t[2] && t[1] + t[2] > 0.0 { let g = (1.0 - k) / (1.0 - t[2]).max(1e-6); for i in [0, 1, 3, 4] { t[i] *= g; } t[2] = k; } t }
+    /// 1 on the skull, falling to 0 a little way down the neck.
+    fn skull(&self, p: V) -> f32 { let h = self.head.local(p) * (1.0 / self.H); let w = 0.16 * (self.disc > 0.0) as u32 as f32; 1.0 - smooth(0.46 + w, 0.64 + w, V(h.0 + 0.10, h.1, h.2 + 0.02).len()) }
     /// Place along the neck (0 trunk .. 1 skull) and how far toward its back (-1 throat .. 1 nape).
     pub fn on_neck(&self, p: V, n: V) -> (f32, f32) {
         let mut best = (f32::MAX, 0.0, V::all(0.0)); let m = self.neck.len() - 1;
@@ -75,7 +80,7 @@ impl Skin for Body {
     fn normal(&self, p: V) -> V { let e = self.L * 4e-4; let g = |v: V| self.dist(p + v); let (a, b, c, d) = (g(V(e, -e, -e)), g(V(-e, -e, e)), g(V(-e, e, -e)), g(V(e, e, e))); let n = V(1.0, -1.0, -1.0) * a + V(-1.0, -1.0, 1.0) * b + V(-1.0, 1.0, -1.0) * c + V(1.0, 1.0, 1.0) * d; if n.dot(n) < 1e-20 { V(0.0, 0.0, 1.0) } else { n.unit() } }
     fn flow(&self, p: V) -> V {
         let mut f = V::all(0.0); let mut s = 0.0;
-        self.blend(p, &mut |v, w| { f += v.flow * w; s += w; });
+        let k = 1.0 - 0.94 * self.skull(p); self.wide(p, 2.2, &mut |v, w| { let w = if v.tag == Tag::Head { w } else { w * k }; f += v.flow * w; s += w; });
         f = f * (1.0 / s);
         if self.disc > 0.0 { let h = self.head.local(p) * (1.0 / self.H); let k = smooth(0.0, 0.12, h.0); if k > 0.0 { let s = if h.1 >= 0.0 { 1.0 } else { -1.0 }; let out = V(0.0, h.1 - 0.17 * s, h.2 + 0.02); let f2 = self.head.dir(out.unit() + V(0.10, 0.0, 0.0)); f = mix(f, f2, k); } return f; }
         // round the eye, not over it

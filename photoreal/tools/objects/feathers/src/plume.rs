@@ -38,6 +38,12 @@ pub struct Barb {
     pub from: f32,
     pub to: f32,
     pub out: f32,
+    /// How much it bends toward the feather's tip, 0 straight .. 1.
+    pub bend: f32,
+}
+impl Barb {
+    /// Place on the feather (along, across) at share `s` of the barb.
+    #[inline] pub fn at(&self, s: f32) -> (f32, f32) { let b = self.bend; (self.from + (self.to - self.from) * ((1.0 - b) * s + b * s * s), self.out * ((1.0 + b) * s - b * s * s)) }
 }
 #[derive(Clone, Copy, Debug)]
 pub struct Pt { pub p: V, /** Half width, as a vector across the strip. */ pub s: V }

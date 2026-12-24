@@ -27,7 +27,7 @@ impl Mesh {
 }
 /// The skin as triangles: one point in each cell that the surface crosses.
 pub fn skin(b: &Body, cells: usize) -> Mesh {
-    let (lo, hi) = b.bounds(b.L * 0.02); let e = hi - lo; let s = e.0.max(e.1).max(e.2) / cells as f32;
+    let (lo, hi) = b.bounds(b.L * 0.10); let e = hi - lo; let s = e.0.max(e.1).max(e.2) / cells as f32;
     let n = [(e.0 / s) as usize + 2, (e.1 / s) as usize + 2, (e.2 / s) as usize + 2]; let id = |i: usize, j: usize, k: usize| (i * n[1] + j) * n[2] + k;
     let at = |i: usize, j: usize, k: usize| lo + V(i as f32, j as f32, k as f32) * s;
     let layers = rosse_feathers::plume::par(n[0], |i| { let mut o = vec![0f32; n[1] * n[2]]; for j in 0..n[1] { let mut k = 0; while k < n[2] { let d = b.dist(at(i, j, k)); o[j * n[2] + k] = d; /* far away nothing can cross */ let jump = ((d.abs() / s) * 0.3) as usize; for q in 1..jump.min(n[2] - k) { o[j * n[2] + k + q] = d; } k += jump.max(1); } } o });
