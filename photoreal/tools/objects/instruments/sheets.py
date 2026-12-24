@@ -12,7 +12,7 @@ def sheet(out, title, tiles, cols, w):
     s.save(out); print(out, s.size)
 Q = 'w=480 h=320 spp=12 bounces=2 calm=2'.split(); os.makedirs('out/sh', exist_ok=True)
 SPACE = set('weather-eye time-bearer word-bearer radar-plank flat-swarmer ringed-probe tube-eye cold-mirror sun-lens-eye three-lights orbit-wide-ear star-lens-fleet night-flower petal-shade silk-veils warm-map ice-strings sea-of-eyes'.split())
-SIDE = {'mast-lens': 310, 'shade-scale': 255, 'great-lens': 290, 'ladder-mirror': 300, 'stone-conch': 330, 'ear-wall': 60, 'hex-giant': 330, 'hex-ten': 330, 'eye-tank': 295, 'petal-shade': 350, 'sight-avenue': 215, 'sun-passage': 20}
+SIDE = {'mast-lens': 310, 'shade-scale': 255, 'great-lens': 290, 'ladder-mirror': 300, 'stone-conch': 330, 'ear-wall': 235, 'cold-mirror': 62, 'night-flower': 62, 'silk-veils': 62, 'hex-giant': 330, 'hex-ten': 330, 'eye-tank': 232, 'petal-shade': 350, 'sight-avenue': 215, 'sun-passage': 240}
 which, dst = sys.argv[1], sys.argv[2]
 def one(i, *more): a = [f'side={SIDE.get(i, 350 if i in SPACE else 250)}', f'up={40 if i == "petal-shade" else 9}'] if not any('side=' in m for m in more) else []; return shot(f'out/sh/{i}' + str(abs(hash(more)) % 9999 if more else ''), ['one', f'id={i}'] + a + Q + list(more), None)
 if which == 'seeds':
