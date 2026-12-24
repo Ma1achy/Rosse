@@ -1,8 +1,11 @@
 //! Far things answered in closed form rather than by triangles: worlds with air, cloud and sea. A thing here gives light along a ray, what it lets through, and how far off it is.
 use crate::{math::*, mats::*};
 #[derive(Clone, Copy)]
-pub struct Sun { pub at: V, pub rad: f64, pub temp: f64, /** share of its light that reaches here, for a star behind its own swarm */ pub share: f64 }
-impl Sun { /** direction, distance, light on a facing square metre */ pub fn see(&self, p: V, b: &Band) -> (V, f64, V) { let d = self.at - p; let l = d.len(); (d / l, l, b.body(self.temp) * (PI * (self.rad / l).powi(2) * self.share)) } }
+pub struct Sun { pub at: V, pub rad: f64, pub temp: f64, /** share of its light that reaches here, for a star behind its own swarm */ pub share: f64, /** set when the light comes by way of mirrors */ pub via: Option<Via> }
+/// Sunlight thrown inward by mirrors round an axis: at p it comes from the axis side, leaning `lean` radians along the axis. `sectors` > 0: only that many flat mirrors, so the direction is one of them. `reach`: how far to the mirror, m. `soft`: half width of the light, radians (facets are never all true).
+#[derive(Clone, Copy)] pub struct Via { pub c: V, pub axis: V, pub lean: f64, pub reach: f64, pub soft: f64, pub sectors: usize, pub phase: f64, /** 1: a beam of one direction, `axis`, everywhere */ pub beam: bool }
+impl Via { fn dir(&self, p: V) -> V { if self.beam { return self.axis } let q = p - self.c; let mut e = q - self.axis * q.dot(self.axis); if self.sectors > 0 { let (x, y) = frame(self.axis); let st = TAU / self.sectors as f64; let a = (e.dot(y).atan2(e.dot(x)) + PI - self.phase) / st; let a = a.round() * st + self.phase; e = -(x * a.cos() + y * a.sin()) } (e.norm() * -self.lean.cos() + self.axis * self.lean.sin()).norm() } }
+impl Sun { /** half width of its disc as seen from `l` metres */ pub fn half(&self, l: f64) -> f64 { self.via.map_or(self.rad / l, |w| w.soft) } /** direction, distance, light on a facing square metre */ pub fn see(&self, p: V, b: &Band) -> (V, f64, V) { if let Some(w) = &self.via { return (w.dir(p), w.reach, b.body(self.temp) * (SUN_SR * self.share)) } let d = self.at - p; let l = d.len(); (d / l, l, b.body(self.temp) * (PI * (self.rad / l).powi(2) * self.share)) } }
 pub struct Seen { pub light: V, pub through: V, pub near: f64 }
 pub trait Far: Sync + Send { fn look(&self, b: &Band, suns: &[Sun], o: V, d: V, far: f64, angle: f64, rough: bool, dice: f64) -> Option<Seen>; /** what is left of light going from p along d */ fn shade(&self, b: &Band, p: V, d: V) -> V; }
 #[derive(Clone, Copy, PartialEq)] pub enum Kind { Living, Bare, Ice }

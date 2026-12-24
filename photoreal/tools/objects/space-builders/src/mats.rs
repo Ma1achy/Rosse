@@ -2,7 +2,7 @@
 use crate::math::*;
 pub const KNOTS: [f64; 8] = [0.35, 0.47, 0.55, 0.64, 0.85, 1.65, 2.2, 10.6]; // um
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Pat { Plain, Blanket, Cells, Panel, Radiator, Regolith, Printed, Rock, Grass, Water, Fouled, Tank, Cloth, Windows, Glass, Lamp, Mirror, Leaf, Bark, Roof, Wall, Road, Weave, Shell, Foil }
+pub enum Pat { Plain, Blanket, Cells, Panel, Radiator, Regolith, Printed, Rock, Grass, Water, Fouled, Tank, Cloth, Windows, Glass, Lamp, Mirror, Leaf, Bark, Roof, Wall, Road, Weave, Shell, Foil, /** diffuse, half of the light goes through */ Veil }
 #[derive(Clone, Copy, Debug)]
 pub struct Mat { pub name: &'static str, pub rho: [f64; 8], /** light turned back at once at normal incidence; for metals the whole */ pub f0: f64, pub metal: bool, pub rough: f64, pub pat: Pat, /** size of the pattern, m */ pub size: f64, /** K; 0: from the light it takes in */ pub temp: f64, /** light given out, klm/m2, and its colour temperature */ pub glow: f64, pub kelvin: f64, /** drawn as a lamp in the light list, so not counted twice */ pub listed: bool, /** 0 new .. 1 worn out */ pub worn: f64 }
 pub const fn m(name: &'static str, rho: [f64; 8], f0: f64, metal: bool, rough: f64, pat: Pat, size: f64) -> Mat { Mat { name, rho, f0, metal, rough, pat, size, temp: 0.0, glow: 0.0, kelvin: 4000.0, listed: false, worn: 0.35 } }
@@ -52,6 +52,29 @@ mats! {
     ICE = m("old ice", [0.70, 0.72, 0.70, 0.66, 0.55, 0.12, 0.06, 0.03], 0.02, false, 0.8, Pat::Rock, 30.0);
     HULL = m("hull plate, painted", [0.15, 0.42, 0.45, 0.47, 0.5, 0.45, 0.4, 0.1], 0.04, false, 0.5, Pat::Panel, 12.0);
     SPUNROCK = m("fused rock cladding", [0.06, 0.10, 0.12, 0.135, 0.16, 0.2, 0.2, 0.08], 0.04, false, 0.7, Pat::Printed, 3.0);
+    OCHRE = m("ochre limewash", [0.10, 0.22, 0.42, 0.62, 0.68, 0.7, 0.6, 0.07], 0.03, false, 0.85, Pat::Wall, 1.0);
+    ROSE = m("rose limewash", [0.18, 0.32, 0.38, 0.60, 0.68, 0.7, 0.6, 0.07], 0.03, false, 0.85, Pat::Wall, 1.0);
+    BLUEW = m("blue limewash", [0.35, 0.58, 0.50, 0.36, 0.5, 0.6, 0.55, 0.07], 0.03, false, 0.85, Pat::Wall, 1.0);
+    TIMBER = m("oiled timber", [0.05, 0.10, 0.18, 0.30, 0.48, 0.5, 0.4, 0.06], 0.035, false, 0.55, Pat::Bark, 0.10);
+    AWNR = m("red cloth", [0.04, 0.05, 0.07, 0.52, 0.65, 0.6, 0.5, 0.1], 0.03, false, 0.8, Pat::Cloth, 0.35);
+    AWNY = m("yellow cloth", [0.05, 0.10, 0.52, 0.72, 0.75, 0.6, 0.5, 0.1], 0.03, false, 0.8, Pat::Cloth, 0.35);
+    AWNB = m("blue cloth", [0.20, 0.36, 0.20, 0.09, 0.4, 0.5, 0.5, 0.1], 0.03, false, 0.8, Pat::Cloth, 0.35);
+    LINEN = m("undyed cloth", [0.25, 0.58, 0.66, 0.70, 0.72, 0.6, 0.5, 0.1], 0.03, false, 0.8, Pat::Cloth, 0.35);
+    SKIND = m("skin", [0.10, 0.16, 0.24, 0.40, 0.55, 0.3, 0.15, 0.02], 0.03, false, 0.55, Pat::Plain, 1.0);
+    HAIR = m("hair", [0.03, 0.03, 0.035, 0.045, 0.2, 0.3, 0.2, 0.05], 0.04, false, 0.5, Pat::Plain, 1.0);
+    LEAFY = m("young leaves", [0.03, 0.045, 0.15, 0.085, 0.50, 0.28, 0.10, 0.03], 0.035, false, 0.45, Pat::Leaf, 0.3);
+    BLOOM = m("blossom", [0.30, 0.55, 0.50, 0.75, 0.8, 0.5, 0.3, 0.04], 0.03, false, 0.6, Pat::Leaf, 0.3);
+    WHEAT = m("ripe grain", [0.07, 0.13, 0.30, 0.42, 0.55, 0.45, 0.35, 0.05], 0.03, false, 0.8, Pat::Leaf, 0.3);
+    LAWN = m("mown grass", [0.03, 0.04, 0.125, 0.075, 0.48, 0.26, 0.1, 0.03], 0.02, false, 0.8, Pat::Leaf, 0.3);
+    SOIL = m("dug soil", [0.035, 0.05, 0.075, 0.115, 0.18, 0.26, 0.24, 0.05], 0.02, false, 0.95, Pat::Road, 1.0);
+    PAVE = m("paving", [0.20, 0.31, 0.36, 0.41, 0.45, 0.45, 0.4, 0.06], 0.03, false, 0.8, Pat::Roof, 0.5);
+    PANE = m("milk glass", [0.10, 0.86, 0.90, 0.90, 0.88, 0.7, 0.4, 0.08], 0.04, false, 0.35, Pat::Veil, 4.0);
+    SKIN = m("envelope of clear film and fibre", [0.10, 0.70, 0.82, 0.84, 0.84, 0.7, 0.5, 0.1], 0.04, false, 0.25, Pat::Veil, 12.0);
+    SLAG = m("slag brick", [0.05, 0.085, 0.105, 0.125, 0.16, 0.2, 0.2, 0.07], 0.04, false, 0.7, Pat::Panel, 9.0);
+    COPPER = m("orange film", [0.04, 0.09, 0.30, 0.66, 0.85, 0.9, 0.9, 0.3], 0.5, true, 0.28, Pat::Foil, 1.2);
+    REDROCK = m("iron-bearing rubble", [0.05, 0.075, 0.11, 0.175, 0.22, 0.28, 0.28, 0.08], 0.02, false, 0.95, Pat::Rock, 9.0);
+    NIGHTL = Mat { glow: 26.0, kelvin: 2500.0, temp: 320.0, listed: true, ..m("house lamp", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
+    HEARTH = Mat { glow: 0.9, kelvin: 2650.0, temp: 294.0, ..m("room by lamplight", [0.3, 0.45, 0.5, 0.55, 0.6, 0.6, 0.5, 0.1], 0.04, false, 0.7, Pat::Plain, 1.0) };
     LAMPPIPE = Mat { glow: 1500.0, kelvin: 5600.0, temp: 340.0, listed: true, ..m("sun pipe", [0.8; 8], 0.04, false, 0.5, Pat::Lamp, 1.0) };
     PIPEOFF = m("sun pipe, shut", [0.5, 0.6, 0.62, 0.62, 0.62, 0.6, 0.5, 0.1], 0.06, false, 0.2, Pat::Panel, 20.0);
 }
