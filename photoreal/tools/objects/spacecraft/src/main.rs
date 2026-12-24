@@ -9,7 +9,7 @@
 #[path = "../../space-builders/src/parts.rs"] mod parts;
 #[path = "../../space-builders/src/land.rs"] mod land;
 #[path = "../../space-builders/src/budget.rs"] mod budget;
-mod det; mod size; mod mats; mod skin; mod kit; mod grow; mod ship; mod scenes; mod table;
+mod det; mod size; mod mats; mod skin; mod kit; mod fire; mod pad; mod grow; mod ship; mod scenes; mod table;
 use std::io::Write;
 fn main() {
     let a: Vec<String> = std::env::args().collect(); if a.len() > 1 && a[1] == "table" { println!("{}", table::table()); return } if a.len() > 2 && a[1] == "flat" { table::flat(&a[2]); return } if a.len() < 3 { println!("craft SCENE OUT.f32 [key=value ...]"); return }
