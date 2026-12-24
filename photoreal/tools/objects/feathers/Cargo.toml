@@ -1,0 +1,15 @@
+[package]
+name = "rosse-feathers"
+version = "0.1.0"
+edition = "2021"
+description = "Feathers as things: vane, shaft, barbs, down; laid on a skin without cutting through each other; wings that fold. No packages."
+[lib]
+path = "src/lib.rs"
+[dependencies]
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"
+[profile.test]
+opt-level = 2
+[workspace]
