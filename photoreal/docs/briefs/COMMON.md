@@ -247,3 +247,8 @@ So a designed creature, plant, building, boat, people, world, cloud, star's sick
 5. **Records are stable and plain:** one readable file for each design, a version number, reproducible from seed and record alone, listed in one index with a line on what it is good as a base for.
 
 In your document, a short section 'What can be remixed' lists the records, their ranges, the parts that can be lent, and what still is a one-off.
+
+The owner went on, the same day: 'Same thing with planets or animals or creatures or towns or cities or all of it. Even the highly artistically tuned ones that we create. It's all one shared system. They act as building blocks or elements that everything else can reuse ... But even the quite wacky procedural stuff can still have some artistic direction and tuning to it.' So it goes both ways:
+
+6. **One system for all of it.** Planets, animals, creatures, plants, towns, cities and ships use the same kind of record, the same seeds, the same index and the same way of mixing. The famous designs are entries in that index like any other, only tuned with more care.
+7. **The generator has taste too.** What the seeds bring out on their own is directed as well: ranges and links learned from the good designs, proportions and colours that hang together, a filter that turns away the dull and the broken, and one bold idea for each thing. Judge an unpicked sheet of what the seeds give, not only the best one.
