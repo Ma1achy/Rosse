@@ -12,3 +12,4 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `rounds/06-steps-stream-lane-canal.png` | hill village among rice steps, village stream with its bridge, lane, canal lock. Wrong: a church stands on the lane, the canal meets a brook at one level, banks are bare earth |
 | `rounds/07-real-buildings.png` | houses, church and cottages by the builder of cloud/buildings on our plots. Wrong: the church is still on the lane, stream banks bare |
 | `rounds/08-lane-viaduct.png` | lane into a village, reedy stream, fishing village, tower city, viaduct, the country of 1900 from the air. Wrong: hedges of 1900 hardly show, ground between houses is grey dust, city dull under haze |
+| **`plans-five-dates.png`** | one region at five dates, whole (23 km) and round its chief town (3 km). Field bounds of 1700 are the streets of 1900 |
