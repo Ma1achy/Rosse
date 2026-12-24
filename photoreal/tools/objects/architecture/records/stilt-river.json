@@ -1,0 +1,147 @@
+{
+ "v": 1,
+ "id": "stilt-river",
+ "title": "Houses on posts by the river",
+ "base": "steep roof, floor above the flood",
+ "world": "mainland South-East Asia",
+ "years": [1500, 1960],
+ "clime": "tropic",
+ "craft": 0.42,
+ "stores": {
+  "timber": 1.5,
+  "reed": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [7, 13],
+  "d": 5.4,
+  "storeys": [1, 1],
+  "high": 2.5,
+  "raise": 2.1,
+  "on": "posts",
+  "bay": 2.2,
+  "even": 0.6,
+  "gableFront": false,
+  "under": "wood"
+ },
+ "wall": {
+  "name": "planks",
+  "t": 0.07,
+  "lean": 0.03,
+  "coat": ""
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 49,
+  "cover": "tile",
+  "matter": "tile*accent",
+  "eaves": 0.8,
+  "verge": 0.55,
+  "timber": "wood",
+  "shape": {
+   "form": "gable",
+   "curve": 0.3,
+   "lift": 0,
+   "saddle": 0,
+   "lean": 0,
+   "hipped": 0.5,
+   "ridge": 0.08,
+   "ends": "horn",
+   "rafters": 0.35,
+   "under": "wood",
+   "edge": 0.1,
+   "ridgeOf": "wood"
+  }
+ },
+ "open": {
+  "w": 1,
+  "h": 1.45,
+  "sill": 0.45,
+  "share": 0.85,
+  "fill": "shutter",
+  "leaf": "wood",
+  "back": 0.03,
+  "door": {
+   "w": 1.1,
+   "h": 2,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 2.1,
+  "bay": 2.2,
+  "rail": "bars",
+  "beam": "wood",
+  "ownRoof": true,
+  "post": {
+   "cut": "square",
+   "slender": 18,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "crown": {
+  "tower": "none",
+  "dome": "none"
+ },
+ "ornament": [
+  {
+   "on": "gable",
+   "craft": "carve",
+   "motif": {
+    "rule": "scroll",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.02,
+   "from": 0.6
+  }
+ ],
+ "colour": {
+  "wall": [
+   [0.16, 0.09, 0.05]
+  ],
+  "wood": [
+   [0.15, 0.075, 0.04],
+   [0.09, 0.055, 0.035],
+   [0.13, 0.11, 0.09]
+  ],
+  "accent": [
+   [0.24, 0.09, 0.045],
+   [0.16, 0.12, 0.1]
+  ],
+  "alike": 0.4
+ },
+ "poor": {
+  "roof": {
+   "cover": "straw",
+   "matter": "thatch"
+  }
+ },
+ "near": [
+  "ship-ridge",
+  "five-foot",
+  "carved-front"
+ ],
+ "words": {
+  "ruean thai": "Thai house",
+  "panlom": "gable board",
+  "phteah": "Khmer house"
+ },
+ "cause": "Floods, heat, vermin and teak: panels that can be taken down, air under the floor, shade below to work in.",
+ "glance": "far: peaked roofs over legs. 10 m: a boarded box, a shaded deck. 1 m: pegged planks, worn steps.",
+ "care": "Temple finials never go on houses."
+}

@@ -1,0 +1,116 @@
+{
+ "v": 1,
+ "id": "post-lintel",
+ "title": "Colonnaded hill town",
+ "base": "post and beam in stone, low tiled gable",
+ "world": "Greek world",
+ "years": [-550, -100],
+ "clime": "dryhills",
+ "craft": 0.45,
+ "plan": {
+  "kind": "court",
+  "w": [11, 19],
+  "d": 4.2,
+  "storeys": [1, 2],
+  "high": 3,
+  "yard": 0.36,
+  "raise": 0.35,
+  "on": "podium",
+  "tiers": 1,
+  "bay": 3.2,
+  "even": 0.5
+ },
+ "wall": {
+  "name": "mudbrick",
+  "coat": "wall",
+  "t": 0.5,
+  "foot": "ashlar",
+  "footHigh": 0.8
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 16,
+  "cover": "pantile",
+  "eaves": 0.4,
+  "verge": 0.25,
+  "timber": "pine"
+ },
+ "open": {
+  "w": 0.6,
+  "h": 0.7,
+  "sill": 1.7,
+  "share": 0.25,
+  "fill": "shutter",
+  "door": {
+   "w": 1.2,
+   "h": 2.3,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "depth": 2,
+  "bay": 2.3,
+  "post": {
+   "cut": "round",
+   "slender": 5.8,
+   "taper": 0.2,
+   "swell": 0.05,
+   "flute": 20,
+   "head": "block",
+   "foot": "none",
+   "name": "marble"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "key",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "wall",
+    "accentwall"
+   ],
+   "depth": 0.015,
+   "from": 0.6
+  }
+ ],
+ "crown": {
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.62, 0.55, 0.43],
+   [0.6, 0.48, 0.34],
+   [0.55, 0.36, 0.25]
+  ],
+  "wood": [
+   [0.12, 0.09, 0.06]
+  ],
+  "accent": [
+   [0.28, 0.06, 0.035],
+   [0.04, 0.1, 0.22]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "arcade-town",
+  "mud-river"
+ ],
+ "words": {
+  "oikos": "household",
+  "stoa": "colonnade",
+  "andron": "dining room of the men"
+ },
+ "cause": "Good marble and limestone, short dry winters, public money for public buildings, plain houses turned inward.",
+ "glance": "far: low red gables on white posts. 10 m: fluted shafts on steps. 1 m: joints as fine as hair, traces of paint.",
+ "care": "Painted, not all white; Doric posts have no foot; temples are not houses."
+}

@@ -1,0 +1,150 @@
+{
+ "v": 1,
+ "id": "paper-bay",
+ "title": "Post grid, paper and lattice",
+ "base": "dark low fronts of slats, measured by the mat",
+ "world": "Japanese towns",
+ "years": [1650, 1930],
+ "clime": "monsoon",
+ "craft": 0.52,
+ "stores": {
+  "timber": 1.4,
+  "clay": 0.8
+ },
+ "plan": {
+  "kind": "house",
+  "w": [5.6, 10.5],
+  "d": 9,
+  "storeys": [2, 2],
+  "high": 2.75,
+  "grow": 0.76,
+  "raise": 0.12,
+  "bay": 1.9,
+  "even": 0.3,
+  "party": true
+ },
+ "wall": {
+  "name": "planks",
+  "coat": "",
+  "t": 0.16,
+  "frame": {
+   "post": 0.13,
+   "bay": 1.9,
+   "stud": 1.9,
+   "close": false,
+   "brace": "none",
+   "wood": "wood"
+  }
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 25,
+  "cover": "barrel",
+  "matter": "tile*0.110/0.112/0.115",
+  "eaves": 0.85,
+  "verge": 0.15,
+  "timber": "wood",
+  "shape": {
+   "form": "gable",
+   "curve": 0.08,
+   "lift": 0,
+   "saddle": 0,
+   "lean": 0,
+   "hipped": 0.5,
+   "ridge": 0.22,
+   "ends": "none",
+   "rafters": 0.35,
+   "under": "wood",
+   "edge": 0.1
+  }
+ },
+ "open": {
+  "w": 1.68,
+  "h": 1.55,
+  "sill": 0.35,
+  "share": 1,
+  "fill": "lattice",
+  "frame": "wood",
+  "back": 0.02,
+  "door": {
+   "w": 1.5,
+   "h": 2,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 0.75,
+  "bay": 1.9,
+  "ownRoof": true,
+  "beam": "wood",
+  "post": {
+   "cut": "square",
+   "slender": 24,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 5,
+    "bend": 0,
+    "n": 0
+   },
+   "cell": 0.42,
+   "of": [
+    "wood",
+    "wood",
+    "paper"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "tiers",
+  "up": 1.9
+ },
+ "colour": {
+  "wall": [
+   [0.55, 0.48, 0.35],
+   [0.36, 0.27, 0.17],
+   [0.62, 0.6, 0.54]
+  ],
+  "wood": [
+   [0.055, 0.035, 0.024],
+   [0.09, 0.055, 0.035],
+   [0.035, 0.025, 0.02]
+  ],
+  "accent": [
+   [0.05, 0.07, 0.15],
+   [0.2, 0.05, 0.03]
+  ],
+  "alike": 0.35
+ },
+ "near": [
+  "post-hall",
+  "warm-floor",
+  "steep-farm"
+ ],
+ "words": {
+  "machiya": "town house",
+  "koshi": "lattice",
+  "noren": "door cloth",
+  "engawa": "edge floor",
+  "ken": "post module, near 1.9 m"
+ },
+ "cause": "Tax and custom that kept fronts narrow and low, wet summers, quakes; a grid of posts filled with things that slide.",
+ "glance": "far: low grey roofs edge to edge. 10 m: slats, a pent roof, a cloth in the door. 1 m: planed cedar, thin even gaps.",
+ "care": "No shrine gates or vermilion on houses."
+}

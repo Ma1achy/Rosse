@@ -1,0 +1,113 @@
+{
+ "v": 1,
+ "id": "white-highland",
+ "title": "White houses of the high plateau",
+ "base": "leaning walls, black-framed windows",
+ "world": "Tibetan plateau",
+ "years": [1400, 1980],
+ "clime": "plateau",
+ "craft": 0.42,
+ "plan": {
+  "kind": "house",
+  "w": [9, 17],
+  "d": 8,
+  "storeys": [2, 3],
+  "high": 2.6,
+  "grow": 1,
+  "raise": 0.1,
+  "bay": 2.4,
+  "even": 0.75
+ },
+ "wall": {
+  "name": "fieldstone",
+  "coat": "limewash",
+  "t": 0.75,
+  "lean": 0.085
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.45,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "w": 0.95,
+  "h": 1.2,
+  "sill": 0.75,
+  "share": 0.7,
+  "fill": "casement",
+  "grid": [3, 3],
+  "rise": 0.12,
+  "hood": "black",
+  "hoodOf": "limewash:0.03/0.028/0.03",
+  "door": {
+   "w": 1.1,
+   "h": 2,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 8,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "accent"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "lay",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.22,
+   "of": [
+    "pine-dark",
+    "pine-dark"
+   ],
+   "depth": 0.08,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.68, 0.66, 0.6]
+  ],
+  "wood": [
+   [0.13, 0.05, 0.03],
+   [0.1, 0.09, 0.05]
+  ],
+  "accent": [
+   [0.3, 0.06, 0.03],
+   [0.32, 0.17, 0.03]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "felt-ring",
+  "grey-court",
+  "brick-valley"
+ ],
+ "words": {
+  "khang": "house",
+  "darchog": "prayer flag"
+ },
+ "cause": "Thin cold air and strong sun, quakes, little wood: stone thinning upward, glass to the south, stock on the ground floor.",
+ "glance": "far: white blocks, wider at the foot. 10 m: black flared window frames, small hoods. 1 m: lime thrown on by hand.",
+ "care": "The maroon twig frieze and gilded roofs belong to monasteries."
+}

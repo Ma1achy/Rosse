@@ -1,0 +1,136 @@
+{
+ "v": 1,
+ "id": "clapboard",
+ "title": "Boarded frame houses",
+ "base": "sawn boards, light frame, porch",
+ "world": "New England and the Middle West",
+ "years": [1780, 1920],
+ "clime": "taiga",
+ "craft": 0.65,
+ "stores": {
+  "timber": 2,
+  "glass": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [8, 13],
+  "d": 8,
+  "storeys": [2, 2],
+  "high": 2.9,
+  "grow": 0.95,
+  "raise": 0.55,
+  "bay": 2.1,
+  "even": 0.75,
+  "gableFront": false
+ },
+ "wall": {
+  "name": "boards*wall",
+  "t": 0.15,
+  "foot": "fieldstone",
+  "footHigh": 0
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 40,
+  "cover": "shingle",
+  "eaves": 0.35,
+  "verge": 0.3,
+  "timber": "pine+whitelead",
+  "stacks": 1,
+  "stackOf": "brick",
+  "dormer": 0
+ },
+ "open": {
+  "w": 0.85,
+  "h": 1.55,
+  "sill": 0.75,
+  "share": 0.95,
+  "fill": "sash",
+  "grid": [2, 4],
+  "frame": "pine+whitelead",
+  "dress": "none",
+  "hood": "frame",
+  "hoodOf": "pine+whitelead",
+  "back": 0.04,
+  "shutters": true,
+  "door": {
+   "w": 1,
+   "h": 2.1,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 2.2,
+  "bay": 2.4,
+  "ownRoof": true,
+  "rail": "bars",
+  "beam": "pine+whitelead",
+  "post": {
+   "cut": "round",
+   "slender": 13,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "block",
+   "foot": "plinth",
+   "name": "pine+whitelead"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.14,
+   "of": [
+    "pine+whitelead",
+    "pine+whitelead"
+   ],
+   "depth": 0.05,
+   "from": 0.5
+  }
+ ],
+ "crown": {
+  "tower": "steeple",
+  "up": 1.9,
+  "ribs": 8
+ },
+ "colour": {
+  "wall": [
+   [0.62, 0.61, 0.56],
+   [0.55, 0.45, 0.22],
+   [0.3, 0.38, 0.36],
+   [0.28, 0.05, 0.035],
+   [0.3, 0.36, 0.44]
+  ],
+  "wood": [
+   [0.6, 0.58, 0.52]
+  ],
+  "accent": [
+   [0.025, 0.05, 0.035],
+   [0.02, 0.02, 0.022],
+   [0.14, 0.025, 0.02]
+  ],
+  "alike": 0.25
+ },
+ "near": [
+  "wet-green",
+  "veranda-tin",
+  "brick-terrace"
+ ],
+ "words": {
+  "clapboard": "lapped board",
+  "saltbox": "house with a long back slope"
+ },
+ "cause": "Forests, sawmills, cheap nails, few joiners, land for the asking.",
+ "glance": "far: pale boxes among maples. 10 m: ruled boards, sash windows, a porch. 1 m: shadow under each lap, flaking paint.",
+ "care": "Boards stop at corner boards."
+}

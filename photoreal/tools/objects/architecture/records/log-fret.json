@@ -1,0 +1,148 @@
+{
+ "v": 1,
+ "id": "log-fret",
+ "title": "Log houses with lace round the windows",
+ "base": "stacked logs, sawn trim",
+ "world": "northern Russia",
+ "years": [1700, 1930],
+ "clime": "taiga",
+ "craft": 0.45,
+ "stores": {
+  "timber": 2
+ },
+ "plan": {
+  "kind": "house",
+  "w": [6.5, 12],
+  "d": 8,
+  "storeys": [1, 2],
+  "high": 2.8,
+  "raise": 1,
+  "bay": 2,
+  "even": 0.9,
+  "gableFront": true
+ },
+ "wall": {
+  "name": "logs",
+  "t": 0.26
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 42,
+  "cover": "boards",
+  "eaves": 0.7,
+  "verge": 0.8,
+  "timber": "pine-dark",
+  "stacks": 1,
+  "stackOf": "brick"
+ },
+ "open": {
+  "w": 0.75,
+  "h": 1.1,
+  "sill": 0.9,
+  "share": 1,
+  "fill": "casement",
+  "grid": [2, 3],
+  "frame": "accent",
+  "dress": "none",
+  "shutters": false,
+  "hood": "gable",
+  "hoodOf": "accent",
+  "back": 0.1,
+  "door": {
+   "w": 0.95,
+   "h": 1.85,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "eight",
+   "slender": 11,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "cushion",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "frame",
+   "craft": "pierce",
+   "motif": {
+    "rule": "scroll",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.17,
+   "of": [
+    "accent",
+    "accent"
+   ],
+   "depth": 0.03,
+   "from": 0.1
+  },
+  {
+   "on": "cornice",
+   "craft": "pierce",
+   "motif": {
+    "rule": "disc",
+    "fold": 4,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.24,
+   "of": [
+    "accent",
+    "accent"
+   ],
+   "depth": 0.03,
+   "from": 0.3
+  }
+ ],
+ "crown": {
+  "dome": "onion",
+  "high": 1.6,
+  "name": "shingle",
+  "drum": 0.9,
+  "lights": 0,
+  "tip": "spike",
+  "tower": "steeple",
+  "up": 1.8,
+  "ribs": 8,
+  "many": 1
+ },
+ "colour": {
+  "wall": [
+   [0.13, 0.09, 0.06]
+  ],
+  "wood": [
+   [0.1, 0.07, 0.05]
+  ],
+  "accent": [
+   [0.6, 0.6, 0.56],
+   [0.07, 0.16, 0.26],
+   [0.09, 0.18, 0.12],
+   [0.45, 0.28, 0.08]
+  ],
+  "alike": 0.15
+ },
+ "near": [
+  "felt-ring",
+  "sod-stave",
+  "clapboard"
+ ],
+ "words": {
+  "izba": "house",
+  "srub": "log box",
+  "nalichniki": "window surrounds",
+  "lemekh": "aspen shingles"
+ },
+ "cause": "Endless pine, long frost, axes rather than nails, stores under a raised floor, stock under the same roof.",
+ "glance": "far: dark gables in snow. 10 m: three bright windows in a log wall. 1 m: round logs, moss in the seams, sawn lace.",
+ "care": "Domes and crosses are sacred; the number of domes has meaning."
+}

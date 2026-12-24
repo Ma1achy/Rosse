@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "white-cubes",
+ "title": "White island village",
+ "base": "lime over everything, stairs outside, vaults",
+ "world": "Aegean islands",
+ "years": [1500, 2000],
+ "clime": "isles",
+ "craft": 0.45,
+ "plan": {
+  "kind": "stack",
+  "w": [10, 16],
+  "d": 4.2,
+  "storeys": [1, 2],
+  "high": 2.7,
+  "raise": 0.1,
+  "jut": -1,
+  "bay": 2.3
+ },
+ "wall": {
+  "name": "rubble",
+  "coat": "limewash",
+  "t": 0.6
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 40,
+  "cover": "plain",
+  "matter": "limewash",
+  "eaves": 0,
+  "verge": 0,
+  "parapet": 0.3,
+  "timber": "pine",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "bow": 1,
+   "ridge": 0.01,
+   "edge": 0.05
+  }
+ },
+ "open": {
+  "w": 0.65,
+  "h": 0.95,
+  "sill": 0.95,
+  "share": 0.5,
+  "fill": "casement",
+  "grid": [2, 2],
+  "frame": "accent",
+  "leaf": "accent",
+  "back": 0.2,
+  "shutters": true,
+  "door": {
+   "w": 0.95,
+   "h": 1.95,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "block",
+   "foot": "stone",
+   "name": "limewash"
+  }
+ },
+ "crown": {
+  "dome": "half",
+  "high": 0.85,
+  "name": "accentwall",
+  "drum": 0.45,
+  "lights": 6,
+  "tip": "none",
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.72, 0.71, 0.67]
+  ],
+  "wood": [
+   [0.2, 0.2, 0.2]
+  ],
+  "accent": [
+   [0.035, 0.11, 0.27],
+   [0.06, 0.17, 0.13],
+   [0.22, 0.3, 0.32],
+   [0.2, 0.05, 0.035]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "tile-street",
+  "high-arcade"
+ ],
+ "words": {
+  "kastro": "walled heart",
+  "volto": "vault"
+ },
+ "cause": "Stone and lime, no beams, wind, pirates, rain caught on roofs.",
+ "glance": "far: a white scatter on a brown hill. 10 m: soft edges, coloured doors, steps. 1 m: lime coat on coat.",
+ "care": "All white and blue is recent; blue domes are churches only."
+}

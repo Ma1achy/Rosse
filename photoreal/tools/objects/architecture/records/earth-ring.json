@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "id": "earth-ring",
+ "title": "Ring houses of rammed earth",
+ "base": "a clan in one wall",
+ "world": "the hills of Fujian",
+ "years": [1500, 1960],
+ "clime": "monsoon",
+ "craft": 0.45,
+ "stores": {
+  "clay": 1.4,
+  "timber": 1
+ },
+ "plan": {
+  "kind": "ring",
+  "w": [34, 58],
+  "d": 6,
+  "storeys": [3, 4],
+  "high": 3,
+  "raise": 0.1,
+  "bay": 3.2
+ },
+ "wall": {
+  "name": "mud",
+  "coat": "wall",
+  "t": 1.3,
+  "lean": 0.02,
+  "foot": "fieldstone",
+  "footHigh": 0.9
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 27,
+  "cover": "barrel",
+  "matter": "tile*0.060/0.060/0.062",
+  "eaves": 1.9,
+  "timber": "wood"
+ },
+ "open": {
+  "w": 0.55,
+  "h": 0.8,
+  "share": 0.6,
+  "door": {
+   "w": 2,
+   "h": 3,
+   "head": "round",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 12,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.42, 0.28, 0.16],
+   [0.46, 0.33, 0.2]
+  ],
+  "wood": [
+   [0.11, 0.07, 0.045]
+  ],
+  "accent": [
+   [0.2, 0.03, 0.02]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "white-horse",
+  "grey-court"
+ ],
+ "words": {
+  "tulou": "earth building",
+  "zutang": "ancestral hall"
+ },
+ "cause": "Bandits and feuds among settlers in the hills, earth, fir and bamboo, equal shares for every family: one slice from ground to roof.",
+ "glance": "far: a brown drum under a wide black ring. 10 m: one gate, windows only at the top. 1 m: tamped layers, pebbles, bamboo.",
+ "care": "Homes to this day; not all are round."
+}

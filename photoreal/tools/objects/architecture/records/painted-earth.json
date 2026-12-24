@@ -1,0 +1,111 @@
+{
+ "v": 1,
+ "id": "painted-earth",
+ "title": "Painted earth homesteads",
+ "base": "low rounds and boxes round a yard, geometry in three earths",
+ "world": "savanna south of the Sahel",
+ "years": [1500, 2020],
+ "clime": "savanna",
+ "craft": 0.32,
+ "plan": {
+  "kind": "compound",
+  "w": [10, 18],
+  "d": 3.4,
+  "storeys": [1, 1],
+  "high": 2.4,
+  "raise": 0.05,
+  "bay": 3,
+  "even": 0.2
+ },
+ "wall": {
+  "name": "mud",
+  "coat": "wall",
+  "t": 0.34,
+  "lean": 0.03
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.22,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "share": 0.08,
+  "w": 0.3,
+  "h": 0.3,
+  "sill": 1.5,
+  "fill": "void",
+  "door": {
+   "w": 0.75,
+   "h": 1.25,
+   "head": "round",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "panel",
+   "craft": "paint",
+   "motif": {
+    "rule": "diamond",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.52,
+   "of": [
+    "wall",
+    "limewash:0.045/0.035/0.03",
+    "limewash:0.6/0.56/0.47"
+   ],
+   "depth": 0.02,
+   "from": 0.2
+  },
+  {
+   "on": "dado",
+   "craft": "paint",
+   "motif": {
+    "rule": "chevron",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.45,
+   "of": [
+    "wall",
+    "limewash:0.62/0.58/0.48"
+   ],
+   "depth": 0.02,
+   "from": 0.2
+  }
+ ],
+ "crown": {
+  "home": "cones"
+ },
+ "colour": {
+  "wall": [
+   [0.32, 0.13, 0.07],
+   [0.36, 0.2, 0.12]
+  ],
+  "wood": [
+   [0.1, 0.07, 0.04]
+  ],
+  "accent": [
+   [0.05, 0.04, 0.035]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "toron-earth",
+  "round-thatch"
+ ],
+ "words": {
+  "sukhala": "homestead"
+ },
+ "cause": "Clay at the door, one dry season to build in; men raise the walls, women plaster, engrave and polish them; a family is a ring of rooms.",
+ "glance": "far: a knot of low earth drums. 10 m: red, black and white in bands. 1 m: grooves cut in the wet coat, burnished.",
+ "care": "Real motifs have names and owners. Ours are plain diamonds and chevrons, not copies."
+}

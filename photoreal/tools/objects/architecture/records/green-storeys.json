@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "id": "green-storeys",
+ "title": "Planted storeys",
+ "base": "shade grown on the outside, open floors",
+ "world": "the wet tropics, 2040 to 2150",
+ "years": [2040, 2150],
+ "clime": "tropic",
+ "craft": 1.05,
+ "stores": {
+  "timber": 1.2,
+  "steel": 1,
+  "glass": 1.2
+ },
+ "plan": {
+  "kind": "house",
+  "w": [16, 28],
+  "d": 14,
+  "storeys": [8, 15],
+  "high": 3.3,
+  "grow": 1,
+  "raise": 0.3,
+  "bay": 3.8,
+  "even": 0.9
+ },
+ "wall": {
+  "name": "concrete",
+  "coat": "wall",
+  "t": 0.28
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "concrete",
+  "parapet": 0.9,
+  "eaves": 0.4,
+  "timber": "glulam"
+ },
+ "open": {
+  "w": 3,
+  "h": 2.5,
+  "sill": 0.1,
+  "share": 1,
+  "fill": "iron",
+  "strip": true,
+  "grid": [3, 1],
+  "frame": "bronze",
+  "back": 0.24,
+  "door": {
+   "w": 2,
+   "h": 2.6,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 9,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "concrete"
+  },
+  "balcony": "wall",
+  "balFrom": 1,
+  "balEvery": 1,
+  "balDepth": 1.6,
+  "beam": "wall"
+ },
+ "crown": {
+  "home": "green"
+ },
+ "colour": {
+  "wall": [
+   [0.5, 0.46, 0.38],
+   [0.42, 0.2, 0.13]
+  ],
+  "wood": [
+   [0.2, 0.12, 0.06]
+  ],
+  "accent": [
+   [0.1, 0.2, 0.08]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "crowd-block",
+  "five-foot",
+  "timber-tall"
+ ],
+ "words": {},
+ "cause": "Hot nights that kill: leaves shade and cool the wall, wind goes through open floors; laws that ask for as much green as the plot covers.",
+ "glance": "far: a hillside standing upright. 10 m: deep trays spilling leaves. 1 m: drip lines, soil, frogs.",
+ "care": "OURS; soil is heavy and gardeners are many."
+}

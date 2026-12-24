@@ -1,0 +1,156 @@
+{
+ "v": 1,
+ "id": "grey-court",
+ "title": "Grey brick courts of the north",
+ "base": "walls to the street, rooms to a court",
+ "world": "north China",
+ "years": [1500, 1949],
+ "clime": "northplain",
+ "craft": 0.55,
+ "stores": {
+  "clay": 1.2,
+  "timber": 0.8
+ },
+ "plan": {
+  "kind": "court",
+  "w": [15, 21],
+  "d": 5,
+  "storeys": [1, 1],
+  "high": 3.1,
+  "yard": 0.42,
+  "raise": 0.35,
+  "bay": 3.2,
+  "even": 1
+ },
+ "wall": {
+  "name": "greybrick",
+  "t": 0.45
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 31,
+  "cover": "barrel",
+  "matter": "tile*0.110/0.112/0.115",
+  "eaves": 0.7,
+  "verge": 0.08,
+  "timber": "accent",
+  "shape": {
+   "form": "gable",
+   "curve": 0.32,
+   "lift": 0,
+   "saddle": 0,
+   "lean": 0,
+   "hipped": 0.5,
+   "ridge": 0.3,
+   "ends": "horn",
+   "rafters": 0.35,
+   "under": "accent",
+   "edge": 0.1
+  }
+ },
+ "open": {
+  "w": 2.3,
+  "h": 1.7,
+  "sill": 0.85,
+  "share": 0.12,
+  "fill": "lattice",
+  "frame": "accent",
+  "back": 0.1,
+  "door": {
+   "w": 1.7,
+   "h": 2.3,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "depth": 1.2,
+  "post": {
+   "cut": "round",
+   "slender": 11,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "accent"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 2,
+    "bend": 1,
+    "n": 2
+   },
+   "cell": 0.42,
+   "of": [
+    "accent",
+    "accent",
+    "paper"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "cornice",
+   "craft": "lay",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.14,
+   "of": [
+    "greybrick",
+    "greybrick"
+   ],
+   "depth": 0.06,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "tiers",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.17, 0.17, 0.17]
+  ],
+  "wood": [
+   [0.22, 0.03, 0.02]
+  ],
+  "accent": [
+   [0.21, 0.028, 0.018],
+   [0.04, 0.09, 0.06]
+  ],
+  "alike": 0.75
+ },
+ "rich": {
+  "roof": {
+   "shape": {
+    "lift": 0.25
+   }
+  }
+ },
+ "near": [
+  "white-horse",
+  "post-hall",
+  "felt-ring"
+ ],
+ "words": {
+  "siheyuan": "four-sided court",
+  "jian": "bay",
+  "yingbi": "screen wall",
+  "hutong": "lane"
+ },
+ "cause": "Cold dry wind from the north, sun from the south, rank fixed by law, a family ordered round a court.",
+ "glance": "far: a grey sea of low roofs with trees in it. 10 m: long blind walls, one red gate. 1 m: rubbed brick with hairline joints.",
+ "care": "Walls are grey, not red; no sweeping corners or bracket sets on common houses."
+}

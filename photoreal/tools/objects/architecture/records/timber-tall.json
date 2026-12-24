@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "timber-tall",
+ "title": "Tall timber town",
+ "base": "glued frame shown behind glass, loggias",
+ "world": "cool cities, 2040 to 2100",
+ "years": [2040, 2100],
+ "clime": "shire",
+ "craft": 1.05,
+ "stores": {
+  "timber": 1.6,
+  "glass": 1.5,
+  "steel": 0.6
+ },
+ "plan": {
+  "kind": "house",
+  "w": [14, 26],
+  "d": 14,
+  "storeys": [6, 12],
+  "high": 3.2,
+  "grow": 1,
+  "raise": 0.2,
+  "bay": 3.6,
+  "even": 0.9,
+  "party": true
+ },
+ "wall": {
+  "name": "glulam",
+  "t": 0.3,
+  "band": "glulam",
+  "foot": "concrete",
+  "footHigh": 0.6
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 14,
+  "cover": "solar",
+  "eaves": 0.7,
+  "verge": 0.6,
+  "timber": "glulam",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "ridge": 0.05,
+   "edge": 0.18,
+   "under": "glulam"
+  }
+ },
+ "open": {
+  "w": 3,
+  "h": 2.3,
+  "sill": 0.3,
+  "share": 1,
+  "fill": "iron",
+  "strip": true,
+  "grid": [3, 1],
+  "frame": "glulam",
+  "back": 0.2,
+  "door": {
+   "w": 1.8,
+   "h": 2.4,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 9,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "glulam"
+  },
+  "balcony": "bars",
+  "balFrom": 1,
+  "balEvery": 2,
+  "balDepth": 1.5,
+  "beam": "glulam"
+ },
+ "crown": {
+  "home": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.4, 0.27, 0.15]
+  ],
+  "wood": [
+   [0.4, 0.27, 0.15],
+   [0.26, 0.2, 0.14]
+  ],
+  "accent": [
+   [0.05, 0.13, 0.1],
+   [0.3, 0.09, 0.03]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "board-concrete",
+  "patch-work",
+  "cut-stone"
+ ],
+ "words": {},
+ "cause": "Carbon priced, forests managed for beams; floors and posts glued from boards, light enough for old foundations. Codes of today stop near 18 floors.",
+ "glance": "far: honey grids with a dark sloping lid. 10 m: posts as wide as a door. 1 m: the glue lines, silver where rain gets in.",
+ "care": "OURS, from present codes and buildings."
+}

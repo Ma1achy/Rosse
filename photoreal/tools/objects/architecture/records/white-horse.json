@@ -1,0 +1,150 @@
+{
+ "v": 1,
+ "id": "white-horse",
+ "title": "White walls with stepped fire gables",
+ "base": "white planes ruled with black tile",
+ "world": "south Anhui",
+ "years": [1500, 1900],
+ "clime": "monsoon",
+ "craft": 0.52,
+ "stores": {
+  "timber": 0.8,
+  "clay": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [10, 14],
+  "d": 9,
+  "storeys": [2, 2],
+  "high": 3.6,
+  "grow": 0.9,
+  "raise": 0.25,
+  "bay": 3.3,
+  "even": 1,
+  "party": true
+ },
+ "wall": {
+  "name": "greybrick",
+  "coat": "wall",
+  "t": 0.4
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 29,
+  "cover": "barrel",
+  "matter": "tile*0.060/0.060/0.062",
+  "eaves": 0.35,
+  "verge": 0,
+  "timber": "wood",
+  "gable": "horse",
+  "shape": {
+   "form": "gable",
+   "curve": 0.15,
+   "lift": 0,
+   "saddle": 0,
+   "lean": 0,
+   "hipped": 0.5,
+   "ridge": 0.22,
+   "ends": "none",
+   "rafters": 0.35,
+   "under": "wood",
+   "edge": 0.1
+  }
+ },
+ "open": {
+  "w": 0.5,
+  "h": 0.65,
+  "sill": 1.5,
+  "share": 0.55,
+  "fill": "lattice",
+  "back": 0.12,
+  "hood": "tiles",
+  "hoodOf": "tile*0.060/0.060/0.062",
+  "dress": "none",
+  "door": {
+   "w": 1.35,
+   "h": 2.35,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 11,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 2,
+    "bend": 1,
+    "n": 2
+   },
+   "cell": 0.3,
+   "of": [
+    "greybrick",
+    "greybrick"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "door",
+   "craft": "carve",
+   "motif": {
+    "rule": "scroll",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "greybrick",
+    "greybrick"
+   ],
+   "depth": 0.03,
+   "from": 0.35
+  }
+ ],
+ "crown": {
+  "tower": "tiers",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.62, 0.61, 0.57],
+   [0.55, 0.54, 0.5]
+  ],
+  "wood": [
+   [0.09, 0.055, 0.035]
+  ],
+  "accent": [
+   [0.08, 0.05, 0.03]
+  ],
+  "alike": 0.6
+ },
+ "near": [
+  "grey-court",
+  "earth-ring",
+  "post-hall"
+ ],
+ "words": {
+  "matouqiang": "horse-head wall",
+  "tianjing": "sky well",
+  "menlou": "gate hood"
+ },
+ "cause": "Timber houses packed tight, so masonry gables stop fire; salt merchants far from home, so few and high windows.",
+ "glance": "far: white planes with black stepping lines. 10 m: hooded gate in a bare wall. 1 m: rain-streaked lime, carved grey brick.",
+ "care": "Steps stand level and sit only on the gables."
+}

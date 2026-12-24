@@ -1,0 +1,141 @@
+{
+ "v": 1,
+ "id": "ship-ridge",
+ "title": "Saddle-roofed great houses",
+ "base": "ridge rising like a hull, gables leaning out",
+ "world": "upland Sulawesi and Sumatra",
+ "years": [1600, 1960],
+ "clime": "tropic",
+ "craft": 0.42,
+ "stores": {
+  "timber": 1.6,
+  "reed": 1.4
+ },
+ "plan": {
+  "kind": "house",
+  "w": [9, 13],
+  "d": 4,
+  "storeys": [1, 1],
+  "high": 2.3,
+  "raise": 2.2,
+  "on": "posts",
+  "bay": 1.9,
+  "even": 1,
+  "gableFront": true,
+  "under": "wood"
+ },
+ "wall": {
+  "name": "planks",
+  "t": 0.08,
+  "lean": -0.05
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 62,
+  "cover": "straw",
+  "matter": "thatch*0.095/0.080/0.062",
+  "eaves": 0.7,
+  "verge": 1.4,
+  "timber": "wood",
+  "shape": {
+   "form": "gable",
+   "curve": 0.12,
+   "lift": 0,
+   "saddle": 3.1,
+   "lean": 2.6,
+   "hipped": 0.5,
+   "ridge": 0.1,
+   "ends": "none",
+   "rafters": 0.35,
+   "under": "wood",
+   "edge": 0.22
+  }
+ },
+ "open": {
+  "w": 0.55,
+  "h": 0.75,
+  "sill": 0.8,
+  "share": 0.7,
+  "fill": "shutter",
+  "back": 0.03,
+  "door": {
+   "w": 0.8,
+   "h": 1.5,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 11,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "panel",
+   "craft": "carve",
+   "motif": {
+    "rule": "scroll",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.34,
+   "of": [
+    "wood",
+    "accent",
+    "limewash:0.5/0.42/0.24"
+   ],
+   "depth": 0.014,
+   "from": 0.3
+  },
+  {
+   "on": "cornice",
+   "craft": "carve",
+   "motif": {
+    "rule": "diamond",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.22,
+   "of": [
+    "wood",
+    "accent"
+   ],
+   "depth": 0.014,
+   "from": 0.2
+  }
+ ],
+ "colour": {
+  "wall": [
+   [0.09, 0.035, 0.022]
+  ],
+  "wood": [
+   [0.055, 0.033, 0.022]
+  ],
+  "accent": [
+   [0.24, 0.045, 0.02]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "stilt-river"
+ ],
+ "words": {
+  "tongkonan": "seat of a kin group (Toraja)",
+  "rumah gadang": "big house (Minangkabau)",
+  "ruma": "house (Batak)"
+ },
+ "cause": "Hard rain, bamboo and palm fibre, houses that stand for a line of descent; a long ridge throws water clear of both ends.",
+ "glance": "far: horns of dark thatch over trees. 10 m: a small box on stout legs under a vast roof. 1 m: cut and coloured boards.",
+ "care": "Three separate peoples share the idea; crests and horns are rank and are left out."
+}

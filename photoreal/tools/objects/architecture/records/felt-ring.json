@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "felt-ring",
+ "title": "Felt tent of the steppe",
+ "base": "round, light, packs on animals",
+ "world": "inner Asia",
+ "years": [1200, 2000],
+ "clime": "steppe",
+ "craft": 0.45,
+ "plan": {
+  "kind": "round",
+  "w": [5, 7.4],
+  "d": 6,
+  "storeys": [1, 1],
+  "high": 1.5,
+  "raise": 0.08,
+  "bay": 2
+ },
+ "wall": {
+  "name": "felt",
+  "t": 0.08
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 26,
+  "cover": "plain",
+  "matter": "felt",
+  "eaves": 0.06,
+  "timber": "pine"
+ },
+ "open": {
+  "share": 0,
+  "door": {
+   "w": 0.85,
+   "h": 1.36,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "paint",
+   "motif": {
+    "rule": "scroll",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.22,
+   "of": [
+    "felt",
+    "accent"
+   ],
+   "depth": 0.02,
+   "from": 0.45
+  }
+ ],
+ "colour": {
+  "wall": [
+   [0.62, 0.6, 0.53]
+  ],
+  "wood": [
+   [0.32, 0.1, 0.03]
+  ],
+  "accent": [
+   [0.33, 0.07, 0.025],
+   [0.04, 0.13, 0.22]
+  ],
+  "alike": 0.8
+ },
+ "near": [
+  "white-highland",
+  "log-fret"
+ ],
+ "words": {
+  "ger": "home",
+  "khana": "lattice wall",
+  "uni": "roof poles",
+  "toono": "crown ring"
+ },
+ "cause": "Herding on the move: all of it must ride on a few camels; the herd gives the felt, wood is scarce, wind and frost are hard.",
+ "glance": "far: low white drums. 10 m: one painted door to the south, two ropes round. 1 m: matted wool, hair rope.",
+ "care": "The threshold and the crown ring are respected; poles are straight here, bent farther west."
+}

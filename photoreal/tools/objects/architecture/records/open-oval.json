@@ -1,0 +1,95 @@
+{
+ "v": 1,
+ "id": "open-oval",
+ "title": "Open houses of the islands",
+ "base": "posts, great thatch, no walls",
+ "world": "Samoa and central Polynesia",
+ "years": [1200, 1960],
+ "clime": "tropic",
+ "craft": 0.35,
+ "stores": {
+  "timber": 1.2,
+  "reed": 1.5
+ },
+ "plan": {
+  "kind": "house",
+  "w": [8, 14],
+  "d": 7,
+  "storeys": [1, 1],
+  "high": 2.1,
+  "raise": 0.6,
+  "on": "podium",
+  "tiers": 2,
+  "under": "fieldstone",
+  "bay": 1.6,
+  "even": 1
+ },
+ "wall": {
+  "name": "mat",
+  "t": 0.05
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 50,
+  "cover": "thatch",
+  "eaves": 0.6,
+  "timber": "wood",
+  "shape": {
+   "form": "hip",
+   "curve": -0.35,
+   "ridge": 0.05,
+   "under": "wood",
+   "edge": 0.1
+  }
+ },
+ "open": {
+  "w": 1.36,
+  "h": 1.6,
+  "sill": 0.02,
+  "share": 1,
+  "fill": "void",
+  "back": 0.02,
+  "door": {
+   "w": 1.36,
+   "h": 1.7,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 12,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.36, 0.27, 0.15]
+  ],
+  "wood": [
+   [0.16, 0.1, 0.06]
+  ],
+  "accent": [
+   [0.1, 0.06, 0.04]
+  ],
+  "alike": 0.8
+ },
+ "near": [
+  "stilt-river"
+ ],
+ "words": {
+  "fale": "house",
+  "afa": "coconut cord",
+  "tufuga": "master builder"
+ },
+ "cause": "Warm wet wind that should blow through, breadfruit wood, cord instead of nails, life in the sight of the village.",
+ "glance": "far: rounded grass hulls on a green. 10 m: daylight between the posts. 1 m: cord in crossed patterns.",
+ "care": "Posts have seats by rank. Maori carved houses are ancestors and are not imitated here."
+}

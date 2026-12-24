@@ -1,0 +1,66 @@
+{
+ "v": 1,
+ "id": "reed-hall",
+ "title": "Reed hall of the marshes",
+ "base": "bent bundles as arches, no wood at all",
+ "world": "southern Mesopotamia",
+ "years": [-3000, 2000],
+ "clime": "desert",
+ "craft": 0.4,
+ "plan": {
+  "kind": "bent",
+  "w": [9, 24],
+  "d": 4.6,
+  "storeys": [1, 1],
+  "high": 4.6,
+  "raise": 0,
+  "bay": 2
+ },
+ "wall": {
+  "name": "reed",
+  "t": 0.62
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 50,
+  "cover": "plain",
+  "matter": "mat"
+ },
+ "open": {
+  "share": 0.2
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "reed"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.42, 0.32, 0.17]
+  ],
+  "wood": [
+   [0.36, 0.26, 0.14]
+  ],
+  "accent": [
+   [0.3, 0.2, 0.1]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "brick-plain"
+ ],
+ "words": {
+  "mudhif": "guest hall",
+  "qasab": "giant reed"
+ },
+ "cause": "Marsh without stone or timber; reeds five metres tall grow at the door; a guest must be housed.",
+ "glance": "far: a pale gold half pipe. 10 m: fat columns at the end, latticed screen. 1 m: stems, rope, mats.",
+ "care": "A living community; bundles are thick and tapered."
+}

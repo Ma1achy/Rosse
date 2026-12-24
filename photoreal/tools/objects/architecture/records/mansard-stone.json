@@ -1,0 +1,162 @@
+{
+ "v": 1,
+ "id": "mansard-stone",
+ "title": "Stone apartments under zinc",
+ "base": "one cornice for a whole street",
+ "world": "Paris and cities after it",
+ "years": [1853, 1914],
+ "clime": "shire",
+ "craft": 0.72,
+ "stores": {
+  "ashlar": 1.2,
+  "iron": 1,
+  "glass": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [13, 20],
+  "d": 12,
+  "storeys": [5, 6],
+  "high": 3.9,
+  "grow": 0.96,
+  "raise": 0.1,
+  "bay": 2.45,
+  "even": 1,
+  "party": true
+ },
+ "wall": {
+  "name": "ashlar",
+  "t": 0.55,
+  "band": "ashlar"
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 46,
+  "cover": "seam",
+  "matter": "lead",
+  "eaves": 0.12,
+  "verge": 0,
+  "timber": "pine",
+  "dormer": 2.45,
+  "stacks": 2,
+  "stackOf": "brick",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "knee": {
+    "at": 0.24,
+    "up": 0.68
+   },
+   "ridge": 0.06,
+   "edge": 0.08
+  }
+ },
+ "open": {
+  "w": 1.2,
+  "h": 2.2,
+  "sill": 0.12,
+  "share": 1,
+  "fill": "casement",
+  "grid": [2, 4],
+  "frame": "pine+whitelead",
+  "dress": "none",
+  "hood": "slab",
+  "hoodOf": "ashlar",
+  "back": 0.2,
+  "door": {
+   "w": 1.9,
+   "h": 3.2,
+   "head": "round",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "leaf",
+   "foot": "stone",
+   "name": "ashlar"
+  },
+  "balcony": "cast",
+  "balFrom": 2,
+  "balEvery": 0,
+  "balDepth": 0.75,
+  "beam": "iron+black"
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "carve",
+   "motif": {
+    "rule": "leaf",
+    "fold": 5,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.32,
+   "of": [
+    "ashlar",
+    "ashlar"
+   ],
+   "depth": 0.06,
+   "from": 0.4
+  },
+  {
+   "on": "bracket",
+   "craft": "carve",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 2
+   },
+   "cell": 0.85,
+   "of": [
+    "ashlar"
+   ],
+   "depth": 0.22,
+   "from": 0.4
+  }
+ ],
+ "crown": {
+  "dome": "half",
+  "high": 1.2,
+  "name": "lead",
+  "ribs": 8,
+  "tip": "spike",
+  "drum": 0.5,
+  "lights": 8,
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.52, 0.47, 0.37]
+  ],
+  "wood": [
+   [0.55, 0.53, 0.47]
+  ],
+  "accent": [
+   [0.03, 0.06, 0.045],
+   [0.1, 0.05, 0.03],
+   [0.025, 0.035, 0.07]
+  ],
+  "alike": 0.5
+ },
+ "near": [
+  "ranked-palace",
+  "iron-front"
+ ],
+ "words": {
+  "gabarit": "legal outline",
+  "etage noble": "best floor",
+  "porte cochere": "carriage door"
+ },
+ "cause": "New streets cut by the state, a decree on height and cornice, loans, soft pale limestone, stairs before lifts.",
+ "glance": "far: one cream wall with a blue-grey roof. 10 m: two long balconies, tall windows. 1 m: carved brackets, cast leaves in iron.",
+ "care": "The street shares its lines; the roof is zinc."
+}

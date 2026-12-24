@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "id": "glass-slab",
+ "title": "Towers behind a glass skin",
+ "base": "steel frame, thin mullions, sky for a face",
+ "world": "business cities",
+ "years": [1955, 2020],
+ "clime": "shire",
+ "craft": 1,
+ "stores": {
+  "steel": 1.5,
+  "glass": 2
+ },
+ "plan": {
+  "kind": "glass",
+  "w": [26, 42],
+  "d": 28,
+  "storeys": [18, 44],
+  "high": 3.9,
+  "raise": 0,
+  "bay": 1.5,
+  "even": 1,
+  "jut": -1,
+  "lit": "glass"
+ },
+ "wall": {
+  "name": "plate",
+  "t": 0.2
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "concrete",
+  "parapet": 1,
+  "eaves": 0,
+  "timber": "steel"
+ },
+ "open": {
+  "frame": "bronze",
+  "strip": true,
+  "w": 1.4,
+  "h": 2.6,
+  "door": {
+   "w": 2,
+   "h": 2.6,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "steel"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.3, 0.33, 0.36]
+  ],
+  "wood": [
+   [0.1, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.05, 0.05, 0.05]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "iron-front",
+  "board-concrete"
+ ],
+ "words": {
+  "mullion": "upright bar between panes"
+ },
+ "cause": "Land priced by the floor, lifts, air conditioning, setback laws, and a wall that weighs almost nothing.",
+ "glance": "far: stepped shafts that take the colour of the sky. 10 m: a ruled net of bars. 1 m: a gasket, a fingerprint.",
+ "care": "Height follows from law and price."
+}

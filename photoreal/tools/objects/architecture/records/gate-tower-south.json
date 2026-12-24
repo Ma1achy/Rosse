@@ -1,0 +1,123 @@
+{
+ "v": 1,
+ "id": "gate-tower-south",
+ "title": "Granite and lime temple towns",
+ "base": "steep painted gate towers over low tiled streets",
+ "world": "southern India",
+ "years": [1100, 1900],
+ "clime": "tropic",
+ "craft": 0.5,
+ "stores": {
+  "timber": 0.8,
+  "clay": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [7, 13],
+  "d": 9,
+  "storeys": [1, 2],
+  "high": 2.9,
+  "raise": 0.7,
+  "bay": 2.4,
+  "even": 0.9
+ },
+ "wall": {
+  "name": "brick",
+  "coat": "wall",
+  "t": 0.35
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 34,
+  "cover": "pantile",
+  "eaves": 0.7,
+  "verge": 0.4,
+  "timber": "wood"
+ },
+ "open": {
+  "w": 0.8,
+  "h": 1.1,
+  "sill": 0.8,
+  "share": 0.7,
+  "fill": "shutter",
+  "leaf": "accent",
+  "back": 0.1,
+  "door": {
+   "w": 1.05,
+   "h": 2.05,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 1.9,
+  "bay": 2,
+  "ownRoof": true,
+  "beam": "wood",
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0.06,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "wood",
+   "dress": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "dado",
+   "craft": "paint",
+   "motif": {
+    "rule": "lattice",
+    "fold": 2,
+    "bend": 0,
+    "n": 0
+   },
+   "cell": 0.6,
+   "of": [
+    "wall",
+    "limewash:0.35/0.06/0.04"
+   ],
+   "depth": 0.02,
+   "from": 0.3
+  }
+ ],
+ "crown": {
+  "tower": "gate",
+  "up": 2.1,
+  "name": "wall"
+ },
+ "colour": {
+  "wall": [
+   [0.64, 0.6, 0.5],
+   [0.6, 0.42, 0.15],
+   [0.35, 0.5, 0.52],
+   [0.55, 0.3, 0.25]
+  ],
+  "wood": [
+   [0.11, 0.06, 0.035]
+  ],
+  "accent": [
+   [0.06, 0.18, 0.2],
+   [0.35, 0.08, 0.05]
+  ],
+  "alike": 0.2
+ },
+ "near": [
+  "carved-front",
+  "rain-court"
+ ],
+ "words": {
+  "gopuram": "gate tower",
+  "thinnai": "street bench on a raised porch",
+  "kalasha": "pot finial"
+ },
+ "cause": "Hard granite for the foot, brick and lime above; kings who gave gates; hot wet streets lined with raised porches.",
+ "glance": "far: a ribbed wedge over palms. 10 m: low deep porches, striped walls. 1 m: turned posts, oil and dust.",
+ "care": "Real towers carry gods in their order: ours are bare niches."
+}

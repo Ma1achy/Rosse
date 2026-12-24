@@ -1,0 +1,152 @@
+{
+ "v": 1,
+ "id": "warm-floor",
+ "title": "Warm floor, open hall",
+ "base": "soft curved roof over white panels",
+ "world": "Korea",
+ "years": [1600, 1950],
+ "clime": "northplain",
+ "craft": 0.5,
+ "stores": {
+  "timber": 1.2,
+  "clay": 0.8
+ },
+ "plan": {
+  "kind": "house",
+  "w": [10, 17],
+  "d": 5.4,
+  "storeys": [1, 1],
+  "high": 2.7,
+  "raise": 0.75,
+  "on": "podium",
+  "tiers": 1,
+  "bay": 2.4,
+  "even": 0.4,
+  "under": "granite"
+ },
+ "wall": {
+  "name": "planks",
+  "t": 0.18,
+  "frame": {
+   "post": 0.21,
+   "bay": 2.4,
+   "stud": 2.4,
+   "close": false,
+   "brace": "none",
+   "wood": "wood"
+  }
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 32,
+  "cover": "barrel",
+  "matter": "tile*0.095/0.098/0.105",
+  "eaves": 1.15,
+  "timber": "wood",
+  "shape": {
+   "form": "hipgable",
+   "curve": 0.42,
+   "lift": 0.4,
+   "saddle": 0.35,
+   "lean": 0,
+   "hipped": 0.55,
+   "ridge": 0.32,
+   "ends": "none",
+   "rafters": 0.35,
+   "under": "wood",
+   "edge": 0.1,
+   "gableOf": "limewash"
+  }
+ },
+ "open": {
+  "w": 1.7,
+  "h": 1.7,
+  "sill": 0.35,
+  "share": 0.75,
+  "fill": "lattice",
+  "frame": "wood",
+  "back": 0.03,
+  "door": {
+   "w": 1.7,
+   "h": 2,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "depth": 1.1,
+  "post": {
+   "cut": "square",
+   "slender": 13,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 3,
+    "bend": 0,
+    "n": 5
+   },
+   "cell": 0.62,
+   "of": [
+    "wood",
+    "wood",
+    "paper"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "tiers",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.64, 0.62, 0.55]
+  ],
+  "wood": [
+   [0.14, 0.085, 0.05],
+   [0.1, 0.06, 0.035]
+  ],
+  "accent": [
+   [0.05, 0.1, 0.08]
+  ],
+  "alike": 0.7
+ },
+ "poor": {
+  "roof": {
+   "cover": "thatch",
+   "matter": "",
+   "shape": null,
+   "form": "hip",
+   "deg": 40,
+   "eaves": 0.6
+  }
+ },
+ "near": [
+  "post-hall",
+  "paper-bay"
+ ],
+ "words": {
+  "hanok": "Korean house",
+  "ondol": "heated floor",
+  "maru": "board floor",
+  "giwa": "tile",
+  "madang": "yard"
+ },
+ "cause": "Hard winters and wet hot summers in one house: smoke under a stone floor on one side, an open boarded hall on the other.",
+ "glance": "far: soft dark wings before a hill. 10 m: bent beams, white panels, a stone step. 1 m: paper on fine lattice.",
+ "care": "The curve is slack and continuous, unlike its neighbours’."
+}

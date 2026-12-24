@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "id": "hide-shelter",
+ "title": "Hide and bough shelter",
+ "base": "any small frame under a skin; the first houses",
+ "world": "northern plains, ice age",
+ "years": [-18000, -9000],
+ "clime": "steppe",
+ "craft": 0.12,
+ "plan": {
+  "kind": "round",
+  "w": [4, 7],
+  "d": 5,
+  "storeys": [1, 1],
+  "high": 0.9,
+  "raise": 0,
+  "on": "plinth",
+  "bay": 2
+ },
+ "wall": {
+  "name": "hide",
+  "t": 0.08,
+  "lean": 0.25
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 46,
+  "cover": "plain",
+  "matter": "hide",
+  "eaves": 0.02,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "share": 0,
+  "door": {
+   "w": 0.8,
+   "h": 0.85,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "hide"
+  }
+ },
+ "crown": {
+  "dome": "bee",
+  "high": 0.75,
+  "name": "hide",
+  "ribs": 9
+ },
+ "colour": {
+  "wall": [
+   [0.2, 0.13, 0.08]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.25, 0.07, 0.03]
+  ],
+  "alike": 0.3
+ },
+ "near": [
+  "felt-ring"
+ ],
+ "words": {},
+ "cause": "Cold open land, big game, little wood: a frame of poles, branches or large bones holds hides weighted at the foot.",
+ "glance": "far: low brown humps by smoke. 10 m: ribs under a skin, stones round the foot. 1 m: seams, scraped hide.",
+ "care": "Skilled building, not a joke about cavemen."
+}

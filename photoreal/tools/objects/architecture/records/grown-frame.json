@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "grown-frame",
+ "title": "Houses grown into trees",
+ "base": "live trunks as posts, floors hung between",
+ "world": "mild wet lands, 2100 to 2300",
+ "years": [2100, 2300],
+ "clime": "shire",
+ "craft": 1.1,
+ "stores": {
+  "timber": 1.6,
+  "reed": 0.8
+ },
+ "plan": {
+  "kind": "house",
+  "w": [8, 14],
+  "d": 8,
+  "storeys": [2, 3],
+  "high": 3,
+  "grow": 1,
+  "raise": 0.9,
+  "on": "posts",
+  "bay": 2.6,
+  "even": 0.4,
+  "under": "oak*0.120/0.095/0.065"
+ },
+ "wall": {
+  "name": "planks*wood",
+  "t": 0.16
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 33,
+  "cover": "plain",
+  "matter": "sod",
+  "eaves": 1.1,
+  "timber": "oak*0.120/0.095/0.065",
+  "shape": {
+   "form": "hip",
+   "curve": -0.4,
+   "ridge": 0.02,
+   "under": "oak*0.120/0.095/0.065",
+   "edge": 0.2
+  }
+ },
+ "open": {
+  "head": "round",
+  "w": 1.4,
+  "h": 1.8,
+  "sill": 0.45,
+  "share": 0.85,
+  "fill": "casement",
+  "grid": [2, 2],
+  "frame": "oak*0.120/0.095/0.065",
+  "back": 0.06,
+  "door": {
+   "w": 1.1,
+   "h": 2.1,
+   "head": "round",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 1.7,
+  "bay": 2.1,
+  "floors": 2,
+  "rail": "cross",
+  "arch": "none",
+  "ownRoof": false,
+  "beam": "oak*0.120/0.095/0.065",
+  "post": {
+   "cut": "round",
+   "slender": 13,
+   "taper": 0.08,
+   "swell": 0.1,
+   "flute": 0,
+   "head": "fork",
+   "foot": "none",
+   "name": "oak*0.120/0.095/0.065"
+  }
+ },
+ "crown": {
+  "home": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.2, 0.15, 0.1]
+  ],
+  "wood": [
+   [0.2, 0.15, 0.1],
+   [0.16, 0.13, 0.09]
+  ],
+  "accent": [
+   [0.25, 0.14, 0.05]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "wet-green",
+  "stilt-river"
+ ],
+ "words": {},
+ "cause": "Trees planted as a frame by one generation and lived in by the next: they fuse where they cross and thicken a centimetre a year.",
+ "glance": "far: a grove with lights in it. 10 m: forked trunks holding floors. 1 m: bark closing over a bolt.",
+ "care": "OURS, after living bridges and grafted towers of today."
+}

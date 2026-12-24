@@ -1,0 +1,142 @@
+{
+ "v": 1,
+ "id": "nest-hall",
+ "title": "Halls of woven cane",
+ "base": "bent bamboo ribs, basket walls",
+ "world": "the wet tropics, 2030 to 2150",
+ "years": [2030, 2150],
+ "clime": "tropic",
+ "craft": 0.9,
+ "stores": {
+  "timber": 1.6,
+  "reed": 1.6
+ },
+ "plan": {
+  "kind": "house",
+  "w": [9, 17],
+  "d": 8,
+  "storeys": [1, 2],
+  "high": 3.2,
+  "raise": 0.6,
+  "on": "posts",
+  "bay": 2.1,
+  "even": 0.8,
+  "under": "bamboo"
+ },
+ "wall": {
+  "name": "mat",
+  "t": 0.06
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 43,
+  "cover": "straw",
+  "eaves": 1.4,
+  "timber": "bamboo",
+  "shape": {
+   "form": "hipgable",
+   "curve": 0.35,
+   "lift": 0.5,
+   "saddle": 1.2,
+   "hipped": 0.55,
+   "ridge": 0.1,
+   "under": "bamboo",
+   "rafters": 0.3,
+   "gableOf": "mat",
+   "edge": 0.16
+  }
+ },
+ "open": {
+  "head": "point",
+  "w": 1.3,
+  "h": 1.9,
+  "sill": 0.35,
+  "share": 0.9,
+  "fill": "lattice",
+  "frame": "bamboo",
+  "back": 0.03,
+  "door": {
+   "w": 1.3,
+   "h": 2.3,
+   "head": "point",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 1.9,
+  "bay": 2.1,
+  "rail": "cross",
+  "arch": "point",
+  "ownRoof": false,
+  "beam": "bamboo",
+  "post": {
+   "cut": "round",
+   "slender": 16,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "fork",
+   "foot": "stone",
+   "name": "bamboo"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "star",
+    "fold": 6,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.34,
+   "of": [
+    "bamboo",
+    "bamboo"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "dado",
+   "craft": "weave",
+   "motif": {
+    "rule": "twill",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 4
+   },
+   "cell": 0.5,
+   "of": [
+    "mat",
+    "reed"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "colour": {
+  "wall": [
+   [0.4, 0.3, 0.16]
+  ],
+  "wood": [
+   [0.3, 0.22, 0.11]
+  ],
+  "accent": [
+   [0.25, 0.09, 0.03]
+  ],
+  "alike": 0.6
+ },
+ "near": [
+  "stilt-river",
+  "open-oval",
+  "reed-hall"
+ ],
+ "words": {},
+ "cause": "Bamboo stands ready in four years, treated with salts it lasts fifty; weaving is known in every village.",
+ "glance": "far: a leaf-shaped roof in palms. 10 m: ribs in fans, light through baskets. 1 m: over, under, a bolt filled with mortar.",
+ "care": "OURS, on living craft."
+}

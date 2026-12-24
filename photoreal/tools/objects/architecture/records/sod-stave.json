@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "sod-stave",
+ "title": "Turf roofs and staves",
+ "base": "upright planks or logs under grass",
+ "world": "Norway and the north Atlantic",
+ "years": [1100, 1850],
+ "clime": "taiga",
+ "craft": 0.42,
+ "stores": {
+  "timber": 1.6
+ },
+ "plan": {
+  "kind": "house",
+  "w": [6, 12],
+  "d": 5.4,
+  "storeys": [1, 2],
+  "high": 2.2,
+  "raise": 0.5,
+  "bay": 2.8,
+  "even": 0.3
+ },
+ "wall": {
+  "name": "logs",
+  "t": 0.24,
+  "foot": "fieldstone",
+  "footHigh": 0
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 30,
+  "cover": "plain",
+  "matter": "sod",
+  "eaves": 0.5,
+  "verge": 0.5,
+  "timber": "pine-dark",
+  "stacks": 1,
+  "stackOf": "fieldstone",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "ridge": 0.02,
+   "edge": 0.18,
+   "under": "pine-dark"
+  }
+ },
+ "open": {
+  "w": 0.65,
+  "h": 0.7,
+  "sill": 0.95,
+  "share": 0.5,
+  "fill": "casement",
+  "grid": [3, 3],
+  "frame": "accent",
+  "back": 0.08,
+  "door": {
+   "w": 0.9,
+   "h": 1.7,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "post": {
+   "cut": "round",
+   "slender": 8,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "cushion",
+   "foot": "stone",
+   "name": "pine-dark"
+  }
+ },
+ "crown": {
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.1, 0.07, 0.05]
+  ],
+  "wood": [
+   [0.05, 0.03, 0.022],
+   [0.09, 0.06, 0.04]
+  ],
+  "accent": [
+   [0.25, 0.04, 0.025],
+   [0.55, 0.53, 0.47]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "log-fret",
+  "alpine-loft"
+ ],
+ "words": {
+  "stav": "upright post",
+  "laft": "notched logs",
+  "torvtak": "turf roof",
+  "stabbur": "store on posts"
+ },
+ "cause": "Pine and birch bark; turf keeps the bark down and the heat in; shipwrights’ joints.",
+ "glance": "far: green humps with chimneys. 10 m: tarred logs, grass at the eaves. 1 m: tar, bark edge, flowers on the roof.",
+ "care": "Staves stand, logs lie: never mixed in one wall."
+}

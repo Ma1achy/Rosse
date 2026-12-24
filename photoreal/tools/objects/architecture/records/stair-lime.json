@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "stair-lime",
+ "title": "Lime plaster on stepped platforms",
+ "base": "broad steps, long low rooms, pierced crest",
+ "world": "Yucatan and the Peten",
+ "years": [300, 900],
+ "clime": "monsoon",
+ "craft": 0.38,
+ "stores": {
+  "ashlar": 1,
+  "reed": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [10, 20],
+  "d": 6,
+  "storeys": [1, 1],
+  "high": 3.6,
+  "raise": 1.4,
+  "on": "podium",
+  "tiers": 2,
+  "under": "ashlar",
+  "bay": 3,
+  "even": 1
+ },
+ "wall": {
+  "name": "ashlar",
+  "coat": "wall",
+  "t": 0.9,
+  "band": "ashlar"
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "wall",
+  "parapet": 0.3,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "w": 1.15,
+  "h": 2,
+  "sill": 0.02,
+  "share": 0.9,
+  "fill": "void",
+  "back": 0.4,
+  "dress": "none",
+  "door": {
+   "w": 1.4,
+   "h": 2.2,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 4.5,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "block",
+   "foot": "stone",
+   "name": "ashlar"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 4
+   },
+   "cell": 0.95,
+   "of": [
+    "wall",
+    "ashlar",
+    "accentwall"
+   ],
+   "depth": 0.09,
+   "from": 0.2
+  }
+ ],
+ "crown": {
+  "tower": "none",
+  "home": "comb"
+ },
+ "colour": {
+  "wall": [
+   [0.6, 0.55, 0.44],
+   [0.5, 0.2, 0.13]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.36, 0.07, 0.04]
+  ],
+  "alike": 0.8
+ },
+ "rich": {
+  "plan": {
+   "raise": 7,
+   "tiers": 5
+  }
+ },
+ "poor": {
+  "wall": {
+   "name": "mud",
+   "coat": "wall",
+   "band": "",
+   "t": 0.3
+  },
+  "roof": {
+   "form": "hip",
+   "deg": 48,
+   "cover": "thatch",
+   "matter": "",
+   "eaves": 0.5,
+   "parapet": 0
+  },
+  "plan": {
+   "raise": 0.3,
+   "tiers": 1
+  },
+  "ornament": []
+ },
+ "near": [
+  "fitted-stone"
+ ],
+ "words": {
+  "sacbe": "white road",
+  "na": "house",
+  "chultun": "cistern"
+ },
+ "cause": "Limestone burnt to plaster, long dry season, kings seen from the plaza, vaults that can span only a small room.",
+ "glance": "far: pale steps over the trees, a pierced crest. 10 m: a plain wall below, a crowded band above. 1 m: worn red paint in stucco.",
+ "care": "Bright and plastered, not bare grey stone; glyphs are writing: none here."
+}

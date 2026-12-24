@@ -1,0 +1,123 @@
+{
+ "v": 1,
+ "id": "steep-farm",
+ "title": "Great thatched farm roofs",
+ "base": "a roof with a house under it",
+ "world": "mountain villages of Japan",
+ "years": [1700, 1950],
+ "clime": "snow",
+ "craft": 0.42,
+ "stores": {
+  "timber": 1.4,
+  "reed": 1.6
+ },
+ "plan": {
+  "kind": "house",
+  "w": [11, 19],
+  "d": 9,
+  "storeys": [1, 1],
+  "high": 2.7,
+  "raise": 0.45,
+  "bay": 1.9,
+  "even": 0.5
+ },
+ "wall": {
+  "name": "planks",
+  "coat": "wall",
+  "t": 0.16,
+  "frame": {
+   "post": 0.17,
+   "bay": 1.9,
+   "stud": 1.9,
+   "close": false,
+   "brace": "none",
+   "wood": "wood"
+  }
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 57,
+  "cover": "thatch",
+  "eaves": 1,
+  "verge": 0.6,
+  "timber": "pine-dark",
+  "stacks": 0
+ },
+ "open": {
+  "w": 1.6,
+  "h": 1.55,
+  "sill": 0.4,
+  "share": 0.9,
+  "fill": "lattice",
+  "frame": "wood",
+  "back": 0.03,
+  "door": {
+   "w": 1.6,
+   "h": 1.95,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 15,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 2,
+    "bend": 0,
+    "n": 3
+   },
+   "cell": 0.8,
+   "of": [
+    "wood",
+    "wood",
+    "paper"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "tiers",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.42, 0.34, 0.23],
+   [0.6, 0.57, 0.5]
+  ],
+  "wood": [
+   [0.055, 0.035, 0.025]
+  ],
+  "accent": [
+   [0.06, 0.04, 0.03]
+  ],
+  "alike": 0.6
+ },
+ "near": [
+  "paper-bay",
+  "warm-floor"
+ ],
+ "words": {
+  "minka": "people’s house",
+  "gassho": "joined hands: the rafters",
+  "irori": "sunk hearth"
+ },
+ "cause": "Metres of snow, reed cut in common, silkworms on the upper lofts, a village that thatches together.",
+ "glance": "far: huge brown wedges in snow. 10 m: low walls in deep shade. 1 m: reed ends cut like a brush.",
+ "care": "Kept by a whole village’s work."
+}

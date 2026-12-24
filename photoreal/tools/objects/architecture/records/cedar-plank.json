@@ -1,0 +1,96 @@
+{
+ "v": 1,
+ "id": "cedar-plank",
+ "title": "Great plank houses",
+ "base": "broad low gable of split cedar",
+ "world": "North-West Coast of America",
+ "years": [500, 1890],
+ "clime": "coast",
+ "craft": 0.35,
+ "stores": {
+  "timber": 2
+ },
+ "plan": {
+  "kind": "house",
+  "w": [10, 16],
+  "d": 14,
+  "storeys": [1, 1],
+  "high": 3,
+  "raise": 0.05,
+  "bay": 3.5,
+  "even": 1,
+  "gableFront": true
+ },
+ "wall": {
+  "name": "planks",
+  "t": 0.12,
+  "frame": {
+   "post": 0.2,
+   "bay": 0,
+   "stud": 1,
+   "close": false,
+   "brace": "none",
+   "wood": "wood"
+  }
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 18,
+  "cover": "boards",
+  "eaves": 0.4,
+  "verge": 0.4,
+  "timber": "pine-dark",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "ridge": 0.05,
+   "edge": 0.2,
+   "under": "pine"
+  }
+ },
+ "open": {
+  "share": 0,
+  "door": {
+   "w": 0.95,
+   "h": 1.75,
+   "head": "round",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 6,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "pine"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.17, 0.15, 0.13]
+  ],
+  "wood": [
+   [0.17, 0.145, 0.12],
+   [0.14, 0.12, 0.1]
+  ],
+  "accent": [
+   [0.22, 0.04, 0.025]
+  ],
+  "alike": 0.8
+ },
+ "near": [
+  "clapboard"
+ ],
+ "words": {
+  "na": "house (Haida)",
+  "gukwdzi": "big house (Kwak’wala)"
+ },
+ "cause": "Cedar that splits true into boards a metre wide, salmon in plenty, rain, houses that are also names and rights.",
+ "glance": "far: a row of broad gables on a beach. 10 m: one round door in a silver wall. 1 m: adze marks, wide planks.",
+ "care": "Crests and poles are owned: left out, not imitated."
+}

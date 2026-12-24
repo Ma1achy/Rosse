@@ -1,0 +1,162 @@
+{
+ "v": 1,
+ "id": "red-court",
+ "title": "Red sandstone courts and kiosks",
+ "base": "dome, cusped arch, slab eaves",
+ "world": "Mughal north India",
+ "years": [1560, 1750],
+ "clime": "monsoon",
+ "craft": 0.58,
+ "stores": {
+  "ashlar": 1.4
+ },
+ "plan": {
+  "kind": "court",
+  "w": [16, 26],
+  "d": 5,
+  "storeys": [1, 2],
+  "high": 4,
+  "yard": 0.4,
+  "raise": 0.8,
+  "on": "podium",
+  "tiers": 1,
+  "under": "sandstone",
+  "bay": 3,
+  "even": 1
+ },
+ "wall": {
+  "name": "sandstone",
+  "t": 0.6,
+  "band": "marble"
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "sandstone",
+  "parapet": 0.7,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "head": "point",
+  "w": 1.5,
+  "h": 2.4,
+  "sill": 0.4,
+  "share": 0.7,
+  "fill": "lattice",
+  "back": 0.25,
+  "hood": "slab",
+  "hoodOf": "sandstone",
+  "door": {
+   "w": 1.9,
+   "h": 3,
+   "head": "point",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "portal",
+  "depth": 1,
+  "arch": "point",
+  "post": {
+   "cut": "eight",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "plinth",
+   "name": "sandstone"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "star",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.32,
+   "of": [
+    "marble",
+    "marble"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "door",
+   "craft": "carve",
+   "motif": {
+    "rule": "cusp",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 5
+   },
+   "cell": 0.55,
+   "of": [
+    "sandstone",
+    "marble"
+   ],
+   "depth": 0.02,
+   "from": 0.4
+  },
+  {
+   "on": "parapet",
+   "craft": "carve",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.6,
+   "of": [
+    "sandstone"
+   ],
+   "depth": 0.45,
+   "from": 0.3
+  }
+ ],
+ "crown": {
+  "dome": "onion",
+  "high": 1.25,
+  "name": "marble",
+  "drum": 0.45,
+  "lights": 0,
+  "tip": "pot",
+  "tower": "slim",
+  "up": 1.7,
+  "many": 4,
+  "home": "kiosk"
+ },
+ "colour": {
+  "wall": [
+   [0.33, 0.15, 0.09]
+  ],
+  "wood": [
+   [0.1, 0.055, 0.03]
+  ],
+  "accent": [
+   [0.55, 0.52, 0.44]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "catcher-court",
+  "carved-front"
+ ],
+ "words": {
+  "chhatri": "umbrella kiosk",
+  "chajja": "slab eave",
+  "jali": "screen"
+ },
+ "cause": "An emperor’s purse, Persian plans built by Indian masons who thought in posts, brackets and slabs; shade and monsoon.",
+ "glance": "far: red terraces with white bulbs. 10 m: slanting slab eaves, small domed kiosks. 1 m: white lines let into red.",
+ "care": "Court and tomb work; no script used."
+}

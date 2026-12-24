@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "id": "mud-river",
+ "title": "River village of mud brick",
+ "base": "battered mud walls, flat roof, coved top",
+ "world": "the Nile",
+ "years": [-2600, 1900],
+ "clime": "desert",
+ "craft": 0.35,
+ "plan": {
+  "kind": "court",
+  "w": [9, 17],
+  "d": 3.6,
+  "storeys": [1, 2],
+  "high": 3,
+  "yard": 0.36,
+  "raise": 0.1,
+  "bay": 2.8,
+  "even": 0.4
+ },
+ "wall": {
+  "name": "mudbrick",
+  "coat": "wall",
+  "t": 0.5,
+  "lean": 0.06
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.55,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "share": 0.4,
+  "w": 0.5,
+  "h": 0.65,
+  "sill": 1.75,
+  "fill": "lattice",
+  "back": 0.1,
+  "rise": 0.15,
+  "door": {
+   "w": 1.05,
+   "h": 2.15,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 6,
+   "taper": 0.08,
+   "swell": 0.12,
+   "flute": 0,
+   "head": "bud",
+   "foot": "plinth",
+   "name": "wall"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "paint",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.35,
+   "of": [
+    "wall",
+    "accentwall"
+   ],
+   "depth": 0.02,
+   "from": 0.55
+  },
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 5,
+    "bend": 0,
+    "n": 0
+   },
+   "cell": 0.5,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "square",
+  "up": 1.2,
+  "many": 2
+ },
+ "colour": {
+  "wall": [
+   [0.45, 0.34, 0.22],
+   [0.62, 0.55, 0.42],
+   [0.38, 0.27, 0.17],
+   [0.5, 0.42, 0.3]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.32, 0.09, 0.04],
+   [0.05, 0.13, 0.2]
+  ],
+  "alike": 0.3
+ },
+ "rich": {
+  "wall": {
+   "band": "wall"
+  },
+  "plan": {
+   "on": "podium",
+   "raise": 0.6
+  }
+ },
+ "near": [
+  "brick-plain",
+  "high-arcade"
+ ],
+ "words": {
+  "per": "house",
+  "bekhenet": "gate tower"
+ },
+ "cause": "River silt for brick, palm for short beams, next to no rain, houses above the flood line.",
+ "glance": "far: low tan boxes, leaning in. 10 m: small high windows, blank street wall. 1 m: straw in the mud.",
+ "care": "Temples were painted bright; no pyramids on houses; no made-up hieroglyphs."
+}

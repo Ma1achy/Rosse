@@ -1,0 +1,119 @@
+{
+ "v": 1,
+ "id": "striped-dome",
+ "title": "Striped walls and small domes",
+ "base": "brick and stone in bands, dome on a drum",
+ "world": "eastern Rome and the Balkans",
+ "years": [900, 1450],
+ "clime": "dryhills",
+ "craft": 0.52,
+ "plan": {
+  "kind": "house",
+  "w": [9, 15],
+  "d": 8,
+  "storeys": [2, 3],
+  "high": 3.1,
+  "raise": 0.2,
+  "bay": 2.5,
+  "even": 0.7,
+  "party": false
+ },
+ "wall": {
+  "name": "ashlar",
+  "t": 0.7,
+  "stripe": 4,
+  "stripeOf": [1, 0.45, 0.34]
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 22,
+  "cover": "pantile",
+  "eaves": 0.35,
+  "timber": "pine"
+ },
+ "open": {
+  "head": "round",
+  "w": 0.8,
+  "h": 1.4,
+  "sill": 0.9,
+  "share": 0.8,
+  "fill": "leaded",
+  "grid": [4, 7],
+  "dress": "flatbrick",
+  "back": 0.2,
+  "door": {
+   "w": 1.15,
+   "h": 2.2,
+   "head": "round",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "post": {
+   "cut": "round",
+   "slender": 8,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "cushion",
+   "foot": "roll",
+   "name": "marble"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "lay",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.17,
+   "of": [
+    "flatbrick",
+    "flatbrick"
+   ],
+   "depth": 0.08,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "dome": "half",
+  "high": 0.75,
+  "name": "tile",
+  "ribs": 0,
+  "drum": 0.95,
+  "lights": 8,
+  "tip": "none",
+  "tower": "none",
+  "many": 1
+ },
+ "colour": {
+  "wall": [
+   [0.4, 0.33, 0.24]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.25, 0.06, 0.03]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "arcade-town",
+  "log-fret",
+  "long-room"
+ ],
+ "words": {
+  "naos": "nave",
+  "narthex": "porch hall"
+ },
+ "cause": "Brick courses tie rubble walls that quakes shake; a small church with a round heaven costs less than a great one.",
+ "glance": "far: tall little drums under red roofs. 10 m: red and pale stripes, arched windows. 1 m: joints as thick as the bricks.",
+ "care": "Living church tradition; no icons or crosses as pattern; no onion domes."
+}

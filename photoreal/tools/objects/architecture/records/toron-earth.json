@@ -1,0 +1,150 @@
+{
+ "v": 1,
+ "id": "toron-earth",
+ "title": "Earth town of the inland delta",
+ "base": "pilasters, pinnacles, beams left standing out",
+ "world": "western Sahel",
+ "years": [1300, 1950],
+ "clime": "savanna",
+ "craft": 0.38,
+ "plan": {
+  "kind": "house",
+  "w": [8, 14],
+  "d": 6,
+  "storeys": [1, 2],
+  "high": 3,
+  "grow": 0.95,
+  "raise": 0.12,
+  "even": 0.9,
+  "bay": 2.3
+ },
+ "wall": {
+  "name": "mud",
+  "coat": "wall",
+  "t": 0.55,
+  "lean": 0.035
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.6,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "share": 0.55,
+  "w": 0.6,
+  "h": 0.75,
+  "sill": 1.3,
+  "fill": "lattice",
+  "rise": 0.2,
+  "back": 0.14,
+  "door": {
+   "w": 1.1,
+   "h": 2.1,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "portal",
+  "depth": 0.55,
+  "arch": "none",
+  "post": {
+   "cut": "square",
+   "slender": 6,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "mud"
+  }
+ },
+ "ornament": [
+  {
+   "on": "parapet",
+   "craft": "mould",
+   "motif": {
+    "rule": "cusp",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 1.05,
+   "of": [
+    "wall"
+   ],
+   "depth": 0.95,
+   "from": 0
+  },
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "diamond",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "bracket",
+   "craft": "carve",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 1.5,
+   "of": [
+    "pine-dark"
+   ],
+   "depth": 0.28,
+   "from": 0.4
+  }
+ ],
+ "crown": {
+  "tower": "square",
+  "up": 1.35,
+  "many": 3,
+  "home": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.4, 0.27, 0.165],
+   [0.45, 0.32, 0.2],
+   [0.35, 0.235, 0.145]
+  ],
+  "wood": [
+   [0.1, 0.065, 0.04]
+  ],
+  "accent": [
+   [0.3, 0.12, 0.05]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "mud-river",
+  "high-arcade",
+  "painted-earth"
+ ],
+ "words": {
+  "barey": "guild of masons",
+  "toron": "palm beams left out for scaffolding",
+  "potige": "framed door bay"
+ },
+ "cause": "Flood-plain clay, little wood, one hard rainy season: walls are plastered anew each year from beams that stay in them.",
+ "glance": "far: soft tan mass with a row of points. 10 m: upright ribs and stubs of beams. 1 m: finger marks, chaff, cracks.",
+ "care": "Beams are few on houses and have a use; the mosques are in use."
+}

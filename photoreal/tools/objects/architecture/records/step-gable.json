@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "step-gable",
+ "title": "Canal houses with worked gables",
+ "base": "narrow plot, big windows, hoist at the top",
+ "world": "the Low Countries",
+ "years": [1600, 1760],
+ "clime": "shire",
+ "craft": 0.6,
+ "stores": {
+  "clay": 1.4,
+  "glass": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [5.2, 8.4],
+  "d": 12,
+  "storeys": [3, 4],
+  "high": 3.5,
+  "grow": 0.9,
+  "raise": 0.9,
+  "bay": 1.75,
+  "even": 0.1,
+  "party": true,
+  "gableFront": true
+ },
+ "wall": {
+  "name": "brick-soot",
+  "t": 0.4,
+  "quoin": "",
+  "band": "ashlar"
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 52,
+  "cover": "pantile",
+  "eaves": 0.02,
+  "verge": 0,
+  "timber": "pine",
+  "gable": "step"
+ },
+ "open": {
+  "w": 1.15,
+  "h": 1.95,
+  "sill": 0.6,
+  "share": 1,
+  "fill": "sash",
+  "grid": [4, 5],
+  "frame": "pine+whitelead",
+  "dress": "ashlar",
+  "rise": -0.07,
+  "back": 0.08,
+  "hoodOf": "ashlar",
+  "door": {
+   "w": 1.1,
+   "h": 2.5,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "stoop",
+  "rail": "bars",
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "block",
+   "foot": "stone",
+   "name": "ashlar"
+  }
+ },
+ "crown": {
+  "tower": "steeple",
+  "up": 1.9,
+  "ribs": 8
+ },
+ "colour": {
+  "wall": [
+   [0.6, 0.57, 0.48]
+  ],
+  "wood": [
+   [0.6, 0.58, 0.52]
+  ],
+  "accent": [
+   [0.025, 0.05, 0.03],
+   [0.15, 0.025, 0.02],
+   [0.02, 0.02, 0.022]
+  ],
+  "alike": 0.2
+ },
+ "near": [
+  "brick-terrace",
+  "pointed-stone",
+  "fach-frame"
+ ],
+ "words": {
+  "trapgevel": "step gable",
+  "klokgevel": "bell gable",
+  "halsgevel": "neck gable",
+  "hijsbalk": "hoist beam",
+  "stoep": "front steps"
+ },
+ "cause": "Soft ground on piles wants light walls and wide glass; canal front is dear, so houses go deep; goods are hauled to the loft.",
+ "glance": "far: a saw of different tops along water. 10 m: white frames, hoist beams, steps. 1 m: small dark brick, iron ties.",
+ "care": "One gable form to a house; the front leans forward on purpose."
+}

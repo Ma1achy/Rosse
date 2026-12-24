@@ -1,0 +1,129 @@
+{
+ "v": 1,
+ "id": "wet-green",
+ "title": "Wet green village",
+ "base": "the English village house: frame, thatch, tile, hearth at the end",
+ "world": "lowland England",
+ "years": [1450, 1750],
+ "clime": "shire",
+ "craft": 0.45,
+ "stores": {
+  "timber": 1,
+  "reed": 0.8,
+  "clay": 0.7
+ },
+ "plan": {
+  "kind": "house",
+  "w": [7.5, 14],
+  "d": 5.6,
+  "storeys": [2, 2],
+  "high": 2.25,
+  "grow": 0.92,
+  "raise": 0.15,
+  "jut": 0.32,
+  "bay": 2.3,
+  "even": 0.15
+ },
+ "wall": {
+  "name": "rubble",
+  "t": 0.5,
+  "upFrom": 1,
+  "upName": "frame",
+  "upCoat": "wall",
+  "frame": {
+   "post": 0.22,
+   "bay": 2.3,
+   "stud": 0.75,
+   "close": false,
+   "brace": "up",
+   "wood": "oak"
+  }
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 51,
+  "cover": "tile",
+  "eaves": 0.35,
+  "verge": 0.25,
+  "timber": "oak",
+  "sag": 0.1,
+  "stacks": 1,
+  "stackOf": "brick"
+ },
+ "open": {
+  "w": 1.05,
+  "h": 0.95,
+  "sill": 0.85,
+  "share": 0.75,
+  "fill": "leaded",
+  "grid": [8, 7],
+  "frame": "oak",
+  "dress": "oak",
+  "back": 0.08,
+  "door": {
+   "w": 0.95,
+   "h": 1.9,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "oak"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "fork",
+   "foot": "stone",
+   "name": "oak"
+  }
+ },
+ "crown": {
+  "tower": "square",
+  "up": 1.7
+ },
+ "colour": {
+  "wall": [
+   [0.62, 0.57, 0.45],
+   [0.55, 0.38, 0.27],
+   [0.58, 0.45, 0.24],
+   [0.66, 0.64, 0.58]
+  ],
+  "wood": [
+   [0.11, 0.09, 0.07]
+  ],
+  "accent": [
+   [0.05, 0.09, 0.055],
+   [0.05, 0.08, 0.13],
+   [0.16, 0.03, 0.025]
+  ],
+  "alike": 0.2
+ },
+ "poor": {
+  "plan": {
+   "storeys": [1, 1],
+   "high": 2.1
+  },
+  "wall": {
+   "upFrom": 0
+  },
+  "roof": {
+   "cover": "thatch"
+  }
+ },
+ "near": [
+  "brick-terrace",
+  "pointed-stone",
+  "fach-frame"
+ ],
+ "words": {
+  "cruck": "bent timber from ground to ridge",
+  "jetty": "upper floor that steps out",
+  "catslide": "roof swept low at the back"
+ },
+ "cause": "Rain, oak and clay or soft limestone, straw from the fields, yeoman money; a hearth moved from the middle of the hall to the end wall.",
+ "glance": "far: long sagging roofs, chimneys, trees. 10 m: grey oak, washed panels, little panes. 1 m: pegs, wavy boards, moss.",
+ "care": "Not all black and white: that is mostly Victorian paint."
+}

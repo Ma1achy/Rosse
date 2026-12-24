@@ -1,0 +1,168 @@
+{
+ "v": 1,
+ "id": "brick-valley",
+ "title": "Brick towns with carved windows",
+ "base": "red brick, dark lattice, struts under wide eaves",
+ "world": "Kathmandu valley",
+ "years": [1500, 1930],
+ "clime": "monsoon",
+ "craft": 0.5,
+ "stores": {
+  "clay": 1.4,
+  "timber": 0.8
+ },
+ "plan": {
+  "kind": "house",
+  "w": [5.5, 9],
+  "d": 6,
+  "storeys": [3, 4],
+  "high": 2.45,
+  "grow": 1,
+  "raise": 0.3,
+  "bay": 1.9,
+  "even": 1,
+  "party": true
+ },
+ "wall": {
+  "name": "brick*0.300/0.105/0.060",
+  "t": 0.5,
+  "band": "oak-dark"
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 30,
+  "cover": "tile",
+  "eaves": 1.1,
+  "verge": 0.1,
+  "timber": "oak-dark",
+  "shape": {
+   "form": "gable",
+   "curve": 0.1,
+   "lift": 0,
+   "saddle": 0,
+   "lean": 0,
+   "hipped": 0.5,
+   "ridge": 0.12,
+   "ends": "none",
+   "rafters": 0.35,
+   "under": "oak-dark",
+   "edge": 0.1
+  }
+ },
+ "open": {
+  "w": 0.95,
+  "h": 1.15,
+  "sill": 0.6,
+  "share": 1,
+  "fill": "lattice",
+  "frame": "oak-dark",
+  "rise": 0.14,
+  "hood": "frame",
+  "hoodOf": "oak-dark",
+  "back": 0.02,
+  "door": {
+   "w": 0.95,
+   "h": 1.75,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "oak-dark"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 7,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "oak-dark"
+  },
+  "balcony": "box",
+  "balFrom": 2,
+  "balEvery": 3,
+  "balDepth": 0.55,
+  "beam": "oak-dark"
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "diamond",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.15,
+   "of": [
+    "oak-dark",
+    "oak-dark"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "frame",
+   "craft": "carve",
+   "motif": {
+    "rule": "leaf",
+    "fold": 3,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.14,
+   "of": [
+    "oak-dark",
+    "oak-dark"
+   ],
+   "depth": 0.025,
+   "from": 0.3
+  },
+  {
+   "on": "bracket",
+   "craft": "carve",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 1,
+   "of": [
+    "oak-dark"
+   ],
+   "depth": 0.55,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.3, 0.11, 0.06]
+  ],
+  "wood": [
+   [0.05, 0.03, 0.02]
+  ],
+  "accent": [
+   [0.05, 0.03, 0.02]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "white-highland",
+  "carved-front"
+ ],
+ "words": {
+  "sanjhya": "great bay window",
+  "tikijhya": "lattice window",
+  "tunala": "roof strut",
+  "bahal": "court"
+ },
+ "cause": "Good clay, sal wood, fields too dear to build on; quakes; the kitchen at the top, the shop at the foot.",
+ "glance": "far: red blocks, tiered temple roofs. 10 m: black carved windows, slanting struts. 1 m: polished wedge brick.",
+ "care": "Strut figures belong to temples."
+}

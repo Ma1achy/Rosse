@@ -1,0 +1,139 @@
+{
+ "v": 1,
+ "id": "brick-terrace",
+ "title": "Brick terrace of the building acts",
+ "base": "one house repeated by lease and law",
+ "world": "British towns",
+ "years": [1760, 1880],
+ "clime": "shire",
+ "craft": 0.68,
+ "stores": {
+  "clay": 1.3,
+  "slate": 0.8,
+  "glass": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [4.9, 7.2],
+  "d": 9,
+  "storeys": [2, 4],
+  "high": 3.2,
+  "grow": 0.93,
+  "raise": 0.55,
+  "bay": 2,
+  "even": 0.1,
+  "party": true
+ },
+ "wall": {
+  "name": "brick",
+  "t": 0.4,
+  "band": "ashlar",
+  "foot": "ashlar",
+  "footHigh": 0.5
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 33,
+  "cover": "slate",
+  "eaves": 0.08,
+  "verge": 0,
+  "timber": "pine",
+  "stacks": 1,
+  "stackOf": "brick"
+ },
+ "open": {
+  "w": 1.02,
+  "h": 1.85,
+  "sill": 0.75,
+  "share": 1,
+  "fill": "sash",
+  "grid": [3, 4],
+  "frame": "pine+whitelead",
+  "dress": "brick",
+  "rise": -0.09,
+  "back": 0.12,
+  "door": {
+   "w": 1,
+   "h": 2.45,
+   "head": "round",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "stoop",
+  "rail": "bars",
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "scroll",
+   "foot": "stone",
+   "name": "limewash"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.18,
+   "of": [
+    "ashlar",
+    "ashlar"
+   ],
+   "depth": 0.06,
+   "from": 0.5
+  }
+ ],
+ "crown": {
+  "tower": "steeple",
+  "up": 1.8
+ },
+ "colour": {
+  "wall": [
+   [0.65, 0.62, 0.54]
+  ],
+  "wood": [
+   [0.6, 0.58, 0.52]
+  ],
+  "accent": [
+   [0.02, 0.02, 0.022],
+   [0.05, 0.09, 0.055],
+   [0.16, 0.028, 0.02],
+   [0.045, 0.07, 0.14],
+   [0.45, 0.36, 0.1]
+  ],
+  "alike": 0.05
+ },
+ "poor": {
+  "plan": {
+   "raise": 0.18
+  },
+  "wall": {
+   "band": ""
+  },
+  "front": {
+   "kind": "none"
+  }
+ },
+ "near": [
+  "wet-green",
+  "brick-mill"
+ ],
+ "words": {
+  "area": "sunk yard at the front",
+  "fanlight": "window over the door",
+  "rate": "size class under the act of 1774"
+ },
+ "cause": "Ground let by the foot of frontage, fire laws that set wall and window, clay under the city, taxes on glass.",
+ "glance": "far: a ruled brick wall with rows of chimneys. 10 m: sash windows shrinking upward, steps, railings. 1 m: thin glazing bars, soot.",
+ "care": "Sashes slide; windows sit back from the brick."
+}

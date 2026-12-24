@@ -1,0 +1,127 @@
+{
+ "v": 1,
+ "id": "arcade-town",
+ "title": "Brick and arch city",
+ "base": "arches in rows, flats over shops",
+ "world": "Roman Mediterranean",
+ "years": [80, 350],
+ "clime": "dryhills",
+ "craft": 0.55,
+ "plan": {
+  "kind": "house",
+  "w": [11, 24],
+  "d": 10,
+  "storeys": [3, 5],
+  "high": 3.8,
+  "grow": 0.9,
+  "raise": 0.1,
+  "bay": 3,
+  "even": 0.9,
+  "party": true
+ },
+ "wall": {
+  "name": "flatbrick",
+  "t": 0.6,
+  "band": "ashlar"
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 19,
+  "cover": "pantile",
+  "eaves": 0.5,
+  "verge": 0,
+  "timber": "pine"
+ },
+ "open": {
+  "head": "seg",
+  "w": 1.05,
+  "h": 1.55,
+  "sill": 0.95,
+  "share": 0.95,
+  "fill": "shutter",
+  "leaf": "wood",
+  "dress": "flatbrick",
+  "door": {
+   "w": 1.3,
+   "h": 2.5,
+   "head": "round",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "depth": 3,
+  "bay": 3.2,
+  "arch": "round",
+  "post": {
+   "cut": "round",
+   "slender": 8.5,
+   "taper": 0.14,
+   "swell": 0.04,
+   "flute": 0,
+   "head": "leaf",
+   "foot": "roll",
+   "name": "marble"
+  },
+  "balcony": "wall",
+  "balFrom": 1,
+  "balEvery": 4,
+  "balDepth": 0.8,
+  "beam": "wood"
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "lay",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.2,
+   "of": [
+    "flatbrick",
+    "flatbrick"
+   ],
+   "depth": 0.09,
+   "from": 0.3
+  }
+ ],
+ "crown": {
+  "tower": "none",
+  "dome": "low",
+  "high": 0.6,
+  "name": "lead",
+  "tip": "none",
+  "drum": 0.3,
+  "lights": 8
+ },
+ "colour": {
+  "wall": [
+   [0.6, 0.5, 0.36],
+   [0.5, 0.2, 0.12]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.35, 0.07, 0.04],
+   [0.45, 0.28, 0.06]
+  ],
+  "alike": 0.5
+ },
+ "near": [
+  "post-lintel",
+  "striped-dome"
+ ],
+ "words": {
+  "insula": "block of flats",
+  "taberna": "shop",
+  "opus caementicium": "Roman concrete"
+ },
+ "cause": "A crowded rich city, lime and volcanic sand that set hard, brick kilns, rent, fire laws and height limits.",
+ "glance": "far: red-brown blocks of even height. 10 m: shops under arches, shutters. 1 m: thin wide bricks, thick joints.",
+ "care": "Brick faces, not white marble everywhere; the low floors were the dear ones."
+}

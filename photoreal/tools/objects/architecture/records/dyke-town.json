@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "dyke-town",
+ "title": "Houses in the sea wall",
+ "base": "a hill that is also a street",
+ "world": "low coasts, 2080 to 2300",
+ "years": [2080, 2300],
+ "clime": "coast",
+ "craft": 1.05,
+ "stores": {
+  "clay": 1.2,
+  "ashlar": 0.8,
+  "glass": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [7, 12],
+  "d": 10,
+  "storeys": [2, 3],
+  "high": 3,
+  "grow": 0.96,
+  "raise": 3.2,
+  "on": "podium",
+  "tiers": 2,
+  "under": "basalt",
+  "bay": 2.4,
+  "even": 0.6,
+  "party": true,
+  "gableFront": true
+ },
+ "wall": {
+  "name": "brick*0.220/0.200/0.170",
+  "t": 0.45,
+  "foot": "basalt",
+  "footHigh": 0.8
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 47,
+  "cover": "slate",
+  "eaves": 0.05,
+  "verge": 0,
+  "timber": "glulam",
+  "stacks": 0,
+  "gable": "curve"
+ },
+ "open": {
+  "w": 1.2,
+  "h": 1.7,
+  "sill": 0.6,
+  "share": 0.95,
+  "fill": "iron",
+  "grid": [2, 2],
+  "frame": "iron:0.10/0.10/0.105",
+  "dress": "ashlar",
+  "back": 0.2,
+  "rise": -0.05,
+  "hoodOf": "ashlar",
+  "door": {
+   "w": 1.1,
+   "h": 2.2,
+   "head": "round",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "steel"
+  }
+ },
+ "crown": {
+  "home": "none",
+  "tower": "steeple",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.5, 0.5, 0.46]
+  ],
+  "wood": [
+   [0.2, 0.15, 0.1]
+  ],
+  "accent": [
+   [0.04, 0.12, 0.2],
+   [0.35, 0.05, 0.03],
+   [0.5, 0.36, 0.06]
+  ],
+  "alike": 0.1
+ },
+ "near": [
+  "step-gable",
+  "float-quarter"
+ ],
+ "words": {},
+ "cause": "A dyke thirty times as wide as high cannot fail and is too much land to leave empty.",
+ "glance": "far: round gables along a long green ridge. 10 m: basalt foot, flood boards in slots. 1 m: salt, lichen, a tide mark.",
+ "care": "OURS, after broad dykes of today."
+}

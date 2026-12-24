@@ -1,0 +1,76 @@
+{
+ "v": 1,
+ "id": "pueblo-step",
+ "title": "Stepped earth town",
+ "base": "rooms on rooms, ladders, round beams",
+ "world": "the dry south-west of North America",
+ "years": [1100, 1900],
+ "clime": "plateau",
+ "craft": 0.35,
+ "plan": {
+  "kind": "stack",
+  "w": [15, 25],
+  "d": 4.4,
+  "storeys": [2, 4],
+  "high": 2.4,
+  "raise": 0,
+  "jut": -1,
+  "bay": 3.4
+ },
+ "wall": {
+  "name": "mudbrick",
+  "coat": "wall",
+  "t": 0.45,
+  "lean": 0.02
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.35,
+  "eaves": 0.25,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "share": 0.3,
+  "w": 0.5,
+  "h": 0.6,
+  "sill": 1.1,
+  "fill": "casement",
+  "grid": [2, 2],
+  "frame": "wood",
+  "dress": "none",
+  "door": {
+   "w": 0.85,
+   "h": 1.75,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.39, 0.25, 0.155],
+   [0.42, 0.28, 0.175],
+   [0.35, 0.21, 0.13]
+  ],
+  "wood": [
+   [0.13, 0.09, 0.06],
+   [0.06, 0.15, 0.16]
+  ],
+  "accent": [
+   [0.05, 0.14, 0.15]
+  ],
+  "alike": 0.6
+ },
+ "near": [
+  "self-built"
+ ],
+ "words": {
+  "viga": "round beam (Spanish)",
+  "latilla": "peeled sticks over it"
+ },
+ "cause": "Dry land with hot days and cold nights; earth stores the sun; short beams set the room; stepped roofs all face south.",
+ "glance": "far: one stepped earth hill. 10 m: beam ends, ladders. 1 m: straw, hand-smoothed corners.",
+ "care": "Living towns; ceremonial rooms are left out."
+}

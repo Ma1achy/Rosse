@@ -1,0 +1,81 @@
+{
+ "v": 1,
+ "id": "dust-vault",
+ "title": "Vaults under dust",
+ "base": "pressure hull inside, sintered blocks outside",
+ "world": "the Moon, 2060 to 2200",
+ "years": [2060, 2200],
+ "clime": "moon",
+ "craft": 1.2,
+ "stores": {
+  "steel": 1,
+  "glass": 0.6,
+  "rubble": 1.5
+ },
+ "plan": {
+  "kind": "pod",
+  "w": [12, 34],
+  "d": 11,
+  "storeys": [1, 1],
+  "high": 4.6,
+  "raise": 0,
+  "on": "plinth",
+  "bay": 12,
+  "under": "regolith"
+ },
+ "wall": {
+  "name": "regolith",
+  "t": 1.5
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "regolith",
+  "eaves": 0
+ },
+ "open": {
+  "share": 0,
+  "door": {
+   "w": 1.2,
+   "h": 1.9,
+   "head": "round",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "steel"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.12, 0.115, 0.108]
+  ],
+  "wood": [
+   [0.4, 0.4, 0.4]
+  ],
+  "accent": [
+   [0.5, 0.2, 0.03],
+   [0.5, 0.5, 0.48]
+  ],
+  "alike": 0.8
+ },
+ "near": [
+  "ice-legs",
+  "earth-print",
+  "snow-vault"
+ ],
+ "words": {},
+ "cause": "No air, hard rays, 14 days of night: a metre or more of soil against radiation, a skin in tension within, since soil alone cannot hold the pressure.",
+ "glance": "far: grey mounds with a glint on top. 10 m: a block-built dome, a ringed airlock. 1 m: melted grains, boot prints.",
+ "care": "OURS, from published studies."
+}

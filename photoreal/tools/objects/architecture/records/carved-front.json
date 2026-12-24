@@ -1,0 +1,161 @@
+{
+ "v": 1,
+ "id": "carved-front",
+ "title": "Carved fronts with hanging bays",
+ "base": "stone cut like wood, screens for shade and eyes",
+ "world": "western India",
+ "years": [1700, 1930],
+ "clime": "desert",
+ "craft": 0.52,
+ "stores": {
+  "ashlar": 1.2
+ },
+ "plan": {
+  "kind": "house",
+  "w": [6.5, 12],
+  "d": 11,
+  "storeys": [3, 4],
+  "high": 3.2,
+  "grow": 0.97,
+  "raise": 0.8,
+  "bay": 2,
+  "even": 1,
+  "party": true
+ },
+ "wall": {
+  "name": "sandstone*0.470/0.330/0.170",
+  "t": 0.5,
+  "band": "sandstone*0.470/0.330/0.170"
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.9,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "head": "round",
+  "w": 0.95,
+  "h": 1.55,
+  "sill": 0.7,
+  "share": 1,
+  "fill": "lattice",
+  "back": 0.08,
+  "hood": "slab",
+  "hoodOf": "sandstone*0.470/0.330/0.170",
+  "door": {
+   "w": 1.25,
+   "h": 2.3,
+   "head": "round",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "stoop",
+  "rail": "none",
+  "post": {
+   "cut": "eight",
+   "slender": 11,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "sandstone*0.470/0.330/0.170"
+  },
+  "balcony": "box",
+  "balFrom": 1,
+  "balEvery": 2,
+  "balDepth": 0.75,
+  "beam": "sandstone*0.470/0.330/0.170"
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "star",
+    "fold": 6,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.2,
+   "of": [
+    "sandstone*0.470/0.330/0.170",
+    "sandstone*0.470/0.330/0.170"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "band",
+   "craft": "carve",
+   "motif": {
+    "rule": "disc",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.32,
+   "of": [
+    "sandstone*0.470/0.330/0.170",
+    "sandstone*0.470/0.330/0.170"
+   ],
+   "depth": 0.03,
+   "from": 0.3
+  },
+  {
+   "on": "bracket",
+   "craft": "carve",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.95,
+   "of": [
+    "sandstone*0.470/0.330/0.170"
+   ],
+   "depth": 0.24,
+   "from": 0.2
+  }
+ ],
+ "crown": {
+  "tower": "curl",
+  "up": 1.9,
+  "name": "sandstone*0.470/0.330/0.170",
+  "home": "kiosk",
+  "dome": "half"
+ },
+ "colour": {
+  "wall": [
+   [0.47, 0.33, 0.17]
+  ],
+  "wood": [
+   [0.12, 0.065, 0.035]
+  ],
+  "accent": [
+   [0.05, 0.13, 0.2],
+   [0.12, 0.065, 0.035]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "red-court",
+  "brick-valley",
+  "coral-lane"
+ ],
+ "words": {
+  "haveli": "mansion",
+  "jharokha": "hanging bay",
+  "jali": "pierced screen",
+  "otla": "raised front step"
+ },
+ "cause": "Soft golden stone, caravan money, fierce sun, narrow lanes that shade each other, women looking out unseen.",
+ "glance": "far: honey blocks over a wall. 10 m: every opening a small building. 1 m: holes no wider than a thumb, each cut by hand.",
+ "care": "Figures over doors are holy: none here."
+}

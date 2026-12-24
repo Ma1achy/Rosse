@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "id": "earth-print",
+ "title": "Printed earth houses",
+ "base": "layers, no corners, thick hollow walls",
+ "world": "dry lands, 2040 to 2120",
+ "years": [2040, 2120],
+ "clime": "dryhills",
+ "craft": 1.05,
+ "stores": {
+  "clay": 1.6
+ },
+ "plan": {
+  "kind": "round",
+  "w": [6, 10],
+  "d": 6,
+  "storeys": [1, 1],
+  "high": 2.6,
+  "raise": 0.12,
+  "bay": 3
+ },
+ "wall": {
+  "name": "printed",
+  "t": 0.5,
+  "lean": -0.03
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 40,
+  "cover": "plain",
+  "matter": "printed",
+  "eaves": 0.12,
+  "timber": "glulam"
+ },
+ "open": {
+  "share": 0.4,
+  "w": 0.9,
+  "h": 1.3,
+  "head": "round",
+  "fill": "casement",
+  "dress": "none",
+  "door": {
+   "w": 1.2,
+   "h": 2.2,
+   "head": "round",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "crown": {
+  "dome": "bee",
+  "high": 0.85,
+  "name": "printed",
+  "ribs": 0
+ },
+ "colour": {
+  "wall": [
+   [0.38, 0.265, 0.165]
+  ],
+  "wood": [
+   [0.3, 0.2, 0.1]
+  ],
+  "accent": [
+   [0.05, 0.16, 0.18],
+   [0.35, 0.12, 0.04]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "round-thatch",
+  "heat-shade"
+ ],
+ "words": {},
+ "cause": "Soil from the site, a pump and an arm; no form boards, so a curve costs nothing and stiffens the wall; heat stopped by hollows.",
+ "glance": "far: ribbed pots in a row. 10 m: rings from foot to crown. 1 m: a seam where each layer began, chopped straw.",
+ "care": "OURS, from trials with raw earth."
+}

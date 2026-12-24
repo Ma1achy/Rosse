@@ -1,0 +1,766 @@
+{
+ "v": 1,
+ "what": "Ways of building. One file each; only what differs from PLAIN in way.ts is written down.",
+ "ways": [
+  {
+   "id": "hide-shelter",
+   "title": "Hide and bough shelter",
+   "world": "northern plains, ice age",
+   "years": [
+    -18000,
+    -9000
+   ],
+   "base": "any small frame under a skin; the first houses"
+  },
+  {
+   "id": "felt-ring",
+   "title": "Felt tent of the steppe",
+   "world": "inner Asia",
+   "years": [
+    1200,
+    2000
+   ],
+   "base": "round, light, packs on animals"
+  },
+  {
+   "id": "black-tent",
+   "title": "Goat-hair tent",
+   "world": "deserts from the Sahara to the Gulf",
+   "years": [
+    900,
+    1950
+   ],
+   "base": "cloth in tension, open to the lee"
+  },
+  {
+   "id": "reed-hall",
+   "title": "Reed hall of the marshes",
+   "world": "southern Mesopotamia",
+   "years": [
+    -3000,
+    2000
+   ],
+   "base": "bent bundles as arches, no wood at all"
+  },
+  {
+   "id": "roof-town",
+   "title": "Town entered by its roofs",
+   "world": "Anatolia, new stone age",
+   "years": [
+    -7100,
+    -6000
+   ],
+   "base": "cells wall to wall, streets on top"
+  },
+  {
+   "id": "mud-river",
+   "title": "River village of mud brick",
+   "world": "the Nile",
+   "years": [
+    -2600,
+    1900
+   ],
+   "base": "battered mud walls, flat roof, coved top"
+  },
+  {
+   "id": "brick-plain",
+   "title": "Brick of the great plain",
+   "world": "Mesopotamia",
+   "years": [
+    -2500,
+    -500
+   ],
+   "base": "recess and buttress, stepped platforms"
+  },
+  {
+   "id": "toron-earth",
+   "title": "Earth town of the inland delta",
+   "world": "western Sahel",
+   "years": [
+    1300,
+    1950
+   ],
+   "base": "pilasters, pinnacles, beams left standing out"
+  },
+  {
+   "id": "painted-earth",
+   "title": "Painted earth homesteads",
+   "world": "savanna south of the Sahel",
+   "years": [
+    1500,
+    2020
+   ],
+   "base": "low rounds and boxes round a yard, geometry in three earths"
+  },
+  {
+   "id": "round-thatch",
+   "title": "Round house under a cone of grass",
+   "world": "eastern and southern Africa",
+   "years": [
+    1000,
+    1950
+   ],
+   "base": "drum and cone, many small houses for one home"
+  },
+  {
+   "id": "white-tower-town",
+   "title": "Tower houses of the highland",
+   "world": "southern Arabia",
+   "years": [
+    1000,
+    1960
+   ],
+   "base": "one family stacked high, white lace on brown"
+  },
+  {
+   "id": "catcher-court",
+   "title": "Desert town of courts and wind towers",
+   "world": "the Iranian plateau",
+   "years": [
+    1200,
+    1930
+   ],
+   "base": "court, deep arch, tower that drinks wind"
+  },
+  {
+   "id": "high-arcade",
+   "title": "Medina of white walls and hidden courts",
+   "world": "the Maghrib",
+   "years": [
+    1300,
+    1950
+   ],
+   "base": "blank outside, tiled arcade inside"
+  },
+  {
+   "id": "white-cubes",
+   "title": "White island village",
+   "world": "Aegean islands",
+   "years": [
+    1500,
+    2000
+   ],
+   "base": "lime over everything, stairs outside, vaults"
+  },
+  {
+   "id": "pueblo-step",
+   "title": "Stepped earth town",
+   "world": "the dry south-west of North America",
+   "years": [
+    1100,
+    1900
+   ],
+   "base": "rooms on rooms, ladders, round beams"
+  },
+  {
+   "id": "white-highland",
+   "title": "White houses of the high plateau",
+   "world": "Tibetan plateau",
+   "years": [
+    1400,
+    1980
+   ],
+   "base": "leaning walls, black-framed windows"
+  },
+  {
+   "id": "layer-stone",
+   "title": "Layered stone and beam",
+   "world": "highlands of the Horn of Africa",
+   "years": [
+    100,
+    1300
+   ],
+   "base": "stone in bands tied by timber, stepped faces"
+  },
+  {
+   "id": "coral-lane",
+   "title": "Coral town of the monsoon coast",
+   "world": "the Swahili coast",
+   "years": [
+    1300,
+    1930
+   ],
+   "base": "white rag walls, carved doors, palm on the roof"
+  },
+  {
+   "id": "post-lintel",
+   "title": "Colonnaded hill town",
+   "world": "Greek world",
+   "years": [
+    -550,
+    -100
+   ],
+   "base": "post and beam in stone, low tiled gable"
+  },
+  {
+   "id": "arcade-town",
+   "title": "Brick and arch city",
+   "world": "Roman Mediterranean",
+   "years": [
+    80,
+    350
+   ],
+   "base": "arches in rows, flats over shops"
+  },
+  {
+   "id": "striped-dome",
+   "title": "Striped walls and small domes",
+   "world": "eastern Rome and the Balkans",
+   "years": [
+    900,
+    1450
+   ],
+   "base": "brick and stone in bands, dome on a drum"
+  },
+  {
+   "id": "long-room",
+   "title": "Timber upper floors over stone",
+   "world": "Balkans and Anatolia",
+   "years": [
+    1600,
+    1920
+   ],
+   "base": "light bays stepping out over a blind foot"
+  },
+  {
+   "id": "pointed-stone",
+   "title": "Pointed stone town",
+   "world": "north-west Europe",
+   "years": [
+    1180,
+    1500
+   ],
+   "base": "ribs, buttresses, steep roofs"
+  },
+  {
+   "id": "ranked-palace",
+   "title": "City palace of ranked floors",
+   "world": "Italian towns",
+   "years": [
+    1440,
+    1650
+   ],
+   "base": "heavy foot, fine top, huge cornice"
+  },
+  {
+   "id": "tile-street",
+   "title": "Tiled fronts by the Atlantic",
+   "world": "Portugal and Brazil",
+   "years": [
+    1750,
+    1930
+   ],
+   "base": "glazed squares over the whole wall"
+  },
+  {
+   "id": "wet-green",
+   "title": "Wet green village",
+   "world": "lowland England",
+   "years": [
+    1450,
+    1750
+   ],
+   "base": "the English village house: frame, thatch, tile, hearth at the end"
+  },
+  {
+   "id": "brick-terrace",
+   "title": "Brick terrace of the building acts",
+   "world": "British towns",
+   "years": [
+    1760,
+    1880
+   ],
+   "base": "one house repeated by lease and law"
+  },
+  {
+   "id": "step-gable",
+   "title": "Canal houses with worked gables",
+   "world": "the Low Countries",
+   "years": [
+    1600,
+    1760
+   ],
+   "base": "narrow plot, big windows, hoist at the top"
+  },
+  {
+   "id": "fach-frame",
+   "title": "Tall frame houses with braces",
+   "world": "German and Alsatian towns",
+   "years": [
+    1450,
+    1750
+   ],
+   "base": "framed gables, figures in the bracing"
+  },
+  {
+   "id": "mansard-stone",
+   "title": "Stone apartments under zinc",
+   "world": "Paris and cities after it",
+   "years": [
+    1853,
+    1914
+   ],
+   "base": "one cornice for a whole street"
+  },
+  {
+   "id": "log-fret",
+   "title": "Log houses with lace round the windows",
+   "world": "northern Russia",
+   "years": [
+    1700,
+    1930
+   ],
+   "base": "stacked logs, sawn trim"
+  },
+  {
+   "id": "sod-stave",
+   "title": "Turf roofs and staves",
+   "world": "Norway and the north Atlantic",
+   "years": [
+    1100,
+    1850
+   ],
+   "base": "upright planks or logs under grass"
+  },
+  {
+   "id": "alpine-loft",
+   "title": "Wide-roofed farmhouses of the Alps",
+   "world": "the Alps",
+   "years": [
+    1600,
+    1920
+   ],
+   "base": "stone below, timber above, one great roof"
+  },
+  {
+   "id": "grey-court",
+   "title": "Grey brick courts of the north",
+   "world": "north China",
+   "years": [
+    1500,
+    1949
+   ],
+   "base": "walls to the street, rooms to a court"
+  },
+  {
+   "id": "white-horse",
+   "title": "White walls with stepped fire gables",
+   "world": "south Anhui",
+   "years": [
+    1500,
+    1900
+   ],
+   "base": "white planes ruled with black tile"
+  },
+  {
+   "id": "earth-ring",
+   "title": "Ring houses of rammed earth",
+   "world": "the hills of Fujian",
+   "years": [
+    1500,
+    1960
+   ],
+   "base": "a clan in one wall"
+  },
+  {
+   "id": "post-hall",
+   "title": "Post and bracket halls",
+   "world": "China and lands around",
+   "years": [
+    900,
+    1850
+   ],
+   "base": "floating roof on red posts"
+  },
+  {
+   "id": "paper-bay",
+   "title": "Post grid, paper and lattice",
+   "world": "Japanese towns",
+   "years": [
+    1650,
+    1930
+   ],
+   "base": "dark low fronts of slats, measured by the mat"
+  },
+  {
+   "id": "steep-farm",
+   "title": "Great thatched farm roofs",
+   "world": "mountain villages of Japan",
+   "years": [
+    1700,
+    1950
+   ],
+   "base": "a roof with a house under it"
+  },
+  {
+   "id": "warm-floor",
+   "title": "Warm floor, open hall",
+   "world": "Korea",
+   "years": [
+    1600,
+    1950
+   ],
+   "base": "soft curved roof over white panels"
+  },
+  {
+   "id": "brick-valley",
+   "title": "Brick towns with carved windows",
+   "world": "Kathmandu valley",
+   "years": [
+    1500,
+    1930
+   ],
+   "base": "red brick, dark lattice, struts under wide eaves"
+  },
+  {
+   "id": "stilt-river",
+   "title": "Houses on posts by the river",
+   "world": "mainland South-East Asia",
+   "years": [
+    1500,
+    1960
+   ],
+   "base": "steep roof, floor above the flood"
+  },
+  {
+   "id": "ship-ridge",
+   "title": "Saddle-roofed great houses",
+   "world": "upland Sulawesi and Sumatra",
+   "years": [
+    1600,
+    1960
+   ],
+   "base": "ridge rising like a hull, gables leaning out"
+  },
+  {
+   "id": "five-foot",
+   "title": "Shophouses with a covered walk",
+   "world": "ports of the Straits",
+   "years": [
+    1840,
+    1940
+   ],
+   "base": "one narrow front repeated, shade by law"
+  },
+  {
+   "id": "carved-front",
+   "title": "Carved fronts with hanging bays",
+   "world": "western India",
+   "years": [
+    1700,
+    1930
+   ],
+   "base": "stone cut like wood, screens for shade and eyes"
+  },
+  {
+   "id": "red-court",
+   "title": "Red sandstone courts and kiosks",
+   "world": "Mughal north India",
+   "years": [
+    1560,
+    1750
+   ],
+   "base": "dome, cusped arch, slab eaves"
+  },
+  {
+   "id": "gate-tower-south",
+   "title": "Granite and lime temple towns",
+   "world": "southern India",
+   "years": [
+    1100,
+    1900
+   ],
+   "base": "steep painted gate towers over low tiled streets"
+  },
+  {
+   "id": "rain-court",
+   "title": "Low roofs round a rain court",
+   "world": "Kerala",
+   "years": [
+    1600,
+    1950
+   ],
+   "base": "deep tile eaves, timber gables with slats"
+  },
+  {
+   "id": "open-oval",
+   "title": "Open houses of the islands",
+   "world": "Samoa and central Polynesia",
+   "years": [
+    1200,
+    1960
+   ],
+   "base": "posts, great thatch, no walls"
+  },
+  {
+   "id": "cedar-plank",
+   "title": "Great plank houses",
+   "world": "North-West Coast of America",
+   "years": [
+    500,
+    1890
+   ],
+   "base": "broad low gable of split cedar"
+  },
+  {
+   "id": "snow-vault",
+   "title": "Snow house",
+   "world": "the central Arctic",
+   "years": [
+    1000,
+    1960
+   ],
+   "base": "a spiral of cut snow"
+  },
+  {
+   "id": "fitted-stone",
+   "title": "Fitted stone and thatch",
+   "world": "the central Andes",
+   "years": [
+    1400,
+    1540
+   ],
+   "base": "leaning walls, trapezoid openings, no mortar"
+  },
+  {
+   "id": "stair-lime",
+   "title": "Lime plaster on stepped platforms",
+   "world": "Yucatan and the Peten",
+   "years": [
+    300,
+    900
+   ],
+   "base": "broad steps, long low rooms, pierced crest"
+  },
+  {
+   "id": "clapboard",
+   "title": "Boarded frame houses",
+   "world": "New England and the Middle West",
+   "years": [
+    1780,
+    1920
+   ],
+   "base": "sawn boards, light frame, porch"
+  },
+  {
+   "id": "veranda-tin",
+   "title": "High-set houses with verandas",
+   "world": "Queensland and the Caribbean",
+   "years": [
+    1870,
+    1935
+   ],
+   "base": "timber on stumps under a tin hip"
+  },
+  {
+   "id": "brick-mill",
+   "title": "Brick works and mills",
+   "world": "northern England and its copies",
+   "years": [
+    1800,
+    1910
+   ],
+   "base": "one bay repeated until the power runs out"
+  },
+  {
+   "id": "iron-front",
+   "title": "Iron and glass city",
+   "world": "cities of the railway age",
+   "years": [
+    1850,
+    1910
+   ],
+   "base": "thin cast posts, wide glass, one mould used again"
+  },
+  {
+   "id": "glazed-ribbon",
+   "title": "White walls and long windows",
+   "world": "Europe between the wars",
+   "years": [
+    1920,
+    1939
+   ],
+   "base": "smooth prism, ribbon window, flat roof"
+  },
+  {
+   "id": "board-concrete",
+   "title": "Frames of bare concrete",
+   "world": "worldwide after the war",
+   "years": [
+    1950,
+    1978
+   ],
+   "base": "deep grid, board marks, weather streaks"
+  },
+  {
+   "id": "glass-slab",
+   "title": "Towers behind a glass skin",
+   "world": "business cities",
+   "years": [
+    1955,
+    2020
+   ],
+   "base": "steel frame, thin mullions, sky for a face"
+  },
+  {
+   "id": "crowd-block",
+   "title": "High homes with patched fronts",
+   "world": "east Asian ports",
+   "years": [
+    1965,
+    2020
+   ],
+   "base": "one plan, a thousand additions"
+  },
+  {
+   "id": "self-built",
+   "title": "Self-built hill quarters",
+   "world": "cities of Latin America",
+   "years": [
+    1960,
+    2025
+   ],
+   "base": "red block and grey frame, always one floor to come"
+  },
+  {
+   "id": "house-boat",
+   "title": "Boats to live in",
+   "world": "lakes and rivers of southern Asia",
+   "years": [
+    1850,
+    2000
+   ],
+   "base": "a house on a hull"
+  },
+  {
+   "id": "timber-tall",
+   "title": "Tall timber town",
+   "world": "cool cities, 2040 to 2100",
+   "years": [
+    2040,
+    2100
+   ],
+   "base": "glued frame shown behind glass, loggias"
+  },
+  {
+   "id": "cut-stone",
+   "title": "Sawn stone frames",
+   "world": "limestone regions, 2050 to 2150",
+   "years": [
+    2050,
+    2150
+   ],
+   "base": "whole blocks as posts and beams, quarry marks left"
+  },
+  {
+   "id": "earth-print",
+   "title": "Printed earth houses",
+   "world": "dry lands, 2040 to 2120",
+   "years": [
+    2040,
+    2120
+   ],
+   "base": "layers, no corners, thick hollow walls"
+  },
+  {
+   "id": "float-quarter",
+   "title": "Floating streets",
+   "world": "deltas, 2040 to 2200",
+   "years": [
+    2040,
+    2200
+   ],
+   "base": "houses on concrete boxes, tied to posts"
+  },
+  {
+   "id": "green-storeys",
+   "title": "Planted storeys",
+   "world": "the wet tropics, 2040 to 2150",
+   "years": [
+    2040,
+    2150
+   ],
+   "base": "shade grown on the outside, open floors"
+  },
+  {
+   "id": "heat-shade",
+   "title": "Towns under shade",
+   "world": "lands of 50 degrees, 2060 to 2200",
+   "years": [
+    2060,
+    2200
+   ],
+   "base": "thick earth, cloth over the lane, towers for night air"
+  },
+  {
+   "id": "grown-frame",
+   "title": "Houses grown into trees",
+   "world": "mild wet lands, 2100 to 2300",
+   "years": [
+    2100,
+    2300
+   ],
+   "base": "live trunks as posts, floors hung between"
+  },
+  {
+   "id": "patch-work",
+   "title": "Built from what was there",
+   "world": "old cities, 2040 to 2140",
+   "years": [
+    2040,
+    2140
+   ],
+   "base": "found parts, honest joints, no two windows alike"
+  },
+  {
+   "id": "ice-legs",
+   "title": "Stations on legs",
+   "world": "polar plateau, 2020 to 2120",
+   "years": [
+    2020,
+    2120
+   ],
+   "base": "rounded pods above drifting snow"
+  },
+  {
+   "id": "dust-vault",
+   "title": "Vaults under dust",
+   "world": "the Moon, 2060 to 2200",
+   "years": [
+    2060,
+    2200
+   ],
+   "base": "pressure hull inside, sintered blocks outside"
+  },
+  {
+   "id": "great-tent",
+   "title": "Quarters under one skin",
+   "world": "cold or stormy places, 2060 to 2250",
+   "years": [
+    2060,
+    2250
+   ],
+   "base": "a street roofed with cloth of air"
+  },
+  {
+   "id": "dyke-town",
+   "title": "Houses in the sea wall",
+   "world": "low coasts, 2080 to 2300",
+   "years": [
+    2080,
+    2300
+   ],
+   "base": "a hill that is also a street"
+  },
+  {
+   "id": "nest-hall",
+   "title": "Halls of woven cane",
+   "world": "the wet tropics, 2030 to 2150",
+   "years": [
+    2030,
+    2150
+   ],
+   "base": "bent bamboo ribs, basket walls"
+  }
+ ]
+}

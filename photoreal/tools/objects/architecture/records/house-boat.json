@@ -1,0 +1,133 @@
+{
+ "v": 1,
+ "id": "house-boat",
+ "title": "Boats to live in",
+ "base": "a house on a hull",
+ "world": "lakes and rivers of southern Asia",
+ "years": [1850, 2000],
+ "clime": "monsoon",
+ "craft": 0.5,
+ "stores": {
+  "timber": 1.6
+ },
+ "plan": {
+  "kind": "boat",
+  "w": [15, 24],
+  "d": 4,
+  "storeys": [1, 1],
+  "high": 2.4,
+  "raise": 0.5,
+  "on": "water",
+  "bay": 1.7,
+  "even": 0.9
+ },
+ "wall": {
+  "name": "planks",
+  "t": 0.07
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 24,
+  "cover": "shingle",
+  "eaves": 0.45,
+  "verge": 0.6,
+  "timber": "wood",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "bow": 0.7,
+   "ridge": 0.05,
+   "edge": 0.08,
+   "under": "wood"
+  }
+ },
+ "open": {
+  "w": 0.9,
+  "h": 1.05,
+  "sill": 0.8,
+  "share": 1,
+  "fill": "lattice",
+  "back": 0.02,
+  "frame": "wood",
+  "door": {
+   "w": 0.9,
+   "h": 1.9,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 18,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "star",
+    "fold": 6,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.22,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.02,
+   "from": 0
+  },
+  {
+   "on": "cornice",
+   "craft": "pierce",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 2
+   },
+   "cell": 0.2,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.03,
+   "from": 0.2
+  }
+ ],
+ "colour": {
+  "wall": [
+   [0.17, 0.1, 0.06]
+  ],
+  "wood": [
+   [0.17, 0.095, 0.05],
+   [0.11, 0.065, 0.04]
+  ],
+  "accent": [
+   [0.25, 0.05, 0.03],
+   [0.05, 0.13, 0.2]
+  ],
+  "alike": 0.5
+ },
+ "near": [
+  "stilt-river",
+  "float-quarter"
+ ],
+ "words": {
+  "doonga": "family boat (Kashmir)",
+  "kettu vallam": "sewn boat (Kerala)"
+ },
+ "cause": "Land closed to newcomers or simply all taken; water that is road, field and address.",
+ "glance": "far: long low roofs on still water. 10 m: carved cedar over a flat hull. 1 m: water marks, caulked seams.",
+ "care": "Boat dwellers have names of their own; some old terms are insults."
+}

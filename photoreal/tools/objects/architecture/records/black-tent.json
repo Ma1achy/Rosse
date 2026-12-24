@@ -1,0 +1,85 @@
+{
+ "v": 1,
+ "id": "black-tent",
+ "title": "Goat-hair tent",
+ "base": "cloth in tension, open to the lee",
+ "world": "deserts from the Sahara to the Gulf",
+ "years": [900, 1950],
+ "clime": "desert",
+ "craft": 0.4,
+ "plan": {
+  "kind": "tent",
+  "w": [6, 17],
+  "d": 5,
+  "storeys": [1, 1],
+  "high": 2,
+  "raise": 0,
+  "bay": 3
+ },
+ "wall": {
+  "name": "haircloth",
+  "t": 0.05
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 25,
+  "cover": "plain",
+  "eaves": 0.4
+ },
+ "open": {
+  "share": 0
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 26,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "pine-dark"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "weave",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 4
+   },
+   "cell": 0.42,
+   "of": [
+    "canvas-red",
+    "canvas"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "colour": {
+  "wall": [
+   [0.04, 0.03, 0.025]
+  ],
+  "wood": [
+   [0.13, 0.09, 0.06]
+  ],
+  "accent": [
+   [0.25, 0.04, 0.03]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "mud-river"
+ ],
+ "words": {
+  "bayt al-shaar": "house of hair",
+  "qata": "woven curtain between the two sides"
+ },
+ "cause": "Herds must follow rain. Women weave the strips from goat hair, which swells and sheds a shower and lets heat out.",
+ "glance": "far: long low dark wings. 10 m: ropes far out, one side open. 1 m: strips sewn edge to edge, a patterned curtain.",
+ "care": "Held up by tension, not a pitched tent; the curtain and the guest side matter."
+}

@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "id": "pointed-stone",
+ "title": "Pointed stone town",
+ "base": "ribs, buttresses, steep roofs",
+ "world": "north-west Europe",
+ "years": [1180, 1500],
+ "clime": "shire",
+ "craft": 0.5,
+ "plan": {
+  "kind": "house",
+  "w": [7, 12],
+  "d": 9,
+  "storeys": [2, 3],
+  "high": 3.2,
+  "raise": 0.25,
+  "bay": 2.4,
+  "even": 0.5,
+  "gableFront": true,
+  "party": true
+ },
+ "wall": {
+  "name": "ashlar",
+  "t": 0.6,
+  "band": "ashlar"
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 56,
+  "cover": "slate",
+  "eaves": 0.25,
+  "verge": 0.1,
+  "timber": "oak",
+  "gable": "point",
+  "stacks": 1,
+  "stackOf": "ashlar"
+ },
+ "open": {
+  "head": "point",
+  "w": 0.95,
+  "h": 1.75,
+  "sill": 0.8,
+  "share": 0.95,
+  "fill": "tracery",
+  "grid": [2, 1],
+  "frame": "ashlar",
+  "dress": "ashlar",
+  "back": 0.25,
+  "door": {
+   "w": 1.25,
+   "h": 2.4,
+   "head": "point",
+   "fill": "door",
+   "leaf": "oak-dark"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 10,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "leaf",
+   "foot": "roll",
+   "name": "ashlar"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "carve",
+   "motif": {
+    "rule": "leaf",
+    "fold": 3,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.24,
+   "of": [
+    "ashlar",
+    "ashlar"
+   ],
+   "depth": 0.05,
+   "from": 0.45
+  }
+ ],
+ "crown": {
+  "tower": "steeple",
+  "up": 1.7,
+  "many": 1,
+  "ribs": 8
+ },
+ "colour": {
+  "wall": [
+   [0.42, 0.37, 0.28]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.2, 0.04, 0.03]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "wet-green",
+  "step-gable"
+ ],
+ "words": {
+  "tracery": "stone bars in a window",
+  "chevet": "round east end"
+ },
+ "cause": "Limestone, bishops and guilds with money, wet winters; thrust carried down ribs and buttresses to free the wall for glass.",
+ "glance": "far: steep blue roofs and a spire. 10 m: pointed windows with stone bars. 1 m: tooled faces, leaf bands.",
+ "care": "Church furniture is not decoration."
+}

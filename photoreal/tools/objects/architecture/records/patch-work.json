@@ -1,0 +1,134 @@
+{
+ "v": 1,
+ "id": "patch-work",
+ "title": "Built from what was there",
+ "base": "found parts, honest joints, no two windows alike",
+ "world": "old cities, 2040 to 2140",
+ "years": [2040, 2140],
+ "clime": "shire",
+ "craft": 1,
+ "stores": {
+  "clay": 0.8,
+  "timber": 0.8,
+  "steel": 0.6,
+  "glass": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [8, 16],
+  "d": 11,
+  "storeys": [3, 5],
+  "high": 3.1,
+  "grow": 0.98,
+  "raise": 0.2,
+  "bay": 2.5,
+  "even": 0.1,
+  "party": true
+ },
+ "wall": {
+  "name": "brick",
+  "t": 0.4,
+  "upFrom": 2,
+  "upName": "planks",
+  "upCoat": "",
+  "band": "steel"
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 24,
+  "cover": "solar",
+  "eaves": 0.3,
+  "verge": 0,
+  "timber": "glulam",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "ridge": 0.05,
+   "edge": 0.14,
+   "under": "glulam"
+  }
+ },
+ "open": {
+  "w": 1.35,
+  "h": 1.6,
+  "sill": 0.7,
+  "share": 0.95,
+  "fill": "casement",
+  "grid": [2, 2],
+  "frame": "accent",
+  "dress": "steel",
+  "back": 0.08,
+  "door": {
+   "w": 1.05,
+   "h": 2.15,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "steel"
+  },
+  "balcony": "bars",
+  "balFrom": 1,
+  "balEvery": 2,
+  "balDepth": 1.2,
+  "beam": "steel"
+ },
+ "ornament": [
+  {
+   "on": "panel",
+   "craft": "lay",
+   "motif": {
+    "rule": "twill",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 6
+   },
+   "cell": 1.2,
+   "of": [
+    "brick",
+    "brick*0.36/0.27/0.17",
+    "brick*0.10/0.08/0.07"
+   ],
+   "depth": 0.004,
+   "from": 0.2
+  }
+ ],
+ "crown": {
+  "home": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.3, 0.2, 0.13]
+  ],
+  "wood": [
+   [0.24, 0.17, 0.11],
+   [0.12, 0.09, 0.07],
+   [0.35, 0.25, 0.14]
+  ],
+  "accent": [
+   [0.05, 0.16, 0.2],
+   [0.4, 0.14, 0.03],
+   [0.5, 0.48, 0.42],
+   [0.12, 0.2, 0.1]
+  ],
+  "alike": 0
+ },
+ "near": [
+  "brick-mill",
+  "timber-tall"
+ ],
+ "words": {},
+ "cause": "New stuff taxed, old stuff stored and listed: a design begins with an inventory of beams, bricks and sashes.",
+ "glance": "far: a brick foot, a board top, odd windows. 10 m: bricks of three cities in one wall. 1 m: old bolt holes, paint of another life.",
+ "care": "OURS."
+}

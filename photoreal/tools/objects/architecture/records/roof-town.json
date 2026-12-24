@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "id": "roof-town",
+ "title": "Town entered by its roofs",
+ "base": "cells wall to wall, streets on top",
+ "world": "Anatolia, new stone age",
+ "years": [-7100, -6000],
+ "clime": "plateau",
+ "craft": 0.2,
+ "plan": {
+  "kind": "stack",
+  "w": [13, 22],
+  "d": 5,
+  "storeys": [1, 2],
+  "high": 2.6,
+  "raise": 0,
+  "jut": 0,
+  "bay": 3
+ },
+ "wall": {
+  "name": "mudbrick",
+  "coat": "wall",
+  "t": 0.5,
+  "lean": 0.01
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.18,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "share": 0.06,
+  "w": 0.45,
+  "h": 0.4,
+  "sill": 1.7,
+  "fill": "void",
+  "door": {
+   "w": 0.01,
+   "h": 0.01,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.47, 0.38, 0.27],
+   [0.55, 0.47, 0.36],
+   [0.4, 0.3, 0.2]
+  ],
+  "wood": [
+   [0.17, 0.12, 0.08]
+  ],
+  "accent": [
+   [0.3, 0.07, 0.03]
+  ],
+  "alike": 0.2
+ },
+ "near": [
+  "mud-river"
+ ],
+ "cause": "Clay and few trees; warmth and safety in one solid mass; each house rebuilt on its own floor.",
+ "glance": "far: one stepped field of roofs. 10 m: ladders, hatches, no doors. 1 m: hand-long bricks under many white coats.",
+ "care": "The dead lie under the floors: no bones as props."
+}

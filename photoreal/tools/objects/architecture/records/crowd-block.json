@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "crowd-block",
+ "title": "High homes with patched fronts",
+ "base": "one plan, a thousand additions",
+ "world": "east Asian ports",
+ "years": [1965, 2020],
+ "clime": "tropic",
+ "craft": 0.95,
+ "stores": {
+  "steel": 1,
+  "glass": 1.4
+ },
+ "plan": {
+  "kind": "glass",
+  "w": [28, 46],
+  "d": 15,
+  "storeys": [14, 30],
+  "high": 2.8,
+  "bay": 3.05,
+  "jut": 0,
+  "lit": "flats"
+ },
+ "wall": {
+  "name": "concrete",
+  "t": 0.2
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "concrete",
+  "parapet": 1,
+  "eaves": 0,
+  "timber": "steel"
+ },
+ "open": {
+  "frame": "steel",
+  "strip": true,
+  "door": {
+   "w": 2,
+   "h": 2.4,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "steel"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.5, 0.45, 0.38]
+  ],
+  "wood": [
+   [0.1, 0.1, 0.1]
+  ],
+  "accent": [
+   [0.3, 0.05, 0.04]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "five-foot",
+  "board-concrete"
+ ],
+ "words": {},
+ "cause": "Too many people for the flat land, state or developer building by the block, every home adding what it lacks.",
+ "glance": "far: pale cliffs in rows. 10 m: washing, boxes, cages, glass. 1 m: drips from a cooler, stickers.",
+ "care": "Homes, not a dystopia."
+}

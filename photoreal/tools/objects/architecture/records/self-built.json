@@ -1,0 +1,107 @@
+{
+ "v": 1,
+ "id": "self-built",
+ "title": "Self-built hill quarters",
+ "base": "red block and grey frame, always one floor to come",
+ "world": "cities of Latin America",
+ "years": [1960, 2025],
+ "clime": "dryhills",
+ "craft": 0.85,
+ "stores": {
+  "clay": 1.2,
+  "steel": 0.5
+ },
+ "plan": {
+  "kind": "stack",
+  "w": [9, 16],
+  "d": 5,
+  "storeys": [2, 4],
+  "high": 2.7,
+  "raise": 0.1,
+  "jut": -0.5,
+  "bay": 2.5
+ },
+ "wall": {
+  "name": "hollowbrick",
+  "t": 0.32,
+  "frame": {
+   "post": 0.2,
+   "bay": 0,
+   "stud": 1,
+   "close": false,
+   "brace": "none",
+   "wood": "concrete"
+  },
+  "band": "concrete"
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "concrete",
+  "parapet": 0.12,
+  "eaves": 0.1,
+  "timber": "concrete"
+ },
+ "open": {
+  "w": 1.15,
+  "h": 1.1,
+  "sill": 0.95,
+  "share": 0.6,
+  "fill": "casement",
+  "grid": [2, 1],
+  "frame": "iron:0.10/0.10/0.105",
+  "back": 0.06,
+  "door": {
+   "w": 0.9,
+   "h": 2.05,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "concrete"
+  }
+ },
+ "crown": {
+  "home": "tank",
+  "tower": "square",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.36, 0.15, 0.08]
+  ],
+  "wood": [
+   [0.2, 0.2, 0.2]
+  ],
+  "accent": [
+   [0.05, 0.14, 0.28],
+   [0.28, 0.05, 0.04],
+   [0.06, 0.2, 0.12],
+   [0.3, 0.3, 0.3],
+   [0.5, 0.34, 0.06]
+  ],
+  "alike": 0
+ },
+ "near": [
+  "pueblo-step",
+  "board-concrete"
+ ],
+ "words": {
+  "laje": "roof slab that waits for the next floor (Portuguese)",
+  "autoconstruccion": "building for oneself"
+ },
+ "cause": "Work in the city and no homes for the workers; steep land nobody sold; block bought by the week; a floor for each child.",
+ "glance": "far: a red hillside in cubes. 10 m: steel starter bars, blue tanks, stairs. 1 m: mortar squeezed from hollow block.",
+ "care": "Built with skill and thrift over decades."
+}

@@ -1,0 +1,130 @@
+{
+ "v": 1,
+ "id": "rain-court",
+ "title": "Low roofs round a rain court",
+ "base": "deep tile eaves, timber gables with slats",
+ "world": "Kerala",
+ "years": [1600, 1950],
+ "clime": "tropic",
+ "craft": 0.5,
+ "stores": {
+  "timber": 1.4,
+  "clay": 1
+ },
+ "plan": {
+  "kind": "court",
+  "w": [14, 21],
+  "d": 4.4,
+  "storeys": [1, 1],
+  "high": 2.7,
+  "yard": 0.3,
+  "raise": 0.6,
+  "bay": 2.4,
+  "even": 0.9
+ },
+ "wall": {
+  "name": "sandstone*0.300/0.135/0.075",
+  "coat": "wall",
+  "t": 0.4,
+  "foot": "sandstone*0.300/0.135/0.075",
+  "footHigh": 0.6
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 38,
+  "cover": "pantile",
+  "eaves": 1.25,
+  "timber": "wood",
+  "shape": {
+   "form": "hipgable",
+   "curve": 0,
+   "hipped": 0.62,
+   "ridge": 0.1,
+   "under": "wood",
+   "gableOf": "wood",
+   "rafters": 0.4,
+   "edge": 0.08,
+   "ends": "horn",
+   "ridgeOf": "wood"
+  }
+ },
+ "open": {
+  "w": 0.8,
+  "h": 1,
+  "sill": 0.75,
+  "share": 0.7,
+  "fill": "lattice",
+  "back": 0.08,
+  "frame": "wood",
+  "door": {
+   "w": 1.05,
+   "h": 1.9,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 1.7,
+  "bay": 2.3,
+  "ownRoof": true,
+  "beam": "wood",
+  "post": {
+   "cut": "round",
+   "slender": 10,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "lattice",
+    "fold": 6,
+    "bend": 0,
+    "n": 0
+   },
+   "cell": 0.6,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.02,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.64, 0.61, 0.53]
+  ],
+  "wood": [
+   [0.09, 0.05, 0.028]
+  ],
+  "accent": [
+   [0.09, 0.05, 0.028]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "gate-tower-south",
+  "stilt-river"
+ ],
+ "words": {
+  "nalukettu": "four halls",
+  "nadumuttam": "open court",
+  "poomukham": "entrance porch"
+ },
+ "cause": "Three metres of rain a year, teak and jackwood, laterite that cuts wet and hardens dry, large joint families.",
+ "glance": "far: red roofs under coconut palms. 10 m: eaves at head height, slatted gables. 1 m: oiled wood, pitted red stone.",
+ "care": "Straight slopes: not an East Asian curve."
+}

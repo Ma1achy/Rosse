@@ -1,0 +1,121 @@
+{
+ "v": 1,
+ "id": "coral-lane",
+ "title": "Coral town of the monsoon coast",
+ "base": "white rag walls, carved doors, palm on the roof",
+ "world": "the Swahili coast",
+ "years": [1300, 1930],
+ "clime": "tropic",
+ "craft": 0.45,
+ "plan": {
+  "kind": "house",
+  "w": [8, 13],
+  "d": 9,
+  "storeys": [2, 3],
+  "high": 3.1,
+  "raise": 0.4,
+  "bay": 2.8,
+  "even": 0.5,
+  "party": true
+ },
+ "wall": {
+  "name": "coral",
+  "coat": "wall",
+  "t": 0.5
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 38,
+  "cover": "straw",
+  "matter": "thatch",
+  "eaves": 0.7,
+  "verge": 0.4,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "w": 0.7,
+  "h": 1.25,
+  "sill": 0.8,
+  "share": 0.55,
+  "fill": "shutter",
+  "leaf": "wood",
+  "back": 0.1,
+  "door": {
+   "w": 1.25,
+   "h": 2.35,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "stoop",
+  "rail": "none",
+  "post": {
+   "cut": "eight",
+   "slender": 10,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "wood"
+  },
+  "balcony": "bars",
+  "balFrom": 1,
+  "balEvery": 3,
+  "balDepth": 0.9,
+  "beam": "wood"
+ },
+ "ornament": [
+  {
+   "on": "door",
+   "craft": "carve",
+   "motif": {
+    "rule": "disc",
+    "fold": 10,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.2,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.025,
+   "from": 0.3
+  }
+ ],
+ "crown": {
+  "tower": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.6, 0.58, 0.51],
+   [0.55, 0.52, 0.45],
+   [0.62, 0.55, 0.4],
+   [0.4, 0.5, 0.52]
+  ],
+  "wood": [
+   [0.11, 0.065, 0.035]
+  ],
+  "accent": [
+   [0.12, 0.07, 0.035],
+   [0.05, 0.12, 0.12]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "high-arcade",
+  "carved-front"
+ ],
+ "words": {
+  "baraza": "street bench",
+  "zidaka": "wall niches",
+  "makuti": "palm thatch",
+  "ndani": "inner room"
+ },
+ "cause": "Reef stone and lime, mangrove poles three metres long, wet heat, sea trade, privacy.",
+ "glance": "far: grey-white blocks under palm roofs. 10 m: carved door, benches. 1 m: coral in the wall, mildew.",
+ "care": "African builders, not a borrowed style."
+}

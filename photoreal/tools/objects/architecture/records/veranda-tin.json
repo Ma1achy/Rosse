@@ -1,0 +1,135 @@
+{
+ "v": 1,
+ "id": "veranda-tin",
+ "title": "High-set houses with verandas",
+ "base": "timber on stumps under a tin hip",
+ "world": "Queensland and the Caribbean",
+ "years": [1870, 1935],
+ "clime": "tropic",
+ "craft": 0.65,
+ "stores": {
+  "timber": 1.6,
+  "iron": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [9, 15],
+  "d": 7.5,
+  "storeys": [1, 1],
+  "high": 3.5,
+  "raise": 1.7,
+  "on": "posts",
+  "bay": 2.4,
+  "even": 1,
+  "under": "wood"
+ },
+ "wall": {
+  "name": "boards*wall",
+  "t": 0.12
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 31,
+  "cover": "tin",
+  "matter": "steel:tin",
+  "eaves": 0.3,
+  "timber": "pine+whitelead",
+  "shape": {
+   "form": "hip",
+   "curve": 0,
+   "ridge": 0.06,
+   "edge": 0.06,
+   "under": "pine+whitelead"
+  }
+ },
+ "open": {
+  "w": 1,
+  "h": 2.4,
+  "sill": 0.1,
+  "share": 0.9,
+  "fill": "casement",
+  "grid": [2, 5],
+  "frame": "pine+whitelead",
+  "back": 0.04,
+  "hood": "none",
+  "shutters": true,
+  "door": {
+   "w": 1.05,
+   "h": 2.45,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "around": true,
+  "depth": 2.4,
+  "bay": 2.4,
+  "ownRoof": true,
+  "rail": "cross",
+  "arch": "brace",
+  "beam": "pine+whitelead",
+  "post": {
+   "cut": "square",
+   "slender": 24,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "pine+whitelead"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "pierce",
+   "motif": {
+    "rule": "scroll",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.26,
+   "of": [
+    "pine+whitelead",
+    "pine+whitelead"
+   ],
+   "depth": 0.03,
+   "from": 0.2
+  }
+ ],
+ "crown": {
+  "tower": "steeple",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.62, 0.61, 0.56],
+   [0.52, 0.56, 0.46],
+   [0.62, 0.52, 0.32],
+   [0.42, 0.54, 0.6]
+  ],
+  "wood": [
+   [0.12, 0.09, 0.07]
+  ],
+  "accent": [
+   [0.05, 0.1, 0.07],
+   [0.16, 0.035, 0.025]
+  ],
+  "alike": 0.2
+ },
+ "near": [
+  "clapboard",
+  "five-foot",
+  "stilt-river"
+ ],
+ "words": {
+  "stumps": "posts under the floor",
+  "jalousie": "slatted shutter"
+ },
+ "cause": "Heat, termites, floods and storms; sawn hardwood and iron sheet that came by ship.",
+ "glance": "far: red and silver hips above the grass. 10 m: a belt of shade behind white posts. 1 m: saw-cut brackets, tongue-and-groove.",
+ "care": "In the Caribbean its history includes slavery."
+}

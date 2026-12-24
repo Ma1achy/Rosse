@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "board-concrete",
+ "title": "Frames of bare concrete",
+ "base": "deep grid, board marks, weather streaks",
+ "world": "worldwide after the war",
+ "years": [1950, 1978],
+ "clime": "shire",
+ "craft": 0.95,
+ "stores": {
+  "steel": 1,
+  "glass": 1.4,
+  "lime": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [22, 48],
+  "d": 13,
+  "storeys": [6, 13],
+  "high": 2.9,
+  "grow": 1,
+  "raise": 0.4,
+  "bay": 3.7,
+  "even": 1
+ },
+ "wall": {
+  "name": "concrete",
+  "t": 0.3,
+  "band": "concrete"
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "concrete",
+  "parapet": 1,
+  "eaves": 0,
+  "timber": "steel"
+ },
+ "open": {
+  "w": 3,
+  "h": 2.05,
+  "sill": 0.35,
+  "share": 1,
+  "fill": "iron",
+  "strip": true,
+  "grid": [3, 1],
+  "frame": "iron:0.10/0.10/0.105",
+  "back": 0.24,
+  "door": {
+   "w": 1.9,
+   "h": 2.3,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 7,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "concrete"
+  },
+  "balcony": "wall",
+  "balFrom": 1,
+  "balEvery": 2,
+  "balDepth": 1.35,
+  "beam": "concrete"
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.6,
+   "of": [
+    "concrete",
+    "concrete"
+   ],
+   "depth": 0.2,
+   "from": 0.4
+  }
+ ],
+ "crown": {
+  "tower": "square",
+  "up": 1.7,
+  "home": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.33, 0.32, 0.3]
+  ],
+  "wood": [
+   [0.12, 0.1, 0.08]
+  ],
+  "accent": [
+   [0.35, 0.09, 0.03],
+   [0.04, 0.12, 0.2],
+   [0.42, 0.28, 0.04]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "glazed-ribbon",
+  "glass-slab",
+  "self-built"
+ ],
+ "words": {
+  "beton brut": "raw concrete",
+  "brise-soleil": "sun breaker"
+ },
+ "cause": "Cheap cement, cranes, cities to rebuild fast, architects who wanted nothing hidden.",
+ "glance": "far: grey combs against the sky. 10 m: balconies cast like drawers. 1 m: the grain of the boards, black drips.",
+ "care": "Loved by many who live there."
+}

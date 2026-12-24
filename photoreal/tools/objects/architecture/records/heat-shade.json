@@ -1,0 +1,139 @@
+{
+ "v": 1,
+ "id": "heat-shade",
+ "title": "Towns under shade",
+ "base": "thick earth, cloth over the lane, towers for night air",
+ "world": "lands of 50 degrees, 2060 to 2200",
+ "years": [2060, 2200],
+ "clime": "desert",
+ "craft": 1.05,
+ "stores": {
+  "clay": 1.6,
+  "steel": 0.6
+ },
+ "plan": {
+  "kind": "court",
+  "w": [14, 20],
+  "d": 4.6,
+  "storeys": [2, 2],
+  "high": 3.2,
+  "yard": 0.3,
+  "raise": 0.1,
+  "bay": 2.6,
+  "even": 0.6,
+  "party": true
+ },
+ "wall": {
+  "name": "mudbrick",
+  "coat": "wall",
+  "t": 0.8,
+  "lean": 0.03
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "limewash:0.78/0.77/0.74",
+  "parapet": 1,
+  "eaves": 0,
+  "timber": "glulam"
+ },
+ "open": {
+  "head": "point",
+  "w": 0.6,
+  "h": 1.4,
+  "sill": 0.8,
+  "share": 0.35,
+  "fill": "lattice",
+  "back": 0.4,
+  "dress": "none",
+  "door": {
+   "w": 1.4,
+   "h": 2.6,
+   "head": "point",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "post": {
+   "cut": "round",
+   "slender": 14,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "fork",
+   "foot": "stone",
+   "name": "glulam"
+  }
+ },
+ "ornament": [
+  {
+   "on": "screen",
+   "craft": "pierce",
+   "motif": {
+    "rule": "star",
+    "fold": 8,
+    "bend": 0.8,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "wall",
+    "wall"
+   ],
+   "depth": 0.05,
+   "from": 0
+  },
+  {
+   "on": "cornice",
+   "craft": "lay",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 2
+   },
+   "cell": 0.4,
+   "of": [
+    "wall",
+    "wall"
+   ],
+   "depth": 0.06,
+   "from": 0.3
+  }
+ ],
+ "crown": {
+  "home": "catcher",
+  "tower": "square",
+  "up": 1.8,
+  "dome": "point",
+  "high": 1.1,
+  "name": "limewash",
+  "tip": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.52, 0.4, 0.27],
+   [0.6, 0.5, 0.36],
+   [0.46, 0.32, 0.2]
+  ],
+  "wood": [
+   [0.3, 0.2, 0.1]
+  ],
+  "accent": [
+   [0.04, 0.2, 0.22],
+   [0.42, 0.18, 0.04]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "catcher-court",
+  "earth-print"
+ ],
+ "words": {},
+ "cause": "Days too hot for engines alone; roofs that send heat to the night sky, wind towers again, streets no wider than their shade.",
+ "glance": "far: a pale crust with fins. 10 m: cloth from wall to wall, slits for windows. 1 m: straw, a cool draught from a grille.",
+ "care": "OURS, on old desert knowledge."
+}

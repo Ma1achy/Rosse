@@ -1,0 +1,151 @@
+{
+ "v": 1,
+ "id": "five-foot",
+ "title": "Shophouses with a covered walk",
+ "base": "one narrow front repeated, shade by law",
+ "world": "ports of the Straits",
+ "years": [1840, 1940],
+ "clime": "tropic",
+ "craft": 0.62,
+ "stores": {
+  "clay": 1,
+  "timber": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [4.6, 6.4],
+  "d": 13,
+  "storeys": [2, 3],
+  "high": 3.9,
+  "grow": 0.92,
+  "raise": 0.12,
+  "bay": 1.62,
+  "even": 1,
+  "party": true
+ },
+ "wall": {
+  "name": "brick",
+  "coat": "wall",
+  "t": 0.36
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 29,
+  "cover": "pantile",
+  "eaves": 0.45,
+  "verge": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "head": "round",
+  "w": 0.95,
+  "h": 2.15,
+  "sill": 0.35,
+  "share": 1,
+  "fill": "casement",
+  "grid": [2, 5],
+  "frame": "accent",
+  "shutters": true,
+  "hood": "frame",
+  "hoodOf": "plaster",
+  "back": 0.1,
+  "door": {
+   "w": 1.2,
+   "h": 2.4,
+   "head": "flat",
+   "fill": "door",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "gallery",
+  "depth": 1.9,
+  "bay": 5,
+  "ownRoof": true,
+  "arch": "seg",
+  "beam": "plaster",
+  "post": {
+   "cut": "square",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "block",
+   "foot": "plinth",
+   "name": "plaster"
+  }
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "leaf",
+    "fold": 5,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.34,
+   "of": [
+    "wall",
+    "plaster"
+   ],
+   "depth": 0.04,
+   "from": 0.35
+  },
+  {
+   "on": "band",
+   "craft": "tile",
+   "motif": {
+    "rule": "disc",
+    "fold": 6,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "glaze:0.5/0.5/0.44",
+    "glaze:accent",
+    "glaze:0.42/0.1/0.12"
+   ],
+   "depth": 0.02,
+   "from": 0.45
+  }
+ ],
+ "crown": {
+  "tower": "square",
+  "up": 1.6
+ },
+ "colour": {
+  "wall": [
+   [0.33, 0.52, 0.5],
+   [0.62, 0.5, 0.2],
+   [0.6, 0.32, 0.27],
+   [0.4, 0.5, 0.62],
+   [0.64, 0.61, 0.53],
+   [0.42, 0.52, 0.32]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.04, 0.13, 0.1],
+   [0.1, 0.05, 0.03],
+   [0.05, 0.1, 0.2],
+   [0.3, 0.05, 0.04]
+  ],
+  "alike": 0
+ },
+ "near": [
+  "tile-street",
+  "stilt-river",
+  "white-horse"
+ ],
+ "words": {
+  "kaki lima": "five-foot way",
+  "pintu pagar": "half-height gate"
+ },
+ "cause": "A town plan that ordered a covered walk along every front, dear street frontage, fire walls, rain every afternoon.",
+ "glance": "far: coloured strips under red tile. 10 m: walk in shade, three tall louvred windows. 1 m: glazed flower tiles, plaster leaves.",
+ "care": "Fronts differ, lines agree; door altars are in use."
+}

@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "fitted-stone",
+ "title": "Fitted stone and thatch",
+ "base": "leaning walls, trapezoid openings, no mortar",
+ "world": "the central Andes",
+ "years": [1400, 1540],
+ "clime": "plateau",
+ "craft": 0.4,
+ "stores": {
+  "ashlar": 1.4,
+  "reed": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [8, 15],
+  "d": 6,
+  "storeys": [1, 1],
+  "high": 3,
+  "raise": 0.3,
+  "on": "podium",
+  "tiers": 1,
+  "under": "basalt",
+  "bay": 2.5,
+  "even": 1
+ },
+ "wall": {
+  "name": "basalt",
+  "t": 0.8,
+  "lean": 0.085
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 57,
+  "cover": "thatch",
+  "eaves": 0.4,
+  "verge": 0.3,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "w": 0.6,
+  "h": 0.95,
+  "sill": 1,
+  "share": 0.85,
+  "fill": "void",
+  "back": 0.3,
+  "dress": "basalt",
+  "door": {
+   "w": 1.05,
+   "h": 2.05,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 6,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "basalt"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.3, 0.29, 0.27]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.4, 0.12, 0.04]
+  ],
+  "alike": 0.9
+ },
+ "near": [
+  "pueblo-step",
+  "stair-lime"
+ ],
+ "words": {
+  "kancha": "walled group of houses",
+  "wayrona": "three-sided hall",
+  "pirka": "rough wall"
+ },
+ "cause": "Quakes, granite, work owed to the state; stones ground to fit rock back into place after a shock.",
+ "glance": "far: terraces and steep grass gables. 10 m: rows of niches, all leaning in. 1 m: swelling faces, joints a knife cannot enter.",
+ "care": "Made by people with skill and time."
+}

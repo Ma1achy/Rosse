@@ -1,0 +1,139 @@
+{
+ "v": 1,
+ "id": "white-tower-town",
+ "title": "Tower houses of the highland",
+ "base": "one family stacked high, white lace on brown",
+ "world": "southern Arabia",
+ "years": [1000, 1960],
+ "clime": "desert",
+ "craft": 0.5,
+ "plan": {
+  "kind": "house",
+  "w": [8, 11],
+  "d": 9,
+  "storeys": [4, 7],
+  "high": 3.1,
+  "grow": 1,
+  "raise": 0.1,
+  "bay": 2.1,
+  "even": 0.6,
+  "party": true
+ },
+ "wall": {
+  "name": "basalt",
+  "t": 0.75,
+  "lean": 0.012,
+  "upFrom": 1,
+  "upName": "flatbrick",
+  "band": "limewash",
+  "quoin": ""
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.8,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "head": "round",
+  "w": 0.8,
+  "h": 1.35,
+  "sill": 0.7,
+  "share": 0.85,
+  "fill": "casement",
+  "grid": [2, 3],
+  "rise": 0.05,
+  "hood": "frame",
+  "hoodOf": "limewash",
+  "door": {
+   "w": 1.1,
+   "h": 2.1,
+   "head": "round",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "brick"
+  }
+ },
+ "ornament": [
+  {
+   "on": "band",
+   "craft": "mould",
+   "motif": {
+    "rule": "diamond",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.55,
+   "of": [
+    "flatbrick",
+    "limewash",
+    "flatbrick"
+   ],
+   "depth": 0.03,
+   "from": 0.1
+  },
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "chevron",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.55,
+   "of": [
+    "flatbrick",
+    "limewash"
+   ],
+   "depth": 0.03,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "dome": "half",
+  "high": 0.9,
+  "name": "limewash",
+  "tower": "slim",
+  "up": 2,
+  "tip": "spike"
+ },
+ "colour": {
+  "wall": [
+   [0.32, 0.2, 0.12]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.05, 0.16, 0.18]
+  ],
+  "alike": 0.7
+ },
+ "near": [
+  "brick-plain",
+  "catcher-court"
+ ],
+ "words": {
+  "mafraj": "top room with the view",
+  "qamariya": "moon window",
+  "takhrim": "pierced gypsum"
+ },
+ "cause": "Field land too good to build on, feuds, cool nights: stores below, kitchens above, the best room at the top.",
+ "glance": "far: a wood of brown shafts laced white. 10 m: blind stone foot, windows growing upward. 1 m: gypsum bands drawn by hand.",
+ "care": "White follows floors and windows. A living, damaged city: ruin is no style."
+}

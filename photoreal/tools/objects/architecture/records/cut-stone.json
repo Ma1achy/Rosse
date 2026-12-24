@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "cut-stone",
+ "title": "Sawn stone frames",
+ "base": "whole blocks as posts and beams, quarry marks left",
+ "world": "limestone regions, 2050 to 2150",
+ "years": [2050, 2150],
+ "clime": "dryhills",
+ "craft": 1.05,
+ "stores": {
+  "ashlar": 1.6,
+  "steel": 0.4
+ },
+ "plan": {
+  "kind": "house",
+  "w": [12, 24],
+  "d": 12,
+  "storeys": [4, 7],
+  "high": 3.3,
+  "grow": 0.99,
+  "raise": 0.3,
+  "bay": 3.1,
+  "even": 1,
+  "party": true
+ },
+ "wall": {
+  "name": "granite*0.470/0.410/0.300",
+  "t": 0.45,
+  "band": "granite*0.470/0.410/0.300"
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "concrete",
+  "parapet": 0.5,
+  "eaves": 0,
+  "timber": "glulam"
+ },
+ "open": {
+  "w": 1.7,
+  "h": 2.5,
+  "sill": 0.15,
+  "share": 1,
+  "fill": "iron",
+  "grid": [2, 1],
+  "frame": "bronze",
+  "dress": "granite*0.470/0.410/0.300",
+  "back": 0.36,
+  "rise": 0,
+  "door": {
+   "w": 1.7,
+   "h": 2.6,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "depth": 3,
+  "post": {
+   "cut": "square",
+   "slender": 7,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "block",
+   "foot": "none",
+   "name": "granite*0.470/0.410/0.300"
+  }
+ },
+ "crown": {
+  "home": "green",
+  "tower": "square",
+  "up": 1.7
+ },
+ "colour": {
+  "wall": [
+   [0.47, 0.41, 0.3]
+  ],
+  "wood": [
+   [0.12, 0.09, 0.06]
+  ],
+  "accent": [
+   [0.1, 0.07, 0.04]
+  ],
+  "alike": 0.8
+ },
+ "near": [
+  "ranked-palace",
+  "timber-tall"
+ ],
+ "words": {},
+ "cause": "Stone needs a saw and a crane, no kiln: a tenth of the heat of concrete; steel rods pull blocks into beams.",
+ "glance": "far: a pale stone cage. 10 m: each block its own colour, some with drill holes. 1 m: shells in the limestone, a bronze cap over a rod.",
+ "care": "OURS, from built pieces of today."
+}

@@ -1,0 +1,147 @@
+{
+ "v": 1,
+ "id": "ranked-palace",
+ "title": "City palace of ranked floors",
+ "base": "heavy foot, fine top, huge cornice",
+ "world": "Italian towns",
+ "years": [1440, 1650],
+ "clime": "dryhills",
+ "craft": 0.55,
+ "plan": {
+  "kind": "court",
+  "w": [16, 28],
+  "d": 6,
+  "storeys": [3, 3],
+  "high": 5,
+  "grow": 0.88,
+  "yard": 0.36,
+  "raise": 0.25,
+  "bay": 3.6,
+  "even": 1,
+  "party": true
+ },
+ "wall": {
+  "name": "ashlar",
+  "t": 0.8,
+  "quoin": "ashlar",
+  "band": "ashlar",
+  "upFrom": 1,
+  "upName": "rubble",
+  "upCoat": "wall"
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 19,
+  "cover": "pantile",
+  "eaves": 1.05,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "head": "round",
+  "w": 1.2,
+  "h": 2.1,
+  "sill": 1,
+  "share": 0.95,
+  "fill": "casement",
+  "grid": [2, 4],
+  "frame": "wood",
+  "dress": "ashlar",
+  "back": 0.25,
+  "rise": 0.08,
+  "hood": "arc",
+  "hoodOf": "ashlar",
+  "door": {
+   "w": 2.1,
+   "h": 3.6,
+   "head": "round",
+   "fill": "door",
+   "leaf": "oak-dark"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.14,
+   "swell": 0.04,
+   "flute": 0,
+   "head": "leaf",
+   "foot": "roll",
+   "name": "ashlar"
+  },
+  "arch": "round"
+ },
+ "ornament": [
+  {
+   "on": "cornice",
+   "craft": "carve",
+   "motif": {
+    "rule": "leaf",
+    "fold": 5,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.45,
+   "of": [
+    "ashlar",
+    "ashlar"
+   ],
+   "depth": 0.1,
+   "from": 0.2
+  },
+  {
+   "on": "bracket",
+   "craft": "carve",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 2
+   },
+   "cell": 0.7,
+   "of": [
+    "ashlar"
+   ],
+   "depth": 0.36,
+   "from": 0.2
+  }
+ ],
+ "crown": {
+  "dome": "point",
+  "high": 1.15,
+  "name": "tile",
+  "ribs": 8,
+  "rib": "marble",
+  "drum": 0.7,
+  "lights": 8,
+  "tip": "lantern",
+  "tower": "square",
+  "up": 1.8
+ },
+ "colour": {
+  "wall": [
+   [0.55, 0.38, 0.2],
+   [0.58, 0.46, 0.3],
+   [0.5, 0.3, 0.2]
+  ],
+  "wood": [
+   [0.09, 0.06, 0.04]
+  ],
+  "accent": [
+   [0.06, 0.1, 0.07]
+  ],
+  "alike": 0.4
+ },
+ "near": [
+  "arcade-town",
+  "pointed-stone"
+ ],
+ "words": {
+  "piano nobile": "main floor",
+  "bugnato": "rough-faced stone",
+  "cortile": "court"
+ },
+ "cause": "Bankers and wool money that must show itself and stay safe; brown sandstone; cool courts.",
+ "glance": "far: square blocks under wide eaves. 10 m: three ranks of arched windows. 1 m: rough blocks below, smooth above.",
+ "care": "The cornice is sized for the whole front."
+}

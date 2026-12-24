@@ -1,0 +1,80 @@
+{
+ "v": 1,
+ "id": "ice-legs",
+ "title": "Stations on legs",
+ "base": "rounded pods above drifting snow",
+ "world": "polar plateau, 2020 to 2120",
+ "years": [2020, 2120],
+ "clime": "arctic",
+ "craft": 1.05,
+ "stores": {
+  "steel": 1.4,
+  "glass": 1
+ },
+ "plan": {
+  "kind": "pod",
+  "w": [16, 40],
+  "d": 7,
+  "storeys": [1, 2],
+  "high": 3.8,
+  "raise": 3.2,
+  "on": "legs",
+  "bay": 9,
+  "under": "steel"
+ },
+ "wall": {
+  "name": "steel",
+  "coat": "steel:wall",
+  "t": 0.35
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "plain",
+  "matter": "steel",
+  "eaves": 0
+ },
+ "open": {
+  "strip": true,
+  "door": {
+   "w": 1,
+   "h": 2,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "steel"
+  }
+ },
+ "colour": {
+  "wall": [
+   [0.06, 0.16, 0.3],
+   [0.5, 0.5, 0.48]
+  ],
+  "wood": [
+   [0.3, 0.3, 0.3]
+  ],
+  "accent": [
+   [0.42, 0.05, 0.03]
+  ],
+  "alike": 1
+ },
+ "near": [
+  "snow-vault",
+  "dust-vault"
+ ],
+ "words": {},
+ "cause": "Snow buries what stands still: legs on skis that are lifted each year; everything comes by one ship.",
+ "glance": "far: a coloured train on stilts. 10 m: smooth hulls, a stair. 1 m: rime, thick door seals.",
+ "care": "OURS, from stations of today."
+}

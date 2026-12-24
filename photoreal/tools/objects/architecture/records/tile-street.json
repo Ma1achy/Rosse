@@ -1,0 +1,153 @@
+{
+ "v": 1,
+ "id": "tile-street",
+ "title": "Tiled fronts by the Atlantic",
+ "base": "glazed squares over the whole wall",
+ "world": "Portugal and Brazil",
+ "years": [1750, 1930],
+ "clime": "isles",
+ "craft": 0.6,
+ "plan": {
+  "kind": "house",
+  "w": [5.5, 10],
+  "d": 11,
+  "storeys": [2, 4],
+  "high": 3.4,
+  "grow": 0.96,
+  "raise": 0.12,
+  "bay": 2,
+  "even": 0.95,
+  "party": true
+ },
+ "wall": {
+  "name": "rubble",
+  "coat": "wall",
+  "t": 0.55,
+  "quoin": "granite",
+  "foot": "granite",
+  "footHigh": 0.7
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 27,
+  "cover": "pantile",
+  "eaves": 0.4,
+  "verge": 0,
+  "timber": "pine"
+ },
+ "open": {
+  "w": 1.05,
+  "h": 2.1,
+  "sill": 0.35,
+  "share": 1,
+  "fill": "casement",
+  "grid": [2, 4],
+  "frame": "wood",
+  "dress": "none",
+  "hood": "frame",
+  "hoodOf": "granite",
+  "back": 0.12,
+  "door": {
+   "w": 1.15,
+   "h": 2.6,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "round",
+   "slender": 9,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "block",
+   "foot": "stone",
+   "name": "granite"
+  },
+  "balcony": "cast",
+  "balFrom": 1,
+  "balEvery": 1,
+  "balDepth": 0.45,
+  "beam": "iron+black"
+ },
+ "ornament": [
+  {
+   "on": "panel",
+   "craft": "tile",
+   "motif": {
+    "rule": "disc",
+    "fold": 4,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.28,
+   "of": [
+    "glaze:0.56/0.56/0.52",
+    "glaze:accent",
+    "glaze:0.45/0.3/0.06"
+   ],
+   "depth": 0.02,
+   "from": 0.3
+  },
+  {
+   "on": "cornice",
+   "craft": "mould",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.2,
+   "of": [
+    "granite",
+    "granite"
+   ],
+   "depth": 0.05,
+   "from": 0
+  }
+ ],
+ "crown": {
+  "dome": "half",
+  "high": 0.9,
+  "name": "tile",
+  "drum": 0.5,
+  "lights": 8,
+  "tip": "lantern",
+  "tower": "square",
+  "up": 1.7,
+  "many": 2
+ },
+ "colour": {
+  "wall": [
+   [0.66, 0.63, 0.55],
+   [0.62, 0.45, 0.2],
+   [0.55, 0.3, 0.24]
+  ],
+  "wood": [
+   [0.6, 0.58, 0.52],
+   [0.05, 0.12, 0.08],
+   [0.2, 0.03, 0.03]
+  ],
+  "accent": [
+   [0.05, 0.12, 0.07],
+   [0.22, 0.03, 0.03],
+   [0.04, 0.08, 0.2]
+  ],
+  "alike": 0.3
+ },
+ "near": [
+  "white-cubes",
+  "high-arcade",
+  "ranked-palace"
+ ],
+ "words": {
+  "azulejo": "glazed tile",
+  "platibanda": "parapet that hides the roof"
+ },
+ "cause": "Driving Atlantic rain on soft lime walls; tile factories; money come home from Brazil.",
+ "glance": "far: glinting coloured strips. 10 m: iron balconies, tall windows. 1 m: printed squares, a few cracked or swapped.",
+ "care": "Church and station tiles tell stories: ours only make pattern."
+}

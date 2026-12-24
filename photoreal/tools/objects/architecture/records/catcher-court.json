@@ -1,0 +1,145 @@
+{
+ "v": 1,
+ "id": "catcher-court",
+ "title": "Desert town of courts and wind towers",
+ "base": "court, deep arch, tower that drinks wind",
+ "world": "the Iranian plateau",
+ "years": [1200, 1930],
+ "clime": "desert",
+ "craft": 0.5,
+ "plan": {
+  "kind": "court",
+  "w": [14, 22],
+  "d": 4.6,
+  "storeys": [1, 1],
+  "high": 3.7,
+  "yard": 0.42,
+  "raise": 0.1,
+  "bay": 2.3,
+  "even": 1
+ },
+ "wall": {
+  "name": "yellowbrick",
+  "coat": "wall",
+  "t": 0.7
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.7,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "head": "point",
+  "w": 1.1,
+  "h": 2.2,
+  "sill": 0.1,
+  "share": 0.05,
+  "fill": "casement",
+  "grid": [3, 5],
+  "frame": "wood",
+  "back": 0.25,
+  "door": {
+   "w": 1.5,
+   "h": 2.5,
+   "head": "point",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "portal",
+  "depth": 0.8,
+  "arch": "point",
+  "post": {
+   "cut": "eight",
+   "slender": 10,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "cushion",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "door",
+   "craft": "tile",
+   "motif": {
+    "rule": "star",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.34,
+   "of": [
+    "glaze:0.55/0.52/0.42",
+    "glaze:0.03/0.22/0.30",
+    "glaze:0.02/0.05/0.22",
+    "glaze:0.45/0.26/0.05"
+   ],
+   "depth": 0.02,
+   "from": 0.6
+  },
+  {
+   "on": "cornice",
+   "craft": "lay",
+   "motif": {
+    "rule": "tooth",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 1
+   },
+   "cell": 0.16,
+   "of": [
+    "yellowbrick",
+    "yellowbrick"
+   ],
+   "depth": 0.06,
+   "from": 0.3
+  }
+ ],
+ "crown": {
+  "dome": "onion",
+  "high": 1.35,
+  "name": "glaze:0.035/0.24/0.30",
+  "drum": 0.6,
+  "lights": 8,
+  "tip": "balls",
+  "tower": "slim",
+  "up": 2.3,
+  "many": 2,
+  "home": "catcher"
+ },
+ "colour": {
+  "wall": [
+   [0.44, 0.32, 0.2],
+   [0.48, 0.37, 0.24],
+   [0.4, 0.28, 0.175]
+  ],
+  "wood": [
+   [0.14, 0.09, 0.05]
+  ],
+  "accent": [
+   [0.03, 0.2, 0.26]
+  ],
+  "alike": 0.6
+ },
+ "near": [
+  "brick-plain",
+  "red-court",
+  "high-arcade"
+ ],
+ "words": {
+  "badgir": "wind catcher",
+  "ayvan": "deep vaulted hall",
+  "howz": "pool",
+  "kahgel": "straw plaster"
+ },
+ "cause": "Fierce sun, cold nights, water in tunnels, no beams: thick clay, vaults, a sunken pool, towers for the evening wind.",
+ "glance": "far: tan roofs, ribbed towers, one blue dome. 10 m: blind lane, framed gate. 1 m: straw in the coat, small bright tile.",
+ "care": "Script on tile is scripture: we use none. A wind tower is no chimney."
+}

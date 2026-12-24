@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "id": "snow-vault",
+ "title": "Snow house",
+ "base": "a spiral of cut snow",
+ "world": "the central Arctic",
+ "years": [1000, 1960],
+ "clime": "arctic",
+ "craft": 0.2,
+ "plan": {
+  "kind": "round",
+  "w": [3, 4.6],
+  "d": 4,
+  "storeys": [1, 1],
+  "high": 0.35,
+  "raise": 0,
+  "bay": 2
+ },
+ "wall": {
+  "name": "icewall",
+  "t": 0.18
+ },
+ "roof": {
+  "form": "hip",
+  "deg": 50,
+  "cover": "plain",
+  "matter": "snow",
+  "eaves": 0
+ },
+ "open": {
+  "share": 0,
+  "door": {
+   "w": 0.7,
+   "h": 0.3,
+   "head": "flat",
+   "fill": "void",
+   "leaf": "wood"
+  }
+ },
+ "crown": {
+  "dome": "half",
+  "high": 0.95,
+  "name": "icewall",
+  "ribs": 0
+ },
+ "colour": {
+  "wall": [
+   [0.8, 0.83, 0.87]
+  ],
+  "wood": [
+   [0.2, 0.15, 0.1]
+  ],
+  "accent": [
+   [0.7, 0.75, 0.8]
+  ],
+  "alike": 1
+ },
+ "near": [
+  "hide-shelter"
+ ],
+ "words": {
+  "igluvijaq": "snow house",
+  "qulliq": "oil lamp"
+ },
+ "cause": "No wood, wind-packed snow of the right hardness, a night or a season on the sea ice.",
+ "glance": "far: a white bump with a glow. 10 m: blocks climbing in a spiral, a low way in. 1 m: knife marks, a glaze of ice.",
+ "care": "One winter house among several, not all Inuit, not all year."
+}

@@ -1,0 +1,135 @@
+{
+ "v": 1,
+ "id": "brick-plain",
+ "title": "Brick of the great plain",
+ "base": "recess and buttress, stepped platforms",
+ "world": "Mesopotamia",
+ "years": [-2500, -500],
+ "clime": "desert",
+ "craft": 0.4,
+ "plan": {
+  "kind": "court",
+  "w": [10, 20],
+  "d": 3.8,
+  "storeys": [1, 2],
+  "high": 3.2,
+  "yard": 0.34,
+  "on": "podium",
+  "raise": 0.5,
+  "tiers": 1,
+  "under": "yellowbrick",
+  "bay": 2.8
+ },
+ "wall": {
+  "name": "yellowbrick",
+  "t": 0.7,
+  "lean": 0.02,
+  "stripe": 0
+ },
+ "roof": {
+  "form": "flat",
+  "deg": 0,
+  "cover": "earth",
+  "parapet": 0.6,
+  "eaves": 0,
+  "timber": "pine-dark"
+ },
+ "open": {
+  "head": "round",
+  "share": 0.12,
+  "w": 0.45,
+  "h": 0.7,
+  "sill": 2,
+  "fill": "void",
+  "dress": "yellowbrick",
+  "door": {
+   "w": 1.2,
+   "h": 2.3,
+   "head": "round",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "kind": "none",
+  "post": {
+   "cut": "round",
+   "slender": 7,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "stone",
+   "name": "yellowbrick"
+  }
+ },
+ "ornament": [
+  {
+   "on": "parapet",
+   "craft": "lay",
+   "motif": {
+    "rule": "step",
+    "fold": 8,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.8,
+   "of": [
+    "yellowbrick"
+   ],
+   "depth": 0.6,
+   "from": 0.4
+  },
+  {
+   "on": "panel",
+   "craft": "lay",
+   "motif": {
+    "rule": "lattice",
+    "fold": 1,
+    "bend": 0,
+    "n": 0
+   },
+   "cell": 1.6,
+   "of": [
+    "yellowbrick",
+    "yellowbrick*0.36/0.25/0.15"
+   ],
+   "depth": 0.09,
+   "from": 0.2
+  }
+ ],
+ "crown": {
+  "tower": "square",
+  "up": 1.4
+ },
+ "colour": {
+  "wall": [
+   [0.42, 0.3, 0.18]
+  ],
+  "wood": [
+   [0.12, 0.08, 0.05]
+  ],
+  "accent": [
+   [0.03, 0.09, 0.2]
+  ],
+  "alike": 0.6
+ },
+ "rich": {
+  "plan": {
+   "tiers": 3,
+   "raise": 4.5
+  }
+ },
+ "near": [
+  "mud-river",
+  "catcher-court"
+ ],
+ "words": {
+  "tarbasu": "courtyard",
+  "libittu": "mud brick",
+  "agurru": "baked brick"
+ },
+ "cause": "Clay and bitumen, no stone, no long timber; floods and salt eat the foot of walls, so holy things stand high.",
+ "glance": "far: blind tan blocks, one stepped mass. 10 m: shallow recesses in shadow. 1 m: flat square bricks, reed layers.",
+ "care": "Stepped platforms are solid, with a building on top."
+}

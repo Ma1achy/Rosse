@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "float-quarter",
+ "title": "Floating streets",
+ "base": "houses on concrete boxes, tied to posts",
+ "world": "deltas, 2040 to 2200",
+ "years": [2040, 2200],
+ "clime": "shire",
+ "craft": 1.05,
+ "stores": {
+  "timber": 1,
+  "steel": 1,
+  "glass": 1.4
+ },
+ "plan": {
+  "kind": "house",
+  "w": [7, 11],
+  "d": 9,
+  "storeys": [2, 3],
+  "high": 2.9,
+  "grow": 0.98,
+  "raise": 0.6,
+  "on": "water",
+  "bay": 2.3,
+  "even": 0.3
+ },
+ "wall": {
+  "name": "boards*wall",
+  "t": 0.2
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 34,
+  "cover": "solar",
+  "eaves": 0.12,
+  "verge": 0.1,
+  "timber": "steel",
+  "shape": {
+   "form": "gable",
+   "curve": 0,
+   "ridge": 0.05,
+   "edge": 0.16,
+   "under": "steel"
+  }
+ },
+ "open": {
+  "w": 1.7,
+  "h": 1.9,
+  "sill": 0.35,
+  "share": 0.85,
+  "fill": "iron",
+  "grid": [2, 1],
+  "frame": "iron:0.10/0.10/0.105",
+  "dress": "none",
+  "back": 0.08,
+  "door": {
+   "w": 1.05,
+   "h": 2.15,
+   "head": "flat",
+   "fill": "panel",
+   "leaf": "accent"
+  }
+ },
+ "front": {
+  "post": {
+   "cut": "square",
+   "slender": 12,
+   "taper": 0,
+   "swell": 0,
+   "flute": 0,
+   "head": "none",
+   "foot": "none",
+   "name": "steel"
+  },
+  "balcony": "bars",
+  "balFrom": 1,
+  "balEvery": 2,
+  "balDepth": 1.2,
+  "beam": "steel"
+ },
+ "crown": {
+  "home": "none"
+ },
+ "colour": {
+  "wall": [
+   [0.03, 0.03, 0.03],
+   [0.3, 0.05, 0.035],
+   [0.45, 0.47, 0.46],
+   [0.5, 0.36, 0.1],
+   [0.08, 0.16, 0.2]
+  ],
+  "wood": [
+   [0.2, 0.15, 0.1]
+  ],
+  "accent": [
+   [0.4, 0.13, 0.03],
+   [0.05, 0.12, 0.2]
+  ],
+  "alike": 0
+ },
+ "near": [
+  "house-boat",
+  "step-gable",
+  "timber-tall"
+ ],
+ "words": {},
+ "cause": "Sea and rivers rising against towns that will not leave; a box 1.4 m deep floats a hundred tonnes on 70 m2.",
+ "glance": "far: a street of gables lying in its reflection. 10 m: steel posts taller than the doors. 1 m: weed at the waterline, a slack hose.",
+ "care": "OURS, from floating districts of today."
+}

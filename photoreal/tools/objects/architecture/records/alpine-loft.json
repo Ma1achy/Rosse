@@ -1,0 +1,127 @@
+{
+ "v": 1,
+ "id": "alpine-loft",
+ "title": "Wide-roofed farmhouses of the Alps",
+ "base": "stone below, timber above, one great roof",
+ "world": "the Alps",
+ "years": [1600, 1920],
+ "clime": "taiga",
+ "craft": 0.48,
+ "stores": {
+  "timber": 1.6,
+  "rubble": 1
+ },
+ "plan": {
+  "kind": "house",
+  "w": [10, 16],
+  "d": 13,
+  "storeys": [2, 3],
+  "high": 2.6,
+  "grow": 0.97,
+  "raise": 0.3,
+  "bay": 1.9,
+  "even": 0.85,
+  "gableFront": true
+ },
+ "wall": {
+  "name": "rubble",
+  "t": 0.6,
+  "coat": "limewash",
+  "upFrom": 1,
+  "upName": "logs"
+ },
+ "roof": {
+  "form": "gable",
+  "deg": 23,
+  "cover": "shingle",
+  "eaves": 1.5,
+  "verge": 1.6,
+  "timber": "pine-dark",
+  "stacks": 1,
+  "stackOf": "rubble"
+ },
+ "open": {
+  "w": 0.8,
+  "h": 1,
+  "sill": 0.85,
+  "share": 1,
+  "fill": "casement",
+  "grid": [2, 3],
+  "frame": "pine+whitelead",
+  "shutters": true,
+  "back": 0.08,
+  "door": {
+   "w": 1.1,
+   "h": 2,
+   "head": "round",
+   "fill": "door",
+   "leaf": "wood"
+  }
+ },
+ "front": {
+  "balcony": "panel",
+  "balFrom": 1,
+  "balEvery": 0,
+  "balDepth": 1.05,
+  "beam": "wood",
+  "post": {
+   "cut": "square",
+   "slender": 13,
+   "taper": 0.08,
+   "swell": 0,
+   "flute": 0,
+   "head": "arm",
+   "foot": "stone",
+   "name": "wood"
+  }
+ },
+ "ornament": [
+  {
+   "on": "gable",
+   "craft": "pierce",
+   "motif": {
+    "rule": "disc",
+    "fold": 5,
+    "bend": 0.5,
+    "n": 3
+   },
+   "cell": 0.3,
+   "of": [
+    "wood",
+    "wood"
+   ],
+   "depth": 0.02,
+   "from": 0.4
+  }
+ ],
+ "crown": {
+  "tower": "steeple",
+  "up": 2.2,
+  "ribs": 8
+ },
+ "colour": {
+  "wall": [
+   [0.68, 0.66, 0.6]
+  ],
+  "wood": [
+   [0.12, 0.065, 0.035],
+   [0.075, 0.045, 0.03]
+  ],
+  "accent": [
+   [0.05, 0.11, 0.06],
+   [0.2, 0.035, 0.025]
+  ],
+  "alike": 0.5
+ },
+ "near": [
+  "fach-frame",
+  "sod-stave"
+ ],
+ "words": {
+  "Laube": "gallery",
+  "Stube": "warm room"
+ },
+ "cause": "Snow kept on a low roof as a blanket, larch and stone, cattle below and hay above.",
+ "glance": "far: broad low roofs on a green slope. 10 m: white foot, brown log floors, long balcony. 1 m: sunburnt larch, stones on the roof.",
+ "care": "A working farm, not a hotel."
+}
