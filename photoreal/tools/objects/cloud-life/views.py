@@ -30,7 +30,7 @@ SCENES = dict(
     tarn_skin=scene('tarn', (0, -20, -8, 162, 0, 60), lambda c: [H('hollowhill', 7, by(c, 19, 2, -1), spread=(16, 22, 5), seed=9, size=1.3)],
         lambda c: [one('hollowhill', c, 2.2, 0, .24, 30, seed=0, size=1.2, t=9., wind=[70., 3.], guests=REEF(2600, 4, .36, .62) + REEF(500, 9, .7, .06))], close=(.006, 153, 1, 118, 4)),
     amber_gorge=scene('ambergate', (-3.1, -10, 5.6, 8, -6, 58), lambda c: [H('mistcomb', 110, by(c, 2.4, 2, -.45), spread=(5., 1.7, .8), seed=2, size=1.5, clump=1., thread=.5), H('tippler', 5, by(c, .10, 12, -.012), spread=(.05, .05, .03), seed=5, clump=.6)],
-        lambda c: [one('mistcomb', c, .15, -11, .046, 0, seed=0, t=5., wind=[60., 4.], size=1.25)]),
+        lambda c: [one('mistcomb', c, .15, -11, .046, 0, seed=0, t=5., wind=[60., 4.], size=1.25)], contrast=2.2, level=.19),
     amber_harp=scene('ambergate', (-3.1, -10, 6.2, 48, 3, 50), lambda c: [H('mistcomb', 40, by(c, 1.5, 0, .1), spread=(2.4, 1.3, .6), seed=2, clump=1.)],
         lambda c: [one('mistcomb', c, .118, 7, .052, 0, seed=3, t=5., wind=[60., 3.], size=1.1), one('tippler', c, .030, -9, -.0005, 62, pitch=8, roll=-14, seed=0, t=.2, size=1.25), one('tippler', c, .058, -3, .009, 75, pitch=14, roll=10, seed=2, t=.9), one('tippler', c, .085, 1, -.012, 40, pitch=4, seed=4, t=1.4)]),
     ruby_dark=scene('rubicel', (0, -60, 75, 40, -3, 60), lambda c: [H('sablecap', 24, by(c, 36, -6, -4), spread=(34, 44, 12), seed=6, size=1.7, clump=.8), H('loomer', 4, by(c, 3.6, 14, -.35), 'swim', seed=3, speed=.02, gap=.9, turn=4, yaw=-20)]),
