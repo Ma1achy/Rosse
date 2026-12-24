@@ -6,7 +6,7 @@ use bvh::*; use crate::m::*; use crate::net::*; use crate::stone::*;
 pub struct Shape { pub m: Mesh, pub b: Bvh }
 impl Shape { pub fn new(m: Mesh) -> Shape { let bx: Vec<Box3> = m.t.iter().map(|t| { let mut b = Box3::NONE; for i in t { b.pt(m.p[*i as usize]); } b }).collect(); let b = Bvh::new(&bx, 4); Shape { m, b } } }
 #[derive(Clone)] pub struct Item { pub shape: usize, pub m: M, pub inv: M, pub mat: Mat, /** m per unit of shape */ pub size: f32, /** warmer than its air, K */ pub warm: f32, /** luck of this one, 0..1 */ pub luck: f32, /** m/s */ pub vel: V, /** dust lying on it, 0..1 */ pub dust: f32 }
-#[derive(Clone, Copy, Debug)] pub struct Lamp { pub p: V, pub n: V, pub area: f32, pub half: f32, pub l: V }
+#[derive(Clone, Copy, Debug)] pub struct Lamp { pub p: V, pub n: V, pub area: f32, pub half: f32, pub l: V, /** the same at 2.3 um */ pub hot: f32 }
 #[derive(Clone, Copy)] pub struct Hit { pub t: f32, pub item: u32, pub tri: u32, pub u: f32, pub v: f32 }
 #[derive(Default)] pub struct Scene { pub shapes: Vec<Shape>, pub items: Vec<Item>, pub top: Option<Bvh>, pub blocks: Vec<Block>, pub lamps: Vec<Lamp>, pub sum: Vec<f32> }
 impl Item { pub fn new(shape: usize, m: M, mat: Mat) -> Item { Item { shape, m, inv: m.inv(), mat, size: 1.0, warm: 0.0, luck: 0.5, vel: V::default(), dust: 0.3 } } }

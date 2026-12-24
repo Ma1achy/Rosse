@@ -4,7 +4,7 @@ import { type Air, loss } from './air.ts';
 export interface Stuff { rho: number; c: number; rough: number; hurst: number }
 export const STUFF: Record<string, Stuff> = { basalt: { rho: 2900, c: 5600, rough: 0.08, hurst: 0.7 }, glass: { rho: 2700, c: 5700, rough: 0.002, hurst: 0.8 }, dust: { rho: 1300, c: 420, rough: 0.012, hurst: 0.6 }, crystal: { rho: 2650, c: 5900, rough: 0.0008, hurst: 0.9 }, silicone: { rho: 1080, c: 1010, rough: 0.004, hurst: 0.7 }, melt: { rho: 2650, c: 2600, rough: 0.01, hurst: 0.8 } };
 /** Share of energy thrown back at square on; `cos` lowers it at a slant (fluid against fluid; rock's own shear is left out). */
-export function throws(a: { rho: number; c: number }, s: { rho: number; c: number }, cos = 1): number { const z1 = a.rho * a.c, z2 = s.rho * s.c, sin2 = (s.c / a.c) ** 2 * (1 - cos * cos); if (sin2 >= 1) return 1; const ct = Math.sqrt(1 - sin2), r = (z2 * cos - z1 * ct) / (z2 * cos + z1 * ct); return r * r; }
+export function throws(a: { rho: number; sound: number }, s: { rho: number; c: number }, cos = 1): number { const z1 = a.rho * a.sound, z2 = s.rho * s.c, sin2 = (s.c / a.sound) ** 2 * (1 - cos * cos); if (sin2 >= 1) return 1; const ct = Math.sqrt(1 - sin2), r = (z2 * cos - z1 * ct) / (z2 * cos + z1 * ct); return r * r; }
 /** Share of the echo that leaves in the mirror direction: exp(-(2 k h cos)^2), h the bumps of up to one wave (Rayleigh; Ogilvy). */
 export const mirror = (s: Stuff, wave: number, cos: number): number => { const h = s.rough * Math.min(1, wave) ** s.hurst; return Math.exp(-((4 * Math.PI * h * cos / wave) ** 2)); };
 /** Smallest angle that can be told apart by a listener `wide` metres across. */
