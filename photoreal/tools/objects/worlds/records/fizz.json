@@ -9,7 +9,7 @@
  "sources": [
   "solvents"
  ],
- "idea": "The sea is liquid carbon dioxide, under air almost as thick as itself, and every wave goes off like soda water.",
+ "idea": "The sea is liquid carbon dioxide under forty-five bars of its own vapour, and every wave goes off like soda water.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -29,7 +29,7 @@
    "mass": 0.78,
    "lum": 0.37,
    "teff": 4900,
-   "far": 1.802
+   "far": 1.912
   }
  ],
  "moons": [],
@@ -41,8 +41,8 @@
    "N2": 0.03
   }
  },
- "T": 2,
- "swing": 6,
+ "T": -6,
+ "swing": 5,
  "wind": 6,
  "liquid": {
   "what": "carbonic",
@@ -54,7 +54,7 @@
  "life": null,
  "people": null,
  "see": "A clear, thin, restless sea whose foam hisses.",
- "later": "Water here is a stone: white ice pebbles roll on the sea bed and wash up as shingle.",
+ "later": "Water here is a stone: white pebbles of ice bob in the surf and wash up as shingle.",
  "stand": {
   "where": "the splash line",
   "when": "on a warm afternoon, when the whole shallows boil"

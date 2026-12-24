@@ -5,7 +5,7 @@
  "title": "Hills with fur of iron",
  "seed": 443533,
  "group": "strange",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "Lightning has turned whole hills to magnets, and the black sand that blows by sticks to them and stands on end like fur.",
  "body": {
@@ -86,5 +86,10 @@
    "on": "ground"
   }
  },
- "broken": []
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "lodestone hills magnetised right through and strongly enough to hold sand in the air; lightning does it for some metres only"
+  }
+ ]
 }

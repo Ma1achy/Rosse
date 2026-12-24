@@ -5,7 +5,7 @@
  "title": "Aurora by day",
  "seed": 814880,
  "group": "strange",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "A young wild sun and a field twenty times ours make an aurora that is bright by day and reaches down to the hilltops.",
  "body": {
@@ -90,5 +90,10 @@
    ]
   }
  },
- "broken": []
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "an aurora that reaches the hilltops; a real one ends some eighty km up, where the air thickens"
+  }
+ ]
 }

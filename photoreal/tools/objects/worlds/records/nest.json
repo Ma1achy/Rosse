@@ -9,7 +9,7 @@
  "sources": [
   "submoon"
  ],
- "idea": "A moon has a moon, and from its ground you see three worlds one behind the other, each lit by the next.",
+ "idea": "A moon has a moon, and from its ground you can see a moon, a planet and the sun in one line, each larger thing further off.",
  "body": {
   "kind": "small",
   "made": "rock",

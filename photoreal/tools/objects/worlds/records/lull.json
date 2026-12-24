@@ -9,7 +9,7 @@
  "sources": [
   "stevenson99"
  ],
- "idea": "A planet thrown out of its system long ago, whose whole air has snowed out and lies on the ground, nine metres deep.",
+ "idea": "Under nine metres of its own frozen air lie the coasts of a planet that lost its sun, with the last waves still standing in the bays.",
  "body": {
   "kind": "planet",
   "made": "rock",
@@ -43,7 +43,7 @@
  "life": null,
  "people": null,
  "see": "Snow without a track, faintly lit by the band of stars.",
- "later": "Under the snow are the coasts of an ordinary world, with waves frozen in the bays.",
+ "later": "In one place the snow has sunk in a circle. Something under it is still warm: a spring, on the sea floor.",
  "stand": {
   "where": "above a bay, with the frozen surf below",
   "when": "when the bright middle of the galaxy is up"

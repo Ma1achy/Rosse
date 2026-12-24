@@ -5,7 +5,7 @@
  "title": "A road for ninety days",
  "seed": 906042,
  "group": "people",
- "honesty": "plausible",
+ "honesty": "invented",
  "sources": [],
  "idea": "Every ninth year the great low tide bares the bottom of a strait for ninety days, and all the trade of two continents crosses on foot.",
  "body": {
@@ -154,5 +154,10 @@
    ]
   }
  },
- "broken": []
+ "broken": [
+  {
+   "rule": "invented",
+   "why": "a tide that stays out for ninety days; a true one turns within hours"
+  }
+ ]
 }

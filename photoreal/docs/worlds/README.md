@@ -18,7 +18,7 @@ One JSON file for each world, in `records/`. Types and comments: `record.ts`. In
 | `life`, `people` | or null. Off by default: `shown(world)` gives neither unless `imaginedLife`, and for builders also `imaginedPeople`, are on |
 | `see`, `later`, `stand` | what the eye finds first, what one learns later, where and when to stand |
 | `look` | parts by name with size and number, for the sketch and as a first word to the makers |
-| `uses`, `needs`, `lends` | shared makers; what does not exist yet; what others may borrow |
+| `uses`, `needs`, `lends` | shared makers; what does not exist yet (empty: we know of nothing beyond the makers named); what others may borrow |
 | `asks` | what each part needs around it when it is lent |
 | `broken` | rules it breaks openly: the invented part |
 
@@ -49,16 +49,16 @@ Planned: 64 of each group. Reached:
 | Group | Worlds | ordinary | plausible | speculative | invented | with life | with builders |
 |---|---|---|---|---|---|---|---|
 | quiet | 64 | 25 | 39 | 0 | 0 | 38 | 0 |
-| strange | 64 | 6 | 52 | 3 | 3 | 5 | 0 |
+| strange | 64 | 6 | 50 | 3 | 5 | 5 | 0 |
 | life | 64 | 1 | 25 | 20 | 18 | 64 | 0 |
-| people | 64 | 0 | 43 | 18 | 3 | 54 | 64 |
+| people | 64 | 0 | 42 | 18 | 4 | 54 | 64 |
 
 - Bodies: planet 207, moon 17, small 12, built 8, giant 7, cloud 2, ring 2, star 1.
 - First light: orange dwarf 104, sun 100, white star 30, red dwarf 8, no star 6, neutron star 3, black hole 2, blue star 1, red giant 1, young star 1; with a second sun 9.
 - Without air (under 1 mbar): 31. Open liquid other than water or brine: 12.
 - Life by chemistry: water-carbon 147, electride 2, peroxide 2, spar 2, acid 1, chlorine 1, flame 1, melt 1, para 1, persist 1, storm 1, vigil 1. By food: light 142, redox 5, heat 4, charge 3, brine 2, radiation 2, field 1, made 1, tide 1.
 - Builders: living 52, gone 8, leaving 3, asleep 1.
-- A rule broken openly: 41 worlds. Something named that does not exist yet: 128.
+- A rule broken openly: 44 worlds. Something named that does not exist yet: 128.
 <!-- /spread -->
 
 ## Add one
@@ -97,11 +97,13 @@ The sheet of 32 (seed 24, `mixes.png`) is unpicked. Good: an iceberg town on the
 
 ## Worth building first
 
-Twenty-four in `order.json` and at the top of the index, by wonder against what is still missing, easy ones early, ten of them quiet. This order is a judgement made by the author after reading a fresh judge's list of places to visit; nothing was built to test it.
+Twenty-four in `order.json` and at the top of the index, by wonder against what is still missing, easy ones early, nine of them quiet. This order is a judgement made by the author after reading a fresh judge's list of places to visit; nothing was built to test it.
 
 ## How the ideas were tested
 
-One twin hunt over the whole list and one judgement of taste, by two fresh readers, led to 38 replacements (about 35 weak, doubled or too near a known novel, the rest physics) and to some 60 changed sentences and labels. A third reader then went over the new list; what was changed after that is in the history of the branch.
+One twin hunt over the whole list and one judgement of taste, by two fresh readers, led to 38 replacements (about 35 weak, doubled or too near a known novel, the rest physics) and to some 60 changed sentences and labels. A third reader went over the new list, found no idea told twice outright, and some twenty slips in physics or wording, since mended.
+
+That reader also named echoes that still stand, none bad enough to replace: Pock and Skylight, Muff and Stoke, Dimple and Topsy, Gemel and Tipple, Nod and Umbrage, Haar and Selvage, Corrie and Skerry, Lull and Gasp, Reckon and Warren, Persist and Reel, Ponder and Twotime, Herbal and Parley. If worlds are to be swapped again, begin with the first of each pair.
 
 Ideas kept though a known work has something like them, with forms and names of our own: Abed (a people that sleeps through a long winter), Daylong (very short lives), Howdah (gardens on beasts), Turncoat (tree and animal as one life), Keg (a wild ship), Mull (a mind of shells), Unlit and Breach. No creature, name or scene was taken.
 
