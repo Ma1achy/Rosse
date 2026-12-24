@@ -1,3 +1,4 @@
+import { meaning } from '../controls/shared';
 import type { Control, Value } from './schema';
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') {
@@ -40,7 +41,7 @@ export function createField(c: Control, change: (v: Value, ongoing?: boolean) =>
         label.focus({preventScroll: true});
         position();
       };
-      label.onkeydown = e => { if (e.key === 'Escape') label.blur(); };
+      label.onkeydown = e => { if (meaning(e) === 'back') label.blur(); };
       row.append(tip);
     }
     function associate(input: HTMLElement) {
@@ -77,14 +78,15 @@ export function createField(c: Control, change: (v: Value, ongoing?: boolean) =>
         value.value = String(round(Number(read())));
       };
       value.onkeydown = e => {
-        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        const asked = meaning(e);
+        if (asked === 'menuup' || asked === 'menudown') {
           e.preventDefault();
-          const n = clamp(round(Number(read()) + (e.key === 'ArrowUp' ? step : -step)));
+          const n = clamp(round(Number(read()) + (asked === 'menuup' ? step : -step)));
           value.value = String(n);
           change(n);
         }
-        if (e.key === 'Escape') value.value = String(round(Number(read())));
-        if (e.key === 'Enter' || e.key === 'Escape') value.blur();
+        if (asked === 'back') value.value = String(round(Number(read())));
+        if (asked === 'accept' || asked === 'back') value.blur();
       };
       row.append(slider, value);
       sync.push(() => {

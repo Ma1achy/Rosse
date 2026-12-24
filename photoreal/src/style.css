@@ -256,7 +256,9 @@ select:focus-visible, summary:focus-visible, label:focus-visible {
 .help-header h2 { margin: 0; font-size: 17px; }
 #controls-hint { color: var(--muted); line-height: 1.55; }
 .shortcut-list { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px 12px; margin: 12px 0 0; font-size: 13px; }
-.shortcut-list dd { margin: 0; text-align: right; }
+.shortcut-list dd { margin: 0; display: flex; justify-content: flex-end; gap: 6px; }
+.shortcut-list .bits { display: block; fill: currentColor; }
+#btn-controls { margin: 10px 0 0; padding: 8px 12px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--raised); color: inherit; }
 kbd { display: inline-block; padding: 1px 5px; background: var(--raised); border: var(--hairline); border-radius: var(--radius); font: 11px var(--mono); }
 
 #status-banner {

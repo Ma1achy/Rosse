@@ -1,0 +1,53 @@
+/* The camera's menu: black glass, white pixels, one amber mark. No curves, no shadows, no easing. */
+.cam-menu { --ink: #f0f0ec; --dim: #94948c; --mark: #ff9e1a; --line: #2c2c2a; box-sizing: border-box; width: min(660px, 100vw); height: min(620px, 100dvh); max-width: none; max-height: none; margin: auto; padding: 0; border: 2px solid var(--ink); background: #080809; color: var(--ink); overflow: hidden; font-size: 0; user-select: none; -webkit-user-select: none; }
+.cam-menu[open] { display: grid; grid-template-rows: auto 1fr auto; }
+.cam-menu::backdrop { background: rgb(0 0 0 / 35%); }
+.cam-menu .bits { display: block; fill: currentColor; flex: none; }
+.cam-menu .px { display: inline-block; }
+.cam-menu .dim { color: var(--dim); } .cam-menu .told, .cam-menu .on, .cam-menu .big { color: var(--mark); }
+.cam-menu header { display: flex; align-items: center; border-bottom: 2px solid var(--line); padding: 0 6px 0 18px; }
+.cam-menu .title { margin-right: auto; }
+.cam-menu .tabs { display: flex; }
+.cam-menu button { appearance: none; border: 0; margin: 0; background: none; color: inherit; border-radius: 0; cursor: pointer; font: inherit; }
+.cam-menu .tab { padding: 12px 11px 10px; border-bottom: 4px solid transparent; color: var(--dim); }
+.cam-menu .tab[aria-current=true] { color: var(--ink); border-color: var(--mark); }
+.cam-menu .close { padding: 12px; }
+.cam-menu .list { overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 16px; scrollbar-width: thin; scrollbar-color: var(--dim) transparent; }
+.cam-menu h2 { margin: 0; padding: 18px 18px 6px; }
+.cam-menu .row { display: flex; align-items: center; gap: 4px; min-height: 42px; padding: 0 12px 0 18px; }
+.cam-menu .row .name { margin-right: auto; }
+.cam-menu .row:hover, .cam-menu .row:focus-within, .cam-menu .row.now { background: #1a1a19; }
+.cam-menu .row.idle .name { color: var(--dim); }
+.cam-menu .cell { min-width: 44px; min-height: 38px; padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; }
+.cam-menu .more { visibility: hidden; } .cam-menu .row:hover .more, .cam-menu .row:focus-within .more { visibility: visible; }
+.cam-menu .undo { padding: 8px; }
+.cam-menu .word { padding: 8px 12px; } .cam-menu .word[aria-pressed=true] { color: var(--mark); }
+.cam-menu .wide { display: block; width: 100%; padding: 14px 18px; } .cam-menu .hot { color: var(--mark); }
+.cam-menu button:hover { background: #343431; }
+.cam-menu button:focus, .cam-menu button:focus-visible, .cam-menu input:focus-visible { outline: none; background: var(--mark); color: #080809; }
+.cam-menu button:focus .dim, .cam-menu button:focus .on { color: inherit; }
+.cam-menu input[type=range] { appearance: none; width: 180px; height: 26px; margin: 0 4px; padding: 0 4px; background: none; cursor: pointer; }
+.cam-menu input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--dim); } .cam-menu input[type=range]::-moz-range-track { height: 2px; background: var(--dim); }
+.cam-menu input[type=range]::-webkit-slider-thumb { appearance: none; width: 8px; height: 18px; margin-top: -8px; background: var(--ink); border: 0; border-radius: 0; } .cam-menu input[type=range]::-moz-range-thumb { width: 8px; height: 18px; background: var(--ink); border: 0; border-radius: 0; }
+.cam-menu input[type=range]:focus-visible::-webkit-slider-runnable-track { background: #080809; } .cam-menu input[type=range]:focus-visible::-webkit-slider-thumb { background: #080809; }
+.cam-menu input[type=range]:focus-visible::-moz-range-track { background: #080809; } .cam-menu input[type=range]:focus-visible::-moz-range-thumb { background: #080809; }
+.cam-menu .value { min-width: 76px; display: inline-flex; justify-content: flex-end; }
+.cam-menu footer { display: flex; align-items: center; gap: 20px; min-height: 48px; padding: 0 18px; border-top: 2px solid var(--line); }
+.cam-menu .hint { display: inline-flex; align-items: center; gap: 8px; } .cam-menu .last { margin-left: auto; }
+.cam-menu .question { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 18px 14px; background: #1a1a19; }
+.cam-menu .choices { margin-left: auto; display: inline-flex; gap: 6px; } .cam-menu .picks { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; }
+.cam-menu .bar { display: block; width: 100%; height: 4px; background: var(--line); } .cam-menu .bar i { display: block; height: 100%; background: var(--mark); }
+.cam-menu.asks .row:not(.now), .cam-menu.asks h2, .cam-menu.asks header { opacity: .35; }
+.cam-menu.asks .row:not(.now) button, .cam-menu.asks header button { pointer-events: none; }
+.cam-menu .asking { padding: 40px 18px 24px; display: grid; gap: 20px; } .cam-menu .tell { margin: 0; padding: 20px 18px 0; }
+@media (max-width: 560px), (max-height: 420px) {
+  .cam-menu { width: 100vw; height: 100dvh; border: 0; } .cam-menu header { flex-wrap: wrap; padding: 0; } .cam-menu .title { display: none; } .cam-menu .tabs { flex: 1; justify-content: space-between; } .cam-menu .tab { padding: 14px 6px 12px; }
+  .cam-menu .row { min-height: 48px; } .cam-menu .cell { min-height: 44px; } .cam-menu input[type=range] { width: 120px; }
+}
+.cam-menu.side { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(330px, 80vw); height: 100dvh; border-width: 0 0 0 2px; z-index: 30; background: rgb(8 8 9 / 88%); }
+.cam-menu.side[open] { grid-template-rows: auto 1fr; } .cam-menu.side .title { padding: 14px 0; } .cam-menu.side .row { width: 100%; touch-action: pan-y; } .cam-menu.side .row.on { color: var(--mark); } .cam-menu .down { background: var(--mark); color: #080809; }
+.screen-keys { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 15; display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 8px; width: 210px; font-size: 0; user-select: none; -webkit-user-select: none; }
+.screen-keys[hidden] { display: none; }
+.screen-keys button { min-width: 62px; min-height: 52px; padding: 0 10px; border: 2px solid #f0f0ec; border-radius: 0; background: rgb(8 8 9 / 55%); color: #f0f0ec; touch-action: none; } .screen-keys button.down { background: #ff9e1a; color: #080809; }
+.screen-keys .bits { display: block; margin: auto; fill: currentColor; }
+.pixel-note { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); z-index: 40; padding: 10px 14px; background: rgb(8 8 9 / 88%); color: #f0f0ec; pointer-events: none; font-size: 0; } .pixel-note[hidden] { display: none; } .pixel-note .bits { fill: currentColor; }

@@ -1,3 +1,4 @@
+import { meaning } from '../controls/shared';
 import type { RendererSession } from '../session/renderer-session';
 import { installObserve } from './observe';
 import { createField, element } from './fields';
@@ -136,7 +137,7 @@ export function installPanel(session:RendererSession, controls: Control[], histo
   };
   search.oninput = () => { refresh(); scroll.scrollTop = 0; };
   search.onkeydown = e => {
-    if (e.key === 'Escape') {
+    if (meaning(e, 'typing') === 'back') {
       search.value = '';
       refresh();
       search.blur();

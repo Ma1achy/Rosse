@@ -2,6 +2,9 @@ import { exportSplatsToDotSplat, exportSplatsToPly } from '../photometric/export
 import type { RendererSession } from '../session/renderer-session';
 import type { ViewerHistory } from './history';
 import { downloadBlob } from './capture';
+import { hands, layout, meaning } from '../controls/shared';
+import { words } from '../controls/picture';
+import type { ActionId } from '../controls/actions';
 
 export function installHeader(session: RendererSession, history: ViewerHistory, save: () => void) {
   const host = document.querySelector<HTMLElement>('#header-actions')!;
@@ -24,21 +27,23 @@ export function installHeader(session: RendererSession, history: ViewerHistory, 
       report('Copy the link from the address bar');
     }
   }
-  function icon(id: string, label: string, shortcut: string, path: string, action: () => void) {
+  function icon(id: string, label: string, shortcut: ActionId | '', path: string, action: () => void) {
     const button = document.createElement('button');
     button.id = id;
     button.className = 'icon-btn';
     button.ariaLabel = label;
-    button.title = shortcut ? label + ' (' + shortcut + ')' : label;
+    // The key is looked up when it is shown: it may have been changed.
+    button.title = label;
+    if (shortcut) button.onpointerenter = () => { const key = hands.profile.all(shortcut)[0]; button.title = key ? `${label} (${words(key, layout, 'letters')})` : label; };
     button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
     button.onclick = action;
     host.append(button);
     return button;
   }
-  icon('undo', 'Undo', 'Ctrl/⌘ Z', 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2', history.undo);
-  icon('redo', 'Redo', 'Ctrl/⌘ Shift Z', 'M15 5l5 5-5 5m5-5H10a6 6 0 0 0-6 6v2', history.redo);
-  icon('copyLink', 'Copy permalink', 'Shift C', 'M10 14l4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3m-4-10 3-3a4 4 0 0 1 6 6l-3 3', share);
-  icon('savePng', 'Save PNG', 'Shift P', 'M3 7h5l2-3h4l2 3h5v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0', save);
+  icon('undo', 'Undo', 'undo', 'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2', history.undo);
+  icon('redo', 'Redo', 'redo', 'M15 5l5 5-5 5m5-5H10a6 6 0 0 0-6 6v2', history.redo);
+  icon('copyLink', 'Copy permalink', 'link', 'M10 14l4-4m-6 1-3 3a4 4 0 0 0 6 6l3-3m-4-10 3-3a4 4 0 0 1 6 6l-3 3', share);
+  icon('savePng', 'Save PNG', 'shutter', 'M3 7h5l2-3h4l2 3h5v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0', save);
   const menu = document.createElement('div');
   menu.className = 'exports';
   menu.hidden = true;
@@ -69,16 +74,7 @@ export function installHeader(session: RendererSession, history: ViewerHistory, 
   };
   document.addEventListener('pointerdown', dismiss);
   document.addEventListener('focusin', dismiss);
-  window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !menu.hidden) { show(false); toggle.focus(); }
-    if (e.repeat || e.altKey || document.querySelector('dialog[open]') ||
-        (e.target instanceof HTMLInputElement && ['number', 'search'].includes(e.target.type))) return;
-    if (e.metaKey || e.ctrlKey) {
-      if (e.code !== 'KeyZ') return;
-      e.preventDefault();
-      if (e.shiftKey) history.redo();
-      else history.undo();
-    } else if (e.shiftKey && e.code === 'KeyC') void share();
-    else if (e.shiftKey && e.code === 'KeyP') save();
-  });
+  menu.addEventListener('keydown', e => { if (meaning(e) === 'back') { show(false); toggle.focus(); e.stopPropagation(); } });
+  toggle.addEventListener('keydown', e => { if (!menu.hidden && meaning(e) === 'back') { show(false); e.stopPropagation(); } });
+  return { share: () => void share() };
 }

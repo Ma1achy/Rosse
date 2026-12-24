@@ -84,11 +84,15 @@ export function createHistory(session: RendererSession, schema: Control[], refre
     session.markModelDirty();
     refresh();
   }
+  const remember = () => {
+    undo.push(snapshot());
+    if (undo.length > 50) undo.shift();
+    redo.length = 0;
+  };
   return {
+    remember,
     edit(change: () => void) {
-      undo.push(snapshot());
-      if (undo.length > 50) undo.shift();
-      redo.length = 0;
+      remember();
       change();
     },
     undo: () => move(undo, redo),

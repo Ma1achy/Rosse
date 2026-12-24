@@ -2,7 +2,8 @@
  * From actions to the one camera (rosse-core/camera.ts). The view moves on the same grid of steps as the hands, so a flight is the same at any
  * frame rate; a frame that falls between two steps is drawn a part of a step ahead, and that part is taken back afterwards.
  */
-import { cameraFocalPx, cameraRotationMatrix, orbitDragScreenDelta, panOrbitScreenDelta, screenPointToGalaxyTarget3D, startGoToPoint3D, stepFlyCamera, zoomOrbitAtScreenPoint, type CameraState, type FlightFrames, type StructureAnchor3D } from '../rosse-core/camera';
+import { cameraEye, cameraFocalPx, cameraRotationMatrix, enterFlyFromOrbit, enterOrbitFromFly, orbitDragScreenDelta, panOrbitScreenDelta, screenPointToGalaxyTarget3D, startGoToPoint3D, stepFlyCamera, zoomOrbitAtScreenPoint, type CameraState, type FlightFrames, type StructureAnchor3D } from '../rosse-core/camera';
+import { exp } from '../universe/det';
 import { DT, axis, pair, type Hands, type Said } from './hands';
 
 type Quat = [number, number, number, number];
@@ -10,13 +11,18 @@ export interface World {
   /** The camera whose picture is seen, if it is not the camera itself (a film body crops it). */ view?: (c: CameraState) => CameraState;
   anchors?: () => readonly StructureAnchor3D[] | undefined;
   frames?: () => FlightFrames | undefined;
+  /** The lens is made longer by this power of e. False: it cannot be. */ zoom?: (c: CameraState, by: number) => boolean;
 }
-export interface PilotState { cruise: boolean; glance?: { quat: Quat; /** Steps since it was let go. */ back?: number; from?: Quat } }
+export interface PilotState { cruise: boolean; glance?: { quat: Quat; /** Steps since it was let go. */ back?: number; from?: Quat };
+  /** Pulled back: where one stood, steps of the way out still to go, and the way back once it has begun. */ pulled?: { stood: CameraState; out: number; back?: { n: number; eye: number[]; quat: Quat } } }
 /** Radians of a turn for one pixel of a drag round a thing: `turn` in actions.ts. */
 const DRAG = 0.0024;
 /** Half the height of the usual field of 55 degrees, over its distance. */
 const USUAL = 0.52056705;
 const HOME = 42;
+/** Pulling back: steps, and how much farther it ends (a power of e). */
+const OUT = 110, FAR = 1.7, RETURN = 130;
+const eased = (u: number) => u * u * u * (10 - 15 * u + 6 * u * u);
 
 const mixed = (a: Quat, b: Quat, k: number): Quat => {
   const s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1, q = a.map((v, i) => v + (s * b[i]! - v) * k) as Quat;
@@ -46,13 +52,22 @@ export class Pilot {
     else if (s.struck.includes('centre')) { cam.panGal = target(); this.dolly(cam, 1.65, middle); moved = true; }
     if (s.struck.includes('leave') && cam.goToFlight) { cam.goToFlight = null; moved = true; }
 
+    if (!trial) {
+      if (s.struck.includes('circle')) { if (cam.mode === 'fly') enterOrbitFromFly(cam); else enterFlyFromOrbit(cam); this.state = { cruise: false }; return true; }
+      if (s.struck.includes('pullback')) this.pull(cam);
+      if (this.state.pulled && this.away(cam)) return true;
+    }
+    const zoom = axis(s, 'zoom'), speed = axis(s, 'speed');
+    if (!trial && zoom && this.world.zoom?.(cam, zoom)) moved = true;
+    if (!trial && speed) { cam.flySpeed = Number(Math.min(50, Math.max(0.001, (cam.flySpeed ?? 1.8) * exp(speed))).toPrecision(8)); moved = true; }
+
     if (cam.mode !== 'fly') {
-      if (!trial) this.state = { cruise: false };
+      if (!trial) { this.state.cruise = false; delete this.state.glance; }
       if (turn[0] || turn[1]) { orbitDragScreenDelta(cam, -turn[0] / DRAG, -turn[1] / DRAG); moved = true; }
       const pan = pair(s, 'pan');
       if (pan[0] || pan[1]) { const c = this.world.view?.(cam) ?? cam; panOrbitScreenDelta(c, -pan[0], -pan[1]); cam.panGal = c.panGal; moved = true; }
       const near = axis(s, 'dolly');
-      if (near) { this.dolly(cam, Math.exp(near), at); moved = true; }
+      if (near) { this.dolly(cam, exp(near), at); moved = true; }
       return moved;
     }
 
@@ -88,12 +103,36 @@ export class Pilot {
     return stepFlyCamera(cam, { forward: ahead, right, up, roll: axis(s, 'roll'), yawDeltaRad: yaw, pitchDeltaRad: pitch }, dt, this.world.anchors?.(), this.world.frames?.()) || moved;
   }
 
-  /** All steps of a frame, and the part of one after them. `each` sees every step. Says whether there is something new to draw. */
-  frame(cam: CameraState, hands: Hands, now: number, each?: (s: Said) => void): boolean {
+  /** Out and up from where one stands, or back to it. */
+  private pull(cam: CameraState): void {
+    const p = this.state.pulled;
+    if (!p) { const stood = structuredClone(cam); if (cam.mode === 'fly') enterOrbitFromFly(cam); cam.goToFlight = null; this.state = { cruise: false, pulled: { stood, out: OUT } }; return; }
+    if (p.back) return;
+    if (cam.mode !== 'fly') enterFlyFromOrbit(cam);
+    p.back = { n: 0, eye: [...cameraEye(cam)], quat: [...cam.flyQuat!] };
+  }
+  /** True while the way back has the view to itself. */
+  private away(cam: CameraState): boolean {
+    const p = this.state.pulled!;
+    if (!p.back) {
+      if (p.out > 0) { const u = eased(1 - p.out / OUT), v = eased(1 - --p.out / OUT); if (cam.mode !== 'fly') this.dolly(cam, exp(-FAR * (v - u)), [cam.width / 2, cam.height / 2]); }
+      return false;
+    }
+    const to = structuredClone(p.stood); if (to.mode !== 'fly') enterFlyFromOrbit(to);
+    const k = eased(++p.back.n / RETURN), eye = cameraEye(to);
+    if (p.back.n < RETURN) { cam.flyPos = p.back.eye.map((x, i) => x + (eye[i]! - x) * k) as [number, number, number]; cam.flyQuat = mixed(p.back.quat, to.flyQuat!, k); return true; }
+    const { width, height } = cam;
+    for (const key of Object.keys(cam)) if (!(key in p.stood)) Reflect.deleteProperty(cam, key);
+    Object.assign(cam, structuredClone(p.stood), { width, height }); this.state = { cruise: false };
+    return true;
+  }
+
+  /** All steps of a frame, and the part of one after them. `each` sees every step. `before`: with the view as it is still. Says whether there is something new to draw. */
+  frame(cam: CameraState, hands: Hands, now: number, each?: (s: Said) => void, before?: (s: Said) => void): boolean {
     let moved = this.wasBetween; this.wasBetween = false;
-    hands.frame(now, s => { moved = this.step(cam, s) || moved; each?.(s); });
+    hands.frame(now, s => { before?.(s); moved = this.step(cam, s) || moved; each?.(s); });
     const { said, dt } = hands.ahead();
-    if (dt > 0.02 * DT) {
+    if (dt > 0.02 * DT && !this.state.pulled?.out && !this.state.pulled?.back) {
       const grid = structuredClone(cam);
       if (this.step(cam, said, dt, true)) { this.held = { grid, drawn: structuredClone(cam) }; this.wasBetween = moved = true; }
     }

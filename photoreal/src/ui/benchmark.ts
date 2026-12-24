@@ -2,6 +2,7 @@
 // cancel at any time, then read a short summary and download the JSON
 // report. Everything stays on this device: the report is a local download.
 
+import { meaning } from '../controls/shared';
 import { estimateDurationMs, resumeFrom, runBenchmark, type BenchCheckpoint } from '../bench/runner';
 import { BrowserHost } from '../bench/browser-host';
 import { SessionEngine } from '../bench/session-engine';
@@ -136,7 +137,7 @@ export function installBenchmark(session: RendererSession, canvas: HTMLCanvasEle
     if (!state.running) return;
     // The scripted camera owns the scene; no shortcut may change it.
     e.stopImmediatePropagation();
-    if (e.key === 'Escape') {
+    if (meaning(e) === 'back') {
       e.preventDefault();
       cancel.click();
     }

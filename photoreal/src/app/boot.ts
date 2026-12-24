@@ -13,6 +13,7 @@ import { createCapture } from '../ui/capture';
 import { createStatus } from '../ui/status';
 import { createSchema } from '../ui/schema';
 import { createHistory, readLink } from '../ui/history';
+import { refreshHelp } from '../ui/help';
 import { installHeader } from '../ui/header-actions';
 import { installPanel } from '../ui/panel';
 import { installBenchmark } from '../ui/benchmark';
@@ -48,7 +49,6 @@ export async function boot(): Promise<void> {
   const closePanel = document.getElementById('btn-collapse-panel') as HTMLButtonElement;
   const help = document.getElementById('help-dialog') as HTMLDialogElement;
   const statBackend = document.getElementById('stat-backend') as HTMLElement;
-  const controlsHint = document.getElementById('controls-hint') as HTMLElement;
   const btnToggleGui = document.getElementById('btn-toggle-gui') as HTMLButtonElement;
 
   // A page that reloaded to recover its graphics device continues the same view.
@@ -111,10 +111,12 @@ export async function boot(): Promise<void> {
     if (help.open) {
       help.close();
     } else if (!viewportRoot.classList.contains('ui-cinema-hidden')) {
+      syncModeUi();
       help.showModal();
     }
   };
   document.getElementById('btn-help')?.addEventListener('click', toggleHelp);
+  document.getElementById('btn-controls')?.addEventListener('click', () => { help.close(); input.openMenu(); });
 
   const toggleAllGui = (): void => {
     const currentlyHidden = viewportRoot.classList.contains('ui-cinema-hidden');
@@ -137,9 +139,7 @@ export async function boot(): Promise<void> {
     const isFly = camera.mode === 'fly';
     const isLocked = document.pointerLockElement === canvas;
     canvas.classList.toggle('fly-cursor', isFly);
-    controlsHint.textContent = isFly
-      ? `${isLocked ? 'Pointer locked.' : 'Drag to look around.'} Use WASD to fly, Space or Shift to move up or down, and Q or E to roll. Scroll to change speed, Option-scroll to zoom the lens, hold F and scroll to change the observing wavelength.`
-      : 'Drag to orbit. Right-drag or Shift-drag to pan. Scroll or pinch to move closer, Option-scroll to zoom the lens, hold F and scroll to change the observing wavelength, or double-click to set the orbit centre.';
+    refreshHelp(isFly ? 'fly' : 'orbit', isLocked);
     if (!session.hasTimeline() || (!session.params.mergerActive && !session.obs.enableLensedSource)) session.timelinePlaying = false;
     status.updateDebugLegend();
     refresh();
@@ -173,6 +173,7 @@ export async function boot(): Promise<void> {
     ...actions, toggleHelp, toggleAllGui, setInspectorOpen, presenting: () => interactivePresentation,
     runSurprise: () => history.edit(runSurprise),
     switchCameraMode: mode => history.edit(() => switchCameraMode(mode)),
+    remember: () => history.remember(), undo: () => history.undo(), redo: () => history.redo(), share: () => header.share(), save: () => savePicture(),
   });
   const schema = createSchema(session, {
     ...actions, togglePointerLock: input.togglePointerLock,
@@ -187,14 +188,15 @@ export async function boot(): Promise<void> {
   });
   const history = createHistory(session, schema, syncModeUi, fromHash);
   const {refresh, updateTime, updateCamera} = installPanel(session, schema, history, syncModeUi);
-  installHeader(session, history, () => {
+  const savePicture = () => {
     // Wait for the converged scene (the brick tree builds asynchronously),
     // then save the next frame, which is a converged snapshot.
     void renderer.complete().then(() => {
       viewportCapturePending = true;
       session.markDirty();
     });
-  });
+  };
+  const header = installHeader(session, history, savePicture);
   installViewerApi(session, viewportRoot, actions);
   installBenchmark(session, canvas, viewportRoot, setAllGuiVisible, () => keepState(history.hash()));
   // WebKit gives a page no adapter after its device is lost: reload, keeping
@@ -228,7 +230,8 @@ export async function boot(): Promise<void> {
     const dtSec = Math.min(Math.max((now - lastFrameTime) * 0.001, 0.001), 0.1);
     lastFrameTime = now;
 
-    if (session.advance(dtSec, input.readInput(dtSec))) updateTime();
+    input.frame(now);
+    if (session.advance(dtSec, null)) updateTime();
     const tel = session.frame(now, viewportCapturePending);
     if (tel) {
       renderDebugOverlay(
@@ -258,5 +261,6 @@ export async function boot(): Promise<void> {
       }
     }
   };
-  runFrameLoop(session, canvas, tick);
+  // The camera stands between two steps while it is drawn, and goes back to the last whole one.
+  runFrameLoop(session, canvas, now => { try { tick(now); } finally { input.settle(); } });
 }

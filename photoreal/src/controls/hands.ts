@@ -41,6 +41,8 @@ export function stick(x: number, y: number, dead: number, curve: number, edge = 
 const DOWN = 0.5, LET = 0.35, TOUCHED = 0.06, STILL_PX = 6, NEAR_PX = 14;
 /** Actions that something is done with while the wheel goes: how much of a notch makes one press. */
 const NOTCH = 60;
+/** Round a thing a stick turns this much of what it turns in flight. */
+const ROUND = 0.35;
 const AGAIN_AFTER = 48, AGAIN_EVERY = 11;
 
 interface Bound { slot: Slot; b: Binding }
@@ -67,7 +69,10 @@ export class Hands {
 
   constructor(public profile: Profile, public context: (d: Device) => Context) {}
 
-  say(e: Event): void { this.events.push(e); }
+  /** Someone who wants the next inputs for themselves (capture.ts): true takes one away. */ grab?: (e: Event) => boolean;
+  say(e: Event): void { if (!this.grab?.(e)) this.events.push(e); }
+  /** Whether a key means something here, alone or with what is held: then the browser must not have it. */
+  uses(input: string, context: Context): boolean { return this.driven(input, context).length > 0 || this.later(input, context); }
   private bindings(): Map<string, Bound[]> {
     if (this.read !== this.profile.version || this.readOf !== this.profile) {
       this.table.clear(); this.read = this.profile.version; this.readOf = this.profile;
@@ -158,7 +163,7 @@ export class Hands {
     for (const [i, a] of [...this.active]) if (!device || a.device === device) { this.active.delete(i); this.value.delete(i); }
     for (const i of [...this.value.keys()]) if (!device || deviceOf(i) === device) this.value.delete(i);
     for (const i of [...this.sticks.keys()]) if (!device || deviceOf(i) === device) this.sticks.delete(i);
-    this.follow.clear(); this.owed.clear(); this.latched.clear(); this.notch.clear(); this.click = undefined;
+    this.follow.clear(); this.owed.clear(); this.latched.clear(); this.notch.clear(); this.forced.clear(); this.click = undefined;
   }
   /** Stops all that goes by itself: a view that is left, a menu that opens. */
   let(): void { this.gone(); }
@@ -185,14 +190,15 @@ export class Hands {
       for (const { slot: s } of act.bound) {
         const a = s.action; if (!s.end || !a.in.includes(now)) continue;
         // A half stick has had its middle taken out already; the curve is the same as for the whole one.
-        const p = nature(input) === 'push' ? pow(v, input.length > 6 ? f.curve : 1) : v, k = p * s.sign * (a.id === 'turn' ? act.device === 'keys' ? f.keyTurn : f.padTurn : 1);
+        const p = nature(input) === 'push' ? pow(v, input.length > 6 ? f.curve : 1) : v, k = p * s.sign * (a.id === 'turn' ? (act.device === 'keys' ? f.keyTurn : f.padTurn) * (now === 'orbit' ? ROUND : 1) : 1);
         add(a, s.axis ? 0 : k, s.axis ? k : 0);
       }
     }
     for (const [input, [x, y]] of this.sticks) for (const { slot: { action: a } } of this.whole(input)) {
-      const pad = input.startsWith('pad:'), [u, v] = stick(x, y, pad ? f.dead : 0.1, f.curve), turn = a.id === 'turn' ? f.padTurn : 1;
+      const pad = input.startsWith('pad:'), [u, v] = stick(x, y, pad ? f.dead : 0.1, f.curve), turn = a.id === 'turn' ? f.padTurn * (this.context('pad') === 'orbit' ? ROUND : 1) : 1;
       if (u || v) add(a, u * turn * (a.id === 'turn' && pad && f.padInvertX ? -1 : 1), v * turn * (a.id === 'turn' && pad && f.padInvertY ? -1 : 1));
     }
+    for (const [id, end] of this.forced) { const s = SLOTS.find(x => x.id === id)!; if (end > this.step && s.end && s.end !== 'whole') add(s.action, s.axis ? 0 : s.sign, s.axis ? s.sign : 0); }
     return out;
   }
   /** `share`: of a step, for looking ahead between two steps; that changes nothing here. */
@@ -252,6 +258,7 @@ export class Hands {
     const held = new Set<ActionId>();
     for (const act of this.active.values()) for (const { slot: { action: a } } of act.bound) if (a.kind === 'hold' && !this.profile.feel.toggle[a.id] && a.in.includes(this.context(act.device))) held.add(a.id);
     for (const id of this.latched) if (SLOTS.some(s => s.action.id === id && s.action.in.includes(this.context(this.device)))) held.add(id); else this.latched.delete(id);
+    for (const [id, end] of this.forced) if (end <= this.step) this.forced.delete(id); else { const a = SLOTS.find(s => s.id === id)!.action; if (a.kind === 'hold') held.add(a.id); }
     const gliding = this.owed.has('dolly'), { axes, pairs } = this.sum(), struck = this.struck;
     this.kept = [...held].sort();
     // A pad has no pointer: what it means is in the middle of the picture.
@@ -259,6 +266,9 @@ export class Hands {
   }
   /** Something done by name and not by hand: a button on the screen. */
   ask(id: ActionId): void { this.asked.push(id); }
+  /** Something held on the screen: until told otherwise, or for some steps. */
+  force(slot: string, on: boolean | number): void { if (on === false) this.forced.delete(slot); else this.forced.set(slot, on === true ? Infinity : this.step + on); }
+  private forced = new Map<string, number>();
   private asked: ActionId[] = [];
   private kept: ActionId[] = [];
 

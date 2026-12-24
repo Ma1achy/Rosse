@@ -1,3 +1,4 @@
+import { meaning } from '../controls/shared';
 import { prepareFilmStock } from '../photometric/film/parameters';
 import { compile, graph, library } from '../graph/observe';
 import { imaxFilms } from '../../data/devices/imax';
@@ -420,10 +421,11 @@ export function openBag(session: RendererSession, history: ViewerHistory, change
   };
   dialog.onkeydown = e => {
     e.stopPropagation();
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const asked = meaning(e);
+    if (asked === 'menudown' || asked === 'menuup') {
       const rows = [...list.querySelectorAll<HTMLButtonElement>('.fb-row')];
       const at = rows.indexOf(document.activeElement as HTMLButtonElement);
-      const next = rows[Math.max(0, Math.min(rows.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))];
+      const next = rows[Math.max(0, Math.min(rows.length - 1, at + (asked === 'menudown' ? 1 : -1)))];
       if (next) { e.preventDefault(); next.focus(); next.scrollIntoView({block: 'nearest'}); }
     }
   };
@@ -603,8 +605,8 @@ export function openBag(session: RendererSession, history: ViewerHistory, change
   }
   search.oninput = () => render();
   search.onkeydown = e => {
-    if (e.key === 'Enter') list.querySelector<HTMLButtonElement>('.fb-row')?.click();
-    if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector<HTMLButtonElement>('.fb-row')?.focus(); }
+    if (meaning(e, 'typing') === 'accept') list.querySelector<HTMLButtonElement>('.fb-row')?.click();
+    if (meaning(e) === 'menudown') { e.preventDefault(); list.querySelector<HTMLButtonElement>('.fb-row')?.focus(); }
   };
   render();
   dialog.showModal();

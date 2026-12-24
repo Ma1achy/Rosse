@@ -160,6 +160,8 @@ export class RendererSession {
   paramsEpoch = 1;
   interactiveScrub = false;
   timelinePlaying = false;
+  /** How many times its usual pace the timeline goes. */
+  timelineRate = 1;
   /** The universe's time (docs/clock.md). Only a playing timeline moves it yet. */
   readonly clock = new UniverseClock();
   readonly merger = new MergerTimeline();
@@ -544,14 +546,14 @@ export class RendererSession {
 
   /**
    * Advance time-dependent state by one display frame: the merger timeline when it plays, and
-   * the fly camera under `fly` input. Returns whether the timeline moved.
+   * the fly camera under `fly` input (null: the hands have moved it already, src/controls/pilot.ts). Returns whether the timeline moved.
    */
-  advance(dtSec: number, fly: FlyInputState): boolean {
+  advance(dtSec: number, fly: FlyInputState | null): boolean {
     const params = this.params;
     let timelineMoved = false;
     if (this.timelinePlaying) {
       const from = this.clock.now;
-      this.clock.pass(dtSec, TIMELINE_PACE * STAGE_SECONDS);
+      this.clock.pass(dtSec, TIMELINE_PACE * STAGE_SECONDS * this.timelineRate);
       params.mTime = this.merger.play(from, this.clock.now, params.mTime ?? MERGER_DEFAULT_MTIME);
       timelineMoved = true;
       if (isDynamicalMergerEnabled(params)) {
@@ -561,7 +563,7 @@ export class RendererSession {
       }
     }
 
-    if (this.camera.mode === 'fly') {
+    if (fly && this.camera.mode === 'fly') {
       const moved = stepFlyCamera(this.camera, fly, dtSec, this.renderer.getStructureAnchors(),
         this.flightFrames());
       if (moved) this.dirty = true;

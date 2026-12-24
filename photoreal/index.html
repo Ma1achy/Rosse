@@ -50,11 +50,11 @@
           </div>
           <div class="panel-actions">
             <div id="header-actions"></div>
-            <button id="btn-help" class="icon-btn" type="button" aria-label="Keyboard and mouse controls" title="Controls (?)">?</button>
-            <button id="btn-toggle-gui" class="icon-btn" type="button" aria-label="Enter presentation mode" title="Presentation mode (H)">
+            <button id="btn-help" class="icon-btn" type="button" aria-label="Controls" title="Controls">?</button>
+            <button id="btn-toggle-gui" class="icon-btn" type="button" aria-label="Enter presentation mode" title="Presentation mode">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></svg>
             </button>
-            <button id="btn-collapse-panel" class="icon-btn" type="button" aria-label="Close settings" title="Close settings (Shift+H)">
+            <button id="btn-collapse-panel" class="icon-btn" type="button" aria-label="Close settings" title="Close settings">
               <span aria-hidden="true">×</span>
             </button>
           </div>
@@ -103,7 +103,33 @@
       <dialog id="help-dialog" aria-labelledby="help-title">
         <form method="dialog">
           <div class="help-header">
-            <h2 id="help-title">Keyboard and mouse</h2>
+            <h2 id="help-title">Controls</h2>
+            <button type="submit" class="icon-btn" aria-label="Close help" autofocus>×</button>
+          </div>
+          <p id="controls-hint"></p>
+          <button id="btn-controls" type="button">Change controls</button>
+          <dl class="shortcut-list"></dl>
+            <canvas id="perf-sparkline" width="360" height="42" class="perf-sparkline" aria-label="Recent frame times"></canvas>
+          </div>
+          <div id="gui-dock"></div>
+        </div>
+
+        <footer class="panel-footer">
+          <div class="observation-status">
+            <span id="stat-backend" class="backend-status">Initialising…</span>
+            <span id="stat-camera">—</span>
+          </div>
+          <div id="stat-band" class="band-status">—</div>
+          <div id="debug-legend" class="debug-legend hidden"></div>
+        </footer>
+      </aside>
+
+      <button id="btn-open-panel" type="button" class="reopen-panel" aria-controls="imgui-hud" aria-expanded="false" hidden>Settings</button>
+
+      <dialog id="help-dialog" aria-labelledby="help-title">
+        <form method="dialog">
+          <div class="help-header">
+            <h2 id="help-title">Controls</h2>
             <button type="submit" class="icon-btn" aria-label="Close help" autofocus>×</button>
           </div>
           <p id="controls-hint"></p>
