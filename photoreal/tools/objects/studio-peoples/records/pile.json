@@ -67,9 +67,9 @@
    "things": {
     "cairn": {
      "parts": [
-      {"p": "ball", "mat": "rock", "at": [0, 0, -14], "r": 20, "flat": 0.72, "rough": 0.16, "n": 70, "dirt": 0.35},
-      {"p": "ball", "mat": "rock2", "at": [1.2, 0.5, 11.4], "r": 13.4, "flat": 0.84, "rough": 0.15, "n": 60, "dirt": 0.35},
-      {"p": "ball", "mat": "rock3", "at": [-1.0, 0, 28.2], "r": 7.6, "flat": 0.82, "rough": 0.18, "n": 50, "dirt": 0.35}
+      {"p": "ball", "mat": "rock", "at": [0, 0, -14], "r": 20, "flat": 0.72, "rough": 0.09, "n": 70, "dirt": 0.35},
+      {"p": "ball", "mat": "rock2", "at": [1.2, 0.5, 11.4], "r": 13.4, "flat": 0.84, "rough": 0.08, "n": 60, "dirt": 0.35},
+      {"p": "ball", "mat": "rock3", "at": [-1.0, 0, 28.2], "r": 7.6, "flat": 0.82, "rough": 0.1, "n": 50, "dirt": 0.35}
      ]
     },
     "bit": {"vars": {"r": [0.05, 1.4]}, "parts": [{"p": "ball", "mat": "rock", "r": "r", "rough": 0.45, "n": 12}]}
@@ -91,7 +91,7 @@
     }
    ],
    "light": {"sun": [-24, 16], "thick": 0.0001, "haze": 0, "cloud": 0, "stars": 60000, "K": 5800},
-   "views": {"far": {"eye": [0, 0, 6], "look": [0, 100, 10], "fov": 44, "above": false}}
+   "views": {"far": {"eye": [0, 0, 10], "look": [0, 100, 13], "fov": 42, "above": false}}
   }
  }
 }

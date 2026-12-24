@@ -86,10 +86,9 @@
   "place": {
    "land": [
     {"op": "noise", "h": 4, "r": 90},
-    {"op": "ridge", "at": [0, 0], "h": 0, "r": 600},
-    {"op": "cliff", "az": 90, "at": [-900, 0], "h": 84, "soft": 120},
     {"op": "floor", "at": [0, 120], "r": 500, "h": 0, "flat": 0.55},
-    {"op": "noise", "h": 2, "r": 30}
+    {"op": "noise", "h": 2, "r": 30},
+    {"op": "cliff", "az": 25, "at": [-650, -300], "h": -95, "soft": 60}
    ],
    "soil": {"col": [0.1, 0.1, 0.09], "col2": [0.15, 0.14, 0.12], "patch": 30},
    "things": {
@@ -131,7 +130,7 @@
     {"how": "field", "thing": "stub", "box": [-120, 70, 150, 220], "step": 15, "jit": 0.45, "yaw": "any", "keep": 0.5, "free": 6, "kinds": 5},
     {"how": "path", "thing": "lampman", "pts": [[-20, 20], [0, 60], [10, 115]], "step": 13, "jit": 0.2}
    ],
-   "light": {"sun": [176, 2.3], "K": 5200, "haze": 0.25, "cloud": 0.28, "stars": 8000},
+   "light": {"sun": [205, 4.2], "K": 5200, "haze": 0.1, "cloud": 0.2, "stars": 8000, "thick": 0.5, "bright": 30},
    "views": {"far": {"eye": [0, 0, 3], "look": [8, 150, 33], "fov": 50, "reach": 4200}}
   }
  }

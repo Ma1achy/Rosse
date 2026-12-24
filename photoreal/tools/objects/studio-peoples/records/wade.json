@@ -156,8 +156,8 @@
     {"how": "row", "thing": "person", "at": [-4.4, 10], "to": [-4.4, 90], "n": 17, "jit": 0.4, "abs": true, "lift": 0.3, "yaw": "any"},
     {"how": "row", "thing": "person", "at": [4.4, 14], "to": [4.4, 90], "n": 12, "jit": 0.4, "abs": true, "lift": 0.3, "yaw": "any", "seed": 12}
    ],
-   "light": {"sun": [72, 13], "K": 5500, "haze": 0.4, "cloud": 0.3},
-   "views": {"far": {"eye": [0.6, -3, 1.7], "look": [-0.2, 30, 0.9], "fov": 58, "above": false}}
+   "light": {"sun": [-118, 16], "K": 5500, "haze": 0.25, "cloud": 0.3},
+   "views": {"far": {"eye": [0.6, -3, 2.1], "look": [-0.2, 30, 0.6], "fov": 58, "above": false}}
   }
  }
 }

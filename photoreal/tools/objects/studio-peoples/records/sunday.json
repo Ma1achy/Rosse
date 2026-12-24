@@ -81,7 +81,7 @@
    "wg": {"refl": [0.12, 0.34, 0.13]},
    "wy": {"refl": [0.66, 0.46, 0.08]},
    "wp": {"refl": [0.5, 0.12, 0.3]},
-   "bulb": {"refl": [1, 1, 1], "emit": [220, 225, 235]},
+   "bulb": {"refl": [1, 1, 1], "emit": [600, 615, 640]},
    "pave": {"kind": 2, "refl": [0.42, 0.4, 0.37], "bump": 0.006}
   },
   "place": {
@@ -106,7 +106,7 @@
      "parts": [
       {"p": "tube", "mat": "steel", "pts": [[0, 0, 0], [0, 0, "h"]], "r": [0.28, 0.14], "soft": 1},
       {"p": "tube", "mat": "steel", "rep": 3, "pts": [[0, 0, "h"], ["2.2*cos(120*i)", "2.2*sin(120*i)", "h+0.5"]], "r": [0.07], "soft": 1},
-      {"p": "light", "mat": "bulb", "rep": 4, "at": ["if(i,2.2*cos(120*i),0)", "if(i,2.2*sin(120*i),0)", "h+0.4"], "r": 0.42, "hue": [1, 1.02, 1.08], "power": 95}
+      {"p": "light", "mat": "bulb", "rep": 4, "at": ["if(i,2.2*cos(120*i),0)", "if(i,2.2*sin(120*i),0)", "h+0.4"], "r": 0.42, "hue": [1, 1.02, 1.08], "power": 900}
      ]
     },
     "stall": {
@@ -126,7 +126,7 @@
    },
    "layers": [
     {"how": "one", "thing": "slabs", "at": [0, 60]},
-    {"how": "ring", "thing": "town", "n": 20, "r": 33, "at": [0, 60], "yaw": "in", "clear": 5, "kinds": 14, "arc": [-52, 232]},
+    {"how": "ring", "thing": "town", "n": 20, "r": 33, "at": [0, 60], "yaw": "in", "clear": 5, "kinds": 14, "arc": [-30, 210]},
     {
      "how": "ring",
      "thing": "town",
@@ -160,8 +160,8 @@
     },
     {"how": "field", "thing": "town", "box": [-190, 40, 190, 300], "step": 19, "jit": 0.4, "keep": 0.35, "free": 7, "yaw": "any", "kinds": 6}
    ],
-   "light": {"sun": [78, 9], "K": 2300, "bright": 3, "haze": 0.3, "cloud": 0.35, "stars": 40000},
-   "views": {"far": {"eye": [-10, -14, 15], "look": [1, 60, 1], "fov": 44, "develop": {"zone": -0.3}}}
+   "light": {"sun": [80, 7], "K": 2300, "bright": 2, "haze": 0.3, "cloud": 0.35, "stars": 40000},
+   "views": {"far": {"eye": [-9, 24, 8.5], "look": [2, 64, 1.5], "fov": 58, "develop": {"zone": -0.2}}}
   }
  }
 }

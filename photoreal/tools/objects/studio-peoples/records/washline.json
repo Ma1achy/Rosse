@@ -173,7 +173,7 @@
     {"how": "row", "mix": [["sheetw", 5], ["shirt", 2]], "at": [-6, -11.3], "to": [-14.1, -26.4], "n": 6, "yaw": 62, "abs": true, "lift": -0.2, "kinds": 9, "seed": 9}
    ],
    "light": {"sun": [-52, 24], "thick": 0.0001, "haze": 0, "cloud": 0, "stars": 60000, "K": 5700, "orb": [62, 0, 23, 0.3, 0.42, 0.5, 0, 0.3]},
-   "views": {"far": {"eye": [14, -17, 5.5], "look": [9, 14, -0.5], "fov": 62, "above": false}}
+   "views": {"far": {"eye": [10, -15, 6], "look": [41, 78, 1], "fov": 62, "above": false}}
   }
  }
 }
