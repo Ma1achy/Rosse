@@ -250,4 +250,6 @@ CHEAP=1 target/release/planet-weather draw shelf out.raw 0.8334 10          # th
 
 **Not used from the brief's list:** `ground-history` directly (its state feeds `ground-close`'s kinds, not these places) and `ocean-2`'s water module: pools use the same physics with their own small constants, and the sea in `waterspout` is a simple rippled sheet. Both should be joined next.
 
+**Tests.** All 26 here pass, and all 24 of `planet-clouds`. In `ground-close` 9 pass and **4 fail**: `no_repeats`, `same_colour_at_every_level` (pavement), `every_kind_makes_a_closed_body` (rock salt), `stones_touch_what_is_drawn` (spot-1m). The same four fail in an untouched copy of `cloud/ground-close` at a56d07df, so they belong to that job.
+
 **Downloads to ask for:** network access to upload.wikimedia.org, images-api.nasa.gov, eoimages.gsfc.nasa.gov and nssl.noaa.gov for photographs; arxiv.org, journals.ametsoc.org and advances.realtimerendering.com for the papers above.
