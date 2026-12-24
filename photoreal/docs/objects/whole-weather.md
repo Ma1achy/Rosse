@@ -179,6 +179,8 @@ Order: record, plans, voxels, light, ground state, near drops, storm parts, flas
 - **A layer** (`Sheet`), a storm (`Storm`), a heap field (`Heaps`), a plume and a fog are plain records. Their parts can be lent: `breaking`, `pits`, `pouches`, `threads` work on any layer.
 - **One-offs still:** the three trails of craft in a view, and the land of the pictures, which is only there to give a horizon.
 
+**Tests.** 34 pass in `planet-clouds` (nine new, all in `ground.rs`), the 10 of `sky-light` pass on the final code, and one new passes in `planet-weather`.
+
 ## 9. Rounds
 
 Each judge was new, saw one numbered sheet and nothing else, and was asked: which kind, photograph or not (0 to 100), what gives it away first, one change. They judged from what they know, small, with no real photograph beside ours. All of them called every picture computed; the number is what they gave it as a chance of being a photograph.
@@ -195,13 +197,13 @@ Each judge was new, saw one numbered sheet and nothing else, and was asked: whic
 | 7 | 16 special kinds | trails 62, night fog 60, sea fog 58, night-shining 50 | 32 | detail inside bodies | rougher shelf, roll and waves; smoke without stripes; darker exposure for storms |
 | 8 | 9, from the ground and the air | dusk 50, front from above 45 | 27 | crisp cauliflower at every size | two more sizes of lobe tried: edges only, small clouds eaten; dropped |
 | 9 | 9 | sea fog 35; skies alone 55 | 20 | **replace the ground** | finer waves near the eye; the land is not this job's |
-| 10 | CLIPROUND | | | | |
+| 10 | 9 frames of the day and the front, sky and land scored apart | skies: 60, 55, 45, 45 | sky 38, land under 15 | **replace the land** | - |
 
 **Names:** the judges named the genus we meant in about three of four pictures. They took altocumulus for stratocumulus most often (nothing in a picture tells its height), the breaking waves for fog, and the shelf for a bank.
 
 ## 10. What still gives it away
 
-1. **The land.** Smeared grass, dark near field, ridges like cut paper. Eight of nine judges named it. It should come from `living-ground` and `ground-close`.
+1. **The land.** Smeared grass, dark near field, ridges like cut paper. Nine of ten judges named it. It should come from `living-ground` and `ground-close`.
 2. **Smooth bodies.** Lobes of 100 to 300 m on a tower do not shade one another. Neither more star steps nor more lobes helped, so the cause is the stored light: its cells are 200 to 500 m wide. The next pass should try cells of 60 to 100 m in a shell near the surface.
 3. **One softness everywhere.** Growing tops should be hard, dying ones torn. The state knows which is which (`vigour`, `life`); the shape uses it too little.
 4. Altocumulus and stratocumulus cells are too alike in size, like pebbles.
