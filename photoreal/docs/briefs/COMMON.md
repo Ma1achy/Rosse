@@ -1,10 +1,12 @@
 # Rules for every object-research job
 
-**THE LIGHT GATE, for every job that draws a place, a thing or a creature, whether its own text names light or not.** The owner on 24 December, seeing new pictures: 'seems like the lighting has regressed, the taste/drama work is lost?' It was: towns, viaducts, walls and doors drawn at noon under a flat blue sky, evenly lit, after the river at dusk, the storm over the cliffs and the sunrise from orbit had shown how it should be. The film step had been copied; the choices had not. So:
-1. Read `LIGHT.md` before the first picture. Bring in what `cloud/cinematic-light` made (its developing step, sky with all its scatterings, clouds that shade the land, traced shadows in air, waves, second sun, the chooser of hour and view), by merging that branch or, where a merge is too large, by taking the parts with their tests and saying so. `cloud/one-light` where it is ready.
-2. No main picture at a high sun in clear air from the sun's side, unless noon is its subject. Name for each picture: hour, weather, where the light comes from, the one subject, the one bold idea.
-3. Before you push a picture put it on one sheet beside `early/river-dusk.png`, `early/storm-lake.png`, `early/dawn-meadow.png` and `early/wet-valley.png` of `cloud/cinematic-light-images` (fetch with --depth 1), and the same in grey. If a fresh judge says that ours is the flat one, it is not ready. Dark is not drama: one lit place must carry the picture, and shade keeps a little form.
-4. Plain sheets that explain (rows to scale, plans, grey models, material charts) are free of this. Say on them what they are.
+**DO NOT DO AGAIN WHAT IS DONE.** The owner: 'why make them re-do work that was already done'. Too many jobs began from old branches and wrote or copied their own light, sky, film step, surfaces, trees and people.
+1. If branch `cloud/workshop` exists, start from it, or merge it first if your branch is already under way. It holds the newest shared makers in one place, with a list of who makes what.
+2. Before you write anything, look for it there and in `docs/modules.md` on `origin/foundation-next`. If it exists, use it. If it is not good enough, mend it where it lives, so that all gain. Never copy a file to change it.
+3. Name in your document what you used from others, and what of yours others may use: file, call, test.
+4. A new thing brings its shape and its records. Light, sky, air, film, materials and weather are not its business.
+
+**LIGHT IS PART OF THE ENGINE, NOT OF YOUR JOB.** The owner, 24 December: 'is the lighting engine not just part of the engine?', 'why make them re-do work that was already done', and: 'okay fine i will accept worse lighting in the pics for now then'. So plain light is allowed in working pictures. Do not write, tune or copy light, sky or film, and do not draw finished places again only to light them better. Use the shared package of `cloud/light-everywhere` or `cloud/workshop` with its default when it is there; if it is not, a side sun at 15 to 30 degrees costs nothing and shows shape. Judge your rounds by shape, parts and surface. This goes before every older sentence on light in the job texts, except for jobs whose own subject is light, sky or weather. `LIGHT.md` stays the aim for the engine.
 
 Rosse is a procedural, physically based WebGPU galaxy renderer (`photoreal/`). The aim is one seeded universe you can fly through, from galaxies down to a planet's surface, at 60 frames a second on an M3 laptop at 3024x1890, on any WebGPU device.
 
