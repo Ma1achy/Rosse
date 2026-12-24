@@ -16,9 +16,9 @@ def bolt(seed, t, n):
         if g.random() < .42: k = g.integers(n); t0 = w / 2 + .5 * g.random(); s = .4 + 1.6 * g.random(); o[k] += sum(s * f * np.exp(-(t - t0 - d) / .07) for d, f in ((0, 1.), (.09, .7), (.17, .4)) if t >= t0 + d)
     return o
 CLIPS = dict(
-    swim=dict(scene='tarn_gorge', rate=5., secs=4., pan=(.5, 0., .35)),       # five times as fast as life: these are slow beings
-    sail=dict(scene='fair_tower', rate=1., secs=4., pan=(0., 0., 1.2), ride=9.),
-    nets=dict(scene='ember_nets', rate=6., secs=4., pan=(0., .02, .3), storm=True))
+    swim=dict(scene='tarn_gorge', rate=5., secs=3., pan=(.5, 0., .35)),       # five times as fast as life: these are slow beings
+    sail=dict(scene='fair_tower', rate=1., secs=3., pan=(0., 0., 1.2), ride=9.),
+    nets=dict(scene='ember_nets', rate=6., secs=3., pan=(0., .02, .3), storm=True))
 def main(name, out, W, a=0, b=None):
     q = CLIPS[name]; c = dict(V.SCENES[q['scene']]); H = W * 9 // 16; n = int(q['secs'] * FPS); os.makedirs(out, exist_ok=True); s = K.Sky(c['sky'], c['causes'], c['sun'], blocks=K.SMALL, verbose=False); fl = c.get('flashes', []); [s.flash(*f[:3], joules=f[4], seed=f[3]) for f in fl]; ex = f'{out}/exposure.npy'
     for i in range(a, b or n):
