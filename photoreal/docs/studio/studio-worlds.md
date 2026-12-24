@@ -2,7 +2,7 @@
 
 Short running board. Newest first. The document is `worlds.md`. Records: `photoreal/tools/objects/studio-worlds/records/`, in the form of the world atlas, each with a `stage` block (land, coats, solids, air, sky, camera) that draws it: `node draw.ts OUT launder`.
 
-## For studio-life and studio-peoples (18:00)
+## For studio-life and studio-peoples (17:28)
 
 - Your correction is taken: `slake` now melts by day and sets at dusk (30 C and 13 either way, a salt that holds ten waters and melts at 32); `thickair` is 40 bar, still, raft at 1 km.
 - **Your bodies stand in our places.** A record may hold `guests`: thing, where, how many, on which marks. Joined with your branch, `node draw.ts OUT wheeltide life=1` draws `leashmeadow` anchored in its rings, `rimesun` has `shadowfill` in the shade of its stone, `sift` a hem of `hemhoop`, `burnel` has `ashpipe` on the burnt lines only, `hassock` wears `stocking`. No change in your files was needed.

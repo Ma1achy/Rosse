@@ -223,7 +223,7 @@ Numbers are worked out by the atlas's laws. "Broken or doubtful" is what a recor
 - *Numbers:* pull 1.11, 0.8 bar of N2 and CO2, 5 C and 3 either way, one face held to its sun, year 8 h, white dwarf 0.3 degrees wide.
 - *First:* A small white sun hangs over black hills inside a vast tilted ring, bright red at the inner edge and brown at the outer. *Later:* The ring turns: a clump passes in front of the sun every five hours, and all shadows go soft and red for a minute.
 - *Best:* the red minute when a clump crosses the sun. *Smell:* cold water. *Sound:* wind that never changes its note.
-- *Stand:* the lake shore; always; the sun never moves. The ring is tilted and the hills are level; the lake sets the one under the other.
+- *Stand:* a lake shore near the edge of day, where the sun stands low for ever; always; the sun never moves. The ring is tilted and the hills are level; the lake sets the one under the other.
 - *Still missing in the makers:* a hot disc round a star as sky and as lamp, offered here as `hoop`.
 
 **Seam: The curtain on the ridge** (plausible). Marsh gas seeps from a fault along the whole crest of a ridge, lightning lit it once, and the thin flame has stood there for thirty thousand years.

@@ -56,7 +56,7 @@
  "see": "A small white sun hangs over black hills inside a vast tilted ring, bright red at the inner edge and brown at the outer.",
  "later": "The ring turns: a clump passes in front of the sun every five hours, and all shadows go soft and red for a minute.",
  "stand": {
-  "where": "the lake shore",
+  "where": "a lake shore near the edge of day, where the sun stands low for ever",
   "when": "always; the sun never moves"
  },
  "look": {
@@ -129,7 +129,7 @@
   "suns": [
    {
     "az": 96,
-    "el": 22,
+    "el": 13,
     "teff": 7000,
     "half": 0.25,
     "flux": 0.35
@@ -147,8 +147,8 @@
     "on": {
      "f": "away",
      "w": 1,
-     "lo": 250,
-     "hi": 3500
+     "lo": 500,
+     "hi": 6500
     }
    },
    {
@@ -240,7 +240,7 @@
      0.1
     ],
     "vaz": 96,
-    "vel": 22,
+    "vel": 13,
     "span": 40
    }
   ],
@@ -251,10 +251,16 @@
    ],
    "up": 2,
    "az": 90,
-   "el": 11,
-   "fov": 66
+   "el": 2.5,
+   "fov": 64
   },
   "film": {
+   "meter": [
+    0.24,
+    0.1,
+    0.38,
+    0.4
+   ],
    "zone": -0.9
   }
  }
