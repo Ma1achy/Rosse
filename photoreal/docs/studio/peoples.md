@@ -3,16 +3,16 @@
 Civilisations and human futures for imagined worlds, by the team studio-peoples, 24 December 2026. Everything stands under `imaginedPeople` (or `people` for the human ones) and is off by default. Records, maker and tests: `photoreal/tools/objects/studio-peoples/`. The peoples in full, with all seventeen answers each: [peoples-book.md](peoples-book.md). Pictures: branch `cloud/studio-peoples-images`; all are offline drawings, none comes from the engine.
 
 <!-- count -->
-63 peoples: 7 families, 33 towns, 15 planet, 6 system, 2 stars. 47 living, 5 fading, 4 gone, 2 asleep, 4 guests, 1 waiting. 11 human. Honesty: 10 ordinary, 29 plausible, 18 speculative, 6 invented. 27 have a drawn place, 10 were carried to finished pictures. 54 can be read by the settlements maker.
+70 peoples: 8 families, 38 towns, 16 planet, 6 system, 2 stars. 53 living, 5 fading, 4 gone, 2 asleep, 5 guests, 1 waiting. 11 human. Honesty: 10 ordinary, 33 plausible, 19 speculative, 8 invented. 27 have a drawn place, 12 were carried to finished pictures. 60 can be read by the settlements maker.
 <!-- /count -->
 
 ## How the list was made
 
-1. **198 raw lines** by three inventors who did not see each other's lists: one began from bodies and stuff, one from customs and human futures, one from scale, time and shared worlds (`rounds/round-1-raw.txt`).
+1. **198 raw lines** by three inventors (helpers of the same kind as the author) who did not see each other's lists: one began from bodies and stuff, one from customs and human futures, one from scale, time and shared worlds (`rounds/round-1-raw.txt`).
 2. **Three judges, one mark each from 0 to 3** (`rounds/round-1-cut.txt`): a scientist (what does it live on, do the numbers hold), a twin hunter (films, books, the 256 worlds of the atlas and each other), an art director (what does the eye see first). 54 were kept. The scientist's changes were taken in: the glaciers move faster, the footprints are smaller, the sun over the wax city grows by 15 parts in a hundred and not by one.
-3. **Nine more** were made to order for places and living things that studio-worlds and studio-life put on their boards.
+3. **Sixteen more** were made to order for places and living things that studio-worlds and studio-life put on their boards.
 4. **27 places drawn small** as outline, plain colour and light.
-5. **A stranger** saw the pictures without names, said what each was and whether they would go there. The best ten went on. The stranger's main complaint was that people stood about like posts; after that every finished place got bodies of its own and somebody doing the thing the place is about.
+5. **A stranger** (a helper who had seen nothing else, not a person) saw the pictures without names, said what each was and whether they would go there. The best ten went on. The stranger's main complaint was that people stood about like posts; after that every finished place got bodies of its own and somebody doing the thing the place is about.
 
 What the judges saw in the raw list: inventors who cannot see each other still reach for the same things (living shelters, cords above roofs, two peoples in one house, chairs, towers that grow). One real process, run long enough, draws the best pictures by itself. Custom and good manners gave the freshest ideas, though a scientist gives them low marks.
 
@@ -24,6 +24,7 @@ Bold: finished picture. Italic: drawn small. The rest: record only.
 | People | Scale | State | Honesty | The idea |
 |---|---|---|---|---|
 | creep | families | living | plausible | They cannot make fire, for the air is too thin in oxygen to burn anything. But a lava field creeps after them a yard a day. They keep their huts just ahead of it, and hang their pots on its front. |
+| eight | families | living | speculative | The sun never sets, so there are no days, only the year, which a needle's shadow draws on the ground as a figure of eight. Each tent stands on its owner's date of birth. The shade is today. |
 | huddle | families | living | speculative | They never built anything, because at dusk forty of them lock arms and make a dome, with the children and the fire inside. When someone dies their place is left open, and serves as a window. |
 | *lick* | families | living | plausible | Their sweat is nearly brine, and they always rest in the same places. Forty thousand years of leaning backs have made seats, then pillars, then arches of salt. Herds come to lick, so hunting is a matter of sitting still. |
 | **noon** | families | living | plausible | Forty people have one art. Each morning they lick a slab of glacier ice to a lens, and at noon, when the sun stands in the notch between two peaks, they have fire for an hour. By evening the lens has dripped away. |
@@ -34,7 +35,10 @@ Bold: finished picture. Italic: drawn small. The rest: record only.
 | amends | towns | living | ordinary | Whoever does a serious wrong must add one step to the town stair. Evenfold has nine steps after eight centuries. Next door at Upper Notch there are 640, and people travel for the view. |
 | *attic* | towns | fading | speculative | The planet is slowing to a stop and sunset has been crossing the country at a hundred metres a year. It passed this coast four centuries ago. Each generation adds storeys, to keep one room in the sun. |
 | beam | towns | living | ordinary | They vote by weight. The whole town walks out on a great balance a hundred metres long, each to the end they favour, and the beam goes down on one side. Close votes are preceded by enormous dinners. |
+| behind | towns | living | plausible | They live behind thin stone that glows when the sun is low, and are known to the street only as shadows on it. Best clothes are cut for outline. To step round the edge of the stone is to marry. |
+| brim | towns | living | plausible | The only dry ground is the ring of bank round each lake. The town is a ring one house wide, the road runs through every porch, and nobody can visit a friend without greeting everyone on the way. |
 | caulk | towns | living | plausible | The river runs along the top of a lime wall that it built itself. When it leaks, the town stops the hole with whatever is nearest, and lime sets over it at three millimetres a day. The wall is now a cast of everybody's belongings. |
+| char | towns | living | plausible | Glass balls lie on the moor, and each burns the day into the peat as one thin curve, broken wherever a cloud passed. They read these lines and never step on them. The moor is a library, crossed on planks. |
 | clutch | towns | living | speculative | Once in sixty years a town lays one egg between them, tall as a church. All of them climb it to keep it warm, and fourteen months later all their children come out the same morning. |
 | dangle | towns | living | plausible | Their young live as swimmers in ponds for nine years, and the parents cannot breathe there. So toys, lessons and suppers all go down on strings. In the tenth spring the child walks out and is handed a towel. |
 | fleece | towns | living | speculative | No rain has fallen for a million years, and the dry wind rubs a charge into their fur until a touch could kill. Everyone touches the iron rod in the square, which runs down to wet rock, before saying good morning. |
@@ -47,8 +51,10 @@ Bold: finished picture. Italic: drawn small. The rest: record only.
 | letgo | towns | living | plausible | Their bodies are lighter than water, so each must hold a stone to stay on the sea floor. Heavy stones are wealth, roofs are tied down instead of held up, and a funeral is letting go. |
 | **loaf** | towns | living | plausible | Winter is long and wood is scarce, so each village bakes one loaf as big as a barn, moves in while it is warm, and eats its walls until spring. It is made of rye, 26 metres long, and it is hollow. |
 | lode | towns | fading | speculative | They can sleep only when lying along the magnetic field, and the pole has begun to wander. Every twenty years beds, houses and streets are swung five degrees after it. The town now lies open like a hand of cards. |
+| lodger | towns | guests | invented | Large round animals wear rooms and doorways through a bank of standing fog. These people live in the rooms, and move out politely when an owner comes home. All furniture folds, and nothing is ever put on a wall. |
 | merge | towns | living | speculative | Marriage joins two bodies into one for good, and couples then marry couples. Six weddings make sixty-four. The oldest citizen is that many people, weighs four tonnes, seldom agrees, and needs a hall to sit in. |
 | **outline** | towns | living | speculative | The moss on their hills is so black that no eye can see the ground. A thing exists once somebody has drawn round it in white cord. Whoever is lost stands still and waits to be drawn. |
+| patch | towns | living | plausible | One hole in the cloud lets one patch of sun onto the lake, and it slides east at about 200 metres an hour. Fields, washing, school and town council go with it on rafts. Land is owned by the minute. |
 | **pickle** | towns | living, human | plausible | On a dead sea with no timber they knot houses out of old rope and lower them in brine. Salt grows on for a year, and what comes up is stone. A cracked wall is dunked again. |
 | puddle | towns | living | invented | Giants cross the marsh once in eighty years. Small fishers settle each new round lake and never guess it is a footprint. The giants, for their part, have noticed that the ground tickles. |
 | **quibble** | towns | living | ordinary | Two countries built half a bridge each. One measured its height from high water, the other from low, and the ends miss by nine metres. A town of ladders lives in the gap. |
@@ -56,8 +62,8 @@ Bold: finished picture. Italic: drawn small. The rest: record only.
 | *shuck* | towns | living | plausible | Once a year each of them splits down the back and steps out, and the old skin stays standing. Families oil it and set it beside last year's. House walls are made of these, smallest nearest the door. |
 | spare | towns | guests | ordinary | Their ship broke a leg on landing. The part was sent for, and takes eight hundred years to come. Their hosts lent them the village green. That was 310 years ago. |
 | stopper | towns | living | speculative | A river falls 900 metres at the head of their gorge, and living jars along the walls eat the sound. The town at the quiet end lives in jars too. Each house swallows one note. Break one, and the street hears whose it was. |
-| *sunday* | towns | living, human | plausible | Under an ember sun everything looks red or black. Once a week the town pools its power and lights its square white for an hour, and everyone brings something to look at. For that hour a lemon is yellow. |
-| *tether* | towns | living | speculative | Children swim, adults walk, and the old fill with light gas and float. Each family keeps its elders on a cord at the chimney, where the air is warm, and hauls them down for supper. |
+| **sunday** | towns | living, human | plausible | Under an ember sun everything looks red or black. Once a week the town pools its power and lights its square white for an hour, and everyone brings something to look at. For that hour a lemon is yellow. |
+| **tether** | towns | living | speculative | Children swim, adults walk, and the old fill with light gas and float. Each family keeps its elders on a cord at the chimney, where the air is warm, and hauls them down for supper. |
 | trivet | towns | living | invented | Two peoples share one land and do not know it. Those in the melt bury their dead upward, into the cold. Those above find warm stones rising in rows, call them a gift of the ground, and cook on them. |
 | **tuck** | towns | living | speculative | Something huge lay down in their snowy valley 61 years ago and its warmth made spring. They fear it waking, so they keep it comfortable. Lately the blanket has had to be taken in. |
 | **vault** | towns | living | plausible | Their legs know one leap, always the same length, so they live on the grassy caps of earth pillars and have never been down. There are no bridges. A bridge would mean somebody cannot jump, and nobody will say who. |
@@ -69,6 +75,7 @@ Bold: finished picture. Italic: drawn small. The rest: record only.
 | *barefoot* | planet | living, human | plausible | Everybody lives elsewhere now and Earth is left to itself. Each person may come once, for seven days, and walk on it with nothing in between. The shoes stay behind at the landing. |
 | **below** | planet | living | ordinary | They hold that reflections are the dead, living on under a sea without wind. So the dead may have an upright city, the living build theirs upside down, hung from poles with roof ridges just over the water. |
 | brave | planet | fading | plausible | Forty of them are left. Their only friends live on the next planet and know them by their city lights. So as not to grieve them, the forty light every lamp each night. |
+| crackle | planet | living | invented | At 235 below, with bones of metal wire, they are fed by the spark that jumps when dune sand slides. They walk along the crest to start it. Each sentence lasts from one slide to the next, about eight hours. |
 | drip | planet | living | speculative | They breathe hydrogen, so what burns in a lamp is bottled oxygen, and the ash is water. Every hearth starts a trickle. Old cities are the places where rivers begin, and the oldest city has the longest river. |
 | foster | planet | living | speculative | Two peoples, giant and small. The milk of each poisons its own young and feeds the other's. So every child is brought up in the wrong house, by someone eight times too large or too small, and no war has ever got started. |
 | *keel* | planet | asleep | speculative | The planet's wobble freezes the sea on to one pole, then slowly gives it back. For two thousand years in each three the wide shallow sea is salt. The sailors sleep it out under their boats. |
@@ -106,8 +113,15 @@ Bold: finished picture. Italic: drawn small. The rest: record only.
 | 12 | `loudfall` | Roar | `stopper` |
 | 13 | `wheeltide` | Swing | `seat` |
 | 14 | `aerfrost` | The air lies down | `wager` |
+| 15 | `clerel` | `followraft` | `patch` |
+| 16 | `roundel` | `leakstop` | `brim` |
+| 17 | `octomoss` | `tagalong` | `eight` |
+| 18 | `burnel` | `ashpipe` | `char` |
+| 19 | `lampstone` | `backlit` | `behind` |
+| 20 | `setfog` | `doorling` | `lodger` |
+| 21 | `sizzle` | `arcreed` | `crackle` |
 
-These are agreed on all three boards as records. No one picture yet shows place, life and people from all three makers together: the drawings here stand on simple ground of our own.
+1 to 14 are agreed on all three boards as records; 15 to 21 were open on the board of studio-life and are answered here. No one picture yet shows place, life and people from all three makers together: the drawings here stand on simple ground of our own.
 
 Two peoples who share a planet without knowing it: `puddle` (one lives in the other's footprints), `trivet` (one cooks on the other's graves), `answer` (each takes the other for people on the moon).
 
@@ -119,6 +133,7 @@ Two peoples who share a planet without knowing it: `puddle` (one lives in the ot
 | People | round | rise | taper | lean | closed | heavy | even | beat | nest | rough | accent | lamp K | colours |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | creep | 0.6 | 0.6 | 0.35 | 0 | 0.45 | 0.15 | 0.85 | 2.5 | 1 | 0.6 | 0.08 | 1300 | hide, lava crust, snow, ochre |
+| eight | 0.75 | 0.7 | 0.6 | 0 | 0.55 | 0.05 | 0.7 | 40 | 3 | 0.45 | 0.12 | 0 | sun white, moss, dish rust, tan ground |
 | huddle | 0.95 | 0.75 | 0.6 | 20 | 0.85 | 0.4 | 0.8 | 0 | 3 | 0.8 | 0.06 | 1700 | back fur, snow, dry grass |
 | lick | 0.8 | 1.6 | 0.3 | 6 | 0.35 | 0.85 | 0.45 | 2 | 1 | 0.4 | 0.05 | 1700 | salt, plain, old hide, dust band |
 | noon | 0.85 | 0.5 | 0.5 | 2 | 0.8 | 0.45 | 0.8 | 2 | 1 | 0.45 | 0.03 | 0 | turf, old ice, hearth, grouse |
@@ -129,7 +144,10 @@ Two peoples who share a planet without knowing it: `puddle` (one lives in the ot
 | amends | 0.1 | 1.1 | 0.1 | 0 | 0.65 | 0.9 | 0.85 | 0.2 | 1 | 0.4 | 0.08 | 2100 | sandstone, wet slate, shutter blue |
 | attic | 0.05 | 13.9 | 0.3 | 1 | 0.8 | 0.85 | 0.75 | 14 | 1 | 0.4 | 0.06 | 1850 | brick, soot, gilt plaster, frost |
 | beam | 0.15 | 0.55 | 0 | 6 | 0.55 | 0.55 | 0.75 | 2.5 | 1 | 0.35 | 0.05 | 2000 | oak, weathered board, pivot stone, sash blue |
+| behind | 0.1 | 1.3 | 0 | 0 | 0.5 | 0.45 | 0.7 | 2.4 | 2 | 0.25 | 0.15 | 1900 | honey stone, plaster, pale sand, amber |
+| brim | 0.6 | 0.4 | 0.15 | 0 | 0.3 | 0.35 | 0.75 | 6 | 2 | 0.55 | 0.12 | 1900 | bank turf, reed, lake mud, porch white |
 | caulk | 0.6 | 1.1 | 0.2 | 3 | 0.6 | 0.85 | 0.25 | 0.3 | 2 | 0.85 | 0.1 | 0 | fresh lime, old lime, meadow, door blue |
+| char | 0.35 | 0.45 | 0.2 | 0 | 0.7 | 0.7 | 0.55 | 0.5 | 2 | 0.6 | 0.08 | 1900 | cut peat, heath, char, pod orange |
 | clutch | 0.95 | 1.5 | 0.4 | 0 | 0.85 | 0.7 | 0.9 | 1 | 2 | 0.45 | 0.05 | 1800 | shell, grey down, reed |
 | dangle | 0.4 | 0.6 | 0 | 0 | 0.35 | 0.2 | 0.75 | 0.8 | 1 | 0.35 | 0.25 | 2300 | grey pier, flax, pond, toy red |
 | fleece | 0.85 | 0.7 | 0.6 | 0 | 0.7 | 0.5 | 0.6 | 1.8 | 1 | 0.8 | 0.3 | 12000 | roof hair, clay, floater white, rod iron |
@@ -142,8 +160,10 @@ Two peoples who share a planet without knowing it: `puddle` (one lives in the ot
 | letgo | 0.85 | 0.7 | 0.5 | 5 | 0.7 | 0.3 | 0.5 | 1.6 | 2 | 0.6 | 0.15 | 0 | basalt, glow mat, woven gut, sulphide |
 | loaf | 0.8 | 0.9 | 0.15 | 0 | 0.75 | 0.75 | 0.75 | 14 | 1 | 0.6 | 0.04 | 1900 | crust, crumb, snow, door red |
 | lode | 0.12 | 0.45 | 0.1 | 0 | 0.65 | 0.45 | 0.85 | 1.5 | 1 | 0.55 | 0.08 | 1950 | tarred board, old board, turf, brass |
+| lodger | 1 | 0.85 | 0 | 0 | 0.8 | 0.12 | 0.7 | 1.5 | 2 | 0.15 | 0.06 | 2600 | foam blue, foam amber, owner pink, slime cloth |
 | merge | 0.45 | 0.6 | 0.05 | 0 | 0.55 | 0.7 | 0.3 | 1.8 | 7 | 0.3 | 0.2 | 1950 | tile and brick, limewash, coat stripe, willow |
 | outline | 0.15 | 0.6 | 0 | 0 | 0.7 | 0.6 | 0.5 | 2.2 | 3 | 0.15 | 0.04 | 0 | velvet moss, fresh silk, old cord, stream stone |
+| patch | 0.35 | 0.45 | 0.1 | 0 | 0.35 | 0.15 | 0.6 | 0.6 | 2 | 0.55 | 0.2 | 1900 | sedge bundle, bed green, washing, tape blue |
 | pickle | 0.8 | 0.9 | 0.25 | 4 | 0.7 | 0.85 | 0.55 | 2 | 1 | 0.75 | 0.04 | 2200 | salt, rope, rust, brine green |
 | puddle | 0.85 | 1.3 | 0.3 | 3 | 0.55 | 0.15 | 0.9 | 2 | 1 | 0.7 | 0.08 | 1750 | peat, reed, fish skin, moss |
 | quibble | 0.05 | 1 | 0 | 4 | 0.45 | 0.3 | 0.35 | 0.1 | 2 | 0.75 | 0.2 | 2000 | north stone, south stone, ladder ash, ferry green |
@@ -164,6 +184,7 @@ Two peoples who share a planet without knowing it: `puddle` (one lives in the ot
 | barefoot | 0.2 | 0.15 | 0 | 1 | 0.05 | 0.2 | 0.95 | 1.3 | 4 | 0.65 | 0.04 | 0 | grey plank, summer grass, old leather, one bright shoe |
 | below | 0.12 | 1.15 | -0.25 | 1 | 0.55 | 0.4 | 0.5 | 4 | 1 | 0.45 | 0.1 | 1900 | plaster, red plaster, tile, grey pole |
 | brave | 0.15 | 1.6 | 0 | 0 | 0.5 | 0.8 | 0.9 | 0.1 | 2 | 0.55 | 0.1 | 3200 | cream plaster, vine, tin mirror |
+| crackle | 0.7 | 12 | 0.7 | 2 | 0.1 | 0.1 | 0.75 | 2.1 | 1 | 0.3 | 0.1 | 1000 | reed bronze, ice sand, clear ice |
 | drip | 0.75 | 0.7 | 0.2 | 0 | 0.85 | 0.95 | 0.7 | 3 | 2 | 0.4 | 0.05 | 2000 | wet stone, lime crust, moss, bowl clay |
 | foster | 0.2 | 1 | 0.1 | 0 | 0.6 | 0.65 | 0.4 | 2.5 | 2 | 0.4 | 0.12 | 1950 | clay wall, oak, small door blue, tile |
 | keel | 0.65 | 0.35 | 0.7 | 0 | 0.95 | 0.45 | 0.95 | 4.5 | 1 | 0.5 | 0.05 | 0 | salt, pitched oak, bleached plank, horn yellow |

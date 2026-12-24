@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "behind",
+ "name": "Behind",
+ "base": "a town seen only as shadows on lit stone",
+ "seed": 55,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "broken": "Almost no rain falls. Clear gypsum is a fifth water by weight and gives it up in a hot glass box, so they bake their drink out of the stone. That they lose very little of it again is assumed.",
+ "world": {
+  "name": "Lampstone",
+  "from": "studio-worlds",
+  "g": 0.6,
+  "T": 21,
+  "air": "0.8 bar, nitrogen and oxygen, very dry",
+  "light": "orange dwarf, 5080 K, honey coloured when low",
+  "needs": "Rows of upright leaves of clear and milky gypsum, three to six metres tall and a few centimetres thick, all running north and south over pale sand, with a dry wind along them and flat amber creatures clinging to their shaded faces."
+ },
+ "tale": {
+  "idea": "They live behind thin stone that glows when the sun is low, and are known to the street only as shadows on it. Best clothes are cut for outline. To step round the edge of the stone is to marry.",
+  "body": "Tall and thin at six tenths weight, 2.1 metres, with a long neck and long fingers. They stand sideways out of politeness. Face on, a person is only a shape, and could be anyone.",
+  "senses": "Sight, best in amber light, and hearing. Each stone hums one low note in the wind, and people know their street by its chord. A shadow is recognised by how it reaches for a cup.",
+  "needs": "Water, baked from stone in black glass boxes, ten kilos of gypsum for a day's drink. Beans and pale roots. The powder left over is plaster, and there is far more of it than walls.",
+  "fears": "Noon, when the sun stands over the stones and nobody can be seen at all. Also a cracked stone. A hole at eye height was once patched with a plate, and the plate is still talked about.",
+  "beauty": "A clear edge. Combs, noses, handles and the leaves of plants are chosen from the side. Collars are cut like coastlines. Colour is thought a private matter, for husbands and wives.",
+  "together": "Nine hundred people, four to a stone, with one leaf for a front wall. In the evening the street reads the families. In the morning the sun is on the other side, and the families read the street.",
+  "quarrel": "Two neighbours of about the same build act it out behind a stone, without words, while the pair sit in the street and watch. Few can bear the second act, and ask to come in and stop it.",
+  "memory": "Pins in the sand of the floor mark where everyone stood on great evenings, and the family stands there again each year. Seen from the street it is the same picture, with different heights.",
+  "dead": "Carried down the street at sunrise. The families stay indoors and see the shadow pass from stone to stone, like any neighbour going to work. The grave is in the sand beyond the last leaf.",
+  "streets": "Lanes run north and south between the leaves, five metres wide. Each room is a leaf in front and plaster on three sides, under a flat roof of cloth. The street side is left bare and swept.",
+  "fields": "Beds a metre wide between double leaves, roofed with a third, so that the water runs back down the inside. Under a third of the sun's light the beans grow long and pale.",
+  "boats": "None. Plaster sledges with two runners, pulled along the lanes and never across, for a load going across would show on every stone and be discussed.",
+  "sky": "The sun is respected for its manners, coming low twice a day so people can be seen. Of the two moons the larger gives a faint show on clear nights, watched mainly by the engaged.",
+  "leaves": "Rows of stones that still light up at evening. The flat amber creatures on their shaded side would go on licking them thinner, a century to the hand's breadth, and there would be forty hands and no people.",
+  "orbit": "Pale stripes in parallel, a kilometre long, on sand. In the last half hour before dark one side of every stripe turns honey and rose, and faint small marks move about in it.",
+  "door": "There is none in front. You stand before the stone at evening, so they can see how you stand. Engaged people have not seen each other's faces. At the edge hangs a cord, and it is not for visitors."
+ },
+ "tongue": {
+  "round": 0.1,
+  "rise": 1.3,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.5,
+  "heavy": 0.45,
+  "even": 0.7,
+  "beat": 2.4,
+  "nest": 2,
+  "rough": 0.25,
+  "accent": 0.15,
+  "colours": [
+   {"name": "honey stone", "refl": [0.62, 0.5, 0.36], "why": "gypsum leaf with low sun behind it"},
+   {"name": "plaster", "refl": [0.78, 0.76, 0.71], "why": "what is left when the water is baked out"},
+   {"name": "pale sand", "refl": [0.5, 0.42, 0.33], "why": "lanes and floors"},
+   {"name": "amber", "refl": [0.42, 0.19, 0.05], "why": "the flat creatures on the shaded face"}
+  ],
+  "lamp": {"K": 1900, "high": 0.6, "each": 30, "why": "Bean-oil lamps set well back in the room, lit only by people who wish to be seen"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 2.1, "mass": 48, "door": [0.7, 2.3], "reach": 2.8, "step": 0.25, "room": 5},
+   "senses": {"sight": 0.8, "smell": 0.02, "sound": 0.15, "touch": 0.03, "band": [430, 760]},
+   "stands": {"T": [4, 38], "plough": 0.02},
+   "time": {"now": 1300, "came": -200, "age": 30, "here": true},
+   "number": {"dense": 60, "house": 4, "town": 0.4},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 0.95, "orchard": 0.05, "fish": 0, "brought": 0, "land": 0.02, "water": 0},
+   "craft": {"earth": 0.3, "wood": 0.05, "stone": 0.9, "brick": 0, "lime": 1.2, "glass": 0.6, "iron": 0.08},
+   "carry": ["foot", "pack"],
+   "piece": 0.02,
+   "power": 220,
+   "share": {"enclosed": 0.9, "split": 0.3, "order": 0.8, "rich": 0.3, "war": 0.02},
+   "sacred": {"much": 0.05, "high": 0.2, "water": 0.3, "dead": "apart"},
+   "habits": {"green": 0.05, "closed": 0.8, "yard": 0.3, "straight": 0.95, "hedge": 0, "curl": 0, "open": 0.1}
+  }
+ },
+ "round": 1
+}

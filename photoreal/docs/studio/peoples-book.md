@@ -1,6 +1,6 @@
 # The peoples in full
 
-Written by `book.ts` from the records; change the records, not this page. 63 peoples, from a few families to those who move stars.
+Written by `book.ts` from the records; change the records, not this page. 70 peoples, from a few families to those who move stars.
 
 ## Creep
 
@@ -41,6 +41,48 @@ Written by `book.ts` from the records; change the records, not this page. 63 peo
 **At the door.** A hide flap on the cold side, stiff with frost. Push it and you look straight through the hut to a glowing wall three metres off, with a row of pots. Your eyebrows are at some risk.
 
 Needs round it: A cold bare plain of old black lava under snow, one slow new flow with a crusted glowing front six metres high, hot springs, lichen, shaggy grazing animals, steam.
+
+## Eight
+
+*families, living, speculative. World: Octomoss (studio-worlds), 0.91 g, 24 C, 0.7 bar, four fifths nitrogen and one fifth carbon dioxide, no oxygen; red dwarf, 3600 K, high in the sky and never setting.*
+
+Assumed: The air has no oxygen. The dry ground is assumed to be rich in nitre, and they burn their food with that. The moss is assumed to draw its water from deep damp. The grazing files go six metres a day here, for a 50 metre needle; the life board's 40 centimetres suits one of three metres.
+
+**Idea.** The sun never sets, so there are no days, only the year, which a needle's shadow draws on the ground as a figure of eight. Each tent stands on its owner's date of birth. The shade is today.
+
+**Body.** Small, 0.7 metres and nine kilos, rust-brown and glossy against the sun, with a wide hat-like brim of skin at the neck. They walk in file from habit, even two to a table.
+
+**Senses.** Sight, tuned to red, and good feet. They feel the edge of the shade as a line of cool across the toes. Asked the time, they look down.
+
+**Needs.** Moss, picked a day behind the shade, and a pinch of nitre with every mouthful, because the air will not burn food for them. The needle drips once a day into a stone cup. Nothing is cooked.
+
+**Fears.** Being out of date. Someone who loses their way on the bare plain has no shade, no moss and no birthday. Guests are first led to their own place in the year and told to sit.
+
+**Finds beautiful.** The bend at the top of the loop, where the year turns round. Things that come back to where they began are pretty: bracelets, rounds in three voices. A straight stick is thought to be unfinished.
+
+**Living together.** One family to a needle, nine people on average. All meals are eaten in the shade, which moves on about six metres a day. Whoever's tent it touches is host, cooks nothing, and decides everything.
+
+**A quarrel.** Each has to give the other's next birthday, with the relations, the presents and a kind speech. The year has only 42 days, so it is never far off. The speeches are short.
+
+**Memory.** On the ground. What happened is told standing on the spot where the shade was. Two people born at the crossing share a date with half a year's difference, and are given two presents each.
+
+**The dead.** Laid in the bare middle of a loop, where the shade never comes and which has no date. The dry salt ground keeps them. Their feet point to the day that was theirs.
+
+**Streets.** No streets, one line: 270 metres round, with nine low tents on it, unevenly spaced since births are. The tents are white on top against the sun. Gaps are talked of as dates to hope for.
+
+**Fields.** The moss itself, a green band six metres wide. The small grazing dishes go along it in file, seven together, and are never eaten. An outgrown dish rim makes a good bowl.
+
+**Boats.** None, and no carts. Every needle on the plain draws the same year at the same moment, so a traveller carries only a hat and sleeps at their own date by any stone.
+
+**Sky.** One big red sun that wanders 80 degrees in 42 days and comes back. They hold that it is looking for something it dropped, on two sides of the same place, and they have offered to help.
+
+**Leaves behind.** Nine round bare marks in a figure of eight, and a stone cup under the drip. The moss closes over the marks in twenty of their years, which is a little over two of ours.
+
+**From orbit.** Rows of thin green eights on tan ground, each about 120 metres long, all leaning the same way. On perhaps one in four, white dots like beads that slipped along a string.
+
+**At the door.** A flap on the side the shade will come from. Beside it is a peg with a knot for every year. A person of three hundred has a very full peg, and is about thirty-five.
+
+Needs round it: A hot tan plain with stone needles about 50 metres high and 150 apart, each with a thin green figure of eight of moss round it where its shadow passes in the year, files of small dish-backed grazers, and white nitre in the soil.
 
 ## Huddle
 
@@ -448,6 +490,90 @@ Needs round it: A flat dark coast at the edge of lasting night, frosty heath, bl
 
 Needs round it: Rolling farm country with oak-like trees fifty metres tall, a bare round hill in each parish for the balance, rich pasture, fat livestock, little wind.
 
+## Behind
+
+*towns, living, plausible. World: Lampstone (studio-worlds), 0.6 g, 21 C, 0.8 bar, nitrogen and oxygen, very dry; orange dwarf, 5080 K, honey coloured when low.*
+
+Assumed: Almost no rain falls. Clear gypsum is a fifth water by weight and gives it up in a hot glass box, so they bake their drink out of the stone. That they lose very little of it again is assumed.
+
+**Idea.** They live behind thin stone that glows when the sun is low, and are known to the street only as shadows on it. Best clothes are cut for outline. To step round the edge of the stone is to marry.
+
+**Body.** Tall and thin at six tenths weight, 2.1 metres, with a long neck and long fingers. They stand sideways out of politeness. Face on, a person is only a shape, and could be anyone.
+
+**Senses.** Sight, best in amber light, and hearing. Each stone hums one low note in the wind, and people know their street by its chord. A shadow is recognised by how it reaches for a cup.
+
+**Needs.** Water, baked from stone in black glass boxes, ten kilos of gypsum for a day's drink. Beans and pale roots. The powder left over is plaster, and there is far more of it than walls.
+
+**Fears.** Noon, when the sun stands over the stones and nobody can be seen at all. Also a cracked stone. A hole at eye height was once patched with a plate, and the plate is still talked about.
+
+**Finds beautiful.** A clear edge. Combs, noses, handles and the leaves of plants are chosen from the side. Collars are cut like coastlines. Colour is thought a private matter, for husbands and wives.
+
+**Living together.** Nine hundred people, four to a stone, with one leaf for a front wall. In the evening the street reads the families. In the morning the sun is on the other side, and the families read the street.
+
+**A quarrel.** Two neighbours of about the same build act it out behind a stone, without words, while the pair sit in the street and watch. Few can bear the second act, and ask to come in and stop it.
+
+**Memory.** Pins in the sand of the floor mark where everyone stood on great evenings, and the family stands there again each year. Seen from the street it is the same picture, with different heights.
+
+**The dead.** Carried down the street at sunrise. The families stay indoors and see the shadow pass from stone to stone, like any neighbour going to work. The grave is in the sand beyond the last leaf.
+
+**Streets.** Lanes run north and south between the leaves, five metres wide. Each room is a leaf in front and plaster on three sides, under a flat roof of cloth. The street side is left bare and swept.
+
+**Fields.** Beds a metre wide between double leaves, roofed with a third, so that the water runs back down the inside. Under a third of the sun's light the beans grow long and pale.
+
+**Boats.** None. Plaster sledges with two runners, pulled along the lanes and never across, for a load going across would show on every stone and be discussed.
+
+**Sky.** The sun is respected for its manners, coming low twice a day so people can be seen. Of the two moons the larger gives a faint show on clear nights, watched mainly by the engaged.
+
+**Leaves behind.** Rows of stones that still light up at evening. The flat amber creatures on their shaded side would go on licking them thinner, a century to the hand's breadth, and there would be forty hands and no people.
+
+**From orbit.** Pale stripes in parallel, a kilometre long, on sand. In the last half hour before dark one side of every stripe turns honey and rose, and faint small marks move about in it.
+
+**At the door.** There is none in front. You stand before the stone at evening, so they can see how you stand. Engaged people have not seen each other's faces. At the edge hangs a cord, and it is not for visitors.
+
+Needs round it: Rows of upright leaves of clear and milky gypsum, three to six metres tall and a few centimetres thick, all running north and south over pale sand, with a dry wind along them and flat amber creatures clinging to their shaded faces.
+
+## Brim
+
+*towns, living, plausible. World: Roundel (studio-worlds), 0.92 g, 14 C, 1 bar, nitrogen and oxygen; sun-like star, 5770 K, showers and long gold evenings.*
+
+Assumed: The animal that plugs leaks is taken from the life web as given. Fifteen people to a hectare of floating garden is as good as the best gardens known.
+
+**Idea.** The only dry ground is the ring of bank round each lake. The town is a ring one house wide, the road runs through every porch, and nobody can visit a friend without greeting everyone on the way.
+
+**Body.** Broad, 1.5 metres, with short legs and flat bare feet that do not cut turf. They walk with one hand half raised, because on this road there is always somebody about to be greeted.
+
+**Senses.** Hearing for water, sight for people. A trickle on the outer side of the bank wakes a whole stretch of houses. Any face can be named across half a kilometre of lake, by its walk.
+
+**Needs.** Roots and greens from floating beds, fish, snails and waders' eggs. Reeds make the fires. The bank itself gives nothing, since it is alive and holds the lake up.
+
+**Fears.** A hole. One a metre wide would empty this lake in under three weeks. Spades are kept in a locked box at the ninth porch, and burrowing beasts, which they have only heard described, are used to frighten children.
+
+**Finds beautiful.** A level brim. After rain, when the water stands exactly at the turf the whole way round, people come out and lie down to look along it. Tall things are thought to be showing off.
+
+**Living together.** Three hundred people in seventy-five houses, four to each. Every porch has one vote and a kettle. News takes forty minutes to go round, and comes back to its owner improved.
+
+**A quarrel.** Houses stand on skids. The two are slid along until they are next-door neighbours, for which everybody between has to move up. By then some thirty families have a view, and it is heard on both porches.
+
+**Memory.** Kept by the order of the doors. A child learns the ring by heart, starting from home, with one fact for each house. Said backwards, it is the history of the other half of town.
+
+**The dead.** Laid in whichever spot of the bank has sunk lowest. Each house then brings one barrow of lake mud and turfs it over. The bank is two hands higher where a well-liked person is.
+
+**Streets.** One street, 1,570 metres long, and it has no end. Low turf-roofed houses fill the bank from water to water, ten metres each and then a gap for hay, with the road going through the front porch.
+
+**Fields.** Rafts of mud and reed on the lake, moored in rows like the slices of a pie, each opposite its own house. The gap-lying animals are left in peace and their lawns are mown on feast days.
+
+**Boats.** Flat boats, for the gardens only. You may row out and must land at your own steps. Someone who rows straight across to the far side has a reason, and by evening everybody has heard it.
+
+**Sky.** The small moon is watched as a neighbour who only ever goes one way round. The sun is praised for passing every house in turn. They wonder what it says at the last one.
+
+**Leaves behind.** A ring of small mounds and a road that goes round. The turf closes over the skids in ten years. The lake stays for as long as somebody lies in the gaps.
+
+**From orbit.** A plain like fish scales, blue rounds with green edges. One round, 500 metres wide, has a thin brown bead line along the whole of its rim and pale spokes on the water.
+
+**At the door.** Two doors, one at each end of the porch, both open. The road comes in at one and goes out at the other. You will be given tea, as you were at the last eleven.
+
+Needs round it: A flat plain filled with round lakes of all sizes that touch but never cross, each with a turf bank two metres high and twelve wide which is a single living plant, waders, snails, reeds, and turf-backed animals lying in the gaps.
+
 ## Caulk
 
 *towns, living, plausible. World: Launder (studio-worlds), 0.86 g, 19 C, 1.6 bar, seven tenths nitrogen and three tenths carbon dioxide, no oxygen; sun-like star, 5770 K, soft and damp, warm at evening.*
@@ -489,6 +615,48 @@ Assumed: The air holds no oxygen. The reeds are assumed to store nitre in their 
 **At the door.** Light, and hung on pegs, so that it lifts off in one movement and can be run up the stair. About half the houses are waiting for a new one, and have a curtain.
 
 Needs round it: A flat green meadow crossed by a pale lime wall 24 metres high with a river 13 metres wide brimming along its top, reeds on the rim, grazers below, old cones of stone where it once broke out, and hollows in the lime where new beasts grow.
+
+## Char
+
+*towns, living, plausible. World: Burnel (studio-worlds), 0.96 g, 16 C, 1 bar, nitrogen and oxygen; white star, 5890 K, through broken cloud.*
+
+Assumed: A ball of glass burns its line only a hand or two behind it, and days run together in one black patch unless it is moved. So the people are assumed to shift every ball a little each evening.
+
+**Idea.** Glass balls lie on the moor, and each burns the day into the peat as one thin curve, broken wherever a cloud passed. They read these lines and never step on them. The moor is a library, crossed on planks.
+
+**Body.** Light, 1.5 metres, long in the shin, with narrow feet set one before the other. Knees are dark from kneeling. They turn on the spot rather than step aside, indoors as well.
+
+**Senses.** Near sight, and smell. They can tell this morning's burn from yesterday's with their eyes shut. When a cloud leaves the sun everyone sniffs, and then a hundred threads of smoke go up.
+
+**Needs.** Heath mutton, berries, barley from the damp hollows, and dry peat for the hearth. Long planks matter most. The bushes give no wood wider than a hand, so a good plank is inherited.
+
+**Fears.** A dry wind at noon. Each house keeps two wet sacks and a child who likes shouting. Any ball that rolls loose is chased, since it writes nonsense and may set light to the poetry.
+
+**Finds beautiful.** A gap in a line, for how the ends taper as the cloud came and went. A whole unbroken curve is admired, but as one admires good teeth. Lace here is all black, with thin places.
+
+**Living together.** Eight hundred people, five to a house. Each house reads for four balls. At dusk a reader kneels on the plank and moves the ball two fingers north, so that tomorrow starts on brown ground.
+
+**A quarrel.** They walk out to the day it happened and look at the hour. If a cloud was over the sun, the matter is held to have been unclear, and is dropped. Feeling has run high over very small clouds.
+
+**Memory.** Eight days make one fan of nested curves, then the ball goes a pace along to clean turf. Fifty-three fans are a year. The heath takes about twenty years to close them.
+
+**The dead.** Everyone owns one ball from birth. The dead are laid in the peat below it and nobody moves it again. It burns the same few hands of ground, year over year, until that is solid black.
+
+**Streets.** Low peat houses in short rows, turf roofed, on the few bare stony backs of the moor. Between them run plank walks 30 centimetres wide on pegs. Two people who meet must embrace and turn.
+
+**Fields.** Grey pods seed on last year's lines and open orange, all in one day, so old weather comes up again as flowers. Sheep graze where the lines have healed. Barley keeps to the hollows.
+
+**Boats.** None, there is no open water. Loads go on a one-wheeled barrow that fits the planks. A bride's furniture has to be narrow.
+
+**Sky.** Read daily, on the ground. A wedding waits for a line without a break, first smoke to last, which comes about nine times a year. Couples are seen looking up crossly. The two moons write nothing, and are thought shy.
+
+**Leaves behind.** Pegs in rows, and the balls, which go on writing over themselves. In twenty years the fans are heath again. Under each ball there would be one black hollow, getting deeper.
+
+**From orbit.** Brown moor with grey ruling on it, hundreds of fine straight walks over two kilometres. At the first clear hour of a day the whole square begins to smoke, very neatly.
+
+**At the door.** Narrow, with a brush for the soles and a shelf outside for glass. Nothing round and clear may stand in a window. A water jug once burnt its way through a year of accounts.
+
+Needs round it: A brown peat moor strewn with clear glass balls the size of a head, heath and thin grass, low bushes in damp hollows, small burrowing and grazing beasts, pods that open only on burnt ground, and cloud with holes in it.
 
 ## Clutch
 
@@ -980,6 +1148,48 @@ Assumed: A brain that sleeps only when it lies along the flat part of the magnet
 
 Needs round it: A bare windy upland of short turf and dark iron-stained rock about two thousand kilometres from the magnetic pole, with peat, thin birch-like trees in the hollows, shaggy sheep-sized grazers and frequent green auroras.
 
+## Lodger
+
+*towns, guests, invented. World: Setfog (studio-worlds), 0.61 g, 38 C, 78 bar, carbon dioxide, about 280 kg to a cubic metre, which is over a quarter as heavy as water; orange dwarf, 4750 K, through still orange haze.*
+
+Assumed: The place assumes that fog can set to stone foam. There is no oxygen, so the people are assumed to live by joining hydrogen from the hot springs to the air. The round animals weigh 2.6 tonnes in the life web; to float in this air one must be nearly all breath, about 60 kilos of flesh.
+
+**Idea.** Large round animals wear rooms and doorways through a bank of standing fog. These people live in the rooms, and move out politely when an owner comes home. All furniture folds, and nothing is ever put on a wall.
+
+**Body.** Small, 1.1 metres and 25 kilos, soft jointed, with very wide flat feet, since the floor bears no more than a heavy cushion does. They sit down by folding in three and can stay so for days.
+
+**Senses.** Touch, through the soles. The foam swallows every sound, so talk is by hand on arm. A slow push of air along the passage means someone round is coming, about ten minutes off.
+
+**Needs.** A bag of hydrogen from the springs each morning, some 20 litres, which their bodies join to the air for warmth. Slime from the same springs for stuff. Food for growing children is the thicker slime.
+
+**Fears.** Being thought to live there. Nobody says my room. A child who scratched its name in a wall was taken round to nineteen rooms to apologise, though none of the owners was in, or can read.
+
+**Finds beautiful.** Flat things that become something. A bed that goes into a sleeve is fine work. The loveliest room is one that shows no sign of the last nine families, and it is swept with a feather before leaving.
+
+**Living together.** Six hundred people, five to a household, among a hundred or so owners and nine hundred rooms. A round-warden keeps count of who is out in the passage. Whoever has waited longest gets the next room.
+
+**A quarrel.** They go into one passage from opposite ends until they meet, where it is too narrow to pass. One must back out. Among the owners, the one who backs out is chosen for a mate, and both know it.
+
+**Memory.** Every household carries a strip of cloth with a knot for each room and a longer gap for each wait in a passage. Laid together the strips make a plan of the bank, but nobody has liked to.
+
+**The dead.** The one thing ever put in a wall. A hollow is rubbed out with the palm, in a passage no owner uses now, and the folded body is closed in with wet slime. At low sun it shows as a small dark shape.
+
+**Streets.** Round passages 1.7 metres wide, always a finger narrower than the owner, opening into round rooms of three or four. No corners, no steps, no signs. Folded people wait along one side with their beds on their knees.
+
+**Fields.** None in the foam. At the springs, on the valley floor, slime is raked off warm stone terraces by turns, with a share left thick for the owners, who polish it off with their lips.
+
+**Boats.** No boats. A full hydrogen bag lifts five kilos in this heavy air, so luggage is tied to it and led along on a string. Moving house takes four minutes.
+
+**Sky.** Seen from the doorway, an orange haze with a brighter place in it. It is supposed that the sky too belongs to somebody large who is out, and that it is as well to keep it tidy.
+
+**Leaves behind.** Nothing. They would be ashamed otherwise. There might be some very clean rooms, and here and there in an old passage a small folded shadow in the amber.
+
+**From orbit.** From above only orange haze. Radar shows a smooth pale bank 700 metres long in a valley. It gives back almost no echo, and the round holes in it look like a mistake.
+
+**At the door.** A round hole with nothing in it. Put a hand in and move the air twice. If a pink wall is wedged there, breathing, it is the owner asleep, and one sits down outside with everybody else.
+
+Needs round it: A still warm valley half filled with a bank of pale stone foam that glows amber against low sun and blue against the dark, hot springs that bubble hydrogen, silica slime, and soft round pink animals 1.7 metres across that wear doorways through the foam.
+
 ## Merge
 
 *towns, living, speculative. World: Banns (studio), 0.7 g, 18 C, 1.1 bar, nitrogen and oxygen; yellow dwarf, 5400 K, warm and even.*
@@ -1063,6 +1273,48 @@ Assumed: The air has no oxygen. The moss is assumed to hold some of what it make
 **At the door.** A white upright rectangle standing in the dark. Walk through the middle. If you arrive with no line of your own, somebody will tie a cord round your wrist first, so that you can be said to have come.
 
 Needs round it: Rolling hills wholly covered in a warm black moss that gives back about a thousandth of the light, so that no slope can be seen, one bright stream, frost on edges, mist between the hills, and blind white silk-spinning mites living in the moss.
+
+## Patch
+
+*towns, living, plausible. World: Clerel (studio-worlds), 1 g, 9 C, 1.2 bar, nitrogen and oxygen, damp; white star, 6000 K, only through a hole in low grey cloud; a tenth as much everywhere else.*
+
+Assumed: That a cold lake keeps one clean round hole open in the cloud all year is taken from the place as given. So are green rafts that steer themselves.
+
+**Idea.** One hole in the cloud lets one patch of sun onto the lake, and it slides east at about 200 metres an hour. Fields, washing, school and town council go with it on rafts. Land is owned by the minute.
+
+**Body.** Slim, 1.6 metres, with long backs for rowing and a pale down that they unbutton to the sun. One cheek is always browner, since everyone sits facing the middle of the light.
+
+**Senses.** Sight, and warmth on the skin. With eyes shut they can tell the edge of the light to within a metre. On the dim shore they talk little and stand close together.
+
+**Needs.** Eight hours of sun on eight hectares of raft beds. Beans, cress, waders' eggs, and the sweet greens that sail along beside them. Peat burns well here and does the cooking.
+
+**Fears.** Oversleeping. A family that drifts out of the back of the light at noon has to row after its own dinner. Small children are tied to the school raft by a long blue tape.
+
+**Finds beautiful.** The rim, where the light stops. A cup set half in the sun is thought finer than a cup. Hats are cut with one straight side, so that the shade falls neatly down the nose.
+
+**Living together.** Two hundred and forty people, five to a raft. The council meets on the front raft and closes when its table goes dark. Everybody takes one night in five at the ropes.
+
+**A quarrel.** The council gives both the same ten square metres of lit water for one day. They have to hang two washings on a single line, and by midday they are at least discussing pegs.
+
+**Memory.** A chart of the lake with a line for each day, slow at noon and quicker toward evening. Birthdays are given as places on the water. Deeds say from when until when.
+
+**The dead.** Buried on the far moor, in ground that is lit for less than a minute, on one day of the year. The family walks out for that minute and brings a cake already cut.
+
+**Streets.** Forty-eight house rafts and a hundred and sixty field rafts, moored close and all inside the bright round. The streets are water, two oars wide. Nothing stands higher than a table on the sunny side of anyone.
+
+**Fields.** Trays of peat 20 metres by 25, on bundled sedge. At dusk 800 of the wild green rafts pile up on the east beach and lie down, and the beds are weeded among them.
+
+**Boats.** The town is one. The day's trip east is free. By night a crew hauls everything 1,400 metres back along ropes laid on the lake bed, wild greens included, and is paid in greens.
+
+**Sky.** A grey ceiling with one hole in it. Few have seen the sun and the horizon together. Other lakes have their own bright pillars, and it is assumed that somebody there is late too.
+
+**Leaves behind.** Ropes on the bottom, a stone hauling post on each shore, and a beach of old raft floors gone back to peat. The wild rafts would be left on the east side, and brown in a week.
+
+**From orbit.** A grey deck of cloud pricked with holes, each over a lake. Through one, 1,100 metres wide, dozens of small squares show on black water, all crowded to the middle of the light.
+
+**At the door.** A plank and a bell. If the raft is in the sun you are asked aboard. If the edge has passed it, you are handed an oar first and asked aboard afterwards.
+
+Needs round it: A dark flat moor of peat and sedge under cloud at 600 metres, a cold round lake 1,400 metres across with one shaft of sun 1,100 metres wide on it, a green crescent on the east shore, waders, and small self-sailing green rafts.
 
 ## Pickle
 
@@ -1879,6 +2131,48 @@ Needs round it: A sunk round basin two kilometres wide with sheer walls three hu
 **At the door.** A tram depot's folding door, ajar, with boots along it. They are delighted, and ask you at once not to mention anything, and whether you can manage a ladder.
 
 Needs round it: A river delta with a great empty city on it, a dam in brown hills behind, vines, owls and small deer in the streets, clear dry nights, and a blue neighbour planet as evening star.
+
+## Crackle
+
+*planet, living, invented. World: Sizzle (studio-worlds), 0.69 g, -235 C, 0.02 bar, neon; sun-like star 60 times as far off as ours from us, a bright point among stars; dunes give their own orange light.*
+
+Assumed: That anything lives and thinks at 38 degrees above absolute zero is invented, as with the wire reeds of the life web. So is a sharp mind on a hundredth of a watt. The sums for wind, sand and spark are ordinary, except that a spark in this neon needs a gap of about a millimetre to jump at 200 volts.
+
+**Idea.** At 235 below, with bones of metal wire, they are fed by the spark that jumps when dune sand slides. They walk along the crest to start it. Each sentence lasts from one slide to the next, about eight hours.
+
+**Body.** Thin as rakes, 2.4 metres and 30 kilos, drawn bronze under clear ice. Two long legs and two trailing arms. In each heel is a gap of one millimetre, where the spark crosses with an orange flash.
+
+**Senses.** They feel charge along the shins, and hear through the sand with their feet. Sight is for stars and for lit crests. A stranger is noticed some two days after arriving.
+
+**Needs.** A step at the edge lets a few metres of sand go. The slide gives a body 300 joules, enough for eight hours. Metal for growing bones comes from reeds the sand has cut through.
+
+**Fears.** Falling off. The slip face is 13 metres down, and the climb back costs nine sparks, with no sand above to slide for you. It is three days of silence, and one is not interrupted.
+
+**Finds beautiful.** The moment a crest joins up, when gusts run the light together for a kilometre. Of a good speaker they say that there was sand to spare. Short words are worn like jewellery.
+
+**Living together.** Forty thousand of them on the whole world, in files of nine to twenty along one crest, five metres apart so that each has a slide to itself. The one in front chooses the subject.
+
+**A quarrel.** The two must make one sentence between them, a word each in turn and a slide to each word. It has to be grammatical. The longest had two hundred words and took 67 of our days.
+
+**Memory.** Told along the file, each keeping one sentence and saying it when touched. A file of twenty holds a history of twenty sentences. When somebody joins, it is discussed for a year what may be added.
+
+**The dead.** Left standing on the crest, facing the wind. The dune walks on by half a metre a year and covers them. They come out on the windward side after a lifetime, polished, and are greeted.
+
+**Streets.** No houses. A crest is the street, one person wide. In a calm, when the reeds go dark for years, a file stops between two pairs of them and stands. Footprints from the last talk are still there.
+
+**Fields.** The wire reeds, which are not planted but leaned toward each other, a hair a year, by whoever passes. A pair whose tips nearly meet will feed a child who stands between.
+
+**Boats.** None. They walk ten metres to a sentence. To cross from one dune to the next is a journey for nine people, who talk of it beforehand and usually think better of it.
+
+**Sky.** All the stars, all the time, for the air is too thin to hide them. The sun is only the brightest. They find the stars hasty. Some have been seen to move within a single conversation.
+
+**Leaves behind.** A row of tall figures in the back of a dune, coming out at the rate of the wind. No tools, no marks. The sand holds what they said for about one good gust.
+
+**From orbit.** The night side is drawn in thin orange lines, crest behind crest, for hundreds of kilometres. On one of them, 100 metres long, the line is made of dots, and the dots keep their distance.
+
+**At the door.** No door. Step onto the crest behind the last one and wait. The first word of greeting comes in eight hours. In a gale, with slides every minute, they will all talk to you at once.
+
+Needs round it: White dunes of water ice sand 13 metres high and 84 apart under a black starry sky, a thin steady wind of neon, orange light along the crests in gusts, and pairs of bronze wire reeds standing across the dune tops.
 
 ## Drip
 

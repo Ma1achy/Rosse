@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "char",
+ "name": "Char",
+ "base": "a moor town that reads the sun's burnt handwriting",
+ "seed": 54,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "broken": "A ball of glass burns its line only a hand or two behind it, and days run together in one black patch unless it is moved. So the people are assumed to shift every ball a little each evening.",
+ "world": {
+  "name": "Burnel",
+  "from": "studio-worlds",
+  "g": 0.96,
+  "T": 16,
+  "air": "1 bar, nitrogen and oxygen",
+  "light": "white star, 5890 K, through broken cloud",
+  "needs": "A brown peat moor strewn with clear glass balls the size of a head, heath and thin grass, low bushes in damp hollows, small burrowing and grazing beasts, pods that open only on burnt ground, and cloud with holes in it."
+ },
+ "tale": {
+  "idea": "Glass balls lie on the moor, and each burns the day into the peat as one thin curve, broken wherever a cloud passed. They read these lines and never step on them. The moor is a library, crossed on planks.",
+  "body": "Light, 1.5 metres, long in the shin, with narrow feet set one before the other. Knees are dark from kneeling. They turn on the spot rather than step aside, indoors as well.",
+  "senses": "Near sight, and smell. They can tell this morning's burn from yesterday's with their eyes shut. When a cloud leaves the sun everyone sniffs, and then a hundred threads of smoke go up.",
+  "needs": "Heath mutton, berries, barley from the damp hollows, and dry peat for the hearth. Long planks matter most. The bushes give no wood wider than a hand, so a good plank is inherited.",
+  "fears": "A dry wind at noon. Each house keeps two wet sacks and a child who likes shouting. Any ball that rolls loose is chased, since it writes nonsense and may set light to the poetry.",
+  "beauty": "A gap in a line, for how the ends taper as the cloud came and went. A whole unbroken curve is admired, but as one admires good teeth. Lace here is all black, with thin places.",
+  "together": "Eight hundred people, five to a house. Each house reads for four balls. At dusk a reader kneels on the plank and moves the ball two fingers north, so that tomorrow starts on brown ground.",
+  "quarrel": "They walk out to the day it happened and look at the hour. If a cloud was over the sun, the matter is held to have been unclear, and is dropped. Feeling has run high over very small clouds.",
+  "memory": "Eight days make one fan of nested curves, then the ball goes a pace along to clean turf. Fifty-three fans are a year. The heath takes about twenty years to close them.",
+  "dead": "Everyone owns one ball from birth. The dead are laid in the peat below it and nobody moves it again. It burns the same few hands of ground, year over year, until that is solid black.",
+  "streets": "Low peat houses in short rows, turf roofed, on the few bare stony backs of the moor. Between them run plank walks 30 centimetres wide on pegs. Two people who meet must embrace and turn.",
+  "fields": "Grey pods seed on last year's lines and open orange, all in one day, so old weather comes up again as flowers. Sheep graze where the lines have healed. Barley keeps to the hollows.",
+  "boats": "None, there is no open water. Loads go on a one-wheeled barrow that fits the planks. A bride's furniture has to be narrow.",
+  "sky": "Read daily, on the ground. A wedding waits for a line without a break, first smoke to last, which comes about nine times a year. Couples are seen looking up crossly. The two moons write nothing, and are thought shy.",
+  "leaves": "Pegs in rows, and the balls, which go on writing over themselves. In twenty years the fans are heath again. Under each ball there would be one black hollow, getting deeper.",
+  "orbit": "Brown moor with grey ruling on it, hundreds of fine straight walks over two kilometres. At the first clear hour of a day the whole square begins to smoke, very neatly.",
+  "door": "Narrow, with a brush for the soles and a shelf outside for glass. Nothing round and clear may stand in a window. A water jug once burnt its way through a year of accounts."
+ },
+ "tongue": {
+  "round": 0.35,
+  "rise": 0.45,
+  "taper": 0.2,
+  "lean": 0,
+  "closed": 0.7,
+  "heavy": 0.7,
+  "even": 0.55,
+  "beat": 0.5,
+  "nest": 2,
+  "rough": 0.6,
+  "accent": 0.08,
+  "colours": [
+   {"name": "cut peat", "refl": [0.07, 0.05, 0.035], "why": "house walls, stacked and dried"},
+   {"name": "heath", "refl": [0.17, 0.12, 0.06], "why": "turf roofs, and the moor between fans"},
+   {"name": "char", "refl": [0.012, 0.01, 0.009], "why": "the burnt lines, a finger wide"},
+   {"name": "pod orange", "refl": [0.5, 0.17, 0.03], "why": "pods open for one day on last year's lines"}
+  ],
+  "lamp": {"K": 1900, "high": 0.4, "each": 20, "why": "Low lamps along the planks, hooded, because a foot on a line is a serious thing"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 44, "door": [0.6, 1.65], "reach": 1.9, "step": 0.18, "room": 4},
+   "senses": {"sight": 0.7, "smell": 0.15, "sound": 0.1, "touch": 0.05},
+   "stands": {"T": [-3, 29], "plough": 0.05},
+   "time": {"now": 1300, "came": -300, "age": 29, "here": true},
+   "number": {"dense": 35, "house": 5, "town": 0.15},
+   "food": {"grain": 0.4, "paddy": 0, "herd": 0.42, "garden": 0.13, "orchard": 0.05, "fish": 0, "brought": 0, "land": 1.6, "water": 0},
+   "craft": {"earth": 0.5, "wood": 0.4, "stone": 0.25, "brick": 0.05, "lime": 0.1, "glass": 0.1, "iron": 0.1},
+   "carry": ["foot", "pack"],
+   "piece": 1,
+   "power": 350,
+   "share": {"enclosed": 0.3, "split": 0.3, "order": 0.65, "rich": 0.2, "war": 0.08},
+   "sacred": {"much": 0.4, "high": 0.1, "water": 0, "dead": "apart"},
+   "habits": {"green": 0.2, "closed": 0.5, "yard": 0, "straight": 0.8, "hedge": 0, "curl": 0.1, "open": 0.5}
+  }
+ },
+ "round": 1
+}

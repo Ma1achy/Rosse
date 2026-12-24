@@ -1,0 +1,60 @@
+{
+ "v": 1,
+ "id": "crackle",
+ "name": "Crackle",
+ "base": "cold slow walkers fed by the spark of sliding sand",
+ "seed": 57,
+ "scale": "planet",
+ "state": "living",
+ "human": false,
+ "honesty": "invented",
+ "broken": "That anything lives and thinks at 38 degrees above absolute zero is invented, as with the wire reeds of the life web. So is a sharp mind on a hundredth of a watt. The sums for wind, sand and spark are ordinary, except that a spark in this neon needs a gap of about a millimetre to jump at 200 volts.",
+ "world": {
+  "name": "Sizzle",
+  "from": "studio-worlds",
+  "g": 0.69,
+  "T": -235,
+  "air": "0.02 bar, neon",
+  "light": "sun-like star 60 times as far off as ours from us, a bright point among stars; dunes give their own orange light",
+  "needs": "White dunes of water ice sand 13 metres high and 84 apart under a black starry sky, a thin steady wind of neon, orange light along the crests in gusts, and pairs of bronze wire reeds standing across the dune tops."
+ },
+ "tale": {
+  "idea": "At 235 below, with bones of metal wire, they are fed by the spark that jumps when dune sand slides. They walk along the crest to start it. Each sentence lasts from one slide to the next, about eight hours.",
+  "body": "Thin as rakes, 2.4 metres and 30 kilos, drawn bronze under clear ice. Two long legs and two trailing arms. In each heel is a gap of one millimetre, where the spark crosses with an orange flash.",
+  "senses": "They feel charge along the shins, and hear through the sand with their feet. Sight is for stars and for lit crests. A stranger is noticed some two days after arriving.",
+  "needs": "A step at the edge lets a few metres of sand go. The slide gives a body 300 joules, enough for eight hours. Metal for growing bones comes from reeds the sand has cut through.",
+  "fears": "Falling off. The slip face is 13 metres down, and the climb back costs nine sparks, with no sand above to slide for you. It is three days of silence, and one is not interrupted.",
+  "beauty": "The moment a crest joins up, when gusts run the light together for a kilometre. Of a good speaker they say that there was sand to spare. Short words are worn like jewellery.",
+  "together": "Forty thousand of them on the whole world, in files of nine to twenty along one crest, five metres apart so that each has a slide to itself. The one in front chooses the subject.",
+  "quarrel": "The two must make one sentence between them, a word each in turn and a slide to each word. It has to be grammatical. The longest had two hundred words and took 67 of our days.",
+  "memory": "Told along the file, each keeping one sentence and saying it when touched. A file of twenty holds a history of twenty sentences. When somebody joins, it is discussed for a year what may be added.",
+  "dead": "Left standing on the crest, facing the wind. The dune walks on by half a metre a year and covers them. They come out on the windward side after a lifetime, polished, and are greeted.",
+  "streets": "No houses. A crest is the street, one person wide. In a calm, when the reeds go dark for years, a file stops between two pairs of them and stands. Footprints from the last talk are still there.",
+  "fields": "The wire reeds, which are not planted but leaned toward each other, a hair a year, by whoever passes. A pair whose tips nearly meet will feed a child who stands between.",
+  "boats": "None. They walk ten metres to a sentence. To cross from one dune to the next is a journey for nine people, who talk of it beforehand and usually think better of it.",
+  "sky": "All the stars, all the time, for the air is too thin to hide them. The sun is only the brightest. They find the stars hasty. Some have been seen to move within a single conversation.",
+  "leaves": "A row of tall figures in the back of a dune, coming out at the rate of the wind. No tools, no marks. The sand holds what they said for about one good gust.",
+  "orbit": "The night side is drawn in thin orange lines, crest behind crest, for hundreds of kilometres. On one of them, 100 metres long, the line is made of dots, and the dots keep their distance.",
+  "door": "No door. Step onto the crest behind the last one and wait. The first word of greeting comes in eight hours. In a gale, with slides every minute, they will all talk to you at once."
+ },
+ "tongue": {
+  "round": 0.7,
+  "rise": 12,
+  "taper": 0.7,
+  "lean": 2,
+  "closed": 0.1,
+  "heavy": 0.1,
+  "even": 0.75,
+  "beat": 2.1,
+  "nest": 1,
+  "rough": 0.3,
+  "accent": 0.1,
+  "colours": [
+   {"name": "reed bronze", "refl": [0.28, 0.19, 0.1], "why": "frozen metal drawn into wire"},
+   {"name": "ice sand", "refl": [0.52, 0.54, 0.6], "why": "grains of water ice, hard and dry"},
+   {"name": "clear ice", "refl": [0.75, 0.8, 0.86], "why": "beads at the joints, which insulate"}
+  ],
+  "lamp": {"K": 1000, "high": 0.02, "each": 200, "why": "The spark in each heel, neon orange, lit only while sand slides"}
+ },
+ "round": 1
+}

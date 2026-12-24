@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "lodger",
+ "name": "Lodger",
+ "base": "polite guests in the rooms of a fog that set",
+ "seed": 56,
+ "scale": "towns",
+ "state": "guests",
+ "human": false,
+ "honesty": "invented",
+ "broken": "The place assumes that fog can set to stone foam. There is no oxygen, so the people are assumed to live by joining hydrogen from the hot springs to the air. The round animals weigh 2.6 tonnes in the life web; to float in this air one must be nearly all breath, about 60 kilos of flesh.",
+ "world": {
+  "name": "Setfog",
+  "from": "studio-worlds",
+  "g": 0.61,
+  "T": 38,
+  "air": "78 bar, carbon dioxide, about 280 kg to a cubic metre, which is over a quarter as heavy as water",
+  "light": "orange dwarf, 4750 K, through still orange haze",
+  "needs": "A still warm valley half filled with a bank of pale stone foam that glows amber against low sun and blue against the dark, hot springs that bubble hydrogen, silica slime, and soft round pink animals 1.7 metres across that wear doorways through the foam."
+ },
+ "tale": {
+  "idea": "Large round animals wear rooms and doorways through a bank of standing fog. These people live in the rooms, and move out politely when an owner comes home. All furniture folds, and nothing is ever put on a wall.",
+  "body": "Small, 1.1 metres and 25 kilos, soft jointed, with very wide flat feet, since the floor bears no more than a heavy cushion does. They sit down by folding in three and can stay so for days.",
+  "senses": "Touch, through the soles. The foam swallows every sound, so talk is by hand on arm. A slow push of air along the passage means someone round is coming, about ten minutes off.",
+  "needs": "A bag of hydrogen from the springs each morning, some 20 litres, which their bodies join to the air for warmth. Slime from the same springs for stuff. Food for growing children is the thicker slime.",
+  "fears": "Being thought to live there. Nobody says my room. A child who scratched its name in a wall was taken round to nineteen rooms to apologise, though none of the owners was in, or can read.",
+  "beauty": "Flat things that become something. A bed that goes into a sleeve is fine work. The loveliest room is one that shows no sign of the last nine families, and it is swept with a feather before leaving.",
+  "together": "Six hundred people, five to a household, among a hundred or so owners and nine hundred rooms. A round-warden keeps count of who is out in the passage. Whoever has waited longest gets the next room.",
+  "quarrel": "They go into one passage from opposite ends until they meet, where it is too narrow to pass. One must back out. Among the owners, the one who backs out is chosen for a mate, and both know it.",
+  "memory": "Every household carries a strip of cloth with a knot for each room and a longer gap for each wait in a passage. Laid together the strips make a plan of the bank, but nobody has liked to.",
+  "dead": "The one thing ever put in a wall. A hollow is rubbed out with the palm, in a passage no owner uses now, and the folded body is closed in with wet slime. At low sun it shows as a small dark shape.",
+  "streets": "Round passages 1.7 metres wide, always a finger narrower than the owner, opening into round rooms of three or four. No corners, no steps, no signs. Folded people wait along one side with their beds on their knees.",
+  "fields": "None in the foam. At the springs, on the valley floor, slime is raked off warm stone terraces by turns, with a share left thick for the owners, who polish it off with their lips.",
+  "boats": "No boats. A full hydrogen bag lifts five kilos in this heavy air, so luggage is tied to it and led along on a string. Moving house takes four minutes.",
+  "sky": "Seen from the doorway, an orange haze with a brighter place in it. It is supposed that the sky too belongs to somebody large who is out, and that it is as well to keep it tidy.",
+  "leaves": "Nothing. They would be ashamed otherwise. There might be some very clean rooms, and here and there in an old passage a small folded shadow in the amber.",
+  "orbit": "From above only orange haze. Radar shows a smooth pale bank 700 metres long in a valley. It gives back almost no echo, and the round holes in it look like a mistake.",
+  "door": "A round hole with nothing in it. Put a hand in and move the air twice. If a pink wall is wedged there, breathing, it is the owner asleep, and one sits down outside with everybody else."
+ },
+ "tongue": {
+  "round": 1,
+  "rise": 0.85,
+  "taper": 0,
+  "lean": 0,
+  "closed": 0.8,
+  "heavy": 0.12,
+  "even": 0.7,
+  "beat": 1.5,
+  "nest": 2,
+  "rough": 0.15,
+  "accent": 0.06,
+  "colours": [
+   {"name": "foam blue", "refl": [0.62, 0.7, 0.78], "why": "stone foam against the dark"},
+   {"name": "foam amber", "refl": [0.62, 0.44, 0.22], "why": "the same wall with the sun behind it"},
+   {"name": "owner pink", "refl": [0.42, 0.26, 0.21], "why": "damp thin skin"},
+   {"name": "slime cloth", "refl": [0.3, 0.28, 0.17], "why": "beds and bags, dried spring slime"}
+  ],
+  "lamp": {"K": 2600, "high": 0.5, "each": 15, "why": "Jars of spring slime that glow when shaken, dim amber, set on the floor and never hung; assumed, as nothing burns here"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.1, "mass": 25, "door": [1.7, 1.7], "reach": 1.4, "step": 0.05, "room": 3},
+   "senses": {"sight": 0.25, "smell": 0.05, "sound": 0, "touch": 0.7},
+   "stands": {"T": [28, 48], "plough": 0},
+   "time": {"now": 1300, "came": 900, "age": 30, "here": true},
+   "number": {"dense": 900, "house": 5, "town": 1},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 1, "orchard": 0, "fish": 0, "brought": 0, "land": 0.01, "water": 0.01},
+   "craft": {"earth": 0.05, "wood": 0, "stone": 0.05, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0},
+   "carry": ["foot", "pack"],
+   "piece": 0,
+   "power": 20,
+   "share": {"enclosed": 0, "split": 0, "order": 0.7, "rich": 0.02, "war": 0},
+   "sacred": {"much": 0.2, "high": 0, "water": 0.2, "dead": "beside"},
+   "habits": {"green": 0, "closed": 0.6, "yard": 0, "straight": 0, "hedge": 0, "curl": 1, "open": 0.1}
+  }
+ },
+ "round": 1
+}

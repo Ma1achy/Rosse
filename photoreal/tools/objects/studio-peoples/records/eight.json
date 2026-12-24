@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "eight",
+ "name": "Eight",
+ "base": "families who camp on the drawing the year makes",
+ "seed": 53,
+ "scale": "families",
+ "state": "living",
+ "human": false,
+ "honesty": "speculative",
+ "broken": "The air has no oxygen. The dry ground is assumed to be rich in nitre, and they burn their food with that. The moss is assumed to draw its water from deep damp. The grazing files go six metres a day here, for a 50 metre needle; the life board's 40 centimetres suits one of three metres.",
+ "world": {
+  "name": "Octomoss",
+  "from": "studio-worlds",
+  "g": 0.91,
+  "T": 24,
+  "air": "0.7 bar, four fifths nitrogen and one fifth carbon dioxide, no oxygen",
+  "light": "red dwarf, 3600 K, high in the sky and never setting",
+  "needs": "A hot tan plain with stone needles about 50 metres high and 150 apart, each with a thin green figure of eight of moss round it where its shadow passes in the year, files of small dish-backed grazers, and white nitre in the soil."
+ },
+ "tale": {
+  "idea": "The sun never sets, so there are no days, only the year, which a needle's shadow draws on the ground as a figure of eight. Each tent stands on its owner's date of birth. The shade is today.",
+  "body": "Small, 0.7 metres and nine kilos, rust-brown and glossy against the sun, with a wide hat-like brim of skin at the neck. They walk in file from habit, even two to a table.",
+  "senses": "Sight, tuned to red, and good feet. They feel the edge of the shade as a line of cool across the toes. Asked the time, they look down.",
+  "needs": "Moss, picked a day behind the shade, and a pinch of nitre with every mouthful, because the air will not burn food for them. The needle drips once a day into a stone cup. Nothing is cooked.",
+  "fears": "Being out of date. Someone who loses their way on the bare plain has no shade, no moss and no birthday. Guests are first led to their own place in the year and told to sit.",
+  "beauty": "The bend at the top of the loop, where the year turns round. Things that come back to where they began are pretty: bracelets, rounds in three voices. A straight stick is thought to be unfinished.",
+  "together": "One family to a needle, nine people on average. All meals are eaten in the shade, which moves on about six metres a day. Whoever's tent it touches is host, cooks nothing, and decides everything.",
+  "quarrel": "Each has to give the other's next birthday, with the relations, the presents and a kind speech. The year has only 42 days, so it is never far off. The speeches are short.",
+  "memory": "On the ground. What happened is told standing on the spot where the shade was. Two people born at the crossing share a date with half a year's difference, and are given two presents each.",
+  "dead": "Laid in the bare middle of a loop, where the shade never comes and which has no date. The dry salt ground keeps them. Their feet point to the day that was theirs.",
+  "streets": "No streets, one line: 270 metres round, with nine low tents on it, unevenly spaced since births are. The tents are white on top against the sun. Gaps are talked of as dates to hope for.",
+  "fields": "The moss itself, a green band six metres wide. The small grazing dishes go along it in file, seven together, and are never eaten. An outgrown dish rim makes a good bowl.",
+  "boats": "None, and no carts. Every needle on the plain draws the same year at the same moment, so a traveller carries only a hat and sleeps at their own date by any stone.",
+  "sky": "One big red sun that wanders 80 degrees in 42 days and comes back. They hold that it is looking for something it dropped, on two sides of the same place, and they have offered to help.",
+  "leaves": "Nine round bare marks in a figure of eight, and a stone cup under the drip. The moss closes over the marks in twenty of their years, which is a little over two of ours.",
+  "orbit": "Rows of thin green eights on tan ground, each about 120 metres long, all leaning the same way. On perhaps one in four, white dots like beads that slipped along a string.",
+  "door": "A flap on the side the shade will come from. Beside it is a peg with a knot for every year. A person of three hundred has a very full peg, and is about thirty-five."
+ },
+ "tongue": {
+  "round": 0.75,
+  "rise": 0.7,
+  "taper": 0.6,
+  "lean": 0,
+  "closed": 0.55,
+  "heavy": 0.05,
+  "even": 0.7,
+  "beat": 40,
+  "nest": 3,
+  "rough": 0.45,
+  "accent": 0.12,
+  "colours": [
+   {"name": "sun white", "refl": [0.68, 0.64, 0.56], "why": "tent tops rubbed with nitre and chalky dust"},
+   {"name": "moss", "refl": [0.055, 0.085, 0.022], "why": "the year, underfoot"},
+   {"name": "dish rust", "refl": [0.24, 0.1, 0.05], "why": "old rims of the grazers, used as bowls and buckles"},
+   {"name": "tan ground", "refl": [0.44, 0.33, 0.22], "why": "the plain between dates"}
+  ],
+  "lamp": {"K": 0, "high": 0, "each": 0, "why": "It is never dark, and nothing would burn in this air"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 0.7, "mass": 9, "door": [0.4, 0.6], "reach": 0.9, "step": 0.08, "room": 2},
+   "senses": {"sight": 0.6, "smell": 0.03, "sound": 0.12, "touch": 0.25, "band": [480, 900]},
+   "stands": {"T": [12, 38], "plough": 0.02},
+   "time": {"now": 1300, "came": -4000, "age": 14, "here": true},
+   "number": {"dense": 80, "house": 1, "town": 0},
+   "food": {"grain": 0, "paddy": 0, "herd": 0, "garden": 1, "orchard": 0, "fish": 0, "brought": 0, "land": 0.018, "water": 0},
+   "craft": {"earth": 0.15, "wood": 0, "stone": 0.2, "brick": 0, "lime": 0, "glass": 0, "iron": 0, "steel": 0},
+   "carry": ["foot", "pack"],
+   "piece": 0.02,
+   "power": 20,
+   "share": {"enclosed": 0, "split": 0, "order": 0.6, "rich": 0.03, "war": 0},
+   "sacred": {"much": 0.3, "high": 1, "water": 0.2, "dead": "beside"},
+   "habits": {"green": 0.8, "closed": 0, "yard": 0, "straight": 0, "hedge": 0, "curl": 1, "open": 0.9}
+  }
+ },
+ "round": 1
+}

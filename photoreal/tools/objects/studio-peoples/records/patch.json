@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "patch",
+ "name": "Patch",
+ "base": "a raft town that follows one patch of sunlight",
+ "seed": 51,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "broken": "That a cold lake keeps one clean round hole open in the cloud all year is taken from the place as given. So are green rafts that steer themselves.",
+ "world": {
+  "name": "Clerel",
+  "from": "studio-worlds",
+  "g": 1.0,
+  "T": 9,
+  "air": "1.2 bar, nitrogen and oxygen, damp",
+  "light": "white star, 6000 K, only through a hole in low grey cloud; a tenth as much everywhere else",
+  "needs": "A dark flat moor of peat and sedge under cloud at 600 metres, a cold round lake 1,400 metres across with one shaft of sun 1,100 metres wide on it, a green crescent on the east shore, waders, and small self-sailing green rafts."
+ },
+ "tale": {
+  "idea": "One hole in the cloud lets one patch of sun onto the lake, and it slides east at about 200 metres an hour. Fields, washing, school and town council go with it on rafts. Land is owned by the minute.",
+  "body": "Slim, 1.6 metres, with long backs for rowing and a pale down that they unbutton to the sun. One cheek is always browner, since everyone sits facing the middle of the light.",
+  "senses": "Sight, and warmth on the skin. With eyes shut they can tell the edge of the light to within a metre. On the dim shore they talk little and stand close together.",
+  "needs": "Eight hours of sun on eight hectares of raft beds. Beans, cress, waders' eggs, and the sweet greens that sail along beside them. Peat burns well here and does the cooking.",
+  "fears": "Oversleeping. A family that drifts out of the back of the light at noon has to row after its own dinner. Small children are tied to the school raft by a long blue tape.",
+  "beauty": "The rim, where the light stops. A cup set half in the sun is thought finer than a cup. Hats are cut with one straight side, so that the shade falls neatly down the nose.",
+  "together": "Two hundred and forty people, five to a raft. The council meets on the front raft and closes when its table goes dark. Everybody takes one night in five at the ropes.",
+  "quarrel": "The council gives both the same ten square metres of lit water for one day. They have to hang two washings on a single line, and by midday they are at least discussing pegs.",
+  "memory": "A chart of the lake with a line for each day, slow at noon and quicker toward evening. Birthdays are given as places on the water. Deeds say from when until when.",
+  "dead": "Buried on the far moor, in ground that is lit for less than a minute, on one day of the year. The family walks out for that minute and brings a cake already cut.",
+  "streets": "Forty-eight house rafts and a hundred and sixty field rafts, moored close and all inside the bright round. The streets are water, two oars wide. Nothing stands higher than a table on the sunny side of anyone.",
+  "fields": "Trays of peat 20 metres by 25, on bundled sedge. At dusk 800 of the wild green rafts pile up on the east beach and lie down, and the beds are weeded among them.",
+  "boats": "The town is one. The day's trip east is free. By night a crew hauls everything 1,400 metres back along ropes laid on the lake bed, wild greens included, and is paid in greens.",
+  "sky": "A grey ceiling with one hole in it. Few have seen the sun and the horizon together. Other lakes have their own bright pillars, and it is assumed that somebody there is late too.",
+  "leaves": "Ropes on the bottom, a stone hauling post on each shore, and a beach of old raft floors gone back to peat. The wild rafts would be left on the east side, and brown in a week.",
+  "orbit": "A grey deck of cloud pricked with holes, each over a lake. Through one, 1,100 metres wide, dozens of small squares show on black water, all crowded to the middle of the light.",
+  "door": "A plank and a bell. If the raft is in the sun you are asked aboard. If the edge has passed it, you are handed an oar first and asked aboard afterwards."
+ },
+ "tongue": {
+  "round": 0.35,
+  "rise": 0.45,
+  "taper": 0.1,
+  "lean": 0,
+  "closed": 0.35,
+  "heavy": 0.15,
+  "even": 0.6,
+  "beat": 0.6,
+  "nest": 2,
+  "rough": 0.55,
+  "accent": 0.2,
+  "colours": [
+   {"name": "sedge bundle", "refl": [0.24, 0.19, 0.09], "why": "dried moor sedge, the hulls and roofs"},
+   {"name": "bed green", "refl": [0.1, 0.2, 0.05], "why": "beans and cress in full sun"},
+   {"name": "washing", "refl": [0.72, 0.71, 0.66], "why": "linen bleached on the one bright spot"},
+   {"name": "tape blue", "refl": [0.08, 0.16, 0.34], "why": "berry dye on ropes and school tapes"}
+  ],
+  "lamp": {"K": 1900, "high": 1.2, "each": 12, "why": "Peat-oil lamps for the hauling crew, one at each corner of the fleet"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.6, "mass": 52, "door": [0.7, 1.75], "reach": 2, "step": 0.2, "room": 4},
+   "senses": {"sight": 0.65, "smell": 0.03, "sound": 0.12, "touch": 0.2},
+   "stands": {"T": [-4, 24], "plough": 0.02},
+   "time": {"now": 1300, "came": 200, "age": 30, "here": true},
+   "number": {"dense": 40, "house": 5, "town": 0.3},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.18, "garden": 0.7, "orchard": 0, "fish": 0.12, "brought": 0, "land": 0.04, "water": 0.3},
+   "craft": {"earth": 0.1, "wood": 0.7, "stone": 0.15, "brick": 0, "lime": 0.05, "glass": 0.02, "iron": 0.06},
+   "carry": ["foot", "pack", "boat", "sail"],
+   "piece": 0.05,
+   "power": 200,
+   "share": {"enclosed": 0.6, "split": 0.7, "order": 0.6, "rich": 0.2, "war": 0.02},
+   "sacred": {"much": 0.03, "high": 0.1, "water": 0.8, "dead": "apart"},
+   "habits": {"green": 0.7, "closed": 0.1, "yard": 0, "straight": 0.3, "hedge": 0, "curl": 0.3, "open": 0.8}
+  }
+ },
+ "round": 1
+}

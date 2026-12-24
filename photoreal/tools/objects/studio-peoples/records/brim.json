@@ -1,0 +1,79 @@
+{
+ "v": 1,
+ "id": "brim",
+ "name": "Brim",
+ "base": "ring towns one house wide on the banks of round lakes",
+ "seed": 52,
+ "scale": "towns",
+ "state": "living",
+ "human": false,
+ "honesty": "plausible",
+ "broken": "The animal that plugs leaks is taken from the life web as given. Fifteen people to a hectare of floating garden is as good as the best gardens known.",
+ "world": {
+  "name": "Roundel",
+  "from": "studio-worlds",
+  "g": 0.92,
+  "T": 14,
+  "air": "1 bar, nitrogen and oxygen",
+  "light": "sun-like star, 5770 K, showers and long gold evenings",
+  "needs": "A flat plain filled with round lakes of all sizes that touch but never cross, each with a turf bank two metres high and twelve wide which is a single living plant, waders, snails, reeds, and turf-backed animals lying in the gaps."
+ },
+ "tale": {
+  "idea": "The only dry ground is the ring of bank round each lake. The town is a ring one house wide, the road runs through every porch, and nobody can visit a friend without greeting everyone on the way.",
+  "body": "Broad, 1.5 metres, with short legs and flat bare feet that do not cut turf. They walk with one hand half raised, because on this road there is always somebody about to be greeted.",
+  "senses": "Hearing for water, sight for people. A trickle on the outer side of the bank wakes a whole stretch of houses. Any face can be named across half a kilometre of lake, by its walk.",
+  "needs": "Roots and greens from floating beds, fish, snails and waders' eggs. Reeds make the fires. The bank itself gives nothing, since it is alive and holds the lake up.",
+  "fears": "A hole. One a metre wide would empty this lake in under three weeks. Spades are kept in a locked box at the ninth porch, and burrowing beasts, which they have only heard described, are used to frighten children.",
+  "beauty": "A level brim. After rain, when the water stands exactly at the turf the whole way round, people come out and lie down to look along it. Tall things are thought to be showing off.",
+  "together": "Three hundred people in seventy-five houses, four to each. Every porch has one vote and a kettle. News takes forty minutes to go round, and comes back to its owner improved.",
+  "quarrel": "Houses stand on skids. The two are slid along until they are next-door neighbours, for which everybody between has to move up. By then some thirty families have a view, and it is heard on both porches.",
+  "memory": "Kept by the order of the doors. A child learns the ring by heart, starting from home, with one fact for each house. Said backwards, it is the history of the other half of town.",
+  "dead": "Laid in whichever spot of the bank has sunk lowest. Each house then brings one barrow of lake mud and turfs it over. The bank is two hands higher where a well-liked person is.",
+  "streets": "One street, 1,570 metres long, and it has no end. Low turf-roofed houses fill the bank from water to water, ten metres each and then a gap for hay, with the road going through the front porch.",
+  "fields": "Rafts of mud and reed on the lake, moored in rows like the slices of a pie, each opposite its own house. The gap-lying animals are left in peace and their lawns are mown on feast days.",
+  "boats": "Flat boats, for the gardens only. You may row out and must land at your own steps. Someone who rows straight across to the far side has a reason, and by evening everybody has heard it.",
+  "sky": "The small moon is watched as a neighbour who only ever goes one way round. The sun is praised for passing every house in turn. They wonder what it says at the last one.",
+  "leaves": "A ring of small mounds and a road that goes round. The turf closes over the skids in ten years. The lake stays for as long as somebody lies in the gaps.",
+  "orbit": "A plain like fish scales, blue rounds with green edges. One round, 500 metres wide, has a thin brown bead line along the whole of its rim and pale spokes on the water.",
+  "door": "Two doors, one at each end of the porch, both open. The road comes in at one and goes out at the other. You will be given tea, as you were at the last eleven."
+ },
+ "tongue": {
+  "round": 0.6,
+  "rise": 0.4,
+  "taper": 0.15,
+  "lean": 0,
+  "closed": 0.3,
+  "heavy": 0.35,
+  "even": 0.75,
+  "beat": 6,
+  "nest": 2,
+  "rough": 0.55,
+  "accent": 0.12,
+  "colours": [
+   {"name": "bank turf", "refl": [0.1, 0.15, 0.045], "why": "the living ring, also on every roof"},
+   {"name": "reed", "refl": [0.34, 0.27, 0.15], "why": "walls and mats, cut from the lake"},
+   {"name": "lake mud", "refl": [0.17, 0.13, 0.09], "why": "daub, and the floating beds"},
+   {"name": "porch white", "refl": [0.72, 0.7, 0.62], "why": "snail-shell wash, so that a door shows at dusk"}
+  ],
+  "lamp": {"K": 1900, "high": 1.2, "each": 25, "why": "One oil lamp in each porch, left lit for whoever is still on the way round"}
+ },
+ "numbers": {
+  "like": "wet-green-1300",
+  "set": {
+   "body": {"height": 1.5, "mass": 56, "door": [0.9, 1.7], "reach": 1.9, "step": 0.14, "room": 4},
+   "senses": {"sight": 0.6, "smell": 0.04, "sound": 0.3, "touch": 0.06},
+   "stands": {"T": [-2, 28], "plough": 0.01},
+   "time": {"now": 1300, "came": -600, "age": 30, "here": true},
+   "number": {"dense": 110, "house": 4, "town": 0.2},
+   "food": {"grain": 0, "paddy": 0, "herd": 0.13, "garden": 0.65, "orchard": 0, "fish": 0.22, "brought": 0, "land": 0.12, "water": 0.35},
+   "craft": {"earth": 0.5, "wood": 0.4, "stone": 0.05, "brick": 0.02, "lime": 0.15, "glass": 0.03, "iron": 0.06},
+   "carry": ["foot", "pack", "boat"],
+   "piece": 0.05,
+   "power": 250,
+   "share": {"enclosed": 0.5, "split": 0.3, "order": 0.7, "rich": 0.12, "war": 0.04},
+   "sacred": {"much": 0.04, "high": 0.05, "water": 0.9, "dead": "beside"},
+   "habits": {"green": 0.3, "closed": 0.1, "yard": 0, "straight": 0, "hedge": 0, "curl": 1, "open": 0.1}
+  }
+ },
+ "round": 1
+}
