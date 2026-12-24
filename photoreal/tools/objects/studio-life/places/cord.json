@@ -60,6 +60,7 @@
   {
    "thing": "yoke",
    "spots": [[60, -6, 150, 1.35, 0]],
+   "stray": 0,
    "afloat": true,
    "high": [-1, -1],
    "set": {
