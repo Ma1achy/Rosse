@@ -1,5 +1,5 @@
 """One picture, metered like a camera: the middle of the frame's light at a mid grey, held back so that the brightest cloud keeps its shape.
-python3 develop.py IN.lin OUT.png [bias=0] [expo=] [fov=60] [stars=0]    bias in stops; the note beside the picture gives field of view and bias"""
+python3 picture.py IN.lin OUT.png [bias=0] [expo=] [fov=60] [stars=0]    bias in stops; the note beside the picture gives field of view and bias"""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', 'sky-light'))
 import numpy as np, camera as C

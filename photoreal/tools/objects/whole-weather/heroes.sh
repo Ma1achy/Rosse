@@ -1,7 +1,7 @@
 #!/bin/sh
 # heroes.sh DIR   the large stills, 1920 x 1200: from the ground and from above
 D=$1; mkdir -p $D; B=${BIN:-target/release/whole-weather}; Q="w=1920 h=1200 spp=1 rough=${R:-1.4} tol=0.004 vox=1"
-one() { n=$1; f=$2; t="$3"; shift 3; [ -s $D/$n.png ] || { $B pic $D/$n.lin $Q fov=$f "$@" && echo "$t|0|$n|0|0|0||$f" > $D/$n.lin.txt && python3 develop.py $D/$n.lin $D/$n.png; }; }
+one() { n=$1; f=$2; t="$3"; shift 3; [ -s $D/$n.png ] || { $B pic $D/$n.lin $Q fov=$f "$@" && echo "$t|0|$n|0|0|0||$f" > $D/$n.lin.txt && python3 picture.py $D/$n.lin $D/$n.png; }; }
 one storm-40km 58 "Thunderstorm 42 km off, from the ground" site=prairie day=508 hour=16.5 sx=-8 sy=41 look=0 tilt=11
 one storm-above 58 "The same storm from 11 km up" site=prairie day=508 hour=16.5 sx=-8 sy=41 look=0 tilt=-6 eye=11
 one storm-flash 62 "Storm over the night sea, lit by its own flash" site="trade sea" day=232 hour=20.5 sx=-6 sy=32 look=0 tilt=11 flash=1

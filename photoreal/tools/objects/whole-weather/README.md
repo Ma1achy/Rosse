@@ -12,7 +12,7 @@ Design, table of kinds, numbers and faults: `../../../docs/objects/whole-weather
 | `src/kinds_sheet.rs` | finds each kind in three years of weather and draws it | - |
 | `src/near.rs` | drops and flakes seen one by one | approximate |
 | `src/census.rs` | a year counted at 18 places | - |
-| `develop.py`, `clip.py`, `sheet.py`, `blind.py` | camera, clips, sheets, numbered sheets for judges | - |
+| `picture.py`, `clip.py`, `sheet.py`, `blind.py` | camera, clips, sheets, numbered sheets for judges | - |
 
 ```sh
 cd ../sky-light && python3 inputs.py && cargo build --release && target/release/sky-light ice   # what the light reads
@@ -24,7 +24,7 @@ target/release/whole-weather say site=plain day=172 hour=14            # the who
 ./story.sh plain 60 0 48 6                                             # hour by hour, in names
 target/release/whole-weather find                                      # where and when each kind is clearest
 ./kinds.sh out/k 960 600 1                                             # draws them all
-target/release/whole-weather pic out/a.lin site=beach day=200 hour=15 look=200 tilt=12 w=960 h=600 && python3 develop.py out/a.lin out/a.png
+target/release/whole-weather pic out/a.lin site=beach day=200 hour=15 look=200 tilt=12 w=960 h=600 && python3 picture.py out/a.lin out/a.png
 ./clips.sh day && python3 clip.py out/f-day out/day.mp4 fov=66
 ./worlds.sh out/worlds
 ```

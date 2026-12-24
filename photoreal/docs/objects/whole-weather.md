@@ -197,11 +197,11 @@ Each judge was new, saw one numbered sheet and nothing else, and was asked: whic
 | 9 | 9 | sea fog 35; skies alone 55 | 20 | **replace the ground** | finer waves near the eye; the land is not this job's |
 | 10 | CLIPROUND | | | | |
 
-**Names:** the judges named the genus we meant in about four of five pictures. They took altocumulus for stratocumulus most often (nothing in a picture tells its height), the breaking waves for fog, and the shelf for a bank.
+**Names:** the judges named the genus we meant in about three of four pictures. They took altocumulus for stratocumulus most often (nothing in a picture tells its height), the breaking waves for fog, and the shelf for a bank.
 
 ## 10. What still gives it away
 
-1. **The land.** Smeared grass, dark near field, ridges like cut paper. Six of nine judges named it. It should come from `living-ground` and `ground-close`.
+1. **The land.** Smeared grass, dark near field, ridges like cut paper. Eight of nine judges named it. It should come from `living-ground` and `ground-close`.
 2. **Smooth bodies.** Lobes of 100 to 300 m on a tower do not shade one another. Neither more star steps nor more lobes helped, so the cause is the stored light: its cells are 200 to 500 m wide. The next pass should try cells of 60 to 100 m in a shell near the surface.
 3. **One softness everywhere.** Growing tops should be hard, dying ones torn. The state knows which is which (`vigour`, `life`); the shape uses it too little.
 4. Altocumulus and stratocumulus cells are too alike in size, like pebbles.
