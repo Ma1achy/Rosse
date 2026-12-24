@@ -1,5 +1,5 @@
 //! whole-weather: see README.md for the commands.
-mod census; mod draw; mod kinds_sheet; mod scene;
+mod census; mod draw; mod kinds_sheet; mod near; mod scene;
 use sky_light::state::*;
 use std::collections::HashMap;
 fn main() {
@@ -13,6 +13,7 @@ fn main() {
         Some("kind") => kinds_sheet::draw(&a[1], &a[2], &txt),
         // pic OUT.lin site= day= hour= look= tilt= ...
         Some("pic") => draw::pic(&w, &a[1], &txt),
+        Some("film") => draw::film(&w, &a[1], &txt),
         Some("say") => draw::say(&w, &txt),
         _ => println!("census | find | kind | pic | say") }
 }
