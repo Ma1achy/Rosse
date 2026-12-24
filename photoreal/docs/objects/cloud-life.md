@@ -179,6 +179,8 @@ Counts, not times, unless marked.
 - From orbit the far field still repeats: the wide weather page has little of its own below 30 units.
 - Clips are 3 s at 768 x 432 with visible grain at edges; two run faster than life (5 and 6 times). The storm clip has strong flashes.
 - `tests/body.rs: both_sides_mirror` fails here as it does on `cloud/animals-2`, from where the builder was taken.
+- In `sail` a berry's threads brush the flier's wing at three quarters of a second: nothing makes way for anything.
+- Whole unit suite on a loaded machine: 1 970 passed, 19 failed. Six of those fail on `foundation-next` alone too, at least eight ran out of time, five were not traced. No file under `src/` is changed here. `../giant-descent`'s 26 tests pass with the added hook.
 - Nothing runs in the live engine.
 
 ## 10. Running it
