@@ -295,7 +295,7 @@ Second pass, judged at full size. Weakest first.
 - **Stalk forest and rafts** changed least. Leaves are still clean and whole; the mat's underside is dark and plain. In the chains of barrels neighbours point every way, so a chain falls apart into beads near the eye.
 - **Water line** (`line.png`): nothing floats in it, and the surface shows ringed patterns where it bends the floor below.
 - **Purple sea** is still close to a filter. Its animals are right for a sea without oxygen; its light is one hue.
-- **Twilight:** the slope between the growths is still rather bare, and the two hunters pass very close to each other.
+- **Twilight:** hatched patches of shade on the rock at the left, where lamp light grazes it; the slope between the growths is still rather bare, and the two hunters pass very close to each other.
 - **Shallows:** near the eye every living skin has the same kind of cup; tall sifters in the back are dark drums. Colonies meet the sand without a drift or shade line.
 - **Great one:** its eye is a dark spot at this distance, and sail and skin have no fine wear below about 10 cm.
 - **Ice:** root mats look flat and hard at the rim, as light from inside the ice does not pass through them; the ice itself still lacks fine crystals close by. Animals under a bright roof are only outlines, as they would be.
