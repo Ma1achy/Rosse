@@ -151,6 +151,7 @@ COUNTED by `cost.ts` on the gold meadow at eye height, at the levels the referen
 4. **Close.** Animals from behind; flightless birds with a perching bird's legs. -> a law for walkers' legs; portraits measured by the whole animal. The swollen nose hung below the lip like a beard. -> kept above the mouth.
 5. **Eye height.** Meadow turned olive where drawn plants ended. -> far ground takes the deeper colour of light that has passed several leaves. Snow lay on moving backs like paint. -> none there.
 6. **Sheets.** A green wall behind the deer: hooves press plants aside, and one near the origin tipped the ground itself. -> fixed in the shared tool. The last step, .4 to .2, brought nothing new. -> two later chances for new parts.
+7. **Last look.** Straw hung in the air beside some birds, twigs fanned out under a winter ox: a foot tipped whole turf patches over, and their far side swung up. -> in the shared tracer a plant wider than a foot is pressed down, not tipped. The oak row was drawn as far cells, heads left the frame. -> near trees and wider frames for the sheets. The winter herd stood against the sun as flat shapes. -> sun behind the viewer's shoulder.
 
 One small sheet of each round is in the images branch.
 

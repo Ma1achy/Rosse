@@ -25,3 +25,7 @@ grow(plantGenome, materials(scene, plantGenome, star, null), level)     // a pla
 **To add a trait:** put a number in the record, draw it in `founders`, let it slide in `kin`, and use it where the body or plant is built. Do not branch on a name.
 
 Water animals: `limits` knows land and air only. The job alien-seas-2 should add buoyancy, stroke and drag there, beside `leg`, `wing` and `bag` in `LAWS`.
+
+## Kinship: life that starts from Earth's (`earth.ts`, `kinship.ts`)
+
+One number runs from 1, Earth's own body plans, down to 0, the founders above. `earth.ts` holds Earth's beasts, birds, trees, shrubs and herbs as records; `kinship.ts` drifts one of them for a world: `driftBeast`, `driftBird`, `driftTree`, `driftHerb`. Every change is kept with its cause (a law of the world, a chance of the line, or a new use) and `tell()` prints them. Kinship 1 gives back the Earth record unchanged. Under .08 `founders()` answers instead; between the two body systems there is still a jump. Worlds, pictures, costs and faults: `photoreal/docs/objects/earth-cousins.md`.
