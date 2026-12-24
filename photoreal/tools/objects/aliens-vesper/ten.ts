@@ -1,0 +1,154 @@
+// The ten of VESPER as records of the shared anatomy (../life-core/anatomy.ts). Kin of the lampfisher and the twain (../aliens-2/six.ts): knees above the back, ribs that carry a fan,
+// ringed cords, a fringe of palps for a mouth, three toes. Metres, degrees; x forward, y left, z up. How each lives: ../../../docs/objects/aliens-vesper.md.
+import type { Axis, Eye, Flesh, Piece, Plan, Sheet } from '../life-core/anatomy.ts';
+import { ax } from '../aliens-2/ideas.ts';
+type P3 = [string, number, number, number];
+const m = (from: P3, to: P3, w: number, d = w, o: Partial<Flesh> = {}): Flesh => ({ from, to, w, d, ...o });
+const eye = (on: string, at: number, round: number, r: number, o: Partial<Eye> = {}): Eye => ({ on, at, round, r, out: 0.3, open: 0.55, wide: 0.98, lid: 0.2, brow: 0.8, iris: [0.42, 0.20, 0.07], iris2: [0.16, 0.06, 0.03], pupil: 0.42, ahead: 15, ...o });
+const toes = (on: string, L: number, w: number, o: { n?: number; spread?: number; yaw?: number; hide?: string } = {}): Axis => { const n = o.n ?? 3, s = o.spread ?? 65; return ax(on + 'toe', 'none', on, 0.985, [[L * 0.55, -2, o.yaw ?? 0], [L * 0.45, -8, o.yaw ?? 0]], [w, w * 0.9, w * 0.7, w * 0.3], { row: { n, to: 0.985, yaw: [-s, s], L: [0.85, 1, 0.85] }, k: w * 0.8, soft: 0.6, hide: o.hide ?? 'leg' }); };
+const sheet = (id: string, o: Partial<Sheet>): Sheet => ({ id, thick: 0.003, hide: 'web', ...o });
+
+/** VEIL. The lampfisher throws light into the shade; the veil throws shade into the light. It stands out in the sun, holds up a black curtain on two long arms, and the blind grazers of the shade walk out along its shadow. */
+export const veil: Plan = { name: 'veil', density: 800, cell: 0.0100, fine: [{ on: 'head', at: 0.4, r: 0.22, k: 3 }], axes: [
+  ax('body', 'trunk', undefined, 0, [[0.30, 30], [0.36, 40], [0.30, 34], [0.16, 10]], [0.060, 0.135, 0.175, 0.185, 0.150, 0.085], { root: [-0.95, 0, 2.90], d: [0.08, 0.165, 0.215, 0.23, 0.18, 0.10], soft: 1, k: 0.08 }),
+  ax('hind', 'bear', 'body', 0.14, [[0.62, 30, 150], [1.75, -78, 160], [1.72, -92, 160], [0.10, -40, 0]], [0.072, 0.056, 0.038, 0.030, 0.028, 0.022, 0.021, 0.020, 0.028], { pair: true, out: [0.62, 0.05], d: [0.09, 0.066, 0.042, 0.032, 0.034, 0.024, 0.022, 0.021, 0.024], soft: 0.06, k: 0.03, join: 0.10, hide: 'leg' }), toes('hind', 0.30, 0.017, { yaw: 180 }),
+  ax('fore', 'bear', 'body', 0.52, [[0.62, 34, 70], [1.95, -80, 40], [1.95, -93, 40], [0.10, -40, 0]], [0.072, 0.056, 0.038, 0.030, 0.028, 0.022, 0.021, 0.020, 0.028], { pair: true, out: [0.64, 0.05], d: [0.09, 0.066, 0.042, 0.032, 0.034, 0.024, 0.022, 0.021, 0.024], soft: 0.06, k: 0.03, join: 0.10, hide: 'leg' }), toes('fore', 0.30, 0.017),
+  // the two curtain arms: up and out over the knees, then level, then drooping at the finger tips
+  ax('spar', 'sail', 'body', 0.86, [[0.60, 42, 34], [0.85, 14, 50], [0.80, -6, 74], [0.62, -30, 100]], [0.070, 0.044, 0.034, 0.027, 0.021, 0.015, 0.006], { pair: true, out: [0.5, 0.4], soft: 0.9, k: 0.03, join: 0.08, hide: 'rib' }),
+  ax('batten', 'sail', 'spar', 0.17, [[1.0, -86, 0], [1.1, -91, 0], [0.8, -97, 0]], [0.015, 0.011, 0.009, 0.007, 0.012], { soft: 1, k: 0.008, join: 0.02, row: { n: 9, to: 0.985, L: [0.60, 0.95, 1.10, 1.14, 1.10, 1.00, 0.86, 0.72, 0.52], yaw: [0, 30], pitch: [3, -3, 3, -3, 3, -3, 3, -3, 3] }, hide: 'rib' }),
+  // the head hangs behind the parting of the curtain and watches for feet under the hem
+  ax('neck', 'neck', 'body', 0.985, [[0.22, 20], [0.26, -30], [0.40, -72], [0.42, -86], [0.24, -60]], [0.088, 0.062, 0.050, 0.046, 0.048, 0.050], { d: [0.105, 0.072, 0.058, 0.052, 0.052, 0.052], soft: 1, k: 0.05, join: 0.08 }),
+  ax('head', 'head', 'neck', 0.985, [[0.12, -46], [0.14, -38], [0.20, -44]], [0.050, 0.082, 0.076, 0.050, 0.026], { d: [0.052, 0.066, 0.056, 0.036, 0.018], soft: 0.7, k: 0.03, join: 0.05, hide: 'face' }),
+  ax('mouth', 'none', 'head', 0.50, [[0.24, -42]], [0.040, 0.055, 0.055], { d: [0.0025, 0.004, 0.007], out: [0, -0.30], carve: true, k: 0.005 }),
+  ax('palp', 'feel', 'head', 0.90, [[0.10, -62, 0], [0.12, -84, 0], [0.08, -70, 0]], [0.012, 0.009, 0.007, 0.004], { row: { n: 5, to: 0.98, yaw: [-60, 60], L: [0.8, 1.1, 0.8] }, soft: 1, k: 0.008, join: 0.015, hide: 'face' }),
+  ax('tail', 'steer', 'body', 0.03, [[0.22, 214], [0.26, 226], [0.24, 240]], [0.060, 0.036, 0.022, 0.006], { d: [0.076, 0.042, 0.024, 0.006], soft: 1, k: 0.05, join: 0.06 }),
+], flesh: [m(['body', 0.18, 0.4, 0.3], ['hind', 0.13, 0, 0.3], 0.085, 0.10, { k: 0.05 }), m(['body', 0.52, 0.4, 0.4], ['fore', 0.13, 0, 0.3], 0.085, 0.10, { k: 0.05 }), m(['body', 0.62, 0.3, 0.8], ['spar', 0.17, 0, 0.5], 0.075, 0.07, { k: 0.05 }), m(['body', 0.75, 0.3, 0], ['spar', 0.15, 0, -0.7], 0.07, 0.07, { k: 0.05 })],
+  eyes: [eye('head', 0.40, 48, 0.026, { ahead: 26 })],
+  sheets: [sheet('drape', { row: 'batten', from: 0, to: 0.985, sag: 0.34, hollow: 0.05, thick: 0.004, hide: 'drape' })] };
+
+/** DEADFALL. Not a log with jaws but the trap of that name: a heavy body leant over a path on one thin leg. Touch a trip line and the leg folds; half a tonne comes down; the mouth is the whole underside. */
+export const deadfall: Plan = { name: 'deadfall', density: 1010, cell: 0.0125, fine: [{ on: 'body', at: 0.72, r: 0.5, k: 2 }], axes: [
+  ax('body', 'trunk', undefined, 0, [[0.70, 66], [0.90, 54], [0.90, 44], [0.62, 30], [0.34, 8]], [0.30, 0.25, 0.27, 0.35, 0.42, 0.40, 0.24], { root: [-1.35, 0, 0.42], d: [0.28, 0.23, 0.27, 0.36, 0.44, 0.38, 0.20], soft: 1, n: 2.3, k: 0.10, rings: { n: 15, deep: 0.05, from: 0.02, to: 0.92, sharp: 0.6 } }),
+  ax('claw', 'bear', 'body', 0.03, [[0.42, 18, 180], [0.48, -34, 180], [0.34, -18, 180]], [0.17, 0.125, 0.100, 0.080, 0.032], { ring: 5, out: [0.4, -0.1], soft: 0.8, k: 0.09, join: 0.22, hide: 'root' }),
+  // the trigger: one thin leg, locked straight by its own knee, that carries nearly nothing until it is asked to let go
+  ax('prop', 'bear', 'body', 0.70, [[0.30, -40, 0], [0.86, -76, 0], [0.90, -100, 0], [0.07, -60, 0]], [0.120, 0.070, 0.042, 0.036, 0.046, 0.030, 0.026, 0.034], { out: [0, -0.75], soft: 0.08, k: 0.04, join: 0.10, hide: 'leg' }), toes('prop', 0.24, 0.022, { n: 3, spread: 70 }),
+  ax('trip', 'feel', 'prop', 0.97, [[0.5, 6, 0], [0.7, -8, 0], [0.8, 2, 0], [0.7, -2, 0]], [0.012, 0.007, 0.005, 0.004, 0.002], { row: { n: 7, to: 0.97, yaw: [-152, 152], L: [0.8, 1, 0.85, 1.05, 0.8, 1, 0.9] }, soft: 1, k: 0.006, join: 0.012, thread: true, hide: 'thread' }),
+  ax('gape', 'none', 'body', 0.30, [[0.60, 52], [0.60, 46], [0.56, 34]], [0.030, 0.075, 0.090, 0.075, 0.030], { d: [0.06, 0.10, 0.12, 0.10, 0.05], out: [0, -1.02], carve: true, soft: 1, k: 0.03 }),
+  ax('tooth', 'none', 'body', 0.34, [[0.10, -62, 78], [0.10, -58, 50]], [0.024, 0.018, 0.010, 0.003], { pair: true, out: [0.34, -0.90], row: { n: 9, to: 0.90, L: [0.6, 1, 1.15, 1.2, 1.1, 0.7] }, soft: 0.8, k: 0.010, join: 0.02, hide: 'horn' }),
+  ax('stub', 'none', 'body', 0.94, [[0.20, 60, 0], [0.16, 74, 0]], [0.070, 0.050, 0.030, 0.007], { row: { n: 5, to: 0.98, yaw: [-110, 110], pitch: [-10, 14, -6, 18, -12], L: [0.7, 1.3, 0.8, 1.6, 0.6] }, out: [0, 0.5], soft: 0.4, k: 0.04, join: 0.06, hide: 'root' }),
+], flesh: [m(['body', 0.05, 0, 0.6], ['body', 0.55, 0, 0.62], 0.15, 0.13, { k: 0.08 }), m(['body', 0.62, 0, 0.4], ['body', 0.95, 0, 0.35], 0.26, 0.20, { k: 0.12 }), m(['body', 0.55, 0.3, -0.6], ['prop', 0.16, 0, 0], 0.09, 0.09, { pair: true, k: 0.05 })],
+  eyes: [eye('body', 0.86, 118, 0.034, { ahead: -10, up: -30, open: 0.42, brow: 1.4 }), eye('body', 0.60, 112, 0.022, { ahead: 0, up: -30, open: 0.36, brow: 1.2 })], sheets: [] };
+
+/** GROVE. The sun stands at one height for ever, so the crown is no round treetop but one tilted wheel of blades set square to it; under it, in shade it makes itself, hangs a pale belly that has never been lit. */
+const tilt = 52, SUN = 20; // the wheel leans this far back from level; the sun stands this high ahead (+x)
+const spoke = (a: number, e: number): [number, number] => { const t = tilt * Math.PI / 180, x0 = Math.cos(a) * Math.cos(e), y = Math.sin(a) * Math.cos(e), z0 = Math.sin(e), x = x0 * Math.cos(t) + z0 * Math.sin(t), z = z0 * Math.cos(t) - x0 * Math.sin(t); return [Math.asin(z) * 180 / Math.PI, Math.atan2(y, x) * 180 / Math.PI]; };
+void SUN;
+/** Lean that lays a blade in the plane of the wheel, seen from its own axis. */
+const flat = (p: number, y: number): number => { const r = Math.PI / 180, t: [number, number, number] = [Math.cos(p * r) * Math.cos(y * r), Math.cos(p * r) * Math.sin(y * r), Math.sin(p * r)], n: [number, number, number] = [Math.sin(tilt * r), 0, Math.cos(tilt * r)], X = (a: number[], b: number[]) => [a[1]! * b[2]! - a[2]! * b[1]!, a[2]! * b[0]! - a[0]! * b[2]!, a[0]! * b[1]! - a[1]! * b[0]!], D = (a: number[], b: number[]) => a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!, U = (a: number[]) => a.map(v => v / Math.hypot(...a)), z = Math.abs(t[2]) > 0.80 ? (t[2] > 0 ? [-1, 0, 0] : [1, 0, 0]) : [0, 0, 1], u = U(z.map((v, i) => v - D(z, t) * t[i]!)), s = X(u, t), w = U(X(n, t)); return Math.atan2(D(w, s), D(w, u)) / r; };
+const blades = [0, 1].flatMap(t => Array.from({ length: t ? 7 : 11 }, (_, i) => { const n = t ? 7 : 11, a = (i + (t ? 0.5 : 0.25)) / n * 2 * Math.PI, f = 0.5 + 0.5 * Math.cos(a); return { id: `blade${t}_${i}`, a: spoke(a, t ? 0.30 : 0.10), b: spoke(a, t ? 0.12 : 0.02), c: spoke(a, t ? 0.02 : -0.10), L: (t ? 0.60 : 1) * (1 + 0.10 * Math.sin(7.3 * i + t)) * (1 - 0.18 * f) }; }));
+export const grove: Plan = { name: 'grove', density: 820, cell: 0.040, fine: [], axes: [
+  ax('body', 'trunk', undefined, 0, [[0.55, -80, 0], [0.55, -92, 0], [0.50, -100, 0], [0.40, -96, 0]], [0.45, 0.78, 0.92, 0.85, 0.58, 0.26], { root: [0, 0, 4.75], soft: 1, k: 0.25, hide: 'pale' }),
+  ...Array.from({ length: 9 }, (_, i): Axis => { const a = (i + 0.5) / 9 * 2 * Math.PI, y = a * 180 / Math.PI, f = 0.5 + 0.5 * Math.cos(a), L = 1 - 0.10 * f; return ax('leg' + i, 'bear', 'body', 0.10, [[1.15 * L, 34 - 26 * f, y], [2.35 * L, -58 - 6 * f, y], [2.55 * L, -92, y], [0.22, -50, y]], [0.30, 0.22, 0.150, 0.125, 0.130, 0.095, 0.085, 0.082, 0.13], { out: [0, 0], d: [0.34, 0.25, 0.165, 0.135, 0.145, 0.10, 0.09, 0.085, 0.10], soft: 0.10, k: 0.14, join: 0.42, hide: 'leg' }); }),
+  ...Array.from({ length: 9 }, (_, i): Axis => ax(`leg${i}toe`, 'none', 'leg' + i, 0.985, [[0.36, -4, (i + 0.5) * 40], [0.26, -8, (i + 0.5) * 40]], [0.080, 0.066, 0.046, 0.016], { row: { n: 3, to: 0.985, yaw: [-60, 60] }, k: 0.05, soft: 0.6, hide: 'leg' })),
+  ax('hub', 'none', 'body', 0.04, [[0.5, 60, 0], [0.3, 40, 0]], [0.50, 0.46, 0.34, 0.10], { out: [0, 0], soft: 1, k: 0.2, join: 0.4, hide: 'rib' }),
+  ...blades.map((q): Axis => ax(q.id, 'sail', 'hub', 0.55, [[1.35 * q.L, ...q.a], [1.35 * q.L, ...q.b], [1.15 * q.L, ...q.c]], [0.110, 0.070, 0.050, 0.032, 0.010], { soft: 1, k: 0.05, join: 0.14, hide: 'rib' })),
+  ax('trunk', 'hold', 'body', 0.97, [[0.6, -96, 0], [0.7, -84, 0], [0.7, -96, 0], [0.5, -60, 0], [0.4, -10, 0]], [0.24, 0.150, 0.110, 0.095, 0.085, 0.100, 0.060], { soft: 1, k: 0.08, join: 0.22, rings: { n: 26, deep: 0.08, sharp: 0.3 }, hide: 'pale' }),
+  ax('palp', 'feel', 'trunk', 0.96, [[0.20, 10, 0], [0.22, -40, 0], [0.16, -20, 0]], [0.034, 0.026, 0.018, 0.008], { row: { n: 7, to: 0.99, yaw: [-100, 100], L: [0.8, 1.1, 0.8] }, soft: 1, k: 0.02, join: 0.04, hide: 'pale' }),
+  // gills that hang about the belly and swing: breath for something that stands in still air
+  ax('gill', 'filter', 'body', 0.42, [[0.35, -40, 0], [0.55, -84, 0], [0.40, -96, 0]], [0.075, 0.095, 0.080, 0.050, 0.014], { d: [0.03, 0.035, 0.03, 0.02, 0.01], ring: 9, out: [0.86, 0], soft: 1, k: 0.03, join: 0.06, hide: 'pale' }),
+], flesh: [], sheets: [...blades.flatMap((q, i) => [0, 180].map(h => sheet(q.id + '/' + h, { on: q.id, from: 0.14, to: 1, h: [0.05, 0.40, 0.78, 0.98, 0.92, 0.45], lean: flat(...q.b) + h, pleats: 0, wave: 0.05 + 0.02 * (i % 3), curl: h ? 0.16 : -0.16, sweep: -0.12, thick: 0.02, hide: 'crown' })))] };
+
+/** SCROLL. The rolled leaf now has an owner: a post with heart, gut, eyes and a rasp of a mouth at its foot, and the leaf is its lung, its table in the light and its shell. It creeps on the thick lower edge. */
+export const scroll: Plan = { name: 'scroll', density: 900, cell: 0.0060, fine: [{ on: 'post', at: 0.70, r: 0.20, k: 2.4 }], axes: [
+  ax('foot', 'trunk', undefined, 0, [[0.20, 0, 170], [0.26, 0, 186], [0.28, 0, 206], [0.28, 0, 232], [0.26, 0, 264], [0.21, 0, 304], [0.17, 0, 352], [0.14, 0, 405], [0.11, 0, 465]], [0.090, 0.085, 0.070, 0.060, 0.052, 0.044, 0.036, 0.028, 0.014], { root: [0.42, 0.10, 0.058], d: [0.070, 0.066, 0.058, 0.052, 0.046, 0.040, 0.034, 0.028, 0.014], soft: 1, n: 2.6, k: 0.03, hide: 'foot' }),
+  ax('post', 'neck', 'foot', 0.03, [[0.30, 92, 0], [0.36, 93, 0], [0.30, 88, 0], [0.17, 66, 0], [0.12, 8, 0], [0.10, -62, 0], [0.08, -140, 0], [0.05, -215, 0]], [0.122, 0.112, 0.092, 0.082, 0.078, 0.070, 0.058, 0.046, 0.036, 0.024], { d: [0.132, 0.124, 0.100, 0.086, 0.078, 0.066, 0.052, 0.042, 0.032, 0.020], soft: 1, k: 0.03, join: 0.10, hide: 'body' }),
+  ax('rib', 'sail', 'foot', 0.045, [[0.34, 88, 90], [0.36, 90, 90], [0.26, 80, 90]], [0.018, 0.013, 0.010, 0.007, 0.003], { out: [0, 0.5], soft: 1, k: 0.010, join: 0.024, row: { n: 15, to: 0.985, L: [1.04, 1.10, 1.13, 1.14, 1.13, 1.10, 1.04, 0.96, 0.86, 0.74, 0.62], yaw: [0, 16, 36, 60, 92, 130, 176, 220, 270], pitch: [0, -2, 0, -3, 0, -2, 0] }, hide: 'rib' }),
+  ax('palp', 'feel', 'post', 0.03, [[0.09, 10, 0], [0.10, -30, 0], [0.07, -6, 0]], [0.020, 0.015, 0.011, 0.005], { out: [0, -0.7], row: { n: 9, to: 0.05, yaw: [-105, 105], L: [0.7, 1, 1.25, 1, 0.7] }, soft: 1, k: 0.010, join: 0.02, hide: 'foot' }),
+], flesh: [m(['post', 0.02, 0, -0.1], ['post', 0.50, 0, -0.1], 0.115, 0.125, { k: 0.05 })],
+  eyes: [eye('post', 0.66, 78, 0.023, { ahead: 6, open: 0.62 })],
+  sheets: [sheet('leaf', { row: 'rib', from: 0, to: 0.99, hollow: 0.03, sag: 0.03, thick: 0.006, hide: 'leaf' })] };
+
+/** DABBLE. Wider than it is long: a crescent that goes broadside through the dark and reads a swathe of ground with thirty fingers. No eyes; warm pits along the brow, and that is how the lampfisher takes it. */
+export const dabble: Plan = { name: 'dabble', density: 960, cell: 0.0085, fine: [], axes: [
+  ax('body', 'trunk', undefined, 0, [[0.16, 22], [0.20, 14], [0.20, -14], [0.12, -34]], [0.09, 0.20, 0.27, 0.27, 0.17], { root: [-0.34, 0, 0.56], d: [0.06, 0.150, 0.200, 0.185, 0.10], soft: 1, k: 0.10, hide: 'pale' }),
+  ax('yoke', 'none', 'body', 0.70, [[0.34, 5, 84], [0.32, -8, 100], [0.28, -22, 122], [0.20, -28, 146]], [0.200, 0.185, 0.165, 0.140, 0.100, 0.040], { d: [0.175, 0.165, 0.145, 0.120, 0.082, 0.034], pair: true, out: [0.2, 0], soft: 1, k: 0.10, join: 0.20, apart: true, hide: 'pale' }),
+  ax('hind', 'bear', 'body', 0.20, [[0.30, 40, 128], [0.46, -68, 146], [0.30, -96, 150], [0.05, -40, 0]], [0.088, 0.066, 0.046, 0.036, 0.034, 0.028, 0.034], { pair: true, out: [0.6, 0], soft: 0.12, k: 0.03, join: 0.08, hide: 'leg' }), toes('hind', 0.15, 0.021, { yaw: 180 }),
+  ax('fore', 'bear', 'yoke', 0.52, [[0.26, 46, 96], [0.44, -70, 78], [0.26, -98, 60], [0.05, -40, 0]], [0.080, 0.060, 0.043, 0.034, 0.032, 0.027, 0.032], { out: [0, 0.2], soft: 0.12, k: 0.03, join: 0.07, hide: 'leg' }), toes('fore', 0.15, 0.020),
+  ax('finger', 'feel', 'yoke', 0.04, [[0.13, -20, 0], [0.16, -56, 0], [0.13, -88, 0], [0.07, -50, 0]], [0.024, 0.018, 0.014, 0.011, 0.005], { out: [0.0, -0.45], row: { n: 13, to: 0.93, yaw: [2, 8, 14, 22, 32, 46, 64], L: [1.12, 1.0, 1.1, 0.95, 1.02, 0.9, 0.7], pitch: [6, -6, 8, -4, 6, -8, 4] }, soft: 1, k: 0.012, join: 0.024, hide: 'finger' }),
+  ax('lip', 'none', 'yoke', 0.0, [[0.32, 2, 84], [0.30, -10, 100], [0.24, -22, 122]], [0.010, 0.012, 0.010, 0.006], { d: [0.010, 0.010, 0.008, 0.004], out: [0.62, -0.62], carve: true, soft: 1, k: 0.010 }),
+  ax('pit', 'none', 'yoke', 0.08, [[0.045, -6, 86], [0.045, -8, 92]], [0.004, 0.011, 0.004], { d: [0.003, 0.006, 0.003], out: [-0.80, 0.40], carve: true, soft: 1, row: { n: 4, to: 0.70, yaw: [0, 36] }, k: 0.012 }),
+], flesh: [m(['body', 0.3, 0.2, 0.6], ['yoke', 0.4, 0, 0.5], 0.09, 0.075, { k: 0.06 }), m(['body', 0.25, 0.5, 0.2], ['hind', 0.18, 0, 0.2], 0.07, 0.075, { k: 0.04 })], sheets: [] };
+
+/** COATRACK. A giraffe reaches up for leaves with its face. This one reaches with a mast, hangs what it plucks on its own hooks to wilt and sour in the light, and eats last month's coat off its own back. */
+export const coatrack: Plan = { name: 'coatrack', density: 880, cell: 0.0115, fine: [{ on: 'head', at: 0.4, r: 0.22, k: 3 }], axes: [
+  ax('body', 'trunk', undefined, 0, [[0.26, 80], [0.34, 88], [0.32, 98], [0.26, 100]], [0.10, 0.27, 0.32, 0.26, 0.15, 0.090], { root: [0.05, 0, 1.55], d: [0.10, 0.30, 0.36, 0.28, 0.16, 0.095], soft: 1, k: 0.12 }),
+  ax('leg', 'bear', 'body', 0.24, [[0.50, 26, 0], [1.05, -72, 0], [1.08, -96, 0], [0.09, -40, 0]], [0.125, 0.088, 0.058, 0.046, 0.046, 0.034, 0.032, 0.032, 0.044], { ring: 3, out: [0.55, 0], soft: 0.08, k: 0.05, join: 0.15, hide: 'leg' }), toes('leg', 0.28, 0.026),
+  ax('mast', 'reach', 'body', 0.97, [[0.60, 97], [0.62, 90], [0.60, 82], [0.52, 74]], [0.088, 0.064, 0.052, 0.044, 0.036, 0.030], { soft: 1, k: 0.05, join: 0.08, hide: 'mast' }),
+  ax('hook', 'hold', 'mast', 0.06, [[0.26, -6, 90], [0.20, 14, 90], [0.14, 64, 90], [0.10, 128, 90]], [0.036, 0.025, 0.020, 0.016, 0.006], { pair: true, out: [0.4, 0], soft: 0.9, k: 0.016, join: 0.035, row: { n: 5, to: 0.86, L: [1.35, 1.25, 1.1, 0.92, 0.72], yaw: [-26, 22, -20, 26, -14], w: [1.1, 1, 0.9, 0.8, 0.7] }, hide: 'rib' }),
+  ax('coat', 'none', 'hook', 0.50, [[0.34, -84, 0], [0.36, -94, 0], [0.24, -88, 0]], [0.010, 0.008, 0.006, 0.002], { soft: 1, k: 0.004, join: 0.004, apart: true, thread: true, hide: 'dead' }),
+  ax('pluck', 'hold', 'mast', 0.985, [[0.16, 70, 0], [0.16, 30, 0], [0.12, -30, 0]], [0.024, 0.019, 0.014, 0.004], { row: { n: 3, to: 0.99, yaw: [-60, 60], pitch: [0, 14, 0] }, soft: 0.9, k: 0.012, join: 0.025, hide: 'rib' }),
+  ax('neck', 'neck', 'body', 0.66, [[0.20, 14], [0.22, 46], [0.22, 60], [0.14, 14]], [0.110, 0.070, 0.056, 0.052, 0.054], { d: [0.125, 0.080, 0.062, 0.056, 0.054], out: [0, -0.62], soft: 1, k: 0.05, join: 0.09 }),
+  ax('head', 'head', 'neck', 0.985, [[0.12, 2], [0.14, -10], [0.12, -24]], [0.054, 0.080, 0.070, 0.050, 0.040], { d: [0.056, 0.074, 0.062, 0.042, 0.026], soft: 0.7, k: 0.03, join: 0.05, hide: 'face' }),
+  ax('mouth', 'none', 'head', 0.62, [[0.18, -20]], [0.036, 0.050, 0.056], { d: [0.0025, 0.004, 0.006], out: [0, -0.28], carve: true, k: 0.005 }),
+  ax('palp', 'feel', 'head', 0.95, [[0.07, -20, 0], [0.08, -60, 0], [0.05, -30, 0]], [0.013, 0.010, 0.008, 0.004], { row: { n: 5, to: 0.98, yaw: [-60, 60] }, soft: 1, k: 0.008, join: 0.015, hide: 'face' }),
+], flesh: [m(['body', 0.20, 0.2, 0], ['leg', 0.16, 0, 0.3], 0.10, 0.12, { k: 0.06 }), m(['body', 0.55, 0, -0.5], ['neck', 0.35, 0, -0.3], 0.07, 0.07, { k: 0.05 })],
+  eyes: [eye('head', 0.40, 66, 0.030, { ahead: 16, open: 0.66 })],
+  sheets: [sheet('coat', { on: 'coat', from: 0.04, to: 1, h: [0.02, 0.10, 0.15, 0.14, 0.09, 0.02], lean: 90, pair: true, pleats: 0, wave: 0.5, curl: 0.5, thick: 0.002, hide: 'dead' })] };
+
+/** CORTEGE. Seven animals nose to tail that can no longer part: each has one pair of legs and would fall alone. The first feels the way, the middle ones carry and digest, the last rows and steers. */
+const N7 = 7, big7 = [0.72, 0.98, 1.16, 1.18, 1.04, 0.86, 0.66];
+export const cortege: Plan = { name: 'cortege', density: 930, cell: 0.0105, fine: [{ on: 'head', at: 0.5, r: 0.2, k: 2.4 }], axes: [
+  ...Array.from({ length: N7 }, (_, i): Axis[] => { const s = big7[i]!, r = i ? { out: [0, 0] as [number, number] } : { root: [2.55, 0, 0.98] as [number, number, number] }; return [
+    ...(i ? [ax('cord' + i, 'none', `b${i - 1}`, 0.97, [[0.15, -46, 180], [0.13, -8, 180], [0.13, 26, 180], [0.13, 56, 180]], [0.040, 0.022, 0.018, 0.020, 0.036], { soft: 1, k: 0.020, apart: true, rings: { n: 14, deep: 0.10, sharp: 0.3 }, hide: 'body' })] : []),
+    ax('b' + i, 'trunk', i ? 'cord' + i : undefined, 0.98, [[0.10 * s, 50, 180], [0.15 * s, 14, 180], [0.16 * s, -22, 180], [0.12 * s, -62, 180]], [0.040 * s, 0.105 * s, 0.150 * s, 0.145 * s, 0.095 * s, 0.036 * s], { ...r, d: [0.045 * s, 0.150 * s, 0.225 * s, 0.215 * s, 0.130 * s, 0.040 * s], soft: 1, k: 0.030, apart: true, hide: 'body' })]; }).flat(),
+  ...Array.from({ length: N7 }, (_, i): Axis[] => { const s = big7[i]!, y = [38, 58, 80, 98, 114, 130, 150][i]!;
+    if (i === 6) return [ax('leg6', 'bear', 'b6', 0.45, [[0.24, 40, y], [0.50, -52, y], [0.46, -62, y + 14]], [0.054, 0.040, 0.030, 0.026, 0.014], { pair: true, out: [0.65, 0], soft: 0.3, k: 0.02, join: 0.05, hide: 'leg' })];
+    return [ax('leg' + i, 'bear', 'b' + i, 0.44, [[0.26 * s, 48, y], [0.66 * s, -74, y], [0.62 * s, -98, y], [0.04, -40, y]], [0.066 * s, 0.050 * s, 0.034 * s, 0.027 * s, 0.027 * s, 0.021 * s, 0.021 * s, 0.027 * s], { pair: true, out: [0.65, 0.1], soft: 0.08, k: 0.02, join: 0.06, hide: 'leg' }), toes('leg' + i, 0.15 * s, 0.015, { yaw: i < 3 ? 0 : 180 })]; }).flat(),
+  ax('head', 'head', 'b0', 0.08, [[0.13, 36, 0], [0.16, 4, 0], [0.12, -30, 0]], [0.050, 0.082, 0.070, 0.045, 0.024], { d: [0.054, 0.070, 0.056, 0.038, 0.016], soft: 0.8, k: 0.03, join: 0.05, hide: 'face' }),
+  ax('antler', 'feel', 'head', 0.30, [[0.30, 62, 24], [0.55, 26, 18], [0.55, -26, 12], [0.40, -56, 8]], [0.018, 0.013, 0.010, 0.008, 0.006, 0.003], { pair: true, out: [0.4, 0.6], soft: 1, k: 0.010, join: 0.025, hide: 'leg' }),
+  ax('palp', 'feel', 'head', 0.92, [[0.10, -30, 0], [0.12, -70, 0], [0.08, -90, 0]], [0.013, 0.010, 0.007, 0.003], { row: { n: 5, to: 0.98, yaw: [-60, 60] }, soft: 1, k: 0.008, join: 0.015, hide: 'face' }),
+], flesh: Array.from({ length: 6 }, (_, i) => m([`b${i}`, 0.46, 0.4, 0.4], [`leg${i}`, 0.10, 0, 0.2], 0.055, 0.06, { k: 0.03 })),
+  eyes: [eye('head', 0.45, 62, 0.022, { ahead: 20 }), ...Array.from({ length: 6 }, (_, i) => eye(`b${i + 1}`, 0.22, 62, 0.017, { open: 0.05, brow: 0.5, lid: 0.3 }))],
+  sheets: [...Array.from({ length: 7 }, (_, i) => sheet('crest' + i, { on: 'b' + i, from: 0.15, to: 0.80, h: [0.01, 0.17, 0.25, 0.18, 0.01].map(v => v * big7[i]!), pleats: 7, pleat: 0.35, rag: 0.12, sweep: -0.3, thick: 0.003, hide: 'crest' })), sheet('oar', { on: 'leg6', from: 0.42, to: 1, h: [0.01, 0.05, 0.085, 0.075, 0.02], lean: 90, pair: true, thick: 0.004, hide: 'crest' })] };
+
+/** FANHAND. No frog: a flat coin of a body between four hands, each wider than itself. It climbs the leaf walls by turning like a wheel, hand over hand, while the head on its short stalk stays upright. Rest: laid on the ground, the wall is z = 0. */
+export const fanhand: Plan = { name: 'fanhand', density: 900, cell: 0.0030, fine: [{ on: 'head', at: 0.5, r: 0.07, k: 2.4 }], axes: [
+  ax('body', 'trunk', undefined, 0, [[0.09, 4, 0], [0.09, 0, 0], [0.07, -6, 0]], [0.050, 0.098, 0.112, 0.100, 0.050], { root: [-0.125, 0, 0.050], d: [0.022, 0.040, 0.050, 0.044, 0.022], soft: 1, k: 0.03 }),
+  ax('arm', 'hold', 'body', 0.50, [[0.15, 30, 34], [0.19, -16, 2], [0.05, -40, -22]], [0.050, 0.036, 0.026, 0.022, 0.024, 0.026], { ring: 4, out: [0.62, 0], soft: 0.25, k: 0.015, join: 0.04, hide: 'leg' }),
+  ax('ray', 'sail', 'arm', 0.985, [[0.09, 8, -14], [0.10, -4, -14], [0.07, -10, -14]], [0.0110, 0.0075, 0.0055, 0.0060], { row: { n: 9, to: 0.985, yaw: [-84, 84], L: [0.70, 0.88, 1.0, 1.08, 1.12, 1.08, 1.0, 0.88, 0.70] }, soft: 1, k: 0.005, join: 0.012, hide: 'ray' }),
+  ax('neck', 'neck', 'body', 0.72, [[0.06, 64, 0], [0.06, 24, 0]], [0.034, 0.027, 0.025], { out: [0, 0.4], soft: 1, k: 0.02, join: 0.03 }), ax('head', 'head', 'neck', 0.97, [[0.035, 6, 0], [0.05, -4, 0], [0.09, -18, 0]], [0.026, 0.042, 0.036, 0.014, 0.004], { d: [0.026, 0.032, 0.026, 0.011, 0.003], soft: 0.8, k: 0.012, join: 0.02, hide: 'face' }),
+  ax('cord', 'steer', 'body', 0.04, [[0.14, 10, 180], [0.18, -8, 172], [0.18, -2, 158], [0.16, 0, 138], [0.12, 0, 108]], [0.026, 0.013, 0.010, 0.009, 0.008, 0.012], { out: [0, 0], soft: 1, k: 0.010, join: 0.02, rings: { n: 40, deep: 0.10, sharp: 0.2 }, hide: 'leg' }),
+], flesh: [m(['body', 0.5, 0, 0], ['arm', 0.22, 0, 0.2], 0.040, 0.032, { k: 0.02 })],
+  eyes: [eye('head', 0.40, 58, 0.0165, { ahead: 14, open: 0.72 })],
+  sheets: [sheet('fan', { row: 'ray', from: 0.04, to: 0.97, hollow: 0.07, sag: 0.05, thick: 0.0012, hide: 'web' })] };
+
+/** SHADE GLIDER. Each has one wing. Two of them, one left-winged and one right-winged, close breast to breast and are one glider; on the trunk they part and each is half a cloak again. */
+export const shadeglider: Plan = { name: 'shadeglider', density: 760, cell: 0.0038, fine: [{ on: 'head', at: 0.4, r: 0.09, k: 2.2 }], axes: [
+  ax('clasp', 'trunk', undefined, 0, [[0.30, 4]], [0.01, 0.01], { root: [-0.16, 0, 2.2], hidden: true }),
+  ax('body', 'trunk', 'clasp', 0.0, [[0.12, 2, -5], [0.14, 6, 0], [0.12, 2, 6]], [0.030, 0.052, 0.058, 0.050, 0.034], { pair: true, out: [5.0, 0], d: [0.034, 0.060, 0.070, 0.062, 0.036], soft: 1, k: 0.02, apart: true }),
+  ax('neck', 'neck', 'body', 0.97, [[0.05, 18, 14], [0.06, 8, 24]], [0.032, 0.026, 0.026], { soft: 1, k: 0.016, join: 0.025 }), ax('head', 'head', 'neck', 0.97, [[0.04, 0, 26], [0.045, -10, 28], [0.05, -22, 28]], [0.026, 0.038, 0.032, 0.020, 0.010], { d: [0.026, 0.034, 0.027, 0.016, 0.008], soft: 0.8, k: 0.012, join: 0.02, hide: 'face' }),
+  ax('ray', 'sail', 'body', 0.82, [[0.18, 12, 0], [0.22, 3, 0], [0.21, -8, 0]], [0.019, 0.012, 0.008, 0.006, 0.002], { out: [0.6, 0.35], row: { n: 9, to: 0.22, yaw: [28, 46, 64, 82, 100, 117, 134, 150, 166], L: [0.86, 0.99, 1.06, 1.09, 1.08, 1.05, 1.0, 0.94, 0.86], w: [1.5, 1.05, 1, 0.95, 0.9, 0.85] }, soft: 1, k: 0.006, join: 0.018, hide: 'rib' }),
+  ax('hind', 'hold', 'body', 0.10, [[0.10, 6, 128], [0.13, 0, 150], [0.07, -10, 160]], [0.026, 0.016, 0.011, 0.012], { out: [0.5, 0], soft: 0.3, k: 0.010, join: 0.022, hide: 'leg' }), ax('hindtoe', 'hold', 'hind', 0.98, [[0.04, -20, 160], [0.03, -60, 160]], [0.007, 0.005, 0.002], { row: { n: 3, to: 0.98, yaw: [-40, 40] }, k: 0.004, hide: 'leg' }),
+  // the holding arm, on the wingless side: three fingers that lock into the other's
+  ax('hold', 'hold', 'body', 0.70, [[0.055, -50, -70], [0.05, -30, -60]], [0.022, 0.015, 0.012], { out: [-0.4, -0.5], soft: 0.4, k: 0.008, join: 0.02, hide: 'leg' }),
+  ax('tail', 'steer', 'body', 0.03, [[0.16, 2, 180], [0.22, -4, 188], [0.24, 0, 176], [0.20, 4, 160]], [0.024, 0.013, 0.009, 0.007, 0.003], { soft: 1, k: 0.010, join: 0.02, rings: { n: 26, deep: 0.08, sharp: 0.2 }, hide: 'leg' }),
+], flesh: [m(['body', 0.78, 0.2, 0.4], ['ray', 0.18, 0, 0], 0.024, 0.020, { k: 0.015 }), m(['body', 0.55, 0.1, -0.5], ['ray', 0.16, 0, -0.4], 0.022, 0.018, { k: 0.015 })],
+  eyes: [eye('head', 0.40, 70, 0.0125, { ahead: 16, open: 0.72 })],
+  sheets: [sheet('cloak', { row: 'ray', from: 0.02, to: 0.985, hollow: 0.05, sag: 0.09, thick: 0.0012, hide: 'web' })] };
+
+/** LANTERN BELL. The bell is a mother's cloak, hung from her two feet and closed about her young; the light is her belly, by which they see to feed; their shadows move on the lit skin. Her head looks out under the rim. */
+export const lanternbell: Plan = { name: 'lanternbell', density: 780, cell: 0.0042, fine: [{ on: 'head', at: 0.4, r: 0.10, k: 2.4 }], axes: [
+  ax('body', 'trunk', undefined, 0, [[0.09, -90], [0.12, -88], [0.12, -84], [0.08, -74]], [0.034, 0.062, 0.074, 0.070, 0.044], { root: [0, 0, 2.26], d: [0.034, 0.060, 0.076, 0.072, 0.044], soft: 1, k: 0.025, hide: 'lamp' }),
+  ax('leg', 'hold', 'body', 0.05, [[0.10, 40, 64], [0.17, 76, 96], [0.05, 60, 0]], [0.030, 0.020, 0.013, 0.011, 0.013], { pair: true, out: [0.3, 0], soft: 0.15, k: 0.010, join: 0.025, hide: 'leg' }),
+  ax('grip', 'hold', 'leg', 0.98, [[0.035, 60, 0], [0.035, -10, 0], [0.03, -80, 0]], [0.009, 0.007, 0.006, 0.002], { row: { n: 3, to: 0.98, yaw: [-26, 26] }, soft: 0.8, k: 0.005, hide: 'leg' }),
+  ...Array.from({ length: 12 }, (_, i): Axis => { const y = 26 + i * 28, b = 0.5 + 0.5 * Math.cos(y * Math.PI / 180), k = 1 + 0.07 * Math.sin(5.1 * i); return ax('rib' + i, 'sail', 'body', 0.10, [[0.085 * k, 14, y], [0.12, -38 - 8 * b, y], [0.17 * k, -72 - 8 * b, y], [0.17, -88, y], [0.10, -112 + 30 * b, y]], [0.012, 0.008, 0.006, 0.0055, 0.005, 0.003], { out: [0, 0.1], soft: 1, k: 0.005, join: 0.014, hide: 'rib' }); }),
+  ax('neck', 'neck', 'body', 0.97, [[0.09, -80], [0.09, -62], [0.09, -20], [0.07, 12]], [0.040, 0.029, 0.026, 0.026, 0.026], { soft: 1, k: 0.016, join: 0.025, hide: 'body' }),
+  ax('head', 'head', 'neck', 0.98, [[0.05, 6], [0.05, -8], [0.05, -22]], [0.027, 0.045, 0.040, 0.026, 0.015], { d: [0.027, 0.040, 0.034, 0.021, 0.010], soft: 0.8, k: 0.014, join: 0.02, hide: 'face' }),
+  ax('palp', 'feel', 'head', 0.94, [[0.04, -20, 0], [0.05, -64, 0], [0.03, -80, 0]], [0.007, 0.005, 0.004, 0.002], { row: { n: 5, to: 0.98, yaw: [-60, 60] }, soft: 1, k: 0.004, join: 0.008, hide: 'face' }),
+  ...[70, 185, 300].flatMap((y, i): Axis[] => [ax('kid' + i, 'trunk', 'body', 0.40 + 0.16 * i, [[0.03, 30, y], [0.05, -70, y + 20], [0.04, -100, y + 20], [0.03, -60, y + 60]], [0.010, 0.026, 0.028, 0.022, 0.018, 0.008], { soft: 1, k: 0.010, apart: true, hide: 'body' }), ax(`kid${i}leg`, 'hold', 'kid' + i, 0.45, [[0.045, 30, y + 60], [0.05, -40, y + 80]], [0.008, 0.005, 0.003], { row: { n: 2, to: 0.75, yaw: [0, -130] }, k: 0.005, hide: 'body' })]),
+], flesh: [m(['body', 0.10, 0.2, 0], ['leg', 0.20, 0, 0], 0.024, 0.024, { k: 0.012 })],
+  eyes: [eye('head', 0.42, 64, 0.0170, { ahead: 16, open: 0.74 })],
+  sheets: [sheet('bell', { over: Array.from({ length: 12 }, (_, i) => 'rib' + i), from: 0.02, to: 0.985, hollow: 0.05, sag: 0.12, thick: 0.0010, hide: 'bell' })] };
+
+export const TEN: Record<string, Plan> = { veil, deadfall, grove, scroll, dabble, coatrack, cortege, fanhand, shadeglider, lanternbell };
+export type { Piece };
