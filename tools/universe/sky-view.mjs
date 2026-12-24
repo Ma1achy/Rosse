@@ -1,6 +1,6 @@
 // Views of the engine with the catalogue as its sky, in the software browser.
 //   node tools/universe/sky-view.mjs OUTPUT_DIR SHOTS.json [--root CHECKOUT] [--size 640x400] [--seconds 900]
-// SHOTS: [{ name, scene?, obs?, camera?, universe?: true, depth?, fly?: ADDRESS, share?, scale?, row? }]. One page for all; each shot changes what it names.
+// SHOTS: [{ name, scene?, obs?, bands?: [{ um }, ...], camera?, universe?: true, depth?, fly?: ADDRESS, share?, scale?, row? }]. One page for all; each shot changes what it names.
 // --sky empties the long marches, whose compiling takes a software browser ten minutes: stars and sky only, for a look at the sky.
 // --quick N reads the running picture after N of the march's sixteen frames, each of which can take a minute here.
 // Writes NAME.png and NAME.json (state, counts of the sky's lists, seconds). Prints what the page says is wrong.
@@ -63,6 +63,7 @@ try {
       if (s.scene) g.setScene({ preset: s.scene });
       if (s.params) g.setScene({ params: s.params });
       if (s.obs) g.setInstrument({ obs: s.obs });
+      if (s.bands) g.observeBands(s.bands);
       if (s.mode) g.setCameraMode(s.mode);
       if (s.camera) g.setCamera(s.camera);
     }, s);

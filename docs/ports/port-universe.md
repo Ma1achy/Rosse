@@ -8,7 +8,7 @@
 
 `obs.universeSky`, in the interface *Sky, Real places*; off by default. It needs *Background galaxies* on. `obs.universeAt` holds the address of the galaxy the scene is, so a link opens there.
 
-Off, the code of the universe is not even loaded (it is imported at first use), and the renderer takes its old branch.
+Off, the code of the universe is not even loaded (it is imported at first use), and the renderer takes its old branch. MEASURED, 2d5abcd6 against this branch before its first merge (7dc27d48), the same wide view in the software browser: the picture is the same file, byte for byte, and the page asks for the same 49 shaders, 92 buffers, 36 textures and 81 pipelines. The long marches were emptied for that run (`sky-view.mjs --sky`), so it compares the sky, the points, the optics and all that is asked of the device, not the marched dust.
 
 ## How it works
 
