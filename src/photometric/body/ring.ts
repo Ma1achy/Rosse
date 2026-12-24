@@ -9,7 +9,7 @@ import type { V3 } from './light';
 import { radiance, sentAt } from './scene';
 
 /** Ringed planets drawn at once; texels across a ring, and rows of halved ones for smaller pictures of it. */
-export const RINGS = 3, ACROSS = 1024, LEVELS = 6;
+export const RINGS = 3, ACROSS = 1024, LEVELS = 9;
 const FLOATS = 20;
 
 /** The trace with rings in it. Each place it changes must be there once, or it refuses. */
@@ -36,7 +36,7 @@ export function profile(r: Ring, n = ACROSS): Float32Array {
     let depth = r.depth * Math.exp(.75 * broad + .42 * fine) * edge(x, .012, .005) * edge(-x, -.988, .004);
     for (const [at, w] of gaps) depth *= 1 - .995 * thick * edge(x, at - w, .0015) * edge(-x, -at - w, .0015);
     // Where little lies, stones darken; thick bands grind themselves clean.
-    out.set([depth, Math.min(1, Math.max(0, .55 + .3 * broad + .1 * fine + .15 * Math.log10(Math.max(r.depth, 1e-3)))), r.depth < .01 ? .6 : .04, 0], 4 * i);
+    out.set([depth, Math.min(1, Math.max(0, .5 + .3 * r.ice + .25 * broad + .1 * fine + .15 * Math.log10(Math.max(r.depth, 1e-3)))), r.depth < .01 ? .6 : .04, 0], 4 * i);
   }
   return out;
 }

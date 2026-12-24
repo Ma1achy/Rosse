@@ -6,18 +6,20 @@ struct Ring {
 }
 struct Rings { count: u32, pad0: u32, pad1: u32, pad2: u32, list: array<Ring, 3> }
 @group(0) @binding(17) var<uniform> rings: Rings;
-@group(0) @binding(18) var ring_depth: texture_2d<f32>;   // of a ring six rows, each half as fine: depth, share of clean grains, share of dust
+@group(0) @binding(18) var ring_depth: texture_2d<f32>;   // of a ring nine rows, each half as fine: depth, share of clean grains, share of dust
 
 const RING_ACROSS = 1024.0;
-const RING_LEVELS = 6;
+const RING_LEVELS = 9;
 struct RingHit { t: f32, light: vec3f, pass_on: vec3f }
 var<private> ring_hits: array<RingHit, 3>;
 var<private> rings_left: u32;
 
 // x: 0 at the inner edge to 1 at the outer; wide: how much of that a pixel takes.
 fn ring_at(k: u32, x: f32, wide: f32) -> vec3f {
-  if (x <= 0.0 || x >= 1.0) { return vec3f(0.0); }
+  // Half a pixel past an edge still sees some of the ring.
   let level = clamp(log2(max(wide * RING_ACROSS, 1.0)), 0.0, f32(RING_LEVELS) - 1.0);
+  let past = exp2(ceil(level)) / RING_ACROSS;
+  if (x <= -past || x >= 1.0 + past) { return vec3f(0.0); }
   var sum = vec3f(0.0);
   for (var i = 0; i < 2; i++) {
     let l = min(i32(level) + i, RING_LEVELS - 1);
@@ -25,8 +27,10 @@ fn ring_at(k: u32, x: f32, wide: f32) -> vec3f {
     let q = x * f32(n) - 0.5;
     let at = i32(floor(q));
     let row = i32(k) * RING_LEVELS + l;
-    let a = textureLoad(ring_depth, vec2i(clamp(at, 0, n - 1), row), 0).xyz;
-    let b = textureLoad(ring_depth, vec2i(clamp(at + 1, 0, n - 1), row), 0).xyz;
+    var a = textureLoad(ring_depth, vec2i(clamp(at, 0, n - 1), row), 0).xyz;
+    var b = textureLoad(ring_depth, vec2i(clamp(at + 1, 0, n - 1), row), 0).xyz;
+    if (at < 0 || at >= n) { a.x = 0.0; }
+    if (at + 1 < 0 || at + 1 >= n) { b.x = 0.0; }
     let f = fract(level);
     sum += mix(a, b, q - floor(q)) * select(1.0 - f, f, i == 1);
   }
@@ -84,9 +88,9 @@ fn rings_meet(d: vec3f, p: vec2f, len: f32, pixel: f32) {
     // From the middle of the ball: exact also where both ways are long.
     let at = b.dist / down * cross(R.pole, m);
     let r = length(at);
-    if (r > R.outer || r < 1.0) { continue; }
-    let out = at / r;
-    let g = out - R.pole * dot(d, out) / down;
+    if (r < 1.0) { continue; }
+    let away = at / r;
+    let g = away - R.pole * dot(d, away) / down;
     let wide = t * pixel * length(g - d * dot(g, d)) / (R.outer - R.inner);
     let what = ring_at(k, (r - R.inner) / (R.outer - R.inner), wide);
     if (what.x <= 0.0) { continue; }
