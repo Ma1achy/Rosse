@@ -8,7 +8,8 @@ pub struct Fields { pub strong: Vec<Sh>, pub weak: Vec<Sh>, pub env: Vec<Sh>, pu
 #[derive(Clone, Copy)]
 pub struct Opts { pub rays: usize, pub nc: usize, pub rounds: usize, /// Lamps nearer than two cells are left to the reader.
     pub split: bool, pub open: f32, /// How fast steps grow with distance, over the width between rays.
-    pub wide: f32 }
+    pub wide: f32, /// Rays for the first gathering.
+    pub first: usize }
 
 /// Share of a lamp at distance `d` that belongs to the store, not the reader.
 #[inline] pub fn far_share(d: f32, side: f32) -> f32 { smooth(side, 2. * side, d) }
@@ -186,7 +187,7 @@ pub fn env(sc: &Scene, st: &Store, o: &Opts, cnt: &Count) -> Vec<Sh> {
 }
 /// What a ray from `x` along `d` picks up of light turned in matter and thrown back by hard things.
 /// `kept` is the light arriving everywhere; strong lights come through their beams.
-fn pick_up(sc: &Scene, st: &Store, x: V, d: V, spread: f32, kept: Option<&[Sh]>, ls: &[(Light, &Beam)], nc: usize, t: &mut Tally) -> C {
+fn pick_up(sc: &Scene, st: &Store, x: V, d: V, spread: f32, spread_true: f32, kept: Option<&[Sh]>, ls: &[(Light, &Beam)], nc: usize, t: &mut Tally) -> C {
     let (k, alb, chi) = sc.eased();
     let th = sc.hit(x, d, 1e9);
     t.reads += if sc.sdf.is_empty() { 0 } else { 12 };
@@ -212,7 +213,9 @@ fn pick_up(sc: &Scene, st: &Store, x: V, d: V, spread: f32, kept: Option<&[Sh]>,
         let y = y + n * sc.hs.0.min(sc.hs.2) * 0.3;
         let mut s = V::O;
         if let Some(f) = kept { let e = st.near(sc, y, &mut tt); tt.reads += (nc * 3).div_ceil(4); s += sh_eval(&mix(f, &e, nc), n, COS, nc) }
-        for (l, b) in ls { let (ld, li) = arrive(sc, st, l, b, y, k, &mut tt); s += li * (ld.dot(n).max(0.) * 0.31830989) }
+        // A spot by a near lamp is seen as the mean over what this ray stands for, not as its peak.
+        let foot = (0.25 * spread_true * q).powi(2);
+        for (l, b) in ls { let (ld, li) = arrive(sc, st, l, b, y, k, &mut tt); let near = if l.far { 1. } else { let d2 = (l.p - y).dot(l.p - y); d2 / (d2 + foot) }; s += li * (ld.dot(n).max(0.) * 0.31830989 * near) }
         c += (-(k * a)).exp() * m.alb * s * (-sc.slow * q).exp();
     }
     t.reads += tt.reads; t.sums += tt.sums;
@@ -226,7 +229,7 @@ pub fn gather(sc: &Scene, st: &Store, kept: Option<&[Sh]>, ls: &[(Light, &Beam)]
         let mut t = Tally::default();
         for (j, e) in out.iter_mut().enumerate() {
             if !is_used(sc, st, s + j) { continue }
-            for &d in &dirs { sh_add(e, d, pick_up(sc, st, st.pts[s + j], d, o.wide * om.sqrt(), kept, ls, o.nc, &mut t) * om, o.nc) }
+            for &d in &dirs { sh_add(e, d, pick_up(sc, st, st.pts[s + j], d, o.wide * om.sqrt(), om.sqrt(), kept, ls, o.nc, &mut t) * om, o.nc) }
         }
         cnt.add(t);
     });
@@ -265,7 +268,8 @@ pub fn settle(first: Vec<Sh>, rounds: usize, nc: usize, step: impl Fn(&[Sh]) -> 
 pub fn add(a: &[Sh], b: &[Sh]) -> Vec<Sh> { a.iter().zip(b).map(|(p, q)| { let mut s = *p; for c in 0..9 { s[c] += q[c] } s }).collect() }
 /// Everything turned twice or more, by gathered rays.
 pub fn repeated(sc: &Scene, st: &Store, kept: &[Sh], ls: &[(Light, &Beam)], o: &Opts, cnt: &Count) -> Vec<Sh> {
-    let first = gather(sc, st, Some(kept), ls, o, cnt);
+    // Light turned for the first time can come from small bright spots: that gathering is done once and with more rays.
+    let first = gather(sc, st, Some(kept), ls, &Opts { rays: o.first.max(o.rays), ..*o }, cnt);
     settle(first, o.rounds, o.nc, |x| gather(sc, st, Some(x), &[], o, cnt))
 }
 

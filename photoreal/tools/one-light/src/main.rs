@@ -24,8 +24,8 @@ pub fn make(how: &str, sc: &Scene, bytes: usize) -> Kept {
     match how {
         "plan" => plan(sc, bytes, 4), "plan9" => plan(sc, bytes, 9), "cache" => cache(sc, bytes), "cascade" => cascade(sc, bytes), "probes" => probes(sc, bytes),
         h if h.starts_with("choice") || h == "lean" => {
-            if h == "lean" { c.rays = 16; c.rounds = 3; c.sky = 48 }
-            for o in h.split('+').skip(1) { let (k, v) = o.split_once('=').unwrap(); match k { "nc" => c.nc = v.parse().unwrap(), "rays" => c.rays = v.parse().unwrap(), "rounds" => c.rounds = v.parse().unwrap(), "open" => c.open = v.parse().unwrap(), "split" => c.split = v == "1", "guard" => c.guard = v == "1", "even" => c.even = v == "1", "sky" => c.sky = v.parse().unwrap(), "short" => c.short = v.parse().unwrap(), "wide" => c.wide = v.parse().unwrap(), "cut" => c.cut = v.parse().unwrap(), _ => panic!("{k}") } }
+            if h == "lean" { c.rays = 16; c.rounds = 3; c.sky = 48; c.first = 32 }
+            for o in h.split('+').skip(1) { let (k, v) = o.split_once('=').unwrap(); match k { "nc" => c.nc = v.parse().unwrap(), "rays" => c.rays = v.parse().unwrap(), "rounds" => c.rounds = v.parse().unwrap(), "open" => c.open = v.parse().unwrap(), "split" => c.split = v == "1", "guard" => c.guard = v == "1", "even" => c.even = v == "1", "sky" => c.sky = v.parse().unwrap(), "short" => c.short = v.parse().unwrap(), "wide" => c.wide = v.parse().unwrap(), "first" => c.first = v.parse().unwrap(), "cut" => c.cut = v.parse().unwrap(), _ => panic!("{k}") } }
             mixture(sc, &c)
         }
         _ => panic!("{how}"),
@@ -64,6 +64,7 @@ fn main() {
                         println!("{name}\t{how}\t{row}\t{:.3}\t{:+.3}\t{:.4}\t{:.4}\t{:.4}\t{:.3}\t{:.3}\t{:.2}\t{:.1}\t{:.1}\t{:.2}\t{:.1}\t{:.1}\t{:.2}", q.share, q.bias, q.mid, q.worst, q.noise, q.detail, q.leak, bytes as f32 / 1e6, fill.reads as f32 / 1e6, fill.sums as f32 / 1e6, fill.rays as f32 / 1e6, c.reads as f32 / px, c.sums as f32 / px, c.rays as f32 / px);
                     }
                     eprintln!("{name} {how} {:.1} s", s.elapsed().as_secs_f32());
+                    if opt("parts", "0") == "1" { save(&format!("out/parts-{name}-{how}.f32"), &flat(&v)) }
                     if opt("pic", "1") == "1" { picture(&format!("out/pic-{name}-{t}-{w}-{}.f32", how.replace(['+', '='], "_")), &b, &v) }
                 }
             }

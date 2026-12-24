@@ -153,7 +153,7 @@ pub fn plan(sc: &Scene, bytes: usize, nc: usize) -> Kept {
     let (cnt, ls) = (Count::default(), sc.strong());
     if !sc.discs.is_empty() && !sc.rest {
         let st = Store::rings(sc, [64, 64, 12]);
-        let o = Opts { rays: 192, nc: 9, rounds: 3, split: false, open: 0.3, wide: 1. };
+        let o = Opts { rays: 192, nc: 9, rounds: 3, split: false, open: 0.3, wide: 1., first: 0 };
         let env = env(sc, &st, &o, &cnt);
         let (_, w) = weak(sc, &st, &o, &cnt);
         let beams = ls.iter().map(|l| Beam::cells(sc, &st, l, &cnt)).collect::<Vec<_>>();
@@ -173,7 +173,7 @@ pub fn plan(sc: &Scene, bytes: usize, nc: usize) -> Kept {
 pub fn cache(sc: &Scene, bytes: usize) -> Kept {
     let (cnt, ls) = (Count::default(), sc.strong());
     let st = Store::boxes(sc, bytes / 54, false);
-    let o = Opts { rays: 32, nc: 9, rounds: 6, split: false, open: 0.35, wide: 1. };
+    let o = Opts { rays: 32, nc: 9, rounds: 6, split: false, open: 0.35, wide: 1., first: 0 };
     let strong = strong_sh(sc, &st, &ls, 9, &cnt);
     let env = env(sc, &st, &o, &cnt);
     let (_, w) = weak(sc, &st, &o, &cnt);
@@ -197,7 +197,7 @@ pub fn probes(sc: &Scene, bytes: usize) -> Kept {
     let v: usize = beams.iter().map(|b| b.bytes()).sum();
     let each = if sc.sdf.is_empty() { 24 } else { 24 + 256 };
     let st = Store::even(sc, bytes.saturating_sub(v).max(bytes / 4) / each, false);
-    let o = Opts { rays: 96, nc: 4, rounds: 6, split: false, open: 0.35, wide: 1. };
+    let o = Opts { rays: 96, nc: 4, rounds: 6, split: false, open: 0.35, wide: 1., first: 0 };
     let env = env(sc, &st, &o, &cnt);
     let (_, w) = weak(sc, &st, &o, &cnt);
     let pair: Vec<(Light, &Beam)> = ls.iter().copied().zip(&beams).collect();
@@ -223,10 +223,10 @@ pub struct Choice { pub bytes: usize, pub nc: usize, pub rays: usize, pub rounds
     /// Groups of weak lamps in a box's cut; 0: keep them in the harmonics instead.
     pub cut: usize,
     /// Fine steps from a place toward each strong light before its view takes over; only in flat things, where they pay.
-    pub short: usize, pub wide: f32 }
+    pub short: usize, pub wide: f32, pub first: usize }
 impl Choice {
-    pub fn at(bytes: usize) -> Choice { Choice { bytes, nc: 9, rays: 32, rounds: 6, open: 0.35, split: true, guard: false, even: false, sky: 128, cut: 32, short: 4, wide: 0.25 } }
-    fn opts(&self) -> Opts { Opts { rays: self.rays, nc: self.nc, rounds: self.rounds, split: self.split, open: self.open, wide: self.wide } }
+    pub fn at(bytes: usize) -> Choice { Choice { bytes, nc: 9, rays: 32, rounds: 6, open: 0.35, split: true, guard: false, even: false, sky: 128, cut: 32, short: 4, wide: 0.25, first: 96 } }
+    fn opts(&self) -> Opts { Opts { rays: self.rays, nc: self.nc, rounds: self.rounds, split: self.split, open: self.open, wide: self.wide, first: self.first } }
 }
 fn groups(ls: &[Light]) -> Vec<Vec<usize>> { let mut g: Vec<Vec<usize>> = vec![]; for i in 0..ls.len() { match g.iter_mut().find(|v| ls[v[0]].grp == ls[i].grp) { Some(v) => v.push(i), None => g.push(vec![i]) } } g }
 /// (f) The mixture: a view from each strong light, near lamps one by one, a fixed cut and rays for the rest,
