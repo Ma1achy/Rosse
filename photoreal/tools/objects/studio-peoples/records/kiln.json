@@ -122,5 +122,6 @@
    "light": {"sun": [-150, 6], "K": 5000, "bright": 2, "haze": 0.3, "cloud": 0.35, "stars": 3000},
    "views": {"far": {"eye": [0, 0, 2.2], "look": [0.6, 30, 9], "fov": 60, "develop": {"zone": 0}}}
   }
- }
+ },
+ "round": 2
 }
