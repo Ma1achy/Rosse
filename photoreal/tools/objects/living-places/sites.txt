@@ -1,0 +1,10 @@
+# Pieces of the made world `terra` these places stand on. In ../planet-climate: node site.ts out/terra 512 LON LAT out/terra/NAME.site (3 to 5 minutes each, one at a time)
+temperate 172.1 -45.8
+bank -20.2 44.5
+alpine -9.9 -34.8
+tropic -55.7 -0.3
+taiga -109.0 42.0
+tundra -157.8 -77.3
+desert 142.2 22.3
+savanna -42.3 -17.0
+steppe 119.8 27.7
