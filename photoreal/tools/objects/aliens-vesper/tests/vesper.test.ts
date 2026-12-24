@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type Plan, bulk, cloths, grow, limbs } from '../../life-core/anatomy.ts';
 import { strike } from '../../life-core/stance.ts';
+import { CLIPS } from '../clip.ts';
 import { COATS } from '../coats.ts';
 import { POSES } from '../poses.ts';
 import { TEN } from '../ten.ts';
@@ -17,3 +18,4 @@ test('feet stay where they are put, whatever the body does', () => { for (const 
 test('the pair of gliders carries itself: loading and speed of a glide in this air', () => { const P = TEN.shadeglider!, C = cloths(P, limbs(P)); let S = 0; for (const c of C) for (let i = 0; i < c.tri.length; i += 3) { const [a, b, d] = [c.p[c.tri[i]!]!, c.p[c.tri[i + 1]!]!, c.p[c.tri[i + 2]!]!]; S += Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])) / 2; } const m = bulk(skins.get('shadeglider')!).V * P.density, load = m * G / S, v = Math.sqrt(2 * load / (1.6 * 0.8)); console.log(`glider: ${m.toFixed(1)} kg, ${S.toFixed(2)} m2, ${load.toFixed(0)} N/m2, ${v.toFixed(1)} m/s`); assert.ok(load < 110, `${load}`); });
 test('same seed, same animal; other seed, another', () => { for (const n of names) { const a = JSON.stringify(vary(TEN[n]!, { seed: 5 })), b = JSON.stringify(vary(TEN[n]!, { seed: 5 })), c = JSON.stringify(vary(TEN[n]!, { seed: 6 })); assert.equal(a, b); assert.notEqual(a, c); } });
 test('the young are smaller, with larger heads for their size', () => { const P = TEN.coatrack!, Y = vary(P, { seed: 1, age: 0.2 }), A = vary(P, { seed: 1 }), h = (Q: Plan) => Math.max(...Q.axes.find(a => a.id === 'head')!.w), b = (Q: Plan) => Math.max(...Q.axes.find(a => a.id === 'body')!.w); assert.ok(b(Y) < b(A)); assert.ok(h(Y) / b(Y) > h(A) / b(A)); });
+test('every limb a pose names is there', () => { const bad: string[] = []; for (const n of names) { const L = limbs(TEN[n]!), k = new Set(L.flatMap(l => [l.key, l.a.id])); for (const [p, s] of Object.entries(POSES[n]!)) for (const q of [...Object.keys(s.step ?? {}), ...Object.keys(s.bend ?? {}), ...Object.keys(s.to ?? {})]) if (!k.has(q)) bad.push(`${n}.${p}: ${q}`); } for (const [n, C] of Object.entries(CLIPS)) { const L = limbs(TEN[n]!), k = new Set(L.flatMap(l => [l.key, l.a.id])), q = C(), s = q.pose(0.5).s; for (const x of [...Object.keys(s.step ?? {}), ...Object.keys(s.bend ?? {}), ...Object.keys(s.to ?? {})]) if (!k.has(x)) bad.push(`clip ${n}: ${x}`); } assert.equal(bad.join('\n'), ''); });
