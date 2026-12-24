@@ -35,7 +35,7 @@ impl World {
     }
     pub fn grows(&self) -> bool { self.imagined_life && self.habitable().is_ok() }
     /// Warmth of the water at depth z, C: the surface's own near the top, falling to that of the water sunk at the poles over some hundreds of metres (PRIOR); under ice the freezing point.
-    pub fn warm_at(&self, z: f32) -> f32 { let top = self.warmth - 273.15; if self.ice > 0.0 { return self.solvent.liquid(self.p0).0 - 273.15; } let cold = (top - 16.0).clamp(-1.5, 3.0).min(top); cold + (top - cold) * (-(z / 320.0).powf(1.3)).exp() }
+    pub fn warm_at(&self, z: f32) -> f32 { let top = self.warmth - 273.15; if self.ice > 0.0 { return self.solvent.liquid(self.p0).0 - 273.15; } let cold = (top - 16.0).clamp(-1.5, 3.0).min(top); cold + (top - cold) * (-(z.max(0.0) / 320.0).powf(1.3)).exp() }
     /// Range of the equilibrium tide, m: moons and stars together at spring tide. 3/2 (m/M) (R/d)^3 R each, high minus low.
     pub fn tide(&self) -> f32 { let (m, r) = (self.mass(), self.radius); self.moons.iter().map(|q| 1.5 * q.mass / m * (r / q.far).powi(3) * r).sum::<f32>() }
     /// Round time of a moon, s (Kepler).
@@ -72,6 +72,6 @@ mod tests { use super::*;
     #[test] fn off_by_default() { for w in WORLDS { let w = world(w); assert!(!w.imagined_life && !w.imagined_land && !w.grows(), "{}", w.name); } }
     #[test] fn only_fit_worlds_grow() { let on = |n: &str| World { imagined_life: true, ..world(n) }; for n in ["earth", "anadyne", "murex", "lidded", "natron", "gaze"] { assert!(on(n).grows(), "{n} {:?}", on(n).habitable()); } assert!(!on("dry").grows()); assert!(!on("steam").grows()); assert!(!World { warmth: 240.0, ..on("earth") }.grows(), "frozen without a shell"); assert!(!World { ice: 8000.0, sealed: true, ..on("lidded") }.grows(), "dark and cut off from the rock"); }
     #[test] fn known_tide_and_month() { let e = world("earth"); let t = e.tide(); assert!(t > 0.45 && t < 0.62, "the Moon alone raises .54 m: {t}"); let m = e.round(&e.moons[0]) / 86400.0; assert!((m - 27.4).abs() < 0.4, "{m}"); let w = e.width(&e.moons[0]).to_degrees(); assert!(w > 0.48 && w < 0.56, "{w}"); }
-    #[test] fn depth_is_cold() { let w = world("anadyne"); assert!((w.warm_at(0.0) - 20.85).abs() < 0.1 && w.warm_at(900.0) < 4.5 && w.warm_at(100.0) > 15.0); assert!(world("lidded").warm_at(5.0) < -1.0); }
+    #[test] fn depth_is_cold() { let w = world("anadyne"); assert!(w.warm_at(-0.04) == w.warm_at(0.0), "an eye above the water"); assert!((w.warm_at(0.0) - 20.85).abs() < 0.1 && w.warm_at(900.0) < 4.5 && w.warm_at(100.0) > 15.0); assert!(world("lidded").warm_at(5.0) < -1.0); }
     #[test] fn water_boils_where_it_should() { let b = Solvent::Water.liquid(101325.0).1; assert!((b - 373.15).abs() < 0.1); let high = Solvent::Water.liquid(33700.0).1; assert!((high - 344.0).abs() < 3.0, "on Everest near 71 C: {high}"); }
 }
