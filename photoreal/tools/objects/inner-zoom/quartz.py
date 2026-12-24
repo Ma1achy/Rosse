@@ -39,7 +39,7 @@ def atoms(info, field_A, deep, skin=None, pad=3., z0=0.):
     A = [S_, np.array(keepO).reshape(-1, 3), np.array(Hs).reshape(-1, 3)]; return np.concatenate([np.full(len(a), matter.IX[e]) for a, e in zip(A, ('Si', 'O', 'H'))]), np.concatenate(A)
 def probe_atoms(E, P, field, W, H, near=1.9):
     """Height of the surface where the force on the tip is constant, angstrom. The force falls off as an exponential, so the heights of atoms add in that way: smooth hills, no balls. near: 1/angstrom."""
-    rad = {'Si': 1.6, 'O': 1.75, 'H': 1.25, 'C': 1.7}; out = np.zeros((H, W)); px = field / W; top = P[:, 2].max(); r = 4.6; tip = 2.4
+    rad = {'Si': 1.6, 'O': 1.75, 'H': 1.25, 'C': 1.7}; out = np.zeros((H, W)); px = field / W; top = P[:, 2].max(); r = 8.5; tip = 2.4
     for e, p in zip(E, P):
         if p[2] < top - 11: continue
         cx, cy = W / 2 + p[0] / px, H / 2 - p[1] / px; x0, x1, y0, y1 = max(0, int(cx - r / px)), min(W, int(cx + r / px) + 2), max(0, int(cy - r / px)), min(H, int(cy + r / px) + 2)

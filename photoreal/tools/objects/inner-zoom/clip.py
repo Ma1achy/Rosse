@@ -26,12 +26,16 @@ def probe(k, tmp):
     if near > 0: c = place(tmp); A = nm * 10; E, P = atoms(c['i'], A, 7.5, c['skin'], 6., c['z0']); z = probe_atoms(E, P - [c['a'][0], c['a'][1], 0], A, W, H); out = out + near * scale01(trace(z, .035, k, .12))
     return warm(out)
 def drawn(k, tmp):
-    """Charge along the line of sight: electrons, and the nucleus in the middle, by one logarithm whose span follows the picture."""
-    c = place(tmp); A = field(k) * 1e10; r = max(A, 1.5); E, P = atoms(c['i'], min(r, 80), 8, c['skin'], 4., c['z0']); P = P - np.array([c['a'][0], c['a'][1], 0]); eye = 30 if A > 4 else 0; fade = .10 * min(1, A / 4); m = P - np.array([0, 0, c['a'][2]]); a = dense.project(E, P if eye else m, A, W, H, eye=eye, fade=fade); fm = A * 1e5
-    if fm < 4e4: d = dense.nucleus('Si', fm, W, H) * 1e10; a = a + (d if fm < 400 else dense.blur(d, .8))
+    """Charge along the line of sight: electrons by a logarithm whose span follows the picture, and the nucleus in the middle by its own measure."""
+    c = place(tmp); A = field(k) * 1e10; r = max(A, 1.5); E, P = atoms(c['i'], min(r, 80), 8, c['skin'], 4., c['z0']); P = P - np.array([c['a'][0], c['a'][1], 0]); eye = 30 if A > 4 else 0; fade = .10 * min(1, A / 4); m = P - np.array([0, 0, c['a'][2]]); a = dense.project(E, P if eye else m, A, W, H, eye=eye, fade=fade)
     if A > .4: t = np.log1p(a / 1.2); top = np.percentile(t, 99.75); s = ink(t, top); return s if A > 3 else s * (1 - (w := float(np.clip((3 - A) / 2.6, 0, 1)))) + w * deepink(a)
-    return deepink(a)
-def deepink(a): lo = np.percentile(a, .5); t = np.log(np.maximum(a, lo) / lo); hi = max(t.max(), .06); return ink(t / hi * min(1, .35 + hi), 1.)
+    # the nucleus: a dot of its own light until it is wider than a pixel, then its measured charge; the even mist of electrons sinks behind it
+    fm = A * 1e5; e = deepink(a); on = float(np.clip((math.log10(14) - math.log10(A * 100)) / .9, 0, 1)); on = on * on * (3 - 2 * on); px = fm / W
+    if on <= 0: return e
+    if px > 1.2: x, y = np.arange(W) + .5 - W / 2, H / 2 - np.arange(H) - .5; g = math.hypot(1.7 / px, 1.5); n = np.exp(-(x[None] ** 2 + y[:, None] ** 2) / (2 * g * g))
+    else: n = dense.nucleus('Si', fm, W, H); n = n / n.max()
+    sink = 1 - .72 * float(np.clip((math.log10(3e5) - math.log10(fm)) / 1.6, 0, 1)); return np.maximum(deepink(a, sink), ink(n, 1.) * on)
+def deepink(a, sink=1.): lo = np.percentile(a, .5); t = np.log(np.maximum(a, lo) / lo); hi = max(t.max(), .06); return ink(t / hi * min(1, .5 + hi) * sink, 1.)
 STAGES = [(light, 5.5e-4, 'light, camera'), (sem, 9e-7, 'electrons, scanning (SEM)'), (probe, 2.2e-9, 'probe (AFM), height in false colour'), (drawn, 0, 'drawn: density of charge, computed')]
 def weights(f):
     L, left, out = math.log10(f), 1., []
