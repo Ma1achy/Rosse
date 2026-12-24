@@ -25,7 +25,7 @@ impl Far for Fume {
 /// Light a jet of this push gives, klm: a share of its power goes out as light (ROUGH; oil and solid burn bright with soot, hydrogen hardly).
 pub fn jet_light(thrust: f64, fuel: &str) -> f64 { let power = 0.5 * thrust * 2900.0; power * match fuel { "solid" => 1.1e-3, "oil" => 7e-4, "tar" => 4e-4, _ => 3e-5 } * 60.0 / 1000.0 }
 /// A burning jet from `p` along `d`, nozzle width 2r.
-pub fn jet(p: V, d: V, r: f64, len: f64, T: f64, seed: u64) -> Vec<Puff> { let mut q = R::new(seed, 3); let n = 34; (0..n).map(|i| { let k = i as f64 / (n - 1) as f64; let w = r * (0.9 + 1.3 * k + 0.7 * (k * 3.1).sin().max(0.0)); let s = k * len; let j = v(q.n(), q.n(), q.n()) * (r * 0.16 * k); Puff { p: p + d * s + j, r: w * 1.25, thick: 1.4 / r * (1.0 - 0.80 * k), hot: mix(T, T * 0.62, k), white: 0.05 } }).collect() }
+pub fn jet(p: V, d: V, r: f64, len: f64, T: f64, seed: u64) -> Vec<Puff> { let mut q = R::new(seed, 3); let n = 34; (0..n).map(|i| { let k = i as f64 / (n - 1) as f64; let w = r * (0.9 + 1.3 * k + 0.7 * (k * 3.1).sin().max(0.0)); let s = k * len; let j = v(q.n(), q.n(), q.n()) * (r * 0.16 * k); Puff { p: p + d * s + j, r: w * 1.25, thick: 1.4 / r * (1.0 - k).powf(1.4), hot: mix(T, T * 0.68, k), white: 0.05 } }).collect() }
 /// Smoke inside a world's air: the air before it, the smoke, then what of the sky shows through. Two things that fill the same space cannot be sorted by their nearest point.
 pub struct Within { pub air: crate::orb::Orb, pub fume: Fume }
 impl Far for Within {

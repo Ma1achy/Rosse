@@ -1,10 +1,10 @@
 # name | scene | render keys | develop keys. Flights: ./n draw/flight.ts SLOT out/fSLOT.txt
-launch-morning|launch|bounces=3 spp=44 flight=out/f10.txt t=6.2 lens=30 lookh=34 sunup=9 crowd=13|ev=2.2
-far-moon|moon|bounces=7 spp=72|ev=5.4
-arches|arches|bounces=5 spp=48|ev=1.9
-scrapyard|yard|bounces=3 spp=64 haze=3 calm=2|ev=3.2
-disaster-turned-round|launch|bounces=2 spp=36 flight=out/f2794.txt t=41.5 ex=-1080 ey=-880 lens=19 lz=470 lx=-60 ly=0 sunup=12 sunaz=2 crowd=11 pole=0|ev=1.8
-disaster-short-visit|launch|bounces=2 spp=44 flight=out/f2320.txt t=10.2 lens=36 lookh=26 sunup=13 crowd=13 pole=0|ev=1.9
-disaster-crew-stays|launch|bounces=5 spp=32 flight=out/f537.txt t=7 ex=-19 ey=-21 lens=24 lx=-3.5 ly=-9 lz=11 crowd=0 sunup=14 sunaz=2 eh=1.1|ev=1.8
-station|orbit|bounces=5 spp=64 lens=25 lx=0.6 lz=-1.2|ev=0.9
-faces|face|w=1800 spp=48 calm=1|ev=0.9
+disaster-crew-stays|launch|bounces=4 spp=48 flight=out/f537.txt t=2.6 ex=3 ey=-36 lens=20 lx=-1 ly=0 lz=21.5 crowd=0 sunup=16 sunaz=2 eh=1.1|ev=1.6
+far-moon|moon|bounces=7 spp=80|ev=5.5
+disaster-turned-round|launch|bounces=2 spp=36 flight=out/f2794.txt t=39.7 ex=-1080 ey=-880 lens=19 lz=470 lx=-60 ly=0 sunup=12 sunaz=2 crowd=11 pole=0|ev=2.0
+disaster-short-visit|launch|bounces=2 spp=40 flight=out/f2320.txt t=10.2 lens=38 lookh=24 sunup=13 crowd=13 pole=0|ev=2.0
+launch-morning|launch|bounces=3 spp=40 flight=out/f10.txt t=6.2 lens=33 lookh=40 sunup=9 crowd=13|ev=2.3
+scrapyard|yard|bounces=3 spp=72 haze=3 calm=2|ev=3.8
+arches|arches|bounces=5 spp=48|ev=2.0
+station|orbit|bounces=5 spp=72 lens=25 lx=0.6 lz=-1.2|ev=0.8
+faces|face|w=1920 spp=48 calm=1 ex=2.9|ev=1.2

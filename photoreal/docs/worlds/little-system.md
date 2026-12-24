@@ -251,3 +251,45 @@ Three flights as told:
 > Year 16. They have come back from it. My sum is still on the door. It is correct.
 
 ## 8. Rounds
+
+Pictures were looked at after every drawing and mended at the cause; the sheet `rounds.png` keeps some of the way.
+
+1. **Worlds.** Craters were lumps of noise. Now each lies on the ground as a bowl with a rim and an age. Portraits lit fuller, so that they are not eggs.
+2. **Tupple.** Eyes looked up, arms were webbed to the body, faces were pale. Rest pose opened, eyes set forward, skin greener.
+3. **Site.** Smoke vanished before the sky, since two things that fill one space cannot be sorted by their nearest point. Air and smoke are now one layer. Hall moved into view.
+4. **Moons.** Light came from behind the lander. Sun moved to one side; the engineer faces it.
+5. **A fresh judge** (an assistant shown only the pictures and 26 flights of remarks). Said: funny, the voice consistent; best the engineer asking for a lift and the short visit; the people not to be taken for the game's; the crew left behind not readable; too dark in three; faces turned away; cliffs like cardboard; some remarks unclear or too near cruel. Mended: the rocket is now seen leaving without its crew, some of the crowd look round, light and finer ground, twelve lines rewritten, no two counts in one telling.
+6. **The same judge's first wish was refused:** to change colours and moons until the layout is no longer known. The owner asked for a layout that players recognise.
+
+## 9. What the engine must build
+
+| Piece | There now | Missing | Cost, as counts | Cheapest that still looks right |
+|---|---|---|---|---|
+| Star system record | `system()` gives worlds as cloud/orbital-travel takes them | entry under `imaginedPeople` in the catalogue | 17 worlds, 1 conic each a frame | same |
+| World looks | `draw/src/orb.rs`: two spectra mixed by craters, basins, cracks, caps, seas | port onto the shared planet pages; basins and canyons as edits of its height | about 70 noise reads a pixel without pages; 0 with them | pages at two levels finer than the pixel |
+| Iodine air, methane depth | cross sections in `chemistry.ts` | one more taking-away term per channel in the shared air | 1 exponential more a step | a table by height and sun |
+| Flight | `fly()`, 20 000 steps of 1/50 s | worker call when a slot comes near | 13 ms measured in node on one core; path 0.8 kB a second of flight | same |
+| Program | `coming`, `live`, `programme.json` (200 kB) | loading only what is near; 60 kB if packed | one flight a slot | same |
+| Rocket mesh | `draw/src/stuff.rs` | the shared maker of cloud/spacecraft, when it is there: hand it stages, faults and rods | 40 000 to 150 000 triangles near | one tube a stage under 40 pixels, a point under 1 |
+| Fire and smoke | balls of gas, marched | the engine's one volume march with balls as a primitive | 200 to 700 balls, about 70 steps a ray that meets them | 24 steps, light kept in a coarse grid |
+| Tupple | body record, six poses | walk, panic and joy by cloud/motion; skin at three levels | 38 000 points near | 2 000 at 10 m |
+| Wrecks and flags | 700 or so with place and state | drawing within 50 km of the eye | 1 instance each | a glint from orbit |
+| Remarks | `Teller`, `remark` | place in the field guide and a subtitle | up to 40 flights to be heard first, under a second in a worker | the last six |
+
+Order: system record, looks, program and flights as points of light with a trail, remarks, rockets, people, wrecks.
+
+## 10. Weak points
+
+- Three causes hold badly and say so: Bath's warmth (enough, but short-lived), the giant's heavy moons, and how anyone survives.
+- The layout numbers were typed from memory; the game's wiki could not be reached from this machine. Five distances were confirmed from search listings and the rest by sums that agree within 2 parts in 1000. Methane outside .727 um, and most reflectances, are PRIOR.
+- Stable for as long as was run, which is a ten-thousandth of the system's age.
+- The figures do not walk: the shared motion maker was not joined. Poses are still; in the clip the crowd only hops.
+- The hall, houses and tower are simple shapes made here. They should come from cloud/buildings and cloud/settlements.
+- Landing errors, and the chance of missing a world, are bells with widths typed in.
+- No wind, sloshing or roll in flights. Voyages after orbit are sums, not flown.
+- Clouds from orbit are a painted height, not volumes.
+- Pictures are only in visible light; the program can draw near and thermal infrared (`band=`), but no sheet was made or judged.
+
+## 11. Sources
+
+READ or LISTED: Blair and others 2017 on lava tubes (Icarus 282, abstract); Saiz-Lopez and others 2004 and Spietz and others 2006 on iodine vapour (peak 4.24e-18 cm2 at 533 nm, 2.19e-18 at 500 nm); Karkoschka 1994 on methane, by way of a 2003 study of Saturn (3.86 a km-amagat at 726.5 nm); handbook pages on sulphuric acid (boils near 337 C, 1 mm of mercury at 146 C); Lunar Sample Compendium on the Apollo 15 green glass (iron as in mare basalt, little titanium, fire fountains); player listings for Laythe, Pol, Jool, Dres and Duna; a player's report that the giant's moons do not last under true gravity. PRIOR: Yoshida 1990 (integrator), Peale and others 1979 (tides), Gladman and others 1996 (locking), Barrowman (fins and noses), Wyman and others 2013 (the eye's curves), Fortney and others 2007 (giants' sizes), the 5.8 m^(1/3) rule for fireballs.

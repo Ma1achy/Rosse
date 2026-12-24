@@ -4,3 +4,4 @@ out/
 *.f32
 *.bdy
 __pycache__/
+target2/

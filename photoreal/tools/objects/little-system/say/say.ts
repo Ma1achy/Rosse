@@ -36,11 +36,11 @@ const holds = <T>(list: Remark<T>[], f: T, year: number, of?: string) => list.fi
 export interface Said { plan: string; went: string; after: string }
 /** Flights remembered when choosing a line. */ export const WINDOW = 40;
 /** Remarks for a run of flights, in order. The choice depends only on the flights of the window each one lies in and the window before it, so any flight can be asked for alone (`remark`). */
-export class Teller { private last = new Map<string, number>(); private n = 0;
+export class Teller { private last = new Map<string, number>(); private n = 0; private told = '';
   private take<T>(list: Remark<T>[], f: T, year: number, key: string, of?: string): string {
-    const l = holds(list, f, year, of); let best = l[0]!, top = -Infinity; for (const r of l) { const ago = this.n - (this.last.get(r.text) ?? -1e4), score = Math.min(ago, 90) * (r.if ? 1.35 : 1) + 22 * chance('line', key, r.text); if (score > top) { top = score; best = r; } }
-    this.last.set(best.text, this.n); return best.text; }
-  tell(x: Trip): Said { this.n++; const f = factsOf(x), s = slotsOf(x, f), k = String(x.slot), y = f.year; const said = { plan: fill(this.take(PLAN, f, y, k + 'p'), s), went: fill(this.take(WENT, f, y, k + 'w'), s), after: f.end === 'lost' ? '' : fill(this.take(AFTER, f, y, k + 'a'), s) }; return said; }
+    const l = holds(list, f, year, of); let best = l[0]!, top = -Infinity; for (const r of l) { const ago = this.n - (this.last.get(r.text) ?? -1e4), score = Math.min(ago, 90) * (r.if ? 1.35 : 1) + 22 * chance('line', key, r.text) - (/\{([Bb]efore|rank)\}/.test(r.text) && /\{([Bb]efore|rank)\}/.test(this.told) ? 120 : 0) - (/\{found\}/.test(r.text) ? 14 : 0); if (score > top) { top = score; best = r; } }
+    this.last.set(best.text, this.n); this.told += best.text; return best.text; }
+  tell(x: Trip): Said { this.n++; this.told = ''; const f = factsOf(x), s = slotsOf(x, f), k = String(x.slot), y = f.year; const said = { plan: fill(this.take(PLAN, f, y, k + 'p'), s), went: fill(this.take(WENT, f, y, k + 'w'), s), after: f.end === 'lost' ? '' : fill(this.take(AFTER, f, y, k + 'a'), s) }; return said; }
 }
 /** One flight's remarks, told by a teller who has heard the `WINDOW` flights before it and nothing else. */
 export function remark(run: Trip[]): Said { const t = new Teller(); let out: Said = { plan: '', went: '', after: '' }; for (const x of run.slice(-WINDOW)) out = t.tell(x); return out; }
