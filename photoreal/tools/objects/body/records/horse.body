@@ -45,7 +45,8 @@ loft tailflesh kind=bone k=.03
   tail1 .50 .037 .035 .038
   tail4 .50 .024 .023 .025
   tail6 1.0 .012 .012 .013
-loft neckflesh k=.03
+loft neckflesh k=.04
+  thorax4 .30 .150 .34 .090 1.7 2
   thorax5 .40 .195 .36 .115 1.6 2
   thorax6 .50 .215 .370 .125 1.6 2
   neck1 .50 .205 .315 .115 1.6 2
@@ -86,7 +87,7 @@ knob brow~ head .345 .050 .076 r=.034,.015,.014 k=.020
 knob brow-hind~ head .255 .020 .094 r=.018,.018,.009 k=.020
 ball cheek~ head .60 -.074 .040 r=.105,.034,.020 k=.040
 ball ear-root~ head .025 .048 .046 r=.030,.034,.024 k=.024
-eye eye~ head .350 .018 .078 r=.0215 yaw=58 pitch=8 tilt=-4 open=1.0 h=.60,.46 lid=.0030
+eye eye~ head .350 .018 .083 r=.0215 yaw=58 pitch=8 tilt=-4 open=1.05 h=.74,.58 lid=.0030
 swell lid-top~ head .350 .043 .088 r=.022,.010,.016 amp=.0035
 dent temple-pit~ head .235 .046 .076 r=.022,.014,.018 amp=.0065
 dent nose-side~ head .72 .018 .050 r=.075,.012,.012 amp=.0055

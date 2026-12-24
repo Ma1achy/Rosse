@@ -38,8 +38,8 @@ loft chest k=.02
   thorax2 .20 .080 .380 .155 1.6 2.2
   thorax1 .20 .062 .385 .168 1.8 2.2
   lumbar1 .40 .054 .368 .170 1.9 2.2
-  lumbar2 .40 .054 .330 .163 1.9 2.2
-  lumbar3 .30 .060 .285 .146 1.9 2.1
+  lumbar2 .40 .054 .345 .163 1.9 2.2
+  lumbar3 .30 .060 .305 .146 1.9 2.1
   pelvis .10 .068 .230 .120 1.9 2.0
   pelvis .50 .072 .180 .098 1.9 2.0
   pelvis .82 .060 .130 .076 2 2
@@ -50,7 +50,8 @@ loft tailflesh kind=bone k=.02
   tail3 .50 .012 .011 .015
   tail4 1.0 .005 .005 .008
 # ---- neck: nape muscles above, windpipe and gullet below
-loft neckflesh k=.02
+loft neckflesh k=.028
+  thorax4 .40 .095 .20 .050 1.7 2
   thorax5 .40 .115 .22 .062 1.6 2
   thorax6 .50 .112 .185 .070 1.7 2
   neck1 .50 .094 .158 .069 1.8 2
@@ -110,16 +111,16 @@ swell chin head .93 -.040 .000 r=.018,.010,.014 amp=.0035
 fine nose head .97 0 0 r=.030 edge=.0014
 fine mouth~ head .86 -.021 .022 r=.028 edge=.0018
 # ---- hooves: two halves and two dew claws on each foot
-hoof hoof-out~ toe~ .55 0 .0145 len=.070 wide=.0165 high=.042 slope=52 half=1 out=1 turn=3
-hoof hoof-in~ toe~ .55 0 -.0145 len=.070 wide=.0165 high=.042 slope=52 half=1 out=-1 turn=3
-hoof hhoof-out~ htoe~ .55 0 .0135 len=.066 wide=.0152 high=.040 slope=53 half=1 out=1 turn=3
-hoof hhoof-in~ htoe~ .55 0 -.0135 len=.066 wide=.0152 high=.040 slope=53 half=1 out=-1 turn=3
+hoof hoof-out~ toe~ .55 0 .0145 len=.078 wide=.0185 high=.052 slope=52 half=1 out=1 turn=3
+hoof hoof-in~ toe~ .55 0 -.0145 len=.078 wide=.0185 high=.052 slope=52 half=1 out=-1 turn=3
+hoof hhoof-out~ htoe~ .55 0 .0135 len=.073 wide=.0172 high=.050 slope=53 half=1 out=1 turn=3
+hoof hhoof-in~ htoe~ .55 0 -.0135 len=.073 wide=.0172 high=.050 slope=53 half=1 out=-1 turn=3
 claw dew-out~ pastern~ .15 -.024 .012 len=.020 r=.0085 dir=10,20 curve=20 flat=.7
 claw dew-in~ pastern~ .15 -.024 -.012 len=.020 r=.0085 dir=10,-20 curve=20 flat=.7
 claw hdew-out~ hpastern~ .15 -.024 .012 len=.020 r=.0085 dir=10,20 curve=20 flat=.7
 claw hdew-in~ hpastern~ .15 -.024 -.012 len=.020 r=.0085 dir=10,-20 curve=20 flat=.7
 ear ear~ ear~ 0 0 0 len=.200 wide=.050 roll=160,92,50 bend=.10 tip=1.5 t=.0042
-antler antler~ head .185 .046 .030 len=.92 r=.0225 tines=5 spread=.72 on=1
+antler antler~ head .185 .046 .030 len=.92 r=.0265 tines=5 spread=.74 on=1
 # ---- skin and fat
 skin * thick=.0020 gap=.006 slide=.6 edge=.0075
 skin thorax*,lumbar* thick=.0024 gap=.022 slide=.9 edge=.0090

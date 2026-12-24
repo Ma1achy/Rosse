@@ -50,8 +50,8 @@ knob hip-point~ pelvis .02 -.012 .098 r=.026,.018,.014 k=.026
 knob croup~ pelvis .06 .048 .022 r=.036,.018,.016 k=.022
 knob seat~ pelvis .97 .000 .052 r=.026,.022,.017 k=.022
 muscle rump~ lumbar3 .55 .024 .050 : pelvis .30 .022 .062 : femur .02 -.030 .036  w=.040,.062,.024 t=.034 belly=.52 tend=.02,.10 k=.012
-muscle thigh-broad~ pelvis .72 .030 .042 : femur .38 -.092 .052 : tibia .16 -.004 .028  w=.042,.078,.058 t=.029 belly=.45 tend=.02,.10 k=.010
-muscle thigh-hind~ pelvis .98 .010 .046 : femur .62 -.146 .034 : tibia .42 -.030 .010  w=.026,.034,.022 t=.032 belly=.45 tend=.02,.12 k=.010
+muscle thigh-broad~ pelvis .72 .030 .042 : femur .38 -.088 .050 : tibia .16 -.012 .028 : tibia .46 -.014 .020  w=.042,.076,.056,.022 t=.028 belly=.36 tend=.02,.18 k=.012
+muscle thigh-hind~ pelvis .98 .010 .046 : femur .62 -.140 .036 : tibia .30 -.052 .014 : tibia .62 -.040 .006  w=.026,.036,.028,.012 t=.031 belly=.36 tend=.02,.22 k=.014
 muscle thigh-inner~ pelvis .99 -.018 .030 : femur .55 -.112 -.002 : femur .97 -.022 -.026  w=.038,.056,.030 t=.032 belly=.5 tend=.02,.05 k=.014
 muscle gracilis~ pelvis .80 -.075 .006 : femur .70 -.050 -.038 : tibia .22 -.010 -.022  w=.055,.062,.034 t=.012 tend=.04,.08 k=.014
 muscle thigh-front~ femur .04 .018 .010 : femur .55 .040 .016 : tibia .02 .034 .004  w=.030,.044,.018 t=.034 belly=.48 tend=.02,.10 k=.010
@@ -88,9 +88,9 @@ loft shank~ kind=bone k=.010
   tibia .75 .020 .036 .0070
   tibia .93 .019 .034 .0070
   tarsus .10 .016 .030 .0070
-muscle calf~ femur .88 -.026 .012 : tibia .35 -.034 .008 : tarsus -.02 -.052 .000  w=.020,.024,.007 t=.024 belly=.30 tend=.0,.50 k=.007
-muscle calf-in~ femur .88 -.026 -.014 : tibia .35 -.034 -.008 : tarsus -.02 -.051 .000  w=.016,.020,.007 t=.020 belly=.30 tend=.0,.50 k=.007
-muscle shin~ tibia .02 .014 .022 : tibia .35 .016 .012 : mtars .02 .018 .000  w=.018,.020,.008 t=.016 belly=.30 tend=.02,.42 k=.006
+muscle calf~ femur .85 -.034 .014 : tibia .38 -.044 .010 : tarsus -.02 -.052 .000  w=.028,.033,.008 t=.029 belly=.34 tend=.0,.42 k=.012
+muscle calf-in~ femur .85 -.034 -.014 : tibia .38 -.042 -.010 : tarsus -.02 -.051 .000  w=.024,.028,.008 t=.024 belly=.34 tend=.0,.42 k=.012
+muscle shin~ tibia .02 .016 .022 : tibia .38 .020 .014 : mtars .02 .018 .000  w=.022,.026,.009 t=.021 belly=.32 tend=.02,.38 k=.010
 muscle shin-side~ tibia .06 -.002 .026 : tibia .45 -.006 .018 : tarsus .6 .004 .016  w=.014,.015,.005 t=.012 belly=.35 tend=.02,.45 k=.005
 muscle deep-bender~ tibia .10 -.020 -.002 : tibia .55 -.020 -.002 : tarsus .10 -.022 -.012  w=.016,.014,.007 t=.015 belly=.35 tend=.02,.35 k=.006
 loft hock~ kind=bone k=.015
@@ -99,6 +99,7 @@ loft hock~ kind=bone k=.015
   tarsus .45 .0190 .0190 .0205 2.6
   mtars .02 .0175 .0165 .0185 2.4
   mtars .12 .0145 .0135 .0150 2.3
+knob hock-front~ tibia .93 .013 .002 r=.030,.011,.011 k=.014
 loft heel~ kind=bone k=.008
   tarsus -.08 .012 .008 .0095 f=-.044
   tarsus .20 .016 .011 .0105 f=-.036
