@@ -132,7 +132,9 @@ For long the percentage hardly moved, but what was named did. At first it was th
 | 2 | Air under trees shaded (the milky veil); light kept in the world | - |
 | 3, 4 | 64 rays | rendering, 97 % |
 | 5 | Beech bark with wrinkles and limb scars; log with bark edges and grained wood; three times the litter, rotted below; sunlight kept by width; sample sets scrambled | rendering, 96 % |
-| 6, 7 | Directions of light learnt; leaves drift against log and trunks; sagging log; sun from the side | @@B7@@ |
+| 6, 7 | Directions of light learnt; leaves drift against log and trunks; sagging log; sun from the side | - |
+| 8 | The same with the second camera curve, 3024 x 1890, 64 samples (260 rays) a pixel | rendering, 96 %. "The big trunk reads as cast concrete", named first by all three judges |
+| Final | Stems lean and are fluted; roots of their own strength and direction; beech bark in large patches; old bark broken into plates | @@BF@@ |
 
 **C, the lake shore**
 
@@ -181,7 +183,11 @@ For long the percentage hardly moved, but what was named did. At first it was th
 | C0 | 2.47 | 28.0 | 0.04 | 0.06 | 0.09 | 0.13 | 73 | 132 | 229 | 0.14 |
 | C2 | 2.34 | 7.1 | 0.12 | 0.08 | 0.09 | 0.11 | 45 | 129 | 228 | 0.31 |
 | C6 | 2.42 | 8.7 | 0.10 | 0.07 | 0.08 | 0.11 | 47 | 129 | 228 | 0.30 |
-@@FINROWS@@
+| **A final** | 2.14 | 21.4 | 0.18 | 0.14 | 0.14 | 0.14 | 19 | 131 | 241 | 0.28 |
+| **B final** | 1.95 | 6.1 | 0.36 | 0.30 | 0.28 | 0.23 | 1 | 66 | 241 | 0.45 |
+| **C final** | 2.34 | 12.5 | 0.13 | 0.09 | 0.09 | 0.12 | 36 | 144 | 240 | 0.30 |
+
+(The wood's row is round 8.)
 
 - Every row above the finals was developed with the first camera curve; the finals use the second.
 - Contrast of the valley stays under the palace's at every size. Part of that is the subject: a bare pale valley under a high sun has little that is dark.
@@ -199,8 +205,13 @@ In the order the last judges named them, and what we think the cause is.
 3. The scree at its foot is soft, streaked cones. Cause: no stones are drawn beyond 2.6 km, and the speckle there is too fine and too weak.
 4. *Long look:* soft benches smear beside crisp blocks; pale pebbles of one size like confetti at the right; foreground stones too alike in colour and form, without clean breaks.
 
-**B, wood** (@@BW@@)
-@@BG@@
+**B, wood** (@@BF@@)
+@@BGIVES@@
+Named in round 8 and not yet cured:
+- Litter: too few outlines, stiff, matt, clean-edged; real litter is torn, layered, half rotted, with some sheen. We draw no gloss at all.
+- Log: bark in ripples more than plates; bare wood without deep cracks or stain; a blunt end; moss of one colour with a hard rim.
+- Fronds are combs, evenly spaced; the far slope loses its leaves beyond 52 m and turns to mounds.
+- Everything is equally sharp and no gap of sky burns out.
 
 **C, lake** (88 %)
 1. *First second:* the cliff is pale, evenly ribbed and as crisp as the near trees. Same cause as A2; and no dark water stains large enough to see from there.
