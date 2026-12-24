@@ -15,6 +15,8 @@ def tethra():   # a moon with sea air
     return World('tethra', 4.7e6, 7.1, 1.1e5, O.AIR, [[1.1e5, 292], [2.4e4, 220], [5e3, 215], [100., 240], [1., 200]], 1.2e5, [Particles('sea haze', .11, low(1200.), DAMP), Particles('high haze', .02, low(8000.), (.15, .3, 1.44, .003))], ozone_du=250., ground=W.SEA)
 def dyad():     # dry, 0.75 bar, a little pale dust
     return World('dyad', 5.6e6, 8.0, 7.5e4, O.AIR, [[7.5e4, 291], [1.8e4, 215], [4e3, 212], [100., 240], [1., 200]], 1.0e5, [Particles('dust', .07, low(1800.), DUST), Particles('high haze', .015, low(8000.), (.15, .3, 1.44, .003))], ozone_du=200., ground=[[.4, .38], [.55, .46], [.7, .52]])
+def aloft():     # hydrogen and helium at 1.4 bar and 21 C: only the air between the eye and what hangs near it
+    return World('aloft', 5.8e7, 10.5, 1.43e5, {'H2': .86, 'He': .14}, [[1.43e5, 294], [6e4, 280], [1e4, 230], [1e3, 210], [10., 210]], 5.0e5, [Particles('haze', .05, low(6.0e4), DAMP)], ground=[[.4, .55], [.7, .55]])
 def halyard():  # eight bars of nitrogen and carbon dioxide at 95 C: thick air with a floor of warm fog
     return World('halyard', 6.6e6, 10.4, 8.0e5, {'N2': .60, 'CO2': .40}, [[8e5, 368], [2.5e5, 290], [4e4, 215], [5e3, 190], [100., 180], [1., 175]], 9.0e4, [Particles('brown haze', .22, low(5200.), (.22, .4, 1.5, [[.38, .020], [.46, .011], [.55, .006], [.70, .003]]))], ground=[[.4, .06], [.55, .10], [.7, .14]])
 def mere():     # cold nitrogen and methane under an organic haze, thinner than Titan's so that a far shore can be seen
@@ -25,7 +27,7 @@ def ebb():      # soft wet sea air
     return World('ebb', 6.7e6, 9.4, 1.25e5, O.AIR, [[1.25e5, 290], [2.4e4, 218], [5e3, 217], [100., 250], [1., 200]], 1.1e5, [Particles('sea haze', .24, low(900.), DAMP), Particles('high haze', .02, low(8000.), (.15, .3, 1.44, .003))], ozone_du=300., ground=[[.4, .07], [.55, .08], [.7, .08]])
 def nox():      # hydrogen keeps the inner heat in: no star needed. The lowest air only, where its light goes
     return World('nox', 7.2e6, 12.5, 8.6e6, {'H2': .87, 'He': .13}, [[8.6e6, 291], [1e6, 165], [1e5, 95], [1e4, 50], [1e2, 40], [1., 40]], 4.0e5, [Particles('ammonia haze', .10, low(3.0e4), (.4, .4, 1.42, .0005))], ground=[[.4, .04], [.55, .05], [.7, .05]])
-RECORDS = dict(limn=limn, tethra=tethra, dyad=dyad, halyard=halyard, mere=mere, salina=salina, ebb=ebb, nox=nox)
+RECORDS = dict(limn=limn, tethra=tethra, dyad=dyad, aloft=aloft, halyard=halyard, mere=mere, salina=salina, ebb=ebb, nox=nox)
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     for n in sys.argv[2:] or RECORDS: A.export(RECORDS[n](), f'{sys.argv[1]}/{n}.air'); print(n, flush=True)
