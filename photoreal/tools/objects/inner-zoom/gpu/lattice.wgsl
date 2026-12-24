@@ -17,13 +17,13 @@ fn tex(i: vec3i) -> f32 { let n = i32(p.n); let q = ((i % n) + n) % n; return bl
 fn field(v: vec3f) -> f32 { let f = share(v) * f32(p.n); let i = floor(f); let t = f - i; let j = vec3i(i);
   let a = mix(mix(tex(j), tex(j + vec3i(1, 0, 0)), t.x), mix(tex(j + vec3i(0, 1, 0)), tex(j + vec3i(1, 1, 0)), t.x), t.y); let b = mix(mix(tex(j + vec3i(0, 0, 1)), tex(j + vec3i(1, 0, 1)), t.x), mix(tex(j + vec3i(0, 1, 1)), tex(j + vec3i(1, 1, 1)), t.x), t.y); return mix(a, b, t.z); }
 // the face is c, sheets lie one over another; each is cut back along a wandering line, so its edge is a step
-fn top(v: vec3f) -> f32 { let s = share(v); return -0.5 * floor((s.x * 0.9 + s.y * 0.35 + 0.8 * sin(s.y * 0.55 + 1.0) + 40.0) / 6.0) + 3.4; }
-fn solid(v: vec3f) -> f32 { let h = share(v).z - top(v); return field(v) - p.level - 14.0 * max(h, 0.0); }
+fn top(v: vec3f) -> f32 { let s = share(v); return -0.5 * floor((s.x * 0.9 + s.y * 0.35 + 0.8 * sin(s.y * 0.55 + 1.0) + 41.0) / 3.6) + 5.25; }
+fn solid(v: vec3f) -> f32 { let h = share(v).z - top(v); return field(v) - p.level - 30.0 * max(h, 0.0); }
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) g: vec3u) {
   if (any(g.xy >= p.size)) { return; }
-  let px = p.field / f32(p.size.x); let u = vec2f((f32(g.x) + 0.5 - 0.5 * f32(p.size.x)) * px, (0.5 * f32(p.size.y) - f32(g.y) - 0.5) * px); let d = p.ahead.xyz; var o = p.eye.xyz + p.right.xyz * u.x + p.up.xyz * u.y; let c = p.c.z; o += d * ((share(o).z - 4.2) * c / max(-d.z, 1e-3));
+  let px = p.field / f32(p.size.x); let u = vec2f((f32(g.x) + 0.5 - 0.5 * f32(p.size.x)) * px, (0.5 * f32(p.size.y) - f32(g.y) - 0.5) * px); let d = p.ahead.xyz; var o = p.eye.xyz + p.right.xyz * u.x + p.up.xyz * u.y; let c = p.c.z; o += d * ((share(o).z - 5.0) * c / max(-d.z, 1e-3)); // start just over the highest sheet
   let dt = 0.24; var t = 0.0; var hit = false; for (var i = 0u; i < p.steps; i++) { if (solid(o + d * t) > 0.0) { hit = true; break; } t += dt; }
   var v = 0.0; if (hit) { var a = t - dt; var b = t; for (var i = 0; i < 5; i++) { let m = 0.5 * (a + b); if (solid(o + d * m) > 0.0) { b = m; } else { a = m; } } let q = o + d * b; let e = 0.14; let n = -normalize(vec3f(solid(q + vec3f(e, 0, 0)) - solid(q - vec3f(e, 0, 0)), solid(q + vec3f(0, e, 0)) - solid(q - vec3f(0, e, 0)), solid(q + vec3f(0, 0, e)) - solid(q - vec3f(0, 0, e))));
-    let open = clamp(0.5 - 0.10 * (field(q + n * 1.2) - p.level), 0.15, 1.0); v = (0.10 + 0.9 * max(dot(n, normalize(vec3f(-0.6, 0.5, 0.62))), 0.0)) * open * exp((share(q).z - 3.4) * 0.35); }
+    let open = clamp(0.5 - 0.10 * (field(q + n * 1.2) - p.level), 0.15, 1.0); v = (0.10 + 0.9 * max(dot(n, normalize(vec3f(-0.6, 0.5, 0.62))), 0.0)) * open * exp((share(q).z - 1.0) * 0.5); }
   img[g.y * p.size.x + g.x] = v;
 }
