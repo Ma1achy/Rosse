@@ -65,3 +65,5 @@ export const sameGalaxy = (a: ObjectAddress, b: ObjectAddress) => has(a) && a.en
 export type FrameName = 'universe' | 'galaxy' | 'system' | 'body';
 /** The frame an address names, whose unit its offsets are in. */
 export const frameOf = (a: ObjectAddress): FrameName => a.body && (a.body.planet !== undefined || a.body.moon !== undefined || a.body.star !== undefined) ? 'body' : a.inner ? 'system' : has(a) ? 'galaxy' : 'universe';
+/** One text for one object, whatever order its fields were written in. */
+export const addressKey = ({ galaxy: g, entry, as, inner: i, body: b }: ObjectAddress) => JSON.stringify([g && [g.level, g.cell, g.path], entry, as, i && [i.family, i.cell, i.index], b && [...SMALL.map(k => b[k]), b.point && [b.point.face, b.point.depth, b.point.x, b.point.y]]]);

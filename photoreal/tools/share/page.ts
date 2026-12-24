@@ -1,3 +1,4 @@
+import { addressKey } from '../../src/share/address';
 import { harm, PROFILES } from '../../src/share/harm';
 import { readText, type Read } from '../../src/share/link';
 import { DESIGNS, print, type Design, type Picture } from '../../src/share/print';
@@ -43,7 +44,7 @@ async function update() {
 }
 for (const id of ['scene', 'bare', 'design', 'name']) $(id).addEventListener('input', () => void update());
 $('share').onclick = () => void send({ text: exact, picture: blob }).then(s => { $('sent').textContent = s; });
-const through = async (id: string) => { const h = await harm(blob, PROFILES.find(p => p.id === id)!), r = await readBlob(h); return { h, r, right: r.ok && JSON.stringify(r.found.short?.at) === JSON.stringify(EXAMPLES[Number(scene.value)]!.short?.at) }; };
+const through = async (id: string) => { const h = await harm(blob, PROFILES.find(p => p.id === id)!), r = await readBlob(h); return { h, r, right: r.ok && addressKey(r.found.short?.at ?? {}) === addressKey(EXAMPLES[Number(scene.value)]!.short?.at ?? {}) }; };
 $('harm').onclick = () => void through(service.value).then(({ h, r }) => { $('harmed').textContent = ` ${Math.round(h.size / 1000)} kB, ${r.ok ? 'place found' : r.why}`; show(r); });
 $('all').onclick = async () => {
   const t = $<HTMLTableElement>('table'); t.replaceChildren();
