@@ -100,7 +100,7 @@ export class ControlsMenu {
     const l = this.p.list(s.id, d), idle = this.o.idle?.has(s.action.id), now = this.ask?.slot === s, r = el('div', `row${now ? ' now' : ''}${idle ? ' idle' : ''}`, this.say(s.label, 'name', idle ? `${s.label}, nothing answers this yet` : s.label));
     r.dataset.slot = s.id;
     for (const place of [0, 1]) {
-      const t = l[place], b = t ? binding(t)! : undefined; if (place > l.length) continue;
+      const t = l[place], b = t ? binding(t)! : undefined; if (place > l.length) { r.append(el('span', 'cell')); continue; }
       r.append(this.button([b ? this.pic(b) : this.say(place ? '+' : '-', 'dim', '')], `${s.label}: ${b ? words(b, this.o.layout, this.family) : place ? 'add a second' : 'none'}`, () => this.start(s, d, place), b || !place ? 'cell' : 'cell more', `${s.id} ${place}`));
     }
     if (this.p.changed(s.id, d)) r.append(this.button([this.say('↺', 'dim', '')], `${s.label}: back to the usual`, () => { this.p.reset(s.id, d); this.kept(`${s.label} is as it was`); }, 'undo', `${s.id} undo`));

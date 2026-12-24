@@ -20,9 +20,9 @@
 .cam-menu .row.idle .name { color: var(--dim); }
 .cam-menu .cell { min-width: 44px; min-height: 38px; padding: 4px 8px; display: inline-flex; align-items: center; justify-content: center; }
 .cam-menu .more { visibility: hidden; } .cam-menu .row:hover .more, .cam-menu .row:focus-within .more { visibility: visible; }
-.cam-menu .undo { padding: 8px; order: 1; } .cam-menu .cell { order: 2; }
+.cam-menu .undo { padding: 8px; order: 1; } .cam-menu .cell { order: 2; } .cam-menu span.cell { visibility: hidden; }
 .cam-menu .words { display: inline-flex; flex-wrap: wrap; gap: 0 8px; }
-.cam-menu .word { padding: 8px 12px; } .cam-menu .word[aria-pressed=true] { color: var(--mark); }
+.cam-menu .word { padding: 8px 12px; } .cam-menu .word[aria-pressed=true]:not(:focus) { color: var(--mark); }
 .cam-menu .wide { display: block; width: 100%; padding: 14px 18px; } .cam-menu .hot { color: var(--mark); }
 .cam-menu button:hover { background: #343431; }
 .cam-menu button:focus, .cam-menu button:focus-visible, .cam-menu input:focus-visible { outline: none; background: var(--mark); color: #080809; }
