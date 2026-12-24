@@ -40,4 +40,41 @@ Merges of these branches with this one were tried with `git merge-tree` for all 
 
 Tests: 21 in Python, 10 in the tracer.
 
-@@PROOF@@
+- **Whites:** by day the exposure opens by up to .7 stops while no hundredth of the picture comes near paper white. In space there is no evening, so no evening darkening.
+
+## 3. Proof on three things
+
+Things unchanged, light and stand by the chooser; pictures on `cloud/light-everywhere-images`, OLD left, NEW right, 1600 x 1000 each.
+
+| Thing | OLD | NEW | Marks OLD, colour / grey | NEW | Better |
+|---|---|---|---|---|---|
+| Viaduct (settlements) | maker's camera, high sun, shadows lifted by .2 | sun 27 degrees up: day, not sunset | 3.5 / 3 | 5 / 5.5 | NEW |
+| Canal street (architecture) | sun set by hand at 17 degrees | sun 11 degrees up, broken cloud after rain; same camera | **7 / 6.5** | 6.5 / 6 | **OLD** |
+| Turning wheel (space) | maker's camera | another stand, exposed for the lit hull | 5 / 4.5 | 6 / 7 | NEW |
+
+Marks are from round 4. Viaduct and wheel changed stand as well as light, so they show what the default gives, not light alone.
+
+**The canal was lost, twice** (rounds 1 and 4). Its maker had chosen a good low sun by hand. That sun is not on the sun's path at the latitude and day typed in here (52 degrees, late October), and the scores of the two differ by .03 or less: the score tells dull from good, not good from better. A maker who has a good light should keep it, by `sun=`.
+
+**The viaduct's bay is not the published one.** Its longitude was never recorded. Both sides were drawn anew from one stretch of coast of the same world.
+
+## 4. Rounds, each with a fresh judge who saw only pictures, in colour and in grey
+
+| Round | Viaduct | Canal | Wheel | What it changed |
+|---|---|---|---|---|
+| 1 | 5 / 5 | 6 / 5 | 6 / 7 | clouds with flat floors and streaks: remade; a street too dark: exposure opens |
+| 2 | 6.5 / 5 | 6.5 / 6 | 6 / 7 | sun too much behind the camera: tighter rule; engine 3.5 / 3: its meter read the sky |
+| 3 | 5.5 / 5 | 6.5 / 5.5 | 5 / 5.5 | a wall as bright as the cloud: scored lower; grey whites and a dark hull: exposure |
+| 4 | 5 / 5.5 | 6.5 / 6 | 6 / 7 | engine 5 / 4 |
+
+Marks of different judges are not one scale. **The marks hardly rose over the rounds.** No picture was called a still from a fine film; the job's aim is not reached there.
+
+## 5. What is still wrong
+
+- Viaduct: the wall is one even tone. No shade of a cloud lies across it, though the chooser may move the clouds.
+- Arches over bright water look too black to two judges. The mirrored sun is asked for directly; it does not reach these faces at this hour.
+- Canal: the lower two thirds are even shade; the water is milky with lines like a map's; a hole in the cloud has a cut edge.
+- Wheel: little of the Earth's light shows on the dark side; thin masts are speckled. Its tracer was not changed.
+- Clouds cost most of a picture's time and are plainer than those of whole-weather.
+- The joined tracer for the peoples' and creatures' jobs builds and passes its tests; no picture was drawn with it. No branch but this one has been switched over: the merges were tried here and not pushed.
+
