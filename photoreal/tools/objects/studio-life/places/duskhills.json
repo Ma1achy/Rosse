@@ -1,0 +1,121 @@
+{
+ "v": 1,
+ "id": "duskhills",
+ "name": "Duskhills: the flat land gets up",
+ "world": "",
+ "why": "the air grows lighter by three parts in a hundred each evening, and deep gravel lets its breath out under a tight lid of turf; two hours in eight seconds",
+ "sky": {
+  "star": [5700, 0.00024],
+  "sun": [22, 9],
+  "gas": 0.11,
+  "haze": [0.22, 1.1],
+  "hazeg": 0.7,
+  "cloud": 0.22,
+  "warm": 298
+ },
+ "stuffs": {
+  "turf": {
+   "skin": "dull",
+   "refl": [[0.465, 0.075], [0.55, 0.135], [0.61, 0.115], [0.9, 0.23225]],
+   "rough": 0.6,
+   "bump": 0.7,
+   "grain": 0.05,
+   "refl2": [[0.465, 0.09], [0.55, 0.165], [0.61, 0.17], [0.9, 0.2795]],
+   "patch": 3,
+   "sharp": 0.4
+  },
+  "brass": {
+   "skin": "dull",
+   "refl": [[0.465, 0.08], [0.55, 0.2], [0.61, 0.3], [0.9, 0.455]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "land": {
+  "layers": [
+   {
+    "kind": "noise",
+    "size": 160,
+    "amp": 0.5
+   },
+   {
+    "kind": "cells",
+    "size": 74,
+    "amp": 9.5,
+    "sharp": 1.7,
+    "seed": 9,
+    "rise": [0.6, 7.4, 0.03]
+   },
+   {
+    "kind": "cells",
+    "size": 21,
+    "amp": 1,
+    "sharp": 2,
+    "seed": 12,
+    "rise": [0.2, 6, 0.12]
+   },
+   {
+    "kind": "noise",
+    "size": 3,
+    "amp": 0.05
+   }
+  ],
+  "stuff": "turf",
+  "far": 7000,
+  "tones": [
+   {
+    "where": [
+     {
+      "kind": "cells",
+      "size": 74,
+      "amp": 1,
+      "sharp": 1.7,
+      "seed": 9
+     }
+    ],
+    "low": [0.62, 0.58, 0.5],
+    "high": [1.1, 1.1, 1],
+    "from": 0.05,
+    "to": 0.6
+   }
+  ]
+ },
+ "cast": [
+  {
+   "thing": "awl",
+   "spots": [[21, 6, 200, 1.2, 1], [34, -9, 150, 1.2, 2], [58, 14, 100, 1.2, 3], [90, -20, 30, 1.2, 1]]
+  },
+  {
+   "thing": "tufting",
+   "n": 6000,
+   "box": [2, -60, 120, 60],
+   "gap": 0.5,
+   "size": [0.6, 1.5],
+   "forms": 5,
+   "tint": 0.4,
+   "where": [
+    {
+     "kind": "cells",
+     "size": 21,
+     "amp": 1,
+     "sharp": 2,
+     "seed": 12
+    }
+   ],
+   "over": 0.3
+  }
+ ],
+ "cams": {
+  "one": {
+   "eye": [0, 0, 1.7],
+   "look": [40, 1, 4.5],
+   "fov": 58,
+   "sun": [22, 9],
+   "sunTo": [17, 0.8, 8]
+  }
+ },
+ "film": {
+  "ev": -0.3
+ }
+}

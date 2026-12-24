@@ -1,0 +1,109 @@
+{
+ "v": 1,
+ "id": "dawnplain",
+ "name": "Skipcoin: dawn arrives",
+ "world": "",
+ "why": "a two-layered dome snaps inside out at one exact warmth, and the edge of day runs over this moon at 6 m a second",
+ "sky": {
+  "star": [5800, 0.00007],
+  "sun": [8, 1.1],
+  "gas": 0,
+  "haze": [0.000001, 1],
+  "scale": 100000,
+  "stars": 0.35,
+  "warm": 180
+ },
+ "stuffs": {
+  "dust": {
+   "skin": "dull",
+   "refl": [[0.465, 0.11], [0.55, 0.12], [0.61, 0.13], [0.9, 0.22550000000000003]],
+   "rough": 0.95,
+   "bump": 0.4,
+   "grain": 0.015,
+   "refl2": [[0.465, 0.08], [0.55, 0.084], [0.61, 0.09], [0.9, 0.17149999999999999]],
+   "patch": 0.8,
+   "sharp": 0.45
+  },
+  "rock": {
+   "skin": "dull",
+   "refl": [[0.465, 0.1], [0.55, 0.11], [0.61, 0.12], [0.9, 0.21200000000000002]],
+   "rough": 0.6,
+   "bump": 0.6,
+   "grain": 0.05
+  }
+ },
+ "land": {
+  "layers": [
+   {
+    "kind": "noise",
+    "size": 9,
+    "amp": 0.22
+   },
+   {
+    "kind": "noise",
+    "size": 0.8,
+    "amp": 0.016
+   },
+   {
+    "kind": "mound",
+    "at": [7, 3.5],
+    "r": 2.2,
+    "amp": -0.25,
+    "sharp": 0.2,
+    "seed": 3
+   },
+   {
+    "kind": "hills",
+    "size": 900,
+    "amp": 10,
+    "from": 900,
+    "to": 3000
+   }
+  ],
+  "stuff": "dust",
+  "far": 6000
+ },
+ "stones": [
+  {
+   "stuff": ["rock"],
+   "cover": 0.02,
+   "min": 0.008,
+   "max": 0.5
+  }
+ ],
+ "cast": [
+  {
+   "thing": "skipcoin",
+   "n": 30000,
+   "box": [-3, -24, 46, 24],
+   "gap": 0.16,
+   "size": [0.7, 1.25],
+   "forms": 4,
+   "yaw": [0, 360],
+   "lie": 1,
+   "tint": 0.35,
+   "leap": {
+    "dir": 188,
+    "speed": 7,
+    "late": 0.9,
+    "far": 1.6,
+    "high": 0.62,
+    "flips": 3,
+    "g": 1.62
+   }
+  }
+ ],
+ "cams": {
+  "one": {
+   "eye": [-3.4, 0, 0.34],
+   "look": [8, 0.3, 0.42],
+   "fov": 56,
+   "sun": [8, 0.9],
+   "sunTo": [8, 3.4, 7]
+  }
+ },
+ "film": {
+  "ev": -6.4,
+  "auto": 0
+ }
+}

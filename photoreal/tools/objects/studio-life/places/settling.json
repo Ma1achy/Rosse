@@ -6,10 +6,10 @@
  "why": "hard light turns methane high up to brown grains; 3 g a day on each square metre is all the food there is",
  "sky": {
   "star": [5000, 0.0002],
-  "sun": [40, 74],
+  "sun": [215, 72],
   "gas": 0.25,
   "haze": [1.7, 1.5],
-  "white": [[0.465, 0.55], [0.55, 0.86], [0.61, 0.975]],
+  "white": [[0.465, 0.3], [0.55, 0.72], [0.61, 0.97]],
   "hazeg": 0.45,
   "scale": 9000,
   "cloud": 0,
@@ -123,11 +123,10 @@
   "one": {
    "eye": [4, -7, 1.1],
    "look": [21, -1, 22],
-   "fov": 78,
-   "abs": false
+   "fov": 78
   }
  },
  "film": {
-  "ev": 0.1
+  "ev": -0.35
  }
 }

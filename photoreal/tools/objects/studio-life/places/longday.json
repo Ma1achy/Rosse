@@ -6,7 +6,7 @@
  "why": "no air, a day of 20 of ours, +90 to -130 degrees; what shrinks more than what it holds is a clamp every night",
  "sky": {
   "star": [5800, 0.00007],
-  "sun": [106, 5],
+  "sun": [-72, 7],
   "gas": 0,
   "haze": [0.000001, 1],
   "scale": 100000,
@@ -63,9 +63,9 @@
    {
     "kind": "hills",
     "size": 700,
-    "amp": 160,
-    "from": 300,
-    "to": 2500
+    "amp": 70,
+    "from": 500,
+    "to": 2600
    }
   ],
   "stuff": "dust",
@@ -102,7 +102,7 @@
   }
  },
  "film": {
-  "ev": -7.6,
+  "ev": -7,
   "auto": 0
  }
 }

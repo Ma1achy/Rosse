@@ -3,12 +3,12 @@
  "id": "attendant",
  "name": "Attendant",
  "web": "one-table",
- "base": "followers that wait sixty years",
+ "base": "walking doorways, followers",
  "option": "imaginedLife",
- "seed": 2330,
+ "seed": 2229,
  "size": 1,
  "view": {
-  "az": 285
+  "az": 200
  },
  "stuffs": {
   "hide": {
@@ -31,65 +31,79 @@
  },
  "parts": [
   {
-   "name": "cloak",
+   "name": "arch",
    "make": "sheet",
    "stuff": "hide",
    "at": {
-    "how": "one",
+    "how": "ring",
     "n": 1,
-    "lift": 0.05
+    "r": 0.32,
+    "tilt": 0.1,
+    "turn": 0.75
    },
    "path": {
-    "L": 1.75,
-    "bend": [-0.3, 0, 0.5, 3.2, 6.5],
-    "n": 30
+    "L": 2.35,
+    "side": 0,
+    "bend": [-0.8, -0.8, -5, -9.5, -5, -0.8, -0.8],
+    "n": 34
    },
-   "w": [0.3, 0.32, 0.27, 0.18, 0.11, 0.09, 0.07, 0.02],
+   "w": [0.05, 0.1, 0.17, 0.21, 0.17, 0.1, 0.05],
    "sheet": {
-    "cup": -2.3,
-    "thick": 0.03,
-    "ribs": 7,
+    "cup": -1.2,
+    "thick": 0.035,
+    "ribs": 5,
     "rib": 0.05,
-    "n": 36
-   }
-  },
-  {
-   "name": "foot",
-   "make": "tube",
-   "stuff": "pale",
-   "at": {
-    "how": "ring",
-    "n": 2,
-    "r": 0.09,
-    "lift": 0.35,
-    "tilt": 3.05,
-    "turn": 0.25
+    "n": 38
    },
-   "path": {
-    "L": 0.36,
-    "n": 4
-   },
-   "w": [0.03, 0.02, 0.035]
-  },
-  {
-   "name": "hand",
-   "make": "tube",
-   "stuff": "pale",
-   "at": {
-    "how": "ring",
-    "n": 2,
-    "r": 0.16,
-    "lift": 0.72,
-    "tilt": 2.7,
-    "turn": 0.13,
-    "twist": -0.26
-   },
-   "path": {
-    "L": 0.42,
-    "bend": -0.7,
-    "n": 8
-   },
-   "w": [0.02, 0.013, 0.016, 0.006]
+   "kids": [
+    {
+     "name": "toe",
+     "make": "tube",
+     "stuff": "pale",
+     "at": {
+      "how": "along",
+      "n": 2,
+      "from": 0,
+      "to": 0.012,
+      "tilt": 1.5
+     },
+     "path": {
+      "L": 0.09,
+      "n": 3
+     },
+     "w": [0.02, 0.03]
+    },
+    {
+     "name": "head",
+     "make": "flesh",
+     "stuff": "hide",
+     "at": {
+      "how": "along",
+      "n": 1,
+      "from": 0.5,
+      "to": 0.5,
+      "tilt": 1.571,
+      "twist": 0,
+      "turn": 0.5
+     },
+     "flesh": {
+      "lines": [
+       {
+        "from": [0, 0, 0],
+        "to": [0, 0, 0.22],
+        "w": [0.05, 0.04]
+       },
+       {
+        "from": [0, 0, 0.22],
+        "to": [0.03, 0, 0.33],
+        "w": [0.06, 0.03]
+       }
+      ],
+      "blend": 0.04,
+      "cell": 0.01
+     }
+    }
+   ]
   }
  ]
 }

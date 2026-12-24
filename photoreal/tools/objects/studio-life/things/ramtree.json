@@ -5,7 +5,7 @@
  "web": "ram",
  "base": "leaves above, water below, one pipe",
  "option": "imaginedLife",
- "seed": 512,
+ "seed": 411,
  "size": 1,
  "stuffs": {
   "bark": {

@@ -1,0 +1,92 @@
+{
+ "v": 1,
+ "id": "pressling",
+ "name": "Pressling",
+ "web": "answers",
+ "base": "round pressers, leavers of tracks",
+ "option": "imaginedLife",
+ "seed": 310,
+ "size": 1,
+ "stuffs": {
+  "white": {
+   "skin": "dull",
+   "refl": [[0.465, 0.64], [0.55, 0.68], [0.61, 0.7], [0.9, 0.8]],
+   "rough": 0.4,
+   "bump": 0.25,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.5], [0.55, 0.53], [0.61, 0.55], [0.9, 0.7925000000000002]],
+   "patch": 0.08,
+   "sharp": 0.45
+  },
+  "foot": {
+   "skin": "dull",
+   "refl": [[0.465, 0.36], [0.55, 0.42], [0.61, 0.5], [0.9, 0.7250000000000001]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "lid",
+   "make": "turn",
+   "stuff": "white",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": 0.05
+   },
+   "turn": {
+    "line": [[0.2, 0], [0.27, 0.02], [0.26, 0.07], [0.16, 0.13], [0, 0.15]],
+    "ribs": 7,
+    "rib": 0.05,
+    "bump": 0.015
+   }
+  },
+  {
+   "name": "foot",
+   "make": "sheet",
+   "stuff": "foot",
+   "at": {
+    "how": "ring",
+    "n": 12,
+    "r": 0.21,
+    "lift": 0.05,
+    "tilt": 1.75
+   },
+   "path": {
+    "L": 0.17,
+    "up": {
+     "v": -0.1,
+     "by": 0,
+     "wave": [0.7, 1.6, 0.25, 0]
+    },
+    "n": 6
+   },
+   "w": [0.03, 0.05, 0.06, 0.045],
+   "sheet": {
+    "thick": 0.012
+   }
+  },
+  {
+   "name": "feeler",
+   "make": "tube",
+   "stuff": "white",
+   "at": {
+    "how": "ring",
+    "n": 3,
+    "r": 0.2,
+    "lift": 0.12,
+    "tilt": 0.8,
+    "turn": -0.06,
+    "twist": -0.27
+   },
+   "path": {
+    "L": 0.28,
+    "bend": 0.5,
+    "n": 7
+   },
+   "w": [0.006, 0.003]
+  }
+ ]
+}

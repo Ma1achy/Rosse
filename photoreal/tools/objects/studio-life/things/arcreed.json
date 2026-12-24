@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "id": "arcreed",
+ "name": "Arcreed",
+ "web": "answers",
+ "base": "pairs of wires that lean together",
+ "option": "imaginedLife",
+ "seed": 1219,
+ "size": 1,
+ "view": {
+  "az": 270
+ },
+ "stuffs": {
+  "wire": {
+   "skin": "metal",
+   "n": [[0.465, 1.6], [0.61, 2]],
+   "k": [[0.465, 3.2], [0.61, 3.9]],
+   "filmN": 2,
+   "rough": 0.3,
+   "crust": 0.2,
+   "refl2": 0.12,
+   "patch": 0.05,
+   "why": "frozen sodium and iron, drawn out by current"
+  },
+  "bead": {
+   "skin": "clear",
+   "ior": 1.31,
+   "rough": 0.15,
+   "scat": {
+    "mist": [2, 1]
+   },
+   "lose": {
+    "brown": [0.1, 0.1]
+   },
+   "g": 0.5
+  }
+ },
+ "parts": [
+  {
+   "name": "reed",
+   "make": "tube",
+   "stuff": "wire",
+   "at": {
+    "how": "ring",
+    "n": 2,
+    "r": 0.22,
+    "tilt": -0.08
+   },
+   "path": {
+    "L": {
+     "v": 1.7,
+     "by": 0.1
+    },
+    "bend": [0, 0, -0.2, -1],
+    "crook": 0.06,
+    "n": 18
+   },
+   "w": [0.012, 0.007, 0.004, 0.0015],
+   "kids": [
+    {
+     "name": "barb",
+     "make": "tube",
+     "stuff": "wire",
+     "at": {
+      "how": "along",
+      "n": 24,
+      "from": 0.15,
+      "to": 0.85,
+      "tilt": 1.1,
+      "twist": 0.5
+     },
+     "path": {
+      "L": 0.09,
+      "up": 0.5,
+      "n": 4
+     },
+     "w": [0.002, 0.0008]
+    },
+    {
+     "name": "bead",
+     "make": "drop",
+     "stuff": "bead",
+     "at": {
+      "how": "along",
+      "n": 5,
+      "from": 0,
+      "to": 0.06,
+      "tilt": 1.5,
+      "stray": 1
+     },
+     "drop": {
+      "r": 0.03
+     }
+    }
+   ]
+  }
+ ]
+}

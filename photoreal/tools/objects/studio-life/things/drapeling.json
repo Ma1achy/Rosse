@@ -1,0 +1,233 @@
+{
+ "v": 1,
+ "id": "drapeling",
+ "name": "Drapeling",
+ "web": "answers",
+ "base": "blankets that warm themselves on a line",
+ "option": "imaginedLife",
+ "seed": 512,
+ "size": 1,
+ "view": {
+  "az": 330,
+  "el": 12
+ },
+ "stuffs": {
+  "felt": {
+   "skin": "dull",
+   "refl": [[0.465, 0.27], [0.55, 0.27], [0.61, 0.3], [0.9, 0.455]],
+   "rough": 0.6,
+   "bump": 0.7,
+   "grain": 0.02,
+   "refl2": [[0.465, 0.22], [0.55, 0.3], [0.61, 0.42], [0.9, 0.6170000000000001]],
+   "patch": 0.5,
+   "sharp": 0.45
+  },
+  "stone": {
+   "skin": "dull",
+   "refl": [[0.465, 0.15], [0.55, 0.16], [0.61, 0.17], [0.9, 0.2795]],
+   "rough": 0.6,
+   "bump": 0.6,
+   "grain": 0.01,
+   "refl2": [[0.465, 0.1], [0.55, 0.11], [0.61, 0.12], [0.9, 0.21200000000000002]],
+   "patch": 0.4,
+   "sharp": 0.45
+  }
+ },
+ "parts": [
+  {
+   "name": "ridge",
+   "make": "flesh",
+   "stuff": "stone",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": -0.35
+   },
+   "flesh": {
+    "lines": [
+     {
+      "from": [0, -3.1, 1],
+      "to": [0, 3.1, 1.1],
+      "w": [0.5, 0.55],
+      "deep": 1.5
+     }
+    ],
+    "blend": 0.1,
+    "cell": 0.06,
+    "plate": [0.7, 0.1]
+   }
+  },
+  {
+   "name": "hang0",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 2.2,
+    "turn": 0.75,
+    "lift": 0.12
+   },
+   "kids": [
+    {
+     "name": "skin0",
+     "make": "sheet",
+     "stuff": "felt",
+     "at": {
+      "how": "ring",
+      "n": 1,
+      "r": 0.98,
+      "tilt": -0.02,
+      "turn": 0.25,
+      "lift": -0.02
+     },
+     "path": {
+      "L": {
+       "v": 3.1,
+       "by": 0.1
+      },
+      "bend": [0, -0.2, -4.4, -4.4, -0.2, 0],
+      "n": 26
+     },
+     "w": [0.55, 0.6, 0.56, 0.58, 0.62, 0.5],
+     "sheet": {
+      "thick": 0.05,
+      "ruffle": 0.1,
+      "waves": 2,
+      "ribs": 4,
+      "rib": 0.05,
+      "n": 30
+     }
+    }
+   ]
+  },
+  {
+   "name": "hang1",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 0.75,
+    "turn": 0.75,
+    "lift": 0.12
+   },
+   "kids": [
+    {
+     "name": "skin1",
+     "make": "sheet",
+     "stuff": "felt",
+     "at": {
+      "how": "ring",
+      "n": 1,
+      "r": 0.98,
+      "tilt": -0.02,
+      "turn": 0.25,
+      "lift": -0.02
+     },
+     "path": {
+      "L": {
+       "v": 3.1,
+       "by": 0.1
+      },
+      "bend": [0, -0.2, -4.4, -4.4, -0.2, 0],
+      "n": 26
+     },
+     "w": [0.55, 0.6, 0.56, 0.58, 0.62, 0.5],
+     "sheet": {
+      "thick": 0.05,
+      "ruffle": 0.1,
+      "waves": 2,
+      "ribs": 4,
+      "rib": 0.05,
+      "n": 30
+     }
+    }
+   ]
+  },
+  {
+   "name": "hang2",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 0.8,
+    "turn": 0.25,
+    "lift": 0.12
+   },
+   "kids": [
+    {
+     "name": "skin2",
+     "make": "sheet",
+     "stuff": "felt",
+     "at": {
+      "how": "ring",
+      "n": 1,
+      "r": 0.98,
+      "tilt": 0.02,
+      "turn": -0.25,
+      "lift": -0.02
+     },
+     "path": {
+      "L": {
+       "v": 3.1,
+       "by": 0.1
+      },
+      "bend": [0, -0.2, -4.4, -4.4, -0.2, 0],
+      "n": 26
+     },
+     "w": [0.55, 0.6, 0.56, 0.58, 0.62, 0.5],
+     "sheet": {
+      "thick": 0.05,
+      "ruffle": 0.1,
+      "waves": 2,
+      "ribs": 4,
+      "rib": 0.05,
+      "n": 30
+     }
+    }
+   ]
+  },
+  {
+   "name": "hang3",
+   "make": "none",
+   "at": {
+    "how": "ring",
+    "n": 1,
+    "r": 2.25,
+    "turn": 0.25,
+    "lift": 0.12
+   },
+   "kids": [
+    {
+     "name": "skin3",
+     "make": "sheet",
+     "stuff": "felt",
+     "at": {
+      "how": "ring",
+      "n": 1,
+      "r": 0.98,
+      "tilt": 0.02,
+      "turn": -0.25,
+      "lift": -0.02
+     },
+     "path": {
+      "L": {
+       "v": 3.1,
+       "by": 0.1
+      },
+      "bend": [0, -0.2, -4.4, -4.4, -0.2, 0],
+      "n": 26
+     },
+     "w": [0.55, 0.6, 0.56, 0.58, 0.62, 0.5],
+     "sheet": {
+      "thick": 0.05,
+      "ruffle": 0.1,
+      "waves": 2,
+      "ribs": 4,
+      "rib": 0.05,
+      "n": 30
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -9,24 +9,13 @@
  "size": 1,
  "stuffs": {
   "salt": {
-   "skin": "clear",
-   "ior": 1.54,
-   "rough": 0.3,
-   "scat": {
-    "mist": [70, 0.2]
-   },
-   "lose": {
-    "sum": [
-     0.4,
-     {
-      "dip": [14, 0.53, 0.05]
-     }
-    ]
-   },
-   "g": 0.3,
-   "bump": 0.15,
+   "skin": "dull",
+   "refl": [[0.465, 0.56], [0.55, 0.46], [0.61, 0.7], [0.9, 0.8]],
+   "rough": 0.25,
+   "bump": 0.2,
    "grain": 0.004,
-   "why": "rock salt full of brine drops; the film inside takes the green"
+   "tran": [[0.465, 0.47600000000000003], [0.55, 0.391], [0.61, 0.595], [0.9, 0.4]],
+   "why": "rock salt full of brine drops; the living film inside takes the green"
   }
  },
  "parts": [

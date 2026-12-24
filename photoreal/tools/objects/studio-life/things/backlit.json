@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "backlit",
+ "name": "Backlit",
+ "web": "answers",
+ "base": "flat many-armed shapes seen through stone",
+ "option": "imaginedLife",
+ "seed": 1017,
+ "size": 1,
+ "view": {
+  "el": 80
+ },
+ "stuffs": {
+  "amber": {
+   "skin": "dull",
+   "refl": [[0.465, 0.06], [0.55, 0.2], [0.61, 0.42], [0.9, 0.6170000000000001]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01,
+   "tran": [[0.465, 0.054], [0.55, 0.18000000000000002], [0.61, 0.378], [0.9, 0.4]]
+  },
+  "core": {
+   "skin": "dull",
+   "refl": [[0.465, 0.02], [0.55, 0.045], [0.61, 0.1], [0.9, 0.185]],
+   "rough": 0.6,
+   "bump": 0.25,
+   "grain": 0.01
+  }
+ },
+ "parts": [
+  {
+   "name": "arm",
+   "make": "sheet",
+   "stuff": "amber",
+   "at": {
+    "how": "ring",
+    "n": 9,
+    "r": 0.05,
+    "tilt": 1.571,
+    "stray": 0.35,
+    "squash": 1
+   },
+   "path": {
+    "L": {
+     "v": 0.62,
+     "by": 0.25
+    },
+    "side": {
+     "v": 0.3,
+     "by": 2
+    },
+    "crook": 0.25,
+    "n": 16
+   },
+   "w": [0.05, 0.035, 0.03, 0.04, 0.012],
+   "sheet": {
+    "lobes": 5,
+    "lobe": 0.35,
+    "n": 22
+   },
+   "kids": [
+    {
+     "name": "twig",
+     "make": "sheet",
+     "stuff": "amber",
+     "at": {
+      "how": "along",
+      "n": 5,
+      "from": 0.35,
+      "to": 0.95,
+      "tilt": 0.8,
+      "twist": 0.5,
+      "turn": 0.25,
+      "stray": 0.4
+     },
+     "path": {
+      "L": {
+       "v": 0.24,
+       "by": 0.3
+      },
+      "side": {
+       "v": 0,
+       "by": 1
+      },
+      "crook": 0.3,
+      "n": 9
+     },
+     "w": [0.02, 0.016, 0.018, 0.006],
+     "sheet": {
+      "n": 9
+     }
+    }
+   ]
+  },
+  {
+   "name": "hub",
+   "make": "turn",
+   "stuff": "core",
+   "at": {
+    "how": "one",
+    "n": 1,
+    "lift": -0.004
+   },
+   "turn": {
+    "line": [[0, -0.006], [0.07, -0.005], [0.1, 0], [0.07, 0.008], [0, 0.01]],
+    "bump": 0.04
+   }
+  }
+ ]
+}
