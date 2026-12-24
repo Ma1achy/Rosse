@@ -80,3 +80,5 @@ No frame rates: this was made on machines without a graphics card.
 ## Checks
 
 `tests/unit/systems/`: same seed same system; 300 seeds pass the rules for lasting; energy and pole of every orbit, today and a billion years either way; a locked moon's face; a transit; the picture's choice of bodies; no ring code without rings; the star's hand-over; link, undo, bad links; the map. `tools/systems/capture.mjs` draws any system in the software browser. `npm run compile:wgsl` reads the trace with rings.
+
+State on 24 December 2026, merged with foundation-next at c498408d: typecheck and shader validation pass; 2,423 unit tests pass and three fail, the same three as on foundation-next alone (`splat.test.ts` merger flux, `ism-continuity.test.ts` barred association median, `soft-browser.test.ts` where a cloud machine has its own browser). The linear light of the built-in system was compared before the last two merges, not after.

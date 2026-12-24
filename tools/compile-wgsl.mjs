@@ -92,7 +92,7 @@ try {
   states.splice(2, 0, { built: 'cb_store', params: { craftedGas: true } });
   states[3].params = { craftedGas: false };
   // Near a planet under two suns: the layer in front of the galaxy.
-  states.splice(3, 0, { system: 'near', camera: { nearClip: undefined } }, { system: 'near', rings: true, asks: ['body trace, rings'] }, { system: 'suns', obs: { cameraPreset: 'human_eye' } }, { obs: { cameraPreset: undefined } });
+  states.splice(3, 0, { system: 'near', camera: { nearClip: undefined } }, { system: 'near', rings: true, runs: 'body trace, rings body_trace' }, { system: 'suns', obs: { cameraPreset: 'human_eye' } }, { obs: { cameraPreset: undefined } });
   // From outside again, with everything loaded: only a distant camera asks for the pages.
   // Jets of young stars: the march and the point pass with stored flows in them.
   states.push({ obs: { darkMatter: true }, asks: ['dark matter'] }, { obs: { darkMatter: undefined }, params: { jets: 2 }, asks: ['dust march, stored flows'] }, { preset: 'milky_way', params: { jets: 0 }, path: 'face', asks: ['closure march', 'closure read'] });
