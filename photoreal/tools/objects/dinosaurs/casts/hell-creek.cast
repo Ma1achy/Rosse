@@ -1,10 +1,10 @@
-# 66 million years ago. Evening on the fern flat by the river: horned ones cross, a hunter watches from the trees' edge
+# 66 million years ago. Evening on the fern flat by the river: horned ones cross, a hunter waits by the trees
 place hell-creek
 camera size=1600,900
-view spp 12
-view sun 128 14
-animal near kind=triceratops at=12.5,37.2 yaw=222 seed=4 go=.9,2.6
-animal second kind=triceratops at=25.5,36 yaw=214 seed=9 go=.9,1.9 size=.93 coarse=1.2
-animal calf kind=triceratops at=12.6,33.0 yaw=236 seed=12 go=.9,1.1 size=.42
-animal third kind=triceratops at=30,49.5 yaw=236 seed=21 go=.9,1.4 coarse=1.4
-animal rex kind=tyrannosaurus at=56,34.5 yaw=150 seed=3 go=0,1 coarse=1.2
+view spp 14
+view sun 262 17
+animal near kind=triceratops at=11.5,40.5 yaw=152 seed=4 go=.9,2.6
+animal calf kind=triceratops at=8.8,42.9 yaw=166 seed=12 go=.9,1.1 size=.40
+animal second kind=triceratops at=18.9,53.2 yaw=140 seed=9 go=.9,1.9 size=.93 coarse=1.2
+animal third kind=triceratops at=28.5,37.5 yaw=160 seed=21 go=.9,1.4 coarse=1.4
+animal rex kind=tyrannosaurus at=39,58.3 yaw=172 seed=3 go=0,1 coarse=1.2

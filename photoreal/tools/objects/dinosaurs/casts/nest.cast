@@ -1,13 +1,13 @@
 # A duck-billed mother at her nest; the bowl, the eggs in rings and the rotting plants for warmth are known from Maiasaura (source 30); for Edmontosaurus itself no nest is known
 place nesting-ground
-camera eye=-.9,57.4,2.25 look=4.6,62.6,1.25 fov=50 size=1600,900
+camera eye=-1.9,56.4,2.3 look=4.4,62.3,.75 fov=50 size=1600,900
 view sun 232 16
 
 
 
 
 
-animal mother kind=edmontosaurus at=8.6,64.6 yaw=196 go=0,1 seed=6
+animal mother kind=edmontosaurus at=8.0,64.2 yaw=197 go=0,1 seed=6
 bend mother neck1,neck2,neck3 -16 0 0
 bend mother neck4,neck5,neck6,neck7 -15 -4 0
 bend mother head -16 0 0
