@@ -27,3 +27,7 @@ Everything is drawn by our own code from solved land and a record of a people. N
 | `stream.png` | the stream below a village of 1300, reeds and sedge; the houses are half hidden |
 | `fish.png` | fishing village of 1900 behind its breakwater, light at its end |
 | `canal.png` | flight of locks of 1790 beside the river, in 1900. Gates are flat boards on this side and the towpath is bare |
+| **`orbit-to-lane.mp4`** | 11 s at 24 frames a second, 1280x720: one scene, a camera falling from 400 km to 1.6 m in a village lane of 1300. Faults: a straight seam where the grown region ends, strips in rings outside it, grain in grass and leaves (4 rays a pixel), haze too even from high up |
+| `orbit-to-lane.png` | six stills of it |
+
+**What gives them away, plainly:** nobody is there, no animals, no smoke; city towers are blocks; every day is a fine day in high summer. The best are `lane.png`, `steps.png` and `air1300.png`. No side by side test with photographs was made: none could be opened.
