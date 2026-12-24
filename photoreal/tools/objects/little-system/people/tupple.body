@@ -1,0 +1,97 @@
+# tupple: a small shore climber, .92 m, 21 kg. Wide low head on a pear of a body, eyes set apart on mounds, three soft lobes from brow to nape,
+# three fingers and a thumb with pads, broad feet. Grown by the shared body builder. x forward, y left, z up.
+body tupple cell=.0062
+bone root - from=0,0,0 len=.001 dir=0
+bone hips root len=.10 dir=92 place=0,0,.330 range=-20,20,-15,15,-15,15
+bone chest hips len=.15 dir=88 range=-25,25,-20,20,-20,20
+bone neck chest len=.045 dir=80 range=-30,30,-25,25,-40,40
+bone head neck len=.25 dir=90 range=-40,40,-30,30,-60,60
+bone thigh~ hips from=.05,.0,.055 len=.150 dir=-84 splay=4 r=.013,.010,.012 range=-30,120,-20,50,-40,40
+bone shin~ thigh~ len=.140 dir=-97 splay=0 r=.012,.009,.010 range=-130,5
+bone foot~ shin~ len=.105 dir=-14 splay=10 r=.010,.009,.007 range=-40,50
+bone upper~ chest from=.80,.0,.075 len=.125 dir=-88 splay=56 r=.010,.008,.009 range=-170,60,-30,150,-90,90
+bone lower~ upper~ len=.115 dir=-74 splay=50 r=.009,.007,.008 range=-5,140
+bone hand~ lower~ len=.050 dir=-66 splay=48 r=.008,.007,.006 range=-70,70,-30,30
+bone finger1~ hand~ from=.9,.010,.012 len=.050 dir=-62 splay=62 r=.0060,.0050,.0055 range=-20,90
+bone finger2~ hand~ from=1,.0,.004 len=.056 dir=-66 splay=48 r=.0060,.0050,.0055 range=-20,90
+bone finger3~ hand~ from=.9,-.012,-.004 len=.048 dir=-72 splay=36 r=.0060,.0050,.0055 range=-20,90
+bone thumb~ hand~ from=.35,.014,-.008 len=.042 dir=-28 splay=22 r=.0062,.0052,.0055 range=-30,80
+mark foot-l~ foot~ .6 0 0
+mark grip~ hand~ 1.1 .02 0
+mark crown head 1 0 0
+mark face head .5 0.13 0
+loft bulk k=.030
+  hips -.15 .075 .070 .088
+  hips .35 .092 .098 .112
+  hips .95 .094 .100 .110
+  chest .45 .080 .080 .096
+  chest .90 .066 .060 .082
+  neck .6 .058 .058 .068
+loft skull k=.030
+  neck .9 .066 .070 .080
+  head .10 .084 .100 .118 2.2 2.2
+  head .32 .098 .122 .148 2.3 2.3
+  head .55 .100 .116 .146 2.3 2.2
+  head .78 .086 .094 .118 2.2 2.2
+  head .96 .050 .052 .072 2.1 2.1
+ball muzzle head .27 .086 0 r=.046,.046,.092 k=.045
+ball cheek~ head .24 0.06 .088 r=.050,.050,.044 k=.030
+ball mound~ head .66 .056 .082 r=.056,.050,.054 k=.022
+ball belly hips .35 0.055 0 r=.075,.060,.085 k=.035
+loft lobe1 k=.012
+  head .93 .014 .040 .016 o=0 f=0.03
+  head 1.08 .010 .034 .013 o=0 f=0.036
+  head 1.20 .006 .020 .008 o=0 f=0.03
+loft lobe2 k=.012
+  head .95 .016 .034 .016 o=0 f=-0.022
+  head 1.10 .012 .030 .014 o=0 f=-0.03
+  head 1.24 .007 .018 .009 o=0 f=-0.044
+loft lobe3 k=.012
+  head .84 .016 .030 .015 o=0 f=-0.07
+  head .96 .012 .026 .012 o=0 f=-0.088
+  head 1.07 .007 .015 .008 o=0 f=-0.106
+loft leg~ k=.014
+  thigh .0 .050 .050 .052
+  thigh .5 .044 .046 .044
+  shin .05 .036 .038 .036
+  shin .5 .032 .040 .034
+  shin .95 .028 .030 .029
+loft sole~ k=.012
+  foot -.18 .026 .024 .026
+  foot .30 .026 .020 .036
+  foot .75 .018 .016 .048
+  foot 1.02 .011 .012 .044
+ball toe1~ foot 1.06 0 .034 r=.020,.012,.017 k=.008
+ball toe2~ foot 1.12 0 .002 r=.021,.012,.017 k=.008
+ball toe3~ foot 1.04 0 -.030 r=.019,.012,.016 k=.008
+loft arm~ k=.012
+  upper .02 .034 .034 .034
+  upper .5 .028 .028 .028
+  lower .05 .024 .025 .025
+  lower .5 .024 .025 .025
+  lower .95 .019 .019 .020
+loft palm~ k=.008
+  hand .15 .017 .016 .021
+  hand .70 .015 .014 .027
+  hand 1.0 .011 .011 .025
+loft f1~ k=.005
+  finger1 .1 .0085 .0085 .0085
+  finger1 .75 .0080 .0080 .0080
+  finger1 1.0 .0125 .0110 .0130
+loft f2~ k=.005
+  finger2 .1 .0085 .0085 .0085
+  finger2 .75 .0080 .0080 .0080
+  finger2 1.0 .0125 .0110 .0130
+loft f3~ k=.005
+  finger3 .1 .0082 .0082 .0082
+  finger3 .75 .0078 .0078 .0078
+  finger3 1.0 .0120 .0105 .0125
+loft f4~ k=.005
+  thumb .1 .0090 .0090 .0090
+  thumb .75 .0082 .0082 .0082
+  thumb 1.0 .0125 .0110 .0130
+eye eye~ head .665 .080 .090 r=.042 yaw=72 pitch=64 tilt=80 open=.93 h=.86,.80 lid=.0055
+groove nostril~ head .39 .131 .014 : head .42 .128 .022  w=.0030 t=.0040 k=.001
+fine face head .5 0.1 0 r=.16 edge=.0042
+fine handfine~ hand 1 0 0 r=.08 edge=.0040
+skin * thick=.0016 gap=.012 slide=.6 edge=.0105

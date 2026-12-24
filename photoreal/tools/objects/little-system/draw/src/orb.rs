@@ -15,7 +15,7 @@ pub fn book() -> Book {
 }
 /// Two gases by height: what scatters without grain (h1) and what hangs low (h2); `soak` is taken away without scattering, in proportion to the first. Per metre at the ground, channels as in the band.
 #[derive(Clone)] pub struct Air { pub h1: f64, pub h2: f64, pub ray: V, pub mie: V, pub soak: V, pub g: f64, pub top: f64, pub twice: f64 }
-pub struct Orb { pub c: V, pub f: Face, pub turn: M, pub seed: u32, pub air: Option<Air>, pub cloud: f64, pub cloud_rho: V, table: Vec<[f64; 2]>, pub detail: f64 }
+pub struct Orb { pub c: V, pub f: Face, pub turn: M, pub seed: u32, pub air: Option<Air>, pub cloud: f64, pub cloud_rho: V, table: Vec<[f64; 2]>, pub detail: f64, /** all sea: the ground near by is drawn as triangles */ pub flood: bool }
 const NH: usize = 40; const NM: usize = 160;
 impl Orb {
     pub fn new(c: V, f: Face, b: &Band, iodine: &[f64; 8]) -> Orb {
@@ -24,11 +24,11 @@ impl Orb {
         let air = match f.id.as_str() {
             "regret" => { let q = b.rho(iodine); cloud = 0.62; cloud_rho = v(0.80, 0.70, 0.84); Some(Air { h1: f.h, h2: 9.0e3, ray: ray(here * n * 2.2), mie: dust(1.6e-5, 0.6), soak: q * (0.55 / f.h), g: 0.65, top: 9.0 * f.h, twice: 1.0 }) }
             "further" => Some(Air { h1: f.h, h2: 9e3, ray: ray(here * n * 2.2), mie: v(1.5e-5, 1.3e-5, 0.85e-5), soak: v(0.2e-6, 1.2e-6, 3.6e-6), g: 0.7, top: 7.0 * f.h, twice: 0.0 }),
-            "bath" => { cloud = 0.55; Some(Air { h1: f.h, h2: 1.6e3, ray: ray(here * n), mie: dust(1.1e-5, 0.8), soak: V::default(), g: 0.75, top: 8.0 * f.h, twice: 0.2 }) }
-            "here" => { cloud = 0.5; Some(Air { h1: f.h, h2: 1.3e3, ray: ray(here), mie: dust(5e-6, 1.2), soak: V::default(), g: 0.76, top: 8.5 * f.h, twice: 0.0 }) }
+            "bath" => { cloud = 0.55; Some(Air { h1: f.h, h2: 1.6e3, ray: ray(here * n), mie: dust(1.1e-5, 0.8), soak: v(1.2e-6, 1.0e-6, 0.1e-6), g: 0.75, top: 8.0 * f.h, twice: 0.2 }) }
+            "here" => { cloud = 0.5; Some(Air { h1: f.h, h2: 1.3e3, ray: ray(here), mie: dust(5e-6, 1.2), soak: v(3.4e-6, 2.6e-6, 0.2e-6), g: 0.76, top: 8.5 * f.h, twice: 0.0 }) }
             "goodness" => Some(Air { h1: f.h, h2: 0.6 * f.h, ray: ray(1.1e-6), mie: v(1.6e-6, 2.0e-6, 1.3e-6), soak: v(1.0e-6, 0.1e-6, 1.2e-6), g: 0.55, top: 9.0 * f.h, twice: 0.0 }),
             "ouch" => Some(Air { h1: f.h, h2: 2e3, ray: ray(here * n), mie: V::all(2e-8), soak: V::default(), g: 0.7, top: 6.0 * f.h, twice: 0.0 }), _ => None };
-        let seed = f.id.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32)) & 0xffff; let mut o = Orb { c, f, turn: M::ONE, seed, air, cloud, cloud_rho, table: vec![], detail: 1.0 };
+        let seed = f.id.bytes().fold(7u32, |a, b| a.wrapping_mul(31).wrapping_add(b as u32)) & 0xffff; let mut o = Orb { c, f, turn: M::ONE, seed, air, cloud, cloud_rho, table: vec![], detail: 1.0, flood: false };
         if let Some(a) = o.air.clone() { let t = (0..NH * NM).map(|i| { let h = a.top * ((i / NM) as f64 / (NH - 1) as f64).powi(2); let m = -0.35 + 1.35 * ((i % NM) as f64 / (NM - 1) as f64); o.column(&a, h, m) }).collect(); o.table = t } o
     }
     fn column(&self, a: &Air, h: f64, m: f64) -> [f64; 2] { let o = v(0., 0., self.f.r + h); let d = v((1.0 - m * m).max(0.0).sqrt(), 0., m); let Some((_, e)) = ball(o, d, V::default(), self.f.r + a.top) else { return [0.0; 2] }; let mut s = [0.0; 2]; let mut last = 0.0; for i in 0..70 { let t = e * ((i + 1) as f64 / 70.0).powf(1.5); let hh = (o + d * ((t + last) * 0.5)).len() - self.f.r; if hh < -a.h1 * 1.5 { return [1e12; 2] } let hh = hh.max(0.0); s[0] += (-hh / a.h1).exp() * (t - last); s[1] += (-hh / a.h2).exp() * (t - last); last = t } s }
@@ -43,7 +43,7 @@ impl Orb {
         k *= 1.9 } (h, ray) }
     /// Ground at a unit vector: reflectance, height in units of the bump, share of sea.
     pub fn face(&self, b: &Band, n: V, foot: f64, only_height: bool) -> (V, f64, f64) {
-        let s = self.seed; let id = self.f.id.as_str(); let ft = foot; let wob = v(noise(n * 1.9, s), noise(n * 1.9 + V::all(13.), s), noise(n * 1.9 + V::all(29.), s)); let big = fbm(n * 1.6 + wob * 0.5, 9, 0.56, ft * 1.6, s + 1); let fine = fbm(n * 21.0, 9, 0.62, ft * 21.0, s + 2);
+        if self.flood { return (b.rho(&self.f.sea.unwrap_or(self.f.dark)), 0.0, if self.f.sea.is_some() { 1.0 } else { 0.0 }) } let s = self.seed; let id = self.f.id.as_str(); let ft = foot; let wob = v(noise(n * 1.9, s), noise(n * 1.9 + V::all(13.), s), noise(n * 1.9 + V::all(29.), s)); let big = fbm(n * 1.6 + wob * 0.5, 9, 0.56, ft * 1.6, s + 1); let fine = fbm(n * 21.0, 9, 0.62, ft * 21.0, s + 2);
         let mut m = step(-0.25, 0.35, big + 0.25 * fine); let mut h = 0.0; let mut sea = 0.0; let mut cap = 0.0; let mut gain = 1.0 + 0.10 * fine; let lat = n.2.asin().to_degrees();
         // basins: floor, rings, dark fill; canyons: a crooked cut along a great circle
         for q in &self.f.sights { let ang = n.dot(q.at).clamp(-1.0, 1.0).acos(); let rad = q.size * 0.5 / self.f.r; match q.shape.as_str() {

@@ -5,7 +5,7 @@ pub type O = BTreeMap<String, String>;
 pub fn g(o: &O, k: &str, d: f64) -> f64 { o.get(k).map_or(d, |v| v.parse().unwrap()) }
 pub const AU: f64 = 1.495978707e11;
 pub fn sun(d: V, au: f64) -> Sun { Sun { at: d.norm() * (AU * au), rad: 6.957e8, temp: 5750.0, share: 1.0 } }
-pub fn scene(name: &str, o: &O, k: BandKind) -> (Scene, Cam) { match name { "orb" => orb(o, k), n => panic!("no scene {n}") } }
+pub fn scene(name: &str, o: &O, k: BandKind) -> (Scene, Cam) { match name { "orb" => orb(o, k), "launch" => crate::land::launch(o, k), "yard" => crate::land::yard(o, k), "moon" => crate::land::moon(o, k), "arches" => crate::land::arches(o, k), "face" => crate::land::face(o, k), n => panic!("no scene {n}") } }
 /// One world, whole. Camera in +x at `far` radii; `phase` is the angle sun-world-eye, `sunup` how high the sun stands over the plane; `au` for the light (1: as at Here, so that every portrait can be exposed alike).
 fn orb(o: &O, k: BandKind) -> (Scene, Cam) {
     let b = Band::new(k); let bk = book(); let mut f = bk.faces[o.get("id").map_or("nearly", |s| s)].clone(); let flat = f.flat; let r = f.r; if f.id == "crumb" || f.id == "lump" { f.flat = 0.0 } let mut s = Scene::new(); let ph = g(o, "phase", 60.0).to_radians(); let up = g(o, "sunup", 12.0).to_radians(); s.suns.push(sun(v(ph.cos() * up.cos(), -ph.sin() * up.cos(), up.sin()), g(o, "au", 1.0)));

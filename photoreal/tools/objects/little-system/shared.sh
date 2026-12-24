@@ -13,3 +13,4 @@ take cloud/creature-generator 0afb370d829c65d711c41ca9da8fd1d61d298b1d $o/body b
 take cloud/creature-generator 0afb370d829c65d711c41ca9da8fd1d61d298b1d $o/motion motion
 take cloud/creature-generator 0afb370d829c65d711c41ca9da8fd1d61d298b1d $o/cinematic-light cinematic-light
 take cloud/settlements f57e20ac6d890804ea012e120ee481f11ac38a92 $o/settlements settlements
+take cloud/creature-generator 0afb370d829c65d711c41ca9da8fd1d61d298b1d $o/living-ground living-ground

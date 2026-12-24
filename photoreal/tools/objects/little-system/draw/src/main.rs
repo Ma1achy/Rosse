@@ -2,7 +2,7 @@
 #![allow(dead_code)]
 #[path = "../../shared/space-builders/src/bvh.rs"] mod bvh; #[path = "../../shared/space-builders/src/globe.rs"] mod globe; #[path = "../../shared/space-builders/src/mats.rs"] mod mats; #[path = "../../shared/space-builders/src/math.rs"] mod math;
 #[path = "../../shared/space-builders/src/mesh.rs"] mod mesh; #[path = "../../shared/space-builders/src/skin.rs"] mod skin; #[path = "../../shared/space-builders/src/trace.rs"] mod trace;
-mod orb; mod scenes;
+mod fume; mod land; mod orb; mod scenes; mod stuff;
 use std::{collections::BTreeMap, io::Write};
 fn main() {
     let a: Vec<String> = std::env::args().collect(); let o: BTreeMap<String, String> = a[3..].iter().map(|s| { let (k, v) = s.split_once('=').expect("key=value"); (k.into(), v.into()) }).collect(); let g = |k: &str, d: f64| o.get(k).map_or(d, |v| v.parse().unwrap());
