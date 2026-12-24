@@ -1,0 +1,11 @@
+# Seeds of the three grey sheets (tables beside this file) that a careful eye would not keep, and why. All others are kept.
+lyre 7 10 12 14 19 25 32 34 37 40 47 49 55 57 : legs run into each other, loops and bundles instead of limbs
+lyre 1 : cannot be read
+sel 1 28 48 55 : haunch folded into a lump
+sel 7 37 39 : feet like balls, bundled legs
+sel 47 : a tangle under its branch
+sel 13 20 : a flier caught at a moment that cannot be read
+vesper 5 15 30 41 51 : crossed or bundled legs
+vesper 27 43 : face in the dirt
+vesper 36 : feet like balls
+vesper 8 : a tangle under its branch
