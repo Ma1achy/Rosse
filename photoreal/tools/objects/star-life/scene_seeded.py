@@ -1,7 +1,7 @@
 """python scene_seeded.py width rays: two seeded worlds and one that was not. Plants are life-core's; this file sets them out and lights them. LIFE_CORE: folder of life-core (branch cloud/alien-lands)."""
 import json, sys, time, subprocess
 from trace import *; from trace import D; from scenes_cell import note
-LC = os.environ.get('LIFE_CORE', '/tmp/wt/alien/photoreal/tools/objects/life-core')
+LC = os.environ.get('LIFE_CORE', os.path.join(HERE, '..', 'life-core'))
 def world_of(seed, line, steps):
     o = os.path.join(OUT, f'seeded-{seed}-{line}'); subprocess.run(['node', os.path.join(HERE, 'seeded.ts'), LC, o, str(seed), str(line), str(steps)], check=True); r = json.load(open(o + '.json')); b = open(o + '.bin', 'rb').read(); g = lambda q, t: np.frombuffer(b, t, q[1], q[0]); return r, [(k, g(k['p'], '<f4').reshape(-1, 3), g(k['c'], '<f4').reshape(-1, 3), g(k['f'], '<u4').reshape(-1, 3), g(k['m'], '<u4')) for k in r['kinds']]
 def view(seed, line, steps, w, h, spp, text, soil):

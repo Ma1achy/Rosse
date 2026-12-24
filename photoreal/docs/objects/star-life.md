@@ -86,6 +86,24 @@ The world freezes in four years and thaws far more slowly: ice throws back the l
 6. *Seeded worlds:* near-black plants and grainy soil. Thinner pigment, a little haze, finer soil.
 7. *Tracer:* a white rough ball lost 9 % of its light. Light thrown into the rough surface now comes out after one more bounce; the test holds within 3 %.
 
+8. *Mat close by:* edges stood up like fur, because one stored column was drawn as a tall wall. Layer cut from 2.6 to 1.55 thousand km; threads and curls now lie down. Still the weakest star view.
+9. *Arrivals:* strands ran past the planet. Their aim is narrowed to under half its radius. *Flight clip:* a whip turn in half a second is now spread over five.
+
+## 4a. What works, what does not
+
+**Works:** the rules and their tests (20); the infected star at all stages and its clip; the arc from the side, from the planet and in flight; the cell whole, dividing, broken and in thousands, in three bands; the hunter feeding and dying by dose; the climate answering to the dimmed light; seeded worlds that are kin at a glance; the map.
+
+**Does not, or not yet:**
+- No real photograph was opened, so no picture has been judged beside one.
+- Nothing runs on a graphics chip. The default and cheap settings are counted, not built, and no picture compares them with the reference.
+- No clip shows a cell change from crowd to mesh. The rule sums to one and moves smoothly in a test; that it cannot be seen is unproven.
+- The mat's edges close by are still a little rough, and the quarry's wind pattern has wood-grain lines.
+- The quarry's clean cloud is a stand-in: `planet-air-2` needs some 25 GB of other branches to draw Venus, too much here.
+- The infected world freezes in four years because planet-climate gives the sea 60 m of mixed water and no ice thickness. True freezing is somewhat slower and thawing slower still. Dead forests vanish at once.
+- Inside an outbreak nearly every fit star is reached. If patches are wanted inside one, lower `LAW.land`.
+- Shed heat at 26 µm and beyond is counted as a full black body; a 10 µm cell gives somewhat less there.
+- The star field is a stand-in: `universe-catalogue` holds galaxies, not single stars yet.
+
 ## 5. Cost at 3024 x 1890 (5.7 million pixels)
 
 Counts, not timings. "Reads" are texture reads.
