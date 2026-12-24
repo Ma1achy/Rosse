@@ -1,0 +1,3 @@
+import { WORLDS, facts, faults, forNbody } from './record/worlds.ts';
+const a = process.argv[2]; if (a) { process.stdout.write(forNbody(a, process.argv[3] === 'star')); } else for (const w of WORLDS) { const f = facts(w);
+  console.log(w.name.padEnd(10), (w.R / 1e3).toFixed(0).padStart(7), w.g.toFixed(3).padStart(8), f.density.toFixed(0).padStart(6), (f.escape / 1e3).toFixed(2).padStart(6), (w.a / 1e9).toFixed(3).padStart(9), (f.year / 86400).toFixed(2).padStart(9), (w.day / 3600).toFixed(1).padStart(7), f.light.toFixed(0).padStart(5), f.bare.toFixed(0).padStart(4), f.T.toFixed(0).padStart(4), f.tide.toFixed(1).padStart(6), f.pressure.toFixed(0).padStart(7), (f.H / 1e3).toFixed(1).padStart(5), f.flat.toFixed(4), f.disc.toFixed(2), faults(w).join('; ')); }

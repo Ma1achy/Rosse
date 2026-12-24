@@ -1,0 +1,3 @@
+#!/bin/sh
+# n FILE.ts ... : runs a file with the shared modules in reach.
+exec node --experimental-transform-types --no-warnings --import "$(dirname "$0")/ts.mjs" "$@"

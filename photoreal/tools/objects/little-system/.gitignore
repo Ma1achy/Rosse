@@ -1,0 +1,6 @@
+shared/
+target/
+out/
+*.f32
+*.bdy
+__pycache__/
