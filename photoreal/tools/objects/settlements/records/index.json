@@ -13,6 +13,14 @@
   {
    "id": "harbour-city-now",
    "base": "crowded rich ports of today: towers, container quays, motorways, metro"
+  },
+  {
+   "id": "steep-rice",
+   "base": "rice growers on steep wet hills: beds cut into slopes, timber houses under deep roofs"
+  },
+  {
+   "id": "dry-garden",
+   "base": "town people of dry land: watered gardens and date groves along one river, houses of mud brick turned in to yards"
   }
  ]
 }
