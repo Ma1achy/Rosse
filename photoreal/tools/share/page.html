@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Share links: test page</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' ws: https: data:; worker-src 'self' blob:">
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:16px auto;max-width:1100px;padding:0 16px;background:#15161a;color:#dcdcd6}
+h1{font-size:18px}h2{font-size:15px;margin:22px 0 6px}label{margin-right:14px}select,button,input{font:inherit;background:#26282e;color:inherit;border:1px solid #474a52;padding:4px 8px}
+code,pre{font:12px/1.5 ui-monospace,monospace;word-break:break-all;white-space:pre-wrap}pre{background:#0d0e10;padding:8px;margin:6px 0}
+canvas,img{max-width:100%;image-rendering:auto;display:block;margin:6px 0}#qr{image-rendering:pixelated;width:260px}
+table{border-collapse:collapse}td,th{border:1px solid #3a3d44;padding:2px 8px;text-align:left}#drop{border:2px dashed #666;padding:18px}
+</style></head><body>
+<h1>Share links: test page</h1>
+<p>For testing only. Nothing leaves this page, except that a picture dropped from another window is fetched from its own address.</p>
+<label>Scene <select id="scene"></select></label><label><input type="checkbox" id="bare"> leave the place out</label>
+<h2>Link</h2><pre id="links"></pre><div id="warn" role="status"></div><table id="fits"></table>
+<h2>QR code of the exact link</h2><canvas id="qr"></canvas>
+<h2>Print</h2><label>Design <select id="design"></select></label><label>Name <input id="name" value="Lantern Reach" maxlength="48"></label><button id="share">Share picture and link</button> <span id="sent"></span>
+<img id="shown" alt="The picture with its print">
+<h2>Through a service</h2><label>Service <select id="service"></select></label><button id="harm">Harm and read</button><button id="all">All services</button><span id="harmed"></span><table id="table"></table>
+<h2>Open</h2><div id="drop">Paste a link or a picture anywhere on the page, or drop one here.</div><label>or type <input id="typed" size="60" placeholder="link or short code"></label><pre id="opened"></pre>
+<script type="module" src="./page.ts"></script></body></html>

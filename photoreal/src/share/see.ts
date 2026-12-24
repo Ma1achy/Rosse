@@ -53,6 +53,15 @@ function through(bit: Uint8Array, w: number, h: number, x: number, y: number, dx
   const m = rhythm(run[0]!, run[1]!, run[2]!, run[3]!, run[4]!);
   return m ? { at: -back + (run[2]! - 1) / 2, m } : null;
 }
+/** Whatever the turn, a target is filled within 1.5 modules of its middle and empty from 2.1 to 2.5. Chance rarely is. */
+function ringed(bit: Uint8Array, w: number, h: number, t: Target, turn: number, on: number): boolean {
+  let bad = 0;
+  for (let k = 0; k < 24; k++) {
+    const a = k * Math.PI / (k < 8 ? 4 : 8), r = (k < 8 ? 1 : 2.25) * t.m * turn, x = Math.round(t.x + r * Math.cos(a)), y = Math.round(t.y + r * Math.sin(a));
+    if (x < 0 || y < 0 || x >= w || y >= h || (bit[y * w + x] === on) !== k < 8) if (++bad > 4) return false;
+  }
+  return true;
+}
 /** Targets whose rings are bright (`on` = 1) or dark (0), the best supported first. */
 export function targets(g: Grey, on: 0 | 1, block: number): Target[] {
   const { w, h } = g, bit = threshold(g, block), out: (Target & { n: number })[] = [];
@@ -71,7 +80,7 @@ export function targets(g: Grey, on: 0 | 1, block: number): Target[] {
             const cy = y + up.at, across = through(bit, w, h, cx, Math.round(cy), 1, 0, on, reach);
             if (across) {
               const x1 = cx + across.at, m = (across.m + up.m) / 2, near = out.find(t => Math.hypot(t.x / t.n - x1, t.y / t.n - cy) < 2 * m);
-              if (near) { near.x += x1; near.y += cy; near.m += m; near.n++; } else if (out.length < 400) out.push({ x: x1, y: cy, m, n: 1 });
+              if (near) { near.x += x1; near.y += cy; near.m += m; near.n++; } else if (out.length < 400 && (ringed(bit, w, h, { x: x1, y: cy, m }, 1, on) || ringed(bit, w, h, { x: x1, y: cy, m }, 0.8, on))) out.push({ x: x1, y: cy, m, n: 1 });
             }
           }
         }

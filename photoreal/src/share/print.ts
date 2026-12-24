@@ -38,18 +38,22 @@ function grown(p: Picture, extra: number): Page {
 }
 const cut = (s: string, room: number) => { let t = s; while (t && wide(t) > room) t = [...t].slice(0, -1).join('').trimEnd(); return t; };
 
+/** A code in lines of whole groups, each at most `room` letter pixels wide. */
+function broken(code: string, room: number): string[] {
+  const per = Math.max(1, Math.floor((room + 7) / 30));
+  return code.split('-').reduce<string[]>((a, g, i) => { if (i % per) a[a.length - 1] += '-' + g; else a.push(g); return a; }, []);
+}
 /** A new picture with the print. `base` is the page's address, needed by the QR design alone. */
 export function print(p: Picture, o: { design: Design; name: string; short: ShortPlace; base?: string }): Picture {
   const { design, name } = o, code = spaced(shortCode(o.short)), dots = strip(o.short), W = p.w, short = Math.min(W, p.h * 1.6);
   if (design === 'edge' || design === 'edge-white' || design === 'lcd') {
-    // One pixel of the letters is h. The dots take what width is left, from two to three such pixels each.
-    const h = Math.max(1, Math.floor(W / Math.max(440, 2 * dots.width + wide(code) + 18))), pad = 4 * h, rest = W - 6 * h - 5 * pad - wide(code) * h;
-    const u = Math.max(1, Math.min(3 * h, Math.floor(rest / dots.width))), high = Math.max(16 * h, 7 * u), tall = high + 2 * pad, page = grown(p, tall), y = p.h + pad + ((high - 16 * h) >> 1);
+    // One pixel of the letters is h. The dots come first and take up to 45 % of the width; a long code is broken into lines.
+    const h = Math.max(1, Math.floor(W / 440)), pad = 4 * h, u = Math.max(1, Math.min(3 * h, Math.floor(0.45 * W / dots.width))), x = W - 2 * pad - dots.width * u, room = Math.floor((x - 4 * pad) / h);
+    const lines = broken(code, room), words = (lines.length + 1) * 9 * h - 2 * h, high = Math.max(words, 7 * u), tall = high + 2 * pad, page = grown(p, tall), y = p.h + pad + ((high - words) >> 1);
     const [ground, ink, faint] = design === 'edge' ? [BLACK, AMBER, DIM] : design === 'lcd' ? [GREEN, SLATE, SLATE] : [BLACK, WHITE, [150, 150, 146] as Ink];
     page.box(0, p.h, W, tall, ground);
-    const x = W - 2 * pad - dots.width * u, room = Math.floor((x - 4 * pad) / h);
     page.text(cut(name, room), 2 * pad, y, h, ink);
-    page.text(code, 2 * pad, y + 9 * h, h, faint);
+    lines.forEach((s, i) => page.text(s, 2 * pad, y + (9 + 9 * i) * h, h, faint));
     page.dots(dots, x, p.h + pad + ((high - 7 * u) >> 1), u, ink);
     return page.p;
   }
@@ -63,7 +67,7 @@ export function print(p: Picture, o: { design: Design; name: string; short: Shor
   }
   const page = grown(p, 0);
   if (design === 'qr') {
-    const m = qr(link(o.base ?? 'https://example.github.io/Rosse/', shortHash(o.short)), 'M'), u = Math.max(2, Math.floor(short / 300)), h = Math.max(1, Math.round(u / 2)), side = (m.size + 8) * u, per = Math.floor((m.size * u / h + 7) / 30), lines = code.split('-').reduce<string[]>((a, g, i) => { if (i % per) a[a.length - 1] += '-' + g; else a.push(g); return a; }, []);
+    const m = qr(link(o.base ?? 'https://example.github.io/Rosse/', shortHash(o.short)), 'M'), u = Math.max(2, Math.floor(short / 300)), h = Math.max(1, Math.round(u / 2)), side = (m.size + 8) * u, lines = broken(code, m.size * u / h);
     const tall = side + 14 * h + lines.length * 9 * h, x = W - side - 6 * u, y = p.h - tall - 6 * u;
     page.box(x, y, side, tall, BLACK);
     page.box(x, y, side, side, AMBER);                 // dark on bright, as phone readers want it

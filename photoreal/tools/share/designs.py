@@ -31,4 +31,13 @@ for (d, p), g in rows: table[(d, p)][g['got']] += 1
 print(f'{len(pics)} pictures; {len(rows)} readings; wrong places: {sum(g["got"] == "WRONG" for _, g in rows)}; reading time median {ms[len(ms) // 2]} ms, worst {ms[-1]} ms')
 print('| Service | ' + ' | '.join(DESIGNS) + ' |\n|---' * 1 + '|---' * len(DESIGNS) + '|')
 for p in PROFILES: print(f'| {p} | ' + ' | '.join(f"{table[(d, p)]['right']}" for d in DESIGNS) + ' |')
+try:                                              # what a phone's camera app would do, by an independent decoder (test tool only)
+    import zxingcpp
+    seen = collections.Counter()
+    for m in make:
+        if m['design'] == 'qr':
+            img = Image.open(m['out'][:-5] + '.png')
+            for p in PROFILES.values(): seen[p['id']] += any('#C' in b.text for b in zxingcpp.read_barcodes(harm(img, p)[0].convert('RGB')))
+    print('QR design read by zxing-cpp:', dict(seen))
+except ImportError: print('zxing-cpp is not here: the QR design was read by our own reader only')
 json.dump([[*t, g] for t, g in rows], open(os.path.join(work, 'result.json'), 'w'))
