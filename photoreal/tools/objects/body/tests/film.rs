@@ -1,0 +1,6 @@
+use ::body::{film::*, *};
+const R: &str = "body t cell=.01\nbone root - from=0,0,0 len=.1 dir=90\nchain up root n=3 len=6 dir=90 range=-40,40\nchain a up1 n=4 len=4 dir=-90 from=0,1,0 range=-40,40\nchain b up1 n=4 len=4 dir=-90 from=0,-1,0 range=-40,40\ncell bag gores=12 lobe=.1\n  up1 0 0\n  up1 1 2\n  up2 1 2.2\n  up3 1 0\nfilm web a : b n=8,4\ncord line a r=.1,.02 beads=5\n";
+fn grow() -> Body { Body::grow(R, &|_| String::new(), Who::default()) }
+#[test] fn a_shut_cell_is_shut_and_loses_room_as_gas_goes() { let b = grow(); let r = b.bones.rest(); let v = |full: f32| { let s = films(&b, &r, 1.0, &|_| Puff { full, beat: 0.0 }); assert!(s[0].shut); s[0].m.volume().abs() }; let (a, c) = (v(1.0), v(0.3)); assert!(a > 40.0 && a < 80.0, "{a}"); assert!(c < 0.85 * a, "{c} of {a}"); }
+#[test] fn films_hold_on_to_their_bones() { let b = grow(); let p = b.pose_text("a 10 0 0; a1 20 0 0"); let fr = b.bones.pose(&p); let s = films(&b, &fr, 1.0, &|_| Puff::default()); let w = &s[1]; assert!((w.m.p[0] - fr[b.bones.get("a1")].p).len() < 1e-4); assert!(w.m.p.iter().all(|p| p.0.is_finite())); }
+#[test] fn same_pose_same_points() { let b = grow(); let r = b.bones.rest(); let f = || films(&b, &r, 1.0, &|_| Puff { full: 0.6, beat: 0.4 }); let (x, y) = (f(), f()); for (a, b) in x.iter().zip(&y) { assert!(a.m.p.iter().zip(&b.m.p).all(|(p, q)| p == q)); } }
