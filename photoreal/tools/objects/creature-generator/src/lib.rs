@@ -1,5 +1,5 @@
 //! A world in, its animals and plants out, moving. See README.md.
-pub mod gait; pub mod judge; pub mod pic; pub mod rig; pub mod web;
+pub mod form; pub mod gait; pub mod go; pub mod judge; pub mod kin; pub mod pic; pub mod rig; pub mod sheet; pub mod web; pub mod world;
 use ::body::{body::{Body, Skin, Who}, m::V, skin::Moved, bones::Fr};
 pub const RECORDS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../body/records");
 /// Reads a record by name from the shared builder's folder, for `use` lines.

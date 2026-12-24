@@ -1,0 +1,15 @@
+//! Sheets for judging: one creature a cell, each scaled to its cell, by seed and unpicked.
+use crate::{*, kin::*, pic::*, rig::*, world::*}; use ::body::{body::Who, m::V as F}; use motion::m::{hash, V};
+#[derive(Clone, Copy, PartialEq)] pub enum Look { Black, Grey, Coat }
+pub fn grown(k: &Kind, w: &World, fine: f32) -> Animal { let mut a = Animal::grow(&k.form.record(), Who { seed: k.form.seed & 0xffff, ..Who::default() }, fine, 1000.0, w.g); a.name = k.form.name.clone(); a }
+/// How big a body is on all sides in the pose it is in.
+pub fn bounds(s: &[Sheet]) -> (F, F) { let (mut lo, mut hi) = (F::all(1e9), F::all(-1e9)); for s in s { for p in &s.p { lo = lo.min(*p); hi = hi.max(*p); } } (lo, hi) }
+/// One creature at a moment of its way, on level ground.
+pub fn posed(a: &Animal, t: f64, press: usize) -> (Vec<Sheet>, V) { let land = |_: f64, _: f64| 0.0; let v = a.rig.stroll(); let way = a.rig.way(vec![Act { t: 0.0, speed: v, yaw: 0.0, over: 1.0 }], 0.0, 0.0, t + 1.0, &land); let p = a.rig.pose(&a.b, &way, t, &land); (a.sheets(&p.fr, press), way.place(t).0) }
+pub fn cell(a: &Animal, look: Look, w: usize, h: usize, yaw: f64, spp: usize) -> Vec<u8> {
+    let (s, at) = posed(a, 1.37 / (a.rig.hip.max(0.05)).recip().sqrt().max(0.2) + 0.3, 0); let _ = at; let (lo, hi) = bounds(&s); let mid = (lo + hi) * 0.5; let wide = (hi.0 - lo.0) * (yaw.cos().abs() as f32) + (hi.1 - lo.1) * (yaw.sin().abs() as f32); let tall = ((hi.2 - lo.2) * 1.12).max(wide * h as f32 / w as f32 * 1.10).max(1e-3); let el: f64 = if look == Look::Black { 0.0 } else { 0.16 }; let d = F((yaw.sin() * el.cos()) as f32, (-(yaw.cos()) * el.cos()) as f32, el.sin() as f32); let far = tall * 40.0; let cam = Cam { at: mid + d * far, to: mid, fov: 0.0, tall, w, h };
+    let c = F::all(0.30); let g = tall * 14.0; let z = lo.2.min(0.0).max(-0.02 * tall); let _ = z; let ground = Sheet::plain(vec![F(mid.0 - g, mid.1 - g, 0.0), F(mid.0 + g, mid.1 - g, 0.0), F(mid.0 + g, mid.1 + g, 0.0), F(mid.0 - g, mid.1 + g, 0.0)], vec![[0, 1, 2], [0, 2, 3]], c); let mut r: Vec<&Sheet> = s.iter().collect(); if look != Look::Black { r.push(&ground); } let light = Light { haze: 0.0, stops: -0.5, black: look == Look::Black, sun: F(-0.35, -0.75, 0.62), ..Light::default() }; draw(&Scene::new(&r), &cam, &light, spp) }
+/// Cells side by side.
+pub fn tile(c: &[Vec<u8>], w: usize, h: usize, cols: usize) -> (usize, usize, Vec<u8>) { let rows = c.len().div_ceil(cols); let (pw, ph) = (w * cols, h * rows); let mut o = vec![235u8; pw * ph * 3]; for (i, c) in c.iter().enumerate() { let (x, y) = (i % cols * w, i / cols * h); for j in 0..h { let a = ((y + j) * pw + x) * 3; o[a..a + w * 3].copy_from_slice(&c[j * w * 3..(j + 1) * w * 3]); } } (pw, ph, o) }
+/// The species of a sheet: seed n takes a family of the world (one of two) and a way of life from what the world feeds.
+pub fn unpicked(w: &World, n: u64) -> Kind { let l = Lot(hash(w.seed, hash(n, 0x5EE7))); let f = Family::new(w, l.pick(1, &[1.0, 0.7]) as u64); let p = places(w); let weights: Vec<f64> = p.iter().map(|q| q.feed.powf(0.25)).collect(); let q = &p[l.pick(2, &weights)]; species(&f, q, n) }
