@@ -1,0 +1,3 @@
+#!/bin/sh
+# run.sh FILE: draws a list of pictures one after another, quietly. A line: NAME SHOT key=value ... [| film keys]. Lines with the same SHOT and scene are better given to shots.sh.
+cd "$(dirname "$0")"; while IFS= read -r l; do [ -z "$l" ] && continue; k=${l%%|*}; f=""; case "$l" in *\|*) f=${l#*|};; esac; set -- $k; n=$1; s=$2; shift 2; ./target/release/reptiles $s out/$n.raw "$@" > out/$n.log 2>&1 && if echo "$*" | grep -q mode=1; then python3 plain.py out/$n.raw out/$n.png 1.6; else python3 ../cinematic-light/develop.py out/$n.raw out/$n.png $f >> out/$n.log; fi; tail -2 out/$n.log; done < "$1"
