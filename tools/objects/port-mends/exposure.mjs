@@ -51,7 +51,7 @@ try {
     window.__install = d => { O.compile(O.graph(d)).install(window.__s); if (d.open) Object.assign(window.__s.obs, { filmAutomatic: false, filmProgram: undefined, filmTracking: true, filmSeconds: F.trackedSeconds(d.film), stackCount: 1, surveyReplay: true }); };
     return all.map(a => a[0]);
   });
-  const say = () => page.evaluate(() => { const vt = window.__galaxySession.renderer.resources?.dustVolume.vt; return !!vt?.scene && !vt.awaiting; });
+  const say = () => page.evaluate(() => { const dust = window.__galaxySession.renderer.resources?.dustVolume; return !!dust?.vt && !dust.making; });
   for (const id of which === 'all' ? Object.keys(SCENES) : which.split(',')) {
     const sc = SCENES[id], file = path.join(out, `${id}.json`), rows = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
     await page.evaluate(p => window.__galaxySession.setScene({ preset: p }), sc.preset);
