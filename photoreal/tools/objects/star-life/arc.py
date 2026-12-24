@@ -33,7 +33,7 @@ class Arc:
         a = rec['arc']; self.L, self.R, self.T, self.t = L, L.star.radius * RSUN, a['flight'], t; self.d = au * AU / self.R; self.Rp, self.w, self.pl, self.wide = Rp / self.R, 2 * np.pi / (year * 86400), planet, wide; self.now = self.place(0)
         self.sets = [self.strands(np.random.default_rng([seed, k]), m, k, a[q], a[p]) for k, m, q, p in ((1, n, 'out', 'powerOut'), (0, n // 2, 'back', 'powerBack'))] if a['out'] > 0 else []
 
-    def place(self, s): q = self.pl + self.w * s; return self.d * np.array([np.cos(q), np.sin(q), 0.])
+    def place(self, s): q = self.pl + self.w * s; return self.d * np.array([np.cos(q), np.sin(q), 0. * q])
 
     def roots(self, g, n, out):
         """Where strands begin: a few roots, each a tuft of neighbouring field lines."""
@@ -47,7 +47,7 @@ class Arc:
         up = f[:, None] * np.linspace(1, 2.4, 40)[None, :, None]; ok = (I[:, 1] > .5) & (np.linalg.norm(P[:, 0], axis=1) < 1.05) & (np.linalg.norm(P[:, -1], axis=1) > 2); P[~ok] = up[~ok]; return P, own, k
 
     def strands(self, g, n, out, rate, watts):
-        P, own, k = self.roots(g, n, out); sg = 1 if out else -1; goal = self.place(sg * self.T * .5); head = unit(goal); e = np.cross([0, 0, 1.], head); z = np.array([0, 0, 1.])
+        P, own, k = self.roots(g, n, out); sg = 1 if out else -1; goal = self.now; head = unit(goal); e = np.cross([0, 0, 1.], head); z = np.array([0, 0, 1.])
         off = g.normal(0, 1, (n, 2)) * self.Rp * 1.6; B = goal + off[:, :1] * e + off[:, 1:] * z; A = P[:, -1]; da = unit(P[:, -1] - P[:, -2]) * self.d * (.32 if out else .22); db = head * self.d * .85 - sg * e * self.d * .16 - z * self.d * (.10 if out else .02)
         T = np.linspace(0, 1, 260)[None, 1:, None]; q = (2 * T**3 - 3 * T**2 + 1) * A[:, None] + (T**3 - 2 * T**2 + T) * da[:, None] + (3 * T**2 - 2 * T**3) * B[:, None] + (T**3 - T**2) * db; V = np.concatenate([P, q], 1)
         s = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(V, axis=1), axis=-1), 1)], 1); M = 520; u = np.linspace(0, 1, M); f = np.where(u < .5, .5 * (2 * u)**3, 1 - .5 * (2 - 2 * u)**3)                                    # fine near both ends
@@ -55,12 +55,13 @@ class Arc:
         # Sideways: strands stray by small differences in push, gather in braids that wind about each other, and draw together at the end.
         env = self.wide * (4 * F * (1 - F))**.85; tan = unit(np.gradient(W, axis=1)); e1 = unit(np.cross(tan, z)); e2 = np.cross(tan, e1); r = [np.random.default_rng([int(g.integers(1 << 30)), j]) for j in range(4)]
         for j, ax in enumerate((e1, e2)): W = W + (env * (.62 * wave(r[j], F[:k], k, 5)[own] + .26 * wave(r[j + 2], F, n, 9)) * (1 if j == 0 else .7))[..., None] * ax
+        u_ = np.where(F < .5, .5 * np.sqrt(2 * F), 1 - .5 * np.sqrt(2 - 2 * F)); W = W + (F[..., None] * (self.place(sg * (1 - u_) * self.T).transpose(1, 2, 0) - self.now))          # a cell out here now is bound for where the planet will be when it lands, or left it where it was
         rr = np.linalg.norm(W, axis=-1, keepdims=True); W = W / rr * np.maximum(rr, 1.0005); tan = unit(np.gradient(W, axis=1)); h = np.linalg.norm(W, axis=-1) - 1
         # time on the way, speed, lumps that travel with the cells
         D = S * self.R; half = np.where(F < .5, F, 1 - F); v = np.sqrt((2 * D / self.T * np.sqrt(2 * half))**2 + 1.2e4**2); tt = np.where(F < .5, .5 * np.sqrt(2 * F), 1 - .5 * np.sqrt(2 - 2 * F)) * self.T; x = ((tt if out else self.T - tt) - self.t) / 86400
         lump = np.exp(.55 * np.sin(2 * np.pi * x / 1.9 + g.uniform(0, 6.28, k)[own, None]) + .45 * np.sin(2 * np.pi * x / .47 + g.uniform(0, 6.28, k)[own, None] + g.normal(0, .5, (n, 1))) + .30 * np.sin(2 * np.pi * x / .16 + g.uniform(0, 6.28, (n, 1))) - .3)
         wide = (.0016 + .0042 * np.clip(h, 0, 4) + .024 * env) * np.exp(g.normal(0, .55, (n, 1))); share = np.exp(g.normal(0, 1.1, n)); share /= share.sum(); dens = rate * share[:, None] * lump / (np.pi * (wide * self.R)**2 * v)          # cells / m3 on the axis of a strand
-        push = sm(.004, .02, np.abs(F - .5)); face = tan * np.where(F < .5, -1., 1.)[..., None]; return W, wide, dens, face, push * watts / max(rate, 1e-30) / self.T
+        mid = .5 + g.normal(0, .022, (n, 1)); push = sm(.0, .035, np.abs(F - mid)); face = tan * np.where(F < mid, -1., 1.)[..., None]; return W, wide, dens, face, push * watts / max(rate, 1e-30) / self.T
 
     def draw(self, cam, ball=1.):
         """W/m2/sr in the line, and optical depth in visible light."""

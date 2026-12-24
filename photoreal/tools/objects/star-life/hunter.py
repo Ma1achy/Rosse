@@ -46,14 +46,16 @@ def body(r, prey=(), cup=(), seedling=0, n=150):
     for c, R in prey: f = smin(f, np.linalg.norm(X - np.array(c), axis=-1) - R * 1.32, .5 * K)
     for c, R, close in cup:                                                            # a lip that runs round the prey, thin at its edge
         q = X - np.array(c); l = np.linalg.norm(q, axis=-1); ax = -unit(np.array(c, float)); ca = np.clip(q @ ax / np.maximum(l, 1e-6), -1, 1); ang = np.arccos(ca) / np.pi; az = fbm(unit(q.reshape(-1, 3)), 1.7, int(r['seed']) + 5, 3).reshape(l.shape); edge = close + .07 * az; th = R * (.10 + .30 * np.clip(1 - ang / np.maximum(edge, .05), 0, 1)**.8); lip = np.maximum(np.abs(l - R * 1.10 - th * .9) - th, (ang - edge) * np.pi * l * .8); f = smin(f, lip.astype(np.float32), .28 * R); f = np.maximum(f, -(l - R * 1.075))
-    s = int(r['seed']) + 20; f = f + r['crumple'] * S * (.55 * fbm(flat, .9 / S * 2, s, 3) + .25 * fbm(flat, 2.6, s + 3, 2)).reshape(f.shape); return nets(f, lo, step), curves
+    s = int(r['seed']) + 20; f = f + r['crumple'] * S * (.55 * fbm(flat, 1.5 / S, s, 2) + (.02 + .23 * min(1, r['crumple'] * 7)**3) * fbm(flat, 2.2, s + 3, 2)).reshape(f.shape)
+    for a in range(3): f = .25 * np.roll(f, 1, a) + .5 * f + .25 * np.roll(f, -1, a)
+    return nets(f, lo, step), curves
 
 
 def place_hunter(C, r, at, turn, prey=(), cup=(), sick=0., n=150, seedling=0, shellkinds=None, leaf=None):
     """Adds one hunter with all that is in it to the list of copies. sick: 0 well .. 1 killed by nitrogen (it loses water: smaller, cloudy, wrinkled, bubbles gone)."""
     g = np.random.default_rng([int(r['seed']), 5, seedling]); q = {**r, 'crumple': r['crumple'] + .13 * sick, 'reach': r['reach'] * (1 - .75 * sick), 'size': r['size'] * (1 - .22 * sick), 'stout': r['stout'] * (1 + .2 * sick)}; (P, T), cur = body(q, prey, cup, seedling, n); me = r['metal']
-    ab = np.array([.012, .030, .075]) * (.5 + 1.6 * me) * (1 + 1.5 * sick); fl = mat(FLESH, ior=1.36, sig=r['cloud'] * (1 + 14 * sick), g=.90 - .25 * sick, alb=(.995, .985 - .02 * sick, .95 - .08 * sick), abs=ab); k = mesh(P, T); C.append(put(at, 1, turn, k, fl)); M = np.asarray(turn); W = lambda p: np.asarray(at) + np.asarray(p) @ M
-    v, t = ico(4); gr = mesh(v * (1 + .10 * fbm(v, 1.5, 3, 2))[:, None], t); dark = mat(SKIN, R0=.08, rough=.35, alb=(.20, .085, .035)); pale = mat(SKIN, R0=.04, rough=.5, alb=(.78, .70, .52), through=.6); nuc = mat(DROP, ior=1.045, sig=1.1, g=.8, alb=(.99, .97, .92), abs=(.05, .07, .10)); vac = mat(DROP, ior=.975, abs=(.02, .03, .06))
+    ab = np.array([.012, .030, .075]) * (.5 + 1.6 * me) * (1 + 1.5 * sick); fl = mat(FLESH, ior=1.05, sig=r['cloud'] * (1 + 14 * sick), g=.88 - .25 * sick, alb=(.995, .985 - .02 * sick, .95 - .08 * sick), abs=ab); k = mesh(P, T); C.append(put(at, 1, turn, k, fl)); M = np.asarray(turn); W = lambda p: np.asarray(at) + np.asarray(p) @ M
+    v, t = ico(4); gr = mesh(v * (1 + .10 * fbm(v, 1.5, 3, 2))[:, None], t); dark = mat(SKIN, R0=.08, rough=.35, alb=(.20, .085, .035)); pale = mat(SKIN, R0=.04, rough=.5, alb=(.78, .70, .52), through=.6); nuc = mat(DROP, ior=1.03, sig=1.1, g=.8, alb=(.99, .97, .92), abs=(.05, .07, .10)); vac = mat(DROP, ior=.965, abs=(.02, .03, .06))
     C.append(put(W((-.10 * q['size'], .06 * q['size'], .05)), .24 * q['size'], None, gr, nuc))
     for i in range(int(r['grains'])):
         p, R = cur[int(g.integers(len(cur)))]; j = int(min(12, g.random()**1.3 * 13)); c = p[j] + unit(g.normal(size=3)) * R[j] * .72 * g.random()**.5

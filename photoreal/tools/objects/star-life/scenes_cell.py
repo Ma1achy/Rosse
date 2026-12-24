@@ -51,14 +51,35 @@ def thousands(w, spp, n=4200):
     reset(); g = np.random.default_rng(4); ks = shells(6, 6); one = mesh(*dividing(record('young'), 6)); m = mat(rough=.21, vary=.08)
     C = crowd(g, n, ((-60, 1.5, -13), (60, 130, 19)), ks + [one], m, keep=[((0, -4, 0), 5.5)], gap=2.3, wild=.6, clump=13.); scene(C); glow([]); print(len(C), 'cells')
     c = Cam((0, -10, 2.2), (1.5, 12, 1.6), 52, w, w * 5 // 8, lens=.07, focus=15.); return c, draw(c, world(star=1., up=(2e-5,) * 3, grain=.35), spp, 6)[..., :3], dict(stops=2.5, white=.30, contrast=1.05, bar=10), 15.
-HAZE = dict(up=(1.05, .93, .66), low=(.40, .30, .17), sunI=0., hg=.8, sun=(.35, 1., .55), halo=.030)          # inside Venus-like cloud: light from all round, more from above, blue taken by the haze (PRIOR: yellow-white sky inside the upper cloud)
+HAZE = dict(up=(1.05, .93, .66), low=(.030, .021, .013), sunI=0., hg=.8, sun=(.45, .55, .75), halo=.020)          # inside Venus-like cloud: light from all round, more from above, blue taken by the haze (PRIOR: yellow-white sky inside the upper cloud)
 def feeding(w, spp):
     """A hunter in a cloud of a quarry world: one shell in its cup, two dissolving inside, others beyond reach."""
     from hunter import place_hunter, HUNT
     reset(); g = np.random.default_rng(3); r = HUNT['hunters']['taumoeba']; m = mat(rough=.20, vary=.07, bump=.012, bumpk=26); ks = [mesh(*whole(record('astrophage'), 8))] + shells(6); eaten = mat(rough=.25, vary=.08, through=.5); br = [mesh(*broken(relative(record('astrophage'), 5 + i), 7, leaves=2 - i, wide=1.25 + .3 * i, at=(-.4 + i, -1, .4))) for i in range(2)]; C = []
     cup = ((4.9, -1.5, 1.0), 1., .66); place_hunter(C, r, (0, 0, 0), np.eye(3), prey=[((-1.5, -1.0, .35), .95), ((.55, -.75, -1.25), .9)], cup=[cup], n=190, shellkinds=[(br[0], eaten), (br[1], eaten)]); C.append(put(cup[0], 1., face((.4, -.75, .5), .6), ks[0], m))
-    C += crowd(g, 34, ((-16, 9, -9), (18, 40, 11)), ks[1:], m) + [put((8.4, -.6, 3.0), .98, face((.6, .2, .8), 1), ks[2], m), put((8.0, 1.2, -2.7), .9, face((.6, -.8, .1), 2), ks[3], m), put((-7.2, -2.5, 3.6), .95, face((.2, -.8, .5), 2), ks[4], m)]
-    scene(C); glow([]); c = Cam((1.0, -21, 1.6), (1.1, 0, .1), 40, w, w * 5 // 8, lens=.20, focus=22.); return c, draw(c, world(**HAZE, sig=.004, alb=(.999, .99, .96)), spp, 24)[..., :3], dict(stops=1.55, white=1., contrast=1.1, bar=10, glare=.4), 22.
-VIEWS = dict(feeding=feeding, portrait=portrait, two=two, burst=burst, thousands=thousands)
+    C += crowd(g, 34, ((-17, 4, -26), (19, 34, -5)), ks[1:], m) + [put((8.4, -.6, 3.0), .98, face((.6, .2, .8), 1), ks[2], m), put((10.2, 1.2, -3.7), .9, face((.6, -.8, .1), 2), ks[3], m), put((-7.2, -2.5, 3.6), .95, face((.2, -.8, .5), 2), ks[4], m)]
+    scene(C); glow([]); c = Cam((1.0, -15.5, 14.5), (1.1, 0, .1), 40, w, w * 5 // 8, lens=.20, focus=22.); return c, draw(c, world(**HAZE, sig=.004, alb=(.999, .99, .96)), spp, 24)[..., :3], dict(stops=2.6, white=1., contrast=1.1, bar=10, glare=.4), 22.
+def nitrogen(w, spp):
+    """The same hunter at three pressures of nitrogen, one day on."""
+    from hunter import place_hunter, HUNT
+    ims = []
+    for i, (bar, sick) in enumerate(((.002, 0.), (.06, .5), (.39, 1.))):
+        reset(); g = np.random.default_rng(3); r = {**HUNT['hunters']['taumoeba'], 'grains': 160}; m = mat(rough=.20, vary=.07, bump=.012, bumpk=26); ks = shells(6); C = []; place_hunter(C, r, (0, 0, 0), np.eye(3), sick=sick, n=130)
+        C += crowd(g, 26, ((-15, 4, -26), (15, 34, -5)), ks, m); scene(C); glow([]); c = Cam((0, -15.5, 14.5), (0, 0, 0), 32, w // 3, w * 5 // 12); a = draw(c, world(**HAZE, sig=.004, alb=(.999, .99, .96)), spp, 24)[..., :3]; x = D.develop(a, 2.6, 1., c.deg * .5, .4, 1.1, fill=True); al = 1 / (1 + (bar / .06)**3); ims.append(note(x, c, 10 if i == 0 else None, 21.2, f'{bar:g} bar of nitrogen\n{al * 100:.0f} % alive after a day' if al > .01 else f'{bar:g} bar of nitrogen\nfewer than 1 in 100 alive', k=2.2))
+    D.save(OUT + '/cell-nitrogen.png', np.concatenate(ims, 1)); sys.exit()
+LINE_OVER_HEAT = 2.5e6                          # brightness of a working drive face in a .5 um filter at 26 um over the shell's heat there: .36 mW from a 10 um face against Planck at 370 K (cell.ts, DERIVED)
+def bands(w, spp):
+    """The same cells in three kinds of light."""
+    reset(); r = record('astrophage'); m = mat(rough=.20, vary=.07, bump=.012, bumpk=26); ks = [mesh(*whole(r, 8))] + shells(7, 3); z = w // 3; C = [put((-.55, 0, .35), 1, face((.35, -1, .1), .4), ks[0], m), put((1.45, .7, -.75), .95, face((-.75, -.35, .55), 1), ks[1], m), put((.95, 1.6, 1.75), .9, face((.3, 1, .3), 1), ks[2], m), put((-1.7, 1.3, -1.45), .9, face((-1, -.5, -.6), 2), ks[3], m)]; scene(C); glow([]); c = Cam((0, -9, .3), (.05, 0, .1), 32, z, z); out = []
+    a = draw(c, world(star=1., up=(2e-5,) * 3, grain=.3), spp, 6)[..., :3]; out.append(note(D.develop(a, 1.75, .30, c.deg * .5, .6, 1.15, fill=True), c, 5, 9, 'Visible light\nstarlight thrown back, 3 % and more at the rim', 1.6))
+    from arc import planck, BAND
+    st, me = planck(8e-6, 5000.), planck(8e-6, 370.); a = draw(c, world(star=1., grain=0.1, mode=1, heat=me / st), spp, 6)[..., :1]; out.append(note(D.film(D.glare(a / (me / st) * .25 * np.array([1, .47, .16]), c.deg * .5, .5)), None, None, 9, 'FALSE COLOUR, 8 µm\nown heat of the shells, black body at 370 K;\nthe star below is far brighter', 1.6))
+    a = draw(c, world(star=planck(26e-6, 5000.) / planck(26e-6, 370.) / LINE_OVER_HEAT, grain=.1, mode=2, heat=1 / LINE_OVER_HEAT, line=1.), spp, 6)[..., :1]; out.append(note(D.film(D.glare(a * .5 * np.array([.46, .86, 1.]), c.deg * .5, .6)), None, None, 9, 'FALSE COLOUR, 26 µm filter\nthe drive line, from one face only', 1.6)); D.save(OUT + '/cell-bands.png', np.concatenate(out, 1)); sys.exit()
+def kin(w, spp):
+    """The designed cell, eight relatives, and a mix with another design: one record each."""
+    reset(); m = mat(rough=.20, vary=.07, bump=.012, bumpk=26); r = record('astrophage'); R = [('astrophage, seed 41', r)] + [(f'relative, seed {i}', relative(r, i, .8)) for i in range(1, 9)] + [('young', record('young')), ('old', record('old')), ('lantern', record('lantern')), ('half astrophage, half lantern', blend(r, record('lantern'))), ("old, with lantern's face", lend(record('old'), record('lantern'), 'face')), ("astrophage, lantern's stair", lend(r, record('lantern'), 'stair'))]; z = w // 5; rows = []
+    for i, (n, q) in enumerate(R): scene([put((0, 0, 0), 1, face((.62, -.72, .12), .4), mesh(*whole(q, 7)), m), put((-60, 90, -20), 1, None, 0, m)]); glow([]); c = Cam((-.2, -7.6, .9), (0, 0, .03), 20, z, z); a = draw(c, world(star=1., up=(2e-5,) * 3, grain=.35), spp, 5)[..., :3]; rows.append(note(D.develop(a, 1.9, .30, c.deg * .5, .6, 1.15, fill=True), None, None, 1, n, 2.6))
+    D.save(OUT + '/cell-kin.png', np.concatenate([np.concatenate(rows[j:j + 5], 1) for j in (0, 5, 10)], 0)); sys.exit()
+VIEWS = dict(nitrogen=nitrogen, bands=bands, kin=kin, feeding=feeding, portrait=portrait, two=two, burst=burst, thousands=thousands)
 if __name__ == '__main__':
     name = sys.argv[1]; w = int(sys.argv[2]) if len(sys.argv) > 2 else 1600; spp = int(sys.argv[3]) if len(sys.argv) > 3 else 64; T = time.time(); c, im, k, dist = VIEWS[name](w, spp); np.save(OUT + f'/cell-{name}.npy', im); im = D.develop(im, k['stops'], k['white'], c.deg * .5, k.get('glare', .6), k.get('contrast', 1.1), fill=True); D.save(OUT + f'/cell-{name}.png', note(im, c, k.get('bar', 5), dist, k.get('text', ''))); print(name, time.time() - T)
