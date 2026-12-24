@@ -58,6 +58,12 @@ def mask(thing, view, dep):
     return (p * p).sum(-1) < b[0] ** 2
 def bell(x, a, b, w): return math.exp(-(max(a - x, 0, x - b) / w) ** 2)
 def key(light, seen, m, view, night=False, kind='ground'):
+    """`spot`, and by day opened up by as much as .7 stops while no hundredth of the picture comes near paper white."""
+    k, zone = spot(light, seen, m, view, night, kind)
+    if kind != 'ground' or view['sun'][1] < 0: return k, zone
+    f = F.Film(**F.FILMS[kind]); top = float(np.percentile(light @ F.LUM, 99)) * F.GREY / k * 2 ** zone; t = np.linspace(0, .7, 8); fit = F.tone(top * 2 ** t, f) < .80
+    return k, zone + float(t[fit].max() if fit.any() else 0)
+def spot(light, seen, m, view, night=False, kind='ground'):
     """What the exposure is set on: the thing's sunlit faces; when none are lit, the light behind it, so that it stands as a shape; at dusk the whole thing. -> light, zone"""
     y = light @ F.LUM; g = lambda k: float(np.exp(np.log(np.maximum(y[k], 1e-9)).mean())); lit = m & (seen[..., 0] > .5) & (seen[..., 1] > .3); e = view['sun'][1]; low = min(0., (e - 8) * .055) if kind == 'ground' else 0.       # evening is printed as evening
     if lit.sum() > max(12, .05 * m.sum()): return g(lit), .8 + low + 1.1 * max(0., 1 - lit.sum() / (.4 * m.sum()))      # where the sun finds only the gables one opens up for the street below them

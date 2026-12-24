@@ -30,8 +30,8 @@ Merges of these branches with this one were tried with `git merge-tree` for all 
 ## 2. The package
 
 - **One call.** `python3 picture.py THING.scene OUT` picks hour, weather, stand, lens and exposure, and keeps the choice as data.
-- **Default.** The sun goes along its own path for a latitude and a day; only heights of about 4 to 27 degrees are tried, and dusk at -4 when the thing has lamps. A sun more than 128 degrees from where one looks, or higher than 38, scores nothing: never noon from the front.
-- **What it scores** (weights OURS): change of light over the thing with its colours divided out; share of it in sun; how it stands out from what is behind; size in the frame; three planes; spread of tones; the hour.
+- **Default.** The sun goes along its own path for a latitude and a day; only heights of about 4 to 27 degrees are tried, and dusk at -4 when the thing has lamps. A sun more than 140 degrees from where one looks, or higher than 38, scores nothing: never noon from the front.
+- **What it scores** (weights OURS): change of light over the thing with its colours divided out; share of it in sun; how it stands out from what is behind; size in the frame; three planes; spread of tones; the hour. Lit walls as bright as the air behind them, or met square on by the sun, count less.
 - **What it looks at.** Given only a maker's camera, it takes what stands upright in the middle of the frame. Of a long low thing it shows a stretch from close by.
 - **Exposure** is set on the sunlit part of the thing. Where the sun finds only a small part, it opens up by as much as 1.1 stops; an evening is printed darker than a day. No shadow is lifted.
 - **Lamps** are new: all that glows in a scene is found and asked for directly. Tested against paths that hit a lamp by luck: within 8 %.
