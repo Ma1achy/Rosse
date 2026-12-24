@@ -35,7 +35,7 @@ impl Kind {
     /// How well the kind does here, 0..1.
     pub fn fit(&self, h: &Here) -> f32 {
         let hard = smooth(0.008, 0.04, h.light) * smooth(0.01, 0.05, h.wet) * within(self.salt, h.salt, 0.04) * within(self.drown, h.drown, 0.03) * smooth(self.blow + 0.12, self.blow - 0.08, h.blow) * smooth(self.wall + 0.25, self.wall, h.wall) * smooth(self.cold - 3.0, self.cold, h.cold);
-        let base = if self.soil <= 0.0 { smooth(0.35, 0.1, h.soil) } else if self.soil >= 1.0 { smooth(0.55, 0.9, h.soil) } else { exp(-1.6 * (h.soil - self.soil) * (h.soil - self.soil)) };
+        let base = if self.soil <= 0.0 { smooth(0.35, 0.1, h.soil) } else if self.soil >= 1.0 { smooth(0.55, 0.9, h.soil) } else { exp(-5.0 * (h.soil - self.soil) * (h.soil - self.soil)) };
         if hard * base < 0.004 { return 0.0 } let f = hard * base * bell(self.wet, h.wet) * bell(self.light, h.light) * bell(self.ph, h.ph) * bell(self.food, h.food); if f < 0.03 { 0.0 } else { f }
     }
     /// Outward speed here, mm a year.
