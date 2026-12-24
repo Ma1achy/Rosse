@@ -18,13 +18,14 @@ Off, the code of the universe is not even loaded (it is imported at first use), 
 | Where the scene stands, questions to the catalogue, hand-over, flights, links | `src/session/universe.ts` |
 | Tiles kept in the browser between visits (IndexedDB, under the build's name) | `src/universe/store.ts` |
 
-1. **Size on screen decides.** Under a pixel a galaxy is one row: a point with all its light. Above, two rows: spheroid and disc, each with its own colour, size and tilt, the disc with the painted field's faint arms. Above `FULL_PX` (14 pixels of half-light radius on a picture 1000 high) it is made in full.
+1. **Size on screen decides.** Under a pixel a galaxy is one row: a point with all its light. Above, two rows: spheroid and disc, each with its own colour, size and tilt; a spiral's disc with the painted field's faint arms. Above `FULL_PX` (14 pixels of half-light radius on a picture 1000 high) it is made in full.
 2. **Colour** comes from the record's eight bands after dust, shifted, dimmed by 1 / (distance² (1 + z)) and by the hydrogen on the way. Past 2 µm: dust as a grey body, then the radio law; X-rays from the record. The band's middle wavelength is used, not the filter's curve.
-3. **Hand-over.** The next galaxy's catalogue is made in the background while the old scene is still drawn. Then the frame changes under a resting eye: place, axes, unit and speed are written anew in the new galaxy's frame, and until its volumes are built both galaxies are rows and **no ray is marched**. Then it is shown and its row is taken out in the same frame. This follows `volumes.md`: swap, do not fade.
-4. **Between galaxies** nothing of the scene is drawn. A free flight goes faster there, by the distance to the nearest listed galaxy.
-5. **Scenes that are no record** (presets, mergers, the Milky Way) stand in for the record at their address, by default the larger spiral of the scene `group`. They fold back into a row made from their parameters and come back unchanged.
-6. **Glow.** Galaxies too faint to be listed are one even light: `mean` of the catalogue summed along the sight line. MEASURED: 4.8 nW m⁻² sr⁻¹ at 0.62 µm (`universe-glow.test.ts`).
-7. **First light** is a black body of 2.7255 K times (1 + z of the eye), added to that glow. A place for `cloud/cmb` and `cloud/early-universe`: `firstLight()` in `sky.ts`. No ripples.
+3. **Hand-over.** The next galaxy's catalogue is made in the worker, before anything made ahead of need, while the old scene is still drawn. No clock: a flight waits at four fifths of its way until the goal is there. Then the frame changes under a resting eye: place, axes, unit and speed are written anew in the new galaxy's frame, and until its volumes are built both galaxies are rows and **no ray is marched**. Then it is shown and its row is taken out in the same frame. This follows `volumes.md`: swap, do not fade.
+4. **Depth.** A field is listed from the magnitude that shows about twenty galaxies to two magnitudes past it, or until the next step would pass the list's limit. That hangs on the width of the field alone, so a place at rest shows the same sky on every machine. The bar of `ui/wait.ts` tells how many of the steps are done.
+5. **Between galaxies** nothing of the scene is drawn. A free flight goes faster there, by the distance to the nearest listed galaxy.
+6. **Scenes that are no record** (presets, mergers, the Milky Way) stand in for the record at their address, by default the larger spiral of the scene `group`. They fold back into a row made from their parameters and come back unchanged.
+7. **Glow.** Galaxies too faint to be listed are one even light: `mean` of the catalogue summed along the sight line. MEASURED: 4.8 nW m⁻² sr⁻¹ at 0.62 µm (`universe-glow.test.ts`).
+8. **First light** is a black body of 2.7255 K times (1 + z of the eye), added to that glow. A place for `cloud/cmb` and `cloud/early-universe`: `firstLight()` in `sky.ts`. No ripples.
 
 ## Picking, names and links
 
@@ -38,13 +39,14 @@ A click tells what is there, a double click flies to it. `Universe.pick`, `targe
 
 | File | Hook |
 |---|---|
-| `photometric/renderer.ts` | Sky lists and mean from `owner.universe` when set; no painted neighbours then; no rays and no points while `empty`; `sceneState`, `canPrepare` |
+| `photometric/renderer.ts` | Sky lists and mean from `owner.universe` when set; no painted neighbours then; no rays and no points while `empty`; `sceneState`, `canPrepare`, `makeNext` |
 | `photometric/renderer-owner.ts`, `gpu/context.ts` | `universe` beside `bodies`; it outlives the device |
 | `photometric/physics/galaxy-model.ts` | The record's mass and shares |
 | `photometric/types.ts`, `export.ts`, `graph/observe.ts`, `ui/schema.ts` | The two settings, their stage and their line |
 | `session/renderer-session.ts` | Follows the switch each frame, pace of free flight, preset changes |
 | `ui/engine.ts`, `ui/digicam.ts` | Double click, words for a click |
 | `headless.ts` | `universe()` for tools |
+| `progress.ts`, `ui/wait.ts` | A step `sky` |
 | `universe/catalogue.ts`, `pool.ts` | Narrow cones get no more spare room than their own width; `size`, `save`, `load` |
 
 ## Cost
@@ -86,18 +88,12 @@ A question that fails leaves the sky as it was, with the reason in `Universe.tro
 
 ## From the join (24 December 2026)
 
-Joined at 74f8ecfb89: the catalogue as the sky, hand-over, flights, picking, the census galaxy with the mass and light of its own record. Off by default. To mend on the port's branch, most important first:
+Joined at 74f8ecfb. What the join asked for, and what became of it:
 
-1. The depth of a sky at rest hangs on the speed of the machine: `PATIENCE` ends the deepening after a question of more than 60 s. The same place must show the same sky everywhere. Bound it by the work asked (tiles, or galaxies listed), not by seconds; a slow machine only takes longer.
-2. `arrive()` goes on after 8 s even when the next galaxy is not made. Scenes are now always made in the worker (up to a minute), and the page never makes one itself. Wait for `sceneState` and let the sky draw both, without a clock.
-3. The first sky takes about a minute. Say what the time goes into, and ship or build first what the start place needs, so that the sky can be on by default. Tell the wait through `tellProgress` (`src/progress.ts`), as the other loads do.
-4. `THIN` hides the painted web by a very small density and scales the means back. Give the sky's shader a word that says which sky it is instead.
-5. `sceneState` reads the renderer's cache keys. When the hot files are split it becomes an answer of the scene builder; keep its callers to the two there are.
-6. `| View | Galaxies, rows | Sources in a tile: mean, most | Reads a pixel: mean, most | Sent to the card when the eye moves | List made in, one core here |
-|---|---|---|---|---|---|
-| Home, 50 degrees, to magnitude 10 | 15, 29 | 0.08, 3 | 5.4, 20 | 0.37 MB | 2.7 ms |
-| The list full | 2048, 3823 | 12.7, 43 | 69, 220 | 1.8 MB | 20 ms |
-| The same through a lens ten times as long | 68, 122 | 1.0, 31 | 9.9, 160 | 0.46 MB | 2.8 ms |
-
-Reads are rows of 16 bytes or single words in the sky's pass for wide views (`cone_field`); narrow views use the painted field's cells and sharp lists and read less.` and `@@SEEN@@` in this document still wait for their tables.
-7. One record's `turn` read as radians here and in `cloud/names-and-search`: mend it in both in one commit, before links to stars exist.
+1. *Depth must not hang on the speed of the machine:* done, by the width of the field.
+2. *No clock in `arrive()`:* done; it waits for `sceneState`, and `makeNext` puts the wanted galaxy before what is made ahead.
+3. *Say what the first sky waits for, build first what the start needs:* the wait is told. Tiles for the start are not shipped, so the sky stays off by default.
+4. *A word in the sky's shader instead of `THIN`:* not done. The job's own rule is that no shader changes while the switch is off, and a new branch would change it. The density trick costs nothing and is tested (`universe-sky.test.ts`). It can go when the painted field goes.
+5. *`sceneState` reads cache keys:* it still has two callers, `show` and `arrive`.
+6. *Tables:* filled.
+7. *`turn` as radians:* not done. It must change in `cloud/names-and-search` in the same commit, and this job may push only to its own branches.
