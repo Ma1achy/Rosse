@@ -66,7 +66,14 @@ Passes: none new. Memory on the card: none new (the painted field's 16 MB buffer
 
 A question that fails leaves the sky as it was, with the reason in `Universe.trouble`; a catalogue that cannot be opened leaves the painted sky. Lists that would not fit the buffer are halved until they do. Everything lives in ordinary memory, so after a lost device the next frame writes it again. Nothing here compiles a shader.
 
-@@SEEN@@
+## Pictures looked at
+
+All from the engine in a software browser, 320 x 256, one to three of the march's sixteen frames.
+
+- **Sky**, 50 degrees, magnitude 13: groups, clusters, pairs and empty stretches, blue and yellow galaxies, where the painted field showed a dozen dots.
+- **Flight** to a spiral 6.8 Mpc from home: it arrives as a full marched galaxy with arms, dust and star-forming regions, its lenticular companion beside it as a row.
+- **Hand-over** from one place: row and full galaxy agree in place, tilt, angle and size. At 12 pixels of half-light radius the light on the finished picture agrees to 4 % in red, under 1 % in green and 11 % in blue (the full one is bluer). The structure changes at once: the row has two broad arms that are not this galaxy's.
+- Found by looking and mended: stored pages of the last galaxy showed through while it was folded back; lenticulars had arms.
 
 ## Not good enough yet
 
