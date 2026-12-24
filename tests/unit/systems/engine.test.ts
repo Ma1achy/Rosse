@@ -16,6 +16,10 @@ describe('a system of its own in the engine', () => {
     engine.go(moon.id); run(20); expect(engine.name()).toBe(moon.name); expect(engine.targets().length).toBe(engine.record!.bodies.length);
     engine.go('galaxy'); run(20); expect(engine.system).toBeNull(); expect(session.renderer.bodies).toBeNull(); expect(session.starSystem.system).toBeNull();
   });
+  it('comes to a ringed planet far enough to see its rings, from above them', () => {
+    const { engine, run } = rig(); engine.loadScene('system:2'); const p = engine.record!.bodies.find(b => b.ring && b.ring.depth > .1)!; engine.go(p.id); run(20);
+    const d = engine.over(engine.sphere(p.id)!).height + p.radius; expect(d).toBeGreaterThan(2 * p.ring!.outer); expect(engine.sizes().map(x => x[0])).toContain('Goes round in'); expect(engine.system!.spheres.some(s => s.ring)).toBe(true);
+  });
   it('gives every star of the galaxy its own, and arrives there', () => {
     const { engine, session, run } = rig(720, 450, 'milky_way'); engine.setMode('fly');
     const eye = cameraEye(session.camera) as V3, back = engine.axes()[2], at = eye.map((x, i) => x - back[i]! * .05) as V3, star = new Float32Array(N), w = new Uint32Array(star.buffer);

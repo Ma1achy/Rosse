@@ -12,7 +12,7 @@ import { galaxyScale } from '../photometric/scene/units';
 import { RADIATIVE_SPLAT_3D_FLOATS, Word } from '../photometric/types';
 import { edited, readEdits, type Edits } from '../universe/systems/edit';
 import { makeSystem } from '../universe/systems/make';
-import { path, places } from '../universe/systems/orbit';
+import { path, places, poleOf } from '../universe/systems/orbit';
 import { bodyOf, gravity, massOf, periodOf, type Spec, type StarSystem, type V3 } from '../universe/systems/record';
 import type { RendererSession } from './renderer-session';
 
@@ -136,6 +136,7 @@ export class StarSystemHost {
 
   /** The way square to the system's plane, on its frame's axes. */
   get pole(): V3 { return this.system ? outward(this.system)([0, 0, 1]) : [0, 0, 1]; }
+  poleOf(id: string): V3 { const s = this.system, b = s && bodyOf(s, id); return b ? outward(s)(poleOf(s, b)) : [0, 0, 1]; }
   /** What a body's planets circle, a star or a close pair: its place, and how far the planets go. */
   around(id: string): { at: V3; reach: number } | null {
     const s = this.system;

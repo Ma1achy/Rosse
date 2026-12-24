@@ -14,7 +14,7 @@ import { ALL_SCENARIOS, type GalaxyScenarioSpec } from '../photometric/presets';
 import { generateSurpriseGalaxy } from '../photometric/surprise';
 import { NO_FLY_INPUT, type RendererSession } from '../session/renderer-session';
 import { readSystem, type HeldStar, type SavedSystem } from '../session/star-system';
-import { bodyOf, type StarSystem } from '../universe/systems/record';
+import { bodyOf, periodOf, type StarSystem } from '../universe/systems/record';
 import { values, type Value as BodyValue } from '../universe/systems/edit';
 import { fromUnixMs, moment, seconds, steps, ZERO_UNIX_MS } from '../universe/clock';
 import { missingLight } from '../session/missing-light';
@@ -222,6 +222,8 @@ export class Engine {
       else out.push(['Latitude', say.value(Math.abs(o.lat)) + '° ' + (o.lat < 0 ? 'S' : 'N')], ['Longitude', say.value(Math.abs(o.lon)) + '° ' + (o.lon < 0 ? 'W' : 'E')]);
       if (n.gravity) out.push(['Gravity', say.value(n.gravity) + ' m/s²']);
       if (n.spin) out.push(['Turns in', say.duration(n.spin.periodS)]);
+      const own = this.record && bodyOf(this.record, n.id);
+      if (own && own.kind !== 'star') out.push(['Goes round in', say.duration(periodOf(this.record!, n.id))], ['Warmth', say.value(Math.round(own.warmth)) + ' K']);
     } else out.push(['Distance', say.length(this.distance())], ['Seed', String(this.session.params.seed)]);
     out.push(['View', angle(wide(c.width)) + ' × ' + angle(wide(c.height))], ['A pixel', angle(1 / f * 180 / Math.PI)], ['Across it', say.length(this.perPixel())]);
     return out;
@@ -315,7 +317,8 @@ export class Engine {
     const b = this.sphere(id);
     if (!b) return;
     const from = unit(add(this.here().offset as V3, b.position, -1)), sun = this.sunOf(b.position), light = b.albedo === undefined ? from : unit(add(sun.position, b.position, -1));
-    const dir = unit(add(from, light, 1.2)), far = this.fit(b.radiusM, b.albedo === undefined ? .4 : .6);
+    // Rings are part of what one comes to see: room for them, and a look from above their plane.
+    const ring = this.record && bodyOf(this.record, id)?.ring, wide = ring && ring.depth > .02 ? ring.outer : 0, dir = unit(add(add(from, light, 1.2), wide ? this.host.poleOf(id) : [0, 0, 0], .5)), far = this.fit(wide || b.radiusM, b.albedo === undefined ? .4 : wide ? .85 : .6);
     this.fly({ at: add(b.position, dir, far), rows: facing([-dir[0], -dir[1], -dir[2]], [0, 0, 1]) }, { centre: b.position, radius: b.radiusM }, this.called(id), () => { this.about = { id }; });
   }
   /** The star of the galaxy under a point of the picture, if it stands out from a crowd. */
