@@ -33,7 +33,7 @@ def against_light(field, W, H):
         bx, by, R = (u01(SEED, 40, i, 1) - .5) * 100000, (u01(SEED, 40, i, 2) - .5) * 100000, 300 + 1500 * u01(SEED, 40, i, 3) ** 3; q = np.hypot(x - bx, y - by) / R + .3 * fbm((x - bx) / R, (y - by) / R, 600 + i, 3); hole = np.maximum(hole, soft(1.5, .8, q))
     T = T * (1 - .75 * hole[..., None] * np.array([.35, .75, .9])); a = T * lit * 3.0 + sky * .5
     if field > 3e4:
-        o = sum(outline(x + dx * px, y + dy * px) for dx in (-.33, 0, .33) for dy in (-.33, 0, .33)) / 9; a = np.where((o < 0)[..., None], a, 0); bg = (np.array([.035, .05, .03]) + np.array([.55, .5, .3]) * (sun ** 5)[..., None] * .35 + .10 * np.array([.5, .7, .3]) * np.maximum(0, blur(fbm(x / 16000, y / 16000, 95, 2), W / 40))[..., None]); k = soft(px * 1.2, -px * 1.2, o)[..., None]; a = a * k + bg * (1 - k)
+        o = sum(outline(x + dx * px, y + dy * px) for dx in (-.33, 0, .33) for dy in (-.33, 0, .33)) / 9; a = np.where((o < 0)[..., None], a, 0); bg = (np.array([.035, .05, .03]) + np.array([.55, .5, .3]) * (sun ** 5)[..., None] * .35 + .10 * np.array([.5, .7, .3]) * np.maximum(0, blur(fbm(x / 16000, y / 16000, 95, 2), W / 40))[..., None]); gy, gx = np.gradient(blur(o, .8), px); o = o / np.maximum(np.hypot(gx, gy), 1); k = soft(px * 1.1, -px * 1.1, o)[..., None]; a = a * k + bg * (1 - k)
     l = a.mean(-1, keepdims=True); a = a + .06 * l; return np.clip(1 - np.exp(-a * 1.05), 0, 1) ** (1 / 2.05)
 # ---- the skin of the under side
 STO = 105.
@@ -129,8 +129,8 @@ def stages(w, h, q=1., tmp=None):
     yield 1.0e-6, 'electrons, through a thin slice (TEM)', 'one pile: flat sacks, 15.7 nm apart', plastid(1.0, w, h)
     yield 150e-9, 'electrons, through ice (cryo-EM)', 'each sack: two skins and the gap between', frozen(150., w, h)
     yield 85e-9, 'probe in water (AFM)', 'the face of a sack: photosystem II in pairs', membrane(85., w, h)
-    E, P, _ = matter.chlorophyll(); f = 24.; o = np.array([4.2, 0, 0]); a = np.log1p(dense.project(E, P - np.array([1.5, -3.5, 0]), f, w, h, eye=60) / .35); yield f * 1e-10, 'drawn: density of electrons, computed', 'one chlorophyll a: a flat ring round magnesium, and its oily tail', ink(a, np.percentile(a, 99.8))
+    E, P, _ = matter.chlorophyll(); mid = (P.max(0) + P.min(0)) / 2; f = 1.42 * max(np.ptp(P[:, 0]), np.ptp(P[:, 1]) * 1.25); a = np.log1p(dense.project(E, P - np.array([mid[0], mid[1] - .03 * f, 0]), f, w, h, eye=60) / .35); yield f * 1e-10, 'drawn: density of electrons, computed', 'one chlorophyll a: a flat ring round magnesium, and its oily tail', ink(a, np.percentile(a, 99.8))
     f = 6.6; a = np.log1p(dense.project(E, P, f, w, h) / .8); yield f * 1e-10, 'drawn: density of electrons, computed', 'magnesium held by four nitrogens', ink(a, np.percentile(a, 99.9))
     f = 17.; a = dense.nucleus('Mg', f, w, h); yield f * 1e-15, 'drawn: charge, as measured by scattered electrons', 'the nucleus of magnesium-24, 40 000 times smaller', ink(a)
 if __name__ == '__main__':
-    out = sys.argv[1]; w, h = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (400, 300); os.makedirs(out, exist_ok=True); L = [label.label(a, f, t, s) for f, t, s, a in stages(w, h)]; label.grid(L, 4).save(out + '/ladder-leaf.png')
+    out = sys.argv[1]; w, h = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (400, 300); os.makedirs(out, exist_ok=True); E, P, _ = matter.chlorophyll(); L = [label.label(a, f, t, s) for f, t, s, a in stages(w, h)]; n = [(P[i, 0], P[i, 1], 'N') for i in range(len(P)) if matter.EL[E[i]] == 'N'] ; label.names(L[10], [(0, 0, 'Mg')] + n, 6.6); label.grid(L, 4).save(out + '/ladder-leaf.png')

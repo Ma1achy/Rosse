@@ -14,6 +14,11 @@ def label(a, field, tool, what='', scale=None):
     b = nice(field * .24); w = b / field * W; x = W - s * .8 - w; d.rectangle([x, y + s * 1.12, x + w, y + s * 1.12 + max(2, s // 6)], fill=(255, 255, 255, 255)); t = size(b); d.text((x + w / 2 - d.textlength(t, font=g) / 2, y - s * .1), t, font=g, fill=(255, 255, 255)); d.text((s * .7, y - s * .08), tool, font=f, fill=(255, 255, 255))
     if what: d.text((s * .7, y + s * 1.18), what, font=g, fill=(196, 202, 210))
     return im
+def names(im, marks, field):
+    """Letters beside atoms of a drawn view. marks: (x, y, text), same unit as field, from the middle of the picture."""
+    W, H = im.size; d = ImageDraw.Draw(im); f = ImageFont.truetype(FONT, max(11, W // 40))
+    for x, y, t in marks: X, Y = W / 2 + x / field * W + W * .016, H / 2 - y / field * W - W * .036; d.text((X, Y), t, font=f, fill=(255, 214, 140), stroke_width=2, stroke_fill=(8, 10, 16))
+    return im
 def grid(ims, n, gap=10):
     w, h = ims[0].size; r = math.ceil(len(ims) / n); out = Image.new('RGB', (n * w + (n + 1) * gap, r * h + (r + 1) * gap), (14, 15, 17))
     for i, m in enumerate(ims): out.paste(m, (gap + i % n * (w + gap), gap + i // n * (h + gap)))

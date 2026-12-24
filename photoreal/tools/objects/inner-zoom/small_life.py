@@ -113,7 +113,7 @@ class Things:
         w = s.v.at(x, y, a, L * 1.25, z)
         if not w: return
         X, Y = w[1:3]; q, p = X / L, Y / L; hair = max(.0016, s.v.px / L * .55); thin = min(1, .0016 / hair) ** .7; line = lambda d, wd: np.exp(-(d / max(wd, hair)) ** 2) * min(1, wd / hair) ** .7
-        half = np.interp(q, [-.34, -.30, -.20, -.05, .12, .24, .34, .385, .40], [.050, .085, .118, .140, .146, .128, .085, .040, 0]); inside = (q > -.34) & (q < .40) & (np.abs(p) < half); t = np.sqrt(np.clip(1 - (p / np.maximum(half, 1e-6)) ** 2, 0, 1)) * inside; s.v.add(w, .0028, t * L * .22, DUST, .0010); s.v.add(w, .016, L * .026 * line(np.abs(p) - half, .006) * (q > -.34) * (q < .395))
+        half = np.interp(q, [-.34, -.30, -.20, -.05, .12, .24, .34, .385, .40], [.050, .085, .118, .140, .146, .128, .085, .040, 0]); inside = (q > -.34) & (q < .40) & (np.abs(p) < half); t = np.sqrt(np.clip(1 - (p / np.maximum(half, 1e-6)) ** 2, 0, 1)) * inside; s.v.add(w, .0028, t * L * .22 * (1 + .35 * fbm(X / (L * .03), Y / (L * .03), 395 + k, 4)), DUST, .0010, haze=.0008); s.v.add(w, .016, L * .060 * line(np.abs(p) - half, .006) * (q > -.34) * (q < .395))
         for c in (.03, -.075, -.165, -.245): s.v.add(w, .014, L * .030 * line(q - c + .30 * p * p, .0045) * inside); s.v.add(w, .004, L * .012 * soft(0, .035, q - c + .30 * p * p) * soft(.05, .03, q - c + .30 * p * p) * inside)
         u0 = -.34
         for i, (ln, wd) in enumerate(((.062, .046), (.050, .038), (.046, .034), (.040, .031))): m = (q < u0) & (q > u0 - ln) & (np.abs(p) < wd * (1 - .10 * np.abs((q - u0 + ln / 2) / ln * 2) ** 3)); s.v.add(w, .005, m * L * .05 * np.sqrt(np.clip(1 - (p / wd) ** 2, 0, 1)), DUST, .004); s.v.add(w, .013, L * .010 * (line(q - u0 + ln, .004) * (np.abs(p) < wd) + line(np.abs(p) - wd, .0035) * m)); u0 -= ln
@@ -126,7 +126,7 @@ class Things:
             for j in range(4): bx, by = .20 - .075 * j, .105 - .008 * j; g = e * p - by; s.v.add(w, .012, L * .030 * np.exp(-((q - bx + .8 * g + 2.0 * g * g) / .0075) ** 4) * (g > 0) * (g < .12 - .012 * j)); s.v.add(w, .007, L * .010 * (np.cos(g * 520) > .2) * (g > .04) * (g < .125 - .012 * j) * (q - bx + .8 * g + 2 * g * g < 0) * (q - bx + .8 * g + 2 * g * g > -.030))
         gut = np.exp(-((p + .010 * np.sin(q * 16)) / (.018 + .012 * np.sin(q * 23) ** 2)) ** 4) * (q < .25) * (q > -.33); s.v.add(w, .004, gut * L * .05, np.array([.30, .40, .9]), .008); s.v.add(w, .004, L * .030 * gut * np.clip(fbm(X / (L * .02), Y / (L * .02), 390 + k, 3), 0, 1), np.array([.55, .35, .95]), .05)
         oil = ball(q - .02, p - .035, .16, .022) * L * .5; s.v.add(w, .010, oil, RED, .010)                      # its winter store, a sack of red-gold wax
-        for (dx, dy) in ((.352, -.008), (.352, .008), (.362, 0)): s.v.add(w, .02, ball(q - dx, p - dy, .0075) * L, np.array([.10, .95, .95]), .30)
+        for (dx, dy) in ((.352, -.008), (.352, .008), (.362, 0)): s.v.add(w, .02, ball(q - dx, p - dy, .0065) * L, np.array([.35, .80, .85]), .10)
 def rod_curve(X, Y, x0, y0, bend, L, r):
     """A horn that starts at x0, y0, runs away from the middle and curves; tapers to a point."""
     sg = 1 if x0 > 0 else -1; u = sg * (X - x0); v = Y - y0 - bend * (np.maximum(u, 0) * .55 + 0); w = r * np.clip(1 - u / L, .12, 1); return 2 * np.sqrt(np.maximum(w * w - v * v, 0)) * (u > -r) * (u < L)
