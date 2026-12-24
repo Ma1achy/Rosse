@@ -34,7 +34,7 @@
 | Ringed planet, moon | .220 | .275 | .501 | .593 | .308 | **.199** | .220 | **.218** | .036 |
 | Deep water | .485 | .617 | .325 | .297 | .155 | **.094** | .119 | **.100** | .064 |
 
-Bold: the best, and all within a tenth of it. The choice is among them in 11 of 12; with three galaxies the old table wins. Sampling is a shade better at the ring and in deep water, at 72 rays a pixel in every frame. **The echo, thunder cloud, town and ring are not good yet by anyone** (section 6). Work was not equal here; section 4 has it at equal work.
+Bold: the best, and all within a tenth of it. The choice is among them in 10 of 12; with three galaxies the old table wins, in the thunder cloud `lean`, by chance as far as the noise can tell. Sampling is a shade better at the ring and in deep water, at 72 rays a pixel in every frame. **The echo, thunder cloud, town and ring are not good yet by anyone** (section 6). Work was not equal here; section 4 has it at equal work.
 
 ## 2. What was asked
 
