@@ -64,7 +64,7 @@ impl Site {
     }
     /// Pools in the rock: middle, half axes, level of the sill over mean tide, seconds the swell needs to reach it.
     pub fn basins(&self) -> &'static [[f32; 6]] { if self.id == 6 { &[[-0.9, 0.3, 2.2, 1.7, 0.36, 0.9], [-4.6, -3.2, 1.3, 1.6, 0.72, 99.0]] } else { &[] } }
-    pub fn sand(&self, x: f32, y: f32, fp: f32) -> Bed { if let Some(p) = &self.pave { if fp < 0.06 && p.edge(x, y) < 0.995 { let v = p.read(x, y); return Bed { z: v[0], stony: v[1], size: v[2], reef: 0.0, weed: v[3] }; } } bed(self.id, self.seed, x, y, fp) }
+    pub fn sand(&self, x: f32, y: f32, fp: f32) -> Bed { if let Some(p) = &self.pave { if fp < 0.028 && p.edge(x, y) < 0.995 { let v = p.read(x, y); return Bed { z: v[0], stony: v[1], size: v[2], reef: 0.0, weed: v[3] }; } } bed(self.id, self.seed, x, y, fp) }
     pub fn lay_stones(&mut self, cx: f32, cy: f32, half: f32, n: usize) { let mut q: Page<4> = Page::new(n, cx, cy, half); let r = Page::<1> { n, cx, cy, half, d: vec![] }; let tx = q.texel(); let (id, sd) = (self.id, self.seed); par(&mut q.d, n, |j, row| for (i, o) in row.iter_mut().enumerate() { let (x, y) = r.place(i, j); let b = bed(id, sd, x, y, tx); *o = [b.z, b.stony, b.size, b.weed]; }); self.pave = Some(q); }
     /// Loose stone and rock under the reach of common waves is worn round: details below this size are gone.
     pub fn worn(z: f32, fp: f32) -> f32 { let k = smooth(WORN * 2.6, WORN * 0.6, z); fp.max(0.055 * k * (0.6 + 0.4 * smooth(-3.0, 0.0, z))) }
