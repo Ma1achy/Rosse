@@ -73,7 +73,7 @@ pub struct Death { pub id: Id, pub at: i64, pub cause: Cause, /** Number of the 
 pub struct Planned { pub at: i64, pub hunter: Id, pub prey: Id, pub caught: bool, pub seed: u64 }
 /// All that is dated in one year, in seconds since T = 0. Made from the address of the year alone.
 #[derive(Debug)]
-pub struct Book { pub year: i64, pub births: Vec<Birth>, pub deaths: Vec<Death>, pub hunts: Vec<Planned>, /** Who holds each slot this year, and the year it dies. */ pub lives: Vec<(Id, i64)> }
+pub struct Book { pub year: i64, pub births: Vec<Birth>, pub deaths: Vec<Death>, pub hunts: Vec<Planned>, /** Who holds each slot this year, and the year it dies. */ pub lives: Vec<(Id, i64)>, /** From when to when each is about in this year, seconds, and whether a hunt ends it. */ pub spans: Vec<(i64, i64, bool)> }
 impl Book {
     pub fn new(seed: u64, year: i64) -> Book {
         let mut lives = vec![];
@@ -128,9 +128,11 @@ impl Book {
                 }
             }
         }
-        Book { year, births, deaths, hunts, lives }
+        let spans = lives.iter().map(|l| { let b = births.iter().find(|b| b.id == l.0).map_or(i64::MIN, |b| b.at); let d = deaths.iter().find(|d| d.id == l.0); (b, d.map_or(i64::MAX, |d| d.at), d.is_some_and(|d| d.hunt.is_some())) }).collect();
+        Book { year, births, deaths, hunts, lives, spans }
     }
     pub fn holder(&self, k: Kind, group: u16, slot: u16) -> Id { self.lives[Book::index(k, group, slot)].0 }
+    pub fn span(&self, k: Kind, group: u16, slot: u16) -> (i64, i64, bool) { self.spans[Book::index(k, group, slot)] }
     fn index(k: Kind, group: u16, slot: u16) -> usize { let mut n = 0; for q in Kind::ALL { if q == k { break; } n += q.groups() as usize * q.slots() as usize; } n + group as usize * k.slots() as usize + slot as usize }
 }
 fn natural(id: Id, year: i64, a: f64, b: f64, e: f64) -> Death {
@@ -147,7 +149,7 @@ pub struct Books { pub seed: u64, kept: std::cell::RefCell<Vec<Rc<Book>>> }
 impl Books {
     pub fn new(seed: u64) -> Books { Books { seed, kept: Default::default() } }
     pub fn year(&self, y: i64) -> Rc<Book> {
-        if let Some(b) = self.kept.borrow().iter().find(|b| b.year == y) { return b.clone(); }
+        if let Some(b) = self.kept.borrow().iter().rev().find(|b| b.year == y) { return b.clone(); }
         let b = Rc::new(Book::new(self.seed, y));
         let mut k = self.kept.borrow_mut(); k.push(b.clone()); if k.len() > 24 { k.remove(0); } b
     }

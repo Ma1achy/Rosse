@@ -53,14 +53,18 @@ impl Block {
 }
 /// The company at one step, over the join. `get` hands out blocks; whether it keeps them or makes them afresh changes nothing.
 pub fn at_step(get: &dyn Fn(i64) -> std::rc::Rc<Block>, step: i64) -> Vec<One> {
+    let n = get(step.div_euclid(BLOCK)).n;
+    (0..n).map(|i| one_at(get, i, step)).collect()
+}
+/// The same for one member, without troubling the others.
+pub fn one_at(get: &dyn Fn(i64) -> std::rc::Rc<Block>, i: usize, step: i64) -> One {
     let k = step.div_euclid(BLOCK);
-    let b = get(k);
     let left = (k + 1) * BLOCK - step;
-    if left > JOIN { return (0..b.n).map(|i| b.one(i, step)).collect(); }
-    // the last second belongs to both. The next block's own run-up passes through here
-    let c = get(k + 1);
+    let p = get(k).one(i, step);
+    if left > JOIN { return p; }
+    let q = get(k + 1).one(i, step);
     let x = 1.0 - left as f64 / JOIN as f64;
     let w = ease(x);
     let dw = 30.0 * x * x * (1.0 - x) * (1.0 - x) / (JOIN as f64 * H);
-    (0..b.n).map(|i| { let (p, q) = (b.one(i, step), c.one(i, step)); One { p: mixv(p.p, q.p, w), v: mixv(p.v, q.v, w) + (q.p - p.p) * dw, a: mixv(p.a, q.a, w) } }).collect()
+    One { p: mixv(p.p, q.p, w), v: mixv(p.v, q.v, w) + (q.p - p.p) * dw, a: mixv(p.a, q.a, w) }
 }

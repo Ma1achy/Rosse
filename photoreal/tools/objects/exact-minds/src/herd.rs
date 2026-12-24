@@ -21,7 +21,7 @@ pub type Group = (Kind, u16);
 pub struct Encounter { pub first: i64, pub plan: Planned, pub group: Group, pub hunt: Hunt, run: OnceCell<Rc<Run>> }
 impl Encounter { pub fn last(&self) -> i64 { self.first + LONG } }
 /// One window of one group.
-struct Stay { from: V, to: V, way: Route, v: f64, creep: V, hunt: Option<Rc<Encounter>> }
+struct Stay { from: V, to: V, way: Route, v: f64, creep: V, hunt: Option<Rc<Encounter>>, /** Seats of all members in the window before and in this one. */ seats: Vec<(V, V)> }
 
 pub struct Region { pub seed: u64, pub ground: Ground, pub books: Books, stays: RefCell<HashMap<(Group, i64), Rc<Stay>>>, blocks: RefCell<HashMap<(Group, i64), Rc<Block>>>, meets: RefCell<HashMap<(i64, usize), Rc<Encounter>>>, /** Steps of members worked out so far, for the costs. */ pub work: std::cell::Cell<u64> }
 impl Region {
@@ -85,7 +85,7 @@ impl Region {
         let creep = if creep.len() > 0.0 && !self.open_round(to - creep * 2400.0, 150.0) { O } else { creep };
         let way = Route::new(&self.ground, from, to - creep * (WIN as f64 - THERE));
         let v = f64::max(match g.0 { Kind::Hunter => 1.7, _ => 1.25 }, way.len / (THERE - 200.0));
-        let s = Rc::new(Stay { from, to, way, v, creep, hunt });
+        let s = Rc::new(Stay { from, to, way, v, creep, hunt, seats: (0..g.0.slots() as usize).map(|i| (self.seat(g, i, w - 1), self.seat(g, i, w))).collect() });
         let mut m = self.stays.borrow_mut(); if m.len() > 400 { m.clear(); } m.insert((g, w), s.clone()); s
     }
 
@@ -136,17 +136,16 @@ impl Region {
         let d = (b - a).len(); let e = if d > 1e-9 { gone(v, d, 0.75) / d } else { 1.0 };
         s.to + seats.1 + mixv(a, b, e)
     }
-    fn seats(&self, g: Group, slot: usize, w: i64) -> (V, V) { (self.seat(g, slot, w - 1), self.seat(g, slot, w)) }
     /// Whether the holder of a slot stands in the company at a group step. The dead leave it at the step they die, or when the encounter that killed them is over.
     pub fn here(&self, g: Group, slot: usize, step: i64) -> bool {
-        let sec = step.div_euclid(GROUP_HZ); let b = self.books.year(sec.div_euclid(YEAR)); let id = b.holder(g.0, g.1, slot as u16);
-        if id.born == b.year { if let Some(q) = b.births.iter().find(|q| q.id == id) { if sec < q.at { return false; } } }
-        match b.deaths.iter().find(|d| d.id == id) { None => true, Some(d) => if d.hunt.is_some() { step < d.at * GROUP_HZ + LONG } else { sec < d.at } }
+        let sec = step.div_euclid(GROUP_HZ);
+        let (b, d, hunted) = self.books.year(sec.div_euclid(YEAR)).span(g.0, g.1, slot as u16);
+        sec >= b && if hunted { step < d * GROUP_HZ + LONG } else { sec < d }
     }
     pub fn holder(&self, g: Group, slot: usize, step: i64) -> Id { self.books.year(step.div_euclid(GROUP_HZ * YEAR)).holder(g.0, g.1, slot as u16) }
     pub fn plain(&self, g: Group, slot: usize, step: i64) -> Plain {
         if !self.here(g, slot, step) { return nowhere(slot); }
-        let w = step.div_euclid(WINS); let s = self.stay(g, w); let t = step.rem_euclid(WINS) as f64 * H; let q = self.seats(g, slot, w);
+        let w = step.div_euclid(WINS); let s = self.stay(g, w); let t = step.rem_euclid(WINS) as f64 * H; let q = s.seats[slot];
         let h = 0.01; let at = |t: f64| self.place(g, slot, w, &s, q, t.clamp(0.0, WIN as f64));
         let (a, b) = (at(t - h), at(t + h));
         let p = at(t); let v = (b - a) * (0.5 / h);
@@ -163,7 +162,7 @@ impl Region {
     pub fn at_encounter(&self, g: Group, step: i64) -> Option<Rc<Encounter>> { self.meeting(g, step.div_euclid(WINS)).filter(|e| step >= e.first && step <= e.last()) }
     /// Place of a member at a step: plan, company and encounter, over every join.
     pub fn one(&self, g: Group, slot: usize, step: i64) -> One {
-        let calm = || at_step(&|k| self.block(g, k), step)[slot];
+        let calm = || one_at(&|k| self.block(g, k), slot, step);
         let Some(e) = self.at_encounter(g, step) else { return calm(); };
         let r = self.run(&e); let i = if g.0 == Kind::Hunter { r.n } else { slot }; let st = step - e.first; let o = r.one(i, st);
         let dead = r.catch.is_some() && i == e.hunt.target; // it lies where it fell and joins nothing any more

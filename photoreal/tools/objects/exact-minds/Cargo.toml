@@ -11,7 +11,6 @@ rosse-motion = { path = "../motion" }
 [profile.release]
 opt-level = 3
 debug = false
-panic = "abort"
 [profile.test]
 opt-level = 2
 [workspace]
