@@ -21,7 +21,7 @@ pub fn fres(f0: f32, c: f32) -> f32 { f0 + (1.0 - f0) * (1.0 - c).max(0.0).powi(
 /// A clear film of thickness d (nm) and index n on horn: what one wave gets back, two beams summed.
 pub fn film(nm: f32, d: f32, n: f32, c: f32) -> f32 { let ct = (1.0 - (1.0 - c * c) / (n * n)).max(0.0).sqrt(); let ph = 4.0 * 3.14159265 * n * d * ct / nm; 1.0 - ph.cos() }
 /// How far light wanders in skin before it comes out again, mm, by wave (PRIOR, from measured human and pig skin; horn-covered skin less).
-pub fn wander(s: &Stuff, nm: f32) -> f32 { let l = if nm > 700.0 { 1.3 } else { 0.95 * smooth(430.0, 660.0, nm) + 0.16 }; l * (0.28 + 0.55 * s.soft + 0.5 * s.thin) / (1.0 + 1.3 * s.mel) }
+pub fn wander(s: &Stuff, nm: f32) -> f32 { let l = if nm > 700.0 { 1.3 } else { 0.95 * smooth(430.0, 660.0, nm) + 0.16 }; l * (0.16 + 0.60 * s.soft + 0.5 * s.thin) / (1.0 + 1.3 * s.mel) }
 #[cfg(test)] mod tests { use super::*;
     #[test] fn light_is_never_made() { for i in 0..4000 { let g = |k: usize| noise(V(i as f32 * 1.37 + 0.5, k as f32 * 7.7 + 0.3, 0.5)) * 0.5 + 0.5; let s = Stuff { mel: 5.0 * g(1), yel: 3.0 * g(2), red: g(3), blue: g(4), peak: 420.0 + 300.0 * g(5), ..Default::default() }; for nm in [400.0, 465.0, 550.0, 610.0, 850.0, 1200.0] { let r = skin(&s, nm); assert!((0.0..=1.0).contains(&r), "{r}"); } } }
     #[test] fn green_is_yellow_over_blue() { let blue = Stuff { mel: 1.5, yel: 0.0, red: 0.0, blue: 0.4, peak: 500.0, ..Default::default() }; let green = Stuff { yel: 1.2, ..blue }; let b = skin3(&blue, &Band::SEEN); let g = skin3(&green, &Band::SEEN); assert!(b.2 > b.0 && g.1 > 1.8 * g.2 && g.1 > g.0); }
