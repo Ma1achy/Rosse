@@ -9,7 +9,7 @@ Tools: `tools/foundation-views.mjs` (settled pictures of listed views, any check
 |---|---|
 | Type check | clean |
 | `validate:wgsl` | 117 files, 0 errors |
-| Unit suite, 223 files | 16 tests fail at first; 6 of them only for time, 3 mended here, 7 left |
+| Unit suite, 223 files | 16 tests fail at first; 6 of them only for time, 4 mended here, 6 left |
 
 The suite was cut off after 25 minutes with 218 files done; the other 5 were run by themselves and pass.
 Vitest also reports "Timeout calling onTaskUpdate" when a test holds its thread for over 60 s; no test fails by it.
@@ -31,4 +31,4 @@ remnants came in, so it marched through an empty box. It takes them from the eng
 - `ism-continuity`, barred median of young light on dense gas: .622, bound .65. Same number as on 7f494827.
 - `stellar-continuity`, spiral dust heating: .999949 for a bound of 5e-5. Misses by 1e-6 only.
 - `soft-browser`, "refuses where there is none": this machine has the Chromium that `findShell` falls back to. The test should name another place; not a fault of the engine.
-- `free-port`: `tools/objects/dark-matter/shoot.mjs` serves with vite without `freePort()`.
+- `free-port`: `tools/objects/dark-matter/shoot.mjs` served with vite without `freePort()`. Mended (parsed and tested by that test, the tool itself not run).
