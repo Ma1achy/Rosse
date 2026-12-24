@@ -27,7 +27,9 @@ def ebb():      # soft wet sea air
     return World('ebb', 6.7e6, 9.4, 1.25e5, O.AIR, [[1.25e5, 290], [2.4e4, 218], [5e3, 217], [100., 250], [1., 200]], 1.1e5, [Particles('sea haze', .24, low(900.), DAMP), Particles('high haze', .02, low(8000.), (.15, .3, 1.44, .003))], ozone_du=300., ground=[[.4, .07], [.55, .08], [.7, .08]])
 def nox():      # hydrogen keeps the inner heat in: no star needed. The lowest air only, where its light goes
     return World('nox', 7.2e6, 12.5, 8.6e6, {'H2': .87, 'He': .13}, [[8.6e6, 291], [1e6, 165], [1e5, 95], [1e4, 50], [1e2, 40], [1., 40]], 4.0e5, [Particles('ammonia haze', .10, low(3.0e4), (.4, .4, 1.42, .0005))], ground=[[.4, .04], [.55, .05], [.7, .05]])
-RECORDS = dict(limn=limn, tethra=tethra, dyad=dyad, aloft=aloft, halyard=halyard, mere=mere, salina=salina, ebb=ebb, nox=nox)
+def nox_top():  # for the view from orbit: the top hundredth of that air. What the depths do to the light, a blur one scale height wide and a loss, is put into the glow itself (views.ts)
+    return World('nox-top', 7.2e6, 12.5, 8.6e4, {'H2': .87, 'He': .13}, [[8.6e4, 95], [1e4, 50], [1e2, 40], [1., 40]], 1.5e5, [], ground=[[.4, .04], [.55, .05], [.7, .05]])
+RECORDS = dict(limn=limn, tethra=tethra, dyad=dyad, aloft=aloft, halyard=halyard, mere=mere, salina=salina, ebb=ebb, nox=nox, **{'nox-top': nox_top})
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     for n in sys.argv[2:] or RECORDS: A.export(RECORDS[n](), f'{sys.argv[1]}/{n}.air'); print(n, flush=True)
