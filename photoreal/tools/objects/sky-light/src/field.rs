@@ -3,7 +3,18 @@
 use crate::{air, base::*, noise::Block, phase::Phase};
 /// Kinds of particle held in volumes: water drops, ice crystals, extra haze (seen as the air's own fine haze).
 pub const DROP: usize = 0; pub const ICE: usize = 1; pub const MIST: usize = 2;
-pub type M3 = [f32; 3];
+/// Falling water, drops of a millimetre: it scatters like the grey lens it is, and carries the rainbow.
+pub const RAIN: usize = 3;
+/// How many kinds a volume may hold.
+pub const KINDS: usize = 4;
+pub type M3 = [f32; KINDS];
+/// A volume that is worked out where it is asked for, not stored: sheets, waves, fog, rain. q: arcs east and north, height, km.
+pub trait Live: Send + Sync {
+    fn ext(&self, q: V, foot: f32) -> M3;
+    /** upper bound along a stretch of ray and that stretch's length */ fn bound(&self, q: V, v: V) -> (f32, f32);
+    /** can the box with low corner q and side h hold anything */ fn may(&self, q: V, h: f32) -> bool;
+    /** km that are surely clear round q; 0 inside */ fn way(&self, q: V) -> f32;
+}
 pub const KA: usize = 6;
 #[derive(Clone, Copy, Default)] pub struct Node { pub ext: B, pub sca: [B; KA] }
 pub struct Sky { pub solved: Option<air::Air>, /** its beam dimmed by all that is scattered, forward peak too: for the tracer. The one in `solved` keeps the peak in the beam */ bare: Option<air::Air>, pub nodes: Vec<Node>, cap: Vec<f32>, pub k: usize, /** air particles 0..k, then DROP, ICE, MIST */ pub phase: Vec<Phase>, pub r: f32, pub top: f32, pub e: B, pub albedo: B, pub rgb: [B; 3], /** colour of MIST: extinction by band, 1 at 561 nm */ pub mist: B, pub thick: Vec<f32> }
@@ -18,12 +29,12 @@ impl Sky {
         // height over which the air above thins by e: sets step sizes
         let thick = (0..NN).map(|i| { let u = i as f32 / (NN - 1) as f32; let z = top * u * u; let j = nodes.iter().skip(i).position(|n| bmean(n.ext) < 0.37 * bmean(nodes[i].ext)).map_or(NN - 1, |q| q + i); let v = j as f32 / (NN - 1) as f32; (top * v * v - z).max(top * 0.01) }).collect();
         let mut phase: Vec<Phase> = raw.scat.iter().map(|s| Phase::new(s.phase.iter().map(four).collect(), B1, true)).collect(); let mist_i = if k > 1 { 1 } else { 0 };
-        phase.push(Phase::load(&format!("{dir}/{drop}.ph"))); let icy = format!("{dir}/ice.ph"); phase.push(if std::path::Path::new(&icy).exists() { Phase::load(&icy) } else { Phase::hg(0.75) }); phase.push(Phase::new(raw.scat[mist_i].phase.iter().map(four).collect(), B1, true));
+        phase.push(Phase::load(&format!("{dir}/{drop}.ph"))); let icy = format!("{dir}/ice.ph"); phase.push(if std::path::Path::new(&icy).exists() { Phase::load(&icy) } else { Phase::hg(0.75) }); phase.push(Phase::new(raw.scat[mist_i].phase.iter().map(four).collect(), B1, true)); let wet = format!("{dir}/rain.ph"); phase.push(if std::path::Path::new(&wet).exists() { Phase::load(&wet) } else { Phase::hg(0.9) });
         let s = four(&raw.scat[mist_i].sca); let mut rgb = [B0; 3]; for c in 0..3 { rgb[c] = bmap(|b| raw.rgb[c][b] * 4.0) }
         Sky { r: raw.r as f32 * 1e-3, top, e: four(&raw.e), albedo: four(&raw.albedo), rgb, mist: bmap(|b| s[b] / s[2]), solved: Some(solved), bare: Some(bare), nodes, cap, k, phase, thick }
     }
     /// No air at all, for tests: a cloud of phase function `p` over a nearly flat black ground.
-    pub fn none(p: Phase) -> Sky { Sky { solved: None, bare: None, nodes: vec![Node::default(); NN], cap: vec![0.0; NN], k: 0, phase: vec![p, Phase::hg(0.8), Phase::hg(0.6)], r: 1e7, top: 1.0, e: B1, albedo: B0, rgb: [B0; 3], mist: B1, thick: vec![1.0; NN] } }
+    pub fn none(p: Phase) -> Sky { Sky { solved: None, bare: None, nodes: vec![Node::default(); NN], cap: vec![0.0; NN], k: 0, phase: vec![p, Phase::hg(0.8), Phase::hg(0.6), Phase::hg(0.9)], r: 1e7, top: 1.0, e: B1, albedo: B0, rgb: [B0; 3], mist: B1, thick: vec![1.0; NN] } }
     /// Height above the sphere, free of rounding near the ground.
     #[inline(always)] pub fn alt(&self, p: V) -> f32 { let q = p[0] * p[0] + p[1] * p[1] + p[2] * p[2]; let s = q + 2.0 * p[2] * self.r; s / ((s + self.r * self.r).sqrt() + self.r) }
     #[inline(always)] pub fn up(&self, p: V) -> V { unit([p[0], p[1], p[2] + self.r]) }
@@ -106,21 +117,22 @@ pub struct Sun { pub d: V, /** at the top of the air, W m^-2 um^-1 */ pub e: B }
 #[derive(Clone, Copy)] pub struct Spark { pub a: V, pub b: V, pub w: B }
 /// Radius over which a channel's light is taken to start, km; the same for tracer and grid.
 pub const GLOW: f32 = 0.015;
-pub struct Scene { pub sky: Sky, pub clouds: Vec<Cloud>, pub dense: Vec<Dense>, pub step: Option<Step>, pub ground: Option<Ground>, /** water where the ground is at height 0 */ pub sea: bool, /** mean square slope of the waves */ pub waves: f32, pub suns: Vec<Sun>, pub sparks: Vec<Spark>, /** faint light from above the air: airglow and stars, W m^-2 um^-1 sr^-1 */ pub night: B, /** draw planet-air's airglow shells for the eye */ pub shells: bool }
+pub struct Scene { pub sky: Sky, pub clouds: Vec<Cloud>, pub dense: Vec<Dense>, pub live: Vec<Box<dyn Live>>, pub step: Option<Step>, pub ground: Option<Ground>, /** water where the ground is at height 0 */ pub sea: bool, /** mean square slope of the waves */ pub waves: f32, pub suns: Vec<Sun>, pub sparks: Vec<Spark>, /** faint light from above the air: airglow and stars, W m^-2 um^-1 sr^-1 */ pub night: B, /** draw planet-air's airglow shells for the eye */ pub shells: bool }
 impl Scene {
-    pub fn new(sky: Sky, sun: V) -> Scene { let e = sky.e; Scene { sky, clouds: vec![], dense: vec![], step: None, ground: None, sea: false, waves: 0.035, suns: vec![Sun { d: sun, e }], sparks: vec![], night: B0, shells: false } }
+    pub fn new(sky: Sky, sun: V) -> Scene { let e = sky.e; Scene { sky, clouds: vec![], dense: vec![], live: vec![], step: None, ground: None, sea: false, waves: 0.035, suns: vec![Sun { d: sun, e }], sparks: vec![], night: B0, shells: false } }
     /// Arc east, arc north, height.
     #[inline(always)] pub fn arc(&self, p: V) -> V { let h = self.sky.alt(p); let k = self.sky.r / (self.sky.r + h); [p[0] * k, p[1] * k, h] }
     #[inline(always)] pub fn floor(&self, q: V) -> f32 { self.ground.as_ref().map_or(0.0, |g| g.z(q[0], q[1])) }
     /// Extinction of drops, ice and extra haze at p, 1/km. foot: size of what is to be seen, km.
     #[inline] pub fn ext(&self, p: V, foot: f32) -> M3 { let q = self.arc(p); self.ext_q(q, foot) }
-    #[inline] pub fn ext_q(&self, q: V, foot: f32) -> M3 { let mut o = [0f32; 3]; for c in &self.clouds { let e = c.ext(q, foot); if e > 0.0 { let i = smooth(8.0, 11.0, q[2]); o[DROP] += e * (1.0 - i); o[ICE] += e * i; break } } // blocks go from fine to coarse
+    #[inline] pub fn ext_q(&self, q: V, foot: f32) -> M3 { let mut o = [0f32; KINDS]; for l in &self.live { let e = l.ext(q, foot); for z in 0..KINDS { o[z] += e[z] } } for c in &self.clouds { let e = c.ext(q, foot); if e > 0.0 { let i = smooth(8.0, 11.0, q[2]); o[DROP] += e * (1.0 - i); o[ICE] += e * i; break } } // blocks go from fine to coarse
         for d in &self.dense { let r = if d.ground { [q[0], q[1], q[2] - self.floor(q)] } else { q }; o[d.kind] += d.read(r) }
         if let Some(s) = self.step { if q[2] >= 0.0 && q[2] <= s.h { o[DROP] += if (q[0] / s.period).rem_euclid(1.0) < 0.5 { s.thin / s.h } else { s.thick / s.h } } } o }
     /// Upper bound of the above along a stretch of ray, and the length of that stretch.
     #[inline] pub fn bound(&self, p: V, d: V) -> (f32, f32) {
         let q = self.arc(p); let r = self.sky.r + q[2]; let k = self.sky.r / r; let rise = dot(self.sky.up(p), d); let v = [d[0] * k - q[0] * rise / r, d[1] * k - q[1] * rise / r, rise]; let mut m = 0f32; let mut t = 1e9f32;
         for c in &self.clouds { let (a, b) = c.bound(q, v); m = m.max(a); t = t.min(b.min((2.0 * self.sky.r * c.cell).sqrt())) }
+        for l in &self.live { let (a, b) = l.bound(q, v); m += a; t = t.min(b) }
         for c in &self.dense { let (a, b) = if c.ground { let g = self.ground.as_ref(); let hi = g.map_or(0.0, |g| g.hi); let (a, b) = walk(q, v, [c.lo[0], c.lo[1], 0.0], [c.n[0] as f32 * c.size[0], c.n[1] as f32 * c.size[1], hi + c.n[2] as f32 * c.size[2]], [1, 1, 1]); if a.is_none() { (0.0, b) } else { self.lying(c, q, v, b) } } else { let s = BK as f32; let (a, b) = walk(q, v, c.lo, [s * c.size[0], s * c.size[1], s * c.size[2]], c.m); (a.map_or(0.0, |a| c.cap[a]), b) }; m += a; t = t.min(b.min((2.0 * self.sky.r * c.size[2]).sqrt())) }
         if let Some(s) = self.step { let (a, b) = if q[2] > s.h { (0.0, if v[2] < 0.0 { (s.h - q[2]) / v[2] } else { 1e9 }) } else { let x = (q[0] / s.period * 2.0).rem_euclid(1.0); let w = v[0] / s.period * 2.0; let tx = if w > 1e-9 { (1.0 - x) / w } else if w < -1e-9 { x / -w } else { 1e9 }; let tz = if v[2] > 1e-9 { (s.h - q[2]) / v[2] } else { 1e9 }; (s.thick.max(s.thin) / s.h, tx.min(tz).max(0.0)) }; m += a; t = t.min(b) }
         (m, t.max(0.0) + 1e-5) }
