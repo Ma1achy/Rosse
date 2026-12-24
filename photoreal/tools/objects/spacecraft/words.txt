@@ -3,7 +3,7 @@ coast|a winged carrier with its hold open over a coast
 moon|two people on a moon without air
 yard|a fusion ship for twelve people, half built
 others-1|heavy-folk, twice our weight: a squat craft on its pad
-others-2|five-hands: five legs, no front door
+others-2|five-hands: five legs, eyes all round, no front door
 sea-rise|the swimmers' rocket leaves its pillars
 beyond-1|reef-mind: a grown ship with a fusion tail
 beyond-2|reef-mind, far beyond: a shell of still space (one rule broken)

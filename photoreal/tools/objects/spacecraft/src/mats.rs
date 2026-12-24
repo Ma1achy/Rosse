@@ -78,7 +78,7 @@ mats! {
     WOUND = m("wound fibre", [0.045, 0.05, 0.053, 0.057, 0.07, 0.09, 0.1, 0.12], 0.045, false, 0.3, Pat::Wound, 0.16);
     KEVLAR = m("woven fibre, straw", [0.10, 0.30, 0.42, 0.50, 0.6, 0.55, 0.4, 0.1], 0.04, false, 0.6, Pat::Weave, 0.14);
     SCALE = m("grown plates", [0.10, 0.17, 0.215, 0.235, 0.3, 0.3, 0.25, 0.1], 0.055, false, 0.32, Pat::Scales, 0.6);
-    NACRE = m("laid shell, polished", [0.35, 0.58, 0.60, 0.62, 0.66, 0.6, 0.4, 0.1], 0.06, false, 0.18, Pat::Scales, 1.1);
+    NACRE = m("laid shell, polished", [0.35, 0.58, 0.60, 0.62, 0.66, 0.6, 0.4, 0.1], 0.06, false, 0.24, Pat::Scales, 0.34);
     SKINV = m("living skin with vessels", [0.05, 0.075, 0.065, 0.15, 0.35, 0.2, 0.1, 0.04], 0.04, false, 0.35, Pat::Veins, 1.3);
     SLAG = m("cast stone", [0.05, 0.075, 0.085, 0.10, 0.13, 0.17, 0.17, 0.08], 0.05, false, 0.55, Pat::Rock, 1.6);
     BRASS = m("copper alloy", [0.24, 0.30, 0.55, 0.78, 0.9, 0.94, 0.95, 0.9], 0.6, true, 0.33, Pat::Panel, 0.9);
