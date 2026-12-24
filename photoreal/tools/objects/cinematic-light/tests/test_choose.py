@@ -2,7 +2,7 @@ import sys, pathlib, numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 import choose as C
 def scene(tmp, lum, dep, alb=.2):
-    h, w = lum.shape; a = np.zeros((h, w, 4), '<f4'); a[..., :3] = lum[..., None]; a[..., 3] = dep; q = np.zeros((h, w, 4), '<f4'); q[..., 2] = alb; q[..., 3] = dep; b = np.array([w, h], '<u4').tobytes(); f = str(tmp / 'x.raw'); open(f, 'wb').write(b + np.ones(9, '<f4').tobytes() + a.tobytes()); open(f + '.aov', 'wb').write(b + q.tobytes()); return C.score(f)
+    h, w = lum.shape; a = np.zeros((h, w, 4), '<f4'); a[..., :3] = lum[..., None]; a[..., 3] = dep; q = np.zeros((h, w, 4), '<f4'); q[..., 0] = .4; q[..., 2] = alb; q[..., 3] = dep; b = np.array([w, h], '<u4').tobytes(); f = str(tmp / 'x.raw'); open(f, 'wb').write(b + np.ones(9, '<f4').tobytes() + a.tobytes()); open(f + '.aov', 'wb').write(b + q.tobytes()); return C.score(f)
 def parts():
     h, w = C.H, C.W; dep = np.full((h, w), 5.); dep[:80] = 60; dep[:45] = 1e6; return h, w, dep
 def test_side_light_beats_flat_light(tmp_path):

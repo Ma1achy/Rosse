@@ -4,6 +4,7 @@ Scores, each 0..1, from the traced light and depth of a draft 192 x 120:
   shape    how much the light itself (colour of things divided out) changes over middling distances on the land: side and back light, cast shadows
   subject  how much of all contrast sits in one place, and that this place is neither the middle nor the rim
   depth    near, middle and far ground all there, and each of its own brightness, the far one the palest
+  sunlit   the sun reaches 6 to 60 % of the near and middle land: neither all nor nothing
   spread   near black 4 to 30 %, a touch of white, 5 to 8 stops between
 Weights and targets are OURS: from the brief's rules and the sources in cinematic-light.md, not fitted to people's votes."""
 import sys, os, json, math, subprocess, numpy as np
@@ -14,11 +15,11 @@ WEATHER = dict(clear=dict(haze=.12), haze=dict(haze=.45), mist=dict(haze=.2, fog
 def bell(x, a, b, w): return math.exp(-(max(a - x, 0, x - b) / w) ** 2)
 def score(raw, film=None):
     a, m = D.load(raw); b = open(raw + '.aov', 'rb').read(); h, w = a.shape[:2]; q = np.frombuffer(b[8:], '<f4').reshape(h, w, 4); dep = q[..., 3]; land = dep < 2e4; alb = np.maximum(q[..., 2], .02); L = np.maximum(a @ D.LUM, 1e-7)
-    if land.mean() < .12: return dict(total=0., shape=0, subject=0, depth=0, spread=0)
+    if land.mean() < .12: return dict(total=0., shape=0, subject=0, depth=0, sunlit=0, spread=0)
     pic = D.develop(a, film or D.Film(glare=.012, grain=0)); s = D.spread(pic); g = np.log2(np.maximum(L / alb, 1e-7)); k = land.astype(float); f = lambda x, r: uniform_filter(x * k, r) / np.maximum(uniform_filter(k, r), 1e-3); c = f(g, 3); v = np.sqrt(np.maximum(f(c * c, 25) - f(c, 25) ** 2, 0)); near = land & (dep < 400); shape = 1 - math.exp(-float(v[near].mean() if near.any() else 0) / .9)
     y = (pic / 255.) @ D.LUM; e = np.abs(gaussian_filter(y, 1.2) - gaussian_filter(y, 12)); win = uniform_filter(e, (H // 4, W // 5)); j, i = np.unravel_index(win.argmax(), win.shape); share = win.max() * (H // 4) * (W // 5) / max(e.sum(), 1e-6); ux, uy = i / w, j / h; third = max(math.exp(-((ux - a) / .14) ** 2) for a in (.34, .66)); inside = math.exp(-(max(.10 - uy, 0, uy - .85) / .08) ** 2); subject = min(1, share / .30) * (.45 + .55 * third) * inside * min(1, float(win.max()) / .06)
     planes = [dep < 9, (dep >= 9) & (dep < 160), dep >= 160]; sh = [p.mean() for p in planes]; mean = [float(y[p].mean()) if p.any() else 0 for p in planes]; room = np.prod([min(1, x / .10) for x in sh]) ** (1 / 3); apart = min(1, abs(mean[1] - mean[0]) / .12) * .5 + min(1, abs(mean[2] - mean[1]) / .18) * .5; depth = room * (.35 + .5 * apart + .15 * (mean[2] >= max(mean[:2])))
-    spread = bell(s['black'], .04, .30, .15) * bell(s['white'], .0008, .035, .05) * bell(s['stops'], 5, 8.5, 2); r = dict(shape=shape, subject=subject, depth=depth, spread=spread); r['total'] = float(np.prod([max(x, .02) for x in r.values()]) ** .25); r['at'] = (float(ux), float(uy)); r['black'] = s['black']; r['white'] = s['white']; return r
+    spread = bell(s['black'], .04, .30, .15) * bell(s['white'], .0008, .035, .05) * bell(s['stops'], 5, 8.5, 2); reach = land & (dep < 1500); lit = float((q[..., 0] * reach).sum() / max(reach.sum(), 1)); r = dict(shape=shape, subject=subject, depth=depth, sunlit=bell(lit, .06, .60, .12), spread=spread); r = {k: float(v) for k, v in r.items()}; r['total'] = float(np.prod([max(x, .02) for x in r.values()]) ** .2); r['at'] = (float(ux), float(uy)); r['black'] = s['black']; r['white'] = s['white']; return r
 def draft(out, place, base, picks, tag):
     """picks: list of dicts az, up, lens, sun, sky -> scored list. The scene is read once."""
     args = []; e = base['eye']
@@ -41,7 +42,7 @@ def choose(out, place, n=3, seed=1):
     for r in a[:10]:                              # round two: other hours, weathers and small steps round the best
         for sky in ('haze', 'mist', 'broken', 'storm'): two.append({**{k: r[k] for k in ('az', 'up', 'lens', 'high', 'sun')}, 'sky': sky})
         for _ in range(3): two.append(dict(az=(r['az'] + g.normal(0, 14)) % 360, up=r['up'] + g.normal(0, 2.5), lens=float(np.clip(r['lens'] * math.exp(g.normal(0, .35)), 18, 135)), high=float(np.clip(r['high'] * math.exp(g.normal(0, .4)), .4, 3)), sun=[(r['sun'][0] + g.normal(0, 25)) % 360, float(np.clip(r['sun'][1] * math.exp(g.normal(0, .5)), 1.5, 35))], sky=str(g.choice(['clear', 'mist', 'broken', 'haze']))))
-    b = draft(out, place, base, two, 'b'); ranked = sorted(a + b, key=lambda r: -r['total']); best = apart(ranked, n); json.dump(dict(place=place, tried=len(ranked), best=best, all=[{k: r[k] for k in ('total', 'shape', 'subject', 'depth', 'spread', 'az', 'sun', 'sky')} for r in ranked]), open(f'{out}/{place}.json', 'w'), indent=1); return ranked, best
+    b = draft(out, place, base, two, 'b'); ranked = sorted(a + b, key=lambda r: -r['total']); best = apart(ranked, n); json.dump(dict(place=place, tried=len(ranked), best=best, all=[{k: r[k] for k in ('total', 'shape', 'subject', 'depth', 'sunlit', 'spread', 'az', 'sun', 'sky')} for r in ranked]), open(f'{out}/{place}.json', 'w'), indent=1); return ranked, best
 if __name__ == '__main__':
     from PIL import Image
     ranked, best = choose(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 3); print(len(ranked), 'drafts; middle score %.2f, worst %.2f' % (np.median([r['total'] for r in ranked]), ranked[-1]['total']))

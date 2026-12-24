@@ -1,0 +1,4 @@
+"""Where in the scene a place of the picture lies: where.py file.raw file.view u v [u v ...] (shares of the frame) -> x y z distance. For `moment` and `meter`."""
+import sys, numpy as np, develop as D
+a, m = D.load(sys.argv[1]); v = {l.split(' ')[0]: [float(x) for x in l.split(' ')[1:]] for l in open(sys.argv[2]).read().split('\n') if ' ' in l}; e, l = np.array(v['eye']), np.array(v['look']); f = l - e; f /= np.linalg.norm(f); r = np.cross(f, [0, 0, 1]); r /= np.linalg.norm(r); u = np.cross(r, f); h, w = a.shape[:2]; t = np.tan(np.radians(v['fov'][0]) / 2); q = [float(x) for x in sys.argv[3:]]
+for x, y in zip(q[::2], q[1::2]): d = f + r * ((2 * x - 1) * t) + u * ((1 - 2 * y) * t * h / w); d /= np.linalg.norm(d); z = m['depth'][min(h - 1, int(y * h)), min(w - 1, int(x * w))]; print(x, y, np.round(e + d * z, 1), round(float(z), 1))

@@ -10,7 +10,7 @@ from PIL import Image
 LUM = np.array([.2126, .7152, .0722])
 GREY = .18
 # White of each tracer: its own light of home's clear day, sun 45 degrees up, on open level ground (MEASURED: sky and sun at 45 degrees, haze .12 to .13, read from the tracers themselves). FIXED: never taken from the scene, so evening stays warm.
-WHITE = dict(living=(1.029, 1.001, .901), photo=(1.055, .990, .935), space=(1., 1., 1.))
+WHITE = dict(living=(1.029, 1.001, .901), photo=(1.055, .990, .935), space=(1., 1., 1.), orbit=(1., 1., 1.))
 
 @dataclasses.dataclass
 class Film:
@@ -36,6 +36,7 @@ def load(path):
     """Any of the three tracers' files -> light (h, w, 3), header."""
     if path.endswith('.npy'): return np.load(path).astype(np.float64), dict(white='space')
     b = open(path, 'rb').read(); w, h = (int(v) for v in np.frombuffer(b[:8], '<u4')); n = (len(b) - 44) / 4 / (w * h)
+    if path.endswith('.lin'): a = np.frombuffer(b[8:], '<f4').reshape(h, w, 4); return a[..., :3].astype(np.float64), dict(white='orbit', clear=a[..., 3])
     if n == 4: a = np.frombuffer(b[44:], '<f4').reshape(h, w, 4); m = np.frombuffer(b[8:44], '<f4'); return a[..., :3].astype(np.float64), dict(white='living', sun=m[:3], sky=m[3:6], up=float(m[6]), depth=a[..., 3])
     a = np.frombuffer(b[8:8 + 12 * w * h], '<f4').reshape(h, w, 3); return a.astype(np.float64), dict(white='photo', light=np.frombuffer(b[8 + 12 * w * h:], '<f4')[:3])
 
