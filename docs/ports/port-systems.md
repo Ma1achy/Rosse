@@ -33,6 +33,7 @@ There is none to turn: with no system in the scene nothing of this runs, and the
 |---|---|
 | `body/scene.ts` | `Sphere.reflects`, `.ring`, `spin.axes`, `spin.way`; `BodyScene.calm`; `sentAt` |
 | `body/frame.ts`, `body/warm.ts` | read `reflects`; heat of far bodies by `brisk.ts` when `calm` is set |
+| `body/trace.wgsl`, `body/light.wgsl` | four marked places, `// #ring`; they go when there are no rings |
 | `body/pass.ts` | second pipeline and two bindings (17, 18) when a scene has rings; `compile` asks once |
 | `renderer.ts`, `renderer-owner.ts` | `prepareBodies`, `heldStars`. The error road wrote the scene as JSON and could not write its time (a whole number of 96 bits): mended in two places |
 | `subsystems/camera-starfield.ts` | `held()`: the stars now in memory, to pick one |

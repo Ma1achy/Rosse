@@ -91,8 +91,10 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
   var light = vec3f(0.0);
   var through = vec3f(1.0);
   var dist = 0.0;
+  // #ring rings_meet(d, p, len, pixel);
   for (var i = 0u; i < view.balls && any(through > vec3f(0.0)); i++) {
     let b = balls[i];
+    // #ring if (rings_left > 0u) { rings_upto(ring_limit(b, d), &light, &through, &dist); }
     // The angle from the centre comes from the offset on the image plane, which holds in the narrowest field.
     var m = cross(d, b.dir);
     if (b.ahead > 0.5) {
@@ -169,6 +171,7 @@ fn body_trace(@builtin(global_invocation_id) place: vec3u) {
     if (dist == 0.0) { dist = b.power / (b.dist * ct + half); }
     through *= 1.0 - c;
   }
+  // #ring if (rings_left > 0u) { rings_upto(1e37, &light, &through, &dist); }
   if (dist == 0.0 && any(through < vec3f(1.0))) { dist = balls[0].dist; }   // air alone
   textureStore(layer_light, id.xy, vec4u(pack_light(light * view.omega / (len * len * len)), 0u, 0u, 0u));
   textureStore(layer_through, id.xy, vec4f(through, 1.0 - dot(through, vec3f(1.0 / 3.0))));

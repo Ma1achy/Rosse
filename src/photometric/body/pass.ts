@@ -15,12 +15,12 @@ import type { PageName } from './land/table';
 import type { V3 } from './light';
 import type { BodyScene } from './scene';
 import { greyGlow } from './warm';
-import { RingLayer, withRings } from './ring';
+import { placesForRings, RingLayer } from './ring';
 import { COLUMNS, ROWS } from './land/heat';
 
-export const bodyTraceCode = () => resolveWgslModule('body/trace.wgsl', {
+export const bodyTraceCode = (rings = false) => placesForRings(resolveWgslModule('body/trace.wgsl', {
   'body/trace.wgsl': traceWgsl, 'body/light.wgsl': lightWgsl, 'body/air.wgsl': airWgsl, 'body/land.wgsl': landWgsl, 'packed-light.wgsl': packedLightWgsl,
-});
+}), rings);
 const M_PER_PC = 3.0856775814913673e16, SR_PER_ARCSEC2 = (Math.PI / 648000) ** 2;
 /** Strips the picture is traced in, a pass each, so that no single one holds the graphics card for long. */
 const STRIPS = 8;
@@ -88,7 +88,7 @@ export class BodyPass {
     if (!scene.spheres.some(s => s.ring)) return false;
     if (this.ringed === undefined) {
       this.ringed = null;
-      void computePipeline(this.device, 'body trace, rings', { ...this.plan, label: 'body trace, rings', compute: { module: this.device.createShaderModule({ code: withRings(bodyTraceCode()), label: 'body trace, rings' }), entryPoint: 'body_trace' } })
+      void computePipeline(this.device, 'body trace, rings', { ...this.plan, label: 'body trace, rings', compute: { module: this.device.createShaderModule({ code: bodyTraceCode(true), label: 'body trace, rings' }), entryPoint: 'body_trace' } })
         .then(p => { this.ringed = p; this.ringsWaited = false; this.onLand(); }, (e: unknown) => { this.ringsWaited = false; console.error('Rings cannot be drawn.', e); });
       this.ringsWaited = true;
     }

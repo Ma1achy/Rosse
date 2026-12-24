@@ -201,8 +201,30 @@ export class RendererSession {
     scenarioId?: string,
   ): Promise<RendererSession> {
     const renderer = new PhotometricGalaxyRenderer(canvas);
+    const state = initial(renderer);
+    renderer.first = state.params;
     const backend = await renderer.init();
-    return new RendererSession(renderer, backend, initial(renderer), scenarioId);
+    renderer.first = undefined;
+    return new RendererSession(renderer, backend, state, scenarioId);
+  }
+
+  /** The scene's place among the galaxies of the catalogue (session/universe.ts), while `obs.universeSky` is on. */
+  universe: import('./universe').Universe | null = null;
+  private universeAsked = false;
+  /** Follows the switch. The code and its workers load with the first use. */
+  private followUniverse(dt: number, fly: FlyInputState): void {
+    const on = !!this.obs.universeSky && typeof Worker !== 'undefined';
+    if (on !== this.universeAsked) {
+      this.universeAsked = on;
+      if (!on) { this.universe?.close(); this.universe = null; delete this.obs.universeAt; }
+      else void import('./universe').then(async ({ openUniverse }) => {
+        const u = await openUniverse(this, this.obs.universeAt);
+        if (this.universeAsked && !this.universe) this.universe = u; else u.close();
+      }).catch((e: unknown) => console.error('The catalogue cannot be opened; the painted sky stays.', e));
+    }
+    // A link or an undone step names another galaxy.
+    if (this.universe?.elsewhere()) { this.universe.close(); this.universe = null; this.universeAsked = false; return; }
+    this.universe?.tick(dt, fly);
   }
 
   /** A system made from a seed or a star of the galaxy (star-system.ts); none until one is opened. */
@@ -309,6 +331,7 @@ export class RendererSession {
       if (specObsPatch?.[key] === undefined) Object.assign(obs, {[key]: sky[key]});
     }
     this.scenarioSky = {};
+    this.renderer.freshScene?.();
     if (scenarioId) {
       this.useScenario(findScenario(scenarioId));
     }
@@ -341,6 +364,7 @@ export class RendererSession {
       this.setObs(specObsPatch);
     }
     bindCamera(camera,params,obs);
+    this.universe?.edited();
     this.markDirty();
   }
 
@@ -576,10 +600,15 @@ export class RendererSession {
     }
 
     if (this.camera.mode === 'fly') {
+      // Between galaxies the way to the nearest sets the pace.
+      const pace = this.universe?.pace() ?? 1, speed = this.camera.flySpeed;
+      if (pace > 1) this.camera.flySpeed = (speed ?? 1.8) * pace;
       const moved = stepFlyCamera(this.camera, fly, dtSec, this.renderer.getStructureAnchors(),
         this.flightFrames());
+      if (pace > 1) this.camera.flySpeed = speed;
       if (moved) this.dirty = true;
     }
+    this.followUniverse(dtSec, fly);
     return timelineMoved;
   }
 
@@ -618,6 +647,8 @@ export class RendererSession {
 
   /** frame(now) would draw: something changed, content is still refining, or exposure is adapting. */
   wantsFrame(now: number): boolean {
+    // It waits for shaders: they call when they are made.
+    if (this.lastTelemetry?.held && !this.dirty) return false;
     const film = this.obs.filmDevice && this.obs.filmDevice !== 'telescope';
     const adapting = film && this.obs.filmAutomatic && this.obs.presentMode===1 && now<this.adaptUntil;
     return Boolean(this.dirty || this.moreToCome || this.continuousRender || adapting || this.lightLeft > 0);
@@ -708,7 +739,9 @@ export class RendererSession {
     this.refining =
       tel.hierarchy.spawnsThisFrame > 0 ||
       Boolean(tel.dustAccumulating);
-    this.boot.firstFrameMs ??= performance.now();
+    // The exposure's jump to a new instrument belongs to the first frame that shows it.
+    if (tel.held) this.lightKey = '';
+    if (!tel.held) this.boot.firstFrameMs ??= performance.now();
     if (!this.refining && !this.dirty) this.boot.settledMs ??= performance.now();
     return tel;
   }

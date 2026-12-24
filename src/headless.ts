@@ -34,6 +34,8 @@ export interface HeadlessSessionApi {
   setCamera: (patch: Partial<CameraState>) => void;
   /** Put a star system in the scene (photometric/body/scene.ts), or take it out. */
   setBodies: (scene: BodyScene | null) => void;
+  /** The scene's place in the catalogue's universe, while `obs.universeSky` is on. */
+  universe: () => RendererSession['universe'];
   /** Star systems from seeds and from the galaxy's own stars (session/star-system.ts). */
   starSystem: RendererSession['starSystem'];
   /** Seconds a changed frame stands for, for films drawn slower than they play; undefined: the clock's. */
@@ -94,6 +96,7 @@ async function boot(): Promise<void> {
     },
     setCamera: (patch) => session.setCamera(patch),
     setBodies: (scene) => session.setBodies(scene),
+    universe: () => session.universe,
     starSystem: session.starSystem,
     frameSeconds: (seconds) => { session.frameSeconds = seconds; },
     holdExposure: async () => {
@@ -104,6 +107,7 @@ async function boot(): Promise<void> {
     exposure: () => session.renderer.readExposurePlan(),
     readback: async (options) => encodeReadback(await session.readback(options)),
     picture: async () => {
+      await session.renderer.filmFetched(session.obs);
       for (let tries = 0; tries < 200; tries++) {
         // A frame is refused while others are under way: a heavy scene's last one can outlast its settling.
         const busy = session.renderer.isGpuQueueSaturated();

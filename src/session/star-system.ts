@@ -43,23 +43,25 @@ export class StarSystemHost {
   /** Most bodies in a picture, suns included: what a system may cost. */
   most = MOST;
   private made: StarSystem | null = null;
-  private shown = false; private key = '';
+  private shown = false;
+  /** Time, eye and turn of the camera that `scene` was made for, as numbers. */
+  private last: (number | bigint)[] = [];
   constructor(private readonly session: RendererSession) {}
 
   open(saved: SavedSystem): void {
-    this.made = makeSystem(saved); this.most = saved.most ?? MOST; this.saved = { ...saved, edits: { ...saved.edits } }; this.key = ''; this.all.balls = [];
+    this.made = makeSystem(saved); this.most = saved.most ?? MOST; this.saved = { ...saved, edits: { ...saved.edits } }; this.last = []; this.all.balls = [];
     this.build();
     this.session.renderer.prepareBodies?.();
   }
   close(): void {
     if (!this.saved) return;
-    this.saved = this.system = this.made = this.frame = this.scene = null; this.shown = false; this.key = '';
+    this.saved = this.system = this.made = this.frame = this.scene = null; this.shown = false; this.last = [];
     this.session.setBodies(null);
   }
   private build(): void {
     this.system = edited(this.made!, this.saved!.edits ?? {});
     this.frame = systemFrame(this.system, sceneFrame(galaxyScale(this.session.params)), this.saved!.at);
-    this.key = ''; this.update();
+    this.last = []; this.update();
   }
   /** Changes values of the record, or puts them back as the seed has them (undefined). The system is made again from the seed and all changes. */
   edit(changes: Record<string, number | string | undefined>): void {
@@ -70,21 +72,25 @@ export class StarSystemHost {
     this.build();
   }
   /** A body the next pictures must hold, faint or not: the camera is about to be put beside it. */
-  keep(id: string | undefined): void { this.kept = id; this.key = ''; this.update(); this.kept = undefined; }
+  keep(id: string | undefined): void { this.kept = id; this.last = []; this.update(); this.kept = undefined; }
   private kept?: string;
-  setMost(n: number): void { this.most = Math.min(MOST_EVER, Math.max(2, Math.round(n))); if (this.saved) this.saved.most = this.most; this.key = ''; this.update(); }
+  setMost(n: number): void { this.most = Math.min(MOST_EVER, Math.max(2, Math.round(n))); if (this.saved) this.saved.most = this.most; this.last = []; this.update(); }
 
   /** Before each picture: the system as this moment and this eye have it. Costs a comparison while nothing moves. */
   update(): void {
     if (!this.system || !this.frame) return;
-    const { camera, clock } = this.session, eye = this.eye(), key = JSON.stringify([String(clock.now), eye, this.most, camera.flyQuat, camera.mode]);
-    if (key === this.key) return;
-    this.key = key;
-    const scene = placed(this.system, this.frame, clock.now, eye, this.most, this.kept), near = this.near(eye);
+    const eye = this.eye();
+    if (!this.moved(eye)) return;
+    const scene = placed(this.system, this.frame, this.session.clock.now, eye, this.most, this.kept), near = this.near(eye);
     this.scene = scene; this.shown = near;
     this.session.showSystem(scene, near);
     // The camera rode along with the ball it is at: that is no change to answer.
-    this.key = JSON.stringify([String(clock.now), this.eye(), this.most, camera.flyQuat, camera.mode]);
+    this.moved(this.eye());
+  }
+  private moved(eye: V3): boolean {
+    const c = this.session.camera, q = c.flyQuat, now = [this.session.clock.now, eye[0], eye[1], eye[2], this.most, c.mode === 'fly' ? 1 : 0, q?.[0] ?? 0, q?.[1] ?? 0, q?.[2] ?? 0, q?.[3] ?? 0], was = this.last;
+    this.last = now;
+    return now.length !== was.length || now.some((x, i) => x !== was[i]);
   }
   get inPicture() { return this.shown; }
   private eye(): V3 {

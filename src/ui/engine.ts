@@ -20,6 +20,7 @@ import { fromUnixMs, moment, seconds, steps, ZERO_UNIX_MS } from '../universe/cl
 import { missingLight } from '../session/missing-light';
 import * as film from './film-parts';
 import { Previews } from './previews';
+import { MODES } from '../photometric/drawn/paper';
 import type { Control, Value } from './schema';
 import type { ViewerHistory } from './history';
 import * as say from './say';
@@ -68,6 +69,8 @@ export class Engine {
   /** What the present bands leave out, in words. */
   missing() { return missingLight(this.session); }
 
+  /** The scene is put down on paper: what is written over it must be dark. */
+  get pale() { const d = this.session.obs.drawn; return !!d && !MODES[d.mode].light; }
   readonly previews: Previews;
   constructor(readonly session: RendererSession) { this.previews = new Previews(session, () => this.onChange()); }
   connect(controls: Control[], history: ViewerHistory) {
@@ -431,16 +434,24 @@ export class Engine {
     }
     const star = this.session.camera.mode === 'fly' ? this.starAt(px, py) : null;
     if (star) return this.goStar(star);
+    // A galaxy of the sky, when the sky is the catalogue: the flight is the universe's own (session/universe.ts).
+    const far = this.session.universe?.pick(px, py);
+    if (far) { void this.session.universe!.flyTo(far.where); this.changed(); return; }
     startGoToPoint3D(this.session.camera, screenPointToGalaxyTarget3D(this.view(), px, py, this.session.renderer.getStructureAnchors()));
     this.changed();
   }
   /** A double click: turn about what is there and come nearer, or fly to it. */
   centre(px: number, py: number) {
     const c = this.session.camera;
-    if (this.system || c.mode === 'fly') return this.goTo(px, py);
+    if (this.system || c.mode === 'fly' || this.session.universe?.pick(px, py)) return this.goTo(px, py);
     c.panGal = screenPointToGalaxyTarget3D(this.view(), px, py, this.session.renderer.getStructureAnchors());
     this.approach(.5);
     this.changed();
+  }
+  /** What stands in the sky under a point, in words; null without the catalogue or where nothing is. */
+  skyAt(px: number, py: number): string | null {
+    const f = this.system ? null : this.session.universe?.pick(px, py);
+    return f ? `${f.kind[0]!.toUpperCase()}${f.kind.slice(1)}, ${say.length(f.distance * 1e6 * M_PER_PC)}` : null;
   }
   goPoint(at: V3) { this.home = null; if (!this.system) { startGoToPoint3D(this.session.camera, at); this.changed(); } }
   /** Radius of a ball in the picture, over its height. */
@@ -665,7 +676,8 @@ export class Engine {
   take(): Promise<Blob> {
     if (this.wanted) return Promise.reject(new Error('Busy'));
     return new Promise((done, fail) => {
-      void this.session.renderer.complete().then(() => { this.wanted = { done, fail }; this.session.markDirty(); }, fail);
+      const { renderer, obs } = this.session;
+      void Promise.all([renderer.complete(), renderer.filmFetched(obs)]).then(() => { this.wanted = { done, fail }; this.session.markDirty(); }, fail);
     });
   }
   get wantsPicture() { return !!this.wanted; }

@@ -63,7 +63,7 @@ export function radiance(temperatureK: number, um: number, z = 0): number {
 export const limbDarkening = (teffK: number, um: number, z = 0): number =>
   1 - radiance(teffK * 0.5 ** 0.25, um, z) / radiance(teffK * 1.25 ** 0.25, um, z);
 
-/** Share sent back at a wavelength, um, by a table of a sphere (scene.ts). */
+/** Share sent back at a wavelength, um, by a table of a sphere. */
 export function sentAt(table: NonNullable<Sphere['reflects']>, um: number): number {
   const i = table.findIndex(p => p[0] >= um);
   if (i <= 0) return table[i < 0 ? table.length - 1 : 0]![1];

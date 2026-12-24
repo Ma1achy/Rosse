@@ -4,7 +4,7 @@ import { briskHeat } from '../../../src/photometric/body/brisk';
 import { groundHeat } from '../../../src/photometric/body/land/heat';
 import { dayOf } from '../../../src/photometric/body/warm';
 import { bodyTraceCode } from '../../../src/photometric/body/pass';
-import { ACROSS, LEVELS, profile, RINGS, withRings } from '../../../src/photometric/body/ring';
+import { ACROSS, LEVELS, profile, RINGS } from '../../../src/photometric/body/ring';
 import { MOST_EVER, outward, placed, systemFrame } from '../../../src/photometric/body/system';
 import { bodyFrame, lightAtPoint, type Bands } from '../../../src/photometric/body/frame';
 import { AU_M, systemFrames, twoSuns, type BodyScene } from '../../../src/photometric/body/scene';
@@ -26,9 +26,9 @@ const dot = (a: readonly number[], b: readonly number[]) => a[0]! * b[0]! + a[1]
 describe('without rings or a system of its own', () => {
   it('the trace is word for word the files it was made of, with no binding for rings', () => {
     const read = (f: string) => readFileSync(new URL(`../../../src/shaders/photometric/${f}`, import.meta.url), 'utf8'), code = bodyTraceCode();
-    expect(code).not.toMatch(/ring/i); expect(code).toContain(read('body/light.wgsl').trim().slice(0, 4000)); expect(twoSuns().spheres.some(s => s.ring || s.reflects || s.spin?.axes)).toBe(false); expect(twoSuns().calm).toBeUndefined();
+    expect(code).not.toMatch(/ring/i); for (const f of ['trace', 'light']) for (const l of read(`body/${f}.wgsl`).split('\n').filter(l => !/#ring|#import/.test(l))) expect(code).toContain(l); expect(twoSuns().spheres.some(s => s.ring || s.reflects || s.spin?.axes)).toBe(false); expect(twoSuns().calm).toBeUndefined();
   });
-  it('the ring code goes in at four places, and refuses a trace that has changed', () => { const c = withRings(bodyTraceCode()); expect(c.match(/fn light_at\(/g)!.length).toBe(1); expect(c).toContain('fn light_bare('); expect(c).toContain(`const RING_LEVELS = ${LEVELS};`); expect(c).toContain(`const RING_ACROSS = ${ACROSS}.0;`); expect(c).toContain(`array<Ring, ${RINGS}>`); expect(c).toContain('rings_meet(d, p, len, pixel)'); expect(() => withRings('fn body_trace() {}')).toThrow(); });
+  it('the ring code goes in at its four places', () => { const c = bodyTraceCode(true), n = (x: string) => c.split(x).length - 1; expect([n('fn light_at('), n('fn light_bare('), n(' rings_meet(d, p, len, pixel);'), n(' rings_upto('), n('#ring')]).toEqual([1, 1, 1, 3, 0]); expect(c).toContain(`const RING_LEVELS = ${LEVELS};`); expect(c).toContain(`const RING_ACROSS = ${ACROSS}.0;`); expect(c).toContain(`array<Ring, ${RINGS}>`); });
 });
 describe('a system in the picture', () => {
   it('holds all suns and what is brightest, never more than asked, and always the ball one is at', () => {

@@ -129,7 +129,7 @@ fn rings_meet(d: vec3f, p: vec2f, len: f32, pixel: f32) {
 }
 
 // How far the ray goes before it meets a ball, or passes it.
-fn ring_limit(b: Ball, d: vec3f, p: vec2f, len: f32) -> f32 {
+fn ring_limit(b: Ball, d: vec3f) -> f32 {
   let c = dot(d, b.dir);
   let half2 = (c - b.cos_a) * (c + b.cos_a);
   if (c > 0.0 && half2 > 0.0) { return b.power / (b.dist * (c + sqrt(half2))); }

@@ -12,14 +12,13 @@ import { radiance, sentAt } from './scene';
 export const RINGS = 3, ACROSS = 1024, LEVELS = 9;
 const FLOATS = 20;
 
-/** The trace with rings in it. Each place it changes must be there once, or it refuses. */
-export function withRings(trace: string): string {
-  const once = (code: string, from: string, to: string) => { if (code.split(from).length !== 2) throw new Error(`The body trace has not one "${from}"`); return code.replace(from, () => to); };
-  let code = once(trace, 'fn light_at(', 'fn light_bare(');
-  code = once(code, 'let b = balls[i];', 'let b = balls[i];\n    if (rings_left > 0u) { rings_upto(ring_limit(b, d, p, len), &light, &through, &dist); }');
-  code = once(code, 'var dist = 0.0;', 'var dist = 0.0;\n  rings_meet(d, p, len, pixel);');
-  return once(code, 'if (dist == 0.0 && any(through', 'if (rings_left > 0u) { rings_upto(1e37, &light, &through, &dist); }\n  if (dist == 0.0 && any(through') + '\n' + ringWgsl;
-}
+/**
+ * The places for rings in the trace are comments, `// #ring code`; `// #ring= code` stands before the line it takes the place of. With rings they become code and
+ * the rings' own functions follow; without, they go, and the shader is what it was before there were any.
+ */
+export const placesForRings = (code: string, on: boolean): string => on
+  ? `${code.replace(/^[ ]*\/\/ #ring= (.*)\n.*\n/gm, '$1\n').replace(/^( *)\/\/ #ring /gm, '$1')}\n${ringWgsl}`
+  : code.replace(/^ *\/\/ #ring.*\n/gm, '');
 
 const hash = (n: number, seed: number) => { let x = Math.imul(n, 374761393) + Math.imul(seed, 668265263) >>> 0; x = Math.imul(x ^ x >>> 13, 1274126177) >>> 0; return ((x ^ x >>> 16) >>> 0) / 4294967295; };
 function noise(x: number, seed: number, octaves: number): number {
