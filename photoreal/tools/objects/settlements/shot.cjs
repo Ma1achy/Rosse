@@ -1,0 +1,2 @@
+// An SVG file to a PNG: node shot.cjs IN.svg OUT.png
+const { chromium } = require('playwright'), fs = require('node:fs'); (async () => { const s = fs.readFileSync(process.argv[2], 'utf8'), m = /width="([\d.]+)" height="([\d.]+)"/.exec(s), b = await chromium.launch(), p = await b.newPage({ viewport: { width: Math.ceil(+m[1]), height: Math.ceil(+m[2]) } }); await p.setContent(`<body style="margin:0">${s}</body>`); await p.screenshot({ path: process.argv[3] }); await b.close(); })();
