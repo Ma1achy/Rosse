@@ -38,7 +38,7 @@ pub fn probe(f: &mut Footing, kind: usize, steep: &[[i32; 3]], stride: usize) ->
     if kind == 5 {
         let steps = count / WALKS;
         for m in 0..WALKS {
-            let w = m * stride % WALKS;
+            let w = (m as u64 * stride as u64 % WALKS as u64) as usize;
             let mut d = unit(place(across, 5, steep, w as i32));
             for s in 0..steps {
                 let (h, e) = f.at(d);
@@ -48,7 +48,7 @@ pub fn probe(f: &mut Footing, kind: usize, steep: &[[i32; 3]], stride: usize) ->
             }
         }
     } else {
-        for m in 0..count { let n = m * stride % count; let (h, e) = f.at(place(across, kind, steep, n as i32)); out[n] = [h, e[0], e[1], e[2]]; }
+        for m in 0..count { let n = (m as u64 * stride as u64 % count as u64) as usize; let (h, e) = f.at(place(across, kind, steep, n as i32)); out[n] = [h, e[0], e[1], e[2]]; }
     }
     let (mut a, mut b) = (0x811c9dc5u32, 0x2545f491u32);
     for x in out.iter().flatten() {
