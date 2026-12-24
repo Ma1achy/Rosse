@@ -213,7 +213,7 @@ It got worse twice. A first cure for the seam in the ridge fog buried the whole 
 13. **Lightning's decay in cloud** is unchecked, and the ground is not lit by the stroke itself, only by the lit cloud.
 14. **Places with plants work in visible light only.** The band sheet covers the air.
 15. **Venus, Jupiter, iron and diamond** are studies of light in a volume, with no ground detail. Iron and diamond are THEORY; so is most of what Jupiter's picture shows below the cloud tops.
-16. **In the rain clip, light jumps between frames** as cloud shadows come and go: frames lie 37 seconds apart.
+16. **In the rain clip, light jumps between frames** as cloud shadows come and go: frames lie 37 seconds apart (largest step 30 of 255 in mean brightness; 14 in the storm clip, 7 in the fog clip). Clips are only 652 pixels wide.
 17. **No clip from pebble to orbit.** One storm is shown from below, from an aircraft and from orbit as stills.
 18. **Snow with large flakes over a bright sky** (`sleet`, `pass-snow`) is too dense and even.
 19. The diamond picture is nearly empty: specks in a glow.
@@ -245,5 +245,9 @@ target/release/planet-weather film clip-rain DIR 72 0.4 6
 target/release/planet-weather bands DIR && python3 bands.py DIR bands.png
 CHEAP=1 target/release/planet-weather draw shelf out.raw 0.8334 10          # the cheap setting
 ```
+
+**What this pass took away:** `falling.rs` and `lying.rs`, which tied weather to the first pass's own ground. `one-world/world` on this branch used them and **no longer builds here**; it still builds on `cloud/planet-weather`. The weather has one path now, through `ground-close`.
+
+**Not used from the brief's list:** `ground-history` directly (its state feeds `ground-close`'s kinds, not these places) and `ocean-2`'s water module: pools use the same physics with their own small constants, and the sea in `waterspout` is a simple rippled sheet. Both should be joined next.
 
 **Downloads to ask for:** network access to upload.wikimedia.org, images-api.nasa.gov, eoimages.gsfc.nasa.gov and nssl.noaa.gov for photographs; arxiv.org, journals.ametsoc.org and advances.realtimerendering.com for the papers above.
