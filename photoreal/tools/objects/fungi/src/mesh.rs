@@ -64,6 +64,8 @@ impl Mesh {
         } }
         let _ = t0; o
     }
+    /// Shuts the two open ends of a tube made by `grid`: first corner o, nu rings of nv.
+    pub fn lids(&mut self, o: usize, nu: usize, nv: usize, mat: u16) { for (r, flip) in [(o, false), (o + (nu - 1) * nv, true)] { for j in 1..nv - 1 { let (a, b, c) = (r as u32, (r + j) as u32, (r + j + 1) as u32); self.t.push(if flip { [a, c, b] } else { [a, b, c] }); self.m.push(mat) } } }
     /// Turns the triangles from t0 on so that the closed body they make faces outward. An open tube counts as closed.
     pub fn outward(&mut self, t0: usize) { let c = self.v[self.t[t0][0] as usize].p; let mut s = 0f64; for t in &self.t[t0..] { let p = |k: usize| self.v[t[k] as usize].p - c; s += p(0).cross(p(1)).dot(p(2)) as f64 } if s < 0.0 { for t in &mut self.t[t0..] { t.swap(1, 2) } } }
     /// Facing of corners from the triangles round them.
