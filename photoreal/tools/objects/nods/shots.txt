@@ -1,15 +1,15 @@
 # name | render keys | develop keys
-ladder||
+ladder||zone=0.3
 dry-boat||
-two-suns||
-ice-door||
-last-shore||
+two-suns||zone=-0.2 latitude=8
+ice-door||zone=0.3
+last-shore||zone=2.2 latitude=9
 teapot||
 bead||
 three-hearths||
-nines||
+nines||zone=-0.8
 red-stone||
-uneven-steps||
+uneven-steps|ox=-14|
 ranks||
 five-spots||
 sorting||
@@ -20,14 +20,14 @@ slice||
 far-garden||
 helmet||
 hexes||
-long-table||
+long-table||zone=0.8
 two-fell||
-eighty-one||
-square-paths||
+eighty-one||zone=0.4
+square-paths||zone=-1
 crossing||
 all-the-way||
-five-worlds||
+five-worlds||zone=-0.9
 lines-not-there||
 slow-stones||
-low-wall||
-fallen-wood||
+low-wall||zone=0.4
+fallen-wood||zone=0.3
