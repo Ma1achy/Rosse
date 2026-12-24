@@ -4,7 +4,7 @@
  "base": "the same bowl grown wide, gilded, and read by eight at once",
  "people": "cold-spinner",
  "switch": "imaginedPeople",
- "seed": 9595,
+ "seed": 29,
  "step": "iron",
  "need": {
   "signal": "heat",
