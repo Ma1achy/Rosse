@@ -36,7 +36,7 @@ export const SHEETS: Record<string, Sheet> = {
   'land-delta': { view: () => stand('earth', at(-89.7, 42.35), 70000, 300, -52, 50, 200, 38), pct: 0.9, note: '' },
   'land-canyon': { view: () => stand('earth', at(101.2, 23.45), 4000, 25, -20, 50, 290, 26), note: '' },
   /** Worlds of alien-lands from orbit: same planet model, plants by their own pigments and star. */
-  'holm-globe': { view: () => orbit('holm', 22, 160, 48), note: '' }, 'vesper-globe': { view: () => orbit('vesper', 8, 200, 62), note: '' },
+  'holm-globe': { view: () => orbit('holm', 6, 42), note: '' }, 'vesper-globe': { view: () => orbit('vesper', 8, 55), note: '' },
   'earth-globe': { view: () => globe('earth', 22, 185, 32, { clouds: true }), note: '' },
   'mars-globe': { view: () => globe('mars', 2, 252, 62), note: '' },
   'moon-globe': { view: () => globe('moon', 8, -35, 55), note: '' },

@@ -7,7 +7,7 @@ Imagined land and life for habitable planets. Code: `photoreal/tools/objects/ali
 ## 1. In short
 
 1. **Two numbers of the planet record** switch it on: `imaginedLife` and `imaginedLand`. Both are off by default. One function asks each question: `grows()` and `lifts()` in `world.ts`.
-2. **With both off nothing changes.** The scene file is the same byte for byte (test), and the tracer gives the same bytes as the build from before this job on three views (`living-ground/same.ts`).
+2. **With both off nothing changes.** A test builds a planet with the switches off, without them, and with them on where nothing can act: the scene files are the same byte for byte. Five scenes of `living-ground` (an oak leaf, a saguaro, the ground plants, savanna, meadow) also give the same bytes as the code from before this job (COUNTED).
 3. **Floating land has one invented cause**: rock over certain ore belts is pinned to the planet's magnetic field, as a superconductor is. Height, largest size, crowding, tilt and drift all follow from it by ordinary mechanics.
 4. **Life is grown from a plan of numbers** (`life-core`). Same seed, same life. A new seed gives a plant or animal nobody here has seen. Animals that fall over, cannot feed or cut through themselves are thrown out by measure, not by taste.
 5. **Living light is stored by wavelength in photons** and is dim: 0.005 to 0.045 cd/m2. It lights ground, leaves and fog through real lamps.
