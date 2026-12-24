@@ -5,10 +5,10 @@ use crate::{math::*, mats::K, mesh::Mesh, record::Rec};
 /// How a tree of this kind grows. `spread`: width over height; `up`: how steeply limbs rise; `bare`: share of the stem without limbs; `leaf`: size of a leaf cluster card, m.
 #[derive(Clone, Copy)]
 pub struct Grow { pub high: f64, pub spread: f64, pub up: f64, pub bare: f64, pub limbs: usize, pub leaf: f64, pub leaves: usize, pub k: K, pub bloom: f64 }
-pub const ORCHARD: Grow = Grow { high: 4.6, spread: 0.95, up: 0.55, bare: 0.25, limbs: 9, leaf: 0.11, leaves: 9000, k: K::LEAFY, bloom: 0.10 };
-pub const ROUND: Grow = Grow { high: 11.0, spread: 0.85, up: 0.65, bare: 0.22, limbs: 15, leaf: 0.20, leaves: 15000, k: K::LEAF, bloom: 0.0 };
-pub const POPLAR: Grow = Grow { high: 15.0, spread: 0.20, up: 1.6, bare: 0.08, limbs: 30, leaf: 0.17, leaves: 11000, k: K::LEAFY, bloom: 0.0 };
-pub const BIRCH: Grow = Grow { high: 9.0, spread: 0.45, up: 1.0, bare: 0.25, limbs: 17, leaf: 0.12, leaves: 9000, k: K::LEAFY, bloom: 0.0 };
+pub const ORCHARD: Grow = Grow { high: 4.6, spread: 0.95, up: 0.55, bare: 0.25, limbs: 9, leaf: 0.17, leaves: 11000, k: K::LEAFY, bloom: 0.10 };
+pub const ROUND: Grow = Grow { high: 11.0, spread: 0.85, up: 0.65, bare: 0.22, limbs: 15, leaf: 0.34, leaves: 17000, k: K::LEAF, bloom: 0.0 };
+pub const POPLAR: Grow = Grow { high: 15.0, spread: 0.20, up: 1.6, bare: 0.08, limbs: 30, leaf: 0.25, leaves: 11000, k: K::LEAFY, bloom: 0.0 };
+pub const BIRCH: Grow = Grow { high: 9.0, spread: 0.45, up: 1.0, bare: 0.25, limbs: 17, leaf: 0.20, leaves: 11000, k: K::LEAFY, bloom: 0.0 };
 pub const BUSH: Grow = Grow { high: 1.5, spread: 1.3, up: 0.6, bare: 0.02, limbs: 9, leaf: 0.075, leaves: 3500, k: K::LEAF, bloom: 0.22 };
 
 pub fn tree(g: &Grow, seed: u64) -> Mesh {
