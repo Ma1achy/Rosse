@@ -210,8 +210,9 @@ Fresh judges (language models shown only the pictures, never the notes) answered
 | 9 | animals 4: skin "painted clay", family 5: "too much one asset", stack at night 6 | one relief of a hundredth of the body length made every skin lumpy | relief at a third of the size and under half the depth, for this world's animals only |
 | own 5 | storm belt "without rain", kites like buds, foam like camouflage | seen from down wind; foam knew no wind | seen across the wind; rain from one number; foam in rows along the gale |
 | 10 | climbing stone 7 "show first", keel at night 7 "I want to see what is above and below", quarry, still and Bench 6; keel by day 4 "render noise", porter near 4 "a red lump like a placeholder", White Roof 3 "paper cut-outs" | far bodies are thinner than a pixel and drawn by chance; the gland is one plain lump; ice has no thickness | keel drawn with four times the samples; gland and ice left open |
+| 11 | dawn 7 "closest to a photograph", speck "nearly photographic" 6, falling island 6, storm 4 "cardboard sails", young island 3 "baubles", White Edge 3 "grey clay", calm still 3 "plastic dishes" | one thick opaque hide on every leaf and stranded float; no wear, no wet film, no thickness of ice | nothing: left open. Breaking up the rows did not lift the calm; its leaf needs a new body |
 
-The judges stayed strict: every solid picture was called a rendering, once was `eaves` said to pass as a photograph. Marks from first to last: climbing stone 6 to 7, keel at night 4 to 7, quarry 4 to 6, still 4 to 6, dawn 5 to 7 by different judges, keel by day 4 to 6 and back to 4. Judges differ by about two marks on the same picture, so steps of one mean little.
+The judges stayed strict: every solid picture was called a rendering, once was `eaves` said to pass as a photograph. Marks from first to last: climbing stone 6 to 7, keel at night 4 to 7, quarry 4 to 6, still 4 to 6, dawn 7, 5 and 7, calm 3 and 3, keel by day 4 to 6 and back to 4. Judges differ by about two marks on the same picture, so steps of one mean little.
 
 ## 10. Cost, as counts
 
