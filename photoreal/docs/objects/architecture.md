@@ -213,7 +213,7 @@ Each round a fresh judge (a language model that sees only numbered copies in shu
 | 9 | 10 unnamed again | not asked | not asked | believable 6.2, own idea in 6 of 10; boards had covered windows |
 | 10 | 14 streets | 12 of 14 | 14 of 14 | lean-to roofs without posts, sticks and pinnacles of the delta; believable 6.1 |
 | 11 | one plan, twelve ways | 11 of 12 | 10 of 12 | rafters through tiles, studs behind daub, decks through leaning walls; believable 6.8 |
-ROUND12
+| 12 | the 14 streets as delivered | 13 of 14 | 14 of 14 | quality 6.3 of 10; the worst, the fire gables beside an empty field, was planted afterwards and not judged again |
 
 Of the 77 homes, the past did better (53 of 64) than the future (8 of 13): judges read printed earth as old earth, and timber towers as today. A future way can only be told where it stands next to an older one.
 
