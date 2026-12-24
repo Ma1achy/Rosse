@@ -171,6 +171,8 @@ One picture of each family was judged once: school 6, whale 5, herd 4, waterhole
 - **Butterfly:** thin body, smeared pattern.
 - **All:** no motion blur in stills; animals of one kind are too alike.
 
+**Clips** (24 frames a second, 960 x 540, on the images branch): walk 2 s, run 1.5 s, school turning 3 s, flock 2 s. No judge has seen them. No bird is shown landing.
+
 ## 9. Tests
 
 `cargo test --release` in `animals/`: 22 tests (15 on bodies, 7 on life). They check, among others: planted hooves do not slide; the gallop does not fall; the skin has no holes in four builds; the fish wave matches its law; members of a group keep apart when settled, and bodies squeezed together by a diver are spread again; numbers and rarity; `animals` off on a world without oxygen. Two gaps: the hoof test skips the last fifth or so of a stance and moments a leg cannot reach; no test covers the look of anything. The plant job's 31 tests still pass with the changed tracer.
