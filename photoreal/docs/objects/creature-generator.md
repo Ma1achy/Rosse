@@ -11,7 +11,7 @@ A world goes in; its animals and plants come out with bodies, coverings and move
 1. **One chain, no hand work between:** world, food, way of life, family, species, body record, skin, colour, movement. The same seed gives the same life, bit for bit (test).
 2. **Gait is found, not authored.** For any set of feet the program looks for the order of footfalls that wastes least work and does not tip or tread on itself, then bends limbs of any number of joints from the planted foot up. Any moment can be asked for in any order (test, bit for bit).
 3. **Planted feet do not slide:** 0.00 mm at 60 checks a second for walkers, on rough ground and in turns, in every body in section 5.
-4. **Legs are drawn until they run clear of each other.** That one measure, taken on the skeleton alone in about a hundredth of a second, found all fourteen tangled bodies I had turned down by eye on the first Lyre sheet.
+4. **Legs are drawn until they run clear of each other.** That one measure, taken on the skeleton alone in a small fraction of a second, found all fourteen tangled bodies I had turned down by eye on the first Lyre sheet (and six more that I had let pass).
 5. **Plants come from the same worlds** by the same road, and bend in the shared wind.
 6. **Nothing has run on a graphics card.** Pictures come from a small tracer of our own.
 
@@ -138,7 +138,8 @@ Measured on four cores of a cloud machine, one 70 kg grazer (COUNTED, `cost sel`
 | draft | 14 700 | 29 500 | 0.7 s | 2.3 ms |
 
 - **One pose:** 46 bones in 0.05 ms on one core; the body record is 9 kB.
-- **Fifty animals in a frame:** poses 2.5 ms on one core; at the middle level 2.8 million triangles and 2 300 bone frames. That is too many triangles for a herd. **There is no true coarse level yet:** below the draft the net must stay fine enough to catch thin legs, so asking for less gives the same 25 000 triangles. A level made by joining edges of a finer skin is needed (some 3 000 triangles, 0.15 million for the fifty).
+- **Far levels** (`Far`): points of the grown skin that share a grid cell and a bone become one. 9 200, 4 800 or 2 400 triangles, made in 2 ms, laid in 0.16 to 0.04 ms on one core; `sheets/far-levels.jpg` shows them large, where the last has dark flecks. They are for animals under some 200 pixels.
+- **Fifty animals in a frame:** poses 2.5 ms on one core. Two near at 56 000 triangles and 48 at 4 800 come to 0.34 million triangles and 2 300 bone frames.
 - **A plant:** 0.1 ms to grow, 91 000 triangles, 5 ms to lay out in the wind on one core; it too needs coarser levels.
 
 ## 9. What we must build in the engine
@@ -148,7 +149,7 @@ Measured on four cores of a cloud machine, one 70 kg grazer (COUNTED, `cost sel`
 | Growing | here, on the processor | run in the background when a world is approached; keep skins by record | seconds of one core for each species, once |
 | Pose | closed form | port to WGSL or leave on the processor | see section 8; one small matrix for each bone |
 | Skin | four weights a point | skinned mesh pass; relief from a tiling map of the covering instead of our noise | 4 matrix reads a point |
-| Far away | coarser skins from the same record | cards beyond some 40 pixels | |
+| Far away | `Far`, 2 400 to 9 200 triangles | cards beyond some 40 pixels; the same for plants | |
 | Placing | `Spot` for pictures only | `niches` should place both animals and plants | |
 | Bands | pigments as three numbers | real spectra by pigment, body heat for infrared | not done here |
 
