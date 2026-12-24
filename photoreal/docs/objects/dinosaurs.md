@@ -167,11 +167,11 @@ The other 34 were doubles of these, of living animals, or two ideas at once. All
 
 | Who | Mass, kg | Greatest its legs bear, kg | Blood pressure it needs, kPa (on Earth) | Head above heart, m (most at 40 kPa) | Walk, m/s; stride, m | Fastest, m/s | Heat made, W | Skin over air, K (without fins) | Dry food a day, kg | In 100 km2 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| spanneck | 21389 | 27000 | 19 (23) | 0.9 (4.5) | 2.6; 7.6 | 5 | 15034 | 12.4 | 131.2 | 209 |
+| spanneck | 21389 | 27000 | 19 (23) | 0.9 (4.5) | 2.6; 7.6 | 5 | 15033 | 12.4 | 131.2 | 209 |
 | twintail | 1264 | 3000 | 20 (25) | 1.1 (4.5) | 1.9; 4.1 | 12 | 1802 | 8.2 | 8.8 | 92 |
 | kilnback | 3726 | 18000 | 13 (13) | -0.1 (3.6) | 1.9; 3.3 | 9 | 2594 | 5.9 (7.9) | 22.6 | 811 |
-| reedhorn | 1014 | 2800 | 20 (24) | 1.1 (4.5) | 1.8; 3.4 | 13 | 1528 | 7.9 | 13.3 | 1642 |
-| tallwalker | 10425 | 24000 | 45 (68) | 5.3 (4.5) | 3.6; 14.1 | 6 | 8769 | 11.1 | 76.5 | 358 |
+| reedhorn | 1014 | 2800 | 20 (24) | 1.1 (4.5) | 1.8; 3.4 | 13 | 1527 | 7.9 | 13.3 | 1643 |
+| tallwalker | 10424 | 24000 | 45 (68) | 5.3 (4.5) | 3.6; 14.1 | 6 | 8769 | 11.1 | 76.5 | 358 |
 | ossar | 74 | 740 | 17 (20) | 0.6 (4.5) | 1.2; 1.7 | 10 | 213 | 5.4 | 1.9 | 7347 |
 
 (`elsewhere/laws.py`; errors of a factor of two are likely in the last two columns.) The first bodies broke these laws: legs of three were too thin, the tallwalker's neck asked 53 kPa of its heart. Legs were thickened and the neck cut by a third. The kilnback keeps its balance only as a slow grazer that sheds by night (28 C) what it stored by day.
