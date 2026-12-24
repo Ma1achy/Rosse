@@ -8,8 +8,11 @@ def meter(L, star='earth'):
     mid = np.exp(np.log(Y).mean()); hot = np.percentile(Y, 97); return min(.42 / mid, 1.75 / hot)
 # daylight film: white is a card in the sun 45 degrees high, seen through the air, not outside it (star's beam there .93 .86 .76 of its own, red to blue)
 FILM = np.array([.93, 1., 1.13])
+def calm(L):
+    """Single grains of the sampler: a pixel brighter or darker than all but one of its eight neighbours is brought to them. Shapes two pixels wide stay. (planet-weather)"""
+    y = L.sum(-1); h, w = y.shape; p = np.pad(y, 1, mode='edge'); n = np.sort(np.stack([p[1 + a:1 + a + h, 1 + b:1 + b + w] for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]), 0); return L * (np.clip(y, n[1], n[6]) / np.maximum(y, 1e-12))[..., None]
 def picture(p, bias=0., expo=None, fov=60., star='earth', **k):
-    L, T = C.load(p); e = expo or meter(L, star) * 2. ** bias; L = L @ (C.RGB.T @ np.diag(FILM) @ np.linalg.pinv(C.RGB.T)).astype(float) if FILM is not None else L; return C.picture(L, star=star, expo=e, fov=fov, trans=T, **k), e
+    L, T = C.load(p); L = calm(L); e = expo or meter(L, star) * 2. ** bias; L = L @ (C.RGB.T @ np.diag(FILM) @ np.linalg.pinv(C.RGB.T)).astype(float) if FILM is not None else L; return C.picture(L, star=star, expo=e, fov=fov, trans=T, **k), e
 if __name__ == '__main__':
     a, b = sys.argv[1:3]; k = {x.split('=')[0]: x.split('=')[1] for x in sys.argv[3:]}; star = k.pop('star', 'earth'); k = {x: float(v) for x, v in k.items()}
     n = open(a + '.txt').read().split('|') if os.path.exists(a + '.txt') else None

@@ -121,3 +121,60 @@ Every kind in the table except the last line turns up somewhere in the year with
 
 Names such as "trail that lasts" on a world without craft only say that one would last. Cloud light on Titan uses methane drops; the ammonia world borrows water's.
 
+## 6. Cost
+
+COUNTED by our own code on the processor, or DERIVED from those counts. **No graphics card has run this; nothing here is a timing.** A frame of 3024 x 1890 has 5.7 M pixels.
+
+Per ray of the picture sheet at 960 x 600, sky and ground alike, one sample a pixel:
+
+| Sky | Steps in clear air | Cloud samples | Depths toward the star |
+|---|---|---|---|
+| Fair heaps | 63 | 2 to 4 | 8 to 17 |
+| Congestus filling the sky | 55 | 29 | 109 |
+| Storm at 45 km | 60 | 6 to 12 | 25 to 50 |
+| Altocumulus, stratocumulus | 57 | 8 to 21 | 27 to 72 |
+| Cirrus | 65 | 23 to 83 | 45 to 146 |
+| Cirrostratus | 70 | 67 | 186 |
+| Nimbostratus with rain | 14 | 163 | 318 |
+| Under a storm's ice | 45 | 53 to 70 | 210 to 275 |
+
+A cloud sample of a layer is 1 read of its plan and 1 to 6 of the 128^3 noise block; of a grown heap 1 voxel read and 1 to 7; of cirrus 3 broad noises and up to 6 block reads. A depth toward the star is one of these plus, once, a read of the stored light.
+
+**What was cut in this run** (picture unchanged to the eye)
+
+| Cut | Before | After | Difference |
+|---|---|---|---|
+| Plan of each layer kept as pages (three rings to 175 km, 1152 squared, 16 bytes a texel) | three block reads, one cell search, one broad noise in every sample | one read | light and picture both took half as long on the processor; seen side by side, no difference |
+| No short steps toward the star where all is thin | cirrus: 92 star depths a ray | 46 | mean .003 of 255, greatest 1 |
+| Longer steps in rain, dust, smoke and well inside layers | 197 samples a ray under rain | 153 to 163 | not measured apart |
+
+**Memory** as the reference holds it: plans 64 MB a layer (half that in 16-bit numbers; four rings of 512 squared would do for a screen, 8 MB), grown heaps 900 x 900 x 60 to 120 voxels in 8 bytes, 400 to 800 MB. **That is far too much for the engine**: 256 x 256 x 64 in two bytes about the eye (8 MB), with the finer lobes added on reading, is what `planet-clouds.md` counts on.
+
+**By distance:** to 11 km the fine plan and voxels; to 46 and 175 km coarser plans; detail finer than two pixels is dropped and handed over as softness; past the voxel block heaps end. **In this reference the heaps stop some 6 to 26 km out**, and only layers and storms go on.
+
+**What it means for 60 pictures a second.** With one ray marched for 16 pixels and the last frame reused, as `planet-clouds.md` plans, fair skies come to about 5 reads a pixel, layers 10 to 20, a rain sky 40, a storm overhead 60 or more. The first three are in the range others report for a laptop. The last is not, and is the item to cut next: a stored light depth instead of three short steps would halve it. Reuse between frames is **not built or tested here**, so nothing is known about ghosts or settling.
+
+The state itself: one column takes about 25 microseconds on one core, a sky with its showers about 0.1 ms, what lies on the ground 25 ms. A worker can do it once a second for a grid of places.
+
+## 7. What the engine must build
+
+| Piece | Exists here | Missing | Memory, cost | Needed | Depends on | Cheapest; better |
+|---|---|---|---|---|---|---|
+| Weather record by place | `state.rs`, `kinds.rs` | real coast, height and current maps for `Site` | 200 bytes a column, a grid of 32 squared about the eye | everywhere | clock, land map | one column; grid with blending (`vary=`) |
+| Layer plans | `Plan2` | the same in WGSL, redone as they drift | 8 to 32 MB | under 175 km | noise block | two rings; three |
+| Heap and storm voxels | `grow.rs` | splat in a worker, block that follows the eye | 8 to 32 MB | under 30 km | record | near only; two rings |
+| Storm parts | `Roof` | port; far storms from orbit | none | under 150 km | record | roof only; all |
+| Light | `sky-light` | its own list | as there | all | - | - |
+| Near drops and flakes | `near.rs`, `planet-weather/streak.rs` | instanced quads | about 5000 | under 14 m | wind | strongest 1000; all |
+| Ground state | `ground.rs` | a texture of snow, film, pools by height and slope | 4 bytes a texel | under 20 km | land pages | one value a place; by slope |
+| One wind | `ground::Wind` | plants, water, smoke read it | none | all | - | - |
+| Flashes and thunder | `flashes`, `thunder` | lamps in the light grid; a sound | 8 lamps | under 75 km | record | glow only; channel |
+
+Order: record, plans, voxels, light, ground state, near drops, storm parts, flashes.
+
+## 8. What can be remixed
+
+- **A world** is one line of numbers (`World`): gravity, gas, pressure, day, year, vapour, warmth. Seven are listed; any number may vary, and the vapour's numbers hang together.
+- **A place** is a `Site`: latitude, sea or land, dampness, current, coast, ridge, fire. Eighteen are listed.
+- **A layer** (`Sheet`), a storm (`Storm`), a heap field (`Heaps`), a plume and a fog are plain records. Their parts can be lent: `breaking`, `pits`, `pouches`, `threads` work on any layer.
+- **One-offs still:** the three trails of craft in a view, and the land of the pictures, which is only there to give a horizon.
