@@ -1,0 +1,21 @@
+[package]
+name = "small-animals"
+version = "0.1.0"
+edition = "2021"
+description = "Bodies with the skeleton outside: one record in, a jointed body out; and the tracer that draws them. No outside packages."
+[lib]
+path = "src/lib.rs"
+[[bin]]
+name = "small-animals"
+path = "src/main.rs"
+[dependencies]
+rosse-motion = { path = "../motion" }
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+codegen-units = 4
+panic = "abort"
+[profile.test]
+opt-level = 3
+[workspace]
