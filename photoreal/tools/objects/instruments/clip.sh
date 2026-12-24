@@ -1,0 +1,4 @@
+#!/bin/sh
+# clip.sh OUT.mp4 FRAMES: the roof opens; 300 s of clock in FRAMES frames at 24 a second, from the clock alone. Exposure falls with the light (one number a frame, a smooth rule).
+cd "$(dirname "$0")"; B=${BIN:-./target/release/instruments}; mkdir -p out/clip; n=$2; i=0; while [ $i -lt $n ]; do t=$(python3 -c "print(300*$i/($n-1))"); ev=$(python3 -c "print(8.2+2.6*$i/($n-1))"); f=$(printf out/clip/%04d $i); [ -f $f.png ] || { $B dome $f.f32 w=1280 h=720 spp=8 bounces=2 calm=2 hold=0.8 t=$t 2>/dev/null; python3 ../space-builders/develop.py $f.f32 $f.png ev=$ev grain=0.003 >/dev/null; rm $f.f32; }; i=$((i+1)); done
+ffmpeg -loglevel error -y -framerate 24 -i out/clip/%04d.png -vf "drawtext=text='offline drawing. 300 s of the clock in 6 s':x=20:y=h-34:fontsize=18:fontcolor=0xd6d4ce" -c:v libx264 -pix_fmt yuv420p -crf 17 "$1" || ffmpeg -loglevel error -y -framerate 24 -i out/clip/%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 "$1"
