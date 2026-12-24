@@ -2,7 +2,7 @@
 // node anchors.ts: writes anchors/NAME.body for the thirty-six ideas and the six finished plans.
 import { writeFileSync } from 'node:fs';
 import { type Limb, type Plan, limbs, where } from '../life-core/anatomy.ts';
-import { IDEAS } from '../aliens-2/ideas.ts';
+import { IDEAS, PERSON } from '../aliens-2/ideas.ts';
 import { SIX } from '../aliens-2/six.ts';
 type V3 = [number, number, number];
 const F = (x: number) => String(+x.toFixed(4)), len = (a: V3, b: V3) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
@@ -25,3 +25,4 @@ export function record(P: Plan, name = P.name): string {
 const dir = import.meta.dirname + '/anchors/', seen = new Set<string>();
 for (const [n, p] of Object.entries(SIX)) { writeFileSync(`${dir}${n}.body`, record(p, n)); seen.add(n); }
 for (const i of IDEAS) { const n = i.name.replace(/\s+/g, '-'); if (!seen.has(n)) writeFileSync(`${dir}${n}.body`, record(i.plan, n)); }
+writeFileSync(`${dir}person.body`, record(PERSON, 'person'));
