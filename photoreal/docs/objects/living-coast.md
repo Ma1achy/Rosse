@@ -120,7 +120,7 @@ A coast is a record (`shots.rs`: site, height, period and way of the swell, wind
 
 ## 9. Rounds
 
-Strips of nine frames, one second apart, are in `rounds/` of the pictures branch. Seven of the rounds were shown to a fresh judge, who saw only the pictures; the others were judged by the maker. **All judges called every view computer made.** Their certainty is not comparable from judge to judge, only roughly.
+Strips of nine frames, one second apart, are in `rounds/` of the pictures branch. Eleven rounds; **seven** were shown to a fresh judge who saw only the pictures (the job asked for ten), the other four were judged by the maker. The judges saw strips, not films in motion. **All judges called every view computer made.** Their certainty is not comparable from judge to judge, only roughly.
 
 | Round | Judge | Named first | Done |
 |---|---|---|---|
@@ -132,15 +132,18 @@ Strips of nine frames, one second apart, are in `rounds/` of the pictures branch
 | 8 | fresh | dark patch on the beach | slopes near the shore were guessed, now read |
 | 9 | fresh | bores lose their white; cyan slivers | bores last; no light through far crests |
 | 10 | fresh | hard edges of foam in the wash; frozen foam | ragged start, slow drift |
+| 11 | fresh, the finished clips | bore swaps for a thin lobe; weak jets; pool without inflow | nothing more: left for the next pass |
 
-| View | Sure it is computer made: round 3 or 4 | 8 | 9 | 10 |
-|---|---|---|---|---|
-| strand | certain | 90 % | 75 % | 65 % |
-| shingle | certain | 75 % | 85 % | 88 % |
-| storm | certain | 95 % | 97 % | 93 % |
-| stack | certain | 97 % | 95 % | 92 % |
+| View | Sure it is computer made: round 3 or 4 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|
+| strand | certain | 90 % | 75 % | 65 % | 60 % |
+| shingle | certain | 75 % | 85 % | 88 % | 85 % |
+| storm | certain | 95 % | 97 % | 93 % | 90 % |
+| stack | certain | 97 % | 95 % | 92 % | 90 % |
 
-Shingle did not improve after round 8 in the judges' eyes. The fix after round 10 was checked by the maker only.
+Shingle did not improve after round 8 in the judges' eyes. Cove was judged once (95 %), the pool twice (94 %, 97 %, the worst), the reef pass as a still once (93 %).
+
+**Pops** (`steady.py`, largest change from frame to frame over the median): strand 1.5, storm 1.4, stack 1.4, pool 1.7. Shingle 3.0, which rises evenly over 40 frames as the wash covers the stones: no pop.
 
 ## 10. From all heights
 
@@ -152,7 +155,8 @@ The same map and the same closed forms draw the water line, the cliff, 300 m (`s
 2. **The storm's crest in front of the wall** is a smooth ridge with foam on it. Near the camera it strikes with little burst; the far corner is good.
 3. **Spray** has no joined sheet at its root. It starts as packets.
 4. **Foam** is right as lace on the beach and still a stretched texture on steep water.
-5. **Pool:** level rises and falls, but no tongue of water is seen pouring in. Its rock looks smeared close by.
+5. **Pool, the weakest view:** level rises and falls, but no tongue of water is seen pouring in, its edge is knife clean, wet rock behind it flashes, and its rock looks smeared close by.
+   On the shingle a crest just before breaking can look like torn shards. On the strand the inner bore gives way too suddenly to the wash.
 6. **Run-up is 10 to 14 % low** against the formula, since the slope read from the map is a little too flat.
 7. **Tide** moves the whole line only by a new solve, and no clip shows it. **Blowholes** are not built. The boulder awash shows and hides, but only in the cove and the stack.
 8. **Wash** does not move sand or stones, does not sink into shingle except by drying fast, and cusps do not steer it beyond their height.
