@@ -1,16 +1,16 @@
 // Reference pictures of plants: paths of light through real leaf shapes. living-draw SCENE VIEW OUT. The view is lines of "key numbers".
 #![allow(non_snake_case)]
-mod bvh; mod calm; mod m; mod more; mod scene; mod sky;
+pub mod bvh; pub mod calm; pub mod m; pub mod more; pub mod scene; pub mod sky;
 use m::*; use scene::*; use sky::Sky; use std::collections::HashMap; use std::sync::{atomic::{AtomicUsize, Ordering}, Mutex};
-struct Lit { n: V, refl: V, tran: V, rough: f32, f0: f32 }
-fn ggx(nh: f32, a: f32) -> f32 { let a2 = a * a; let q = nh * nh * (a2 - 1.0) + 1.0; a2 / (3.14159265 * q * q) }
-fn vis(nl: f32, nv: f32, a: f32) -> f32 { let k = a * 0.5; 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k)) }
-fn fres(f0: f32, c: f32) -> f32 { f0 + (1.0 - f0) * (1.0 - c).max(0.0).powi(5) }
+pub struct Lit { pub n: V, pub refl: V, pub tran: V, pub rough: f32, pub f0: f32 }
+pub fn ggx(nh: f32, a: f32) -> f32 { let a2 = a * a; let q = nh * nh * (a2 - 1.0) + 1.0; a2 / (3.14159265 * q * q) }
+pub fn vis(nl: f32, nv: f32, a: f32) -> f32 { let k = a * 0.5; 0.25 / ((nl * (1.0 - k) + k) * (nv * (1.0 - k) + k)) }
+pub fn fres(f0: f32, c: f32) -> f32 { f0 + (1.0 - f0) * (1.0 - c).max(0.0).powi(5) }
 /// Colours and small relief at a hit.
 /// Cells of the finest veins: distance to the nearest wall, 0 at the wall.
 fn cells(x: f32, y: f32) -> f32 { let (i, j) = (x.floor(), y.floor()); let (mut a, mut b) = (9.0f32, 9.0f32); for q in -1..2 { for p in -1..2 { let (u, v) = (i + p as f32, j + q as f32); let h = |k: f32| 0.5 + 0.45 * noise(V(u * 7.31 + 0.5, v * 5.17 + 0.5, k)); let (dx, dy) = (u + h(1.5) - x, v + h(8.5) - y); let d = dx * dx + dy * dy; if d < a { b = a; a = d; } else if d < b { b = d; } } } b.sqrt() - a.sqrt() }
-struct Env { snow: f32, band: u32, time: f32, pix: f32 }
-fn dress(sc: &Scene, s: &Surf, p: V, env: &Env, far: f32, first: bool) -> Lit { let time = env.time;
+pub struct Env { pub snow: f32, pub band: u32, pub time: f32, pub pix: f32 }
+pub fn dress(sc: &Scene, s: &Surf, p: V, env: &Env, far: f32, first: bool) -> Lit { let time = env.time;
     let m = &s.mat; let mut n = s.n; let (mut refl, mut tran, mut rough) = (m.refl * s.col, m.tran * s.col, m.rough);
     match m.kind {
         0 if m.vein == 4 => { // a petal: fine veins fanning from its foot, papery folds between

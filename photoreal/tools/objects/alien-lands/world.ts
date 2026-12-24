@@ -7,7 +7,7 @@ export type Solvent = 'water' | 'ammonia' | 'methane';
 export interface World {
   name: string; seed: number; /** m */ radius: number; /** m/s2 */ g: number; /** Light at the top of the air, W/m2, and temperature, K. */ stars: { flux: number; teff: number }[]; /** s */ day: number; locked: boolean;
   /** Air pressure at the ground, Pa; its density over Earth's; mean warmth of the place, C; swing over the year, C; wetness 0..1; steady wind 0..1. */ p0: number; air: number; T: number; swing: number; wet: number; wind: number; solvent: Solvent;
-  /** Magnetic field at the ground over Earth's. */ field: number; /** Strange life, on worlds fit for it. */ imaginedLife?: boolean; /** Land beyond what known physics gives. */ imaginedLand?: boolean;
+  /** Magnetic field at the ground over Earth's. */ field: number; /** Strange life, on worlds fit for it. */ imaginedLife?: boolean; /** Land beyond what known physics gives. */ imaginedLand?: boolean; /** Roots, vines, curtains of moss and grown bridges on floating land, 0 none .. 1 all that light, water and load allow. Needs both switches; 0 unless given. See ../sky-islands. */ hangingLife?: number;
 }
 /** Freezing point, boiling point at 1 bar (K) and heat of vaporisation (J/mol). PRIOR. */
 const LIQUID: Record<Solvent, [number, number, number]> = { water: [273.15, 373.12, 40660], ammonia: [195.4, 239.8, 23350], methane: [90.7, 111.6, 8190] };
@@ -21,6 +21,8 @@ export function unfit(w: World): string | null {
 export const grows = (w: World): boolean => !!w.imaginedLife && unfit(w) === null;
 /** May land break known physics here? It also needs the invented cause to have something to push against. */
 export const lifts = (w: World): boolean => !!w.imaginedLand && w.field > 0.05;
+/** How much hangs from floating land here. The only place where the question is asked. */
+export const hangs = (w: World): number => (grows(w) && lifts(w) ? Math.min(1, Math.max(0, w.hangingLife ?? 0)) : 0);
 export const climate = (w: World): Climate => ({ T: w.T, swing: w.swing, wet: w.wet, wind: w.wind, g: w.g / 9.81, air: w.air, star: w.stars[0]!.teff, browse: 0.4 });
 const earth: World = { name: 'earth', seed: 21, radius: 6.371e6, g: 9.81, stars: [{ flux: 1361, teff: 5772 }], day: 86400, locked: false, p0: 101325, air: 1, T: 14, swing: 14, wet: 0.6, wind: 0.2, solvent: 'water', field: 1 };
 /** Worlds of this job. Each is one idea and its cause; the doc tells them. */

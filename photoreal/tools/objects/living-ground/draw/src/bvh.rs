@@ -34,11 +34,11 @@ impl Bvh {
     /// Calls f(item position in order, count) for leaves near first; f lowers tmax. f returns true to stop at once.
     #[inline(always)] pub fn walk<F: FnMut(usize, usize, &mut f32) -> bool>(&self, o: V, d: V, tmin: f32, tmax: &mut f32, mut f: F) -> bool {
         if self.nodes.is_empty() { return false; } let iv = |x: f32| if x.abs() < 1e-18 { 1e18f32.copysign(x) } else { 1.0 / x }; let i = [iv(d.0), iv(d.1), iv(d.2)]; let oo = [o.0, o.1, o.2];
-        let mut st = [(0u32, 0u32, 0f32); 96]; let mut sp = 1; st[0] = (0, 0, tmin);
-        while sp > 0 { sp -= 1; let (kid, num, tn) = st[sp]; if tn > *tmax { continue; } if num > 0 { if f(kid as usize, num as usize, tmax) { return true; } continue; }
+        let mut st = [std::mem::MaybeUninit::<(u32, u32, f32)>::uninit(); 96]; let mut sp = 1; st[0].write((0, 0, tmin)); // only entries below sp are ever read
+        while sp > 0 { sp -= 1; let (kid, num, tn) = unsafe { st[sp].assume_init() }; if tn > *tmax { continue; } if num > 0 { if f(kid as usize, num as usize, tmax) { return true; } continue; }
             let n = &self.nodes[kid as usize]; let mut a = [tmin; 8]; let mut b = [*tmax; 8];
             for ax in 0..3 { let (s, q) = (i[ax], oo[ax]); let (lo, hi) = if s >= 0.0 { (&n.lo[ax], &n.hi[ax]) } else { (&n.hi[ax], &n.lo[ax]) }; for k in 0..8 { let x = (lo[k] - q) * s; let y = (hi[k] - q) * s * 1.0000004; a[k] = if x > a[k] { x } else { a[k] }; b[k] = if y < b[k] { y } else { b[k] }; } }
-            let base = sp; for k in 0..8 { if a[k] <= b[k] && n.kid[k] != u32::MAX { let mut p = sp; let e = (n.kid[k], n.num[k], a[k]); while p > base && st[p - 1].2 < e.2 { st[p] = st[p - 1]; p -= 1; } st[p] = e; sp += 1; } } }
+            let base = sp; for k in 0..8 { if a[k] <= b[k] && n.kid[k] != u32::MAX { let mut p = sp; let e = (n.kid[k], n.num[k], a[k]); while p > base && unsafe { st[p - 1].assume_init().2 } < e.2 { st[p] = st[p - 1]; p -= 1; } st[p].write(e); sp += 1; } } }
         false
     }
 }

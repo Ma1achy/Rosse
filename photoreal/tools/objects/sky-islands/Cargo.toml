@@ -1,0 +1,12 @@
+[package]
+name = "sky-islands"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+rosse-motion = { path = "../motion" }
+[profile.release]
+opt-level = 3
+debug = false
+codegen-units = 4
+panic = "abort"
+[workspace]
