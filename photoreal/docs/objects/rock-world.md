@@ -47,7 +47,7 @@ A people of N on each km2 that live L years leaves N/L bodies a year. They go to
 
 - **Growth** (`life-core/lith.ts`). Layers of 1.7 mm a year when young and 0.15 mm when old. A new limb is added when the largest gap allows, so limbs tell age: 4 at birth, 9 at most. Seams wander and bite into one another. Old breaks are filled with pale mineral.
 - **Rest.** Limbs fold under the roof; the seams are 3 mm wide; dust lies over them.
-- **Movement** (`people.rs`). A law of time, no stored state. Limbs come out one after the other. The body lifts only when most of them bear. Then one limb moves at a time, and the body leans away from it. Walking speed is about 8 cm/s for some 1.2 t at 2 g. Tests: planted feet do not move, hinges reach every foot within 2 cm, claws touch the ground within 12 mm.
+- **Movement** (`people.rs`). A law of time, no stored state. Limbs come out one after the other. The body lifts only when most of them bear. Then one limb moves at a time, and the body leans away from it. Walking speed is about 8 cm/s for some 1.2 t at 2 g. Tests: planted feet do not move, hinges reach every foot within 2 cm on flat ground, claws touch it within 12 mm. On the rough ground of the clip the worst miss is 26 mm.
 - **What they build, and why.** Curved walls of dry stone, hollow side to the hills. Air bends calls upward, so a wall that gathers what still comes along the ground lengthens the reach of a voice. Rules as in good dry walls: courses, crossed joints, two faces with small stones between, a batter of one in seven [13, 14].
 - **Voice.** Chords from gas pumped through long veins (98, 147, 245 Hz and their relations), knocks from plates.
 
@@ -130,6 +130,8 @@ Our own path tracer in Rust: ground as a height law in rings of cells, bodies as
 4. **Contact and dark.** Claws hung over the ground, and the scene looked like a day on Mars. Soles are now found from the claws themselves, and the film has a toe, so the scene is dark again. The near one was turned, since a crack over a knee read as a mouth.
 5. **Ground and growth.** Gravel looked like small pyramids; now flat chips. Crystals looked like cut paper; now clearer inside. Chimneys looked like standing animals; now narrower and fluted. The living cliff got ledges.
 
+The clips: a knock crosses the basin at 382 m/s, in real time and slowed 8 times. The first arrival is heard at 0.533 s where 0.534 s is due. A boulder stirs, stands, and takes 11 steps. The still part of its picture does not change by more than 0.01 grey levels a frame.
+
 ## 12. What works, what does not
 
 **Works.** The three views of one scene. Boulders and sleepers cannot be told apart. The body closes to a boulder and opens with nothing sliding. Hills, builders and cliff read at first look. Echoes in the clip and in its sound are the same echoes.
@@ -143,7 +145,10 @@ Our own path tracer in Rust: ground as a height law in rings of cells, bodies as
 - In the sound view, shapes near a loud source are washed out.
 - The walk is slow and right in its contacts, but the body is stiff: no settling of plates, no falling dust. Movement is our own small module; the shared one is made for two rows of legs.
 - From orbit the deck is a painted law, not weather.
-- No paper could be opened in full.
+- One builder's grip falls 10 cm short of the stone it holds.
+- In the clip the melt and the lit air hardly move, and a foot can creep up to 26 mm at full stretch.
+- The pebble grazers in the vent picture sit in shade and are hard to find.
+- Sources were read as excerpts only; no paper could be opened in full.
 
 ## 13. What the engine must build, in this order
 
