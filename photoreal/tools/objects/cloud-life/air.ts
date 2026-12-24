@@ -28,6 +28,8 @@ export function warming(a: Air, p: number, absorb = 0.9): number {
   const T = heat(a, p), q = light(a, p) * absorb / 4, r = rho(a, p), nu = eta(a, T) / r, k = a.k * (T / 300) ** 0.7, al = k / (r * a.cp * R / (a.mu * 1e-3)); let d = 1;
   for (let i = 0; i < 60; i++) { const h = 0.5 * 0.1 * k * ((a.g * d) / (T * nu * al)) ** (1 / 3) + 4 * 0.5 * SIGMA * T ** 3; d = 0.5 * d + 0.5 * q / h; } return d;
 }
+/** Heat a great float loses through each m2 to stay dT warmer than the air, W/m2: still air on both faces and infrared. Against `larder().made` this says whether living heat could hold a body up. */
+export function holdWarm(a: Air, p: number, dT: number): number { const T = heat(a, p), r = rho(a, p), nu = eta(a, T) / r, k = a.k * (T / 300) ** 0.7, al = k / (r * a.cp * R / (a.mu * 1e-3)); return dT * (0.05 * k * ((a.g * dT) / (T * nu * al)) ** (1 / 3) + 2 * SIGMA * T ** 3); }
 /** Work to pick pure hydrogen out of the air, J for each mole kept (least work, reversible) */
 export const refine = (T: number, share: number): number => -R * T * Math.log(share);
 /** Vacuum cells. A bare sphere floats if t/R <= rho/(3 s) and stands if 2E(t/R)^2/sqrt(3(1-n^2)) >= p. Returns need/have: under 1 it holds, `knock` is the share of the ideal strength real shells reach. */
@@ -57,7 +59,7 @@ export function heaviest(a: Air, p: number, ld = 14): number { let m = 1e-6; whi
 /** Share of each source that ends in bodies, OURS after Earth: half of light is of use, 1 % of that is kept; 1 % of lightning's energy makes food and half is found */
 export const KEEP = { light: 0.5 * 0.01, bolts: 0.01 * 0.5, shear: 1e-4, step: 0.1 }, DRY = 17e6;
 export interface Larder { light: number; bolts: number; wind: number; /** W/m2 kept as food */ made: number; /** dry g/m2 standing: makers that live `days`, then grazers and hunters a tenth each with longer lives */ makers: number; grazers: number; hunters: number }
-export function larder(a: Air, p: number, days = 10): Larder { const l = light(a, p) * KEEP.light, b = a.bolts * KEEP.bolts, w = a.convect * KEEP.shear, made = l + b + w, s = made * 86400 / DRY * 1e3; return { light: l, bolts: b, wind: w, made, makers: s * days, grazers: s * KEEP.step * 400, hunters: s * KEEP.step ** 2 * 1500 }; }
+export function larder(a: Air, p: number, days = 10): Larder { const l = light(a, p) * KEEP.light, b = a.bolts * KEEP.bolts, w = a.convect * KEEP.shear, made = l + b + w, s = made * 86400 / DRY * 1e3; return { light: l, bolts: b, wind: w, made, makers: s * days, grazers: s * KEEP.step * 40, hunters: s * KEEP.step ** 2 * 60 }; }
 /** W/m2 of drogue area that a body pair gains from two winds `span` metres apart */
 export const shearPower = (a: Air, p: number, span: number): number => { const v = Math.min(a.shear * span, 60); return (2 / 27) * rho(a, p) * v ** 3 * 1.2; };
 
@@ -88,4 +90,4 @@ export function table(): string[] {
     o.push([a.name, n(p), n(T, 3), n(rho(a, p)), n(light(a, p)), n(pure), n(air), n(dT), n(floatRadius(0.1, pure)), n(floatRadius(5, pure)), n(man.speed), n(man.power), n(heaviest(a, p)), n(aloft(a, p, 1e-6, a.rhoDrop)), n(1e3 * lofted(a, p, a.rhoDrop)), n(L.makers), n(L.grazers), v.ok ? 'yes: ' + v.why : 'no: ' + v.why].join(' | ')); } return o;
 }
 if (process.argv[1]?.endsWith('air.ts')) { console.log('world | bar | K | kg/m3 | light W/m2 | H2 lifts | N2/O2 lifts | sun warms K | R float .1 kg/m2 | R 5 kg/m2 | person m/s | W | heaviest flyer kg | 1um days | lofted mm | makers g/m2 | grazers | verdict'); for (const l of table()) console.log(l);
-  for (const [k, p] of [['jovian', 5], ['venus', 1], ['venus', 90], ['titanian', 1.45], ['thick', 6], ['dwarf', 5]] as const) console.log(k, p, Object.entries(STUFF).map(([n, [E, s]]) => `${n} ${vacuum(AIRS[k]!, p, E, s, 0.2).toPrecision(2)}/${vacuumSandwich(AIRS[k]!, p, E, s, 0.2).toPrecision(2)}`).join(', '), 'shear 1 km', shearPower(AIRS[k]!, p, 1000).toPrecision(2)); }
+  for (const [k, p] of [['jovian', 5], ['venus', 1], ['venus', 90], ['titanian', 1.45], ['thick', 6], ['dwarf', 5]] as const) console.log(k, p, Object.entries(STUFF).map(([n, [E, s]]) => `${n} ${vacuum(AIRS[k]!, p, E, s, 0.2).toPrecision(2)}/${vacuumSandwich(AIRS[k]!, p, E, s, 0.2).toPrecision(2)}`).join(', '), '8 K warmer costs W/m2', holdWarm(AIRS[k]!, p, 8).toPrecision(2), 'fed W/m2', larder(AIRS[k]!, p).made.toPrecision(2), 'sieving J/kg H2', (refine(heat(AIRS[k]!, p), .86) / .002016).toPrecision(2), 'shear 1 km', shearPower(AIRS[k]!, p, 1000).toPrecision(2)); }
