@@ -1,0 +1,3 @@
+#!/bin/sh
+# Small pictures by eye of several places on one sheet: draft.sh PLACE...
+for p in "$@"; do ./draw/target/release/rock-draw $p out/d-$p size=${SIZE:-800x500} spp=${SPP:-6} view=eye fine=${FINE:-0.011} 2>&1 | tail -1; python3 film/develop.py out/d-$p.eye out/d-$p.png stops=${STOPS:--1.6} white=${WHITE:-3000}; done; set -- $(for p in "$@"; do echo out/d-$p.png; done); python3 film/pair.py out/s.png 2 "$@"

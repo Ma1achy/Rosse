@@ -58,7 +58,7 @@ def key_sound(im, note=''):
         c = tuple(int(255 * v) for v in srgb(q / q.max() * .8)); d.rectangle([x, y + i * 22 * s, x + 26 * s, y + (i * 22 + 15) * s], fill=c); d.text((x + 36 * s, y - 2 * s + i * 22 * s), n, fill=(215, 215, 215), font=font(13.5 * s))
     d.text((x + 370 * s, y - 2 * s), 'bright: a strong echo (42 dB shown)', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x + 370 * s, y + 20 * s), 'sharp band: echo arriving now', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x + 370 * s, y + 42 * s), 'dim: memory; black: not heard yet', fill=(200, 200, 200), font=font(13.5 * s)); d.text((x, y + 68 * s), note, fill=(170, 170, 170), font=font(12.5 * s)); return im
 def key_heat(im, f):
-    d = ImageDraw.Draw(im, 'RGBA'); w, h = im.size; s = w / 1600; x, y, L = 24 * s, h - 60 * s, 420 * s; d.rectangle([x - 10 * s, y - 34 * s, x + L + 60 * s, h - 12 * s], fill=(0, 0, 0, 150)); d.text((x, y - 28 * s), 'HEAT at 2.3 um: colour is a key to kelvin, not light', fill=(225, 225, 225), font=font(15 * s, True)); g = ramp(np.linspace(0, 1, int(L)))
+    d = ImageDraw.Draw(im, 'RGBA'); w, h = im.size; s = w / 1600; x, y, L = 24 * s, h - 60 * s, 420 * s; d.rectangle([x - 10 * s, y - 34 * s, x + L + 60 * s, h - 12 * s], fill=(0, 0, 0, 150)); d.text((x, y - 28 * s), 'HEAT at 2.3 um: a key to kelvin; lit rock reads warm', fill=(225, 225, 225), font=font(15 * s, True)); g = ramp(np.linspace(0, 1, int(L)))
     for i, c in enumerate(g): d.line([x + i, y, x + i, y + 14 * s], fill=tuple(int(255 * v) for v in c))
     for t in (483, 500, 600, 700, 1000, 1400): d.text((x + float(f(np.array(float(t)))) * L - 10 * s, y + 18 * s), str(t), fill=(210, 210, 210), font=font(12 * s))
     return im
